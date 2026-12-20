@@ -17,8 +17,8 @@ import { createSuiteTempRootTracker } from "../../src/test-helpers/temp-dir.js";
 import { withMockedPlatform } from "../../src/test-utils/vitest-spies.js";
 import { createDeferred } from "../helpers/promise.js";
 
-const dirs = createSuiteTempRootTracker({ prefix: "o-live-dist-" });
-const defaultUnit = "o-gateway.service";
+const dirs = createSuiteTempRootTracker({ prefix: "aurotrone-live-dist-" });
+const defaultUnit = "aurotrone-gateway.service";
 type FenceResult = Awaited<ReturnType<typeof resolveLiveManagedGatewayDistFence>>;
 let tmp: string;
 beforeEach(async () => {
@@ -32,7 +32,7 @@ function baseState(overrides: Partial<GatewayServiceState> = {}): GatewayService
     loadState: { status: "loaded" },
     running: false,
     env: {},
-    command: gatewayCommand("/srv/o"),
+    command: gatewayCommand("/srv/aurotrone"),
     ...overrides,
   };
 }
@@ -128,8 +128,8 @@ const unitBody = [
 async function packagePair(root: string) {
   const checkout = path.join(root, "checkout"),
     other = path.join(root, "other");
-  await writeOPackage(checkout);
-  await writeOPackage(other);
+  await writeAurotronePackage(checkout);
+  await writeAurotronePackage(other);
   return { checkout, other };
 }
 
@@ -179,8 +179,8 @@ it.each([[], ["--profile", "dev"], ["--profile=dev"], ["--dev"]].map((options) =
   "fences the loaded command and names its recovery owner with root options %j",
   async (rootOptions) => {
     const savedDefinition = path.join(tmp, "saved-definition");
-    await writeOPackage(tmp);
-    await writeOPackage(savedDefinition);
+    await writeAurotronePackage(tmp);
+    await writeAurotronePackage(savedDefinition);
     const result = await inspectFixtureGateway(tmp, async (_binding, input) => ({
       ...runningUnit(tmp, defaultUnit, process.pid),
       command: gatewayCommand(
@@ -205,7 +205,7 @@ it.each([
 ] satisfies [string, GatewayServiceState["runtime"], boolean][])(
   "classifies a %s service using its native state",
   async (_name, runtime, refuse) => {
-    await writeOPackage(tmp);
+    await writeAurotronePackage(tmp);
     const result = await inspectFixtureGateway(tmp, async () => stateForPackage(tmp, { runtime }));
     expect(result.refuse).toBe(refuse);
   },
@@ -222,7 +222,7 @@ it.each([
   { code: "EPERM", refuse: true },
   { code: "ESRCH", refuse: false },
 ])("distinguishes a $code PID probe when matching dist", async ({ code, refuse }) => {
-  await writeOPackage(tmp);
+  await writeAurotronePackage(tmp);
   const kill = vi.spyOn(process, "kill").mockImplementation(() => {
     throw Object.assign(new Error(`synthetic ${code}`), { code });
   });
@@ -244,7 +244,7 @@ it.each(["service", "layout"])("fails open when %s inspection throws", async (ph
     restoreAfter(layout);
   }
   expect(
-    await inspectFixtureGateway("/synthetic/o", async () => {
+    await inspectFixtureGateway("/synthetic/aurotrone", async () => {
       if (phase === "service") {
         throw new Error("no service manager");
       }
@@ -253,7 +253,7 @@ it.each(["service", "layout"])("fails open when %s inspection throws", async (ph
   ).toEqual({ refuse: false });
 });
 
-async function writeOPackage(packageRoot: string) {
+async function writeAurotronePackage(packageRoot: string) {
   await fs.mkdir(path.join(packageRoot, "dist"), { recursive: true });
   await fs.writeFile(path.join(packageRoot, "package.json"), '{"name":"aurotrone"}\n');
   await fs.writeFile(path.join(packageRoot, "dist", "index.js"), "gateway\n");
@@ -292,13 +292,13 @@ function redirectReads(redirect: (file: string) => string) {
 
 it.each([
   { entry: "src/entry.ts", distPresent: true, refuse: false },
-  { entry: "o.mjs", distPresent: true, refuse: true },
-  { entry: "o.mjs", distPresent: false, refuse: false },
+  { entry: "aurotrone.mjs", distPresent: true, refuse: true },
+  { entry: "aurotrone.mjs", distPresent: false, refuse: false },
   { entry: "dist/index.js", distPresent: false, refuse: false },
 ])(
   "distinguishes dist use by a live $entry command (dist present: $distPresent)",
   async ({ entry, distPresent, refuse }) => {
-    await writeOPackage(tmp);
+    await writeAurotronePackage(tmp);
     const entrypoint = path.join(tmp, entry);
     await fs.mkdir(path.dirname(entrypoint), { recursive: true });
     await fs.writeFile(entrypoint, "// synthetic service entrypoint\n");
@@ -323,8 +323,8 @@ it.each([false, true])(
     const managedRoot = path.join(tmp, "aurotrone");
     const release = path.join(tmp, "releases", "selected");
     const current = path.join(tmp, "current");
-    await writeOPackage(managedRoot);
-    await writeOPackage(release);
+    await writeAurotronePackage(managedRoot);
+    await writeAurotronePackage(release);
     await fs.symlink(release, current);
     const result = await inspectFixtureGateway(sameCheckout ? release : managedRoot, async () =>
       baseState({
@@ -345,15 +345,15 @@ it.each([false, true])(
 
 it.each([1, 2])("names every overlapping live profile (%i siblings)", async (count) => {
   const other = path.join(tmp, "other");
-  await writeOPackage(tmp);
-  await writeOPackage(other);
+  await writeAurotronePackage(tmp);
+  await writeAurotronePackage(other);
   const profiles = count === 1 ? ["fenceproof"] : ["work", "fenceproof"];
   const result = await inspectFixtureGateway(
     tmp,
     async (binding) => {
       const profile =
         count === 1
-          ? binding.env.AUROTRONE_SYSTEMD_UNIT === "o-gateway-fenceproof.service"
+          ? binding.env.AUROTRONE_SYSTEMD_UNIT === "aurotrone-gateway-fenceproof.service"
             ? "fenceproof"
             : undefined
           : binding.env.AUROTRONE_PROFILE;
@@ -362,13 +362,13 @@ it.each([1, 2])("names every overlapping live profile (%i siblings)", async (cou
           ? stateForPackage(other, { runtime: { status: "stopped", pid: undefined } })
           : baseState({ command: null });
       }
-      return runningUnit(tmp, `o-gateway-${profile}.service`, 4242);
+      return runningUnit(tmp, `aurotrone-gateway-${profile}.service`, 4242);
     },
     {
       bindings: profiles.map((profile) => ({
         env: {
           AUROTRONE_PROFILE: profile,
-          ...(count === 1 ? { AUROTRONE_SYSTEMD_UNIT: "o-gateway-fenceproof.service" } : {}),
+          ...(count === 1 ? { AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway-fenceproof.service" } : {}),
         },
       })),
     },
@@ -376,7 +376,7 @@ it.each([1, 2])("names every overlapping live profile (%i siblings)", async (cou
   const message = expectRefusal(
     result,
     "aurotrone update",
-    ...profiles.flatMap((profile) => [profile, `o-gateway-${profile}.service`]),
+    ...profiles.flatMap((profile) => [profile, `aurotrone-gateway-${profile}.service`]),
   );
   expect(message).not.toContain("profiles default, fenceproof");
 });
@@ -475,7 +475,7 @@ it.skipIf(process.platform === "win32").each([
   [
     "spaced reset",
     "Environment=AUROTRONE_PROFILE=stale\nEnvironment =\nEnvironment=AUROTRONE_SERVICE_MARKER=aurotrone\nEnvironment=AUROTRONE_SERVICE_KIND=gateway",
-    "o-gateway-fenceproof.service",
+    "aurotrone-gateway-fenceproof.service",
   ],
   [
     "section and case",
@@ -522,7 +522,7 @@ it.skipIf(process.platform === "win32").each([
 );
 
 it("continues to a live sibling after a Startup file read exhausts its inspection budget", async () => {
-  await writeOPackage(tmp);
+  await writeAurotronePackage(tmp);
   const startupPath = "C:\\Startup\\stalled.cmd";
   const pending = createDeferred<Awaited<ReturnType<typeof fs.readFile>>>();
   const entered = createDeferred();
@@ -576,7 +576,7 @@ it("continues to a live sibling after a Startup file read exhausts its inspectio
 it.each([true, false])(
   "keeps distinct Startup file bindings when only the second holds dist (running=%s)",
   async (running) => {
-    await writeOPackage(tmp);
+    await writeAurotronePackage(tmp);
     const first = "C:\\Startup\\same-label.cmd";
     const second = "C:\\Startup\\same-label.vbs";
     const result = await inspectFixtureGateway(
@@ -607,9 +607,9 @@ it.each([true, false])(
 it.skipIf(process.platform !== "linux")(
   "refuses a live system template instance while a separate user Gateway is installed",
   async () => {
-    const unitPath = "/etc/systemd/system/o@.service";
+    const unitPath = "/etc/systemd/system/aurotrone@.service";
     const { checkout, other, env, bindings } = await systemdFixture(unitPath);
-    const instanceName = `o@${os.userInfo().username}.service`;
+    const instanceName = `aurotrone@${os.userInfo().username}.service`;
     expect(bindings.find((binding) => binding.scope === "user")).toMatchObject({
       systemdReadTarget: { unitName: defaultUnit },
     });

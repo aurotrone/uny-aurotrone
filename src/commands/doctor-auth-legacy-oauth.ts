@@ -4,7 +4,7 @@ import { loadPersistedAuthProfileStore } from "../agents/auth-profiles/persisted
 import { repairOAuthProfileIdMismatch } from "../agents/auth-profiles/repair.js";
 import { ensureAuthProfileStoreWithoutExternalProfiles } from "../agents/auth-profiles/store-runtime.js";
 import { applyProviderConfigDefaultsForConfig } from "../config/provider-policy.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import {
   configReferencesAuthProfile,
@@ -19,7 +19,7 @@ function sanitizePromptLabel(label: string | undefined): string | undefined {
 }
 
 export async function maybeRepairLegacyOAuthProfileIds(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   prompter: DoctorPrompter,
 ): Promise<LegacyOAuthProfileRepairResult> {
   let nextCfg = cfg;
@@ -73,7 +73,7 @@ export async function maybeRepairLegacyOAuthProfileIds(
               message: `Retired auth profile ${profileId} remains configured. Its provider's native login is unchanged.`,
               fixHint:
                 "Run aurotrone doctor --fix and accept the retired-profile cleanup to remove stale profile references. Keep your provider's native login.",
-              docsUrl: "https://docs.o.ai/cli/doctor/running#auth-migration-recovery",
+              docsUrl: "https://docs.aurotrone.ai/cli/doctor/running#auth-migration-recovery",
             });
             continue;
           }
@@ -146,7 +146,7 @@ export async function maybeRepairLegacyOAuthProfileIds(
               message: `OAuth profile references for ${label} still use a legacy profile ID.`,
               fixHint:
                 "Run aurotrone doctor --fix and accept the OAuth profile ID repair, then check aurotrone models status for the intended account.",
-              docsUrl: "https://docs.o.ai/cli/doctor/running#auth-migration-recovery",
+              docsUrl: "https://docs.aurotrone.ai/cli/doctor/running#auth-migration-recovery",
             });
             continue;
           }
@@ -164,7 +164,7 @@ export type RetiredAuthProfileCleanupPlan = {
 };
 
 export type LegacyOAuthProfileRepairResult = {
-  config: OConfig;
+  config: AurotroneConfig;
   retiredProfileCleanupPlans: readonly RetiredAuthProfileCleanupPlan[];
   findings: readonly HealthFinding[];
 };

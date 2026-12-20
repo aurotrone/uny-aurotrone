@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 import SwiftUI
 
 @MainActor
@@ -180,7 +180,7 @@ struct StatusMenuHeaderView: View {
 
     private var statusTitle: String {
         if self.state.connectionMode == .unconfigured {
-            return MacOIDDeviceStore.shared.lastRemoval() == nil
+            return MacAurotroneIDDeviceStore.shared.lastRemoval() == nil
                 ? String(localized: "Aurotrone Not Configured") : String(localized: "Not connected")
         }
         if self.state.isPaused {
@@ -200,7 +200,7 @@ struct StatusMenuHeaderView: View {
     private var connectionModeLabel: String? {
         switch self.state.connectionMode {
         case .unconfigured:
-            MacOIDDeviceStore.shared.lastRemoval()?.subtitle()
+            MacAurotroneIDDeviceStore.shared.lastRemoval()?.subtitle()
         case .local:
             String(localized: "local")
         case .remote:
@@ -273,9 +273,9 @@ struct StatusMenuHeaderView: View {
             }
             let commands = Set(node.commands ?? [])
             let requiredCommands = [
-                OSystemCommand.notify.rawValue,
-                OSystemCommand.run.rawValue,
-                OSystemCommand.which.rawValue,
+                AurotroneSystemCommand.notify.rawValue,
+                AurotroneSystemCommand.run.rawValue,
+                AurotroneSystemCommand.which.rawValue,
             ]
             guard requiredCommands.allSatisfy(commands.contains) else {
                 return (String(localized: "Mac capabilities incomplete"), nil, .orange)

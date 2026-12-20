@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { resolveChannelInboundAttachmentRootsForChannel } from "./channel-inbound-roots.js";
 
@@ -11,13 +11,13 @@ afterEach(() => vi.unstubAllEnvs());
 
 const cfg = {
   channels: {},
-} as OConfig;
+} as AurotroneConfig;
 
 function installBundledMediaContractFixture(params: {
   artifactSource: string;
   pluginId: string;
 }): void {
-  const bundledPluginsDir = tempDirs.make("o-channel-media-contract-");
+  const bundledPluginsDir = tempDirs.make("aurotrone-channel-media-contract-");
   const pluginDir = path.join(bundledPluginsDir, params.pluginId);
   fs.mkdirSync(pluginDir);
   fs.writeFileSync(path.join(pluginDir, "package.json"), '{"type":"commonjs"}\n');

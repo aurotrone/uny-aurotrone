@@ -18,8 +18,8 @@ Keep inbound mention handling split in two layers:
 - plugin-owned evidence gathering
 - shared policy evaluation
 
-Use `o/plugin-sdk/channel-mention-gating` for mention-policy decisions.
-Use `o/plugin-sdk/channel-inbound` only when you need the broader
+Use `aurotrone/plugin-sdk/channel-mention-gating` for mention-policy decisions.
+Use `aurotrone/plugin-sdk/channel-inbound` only when you need the broader
 inbound helper barrel.
 
 Good fit for plugin-local logic:
@@ -41,7 +41,7 @@ Good fit for the shared helper:
 
 For a qualified group-thread entry, compute explicit participant mention facts
 once with `resolveGroupThreadMentionFacts({ cfg, channel, peerId, text, sessionKey, acpBinding })`
-from `o/plugin-sdk/channel-inbound`, including direct conversations. Pass
+from `aurotrone/plugin-sdk/channel-inbound`, including direct conversations. Pass
 the resolved session key and whether a configured ACP binding owns the route.
 It returns `undefined` for an exclusive ACP route or when no qualified entry
 applies, otherwise the resolved group and `mentionedAgentIds`. If routing changes
@@ -77,8 +77,8 @@ import {
   implicitMentionKindWhen,
   matchesMentionWithExplicit,
   resolveInboundMentionDecision,
-} from "o/plugin-sdk/channel-inbound";
-import { resolveChannelImplicitMentions } from "o/plugin-sdk/channel-ingress-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { resolveChannelImplicitMentions } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 
 const wasMentioned = matchesMentionWithExplicit({
   text,
@@ -132,7 +132,7 @@ bundled channel plugins that already depend on runtime injection:
 `implicitMentionKindWhen`, `resolveInboundMentionDecision`.
 
 If you only need `implicitMentionKindWhen` and `resolveInboundMentionDecision`,
-import from `o/plugin-sdk/channel-mention-gating` to avoid loading
+import from `aurotrone/plugin-sdk/channel-mention-gating` to avoid loading
 unrelated inbound runtime helpers.
 
 ## Bot-owned threads
@@ -147,7 +147,7 @@ and authorized command bypass retain their ordinary behavior.
 
 The plugin owns proof that the current bot started the thread and resolves the
 most specific config value before calling `resolveBotThreadMentionPolicy` from
-`o/plugin-sdk/channel-mention-gating`. Bot participation alone is not
+`aurotrone/plugin-sdk/channel-mention-gating`. Bot participation alone is not
 ownership. For unknown ownership, foreign threads, and ordinary channel
 messages, pass `isBotOwnedThread: false` to preserve existing behavior.
 

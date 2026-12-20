@@ -1,7 +1,7 @@
 import { getRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import type { OConfig } from "../../config/types.js";
-import { isOIdEnabled } from "../../shared/o-id-policy.js";
+import type { AurotroneConfig } from "../../config/types.js";
+import { isAurotroneIdEnabled } from "../../shared/aurotrone-id-policy.js";
 import {
   ADMIN_SCOPE,
   APPROVALS_SCOPE,
@@ -12,7 +12,7 @@ import {
   TALK_SCOPE,
   WRITE_SCOPE,
 } from "../operator-scopes.js";
-import type { OIdStatus } from "./service-status.js";
+import type { AurotroneIdStatus } from "./service-status.js";
 
 const MEMBER_ROLE_PRESETS: Record<
   "admin" | "operator" | "viewer" | "guest",
@@ -41,18 +41,18 @@ const MEMBER_ROLE_PRESETS: Record<
   },
 };
 
-function missingMemberRolePresets(config: OConfig) {
+function missingMemberRolePresets(config: AurotroneConfig) {
   return Object.entries(MEMBER_ROLE_PRESETS).filter(
     ([name]) => !Object.hasOwn(config.gateway?.roles?.definitions ?? {}, name),
   );
 }
 
-export function listMissingMemberRolePresets(config: OConfig): string[] {
+export function listMissingMemberRolePresets(config: AurotroneConfig): string[] {
   return missingMemberRolePresets(config).map(([name]) => name);
 }
 
-export function withMissingMemberRolePresets(config: OConfig): OConfig {
-  if (!isOIdEnabled(config.gateway?.oId)) {
+export function withMissingMemberRolePresets(config: AurotroneConfig): AurotroneConfig {
+  if (!isAurotroneIdEnabled(config.gateway?.aurotroneId)) {
     return config;
   }
   const roles = config.gateway?.roles;
@@ -77,20 +77,20 @@ export function createMemberRolePresetActivation(log: { warn: (message: string) 
   let failure: string | undefined;
   let activationRequiresRestart = false;
   return {
-    observeConfigApplication(this: void, config: OConfig, runtimeApplied: boolean): void {
+    observeConfigApplication(this: void, config: AurotroneConfig, runtimeApplied: boolean): void {
       const liveConfig = getRuntimeConfigSnapshot();
       const liveDefinitions = liveConfig?.gateway?.roles?.definitions;
       activationRequiresRestart =
         !runtimeApplied &&
-        isOIdEnabled(config.gateway?.oId) &&
-        (!isOIdEnabled(liveConfig?.gateway?.oId) ||
+        isAurotroneIdEnabled(config.gateway?.aurotroneId) &&
+        (!isAurotroneIdEnabled(liveConfig?.gateway?.aurotroneId) ||
           Object.keys(MEMBER_ROLE_PRESETS).some(
             (name) =>
               Object.hasOwn(config.gateway?.roles?.definitions ?? {}, name) &&
               !Object.hasOwn(liveDefinitions ?? {}, name),
           ));
     },
-    status(status: OIdStatus): OIdStatus {
+    status(status: AurotroneIdStatus): AurotroneIdStatus {
       if (activationRequiresRestart) {
         return {
           state: "failed",
@@ -125,7 +125,7 @@ export function createMemberRolePresetActivation(log: { warn: (message: string) 
         });
       } catch (error) {
         failure = `Could not save Aurotrone ID member role presets: ${String(error)}. Fix the config write failure, then restart the Gateway or turn Aurotrone ID off and on.`;
-        log.warn(`o-id: ${failure}`);
+        log.warn(`aurotrone-id: ${failure}`);
         return false;
       }
     },

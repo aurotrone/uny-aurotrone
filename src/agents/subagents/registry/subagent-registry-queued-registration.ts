@@ -6,8 +6,8 @@ import {
 import { hasSqliteWorkerOutcomeUnknown } from "../../../infra/sqlite-worker-contract.js";
 import { getGatewayContextResolver } from "../../../plugins/runtime/gateway-request-scope.js";
 import { assertionSucceeds } from "../../../shared/assertion.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../../state/o-state-worker-context.types.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
 import {
   prepareSwarmCollectorCompletion,
   prepareTerminatedCollectorLaunch,
@@ -46,7 +46,7 @@ function requiresRegistryRestore(error: unknown): boolean {
 
 export function registerRequiredQueuedSubagent(params: {
   entry: SubagentRunRecord;
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
   manager: Pick<SubagentManagerOptions, "runs" | "getRunsForChildSession" | "getRuntimeConfig">;
   activate: () => void;
   assertCurrent?: () => void;
@@ -81,7 +81,7 @@ export function registerRequiredQueuedSubagent(params: {
       context.admission,
     );
     if (
-      captureOStateWorkerContext().admission.identity.key !==
+      captureAurotroneStateWorkerContext().admission.identity.key !==
         context.admission.identity.key ||
       !isAgentEventLifecycleGenerationCurrent(lifecycleGeneration)
     ) {
@@ -295,7 +295,7 @@ export function registerRequiredQueuedSubagent(params: {
         for (;;) {
           if (
             !isAgentEventLifecycleGenerationCurrent(lifecycleGeneration) ||
-            captureOStateWorkerContext().admission.identity.key !==
+            captureAurotroneStateWorkerContext().admission.identity.key !==
               context.admission.identity.key ||
             !currentEntry()
           ) {

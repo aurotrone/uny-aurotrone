@@ -78,7 +78,7 @@ it("presents placement work only after choosing a target and keeps rejected writ
     page.openSessionMenu(row, { x: 10, y: 20 }, document.createElement("button"));
     await page.updateComplete;
     const menu =
-      page.querySelector<HTMLElementTagNameMap["o-session-menu"]>("o-session-menu")!;
+      page.querySelector<HTMLElementTagNameMap["aurotrone-session-menu"]>("aurotrone-session-menu")!;
     await settleSessionMenu(menu);
     await selectMenuValue(menu, "move-session");
     await waitForFast(() => expect(showSessionPlacementTargetDialog).toHaveBeenCalledOnce());

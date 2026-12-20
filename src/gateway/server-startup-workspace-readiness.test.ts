@@ -7,7 +7,7 @@ import { resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
 import { resolveSandboxWorkspaceLayoutPaths } from "../agents/sandbox/shared.js";
 import { resolveLegacyWorkspaceSourcePaths } from "../agents/workspace-legacy-state.js";
 import { ensureAgentWorkspace } from "../agents/workspace.js";
-import { getRuntimeConfig, writeConfigFile, type OConfig } from "../config/config.js";
+import { getRuntimeConfig, writeConfigFile, type AurotroneConfig } from "../config/config.js";
 import { readConfigFileSnapshotWithPluginMetadata } from "../config/io.js";
 import {
   attachRuntimeConfigWriteApplication,
@@ -20,15 +20,15 @@ import {
 } from "../infra/state-migrations.workspace-setup.js";
 import { resetLogger } from "../logging/logger.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { gatewayKernelLogs } from "./server-kernel.js";
 import { startGatewayServerCore as startGatewayServer } from "./server-start.js";
 import { connectGatewayClient } from "./test-helpers.e2e.js";
 import { KERNEL_TEST_ENV } from "./test-helpers.env.js";
 
-type Agents = NonNullable<OConfig["agents"]>;
+type Agents = NonNullable<AurotroneConfig["agents"]>;
 type ConfigSnapshot = Awaited<ReturnType<typeof readConfigFileSnapshotWithPluginMetadata>>;
 const gateway = { mode: "local", bind: "loopback", auth: { mode: "none" } } as const;
 const config = (entries: Agents["entries"], defaults?: Agents["defaults"]) => ({
@@ -37,14 +37,14 @@ const config = (entries: Agents["entries"], defaults?: Agents["defaults"]) => ({
 });
 const legacyBytes = JSON.stringify({ version: 1, setupCompletedAt: "2026-07-15T00:00:00.000Z" });
 const currentWorkspace = () => resolveAgentWorkspaceDir(getRuntimeConfig(), "main");
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 let server: Awaited<ReturnType<typeof startGatewayServer>> | undefined;
 let client: Awaited<ReturnType<typeof connectGatewayClient>> | undefined;
 const requestRecoveryRestart = vi.fn(() => {
   throw new Error("workspace readiness must not request a recovery restart");
 });
 beforeEach(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "ws-readiness",
     env: {
       ...KERNEL_TEST_ENV,
@@ -62,12 +62,12 @@ async function close() {
 
 async function writeLegacyWorkspace(dir: string, bytes = legacyBytes) {
   await fs.mkdir(dir, { recursive: true });
-  const sourcePath = path.join(dir, "o-workspace-state.json");
+  const sourcePath = path.join(dir, "aurotrone-workspace-state.json");
   await fs.writeFile(sourcePath, bytes);
   return sourcePath;
 }
 
-async function migrate(cfg: OConfig) {
+async function migrate(cfg: AurotroneConfig) {
   const stateDir = state.stateDir;
   const detected = await detectLegacyWorkspaceState({
     cfg,
@@ -115,7 +115,7 @@ it("refuses every owned session workspace without reading its store on the main 
   await state.writeConfig({
     ...config(agents),
     session: { store: storePath },
-  } satisfies OConfig);
+  } satisfies AurotroneConfig);
   const addLegacyWorkspace = async (agentId: keyof typeof agents, sessionKey: string) => {
     const agent = agents[agentId];
     const { sandboxWorkspaceDir } = resolveSandboxWorkspaceLayoutPaths({
@@ -152,7 +152,7 @@ it("refuses every owned session workspace without reading its store on the main 
     addLegacyWorkspace("main", "agent:secondary:first"),
     addLegacyWorkspace("secondary", "agent:main:first"),
   ]);
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   const prepare = vi.spyOn(DatabaseSync.prototype, "prepare");
 
   const port = await getFreePort();
@@ -200,7 +200,7 @@ it.for(["managed write", "file watcher"])(
     const oldWorkspace = state.workspaceDir;
     const nextWorkspace = state.path("retained", "workspace-".repeat(10));
     const reloadError = vi.spyOn(gatewayKernelLogs.logReload, "error");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...config({ main: { workspace: oldWorkspace } }, { workspace: nextWorkspace }),
       logging: { level: "silent", consoleLevel: "silent" },
     };
@@ -230,7 +230,7 @@ it.for(["managed write", "file watcher"])(
       url: `ws://127.0.0.1:${port}`,
       scopes: ["operator.admin"],
     });
-    const nextConfig: OConfig = {
+    const nextConfig: AurotroneConfig = {
       ...cfg,
       agents: { ...cfg.agents, entries: { main: { workspace: nextWorkspace } } },
     };

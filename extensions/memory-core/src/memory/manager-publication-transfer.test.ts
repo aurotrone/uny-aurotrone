@@ -5,10 +5,10 @@ import { serialize } from "node:v8";
 import {
   encodeMemoryEmbedding,
   ensureMemoryIndexSchema,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
-import * as sqliteRuntime from "o/plugin-sdk/sqlite-runtime";
-import * as sqliteWorkerRuntime from "o/plugin-sdk/sqlite-worker-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import * as sqliteRuntime from "aurotrone/plugin-sdk/sqlite-runtime";
+import * as sqliteWorkerRuntime from "aurotrone/plugin-sdk/sqlite-worker-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ensureMemorySessionTombstones,

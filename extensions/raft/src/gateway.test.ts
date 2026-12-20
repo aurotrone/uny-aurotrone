@@ -3,28 +3,28 @@ import { setImmediate, setTimeout } from "node:timers/promises";
 import type {
   ChannelInboundEventRunnerParams,
   InboundReplyDispatchResult,
-} from "o/plugin-sdk/channel-inbound";
-import { createStartAccountContext } from "o/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as replay from "o/plugin-sdk/persistent-dedupe";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { createStartAccountContext } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as replay from "aurotrone/plugin-sdk/persistent-dedupe";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   killProcessTree,
   spawnOomScoreAdjusted as spawn,
-} from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
 import {
-  resolvePreferredOTmpDir,
+  resolvePreferredAurotroneTmpDir,
   tempWorkspaceSync,
   type TempWorkspaceSync,
-} from "o/plugin-sdk/temp-path";
-import { createFixtureLifetime, postRawWebhook } from "o/plugin-sdk/test-env";
-import { awaitGateBeforeSettlement, withinTest } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/temp-path";
+import { createFixtureLifetime, postRawWebhook } from "aurotrone/plugin-sdk/test-env";
+import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, expect, it, vi } from "vitest";
 import { startRaftGatewayAccount } from "./gateway.js";
 import { dispatchRaftWake } from "./inbound.js";
 
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/process-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
   killProcessTree: vi.fn(),
   spawnOomScoreAdjusted: vi.fn(),
 }));
@@ -344,8 +344,8 @@ it("keeps a failed delivery eligible for a bridge retry", () =>
 it("persists accepted wake dedupe across restarts without crossing accounts", () =>
   runScenario(async (scope) => {
     const workspace = tempWorkspaceSync({
-      rootDir: resolvePreferredOTmpDir(),
-      prefix: "o-raft-wake-dedupe-",
+      rootDir: resolvePreferredAurotroneTmpDir(),
+      prefix: "aurotrone-raft-wake-dedupe-",
     });
     tempWorkspaces.push(workspace);
     const stateDir = workspace.dir;

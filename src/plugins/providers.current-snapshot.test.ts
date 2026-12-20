@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setGatewayPluginMetadataSnapshot } from "./current-plugin-metadata-snapshot.js";
 import { setCurrentPluginMetadataSnapshot } from "./current-plugin-metadata.test-support.js";
 import { resolveInstalledPluginIndexPolicyHash } from "./installed-plugin-index-policy.js";
@@ -15,12 +15,12 @@ import {
 } from "./test-helpers/cold-plugin-fixtures.js";
 import { usePluginTempDir } from "./test-helpers/fs-fixtures.js";
 
-const makePluginDir = usePluginTempDir(afterEach, "o-usage-metadata", () => {
+const makePluginDir = usePluginTempDir(afterEach, "aurotrone-usage-metadata", () => {
   vi.restoreAllMocks();
   clearPluginMetadataLifecycleCaches();
 });
 
-function createUsageSnapshot(config: OConfig, env: NodeJS.ProcessEnv) {
+function createUsageSnapshot(config: AurotroneConfig, env: NodeJS.ProcessEnv) {
   const plugins = (
     [
       ["z-usage", "global", ["usage-alias"], [" ZETA ", "shared", "shared", "ALPHA"], false],
@@ -43,13 +43,13 @@ function createUsageSnapshot(config: OConfig, env: NodeJS.ProcessEnv) {
 }
 
 it("reuses the Gateway inventory while applying current alias and activation policy", () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: {
       allow: ["usage-alias", "disabled-alias", "h-harness"],
       entries: { "usage-alias": { enabled: true }, "disabled-alias": { enabled: false } },
     },
   };
-  const env = { HOME: "/tmp/o-usage-snapshot", AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" };
+  const env = { HOME: "/tmp/aurotrone-usage-snapshot", AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" };
   setGatewayPluginMetadataSnapshot(createUsageSnapshot(config, env), { config, env });
   const reads = (["readFileSync", "readdirSync", "statSync"] as const).map((key) =>
     vi.spyOn(fs, key),

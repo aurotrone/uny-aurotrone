@@ -1,9 +1,9 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { splitTrailingAuthProfile } from "o/plugin-sdk/model-ref-parse";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { splitTrailingAuthProfile } from "aurotrone/plugin-sdk/model-ref-parse";
 import { isOpenAIApiBaseUrl, resolveConfiguredOpenAIImageBaseUrl } from "./base-url.js";
 import { OPENAI_DEFAULT_IMAGE_MODEL } from "./default-models.js";
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: OConfig }) {
+export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }) {
   const media = cfg.agents?.defaults?.mediaModels;
   const image = media?.image;
   const changes: string[] = [];

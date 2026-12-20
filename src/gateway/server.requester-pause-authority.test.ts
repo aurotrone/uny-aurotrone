@@ -25,7 +25,7 @@ import * as sessionAccessor from "../config/sessions/session-accessor.js";
 import * as pendingInputs from "../config/sessions/session-accessor.pending-inputs.js";
 import { registerAgentRunContext } from "../infra/agent-run-registry.js";
 import { withSessionTurn } from "../sessions/session-controller.admission.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { prepareGatewayOperatorRunAuthority } from "./operator-run-authority.js";
 import { dispatchGatewayRequestInProcessRaw } from "./server-in-process-dispatch.js";
 import {
@@ -132,7 +132,7 @@ it.for([
           value: undefined,
           postimages: new Map([[child.runId, build(rows.get(child.runId))]]),
         }),
-        { runs, context: captureOStateWorkerContext() },
+        { runs, context: captureAurotroneStateWorkerContext() },
       );
     const mutateChild = (update: (draft: SubagentRunRecord) => void) =>
       writeChild((current) => {

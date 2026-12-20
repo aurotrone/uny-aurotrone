@@ -1,6 +1,6 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import * as agentDatabase from "../../state/o-agent-db.js";
+import * as agentDatabase from "../../state/aurotrone-agent-db.js";
 import {
   applySessionEntryLifecycleMutation,
   loadSessionEntry,
@@ -21,8 +21,8 @@ import { createTranscriptEventInserter } from "./transcript-payload.js";
 
 const transactionInjection = vi.hoisted(() => ({ run: null as (() => void) | null }));
 
-vi.mock("../../state/o-agent-execution.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../state/o-agent-execution.js")>();
+vi.mock("../../state/aurotrone-agent-execution.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../state/aurotrone-agent-execution.js")>();
   const { decorateSessionExecutionCaptures } =
     await import("./session-execution-delivery.test-support.js");
   return {
@@ -43,7 +43,7 @@ vi.mock("../../state/o-agent-execution.js", async (importOriginal) => {
   };
 });
 
-const fixture = useTempSessionsFixture("o-reset-boundary-race-");
+const fixture = useTempSessionsFixture("aurotrone-reset-boundary-race-");
 let storePath: string;
 
 beforeEach(() => {
@@ -146,8 +146,8 @@ it.each(["single reset", "bulk lifecycle reset"])(
     };
     await expectConcurrent();
 
-    await agentDatabase.closeOAgentDatabasesAsync();
-    agentDatabase.closeOAgentDatabasesForTest();
+    await agentDatabase.closeAurotroneAgentDatabasesAsync();
+    agentDatabase.closeAurotroneAgentDatabasesForTest();
     await expectConcurrent();
   },
 );
@@ -158,7 +158,7 @@ it("preserves navigation nulls and raw parser semantics in reset reads", async (
     { sessionKey: "agent:main:reset-projection", storePath },
     { sessionId, updatedAt: 10 },
   );
-  const database = agentDatabase.openOAgentDatabase({
+  const database = agentDatabase.openAurotroneAgentDatabase({
     agentId: "main",
     path: resolveSqliteTargetFromSessionStorePath(storePath, { agentId: "main" }).path,
   });

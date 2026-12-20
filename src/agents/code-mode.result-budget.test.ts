@@ -1,11 +1,11 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { createAssistantMessageEventStream } from "o/plugin-sdk/llm";
+import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
 import { afterEach, describe, expect, it } from "vitest";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
-  createOReadTool,
+  createAurotroneReadTool,
   createSandboxedReadTool,
   wrapReadToolWithSkillContent,
 } from "./agent-tools.read.js";
@@ -150,7 +150,7 @@ describe("fresh producer results through persistence and model guards", () => {
   ])(
     "keeps %s Code Mode output complete after yield and provider dispatch",
     async (_name, firstText, lastText, options) =>
-      withOTestState({ label: "code-mode-result-budget" }, async (state) => {
+      withAurotroneTestState({ label: "code-mode-result-budget" }, async (state) => {
         const cap = 65536;
         const { context = contextWindow, fail = false, value = true } = options;
         const runtime = createAgentHarnessToolSurfaceRuntimeCore({
@@ -257,7 +257,7 @@ describe("fresh producer results through persistence and model guards", () => {
   ] as const)(
     "keeps the read owner's exact cursor through the downstream result guard: %s",
     async (_name, sandbox, source, context) =>
-      withOTestState({ label: "read-result-budget" }, async (state) => {
+      withAurotroneTestState({ label: "read-result-budget" }, async (state) => {
         const file = join(state.workspaceDir, sandbox ? "notes 3.04 PM.txt" : "long-line.txt");
         await writeFile(sandbox ? file.replace(" PM", "\u202fPM") : file, source);
         const read = sandbox
@@ -266,7 +266,7 @@ describe("fresh producer results through persistence and model guards", () => {
               bridge: createHostSandboxFsBridge(state.workspaceDir),
               modelContextWindowTokens: context,
             })
-          : createOReadTool(createReadTool(state.workspaceDir), {
+          : createAurotroneReadTool(createReadTool(state.workspaceDir), {
               modelContextWindowTokens: context,
               cwd: state.workspaceDir,
             });

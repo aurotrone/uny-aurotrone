@@ -125,7 +125,7 @@ describe("worker creation through the shipped plugin Gateway context", () => {
       mode: "resume",
       deviceId: "plugin-node",
       displayName: "Plugin worker",
-      oVersion: support.NODE_BOOTSTRAP.oVersion,
+      aurotroneVersion: support.NODE_BOOTSTRAP.aurotroneVersion,
       nodeBootstrap: support.NODE_BOOTSTRAP,
       waitForDeviceId: async () => "plugin-node",
     }));
@@ -151,7 +151,7 @@ describe("worker creation through the shipped plugin Gateway context", () => {
             enabledPluginIds: [...support.NODE_BOOTSTRAP.enabledPluginIds],
             workerBundleHash: support.BUNDLE_HASH,
             workerArchiveSha256: support.BUNDLE_ARTIFACT.tarballSha256,
-            oVersion: support.BUNDLE_ARTIFACT.oVersion,
+            aurotroneVersion: support.BUNDLE_ARTIFACT.aurotroneVersion,
             protocolFeatures: [...support.BUNDLE_ARTIFACT.protocolFeatures],
           },
           assertCurrent: () => {},

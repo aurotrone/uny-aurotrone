@@ -34,10 +34,10 @@ afterEach(async () => {
 async function createNpmLinkedCheckout() {
   const root = await fs.realpath(lifetime.createTempDir("update-interrupted-link-"));
   const fixture = await createLinkedPackageSwapFixture(root, true);
-  const entrypoint = path.join(fixture.checkout, "o.mjs");
+  const entrypoint = path.join(fixture.checkout, "aurotrone.mjs");
   await fs.writeFile(entrypoint, "// checkout entrypoint\n");
   await fs.unlink(fixture.launcher);
-  await fs.symlink("../lib/node_modules/o/o.mjs", fixture.launcher);
+  await fs.symlink("../lib/node_modules/aurotrone/aurotrone.mjs", fixture.launcher);
   return { ...fixture, root, entrypoint };
 }
 
@@ -109,7 +109,7 @@ describe.skipIf(process.platform === "win32")(
     it("leaves a retained link to another checkout where it is", async () =>
       lifetime.run(async () => {
         const fixture = await createNpmLinkedCheckout();
-        const backup = path.join(fixture.globalRoot, ".o.package-backup-1-1");
+        const backup = path.join(fixture.globalRoot, ".aurotrone.package-backup-1-1");
         await fs.rename(fixture.packageRoot, backup);
         const otherCheckout = path.join(fixture.root, "other-checkout");
         await fs.mkdir(otherCheckout);
@@ -124,7 +124,7 @@ describe.skipIf(process.platform === "win32")(
     it("reads a backup entry that vanished while it was listed as no link", async () =>
       lifetime.run(async () => {
         const fixture = await createNpmLinkedCheckout();
-        const backup = path.join(fixture.globalRoot, ".o.package-backup-1-1");
+        const backup = path.join(fixture.globalRoot, ".aurotrone.package-backup-1-1");
         await fs.rename(fixture.packageRoot, backup);
         await fs.unlink(fixture.launcher);
         const lstat = fs.lstat.bind(fs);
@@ -143,7 +143,7 @@ describe.skipIf(process.platform === "win32")(
     it("leaves a retained package directory where it is", async () =>
       lifetime.run(async () => {
         const fixture = await createNpmLinkedCheckout();
-        const backup = path.join(fixture.globalRoot, ".o.package-backup-1-1");
+        const backup = path.join(fixture.globalRoot, ".aurotrone.package-backup-1-1");
         await fs.unlink(fixture.packageRoot);
         await fs.rename(fixture.checkout, backup);
 

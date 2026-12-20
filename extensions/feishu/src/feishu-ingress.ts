@@ -1,5 +1,5 @@
 import * as Lark from "@larksuiteoapi/node-sdk";
-import { fanInChannelIngressLifecycles } from "o/plugin-sdk/channel-ingress-runtime";
+import { fanInChannelIngressLifecycles } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 import {
   createChannelIngressError,
   createChannelIngressMonitor,
@@ -7,13 +7,13 @@ import {
   type ChannelIngressMonitorDeliveryResult,
   type ChannelIngressMonitorLifecycle,
   type ChannelIngressQueue,
-} from "o/plugin-sdk/channel-outbound";
-import { isRecord } from "o/plugin-sdk/channel-secret-basic-runtime";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import { collectErrorGraphCandidates, formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { ChannelReplayClaimHandle } from "o/plugin-sdk/persistent-dedupe";
-import { normalizeNullableString } from "o/plugin-sdk/string-coerce-runtime";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { isRecord } from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { collectErrorGraphCandidates, formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { ChannelReplayClaimHandle } from "aurotrone/plugin-sdk/persistent-dedupe";
+import { normalizeNullableString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import { getFeishuRuntime } from "./runtime.js";
 
 const FEISHU_INGRESS_PAYLOAD_VERSION = 1;

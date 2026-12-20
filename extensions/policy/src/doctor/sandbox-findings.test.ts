@@ -20,7 +20,7 @@ function sandboxEntry(
   return {
     id: `${agentId ?? "agents-defaults"}-${kind}`,
     kind,
-    source: `oc://o.config/agents/${agentId ? `entries/${agentId}` : "defaults"}/sandbox/${kind}`,
+    source: `oc://aurotrone.config/agents/${agentId ? `entries/${agentId}` : "defaults"}/sandbox/${kind}`,
     scope: agentId ? "agent" : "defaults",
     ...(agentId === undefined ? {} : { agentId }),
     value,
@@ -44,7 +44,7 @@ const evidence: PolicyEvidence = {
   sandboxPosture: posture,
 };
 function receipt(kind: "mode" | "backend", value: string, agentId?: string, scoped = false) {
-  const target = `oc://o.config/agents/${agentId ? `entries/${agentId}` : "defaults"}/sandbox/${kind}`;
+  const target = `oc://aurotrone.config/agents/${agentId ? `entries/${agentId}` : "defaults"}/sandbox/${kind}`;
   return expect.objectContaining({
     checkId: `policy/sandbox-${kind}-unapproved`,
     severity: "error",

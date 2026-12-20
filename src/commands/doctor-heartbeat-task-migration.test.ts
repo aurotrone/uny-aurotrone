@@ -6,7 +6,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { tryResolveAmbientOwnerAgentId } from "../agents/agent-scope-config.js";
 import * as sessionAccessor from "../config/sessions/session-accessor.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readCronJobScratchState } from "../cron/scratch-store.js";
 import { CronService } from "../cron/service.js";
 import {
@@ -18,13 +18,13 @@ import { resolveCronStoreKeyInDatabase } from "../cron/store/paths.js";
 import { updateCronRuntimeRow } from "../cron/store/row-codec.js";
 import type { CronStoredJob as CronJob } from "../cron/types.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { captureEnv } from "../test-utils/env.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import {
@@ -42,7 +42,7 @@ import {
 
 let savedEnv: ReturnType<typeof captureEnv>;
 
-function createTestCronService(storePath: string, cfg: OConfig, nowMs: number): CronService {
+function createTestCronService(storePath: string, cfg: AurotroneConfig, nowMs: number): CronService {
   const noop = () => {};
   const log = { debug: noop, info: noop, warn: noop, error: noop };
   return new CronService({
@@ -68,9 +68,9 @@ beforeEach(() => {
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     savedEnv.restore();
     cleanup();
   }),
@@ -92,7 +92,7 @@ tasks:
 `,
   agentId = "main",
 ) {
-  const root = tempDirs.make("o-heartbeat-task-migration-");
+  const root = tempDirs.make("aurotrone-heartbeat-task-migration-");
   const env = { ...process.env, HOME: path.join(root, "home"), AUROTRONE_STATE_DIR: root };
   process.env.HOME = env.HOME;
   process.env.AUROTRONE_STATE_DIR = env.AUROTRONE_STATE_DIR;
@@ -105,7 +105,7 @@ tasks:
       },
       entries: { main: {}, [agentId]: {} },
     },
-  } as OConfig;
+  } as AurotroneConfig;
   const storePath = resolveCronJobsStorePathFromConfig(cfg, env);
   const monitor = (await ensureHeartbeatMonitorJobs(cfg, storePath, env)).get(agentId)!;
   writeCronJobScratchForMaintenance({
@@ -210,7 +210,7 @@ describe("heartbeat scratch task cron migration", () => {
       inbox.updatedAtMs += 1_000;
       inbox.state.lastRunAtMs = inbox.updatedAtMs;
       inbox.state.lastRunStatus = "ok";
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db }) =>
           updateCronRuntimeRow(
             db,
@@ -351,10 +351,10 @@ describe("heartbeat scratch task cron migration", () => {
   ] as const)(
     "preserves stored task enablement for %s owner (enabled=%s)",
     async (owner, enabled, expected) => {
-      const root = tempDirs.make("o-task-only-owner-");
+      const root = tempDirs.make("aurotrone-task-only-owner-");
       process.env.HOME = root;
       process.env.AUROTRONE_STATE_DIR = root;
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           ownership: "explicit",
           entries: owner === "sole" ? { ops: {} } : { main: {}, ops: {} },
@@ -402,23 +402,23 @@ describe("heartbeat scratch task cron migration", () => {
   );
 
   it("does not create shared state while detecting heartbeat tasks", async () => {
-    const root = tempDirs.make("o-heartbeat-task-detect-");
+    const root = tempDirs.make("aurotrone-heartbeat-task-detect-");
     const env = { ...process.env, HOME: path.join(root, "home"), AUROTRONE_STATE_DIR: root };
     const cfg = {
       agents: { defaults: { heartbeat: { every: "30m" } }, entries: { main: {} } },
-    } as OConfig;
+    } as AurotroneConfig;
 
     await expect(collectHeartbeatTaskMigrationFindings(cfg, env)).resolves.toEqual([]);
-    await expect(fs.stat(resolveOStateSqlitePath(env))).rejects.toMatchObject({
+    await expect(fs.stat(resolveAurotroneStateSqlitePath(env))).rejects.toMatchObject({
       code: "ENOENT",
     });
   });
 
   it("does not migrate older shared state while detecting heartbeat tasks", async () => {
     const fixture = await createFixture(2_000_000_000_000);
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
-    const statePath = resolveOStateSqlitePath(fixture.env);
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
+    const statePath = resolveAurotroneStateSqlitePath(fixture.env);
     const older = openNodeSqliteDatabase(statePath);
     older.exec(`
       DROP INDEX idx_worker_session_placements_environment;

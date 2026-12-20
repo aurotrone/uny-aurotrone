@@ -1,13 +1,13 @@
 import {
   createChannelInboundEnvelopeBuilderAsync,
   toInboundMediaFactsWithMetadata,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import {
   evaluateSupplementalContextVisibility,
   resolveChannelContextVisibilityMode,
-} from "o/plugin-sdk/context-visibility-runtime";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/context-visibility-runtime";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveMatrixReplyToEventId } from "../relations.js";
 import { resolveMatrixAckReactionConfig } from "./ack-config.js";
 import { resolveMatrixAllowListMatch } from "./allowlist.js";

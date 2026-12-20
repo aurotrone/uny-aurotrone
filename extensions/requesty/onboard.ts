@@ -1,4 +1,4 @@
-import { createProviderConnectionPresetAppliers } from "o/plugin-sdk/provider-onboard";
+import { createProviderConnectionPresetAppliers } from "aurotrone/plugin-sdk/provider-onboard";
 import {
   getStaticRequestyModelCatalog,
   REQUESTY_BASE_URL,

@@ -8,7 +8,7 @@ import {
   observeSqliteConnection,
   tableExists,
   tableHasColumn,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { Check } from "typebox/value";
 import { syncKnowledgeDirectory } from "./directory-sync.js";
 import type { IdentityStore } from "./real-vault.js";

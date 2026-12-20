@@ -19,8 +19,8 @@ it.each([
   { kind: "nested ext4 mount", type: null },
   { kind: "existing file", type: 0x9123683e },
 ])("does not modify $kind", ({ kind, type }) => {
-  const directory = fs.realpathSync(tempDirs.make("o-nocow-policy-"));
-  const databasePath = path.join(directory, "o.sqlite");
+  const directory = fs.realpathSync(tempDirs.make("aurotrone-nocow-policy-"));
+  const databasePath = path.join(directory, "aurotrone.sqlite");
   const fixture = fs.statfsSync(directory);
   const statfs = vi.spyOn(fs, "statfsSync").mockImplementation(() => {
     if (type === null) {
@@ -61,7 +61,7 @@ it.each([
 });
 
 it("keeps fresh stores usable after missing tooling, denied attributes, and timeouts; warns once", () => {
-  const directory = fs.realpathSync(tempDirs.make("o-nocow-failure-"));
+  const directory = fs.realpathSync(tempDirs.make("aurotrone-nocow-failure-"));
   const fixture = fs.statfsSync(directory);
   vi.spyOn(process, "platform", "get").mockReturnValue("linux");
   vi.spyOn(fs, "statfsSync").mockReturnValue(Object.assign(fixture, { type: 0x9123683e }));

@@ -27,7 +27,7 @@ const choice: ProviderChannelLoginChoice = {
   command: "acme",
   mode: "chat",
 };
-const CLI_COMMAND = /o (models auth login|configure)/;
+const CLI_COMMAND = /aurotrone (models auth login|configure)/;
 const cleanups: Array<() => void> = [];
 afterEach(() => {
   for (const cleanup of cleanups.splice(0)) {

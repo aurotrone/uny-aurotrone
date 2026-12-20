@@ -16,7 +16,7 @@ import {
 } from "../config/sessions/session-actor-storage-binding.js";
 import { readSessionEntrySummariesInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { resolvePersistedSessionStoreOwnerForTarget } from "../config/sessions/session-store-owner.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseAgentSessionKey, toAgentStoreSessionKey } from "../routing/session-key.js";
 import { resolvePreferredSessionKeyForSessionIdMatches } from "../sessions/session-id-resolution.js";
 import { resolveSessionAgentId } from "./agent-scope.js";
@@ -40,7 +40,7 @@ class AgentRunSessionTargetResolutionError extends Error {
 export async function resolveAgentRunSessionTarget(
   input: {
     agentId?: string;
-    config?: OConfig;
+    config?: AurotroneConfig;
     missingSessionKey: "create" | "resolve-existing";
     sessionId: string;
     sessionFile?: string;

@@ -169,7 +169,7 @@ export async function preparePackageUpdateRuntime(params: {
     if (selection.replacedNodeRunner && !params.opts.json) {
       defaultRuntime.log(
         theme.muted(
-          `Using Node (${selection.nodeRunner}) in place of managed Gateway Node (${selection.replacedNodeRunner}) for the o@${selection.targetVersion ?? params.tag} update and service refresh.`,
+          `Using Node (${selection.nodeRunner}) in place of managed Gateway Node (${selection.replacedNodeRunner}) for the aurotrone@${selection.targetVersion ?? params.tag} update and service refresh.`,
         ),
       );
     }

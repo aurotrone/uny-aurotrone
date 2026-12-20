@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  compareOReleaseVersions,
+  compareAurotroneReleaseVersions,
   compareSemverStrings,
   formatPrereleaseResolutionError,
   isExactRegistryVersion,
@@ -8,7 +8,7 @@ import {
   isPrereleaseSemverVersion,
   isPrereleaseResolutionAllowed,
   parseRegistryNpmSpec,
-  resolveOReleaseCohortVersion,
+  resolveAurotroneReleaseCohortVersion,
   validateRegistryNpmSpec,
 } from "./npm-registry-spec.js";
 
@@ -78,7 +78,7 @@ describe("npm registry spec parsing helpers", () => {
   it.each([["2026.5.3-0", "2026.5.3", null]])(
     "compares Aurotrone release versions for %s and %s",
     (left, right, expected) => {
-      expect(compareOReleaseVersions(left, right)).toBe(expected);
+      expect(compareAurotroneReleaseVersions(left, right)).toBe(expected);
     },
   );
 
@@ -86,7 +86,7 @@ describe("npm registry spec parsing helpers", () => {
     [" 2026.7.1-1 ", "2026.7.1"],
     ["2026.7.1-beta.3", "2026.7.1-beta.3"],
   ])("resolves the Aurotrone release cohort for %s", (version, expected) => {
-    expect(resolveOReleaseCohortVersion(version)).toBe(expected);
+    expect(resolveAurotroneReleaseCohortVersion(version)).toBe(expected);
   });
 });
 

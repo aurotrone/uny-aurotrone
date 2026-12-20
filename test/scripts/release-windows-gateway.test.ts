@@ -11,8 +11,8 @@ vi.mock("node:timers/promises", () => ({ setTimeout: async () => {} }));
 const nativeProcess =
   await vi.importActual<typeof import("node:child_process")>("node:child_process");
 
-const core = "o/o";
-const packaging = "o/o-windows-packaging";
+const core = "aurotrone/aurotrone";
+const packaging = "aurotrone/aurotrone-windows-packaging";
 const sha = "a".repeat(40);
 const tooling = "b".repeat(40);
 const packagingHead = "c".repeat(40);
@@ -56,7 +56,7 @@ async function run(mode: "request" | "publish", fixture: Fixture = {}) {
   const dispatches: Dispatch[] = [];
   let reads = 0;
   const parentPath =
-    mode === "request" ? "o-release-publish.yml" : "windows-gateway-release.yml";
+    mode === "request" ? "aurotrone-release-publish.yml" : "windows-gateway-release.yml";
   process.argv = [process.execPath, "scripts/windows-gateway-release.mjs", mode];
   process.exitCode = undefined;
   for (const [name, value] of Object.entries({
@@ -169,7 +169,7 @@ async function run(mode: "request" | "publish", fixture: Fixture = {}) {
 }
 
 describe("Gateway Store release handoff", () => {
-  it.each(["o-release-publish.yml", "o-release-promote.yml"])(
+  it.each(["aurotrone-release-publish.yml", "aurotrone-release-promote.yml"])(
     "detaches publication from %s",
     async (parent) => {
       const result = await run("request", { current: { path: `.github/workflows/${parent}` } });
@@ -234,7 +234,7 @@ describe("Gateway Store release handoff", () => {
           body: {
             ref: "main",
             inputs: {
-              o_ref: sha,
+              aurotrone_ref: sha,
               ...(releaseTag.includes("-beta.")
                 ? { release_channel: "beta", gateway_version: releaseTag.slice(1) }
                 : {}),
@@ -302,7 +302,7 @@ describe("Gateway Store release handoff", () => {
 });
 
 describe("Gateway release workflow admission", () => {
-  it.each(["o-release-publish.yml", "o-release-promote.yml"])(
+  it.each(["aurotrone-release-publish.yml", "aurotrone-release-promote.yml"])(
     "admits only activated stable/latest and beta/beta releases in %s",
     (name) => {
       const workflow = parse(readFileSync(`.github/workflows/${name}`, "utf8")) as {

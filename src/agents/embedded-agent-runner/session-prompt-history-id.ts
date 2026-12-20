@@ -5,12 +5,12 @@ function readHistoryId(entries: SessionEntry[], boundaryCount: number | undefine
   const checkpoint = entries.findLast(
     (e) =>
       e.type === "custom" &&
-      e.customType === "o.system-prompt" &&
+      e.customType === "aurotrone.system-prompt" &&
       isRecord(e.data) &&
       "historyId" in e.data,
   );
   const data = checkpoint?.type === "custom" && isRecord(checkpoint.data) ? checkpoint.data : {};
-  // SAFETY: session-prompt-state alone writes o.system-prompt checkpoints; historyId is string | null.
+  // SAFETY: session-prompt-state alone writes aurotrone.system-prompt checkpoints; historyId is string | null.
   const checkpointId = (data.historyId as string | null | undefined) ?? null;
   if (boundaryCount !== undefined && data.boundaryCount === boundaryCount) {
     return checkpointId;

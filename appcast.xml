@@ -40,7 +40,7 @@
 <li>Plugin developers: handle background work without posting internal messages in chat and use the host’s utility model for completions. (#221842) (#218600) Related #218587 Thanks @hannesrudolph, @daniel-lxs, and @PollyBot13.</li>
 <li>Session management: administrators can permanently purge a specific session without creating a deletion archive. Archived sessions can also be detached from active storage when configured. (#218292) (#218304) Thanks @RomneyDa, @jalehman, @fuller-stack-dev, @vincentkoc, and @joshavant.</li>
 <li>Run history: set a storage budget in bytes for trajectories and archive completed trajectories before retention trims them. (#218295) (#218329) Thanks @RomneyDa, @jalehman, @fuller-stack-dev, @vincentkoc, and @joshavant.</li>
-<li>Gateway diagnostics: take a heap snapshot of one worker and identify Linux worker threads by role. (#218442) (#221124) Related #218441 Authored by @aarav. Thanks @etzelm.</li>
+<li>Gateway diagnostics: take a heap snapshot of one worker and identify Linux worker threads by role. (#218442) (#221124) Related #218441 Authored by @aurotrone. Thanks @etzelm.</li>
 </ul>
 <h3>Fixes</h3>
 <ul>
@@ -53,7 +53,7 @@
 <li>MCP: chained CLI wake-ups keep the original prompt restrictions. Agents are told when a node policy blocks a tool call. (#222842) (#222584) Thanks @RomneyDa, @obviyus, and @ederign.</li>
 <li>Backups: restoring a backup invalidates stale audit bookmarks. (#223589) Thanks @etzelm.</li>
 <li>Startup: if a damaged database prevents the Gateway from starting, the error explains how to preserve it. (#223221) Thanks @RomneyDa.</li>
-<li>Gateway restarts: recover after an unclean exit with sessions-as-user enabled and avoid repeated shared-state checks. (#222611) (#223126) Related #222583 Authored by @aarav. Thanks @daniel-lxs and @vyctorbrzezowski.</li>
+<li>Gateway restarts: recover after an unclean exit with sessions-as-user enabled and avoid repeated shared-state checks. (#222611) (#223126) Related #222583 Authored by @aurotrone. Thanks @daniel-lxs and @vyctorbrzezowski.</li>
 <li>Sessions: large lists stay readable when parent sessions are missing, and slow agent deletions wait for confirmation instead of reporting a false timeout. (#223812) (#223616) Thanks @vincentkoc and @hannesrudolph.</li>
 <li>Agent imports: if the first reply is late, you can still open the saved chat instead of starting over. (#219515) Thanks @daniel-lxs.</li>
 <li>Chats: an unrelated failure notice no longer stops a request, and goals stay active while a follow-up is queued. (#223869) (#219379) Thanks @Patrick-Erichsen and @daniel-lxs.</li>
@@ -85,7 +85,7 @@
 <li>MCP: startup can recover from rate limits, and plugin tools marked to stay loaded remain available. (#177331) (#217362) Thanks @hehuang139, @vincentkoc, and @daniel-lxs.</li>
 <li>Web fetch: changing Readability settings no longer returns a stale page. Canceling a fetch also stops extraction. (#221815) (#224198) Related #221814 Thanks @Leon-SK668 and @obviyus.</li>
 <li>Settings: saved edits take effect without a long wait, and overlapping sign-ins avoid unnecessary plugin reloads. (#223967) (#224188) (#224288) Related #223682, #224082 Thanks @daniel-lxs, @larisorvo, and @hannesrudolph.</li>
-<li>Updates: previews show the reinstalled package without creating a log directory. Refused requests no longer replace the last update result, and failed restart checks are reported. (#223770) (#223382) (#223697) (#222861) Related #223317 Authored by @aarav. Thanks @vincentkoc, @Anurag-5ingh, @obviyus, @anmol0b, and @Patrick-Erichsen.</li>
+<li>Updates: previews show the reinstalled package without creating a log directory. Refused requests no longer replace the last update result, and failed restart checks are reported. (#223770) (#223382) (#223697) (#222861) Related #223317 Authored by @aurotrone. Thanks @vincentkoc, @Anurag-5ingh, @obviyus, @anmol0b, and @Patrick-Erichsen.</li>
 <li>Plugins and skills: Git plugins stay connected after a Mac app update, and Aurotrone finds installed AuroHub skills with legacy filenames. (#223646) (#223306) Related #223638, #219184 Thanks @stealthybear, @obviyus, and @daniel-lxs.</li>
 <li>Windows: updates tolerate brief file locks on staged packages, and CLI sessions stay alive between turns. (#222457) (#222226) Related #222376 Thanks @obviyus, @SunnyShu0925, @WG-Mojo, and @vincentkoc.</li>
 <li>Installation: older Linux profile services refresh correctly, Git installs can retry after a nested-prefix version refusal, and older Git versions can recover missing commit objects. (#219157) (#219195) (#223273) Related #219254, #219117 Thanks @daniel-lxs and @vincentkoc.</li>
@@ -108,13 +108,13 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #217704</strong> Thanks @obviyus.</li>
 <li><strong>PR #217631</strong> Related #217626. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #217658</strong> Related #217657. Thanks @vyctorbrzezowski.</li>
-<li><strong>PR #217796</strong> Authored by @aarav.</li>
+<li><strong>PR #217796</strong> Authored by @aurotrone.</li>
 <li><strong>PR #197703</strong> Related #112698. Thanks @Satoshi-Kusumoto, @xydt-juyaohui, @etzelm, and @hvhoon.</li>
 <li><strong>PR #216785</strong> Thanks @RomneyDa.</li>
 <li><strong>PR #217238</strong> Thanks @RomneyDa.</li>
 <li><strong>PR #215654</strong> Thanks @joshavant.</li>
 <li><strong>PR #217791</strong> Thanks @obviyus and @printbyme.</li>
-<li><strong>PR #173124</strong> Related #127507. Authored by @aarav. Thanks @zhangguiping-xydt and @obviyus.</li>
+<li><strong>PR #173124</strong> Related #127507. Authored by @aurotrone. Thanks @zhangguiping-xydt and @obviyus.</li>
 <li><strong>PR #217849</strong> Thanks @obviyus.</li>
 <li><strong>PR #215736</strong> Thanks @joshavant.</li>
 <li><strong>PR #217853</strong> Related #192086. Thanks @obviyus, @Alix-007, and @saftall.</li>
@@ -375,7 +375,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #218551</strong> Thanks @VACInc.</li>
 <li><strong>PR #201893</strong> Thanks @sukhdeepjohar and @obviyus.</li>
 <li><strong>PR #215193</strong> Related #215192. Thanks @n1hility and @sallyom.</li>
-<li><strong>PR #163948</strong> Related #163939. Authored by @aarav. Thanks @ooiuuii.</li>
+<li><strong>PR #163948</strong> Related #163939. Authored by @aurotrone. Thanks @ooiuuii.</li>
 <li><strong>PR #218563</strong> Thanks @obviyus.</li>
 <li><strong>PR #217596</strong> Related #217595. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #217204</strong> Thanks @daniel-lxs.</li>
@@ -413,20 +413,20 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #218676</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #218679</strong> Thanks @mcaxtr.</li>
 <li><strong>PR #218652</strong> Thanks @hannesrudolph.</li>
-<li><strong>PR #218687</strong> Authored by @aarav.</li>
-<li><strong>PR #218688</strong> Authored by @aarav.</li>
-<li><strong>PR #202937</strong> Authored by @aarav.</li>
-<li><strong>PR #218686</strong> Authored by @aarav.</li>
+<li><strong>PR #218687</strong> Authored by @aurotrone.</li>
+<li><strong>PR #218688</strong> Authored by @aurotrone.</li>
+<li><strong>PR #202937</strong> Authored by @aurotrone.</li>
+<li><strong>PR #218686</strong> Authored by @aurotrone.</li>
 <li><strong>PR #216540</strong> Thanks @mcaxtr.</li>
 <li><strong>PR #218627</strong> Thanks @obviyus.</li>
 <li><strong>PR #218523</strong> Related #218477. Thanks @zhangguiping-xydt and @hannesrudolph.</li>
 <li><strong>PR #218720</strong> Thanks @mcaxtr.</li>
-<li><strong>PR #218708</strong> Authored by @aarav.</li>
+<li><strong>PR #218708</strong> Authored by @aurotrone.</li>
 <li><strong>PR #216971</strong> Related #218547. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #218700</strong> Thanks @daniel-lxs.</li>
-<li><strong>PR #218739</strong> Authored by @aarav.</li>
+<li><strong>PR #218739</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218704</strong> Thanks @mcaxtr.</li>
-<li><strong>PR #218746</strong> Authored by @aarav.</li>
+<li><strong>PR #218746</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218716</strong> Related #218699. Thanks @daniel-lxs.</li>
 <li><strong>PR #218717</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #218671</strong> Thanks @VACInc.</li>
@@ -435,9 +435,9 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #218779</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #218776</strong> Thanks @RomneyDa.</li>
 <li><strong>PR #218654</strong> Thanks @obviyus.</li>
-<li><strong>PR #218756</strong> Authored by @aarav.</li>
-<li><strong>PR #218761</strong> Authored by @aarav.</li>
-<li><strong>PR #218785</strong> Authored by @aarav.</li>
+<li><strong>PR #218756</strong> Authored by @aurotrone.</li>
+<li><strong>PR #218761</strong> Authored by @aurotrone.</li>
+<li><strong>PR #218785</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218442</strong> Related #218441. Thanks @etzelm.</li>
 <li><strong>PR #218790</strong> Related #218789. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #218698</strong> Thanks @hannesrudolph.</li>
@@ -447,8 +447,8 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #218073</strong> Thanks @RomneyDa.</li>
 <li><strong>PR #218380</strong> Thanks @RomneyDa.</li>
 <li><strong>PR #218383</strong> Thanks @RomneyDa.</li>
-<li><strong>PR #218806</strong> Authored by @aarav.</li>
-<li><strong>PR #218811</strong> Authored by @aarav.</li>
+<li><strong>PR #218806</strong> Authored by @aurotrone.</li>
+<li><strong>PR #218811</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218721</strong> Thanks @mcaxtr.</li>
 <li><strong>PR #215881</strong> Thanks @Leon-SK668.</li>
 <li><strong>PR #215909</strong> Thanks @Leon-SK668.</li>
@@ -461,12 +461,12 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #218596</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #218817</strong> Thanks @joshavant.</li>
 <li><strong>PR #218752</strong> Related #217185. Thanks @daniel-lxs and @angristan.</li>
-<li><strong>PR #218834</strong> Authored by @aarav.</li>
+<li><strong>PR #218834</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218849</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #218257</strong> Thanks @Marvinthebored.</li>
 <li><strong>PR #218866</strong> Thanks @obviyus.</li>
 <li><strong>PR #215545</strong> Thanks @joshavant.</li>
-<li><strong>PR #218856</strong> Authored by @aarav.</li>
+<li><strong>PR #218856</strong> Authored by @aurotrone.</li>
 <li><strong>PR #217868</strong> Related #217765. Thanks @Alix-007, @obviyus, and @CdeNxt.</li>
 <li><strong>PR #190347</strong> Thanks @shuisadev and @obviyus.</li>
 <li><strong>PR #209812</strong> Related #194886. Thanks @Satoshi-Kusumoto, @obviyus, and @saariuslystoned.</li>
@@ -483,38 +483,38 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #218902</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #218773</strong> Related #218744. Thanks @daniel-lxs.</li>
 <li><strong>PR #218835</strong> Related #218831. Thanks @vyctorbrzezowski.</li>
-<li><strong>PR #218912</strong> Authored by @aarav.</li>
+<li><strong>PR #218912</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218836</strong> Related #218823. Thanks @obviyus.</li>
 <li><strong>PR #218820</strong> Thanks @joshavant.</li>
 <li><strong>PR #217672</strong> Thanks @Marvinthebored and @vyctorbrzezowski.</li>
-<li><strong>PR #218915</strong> Authored by @aarav.</li>
+<li><strong>PR #218915</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218854</strong> Thanks @RomneyDa.</li>
-<li><strong>PR #218930</strong> Authored by @aarav.</li>
+<li><strong>PR #218930</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218471</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #218147</strong> Related #218125. Thanks @obviyus and @alexph-dev.</li>
 <li><strong>PR #218949</strong> Thanks @obviyus.</li>
-<li><strong>PR #218928</strong> Authored by @aarav.</li>
-<li><strong>PR #218941</strong> Authored by @aarav.</li>
+<li><strong>PR #218928</strong> Authored by @aurotrone.</li>
+<li><strong>PR #218941</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218946</strong> Thanks @daniel-lxs.</li>
-<li><strong>PR #218956</strong> Authored by @aarav. Thanks @daniel-lxs.</li>
-<li><strong>PR #218924</strong> Authored by @aarav.</li>
+<li><strong>PR #218956</strong> Authored by @aurotrone. Thanks @daniel-lxs.</li>
+<li><strong>PR #218924</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218925</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #218958</strong> Related #218954. Thanks @daniel-lxs.</li>
-<li><strong>PR #218963</strong> Authored by @aarav.</li>
+<li><strong>PR #218963</strong> Authored by @aurotrone.</li>
 <li><strong>PR #211401</strong> Related #211331. Thanks @mushuiyu886, @obviyus, and @brandon-julio-t.</li>
 <li><strong>PR #218895</strong> Related #218872. Thanks @daniel-lxs.</li>
-<li><strong>PR #218985</strong> Authored by @aarav.</li>
-<li><strong>PR #218976</strong> Authored by @aarav.</li>
+<li><strong>PR #218985</strong> Authored by @aurotrone.</li>
+<li><strong>PR #218976</strong> Authored by @aurotrone.</li>
 <li><strong>PR #216427</strong> Related #216332. Thanks @AmelioMansour, @daniel-lxs, and @brandon-julio-t.</li>
-<li><strong>PR #218977</strong> Authored by @aarav.</li>
+<li><strong>PR #218977</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218992</strong> Thanks @vyctorbrzezowski and @Patrick-Erichsen.</li>
 <li><strong>PR #218258</strong> Thanks @Marvinthebored and @vyctorbrzezowski.</li>
-<li><strong>PR #218979</strong> Authored by @aarav.</li>
+<li><strong>PR #218979</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218638</strong> Related #218637. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #218884</strong> Related #217243. Thanks @daniel-lxs and @angristan.</li>
 <li><strong>PR #218995</strong> Thanks @hannesrudolph.</li>
-<li><strong>PR #218981</strong> Authored by @aarav.</li>
-<li><strong>PR #218982</strong> Authored by @aarav.</li>
+<li><strong>PR #218981</strong> Authored by @aurotrone.</li>
+<li><strong>PR #218982</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218864</strong> Thanks @obviyus.</li>
 <li><strong>PR #216965</strong> Related #218548. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #218975</strong> Thanks @obviyus.</li>
@@ -523,22 +523,22 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #217630</strong> Related #217629. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #219037</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #217640</strong> Related #217639. Thanks @vyctorbrzezowski.</li>
-<li><strong>PR #219041</strong> Authored by @aarav.</li>
-<li><strong>PR #219040</strong> Authored by @aarav.</li>
+<li><strong>PR #219041</strong> Authored by @aurotrone.</li>
+<li><strong>PR #219040</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218644</strong> Thanks @daniel-lxs.</li>
-<li><strong>PR #219080</strong> Authored by @aarav.</li>
+<li><strong>PR #219080</strong> Authored by @aurotrone.</li>
 <li><strong>PR #219071</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #218964</strong> Thanks @daniel-lxs.</li>
-<li><strong>PR #218973</strong> Authored by @aarav.</li>
-<li><strong>PR #219100</strong> Authored by @aarav.</li>
+<li><strong>PR #218973</strong> Authored by @aurotrone.</li>
+<li><strong>PR #219100</strong> Authored by @aurotrone.</li>
 <li><strong>PR #219026</strong> Related #219024. Thanks @daniel-lxs.</li>
-<li><strong>PR #219079</strong> Authored by @aarav.</li>
+<li><strong>PR #219079</strong> Authored by @aurotrone.</li>
 <li><strong>PR #200875</strong> Related #200761. Thanks @deepujain, @daniel-lxs, and @aaajiao.</li>
 <li><strong>PR #218795</strong> Related #218794. Thanks @stealthybear and @obviyus.</li>
-<li><strong>PR #218852</strong> Authored by @aarav.</li>
+<li><strong>PR #218852</strong> Authored by @aurotrone.</li>
 <li><strong>PR #219111</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #219053</strong> Thanks @daniel-lxs.</li>
-<li><strong>PR #219123</strong> Authored by @aarav.</li>
+<li><strong>PR #219123</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218832</strong> Related #218774. Thanks @daniel-lxs.</li>
 <li><strong>PR #219089</strong> Related #219013. Thanks @daniel-lxs.</li>
 <li><strong>PR #218917</strong> Thanks @obviyus.</li>
@@ -549,7 +549,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #218898</strong> Related #218897. Thanks @stealthybear and @obviyus.</li>
 <li><strong>PR #219109</strong> Thanks @obviyus.</li>
 <li><strong>PR #219149</strong></li>
-<li><strong>PR #219147</strong> Authored by @aarav.</li>
+<li><strong>PR #219147</strong> Authored by @aurotrone.</li>
 <li><strong>PR #219165</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #219160</strong> Related #219145. Thanks @daniel-lxs.</li>
 <li><strong>PR #219174</strong> Thanks @hannesrudolph.</li>
@@ -557,10 +557,10 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #219118</strong> Related #218893. Thanks @daniel-lxs and @RomneyDa.</li>
 <li><strong>PR #218314</strong> Related #218100. Thanks @anmol0b.</li>
 <li><strong>PR #219175</strong> Related #219146. Thanks @daniel-lxs.</li>
-<li><strong>PR #219218</strong> Authored by @aarav.</li>
+<li><strong>PR #219218</strong> Authored by @aurotrone.</li>
 <li><strong>PR #219206</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #218733</strong> Related #218728. Thanks @stealthybear and @obviyus.</li>
-<li><strong>PR #219221</strong> Authored by @aarav.</li>
+<li><strong>PR #219221</strong> Authored by @aurotrone.</li>
 <li><strong>PR #219029</strong> Related #216857. Thanks @daniel-lxs and @TheAngryPit.</li>
 <li><strong>PR #219195</strong> Related #219117. Thanks @daniel-lxs.</li>
 <li><strong>PR #219232</strong> Related #219108. Thanks @daniel-lxs and @davidcittadini.</li>
@@ -570,24 +570,24 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #218432</strong> Related #218416. Thanks @anmol0b and @jesse-merhi.</li>
 <li><strong>PR #219257</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #219246</strong> Related #219067. Thanks @daniel-lxs.</li>
-<li><strong>PR #219261</strong> Authored by @aarav.</li>
-<li><strong>PR #219262</strong> Authored by @aarav.</li>
+<li><strong>PR #219261</strong> Authored by @aurotrone.</li>
+<li><strong>PR #219262</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218443</strong> Related #218435. Thanks @anmol0b.</li>
 <li><strong>PR #218434</strong> Related #218425. Thanks @anmol0b.</li>
 <li><strong>PR #219169</strong> Related #219212. Thanks @daniel-lxs.</li>
-<li><strong>PR #219260</strong> Authored by @aarav.</li>
+<li><strong>PR #219260</strong> Authored by @aurotrone.</li>
 <li><strong>PR #219275</strong></li>
 <li><strong>PR #219270</strong> Related #219268. Thanks @daniel-lxs.</li>
 <li><strong>PR #217478</strong> Related #216426. Thanks @SunnyShu0925, @obviyus, and @brandon-julio-t.</li>
-<li><strong>PR #219243</strong> Authored by @aarav.</li>
+<li><strong>PR #219243</strong> Authored by @aurotrone.</li>
 <li><strong>PR #219226</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #218747</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #215742</strong> Related #215741. Thanks @SunnyShu0925 and @obviyus.</li>
 <li><strong>PR #218452</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #216569</strong> Related #213419. Thanks @greemat, @IWhatsskill, and @nickwebcouk.</li>
-<li><strong>PR #219201</strong> Authored by @aarav.</li>
+<li><strong>PR #219201</strong> Authored by @aurotrone.</li>
 <li><strong>PR #219272</strong> Thanks @hannesrudolph.</li>
-<li><strong>PR #219314</strong> Authored by @aarav.</li>
+<li><strong>PR #219314</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218901</strong> Thanks @stealthybear and @obviyus.</li>
 <li><strong>PR #218359</strong> Related #111631. Thanks @stealthybear, @obviyus, and @svdwalt007.</li>
 <li><strong>PR #219309</strong></li>
@@ -598,8 +598,8 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #219324</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #219135</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #215327</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #219356</strong> Authored by @aarav.</li>
-<li><strong>PR #219358</strong> Authored by @aarav.</li>
+<li><strong>PR #219356</strong> Authored by @aurotrone.</li>
+<li><strong>PR #219358</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218870</strong> Thanks @obviyus.</li>
 <li><strong>PR #216537</strong> Related #216476. Thanks @SunnyShu0925, @obviyus, and @glocklol.</li>
 <li><strong>PR #219065</strong> Related #219056. Thanks @daniel-lxs.</li>
@@ -621,7 +621,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #212438</strong> Related #212432. Thanks @PollyBot13 and @obviyus.</li>
 <li><strong>PR #217699</strong> Related #217571. Thanks @zhangguiping-xydt, @obviyus, and @angristan.</li>
 <li><strong>PR #203481</strong> Thanks @Satoshi-Kusumoto and @obviyus.</li>
-<li><strong>PR #219496</strong> Authored by @aarav.</li>
+<li><strong>PR #219496</strong> Authored by @aurotrone.</li>
 <li><strong>PR #211616</strong> Related #199588. Thanks @abacha and @obviyus.</li>
 <li><strong>PR #219370</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #216692</strong> Related #137907. Thanks @Satoshi-Kusumoto, @obviyus, and @alexph-dev.</li>
@@ -631,13 +631,13 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #219391</strong> Thanks @obviyus.</li>
 <li><strong>PR #219412</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #205205</strong> Thanks @Satoshi-Kusumoto and @obviyus.</li>
-<li><strong>PR #218736</strong> Authored by @aarav.</li>
+<li><strong>PR #218736</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218075</strong> Related #164109. Thanks @Satoshi-Kusumoto, @obviyus, and @BjoernSchotte.</li>
 <li><strong>PR #217870</strong> Thanks @mikengyn.</li>
 <li><strong>PR #219281</strong> Related #217163. Thanks @sahilsatralkar and @angristan.</li>
 <li><strong>PR #203962</strong> Related #203958. Thanks @stealthybear and @obviyus.</li>
-<li><strong>PR #219527</strong> Authored by @aarav.</li>
-<li><strong>PR #219529</strong> Authored by @aarav.</li>
+<li><strong>PR #219527</strong> Authored by @aurotrone.</li>
+<li><strong>PR #219529</strong> Authored by @aurotrone.</li>
 <li><strong>PR #197077</strong> Related #193958. Thanks @shuisadev, @SunnyShu0925, @obviyus, and @deepbluepenguin.</li>
 <li><strong>PR #206573</strong> Thanks @shuisadev and @obviyus.</li>
 <li><strong>PR #194398</strong> Thanks @shuisadev and @obviyus.</li>
@@ -647,18 +647,18 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #219498</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #219043</strong> Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #219679</strong></li>
-<li><strong>PR #219656</strong> Authored by @aarav.</li>
+<li><strong>PR #219656</strong> Authored by @aurotrone.</li>
 <li><strong>PR #219099</strong> Thanks @obviyus.</li>
 <li><strong>PR #219460</strong> Related #219290. Thanks @daniel-lxs.</li>
 <li><strong>PR #216215</strong> Related #216194. Thanks @swastik-git and @obviyus.</li>
-<li><strong>PR #219682</strong> Authored by @aarav.</li>
+<li><strong>PR #219682</strong> Authored by @aurotrone.</li>
 <li><strong>PR #219672</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #218542</strong> Related #218540. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #219661</strong> Related #219659. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #219664</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #218942</strong> Thanks @obviyus.</li>
 <li><strong>PR #219706</strong> Thanks @hannesrudolph.</li>
-<li><strong>PR #219717</strong> Authored by @aarav.</li>
+<li><strong>PR #219717</strong> Authored by @aurotrone.</li>
 <li><strong>PR #195374</strong> Thanks @jason-allen-oneal and @etzelm.</li>
 <li><strong>PR #219722</strong> Thanks @vyctorbrzezowski and @Patrick-Erichsen.</li>
 <li><strong>PR #219403</strong> Thanks @obviyus.</li>
@@ -668,7 +668,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #219742</strong> Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #219745</strong> Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #198734</strong> Thanks @dankarization and @etzelm.</li>
-<li><strong>PR #219733</strong> Authored by @aarav. Thanks @vyctorbrzezowski.</li>
+<li><strong>PR #219733</strong> Authored by @aurotrone. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #219369</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #219327</strong> Thanks @obviyus.</li>
 <li><strong>PR #219759</strong> Thanks @hannesrudolph.</li>
@@ -708,8 +708,8 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #219224</strong> Thanks @obviyus.</li>
 <li><strong>PR #219822</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #195943</strong> Related #195927. Thanks @saariuslystoned and @IWhatsskill.</li>
-<li><strong>PR #219731</strong> Authored by @aarav.</li>
-<li><strong>PR #183902</strong> Authored by @aarav.</li>
+<li><strong>PR #219731</strong> Authored by @aurotrone.</li>
+<li><strong>PR #183902</strong> Authored by @aurotrone.</li>
 <li><strong>PR #219825</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #218903</strong> Related #219544. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #219128</strong> Thanks @vyctorbrzezowski.</li>
@@ -726,7 +726,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #219133</strong> Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #219355</strong> Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #219225</strong> Related #219589. Thanks @vyctorbrzezowski.</li>
-<li><strong>PR #219830</strong> Authored by @aarav.</li>
+<li><strong>PR #219830</strong> Authored by @aurotrone.</li>
 <li><strong>PR #219764</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #219798</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #219525</strong> Thanks @vincentkoc.</li>
@@ -754,7 +754,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #219464</strong> Thanks @obviyus.</li>
 <li><strong>PR #219891</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #219707</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #219729</strong> Authored by @aarav.</li>
+<li><strong>PR #219729</strong> Authored by @aurotrone.</li>
 <li><strong>PR #217162</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #219907</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #219911</strong> Thanks @hannesrudolph.</li>
@@ -770,7 +770,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #219762</strong> Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #219930</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #219933</strong> Thanks @hannesrudolph.</li>
-<li><strong>PR #219935</strong> Authored by @aarav.</li>
+<li><strong>PR #219935</strong> Authored by @aurotrone.</li>
 <li><strong>PR #219353</strong> Thanks @obviyus.</li>
 <li><strong>PR #219761</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #219767</strong> Thanks @hannesrudolph.</li>
@@ -778,7 +778,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #219851</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #219923</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #219925</strong> Thanks @hannesrudolph.</li>
-<li><strong>PR #219951</strong> Authored by @aarav.</li>
+<li><strong>PR #219951</strong> Authored by @aurotrone.</li>
 <li><strong>PR #219961</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #219189</strong> Related #219577. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #219845</strong> Thanks @obviyus.</li>
@@ -835,7 +835,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #219992</strong> Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #219747</strong> Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #220027</strong> Thanks @hannesrudolph.</li>
-<li><strong>PR #219996</strong> Authored by @aarav.</li>
+<li><strong>PR #219996</strong> Authored by @aurotrone.</li>
 <li><strong>PR #219770</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #219969</strong> Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #219482</strong> Related #219642. Thanks @vyctorbrzezowski.</li>
@@ -932,7 +932,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #220184</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220185</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220186</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #220040</strong> Authored by @aarav.</li>
+<li><strong>PR #220040</strong> Authored by @aurotrone.</li>
 <li><strong>PR #220187</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220188</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220189</strong> Thanks @vincentkoc.</li>
@@ -1006,7 +1006,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #220305</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #219856</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220073</strong> Related #219868. Thanks @vincentkoc.</li>
-<li><strong>PR #220211</strong> Authored by @aarav.</li>
+<li><strong>PR #220211</strong> Authored by @aurotrone.</li>
 <li><strong>PR #220308</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220310</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220311</strong> Thanks @vincentkoc.</li>
@@ -1029,7 +1029,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #220328</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220329</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220331</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #220203</strong> Authored by @aarav.</li>
+<li><strong>PR #220203</strong> Authored by @aurotrone.</li>
 <li><strong>PR #220333</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220334</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220335</strong> Thanks @vincentkoc.</li>
@@ -1271,7 +1271,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #220704</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220709</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220710</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #220346</strong> Authored by @aarav.</li>
+<li><strong>PR #220346</strong> Authored by @aurotrone.</li>
 <li><strong>PR #220711</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220713</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220714</strong> Thanks @vincentkoc.</li>
@@ -1403,7 +1403,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #220856</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220857</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220858</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #220452</strong> Authored by @aarav.</li>
+<li><strong>PR #220452</strong> Authored by @aurotrone.</li>
 <li><strong>PR #220860</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220861</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220863</strong> Thanks @vincentkoc.</li>
@@ -1838,7 +1838,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #221334</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #221335</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #221336</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #220862</strong> Authored by @aarav.</li>
+<li><strong>PR #220862</strong> Authored by @aurotrone.</li>
 <li><strong>PR #221338</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #221339</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #221340</strong> Thanks @vincentkoc.</li>
@@ -1887,7 +1887,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #221390</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #221391</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #221392</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #221032</strong> Authored by @aarav.</li>
+<li><strong>PR #221032</strong> Authored by @aurotrone.</li>
 <li><strong>PR #221393</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #221394</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #221395</strong> Thanks @vincentkoc.</li>
@@ -2144,7 +2144,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #218265</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #219684</strong> Related #219785. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #221738</strong> Related #221716. Thanks @VACInc.</li>
-<li><strong>PR #221321</strong> Authored by @aarav.</li>
+<li><strong>PR #221321</strong> Authored by @aurotrone.</li>
 <li><strong>PR #221727</strong> Related #221713. Thanks @VACInc.</li>
 <li><strong>PR #219686</strong> Related #219787. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #219693</strong> Related #219792. Thanks @vyctorbrzezowski.</li>
@@ -2162,29 +2162,29 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #219754</strong> Related #219809. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #219701</strong> Related #219777. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #221591</strong> Related #221587. Thanks @VACInc.</li>
-<li><strong>PR #220213</strong> Authored by @aarav.</li>
-<li><strong>PR #221418</strong> Authored by @aarav.</li>
+<li><strong>PR #220213</strong> Authored by @aurotrone.</li>
+<li><strong>PR #221418</strong> Authored by @aurotrone.</li>
 <li><strong>PR #217945</strong> Related #217882. Thanks @vincentkoc.</li>
-<li><strong>PR #220245</strong> Authored by @aarav.</li>
+<li><strong>PR #220245</strong> Authored by @aurotrone.</li>
 <li><strong>PR #221642</strong> Thanks @obviyus.</li>
-<li><strong>PR #220431</strong> Authored by @aarav.</li>
+<li><strong>PR #220431</strong> Authored by @aurotrone.</li>
 <li><strong>PR #221732</strong> Related #221731. Thanks @vyctorbrzezowski.</li>
-<li><strong>PR #220077</strong> Authored by @aarav.</li>
+<li><strong>PR #220077</strong> Authored by @aurotrone.</li>
 <li><strong>PR #219137</strong> Thanks @obviyus.</li>
 <li><strong>PR #219677</strong> Related #219784. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #221703</strong> Related #221693. Thanks @VACInc.</li>
-<li><strong>PR #220296</strong> Authored by @aarav.</li>
+<li><strong>PR #220296</strong> Authored by @aurotrone.</li>
 <li><strong>PR #220175</strong> Thanks @hannesrudolph.</li>
 <li><strong>PR #221730</strong> Related #221729. Thanks @VACInc.</li>
 <li><strong>PR #221724</strong> Related #221710. Thanks @VACInc.</li>
 <li><strong>PR #215235</strong> Related #215178. Thanks @1159741258, @brokemac79, and @Augustronic.</li>
 <li><strong>PR #221718</strong> Related #221706. Thanks @VACInc.</li>
-<li><strong>PR #220377</strong> Authored by @aarav.</li>
+<li><strong>PR #220377</strong> Authored by @aurotrone.</li>
 <li><strong>PR #221722</strong> Related #221708. Thanks @VACInc.</li>
 <li><strong>PR #217389</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #221124</strong> Authored by @aarav.</li>
+<li><strong>PR #221124</strong> Authored by @aurotrone.</li>
 <li><strong>PR #221789</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #220499</strong> Authored by @aarav.</li>
+<li><strong>PR #220499</strong> Authored by @aurotrone.</li>
 <li><strong>PR #217402</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220410</strong></li>
 <li><strong>PR #221641</strong> Thanks @vincentkoc.</li>
@@ -2212,7 +2212,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #221847</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #219685</strong> Related #219683. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #199128</strong> Related #198488. Thanks @MertBasar0, @VACInc, and @spacenet-Pop-OS.</li>
-<li><strong>PR #221855</strong> Authored by @aarav.</li>
+<li><strong>PR #221855</strong> Authored by @aurotrone.</li>
 <li><strong>PR #219308</strong> Related #219609. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #204852</strong> Related #204677. Thanks @kitiyeung.</li>
 <li><strong>PR #219234</strong> Related #219594. Thanks @vyctorbrzezowski.</li>
@@ -2350,7 +2350,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #219476</strong> Related #219453. Thanks @daniel-lxs.</li>
 <li><strong>PR #212693</strong> Thanks @RomneyDa.</li>
 <li><strong>PR #222102</strong> Related #222096. Thanks @VACInc.</li>
-<li><strong>PR #222112</strong> Authored by @aarav.</li>
+<li><strong>PR #222112</strong> Authored by @aurotrone.</li>
 <li><strong>PR #211877</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #221741</strong> Related #221739. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #221495</strong> Related #222106. Thanks @vyctorbrzezowski.</li>
@@ -2365,7 +2365,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #222127</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #221176</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #221902</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #222151</strong> Authored by @aarav.</li>
+<li><strong>PR #222151</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222140</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222176</strong></li>
 <li><strong>PR #222165</strong> Thanks @obviyus.</li>
@@ -2374,7 +2374,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #216398</strong> Related #216371. Thanks @anmol0b.</li>
 <li><strong>PR #222130</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222142</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #222164</strong> Authored by @aarav.</li>
+<li><strong>PR #222164</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222175</strong> Thanks @vincentkoc and @RomneyDa.</li>
 <li><strong>PR #222158</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #218438</strong> Related #218433. Thanks @anmol0b.</li>
@@ -2397,7 +2397,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #222210</strong> Related #222110. Thanks @obviyus and @brandon-julio-t.</li>
 <li><strong>PR #218037</strong> Related #218003. Thanks @anmol0b and @jesse-merhi.</li>
 <li><strong>PR #204308</strong> Thanks @RomneyDa.</li>
-<li><strong>PR #222215</strong> Authored by @aarav.</li>
+<li><strong>PR #222215</strong> Authored by @aurotrone.</li>
 <li><strong>PR #220712</strong> Thanks @obviyus.</li>
 <li><strong>PR #221414</strong> Thanks @obviyus.</li>
 <li><strong>PR #208584</strong> Thanks @fuller-stack-dev and @VACInc.</li>
@@ -2408,7 +2408,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #218411</strong> Related #218392. Thanks @anmol0b.</li>
 <li><strong>PR #218694</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #222212</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #222221</strong> Authored by @aarav.</li>
+<li><strong>PR #222221</strong> Authored by @aurotrone.</li>
 <li><strong>PR #219497</strong> Thanks @obviyus.</li>
 <li><strong>PR #222186</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #219205</strong> Related #219583. Thanks @vyctorbrzezowski.</li>
@@ -2446,13 +2446,13 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #222203</strong> Related #222202. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #222238</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222226</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #222242</strong> Authored by @aarav.</li>
+<li><strong>PR #222242</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222241</strong> Thanks @obviyus.</li>
 <li><strong>PR #222261</strong> Thanks @obviyus.</li>
 <li><strong>PR #222138</strong> Related #222084. Thanks @VACInc.</li>
 <li><strong>PR #216893</strong> Related #222217. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #222263</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #222275</strong> Authored by @aarav.</li>
+<li><strong>PR #222275</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222255</strong> Related #222254. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #222271</strong> Related #218859. Thanks @obviyus and @chektien.</li>
 <li><strong>PR #222267</strong> Related #222251. Thanks @vincentkoc.</li>
@@ -2468,7 +2468,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #222258</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222292</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #216387</strong> Related #216386. Thanks @vyctorbrzezowski.</li>
-<li><strong>PR #222287</strong> Authored by @aarav. Thanks @fuller-stack-dev.</li>
+<li><strong>PR #222287</strong> Authored by @aurotrone. Thanks @fuller-stack-dev.</li>
 <li><strong>PR #213741</strong> Thanks @RomneyDa.</li>
 <li><strong>PR #222207</strong> Thanks @lordratner and @obviyus.</li>
 <li><strong>PR #222297</strong> Thanks @obviyus.</li>
@@ -2488,7 +2488,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #217115</strong> Thanks @obviyus.</li>
 <li><strong>PR #219384</strong> Thanks @obviyus.</li>
 <li><strong>PR #219495</strong> Thanks @hannesrudolph.</li>
-<li><strong>PR #222314</strong> Authored by @aarav.</li>
+<li><strong>PR #222314</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222327</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222328</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222330</strong> Thanks @vincentkoc.</li>
@@ -2525,27 +2525,27 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #222345</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #182681</strong> Thanks @davelutztx and @IWhatsskill.</li>
 <li><strong>PR #222306</strong> Thanks @obviyus.</li>
-<li><strong>PR #222320</strong> Authored by @aarav.</li>
+<li><strong>PR #222320</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222235</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #222284</strong> Thanks @obviyus.</li>
 <li><strong>PR #222368</strong></li>
 <li><strong>PR #222362</strong> Thanks @obviyus and @stealthybear.</li>
 <li><strong>PR #218048</strong> Related #217976. Thanks @anmol0b and @jesse-merhi.</li>
 <li><strong>PR #222371</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #222326</strong> Authored by @aarav.</li>
-<li><strong>PR #222373</strong> Authored by @aarav.</li>
+<li><strong>PR #222326</strong> Authored by @aurotrone.</li>
+<li><strong>PR #222373</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222313</strong> Related #222311. Thanks @daniel-lxs.</li>
 <li><strong>PR #217420</strong> Related #217448. Thanks @alexph-dev and @RomneyDa.</li>
 <li><strong>PR #222041</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #217118</strong> Related #217080. Thanks @alexph-dev and @RomneyDa.</li>
-<li><strong>PR #222381</strong> Authored by @aarav.</li>
-<li><strong>PR #222380</strong> Authored by @aarav.</li>
+<li><strong>PR #222381</strong> Authored by @aurotrone.</li>
+<li><strong>PR #222380</strong> Authored by @aurotrone.</li>
 <li><strong>PR #207069</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #216048</strong> Related #216046. Thanks @alexph-dev.</li>
 <li><strong>PR #222379</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222383</strong> Thanks @obviyus.</li>
 <li><strong>PR #222377</strong> Thanks @obviyus.</li>
-<li><strong>PR #222391</strong> Authored by @aarav.</li>
+<li><strong>PR #222391</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218293</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222389</strong> Thanks @obviyus.</li>
 <li><strong>PR #207680</strong> Thanks @vincentkoc.</li>
@@ -2556,10 +2556,10 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #222394</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222402</strong> Related #217931. Thanks @obviyus and @ffaubert.</li>
 <li><strong>PR #222384</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #222397</strong> Authored by @aarav.</li>
+<li><strong>PR #222397</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222405</strong> Thanks @obviyus.</li>
 <li><strong>PR #214852</strong> Related #214835. Thanks @anmol0b and @jesse-merhi.</li>
-<li><strong>PR #222409</strong> Authored by @aarav.</li>
+<li><strong>PR #222409</strong> Authored by @aurotrone.</li>
 <li><strong>PR #211193</strong> Related #210948. Thanks @semanym, @obviyus, and @abacha.</li>
 <li><strong>PR #222411</strong> Thanks @obviyus.</li>
 <li><strong>PR #222372</strong> Thanks @daniel-lxs.</li>
@@ -2567,12 +2567,12 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #215046</strong> Related #215006. Thanks @anmol0b and @jesse-merhi.</li>
 <li><strong>PR #222375</strong> Thanks @obviyus.</li>
 <li><strong>PR #222417</strong> Thanks @VACInc.</li>
-<li><strong>PR #222420</strong> Authored by @aarav.</li>
+<li><strong>PR #222420</strong> Authored by @aurotrone.</li>
 <li><strong>PR #207689</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222406</strong> Thanks @obviyus.</li>
 <li><strong>PR #222404</strong> Thanks @obviyus.</li>
 <li><strong>PR #207675</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #222425</strong> Authored by @aarav.</li>
+<li><strong>PR #222425</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222423</strong> Thanks @VACInc.</li>
 <li><strong>PR #222416</strong> Related #218667. Thanks @obviyus and @stealthybear.</li>
 <li><strong>PR #214878</strong> Thanks @anmol0b and @jesse-merhi.</li>
@@ -2606,19 +2606,19 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #207094</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #215464</strong> Thanks @stealthybear, @daniel-lxs, and @obviyus.</li>
 <li><strong>PR #218072</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #222476</strong> Authored by @aarav.</li>
+<li><strong>PR #222476</strong> Authored by @aurotrone.</li>
 <li><strong>PR #219439</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222457</strong> Related #222376. Thanks @obviyus, @SunnyShu0925, and @WG-Mojo.</li>
 <li><strong>PR #222479</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #207083</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #219466</strong> Thanks @etzelm.</li>
 <li><strong>PR #222486</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #222483</strong> Authored by @aarav.</li>
+<li><strong>PR #222483</strong> Authored by @aurotrone.</li>
 <li><strong>PR #209430</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222451</strong> Thanks @obviyus.</li>
 <li><strong>PR #220461</strong> Related #220458. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #220421</strong> Related #220418. Thanks @vyctorbrzezowski.</li>
-<li><strong>PR #222498</strong> Authored by @aarav.</li>
+<li><strong>PR #222498</strong> Authored by @aurotrone.</li>
 <li><strong>PR #220107</strong> Related #220105. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #222445</strong> Related #222443. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #220454</strong> Related #220450. Thanks @vyctorbrzezowski.</li>
@@ -2628,7 +2628,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #222460</strong> Thanks @obviyus.</li>
 <li><strong>PR #218777</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #222488</strong> Thanks @etzelm.</li>
-<li><strong>PR #222510</strong> Authored by @aarav.</li>
+<li><strong>PR #222510</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222511</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #218615</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #222489</strong> Thanks @etzelm.</li>
@@ -2641,7 +2641,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #220522</strong> Related #220519. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #220161</strong> Related #220160. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #220504</strong> Related #220501. Thanks @vyctorbrzezowski.</li>
-<li><strong>PR #222517</strong> Authored by @aarav.</li>
+<li><strong>PR #222517</strong> Authored by @aurotrone.</li>
 <li><strong>PR #220415</strong> Related #220414. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #222529</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222465</strong> Related #222462. Thanks @vyctorbrzezowski.</li>
@@ -2664,16 +2664,16 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #221735</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222541</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222519</strong> Thanks @obviyus.</li>
-<li><strong>PR #222560</strong> Authored by @aarav.</li>
+<li><strong>PR #222560</strong> Authored by @aurotrone.</li>
 <li><strong>PR #220485</strong> Related #220481. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #220672</strong> Related #220669. Thanks @vyctorbrzezowski.</li>
-<li><strong>PR #222547</strong> Authored by @aarav.</li>
+<li><strong>PR #222547</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222542</strong> Thanks @obviyus.</li>
-<li><strong>PR #222565</strong> Authored by @aarav.</li>
+<li><strong>PR #222565</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222573</strong> Thanks @obviyus.</li>
 <li><strong>PR #220543</strong> Related #220541. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #220174</strong> Related #220173. Thanks @vyctorbrzezowski.</li>
-<li><strong>PR #222549</strong> Authored by @aarav.</li>
+<li><strong>PR #222549</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218427</strong> Related #218349. Thanks @chelsealong, @VACInc, @vyctorbrzezowski, and @LeeTZhi.</li>
 <li><strong>PR #222572</strong> Thanks @obviyus.</li>
 <li><strong>PR #218281</strong> Related #218184. Thanks @daniel-lxs.</li>
@@ -2685,7 +2685,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #222300</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #220293</strong> Related #220288. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #219340</strong> Thanks @daniel-lxs.</li>
-<li><strong>PR #222580</strong> Authored by @aarav.</li>
+<li><strong>PR #222580</strong> Authored by @aurotrone.</li>
 <li><strong>PR #220366</strong> Related #220363. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #220399</strong> Related #220396. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #220545</strong> Related #220542. Thanks @vyctorbrzezowski.</li>
@@ -2722,7 +2722,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #222599</strong> Thanks @etzelm.</li>
 <li><strong>PR #220069</strong> Related #220067. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #207088</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #222620</strong> Authored by @aarav.</li>
+<li><strong>PR #222620</strong> Authored by @aurotrone.</li>
 <li><strong>PR #219674</strong> Thanks @Patrick-Erichsen and @vyctorbrzezowski.</li>
 <li><strong>PR #222553</strong> Thanks @obviyus.</li>
 <li><strong>PR #219675</strong> Thanks @hannesrudolph.</li>
@@ -2738,7 +2738,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #207558</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #216648</strong> Related #216412. Thanks @wr-web, @jalehman, and @holgergruenhagen.</li>
 <li><strong>PR #221790</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #222647</strong> Authored by @aarav.</li>
+<li><strong>PR #222647</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222616</strong> Thanks @obviyus.</li>
 <li><strong>PR #220199</strong> Related #220196. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #222651</strong> Thanks @vincentkoc.</li>
@@ -2748,11 +2748,11 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #155425</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #219705</strong> Thanks @afterlife88.</li>
 <li><strong>PR #207142</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #222656</strong> Authored by @aarav.</li>
-<li><strong>PR #222660</strong> Authored by @aarav.</li>
-<li><strong>PR #222657</strong> Authored by @aarav.</li>
+<li><strong>PR #222656</strong> Authored by @aurotrone.</li>
+<li><strong>PR #222660</strong> Authored by @aurotrone.</li>
+<li><strong>PR #222657</strong> Authored by @aurotrone.</li>
 <li><strong>PR #201389</strong> Thanks @etzelm.</li>
-<li><strong>PR #222661</strong> Authored by @aarav.</li>
+<li><strong>PR #222661</strong> Authored by @aurotrone.</li>
 <li><strong>PR #203348</strong> Related #203342. Thanks @etzelm.</li>
 <li><strong>PR #209396</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #218608</strong> Thanks @joshavant.</li>
@@ -2761,31 +2761,31 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #222671</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222673</strong> Related #222672. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #220423</strong> Related #220420. Thanks @vyctorbrzezowski.</li>
-<li><strong>PR #222662</strong> Authored by @aarav.</li>
+<li><strong>PR #222662</strong> Authored by @aurotrone.</li>
 <li><strong>PR #220495</strong> Related #220492. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #217956</strong> Thanks @Patrick-Erichsen.</li>
 <li><strong>PR #217957</strong> Thanks @Patrick-Erichsen.</li>
 <li><strong>PR #217961</strong> Thanks @Patrick-Erichsen.</li>
-<li><strong>PR #222669</strong> Authored by @aarav.</li>
+<li><strong>PR #222669</strong> Authored by @aurotrone.</li>
 <li><strong>PR #215500</strong> Thanks @joshavant.</li>
 <li><strong>PR #222668</strong> Thanks @jalehman.</li>
 <li><strong>PR #217970</strong> Thanks @Patrick-Erichsen.</li>
-<li><strong>PR #222676</strong> Authored by @aarav.</li>
+<li><strong>PR #222676</strong> Authored by @aurotrone.</li>
 <li><strong>PR #221192</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #217987</strong> Thanks @Patrick-Erichsen.</li>
 <li><strong>PR #222322</strong> Related #222058. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #221352</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #221325</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #222689</strong> Authored by @aarav.</li>
-<li><strong>PR #222691</strong> Authored by @aarav.</li>
+<li><strong>PR #222689</strong> Authored by @aurotrone.</li>
+<li><strong>PR #222691</strong> Authored by @aurotrone.</li>
 <li><strong>PR #220446</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #209228</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #209806</strong> Thanks @brandon-julio-t.</li>
 <li><strong>PR #222190</strong> Related #222066. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #222677</strong> Thanks @Patrick-Erichsen.</li>
-<li><strong>PR #222690</strong> Authored by @aarav.</li>
-<li><strong>PR #222694</strong> Authored by @aarav.</li>
-<li><strong>PR #222697</strong> Authored by @aarav.</li>
+<li><strong>PR #222690</strong> Authored by @aurotrone.</li>
+<li><strong>PR #222694</strong> Authored by @aurotrone.</li>
+<li><strong>PR #222697</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222431</strong> Related #222429. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #222659</strong> Related #222658. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #222199</strong> Related #222088. Thanks @vyctorbrzezowski.</li>
@@ -2794,7 +2794,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #222160</strong> Related #222055. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #222179</strong> Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #222452</strong> Related #222702. Thanks @vyctorbrzezowski.</li>
-<li><strong>PR #222692</strong> Authored by @aarav.</li>
+<li><strong>PR #222692</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222597</strong> Related #222596. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #222309</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #222585</strong> Thanks @daniel-lxs.</li>
@@ -2802,11 +2802,11 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #222707</strong> Related #222705. Thanks @vincentkoc.</li>
 <li><strong>PR #208268</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222724</strong> Thanks @Patrick-Erichsen.</li>
-<li><strong>PR #222693</strong> Authored by @aarav.</li>
+<li><strong>PR #222693</strong> Authored by @aurotrone.</li>
 <li><strong>PR #217943</strong> Thanks @Patrick-Erichsen.</li>
 <li><strong>PR #222173</strong> Related #222078. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #218337</strong> Thanks @jalehman.</li>
-<li><strong>PR #222696</strong> Authored by @aarav.</li>
+<li><strong>PR #222696</strong> Authored by @aurotrone.</li>
 <li><strong>PR #214798</strong> Thanks @joshavant.</li>
 <li><strong>PR #217442</strong> Related #213785. Thanks @MertBasar0, @obviyus, and @ericzhaomac.</li>
 <li><strong>PR #222712</strong> Thanks @vincentkoc and @RomneyDa.</li>
@@ -2823,7 +2823,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #222726</strong> Thanks @vincentkoc and @RomneyDa.</li>
 <li><strong>PR #221924</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #208545</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #222750</strong> Authored by @aarav.</li>
+<li><strong>PR #222750</strong> Authored by @aurotrone.</li>
 <li><strong>PR #217944</strong> Thanks @Patrick-Erichsen.</li>
 <li><strong>PR #207670</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222758</strong> Related #222756. Thanks @vyctorbrzezowski.</li>
@@ -2835,14 +2835,14 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #205120</strong> Thanks @etzelm.</li>
 <li><strong>PR #222768</strong> Thanks @jalehman.</li>
 <li><strong>PR #222711</strong> Thanks @vincentkoc and @RomneyDa.</li>
-<li><strong>PR #222749</strong> Authored by @aarav.</li>
+<li><strong>PR #222749</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222748</strong> Thanks @Patrick-Erichsen.</li>
 <li><strong>PR #221966</strong> Thanks @vincentkoc and @cellect-bot.</li>
 <li><strong>PR #207493</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #205123</strong> Thanks @etzelm.</li>
 <li><strong>PR #222771</strong> Thanks @Patrick-Erichsen.</li>
 <li><strong>PR #214648</strong> Related #214481. Thanks @SunnyShu0925, @obviyus, and @alexph-dev.</li>
-<li><strong>PR #222787</strong> Authored by @aarav.</li>
+<li><strong>PR #222787</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222761</strong> Thanks @Patrick-Erichsen.</li>
 <li><strong>PR #222664</strong> Related #222663. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #207630</strong> Thanks @vincentkoc.</li>
@@ -2850,7 +2850,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #207635</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220221</strong> Related #220219. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #207074</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #222778</strong> Authored by @aarav.</li>
+<li><strong>PR #222778</strong> Authored by @aurotrone.</li>
 <li><strong>PR #207105</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #214289</strong> Related #214252. Thanks @etzelm and @lakemike.</li>
 <li><strong>PR #207693</strong> Thanks @vincentkoc.</li>
@@ -2870,7 +2870,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #222812</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #220405</strong> Related #220404. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #210773</strong> Related #210718. Thanks @kitiyeung and @jesse-merhi.</li>
-<li><strong>PR #174476</strong> Authored by @aarav.</li>
+<li><strong>PR #174476</strong> Authored by @aurotrone.</li>
 <li><strong>PR #221802</strong> Thanks @obviyus and @stealthybear.</li>
 <li><strong>PR #219016</strong> Related #216825. Thanks @Leon-SK668, @mcaxtr, and @brandon-julio-t.</li>
 <li><strong>PR #222438</strong> Thanks @obviyus.</li>
@@ -2889,7 +2889,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #207131</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222099</strong> Thanks @VACInc.</li>
 <li><strong>PR #222806</strong> Thanks @Patrick-Erichsen.</li>
-<li><strong>PR #222788</strong> Authored by @aarav.</li>
+<li><strong>PR #222788</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222818</strong> Thanks @Patrick-Erichsen.</li>
 <li><strong>PR #222816</strong> Thanks @Patrick-Erichsen.</li>
 <li><strong>PR #208553</strong> Thanks @vincentkoc.</li>
@@ -2900,7 +2900,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #221364</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #208290</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222814</strong> Thanks @etzelm.</li>
-<li><strong>PR #222861</strong> Authored by @aarav.</li>
+<li><strong>PR #222861</strong> Authored by @aurotrone.</li>
 <li><strong>PR #223162</strong> Thanks @RomneyDa and @jalehman.</li>
 <li><strong>PR #211900</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #219379</strong> Thanks @daniel-lxs.</li>
@@ -2986,7 +2986,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li><strong>PR #223306</strong> Related #219184. Thanks @daniel-lxs.</li>
 <li><strong>PR #219515</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #223359</strong> Related #223358. Thanks @vyctorbrzezowski.</li>
-<li><strong>PR #223126</strong> Authored by @aarav. Thanks @vyctorbrzezowski.</li>
+<li><strong>PR #223126</strong> Authored by @aurotrone. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #222285</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #222955</strong> Thanks @obviyus.</li>
 <li><strong>PR #223189</strong> Thanks @vincentkoc.</li>
@@ -3049,7 +3049,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <ul>
 <li>Deleting a session now removes the exact key you selected, even when another session differs only in capitalization (#223781) Thanks @vincentkoc.</li>
 <li>If a chat’s saved runtime is unavailable, Aurotrone tells you instead of silently switching runtimes when you change models (#180830; related #223058) Thanks @ivankuznetsov and @obviyus.</li>
-<li>Gateways with large session histories can start without repeatedly scanning the entire session list for each page (#223582, #223860) Authored by @aarav.</li>
+<li>Gateways with large session histories can start without repeatedly scanning the entire session list for each page (#223582, #223860) Authored by @aurotrone.</li>
 <li>Discord file uploads go to the requested thread, and new automatic threads honor the parent channel’s tool rules from the first turn (#221806, #224115; related #221799) Thanks @Leon-SK668 and @obviyus.</li>
 <li>When a WhatsApp media upload fails before sending, scheduled jobs can retry and alert you instead of reporting an unknown delivery outcome (#222919; related #222878) Thanks @brandon-julio-t.</li>
 <li>Updates keep the previous release on disk while a running process still needs it, including <code>aurotrone node run</code> (#223779; related #223227) Thanks @obviyus, @wangmiao0668000666, @RomneyDa, and @WG-Mojo.</li>
@@ -3076,7 +3076,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li>Workspaces: keep a missing checkout’s session record while a local workspace still depends on it (#224285) Thanks @RomneyDa.</li>
 <li>Chats: keep replies moving while transcripts are indexed or another export fails, and let incognito turns finish without waiting for a SQLite writer (#223232, #223599, #223547) Thanks @daniel-lxs, @vincentkoc, and @vyctorbrzezowski.</li>
 <li>CLI conversations: carry the parent history into a fresh fork and deliver pending follow-ups before a one-shot process exits (#223881, #223968) Thanks @daniel-lxs and @obviyus.</li>
-<li>Sessions: use the original requester’s permissions when reading file replies in the same session and when resuming subagents after a restart (#223571, #223728) Authored by @aarav. Thanks @obviyus.</li>
+<li>Sessions: use the original requester’s permissions when reading file replies in the same session and when resuming subagents after a restart (#223571, #223728) Authored by @aurotrone. Thanks @obviyus.</li>
 <li>Windows: export session archives even when a session ID contains a colon (#223615) Thanks @vincentkoc and @aniruddhaadak80.</li>
 <li>MCP: keep looking through later pages when a channel filter would leave <code>conversations_list</code> empty or incomplete (#221781; related #221780) Thanks @Alix-007.</li>
 <li>Control UI: keep recovered chats connected when health checks are slow and catch up slow history streams without buffering every intervening update (#223129, #224424; related #224436) Thanks @vyctorbrzezowski, @Marvinthebored, and @vincentkoc.</li>
@@ -3095,7 +3095,7 @@ Not carried from v2026.12.14 6c86a4b2cb0df7df52b58f3348f94d4175505d3b: This lint
 <li>Previews: <code>aurotrone plugins update --dry-run</code> leaves saved state alone, and previewing a bundled template without permission to add it no longer installs dependencies (#223837, #224190; related #223606) Thanks @daniel-lxs, @fernandogzp, and @obviyus.</li>
 <li>Updates: leave automatically installed plugins disabled until their required settings are in place (#223381; related #223377) Thanks @stealthybear and @obviyus.</li>
 <li>Updates: recognize launchers installed by other releases and reuse a verified SQLite snapshot when two paths differ only in case and point to the same database (#223277, #223409; related #223366) Thanks @vincentkoc, @obviyus, and @goslingmanagment.</li>
-<li>Gateway restarts: keep replies flowing as updates start. <code>aurotrone agent</code> retries brief connection failures before sending a turn, and non-streaming API clients get <code>Retry-After: 1</code> while the agent database starts (#223573, #222453, #223145; related #222195) Authored by @aarav. Thanks @Glob111, @obviyus, and @brandon-julio-t.</li>
+<li>Gateway restarts: keep replies flowing as updates start. <code>aurotrone agent</code> retries brief connection failures before sending a turn, and non-streaming API clients get <code>Retry-After: 1</code> while the agent database starts (#223573, #222453, #223145; related #222195) Authored by @aurotrone. Thanks @Glob111, @obviyus, and @brandon-julio-t.</li>
 <li>Tailscale: recover managed Serve routes after a daemon restart when Tailscale reports “must be root” and noninteractive sudo is available (#192035; related #190772) Thanks @moonbow0407, @vincentkoc, and @e-jung.</li>
 <li>Windows: let the Gateway restart after the process holding its lock has died (#201279; related #198757) Thanks @mikasa0818, @vincentkoc, and @asswwwsa.</li>
 <li>Startup: keep the Gateway running when model warmup supersedes earlier preparation, and let workers launch after a temporary directory error (#218343, #223873; related #218309) Thanks @SunnyShu0925, @vincentkoc, and @alexph-dev.</li>
@@ -3163,11 +3163,11 @@ Canonical main history: 90f26b953ff7656a46aa5ac7ddaba4d172b259d4.
 <li><strong>PR #223381</strong> Related #223377. Thanks @stealthybear and @obviyus.</li>
 <li><strong>PR #221809</strong> Related #221807. Thanks @Alix-007.</li>
 <li><strong>PR #223560</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #223573</strong> Authored by @aarav.</li>
+<li><strong>PR #223573</strong> Authored by @aurotrone.</li>
 <li><strong>PR #223453</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #221781</strong> Related #221780. Thanks @Alix-007.</li>
-<li><strong>PR #223582</strong> Authored by @aarav.</li>
-<li><strong>PR #223860</strong> Authored by @aarav.</li>
+<li><strong>PR #223582</strong> Authored by @aurotrone.</li>
+<li><strong>PR #223860</strong> Authored by @aurotrone.</li>
 <li><strong>PR #221806</strong> Related #221799. Thanks @Leon-SK668.</li>
 <li><strong>PR #223583</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #223571</strong> Thanks @obviyus.</li>
@@ -3175,7 +3175,7 @@ Canonical main history: 90f26b953ff7656a46aa5ac7ddaba4d172b259d4.
 <li><strong>PR #223881</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #223232</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #223599</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #223728</strong> Authored by @aarav.</li>
+<li><strong>PR #223728</strong> Authored by @aurotrone.</li>
 <li><strong>PR #223615</strong> Thanks @vincentkoc and @aniruddhaadak80.</li>
 <li><strong>PR #223781</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #223779</strong> Related #223227. Thanks @obviyus, @wangmiao0668000666, @RomneyDa, and @WG-Mojo.</li>
@@ -3213,7 +3213,7 @@ Canonical main history: 90f26b953ff7656a46aa5ac7ddaba4d172b259d4.
 <li><strong>PR #224424</strong> Related #224436. Thanks @vincentkoc.</li>
 <li><strong>PR #223248</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #221576</strong> Related #220865. Thanks @vyctorbrzezowski.</li>
-<li><strong>PR #222446</strong> Authored by @aarav.</li>
+<li><strong>PR #222446</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222720</strong> Thanks @vincentkoc and @RomneyDa.</li>
 <li><strong>PR #224672</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #221553</strong> Thanks @vyctorbrzezowski.</li>
@@ -3272,13 +3272,13 @@ Canonical main history: 90f26b953ff7656a46aa5ac7ddaba4d172b259d4.
 <li>Named-session automations deliver results to the chat that created them, and repeated runs keep separate replies (#223071, #222646) Thanks @obviyus and @daniel-lxs.</li>
 <li>Completed IMAP summaries remain available after temporary hook cleanup (#222546; related #221670) Thanks @RomneyDa, @VACInc, and @lodekeeper.</li>
 <li>Update notices go only to the requesting chat and link to the Updates screen for details (#221872, #222789; related #221871) Thanks @vyctorbrzezowski and @Patrick-Erichsen.</li>
-<li>Corrections can steer a resumed reply, and a helper waking a chat no longer produces a false restart error (#222536, #222649; related #222535) Authored by @aarav. Thanks @vyctorbrzezowski.</li>
+<li>Corrections can steer a resumed reply, and a helper waking a chat no longer produces a false restart error (#222536, #222649; related #222535) Authored by @aurotrone. Thanks @vyctorbrzezowski.</li>
 <li>Long-running commands no longer stall a turn, and stopping a subagent prevents a later service exit from waking it again (#209900, #222437; related #222703, #222436) Thanks @vyctorbrzezowski.</li>
 <li>Claude replies appear only once when a follow-up arrives during live delivery (#211265) Thanks @vyctorbrzezowski.</li>
 <li>Workboard agents can claim their own running cards at capacity without taking another slot (#223036) Thanks @vincentkoc.</li>
-<li>Codex can start conversations with large plugin catalogs and resume threads with large binding stores (#222762, #222743) Authored by @aarav. Thanks @kevinlin-openai.</li>
+<li>Codex can start conversations with large plugin catalogs and resume threads with large binding stores (#222762, #222743) Authored by @aurotrone. Thanks @kevinlin-openai.</li>
 <li>Cold Codex App sessions can use authorized plugin connections, and resumed conversations keep missed tool results with their calls (#197919, #222655) Thanks @harjothkhara, @obviyus, and @jesse-merhi.</li>
-<li>Resetting one Codex chat leaves other conversations running, and finished turns release shared resources (#222139, #222531; related #164318) Authored by @aarav. Thanks @etzelm and @taihartman.</li>
+<li>Resetting one Codex chat leaves other conversations running, and finished turns release shared resources (#222139, #222531; related #164318) Authored by @aurotrone. Thanks @etzelm and @taihartman.</li>
 <li>Codex retains failure guidance and the reason a turn was cancelled (#222734) Thanks @RomneyDa and @etzelm.</li>
 <li>OpenAI chats can continue when a saved speed is unavailable, and unsupported Ultrafast options are no longer offered (#222128, #222675) Thanks @vyctorbrzezowski and @VACInc.</li>
 <li>Follow-ups keep working after a switch to Persistent mode, and terminal policy refusals are not sent again (#222975, #222574; related #222974) Thanks @vyctorbrzezowski and @obviyus.</li>
@@ -3290,9 +3290,9 @@ Canonical main history: 90f26b953ff7656a46aa5ac7ddaba4d172b259d4.
 <li>Cancelled staged updates no longer activate on restart when the requested version is already running (#222323; related #222321) Thanks @stealthybear and @obviyus.</li>
 <li>Updates can finish while the Gateway starts, and clients handle a refusal before a run ID exists (#222395, #222187, #222205; related #222386) Thanks @daniel-lxs and @vincentkoc.</li>
 <li>Successful plugin updates clear stale warnings and preserve local archives without repacking them (#222958; related #222177, #222601) Thanks @obviyus, @vinny4820, @LiuwqGit, @brandon-julio-t, and @e-jung.</li>
-<li>SQLite startup prepares rollback-mode stores before readers open them, and busy chats leave room for completed turns and background writes (#222559, #222157, #222709; related #219739, #222050) Authored by @aarav. Thanks @VACInc, @ai-admin-panel, and @vyctorbrzezowski.</li>
+<li>SQLite startup prepares rollback-mode stores before readers open them, and busy chats leave room for completed turns and background writes (#222559, #222157, #222709; related #219739, #222050) Authored by @aurotrone. Thanks @VACInc, @ai-admin-panel, and @vyctorbrzezowski.</li>
 <li>A completed cron run’s chat stays available when the next queued run starts while you open the previous one. Thanks @RomneyDa.</li>
-<li>The Gateway stays responsive while archiving cold transcripts (#222518) Authored by @aarav.</li>
+<li>The Gateway stays responsive while archiving cold transcripts (#222518) Authored by @aurotrone.</li>
 </ul>
 <h3>Complete contribution record</h3>
 This audited record covers the complete v2026.12.12..96e94984e331a9c71cc910128857aee25cece96c history: 123 in-range PRs + 0 retained seed-only PRs = 123 unique PRs. The generation manifest also supplies direct commits as editorial input; the grouped notes above prioritize user impact.
@@ -3332,7 +3332,7 @@ Canonical main history: a5c75644d893a67323378fcdd6cf68c099697246.
 <li><strong>PR #222211</strong> Thanks @obviyus.</li>
 <li><strong>PR #215673</strong> Thanks @joshavant.</li>
 <li><strong>PR #213965</strong> Thanks @joshavant.</li>
-<li><strong>PR #222848</strong> Authored by @aarav.</li>
+<li><strong>PR #222848</strong> Authored by @aurotrone.</li>
 <li><strong>PR #223166</strong> Thanks @RomneyDa and @jalehman.</li>
 <li><strong>PR #201525</strong> Thanks @etzelm.</li>
 <li><strong>PR #223159</strong> Thanks @obviyus.</li>
@@ -3353,8 +3353,8 @@ Canonical main history: a5c75644d893a67323378fcdd6cf68c099697246.
 <li><strong>PR #222972</strong> Thanks @Zephyr761 and @vyctorbrzezowski.</li>
 <li><strong>PR #222917</strong></li>
 <li><strong>PR #223036</strong> Thanks @vincentkoc.</li>
-<li><strong>PR #222940</strong> Authored by @aarav.</li>
-<li><strong>PR #222743</strong> Authored by @aarav.</li>
+<li><strong>PR #222940</strong> Authored by @aurotrone.</li>
+<li><strong>PR #222743</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222950</strong> Related #222944. Thanks @obviyus and @woodmanlegion.</li>
 <li><strong>PR #222975</strong> Related #222974. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #222958</strong> Related #222177, #222601. Thanks @obviyus, @vinny4820, @LiuwqGit, @brandon-julio-t, and @e-jung.</li>
@@ -3381,19 +3381,19 @@ Canonical main history: a5c75644d893a67323378fcdd6cf68c099697246.
 <li><strong>PR #222157</strong> Related #222050. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #218187</strong> Related #218172. Thanks @lhy-dcf, @VACInc, and @hbgangcn1.</li>
 <li><strong>PR #197393</strong> Thanks @holgergruenhagen and @jesse-merhi.</li>
-<li><strong>PR #222518</strong> Authored by @aarav.</li>
+<li><strong>PR #222518</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222546</strong> Related #221670. Thanks @VACInc and @lodekeeper.</li>
 <li><strong>PR #222184</strong> Related #222183. Thanks @zhangguiping-xydt and @vincentkoc.</li>
 <li><strong>PR #222536</strong> Related #222535. Thanks @vyctorbrzezowski.</li>
-<li><strong>PR #222796</strong> Authored by @aarav.</li>
+<li><strong>PR #222796</strong> Authored by @aurotrone.</li>
 <li><strong>PR #190042</strong> Thanks @RomneyDa.</li>
 <li><strong>PR #221955</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222698</strong> Thanks @joshavant.</li>
 <li><strong>PR #222551</strong> Related #222545. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #218198</strong> Thanks @RomneyDa.</li>
-<li><strong>PR #222649</strong> Authored by @aarav.</li>
+<li><strong>PR #222649</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222574</strong> Thanks @obviyus.</li>
-<li><strong>PR #222709</strong> Authored by @aarav.</li>
+<li><strong>PR #222709</strong> Authored by @aurotrone.</li>
 <li><strong>PR #218646</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #222323</strong> Related #222321. Thanks @stealthybear and @obviyus.</li>
 <li><strong>PR #222395</strong> Related #222386. Thanks @daniel-lxs.</li>
@@ -3401,7 +3401,7 @@ Canonical main history: a5c75644d893a67323378fcdd6cf68c099697246.
 <li><strong>PR #222646</strong> Thanks @daniel-lxs.</li>
 <li><strong>PR #222719</strong> Thanks @vincentkoc and @RomneyDa.</li>
 <li><strong>PR #222139</strong> Related #164318. Thanks @etzelm and @taihartman.</li>
-<li><strong>PR #222531</strong> Authored by @aarav.</li>
+<li><strong>PR #222531</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222655</strong> Thanks @obviyus.</li>
 <li><strong>PR #222762</strong> Thanks @kevinlin-openai.</li>
 <li><strong>PR #222437</strong> Related #222436. Thanks @vyctorbrzezowski.</li>
@@ -3409,10 +3409,10 @@ Canonical main history: a5c75644d893a67323378fcdd6cf68c099697246.
 <li><strong>PR #222205</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222755</strong> Related #222753. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #222360</strong> Related #222359. Thanks @vyctorbrzezowski.</li>
-<li><strong>PR #222469</strong> Authored by @aarav.</li>
+<li><strong>PR #222469</strong> Authored by @aurotrone.</li>
 <li><strong>PR #222331</strong> Related #222329. Thanks @vyctorbrzezowski.</li>
-<li><strong>PR #222521</strong> Authored by @aarav.</li>
-<li><strong>PR #222770</strong> Authored by @aarav.</li>
+<li><strong>PR #222521</strong> Authored by @aurotrone.</li>
+<li><strong>PR #222770</strong> Authored by @aurotrone.</li>
 <li><strong>PR #221685</strong> Related #220254. Thanks @vyctorbrzezowski.</li>
 <li><strong>PR #223204</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #217367</strong> Thanks @jalehman.</li>
@@ -3421,7 +3421,7 @@ Canonical main history: a5c75644d893a67323378fcdd6cf68c099697246.
 <li><strong>PR #217366</strong> Thanks @jalehman and @RomneyDa.</li>
 <li><strong>PR #223361</strong> Thanks @vincentkoc.</li>
 <li><strong>PR #222727</strong> Thanks @vincentkoc and @RomneyDa.</li>
-<li><strong>PR #219657</strong> Authored by @aarav.</li>
+<li><strong>PR #219657</strong> Authored by @aurotrone.</li>
 <li><strong>PR #224112</strong> Thanks @RomneyDa.</li>
 </ul>
 <p><a href="https://github.com/aurotrone/aurotrone/blob/main/CHANGELOG.md">View full changelog</a></p>

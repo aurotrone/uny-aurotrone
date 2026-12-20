@@ -28,7 +28,7 @@ vi.mock("../../shared/global-singleton.js", async (importOriginal) => {
   return {
     ...actual,
     resolveGlobalSingleton: (...args: Parameters<typeof actual.resolveGlobalSingleton>) =>
-      args[0] === Symbol.for("o.worktreeProvisionCopies")
+      args[0] === Symbol.for("aurotrone.worktreeProvisionCopies")
         ? args[1]()
         : actual.resolveGlobalSingleton(...args),
   };

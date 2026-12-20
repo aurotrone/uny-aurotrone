@@ -34,44 +34,44 @@ import {
 } from "../infra/sqlite-worker-identity.js";
 import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
 import {
-  getODatabaseMaintenanceScope,
-  observeODatabaseMaintenanceResource,
-} from "./o-state-db-async-lifecycle.js";
-import { AurotroneStateDatabaseCache } from "./o-state-db-cache.js";
+  getAurotroneDatabaseMaintenanceScope,
+  observeAurotroneDatabaseMaintenanceResource,
+} from "./aurotrone-state-db-async-lifecycle.js";
+import { openAuroStateDatabaseCache } from "./aurotrone-state-db-cache.js";
 import {
   AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
   AUROTRONE_STATE_SCHEMA_VERSION,
-  type OStateDatabaseOptions,
-  type OStateDatabase,
-  type OStateSchemaReadAdmission,
-} from "./o-state-db-contract.js";
+  type AurotroneStateDatabaseOptions,
+  type AurotroneStateDatabase,
+  type AurotroneStateSchemaReadAdmission,
+} from "./aurotrone-state-db-contract.js";
 import {
   assertStateFileSnapshotAllowed,
   isStatePostgres,
   openExistingStatePostgresConnection,
-} from "./o-state-db-engine.js";
-import { assertExistingOStateRuntimeSchema } from "./o-state-db-existing-schema.js";
-import { openTrackedStateDatabaseResult } from "./o-state-db-handle.js";
+} from "./aurotrone-state-db-engine.js";
+import { assertExistingAurotroneStateRuntimeSchema } from "./aurotrone-state-db-existing-schema.js";
+import { openTrackedStateDatabaseResult } from "./aurotrone-state-db-handle.js";
 import {
-  invalidateOStateRuntimeIntegrity,
-  type OStateIntegrityPolicy,
-} from "./o-state-db-integrity-admission.js";
-import { assertOStateDatabaseForMaintenance } from "./o-state-db-maintenance.js";
-import { assertStateReadSchemaForPolicy } from "./o-state-db-read-schema.js";
-import { isExistingOStateSchema } from "./o-state-db-schema-policy.js";
+  invalidateAurotroneStateRuntimeIntegrity,
+  type AurotroneStateIntegrityPolicy,
+} from "./aurotrone-state-db-integrity-admission.js";
+import { assertAurotroneStateDatabaseForMaintenance } from "./aurotrone-state-db-maintenance.js";
+import { assertStateReadSchemaForPolicy } from "./aurotrone-state-db-read-schema.js";
+import { isExistingAurotroneStateSchema } from "./aurotrone-state-db-schema-policy.js";
 import {
   admitStateSchemaFacts,
   assertSupportedStateSchemaVersion,
   readStateSchemaContentVersion,
   type StateSchemaContentVersionRowReader,
-} from "./o-state-db-schema-version.js";
-import { resolveDatabasePath } from "./o-state-db.paths.js";
-import { hasAdmittedMaintenanceLiveAuthorityReads } from "./o-state-maintenance-context.js";
-import { withPostgresSchemaAdmissionRetry } from "./o-state-postgres-admission.js";
-import { postgresStateReadSnapshot } from "./o-state-postgres-snapshot-context.js";
-import type { OStateReadOnlyDatabase } from "./o-state-read.types.js";
+} from "./aurotrone-state-db-schema-version.js";
+import { resolveDatabasePath } from "./aurotrone-state-db.paths.js";
+import { hasAdmittedMaintenanceLiveAuthorityReads } from "./aurotrone-state-maintenance-context.js";
+import { withPostgresSchemaAdmissionRetry } from "./aurotrone-state-postgres-admission.js";
+import { postgresStateReadSnapshot } from "./aurotrone-state-postgres-snapshot-context.js";
+import type { AurotroneStateReadOnlyDatabase } from "./aurotrone-state-read.types.js";
 
-export type OStateReadConnection = {
+export type AurotroneStateReadConnection = {
   database: { db: EngineConnection; path: string };
   snapshotSource?: {
     retain(): {
@@ -86,10 +86,10 @@ export type OStateReadConnection = {
 type StateReadSource =
   | string
   | PreparedSqliteReadOnlyLocation
-  | { location: string; connection: OStateReadConnection };
+  | { location: string; connection: AurotroneStateReadConnection };
 
 type RetainedReader = {
-  connection: OStateReadConnection;
+  connection: AurotroneStateReadConnection;
   identity: DatabasePathIdentity;
   quarantineAdmission?: ReturnType<typeof retainSqliteDatabaseAdmissionForPath>;
   retiring: boolean;
@@ -150,11 +150,11 @@ function closeMatchingStateReaders(matches: (reader: RetainedReader) => boolean)
   throwSqliteLifecycleErrors(errors, "Retained shared-state reader cleanup failed.");
 }
 
-export function closeRetainedOStateReadConnections(identity?: string): void {
+export function closeRetainedAurotroneStateReadConnections(identity?: string): void {
   closeMatchingStateReaders((reader) => identity === undefined || reader.identity.key === identity);
 }
 
-export function closeIdleOStateReadConnections(): void {
+export function closeIdleAurotroneStateReadConnections(): void {
   closeMatchingStateReaders((reader) => !reader.borrowed);
 }
 
@@ -162,11 +162,11 @@ function borrowStateReadConnection(
   pathname: string,
   expectedIdentity?: string,
   quarantineStorePath?: string,
-): OStateSettledRead<OStateReadConnection> {
+): AurotroneStateSettledRead<AurotroneStateReadConnection> {
   if (isStatePostgres()) {
     return openStateReadConnectionResult(pathname, pathname, expectedIdentity, undefined, true);
   }
-  isExistingOStateSchema(pathname);
+  isExistingAurotroneStateSchema(pathname);
   const identity = readDatabasePathIdentitySync(pathname);
   if (expectedIdentity !== undefined) {
     assertExistingDatabaseIdentity(pathname, expectedIdentity);
@@ -197,7 +197,7 @@ function borrowStateReadConnection(
     }
     reader = { connection: opening.value, identity, retiring: false, borrowed: false };
     retainedReaders.set(identity.key, reader);
-    unregisterExitClose ??= registerProcessExitCleanup(closeRetainedOStateReadConnections);
+    unregisterExitClose ??= registerProcessExitCleanup(closeRetainedAurotroneStateReadConnections);
   }
   const retained = reader;
   if (
@@ -212,7 +212,7 @@ function borrowStateReadConnection(
         : undefined;
     } catch {}
   }
-  observeODatabaseMaintenanceResource(retained);
+  observeAurotroneDatabaseMaintenanceResource(retained);
   retained.borrowed = true;
   return {
     status: "available",
@@ -237,38 +237,38 @@ function borrowStateReadConnection(
 
 class SnapshotCleanupIncompleteError extends Error {}
 
-export type OStateSettledRead<T> =
+export type AurotroneStateSettledRead<T> =
   | { status: "available"; value: T }
   | { status: "unavailable"; error: unknown };
 
 export function assertStateReadSchema(
   database: EngineConnection,
   pathname: string,
-  integrityPolicy?: OStateIntegrityPolicy,
+  integrityPolicy?: AurotroneStateIntegrityPolicy,
   context: SqliteSchemaErrorContext = "runtime",
 ): void {
   assertStateReadSchemaForPolicy(
     database,
     pathname,
-    isExistingOStateSchema(pathname, database),
+    isExistingAurotroneStateSchema(pathname, database),
     integrityPolicy,
     undefined,
     context,
   );
 }
 
-export function withOStateReadOnlyLocation<T>(
-  operation: (database: OStateReadOnlyDatabase) => T,
+export function withAurotroneStateReadOnlyLocation<T>(
+  operation: (database: AurotroneStateReadOnlyDatabase) => T,
   pathname: string,
   source: StateReadSource,
-  openStateSchemaReadAdmission?: OStateSchemaReadAdmission,
+  openStateSchemaReadAdmission?: AurotroneStateSchemaReadAdmission,
   expectedIdentity?: string,
   snapshotRoot?: string,
   retainConnection = false,
   readContentVersionRow?: StateSchemaContentVersionRowReader,
   quarantineStorePath?: string,
 ): T {
-  const result = readOStateReadOnlyLocation(
+  const result = readAurotroneStateReadOnlyLocation(
     operation,
     pathname,
     source,
@@ -285,17 +285,17 @@ export function withOStateReadOnlyLocation<T>(
   return result.value;
 }
 
-export function readOStateReadOnlyLocation<T>(
-  operation: (database: OStateReadOnlyDatabase) => T,
+export function readAurotroneStateReadOnlyLocation<T>(
+  operation: (database: AurotroneStateReadOnlyDatabase) => T,
   pathname: string,
   source: StateReadSource,
-  openStateSchemaReadAdmission?: OStateSchemaReadAdmission,
+  openStateSchemaReadAdmission?: AurotroneStateSchemaReadAdmission,
   expectedIdentity?: string,
   snapshotRoot?: string,
   retainConnection = false,
   readContentVersionRow?: StateSchemaContentVersionRowReader,
   quarantineStorePath?: string,
-): OStateSettledRead<T> {
+): AurotroneStateSettledRead<T> {
   const retained =
     typeof source !== "string" && "connection" in source ? source.connection : undefined;
   const ownedSource =
@@ -311,12 +311,12 @@ export function readOStateReadOnlyLocation<T>(
   const opened = opening.value;
   const errors: unknown[] = [];
   let closeAdmission: (() => void) | undefined;
-  let result!: OStateSettledRead<T>;
+  let result!: AurotroneStateSettledRead<T>;
   try {
     if (openStateSchemaReadAdmission && !isPostgresSqlConnection(opened.database.db)) {
       closeAdmission = openStateSchemaReadAdmission(opened.database.db);
     }
-    const existingSchema = isExistingOStateSchema(pathname, opened.database.db);
+    const existingSchema = isExistingAurotroneStateSchema(pathname, opened.database.db);
     const context = openStateSchemaReadAdmission ? "doctor-maintenance" : "runtime";
     try {
       let operationStarted = false;
@@ -365,7 +365,7 @@ export function readOStateReadOnlyLocation<T>(
       result = { status: "available", value };
     } catch (error) {
       if (!isPostgresSqlConnection(opened.database.db) && isSqliteCorruptionError(error)) {
-        invalidateOStateRuntimeIntegrity(opened.database.db);
+        invalidateAurotroneStateRuntimeIntegrity(opened.database.db);
         corruptedReaders.add(opened.database.db);
       }
       result = { status: "unavailable", error };
@@ -408,11 +408,11 @@ export function readOStateReadOnlyLocation<T>(
   return result;
 }
 
-export function openOStateReadOnlyLocation(
+export function openAurotroneStateReadOnlyLocation(
   pathname: string,
   source: string | PreparedSqliteReadOnlyLocation,
 ) {
-  const connection = openOStateReadConnection(pathname, source);
+  const connection = openAurotroneStateReadConnection(pathname, source);
   try {
     runSqliteReadOperationSync(connection.database.db, () => {
       admitStateSchemaFacts(connection.database.db, pathname);
@@ -432,12 +432,12 @@ export function openOStateReadOnlyLocation(
   return connection;
 }
 
-export function openOStateReadConnection(
+export function openAurotroneStateReadConnection(
   pathname: string,
   source: string | PreparedSqliteReadOnlyLocation,
   expectedIdentity?: string,
   snapshotRoot?: string,
-): OStateReadConnection {
+): AurotroneStateReadConnection {
   const result = openStateReadConnectionResult(pathname, source, expectedIdentity, snapshotRoot);
   if (result.status === "unavailable") {
     throw result.error;
@@ -451,7 +451,7 @@ function openStateReadConnectionResult(
   expectedIdentity?: string,
   snapshotRoot?: string,
   checkSchemaPolicy = false,
-): OStateSettledRead<OStateReadConnection> {
+): AurotroneStateSettledRead<AurotroneStateReadConnection> {
   const snapshot = typeof source === "string" ? undefined : source;
   const location = typeof source === "string" ? source : source.location;
   const physicalLocation = resolveSqliteDatabaseFilePath(location);
@@ -488,7 +488,7 @@ function openStateReadConnectionResult(
         assertStateFileSnapshotAllowed();
       }
       if (checkSchemaPolicy) {
-        isExistingOStateSchema(pathname);
+        isExistingAurotroneStateSchema(pathname);
       }
       const postgres = openExistingStatePostgresConnection(pathname, expectedIdentity);
       if (postgres) {
@@ -500,7 +500,7 @@ function openStateReadConnectionResult(
     }
     releaseToken = snapshotRoot ? acquireSqliteSnapshotReadToken(snapshotRoot) : undefined;
     if (checkSchemaPolicy) {
-      isExistingOStateSchema(pathname);
+      isExistingAurotroneStateSchema(pathname);
     }
     if (location === pathname) {
       native = openTrackedStateDatabaseResult(pathname, options);
@@ -534,7 +534,7 @@ function openStateReadConnectionResult(
       return undefined;
     },
   };
-  const connection: OStateReadConnection = {
+  const connection: AurotroneStateReadConnection = {
     database: { db, path: pathname },
     snapshotSource: snapshot
       ? {
@@ -571,7 +571,7 @@ function openStateReadConnectionResult(
         return false;
       }
       closing = true;
-      const errors = AurotroneStateDatabaseCache.closeOStateDatabaseHandle(database);
+      const errors = openAuroStateDatabaseCache.closeAurotroneStateDatabaseHandle(database);
       if (errors.length === 1 && errors[0] instanceof SnapshotCleanupIncompleteError) {
         return false;
       }
@@ -603,9 +603,9 @@ function openStateReadConnectionResult(
 }
 
 export function readOnlyStateDatabase(
-  database: Pick<OStateDatabase, "db" | "path">,
+  database: Pick<AurotroneStateDatabase, "db" | "path">,
   close: () => boolean,
-): OStateDatabase {
+): AurotroneStateDatabase {
   return {
     ...database,
     walMaintenance: {
@@ -617,41 +617,41 @@ export function readOnlyStateDatabase(
   };
 }
 
-export async function openExistingOStateDatabaseReadOnly(
-  options: OStateDatabaseOptions & {
+export async function openExistingAurotroneStateDatabaseReadOnly(
+  options: AurotroneStateDatabaseOptions & {
     requireCanonicalSchema?: boolean;
     integrityCheck?: "quick" | "full";
   } = {},
-): Promise<OStateDatabase | undefined> {
+): Promise<AurotroneStateDatabase | undefined> {
   const pathname = resolveDatabasePath(options);
-  isExistingOStateSchema(pathname);
+  isExistingAurotroneStateSchema(pathname);
   if (!existsSync(pathname)) {
     return undefined;
   }
-  AurotroneStateDatabaseCache.assertOStateDatabaseFreshOpenAllowedAtPath(
+  openAuroStateDatabaseCache.assertAurotroneStateDatabaseFreshOpenAllowedAtPath(
     pathname,
     options.env ?? process.env,
   );
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   const prepared =
     isStatePostgres() ||
     (maintenance && hasAdmittedMaintenanceLiveAuthorityReads(maintenance, pathname))
       ? pathname
       : await prepareSqliteReadOnlyLocation(pathname);
-  const connection = openOStateReadConnection(pathname, prepared);
+  const connection = openAurotroneStateReadConnection(pathname, prepared);
   const { db } = connection.database;
   try {
     if (isPostgresSqlConnection(db)) {
       assertSupportedStateSchemaVersion(db, pathname);
-    } else if (isExistingOStateSchema(pathname, db) || options.requireCanonicalSchema) {
-      assertExistingOStateRuntimeSchema(db, pathname);
+    } else if (isExistingAurotroneStateSchema(pathname, db) || options.requireCanonicalSchema) {
+      assertExistingAurotroneStateRuntimeSchema(db, pathname);
     } else {
       assertSupportedStateSchemaVersion(db, pathname);
       if (options.integrityCheck) {
         assertSqliteIntegrity(db, pathname, { check: options.integrityCheck });
       }
       if (readStateSchemaContentVersion(db) >= AUROTRONE_STATE_SCHEMA_VERSION) {
-        assertOStateDatabaseForMaintenance(db, { pathname });
+        assertAurotroneStateDatabaseForMaintenance(db, { pathname });
       }
     }
   } catch (error) {

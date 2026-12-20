@@ -1,4 +1,4 @@
-import OChatUI
+import AurotroneChatUI
 import SwiftUI
 import UIKit
 
@@ -46,13 +46,13 @@ enum ToastMotion {
 /// Draws the presenter's toast. It lives in its own window above the app's (see `ToastWindow`),
 /// so it shows over sheets; `onInteractiveFrameChange` tells that window where touches belong.
 struct ToastLayer: View {
-    let presenter: OToastPresenter
+    let presenter: AurotroneToastPresenter
     let placement: ToastPlacement
     let onInteractiveFrameChange: (CGRect) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var shown: OToastSchedule.Entry?
-    @State private var outgoing: OToastSchedule.Entry?
+    @State private var shown: AurotroneToastSchedule.Entry?
+    @State private var outgoing: AurotroneToastSchedule.Entry?
     @State private var drag: CGFloat = 0
     @State private var isTouching = false
 
@@ -76,7 +76,7 @@ struct ToastLayer: View {
         }
     }
 
-    private func capsule(_ entry: OToastSchedule.Entry) -> some View {
+    private func capsule(_ entry: AurotroneToastSchedule.Entry) -> some View {
         ToastContent(entry: entry, onAction: { self.presenter.performAction(id: entry.id) })
             .modifier(ToastWordsFade(trigger: entry.id, fadesIn: true, reduceMotion: self.reduceMotion))
             .overlay {
@@ -103,7 +103,7 @@ struct ToastLayer: View {
             .accessibilityAction(named: Text("Dismiss")) { self.presenter.dismiss(id: entry.id) }
     }
 
-    private func swipe(_ entry: OToastSchedule.Entry) -> some Gesture {
+    private func swipe(_ entry: AurotroneToastSchedule.Entry) -> some Gesture {
         DragGesture(minimumDistance: 0, coordinateSpace: .global)
             .onChanged { value in
                 if !self.isTouching {
@@ -160,7 +160,7 @@ struct ToastLayer: View {
     }
 
     /// Haptic and VoiceOver, once per toast. Focus stays where it is.
-    private static func deliver(_ toast: OToast) {
+    private static func deliver(_ toast: AurotroneToast) {
         switch toast.kind {
         case .confirmation:
             break
@@ -230,7 +230,7 @@ private struct ToastWordsFade: ViewModifier {
 
 /// One line (two at large text sizes or for a long name), an optional icon, at most one action.
 struct ToastContent: View {
-    let entry: OToastSchedule.Entry
+    let entry: AurotroneToastSchedule.Entry
     let onAction: () -> Void
 
     @ScaledMetric(relativeTo: .subheadline) private var iconSize: CGFloat = 19
@@ -244,8 +244,8 @@ struct ToastContent: View {
                     .accessibilityHidden(true)
             }
             Text(verbatim: self.entry.toast.text)
-                .font(OType.subheadMedium)
-                .foregroundStyle(self.entry.toast.action == nil ? Color.primary : OBrand.text)
+                .font(AurotroneType.subheadMedium)
+                .foregroundStyle(self.entry.toast.action == nil ? Color.primary : AurotroneBrand.text)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -254,7 +254,7 @@ struct ToastContent: View {
             if let action = self.entry.toast.action {
                 Button(action: self.onAction) {
                     Text(verbatim: action.title)
-                        .font(OType.subheadBold)
+                        .font(AurotroneType.subheadBold)
                         .lineLimit(1)
                         .padding(.horizontal, 12)
                         .frame(minHeight: 44)

@@ -1,5 +1,5 @@
-import type { PluginRuntime } from "o/plugin-sdk/core";
-import { createPluginRuntimeStore } from "o/plugin-sdk/runtime-store";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
 
 const store = createPluginRuntimeStore<PluginRuntime>({
   pluginId: "x",

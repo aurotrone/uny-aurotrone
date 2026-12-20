@@ -134,7 +134,7 @@ describe("receipt-backed aggregate recovery", () => {
     const source = test.client.getWorkflowSource;
     vi.spyOn(test.client, "getWorkflowSource").mockImplementation((sha, path) =>
       path === "scripts/lib/release-validation-waivers.json"
-        ? JSON.stringify({ schema: "o.release-validation-waivers/v1", waivers: [] })
+        ? JSON.stringify({ schema: "aurotrone.release-validation-waivers/v1", waivers: [] })
         : source(sha, path),
     );
     await expect(
@@ -156,7 +156,7 @@ describe("receipt-backed aggregate recovery", () => {
     const source = test.client.getWorkflowSource;
     vi.spyOn(test.client, "getWorkflowSource").mockImplementation((sha, path) =>
       path === "scripts/lib/release-validation-waivers.json"
-        ? JSON.stringify({ schema: "o.release-validation-waivers/v1", waivers: [] })
+        ? JSON.stringify({ schema: "aurotrone.release-validation-waivers/v1", waivers: [] })
         : source(sha, path),
     );
     await expect(
@@ -183,7 +183,7 @@ describe("receipt-backed aggregate recovery", () => {
     );
     vi.spyOn(f.client, "getWorkflowSource").mockImplementation((sha, path) =>
       path === "scripts/lib/release-validation-waivers.json"
-        ? JSON.stringify({ schema: "o.release-validation-waivers/v1", waivers: [grant] })
+        ? JSON.stringify({ schema: "aurotrone.release-validation-waivers/v1", waivers: [grant] })
         : source(sha, path),
     );
     const result = await verified(request, { client: f.client });

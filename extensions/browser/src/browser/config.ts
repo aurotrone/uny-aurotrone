@@ -1,24 +1,24 @@
 import os from "node:os";
 import path from "node:path";
-import { parseBrowserHttpUrl, redactCdpUrl } from "o/plugin-sdk/browser-cdp";
+import { parseBrowserHttpUrl, redactCdpUrl } from "aurotrone/plugin-sdk/browser-cdp";
 import type {
   ResolvedBrowserConfig as ResolvedBrowserConfigContract,
   ResolvedBrowserTabCleanupConfig,
-} from "o/plugin-sdk/browser-config";
+} from "aurotrone/plugin-sdk/browser-config";
 import type {
   BrowserConfig,
   BrowserProfileConfig,
-  OConfig,
-} from "o/plugin-sdk/config-contracts";
-import { resolveGatewayPort } from "o/plugin-sdk/gateway-config-runtime";
-import { mergeSsrFPolicies } from "o/plugin-sdk/ssrf-policy";
-import { isLoopbackHost, type SsrFPolicy } from "o/plugin-sdk/ssrf-runtime";
-import { resolveUserPath } from "o/plugin-sdk/state-paths";
+  AurotroneConfig,
+} from "aurotrone/plugin-sdk/config-contracts";
+import { resolveGatewayPort } from "aurotrone/plugin-sdk/gateway-config-runtime";
+import { mergeSsrFPolicies } from "aurotrone/plugin-sdk/ssrf-policy";
+import { isLoopbackHost, type SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { resolveUserPath } from "aurotrone/plugin-sdk/state-paths";
 import {
   normalizeOptionalString,
   normalizeOptionalTrimmedStringList,
   parseBooleanValue,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   deriveDefaultBrowserCdpPortRange,
   deriveDefaultBrowserControlPort,
@@ -42,7 +42,7 @@ import { resolveBrowserEngine } from "./engines/registry.js";
 import type { BrowserEngineId } from "./engines/types.js";
 import type { ManagedBrowserHeadlessSource, ResolvedBrowserProfile } from "./profile.types.js";
 export type { ResolvedBrowserProfile } from "./profile.types.js";
-export type { ResolvedBrowserTabCleanupConfig } from "o/plugin-sdk/browser-config";
+export type { ResolvedBrowserTabCleanupConfig } from "aurotrone/plugin-sdk/browser-config";
 
 export {
   DEFAULT_AI_SNAPSHOT_MAX_CHARS,
@@ -80,7 +80,7 @@ export function getOwnBrowserProfile<T>(
 const DEFAULT_BROWSER_REMOTE_CDP_TIMEOUT_MS = 1_500;
 const DEFAULT_BROWSER_REMOTE_CDP_HANDSHAKE_TIMEOUT_MS = 3_000;
 const EXTENSION_RELAY_PORT_OFFSET = 8;
-const EXTENSION_RELAY_CDP_USER = "o-internal";
+const EXTENSION_RELAY_CDP_USER = "aurotrone-internal";
 
 export function isExtensionRelayCdpUrl(cdpUrl: string): boolean {
   return URL.canParse(cdpUrl) && new URL(cdpUrl).username === EXTENSION_RELAY_CDP_USER;
@@ -239,7 +239,7 @@ function assertDedicatedEngineEndpoints(profiles: Record<string, BrowserProfileC
 
 export function resolveBrowserConfig(
   cfg: BrowserConfig | undefined,
-  rootConfig?: OConfig,
+  rootConfig?: AurotroneConfig,
 ): ResolvedBrowserConfig {
   const gatewayPort = resolveGatewayPort(rootConfig);
   const controlPort = deriveDefaultBrowserControlPort(gatewayPort);

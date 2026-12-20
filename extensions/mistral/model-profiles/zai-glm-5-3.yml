@@ -4,9 +4,9 @@ metadata:
   namespace: aurotrone
   name: mistral-zai-glm-5-3
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/225a00ce67b01a83883764f06d471f5738919533/extensions/mistral/o.plugin.json#L349-L404
+    - uri: https://github.com/aurotrone/aurotrone/blob/225a00ce67b01a83883764f06d471f5738919533/extensions/mistral/aurotrone.plugin.json#L349-L404
       revision: 225a00ce67b01a83883764f06d471f5738919533
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [mistral]
   runtimes: [embedded]

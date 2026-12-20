@@ -5,8 +5,8 @@ import {
   type SqliteWorkerInputPreparation,
 } from "../../infra/sqlite-worker-store.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { stagePlacementWorkspaceJournalWorkerPublication } from "./placement-turn-authority.js";
 import { createPlacementWorkerMutation } from "./placement-worker-mutation.js";
 import {
@@ -22,7 +22,7 @@ export function createPlacementWorkspaceJournalWorkerOps(runtime: {
   path: string;
   now?: () => number;
 }) {
-  const context = captureOStateWorkerContext({ path: runtime.path });
+  const context = captureAurotroneStateWorkerContext({ path: runtime.path });
 
   async function read<Command extends WorkspaceJournalReadCommand>(
     command: Command,
@@ -30,7 +30,7 @@ export function createPlacementWorkspaceJournalWorkerOps(runtime: {
   ) {
     context.admission.assertCurrent();
     assertCurrent?.();
-    const reply = await executeExistingOStateRead({ path: runtime.path }, command, {
+    const reply = await executeExistingAurotroneStateRead({ path: runtime.path }, command, {
       current: true,
     });
     context.admission.assertCurrent();

@@ -108,7 +108,7 @@ it.runIf(process.platform === "win32")(
     const root = dirs.make("backup-scratch-collision-");
     const scratch = await createScratch(root);
     const id = crypto.randomUUID();
-    const destination = path.join(root, `o-backup-retired-${id}`);
+    const destination = path.join(root, `aurotrone-backup-retired-${id}`);
     await fs.mkdir(destination);
     const before = await fs.lstat(destination, { bigint: true });
     vi.spyOn(crypto, "randomUUID").mockReturnValue(id);
@@ -131,7 +131,7 @@ it("rejects replaced scratch after boundary observation without removing either 
     beforeRootStatObservation: async (target) => {
       if (
         path.dirname(target) !== root ||
-        !path.basename(target).startsWith("o-backup-owned-")
+        !path.basename(target).startsWith("aurotrone-backup-owned-")
       ) {
         return;
       }
@@ -203,7 +203,7 @@ it.each([
   async ({ boundary, removed }) => {
     const root = dirs.make("backup-scratch-vanished-");
     const scratch = boundary === "token" ? await createScratch(root) : undefined;
-    const directory = scratch?.directory ?? path.join(root, "o-backup-retired-Gone01");
+    const directory = scratch?.directory ?? path.join(root, "aurotrone-backup-retired-Gone01");
     const open = vi.fn(sqlite.openNodeSqliteDatabase);
     let observedRemoval = false;
     if (scratch) {
@@ -323,10 +323,10 @@ it("preserves unknown contents, legacy scratch, rollback directories and symboli
   unknown.release();
   const archive = path.join(unknown.directory, "backup.tar.gz");
   await fs.writeFile(archive, "published backup");
-  const linked = path.join(root, "o-backup-linked");
+  const linked = path.join(root, "aurotrone-backup-linked");
   await fs.symlink(unknown.directory, linked, linkType);
-  const legacy = path.join(root, "o-backup-Legacy");
-  const rollback = path.join(root, ".o.package-backup-123-456");
+  const legacy = path.join(root, "aurotrone-backup-Legacy");
+  const rollback = path.join(root, ".aurotrone.package-backup-123-456");
   for (const directory of [legacy, rollback]) {
     await fs.mkdir(directory);
     await fs.writeFile(path.join(directory, "archive.tar.gz"), "preserved archive");

@@ -54,13 +54,13 @@ export async function resolveInstallerTargetVersion(params: {
   if (resolvedVersion) {
     return resolvedVersion;
   }
-  const latestResult = await runCommand(npmCommand(), ["view", "o@latest", "version"], {
+  const latestResult = await runCommand(npmCommand(), ["view", "aurotrone@latest", "version"], {
     logPath: join(params.logsDir, `${params.suiteName}-latest-version.log`),
     timeoutMs: 2 * 60 * 1000,
   });
   const latestVersion = latestResult.stdout.trim();
   if (!latestVersion) {
-    throw new Error("npm view o@latest version did not return a version.");
+    throw new Error("npm view aurotrone@latest version did not return a version.");
   }
   return latestVersion;
 }
@@ -139,7 +139,7 @@ export function buildInstallerSmokeScript(
   const requestTimeoutSeconds = options.requestTimeoutSeconds ?? INSTALLER_REQUEST_TIMEOUT_SECONDS;
   if ((params.platform ?? process.platform) === "win32") {
     return `
-$installerPath = [System.IO.Path]::Combine([System.IO.Path]::GetTempPath(), "o-installer-" + [guid]::NewGuid().ToString("N") + ".ps1")
+$installerPath = [System.IO.Path]::Combine([System.IO.Path]::GetTempPath(), "aurotrone-installer-" + [guid]::NewGuid().ToString("N") + ".ps1")
 try {
   & curl.exe -fsSL --connect-timeout ${connectTimeoutSeconds} --max-time ${requestTimeoutSeconds} -o $installerPath '${powerShellSingleQuote(params.installerUrl)}'
   if ($LASTEXITCODE -ne 0) {
@@ -159,7 +159,7 @@ try {
 
   return [
     "set -euo pipefail",
-    'installer_path="$(mktemp "${TMPDIR:-/tmp}/o-installer-XXXXXX")"',
+    'installer_path="$(mktemp "${TMPDIR:-/tmp}/aurotrone-installer-XXXXXX")"',
     "trap 'rm -f \"$installer_path\"' EXIT",
     `curl -fsSL --connect-timeout ${connectTimeoutSeconds} --max-time ${requestTimeoutSeconds} -o "$installer_path" '${shellEscapeForSh(params.installerUrl)}'`,
     `bash -- "$installer_path" --version '${shellEscapeForSh(params.installTarget)}' --no-onboard`,
@@ -220,8 +220,8 @@ if ($null -ne $npmCommand) {
   if (-not [string]::IsNullOrWhiteSpace($npmPrefix)) {
     $env:Path = "$npmPrefix;$env:Path"
     foreach ($candidate in @(
-      (Join-Path $npmPrefix 'o.cmd'),
-      (Join-Path $npmPrefix 'o.ps1')
+      (Join-Path $npmPrefix 'aurotrone.cmd'),
+      (Join-Path $npmPrefix 'aurotrone.ps1')
     )) {
       if (Test-Path -LiteralPath $candidate) {
         $commandPath = $candidate

@@ -1,7 +1,7 @@
-import type { SsrFPolicy } from "o/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { withTimeout } from "o/plugin-sdk/text-utility-runtime";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { withTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import type { Frame } from "playwright-core";
 import { snapshotRoleViaCdpSession } from "./cdp-role-snapshot.js";
 import {

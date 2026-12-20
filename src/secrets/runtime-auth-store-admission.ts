@@ -10,8 +10,8 @@ import {
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
 import { readAgentDatabaseReadAdmissionRefusal } from "../state/agent-database-admission.js";
 import { getOrLoadAgentDeletionJournalStatus } from "../state/agent-deletion-journal-status.js";
-import { isSameOAgentDatabasePath } from "../state/o-agent-db.paths.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { isSameAurotroneAgentDatabasePath } from "../state/aurotrone-agent-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { shortenHomePath } from "../utils.js";
 import type { DegradedSecretOwner } from "./runtime-degraded-state.js";
 
@@ -26,7 +26,7 @@ export async function loadAdmittedAuthStores(params: {
 }> {
   const authStores: Array<{ agentDir: string; store: AuthProfileStore }> = [];
   const degradedOwners: DegradedSecretOwner[] = [];
-  const statePath = resolveOStateSqlitePath(params.env);
+  const statePath = resolveAurotroneStateSqlitePath(params.env);
   for (const agentDir of params.agentDirs) {
     const databasePath = resolveAuthProfileDatabasePath(agentDir);
     const agentId = resolveAuthProfileDatabaseOwnerId(agentDir);
@@ -41,7 +41,7 @@ export async function loadAdmittedAuthStores(params: {
       env: params.env,
     });
     if (
-      refusal?.paths.some((pathname) => isSameOAgentDatabasePath(pathname, databasePath))
+      refusal?.paths.some((pathname) => isSameAurotroneAgentDatabasePath(pathname, databasePath))
     ) {
       if (refusal.code === "agent-database-inspection-pending") {
         continue;

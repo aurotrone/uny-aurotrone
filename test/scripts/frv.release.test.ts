@@ -291,7 +291,7 @@ if (${endpoint.includes("/jobs?")}) {
 const PUBLISH_SHA = "c".repeat(40);
 const PUBLISH_REF = `release-publish/${PUBLISH_SHA.slice(0, 12)}-88`;
 const DIAGNOSTIC_FILE = "release-postpublish-diagnostics.json";
-const PUBLISH_PATH = ".github/workflows/o-release-publish.yml";
+const PUBLISH_PATH = ".github/workflows/aurotrone-release-publish.yml";
 const FRV_PATH = ".github/workflows/full-release-validation.yml";
 
 function evidenceJob(
@@ -320,7 +320,7 @@ const waiverEndpoint = `repos/${REPOSITORY}/contents/${waiverPath}?ref=${SHA}`;
 
 function waiverFile(grant?: { jobName: string; reason: string }) {
   const source = JSON.stringify({
-    schema: "o.release-validation-waivers/v1",
+    schema: "aurotrone.release-validation-waivers/v1",
     waivers: grant ? [{ targetVersion: "2099.1.1", childRole: "normalCi", ...grant }] : [],
   });
   const size = Buffer.byteLength(source);
@@ -425,7 +425,7 @@ function publicationFixture() {
       pluginNpmRun: stage(),
       pluginAuroHubRun: stage(),
       pluginAuroHubBootstrap: stage("skipped"),
-      oNpm: stage(),
+      aurotroneNpm: stage(),
       npmTelegram: stage("skipped"),
       evidence: stage(),
       binding: stage(),
@@ -434,7 +434,7 @@ function publicationFixture() {
     children: Object.fromEntries(
       [
         "fullReleaseValidation",
-        "oNpm",
+        "aurotroneNpm",
         "pluginNpm",
         "pluginAuroHub",
         "pluginAuroHubBootstrap",
@@ -553,7 +553,7 @@ async function runPublicationCli(
   await artifact(
     3,
     fixture.publisher,
-    "o-release-postpublish-diagnostics-88-1",
+    "aurotrone-release-postpublish-diagnostics-88-1",
     DIAGNOSTIC_FILE,
     fixture.diagnostic,
   );
@@ -1112,7 +1112,7 @@ describe("publication status real CLI", () => {
         if (kind === "legacy-only") {
           responses[listPath] = {
             total_count: 1,
-            artifacts: [{ id: 99, name: "o-release-postpublish-evidence-v2026.9.9" }],
+            artifacts: [{ id: 99, name: "aurotrone-release-postpublish-evidence-v2026.9.9" }],
           };
         }
         if (kind === "expired") {
@@ -1175,11 +1175,11 @@ describe("publication status real CLI", () => {
     ).toEqual(["success", "failure", "skipped"]);
   });
 
-  it.each(["o-npm-release", "wrong"])(
+  it.each(["aurotrone-npm-release", "wrong"])(
     "observes supplied children only for %s workflow",
     async (workflow) => {
       const fixture = publicationFixture();
-      Reflect.set(fixture.diagnostic.children.oNpm!, "suppliedRunId", "909");
+      Reflect.set(fixture.diagnostic.children.aurotroneNpm!, "suppliedRunId", "909");
       const result = await runPublicationCli(fixture, undefined, (responses) => {
         responses[`repos/${REPOSITORY}/actions/runs/909`] = {
           ...fixture.publisher,
@@ -1350,7 +1350,7 @@ describe("publication status real CLI", () => {
         fixture.diagnostic.selection.auroHubWorkflowRef = "main";
       }
       const result = await runPublicationCli(fixture, undefined, async (responses, artifact) => {
-        await artifact(4, fixture.publisher, "o-release-children-88-1", "dispatch.json", {
+        await artifact(4, fixture.publisher, "aurotrone-release-children-88-1", "dispatch.json", {
           schemaVersion: 1,
           repository: REPOSITORY,
           parentRunId: "88",
@@ -1625,7 +1625,7 @@ describe("publication status real CLI", () => {
         await artifact(
           3,
           fixture.publisher,
-          "o-release-postpublish-diagnostics-88-1",
+          "aurotrone-release-postpublish-diagnostics-88-1",
           DIAGNOSTIC_FILE,
           fixture.diagnostic,
           (zip) => {

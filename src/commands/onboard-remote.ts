@@ -4,7 +4,7 @@ import {
   gatewayOriginScope,
 } from "../../packages/gateway-client/src/gateway-origin-scope.js";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SecretInput } from "../config/types.secrets.js";
 import { preserveGatewaySshRemotePort } from "../gateway/connection-details.js";
 import { isSecureWebSocketUrl } from "../gateway/net.js";
@@ -40,10 +40,10 @@ export function validateGatewayWebSocketUrl(value: string): string | undefined {
 }
 
 export async function promptRemoteGatewayConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   prompter: WizardPrompter,
   options?: { secretInputMode?: SecretInputMode; remoteOriginUrl?: string },
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   let selectedBeacon: GatewayBonjourBeacon | null = null;
   let suggestedUrl = cfg.gateway?.remote?.url ?? DEFAULT_GATEWAY_URL;
   let discoveryRemote:
@@ -62,7 +62,7 @@ export async function promptRemoteGatewayConfig(
     await prompter.note(
       [
         "Bonjour discovery requires dns-sd (macOS) or avahi-browse (Linux).",
-        "Docs: https://docs.o.ai/gateway/discovery",
+        "Docs: https://docs.aurotrone.ai/gateway/discovery",
       ].join("\n"),
       "Discovery",
     );
@@ -150,7 +150,7 @@ export async function promptRemoteGatewayConfig(
           [
             "Start a tunnel before using the CLI:",
             terminalText`ssh -N -L 18789:127.0.0.1:${port} <user>@${host}${target.sshPort ? ` -p ${target.sshPort}` : ""}`,
-            "Docs: https://docs.o.ai/gateway/remote",
+            "Docs: https://docs.aurotrone.ai/gateway/remote",
           ].join("\n"),
           t("wizard.remote.sshTunnelTitle"),
         );

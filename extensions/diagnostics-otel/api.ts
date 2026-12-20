@@ -12,10 +12,10 @@ export {
   type DiagnosticEventPayload,
   type DiagnosticEventPrivateData,
   type DiagnosticTraceContext,
-} from "o/plugin-sdk/diagnostic-runtime";
-export { emptyPluginConfigSchema, type OPluginApi } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
+export { emptyPluginConfigSchema, type AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 export type {
-  OPluginService,
-  OPluginServiceContext,
-} from "o/plugin-sdk/plugin-entry";
-export { redactSensitiveText } from "o/plugin-sdk/security-runtime";
+  AurotronePluginService,
+  AurotronePluginServiceContext,
+} from "aurotrone/plugin-sdk/plugin-entry";
+export { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";

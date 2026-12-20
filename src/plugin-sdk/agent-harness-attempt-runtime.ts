@@ -23,7 +23,7 @@ import type { AgentHarnessAttemptParamsV2 } from "../agents/harness/types.js";
 import { makeZeroUsageSnapshot } from "../agents/usage.js";
 import type { NormalizedUsage } from "../agents/usage.js";
 import type { SessionModelContextLimits } from "../config/sessions/session-accessor.sqlite-model-context.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { emitAgentEvent } from "../infra/agent-events.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { AssistantMessage, ToolResultMessage, Usage } from "../llm/types.js";
@@ -332,7 +332,7 @@ export function shouldIncludeAgentHarnessRuntimeContext(
 }
 
 export function resolveAgentWorkspaceMemoryRouting(params: {
-  config: OConfig | undefined;
+  config: AurotroneConfig | undefined;
   agentId: string | undefined;
   workspaceDir: string;
   toolNames: ReadonlySet<string>;

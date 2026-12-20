@@ -1,5 +1,5 @@
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveProviderAuthScope } from "../plugins/provider-auth-scope.js";
 import type { ProviderSyntheticAuthResult } from "../plugins/provider-external-auth.types.js";
 import {
@@ -26,7 +26,7 @@ import { resolveEnvApiKey } from "./model-auth-env.js";
 import { runProviderIsolated, runProviderIsolatedSync } from "./provider-failure-isolation.js";
 
 type AgentDiscoveryAuthLookupOptions = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 };

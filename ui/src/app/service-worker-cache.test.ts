@@ -20,9 +20,9 @@ describe("Control UI service worker HTTP recovery", () => {
       liveProbe?: boolean;
     }> = [
       { scope: "https://control.example/", route: "healthz", cache: "no-store", liveProbe: true },
-      ...["/", "/o/"].flatMap((basePath) =>
+      ...["/", "/aurotrone/"].flatMap((basePath) =>
         [
-          "__o__/assistant-media",
+          "__aurotrone__/assistant-media",
           "api/chat/media/outgoing/image",
           "rpc",
           "plugins/example/data",
@@ -46,7 +46,7 @@ describe("Control UI service worker HTTP recovery", () => {
       },
       {
         route: "assets/app-AbCd1234.js",
-        headers: new Headers({ "X-O-Gateway-Authorization": "Bearer synthetic" }),
+        headers: new Headers({ "X-Aurotrone-Gateway-Authorization": "Bearer synthetic" }),
       },
       {
         route: "fonts/custom.woff2?v=public-fixture",
@@ -83,7 +83,7 @@ describe("Control UI service worker HTTP recovery", () => {
       expect((await worker.dispatch(request))?.type).toBe("error");
       expect(worker.cacheMatch).not.toHaveBeenCalled();
       expect(worker.windowClients[0].postMessage).toHaveBeenCalledExactlyOnceWith(
-        { type: "o-http-request-failed" },
+        { type: "aurotrone-http-request-failed" },
         [],
       );
       expect(worker.windowClients[1].postMessage).not.toHaveBeenCalled();
@@ -118,7 +118,7 @@ describe("Control UI service worker HTTP recovery", () => {
     expect(worker.cacheMatch).not.toHaveBeenCalled();
     expect(worker.cachePut).not.toHaveBeenCalled();
     expect(worker.windowClients[0].postMessage).toHaveBeenCalledExactlyOnceWith(
-      { type: "o-http-request-failed" },
+      { type: "aurotrone-http-request-failed" },
       [],
     );
     expect(worker.windowClients[1].postMessage).not.toHaveBeenCalled();
@@ -129,7 +129,7 @@ describe("Control UI service worker HTTP recovery", () => {
     const request = {
       url: worker.scope + "healthz",
       cache: "no-store" as const,
-      headers: new Headers({ "X-O-Reachability-Probe": "1" }),
+      headers: new Headers({ "X-Aurotrone-Reachability-Probe": "1" }),
     };
     worker.fetch.mockRejectedValueOnce(new TypeError("offline"));
     expect((await worker.dispatch(request))?.type).toBe("error");
@@ -169,7 +169,7 @@ describe("Control UI service worker HTTP recovery", () => {
       expect(worker.cachePut).not.toHaveBeenCalled();
       if (status === 401) {
         expect(worker.windowClients[0].postMessage).toHaveBeenCalledExactlyOnceWith(
-          { type: "o-http-request-failed" },
+          { type: "aurotrone-http-request-failed" },
           [],
         );
       } else {
@@ -206,8 +206,8 @@ describe("Control UI service worker HTTP recovery", () => {
         { method: "HEAD" },
         { method: "POST" },
         { mode: "navigate" },
-        { url: "https://outside.example/o/image.png" },
-        { url: "https://control.example/o-other/image.png" },
+        { url: "https://outside.example/aurotrone/image.png" },
+        { url: "https://control.example/aurotrone-other/image.png" },
       ],
     },
     {
@@ -219,8 +219,8 @@ describe("Control UI service worker HTTP recovery", () => {
         "approve/request",
         "ask/request",
         "focus/session",
-        "__o__/assistant-media",
-        "__o__/download/file",
+        "__aurotrone__/assistant-media",
+        "__aurotrone__/download/file",
         "plugins/example/chat",
         "plugins/example",
         "assets/app-AbCd1234.js",
@@ -229,7 +229,7 @@ describe("Control UI service worker HTTP recovery", () => {
         "login",
         "new/other",
         "chatty",
-      ].map((route) => ({ url: `https://control.example/o/${route}`, mode: "navigate" })),
+      ].map((route) => ({ url: `https://control.example/aurotrone/${route}`, mode: "navigate" })),
     },
   ])("leaves $name to the browser", async ({ online, requests }) => {
     const worker = createFetchServiceWorker(undefined, { online });
@@ -251,8 +251,8 @@ describe("Control UI service worker HTTP recovery", () => {
   it.each([
     { clientId: "" },
     { clientId: "closed-window" },
-    { clientUrl: "https://outside.example/o/chat" },
-    { clientUrl: "https://control.example/o-other/chat" },
+    { clientUrl: "https://outside.example/aurotrone/chat" },
+    { clientUrl: "https://control.example/aurotrone-other/chat" },
     { clientType: "worker" },
   ])("does not notify an unrelated or absent window: %j", async (options) => {
     const worker = createFetchServiceWorker(undefined, options);
@@ -397,7 +397,7 @@ describe("Control UI offline app shell", () => {
 
     await worker.activate();
 
-    expect(worker.cacheDelete.mock.calls).toEqual([["o-control-older"]]);
+    expect(worker.cacheDelete.mock.calls).toEqual([["aurotrone-control-older"]]);
     expect(worker.priorCache.has(worker.scope + "__offline_shell__")).toBe(true);
     expect(worker.cache.has(worker.scope + asset.path)).toBe(false);
     for (const client of worker.windowClients) {
@@ -419,7 +419,7 @@ describe("Control UI offline app shell", () => {
       worker.fetch.mockImplementation(async () => new Response("build asset"));
       await worker.install();
       await worker.activate();
-      expect(worker.cacheDelete).toHaveBeenCalledWith("o-control-older");
+      expect(worker.cacheDelete).toHaveBeenCalledWith("aurotrone-control-older");
       expect(
         await worker.cache
           .get(worker.scope + reused!.path)
@@ -598,8 +598,8 @@ describe("Control UI offline app shell", () => {
 
   it.each([
     "https://control.example/",
-    "https://control.example/o/",
-    "https://control.example/o",
+    "https://control.example/aurotrone/",
+    "https://control.example/aurotrone",
   ])("warms build assets before control and serves generic routes beneath %s", async (scope) => {
     const worker = createFetchServiceWorker(scope);
     worker.fetch.mockImplementation(async (_url, options) =>
@@ -694,7 +694,7 @@ describe("Control UI offline app shell", () => {
     });
     expect(denied?.status).toBe(302);
     const nativeUrl = denied?.headers.get("Location");
-    expect(nativeUrl).toBe(worker.scope + "settings?view=compact&o_http_auth=1");
+    expect(nativeUrl).toBe(worker.scope + "settings?view=compact&aurotrone_http_auth=1");
     expect(await worker.dispatch({ url: nativeUrl!, mode: "navigate" })).toBeUndefined();
     expect(worker.fetch).toHaveBeenCalledTimes(2);
     worker.fetch.mockResolvedValueOnce(new Response("Forbidden", { status: 403 }));
@@ -732,11 +732,11 @@ describe("Control UI offline app shell", () => {
     worker.fetch.mockRejectedValue(new TypeError("offline"));
     await worker.install();
     await worker.activate();
-    expect(worker.cacheDelete.mock.calls).toEqual([["o-control-older"]]);
+    expect(worker.cacheDelete.mock.calls).toEqual([["aurotrone-control-older"]]);
     expect(worker.priorCache.has(worker.scope + "__offline_shell__")).toBe(true);
     worker.fetch.mockResolvedValue(new Response("build asset"));
     await worker.probe();
-    expect(worker.cacheDelete.mock.calls).toEqual([["o-control-older"]]);
+    expect(worker.cacheDelete.mock.calls).toEqual([["aurotrone-control-older"]]);
     expect(worker.priorCache.has(worker.scope + "__offline_shell__")).toBe(true);
   });
 
@@ -745,7 +745,7 @@ describe("Control UI offline app shell", () => {
     worker.fetch.mockResolvedValue(new Response("build asset"));
     await worker.install();
     await worker.activate();
-    const replacementName = "o-control-next-fixture";
+    const replacementName = "aurotrone-control-next-fixture";
     const replacementCache = new Map([
       [worker.scope + "assets/next.js", new Response("installing replacement")],
     ]);
@@ -817,7 +817,7 @@ describe("Control UI offline app shell", () => {
     });
     expect(await response?.text()).toBe("asset");
     expect(worker.cacheMatch).toHaveBeenCalledWith(url, {
-      cacheName: "o-control-dev-fixture",
+      cacheName: "aurotrone-control-dev-fixture",
     });
     expect(worker.fetch).toHaveBeenCalledTimes(offlineBootFixture.assets.length);
   });

@@ -1,5 +1,5 @@
 import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseToolsBySenderTypedKey } from "../config/types.tools.js";
 import type { SecurityAuditFinding } from "./audit.types.js";
 
@@ -58,7 +58,7 @@ export function collectMutableToolsBySenderFindings(params: {
 }
 
 export function collectGlobalAndAgentToolsBySenderFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): SecurityAuditFinding[] {
   const scopes = [
     { path: "tools", value: { toolsBySender: cfg.tools?.toolsBySender } },

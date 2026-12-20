@@ -18,10 +18,10 @@ function candidate(
   manifest: Record<string, unknown>,
   id = "external-chat",
 ): PluginCandidate {
-  const rootDir = tempDirs.make("o-manifest-diagnostics-");
+  const rootDir = tempDirs.make("aurotrone-manifest-diagnostics-");
   mkdirSafeDir(rootDir);
   fs.writeFileSync(
-    path.join(rootDir, "o.plugin.json"),
+    path.join(rootDir, "aurotrone.plugin.json"),
     JSON.stringify({ id, configSchema: { type: "object" }, ...manifest }),
     "utf-8",
   );
@@ -87,8 +87,8 @@ describe("loadPluginManifestRegistry compatibility diagnostics", () => {
 it.each(["missing", "cached-missing", "malformed"] as const)(
   "keeps deterministic %s manifests distinct from inspection failures",
   (kind) => {
-    const root = tempDirs.make("o-manifest-absence-");
-    const manifestPath = path.join(root, "o.plugin.json");
+    const root = tempDirs.make("aurotrone-manifest-absence-");
+    const manifestPath = path.join(root, "aurotrone.plugin.json");
     if (kind === "malformed") {
       fs.writeFileSync(manifestPath, "{");
     }
@@ -109,12 +109,12 @@ it.skipIf(process.platform === "win32").each(["hardlink", "loop"] as const)(
   "retains typed %s manifest inspection failures through registry projection",
   (kind) => {
     const plugin = candidate("config", {});
-    const manifestPath = path.join(plugin.rootDir, "o.plugin.json");
+    const manifestPath = path.join(plugin.rootDir, "aurotrone.plugin.json");
     if (kind === "hardlink") {
       fs.linkSync(manifestPath, path.join(plugin.rootDir, "other.json"));
     } else {
       fs.unlinkSync(manifestPath);
-      fs.symlinkSync("o.plugin.json", manifestPath);
+      fs.symlinkSync("aurotrone.plugin.json", manifestPath);
     }
     withPluginCache(createPluginCache(), () => {
       expect(loadPluginManifest(plugin.rootDir)).toMatchObject({

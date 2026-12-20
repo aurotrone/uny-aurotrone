@@ -1,4 +1,4 @@
-import type { Model } from "o/plugin-sdk/llm";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it, vi } from "vitest";
 import { subscribeEmbeddedAgentSession } from "../embedded-agent-subscribe.js";
 import { guardSessionManager } from "../session-tool-result-guard-wrapper.js";
@@ -52,10 +52,10 @@ describe("AgentSession compaction correlation", () => {
           .getBranch()
           .filter((entry) => entry.type === "compaction");
         expect(compactions).toHaveLength(2);
-        const itemIds = compactions.map(({ __o: metadata }) => metadata?.itemId);
+        const itemIds = compactions.map(({ __aurotrone: metadata }) => metadata?.itemId);
         expect(itemIds).toEqual([expect.any(String), expect.any(String)]);
         expect(new Set(itemIds).size).toBe(2);
-        expect(compactions.map(({ __o: metadata }) => metadata?.runId)).toEqual([
+        expect(compactions.map(({ __aurotrone: metadata }) => metadata?.runId)).toEqual([
           runId,
           runId,
         ]);
@@ -104,7 +104,7 @@ describe("AgentSession compaction correlation", () => {
         itemId: "ovf-recovery",
       });
       const compaction = sessionManager.getBranch().find((entry) => entry.type === "compaction");
-      expect(compaction).toMatchObject({ __o: { runId, itemId: "ovf-recovery" } });
+      expect(compaction).toMatchObject({ __aurotrone: { runId, itemId: "ovf-recovery" } });
       const events = onAgentEvent.mock.calls
         .map(([event]) => event)
         .filter((event) => event.stream === "compaction");

@@ -7,7 +7,7 @@ import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { createManagedHandoffLeaseStore } from "./update-managed-service-handoff-lease.js";
 
 const fixture = vi.hoisted(() => ({ root: "" }));
-vi.mock("./tmp-o-dir.js", () => ({ resolvePreferredOTmpDir: () => fixture.root }));
+vi.mock("./tmp-aurotrone-dir.js", () => ({ resolvePreferredAurotroneTmpDir: () => fixture.root }));
 
 const unix = process.platform === "win32" ? it.skip : it;
 let configPath: string;

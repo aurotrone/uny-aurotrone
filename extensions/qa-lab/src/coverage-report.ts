@@ -1,8 +1,8 @@
 import {
   normalizeOptionalString as stringifyConfigValue,
   normalizeStringEntriesLower,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { shellEscape as shellQuote } from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { shellEscape as shellQuote } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import { DEFAULT_QA_LIVE_PROVIDER_MODE } from "./providers/index.js";
 import { isRepoRootRelativeRef } from "./repo-path.js";
 import {

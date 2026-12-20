@@ -253,8 +253,8 @@ const gitToolingTargets = [
   "ci-git-owner",
   "ci-linux-git",
   "ci-platform-checkout",
-  "o-performance-workflow",
-  "o-performance-git-lifecycle",
+  "aurotrone-performance-workflow",
+  "aurotrone-performance-git-lifecycle",
   "plugin-release-git-lifecycle",
   "release-workflow-git-lifecycle",
   "ci-workflow-guards",
@@ -277,7 +277,7 @@ it.each(
 });
 
 it("keeps shared native resources and mixed Swift changes in UI ownership", () => {
-  const cwd = argvTempDirs.make("o-ui-native-inputs-");
+  const cwd = argvTempDirs.make("aurotrone-ui-native-inputs-");
   const swift = "apps/macos/Example.swift";
   const resource = "apps/shared/fixture.json";
   const nativeScript = "apps/shared/runtime.ts";
@@ -305,7 +305,7 @@ it.each([
   ["ui/src/pages/page.ts", false],
   ["ui/.cache/vitest/generated.mjs", false],
 ] as const)("resolves UI E2E ownership for importer %s: %s", (consumer, expected) => {
-  const cwd = argvTempDirs.make("o-ui-unit-consumer-");
+  const cwd = argvTempDirs.make("aurotrone-ui-unit-consumer-");
   const target = "ui/src/pages/unit.test.ts";
 
   mkdirSync(path.dirname(path.join(cwd, target)), { recursive: true });
@@ -330,7 +330,7 @@ it.each([
 it.each(["archive", "untracked", "symlink"])(
   "bounds UI E2E selection for %s unit inputs",
   (mode) => {
-    const cwd = argvTempDirs.make("o-ui-unit-inventory-");
+    const cwd = argvTempDirs.make("aurotrone-ui-unit-inventory-");
     const target = "ui/src/unit.test.ts";
 
     mkdirSync(path.join(cwd, "ui/src"), { recursive: true });
@@ -353,7 +353,7 @@ it.each(["archive", "untracked", "symlink"])(
 describe("unshared UI E2E entries", () => {
   const target = "ui/src/e2e/example.e2e.test.ts";
   function fixture(consumer?: string) {
-    const cwd = argvTempDirs.make("o-ui-e2e-owner-");
+    const cwd = argvTempDirs.make("aurotrone-ui-e2e-owner-");
     writeFiles(cwd, { [target]: "export type Scenario = string;\nexport const scenario = 1;\n" });
     if (consumer) {
       writeFiles(cwd, { "ui/src/unit.test.ts": consumer });
@@ -574,7 +574,7 @@ describe("CI changed Node test plan", () => {
     const cwd = argvTempDirs.make("changed-runtime-proof-");
     const source = "src/infra/release-proof.ts";
     const helper = "src/infra/release-proof.test-support.ts";
-    const deferred = "src/state/o-database-preflight.lifecycle.test.ts";
+    const deferred = "src/state/aurotrone-database-preflight.lifecycle.test.ts";
     const ordinary = "src/plugin-sdk/plugin-config-runtime.test.ts";
     const unknown = "src/infra/unowned.ts";
     writeFiles(cwd, {
@@ -622,7 +622,7 @@ describe("CI changed Node test plan", () => {
         "src/infra/update-managed-service-handoff-foreground.test.ts",
         "src/node-host/node-worker-supervisor.recovery.test.ts",
         "src/process/supervisor/adapters/child.service-lifecycle.test.ts",
-        "src/state/o-database-preflight.lifecycle.test.ts",
+        "src/state/aurotrone-database-preflight.lifecycle.test.ts",
         "src/config/state-startup-corpus.part-2.test.ts",
         "test/scripts/ci-linux-git.test.ts",
         "test/scripts/full-release-validation-at-sha.test.ts",
@@ -1619,7 +1619,7 @@ describe("CI changed Node test plan", () => {
   });
 
   it("does not borrow canonical embedded ownership for another checkout", () => {
-    const cwd = argvTempDirs.make("o-embedded-owner-");
+    const cwd = argvTempDirs.make("aurotrone-embedded-owner-");
     const target =
       "src/agents/embedded-agent-runner/run/attempt-transcript-helpers.presence.test.ts";
 
@@ -1712,7 +1712,7 @@ describe("CI changed Node test plan", () => {
   });
 });
 
-const githubActivityHelper = ".agents/skills/o-pr-maintainer/scripts/github-activity.sh";
+const githubActivityHelper = ".agents/skills/aurotrone-pr-maintainer/scripts/github-activity.sh";
 
 function listExecutableExtensionFiles(roots: string[]) {
   return listExtensionTestFilesForRoots(roots).filter(
@@ -1727,7 +1727,7 @@ describe("CI changed Node test plan", () => {
       name: "helper trio",
       changedPaths: [
         githubActivityHelper,
-        ".agents/skills/o-pr-maintainer/SKILL.md",
+        ".agents/skills/aurotrone-pr-maintainer/SKILL.md",
         "test/scripts/github-activity-helper.test.ts",
       ],
     },

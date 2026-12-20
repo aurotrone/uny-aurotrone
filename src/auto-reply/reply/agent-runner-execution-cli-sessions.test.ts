@@ -199,7 +199,7 @@ describe("executeAgentTurn: CLI session routing", () => {
       },
     ];
     const imageOrder = ["inline" as const];
-    const media = [{ path: "/o-test-missing/current.png", contentType: "image/png" }];
+    const media = [{ path: "/aurotrone-test-missing/current.png", contentType: "image/png" }];
     const mediaImageLayout = {
       slots: [{ kind: "inline" as const, factIndex: 0 }],
       suppressedFactIndexes: [],
@@ -472,7 +472,7 @@ describe("executeAgentTurn: CLI session routing", () => {
 
     const followupRun = createCliRun("claude-cli", "claude-opus-4-8");
     const sessionEntry = {
-      sessionId: "o-session",
+      sessionId: "aurotrone-session",
       updatedAt: 1,
       cliSessionBindings: { "claude-cli": { sessionId: "aborted-session" } },
       cliSessionIds: { "claude-cli": "aborted-session" },
@@ -517,7 +517,7 @@ describe("executeAgentTurn: CLI session routing", () => {
     });
 
     const sessionEntry = {
-      sessionId: "o-session",
+      sessionId: "aurotrone-session",
       updatedAt: 1,
       cliSessionBindings: { "claude-cli": { sessionId: "queued-stale-session" } },
       cliSessionIds: { "claude-cli": "queued-stale-session" },

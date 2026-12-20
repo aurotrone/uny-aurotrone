@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { closeQaRuntimeStores } from "o/plugin-sdk/qa-runtime";
-import { resolveStorePath, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "o/plugin-sdk/session-transcript-runtime";
-import { appendSqliteSessionTranscriptEventForTest } from "o/plugin-sdk/sqlite-runtime-testing";
+import { closeQaRuntimeStores } from "aurotrone/plugin-sdk/qa-runtime";
+import { resolveStorePath, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { appendSqliteSessionTranscriptEventForTest } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, describe, expect, it, onTestFinished } from "vitest";
 import type { QaParitySuiteSummary } from "./agentic-parity-report.js";
 import { runQaParityReportCommand } from "./cli-report.runtime.js";
@@ -221,7 +221,7 @@ describe("token efficiency report", () => {
       ["aurotrone live usage totalTokens=0", "codex live usage totalTokens=0"],
     ],
     ["missing-codex", usage(100), usage(0), ["codex live usage totalTokens=0"]],
-    ["missing-o", usage(0), usage(100), ["aurotrone live usage totalTokens=0"]],
+    ["missing-aurotrone", usage(0), usage(100), ["aurotrone live usage totalTokens=0"]],
     [
       "fractional",
       usage(100.5),
@@ -273,7 +273,7 @@ describe("token efficiency report", () => {
             type: "message",
             message: {
               role: "assistant",
-              __o: { mirrorOrigin: "codex-app-server", mirrorIdentity: id },
+              __aurotrone: { mirrorOrigin: "codex-app-server", mirrorIdentity: id },
               content,
               usage: { totalTokens: total },
             },
@@ -533,7 +533,7 @@ it.each(["embedded", "codex"])(
             type: "message",
             message: {
               role: "custom",
-              customType: "o.context-compaction",
+              customType: "aurotrone.context-compaction",
               content: "Context compacted",
               details: {
                 kind: "context_compaction",
@@ -550,7 +550,7 @@ it.each(["embedded", "codex"])(
         cacheWrite,
         runtime === "codex"
           ? {
-              __o: {
+              __aurotrone: {
                 mirrorOrigin: "codex-app-server",
                 mirrorIdentity: `${turnId}:assistant`,
               },
@@ -621,7 +621,7 @@ it.each(["embedded", "codex"])(
                 ...spanning,
                 message: {
                   ...spanning.message,
-                  __o: { mirrorOrigin: "codex-app-server" },
+                  __aurotrone: { mirrorOrigin: "codex-app-server" },
                 },
               },
               after,

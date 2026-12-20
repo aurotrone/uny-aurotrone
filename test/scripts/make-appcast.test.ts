@@ -28,13 +28,13 @@ it.skipIf(process.platform === "win32").each([
   ["2026.8.33", "extended-stable"],
   ["2026.8.2-alpha.1", "refused"],
 ])("generates the correct Sparkle channel for %s with system Bash", (version, channel) => {
-  const root = tempDirs.make("o-appcast-");
+  const root = tempDirs.make("aurotrone-appcast-");
   const at = (name: string) => path.join(root, name);
   mkdirSync(at("scripts"));
   const executable = (name: string, body: string) => writeFileSync(at(name), body, { mode: 0o755 });
   copyFileSync(scriptPath, at("scripts/make_appcast.sh"));
   executable("scripts/changelog-to-html.sh", "#!/bin/sh\necho '<p>Release notes</p>'\n");
-  const zip = at(`O-${version}.zip`);
+  const zip = at(`Aurotrone-${version}.zip`);
   writeFileSync(zip, "fixture archive");
   writeFileSync(at("appcast.xml"), "previous feed");
   executable(
@@ -78,7 +78,7 @@ fs.writeFileSync(output, '<rss><channel><item><sparkle:shortVersionString>${vers
   expect(readFileSync(at("appcast.xml"), "utf8")).toContain(
     `<sparkle:shortVersionString>${version}</sparkle:shortVersionString>`,
   );
-  expect(existsSync(at(`O-${version}.html`))).toBe(false);
+  expect(existsSync(at(`Aurotrone-${version}.html`))).toBe(false);
 });
 
 it("prefers the host-architecture Sparkle tool and requires a signed entry", () => {

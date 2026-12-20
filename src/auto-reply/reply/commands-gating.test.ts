@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { REDACTED_SENTINEL } from "../../config/redact-snapshot.js";
+import { expectText } from "../../test-utils/text-assertions.js";
 import type { MsgContext } from "../templating.js";
 import { handleBashChatCommand } from "./bash-command.js";
 import { requireGatewayClientScope } from "./command-gates.js";
@@ -76,12 +77,12 @@ vi.mock("../../config/config.js", () => {
   const transformConfigFileWithRetry = async (params: {
     afterWrite?: unknown;
     transform: (
-      currentConfig: OConfig,
+      currentConfig: AurotroneConfig,
       context: { snapshot: ConfigSnapshotMock; previousHash: string | null; attempt: number },
     ) =>
-      | Promise<{ nextConfig: OConfig; result?: unknown }>
+      | Promise<{ nextConfig: AurotroneConfig; result?: unknown }>
       | {
-          nextConfig: OConfig;
+          nextConfig: AurotroneConfig;
           result?: unknown;
         };
   }) => {
@@ -105,7 +106,7 @@ vi.mock("../../config/config.js", () => {
     transformConfigFileWithRetry,
     mutateConfigFileWithRetry: (params: {
       afterWrite?: unknown;
-      mutate: (draft: OConfig) => unknown;
+      mutate: (draft: AurotroneConfig) => unknown;
     }) =>
       transformConfigFileWithRetry({
         afterWrite: params.afterWrite,
@@ -147,7 +148,7 @@ vi.mock("./config-write-authorization.js", () => ({
   resolveConfigWriteDeniedText: resolveConfigWriteDeniedTextMock,
 }));
 
-function buildParams(commandBody: string, cfg: OConfig): HandleCommandsParams {
+function buildParams(commandBody: string, cfg: AurotroneConfig): HandleCommandsParams {
   return commandFixture(
     commandBody.trim(),
     {
@@ -230,7 +231,7 @@ describe("command gating", () => {
       cfg: { commands: { bash } },
       sessionKey: "agent:main:main",
       runtimePolicySessionKey: "agent:main:main",
-      workspaceDir: "/tmp/o-test-workspace",
+      workspaceDir: "/tmp/aurotrone-test-workspace",
       isGroup: false,
       elevated: {
         enabled: true,
@@ -345,12 +346,7 @@ describe("command gating", () => {
     const result = await handleConfigCommand(params, true);
     const output = result?.reply?.text ?? "";
 
-    expect(output).toContain("gateway");
-    expect(output).toContain("token");
-    expect(output).toContain("password");
-    expect(output).toContain("apiKey");
-    expect(output).toContain("browser");
-    expect(output).toContain("cdpUrl");
+    expectText(output, ["gateway", "token", "password", "apiKey", "browser", "cdpUrl"]);
     expect(output).toContain(REDACTED_SENTINEL);
     expect(output).not.toContain("AUROTRONE_CONFIG_SHOW_CANARY_TOKEN_65623");
     expect(output).not.toContain("AUROTRONE_CONFIG_SHOW_CANARY_PASSWORD_65623");
@@ -538,7 +534,7 @@ describe("command gating", () => {
     });
     const params = buildParams("/config unset messages.missing", {
       commands: { config: true, text: true },
-    } as OConfig);
+    } as AurotroneConfig);
     params.ctx.GatewayClientScopes = ["operator.admin"];
     params.command.senderIsOwner = true;
 

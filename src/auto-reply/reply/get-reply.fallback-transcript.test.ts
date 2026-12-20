@@ -16,7 +16,7 @@ import { loadAndActivateRootPluginRegistry } from "../../plugins/loader.js";
 import { clearActivePluginRegistry } from "../../plugins/runtime.js";
 import { readModelPromptProjection } from "../../sessions/user-turn-transcript.message.js";
 import { readTranscriptMessages } from "../../sessions/user-turn-transcript.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { withFullRuntimeReplyConfig } from "./get-reply-fast-path.js";
 import { getReplyFromConfig } from "./get-reply.js";
 
@@ -33,7 +33,7 @@ it.each(["openai-responses", "openai-completions"] as const)(
   "preserves the admitted user and new plugin context on %s fallback",
   { timeout: 120_000 },
   (primaryApi) =>
-    withOTestState({ label: "reply-fallback-transcript" }, async (state) => {
+    withAurotroneTestState({ label: "reply-fallback-transcript" }, async (state) => {
       await mkdir(state.agentDir(), { recursive: true });
       await writeFile(
         path.join(state.agentDir(), "settings.json"),
@@ -170,7 +170,7 @@ it.each(["openai-responses", "openai-completions"] as const)(
         expect(backupInput).toContain(message);
         expect(backupInput).toContain("Primary context.");
         expect(backupInput).toContain("Backup context.");
-        const storePath = path.join(state.agentDir(), "o-agent.sqlite");
+        const storePath = path.join(state.agentDir(), "aurotrone-agent.sqlite");
         const session = expectDefined(
           loadExactSessionEntry({ agentId: "main", storePath, sessionKey }),
           "reply session",

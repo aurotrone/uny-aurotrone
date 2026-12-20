@@ -14,14 +14,14 @@ import {
   createRequiredImageTool,
   ONE_PIXEL_PNG_B64,
 } from "../agents/tools/image-tool.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
 import type { ProviderPlugin } from "../plugins/types.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { describeImageWithModelCore } from "./image.js";
 
 afterEach(restoreMocksAndEnvs);
@@ -55,7 +55,7 @@ it.each([
   vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", path.join(process.cwd(), "extensions"));
   vi.stubEnv("OPENAI_API_KEY", "");
   vi.stubEnv("CODEX_API_KEY", "");
-  await withOTestState({ label: "image-auth-routing" }, async (state) => {
+  await withAurotroneTestState({ label: "image-auth-routing" }, async (state) => {
     const agentDir = state.agentDir();
     const credential = scenario.requiredWorker
       ? createApiKeyCredential("openai", "image-api-key")
@@ -67,7 +67,7 @@ it.each([
       });
     }
     const modelId = "gpt-5.6-luna";
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { workspace: state.workspaceDir, imageModel: `openai/${modelId}` } },
       plugins: { entries: { openai: { enabled: true } } },
       ...(scenario.requiredWorker ? { cloudWorkers: { requiredProfile: "required" } } : {}),

@@ -9,9 +9,9 @@ import {
 } from "../../infra/outbound/deliver-types.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
 import {
   createChannelTestPluginBase,
   createTestRegistry,
@@ -138,18 +138,20 @@ describe("routeReply delivery result", () => {
       });
       expect(deliver).toHaveBeenCalledOnce();
       expect(deliveryError).toContain("later payload failed");
-      await closeOAgentDatabasesAsync(path.dirname(custody.storePath));
-      closeOAgentDatabasesForTest(path.dirname(custody.storePath));
+      await closeAurotroneAgentDatabasesAsync(path.dirname(custody.storePath));
+      closeAurotroneAgentDatabasesForTest(path.dirname(custody.storePath));
       expect(
         (loadSessionEntry(custody) as InternalSessionEntry)?.pendingFinalDelivery?.deliveries,
       ).toEqual([{ id: custody.deliveryId, state: "delivered" }]);
     } finally {
-      await closeOAgentDatabasesAsync(path.dirname(custody.storePath));
-      closeOAgentDatabasesForTest(path.dirname(custody.storePath));
+      await closeAurotroneAgentDatabasesAsync(path.dirname(custody.storePath));
+      closeAurotroneAgentDatabasesForTest(path.dirname(custody.storePath));
     }
   });
 
   it.each([
+    ["cancelled_by_reply_payload_sending_hook", { suppressed: true }],
+    ["empty_after_reply_payload_sending_hook", { suppressed: true }],
     ["cancelled_by_message_sending_hook", { suppressed: true }],
     ["empty_after_message_sending_hook", { suppressed: true }],
     ["adapter_returned_no_send", { suppressed: true }],
@@ -164,6 +166,10 @@ describe("routeReply delivery result", () => {
       expect(await routeReply()).toEqual({ ok: true, delivered: false, ...outcome });
     },
   );
+
+  it("keeps an empty legacy result distinct from an intentional omission or an identityless send", async () => {
+    expect(await routeReply()).toEqual({ ok: true, delivered: false });
+  });
 
   it.each(["suppressed", "unknown", "ok", ""])(
     "preserves an earlier editable message id after %s",

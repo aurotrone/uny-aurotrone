@@ -15,12 +15,12 @@ import {
 import { diagnosticProfileEntrypoints } from "../../logging/diagnostic-profile-runtime.test-support.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
-import { createAgentSchemaInspectionWorker } from "../../state/o-agent-schema-inspection-worker.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-schema-versions.js";
+import { createAgentSchemaInspectionWorker } from "../../state/aurotrone-agent-schema-inspection-worker.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-schema-versions.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
 import { gatewayRequest } from "../request-frame.test-support.js";
 import { handleGatewayRequest } from "../server-methods.js";
@@ -173,7 +173,7 @@ function runSnapshotScript(
 }
 
 beforeEach(() => {
-  stateDir = tempDirs.make("o-heap-snapshot-");
+  stateDir = tempDirs.make("aurotrone-heap-snapshot-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   vi.stubEnv("NODE_OPTIONS", "");
   vi.stubEnv("NODE_DEBUG_NATIVE", "");
@@ -649,8 +649,8 @@ try {
     const ownerUrl = resolveRuntimeWorkerUrl(diagnosticProfileEntrypoints.snapshot);
     let statePath: string | undefined;
     if (!tracking) {
-      statePath = openOStateDatabase().path;
-      await closeOStateDatabaseAsync();
+      statePath = openAurotroneStateDatabase().path;
+      await closeAurotroneStateDatabaseAsync();
     }
     const cpuOwnerUrl = resolveRuntimeWorkerUrl(diagnosticProfileEntrypoints.cpu);
     const source = `
@@ -717,7 +717,7 @@ try {
       await using reader = createAgentSchemaInspectionWorker();
       const inspection = await reader.inspectState(
         {
-          pathname: path.join(stateDir, "state", "o.sqlite"),
+          pathname: path.join(stateDir, "state", "aurotrone.sqlite"),
           supportedVersion: AUROTRONE_STATE_SCHEMA_VERSION,
           requireStartupMigrationReadiness: true,
           purpose: "runtime",

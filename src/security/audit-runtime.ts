@@ -1,6 +1,6 @@
 import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
 import { formatNodeSecurityWarning } from "../../node-version.mjs";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { SecurityAuditFinding } from "./audit.types.js";
 
 export function collectNodeRuntimeSecurityFindings(): SecurityAuditFinding[] {
@@ -22,7 +22,7 @@ export function collectNodeRuntimeSecurityFindings(): SecurityAuditFinding[] {
   return [];
 }
 
-export function collectElevatedFindings(cfg: OConfig): SecurityAuditFinding[] {
+export function collectElevatedFindings(cfg: AurotroneConfig): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
   const enabled = cfg.tools?.elevated?.enabled;
   const allowFrom = cfg.tools?.elevated?.allowFrom ?? {};

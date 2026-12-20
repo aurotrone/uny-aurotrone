@@ -148,9 +148,9 @@ it.each([
   }
   if (guard === "modal") {
     const modal = document.createElement("div");
-    (document.AurotroneModalLayers ??= new Set()).add(modal);
+    (document.openAuroModalLayers ??= new Set()).add(modal);
     onTestFinished(() => {
-      document.AurotroneModalLayers?.delete(modal);
+      document.openAuroModalLayers?.delete(modal);
     });
   }
   if (guard === "presentation") {

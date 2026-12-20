@@ -2,9 +2,9 @@ import {
   defineChannelSetupContract,
   type ChannelSetupAdapter,
   type ChannelSetupInput,
-} from "o/plugin-sdk/channel-setup";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { patchScopedAccountConfig } from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/channel-setup";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { patchScopedAccountConfig } from "aurotrone/plugin-sdk/setup";
 import { resolveBuzzAccountConfig } from "./account-config.js";
 import { decodeBuzzPrivateKey, resolveBuzzPublicKey } from "./types.js";
 
@@ -14,11 +14,11 @@ function validRelayUrl(value: string | undefined): boolean {
 }
 
 export function patchBuzzAccountConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   patch: Record<string, unknown>;
   clearFields?: readonly string[];
-}): OConfig {
+}): AurotroneConfig {
   const { accountId, allowEnv } = resolveBuzzAccountConfig(params);
   return patchScopedAccountConfig({
     ...params,
@@ -30,7 +30,7 @@ export function patchBuzzAccountConfig(params: {
   });
 }
 
-function resolveComparableCurrentKey(cfg: OConfig, accountId: string): string | undefined {
+function resolveComparableCurrentKey(cfg: AurotroneConfig, accountId: string): string | undefined {
   const { config, allowEnv } = resolveBuzzAccountConfig({ cfg, accountId });
   const configured = config.privateKey;
   if (configured !== undefined) {

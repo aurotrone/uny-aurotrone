@@ -3,16 +3,16 @@ import {
   extractErrorCode,
   formatErrorMessage,
   readErrorName,
-} from "o/plugin-sdk/error-runtime";
-import { parseStrictNonNegativeInteger } from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/error-runtime";
+import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
 import {
   classifyTransientNetworkErrorCode,
   createChannelApiRetryRunner,
   resolveRetryConfig,
   retryAsync,
   type RetryConfig,
-} from "o/plugin-sdk/retry-runtime";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/retry-runtime";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
 import { RateLimitError } from "./internal/discord.js";
 import { parseDiscordRetryAfterBodySeconds } from "./retry-after.js";
 

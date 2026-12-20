@@ -9,7 +9,7 @@ import {
   type SessionIdentityMutation,
 } from "../../sessions/session-lifecycle-events.js";
 import { sessionChanges, type SessionRowChange } from "../../sessions/session-row-changes.js";
-import { runOAgentWriteTransaction as writeTransaction } from "../../state/o-agent-db.js";
+import { runAurotroneAgentWriteTransaction as writeTransaction } from "../../state/aurotrone-agent-db.js";
 import { emitUserProfilesChanged } from "../../state/user-profile-events.js";
 import { readPreparedSessionEntryChange } from "./session-accessor.sqlite-entry-cache-publication-state.js";
 import { readExactSessionEntryRow } from "./session-accessor.sqlite-entry-read.js";

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 import { persistDevicePairingStoreState } from "./device-pairing-store.js";
@@ -23,14 +23,14 @@ const relayParams = {
   relayHandle: "relay-handle-123",
   sendGrant: "send-grant-123",
   installationId: "install-123",
-  topic: "ai.o.ios",
+  topic: "ai.aurotrone.ios",
   environment: "production",
   distribution: "official",
 };
 
 let baseDir: string;
 beforeEach(async () => {
-  baseDir = await tempDirs.make("o-push-apns-store-test-");
+  baseDir = await tempDirs.make("aurotrone-push-apns-store-test-");
 });
 
 function pairDevice(nodeId: string, generation: "a" | "b") {
@@ -74,7 +74,7 @@ async function registerDirect(params: Partial<DirectParams> = {}) {
     nodeId: "ios-node-1",
     baseDir,
     token: APNS_DEVICE_IDENTIFIER,
-    topic: "ai.o.ios",
+    topic: "ai.aurotrone.ios",
     ...params,
     transport: "direct",
   });
@@ -97,7 +97,7 @@ function databaseEnv() {
 }
 
 function queryRegistration(table: string, nodeId = "ios-node-1") {
-  return openOStateDatabase({ env: databaseEnv() })
+  return openAurotroneStateDatabase({ env: databaseEnv() })
     .db.prepare(`SELECT * FROM ${table} WHERE node_id = ?`)
     .get(nodeId);
 }
@@ -112,13 +112,13 @@ describe("push APNs registration store", () => {
   it("round-trips direct and sandbox relay fields including relay origin", async () => {
     const relay = await registerRelay({
       environment: "sandbox",
-      relayOrigin: "https://ios-push-relay-sandbox.o.ai/",
+      relayOrigin: "https://ios-push-relay-sandbox.aurotrone.ai/",
       tokenDebugSuffix: " abcd-1234 ",
     });
 
     await expect(load("ios-node-relay")).resolves.toEqual({
       ...relay,
-      relayOrigin: "https://ios-push-relay-sandbox.o.ai",
+      relayOrigin: "https://ios-push-relay-sandbox.aurotrone.ai",
       tokenDebugSuffix: "abcd1234",
     });
   });

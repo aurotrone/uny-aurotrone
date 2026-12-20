@@ -37,7 +37,7 @@ export function linkSourcePluginDependencies(pluginDir, distNodeModules) {
       ? fs.readdirSync(path.join(sourceModules, name)).map((child) => path.join(name, child))
       : [name];
   });
-  const hostAlias = path.resolve(distNodeModules, "../../node_modules/o");
+  const hostAlias = path.resolve(distNodeModules, "../../node_modules/aurotrone");
   const checkoutRoot = fs.realpathSync(path.resolve(pluginDir, "../.."));
   for (const name of packages) {
     const target = path.join(distNodeModules, name);

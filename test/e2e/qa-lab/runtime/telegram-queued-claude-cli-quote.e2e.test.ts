@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withServer, withTempDir } from "o/plugin-sdk/test-env";
+import { withServer, withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { expect, test } from "vitest";
 import { createQaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";

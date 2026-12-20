@@ -39,7 +39,7 @@ it("adds and removes usage and duration on a retained plain timestamp", () => {
   const view = mountSolid(() => (
     <MessageMeta timestamp={1000} meta={meta()} durationMs={duration()} />
   ));
-  const tooltip = view.container.querySelector("o-tooltip");
+  const tooltip = view.container.querySelector("aurotrone-tooltip");
   expect(view.container.querySelector(".msg-meta__details")).toBeNull();
   setMeta({
     input: 21,
@@ -55,7 +55,7 @@ it("adds and removes usage and duration on a retained plain timestamp", () => {
   setMeta(null);
   flush();
   expect(view.container.querySelector(".msg-meta__details")).toBeNull();
-  expect(view.container.querySelector("o-tooltip")).toBe(tooltip);
+  expect(view.container.querySelector("aurotrone-tooltip")).toBe(tooltip);
   setDuration(13_000);
   flush();
   expect(view.container.querySelector(".msg-meta__duration")?.textContent).toBe("Worked for 13s");
@@ -63,7 +63,7 @@ it("adds and removes usage and duration on a retained plain timestamp", () => {
     setDuration(unavailable);
     flush();
     expect(view.container.querySelector(".msg-meta__details")).toBeNull();
-    expect(view.container.querySelector("o-tooltip")).toBe(tooltip);
+    expect(view.container.querySelector("aurotrone-tooltip")).toBe(tooltip);
   }
 });
 
@@ -340,7 +340,7 @@ it("does not give provider speech unframed answer actions", () => {
     content: "It exited with code zero.",
     stopReason: "stop",
     timestamp: 1000,
-    __o: { id: "spoken", voiceTranscript: "provider-owned" },
+    __aurotrone: { id: "spoken", voiceTranscript: "provider-owned" },
   };
   const group = createMessageGroup(speech, "assistant");
   const prepared = prepareGroupMessage(group, group.messages[0]!, {
@@ -688,7 +688,7 @@ it("mounts only selected tool replacements and keeps their context, projection, 
   try {
     await import("./chat-tool-expanded.solid.tsx");
     await waitForSolid(() => expect(view.container.textContent).toContain("Original tool output"));
-    expect(view.container.querySelector("o-plugin-view")).toBeNull();
+    expect(view.container.querySelector("aurotrone-plugin-view")).toBeNull();
     let latest: Parameters<ControlUiReplacement["mount"]>[1] | undefined;
     const dispose = vi.fn();
     const replacement: ControlUiReplacement = {
@@ -744,14 +744,14 @@ it("mounts only selected tool replacements and keeps their context, projection, 
       expect(latest?.presented).toBe(false);
       expect(view.container.textContent).toContain("Updated tool output");
     });
-    const mountedView = view.container.querySelector("o-plugin-view");
+    const mountedView = view.container.querySelector("aurotrone-plugin-view");
     const localDraft = view.getByLabelText<HTMLInputElement>("Plugin local draft");
     localDraft.value = "Retained plugin draft";
     const mountedSignal = latest?.signal;
     setActive(false);
     flush();
     await Promise.resolve();
-    expect(view.container.querySelector("o-plugin-view")).toBe(mountedView);
+    expect(view.container.querySelector("aurotrone-plugin-view")).toBe(mountedView);
     expect(mountedSignal?.aborted).toBe(false);
     expect(dispose).not.toHaveBeenCalled();
     setActive(true);
@@ -767,7 +767,7 @@ it("mounts only selected tool replacements and keeps their context, projection, 
       listener();
     }
     await waitForSolid(() =>
-      expect(view.container.querySelector("o-plugin-view")).toBeNull(),
+      expect(view.container.querySelector("aurotrone-plugin-view")).toBeNull(),
     );
     expect(view.container.textContent).toContain("Updated tool output");
     expect(mountedSignal?.aborted).toBe(true);

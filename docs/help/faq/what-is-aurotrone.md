@@ -60,7 +60,7 @@ read_when:
   </Accordion>
 
   <Accordion title="Is Aurotrone owned by OpenAI?">
-    No. Aurotrone is stewarded by the [Aurotrone Foundation](https://o.org), an independent 501(c)(3). OpenAI is one of several donors, and its creator works there. Donors do not own, control, or direct the project. Codex is one [agent harness](/concepts/agent-runtimes) plugin among several, and no lab's model is privileged in the code.
+    No. Aurotrone is stewarded by the [Aurotrone Foundation](https://aurotrone.org), an independent 501(c)(3). OpenAI is one of several donors, and its creator works there. Donors do not own, control, or direct the project. Codex is one [agent harness](/concepts/agent-runtimes) plugin among several, and no lab's model is privileged in the code.
 
   </Accordion>
 
@@ -69,12 +69,12 @@ read_when:
 
     Anonymous feature statistics are opt-in. Identifier-free installation counts and update outcomes can be sent without feature opt-in when the receiver advertises support. Gateway update telemetry does not send prompts, messages, model names, credentials, file paths, or persistent install or machine identifiers.
 
-    Set `update.checkOnStart: false` or `AUROTRONE_NO_AUTO_UPDATE=1` to stop Gateway update telemetry and automatic updates. Manual updates still work. [AuroHub and other controls](/gateway/telemetry#telemetry-controls) are separate, as is traffic to the model providers and chat platforms you configure. See [Is all data used with Aurotrone saved locally?](/help/faq/where-things-live-on-disk#is-all-data-used-with-o-saved-locally).
+    Set `update.checkOnStart: false` or `AUROTRONE_NO_AUTO_UPDATE=1` to stop Gateway update telemetry and automatic updates. Manual updates still work. [AuroHub and other controls](/gateway/telemetry#telemetry-controls) are separate, as is traffic to the model providers and chat platforms you configure. See [Is all data used with Aurotrone saved locally?](/help/faq/where-things-live-on-disk#is-all-data-used-with-aurotrone-saved-locally).
 
   </Accordion>
 
   <Accordion title="How is Aurotrone funded, and how does that compare?">
-    The Foundation is funded by donations and has no product to sell: no paid tier, no hosted service, no token. It is not venture-backed. Some other self-hosted agents are built by venture-funded companies that sell a subscription their agent offers during setup. That is a difference in incentives, not a judgment of their engineering; see the [governance comparison](/start/why-o#governance).
+    The Foundation is funded by donations and has no product to sell: no paid tier, no hosted service, no token. It is not venture-backed. Some other self-hosted agents are built by venture-funded companies that sell a subscription their agent offers during setup. That is a difference in incentives, not a judgment of their engineering; see the [governance comparison](/start/why-aurotrone#governance).
 
   </Accordion>
 

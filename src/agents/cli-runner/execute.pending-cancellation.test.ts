@@ -89,7 +89,7 @@ function createRunContext(runId = "cli-run"): PreparedCliRunContext {
     output: "text",
   });
   Object.assign(context.params, {
-    sessionFile: "/tmp/o-cli-cancellation-test.jsonl",
+    sessionFile: "/tmp/aurotrone-cli-cancellation-test.jsonl",
     prompt: "hello",
     provider: "test-cli",
     model: "test-model",
@@ -329,7 +329,7 @@ describe("CLI execution cancellation", () => {
   });
 
   it("leaves no system prompt workspace when prompt image preparation fails", async () => {
-    const rootDir = tempDirs.make("o-cli-prompt-lifetime-");
+    const rootDir = tempDirs.make("aurotrone-cli-prompt-lifetime-");
     const createWorkspace = privateTempWorkspace.tempWorkspace;
     let workspace: Awaited<ReturnType<typeof createWorkspace>> | undefined;
     vi.spyOn(privateTempWorkspace, "tempWorkspace").mockImplementation(async (options) => {

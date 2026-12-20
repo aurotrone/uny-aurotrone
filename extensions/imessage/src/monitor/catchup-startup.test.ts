@@ -1,14 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { OpenAsyncKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
-import { closeOStateDatabaseForTest } from "o/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import * as runtimeEnv from "o/plugin-sdk/runtime-env";
-import * as sqliteRuntime from "o/plugin-sdk/sqlite-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { closeAurotroneStateDatabaseForTest } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import * as runtimeEnv from "aurotrone/plugin-sdk/runtime-env";
+import * as sqliteRuntime from "aurotrone/plugin-sdk/sqlite-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IMessageAccountConfig } from "../account-types.js";
 import { resolveIMessageAccount } from "../accounts.js";
@@ -57,8 +57,8 @@ describe("registered iMessage account startup", () => {
 
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
     fs.rmSync(stateDir, { recursive: true, force: true });
   });
@@ -85,7 +85,7 @@ describe("registered iMessage account startup", () => {
       dmPolicy: "disabled",
       ...overrides,
     };
-    const cfg: OConfig = { channels: { imessage } };
+    const cfg: AurotroneConfig = { channels: { imessage } };
     const account = resolveIMessageAccount({ cfg, accountId: "default" });
     const client = new IMessageRpcClient(account.config);
     const request = vi.spyOn(client, "request").mockImplementation(async (method, ...args) => {
@@ -278,7 +278,7 @@ describe("registered iMessage account startup", () => {
       lastSeenRowid: 0,
       updatedAt: Date.now(),
     });
-    using database = new DatabaseSync(path.join(stateDir, "state", "o.sqlite"), {
+    using database = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
       readOnly: true,
     });
     for (let end = 50; end <= total; end += 50) {

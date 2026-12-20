@@ -1,6 +1,6 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import OSLog
 
 /// Shared plumbing for the node/device pairing prompters: gateway push

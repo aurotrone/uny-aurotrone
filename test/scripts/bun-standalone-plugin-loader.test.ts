@@ -116,12 +116,12 @@ const root = fileURLToPath(new URL("./runtime/", import.meta.url));
 const imageEntry = path.join(path.dirname(root), "embedded.cjs");
 const embedded = (filename) => filename === imageEntry ? imageEntry : undefined;
 const commonJsEntries = new Set();
-globalThis.__oStandaloneNativeResolve = () => undefined;
+globalThis.__aurotroneStandaloneNativeResolve = () => undefined;
 const resolveFilename = Module._resolveFilename;
 ${adapter.bootstrap.replace(builtins.search, builtins.replacement)}
 assert.equal(Module._resolveFilename, resolveFilename);
 assert.equal(globalThis.fixtureLoaderEvaluations, undefined);
-const native = globalThis.__oStandaloneCreateRequire(createRequire, import.meta.url);
+const native = globalThis.__aurotroneStandaloneCreateRequire(createRequire, import.meta.url);
 const loaderPath = path.join(root, "node_modules/@aurotrone/plugin-loader/index.cjs");
 assert.equal(native.cache[loaderPath], undefined);
 assert.equal(native(imageEntry).value, "embedded");
@@ -129,10 +129,10 @@ assert.equal(native.cache[loaderPath], undefined);
 assert.deepEqual(native("./plugin.cjs"), { value: 42 });
 assert.equal(native("./plugin.cjs"), native("./plugin.cjs"));
 assert.equal(globalThis.fixtureLoaderEvaluations, undefined);
-const first = globalThis.oStandaloneLoadJitiFactory();
+const first = globalThis.aurotroneStandaloneLoadJitiFactory();
 assert.equal(globalThis.fixtureLoaderEvaluations, undefined);
 assert.equal(first(), "fixture factory");
-assert.equal(globalThis.oStandaloneLoadJitiFactory(), first);
+assert.equal(globalThis.aurotroneStandaloneLoadJitiFactory(), first);
 assert.equal(globalThis.fixtureLoaderEvaluations, 1);
 console.log("lazy relocated loader");`,
   );
@@ -186,7 +186,7 @@ it.each(["path", "resolution"])("loads shared image exports lazily (%s)", (first
     commonJsEntries: new Set([cjs]),
     embedded: (filename: string) =>
       exports.has(filename) ? filename : embeddedPaths[path.relative(root, filename)],
-    __oStandaloneNativeResolve: () => undefined,
+    __aurotroneStandaloneNativeResolve: () => undefined,
     Bun: {
       plugin(options: { setup: (value: typeof builder) => void }) {
         registrations++;
@@ -208,13 +208,13 @@ it.each(["path", "resolution"])("loads shared image exports lazily (%s)", (first
   runStandaloneBootstrap(createStandaloneExternalModuleBootstrap(), context, imageRequire);
   expect(registrations).toBe(0);
   const missing = path.join(root, "missing.mjs");
-  expect(context["__oStandaloneExternalModulePath"](missing)).toBeUndefined();
-  expect(context["__oStandaloneExternalModuleResolution"](missing)).toEqual({
+  expect(context["__aurotroneStandaloneExternalModulePath"](missing)).toBeUndefined();
+  expect(context["__aurotroneStandaloneExternalModuleResolution"](missing)).toEqual({
     path: missing,
     namespace: "file",
   });
   expect(registrations).toBe(0);
-  const require = context["__oStandaloneCreateRequire"](
+  const require = context["__aurotroneStandaloneCreateRequire"](
     createRequire,
     path.join(root, "consumer.cjs"),
   );
@@ -223,17 +223,17 @@ it.each(["path", "resolution"])("loads shared image exports lazily (%s)", (first
   expect(registrations).toBe(0);
   const imagePath = path.join(root, "new-sdk.mjs");
   if (first === "path") {
-    expect(context["__oStandaloneExternalModulePath"](imagePath)).toBe(
-      `o-image:${esm}`,
+    expect(context["__aurotroneStandaloneExternalModulePath"](imagePath)).toBe(
+      `aurotrone-image:${esm}`,
     );
   } else {
-    expect(context["__oStandaloneExternalModuleResolution"](imagePath)).toEqual({
+    expect(context["__aurotroneStandaloneExternalModuleResolution"](imagePath)).toEqual({
       path: esm,
-      namespace: "o-image",
+      namespace: "aurotrone-image",
     });
   }
-  context["__oStandaloneExternalModulePath"](imagePath);
-  context["__oStandaloneExternalModuleResolution"](imagePath);
+  context["__aurotroneStandaloneExternalModulePath"](imagePath);
+  context["__aurotroneStandaloneExternalModuleResolution"](imagePath);
   expect(registrations).toBe(1);
   expect(load).toBeTypeOf("function");
   expect(load!({ path: esm }).exports.increment).toBe(sdk.increment);
@@ -266,14 +266,14 @@ it.skipIf(process.platform === "win32" || !hasBun)(
     );
     fs.writeFileSync(
       path.join(root, "consumer.cjs"),
-      `module.exports = { sdk: require("o/plugin-sdk/fixture"), legacy: require("o/plugin-sdk/legacy") };`,
+      `module.exports = { sdk: require("aurotrone/plugin-sdk/fixture"), legacy: require("aurotrone/plugin-sdk/legacy") };`,
     );
     const consumers = ["mjs", "ts"].map((extension) => {
       const filename = path.join(root, `consumer.${extension}`);
       fs.writeFileSync(
         filename,
-        `import sdk, { answer, state } from "o/plugin-sdk/fixture";
-import legacy from "o/plugin-sdk/legacy";
+        `import sdk, { answer, state } from "aurotrone/plugin-sdk/fixture";
+import legacy from "aurotrone/plugin-sdk/legacy";
 import { createRequire } from "node:module";
 export const typed${extension === "ts" ? ": number" : ""} = 42;
 export { sdk, answer, state, legacy };
@@ -306,8 +306,8 @@ ${native.bootstrap.replace(resources.bootstrapReplacement.search, resources.boot
 ${adapter.bootstrap.replace(builtins.search, builtins.replacement)}
 ${createStandaloneExternalModuleBootstrap()}
 ${createStandaloneModuleResolverBootstrap()}
-const nativeRequire = globalThis.__oStandaloneCreateRequire(createRequire, path.join(root, "package.json"));
-nativeRequire.resolve("o/plugin-sdk/fixture");
+const nativeRequire = globalThis.__aurotroneStandaloneCreateRequire(createRequire, path.join(root, "package.json"));
+nativeRequire.resolve("aurotrone/plugin-sdk/fixture");
 assert.equal(globalThis.sdkLoads, undefined);
 const internal = await import(embedded(${JSON.stringify(sdk)}));
 const legacyModule = nativeRequire(${JSON.stringify(legacy)});

@@ -34,7 +34,7 @@ struct LicenseDocumentLoaderTests {
     @Test func `derives readable titles from license filenames`() {
         #expect(LicenseDocumentLoader.title(from: "WebRTC.txt") == "WebRTC")
         #expect(LicenseDocumentLoader.title(from: "SwiftUI Siri Waveform.txt") == "SwiftUI Siri Waveform")
-        #expect(LicenseDocumentLoader.title(from: "o_plugin_sdk.txt") == "aurotrone plugin sdk")
+        #expect(LicenseDocumentLoader.title(from: "aurotrone_plugin_sdk.txt") == "aurotrone plugin sdk")
         #expect(LicenseDocumentLoader.title(from: "010-WebRTC.txt") == "010 WebRTC")
     }
 
@@ -75,7 +75,7 @@ struct LicenseDocumentLoaderTests {
 
     private static func makeTemporaryDirectory() throws -> URL {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("OLicenseDocumentLoaderTests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("AurotroneLicenseDocumentLoaderTests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         return directory
     }

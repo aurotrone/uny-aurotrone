@@ -33,7 +33,7 @@ describe("update-cli", () => {
     });
 
     expect(
-      mocks.launchdUpdateCleanupMocks.disableCurrentOUpdateLaunchdJob,
+      mocks.launchdUpdateCleanupMocks.disableCurrentAurotroneUpdateLaunchdJob,
     ).toHaveBeenCalledOnce();
     check.expectNoSideEffects(gitUpdate, cli.replaceConfigFile, mocks.updateNpmInstalledPlugins);
   });
@@ -58,7 +58,7 @@ describe("update-cli", () => {
   });
 
   it("logs friendly hint with manual refresh command when completion cache write times out", async () => {
-    const root = createCaseDir("o-completion-timeout-msg");
+    const root = createCaseDir("aurotrone-completion-timeout-msg");
     mocks.pathExists.mockResolvedValue(true);
     vi.mocked(runCommand).mockResolvedValueOnce(
       commandResult({ code: 124, killed: true, termination: "timeout" }),

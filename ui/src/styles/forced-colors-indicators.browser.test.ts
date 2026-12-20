@@ -181,7 +181,7 @@ fixture.describe("Control UI forced-colors indicators", () => {
             for (const style of document.querySelectorAll("style")) {
               style.textContent = style.textContent.replaceAll(
                 "@supports (appearance: base-select)",
-                "@supports (appearance: o-unsupported)",
+                "@supports (appearance: aurotrone-unsupported)",
               );
             }
           });

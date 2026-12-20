@@ -5,7 +5,7 @@ import {
 } from "./prepared-model-runtime.test-harness.js";
 
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   createFailedOAuthRefreshFence,
   createOAuthRefreshFence,
@@ -40,7 +40,7 @@ const { mocks } = fixture;
 const provider = "acct-oauth";
 const profileId = `${provider}:user@example.test`;
 const model = `${provider}/account-only`;
-const config: OConfig = { agents: { entries: { pro: {} } } };
+const config: AurotroneConfig = { agents: { entries: { pro: {} } } };
 const options = { gatewayLifecycle: true, catalogMode: "static" as const };
 
 function signedIn(generation: string, email = "user@example.test"): OAuthCredential {

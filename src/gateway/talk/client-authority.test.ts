@@ -17,7 +17,7 @@ import { createPluginRuntime } from "../../plugins/runtime/index.js";
 import { captureSessionTarget } from "../../sessions/session-controller.lifecycle.js";
 import { updateRpcSourceSessionId } from "../../sessions/session-controller.rpc-sources.js";
 import { controlTalkAgentRun } from "../../talk/agent-run-control.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { registerChatAbortController } from "../chat-abort.js";
 import { sharingPolicyClient } from "../session-sharing.test-utils.js";
 import { prepareTalkClientControlAuthority } from "./client-agent-consult.js";
@@ -49,7 +49,7 @@ function clientAuthority(client: ReturnType<typeof sharingPolicyClient>) {
 it.each([true, false])(
   "steers a GA chat-owned Talk run captured before backend publication=%s",
   async (beforePublication) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const config = withFullRuntimeReplyConfig({
         agents: {
           entries: { main: { workspace: state.workspaceDir } },
@@ -197,7 +197,7 @@ it.each([true, false])(
           BodyForAgent: "Check the repository",
           CommandAuthorized: false,
           CommandInterpretationSuppressed: true,
-          InputProvenance: { kind: "internal_system", sourceTool: "o_agent_consult" },
+          InputProvenance: { kind: "internal_system", sourceTool: "aurotrone_agent_consult" },
         }),
         {
           toolsAllow: authority.toolsAllow,

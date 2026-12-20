@@ -11,10 +11,10 @@ import { withWorkerPreload } from "../../../test/helpers/runtime-preload.js";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { WORKTREE_MUTATION_LEASE_SCOPE } from "./capacity-contract.js";
 import { lockState } from "./git-lock.js";
@@ -94,7 +94,7 @@ function recordFixture(
   overrides: Partial<ManagedWorktreeRecord> = {},
 ): ManagedWorktreeRecord {
   return makeWorktreeRecord(path.join(root, "repo"), id, {
-    branch: `o/${id}`,
+    branch: `aurotrone/${id}`,
     ownerKind: "manual",
     ...overrides,
     id,
@@ -193,7 +193,7 @@ it("serves committed worktree rows while a background write is blocked", async (
     ownerId: "agent:main:reader",
   });
   await insertRegistryWorktree(env, record);
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   Atomics.store(gate, 0, 1);
   const write = updateRegistryWorktree(env, record.id, { lastActiveAt: 2 });
   void write.catch(() => {});
@@ -275,7 +275,7 @@ it("creates, resolves, lists, and publishes activity without caller-thread regis
   const { env, service, params } = await serviceFixture();
   vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
   await service.listRegistryRecords();
-  const { db } = openOStateDatabase({ env });
+  const { db } = openAurotroneStateDatabase({ env });
   const sql = observeHostDataSql();
   const registryQueries = () =>
     sql.queries.filter((query) => /\b(?:from|into|update)\s+"?worktrees\b/i.test(query));
@@ -299,7 +299,7 @@ it("creates, resolves, lists, and publishes activity without caller-thread regis
     expect(acquired.id).toBe(record.id);
     expectRecent(acquired.lastActiveAt, activityStarted);
     expect(
-      await readRegistryWorktree(captureOStateWorkerContext({ env }), record.id),
+      await readRegistryWorktree(captureAurotroneStateWorkerContext({ env }), record.id),
     ).toEqual(acquired);
     await service.release(record.id);
     expect(registryQueries()).toEqual([]);
@@ -358,7 +358,7 @@ it.each(["replacement", "retained lock", "checkout lease", "caller"] as const)(
           },
         });
     await withPublication(existing, service, pending, publication, async () => {
-      const { db } = openOStateDatabase({ env });
+      const { db } = openAurotroneStateDatabase({ env });
       if (existing) {
         db.prepare("UPDATE worktrees SET branch = ? WHERE id = ?").run(
           "replacement-branch",
@@ -426,7 +426,7 @@ it("reads captured registry records and provisioned snapshots without host SQL o
   expect(await chunk("missing", 0)).toBeUndefined();
   expect(await service.listRegistryRecords()).toEqual([]);
   expect(await readLiveRegistryWorktreeIds(env)).toEqual([]);
-  await expect(fs.stat(path.join(stateDir, "state", "o.sqlite"))).rejects.toMatchObject({
+  await expect(fs.stat(path.join(stateDir, "state", "aurotrone.sqlite"))).rejects.toMatchObject({
     code: "ENOENT",
   });
   sql.expectIdle();
@@ -442,7 +442,7 @@ it("reads captured registry records and provisioned snapshots without host SQL o
     ...older,
     createdAt: 20,
     removedAt: 40,
-    snapshotRef: "refs/o/snapshots/a-removed",
+    snapshotRef: "refs/aurotrone/snapshots/a-removed",
     runEndCleanup: { outcome: "removed-lossless", at: 40 },
   });
   const newer = recordFixture(stateDir, "z-newer", {
@@ -464,14 +464,14 @@ it("reads captured registry records and provisioned snapshots without host SQL o
       data,
     });
   }
-  openOStateDatabase({ env })
+  openAurotroneStateDatabase({ env })
     .db.prepare("UPDATE worktrees SET provisioned_paths_json = ? WHERE id = ?")
     .run("{malformed", removed.id);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   sql.clear();
 
   await expectCaptured(service.listRegistryRecords(), [removed, newer, older]);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   sql.expectIdle();
   const listOptions = { liveOnly: true };
   await expectCaptured(readRegistryWorktrees(env, listOptions), [newer, older], () => {
@@ -491,14 +491,14 @@ it("reads captured registry records and provisioned snapshots without host SQL o
   expect(await chunk(older.id, 2)).toBeUndefined();
   expect(await snapshot(newer.id)).toEqual([["legacy.local"], undefined]);
   expect(await snapshot(removed.id)).toEqual([undefined, undefined]);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   sql.expectIdle();
   await expect(fs.stat(unusedState)).rejects.toMatchObject({ code: "ENOENT" });
   await expectCaptured(
     readLiveRegistryWorktreeIds(env).then((ids) => ids.toSorted()),
     [older.id, newer.id],
   );
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   await expectCaptured(readLiveRegistryWorktreeByOwner(context, "session", older.ownerId!), newer);
   env.AUROTRONE_STATE_DIR = unusedState;
   expect(await readLiveRegistryWorktreeByOwner(context, "manual", older.ownerId!)).toBeUndefined();

@@ -13,7 +13,7 @@ import { useOptionalApplication } from "../lib/reactive/context.ts";
 import { t } from "../lib/reactive/i18n.ts";
 import { showToast } from "../lib/toast.ts";
 import type { AppSidebarRenderHost } from "./app-sidebar-render.tsx";
-import { OIdAccessNavigation } from "./o-id/access-navigation.tsx";
+import { AurotroneIdAccessNavigation } from "./aurotrone-id/access-navigation.tsx";
 import { personActivityLink, personActivityRouting } from "./person-activity-link.ts";
 import { sidebarOnlineCountFor } from "./sidebar-online-order.ts";
 import { resolveSidebarOnline } from "./sidebar-online-state.ts";
@@ -26,7 +26,7 @@ export function AppSidebarOnline(props: { host: AppSidebarRenderHost }) {
   const sectionId = "online";
   const config = useOptionalApplication()?.config;
   const applicationConfig = config && projectApplicationConfig(config);
-  const oIdEnabled = () => applicationConfig?.read().oIdEnabled === true;
+  const aurotroneIdEnabled = () => applicationConfig?.read().aurotroneIdEnabled === true;
   const snapshot = () => host.sidebarSnapshot;
   const online = createMemo(() => resolveSidebarOnline(host));
   const counts = () => online().counts;
@@ -55,9 +55,9 @@ export function AppSidebarOnline(props: { host: AppSidebarRenderHost }) {
       {}
       <div class="sidebar-online__overview">
         {host.sidebarMenus.renderRoute("activity", host)}
-        <Show when={oIdEnabled()}>
+        <Show when={aurotroneIdEnabled()}>
           <Loading>
-            <OIdAccessNavigation host={host} />
+            <AurotroneIdAccessNavigation host={host} />
           </Loading>
         </Show>
       </div>

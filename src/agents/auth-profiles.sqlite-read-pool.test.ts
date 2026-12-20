@@ -13,10 +13,10 @@ import { openSqliteReadOnlyDatabase as openReadonly } from "../infra/sqlite-snap
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
 import { writeSqliteUserVersion } from "../infra/sqlite-user-version.js";
 import { readDatabasePathIdentitySync } from "../infra/sqlite-worker-identity.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { registerOAgentDatabaseIdentity } from "../state/o-agent-db-identity.js";
-import { persistAgentSchemaMetadata } from "../state/o-agent-db-metadata-write.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { registerAurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
+import { persistAgentSchemaMetadata } from "../state/aurotrone-agent-db-metadata-write.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import { loadPersistedAuthProfileStore as loadStore } from "./auth-profiles/persisted.js";
 import {
   clearRuntimeAuthProfileStoreSnapshots as clearSnapshots,
@@ -73,7 +73,7 @@ function readRows(pathname: string) {
 function writerFixture() {
   const dbPath = path.join(tempDirs.make("auth-schema-"), "agent.sqlite");
   const writer = nodeSqlite.openNodeSqliteDatabase(dbPath);
-  registerOAgentDatabaseIdentity(writer, dbPath);
+  registerAurotroneAgentDatabaseIdentity(writer, dbPath);
   writer.exec(storeSchema);
   admitSqliteSchema(writer);
   return {
@@ -112,12 +112,12 @@ function withReaders(
   run: (agentDir: string, open: MockInstance<typeof nodeSqlite.openNodeSqliteDatabase>) => void,
   sibling = false,
 ) {
-  return withAgentDirEnv("o-auth-readers-", (agentDir) => {
+  return withAgentDirEnv("aurotrone-auth-readers-", (agentDir) => {
     saveAuthProfileStore(apiKeyStore("qa-main"), agentDir);
     if (sibling) {
       saveAuthProfileStore(apiKeyStore("qa-sibling"), `${agentDir}-sibling`);
     }
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     clearSnapshots();
     using open = vi.spyOn(nodeSqlite, "openNodeSqliteDatabase");
     try {
@@ -402,14 +402,14 @@ it.each(["unscoped", "root"] as const)("retains readers when a %s close fails", 
 });
 
 it("retains failed admission handles without opening more readers until cleanup succeeds", async () => {
-  await withAgentDirEnv("o-auth-reader-admission-", (agentDir) => {
+  await withAgentDirEnv("aurotrone-auth-reader-admission-", (agentDir) => {
     const agentDirs = Array.from({ length: 66 }, (_, index) =>
       path.join(path.dirname(path.dirname(agentDir)), `reader-${index}`, "agent"),
     );
     for (const directory of agentDirs) {
       saveAuthProfileStore(apiKeyStore("qa-synthetic"), directory);
     }
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     clearSnapshots();
     const openDatabase = nodeSqlite.openNodeSqliteDatabase;
     const openSpy = vi.spyOn(nodeSqlite, "openNodeSqliteDatabase");

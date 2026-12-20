@@ -1,5 +1,5 @@
-import type { MessagePresentationBlock } from "o/plugin-sdk/interactive-runtime";
-import type { PluginCommandResult } from "o/plugin-sdk/plugin-entry";
+import type { MessagePresentationBlock } from "aurotrone/plugin-sdk/interactive-runtime";
+import type { PluginCommandResult } from "aurotrone/plugin-sdk/plugin-entry";
 import { readCodexExperimentalFeature } from "./app-server/experimental-features.js";
 import {
   findCodexMarketplacePluginSummary,
@@ -40,7 +40,7 @@ type CodexHostedAppsSupport =
 
 export type CodexPluginReadiness = {
   commandId: string;
-  AurotroneEnabled: boolean;
+  openAuroEnabled: boolean;
   agentId: string;
   profileId?: string;
   workspaceDir: string;
@@ -138,7 +138,7 @@ export async function readCodexPluginReadiness(params: {
   }
   const result: CodexPluginReadiness = {
     commandId: `${identity.pluginName}@${identity.marketplaceName}`,
-    AurotroneEnabled: current.enabled === true && entry.enabled !== false,
+    openAuroEnabled: current.enabled === true && entry.enabled !== false,
     agentId: context.agentId,
     profileId: context.profileId,
     workspaceDir: context.workspaceDir,
@@ -283,7 +283,7 @@ export function formatCodexPluginReadiness(
     `Catalog: ${catalog === "blocked" ? "blocked by marketplace policy" : catalog}`,
     `Bundle: ${summary ? (summary.installed ? "installed" : "not installed") : "unknown"}`,
     `Codex plugin: ${summary ? (summary.enabled ? "enabled" : "disabled") : "unknown"}`,
-    `Aurotrone app access: ${readiness.AurotroneEnabled ? "enabled" : "disabled"} (shared Codex plugin configuration; takes effect on your next message).`,
+    `Aurotrone app access: ${readiness.openAuroEnabled ? "enabled" : "disabled"} (shared Codex plugin configuration; takes effect on your next message).`,
     ...(hasApps ? [describeCodexHostedAppsSupport(readiness.hostedSupport)] : []),
   ];
   if (catalog === "blocked") {
@@ -297,7 +297,7 @@ export function formatCodexPluginReadiness(
             ? "Next: ask the marketplace administrator to restore access."
             : "Next: check the plugin's marketplace requirements; its policy does not permit installation.",
     );
-  } else if (!readiness.AurotroneEnabled) {
+  } else if (!readiness.openAuroEnabled) {
     lines.push(
       `Next: /codex plugins enable ${readiness.commandId}. Takes effect on your next message.`,
     );

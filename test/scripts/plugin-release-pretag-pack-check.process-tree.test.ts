@@ -66,12 +66,12 @@ const readPid = (file: string): number =>
   existsSync(file) ? Number(readFileSync(file, "utf8")) : 0;
 
 function createProofRepo(leaderExits = false) {
-  const repoDir = fixtureLifetime.createTempDir("o-plugin-pretag-proof-");
+  const repoDir = fixtureLifetime.createTempDir("aurotrone-plugin-pretag-proof-");
   const scriptsDir = join(repoDir, "scripts");
   const directPidFile = join(repoDir, "runtime-build.pid");
   const descendantPidFile = join(repoDir, "runtime-build-descendant.pid");
   mkdirSync(scriptsDir, { recursive: true });
-  writeJsonFile(join(repoDir, "package.json"), { name: "o-test-root", type: "module" });
+  writeJsonFile(join(repoDir, "package.json"), { name: "aurotrone-test-root", type: "module" });
   writePublishablePluginFixture(repoDir, { version: "2026.8.26", publishTo: "npm" });
   const writeScript = (name: string, source: string) =>
     writeFileSync(join(scriptsDir, name), source);

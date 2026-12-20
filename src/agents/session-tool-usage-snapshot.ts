@@ -8,7 +8,7 @@ import {
 export async function readSessionToolUsageRankingSnapshot(params: {
   agentId: string;
   sessionKey: string;
-  config: import("../config/types.o.js").OConfig;
+  config: import("../config/types.aurotrone.js").AurotroneConfig;
   assertCurrent: () => void;
 }): Promise<ToolUsageRankingSnapshot | undefined> {
   const { resolveGatewaySessionStoreTargetInWorker } =
@@ -37,7 +37,7 @@ export async function readSessionToolUsageRankingSnapshot(params: {
       sessionId: entry.sessionId,
       storePath: target.readSource?.path ?? target.storePath,
     },
-    { kind: "custom-entry", customType: "o.system-prompt" },
+    { kind: "custom-entry", customType: "aurotrone.system-prompt" },
   );
   params.assertCurrent();
   const event = found?.event;

@@ -13,7 +13,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   mintMessageActionTurnCapability,
   revokeMessageActionTurnCapability,
@@ -22,7 +22,7 @@ import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../p
 import { createReplyOperation } from "../../sessions/session-controller.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   consumeEmbeddedToolReceipt,
   recordEmbeddedToolReceipt,
@@ -121,11 +121,11 @@ it.each(["unchanged", "deleted", "edited", "unadopted"] as const)(
     });
     vi.stubEnv("DISCORD_API_URL", origin + "/v10");
     try {
-      await withOTestState(
+      await withAurotroneTestState(
         { layout: "state-only", prefix: "thread-create-queued-" },
         async (state) => {
           const storePath = path.join(state.sessionsDir(), "sessions.json");
-          const cfg: OConfig = {
+          const cfg: AurotroneConfig = {
             agents: { entries: { main: {} }, defaults: { workspace: state.workspaceDir } },
             session: { store: storePath },
             channels: {

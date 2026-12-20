@@ -2,36 +2,36 @@ import CryptoKit
 import Foundation
 import Synchronization
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 /// Sign-in-first owner enrollment against the TypeScript protocol vectors and a scripted Discovery.
-struct OIDOwnerEnrollmentTests {
+struct AurotroneIDOwnerEnrollmentTests {
     private struct Vectors {
-        let json: [String: OIDCanonicalJSON]
-        let node: [String: OIDCanonicalJSON]
+        let json: [String: AurotroneIDCanonicalJSON]
+        let node: [String: AurotroneIDCanonicalJSON]
 
         init() throws {
-            func load(_ name: String) throws -> [String: OIDCanonicalJSON] {
+            func load(_ name: String) throws -> [String: AurotroneIDCanonicalJSON] {
                 let url = try #require(Bundle.module.url(
                     forResource: name, withExtension: "json", subdirectory: "Fixtures"))
-                guard case let .object(fields) = try OIDCanonicalJSON.parse(Data(contentsOf: url)) else {
-                    throw OIDNodeEnrollmentError.malformed
+                guard case let .object(fields) = try AurotroneIDCanonicalJSON.parse(Data(contentsOf: url)) else {
+                    throw AurotroneIDNodeEnrollmentError.malformed
                 }
                 return fields
             }
-            self.json = try load("OIDOwnerEnrollment")
-            self.node = try load("OIDNodeEnrollment")
+            self.json = try load("AurotroneIDOwnerEnrollment")
+            self.node = try load("AurotroneIDNodeEnrollment")
         }
 
         func text(_ path: String...) throws -> String {
             try self.value(path).text()
         }
 
-        func value(_ path: [String]) throws -> OIDCanonicalJSON {
-            var current = OIDCanonicalJSON.object(self.json)
+        func value(_ path: [String]) throws -> AurotroneIDCanonicalJSON {
+            var current = AurotroneIDCanonicalJSON.object(self.json)
             for key in path {
                 guard case let .object(fields) = current, let next = fields[key] else {
-                    throw OIDNodeEnrollmentError.malformed
+                    throw AurotroneIDNodeEnrollmentError.malformed
                 }
                 current = next
             }
@@ -42,11 +42,11 @@ struct OIDOwnerEnrollmentTests {
             get throws { try self.value(["now"]).number() }
         }
 
-        func identity(_ key: String) throws -> OIDNodeIdentity {
-            try OIDNodeIdentity(seed: OIDNodeIdentity.unhex(self.text("keys", key)))
+        func identity(_ key: String) throws -> AurotroneIDNodeIdentity {
+            try AurotroneIDNodeIdentity(seed: AurotroneIDNodeIdentity.unhex(self.text("keys", key)))
         }
 
-        var keys: OIDOwnerDeviceKeys {
+        var keys: AurotroneIDOwnerDeviceKeys {
             get throws {
                 try .init(
                     device: self.identity("device_seed_hex"),
@@ -55,7 +55,7 @@ struct OIDOwnerEnrollmentTests {
             }
         }
 
-        var description: OIDNodeEnrollmentDescription {
+        var description: AurotroneIDNodeEnrollmentDescription {
             get throws {
                 try .init(
                     displayName: "Example Mac", platform: "macos", commands: ["system.run", "screen.snapshot"],
@@ -63,7 +63,7 @@ struct OIDOwnerEnrollmentTests {
             }
         }
 
-        var auro: OIDDiscoveryAuro {
+        var auro: AurotroneIDDiscoveryAuro {
             .init(
                 id: "0123456789abcdef0123456789abcdef", hostname: "studio-k7x2q.crabd.me", relationship: "owner",
                 role: nil, online: true)
@@ -73,36 +73,36 @@ struct OIDOwnerEnrollmentTests {
     @Test func `recovery kit and root match the TypeScript vectors`() throws {
         let vectors = try Vectors()
         let text = try vectors.text("kit", "text")
-        #expect(try OIDNodeIdentity.hex(OIDRecoveryKit.decode(text)) == vectors.text("kit", "secret_hex"))
-        let root = try OIDRecoveryKit.root(" " + text.lowercased().replacingOccurrences(of: "-", with: " "))
+        #expect(try AurotroneIDNodeIdentity.hex(AurotroneIDRecoveryKit.decode(text)) == vectors.text("kit", "secret_hex"))
+        let root = try AurotroneIDRecoveryKit.root(" " + text.lowercased().replacingOccurrences(of: "-", with: " "))
         #expect(try root.signingKey == vectors.text("kit", "root_pub"))
-        #expect(try OIDStatement.fingerprint(root.signingKey) == vectors.text("kit", "root_fp"))
+        #expect(try AurotroneIDStatement.fingerprint(root.signingKey) == vectors.text("kit", "root_fp"))
         var typo = Array(text)
         typo[7] = typo[7] == "1" ? "2" : "1"
-        #expect(throws: OIDNodeEnrollmentError.malformed) { try OIDRecoveryKit.decode(String(typo)) }
-        #expect(throws: OIDNodeEnrollmentError.malformed) {
-            try OIDRecoveryKit.decode("OCK2-" + text.dropFirst(5))
+        #expect(throws: AurotroneIDNodeEnrollmentError.malformed) { try AurotroneIDRecoveryKit.decode(String(typo)) }
+        #expect(throws: AurotroneIDNodeEnrollmentError.malformed) {
+            try AurotroneIDRecoveryKit.decode("OCK2-" + text.dropFirst(5))
         }
     }
 
     @Test func `SAS start commitment code and handoff match the TypeScript vectors`() throws {
         let vectors = try Vectors()
-        let start = try OIDOwnerEnrollmentClient.sasStart(
+        let start = try AurotroneIDOwnerEnrollmentClient.sasStart(
             requestID: vectors.text("sas", "start", "request_id"), auroID: vectors.auro.id, keys: vectors.keys,
             label: "Example Mac", node: vectors.description)
         #expect(try start.encoded == vectors.value(["sas", "start"]).encoded)
-        let attempt = try OIDSASNewDevice(
+        let attempt = try AurotroneIDSASNewDevice(
             start: start, requestID: vectors.text("sas", "start", "request_id"),
             ephemeral: Curve25519.KeyAgreement.PrivateKey(
-                rawRepresentation: OIDNodeIdentity.unhex(vectors.text("sas", "eph_n_seed_hex"))))
+                rawRepresentation: AurotroneIDNodeIdentity.unhex(vectors.text("sas", "eph_n_seed_hex"))))
         #expect(try attempt.commit == vectors.text("sas", "commit"))
         #expect(try attempt.ephemeralPublicHex == vectors.text("sas", "eph_n_pub_hex"))
-        guard case let .object(data) = attempt.startData else { throw OIDNodeEnrollmentError.malformed }
+        guard case let .object(data) = attempt.startData else { throw AurotroneIDNodeEnrollmentError.malformed }
         #expect(data["request_id"] == nil && data["commit"] == .string(attempt.commit) && data["node"] != nil)
         let accepted = try attempt.accepted(
             ephemeralE: vectors.text("sas", "eph_e_pub_hex"), devicePubE: vectors.text("keys", "approver_pub"))
-        #expect(try OIDNodeIdentity.hex(accepted.transcript) == vectors.text("sas", "transcript_hex"))
-        #expect(try OIDNodeIdentity.hex(accepted.sharedSecret) == vectors.text("sas", "shared_secret_hex"))
+        #expect(try AurotroneIDNodeIdentity.hex(accepted.transcript) == vectors.text("sas", "transcript_hex"))
+        #expect(try AurotroneIDNodeIdentity.hex(accepted.sharedSecret) == vectors.text("sas", "shared_secret_hex"))
         #expect(try accepted.code == vectors.text("sas", "code"))
         let opened = try accepted.open(
             nonce: vectors.text("sas", "sealed", "nonce"), ciphertext: vectors.text("sas", "sealed", "ciphertext"))
@@ -118,40 +118,40 @@ struct OIDOwnerEnrollmentTests {
     @Test func `kit and device statements match the TypeScript vectors`() throws {
         let vectors = try Vectors()
         let keys = try vectors.keys
-        let root = try OIDRecoveryKit.root(vectors.text("kit", "text"))
+        let root = try AurotroneIDRecoveryKit.root(vectors.text("kit", "text"))
         let expectedCert = try vectors.value(["kit_enrollment", "cert"])
-        let cert = try OIDStatement.sign("OwnerDeviceCert", body: .object([
+        let cert = try AurotroneIDStatement.sign("OwnerDeviceCert", body: .object([
             "device_pub": .string(keys.device.signingKey),
             "peer_keys": .array([.string(keys.peer.peerKey)]),
             "label": .string("Example Mac"),
             "scope": .string("owner"),
-            "caps": .array(OIDOwnerEnrollmentClient.ownerCapabilities.map { .string($0) }),
+            "caps": .array(AurotroneIDOwnerEnrollmentClient.ownerCapabilities.map { .string($0) }),
             "issued_at": .integer(vectors.now),
             "expires_at": .null,
             "root_epoch": .integer(1),
         ]), signer: root)
         try Self.expectSameStatement(cert, expectedCert, type: "OwnerDeviceCert")
-        let change = try OIDOwnerEnrollmentClient.addOwnerDevice(
+        let change = try AurotroneIDOwnerEnrollmentClient.addOwnerDevice(
             auroID: vectors.auro.id, seq: 8, cert: expectedCert, nodeKey: keys.node, label: "Example Mac",
             node: vectors.description, issuedAt: vectors.now)
         #expect(try change.encoded == vectors.value(["kit_enrollment", "change", "body"]).encoded)
-        let revocation = try OIDOwnerDeviceActions.revocation(
+        let revocation = try AurotroneIDOwnerDeviceActions.revocation(
             auroID: vectors.auro.id, seq: 9, device: keys.device, issuedAt: vectors.now)
         try Self.expectSameStatement(revocation, vectors.value(["revocation"]), type: "Revocation")
         // The TypeScript proof verifies over the bytes this port signs, and so does this port's.
         let ts = try vectors.value(["peer_key_proof", "ts"]).number()
         let account = try vectors.text("peer_key_proof", "account_id")
-        let input = Data("o/peer-key-proof/v1\0".utf8) + OIDCanonicalJSON.object([
+        let input = Data("aurotrone/peer-key-proof/v1\0".utf8) + AurotroneIDCanonicalJSON.object([
             "account_id": .string(account), "device_pub": .string(keys.device.signingKey),
             "peer_key": .string(keys.peer.peerKey), "ts": .integer(ts),
         ]).encoded
         let peerPublic = try Curve25519.Signing.PublicKey(
-            rawRepresentation: OIDNodeIdentity.unhex(keys.peer.signingKey, prefix: "ed25519:"))
+            rawRepresentation: AurotroneIDNodeIdentity.unhex(keys.peer.signingKey, prefix: "ed25519:"))
         #expect(try peerPublic.isValidSignature(
-            OIDNodeIdentity.decodeBase64URL(vectors.text("peer_key_proof", "proof"), count: 64), for: input))
+            AurotroneIDNodeIdentity.decodeBase64URL(vectors.text("peer_key_proof", "proof"), count: 64), for: input))
         #expect(try peerPublic.isValidSignature(
-            OIDNodeIdentity.decodeBase64URL(
-                OIDStatement.peerKeyProof(accountID: account, device: keys.device, peer: keys.peer, ts: ts),
+            AurotroneIDNodeIdentity.decodeBase64URL(
+                AurotroneIDStatement.peerKeyProof(accountID: account, device: keys.device, peer: keys.peer, ts: ts),
                 count: 64),
             for: input))
     }
@@ -164,38 +164,38 @@ struct OIDOwnerEnrollmentTests {
         let binding = try #require(descriptor.fields([
             "v", "auro_id", "transport", "relay_url", "root_pub", "binding", "published_at",
         ])["binding"])
-        let cert = try OIDStatement.sign(
+        let cert = try AurotroneIDStatement.sign(
             "OwnerDeviceCert",
             body: Self.certBody(keys, now: vectors.now),
             signer: keys.device)
-        let handoff = try OIDCanonicalJSON.object([
+        let handoff = try AurotroneIDCanonicalJSON.object([
             "root_pub": .string(vectors.text("kit", "root_pub")), "binding": binding, "cert": cert,
         ])
-        #expect(try OIDOwnerEnrollmentClient.verifyHandoff(handoff, auro: vectors.auro, keys: keys) ==
+        #expect(try AurotroneIDOwnerEnrollmentClient.verifyHandoff(handoff, auro: vectors.auro, keys: keys) ==
             vectors.text("kit", "root_fp"))
-        let elsewhere = OIDDiscoveryAuro(
+        let elsewhere = AurotroneIDDiscoveryAuro(
             id: vectors.auro.id, hostname: "other-k7x2q.crabd.me", relationship: "owner", role: nil, online: true)
-        #expect(throws: OIDOwnerEnrollmentError.handoffInvalid) {
-            try OIDOwnerEnrollmentClient.verifyHandoff(handoff, auro: elsewhere, keys: keys)
+        #expect(throws: AurotroneIDOwnerEnrollmentError.handoffInvalid) {
+            try AurotroneIDOwnerEnrollmentClient.verifyHandoff(handoff, auro: elsewhere, keys: keys)
         }
-        let stranger = OIDOwnerDeviceKeys(device: keys.peer, peer: keys.device, node: nil)
-        #expect(throws: OIDOwnerEnrollmentError.handoffInvalid) {
-            try OIDOwnerEnrollmentClient.verifyHandoff(handoff, auro: vectors.auro, keys: stranger)
+        let stranger = AurotroneIDOwnerDeviceKeys(device: keys.peer, peer: keys.device, node: nil)
+        #expect(throws: AurotroneIDOwnerEnrollmentError.handoffInvalid) {
+            try AurotroneIDOwnerEnrollmentClient.verifyHandoff(handoff, auro: vectors.auro, keys: stranger)
         }
         // A member's devices add each other without a certificate; each kind refuses the other's handoff.
-        let member = OIDDiscoveryAuro(
+        let member = AurotroneIDDiscoveryAuro(
             id: vectors.auro.id, hostname: vectors.auro.hostname, relationship: "member", role: "operator",
             online: true)
-        let memberHandoff = try OIDCanonicalJSON.object([
+        let memberHandoff = try AurotroneIDCanonicalJSON.object([
             "root_pub": .string(vectors.text("kit", "root_pub")), "binding": binding, "cert": .null,
         ])
-        #expect(try OIDOwnerEnrollmentClient.verifyHandoff(memberHandoff, auro: member, keys: keys) ==
+        #expect(try AurotroneIDOwnerEnrollmentClient.verifyHandoff(memberHandoff, auro: member, keys: keys) ==
             vectors.text("kit", "root_fp"))
-        #expect(throws: OIDOwnerEnrollmentError.handoffInvalid) {
-            try OIDOwnerEnrollmentClient.verifyHandoff(handoff, auro: member, keys: keys)
+        #expect(throws: AurotroneIDOwnerEnrollmentError.handoffInvalid) {
+            try AurotroneIDOwnerEnrollmentClient.verifyHandoff(handoff, auro: member, keys: keys)
         }
-        #expect(throws: OIDOwnerEnrollmentError.handoffInvalid) {
-            try OIDOwnerEnrollmentClient.verifyHandoff(memberHandoff, auro: vectors.auro, keys: keys)
+        #expect(throws: AurotroneIDOwnerEnrollmentError.handoffInvalid) {
+            try AurotroneIDOwnerEnrollmentClient.verifyHandoff(memberHandoff, auro: vectors.auro, keys: keys)
         }
     }
 
@@ -205,7 +205,7 @@ struct OIDOwnerEnrollmentTests {
         let discovery = try Discovery(vectors: vectors)
         let deviceStore = TrustStore()
         let nodeStore = TrustStore()
-        let client = try OIDOwnerEnrollmentClient(
+        let client = try AurotroneIDOwnerEnrollmentClient(
             discoveryOrigin: #require(URL(string: "https://discovery.example")), deviceStore: deviceStore,
             nodeStore: nodeStore, http: discovery, now: { (try? vectors.now) ?? 0 }, sleep: { _ in })
         await discovery.onRootStatement { change, discovery in
@@ -215,7 +215,7 @@ struct OIDOwnerEnrollmentTests {
                 // The Gateway was at 3 already: it refuses, republishes and tells this device.
                 try await discovery.publish(seq: 3, listed: false)
                 try await discovery.mail(.object([
-                    "message_id": .string("1"), "to": .string(OIDStatement.fingerprint(keys.device.signingKey)),
+                    "message_id": .string("1"), "to": .string(AurotroneIDStatement.fingerprint(keys.device.signingKey)),
                     "payload": .object([
                         "kind": .string("notice"),
                         "event": .string("seq_conflict"),
@@ -232,7 +232,7 @@ struct OIDOwnerEnrollmentTests {
         #expect(try enrolled.rootFingerprint == vectors.text("kit", "root_fp"))
         let changes = await discovery.rootStatements
         #expect(changes.count == 2)
-        let root = try OIDRecoveryKit.root(vectors.text("kit", "text"))
+        let root = try AurotroneIDRecoveryKit.root(vectors.text("kit", "text"))
         for (change, seq) in zip(changes, [Int64(3), 4]) {
             let body = try change.fields(["v", "type", "body", "signer", "alg", "sig"])
             #expect(body["signer"] == .string(root.signingKey))
@@ -241,7 +241,7 @@ struct OIDOwnerEnrollmentTests {
             let target = try #require(fields["target"]).fields(["op", "cert", "node"])
             #expect(try target["node"]!.fields(["peer_key", "label", "description"])["peer_key"] ==
                 .string(#require(keys.node?.peerKey)))
-            _ = try OIDNodeTrust.envelope(change, type: "MembershipChange", signer: root.signingKey)
+            _ = try AurotroneIDNodeTrust.envelope(change, type: "MembershipChange", signer: root.signingKey)
         }
         #expect(await deviceStore.saved?.peerKey == keys.peer.peerKey)
         #expect(await nodeStore.saved?.peerKey == keys.node?.peerKey)
@@ -253,10 +253,10 @@ struct OIDOwnerEnrollmentTests {
         let clock = try Mutex(vectors.now)
         let discovery = try Discovery(vectors: vectors)
         await discovery.onBind { clock.withLock { $0 += 120 } }
-        let client = try OIDOwnerEnrollmentClient(
+        let client = try AurotroneIDOwnerEnrollmentClient(
             discoveryOrigin: #require(URL(string: "https://discovery.example")), deviceStore: TrustStore(),
             nodeStore: nil, http: discovery, now: { clock.withLock { $0 } })
-        await #expect(throws: OIDOwnerEnrollmentError.expired) {
+        await #expect(throws: AurotroneIDOwnerEnrollmentError.expired) {
             try await client.approveWithRecoveryKit(
                 vectors.text("kit", "text"), session: Self.session, auro: vectors.auro,
                 keys: vectors.keys, label: "Example Mac", node: nil)
@@ -269,15 +269,15 @@ struct OIDOwnerEnrollmentTests {
         let vectors = try Vectors()
         let discovery = try Discovery(vectors: vectors)
         let deviceStore = TrustStore()
-        let client = try OIDOwnerEnrollmentClient(
+        let client = try AurotroneIDOwnerEnrollmentClient(
             discoveryOrigin: #require(URL(string: "https://discovery.example")), deviceStore: deviceStore,
             nodeStore: nil, http: discovery, now: { (try? vectors.now) ?? 0 }, sleep: { _ in })
-        await #expect(throws: OIDOwnerEnrollmentError.wrongKit) {
+        await #expect(throws: AurotroneIDOwnerEnrollmentError.wrongKit) {
             try await client.approveWithRecoveryKit(
                 Self.kitText(Data(repeating: 7, count: 16)), session: Self.session, auro: vectors.auro,
                 keys: vectors.keys, label: "Example Mac", node: nil)
         }
-        await #expect(throws: OIDOwnerEnrollmentError.kitInvalid) {
+        await #expect(throws: AurotroneIDOwnerEnrollmentError.kitInvalid) {
             try await client.approveWithRecoveryKit(
                 "OCK1-NOT-A-KIT", session: Self.session, auro: vectors.auro, keys: vectors.keys,
                 label: "Example Mac", node: nil)
@@ -296,11 +296,11 @@ struct OIDOwnerEnrollmentTests {
         let keys = try vectors.keys
         let discovery = try Discovery(vectors: vectors)
         let deviceStore = TrustStore()
-        let client = try OIDOwnerEnrollmentClient(
+        let client = try AurotroneIDOwnerEnrollmentClient(
             discoveryOrigin: #require(URL(string: "https://discovery.example")), deviceStore: deviceStore,
             nodeStore: TrustStore(), http: discovery, now: { (try? vectors.now) ?? 0 }, sleep: { _ in })
         let approver = try vectors.identity("device_seed_hex")
-        let cert = try OIDStatement.sign(
+        let cert = try AurotroneIDStatement.sign(
             "OwnerDeviceCert", body: Self.certBody(keys, now: vectors.now), signer: approver)
         await discovery.onEnrollment(Self.approve(vectors: vectors, approver: approver, cert: cert, memberRole: nil))
         let codes = Codes()
@@ -315,7 +315,7 @@ struct OIDOwnerEnrollmentTests {
             #expect(enrolled.memberRole == nil)
             #expect(await deviceStore.saved?.peerKey == keys.peer.peerKey)
         } else {
-            await #expect(throws: OIDOwnerEnrollmentError.denied) { try await attempt() }
+            await #expect(throws: AurotroneIDOwnerEnrollmentError.denied) { try await attempt() }
             #expect(await deviceStore.saved == nil)
             #expect(await discovery.steps.last == "abort")
         }
@@ -328,16 +328,16 @@ struct OIDOwnerEnrollmentTests {
     @Test func `a member's other device adds this one to their account with no certificate or node`() async throws {
         let vectors = try Vectors()
         let full = try vectors.keys
-        let keys = OIDOwnerDeviceKeys(device: full.device, peer: full.peer, node: nil)
+        let keys = AurotroneIDOwnerDeviceKeys(device: full.device, peer: full.peer, node: nil)
         let discovery = try Discovery(vectors: vectors)
         let deviceStore = TrustStore()
-        let client = try OIDOwnerEnrollmentClient(
+        let client = try AurotroneIDOwnerEnrollmentClient(
             discoveryOrigin: #require(URL(string: "https://discovery.example")), deviceStore: deviceStore,
             nodeStore: nil, http: discovery, now: { (try? vectors.now) ?? 0 }, sleep: { _ in })
-        let auro = OIDDiscoveryAuro(
+        let auro = AurotroneIDDiscoveryAuro(
             id: vectors.auro.id, hostname: vectors.auro.hostname, relationship: "member", role: "operator",
             online: true)
-        let approver = try OIDNodeIdentity(seed: Data(repeating: 8, count: 32))
+        let approver = try AurotroneIDNodeIdentity(seed: Data(repeating: 8, count: 32))
         await discovery.onEnrollment(Self.approve(
             vectors: vectors, approver: approver, cert: .null, memberRole: "operator"))
         let enrolled = try await client.approveFromDevice(
@@ -348,7 +348,7 @@ struct OIDOwnerEnrollmentTests {
         #expect(await deviceStore.saved?.peerKey == keys.peer.peerKey)
         // The request goes to the member's own devices, never to the owners.
         #expect(await discovery.recipients.first == "self")
-        guard case let .object(start) = await discovery.start else { throw OIDNodeEnrollmentError.malformed }
+        guard case let .object(start) = await discovery.start else { throw AurotroneIDNodeEnrollmentError.malformed }
         #expect(start["node"] == nil)
     }
 
@@ -356,8 +356,8 @@ struct OIDOwnerEnrollmentTests {
     /// as an owner device, or under the member's account with `memberRole`), then seal `cert`.
     private static func approve(
         vectors: Vectors,
-        approver: OIDNodeIdentity,
-        cert: OIDCanonicalJSON,
+        approver: AurotroneIDNodeIdentity,
+        cert: AurotroneIDCanonicalJSON,
         memberRole: String?) -> Discovery.EnrollmentHook
     {
         let ephemeralE = Curve25519.KeyAgreement.PrivateKey()
@@ -365,7 +365,7 @@ struct OIDOwnerEnrollmentTests {
             switch step {
             case "start":
                 await discovery.mail(Self.enrollment(requestID, "accept", [
-                    "eph_pub": .string(OIDNodeIdentity.hex(ephemeralE.publicKey.rawRepresentation)),
+                    "eph_pub": .string(AurotroneIDNodeIdentity.hex(ephemeralE.publicKey.rawRepresentation)),
                     "device_pub": .string(approver.signingKey),
                 ]))
                 await discovery.remember(start: data)
@@ -375,19 +375,19 @@ struct OIDOwnerEnrollmentTests {
                 let commit = try start["commit"]!.text()
                 start["commit"] = nil
                 start["request_id"] = .string(requestID)
-                let ephN = try OIDNodeIdentity.unhex(data["eph_pub"]!.text())
-                #expect(OIDNodeIdentity
-                    .hex(SHA256.hash(data: ephN + OIDCanonicalJSON.object(start).encoded)) == commit)
+                let ephN = try AurotroneIDNodeIdentity.unhex(data["eph_pub"]!.text())
+                #expect(AurotroneIDNodeIdentity
+                    .hex(SHA256.hash(data: ephN + AurotroneIDCanonicalJSON.object(start).encoded)) == commit)
                 let shared = try ephemeralE.sharedSecretFromKeyAgreement(
                     with: .init(rawRepresentation: ephN)).withUnsafeBytes { Data($0) }
-                let transcript = Data(SHA256.hash(data: OIDCanonicalJSON.object([
+                let transcript = Data(SHA256.hash(data: AurotroneIDCanonicalJSON.object([
                     "start": .object(start), "commit": .string(commit),
-                    "eph_e": .string(OIDNodeIdentity.hex(ephemeralE.publicKey.rawRepresentation)),
-                    "eph_n": .string(OIDNodeIdentity.hex(ephN)), "device_pub_e": .string(approver.signingKey),
+                    "eph_e": .string(AurotroneIDNodeIdentity.hex(ephemeralE.publicKey.rawRepresentation)),
+                    "eph_n": .string(AurotroneIDNodeIdentity.hex(ephN)), "device_pub_e": .string(approver.signingKey),
                 ]).encoded))
                 let key = HKDF<SHA256>.deriveKey(
                     inputKeyMaterial: SymmetricKey(data: shared), salt: Data(),
-                    info: Data(("o/sas-mac/v1" + OIDNodeIdentity.hex(transcript)).utf8),
+                    info: Data(("aurotrone/sas-mac/v1" + AurotroneIDNodeIdentity.hex(transcript)).utf8),
                     outputByteCount: 32)
                 let binding = try vectors.node["response"]!.fields(["descriptor", "snapshot"])["descriptor"]!
                     .fields([
@@ -399,14 +399,14 @@ struct OIDOwnerEnrollmentTests {
                         "binding",
                         "published_at",
                     ])["binding"]!
-                let handoff = try OIDCanonicalJSON.object([
+                let handoff = try AurotroneIDCanonicalJSON.object([
                     "root_pub": .string(vectors.text("kit", "root_pub")), "binding": binding, "cert": cert,
                 ])
                 let box = try AES.GCM.seal(handoff.encoded, using: key)
                 try await discovery.publish(seq: 3, listed: true, memberRole: memberRole)
                 await discovery.mail(Self.enrollment(requestID, "sealed", [
-                    "nonce": .string(OIDNodeIdentity.hex(box.nonce)),
-                    "ciphertext": .string(OIDNodeIdentity.hex(box.ciphertext + box.tag)),
+                    "nonce": .string(AurotroneIDNodeIdentity.hex(box.nonce)),
+                    "ciphertext": .string(AurotroneIDNodeIdentity.hex(box.ciphertext + box.tag)),
                 ]))
             default: break
             }
@@ -417,7 +417,7 @@ struct OIDOwnerEnrollmentTests {
         let vectors = try Vectors()
         let discovery = try Discovery(vectors: vectors)
         let deviceStore = TrustStore()
-        let client = try OIDOwnerEnrollmentClient(
+        let client = try AurotroneIDOwnerEnrollmentClient(
             discoveryOrigin: #require(URL(string: "https://discovery.example")), deviceStore: deviceStore,
             nodeStore: nil, http: discovery, now: { (try? vectors.now) ?? 0 }, sleep: { _ in })
         await discovery.onEnrollment { step, _, requestID, discovery in
@@ -425,7 +425,7 @@ struct OIDOwnerEnrollmentTests {
                 await discovery.mail(Self.enrollment(requestID, "abort", ["reason": .string("sas_mismatch")]))
             }
         }
-        await #expect(throws: OIDOwnerEnrollmentError.denied) {
+        await #expect(throws: AurotroneIDOwnerEnrollmentError.denied) {
             try await client.approveFromDevice(
                 session: Self.session, auro: vectors.auro, keys: vectors.keys, label: "Example Mac", node: nil,
                 onCode: { _ in }, confirmed: { nil })
@@ -435,20 +435,20 @@ struct OIDOwnerEnrollmentTests {
 
     // MARK: helpers
 
-    private static let session = OIDDiscoverySession(
+    private static let session = AurotroneIDDiscoverySession(
         token: "ds_fixture", accountID: "acct_fixture", email: "owner@example.test", expiresAt: 9_999_999_999)
 
-    private static func certBody(_ keys: OIDOwnerDeviceKeys, now: Int64) -> OIDCanonicalJSON {
+    private static func certBody(_ keys: AurotroneIDOwnerDeviceKeys, now: Int64) -> AurotroneIDCanonicalJSON {
         .object([
             "device_pub": .string(keys.device.signingKey), "peer_keys": .array([.string(keys.peer.peerKey)]),
             "label": .string("Example Mac"), "scope": .string("owner"),
-            "caps": .array(OIDOwnerEnrollmentClient.ownerCapabilities.map { .string($0) }),
+            "caps": .array(AurotroneIDOwnerEnrollmentClient.ownerCapabilities.map { .string($0) }),
             "issued_at": .integer(now), "expires_at": .null, "root_epoch": .integer(1),
         ])
     }
 
-    private static func enrollment(_ requestID: String, _ step: String, _ data: [String: OIDCanonicalJSON])
-        -> OIDCanonicalJSON
+    private static func enrollment(_ requestID: String, _ step: String, _ data: [String: AurotroneIDCanonicalJSON])
+        -> AurotroneIDCanonicalJSON
     {
         .object([
             "message_id": .string(UUID().uuidString), "to": .string("fp:x"),
@@ -481,8 +481,8 @@ struct OIDOwnerEnrollmentTests {
     }
 
     private static func expectSameStatement(
-        _ actual: OIDCanonicalJSON,
-        _ expected: OIDCanonicalJSON,
+        _ actual: AurotroneIDCanonicalJSON,
+        _ expected: AurotroneIDCanonicalJSON,
         type: String) throws
     {
         let fields: Set = ["v", "type", "body", "signer", "alg", "sig"]
@@ -490,11 +490,11 @@ struct OIDOwnerEnrollmentTests {
         var theirs = try expected.fields(fields)
         // CryptoKit's Ed25519 signatures are randomized; both must verify over the same bytes.
         let signer = try mine["signer"]!.text()
-        _ = try OIDNodeTrust.envelope(actual, type: type, signer: signer)
-        _ = try OIDNodeTrust.envelope(expected, type: type, signer: signer)
+        _ = try AurotroneIDNodeTrust.envelope(actual, type: type, signer: signer)
+        _ = try AurotroneIDNodeTrust.envelope(expected, type: type, signer: signer)
         mine["sig"] = nil
         theirs["sig"] = nil
-        #expect(OIDCanonicalJSON.object(mine).encoded == OIDCanonicalJSON.object(theirs).encoded)
+        #expect(AurotroneIDCanonicalJSON.object(mine).encoded == AurotroneIDCanonicalJSON.object(theirs).encoded)
     }
 
     private actor Answers {
@@ -524,26 +524,26 @@ struct OIDOwnerEnrollmentTests {
         }
     }
 
-    private actor TrustStore: OIDNodeTrustStore {
-        var saved: OIDNodeTrustTarget?
-        var observed: OIDNodeTrustState?
-        func load(hostname _: String) -> OIDNodeTrustState? {
+    private actor TrustStore: AurotroneIDNodeTrustStore {
+        var saved: AurotroneIDNodeTrustTarget?
+        var observed: AurotroneIDNodeTrustState?
+        func load(hostname _: String) -> AurotroneIDNodeTrustState? {
             self.observed
         }
 
-        func observe(hostname _: String, state: OIDNodeTrustState) throws {
-            self.observed = try OIDNodeTrust.mergeObservation(state, with: self.observed)
+        func observe(hostname _: String, state: AurotroneIDNodeTrustState) throws {
+            self.observed = try AurotroneIDNodeTrust.mergeObservation(state, with: self.observed)
         }
 
-        func prepareEnrollment(_ request: OIDEnrollmentTrustRequest) throws {
+        func prepareEnrollment(_ request: AurotroneIDEnrollmentTrustRequest) throws {
             if let replacement = try request.replacement(for: self.observed) {
                 self.observed = replacement
                 self.saved = nil
             }
         }
 
-        func commit(_ target: OIDNodeTrustTarget) throws {
-            try OIDNodeTrust.validateCommit(target.state, replacing: self.observed)
+        func commit(_ target: AurotroneIDNodeTrustTarget) throws {
+            try AurotroneIDNodeTrust.validateCommit(target.state, replacing: self.observed)
             self.observed = target.state
             self.saved = target
         }
@@ -551,24 +551,24 @@ struct OIDOwnerEnrollmentTests {
 
     /// A scripted Discovery: the fixture auro's descriptor, a snapshot it re-signs with the fixture
     /// K_gw, device mail, and hooks that play the Gateway and the approving device.
-    private actor Discovery: OIDNodeEnrollmentHTTP {
-        typealias RootHook = @Sendable (OIDCanonicalJSON, Discovery) async throws -> Void
-        typealias EnrollmentHook = @Sendable (String, [String: OIDCanonicalJSON], String, Discovery) async throws
+    private actor Discovery: AurotroneIDNodeEnrollmentHTTP {
+        typealias RootHook = @Sendable (AurotroneIDCanonicalJSON, Discovery) async throws -> Void
+        typealias EnrollmentHook = @Sendable (String, [String: AurotroneIDCanonicalJSON], String, Discovery) async throws
             -> Void
 
-        private let descriptor: OIDCanonicalJSON
-        private var snapshot: OIDCanonicalJSON
+        private let descriptor: AurotroneIDCanonicalJSON
+        private var snapshot: AurotroneIDCanonicalJSON
         private let gateway: Curve25519.Signing.PrivateKey
-        private let keys: OIDOwnerDeviceKeys
+        private let keys: AurotroneIDOwnerDeviceKeys
         private let now: Int64
-        private var inbox: [OIDCanonicalJSON] = []
+        private var inbox: [AurotroneIDCanonicalJSON] = []
         private var cursor = 0
         private var bindHook: (@Sendable () -> Void)?
         private var rootHook: RootHook?
         private var enrollmentHook: EnrollmentHook?
-        private(set) var rootStatements: [OIDCanonicalJSON] = []
+        private(set) var rootStatements: [AurotroneIDCanonicalJSON] = []
         private(set) var bound: [String] = []
-        private(set) var start: OIDCanonicalJSON?
+        private(set) var start: AurotroneIDCanonicalJSON?
         private(set) var steps: [String] = []
         private(set) var recipients: [String] = []
 
@@ -577,7 +577,7 @@ struct OIDOwnerEnrollmentTests {
             self.descriptor = response["descriptor"]!
             self.snapshot = response["snapshot"]!
             self.gateway = try Curve25519.Signing.PrivateKey(
-                rawRepresentation: OIDNodeIdentity.unhex(vectors.node["gateway_seed_hex"]!.text()))
+                rawRepresentation: AurotroneIDNodeIdentity.unhex(vectors.node["gateway_seed_hex"]!.text()))
             self.keys = try vectors.keys
             self.now = try vectors.now
         }
@@ -594,11 +594,11 @@ struct OIDOwnerEnrollmentTests {
             self.enrollmentHook = hook
         }
 
-        func remember(start: [String: OIDCanonicalJSON]) {
+        func remember(start: [String: AurotroneIDCanonicalJSON]) {
             self.start = .object(start)
         }
 
-        func mail(_ message: OIDCanonicalJSON) {
+        func mail(_ message: AurotroneIDCanonicalJSON) {
             self.inbox.append(message)
         }
 
@@ -624,24 +624,24 @@ struct OIDOwnerEnrollmentTests {
             } else if listed {
                 body["owner_devices"] = try .array(body["owner_devices"]!.list() + [.object([
                     "device_pub": .string(self.keys.device.signingKey),
-                    "caps": .array(OIDOwnerEnrollmentClient.ownerCapabilities.map { .string($0) }),
+                    "caps": .array(AurotroneIDOwnerEnrollmentClient.ownerCapabilities.map { .string($0) }),
                 ])])
                 body["owner_peer_keys"] = try .array(body["owner_peer_keys"]!
                     .list() + [.string(self.keys.peer.peerKey)])
                 body["node_peer_keys"] = try .array(body["node_peer_keys"]!.list() + [.string(self.keys.node!.peerKey)])
             }
             let signature = try self.gateway.signature(
-                for: Data("o/MembershipSnapshot/v1\0".utf8) + OIDCanonicalJSON.object(body).encoded)
+                for: Data("aurotrone/MembershipSnapshot/v1\0".utf8) + AurotroneIDCanonicalJSON.object(body).encoded)
             self.snapshot = .object([
                 "v": .integer(1), "type": .string("MembershipSnapshot"), "body": .object(body),
-                "signer": .string("ed25519:" + OIDNodeIdentity.hex(self.gateway.publicKey.rawRepresentation)),
-                "alg": .string("ed25519"), "sig": .string(OIDNodeIdentity.base64URL(signature)),
+                "signer": .string("ed25519:" + AurotroneIDNodeIdentity.hex(self.gateway.publicKey.rawRepresentation)),
+                "alg": .string("ed25519"), "sig": .string(AurotroneIDNodeIdentity.base64URL(signature)),
             ])
         }
 
-        func send(_ request: URLRequest) async throws -> OIDNodeEnrollmentHTTPResponse {
+        func send(_ request: URLRequest) async throws -> AurotroneIDNodeEnrollmentHTTPResponse {
             let path = request.url?.path ?? ""
-            let ok = { (body: OIDCanonicalJSON) in OIDNodeEnrollmentHTTPResponse(
+            let ok = { (body: AurotroneIDCanonicalJSON) in AurotroneIDNodeEnrollmentHTTPResponse(
                 status: 200,
                 body: body.encoded) }
             switch (request.httpMethod ?? "GET", path) {
@@ -649,14 +649,14 @@ struct OIDOwnerEnrollmentTests {
                 where path.hasSuffix("/descriptor"): return ok(.object(["descriptor": self.descriptor]))
             case let ("GET", path) where path.hasSuffix("/snapshot"): return ok(.object(["snapshot": self.snapshot]))
             case ("POST", "/v1/devices"):
-                let body = try OIDCanonicalJSON.parse(request.httpBody ?? Data())
+                let body = try AurotroneIDCanonicalJSON.parse(request.httpBody ?? Data())
                     .fields(["device_pub", "peer_key", "label", "ts", "peer_key_proof"])
-                #expect(request.value(forHTTPHeaderField: "o-signature") != nil)
+                #expect(request.value(forHTTPHeaderField: "aurotrone-signature") != nil)
                 try self.bound.append(body["device_pub"]!.text())
                 self.bindHook?()
                 return .init(status: 201, body: Data("{}".utf8))
             case let ("POST", path) where path.hasSuffix("/mailbox"):
-                let mail = try OIDCanonicalJSON.parse(request.httpBody ?? Data()).fields(["to", "payload"])
+                let mail = try AurotroneIDCanonicalJSON.parse(request.httpBody ?? Data()).fields(["to", "payload"])
                 let payload = try mail["payload"]!.fields(
                     ["kind"],
                     optional: ["statements", "request_id", "step", "data"])

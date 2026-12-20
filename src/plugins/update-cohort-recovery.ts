@@ -23,9 +23,9 @@ import {
   writePluginCohortRecovery,
 } from "../infra/update-run-recovery-store.js";
 import type { UpdateRecoveryFence } from "../infra/update-run-recovery-types.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { withOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
-import { assertSupportedStateSchemaVersion } from "../state/o-state-db-schema-version.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { withAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import { assertSupportedStateSchemaVersion } from "../state/aurotrone-state-db-schema-version.js";
 import { commitPluginInstallRecordsOnly } from "./install-record-commit.js";
 import type { PluginCohortInstallObserver } from "./install-transaction.js";
 import {
@@ -380,7 +380,7 @@ export async function settleUpdatePluginCohort(
   },
 ): Promise<{ configPaths: string[] }> {
   params.fence.assertCurrent();
-  const schemaPolicy = withOStateDatabaseReadOnly<"existing" | undefined>(
+  const schemaPolicy = withAurotroneStateDatabaseReadOnly<"existing" | undefined>(
     ({ db, path }) =>
       assertSupportedStateSchemaVersion(db, path) < AUROTRONE_STATE_SCHEMA_VERSION
         ? "existing"

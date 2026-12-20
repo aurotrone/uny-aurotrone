@@ -31,9 +31,9 @@ async function removeMacApp(runtime: RuntimeEnv, dryRun?: boolean): Promise<bool
     runtime.log("macOS app cleanup is not applicable on this platform.");
     return true;
   }
-  const result = await removePath("/Applications/O.app", runtime, {
+  const result = await removePath("/Applications/Aurotrone.app", runtime, {
     dryRun,
-    label: "/Applications/O.app",
+    label: "/Applications/Aurotrone.app",
   });
   return result.ok;
 }
@@ -73,7 +73,7 @@ export async function uninstallCommand(runtime: RuntimeEnv, opts: UninstallOptio
           {
             value: "app",
             label: "macOS app",
-            hint: "/Applications/O.app",
+            hint: "/Applications/Aurotrone.app",
           },
         ],
         initialValues: ["service"],
@@ -188,7 +188,7 @@ export async function uninstallCommand(runtime: RuntimeEnv, opts: UninstallOptio
   }
 
   if (!failed) {
-    runtime.log("CLI removal instructions: https://docs.o.ai/install/uninstall");
+    runtime.log("CLI removal instructions: https://docs.aurotrone.ai/install/uninstall");
   }
 
   if (scopes.has("state") && !scopes.has("workspace") && cleanupPlan) {

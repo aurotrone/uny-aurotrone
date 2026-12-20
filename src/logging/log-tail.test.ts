@@ -59,9 +59,9 @@ describe("readConfiguredLogTail", () => {
 
   it("tails configured rolling placeholders through the real file logger", async () => {
     const { readConfiguredLogTail } = await import("./log-tail.js");
-    const tempDir = tempDirs.make("o-log-tail-");
+    const tempDir = tempDirs.make("aurotrone-log-tail-");
     setLoggerOverride({
-      file: path.join(tempDir, "o-YYYY-MM-DD.log"),
+      file: path.join(tempDir, "aurotrone-YYYY-MM-DD.log"),
       level: "info",
     });
 
@@ -73,14 +73,14 @@ describe("readConfiguredLogTail", () => {
     expect(result.lines).toEqual([expect.stringContaining("rolling log record")]);
     for (const file of [result.file, (await getResolvedLoggerSettings()).file!]) {
       expect(path.dirname(file)).toBe(tempDir);
-      expect(path.basename(file)).toMatch(/^o-\d{4}-\d{2}-\d{2}\.log$/);
+      expect(path.basename(file)).toMatch(/^aurotrone-\d{4}-\d{2}-\d{2}\.log$/);
     }
   });
 
   it("redacts the configured file while returning ordinary lines", async () => {
     const { readConfiguredLogTail } = await import("./log-tail.js");
-    const tempDir = tempDirs.make("o-log-tail-");
-    const file = path.join(tempDir, "o-2026-01-22.log");
+    const tempDir = tempDirs.make("aurotrone-log-tail-");
+    const file = path.join(tempDir, "aurotrone-2026-01-22.log");
 
     await fs.writeFile(file, "custom-secret-abcdefghijklmnopqrstuvwxyz\nsecond line\n");
     setLoggerOverride({ file });
@@ -91,8 +91,8 @@ describe("readConfiguredLogTail", () => {
   });
   it("fills short positional reads before splitting log lines", async () => {
     const { readConfiguredLogTail } = await import("./log-tail.js");
-    const tempDir = tempDirs.make("o-log-tail-");
-    const file = path.join(tempDir, "o-2026-01-22.log");
+    const tempDir = tempDirs.make("aurotrone-log-tail-");
+    const file = path.join(tempDir, "aurotrone-2026-01-22.log");
     const realOpen = fs.open.bind(fs);
     vi.spyOn(fs, "open").mockImplementation(async (...args) => {
       const handle = await realOpen(...args);
@@ -118,7 +118,7 @@ describe("readConfiguredLogTail", () => {
     { name: "filtered read", prior: "", visible: false },
   ])("does not skip regrowth after a truncated $name", async ({ prior, visible }) => {
     const { readConfiguredLogTail } = await import("./log-tail.js");
-    const file = path.join(tempDirs.make("o-log-tail-"), "configured.log");
+    const file = path.join(tempDirs.make("aurotrone-log-tail-"), "configured.log");
     const kept = "kept ✅\n";
     const retired = "retired-record\n";
     const arrived = "arrived-record\n";
@@ -164,7 +164,7 @@ describe("readConfiguredLogTail", () => {
     "recovers when rotation removes the file before open (follow=%s)",
     async (follow) => {
       const { readConfiguredLogTail } = await import("./log-tail.js");
-      const file = path.join(tempDirs.make("o-log-tail-open-"), "configured.log");
+      const file = path.join(tempDirs.make("aurotrone-log-tail-open-"), "configured.log");
       await fs.writeFile(file, "first record\n");
       setLoggerOverride({ file });
       const cursor = follow ? (await readConfiguredLogTail()).cursor : undefined;
@@ -192,7 +192,7 @@ describe("readConfiguredLogTail", () => {
 
   it("preserves operational failures from file open", async () => {
     const { readConfiguredLogTail } = await import("./log-tail.js");
-    const file = path.join(tempDirs.make("o-log-tail-open-"), "configured.log");
+    const file = path.join(tempDirs.make("aurotrone-log-tail-open-"), "configured.log");
     await fs.writeFile(file, "first record\n");
     setLoggerOverride({ file });
     const error = Object.assign(new Error("open failed"), { code: "EIO" });
@@ -202,8 +202,8 @@ describe("readConfiguredLogTail", () => {
 
   it("holds an unterminated record until a later read completes it", async () => {
     const { readConfiguredLogTail } = await import("./log-tail.js");
-    const tempDir = tempDirs.make("o-log-tail-");
-    const file = path.join(tempDir, "o-2026-01-22.log");
+    const tempDir = tempDirs.make("aurotrone-log-tail-");
+    const file = path.join(tempDir, "aurotrone-2026-01-22.log");
     const completePrefix = "complete-before ✅\n";
 
     await fs.writeFile(file, `${completePrefix}partial`);
@@ -226,8 +226,8 @@ describe("readConfiguredLogTail", () => {
 
   it("reports truncation when the line limit omits complete records", async () => {
     const { readConfiguredLogTail } = await import("./log-tail.js");
-    const tempDir = tempDirs.make("o-log-tail-");
-    const file = path.join(tempDir, "o-2026-01-22.log");
+    const tempDir = tempDirs.make("aurotrone-log-tail-");
+    const file = path.join(tempDir, "aurotrone-2026-01-22.log");
     const content = "one\ntwo\nthree\n";
 
     await fs.writeFile(file, content);
@@ -246,8 +246,8 @@ describe("readConfiguredLogTail", () => {
 
   it("distinguishes a byte-budget re-anchor from file shrink", async () => {
     const { readConfiguredLogTail } = await import("./log-tail.js");
-    const tempDir = tempDirs.make("o-log-tail-");
-    const file = path.join(tempDir, "o-2026-01-22.log");
+    const tempDir = tempDirs.make("aurotrone-log-tail-");
+    const file = path.join(tempDir, "aurotrone-2026-01-22.log");
 
     await fs.writeFile(file, "first line\n");
     setLoggerOverride({ file });
@@ -270,7 +270,7 @@ describe("readConfiguredLogTail", () => {
     "rejects a directory log target on %s",
     async (position) => {
       const { readConfiguredLogTail } = await import("./log-tail.js");
-      const file = tempDirs.make("o-log-tail-directory-");
+      const file = tempDirs.make("aurotrone-log-tail-directory-");
       const { size } = await fs.stat(file);
       const cursor =
         position === "initial read"
@@ -286,7 +286,7 @@ describe("readConfiguredLogTail", () => {
     "resets a positive cursor when its file becomes %s",
     async (state) => {
       const { readConfiguredLogTail } = await import("./log-tail.js");
-      const file = path.join(tempDirs.make("o-log-tail-"), "configured.log");
+      const file = path.join(tempDirs.make("aurotrone-log-tail-"), "configured.log");
       await fs.writeFile(file, "retired record\n");
       setLoggerOverride({ file });
       const initial = await readConfiguredLogTail();
@@ -333,8 +333,8 @@ describe("readConfiguredLogTail", () => {
 
   it("keeps the first line when the byte window starts exactly after a newline", async () => {
     const { readConfiguredLogTail } = await import("./log-tail.js");
-    const tempDir = tempDirs.make("o-log-tail-");
-    const file = path.join(tempDir, "o-2026-01-22.log");
+    const tempDir = tempDirs.make("aurotrone-log-tail-");
+    const file = path.join(tempDir, "aurotrone-2026-01-22.log");
     const line = (message: string) => `${message}${" ".repeat(199 - message.length)}\n`;
     const content = Array.from({ length: 10_000 }, (_, index) =>
       line(index === 5000 ? "first-line-in-window" : "filler"),
@@ -350,9 +350,9 @@ describe("readConfiguredLogTail", () => {
   });
 
   it("rethrows operational errors while inspecting rolling candidates", async () => {
-    const tempDir = tempDirs.make("o-log-tail-");
-    const configured = path.join(tempDir, "o-2026-01-22.log");
-    const candidate = path.join(tempDir, "o-2026-01-21.log");
+    const tempDir = tempDirs.make("aurotrone-log-tail-");
+    const configured = path.join(tempDir, "aurotrone-2026-01-22.log");
+    const candidate = path.join(tempDir, "aurotrone-2026-01-21.log");
     const error = Object.assign(new Error("EACCES injected"), { code: "EACCES" });
     const realStat = fs.stat.bind(fs);
 
@@ -371,10 +371,10 @@ describe("readConfiguredLogTail", () => {
   });
 
   it("falls back only within the active profile's rolling log family", async () => {
-    const tempDir = tempDirs.make("o-log-tail-");
-    const missing = path.join(tempDir, "o-2026-01-22.log");
-    const defaultLog = path.join(tempDir, "o-2026-01-21.log");
-    const devLog = path.join(tempDir, "o-dev-2026-01-21.log");
+    const tempDir = tempDirs.make("aurotrone-log-tail-");
+    const missing = path.join(tempDir, "aurotrone-2026-01-22.log");
+    const defaultLog = path.join(tempDir, "aurotrone-2026-01-21.log");
+    const devLog = path.join(tempDir, "aurotrone-dev-2026-01-21.log");
     await fs.writeFile(defaultLog, "default profile\n");
     await fs.writeFile(devLog, "dev profile\n");
     await fs.utimes(defaultLog, new Date(0), new Date(0));
@@ -392,9 +392,9 @@ describe("readConfiguredLogTail", () => {
 
   it("does not reinterpret an explicit profile-shaped logging.file as rolling", async () => {
     const { readConfiguredLogTail } = await import("./log-tail.js");
-    const tempDir = tempDirs.make("o-log-tail-");
-    const configured = path.join(tempDir, "o-dev-2026-01-22.log");
-    const sibling = path.join(tempDir, "o-dev-2026-01-21.log");
+    const tempDir = tempDirs.make("aurotrone-log-tail-");
+    const configured = path.join(tempDir, "aurotrone-dev-2026-01-22.log");
+    const sibling = path.join(tempDir, "aurotrone-dev-2026-01-21.log");
     await fs.writeFile(sibling, "sibling profile log\n");
     setLoggerOverride({ file: configured });
 

@@ -1,7 +1,7 @@
 import type { cleanupBrowserSessionsForLifecycleEnd } from "../../../browser-lifecycle-cleanup.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { callGateway as defaultCallGateway } from "../../../gateway/call.js";
-import type { OStateWorkerContext } from "../../../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
 import type { CompletedRequesterReview } from "../announce/subagent-announce-dispatch.js";
 import type { createSubagentRegistryContextCleanup } from "./subagent-registry-context-cleanup.js";
 import type { SubagentRunRecord, SubagentSessionEffects } from "./subagent-registry.types.js";
@@ -19,7 +19,7 @@ export type SubagentLifecycleOptions = {
   runs: Map<string, SubagentRunRecord>;
   resumedRuns: Set<object>;
   subagentAnnounceTimeoutMs: number;
-  getRuntimeConfig(): OConfig;
+  getRuntimeConfig(): AurotroneConfig;
   clearPendingLifecycleError(runId: string): void;
   countPendingDescendantRuns(
     rootSessionKey: string,
@@ -126,7 +126,7 @@ export interface SubagentLifecycleWakeContext extends SubagentLifecycleCommonCon
 }
 
 export type CleanupBookkeepingParams = {
-  stateContext?: OStateWorkerContext;
+  stateContext?: AurotroneStateWorkerContext;
   runId: string;
   entry: SubagentRunRecord;
   cleanup: "delete" | "keep";

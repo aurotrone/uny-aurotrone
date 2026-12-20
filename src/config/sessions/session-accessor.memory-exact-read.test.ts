@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import {
   loadExactSessionEntryCandidates,
   resolveSessionEntry,
@@ -21,7 +21,7 @@ it("serves exact entry wrappers and projections from the selected memory owner a
   const env = { AUROTRONE_STATE_DIR: "/synthetic/memory-exact-reader" };
   const options = {
     agentId: "main",
-    path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
   };
   using _ = { [Symbol.dispose]: () => memorySessionActorOwners.closeDatabase(options) };
   const owner = memorySessionActorOwners.get(options);

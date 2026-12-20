@@ -147,7 +147,7 @@ export async function prepareMcpAppHostFile(
       throw new Error("File is missing, unsafe, or too large");
     }
     const file = {
-      resourceUri: "o-file://" + randomUUID(),
+      resourceUri: "aurotrone-file://" + randomUUID(),
       name: path.basename(result.canonicalPath),
       rootDir,
       path: result.canonicalPath,

@@ -1,8 +1,8 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import type { ModelRequestHeaders } from "o/plugin-sdk/llm";
-import { getEnvApiKey, streamSimple } from "o/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
-import { resolveProviderEndpoint } from "o/plugin-sdk/provider-model-shared";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { ModelRequestHeaders } from "aurotrone/plugin-sdk/llm";
+import { getEnvApiKey, streamSimple } from "aurotrone/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { resolveProviderEndpoint } from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   applyAnthropicPayloadPolicyToParams,
   composeProviderStreamWrappers,
@@ -11,12 +11,12 @@ import {
   isAnthropicOAuthApiKey,
   resolveAnthropicPayloadPolicy,
   streamWithPayloadPatch,
-} from "o/plugin-sdk/provider-stream-shared";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/provider-stream-shared";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
 import {
   normalizeFastMode,
   normalizeLowercaseStringOrEmpty,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   normalizeAnthropicServiceTier,
   recordFastModeUnsupported,
@@ -154,10 +154,10 @@ export function createAnthropicBetaHeadersWrapper(
     const isOauth = isAnthropicOAuthApiKey(options?.apiKey);
     const effectiveBetas = betas.filter((beta) => beta !== ANTHROPIC_CONTEXT_1M_BETA_LEGACY);
 
-    const AurotroneBetas = isOauth
+    const openAuroBetas = isOauth
       ? AUROTRONE_OAUTH_ANTHROPIC_BETAS
       : AUROTRONE_DEFAULT_ANTHROPIC_BETAS;
-    const allBetas = [...AurotroneBetas, ...effectiveBetas];
+    const allBetas = [...openAuroBetas, ...effectiveBetas];
     return underlying(model, context, {
       ...options,
       headers: mergeAnthropicBetaHeader(options?.headers, allBetas),

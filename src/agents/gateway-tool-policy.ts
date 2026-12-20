@@ -1,7 +1,7 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { TSchema } from "typebox";
 import { getRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayToolPolicyConfig } from "../config/types.tools.js";
 import { copyAgentToolMetadata, isGatewayToolPolicyControl } from "./agent-tool-metadata.js";
 import type { AnyAgentTool } from "./agent-tools.types.js";
@@ -79,7 +79,7 @@ function toolAllowed(policy: GatewayToolPolicyConfig, name: string): boolean {
 
 export function isGatewayToolAllowedWithoutAction(
   toolName: string,
-  config: OConfig | undefined = getRuntimeConfigSnapshot() ?? undefined,
+  config: AurotroneConfig | undefined = getRuntimeConfigSnapshot() ?? undefined,
 ): boolean {
   const policy = config?.tools?.gatewayPolicy;
   const name = normalizeToolPolicyName(toolName);
@@ -105,7 +105,7 @@ function assertGatewayPolicyAction(
 export function assertGatewayToolActionAllowed(
   toolName: string,
   action: string,
-  config: OConfig | undefined = getRuntimeConfigSnapshot() ?? undefined,
+  config: AurotroneConfig | undefined = getRuntimeConfigSnapshot() ?? undefined,
 ): void {
   const policy = config?.tools?.gatewayPolicy;
   if (!policy) {
@@ -120,7 +120,7 @@ export function assertGatewayToolActionAllowed(
 
 export function createGatewayToolPolicyAssertion(
   tool: GatewayToolPolicyTarget,
-  config: OConfig | undefined = getRuntimeConfigSnapshot() ?? undefined,
+  config: AurotroneConfig | undefined = getRuntimeConfigSnapshot() ?? undefined,
 ) {
   const policy = config?.tools?.gatewayPolicy;
   return (args: unknown): void => {
@@ -151,7 +151,7 @@ export function createGatewayToolPolicyAssertion(
 
 export function applyGatewayToolPolicy<T extends GatewayToolPolicyTarget>(
   tools: T[],
-  config: OConfig | undefined = getRuntimeConfigSnapshot() ?? undefined,
+  config: AurotroneConfig | undefined = getRuntimeConfigSnapshot() ?? undefined,
   bind: (tool: T, schemaChanged: boolean) => T = (tool) => tool,
 ): T[] {
   const policy = config?.tools?.gatewayPolicy;

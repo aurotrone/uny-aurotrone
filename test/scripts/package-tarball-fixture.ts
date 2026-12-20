@@ -97,7 +97,7 @@ export function withTarball(
     postinstall?: boolean;
   } = {},
 ) {
-  const root = mkdtempSync(join(tmpdir(), "o-package-tarball-test-"));
+  const root = mkdtempSync(join(tmpdir(), "aurotrone-package-tarball-test-"));
   try {
     const includeCodeModeWorker = options.includeCodeModeWorker ?? true;
     const includeCodeModeWorkerInInventory =
@@ -106,7 +106,7 @@ export function withTarball(
       options.includeControlUi === false
         ? {}
         : {
-            "dist/control-ui/index.html": "<!doctype html><o-app></o-app>",
+            "dist/control-ui/index.html": "<!doctype html><aurotrone-app></aurotrone-app>",
             "dist/control-ui/assets/app.js": "console.log('ok');\n",
           };
     const declaredFiles = Array.isArray(options.packageJson?.files)
@@ -188,7 +188,7 @@ export function withTarball(
     const packageName = options.packageJson?.name ?? "aurotrone";
     const tarball = options.pack
       ? join(root, `${packageName.replace(/^@/u, "").replaceAll("/", "-")}-${version}.tgz`)
-      : join(root, process.platform === "win32" ? "o.tgz" : "aurotrone:local.tgz");
+      : join(root, process.platform === "win32" ? "aurotrone.tgz" : "aurotrone:local.tgz");
     const packRunner =
       options.pack === "pnpm"
         ? {

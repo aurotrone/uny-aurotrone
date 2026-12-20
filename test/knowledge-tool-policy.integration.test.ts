@@ -12,7 +12,7 @@ import {
   makeCall,
   user,
 } from "../packages/agent-core/src/agent-loop.test-support.js";
-import { createOReadTool } from "../src/agents/agent-tools.read.js";
+import { createAurotroneReadTool } from "../src/agents/agent-tools.read.js";
 import { resolveTurnToolSurface } from "../src/agents/agent-tools.turn-authority.js";
 import { testing as cliBackends } from "../src/agents/cli-backends.test-support.js";
 import {
@@ -36,8 +36,8 @@ import { admissionFixture } from "../src/agents/harness/host-capability.shard.te
 import { createAgentHarnessPromptToolPolicy } from "../src/agents/harness/prompt-tool-policy.js";
 import { createPreparedAgentHarnessToolSurfaceRuntime } from "../src/agents/harness/tool-surface-runtime.js";
 import { MemoryScribeWork, wrapReadSourceCapture } from "../src/agents/knowledge-memory-scribe.js";
-import * as pluginTools from "../src/agents/o-plugin-tools.js";
-import * as toolFactory from "../src/agents/o-tools.js";
+import * as pluginTools from "../src/agents/aurotrone-plugin-tools.js";
+import * as toolFactory from "../src/agents/aurotrone-tools.js";
 import { holdParticipationTool } from "../src/agents/participation-access-hold.js";
 import { requestParticipationToolAccess } from "../src/agents/participation-access-request.js";
 import { createSandboxFsBridge } from "../src/agents/sandbox/fs-bridge.js";
@@ -58,7 +58,7 @@ import {
 import { prepareAgentToolSurfacePresentation } from "../src/agents/tool-surface-model-plan.js";
 import { selectAlwaysLoadedPluginToolNames } from "../src/agents/tool-surface-plan.js";
 import * as inProcessGateway from "../src/agents/tools/in-process-gateway.js";
-import type { OConfig } from "../src/config/config.js";
+import type { AurotroneConfig } from "../src/config/config.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -71,7 +71,7 @@ import * as mcp from "../src/gateway/mcp-http-request.test-support.js";
 import { closeMcpLoopbackServer, ensureMcpLoopbackServer } from "../src/gateway/mcp-http.js";
 import { readMcpPayload } from "../src/gateway/mcp-http.test-support.js";
 import { createPluginStateRuntimeStores } from "../src/plugin-state/plugin-state-store.js";
-import { loadOPlugins } from "../src/plugins/loader.js";
+import { loadAurotronePlugins } from "../src/plugins/loader.js";
 import { resolveMemoryAudienceFromEntry } from "../src/plugins/memory-audience.js";
 import { resetPluginRuntimeStateForTest } from "../src/plugins/runtime.js";
 import { shareVitestModuleGraphWithBundledPlugin } from "../src/plugins/test-helpers/vitest-plugin-host-graph.js";
@@ -676,7 +676,7 @@ it("keeps a completion authored alongside the last page pending until a later re
   );
   await f.tool(progress, { operation: "check" });
   const read = wrapReadSourceCapture(
-    createOReadTool(createReadTool(workspace), { cwd: workspace }),
+    createAurotroneReadTool(createReadTool(workspace), { cwd: workspace }),
     workspace,
     (readPage) => work.observe({ completed: [], readPage }),
   );
@@ -839,7 +839,7 @@ it.each([false, true])(
     const file = { path: note, sha256: createHash("sha256").update(source).digest("hex") };
     await mkdir(path.join(guest, "memory"), { recursive: true });
     await writeFile(path.join(guest, note), source);
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: { workspace, sandbox: { mode: "all" } },
         entries: {
@@ -862,7 +862,7 @@ it.each([false, true])(
       resetPluginRuntimeStateForTest();
       restore();
     });
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       config: cfg,
       workspaceDir: workspace,
       onlyPluginIds: ["knowledge"],
@@ -1078,9 +1078,9 @@ it.each([history, revision, undefined])(
       ],
     });
     onTestFinished(() => cliBackends.resetDepsForTest());
-    const buildTools = toolFactory.createOToolsAsync;
+    const buildTools = toolFactory.createAurotroneToolsAsync;
     const catalog = vi
-      .spyOn(toolFactory, "createOToolsAsync")
+      .spyOn(toolFactory, "createAurotroneToolsAsync")
       .mockImplementation(async (...args) => [
         ...(await buildTools(...args)).filter((tool) => tool.name === "sessions_spawn"),
         ...tools.filter((tool) => tool.name === history),
@@ -1134,7 +1134,7 @@ it.each([history, revision, undefined])(
     expectDefined(
       captureCliMcpStartup(
         ordinary,
-        names.map((name) => "mcp__o__" + name),
+        names.map((name) => "mcp__aurotrone__" + name),
         native,
       ),
       "observed startup",
@@ -1175,7 +1175,7 @@ it.each([history, revision, undefined])(
     onTestFinished(async () => {
       await resumed.preparedBackend.cleanup?.();
     });
-    expect(resumed.params.cliToolAvailability).toEqual({ native: [], Aurotrone: names });
+    expect(resumed.params.cliToolAvailability).toEqual({ native: [], openAuro: names });
     expect(resumed.reusableCliSession).toMatchObject({ sessionId: native });
     for (const turn of [ordinary, resumed]) {
       const grant = expectDefined(turn.preparedBackend.mcpClientGrantCapture, "MCP grant");
@@ -1365,7 +1365,7 @@ it("persists observed listing activity through the plugin-harness tool surface",
             };
     });
   const pluginResolve = vi
-    .spyOn(pluginTools, "resolveOPluginToolsForOptionsAsync")
+    .spyOn(pluginTools, "resolveAurotronePluginToolsForOptionsAsync")
     .mockImplementation(async ({ options }) => {
       f.context.toolBindings = options?.toolBindings;
       return f.registeredTools();

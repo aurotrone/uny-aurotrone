@@ -1,16 +1,16 @@
 import type { Message } from "grammy/types";
-import { resolveDefaultModelForAgent } from "o/plugin-sdk/agent-runtime";
-import { formatMediaPlaceholderText } from "o/plugin-sdk/channel-inbound";
-import { resolveStoredModelOverrideAsync } from "o/plugin-sdk/command-auth-native";
-import type { OConfig, TelegramAccountConfig } from "o/plugin-sdk/config-contracts";
-import { resolvePromptHistoryLimit } from "o/plugin-sdk/number-runtime";
+import { resolveDefaultModelForAgent } from "aurotrone/plugin-sdk/agent-runtime";
+import { formatMediaPlaceholderText } from "aurotrone/plugin-sdk/channel-inbound";
+import { resolveStoredModelOverrideAsync } from "aurotrone/plugin-sdk/command-auth-native";
+import type { AurotroneConfig, TelegramAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolvePromptHistoryLimit } from "aurotrone/plugin-sdk/number-runtime";
 import {
   getSessionEntryAsync,
   readAmbientTranscriptWatermarkAsync,
   resolveAmbientTranscriptWatermarkKey,
   resolveStorePath,
-} from "o/plugin-sdk/session-store-runtime";
-import { asFiniteNumber } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { asFiniteNumber } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { RegisterTelegramHandlerParams } from "./bot-handlers.types.js";
 import type { TelegramMediaRef } from "./bot-message-context.js";
 import type {
@@ -63,7 +63,7 @@ export type ResolveTelegramSessionStateParams = {
   threadSpec: TelegramThreadSpec;
   botHasTopicsEnabled?: boolean;
   senderId?: string | number;
-  runtimeCfg: OConfig;
+  runtimeCfg: AurotroneConfig;
 };
 
 export type ResolvePromptContextAmbientWatermarkParams = {
@@ -371,7 +371,7 @@ export function createTelegramMessageContextRuntime({
     ctx: TelegramContext,
     msg: Message,
     replyChainNodes: TelegramCachedMessageNode[],
-    runtimeCfg: OConfig,
+    runtimeCfg: AurotroneConfig,
     runtimeTelegramCfg: TelegramAccountConfig,
     options?: TelegramMessageContextOptions,
     mediaByMessageId?: ReadonlyMap<string, TelegramMediaRef>,

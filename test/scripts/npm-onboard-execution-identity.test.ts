@@ -54,7 +54,7 @@ function projection({
 }
 
 it("does not initialize missing audit state during inspection", () => {
-  const state = tempDirs.make("o-package-audit-empty-");
+  const state = tempDirs.make("aurotrone-package-audit-empty-");
   expect(readIdentityRows(state)).toEqual([]);
   expect(readdirSync(state)).toEqual([]);
 });
@@ -82,14 +82,14 @@ it.each(["export", "storage"])("rejects a private canary in %s", (where) => {
 });
 
 it("rejects identity replacement and duplicate rows after the Gateway restart", () => {
-  const home = tempDirs.make("o-package-audit-restart-");
-  const stateDir = path.join(home, ".o");
+  const home = tempDirs.make("aurotrone-package-audit-restart-");
+  const stateDir = path.join(home, ".aurotrone");
   mkdirSync(path.join(stateDir, "state"), { recursive: true });
-  writeFileSync(path.join(stateDir, "o.json"), "{}");
+  writeFileSync(path.join(stateDir, "aurotrone.json"), "{}");
   const beforePath = path.join(home, "before.json");
   const afterPath = path.join(home, "after.json");
   const before = projection();
-  using db = new DatabaseSync(path.join(stateDir, "state/o.sqlite"));
+  using db = new DatabaseSync(path.join(stateDir, "state/aurotrone.sqlite"));
   const verify = () =>
     spawnSync(process.execPath, [helper, "verify", afterPath, beforePath], {
       encoding: "utf8",
@@ -98,7 +98,7 @@ it("rejects identity replacement and duplicate rows after the Gateway restart", 
         AUROTRONE_HOME: home,
         AUROTRONE_TEST_STATE_HOME: home,
         AUROTRONE_STATE_DIR: stateDir,
-        AUROTRONE_CONFIG_PATH: path.join(stateDir, "o.json"),
+        AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
       },
     });
   db.exec("CREATE TABLE execution_identity_contexts (context_json TEXT NOT NULL)");

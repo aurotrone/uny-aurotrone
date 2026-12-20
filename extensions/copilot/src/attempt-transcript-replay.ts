@@ -1,4 +1,4 @@
-import type { AgentMessage } from "o/plugin-sdk/agent-harness-runtime";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import type { AttemptParamsLike } from "./attempt-types.js";
 
 type TranscriptRecorder = NonNullable<AttemptParamsLike["userTurnTranscriptRecorder"]>;

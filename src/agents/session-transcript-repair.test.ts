@@ -1,6 +1,6 @@
 import type { Context } from "@aurotrone/llm-core";
 import { DEFAULT_MISSING_TOOL_RESULT_TEXT } from "@aurotrone/llm-core/types";
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as pairing from "../../packages/agent-core/src/harness/session/tool-result-pairing.js";
 import {
@@ -345,7 +345,7 @@ describe("repairToolUseResultPairing prefers real result over synthetic error", 
   function makeSyntheticResult(toolCallId: string) {
     return {
       ...textToolResult(toolCallId, "read", DEFAULT_MISSING_TOOL_RESULT_TEXT, { isError: true }),
-      details: { oSyntheticMissingToolResult: true },
+      details: { aurotroneSyntheticMissingToolResult: true },
     };
   }
 
@@ -601,7 +601,7 @@ describe("stripToolResultDetails", () => {
       user("hello"),
       {
         ...makeMissingToolResult({ toolCallId: "missing", toolName: "read" }),
-        details: { internal: true, oSyntheticMissingToolResult: true },
+        details: { internal: true, aurotroneSyntheticMissingToolResult: true },
       },
     ]);
 
@@ -613,7 +613,7 @@ describe("stripToolResultDetails", () => {
     expect(Object.hasOwn(out[1] ?? {}, "details")).toBe(true);
     expect((out[1] ?? {}).role).toBe("assistant");
     expect((out[2] ?? {}).role).toBe("user");
-    expect(out[3]?.details).toEqual({ oSyntheticMissingToolResult: true });
+    expect(out[3]?.details).toEqual({ aurotroneSyntheticMissingToolResult: true });
     expect(stripToolResultDetails(out)).toBe(out);
   });
 });

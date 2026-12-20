@@ -2,14 +2,14 @@ import {
   resolveNonNegativeIntegerOption,
   resolveOptionalIntegerOption,
 } from "@aurotrone/normalization-core/number-coercion";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { toErrorObject } from "../infra/errors.js";
 import { runWithGatewayIndependentRootWorkContinuation } from "../process/gateway-work-admission.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import type { FollowupQueueDisposition } from "./get-reply-options.types.js";
 
 export function resolveInboundDebounceMs(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   overrideMs?: number;
 }): number {

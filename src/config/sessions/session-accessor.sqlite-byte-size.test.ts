@@ -4,9 +4,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { clearNodeSqliteKyselyCacheForDatabase } from "../../infra/kysely-sync.js";
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { captureRuntimeConfigAsyncReader } from "../io.js";
 import {
   loadTranscriptEventsSync as loadEvents,
@@ -75,7 +75,7 @@ function countMetadata(
   ...terms: string[]
 ) {
   return trackSqliteStatementExecutions(
-    requireNativeSqliteDatabase(openOAgentDatabase(scope).db),
+    requireNativeSqliteDatabase(openAurotroneAgentDatabase(scope).db),
     ["metadata"],
     (sql) =>
       [...terms, "serialized_bytes"].every((term) => sql.includes(term)) ? "metadata" : null,
@@ -100,7 +100,7 @@ const readers: Array<
 async function withByteSizeScope(
   run: (scope: SessionTranscriptRuntimeScope & { agentId: string }) => Promise<void>,
 ) {
-  await withOTestState({ label: "transcript-byte-size" }, async (state) => {
+  await withAurotroneTestState({ label: "transcript-byte-size" }, async (state) => {
     await captureRuntimeConfigAsyncReader()();
     await run({
       agentId: "main",
@@ -127,7 +127,7 @@ it.each(readers)("sizes %s without reading transcript overflow payloads", async 
       ],
       touchSessionEntry: false,
     });
-    const db = requireNativeSqliteDatabase(openOAgentDatabase(scope).db);
+    const db = requireNativeSqliteDatabase(openAurotroneAgentDatabase(scope).db);
     const table = db
       .prepare(
         "SELECT rootpage FROM sqlite_schema WHERE name = 'transcript_events' AND type = 'table'",
@@ -264,7 +264,7 @@ it("admits compressed transcript bytes before decoding and preserves canonical s
       messageEvent("small", "large", "done", "assistant"),
     ];
     await replaceTranscriptEvents(scope, events);
-    const database = openOAgentDatabase(scope);
+    const database = openAurotroneAgentDatabase(scope);
     const compressed = database.db
       .prepare("SELECT seq FROM transcript_events WHERE session_id = ? AND event_zstd IS NOT NULL")
       .get(scope.sessionId);

@@ -1,10 +1,10 @@
 import path from "node:path";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
 import {
   loadSqliteTrajectoryRuntimeEvents,
   type SqliteTrajectoryRuntimeEventForTest,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { readRawQaSessionStore } from "./suite-runtime-agent-session.js";
 import type { QaSuiteRuntimeEnv } from "./suite-runtime-types.js";
 
@@ -17,7 +17,7 @@ export function needsSearchEvidence(
   return (
     env.runtimeId === "codex" &&
     env.runtimeSelection === "configured" &&
-    capabilityLayer === "o-dynamic-searchable"
+    capabilityLayer === "aurotrone-dynamic-searchable"
   );
 }
 

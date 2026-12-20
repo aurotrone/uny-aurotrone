@@ -13,11 +13,11 @@ import { createNestedToolActivity } from "../../../sessions/nested-tool-activity
 import type { UserTurnInput } from "../../../sessions/user-turn-input.types.js";
 import { createUserTurnTranscriptRecorder } from "../../../sessions/user-turn-transcript.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../../../state/o-agent-db.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { createAgentRunRestartAbortError } from "../../run-termination.js";
 import { guardSessionManager } from "../../session-tool-result-guard-wrapper.js";
 import {
@@ -87,7 +87,7 @@ async function appendCompletedToolWork(
     isError: false,
     timestamp: 4,
   });
-  await original.appendCustomEntryAsync("o.cache-ttl", { timestamp: 4 });
+  await original.appendCustomEntryAsync("aurotrone.cache-ttl", { timestamp: 4 });
 }
 
 async function appendOversizedCacheSnapshot(manager: SessionManager) {
@@ -130,7 +130,7 @@ export async function withInterruptedTurn(
     provenance?: UserTurnInput["provenance"];
   } = {},
 ) {
-  await withOTestState({ label: "interrupted-keyed-replay" }, async (state) => {
+  await withAurotroneTestState({ label: "interrupted-keyed-replay" }, async (state) => {
     const sessionId = "interrupted-keyed-replay";
     const runId = options.runId ?? sessionId;
     const agentId = options.sharedStore ? "ops" : "main";
@@ -140,10 +140,10 @@ export async function withInterruptedTurn(
       sessionKey: `agent:${agentId}:${sessionId}`,
       storePath: options.sharedStore
         ? state.statePath("shared.sqlite")
-        : path.join(state.agentDir("main"), "o-agent.sqlite"),
+        : path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
     };
     if (options.sharedStore) {
-      openOAgentDatabase({ agentId: "main", path: target.storePath, env: state.env });
+      openAurotroneAgentDatabase({ agentId: "main", path: target.storePath, env: state.env });
     }
     await upsertSessionEntryCore(target, {
       sessionId: target.sessionId,
@@ -208,7 +208,7 @@ export async function withInterruptedTurn(
       await appendOversizedCacheSnapshot(original);
     }
     if (options.compactedInput) {
-      const firstKeptEntryId = await original.appendCustomEntryAsync("o.cache-ttl", {
+      const firstKeptEntryId = await original.appendCustomEntryAsync("aurotrone.cache-ttl", {
         timestamp: 2,
       });
       await original.appendCompactionAsync(
@@ -260,8 +260,8 @@ export async function withInterruptedTurn(
     }
     previous.releasePendingInput!();
     rotateAgentEventLifecycleGeneration();
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
     const recorder = makeRecorder(true);
     await recorder.stageApproved!({ runId, assertCurrent: () => {} });
     if (options.admittedReceipt) {

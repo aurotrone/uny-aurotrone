@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { runWithLocalStateOwner } from "../cli/local-state-owner.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { resolveStateClientCredentialEnvironment } from "../infra/client-credential-paths.js";
 import { readClientCredentialFileIdentity } from "../infra/client-credential-receipt.js";
 import { capturePortClientCredentialBinding } from "../infra/client-credential-restore.js";
@@ -53,7 +53,7 @@ export async function withDatabasePortStateOwner<T>(
   run: () => Promise<T>,
 ) {
   const config = (await readDatabasePortConfigSnapshot(ctx)).snapshot.config;
-  const shared = path.join(ctx.stateDir, "state", "o.sqlite");
+  const shared = path.join(ctx.stateDir, "state", "aurotrone.sqlite");
   const engine = fs.existsSync(shared)
     ? readBackupEngine(shared).engine
     : resolveDatabaseFamilyEngines(config).state;
@@ -76,7 +76,7 @@ export async function withDatabasePortStateOwner<T>(
 
 export async function selectDatabasePortEngine(
   ctx: Context,
-  config: OConfig,
+  config: AurotroneConfig,
   engine: DatabaseEngineId | undefined,
 ) {
   const effectiveEngines = { ...resolveDatabaseFamilyEngines(config), state: engine ?? "sqlite" };
@@ -91,9 +91,9 @@ export async function selectDatabasePortEngine(
 }
 
 export async function closeDatabasePortState(ctx: Context) {
-  const { closeOStateDatabaseByPathAsync } =
-    await import("../state/o-state-db-cache.js");
-  await closeOStateDatabaseByPathAsync(path.join(ctx.stateDir, "state", "o.sqlite"));
+  const { closeAurotroneStateDatabaseByPathAsync } =
+    await import("../state/aurotrone-state-db-cache.js");
+  await closeAurotroneStateDatabaseByPathAsync(path.join(ctx.stateDir, "state", "aurotrone.sqlite"));
 }
 
 export async function prepareSharedStatePortSource(
@@ -102,16 +102,16 @@ export async function prepareSharedStatePortSource(
   to: DatabaseEngineId,
   dryRun?: boolean,
 ) {
-  const shared = path.join(ctx.stateDir, "state", "o.sqlite");
+  const shared = path.join(ctx.stateDir, "state", "aurotrone.sqlite");
   if (dryRun || from !== "sqlite" || to !== "postgres" || fs.existsSync(shared)) {
     return undefined;
   }
-  const { captureOStateWorkerContext } =
-    await import("../state/o-state-worker-context.js");
-  const { runOStateWorkerOperation } =
-    await import("../state/o-state-worker-store.js");
-  await runOStateWorkerOperation(
-    captureOStateWorkerContext({ env: ctx.env }),
+  const { captureAurotroneStateWorkerContext } =
+    await import("../state/aurotrone-state-worker-context.js");
+  const { runAurotroneStateWorkerOperation } =
+    await import("../state/aurotrone-state-worker-store.js");
+  await runAurotroneStateWorkerOperation(
+    captureAurotroneStateWorkerContext({ env: ctx.env }),
     async () => {},
     { assertCurrent: ctx.assertCurrent },
   );

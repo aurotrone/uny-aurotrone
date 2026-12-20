@@ -35,7 +35,7 @@ import {
   createRosterRefreshContext,
   resetAppHostTestGlobals,
 } from "./app-host.test-support.ts";
-import { OShell, ShellOwner } from "./app-host.tsx";
+import { AurotroneShell, ShellOwner } from "./app-host.tsx";
 import { SHELL_COMPONENT_TAGS } from "./app-shell-components.ts";
 import { ShellGatewayOwner, type ShellGatewayHost } from "./app-shell-gateway.ts";
 import type { ShellNavigationOwner } from "./app-shell-navigation.ts";
@@ -64,7 +64,7 @@ vi.mock("../components/command-palette.tsx", () => ({
   CommandPalette: (
     props: Parameters<(typeof import("../components/command-palette.tsx"))["CommandPalette"]>[0],
   ) => {
-    const element = Object.assign(document.createElement("o-command-palette"), {
+    const element = Object.assign(document.createElement("aurotrone-command-palette"), {
       isOpen: false,
       openPalette: vi.fn(),
       togglePalette: vi.fn(),
@@ -176,7 +176,7 @@ describe("Aurotrone shell context lifecycle", () => {
     shell.runtime = runtime;
     document.body.append(shell.element);
     const view = mountShellView(shell);
-    let modal: HTMLElementTagNameMap["o-modal-dialog"] | undefined;
+    let modal: HTMLElementTagNameMap["aurotrone-modal-dialog"] | undefined;
     try {
       await settleShell(shell);
       expect(shell.routeState).toEqual({});
@@ -191,7 +191,7 @@ describe("Aurotrone shell context lifecycle", () => {
       shell.shellElement!.append(trigger);
       shell.toggleNavigationSurface(trigger);
       await settleShell(shell);
-      const toast = shell.toastElement as HTMLElementTagNameMap["o-toast-host"];
+      const toast = shell.toastElement as HTMLElementTagNameMap["aurotrone-toast-host"];
       expect(toast.parentElement).toBe(shell.navDrawerElement);
       expect(showToast({ severity: undefined, message: "Drawer result", durationMs: 60_000 })).toBe(
         true,
@@ -200,7 +200,7 @@ describe("Aurotrone shell context lifecycle", () => {
       await vi.dynamicImportSettled();
       flush();
 
-      modal = document.createElement("o-modal-dialog");
+      modal = document.createElement("aurotrone-modal-dialog");
       document.body.append(modal);
       await modal.updateComplete;
       expect(showToast({ severity: undefined, message: "Modal result", durationMs: 60_000 })).toBe(
@@ -247,7 +247,7 @@ describe("Aurotrone shell context lifecycle", () => {
     let view: ReturnType<typeof render> | undefined;
     try {
       view = render(() =>
-        createComponent(OShell, {
+        createComponent(AurotroneShell, {
           get runtime() {
             return runtime();
           },
@@ -582,7 +582,7 @@ describe("Aurotrone shell keyboard shortcuts", () => {
     expect(shouldMerge({ routeId: "sessions" })).toBe(false);
     expect(shouldMerge({ onboarding: true })).toBe(false);
 
-    document.documentElement.classList.add("o-native-nav");
+    document.documentElement.classList.add("aurotrone-native-nav");
     expect(shouldMerge()).toBe(false);
   });
 

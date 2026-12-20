@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 it("warms stopped Chrome on the first address edit without sending the draft", async () => {
-  const panel = document.createElement("o-browser-panel");
+  const panel = document.createElement("aurotrone-browser-panel");
   panel.available = panel.embedded = panel.presented = true;
   const writes: unknown[] = [];
   panel.client = createBrowserClient(async (request) => {
@@ -48,7 +48,7 @@ it.each(["success", "failure"] as const)(
     const requested = createDeferred();
     let starts = 0;
     let running = false;
-    const panel = document.createElement("o-browser-panel");
+    const panel = document.createElement("aurotrone-browser-panel");
     panel.available = true;
     panel.embedded = true;
     panel.presented = true;

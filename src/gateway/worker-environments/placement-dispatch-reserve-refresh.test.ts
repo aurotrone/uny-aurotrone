@@ -5,8 +5,8 @@ import { createDeferred } from "../../../test/helpers/promise.js";
 import { requireGit } from "../../agents/worktrees/git.js";
 import { NodeWorkerPreparedWorkspaceRuntime } from "../../node-host/node-worker-prepared-workspace.js";
 import type { WorkerProvider } from "../../plugins/types.js";
-import { closeOStateDatabaseByPathAsync } from "../../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { sessionLog } from "../session-log.js";
 import { FEATURES, preparedHarness } from "./placement-dispatch-prepared.test-support.js";
 import { createWorkerPreparationIdentity } from "./preparation-identity.js";
@@ -41,7 +41,7 @@ const identityFor = (
       enabledPluginIds: [],
       workerBundleHash: support.BUNDLE_HASH,
       workerArchiveSha256: "b".repeat(64),
-      oVersion: support.BOOTSTRAP_RECEIPT.oVersion,
+      aurotroneVersion: support.BOOTSTRAP_RECEIPT.aurotroneVersion,
       protocolFeatures: FEATURES,
     },
     ...overrides,
@@ -69,7 +69,7 @@ async function refreshFixture(failRefresh = false, inspect?: WorkerProvider["ins
   };
   const runtime = new NodeWorkerPreparedWorkspaceRuntime(source.home, { env }, new Map(), true);
   onTestFinished(async () => {
-    await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(env));
+    await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
   });
   const provision = vi.fn<WorkerProvider["provision"]>(async () => {
     throw new Error("Unexpected new lease during reserve adoption");

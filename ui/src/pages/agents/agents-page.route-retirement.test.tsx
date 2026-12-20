@@ -71,7 +71,7 @@ function mountAgentsRoute(
   ));
   function expectDestination() {
     expect(mounted.getByText("Destination body", { exact: true })).toBeTruthy();
-    expect(mounted.container.querySelector("o-agents-page")).toBeNull();
+    expect(mounted.container.querySelector("aurotrone-agents-page")).toBeNull();
   }
   return {
     mounted,
@@ -79,7 +79,7 @@ function mountAgentsRoute(
     async leave() {
       mounted.getByRole("button", { name: "Leave Agents" }).click();
       await waitForSolid(() => mounted.getByText("Destination body", { exact: true }));
-      expect(mounted.container.querySelector("o-agents-page")).toBeNull();
+      expect(mounted.container.querySelector("aurotrone-agents-page")).toBeNull();
     },
     expectDestination,
     dispose() {
@@ -431,7 +431,7 @@ it("keeps the Skills filter reactive across clearing and retained panel/agent ro
   };
   try {
     await waitForSolid(() => expect(titles().toSorted()).toEqual(["Main other", "Main shared"]));
-    const retainedPage = mounted.container.querySelector("o-agents-page");
+    const retainedPage = mounted.container.querySelector("aurotrone-agents-page");
     const initialFilter = filter();
     enter("shared");
     await waitForSolid(() => expect(titles()).toEqual(["Main shared"]));
@@ -457,7 +457,7 @@ it("keeps the Skills filter reactive across clearing and retained panel/agent ro
     goTo("main", "skills");
     await waitForSolid(() => expect(titles()).toEqual(["Main shared"]));
     expect(filter().value).toBe("shared");
-    expect(mounted.container.querySelector("o-agents-page")).toBe(retainedPage);
+    expect(mounted.container.querySelector("aurotrone-agents-page")).toBe(retainedPage);
   } finally {
     mounted.unmount();
   }

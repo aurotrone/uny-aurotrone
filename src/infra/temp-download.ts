@@ -5,11 +5,11 @@ import {
 } from "@aurotrone/fs-safe/advanced";
 import { tempWorkspace } from "@aurotrone/fs-safe/temp";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import { resolvePreferredOTmpDir } from "./tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
 
 const logger = createSubsystemLogger("infra:temp-download");
 
-export { resolvePreferredOTmpDir } from "./tmp-o-dir.js";
+export { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
 export { sanitizeTempFileName };
 
 type TempDownloadTarget = {
@@ -21,7 +21,7 @@ type TempDownloadTarget = {
 };
 
 function resolveTempRoot(tmpDir?: string): string {
-  return tmpDir ?? resolvePreferredOTmpDir();
+  return tmpDir ?? resolvePreferredAurotroneTmpDir();
 }
 
 export function buildRandomTempFilePath(params: {

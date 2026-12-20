@@ -3,22 +3,22 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import {
   loadSqliteVecExtension,
-  openOAgentDatabaseReadOnly,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+  openAurotroneAgentDatabaseReadOnly,
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
-  captureOAgentDatabaseExecution,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
+  captureAurotroneAgentDatabaseExecution,
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
   tableExists,
-} from "o/plugin-sdk/sqlite-runtime";
+} from "aurotrone/plugin-sdk/sqlite-runtime";
 import {
   requireNativeSqliteDatabase,
   observeHostDataSql,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import {
   openNodeSqliteDatabase,
   readSqliteDatabaseWriteTokenForPath,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { describe, expect, it } from "vitest";
 import { runInMemoryTestBackgroundContext } from "./background-context.test-support.js";
 import { createManagerIndexFixture } from "./manager-index.test-support.js";
@@ -49,8 +49,8 @@ describe("memory index schema admission", () => {
   });
 
   it("reports an uninitialized status without creating agent or registry databases", async () => {
-    const agentPath = resolveOAgentSqlitePath(main);
-    const statePath = path.join(fixture.paths.stateDir, "state", "o.sqlite");
+    const agentPath = resolveAurotroneAgentSqlitePath(main);
+    const statePath = path.join(fixture.paths.stateDir, "state", "aurotrone.sqlite");
     using observed = observeSql((sql) => statusRead.test(sql));
     const result = await getMemorySearchManager({
       runInBackgroundContext: runInMemoryTestBackgroundContext,
@@ -98,14 +98,14 @@ describe("memory index schema admission", () => {
       sources: ["memory", "sessions"],
       sessionMemory: true,
     });
-    const agentPath = resolveOAgentSqlitePath(main);
+    const agentPath = resolveAurotroneAgentSqlitePath(main);
     await expect(fs.access(agentPath)).rejects.toThrow("ENOENT");
     await fs.mkdir(path.dirname(agentPath), { recursive: true });
     const canonicalPath = path.join(
       await fs.realpath(path.dirname(agentPath)),
       path.basename(agentPath),
     );
-    const creator = captureOAgentDatabaseExecution(main, {
+    const creator = captureAurotroneAgentDatabaseExecution(main, {
       expectedCreationIdentity: { key: `path:${canonicalPath}`, canonicalPath },
     });
     try {
@@ -133,7 +133,7 @@ describe("memory index schema admission", () => {
         provider: vectorEnabled ? "openai" : "none",
         vectorEnabled,
       });
-      openOAgentDatabase(main);
+      openAurotroneAgentDatabase(main);
       let publishedAdmitted = false;
       using observed = observeSql((sql) =>
         publishedAdmitted
@@ -156,21 +156,21 @@ describe("memory index schema admission", () => {
       ]);
       expect.soft(schemaSql, "search after vector publication").toEqual([]);
       if (vectorEnabled) {
-        const { db } = openOAgentDatabase(main);
+        const { db } = openAurotroneAgentDatabase(main);
         expect(tableExists(db, vectorTable)).toBe(true);
       }
     },
   );
 
   it("retains admission when the publication owner creates vectors on an admitted agent", async () => {
-    const database = openOAgentDatabase(main);
-    const quarantinePath = path.join(fixture.paths.stateDir, "state", "o-quarantine.sqlite");
+    const database = openAurotroneAgentDatabase(main);
+    const quarantinePath = path.join(fixture.paths.stateDir, "state", "aurotrone-quarantine.sqlite");
     expect(readSqliteDatabaseWriteTokenForPath(quarantinePath)).toBeDefined();
     using quarantine = openNodeSqliteDatabase(quarantinePath, { readOnly: true });
     expect(quarantine.isOpen).toBe(true);
     const loaded = await loadSqliteVecExtension({ db: requireNativeSqliteDatabase(database.db) });
     expect(loaded.ok, loaded.error).toBe(true);
-    const reader = openOAgentDatabaseReadOnly(main, { allowExtension: true });
+    const reader = openAurotroneAgentDatabaseReadOnly(main, { allowExtension: true });
     assert(reader.found, "Expected an admitted reader");
     const readerDb = reader.database.db;
     const backend = bindSqliteWorkerBackend(
@@ -204,7 +204,7 @@ describe("memory index schema admission", () => {
       using observed = observeSql((sql) => schemaRead.test(sql));
       expect(tableExists(readerDb, vectorTable)).toBe(true);
       database.db.close();
-      expect(tableExists(openOAgentDatabase(main).db, vectorTable)).toBe(true);
+      expect(tableExists(openAurotroneAgentDatabase(main).db, vectorTable)).toBe(true);
       expect(observed.queries).toEqual([]);
       expect(readerDb.prepare(`SELECT count(*) AS count FROM ${vectorTable}`).get()).toEqual({
         count: 0,
@@ -219,7 +219,7 @@ describe("memory index schema admission", () => {
     const cfg = fixture.createConfig({ provider: "none", vectorEnabled: false });
     const manager = await fixture.getFreshManager(cfg, "cli");
     await manager.close();
-    const { db } = openOAgentDatabase(main);
+    const { db } = openAurotroneAgentDatabase(main);
     db.exec("ALTER TABLE memory_index_sources ADD COLUMN unexpected TEXT");
     const result = await getMemorySearchManager({
       runInBackgroundContext: runInMemoryTestBackgroundContext,

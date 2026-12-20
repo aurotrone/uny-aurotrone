@@ -1,5 +1,5 @@
-import type { BrowserProfileConfig } from "o/plugin-sdk/config-contracts";
-import { isLoopbackHost } from "o/plugin-sdk/ssrf-runtime";
+import type { BrowserProfileConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { isLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { BROWSER_ACT_KIND_FACTS, isActKind } from "../act-kinds.js";
 import { DEFAULT_AUROTRONE_BROWSER_COLOR } from "../constants.js";
 import type { ResolvedBrowserProfile } from "../profile.types.js";

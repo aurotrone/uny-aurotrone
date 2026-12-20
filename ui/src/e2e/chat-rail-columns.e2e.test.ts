@@ -38,7 +38,7 @@ function withPage(run: (page: Page) => Promise<void>, options: BrowserContextOpt
 }
 
 const sessionKey = "agent:main:rail-tabs";
-const workspaceRoot = "/workspace/o";
+const workspaceRoot = "/workspace/aurotrone";
 const fileRows = [
   ["modified", "chat-pane-render.ts", "ui/src/pages/chat/chat-pane-render.ts"],
   ["read", "sidebar.css", "ui/src/styles/chat/sidebar.css"],
@@ -146,7 +146,7 @@ async function seedSettings(page: Page, themeMode: "light" | "dark", dock?: "bot
       localStorage.setItem(key, storedSettings);
       if (storedDock) {
         localStorage.setItem(
-          "o.browser.panel.v1",
+          "aurotrone.browser.panel.v1",
           JSON.stringify({ open: true, dock: "right", height: 420, width: 560 }),
         );
       }

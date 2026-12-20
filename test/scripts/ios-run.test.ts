@@ -5,10 +5,10 @@ import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const bundleId = "ai.ofoundation.app";
+const bundleId = "ai.aurotronefoundation.app";
 
 function fixture() {
-  const root = tempDirs.make("o-ios-run-");
+  const root = tempDirs.make("aurotrone-ios-run-");
   const scripts = path.join(root, "scripts");
   const bin = path.join(root, "bin");
   for (const dir of [scripts, bin, path.join(root, "apps/ios")]) {
@@ -35,7 +35,7 @@ if (["xcodegen", "xcodebuild", "simctl"].includes(name)) log(name + " " + args.j
 if (name === "write-swift-filelist") log(name);
 if (name === "xcodebuild") {
   const option = (flag) => args[args.indexOf(flag) + 1];
-  const app = path.join(option("-derivedDataPath"), "Build/Products", option("-configuration") + "-iphonesimulator/O.app");
+  const app = path.join(option("-derivedDataPath"), "Build/Products", option("-configuration") + "-iphonesimulator/Aurotrone.app");
   mkdirSync(app, { recursive: true });
   writeFileSync(path.join(app, "Info.plist"), '<key>CFBundleIdentifier</key><string>${bundleId}</string>');
 }
@@ -113,7 +113,7 @@ it.each([true, false])("isolates simulator proof secrets with sandbox mode=%s", 
   if (sandbox) {
     expect(log).toContain("AUROTRONE_PUSH_MODE=simulatorSandbox");
     expect(log).toContain(
-      "AUROTRONE_PUSH_RELAY_BASE_URL=https://ios-push-relay-sandbox.o.ai",
+      "AUROTRONE_PUSH_RELAY_BASE_URL=https://ios-push-relay-sandbox.aurotrone.ai",
     );
   }
   expect(log).toContain(`simctl launch iPhone 17 ${bundleId}`);

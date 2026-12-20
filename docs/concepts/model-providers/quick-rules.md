@@ -31,9 +31,9 @@ title: "Quick rules"
 
     - `openai/<model>` selects the standard OpenAI provider and model. The prefix alone never selects Codex.
     - With provider/model runtime policy unset or `auto`, OpenAI may select Codex implicitly only for an exact official HTTPS Platform Responses or ChatGPT Responses route with no authored provider request override. Valid model-scoped Fast-mode controls do not count as authored request params.
-    - Authored Completions adapters, custom endpoints, and routes with authored request behavior stay on O. Plaintext official HTTP endpoints are rejected.
+    - Authored Completions adapters, custom endpoints, and routes with authored request behavior stay on Aurotrone. Plaintext official HTTP endpoints are rejected.
     - legacy Codex model refs are legacy config that doctor rewrites to `openai/<model>`.
-    - Provider/model `agentRuntime.id: "aurotrone"` explicitly keeps an otherwise eligible route on O. `agentRuntime.id: "codex"` requires Codex and refuses execution when the effective route is not Codex-compatible.
+    - Provider/model `agentRuntime.id: "aurotrone"` explicitly keeps an otherwise eligible route on Aurotrone. `agentRuntime.id: "codex"` requires Codex and refuses execution when the effective route is not Codex-compatible.
 
     See [OpenAI implicit agent runtime](/providers/openai/runtimes#implicit-agent-runtime) and [Codex harness](/plugins/codex-harness). If the provider/runtime split is confusing, read [Agent runtimes](/concepts/agent-runtimes) first.
 

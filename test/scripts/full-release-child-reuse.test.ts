@@ -26,7 +26,7 @@ vi.mock("node:timers/promises", async (importOriginal) => ({
     }),
 }));
 
-const REPOSITORY = "o/o";
+const REPOSITORY = "aurotrone/aurotrone";
 const TOOLING = "a".repeat(40);
 const TARGET = "b".repeat(40);
 const PUBLISHER = "Seal full release child evidence / Seal child receipt";
@@ -132,7 +132,7 @@ async function fixture(
       })),
   };
   const receipt = {
-    schema: "o.full-release-child-evidence/v1",
+    schema: "aurotrone.full-release-child-evidence/v1",
     repository: REPOSITORY,
     role,
     targetSha: TARGET,
@@ -335,7 +335,7 @@ describe("independent release child reuse", () => {
       data.jobs[0]!.name = "a synthetic failing test";
       data.jobs[0]!.conclusion = conclusion;
       data.jobs[0]!.steps = [{ name: "Run workload", status: "completed", conclusion }];
-      data.jobs[1]!.name = "o/ci-gate";
+      data.jobs[1]!.name = "aurotrone/ci-gate";
       data.jobs[1]!.conclusion = conclusion;
       data.receipt.workloadConclusion = conclusion;
       data.receipt.jobs = data.receipt.jobs.map((job, index) => ({
@@ -350,7 +350,7 @@ describe("independent release child reuse", () => {
       });
       await data.seal();
       const originalBytes = JSON.stringify(data.receipt);
-      const policy = { schema: "o.release-validation-waivers/v1", waivers: [] as unknown[] };
+      const policy = { schema: "aurotrone.release-validation-waivers/v1", waivers: [] as unknown[] };
       const producerDiff = [
         { filename: "scripts/lib/release-validation-waivers.json", status: "modified" },
       ];
@@ -407,7 +407,7 @@ describe("independent release child reuse", () => {
         ...(conclusion === "failure" ? { step: "Run workload" } : {}),
         reason: "Synthetic operator approval",
       };
-      const gateGrant = { ...grant, jobName: "o/ci-gate", step: undefined };
+      const gateGrant = { ...grant, jobName: "aurotrone/ci-gate", step: undefined };
       policy.waivers.push(grant, gateGrant);
       const request = { ...data.request, workflowSha: nextQ, policyTargetVersion: version };
       const selected = await discoverReusableReleaseChild(request, deps);
@@ -434,7 +434,7 @@ describe("independent release child reuse", () => {
           join(directory, "gh"),
           `#!${testNodeExecPath}
 const fs = require("node:fs");
-const endpoint = process.argv[3].replace("repos/o/o/", "");
+const endpoint = process.argv[3].replace("repos/aurotrone/aurotrone/", "");
 if (endpoint === "actions/artifacts/301/zip") process.stdout.write(fs.readFileSync(__dirname + "/receipt.zip"));
 else {
  const responses = JSON.parse(fs.readFileSync(__dirname + "/responses.json", "utf8"));
@@ -551,7 +551,7 @@ else {
       const checked = succeeds
         ? expect(verification).resolves.toMatchObject({ receipt: { jobs: data.receipt.jobs } })
         : expect(verification).rejects.toMatchObject({
-            message: `normalCi reuse: Full release child evidence API GET repos/o/o/actions/runs/101 failed (HTTP ${status}); reason=unclassified`,
+            message: `normalCi reuse: Full release child evidence API GET repos/aurotrone/aurotrone/actions/runs/101 failed (HTTP ${status}); reason=unclassified`,
           });
       await vi.runAllTimersAsync();
       await checked;
@@ -712,7 +712,7 @@ else {
 
   it("matches GitHub's omitted empty defaults for productPerformance", async () => {
     const inputs = releaseChildDispatchInputs(
-      readFileSync(".github/workflows/o-performance.yml", "utf8"),
+      readFileSync(".github/workflows/aurotrone-performance.yml", "utf8"),
       ["target_ref=" + TARGET, "profile=release", "repeat=3", "publish_reports=false"].flatMap(
         (field) => ["-f", field],
       ),
@@ -737,7 +737,7 @@ else {
 
   it("does not reuse prior performance mode inputs as native QA evidence", async () => {
     const inputs = releaseChildDispatchInputs(
-      readFileSync(".github/workflows/o-performance.yml", "utf8"),
+      readFileSync(".github/workflows/aurotrone-performance.yml", "utf8"),
       [
         "target_ref=" + TARGET,
         "mode=qa-lab",
@@ -1077,9 +1077,9 @@ process.exit(1);
     await expect(
       validateReusableReleaseChild(selection, data.request, transport),
     ).rejects.toMatchObject({
-      message: `normalCi reuse: Full release child evidence API GET repos/o/o/actions/runs/101 failed (HTTP 403); reason=${reason}`,
+      message: `normalCi reuse: Full release child evidence API GET repos/aurotrone/aurotrone/actions/runs/101 failed (HTTP 403); reason=${reason}`,
     });
-    expect(readFileSync(calls, "utf8")).toBe("api repos/o/o/actions/runs/101\n");
+    expect(readFileSync(calls, "utf8")).toBe("api repos/aurotrone/aurotrone/actions/runs/101\n");
   });
 
   it("reads binary archives through configured gh auth and rejects failed transfers", async () => {
@@ -1094,7 +1094,7 @@ process.exit(1);
       gh,
       `#!${testNodeExecPath}
 const fs = require("node:fs");
-if (process.argv.slice(2).join(" ") !== "api repos/o/o/actions/artifacts/301/zip") process.exit(2);
+if (process.argv.slice(2).join(" ") !== "api repos/aurotrone/aurotrone/actions/artifacts/301/zip") process.exit(2);
 process.stdout.write(fs.readFileSync(${JSON.stringify(archivePath)}));
 `,
     );
@@ -1193,7 +1193,7 @@ esac
     options: { waiverOnly?: boolean; failLookup?: boolean } = {},
   ) => {
     const bytes = Buffer.from(
-      JSON.stringify({ schema: "o.release-validation-waivers/v1", waivers: entries }),
+      JSON.stringify({ schema: "aurotrone.release-validation-waivers/v1", waivers: entries }),
     );
     writeFileSync(waivers, bytes);
     writeFileSync(

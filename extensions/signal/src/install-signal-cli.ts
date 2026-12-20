@@ -1,21 +1,21 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { walkDirectory } from "@aurotrone/fs-safe/walk";
-import { extractErrorCode, formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { root as fsRoot } from "o/plugin-sdk/file-access-runtime";
-import { redactToolPayloadText } from "o/plugin-sdk/logging-core";
-import { readProviderJsonObjectResponse } from "o/plugin-sdk/provider-http";
-import { runPluginCommandWithTimeout } from "o/plugin-sdk/run-command";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { CONFIG_DIR, extractArchive, resolveBrewExecutable } from "o/plugin-sdk/setup-tools";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+import { extractErrorCode, formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { root as fsRoot } from "aurotrone/plugin-sdk/file-access-runtime";
+import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
+import { readProviderJsonObjectResponse } from "aurotrone/plugin-sdk/provider-http";
+import { runPluginCommandWithTimeout } from "aurotrone/plugin-sdk/run-command";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { CONFIG_DIR, extractArchive, resolveBrewExecutable } from "aurotrone/plugin-sdk/setup-tools";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { withTempDownloadPath } from "o/plugin-sdk/temp-path";
-import { sliceUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { withTempDownloadPath } from "aurotrone/plugin-sdk/temp-path";
+import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 
 type NamedAsset = {
   name: string;
@@ -251,7 +251,7 @@ export async function installSignalCli(runtime: RuntimeEnv): Promise<SignalInsta
     }
 
     return await withTempDownloadPath(
-      { prefix: "o-signal", fileName: asset.name },
+      { prefix: "aurotrone-signal", fileName: asset.name },
       async (archivePath) => {
         runtime.log(`Downloading signal-cli ${releaseInfo.version} (${asset.name})…`);
         await downloadToFile(asset.browser_download_url, archivePath);

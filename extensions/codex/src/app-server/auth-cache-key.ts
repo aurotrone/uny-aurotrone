@@ -1,9 +1,9 @@
 import fsSync from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import { readSecretFile } from "o/plugin-sdk/secret-file";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { readSecretFile } from "aurotrone/plugin-sdk/secret-file";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexAppServerStartOptions } from "./config-contracts.js";
 import { resolveCodexAppServerSpawnEnv } from "./transport-stdio.js";
 

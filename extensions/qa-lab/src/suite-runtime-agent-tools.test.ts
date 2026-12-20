@@ -40,7 +40,7 @@ import { createTempDirHarness } from "./temp-dir.test-helper.js";
 
 const { cleanup, makeTempDir } = createTempDirHarness();
 
-function callMcp(toolName = "plugin.echo", args = {}, root = "/repo/o") {
+function callMcp(toolName = "plugin.echo", args = {}, root = "/repo/aurotrone") {
   return callPluginToolsMcp({
     env: {
       gateway: { runtimeEnv: { PATH: "/usr/bin" } },

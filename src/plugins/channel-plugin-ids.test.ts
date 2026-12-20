@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { applyPluginAutoEnable } from "../config/plugin-auto-enable.js";
 import { createInstalledPluginIndexFixture } from "./gateway-startup.test-helpers.js";
 import type { PluginManifestRecord, PluginManifestRegistry } from "./manifest-registry.js";
@@ -9,7 +9,7 @@ import { createPluginManifestRecordFixture } from "./plugin-metadata.test-suppor
 
 const listPotentialConfiguredChannelIds = vi.hoisted(() => vi.fn());
 const listExplicitlyDisabledChannelIdsForConfig = vi.hoisted(() =>
-  vi.fn((config: OConfig) => {
+  vi.fn((config: AurotroneConfig) => {
     return Object.entries(config.channels ?? {})
       .filter(([, value]) => {
         return (
@@ -92,7 +92,7 @@ function withManifestLoadPaths(
   return createPluginManifestRecordFixture({
     rootDir: `/tmp/plugins/${plugin.id}`,
     source: `/tmp/plugins/${plugin.id}/index.ts`,
-    manifestPath: `/tmp/plugins/${plugin.id}/o.plugin.json`,
+    manifestPath: `/tmp/plugins/${plugin.id}/aurotrone.plugin.json`,
     ...plugin,
   });
 }
@@ -307,8 +307,8 @@ function useManifestRegistryFixture(
 }
 
 function expectStartupPluginIds(params: {
-  config: OConfig;
-  activationSourceConfig?: OConfig;
+  config: AurotroneConfig;
+  activationSourceConfig?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   workerProviderIds?: readonly string[];
   expected: readonly string[];
@@ -326,7 +326,7 @@ function expectStartupPluginIds(params: {
 }
 
 function resolveStartupMetadataScope(
-  config: OConfig,
+  config: AurotroneConfig,
   index = createInstalledPluginIndexFixture(loadPluginManifestRegistryCore()),
 ) {
   return resolveGatewayStartupMetadataPluginIds({ config, env: {}, index });
@@ -381,12 +381,12 @@ function createStartupConfig(params: {
     };
   }
 
-  return config as OConfig;
+  return config as AurotroneConfig;
 }
 
 describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
   beforeEach(() => {
-    listPotentialConfiguredChannelIds.mockReset().mockImplementation((config: OConfig) => {
+    listPotentialConfiguredChannelIds.mockReset().mockImplementation((config: AurotroneConfig) => {
       if (Object.hasOwn(config, "channels")) {
         return Object.keys(config.channels ?? {});
       }
@@ -394,7 +394,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
     });
     listPotentialConfiguredChannelPresenceSignals
       .mockReset()
-      .mockImplementation((config: OConfig) => {
+      .mockImplementation((config: AurotroneConfig) => {
         return listPotentialConfiguredChannelIds(config).map((channelId: string) => ({
           channelId,
           source: "env",
@@ -422,7 +422,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
             model: { fallbacks: ["amazon-bedrock/us.anthropic.claude-sonnet-4-5-20250929-v1:0"] },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       ["demo-channel", "browser", "amazon-bedrock", "memory-core"],
     ],
     [
@@ -434,7 +434,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
           },
         },
         plugins: { entries: { "amazon-bedrock": { enabled: false } } },
-      } as OConfig,
+      } as AurotroneConfig,
       ["demo-channel", "browser", "memory-core"],
     ],
     [
@@ -451,7 +451,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
             models: { "openai/gpt-5.5": {} },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       ["demo-channel", "browser", "anthropic", "openai", "codex", "memory-core"],
     ],
     [
@@ -463,7 +463,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
             models: { "openai/gpt-5.5": { agentRuntime: { id: "aurotrone" } } },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       ["demo-channel", "browser", "openai", "memory-core"],
     ],
     [
@@ -479,7 +479,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
           },
         },
         plugins: { entries: { "demo-provider-plugin": { enabled: true } } },
-      } as OConfig,
+      } as AurotroneConfig,
       ["demo-channel", "browser", "demo-provider-plugin", "memory-core"],
     ],
     [
@@ -490,7 +490,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
             models: { "anthropic/claude-opus-4-6": { agentRuntime: { id: "claude-cli" } } },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       ["demo-channel", "browser", "anthropic", "memory-core"],
     ],
     [
@@ -506,7 +506,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
           },
         },
         plugins: { entries: { "demo-provider-plugin": { enabled: false } } },
-      } as OConfig,
+      } as AurotroneConfig,
       ["demo-channel", "browser", "memory-core"],
     ],
     [
@@ -515,7 +515,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
         channels: {},
         memory: { search: { provider: "none", fallback: "openai" } },
         agents: { defaults: {} },
-      } as OConfig,
+      } as AurotroneConfig,
       ["browser", "memory-core"],
     ],
     [
@@ -528,12 +528,12 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
     ],
     [
       "activates the sole Talk speech provider from its capability alias",
-      { channels: {}, talk: { providers: { edge: {} } } } as OConfig,
+      { channels: {}, talk: { providers: { edge: {} } } } as AurotroneConfig,
       ["browser", "microsoft", "memory-core"],
     ],
     [
       "activates the selected Talk realtime capability alias",
-      { channels: {}, talk: { realtime: { provider: "grok-voice" } } } as OConfig,
+      { channels: {}, talk: { realtime: { provider: "grok-voice" } } } as AurotroneConfig,
       ["browser", "xai", "memory-core"],
     ],
     [
@@ -541,7 +541,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
       {
         channels: {},
         tts: { providers: { "tts-local-cli": { command: "say" } } },
-      } as OConfig,
+      } as AurotroneConfig,
       ["browser", "tts-local-cli", "memory-core"],
     ],
     [
@@ -549,7 +549,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
       {
         channels: {},
         tts: { provider: "edge" },
-      } as OConfig,
+      } as AurotroneConfig,
       ["browser", "microsoft", "memory-core"],
     ],
     [
@@ -558,7 +558,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
         channels: {},
         tts: { provider: "gradium" },
         plugins: { entries: { gradium: { enabled: true } } },
-      } as OConfig,
+      } as AurotroneConfig,
       ["browser", "gradium", "memory-core"],
     ],
     [
@@ -573,7 +573,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
             },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       ["demo-channel", "browser", "microsoft", "memory-core"],
     ],
     [
@@ -584,7 +584,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
           provider: "microsoft",
           providers: { microsoft: { enabled: false } },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       ["browser", "memory-core"],
     ],
     [
@@ -603,7 +603,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
             },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       ["browser", "openai", "google", "memory-core"],
     ],
     [
@@ -618,7 +618,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
             },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       ["browser", "openai", "google", "memory-core"],
     ],
     [
@@ -636,7 +636,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
             },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       ["browser", "openai", "ollama", "memory-core"],
     ],
     [
@@ -654,7 +654,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
             },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       ["browser", "memory-core"],
     ],
     [
@@ -662,7 +662,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
       {
         channels: {},
         memory: { search: { provider: "local", fallback: "auto" } },
-      } as OConfig,
+      } as AurotroneConfig,
       ["browser", "llama-cpp", "memory-core"],
     ],
     [
@@ -675,7 +675,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
           defaults: {},
           entries: { researcher: { memory: { search: { enabled: true } } } },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       ["browser", "openai", "ollama", "memory-core"],
     ],
     [
@@ -691,7 +691,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
             researcher: { memory: { search: { provider: "ollama" } } },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       ["browser", "openai", "ollama", "memory-core"],
     ],
     [
@@ -708,7 +708,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
       {
         channels: {},
         plugins: { entries: { "external-env-channel-plugin": { enabled: true } } },
-      } as OConfig,
+      } as AurotroneConfig,
       ["browser", "external-env-channel-plugin", "memory-core"],
     ],
     [
@@ -774,7 +774,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
             "memory-lancedb": { enabled: true },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       ["browser", "memory-lancedb"],
     ],
     [
@@ -789,7 +789,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
             "memory-lancedb": { enabled: true },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       ["browser", "memory-lancedb"],
     ],
     [
@@ -805,10 +805,10 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
       {
         agents: { defaults: { models: { "openai/gpt-5.5": { agentRuntime: { id: "codex" } } } } },
         plugins: { entries: { codex: { enabled: false } } },
-      } as OConfig,
+      } as AurotroneConfig,
       ["demo-channel", "browser", "openai", "memory-core"],
     ],
-  ] satisfies Array<[string, OConfig, string[]]>)("%s", (_name, config, expected) => {
+  ] satisfies Array<[string, AurotroneConfig, string[]]>)("%s", (_name, config, expected) => {
     expectStartupPluginIds({ config, expected });
   });
 
@@ -827,7 +827,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
       config: {
         channels: { "external-env-channel": { enabled: false } },
         plugins: { entries: { "external-env-channel-plugin": { enabled: true } } },
-      } as OConfig,
+      } as AurotroneConfig,
       expected: ["browser", "memory-core"],
     });
   });
@@ -836,7 +836,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
     const registry = createManifestRegistryFixture();
     registry.plugins.push(
       withManifestLoadPaths({
-        id: "o-qqbot",
+        id: "aurotrone-qqbot",
         channels: ["qqbot"],
         channelConfigs: {
           qqbot: {
@@ -851,8 +851,8 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
     const index = createInstalledPluginIndexFixture(registry);
     const sourceConfig = {
       channels: { qqbot: { appId: "app", clientSecret: "secret" } },
-      plugins: { entries: { "o-qqbot": { enabled: true } } },
-    } as OConfig;
+      plugins: { entries: { "aurotrone-qqbot": { enabled: true } } },
+    } as AurotroneConfig;
     const runtimeConfig = applyPluginAutoEnable({
       config: sourceConfig,
       env: {},
@@ -868,7 +868,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
         index,
         manifestRegistry: registry,
       }).pluginIds,
-    ).toContain("o-qqbot");
+    ).toContain("aurotrone-qqbot");
   });
 
   it("keeps an auto-enabled worker provider in a restrictive reload plan", () => {
@@ -876,7 +876,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
       channels: {},
       cloudWorkers: { profiles: { development: { provider: "static-ssh" } } },
       plugins: { allow: ["browser"] },
-    } as OConfig;
+    } as AurotroneConfig;
     const effectiveConfig = applyPluginAutoEnable({
       config: authoredConfig,
       env: {},
@@ -891,7 +891,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
   });
 
   it("keeps a configured storage provider in restrictive startup and metadata plans", () => {
-    const authoredConfig: OConfig = {
+    const authoredConfig: AurotroneConfig = {
       channels: {},
       storage: {
         locations: { archive: { provider: "archive-objects", settings: {}, encryption: "none" } },
@@ -921,7 +921,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
 
   it("keeps durable external worker-provider owners behind explicit enablement", () => {
     expectStartupPluginIds({
-      config: { channels: {} } as OConfig,
+      config: { channels: {} } as AurotroneConfig,
       workerProviderIds: ["external-ssh"],
       expected: ["browser", "memory-core"],
     });
@@ -929,7 +929,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
       config: {
         channels: {},
         plugins: { entries: { "external-worker-provider": { enabled: true } } },
-      } as OConfig,
+      } as AurotroneConfig,
       workerProviderIds: ["external-ssh"],
       expected: ["browser", "memory-core", "external-worker-provider"],
     });
@@ -937,7 +937,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
 
   it("keeps durable worker-provider owners behind disable and allowlist gates", () => {
     expectStartupPluginIds({
-      config: { channels: {}, plugins: { enabled: false } } as OConfig,
+      config: { channels: {}, plugins: { enabled: false } } as AurotroneConfig,
       workerProviderIds: ["static-ssh"],
       expected: [],
     });
@@ -945,17 +945,17 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
       config: {
         channels: {},
         plugins: { entries: { "qa-lab": { enabled: false } } },
-      } as OConfig,
+      } as AurotroneConfig,
       workerProviderIds: ["static-ssh"],
       expected: ["browser", "memory-core"],
     });
     expectStartupPluginIds({
-      config: { channels: {}, plugins: { deny: ["qa-lab"] } } as OConfig,
+      config: { channels: {}, plugins: { deny: ["qa-lab"] } } as AurotroneConfig,
       workerProviderIds: ["static-ssh"],
       expected: ["browser", "memory-core"],
     });
     expectStartupPluginIds({
-      config: { channels: {}, plugins: { allow: ["browser"] } } as OConfig,
+      config: { channels: {}, plugins: { allow: ["browser"] } } as AurotroneConfig,
       workerProviderIds: ["static-ssh"],
       expected: ["browser"],
     });
@@ -972,7 +972,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
           "memory-core": { enabled: true },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expectStartupPluginIds({
       config: effectiveConfig,
@@ -993,14 +993,14 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
         },
       },
       plugins: { allow: ["browser"] },
-    } as OConfig;
+    } as AurotroneConfig;
     const effectiveConfig = {
       ...rawConfig,
       plugins: {
         allow: ["browser", "brave"],
         entries: { brave: { enabled: true } },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expectStartupPluginIds({
       config: effectiveConfig,
@@ -1029,14 +1029,14 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
               },
             }),
         plugins: { entries: { brave: { enabled: true } } },
-      } as OConfig,
+      } as AurotroneConfig,
       expected,
     });
   });
 
   it("keeps default-enabled search owners lazy for auto-detection", () => {
     expectStartupPluginIds({
-      config: { channels: {} } as OConfig,
+      config: { channels: {} } as AurotroneConfig,
       expected: ["browser", "memory-core"],
     });
   });
@@ -1048,7 +1048,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
         allow: ["bench-plugin"],
         entries: { browser: { enabled: false } },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     const runtimeConfig = {
       ...activationSourceConfig,
       plugins: {
@@ -1057,7 +1057,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
           ...activationSourceConfig.plugins?.entries,
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expectStartupPluginIds({
       config: runtimeConfig,
@@ -1111,7 +1111,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
             },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       expected: ["browser", "external-config-startup"],
     });
 
@@ -1122,7 +1122,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
           slots: { memory: "none" },
           entries: { "external-config-startup": { config: { autoStart: { enabled: true } } } },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       expected: ["browser"],
     });
   });
@@ -1140,14 +1140,14 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     const runtimeConfig = {
       ...activationSourceConfig,
       plugins: {
         ...activationSourceConfig.plugins,
         allow: ["browser", "external-config-startup"],
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expectStartupPluginIds({
       config: runtimeConfig,
@@ -1185,7 +1185,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
         slots: { memory: "none" },
         entries: { browser: { enabled: false } },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     const runtimeConfig = {
       channels: {},
       plugins: {
@@ -1196,7 +1196,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
           "external-hook-policy": { hooks: { allowPromptModification: true } },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expectStartupPluginIds({
       config: runtimeConfig,
@@ -1212,7 +1212,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
       { channelId: "demo-channel", source: "env" },
     ]);
 
-    const config = {} as OConfig;
+    const config = {} as AurotroneConfig;
 
     expectStartupPluginIds({
       config,
@@ -1222,7 +1222,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
   });
 
   it("recomputes shared config facts when a metadata scope resolves again", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { model: "gpt-5.4@work" } },
       channels: {},
       plugins: { allow: ["browser"], slots: { memory: "none" } },
@@ -1242,12 +1242,12 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
   });
 
   it("preserves both config roles and their exclusions in metadata scopes", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { model: "openai/gpt-test" } },
       channels: { "demo-other-channel": { token: "configured" } },
       plugins: { allow: ["browser"], deny: ["qa-lab"], slots: { memory: "none" } },
     };
-    const activationSourceConfig: OConfig = {
+    const activationSourceConfig: AurotroneConfig = {
       channels: { "demo-channel": { token: "configured" } },
       cloudWorkers: { profiles: { development: { provider: "static-ssh" } } },
       plugins: {
@@ -1277,7 +1277,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
           allow: ["openai"],
           slots: { memory: "none" },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       expected: ["browser", "openai"],
     },
     {
@@ -1290,7 +1290,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
           allow: ["browser", "memory-core"],
           slots: { memory: "memory-core" },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       expected: ["browser", "memory-core", "ollama", "openai"],
     },
     {
@@ -1300,7 +1300,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
           allow: ["browser"],
           bundledDiscovery: "compat",
         },
-      } as OConfig,
+      } as AurotroneConfig,
       expected: undefined,
     },
     {
@@ -1308,7 +1308,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
       config: {
         agents: { defaults: { mediaModels: { image: { primary: "unknown-provider/model" } } } },
         plugins: { allow: ["browser"] },
-      } as OConfig,
+      } as AurotroneConfig,
       expected: undefined,
     },
     {
@@ -1322,10 +1322,10 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
             "memory-lancedb": { enabled: true },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       expected: ["browser", "memory-lancedb"],
     },
-  ] satisfies Array<{ name: string; config: OConfig; expected: string[] | undefined }>)(
+  ] satisfies Array<{ name: string; config: AurotroneConfig; expected: string[] | undefined }>)(
     "$name",
     ({ config, expected }) => {
       expect(resolveStartupMetadataScope(config)).toEqual(expected);
@@ -1355,7 +1355,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
             allow: ["browser"],
             slots: { memory: "none" },
           },
-        } as OConfig,
+        } as AurotroneConfig,
         index,
       ),
     ).toBeUndefined();
@@ -1376,7 +1376,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
           browser: { enabled: true },
           channels: {},
           plugins: { allow: ["openai"] },
-        } as OConfig,
+        } as AurotroneConfig,
         index,
       ),
     ).toBeUndefined();
@@ -1385,14 +1385,14 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
   it("does not treat persisted auth alone as gateway startup intent", () => {
     listPotentialConfiguredChannelIds.mockImplementation(
       (
-        configForTest: OConfig,
+        configForTest: AurotroneConfig,
         _env: NodeJS.ProcessEnv,
         options?: { includePersistedAuthState?: boolean },
       ) => (options?.includePersistedAuthState === false ? [] : ["demo-channel"]),
     );
     listPotentialConfiguredChannelPresenceSignals.mockImplementation(
       (
-        _configForTest: OConfig,
+        _configForTest: AurotroneConfig,
         _env: NodeJS.ProcessEnv,
         options?: { includePersistedAuthState?: boolean },
       ) =>
@@ -1402,8 +1402,8 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
     );
 
     expectStartupPluginIds({
-      config: {} as OConfig,
-      env: { AUROTRONE_STATE_DIR: "/tmp/o-with-persisted-demo-channel" },
+      config: {} as AurotroneConfig,
+      env: { AUROTRONE_STATE_DIR: "/tmp/aurotrone-with-persisted-demo-channel" },
       expected: ["browser", "memory-core"],
     });
   });
@@ -1419,7 +1419,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
       ],
       diagnostics: [],
     });
-    const startupConfig: OConfig = {
+    const startupConfig: AurotroneConfig = {
       channels: {},
       plugins: { enabled: false, slots: { memory: "none" } },
     };
@@ -1436,7 +1436,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
       [startupConfig, []],
       [{ channels: {}, plugins: { slots: { memory: "none" } } }, ["startup-owner"]],
       [{ channels: {}, plugins: { deny: ["startup-owner"] } }, []],
-    ] satisfies Array<[OConfig, string[]]>) {
+    ] satisfies Array<[AurotroneConfig, string[]]>) {
       const result = loadGatewayStartupPluginPlanWithMetadata({
         config,
         env: {},
@@ -1456,7 +1456,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
       config: {
         channels: { "demo-channel": { token: "configured" } },
         plugins: { allow: ["workspace-demo-channel-plugin"] },
-      } as OConfig,
+      } as AurotroneConfig,
       env: {},
       index,
       manifestRegistry: registry,
@@ -1468,7 +1468,7 @@ describe("resolveGatewayStartupPluginPlanFromRegistry", () => {
 
 describe("resolveConfiguredChannelPluginIds", () => {
   beforeEach(() => {
-    listPotentialConfiguredChannelIds.mockReset().mockImplementation((config: OConfig) => {
+    listPotentialConfiguredChannelIds.mockReset().mockImplementation((config: AurotroneConfig) => {
       if (Object.hasOwn(config, "channels")) {
         return Object.keys(config.channels ?? {});
       }
@@ -1476,7 +1476,7 @@ describe("resolveConfiguredChannelPluginIds", () => {
     });
     listPotentialConfiguredChannelPresenceSignals
       .mockReset()
-      .mockImplementation((config: OConfig) => {
+      .mockImplementation((config: AurotroneConfig) => {
         return listPotentialConfiguredChannelIds(config).map((channelId: string) => ({
           channelId,
           source: "config",
@@ -1504,7 +1504,7 @@ describe("resolveConfiguredChannelPluginIds", () => {
       config: {
         channels: { "demo-channel": { token: "configured" } },
         plugins: { allow: ["browser"] },
-      } as OConfig,
+      } as AurotroneConfig,
       env: {},
       expected: ["demo-channel"],
     },
@@ -1513,7 +1513,7 @@ describe("resolveConfiguredChannelPluginIds", () => {
       config: {
         channels: { "activation-only-channel": { enabled: true } },
         plugins: { enabled: false },
-      } as OConfig,
+      } as AurotroneConfig,
       env: {},
       expected: [],
       skipDiscovery: true,
@@ -1523,11 +1523,11 @@ describe("resolveConfiguredChannelPluginIds", () => {
       config: {
         channels: { "demo-channel": { token: "configured" } },
         plugins: { enabled: true },
-      } as OConfig,
+      } as AurotroneConfig,
       activationSourceConfig: {
         channels: { "demo-channel": { token: "configured" } },
         plugins: { enabled: false },
-      } as OConfig,
+      } as AurotroneConfig,
       env: {},
       expected: [],
       skipDiscovery: true,
@@ -1537,11 +1537,11 @@ describe("resolveConfiguredChannelPluginIds", () => {
       config: {
         channels: { "demo-channel": { token: "configured" } },
         plugins: { enabled: false },
-      } as OConfig,
+      } as AurotroneConfig,
       activationSourceConfig: {
         channels: { "demo-channel": { token: "configured" } },
         plugins: { enabled: true },
-      } as OConfig,
+      } as AurotroneConfig,
       expected: [],
     },
     {
@@ -1568,8 +1568,8 @@ describe("resolveConfiguredChannelPluginIds", () => {
     },
   ] satisfies Array<{
     name: string;
-    config: OConfig;
-    activationSourceConfig?: OConfig;
+    config: AurotroneConfig;
+    activationSourceConfig?: AurotroneConfig;
     env?: NodeJS.ProcessEnv;
     expected: string[];
     skipDiscovery?: boolean;
@@ -1600,7 +1600,7 @@ describe("listConfiguredChannelIdsForReadOnlyScope", () => {
   it.each<{
     name: string;
     channelId: string;
-    config: OConfig;
+    config: AurotroneConfig;
     env: NodeJS.ProcessEnv;
     ambientEnvTriggers?: "suppress";
     expected: ReturnType<typeof resolveConfiguredChannelPresencePolicy>;
@@ -1618,7 +1618,7 @@ describe("listConfiguredChannelIdsForReadOnlyScope", () => {
     {
       name: "retains mixed explicit-config and env presence under suppression",
       channelId: "demo-channel",
-      config: { channels: { "demo-channel": { enabled: true } } } as OConfig,
+      config: { channels: { "demo-channel": { enabled: true } } } as AurotroneConfig,
       env: { DEMO_FAKE_TEST_TRIGGER: "present" },
       ambientEnvTriggers: "suppress",
       expected: [
@@ -1646,7 +1646,7 @@ describe("listConfiguredChannelIdsForReadOnlyScope", () => {
       config: {
         channels: { "external-env-channel": { token: "configured" } },
         plugins: { allow: ["external-env-channel-plugin"] },
-      } as OConfig,
+      } as AurotroneConfig,
       env: { EXTERNAL_ENV_CHANNEL_HOST: "irc.example.com" },
       expected: [
         {
@@ -1679,7 +1679,7 @@ describe("listConfiguredChannelIdsForReadOnlyScope", () => {
 
     expect(
       listConfiguredChannelIdsForReadOnlyScope({
-        config: { plugins: { entries: { "demo-channel": { enabled: true } } } } as OConfig,
+        config: { plugins: { entries: { "demo-channel": { enabled: true } } } } as AurotroneConfig,
         workspaceDir: "/tmp",
         env: { DEMO_FAKE_TEST_TRIGGER: "present" } as NodeJS.ProcessEnv,
         includePersistedAuthState: false,
@@ -1688,7 +1688,7 @@ describe("listConfiguredChannelIdsForReadOnlyScope", () => {
   });
 
   it("requires every package manifest allOf env variable", () => {
-    const config = { plugins: { allow: ["external-env-channel-plugin"] } } as OConfig;
+    const config = { plugins: { allow: ["external-env-channel-plugin"] } } as AurotroneConfig;
 
     expect(
       listConfiguredChannelIdsForReadOnlyScope({
@@ -1732,7 +1732,7 @@ describe("listConfiguredChannelIdsForReadOnlyScope", () => {
       }),
       rootDir: slackRoot,
     } satisfies PluginManifestRecord;
-    const config = { plugins: { allow: ["slack"] } } as OConfig;
+    const config = { plugins: { allow: ["slack"] } } as AurotroneConfig;
 
     expect(
       resolveConfiguredChannelPresencePolicy({
@@ -1771,7 +1771,7 @@ describe("listConfiguredChannelIdsForReadOnlyScope", () => {
           " trimmed-channel ": { token: "test-token" },
           "demo-other-channel": { enabled: false },
         },
-      } as OConfig),
+      } as AurotroneConfig),
     ).toEqual(["demo-channel", "trimmed-channel"]);
   });
 
@@ -1790,7 +1790,7 @@ describe("listConfiguredChannelIdsForReadOnlyScope", () => {
             },
           },
           plugins: { entries: { "demo-channel": { enabled: true } } },
-        } as OConfig,
+        } as AurotroneConfig,
         env: { DEMO_FAKE_TEST_TRIGGER: "ambient" } as NodeJS.ProcessEnv,
       }),
     ).toStrictEqual([]);
@@ -1807,7 +1807,7 @@ describe("listConfiguredChannelIdsForReadOnlyScope", () => {
         config: {
           channels: { "demo-other-channel": { token: "configured" } },
           plugins: { allow: ["demo-other-channel"] },
-        } as OConfig,
+        } as AurotroneConfig,
         env: { DEMO_FAKE_TEST_TRIGGER: "ambient" } as NodeJS.ProcessEnv,
       }),
     ).toEqual(["demo-other-channel"]);
@@ -1816,7 +1816,7 @@ describe("listConfiguredChannelIdsForReadOnlyScope", () => {
   it("announces explicit configured channels without installed owners", () => {
     expect(
       listConfiguredAnnounceChannelIdsForConfig({
-        config: { channels: { clickclack: { token: "configured" } } } as OConfig,
+        config: { channels: { clickclack: { token: "configured" } } } as AurotroneConfig,
         env: {},
       }),
     ).toStrictEqual(["clickclack"]);
@@ -1825,7 +1825,7 @@ describe("listConfiguredChannelIdsForReadOnlyScope", () => {
   it.each(["clickclack", "demo-channel"])(
     "does not announce %s when suppressed by plugin policy",
     (channelId) => {
-      const policies: NonNullable<OConfig["plugins"]>[] = [
+      const policies: NonNullable<AurotroneConfig["plugins"]>[] = [
         { enabled: false },
         { deny: [channelId] },
         { entries: { [channelId]: { enabled: false } } },
@@ -1861,7 +1861,7 @@ describe("listConfiguredChannelIdsForReadOnlyScope", () => {
               "shared-disabled": { enabled: false },
             },
           },
-        } as OConfig,
+        } as AurotroneConfig,
         env: {},
       }),
     ).toStrictEqual(["shared"]);

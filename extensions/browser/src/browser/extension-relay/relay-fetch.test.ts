@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { RelayFetch } from "./relay-fetch.js";
 

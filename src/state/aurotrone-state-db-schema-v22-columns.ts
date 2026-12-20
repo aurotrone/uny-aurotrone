@@ -7,7 +7,7 @@ import {
   readTableColumns,
   tableExists,
   tableHasColumn,
-} from "./o-state-db-schema-helpers.js";
+} from "./aurotrone-state-db-schema-helpers.js";
 
 export const STATE_CURSOR_TABLES_V22 = [
   "operator_approvals",

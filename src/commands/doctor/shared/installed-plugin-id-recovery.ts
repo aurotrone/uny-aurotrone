@@ -5,7 +5,7 @@ import {
 } from "../../../config/deferred-plugin-migration-config.js";
 import { resolveConfigWidePluginMetadataSnapshot } from "../../../config/io.plugin-metadata.js";
 import { ConfigMutationConflictError } from "../../../config/mutation-conflict.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import { loadInstalledPluginIndexInstallRecordsSync } from "../../../plugins/installed-plugin-index-records.js";
 import { resolvePluginManifestInstallOwner } from "../../../plugins/manifest-install-owner.js";
@@ -28,7 +28,7 @@ type InstalledPluginIdOwner = {
 
 export type InstalledPluginIdRecovery = ReadonlyMap<string, InstalledPluginIdOwner>;
 
-async function resolveInstalledPluginIdOwners(config: OConfig, env: NodeJS.ProcessEnv) {
+async function resolveInstalledPluginIdOwners(config: AurotroneConfig, env: NodeJS.ProcessEnv) {
   await using cache = createPluginCache();
   return withPluginCache(cache, () => {
     const records = loadInstalledPluginIndexInstallRecordsSync({ env });
@@ -108,7 +108,7 @@ async function resolveInstalledPluginIdOwners(config: OConfig, env: NodeJS.Proce
 }
 
 export async function recoverInstalledPluginConfigIds(
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   repair?: {
     previousRecovery: InstalledPluginIdRecovery | undefined;
@@ -116,7 +116,7 @@ export async function recoverInstalledPluginConfigIds(
     records: Record<string, PluginInstallRecord>;
   },
 ): Promise<{
-  config: OConfig;
+  config: AurotroneConfig;
   changes: string[];
   notices: string[];
   recovery: InstalledPluginIdRecovery;
@@ -166,7 +166,7 @@ export async function recoverInstalledPluginConfigIds(
 }
 
 export async function assertInstalledPluginIdRecoveryCurrent(
-  config: OConfig,
+  config: AurotroneConfig,
   recovery: InstalledPluginIdRecovery | undefined,
   env: NodeJS.ProcessEnv,
 ): Promise<void> {

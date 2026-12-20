@@ -2,8 +2,8 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 
 export type AgentRunTerminalOutcome = "completed" | "failed" | "aborted";
 
-const AGENT_RUN_TERMINAL_OUTCOME = Symbol.for("o.agentRunTerminalOutcome");
-const AGENT_RUN_TERMINAL_ERROR = Symbol.for("o.agentRunTerminalError");
+const AGENT_RUN_TERMINAL_OUTCOME = Symbol.for("aurotrone.agentRunTerminalOutcome");
+const AGENT_RUN_TERMINAL_ERROR = Symbol.for("aurotrone.agentRunTerminalError");
 
 export function recordAgentRunTerminalOutcome<T extends object>(
   result: T,

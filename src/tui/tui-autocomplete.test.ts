@@ -21,7 +21,7 @@ describe("createTuiAutocompleteProvider", () => {
   });
 
   async function completeAttachment(path: string, prefix: string) {
-    const fixture = await mkdtemp(join(tmpdir(), "o-tui-autocomplete-"));
+    const fixture = await mkdtemp(join(tmpdir(), "aurotrone-tui-autocomplete-"));
     onTestFinished(() => rm(fixture, { recursive: true, force: true }));
     const fdPath = join(fixture, "fd");
     await writeFile(fdPath, `#!/bin/sh\nprintf '${path}\\n'\n`);
@@ -46,7 +46,7 @@ describe("createTuiAutocompleteProvider", () => {
   });
 
   it("omits terminal-unsafe paths while preserving safe Unicode paths", async () => {
-    const fixture = await mkdtemp(join(tmpdir(), "o-tui-autocomplete-"));
+    const fixture = await mkdtemp(join(tmpdir(), "aurotrone-tui-autocomplete-"));
     const fdPath = join(fixture, "fd");
     await writeFile(fdPath, "#!/bin/sh\nprintf 'raw\\033value.txt\\nمرحبا-東京.txt\\n'\n");
     await chmod(fdPath, 0o755);

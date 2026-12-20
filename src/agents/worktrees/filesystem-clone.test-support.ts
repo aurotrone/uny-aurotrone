@@ -9,7 +9,7 @@ export const cloneOptions = { commitGuard: () => {} };
 export function useCloneFixture(id: "apfs" | "refs", parent?: string) {
   const dirs = useAutoCleanupTempDirTracker(afterEach);
   afterEach(() => vi.restoreAllMocks());
-  const makeRoot = () => dirs.make(`o-${id}-`, parent);
+  const makeRoot = () => dirs.make(`aurotrone-${id}-`, parent);
   const create = async () => {
     const root = makeRoot();
     const source = path.join(root, "source");

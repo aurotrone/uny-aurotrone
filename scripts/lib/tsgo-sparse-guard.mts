@@ -39,7 +39,7 @@ const CORE_PROD_REQUIRED_PATHS = [
 
 const UI_PROD_REQUIRED_PATHS = [
   {
-    path: "apps/shared/OKit/Sources/OKit/Resources/tool-display.json",
+    path: "apps/shared/AurotroneKit/Sources/AurotroneKit/Resources/tool-display.json",
     whenPresent: "ui/src/lib/chat/tool-display.ts",
   },
 ];

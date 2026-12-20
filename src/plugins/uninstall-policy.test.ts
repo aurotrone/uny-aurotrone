@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { prepareConfigForDisabledPluginSet } from "./uninstall-package-plan.js";
 import { planPluginUninstall } from "./uninstall.js";
 
@@ -24,7 +24,7 @@ it("disables only runtime child entries for a package uninstall", () => {
 });
 
 it("removes mixed-case plugin policy while keeping the exact install owner", () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: {
       entries: {
         "mixed-demo": { enabled: true, config: { label: "remove" } },

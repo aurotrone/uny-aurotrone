@@ -15,7 +15,7 @@ import type { SessionActorStorageWrites } from "../config/sessions/session-actor
 import { resolveMemorySessionTargetsInWorker } from "../config/sessions/session-transcript-inventory-runtime.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import {
   createUsageCostPublicationDeadline,
   loadCostUsageSummary,
@@ -78,7 +78,7 @@ async function fixture(
   entry: Partial<InternalSessionEntry> = {},
   target = { sessionKey, sessionId },
 ) {
-  const storePath = resolveIncognitoOAgentSqlitePath({ agentId: "main", env });
+  const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env });
   const binding = expectDefined(
     await acquireSessionActorStorage(
       { agentId: "main", storePath, sessionKey: target.sessionKey, env },
@@ -467,7 +467,7 @@ describe("actor memory usage", () => {
   });
 
   it("returns empty usage for an absent private owner without creating storage or borrowing a database worker", async () => {
-    const databasePath = resolveIncognitoOAgentSqlitePath({ agentId: "main", env });
+    const databasePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env });
     const prepared = prepareUsageCostWorker({ agentId: "main", databasePath, env });
     expect(prepared.databases).toEqual([]);
     expect(await runUsageCostWorker(prepared, { kind: "inventory" })).toEqual({

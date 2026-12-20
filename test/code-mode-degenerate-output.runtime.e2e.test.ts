@@ -8,9 +8,9 @@ import {
   writeOpenAiResponsesText,
 } from "./helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "./helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "./helpers/aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
 const MARKER = "CODE_MODE_WHITESPACE_RECOVERED";
@@ -122,13 +122,13 @@ it.for([
       },
       { signal },
     );
-    let gateway: OTestInstance | undefined;
+    let gateway: AurotroneTestInstance | undefined;
     let client: Awaited<ReturnType<typeof connectProofClient>> | undefined;
     await runQaGatewayFixture(
       async () => {
         const baseUrl = await provider.listen();
         const mock = buildMockOpenAiResponsesProvider(baseUrl);
-        gateway = await createOTestInstance({
+        gateway = await createAurotroneTestInstance({
           name: "code-mode-degenerate-output",
           signal,
           config: {

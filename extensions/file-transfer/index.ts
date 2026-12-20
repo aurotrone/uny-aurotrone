@@ -1,9 +1,9 @@
 import {
   definePluginEntry,
   type AnyAgentTool,
-  type OPluginNodeHostCommand,
-} from "o/plugin-sdk/plugin-entry";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+  type AurotronePluginNodeHostCommand,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { createLazyFileTransferNodeInvokePolicy } from "./src/shared/lazy-node-invoke-policy.js";
 import { createSharedImport } from "./src/shared/shared-import.js";
 import {
@@ -37,7 +37,7 @@ const loadWorkspaceCommandModule = createSharedImport(
   () => import("./src/node-host/workspace-memory.js"),
 );
 
-const fileTransferNodeHostCommands: OPluginNodeHostCommand[] = [
+const fileTransferNodeHostCommands: AurotronePluginNodeHostCommand[] = [
   {
     command: "file.stat",
     hasActiveWork: () => false,

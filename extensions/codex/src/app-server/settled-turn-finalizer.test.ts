@@ -1,6 +1,6 @@
-import type { AgentHarnessV2 } from "o/plugin-sdk/agent-harness-runtime";
-import * as agentAuth from "o/plugin-sdk/agent-runtime";
-import type { Model } from "o/plugin-sdk/llm";
+import type { AgentHarnessV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import * as agentAuth from "aurotrone/plugin-sdk/agent-runtime";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { EmbeddedRunAttemptResult } from "./attempt-terminal.js";
 import * as authBridge from "./auth-bridge.js";

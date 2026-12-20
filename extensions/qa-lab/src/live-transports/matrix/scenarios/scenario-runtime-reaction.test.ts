@@ -1,4 +1,4 @@
-import { jsonResponse } from "o/plugin-sdk/test-env";
+import { jsonResponse } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { observeReactionScenario } from "./scenario-runtime-reaction.js";
 

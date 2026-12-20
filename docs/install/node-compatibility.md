@@ -74,7 +74,7 @@ Official Node 24+ macOS binaries are built for **macOS 13.5+**, the oldest relea
 
 Supported Node lines have no official **Linux ARMv7** builds. Use a 64-bit operating system on compatible ARM hardware, or another supported host.
 
-On RPM-based distributions, the installer preserves a supported distro-owned Node package that links unsafe system SQLite and provisions a separate user-space runtime for O.
+On RPM-based distributions, the installer preserves a supported distro-owned Node package that links unsafe system SQLite and provisions a separate user-space runtime for Aurotrone.
 
 ## What the installer provisions
 

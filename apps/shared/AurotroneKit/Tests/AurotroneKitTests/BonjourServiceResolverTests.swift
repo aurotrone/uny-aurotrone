@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 
 #if !os(watchOS)
@@ -11,7 +11,7 @@ struct BonjourServiceResolverTests {
 
     @Test(arguments: Completion.allCases)
     func `resolution failure and cancellation settle a resolver only once`(_ first: Completion) {
-        let service = NetService(domain: "local.", type: "_o._tcp.", name: "Synthetic gateway")
+        let service = NetService(domain: "local.", type: "_aurotrone._tcp.", name: "Synthetic gateway")
         var results: [String?] = []
         let resolver = BonjourServiceResolver(
             name: service.name,

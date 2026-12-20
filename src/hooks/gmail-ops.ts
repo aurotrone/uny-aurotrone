@@ -5,7 +5,7 @@ import { stylePromptMessage } from "../../packages/terminal-core/src/prompt-styl
 import { formatCliCommand } from "../cli/command-format.js";
 import {
   captureRuntimeConfigAsyncReader,
-  type OConfig,
+  type AurotroneConfig,
   CONFIG_PATH,
   readConfigFileSnapshot,
   replaceConfigFile,
@@ -231,7 +231,7 @@ export async function runGmailSetup(opts: GmailSetupOptions) {
     throw new Error(formatCommandResult("gog gmail watch start", watch));
   }
 
-  const nextConfig: OConfig = {
+  const nextConfig: AurotroneConfig = {
     ...baseConfig,
     hooks: {
       ...baseConfig.hooks,

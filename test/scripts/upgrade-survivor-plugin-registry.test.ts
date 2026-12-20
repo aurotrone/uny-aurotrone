@@ -63,7 +63,7 @@ function runInner(
     [runner],
     {
       ...(inheritEnv ? process.env : {}),
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE: "o@2026.9.5",
+      AUROTRONE_UPGRADE_SURVIVOR_BASELINE: "aurotrone@2026.9.5",
       AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: join(root, "runtime"),
       AUROTRONE_UPGRADE_SURVIVOR_SUMMARY_JSON: join(root, "summary.json"),
       ...env,
@@ -82,17 +82,17 @@ function registryManifest(): string {
   return `${JSON.stringify({
     candidateVersion: VERSION,
     packages: [],
-    schema: "o.prepublish-plugin-registry/v1",
+    schema: "aurotrone.prepublish-plugin-registry/v1",
     schemaVersion: 1,
     sourceSha: SOURCE_SHA,
   })}\n`;
 }
 
 function runSurvivor(overrides: NodeJS.ProcessEnv = {}, shell = "bash", targetVersion?: string) {
-  const root = tempDirs.make("o-upgrade-survivor-registry-");
+  const root = tempDirs.make("aurotrone-upgrade-survivor-registry-");
   const binDir = join(root, "bin");
   const captureDir = join(root, "capture");
-  const packageTarball = join(root, "o-current.tgz");
+  const packageTarball = join(root, "aurotrone-current.tgz");
   mkdirSync(binDir);
   mkdirSync(captureDir);
   writeFileSync(packageTarball, "candidate");
@@ -101,7 +101,7 @@ function runSurvivor(overrides: NodeJS.ProcessEnv = {}, shell = "bash", targetVe
     const selectedRoot = join(root, "selected");
     for (const file of [
       "scripts/e2e/lib/upgrade-survivor/run.sh",
-      "scripts/lib/o-test-state.mts",
+      "scripts/lib/aurotrone-test-state.mts",
       "scripts/lib/npm-publish-plan.mjs",
       "scripts/windows-cmd-helpers.mjs",
       "scripts/e2e/lib/plugin-index-sqlite.mjs",
@@ -166,7 +166,7 @@ if [ "\${1:-}" = run ]; then
       *:/app/scripts/e2e/lib/upgrade-survivor:ro)
         "$REAL_NODE" --input-type=module -e 'await import(process.argv[2])' fixture-loader "\${arg%%:*}/package-activation-recovery.mjs"
         ;;
-      *:/tmp/o-worker-cleanup)
+      *:/tmp/aurotrone-worker-cleanup)
         printf '%s\\0' "$@" >"$CAPTURE_DIR/docker-cleanup-args"
         test -f "$CAPTURE_DIR/main-run-finished"
         if [ "\${FIXTURE_CLEANUP_EXIT:-0}" != 0 ]; then
@@ -218,7 +218,7 @@ fi
       AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_DIR: join(root, "artifacts"),
       AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT: join(root, "artifacts"),
       AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: join(root, "runtime"),
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "o@2026.7.1-2",
+      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "aurotrone@2026.7.1-2",
       AUROTRONE_UPGRADE_SURVIVOR_E2E_SKIP_BUILD: "1",
       AUROTRONE_UPGRADE_SURVIVOR_PUBLISHED_BASELINE: "1",
       PATH: `${binDir}:${process.env.PATH ?? ""}`,
@@ -234,8 +234,8 @@ fi
 it("passes the measured migration budgets to direct legacy operator runs", () => {
   const { captureDir, result } = runSurvivor({
     AUROTRONE_CURRENT_PACKAGE_TGZ: undefined,
-    AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "o@2026.10.8",
-    AUROTRONE_UPGRADE_SURVIVOR_CANDIDATE: "o@2026.11.10",
+    AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "aurotrone@2026.10.8",
+    AUROTRONE_UPGRADE_SURVIVOR_CANDIDATE: "aurotrone@2026.11.10",
     AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: "legacy-operator-state",
     AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE: "auto-auth",
     AUROTRONE_UPGRADE_SURVIVOR_COMMAND_TIMEOUT: undefined,
@@ -266,7 +266,7 @@ run_completed=1
 on_exit 0
 `,
     {
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE: "o@2026.9.4",
+      AUROTRONE_UPGRADE_SURVIVOR_BASELINE: "aurotrone@2026.9.4",
       AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: "projects-doctor",
       AUROTRONE_UPGRADE_SURVIVOR_LIVE_OPENAI: "0",
       AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: runtime,
@@ -293,7 +293,7 @@ describe.each(shells)("%s wrapper", (shell) => {
       fault: "early zero scenario exit",
       exitCode: 1,
       started: true,
-      trap: 'if [[ "$BASH_COMMAND" == o_e2e_eval_test_state_from_b64* ]]; then exit 0; fi',
+      trap: 'if [[ "$BASH_COMMAND" == aurotrone_e2e_eval_test_state_from_b64* ]]; then exit 0; fi',
       error: "before all assertions completed",
     },
   ])("preserves failure through cleanup after $fault", ({ exitCode, started, trap, error }) => {
@@ -347,7 +347,7 @@ it.each([
       };
   let registryDir = "";
   if (registry === "external") {
-    registryDir = tempDirs.make("o-external-plugin-registry-");
+    registryDir = tempDirs.make("aurotrone-external-plugin-registry-");
     const manifestPath = join(registryDir, "prepublish-plugin-registry.json");
     writeFileSync(manifestPath, registryManifest());
     Object.assign(overrides, {
@@ -361,7 +361,7 @@ it.each([
   if (candidate) {
     Object.assign(overrides, {
       AUROTRONE_CURRENT_PACKAGE_TGZ: undefined,
-      AUROTRONE_UPGRADE_SURVIVOR_CANDIDATE: "o@2026.8.1",
+      AUROTRONE_UPGRADE_SURVIVOR_CANDIDATE: "aurotrone@2026.8.1",
     });
   }
   const { captureDir, packageTarball, result } = runSurvivor(overrides, shell);
@@ -370,17 +370,17 @@ it.each([
   if (!prepared) {
     expect(existsSync(join(captureDir, "node-args"))).toBe(false);
     if (candidate) {
-      expect(dockerArgs).not.toContain("/tmp/o-prepublish-plugin-registry");
+      expect(dockerArgs).not.toContain("/tmp/aurotrone-prepublish-plugin-registry");
       expect(existsSync(packageTarball)).toBe(true);
     } else {
-      expect(dockerArgs).toContain(`${registryDir}:/tmp/o-prepublish-plugin-registry:ro`);
+      expect(dockerArgs).toContain(`${registryDir}:/tmp/aurotrone-prepublish-plugin-registry:ro`);
     }
     return;
   }
   expect(read(captureDir, "node-env")).toBe(
     direct
       ? "update-restart-auth||base\n"
-      : "published-upgrade-survivor|o@2026.7.1-2|configured-plugin-installs\n",
+      : "published-upgrade-survivor|aurotrone@2026.7.1-2|configured-plugin-installs\n",
   );
   const args = read(captureDir, "docker-run-args").split("\0").slice(0, -1);
   if (direct) {
@@ -391,7 +391,7 @@ it.each([
     expect(args[args.indexOf("--user") + 1]).toBe("root");
     expect(args[args.indexOf("--cgroupns") + 1]).toBe("private");
     const setup = args.indexOf(
-      "/tmp/o-release-harness/scripts/e2e/lib/upgrade-survivor/cgroup-entrypoint.sh",
+      "/tmp/aurotrone-release-harness/scripts/e2e/lib/upgrade-survivor/cgroup-entrypoint.sh",
     );
     expect(setup).toBeGreaterThan(0);
     expect(args.slice(setup - 1, setup + 2)).toEqual(["bash", args[setup], "timeout"]);
@@ -401,7 +401,7 @@ it.each([
     expect(read(captureDir, "node-args")).toContain(
       "scripts/test-docker-all.mjs --prepare-plugin-registry",
     );
-    expect(dockerArgs).toContain(":/tmp/o-prepublish-plugin-registry:ro");
+    expect(dockerArgs).toContain(":/tmp/aurotrone-prepublish-plugin-registry:ro");
     for (const flag of ["--user", "--cap-add", "--security-opt"]) {
       expect(args).not.toContain(flag);
     }
@@ -416,7 +416,7 @@ it("isolates each projects-doctor run from retained evidence and preserves a fai
   for (const exitCode of ["0", "42"]) {
     const { captureDir, result } = runSurvivor({
       AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_DIR: artifacts,
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "o@2026.9.4",
+      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "aurotrone@2026.9.4",
       AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: "projects-doctor",
       AUROTRONE_UPGRADE_SURVIVOR_E2E_IMAGE: "worker-cleanup-fixture",
       FIXTURE_RUN_EXIT: exitCode,
@@ -437,13 +437,13 @@ it("isolates each projects-doctor run from retained evidence and preserves a fai
       expect(args).not.toContain("--user");
       expect(args.filter((arg) => arg === "-v")).toHaveLength(1);
       expect(args[args.indexOf("-v") + 1]).toMatch(
-        /\/worker-runtime\.[^:]+:\/tmp\/o-worker-cleanup$/u,
+        /\/worker-runtime\.[^:]+:\/tmp\/aurotrone-worker-cleanup$/u,
       );
       expect(args.slice(-4)).toEqual([
         "worker-cleanup-fixture",
         "-rf",
         "--",
-        "/tmp/o-worker-cleanup/runtime",
+        "/tmp/aurotrone-worker-cleanup/runtime",
       ]);
       expect(read(captureDir, "docker-run-args")).toContain("worker-cleanup-fixture\0");
     }
@@ -461,7 +461,7 @@ it("isolates each projects-doctor run from retained evidence and preserves a fai
 
 it("fails and retains state when container-owned cleanup fails", () => {
   const { captureDir, result } = runSurvivor({
-    AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "o@2026.9.4",
+    AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "aurotrone@2026.9.4",
     AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: "projects-doctor",
     FIXTURE_CLEANUP_EXIT: "43",
   });
@@ -584,9 +584,9 @@ it("keeps the preserved Anthropic fixture out of the later mock OpenAI restart",
     root,
     `
 trap - ERR EXIT HUP INT TERM
-o_e2e_start_mock_openai() { echo fixture-pid; }
-o_e2e_wait_mock_openai() { return 0; }
-o_e2e_maybe_timeout() { shift; "$@"; }
+aurotrone_e2e_start_mock_openai() { echo fixture-pid; }
+aurotrone_e2e_wait_mock_openai() { return 0; }
+aurotrone_e2e_maybe_timeout() { shift; "$@"; }
 aurotrone() { printf "%s\n" "$*" >> "$FIXTURE_ROOT/calls"; }
 printf '{}\n' > "$AUROTRONE_CONFIG_PATH"
 prepare_restart_inference
@@ -597,7 +597,7 @@ grep -Fx "config set plugins.entries.anthropic.enabled false --strict-json" "$FI
       PATH: process.env.PATH,
       HOME: root,
       FIXTURE_ROOT: root,
-      AUROTRONE_CONFIG_PATH: join(root, "o.json"),
+      AUROTRONE_CONFIG_PATH: join(root, "aurotrone.json"),
     },
   );
   expect(result.status, result.stderr).toBe(0);
@@ -684,7 +684,7 @@ it.each(
     const args = read(captureDir, "docker-run-args").split("\0");
     const runnerRoot = frozen ? join(root, "selected") : process.cwd();
     expect(args).toContain(
-      `${runnerRoot}/scripts/e2e/lib/upgrade-survivor/run.sh:/tmp/o-upgrade-survivor-run.sh:ro`,
+      `${runnerRoot}/scripts/e2e/lib/upgrade-survivor/run.sh:/tmp/aurotrone-upgrade-survivor-run.sh:ro`,
     );
     if (liveVariable) {
       expect(args).toContain(`${liveVariable}=${liveValue}`);
@@ -711,7 +711,7 @@ it.each([
 ])(
   "checks the published plugin cohort for core %s (%s, %s, %s)",
   (baseline, pluginVersion, tag, errorCode) => {
-    const root = tempDirs.make("o-survivor-plugin-cohort-");
+    const root = tempDirs.make("aurotrone-survivor-plugin-cohort-");
     const result = runInner(
       root,
       `
@@ -730,12 +730,12 @@ npm() {
   printf '%s\\n' "$2" >"$CAPTURE_DIR/packed-spec"
   printf 'discord.tgz\\n'
 }
-o_e2e_maybe_timeout() { shift; "$@"; }
-o_prepublish_plugin_registry_start() {
+aurotrone_e2e_maybe_timeout() { shift; "$@"; }
+aurotrone_prepublish_plugin_registry_start() {
   printf '%s\\n' "$@" >"$CAPTURE_DIR/registry-args"
   printf '%s\\n' "$AUROTRONE_NPM_REGISTRY_DIST_TAGS" >"$CAPTURE_DIR/dist-tags"
 }
-o_e2e_fixture_plugin_command() {
+aurotrone_e2e_fixture_plugin_command() {
   printf '%s\\n' "$@" >"$CAPTURE_DIR/install-args"
 }
 node() {
@@ -763,7 +763,7 @@ printf '%s\\n' "$baseline_version" >"$CAPTURE_DIR/core-version"
         NPM_LOOKUP_RESULT: JSON.stringify(
           errorCode ? { error: { code: errorCode } } : pluginVersion,
         ),
-        AUROTRONE_UPGRADE_SURVIVOR_BASELINE: `o@${baseline}`,
+        AUROTRONE_UPGRADE_SURVIVOR_BASELINE: `aurotrone@${baseline}`,
         AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: "legacy-operator-state",
         AUROTRONE_UPGRADE_SURVIVOR_SUMMARY_JSON: join(root, "artifacts", "summary.json"),
         AUROTRONE_UPGRADE_SURVIVOR_CANDIDATE_SPEC: join(root, "candidate.tgz"),

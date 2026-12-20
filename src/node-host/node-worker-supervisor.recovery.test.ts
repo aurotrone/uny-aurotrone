@@ -15,11 +15,11 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import * as spawnPs from "../infra/spawn-ps.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { claimOStateOwnership } from "../state/o-state-ownership-operations.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { claimAurotroneStateOwnership } from "../state/aurotrone-state-ownership-operations.js";
 import { NodeWorkerCapacity } from "./node-worker-capacity.js";
 import { NodeWorkerContainerLifecycle } from "./node-worker-container-lifecycle.js";
 import { NodeWorkerJournalWorker } from "./node-worker-journal-worker.js";
@@ -107,8 +107,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     }
     spawned.clear();
     ownedProcessGroups.length = 0;
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -291,7 +291,7 @@ describe("node worker supervisor recovery", () => {
             const signal = vi.spyOn(process, "kill");
             try {
               const current = requireNodeWorkerProcessIdentity(process.pid);
-              runOStateWriteTransaction(
+              runAurotroneStateWriteTransaction(
                 ({ db }) => {
                   if (operation === "owner-replaced") {
                     db.prepare(
@@ -762,7 +762,7 @@ describe("node worker supervisor recovery", () => {
         workspaceDir,
       } = fixture("node-worker-owner-kill-");
       const env = { ...fixtureEnv, AUROTRONE_SUPERVISOR_MODE: "external" };
-      claimOStateOwnership("node-recovery-test", { env });
+      claimAurotroneStateOwnership("node-recovery-test", { env });
       const input = testWorkerLaunchInput(workspaceDir, "owner-kill-launch", "tree");
       selectCleanupContract(input, mode);
       const workerModePath = path.join(workspaceDir, "worker-supervision.json");
@@ -894,7 +894,7 @@ describe("node worker supervisor recovery", () => {
       const lifecycle = new NodeWorkerContainerLifecycle(engine, bundleRoot, store);
       const replaceOwner = async () => {
         await Promise.resolve();
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           ({ db }) => {
             db.prepare(
               "UPDATE node_worker_launches SET supervisor_pid = ?, supervisor_start_time = ? WHERE launch_id = ?",

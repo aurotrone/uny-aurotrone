@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   expandAllowFromWithAccessGroups,
   resolveAccessGroupAllowFromState,
@@ -12,7 +12,7 @@ describe("access group allowlists", () => {
         admins: { type: "message.senders", members: { "*": ["global"], test: ["local"] } },
         audience: { type: "discord.channelAudience", guildId: "guild-1", channelId: "channel-1" },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     const staticState = await resolveAccessGroupAllowFromState({
       accessGroups: cfg.accessGroups,

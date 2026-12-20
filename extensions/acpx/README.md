@@ -1,6 +1,6 @@
 # @aurotrone/acpx
 
-Official ACP runtime backend for O.
+Official ACP runtime backend for Aurotrone.
 
 ACPx lets Aurotrone run external coding harnesses through the Agent Client Protocol while Aurotrone still owns sessions, channels, delivery, permissions, and Gateway state.
 
@@ -54,10 +54,10 @@ For GitHub Copilot CLI, run `copilot login` under the Gateway's OS account befor
 the catalog. Copilot owns GitHub authentication, model access, and plan usage. Its explicitly
 configured BYOK providers remain CLI-owned and can incur separate API charges; Aurotrone does
 not select a BYOK route for it. See the
-[Copilot setup and billing notes](https://docs.o.ai/tools/acp-agents-setup#github-copilot-cli-in-native-chat).
+[Copilot setup and billing notes](https://docs.aurotrone.ai/tools/acp-agents-setup#github-copilot-cli-in-native-chat).
 
 Grok Build uses the installed `grok agent stdio` command and its own login and model catalog.
-See [Grok Build setup](https://docs.o.ai/tools/acp-agents-setup#grok-build-in-native-chat).
+See [Grok Build setup](https://docs.aurotrone.ai/tools/acp-agents-setup#grok-build-in-native-chat).
 
 Native picker runtimes run on the Gateway host and use the native app's permissions.
 Aurotrone checks that execution choice before dispatching a chat turn; ACP runners do not
@@ -83,19 +83,19 @@ the native process's own filesystem access.
 Mistral Vibe uses the `vibe-acp` executable shipped with Vibe. Set up Vibe as
 the Gateway user and make `vibe-acp` available on its `PATH`. The picker lists
 models advertised by Vibe, not the direct Mistral API catalog. See the
-[Vibe setup notes](https://docs.o.ai/tools/acp-agents-setup#mistral-vibe-in-native-chat).
+[Vibe setup notes](https://docs.aurotrone.ai/tools/acp-agents-setup#mistral-vibe-in-native-chat).
 
 Qoder uses the pinned `qodercli --acp` launcher. Make `qodercli` available on `PATH`
 for the Gateway's OS account. Qoder owns its login, account model catalog, custom
 providers, and billing. See the
-[Qoder setup notes](https://docs.o.ai/tools/acp-agents-setup#qoder-cli-in-native-chat).
+[Qoder setup notes](https://docs.aurotrone.ai/tools/acp-agents-setup#qoder-cli-in-native-chat).
 
 Antigravity runs as `agy acp` when the Antigravity CLI (1.5 or later) is on `PATH`; it uses the
 CLI's own Google sign-in (`agy acp --login`) and account model catalog.
 Without the CLI on `PATH`, the standalone `agy_acp_server.par` runtime from the ACP registry
 (`agy_acp_server.exe` on Windows) is the fallback, with its own sign-in. A configured
 `agents.antigravity` command replaces both. See the
-[Antigravity setup notes](https://docs.o.ai/tools/acp-agents-setup#google-antigravity-in-native-chat).
+[Antigravity setup notes](https://docs.aurotrone.ai/tools/acp-agents-setup#google-antigravity-in-native-chat).
 
 Catalog refresh closes its local connection. The native agent owns any history it creates.
 Reset and deletion close the local session and prevent its reuse, including after a Gateway restart.
@@ -105,8 +105,8 @@ Native history stays with the agent; these operations do not delete it.
 
 Use the ACP docs for harness-specific setup, permission modes, and model/runtime selection:
 
-- https://docs.o.ai/tools/acp-agents-setup
-- https://docs.o.ai/tools/acp-agents
+- https://docs.aurotrone.ai/tools/acp-agents-setup
+- https://docs.aurotrone.ai/tools/acp-agents
 
 `grok-build` is an agent target (`agentId: "grok-build"`), not the xAI model id
 `xai/grok-build-0.1`. The target launches the installed Grok Build CLI through

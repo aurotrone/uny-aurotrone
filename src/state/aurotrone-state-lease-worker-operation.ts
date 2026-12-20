@@ -1,28 +1,28 @@
-import type { OStateWorkerLeaseContext } from "./o-state-lease-context.js";
+import type { AurotroneStateWorkerLeaseContext } from "./aurotrone-state-lease-context.js";
 import {
-  withOStateLeaseWorkerAdmission,
-  withOStateLeasesWorkerAdmission,
-  type OStateLeaseWorkerAuthority,
-} from "./o-state-lease-worker-owner.js";
-import { loadOStateLeaseWorkerStore } from "./o-state-lease-worker-storage.js";
-import type { OStateLeaseIdentity } from "./o-state-lease.types.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
-import type { DomainScope } from "./o-state-worker-store.types.js";
+  withAurotroneStateLeaseWorkerAdmission,
+  withAurotroneStateLeasesWorkerAdmission,
+  type AurotroneStateLeaseWorkerAuthority,
+} from "./aurotrone-state-lease-worker-owner.js";
+import { loadAurotroneStateLeaseWorkerStore } from "./aurotrone-state-lease-worker-storage.js";
+import type { AurotroneStateLeaseIdentity } from "./aurotrone-state-lease.types.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
+import type { DomainScope } from "./aurotrone-state-worker-store.types.js";
 
-export { prepareOStateLeaseStorageRuntime as prepareOStateLeaseWorkerRuntime } from "./o-state-lease-worker-storage.js";
+export { prepareAurotroneStateLeaseStorageRuntime as prepareAurotroneStateLeaseWorkerRuntime } from "./aurotrone-state-lease-worker-storage.js";
 
-export function runWithOStateLeaseWorker<T>(
-  lease: OStateWorkerLeaseContext,
-  context: OStateWorkerContext,
-  operation: (scope: DomainScope, identity: OStateLeaseIdentity) => Promise<T>,
-  authority?: OStateLeaseWorkerAuthority,
+export function runWithAurotroneStateLeaseWorker<T>(
+  lease: AurotroneStateWorkerLeaseContext,
+  context: AurotroneStateWorkerContext,
+  operation: (scope: DomainScope, identity: AurotroneStateLeaseIdentity) => Promise<T>,
+  authority?: AurotroneStateLeaseWorkerAuthority,
 ): Promise<T> {
-  return withOStateLeaseWorkerAdmission(
+  return withAurotroneStateLeaseWorkerAdmission(
     lease,
     context.admission.databasePath,
     async (admission) => {
-      const { runOStateWorkerOperation } = await loadOStateLeaseWorkerStore();
-      return runOStateWorkerOperation(
+      const { runAurotroneStateWorkerOperation } = await loadAurotroneStateLeaseWorkerStore();
+      return runAurotroneStateWorkerOperation(
         context,
         (scope) => operation(scope, admission.identity),
         {
@@ -36,19 +36,19 @@ export function runWithOStateLeaseWorker<T>(
   );
 }
 
-export function runWithOStateLeasesWorker<T>(
-  leases: readonly OStateWorkerLeaseContext[],
-  context: OStateWorkerContext,
-  operation: (scope: DomainScope, identities: readonly OStateLeaseIdentity[]) => Promise<T>,
-  authority?: OStateLeaseWorkerAuthority,
+export function runWithAurotroneStateLeasesWorker<T>(
+  leases: readonly AurotroneStateWorkerLeaseContext[],
+  context: AurotroneStateWorkerContext,
+  operation: (scope: DomainScope, identities: readonly AurotroneStateLeaseIdentity[]) => Promise<T>,
+  authority?: AurotroneStateLeaseWorkerAuthority,
 ): Promise<T> {
-  return withOStateLeasesWorkerAdmission(
+  return withAurotroneStateLeasesWorkerAdmission(
     leases,
     context,
     async (admission) => {
-      const { runOStateWorkerOperation } = await loadOStateLeaseWorkerStore();
+      const { runAurotroneStateWorkerOperation } = await loadAurotroneStateLeaseWorkerStore();
       admission.assertCurrent();
-      return runOStateWorkerOperation(
+      return runAurotroneStateWorkerOperation(
         context,
         (scope) => operation(scope, admission.identities),
         {

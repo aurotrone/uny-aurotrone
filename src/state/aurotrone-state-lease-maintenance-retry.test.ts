@@ -8,7 +8,7 @@ import {
   StateDatabaseMaintenanceScopeError,
   StateDatabaseOfflineMaintenanceError,
 } from "../infra/gateway-state-owner-record.js";
-import { releaseOStateLeaseBestEffort } from "./o-state-lease-storage.js";
+import { releaseAurotroneStateLeaseBestEffort } from "./aurotrone-state-lease-storage.js";
 
 const clock = vi.hoisted(() => ({ elapsed: 0 }));
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -31,7 +31,7 @@ const params = {
   operationLabel: "plugins.lifecycle.lease",
   database: { scope: "shared" as const },
 };
-const databasePath = "/synthetic-state/o.sqlite";
+const databasePath = "/synthetic-state/aurotrone.sqlite";
 const pending = new StateDatabaseAdmissionPendingError(databasePath, "admission pending");
 const maintenance = new StateDatabaseOfflineMaintenanceError(databasePath, "offline maintenance");
 
@@ -59,7 +59,7 @@ it.each([
 ] as const)("releases or retains %s with %s retry policy", async (sample, mode) => {
   const failure = typeof sample === "function" ? sample() : sample;
   let released = false;
-  const operation = releaseOStateLeaseBestEffort(params, async () => {
+  const operation = releaseAurotroneStateLeaseBestEffort(params, async () => {
     if (mode !== "once" || clock.elapsed === 0) {
       throw failure;
     }

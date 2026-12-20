@@ -5,16 +5,16 @@ import {
   formatIrohEndpointKey,
   generateEd25519Signer,
   signStatement,
-} from "../../packages/o-id-protocol/src/index.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
 import { readRequestText } from "../../test/helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { AUTOMATIONS_TOOL_NAME } from "../agents/tools/automations-tool-name.js";
 import { getRuntimeConfig } from "../config/config.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
-import { linkCanonicalOIdUserProfile } from "../state/user-profile-o-id.js";
+import { linkCanonicalAurotroneIdUserProfile } from "../state/user-profile-aurotrone-id.js";
 import { ensureCanonicalUserProfileForEmail } from "../state/user-profile-writes.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import { sendChatAndWait } from "./gateway-chat-fixture.test-support.js";
@@ -23,12 +23,12 @@ import {
   listenProvider,
   writeToolCall,
 } from "./gateway-provider-fixture.test-support.js";
-import { readStoredAuro, writeStoredAuro } from "./o-id/auro-store.js";
-import { MEMBER_ROLE_PRESETS } from "./o-id/member-role-presets.test-support.js";
-import { linkedAuro } from "./o-id/o-id.test-support.js";
-import { setOIdOwnerAccountResolver } from "./o-id/owner-account.js";
+import { readStoredAuro, writeStoredAuro } from "./aurotrone-id/auro-store.js";
+import { MEMBER_ROLE_PRESETS } from "./aurotrone-id/member-role-presets.test-support.js";
+import { linkedAuro } from "./aurotrone-id/aurotrone-id.test-support.js";
+import { setAurotroneIdOwnerAccountResolver } from "./aurotrone-id/owner-account.js";
 import { startGatewayServerCore } from "./server-start.js";
-import { observeOIdPeers } from "./server.aurotrone-id-peers.test-support.js";
+import { observeAurotroneIdPeers } from "./server.aurotrone-id-peers.test-support.js";
 import { connectGatewayClient } from "./test-helpers.e2e.js";
 import { kernelGatewayTestStateOptions } from "./test-helpers.env.js";
 import { buildMockOpenAiResponsesProvider } from "./test-openai-responses-model.js";
@@ -39,7 +39,7 @@ type CutOff =
   | "admin-sets-null"
   | "owner-sets-reader"
   | "owner-sets-null"
-  | "o-id-remove";
+  | "aurotrone-id-remove";
 type Hold = { marker: string; aborted: boolean; release: () => void };
 
 const ROLES: Record<string, GatewayOperatorRoleDefinition> = {
@@ -84,7 +84,7 @@ async function until(check: () => boolean, timeoutMs = 20_000) {
 }
 
 async function runScenario(cutOff: CutOff, signal: AbortSignal) {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     ...kernelGatewayTestStateOptions(`oid-suspend-${cutOff}`),
     env: {
       ...kernelGatewayTestStateOptions(`oid-suspend-${cutOff}`).env,
@@ -186,7 +186,7 @@ async function runScenario(cutOff: CutOff, signal: AbortSignal) {
   for (const person of Object.values(people)) {
     peers.set(person.origin, formatIrohEndpointKey((await generateEd25519Signer()).publicKey));
   }
-  const intercepted = observeOIdPeers(peers);
+  const intercepted = observeAurotroneIdPeers(peers);
   try {
     await state.writeConfig({
       agents: {
@@ -214,7 +214,7 @@ async function runScenario(cutOff: CutOff, signal: AbortSignal) {
         mode: "local",
         bind: "loopback",
         auth: { mode: "token", token },
-        oId: { enabled: true },
+        aurotroneId: { enabled: true },
         roles: { definitions: ROLES },
         controlUi: {
           allowedOrigins: [
@@ -346,8 +346,8 @@ async function runScenario(cutOff: CutOff, signal: AbortSignal) {
     report.childStarted = await until(() => holds.has("CHILD_HOLD"));
 
     const person = await ensureCanonicalUserProfileForEmail("owner-person@example.test");
-    setOIdOwnerAccountResolver(() => "acct_owner");
-    await linkCanonicalOIdUserProfile({
+    setAurotroneIdOwnerAccountResolver(() => "acct_owner");
+    await linkCanonicalAurotroneIdUserProfile({
       profileId: person.id,
       accountId: "acct_owner",
       email: "owner-person@id.test",
@@ -369,7 +369,7 @@ async function runScenario(cutOff: CutOff, signal: AbortSignal) {
         }),
       );
     } else {
-      const { link } = await owner.request<{ link: { seq: number } }>("oId.people", {});
+      const { link } = await owner.request<{ link: { seq: number } }>("aurotroneId.people", {});
       const statement = await signStatement(
         "MembershipChange",
         {
@@ -381,7 +381,7 @@ async function runScenario(cutOff: CutOff, signal: AbortSignal) {
         auro.device,
       );
       report.cut = await settle(
-        owner.request("oId.authority", { action: "submit", statement }),
+        owner.request("aurotroneId.authority", { action: "submit", statement }),
       );
     }
     report.memberConnectionClosed = (await until(() => member.closeCode() !== undefined, 5000))
@@ -430,7 +430,7 @@ async function runScenario(cutOff: CutOff, signal: AbortSignal) {
       : { connected: false, error: reconnect.error };
     return report;
   } finally {
-    setOIdOwnerAccountResolver(undefined);
+    setAurotroneIdOwnerAccountResolver(undefined);
     for (const hold of holds.values()) {
       hold.release();
     }
@@ -449,7 +449,7 @@ it.for<CutOff>([
   "admin-sets-null",
   "owner-sets-reader",
   "owner-sets-null",
-  "o-id-remove",
+  "aurotrone-id-remove",
 ])("applies Aurotrone ID member access changes (%s)", async (cutOff, { signal }) => {
   const report = await runScenario(cutOff, signal);
   expect(report.profileRoleApplies).toMatchObject({
@@ -466,7 +466,7 @@ it.for<CutOff>([
   });
   const cut = cutOff !== "control";
   expect(report.memberConnectionClosed).toBe(
-    cutOff === "o-id-remove" ? 1008 : cut ? 4001 : "still open",
+    cutOff === "aurotrone-id-remove" ? 1008 : cut ? 4001 : "still open",
   );
   expect(report.inFlightTurnAborted).toBe(cut);
   expect(report.queuedFollowupRanAfterCut).toBe(!cut);
@@ -487,7 +487,7 @@ it.for<CutOff>([
     "admin-sets-null": { connected: false, error: expect.stringMatching(/Gateway access/) },
     "owner-sets-reader": { connected: true, scopes: ["operator.read"] },
     "owner-sets-null": { connected: false, error: expect.stringMatching(/Gateway access/) },
-    "o-id-remove": {
+    "aurotrone-id-remove": {
       connected: false,
       error: expect.stringMatching(/no longer has access to this auro/),
     },

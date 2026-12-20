@@ -9,7 +9,7 @@ const installerPath = path.join(process.cwd(), "scripts", "install.sh");
 const installerBash = process.platform === "darwin" ? "/bin/bash" : "bash";
 const installerSource = fs.readFileSync(installerPath, "utf-8");
 const versionHelperSource = installerSource.match(
-  /^load_install_version_helpers\(\) \{.*?^resolve_o_version\(\) \{.*?^\}$/ms,
+  /^load_install_version_helpers\(\) \{.*?^resolve_aurotrone_version\(\) \{.*?^\}$/ms,
 )?.[0];
 
 if (!versionHelperSource) {
@@ -22,20 +22,20 @@ function resolveInstallerVersionCases(params: { stdinCwd: string }): string[] {
     [
       "-c",
       `${versionHelperSource}
-fake_o_decorated() { printf '%s\\n' 'Aurotrone 2026.3.10 (abcdef0)'; }
-fake_o_raw() { printf '%s\\n' "Aurotrone dev's build"; }
-AUROTRONE_BIN=fake_o_decorated resolve_o_version
-AUROTRONE_BIN=fake_o_raw resolve_o_version
+fake_aurotrone_decorated() { printf '%s\\n' 'Aurotrone 2026.3.10 (abcdef0)'; }
+fake_aurotrone_raw() { printf '%s\\n' "Aurotrone dev's build"; }
+AUROTRONE_BIN=fake_aurotrone_decorated resolve_aurotrone_version
+AUROTRONE_BIN=fake_aurotrone_raw resolve_aurotrone_version
 (
   cd "$1"
   source /dev/stdin <<'AUROTRONE_STDIN_INSTALLER'
 ${versionHelperSource}
-fake_o_stdin() { printf '%s\\n' 'Aurotrone 2026.3.10 (abcdef0)'; }
-AUROTRONE_BIN=fake_o_stdin
-resolve_o_version
+fake_aurotrone_stdin() { printf '%s\\n' 'Aurotrone 2026.3.10 (abcdef0)'; }
+AUROTRONE_BIN=fake_aurotrone_stdin
+resolve_aurotrone_version
 AUROTRONE_STDIN_INSTALLER
 )`,
-      "o-version-test",
+      "aurotrone-version-test",
       params.stdinCwd,
     ],
     {
@@ -58,7 +58,7 @@ describe("install.sh version resolution", () => {
   it.runIf(process.platform !== "win32")(
     "parses CLI versions and keeps stdin helpers isolated from cwd",
     () => {
-      const hostileCwd = makeTempDir(tempRoots, "o-install-stdin-");
+      const hostileCwd = makeTempDir(tempRoots, "aurotrone-install-stdin-");
       const hostileHelper = path.join(
         hostileCwd,
         "docker",
@@ -69,7 +69,7 @@ describe("install.sh version resolution", () => {
       fs.writeFileSync(
         hostileHelper,
         `#!/usr/bin/env bash
-extract_o_semver() {
+extract_aurotrone_semver() {
   printf '%s' 'poisoned'
 }
 `,

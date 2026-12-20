@@ -7,8 +7,8 @@ import { SANDBOX_MOUNT_FORMAT_VERSION } from "./workspace-mounts.js";
 function createHashInput(docker: Partial<SandboxDockerConfig> = {}) {
   return {
     docker: {
-      image: "o-sandbox:test",
-      containerPrefix: "o-sbx-",
+      image: "aurotrone-sandbox:test",
+      containerPrefix: "aurotrone-sbx-",
       workdir: "/workspace",
       readOnlyRoot: true,
       tmpfs: ["/tmp", "/var/tmp", "/run"],
@@ -82,7 +82,7 @@ describe("sandbox config hashes", () => {
 
   it.each([
     ["skills", "/tmp/workspace/skills:/workspace/skills:ro", []],
-    ["resources", "/host/attachments:/o/attachments:ro", undefined],
+    ["resources", "/host/attachments:/aurotrone/attachments:ro", undefined],
   ] as const)("changes when read-only %s mounts change", (_, mount, before) => {
     const shared = createHashInput();
     expect(computeSandboxConfigHash({ ...shared, managedMounts: before })).not.toBe(

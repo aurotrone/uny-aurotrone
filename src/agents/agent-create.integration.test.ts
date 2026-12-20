@@ -18,7 +18,7 @@ import {
   transformConfigFileWithRetry,
   withConfigMutationExclusive,
 } from "../config/config.js";
-import type { OConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import { migrateLegacyMainSessionKeys } from "../config/sessions/legacy-main-session-migration.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { listSessionEntriesReadOnly } from "../config/sessions/session-accessor.js";
@@ -26,7 +26,7 @@ import { readExactSessionEntryRowForCanonicalRepair } from "../config/sessions/s
 import { writeSessionEntry } from "../config/sessions/session-accessor.sqlite-entry-store.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
 import { resolveConfiguredAgentDatabaseTargets } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   claimAgentRunDelegatedAuthority,
   releaseAgentRunDelegatedAuthority,
@@ -45,13 +45,13 @@ import { readAgentDeletionJournalStatusInWorker } from "../state/agent-deletion-
 import { completeDeletion } from "../state/agent-deletion-journal.test-support.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import {
-  isOAgentDatabaseOpen,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
-import { withOStateDatabaseReadSnapshot } from "../state/o-state-db-readonly.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  isAurotroneAgentDatabaseOpen,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
+import { withAurotroneStateDatabaseReadSnapshot } from "../state/aurotrone-state-db-readonly.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { executeSystemAgentOperation } from "../system-agent/operations-execute.js";
 import { createSystemAgentTestRuntime } from "../system-agent/system-agent.runtime.test-support.js";
 import {
@@ -103,7 +103,7 @@ function claimAuthority(label: string) {
   return authority;
 }
 
-const legacyRoster: OConfigWithLegacyRoster = {
+const legacyRoster: AurotroneConfigWithLegacyRoster = {
   agents: {
     list: [
       { id: "main", default: true },
@@ -139,7 +139,7 @@ it("restores only the configured held store after explicit creation, never throu
   const aliasPath = state.path("held-hardlink.sqlite");
   await fs.link(recovery.held[0]!.path, aliasPath);
   expect(() =>
-    openOAgentDatabase({ agentId: "alias", path: aliasPath, env: state.env }),
+    openAurotroneAgentDatabase({ agentId: "alias", path: aliasPath, env: state.env }),
   ).toThrow("belongs to agent main; requested agent alias");
   const params = { name: "main", workspace: state.workspaceDir };
   await observeSql(async (queries) => {
@@ -180,7 +180,7 @@ it("restores only the configured held store after explicit creation, never throu
   expect(await readAgentDeletionJournalStatusInWorker("main", { env: state.env })).toBe("absent");
   expect(isAgentDeletionBlocked("main", { env: state.env })).toBe(false);
   for (const target of recovery.held.slice(0, 2)) {
-    expect(openOAgentDatabase({ ...target, env: state.env }).path).toBe(target.path);
+    expect(openAurotroneAgentDatabase({ ...target, env: state.env }).path).toBe(target.path);
   }
   expect(recovery.readHolds()).toEqual(recovery.held.slice(1));
 });
@@ -205,7 +205,7 @@ it.each(["added", "removed"] as const)(
       deleteFiles: false,
     });
     const originalConfig = await state.readConfig();
-    const foreign = openNodeSqliteDatabase(resolveOStateSqlitePath(state.env));
+    const foreign = openNodeSqliteDatabase(resolveAurotroneStateSqlitePath(state.env));
     try {
       const update = foreign.prepare(
         "UPDATE migration_sources SET report_json = ? WHERE source_key = ?",
@@ -216,7 +216,7 @@ it.each(["added", "removed"] as const)(
           AGENT_DELETION_RECOVERY_SOURCE_KEY,
         );
       setHeld(change === "removed");
-      await withOStateDatabaseReadSnapshot(
+      await withAurotroneStateDatabaseReadSnapshot(
         async () => {
           let changed = false;
           await observeSql(async (queries) => {
@@ -267,7 +267,7 @@ it("restores a held custom filename only after its session store configuration s
   };
   await expectCreation(params, { ...duplicate, message: expect.stringContaining("session.store") });
   expect(await state.readConfig()).toBe(originalConfig);
-  await expectMissing(path.join(params.agentDir, "o-agent.sqlite"));
+  await expectMissing(path.join(params.agentDir, "aurotrone-agent.sqlite"));
   await state.writeConfig({ ...config, session: { store: target.path } });
   await expectCreation(params, { status: "created", agentId: target.agentId });
   expect(recovery.readHolds()).toEqual([]);
@@ -317,7 +317,7 @@ it.each(["bootstrap", "explicit"])(
     const state = await createState("late-bootstrap-hold");
 
     await state.writeConfig({ gateway: { mode: "local" } });
-    openOStateDatabase({ env: state.env });
+    openAurotroneStateDatabase({ env: state.env });
     const originalConfig = await state.readConfig();
     const target = {
       agentId: mode === "bootstrap" ? "main" : "restored",
@@ -327,7 +327,7 @@ it.each(["bootstrap", "explicit"])(
     const commit = vi.fn();
     const rollback = vi.fn(async () => await fs.rm(stagedFile));
     let recovery: Awaited<ReturnType<typeof prepareRecoveryHolds>> | undefined;
-    const result = await withOStateDatabaseReadSnapshot(
+    const result = await withAurotroneStateDatabaseReadSnapshot(
       () =>
         createAgent({
           name: target.agentId,
@@ -364,7 +364,7 @@ it.each([
   const state = await createState("changed-held-store");
 
   await state.writeConfig({ agents: { entries: { ops: { workspace: state.workspaceDir } } } });
-  const target = { agentId: "main", path: path.join(state.agentDir(), "o-agent.sqlite") };
+  const target = { agentId: "main", path: path.join(state.agentDir(), "aurotrone-agent.sqlite") };
   const recovery = await prepareRecoveryHolds(state, target.agentId, [target]);
   const originalConfig = await state.readConfig();
   const moved = state.path("preserved.sqlite");
@@ -513,7 +513,7 @@ it.for(["workspace", "workspace-write", "config"] as const)(
       await resume.promise;
     };
     if (phase === "workspace-write") {
-      openOStateDatabase({ env: state.env });
+      openAurotroneStateDatabase({ env: state.env });
     }
     const restoreWorkspacePreparation = installWorkspacePreparationPause(
       workspace,
@@ -630,7 +630,7 @@ it.each(["commit", "rollback", "close-failure"] as const)(
     const writeOutsideCreation = () =>
       persistProviderAuthProfileBatch(authBatch(agentDir, "openai:after", "sk-test-after"));
     const isWorkDatabaseOpen = () =>
-      isOAgentDatabaseOpen(resolveAuthProfileDatabasePath(agentDir));
+      isAurotroneAgentDatabaseOpen(resolveAuthProfileDatabasePath(agentDir));
     try {
       const creation = createAgent({
         name: "work",
@@ -725,7 +725,7 @@ describe("agent roster persistence", () => {
         layout: "state-only",
         scenario: "empty",
       });
-      let config: OConfig = { gateway: { mode: "local" } };
+      let config: AurotroneConfig = { gateway: { mode: "local" } };
       if (migrate) {
         config = expectDefined(
           migrateLegacyConfig(legacyRoster, {
@@ -784,14 +784,14 @@ it("creates main as an ordinary fresh agent after doctor completes both ownershi
     layout: "state-only",
     scenario: "empty",
   });
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { entries: { robby: { workspace: state.path("workspace-robby") } } },
   };
-  const legacyDatabasePath = path.join(state.agentDir("main"), "o-agent.sqlite");
-  const ownerDatabasePath = path.join(state.agentDir("robby"), "o-agent.sqlite");
+  const legacyDatabasePath = path.join(state.agentDir("main"), "aurotrone-agent.sqlite");
+  const ownerDatabasePath = path.join(state.agentDir("robby"), "aurotrone-agent.sqlite");
   const legacyTarget = { agentId: "main", env: state.env, path: legacyDatabasePath };
   const writeLegacy = (key: string, sessionId: string, updatedAt: number) =>
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) =>
         writeSessionEntry(
           database,
@@ -802,7 +802,7 @@ it("creates main as an ordinary fresh agent after doctor completes both ownershi
       legacyTarget,
     );
   const readSession = (key: string, agentId = "robby", databasePath = ownerDatabasePath) =>
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) => readExactSessionEntryRowForCanonicalRepair(database, key)?.entry,
       { agentId, env: state.env, path: databasePath },
     );
@@ -834,7 +834,7 @@ it("creates main as an ordinary fresh agent after doctor completes both ownershi
   );
   expect(mainSessionTarget).toMatchObject({ agentId: "main", path: legacyDatabasePath });
   expect(resolveAuthProfileDatabasePath(created.agentDir)).toBe(legacyDatabasePath);
-  expect(resolveSharedAuthStorePath(state.env)).toBe(resolveOStateSqlitePath(state.env));
+  expect(resolveSharedAuthStorePath(state.env)).toBe(resolveAurotroneStateSqlitePath(state.env));
   expect(resolveAuthProfileDatabasePath(created.agentDir)).not.toBe(
     resolveSharedAuthStorePath(state.env),
   );

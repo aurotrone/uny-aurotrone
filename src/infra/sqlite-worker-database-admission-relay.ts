@@ -42,7 +42,7 @@ export class SqliteDatabaseAdmissionTimeoutError extends SqliteWorkerError {
 
 const admissionUpstream = resolveGlobalSingleton<{
   connection?: { port: MessagePort; closed: boolean };
-}>(Symbol.for("o.sqliteDatabaseAdmissionUpstream"), () => ({}));
+}>(Symbol.for("aurotrone.sqliteDatabaseAdmissionUpstream"), () => ({}));
 
 export function bindSqliteDatabaseAdmissionUpstream(
   port: MessagePort,

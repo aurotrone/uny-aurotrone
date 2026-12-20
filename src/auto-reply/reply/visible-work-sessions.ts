@@ -9,7 +9,7 @@ type VisibleWorkSessionReporter = {
 };
 
 const reporters = resolveGlobalSingleton<AsyncLocalStorage<VisibleWorkSessionReporter | undefined>>(
-  Symbol.for("o.visibleWorkSessionReporter"),
+  Symbol.for("aurotrone.visibleWorkSessionReporter"),
   () => new AsyncLocalStorage<VisibleWorkSessionReporter | undefined>(),
 );
 

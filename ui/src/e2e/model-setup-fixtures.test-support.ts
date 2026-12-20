@@ -12,11 +12,11 @@ type SetupPage = Parameters<Parameters<SetupSuite["withPage"]>[1]>[0];
 type Gateway = Awaited<ReturnType<typeof installMockGateway>>;
 type Candidate = SystemAgentSetupDetectResult["candidates"][number];
 export const setupRpc = {
-  detect: "o.setup.detect",
-  activate: "o.setup.activate.start",
-  auth: "o.setup.auth.start",
-  prepare: "o.setup.prepare.start",
-  verify: "o.setup.verify",
+  detect: "aurotrone.setup.detect",
+  activate: "aurotrone.setup.activate.start",
+  auth: "aurotrone.setup.auth.start",
+  prepare: "aurotrone.setup.prepare.start",
+  verify: "aurotrone.setup.verify",
   next: "wizard.next",
   cancel: "wizard.cancel",
 } as const;
@@ -42,9 +42,9 @@ export const wizardNotFound = {
 export const localSetupFeatures = [
   "chat.metadata",
   "chat.startup",
-  "o.setup.detect",
-  "o.setup.activate.start",
-  "o.setup.prepare.start",
+  "aurotrone.setup.detect",
+  "aurotrone.setup.activate.start",
+  "aurotrone.setup.prepare.start",
   "wizard.next",
 ];
 
@@ -127,7 +127,7 @@ export function makeDetection(overrides: Partial<SystemAgentSetupDetectResult> =
   return {
     candidates: [],
     manualProviders: [],
-    workspace: "/tmp/o-e2e",
+    workspace: "/tmp/aurotrone-e2e",
     setupComplete: false,
     ...overrides,
   };
@@ -232,11 +232,11 @@ export async function returnToLocalModelSettings(
   });
   await page.setViewportSize({ height: 900, width: 1280 });
   await page.getByRole("button", { name: "Back to Models" }).click();
-  await expectCount(page.locator("o-modal-dialog"), 0);
+  await expectCount(page.locator("aurotrone-modal-dialog"), 0);
   expect(new URL(page.url()).pathname).toBe("/settings/model-providers");
   const connection = page.locator(`[data-provider-id="${provider}"]`);
   await connection.getByText(label, { exact: true }).waitFor();
-  const picker = page.locator(".model-providers__defaults o-select-picker").first();
+  const picker = page.locator(".model-providers__defaults aurotrone-select-picker").first();
   await picker.locator(".picker-select__trigger").click();
   await picker.locator(`[role="option"][data-value="${modelRef}"]`).waitFor({ state: "visible" });
   await picker.locator(".picker-select__trigger").click();

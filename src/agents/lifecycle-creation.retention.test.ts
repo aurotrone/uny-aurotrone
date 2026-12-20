@@ -10,7 +10,7 @@ afterEach(() => fixture.cleanup());
 it("collects completed callers while the LLM host and a local provider remain live", async ({
   signal,
 }) => {
-  const root = fixture.createTempDir("o-lifecycle-retention-");
+  const root = fixture.createTempDir("aurotrone-lifecycle-retention-");
   const result = await fixture.track(
     runNodeScript(
       (workerArgv) => [

@@ -144,7 +144,7 @@ export function ChatThread(input: ChatThreadInput) {
   const initialRestoring = Boolean(input.props.restoring);
   const heldWarmBoot =
     initialRestoring &&
-    document.documentElement.getAttribute("data-o-warm-frame") === "holding";
+    document.documentElement.getAttribute("data-aurotrone-warm-frame") === "holding";
   const initialReady =
     (initialRestoring && !heldWarmBoot) || Boolean(input.props.initialSubmission);
   const [ready, setReady] = createSignal(initialReady);

@@ -12,9 +12,9 @@ import {
 import { readPendingInputSnapshotForTest } from "../../config/sessions/session-pending-input-snapshot.test-support.js";
 import { loadDeviceIdentityIfPresentAsync } from "../../infra/device-identity-async.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  resolveOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  resolveAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
 import { createChatAbortOps } from "../chat-abort-ops.js";
 import { abortChatRunById } from "../chat-abort.js";
 import { dispatchInboundMessageMock, installGatewayTestHooks } from "../test-helpers.js";
@@ -219,11 +219,11 @@ describe("chat.send persisted request identity", () => {
       expect(committed?.appended).toBe(true);
       if (deviceIdentity) {
         expect(committed?.message).toHaveProperty(
-          "__o.chatRequestIdentity",
+          "__aurotrone.chatRequestIdentity",
           expect.stringMatching(/^[a-f0-9]{64}$/u),
         );
       } else {
-        expect(committed?.message).not.toHaveProperty("__o.chatRequestIdentity");
+        expect(committed?.message).not.toHaveProperty("__aurotrone.chatRequestIdentity");
       }
       expect(committed?.message.content).toBe(
         preserveContent ? fixture.params.message : fixture.approvedContent,
@@ -237,8 +237,8 @@ describe("chat.send persisted request identity", () => {
       ).toEqual({ aborted: true });
       await fixture.finishDispatch();
       fixture.context.dedupe.clear();
-      await closeOAgentDatabaseByPathAsync(
-        resolveOAgentSqlitePath(toDatabaseOptions(resolveSqliteScope(fixture.scope))),
+      await closeAurotroneAgentDatabaseByPathAsync(
+        resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolveSqliteScope(fixture.scope))),
         fixture.scope.agentId,
       );
       dispatchInboundMessageMock.mockClear();

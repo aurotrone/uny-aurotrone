@@ -138,7 +138,7 @@ describe("gateway agent follow-up activity", () => {
       replace,
       hiddenTranscript,
     }) => {
-      await withPluginSubagentTestState("o-parent-followup-", async ({ stateDir: root }) => {
+      await withPluginSubagentTestState("aurotrone-parent-followup-", async ({ stateDir: root }) => {
         await resetSubagentRegistryForTests({ persist: false });
         const requesterSessionKey = "agent:main:main";
         const childSessionKey = unregistered
@@ -363,7 +363,7 @@ describe("gateway agent completed-child delivery", () => {
     it(`announces both executions when follow-up starts during the first ${boundary}`, async ({
       signal,
     }) => {
-      await withPluginSubagentTestState("o-followup-delivery-", async ({ stateDir }) => {
+      await withPluginSubagentTestState("aurotrone-followup-delivery-", async ({ stateDir }) => {
         const registry = await vi.importActual<
           typeof import("../../agents/subagents/registry/subagent-registry.js")
         >("../../agents/subagents/registry/subagent-registry.js");
@@ -489,7 +489,7 @@ describe("gateway agent completed-child delivery", () => {
                       text: match.runId === firstRunId ? "FIRST_ONLY" : "SECOND_ONLY",
                     },
                   ],
-                  __o: { runId: match.runId },
+                  __aurotrone: { runId: match.runId },
                 },
               },
             };

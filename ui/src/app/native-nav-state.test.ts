@@ -6,7 +6,7 @@ import { postNativeNavState } from "./native-nav-state.ts";
 type TestWebKitWindow = Window & {
   webkit?: {
     messageHandlers: {
-      oNav: {
+      aurotroneNav: {
         postMessage(message: unknown): void;
       };
     };
@@ -21,7 +21,7 @@ describe("native nav state bridge", () => {
   it("posts the typed payload to WebKit", () => {
     const postMessage = vi.fn();
     (window as TestWebKitWindow).webkit = {
-      messageHandlers: { oNav: { postMessage } },
+      messageHandlers: { aurotroneNav: { postMessage } },
     };
 
     postNativeNavState({ collapsed: false, width: 280 });

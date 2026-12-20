@@ -14,12 +14,12 @@ import type {
 } from "./internal-hook-types.js";
 export type { InternalHookEvent, InternalHookEventType, InternalHookHandler };
 
-const INTERNAL_HOOK_HANDLERS_KEY = Symbol.for("o.internalHookHandlers");
+const INTERNAL_HOOK_HANDLERS_KEY = Symbol.for("aurotrone.internalHookHandlers");
 const handlers = resolveGlobalSingleton<Map<string, InternalHookHandler[]>>(
   INTERNAL_HOOK_HANDLERS_KEY,
   () => new Map<string, InternalHookHandler[]>(),
 );
-const INTERNAL_HOOKS_ENABLED_KEY = Symbol.for("o.internalHooksEnabled");
+const INTERNAL_HOOKS_ENABLED_KEY = Symbol.for("aurotrone.internalHooksEnabled");
 const internalHooksEnabledState = resolveGlobalSingleton<{ enabled: boolean }>(
   INTERNAL_HOOKS_ENABLED_KEY,
   () => ({ enabled: true }),

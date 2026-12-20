@@ -2,8 +2,8 @@ import {
   buildResponsesSearchPayload,
   buildResponsesSearchRequest,
   requireResponsesSearchTextAndCitations,
-} from "o/plugin-sdk/provider-web-search";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-web-search";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { AuroRouterCapabilityOffer } from "./capability-offers.js";
 
 export function isAuroRouterXaiSearchOffer(offer: AuroRouterCapabilityOffer): boolean {

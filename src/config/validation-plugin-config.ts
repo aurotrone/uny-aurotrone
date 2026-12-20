@@ -30,7 +30,7 @@ import { hasKind } from "../plugins/slots.js";
 import { isRecord } from "../utils.js";
 import { GENERATED_BUNDLED_CHANNEL_CONFIG_METADATA } from "./bundled-channel-config-metadata.generated.js";
 import { shouldSuppressMissingCodexPluginDiagnostics } from "./codex-plugin-diagnostics.js";
-import type { ConfigValidationIssue, OConfig } from "./types.js";
+import type { ConfigValidationIssue, AurotroneConfig } from "./types.js";
 import { mapJsonSchemaIssueToConfigIssue } from "./validation-issues.js";
 import {
   validatePreparedPluginSchemaValue,
@@ -82,7 +82,7 @@ function formatMissingOfficialExternalPluginWarning(
 
 export function validateExplicitPluginConfig(params: {
   raw: unknown;
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   applyDefaults: boolean;
   registry: PluginManifestRegistry;
@@ -167,7 +167,7 @@ export function validateExplicitPluginConfig(params: {
       shouldSuppressMissingCodexPluginDiagnostics(
         config,
         env ?? process.env,
-        isRecord(raw) ? (raw as OConfig) : undefined,
+        isRecord(raw) ? (raw as AurotroneConfig) : undefined,
       )
     ) {
       return;

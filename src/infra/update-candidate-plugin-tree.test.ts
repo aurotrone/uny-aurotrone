@@ -575,12 +575,12 @@ it("copies a linked workspace dependency without reading or changing Git update 
     const workspace = path.join(path.dirname(source), "workspace");
     dependency = path.join(workspace, "extensions", "a2a");
     const sdk = path.join(workspace, "packages", "plugin-sdk");
-    await fs.mkdir(path.join(dependency, "node_modules", "@o"), { recursive: true });
+    await fs.mkdir(path.join(dependency, "node_modules", "@aurotrone"), { recursive: true });
     await fs.mkdir(sdk, { recursive: true });
     await fs.writeFile(path.join(sdk, "package.json"), '{"name":"@aurotrone/plugin-sdk"}');
     await fs.writeFile(path.join(dependency, "package.json"), '{"name":"workspace-dependency"}');
     await fs.writeFile(path.join(dependency, "data.txt"), "live dependency");
-    await fs.symlink(sdkLink, path.join(dependency, "node_modules", "@o", "plugin-sdk"));
+    await fs.symlink(sdkLink, path.join(dependency, "node_modules", "@aurotrone", "plugin-sdk"));
     await fs.mkdir(path.join(source, "node_modules"));
     await fs.symlink(
       dependency,
@@ -592,7 +592,7 @@ it("copies a linked workspace dependency without reading or changing Git update 
       dependency,
       "node_modules.aurotrone-update-00000000-0000-4000-8000-000000000009.tmp",
     );
-    const stagedSdk = path.join(abandoned, "candidate", "@o", "plugin-sdk");
+    const stagedSdk = path.join(abandoned, "candidate", "@aurotrone", "plugin-sdk");
     await fs.mkdir(path.dirname(stagedSdk), { recursive: true });
     await fs.symlink(sdkLink, stagedSdk);
     rollback = path.join(
@@ -618,7 +618,7 @@ it("copies a linked workspace dependency without reading or changing Git update 
   );
   expect(await fs.readdir(copied)).not.toContain(path.basename(abandoned));
   expect(await fs.readdir(copied)).not.toContain(path.basename(rollback));
-  expect(await fs.readlink(path.join(abandoned, "candidate", "@o", "plugin-sdk"))).toBe(
+  expect(await fs.readlink(path.join(abandoned, "candidate", "@aurotrone", "plugin-sdk"))).toBe(
     sdkLink,
   );
   expect(await fs.readFile(path.join(rollback, "previous", "keep.txt"), "utf8")).toBe(

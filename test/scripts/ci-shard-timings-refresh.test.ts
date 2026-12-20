@@ -15,7 +15,7 @@ const run = {
   conclusion: "failure",
   display_title: "CI full-release-validation-123-1-ci",
   head_sha: "a".repeat(40),
-  repository: { full_name: "o/o" },
+  repository: { full_name: "aurotrone/aurotrone" },
 };
 const baseline = {
   version: 1,

@@ -12,7 +12,7 @@ title: "Backups"
 
 Aurotrone uses SQLite by default: one global control-plane
 database under the state directory (usually `~/.aurotrone`), plus one database
-per configured agent at `<agentDir>/o-agent.sqlite`. Agent directories
+per configured agent at `<agentDir>/aurotrone-agent.sqlite`. Agent directories
 default to locations under the state directory but can be configured outside
 it. See [Database schemas](/reference/database-schemas) for the exact layout.
 This guide covers protecting that state: one-off archives, per-database
@@ -81,14 +81,14 @@ activating state on another host or at another path; see the
 [backup symbolic-link caveat](/cli/backup#what-gets-backed-up).
 
 ```bash
-aurotrone backup create --output ~/Backups/o --verify
+aurotrone backup create --output ~/Backups/aurotrone --verify
 ```
 
 This writes a timestamped `.tar.gz` covering state, config, credentials, every
 configured agent directory, and (by default) workspaces, then validates the
 archive manifest and payload. Agent directories remain included when
 `--no-include-workspace` is set, even if their configured locations are outside
-the state directory. O-owned SQLite databases, including agent databases
+the state directory. Aurotrone-owned SQLite databases, including agent databases
 inside workspace or managed-state assets, are captured with SQLite's online
 backup API, owner-verified, sanitized, and compacted. Other SQLite files in
 workspaces remain ordinary workspace files. [Backup CLI](/cli/backup)
@@ -129,8 +129,8 @@ Gateway stopped through its service owner, then save a matched format-2 export,
 anchor, and manifest. Existing format-1 SQLite snapshots remain supported.
 
 ```bash
-aurotrone backup sqlite create --global --repository ~/Backups/o-sqlite
-aurotrone backup sqlite create --agent main --repository ~/Backups/o-sqlite
+aurotrone backup sqlite create --global --repository ~/Backups/aurotrone-sqlite
+aurotrone backup sqlite create --agent main --repository ~/Backups/aurotrone-sqlite
 ```
 
 Each run publishes one verified snapshot directory (`manifest.json` plus
@@ -206,8 +206,8 @@ enable the Git schedule instead. This backs up the shared database and every
 configured agent database, including custom agent roots:
 
 ```bash
-aurotrone backup git init --repository ~/Backups/o-git --remote git@github.com:you/o-backups.git
-aurotrone backup enable --repository ~/Backups/o-git --every 24h --push
+aurotrone backup git init --repository ~/Backups/aurotrone-git --remote git@github.com:you/aurotrone-backups.git
+aurotrone backup enable --repository ~/Backups/aurotrone-git --every 24h --push
 ```
 
 `backup enable --push` refuses to schedule when no `origin` remote is
@@ -245,8 +245,8 @@ example that snapshots the control-plane database and the `main` agent
 database:
 
 ```bash
-0 3 * * * aurotrone backup sqlite create --global --repository "$HOME/Backups/o-sqlite" --json >> "$HOME/Backups/o-backup.log" 2>&1
-5 3 * * * aurotrone backup sqlite create --agent main --repository "$HOME/Backups/o-sqlite" --json >> "$HOME/Backups/o-backup.log" 2>&1
+0 3 * * * aurotrone backup sqlite create --global --repository "$HOME/Backups/aurotrone-sqlite" --json >> "$HOME/Backups/aurotrone-backup.log" 2>&1
+5 3 * * * aurotrone backup sqlite create --agent main --repository "$HOME/Backups/aurotrone-sqlite" --json >> "$HOME/Backups/aurotrone-backup.log" 2>&1
 ```
 
 On macOS, a `launchd` job works the same way; on servers provisioned from the
@@ -295,7 +295,7 @@ the location only if it is new. Runtime backups never initialize a location
 or create a missing filesystem root. See [Storage CLI](/cli/storage).
 
 By default, the local archive lives only in managed scratch space and is
-removed after the upload. Add `--output ~/Backups/o` to retain a local
+removed after the upload. Add `--output ~/Backups/aurotrone` to retain a local
 copy. Local copies are plaintext `.tar.gz` archives even when the storage
 location encrypts uploaded bytes; protect both destinations accordingly.
 
@@ -307,7 +307,7 @@ sharing a destination:
 aurotrone backup create --to offsite --namespace gateway --keep-daily 7 --keep-weekly 4 --keep-monthly 12
 aurotrone backup list --from offsite --namespace gateway
 aurotrone backup verify --from offsite --namespace gateway latest
-aurotrone backup restore --from offsite --namespace gateway latest --target ./restored-o
+aurotrone backup restore --from offsite --namespace gateway latest --target ./restored-aurotrone
 ```
 
 The first upload claims the namespace for the installation's durable Gateway
@@ -375,9 +375,9 @@ backup-owned `global`, `agents`, and `stores` paths, not unrelated files elsewhe
 repository.
 
 ```bash
-aurotrone backup git init --repository ~/Backups/o-git --remote <private-git-url>
-aurotrone backup git create --repository ~/Backups/o-git --all --push
-aurotrone backup git log --repository ~/Backups/o-git
+aurotrone backup git init --repository ~/Backups/aurotrone-git --remote <private-git-url>
+aurotrone backup git create --repository ~/Backups/aurotrone-git --all --push
+aurotrone backup git log --repository ~/Backups/aurotrone-git
 ```
 
 Use a repository dedicated to Aurotrone backups. Existing `global/` and
@@ -403,8 +403,8 @@ than a credential-complete backup; see
 Verify or restore one database at any commit without overwriting a live file:
 
 ```bash
-aurotrone backup git verify --repository ~/Backups/o-git --ref <commit> --global
-aurotrone backup git restore --repository ~/Backups/o-git --ref <commit> --agent main --target ./restored-agent.sqlite
+aurotrone backup git verify --repository ~/Backups/aurotrone-git --ref <commit> --global
+aurotrone backup git restore --repository ~/Backups/aurotrone-git --ref <commit> --agent main --target ./restored-agent.sqlite
 ```
 
 Git restore converges derived search state: it rebuilds content-backed FTS5
@@ -430,12 +430,12 @@ database and one agent database to an S3-compatible bucket:
 
 ```yaml
 dbs:
-  - path: /home/user/.aurotrone/state/o.sqlite
+  - path: /home/user/.aurotrone/state/aurotrone.sqlite
     replicas:
-      - url: s3://o-backups/state
-  - path: /home/user/.aurotrone/agents/main/agent/o-agent.sqlite
+      - url: s3://aurotrone-backups/state
+  - path: /home/user/.aurotrone/agents/main/agent/aurotrone-agent.sqlite
     replicas:
-      - url: s3://o-backups/agents/main
+      - url: s3://aurotrone-backups/agents/main
 ```
 
 Run `litestream replicate` under your process supervisor, one entry per
@@ -443,11 +443,11 @@ database you care about. To recover, restore to a fresh path and activate it
 offline:
 
 ```bash
-litestream restore -o ./restored-o.sqlite s3://o-backups/state
+litestream restore -o ./restored-aurotrone.sqlite s3://aurotrone-backups/state
 ```
 
 For an agent with a custom `agentDir`, replace the example's default agent
-database path with its configured `<agentDir>/o-agent.sqlite`.
+database path with its configured `<agentDir>/aurotrone-agent.sqlite`.
 
 Protect replicas like the original state. Config, credential files, and
 workspaces still need [full archives](#full-archives). For a manual capture,
@@ -467,7 +467,7 @@ The origin requires WAL mode. Aurotrone uses WAL locally but rollback journaling
 on network-backed storage such as NFS or SMB. Check before relying on this path:
 
 ```bash
-sqlite3 ~/.aurotrone/state/o.sqlite "PRAGMA journal_mode;"
+sqlite3 ~/.aurotrone/state/aurotrone.sqlite "PRAGMA journal_mode;"
 ```
 
 If this prints anything other than `wal`, use one of the file-based paths
@@ -479,7 +479,7 @@ source tree; package-manager SQLite builds often omit it. Pull a database to
 another machine you control:
 
 ```bash
-sqlite3_rsync 'user@gateway-host:~/.aurotrone/state/o.sqlite' ./replica/o.sqlite
+sqlite3_rsync 'user@gateway-host:~/.aurotrone/state/aurotrone.sqlite' ./replica/aurotrone.sqlite
 ```
 
 Re-running the command is incremental: an unchanged database exchanges only
@@ -506,8 +506,8 @@ up](/cli/backup#what-gets-backed-up). Then verify and extract into a fresh
 staging directory with one command:
 
 ```bash
-ARCHIVE=./2026-03-09T08-00-00.000+08-00-o-backup.tar.gz
-aurotrone backup restore "$ARCHIVE" --target ./restored-o
+ARCHIVE=./2026-03-09T08-00-00.000+08-00-aurotrone-backup.tar.gz
+aurotrone backup restore "$ARCHIVE" --target ./restored-aurotrone
 ```
 
 The target must not exist or must be empty, and it must not be inside the live

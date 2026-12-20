@@ -2,9 +2,9 @@ import { expressionBuilder } from "kysely";
 import { jsonArrayValue, jsonOrderedArray } from "../../infra/database-engine/json-values.js";
 import { executeSqliteQuerySync, sqliteStringSet } from "../../infra/kysely-sync.js";
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import type { DB as OAgentKyselyDatabase } from "../../state/o-agent-db.generated.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
 import {
   getExactSessionEntryQueries,
   selectReadableSessionEntryRows,
@@ -19,13 +19,13 @@ import type { SessionEntryProjection } from "./session-entry-snapshot-values.js"
 import { sessionEntrySnapshotColumnsForKeys } from "./session-entry-snapshots.js";
 import type { ResolvedSessionEntryRow } from "./session-entry-storage.types.js";
 
-type OAgentDatabaseReader = Pick<OAgentDatabase, "agentId" | "db">;
+type AurotroneAgentDatabaseReader = Pick<AurotroneAgentDatabase, "agentId" | "db">;
 
 export type ReadableSessionEntryRow = ResolvedSessionEntryRow["row"] &
   (CanonicalSessionValidationRow | { retained_window_id?: never });
 
 export function readSelectedSessionEntryRows(
-  database: OAgentDatabaseReader,
+  database: AurotroneAgentDatabaseReader,
   selection: string | readonly string[],
   projection: SessionEntryProjection | "delivery",
   validation?: "canonical",
@@ -181,7 +181,7 @@ export function readSelectedSessionEntryRows(
             .as("row_transcript_present"),
         ),
   );
-  const eb = expressionBuilder<OAgentKyselyDatabase, "session_nodes">();
+  const eb = expressionBuilder<AurotroneAgentKyselyDatabase, "session_nodes">();
   const boardQuery = options?.includeBoardPresence
     ? transcriptQuery.select(
         (tableExists(database.db, "board_widgets")

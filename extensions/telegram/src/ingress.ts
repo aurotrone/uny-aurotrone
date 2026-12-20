@@ -1,12 +1,12 @@
 import type { Message } from "grammy/types";
-import { projectChannelCommandText } from "o/plugin-sdk/channel-inbound";
+import { projectChannelCommandText } from "aurotrone/plugin-sdk/channel-inbound";
 import {
   defineStableChannelIngressIdentity,
   type ChannelIngressEventInput,
   type ResolvedChannelMessageIngress,
-} from "o/plugin-sdk/channel-ingress-runtime";
-import { resolveCommandAuthorizationAsync } from "o/plugin-sdk/command-auth-native";
-import type { DmPolicy, OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { resolveCommandAuthorizationAsync } from "aurotrone/plugin-sdk/command-auth-native";
+import type { DmPolicy, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { normalizeAllowFrom, type NormalizedAllowFrom } from "./bot-access.js";
 import type { TelegramChannelIngressResolver } from "./bot-message-context.types.js";
 import { getTelegramTextParts } from "./bot/body-helpers.js";
@@ -28,7 +28,7 @@ const telegramIngressIdentity = defineStableChannelIngressIdentity({
 
 export function createTelegramIngressResolver(params: {
   accountId?: string;
-  cfg?: Pick<OConfig, "accessGroups" | "commands">;
+  cfg?: Pick<AurotroneConfig, "accessGroups" | "commands">;
   useDefaultPairingStore?: boolean;
 }) {
   return getTelegramRuntime().channel.inbound.ingress.createResolver({
@@ -114,7 +114,7 @@ export function telegramConversation(params: {
 
 export function createTelegramAdmittedSenderIngress(params: {
   accountId: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   chatId: string | number;
   isGroup: boolean;
   senderId: string;
@@ -144,7 +144,7 @@ export function createTelegramAdmittedSenderIngress(params: {
 
 export async function resolveTelegramCommandIngressAuthorization(params: {
   accountId: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   dmPolicy: DmPolicy;
   isGroup: boolean;
   chatId: string | number;

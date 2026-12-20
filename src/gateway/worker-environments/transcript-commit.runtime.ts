@@ -33,8 +33,8 @@ import {
   attachSessionTranscriptRunId,
   resolveTerminalAssistantTranscriptRunId,
 } from "../../sessions/transcript-events.js";
-import { captureOAgentDatabaseExecutionAsync } from "../../state/o-agent-execution.js";
-import { openOAgentSqliteWorkerStore } from "../../state/o-agent-worker-store.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
+import { openAurotroneAgentSqliteWorkerStore } from "../../state/aurotrone-agent-worker-store.js";
 import { readTranscriptMessageIdempotencyKey } from "../session-transcript-entry-message.js";
 import type { WorkerConnectionIdentity } from "./connection-identity.js";
 import { prepareWorkerTurnTranscriptMessage } from "./placement-turn-claim-events.js";
@@ -194,13 +194,13 @@ async function applyWorkerTranscriptCommit(params: {
     const options = toDatabaseOptions(resolveSqliteTranscriptScope(target));
     await restoreSessionColdTranscript(target, assertCurrent);
     assertCurrent();
-    const execution = await captureOAgentDatabaseExecutionAsync(options);
+    const execution = await captureAurotroneAgentDatabaseExecutionAsync(options);
     let worker:
-      | Awaited<ReturnType<typeof openOAgentSqliteWorkerStore<WorkerTranscriptOperations>>>
+      | Awaited<ReturnType<typeof openAurotroneAgentSqliteWorkerStore<WorkerTranscriptOperations>>>
       | undefined;
     let outcome: { ok: true; value: ApplyTranscriptCommitResult } | { ok: false; error: unknown };
     try {
-      worker = await openOAgentSqliteWorkerStore<WorkerTranscriptOperations>(
+      worker = await openAurotroneAgentSqliteWorkerStore<WorkerTranscriptOperations>(
         options,
         { execution },
         { moduleUrl, input: undefined },

@@ -36,7 +36,7 @@ function createDeps(
         shell,
         profileInstalled,
         cacheExists: false,
-        cachePath: `/tmp/o.${shell === "powershell" ? "ps1" : shell}`,
+        cachePath: `/tmp/aurotrone.${shell === "powershell" ? "ps1" : shell}`,
         usesSlowPattern,
       }),
     ensureCompletionCacheExists: vi
@@ -87,7 +87,7 @@ describe("setupWizardShellCompletion", () => {
 
         expect(prompter.note).toHaveBeenCalledTimes(1);
         expect(prompter.note).toHaveBeenCalledWith(
-          expect.stringContaining("source /tmp/o.zsh"),
+          expect.stringContaining("source /tmp/aurotrone.zsh"),
           "Shell completion",
         );
         expect(prompter.note).toHaveBeenCalledWith(
@@ -115,7 +115,7 @@ describe("setupWizardShellCompletion", () => {
         "Shell completion",
       );
       expect(deps.installCompletion).not.toHaveBeenCalled();
-      expect(prompter.note.mock.calls.flat().join("\n")).not.toContain("source /tmp/o.zsh");
+      expect(prompter.note.mock.calls.flat().join("\n")).not.toContain("source /tmp/aurotrone.zsh");
     },
   );
 
@@ -141,8 +141,8 @@ describe("setupWizardShellCompletion", () => {
   it.each([{ shell: "zsh" as const, variable: "ZDOTDIR", profileName: ".zshrc" }])(
     "installs and reports the actual configured $shell startup profile",
     async (testCase) => {
-      const homeDir = tempDirs.make("o-wizard-completion-home-");
-      const stateDir = tempDirs.make("o-wizard-completion-state-");
+      const homeDir = tempDirs.make("aurotrone-wizard-completion-home-");
+      const stateDir = tempDirs.make("aurotrone-wizard-completion-state-");
       const profileRoot = tempDirs.make(`aurotrone wizard ${testCase.shell} Ada's !42 profile-`);
 
       await withEnvAsync(

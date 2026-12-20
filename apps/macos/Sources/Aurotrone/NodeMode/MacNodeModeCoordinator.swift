@@ -1,8 +1,8 @@
 import AppKit
 import Foundation
-import OIPC
-import OKit
-import OProtocol
+import AurotroneIPC
+import AurotroneKit
+import AurotroneProtocol
 import OSLog
 
 struct MacNodeGatewayTLSSessionCache {
@@ -54,7 +54,7 @@ final class MacNodeModeCoordinator: NSObject {
         guard self.routeAuthorityGeneration == authorityGeneration else { return }
         guard self.connectedNodeId != nodeId else { return }
         self.connectedNodeId = nodeId
-        NotificationCenter.default.post(name: .oDeviceSettingsChanged, object: nil)
+        NotificationCenter.default.post(name: .aurotroneDeviceSettingsChanged, object: nil)
     }
 
     static var nodeIdentityProfile: GatewayDeviceIdentityProfile {
@@ -99,22 +99,22 @@ final class MacNodeModeCoordinator: NSObject {
     private var nodeHostWorkerConfigurationGeneration: UInt64 = 0
     private var nodeHostWorkerRetryTaskGeneration: UInt64 = 0
     private var pendingEndpoint: GatewayConnection.EndpointSnapshot?
-    private let AurotroneIDSelectionStore: MacNodeOIDSelectionStore?
-    private var AurotroneIDSelection: Result<MacNodeOIDTarget?, Error>
+    private let openAuroIDSelectionStore: MacNodeAurotroneIDSelectionStore?
+    private var openAuroIDSelection: Result<MacNodeAurotroneIDTarget?, Error>
     private var usesOperatorEndpoint: Bool {
-        if case .success(nil) = self.AurotroneIDSelection { return true }
+        if case .success(nil) = self.openAuroIDSelection { return true }
         return false
     }
 
-    private var AurotroneIDRoute: (
-        authority: MacNodeOIDRouteAuthority,
-        task: Task<MacNodeOIDTransport, Error>)?
+    private var openAuroIDRoute: (
+        authority: MacNodeAurotroneIDRouteAuthority,
+        task: Task<MacNodeAurotroneIDTransport, Error>)?
     private var activeNodeHostWorkerInput: MacNodeHostWorkerLaunch?
     private var lastNodeHostWorkerStartFailure: (reason: String, diagnostic: String?)?
     private(set) var desktopSharingEnabled: Bool? {
         didSet {
             guard self.desktopSharingEnabled != oldValue else { return }
-            self.notificationCenter.post(name: .oDeviceSettingsChanged, object: nil)
+            self.notificationCenter.post(name: .aurotroneDeviceSettingsChanged, object: nil)
         }
     }
 
@@ -144,7 +144,7 @@ final class MacNodeModeCoordinator: NSObject {
     override private convenience init() {
         let session = GatewayNodeSession()
         let nodeHostWorker = MacNodeHostWorker(session: session) { generation in
-            NotificationCenter.default.post(name: .oNodeHostWorkerFailed, object: NSNumber(value: generation))
+            NotificationCenter.default.post(name: .aurotroneNodeHostWorkerFailed, object: NSNumber(value: generation))
         }
         self.init(
             session: session,
@@ -166,7 +166,7 @@ final class MacNodeModeCoordinator: NSObject {
     init(
         session: GatewayNodeSession,
         runtime: MacNodeRuntime,
-        selectionStore: MacNodeOIDSelectionStore? = nil,
+        selectionStore: MacNodeAurotroneIDSelectionStore? = nil,
         endpointProvider: @escaping @Sendable () async throws -> GatewayConnection.EndpointSnapshot = {
             try await GatewayEndpointStore.shared.requireEndpoint(for: .node)
         },
@@ -187,8 +187,8 @@ final class MacNodeModeCoordinator: NSObject {
     {
         let refreshEvents = AsyncStream.makeStream(of: Void.self, bufferingPolicy: .bufferingNewest(1))
         self.session = session
-        self.AurotroneIDSelectionStore = selectionStore
-        self.AurotroneIDSelection = Result { try selectionStore?.load() }
+        self.openAuroIDSelectionStore = selectionStore
+        self.openAuroIDSelection = Result { try selectionStore?.load() }
         self.endpointProvider = endpointProvider
         self.runtime = runtime
         self.nodeHostWorker = nodeHostWorker
@@ -211,7 +211,7 @@ final class MacNodeModeCoordinator: NSObject {
 
         guard observeNotifications else { return }
         self.desktopAvailability.onStateChanged = { [weak self] state in
-            NotificationCenter.default.post(name: .oDeviceSettingsChanged, object: nil)
+            NotificationCenter.default.post(name: .aurotroneDeviceSettingsChanged, object: nil)
             self?.publishDesktopAvailability(state)
         }
         self.desktopAvailability.onExecutionsRevoked = { [weak self] permits, reason in
@@ -221,14 +221,14 @@ final class MacNodeModeCoordinator: NSObject {
             }
         }
         let observers: [(Selector, Notification.Name, Any?)] = [
-            (#selector(self.desktopHostingChanged), .oNodeHostHostingChanged, nil),
+            (#selector(self.desktopHostingChanged), .aurotroneNodeHostHostingChanged, nil),
             (#selector(self.refreshNodeConfiguration), UserDefaults.didChangeNotification, AppDefaults.standard),
             (#selector(self.refreshNodeConfiguration), NSApplication.didBecomeActiveNotification, nil),
-            (#selector(self.refreshNodeConfiguration), .oPermissionsChanged, nil),
-            (#selector(self.nodeHostManifestChanged), .oNodeHostManifestChanged, nil),
-            (#selector(self.nodeHostWorkerFailed), .oNodeHostWorkerFailed, nil),
-            (#selector(self.nodeHostConfigurationChanged), .oConfigDidChange, nil),
-            (#selector(self.nodeHostConfigurationChanged), .oCuaDriverAvailabilityChanged, nil),
+            (#selector(self.refreshNodeConfiguration), .aurotronePermissionsChanged, nil),
+            (#selector(self.nodeHostManifestChanged), .aurotroneNodeHostManifestChanged, nil),
+            (#selector(self.nodeHostWorkerFailed), .aurotroneNodeHostWorkerFailed, nil),
+            (#selector(self.nodeHostConfigurationChanged), .aurotroneConfigDidChange, nil),
+            (#selector(self.nodeHostConfigurationChanged), .aurotroneCuaDriverAvailabilityChanged, nil),
         ]
         for (selector, name, object) in observers {
             self.notificationCenter.addObserver(self, selector: selector, name: name, object: object)
@@ -404,8 +404,8 @@ final class MacNodeModeCoordinator: NSObject {
             break
         }
         self.revokeRouteAuthority()
-        let nativeRoute = self.AurotroneIDRoute
-        self.AurotroneIDRoute = nil
+        let nativeRoute = self.openAuroIDRoute
+        self.openAuroIDRoute = nil
         nativeRoute?.authority.revoke()
         nativeRoute?.task.cancel()
         let invalidationGeneration = self.endpointAttemptGeneration
@@ -498,7 +498,7 @@ final class MacNodeModeCoordinator: NSObject {
                 continue
             }
 
-            if self.AurotroneIDToolsOff {
+            if self.openAuroIDToolsOff {
                 // This Mac is an owner or member device of its Aurotrone ID auro without a node: it
                 // must not fall back to pairing a node over its own operator connection.
                 self.channelStatus.record(.idle)
@@ -587,7 +587,7 @@ final class MacNodeModeCoordinator: NSObject {
         guard endpointGeneration == self.endpointAttemptGeneration,
               self.routeAuthorityAllowsInvoke(routeAuthorityGeneration, isPaused: false)
         else { return nil }
-        let nativeTransport = try await self.AurotroneIDRoute?.task.value
+        let nativeTransport = try await self.openAuroIDRoute?.task.value
         let deviceAuth = Self.nodeDeviceAuthBinding(for: endpoint)
         let options = GatewayConnectOptions(
             role: "node",
@@ -600,7 +600,7 @@ final class MacNodeModeCoordinator: NSObject {
                 workerManifest: workerManifest),
             pathEnv: workerManifest?.pathEnv,
             permissions: permissions,
-            clientId: "o-macos",
+            clientId: "aurotrone-macos",
             clientMode: "node",
             clientDisplayName: InstanceIdentity.displayName,
             deviceIdentityProfile: nativeTransport == nil ? Self.nodeIdentityProfile : .node,
@@ -721,13 +721,13 @@ final class MacNodeModeCoordinator: NSObject {
                     return BridgeInvokeResponse(
                         id: req.id,
                         ok: false,
-                        error: ONodeError(code: .unavailable, message: "UNAVAILABLE: node not ready"))
+                        error: AurotroneNodeError(code: .unavailable, message: "UNAVAILABLE: node not ready"))
                 }
                 guard await self.routeAuthorityAllowsInvoke(attempt.routeAuthorityGeneration) else {
                     return BridgeInvokeResponse(
                         id: req.id,
                         ok: false,
-                        error: ONodeError(
+                        error: AurotroneNodeError(
                             code: .unavailable,
                             message: "UNAVAILABLE: node route changed before dispatch"))
                 }
@@ -741,7 +741,7 @@ final class MacNodeModeCoordinator: NSObject {
                     return BridgeInvokeResponse(
                         id: req.id,
                         ok: false,
-                        error: ONodeError(
+                        error: AurotroneNodeError(
                             code: .unavailable,
                             message: "UNAVAILABLE: Codex session catalog was not advertised for this route"))
                 }
@@ -753,7 +753,7 @@ final class MacNodeModeCoordinator: NSObject {
                     return BridgeInvokeResponse(
                         id: req.id,
                         ok: false,
-                        error: ONodeError(
+                        error: AurotroneNodeError(
                             code: .unavailable,
                             message: "UNAVAILABLE: Claude session catalog was not advertised for this route"))
                 }
@@ -1045,7 +1045,7 @@ extension MacNodeModeCoordinator {
             self.logger.critical(
                 "node-host worker gave up after \(unexpectedExitCount, privacy: .public) unexpected exits")
             self.notificationCenter.post(
-                name: .oNodeHostWorkerRetryExhausted,
+                name: .aurotroneNodeHostWorkerRetryExhausted,
                 object: self,
                 userInfo: ["unexpectedExitCount": unexpectedExitCount])
             // The exhausted worker must not take the node channel with it. Wake
@@ -1213,16 +1213,16 @@ extension MacNodeModeCoordinator {
     {
         var caps: [String] = []
         if supportsHostedCanvas {
-            caps.append(OCapability.canvas.rawValue)
+            caps.append(AurotroneCapability.canvas.rawValue)
         }
-        caps.append(OCapability.screen.rawValue)
-        caps.append(OCapability.camera.rawValue)
+        caps.append(AurotroneCapability.screen.rawValue)
+        caps.append(AurotroneCapability.camera.rawValue)
         // Discoverability lets first use explain missing consent. Runtime gates
         // and the Gateway command allowlist still authorize every operation.
         if computerControlProvider == .peekaboo {
-            caps.append(OCapability.computer.rawValue)
+            caps.append(AurotroneCapability.computer.rawValue)
         }
-        caps.append(OCapability.location.rawValue)
+        caps.append(AurotroneCapability.location.rawValue)
         if codexThreadCatalogEnabled, connectionMode == .remote {
             caps.append(MacNodeCodexThreadCatalogContract.capability)
         }
@@ -1235,33 +1235,33 @@ extension MacNodeModeCoordinator {
     {
         let capsSet = Set(caps)
         var commands: [String] = []
-        if capsSet.contains(OCapability.canvas.rawValue) {
-            commands.append(OCanvasCommand.present.rawValue)
-            commands.append(OCanvasCommand.hide.rawValue)
-            commands.append(OCanvasCommand.navigate.rawValue)
+        if capsSet.contains(AurotroneCapability.canvas.rawValue) {
+            commands.append(AurotroneCanvasCommand.present.rawValue)
+            commands.append(AurotroneCanvasCommand.hide.rawValue)
+            commands.append(AurotroneCanvasCommand.navigate.rawValue)
         }
 
         if computerControlProvider == .peekaboo {
-            commands.append(OScreenCommand.snapshot.rawValue)
+            commands.append(AurotroneScreenCommand.snapshot.rawValue)
         }
-        commands.append(OScreenCommand.record.rawValue)
-        commands.append(OSystemCommand.notify.rawValue)
+        commands.append(AurotroneScreenCommand.record.rawValue)
+        commands.append(AurotroneSystemCommand.notify.rawValue)
 
-        if capsSet.contains(OCapability.camera.rawValue) {
-            commands.append(OCameraCommand.list.rawValue)
-            commands.append(OCameraCommand.snap.rawValue)
-            commands.append(OCameraCommand.clip.rawValue)
-            commands.append(OCameraCommand.ptzStatus.rawValue)
-            commands.append(OCameraCommand.ptzControl.rawValue)
+        if capsSet.contains(AurotroneCapability.camera.rawValue) {
+            commands.append(AurotroneCameraCommand.list.rawValue)
+            commands.append(AurotroneCameraCommand.snap.rawValue)
+            commands.append(AurotroneCameraCommand.clip.rawValue)
+            commands.append(AurotroneCameraCommand.ptzStatus.rawValue)
+            commands.append(AurotroneCameraCommand.ptzControl.rawValue)
         }
-        if capsSet.contains(OCapability.location.rawValue) {
-            commands.append(OLocationCommand.get.rawValue)
+        if capsSet.contains(AurotroneCapability.location.rawValue) {
+            commands.append(AurotroneLocationCommand.get.rawValue)
         }
         if capsSet.contains(MacNodeCodexThreadCatalogContract.capability) {
             commands.append(contentsOf: MacNodeCodexThreadCatalogContract.commands)
         }
-        if capsSet.contains(OCapability.computer.rawValue) {
-            commands.append(OComputerCommand.act.rawValue)
+        if capsSet.contains(AurotroneCapability.computer.rawValue) {
+            commands.append(AurotroneComputerCommand.act.rawValue)
         }
 
         return commands
@@ -1275,12 +1275,12 @@ extension MacNodeModeCoordinator {
         guard let manifest else { return nil }
         guard provider == .peekaboo || !supportsDesktopStreaming else { return manifest }
         let providerCommands = Set([
-            OScreenCommand.snapshot.rawValue,
-            OComputerCommand.act.rawValue,
+            AurotroneScreenCommand.snapshot.rawValue,
+            AurotroneComputerCommand.act.rawValue,
         ])
         return MacNodeHostManifest(
             version: manifest.version,
-            caps: manifest.caps.filter { provider != .peekaboo || $0 != OCapability.computer.rawValue },
+            caps: manifest.caps.filter { provider != .peekaboo || $0 != AurotroneCapability.computer.rawValue },
             commands: manifest.commands.filter {
                 (provider != .peekaboo || !providerCommands.contains($0)) &&
                     (supportsDesktopStreaming || $0 != "desktop.stream")
@@ -1292,10 +1292,10 @@ extension MacNodeModeCoordinator {
     nonisolated static func computerUseDescriptor(
         provider: ComputerControlProvider,
         commands: [String],
-        workerManifest: MacNodeHostManifest?) -> OProtocol.AnyCodable?
+        workerManifest: MacNodeHostManifest?) -> AurotroneProtocol.AnyCodable?
     {
-        guard commands.contains(OScreenCommand.snapshot.rawValue),
-              commands.contains(OComputerCommand.act.rawValue)
+        guard commands.contains(AurotroneScreenCommand.snapshot.rawValue),
+              commands.contains(AurotroneComputerCommand.act.rawValue)
         else { return nil }
         return switch provider {
         case .peekaboo: ComputerControlProvider.peekabooComputerUseDescriptor
@@ -1374,28 +1374,28 @@ extension MacNodeModeCoordinator {
 extension MacNodeModeCoordinator {
     /// Selects only the node lane. Operator endpoints, credentials and chat remain unchanged.
     @discardableResult
-    func selectOIDTarget(_ target: MacNodeOIDTarget?) -> Task<Void, Never> {
-        let previous = try? self.AurotroneIDSelection.get()
-        self.AurotroneIDSelectionStore?.save(target)
-        self.AurotroneIDSelection = .success(target)
+    func selectAurotroneIDTarget(_ target: MacNodeAurotroneIDTarget?) -> Task<Void, Never> {
+        let previous = try? self.openAuroIDSelection.get()
+        self.openAuroIDSelectionStore?.save(target)
+        self.openAuroIDSelection = .success(target)
         let invalidation = self.enqueueRouteInvalidation(mode: .reconnectRefresh)
         if let previous, previous.enrollmentID != target?.enrollmentID {
             Task {
                 await invalidation.value
-                await self.forgetRetiredOIDTarget(previous)
+                await self.forgetRetiredAurotroneIDTarget(previous)
             }
         }
         return invalidation
     }
 
-    func deselectOIDTarget(enrollmentID: UUID) {
-        guard let selected = try? self.AurotroneIDSelection.get(),
+    func deselectAurotroneIDTarget(enrollmentID: UUID) {
+        guard let selected = try? self.openAuroIDSelection.get(),
               selected.enrollmentID == enrollmentID else { return }
-        self.selectOIDTarget(nil)
+        self.selectAurotroneIDTarget(nil)
     }
 
-    private func forgetRetiredOIDTarget(_ target: MacNodeOIDTarget) async {
-        let trust = OIDNodeNativeTrustStore(
+    private func forgetRetiredAurotroneIDTarget(_ target: MacNodeAurotroneIDTarget) async {
+        let trust = AurotroneIDNodeNativeTrustStore(
             databaseURL: target.databaseURL, enrollmentID: target.enrollmentID, assertCurrent: {})
         let retired: Bool
         do {
@@ -1410,30 +1410,30 @@ extension MacNodeModeCoordinator {
         }
         await trust.close()
         guard retired,
-              (try? self.AurotroneIDSelection.get())?.enrollmentID != target.enrollmentID,
-              MacOIDDeviceStore.shared.load()?.nodeEnrollmentID != target.enrollmentID else { return }
+              (try? self.openAuroIDSelection.get())?.enrollmentID != target.enrollmentID,
+              MacAurotroneIDDeviceStore.shared.load()?.nodeEnrollmentID != target.enrollmentID else { return }
         if target.auroID != nil {
-            OIDV2Credential.forget(enrollmentID: target.enrollmentID)
+            AurotroneIDV2Credential.forget(enrollmentID: target.enrollmentID)
         } else {
-            try? await OIDNodeIdentityKeychainStore(enrollmentID: target.enrollmentID, purpose: .node).delete()
+            try? await AurotroneIDNodeIdentityKeychainStore(enrollmentID: target.enrollmentID, purpose: .node).delete()
         }
     }
 
     /// The primary connection is this Mac's Aurotrone ID auro and no node key is selected for it.
-    var AurotroneIDToolsOff: Bool {
-        guard case .success(nil) = self.AurotroneIDSelection else { return false }
+    var openAuroIDToolsOff: Bool {
+        guard case .success(nil) = self.openAuroIDSelection else { return false }
         let state = AppStateStore.shared
-        return MacOIDJoinCompletion.primaryIsJoinedAuro(mode: state.connectionMode, remoteUrl: state.remoteUrl)
+        return MacAurotroneIDJoinCompletion.primaryIsJoinedAuro(mode: state.connectionMode, remoteUrl: state.remoteUrl)
     }
 
-    func isOIDTargetConnected(_ target: MacNodeOIDTarget) -> Bool {
-        guard let selected = try? self.AurotroneIDSelection.get(),
+    func isAurotroneIDTargetConnected(_ target: MacNodeAurotroneIDTarget) -> Bool {
+        guard let selected = try? self.openAuroIDSelection.get(),
               selected.matches(target),
-              self.connectedNodeId != nil, let route = self.AurotroneIDRoute else { return false }
+              self.connectedNodeId != nil, let route = self.openAuroIDRoute else { return false }
         return (try? route.authority.check()) != nil
     }
 
-    func AurotroneIDEnrollmentDescription() async throws -> OIDNodeEnrollmentDescription {
+    func openAuroIDEnrollmentDescription() async throws -> AurotroneIDNodeEnrollmentDescription {
         let provider = ComputerControlProvider.current()
         let (manifest, _) = try await self.resolveWorkerManifestForConnection(
             provider: provider, supportsDesktopStreaming: false)
@@ -1442,7 +1442,7 @@ extension MacNodeModeCoordinator {
             workerManifest: manifest,
             codexThreadCatalogEnabled: MacNodeCodexThreadCatalog.shouldAdvertise(),
             supportsHostedCanvas: false)
-        return try OIDNodeEnrollmentDescription(
+        return try AurotroneIDNodeEnrollmentDescription(
             displayName: InstanceIdentity.displayName,
             platform: "macos",
             commands: surface.commands,
@@ -1470,33 +1470,33 @@ extension MacNodeModeCoordinator {
 
     private func prepareNodeEndpoint() async throws -> GatewayConnection.EndpointSnapshot {
         try Task.checkCancellation()
-        if let target = try self.AurotroneIDSelection.get(), self.AurotroneIDRoute == nil {
-            let authority = MacNodeOIDRouteAuthority()
+        if let target = try self.openAuroIDSelection.get(), self.openAuroIDRoute == nil {
+            let authority = MacNodeAurotroneIDRouteAuthority()
             let task = Task { [weak self] in
-                try await MacNodeOIDTransport.prepare(
+                try await MacNodeAurotroneIDTransport.prepare(
                     selection: target,
                     authority: authority,
                     onInvalidated: { [weak self] in
                         Task { @MainActor [weak self] in
-                            guard let self, self.AurotroneIDRoute?.authority === authority else { return }
+                            guard let self, self.openAuroIDRoute?.authority === authority else { return }
                             self.enqueueRouteInvalidation(mode: .reconnectRefresh)
                         }
                     },
                     onRetired: { [weak self] reason in
-                        Task { @MainActor [weak self] in await self?.retireOIDTarget(target, reason: reason) }
+                        Task { @MainActor [weak self] in await self?.retireAurotroneIDTarget(target, reason: reason) }
                     })
             }
-            self.AurotroneIDRoute = (authority, task)
+            self.openAuroIDRoute = (authority, task)
         }
         return try await self.currentNodeEndpoint()
     }
 
-    private func retireOIDTarget(
-        _ target: MacNodeOIDTarget,
-        reason: OIDNodeEnrollmentError) async
+    private func retireAurotroneIDTarget(
+        _ target: MacNodeAurotroneIDTarget,
+        reason: AurotroneIDNodeEnrollmentError) async
     {
-        guard let selected = try? self.AurotroneIDSelection.get(), selected.matches(target) else { return }
-        let devices = MacOIDDeviceStore.shared
+        guard let selected = try? self.openAuroIDSelection.get(), selected.matches(target) else { return }
+        let devices = MacAurotroneIDDeviceStore.shared
         if var device = devices.load(), device.nodeEnrollmentID == target.enrollmentID {
             if reason == .ownerReset {
                 await devices.remove(device, origin: .elsewhere)
@@ -1505,23 +1505,23 @@ extension MacNodeModeCoordinator {
             device.nodeEnrollmentID = nil
             devices.save(device)
         }
-        self.selectOIDTarget(nil)
+        self.selectAurotroneIDTarget(nil)
         if target.auroID == nil {
-            try? await OIDNodeIdentityKeychainStore(enrollmentID: target.enrollmentID, purpose: .node).delete()
+            try? await AurotroneIDNodeIdentityKeychainStore(enrollmentID: target.enrollmentID, purpose: .node).delete()
         }
     }
 
     private func currentNodeEndpoint() async throws -> GatewayConnection.EndpointSnapshot {
         try Task.checkCancellation()
-        guard try self.AurotroneIDSelection.get() != nil else { return try await self.endpointProvider() }
-        guard let route = self.AurotroneIDRoute else { throw CancellationError() }
-        let transport: MacNodeOIDTransport
+        guard try self.openAuroIDSelection.get() != nil else { return try await self.endpointProvider() }
+        guard let route = self.openAuroIDRoute else { throw CancellationError() }
+        let transport: MacNodeAurotroneIDTransport
         do {
             transport = try await route.task.value
         } catch {
-            if self.AurotroneIDRoute?.authority === route.authority {
+            if self.openAuroIDRoute?.authority === route.authority {
                 route.authority.revoke()
-                self.AurotroneIDRoute = nil
+                self.openAuroIDRoute = nil
             }
             throw error
         }
@@ -1529,6 +1529,6 @@ extension MacNodeModeCoordinator {
         return GatewayConnection.EndpointSnapshot(
             config: (transport.logicalOrigin, nil, nil),
             routeAuthority: self.routeAuthorityGeneration,
-            deviceAuthGatewayID: "o-id:\(transport.auroID)")
+            deviceAuthGatewayID: "aurotrone-id:\(transport.auroID)")
     }
 }

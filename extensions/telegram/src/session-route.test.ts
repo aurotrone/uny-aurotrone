@@ -1,14 +1,14 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   getSessionBindingService,
   registerSessionBindingAdapter,
   testing,
-} from "o/plugin-sdk/conversation-runtime";
+} from "aurotrone/plugin-sdk/conversation-runtime";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveTelegramMessageThreadSpec } from "./bot/helpers.js";
 import { telegramPlugin } from "./channel.js";
@@ -26,17 +26,17 @@ const tryReadSecretFileSyncMock = vi.hoisted(() =>
   }),
 );
 
-vi.mock("o/plugin-sdk/secret-file-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/secret-file-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/secret-file-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/secret-file-runtime")>()),
   tryReadSecretFileSync: tryReadSecretFileSyncMock,
 }));
 
 const messaging = telegramPlugin.messaging!;
-type TelegramConfig = NonNullable<NonNullable<OConfig["channels"]>["telegram"]>;
+type TelegramConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["telegram"]>;
 function config(
   telegram: TelegramConfig,
-  rest: Omit<OConfig, "channels"> = {},
-): OConfig {
+  rest: Omit<AurotroneConfig, "channels"> = {},
+): AurotroneConfig {
   return { ...rest, channels: { telegram } };
 }
 type RouteParams = Parameters<NonNullable<typeof messaging.resolveOutboundSessionRoute>>[0];
@@ -212,8 +212,8 @@ describe("telegram session route", () => {
 
   it("keeps topicless sessions and username targets outside topic parsing", () => {
     expect(messaging.resolveSessionConversation!({ kind: "group", rawId: "-1001" })).toBeNull();
-    expect(messaging.resolveSessionTarget!({ kind: "channel", id: "@OTeam" })).toBe(
-      "@OTeam",
+    expect(messaging.resolveSessionTarget!({ kind: "channel", id: "@AurotroneTeam" })).toBe(
+      "@AurotroneTeam",
     );
   });
 
@@ -316,7 +316,7 @@ describe("inspectTelegramConversationRouteOwner", () => {
     { agentId, match: { channel: "telegram", accountId: "bot-main" } },
   ];
   const mainOwner = { kind: "agent", agentId: "main" } as const;
-  const accountCases: [string, OConfig, Owner, string?, boolean?][] = [
+  const accountCases: [string, AurotroneConfig, Owner, string?, boolean?][] = [
     ["temporary adapter gap", configured(), { kind: "unavailable" }],
     ["disabled thread bindings", configured({ threadBindings: unbound }), mainOwner],
     ["removed account", configured(), null, "retired"],
@@ -396,7 +396,7 @@ describe("telegramPlugin reply threading", () => {
       },
     ],
     ["off", { replyToMode: "all", accounts: { sut: { replyToMode: "off" } } }],
-  ] satisfies [string, NonNullable<OConfig["channels"]>["telegram"]][])(
+  ] satisfies [string, NonNullable<AurotroneConfig["channels"]>["telegram"]][])(
     "resolves reply mode %s without reading credentials",
     (expected, telegram) => {
       tryReadSecretFileSyncMock.mockClear();
@@ -435,7 +435,7 @@ describe("telegramPlugin reply threading", () => {
   );
 
   it("recovers missing thread metadata from the target only for the same chat", () => {
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
     const toolContext = telegramPlugin.threading?.buildToolContext?.({
       cfg,
       accountId: "default",

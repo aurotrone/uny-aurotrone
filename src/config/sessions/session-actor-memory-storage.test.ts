@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { onMaintenanceWorktreeArchive } from "../../sessions/session-lifecycle-events.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import type { SessionActor, SessionActorStorage } from "./session-actor-contract.js";
 import { authority, memoryOwnerFixture } from "./session-actor-memory-family.test-support.js";
 import {
@@ -22,7 +22,7 @@ vi.mock("node:worker_threads", memoryIO.worker("Memory storage allocated a worke
 const sessionKey = "agent:main:dashboard:incognito-storage";
 const siblingKey = "agent:main:dashboard:incognito-sibling";
 const stateDir = path.resolve("synthetic-archive-state");
-const storePath = resolveIncognitoOAgentSqlitePath({
+const storePath = resolveIncognitoAurotroneAgentSqlitePath({
   agentId: "main",
   env: { AUROTRONE_STATE_DIR: stateDir },
 });

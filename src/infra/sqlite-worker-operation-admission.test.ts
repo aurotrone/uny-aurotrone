@@ -432,8 +432,8 @@ it.each(["grant", "preparation-fails", "closed", "revoked"] as const)(
 );
 
 it("rechecks database ownership after a worker request crosses the message port", () => {
-  const root = tempDirs.make("o-worker-admission-maintenance-");
-  const databasePath = path.join(root, "state", "o.sqlite");
+  const root = tempDirs.make("aurotrone-worker-admission-maintenance-");
+  const databasePath = path.join(root, "state", "aurotrone.sqlite");
   const admit = vi.fn((_request: SqliteWorkerAdmissionRequest, grant: () => boolean) => grant());
   const admission = admissionFixture(admit);
   bindAuthority(admission, databasePath, {

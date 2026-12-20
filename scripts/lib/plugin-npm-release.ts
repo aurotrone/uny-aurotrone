@@ -352,7 +352,7 @@ function isNpmViewTimeoutError(error: unknown): error is Error & { code: "ETIMED
 }
 
 function runNpmView(args: string[]): string {
-  const tempDir = mkdtempSync(join(tmpdir(), "o-plugin-npm-view-"));
+  const tempDir = mkdtempSync(join(tmpdir(), "aurotrone-plugin-npm-view-"));
   const userconfigPath = join(tempDir, "npmrc");
   writeFileSync(userconfigPath, "");
 

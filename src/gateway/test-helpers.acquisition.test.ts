@@ -135,10 +135,10 @@ function withPeerState(
   env?: Record<string, string>,
 ) {
   const scenario = runQaGatewayTestFixture(context, async (lifetime) => {
-    const { withOTestState } = await import("../test-utils/o-test-state.js");
+    const { withAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js");
     let callbackFailure: { reason: unknown } | undefined;
     try {
-      await withOTestState(
+      await withAurotroneTestState(
         { label, env, verifyCleanup: lifetime.verifyCleanup },
         async () => {
           try {

@@ -1,5 +1,5 @@
 import type { Chat } from "grammy/types";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { expect, it } from "vitest";
 import { createTelegramSequentializer } from "./sequentialize.js";
 

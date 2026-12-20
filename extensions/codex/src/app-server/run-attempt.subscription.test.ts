@@ -1,8 +1,8 @@
 import path from "node:path";
-import type { HarnessContextEngine as ContextEngine } from "o/plugin-sdk/agent-harness-runtime";
-import { openFileBackedSessionManagerForTest } from "o/plugin-sdk/agent-runtime-test-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { patchSessionEntry, resolveStorePath } from "o/plugin-sdk/session-store-runtime";
+import type { HarnessContextEngine as ContextEngine } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { openFileBackedSessionManagerForTest } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { patchSessionEntry, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import {

@@ -1,10 +1,10 @@
 import { createServer } from "node:http";
 import { expect, it } from "vitest";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildModelsListResult } from "../gateway/server-methods/models-list-result.js";
 import { recordLiveServingContextLimit } from "../plugins/provider-catalog-expiry.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { resolveExplicitModelWithRegistry } from "./embedded-agent-runner/model.registry-resolution.js";
 import { resolveEmbeddedRuntimeModelPolicy } from "./embedded-agent-runner/run/setup.js";
@@ -14,7 +14,7 @@ import { getPreparedModelRuntimeAuthMaterializations } from "./prepared-model-ru
 import { closePreparedModelRuntimeSnapshots } from "./prepared-model-runtime.lifecycle.js";
 
 it("refreshes oMLX serving and completion budgets without replacing authored ceilings", async () => {
-  await withOTestState({ label: "omlx-serving-context" }, async (state) => {
+  await withAurotroneTestState({ label: "omlx-serving-context" }, async (state) => {
     const saved: ModelDefinitionConfig = {
       id: "legacy",
       name: "legacy",
@@ -67,7 +67,7 @@ it("refreshes oMLX serving and completion budgets without replacing authored cei
           );
         }),
     });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { allow: ["omlx"], slots: { memory: "none" } },
       agents: { defaults: { model: "omlx/legacy" } },
       models: {

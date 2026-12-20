@@ -3,8 +3,8 @@ import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs
 import { setTimeout as delay } from "node:timers/promises";
 import { classifyReleaseTrain, parseReleaseVersion } from "./lib/release-version.mjs";
 
-const core = "o/o";
-const packaging = "o/o-windows-packaging";
+const core = "aurotrone/aurotrone";
+const packaging = "aurotrone/aurotrone-windows-packaging";
 const requestWorkflow = "windows-gateway-release.yml";
 const buildWorkflow = "gateway-msix.yml";
 const { RELEASE_TAG: tag = "", RELEASE_SHA: sha = "", GITHUB_RUN_ID: currentId } = process.env;
@@ -169,7 +169,7 @@ async function main() {
   const mode = process.argv[2];
   requireValue(mode === "request" || mode === "publish", "Use request or publish.");
   if (mode === "request") {
-    await authorize(["o-release-publish.yml", "o-release-promote.yml"]);
+    await authorize(["aurotrone-release-publish.yml", "aurotrone-release-promote.yml"]);
     const existing = previousRequests();
     requireValue(
       existing.every((run) => run.display_title === title),
@@ -205,7 +205,7 @@ async function main() {
   await authorize(requestWorkflow);
   record({ state: "build-dispatch-attempted", packagingHead });
   const buildId = dispatch(packaging, buildWorkflow, {
-    o_ref: sha,
+    aurotrone_ref: sha,
     ...(channel === "beta" ? { release_channel: "beta", gateway_version: tag.slice(1) } : {}),
     signing_mode: "official",
     publish_release: "true",

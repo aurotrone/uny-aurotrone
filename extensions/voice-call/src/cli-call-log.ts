@@ -3,8 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { Command } from "commander";
-import { getAsyncWorkSignal } from "o/plugin-sdk/concurrency-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { getAsyncWorkSignal } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { parseCliInteger, writeCliJson } from "./cli-command-io.js";
 import { getCallHistoryFromStore, MAX_CALL_RECORD_EVENTS } from "./manager/store.js";
 

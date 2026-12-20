@@ -1,6 +1,6 @@
 import { assert, expect, it } from "vitest";
-import { formatIrohEndpointKey } from "../../packages/o-id-protocol/src/index.js";
-import type { OConfig } from "../config/types.o.js";
+import { formatIrohEndpointKey } from "../../packages/aurotrone-id-protocol/src/index.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { dispatchGatewayMethod } from "../plugin-sdk/gateway-method-runtime.js";
 import type {
   GatewayControlUiIngressFactoryV2,
@@ -9,8 +9,8 @@ import type {
 import { createEmptyPluginRegistry } from "../plugins/registry.js";
 import { getActivePluginRegistry, setActivePluginRegistry } from "../plugins/runtime.js";
 import type { ResolvedGatewayAuth } from "./auth.js";
-import { linkedAuro } from "./o-id/o-id.test-support.js";
-import { setOIdTunnelPrincipalLookup } from "./o-id/tunnel-principal.js";
+import { linkedAuro } from "./aurotrone-id/aurotrone-id.test-support.js";
+import { setAurotroneIdTunnelPrincipalLookup } from "./aurotrone-id/tunnel-principal.js";
 import { TEAM_ROLES, TRUSTED_PROXY } from "./remote-control-ui-ingress.integration.test-support.js";
 import { createIngressPerson } from "./remote-control-ui-mcp-relay.test-support.js";
 import { captureGatewayIngressPersonPrincipal } from "./remote-ingress-principal-admission.js";
@@ -25,7 +25,7 @@ export function defineIdMemberPluginHttpTests(
     foreignSessionKey: string;
     configureAuth: (
       auth: ResolvedGatewayAuth,
-      roles: NonNullable<OConfig["gateway"]>["roles"],
+      roles: NonNullable<AurotroneConfig["gateway"]>["roles"],
     ) => Promise<void>;
   },
 ) {
@@ -92,7 +92,7 @@ export function defineIdMemberPluginHttpTests(
             "tunnel",
           ),
         ).toMatchObject({ ok: true });
-        setOIdTunnelPrincipalLookup((key) => auro.authority.currentPeer(key));
+        setAurotroneIdTunnelPrincipalLookup((key) => auro.authority.currentPeer(key));
         const source = await auro.authority.resolvePeer(peerKey);
         assert(source, "Missing signed ID member");
         binding = await factory.bindPrincipal({
@@ -102,7 +102,7 @@ export function defineIdMemberPluginHttpTests(
           principal: captureGatewayIngressPersonPrincipal({
             connect: gatewayConnect(["operator.read"]),
             authenticatedUserProfile: gatewayProfile(profile.id),
-            internal: { authenticatedOperator: true, oIdPrincipal: source },
+            internal: { authenticatedOperator: true, aurotroneIdPrincipal: source },
           }),
         });
         const listParams = {
@@ -174,7 +174,7 @@ export function defineIdMemberPluginHttpTests(
       } finally {
         await binding?.close();
         await local?.close();
-        setOIdTunnelPrincipalLookup(undefined);
+        setAurotroneIdTunnelPrincipalLookup(undefined);
         pluginRegistry.httpRoutes.length = 0;
         pluginRegistry.controlUiDescriptors.length = 0;
         setActivePluginRegistry(previousRegistry ?? createEmptyPluginRegistry());

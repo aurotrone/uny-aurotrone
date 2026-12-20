@@ -16,5 +16,5 @@ agents should be advertised.
 Peers can submit text tasks, not operator slash commands. Streaming, file
 transfer, and task cancellation are not supported.
 
-See the [A2A guide](https://docs.o.ai/channels/a2a) for configuration,
+See the [A2A guide](https://docs.aurotrone.ai/channels/a2a) for configuration,
 authentication, and task polling.

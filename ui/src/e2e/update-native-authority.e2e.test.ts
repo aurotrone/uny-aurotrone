@@ -35,7 +35,7 @@ const withPage = (
   );
 const nativePosts = (page: Page) => page.locator("html").getAttribute("data-native-update-posts");
 const updateCard = (page: Page) =>
-  page.locator('o-sidebar-update-card[data-attention-kind="updateAvailable"]');
+  page.locator('aurotrone-sidebar-update-card[data-attention-kind="updateAvailable"]');
 
 async function installNativeBridge(page: Page) {
   await page.evaluate(() => {
@@ -45,7 +45,7 @@ async function installNativeBridge(page: Page) {
     };
     Object.defineProperty(window, "webkit", {
       configurable: true,
-      value: { messageHandlers: { oUpdate: { postMessage } } },
+      value: { messageHandlers: { aurotroneUpdate: { postMessage } } },
     });
   });
 }
@@ -77,7 +77,7 @@ suite.define(() => {
         const card = updateCard(page);
         await card.locator("summary").click();
         await card.locator(".sidebar-update-card__action").click();
-        const copy = page.locator("o-modal-dialog");
+        const copy = page.locator("aurotrone-modal-dialog");
         const confirm = (name: string) => copy.getByRole("button", { name, exact: true });
         const nativeConfirm = confirm("Update Mac app and restart");
         const gatewayConfirm = confirm("Update and restart");
@@ -139,10 +139,10 @@ suite.define(() => {
             }
             await action.click();
             await page
-              .locator("o-modal-dialog")
+              .locator("aurotrone-modal-dialog")
               .getByRole("button", { name: "Update Mac app and restart", exact: true })
               .click();
-            await expect.poll(() => page.locator("o-modal-dialog").count()).toBe(0);
+            await expect.poll(() => page.locator("aurotrone-modal-dialog").count()).toBe(0);
           };
           await waitForProfile(originalProfile);
           await installNativeBridge(page);

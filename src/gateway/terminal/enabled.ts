@@ -1,5 +1,5 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
-export function isTerminalConfigEnabled(config: OConfig | undefined): boolean {
+export function isTerminalConfigEnabled(config: AurotroneConfig | undefined): boolean {
   return config?.gateway?.terminal?.enabled !== false;
 }

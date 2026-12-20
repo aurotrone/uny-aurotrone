@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "../../agents/test-helpers/fast-coding-tools.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   clearActiveRuntimeWebToolsMetadata,
   setActiveRuntimeWebToolsMetadata,
@@ -36,7 +36,7 @@ function runTurn(
   toolsAllow: string[],
   payload: Partial<Extract<CronStoredJob["payload"], { kind: "agentTurn" }>> = {},
   job: Partial<CronStoredJob> = {},
-  cfg: OConfig = {},
+  cfg: AurotroneConfig = {},
 ) {
   return runCronIsolatedAgentTurn(
     makeIsolatedAgentParamsFixture({
@@ -151,7 +151,7 @@ describe("runCronIsolatedAgentTurn toolsAllow", () => {
     "rejects command prompts with %s before model execution",
     options,
     async (_label, toolsAllow) => {
-      const result = await runTurn(toolsAllow, { message: `${command}\n- workdir: /srv/o` });
+      const result = await runTurn(toolsAllow, { message: `${command}\n- workdir: /srv/aurotrone` });
       expect(result).toMatchObject({
         status: "error",
         admissionDisposition: "rejected",
@@ -169,7 +169,7 @@ describe("runCronIsolatedAgentTurn toolsAllow", () => {
   );
 
   it.each([
-    { toolsAllow: ["exec", "read"], message: `${command}\n- workdir: /srv/o` },
+    { toolsAllow: ["exec", "read"], message: `${command}\n- workdir: /srv/aurotrone` },
     { toolsAllow: ["process"], message: command },
   ])(
     "runs command prompts with the account-bound cap $toolsAllow",

@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
-import { streamSimple } from "o/plugin-sdk/llm";
-import { capturePluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import type { OConfig, SecretInput } from "o/plugin-sdk/provider-auth";
-import { resolveApiKeyForProvider } from "o/plugin-sdk/provider-auth-runtime";
+import { streamSimple } from "aurotrone/plugin-sdk/llm";
+import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { AurotroneConfig, SecretInput } from "aurotrone/plugin-sdk/provider-auth";
+import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { withServer, withTempHome } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { withServer, withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { createModelProviderConfig } from "../../test-support/model-provider-config.test-support.js";
 import plugin from "../index.js";
@@ -67,7 +67,7 @@ it.each([
           });
         },
         async (origin) => {
-          const configFor = (apiKey: SecretInput | undefined): OConfig =>
+          const configFor = (apiKey: SecretInput | undefined): AurotroneConfig =>
             createModelProviderConfig({
               lmstudio: {
                 baseUrl: `${origin}/v1`,

@@ -8,7 +8,7 @@ import { cleanupTempDirs } from "../helpers/temp-dir.js";
 const tempRoots: string[] = [];
 
 function mkTempRoot() {
-  const root = mkdtempSync(join(tmpdir(), "o-test-hotspots-"));
+  const root = mkdtempSync(join(tmpdir(), "aurotrone-test-hotspots-"));
   tempRoots.push(root);
   return root;
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 
-extension OMascotCanvas {
-    static func drawAccessory(context: GraphicsContext, pose: OMascotPose) {
+extension AurotroneMascotCanvas {
+    static func drawAccessory(context: GraphicsContext, pose: AurotroneMascotPose) {
         guard pose.accessoryAmount > 0.01 else { return }
         var accessoryContext = context
         accessoryContext.opacity = Double(pose.accessoryAmount)

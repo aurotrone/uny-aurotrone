@@ -1,5 +1,5 @@
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import SwiftUI
 
 struct ChatPluginRecommendationTile: View {
@@ -106,10 +106,10 @@ struct ChatPluginRecommendationTile: View {
 
     private var installLabel: some View {
         Text("Install")
-            .font(OType.caption.weight(.semibold))
+            .font(AurotroneType.caption.weight(.semibold))
             .padding(.horizontal, 12).padding(.vertical, 5)
             .foregroundStyle(Color.white)
-            .background(OBrand.accent, in: Capsule())
+            .background(AurotroneBrand.accent, in: Capsule())
     }
 
     @ViewBuilder private var icon: some View {
@@ -127,16 +127,16 @@ struct ChatPluginRecommendationTile: View {
                 HStack(spacing: 12) {
                     self.icon.frame(width: 44, height: 44)
                     VStack(alignment: .leading) {
-                        Text(verbatim: self.name).font(OType.headline)
-                        Text(verbatim: self.subtitle).font(OType.caption).foregroundStyle(.secondary)
+                        Text(verbatim: self.name).font(AurotroneType.headline)
+                        Text(verbatim: self.subtitle).font(AurotroneType.caption).foregroundStyle(.secondary)
                     }
                 }
                 if let summary = self.listing?.plugin.catalog
-                    .summary { Text(verbatim: summary).font(OType.body) }
-                if let notice { Text(verbatim: notice).font(OType.body) }
-                if let failure { Text(verbatim: failure).font(OType.body) }
+                    .summary { Text(verbatim: summary).font(AurotroneType.body) }
+                if let notice { Text(verbatim: notice).font(AurotroneType.body) }
+                if let failure { Text(verbatim: failure).font(AurotroneType.body) }
                 if self.listing == nil,
-                   self.failure == nil { Text("Plugin details are unavailable.").font(OType.body) }
+                   self.failure == nil { Text("Plugin details are unavailable.").font(AurotroneType.body) }
                 if let source, self.listing == nil || self.failure != nil {
                     Button("Refresh") { Task { await self.load(source) } }
                 }

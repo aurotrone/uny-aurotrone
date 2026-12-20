@@ -1,8 +1,8 @@
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
-import type { OStateDatabase } from "../../state/o-state-db-contract.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import { recomputeSingleJobForMaintenance } from "../service/jobs-scheduling.js";
 import type { CronJobPolicyContext } from "../service/state.js";
 import { loadedCronStoreFromRows, loadCronRows, updateCronRuntimeRow } from "./row-codec.js";
@@ -26,7 +26,7 @@ import type {
 } from "./runtime-worker.types.js";
 
 export function maintainCronRunHistoryInWorker(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: { snapshot: CronRuntimeMutationContracts["cron.maintainHistory"]["snapshot"] },
 ): CronRuntimeWorkerOperations["cron.maintainHistory"]["output"] {
   const records = readCronRunRecordsInDatabase(database.db, undefined, undefined, {
@@ -55,7 +55,7 @@ export function maintainCronRunHistoryInWorker(
   if (plan.reconciliations.length === 0 && plan.pruneIds.length === 0) {
     return { outcome: { reconciled: 0, pruned: 0, nextSweepAtMs: plan.nextSweepAtMs } };
   }
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => ({
       outcome: {
         ...applyCronRunHistoryMaintenanceInDatabase(db, plan, prepareCronRunReceiptWriteSchema(db)),
@@ -103,10 +103,10 @@ function planWithReconciliationPayloads(
 }
 
 export function scheduleUnownedCronJobsInWorker(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: CronRuntimeWorkerOperations["cron.scheduleUnowned"]["input"],
 ): CronRuntimeWorkerOperations["cron.scheduleUnowned"]["output"] {
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const rows = loadCronRows(db, input.storeKey);
       const decoded = loadedCronStoreFromRows(rows).store.jobs;
@@ -161,10 +161,10 @@ export function scheduleUnownedCronJobsInWorker(
 }
 
 export function recordCronFailureAlertOutcomeInWorker(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: CronRuntimeWorkerOperations["cron.recordFailureAlertOutcome"]["input"],
 ): CronRuntimeWorkerOperations["cron.recordFailureAlertOutcome"]["output"] {
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const row = loadCronRows(db, input.storeKey, new Set([input.jobId]))[0];
       const job = row ? loadedCronStoreFromRows([row]).store.jobs[0] : undefined;

@@ -1,6 +1,6 @@
 /** @jsxImportSource @solidjs/web */
 import { Portal, type JSX } from "@solidjs/web";
-import type { ControlUiComponentHandle, ControlUiHost } from "o/plugin-sdk/control-ui";
+import type { ControlUiComponentHandle, ControlUiHost } from "aurotrone/plugin-sdk/control-ui";
 import { createEffect, createMemo, onCleanup } from "solid-js";
 import { workboardHost } from "../host.ts";
 

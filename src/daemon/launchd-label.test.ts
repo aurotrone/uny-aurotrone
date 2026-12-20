@@ -3,8 +3,8 @@ import { resolveLaunchAgentLabel } from "./launchd-label.js";
 
 describe("resolveLaunchAgentLabel", () => {
   it("resolves default, profile, and explicit labels", () => {
-    expect(resolveLaunchAgentLabel()).toBe("ai.o.gateway");
-    expect(resolveLaunchAgentLabel({ AUROTRONE_PROFILE: "work" })).toBe("ai.o.work");
+    expect(resolveLaunchAgentLabel()).toBe("ai.aurotrone.gateway");
+    expect(resolveLaunchAgentLabel({ AUROTRONE_PROFILE: "work" })).toBe("ai.aurotrone.work");
     expect(
       resolveLaunchAgentLabel({
         AUROTRONE_PROFILE: "work",

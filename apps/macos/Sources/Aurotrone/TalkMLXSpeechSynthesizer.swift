@@ -1,7 +1,7 @@
 import Dispatch
 import Foundation
-import OKit
-import OMLXTTSProtocol
+import AurotroneKit
+import AurotroneMLXTTSProtocol
 import OSLog
 import Subprocess
 
@@ -433,7 +433,7 @@ actor TalkMLXSpeechSynthesizer {
         }
 
         if let executableDir = Bundle.main.executableURL?.deletingLastPathComponent() {
-            let bundled = executableDir.appendingPathComponent("o-mlx-tts")
+            let bundled = executableDir.appendingPathComponent("aurotrone-mlx-tts")
             if fileManager.isExecutableFile(atPath: bundled.path) {
                 return HelperInvocation(
                     executableURL: bundled,
@@ -444,8 +444,8 @@ actor TalkMLXSpeechSynthesizer {
 
         return HelperInvocation(
             executableURL: URL(fileURLWithPath: "/usr/bin/env"),
-            argumentPrefix: ["o-mlx-tts"],
-            displayName: "o-mlx-tts")
+            argumentPrefix: ["aurotrone-mlx-tts"],
+            displayName: "aurotrone-mlx-tts")
     }
 }
 

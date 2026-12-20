@@ -5,12 +5,12 @@ import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
 import { resolveGatewayLockDir } from "../config/paths.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import {
-  getODatabaseMaintenanceScope,
-  type ODatabaseMaintenanceScope,
-  type OStateDatabaseReadAdmission,
-} from "../state/o-state-db-async-lifecycle.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/o-state-db-contract.js";
-import { resolveOStateDirForDatabasePath } from "../state/o-state-db.paths.js";
+  getAurotroneDatabaseMaintenanceScope,
+  type AurotroneDatabaseMaintenanceScope,
+  type AurotroneStateDatabaseReadAdmission,
+} from "../state/aurotrone-state-db-async-lifecycle.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db-contract.js";
+import { resolveAurotroneStateDirForDatabasePath } from "../state/aurotrone-state-db.paths.js";
 import type { acquireFileLockSync } from "./file-lock-manager.js";
 import { describeGatewayLockHolder, type LockPayload } from "./gateway-lock-payload.js";
 import {
@@ -64,7 +64,7 @@ export type StateDatabaseSchemaLease = {
 type StateOwnerIdentity = ReturnType<typeof resolveStateOwnerIdentity>;
 
 const schemaOwners = resolveGlobalSingleton(
-  Symbol.for("o.stateDatabaseSchemaOwners"),
+  Symbol.for("aurotrone.stateDatabaseSchemaOwners"),
   () =>
     new AsyncLocalStorage<
       ReadonlyMap<string, { lease: StateDatabaseSchemaLease; active: boolean }>
@@ -305,7 +305,7 @@ export function acquireStateDatabaseSchemaLease(
     owner?.projectionPath ??
     path.join(
       resolveGatewayLockDir(
-        resolveOStateDirForDatabasePath(
+        resolveAurotroneStateDirForDatabasePath(
           resolveIdentityPathViaExistingAncestorSync(databasePath),
         ),
       ),
@@ -434,7 +434,7 @@ export function captureGatewayStateOwner(databasePath: string) {
 }
 
 type StateOwnerAdmission = Pick<
-  OStateDatabaseReadAdmission,
+  AurotroneStateDatabaseReadAdmission,
   "databasePath" | "identity" | "assertCurrent"
 >;
 
@@ -558,7 +558,7 @@ function assertStateDatabaseReadAtOwnerPath(
 export function assertStateDatabaseAccessAllowed(
   databasePath: string,
   captured?: {
-    maintenanceScope?: ODatabaseMaintenanceScope;
+    maintenanceScope?: AurotroneDatabaseMaintenanceScope;
     schemaLease?: Pick<StateDatabaseSchemaLease, "assertDatabaseAccess">;
   },
 ): void {
@@ -664,7 +664,7 @@ function assertStateDatabaseAccessAtOwnerPath(
       schemaLease.assertDatabaseAccess(databasePath);
       return;
     }
-    const scope = captured ? captured.maintenanceScope : getODatabaseMaintenanceScope();
+    const scope = captured ? captured.maintenanceScope : getAurotroneDatabaseMaintenanceScope();
     if (!scope) {
       throw new StateDatabaseMaintenanceScopeError(databasePath);
     }

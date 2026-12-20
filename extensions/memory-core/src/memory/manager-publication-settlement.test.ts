@@ -3,19 +3,19 @@ import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { mock } from "node:test";
 import { Worker } from "node:worker_threads";
-import { ensureMemoryIndexSchema } from "o/plugin-sdk/memory-core-host-engine-storage";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
+import { ensureMemoryIndexSchema } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
 import {
-  openOAgentDatabase,
-  openOAgentSqliteWorkerStore,
-  withOAgentDatabaseWrite,
-} from "o/plugin-sdk/sqlite-runtime";
+  openAurotroneAgentDatabase,
+  openAurotroneAgentSqliteWorkerStore,
+  withAurotroneAgentDatabaseWrite,
+} from "aurotrone/plugin-sdk/sqlite-runtime";
 import {
   requireNativeSqliteDatabase,
-  closeOAgentDatabasesAsync,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { awaitGateBeforeSettlement, withinTest } from "o/plugin-sdk/test-fixtures";
-import { createOTestState } from "o/plugin-sdk/test-state";
+  closeAurotroneAgentDatabasesAsync,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it } from "vitest";
 import { readMemoryDatabaseRevision } from "./manager-db-kernel.js";
 import { memoryPublicationFaultEntrypoint } from "./manager-publication-fault-entrypoint.test-support.js";
@@ -33,7 +33,7 @@ function publicationPragmas(db: DatabaseSync): MemoryShadowConnection["pragmas"]
 
 function createPublicationDatabase(stateDir: string) {
   const options = { agentId: "main", path: path.join(stateDir, "agent.sqlite") };
-  const db = requireNativeSqliteDatabase(openOAgentDatabase(options).db);
+  const db = requireNativeSqliteDatabase(openAurotroneAgentDatabase(options).db);
   ensureMemoryIndexSchema({ db, cacheEnabled: false, ftsEnabled: false });
   db.exec(`INSERT INTO memory_index_sources(path, source, hash, mtime, size)
     VALUES ('memory/current.md', 'memory', 'old', 1, 1)`);
@@ -91,14 +91,14 @@ it.for([
 ])(
   "settles admitted native publication before a sibling write (%j)",
   async (faults, { signal }) => {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       prefix: "memory-publication-settlement-",
       layout: "state-only",
     });
     const events: string[] = [];
     const messages = mock.method(Worker.prototype, "postMessage");
     let worker:
-      | Awaited<ReturnType<typeof openOAgentSqliteWorkerStore<MemoryPublicationOperations>>>
+      | Awaited<ReturnType<typeof openAurotroneAgentSqliteWorkerStore<MemoryPublicationOperations>>>
       | undefined;
     const transactionEntered = Promise.withResolvers<void>();
     let observingTransaction = false;
@@ -106,7 +106,7 @@ it.for([
       const { options, db, input } = createPublicationDatabase(state.stateDir);
       Object.assign(input, faults);
       db.exec("CREATE TABLE sibling (value TEXT)");
-      worker = await openOAgentSqliteWorkerStore<MemoryPublicationOperations>(options, db, {
+      worker = await openAurotroneAgentSqliteWorkerStore<MemoryPublicationOperations>(options, db, {
         moduleUrl: resolveRuntimeWorkerUrl(memoryPublicationFaultEntrypoint),
         input,
         onAdmitted(request) {
@@ -150,7 +150,7 @@ it.for([
       );
       observePublicationExit(messages.mock.calls, options.path, events);
       messages.mock.restore();
-      const sibling = withOAgentDatabaseWrite(
+      const sibling = withAurotroneAgentDatabaseWrite(
         options,
         () => {
           events.push("sibling");
@@ -196,13 +196,13 @@ it.for([
         ).resolves.toMatchObject({ ok: true, value: false });
         await worker.close();
         worker = undefined;
-        await closeOAgentDatabasesAsync(state.stateDir);
-        const recovered = openOAgentDatabase(options);
+        await closeAurotroneAgentDatabasesAsync(state.stateDir);
+        const recovered = openAurotroneAgentDatabase(options);
         expect(recovered.db.prepare("SELECT * FROM sibling").all()).toEqual([{ value: "after" }]);
         expect(recovered.db.prepare("SELECT path, hash FROM memory_index_sources").all()).toEqual([
           { path: "memory/current.md", hash: "old" },
         ]);
-        worker = await openOAgentSqliteWorkerStore<MemoryPublicationOperations>(
+        worker = await openAurotroneAgentSqliteWorkerStore<MemoryPublicationOperations>(
           options,
           recovered.db,
           {
@@ -247,20 +247,20 @@ it.for([
 );
 
 it("preserves a committed publication when binding cleanup fails", async () => {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     prefix: "memory-publication-binding-cleanup-",
     layout: "state-only",
   });
   const messages = mock.method(Worker.prototype, "postMessage");
   const events: string[] = [];
   let worker:
-    | Awaited<ReturnType<typeof openOAgentSqliteWorkerStore<MemoryPublicationOperations>>>
+    | Awaited<ReturnType<typeof openAurotroneAgentSqliteWorkerStore<MemoryPublicationOperations>>>
     | undefined;
   try {
     const { options, db, input } = createPublicationDatabase(state.stateDir);
     input.failBindingClose = true;
     const beforeRevision = readMemoryDatabaseRevision(db);
-    worker = await openOAgentSqliteWorkerStore<MemoryPublicationOperations>(options, db, {
+    worker = await openAurotroneAgentSqliteWorkerStore<MemoryPublicationOperations>(options, db, {
       moduleUrl: resolveRuntimeWorkerUrl(memoryPublicationFaultEntrypoint),
       input,
     });
@@ -305,8 +305,8 @@ it("preserves a committed publication when binding cleanup fails", async () => {
     await expect(replay()).rejects.toThrow("operation is closed");
     await worker.close();
     worker = undefined;
-    await closeOAgentDatabasesAsync(state.stateDir);
-    const recovered = openOAgentDatabase(options);
+    await closeAurotroneAgentDatabasesAsync(state.stateDir);
+    const recovered = openAurotroneAgentDatabase(options);
     expect(readMemoryDatabaseRevision(requireNativeSqliteDatabase(recovered.db))).toBe(
       beforeRevision + 1,
     );

@@ -1,5 +1,5 @@
 import path from "node:path";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 
 export function seedCodexCommandSession(
   storePath: string,

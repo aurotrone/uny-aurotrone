@@ -10,7 +10,7 @@ import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text
 import { resolveNativeModelPrimary } from "../agents/agent-scope.js";
 import type { UtilityCompletionAttempt } from "../agents/utility-completion.js";
 import { resolveUtilityModelRefForAgent } from "../agents/utility-model.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { monotonicNow } from "../shared/monotonic-time.js";
 import { runSummaryWork } from "./summary-work.js";
@@ -135,7 +135,7 @@ function buildSummaryPrompt(
 }
 
 export async function summarizeTranscriptsWithModel(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   session: TranscriptSessionDescriptor;
   base: TranscriptsSummary;

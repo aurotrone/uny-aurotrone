@@ -410,7 +410,7 @@ it.each(["close", "retry"] as const)("handles inspection failure then %s", async
     loading();
   });
   if (outcome === "close") {
-    dialog()?.querySelector<HTMLButtonElement>("o-modal-actions button")?.click();
+    dialog()?.querySelector<HTMLButtonElement>("aurotrone-modal-actions button")?.click();
     await waitForSolid(() => expect(dialog()).toBeNull());
   }
   retry.resolve(createInspectResult());
@@ -559,14 +559,14 @@ it("discards stale consent inspections after reconnect", async () => {
 
   await clickPluginSwitch(page, "Workboard", false);
   await waitForSolid(() =>
-    expect(find("o-modal-dialog .plugins-consent__hint")).not.toBeNull(),
+    expect(find("aurotrone-modal-dialog .plugins-consent__hint")).not.toBeNull(),
   );
   fixture.emit(fixture.client, false);
   fixture.emit(fixture.client, true);
   pendingInspection.resolve(createInspectResult({ reviewToken: "stale-review" }));
   await page.updateComplete;
 
-  expect(find("o-modal-dialog")).toBeNull();
+  expect(find("aurotrone-modal-dialog")).toBeNull();
   expect(fixture.calls("plugins.setEnabled").map(([, params]) => params)).toEqual([enableRequest]);
   await waitForSolid(() => expect(findPluginSwitch(page, "Workboard")?.checked).toBe(false));
   await clickPluginSwitch(page, "Workboard", false);
@@ -737,7 +737,7 @@ it.each(["removed", "available", "navigated", "failed"] as const)(
     } else {
       expect(fixture.context.replace).not.toHaveBeenCalled();
       if (outcome === "available") {
-        await waitForSolid(() => expect(find("o-plugin-install-action")).not.toBeNull());
+        await waitForSolid(() => expect(find("aurotrone-plugin-install-action")).not.toBeNull());
       } else {
         expect(find("h1")?.textContent).toBe("Other");
       }

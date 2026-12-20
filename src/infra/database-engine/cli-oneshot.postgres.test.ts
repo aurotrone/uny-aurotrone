@@ -15,13 +15,13 @@ import {
 } from "../../commands/doctor-config-preflight.process.test-support.js";
 import { withSecureTestNodeCommand } from "../../secrets/test-node-command.test-support.js";
 import { verifyMatchedPostgresBackup } from "../../snapshot/database-backup.operations.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { acquireTestPortBlock } from "../../test-utils/port-claims.js";
 import { listDirectoryTreeStrict } from "../directory-walk.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { readBackupEngine } from "./physical-store.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const roots = useAutoCleanupTempDirTracker(afterAll);
 const childTimeoutMs = 60_000;
@@ -139,7 +139,7 @@ describe.skipIf(!connection)("PostgreSQL one-shot CLI", () => {
             ],
           ],
           [
-            path.join("state", "o-quarantine.sqlite"),
+            path.join("state", "aurotrone-quarantine.sqlite"),
             ["agent_integrity_verifications", "quarantined_databases"],
           ],
           [
@@ -176,10 +176,10 @@ describe.skipIf(!connection)("PostgreSQL one-shot CLI", () => {
               .map((walkEntry) => walkEntry.relativePath)
               .filter((file) => file.endsWith(".sqlite"))
               .map((file) => path.join(stateDir, file));
-            const statePath = resolveOStateSqlitePath(env);
+            const statePath = resolveAurotroneStateSqlitePath(env);
             expect(databases).toContain(statePath);
             expect(databases).toContain(path.join(stateDir, credentialRelativePath));
-            expect(databases.some((file) => path.basename(file) === "o-agent.sqlite")).toBe(
+            expect(databases.some((file) => path.basename(file) === "aurotrone-agent.sqlite")).toBe(
               true,
             );
             for (const database of databases) {
@@ -204,7 +204,7 @@ describe.skipIf(!connection)("PostgreSQL one-shot CLI", () => {
                   .prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
                   .all(),
                 `${args[0]} left application tables in ${path.relative(stateDir, database)}`,
-              ).toEqual((localTables ?? ["o_engine_anchor"]).map((name) => ({ name })));
+              ).toEqual((localTables ?? ["aurotrone_engine_anchor"]).map((name) => ({ name })));
               if (localTables) {
                 if (relativePath === credentialRelativePath) {
                   expect(anchor.prepare("PRAGMA user_version").get()).toEqual({ user_version: 1 });
@@ -212,7 +212,7 @@ describe.skipIf(!connection)("PostgreSQL one-shot CLI", () => {
                 continue;
               }
               const identity = anchor
-                .prepare("SELECT engine, schema FROM o_engine_anchor")
+                .prepare("SELECT engine, schema FROM aurotrone_engine_anchor")
                 .get();
               expect(identity?.engine).toBe("postgres");
               schemas.add(String(identity?.schema));
@@ -276,7 +276,7 @@ describe("CLI with unresolved PostgreSQL credentials", () => {
         const runtimeRoot = createBuiltRuntime(root);
         const stateDir = path.join(root, ".aurotrone");
         const configPath = path.join(stateDir, "aurotrone.json");
-        const logPath = path.join(root, "o.log");
+        const logPath = path.join(root, "aurotrone.log");
         const port = await acquireTestPortBlock({ offsets: [0] });
         const env: NodeJS.ProcessEnv = {
           PATH: process.env.PATH,

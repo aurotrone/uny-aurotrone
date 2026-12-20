@@ -1,5 +1,5 @@
 import { expect, type Mock, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import * as pdfExtract from "../../media/pdf-extract.js";
 import * as webMedia from "../../media/web-media.js";
 import { createEmptyPluginMetadataSnapshot } from "../../plugins/plugin-metadata-empty.test-support.js";
@@ -24,7 +24,7 @@ export function stubPdfInput(text = "PDF") {
 
 export function withPreparedRuntimeFacts(snapshot: {
   agentDir: string;
-  config: OConfig;
+  config: AurotroneConfig;
   workspaceDir?: string;
   createStores: () => { authStorage: unknown; modelRegistry: unknown };
 }) {
@@ -39,7 +39,7 @@ export function withPreparedRuntimeFacts(snapshot: {
 }
 
 export function withTempPdfAgentDir<T>(run: (agentDir: string) => Promise<T>): Promise<T> {
-  return withTempDir("o-pdf-", run);
+  return withTempDir("aurotrone-pdf-", run);
 }
 
 export function resetPdfToolAuthEnv(): void {

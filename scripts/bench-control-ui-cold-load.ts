@@ -857,7 +857,7 @@ if (primeReloads > 0 && !primeEligible) {
   throw new Error("prime-reloads requires a fixed-route unprofiled paint-holding capture");
 }
 const { shareSidebarSessionRows } = await import("../src/gateway/session-row-presentation.js");
-const timingCaptureKey = "o-bench-timing-capture";
+const timingCaptureKey = "aurotrone-bench-timing-capture";
 const timingCaptureMs = captureMs || 2200;
 const artifactDir = path.resolve(values.output, new Date().toISOString().replaceAll(":", "-"));
 await mkdir(artifactDir, { recursive: true });
@@ -910,7 +910,7 @@ async function selectComparisonBundle(index: number, page?: Page) {
   const nextBuildId = explicitBuildId ?? (await readBundleBuildId(bundleSlots[index]!));
   if (page) {
     await page.evaluate((id) => {
-      const gateway = (window as MockGatewayWindow).oControlUiE2eGateway;
+      const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
       if (!gateway) {
         throw new Error("Mock Gateway is not installed");
       }
@@ -929,7 +929,7 @@ async function selectComparisonBundle(index: number, page?: Page) {
 const dashboardFont = values["dashboard-widget"]
   ? await readFile("ui/public/fonts/space-grotesk-latin.woff2")
   : undefined;
-const dashboardFontPath = "/__o__/bench/dashboard-font.woff2";
+const dashboardFontPath = "/__aurotrone__/bench/dashboard-font.woff2";
 const sandbox = createControlUiSandboxFixtureServer((pathname) =>
   dashboardFont && pathname === dashboardFontPath
     ? { contentType: "font/woff2", body: dashboardFont }
@@ -987,7 +987,7 @@ const fixture = createControlUiTeamScaleFixture({
     : undefined,
   dashboardPaintMarker: values["dashboard-paint-marker"],
 });
-const witnessPhaseKey = "o-bench-transcript-witness-phase";
+const witnessPhaseKey = "aurotrone-bench-transcript-witness-phase";
 if (values["active-transcript"] && !values["transcript-witness"]) {
   throw new Error("active-transcript requires transcript-witness for native saved/live phases");
 }
@@ -1307,7 +1307,7 @@ try {
               Reflect.get(activePane, "transcriptReady") === true &&
               activePane.querySelector("textarea:not(:disabled)")
             : route === "sessions"
-              ? document.querySelector("o-sessions-page .session-row__main")
+              ? document.querySelector("aurotrone-sessions-page .session-row__main")
               : readyControl;
         if (
           milestones.firstRouteReadyMs === null &&
@@ -1319,7 +1319,7 @@ try {
         ) {
           milestones.firstRouteReadyMs = performance.now();
         }
-        const staticShell = document.querySelector("#o-boot-shell");
+        const staticShell = document.querySelector("#aurotrone-boot-shell");
         if (milestones.firstStaticShellMs === null && staticShell && visible(staticShell)) {
           milestones.firstStaticShellMs = performance.now();
           milestones.staticShellGeometry = geometry(staticShell, {
@@ -1365,7 +1365,7 @@ try {
         }
         if (milestones.firstUsableComposerMs === null) {
           const composers = document.querySelectorAll<HTMLTextAreaElement>(
-            "#o-boot-composer, .chat-pane-cache__pane--active .agent-chat__composer-combobox textarea, .new-session-page__message",
+            "#aurotrone-boot-composer, .chat-pane-cache__pane--active .agent-chat__composer-combobox textarea, .new-session-page__message",
           );
           for (const candidate of composers) {
             if (
@@ -1378,7 +1378,7 @@ try {
             }
             milestones.firstUsableComposerMs = performance.now();
             milestones.firstUsableComposerKind =
-              candidate.id === "o-boot-composer"
+              candidate.id === "aurotrone-boot-composer"
                 ? "static"
                 : candidate.matches(".new-session-page__message")
                   ? "new"
@@ -1493,7 +1493,7 @@ try {
           contentType: "application/json",
         };
       }
-      if (fixture.lateRowFacts && pathname === "/__o__/assistant-media") {
+      if (fixture.lateRowFacts && pathname === "/__aurotrone__/assistant-media") {
         if (url.searchParams.get("source") !== fixture.lateRowFacts.cacheableImageSource) {
           return undefined;
         }
@@ -1523,7 +1523,7 @@ try {
                 : undefined,
             delayMs:
               (fixture.assets.get(pathname)?.delayMs ?? 0) +
-              (values["dashboard-widget"] && pathname.startsWith("/__o__/board/")
+              (values["dashboard-widget"] && pathname.startsWith("/__aurotrone__/board/")
                 ? latencyMs
                 : 0),
           }
@@ -1533,10 +1533,10 @@ try {
     await page.route("**/control-ui-config.json", (route) =>
       route.fulfill({ json: createControlUiMockBootstrapConfig(prepared.scenario) }),
     );
-    await page.route("**/__o__/**", async (route) => {
+    await page.route("**/__aurotrone__/**", async (route) => {
       const pathname = new URL(route.request().url()).pathname;
       const asset = assets.get(pathname);
-      if (asset && values["dashboard-widget"] && pathname.startsWith("/__o__/board/")) {
+      if (asset && values["dashboard-widget"] && pathname.startsWith("/__aurotrone__/board/")) {
         await new Promise((resolve) => {
           setTimeout(resolve, latencyMs);
         });
@@ -1691,12 +1691,12 @@ try {
     ? `
     const witnessLive = localStorage.getItem(${JSON.stringify(witnessPhaseKey)}) === "live";
     const witnessMessages = witnessLive ? ${JSON.stringify(values["active-transcript-two-round"] ? transcriptWitness.variants.intermediate : transcriptWitness.variants.live)} : ${JSON.stringify(transcriptWitness.variants.saved)};
-    window.oControlUiE2eGateway.setHistoryMessages(witnessMessages);
+    window.aurotroneControlUiE2eGateway.setHistoryMessages(witnessMessages);
     ${
       values["active-transcript"]
         ? `
     const totalMessages = witnessLive ? ${values["active-transcript-two-round"] ? transcriptWitness.totalMessages.intermediate : transcriptWitness.totalMessages.live} : ${transcriptWitness.totalMessages.saved};
-    for (const method of ["chat.history", "chat.startup"]) window.oControlUiE2eGateway.setMethodResponse(method, {
+    for (const method of ["chat.history", "chat.startup"]) window.aurotroneControlUiE2eGateway.setMethodResponse(method, {
       ...${JSON.stringify({ ...witnessHistory, messages: [] })}, messages: witnessMessages, totalMessages,
       hasMore: totalMessages > witnessMessages.length,
       nextOffset: totalMessages > witnessMessages.length ? witnessMessages.length : undefined,
@@ -1727,15 +1727,15 @@ try {
             hasMore: totalMessages > messages.length,
             nextOffset: totalMessages > messages.length ? messages.length : undefined,
           };
-          window.oControlUiE2eGateway.setHistoryMessages(messages);
+          window.aurotroneControlUiE2eGateway.setHistoryMessages(messages);
           for (const method of ["chat.history", "chat.startup"]) {
-            window.oControlUiE2eGateway.setMethodResponse(method, response);
+            window.aurotroneControlUiE2eGateway.setMethodResponse(method, response);
           }
-          window.oControlUiE2eGateway.emit("sessions.changed", {
+          window.aurotroneControlUiE2eGateway.emit("sessions.changed", {
             sessionKey: ${JSON.stringify(fixture.selectedSessionKey)}, agentId: "main", phase: "message",
           });
           const awaitCompletedCommit = () => {
-            const completed = Reflect.get(pane, "state")?.chatMessages.some((message) => message.__o?.id === "active-reload-tool-answer");
+            const completed = Reflect.get(pane, "state")?.chatMessages.some((message) => message.__aurotrone?.id === "active-reload-tool-answer");
             if (!completed || !Reflect.get(pane, "transcriptReady")) {
               requestAnimationFrame(awaitCompletedCommit);
               return;
@@ -1749,7 +1749,7 @@ try {
     }`
         : ""
     }
-    if (witnessLive && ${values["transcript-witness-hold"]}) window.oControlUiE2eGateway.deferNext("chat.startup");
+    if (witnessLive && ${values["transcript-witness-hold"]}) window.aurotroneControlUiE2eGateway.deferNext("chat.startup");
   `
     : "";
   const presentationProbes = fixture.sidebarPresentation
@@ -1759,10 +1759,10 @@ try {
     ? `\n(${installSidebarCachedParitySettings.toString()})(${JSON.stringify(fixture.scenario.sessionGroups)});`
     : "";
   const boardTickets = values["dashboard-widget"]
-    ? `\n(${installRotatingBoardTickets.toString()})(${JSON.stringify(fixture.board)}, window.oControlUiE2eGateway);`
+    ? `\n(${installRotatingBoardTickets.toString()})(${JSON.stringify(fixture.board)}, window.aurotroneControlUiE2eGateway);`
     : "";
   await page.addInitScript({
-    content: `;(() => { if (window !== window.top || location.protocol === "about:") return; const __name = (fn) => fn; (${installWidgetReadiness.toString()})(); ${createControlUiMockGatewayInitScript(gatewayScenario)}\n${witnessInit}\n${rigProbeScript}\nwindow.__teamScaleSidebarLists = { apply: (mutation) => window.__teamScaleMutate(mutation) }; window.oControlUiE2eGateway.setRequestHandler("sessions.list", async ({ params, respond }) => respond(await window.__teamScaleList(params))); window.oControlUiE2eGateway.setRequestHandler("cron.list", async ({ params, respond }) => respond(await window.__teamScaleCronList(params)));\n${boardTickets}\n${createColdLoadProbeInitScript({ latencyMs, downloadKbps: values["critical-path"] || values["long-session"] || latencyProfile === "live-capped" ? downloadKbps : undefined, methodLatencyMs, sidebarQueryLatencyMs, omitHelloSelfPresence: values["omit-hello-self-presence"], connectNotBeforeMs, frameGapMs, events: fixture.events, liveEvents: fixture.liveEvents, liveHistory, ownerProbes, sidebarCounters })}\n${streamingReply ? createStreamingReplyProbeInitScript() : ""}\n${extraInitScripts.join("\n")}\n${timingCapture ? `if (sessionStorage.getItem(${JSON.stringify(timingCaptureKey)}) !== "timing") { ${warmProbes} }` : warmProbes}${warmPerformanceProbe}${presentationProbes}${paritySettings} })();`,
+    content: `;(() => { if (window !== window.top || location.protocol === "about:") return; const __name = (fn) => fn; (${installWidgetReadiness.toString()})(); ${createControlUiMockGatewayInitScript(gatewayScenario)}\n${witnessInit}\n${rigProbeScript}\nwindow.__teamScaleSidebarLists = { apply: (mutation) => window.__teamScaleMutate(mutation) }; window.aurotroneControlUiE2eGateway.setRequestHandler("sessions.list", async ({ params, respond }) => respond(await window.__teamScaleList(params))); window.aurotroneControlUiE2eGateway.setRequestHandler("cron.list", async ({ params, respond }) => respond(await window.__teamScaleCronList(params)));\n${boardTickets}\n${createColdLoadProbeInitScript({ latencyMs, downloadKbps: values["critical-path"] || values["long-session"] || latencyProfile === "live-capped" ? downloadKbps : undefined, methodLatencyMs, sidebarQueryLatencyMs, omitHelloSelfPresence: values["omit-hello-self-presence"], connectNotBeforeMs, frameGapMs, events: fixture.events, liveEvents: fixture.liveEvents, liveHistory, ownerProbes, sidebarCounters })}\n${streamingReply ? createStreamingReplyProbeInitScript() : ""}\n${extraInitScripts.join("\n")}\n${timingCapture ? `if (sessionStorage.getItem(${JSON.stringify(timingCaptureKey)}) !== "timing") { ${warmProbes} }` : warmProbes}${warmPerformanceProbe}${presentationProbes}${paritySettings} })();`,
   });
   if (values["critical-path"]) {
     await page.addInitScript({
@@ -1829,7 +1829,7 @@ try {
     await page.evaluate((id) => {
       localStorage.clear();
       sessionStorage.clear();
-      Reflect.get(window, "oControlUiE2eGateway").setServerBuildId(id);
+      Reflect.get(window, "aurotroneControlUiE2eGateway").setServerBuildId(id);
     }, buildId);
   }
   async function settle(route = bootRoute) {
@@ -1891,7 +1891,7 @@ try {
         await page
           .frameLocator(
             values["dashboard-mcp-app"]
-              ? "o-board-view mcp-app-view iframe"
+              ? "aurotrone-board-view mcp-app-view iframe"
               : ".board-widget__frame",
           )
           .frameLocator("iframe")
@@ -2001,7 +2001,7 @@ try {
     }) => {
       type SavedRow = { key: string; children?: SavedRow[]; childrenDisplayMode?: string };
       const database = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open("o-chat-snapshots");
+        const request = indexedDB.open("aurotrone-chat-snapshots");
         request.addEventListener("success", () => resolve(request.result), { once: true });
         request.addEventListener(
           "error",
@@ -2214,7 +2214,7 @@ try {
         path.join(artifactDir, "setup-failure.json"),
         JSON.stringify({
           errors,
-          sidebar: await page.locator("o-app-sidebar").textContent(),
+          sidebar: await page.locator("aurotrone-app-sidebar").textContent(),
           diagnostics: await page.evaluate(() => Reflect.get(window, "__coldLoad")?.read()),
         }),
       );
@@ -2233,7 +2233,7 @@ try {
     if (values["chat-dashboard-route"] || (face === "dashboard" && values["dashboard-widget"])) {
       if (
         (await page
-          .locator("o-board-view")
+          .locator("aurotrone-board-view")
           .first()
           .evaluate((board) => board.closest("[data-region]")?.getAttribute("data-region"))) !==
         "main"
@@ -2250,7 +2250,7 @@ try {
       await page.waitForFunction(
         () =>
           document
-            .querySelector("o-board-view")
+            .querySelector("aurotrone-board-view")
             ?.closest("[data-region]")
             ?.getAttribute("data-region") === "main",
       );
@@ -2357,7 +2357,7 @@ try {
         messages.filter((message) => {
           const messageRecord = asNullableRecord(message);
           return (
-            asNullableRecord(messageRecord?.["__o"])?.id ===
+            asNullableRecord(messageRecord?.["__aurotrone"])?.id ===
               transcriptWitness.witnesses[source].messageId &&
             (JSON.stringify(messageRecord?.content) ?? "").includes(
               transcriptWitness.witnesses[source].text,
@@ -2661,7 +2661,7 @@ try {
           (async () => {
             await page.waitForTimeout(200);
             const staticShell = await page.evaluate(() => {
-              const shell = document.querySelector("#o-boot-shell");
+              const shell = document.querySelector("#aurotrone-boot-shell");
               return {
                 visible:
                   shell?.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) ?? false,
@@ -2775,7 +2775,7 @@ try {
           const beforeRelease = Reflect.get(window, "__warmReload")?.witnesses();
           const releasedAtMs = performance.now();
           try {
-            Reflect.get(window, "oControlUiE2eGateway").resolveDeferred("chat.startup");
+            Reflect.get(window, "aurotroneControlUiE2eGateway").resolveDeferred("chat.startup");
           } catch (error) {
             if (
               error instanceof Error &&
@@ -3431,7 +3431,7 @@ try {
       await page.waitForFunction(
         (sessions) =>
           sessions.every(({ sessionKey }) =>
-            Array.from(document.querySelectorAll("o-chat-pane")).some(
+            Array.from(document.querySelectorAll("aurotrone-chat-pane")).some(
               (pane) =>
                 Reflect.get(pane, "sessionKey") === sessionKey &&
                 pane.getClientRects().length &&
@@ -3443,8 +3443,8 @@ try {
       );
       const panes = page.locator(
         streamingSplitLayout
-          ? "o-chat-pane.chat-split-view__pane"
-          : "o-chat-pane.chat-pane-cache__pane--active",
+          ? "aurotrone-chat-pane.chat-split-view__pane"
+          : "aurotrone-chat-pane.chat-pane-cache__pane--active",
       );
       const composers = panes.locator(".agent-chat__composer-combobox textarea");
       const initialDrafts = await composers.evaluateAll((inputs) =>
@@ -3702,7 +3702,7 @@ try {
           const rows = Object.fromEntries(
             keys.map((key) => {
               const row = document.querySelector<HTMLElement>(
-                `o-app-sidebar [data-session-key="${key}"]`,
+                `aurotrone-app-sidebar [data-session-key="${key}"]`,
               );
               const rect = row?.getBoundingClientRect();
               return [
@@ -3718,11 +3718,11 @@ try {
           );
           return {
             rows,
-            viewers: [...document.querySelectorAll("o-chat-pane [data-viewer-id]")].map(
+            viewers: [...document.querySelectorAll("aurotrone-chat-pane [data-viewer-id]")].map(
               (element) => element.getAttribute("data-viewer-id"),
             ),
             streamingText:
-              document.querySelector("o-chat-pane .chat-bubble.streaming")?.textContent ??
+              document.querySelector("aurotrone-chat-pane .chat-bubble.streaming")?.textContent ??
               null,
           };
         },
@@ -3836,7 +3836,7 @@ try {
             text: await ancestorLink.getAttribute("aria-label"),
             visible: await ancestorLink.isVisible(),
             socketCount: await page.evaluate(() =>
-              Reflect.get(window, "oControlUiE2eGateway").socketCount(),
+              Reflect.get(window, "aurotroneControlUiE2eGateway").socketCount(),
             ),
           }
         : undefined;
@@ -4035,7 +4035,7 @@ try {
       await link.click();
       await page.waitForFunction(
         (key) =>
-          [...document.querySelectorAll("o-chat-pane")].some(
+          [...document.querySelectorAll("aurotrone-chat-pane")].some(
             (pane) => Reflect.get(pane, "sessionKey") === key,
           ),
         target.key,

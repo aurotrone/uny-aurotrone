@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export function parseSlackModalPrivateMetadata(raw: unknown) {
   if (typeof raw !== "string" || raw.trim().length === 0) {

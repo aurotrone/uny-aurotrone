@@ -5,7 +5,7 @@ import type { InternalGetReplyOptions } from "../../auto-reply/reply/get-reply.t
 import { replyCallbackCustody } from "../../auto-reply/reply/reply-callback-custody.js";
 import { createReplyDispatcher } from "../../auto-reply/reply/reply-dispatcher.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { LegacyPluginSdkResourceHost } from "../legacy-sdk-resource-host.js";
 import { PluginInstance } from "../plugin-instance.js";
 import { createEmptyPluginRegistry } from "../registry-empty.js";
@@ -33,9 +33,9 @@ function expectWatcherEvents(mock: ReturnType<typeof vi.fn>, ...types: string[])
 }
 
 it("warns about synchronous runtime timestamps while preserving the shipped result", async () => {
-  await withOTestState({ label: "runtime-channel-legacy-timestamp" }, async (state) => {
+  await withAurotroneTestState({ label: "runtime-channel-legacy-timestamp" }, async (state) => {
     const scope = {
-      storePath: state.statePath("timestamp", "o-agent.sqlite"),
+      storePath: state.statePath("timestamp", "aurotrone-agent.sqlite"),
       sessionKey: "agent:main:legacy-timestamp",
     };
     replaceSessionEntrySync(scope, { sessionId: "legacy-timestamp", updatedAt: 60_000 });

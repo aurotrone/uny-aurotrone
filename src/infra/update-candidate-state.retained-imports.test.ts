@@ -20,11 +20,11 @@ it("reads an empty schema inventory without loading retained-store discovery", a
     }),
   ).resolves.toEqual([
     {
-      path: path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite"),
+      path: path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite"),
       userVersion: null,
     },
     { path: path.join(stateDir, "client", "credentials.sqlite"), userVersion: null },
     { path: path.join(stateDir, "control", "services.sqlite"), userVersion: null },
-    { path: path.join(stateDir, "state", "o.sqlite"), userVersion: null },
+    { path: path.join(stateDir, "state", "aurotrone.sqlite"), userVersion: null },
   ]);
 });

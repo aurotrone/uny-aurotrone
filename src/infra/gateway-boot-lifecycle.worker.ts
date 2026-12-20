@@ -4,8 +4,8 @@ import {
   updateConfigMachineStateInDatabase,
   writeConfigMachineStateInDatabase,
 } from "../state/config-machine-state-write.js";
-import type { DB } from "../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import type { WorkerOperationHandlers } from "../state/worker-operation-registry.js";
 import type {
   GatewayBootLifecycleCompletion,
@@ -68,7 +68,7 @@ export const gatewayBootOperations = {
         : undefined;
     const id = randomUUID();
     try {
-      const recorded = runOStateWriteTransaction(({ db }) => {
+      const recorded = runAurotroneStateWriteTransaction(({ db }) => {
         const kysely = getNodeSqliteKysely<GatewayBootLifecycleDatabase>(db);
         const boots = kysely
           .selectFrom("gateway_boot_lifecycle")
@@ -186,7 +186,7 @@ export const gatewayBootOperations = {
     }
   },
   "gatewayBoot.recoveredAgent": (input: { agentId: string; through: number }, context) =>
-    runOStateWriteTransaction(({ db }) => {
+    runAurotroneStateWriteTransaction(({ db }) => {
       updateConfigMachineStateInDatabase<GatewayRestartResumeWindows>(
         db,
         RESTART_RECOVERY_KEY,
@@ -208,7 +208,7 @@ export const gatewayBootOperations = {
       );
     }, context.stateOptions()),
   "gatewayBoot.enrichCrash": (input: { bootId: string; evidence: GatewayCrashEvidence }, context) =>
-    runOStateWriteTransaction(({ db }) => {
+    runAurotroneStateWriteTransaction(({ db }) => {
       const state = readGatewayCrashStateInDatabase(db);
       const crash = state.recent.find((record) => record.bootId === input.bootId);
       if (crash) {
@@ -226,7 +226,7 @@ export const gatewayBootOperations = {
     },
     context,
   ) =>
-    runOStateWriteTransaction(({ db }) => {
+    runAurotroneStateWriteTransaction(({ db }) => {
       const { bootId, completion, nowMs } = input;
       const kysely = getNodeSqliteKysely<GatewayBootLifecycleDatabase>(db);
       executeSqliteQuerySync(
@@ -254,7 +254,7 @@ export const gatewayBootOperations = {
         : undefined;
     }, context.stateOptions()),
   "gatewayBoot.recover": (input: { bootId?: string; nowMs?: number }, context) =>
-    runOStateWriteTransaction(({ db }) => {
+    runAurotroneStateWriteTransaction(({ db }) => {
       const nowMs = input.nowMs ?? Date.now();
       const decision = inspectGatewayCrashLoopBreakerInDatabase(db, nowMs);
       if (!decision.recovered || decision.uncleanBoots !== 0) {

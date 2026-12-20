@@ -68,7 +68,7 @@ it("joins managed reload acquisition during Gateway close", async () => {
     },
   });
   await fs.writeFile(
-    path.join(fixture.rootDir, "o.plugin.json"),
+    path.join(fixture.rootDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: fixture.pluginId,
       providers: [fixture.pluginId],
@@ -222,7 +222,7 @@ it.each(["static catalog", "synthetic auth"] as const)(
     Object.defineProperty(globalThis, bridgeKey, { configurable: true, value: acquire });
     const provider = fixture.pluginId;
     await fs.writeFile(
-      path.join(fixture.rootDir, "o.plugin.json"),
+      path.join(fixture.rootDir, "aurotrone.plugin.json"),
       JSON.stringify({
         id: provider,
         providers: [provider],

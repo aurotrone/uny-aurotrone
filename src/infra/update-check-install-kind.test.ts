@@ -13,7 +13,7 @@ import {
 } from "./update-check.js";
 
 const directories = useAutoCleanupTempDirTracker(afterEach);
-const makeRoot = () => directories.make("o-update-install-");
+const makeRoot = () => directories.make("aurotrone-update-install-");
 
 async function git(...args: string[]) {
   const result = await processExec.runCommandWithTimeout(["git", ...args], {

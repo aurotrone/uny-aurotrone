@@ -13,23 +13,23 @@ import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { AgentDatabaseExecutionAdmissionClosedError } from "../../state/agent-database-admission-error.js";
-import { TRANSCRIPT_PLANNER_LEASE_PREFIX } from "../../state/o-agent-db-contract.js";
+import { TRANSCRIPT_PLANNER_LEASE_PREFIX } from "../../state/aurotrone-agent-db-contract.js";
 import {
-  borrowOAgentDatabase,
-  deferOAgentPostCommitPublication,
-  resolveOAgentSqlitePath,
-  type OAgentDatabase,
-  type OAgentDatabaseOptions,
-} from "../../state/o-agent-db.js";
-import type { OAgentDatabaseExecution } from "../../state/o-agent-execution-contract.js";
+  borrowAurotroneAgentDatabase,
+  deferAurotroneAgentPostCommitPublication,
+  resolveAurotroneAgentSqlitePath,
+  type AurotroneAgentDatabase,
+  type AurotroneAgentDatabaseOptions,
+} from "../../state/aurotrone-agent-db.js";
+import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
 import {
-  captureOAgentDatabaseExecution,
-  supportsOAgentDatabaseExecution,
-} from "../../state/o-agent-execution.js";
+  captureAurotroneAgentDatabaseExecution,
+  supportsAurotroneAgentDatabaseExecution,
+} from "../../state/aurotrone-agent-execution.js";
 import {
-  openOAgentSqliteWorkerStore,
-  type OAgentSqliteWorkerStore,
-} from "../../state/o-agent-worker-store.js";
+  openAurotroneAgentSqliteWorkerStore,
+  type AurotroneAgentSqliteWorkerStore,
+} from "../../state/aurotrone-agent-worker-store.js";
 import { resolveStateDir } from "../paths.js";
 import type { SessionTranscriptReadScope } from "./session-accessor.sqlite-contract.js";
 import {
@@ -107,7 +107,7 @@ type PreparedReconcileResult = SessionTranscriptReconcileResult & { pending: boo
 type ReconcilePassResult = PreparedReconcileResult & { yielded: boolean };
 
 export function reconcileRewrittenTranscriptIndex(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
   rebuildSynchronously: boolean,
 ): void {
@@ -120,7 +120,7 @@ export function reconcileRewrittenTranscriptIndex(
 }
 
 export function scheduleTranscriptProjectionReconcile(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
   projectionNeedsRebuild: boolean,
   options: { scheduleProjectionReconcile?: boolean },
@@ -128,7 +128,7 @@ export function scheduleTranscriptProjectionReconcile(
   if (!projectionNeedsRebuild || options.scheduleProjectionReconcile === false) {
     return;
   }
-  deferOAgentPostCommitPublication(database, (databaseOptions) =>
+  deferAurotroneAgentPostCommitPublication(database, (databaseOptions) =>
     startSessionTranscriptIndexReconcile({
       ...databaseOptions,
       preferredSessionId: sessionId,
@@ -148,13 +148,13 @@ export async function reconcileSessionTranscriptIndexes(
     return { reconciledSessions: 0 };
   }
   const prepared = prepareReconcileParams(params);
-  const execution = supportsOAgentDatabaseExecution(prepared)
-    ? captureOAgentDatabaseExecution(prepared)
+  const execution = supportsAurotroneAgentDatabaseExecution(prepared)
+    ? captureAurotroneAgentDatabaseExecution(prepared)
     : undefined;
   try {
     const result = await runSessionTranscriptReconcileOperation(
       (operation) => reconcilePreparedTranscriptIndexes(prepared, operation, execution),
-      { agentId: prepared.agentId, path: resolveOAgentSqlitePath(prepared) },
+      { agentId: prepared.agentId, path: resolveAurotroneAgentSqlitePath(prepared) },
       prepared.signal,
     );
     if (result.pending) {
@@ -174,7 +174,7 @@ export async function reconcileSessionTranscriptIndexes(
 async function reconcilePreparedTranscriptIndexes(
   params: PreparedReconcileParams,
   operation: SessionTranscriptReconcileOperation,
-  execution?: OAgentDatabaseExecution,
+  execution?: AurotroneAgentDatabaseExecution,
 ): Promise<PreparedReconcileResult> {
   let reconciledSessions = 0;
   while (true) {
@@ -190,11 +190,11 @@ async function reconcilePreparedTranscriptIndexes(
 async function reconcilePreparedTranscriptIndexesPass(
   params: PreparedReconcileParams,
   operation: SessionTranscriptReconcileOperation,
-  execution?: OAgentDatabaseExecution,
+  execution?: AurotroneAgentDatabaseExecution,
 ): Promise<ReconcilePassResult> {
   operation.signal.throwIfAborted();
   params.assertCurrent?.();
-  const databasePath = resolveOAgentSqlitePath(params);
+  const databasePath = resolveAurotroneAgentSqlitePath(params);
   const databaseOptions: ReconcileDatabaseOptions = {
     agentId: params.agentId,
     env: params.env,
@@ -209,7 +209,7 @@ async function reconcilePreparedTranscriptIndexesPass(
     execution?.assertCurrent();
   };
   let publicationClient:
-    | OAgentSqliteWorkerStore<TranscriptProjectionPublicationOperations>
+    | AurotroneAgentSqliteWorkerStore<TranscriptProjectionPublicationOperations>
     | undefined;
   let publication: ProjectionPublisher | undefined;
   let releaseDatabase: (() => void) | undefined;
@@ -220,7 +220,7 @@ async function reconcilePreparedTranscriptIndexesPass(
       execution.assertCurrent();
       operation.signal.throwIfAborted();
       const client =
-        await openOAgentSqliteWorkerStore<TranscriptProjectionPublicationOperations>(
+        await openAurotroneAgentSqliteWorkerStore<TranscriptProjectionPublicationOperations>(
           databaseOptions,
           { execution },
           {
@@ -249,7 +249,7 @@ async function reconcilePreparedTranscriptIndexesPass(
           deleteOrphanedTranscriptIndexRowsInTransaction(database.db);
           const candidates = listSessionsNeedingTranscriptIndexReconcile(database.db);
           if (candidates.length > 0) {
-            releaseDatabase = borrowOAgentDatabase(databaseOptions).release;
+            releaseDatabase = borrowAurotroneAgentDatabase(databaseOptions).release;
           }
           return candidates;
         },
@@ -452,7 +452,7 @@ function startPreparedSessionTranscriptIndexReconcile(params: PreparedReconcileP
   if (isSessionTranscriptReconcileWorkerPoolClosing()) {
     return;
   }
-  const key = resolveOAgentSqlitePath(params);
+  const key = resolveAurotroneAgentSqlitePath(params);
   const running = runningReconciles.get(key);
   if (running) {
     running.pending = true;
@@ -470,8 +470,8 @@ function startPreparedSessionTranscriptIndexReconcile(params: PreparedReconcileP
   };
   const accepted = runSessionTranscriptReconcileOperation(
     async (operation) => {
-      const execution = supportsOAgentDatabaseExecution(params)
-        ? captureOAgentDatabaseExecution(params)
+      const execution = supportsAurotroneAgentDatabaseExecution(params)
+        ? captureAurotroneAgentDatabaseExecution(params)
         : undefined;
       state.signal = operation.signal;
       try {
@@ -530,7 +530,7 @@ function startPreparedSessionTranscriptIndexReconcile(params: PreparedReconcileP
 }
 
 export function isSessionTranscriptIndexReconcileRunning(
-  params: OAgentDatabaseOptions,
+  params: AurotroneAgentDatabaseOptions,
 ): boolean {
   if (
     captureSessionActorStorageOwner(
@@ -540,11 +540,11 @@ export function isSessionTranscriptIndexReconcileRunning(
   ) {
     return false;
   }
-  return runningReconciles.has(resolveOAgentSqlitePath(params));
+  return runningReconciles.has(resolveAurotroneAgentSqlitePath(params));
 }
 
 export async function waitForSessionTranscriptIndexReconcile(
-  params: OAgentDatabaseOptions,
+  params: AurotroneAgentDatabaseOptions,
 ): Promise<void> {
   if (
     captureSessionActorStorageOwner(
@@ -554,7 +554,7 @@ export async function waitForSessionTranscriptIndexReconcile(
   ) {
     return;
   }
-  await runningReconciles.get(resolveOAgentSqlitePath(params))?.promise;
+  await runningReconciles.get(resolveAurotroneAgentSqlitePath(params))?.promise;
 }
 
 export async function waitForSessionTranscriptIndexReconcilesInStateDir(
@@ -596,7 +596,7 @@ export async function waitForPreparedSessionTranscriptProjection(
   databaseOptions: PreparedReconcileParams,
   abortSignal?: AbortSignal,
 ): Promise<void> {
-  const key = resolveOAgentSqlitePath(databaseOptions);
+  const key = resolveAurotroneAgentSqlitePath(databaseOptions);
   const running = runningReconciles.get(key);
   if (!running) {
     return;

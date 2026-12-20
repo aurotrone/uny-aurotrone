@@ -1,12 +1,12 @@
 import { formatWorktreeGcResult } from "../agents/worktrees/gc-result.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import { getGatewayRestartDrainSignal } from "../process/gateway-work-admission.js";
 import { startWorktreeMaintenance } from "./worktree-maintenance.js";
 
 export function prepareGatewayWorktreeMaintenance(params: {
   scheduler: GatewayScheduler;
-  getRuntimeConfig: () => OConfig;
+  getRuntimeConfig: () => AurotroneConfig;
   logHealth: { info: (message: string) => void; error: (message: string) => void };
 }) {
   const maintenance = startWorktreeMaintenance({

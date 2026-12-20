@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
+import type stateManifest from "../../test/fixtures/state-corpus/2026.9.2/manifest.json";
 import { createFixtureDiagnostics } from "../../test/helpers/fixture-diagnostics.js";
 import { createFixtureLifetime } from "../../test/helpers/fixture-lifetime.js";
 import { stateStartupCorpusTestFiles } from "../../test/vitest/vitest.startup-corpus-paths.mjs";
@@ -19,14 +20,14 @@ import { createSqliteReadOnlyWorkerScope } from "../infra/sqlite-readonly-worker
 import { resolveBundledDirFromPackageRoot } from "../plugins/bundled-dir.js";
 import { readPluginDoctorContracts } from "../plugins/doctor-contract-registry.js";
 import {
-  closeOAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesAsync,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { withStateMigrationBackupForTest } from "../state/o-state-schema.test-support.js";
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { withStateMigrationBackupForTest } from "../state/aurotrone-state-schema.test-support.js";
 import { getUserPreferences } from "../state/user-preferences.test-support.js";
 import {
   listConfigCorpusFixtureNames,
@@ -47,15 +48,13 @@ if (!bundledPluginsDir) {
   throw new Error("Missing bundled plugin fixtures for startup corpus");
 }
 
-type StateFixture = Record<string, any>;
+type StateFixture = typeof stateManifest;
 
 const corpusDir = fileURLToPath(new URL("../../test/fixtures/state-corpus/", import.meta.url));
-const releases = fs.existsSync(corpusDir)
-  ? fs
-      .readdirSync(corpusDir)
-      .filter((name) => fs.statSync(path.join(corpusDir, name)).isDirectory())
-      .toSorted()
-  : [];
+const releases = fs
+  .readdirSync(corpusDir)
+  .filter((name) => fs.statSync(path.join(corpusDir, name)).isDirectory())
+  .toSorted();
 const configNames = listConfigCorpusFixtureNames();
 const allCases = releases.flatMap((release) =>
   configNames.map((configName) => [release, configName] as const),
@@ -71,7 +70,7 @@ function prepareState(home: string, release: string, configName: string) {
   const pluginDir = path.join(home, "external-plugin");
   fs.mkdirSync(pluginDir);
   fs.writeFileSync(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: "fixture-extension",
       configSchema: {
@@ -116,9 +115,9 @@ function throwFailures(errors: unknown[], message: string) {
 function assertDatabaseIntegrity(stateDir: string, fixture: StateFixture) {
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
   const databases = [
-    { path: resolveOStateSqlitePath(env), version: AUROTRONE_STATE_SCHEMA_VERSION },
+    { path: resolveAurotroneStateSqlitePath(env), version: AUROTRONE_STATE_SCHEMA_VERSION },
     ...[...new Set(fixture.sessions.map((session) => session.agentId))].map((agentId) => ({
-      path: resolveOAgentSqlitePath({ agentId, env }),
+      path: resolveAurotroneAgentSqlitePath({ agentId, env }),
       version: AUROTRONE_AGENT_SCHEMA_VERSION,
     })),
   ];
@@ -153,7 +152,7 @@ export function createStateStartupCorpusFixture() {
       }
       return lifetime.run(async () => {
         signal.throwIfAborted();
-        const home = lifetime.createTempDir("o-state-corpus-");
+        const home = lifetime.createTempDir("aurotrone-state-corpus-");
         const stateDir = path.join(home, ".aurotrone");
         const scope = createSqliteReadOnlyWorkerScope({ signal, deadlineOwnedByCaller: false });
         const diagnostics = createFixtureDiagnostics("state-startup-corpus");
@@ -299,8 +298,8 @@ export function createStateStartupCorpusFixture() {
                 throwFailures(leaseErrors, "Model inspection and cleanup failed");
               }
               phase("database-close");
-              await lifetime.verifyCleanup(() => closeOAgentDatabasesAsync(stateDir));
-              await lifetime.verifyCleanup(() => closeOStateDatabaseAsync());
+              await lifetime.verifyCleanup(() => closeAurotroneAgentDatabasesAsync(stateDir));
+              await lifetime.verifyCleanup(() => closeAurotroneStateDatabaseAsync());
               phase("database-integrity");
               assertDatabaseIntegrity(stateDir, fixture);
             }
@@ -310,8 +309,8 @@ export function createStateStartupCorpusFixture() {
           errors.push(error);
         }
         for (const [stage, close] of [
-          ["agent-database-close", () => closeOAgentDatabasesAsync(stateDir)],
-          ["state-database-close", () => closeOStateDatabaseAsync()],
+          ["agent-database-close", () => closeAurotroneAgentDatabasesAsync(stateDir)],
+          ["state-database-close", () => closeAurotroneStateDatabaseAsync()],
           ["sqlite-worker-scope-close", () => scope.close()],
         ] as const) {
           diagnostics.stage(stage);

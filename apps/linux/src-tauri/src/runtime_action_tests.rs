@@ -6,7 +6,7 @@ struct Fixture(PathBuf);
 impl Fixture {
     fn new() -> Self {
         let path =
-            std::env::temp_dir().join(format!("o-runtime-action-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("aurotrone-runtime-action-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(path.join("bin")).unwrap();
         fs::set_permissions(&path, fs::Permissions::from_mode(0o700)).unwrap();
         let fixture = Self(fs::canonicalize(path).unwrap());
@@ -18,7 +18,7 @@ impl Fixture {
         )
         .unwrap();
         // A concurrent fork must never inherit a writable descriptor for an executed fixture.
-        symlink(Self::script(), fixture.0.join("bin/o")).unwrap();
+        symlink(Self::script(), fixture.0.join("bin/aurotrone")).unwrap();
         fixture
     }
 
@@ -27,7 +27,7 @@ impl Fixture {
     }
 
     fn canonical_launcher(&self) -> PathBuf {
-        let wrapper = self.0.join("bin/o");
+        let wrapper = self.0.join("bin/aurotrone");
         let node = self.0.join("tools/node/bin/node");
         fs::create_dir_all(node.parent().unwrap()).unwrap();
         symlink(Self::script(), node).unwrap();
@@ -49,8 +49,8 @@ impl Fixture {
         wrapper
     }
 
-    fn cli(&self) -> OCli {
-        OCli::browser_runtime(self.0.clone()).unwrap()
+    fn cli(&self) -> AurotroneCli {
+        AurotroneCli::browser_runtime(self.0.clone()).unwrap()
     }
 
     fn runtime(&self) -> BundledRuntime {
@@ -66,7 +66,7 @@ impl Fixture {
         serde_json::json!({
             "service": {
                 "loaded": true, "targetRole": "target",
-                "command": { "programArguments": ["/operator/node", "/operator/o/dist/index.js", "gateway", "--port", "18789", "--allow-unconfigured"] },
+                "command": { "programArguments": ["/operator/node", "/operator/aurotrone/dist/index.js", "gateway", "--port", "18789", "--allow-unconfigured"] },
                 "runtime": { "status": "running", "pid": 4100 },
                 "runtimeIntent": { "status": "known", "revision": "original-pin", "definition": "original-definition", "stored": false },
                 "revision": "original-service", "definitionMutation": "writable",
@@ -363,7 +363,7 @@ fn fresh_install_does_not_mark_an_existing_launcher_after_health_inspection_fail
 fn fresh_install_preserves_an_independent_launcher_and_its_symlink() {
     for linked in [false, true] {
         let fixture = Fixture::new();
-        let wrapper = fixture.0.join("bin/o");
+        let wrapper = fixture.0.join("bin/aurotrone");
         fs::remove_file(&wrapper).unwrap();
         assert!(Command::new("/bin/cp")
             .arg(Fixture::script())
@@ -434,7 +434,7 @@ fn explicit_action_preserves_the_exact_confirmed_pin_and_definition() {
     let fixture = Fixture::new();
     let cli = fixture.cli();
     let confirmed = inspect(&cli).unwrap();
-    let wrapper = fs::read(fixture.0.join("bin/o")).unwrap();
+    let wrapper = fs::read(fixture.0.join("bin/aurotrone")).unwrap();
     activate(&cli, &fixture.runtime(), &confirmed, &|| true).unwrap();
     assert_eq!(fixture.installs(), 1);
     assert_eq!(
@@ -442,7 +442,7 @@ fn explicit_action_preserves_the_exact_confirmed_pin_and_definition() {
         serde_json::json!({ "revision": "original-pin", "definition": "original-definition" })
     );
     assert_eq!(
-        fs::read(fixture.0.join("bin/o")).unwrap(),
+        fs::read(fixture.0.join("bin/aurotrone")).unwrap(),
         wrapper,
         "an explicit service choice does not replace an operator CLI launcher"
     );
@@ -701,7 +701,7 @@ fn binding_a_fresh_launcher_needs_no_node_backup_or_service_mutation() {
 fn binding_does_not_follow_an_operator_launcher_symlink() {
     let fixture = Fixture::new();
     let cli = fixture.cli();
-    let wrapper = fixture.0.join("bin/o");
+    let wrapper = fixture.0.join("bin/aurotrone");
     let target = fixture.0.join("operator-cli");
     fs::rename(&wrapper, &target).unwrap();
     let original = fs::read(&target).unwrap();
@@ -817,14 +817,14 @@ fn successive_aot_activations_replace_the_jit_launcher_entry() {
         .unwrap()
         .success());
     fs::set_permissions(&old.executable, fs::Permissions::from_mode(0o700)).unwrap();
-    fs::remove_file(fixture.0.join("bin/o")).unwrap();
+    fs::remove_file(fixture.0.join("bin/aurotrone")).unwrap();
     install_launcher(&fixture.0, &old, &entry, Purpose::Gateway).unwrap();
     let cli = fixture.cli();
     fixture.write_state(&fixture.healthy());
     let mut runtime = old.clone();
     runtime.flavor = RuntimeFlavor::Aot;
     let mut previous = old.executable.clone();
-    for name in ["aot-o", "aot-next-o"] {
+    for name in ["aot-aurotrone", "aot-next-aurotrone"] {
         runtime.executable = fixture.0.join(name);
         assert!(Command::new("/bin/cp")
             .arg(Fixture::script())

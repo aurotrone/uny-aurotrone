@@ -5,10 +5,10 @@ import { setTimeout as delay } from "node:timers/promises";
 import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 import { markInboundContextLabel } from "../auto-reply/reply/inbound-context-marker.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
 import { latestRunCacheHitRate, promptCacheHitRate } from "../shared/prompt-cache-hit-rate.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { refreshCostUsageCacheForAgent } from "./session-cost-usage-aggregation.js";
@@ -64,7 +64,7 @@ const logMessage = (role: string, content: unknown, extra: Record<string, unknow
 });
 const tool = (type: string, name: string, id = name) => ({ type, name, id });
 
-const defaultConfig: OConfig = {};
+const defaultConfig: AurotroneConfig = {};
 
 async function refreshSessionCostUsageForTest(sessionFile: string): Promise<void> {
   await refreshCostUsageCacheForAgent({
@@ -85,7 +85,7 @@ function pricingConfig(provider: string, id: string, input: number | Pricing) {
         },
       },
     },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 }
 
 const billed = (input: number, output: number, totalTokens: number, total: number) => ({
@@ -111,7 +111,7 @@ const toolUsage = (name: string, count: number) => ({
   tools: [{ name, count }],
 });
 
-const tempDirs = useSessionStoreTempDirs(afterAll, "o-session-cost-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-cost-");
 let root: string;
 let sessionsDir: string;
 beforeEach(async () => {
@@ -199,7 +199,7 @@ it.each([
     ),
     transcriptEntry("2026-02-06T12:00:02Z", {
       role: "assistant",
-      oDeliveryMirror: { kind: "model-fallback" },
+      aurotroneDeliveryMirror: { kind: "model-fallback" },
     }),
     assistant(
       "2026-02-06T12:00:03Z",
@@ -487,7 +487,7 @@ it("rebuilds obsolete rollups and preserves tool occurrences and untimestamped u
   await refreshSessionCostUsageForTest(sessionFile);
 
   const writeLegacyRollup = () => {
-    openOAgentDatabase({ agentId: "main" }).db.exec(
+    openAurotroneAgentDatabase({ agentId: "main" }).db.exec(
       "UPDATE session_usage_sources SET rollup_facts = NULL",
     );
   };

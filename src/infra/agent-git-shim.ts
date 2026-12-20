@@ -1,5 +1,5 @@
-export const AGENT_GIT_SANDBOX_BIN = "/o/git-tools";
-export const AGENT_GIT_SANDBOX_SCRIPT = "/tmp/o-agent-git/git";
+export const AGENT_GIT_SANDBOX_BIN = "/aurotrone/git-tools";
+export const AGENT_GIT_SANDBOX_SCRIPT = "/tmp/aurotrone-agent-git/git";
 
 export const RESOLVE_AGENT_GIT = `
 remaining=$PATH
@@ -240,7 +240,7 @@ resolve_fetch_path() {
         if [ "$command" = pull ]; then
           fetch_cwd=$("$git" "$@" rev-parse --show-toplevel) || return 1
         else
-          fetch_cwd=$("$git" "$@" -c 'alias.aurotrone-fetch-cwd=!pwd -P' o-fetch-cwd) || return 1
+          fetch_cwd=$("$git" "$@" -c 'alias.aurotrone-fetch-cwd=!pwd -P' aurotrone-fetch-cwd) || return 1
         fi
       fi
       local_path=$fetch_cwd/$url ;;
@@ -262,7 +262,7 @@ query_repository() {
   done
   shift "$tail_count"
   case $query in
-    projection) "$git" "$@" config --bool --get o.projection 2>/dev/null ;;
+    projection) "$git" "$@" config --bool --get aurotrone.projection 2>/dev/null ;;
     pre_commit_hook) "$git" "$@" rev-parse --path-format=absolute --git-path hooks/pre-commit 2>/dev/null ;;
     shared)
       common=$("$git" "$@" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || return 1
@@ -804,7 +804,7 @@ log.follow'*)
 lock_history_blobs() {
   # Serialize across linked worktrees, then inspect the objects under the lock:
   # overlapping callers fetch only the part not already supplied by the leader.
-  lock=$common/o-history-blobs.lock
+  lock=$common/aurotrone-history-blobs.lock
   attempts=0
   until mkdir "$lock" 2>/dev/null; do
     attempts=$((attempts + 1))
@@ -864,7 +864,7 @@ run_history_with_miss_handler() {
   case $history_bin in /*) ;; *) history_bin=$PWD/$history_bin ;; esac
   [ -x "$history_bin/git" ] || return 1
   native_exec_path=$("$git" --exec-path) || return 1
-  history_scratch=$(mktemp -d "\${TMPDIR:-/tmp}/o-history.XXXXXXXX") || return 1
+  history_scratch=$(mktemp -d "\${TMPDIR:-/tmp}/aurotrone-history.XXXXXXXX") || return 1
   case $history_scratch in /*) ;; *) history_scratch=$PWD/$history_scratch ;; esac
   trap 'rm -rf "$history_scratch"' 0
   trap 'exit 1' HUP INT TERM
@@ -957,7 +957,7 @@ handle_history_fetch() {
   exec "$git" "$@"
 }
 case $0 in
-  */o-history.????????/git)
+  */aurotrone-history.????????/git)
     if [ "$0" = "\${GIT_EXEC_PATH:-}/git" ]; then handle_history_fetch "$@"; fi ;;
 esac
 
@@ -1205,7 +1205,7 @@ finish_content_search() {
 prepare_prefetch_helpers() {
   native_exec_path=$("$git" --exec-path) || return 1
   case $native_exec_path in /|*:*) return 1 ;; /*) ;; *) return 1 ;; esac
-  helper_dir=$(command -p mktemp -d "\${TMPDIR:-/tmp}/o-prefetch.XXXXXXXX") || return 1
+  helper_dir=$(command -p mktemp -d "\${TMPDIR:-/tmp}/aurotrone-prefetch.XXXXXXXX") || return 1
   trap 'command -p rm -rf -- "$helper_dir"' 0
   trap 'exit 1' HUP INT TERM
   case $helper_dir in *:*) return 1 ;; /*) ;; *) return 1 ;; esac
@@ -1235,7 +1235,7 @@ check_local_prefetch() {
   exit "$?"
 }
 case $0 in
-  */o-prefetch.????????/git)
+  */aurotrone-prefetch.????????/git)
     if [ "$0" = "\${GIT_EXEC_PATH-}/git" ]; then handle_prefetch_git "$@"; fi ;;
 esac
 if ! is_probe "$@"; then

@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { resolveWhatsAppAccount } from "@aurotrone/whatsapp/api.js";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { readConfigFileSnapshot, resolveAgentWorkspaceDir } from "o/plugin-sdk/health";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { readConfigFileSnapshot, resolveAgentWorkspaceDir } from "aurotrone/plugin-sdk/health";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 import { buildQaGatewayConfig } from "../../qa-gateway-config.js";
 import { readQaScenarioById } from "../../scenario-catalog.js";
@@ -18,9 +18,9 @@ import { config, scenario } from "./scenario.test-support.js";
 
 const audio = (model: string) => ({ provider: "openai", model, capabilities: ["audio" as const] });
 const gateway = { bind: "loopback", gatewayPort: 18789, gatewayToken: "test-token" } as const;
-const account = (cfg: OConfig) => cfg.channels?.whatsapp?.accounts?.sut;
+const account = (cfg: AurotroneConfig) => cfg.channels?.whatsapp?.accounts?.sut;
 it("adds QA capabilities without replacing existing configuration", () => {
-  const base: OConfig = {
+  const base: AurotroneConfig = {
     commands: { ownerAllowFrom: ["telegram:existing-owner"] },
     tools: {
       alsoAllow: ["browser"],
@@ -67,7 +67,7 @@ it("adds QA capabilities without replacing existing configuration", () => {
   });
   expect(cfg.messages?.inbound?.byChannel?.whatsapp).toBe(0);
   expect(cfg.messages?.groupChat?.visibleReplies).toBe("automatic");
-  expect(cfg.messages?.groupChat?.mentionPatterns).toContain("\\boqa\\b");
+  expect(cfg.messages?.groupChat?.mentionPatterns).toContain("\\baurotroneqa\\b");
   expect(cfg.plugins?.allow).toContain("whatsapp");
   expect(base).toEqual(original);
 });
@@ -113,7 +113,7 @@ it("patches effective policy for default and named accounts", () => {
       const cfg = applyQaSuiteGatewayConfigPatches(
         base,
         collectQaSuiteGatewayConfigPatches([definition], accountId),
-      ) as OConfig;
+      ) as AurotroneConfig;
       const effective = resolveWhatsAppAccount({ cfg, accountId });
       expect(effective[key], definition.id + ":" + accountId).toBe(value);
       if (value === "pairing") {
@@ -141,7 +141,7 @@ async function checkBroadcast(roster: "generated" | "explicit", home: string) {
   const snapshot = await readConfigFileSnapshot({ pluginValidation: "core-only", observe: false });
   expect(snapshot.valid, JSON.stringify(snapshot.issues)).toBe(true);
   expect(cfg.agents?.defaults).toMatchObject(original.agents?.defaults ?? {});
-  const placement = (value: OConfig) => [
+  const placement = (value: AurotroneConfig) => [
     resolveAgentRoute({ cfg: value, channel: "whatsapp", accountId: "sut" }).agentId,
     ...Object.keys(original.agents?.entries ?? {}).map((id) => resolveAgentWorkspaceDir(value, id)),
   ];

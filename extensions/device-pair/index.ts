@@ -2,16 +2,16 @@ import { rm } from "node:fs/promises";
 import { isIP } from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import {
   definePluginEntry,
-  type OPluginApi,
+  type AurotronePluginApi,
   type PluginCommandContext,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const loadDevicePairApiModule = createLazyRuntimeModule(() => import("./api.js"));
 
@@ -180,7 +180,7 @@ function isFullAccessMobilePairingUrl(url: string): boolean {
   );
 }
 
-async function resolveMobilePairingGatewayUrl(api: OPluginApi) {
+async function resolveMobilePairingGatewayUrl(api: AurotronePluginApi) {
   const { resolvePairingGatewayUrl, runPluginCommandWithTimeout } = await loadDevicePairApiModule();
   const pluginCfg = (api.pluginConfig ?? {}) as DevicePairPluginConfig;
   const result = await resolvePairingGatewayUrl(api.config, {
@@ -368,7 +368,7 @@ export default definePluginEntry({
   id: "device-pair",
   name: "Device Pair",
   description: "QR/bootstrap pairing helpers for Aurotrone devices",
-  register(api: OPluginApi) {
+  register(api: AurotronePluginApi) {
     api.registerService({
       id: "device-pair-notifier",
       apiVersion: 2,
@@ -525,11 +525,11 @@ export default definePluginEntry({
           if (target && QR_SUPPORTED_CHANNELS.has(channel)) {
             let qrFilePath: string | undefined;
             try {
-              const { resolvePreferredOTmpDir, writeQrPngTempFile } =
+              const { resolvePreferredAurotroneTmpDir, writeQrPngTempFile } =
                 await loadDevicePairApiModule();
               qrFilePath = (
                 await writeQrPngTempFile(setupCode, {
-                  tmpRoot: resolvePreferredOTmpDir(),
+                  tmpRoot: resolvePreferredAurotroneTmpDir(),
                   dirPrefix: "device-pair-qr-",
                   fileName: "pair-qr.png",
                 })
@@ -597,7 +597,7 @@ export default definePluginEntry({
                 }).join("\n"),
               ].join("\n"),
               channelData: {
-                oPairingQr: { setupCode, expiresAtMs: payload.expiresAtMs },
+                aurotronePairingQr: { setupCode, expiresAtMs: payload.expiresAtMs },
               },
               sensitiveMedia: true,
             };

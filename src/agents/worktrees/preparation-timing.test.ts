@@ -2,7 +2,7 @@ import { serialize } from "node:v8";
 import { afterEach, expect, it, vi } from "vitest";
 import { GitCommandTimeoutError } from "../../infra/git-exec.js";
 import * as runner from "../../process/exec-runner.js";
-import { createOStateLeaseAbortError } from "../../state/o-state-lease-error.js";
+import { createAurotroneStateLeaseAbortError } from "../../state/aurotrone-state-lease-error.js";
 import { detectWorktreeFilesystemBackend } from "./filesystem-backend.js";
 import { nativeWorktreeFilesystem } from "./filesystem-native.js";
 import {
@@ -70,7 +70,7 @@ it.each(["original", "lease", "unrelated"] as const)(
     const reported =
       wrapped === "original"
         ? failure
-        : createOStateLeaseAbortError(
+        : createAurotroneStateLeaseAbortError(
             AbortSignal.abort(wrapped === "lease" ? failure : new Error("separate cancellation")),
             "operation",
             "workspace",

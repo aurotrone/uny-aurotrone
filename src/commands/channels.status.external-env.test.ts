@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   makePluginLoaderTempDir,
@@ -45,7 +45,7 @@ it("reports env-only external manifest channels in JSON fallback without full ru
     id: "external-env-channel-plugin",
     channels: ["external-env-channel"],
     packageJson: {
-      name: "@example/o-external-env-channel",
+      name: "@example/aurotrone-external-env-channel",
       version: "1.0.0",
       aurotrone: {
         extensions: ["./index.cjs"],
@@ -61,7 +61,7 @@ it("reports env-only external manifest channels in JSON fallback without full ru
     `require("node:fs").writeFileSync(${JSON.stringify(fullMarker)}, "loaded", "utf-8");`,
     "utf-8",
   );
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: { load: { paths: [pluginDir] }, allow: ["external-env-channel-plugin"] },
   };
   mocks.requireValidConfigFileSnapshot.mockResolvedValue({ path: "/tmp/aurotrone.json", config });

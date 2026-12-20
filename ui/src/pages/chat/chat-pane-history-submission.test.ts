@@ -21,8 +21,8 @@ describe("chat pane history submission reconciliation", () => {
     });
     const peer = {
       ...canonical,
-      __o: {
-        ...canonical["__o"],
+      __aurotrone: {
+        ...canonical["__aurotrone"],
         id: "peer-input",
         seq: 2,
         idempotencyKey: "peer-submission:user",
@@ -50,7 +50,7 @@ describe("chat pane history submission reconciliation", () => {
       });
     }
     const unrelated = state.chatMessages.at(-1);
-    const live = { role: "assistant", content: "Still working", __o: { runId: "live-run" } };
+    const live = { role: "assistant", content: "Still working", __aurotrone: { runId: "live-run" } };
     reduceChatSessionProjection(state, { type: "messagePersisted", message: live });
 
     await pane.loadOlderMessages();

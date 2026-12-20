@@ -8,7 +8,7 @@ import { expect, it } from "vitest";
 import { createQaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import { visitQaSqliteTranscriptEvents } from "../../../../src/plugin-sdk/qa-runtime.js";
 import { POSSIBLE_TOOL_SIDE_EFFECTS_NOTE } from "../../../../src/shared/assistant-error-format.js";
-import { resolveOAgentSqlitePath } from "../../../../src/state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../../../../src/state/aurotrone-agent-db.paths.js";
 import { closeHttpServer } from "../../../helpers/gateway-integration-fixtures.js";
 import { runQaGatewayFixture, stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { listenLoopback, sendChat } from "./gateway-recovery.test-support.js";
@@ -198,7 +198,7 @@ it.each([false, true])(
         expect(messageText(refusals[0]?.content)).toBe(refusalNotice);
         expect(refusals[0]).toMatchObject({
           display: true,
-          oRunError: { runId: started.runId, summary: refusalNotice },
+          aurotroneRunError: { runId: started.runId, summary: refusalNotice },
         });
         expect(refusals[0]).not.toHaveProperty("details.error");
         expect(JSON.stringify({ terminal, history })).not.toContain(REFUSAL_EXPLANATION);
@@ -207,7 +207,7 @@ it.each([false, true])(
         await gateway.stop({
           beforeTempCleanup: () =>
             visitQaSqliteTranscriptEvents(
-              resolveOAgentSqlitePath({ agentId: "qa", env: gateway.runtimeEnv }),
+              resolveAurotroneAgentSqlitePath({ agentId: "qa", env: gateway.runtimeEnv }),
               (eventJson) => {
                 const entry: unknown = JSON.parse(eventJson);
                 if (isRecord(entry) && entry.customType === "run-failed-before-reply") {

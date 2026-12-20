@@ -5,7 +5,7 @@ import type { PluginStateNativeBindingCodec } from "../../../plugin-state/plugin
 import { capturePluginStateNativeBindingStore } from "../../../plugin-state/plugin-state-store.native-binding.js";
 import { validateKey } from "../../../plugin-state/plugin-state-store.validation.js";
 import { warnPluginSdkDeprecation } from "../../../plugins/sdk-deprecation.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
 import type { AgentHarnessSessionDeletionMutation } from "../types.js";
 import {
   createNativeSessionBindingLeases,
@@ -134,7 +134,7 @@ function createNativeSessionBindingLifecycleOwner<TRecord extends NativeSessionB
         : undefined;
     const workerSource =
       workerCodec && store
-        ? captureOStateWorkerContext({ env: store.options.env })
+        ? captureAurotroneStateWorkerContext({ env: store.options.env })
         : undefined;
     const codecOwner = workerCodec
       ? resolveRuntimeFacadeModuleLocation({

@@ -18,14 +18,14 @@ import {
   settleTurnObjectScope,
 } from "../../infra/turn-object-census.js";
 import { freezeTrustedJsonSnapshot } from "../../shared/immutable-data.js";
-import type { OAgentDatabaseOptions } from "../../state/o-agent-db-contract.js";
-import type { AgentDatabaseRequestExecutionSource } from "../../state/o-agent-execution-admission-contract.js";
+import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
+import type { AgentDatabaseRequestExecutionSource } from "../../state/aurotrone-agent-execution-admission-contract.js";
 import type {
   AgentDatabaseExecutionFileIdentity,
   AgentDatabaseExecutionScope,
-  OAgentDatabaseExecution,
-} from "../../state/o-agent-execution-contract.js";
-import { runOAgentWorkerWrite } from "../../state/o-agent-write-admission.js";
+  AurotroneAgentDatabaseExecution,
+} from "../../state/aurotrone-agent-execution-contract.js";
+import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
 import { retainSessionEntryWorkerPublication } from "./session-accessor.sqlite-entry-cache.js";
 import type { SessionEntryReplacementPublication } from "./session-accessor.sqlite-entry-cache.types.js";
 import {
@@ -71,10 +71,10 @@ type SessionEntryPatchResult = {
 };
 
 export async function patchSessionEntryInWorker(params: {
-  database: OAgentDatabaseOptions & { path: string };
+  database: AurotroneAgentDatabaseOptions & { path: string };
   databaseIdentity?: string;
   expectedCreationIdentity?: DatabasePathIdentity;
-  retainedExecution?: OAgentDatabaseExecution;
+  retainedExecution?: AurotroneAgentDatabaseExecution;
   agentId: string;
   selection: SessionEntryPatchSelection;
   assertCurrent: () => void;
@@ -206,7 +206,7 @@ export async function patchSessionEntryInWorker(params: {
             params.assertCurrent();
             params.guard?.assertCurrent?.();
             source?.assertCurrent();
-            const snapshot = await runOAgentWorkerWrite(params.database, async () => {
+            const snapshot = await runAurotroneAgentWorkerWrite(params.database, async () => {
               const generation = execution.capturePreparedGenerationClaim();
               const selection = params.selection;
               const sessionKey =
@@ -388,7 +388,7 @@ export async function runSessionEntryWorkerOperation<
 >(params: {
   workspaceEvidence?: AgentDatabaseRequestExecutionSource["workspaceEvidence"];
   readCustody?: AgentDatabaseRequestExecutionSource["readCustody"];
-  database: OAgentDatabaseOptions & { path: string };
+  database: AurotroneAgentDatabaseOptions & { path: string };
   databaseIdentity?: string;
   expectedCreationIdentity?: DatabasePathIdentity;
   agentId: string;
@@ -398,7 +398,7 @@ export async function runSessionEntryWorkerOperation<
   decodeCandidate?: (candidate: Candidate) => void;
   releaseSource?: () => void | Promise<void>;
   candidateKind: Candidate["kind"];
-  retainedExecution?: OAgentDatabaseExecution;
+  retainedExecution?: AurotroneAgentDatabaseExecution;
   prepareWorker?: SessionEntryWorkerPreparation;
   nativeSettlement?: {
     readonly failure?: unknown;

@@ -47,7 +47,7 @@ export function verifyHistoricalPairedDeviceToken(
     !entry.issuer &&
     params.requiredSharedGatewaySessionGeneration !== undefined &&
     (device.clientMode?.trim().toLowerCase() === "webchat" ||
-      ["o-control-ui", "webchat-ui"].includes(device.clientId?.trim().toLowerCase() ?? ""))
+      ["aurotrone-control-ui", "webchat-ui"].includes(device.clientId?.trim().toLowerCase() ?? ""))
   ) {
     return { ok: false, reason: "legacy-browser-token" };
   }

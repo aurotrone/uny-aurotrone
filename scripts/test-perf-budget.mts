@@ -67,7 +67,7 @@ function main() {
   const startedAt = process.hrtime.bigint();
   const report = runVitestJsonReport({
     config: opts.config,
-    prefix: "o-vitest-perf",
+    prefix: "aurotrone-vitest-perf",
   });
   const elapsedMs = Number.parseFloat(String(process.hrtime.bigint() - startedAt)) / 1_000_000;
 

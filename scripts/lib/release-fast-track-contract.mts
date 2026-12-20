@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { validateNpmPublishBoundary } from "../o-npm-extended-stable-release.mjs";
+import { validateNpmPublishBoundary } from "../aurotrone-npm-extended-stable-release.mjs";
 import { assertCompleteReleaseRange } from "./release-git-history.mjs";
 import { classifyReleaseTrain, parseReleaseVersion } from "./release-version.mjs";
 

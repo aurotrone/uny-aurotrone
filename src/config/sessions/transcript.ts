@@ -21,10 +21,10 @@ import {
   AUROTRONE_DELIVERY_MIRROR_MODEL,
   AUROTRONE_TRANSCRIPT_ARTIFACT_API,
   AUROTRONE_TRANSCRIPT_ARTIFACT_PROVIDER,
-  isTranscriptOnlyOAssistantMessage,
-} from "../../shared/transcript-only-o-assistant.js";
+  isTranscriptOnlyAurotroneAssistantMessage,
+} from "../../shared/transcript-only-aurotrone-assistant.js";
 import { rethrowIncognitoSessionError } from "../../state/incognito-session-error.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { parseSqliteSessionFileMarker } from "./legacy-sqlite-marker.js";
 import { resolveDefaultSessionStorePath, resolveSessionStorePathCore } from "./paths.js";
 import {
@@ -152,7 +152,7 @@ function parseAssistantTranscriptText(line: string): LatestAssistantTranscriptTe
     id?: unknown;
     message?: unknown;
   };
-  if (isTranscriptOnlyOAssistantMessage(message)) {
+  if (isTranscriptOnlyAurotroneAssistantMessage(message)) {
     return undefined;
   }
   return projectAssistantTranscriptText(message, id);
@@ -281,7 +281,7 @@ type SessionTranscriptAssistantAppendOptions = {
   runId?: string;
   storePath?: string;
   updateMode?: SessionTranscriptUpdateMode;
-  config?: OConfig;
+  config?: AurotroneConfig;
   beforeMessageWrite?: AssistantBeforeMessageWrite;
   assertCurrent?: () => void;
   onMessageCommitted?: SessionTranscriptTurnPersistOptions["onMessageCommitted"];
@@ -323,7 +323,7 @@ export async function appendAssistantMessageToSessionTranscript(
     expectedWriterRunId: params.expectedWriterRunId || undefined,
     message: {
       ...recordAssistantManagedMediaUrls(
-        { role: "assistant" as const, oDelivery: { mediaUrls: [] } },
+        { role: "assistant" as const, aurotroneDelivery: { mediaUrls: [] } },
         params.mediaUrls,
       ),
       content,
@@ -335,7 +335,7 @@ export async function appendAssistantMessageToSessionTranscript(
       stopReason: "stop" as const,
       timestamp: Date.now(),
       ...(!params.command && params.deliveryMirror
-        ? { oDeliveryMirror: params.deliveryMirror }
+        ? { aurotroneDeliveryMirror: params.deliveryMirror }
         : {}),
     },
   });
@@ -461,9 +461,9 @@ async function appendExactAssistantMessageWithSource(
     ...(params.contextFreeCommand
       ? {
           excludeFromContext: true,
-          __o: {
+          __aurotrone: {
             ...asOptionalRecord(
-              "__o" in params.message ? params.message["__o"] : undefined,
+              "__aurotrone" in params.message ? params.message["__aurotrone"] : undefined,
             ),
             contextFreeCommand: true,
           },
@@ -531,7 +531,7 @@ async function appendExactAssistantMessageWithSource(
                 timestamp: Date.now(),
                 idempotencyKey: params.command.idempotencyKey,
                 ...(params.contextFreeCommand
-                  ? { excludeFromContext: true, __o: { contextFreeCommand: true } }
+                  ? { excludeFromContext: true, __aurotrone: { contextFreeCommand: true } }
                   : {}),
               },
               idempotencyLookup: "scan" as const,

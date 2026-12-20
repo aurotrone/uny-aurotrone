@@ -1,5 +1,5 @@
-import { createRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
-import { withEnv, withEnvAsync } from "o/plugin-sdk/test-env";
+import { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { withEnv, withEnvAsync } from "aurotrone/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const verificationMocks = vi.hoisted(() => ({ bootstrapMatrixVerification: vi.fn() }));

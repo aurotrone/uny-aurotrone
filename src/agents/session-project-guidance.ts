@@ -2,7 +2,7 @@ import { resolveCanonicalMainSessionKey } from "../config/sessions/main-session-
 import { canonicalizeMainSessionAlias } from "../config/sessions/main-session.js";
 import { isUnboundProjectSession } from "../config/sessions/session-project-eligibility.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { normalizeSessionKeyPreservingOpaquePeerIds } from "../sessions/session-key-utils.js";
 import { resolveUserPath } from "../utils.js";
@@ -10,7 +10,7 @@ import type { AdmittedRunOperatorAuthority } from "./admitted-run-operator-autho
 import { resolveAgentWorkspaceDir } from "./agent-scope.js";
 
 export function isHomeProjectSession(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   sessionKey: string,
 ): boolean {
@@ -29,7 +29,7 @@ export function isHomeProjectSession(
 }
 
 export function isSessionProjectMoveEligible(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   agentId: string,
   entry: Partial<InternalSessionEntry> | null | undefined,
   workingDirectory: string,
@@ -46,7 +46,7 @@ export function isSessionProjectMoveEligible(
 
 export function sessionProjectGuidanceSource(params: {
   workspaceDir: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   sessionKey?: string;
   entry?: InternalSessionEntry;

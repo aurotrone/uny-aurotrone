@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { inspectGoogleChatAccount, resolveGoogleChatAccount } from "./accounts.js";
 import { googlechatMessageActions } from "./message-tool-api.js";
@@ -9,7 +9,7 @@ const unresolvedRef = {
   id: "AUROTRONE_TEST_MISSING_GOOGLE_CHAT_SERVICE_ACCOUNT",
 } as const;
 
-function buildTwoAccountConfig(): OConfig {
+function buildTwoAccountConfig(): AurotroneConfig {
   return {
     channels: {
       googlechat: {
@@ -22,7 +22,7 @@ function buildTwoAccountConfig(): OConfig {
         },
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 describe("Google Chat message-tool SecretRef inspection", () => {
@@ -46,7 +46,7 @@ describe("Google Chat message-tool SecretRef inspection", () => {
       '{"client_email":"fallback@example.iam.gserviceaccount.com","private_key":"fallback"}',
     );
     const account = inspectGoogleChatAccount({
-      cfg: { channels: { googlechat: { serviceAccount: unresolvedRef } } } as OConfig,
+      cfg: { channels: { googlechat: { serviceAccount: unresolvedRef } } } as AurotroneConfig,
     });
     expect(account).toMatchObject({
       credentialSource: "none",

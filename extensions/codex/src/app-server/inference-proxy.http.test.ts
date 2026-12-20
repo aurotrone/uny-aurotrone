@@ -11,9 +11,9 @@ import { createServer } from "node:https";
 import { Socket } from "node:net";
 import { buffer as readBody } from "node:stream/consumers";
 import { zstdCompressSync, zstdDecompressSync } from "node:zlib";
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { PROXY_FIXTURE_CERTIFICATE, PROXY_FIXTURE_KEY } from "o/plugin-sdk/test-env";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { PROXY_FIXTURE_CERTIFICATE, PROXY_FIXTURE_KEY } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CODEX_INFERENCE_GENERATION_KEY } from "./inference-context.js";
 import { createCodexInferenceModelBinding } from "./inference-dispatch.js";
@@ -28,8 +28,8 @@ import { isJsonObject } from "./protocol.js";
 import { CODEX_APP_SERVER_VERSION } from "./version.js";
 
 const transport = vi.hoisted(() => ({ origin: "" }));
-vi.mock("o/plugin-sdk/ssrf-runtime", async (original) => {
-  const actual = await original<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (original) => {
+  const actual = await original<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     fetchWithSsrFGuard: (params: Parameters<typeof actual.fetchWithSsrFGuard>[0]) => {

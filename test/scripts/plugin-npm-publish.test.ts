@@ -16,7 +16,7 @@ function publish(args: string[], env: NodeJS.ProcessEnv = {}) {
 }
 
 function makePackage(version: string) {
-  const root = tempDirs.make("o-plugin-publish-test-");
+  const root = tempDirs.make("aurotrone-plugin-publish-test-");
   const packageDir = join(root, "plugin");
   const binDir = join(root, "bin");
   mkdirSync(binDir, { recursive: true });

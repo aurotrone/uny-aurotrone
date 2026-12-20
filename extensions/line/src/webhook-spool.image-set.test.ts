@@ -1,5 +1,5 @@
 import type { webhook } from "@line/bot-sdk";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { describe, expect, it, vi } from "vitest";
 import * as imageSetIngress from "./inbound-image-set.js";
 import { createLineWebhookSpool } from "./webhook-spool.js";

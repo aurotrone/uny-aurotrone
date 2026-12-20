@@ -108,7 +108,7 @@ describe("runReplyAgent stranded message_tool_only finals (#85714)", () => {
     onObservedReplyDelivery?: () => Promise<void> | void;
     onReplyOperationOwned?: (operation: ReplyOperation) => boolean | void;
   }) {
-    const tmp = tempDirs.make("o-stranded-");
+    const tmp = tempDirs.make("aurotrone-stranded-");
     const storePath = path.join(tmp, "sessions.json");
     const sessionKey = "stranded";
     const sessionEntry = {

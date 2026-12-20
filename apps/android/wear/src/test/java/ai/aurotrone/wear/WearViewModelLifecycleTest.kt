@@ -1,10 +1,10 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
-import ai.o.wear.shared.WearEventType
-import ai.o.wear.shared.WearProxyCapability
-import ai.o.wear.shared.WearRealtimeTalkCodec
-import ai.o.wear.shared.WearRealtimeTalkSnapshot
-import ai.o.wear.shared.WearRealtimeTalkStatus
+import ai.aurotrone.wear.shared.WearEventType
+import ai.aurotrone.wear.shared.WearProxyCapability
+import ai.aurotrone.wear.shared.WearRealtimeTalkCodec
+import ai.aurotrone.wear.shared.WearRealtimeTalkSnapshot
+import ai.aurotrone.wear.shared.WearRealtimeTalkStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

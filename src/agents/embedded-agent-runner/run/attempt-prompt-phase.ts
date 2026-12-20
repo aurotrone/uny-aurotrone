@@ -23,7 +23,7 @@ import {
   persistSessionSystemPrompt,
 } from "../session-prompt-state.js";
 import { resolveEmbeddedAgentApiKey } from "../stream-resolution.js";
-import { createAbortableError, isOAbortableWrapper } from "./abortable.js";
+import { createAbortableError, isAurotroneAbortableWrapper } from "./abortable.js";
 import type { EmbeddedAttemptExecutionPhaseInput } from "./attempt-execution-types.js";
 import {
   prepareEmbeddedAttemptPromptAssembly,
@@ -633,7 +633,7 @@ export async function runEmbeddedAttemptPromptPhase(
       promptErrorOutcome.promptFailure &&
       !(
         projectAgentRunAttemptTerminal(input.state.terminal).timedOutByRunBudget &&
-        isOAbortableWrapper(promptErrorOutcome.promptFailure.error) &&
+        isAurotroneAbortableWrapper(promptErrorOutcome.promptFailure.error) &&
         promptErrorOutcome.promptFailure.error instanceof Error &&
         promptErrorOutcome.promptFailure.error.cause === runAbortController.signal.reason
       )

@@ -12,7 +12,7 @@ import type { GatewayServiceCommandConfig } from "../daemon/service-types.js";
 import * as containerEnvironment from "../infra/container-environment.js";
 import { acquireGatewayLock } from "../infra/gateway-lock.js";
 import * as processArgv from "../infra/gateway-process-argv.js";
-import type { inspectOtherOProcesses } from "../infra/o-process-census.js";
+import type { inspectOtherAurotroneProcesses } from "../infra/aurotrone-process-census.js";
 import {
   resolvePackageActivationAnchor,
   resolvePackageActivationJournalPath,
@@ -27,19 +27,19 @@ import {
 const mocks = vi.hoisted(() => ({
   note: vi.fn(),
   packageRoots: vi.fn<() => string[]>(),
-  census: vi.fn<typeof inspectOtherOProcesses>(),
+  census: vi.fn<typeof inspectOtherAurotroneProcesses>(),
   serviceCommand: vi.fn<() => Promise<GatewayServiceCommandConfig | null>>(),
 }));
 vi.mock("../../packages/terminal-core/src/note.js", () => ({ note: mocks.note }));
 vi.mock("../daemon/service.js", () => ({
   resolveGatewayService: () => ({ readCommand: mocks.serviceCommand }),
 }));
-vi.mock("../infra/o-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/o-root.js")>()),
-  resolveOPackageRootsSync: mocks.packageRoots,
+vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRootsSync: mocks.packageRoots,
 }));
-vi.mock("../infra/o-process-census.js", () => ({
-  inspectOtherOProcesses: mocks.census,
+vi.mock("../infra/aurotrone-process-census.js", () => ({
+  inspectOtherAurotroneProcesses: mocks.census,
 }));
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
@@ -69,10 +69,10 @@ function projection(suffix: string, root = parent): string {
   return createDoctorRuntimeProjection(root, packageRoot, suffix);
 }
 
-const shippedRetainedRoot = () => path.join(parent, "pnpm/global/5/previous/node_modules/o");
+const shippedRetainedRoot = () => path.join(parent, "pnpm/global/5/previous/node_modules/aurotrone");
 
 function shippedRuntime(suffix: string): string {
-  const directory = path.join(parent, `o-update-runtime-${suffix}`);
+  const directory = path.join(parent, `aurotrone-update-runtime-${suffix}`);
   const retainedRoot = shippedRetainedRoot();
   const projected = projectedPath(directory, retainedRoot);
   fs.mkdirSync(path.join(projected, "dist"), { recursive: true });
@@ -153,7 +153,7 @@ it.each(["checkout", "command TMPDIR", "managed TEMP", "service unavailable", "m
     } else if (source === "missing manifest") {
       fs.unlinkSync(path.join(packageRoot, "package.json"));
     }
-    const manifest = path.join(packageRoot, "extensions/discord/o.plugin.json");
+    const manifest = path.join(packageRoot, "extensions/discord/aurotrone.plugin.json");
     const retainedManifest = projectedPath(abandoned, manifest);
     fs.mkdirSync(path.dirname(manifest), { recursive: true });
     fs.mkdirSync(path.dirname(retainedManifest), { recursive: true });
@@ -215,15 +215,15 @@ it.each(["system helper", "foreign Node runtime"])(
     const foreignPid = process.pid + 1;
     const portalPid = process.pid + 2;
     const holderPid = process.pid + 3;
-    const actual = await vi.importActual<typeof import("../infra/o-process-census.js")>(
-      "../infra/o-process-census.js",
+    const actual = await vi.importActual<typeof import("../infra/aurotrone-process-census.js")>(
+      "../infra/aurotrone-process-census.js",
     );
-    mocks.census.mockImplementation(actual.inspectOtherOProcesses);
+    mocks.census.mockImplementation(actual.inspectOtherAurotroneProcesses);
     mockProcessPlatform("linux");
     vi.spyOn(containerEnvironment, "isContainerEnvironment").mockReturnValue(false);
     vi.spyOn(processGroups, "readProcessGroupMembers").mockImplementation(function* () {
       for (const [pid, argv] of [
-        [process.pid, ["o-doctor"]],
+        [process.pid, ["aurotrone-doctor"]],
         [
           foreignPid,
           helper === "foreign Node runtime"
@@ -269,22 +269,22 @@ it.each(["system helper", "foreign Node runtime"])(
 );
 
 it.each([
-  ["Gateway", "current", ["o-gateway"], true],
+  ["Gateway", "current", ["aurotrone-gateway"], true],
   ["title-erased CLI that may be its updater", "current", ["aurotrone"], false],
-  ["Gateway", "shipped", ["o-gateway"], true],
+  ["Gateway", "shipped", ["aurotrone-gateway"], true],
   ["title-erased CLI that may be its updater", "shipped", ["aurotrone"], false],
 ] as const)("Doctor with a live %s (%s runtime)", async (_name, kind, argv, reclaimed) => {
   const runtime = kind === "current" ? projection("Gate01") : shippedRuntime("Gate02");
   const holderPid = process.pid + 1;
-  const actual = await vi.importActual<typeof import("../infra/o-process-census.js")>(
-    "../infra/o-process-census.js",
+  const actual = await vi.importActual<typeof import("../infra/aurotrone-process-census.js")>(
+    "../infra/aurotrone-process-census.js",
   );
-  mocks.census.mockImplementation(actual.inspectOtherOProcesses);
+  mocks.census.mockImplementation(actual.inspectOtherAurotroneProcesses);
   mockProcessPlatform("linux");
   vi.spyOn(containerEnvironment, "isContainerEnvironment").mockReturnValue(false);
   vi.spyOn(processGroups, "readProcessGroupMembers").mockImplementation(function* () {
     for (const [pid, command] of [
-      [process.pid, ["o-doctor"]],
+      [process.pid, ["aurotrone-doctor"]],
       [holderPid, argv],
     ] as const) {
       yield { pid, pgid: process.pid, state: "S", command: { ppid: 0, argv: [...command] } };
@@ -304,7 +304,7 @@ it.each([
 });
 
 it("Doctor reclaims an npm-prefix runtime and releases its activation journal hardlink", async () => {
-  const installed = path.join(parent, "prefix/lib/node_modules/o");
+  const installed = path.join(parent, "prefix/lib/node_modules/aurotrone");
   fs.mkdirSync(path.dirname(installed), { recursive: true });
   fs.renameSync(packageRoot, installed);
   packageRoot = installed;
@@ -353,10 +353,10 @@ it.each([
 );
 
 it("Doctor preserves unmarked directories and symbolic-link targets", async () => {
-  const foreign = path.join(parent, "o-update-runtime-Odd001");
+  const foreign = path.join(parent, "aurotrone-update-runtime-Odd001");
   fs.mkdirSync(foreign);
   fs.writeFileSync(path.join(foreign, "operator-data"), "preserve");
-  const link = path.join(parent, "o-update-runtime-Link01");
+  const link = path.join(parent, "aurotrone-update-runtime-Link01");
   fs.symlinkSync(packageRoot, link, process.platform === "win32" ? "junction" : "dir");
   await expect(decidePending()).resolves.toBe("none");
   const output = await runDoctor(true);
@@ -452,13 +452,13 @@ it.each(["abandoned", "symlink", "bounded"])(
   "Doctor recognizes a legacy pnpm projection after the installed version changes (%s)",
   async (condition) => {
     const store = path.join(parent, "node_modules/.pnpm");
-    const oldRoot = path.join(store, "o@2026.9.5/node_modules/o");
+    const oldRoot = path.join(store, "aurotrone@2026.9.5/node_modules/aurotrone");
     fs.mkdirSync(path.dirname(oldRoot), { recursive: true });
     fs.renameSync(packageRoot, oldRoot);
     packageRoot = oldRoot;
     const directory = projection("Pnpm01");
     fs.rmSync(oldRoot, { recursive: true });
-    packageRoot = path.join(store, "o@2026.9.7/node_modules/o");
+    packageRoot = path.join(store, "aurotrone@2026.9.7/node_modules/aurotrone");
     fs.mkdirSync(packageRoot, { recursive: true });
     fs.writeFileSync(path.join(packageRoot, "package.json"), '{"name":"aurotrone"}');
     mocks.packageRoots.mockReturnValue([packageRoot]);
@@ -470,7 +470,7 @@ it.each(["abandoned", "symlink", "bounded"])(
     }
     if (condition === "bounded") {
       const projectedStore = projectedPath(directory, store);
-      fs.rmSync(path.join(projectedStore, "o@2026.9.5"), { recursive: true });
+      fs.rmSync(path.join(projectedStore, "aurotrone@2026.9.5"), { recursive: true });
       fs.mkdirSync(path.join(projectedStore, "unrelated-dependency"));
       const [entry] = fs.readdirSync(projectedStore, { withFileTypes: true });
       if (!entry) {

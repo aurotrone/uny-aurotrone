@@ -1,6 +1,6 @@
 import { cp, writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { FeatureClient } from "o/plugin-sdk/feature-contract";
+import type { FeatureClient } from "aurotrone/plugin-sdk/feature-contract";
 import { Check } from "typebox/value";
 import { expect, it } from "vitest";
 import { contract } from "./contract.js";

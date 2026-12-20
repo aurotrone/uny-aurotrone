@@ -48,7 +48,7 @@ let stateDir: string;
 let input: PluginDoctorMigrationResourceCollectionParams;
 let fixtureMigration: PluginDoctorStateMigration;
 beforeEach(() => {
-  stateDir = makeTrackedTempDir("o-migration-resource-warning", tempDirs);
+  stateDir = makeTrackedTempDir("aurotrone-migration-resource-warning", tempDirs);
   input = {
     config: {},
     env: { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_HOME: stateDir },
@@ -130,7 +130,7 @@ it.each(["absent", "default", "configured"] as const)(
   "declares Codex sidecars and Voice Call SQLite recovery resources for %s state",
   async (layout) => {
     const store = path.join(stateDir, layout === "configured" ? "custom-calls" : "voice-calls");
-    const database = path.join(store, "state", "o.sqlite");
+    const database = path.join(store, "state", "aurotrone.sqlite");
     const sessions = path.join(stateDir, "agents", "main", "sessions");
     const sidecar = path.join(sessions, "session.jsonl.codex-app-server.json");
     const sharedSidecar = path.join(stateDir, "sessions", "old.jsonl.codex-app-server.json");
@@ -147,7 +147,7 @@ it.each(["absent", "default", "configured"] as const)(
       }
     }
     const expected = [
-      { path: path.join(stateDir, "state", "o.sqlite"), kind: "sqlite" },
+      { path: path.join(stateDir, "state", "aurotrone.sqlite"), kind: "sqlite" },
       ...(layout === "absent"
         ? []
         : [
@@ -257,7 +257,7 @@ it.each(["undeclared", "declared", "malformed"] as const)(
     const pluginRoot = path.join(stateDir, "plugin");
     const resourcePath = path.join(stateDir, "private.sqlite");
     writeDoctorFiles(pluginRoot, {
-      "o.plugin.json": {
+      "aurotrone.plugin.json": {
         id: pluginId,
         configSchema: {},
         doctorContract: { stateMigrations: true },

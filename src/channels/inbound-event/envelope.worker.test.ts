@@ -2,16 +2,16 @@ import { existsSync } from "node:fs";
 import { expect, it } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { writeSessionEntry } from "../../config/sessions/session-accessor.sqlite-entry-store.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { readSessionUpdatedAtAsync } from "../../plugin-sdk/session-store-runtime.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createChannelInboundEnvelopeBuilderAsync } from "./envelope.js";
 
 it("prepares fresh envelope timestamps without caller-thread SQL or creating missing stores", async () => {
-  await withOTestState({ label: "channel-envelope-worker" }, async (state) => {
+  await withAurotroneTestState({ label: "channel-envelope-worker" }, async (state) => {
     const sessionKey = "agent:main:envelope-timestamp";
-    const storePath = state.statePath("timestamp", "o-agent.sqlite");
+    const storePath = state.statePath("timestamp", "aurotrone-agent.sqlite");
     const scope = { storePath, sessionKey, agentId: "main", env: state.env };
     const missingSql = observeHostDataSql();
     try {
@@ -22,13 +22,13 @@ it("prepares fresh envelope timestamps without caller-thread SQL or creating mis
       missingSql.restore();
     }
 
-    const database = openOAgentDatabase({
+    const database = openAurotroneAgentDatabase({
       agentId: "main",
       path: storePath,
       env: state.env,
     });
     writeSessionEntry(database, sessionKey, { sessionId: "timestamp-session", updatedAt: 60_000 });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { userTimezone: "UTC" } },
       session: { store: storePath },
     };

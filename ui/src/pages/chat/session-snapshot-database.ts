@@ -9,7 +9,7 @@ import {
   type SnapshotInvalidation,
 } from "./session-snapshot-invalidation-events.ts";
 
-const CHAT_SNAPSHOT_DB_NAME = "o-chat-snapshots";
+const CHAT_SNAPSHOT_DB_NAME = "aurotrone-chat-snapshots";
 export const CHAT_SNAPSHOT_STORE_NAME = "snapshots";
 export const CHAT_SNAPSHOT_METADATA_STORE_NAME = "snapshotMetadata";
 export const SIDEBAR_SNAPSHOT_STORE_NAME = "sidebarSnapshots";
@@ -61,7 +61,7 @@ function openIndexedDb(factory: IDBFactory): Promise<IDBDatabase> {
       }
       try {
         listen(
-          factory.deleteDatabase("o-session-roster"),
+          factory.deleteDatabase("aurotrone-session-roster"),
           "error",
           (error) => error.preventDefault(),
           { once: true },

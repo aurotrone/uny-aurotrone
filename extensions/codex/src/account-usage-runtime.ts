@@ -1,13 +1,13 @@
 import { isDeepStrictEqual } from "node:util";
-import { listAgentIds, resolveAgentDir } from "o/plugin-sdk/agent-scope-runtime";
-import { ErrorCodes, errorShape } from "o/plugin-sdk/gateway-runtime";
-import type { GatewayRequestHandlerOptions } from "o/plugin-sdk/gateway-runtime";
-import type { AuthProfileStore } from "o/plugin-sdk/provider-auth";
+import { listAgentIds, resolveAgentDir } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import { ErrorCodes, errorShape } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { AuthProfileStore } from "aurotrone/plugin-sdk/provider-auth";
 import {
   isUserModelAuthProfileId,
   withAuthProfileStoreAtEffect,
   withPersonalAuthProfileStore,
-} from "o/plugin-sdk/provider-auth-runtime";
+} from "aurotrone/plugin-sdk/provider-auth-runtime";
 import { z } from "zod";
 import { readCodexPluginConfig, resolveCodexAppServerRuntimeOptions } from "./app-server/config.js";
 import { isCodexAppServerProxyLaunch } from "./app-server/launch-args.js";

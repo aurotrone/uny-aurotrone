@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createTestRuntime } from "../commands/test-runtime-config-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { CORE_HEALTH_CHECKS } from "./doctor-core-checks.js";
 
 const CHECK_ID = "core/doctor/legacy-output-cap";
@@ -11,7 +11,7 @@ async function detect(providers: Record<string, unknown>) {
     throw new Error("missing registered legacy output cap check");
   }
   expect(typeof check.repair).toBe("undefined");
-  const cfg = { models: { providers } } as unknown as OConfig;
+  const cfg = { models: { providers } } as unknown as AurotroneConfig;
   const before = structuredClone(cfg);
   const findings = await check.detect({ mode: "lint", runtime: createTestRuntime(), cfg });
   expect(cfg).toEqual(before);

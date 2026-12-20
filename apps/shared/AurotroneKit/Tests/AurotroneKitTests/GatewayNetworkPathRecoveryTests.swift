@@ -1,7 +1,7 @@
 import Foundation
 import Synchronization
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 #if DEBUG
 private final class PathRecoveryEvents<Value: Sendable>: Sendable {
@@ -244,7 +244,7 @@ private func withPathRecoveryFixture(
         connectSnapshotAdmissionHandler: { _, generation in await onAdmission?(generation) },
         connectOptions: GatewayConnectOptions(
             role: "node", scopes: [], caps: [], commands: [], permissions: [:],
-            clientId: "o-ios-test", clientMode: "node", clientDisplayName: "iOS Test",
+            clientId: "aurotrone-ios-test", clientMode: "node", clientDisplayName: "iOS Test",
             includeDeviceIdentity: false,
             allowStoredDeviceAuth: false),
         disconnectHandler: disconnectHandler,
@@ -640,7 +640,7 @@ struct GatewayNetworkPathRecoveryTests {
                 caps: [],
                 commands: [],
                 permissions: [:],
-                clientId: "o-ios-test",
+                clientId: "aurotrone-ios-test",
                 clientMode: "ui",
                 clientDisplayName: "iOS Test"),
             networkPathUpdates: nil)

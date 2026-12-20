@@ -10,11 +10,11 @@ import { runSqliteReadOperationSync } from "../../infra/sqlite-schema-facts.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
 import { isCronRunSessionKey } from "../../sessions/session-key-utils.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
-import { isIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { isIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { isInternalSessionEffectsKey } from "./internal-session-key.js";
 import type { SessionEntrySummary } from "./session-accessor.sqlite-contract.js";
 import { loadSessionEntrySnapshot } from "./session-accessor.sqlite-entry-cache-projection.js";
@@ -39,13 +39,13 @@ import { assertCapturedSessionEntryReadSource } from "./session-entry-read-sourc
 import { resolveDeliveryProvenCanonicalSessionKey } from "./store-entry.js";
 
 function captureListingSource(
-  database: Pick<OAgentDatabase, "agentId" | "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">,
   scope: SessionEntryListScope,
 ) {
   if (!scope.captureSource) {
     return;
   }
-  const physical = readOAgentDatabaseIdentity(database);
+  const physical = readAurotroneAgentDatabaseIdentity(database);
   const source = {
     agentId: database.agentId,
     path: database.path,
@@ -69,7 +69,7 @@ export function listSessionEntriesReadOnly(
   } = {},
 ): SessionEntrySummary[] {
   const resolved = resolveSqliteScope({ ...scope, sessionKey: "" });
-  const result = withOAgentDatabaseReadOnly((database) => {
+  const result = withAurotroneAgentDatabaseReadOnly((database) => {
     const read = () => listSqliteSessionEntriesFromDatabase(database, resolved, scope, options);
     return options.continuation
       ? readWithCanonicalSessionReaderContinuation(database, options.continuation, read)
@@ -79,7 +79,7 @@ export function listSessionEntriesReadOnly(
 }
 
 export function listSqliteSessionEntriesFromDatabase(
-  database: Pick<OAgentDatabase, "agentId" | "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">,
   resolved: ResolvedSqliteScope,
   scope: SessionEntryListScope,
   options: {
@@ -199,7 +199,7 @@ export function listSqliteSessionEntriesFromDatabase(
     return captured.entries;
   }
   const projection = scope.projection ?? "full";
-  const cache = !isIncognitoOAgentSqlitePath(database.path, {
+  const cache = !isIncognitoAurotroneAgentSqlitePath(database.path, {
     agentId: database.agentId,
     env: resolved.env,
   });
@@ -214,7 +214,7 @@ export function listSqliteSessionEntriesFromDatabase(
 }
 
 export function listSqliteSessionEntriesForCleanup(
-  database: Pick<OAgentDatabase, "agentId" | "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">,
   forRemoval: boolean,
 ): SessionEntrySummary[] {
   return runSqliteReadOperationSync(database.db, () => {

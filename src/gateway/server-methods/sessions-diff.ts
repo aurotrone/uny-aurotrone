@@ -9,7 +9,7 @@ import {
 import { raceWithTimeout } from "../../../packages/retry/src/index.js";
 import { getRuntimeConfig } from "../../config/io.js";
 import { getRuntimeConfigSnapshotMetadata } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { startDiffReadTiming, type DiffReadTiming } from "../../infra/diff-read-timing.js";
 import { runWithGatewayDetachedWorkContinuation } from "../../process/gateway-work-admission.js";
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
@@ -39,9 +39,9 @@ type DiffMetadataFlight = {
   readers: Set<PromiseWithResolvers<DiffMetadata>>;
   handoff?: ReturnType<typeof setTimeout>;
 };
-const metadataFlights = new WeakMap<OConfig, Map<string, DiffMetadataFlight>>();
+const metadataFlights = new WeakMap<AurotroneConfig, Map<string, DiffMetadataFlight>>();
 
-function prepareDiffMetadata(params: SessionsDiffParams, cfg: OConfig) {
+function prepareDiffMetadata(params: SessionsDiffParams, cfg: AurotroneConfig) {
   const prepare = () =>
     retainGatewaySessionEntryReadOnly(
       params.sessionKey,

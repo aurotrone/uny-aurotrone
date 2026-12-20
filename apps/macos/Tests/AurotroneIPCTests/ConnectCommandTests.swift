@@ -1,7 +1,7 @@
 import Foundation
 import Testing
-@testable import OKit
-@testable import OMacCLI
+@testable import AurotroneKit
+@testable import AurotroneMacCLI
 
 private final class CLIConnectAuthRecorder: @unchecked Sendable {
     private let lock = NSLock()

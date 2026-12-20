@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import {
   generateEd25519Signer,
   signStatement,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { StoredAuro } from "./auro-store.js";
 import { createPendingUnlinkSender } from "./pending-unlink.js";
 

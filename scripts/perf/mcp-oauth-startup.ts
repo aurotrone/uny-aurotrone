@@ -6,7 +6,7 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { PluginManifestRegistry } from "../../src/plugins/manifest-registry.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
@@ -72,11 +72,11 @@ const manifestRegistry: PluginManifestRegistry = {
     origin: "config",
     rootDir: path.join(output, `plugin-${index}`),
     source: path.join(output, `plugin-${index}/index.js`),
-    manifestPath: path.join(output, `plugin-${index}/o.plugin.json`),
+    manifestPath: path.join(output, `plugin-${index}/aurotrone.plugin.json`),
   })),
   diagnostics: [],
 };
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   plugins: {
     entries: Object.fromEntries(manifestRegistry.plugins.map(({ id }) => [id, { enabled: true }])),
   },
@@ -102,8 +102,8 @@ const { resetMcpStartupBackoff } = (await import(
   sourceUrl("src/agents/mcp-startup-backoff.ts")
 )) as typeof import("../../src/agents/mcp-startup-backoff.js");
 const database = (await import(
-  sourceUrl("src/state/o-state-db.ts")
-)) as typeof import("../../src/state/o-state-db.js");
+  sourceUrl("src/state/aurotrone-state-db.ts")
+)) as typeof import("../../src/state/aurotrone-state-db.js");
 const logging = (await import(
   sourceUrl("src/logging/logger.ts")
 )) as typeof import("../../src/logging/logger.js");
@@ -197,7 +197,7 @@ try {
 } finally {
   resetMcpStartupBackoff();
   inspector.disconnect();
-  await database.closeOStateDatabaseAsync();
+  await database.closeAurotroneStateDatabaseAsync();
   server.closeAllConnections();
   await new Promise<void>((resolve, reject) => {
     server.close((error) => (error ? reject(error) : resolve()));

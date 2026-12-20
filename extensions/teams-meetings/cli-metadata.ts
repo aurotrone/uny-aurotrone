@@ -1,5 +1,5 @@
-import { getRootOptionAwareCommandPath } from "o/plugin-sdk/cli-argv";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import { getRootOptionAwareCommandPath } from "aurotrone/plugin-sdk/cli-argv";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 
 const descriptor = {
   name: "teamsmeetings",
@@ -14,7 +14,7 @@ export const TEAMS_MEETINGS_CLI_METADATA = {
   name: "Microsoft Teams meetings",
   description: "Microsoft Teams meetings CLI metadata",
   descriptor,
-  register(api: OPluginApi) {
+  register(api: AurotronePluginApi) {
     api.registerCli(() => {}, { descriptors: [descriptor] });
   },
 };

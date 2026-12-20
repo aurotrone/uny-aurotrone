@@ -1,8 +1,8 @@
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
 import {
   asNullableRecord as asRecord,
   readStringField,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { UrbitSSEClient } from "../urbit/sse-client.js";
 import { extractMessageText } from "./utils.js";
 

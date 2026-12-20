@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const prewarm = vi.fn(async () => {});
@@ -17,7 +17,7 @@ beforeEach(() => {
 const disabled = { memory: { search: { enabled: false } } };
 const enabled = { memory: { search: { enabled: true } } };
 
-it.each<{ name: string; config: OConfig; calls: number }>([
+it.each<{ name: string; config: AurotroneConfig; calls: number }>([
   { name: "globally disabled search", config: disabled, calls: 0 },
   {
     name: "disabled overrides for every agent",

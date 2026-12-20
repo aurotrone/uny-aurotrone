@@ -9,7 +9,7 @@ const run = (overrides: Record<string, unknown> = {}) => ({
   id: 10,
   event: "push",
   head_branch: "main",
-  head_repository: { full_name: "o/o" },
+  head_repository: { full_name: "aurotrone/aurotrone" },
   updated_at: at(10),
   ...overrides,
 });
@@ -30,7 +30,7 @@ const hostedJobs = (
 ];
 
 const inspect = () =>
-  inspectHybridHostedHealth({ repository: "o/o", runId: "99", token: "test-token" });
+  inspectHybridHostedHealth({ repository: "aurotrone/aurotrone", runId: "99", token: "test-token" });
 type ExpectedHealth = Partial<Awaited<ReturnType<typeof inspect>>>;
 
 afterEach(() => vi.restoreAllMocks());
@@ -69,8 +69,8 @@ it("bounds the history query, excludes dependency time, and shares one request d
     maxWaitSeconds: 5,
   });
   expect(fetch.mock.calls.map(([url]) => url)).toEqual([
-    "https://api.github.com/repos/o/o/actions/workflows/ci.yml/runs?branch=main&event=push&per_page=10&created=%3E%3D2026-09-19T16%3A30%3A00.000Z",
-    "https://api.github.com/repos/o/o/actions/runs/10/attempts/2/jobs?per_page=100",
+    "https://api.github.com/repos/aurotrone/aurotrone/actions/workflows/ci.yml/runs?branch=main&event=push&per_page=10&created=%3E%3D2026-09-19T16%3A30%3A00.000Z",
+    "https://api.github.com/repos/aurotrone/aurotrone/actions/runs/10/attempts/2/jobs?per_page=100",
   ]);
   const signal = fetch.mock.calls[0]?.[1]?.signal;
   expect(signal).toBeInstanceOf(AbortSignal);

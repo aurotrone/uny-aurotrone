@@ -6,7 +6,7 @@ import { Session } from "node:inspector/promises";
 import { loadavg } from "node:os";
 import { mock } from "node:test";
 import { parseArgs } from "node:util";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { SerializedGatewayFrame } from "../../src/gateway/serialized-json.js";
 import type { GatewayClient } from "../../src/gateway/server-methods/types.js";
 import type { GatewayWsClient } from "../../src/gateway/server/ws-types.js";
@@ -77,7 +77,7 @@ assert(!(values.allocation && values["cpu-profile"]), "Separate CPU and heap pro
 assert(churn <= rowCount);
 assert(parentCount * 2 <= rowCount, "Each parent needs at least one child");
 const now = 1_800_000_000_000;
-const cfg: OConfig = { agents: { entries: { main: {} } }, plugins: { enabled: false } };
+const cfg: AurotroneConfig = { agents: { entries: { main: {} } }, plugins: { enabled: false } };
 const metadata = createSessionRowProjectionContext(
   {
     snapshotIdentity: () => cfg,
@@ -326,7 +326,7 @@ if (recipientCount) {
         minProtocol: 1,
         maxProtocol: 1,
         client: {
-          id: "o-control-ui",
+          id: "aurotrone-control-ui",
           version: "benchmark",
           platform: "benchmark",
           mode: "webchat",

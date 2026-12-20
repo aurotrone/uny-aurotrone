@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createPluginSetupWizardStatus } from "o/plugin-sdk/plugin-test-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createPluginSetupWizardStatus } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it } from "vitest";
 import { zaloSetupWizard } from "./setup-surface.js";
 
@@ -24,7 +24,7 @@ describe("zalo setup wizard status", () => {
             },
           },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       accountOverrides: {},
     });
 

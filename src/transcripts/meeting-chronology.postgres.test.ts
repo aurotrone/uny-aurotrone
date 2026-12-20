@@ -10,7 +10,7 @@ import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import type { ChronologyProof } from "./meeting-chronology.postgres.test-support.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const fixture = createFixtureLifetime();
 const tempDirs = createTempDirTracker();

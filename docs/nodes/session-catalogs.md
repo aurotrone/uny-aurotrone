@@ -229,9 +229,9 @@ The bundled [Session Share plugin](/plugins/session-share) publishes selected
 native Aurotrone sessions from a source Gateway to a paired receiver Gateway.
 The source node host runs as the same user with the source Gateway's state
 directory. Enable the plugin on both sides, choose source session groups, and
-connect with only `o.sessions.list.v1` and
-`o.sessions.read.v1` in `--commands`. The optional
-`o.sessions.catalog.list.v1` and `o.sessions.catalog.read.v1` pair
+connect with only `aurotrone.sessions.list.v1` and
+`aurotrone.sessions.read.v1` in `--commands`. The optional
+`aurotrone.sessions.catalog.list.v1` and `aurotrone.sessions.catalog.read.v1` pair
 adds relationship filters and **Open original**; see
 [Session Share](/plugins/session-share#open-original-on-a-paired-node).
 

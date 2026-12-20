@@ -1,4 +1,4 @@
-import OChatUI
+import AurotroneChatUI
 import SwiftUI
 
 /// Sidebar visibility. Only small leaf views and modifiers read it, so a toggle does not
@@ -82,9 +82,9 @@ struct RootSidebarShell<Sidebar: View, Detail: View>: View {
             onEnded: self.settleDrag))
         .background {
             if self.isDrawerLayout {
-                OSidebarPalette.background.ignoresSafeArea()
+                AurotroneSidebarPalette.background.ignoresSafeArea()
             } else {
-                OProBackground()
+                AurotroneProBackground()
             }
         }
     }
@@ -93,10 +93,10 @@ struct RootSidebarShell<Sidebar: View, Detail: View>: View {
         self.sidebar
             .frame(width: self.sidebarWidth, alignment: .topLeading)
             .frame(maxHeight: .infinity, alignment: .topLeading)
-            .background(OSidebarPalette.background)
+            .background(AurotroneSidebarPalette.background)
             .overlay(alignment: .trailing) {
                 Rectangle()
-                    .fill(OSidebarPalette.hairline)
+                    .fill(AurotroneSidebarPalette.hairline)
                     .frame(width: 1 / self.displayScale)
                     .opacity(self.isDrawerLayout ? 0 : 1)
             }
@@ -217,14 +217,14 @@ private struct RootSidebarContentCard: ViewModifier {
             // RootTabs always supplies its shared NavigationStack here. Expanding
             // that stack paints destination backgrounds through the rounded safe
             // areas while navigation chrome keeps destination content inset.
-            .background(OProBackground())
+            .background(AurotroneProBackground())
             .ignoresSafeArea(.container, edges: self.isDrawerLayout ? .vertical : [])
             .allowsHitTesting(!self.isDrawerLayout || !isPresented)
             .overlay {
                 // Mounted only while it draws: at zero opacity SwiftUI still exposed this full-screen layer as a
                 // blank accessibility element in front of every control, despite accessibilityHidden.
                 if shade > 0 {
-                    OProBackground()
+                    AurotroneProBackground()
                         .opacity(shade * 0.24)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)

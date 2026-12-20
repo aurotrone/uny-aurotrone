@@ -22,7 +22,7 @@ describePosix("gmail-watcher process-tree shutdown (integration)", () => {
   it("stopGmailWatcher removes gog and its credential-helper descendant", async ({ signal }) => {
     const receipts = await openFixtureReceiptChannel();
     const wait = <T>(work: Promise<T>) => withinTest(work, signal);
-    const tmpDir = mkdtempSync(join(tmpdir(), "o-gog-integration-"));
+    const tmpDir = mkdtempSync(join(tmpdir(), "aurotrone-gog-integration-"));
     const pids: number[] = [];
     const pushToken = randomBytes(24).toString("hex");
     const hookToken = randomBytes(24).toString("hex");

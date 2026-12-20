@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { createMessageReceiptFromOutboundResults } from "../src/channels/message/receipt.js";
 import type { ChannelPlugin } from "../src/channels/plugins/types.public.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { buildForwardedSystemAgentPendingPayload } from "../src/infra/exec-approval-forwarder.messages.js";
 import { deliverOutboundPayloadsCore } from "../src/infra/outbound/deliver-core.js";
 import { prepareOutboundPayloadBatch } from "../src/infra/outbound/deliver-prepare.js";
@@ -72,7 +72,7 @@ it.for([false, true])(
     );
 
     const target = { channel: "signal" as const, to: "+15551230000", accountId: "default" };
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: { signal: { account: "+15550009999", allowFrom: [target.to] } },
       ...(explicitTarget
         ? { approvals: { exec: { enabled: true, mode: "targets", targets: [target] } } }

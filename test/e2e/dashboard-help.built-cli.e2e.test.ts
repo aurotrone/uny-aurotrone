@@ -9,9 +9,9 @@ it.each([
   { surface: "root", args: ["--help"] },
   { surface: "dashboard", args: ["dashboard", "--help"] },
 ])("describes the local Control UI in compiled $surface help", async ({ args }) => {
-  const home = tempDirs.make("o-dashboard-help-");
+  const home = tempDirs.make("aurotrone-dashboard-help-");
   const result = await runCliProcessChild({
-    nodeArgs: [path.resolve("o.mjs"), ...args],
+    nodeArgs: [path.resolve("aurotrone.mjs"), ...args],
     cwd: home,
     env: {
       PATH: path.dirname(process.execPath),
@@ -19,7 +19,7 @@ it.each([
       USERPROFILE: home,
       AUROTRONE_HOME: home,
       AUROTRONE_STATE_DIR: path.join(home, "state"),
-      AUROTRONE_CONFIG_PATH: path.join(home, "o.json"),
+      AUROTRONE_CONFIG_PATH: path.join(home, "aurotrone.json"),
       NO_COLOR: "1",
     },
   });

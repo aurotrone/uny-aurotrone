@@ -20,8 +20,8 @@ vi.mock("../../draft-message-boundaries.js", () => ({
   noteSlackDraftConversationMessage: (...args: unknown[]) => noteConversationMessageMock(...args),
 }));
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/runtime-env")>();
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>();
   const makeLogger = () => {
     const logger = {
       subsystem: "test",
@@ -40,15 +40,15 @@ vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => {
   return { ...actual, createSubsystemLogger: () => makeLogger() };
 });
 
-vi.mock("o/plugin-sdk/system-event-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/system-event-runtime", () => ({
   enqueueRoutedSystemEvent: (
     text: unknown,
     route: { sessionKey: unknown },
     options: Record<string, unknown>,
   ) => messageQueueMock(text, { ...options, sessionKey: route.sessionKey }),
 }));
-vi.mock("o/plugin-sdk/conversation-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/conversation-runtime")>();
+vi.mock("aurotrone/plugin-sdk/conversation-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/conversation-runtime")>();
   return {
     ...actual,
     readChannelAllowFromStore: (...args: unknown[]) => messageAllowMock(...args),
@@ -191,7 +191,7 @@ describe("registerSlackMessageEvents", () => {
           ts: "123.456",
         },
         body: {},
-        context: { oIngressLifecycle: turnAdoptionLifecycle },
+        context: { aurotroneIngressLifecycle: turnAdoptionLifecycle },
       }),
     ).rejects.toBe(dispatchError);
 
@@ -345,11 +345,11 @@ describe("registerSlackMessageEvents", () => {
     async (channelType, scenario, threadSession) => {
       const subtype = "subtype" in scenario ? scenario.subtype : "message_changed";
       const actualSystemEvents = await vi.importActual<
-        typeof import("o/plugin-sdk/system-event-runtime")
-      >("o/plugin-sdk/system-event-runtime");
+        typeof import("aurotrone/plugin-sdk/system-event-runtime")
+      >("aurotrone/plugin-sdk/system-event-runtime");
       const { resetSystemEventsForTest } = await vi.importActual<
-        typeof import("o/plugin-sdk/test-fixtures")
-      >("o/plugin-sdk/test-fixtures");
+        typeof import("aurotrone/plugin-sdk/test-fixtures")
+      >("aurotrone/plugin-sdk/test-fixtures");
       resetSystemEventsForTest();
       messageQueueMock.mockImplementation(
         (text: string, { sessionKey, ...options }: { sessionKey: string }) =>

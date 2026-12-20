@@ -11,7 +11,7 @@ const skill = (name: string, description: string, emoji: string, extra = {}) => 
     name,
     description,
     emoji,
-    source: "o-workspace",
+    source: "aurotrone-workspace",
     bundled: false,
     filePath: `/synthetic/workspace/skills/${key}/SKILL.md`,
     baseDir: `/synthetic/workspace/skills/${key}`,
@@ -38,7 +38,7 @@ const skills = [
   }),
   skill("Meeting notes", "Writes tidy notes and action items from a call.", "📝"),
   skill("Slide deck", "Builds a short slide deck from an outline.", "🎞️", {
-    source: "o-managed",
+    source: "aurotrone-managed",
     missingFiles: { count: 1, first: { target: "./themes/dark.css", line: 9 } },
   }),
   skill("Translate", "Translates text while keeping names and formatting.", "🌐"),

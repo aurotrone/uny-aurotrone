@@ -8,7 +8,7 @@ import { fixtureFiles } from "./script-fixture-files.test-support.js";
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("rejects only real blanket directives in the selected snapshot", () => {
-  const root = dirs.make("o-blanket-lint-");
+  const root = dirs.make("aurotrone-blanket-lint-");
   const { write } = fixtureFiles(root);
   const git = (...args: string[]) =>
     execFileSync("git", args, { cwd: root, env: createNestedGitEnv(), stdio: "ignore" });

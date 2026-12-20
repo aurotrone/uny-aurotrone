@@ -4,8 +4,8 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { preserveSessionInheritedToolPolicy } from "../config/sessions/session-entry-lineage.js";
-import type { OConfig } from "../config/types.o.js";
-import { createOCodingToolsInternal } from "./agent-tools.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { createAurotroneCodingToolsInternal } from "./agent-tools.js";
 import type { InternalCodingToolsOptions } from "./agent-tools.options.js";
 import {
   prepareDelegatedToolDenyFloor as prepareFloor,
@@ -25,7 +25,7 @@ import {
 import { resolveRequesterToolPolicies } from "./requester-tool-policy.js";
 import { createStubTool } from "./test-helpers/agent-tool-stubs.js";
 import { delegatedWorker } from "./test-helpers/delegated-worker.js";
-import { createOOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
+import { createAurotroneOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
 import { createToolPolicyMatcher } from "./tool-policy-match.js";
 import { attachToolAllowlistIntersection } from "./tool-policy.js";
 
@@ -191,7 +191,7 @@ function ancestor(extra: { inheritedToolAllow?: string[]; inheritedToolDeny?: st
     },
   };
 }
-function config(tools?: OConfig["tools"], allow?: string[]): OConfig {
+function config(tools?: AurotroneConfig["tools"], allow?: string[]): AurotroneConfig {
   const front = {
     tools: { deny: fullDeny, ...(allow ? { allow } : {}) },
     subagents: { allowAgents: ["worker"], delegateToolsTo: ["worker"] },
@@ -248,7 +248,7 @@ function childProfile(cfg = config(), extra: Parameters<typeof profile>[1] = {})
   });
 }
 function selectChild(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   floor: NonNullable<Parameters<typeof select>[0]>["floor"],
   extra: Parameters<typeof select>[0],
 ) {
@@ -274,7 +274,7 @@ function descendantStore(
   };
 }
 function completionProfile(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   source: string,
   target: string,
   sessionId: string,
@@ -338,11 +338,11 @@ describe("native tool delegation", () => {
     cfg.agents!.entries!.other = {};
     const allow = ["stale-tool"];
     const capture: NonNullable<InternalCodingToolsOptions["childToolPolicyCapture"]> = {};
-    createOCodingToolsInternal({
+    createAurotroneCodingToolsInternal({
       config: cfg,
       sessionKey: requester,
       conversationCapabilityProfile: profile(cfg),
-      toolConstructionPlan: createOOnlyToolConstructionPlan(),
+      toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
       inheritedToolAllowlistRef: allow,
       childToolPolicyCapture: capture,
     });
@@ -401,7 +401,7 @@ describe("native tool delegation", () => {
     ],
     ["sandbox", config(), { sandboxToolPolicy: { allow: ["read", "sessions_spawn"] } }],
     ["ancestor", config(), ancestor({ inheritedToolAllow: ["read", "sessions_spawn"] })],
-  ] satisfies Array<[string, OConfig, Parameters<typeof profile>[1]?]>)(
+  ] satisfies Array<[string, AurotroneConfig, Parameters<typeof profile>[1]?]>)(
     "keeps restrictive %s allow ceilings conservative",
     (_kind, cfg, extra?: Parameters<typeof profile>[1]) => {
       expect(prepareFloor(profile(cfg, extra))).toBeUndefined();

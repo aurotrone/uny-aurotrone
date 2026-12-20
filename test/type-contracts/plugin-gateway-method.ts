@@ -1,9 +1,9 @@
 import { expectTypeOf } from "vitest";
-import type { OPluginApi as CorePluginApi } from "../../src/plugin-sdk/core.js";
+import type { AurotronePluginApi as CorePluginApi } from "../../src/plugin-sdk/core.js";
 import type { GatewayRequestHandlers } from "../../src/plugin-sdk/gateway-runtime.js";
-import type { OPluginApi } from "../../src/plugin-sdk/plugin-entry.js";
+import type { AurotronePluginApi } from "../../src/plugin-sdk/plugin-entry.js";
 
-function registerGatewayMethods(api: OPluginApi): void {
+function registerGatewayMethods(api: AurotronePluginApi): void {
   api.registerGatewayMethod("example.sync", () => ({ status: "ready" }));
   api.registerGatewayMethod("example.async", async () => ({ status: "ready" }));
   api.registerGatewayMethod("example.false", async () => false);
@@ -17,7 +17,7 @@ function registerGatewayMethods(api: OPluginApi): void {
 }
 void registerGatewayMethods;
 
-expectTypeOf<OPluginApi["registerGatewayMethod"]>().toEqualTypeOf<
+expectTypeOf<AurotronePluginApi["registerGatewayMethod"]>().toEqualTypeOf<
   CorePluginApi["registerGatewayMethod"]
 >();
 expectTypeOf<ReturnType<GatewayRequestHandlers[string]>>().toEqualTypeOf<void | Promise<void>>();

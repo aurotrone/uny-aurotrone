@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { closePostgresPool } from "../postgres-sync/pool.js";
 import { createUpdateRun } from "../update-run-ledger.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
@@ -17,6 +17,6 @@ try {
     createUpdateRun({ trigger: "cli", preview: true }, { path: pathname });
   });
 } finally {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   await closePostgresPool();
 }

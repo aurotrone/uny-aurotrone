@@ -47,7 +47,7 @@ async function packAndScan(toolingRoot: string, outputRoot: string, plugin: Plan
 export async function scanWithPublisherTooling(toolingRoot: string, plan: PlannedPackage[]) {
   const reviewed = reviewedCriticalFindingPackageNames();
   const selected = plan.filter((plugin) => reviewed.has(plugin.packageName));
-  const outputRoot = mkdtempSync(join(tmpdir(), "o-plugin-npm-publisher-scan-"));
+  const outputRoot = mkdtempSync(join(tmpdir(), "aurotrone-plugin-npm-publisher-scan-"));
   const failures: string[] = [];
   try {
     await runTasksWithConcurrency({

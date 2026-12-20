@@ -1,6 +1,6 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolvePluginConfigObject } from "o/plugin-sdk/plugin-config-runtime";
-import { asOptionalObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolvePluginConfigObject } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { isXaiToolEnabled, type XaiToolAuthContext } from "./tool-auth-shared.js";
 
 type CodeExecutionConfig = {
@@ -11,14 +11,14 @@ type CodeExecutionConfig = {
 };
 
 export function readPluginCodeExecutionConfig(
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ): CodeExecutionConfig | undefined {
   return asOptionalObjectRecord(resolvePluginConfigObject(cfg, "xai")?.codeExecution);
 }
 
 export function resolveCodeExecutionEnabled(params: {
-  sourceConfig?: OConfig;
-  runtimeConfig?: OConfig;
+  sourceConfig?: AurotroneConfig;
+  runtimeConfig?: AurotroneConfig;
   config?: CodeExecutionConfig;
   auth?: XaiToolAuthContext;
 }): boolean {

@@ -1,4 +1,4 @@
-import { emitTrustedDiagnosticEvent as emitPluginTrustedDiagnosticEvent } from "o/plugin-sdk/diagnostic-runtime";
+import { emitTrustedDiagnosticEvent as emitPluginTrustedDiagnosticEvent } from "aurotrone/plugin-sdk/diagnostic-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   emitDiagnosticEvent,

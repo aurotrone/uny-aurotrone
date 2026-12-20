@@ -19,9 +19,9 @@ import {
 import { createOpenAiResponsesModelConfig } from "../../test/helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../test/helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../test/helpers/aurotrone-test-instance.js";
 import { createDeferredCore } from "../shared/deferred.js";
 
 const modelId = "gpt-acp-steered-followup";
@@ -34,7 +34,7 @@ it(
   "keeps a steered follow-up prompt active until the consuming run replies",
   { timeout: 180_000 },
   async ({ signal }) => {
-    let instance: OTestInstance | undefined;
+    let instance: AurotroneTestInstance | undefined;
     let acpProcess: ChildProcessWithoutNullStreams | undefined;
     let acpClosed = Promise.resolve();
     const releaseFirst = createDeferredCore();
@@ -79,7 +79,7 @@ it(
       defaults.models = { [modelRef]: { params: { transport: "sse", openaiWsWarmup: false } } };
       config.tools = { ...config.tools, codeMode: { enabled: false }, toolSearch: false };
       config.messages = { queue: { mode: "steer" } };
-      instance = await createOTestInstance({
+      instance = await createAurotroneTestInstance({
         name: "acp-steered-followup",
         config,
         env: {
@@ -161,7 +161,7 @@ it(
 
       const messages = await readHistory();
       const steerTargets = messages.map((message) => {
-        const metadata = message["__o"];
+        const metadata = message["__aurotrone"];
         return isRecord(metadata) ? metadata.steerTargetRunId : undefined;
       });
       const diagnostics = JSON.stringify({

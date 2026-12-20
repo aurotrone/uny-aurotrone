@@ -1,7 +1,7 @@
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   renderSlackDataTableCompactPlainTextFallback,
   renderSlackDataTableFallbackText,

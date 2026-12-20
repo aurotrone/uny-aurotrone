@@ -2,7 +2,7 @@ import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { resolveRuntimeWorkerUrl, WorkerTaskPool } from "o/plugin-sdk/process-runtime";
+import { resolveRuntimeWorkerUrl, WorkerTaskPool } from "aurotrone/plugin-sdk/process-runtime";
 import { afterEach, assert, expect, it, onTestFinished, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { observeWorkerActivity } from "../../test/helpers/worker-activity.js";

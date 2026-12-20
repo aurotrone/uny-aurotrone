@@ -35,17 +35,17 @@ vi.mock("../server/ws-policy-close.js", () => ({
 // mock-isolation: fixed run and connection fixtures stand in for process-global Gateway state.
 vi.mock("../../infra/device-pairing-tokens.js", () => ({ revokeDeviceToken: mocks.revoke }));
 
-const { createOIdRemovalEffects } = await import("./removal-effects.js");
+const { createAurotroneIdRemovalEffects } = await import("./removal-effects.js");
 const {
-  oIdTunnelConnectionsOf,
-  recordOIdTunnelConnection,
-  resetOIdTunnelConnectionsForTest,
+  aurotroneIdTunnelConnectionsOf,
+  recordAurotroneIdTunnelConnection,
+  resetAurotroneIdTunnelConnectionsForTest,
 } = await import("./tunnel-connections.js");
 
 const BOB = `iroh:${"bb".repeat(32)}`;
 const ALICE = `iroh:${"aa".repeat(32)}`;
 const client = (connId: string, peerKey?: string) =>
-  ({ connId, internal: peerKey ? { oIdPeerKey: peerKey } : {} }) as never;
+  ({ connId, internal: peerKey ? { aurotroneIdPeerKey: peerKey } : {} }) as never;
 
 function run(runId: string, connectionId: string, progress: Progress, sessionKey: string) {
   return [
@@ -56,14 +56,14 @@ function run(runId: string, connectionId: string, progress: Progress, sessionKey
 
 function relayed(connId: string, peerKey: string, closed: boolean) {
   const controller = new AbortController();
-  recordOIdTunnelConnection(connId, peerKey, controller.signal);
+  recordAurotroneIdTunnelConnection(connId, peerKey, controller.signal);
   if (closed) {
     controller.abort();
   }
 }
 
 function effectsOver(clients: unknown[]) {
-  return createOIdRemovalEffects({
+  return createAurotroneIdRemovalEffects({
     clients: () => clients as never,
     context: () => ({}) as never,
     log: { warn: vi.fn() },
@@ -77,7 +77,7 @@ const abortedRunIds = () =>
 
 beforeEach(() => {
   vi.clearAllMocks();
-  resetOIdTunnelConnectionsForTest();
+  resetAurotroneIdTunnelConnectionsForTest();
   mocks.entries = [
     run("run-bob", "c-bob", "running", "agent:main:bob"),
     run("run-bob-done", "c-bob", undefined, "agent:main:bob"),
@@ -86,7 +86,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  resetOIdTunnelConnectionsForTest();
+  resetAurotroneIdTunnelConnectionsForTest();
 });
 
 describe("removal effects", () => {
@@ -125,7 +125,7 @@ describe("removal effects", () => {
     expect(mocks.invalidate).toHaveBeenCalledWith(
       expect.objectContaining({ connId: "c-bob" }),
       expect.objectContaining({
-        reason: "o-id-removed",
+        reason: "aurotrone-id-removed",
         code: 1008,
         message: "removed from this auro",
       }),
@@ -177,7 +177,7 @@ describe("removal effects", () => {
     effects.closeConnections(effects.captureConnections([BOB]), "signed-out");
     expect(mocks.invalidate).toHaveBeenCalledTimes(1);
     expect(mocks.invalidate).toHaveBeenCalledWith(expect.objectContaining({ connId: "c-bob" }), {
-      reason: "o-id-signed-out",
+      reason: "aurotrone-id-signed-out",
       code: 1008,
       message: "signed out of Aurotrone ID",
     });
@@ -187,8 +187,8 @@ describe("removal effects", () => {
     effectsOver([]);
     relayed("c-bob-old", BOB, true);
     mocks.entries = [run("run-bob", "c-bob-old", "running", "agent:main:bob")];
-    expect(oIdTunnelConnectionsOf([BOB])).toEqual(["c-bob-old"]);
+    expect(aurotroneIdTunnelConnectionsOf([BOB])).toEqual(["c-bob-old"]);
     mocks.entries = [];
-    expect(oIdTunnelConnectionsOf([BOB])).toEqual([]);
+    expect(aurotroneIdTunnelConnectionsOf([BOB])).toEqual([]);
   });
 });

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "../../packages/ai/src/utils/system-prompt-cache-boundary.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildAgentRuntimePlan } from "./runtime-plan/build.js";
 import { buildAgentSystemPrompt } from "./system-prompt.js";
 import { resolveAgentToolSurfacePlan } from "./tool-surface-model-plan.js";
@@ -26,7 +26,7 @@ function readRenderedProviderBlocks(stable: string, style?: string, behavior?: s
 }
 
 function preparedToolSettings(
-  tools?: OConfig["tools"],
+  tools?: AurotroneConfig["tools"],
   model?: Parameters<typeof resolveAgentToolSurfacePlan>[0]["model"],
 ) {
   const plan = resolveAgentToolSurfacePlan({
@@ -121,7 +121,7 @@ describe("model profile parity at attempt preparation", () => {
   it.each(routes)("preserves the prepared $name route and provider defaults", (row) => {
     const { provider, modelId, api, baseUrl, runtime, authMode, authRequirement, personality } =
       row;
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { enabled: false, entries: { openai: { config: { personality } } } },
     };
     const modelRoute = {

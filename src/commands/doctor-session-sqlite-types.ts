@@ -1,5 +1,5 @@
 import type { SessionStoreTarget } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { DeferredPluginSessionImport } from "../infra/deferred-plugin-session-sources.js";
 import {
   isSessionSqliteMigrationWarning,
@@ -94,7 +94,7 @@ export type DoctorSessionSqliteMode =
 export type DoctorSessionSqliteOptions = {
   allAgents?: boolean;
   agent?: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   mode: DoctorSessionSqliteMode;
   invocationPurpose?: LegacyStateMigrationInvocationPurpose;

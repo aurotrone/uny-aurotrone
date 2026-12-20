@@ -42,7 +42,7 @@ const enProfile = {
       codeFailed: "Couldn’t create a link code. Try again.",
       reconnect: "Reconnect to manage your channel accounts.",
     },
-    oId: {
+    aurotroneId: {
       title: "Aurotrone ID",
       notLinked: "Not linked",
       notLinkedHelp:
@@ -100,7 +100,7 @@ const enProfile = {
       chooseAvatar: identity.chooseAvatar,
       processingAvatar: "Processing…",
       displayName: identity.displayName,
-      displayNameDescription: "Shown to other people using O.",
+      displayNameDescription: "Shown to other people using Aurotrone.",
       linkedEmails: identity.linkedEmails,
       linkedEmailsDescription:
         "Used for sign-in and profile linking. Commit credit can use a different address.",
@@ -149,7 +149,7 @@ export const registerProfileEnglish = Object.assign(
     Object.assign(en.profilePage, {
       discord: enProfile.profilePage.discord,
       channelAccounts: enProfile.profilePage.channelAccounts,
-      oId: enProfile.profilePage.oId,
+      aurotroneId: enProfile.profilePage.aurotroneId,
     });
     en.profilePage.access = enProfile.profilePage.access;
     Object.assign(en.profilePage.identity, enProfile.profilePage.identity);

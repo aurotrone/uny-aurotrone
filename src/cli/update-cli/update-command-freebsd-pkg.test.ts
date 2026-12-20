@@ -61,7 +61,7 @@ async function withPackageRoots(
   run: (base: string, requested: string, managed: string) => Promise<void>,
   platform: NodeJS.Platform = "freebsd",
 ) {
-  await withTestDir({ prefix: "o-update-pkg-" }, async (base) => {
+  await withTestDir({ prefix: "aurotrone-update-pkg-" }, async (base) => {
     const requested = path.join(base, "requested", "lib", "node_modules", "aurotrone");
     const managed = path.join(base, "managed", "lib", "node_modules", "aurotrone");
     await writePackageRoot(requested, "1.0.0");

@@ -38,9 +38,9 @@ vi.mock("../daemon/service-layout.js", async (importOriginal) => ({
     packageVersion: string;
   }) => layout && { serviceRoot: layout.packageRootReal, serviceVersion: layout.packageVersion },
 }));
-vi.mock("../infra/o-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/o-root.js")>()),
-  resolveOPackageRoot: async () => "/cli",
+vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: async () => "/cli",
 }));
 vi.mock("../infra/path-existence.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/path-existence.js")>()),
@@ -48,7 +48,7 @@ vi.mock("../infra/path-existence.js", async (importOriginal) => ({
 }));
 vi.mock("../infra/npm-registry-spec.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/npm-registry-spec.js")>()),
-  compareOReleaseVersions: (a: string, b: string) => a.localeCompare(b),
+  compareAurotroneReleaseVersions: (a: string, b: string) => a.localeCompare(b),
 }));
 vi.mock("../version.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../version.js")>()),
@@ -58,8 +58,8 @@ import { inspectCliGatewayServiceInstallation } from "./run-main-service-install
 const command = { fixtureScope: "system", programArguments: ["node", "/system/dist/index.js"] };
 function runtime(
   scope = "system",
-  unit = "o-gateway.service",
-  group = "/system.slice/o-gateway.service",
+  unit = "aurotrone-gateway.service",
+  group = "/system.slice/aurotrone-gateway.service",
 ) {
   return {
     status: "running",
@@ -81,7 +81,7 @@ beforeEach(() => {
     if (path !== "/proc/self/cgroup") {
       throw Object.assign(new Error("root-only EnvironmentFile"), { code: "EACCES" });
     }
-    return "0::/system.slice/o-gateway.service\n";
+    return "0::/system.slice/aurotrone-gateway.service\n";
   });
   fixture.readLocation.mockResolvedValue({ kind: "command", command });
   fixture.readRuntime.mockResolvedValue(runtime());
@@ -96,7 +96,7 @@ describe.skipIf(process.platform === "win32")("worker policy own-service selecti
   it.each(["", "/gateway"])(
     "uses loaded location and native runtime for self in %s despite root-only EnvironmentFile",
     async (leaf) => {
-      fixture.readFile.mockResolvedValue(`0::/system.slice/o-gateway.service${leaf}\n`);
+      fixture.readFile.mockResolvedValue(`0::/system.slice/aurotrone-gateway.service${leaf}\n`);
       await expect(inspectCliGatewayServiceInstallation({})).resolves.toBeUndefined();
       expect(fixture.readFile).toHaveBeenCalledTimes(1);
       expect(fixture.readCommand).not.toHaveBeenCalled();
@@ -107,13 +107,13 @@ describe.skipIf(process.platform === "win32")("worker policy own-service selecti
           requireLoaded: true,
           systemdReadTarget: expect.objectContaining({
             scope: "system",
-            unitName: "o-gateway.service",
+            unitName: "aurotrone-gateway.service",
           }),
         }),
       );
       expect(fixture.readLocation).toHaveBeenCalledWith(
         {},
-        expect.objectContaining({ scope: "system", unitName: "o-gateway.service" }),
+        expect.objectContaining({ scope: "system", unitName: "aurotrone-gateway.service" }),
       );
     },
   );
@@ -136,7 +136,7 @@ describe.skipIf(process.platform === "win32")("worker policy own-service selecti
   it.each(["", "/gateway"])(
     "does not trust a child process in the same cgroup %s",
     async (leaf) => {
-      fixture.readFile.mockResolvedValue(`0::/system.slice/o-gateway.service${leaf}\n`);
+      fixture.readFile.mockResolvedValue(`0::/system.slice/aurotrone-gateway.service${leaf}\n`);
       fixture.readRuntime.mockResolvedValue({ ...runtime(), pid: process.pid + 1 });
       await older();
     },
@@ -144,14 +144,14 @@ describe.skipIf(process.platform === "win32")("worker policy own-service selecti
   it.each(["", "/gateway"])(
     "preserves protection for a genuinely older own effective package in %s",
     async (leaf) => {
-      fixture.readFile.mockResolvedValue(`0::/system.slice/o-gateway.service${leaf}\n`);
+      fixture.readFile.mockResolvedValue(`0::/system.slice/aurotrone-gateway.service${leaf}\n`);
       fixture.versions.system = "2026.10.6";
       await expect(
         inspectCliGatewayServiceInstallation({ AUROTRONE_STATE_DIR: "/service-state" }),
       ).resolves.toMatchObject({
         root: "/system",
         version: "2026.10.6",
-        databasePath: "/service-state/state/o.sqlite",
+        databasePath: "/service-state/state/aurotrone.sqlite",
       });
     },
   );
@@ -176,7 +176,7 @@ describe.skipIf(process.platform === "win32")("worker policy own-service selecti
   it.each(["agent-exec", "other", "gateway/nested", "other/gateway"])(
     "retains the installed-service guard for an unrelated subgroup %s",
     async (leaf) => {
-      fixture.readFile.mockResolvedValue(`0::/system.slice/o-gateway.service/${leaf}\n`);
+      fixture.readFile.mockResolvedValue(`0::/system.slice/aurotrone-gateway.service/${leaf}\n`);
       await older();
     },
   );

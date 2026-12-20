@@ -56,7 +56,7 @@ export const createOperatorIdentityFixture = async (identityPrefix: string) => {
 };
 
 export const startControlUiServerWithOperatorIdentity = async (
-  identityPrefix = "o-device-scope-",
+  identityPrefix = "aurotrone-device-scope-",
 ) => {
   const { server, port, prevToken } = await startControlUiServer("secret");
   const { identityPath, identity, client } = await createOperatorIdentityFixture(identityPrefix);

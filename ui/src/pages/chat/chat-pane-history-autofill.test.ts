@@ -203,7 +203,7 @@ it("reveals the opening on a fill timeout and leaves the earlier page retryable"
 it("reopens a trimmed cache boundary before its single automatic fill", async () => {
   const { pane, state, request, evaluate } = setup();
   state.currentSessionId = "current";
-  state.chatMessages[0] = { ...nativeHistoryMessage(3), __o: { id: "source-3", seq: 3 } };
+  state.chatMessages[0] = { ...nativeHistoryMessage(3), __aurotrone: { id: "source-3", seq: 3 } };
   state.chatHistoryPagination = { hasMore: true, needsBoundary: true, totalMessages: 4 };
   request
     .mockResolvedValueOnce({

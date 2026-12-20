@@ -3,7 +3,7 @@ import { captureWorktreeRunEndContext } from "../../agents/worktrees/run-end-lif
 import { resolveSessionWorktree } from "../../agents/worktrees/session-lifecycle.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
 import { isPathInside } from "../../infra/path-guards.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
 
 export async function readLocalWorkspaceReviewBase(params: {
   agentId: string;
@@ -22,7 +22,7 @@ export async function readLocalWorkspaceReviewBase(params: {
   }
   params.assertCurrent();
   const context = captureWorktreeRunEndContext(process.env);
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "localWorkspace.reviewBase", input: { id: binding.id } },
     { context, current: true, live: true },

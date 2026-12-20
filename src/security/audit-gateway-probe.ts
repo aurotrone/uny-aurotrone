@@ -1,12 +1,12 @@
 import { redactSensitiveUrlLikeString } from "@aurotrone/net-policy/redact-sensitive-url";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildGatewayConnectionDetails } from "../gateway/call.js";
 import { resolveGatewayProbeAuthSafe, resolveGatewayProbeTarget } from "../gateway/probe-auth.js";
 import { probeGateway } from "../gateway/probe.js";
 import type { SecurityAuditReport } from "./audit.types.js";
 
 export async function probeSecurityAuditGateway(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   timeoutMs: number;
   probe?: typeof probeGateway;

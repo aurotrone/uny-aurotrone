@@ -10,7 +10,7 @@ import {
 let { createMacosAppInstallOwner } = await import("../commands/test-runtime-config-helpers.js");
 let { runCommandWithTimeout } = await import("../process/exec.js");
 let { createTestGatewayScheduler } = await import("../test-utils/gateway-scheduler-clock.js");
-let { resolveOPackageRoot } = await import("./o-root.js");
+let { resolveAurotronePackageRoot } = await import("./aurotrone-root.js");
 let { checkTelemetryUpdate } = await import("./telemetry.js");
 let { createGatewayUpdateLifecycle } = await import("./update-check-lifecycle.js");
 let { resolveNpmChannelTag } = await import("./update-check.js");
@@ -22,7 +22,7 @@ async function importUpdateFixtureModules() {
   ({ createMacosAppInstallOwner } = await import("../commands/test-runtime-config-helpers.js"));
   ({ runCommandWithTimeout } = await import("../process/exec.js"));
   ({ createTestGatewayScheduler } = await import("../test-utils/gateway-scheduler-clock.js"));
-  ({ resolveOPackageRoot } = await import("./o-root.js"));
+  ({ resolveAurotronePackageRoot } = await import("./aurotrone-root.js"));
   ({ checkTelemetryUpdate } = await import("./telemetry.js"));
   ({ createGatewayUpdateLifecycle } = await import("./update-check-lifecycle.js"));
   ({ resolveNpmChannelTag } = await import("./update-check.js"));
@@ -31,9 +31,9 @@ async function importUpdateFixtureModules() {
   ({ getUpdateAvailable, getUpdateSchedule } = await import("./update-status-state.js"));
 }
 
-vi.mock("./o-root.js", async (original) => ({
-  ...(await original<typeof import("./o-root.js")>()),
-  resolveOPackageRoot: vi.fn(),
+vi.mock("./aurotrone-root.js", async (original) => ({
+  ...(await original<typeof import("./aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: vi.fn(),
 }));
 vi.mock("./restart-sentinel.js", async (original) => ({
   ...(await original<typeof import("./restart-sentinel.js")>()),
@@ -70,10 +70,10 @@ afterEach(async () => {
 it.each(["stable", "beta", "dev", "extended-stable"] as const)(
   "skips remote discovery and automatic updates for app-owned installs on %s",
   async (channel) => {
-    const root = tempDirs.make("o-app-startup-update-");
+    const root = tempDirs.make("aurotrone-app-startup-update-");
     const owner = createMacosAppInstallOwner();
-    await fs.writeFile(path.join(root, "o-install-owner.json"), JSON.stringify(owner));
-    vi.mocked(resolveOPackageRoot).mockResolvedValue(root);
+    await fs.writeFile(path.join(root, "aurotrone-install-owner.json"), JSON.stringify(owner));
+    vi.mocked(resolveAurotronePackageRoot).mockResolvedValue(root);
     const runAutoUpdate = vi
       .spyOn(autoRun, "runAutoUpdateCommand")
       .mockResolvedValue({ status: "handoff" });
@@ -126,6 +126,6 @@ it.each(["checkOnStart", "AUROTRONE_NO_AUTO_UPDATE"])(
         install,
       });
     }
-    expect(resolveOPackageRoot).not.toHaveBeenCalled();
+    expect(resolveAurotronePackageRoot).not.toHaveBeenCalled();
   },
 );

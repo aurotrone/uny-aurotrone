@@ -59,7 +59,7 @@ export function useClientVoiceSessionHarness() {
   });
 
   beforeEach(async () => {
-    tempDir = tempDirs.make("o-voice-session-");
+    tempDir = tempDirs.make("aurotrone-voice-session-");
     setTestEnvValue("AUROTRONE_STATE_DIR", tempDir);
     setRuntimeConfigSnapshot({});
     sendDurableMessageBatch.mockReset().mockResolvedValue({ status: "sent" });

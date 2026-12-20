@@ -5,15 +5,15 @@ import { clearRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { readGatewayLockProcessNamespace } from "../../infra/gateway-lock-payload.js";
 import { acquireGatewayStateOwner } from "../../infra/gateway-state-owner.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 
 export function acquireSandboxGatewayOwner(configRoot: string) {
   const owner = acquireGatewayStateOwner({
-    databasePath: resolveOStateSqlitePath(),
+    databasePath: resolveAurotroneStateSqlitePath(),
     payload: {
       pid: process.pid,
       processNamespace: readGatewayLockProcessNamespace(),
@@ -30,8 +30,8 @@ export function useSandboxRegistryState(prefix: string, dispose = () => {}) {
     afterEach(async () => {
       dispose();
       vi.restoreAllMocks();
-      await closeOAgentDatabasesAsync();
-      closeOAgentDatabasesForTest();
+      await closeAurotroneAgentDatabasesAsync();
+      closeAurotroneAgentDatabasesForTest();
       await closeStateDatabaseForTest();
       clearRuntimeConfigSnapshot();
       vi.unstubAllEnvs();

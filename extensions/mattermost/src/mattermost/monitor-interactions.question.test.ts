@@ -1,4 +1,4 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const resolveOptionMock = vi.hoisted(() => vi.fn());
@@ -10,7 +10,7 @@ const createInteractionHandlerMock = vi.hoisted(() =>
   vi.fn((_options: InteractionOptions) => async () => {}),
 );
 
-vi.mock("o/plugin-sdk/question-gateway-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/question-gateway-runtime", () => ({
   questionGatewayRuntime: { resolveOption: resolveOptionMock },
 }));
 vi.mock("./monitor-auth.js", async (importOriginal) => ({

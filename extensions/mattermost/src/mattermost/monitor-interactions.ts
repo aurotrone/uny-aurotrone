@@ -1,5 +1,5 @@
-import { agentControlText } from "o/plugin-sdk/interactive-runtime";
-import { questionGatewayRuntime } from "o/plugin-sdk/question-gateway-runtime";
+import { agentControlText } from "aurotrone/plugin-sdk/interactive-runtime";
+import { questionGatewayRuntime } from "aurotrone/plugin-sdk/question-gateway-runtime";
 import { parseMattermostQuestionContext } from "../normalize.js";
 import {
   createMattermostInteractionHandler,

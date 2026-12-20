@@ -11,14 +11,14 @@ import {
   type SessionIdentityMutation,
 } from "../../sessions/session-lifecycle-events.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { retainConversationBindingFacts } from "./conversation-binding-facts.js";
 import { buildConversationIdentity } from "./conversation-identity.js";
@@ -78,7 +78,7 @@ function conversation(peerId: string) {
 }
 
 function setup(name: string) {
-  const database = openOAgentDatabase({ agentId: "main" });
+  const database = openAurotroneAgentDatabase({ agentId: "main" });
   const scope = { agentId: "main", sessionKey: `agent:main:${name}`, storePath: database.path };
   const write = (entry: SessionEntry) => replaceSessionEntrySync(scope, entry);
   const read = () => readExactSessionEntryRow(database, scope.sessionKey)?.entry;
@@ -100,12 +100,12 @@ function makeEntry<T extends Partial<SessionEntry>>(sessionId: string, overrides
 }
 
 function retainSharing(
-  database: ReturnType<typeof openOAgentDatabase>,
+  database: ReturnType<typeof openAurotroneAgentDatabase>,
   sessionKey: string,
   entry: SessionEntry,
   member = "member",
 ) {
-  const identity = readOAgentDatabaseIdentity(database).identity;
+  const identity = readAurotroneAgentDatabaseIdentity(database).identity;
   if (typeof identity !== "string") {
     throw new Error("Expected durable fixture");
   }
@@ -123,7 +123,7 @@ afterEach(() => {
 });
 
 it("publishes full replacement snapshots without copying sharing facts or returning historical rows", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { scope, write, read } = setup("replacement-reply-payload");
     const skillsSnapshot = { prompt: "synthetic saved instructions ".repeat(1024), skills: [] };
     write(makeEntry("replacement-reply-payload", { label: "before", skillsSnapshot }));
@@ -171,11 +171,11 @@ it("publishes full replacement snapshots without copying sharing facts or return
 it.each(["full entry", "write token", "receipt"])(
   "invalidates an unchanged publication missing its %s",
   async (missing) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { database, scope, write, read } = setup("incomplete-retention");
       write(makeEntry("incomplete-retention", { label: "initial" }));
       const entry = read()!;
-      const receipt = runOAgentWriteTransaction(
+      const receipt = runAurotroneAgentWriteTransaction(
         (current) => {
           const postimages: SessionEntryWritePostimages = new Map();
           const written = writeSessionEntry(current, scope.sessionKey, entry, { postimages });
@@ -235,7 +235,7 @@ it.each(["full entry", "write token", "receipt"])(
 );
 
 it.each(["changed", "initial"])("publishes a repeated replacement ending at %s", async (label) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { scope, write, read } = setup("repeated-replacement");
     const initial = makeEntry("repeated-replacement", { label: "initial" });
     write(initial);
@@ -268,7 +268,7 @@ it.each(["changed", "initial"])("publishes a repeated replacement ending at %s",
 });
 
 it("does not restore retained-only sharing facts after a successor write", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { database, scope, write, read, replace } = setup("retained-successor");
     const initial = makeEntry("retained-successor", { visibility: "shared" as const });
     write(initial);
@@ -296,7 +296,7 @@ it("does not restore retained-only sharing facts after a successor write", async
 });
 
 it("publishes successive replacement identities without changing folded siblings", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { database, scope, write, read } = setup("matrix:channel:!Room:example.org");
     const siblingKey = scope.sessionKey.toLowerCase();
     write(makeEntry("original", { lifecycleRevision: "first" }));
@@ -325,7 +325,7 @@ it("publishes successive replacement identities without changing folded siblings
 });
 
 it("settles publication before a successor writer and preserves metadata after worker retirement", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { database, scope, write, replace } = setup("successor-worker");
     write(makeEntry("successor-worker", { label: "initial" }));
     const projection = await createSessionRowProjection({ cfg: {} });
@@ -340,7 +340,7 @@ it("settles publication before a successor writer and preserves metadata after w
       const query = { agentId: scope.agentId, key: scope.sessionKey, storePath: scope.storePath };
       expect(projection.capture(query)?.storedEntry?.label).toBe("successor");
       expect(projection.sharingTarget(query)?.entry.sessionId).toBe("successor-worker");
-      await closeOAgentDatabaseByPathAsync(database.path);
+      await closeAurotroneAgentDatabaseByPathAsync(database.path);
       await replace({ label: "new generation" });
       await projection.ensureMaterialized();
       expect(projection.capture(query)?.storedEntry?.label).toBe("new generation");
@@ -353,7 +353,7 @@ it("settles publication before a successor writer and preserves metadata after w
 it.each(["delivered", "lost", "overtaken"] as const)(
   "settles conversation authority before observers when replacement delivery is %s",
   async (boundary) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { scope, write, replace } = setup("conversation-competitor");
       const selected = { ...scope, sessionKey: "agent:main:conversation-selected" };
       const { address, routed } = conversation("channel:C_SYNTHETIC");
@@ -421,7 +421,7 @@ it.each(["delivered", "lost", "overtaken"] as const)(
 it.each(["commit", "rollback", "unknown"] as const)(
   "settles a binding subscriber acquired during pending publication after %s",
   async (boundary) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { scope, write, replace } = setup("pending-conversation-competitor");
       const selected = { ...scope, sessionKey: "agent:main:pending-conversation-selected" };
       const { address, routed } = conversation("channel:C_PENDING_SYNTHETIC");
@@ -550,7 +550,7 @@ it.each(["commit", "rollback", "unknown"] as const)(
 it.each(["metadata only", "lost result", "callback failure", "release failure"] as const)(
   "preserves replacement publication through %s",
   async (boundary) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const cleanupWarnings: unknown[][] = [];
       const getChildLogger = logging.getChildLogger;
       vi.spyOn(logging, "getChildLogger").mockImplementation((...args) => {
@@ -588,7 +588,7 @@ it.each(["metadata only", "lost result", "callback failure", "release failure"] 
       generation.assertCurrent();
       const projection = createSessionMembershipProjection();
       projection.updateTargets([
-        { ...options, storePath: database.path, ...readOAgentDatabaseIdentity(database) },
+        { ...options, storePath: database.path, ...readAurotroneAgentDatabaseIdentity(database) },
       ]);
       let callbackPublication: ReturnType<typeof readPreparedSessionEntryChange>;
       const stopFacts = sessionChanges.subscribeFacts((change) => {
@@ -685,7 +685,7 @@ it.each(["metadata only", "lost result", "callback failure", "release failure"] 
 it.each(["alias membership", "metadata only"] as const)(
   "invalidates unknown %s publication without a receipt",
   async (boundary) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const metadataOnly = boundary === "metadata only";
       const { database, scope, read } = setup("replacement-unknown-membership");
       const { sessionKey } = scope;
@@ -737,9 +737,9 @@ it.each(["alias membership", "metadata only"] as const)(
 );
 
 it("refreshes inline maintenance rows", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { resetConfigRuntimeState, setRuntimeConfigSnapshot } = await import("../config.js");
-    const database = openOAgentDatabase({ agentId: "main" });
+    const database = openAurotroneAgentDatabase({ agentId: "main" });
     const activeKey = "agent:main:replacement-maintenance-active";
     const siblingKey = "agent:main:replacement-maintenance-sibling";
     const archivedKey = "agent:main:replacement-maintenance-old";

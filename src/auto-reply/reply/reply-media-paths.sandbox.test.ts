@@ -2,12 +2,12 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { SandboxWorkspaceAccess } from "../../agents/sandbox/types.js";
-import { resolvePreferredOTmpDir } from "../../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createReplyMediaPathNormalizer } from "./reply-media-paths.js";
 
 const sandboxMocks = vi.hoisted(() => ({
@@ -40,14 +40,14 @@ vi.mock("../../agents/sandbox-paths.js", async () => {
   };
 });
 
-let state: OTestState;
+let state: AurotroneTestState;
 let workspaceDir: string;
 let sandboxDir: string;
 const allowed = '{"proof":"workspace"}\n';
 const outside = '{"proof":"outside"}\n';
 
 beforeEach(async () => {
-  state = await createOTestState({ layout: "state-only" });
+  state = await createAurotroneTestState({ layout: "state-only" });
   workspaceDir = state.path("agent-workspace");
   sandboxDir = state.statePath("sandboxes", "current");
   await fs.mkdir(workspaceDir, { recursive: true });
@@ -145,7 +145,7 @@ it.each(["rw", "ro", "none"] as const)("preserves legitimate media (%s)", async 
   await expectStaged("report.json", allowed);
   const managed = await write(state.statePath("media", "outbound"), "report.json", allowed);
   await expectStaged(managed, allowed);
-  const temp = await fs.mkdtemp(path.join(resolvePreferredOTmpDir(), "reply-media-"));
+  const temp = await fs.mkdtemp(path.join(resolvePreferredAurotroneTmpDir(), "reply-media-"));
   try {
     await expectStaged(await write(temp, "report.json", allowed), allowed);
   } finally {

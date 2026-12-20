@@ -79,7 +79,7 @@ const BrowserDocument = lazy(() => import("../components/browser/browser-documen
   export: "BrowserDocument",
 });
 const BoardDocument = lazy(() => import("../components/board/board-document.tsx"), {
-  export: "OBoardDocument",
+  export: "AurotroneBoardDocument",
 });
 const ApprovalPage = lazy(() => import("../pages/approval/approval-page.tsx"), {
   export: "ApprovalPage",
@@ -92,16 +92,16 @@ const LoginGate = lazy(() => import("../components/login-gate-solid.tsx"), {
 });
 const NoAccess = lazy(() => import("./app-root-no-access.tsx"), { export: "NoAccess" });
 
-export function mountOApp(host: HTMLElement, runtime = bootstrapApplication()): () => void {
+export function mountAurotroneApp(host: HTMLElement, runtime = bootstrapApplication()): () => void {
   adoptBootComposer(runtime.documentMode === null && runtime.focusLocation === null);
   if (!runtime.warmBoot) {
     finishBootFrame();
   }
   host.replaceChildren();
-  return render(() => OApp(host, runtime), host);
+  return render(() => AurotroneApp(host, runtime), host);
 }
 
-function OApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.Element {
+function AurotroneApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.Element {
   const context = runtime.context;
   let readiness: ControlUiReadiness | undefined;
   let readinessLoad: Promise<void> | undefined;
@@ -255,7 +255,7 @@ function OApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.Element 
     const disconnectTooltips = installTitleTooltips(host.ownerDocument);
     const embedHost = nativeEmbedHost();
     host.ownerDocument.documentElement.classList.toggle(
-      "o-native-embed",
+      "aurotrone-native-embed",
       embedHost !== null,
     );
     host.toggleAttribute(
@@ -269,7 +269,7 @@ function OApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.Element 
     }
     void import("../components/session-progress-hovercard-registration.ts");
     if (window) {
-      Object.defineProperty(window, "oControlUi", {
+      Object.defineProperty(window, "aurotroneControlUi", {
         configurable: true,
         get: loadReadiness,
       });
@@ -287,7 +287,7 @@ function OApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.Element 
       const component = runtime.documentMode.kind === "approval" ? ApprovalPage : QuestionPage;
       void component.preload().catch(() => {});
     }
-    globalThis.dispatchEvent(new Event("o-control-ui-rendered"));
+    globalThis.dispatchEvent(new Event("aurotrone-control-ui-rendered"));
     void runtime
       .start()
       .finally(() => {
@@ -313,9 +313,9 @@ function OApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.Element 
       readiness?.disconnect();
       if (
         window &&
-        Object.getOwnPropertyDescriptor(window, "oControlUi")?.get === loadReadiness
+        Object.getOwnPropertyDescriptor(window, "aurotroneControlUi")?.get === loadReadiness
       ) {
-        delete window.oControlUi;
+        delete window.aurotroneControlUi;
       }
       disconnectViewport();
       disconnectTooltips();
@@ -335,17 +335,17 @@ function OApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.Element 
   }
   function Splash(): SolidJSX.Element {
     return (
-      <o-route-fragment style={{ display: "contents" }}>
+      <aurotrone-route-fragment style={{ display: "contents" }}>
         <ConnectingSplash status={startupStatus()} />
-      </o-route-fragment>
+      </aurotrone-route-fragment>
     );
   }
   function DocumentLoading(): SolidJSX.Element {
     return (
       <main class="connect-splash">
-        <o-route-fragment style={{ display: "contents" }}>
+        <aurotrone-route-fragment style={{ display: "contents" }}>
           <LoadingState />
-        </o-route-fragment>
+        </aurotrone-route-fragment>
       </main>
     );
   }
@@ -376,7 +376,7 @@ function OApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.Element 
       }
     };
     const content = () => (
-      <o-route-fragment style={{ display: "contents" }}>
+      <aurotrone-route-fragment style={{ display: "contents" }}>
         <LazyViewError
           actionLabel={props.label ? t("common.retry") : undefined}
           error={props.error}
@@ -392,7 +392,7 @@ function OApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.Element 
               : undefined
           }
         />
-      </o-route-fragment>
+      </aurotrone-route-fragment>
     );
     return <>{props.label ? <main class="connect-splash">{content()}</main> : content()}</>;
   }
@@ -488,7 +488,7 @@ function OApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.Element 
               themeMode={themeMode()}
               fullscreen={true}
             />
-            <o-toast-host />
+            <aurotrone-toast-host />
           </Show>
         </LazyRootBoundary>
         <Show when={!connected() && snapshot().lastError === null}>
@@ -564,14 +564,14 @@ function OApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.Element 
   }
   function Shell(): SolidJSX.Element {
     return (
-      <o-link-reader-hovercard-provider
+      <aurotrone-link-reader-hovercard-provider
         prop:client={snapshot().client}
         prop:readers={availableLinkPreviewReaders(snapshot())}
         prop:claimedReaders={availableLinkReaders(snapshot())}
         prop:pagePreviewContext={context}
         prop:agentId={selection.read().state.selectedId ?? snapshot().assistantAgentId ?? undefined}
       >
-        <o-session-progress-hovercard-provider
+        <aurotrone-session-progress-hovercard-provider
           prop:client={snapshot().client}
           prop:context={context}
           prop:gateway={context.gateway}
@@ -590,8 +590,8 @@ function OApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.Element 
             onboarding={onboarding}
             fallback={<Splash />}
           />
-        </o-session-progress-hovercard-provider>
-      </o-link-reader-hovercard-provider>
+        </aurotrone-session-progress-hovercard-provider>
+      </aurotrone-link-reader-hovercard-provider>
     );
   }
   return (
@@ -612,7 +612,7 @@ function OApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.Element 
           return null;
         }}
       </Show>
-      <o-tooltip-provider>
+      <aurotrone-tooltip-provider>
         <Switch>
           <Match when={runtime.focusLocation?.status === "unsupported"}>
             <main class="connect-splash" role="alert">
@@ -672,7 +672,7 @@ function OApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.Element 
               <Show when={!(documentMode.kind === "approval" && pendingGatewayUrl())}>
                 <LazyRootBoundary
                   label={
-                    documentMode.kind === "approval" ? "approval page" : "o-question-page"
+                    documentMode.kind === "approval" ? "approval page" : "aurotrone-question-page"
                   }
                   fallback={<DocumentLoading />}
                   onClose={closeDocument}
@@ -723,7 +723,7 @@ function OApp(host: HTMLElement, runtime: ApplicationRuntime): SolidJSX.Element 
             </Errored>
           )}
         </Show>
-      </o-tooltip-provider>
+      </aurotrone-tooltip-provider>
     </ApplicationProvider>
   );
 }

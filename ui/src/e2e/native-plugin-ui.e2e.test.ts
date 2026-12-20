@@ -41,7 +41,7 @@ const heading = (page: Page, revision: string) =>
 const outcome = (page: Page) => expect.poll(() => page.getByLabel("Fixture outcome").textContent());
 const text = (page: Page, name: string) => page.getByText(name, { exact: true });
 const sidebar = (page: Page, name: string) =>
-  page.locator("o-app-sidebar").getByRole("button", { name, exact: true });
+  page.locator("aurotrone-app-sidebar").getByRole("button", { name, exact: true });
 const pluginUrl = () => `${suite.server.baseUrl}plugin?plugin=ui-fixture&id=proof`;
 const composerView = "ui-fixture/composer";
 async function expectAbsent(...locators: Locator[]) {
@@ -50,7 +50,7 @@ async function expectAbsent(...locators: Locator[]) {
   }
 }
 async function expectPluginLoading(page: Page) {
-  const panel = page.locator("o-plugin-page");
+  const panel = page.locator("aurotrone-plugin-page");
   await panel.getByRole("status", { name: "Loading…", exact: true }).waitFor();
   await expectAbsent(panel.getByText("Plugin panel unavailable", { exact: true }));
 }
@@ -68,7 +68,7 @@ function mockPlugin(page: Page, revision: string, options: GatewayOptions = {}) 
 }
 function routePlugin(page: Page, module?: string, peers = false) {
   return page.route(
-    `**/__o__/plugins/control-ui/${peers ? "*" : "ui-fixture"}/*/index.js`,
+    `**/__aurotrone__/plugins/control-ui/${peers ? "*" : "ui-fixture"}/*/index.js`,
     (route) => {
       const parts = new URL(route.request().url()).pathname.split("/");
       const body =
@@ -89,7 +89,7 @@ function withHungPeer(revision: string) {
     pluginId: "hung-ui",
     name: "Hung fixture",
     revision: "pending",
-    entryUrl: "/__o__/plugins/control-ui/hung-ui/pending/index.js",
+    entryUrl: "/__aurotrone__/plugins/control-ui/hung-ui/pending/index.js",
     styles: [],
   });
   return result;
@@ -154,7 +154,7 @@ async function visitCustomizeUi(page: Page) {
     }, pluginsUrl);
     await page.getByRole("heading", { name: "Plugins", exact: true }).waitFor();
   }
-  await page.locator("o-plugin-manager .settings-group").waitFor();
+  await page.locator("aurotrone-plugin-manager .settings-group").waitFor();
   await expectAbsent(page.getByRole("dialog"));
 }
 
@@ -187,7 +187,7 @@ suite.define(() => {
             .locator(`.sidebar-recent-session[data-session-key="${sessionKey}"]`)
             .click({ button: "right" });
           await page
-            .locator("o-session-menu")
+            .locator("aurotrone-session-menu")
             .getByRole("menuitem", { name: "Hold session action", exact: true })
             .click();
         } else {
@@ -355,7 +355,7 @@ suite.define(() => {
         await route.fallback();
       });
       await routePlugin(page, pluginModule("pending"), true);
-      const pluginPage = page.locator("o-plugin-page");
+      const pluginPage = page.locator("aurotrone-plugin-page");
 
       try {
         await page.clock.install();
@@ -494,7 +494,7 @@ suite.define(() => {
       await focusChatSidePanel(page);
       expect(await accessory.count()).toBe(1);
       await expect.poll(() => accessory.isVisible()).toBe(false);
-      await page.locator('o-app-sidebar [data-navigation-view="sessions"]').click();
+      await page.locator('aurotrone-app-sidebar [data-navigation-view="sessions"]').click();
       await selectChatLayoutAction(page, "Restore split");
       await restoreChatAsMain(page);
       await expectOneAccessory();
@@ -513,7 +513,7 @@ suite.define(() => {
         await composer.waitFor();
         expect(
           await composer.evaluate((element) =>
-            Boolean(element.closest("o-plugin-view[data-plugin-composer]")),
+            Boolean(element.closest("aurotrone-plugin-view[data-plugin-composer]")),
           ),
         ).toBe(replacement !== "");
         if (replacement === "ui-fixture/failing-composer") {
@@ -574,7 +574,7 @@ suite.define(() => {
       await outcome(page).toContain("view has ended");
       await openHomeFullPage(page);
       await expectOneAccessory();
-      await page.locator('o-app-sidebar [data-navigation-view="sessions"]').click();
+      await page.locator('aurotrone-app-sidebar [data-navigation-view="sessions"]').click();
       await page
         .locator(`.sidebar-recent-session[data-session-key="${otherSessionKey}"] a`)
         .click();
@@ -715,10 +715,10 @@ suite.define(() => {
       await gateway.deferNext("connect");
       await gateway.closeLatest();
       await gateway.waitForRequest("connect", { after: connected });
-      await page.locator("o-app-sidebar .sidebar-rail").waitFor({ state: "visible" });
+      await page.locator("aurotrone-app-sidebar .sidebar-rail").waitFor({ state: "visible" });
       expect(await page.locator("#control-ui-main").getAttribute("inert")).toBeNull();
-      expect(await page.locator("o-router-outlet").getAttribute("inert")).toBeNull();
-      const navigationSidebar = page.locator("o-app-sidebar");
+      expect(await page.locator("aurotrone-router-outlet").getAttribute("inert")).toBeNull();
+      const navigationSidebar = page.locator("aurotrone-app-sidebar");
       await navigationSidebar.locator("[data-rail-more]").click();
       const pagesMenu = page.locator(".sidebar-pages-menu");
       await pagesMenu.waitFor({ state: "visible" });

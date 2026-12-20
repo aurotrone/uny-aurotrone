@@ -11,9 +11,9 @@ import { loadSessionEntry } from "../config/sessions/session-accessor.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
 import { disposeSessionReadContexts } from "./server-methods/sessions-read-cache.test-support.js";
 import {
   directSessionReq,
@@ -81,7 +81,7 @@ test("failed worker cleanup does not block archive, reopen, or Undo, and retains
   const fixture = await archiveFixture("retained worker work\n");
   const { key, sessionId, storePath, worktree, target, entry, draftPath } = fixture;
   const git = (...args: string[]) => execFileAsync("git", ["-C", worktree.path, ...args]);
-  const checkpoint = "refs/o/worker-results/archive-cleanup";
+  const checkpoint = "refs/aurotrone/worker-results/archive-cleanup";
   await git("update-ref", checkpoint, "HEAD");
   const checkpointBefore = (await git("rev-parse", checkpoint)).stdout;
   const transcript = await loadSeededTranscriptEvents(fixture.transcriptScope);
@@ -97,8 +97,8 @@ test("failed worker cleanup does not block archive, reopen, or Undo, and retains
     directSessionReq("sessions.patch", { ...target, archived }, { context });
   expect(await patch(true)).toMatchObject({ ok: true });
   await disposeSessionReadContexts();
-  await closeOAgentDatabasesAsync(path.dirname(storePath));
-  closeOAgentDatabasesForTest(path.dirname(storePath));
+  await closeAurotroneAgentDatabasesAsync(path.dirname(storePath));
+  closeAurotroneAgentDatabasesForTest(path.dirname(storePath));
   context = { ...context };
   expect(entry()).toMatchObject({
     sessionId,

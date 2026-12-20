@@ -1,6 +1,6 @@
 import os from "node:os";
 import type { Command } from "commander";
-import { timestampMsToIsoString } from "o/plugin-sdk/number-runtime";
+import { timestampMsToIsoString } from "aurotrone/plugin-sdk/number-runtime";
 import { registerMatrixAccountCommands } from "./cli-account.js";
 import { registerMatrixDirectCommands } from "./cli-direct.js";
 import { registerMatrixDoctorCommands } from "./cli-doctor.js";
@@ -37,7 +37,7 @@ export function registerMatrixCli(params: { program: Command }): void {
   const root = params.program
     .command("matrix")
     .description("Matrix channel utilities")
-    .addHelpText("after", () => "\nDocs: https://docs.o.ai/channels/matrix\n");
+    .addHelpText("after", () => "\nDocs: https://docs.aurotrone.ai/channels/matrix\n");
 
   registerMatrixAccountCommands(root);
   const profile = root.command("profile").description("Manage Matrix bot profile");
@@ -101,7 +101,7 @@ export function registerMatrixCli(params: { program: Command }): void {
 
   devices
     .command("prune-stale")
-    .description("Delete stale O-managed devices for this account")
+    .description("Delete stale Aurotrone-managed devices for this account")
     .option("--account <id>", "Account ID (for multi-account setups)")
     .option("--verbose", "Show detailed diagnostics")
     .option("--json", "Output as JSON")

@@ -1,4 +1,4 @@
-import OKit
+import AurotroneKit
 import SwiftUI
 
 struct ChatToolReview: Hashable, Sendable, Identifiable {
@@ -66,10 +66,10 @@ extension ChatToolReview.Status {
 
     var tint: Color {
         switch self {
-        case .reviewing, .aborted: OChatTheme.muted
-        case .approved: OChatTheme.success
-        case .denied: OChatTheme.danger
-        case .timedOut: OChatTheme.warning
+        case .reviewing, .aborted: AurotroneChatTheme.muted
+        case .approved: AurotroneChatTheme.success
+        case .denied: AurotroneChatTheme.danger
+        case .timedOut: AurotroneChatTheme.warning
         }
     }
 }
@@ -98,18 +98,18 @@ struct ChatToolReviewLabel: View {
                 Text(self.status.title)
                 if let command = self.item.commandPreview {
                     Text(verbatim: command)
-                        .font(OChatTypography.mono(size: 14, relativeTo: .footnote))
+                        .font(AurotroneChatTypography.mono(size: 14, relativeTo: .footnote))
                         .lineLimit(1)
                         .truncationMode(.middle)
                         .layoutPriority(-1)
                 }
                 if let outcome = self.status.outcome {
-                    Text(outcome).font(OChatTypography.footnote)
+                    Text(outcome).font(AurotroneChatTypography.footnote)
                 }
                 if self.attempts > 1 || (self.status == .approved && self.item.isError),
                    let result = self.item.trailingStatus(attempts: self.attempts)
                 {
-                    Text(verbatim: result).font(OChatTypography.footnote)
+                    Text(verbatim: result).font(AurotroneChatTypography.footnote)
                 }
             }
             .chatTextShimmer(self.status == .reviewing)
@@ -149,8 +149,8 @@ struct ChatToolReviewSections: View {
 
     private func field(_ title: LocalizedStringKey, value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(title).font(OChatTypography.settingsBody)
-            Text(verbatim: value).font(OChatTypography.settingsBody).foregroundStyle(.secondary)
+            Text(title).font(AurotroneChatTypography.settingsBody)
+            Text(verbatim: value).font(AurotroneChatTypography.settingsBody).foregroundStyle(.secondary)
         }
         .chatReadingText()
         .accessibilityElement(children: .combine)

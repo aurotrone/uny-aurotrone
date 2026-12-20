@@ -129,7 +129,7 @@ it("leaves an initial clock failure outside the proof catch", async () => {
 it.each(["pass", "fail"] as const)(
   "persists a %s result through the real evidence writer",
   async (status) => {
-    const repoRoot = tempRoots.make("o-script-proof-");
+    const repoRoot = tempRoots.make("aurotrone-script-proof-");
     const artifactBase = path.join(repoRoot, ".artifacts", "qa-e2e", "script");
     const summaryFile = path.join(artifactBase, "nested", "summary.json");
     const writer = createQaScriptEvidenceWriter({

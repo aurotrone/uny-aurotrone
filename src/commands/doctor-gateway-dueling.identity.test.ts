@@ -46,11 +46,11 @@ type Difference =
   | "unavailable"
   | "confirmation drift";
 const installations = {
-  named: ["lisa", "o-gateway-lisa", "o-lisa"],
-  "reverse aliases": ["lisa", "o-lisa", "o-gateway-lisa"],
-  default: [undefined, "o-gateway", "aurotrone"],
-  "canonical default": [undefined, "o-gateway", "o-gateway"],
-  "Compose env ports": ["lisa", "o-gateway-lisa", "o-lisa"],
+  named: ["lisa", "aurotrone-gateway-lisa", "aurotrone-lisa"],
+  "reverse aliases": ["lisa", "aurotrone-lisa", "aurotrone-gateway-lisa"],
+  default: [undefined, "aurotrone-gateway", "aurotrone"],
+  "canonical default": [undefined, "aurotrone-gateway", "aurotrone-gateway"],
+  "Compose env ports": ["lisa", "aurotrone-gateway-lisa", "aurotrone-lisa"],
   "explicit relocated": ["lisa", "operator-gateway", "operator-gateway"],
 } as const;
 type Installation = keyof typeof installations;
@@ -70,7 +70,7 @@ async function exerciseDoctor(
   const systemPath = `/etc/systemd/system/${systemName}`;
   const systemFile = path.join(home, "system-unit.service");
   const packageRoot = path.join(home, "package");
-  const entrypoint = path.join(packageRoot, "o.mjs");
+  const entrypoint = path.join(packageRoot, "aurotrone.mjs");
   const stateDir = path.join(
     home,
     explicit ? "operator-state" : `.aurotrone${profile ? "-lisa" : ""}`,
@@ -105,7 +105,7 @@ async function exerciseDoctor(
       .map((value) => `Environment="${value}"`)
       .join("\n")}\n`;
   await fs.writeFile(userPath, unit(userName));
-  const legacyName = "o-lisa.service";
+  const legacyName = "aurotrone-lisa.service";
   const legacyPath = path.join(path.dirname(userPath), legacyName);
   if (afterRemoval) {
     await fs.writeFile(legacyPath, unit(legacyName));

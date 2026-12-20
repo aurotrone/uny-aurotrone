@@ -4,12 +4,12 @@ import {
   resolveSessionTranscriptsDirForAgent,
   resolveSessionStorePathCore,
 } from "../config/sessions/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export type RuntimeDirLabel = "Sessions dir" | "Session store dir" | "OAuth dir";
 
 export function resolveSessionRuntimeDirectories(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   homedir: () => string,
 ): Map<string, RuntimeDirLabel> {

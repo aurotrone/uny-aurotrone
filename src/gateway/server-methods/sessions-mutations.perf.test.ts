@@ -27,20 +27,20 @@ import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as patchProjection from "../sessions-patch.js";
 import { sessionMutationHandlers } from "./sessions-mutations.js";
 import { createSessionMutationContext } from "./sessions-mutations.native-consent.test-support.js";
 import { createSessionMutationTestClient } from "./sessions-mutations.owner.test-support.js";
 import type { GatewayClient } from "./types.js";
 
-afterEach(() => closeOAgentDatabasesForTest());
+afterEach(() => closeAurotroneAgentDatabasesForTest());
 
 function humanClient(): GatewayClient {
   const client = createSessionMutationTestClient("perf-reviewer");
@@ -66,7 +66,7 @@ test.for([
 ])(
   "prepares archived metadata %j from committed state while a writer is pending",
   async ({ patch, count, stale, noop }, { signal }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       await captureRuntimeConfigAsyncReader()();
       const keys = Array.from({ length: count }, (_, index) => `agent:main:contended-${index}`);
       const skillsSnapshot = {
@@ -91,7 +91,7 @@ test.for([
           sessionDiffBaseline: baseline(key, "before"),
         });
       }
-      const database = openOAgentDatabase({ agentId: "main", env: state.env });
+      const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
       const entered = createDeferredCore();
       const release = createDeferredCore();
       const projected = createDeferredCore();
@@ -117,10 +117,10 @@ test.for([
           }
           return reserve(...args);
         });
-      const writer = runOAgentWriteAdmission(database, async () => {
+      const writer = runAurotroneAgentWriteAdmission(database, async () => {
         entered.resolve();
         await release.promise;
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (current) => {
             for (const [index, key] of keys.entries()) {
               writeSessionEntry(current, key, {
@@ -220,7 +220,7 @@ test.for([
   },
 );
 
-function trackReads(database: ReturnType<typeof openOAgentDatabase>) {
+function trackReads(database: ReturnType<typeof openAurotroneAgentDatabase>) {
   return trackSqliteStatementExecutions(
     requireNativeSqliteDatabase(database.db),
     ["whole-store-projection", "transcript-full-hydration"] as const,
@@ -259,7 +259,7 @@ function isWholeSessionStoreProjection(normalizedSql: string): boolean {
 test.each([{ color: "purple" }, { label: "Renamed" }, { label: " Taken " }])(
   "sessions.patch %j avoids transcript-worker startup, unrelated hydration, and host ACP reads",
   async (patch) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       await captureRuntimeConfigAsyncReader()();
       const targetKey = "agent:main:single-patch-target";
       const snapshots = {
@@ -291,7 +291,7 @@ test.each([{ color: "purple" }, { label: "Renamed" }, { label: " Taken " }])(
       await rotateDatabaseWorkers(historyLane);
       const historyWorkers = historyLane.pool.getSnapshot();
       expect(historyWorkers.workers).toBe(0);
-      const database = openOAgentDatabase({ agentId: "main", env: state.env });
+      const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
       const statements = trackReads(database);
       const respond = vi.fn();
       const hostSql = observeHostDataSql();
@@ -340,7 +340,7 @@ test.each([{ color: "purple" }, { label: "Renamed" }, { label: " Taken " }])(
 );
 
 test("sessions.patchMany archives 30 human sessions without transcript hydration", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     await captureRuntimeConfigAsyncReader()();
     const targets = Array.from({ length: 30 }, (_, index) => ({
       key: `agent:main:archive-perf-${index}`,
@@ -365,7 +365,7 @@ test("sessions.patchMany archives 30 human sessions without transcript hydration
       });
     }
 
-    const database = openOAgentDatabase({ agentId: "main", env: state.env });
+    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
     const statements = trackReads(database);
     loadTranscriptEventsSync(scopeFor(targets[0]!));
     expect(statements.counts["transcript-full-hydration"]).toBe(1);
@@ -434,7 +434,7 @@ test("sessions.patchMany archives 30 human sessions without transcript hydration
       });
       expect(await loadTranscriptEvents(scope)).not.toContainEqual(
         expect.objectContaining({
-          message: expect.objectContaining({ customType: "o.system-note" }),
+          message: expect.objectContaining({ customType: "aurotrone.system-note" }),
         }),
       );
     }

@@ -1,5 +1,5 @@
-import { jsonResponse } from "o/plugin-sdk/test-env";
-import { installPinnedHostnameTestHooks } from "o/plugin-sdk/test-media-understanding";
+import { jsonResponse } from "aurotrone/plugin-sdk/test-env";
+import { installPinnedHostnameTestHooks } from "aurotrone/plugin-sdk/test-media-understanding";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { binaryResponse, stubFetch } from "./provider-test-helpers.js";
 import { buildVydraSpeechProvider } from "./speech-provider.js";

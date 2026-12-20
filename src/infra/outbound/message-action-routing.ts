@@ -15,7 +15,7 @@ import type {
   ChannelMessageActionName,
   ChannelThreadingToolContext,
 } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { readBooleanParam } from "../../plugin-sdk/boolean-param.js";
 import { normalizeAccountId } from "../../routing/account-id.js";
 import { readTrimmedStringAlias } from "../../utils/string-readers.js";
@@ -308,7 +308,7 @@ export async function prepareMessageRoute(params: {
 }
 
 export async function resolveMessageTarget(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: ChannelId;
   action: ChannelMessageActionName;
   args: Record<string, unknown>;

@@ -1,4 +1,4 @@
-import { withFetchPreconnect } from "o/plugin-sdk/test-env";
+import { withFetchPreconnect } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { telegramBotInfoForTest } from "./bot.create-telegram-bot.test-support.js";
 import { probeTelegram } from "./probe.js";

@@ -7,8 +7,8 @@ import { isDeepStrictEqual } from "node:util";
 import { serialize } from "node:v8";
 import { getChildLogger } from "../logging/logger.js";
 import { pluginInstanceInvocation } from "../plugins/plugin-instance-invocation.js";
-import { INCOGNITO_AGENT_SQLITE_BASENAME } from "../state/o-agent-db.paths.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { INCOGNITO_AGENT_SQLITE_BASENAME } from "../state/aurotrone-agent-db.paths.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import { racePromiseWithAbortSignal } from "./abort-signal.js";
 import {
   resolveIdentityPathViaExistingAncestor,
@@ -161,7 +161,7 @@ export function captureSqliteWorkerOpen(
     retireIdle: retireIdle ? () => inCaller(retireIdle) : undefined,
     maintenanceScope: custody.cleanupAccess
       ? undefined
-      : (custody.maintenanceScope ?? getODatabaseMaintenanceScope()),
+      : (custody.maintenanceScope ?? getAurotroneDatabaseMaintenanceScope()),
     ...(preparation !== undefined ? { preparation: serialize(preparation) } : {}),
     runtimeGeneration: options.runtimeGeneration,
     carrierUrl,

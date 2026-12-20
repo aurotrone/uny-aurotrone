@@ -10,15 +10,15 @@ import {
 } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
-import { openOAgentDatabase } from "./o-agent-db.js";
+import { openAurotroneAgentDatabase } from "./aurotrone-agent-db.js";
 import {
-  AurotroneStateDatabaseCache,
-  recordOStateDatabaseOpenFailure,
-} from "./o-state-db-cache.js";
-import { withExistingOStateDatabaseReadOnly } from "./o-state-db-readonly.js";
-import { openOStateDatabase } from "./o-state-db.js";
+  openAuroStateDatabaseCache,
+  recordAurotroneStateDatabaseOpenFailure,
+} from "./aurotrone-state-db-cache.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "./aurotrone-state-db-readonly.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-schema-budget-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-schema-budget-");
 function observeExecutions() {
   const queries: string[] = [];
   return {
@@ -50,14 +50,14 @@ it("keeps admitted reads free of schema checks and freshness probes", async () =
     projection: "list" as const,
   };
   await upsertSessionEntryCore(scope, { sessionId: "schema-budget", updatedAt: 1 });
-  openOAgentDatabase(scope);
-  const state = openOStateDatabase(scope);
+  openAurotroneAgentDatabase(scope);
+  const state = openAurotroneStateDatabase(scope);
   const read = () => {
     expect(loadSessionEntryReadOnly(scope)?.sessionId).toBe("schema-budget");
     expect(listSessionEntriesCore(scope).map(({ entry }) => entry.sessionId)).toEqual([
       "schema-budget",
     ]);
-    expect(openOStateDatabase(scope)).toBe(state);
+    expect(openAurotroneStateDatabase(scope)).toBe(state);
   };
   read();
   expect(trace.queries.some((sql) => /^PRAGMA user_version\b/i.test(sql))).toBe(true);
@@ -74,7 +74,7 @@ it("keeps admitted reads free of schema checks and freshness probes", async () =
   expectNoChecks(trace.queries);
   trace.queries.length = 0;
   for (let i = 0; i < 100; i++) {
-    expect(withExistingOStateDatabaseReadOnly(({ db }) => db, scope)).toBe(state.db);
+    expect(withExistingAurotroneStateDatabaseReadOnly(({ db }) => db, scope)).toBe(state.db);
   }
   expectNoChecks(trace.queries);
   trace.restore();
@@ -82,14 +82,14 @@ it("keeps admitted reads free of schema checks and freshness probes", async () =
 
 it("invalidates cached admission after terminal revocation", () => {
   const scope = { env: { AUROTRONE_STATE_DIR: sessionDirs.make() } };
-  const database = openOStateDatabase(scope);
-  const cached = () => AurotroneStateDatabaseCache.getCachedOStateDatabase(database.path);
+  const database = openAurotroneStateDatabase(scope);
+  const cached = () => openAuroStateDatabaseCache.getCachedAurotroneStateDatabase(database.path);
   expect(cached()).toBe(database);
   const failure = new Error("synthetic revoked state admission");
-  recordOStateDatabaseOpenFailure(database.path, failure);
+  recordAurotroneStateDatabaseOpenFailure(database.path, failure);
   const trace = observeExecutions();
   expect(cached).toThrow(failure);
-  expect(() => withExistingOStateDatabaseReadOnly(() => undefined, scope)).toThrow(failure);
+  expect(() => withExistingAurotroneStateDatabaseReadOnly(() => undefined, scope)).toThrow(failure);
   trace.expectIdle();
   trace.restore();
 });

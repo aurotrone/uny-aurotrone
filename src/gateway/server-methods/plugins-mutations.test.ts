@@ -14,7 +14,7 @@ import {
 } from "../../plugins/lifecycle.js";
 import { ManagedPluginLifecycleError } from "../../plugins/management-lifecycle-error.js";
 import type { installManagedPlugin } from "../../plugins/management-mutations.js";
-import { OStateLeaseAcquisitionError } from "../../state/o-state-lease-error.js";
+import { AurotroneStateLeaseAcquisitionError } from "../../state/aurotrone-state-lease-error.js";
 import type { GatewayRequestHandler, RespondFn } from "./types.js";
 
 const managementMocks = vi.hoisted(() => ({
@@ -292,7 +292,7 @@ describe("plugin management Gateway mutation handlers", () => {
     { label: "cleanup", error: new Error("file cleanup failed") },
     {
       label: "nested lease",
-      error: new OStateLeaseAcquisitionError("package cleanup lease", {
+      error: new AurotroneStateLeaseAcquisitionError("package cleanup lease", {
         kind: "held",
         holder: { owner: "another-package-owner", epoch: 1 },
       }),

@@ -26,8 +26,8 @@ Use the systemd user manager’s `XDG_CONFIG_HOME` for installation and
 `aurotrone update`; this lets update reuse the service’s compatible Node when the
 shell’s Node is unsupported. Uninstall follows the manager’s unit path, regardless
 of the shell’s configuration directory. For named profiles,
-`o-gateway-<profile>.service` takes precedence over legacy
-`o-<profile>.service` in the shell’s directory.
+`aurotrone-gateway-<profile>.service` takes precedence over legacy
+`aurotrone-<profile>.service` in the shell’s directory.
 
 On macOS, uninstall verifies the selected profile’s saved and loaded LaunchAgent
 before stopping or removal. Unrelated or unverifiable jobs remain unchanged. Bun
@@ -157,7 +157,7 @@ Aurotrone does not remove them automatically. If you masked the default user
 service for maintenance, remove the hold before updating:
 
 ```bash
-systemctl --user unmask o-gateway.service
+systemctl --user unmask aurotrone-gateway.service
 aurotrone update
 ```
 
@@ -263,7 +263,7 @@ npm installation. The Gateway uses the new installation's script and keeps its
 recorded Node if it still exists, including a Node pinned with `--runtime-path`.
 If an unpinned Node is missing, the Gateway uses a supported replacement. An
 existing script or custom launcher is kept. Aurotrone recognizes its own resident
-launcher (`o-launcher.mjs`) by the digest line the launcher carries, so a
+launcher (`aurotrone-launcher.mjs`) by the digest line the launcher carries, so a
 launcher from any release is reused. A hand-edited launcher no longer matches its
 digest and is kept as a custom launcher.
 After an update commits, the new Gateway writes its own release's launcher. The
@@ -323,21 +323,21 @@ Use `--wrapper` when the managed service must start through another executable, 
 Service inspection preserves empty quoted arguments in systemd commands and Windows batch launchers, keeping later arguments in their original positions.
 
 ```bash
-cat > ~/.local/bin/o-doppler <<'EOF'
+cat > ~/.local/bin/aurotrone-doppler <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 exec doppler run --project my-project --config production -- aurotrone "$@"
 EOF
-chmod +x ~/.local/bin/o-doppler
+chmod +x ~/.local/bin/aurotrone-doppler
 
-aurotrone gateway install --wrapper ~/.local/bin/o-doppler --force
+aurotrone gateway install --wrapper ~/.local/bin/aurotrone-doppler --force
 aurotrone gateway restart
 ```
 
 You can also set the wrapper through the environment. `gateway install` validates that the path is an executable file, writes the wrapper into the service `ProgramArguments`, and persists `AUROTRONE_WRAPPER` in the service environment for later forced reinstalls, updates, and doctor repairs.
 
 ```bash
-AUROTRONE_WRAPPER="$HOME/.local/bin/o-doppler" aurotrone gateway install --force
+AUROTRONE_WRAPPER="$HOME/.local/bin/aurotrone-doppler" aurotrone gateway install --force
 aurotrone doctor
 ```
 

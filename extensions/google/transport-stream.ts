@@ -1,4 +1,4 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
 import {
   getApiProvider,
   getEnvApiKey,
@@ -7,16 +7,16 @@ import {
   type Model,
   type ModelRequestHeaders,
   type ProviderContext,
-} from "o/plugin-sdk/llm";
-import { parseStrictNonNegativeInteger } from "o/plugin-sdk/number-runtime";
-import { executeWithApiKeyRotation } from "o/plugin-sdk/provider-auth-runtime";
+} from "aurotrone/plugin-sdk/llm";
+import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { executeWithApiKeyRotation } from "aurotrone/plugin-sdk/provider-auth-runtime";
 import {
   createProviderHttpError,
   providerOperationRetryConfig,
   resolveGoogleVertexOrigin,
   resolveProviderRequestHeaders,
-} from "o/plugin-sdk/provider-http";
-import { omitNullRequestHeaders } from "o/plugin-sdk/provider-request-headers";
+} from "aurotrone/plugin-sdk/provider-http";
+import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";
 import {
   buildAssistantMessage,
   buildGoogleGenerationConfig,
@@ -40,12 +40,12 @@ import {
   notifyProviderHttpResponse,
   prepareSystemPrompt,
   transformTransportMessages,
-} from "o/plugin-sdk/provider-transport-runtime";
+} from "aurotrone/plugin-sdk/provider-transport-runtime";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { parseGeminiAuth } from "./gemini-auth.js";
 import { stripGoogleProviderPrefix } from "./model-id.js";
 import { readGooglePlanAuthError } from "./plan-errors.js";
@@ -108,7 +108,7 @@ function normalizeGoogleTransportRouteApi(
 ): CanonicalGoogleTransportApi | undefined {
   switch (api) {
     case "google-generative-ai":
-    case "o-google-generative-ai-transport":
+    case "aurotrone-google-generative-ai-transport":
       return "google-generative-ai";
     case "google-vertex":
       return "google-vertex";

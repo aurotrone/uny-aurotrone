@@ -1,7 +1,7 @@
 {
   "name": "@aurotrone/cloudflare",
   "version": "2026.12.15",
-  "description": "Cloudflare R2 storage provider for O.",
+  "description": "Cloudflare R2 storage provider for Aurotrone.",
   "repository": {
     "type": "git",
     "url": "https://github.com/aurotrone/aurotrone"
@@ -27,7 +27,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "oVersion": "2026.12.15"
+      "aurotroneVersion": "2026.12.15"
     },
     "release": {
       "publishToAuroHub": true,

@@ -5,7 +5,7 @@ import { runNodeScript } from "../../../test/helpers/run-node-script.js";
 import { observeSqliteReadSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import * as skillPaths from "../../agents/utils/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as boundaryFileRead from "../../infra/boundary-file-read.js";
 import { sha256Hex } from "../../infra/crypto-digest.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
@@ -19,7 +19,7 @@ import { createPluginCache, withPluginCache } from "../../plugins/plugin-cache.j
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { writeRegistryPackagePlugin } from "../../plugins/test-helpers/plugin-registry-snapshot.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { pinConfigDir } from "../../utils.js";
 import * as pluginSkills from "../loading/plugin-skills.js";
 import { mergeSkillRecords } from "../loading/skill-precedence.js";
@@ -91,7 +91,7 @@ const temporary = useAutoCleanupTempDirTracker((cleanup) =>
     vi.useRealTimers();
     clearCurrentPluginMetadataSnapshot();
     clearPluginMetadataLifecycleCaches();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     vi.unstubAllEnvs();
     pinConfigDir();
     cleanup();
@@ -128,7 +128,7 @@ it("refreshes every agent from admitted metadata without inventory fallback in a
   );
   const fallback = vi.spyOn(pluginSkills, "resolvePluginSkillRoots");
   for (const enabled of [true, false]) {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         entries: {
           main: { workspace: workspaceDirs[0] },
@@ -170,7 +170,7 @@ it.each(["standalone", "gateway"])(
     pinConfigDir();
     const pluginRoot = path.join(root, "plugin");
     const dirs = await workspaces(root);
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { load: { paths: [pluginRoot] }, entries: { fixture: { enabled: true } } },
     };
     const planning = {
@@ -183,7 +183,7 @@ it.each(["standalone", "gateway"])(
     const publishPlugin = async (name: string) => {
       await write(pluginRoot, name, "Original");
       await fs.writeFile(
-        path.join(pluginRoot, "o.plugin.json"),
+        path.join(pluginRoot, "aurotrone.plugin.json"),
         JSON.stringify({ id: "fixture", configSchema: { type: "object" }, skills: [name] }),
       );
       const index = withPluginCache(createPluginCache(), () =>
@@ -251,7 +251,7 @@ it("reads deferred plugin files once while choosing different names for each wor
     await write(workspaceDir, name, "Local copy");
     const roots = [workspaceDir, shared].map((dir) => ({
       dir,
-      source: "o-extra",
+      source: "aurotrone-extra",
       tier: "extra" as const,
     }));
     requests.push(
@@ -307,8 +307,8 @@ it("reads shared skill roots once per scan while retaining workspace entries and
   const dirs = await workspaces(root);
   const requests = dirs.map((workspaceDir, index) =>
     selected(workspaceDir, [
-      { dir: sharedDir, source: "o-managed", tier: "managed", order: index + 1 },
-      { dir: path.join(workspaceDir, "skills"), source: "o-workspace", tier: "workspace" },
+      { dir: sharedDir, source: "aurotrone-managed", tier: "managed", order: index + 1 },
+      { dir: path.join(workspaceDir, "skills"), source: "aurotrone-workspace", tier: "workspace" },
     ]),
   );
   const opened = vi.spyOn(boundaryFileRead, "openRootFileSync");
@@ -346,7 +346,7 @@ it("keeps shared-root file limits and hardlink policies separate within a scan",
     policies.map(([rejectHardlinks, maxSkillFileBytes], index) =>
       selected(
         root,
-        [{ dir: sharedDir, source: "o-managed", tier: "managed", rejectHardlinks }],
+        [{ dir: sharedDir, source: "aurotrone-managed", tier: "managed", rejectHardlinks }],
         { ...resolveSkillDiscoveryLimits(), maxSkillFileBytes },
         String(index),
       ),
@@ -370,8 +370,8 @@ it("fingerprints precedence winners without resolving paths for discarded collis
   await write(path.join(execution, "skills"), "extra", "Execution extra");
   await write(path.join(execution, "skills"), "guide", "Execution guide");
   const input = selected(root, [
-    { dir: managed, source: "o-managed", tier: "managed" },
-    { dir: workspace, source: "o-workspace", tier: "workspace" },
+    { dir: managed, source: "aurotrone-managed", tier: "managed" },
+    { dir: workspace, source: "aurotrone-workspace", tier: "workspace" },
   ]);
   input.selection.request.executionWorkspaceDir = execution;
   const canonicalize = vi.spyOn(skillPaths, "canonicalizePath");

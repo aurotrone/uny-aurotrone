@@ -1,7 +1,7 @@
 import path from "node:path";
 import { withNodeRuntimePath } from "../../../node-runtime-env.mjs";
 import { theme } from "../../../packages/terminal-core/src/theme.js";
-import type { ConfigFileSnapshot } from "../../config/types.o.js";
+import type { ConfigFileSnapshot } from "../../config/types.aurotrone.js";
 import { isBunRuntime } from "../../daemon/runtime-binary.js";
 import { describePackageStagingShortfall } from "../../infra/disk-space.js";
 import { formatErrorMessage } from "../../infra/errors.js";
@@ -41,7 +41,7 @@ import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import { withCommandProcessScope } from "../../process/exec-spawn.js";
 import { runCommandWithTimeout } from "../../process/exec.js";
 import { defaultRuntime } from "../../runtime.js";
-import type { OSchemaVersions } from "../../state/o-schema-versions.js";
+import type { AurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
 import { resolveInstalledPackageFrontend } from "../../update/installation-identity.js";
 import { VERSION } from "../../version.js";
 import { formatGatewayServiceRootRedirect } from "../daemon-cli/shared.js";
@@ -325,7 +325,7 @@ export async function resolveUpdateCommandTarget(
       let packageInstallTarget: ResolvedGlobalInstallTarget | undefined;
       let installedPackageName: string;
       let packageAlreadyCurrent = false;
-      let packageTargetSchemaVersions: OSchemaVersions | undefined;
+      let packageTargetSchemaVersions: AurotroneSchemaVersions | undefined;
       let packageRuntimeTarget: Parameters<typeof resolvePackageRuntimePreflight>[0]["target"];
       let packageUnpackedSize: number | undefined;
       let managedServiceRootRedirect: ManagedServiceRootRedirect | null = null;
@@ -582,7 +582,7 @@ export async function resolveUpdateCommandTarget(
                 targetMetadata.error && !targetMetadata.versionMissing
                   ? "target-registry-metadata"
                   : "target-version-resolution",
-                `Could not inspect exact package target o@${targetVersion}: ${targetMetadata.error ?? `registry returned version ${targetMetadata.version ?? "unknown"}`}.`,
+                `Could not inspect exact package target aurotrone@${targetVersion}: ${targetMetadata.error ?? `registry returned version ${targetMetadata.version ?? "unknown"}`}.`,
               );
               await refuseUpdate(
                 "target-metadata-preflight",

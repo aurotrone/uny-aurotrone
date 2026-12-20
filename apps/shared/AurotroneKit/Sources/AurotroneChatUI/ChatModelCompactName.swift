@@ -5,7 +5,7 @@ import Foundation
 /// Beside the OpenAI mark, "GPT-6.2 Astra" reads as "6.2 Astra"; beside Anthropic's, "Claude Opus 5.5"
 /// reads as "Opus 5.5". Only the visible text changes: ids, selection, search and accessible names keep
 /// the full name. The Control UI (ui/src/lib/model-compact-name.ts) follows the same rule, and both run
-/// the cases in Tests/OKitTests/Fixtures/model-compact-names.json.
+/// the cases in Tests/AurotroneKitTests/Fixtures/model-compact-names.json.
 enum ChatModelCompactName {
     /// Makers and the model family their names start with.
     private static let makerFamilies: [String: String] = [

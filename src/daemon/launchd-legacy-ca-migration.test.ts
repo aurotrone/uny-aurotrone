@@ -34,7 +34,7 @@ const privatePem = `${PROXY_FIXTURE_CERTIFICATE}\n`;
 const stock = gunzipSync(
   await fs.readFile(new URL("./fixtures/legacy-ca/openbsd-1.22.2.1.pem.gz", import.meta.url)),
 );
-const programArguments = ["/usr/local/bin/node", "/opt/o/o.mjs", "gateway"];
+const programArguments = ["/usr/local/bin/node", "/opt/aurotrone/aurotrone.mjs", "gateway"];
 let legacy = Buffer.alloc(0);
 let legacyFailure: Error | undefined;
 beforeEach(() => {
@@ -90,7 +90,7 @@ afterEach(() => vi.restoreAllMocks());
 
 async function installedFixture(installedCa = legacyPath) {
   const home = dirs.make("launchd-ca-migration-");
-  const label = "ai.o.ca-migration-test";
+  const label = "ai.aurotrone.ca-migration-test";
   const env = {
     HOME: home,
     AUROTRONE_STATE_DIR: path.join(home, "state"),

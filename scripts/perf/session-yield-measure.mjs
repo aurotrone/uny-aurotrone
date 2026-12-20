@@ -23,7 +23,7 @@ assert(values.root && values.baseline && values.output && global.gc);
 assert(!existsSync(values.output), "Refusing to overwrite evidence");
 const root = path.resolve(values.root);
 const fixture = JSON.parse(readFileSync(path.join(root, "fixture.json"), "utf8"));
-assert.equal(fixture.format, "o-session-read-transactions-v1");
+assert.equal(fixture.format, "aurotrone-session-read-transactions-v1");
 const operations = Number(values.operations);
 assert(Number.isSafeInteger(operations) && operations > 0);
 const repo = process.cwd();
@@ -62,7 +62,7 @@ registerHooks({
   },
 });
 const { createRequesterYieldCallback } = await import(
-  sourceUrl("src/agents/o-tools.requester-yield.ts")
+  sourceUrl("src/agents/aurotrone-tools.requester-yield.ts")
 );
 const { createSessionRowProjection } = await import(
   sourceUrl("src/gateway/session-row-projection.ts")
@@ -78,11 +78,11 @@ const sweeps = [
   baselineSweep,
   values.control ? baselineSweep : (await import(sweepUrl)).sweepUnreachableSessionYields,
 ];
-const { closeOAgentDatabasesAsync } = await import(
-  sourceUrl("src/state/o-agent-db.ts")
+const { closeAurotroneAgentDatabasesAsync } = await import(
+  sourceUrl("src/state/aurotrone-agent-db.ts")
 );
-const { closeOStateDatabaseAsync } = await import(
-  sourceUrl("src/state/o-state-db-cache.ts")
+const { closeAurotroneStateDatabaseAsync } = await import(
+  sourceUrl("src/state/aurotrone-state-db-cache.ts")
 );
 const { createSessionsYieldTool: before } = await import(urls[0]);
 const { createSessionsYieldTool: after } = await import(urls[1]);
@@ -186,6 +186,6 @@ try {
 } finally {
   inspector.disconnect();
   projection.dispose();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 }

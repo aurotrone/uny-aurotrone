@@ -1,12 +1,12 @@
 import path from "node:path";
-import * as transcript from "o/plugin-sdk/context-engine-transcript-runtime";
+import * as transcript from "aurotrone/plugin-sdk/context-engine-transcript-runtime";
 import { afterAll, assert, expect, it } from "vitest";
 import * as sessions from "../config/sessions/session-accessor.js";
 import { runWithSessionTranscriptReadFence } from "../config/sessions/session-transcript-read-fence.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { appendSessionTranscriptMessageByIdentity } from "./session-transcript-runtime.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-sdk-context-engine-transcript-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-sdk-context-engine-transcript-");
 
 type Scope = { agentId: string; sessionId: string; sessionKey: string; storePath: string };
 

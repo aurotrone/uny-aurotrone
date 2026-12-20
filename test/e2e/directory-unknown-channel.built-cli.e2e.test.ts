@@ -1,10 +1,10 @@
 import path from "node:path";
 import { expect, it } from "vitest";
 import { runCliProcessChild } from "../../src/cli/cli-process-child.test-helpers.js";
-import { createOTestInstance } from "../helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../helpers/aurotrone-test-instance.js";
 
 it("recovers an unknown directory channel using the ID from the advised inventory", async () => {
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name: "directory-unknown-channel",
     config: {
       plugins: { allow: ["googlechat"], entries: { googlechat: { enabled: true } } },
@@ -14,7 +14,7 @@ it("recovers an unknown directory channel using the ID from the advised inventor
   try {
     const cli = (args: string[]) =>
       runCliProcessChild({
-        nodeArgs: [path.resolve("o.mjs"), ...args],
+        nodeArgs: [path.resolve("aurotrone.mjs"), ...args],
         cwd: instance.homeDir,
         env: { ...instance.state.envVars, PATH: path.dirname(process.execPath), NO_COLOR: "1" },
       });

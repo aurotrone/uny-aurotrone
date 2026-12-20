@@ -13,16 +13,16 @@ import {
 } from "../../sessions/session-controller.lifecycle.js";
 import { runQueuedStoreWrite, type StoreWriterQueue } from "../../shared/store-writer-queue.js";
 import {
-  resolveOAgentSqlitePath,
-  type OAgentDatabaseOptions,
-} from "../../state/o-agent-db.js";
+  resolveAurotroneAgentSqlitePath,
+  type AurotroneAgentDatabaseOptions,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  resolveOStateDirForDatabasePath,
-  resolveOStateSqlitePath,
-} from "../../state/o-state-db.paths.js";
-import { captureOStateReadWorkerContext } from "../../state/o-state-worker-context.js";
+  resolveAurotroneStateDirForDatabasePath,
+  resolveAurotroneStateSqlitePath,
+} from "../../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateReadWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { preparePersonalSessionPins } from "../../state/user-preferences-session-pins.js";
-import type { OConfig } from "../types.js";
+import type { AurotroneConfig } from "../types.js";
 import type {
   SessionColdBatchInput,
   SessionColdCleanupCursor,
@@ -71,7 +71,7 @@ const cleanupScans = new Map<
   string,
   { identity: string; fingerprint: string; idleUntil?: number }
 >();
-const pendingSweeps = new Map<string, { sessionId: string; afterSeq?: number }>();
+const pendingSweeps = new Map<string, { sessionId: string; afterSeq?: number; maxRows: number }>();
 const detachCursors = new Map<string, SessionDetachmentCursor>();
 const log = createSubsystemLogger("session-cold-storage");
 const oversizedUntil = new Map<string, number>();
@@ -83,15 +83,15 @@ const MAX_BATCH_BYTES = 64 * 1024 * 1024;
 const MAX_SWEEP_UNITS_PER_BATCH = 512;
 const CLEANUP_IDLE_RESCAN_MS = 6 * 60 * 60 * 1000;
 
-function workerDatabaseOptions(options: OAgentDatabaseOptions) {
+function workerDatabaseOptions(options: AurotroneAgentDatabaseOptions) {
   const sourceEnv = options.env ?? process.env;
   return {
     agentId: options.agentId,
-    path: resolveOAgentSqlitePath(options),
+    path: resolveAurotroneAgentSqlitePath(options),
     env: {
       ...captureSessionTranscriptStorageEnvironment(sourceEnv),
-      AUROTRONE_STATE_DIR: resolveOStateDirForDatabasePath(
-        options.database?.path ?? resolveOStateSqlitePath(sourceEnv),
+      AUROTRONE_STATE_DIR: resolveAurotroneStateDirForDatabasePath(
+        options.database?.path ?? resolveAurotroneStateSqlitePath(sourceEnv),
       ),
     },
   };
@@ -100,7 +100,7 @@ function workerDatabaseOptions(options: OAgentDatabaseOptions) {
 async function archiveSessionColdBatch(
   options: SessionColdBatchOptions,
 ): Promise<SessionColdBatchResult> {
-  const storePath = resolveOAgentSqlitePath(options.databaseOptions);
+  const storePath = resolveAurotroneAgentSqlitePath(options.databaseOptions);
   const source = { readIdentity: options.readIdentity, readCustody: options.readCustody };
   const assertCurrent = () => {
     options.signal?.throwIfAborted();
@@ -296,8 +296,9 @@ async function archiveSessionColdBatch(
       const cleanupBudget = { deferredMs: 0 };
       let remainingSweepUnits = MAX_SWEEP_UNITS_PER_BATCH;
       for (const sessionId of sweepIds) {
-        let afterSeq = pendingSweep?.sessionId === sessionId ? pendingSweep.afterSeq : -1;
-        let maxRows = 256;
+        const resume = pendingSweep?.sessionId === sessionId ? pendingSweep : undefined;
+        let afterSeq = resume ? resume.afterSeq : -1;
+        let maxRows = resume?.maxRows ?? 256;
         let complete = false;
         while (remainingSweepUnits > 0) {
           remainingSweepUnits--;
@@ -332,7 +333,7 @@ async function archiveSessionColdBatch(
           }
         }
         if (!complete) {
-          pendingSweeps.set(storePath, { sessionId, afterSeq });
+          pendingSweeps.set(storePath, { sessionId, afterSeq, maxRows });
           break;
         }
         pendingSweeps.delete(storePath);
@@ -451,7 +452,7 @@ export async function restoreSessionColdTranscript(
       ...(scope.storePath ? { storePath: path.resolve(scope.storePath) } : {}),
       env: captureSessionTranscriptStorageEnvironment(scope.env ?? process.env),
     };
-    const context = captureOStateReadWorkerContext({ env: captured.env });
+    const context = captureAurotroneStateReadWorkerContext({ env: captured.env });
     const assertPreparedCurrent = () => {
       signal?.throwIfAborted();
       context.maintenanceScope?.assertAdmission();
@@ -462,7 +463,7 @@ export async function restoreSessionColdTranscript(
       ? { ...preparation.target }
       : await prepareSqliteTranscriptReadScope(captured, signal);
     assertPreparedCurrent();
-    const databasePath = resolveOAgentSqlitePath(toDatabaseOptions(target));
+    const databasePath = resolveAurotroneAgentSqlitePath(toDatabaseOptions(target));
     target.path = databasePath;
     const options = toDatabaseOptions(target);
     const identity = await readDatabasePathIdentity(databasePath);
@@ -522,7 +523,7 @@ export async function restoreSessionColdTranscript(
   }
   const resolved = preparation.target;
   const options = toDatabaseOptions(resolved);
-  const storePath = resolveOAgentSqlitePath(options);
+  const storePath = resolveAurotroneAgentSqlitePath(options);
   const key = `${storePath}\0${resolved.sessionId}`;
   const initial = await preparation.readMetadata("initial");
   signal?.throwIfAborted();
@@ -591,7 +592,7 @@ export async function restoreSessionColdTranscript(
 }
 
 export async function runSessionColdStorageMaintenance(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   deferIdlePageReclamation?: boolean;
   assertCurrent?: () => void;
   signal?: AbortSignal;

@@ -4,7 +4,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ChatSubmittedAppContext: View {
-    let items: [OChatMessage.OMetadata.AppContextItem]
+    let items: [AurotroneChatMessage.AurotroneMetadata.AppContextItem]
     let alignment: HorizontalAlignment
 
     var body: some View {
@@ -32,7 +32,7 @@ struct ChatSubmittedAppContext: View {
                 .frame(width: 15, height: 15)
                 .accessibilityHidden(true)
                 Text(verbatim: item.title)
-                    .font(OChatTypography.body(size: 15, weight: .medium, relativeTo: .subheadline))
+                    .font(AurotroneChatTypography.body(size: 15, weight: .medium, relativeTo: .subheadline))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.leading, 10)
@@ -43,7 +43,7 @@ struct ChatSubmittedAppContext: View {
     }
 
     static func thumbnail(_ icon: String) -> CGImage? {
-        guard icon.hasPrefix("data:image/"), let bytes = OSidebarAgentAvatarSource.inlineData(icon),
+        guard icon.hasPrefix("data:image/"), let bytes = AurotroneSidebarAgentAvatarSource.inlineData(icon),
               let source = CGImageSourceCreateWithData(bytes as CFData, nil),
               let type = CGImageSourceGetType(source) as String?,
               [

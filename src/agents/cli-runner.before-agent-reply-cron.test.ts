@@ -20,7 +20,7 @@ import type { HookRunner } from "../plugins/hooks.js";
 import { createUserTurnTranscriptRecorder } from "../sessions/user-turn-transcript.js";
 import { createTestUserTurnTranscriptTarget } from "../sessions/user-turn-transcript.test-support.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { wrapRunWithTestPreparedAdmission } from "./admitted-run-context.test-support.js";
 import {
   getOrCreateSessionMcpRuntime,
@@ -98,7 +98,7 @@ const runParams = {
   agentId: "main",
   sessionFile: "/tmp/test-session.jsonl",
   workspaceDir: "/tmp/test-workspace",
-  prompt: "__o_memory_core_short_term_promotion_dream__",
+  prompt: "__aurotrone_memory_core_short_term_promotion_dream__",
   provider: "codex-cli",
   model: "gpt-5.5",
   timeoutMs: 30_000,
@@ -210,12 +210,12 @@ describe("runCliAgent before_agent_reply seam", () => {
   it.each(["run abort", "caller revocation"] as const)(
     "stops an in-flight reply hook from admitting work after %s",
     async (reason) => {
-      await withOTestState({ label: "cli-hook-abort" }, async (state) => {
+      await withAurotroneTestState({ label: "cli-hook-abort" }, async (state) => {
         const target = {
           agentId: "main",
           sessionKey: "agent:main:cron:hook-abort",
           sessionId: "hook-run",
-          storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+          storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
         };
         const entry = {
           sessionId: target.sessionId,
@@ -277,7 +277,7 @@ describe("runCliAgent before_agent_reply seam", () => {
   it.each(["current root", "reassigned root", "ordinary session"] as const)(
     "holds early hook authority for %s and releases handled turns",
     async (scenario) => {
-      await withOTestState({ label: "cli-before-reply-authority" }, async (state) => {
+      await withAurotroneTestState({ label: "cli-before-reply-authority" }, async (state) => {
         const target = {
           agentId: "main",
           sessionKey:
@@ -285,7 +285,7 @@ describe("runCliAgent before_agent_reply seam", () => {
               ? "agent:main:ordinary-hook"
               : "agent:main:cron:hook-authority",
           sessionId: "hook-run-1",
-          storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+          storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
         };
         const entry = {
           sessionId: target.sessionId,
@@ -462,7 +462,7 @@ describe("runCliAgent before_agent_reply seam", () => {
         effectiveAuthProfileId: profileId,
         authProfileStore: store,
         agentDir: "/tmp/agent",
-        AurotroneHistoryPrompt: "history",
+        openAuroHistoryPrompt: "history",
         reusableCliSession: { mode: "reuse", sessionId: "stale-session" },
         params: {
           ...context.params,

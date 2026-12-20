@@ -32,7 +32,7 @@ export function retainedSnapshots(roots) {
   const visit = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const file = path.join(dir, entry.name);
-      if (/^o-(?:sqlite-readonly-|doctor-lint-state-)/.test(entry.name)) {
+      if (/^aurotrone-(?:sqlite-readonly-|doctor-lint-state-)/.test(entry.name)) {
         retained.push(file);
       }
       if (entry.isDirectory()) {

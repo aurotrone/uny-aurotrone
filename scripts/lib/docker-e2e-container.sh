@@ -269,7 +269,7 @@ docker_e2e_wait_for_proof() {
   local container_name="$1"
   local attempts="$2"
   for _ in $(seq 1 "$attempts"); do
-    if docker exec "$container_name" test -f /tmp/o-proof-ready; then
+    if docker exec "$container_name" test -f /tmp/aurotrone-proof-ready; then
       return 0
     fi
     if [ "$(docker inspect --format '{{.State.Running}}' "$container_name")" != "true" ]; then

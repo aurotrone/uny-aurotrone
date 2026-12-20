@@ -13,12 +13,12 @@ import { RESOLVE_AGENT_GIT } from "./agent-git-shim.js";
 import {
   createSourceCliFixture,
   withSourceCliParent,
-} from "./o-cli-invocation.test-support.js";
+} from "./aurotrone-cli-invocation.test-support.js";
 import {
   clearGatewayAgentCliShim,
   mergeGatewayAgentCliPath,
   prepareGatewayAgentCliShim,
-} from "./o-cli-shim.js";
+} from "./aurotrone-cli-shim.js";
 
 afterEach(clearGatewayAgentCliShim);
 
@@ -64,7 +64,7 @@ it.skipIf(process.platform === "win32")(
       expect(result.stdout).toMatch(/^git version /);
       expect((await fs.stat(agent)).mode & 0o777).toBe(0o755);
       expect(await fs.readFile(path.join(agent, "container", "git"), "utf8")).toBe(
-        "#!/bin/sh\n. /tmp/o-agent-git/git\n",
+        "#!/bin/sh\n. /tmp/aurotrone-agent-git/git\n",
       );
     }),
 );

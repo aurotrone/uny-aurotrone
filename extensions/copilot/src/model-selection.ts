@@ -1,5 +1,5 @@
 import type { CapiSessionOptions, CreateSessionOptions } from "@microsoft/copilot-sdk";
-import { buildAgentRuntimePlan } from "o/plugin-sdk/agent-harness-runtime";
+import { buildAgentRuntimePlan } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import type { AttemptParamsLike } from "./attempt-types.js";
 import type { CopilotModelProviderInput, ResolvedCopilotProvider } from "./provider-bridge.js";
 

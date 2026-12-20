@@ -4,12 +4,12 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { storeLiveApiKeyProfile } from "../../test/helpers/live-api-key-profile.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../test/helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../test/helpers/aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { isLiveTestEnabled, logLiveProgress } from "../agents/live-test-helpers.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { CronRunLogEntry } from "../cron/run-log-types.js";
 import type { CronJob } from "../cron/types.js";
 import { listKnownProviderAuthEnvVarNamesCore } from "../secrets/provider-env-vars.js";
@@ -24,7 +24,7 @@ const MODEL_ID = "gpt-5.6-luna";
 const MODEL_KEY = `openai/${MODEL_ID}`;
 const RUN_TIMEOUT_MS = 300_000;
 
-async function cliJson(instance: OTestInstance, args: string[]): Promise<unknown> {
+async function cliJson(instance: AurotroneTestInstance, args: string[]): Promise<unknown> {
   const result = await instance.cli(
     [...args, "--url", instance.url, "--token", instance.gatewayToken, "--json"],
     { timeoutMs: RUN_TIMEOUT_MS + 30_000 },
@@ -37,7 +37,7 @@ describeLive("cron tool allowlists through live harnesses", () => {
   it.each(["aurotrone", "codex"] as const)(
     "%s preserves empty caps and applies edited names, groups, globs, and aliases",
     async (runtime) => {
-      const instance = await createOTestInstance({
+      const instance = await createAurotroneTestInstance({
         name: `cron-tools-${runtime}`,
         env: {
           ...Object.fromEntries(
@@ -55,7 +55,7 @@ describeLive("cron tool allowlists through live harnesses", () => {
       await runQaGatewayFixture(
         async () => {
           const workspace = instance.state.workspaceDir;
-          const config: OConfig = {
+          const config: AurotroneConfig = {
             gateway: {
               mode: "local",
               port: instance.port,

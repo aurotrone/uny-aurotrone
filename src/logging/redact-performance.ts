@@ -2,7 +2,7 @@ import { channel } from "node:diagnostics_channel";
 import { performance } from "node:perf_hooks";
 import { isMainThread, threadId } from "node:worker_threads";
 
-const redactionPerformance = channel("o.redaction");
+const redactionPerformance = channel("aurotrone.redaction");
 
 export function startRedactionMeasurement(operation: "text" | "log-record") {
   if (!redactionPerformance.hasSubscribers) {

@@ -13,7 +13,7 @@ function fixture(size = 4, transferredSize = size) {
     hash.update(chunk.subarray(0, Math.min(remaining, chunk.length)));
   }
   const expected = {
-    repository: "o/o",
+    repository: "aurotrone/aurotrone",
     artifactId: 777,
     artifactName: "retained-image",
     artifactDigest: `sha256:${hash.digest("hex")}`,
@@ -171,7 +171,7 @@ describe("exact artifact streaming digest verification", () => {
       params.fetchImpl.mock.calls.map(([url]) =>
         url instanceof Request ? url.url : url.toString(),
       ),
-    ).toEqual(["https://api.github.com/repos/o/o/actions/artifacts/777"]);
+    ).toEqual(["https://api.github.com/repos/aurotrone/aurotrone/actions/artifacts/777"]);
 
     params.metadata.expired = true;
     await expect(

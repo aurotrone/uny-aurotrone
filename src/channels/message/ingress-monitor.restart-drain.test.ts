@@ -20,7 +20,7 @@ import {
 } from "../../process/gateway-work-admission.js";
 import { getAsyncWorkSignal, trackAsyncWork } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import {
   createChannelIngressMonitor,
   type ChannelIngressMonitorLifecycle,
@@ -41,13 +41,13 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(() => {
   resetGatewayWorkAdmission();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 async function withQueue(
   run: (queue: ChannelIngressQueue<StoredEvent>) => Promise<void>,
 ): Promise<void> {
-  const stateDir = tempDirs.make("o-ingress-restart-lifecycle-");
+  const stateDir = tempDirs.make("aurotrone-ingress-restart-lifecycle-");
   await run(createChannelIngressQueue({ channelId: "test", accountId: "a", stateDir }));
 }
 
@@ -154,7 +154,7 @@ function runRestartDrainFixture(stateDir: string): Promise<RestartDrainProof> {
 }
 
 it("reaches ingress idle after the Gateway commits restart drain", async () => {
-  const stateDir = tempDirs.make("o-ingress-gateway-restart-");
+  const stateDir = tempDirs.make("aurotrone-ingress-gateway-restart-");
   const proof = await runRestartDrainFixture(stateDir);
   expect(proof).toMatchObject({
     restart: "emitted",

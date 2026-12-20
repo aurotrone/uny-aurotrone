@@ -487,7 +487,7 @@ export function defineSessionPlacementModuleBoundaryTests(
             sessionId: "session-cloud-e2e",
             status: "running",
             updatedAt: Date.now(),
-            worktree: { id: "worktree-1", branch: "o/cloud-e2e", repoRoot: WORKSPACE },
+            worktree: { id: "worktree-1", branch: "aurotrone/cloud-e2e", repoRoot: WORKSPACE },
             placement: activePlacement,
           },
           makeRow("Managed", "active", 1),
@@ -521,7 +521,7 @@ export function defineSessionPlacementModuleBoundaryTests(
       await sessionRow.hover();
       await sessionRow.click({ button: "right" });
       const stopWorker = page
-        .locator("o-session-menu")
+        .locator("aurotrone-session-menu")
         .getByRole("menuitem", { name: "Stop cloud device…" });
       await stopWorker.waitFor();
       await stopWorker.click();

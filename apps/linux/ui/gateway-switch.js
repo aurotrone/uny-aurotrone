@@ -47,7 +47,7 @@
   const handlers = window.webkit.messageHandlers;
   // Retain WebKit's weakly cached registry so our JavaScript adapter survives GC.
   Object.defineProperty(window, "__AUROTRONE_GATEWAY_HANDLERS__", { value: handlers, configurable: true });
-  Object.defineProperty(handlers, "oGateways", {
+  Object.defineProperty(handlers, "aurotroneGateways", {
     value: { postMessage: post }, configurable: true,
   });
 }

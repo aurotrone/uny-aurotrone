@@ -7,7 +7,7 @@ import {
   validateGatewayPasswordInput,
 } from "../commands/onboard-helpers.js";
 import type { SecretInputMode } from "../commands/onboard-types.js";
-import type { GatewayAuthConfig, OConfig } from "../config/config.js";
+import type { GatewayAuthConfig, AurotroneConfig } from "../config/config.js";
 import { ensureControlUiAllowedOriginsForNonLoopbackBind } from "../config/gateway-control-ui-origins.js";
 import {
   normalizeSecretInputString,
@@ -35,8 +35,8 @@ import type {
 
 type ConfigureGatewayOptions = {
   flow: WizardFlow;
-  baseConfig: OConfig;
-  nextConfig: OConfig;
+  baseConfig: AurotroneConfig;
+  nextConfig: AurotroneConfig;
   quickstartGateway: QuickstartGatewayDefaults;
   secretInputMode?: SecretInputMode;
   prompter: WizardPrompter;

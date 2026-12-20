@@ -2,16 +2,16 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { Command } from "commander";
-import { isToolResultError } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { isToolResultError } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   clearMemoryPluginState,
   getMemoryCapabilityRegistration,
   listActiveMemoryPublicArtifacts,
   registerMemoryCapability,
   type MemoryPluginCapability,
-} from "o/plugin-sdk/memory-host-core";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+} from "aurotrone/plugin-sdk/memory-host-core";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { afterEach, describe, test, expect, vi } from "vitest";
 import { makeUserMessage } from "../test-support/message-fixtures.test-support.js";
 import type { MemoryConfig } from "./config.js";
@@ -28,8 +28,8 @@ const moduleMocks = vi.hoisted(() => ({
   loadLanceDbModule: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
 }));
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/runtime-env")>();
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>();
   return {
     ...actual,
     ensureGlobalUndiciEnvProxyDispatcher: () => {
@@ -54,9 +54,9 @@ vi.mock("openai", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/memory-core-host-engine-embeddings", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-embeddings", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/memory-core-host-engine-embeddings")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/memory-core-host-engine-embeddings")>();
   return {
     ...actual,
     getMemoryEmbeddingProvider: (...args: Parameters<typeof actual.getMemoryEmbeddingProvider>) => {
@@ -353,7 +353,7 @@ function registerMemoryPlugin<
 }
 
 describe("memory plugin e2e", () => {
-  const { getDbPath, getTmpDir } = installTmpDirHarness({ prefix: "o-memory-test-" });
+  const { getDbPath, getTmpDir } = installTmpDirHarness({ prefix: "aurotrone-memory-test-" });
 
   afterEach(() => {
     clearMemoryPluginState();
@@ -523,7 +523,7 @@ describe("memory plugin e2e", () => {
       config: cfg,
       embed: () => embedQuery,
       close: closeProvider,
-      agentDir: "/tmp/o-agent",
+      agentDir: "/tmp/aurotrone-agent",
       directClientError: "direct OpenAI client should not be constructed",
     });
     const { registerTool, registerService } = api;
@@ -539,7 +539,7 @@ describe("memory plugin e2e", () => {
     );
     expect(providerOptions.config).toBe(cfg);
     expect(providerOptions).toMatchObject({
-      agentDir: "/tmp/o-agent",
+      agentDir: "/tmp/aurotrone-agent",
       provider: "openai",
       fallback: "none",
       model: "text-embedding-3-small",

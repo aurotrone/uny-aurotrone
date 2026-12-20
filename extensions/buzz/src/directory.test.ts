@@ -1,6 +1,6 @@
 import { getPublicKey, type Event } from "nostr-tools";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBuzzRelayInfoFetchMock, relayMocks } from "./buzz-bus.test-helpers.js";
 import { buzzPlugin } from "./channel.js";
@@ -150,7 +150,7 @@ describe("Buzz live directory", () => {
           ? { source: "env", provider: "default", id: "UNAVAILABLE_KEY" }
           : PRIVATE_KEY,
       }).cfg.channels.buzz;
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         channels: { buzz: { enabled: rootEnabled, accounts: { ada: account } } },
       };
       const params = { cfg, accountId: "ada", runtime };

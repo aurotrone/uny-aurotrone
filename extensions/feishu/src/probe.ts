@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import { raceWithTimeoutAndAbort } from "./async.js";
 import { createFeishuClient, type FeishuClientCredentials } from "./client.js";
 import type { FeishuProbeResult } from "./types.js";
@@ -152,7 +152,7 @@ export async function registerFeishuAiAgent(
     const responseResult = await raceWithTimeoutAndAbort(
       client.request<FeishuAiAgentRegistrationResponse>({
         method: "POST",
-        url: "/open-apis/bot/v1/o_bot/ping",
+        url: "/open-apis/bot/v1/aurotrone_bot/ping",
         data: { needBotInfo: true },
         timeout: FEISHU_PROBE_REQUEST_TIMEOUT_MS,
       }),

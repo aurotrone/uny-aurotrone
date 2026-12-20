@@ -10,9 +10,9 @@ import {
 } from "../node-host/config.js";
 import { updateConfigMachineStateInDatabase } from "../state/config-machine-state-write.js";
 import {
-  closeOStateDatabaseForTest,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { readConfigMachineStateWithMetadata } from "../test-utils/config-machine-state.js";
 import { withGatewayLockHeld } from "./state-migrations.gateway-lock.test-support.js";
 import {
@@ -29,7 +29,7 @@ const gateway = {
   port: 18443,
   tls: false,
   tlsFingerprint: "fixture-digest",
-  contextPath: "/o-gw",
+  contextPath: "/aurotrone-gw",
 };
 const nodeIdentity = {
   version: 1 as const,
@@ -43,13 +43,13 @@ const legacyConfig = { ...nodeIdentity, token: "test-token-placeholder" };
 describe("legacy node-host Doctor migration", () => {
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
     afterEach(() => {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       cleanup();
     });
   });
 
   function useStateDir() {
-    const stateDir = tempDirs.make("o-node-host-migration-");
+    const stateDir = tempDirs.make("aurotrone-node-host-migration-");
     const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
     return {
       env,
@@ -78,7 +78,7 @@ describe("legacy node-host Doctor migration", () => {
     updatedAtMs: number,
     config: Partial<NodeHostConfig>,
   ) {
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) =>
         updateConfigMachineStateInDatabase(
           db,

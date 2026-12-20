@@ -1,6 +1,6 @@
-import { describeAccountSnapshot } from "o/plugin-sdk/account-helpers";
-import { adaptScopedAccountAccessor } from "o/plugin-sdk/channel-config-helpers";
-import type { ChannelPlugin } from "o/plugin-sdk/channel-core";
+import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
+import { adaptScopedAccountAccessor } from "aurotrone/plugin-sdk/channel-config-helpers";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
 import { isSlackPluginAccountConfigured } from "./account-configured.js";
 import { inspectSlackAccount } from "./account-inspect.js";
 import type { ResolvedSlackAccount } from "./accounts.js";

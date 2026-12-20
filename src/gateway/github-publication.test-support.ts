@@ -13,22 +13,22 @@ import {
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
 import { buildSessionCreationStamp } from "../config/sessions/session-entry-provenance.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withEngineStoreAdmission } from "../infra/database-engine/admission-scope.js";
 import type { GitHubPublicationRequesterSnapshot } from "../state/github-publication-requester.js";
 import { insertGitHubPublicationSessionLifecycle } from "../state/github-publication-session-lifecycles.worker.js";
-import { closeOAgentDatabases } from "../state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabases } from "../state/aurotrone-agent-db-lifecycle.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
-import { ensureGitHubPublicationSchema } from "../state/o-state-db-schema-additive.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
+import { ensureGitHubPublicationSchema } from "../state/aurotrone-state-db-schema-additive.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  type OStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { ensureCanonicalUserProfileForEmail } from "../state/user-profile-writes.js";
 import { currentGitHubPublicationConfig } from "./github-publication-availability.js";
 import {
@@ -140,7 +140,7 @@ vi.mock("../process/exec.js", async (importOriginal) => {
       args[0] === "show-ref" &&
       args[1] === "--verify" &&
       args[2] === "--quiet" &&
-      args[3]?.startsWith("refs/o/removals/");
+      args[3]?.startsWith("refs/aurotrone/removals/");
     if (!list && !pendingRemoval) {
       return await actual.runCommandWithTimeout(argv, options);
     }
@@ -234,7 +234,7 @@ function withSystemRequesterFixture(coordinator: ReturnType<typeof createCoordin
 }
 
 type PublicationFixtureOptions<T> = Omit<T, "getCommittedRuntimeConfig"> & {
-  getCommittedRuntimeConfig?: () => OConfig;
+  getCommittedRuntimeConfig?: () => AurotroneConfig;
 };
 
 export function createTestGitHubPublicationRuntime({
@@ -254,7 +254,7 @@ export function createTestGitHubPublicationCoordinator(
     getCommittedRuntimeConfig = currentGitHubPublicationConfig,
     ...params
   }: PublicationFixtureOptions<Parameters<typeof createCoordinator>[0]> = {
-    placements: createWorkerSessionPlacementStore({ database: openOStateDatabase() }),
+    placements: createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase() }),
   },
 ) {
   return withSystemRequesterFixture(
@@ -267,7 +267,7 @@ export function createTestGitHubPublicationCoordinator(
 
 export const SESSION_KEY = "agent:main:dashboard:publication";
 export const SESSION_ID = "session-publication";
-export const BRANCH = "o/publication";
+export const BRANCH = "aurotrone/publication";
 const BASE_HEAD = "a".repeat(40);
 export const OLD_HEAD = "b".repeat(40);
 export const NEW_HEAD = "c".repeat(40);
@@ -327,7 +327,7 @@ export function overrideCommands(
 }
 
 export function seedLocalPublication(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   params: {
     requestId: string;
     status: "requested" | "publishing";
@@ -355,7 +355,7 @@ export function seedLocalPublication(
     body: "Recovered after Gateway restart.",
     status: params.status,
     gateway_instance_id: params.headCommit === null ? null : "previous-gateway-instance",
-    repository: params.headCommit === null ? null : "o/o",
+    repository: params.headCommit === null ? null : "aurotrone/aurotrone",
     branch: BRANCH,
     base_branch: params.headCommit === null ? null : "main",
     source_head_commit: OLD_HEAD,
@@ -457,8 +457,8 @@ export async function persistClaimPublicationWorkspace() {
 }
 
 async function closePublicationTestAgentDatabases() {
-  withEngineStoreAdmission(() => closeOAgentDatabases());
-  await closeOAgentDatabasesAsync();
+  withEngineStoreAdmission(() => closeAurotroneAgentDatabases());
+  await closeAurotroneAgentDatabasesAsync();
 }
 
 export function installGitHubPublicationTestHarness(
@@ -467,9 +467,9 @@ export function installGitHubPublicationTestHarness(
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterAll(async () => {
       await closePublicationTestAgentDatabases();
-      closeOAgentDatabasesForTest();
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      closeAurotroneAgentDatabasesForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       cleanup();
     }),
   );
@@ -481,7 +481,7 @@ export function installGitHubPublicationTestHarness(
         mock.mockReset();
       }
     }
-    root = tempDirs.make("o-publication-");
+    root = tempDirs.make("aurotrone-publication-");
     vi.stubEnv("AUROTRONE_STATE_DIR", root);
     realWorktree = harnessOptions.realWorktree ?? false;
     sessionCreation =
@@ -537,7 +537,7 @@ export function installGitHubPublicationTestHarness(
     mocks.resolveRepository.mockResolvedValue({
       checkoutRoot: "/repo/worktree",
       repoRoot: "/repo",
-      originUrl: "git@github.com:o/o.git",
+      originUrl: "git@github.com:aurotrone/aurotrone.git",
       fingerprint: "fingerprint-1",
     });
     mocks.loadSession.mockImplementation((sessionKey: string) => ({
@@ -584,7 +584,7 @@ export function installGitHubPublicationTestHarness(
   afterEach(async () => {
     await closePublicationTestAgentDatabases();
     clearRuntimeConfigSnapshot();
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     vi.unstubAllEnvs();
   });
 }

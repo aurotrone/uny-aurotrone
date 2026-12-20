@@ -6,16 +6,16 @@ import {
 import { normalizeDatabasePath } from "../infra/sqlite-worker-identity.js";
 import { resolveGlobalSet } from "../shared/global-singleton.js";
 import { notifyListeners, registerListener } from "../shared/listeners.js";
-import { readTrackedStateDatabaseIdentity } from "./o-state-db-handle.js";
+import { readTrackedStateDatabaseIdentity } from "./aurotrone-state-db-handle.js";
 import type { UserGitHubConnectionCommit } from "./user-github-connections.types.js";
 
 type ConnectionAuthorityChange = { databasePath: string; changedOwners: readonly string[] };
 const authorityObservers = resolveGlobalSet<(publication: ConnectionAuthorityChange) => void>(
-  Symbol.for("o.userGitHubConnectionAuthority"),
+  Symbol.for("aurotrone.userGitHubConnectionAuthority"),
   "close-and-restart",
 );
 const retirementObservers = resolveGlobalSet<(profileIds: readonly string[]) => void>(
-  Symbol.for("o.userGitHubProfileRetirement"),
+  Symbol.for("aurotrone.userGitHubProfileRetirement"),
   "close-and-restart",
 );
 

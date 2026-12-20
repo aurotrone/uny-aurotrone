@@ -30,11 +30,11 @@ and `DEVELOPER_DIR` variables, so task-local installations work too.
 Run from the repository root; put output in a build directory, not source control:
 
 ```sh
-apps/shared/OWatchRTC/build.sh watchos /tmp/watch-rtc-device arm64 arm64_32
-apps/shared/OWatchRTC/build.sh watchsimulator /tmp/watch-rtc-simulator arm64 x86_64
+apps/shared/AurotroneWatchRTC/build.sh watchos /tmp/watch-rtc-device arm64 arm64_32
+apps/shared/AurotroneWatchRTC/build.sh watchsimulator /tmp/watch-rtc-simulator arm64 x86_64
 ```
 
-Each command writes `libo_watch_rtc.a` and its Cargo build cache to the
+Each command writes `libaurotrone_watch_rtc.a` and its Cargo build cache to the
 chosen output directory. CI can set `AUROTRONE_WATCH_RTC_CACHE_DIR` to reuse compiled slices across fresh
 Xcode builds. The phase checks source, compiler, SDK, target and build-setting
 fingerprints plus the archive checksum before reuse; a miss runs the locked Cargo
@@ -49,7 +49,7 @@ build. The final archive is always written into the requested output directory. 
 | watchsimulator | x86_64 | x86_64-apple-watchos-sim |
 
 Add `include/` to the Swift import/header search path and the selected output
-directory to the library search path. Link `libo_watch_rtc.a`, Security,
+directory to the library search path. Link `libaurotrone_watch_rtc.a`, Security,
 Network and AVFAudio. Device and simulator outputs must stay in separate
 directories; they are different platforms even when both contain `arm64`.
 
@@ -65,7 +65,7 @@ transitive versions.
 Run the pinned native engine tests without opening network sockets:
 
 ```sh
-cargo +nightly-2026-10-02 test --locked --manifest-path apps/shared/OWatchRTC/Cargo.toml --lib -- --test-threads=1
+cargo +nightly-2026-10-02 test --locked --manifest-path apps/shared/AurotroneWatchRTC/Cargo.toml --lib -- --test-threads=1
 ```
 
 The iOS CI test phase runs these tests too. They exchange authenticated Opus

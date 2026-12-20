@@ -21,7 +21,7 @@ afterEach(async () => {
 
 describe("classic onboarding process", () => {
   it("exits through wizard cancellation when Ctrl-D ends stdin at the first prompt", async () => {
-    const home = await fs.mkdtemp(path.join(os.tmpdir(), "o-onboard-eof-"));
+    const home = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-onboard-eof-"));
     homes.add(home);
     const result = await runNodeScript(
       [

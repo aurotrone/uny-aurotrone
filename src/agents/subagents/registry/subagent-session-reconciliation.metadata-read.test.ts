@@ -5,9 +5,9 @@ import {
   resolveSqliteScope,
   toDatabaseOptions,
 } from "../../../config/sessions/session-accessor.sqlite-scope.js";
-import { openOAgentDatabase } from "../../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../../state/aurotrone-agent-db.js";
 import { observeMainThreadReads } from "../../../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import {
   resolveStoredSubagentCapabilities as readCapabilities,
   resolvePersistedSubagentToolPolicyEnvelope as readPolicy,
@@ -21,7 +21,7 @@ import {
 } from "./subagent-session-reconciliation.js";
 
 it("reads subagent lifecycle and policy metadata without decoding unrelated session payloads", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const storePath = state.statePath("agents/main/sessions/sessions.json");
     const childSessionKey = "agent:main:subagent:target";
     const options = { cfg: { session: { store: storePath } } };
@@ -121,7 +121,7 @@ it("reads subagent lifecycle and policy metadata without decoding unrelated sess
       await readCompletion({ ...params, childSessionKey: "agent:main:subagent:missing" }),
     ).toBeNull();
 
-    const database = openOAgentDatabase(
+    const database = openAurotroneAgentDatabase(
       toDatabaseOptions(resolveSqliteScope({ storePath, sessionKey: childSessionKey })),
     );
     database.db

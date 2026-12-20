@@ -9,9 +9,9 @@ import {
   agentHarnessAttemptTerminal,
   type AgentHarnessAttemptParamsV2,
   type AgentMessage,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { runInHarnessToolAuthorityForTest } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { runInHarnessToolAuthorityForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { vi } from "vitest";
 import { runCopilotAttempt as runCopilotAttemptImpl } from "./attempt.js";
 import type { CopilotClientPool } from "./runtime.js";

@@ -2,7 +2,7 @@ import { createHmac } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { text as readText } from "node:stream/consumers";
-import { withServer } from "o/plugin-sdk/test-env";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 import { expectDelivery, postJson, withTransport } from "./crabline-transport.test-support.js";
 

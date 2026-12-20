@@ -8,12 +8,12 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const budgetPath = "config/env-var-count-budget.txt";
-const gitIdentity = ["-c", "user.name=Aurotrone", "-c", "user.email=test@o.local"];
+const gitIdentity = ["-c", "user.name=Aurotrone", "-c", "user.email=test@aurotrone.local"];
 beforeEach(() => vi.stubEnv("GITHUB_ACTIONS", ""));
 afterEach(() => vi.unstubAllEnvs());
 
 function createRepo(files: Record<string, string> = {}, initialCount?: number) {
-  const root = tempDirs.make("o-env-count-");
+  const root = tempDirs.make("aurotrone-env-count-");
   const git = (args: string[]) =>
     execFileSync("git", [...gitIdentity, ...args], { cwd: root }).toString();
   const write = (file: string, source: string) => {

@@ -3,7 +3,7 @@ import path from "node:path";
 import { err, ok, type Result } from "@aurotrone/normalization-core/result";
 import pMap from "p-map";
 import { resolveRealpathOrAbsolute as canonicalizePathForComparison } from "../../infra/boundary-path.js";
-import { getODatabaseMaintenanceScope } from "../../state/o-state-db-async-lifecycle.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
 import { isMigrationArchiveArtifactName } from "./artifacts.js";
 import { resolveSessionArtifactDirectory } from "./paths.js";
 import { listSqliteTargetCandidatePathsForSessionStorePath } from "./session-sqlite-target-paths.js";
@@ -30,7 +30,7 @@ export async function removeFileIfExists(filePath: string): Promise<FileRemovalR
   if (!stat?.isFile()) {
     return err("not-removed");
   }
-  getODatabaseMaintenanceScope()?.assertAdmission();
+  getAurotroneDatabaseMaintenanceScope()?.assertAdmission();
   return fs.promises.rm(filePath).then(
     () => ok(stat.size),
     () => err("not-removed"),

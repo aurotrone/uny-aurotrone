@@ -1,8 +1,8 @@
 import type { MessageMetadata } from "@slack/types";
-import type { InboundReplyRecordOptions } from "o/plugin-sdk/channel-inbound";
-import type { ReplyToMode } from "o/plugin-sdk/config-contracts";
-import type { FinalizedMsgContext, GetReplyOptions } from "o/plugin-sdk/reply-runtime";
-import type { ResolvedAgentRoute } from "o/plugin-sdk/routing";
+import type { InboundReplyRecordOptions } from "aurotrone/plugin-sdk/channel-inbound";
+import type { ReplyToMode } from "aurotrone/plugin-sdk/config-contracts";
+import type { FinalizedMsgContext, GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
+import type { ResolvedAgentRoute } from "aurotrone/plugin-sdk/routing";
 import type { ResolvedSlackAccount } from "../../accounts.js";
 import type { SlackSendIdentity } from "../../send.js";
 import type { SlackMessageEvent } from "../../types.js";

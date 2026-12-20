@@ -43,7 +43,7 @@ import {
   withChannelReadAuthority,
 } from "../shared/channel-read-authority.js";
 import { normalizeChatImageRenditionWidth } from "../shared/chat-image-renditions.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import {
   assertArtifactDownloadGrantCurrent,
   resolveArtifactDownloadGrant,
@@ -591,7 +591,7 @@ function collectManagedOutgoingAttachmentRefs(
 
 async function loadPendingPreparedAttachmentIds(stateDir: string): Promise<Set<string> | null> {
   try {
-    const queueContext = captureOStateWorkerContext({
+    const queueContext = captureAurotroneStateWorkerContext({
       env: resolveDeliveryQueueStateEnv(stateDir),
     });
     const attachmentIds = new Set<string>();
@@ -620,7 +620,7 @@ async function readManagedOutgoingAttachmentIndex(
   const requestedIds = [...messageIds];
   const collect = (messages: readonly unknown[]) => {
     for (const message of messages) {
-      const messageId = asOptionalRecord(asOptionalRecord(message)?.["__o"])?.id;
+      const messageId = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.id;
       if (typeof messageId !== "string" || !messageIds.has(messageId)) {
         continue;
       }

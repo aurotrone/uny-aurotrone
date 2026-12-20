@@ -2,7 +2,7 @@ import fsNode from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import * as tmpDirOwner from "../infra/tmp-o-dir.js";
+import * as tmpDirOwner from "../infra/tmp-aurotrone-dir.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -46,11 +46,11 @@ import {
   setRuntimeConfigSnapshot,
   setRuntimeConfigSnapshotRefreshHandler,
 } from "./runtime-snapshot.js";
-import type { ConfigFileSnapshot, OConfig } from "./types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
 
 type MockValidationIssue = { path: string; message: string };
 type MockValidationResult =
-  | { ok: true; config: OConfig; warnings: MockValidationIssue[] }
+  | { ok: true; config: AurotroneConfig; warnings: MockValidationIssue[] }
   | { ok: false; issues: MockValidationIssue[]; warnings: MockValidationIssue[] };
 type ConfigIOReadForWrite = ReturnType<
   typeof import("./io.js").createConfigIO
@@ -79,7 +79,7 @@ const ioMocks = vi.hoisted(() => {
   };
 });
 const validationMocks = vi.hoisted(() => ({
-  validateConfigObjectWithPlugins: vi.fn((config: OConfig): MockValidationResult => ({
+  validateConfigObjectWithPlugins: vi.fn((config: AurotroneConfig): MockValidationResult => ({
     ok: true,
     config,
     warnings: [],
@@ -117,18 +117,18 @@ const allowConfigPathWrite = () => {};
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 const enabledPlugin = { plugins: { entries: { demo: { enabled: true } } } };
 const pluginInclude = { plugins: { $include: "./config/plugins.json5" } };
-const tokenConfig = (token: string): OConfig => ({
+const tokenConfig = (token: string): AurotroneConfig => ({
   gateway: { auth: { mode: "token", token } },
 });
 const snapshotOf = (
   hash: string,
-  sourceConfig: OConfig = {},
+  sourceConfig: AurotroneConfig = {},
   options: Omit<Parameters<typeof createSnapshot>[0], "hash" | "sourceConfig"> = {},
 ) => createSnapshot({ hash, sourceConfig, ...options });
 const agentConfig = (
-  entries: NonNullable<OConfig["agents"]>["entries"] = {},
+  entries: NonNullable<AurotroneConfig["agents"]>["entries"] = {},
   ownership?: "explicit",
-): OConfig => ({ agents: { entries, ...(ownership ? { ownership } : {}) } });
+): AurotroneConfig => ({ agents: { entries, ...(ownership ? { ownership } : {}) } });
 function agentSnapshot(
   hash: string,
   entries: Parameters<typeof agentConfig>[0] = {},
@@ -172,7 +172,7 @@ async function includeWriteOptions(
 async function replaceInclude(
   snapshot: ConfigFileSnapshot,
   includePath: string,
-  nextConfig: OConfig = enabledPlugin,
+  nextConfig: AurotroneConfig = enabledPlugin,
   writeOptions: ConfigWriteOptions = {},
   io?: Parameters<typeof replaceConfigFile>[0]["io"],
 ) {
@@ -188,7 +188,7 @@ async function replaceInclude(
 function replacePrepared(
   snapshot: ConfigFileSnapshot,
   writeOptions: ConfigWriteOptions,
-  nextConfig: OConfig,
+  nextConfig: AurotroneConfig,
   configIO: ReturnType<typeof includeIO>,
 ) {
   return replaceConfigFile({
@@ -220,11 +220,11 @@ function installRefreshHandler(
 }
 
 describe("config mutate helpers", () => {
-  const suiteRootTracker = createSuiteTempRootTracker({ prefix: "o-config-mutate-" });
+  const suiteRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-config-mutate-" });
   const originalNixMode = process.env.AUROTRONE_NIX_MODE;
 
   async function pluginFixture(
-    plugins: NonNullable<OConfig["plugins"]> = { entries: {} },
+    plugins: NonNullable<AurotroneConfig["plugins"]> = { entries: {} },
     initialPluginsRaw = json(plugins),
   ) {
     const { configPath, pluginsPath } = await createPluginIncludeFixture(
@@ -271,7 +271,7 @@ describe("config mutate helpers", () => {
 
   beforeAll(async () => {
     await suiteRootTracker.setup();
-    vi.spyOn(tmpDirOwner, "resolvePreferredOTmpDir").mockReturnValue(
+    vi.spyOn(tmpDirOwner, "resolvePreferredAurotroneTmpDir").mockReturnValue(
       await suiteRootTracker.make("coordinator"),
     );
   });
@@ -282,7 +282,7 @@ describe("config mutate helpers", () => {
     } else {
       process.env.AUROTRONE_NIX_MODE = originalNixMode;
     }
-    vi.mocked(tmpDirOwner.resolvePreferredOTmpDir).mockRestore();
+    vi.mocked(tmpDirOwner.resolvePreferredAurotroneTmpDir).mockRestore();
     await suiteRootTracker.cleanup();
   });
 
@@ -290,7 +290,7 @@ describe("config mutate helpers", () => {
     vi.clearAllMocks();
     resetConfigRuntimeState();
     validationMocks.validateConfigObjectWithPlugins.mockImplementation(
-      (config: OConfig) => ({
+      (config: AurotroneConfig) => ({
         ok: true,
         config,
         warnings: [],
@@ -348,7 +348,7 @@ describe("config mutate helpers", () => {
     ioMocks.readConfigFileSnapshotForWrite
       .mockResolvedValueOnce(readResult(initial, { ownedConfigPathForWrite: initial.path }))
       .mockResolvedValueOnce(readResult(fresh, { ownedConfigPathForWrite: fresh.path }));
-    const transform = vi.fn((config: OConfig) => ({ nextConfig: config }));
+    const transform = vi.fn((config: AurotroneConfig) => ({ nextConfig: config }));
 
     await expect(
       transformConfigFileWithRetry({
@@ -561,7 +561,7 @@ describe("config mutate helpers", () => {
       },
     );
     const guildPath = file("guild.json5");
-    const nextConfig = structuredClone(snapshot.sourceConfig) as OConfig;
+    const nextConfig = structuredClone(snapshot.sourceConfig) as AurotroneConfig;
     nextConfig.channels!.discord!.guilds!["123456789"]!.requireMention = false;
     expect(resolveConfigIncludeWriteBoundary({ snapshot, nextConfig })).toEqual({
       boundaryPath: ["channels", "discord", "guilds", "123456789"],
@@ -1008,7 +1008,7 @@ describe("config mutate helpers", () => {
   it("warns before a single-file include write with plugin validation skipped", async () => {
     const pluginsRaw = "{\n  // Keep this plugin note.\n  entries: {},\n}\n";
     const { configPath, pluginsPath, snapshot } = await pluginFixture({ entries: {} }, pluginsRaw);
-    const nextConfig: OConfig = {
+    const nextConfig: AurotroneConfig = {
       plugins: { entries: { "strict-plugin": { enabled: true } } },
     };
     ioMocks.readConfigFileSnapshotForWrite.mockResolvedValue(
@@ -1096,7 +1096,7 @@ describe("config mutate helpers", () => {
       "config/env.json5": json({ vars: { [envKey]: "live" } }),
     });
     const envPath = file("config/env.json5");
-    const restartConfig = (value: string, token = value): OConfig => ({
+    const restartConfig = (value: string, token = value): AurotroneConfig => ({
       ...tokenConfig(token),
       env: { vars: { [envKey]: value } },
     });
@@ -1120,7 +1120,7 @@ describe("config mutate helpers", () => {
         parsed: snapshot.parsed,
       },
     );
-    let preflightSource: OConfig | undefined;
+    let preflightSource: AurotroneConfig | undefined;
     const releaseOwner = registerManagedRuntimeConfigWriteOwner(
       configPath,
       async (sourceConfig) => {
@@ -1245,7 +1245,7 @@ describe("config mutate helpers", () => {
       }
       return await io.readConfigFileSnapshotForWrite(options);
     };
-    const transform = vi.fn((config: OConfig) => ({
+    const transform = vi.fn((config: AurotroneConfig) => ({
       nextConfig: {
         ...config,
         plugins: {
@@ -1332,7 +1332,7 @@ describe("config mutate helpers", () => {
       },
       { path: configPath, parsed },
     );
-    const observedSources: OConfig[] = [];
+    const observedSources: AurotroneConfig[] = [];
 
     installRefreshHandler(({ sourceConfig }) => {
       observedSources.push(sourceConfig);
@@ -1413,7 +1413,7 @@ describe("config mutate helpers", () => {
     });
     const nextConfig = {
       plugins: { entries: { "strict-plugin": { enabled: "yes" } } },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     validationMocks.validateConfigObjectWithPlugins.mockReturnValue({
       ok: false,
       issues: [{ path: "plugins.entries.strict-plugin.enabled", message: "Expected boolean" }],
@@ -1440,7 +1440,7 @@ describe("config mutate helpers", () => {
       gateway: { mode: "local" },
       agents: { list: [{ id: "main" }] },
     };
-    const sourceConfig: OConfig = {
+    const sourceConfig: AurotroneConfig = {
       gateway: { mode: "local" },
       plugins: { entries: {} },
       agents: { entries: { main: {} } },
@@ -1451,7 +1451,7 @@ describe("config mutate helpers", () => {
     await fs.writeFile(configPath, rootRaw, "utf-8");
     await fs.writeFile(pluginsPath, pluginsRaw, "utf-8");
     ioMocks.readConfigFileSnapshotForWrite.mockResolvedValue(readResult(snapshot));
-    const nextConfig: OConfig = {
+    const nextConfig: AurotroneConfig = {
       ...sourceConfig,
       gateway: { mode: "local" },
       plugins: { entries: { demo: { enabled: true } } },
@@ -1476,13 +1476,13 @@ describe("config mutate helpers", () => {
   });
 
   it("preflights injected root writers before persisting", async () => {
-    const initialConfig = { gateway: { mode: "local" } } satisfies OConfig;
+    const initialConfig = { gateway: { mode: "local" } } satisfies AurotroneConfig;
     const initialRaw = json(initialConfig);
     const { configPath } = await rawFixture("injected-root-runtime-preflight", {
       "aurotrone.json": initialRaw,
     });
     const snapshot = snapshotOf("hash-injected-root", initialConfig, { path: configPath });
-    const nextConfig: OConfig = {
+    const nextConfig: AurotroneConfig = {
       gateway: {
         mode: "local",
         auth: {
@@ -1491,7 +1491,7 @@ describe("config mutate helpers", () => {
         },
       },
     };
-    const injectedWrite = vi.fn(async (config: OConfig, options?: ConfigWriteOptions) => {
+    const injectedWrite = vi.fn(async (config: AurotroneConfig, options?: ConfigWriteOptions) => {
       await options?.preCommitRuntimePreflight?.(config);
       await fs.writeFile(configPath, json(config), "utf-8");
       return { persistedHash: "hash-written", persistedConfig: config };

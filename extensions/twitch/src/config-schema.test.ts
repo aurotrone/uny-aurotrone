@@ -1,5 +1,5 @@
-import { buildChannelConfigSchema } from "o/plugin-sdk/channel-config-schema";
-import { validateJsonSchemaValue } from "o/plugin-sdk/json-schema-runtime";
+import { buildChannelConfigSchema } from "aurotrone/plugin-sdk/channel-config-schema";
+import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
 import { describe, expect, it } from "vitest";
 import { TwitchConfigSchema } from "./config-schema.js";
 
@@ -23,7 +23,7 @@ describe("TwitchConfigSchema JSON schema", () => {
         username: "aurotrone",
         accessToken: "oauth:test",
         clientId: "test-client-id",
-        channel: "o-test",
+        channel: "aurotrone-test",
       }),
     ).toBe(true);
   });
@@ -38,7 +38,7 @@ describe("TwitchConfigSchema JSON schema", () => {
             username: "aurotrone",
             accessToken: "oauth:test",
             clientId: "test-client-id",
-            channel: "o-test",
+            channel: "aurotrone-test",
           },
         },
       }),

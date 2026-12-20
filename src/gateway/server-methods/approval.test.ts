@@ -12,10 +12,10 @@ import {
 import { createDeferred } from "../../../test/helpers/promise.js";
 import type { ExecApprovalForwarder } from "../../infra/exec-approval-forwarder.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  type OStateDatabaseOptions,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  type AurotroneStateDatabaseOptions,
+} from "../../state/aurotrone-state-db.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { ExecApprovalManager } from "../exec-approval-manager.js";
@@ -642,15 +642,15 @@ describe("unified approval handlers", () => {
   );
 
   it("repairs durable pending state after a transient local storage failure", async () => {
-    const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-approval-reconcile-"));
+    const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-approval-reconcile-"));
     tempDirs.push(stateDir);
     const databasePath = path.join(stateDir, "state.sqlite");
     const backupPath = path.join(stateDir, "state.backup.sqlite");
-    const databaseOptions = { path: databasePath } satisfies OStateDatabaseOptions;
+    const databaseOptions = { path: databasePath } satisfies AurotroneStateDatabaseOptions;
     const managers = createManagers(databaseOptions);
     const pending = await registerExec(managers.exec, { id: "transient-storage-repair" });
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     fs.renameSync(databasePath, backupPath);
     fs.mkdirSync(databasePath);
     await expect(

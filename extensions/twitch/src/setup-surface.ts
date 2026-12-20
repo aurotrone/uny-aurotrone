@@ -1,19 +1,19 @@
-import { normalizeOptionalAccountId } from "o/plugin-sdk/account-id";
-import { createChannelDmPolicy } from "o/plugin-sdk/channel-dm-policy";
-import { defineChannelSetupContract } from "o/plugin-sdk/channel-setup";
-import { getChatChannelMeta, type ChannelPlugin } from "o/plugin-sdk/core";
+import { normalizeOptionalAccountId } from "aurotrone/plugin-sdk/account-id";
+import { createChannelDmPolicy } from "aurotrone/plugin-sdk/channel-dm-policy";
+import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
+import { getChatChannelMeta, type ChannelPlugin } from "aurotrone/plugin-sdk/core";
 import {
   formatDocsLink,
   type ChannelSetupAdapter,
   type ChannelSetupWizard,
-  type OConfig,
+  type AurotroneConfig,
   type WizardPrompter,
   normalizeAccountId,
   patchTopLevelChannelConfigSection,
   createSetupTranslator,
   setSetupChannelEnabled,
   splitSetupEntries,
-} from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/setup";
 import {
   DEFAULT_ACCOUNT_ID,
   getAccountConfig,
@@ -43,7 +43,7 @@ function normalizeRequestedSetupAccountId(accountId: string): string {
   return normalized;
 }
 
-function resolveSetupAccountId(cfg: OConfig, requestedAccountId?: string): string {
+function resolveSetupAccountId(cfg: AurotroneConfig, requestedAccountId?: string): string {
   const requested = requestedAccountId?.trim();
   if (requested) {
     return normalizeRequestedSetupAccountId(requested);
@@ -54,10 +54,10 @@ function resolveSetupAccountId(cfg: OConfig, requestedAccountId?: string): strin
 }
 
 export function setTwitchAccount(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   account: Partial<TwitchAccountConfig>,
   accountId: string = resolveSetupAccountId(cfg),
-): OConfig {
+): AurotroneConfig {
   const resolvedAccountId = resolveSetupAccountId(cfg, accountId);
   const existing = getAccountConfig(cfg, resolvedAccountId);
   const merged: TwitchAccountConfig = {
@@ -127,7 +127,7 @@ async function promptRefreshCredential(params: {
 }
 
 function resolveTwitchGroupPolicy(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId?: string,
 ): "open" | "allowlist" | "disabled" {
   const account = getAccountConfig(cfg, resolveSetupAccountId(cfg, accountId));
@@ -144,10 +144,10 @@ function resolveTwitchGroupPolicy(
 }
 
 function setTwitchGroupPolicy(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   policy: "open" | "allowlist" | "disabled",
   accountId?: string,
-): OConfig {
+): AurotroneConfig {
   const resolvedAccountId = resolveSetupAccountId(cfg, accountId);
   const account = getAccountConfig(cfg, resolvedAccountId);
   if (!account) {
@@ -345,7 +345,7 @@ export const twitchSetupWizard: ChannelSetupWizard = {
     const envToken = process.env.AUROTRONE_TWITCH_ACCESS_TOKEN?.trim();
 
     if (accountId === DEFAULT_ACCOUNT_ID && envToken && !account?.accessToken) {
-      async function configureWithEnvToken(): Promise<{ cfg: OConfig } | null> {
+      async function configureWithEnvToken(): Promise<{ cfg: AurotroneConfig } | null> {
         const resolvedAccountId = resolveSetupAccountId(cfg, accountId);
         if (resolvedAccountId !== DEFAULT_ACCOUNT_ID) {
           return null;

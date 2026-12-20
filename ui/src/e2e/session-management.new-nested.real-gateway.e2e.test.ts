@@ -5,9 +5,9 @@ import {
 } from "../../../src/gateway/test-helpers.e2e.ts";
 import { createDeferredCore } from "../../../src/shared/deferred.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import type { SessionsListResult } from "../api/types.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -18,13 +18,13 @@ import {
   openNestedSessionMenu,
 } from "./session-management.creation.test-support.ts";
 
-let instance: OTestInstance | undefined;
+let instance: AurotroneTestInstance | undefined;
 const parentKey = "agent:main:nested-session-parent";
 const suite = createControlUiE2eSuite({
   name: "Control UI empty nested session with a real Gateway",
   startServerBeforeBrowser: true,
   async startServer() {
-    const owner = await createOTestInstance({
+    const owner = await createAurotroneTestInstance({
       name: "control-ui-new-nested-session",
       config: {
         agents: { ownership: "explicit", entries: { main: { name: "Main" } } },
@@ -103,7 +103,7 @@ suite.define(() => {
         });
         await page.goto(suite.server.baseUrl + "sessions#token=" + owner.gatewayToken);
         await waitForControlUiGatewayReady(page);
-        const roster = page.locator("o-sessions-page");
+        const roster = page.locator("aurotrone-sessions-page");
         const checkbox = (key: string) =>
           roster.getByRole("checkbox", { name: `Select session: ${titles.get(key)}`, exact: true });
         await roster.getByRole("button", { name: "Select", exact: true }).click();

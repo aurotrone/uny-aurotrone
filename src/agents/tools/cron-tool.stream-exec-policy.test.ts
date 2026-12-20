@@ -3,9 +3,9 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { saveExecApprovals } from "../../infra/exec-approvals-store.test-support.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createCronTool } from "./cron-tool.js";
 import type { CronToolOptions } from "./cron-tool.types.js";
 import * as gatewayModule from "./gateway.js";
@@ -23,13 +23,13 @@ const streamJob = { name: "events", schedule, payload: { kind: "agentTurn", mess
 
 function createStreamTool(params: {
   tools?: CronToolOptions["creatorToolAllowlist"];
-  exec?: NonNullable<OConfig["tools"]>["exec"];
+  exec?: NonNullable<AurotroneConfig["tools"]>["exec"];
   sandboxed?: boolean;
   stored?: Record<string, unknown>;
 }) {
   const config = {
     tools: { exec: { host: "gateway", security: "full", ask: "off", ...params.exec } },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   setRuntimeConfigSnapshot(config);
   const callGatewayTool = vi.fn(async (method: string) =>
     params.stored !== undefined && method === "cron.get"
@@ -58,9 +58,9 @@ function createStreamTool(params: {
   };
 }
 
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 beforeAll(async () => {
-  state = await createOTestState({ label: "cron-stream-exec-policy" });
+  state = await createAurotroneTestState({ label: "cron-stream-exec-policy" });
   saveExecApprovals({ version: 1, defaults: { security: "full", ask: "off" } });
 });
 afterAll(async () => await state.cleanup());

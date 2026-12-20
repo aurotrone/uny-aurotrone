@@ -5,7 +5,7 @@ import { getContextEngineRegistration } from "../context-engine/registry.js";
 import { withEnv } from "../test-utils/env.js";
 import { refreshPersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { channelFixtureSource } from "./loader-fixture-builders.test-support.js";
-import { loadOPlugins } from "./loader.js";
+import { loadAurotronePlugins } from "./loader.js";
 import {
   EMPTY_PLUGIN_SCHEMA,
   makePluginLoaderTempDir,
@@ -46,16 +46,16 @@ import type { PluginSdkResolutionPreference } from "./sdk-alias.js";
 afterEach(globalAfterEach0);
 afterAll(globalAfterAll1);
 
-describe("loadOPlugins", () => {
+describe("loadAurotronePlugins", () => {
   it.each([
     {
       name: "does not reuse cached registries when env-resolved install paths change",
       setup: async () => {
         useNoBundledPlugins();
-        const oHome = makePluginLoaderTempDir();
+        const aurotroneHome = makePluginLoaderTempDir();
         const ignoredHome = makePluginLoaderTempDir();
         const stateDir = makePluginLoaderTempDir();
-        const pluginDir = path.join(oHome, "plugins", "tracked-install-cache");
+        const pluginDir = path.join(aurotroneHome, "plugins", "tracked-install-cache");
         mkdirSafe(pluginDir);
         const plugin = writePlugin({
           id: "tracked-install-cache",
@@ -88,18 +88,18 @@ describe("loadOPlugins", () => {
         const secondHome = makePluginLoaderTempDir();
         return {
           loadFirst: () =>
-            loadOPlugins({
+            loadAurotronePlugins({
               ...options,
               env: {
                 ...process.env,
-                AUROTRONE_HOME: oHome,
+                AUROTRONE_HOME: aurotroneHome,
                 HOME: ignoredHome,
                 AUROTRONE_STATE_DIR: stateDir,
                 AUROTRONE_BUNDLED_PLUGINS_DIR: "/nonexistent/bundled/plugins",
               },
             }),
           loadVariant: () =>
-            loadOPlugins({
+            loadAurotronePlugins({
               ...options,
               env: {
                 ...process.env,
@@ -131,9 +131,9 @@ describe("loadOPlugins", () => {
         };
 
         return {
-          loadFirst: () => loadOPlugins(options),
+          loadFirst: () => loadAurotronePlugins(options),
           loadVariant: () =>
-            loadOPlugins({
+            loadAurotronePlugins({
               ...options,
               pluginSdkResolution: "workspace" as PluginSdkResolutionPreference,
             }),
@@ -159,9 +159,9 @@ describe("loadOPlugins", () => {
         };
 
         return {
-          loadFirst: () => loadOPlugins(options),
+          loadFirst: () => loadAurotronePlugins(options),
           loadVariant: () =>
-            loadOPlugins({
+            loadAurotronePlugins({
               ...options,
               runtimeOptions: {
                 allowGatewaySubagentBinding: true,
@@ -185,7 +185,7 @@ describe("loadOPlugins", () => {
       body: `module.exports = { id: "tilde-bundled", register() {} };`,
     });
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       env: {
         ...process.env,
         HOME: homeDir,
@@ -209,32 +209,32 @@ describe("loadOPlugins", () => {
 
   it("prefers AUROTRONE_HOME over HOME for env-expanded load paths", () => {
     const ignoredHome = makePluginLoaderTempDir();
-    const oHome = makePluginLoaderTempDir();
+    const aurotroneHome = makePluginLoaderTempDir();
     const stateDir = makePluginLoaderTempDir();
     const bundledDir = makePluginLoaderTempDir();
     const plugin = writePlugin({
-      id: "o-home-demo",
-      dir: path.join(oHome, "plugins", "o-home-demo"),
+      id: "aurotrone-home-demo",
+      dir: path.join(aurotroneHome, "plugins", "aurotrone-home-demo"),
       filename: "index.cjs",
-      body: `module.exports = { id: "o-home-demo", register() {} };`,
+      body: `module.exports = { id: "aurotrone-home-demo", register() {} };`,
     });
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       env: {
         ...process.env,
         HOME: ignoredHome,
-        AUROTRONE_HOME: oHome,
+        AUROTRONE_HOME: aurotroneHome,
         AUROTRONE_STATE_DIR: stateDir,
         AUROTRONE_BUNDLED_PLUGINS_DIR: bundledDir,
       },
       config: {
         plugins: {
-          allow: ["o-home-demo"],
+          allow: ["aurotrone-home-demo"],
           entries: {
-            "o-home-demo": { enabled: true },
+            "aurotrone-home-demo": { enabled: true },
           },
           load: {
-            paths: ["~/plugins/o-home-demo"],
+            paths: ["~/plugins/aurotrone-home-demo"],
           },
         },
       },
@@ -242,7 +242,7 @@ describe("loadOPlugins", () => {
 
     expect(
       fs.realpathSync(
-        registry.plugins.find((entry) => entry.id === "o-home-demo")?.source ?? "",
+        registry.plugins.find((entry) => entry.id === "aurotrone-home-demo")?.source ?? "",
       ),
     ).toBe(fs.realpathSync(plugin.file));
   });
@@ -327,7 +327,7 @@ describe("loadOPlugins", () => {
     const plugin = writeSimplePlugin("configurable");
 
     expect(() =>
-      loadOPlugins({
+      loadAurotronePlugins({
         cache: false,
         throwOnLoadError: true,
         config: {
@@ -479,7 +479,7 @@ describe("loadOPlugins", () => {
       })}
     });
   } };`,
-        assert: (registry: ReturnType<typeof loadOPlugins>) => {
+        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           const channel = registry.channels.find((entry) => entry.plugin.id === "demo");
           expect(channel?.plugin.id).toBe("demo");
         },
@@ -503,7 +503,7 @@ describe("loadOPlugins", () => {
       })}
     });
   } };`,
-        assert: (registry: ReturnType<typeof loadOPlugins>) => {
+        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           expect(countMatching(registry.channels, (entry) => entry.plugin.id === "demo")).toBe(1);
           expect(
             registry.channels.find((entry) => entry.plugin.id === "demo")?.plugin.meta?.label,
@@ -516,7 +516,7 @@ describe("loadOPlugins", () => {
         body: `module.exports = { id: "context-engine-malformed", register(api) {
     api.registerContextEngine({ id: "broken-context" });
   } };`,
-        assert: (registry: ReturnType<typeof loadOPlugins>) => {
+        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           expectRegistryErrorDiagnostic({
             registry,
             pluginId: "context-engine-malformed",
@@ -531,7 +531,7 @@ describe("loadOPlugins", () => {
         body: `module.exports = { id: "context-engine-core-collision", register(api) {
     api.registerContextEngine("legacy", () => ({}));
   } };`,
-        assert: (registry: ReturnType<typeof loadOPlugins>) => {
+        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           expectRegistryErrorDiagnostic({
             registry,
             pluginId: "context-engine-core-collision",
@@ -545,7 +545,7 @@ describe("loadOPlugins", () => {
         body: `module.exports = { id: "memory-prompt-supplement-malformed", register(api) {
     api.registerMemoryPromptSupplement({ id: "broken-memory-prompt" });
   } };`,
-        assert: (registry: ReturnType<typeof loadOPlugins>) => {
+        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           expectRegistryErrorDiagnostic({
             registry,
             pluginId: "memory-prompt-supplement-malformed",
@@ -560,7 +560,7 @@ describe("loadOPlugins", () => {
         body: `module.exports = { id: "memory-prompt-preparation-malformed", register(api) {
     api.registerMemoryPromptPreparation({ id: "broken-memory-prompt" });
   } };`,
-        assert: (registry: ReturnType<typeof loadOPlugins>) => {
+        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           expectRegistryErrorDiagnostic({
             registry,
             pluginId: "memory-prompt-preparation-malformed",
@@ -575,7 +575,7 @@ describe("loadOPlugins", () => {
         body: `module.exports = { id: "cli-missing-metadata", register(api) {
     api.registerCli(() => {});
   } };`,
-        assert: (registry: ReturnType<typeof loadOPlugins>) => {
+        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           expect(registry.cliRegistrars).toHaveLength(0);
           expectRegistryErrorDiagnostic({
             registry,
@@ -598,7 +598,7 @@ describe("loadOPlugins", () => {
       ],
     });
   } };`,
-        assert: (registry: ReturnType<typeof loadOPlugins>) => {
+        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           expect(registry.cliRegistrars).toHaveLength(1);
           expect(registry.cliRegistrars[0]?.parentPath).toEqual(["nodes"]);
           expect(registry.cliRegistrars[0]?.commands).toEqual(["demo-node"]);
@@ -662,7 +662,7 @@ describe("loadOPlugins", () => {
         buildBody: (ownerId: string) => `module.exports = { id: "${ownerId}", register(api) {
     api.registerHook("gateway:startup", () => {}, { name: "shared-hook" });
   } };`,
-        selectCount: (registry: ReturnType<typeof loadOPlugins>) =>
+        selectCount: (registry: ReturnType<typeof loadAurotronePlugins>) =>
           countMatching(registry.hooks, (entry) => entry.entry.hook.name === "shared-hook"),
         duplicateMessage: "hook already registered: shared-hook (hook-owner-a)",
         assert: expectDuplicateRegistrationResult,
@@ -674,7 +674,7 @@ describe("loadOPlugins", () => {
         buildBody: (ownerId: string) => `module.exports = { id: "${ownerId}", register(api) {
     api.registerService({ id: "shared-service", start() {} });
   } };`,
-        selectCount: (registry: ReturnType<typeof loadOPlugins>) =>
+        selectCount: (registry: ReturnType<typeof loadAurotronePlugins>) =>
           countMatching(registry.services, (entry) => entry.service.id === "shared-service"),
         duplicateMessage: "service already registered: shared-service (service-owner-a)",
         assert: expectDuplicateRegistrationResult,
@@ -686,13 +686,13 @@ describe("loadOPlugins", () => {
         buildBody: (ownerId: string) => `module.exports = { id: "${ownerId}", register(api) {
     api.registerGatewayDiscoveryService({ id: "shared-discovery", advertise() {} });
   } };`,
-        selectCount: (registry: ReturnType<typeof loadOPlugins>) =>
+        selectCount: (registry: ReturnType<typeof loadAurotronePlugins>) =>
           registry.gatewayDiscoveryServices.filter(
             (entry) => entry.service.id === "shared-discovery",
           ).length,
         duplicateMessage:
           "gateway discovery service already registered: shared-discovery (discovery-owner-a)",
-        assertPrimaryOwner: (registry: ReturnType<typeof loadOPlugins>) => {
+        assertPrimaryOwner: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           expect(
             registry.plugins.find((entry) => entry.id === "discovery-owner-a")
               ?.gatewayDiscoveryServiceIds,
@@ -710,7 +710,7 @@ describe("loadOPlugins", () => {
         selectCount: () => 1,
         duplicateMessage:
           "context engine already registered: shared-context-engine-loader-test (plugin:context-engine-owner-a)",
-        assertPrimaryOwner: (registry: ReturnType<typeof loadOPlugins>) => {
+        assertPrimaryOwner: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           expect(
             registry.plugins.find((entry) => entry.id === "context-engine-owner-a")
               ?.contextEngineIds,
@@ -725,10 +725,10 @@ describe("loadOPlugins", () => {
         buildBody: (ownerId: string) => `module.exports = { id: "${ownerId}", register(api) {
     api.registerCli(() => {}, { commands: ["shared-cli"] });
   } };`,
-        selectCount: (registry: ReturnType<typeof loadOPlugins>) =>
+        selectCount: (registry: ReturnType<typeof loadAurotronePlugins>) =>
           registry.cliRegistrars.length,
         duplicateMessage: "cli command already registered: shared-cli (cli-owner-a)",
-        assertPrimaryOwner: (registry: ReturnType<typeof loadOPlugins>) => {
+        assertPrimaryOwner: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           expect(registry.cliRegistrars[0]?.pluginId).toBe("cli-owner-a");
         },
         assert: expectDuplicateRegistrationResult,
@@ -841,7 +841,7 @@ describe("loadOPlugins", () => {
             registration: `api.registerHttpRoute({ path: "/demo", handler: async () => true });`,
           }),
         ],
-        assert: (registry: ReturnType<typeof loadOPlugins>) => {
+        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           expect(
             registry.httpRoutes.find((entry) => entry.pluginId === "http-route-missing-auth"),
           ).toBeUndefined();
@@ -860,7 +860,7 @@ describe("loadOPlugins", () => {
             api.registerHttpRoute({ path: "/demo", auth: "plugin", handler: async () => true });`,
           }),
         ],
-        assert: (registry: ReturnType<typeof loadOPlugins>) => {
+        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           const routes = registry.httpRoutes.filter(
             (entry) => entry.pluginId === "http-route-replace-self",
           );
@@ -878,7 +878,7 @@ describe("loadOPlugins", () => {
             api.registerHttpRoute({ path: "/webhooks/sms", auth: "plugin", match: "prefix", handler: async () => true });`,
           }),
         ],
-        assert: (registry: ReturnType<typeof loadOPlugins>) => {
+        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           const routes = registry.httpRoutes.filter(
             (entry) => entry.pluginId === "http-route-replace-prefix",
           );
@@ -902,7 +902,7 @@ describe("loadOPlugins", () => {
             registration: `api.registerHttpRoute({ path: "/demo", auth: "plugin", replaceExisting: true, handler: async () => true });`,
           }),
         ],
-        assert: (registry: ReturnType<typeof loadOPlugins>) => {
+        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           const route = registry.httpRoutes.find(
             (entry) => entry.pluginId === "http-route-owner-a",
           );
@@ -923,7 +923,7 @@ describe("loadOPlugins", () => {
             api.registerHttpRoute({ path: "/plugin/secure/report", auth: "plugin", match: "exact", handler: async () => true });`,
           }),
         ],
-        assert: (registry: ReturnType<typeof loadOPlugins>) => {
+        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           const routes = registry.httpRoutes.filter(
             (entry) => entry.pluginId === "http-route-overlap",
           );
@@ -944,7 +944,7 @@ describe("loadOPlugins", () => {
             api.registerHttpRoute({ path: "/plugin/public/report", auth: "plugin", match: "exact", handler: async () => true });`,
           }),
         ],
-        assert: (registry: ReturnType<typeof loadOPlugins>) => {
+        assert: (registry: ReturnType<typeof loadAurotronePlugins>) => {
           const routes = registry.httpRoutes.filter(
             (entry) => entry.pluginId === "http-route-overlap-same-auth",
           );
@@ -963,7 +963,7 @@ describe("loadOPlugins", () => {
     useNoBundledPlugins();
     const plugin = writeSimplePlugin("config-disable");
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       config: {
         plugins: {
@@ -990,7 +990,7 @@ describe("loadOPlugins", () => {
         extensions: ["./index.cjs"],
       },
     });
-    writeFixtureJson(pluginDir, "o.plugin.json", {
+    writeFixtureJson(pluginDir, "aurotrone.plugin.json", {
       id: "nested-default-channel",
       configSchema: EMPTY_PLUGIN_SCHEMA,
       channels: ["nested-default-channel"],
@@ -1021,7 +1021,7 @@ describe("loadOPlugins", () => {
       "utf-8",
     );
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       config: {
         channels: {
@@ -1053,7 +1053,7 @@ describe("loadOPlugins", () => {
     });
     updatePluginManifest(unrelated, { channels: ["target-plugin"] });
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       config: {
         plugins: {
@@ -1097,7 +1097,7 @@ ${channelPluginSource({
       },
     };
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       config,
     });
@@ -1108,7 +1108,7 @@ ${channelPluginSource({
       "disabled",
     );
 
-    const broadSetupRegistry = loadOPlugins({
+    const broadSetupRegistry = loadAurotronePlugins({
       cache: false,
       config,
       includeSetupOnlyChannelPlugins: true,
@@ -1121,7 +1121,7 @@ ${channelPluginSource({
       broadSetupRegistry.plugins.find((entry) => entry.id === "lazy-channel-plugin")?.status,
     ).toBe("disabled");
 
-    const scopedSetupRegistry = loadOPlugins({
+    const scopedSetupRegistry = loadAurotronePlugins({
       cache: false,
       config,
       includeSetupOnlyChannelPlugins: true,
@@ -1152,7 +1152,7 @@ ${channelPluginSource({
     });
     updatePluginManifest({ dir: workspacePluginDir }, { channels: ["workspace-shadow"] });
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       workspaceDir,
       includeSetupOnlyChannelPlugins: true,
@@ -1190,7 +1190,7 @@ ${channelPluginSource({
     });
     updatePluginManifest({ dir: workspacePluginDir }, { channels: ["telegram"] });
 
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       cache: false,
       workspaceDir,
       includeSetupOnlyChannelPlugins: true,
@@ -1229,7 +1229,7 @@ ${channelPluginSource({
     });
     updatePluginManifest(plugin, { channels: ["untrusted-load-path-channel"] });
 
-    const scopedSetupRegistry = loadOPlugins({
+    const scopedSetupRegistry = loadAurotronePlugins({
       cache: false,
       config: {
         plugins: {
@@ -1267,7 +1267,7 @@ ${channelPluginSource({
     });
     updatePluginManifest(plugin, { channels: ["denylisted-load-path-channel"] });
 
-    const scopedSetupRegistry = loadOPlugins({
+    const scopedSetupRegistry = loadAurotronePlugins({
       cache: false,
       config: {
         plugins: {
@@ -1308,7 +1308,7 @@ ${channelPluginSource({
       );
       writeFixtureJson(
         globalDir,
-        "o.plugin.json",
+        "aurotrone.plugin.json",
         pluginManifest("untrusted-global-channel", ["untrusted-global-channel"]),
       );
       writeFixtureJson(globalDir, "package.json", {
@@ -1318,7 +1318,7 @@ ${channelPluginSource({
         aurotrone: { extensions: ["./index.cjs"] },
       });
 
-      const scopedSetupRegistry = loadOPlugins({
+      const scopedSetupRegistry = loadAurotronePlugins({
         cache: false,
         config: {
           plugins: {

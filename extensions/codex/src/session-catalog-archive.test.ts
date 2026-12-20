@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 /* oxlint-disable typescript/unbound-method -- assertions inspect vi.fn-backed object methods, not unbound class methods. */
 import { expect, it, vi } from "vitest";
 import type { CodexThreadListParams } from "./app-server/protocol.js";
@@ -20,7 +20,7 @@ import {
   withEnvAsync,
   createCodexTestBindingStore,
   CODEX_LOCAL_SESSION_HOST_ID,
-  type OConfig,
+  type AurotroneConfig,
 } from "./session-catalog.test-helpers.js";
 
 async function expectArchiveBlocked(
@@ -99,7 +99,7 @@ it("pins one App Server connection while archive configuration changes live", as
         appServer: { command: "codex-archive-b", homeScope: "agent" },
         supervision: { enabled: false },
       };
-      runtimeConfig = { agents: { defaults: { workspace: "/workspace/b" } } } as OConfig;
+      runtimeConfig = { agents: { defaults: { workspace: "/workspace/b" } } } as AurotroneConfig;
       return { thread: idleThread({ source: "cli" }) };
     },
     "thread/list": (params) => ({

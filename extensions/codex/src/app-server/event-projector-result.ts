@@ -1,14 +1,14 @@
-import { AgentHarnessProjectionSettlement } from "o/plugin-sdk/agent-harness-attempt-runtime";
+import { AgentHarnessProjectionSettlement } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
 import {
   AgentHarnessModelRequestPolicyError,
   AgentHarnessRuntimeUpdateRequiredError,
   classifyAgentHarnessTerminalOutcome,
   prepareAgentRunTerminalReply,
   type AgentMessage,
-} from "o/plugin-sdk/agent-harness-runtime";
-import type { AgentHarnessToolResultTelemetry } from "o/plugin-sdk/agent-harness-tool-runtime";
-import { resolveCodexTtsProvenanceTransfer } from "o/plugin-sdk/codex-mcp-projection";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessToolResultTelemetry } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+import { resolveCodexTtsProvenanceTransfer } from "aurotrone/plugin-sdk/codex-mcp-projection";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import {
   attemptTerminal,

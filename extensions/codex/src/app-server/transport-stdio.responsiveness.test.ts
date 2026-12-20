@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import { createStdioTransport } from "./transport-stdio.js";
 
@@ -16,8 +16,8 @@ vi.mock("./transport-process-registration.js", async (original) => ({
     await once(child, "spawn");
   },
 }));
-vi.mock("o/plugin-sdk/process-runtime", async (original) => {
-  const runtime = await original<typeof import("o/plugin-sdk/process-runtime")>();
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (original) => {
+  const runtime = await original<typeof import("aurotrone/plugin-sdk/process-runtime")>();
   return {
     ...runtime,
     createCpuTrackedWorker: (url: URL, options: import("node:worker_threads").WorkerOptions) =>

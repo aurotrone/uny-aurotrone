@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 const SHA = "a".repeat(40);
 const REF = `release-publish/${"b".repeat(12)}-123`;
-const ENDPOINT = "repos/o/o/actions/runs/123/pending_deployments";
+const ENDPOINT = "repos/aurotrone/aurotrone/actions/runs/123/pending_deployments";
 
 function runApproval(
   options: {
@@ -33,8 +33,8 @@ const callsFile = ${JSON.stringify(callsFile)};
 const calls = fs.existsSync(callsFile) ? fs.readFileSync(callsFile, "utf8").trim().split("\\n").filter(Boolean).map(JSON.parse) : [];
 fs.appendFileSync(callsFile, JSON.stringify(args) + "\\n");
 const endpoint = args.find((arg) => arg.startsWith("repos/") || arg === "user");
-if (endpoint === "repos/o/o/actions/runs/123") {
-  console.log(JSON.stringify({ id: 123, head_sha: ${JSON.stringify(options.headSha ?? SHA)}, head_branch: ${JSON.stringify(options.headBranch ?? REF)}, path: ${JSON.stringify(options.workflowPath ?? ".github/workflows/o-npm-release.yml")}, display_title: ${JSON.stringify(options.displayTitle ?? "o-npm-release.yml [v2026.10.10] publish parent=manual/1")}, status: "in_progress" }));
+if (endpoint === "repos/aurotrone/aurotrone/actions/runs/123") {
+  console.log(JSON.stringify({ id: 123, head_sha: ${JSON.stringify(options.headSha ?? SHA)}, head_branch: ${JSON.stringify(options.headBranch ?? REF)}, path: ${JSON.stringify(options.workflowPath ?? ".github/workflows/aurotrone-npm-release.yml")}, display_title: ${JSON.stringify(options.displayTitle ?? "aurotrone-npm-release.yml [v2026.10.10] publish parent=manual/1")}, status: "in_progress" }));
 } else if (endpoint === "user") {
   console.log(JSON.stringify({ login: "release-operator" }));
 } else if (endpoint === ${JSON.stringify(ENDPOINT)} && args.includes("POST")) {
@@ -72,7 +72,7 @@ if (endpoint === "repos/o/o/actions/runs/123") {
       "--release",
       "2026.10.10",
       "--workflow",
-      "o-npm-release.yml",
+      "aurotrone-npm-release.yml",
       "--ref",
       REF,
       ...(options.dryRun ? ["--dry-run"] : []),
@@ -94,10 +94,10 @@ describe("release approval helper", () => {
   it("binds the run SHA and confirms the approved environment disappeared", () => {
     const { calls, result } = runApproval();
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout).toContain(`Approved npm-release for o/o run 123 at ${SHA}`);
+    expect(result.stdout).toContain(`Approved npm-release for aurotrone/aurotrone run 123 at ${SHA}`);
     expect(
       calls.map((call) => call.find((arg) => arg.startsWith("repos/") || arg === "user")),
-    ).toEqual(["repos/o/o/actions/runs/123", ENDPOINT, "user", ENDPOINT, ENDPOINT]);
+    ).toEqual(["repos/aurotrone/aurotrone/actions/runs/123", ENDPOINT, "user", ENDPOINT, ENDPOINT]);
     const post = calls.find((call) => call.includes("POST"));
     expect(post).toContain("environment_ids[]=77");
     expect(post).not.toContain("--jq");
@@ -119,7 +119,7 @@ describe("release approval helper", () => {
 
   it("refuses a mismatched release title even when the tooling ref matches", () => {
     const { calls, result } = runApproval({
-      displayTitle: "o-npm-release.yml [v2026.10.11] publish parent=manual/1",
+      displayTitle: "aurotrone-npm-release.yml [v2026.10.11] publish parent=manual/1",
     });
     expect(result.status).toBe(1);
     expect(result.stderr).toContain("title does not identify release 2026.10.10");
@@ -148,7 +148,7 @@ describe("release approval helper", () => {
     expect(result.stderr).toContain(`${status}, but its effect was not confirmed`);
     expect(result.stderr).toContain("Do not retry this approval");
     expect(result.stderr).toContain(ENDPOINT);
-    expect(result.stderr).toContain("repos/o/o/actions/runs/123/approvals");
+    expect(result.stderr).toContain("repos/aurotrone/aurotrone/actions/runs/123/approvals");
     expect(calls.filter((call) => call.includes("POST"))).toHaveLength(1);
   });
 

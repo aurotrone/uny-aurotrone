@@ -2,7 +2,7 @@ import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
 import { sanitizeForLog } from "../../../../packages/terminal-core/src/ansi.js";
 import { resolveAgentWorkspaceDir, tryResolveDefaultAgentId } from "../../../agents/agent-scope.js";
 import { CHANNEL_IDS } from "../../../channels/ids.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import {
   isExplicitPluginDisableMarker,
   isRetiredPluginId,
@@ -50,7 +50,7 @@ type StalePluginRegistryState = {
 };
 
 function collectPluginRegistryState(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env?: NodeJS.ProcessEnv,
 ): StalePluginRegistryState {
   const environment = env ?? process.env;
@@ -114,7 +114,7 @@ function collectPluginRegistryState(
 }
 
 export function isStalePluginAutoRepairBlocked(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env?: NodeJS.ProcessEnv,
 ): boolean {
   if (cfg.plugins?.enabled === false) {
@@ -124,7 +124,7 @@ export function isStalePluginAutoRepairBlocked(
 }
 
 export function scanStalePluginConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env?: NodeJS.ProcessEnv,
 ): StalePluginConfigHit[] {
   if (cfg.plugins?.enabled === false) {
@@ -134,7 +134,7 @@ export function scanStalePluginConfig(
 }
 
 function scanStalePluginConfigWithState(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   registryState: StalePluginRegistryState,
 ): StalePluginConfigHit[] {
   const plugins = asNullableRecord(cfg.plugins);
@@ -224,7 +224,7 @@ function scanStalePluginConfigWithState(
 }
 
 function collectDanglingChannelIds(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   registryState: StalePluginRegistryState;
   staleEvidenceIds: ReadonlySet<string>;
 }): string[] {
@@ -254,7 +254,7 @@ function collectDanglingChannelIds(params: {
 }
 
 function collectDependentChannelConfigHits(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   channelIds: readonly string[],
 ): StalePluginConfigHit[] {
   if (channelIds.length === 0) {
@@ -349,14 +349,14 @@ export function collectStalePluginConfigWarnings(params: {
 }
 
 export function maybeRepairStalePluginConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env?: NodeJS.ProcessEnv,
   params?: {
     preservePluginIds?: Iterable<string>;
     surfacePreservePluginIds?: Partial<Record<StalePluginSurface, Iterable<string>>>;
   },
 ): {
-  config: OConfig;
+  config: AurotroneConfig;
   changes: string[];
   warnings?: string[];
 } {
@@ -507,7 +507,7 @@ function removeStalePluginKeys(
   }
 }
 
-function removeDanglingChannelReferences(config: OConfig, channelIds: readonly string[]) {
+function removeDanglingChannelReferences(config: AurotroneConfig, channelIds: readonly string[]) {
   const staleChannelIds = new Set(channelIds.map((channelId) => normalizePluginId(channelId)));
   const channels = asNullableRecord(config.channels);
   if (channels) {

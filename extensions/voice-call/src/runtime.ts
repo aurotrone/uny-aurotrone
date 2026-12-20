@@ -1,8 +1,8 @@
-import { listAgentIds } from "o/plugin-sdk/agent-scope-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { isLoopbackHost } from "o/plugin-sdk/gateway-runtime";
-import type { PluginLogger, PluginServiceSchedulerV1 } from "o/plugin-sdk/plugin-entry";
+import { listAgentIds } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { isLoopbackHost } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { PluginLogger, PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   assertRealtimeVoiceAgentConsultModelSelectionUnlockedAsync,
   consultRealtimeVoiceAgent,
@@ -10,9 +10,9 @@ import {
   resolveRealtimeVoiceAgentConsultToolsAllow,
   resolveRealtimeVoiceFastContextConsult,
   type RealtimeVoiceAgentConsultTranscriptEntry,
-} from "o/plugin-sdk/realtime-voice";
-import { normalizeAgentId } from "o/plugin-sdk/routing";
-import type { OPluginApi } from "../api.js";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+import type { AurotronePluginApi } from "../api.js";
 import { buildCallBriefInstructions } from "./call-brief.js";
 import { createCallDeliveryRuntime } from "./call-delivery-runtime.js";
 import {
@@ -139,7 +139,7 @@ async function resolveProvider(config: VoiceCallConfig): Promise<VoiceCallProvid
   }
 }
 
-function listRealtimeAgentIds(config: VoiceCallConfig, coreConfig: OConfig): string[] {
+function listRealtimeAgentIds(config: VoiceCallConfig, coreConfig: AurotroneConfig): string[] {
   const agentIds = new Set<string>([normalizeAgentId(config.agentId)]);
   for (const agentId of listAgentIds(coreConfig)) {
     agentIds.add(normalizeAgentId(agentId));
@@ -154,7 +154,7 @@ function listRealtimeAgentIds(config: VoiceCallConfig, coreConfig: OConfig): str
 
 async function createRealtimeInstructionsResolver(params: {
   config: VoiceCallConfig & { agentId: string };
-  coreConfig: OConfig;
+  coreConfig: AurotroneConfig;
   warn: (message: string) => void;
 }): Promise<(call: CallRecord) => string> {
   const genericConfig: VoiceCallConfig = {
@@ -194,12 +194,12 @@ async function createRealtimeInstructionsResolver(params: {
 export async function createVoiceCallRuntime(params: {
   scheduler: PluginServiceSchedulerV1;
   config: VoiceCallConfig;
-  coreConfig: OConfig;
-  agentRuntime: OPluginApi["runtime"]["agent"];
+  coreConfig: AurotroneConfig;
+  agentRuntime: AurotronePluginApi["runtime"]["agent"];
   stateRuntime?: VoiceCallStateRuntime["state"];
   ttsRuntime?: TelephonyTtsRuntime;
   logger?: PluginLogger;
-  deliveryRuntime?: Pick<OPluginApi["runtime"], "gateway" | "subagent">;
+  deliveryRuntime?: Pick<AurotronePluginApi["runtime"], "gateway" | "subagent">;
   runInServiceContext?: <T>(run: () => T) => T;
 }): Promise<VoiceCallRuntime> {
   params.scheduler.signal.throwIfAborted();

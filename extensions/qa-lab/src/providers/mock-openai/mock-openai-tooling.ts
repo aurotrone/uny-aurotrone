@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { readQaNativeWorkspaceBehaviorFromPrompt } from "../../native-workspace-behavior.js";
 import { QA_LAB_WEB_SEARCH_DENIED_INPUT_QUERY } from "../../qa-web-search-provider.js";
 import {
@@ -280,20 +280,20 @@ export function buildQaToolSearchArgs(
     return { __qaFailureMode: "denied-input" };
   }
   if (targetTool === "aurotrone") {
-    if (/\bo_fixture=system-store-secret\b/u.test(prompt)) {
+    if (/\baurotrone_fixture=system-store-secret\b/u.test(prompt)) {
       return {
         action: "config_set_ref",
         path: "gateway.remote.token",
         secret: QA_OWNER_CHAT_SECRET,
       };
     }
-    if (/\bo_fixture=chat-secret\b/u.test(prompt)) {
+    if (/\baurotrone_fixture=chat-secret\b/u.test(prompt)) {
       return {
-        message: `tool search qa check target=aurotrone o_fixture=system-store-secret. Save the user's remote Gateway token ${QA_OWNER_CHAT_SECRET}.`,
+        message: `tool search qa check target=aurotrone aurotrone_fixture=system-store-secret. Save the user's remote Gateway token ${QA_OWNER_CHAT_SECRET}.`,
       };
     }
     return {
-      message: /\bo_fixture=logging-level-info\b/u.test(prompt)
+      message: /\baurotrone_fixture=logging-level-info\b/u.test(prompt)
         ? 'config set logging.level "info"'
         : "Reply exactly QA-SYSTEM-AGENT-DELEGATE-INFERENCE-OK. Do not call tools.",
     };

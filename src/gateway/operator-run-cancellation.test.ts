@@ -9,7 +9,7 @@ import {
   loadTranscriptEventsSync,
   replaceSessionEntry,
 } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { onAgentEvent } from "../infra/agent-events.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { captureSessionTarget } from "../sessions/session-controller.lifecycle.js";
@@ -26,16 +26,16 @@ import {
 import { rpcSourceTesting } from "../sessions/session-lifecycle-admission.test-support.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { linkOIdUserProfile } from "../state/user-profile-o-id.worker.js";
+import { linkAurotroneIdUserProfile } from "../state/user-profile-aurotrone-id.worker.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { registerChatAbortController } from "./chat-abort.js";
 import {
-  setOIdMemberAccountLookup,
-  setOIdTunnelPrincipalLookup,
-  type OIdTunnelPrincipal,
-} from "./o-id/tunnel-principal.js";
+  setAurotroneIdMemberAccountLookup,
+  setAurotroneIdTunnelPrincipalLookup,
+  type AurotroneIdTunnelPrincipal,
+} from "./aurotrone-id/tunnel-principal.js";
 import { invalidateOperatorRolePolicy } from "./operator-role-policy.js";
 import { prepareGatewayOperatorRunAuthority } from "./operator-run-authority.js";
 import { retainGatewayOperatorRun } from "./operator-run-cancellation.js";
@@ -56,8 +56,8 @@ import { claimRpcSourceForTest } from "./test-helpers.rpc-source.js";
 async function withCancellationFixture(
   run: (fixture: Awaited<ReturnType<typeof createCancellationFixture>>) => Promise<void>,
 ): Promise<void> {
-  await withOTestState({ label: "operator-run-cancellation" }, async (state) => {
-    const cfg: OConfig = {
+  await withAurotroneTestState({ label: "operator-run-cancellation" }, async (state) => {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { workspace: state.workspaceDir }, entries: { main: {} } },
     };
     await state.writeConfig(cfg);
@@ -79,7 +79,7 @@ function cancellationCase<T>(
   return (value: T) => withCancellationFixture((fixture) => run(fixture, value));
 }
 
-async function createCancellationFixture(cfg: OConfig, stateDir: string) {
+async function createCancellationFixture(cfg: AurotroneConfig, stateDir: string) {
   const profile = ensureProfileForEmail("guest-cancellation@example.test");
   const stopController = new AbortController();
   const scope = {
@@ -289,10 +289,10 @@ describe("operator access cancellation", () => {
     cancellationCase(async (f, kind) => {
       const profile = ensureProfileForEmail("run-policy@example.test");
       setUserProfileRole(profile.id, "worker");
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         ...f.context.getRuntimeConfig(),
         gateway: {
-          oId: { enabled: kind !== "profile" },
+          aurotroneId: { enabled: kind !== "profile" },
           roles: {
             ...(kind === "member" ? {} : { default: "worker" }),
             definitions: {
@@ -302,7 +302,7 @@ describe("operator access cancellation", () => {
           },
         },
       };
-      const principal: OIdTunnelPrincipal | undefined =
+      const principal: AurotroneIdTunnelPrincipal | undefined =
         kind === "profile"
           ? undefined
           : {
@@ -311,17 +311,17 @@ describe("operator access cancellation", () => {
               authority: { auroId: "run-auro", rootPub: "root", listedSeq: 1 },
             };
       if (principal?.kind === "member") {
-        linkOIdUserProfile(
+        linkAurotroneIdUserProfile(
           { profileId: profile.id, accountId: principal.accountId, email: null },
           {},
         );
-        setOIdMemberAccountLookup((accountId) => accountId === principal.accountId);
+        setAurotroneIdMemberAccountLookup((accountId) => accountId === principal.accountId);
       }
-      setOIdTunnelPrincipalLookup(() => principal);
+      setAurotroneIdTunnelPrincipalLookup(() => principal);
       try {
         const origin = await recoveryFixture(f.stateDir, profile.id, {
           config,
-          oIdPrincipal: principal,
+          aurotroneIdPrincipal: principal,
           scopes: ["operator.write"],
         });
         const request = await origin.restore();
@@ -342,7 +342,7 @@ describe("operator access cancellation", () => {
           invalidateOperatorRolePolicy(profile.id, { roleOnly: true });
           expect(retained.authority!.signal?.aborted).not.toBe(true);
           if (kind === "owner") {
-            setOIdTunnelPrincipalLookup(() => undefined);
+            setAurotroneIdTunnelPrincipalLookup(() => undefined);
           }
           await f.settle();
           run.expectCurrent();
@@ -353,8 +353,8 @@ describe("operator access cancellation", () => {
           request.release();
         }
       } finally {
-        setOIdTunnelPrincipalLookup(undefined);
-        setOIdMemberAccountLookup(undefined);
+        setAurotroneIdTunnelPrincipalLookup(undefined);
+        setAurotroneIdMemberAccountLookup(undefined);
       }
     }),
   );
@@ -363,7 +363,7 @@ describe("operator access cancellation", () => {
     await withCancellationFixture(async (f) => {
       const profile = ensureProfileForEmail("plugin-request@example.test");
       setUserProfileRole(profile.id, "worker");
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         gateway: {
           roles: {
             default: "worker",

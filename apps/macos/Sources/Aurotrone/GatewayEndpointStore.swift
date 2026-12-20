@@ -1,8 +1,8 @@
 import ConcurrencyExtras
 import Foundation
 import Network
-import ODiscovery
-import OKit
+import AurotroneDiscovery
+import AurotroneKit
 import OSLog
 
 enum GatewayEndpointState: Equatable {
@@ -134,7 +134,7 @@ actor GatewayEndpointStore {
     }
 
     private static func resolveGatewayCredential(_ kind: Credential) -> String? {
-        let root = OConfigFile.loadDict()
+        let root = AurotroneConfigFile.loadDict()
         return self.resolveGatewayCredential(
             kind,
             isRemote: ConnectionModeResolver.resolve(root: root).mode == .remote,
@@ -230,7 +230,7 @@ actor GatewayEndpointStore {
         guard environment["AUROTRONE_CONFIG_PATH"]?.nonEmpty != nil ||
             environment["AUROTRONE_STATE_DIR"]?.nonEmpty != nil else { return snapshot }
         let profile = AppProfile(environment: environment)
-        let paths = OPaths(profile: profile, environment: environment)
+        let paths = AurotronePaths(profile: profile, environment: environment)
         // A saved launchd definition does not establish who serves an alternate config.
         return paths.usesServicePaths(for: profile) ? snapshot : nil
     }
@@ -392,7 +392,7 @@ actor GatewayEndpointStore {
         if let modeRaw {
             initialMode = AppState.ConnectionMode(rawValue: modeRaw) ?? .local
         } else {
-            let seen = AppDefaults.standard.bool(forKey: "o.onboardingSeen")
+            let seen = AppDefaults.standard.bool(forKey: "aurotrone.onboardingSeen")
             initialMode = seen ? .local : .unconfigured
         }
 
@@ -413,7 +413,7 @@ actor GatewayEndpointStore {
             }
             do {
                 let url = try Self.localConfig(
-                    root: OConfigFile.loadDict(),
+                    root: AurotroneConfigFile.loadDict(),
                     env: ProcessInfo.processInfo.environment,
                     launchdSnapshot: nil,
                     tailscaleIP: nil,
@@ -820,10 +820,10 @@ actor GatewayEndpointStore {
         url: URL,
         generation: UInt64) async throws -> GatewayConnection.EndpointSnapshot?
     {
-        let operatorRoute: MacOIDOperatorLive? = if await MainActor.run(body: {
-            MacOIDOperatorRoute.shared.serves(url)
+        let operatorRoute: MacAurotroneIDOperatorLive? = if await MainActor.run(body: {
+            MacAurotroneIDOperatorRoute.shared.serves(url)
         }) {
-            try await MacOIDOperatorRoute.shared.current()
+            try await MacAurotroneIDOperatorRoute.shared.current()
         } else {
             nil
         }
@@ -833,7 +833,7 @@ actor GatewayEndpointStore {
             source: source,
             url: operatorRoute.logicalOrigin,
             routeAuthority: operatorRoute.generation,
-            AurotroneIDTransport: operatorRoute.transport)
+            openAuroIDTransport: operatorRoute.transport)
     }
 
     @discardableResult
@@ -841,15 +841,15 @@ actor GatewayEndpointStore {
         source: SourceSnapshot,
         url: URL,
         routeAuthority: UInt64? = nil,
-        AurotroneIDTransport: GatewayConnection.OIDTransport? = nil) -> GatewayConnection.EndpointSnapshot
+        openAuroIDTransport: GatewayConnection.AurotroneIDTransport? = nil) -> GatewayConnection.EndpointSnapshot
     {
         // SourceSnapshot owns route credentials and identity. Publish every ready
         // path through one derivation so local, direct, and tunnel routes cannot drift.
         // The Aurotrone ID tunnel key is the credential; configured shared secrets belong
         // to whatever Gateway they were saved for and never travel to the auro.
         let credentials = try? self.remoteCredentials?.get()
-        let token = AurotroneIDTransport == nil ? source.token ?? credentials?.token : nil
-        let password = AurotroneIDTransport == nil ? source.password ?? credentials?.password : nil
+        let token = openAuroIDTransport == nil ? source.token ?? credentials?.token : nil
+        let password = openAuroIDTransport == nil ? source.password ?? credentials?.password : nil
         let mode: AppState.ConnectionMode = source.mode == .local ? .local : .remote
         let tls = GatewayTLSRoute.resolve(
             url: url,
@@ -874,7 +874,7 @@ actor GatewayEndpointStore {
             routeAuthority: routeAuthority,
             deviceAuthGatewayID: source.deviceAuthGatewayID,
             revision: self.routeRevision,
-            AurotroneIDTransport: AurotroneIDTransport)
+            openAuroIDTransport: openAuroIDTransport)
         self.resolvedEndpoint = endpoint
         self.setState(.ready(
             mode: mode,
@@ -1003,7 +1003,7 @@ extension GatewayEndpointStore {
         // post-build generation check rejects any interleaving route edit.
         let app = await appSnapshot()
         await beforeConfigRead()
-        let root = OConfigFile.loadDict()
+        let root = AurotroneConfigFile.loadDict()
         let env = ProcessInfo.processInfo.environment
         let configMode = ConnectionModeResolver.resolve(root: root).mode
         // App selection is persisted asynchronously. Refuse to resolve either
@@ -1067,7 +1067,7 @@ extension GatewayEndpointStore {
            !GatewayRemoteConfig.credentialReferences(in: remote).isEmpty
         {
             let usesOperatorRoute = await MainActor.run {
-                remoteResolution.directURL.map { MacOIDOperatorRoute.shared.serves($0) } ?? false
+                remoteResolution.directURL.map { MacAurotroneIDOperatorRoute.shared.serves($0) } ?? false
             }
             if !usesOperatorRoute {
                 let inputs: [Any] = [remote, root["secrets"] ?? NSNull(), root["database"] ?? NSNull()]
@@ -1100,7 +1100,7 @@ extension GatewayEndpointStore {
     {
         GatewayEnvironment.resolvedGatewayPort(
             environment: env,
-            configPort: OConfigFile.gatewayPort(root: root),
+            configPort: AurotroneConfigFile.gatewayPort(root: root),
             storedPort: defaults.integer(forKey: "gatewayPort"),
             profile: profile)
     }
@@ -1162,7 +1162,7 @@ extension GatewayEndpointStore {
 extension GatewayEndpointStore {
     static func localEndpoint(
         hostingBesideRemotePrimary: Bool,
-        root: [String: Any] = OConfigFile.loadDict()) throws -> GatewayConnection.EndpointSnapshot
+        root: [String: Any] = AurotroneConfigFile.loadDict()) throws -> GatewayConnection.EndpointSnapshot
     {
         let port = GatewayEnvironment.gatewayPort(root: root)
         var conflict = GatewayEnvironment.profileGatewayPortConflict()
@@ -1259,7 +1259,7 @@ extension GatewayEndpointStore {
     }
 
     private static func localControlUiBasePath() -> String {
-        let root = OConfigFile.loadDict()
+        let root = AurotroneConfigFile.loadDict()
         let gateway = root["gateway"] as? [String: Any]
         let controlUi = gateway?["controlUi"] as? [String: Any]
         return self.normalizeDashboardPath(controlUi?["basePath"] as? String)
@@ -1286,7 +1286,7 @@ extension GatewayEndpointStore {
     {
         // The Aurotrone ID auro hostname is a browser-loader site; this Mac reaches its Control UI
         // through the operator tunnel's cookie-gated loopback proxy instead.
-        let gatewayURL = MacOIDOperatorRoute.dashboardRoute(for: config.url).map {
+        let gatewayURL = MacAurotroneIDOperatorRoute.dashboardRoute(for: config.url).map {
             URL(string: "ws://\($0.url.host ?? "127.0.0.1"):\($0.url.port ?? 0)/") ?? config.url
         } ?? config.url
         guard var components = URLComponents(url: gatewayURL, resolvingAgainstBaseURL: false) else {

@@ -1,4 +1,4 @@
-import OKit
+import AurotroneKit
 import SwiftUI
 
 struct OnboardingModeSelectionSections: View {
@@ -42,7 +42,7 @@ struct OnboardingModeSelectionSections: View {
             }
         } header: {
             Text("Manual Connection")
-                .font(OType.footnoteSemiBold)
+                .font(AurotroneType.footnoteSemiBold)
                 .padding(.top, 12)
         }
         .disabled(self.isConnecting)
@@ -50,10 +50,10 @@ struct OnboardingModeSelectionSections: View {
         Section {
             Button(action: self.onContinue) {
                 Text("Continue")
-                    .font(OType.subheadSemiBold)
+                    .font(AurotroneType.subheadSemiBold)
             }
             .disabled(self.selectedMode == nil || self.isConnecting)
-            .buttonStyle(OPrimaryActionButtonStyle())
+            .buttonStyle(AurotronePrimaryActionButtonStyle())
             .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
@@ -66,12 +66,12 @@ struct OnboardingModeSelectionSections: View {
                 OnboardingModeIcon(symbol: "wrench.and.screwdriver", selected: false)
 
                 Text("Developer mode")
-                    .font(OType.subheadSemiBold)
+                    .font(AurotroneType.subheadSemiBold)
                     .foregroundStyle(.primary)
             }
             .frame(minHeight: 52)
         }
-        .tint(OBrand.switchOn)
+        .tint(AurotroneBrand.switchOn)
         .contentShape(Rectangle())
         .overlay {
             Button {
@@ -102,9 +102,9 @@ struct OnboardingConnectPhaseView: View {
                     .progressViewStyle(.circular)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Connecting…")
-                        .font(OType.subheadSemiBold)
+                        .font(AurotroneType.subheadSemiBold)
                     Text(verbatim: detail)
-                        .font(OType.footnote)
+                        .font(AurotroneType.footnote)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -123,16 +123,16 @@ struct OnboardingConnectPhaseView: View {
                 },
                 onShowDetails: self.onShowDetails)
         case let .failedStatus(message, allowsRetry):
-            ONoticeBanner(
+            AurotroneNoticeBanner(
                 icon: "exclamationmark.triangle.fill",
                 title: "Connection Failed",
                 message: .verbatim(message),
                 ownerLabel: "Needs attention",
-                tint: OBrand.danger,
-                primaryActionTitle: allowsRetry ? OTextValue.localized("Retry") : nil,
+                tint: AurotroneBrand.danger,
+                primaryActionTitle: allowsRetry ? AurotroneTextValue.localized("Retry") : nil,
                 onPrimaryAction: allowsRetry ? self.onRetry : nil)
         case .ready:
-            OStatusBadge(label: "Ready to Connect", tone: .muted)
+            AurotroneStatusBadge(label: "Ready to Connect", tone: .muted)
         }
     }
 }
@@ -154,7 +154,7 @@ struct OnboardingStagedGatewaySetupSection: View {
                 value: self.link.tls ? "TLS" : "Plaintext (local network)")
             if let onProxyLogin {
                 Button(action: onProxyLogin) {
-                    Text("Proxy login").font(OType.subheadSemiBold)
+                    Text("Proxy login").font(AurotroneType.subheadSemiBold)
                 }
             }
 
@@ -164,43 +164,43 @@ struct OnboardingStagedGatewaySetupSection: View {
                         ProgressView()
                             .progressViewStyle(.circular)
                         Text("Connecting…")
-                            .font(OType.subheadSemiBold)
+                            .font(AurotroneType.subheadSemiBold)
                     }
                 } else {
                     Text("Connect")
-                        .font(OType.subheadSemiBold)
+                        .font(AurotroneType.subheadSemiBold)
                 }
             }
-            .font(OType.subheadSemiBold)
+            .font(AurotroneType.subheadSemiBold)
             .accessibilityIdentifier("Onboarding.SetupLink.Connect")
             .disabled(self.isBusy)
 
             Button(action: self.onUseManualSetup) {
                 Text("Use Manual Setup")
-                    .font(OType.subheadSemiBold)
+                    .font(AurotroneType.subheadSemiBold)
             }
-            .font(OType.subheadSemiBold)
+            .font(AurotroneType.subheadSemiBold)
             .disabled(self.isBusy)
         } header: {
             Text("Setup Link")
-                .font(OType.footnoteSemiBold)
+                .font(AurotroneType.footnoteSemiBold)
         } footer: {
             // Localization: plaintext means unencrypted network transport with TLS off, not unformatted text.
             Text(self.link.tls
                 ? "Review this endpoint. Credentials are applied only after you tap Connect."
                 :
                 "Plaintext may expose credentials. Continue only if you trust this local network and host.")
-                .font(OType.footnote)
+                .font(AurotroneType.footnote)
         }
     }
 
     private func onboardingLabeledContent(_ title: LocalizedStringKey, value: String) -> some View {
         LabeledContent {
             Text(verbatim: value)
-                .font(OType.body)
+                .font(AurotroneType.body)
         } label: {
             Text(title)
-                .font(OType.body)
+                .font(AurotroneType.body)
         }
     }
 }
@@ -216,7 +216,7 @@ struct OnboardingDiscoveredGatewaysSection: View {
         Section {
             if self.gateways.isEmpty {
                 Text("No gateways found yet.")
-                    .font(OType.body)
+                    .font(AurotroneType.body)
                     .foregroundStyle(.secondary)
             } else {
                 ForEach(self.gateways) { gateway in
@@ -226,10 +226,10 @@ struct OnboardingDiscoveredGatewaysSection: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(gateway.name)
-                                    .font(OType.body)
+                                    .font(AurotroneType.body)
                                 if let host = gateway.lanHost ?? gateway.tailnetDns {
                                     Text(host)
-                                        .font(OType.footnote)
+                                        .font(AurotroneType.footnote)
                                         .foregroundStyle(.secondary)
                                 }
                             }
@@ -243,21 +243,21 @@ struct OnboardingDiscoveredGatewaysSection: View {
                                             .progressViewStyle(.circular)
                                     } else {
                                         Text(availability.actionTitle)
-                                            .font(OType.subheadSemiBold)
+                                            .font(AurotroneType.subheadSemiBold)
                                     }
                                 }
-                                .font(OType.subheadSemiBold)
+                                .font(AurotroneType.subheadSemiBold)
                                 .disabled(self.connectingGateway != nil)
                             } else {
                                 Text(availability.actionTitle)
-                                    .font(OType.subheadSemiBold)
-                                    .foregroundStyle(OBrand.warn)
+                                    .font(AurotroneType.subheadSemiBold)
+                                    .foregroundStyle(AurotroneBrand.warn)
                             }
                         }
 
                         if let guidanceText = availability.guidanceText {
                             Text(guidanceText)
-                                .font(OType.footnote)
+                                .font(AurotroneType.footnote)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -267,14 +267,14 @@ struct OnboardingDiscoveredGatewaysSection: View {
 
             Button(action: self.onRestartDiscovery) {
                 Text("Restart Discovery")
-                    .font(OType.subheadSemiBold)
+                    .font(AurotroneType.subheadSemiBold)
             }
-            .font(OType.subheadSemiBold)
+            .font(AurotroneType.subheadSemiBold)
             .tint(.primary)
             .disabled(self.connectingGateway != nil)
         } header: {
             Text("Discovered Gateways")
-                .font(OType.footnoteSemiBold)
+                .font(AurotroneType.footnoteSemiBold)
         }
     }
 }

@@ -24,7 +24,7 @@ it.each(["symlink", "directory"] as const)(
     const base = await fs.realpath(dirs.make("retained-package-backup-"));
     const { params, globalRoot, packageRoot: installed } = await createPackageSwapFixture(base);
     const read = (file: string) => fs.readFile(file, "utf8");
-    const backupName = ".o.package-backup-123-1700000000000";
+    const backupName = ".aurotrone.package-backup-123-1700000000000";
     const backup = path.join(globalRoot, backupName);
     const checkout = kind === "symlink" ? path.join(base, "checkout") : backup;
     const asset = path.join("dist", backupName, "asset.txt");
@@ -38,7 +38,7 @@ it.each(["symlink", "directory"] as const)(
     await fs.mkdir(path.join(checkout, ".claude"));
     await fs.mkdir(path.join(checkout, "node_modules"));
     await fs.symlink("../.agents/skills", path.join(checkout, ".claude/skills"), "dir");
-    await fs.symlink(checkout, path.join(checkout, "node_modules/o"), "junction");
+    await fs.symlink(checkout, path.join(checkout, "node_modules/aurotrone"), "junction");
     if (kind === "symlink") {
       await fs.symlink(checkout, backup, "junction");
     }

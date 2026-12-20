@@ -5,15 +5,15 @@ import type {
   SessionAcpIdentity,
   SessionAcpMeta,
 } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
 import {
-  executeExistingOStateRead,
-  getActiveOStateDatabaseReadSnapshot,
-  withExistingOStateDatabaseReadOnly,
-} from "../../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { captureOStateReadWorkerContext } from "../../state/o-state-worker-context.js";
+  executeExistingAurotroneStateRead,
+  getActiveAurotroneStateDatabaseReadSnapshot,
+  withExistingAurotroneStateDatabaseReadOnly,
+} from "../../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateReadWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import {
   buildAcpDatabaseSessionKey,
   readPublishedAcpSessionRows,
@@ -29,7 +29,7 @@ export async function readAcpSessionMetaForEntries(
       agentId?: string;
       entry: AcpSessionEntryBinding | undefined;
     }[];
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     env?: NodeJS.ProcessEnv;
     databasePath?: string;
   },
@@ -55,11 +55,11 @@ export async function readAcpSessionMetaForEntries(
   }));
   const database = {
     env: params.env,
-    path: params.databasePath ?? resolveOStateSqlitePath(params.env),
+    path: params.databasePath ?? resolveAurotroneStateSqlitePath(params.env),
   };
   const context =
-    options.current || !getActiveOStateDatabaseReadSnapshot(database)
-      ? captureOStateReadWorkerContext(database)
+    options.current || !getActiveAurotroneStateDatabaseReadSnapshot(database)
+      ? captureAurotroneStateReadWorkerContext(database)
       : undefined;
   if (context) {
     const published = readPublishedAcpSessionRows(database.path, entries);
@@ -70,7 +70,7 @@ export async function readAcpSessionMetaForEntries(
       return published.map((row) => (row ? rowToAcpSessionMeta(row) : null));
     }
   }
-  const result = await executeExistingOStateRead(
+  const result = await executeExistingAurotroneStateRead(
     database,
     {
       type: "acpSessions.metadata",
@@ -87,7 +87,7 @@ export async function readAcpSessionMetaForEntries(
 export async function readAcpSessionMetaForEntryAsync(params: {
   sessionKey: string;
   agentId?: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   entry: AcpSessionEntryBinding | undefined;
   env?: NodeJS.ProcessEnv;
   databasePath?: string;
@@ -129,7 +129,7 @@ export function readAcpSessionMetaForEntry(
   if (!sessionKey) {
     return undefined;
   }
-  const row = withExistingOStateDatabaseReadOnly(
+  const row = withExistingAurotroneStateDatabaseReadOnly(
     ({ db }) =>
       resolveReadableAcpSessionRow({
         row: selectAcpSessionRowForStoreEntry(db, sessionKey, params.agentId, params.entry),

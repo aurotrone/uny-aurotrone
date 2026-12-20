@@ -1,4 +1,4 @@
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
 import type { SessionActorTranscriptRow } from "./session-actor-bounded-history.js";
 import type { SessionActorStoredState } from "./session-actor-hydration.types.js";
 import { readSessionActorTransactionState } from "./session-actor-transaction.js";
@@ -18,23 +18,23 @@ type Rewrite = {
 };
 type RewriteOwner = {
   read(
-    database: OAgentDatabase,
+    database: AurotroneAgentDatabase,
     scope: { sessionKey: string; sessionId: string },
   ): SessionActorStoredState | undefined;
-  rewrite<T>(database: OAgentDatabase, rewrite: Rewrite, run: () => T): T;
+  rewrite<T>(database: AurotroneAgentDatabase, rewrite: Rewrite, run: () => T): T;
 };
 
-const owners = new WeakMap<OAgentDatabase["db"], RewriteOwner>();
+const owners = new WeakMap<AurotroneAgentDatabase["db"], RewriteOwner>();
 
 export function registerSessionActorTranscriptRewriteOwner(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   rewrite: RewriteOwner,
 ): void {
   owners.set(database.db, rewrite);
 }
 
 export function readSessionActorRewriteFacts(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   scope: { sessionKey: string; sessionId: string },
   entryId?: string,
 ): SessionActorRewriteFacts | undefined {
@@ -87,7 +87,7 @@ export function readSessionActorRewriteFacts(
 }
 
 export function withSessionActorTranscriptRewrite<T>(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   rewrite: Rewrite,
   run: () => T,
 ): T {

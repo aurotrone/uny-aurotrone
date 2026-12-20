@@ -3,7 +3,7 @@ import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
 import { resolveEnvelopeFormatOptions } from "../../auto-reply/envelope.js";
 import { buildInboundUserContext } from "../../auto-reply/reply/inbound-meta.js";
 import type { MsgContext } from "../../auto-reply/templating.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { sanitizeAssistantVisibleTextWithProfile } from "../../shared/text/assistant-visible-text.js";
 import { resolveAssistantIdentityName } from "../assistant-identity.js";
 import { projectChatDisplayMessage } from "../chat-display-projection.js";
@@ -20,7 +20,7 @@ export type ChatSendReplyContextFields = Partial<
 
 type ChatSendReplyContextParams = {
   replyToId: string | undefined;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   sessionKey: string;
   sessionEntry?: SessionTranscriptReadScope["sessionEntry"];
@@ -31,7 +31,7 @@ type ChatSendReplyContextParams = {
 
 export function buildChatSendReplyInjectionText(params: {
   body: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   ctx: MsgContext;
   sessionEntry?: Parameters<typeof buildInboundUserContext>[2];
 }): string {

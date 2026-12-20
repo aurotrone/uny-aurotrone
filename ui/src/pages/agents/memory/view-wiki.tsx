@@ -60,9 +60,9 @@ export function WikiPreviewOverlay(props: MemoryWikiPanelProps) {
           return updatedAt ? ` · ${formatCompactDateTime(updatedAt)}` : "";
         };
         return (
-          <o-modal-dialog
+          <aurotrone-modal-dialog
             label={current().page.title || t("memoryWikiPanel.wiki.previewFallbackTitle")}
-            style={{ "--o-modal-width": "1120px" }}
+            style={{ "--aurotrone-modal-width": "1120px" }}
             onModal-cancel={() => props.onCloseWikiPreview()}
           >
             <div class="memory-wiki__preview-panel">
@@ -109,7 +109,7 @@ export function WikiPreviewOverlay(props: MemoryWikiPanelProps) {
                   </Loading>
                 </Errored>
               </div>
-              <o-modal-actions class="memory-wiki__preview-footer">
+              <aurotrone-modal-actions class="memory-wiki__preview-footer">
                 <button
                   type="button"
                   class="btn btn--subtle btn--sm"
@@ -117,9 +117,9 @@ export function WikiPreviewOverlay(props: MemoryWikiPanelProps) {
                 >
                   {t("memoryWikiPanel.wiki.close")}
                 </button>
-              </o-modal-actions>
+              </aurotrone-modal-actions>
             </div>
-          </o-modal-dialog>
+          </aurotrone-modal-dialog>
         );
       }}
     </Show>

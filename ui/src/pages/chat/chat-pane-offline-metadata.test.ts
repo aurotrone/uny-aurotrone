@@ -360,7 +360,7 @@ it("renders enabled Archive and Delete in the reconnecting header menu", async (
   const h = await setup();
   h.disconnect();
   h.draw();
-  const menu = h.header.querySelector("o-chat-header-session-menu");
+  const menu = h.header.querySelector("aurotrone-chat-header-session-menu");
   assert(menu);
   await openNativeMenu(menu, "toggle-archived");
   expect(menu.querySelector<HTMLButtonElement>('[data-value="toggle-archived"]')?.disabled).toBe(
@@ -379,7 +379,7 @@ it.each(["toggle-archived", "delete"] as const)(
     h.pane.onSessionDeleted = vi.fn();
     h.disconnect();
     h.draw();
-    const menu = h.header.querySelector("o-chat-header-session-menu");
+    const menu = h.header.querySelector("aurotrone-chat-header-session-menu");
     assert(menu);
     if (action === "delete") {
       await selectNativeMenu(menu, "submenu:advanced");

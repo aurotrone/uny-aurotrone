@@ -8,14 +8,14 @@ import {
   callGatewayTool,
   listNodes,
   resolveNodeIdFromList,
-} from "o/plugin-sdk/agent-harness-runtime";
-import * as archive from "o/plugin-sdk/archive";
-import { listDirectoryTreeStrict } from "o/plugin-sdk/file-access-runtime";
-import { saveMediaBuffer } from "o/plugin-sdk/media-store";
-import type { AnyAgentTool } from "o/plugin-sdk/plugin-entry";
-import { withTempHome } from "o/plugin-sdk/test-env";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
-import { loadWebMedia } from "o/plugin-sdk/web-media";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import * as archive from "aurotrone/plugin-sdk/archive";
+import { listDirectoryTreeStrict } from "aurotrone/plugin-sdk/file-access-runtime";
+import { saveMediaBuffer } from "aurotrone/plugin-sdk/media-store";
+import type { AnyAgentTool } from "aurotrone/plugin-sdk/plugin-entry";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
+import { loadWebMedia } from "aurotrone/plugin-sdk/web-media";
 import * as tar from "tar/raw";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { handleDirList } from "../node-host/dir-list.js";
@@ -26,13 +26,13 @@ import { createDirFetchTool } from "./dir-fetch-tool.js";
 import { createDirListTool } from "./dir-list-tool.js";
 import { createFileFetchTool } from "./file-fetch-tool.js";
 
-vi.mock("o/plugin-sdk/agent-harness-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", () => ({
   callGatewayTool: vi.fn(),
   listNodes: vi.fn(),
   resolveNodeIdFromList: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/media-store", () => ({
+vi.mock("aurotrone/plugin-sdk/media-store", () => ({
   saveMediaBuffer: vi.fn(),
 }));
 
@@ -168,8 +168,8 @@ it.each([
 ])("stages and forwards the canonical basename: %s", (fileName, expectedName, requestedPath) =>
   withTempHome(async () => {
     const { saveMediaBuffer: stage } = await vi.importActual<
-      typeof import("o/plugin-sdk/media-store")
-    >("o/plugin-sdk/media-store");
+      typeof import("aurotrone/plugin-sdk/media-store")
+    >("aurotrone/plugin-sdk/media-store");
     const contents = Buffer.from("\uFEFFreport\nembedded: \uFEFFkeep\n");
     const fetch = (alias?: string) =>
       fetchFile(fileName, contents, {

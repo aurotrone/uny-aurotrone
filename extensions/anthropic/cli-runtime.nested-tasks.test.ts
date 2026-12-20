@@ -92,10 +92,10 @@ it.each([
       "waiting",
       ...scenario.chain.map((id) => `${id} reply`),
     ]);
-    expect(records.slice(0, -1).every((record) => record.o_interim_result === true)).toBe(
+    expect(records.slice(0, -1).every((record) => record.aurotrone_interim_result === true)).toBe(
       true,
     );
-    expect(records.at(-1)).not.toHaveProperty("o_interim_result");
+    expect(records.at(-1)).not.toHaveProperty("aurotrone_interim_result");
     expect(ctx.liveSession?.current()?.isIdle()).toBe(true);
     expect((await results(collect({ ...ctx, useResume: true, prompt: "next" })))[0]?.result).toBe(
       "warm reply",
@@ -132,7 +132,7 @@ it.each(["owned", "old-input", "cycle", "orphan"] as const)(
       "waiting",
       ...scenario.chain.map((id) => `${id} reply`),
     ]);
-    expect(records.at(-1)).not.toHaveProperty("o_interim_result");
+    expect(records.at(-1)).not.toHaveProperty("aurotrone_interim_result");
   },
 );
 
@@ -144,7 +144,7 @@ it("retires deep ancestry holds when the consumer cancels the stream", async () 
   let sawWaiting = false;
   for await (const record of executeClaudeCli(withClaudeCliTestDeadline(ctx))) {
     if (record.type === "result") {
-      expect(record).toMatchObject({ result: "waiting", o_interim_result: true });
+      expect(record).toMatchObject({ result: "waiting", aurotrone_interim_result: true });
       sawWaiting = true;
       break;
     }

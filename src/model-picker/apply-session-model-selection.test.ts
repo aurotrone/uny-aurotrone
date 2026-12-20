@@ -6,7 +6,7 @@ import type { ModelCatalogEntry } from "../agents/model-catalog.types.js";
 import { clearFollowupQueue, getFollowupQueue } from "../auto-reply/reply/queue/state.js";
 import { loadSessionEntryReadOnly } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { captureSessionTarget } from "../sessions/session-controller.target.js";
 import { onSessionLifecycleEvent } from "../sessions/session-lifecycle-events.js";
 import {
@@ -19,7 +19,7 @@ import {
 await vi.hoisted(() => import("./apply-session-model-selection.test-support.js"));
 const { effects, placementMocks } = selectionMocks;
 
-const persistedSession = useSelectionStore("o-model-picker-profile-");
+const persistedSession = useSelectionStore("aurotrone-model-picker-profile-");
 const { lifecycleEvents, expectNoSelectionEffects } = useSelectionEffects();
 
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
@@ -241,7 +241,7 @@ it("applies authorized selection effects once to the resolved target session", a
     agents: { ...cfg.agents, entries: { main: { model: "anthropic/claude-sonnet-4-6" } } },
   };
   effects.mutateConfigFileWithRetry.mockImplementationOnce(
-    async ({ mutate }: { mutate: (config: OConfig) => string }) => ({
+    async ({ mutate }: { mutate: (config: AurotroneConfig) => string }) => ({
       nextConfig: draft,
       result: mutate(draft),
     }),

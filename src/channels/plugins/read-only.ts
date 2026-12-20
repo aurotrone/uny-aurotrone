@@ -7,7 +7,7 @@ import {
 import { sanitizeForLog } from "../../../packages/terminal-core/src/ansi.js";
 import { tryResolveConfiguredAgentWorkspaceDir } from "../../agents/agent-scope.js";
 import { resolveConfigWidePluginManifestRegistry } from "../../config/io.plugin-metadata.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isBlockedObjectKey } from "../../infra/prototype-keys.js";
 import {
   hasExplicitChannelConfig,
@@ -44,7 +44,7 @@ type ReadOnlyChannelPluginOptions = {
   env?: NodeJS.ProcessEnv;
   stateDir?: string;
   workspaceDir?: string;
-  activationSourceConfig?: OConfig;
+  activationSourceConfig?: AurotroneConfig;
   includePersistedAuthState?: boolean;
   includeSetupFallbackPlugins?: boolean;
   metadataSnapshot?: PluginMetadataSnapshot;
@@ -83,10 +83,10 @@ function normalizeManifestText(value: string | undefined, fallback: string): str
 }
 
 function rebindChannelConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   sourceChannelId: string,
   targetChannelId: string,
-): OConfig {
+): AurotroneConfig {
   if (sourceChannelId === targetChannelId || !cfg.channels) {
     return cfg;
   }
@@ -99,7 +99,7 @@ function rebindChannelConfig(
   };
 }
 
-function getChannelConfigRecord(cfg: OConfig, channelId: string): Record<string, unknown> {
+function getChannelConfigRecord(cfg: AurotroneConfig, channelId: string): Record<string, unknown> {
   if (!isSafeManifestChannelId(channelId)) {
     return {};
   }
@@ -107,7 +107,7 @@ function getChannelConfigRecord(cfg: OConfig, channelId: string): Record<string,
   return (channels && asOptionalRecord(readOwnRecordValue(channels, channelId))) ?? {};
 }
 
-function listManifestChannelAccountIds(cfg: OConfig, channelId: string): string[] {
+function listManifestChannelAccountIds(cfg: AurotroneConfig, channelId: string): string[] {
   const channelConfig = getChannelConfigRecord(cfg, channelId);
   const accounts = channelConfig.accounts;
   if (accounts && typeof accounts === "object" && !Array.isArray(accounts)) {
@@ -121,7 +121,7 @@ function listManifestChannelAccountIds(cfg: OConfig, channelId: string): string[
   return hasExplicitChannelConfig({ config: cfg, channelId }) ? [DEFAULT_ACCOUNT_ID] : [];
 }
 
-function resolveManifestChannelDefaultAccountId(cfg: OConfig, channelId: string): string {
+function resolveManifestChannelDefaultAccountId(cfg: AurotroneConfig, channelId: string): string {
   const channelConfig = getChannelConfigRecord(cfg, channelId);
   const configuredDefaultAccountId = normalizeOptionalAccountId(
     typeof channelConfig.defaultAccount === "string" ? channelConfig.defaultAccount : undefined,
@@ -273,31 +273,31 @@ function rebindChannelPluginConfig(
   sourceChannelId: string,
   targetChannelId: string,
 ): ChannelPlugin["config"] {
-  const rebind = (cfg: OConfig) =>
+  const rebind = (cfg: AurotroneConfig) =>
     rebindChannelConfig(cfg, sourceChannelId, targetChannelId);
   function withConfig<Args extends unknown[], Result>(
-    method: (cfg: OConfig, ...args: Args) => Result,
-  ): (cfg: OConfig, ...args: Args) => Result;
+    method: (cfg: AurotroneConfig, ...args: Args) => Result,
+  ): (cfg: AurotroneConfig, ...args: Args) => Result;
   function withConfig<Args extends unknown[], Result>(
-    method: ((cfg: OConfig, ...args: Args) => Result) | undefined,
-  ): ((cfg: OConfig, ...args: Args) => Result) | undefined;
+    method: ((cfg: AurotroneConfig, ...args: Args) => Result) | undefined,
+  ): ((cfg: AurotroneConfig, ...args: Args) => Result) | undefined;
   function withConfig<Args extends unknown[], Result>(
-    method: ((cfg: OConfig, ...args: Args) => Result) | undefined,
+    method: ((cfg: AurotroneConfig, ...args: Args) => Result) | undefined,
   ) {
     return (
-      method && ((cfg: OConfig, ...args: Args) => method.call(config, rebind(cfg), ...args))
+      method && ((cfg: AurotroneConfig, ...args: Args) => method.call(config, rebind(cfg), ...args))
     );
   }
   const withAccount = <Account, Result>(
-    method: ((account: Account, cfg: OConfig) => Result) | undefined,
+    method: ((account: Account, cfg: AurotroneConfig) => Result) | undefined,
   ) =>
     method &&
-    ((account: Account, cfg: OConfig) => method.call(config, account, rebind(cfg)));
-  const withParams = <Params extends { cfg: OConfig }, Result>(
+    ((account: Account, cfg: AurotroneConfig) => method.call(config, account, rebind(cfg)));
+  const withParams = <Params extends { cfg: AurotroneConfig }, Result>(
     method: ((params: Params) => Result) | undefined,
   ) => method && ((params: Params) => method.call(config, { ...params, cfg: rebind(params.cfg) }));
-  const rebindWriter = <Params extends { cfg: OConfig }>(
-    method: ((params: Params) => OConfig) | undefined,
+  const rebindWriter = <Params extends { cfg: AurotroneConfig }>(
+    method: ((params: Params) => AurotroneConfig) | undefined,
   ) =>
     method
       ? (params: Params) => {
@@ -431,14 +431,14 @@ function addManifestChannelPlugins(
 }
 
 export function listReadOnlyChannelPluginsForConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options?: ReadOnlyChannelPluginOptions,
 ): ChannelPlugin[] {
   return resolveReadOnlyChannelPluginsForConfig(cfg, options).plugins;
 }
 
 export function resolveReadOnlyChannelPluginsForConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: ReadOnlyChannelPluginOptions = {},
 ): ReadOnlyChannelPluginResolution {
   const context = resolveReadOnlyChannelContext(cfg, options);
@@ -447,14 +447,14 @@ export function resolveReadOnlyChannelPluginsForConfig(
 }
 
 export async function listReadOnlyChannelPluginsForConfigAsync(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: ReadOnlyChannelPluginOptions = {},
 ): Promise<ChannelPlugin[]> {
   return (await resolveReadOnlyChannelPluginsForConfigAsync(cfg, options)).plugins;
 }
 
 export async function resolveReadOnlyChannelPluginsForConfigAsync(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: ReadOnlyChannelPluginOptions = {},
 ): Promise<ReadOnlyChannelPluginResolution> {
   return await withPluginSetupPreparation({}, async ({ assertCurrent }) => {
@@ -465,7 +465,7 @@ export async function resolveReadOnlyChannelPluginsForConfigAsync(
     const discoveryRecords = context.manifestRecords.filter((record) =>
       record.channels.some((channelId) => !loadedChannelIds.has(channelId)),
     );
-    const listConfiguredIds = (config: OConfig) =>
+    const listConfiguredIds = (config: AurotroneConfig) =>
       listConfiguredChannelIdsForReadOnlyScopeAsync({
         config,
         ...context,
@@ -499,7 +499,7 @@ export async function resolveReadOnlyChannelPluginsForConfigAsync(
   });
 }
 
-function resolveReadOnlyChannelContext(cfg: OConfig, options: ReadOnlyChannelPluginOptions) {
+function resolveReadOnlyChannelContext(cfg: AurotroneConfig, options: ReadOnlyChannelPluginOptions) {
   const env = options.env ?? process.env;
   const workspaceDir =
     options.workspaceDir ?? tryResolveConfiguredAgentWorkspaceDir(cfg, options.env);
@@ -524,12 +524,12 @@ function resolveReadOnlyChannelContext(cfg: OConfig, options: ReadOnlyChannelPlu
 }
 
 function listReadOnlyChannelConfiguredIds(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: ReadOnlyChannelPluginOptions,
   context: ReturnType<typeof resolveReadOnlyChannelContext>,
 ) {
   const { activationSourceConfig, workspaceDir, env, manifestRecords } = context;
-  const listConfiguredIds = (config: OConfig) =>
+  const listConfiguredIds = (config: AurotroneConfig) =>
     listConfiguredChannelIdsForReadOnlyScope({
       config,
       activationSourceConfig,
@@ -556,7 +556,7 @@ function resolveReadOnlyChannelPluginsFromIds(
 }
 
 function* resolveReadOnlyChannelPluginsFromIdsSteps(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: ReadOnlyChannelPluginOptions,
   context: ReturnType<typeof resolveReadOnlyChannelContext>,
   configuredChannelIds: string[],

@@ -2,7 +2,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { readRunExecutionGrant } from "../../agents/admitted-run-context.js";
-import { createOCodingTools } from "../../agents/agent-tools.js";
+import { createAurotroneCodingTools } from "../../agents/agent-tools.js";
 import type { RunEmbeddedAgentParams } from "../../agents/embedded-agent-runner/run/params.js";
 import { AUTOMATIONS_TOOL_NAME } from "../../agents/tools/automations-tool-name.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
@@ -189,7 +189,7 @@ it.each([
       expect(runEntry?.spawnDepth).toBe(expectedRunDepth);
     }
     if (expected === "read-only") {
-      const tools = createOCodingTools({
+      const tools = createAurotroneCodingTools({
         config,
         agentId,
         sessionKey: seen?.sessionKey,

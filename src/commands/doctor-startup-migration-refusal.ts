@@ -3,7 +3,7 @@ import { collectNestedErrorCandidates } from "../infra/error-graph-internal.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { isSqliteCorruptionError } from "../infra/sqlite-error-diagnostics.js";
 import { isTerminalSqliteIntegrityError } from "../infra/sqlite-integrity.js";
-import { OStateOwnershipError } from "../infra/sqlite-lifecycle-errors.js";
+import { AurotroneStateOwnershipError } from "../infra/sqlite-lifecycle-errors.js";
 import { isSqliteSchemaMismatchError } from "../infra/sqlite-schema-issues.js";
 import { findStartupMaintenanceRequiredError } from "../infra/startup-maintenance-required.js";
 import { formatStartupStateDatabaseCorruption } from "../infra/state-repair-message.js";
@@ -13,7 +13,7 @@ import {
   AgentDatabaseAdmissionError,
   isAgentDatabaseOwnershipMismatchError,
 } from "../state/agent-database-admission.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 
 export function isStartupConfigRefusal(error: unknown): boolean {
   return (
@@ -22,7 +22,7 @@ export function isStartupConfigRefusal(error: unknown): boolean {
     collectNestedErrorCandidates(error).some(
       (failure) =>
         failure instanceof Error &&
-        (failure instanceof OStateOwnershipError ||
+        (failure instanceof AurotroneStateOwnershipError ||
           failure instanceof ConfigMutationConflictError ||
           isSqliteSchemaMismatchError(failure) ||
           isTerminalSqliteIntegrityError(failure) ||
@@ -43,10 +43,10 @@ export function rethrowStartupConfigFailure(error: unknown): never {
     (failure) =>
       failure instanceof AgentDatabaseAdmissionError ||
       (failure instanceof Error &&
-        ("sourcePath" in failure || failure.message.includes("o-agent.sqlite"))),
+        ("sourcePath" in failure || failure.message.includes("aurotrone-agent.sqlite"))),
   );
   if (corruption && !agentFailure) {
-    const statePath = resolveOStateSqlitePath(process.env);
+    const statePath = resolveAurotroneStateSqlitePath(process.env);
     const reason = formatErrorMessage(corruption);
     return throwStartupMigrationRefusal(
       formatStartupStateDatabaseCorruption(statePath, reason),

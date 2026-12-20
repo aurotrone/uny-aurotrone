@@ -1,10 +1,10 @@
-import type { OPluginGatewayEvents } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginGatewayEvents } from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   PluginStateKeyedStore,
   SessionEntryCurrentCheck,
-} from "o/plugin-sdk/plugin-state-runtime";
-import { createPluginRuntimeStore } from "o/plugin-sdk/runtime-store";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
 import type { SessionBrowserDashboard } from "./browser-dashboard.types.js";
 
 export type BrowserDashboardRegistration = {
@@ -28,7 +28,7 @@ export type BrowserStateRuntime = {
   sessionTabOperations: Map<BrowserSessionTabOperationKey, Promise<void>>;
   gateway?: PluginRuntime["gateway"];
   dashboardOperations: Map<string, Promise<void>>;
-  dashboardEvents?: OPluginGatewayEvents;
+  dashboardEvents?: AurotronePluginGatewayEvents;
   sessionDashboards?: Map<string, SessionBrowserDashboard>;
 };
 

@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 import UserNotifications
 import WatchKit
 
@@ -83,7 +83,7 @@ import WatchKit
         var promptId: String?
         var sessionKey: String?
         var gatewayStableID: String?
-        var promptChatDeliveryContext: OWatchChatDeliveryContext?
+        var promptChatDeliveryContext: AurotroneWatchChatDeliveryContext?
         var kind: String?
         var details: String?
         var expiresAtMs: Int64?
@@ -119,9 +119,9 @@ import WatchKit
     private static let defaultTitle = "Aurotrone"
     private static let defaultBody = "Waiting for messages from your iPhone."
     private let defaults: UserDefaults
-    let chatDeliveryJournal: OWatchChatDeliveryStore
-    var chatDeliveryEntries: [OWatchChatDeliveryStore.Entry] = []
-    var promptChatDeliveryEntries: [OWatchChatDeliveryStore.Entry] = []
+    let chatDeliveryJournal: AurotroneWatchChatDeliveryStore
+    var chatDeliveryEntries: [AurotroneWatchChatDeliveryStore.Entry] = []
+    var promptChatDeliveryEntries: [AurotroneWatchChatDeliveryStore.Entry] = []
     var chatDeliveryReloadID: UUID?
     var chatDeliveryMaintenanceID: UUID?
 
@@ -132,7 +132,7 @@ import WatchKit
     var promptId: String?
     var sessionKey: String?
     var gatewayStableID: String?
-    var promptChatDeliveryContext: OWatchChatDeliveryContext?
+    var promptChatDeliveryContext: AurotroneWatchChatDeliveryContext?
     var kind: String?
     var details: String?
     var expiresAtMs: Int64?
@@ -193,7 +193,7 @@ import WatchKit
     init(
         defaults: UserDefaults = .standard,
         requestNotificationAuthorization: Bool = true,
-        chatDeliveryJournal: OWatchChatDeliveryStore = OWatchChatDeliveryStore())
+        chatDeliveryJournal: AurotroneWatchChatDeliveryStore = AurotroneWatchChatDeliveryStore())
     {
         self.defaults = defaults
         self.chatDeliveryJournal = chatDeliveryJournal
@@ -1459,8 +1459,8 @@ extension WatchInboxStore {
     }
 
     func chatDeliveryPresentationEntry(
-        _ entries: [OWatchChatDeliveryStore.Entry], kind: OWatchChatDeliveryKind)
-        -> OWatchChatDeliveryStore.Entry?
+        _ entries: [AurotroneWatchChatDeliveryStore.Entry], kind: AurotroneWatchChatDeliveryKind)
+        -> AurotroneWatchChatDeliveryStore.Entry?
     {
         if kind == .quickReply, self.isReplySending { return nil }
         // A newer unsaved attempt has no row. Keep its failure; reopening has no live attempt.
@@ -1485,7 +1485,7 @@ extension WatchInboxStore {
         content.title = title
         content.body = body
         content.sound = .default
-        content.threadIdentifier = "o-watch"
+        content.threadIdentifier = "aurotrone-watch"
 
         let request = UNNotificationRequest(
             identifier: identifier,

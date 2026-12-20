@@ -3,7 +3,7 @@ import { constants as fsConstants, promises as fs } from "node:fs";
 import { resolve as resolvePath } from "node:path";
 import type { Command } from "commander";
 import { FILE_HEADERS_ONLY, formatPatch, structuredPatch } from "diff";
-import { terminalText } from "o/plugin-sdk/terminal-safe-text";
+import { terminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
 import { inferKind } from "./oc-path/dispatch.js";
 import { OcPathEditError } from "./oc-path/edit-error.js";
 import { findOcPaths } from "./oc-path/find.js";
@@ -228,7 +228,7 @@ export function registerPathCli(program: Command): void {
   const path = program
     .command("path")
     .description("Inspect and edit workspace files via the oc:// addressing scheme")
-    .addHelpText("after", "\nDocs: https://docs.o.ai/cli/path\n");
+    .addHelpText("after", "\nDocs: https://docs.aurotrone.ai/cli/path\n");
 
   withCommonOpts(
     path

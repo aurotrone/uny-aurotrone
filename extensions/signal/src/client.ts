@@ -4,15 +4,15 @@ import http, { type ClientRequest, type IncomingMessage } from "node:http";
 import https from "node:https";
 import net from "node:net";
 import { fileURLToPath } from "node:url";
-import { generateSecureUuid } from "o/plugin-sdk/core";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { captureEffectAuthority } from "o/plugin-sdk/fetch-runtime";
+import { generateSecureUuid } from "aurotrone/plugin-sdk/core";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { captureEffectAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
 import {
   asPositiveFiniteNumber,
   floorPositiveFiniteNumber,
   resolveTimerTimeoutMs,
-} from "o/plugin-sdk/number-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { SignalRpcOptions, SignalSseEvent } from "./client-types.js";
 import { isSignalQuoteMetadataRejection } from "./quote-rejection.js";
 import { assertSignalSocketEndpoint } from "./socket-path.js";

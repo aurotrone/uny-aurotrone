@@ -24,7 +24,7 @@ import {
 } from "../../sessions/session-controller.js";
 import { mergeProfiles } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { getSessionRowProjection } from "../session-row-projection-access.js";
 import { appendProjectionMessages } from "../session-row-projection.test-support.js";
 import { listProjectedSessions } from "../session-utils-list.js";
@@ -61,7 +61,7 @@ function finishRun(run: ReturnType<typeof createSubagentRunRecord>) {
 }
 
 it("counts caller-visible conversations once through direct and delegated work before pagination", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const ada = ensureProfileForEmail("counts-ada@example.test").id;
     const bob = ensureProfileForEmail("counts-bob@example.test").id;
     const context = requestContext({ agents: { entries: { main: {}, work: {} } } });
@@ -249,7 +249,7 @@ it("counts caller-visible conversations once through direct and delegated work b
   }));
 
 it("counts visible delegated execution, excludes paused work, and expires retained runs", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const owner = ensureProfileForEmail("count-owner@example.test").id;
     const other = ensureProfileForEmail("private-worker@example.test").id;
     const context = requestContext({ agents: { entries: { main: {} } } });
@@ -364,7 +364,7 @@ it("counts visible delegated execution, excludes paused work, and expires retain
   }));
 
 it("counts only executing, readable work in the affected family across caller scopes", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const owner = ensureProfileForEmail("follow-up-owner@example.test").id;
     const context = requestContext({ agents: { entries: { main: {} } } });
     setRuntimeConfigSnapshot(context.getRuntimeConfig());
@@ -435,7 +435,7 @@ it("counts only executing, readable work in the affected family across caller sc
   }));
 
 it("keeps independent and forked work with its owner, including embedded search and activity", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const context = requestContext(cfg);
@@ -496,7 +496,7 @@ it("keeps independent and forked work with its owner, including embedded search 
   }));
 
 it("credits only the current registered requester across controllers, agents and transcript rollovers", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {}, work: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const context = requestContext(cfg);
@@ -586,7 +586,7 @@ it("credits only the current registered requester across controllers, agents and
   }));
 
 it("keeps owner-count goldens through deep descendant termination and re-parenting", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const context = requestContext({ agents: { entries: { main: {} } } });
     setRuntimeConfigSnapshot(context.getRuntimeConfig());
     const ada = ensureProfileForEmail("deep-ada@example.test").id;
@@ -666,7 +666,7 @@ it("keeps owner-count goldens through deep descendant termination and re-parenti
   }));
 
 it("keeps the owner summary complete beyond the people facet cap and resolves merged owners", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const context = requestContext({ agents: { entries: { main: {} } } });
     setRuntimeConfigSnapshot(context.getRuntimeConfig());
     const profiles = Array.from(
@@ -701,7 +701,7 @@ it("keeps the owner summary complete beyond the people facet cap and resolves me
   }));
 
 it("updates personal membership after owner, participant, and archive publications while retaining owner facets", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const ada = ensureProfileForEmail("membership-ada@example.test").id;
     const bob = ensureProfileForEmail("membership-bob@example.test").id;
     const context = requestContext({ agents: { entries: { main: {} } } });
@@ -738,7 +738,7 @@ it("updates personal membership after owner, participant, and archive publicatio
   }));
 
 it("summarizes caller-visible unread, working and reply facts before pagination", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const ada = ensureProfileForEmail("unread-ada@example.test").id;
     const bob = ensureProfileForEmail("unread-bob@example.test").id;
     const context = requestContext({ agents: { entries: { main: {}, work: {} } } });

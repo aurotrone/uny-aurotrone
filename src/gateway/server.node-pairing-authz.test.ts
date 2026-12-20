@@ -44,7 +44,7 @@ const {
   makeStateDir: makeNodePairingStateDir,
   seedNodeDevice,
   setup: setupNodePairingTestState,
-} = createNodePairingTestState("o-node-pair-authz-");
+} = createNodePairingTestState("aurotrone-node-pair-authz-");
 
 const pairingScopes = ["operator.pairing", "operator.write"];
 
@@ -533,7 +533,7 @@ describe("gateway node pairing authorization", () => {
         });
         try {
           expect(approvedHello?.pluginSurfaceUrls?.canvas).toMatch(
-            /^http:\/\/127\.0\.0\.1:\d+\/__o__\/cap\/[^/]+$/,
+            /^http:\/\/127\.0\.0\.1:\d+\/__aurotrone__\/cap\/[^/]+$/,
           );
         } finally {
           await approvedClient.stopAndWait();

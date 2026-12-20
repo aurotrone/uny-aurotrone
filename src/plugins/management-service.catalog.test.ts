@@ -10,7 +10,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { joinAuroHubPluginCatalog } from "./catalog-discovery.js";
 import {
   emptyMetadataSnapshot,
@@ -63,9 +63,9 @@ const {
 } = await import("./management-service.js");
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const listLocalPlugins = (config: OConfig = {}) =>
+const listLocalPlugins = (config: AurotroneConfig = {}) =>
   listManagedPlugins({ config, env: {}, officialCatalog: { entries: [] } });
-const iconSources = (pluginId: string, config: OConfig = {}, env = {}) =>
+const iconSources = (pluginId: string, config: AurotroneConfig = {}, env = {}) =>
   resolveManagedPluginIconSources({ config, env, pluginId });
 const activityIcon = (pluginId: string, toolName?: string) =>
   resolveManagedPluginActivityIconSource({ config: {}, env: {}, pluginId, toolName });
@@ -115,7 +115,7 @@ describe("managed plugin catalog", () => {
 
   describe("authored credential validation", () => {
     const secretRef = { source: "store", provider: "default", id: "TEST_PLUGIN_KEY" };
-    const configured = (config?: Record<string, unknown>, enabled = true): OConfig => ({
+    const configured = (config?: Record<string, unknown>, enabled = true): AurotroneConfig => ({
       plugins: { entries: { "ref-plugin": { enabled, ...(config ? { config } : {}) } } },
     });
 

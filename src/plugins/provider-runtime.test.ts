@@ -1,8 +1,8 @@
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createPluginMetadataSnapshot } from "../config/plugin-auto-enable.test-helpers.js";
-import type { ModelProviderConfig, OConfig } from "../config/types.js";
+import type { ModelProviderConfig, AurotroneConfig } from "../config/types.js";
 import {
   createPluginManifestRecordFixture,
   createPluginMetadataSnapshotFixture,
@@ -277,7 +277,7 @@ describe("provider-runtime", () => {
   });
 
   it.each([true, false])("dispatches session OAuth with owner available=%s", async (available) => {
-    const refreshConfig: OConfig = {
+    const refreshConfig: AurotroneConfig = {
       models: {
         providers: {
           "plugin-oauth": { baseUrl: "https://caller.example.com/anthropic", models: [] },
@@ -646,7 +646,7 @@ describe("provider-runtime", () => {
   it.each(["config", "default"] as const)(
     "uses refreshed same-id metadata after %s runtime invalidation",
     async (cacheOwner) => {
-      const config: OConfig | undefined = cacheOwner === "config" ? {} : undefined;
+      const config: AurotroneConfig | undefined = cacheOwner === "config" ? {} : undefined;
       setActivePluginRegistry(
         createEmptyPluginRegistry(),
         "metadata-owner",
@@ -664,7 +664,7 @@ describe("provider-runtime", () => {
                 origin: "config",
                 rootDir: `/plugins/${source}`,
                 source: `/plugins/${source}/index.js`,
-                manifestPath: `/plugins/${source}/o.plugin.json`,
+                manifestPath: `/plugins/${source}/aurotrone.plugin.json`,
               }),
             ],
             diagnostics: [],
@@ -893,7 +893,7 @@ describe("provider-runtime", () => {
       workspaceDir: "/tmp/snapshot-workspace",
     };
     for (const model of ["openai/gpt-5.4", "anthropic/claude-sonnet-4-5"]) {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         plugins: { entries: { demo: { enabled: true } } },
         agents: { defaults: { model } },
       };
@@ -1007,7 +1007,7 @@ describe("provider-runtime", () => {
   it("honors named and automatic config selection in standalone prompt preparation", () => {
     const config = {
       agents: {
-        defaults: { modelProfile: "o/base" },
+        defaults: { modelProfile: "aurotrone/base" },
         entries: { main: { modelProfile: "auto" } },
       },
     };

@@ -64,7 +64,7 @@ const FINGERPRINTED_ASSET_NAME = /^[A-Za-z0-9_.-]+-[A-Za-z0-9_-]{8}\.(?:js|css)$
 
 function fileRuntime() {
   return resolveGlobalSingleton<FileRuntime>(
-    Symbol.for("o.controlUiRootFiles"),
+    Symbol.for("aurotrone.controlUiRootFiles"),
     () => ({ roots: new WeakMap() }),
     async (runtime) => {
       const pool = runtime.pool;

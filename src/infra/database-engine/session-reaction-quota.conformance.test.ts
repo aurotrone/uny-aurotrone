@@ -6,7 +6,7 @@ import {
   SessionReactionMessageMissingError,
 } from "../../config/sessions/session-reaction-errors.js";
 import { setSessionReactionInDatabase } from "../../config/sessions/session-reaction-store.kernel.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { runSqliteImmediateTransactionSync } from "../sqlite-transaction.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
@@ -19,7 +19,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
       it("admits an empty aggregate and keeps quota errors ahead of missing messages", () =>
         withEngineStoreAdmission(() => {
-          const database = openOAgentDatabase({ agentId: "main" });
+          const database = openAurotroneAgentDatabase({ agentId: "main" });
           const scope = {
             agentId: "main",
             storePath: database.path,

@@ -19,7 +19,7 @@ const {
   publishRemoteModelCatalogStartupPublication: publish,
   readRemoteModelCatalogStartupPublication: read,
 } = await import("../../src/model-catalog/remote-startup-snapshot.ts");
-const key = "o.remoteModelCatalogStartupSnapshot";
+const key = "aurotrone.remoteModelCatalogStartupSnapshot";
 const digest = (value) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 
 if (!isMainThread) {

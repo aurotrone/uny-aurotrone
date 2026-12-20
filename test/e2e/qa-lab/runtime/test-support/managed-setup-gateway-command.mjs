@@ -56,7 +56,7 @@ const args = [
   "--name",
   config.name,
   "--label",
-  `o.setup-gateway=${config.owner}`,
+  `aurotrone.setup-gateway=${config.owner}`,
   "--network=host",
   "--pid=private",
   "--ipc=private",
@@ -94,7 +94,7 @@ const stop = () => {
         "--filter",
         `name=${config.name}`,
         "--filter",
-        `label=o.setup-gateway=${config.owner}`,
+        `label=aurotrone.setup-gateway=${config.owner}`,
         "--format",
         "{{.Names}}",
       ])

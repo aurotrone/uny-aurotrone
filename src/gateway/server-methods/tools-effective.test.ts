@@ -12,7 +12,7 @@ import { createStubTool } from "../../agents/test-helpers/agent-tool-stubs.js";
 import { makeProviderModelFixture } from "../../agents/test-helpers/provider-model-fixture.js";
 import type { EffectiveToolInventoryResult as ToolsEffectivePayload } from "../../agents/tools-effective-inventory.types.js";
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import {
   captureActivePluginRegistrySnapshot,
@@ -21,7 +21,7 @@ import {
 } from "../../plugins/runtime.js";
 import { createPluginRecord } from "../../plugins/status.test-helpers.js";
 import { setPluginToolMeta } from "../../plugins/tool-metadata.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import {
   activePlacement,
   localPlacement,
@@ -222,7 +222,7 @@ function freezeInventoryClock() {
 }
 
 function previewInventory(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   entry: Parameters<typeof mockSession>[0] = {},
   localEmbedded?: boolean,
 ) {
@@ -230,7 +230,7 @@ function previewInventory(
   return readInventory(cfg, localEmbedded);
 }
 
-async function readInventory(cfg: OConfig, localEmbedded?: boolean) {
+async function readInventory(cfg: AurotroneConfig, localEmbedded?: boolean) {
   runtimeMocks.resolveEffectiveToolInventory.mockImplementation(resolveEffectiveToolInventory);
   const respond = await invokeTools(undefined, cfg, { localEmbedded });
   expectResponsesOk(respond);
@@ -340,7 +340,7 @@ describe("tools.effective handler", () => {
     const sessionKey = "agent:main:dashboard:incognito-tools";
     const owner = memorySessionActorOwners.get({
       agentId: "main",
-      path: resolveIncognitoOAgentSqlitePath({ agentId: "main" }),
+      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" }),
     });
     const actor = await owner.acquire(
       { sessionKey, database: owner.identity },
@@ -399,7 +399,7 @@ describe("tools.effective handler", () => {
 
   it("updates returned web_search availability when only the saved override changes", async () => {
     freezeInventoryClock();
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       tools: { web: { search: { enabled: true, provider: "brave" } } },
     };
     for (const webSearch of [undefined, false, true, undefined]) {
@@ -421,7 +421,7 @@ describe("tools.effective handler", () => {
       { runtime: "aurotrone", requiredSandbox: true, expected: true },
       { runtime: "aurotrone", denied: true, expected: false },
     ]) {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           defaults: {
             models: { "openai/gpt-4.1": { agentRuntime: { id: scenario.runtime } } },
@@ -487,7 +487,7 @@ describe("tools.effective handler", () => {
 
   it("keeps cached GitHub previews separate when the selected runtime changes", async () => {
     freezeInventoryClock();
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       plugins: {
         entries: { codex: { config: { codexDynamicToolsExclude: [" GitHub_Publish "] } } },
       },
@@ -525,7 +525,7 @@ describe("tools.effective handler", () => {
     setActivePluginRegistry(registry);
     runtimeMocks.getActivePluginRegistryVersion.mockReturnValue(1);
     freezeInventoryClock();
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
     const session = makeSession({ agentRuntimeOverride: "codex" }, { cfg });
     runtimeMocks.loadSessionEntry.mockReturnValue(session);
     const partial = await readInventory(cfg);
@@ -550,7 +550,7 @@ describe("tools.effective handler", () => {
   it.each(["prepare_pr", "inspect_pr"])(
     "limits the GitHub preview to permitted %s actions",
     async (action) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         tools: {
           gatewayPolicy: {
             allow: ["github_publish"],
@@ -647,7 +647,7 @@ describe("tools.effective handler", () => {
     "applies saved sandbox policy to core and warm MCP tools ($name)",
     async ({ required, sandboxTools, allowed, read }) => {
       runtimeMocks.applyFinalEffectiveToolPolicy.mockImplementation(applyFinalEffectiveToolPolicy);
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { defaults: { sandbox: { mode: "off" } } },
         tools: {
           web: { search: { enabled: true, provider: "brave" } },
@@ -676,7 +676,7 @@ describe("tools.effective handler", () => {
       await release.promise;
       return resolveEffectiveToolInventory(params);
     });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { sandbox: { mode: "all" } } },
       tools: { web: { search: { enabled: true, provider: "brave" } } },
     };
@@ -1048,7 +1048,7 @@ describe("tools.effective handler", () => {
   });
 
   it("loads a bare session through the persisted fixed-store owner", async () => {
-    const cfg: OConfig = fixedStoreOwnershipConfig("/tmp/shared-sessions.sqlite");
+    const cfg: AurotroneConfig = fixedStoreOwnershipConfig("/tmp/shared-sessions.sqlite");
     const entry = { sessionId: "session-ops-global", updatedAt: 1 };
     mockSession(entry, {
       cfg,

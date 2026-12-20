@@ -4,10 +4,10 @@ import { isTransientSqliteBackupPath } from "../infra/backup-volatile-filter.js"
 import { readLegacyMigrationReceiptFromDatabase } from "../infra/state-migrations.receipts.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import type { HeldAgentDatabase } from "./agent-deletion-journal.types.js";
-import type { OStateDatabase } from "./o-state-db-contract.js";
-import { resolveORegisteredAgentDatabasePath } from "./o-state-db.paths.js";
+import type { AurotroneStateDatabase } from "./aurotrone-state-db-contract.js";
+import { resolveAurotroneRegisteredAgentDatabasePath } from "./aurotrone-state-db.paths.js";
 
-export type RecoveryDatabase = Pick<OStateDatabase, "db" | "path">;
+export type RecoveryDatabase = Pick<AurotroneStateDatabase, "db" | "path">;
 export type RecoveryReport = {
   description: string;
   held: HeldAgentDatabase[];
@@ -77,7 +77,7 @@ export function decodeHolds(database: RecoveryDatabase, held: readonly HeldAgent
   return held
     .map((entry) => ({
       agentId: entry.agentId,
-      path: resolveORegisteredAgentDatabasePath(database.path, entry.path),
+      path: resolveAurotroneRegisteredAgentDatabasePath(database.path, entry.path),
     }))
     .filter((entry) => !isTransientSqliteBackupPath(entry.path));
 }

@@ -1,8 +1,8 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { expect, it } from "vitest";
-import { captureOAgentDatabaseExecution } from "../../state/o-agent-execution.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { captureAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { forceFullGc } from "../../test-utils/retention.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
@@ -15,7 +15,7 @@ import { resolveSqliteScope, toDatabaseOptions } from "./session-accessor.sqlite
 it.each(["commit", "rollback"] as const)(
   "releases original-input callbacks after %s while the prepared native generation stays usable",
   async (outcome) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const scope = {
         agentId: "main",
@@ -60,7 +60,7 @@ it.each(["commit", "rollback"] as const)(
       }
       const reference = await persistCaptured();
       expect(assertions).toBeGreaterThan(0);
-      const execution = captureOAgentDatabaseExecution(
+      const execution = captureAurotroneAgentDatabaseExecution(
         toDatabaseOptions(resolveSqliteScope(scope)),
       );
       try {

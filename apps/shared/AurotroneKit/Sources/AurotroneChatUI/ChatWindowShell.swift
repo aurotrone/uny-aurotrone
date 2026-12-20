@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 /// its own Gateway connection; menu views consume that admitted source.
 @MainActor
 @Observable
-public final class OChatWindowCommands {
+public final class AurotroneChatWindowCommands {
     var sessionMenuActions = ChatSessionSidebarActions()
     public var isCommandPalettePresented = false
     var composerFocusRequest = 0
@@ -16,7 +16,7 @@ public final class OChatWindowCommands {
 
     public init() {}
 
-    public func setSessionMenuConnection(_ connection: OSessionMenuConnection?) {
+    public func setSessionMenuConnection(_ connection: AurotroneSessionMenuConnection?) {
         self.sessionMenuActions.refreshTask?.cancel()
         self.sessionMenuActions = ChatSessionSidebarActions(connection: connection)
         self.sessionMenuActions.refresh()
@@ -28,67 +28,67 @@ public final class OChatWindowCommands {
 }
 
 extension EnvironmentValues {
-    @Entry var AurotroneChatWindowCommands: OChatWindowCommands?
+    @Entry var openAuroChatWindowCommands: AurotroneChatWindowCommands?
 }
 
 /// Native macOS chat window with a sessions sidebar and conversation toolbar.
 /// Draft controls belong to the composer; the compact menu-bar panel keeps
-/// using `OChatView` directly.
+/// using `AurotroneChatView` directly.
 @MainActor
-public struct OChatWindowShell: View {
-    public nonisolated static let assistantTraceDefaultsKey = "o.webchat.showAssistantTrace"
-    public nonisolated static let assistantReasoningDefaultsKey = "o.webchat.showAssistantReasoning"
-    public nonisolated static let assistantToolActivityDefaultsKey = "o.webchat.showAssistantToolActivity"
+public struct AurotroneChatWindowShell: View {
+    public nonisolated static let assistantTraceDefaultsKey = "aurotrone.webchat.showAssistantTrace"
+    public nonisolated static let assistantReasoningDefaultsKey = "aurotrone.webchat.showAssistantReasoning"
+    public nonisolated static let assistantToolActivityDefaultsKey = "aurotrone.webchat.showAssistantToolActivity"
 
-    @State private var viewModel: OChatViewModel
-    @State private var windowCommands: OChatWindowCommands
+    @State private var viewModel: AurotroneChatViewModel
+    @State private var windowCommands: AurotroneChatWindowCommands
     @Environment(\.colorScheme) private var colorScheme
     /// Keep absent keys available to the app's legacy trace-preference migration.
-    @AppStorage(OChatWindowShell.assistantReasoningDefaultsKey)
+    @AppStorage(AurotroneChatWindowShell.assistantReasoningDefaultsKey)
     private var storedShowsReasoning: Bool?
-    @AppStorage(OChatWindowShell.assistantToolActivityDefaultsKey)
+    @AppStorage(AurotroneChatWindowShell.assistantToolActivityDefaultsKey)
     private var storedShowsToolActivity: Bool?
     @State private var sessionQuery = ""
-    @State private var sessionGroups: [OChatSessionGroup] = []
+    @State private var sessionGroups: [AurotroneChatSessionGroup] = []
     @State private var sessionPreviews = ChatSessionSidebarPreviews()
     @State private var pendingPaletteAction: ChatCommandPaletteAction?
     @State private var isConfirmingClearHistory = false
     @State private var isPresentingSessions = false
     @State private var isRenamingSession = false
     @State private var isPresentingNewSessionOptions = false
-    @State private var renameSessionTarget: OChatSessionTarget?
+    @State private var renameSessionTarget: AurotroneChatSessionTarget?
     @State private var renameText = ""
     private let detailHost: AnyView?
     private let focusWebComposer: (() -> Void)?
-    private let attentionRequests: [OChatAttentionRequest]
+    private let attentionRequests: [AurotroneChatAttentionRequest]
     private let userAccent: Color?
-    private let displayOptions: OChatDisplayOptions
+    private let displayOptions: AurotroneChatDisplayOptions
     private let emptyAssistantIntro: String?
-    private let emptyAssistantPrompts: [OChatView.StarterPrompt]
-    private let talkControl: OChatTalkControl?
-    private let voiceNoteControl: OChatVoiceNoteControl?
-    private let speech: OChatSpeechController?
+    private let emptyAssistantPrompts: [AurotroneChatView.StarterPrompt]
+    private let talkControl: AurotroneChatTalkControl?
+    private let voiceNoteControl: AurotroneChatVoiceNoteControl?
+    private let speech: AurotroneChatSpeechController?
     private let mediaPlaybackAllowed: @MainActor @Sendable () -> Bool
 
     /// `showsAssistantTrace` remains as a source-compatible convenience that sets both display options.
     public init(
-        viewModel: OChatViewModel,
-        windowCommands: OChatWindowCommands? = nil,
+        viewModel: AurotroneChatViewModel,
+        windowCommands: AurotroneChatWindowCommands? = nil,
         detailHost: AnyView? = nil,
         focusWebComposer: (() -> Void)? = nil,
         userAccent: Color? = nil,
-        attentionRequests: [OChatAttentionRequest] = [],
-        displayOptions: OChatDisplayOptions? = nil,
+        attentionRequests: [AurotroneChatAttentionRequest] = [],
+        displayOptions: AurotroneChatDisplayOptions? = nil,
         showsAssistantTrace: Bool = false,
         emptyAssistantIntro: String? = nil,
-        emptyAssistantPrompts: [OChatView.StarterPrompt] = [],
-        talkControl: OChatTalkControl? = nil,
-        voiceNoteControl: OChatVoiceNoteControl? = nil,
-        speech: OChatSpeechController? = nil,
+        emptyAssistantPrompts: [AurotroneChatView.StarterPrompt] = [],
+        talkControl: AurotroneChatTalkControl? = nil,
+        voiceNoteControl: AurotroneChatVoiceNoteControl? = nil,
+        speech: AurotroneChatSpeechController? = nil,
         mediaPlaybackAllowed: @escaping @MainActor @Sendable () -> Bool = { true })
     {
         _viewModel = State(initialValue: viewModel)
-        _windowCommands = State(initialValue: windowCommands ?? OChatWindowCommands())
+        _windowCommands = State(initialValue: windowCommands ?? AurotroneChatWindowCommands())
         self.detailHost = detailHost
         self.focusWebComposer = focusWebComposer
         self.attentionRequests = attentionRequests
@@ -115,7 +115,7 @@ public struct OChatWindowShell: View {
         } detail: {
             ZStack {
                 if !self.viewModel.usesWebConversation {
-                    OChatView(
+                    AurotroneChatView(
                         viewModel: self.viewModel,
                         drawsBackground: false,
                         userAccent: self.userAccent,
@@ -149,11 +149,11 @@ public struct OChatWindowShell: View {
             // The web header owns the detail titlebar band; the sidebar keeps
             // its native safe area and window controls.
             .ignoresSafeArea(.container, edges: self.viewModel.usesWebConversation ? .top : [])
-            .environment(\.AurotroneChatDesktopLayout, true)
+            .environment(\.openAuroChatDesktopLayout, true)
             .navigationTitle(self.activeSessionTitle)
             .toolbar { self.detailToolbar }
             .background(self.keyboardShortcutHandlers)
-            .background(OChatTheme.desktopCanvas(in: self.colorScheme))
+            .background(AurotroneChatTheme.desktopCanvas(in: self.colorScheme))
         }
         .task {
             if case .none = self.detailHost { await self.viewModel.refreshAgents() }
@@ -175,7 +175,7 @@ public struct OChatWindowShell: View {
                 self.viewModel.requestSessionReset()
             } label: {
                 Text("Clear History")
-                    .font(OChatTypography.body)
+                    .font(AurotroneChatTypography.body)
             }
         } message: {
             Text(verbatim: String(
@@ -183,7 +183,7 @@ public struct OChatWindowShell: View {
                 This resets the conversation for %@. The session key stays the same.
                 """),
                 self.activeSessionTitle))
-                .font(OChatTypography.body)
+                .font(AurotroneChatTypography.body)
         }
         .alert(String(localized: "Rename Thread"), isPresented: self.$isRenamingSession) {
                 TextField(String(localized: "Thread name"), text: self.$renameText)
@@ -209,7 +209,7 @@ public struct OChatWindowShell: View {
                     self.viewModel.refreshSessions(limit: 200)
                 }
             }
-            .environment(\.AurotroneChatWindowCommands, self.windowCommands)
+            .environment(\.openAuroChatWindowCommands, self.windowCommands)
     }
 
     /// Key equivalents only fire for installed views; buttons inside a closed
@@ -221,7 +221,7 @@ public struct OChatWindowShell: View {
                 Task { await self.viewModel.startNewSession() }
             } label: {
                 Text("New Thread")
-                    .font(OChatTypography.body)
+                    .font(AurotroneChatTypography.body)
             }
             .keyboardShortcut("n", modifiers: .command)
             .focusable(false)
@@ -232,7 +232,7 @@ public struct OChatWindowShell: View {
                     self.viewModel.refreshSessions(limit: 200)
                 } label: {
                     Text("Refresh")
-                        .font(OChatTypography.body)
+                        .font(AurotroneChatTypography.body)
                 }
                 .keyboardShortcut("r", modifiers: [.command])
                 .focusable(false)
@@ -241,7 +241,7 @@ public struct OChatWindowShell: View {
                     self.exportTranscript()
                 } label: {
                     Text("Export Chat")
-                        .font(OChatTypography.body)
+                        .font(AurotroneChatTypography.body)
                 }
                 .keyboardShortcut("e", modifiers: [.command, .shift])
                 .focusable(false)
@@ -252,7 +252,7 @@ public struct OChatWindowShell: View {
                 self.isPresentingSessions = true
             } label: {
                 Text("Threads")
-                    .font(OChatTypography.body)
+                    .font(AurotroneChatTypography.body)
             }
             .keyboardShortcut("s", modifiers: [.command, .shift])
             .focusable(false)
@@ -270,7 +270,7 @@ public struct OChatWindowShell: View {
         return ChatSessionSidebarModel.displayName(forKey: self.viewModel.sessionKey)
     }
 
-    private var activeSessionEntry: OChatSessionEntry? {
+    private var activeSessionEntry: AurotroneChatSessionEntry? {
         self.viewModel.currentSessionEntry()
     }
 
@@ -305,7 +305,7 @@ public struct OChatWindowShell: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(self.activeSessionTitle)
-                        .font(OChatTypography.body(size: 13, weight: .semibold, relativeTo: .headline))
+                        .font(AurotroneChatTypography.body(size: 13, weight: .semibold, relativeTo: .headline))
                     HStack(spacing: 6) {
                         if let agent = self.viewModel.selectedAgent {
                             Text(verbatim: agent.displayName)
@@ -317,7 +317,7 @@ public struct OChatWindowShell: View {
                                 .foregroundStyle(status.tint)
                         }
                     }
-                    .font(OChatTypography.caption)
+                    .font(AurotroneChatTypography.caption)
                     .foregroundStyle(.secondary)
                 }
                 .lineLimit(1)
@@ -334,10 +334,10 @@ public struct OChatWindowShell: View {
             return (String(localized: "Connecting…"), "network", .secondary)
         }
         if self.viewModel.composerModelAvailabilityMessage != nil {
-            return (String(localized: "Sign-in needed"), "key", OChatTheme.warning)
+            return (String(localized: "Sign-in needed"), "key", AurotroneChatTheme.warning)
         }
         if self.viewModel.visibleQuestionCards.contains(where: { $0.status(at: date) == .pending }) {
-            return (String(localized: "Needs you"), "bubble.left", OChatTheme.warning)
+            return (String(localized: "Needs you"), "bubble.left", AurotroneChatTheme.warning)
         }
         let activity = self.activeSessionEntry.flatMap {
             ChatSessionSidebarModel.activity(for: $0, now: date.timeIntervalSince1970 * 1000)
@@ -348,13 +348,13 @@ public struct OChatWindowShell: View {
         guard let activity else { return nil }
         switch activity.kind {
         case .attention:
-            return (String(localized: "Needs you"), "exclamationmark.bubble", OChatTheme.warning)
+            return (String(localized: "Needs you"), "exclamationmark.bubble", AurotroneChatTheme.warning)
         case .running:
             return (String(localized: "Working"), "circle.dotted", .secondary)
         case .queued:
             return (String(localized: "Queued"), "hourglass", .secondary)
         case .failed:
-            return (String(localized: "Failed"), "exclamationmark.triangle", OChatTheme.warning)
+            return (String(localized: "Failed"), "exclamationmark.triangle", AurotroneChatTheme.warning)
         case .finished:
             return (String(localized: "Finished"), "checkmark", .secondary)
         case .idle:
@@ -472,7 +472,7 @@ public struct OChatWindowShell: View {
                 }
             }
 
-            OSessionColorMenu(color: self.activeSessionEntry?.color) { color in
+            AurotroneSessionColorMenu(color: self.activeSessionEntry?.color) { color in
                 let target = self.viewModel.currentSessionTarget
                 Task {
                     await self.viewModel.setSessionColor(
@@ -612,7 +612,7 @@ public struct OChatWindowShell: View {
 func chatWindowActionLabel(_ title: LocalizedStringKey, systemImage: String) -> some View {
     Label {
         Text(title)
-            .font(OChatTypography.body(size: 13, weight: .regular, relativeTo: .body))
+            .font(AurotroneChatTypography.body(size: 13, weight: .regular, relativeTo: .body))
     } icon: {
         Image(systemName: systemImage)
     }

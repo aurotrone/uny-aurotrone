@@ -8,10 +8,10 @@ import {
   patchScopedAccountConfig,
   patchTopLevelChannelConfigSection,
   type ChannelSetupWizard,
-  type OConfig,
+  type AurotroneConfig,
   type SecretInput,
   createSetupTranslator,
-} from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/setup";
 import { inspectZaloAccount } from "./accounts.js";
 import { noteZaloTokenHelp, promptZaloAllowFrom } from "./setup-allow-from.js";
 import { zaloDmPolicy } from "./setup-core.js";
@@ -23,13 +23,13 @@ const channel = "zalo" as const;
 type UpdateMode = "polling" | "webhook";
 
 function setZaloUpdateMode(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string,
   mode: UpdateMode,
   webhookUrl?: string,
   webhookSecret?: SecretInput,
   webhookPath?: string,
-): OConfig {
+): AurotroneConfig {
   return patchScopedAccountConfig({
     cfg,
     channelKey: channel,

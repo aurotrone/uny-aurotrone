@@ -96,7 +96,7 @@ if (values.prepare) {
       path.join(directory, entry),
       `export default {id:${JSON.stringify(id)},activate(host){host.ui.registerPage({id:"overview",label:"Fixture plugin ${index + 1}",mount(container){container.textContent="Synthetic plugin ${index + 1}"}});host.ui.registerNavigation({id:"overview",label:"Fixture plugin ${index + 1}",page:{id:"overview"},icon:"chart"});}};\n`,
     );
-    const manifestPath = path.join(directory, "o.plugin.json");
+    const manifestPath = path.join(directory, "aurotrone.plugin.json");
     const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
     await json(manifestPath, {
       ...manifest,
@@ -155,7 +155,7 @@ if (values.prepare) {
 }
 
 const fixture = JSON.parse(await readFile(path.join(root, "team-shape-summary.json"), "utf8"));
-if (fixture.format !== "o-team-shape-v1") {
+if (fixture.format !== "aurotrone-team-shape-v1") {
   throw new Error("Expected a generated team-shape fixture; never use live state");
 }
 await mkdir(path.join(root, "tmp"), { recursive: true });
@@ -430,7 +430,7 @@ try {
     await rpc("connect", {
       minProtocol: PROTOCOL_VERSION,
       maxProtocol: PROTOCOL_VERSION,
-      client: { id: "o-control-ui", version: "1.0.0", platform: "web", mode: "webchat" },
+      client: { id: "aurotrone-control-ui", version: "1.0.0", platform: "web", mode: "webchat" },
       role: "operator",
       scopes: ["operator.admin", "operator.read", "operator.write"],
       caps: [],

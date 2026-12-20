@@ -23,7 +23,7 @@ Recommended sequence:
    policy, fallback, config merge, lifecycle, channel-facing semantics, and
    runtime helper shape.
 2. **Add typed plugin registration/runtime surfaces.** Extend
-   `OPluginApi` and/or `api.runtime` with the smallest useful typed
+   `AurotronePluginApi` and/or `api.runtime` with the smallest useful typed
    capability surface.
 3. **Wire core + channel/feature consumers.** Channels and feature plugins
    should consume the new capability through core, not by importing a vendor

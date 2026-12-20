@@ -32,7 +32,7 @@ import type {
   ChannelMessageToolDiscovery,
   ChannelMessageToolSchemaContribution,
 } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { settlePreparedMessageToolCatalog } from "../../plugins/prepared-message-tool-catalog.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
@@ -235,7 +235,7 @@ describe("message tool discovery cache stability", () => {
       ]),
       channel("qa-unrelated", ["event-create"], { unrelatedLabel: Type.Optional(Type.String()) }),
     ];
-    const discoverBindings = (bindings: OConfig["bindings"], orderedChannels = channels) =>
+    const discoverBindings = (bindings: AurotroneConfig["bindings"], orderedChannels = channels) =>
       resolveMessageToolDiscoveryAsync({
         cfg: { bindings },
         agentId: "main",
@@ -248,7 +248,7 @@ describe("message tool discovery cache stability", () => {
     for (const field of ["pollId", "eventName", "ballotLabel", "unrelatedLabel", "presentation"]) {
       expect(single.schema.properties).not.toHaveProperty(field);
     }
-    const bindings: OConfig["bindings"] = [
+    const bindings: AurotroneConfig["bindings"] = [
       { agentId: "main", match: { channel: "qa-secondary", accountId: "*" } },
       { agentId: "other", match: { channel: "qa-unrelated" } },
     ];
@@ -320,7 +320,7 @@ describe("message tool discovery without a current channel", () => {
 });
 
 describe("scheduled account discovery", () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     bindings: [
       { agentId: "main", match: { channel: "slack" } },
       { agentId: "main", match: { channel: "telegram" } },

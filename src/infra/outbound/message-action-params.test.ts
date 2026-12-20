@@ -2,9 +2,9 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { MEDIA_MAX_BYTES } from "../../media/store.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 
 const { resolveChannelMessageToolMediaSourceParamKeysMock } = vi.hoisted(() => ({
   resolveChannelMessageToolMediaSourceParamKeysMock: vi.fn(() => ["avatarPath", "avatarUrl"]),
@@ -24,12 +24,12 @@ import {
   resolveAttachmentMediaPolicy,
 } from "./message-action-params.js";
 
-const cfg = {} as OConfig;
+const cfg = {} as AurotroneConfig;
 const maybeIt = process.platform === "win32" ? it.skip : it;
 const matrixMediaSourceParamKeys = ["avatarPath", "avatarUrl"] as const;
 
-async function withTempOStateDir<T>(test: (stateDir: string) => Promise<T>): Promise<T> {
-  return await withOTestState(
+async function withTempAurotroneStateDir<T>(test: (stateDir: string) => Promise<T>): Promise<T> {
+  return await withAurotroneTestState(
     { layout: "state-only", prefix: "msg-params-state-" },
     (state) => test(state.stateDir),
   );
@@ -376,7 +376,7 @@ describe("message action media helpers", () => {
   });
 
   it("rejects oversized buffer-only send params before base64 decoding", async () => {
-    await withTempOStateDir(async () => {
+    await withTempAurotroneStateDir(async () => {
       const fromSpy = vi.spyOn(Buffer, "from");
       const args: Record<string, unknown> = {
         buffer: Buffer.alloc(MEDIA_MAX_BYTES + 1, 1).toString("base64"),
@@ -407,7 +407,7 @@ describe("message action media helpers", () => {
   });
 
   it("rejects invalid buffer-only send base64 without staging media", async () => {
-    await withTempOStateDir(async () => {
+    await withTempAurotroneStateDir(async () => {
       const args: Record<string, unknown> = {
         buffer: "not-base64!",
         contentType: "text/plain",
@@ -429,7 +429,7 @@ describe("message action media helpers", () => {
   });
 
   it("skips send buffer materialization when an explicit media source is present", async () => {
-    await withTempOStateDir(async (stateDir) => {
+    await withTempAurotroneStateDir(async (stateDir) => {
       const args: Record<string, unknown> = {
         buffer: Buffer.from("ignored").toString("base64"),
         mediaUrl: "https://example.com/pic.png",
@@ -478,7 +478,7 @@ describe("message action media helpers", () => {
       },
     ]),
   )("validates $mode $name without staging", async ({ mode, buffer, expectedError }) => {
-    await withTempOStateDir(async (stateDir) => {
+    await withTempAurotroneStateDir(async (stateDir) => {
       const args: Record<string, unknown> = {
         buffer,
         filename: "preview.txt",
@@ -519,7 +519,7 @@ describe("message action send buffer honors the non-positive channel cap rule", 
   ])(
     "attaches a small buffer instead of a 0-byte cap for a $label channels.line.mediaMaxMb",
     async ({ mediaMaxMb }) => {
-      await withTempOStateDir(async () => {
+      await withTempAurotroneStateDir(async () => {
         const args: Record<string, unknown> = {
           buffer: "SGVsbG8=",
           filename: "preview.txt",
@@ -541,7 +541,7 @@ describe("message action send buffer honors the non-positive channel cap rule", 
   );
 
   it("keeps capping send buffers at a positive channels.line.mediaMaxMb", async () => {
-    await withTempOStateDir(async () => {
+    await withTempAurotroneStateDir(async () => {
       const args: Record<string, unknown> = {
         buffer: "SGVsbG8h",
         filename: "preview.txt",

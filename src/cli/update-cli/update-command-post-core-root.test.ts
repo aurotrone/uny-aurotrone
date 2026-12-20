@@ -2,12 +2,12 @@ import { EventEmitter } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import * as AurotroneRoot from "../../infra/o-root.js";
+import * as openAuroRoot from "../../infra/aurotrone-root.js";
 import { writePackageRoot } from "../../infra/package-update-steps.test-support.js";
 import * as controlPlaneSentinel from "../../infra/update-control-plane-sentinel.js";
 import * as postCoreCapability from "../../infra/update-post-core-capability.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { withMockedPlatform } from "../../test-utils/vitest-spies.js";
 import * as cliOptions from "./update-command-cli-options.js";
 
@@ -50,7 +50,7 @@ afterEach(() => {
 
 const linkType = process.platform === "win32" ? "junction" : "dir";
 const pnpmPackage = (project: string, version: string) =>
-  path.join(project, ".pnpm", `o@${version}`, "node_modules", "aurotrone");
+  path.join(project, ".pnpm", `aurotrone@${version}`, "node_modules", "aurotrone");
 async function packageAt(root: string, version = "9999.0.0") {
   await writePackageRoot(root, version);
   return root;
@@ -94,7 +94,7 @@ describe("post-core child output", () => {
   it.each([false, true])(
     "forwards full integrity only to supporting candidates (%s)",
     async (supported) => {
-      await withOTestState({ label: "post-core-integrity" }, async (state) => {
+      await withAurotroneTestState({ label: "post-core-integrity" }, async (state) => {
         const root = await packageAt(state.path("package"));
         vi.spyOn(postCoreCapability, "supportsPostCoreExecutor").mockResolvedValue(false);
         vi.spyOn(cliOptions, "readUpdateTargetCliOptions").mockResolvedValue(
@@ -119,7 +119,7 @@ describe("post-core child output", () => {
     ["win32", false, "pipe"],
     ["linux", false, "inherit"],
   ] as const)("routes %s output (json=%s) through %s", async (platform, json, stdio) => {
-    await withOTestState({ label: "post-core-stdio" }, async (state) => {
+    await withAurotroneTestState({ label: "post-core-stdio" }, async (state) => {
       const root = await packageAt(state.path("package"));
       vi.spyOn(postCoreCapability, "supportsPostCoreExecutor").mockResolvedValue(false);
       const stdout = { pipe: vi.fn() };
@@ -154,7 +154,7 @@ describe("managed post-core root handoff", () => {
   it.each(["replacement", "foreign-install", "inactive-generation", "pre-core", "moving-link"])(
     "aurotrone update admits the installed driver's original pnpm identity (%s)",
     async (scenario) => {
-      await withOTestState({ label: "legacy-pnpm-handoff" }, async (state) => {
+      await withAurotroneTestState({ label: "legacy-pnpm-handoff" }, async (state) => {
         await state.writeConfig({});
         const project = state.path("pnpm", "global", "5");
         const previous = await packageAt(pnpmPackage(project, "1.0.0"), "1.0.0");
@@ -172,7 +172,7 @@ describe("managed post-core root handoff", () => {
             : scenario === "inactive-generation"
               ? { package: inactive, root: inactive }
               : { package: current, root: link };
-        vi.spyOn(AurotroneRoot, "resolveOPackageRootSync").mockReturnValue(selected.package);
+        vi.spyOn(openAuroRoot, "resolveAurotronePackageRootSync").mockReturnValue(selected.package);
         if (scenario === "moving-link") {
           vi.spyOn(
             controlPlaneSentinel,
@@ -208,7 +208,7 @@ describe("managed post-core root handoff", () => {
   it.each([false, true])(
     "binds pnpm replacement to the activated generation (foreign child=%s)",
     async (foreignChild) => {
-      await withOTestState({ label: "post-core-root" }, async (state) => {
+      await withAurotroneTestState({ label: "post-core-root" }, async (state) => {
         await state.writeConfig({});
         const globalRoot = state.path("pnpm", "global", "5", "node_modules");
         const previous = await packageAt(pnpmPackage(globalRoot, "1.0.0"), "1.0.0");
@@ -223,7 +223,7 @@ describe("managed post-core root handoff", () => {
           note: "Fixture update",
         };
         const metaPath = await state.writeJson("sentinel-meta.json", { version: 1, meta });
-        const executingRoot = vi.spyOn(AurotroneRoot, "resolveOPackageRootSync");
+        const executingRoot = vi.spyOn(openAuroRoot, "resolveAurotronePackageRootSync");
         executingRoot.mockReturnValue(previous);
         await withEnvAsync({ [CONTROL_PLANE_UPDATE_SENTINEL_META_ENV]: metaPath }, async () => {
           mocks.root.mockResolvedValue(root);

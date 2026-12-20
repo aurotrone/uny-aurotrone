@@ -1,13 +1,13 @@
 import type {
   ChannelDoctorConfigMutation,
   ChannelDoctorLegacyConfigRule,
-} from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   defineChannelAliasMigration,
   normalizeChannelConfigEntries,
-} from "o/plugin-sdk/runtime-doctor-migrations";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 function isEnabledCatchup(value: unknown): boolean {
   return isRecord(value) && value.enabled === true;
@@ -49,7 +49,7 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
 export function normalizeCompatibilityConfig({
   cfg,
 }: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): ChannelDoctorConfigMutation {
   const catchup = normalizeChannelConfigEntries({
     cfg,

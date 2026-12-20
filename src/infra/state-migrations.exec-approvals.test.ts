@@ -7,11 +7,11 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { runClientCredentialOperation } from "./client-credential-store.js";
 import { resolveExecApprovalsPath } from "./exec-approvals-config.js";
@@ -37,7 +37,7 @@ import {
 import { withGatewayLockHeld } from "./state-migrations.gateway-lock.test-support.js";
 import { LegacyMigrationSourceClaim } from "./state-migrations.source-snapshot.js";
 
-type MigrationDatabase = Pick<OStateKyselyDatabase, "migration_runs" | "migration_sources">;
+type MigrationDatabase = Pick<AurotroneStateKyselyDatabase, "migration_runs" | "migration_sources">;
 const denyPolicy = { version: 1 as const, defaults: { security: "deny" as const }, agents: {} };
 const emptyStub = { defaults: {}, agents: {} };
 const oldSocket = { path: "/tmp/old.sock", token: "fixture" };
@@ -50,7 +50,7 @@ const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(() => {
     vi.restoreAllMocks();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     execApprovalsStoreTesting.reset();
     envSnapshot.restore();
     cleanup();
@@ -66,7 +66,7 @@ function useStateDir(directory: string) {
   sourcePath = resolveExecApprovalsPath(env);
   setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
 }
-beforeEach(() => useStateDir(tempDirs.make("o-exec-approvals-migration-")));
+beforeEach(() => useStateDir(tempDirs.make("aurotrone-exec-approvals-migration-")));
 const writeLegacy = (value: unknown, targetPath = sourcePath) =>
   fsp.writeFile(targetPath, `${JSON.stringify(value, null, 2)}\n`, "utf8");
 
@@ -83,7 +83,7 @@ async function migrate(params: Partial<Parameters<typeof migrateLegacyExecApprov
 }
 
 function database() {
-  return openOStateDatabase({ env }).db;
+  return openAurotroneStateDatabase({ env }).db;
 }
 
 function receipt(run = false) {

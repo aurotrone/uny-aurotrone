@@ -504,7 +504,7 @@ async function withModelsAccountsGateway<T>(
           [
             "Personal model accounts require a signed-in person with access to this Gateway.",
             "Use --url with its Tailscale Serve or trusted-proxy WSS address. Omit shared Gateway token/password credentials when using Tailscale identity.",
-            "For proxy client sign-in, see https://docs.o.ai/gateway/remote#gateway-behind-an-identity-aware-proxy. Browser sign-in and device pairing alone do not identify this CLI; ask an administrator if access is denied.",
+            "For proxy client sign-in, see https://docs.aurotrone.ai/gateway/remote#gateway-behind-an-identity-aware-proxy. Browser sign-in and device pairing alone do not identify this CLI; ask an administrator if access is denied.",
             "For shared or agent-local credentials instead, use `aurotrone models auth login`.",
           ].join("\n"),
           { cause: error },

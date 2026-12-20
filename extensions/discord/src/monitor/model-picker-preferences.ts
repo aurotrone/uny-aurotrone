@@ -1,5 +1,5 @@
-import { normalizeAccountId as normalizeSharedAccountId } from "o/plugin-sdk/account-id";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeAccountId as normalizeSharedAccountId } from "aurotrone/plugin-sdk/account-id";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { getDiscordRuntime } from "../runtime.js";
 import {
   buildPreferenceModelKey,

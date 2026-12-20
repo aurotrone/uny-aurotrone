@@ -2,7 +2,7 @@ import { MAX_DATE_TIMESTAMP_MS } from "@aurotrone/normalization-core/number-coer
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveChannelApprovalAdapter } from "../../channels/plugins/index.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import {
@@ -38,7 +38,7 @@ function createApprovalChannelPlugin(
 
 function createOwnerDerivedApprovalChannelPlugin(): ChannelPlugin {
   const ownerPrefixes = ["telegram", "tg"];
-  const resolveOwnerTargets = (cfg: OConfig) =>
+  const resolveOwnerTargets = (cfg: AurotroneConfig) =>
     (cfg.commands?.ownerAllowFrom ?? [])
       .map((owner) => String(owner))
       .flatMap((owner) => {
@@ -91,7 +91,7 @@ const routeRequest = {
   command: "aurotrone gateway diagnostics export --json",
 };
 
-function buildCommandParams(cfg: OConfig = {}): HandleCommandsParams {
+function buildCommandParams(cfg: AurotroneConfig = {}): HandleCommandsParams {
   return {
     cfg,
     agentId: "main",
@@ -137,7 +137,7 @@ it.each([
     if (!plugin) {
       throw new Error(`Missing ${channelId} public channel plugin`);
     }
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       commands: {
         ownerAllowFrom: [
           `account:${plugin.id}:primary:${sender}`,

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 import * as fixture from "../test/runtime-tool-fixture-helpers.js";
 import {

@@ -5,8 +5,8 @@ import {
 } from "../../packages/gateway-protocol/src/client-info.js";
 import { CONTROL_UI_OPERATOR_SCOPES } from "../gateway/control-ui-bootstrap-contract.js";
 import { resolveMissingRequestedScope } from "../shared/operator-scope-compat.js";
-import { ensureDevicePairingBrowserRequestSchema } from "../state/o-state-db-schema-additive.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import { ensureDevicePairingBrowserRequestSchema } from "../state/aurotrone-state-db-schema-additive.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import { approveDevicePairingInWorker } from "./device-pairing-approval.kernel.js";
 import { requestDevicePairingInWorker } from "./device-pairing-core.kernel.js";
 import { requestDevicePairingMutationAdmission } from "./device-pairing-mutation.worker.js";
@@ -25,7 +25,7 @@ import { deferSqlitePostCommitPublication } from "./sqlite-post-commit.js";
 
 const OPERATOR_ROLE = "operator";
 
-type BrowserRequestDatabase = Pick<OStateKyselyDatabase, "device_pairing_browser_requests">;
+type BrowserRequestDatabase = Pick<AurotroneStateKyselyDatabase, "device_pairing_browser_requests">;
 const initializedDatabases = new WeakSet<EngineConnection>();
 
 function browserRequestDatabase(db: EngineConnection) {

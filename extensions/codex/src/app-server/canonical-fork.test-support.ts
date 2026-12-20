@@ -3,15 +3,15 @@ import path from "node:path";
 import {
   loadCodexBundleMcpThreadConfig,
   type EmbeddedRunAttemptParamsV2,
-} from "o/plugin-sdk/agent-harness-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { createCapturedPluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import { upsertSessionUpstreamLinkAsync } from "o/plugin-sdk/session-catalog";
-import { getSessionEntry, resolveStorePath } from "o/plugin-sdk/session-store-runtime";
-import { readVisibleSessionTranscriptMessageEntries } from "o/plugin-sdk/session-transcript-runtime";
-import { createStageTimingTracker } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { upsertSessionUpstreamLinkAsync } from "aurotrone/plugin-sdk/session-catalog";
+import { getSessionEntry, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { readVisibleSessionTranscriptMessageEntries } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { createStageTimingTracker } from "aurotrone/plugin-sdk/time-runtime";
 import { continueLocalCodexSession } from "../session-catalog-adoption.js";
 import { createCodexSessionCatalogControl } from "../session-catalog-control.js";
 import { registerCodexSessionCatalog } from "../session-catalog.js";
@@ -56,7 +56,7 @@ export async function createCanonicalForkFixture(params: {
   runtime: PluginRuntime;
   workspaceDir: string;
   agentDir: string;
-  config: OConfig;
+  config: AurotroneConfig;
   loading?: "searchable" | "direct";
   directToolEndpoint?: string;
   codexPlugins?: CodexPluginConfig["codexPlugins"];

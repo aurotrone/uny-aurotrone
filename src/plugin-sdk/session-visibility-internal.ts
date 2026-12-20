@@ -3,7 +3,7 @@ import { err, ok, type Result } from "@aurotrone/normalization-core/result";
 import { normalizeLowercaseStringOrEmpty } from "../../packages/normalization-core/src/string-coerce.js";
 import { normalizeTrimmedStringList } from "../../packages/normalization-core/src/string-normalization.js";
 import { isMainGitContributorScope } from "../config/sessions/session-entry-provenance.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   GatewayCredentialsRequiredError,
   GatewayExplicitAuthRequiredError,
@@ -52,7 +52,7 @@ export type SessionVisibilityDecisionRow = {
 export type SessionCreatorReads = {
   visibility: SessionVisibilityDecisionMode;
   privateAudience: boolean;
-  config: OConfig;
+  config: AurotroneConfig;
 };
 export type SessionVisibilityDenialReason =
   | "agent_to_agent_disabled"

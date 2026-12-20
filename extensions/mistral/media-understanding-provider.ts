@@ -1,5 +1,5 @@
-import type { MediaUnderstandingProviderPlugin } from "o/plugin-sdk/plugin-entry";
-import { transcribeOpenAiCompatibleAudio } from "o/plugin-sdk/provider-http";
+import type { MediaUnderstandingProviderPlugin } from "aurotrone/plugin-sdk/plugin-entry";
+import { transcribeOpenAiCompatibleAudio } from "aurotrone/plugin-sdk/provider-http";
 
 const DEFAULT_MISTRAL_AUDIO_BASE_URL = "https://api.mistral.ai/v1";
 const DEFAULT_MISTRAL_AUDIO_MODEL = "voxtral-mini-latest";

@@ -1,6 +1,6 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import type { waitForTransportReady as WaitForReady } from "o/plugin-sdk/transport-ready-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import type { waitForTransportReady as WaitForReady } from "aurotrone/plugin-sdk/transport-ready-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 import type { createIMessageRpcClient } from "./client.js";
@@ -22,12 +22,12 @@ const ingressHarness = vi.hoisted(() => ({
 type Dispatch = (...args: [unknown, unknown, number, object]) => Promise<unknown>;
 
 // mock-isolation: Readiness is fixture-controlled; no installed Messages transport is probed.
-vi.mock("o/plugin-sdk/transport-ready-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/transport-ready-runtime", () => ({
   waitForTransportReady: waitUntilReady,
 }));
 
-vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/channel-inbound")>();
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>();
   return {
     ...actual,
     createChannelInboundDebouncer: vi.fn(() => ({

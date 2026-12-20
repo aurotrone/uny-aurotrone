@@ -3,7 +3,7 @@ import {
   type ConfiguredModelRef,
 } from "@aurotrone/model-catalog-core/configured-model-refs";
 import { parseModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isRecord } from "../utils.js";
 import {
   AUROTRONE_AGENT_RUNTIME_ID,
@@ -22,7 +22,7 @@ function isSelectablePluginRuntime(runtime: string | undefined): runtime is stri
 }
 
 export function resolveConfiguredModelHarnessRuntime(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   includeImplicitRuntimePreferences: boolean;
   modelRef: string;
   modelRefKind: ConfiguredModelRef["kind"];
@@ -57,7 +57,7 @@ export function resolveConfiguredModelHarnessRuntime(params: {
 }
 
 function pushConfiguredModelRuntimeIds(
-  config: OConfig,
+  config: AurotroneConfig,
   runtimes: Set<string>,
   includeImplicitRuntimePreferences: boolean,
 ): void {
@@ -126,7 +126,7 @@ export type ConfiguredAgentHarnessRuntimeOptions = {
 };
 
 export function collectConfiguredAgentHarnessRuntimes(
-  config: OConfig,
+  config: AurotroneConfig,
   options: ConfiguredAgentHarnessRuntimeOptions = {},
 ): string[] {
   return withAgentRosterFactsBatch(config, () => {

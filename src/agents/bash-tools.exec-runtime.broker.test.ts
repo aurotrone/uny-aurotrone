@@ -18,7 +18,7 @@ import { agentProcessTestEntrypoints } from "./process-runtime.test-support.js";
 
 vi.mock("node:child_process", async () => {
   const actual = await vi.importActual<typeof import("node:child_process")>("node:child_process");
-  const { mockNodeBuiltinModule } = await import("o/plugin-sdk/test-node-mocks");
+  const { mockNodeBuiltinModule } = await import("aurotrone/plugin-sdk/test-node-mocks");
   const tracked = { ...actual };
   vi.spyOn(tracked, "spawn");
   return mockNodeBuiltinModule(() => Promise.resolve(actual), { spawn: tracked.spawn });
@@ -28,7 +28,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let home: string;
 
 beforeEach(() => {
-  home = tempDirs.make("o-exec-broker-");
+  home = tempDirs.make("aurotrone-exec-broker-");
   vi.stubEnv("HOME", home);
   vi.stubEnv("SHELL", "/bin/bash");
   vi.stubEnv("AUROTRONE_STATE_DIR", path.join(home, "state"));

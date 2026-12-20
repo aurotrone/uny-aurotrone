@@ -6,7 +6,7 @@ import {
   type MemberRecord,
   type OwnerDeviceRecord,
   type SignedStatement,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { StoredAuro } from "./auro-store.js";
 
 type LegacyOwnerDevice = { cert: SignedStatement<"OwnerDeviceCert">; chain_fps?: KeyFingerprint[] };

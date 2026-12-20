@@ -11,10 +11,10 @@ import {
 import { parseSqliteTableDefinition } from "../infra/sqlite-schema-contract-assembly.js";
 import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
 import { readSqliteUserVersion } from "../infra/sqlite-user-version.js";
-import { AGENT_ACTIVE_EVENT_FACTS_SCHEMA_VERSION } from "./o-agent-active-event-facts-schema.js";
-import { LEGACY_CANONICAL_VALIDATION_TRIGGER_NAMES } from "./o-agent-canonical-validation-migration.js";
-import { withoutAgentColdNavigation } from "./o-agent-cold-navigation-schema.js";
-import { AGENT_CREATION_OPERATIONS_SCHEMA_VERSION } from "./o-agent-creation-operations-schema.js";
+import { AGENT_ACTIVE_EVENT_FACTS_SCHEMA_VERSION } from "./aurotrone-agent-active-event-facts-schema.js";
+import { LEGACY_CANONICAL_VALIDATION_TRIGGER_NAMES } from "./aurotrone-agent-canonical-validation-migration.js";
+import { withoutAgentColdNavigation } from "./aurotrone-agent-cold-navigation-schema.js";
+import { AGENT_CREATION_OPERATIONS_SCHEMA_VERSION } from "./aurotrone-agent-creation-operations-schema.js";
 import {
   AGENT_COLD_ARCHIVE_CHUNKS_SCHEMA_VERSION,
   AGENT_INDEX_RETIREMENT_SCHEMA_VERSION,
@@ -22,30 +22,30 @@ import {
   AGENT_WRITE_LAYOUT_SCHEMA_VERSION,
   MEDIA_ROWS_MIGRATION_META_KEY,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "./o-agent-db-contract.js";
+} from "./aurotrone-agent-db-contract.js";
 import {
-  assertOAgentSchemaContains,
-  getOAgentMigrationSchema,
-} from "./o-agent-db-schema-helpers.js";
-import { AGENT_JSON_PREDICATE_COLUMNS } from "./o-agent-json-predicate-schema.js";
-import { LEGACY_MEMORY_REVISION_TRIGGER_NAMES } from "./o-agent-memory-revision-migration.js";
-import { withoutOutboxEnqueueSequence } from "./o-agent-outbox-sequence-migration.js";
-import { AGENT_TOOL_USAGE_SCHEMA_VERSION } from "./o-agent-tool-usage-schema.js";
-import { assertMigrationWitnessRegistryPreserved } from "./o-migration-witness-registry.js";
+  assertAurotroneAgentSchemaContains,
+  getAurotroneAgentMigrationSchema,
+} from "./aurotrone-agent-db-schema-helpers.js";
+import { AGENT_JSON_PREDICATE_COLUMNS } from "./aurotrone-agent-json-predicate-schema.js";
+import { LEGACY_MEMORY_REVISION_TRIGGER_NAMES } from "./aurotrone-agent-memory-revision-migration.js";
+import { withoutOutboxEnqueueSequence } from "./aurotrone-agent-outbox-sequence-migration.js";
+import { AGENT_TOOL_USAGE_SCHEMA_VERSION } from "./aurotrone-agent-tool-usage-schema.js";
+import { assertMigrationWitnessRegistryPreserved } from "./aurotrone-migration-witness-registry.js";
 import {
-  type OMigrationWitness,
+  type AurotroneMigrationWitness,
   agentSchemaVersions,
   registryRowSchema,
   witnessIdentifierSchema as identifier,
   witnessSchema,
-} from "./o-migration-witness.schema.js";
-import { AGENT_TRAJECTORY_ARCHIVE_SCHEMA_VERSION } from "./o-schema-versions.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { assertCurrentStateRuntimeSchema } from "./o-state-db-fast-path.js";
-import { readStateSchemaContentVersion } from "./o-state-db-schema-version.js";
-import { resolveORegisteredAgentDatabasePath } from "./o-state-db.paths.js";
+} from "./aurotrone-migration-witness.schema.js";
+import { AGENT_TRAJECTORY_ARCHIVE_SCHEMA_VERSION } from "./aurotrone-schema-versions.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { assertCurrentStateRuntimeSchema } from "./aurotrone-state-db-fast-path.js";
+import { readStateSchemaContentVersion } from "./aurotrone-state-db-schema-version.js";
+import { resolveAurotroneRegisteredAgentDatabasePath } from "./aurotrone-state-db.paths.js";
 
-type OMigrationWitnessOwner = { role: "agent"; agentId: string } | { role: "global" };
+type AurotroneMigrationWitnessOwner = { role: "agent"; agentId: string } | { role: "global" };
 
 const ADDITIVE_AGENT_TABLES = new Map([
   ["session_transcript_cold_archive_chunks", AGENT_COLD_ARCHIVE_CHUNKS_SCHEMA_VERSION],
@@ -75,7 +75,7 @@ function assertUnique(values: readonly string[]): void {
   }
 }
 
-function parseOMigrationWitness(value: unknown): OMigrationWitness {
+function parseAurotroneMigrationWitness(value: unknown): AurotroneMigrationWitness {
   const witness = witnessSchema.parse(value);
   assertUnique(witness.tables.map((table) => table.name));
   for (const table of witness.tables) {
@@ -139,7 +139,7 @@ function parseOMigrationWitness(value: unknown): OMigrationWitness {
   return witness;
 }
 
-function migrationColumn(role: OMigrationWitness["role"], table: string, column: string) {
+function migrationColumn(role: AurotroneMigrationWitness["role"], table: string, column: string) {
   return !(
     role === "agent" &&
     ((table === "schema_meta" &&
@@ -185,11 +185,11 @@ function witnessIdentifier(name: string, qualifier?: "witness") {
 
 function captureTable(
   database: DatabaseSync,
-  role: OMigrationWitness["role"],
+  role: AurotroneMigrationWitness["role"],
   table: string,
   withoutRowid: boolean,
   registry?: RegistryMigrationContext,
-): OMigrationWitness["tables"][number] {
+): AurotroneMigrationWitness["tables"][number] {
   const db = getNodeSqliteKysely<object>(database);
   const columns = executeSqliteQuerySync(
     database,
@@ -304,7 +304,7 @@ function captureTable(
     if (registry) {
       const agentId = registryText(row, "agent_id");
       const storedPath = registryText(row, "path");
-      const key = `${agentId}\0${storedPath === null ? "" : registry.resolvePath(resolveORegisteredAgentDatabasePath(registry.sourcePath, storedPath))}`;
+      const key = `${agentId}\0${storedPath === null ? "" : registry.resolvePath(resolveAurotroneRegisteredAgentDatabasePath(registry.sourcePath, storedPath))}`;
       migratingRegistration = expectedRegistrations.has(key);
       if (migratingRegistration) {
         registryKey = key;
@@ -383,11 +383,11 @@ function captureTable(
   };
 }
 
-export function captureOMigrationWitness(
+export function captureAurotroneMigrationWitness(
   database: DatabaseSync,
-  owner?: OMigrationWitnessOwner,
+  owner?: AurotroneMigrationWitnessOwner,
   registry?: RegistryMigrationContext,
-): OMigrationWitness {
+): AurotroneMigrationWitness {
   return runSqliteReadSnapshotSync(database, () => {
     const db = getNodeSqliteKysely<WitnessMetadataDatabase>(database);
     const role = owner?.role ?? "sqlite";
@@ -428,10 +428,10 @@ export function captureOMigrationWitness(
         if (!agentSchemaVersions.has(schemaVersion)) {
           throw new Error(`Unsupported agent migration witness schema: ${schemaVersion}`);
         }
-        assertOAgentSchemaContains(
+        assertAurotroneAgentSchemaContains(
           database,
           "migration witness",
-          getOAgentMigrationSchema(schemaVersion),
+          getAurotroneAgentMigrationSchema(schemaVersion),
         );
       } else {
         if (schemaVersion !== AUROTRONE_STATE_SCHEMA_VERSION) {
@@ -621,7 +621,7 @@ export function captureOMigrationWitness(
         )?.count,
       );
     }
-    return parseOMigrationWitness({
+    return parseAurotroneMigrationWitness({
       version: 1,
       role,
       schemaVersion,
@@ -651,12 +651,12 @@ export function captureOMigrationWitness(
   });
 }
 
-export function assertOMigrationWitnessPreserved(
+export function assertAurotroneMigrationWitnessPreserved(
   originalValue: unknown,
   currentValue: unknown,
 ): { warnings: string[] } {
-  const original = parseOMigrationWitness(originalValue);
-  const current = parseOMigrationWitness(currentValue);
+  const original = parseAurotroneMigrationWitness(originalValue);
+  const current = parseAurotroneMigrationWitness(currentValue);
   const crossing =
     original.role === "agent" &&
     original.schemaVersion < current.schemaVersion &&
@@ -677,7 +677,7 @@ export function assertOMigrationWitnessPreserved(
     throw new Error("Migration changed or lost retained database schema");
   }
   assertMigrationWitnessRegistryPreserved(original, current);
-  const projected = (witness: OMigrationWitness) =>
+  const projected = (witness: AurotroneMigrationWitness) =>
     witness.tables
       .filter((table) => !crossing || table.name !== "session_canonical_validation_pending")
       .filter((table) => {

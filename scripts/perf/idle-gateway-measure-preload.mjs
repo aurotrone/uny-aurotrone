@@ -118,7 +118,7 @@ if (censusDirectory) {
 let watchNotifications = 0;
 if (isMainThread && process.env.AUROTRONE_IDLE_MEASURE_WATCHER_FAILURE === "1") {
   const owner = new URL("../../src/config/source-file.ts", import.meta.url).href;
-  const notification = Symbol.for("o.bench.config-notification");
+  const notification = Symbol.for("aurotrone.bench.config-notification");
   globalThis[notification] = (notify) => () => {
     watchNotifications++;
     notify();
@@ -139,7 +139,7 @@ if (isMainThread && process.env.AUROTRONE_IDLE_MEASURE_WATCHER_FAILURE === "1") 
         format: "module-typescript",
         source: source.replace(
           anchor,
-          `  opts.onChange = globalThis[Symbol.for("o.bench.config-notification")](opts.onChange);\n${anchor}`,
+          `  opts.onChange = globalThis[Symbol.for("aurotrone.bench.config-notification")](opts.onChange);\n${anchor}`,
         ),
       };
     },

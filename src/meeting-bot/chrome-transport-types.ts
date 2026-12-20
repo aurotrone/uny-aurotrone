@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginRuntime, RuntimeLogger } from "../plugins/runtime/types.js";
 import type { createMeetingRealtimeEngineBindings } from "./agent-consult.js";
 import type {
@@ -68,7 +68,7 @@ export type ExternalAudioBridge = { type: "external-command" };
 export type MeetingChromeLaunchParams<Config, Mode extends string> = {
   runtime: PluginRuntime;
   config: Config;
-  fullConfig: OConfig;
+  fullConfig: AurotroneConfig;
   meetingSessionId: string;
   requesterSessionKey?: string;
   mode: Mode;
@@ -86,7 +86,7 @@ export type NodeAudioBridge = MeetingRealtimeAudioEngineHandle & {
 export type MeetingChromeRecoveryParams<Config, Mode extends string> = {
   runtime: PluginRuntime;
   config: Config;
-  fullConfig?: OConfig;
+  fullConfig?: AurotroneConfig;
   meetingSessionId?: string;
   mode: Mode;
   nodeId?: string;

@@ -56,7 +56,7 @@ import { PROFILE_SETTINGS_TARGET_IDS } from "../config/settings-targets.ts";
 import { ChannelAccounts } from "./channel-accounts.tsx";
 import { DiscordIdentity } from "./discord-identity.tsx";
 import { ModelAccounts } from "./model-accounts.tsx";
-import { OIdIdentity } from "./o-id-identity.tsx";
+import { AurotroneIdIdentity } from "./aurotrone-id-identity.tsx";
 import { PersonalInstructions } from "./personal-instructions.tsx";
 import { ProfileAttribution } from "./profile-attribution.tsx";
 import { userProfileAvatarUrl } from "./profile-avatar-url.ts";
@@ -68,7 +68,7 @@ registerRouteSubtitlesEnglish();
 registerEnglishCatalog(registerModelAccountsEnglish);
 registerEnglishCatalog(registerProfileEnglish);
 
-const PROFILE_DOCS_URL = "https://docs.o.ai/concepts/user-model";
+const PROFILE_DOCS_URL = "https://docs.aurotrone.ai/concepts/user-model";
 
 function accessSummary(scopes: readonly string[] | null) {
   if (scopes === null) {
@@ -337,7 +337,7 @@ export function ProfilePage(route: { routeData?: string | null }) {
                       <Show
                         when={view().avatarPreview}
                         fallback={
-                          <o-viewer-avatar
+                          <aurotrone-viewer-avatar
                             prop:user={{
                               id: profile().id,
                               name: userProfileDisplayName(
@@ -499,7 +499,7 @@ export function ProfilePage(route: { routeData?: string | null }) {
                   }
                 />
                 <Show when={!isOwnerProfile()}>
-                  <OIdIdentity />
+                  <AurotroneIdIdentity />
                   <ChannelAccounts />
                 </Show>
                 <Show when={view().identityError}>
@@ -517,7 +517,7 @@ export function ProfilePage(route: { routeData?: string | null }) {
   );
 
   return (
-    <o-profile-page ref={(element) => (host = element)}>
+    <aurotrone-profile-page ref={(element) => (host = element)}>
       <SettingsPageHeader
         title={titleForRoute("profile")}
         subtitle={
@@ -703,6 +703,6 @@ export function ProfilePage(route: { routeData?: string | null }) {
           </Show>
         </SettingsPage>
       </SettingsWorkspace>
-    </o-profile-page>
+    </aurotrone-profile-page>
   );
 }

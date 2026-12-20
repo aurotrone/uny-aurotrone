@@ -55,7 +55,7 @@ import type { ConfigWriteOptions } from "../../config/io.js";
 import { getRuntimeConfigWriteApplication } from "../../config/runtime-write-application.js";
 import { purgeAgentSessionStoreEntries } from "../../config/sessions.js";
 import { resolveSessionTranscriptsDirForAgent } from "../../config/sessions/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { collectNestedErrorCandidates } from "../../infra/error-graph-internal.js";
 import { formatErrorMessage, isMissingPathError } from "../../infra/errors.js";
 import { withAgentExecApprovalsRemoved } from "../../infra/exec-approvals.js";
@@ -95,13 +95,13 @@ type AgentDeleteFailedPath = NonNullable<AgentsDeleteResult["failed"]>[number];
 
 export class AgentSharedAuthStoreOwnerError extends Error {}
 
-function withAgentDeletionCommit<T>(run: (config: OConfig) => Promise<T>): Promise<T> {
+function withAgentDeletionCommit<T>(run: (config: AurotroneConfig) => Promise<T>): Promise<T> {
   return withPluginLifecycleLeaseAsync({ processBound: true }, () =>
     withConfigMutationExclusive(run),
   );
 }
 
-async function agentOwnsSharedAuthStore(cfg: OConfig, agentId: string): Promise<boolean> {
+async function agentOwnsSharedAuthStore(cfg: AurotroneConfig, agentId: string): Promise<boolean> {
   await prepareSharedAuthStoreOwnership();
   const agentDir = resolveAgentDir(cfg, agentId);
   return isSharedAuthStoreOwner({
@@ -436,7 +436,7 @@ async function deleteGatewayAgentAttempt(
         });
         await deletion.assertCurrentAsync();
         const { closeDeletedAgentDatabases } =
-          await import("../../state/o-agent-db-readers.js");
+          await import("../../state/aurotrone-agent-db-readers.js");
         const readerPaths = databasePlan?.readerPaths ?? [];
         await closeDeletedAgentDatabases(agentId, readerPaths, deletion);
 

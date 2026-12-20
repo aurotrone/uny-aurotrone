@@ -9,7 +9,7 @@ const recovery = vi.hoisted(() => ({
     throw new Error("A reviewed turn must not enter recovery");
   },
 }));
-vi.mock("o/plugin-sdk/agent-harness-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", () => ({
   embeddedAgentLog: { info: vi.fn(), warn: vi.fn() },
   formatErrorMessage: (error: Error) => error.message,
   runAgentHarnessLlmInputHook: vi.fn(),

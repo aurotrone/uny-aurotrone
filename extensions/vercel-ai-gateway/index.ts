@@ -1,11 +1,11 @@
 import {
   resolveRecommendedStarterModel,
   runLiveProviderCatalog,
-} from "o/plugin-sdk/provider-catalog-live-runtime";
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
-import { resolveClaudeModelIdentity } from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+import { resolveClaudeModelIdentity } from "aurotrone/plugin-sdk/provider-model-shared";
 import { VERCEL_AI_GATEWAY_BASE_URL, vercelAiGatewayFetchGuard } from "./models.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import {
   buildStaticVercelAiGatewayProvider,
   buildVercelAiGatewayProvider,

@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { readRuntimeConfig as getRuntimeConfig } from "o/plugin-sdk/runtime-config-snapshot";
-import { startSqliteReadOnlyLocationAsync } from "o/plugin-sdk/sqlite-runtime";
+import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { startSqliteReadOnlyLocationAsync } from "aurotrone/plugin-sdk/sqlite-runtime";
 import { resolveCdpControlPolicy } from "./cdp-reachability-policy.js";
-import { resolveOUserDataDir } from "./chrome.js";
-import { usesOMockKeychain } from "./chrome.profile-decoration.js";
+import { resolveAurotroneUserDataDir } from "./chrome.js";
+import { usesAurotroneMockKeychain } from "./chrome.profile-decoration.js";
 import { BrowserProfileUnavailableError } from "./errors.js";
 import { getPwAiModule } from "./pw-ai-module.js";
 import { type BrowserRouteContext, runProfileContextOperation } from "./server-context.js";
@@ -245,7 +245,7 @@ export async function importSystemProfileCookies(
         runtime.signal,
         async (signal, profileRuntime) => {
           await profileCtx.ensureBrowserAvailable({ headless: true, signal });
-          const userDataDir = resolveOUserDataDir(into);
+          const userDataDir = resolveAurotroneUserDataDir(into);
           const runningUserDataDir = profileRuntime.running?.userDataDir;
           if (
             !runningUserDataDir ||
@@ -255,7 +255,7 @@ export async function importSystemProfileCookies(
               `managed profile "${into}" is not owned by this Aurotrone browser runtime; stop it and import into a fresh profile name`,
             );
           }
-          if (!usesOMockKeychain(userDataDir)) {
+          if (!usesAurotroneMockKeychain(userDataDir)) {
             throw new Error(
               `managed profile "${into}" does not use the Aurotrone mock keychain; import into a fresh profile name`,
             );

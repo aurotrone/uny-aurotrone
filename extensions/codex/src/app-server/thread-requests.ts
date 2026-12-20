@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
-import { isHostScopedAgentToolActive } from "o/plugin-sdk/agent-harness-runtime";
-import type { AgentHarnessSessionRuntimeParamsV1 } from "o/plugin-sdk/codex-mcp-projection";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { isIncognitoSessionKey } from "o/plugin-sdk/session-key-runtime";
+import { isHostScopedAgentToolActive } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessSessionRuntimeParamsV1 } from "aurotrone/plugin-sdk/codex-mcp-projection";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
 import {
   buildCodexSafeDenyThreadConfigPatch,
   deniesCodexNativeWebSearch,

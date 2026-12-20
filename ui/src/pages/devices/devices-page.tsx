@@ -712,7 +712,7 @@ export function DevicesPage(props: { routeData?: DevicesRouteData }) {
     setRouteData,
   );
   return (
-    <o-devices-page>
+    <aurotrone-devices-page>
       <SettingsPageHeader
         title={titleForRoute("devices", t)}
         actions={
@@ -730,7 +730,7 @@ export function DevicesPage(props: { routeData?: DevicesRouteData }) {
         subtitle={
           <>
             {subtitleForRoute("devices", t)}{" "}
-            <LearnMoreLink url={"https://docs.o.ai/nodes"} />
+            <LearnMoreLink url={"https://docs.aurotrone.ai/nodes"} />
           </>
         }
       />
@@ -751,6 +751,6 @@ export function DevicesPage(props: { routeData?: DevicesRouteData }) {
           />
         )}
       </Show>
-    </o-devices-page>
+    </aurotrone-devices-page>
   );
 }

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { lstatIfExists } from "o/plugin-sdk/path-existence-runtime";
+import { lstatIfExists } from "aurotrone/plugin-sdk/path-existence-runtime";
 import {
   assertCurrentNativeHostLaunchContext,
   assertExpectedNativeHostProfile,
@@ -304,7 +304,7 @@ export async function browserExtensionStatus(params: {
       unavailableRegistration,
     issues: [
       ...(installedCopy.present && !installedCopy.owned
-        ? [`Chrome extension copy is not O-owned: ${installedPath}`]
+        ? [`Chrome extension copy is not Aurotrone-owned: ${installedPath}`]
         : []),
       ...discovery.issues,
       ...(windows?.issues ?? []),

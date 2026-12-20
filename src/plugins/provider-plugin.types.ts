@@ -7,7 +7,7 @@ import type { ProviderModelProfilePolicy } from "../agents/model-profile.types.j
 import type { ProviderSystemPromptContribution } from "../agents/system-prompt-contribution.js";
 import type { AnyAgentTool } from "../agents/tools/common.js";
 import type { ModelProviderConfig } from "../config/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ProviderUsageSnapshot } from "../infra/provider-usage.types.js";
 import type {
   OAuthCredentials as SessionOAuthCredentials,
@@ -297,17 +297,17 @@ export type ProviderPlugin = ProviderModelProfilePolicy & {
   textTransforms?: PluginTextTransforms;
   applyConfigDefaults?: (
     ctx: ProviderApplyConfigDefaultsContext,
-  ) => OConfig | null | undefined;
+  ) => AurotroneConfig | null | undefined;
   isModernModelRef?: (ctx: ProviderModernModelPolicyContext) => boolean | undefined;
   wizard?: ProviderPluginWizard;
   formatApiKey?: (cred: AuthProfileCredential) => string;
   loginOAuth?: (callbacks: OAuthLoginCallbacks) => Promise<SessionOAuthCredentials>;
   deprecatedProfileIds?: string[];
   oauthProfileIdRepairs?: ProviderOAuthProfileIdRepair[];
-  refreshOAuth?: (cred: OAuthCredential, config?: OConfig) => Promise<OAuthCredential>;
+  refreshOAuth?: (cred: OAuthCredential, config?: AurotroneConfig) => Promise<OAuthCredential>;
   isOAuthRefreshConfigured?: (
     profile: Pick<OAuthCredential, "tokenEndpoint">,
-    config?: OConfig,
+    config?: AurotroneConfig,
   ) => boolean;
   buildAuthDoctorHint?: (
     ctx: ProviderAuthDoctorHintContext,

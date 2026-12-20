@@ -1,7 +1,7 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @Suite("ChatToolActivity")
 struct ChatToolActivityTests {
@@ -9,14 +9,14 @@ struct ChatToolActivityTests {
         var item = ChatToolActivityItem(
             id: "call", name: "read", arguments: nil, details: nil,
             resultText: "result", state: .finished, liveDiffStat: nil)
-        item.activity = OAgentActivityItem(
+        item.activity = AurotroneAgentActivityItem(
             itemId: "tool:call", toolCallId: "call", kind: "tool", phase: "end",
             title: "Read — outcome unknown", name: "read", status: nil,
             hideFromChannelProgress: nil, suppressChannelProgress: nil)
         #expect(item.displayState == .unavailable)
         #expect(!item.isPending)
         #expect(item.resultText == "result")
-        item.activity = OAgentActivityItem(
+        item.activity = AurotroneAgentActivityItem(
             itemId: "tool:call", toolCallId: "call", kind: "tool", phase: "end",
             title: "Read", name: "read", status: "blocked",
             hideFromChannelProgress: nil, suppressChannelProgress: nil)
@@ -26,13 +26,13 @@ struct ChatToolActivityTests {
     }
 
     @Test func `fallback title for an unseen outcome gives way to the call's own title`() {
-        func item(_ title: String, phase: String, status: String?) -> OAgentActivityItem {
-            OAgentActivityItem(
+        func item(_ title: String, phase: String, status: String?) -> AurotroneAgentActivityItem {
+            AurotroneAgentActivityItem(
                 itemId: "tool:call", toolCallId: "call", kind: "tool", phase: phase,
                 title: title, name: "exec", status: status,
                 hideFromChannelProgress: nil, suppressChannelProgress: nil)
         }
-        #expect(item("Mcp Aurotrone Exec — outcome unknown", phase: "end", status: nil).preparedTitle == nil)
+        #expect(item("Mcp Openauro Exec — outcome unknown", phase: "end", status: nil).preparedTitle == nil)
         #expect(item("Exec List pull requests", phase: "start", status: "running").preparedTitle
             == "Exec List pull requests")
         #expect(item("Exec List pull requests", phase: "end", status: "completed").preparedTitle
@@ -48,7 +48,7 @@ struct ChatToolActivityTests {
                 id: "call-1",
                 name: "read",
                 isError: true)],
-            activity: [OAgentActivityItem(
+            activity: [AurotroneAgentActivityItem(
                 itemId: "tool:call-1", toolCallId: "call-1", kind: "tool", phase: "end",
                 title: "Read", name: "read", status: "skipped",
                 hideFromChannelProgress: nil, suppressChannelProgress: nil)])
@@ -159,36 +159,36 @@ struct ChatToolActivityTests {
     }
 
     /// `chat.history` delivers a catalog call twice: as a `dispatch_action` wrapper on the assistant
-    /// message (no activity item once its child is shown) and as an `o.nested-tool.v1` custom
+    /// message (no activity item once its child is shown) and as an `aurotrone.nested-tool.v1` custom
     /// message carrying the inner call, its result and its own activity item. Web shows the inner
     /// call; iOS must too. Other native clients leave the custom carrier uninterpreted.
     @Test func `nested catalog carrier displays its inner call only on iOS`() throws {
         let json = """
         [
-          {"role":"assistant","__o":{"id":"m1","runId":"run-1"},"content":[
+          {"role":"assistant","__aurotrone":{"id":"m1","runId":"run-1"},"content":[
             {"type":"toolCall","id":"call-exec","name":"exec","arguments":{"command":"ls"}},
             {"type":"toolCall","id":"call-wrap","name":"dispatch_action",
              "arguments":{"id":"sessions_create","args":{"label":"Fixture child"}}}],
            "activity":[{"itemId":"tool:call-exec","toolCallId":"call-exec","kind":"tool","phase":"end",
              "title":"Exec","name":"exec","status":"completed"}]},
-          {"role":"custom","customType":"o.nested-tool.v1","display":true,
-           "__o":{"id":"m2","runId":"run-1"},"content":[
+          {"role":"custom","customType":"aurotrone.nested-tool.v1","display":true,
+           "__aurotrone":{"id":"m2","runId":"run-1"},"content":[
             {"type":"toolCall","id":"nested:1","name":"sessions_create","parentToolCallId":"call-wrap",
              "arguments":{"label":"Fixture child"}},
             {"type":"toolResult","toolCallId":"nested:1","parentToolCallId":"call-wrap",
              "toolName":"sessions_create","isError":false,"content":[{"type":"text","text":"created"}]}],
            "activity":[{"itemId":"tool:nested:1","toolCallId":"nested:1","kind":"tool","phase":"end",
              "title":"New session","name":"sessions_create","status":"completed"}]},
-          {"role":"toolResult","__o":{"id":"m3","runId":"run-1"},"toolCallId":"call-exec",
+          {"role":"toolResult","__aurotrone":{"id":"m3","runId":"run-1"},"toolCallId":"call-exec",
            "toolName":"exec","isError":false,"content":[{"type":"text","text":"ok"}],
            "activity":[{"itemId":"tool:call-exec","toolCallId":"call-exec","kind":"tool","phase":"end",
              "title":"Exec","name":"exec","status":"completed"}]},
-          {"role":"toolResult","__o":{"id":"m4","runId":"run-1"},"toolCallId":"call-wrap",
+          {"role":"toolResult","__aurotrone":{"id":"m4","runId":"run-1"},"toolCallId":"call-wrap",
            "toolName":"dispatch_action","isError":false,"content":[{"type":"text","text":"{}"}],
            "activity":[]}
         ]
         """
-        let decoded = try JSONDecoder().decode([OChatMessage].self, from: Data(json.utf8))
+        let decoded = try JSONDecoder().decode([AurotroneChatMessage].self, from: Data(json.utf8))
         let messages = ChatTranscriptRow.mergeToolResults(in: decoded.flatMap(\.ingestedMessages))
         let rows = messages.map { (message: $0, items: ChatToolActivity.items(message: $0)) }
 
@@ -223,7 +223,7 @@ struct ChatToolActivityTests {
            "content":"{\"status\":\"error\",\"error\":\"quota exceeded\"}"}
         ]
         """#
-        let decoded = try JSONDecoder().decode([OChatMessage].self, from: Data(json.utf8))
+        let decoded = try JSONDecoder().decode([AurotroneChatMessage].self, from: Data(json.utf8))
         let merged = ChatTranscriptRow.mergeToolResults(in: decoded)
         #expect(merged.count == 1)
         let items = try ChatToolActivity.items(message: #require(merged.first))
@@ -278,7 +278,7 @@ struct ChatToolActivityTests {
            "details":{"exitCode":2,"status":"failed"},"content":"error: build failed"}
         ]
         """#
-        let decoded = try JSONDecoder().decode([OChatMessage].self, from: Data(json.utf8))
+        let decoded = try JSONDecoder().decode([AurotroneChatMessage].self, from: Data(json.utf8))
         let merged = try #require(ChatTranscriptRow.mergeToolResults(in: decoded).first)
         let item = try #require(ChatToolActivity.items(message: merged).first)
 
@@ -294,9 +294,9 @@ struct ChatToolActivityTests {
         id: String? = nil,
         name: String? = nil,
         details: AnyCodable? = nil,
-        isError: Bool? = nil) -> OChatMessageContent
+        isError: Bool? = nil) -> AurotroneChatMessageContent
     {
-        OChatMessageContent(
+        AurotroneChatMessageContent(
             type: type,
             text: text,
             mimeType: nil,

@@ -174,7 +174,7 @@ it("keeps explicit, ambient, embedded, and unchanged URL ownership separate", as
   const explicit = new URL("file:///explicit/worker.mjs");
   const embedded = new URL("file:///runtime/dist/embedded.worker.js");
   vi.stubGlobal(
-    "__oStandaloneIsEmbeddedModule",
+    "__aurotroneStandaloneIsEmbeddedModule",
     (filename: string) => filename === "/runtime/dist/embedded.worker.js",
   );
   const generation: RuntimeWorkerGeneration = { resolve: () => explicit, retain() {} };

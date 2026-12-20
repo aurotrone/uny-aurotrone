@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { parseCrabboxJson } from "./crabbox-worker-command.js";
 import { inspectWithContext } from "./crabbox-worker-provision-commands.js";
 import { WARM_IMAGE_COMMAND_TIMEOUT_MS } from "./crabbox-worker-timeouts.js";

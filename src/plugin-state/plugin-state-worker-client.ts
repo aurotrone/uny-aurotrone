@@ -20,12 +20,12 @@ import type {
 } from "../infra/sqlite-worker-operation-admission.js";
 import { runPluginSharedStateWork } from "../plugins/plugin-shared-state-admission.js";
 import { isArtifactPreservingStateRead } from "../state/artifact-preserving-state-reads.js";
-import { AurotroneStateDatabaseCache } from "../state/o-state-db-cache.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
-import type { DomainScope } from "../state/o-state-worker-store.types.js";
+import { openAuroStateDatabaseCache } from "../state/aurotrone-state-db-cache.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import type { DomainScope } from "../state/aurotrone-state-worker-store.types.js";
 import {
   publicationScope,
   publicationEffect,
@@ -73,7 +73,7 @@ import {
 import { selectRuntimeHealthClearKeys } from "./runtime-health-records.js";
 
 type HostAdmission = {
-  context?: OStateWorkerContext;
+  context?: AurotroneStateWorkerContext;
   env?: NodeJS.ProcessEnv;
   assertActive?: () => void;
   assertCurrent?: () => void;
@@ -124,14 +124,14 @@ async function executeAdmitted<Key extends keyof PluginStateWorkerOperations>(
     : assertActive;
   assertAdmission?.();
   const databasePath =
-    capturedContext?.admission.databasePath ?? resolveOStateSqlitePath(env ?? process.env);
+    capturedContext?.admission.databasePath ?? resolveAurotroneStateSqlitePath(env ?? process.env);
   const description = pluginStateWorkerOperations[command.type];
   let operationStarted = false;
   let order: PluginStateCommandOrder | undefined;
   let publication: ReturnType<typeof beginPluginStatePublication> | undefined;
   try {
     const context =
-      capturedContext ?? captureOStateWorkerContext({ path: databasePath, env });
+      capturedContext ?? captureAurotroneStateWorkerContext({ path: databasePath, env });
     if (checks.readDependency) {
       const identity = context.admission.identity.key;
       recordPluginStateReadDependency(
@@ -187,7 +187,7 @@ async function executeAdmitted<Key extends keyof PluginStateWorkerOperations>(
         typedCommand.type === "pluginState.clearRuntimeHealth")
     ) {
       const terminalFailure =
-        AurotroneStateDatabaseCache.getOStateDatabaseRecordedFailure(databasePath);
+        openAuroStateDatabaseCache.getAurotroneStateDatabaseRecordedFailure(databasePath);
       if (terminalFailure) {
         throw terminalFailure;
       }
@@ -211,10 +211,10 @@ async function executeAdmitted<Key extends keyof PluginStateWorkerOperations>(
         for (const scope of scopes) {
           const loading = ensurePluginStateNamespace(identity, scope, async (maxBytes) => {
             const loader = pluginStateWorkerOperations["pluginState.loadNamespace"];
-            const { runOStateWorkerOperation } =
-              await import("../state/o-state-worker-store.js");
+            const { runAurotroneStateWorkerOperation } =
+              await import("../state/aurotrone-state-worker-store.js");
             try {
-              const result = await runOStateWorkerOperation(
+              const result = await runAurotroneStateWorkerOperation(
                 context,
                 (worker) =>
                   worker.execute({
@@ -408,7 +408,7 @@ async function executeAdmitted<Key extends keyof PluginStateWorkerOperations>(
       }
     }
     if (isPluginStateReadCommand(typedCommand)) {
-      const reply = await executeExistingOStateRead(
+      const reply = await executeExistingAurotroneStateRead(
         { path: databasePath, env },
         typedCommand,
         {
@@ -434,11 +434,11 @@ async function executeAdmitted<Key extends keyof PluginStateWorkerOperations>(
       return reply.result.value as PluginStateWorkerRequests[Key]["output"];
     }
     const [
-      { runOStateWorkerOperation },
+      { runAurotroneStateWorkerOperation },
       { createSqliteWorkerWriteAdmission },
       { createSqliteWorkerOperationAdmission },
     ] = await Promise.all([
-      import("../state/o-state-worker-store.js"),
+      import("../state/aurotrone-state-worker-store.js"),
       import("../infra/sqlite-worker-store.js"),
       import("../infra/sqlite-worker-operation-admission.js"),
     ]);
@@ -458,7 +458,7 @@ async function executeAdmitted<Key extends keyof PluginStateWorkerOperations>(
       return result.value as PluginStateWorkerRequests[Key]["output"];
     };
     if (missing) {
-      const result = await runOStateWorkerOperation(context, operation, {
+      const result = await runAurotroneStateWorkerOperation(context, operation, {
         signal,
         existingOnly: true,
         assertCurrent: assertAdmission,
@@ -491,7 +491,7 @@ async function executeAdmitted<Key extends keyof PluginStateWorkerOperations>(
             };
           }
         : createSqliteWorkerWriteAdmission(assertWriteCurrent, [databasePath]);
-    const result = await runOStateWorkerOperation(context, operation, {
+    const result = await runAurotroneStateWorkerOperation(context, operation, {
       signal,
       assertCurrent: assertAdmission,
       createAdmission: withPluginStatePublication(
@@ -679,13 +679,13 @@ export function listPluginStateInKeyRangeInWorker(params: Input<"pluginState.ent
 export const movePluginStateEntriesInWorker = createOperation("pluginState.moveEntries");
 
 export async function confirmPluginStateCommittedInWorker(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   scope: { pluginId: string; namespace: string },
   signal?: AbortSignal,
 ): Promise<void> {
-  const { runOStateWorkerOperation } =
-    await import("../state/o-state-worker-store.js");
-  const result = await runOStateWorkerOperation(
+  const { runAurotroneStateWorkerOperation } =
+    await import("../state/aurotrone-state-worker-store.js");
+  const result = await runAurotroneStateWorkerOperation(
     context,
     (worker) =>
       worker.execute({

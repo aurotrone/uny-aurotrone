@@ -1,31 +1,31 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 private struct CatalogProjectionTransport: ChatTransportStub {
-    var catalog = OChatModelCatalogSnapshot(choices: [], availabilityIsSessionScoped: false)
+    var catalog = AurotroneChatModelCatalogSnapshot(choices: [], availabilityIsSessionScoped: false)
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
         .init(sessionKey: sessionKey, sessionId: nil, messages: [], thinkingLevel: nil)
     }
 
     func sendMessage(
         sessionKey: String, message: String, thinking: String, idempotencyKey: String,
-        attachments: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         .init(runId: idempotencyKey, status: "started")
     }
 
-    func loadModelCatalog(sessionKey _: String, agentID _: String?) async throws -> OChatModelCatalogSnapshot {
+    func loadModelCatalog(sessionKey _: String, agentID _: String?) async throws -> AurotroneChatModelCatalogSnapshot {
         self.catalog
     }
 }
 
 @MainActor
 struct ChatCatalogProjectionTests {
-    private func viewModel(_ row: String) throws -> OChatViewModel {
-        let model = OChatViewModel(sessionKey: "main", transport: CatalogProjectionTransport())
-        model.modelChoices = try OChatGatewayPayloadCodec.decodeModelChoices(
+    private func viewModel(_ row: String) throws -> AurotroneChatViewModel {
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: CatalogProjectionTransport())
+        model.modelChoices = try AurotroneChatGatewayPayloadCodec.decodeModelChoices(
             Data("{\"models\":[\(row)]}".utf8))
         model.sessionDefaults = .init(modelProvider: "fixture", model: "choice", contextTokens: nil)
         return model
@@ -45,9 +45,9 @@ struct ChatCatalogProjectionTests {
              "supportsFastMode":\(supportsFastMode),"thinkingLevels":[{"id":"high","label":"Deep"}]}
             """)
         model.sessionDefaults = .init(modelProvider: "fixture", model: "other", contextTokens: nil)
-        model.sessions = try [JSONDecoder().decode(OChatSessionEntry.self, from: Data(
+        model.sessions = try [JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(
             #"{"key":"main","model":"choice","modelProvider":"fixture"}"#.utf8))]
-        model.modelChoices += try OChatGatewayPayloadCodec.decodeModelChoices(Data(
+        model.modelChoices += try AurotroneChatGatewayPayloadCodec.decodeModelChoices(Data(
             #"{"models":[{"id":"allowed","name":"Allowed","provider":"fixture","manualSelectionAllowed":true}]}"#
                 .utf8))
         model.syncSelectedModel()
@@ -57,7 +57,7 @@ struct ChatCatalogProjectionTests {
         #expect(model.thinkingLevelOptions == [.init(id: "high", label: "Deep")])
         #expect(!model.canSelectModel("fixture/choice"))
         #expect(model.canSelectModel("fixture/allowed"))
-        #expect(model.canSelectModel(OChatViewModel.defaultModelSelectionID))
+        #expect(model.canSelectModel(AurotroneChatViewModel.defaultModelSelectionID))
         #expect(model.modelPickerSections.providers.flatMap(\.models).map(\.selectionID) == ["fixture/allowed"])
     }
 
@@ -117,7 +117,7 @@ struct ChatCatalogProjectionTests {
             .viewModel(
                 #"{"id":"choice","name":"Choice","provider":"fixture","supportsFastMode":false,"effectiveFastMode":true}"#)
         #expect(model.fastModeIsEnabled)
-        model.sessions = try [JSONDecoder().decode(OChatSessionEntry.self, from: Data(
+        model.sessions = try [JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(
             #"{"key":"main","model":"choice","modelProvider":"fixture","fastMode":false}"#.utf8))]
         #expect(!model.fastModeIsEnabled)
         #expect(model.showsFastModeControls)
@@ -128,7 +128,7 @@ struct ChatCatalogProjectionTests {
         let model = try self
             .viewModel(
                 #"{"id":"choice","name":"Choice","provider":"fixture","thinkingLevels":[{"id":"high","label":"Deep"}],"thinkingDefault":"high"}"#)
-        model.sessions = try [JSONDecoder().decode(OChatSessionEntry.self, from: Data(
+        model.sessions = try [JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(
             #"{"key":"main","model":"choice","modelProvider":"fixture","thinkingDefault":"low"}"#.utf8))]
         model.syncThinkingLevelOptions()
         #expect(model.thinkingLevel == "low")
@@ -141,7 +141,7 @@ struct ChatCatalogProjectionTests {
         let model = try self
             .viewModel(
                 #"{"id":"choice","name":"Choice","provider":"fixture","thinkingLevels":[{"id":"high","label":"Deep"}],"agentRuntime":{"id":"remote","source":"model"}}"#)
-        model.sessions = try [JSONDecoder().decode(OChatSessionEntry.self, from: Data(
+        model.sessions = try [JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(
             #"{"key":"main","model":"choice","modelProvider":"fixture","agentRuntime":{"id":"local","source":"session"}}"#
                 .utf8))]
         model.syncThinkingLevelOptions()
@@ -160,7 +160,7 @@ struct ChatCatalogProjectionTests {
     }
 
     @Test func `direct catalog request carries session identity and configured details`() {
-        let request = OChatGatewayRequests.modelsList(agentID: "reviewer", sessionKey: "agent:reviewer:work")
+        let request = AurotroneChatGatewayRequests.modelsList(agentID: "reviewer", sessionKey: "agent:reviewer:work")
         #expect(request.method == "models.list")
         #expect(request.params["agentId"]?.value as? String == "reviewer")
         #expect(request.params["sessionKey"]?.value as? String == "agent:reviewer:work")
@@ -169,11 +169,11 @@ struct ChatCatalogProjectionTests {
     }
 
     @Test func `failed catalog refresh preserves supplied rows without a picker warning`() async throws {
-        let catalog = try OChatGatewayPayloadCodec.decodeModelCatalog(Data(
+        let catalog = try AurotroneChatGatewayPayloadCodec.decodeModelCatalog(Data(
             #"{"models":[{"id":"choice","name":"Choice","provider":"fixture"}],"refreshFailed":true}"#.utf8))
         #expect(catalog.refreshFailed)
         #expect(catalog.choices.map(\.selectionID) == ["fixture/choice"])
-        let model = OChatViewModel(sessionKey: "main", transport: CatalogProjectionTransport(catalog: catalog))
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: CatalogProjectionTransport(catalog: catalog))
         await model.fetchModels()
         #expect(model.modelCatalogMessage == nil)
     }
@@ -182,21 +182,21 @@ struct ChatCatalogProjectionTests {
     func `restricted catalog controls default selection without replacing historical models`(
         hasDefault: Bool) async throws
     {
-        let catalog = try OChatGatewayPayloadCodec.decodeModelCatalog(Data(
+        let catalog = try AurotroneChatGatewayPayloadCodec.decodeModelCatalog(Data(
             """
             {"models":[{"id":"allowed","name":"Allowed","provider":"fixture"}],
              "modelSelectionPolicy":{"restricted":true,"defaultModel":\(hasDefault ? "\"fixture/allowed\"" : "null")}}
             """.utf8))
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main", transport: CatalogProjectionTransport(catalog: catalog))
         model.sessionDefaults = .init(modelProvider: "fixture", model: "historical", contextTokens: nil)
-        model.sessions = try [JSONDecoder().decode(OChatSessionEntry.self, from: Data(
+        model.sessions = try [JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(
             #"{"key":"main","model":"historical","modelProvider":"fixture"}"#.utf8))]
 
         await model.fetchModels()
 
-        #expect(model.modelSelectionID == OChatViewModel.defaultModelSelectionID)
-        #expect(model.canonicalModelSelectionID == OChatViewModel.defaultModelSelectionID)
+        #expect(model.modelSelectionID == AurotroneChatViewModel.defaultModelSelectionID)
+        #expect(model.canonicalModelSelectionID == AurotroneChatViewModel.defaultModelSelectionID)
         #expect(model.composerInlineModelLabel == (hasDefault ? "Allowed" : "Default"))
         #expect(model.selectedModelChoice(for: model.sessions.first)?
             .selectionID == (hasDefault ? "fixture/allowed" : nil))
@@ -206,7 +206,7 @@ struct ChatCatalogProjectionTests {
         #expect(!model.canSelectModel("fixture/historical"))
         #expect(!model.canSelectModel("fixture/absent"))
         #expect(model.canSelectDefaultModel == hasDefault)
-        #expect(model.canSelectModel(OChatViewModel.defaultModelSelectionID) == hasDefault)
+        #expect(model.canSelectModel(AurotroneChatViewModel.defaultModelSelectionID) == hasDefault)
         #expect(model.defaultModelLabel == (hasDefault ? "Default: fixture/allowed" : "Default"))
         let choice = try #require(model.modelChoices.first)
         #expect(model.isDefaultModel(choice) == hasDefault)
@@ -217,10 +217,10 @@ struct ChatCatalogProjectionTests {
         let model = try self
             .viewModel(
                 #"{"id":"choice","name":"Choice","provider":"fixture","thinkingLevels":[{"id":"off","label":"off"}]}"#)
-        model.modelChoices += try OChatGatewayPayloadCodec.decodeModelChoices(Data(
+        model.modelChoices += try AurotroneChatGatewayPayloadCodec.decodeModelChoices(Data(
             #"{"models":[{"id":"background","name":"Background","provider":"fixture","thinkingLevels":[{"id":"high","label":"high"}]}]}"#
                 .utf8))
-        model.sessions = try JSONDecoder().decode([OChatSessionEntry].self, from: Data(
+        model.sessions = try JSONDecoder().decode([AurotroneChatSessionEntry].self, from: Data(
             #"[{"key":"main","model":"choice","modelProvider":"fixture"},{"key":"other","model":"background","modelProvider":"fixture","thinkingLevel":"high"}]"#
                 .utf8))
         model.syncSelectedModel()

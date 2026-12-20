@@ -1,13 +1,13 @@
-import type { OConfig } from "../config/types.o.js";
-import { planOModelsJson, type PreparedModelsConfigContext } from "./models-config.plan.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { planAurotroneModelsJson, type PreparedModelsConfigContext } from "./models-config.plan.js";
 
-type PreparedPlanParams = Parameters<typeof planOModelsJson>[0];
+type PreparedPlanParams = Parameters<typeof planAurotroneModelsJson>[0];
 type FlatPreparedContext = Omit<
   PreparedModelsConfigContext,
   "discoveryAuthConfig" | "sourceConfigForSecrets" | "envFingerprint"
 > & {
-  discoveryAuthConfig?: OConfig;
-  sourceConfigForSecrets?: OConfig;
+  discoveryAuthConfig?: AurotroneConfig;
+  sourceConfigForSecrets?: AurotroneConfig;
 };
 type PlanParams = Omit<PreparedPlanParams, "context" | "existingRaw" | "existingParsed"> &
   FlatPreparedContext & {
@@ -23,7 +23,7 @@ export function planModelsJsonForTest(params: PlanParams) {
     pluginCatalogs,
     ...contextParams
   } = params;
-  return planOModelsJson({
+  return planAurotroneModelsJson({
     context: {
       ...contextParams,
       discoveryAuthConfig: params.discoveryAuthConfig ?? params.cfg,

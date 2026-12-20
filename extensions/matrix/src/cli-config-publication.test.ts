@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   mutateConfigFile,
   readConfigFileSnapshotForWrite,
-} from "o/plugin-sdk/config-mutation";
+} from "aurotrone/plugin-sdk/config-mutation";
 import {
   clearRuntimeConfigSnapshot,
   getRuntimeConfig,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { withTempHome } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { createMatrixCliAccountConfigPublisher } from "./cli-shared.js";
 import { updateMatrixAccountConfig } from "./matrix/config-update.js";
@@ -34,7 +34,7 @@ it.each(["paired resolved", "unpaired", "paired replaced"])(
               accessToken: { source: "env", provider: "default", id: "MATRIX_TEST_SECRET" },
             },
           },
-        } satisfies OConfig;
+        } satisfies AurotroneConfig;
         await fs.writeFile(configPath, JSON.stringify(source));
         const { snapshot } = await readConfigFileSnapshotForWrite();
         expect(snapshot.valid).toBe(true);

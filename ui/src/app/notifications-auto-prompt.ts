@@ -1,7 +1,7 @@
 import { areUiSessionKeysEquivalent } from "../lib/sessions/session-key.ts";
 import type { ApplicationContext } from "./context.ts";
 
-const NOTIFICATIONS_AUTO_PROMPT_KEY = "o.control.notificationsAutoPrompt.v1";
+const NOTIFICATIONS_AUTO_PROMPT_KEY = "aurotrone.control.notificationsAutoPrompt.v1";
 
 type NotificationsContext = Pick<ApplicationContext, "gateway" | "nativeNotifications" | "webPush">;
 

@@ -1,8 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { shellEscape as shellQuote } from "o/plugin-sdk/string-normalization-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { shellEscape as shellQuote } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import { z } from "zod";
 import { toRepoArtifactPath } from "./cli-paths.js";
 import type { QaEvidenceOccurrence } from "./evidence-summary.js";
@@ -28,7 +28,7 @@ const dockerPackageSchema = z.strictObject({
   sha256: z.string(),
 });
 const dockerCandidateManifestSchema = z.strictObject({
-  schema: z.literal("o.qa-docker-candidate/v1"),
+  schema: z.literal("aurotrone.qa-docker-candidate/v1"),
   schemaVersion: z.literal(1),
   sourceSha: z.string(),
   candidate: z

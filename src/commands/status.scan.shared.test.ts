@@ -377,7 +377,7 @@ describe("resolveSharedMemoryStatusSnapshot", () => {
         isMemoryProviderNative,
         ...(kind !== "unconfigured" ? { resolveMemoryConfig } : {}),
         requireDefaultDatabasePath: () =>
-          kind === "cold store" ? `/tmp/o-missing-memory-${process.pid}.sqlite` : null,
+          kind === "cold store" ? `/tmp/aurotrone-missing-memory-${process.pid}.sqlite` : null,
       }),
     ).resolves.toBeNull();
     expect(isMemoryProviderNative).not.toHaveBeenCalled();

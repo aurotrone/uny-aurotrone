@@ -123,7 +123,7 @@ suite.define(() =>
           expect(
             childReads.map((request) => support.requireRecord(request.params).spawnedBy),
           ).toEqual([parentKey]);
-          const geometry = await modal.locator("o-modal-actions").evaluate((footer) => {
+          const geometry = await modal.locator("aurotrone-modal-actions").evaluate((footer) => {
             const edge = footer.getBoundingClientRect();
             const inset = getComputedStyle(footer);
             const box = {

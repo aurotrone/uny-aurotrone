@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import {
-  openOStateDatabase,
-  type OStateDatabaseOptions,
-} from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { captureCronMutationCommit } from "./mutation-completion.js";
 import {
   assertCronJobScratchContent,
@@ -18,9 +18,9 @@ import { resolveCronStoreKeyInDatabase } from "./store/paths.js";
 export function readCronJobScratchState(
   storePath: string,
   jobId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): CronJobScratchState {
-  const { db } = openOStateDatabase(options);
+  const { db } = openAurotroneStateDatabase(options);
   return readScratchStateFromDatabase(
     db,
     resolveCronStoreKeyInDatabase(db, storePath, options.env),
@@ -34,11 +34,11 @@ type CronScratchWriteParams = {
   expectedRevision?: number;
   sourceSha256?: string;
   nowMs?: number;
-  options?: Pick<OStateDatabaseOptions, "path" | "env">;
+  options?: Pick<AurotroneStateDatabaseOptions, "path" | "env">;
 };
 
 type CronScratchWriteAdmission = {
-  context?: OStateWorkerContext;
+  context?: AurotroneStateWorkerContext;
   assertCurrent?: () => void;
   expectedConfigRevision?: string;
   createdAtMsFallback?: number;
@@ -51,7 +51,7 @@ export async function writeCronJobScratchByKey(
   if (params.content !== null) {
     assertCronJobScratchContent(params.content);
   }
-  const context = admission?.context ?? captureOStateWorkerContext(params.options);
+  const context = admission?.context ?? captureAurotroneStateWorkerContext(params.options);
   const markCommitted = captureCronMutationCommit("cron.scratch.set");
   let result: CronJobScratchWriteResult | undefined;
   await runCronRuntimeMutation({

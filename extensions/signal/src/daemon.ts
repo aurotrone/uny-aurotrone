@@ -1,14 +1,14 @@
 import os from "node:os";
 import path from "node:path";
 import { createInterface } from "node:readline";
-import { spawnOomScoreAdjusted as spawn } from "o/plugin-sdk/process-runtime";
-import { createSubsystemLogger, type RuntimeEnv } from "o/plugin-sdk/runtime-env";
+import { spawnOomScoreAdjusted as spawn } from "aurotrone/plugin-sdk/process-runtime";
+import { createSubsystemLogger, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
 import {
   ensurePortAvailable,
   extractErrorCode,
   formatErrorMessage,
-} from "o/plugin-sdk/security-runtime";
-import { waitForTransportReady } from "o/plugin-sdk/transport-ready-runtime";
+} from "aurotrone/plugin-sdk/security-runtime";
+import { waitForTransportReady } from "aurotrone/plugin-sdk/transport-ready-runtime";
 import { signalCheck } from "./client-adapter.js";
 import {
   buildSignalDaemonEnv,

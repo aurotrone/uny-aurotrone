@@ -32,7 +32,7 @@ enum ChatWorkChunks {
     }
 }
 
-extension OChatMessage {
+extension AurotroneChatMessage {
     /// Presentation identity only. Message ID remains the stored action target.
     var presentationID: UUID {
         guard let index = self.presentationBlockIndex else { return self.id }
@@ -57,7 +57,7 @@ extension OChatMessage {
               let lastVisible = self.content.lastIndex(where: { $0.isVisibleWorkBoundary(role: self.role) })
         else { return [self] }
 
-        func visibleText(_ block: OChatMessageContent) -> String? {
+        func visibleText(_ block: AurotroneChatMessageContent) -> String? {
             ChatMessageVisibleText.isVisibleContentType(block.type, role: self.role) ? block.text : nil
         }
         let text = self.content.compactMap(visibleText).joined(separator: "\n")
@@ -103,7 +103,7 @@ extension OChatMessage {
     }
 }
 
-extension OChatMessageContent {
+extension AurotroneChatMessageContent {
     var isWorkContent: Bool {
         self.isToolCall || self.isToolResult || ["thinking", "redacted_thinking"]
             .contains(self.type?.lowercased() ?? "")
@@ -117,7 +117,7 @@ extension OChatMessageContent {
             (role.lowercased() == "assistant" && self.pluginRecommendation != nil) { return true }
         guard !self.isWorkContent,
               ChatMessageVisibleText.isVisibleContentType(self.type, role: role) else { return false }
-        let message = OChatMessage(role: role, content: [self], timestamp: nil)
+        let message = AurotroneChatMessage(role: role, content: [self], timestamp: nil)
         return ChatMessageVisibleText.hasVisibleText(in: message)
     }
 }

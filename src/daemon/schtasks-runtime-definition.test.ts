@@ -149,13 +149,13 @@ it.each<[string, Partial<typeof native>]>([
 it("observes the selected release child after the installed updater converts the service", async () => {
   const prefix = path.join(
     path.parse(process.cwd()).root,
-    "o-runtime-fixture",
+    "aurotrone-runtime-fixture",
     "git-install",
   );
   native.command = [
     "C:\\runtime-b\\node.exe",
     "--max-old-space-size=8192",
-    path.join(prefix, "o-launcher.mjs"),
+    path.join(prefix, "aurotrone-launcher.mjs"),
     "gateway",
     "--port",
     "18789",

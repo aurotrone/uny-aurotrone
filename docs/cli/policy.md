@@ -14,7 +14,7 @@ conformance layer over existing Aurotrone settings, not a second configuration
 system. You author requirements in `policy.jsonc`; Aurotrone observes the active
 workspace as evidence; policy reports drift through `doctor --lint`. Policy
 does not enforce tool calls or rewrite runtime behavior at request time, and it
-does not attest per-agent credential stores such as `o-agent.sqlite`.
+does not attest per-agent credential stores such as `aurotrone-agent.sqlite`.
 
 Policy checks configured channels, MCP servers, model providers, network SSRF
 posture, ingress/channel access, Gateway exposure and node command posture,

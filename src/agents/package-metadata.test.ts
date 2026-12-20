@@ -13,10 +13,10 @@ afterEach(() => fixtures.cleanup());
 
 function writePackage(root: string, name?: string) {
   mkdirSync(join(root, "docs"), { recursive: true });
-  const oConfig = name ? { name, configDir: `.${name}` } : undefined;
+  const aurotroneConfig = name ? { name, configDir: `.${name}` } : undefined;
   writeFileSync(
     join(root, "package.json"),
-    JSON.stringify({ name: "@fixture/package-name", oConfig }),
+    JSON.stringify({ name: "@fixture/package-name", aurotroneConfig }),
   );
   writeFileSync(join(root, "README.md"), "fixture readme");
   writeFileSync(join(root, "docs", "guide.md"), "fixture guide");
@@ -94,7 +94,7 @@ it.each(["relative", "~", "~/", "nested"] as const)(
   "captures %s package metadata while asset paths follow later overrides",
   (form) =>
     fixtures.run(async () => {
-      const root = fixtures.createTempDir("o-package-metadata-");
+      const root = fixtures.createTempDir("aurotrone-package-metadata-");
       const home = join(root, "home");
       const packageDir = form === "~" ? home : join(home, "package");
       const nextPackageDir = join(root, "replacement");
@@ -133,7 +133,7 @@ it.each(["missing", "invalid"] as const)(
   "surfaces a %s overridden package manifest instead of using the source package",
   (state) =>
     fixtures.run(async () => {
-      const root = fixtures.createTempDir("o-package-manifest-");
+      const root = fixtures.createTempDir("aurotrone-package-manifest-");
       const packageDir = join(root, "override");
       const manifest = join(packageDir, "package.json");
       mkdirSync(packageDir);
@@ -164,7 +164,7 @@ it.each(["2026.9.14-worker", ""])(
   "uses worker metadata defaults for %j and preserves manifest fallback",
   (workerVersion) =>
     fixtures.run(async () => {
-      const root = fixtures.createTempDir("o-worker-package-metadata-");
+      const root = fixtures.createTempDir("aurotrone-worker-package-metadata-");
       const entry = join(root, "worker", "metadata.mjs");
       writePackage(root, "package-auro");
       if (workerVersion) {

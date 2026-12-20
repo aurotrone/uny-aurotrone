@@ -2,7 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import * as operationAdmission from "../infra/sqlite-worker-operation-admission.js";
-import { openOStateDatabase } from "./o-state-db.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 import { listUserChannelIdentitiesInDatabase } from "./user-channel-identities.js";
 import { executeUserChannelIdentityChange } from "./user-channel-identities.worker.js";
 import { useProfileDatabase } from "./user-profiles-fixture.test-support.js";
@@ -18,7 +18,7 @@ it.each(
   "releases the WAL after withheld $stage admission before $outcome",
   async ({ stage, outcome }) => {
     const profile = ensureProfileForEmail("owner@example.test", options);
-    const database = openOStateDatabase(options);
+    const database = openAurotroneStateDatabase(options);
     using checkpoint = new DatabaseSync(options.path);
     checkpoint.exec("PRAGMA busy_timeout = 0");
     const wal = checkpoint.prepare("PRAGMA wal_checkpoint(TRUNCATE)");

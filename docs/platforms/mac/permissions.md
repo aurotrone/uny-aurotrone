@@ -76,7 +76,7 @@ access, then confirm in the conversation.
 
 The structured error carries `capabilities` and one remediation `state`:
 `not-determined`, `denied`, `restart-required`, `stale-grant`, or
-`disabled-in-o`. These describe native authorization or an Aurotrone
+`disabled-in-aurotrone`. These describe native authorization or an Aurotrone
 capability switch, independently of the agent's tool approvals.
 
 Camera discovery (`camera.list`) requires the Aurotrone camera switch
@@ -110,8 +110,8 @@ undo the newer choice.
 
 ## Requirements for stable permissions
 
-- Same path: run a release app from `/Applications/O.app`; keep development builds at one fixed path such as `dist/O.app`.
-- Same bundle identifier: release builds use `ai.o.mac`; development builds default to `ai.o.mac.debug`. Each has a separate permission identity.
+- Same path: run a release app from `/Applications/Aurotrone.app`; keep development builds at one fixed path such as `dist/Aurotrone.app`.
+- Same bundle identifier: release builds use `ai.aurotrone.mac`; development builds default to `ai.aurotrone.mac.debug`. Each has a separate permission identity.
 - Signed app: unsigned or ad-hoc signed builds do not persist permissions.
 - Consistent signature: use a real Apple Development or Developer ID certificate so the signature stays stable across rebuilds.
 
@@ -121,20 +121,20 @@ Ad-hoc signatures generate a new identity every build. macOS forgets previous gr
 
 If Quick Chat still shows **Needs additional permissions: Screen Recording**:
 
-1. Click **Grant** in O.
+1. Click **Grant** in Aurotrone.
 2. If macOS opens System Settings, enable the running Aurotrone app under **Privacy & Security -> Screen & System Audio Recording** (called **Screen Recording** on older macOS versions).
 3. Return to Aurotrone and retry the screenshot. **Dashboard → Settings → This Mac → Permissions** shows the refreshed access status.
 
 After an explicit **Grant** request, Aurotrone checks ScreenCaptureKit as well as the macOS permission preflight. This lets it recognize access when the preflight still reports an old denial. Passive status checks do not initiate this check before you request access.
 
-If access still appears missing, quit and reopen Aurotrone from the same app path. Some macOS permission changes require an app restart before capture works. If both release and development builds are installed, grant access to the build you are actually running: approving `/Applications/O.app` does not grant access to a development build with a different bundle identifier.
+If access still appears missing, quit and reopen Aurotrone from the same app path. Some macOS permission changes require an app restart before capture works. If both release and development builds are installed, grant access to the build you are actually running: approving `/Applications/Aurotrone.app` does not grant access to a development build with a different bundle identifier.
 
 ## Apple Events Automation
 
 If an agent cannot control Mail, check which app macOS names in the permission
 prompt. If no prompt appears, open **System Settings → Privacy & Security → Automation**
 and expand the requesting app. Enabling **Mail** under **Aurotrone** covers requests
-from O. A separate node service may appear under a different name.
+from Aurotrone. A separate node service may appear under a different name.
 
 A [headless node](/nodes/node-host#headless-node-host-cross-platform) runs
 commands itself by default. If macOS names a shared `node` executable, granting
@@ -154,7 +154,7 @@ Reading the Mail folder directly is a separate operation.
 
 ## Accessibility grants for Node and CLI runtimes
 
-Prefer granting Accessibility to O.app, Peekaboo.app, or another signed helper with its own bundle identifier instead of a generic `node` binary.
+Prefer granting Accessibility to Aurotrone.app, Peekaboo.app, or another signed helper with its own bundle identifier instead of a generic `node` binary.
 
 macOS TCC grants Accessibility to the code identity of the process it sees. If a Homebrew, nvm, pnpm, or npm workflow causes a shared `node` executable to receive Accessibility, any JavaScript package launched through that same executable may inherit GUI automation privileges.
 
@@ -168,7 +168,7 @@ If you accidentally granted Accessibility to `node`, remove that entry from Syst
 
 macOS keeps Accessibility, Event Posting, input listening, and Screen Recording in separate TCC buckets. One successful grant does not prove the others are usable. Aurotrone's Computer Control status checks Accessibility, Event Posting, and Screen Recording separately; this is why screenshots can succeed while clicks and typing fail.
 
-An Accessibility row can also remain visibly enabled while its code requirement is pinned to an older build. When Aurotrone reports **Accessibility grant may be stale**, select Aurotrone under **System Settings -> Privacy & Security -> Accessibility**, remove it with **-**, then re-add `/Applications/O.app`. Quit and reopen Aurotrone afterward because Accessibility trust can remain cached in the running process.
+An Accessibility row can also remain visibly enabled while its code requirement is pinned to an older build. When Aurotrone reports **Accessibility grant may be stale**, select Aurotrone under **System Settings -> Privacy & Security -> Accessibility**, remove it with **-**, then re-add `/Applications/Aurotrone.app`. Quit and reopen Aurotrone afterward because Accessibility trust can remain cached in the running process.
 
 ## Desktop availability and keeping awake
 
@@ -212,11 +212,11 @@ See [Computer use troubleshooting](/nodes/computer-use#macos-desktop-availabilit
 4. If the prompt still does not appear, reset TCC entries with `tccutil` and try again.
 5. Some permissions only reappear after a full macOS restart.
 
-Example resets (using Aurotrone's bundle ID, `ai.o.mac`):
+Example resets (using Aurotrone's bundle ID, `ai.aurotrone.mac`):
 
 ```bash
-sudo tccutil reset Accessibility ai.o.mac
-sudo tccutil reset ScreenCapture ai.o.mac
+sudo tccutil reset Accessibility ai.aurotrone.mac
+sudo tccutil reset ScreenCapture ai.aurotrone.mac
 ```
 
 ## Files and folders permissions (Desktop/Documents/Downloads)

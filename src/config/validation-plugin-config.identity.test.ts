@@ -1,7 +1,7 @@
 import { assert, describe, expect, it } from "vitest";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import { createPluginManifestRecordFixture } from "../plugins/plugin-metadata.test-support.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 import { validateConfigObjectRawWithPlugins } from "./validation.js";
 
 const manifestRegistry: PluginManifestRegistry = {
@@ -25,7 +25,7 @@ const manifestRegistry: PluginManifestRegistry = {
 };
 
 function validate(
-  entries: NonNullable<NonNullable<OConfig["plugins"]>["entries"]>,
+  entries: NonNullable<NonNullable<AurotroneConfig["plugins"]>["entries"]>,
   entryId = "mixed-demo",
 ) {
   const result = validateConfigObjectRawWithPlugins(

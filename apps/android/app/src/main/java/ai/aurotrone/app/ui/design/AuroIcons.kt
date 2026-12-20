@@ -1,4 +1,4 @@
-package ai.o.app.ui.design
+package ai.aurotrone.app.ui.design
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 
 // Native counterparts of ui/src/components/icon-data.ts and icon-data-tools.ts. Keep the
 // canonical paths and 24-unit, rounded 2-unit strokes aligned with the Web UI.
-// Lucide/Feather notices: apps/android/THIRD_PARTY_LICENSES/o/licenses/Lucide.txt.
+// Lucide/Feather notices: apps/android/THIRD_PARTY_LICENSES/aurotrone/licenses/Lucide.txt.
 internal object AuroIcons {
   val Settings: ImageVector by outline(
     "Settings",

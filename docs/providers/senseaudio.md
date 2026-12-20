@@ -64,7 +64,7 @@ SenseAudio transcribes inbound audio and voice-note attachments through Aurotron
 | `headers`  | `tools.media.models[].headers`  | Extra request headers               |
 
 <Note>
-SenseAudio is batch STT only in O. [Voice Call](/plugins/voice-call)
+SenseAudio is batch STT only in Aurotrone. [Voice Call](/plugins/voice-call)
 realtime transcription continues to use providers with streaming STT support.
 </Note>
 

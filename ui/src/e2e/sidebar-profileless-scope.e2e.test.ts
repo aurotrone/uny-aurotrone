@@ -62,7 +62,7 @@ async function checkIdentityScope({ page }: { page: Page }, scenario: Scenario) 
   });
   await page.goto(suite.server.baseUrl + "new");
   await gateway.waitForRequest("users.self");
-  const sidebar = page.locator("o-app-sidebar");
+  const sidebar = page.locator("aurotrone-app-sidebar");
   const rows = sidebar.locator(".sidebar-session-content .sidebar-recent-session");
   const ownerFilter = sidebar.locator("#sidebar-session-owner-title .picker-select__label");
   const expectScope = async (label: string, count: number) => {

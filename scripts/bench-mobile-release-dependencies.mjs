@@ -46,14 +46,14 @@ try {
     .split("\n")
     .map((file) => path.join(path.dirname(file), "node_modules"));
   const outputs = [
-    "apps/shared/OKit/.build/protocol",
-    "apps/android/app/build/generated/o-protocol",
+    "apps/shared/AurotroneKit/.build/protocol",
+    "apps/android/app/build/generated/aurotrone-protocol",
     "apps/shared/mermaid/assets/mermaid",
   ];
   const generated = [
     ...outputs,
     "apps/shared/mermaid/assets/apple-build-inputs.json",
-    "apps/shared/OKit/Sources/OChatUI/Resources/Mermaid",
+    "apps/shared/AurotroneKit/Sources/AurotroneChatUI/Resources/Mermaid",
   ];
   for (let sample = 1; sample <= samples; sample++) {
     for (const variant of ["baseline", "candidate"]) {

@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createPermitPool, runTasksWithConcurrency } from "o/plugin-sdk/concurrency-runtime";
-import { listActiveMemoryPublicArtifacts } from "o/plugin-sdk/memory-host-core";
-import { pathExists } from "o/plugin-sdk/security-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import type { OConfig } from "../api.js";
+import { createPermitPool, runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { listActiveMemoryPublicArtifacts } from "aurotrone/plugin-sdk/memory-host-core";
+import { pathExists } from "aurotrone/plugin-sdk/security-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "../api.js";
 import { listMemoryWikiPageFiles } from "./bounded-walk.js";
 import { filterMemoryWikiBridgeArtifacts, resolveMemoryWikiVaultAgentId } from "./bridge.js";
 import type { ResolvedMemoryWikiConfig } from "./config.js";
@@ -38,7 +38,7 @@ export type MemoryWikiStatus = Awaited<ReturnType<typeof resolveMemoryWikiStatus
 export type MemoryWikiDoctorReport = ReturnType<typeof buildMemoryWikiDoctorReport>;
 
 type MemoryWikiStatusOptions = {
-  appConfig?: OConfig;
+  appConfig?: AurotroneConfig;
   callerAgentId?: string;
 };
 

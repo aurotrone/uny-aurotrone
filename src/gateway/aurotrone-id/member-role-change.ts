@@ -2,7 +2,7 @@ import {
   parseStatement,
   type AuthorityEvent,
   type AuthorityState,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { getRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { onOperatorRolePolicyChanged } from "../operator-role-policy.js";
 import type { AuthorityRefusal } from "./authority-result.js";
@@ -96,7 +96,7 @@ export function publishMemberProfileRoleChanges(params: {
     void params
       .publish()
       .catch((error: unknown) =>
-        params.warn(`o-id: role label publication failed: ${String(error)}`),
+        params.warn(`aurotrone-id: role label publication failed: ${String(error)}`),
       );
   });
 }

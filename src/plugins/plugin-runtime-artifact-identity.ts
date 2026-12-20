@@ -1,6 +1,6 @@
 import path from "node:path";
 import { getStandaloneRuntimeBuild, isEmbeddedStandaloneModule } from "../../cli-invocation.mjs";
-import type { OPackageBuild } from "./manifest.js";
+import type { AurotronePackageBuild } from "./manifest.js";
 import { safeRealpathSync } from "./path-safety.js";
 import { loadPluginMetadataSnapshot } from "./plugin-metadata-snapshot.js";
 import type { PluginOrigin } from "./plugin-origin.types.js";
@@ -25,7 +25,7 @@ export type PluginRuntimeArtifactIdentitySource = Readonly<{
   origin: PluginOrigin;
   rootDir: string;
   source?: string;
-  packageBuild?: OPackageBuild;
+  packageBuild?: AurotronePackageBuild;
   sourcePreferred?: true;
 }>;
 

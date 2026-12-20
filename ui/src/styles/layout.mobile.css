@@ -269,7 +269,7 @@
   min-height: 28px;
   padding: 3px 10px;
   border: 1px solid var(--border-strong);
-  border-radius: calc(18px * var(--o-corner-radius-scale));
+  border-radius: calc(18px * var(--aurotrone-corner-radius-scale));
   background: var(--bg-elevated);
   color: var(--muted);
   font: 400 12px/20px var(--font-body);
@@ -321,7 +321,7 @@
   --floating-header-clearance: 64px;
   --floating-header-control: 45px;
   --floating-header-radius: calc(
-    var(--floating-header-control) / 2 * var(--o-corner-radius-scale)
+    var(--floating-header-control) / 2 * var(--aurotrone-corner-radius-scale)
   );
   grid-template-rows: 0 auto minmax(0, 1fr);
 
@@ -454,7 +454,7 @@
   }
 
   & .content .content-header .page-title,
-  & .content o-plugin-page .plugin-page-title,
+  & .content aurotrone-plugin-page .plugin-page-title,
   & .content .ocid-access .plugin-page-title {
     position: absolute;
     width: 1px;
@@ -514,15 +514,15 @@ html.aurotrone-native-macos body .shell--mobile-nav {
 }
 
 html.aurotrone-native-desktop body .shell--mobile-nav {
-  --shell-topbar-height: var(--o-native-titlebar-height, 52px);
+  --shell-topbar-height: var(--aurotrone-native-titlebar-height, 52px);
 
   .topbar {
-    padding: 0 calc(var(--o-native-window-controls-width, 0px) + 12px) 0
-      var(--o-native-controls-inset, 12px);
+    padding: 0 calc(var(--aurotrone-native-window-controls-width, 0px) + 12px) 0
+      var(--aurotrone-native-controls-inset, 12px);
   }
 
   .topnav-shell {
-    min-height: var(--o-native-titlebar-height, 52px);
+    min-height: var(--aurotrone-native-titlebar-height, 52px);
   }
 }
 
@@ -612,8 +612,8 @@ html.aurotrone-native-desktop body .shell--mobile-nav {
     overflow-y: auto;
   }
 
-  main.content:where(.content--logs-page) > o-router-outlet,
-  .content o-logs-page,
+  main.content:where(.content--logs-page) > aurotrone-router-outlet,
+  .content aurotrone-logs-page,
   .content .settings-workspace--fill-height,
   .content .settings-workspace--fill-height > .settings-workspace__body,
   .content .settings-workspace--fill-height .logs-card {
@@ -638,7 +638,7 @@ html.aurotrone-native-desktop body .shell--mobile-nav {
 }
 
 @media (max-width: 640px) {
-  :is(o-device-page, o-device-permissions-page) > :focus-within:has(h1) {
+  :is(aurotrone-device-page, aurotrone-device-permissions-page) > :focus-within:has(h1) {
     overflow: visible;
   }
 

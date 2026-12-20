@@ -9,7 +9,7 @@ doc-schema-version: 1
 ---
 
 The Gateway WS protocol is the single control plane and node transport for
-O. Operator and node clients (CLI, web UI, macOS app, iOS/Android nodes,
+Aurotrone. Operator and node clients (CLI, web UI, macOS app, iOS/Android nodes,
 headless nodes) connect over WebSocket and declare a **role** and **scope** at
 handshake time.
 

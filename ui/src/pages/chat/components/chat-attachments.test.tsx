@@ -218,14 +218,14 @@ function mockResizeWorker(start: (worker: ResizeWorker) => void, created = vi.fn
 }
 
 describe("chat attachment read failures", () => {
-  let toastHost: HTMLElementTagNameMap["o-toast-host"];
+  let toastHost: HTMLElementTagNameMap["aurotrone-toast-host"];
 
   beforeEach(() => {
     vi.stubGlobal("FileReader", StubFileReader as unknown as typeof FileReader);
     StubFileReader.failNames = new Set();
     StubFileReader.heldNames = new Set();
     StubFileReader.heldReads = [];
-    toastHost = document.createElement("o-toast-host");
+    toastHost = document.createElement("aurotrone-toast-host");
     document.body.append(toastHost);
   });
 
@@ -693,7 +693,7 @@ describe("attachment removal names", () => {
     document.body.append(container);
     onTestFinished(() => container.remove());
     const first = expectDefined(
-      container.querySelector<HTMLElement>("o-chat-pasted-text"),
+      container.querySelector<HTMLElement>("aurotrone-chat-pasted-text"),
       "pasted text attachment",
     );
     flush();

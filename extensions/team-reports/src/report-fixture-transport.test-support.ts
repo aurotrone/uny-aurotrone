@@ -7,7 +7,7 @@ export function installReportFixtureTransport(fixture: string, failureMessage: s
   const httpReader = new URL("./sources/http.ts", import.meta.url).href;
   return nodeModule.registerHooks({
     resolve(specifier, context, nextResolve) {
-      return specifier === "o/plugin-sdk/ssrf-runtime" && context.parentURL === httpReader
+      return specifier === "aurotrone/plugin-sdk/ssrf-runtime" && context.parentURL === httpReader
         ? {
             url: new URL(fixture, import.meta.url).href,
             shortCircuit: true,

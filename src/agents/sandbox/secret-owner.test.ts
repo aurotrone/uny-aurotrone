@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { setActiveDegradedSecretOwners } from "../../secrets/runtime-degraded-state.js";
 import { resolveSandboxContext } from "./context.js";
 import { isSandboxProvisioningError } from "./provisioning-error.js";
@@ -10,7 +10,7 @@ afterEach(() => {
 
 describe("sandbox SSH secret owner", () => {
   it("classifies an unmaterialized inherited ref as terminal sandbox provisioning", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         entries: { main: {} },
         defaults: {

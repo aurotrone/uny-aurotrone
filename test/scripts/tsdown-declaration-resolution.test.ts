@@ -72,7 +72,7 @@ function containedFixture(
   extraEntrypoints: readonly string[] = [],
 ) {
   const ancestor = fs.realpathSync.native(
-    command.createTempDir("o-declaration-resolution-"),
+    command.createTempDir("aurotrone-declaration-resolution-"),
   );
   const root = path.join(ancestor, ".claude/worktrees/validation");
   const fixture = createFixture(command, groups, root, extraEntrypoints);

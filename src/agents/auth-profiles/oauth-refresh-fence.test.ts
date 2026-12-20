@@ -236,7 +236,7 @@ describe("OAuth refresh generation fence", () => {
     const first = work.run(() => run(refresh));
     await started;
     expect(storage.read().access).toMatch(
-      /^o-oauth-refresh-fence:v1:[a-f0-9]{32}:access:[a-f0-9]{64}$/,
+      /^aurotrone-oauth-refresh-fence:v1:[a-f0-9]{32}:access:[a-f0-9]{64}$/,
     );
     const firstTimedOut = expect(first).rejects.toThrow("exceeded hard timeout (100ms)");
     await vi.advanceTimersByTimeAsync(100);
@@ -398,7 +398,7 @@ describe("OAuth refresh generation fence", () => {
 
   it.each(oauthRefreshReplacementCases())("settles owner and observer for $kind", async (row) => {
     const { identity, replacementIdentity, sameIdentity, coldObserver } = row;
-    await withOAuthTempRoot("o-oauth-account-replacement-", async () => {
+    await withOAuthTempRoot("aurotrone-oauth-account-replacement-", async () => {
       const profileId = "openai:default";
       const original = createCredential({
         access: "account-a-access",
@@ -406,7 +406,7 @@ describe("OAuth refresh generation fence", () => {
         expires: 1,
         idToken: "claimed-id-token",
         oauthRef: {
-          source: "o-credentials",
+          source: "aurotrone-credentials",
           provider: "openai-codex",
           id: "0123456789abcdef0123456789abcdef",
         },
@@ -463,10 +463,10 @@ describe("OAuth refresh generation fence", () => {
         throw new Error("expected fenced OAuth credential");
       }
       expect(fenced.access).toMatch(
-        /^o-oauth-refresh-fence:v1:[a-f0-9]{32}:access:[a-f0-9]{64}$/,
+        /^aurotrone-oauth-refresh-fence:v1:[a-f0-9]{32}:access:[a-f0-9]{64}$/,
       );
       expect(fenced.refresh).toMatch(
-        /^o-oauth-refresh-fence:v1:[a-f0-9]{32}:refresh:[a-f0-9]{64}$/,
+        /^aurotrone-oauth-refresh-fence:v1:[a-f0-9]{32}:refresh:[a-f0-9]{64}$/,
       );
       expect(fenced.idToken).toBeUndefined();
       expect(fenced.oauthRef).toBeUndefined();

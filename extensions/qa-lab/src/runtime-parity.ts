@@ -2,18 +2,18 @@ import {
   loadTranscriptEvents,
   resolveStorePath,
   type SessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
 import {
   loadSqliteTrajectoryRuntimeEvents,
   type SqliteTrajectoryRuntimeEventForTest,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   asFiniteNumber as readFiniteNumber,
   asOptionalRecord,
   isRecord as isMessageRecord,
   normalizeOptionalString as readNonEmptyString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   scanDirectReplyTranscriptSentinels,
   scanGatewayLogSentinels,
@@ -170,7 +170,7 @@ const BOOT_STATE_LINE_RE =
   /\b(?:FailoverError|No API key found|Codex app-server|agent harness selected|auth profile|runtime policy|restart mode:|plugin|doctor)\b/i;
 const TOOL_RESULT_ERROR_RE = /\b(?:error|failed|failure|timeout|denied|enoent|not found)\b/i;
 const AUROTRONE_FALLBACK_SELECTION_RE =
-  /\bagent harness selected\b.*\brequested=codex\b.*\bselected=aurotrone\b.*\breason=plugin_declared_fallback_o\b/iu;
+  /\bagent harness selected\b.*\brequested=codex\b.*\bselected=aurotrone\b.*\breason=plugin_declared_fallback_aurotrone\b/iu;
 
 function readUsageTotals(raw: unknown): RuntimeParityUsage {
   const usage = isMessageRecord(raw) ? raw : {};
@@ -726,7 +726,7 @@ function aggregateUsage(records: RuntimeParityTranscriptRecord[]) {
     }
     const usage = readAssistantUsage(record.message);
     if (usage.totalTokens > 0) {
-      const metadata = asOptionalRecord(record.message["__o"]);
+      const metadata = asOptionalRecord(record.message["__aurotrone"]);
       usageRuntimes.add(metadata?.mirrorOrigin === "codex-app-server" ? "codex" : "aurotrone");
     }
     totals.inputTokens += usage.inputTokens;
@@ -750,7 +750,7 @@ export function hasCompleteCodexYieldUsage(cell: RuntimeParityCell): boolean {
   const billedTurns = new Set<string>();
   const yieldedTurns: string[] = [];
   for (const message of readQaTranscriptMessages(cell.transcriptBytes ?? "")) {
-    const metadata = asOptionalRecord(message["__o"]);
+    const metadata = asOptionalRecord(message["__aurotrone"]);
     if (message.role !== "assistant" || metadata?.mirrorOrigin !== "codex-app-server") {
       continue;
     }
@@ -861,7 +861,7 @@ function summarizeSentinelErrorClass(findings: readonly GatewayLogSentinelFindin
     .join(",")}`;
 }
 
-function hasForcedCodexOResponsesRecord(records: readonly RuntimeParityTranscriptRecord[]) {
+function hasForcedCodexAurotroneResponsesRecord(records: readonly RuntimeParityTranscriptRecord[]) {
   return records.some((record) => {
     if (
       record.role !== "assistant" ||
@@ -869,8 +869,8 @@ function hasForcedCodexOResponsesRecord(records: readonly RuntimeParityTranscrip
     ) {
       return false;
     }
-    const AurotroneMetadata = record.message["__o"];
-    const metadata = isMessageRecord(AurotroneMetadata) ? AurotroneMetadata : undefined;
+    const openAuroMetadata = record.message["__aurotrone"];
+    const metadata = isMessageRecord(openAuroMetadata) ? openAuroMetadata : undefined;
     return readNonEmptyString(metadata?.mirrorOrigin) !== "codex-app-server";
   });
 }
@@ -878,28 +878,28 @@ function hasForcedCodexOResponsesRecord(records: readonly RuntimeParityTranscrip
 function classifyRuntimeParityCells(params: {
   aurotrone: RuntimeParityCell;
   codex: RuntimeParityCell;
-  oStatus: RuntimeParityStatus;
+  aurotroneStatus: RuntimeParityStatus;
   codexStatus: RuntimeParityStatus;
-  oDetails?: string;
+  aurotroneDetails?: string;
   codexDetails?: string;
 }): Pick<RuntimeParityResult, "drift" | "driftDetails"> {
   if (
-    isHardFailureRuntimeError(params.o.runtimeErrorClass) ||
+    isHardFailureRuntimeError(params.aurotrone.runtimeErrorClass) ||
     isHardFailureRuntimeError(params.codex.runtimeErrorClass) ||
-    params.o.transportErrorClass ||
+    params.aurotrone.transportErrorClass ||
     params.codex.transportErrorClass
   ) {
     return {
       drift: "failure-mode",
       driftDetails:
-        params.o.transportErrorClass || params.codex.transportErrorClass
+        params.aurotrone.transportErrorClass || params.codex.transportErrorClass
           ? "at least one runtime hit a transport failure"
           : "at least one runtime hit a hard runtime failure",
     };
   }
 
   if (
-    hasMissingToolResult(params.o.toolCalls) ||
+    hasMissingToolResult(params.aurotrone.toolCalls) ||
     hasMissingToolResult(params.codex.toolCalls)
   ) {
     return {
@@ -908,21 +908,21 @@ function classifyRuntimeParityCells(params: {
     };
   }
 
-  const oKnownHarnessGap = isKnownHarnessGapSkip({
-    status: params.oStatus,
-    details: params.oDetails,
+  const aurotroneKnownHarnessGap = isKnownHarnessGapSkip({
+    status: params.aurotroneStatus,
+    details: params.aurotroneDetails,
   });
   const codexKnownHarnessGap = isKnownHarnessGapSkip({
     status: params.codexStatus,
     details: params.codexDetails,
   });
   if (
-    oKnownHarnessGap !== codexKnownHarnessGap &&
-    (oKnownHarnessGap ? params.codexStatus : params.oStatus) === "pass" &&
+    aurotroneKnownHarnessGap !== codexKnownHarnessGap &&
+    (aurotroneKnownHarnessGap ? params.codexStatus : params.aurotroneStatus) === "pass" &&
     isRuntimeParityCellPassable(params.aurotrone) &&
     isRuntimeParityCellPassable(params.codex)
   ) {
-    const skippedRuntime = oKnownHarnessGap ? "aurotrone" : "codex";
+    const skippedRuntime = aurotroneKnownHarnessGap ? "aurotrone" : "codex";
     return {
       drift: "structural",
       driftDetails: `known harness gap in ${skippedRuntime} runtime; paired runtime passed`,
@@ -930,7 +930,7 @@ function classifyRuntimeParityCells(params: {
   }
 
   if (
-    params.oStatus !== "pass" ||
+    params.aurotroneStatus !== "pass" ||
     params.codexStatus !== "pass" ||
     !isRuntimeParityCellPassable(params.aurotrone) ||
     !isRuntimeParityCellPassable(params.codex)
@@ -938,13 +938,13 @@ function classifyRuntimeParityCells(params: {
     return {
       drift: "failure-mode",
       driftDetails:
-        params.oStatus === params.codexStatus
-          ? params.oStatus === "skip"
+        params.aurotroneStatus === params.codexStatus
+          ? params.aurotroneStatus === "skip"
             ? "both canonical runtime-pair cells skipped"
-            : params.oStatus === "fail"
+            : params.aurotroneStatus === "fail"
               ? "both canonical runtime-pair cells failed"
               : "at least one runtime failed"
-          : `runtime-pair cell status differs (${params.oStatus} vs ${params.codexStatus})`,
+          : `runtime-pair cell status differs (${params.aurotroneStatus} vs ${params.codexStatus})`,
     };
   }
 
@@ -1180,7 +1180,7 @@ export async function captureRuntimeParityCell(
     params.runtime === "codex" &&
     params.mockBaseUrl !== undefined &&
     (AUROTRONE_FALLBACK_SELECTION_RE.test(gatewayLogs ?? "") ||
-      hasForcedCodexOResponsesRecord(transcriptRecords));
+      hasForcedCodexAurotroneResponsesRecord(transcriptRecords));
   const terminalImageResultProven = hasProvenTerminalImageResult(params.scenarioResult);
   const usage = aggregateUsage(transcriptRecords);
   let cacheEvidenceComplete = !incompleteSelectedTranscript && sessions.length > 0;
@@ -1207,7 +1207,7 @@ export async function captureRuntimeParityCell(
         }
       } else if (
         message?.role === "custom" &&
-        message.customType === "o.context-compaction"
+        message.customType === "aurotrone.context-compaction"
       ) {
         const details = asOptionalRecord(message.details);
         if (
@@ -1232,7 +1232,7 @@ export async function captureRuntimeParityCell(
         cacheEvidenceComplete = false;
       }
       const mirrorIdentity = readNonEmptyString(
-        asOptionalRecord(message["__o"])?.mirrorIdentity,
+        asOptionalRecord(message["__aurotrone"])?.mirrorIdentity,
       );
       if (nativeCompactionTurnId !== undefined && !mirrorIdentity) {
         cacheEvidenceComplete = false;
@@ -1346,11 +1346,11 @@ export async function runRuntimeParityScenario(params: {
   const second = await params.runCell(secondRuntime);
   const [aurotrone, codex] = firstRuntime === "aurotrone" ? [first, second] : [second, first];
   const drift = classifyRuntimeParityCells({
-    aurotrone: o.cell,
+    aurotrone: aurotrone.cell,
     codex: codex.cell,
-    oStatus: o.status,
+    aurotroneStatus: aurotrone.status,
     codexStatus: codex.status,
-    oDetails: o.details,
+    aurotroneDetails: aurotrone.details,
     codexDetails: codex.details,
   });
   return {
@@ -1358,9 +1358,9 @@ export async function runRuntimeParityScenario(params: {
     runtimeParityUsage: resolveRuntimeParityUsagePolicy(params.runtimeParityUsage),
     cells: {
       aurotrone: {
-        ...o.cell,
-        status: o.status,
-        ...(o.details ? { details: o.details } : {}),
+        ...aurotrone.cell,
+        status: aurotrone.status,
+        ...(aurotrone.details ? { details: aurotrone.details } : {}),
       },
       codex: {
         ...codex.cell,

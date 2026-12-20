@@ -1,5 +1,5 @@
-import { SYSTEM_MARK } from "o/plugin-sdk/text-chunking";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { SYSTEM_MARK } from "aurotrone/plugin-sdk/text-chunking";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { ThreadBindingRecord } from "./thread-bindings.types.js";
 
 const THREAD_BINDING_PERSONA_MAX_CHARS = 80;

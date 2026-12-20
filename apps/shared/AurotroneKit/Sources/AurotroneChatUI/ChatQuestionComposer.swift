@@ -1,7 +1,7 @@
 #if os(iOS)
 import SwiftUI
 
-public struct OChatQuestionComposer: View {
+public struct AurotroneChatQuestionComposer: View {
     @Binding private var text: String
     private let placeholder: String
     private let canSend: Bool
@@ -74,7 +74,7 @@ public struct OChatQuestionComposer: View {
     }
 }
 
-public struct OChatWorkingLine: View {
+public struct AurotroneChatWorkingLine: View {
     private let showsPhrases: Bool
     @State private var seed = UUID().uuidString
     @State private var bucket = 0

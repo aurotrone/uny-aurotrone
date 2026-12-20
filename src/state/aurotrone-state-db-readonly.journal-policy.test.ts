@@ -5,18 +5,18 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { sqliteWorkerPreloadEnv } from "../infra/sqlite-worker-preload.test-support.js";
 import { recordBackupRunOutcome } from "./backup-run-records.js";
-import { executeExistingOStateRead } from "./o-state-db-readonly.js";
+import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     cleanup();
@@ -30,7 +30,7 @@ it.skipIf(process.platform === "win32")(
     const root = tempDirs.make("state-read-journal-policy-");
     const env = { AUROTRONE_STATE_DIR: root, AUROTRONE_TEST_FAST: "1" };
     const options = { env };
-    openOStateDatabase(options);
+    openAurotroneStateDatabase(options);
     await recordBackupRunOutcome({
       env,
       kind: "archive",
@@ -38,9 +38,9 @@ it.skipIf(process.platform === "win32")(
       status: "ok",
       createdAt: 1,
     });
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
-    const pathname = resolveOStateSqlitePath(env);
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
+    const pathname = resolveAurotroneStateSqlitePath(env);
     const seed = new DatabaseSync(pathname);
     try {
       seed.exec("PRAGMA journal_mode=WAL");
@@ -77,7 +77,7 @@ require("node:module").syncBuiltinESMExports();
 
     const reads = await Promise.all(
       Array.from({ length: 3 }, () =>
-        executeExistingOStateRead(options, { type: "backup.runs" }, { signal }),
+        executeExistingAurotroneStateRead(options, { type: "backup.runs" }, { signal }),
       ),
     );
     for (const read of reads) {

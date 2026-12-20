@@ -1,7 +1,7 @@
 import {
   createAccountPolicyInheritanceCases,
   validateTestChannelConfig,
-} from "o/plugin-sdk/channel-test-helpers";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
 import { describe, expect, it } from "vitest";
 import { GoogleChatConfigSchema } from "../config-api.js";
 import { resolveGoogleChatConfigAccessorAccount } from "./accounts.js";

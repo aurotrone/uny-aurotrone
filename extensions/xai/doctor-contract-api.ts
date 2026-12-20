@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { asObjectRecord } from "o/plugin-sdk/runtime-doctor-migrations";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { asObjectRecord } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import { isLegacyXaiBuiltinModel } from "./model-definitions.js";
 import { isXaiProviderId } from "./provider-id.js";
 
@@ -136,8 +136,8 @@ export const legacyConfigRules: LegacyConfigRule[] = [
   },
 ];
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: OConfig }): {
-  config: OConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
+  config: AurotroneConfig;
   changes: string[];
 } {
   let next = cfg;

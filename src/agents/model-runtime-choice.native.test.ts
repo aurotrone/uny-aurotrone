@@ -2,11 +2,11 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { applyModelRuntimeDirective } from "../auto-reply/reply/directive-handling.model-runtime.js";
 import { prepareModelSelectionRuntime } from "../auto-reply/reply/model-runtime-normalization.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   createClaudeCliBackends,
   testing as cliBackendsTesting,
@@ -57,7 +57,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 const request = { agentId: "main", provider: "fixture", model: "model" };
-const custom: OConfig = {
+const custom: AurotroneConfig = {
   plugins: { enabled: false },
   ...configFor("fixture", "https://custom.invalid/v1", { api: "openai-completions" }),
 };
@@ -65,7 +65,7 @@ const custom: OConfig = {
 it.each(["auto", "aurotrone"])(
   "preflights the %s turn runtime without borrowing a signed-in alternative",
   async (runtime) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       plugins: { enabled: true },
       agents: { defaults: { models: { "fixture/model": { agentRuntime: { id: runtime } } } } },
     };
@@ -138,7 +138,7 @@ it.each([
     source: "fixture",
     provider: { id: "fixture", label: "Fixture", auth: [], prepareDynamicModel },
   });
-  const cfg: OConfig = {};
+  const cfg: AurotroneConfig = {};
   published.owner = createModelRuntimeChoiceOwnerFixture(cfg, () => current, {
     pluginRegistry: registry,
     modelCatalog: { entries: [], routeVariants: [] },
@@ -179,7 +179,7 @@ it.each([
 it.each(["worker", "gateway", "optional", "account"] as const)(
   "admits an explicit keyless Aurotrone selection only for required worker inference (%s)",
   async (inference) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...custom,
       cloudWorkers: {
         ...(inference !== "optional" ? { requiredProfile: "node" } : {}),
@@ -226,7 +226,7 @@ it.each(["worker", "gateway", "optional", "account"] as const)(
 );
 
 it("keeps a saved keyless Aurotrone runtime for required worker inference", async () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     ...custom,
     cloudWorkers: {
       requiredProfile: "node",
@@ -265,7 +265,7 @@ it("keeps a saved keyless Aurotrone runtime for required worker inference", asyn
 it("validates a saved Aurotrone runtime against a model whose config declares another runtime", async () => {
   const cfg = {
     agents: { defaults: { models: { "fixture/model": { agentRuntime: { id: "native-test" } } } } },
-  } as OConfig;
+  } as AurotroneConfig;
   const entry: ModelCatalogEntry = { provider: "fixture", id: "model", name: "Model" };
   const owner = createModelRuntimeChoiceOwnerFixture(cfg, () => true, {
     pluginRegistry: harnessRegistry("native-test", {
@@ -316,7 +316,7 @@ it("keeps the configured Claude CLI runtime when switching models with saved set
     name: "Claude Sonnet",
     api: "anthropic-messages",
   };
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       defaults: {
         model: { primary: "anthropic/claude-opus-5" },
@@ -394,7 +394,7 @@ it("points a signed-out Claude CLI route at claude auth login", async () => {
     name: "Claude Fixture",
     reasoning: false,
   };
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { defaults: { models: { "anthropic/*": { agentRuntime: { id: "claude-cli" } } } } },
   };
   const owner = createModelRuntimeChoiceOwnerFixture(cfg, undefined, {
@@ -435,7 +435,7 @@ it.each([
       name: "Claude Fixture",
       api: "anthropic-messages",
     };
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: {
           model: {
@@ -508,7 +508,7 @@ it("retains the missing personal account privately but hides its locator in runt
     unavailableReason: "missing-auth",
     selectedProfileId: profileId,
   });
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "missing-personal-runtime", prepareProfileCatalog: true },
     async () => {
       bindPreparedModelRuntimeAuth(owner, { store: { version: 1, profiles: {} } });
@@ -569,7 +569,7 @@ it.each(["configured", "literal"] as const)(
       }
       return entry;
     });
-    const config: OConfig =
+    const config: AurotroneConfig =
       source === "configured"
         ? {
             agents: {
@@ -632,7 +632,7 @@ it.each(["configured", "literal"] as const)(
 it.each([true, false])(
   "selects an opt-in harness only when supported with a host default (%s)",
   async (supported) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...custom,
       plugins: { entries: { copilot: { enabled: true } } },
       agents: {
@@ -717,7 +717,7 @@ it.each(["implicit", "configured"] as const)(
       contextWindow: 65_536,
       nativeRuntime: "native-test",
     };
-    const cfg: OConfig =
+    const cfg: AurotroneConfig =
       routing === "configured"
         ? {
             agents: {
@@ -776,7 +776,7 @@ it.each([
 ])(
   "checks native alias chat=$chat with an opposite API twin=$apiTwin",
   async ({ chat, apiTwin }) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: {
           modelPolicy: { allow: ["fixture/*"] },
@@ -968,7 +968,7 @@ it.each([
 ])(
   "renews alias with ready=$ready chat=$chat sibling=$sibling",
   async ({ ready, chat, sibling, error }) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: {
           modelPolicy: { allow: ["fixture/model"] },

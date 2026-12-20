@@ -14,7 +14,7 @@ const MAIN_KEY = "agent:main:main";
 type Store = ReturnType<typeof loadLegacySessionStore>;
 let storePath: string;
 beforeEach(() => {
-  storePath = path.join(tempDirs.make("o-legacy-session-"), "sessions.json");
+  storePath = path.join(tempDirs.make("aurotrone-legacy-session-"), "sessions.json");
 });
 const writeStore = (value: unknown) => fs.writeFile(storePath, JSON.stringify(value));
 function mainStore<T extends object>(entry: T) {

@@ -2,7 +2,7 @@ import Foundation
 import os
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 enum TalkIncompleteReplyKind: CaseIterable, Sendable {
     case commentaryPhase, segment, signedCommentary, error, unresolvedToolCall
@@ -297,7 +297,7 @@ private actor TalkReplyWire {
             let unrelated = Self.message(id: "foreign", runID: "foreign-run", text: "Foreign reply")
             return #"""
             {"sessionKey":"\#(Self.sessionKey)","inputConsumptions":\#(receipt),"messages":[
-              {"role":"user","__o":{"id":"collected-user"},
+              {"role":"user","__aurotrone":{"id":"collected-user"},
                "content":[{"type":"text","text":"Collected input"}]},
               \#(answer),
               {"role":"user","content":[{"type":"text","text":"Unrelated next input"}]},
@@ -386,7 +386,7 @@ private actor TalkReplyWire {
         let blocks = content ?? #"[{"type":"text","text":"\#(text)"}]"#
         return #"""
         {"role":"assistant","timestamp":\#(timestamp),"content":\#(blocks),
-        "__o":{"id":"\#(id)","runId":"\#(runID)","truncated":\#(truncated)}}
+        "__aurotrone":{"id":"\#(id)","runId":"\#(runID)","truncated":\#(truncated)}}
         """#
     }
 
@@ -396,7 +396,7 @@ private actor TalkReplyWire {
             (#", "phase":"commentary""#, #"[{"type":"text","text":"Interim work"}]"#)
         case .segment:
             (
-                #", "oStreamFallback":{"source":"segment","runId":"synthetic-talk-run","itemId":"progress"}"#,
+                #", "aurotroneStreamFallback":{"source":"segment","runId":"synthetic-talk-run","itemId":"progress"}"#,
                 #"[{"type":"text","text":"Interim work"}]"#)
         case .signedCommentary:
             ("", #"[{"type":"text","text":"Interim work","textSignature":"{\"v\":1,\"phase\":\"commentary\"}"}]"#)
@@ -406,7 +406,7 @@ private actor TalkReplyWire {
             ("", #"[{"type":"text","text":"Interim work"},{"type":"toolCall","id":"call-1","name":"read"}]"#)
         }
         return #"""
-        {"role":"assistant","__o":{"id":"progress","runId":"\#(Self.runID)"}\#(fields),
+        {"role":"assistant","__aurotrone":{"id":"progress","runId":"\#(Self.runID)"}\#(fields),
          "content":\#(blocks)}
         """#
     }

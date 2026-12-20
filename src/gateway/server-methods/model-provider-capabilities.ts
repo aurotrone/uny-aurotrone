@@ -1,5 +1,5 @@
 import { resolveProviderIdForAuth } from "../../agents/provider-auth-aliases.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import {
   resolveManifestDeclaredProviderAuthChoices,
@@ -13,7 +13,7 @@ import {
 import type { ModelProviderCapability } from "./models-auth-status.types.js";
 
 export function resolveModelProviderCapabilities(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   metadataSnapshot: PluginMetadataSnapshot;
   workspaceDir: string;
 }): {

@@ -10,7 +10,7 @@ aurotrone gateway restart
 ```
 
 Set `VYDRA_API_KEY`, then configure an image, video, or speech model. See
-<https://docs.o.ai/providers/vydra> for capability details and examples.
+<https://docs.aurotrone.ai/providers/vydra> for capability details and examples.
 
 `veo3` accepts text-to-video requests. `kling` motion control requires exactly
 one remote HTTPS character image in `inputImages` and one distinct remote HTTPS

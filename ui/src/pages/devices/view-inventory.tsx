@@ -220,17 +220,17 @@ function backgroundStopRecovery(clientId: string | undefined) {
       return {
         instructions: t("devices.inventory.backgroundStopUpdateCli"),
         docsUrl:
-          "https://docs.o.ai/install/updating/automatic-updates#headless-node-updates",
+          "https://docs.aurotrone.ai/install/updating/automatic-updates#headless-node-updates",
       };
     case GATEWAY_CLIENT_IDS.MACOS_APP:
       return {
         instructions: t("devices.inventory.backgroundStopUpdateMac"),
-        docsUrl: "https://docs.o.ai/platforms/macos#updates",
+        docsUrl: "https://docs.aurotrone.ai/platforms/macos#updates",
       };
     default:
       return {
         instructions: t("devices.inventory.backgroundStopUpdateOther"),
-        docsUrl: "https://docs.o.ai/install/updating",
+        docsUrl: "https://docs.aurotrone.ai/install/updating",
       };
   }
 }
@@ -324,7 +324,7 @@ function InventoryEntry(props: {
     deviceDesktopEnvironment(props.devices, `node:${props.entry.id}`),
   );
   const rowConnected = () => props.entry.node?.connected ?? props.entry.connected;
-  const managedByOId = () => props.entry.device?.managedBy === "o-id";
+  const managedByAurotroneId = () => props.entry.device?.managedBy === "aurotrone-id";
   const warnings = createMemo(() => entryWarnings(props.entry, props.devices.gatewayVersion));
   const tokens = createMemo(() => props.entry.device?.tokens ?? []);
   const tokenRoles = createMemo(() => new Set(tokens().map((token) => token.role)));
@@ -379,17 +379,17 @@ function InventoryEntry(props: {
             : undefined
         }
         onRemove={
-          managedByOId()
+          managedByAurotroneId()
             ? undefined
             : () => props.devices.onInventoryRemove(toRemovalRequest(props.entry))
         }
       />
       <dl class="device-entry__facts">
-        <Show when={managedByOId()}>
-          <DeviceFact label={t("devices.inventory.oIdLabel")}>
-            {t("devices.inventory.oIdManaged")}{" "}
+        <Show when={managedByAurotroneId()}>
+          <DeviceFact label={t("devices.inventory.aurotroneIdLabel")}>
+            {t("devices.inventory.aurotroneIdManaged")}{" "}
             <a href={accessPageHref(props.devices.basePath)}>
-              {t("devices.inventory.oIdOpen")}
+              {t("devices.inventory.aurotroneIdOpen")}
             </a>
           </DeviceFact>
         </Show>
@@ -443,7 +443,7 @@ function InventoryEntry(props: {
                     device={{ id: props.entry.id, name: props.entry.name }}
                     tokenSummary={token()}
                     devices={props.devices}
-                    revocable={!managedByOId()}
+                    revocable={!managedByAurotroneId()}
                   />
                 )}
               </For>

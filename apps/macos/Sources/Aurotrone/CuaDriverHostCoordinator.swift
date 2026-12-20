@@ -1,12 +1,12 @@
 import AppKit
 import Darwin
 import Foundation
-import OIPC
+import AurotroneIPC
 import OSLog
 
 extension Notification.Name {
-    static let oCuaDriverAvailabilityChanged = Notification.Name(
-        "o.cua-driver.availability-changed")
+    static let aurotroneCuaDriverAvailabilityChanged = Notification.Name(
+        "aurotrone.cua-driver.availability-changed")
 }
 
 struct CuaDriverProcessLaunch: Sendable {
@@ -40,7 +40,7 @@ enum CuaDriverHostError: LocalizedError {
     }
 }
 
-/// Owns the embedded CUA daemon as a direct O.app child so macOS TCC
+/// Owns the embedded CUA daemon as a direct Aurotrone.app child so macOS TCC
 /// attributes Accessibility and Screen Recording checks to this signed app.
 @MainActor
 final class CuaDriverHostCoordinator {
@@ -128,7 +128,7 @@ final class CuaDriverHostCoordinator {
         self.beforeDaemonStop = beforeDaemonStop
 
         guard observeNotifications else { return }
-        for name in [Notification.Name.oPermissionsChanged, NSApplication.didBecomeActiveNotification] {
+        for name in [Notification.Name.aurotronePermissionsChanged, NSApplication.didBecomeActiveNotification] {
             notificationCenter.addObserver(
                 self, selector: #selector(self.permissionsMayHaveChanged), name: name, object: nil)
         }
@@ -335,7 +335,7 @@ final class CuaDriverHostCoordinator {
     private func setReadyEndpoint(_ endpoint: CuaDriverWorkerEndpoint?) {
         guard self.readyEndpoint != endpoint else { return }
         self.readyEndpoint = endpoint
-        self.notificationCenter.post(name: .oCuaDriverAvailabilityChanged, object: nil)
+        self.notificationCenter.post(name: .aurotroneCuaDriverAvailabilityChanged, object: nil)
     }
 
     @objc private nonisolated func permissionsMayHaveChanged(_: Notification) {
@@ -454,9 +454,9 @@ final class CuaDriverHostCoordinator {
     }
 
     static func createSocketDirectory(in applicationSupportURL: URL) throws -> CuaDriverSocketDirectory {
-        let AurotroneRoot = applicationSupportURL.appendingPathComponent("Aurotrone", isDirectory: true)
-        let root = AurotroneRoot.appendingPathComponent("cua", isDirectory: true)
-        for directory in [applicationSupportURL, AurotroneRoot, root] {
+        let openAuroRoot = applicationSupportURL.appendingPathComponent("Aurotrone", isDirectory: true)
+        let root = openAuroRoot.appendingPathComponent("cua", isDirectory: true)
+        for directory in [applicationSupportURL, openAuroRoot, root] {
             var status = stat()
             if lstat(directory.path, &status) != 0 {
                 guard errno == ENOENT, Darwin.mkdir(directory.path, 0o700) == 0 else {

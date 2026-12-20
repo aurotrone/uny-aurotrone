@@ -4,14 +4,14 @@ import {
   decodeKit,
   deriveRootSigner,
   formatEd25519PublicKey,
-} from "../../../../packages/o-id-protocol/src/index.ts";
-import { createOIdCeremony } from "../../lib/o-id/link.ts";
+} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
+import { createAurotroneIdCeremony } from "../../lib/aurotrone-id/link.ts";
 import { cleanupSolid, mountSolid } from "../../test-helpers/mount-solid.ts";
 import { RecoveryKitForm } from "./recovery-kit-form.tsx";
 import { RecoveryKitPanel } from "./recovery-kit-panel.tsx";
 
 async function mountKit(accountEmail: string | null = "owner@example.test") {
-  const ceremony = createOIdCeremony();
+  const ceremony = createAurotroneIdCeremony();
   const kit = await ceremony.createKit();
   ceremony.discard();
   const details = {
@@ -54,8 +54,8 @@ afterEach(cleanupSolid);
 describe("native recovery kit form", () => {
   it("uses native credential semantics and the exact importable code, not the export document", async () => {
     const view = await mountKit();
-    expect(view.form.id).toBe("o-recovery-kit");
-    expect(view.form.name).toBe("o-recovery-kit");
+    expect(view.form.id).toBe("aurotrone-recovery-kit");
+    expect(view.form.name).toBe("aurotrone-recovery-kit");
     expect(view.username.name).toBe("username");
     expect(view.username.value).toBe("owner@example.test");
     expect(view.username.readOnly).toBe(true);

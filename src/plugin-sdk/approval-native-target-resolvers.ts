@@ -13,7 +13,7 @@ import type {
   NativeApprovalTarget,
 } from "./approval-native-helpers.types.js";
 import { channelRouteTargetsMatchExact } from "./channel-route.js";
-import type { OConfig } from "./config-contracts.js";
+import type { AurotroneConfig } from "./config-contracts.js";
 
 export function nativeApprovalTargetsMatch(params: {
   channel?: string | null;
@@ -135,7 +135,7 @@ export function createChannelApproverDmTargetResolver<
 >(params: {
   shouldHandleRequest?: (params: ApprovalResolverParams) => boolean;
   resolveApprovers: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
   }) => readonly TApprover[];
   mapApprover: (approver: TApprover, params: ApprovalResolverParams) => TTarget | null | undefined;
@@ -233,7 +233,7 @@ export function createChannelApproverDmTargetResolverAsync<
 >(params: {
   shouldHandleRequest?: (params: ApprovalResolverParams) => boolean | Promise<boolean>;
   resolveApprovers: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
   }) => readonly TApprover[];
   mapApprover: (approver: TApprover, params: ApprovalResolverParams) => TTarget | null | undefined;

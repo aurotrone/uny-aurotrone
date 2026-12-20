@@ -79,7 +79,7 @@ it.each([
       mockProcessPlatform("darwin");
       const home = path.join(directory, "home");
       const customLabel = "customLabel" in scenario;
-      const label = customLabel ? "org.example.shared-proof" : "ai.o.shared-proof";
+      const label = customLabel ? "org.example.shared-proof" : "ai.aurotrone.shared-proof";
       const locations = {
         local: {
           root: path.join(directory, "local-install"),
@@ -175,7 +175,7 @@ it.each([
       vi.spyOn(fs, "readFile").mockImplementation((file, options) =>
         readFile(file === systemPlist ? systemFixturePlist : file, options),
       );
-      vi.spyOn(inventory, "listManagedOGatewayServices").mockResolvedValue({
+      vi.spyOn(inventory, "listManagedAurotroneGatewayServices").mockResolvedValue({
         services: [
           {
             platform: "darwin",
@@ -389,7 +389,7 @@ it.each([false, true])(
       detail: "unit: /synthetic/custom-sibling.service",
       sourcePath: "/synthetic/custom-sibling.service",
     };
-    vi.spyOn(inventory, "listManagedOGatewayServices").mockResolvedValue({
+    vi.spyOn(inventory, "listManagedAurotroneGatewayServices").mockResolvedValue({
       services: [sibling, sibling],
       errors: [],
     });

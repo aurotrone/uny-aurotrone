@@ -15,7 +15,7 @@ vi.mock("../channels/plugins/config-schema.js", () => {
 installGeneratedPluginTempRootCleanup();
 
 it("validates a bundled plugin's JSON schema without loading channel policy schemas", () => {
-  const pluginDir = createGeneratedPluginTempRoot("o-channel-metadata-");
+  const pluginDir = createGeneratedPluginTempRoot("aurotrone-channel-metadata-");
   const schema = {
     type: "object",
     properties: { enabled: { type: "boolean", default: true } },

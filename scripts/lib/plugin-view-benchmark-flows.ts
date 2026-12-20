@@ -14,9 +14,9 @@ type MeasureStep = (
 const WHATSAPP_WAITING_FOR_SCAN = "Waiting for a scan. The code refreshes on its own.";
 
 async function scanWhatsAppCode(page: Page) {
-  await page.waitForFunction(() => Reflect.has(globalThis, "__oBenchWhatsAppScan"));
+  await page.waitForFunction(() => Reflect.has(globalThis, "__aurotroneBenchWhatsAppScan"));
   await page.evaluate(() => {
-    const scan = Reflect.get(globalThis, "__oBenchWhatsAppScan");
+    const scan = Reflect.get(globalThis, "__aurotroneBenchWhatsAppScan");
     if (typeof scan === "function") {
       scan();
     }

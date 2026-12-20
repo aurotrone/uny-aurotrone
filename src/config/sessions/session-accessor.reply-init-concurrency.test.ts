@@ -62,7 +62,7 @@ const WORKER_BOOT_TIMEOUT_MS = 30_000;
 const SCENARIO_TIMEOUT_MS = 10_000;
 const SESSION_KEY = "agent:main:main";
 const AGENT_ID = "main";
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-reply-init-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-reply-init-");
 let concurrencyWorker: ReturnType<typeof spawn> | undefined;
 let nextRequestId = 0;
 

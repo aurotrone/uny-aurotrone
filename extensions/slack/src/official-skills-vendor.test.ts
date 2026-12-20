@@ -33,7 +33,7 @@ describe("official Slack skill vendor", () => {
 
   it("publishes only the Slack conversation and Block Kit skills", () => {
     const manifest = JSON.parse(
-      fs.readFileSync(path.join(pluginRoot, "o.plugin.json"), "utf8"),
+      fs.readFileSync(path.join(pluginRoot, "aurotrone.plugin.json"), "utf8"),
     ) as { skills?: string[] };
     const published = listPublishedSkills();
 

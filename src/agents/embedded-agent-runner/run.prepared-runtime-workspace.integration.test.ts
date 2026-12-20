@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { Context } from "o/plugin-sdk/llm";
+import type { Context } from "aurotrone/plugin-sdk/llm";
 import { expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   resetPluginLoaderTestStateForTest,
@@ -12,7 +12,7 @@ import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadat
 import { createColdPluginFixture } from "../../plugins/test-helpers/cold-plugin-fixtures.js";
 import { extractTextFromChatContent } from "../../shared/chat-content.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../prepared-model-runtime.test-support.js";
 import type { StreamFn } from "../runtime/index.js";
@@ -27,7 +27,7 @@ const siblingPluginId = "registration-rollback";
 const sessionId = "prepared-runtime-workspace";
 
 it("admits real prepared turns after registration rollback", async () => {
-  await withOTestState({ label: "prepared-workspace-turns" }, async (state) => {
+  await withAurotroneTestState({ label: "prepared-workspace-turns" }, async (state) => {
     const bundled = state.path("bundled");
     await fs.mkdir(bundled);
     const registrations: string[] = [];
@@ -91,7 +91,7 @@ module.exports = { id: ${JSON.stringify(pluginId)}, register(api) {
 `,
         );
       }
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: {
           entries: { main: { agentDir: state.agentDir(), workspace: state.workspaceDir } },
           defaults: { workspace: state.workspaceDir, model: "anthropic/claude-opus-5" },
@@ -154,7 +154,7 @@ module.exports = { id: ${JSON.stringify(pluginId)}, register(api) {
                     agentId: "main",
                     sessionId,
                     sessionKey: `agent:main:${sessionId}`,
-                    storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+                    storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
                   },
                   provider: "anthropic",
                   model: "claude-opus-5",

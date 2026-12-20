@@ -98,7 +98,7 @@ it.each(["before", "after"] as const)(
       expect(startup).toEqual({ selected: id, rendered: id, catalogReads: 1 });
     } finally {
       theme.dispose();
-      document.getElementById("o-custom-theme")?.remove();
+      document.getElementById("aurotrone-custom-theme")?.remove();
       document.documentElement.removeAttribute("style");
     }
   },

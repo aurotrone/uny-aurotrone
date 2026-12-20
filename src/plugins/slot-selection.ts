@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveSelectedContextEnginePluginId,
   type ContextEngineOwnerMetadata,
@@ -11,13 +11,13 @@ import {
 import { applyExclusiveSlotSelection } from "./slots.js";
 
 export async function applySlotSelectionForPlugin(
-  config: OConfig,
+  config: AurotroneConfig,
   pluginId: string,
   preparedMetadata?: PluginMetadataSnapshot,
   beforeRuntimeInspection?: () => void,
   warn?: (message: string) => void,
   ownershipRecords?: readonly ContextEngineOwnerMetadata[],
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   const metadataSnapshot =
     preparedMetadata ??
     loadPluginMetadataSnapshot({

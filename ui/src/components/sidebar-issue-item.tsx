@@ -290,11 +290,11 @@ export function SidebarIssueItem(props: {
     }
     return action.kind === "askCustodian"
       ? action.alert.facts.filter((fact) => fact !== props.item.label)
-      : action.kind === "AurotroneIdBrowserApproval"
+      : action.kind === "openAuroIdBrowserApproval"
         ? props.item.detail.split("\n")
-        : action.kind === "AurotroneIdRecovery"
+        : action.kind === "openAuroIdRecovery"
           ? [props.item.detail]
-          : action.kind === "AurotroneIdStandby"
+          : action.kind === "openAuroIdStandby"
             ? props.item.detail.split("\n")
             : [];
   });
@@ -328,7 +328,7 @@ export function SidebarIssueItem(props: {
             ) : null}
             <Show
               when={
-                props.item.action.kind !== "AurotroneIdStandby" &&
+                props.item.action.kind !== "openAuroIdStandby" &&
                 (props.item.action.kind !== "gatewayHealth" || props.item.action.canAsk)
               }
             >
@@ -354,8 +354,8 @@ export function SidebarIssueItem(props: {
                   ]}
                   onClick={() => props.handlers.onOpen(props.item)}
                 >
-                  {props.item.action.kind === "AurotroneIdRecovery" ||
-                  props.item.action.kind === "AurotroneIdBrowserApproval"
+                  {props.item.action.kind === "openAuroIdRecovery" ||
+                  props.item.action.kind === "openAuroIdBrowserApproval"
                     ? props.item.action.label
                     : props.item.action.kind === "gatewayHealth"
                       ? t("attention.gatewayHealth.investigate")

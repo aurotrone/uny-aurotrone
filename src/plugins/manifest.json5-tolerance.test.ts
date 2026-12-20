@@ -30,7 +30,7 @@ function load(
     fs.writeFileSync(path.join(root, "index.js"), "throw new Error('runtime must stay cold');");
   }
   fs.writeFileSync(
-    path.join(root, "o.plugin.json"),
+    path.join(root, "aurotrone.plugin.json"),
     typeof content === "string"
       ? content
       : JSON.stringify({ id: "test-plugin", configSchema: { type: "object" }, ...content }),
@@ -54,9 +54,9 @@ describe("loadPluginManifest JSON5 tolerance", () => {
   it.each([undefined, false, true, "true", null, 1, {}])(
     "validates the generation overlap declaration: %j",
     (generationOverlap) => {
-      const dir = roots.make("o-manifest-overlap-");
+      const dir = roots.make("aurotrone-manifest-overlap-");
       fs.writeFileSync(
-        path.join(dir, "o.plugin.json"),
+        path.join(dir, "aurotrone.plugin.json"),
         JSON.stringify({ id: "generation-plugin", configSchema: {}, generationOverlap }),
       );
       const result = loadPluginManifest(dir, false);
@@ -102,9 +102,9 @@ describe("loadPluginManifest JSON5 tolerance", () => {
     { ids: "canonical-engine", kind: "context-engine" },
     { ids: ["canonical-engine"], kind: "memory" },
   ])("validates manifest engine ownership: $ids / $kind", ({ ids, kind, expected }) => {
-    const dir = roots.make("o-manifest-json5-");
+    const dir = roots.make("aurotrone-manifest-json5-");
     fs.writeFileSync(
-      path.join(dir, "o.plugin.json"),
+      path.join(dir, "aurotrone.plugin.json"),
       JSON.stringify({ id: "vendor-plugin", kind, contextEngineIds: ids, configSchema: {} }),
       "utf-8",
     );

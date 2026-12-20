@@ -80,7 +80,7 @@ describe("presence wire size", () => {
         host: `operator-workstation-${index}`,
         platform: "macos 26.0",
         version: "2026.10.17",
-        clientId: "o-control-ui",
+        clientId: "aurotrone-control-ui",
         mode: "webchat",
         reason: "connect",
         roles: ["operator"],

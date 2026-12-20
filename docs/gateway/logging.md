@@ -23,26 +23,26 @@ directory's `logs/` directory. The date uses the Gateway host's local timezone.
 
 | Profile       | Default path                                                   |
 | ------------- | -------------------------------------------------------------- |
-| Default       | `~/.aurotrone/logs/o-YYYY-MM-DD.log`                     |
-| Named profile | `~/.aurotrone-<profile>/logs/o-<profile>-YYYY-MM-DD.log` |
+| Default       | `~/.aurotrone/logs/aurotrone-YYYY-MM-DD.log`                     |
+| Named profile | `~/.aurotrone-<profile>/logs/aurotrone-<profile>-YYYY-MM-DD.log` |
 
-- The `--dev` shorthand writes `o-dev-YYYY-MM-DD.log`.
+- The `--dev` shorthand writes `aurotrone-dev-YYYY-MM-DD.log`.
 - `AUROTRONE_STATE_DIR` relocates both state and default logs.
 - The profile segment in the filename is lowercase letters, numbers, and dashes.
   Case, underscores, and literal dashes use a reversible dash escape, so distinct
   profiles never share a file. Very long values get a bounded hash suffix.
 - When `logs/` is unsafe or unwritable (wrong owner, world-writable, a symlink),
-  and always on Windows, Aurotrone uses `tmp/o-<uid>` under the same state
-  directory (`tmp/o` without a numeric user ID). It never writes to another
+  and always on Windows, Aurotrone uses `tmp/aurotrone-<uid>` under the same state
+  directory (`tmp/aurotrone` without a numeric user ID). It never writes to another
   Gateway's logs.
 - Dated log files are pruned after 24 hours.
 - A file rotates when the next write would exceed `logging.maxFileBytes`
   (default 100 MB). Aurotrone keeps up to five numbered archives (`.1` through
-  `.5`, such as `o-YYYY-MM-DD.1.log`) and continues in a fresh active file.
+  `.5`, such as `aurotrone-YYYY-MM-DD.1.log`) and continues in a fresh active file.
 - An explicit `logging.file` overrides all of these defaults. Distinct Gateways
   must use distinct `logging.file` paths.
 
-After upgrading from the host-wide `/tmp/o/` default, run `aurotrone logs`
+After upgrading from the host-wide `/tmp/aurotrone/` default, run `aurotrone logs`
 to discover the active path, and point external file collectors at the selected
 state directory. Existing old files are not moved or imported. The macOS `scripts/aurolog.sh`
 utility reads unified logs, not these JSONL files.
@@ -137,7 +137,7 @@ All logging configuration lives under `logging` in `~/.aurotrone/aurotrone.json`
 {
   "logging": {
     "level": "info",
-    "file": "/path/to/o.log",
+    "file": "/path/to/aurotrone.log",
     "consoleLevel": "info",
     "consoleStyle": "pretty",
     "redactPatterns": ["sk-.*"]

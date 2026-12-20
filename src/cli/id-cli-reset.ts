@@ -6,7 +6,7 @@ import {
   type ResetImpact,
   type ResetReplies,
   type ResetStatus,
-} from "../shared/o-id-reset.js";
+} from "../shared/aurotrone-id-reset.js";
 import { throwExpectedCliError } from "./expected-cli-error.js";
 import { callGatewayFromCliWithTransport, type GatewayRpcOpts } from "./gateway-rpc.js";
 import { promptText } from "./prompt.js";
@@ -61,7 +61,7 @@ export async function runReset(opts: ResetOpts) {
   const signal = getAsyncWorkSignal();
   const request = <A extends keyof ResetReplies>(action: A) =>
     callGatewayFromCliWithTransport<ResetReplies[A]>(
-      "oId.reset",
+      "aurotroneId.reset",
       opts,
       { action },
       { scopes: ["operator.admin"], progress: false, signal },

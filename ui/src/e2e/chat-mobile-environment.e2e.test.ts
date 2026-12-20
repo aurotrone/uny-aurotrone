@@ -165,7 +165,7 @@ suite.define(() => {
         const destination = picker.getByRole("radio", { name: /^Spare Mac/ });
         await destination.click();
         expect(await destination.getAttribute("aria-checked")).toBe("true");
-        expect(await page.locator("o-modal-dialog[open]").count()).toBe(0);
+        expect(await page.locator("aurotrone-modal-dialog[open]").count()).toBe(0);
         const header = host.locator(".chat-mobile-host__header");
         const expand = header.getByRole("button", { name: "Expand Side panel", exact: true });
         expect(await expand.count()).toBe(1);

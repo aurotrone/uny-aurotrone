@@ -3,8 +3,8 @@ import type {
   DiagnosticEventMetadata,
   DiagnosticEventPayload,
   DiagnosticTraceContext,
-} from "o/plugin-sdk/diagnostic-runtime";
-import { normalizeDiagnosticTraceContext } from "o/plugin-sdk/diagnostic-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { normalizeDiagnosticTraceContext } from "aurotrone/plugin-sdk/diagnostic-runtime";
 
 function traceFlagsToOtel(traceFlags: string | undefined): TraceFlags {
   const parsed = Number.parseInt(traceFlags ?? "00", 16);

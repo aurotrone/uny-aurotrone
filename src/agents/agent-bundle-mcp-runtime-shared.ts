@@ -1,6 +1,6 @@
 import type { Client, Transport, McpSubscription } from "@modelcontextprotocol/client";
 import type { SessionToolOverrides } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import type { McpToolCatalog, McpToolCatalogDiagnostic } from "./agent-bundle-mcp-catalog.types.js";
 import type {
@@ -16,7 +16,7 @@ import { McpStartupBackoffError } from "./mcp-startup-backoff.js";
 import type { McpToolCatalogMetadata } from "./mcp-tool-metadata.js";
 import type { createNativeMcpClientBridge } from "./native-mcp-runtime-client.js";
 
-export const SESSION_MCP_RUNTIME_MANAGER_KEY = Symbol.for("o.sessionMcpRuntimeManager");
+export const SESSION_MCP_RUNTIME_MANAGER_KEY = Symbol.for("aurotrone.sessionMcpRuntimeManager");
 export const SESSION_MCP_RUNTIME_SWEEP_INTERVAL_MS = 60 * 1000;
 export const SESSION_MCP_MAX_LIVE_RUNTIMES = 256;
 
@@ -82,7 +82,7 @@ export class SessionMcpRuntimeCapacityError extends Error {
   }
 }
 
-export function resolveSessionMcpRuntimeIdleTtlMs(cfg?: OConfig): number {
+export function resolveSessionMcpRuntimeIdleTtlMs(cfg?: AurotroneConfig): number {
   return Math.floor(cfg?.mcp?.sessionIdleTtlMs ?? 0);
 }
 
@@ -124,7 +124,7 @@ export type CreateSessionMcpRuntime = (params: {
   agentId?: string;
   workspaceDir: string;
   agentDir?: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   manifestRegistry?: Pick<PluginManifestRegistry, "plugins">;
   includeServerNames?: ReadonlySet<string>;
   excludeServerNames?: ReadonlySet<string>;

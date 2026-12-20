@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { clearBundledDiscoveryModeMemo } from "./bundled-discovery-state.js";
 import { resolvePluginDocumentExtractors } from "./document-extractors.runtime.js";
 import { createPluginCache, withPluginCache } from "./plugin-cache.js";
@@ -19,7 +19,7 @@ const dirs = useAutoCleanupTempDirTracker((cleanup) =>
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     clearBundledDiscoveryModeMemo();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -34,7 +34,7 @@ const artifacts = [
 ] as const;
 
 function environment(marker: string) {
-  const root = dirs.make("o-public-artifact-env-");
+  const root = dirs.make("aurotrone-public-artifact-env-");
   const bundledDir = path.join(root, "bundled");
   const pluginDir = path.join(bundledDir, PLUGIN_ID);
   const workspaceDir = path.join(root, "workspace");
@@ -53,7 +53,7 @@ function environment(marker: string) {
     },
   };
   writeArtifacts(pluginDir, {
-    "o.plugin.json": manifest,
+    "aurotrone.plugin.json": manifest,
     "package.json": { type: "commonjs", aurotrone: { extensions: ["./index.js"] } },
     "index.js":
       "throw new Error('Public artifact resolution must not activate the runtime entry');\n",

@@ -19,12 +19,12 @@ describe("resolveEffectiveHomeDir", () => {
     {
       name: "prefers AUROTRONE_HOME over HOME and USERPROFILE",
       env: {
-        AUROTRONE_HOME: " /srv/o-home ",
+        AUROTRONE_HOME: " /srv/aurotrone-home ",
         HOME: "/home/other",
         USERPROFILE: "C:/Users/other",
       } as NodeJS.ProcessEnv,
       homedir: () => "/fallback",
-      expected: "/srv/o-home",
+      expected: "/srv/aurotrone-home",
     },
     {
       name: "falls back to HOME",
@@ -178,7 +178,7 @@ describe("resolveOsHomeDir", () => {
     expect(
       resolveOsHomeDir(
         {
-          AUROTRONE_HOME: "/srv/o-home",
+          AUROTRONE_HOME: "/srv/aurotrone-home",
           HOME: "/home/alice",
           USERPROFILE: "C:/Users/alice",
         } as NodeJS.ProcessEnv,
@@ -194,15 +194,15 @@ describe("expandHomePrefix", () => {
       name: "expands ~/ using effective home",
       input: "~/x",
       opts: {
-        env: { AUROTRONE_HOME: "/srv/o-home" } as NodeJS.ProcessEnv,
+        env: { AUROTRONE_HOME: "/srv/aurotrone-home" } as NodeJS.ProcessEnv,
       },
-      expected: `${path.resolve("/srv/o-home")}/x`,
+      expected: `${path.resolve("/srv/aurotrone-home")}/x`,
     },
     {
       name: "expands exact ~ using explicit home",
       input: "~",
-      opts: { home: " /srv/o-home " },
-      expected: "/srv/o-home",
+      opts: { home: " /srv/aurotrone-home " },
+      expected: "/srv/aurotrone-home",
     },
     {
       name: "expands ~\\\\ using resolved env home",
@@ -249,9 +249,9 @@ describe("resolveHomeRelativePath", () => {
       name: "expands tilde paths using the resolved home directory",
       input: "~/docs",
       opts: {
-        env: { AUROTRONE_HOME: "/srv/o-home" } as NodeJS.ProcessEnv,
+        env: { AUROTRONE_HOME: "/srv/aurotrone-home" } as NodeJS.ProcessEnv,
       },
-      expected: path.resolve("/srv/o-home/docs"),
+      expected: path.resolve("/srv/aurotrone-home/docs"),
     },
     {
       name: "falls back to cwd when tilde paths have no home source",
@@ -281,7 +281,7 @@ describe("resolveOsHomeRelativePath", () => {
     expect(
       resolveOsHomeRelativePath("~/docs", {
         env: {
-          AUROTRONE_HOME: "/srv/o-home",
+          AUROTRONE_HOME: "/srv/aurotrone-home",
           HOME: "/home/alice",
         } as NodeJS.ProcessEnv,
       }),

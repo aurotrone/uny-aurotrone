@@ -6,13 +6,13 @@ import {
   notifyPreparedModelRuntimePublication,
   registerPreparedModelRuntimePublicationListener,
 } from "../agents/prepared-model-runtime.publication-events.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   getSessionCostUsageUpdatedAt,
   publishSessionCostUsageUpdated,
 } from "../infra/session-cost-usage-events.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { emitOAgentDatabaseRegistryChange } from "../state/o-agent-db-registry-listing.js";
+import { emitAurotroneAgentDatabaseRegistryChange } from "../state/aurotrone-agent-db-registry-listing.js";
 import { publishOperatorRoleConfigChange } from "./operator-role-policy.js";
 import { createPreparedReadHandler } from "./server-methods/prepared-read.js";
 import type {
@@ -65,7 +65,7 @@ const { createGatewayChatMetadataLifecycle } = await import("./server-chat-metad
 const { ChatMetadataSnapshotUnavailableError } =
   await import("./server-methods/chat-metadata-facts.js");
 
-const config = {} as OConfig;
+const config = {} as AurotroneConfig;
 const context = {} as GatewayRequestContext;
 const sidecarOwners = new Set<ReturnType<typeof createGatewaySidecarStopOwner>>();
 
@@ -254,7 +254,7 @@ it("coalesces usage batches by agent without delaying failures or extending the 
 
 it("retires model choices at its config commit before pending metadata settles", async () => {
   const broadcast = vi.fn();
-  let committedConfig: OConfig = { agents: { entries: { main: {} } } };
+  let committedConfig: AurotroneConfig = { agents: { entries: { main: {} } } };
   const ownedContext = {
     ...context,
     broadcast,
@@ -307,12 +307,12 @@ it("rebuilds only changed agents' selection policies at a config commit", async 
   const entries = Object.fromEntries(
     Array.from({ length: 466 }, (_, index) => [`agent-${index}`, {}]),
   );
-  let committedConfig: OConfig = { agents: { entries } };
+  let committedConfig: AurotroneConfig = { agents: { entries } };
   const { requestContext } = await attachLifecycle({
     broadcast,
     getCommittedRuntimeConfig: () => committedConfig,
   });
-  const commit = (next: OConfig) => {
+  const commit = (next: AurotroneConfig) => {
     committedConfig = next;
     createModelVisibilityPolicy.mockClear();
     publishOperatorRoleConfigChange(requestContext);
@@ -342,7 +342,7 @@ describe("gateway chat metadata lifecycle", () => {
   it("refreshes metadata on agent admission, not on database registration", async () => {
     await attachLifecycle();
     mocks.refresh.mockClear();
-    emitOAgentDatabaseRegistryChange("main");
+    emitAurotroneAgentDatabaseRegistryChange("main");
     expect(mocks.refresh).not.toHaveBeenCalled();
     sessionChanges.emit({ all: true, scope: { agentId: "main", topology: true } });
     expect(mocks.refresh).toHaveBeenCalledOnce();

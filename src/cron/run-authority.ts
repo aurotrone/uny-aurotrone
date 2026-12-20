@@ -1,5 +1,5 @@
 import type { AdmittedRunContext } from "../agents/admitted-run-context.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveCronAgentSessionKey } from "./isolated-agent/session-key.js";
 import type { CronStoredJob } from "./types.js";
 
@@ -29,7 +29,7 @@ export function resolveCronRunAdmissionSource(
 }
 
 export function resolveCronSessionWorkspaceOwnershipError(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   ownerSessionKey: string | undefined;

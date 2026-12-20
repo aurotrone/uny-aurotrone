@@ -1,7 +1,7 @@
 import Foundation
 import SQLite3
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 struct NativeStateBootstrapTests {
     @Test
@@ -9,7 +9,7 @@ struct NativeStateBootstrapTests {
         let tempDir = URL(fileURLWithPath: ProcessInfo.processInfo.environment["TMPDIR"] ?? NSTemporaryDirectory())
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
         defer { try? FileManager.default.removeItem(at: tempDir) }
-        let databaseURL = tempDir.appendingPathComponent("o.sqlite", isDirectory: false)
+        let databaseURL = tempDir.appendingPathComponent("aurotrone.sqlite", isDirectory: false)
         try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
         try Self.execute(databaseURL, """
         CREATE TABLE macos_port_guardian_records (

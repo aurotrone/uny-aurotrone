@@ -8,9 +8,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { DiagnosticEventPayload } from "../infra/diagnostic-events.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import type { validatePackagePluginInstallSource } from "./install-installed-package.js";
 import {
   requestDeferredPluginInstall,
@@ -264,7 +264,7 @@ describe("parseGitPluginSpec", () => {
 });
 
 describe("installPluginFromGitSpec", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   const trackedTempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   beforeEach(async () => {
@@ -274,7 +274,7 @@ describe("installPluginFromGitSpec", () => {
     scanAndLinkInstalledPackageMock.mockResolvedValue(null);
     preflightPluginGitInstallPolicyMock.mockReset();
     preflightPluginGitInstallPolicyMock.mockResolvedValue(null);
-    state = await createOTestState({ label: "git-install" });
+    state = await createAurotroneTestState({ label: "git-install" });
     vi.stubEnv("NPM_CONFIG_GLOBALCONFIG", await state.writeText("global-npmrc", ""));
   });
 
@@ -356,7 +356,7 @@ describe("installPluginFromGitSpec", () => {
   );
 
   it("does not emit git install success when committing the managed repo fails", async () => {
-    const gitRoot = trackedTempDirs.make("o-git-install-fail-");
+    const gitRoot = trackedTempDirs.make("aurotrone-git-install-fail-");
     const gitDir = path.join(gitRoot, "not-a-directory");
     await fs.writeFile(gitDir, "file blocks nested managed repo creation", "utf8");
     mockPreparedInstall({ "package.json": "{}" });
@@ -454,7 +454,7 @@ describe("installPluginFromGitSpec", () => {
   it.each(["git:github.com/acme/demo", "git:https://token@github.com/acme/demo.git"])(
     "uses credential-free same-filesystem staging for %s (#99885)",
     async (spec) => {
-      const gitDir = trackedTempDirs.make("o-git-install-stage-");
+      const gitDir = trackedTempDirs.make("aurotrone-git-install-stage-");
       mockPreparedInstall();
       const result = await install({ spec, gitDir });
       expectSuccess(result);
@@ -472,7 +472,7 @@ describe("installPluginFromGitSpec", () => {
   );
 
   it("reviews the final prepared artifact before publishing a deferred git install", async () => {
-    const gitDir = trackedTempDirs.make("o-git-consent-stage-");
+    const gitDir = trackedTempDirs.make("aurotrone-git-consent-stage-");
     mockPreparedInstall({ "index.js": "reviewed capabilities" }, null);
     let reviewedArtifactDir: string | undefined;
 
@@ -496,7 +496,7 @@ describe("installPluginFromGitSpec", () => {
   });
 
   it("preserves a deferred git consent rejection without publishing its staged artifact", async () => {
-    const gitDir = trackedTempDirs.make("o-git-consent-rejection-");
+    const gitDir = trackedTempDirs.make("aurotrone-git-consent-rejection-");
     mockPreparedInstall({}, null);
     const consentRejection = new Error("plugin capabilities require review");
 
@@ -515,7 +515,7 @@ describe("installPluginFromGitSpec", () => {
   });
 
   it("keeps dry-run clone staging out of managed state", async () => {
-    const caseDir = trackedTempDirs.make("o-git-dry-run-stage-");
+    const caseDir = trackedTempDirs.make("aurotrone-git-dry-run-stage-");
     const gitDir = path.join(caseDir, "git");
     mockGitCommands("", "abc123\n");
     validatePackagePluginInstallSourceMock.mockResolvedValue(validatedPackage());
@@ -559,7 +559,7 @@ describe("installPluginFromGitSpec", () => {
   });
 
   it("keeps the existing managed repo when replacement install fails", async () => {
-    const gitDir = trackedTempDirs.make("o-git-install-preserve-");
+    const gitDir = trackedTempDirs.make("aurotrone-git-install-preserve-");
     const existingRepoDir = expectedGitRepoDir(gitDir, normalizedDemoSpec);
     const markerPath = path.join(existingRepoDir, "existing.txt");
     await fs.mkdir(existingRepoDir, { recursive: true });

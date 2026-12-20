@@ -5,7 +5,7 @@ import {
   BUILD_STAMP_FILE,
   RUNTIME_POSTBUILD_STAMP_FILE,
 } from "../../../scripts/lib/local-build-metadata-paths.mts";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import type { SessionsListResult } from "../api/types.ts";
 import type { ChatHistoryResult } from "../pages/chat/chat-history-snapshot.ts";
@@ -23,7 +23,7 @@ import {
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
 const uiRoot = path.resolve(process.env.AUROTRONE_UI_E2E_WAIT_CLOCK_UI_ROOT || "dist/control-ui");
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 const { resources, getClient } = createChatGatewayFixture(() => instance);
 let provider: Awaited<ReturnType<typeof startWaitClockProvider>>;
 let artifactDir: string;

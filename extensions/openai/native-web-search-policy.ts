@@ -1,4 +1,4 @@
-import type { ProviderNativeWebSearchPolicyContext } from "o/plugin-sdk/provider-model-types";
+import type { ProviderNativeWebSearchPolicyContext } from "aurotrone/plugin-sdk/provider-model-types";
 import { isOpenAIApiBaseUrl } from "./base-url.js";
 
 export function resolveNativeWebSearch(ctx: ProviderNativeWebSearchPolicyContext): boolean {

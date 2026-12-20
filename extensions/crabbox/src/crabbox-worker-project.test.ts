@@ -3,11 +3,11 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { WorkerProvider } from "o/plugin-sdk/plugin-entry";
-import type { SpawnResult } from "o/plugin-sdk/process-runtime";
-import { resolveTestNodeExecPath, withinTest } from "o/plugin-sdk/test-fixtures";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { WorkerProvider } from "aurotrone/plugin-sdk/plugin-entry";
+import type { SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
+import { resolveTestNodeExecPath, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 import { crabboxState, openWarmImageStore } from "./crabbox-state.test-support.js";
 import {
@@ -352,7 +352,7 @@ describe("Crabbox project snapshot provisioning", () => {
   it.skipIf(process.platform === "win32").each(["none", "runtime", "scrub"] as const)(
     "prepares and scrubs in one settled command before capture (failure=%s)",
     async (failure) => {
-      const home = fs.realpathSync(tempDirs.make("o-crabbox-capture-command-"));
+      const home = fs.realpathSync(tempDirs.make("aurotrone-crabbox-capture-command-"));
       const f = projectFixture((call) => {
         if (call.argv[2] === "create") {
           filesAtCapture = privateFiles.map((file) => fs.existsSync(file));
@@ -407,7 +407,7 @@ describe("Crabbox project snapshot provisioning", () => {
         home,
         ".aurotrone-worker/node-runtimes",
         nodeBootstrap.sha256,
-        "node_modules/o",
+        "node_modules/aurotrone",
       );
       const retainedArchive = path.join(packageRoot, workerBundle.packageRelativePath);
       const privateFiles = [
@@ -425,7 +425,7 @@ describe("Crabbox project snapshot provisioning", () => {
         JSON.stringify({ name: "aurotrone", version: failure === "runtime" ? "0.0.0" : "2026.8.1" }),
       );
       writeFile(
-        path.join(packageRoot, "o.mjs"),
+        path.join(packageRoot, "aurotrone.mjs"),
         `import fs from "node:fs";
 import path from "node:path";
 if (process.env.CRABBOX_WORKER_BOOTSTRAP_TOKEN || !fs.existsSync(${JSON.stringify(privateFiles[0])})) process.exit(9);
@@ -823,7 +823,7 @@ exec "$CRABBOX_TEST_NODE" "$@"
     const { provider, calls } = createWarmProvider((call) => {
       if (
         call.argv[1] === "run" &&
-        String(call.options.input).includes("o-worker-browser")
+        String(call.options.input).includes("aurotrone-worker-browser")
       ) {
         events.push("desktop");
       }

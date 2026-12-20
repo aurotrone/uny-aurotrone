@@ -9,8 +9,8 @@ import {
 } from "../../scripts/generate-prompt-snapshots.js";
 import { deleteStalePromptSnapshotFiles } from "../../scripts/prompt-snapshot-files.js";
 import { getPluginModuleLoaderStats } from "../../src/plugins/plugin-module-loader-cache.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../src/state/o-state-db-contract.js";
-import { resolveOStateSqlitePath } from "../../src/state/o-state-db.paths.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../src/state/aurotrone-state-db-contract.js";
+import { resolveAurotroneStateSqlitePath } from "../../src/state/aurotrone-state-db.paths.js";
 import {
   restoreStateDirEnv,
   setStateDirEnv,
@@ -48,8 +48,8 @@ const stateDirEnv = snapshotStateDirEnv();
 
 describe("happy path prompt snapshots", () => {
   beforeAll(async () => {
-    poisonedStateRoot = fs.mkdtempSync(path.join(os.tmpdir(), "o-prompt-snapshot-poison-"));
-    const databasePath = resolveOStateSqlitePath({
+    poisonedStateRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-prompt-snapshot-poison-"));
+    const databasePath = resolveAurotroneStateSqlitePath({
       ...process.env,
       AUROTRONE_STATE_DIR: poisonedStateRoot,
     });
@@ -192,7 +192,7 @@ describe("happy path prompt snapshots", () => {
   });
 
   it("deletes stale generated snapshot artifacts", async () => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-prompt-snapshot-stale-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-prompt-snapshot-stale-"));
     try {
       const snapshotDir = path.join(root, CODEX_RUNTIME_HAPPY_PATH_PROMPT_SNAPSHOT_DIR);
       fs.mkdirSync(snapshotDir, { recursive: true });
@@ -237,16 +237,16 @@ describe("happy path prompt snapshots", () => {
       additionalContext: Record<string, { kind: "application" | "untrusted"; value: string }>;
     };
     expect(Object.keys(turn.additionalContext)).toEqual(
-      expect.arrayContaining(["o_current_sender", "o_temporal_context"]),
+      expect.arrayContaining(["aurotrone_current_sender", "aurotrone_temporal_context"]),
     );
     let previous = telegram.indexOf("### Developer: Codex Collaboration Mode Instructions");
     const userInput = telegram.indexOf("### User: Turn Input Text");
     const contextTexts: string[] = [];
     const keyOrder = [
-      "o_active_computer",
-      "o_current_sender",
-      "o_source_delivery",
-      "o_temporal_context",
+      "aurotrone_active_computer",
+      "aurotrone_current_sender",
+      "aurotrone_source_delivery",
+      "aurotrone_temporal_context",
     ].filter((key) => Object.hasOwn(turn.additionalContext, key));
     expect(keyOrder).toHaveLength(Object.keys(turn.additionalContext).length);
     for (const key of keyOrder) {

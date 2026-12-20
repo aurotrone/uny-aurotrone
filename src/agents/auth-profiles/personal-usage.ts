@@ -1,8 +1,8 @@
 import { isDeepStrictEqual } from "node:util";
 import { isSqliteLockError } from "../../infra/sqlite-error-diagnostics.js";
 import { createSqliteWorkerWriteAdmission } from "../../infra/sqlite-worker-store.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import { personalSignInChanges } from "./personal-store.js";
 import { assertPersonalAuthProfileRuntime } from "./runtime-scope.js";
 import type { AuthProfileStore } from "./types.js";
@@ -10,7 +10,7 @@ import type { PersonalAuthProfileUsageReduction } from "./usage-reduction.js";
 
 export function preparePersonalAuthProfileUsage(store: AuthProfileStore, profileId: string) {
   assertPersonalAuthProfileRuntime();
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const assertCurrent = () => {
     context.admission.assertCurrent();
     context.maintenanceScope?.assertAdmission();
@@ -18,7 +18,7 @@ export function preparePersonalAuthProfileUsage(store: AuthProfileStore, profile
   };
   return {
     record(reduction: PersonalAuthProfileUsageReduction) {
-      return runOStateWorkerOperation(
+      return runAurotroneStateWorkerOperation(
         context,
         async (scope) => {
           const result = await scope.execute({

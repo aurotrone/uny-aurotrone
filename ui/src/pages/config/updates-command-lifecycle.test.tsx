@@ -46,7 +46,7 @@ it.each([
     let nativeDeviceSettings: NativeDeviceSettingsCapability | null = null;
     if (command === "native") {
       vi.stubGlobal("webkit", {
-        messageHandlers: { oDeviceSettings: { postMessage: nativePost } },
+        messageHandlers: { aurotroneDeviceSettings: { postMessage: nativePost } },
       });
       vi.stubGlobal("__AUROTRONE_NATIVE_DEVICE_SETTINGS__", nativeSnapshot);
       nativeDeviceSettings = createNativeDeviceSettingsCapability();

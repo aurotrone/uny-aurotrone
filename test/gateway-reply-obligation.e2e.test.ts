@@ -5,7 +5,7 @@ import { json } from "node:stream/consumers";
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import { afterEach, expect, it } from "vitest";
 import { isInternalRuntimeContextCarrierText } from "../extensions/qa-lab/api.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { disconnectGatewayClient } from "../src/gateway/test-helpers.e2e.js";
 import { loadOrCreateDeviceIdentity } from "../src/infra/device-identity.js";
 import { reserveTestPortListener } from "../src/test-utils/port-claims.js";
@@ -14,15 +14,15 @@ import { connectProofClient, respondJson } from "./helpers/gateway-integration-f
 import { createOpenAiResponsesModelConfig } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "./helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "./helpers/aurotrone-test-instance.js";
 import { createDeferred, withinTest } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
 const REQUIRED_REQUEST = "REQUIRED_EMPTY_CONTROL";
 const REQUIRED_RECOVERED = "REQUIRED_RECOVERED";
-let instance: OTestInstance | undefined;
+let instance: AurotroneTestInstance | undefined;
 let fixture: Awaited<ReturnType<typeof startFixture>> | undefined;
 
 function createScenario() {
@@ -61,7 +61,7 @@ it(
     const activeFixture = await startFixture(scenario);
     fixture = activeFixture;
     const profile = "reply-obligation-" + randomUUID();
-    const gateway = await createOTestInstance({
+    const gateway = await createAurotroneTestInstance({
       name: profile,
       entrypoint: ["scripts/run-node.mjs", "--profile", profile],
       config: createConfig(activeFixture.url),
@@ -238,7 +238,7 @@ function modelReplyTexts(messages: unknown[]): string[] {
   });
 }
 
-function createConfig(url: string): OConfig {
+function createConfig(url: string): AurotroneConfig {
   const config = createOpenAiResponsesModelConfig({
     baseUrl: url,
     providerId: "reply-obligation",

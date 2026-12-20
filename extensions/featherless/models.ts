@@ -1,10 +1,10 @@
-import { buildManifestModelProviderConfig } from "o/plugin-sdk/provider-catalog-shared";
+import { buildManifestModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
 import type {
   ModelCompatConfig,
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "o/plugin-sdk/provider-model-shared";
-import manifest from "./o.plugin.json" with { type: "json" };
+} from "aurotrone/plugin-sdk/provider-model-shared";
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 export function buildFeatherlessProvider(): ModelProviderConfig {
   return buildManifestModelProviderConfig({

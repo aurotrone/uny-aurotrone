@@ -129,7 +129,7 @@ describe("policy doctor metadata", () => {
     expect(scanPolicyDataHandling({})).toContainEqual({
       id: "logging-redaction",
       kind: "sensitiveLoggingRedaction",
-      source: "oc://o.invariant/logging/redaction",
+      source: "oc://aurotrone.invariant/logging/redaction",
       scope: "global",
       value: true,
       explicit: true,

@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ToolSearchConfig as AuthoredToolSearchConfig } from "../config/types.tools.js";
 import { setPluginToolMeta } from "../plugins/tool-metadata.js";
 import { bindAgentToolAvailability } from "./agent-tool-availability.js";
@@ -59,7 +59,7 @@ type AuthoredToolSearchSelection = Pick<
 >;
 
 function catalog(selection: AuthoredToolSearchSelection, mode?: "tools" | "directory") {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     tools: { toolSearch: { ...selection, ...(mode ? { mode } : {}) } },
   };
   const catalogRef = createToolSearchCatalogRef();
@@ -265,7 +265,7 @@ describe("Tool Search selectors", () => {
     const { catalogRef } = cleanup;
     const targets = [tool("allowed_lookup"), tool("denied_lookup"), tool("other_lookup")];
     const apply = (selection: AuthoredToolSearchSelection) => {
-      const config: OConfig = { tools: { toolSearch: { mode: "tools", ...selection } } };
+      const config: AurotroneConfig = { tools: { toolSearch: { mode: "tools", ...selection } } };
       const ctx = { config, catalogRef };
       const surface = applyCatalog(ctx, filterToolsByPolicy(targets, { deny: ["denied_lookup"] }));
       return { surface, ctx };

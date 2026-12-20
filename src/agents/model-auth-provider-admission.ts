@@ -1,6 +1,6 @@
 import { pickConfigEnvValues } from "../config/config-env-values.js";
 import { resolveStateDir, stateDirectoryEnvironmentKeys } from "../config/state-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadAuthProfileStoreForRuntimeAsync } from "./auth-profiles.js";
 import {
   assertAuthProfileMigrationStateAtDatabasePath,
@@ -20,7 +20,7 @@ const authStoreEnvironmentKeys = [
 
 export async function assertProviderAuthReady(params: {
   provider: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentDir?: string;
 }): Promise<void> {
   const env = pickConfigEnvValues(

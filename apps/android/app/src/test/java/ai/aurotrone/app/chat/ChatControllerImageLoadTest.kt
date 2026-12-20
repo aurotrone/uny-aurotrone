@@ -1,6 +1,6 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
-import ai.o.app.gateway.GatewayLoadedImage
+import ai.aurotrone.app.gateway.GatewayLoadedImage
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals

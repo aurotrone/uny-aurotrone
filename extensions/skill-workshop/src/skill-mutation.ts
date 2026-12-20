@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
 import {
   commitSkillChange,
   listSkillCopyFiles,
   listSkillFiles,
-} from "o/plugin-sdk/skill-authoring-runtime";
+} from "aurotrone/plugin-sdk/skill-authoring-runtime";
 import {
   listWorkshopChanges,
   readWorkshopActivity,
@@ -14,7 +14,7 @@ import {
   WORKSHOP_CHANGES_MAX_LIMIT,
   type WorkshopActor,
   type WorkshopChange,
-} from "o/plugin-sdk/skill-workshop-host-runtime";
+} from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
 import {
   listVersions,
   pruneVersions,
@@ -25,7 +25,7 @@ import {
 import { WorkshopWriteError } from "./workshop-write-error.js";
 
 export type WorkshopMutationContext = {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   actor: WorkshopActor;
   sessionKey?: string;

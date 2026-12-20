@@ -24,7 +24,7 @@ assert(stateDir && process.env.HOME, "Set isolated HOME and AUROTRONE_STATE_DIR"
 process.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
 const root = await fs.mkdtemp(path.join(stateDir, "inspection-retention-"));
 process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
-const key = Symbol.for("o.perf.inspectionRetention");
+const key = Symbol.for("aurotrone.perf.inspectionRetention");
 const { acquirePluginRegistryForInspection } = await import("../../src/plugins/loader.js");
 const { getPluginCache } = await import("../../src/plugins/plugin-cache.js");
 const { getPluginRegistryInspectionResources } =
@@ -62,13 +62,13 @@ for (let index = 0; index < pluginCount; index++) {
   await fs.mkdir(pluginRoot);
   const entry = path.join(pluginRoot, "index.cjs");
   await fs.writeFile(
-    path.join(pluginRoot, "o.plugin.json"),
+    path.join(pluginRoot, "aurotrone.plugin.json"),
     JSON.stringify({ id, configSchema: { type: "object", additionalProperties: false } }),
   );
   await fs.writeFile(
     entry,
     `module.exports = { id: ${JSON.stringify(id)}, register(api) {
-      const probe = globalThis[Symbol.for("o.perf.inspectionRetention")];
+      const probe = globalThis[Symbol.for("aurotrone.perf.inspectionRetention")];
       probe.register(${index});
       api.registerRuntimeLifecycle({ id: "retention", dispose: () => probe.dispose(${index}) });
     } };`,

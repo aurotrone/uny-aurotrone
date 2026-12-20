@@ -9,8 +9,8 @@ import * as runtimeChoices from "../../agents/model-runtime-choice.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { expectRpcFailure } from "../rpc-frame.test-support.js";
 import { prepareSessionPatchRuntimeSelection } from "./sessions-patch-model-selection.js";
 
@@ -24,7 +24,7 @@ const entry: SessionEntry = {
   modelOverride: model.model,
   agentRuntimeOverride: backend.id,
 };
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   tools: { profile: "full" },
   agents: { defaults: { sandbox: { mode: "all" } } },
 };
@@ -121,10 +121,10 @@ it.each([true, false])(
 );
 
 it("preserves workspace-only CLI selection and invocation only with local exact MCP mediation", async () => {
-  const workspaceCfg: OConfig = {
+  const workspaceCfg: AurotroneConfig = {
     tools: { profile: "full", fs: { workspaceOnly: true } },
   };
-  await withOTestState({ label: "cli-workspace-mediation" }, async (state) => {
+  await withAurotroneTestState({ label: "cli-workspace-mediation" }, async (state) => {
     setRuntimeConfigSnapshot(workspaceCfg);
     const scope = { agentId: "main", sessionKey, env: state.env };
     for (const scenario of [
@@ -202,7 +202,7 @@ it.each(["auto", "node"] as const)(
 
 it("admits an explicitly consented chat and refuses a required sandbox at invocation", async () => {
   installBackend();
-  await withOTestState({ label: "cli-native-consent" }, async (state) => {
+  await withAurotroneTestState({ label: "cli-native-consent" }, async (state) => {
     setRuntimeConfigSnapshot(cfg);
     const selected: SessionEntry = {
       ...entry,

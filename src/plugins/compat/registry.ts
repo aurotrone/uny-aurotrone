@@ -21,6 +21,6 @@ export function buildDeprecatedPluginSdkSubpaths() {
 
 export function normalizePluginSdkSpecifier(specifier: string) {
   return specifier
-    .replace(/^@o\/plugin-sdk\//u, "o/plugin-sdk/")
+    .replace(/^@aurotrone\/plugin-sdk\//u, "aurotrone/plugin-sdk/")
     .replace(/\.js$/u, "");
 }

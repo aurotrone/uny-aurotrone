@@ -4,8 +4,8 @@ import {
   leaseHeartbeatState as state,
   LEASE_HEARTBEAT_START_TIMEOUT_MS,
   type LeaseHeartbeatWorkerData,
-} from "./o-state-lease-heartbeat-shared.js";
-import { startOStateLeaseHeartbeat } from "./o-state-lease-heartbeat.js";
+} from "./aurotrone-state-lease-heartbeat-shared.js";
+import { startAurotroneStateLeaseHeartbeat } from "./aurotrone-state-lease-heartbeat.js";
 
 const { workers } = vi.hoisted(() => ({
   workers: [] as (EventEmitter & { shared: BigInt64Array })[],
@@ -57,7 +57,7 @@ it.each(["deadline", "expiry", "lost"] as const)("fails startup at %s", async (e
   const delayed = ending !== "lost";
   const onLost = vi.fn();
   const renewDuringStartup = vi.fn(() => Date.now() + 1_000);
-  const heartbeat = startOStateLeaseHeartbeat({
+  const heartbeat = startAurotroneStateLeaseHeartbeat({
     path: "/synthetic-private-state/lease.sqlite",
     identity: { scope: "test:startup", key: "delayed", owner: "private-owner" },
     leaseMs: delayed ? 1_000 : 60_000,
@@ -119,7 +119,7 @@ it("retries a verified startup lease before its original expiry", async () => {
     });
     return "retry";
   });
-  const heartbeat = startOStateLeaseHeartbeat({
+  const heartbeat = startAurotroneStateLeaseHeartbeat({
     path: "/synthetic-private-state/lease.sqlite",
     identity: { scope: "test:startup", key: "retry", owner: "private-owner" },
     leaseMs: 2_000,

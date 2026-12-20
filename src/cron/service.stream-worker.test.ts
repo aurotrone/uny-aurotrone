@@ -14,7 +14,7 @@ import { createCronStreamWatchers } from "../gateway/cron-stream-watchers.js";
 import { fakeSupervisor } from "../gateway/cron-stream-watchers.test-helpers.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   readCronRunHistoryPageForTests,
   readCronRunRecordsForTests,
@@ -109,7 +109,7 @@ async function streamFixture(storePath: string) {
 async function withStreamService(
   run: (fixture: Awaited<ReturnType<typeof streamFixture>>) => Promise<void>,
 ) {
-  await withOTestState({ label: "cron-stream-worker" }, async (fixture) => {
+  await withAurotroneTestState({ label: "cron-stream-worker" }, async (fixture) => {
     const context = await streamFixture(fixture.statePath("cron", "jobs.json"));
     try {
       await run(context);

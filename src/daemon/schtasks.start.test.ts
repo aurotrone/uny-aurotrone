@@ -50,8 +50,8 @@ vi.mock("./program-args.js", async (original) => {
   const actual = await original<typeof import("./program-args.js")>();
   return {
     ...actual,
-    resolveOWrapperPath: (file?: string) =>
-      actual.resolveOWrapperPath(
+    resolveAurotroneWrapperPath: (file?: string) =>
+      actual.resolveAurotroneWrapperPath(
         file === undefined ? undefined : (native.files.get(file) ?? file),
       ),
   };
@@ -110,7 +110,7 @@ afterEach(() => {
 
 async function packageEntry(root: string, name = "aurotrone") {
   await fs.mkdir(root);
-  const entry = path.join(root, "o.mjs");
+  const entry = path.join(root, "aurotrone.mjs");
   await fs.writeFile(entry, "export {};\n");
   await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name }));
   return entry;

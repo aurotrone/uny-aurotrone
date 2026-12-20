@@ -39,7 +39,7 @@ function createWhatsAppAgentActionScenario(target: "dm" | "group", action: "reac
             allowQuietWindowMessage: (message, context) =>
               matchesWhatsAppSutReactionToTrigger(message, context, { emoji: "👍" }),
             input:
-              `${group ? "oqa react" : "React"} to this WhatsApp ${group ? "group " : ""}message with thumbs up for QA action check ${token}. ` +
+              `${group ? "aurotroneqa react" : "React"} to this WhatsApp ${group ? "group " : ""}message with thumbs up for QA action check ${token}. ` +
               "Do not send any visible text reply after the reaction.",
           }
         : {
@@ -60,7 +60,7 @@ function createWhatsAppAgentActionScenario(target: "dm" | "group", action: "reac
               message.mediaType?.startsWith("image/") === true &&
               message.text.includes(token),
             input:
-              `${group ? "oqa use" : "Use"} the WhatsApp message tool upload-file action to send a PNG with caption ${token}. ` +
+              `${group ? "aurotroneqa use" : "Use"} the WhatsApp message tool upload-file action to send a PNG with caption ${token}. ` +
               "Do not send any visible text reply after the upload.",
           }),
     }),

@@ -22,7 +22,7 @@ export function createConfigWritePluginRegistry(
   configSchema: NonNullable<PluginManifestRegistry["plugins"][number]["configSchema"]>,
   enabledByDefault?: boolean,
 ): PluginManifestRegistry {
-  const rootDir = `/tmp/o-test-${id}`;
+  const rootDir = `/tmp/aurotrone-test-${id}`;
   return {
     diagnostics: [],
     plugins: [
@@ -30,7 +30,7 @@ export function createConfigWritePluginRegistry(
         id,
         rootDir,
         source: `${rootDir}/index.ts`,
-        manifestPath: `${rootDir}/o.plugin.json`,
+        manifestPath: `${rootDir}/aurotrone.plugin.json`,
         configSchema,
         ...(enabledByDefault === undefined ? {} : { enabledByDefault }),
       }),

@@ -2,7 +2,7 @@ import {
   channelReadyPatch,
   channelStoppedPatch,
   createTransportActivityStatusPatch,
-} from "o/plugin-sdk/gateway-runtime";
+} from "aurotrone/plugin-sdk/gateway-runtime";
 import type { WebChannelHealthState, WebChannelStatus } from "./types.js";
 
 const LIFECYCLE_BY_HEALTH_STATE = {

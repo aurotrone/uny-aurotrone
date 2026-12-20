@@ -3,7 +3,7 @@ import {
   acquireTranscriptLease,
   type TranscriptLease,
 } from "../../../config/sessions/transcript-lease.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { getActiveAgentRunDelegatedAuthority } from "../../../infra/agent-run-registry.js";
 import { formatErrorMessage } from "../../../infra/errors.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../../infra/sqlite-worker-contract.js";
@@ -434,7 +434,7 @@ async function killSubagentRoot(params: Parameters<typeof killLatestSubagentRun>
 }
 
 export async function killAllControlledSubagentRuns(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   controller: ResolvedSubagentController;
   runs: SubagentRunRecord[];
   requestSelection?: ReturnType<typeof captureExecRequestSubagentSelection>;
@@ -517,7 +517,7 @@ export async function killAllControlledSubagentRuns(params: {
 }
 
 export async function killSessionSubagentRuns(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   agentId: string;
   assertCurrent?: () => void;

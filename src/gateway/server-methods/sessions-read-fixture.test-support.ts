@@ -1,7 +1,7 @@
 import type { SessionsListParams } from "../../../packages/gateway-protocol/src/index.js";
 import { addSubagentRunForTests } from "../../agents/subagents/registry/subagent-registry.test-helpers.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
 import {
   captureRpcTargetForTest,
@@ -27,7 +27,7 @@ export function ownedSessionEntry(
 }
 
 export function sessionReader(
-  config: OConfig,
+  config: AurotroneConfig,
   profileId = "owner@example.com",
   context = requestContext(config),
   acceptsSerializedJson?: boolean,

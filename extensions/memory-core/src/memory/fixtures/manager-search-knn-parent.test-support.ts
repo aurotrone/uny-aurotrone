@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mock } from "node:test";
-import { SQLITE_IDLE_HANDLE_TTL_MS } from "o/plugin-sdk/memory-core-host-engine-knn";
+import { SQLITE_IDLE_HANDLE_TTL_MS } from "aurotrone/plugin-sdk/memory-core-host-engine-knn";
 import type { VectorKnnRequest } from "../manager-search-knn.js";
 import { runVectorKnnInSubprocess } from "../manager-search-knn.test-support.js";
 

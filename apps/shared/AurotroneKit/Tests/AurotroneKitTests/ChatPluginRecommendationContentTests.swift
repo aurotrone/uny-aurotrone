@@ -1,15 +1,15 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @Suite("ChatPluginRecommendationContent")
 struct ChatPluginRecommendationContentTests {
-    private func decode(_ json: String) throws -> OChatMessage {
-        try JSONDecoder().decode(OChatMessage.self, from: Data(json.utf8))
+    private func decode(_ json: String) throws -> AurotroneChatMessage {
+        try JSONDecoder().decode(AurotroneChatMessage.self, from: Data(json.utf8))
     }
 
-    private func roundTrip(_ message: OChatMessage) throws -> OChatMessage {
-        try JSONDecoder().decode(OChatMessage.self, from: JSONEncoder().encode(message))
+    private func roundTrip(_ message: AurotroneChatMessage) throws -> AurotroneChatMessage {
+        try JSONDecoder().decode(AurotroneChatMessage.self, from: JSONEncoder().encode(message))
     }
 
     @Test func `messages stored before recommendations still load`() throws {

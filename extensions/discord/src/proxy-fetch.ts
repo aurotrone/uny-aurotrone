@@ -1,13 +1,13 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { makeProxyFetch } from "o/plugin-sdk/fetch-runtime";
-import { danger } from "o/plugin-sdk/runtime-env";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { makeProxyFetch } from "aurotrone/plugin-sdk/fetch-runtime";
+import { danger } from "aurotrone/plugin-sdk/runtime-env";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { ResolvedDiscordAccount } from "./accounts.js";
 
 export function resolveDiscordProxyFetchForAccount(
   account: Pick<ResolvedDiscordAccount, "config">,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): typeof fetch | undefined {
   return withValidatedDiscordProxy(
     normalizeOptionalString(account.config.proxy) ??

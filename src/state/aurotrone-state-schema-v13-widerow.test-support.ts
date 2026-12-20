@@ -10,16 +10,16 @@ export const STATE_SCHEMA_13_TO_12_DOWNGRADE_SQL = `
 PRAGMA foreign_keys = OFF;
 BEGIN;
 
-CREATE TEMP TABLE o_v13_cron_downgrade_preflight (
+CREATE TEMP TABLE aurotrone_v13_cron_downgrade_preflight (
   valid INTEGER NOT NULL CHECK (valid = 1)
 ) STRICT;
-INSERT INTO o_v13_cron_downgrade_preflight (valid)
+INSERT INTO aurotrone_v13_cron_downgrade_preflight (valid)
 SELECT json_valid(job_json)
        AND json_type(job_json) = 'object'
        AND json_valid(state_json)
        AND json_type(state_json) = 'object'
   FROM cron_jobs;
-DROP TABLE o_v13_cron_downgrade_preflight;
+DROP TABLE aurotrone_v13_cron_downgrade_preflight;
 
 CREATE TABLE cron_jobs_migration_v12 (
   store_key TEXT NOT NULL, job_id TEXT NOT NULL,

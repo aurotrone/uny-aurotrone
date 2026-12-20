@@ -127,7 +127,7 @@ it("fetches one run archive and ignores duplicate per-step copies of whole-job l
       .trim()
       .split("\n")
       .map((line) => JSON.parse(line)),
-  ).toEqual([["api", "repos/o/o/actions/runs/123/logs"]]);
+  ).toEqual([["api", "repos/aurotrone/aurotrone/actions/runs/123/logs"]]);
   expect(JSON.parse(result.stdout)).toEqual([
     row("core", "node", 2, { job: "checks-node-core", durationReports: 1 }),
   ]);

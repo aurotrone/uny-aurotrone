@@ -19,7 +19,7 @@ const HOLDER = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const MAX_TEXT = 8192;
 
 function message(body: JsonValue) {
-  return utf8(`o/registration-lease/v2\0${canonicalize(body)}`);
+  return utf8(`aurotrone/registration-lease/v2\0${canonicalize(body)}`);
 }
 
 async function statement(pin: RegistrationLeasePin, request: Readonly<Record<string, unknown>>) {

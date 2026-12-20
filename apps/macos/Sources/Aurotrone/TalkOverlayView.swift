@@ -1,5 +1,5 @@
 import AppKit
-import OChatUI
+import AurotroneChatUI
 import SwiftUI
 
 struct TalkOverlayView: View {

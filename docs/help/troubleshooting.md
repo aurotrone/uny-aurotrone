@@ -8,7 +8,7 @@ title: "General troubleshooting"
 
 Triage front door. 2 minutes to a diagnosis, then jump to the deep page.
 
-For official Aurotrone support, visit [community.o.ai](https://community.o.ai/). See [Get support](/help/support) for safe diagnostics and separate bug and security reporting routes.
+For official Aurotrone support, visit [community.aurotrone.ai](https://community.aurotrone.ai/). See [Get support](/help/support) for safe diagnostics and separate bug and security reporting routes.
 
 ## First 60 seconds
 
@@ -93,12 +93,12 @@ checks but fails on `aurotrone infer model run` or normal agent turns:
 
 ## Plugin install fails with missing aurotrone extensions
 
-`package.json missing o.extensions` means the plugin package uses a
+`package.json missing aurotrone.extensions` means the plugin package uses a
 shape Aurotrone no longer accepts.
 
 Fix in the plugin package:
 
-1. Add `o.extensions` to `package.json`, pointing at built runtime
+1. Add `aurotrone.extensions` to `package.json`, pointing at built runtime
    files (usually `./dist/index.js`).
 2. Republish, then run `aurotrone plugins install <package>` again.
 
@@ -126,14 +126,14 @@ need a matching plugin update during post-update sync.
 
 Avoid these policy shapes unless you also maintain the matching upgrade rule:
 
-- Freezing O-owned plugins to one exact old version (for example, only
+- Freezing Aurotrone-owned plugins to one exact old version (for example, only
   `@aurotrone/*@2026.5.3`).
 - Blocking by source kind alone (every npm, network, or `request.mode:
   "update"` request).
 - Treating the policy command as optional: when `security.installPolicy` is
   enabled, a missing, slow, unreadable, or permission-blocked policy
   executable blocks the install.
-- Approving versions without checking the request's `oVersion` against
+- Approving versions without checking the request's `aurotroneVersion` against
   plugin candidate metadata.
 
 Prefer rules that allow trusted `@aurotrone/*` updates compatible with the
@@ -176,7 +176,7 @@ Aurotrone as the user that owns the state directory.
 Docker installs run as `node` (uid `1000`). Repair the host bind mounts:
 
 ```bash
-sudo chown -R 1000:1000 /path/to/o-config /path/to/o-workspace
+sudo chown -R 1000:1000 /path/to/aurotrone-config /path/to/aurotrone-workspace
 aurotrone doctor --fix
 ```
 
@@ -184,7 +184,7 @@ If you intentionally run Aurotrone as root, repair the managed plugin root
 instead:
 
 ```bash
-sudo chown -R root:root /path/to/o-config/npm
+sudo chown -R root:root /path/to/aurotrone-config/npm
 aurotrone doctor --fix
 ```
 

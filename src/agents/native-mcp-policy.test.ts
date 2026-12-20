@@ -45,7 +45,7 @@ function makeCatalog(
 function catalog(): McpToolCatalog {
   const tools = [
     makeTool("read_docs", "read"),
-    makeTool("delete_docs", "delete", { excludedFromOCatalog: true }),
+    makeTool("delete_docs", "delete", { excludedFromAurotroneCatalog: true }),
     makeTool("read_docs", "other read", {
       serverName: "docs?",
       safeServerName: "docs-2",
@@ -71,7 +71,7 @@ function prepare(
   config?: Parameters<typeof prepareNativeMcpPolicy>[0]["config"],
   runtimeToolsAllow?: string[],
 ) {
-  const workspaceDir = "/tmp/o-native-mcp-policy";
+  const workspaceDir = "/tmp/aurotrone-native-mcp-policy";
   const runtime: SessionMcpRuntime = {
     sessionId: "session-1",
     workspaceDir,
@@ -178,7 +178,7 @@ describe("prepareNativeMcpPolicy", () => {
     const hiddenTools = ["read value", "read.value", "read.value", "read/value"].map((toolName) =>
       makeTool(toolName, "hidden policy inventory", {
         serverName: "docs",
-        excludedFromOCatalog: true,
+        excludedFromAurotroneCatalog: true,
       }),
     );
     const collisionCatalog = makeCatalog([["docs", "docs", 2]], [callableTool, readTool], {

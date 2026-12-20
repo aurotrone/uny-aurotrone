@@ -1,6 +1,6 @@
 import Foundation
 
-public enum OIDDeviceRouteError: LocalizedError, Sendable, Equatable {
+public enum AurotroneIDDeviceRouteError: LocalizedError, Sendable, Equatable {
     /// The person's sign-in ended and only a new sign-in restores it.
     case signInRequired
     /// The saved sign-in could not be renewed right now; a later check retries it.
@@ -20,7 +20,7 @@ public enum OIDDeviceRouteError: LocalizedError, Sendable, Equatable {
     }
 }
 
-public enum OIDDeviceRoute {
+public enum AurotroneIDDeviceRoute {
     /// A Discovery session with this many seconds or fewer left is not used to re-read the auro.
     public static let minimumSessionLifetime: Int64 = 60
 
@@ -30,17 +30,17 @@ public enum OIDDeviceRoute {
     public static func refresh(
         hostname: String,
         discoveryOrigin: URL,
-        peer: OIDNodeIdentity,
-        admission: OIDAdmission,
-        node: OIDNodeIdentity?,
-        session: () async throws -> OIDDiscoverySession?,
-        store: any OIDNodeTrustStore,
-        http: any OIDNodeEnrollmentHTTP = OIDNodeEnrollmentURLSession(),
+        peer: AurotroneIDNodeIdentity,
+        admission: AurotroneIDAdmission,
+        node: AurotroneIDNodeIdentity?,
+        session: () async throws -> AurotroneIDDiscoverySession?,
+        store: any AurotroneIDNodeTrustStore,
+        http: any AurotroneIDNodeEnrollmentHTTP = AurotroneIDNodeEnrollmentURLSession(),
         now: @escaping @Sendable () -> Int64 = { Int64(Date().timeIntervalSince1970) }) async throws
-        -> OIDNodeTrustTarget
+        -> AurotroneIDNodeTrustTarget
     {
         guard let previous = try await store.load(hostname: hostname) else {
-            throw OIDDeviceRouteError.trustUnavailable
+            throw AurotroneIDDeviceRouteError.trustUnavailable
         }
         var response: Data?
         if let node {
@@ -49,9 +49,9 @@ public enum OIDDeviceRoute {
                 var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
                 request.httpMethod = "GET"
                 try request.setValue(
-                    OIDNodeEnrollmentClient.discoverySignature(
+                    AurotroneIDNodeEnrollmentClient.discoverySignature(
                         identity: node, method: "GET", path: path, body: Data(), now: now()),
-                    forHTTPHeaderField: "o-signature")
+                    forHTTPHeaderField: "aurotrone-signature")
                 let result = try await http.send(request)
                 if (200...299).contains(result.status) { response = result.body }
             }
@@ -59,16 +59,16 @@ public enum OIDDeviceRoute {
         if response == nil {
             guard let session = try await session(),
                   session.expiresAt > now() + Self.minimumSessionLifetime
-            else { throw OIDDeviceRouteError.signInRequired }
+            else { throw AurotroneIDDeviceRouteError.signInRequired }
             do {
-                response = try await OIDDiscoveryAccount(origin: discoveryOrigin, http: http, now: now)
+                response = try await AurotroneIDDiscoveryAccount(origin: discoveryOrigin, http: http, now: now)
                     .descriptorAndSnapshot(session, auroID: previous.auroID)
-            } catch OIDNodeEnrollmentError.discoveryRejected(404) where admission == .member {
-                throw OIDNodeEnrollmentError.notAdmitted
+            } catch AurotroneIDNodeEnrollmentError.discoveryRejected(404) where admission == .member {
+                throw AurotroneIDNodeEnrollmentError.notAdmitted
             }
         }
         try Task.checkCancellation()
-        let assessment = try OIDNodeTrust.assessDevice(
+        let assessment = try AurotroneIDNodeTrust.assessDevice(
             response: response!,
             hostname: hostname,
             pin: (previous.auroID, previous.rootFingerprint),

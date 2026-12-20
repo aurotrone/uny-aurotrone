@@ -5,8 +5,8 @@ import {
   isRecord,
   type ResolverContext,
   type SecretDefaults,
-} from "o/plugin-sdk/channel-secret-basic-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { resolveBuzzAccountConfig } from "./account-config.js";
 
 const fields = ["privateKey", "authTag"] as const;
@@ -18,7 +18,7 @@ export const secretTargetRegistryEntries = createChannelSecretTargetRegistryEntr
 });
 
 export function collectRuntimeConfigAssignments(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   defaults?: SecretDefaults;
   context: ResolverContext;
 }): void {

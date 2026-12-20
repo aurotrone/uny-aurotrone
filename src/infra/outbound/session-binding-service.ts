@@ -2,7 +2,7 @@ import { uniqueValues } from "@aurotrone/normalization-core/string-normalization
 import { resolveSpawnThreadBindingPlacement } from "../../channels/conversation-resolution.js";
 import { warnPluginSdkDeprecation } from "../../plugins/sdk-deprecation.js";
 import { resolveGlobalMap } from "../../shared/global-singleton.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import {
   testing as genericCurrentConversationBindingTesting,
   bindGenericCurrentConversation,
@@ -120,7 +120,7 @@ function resolveAdapterCapabilities(
   };
 }
 
-const SESSION_BINDING_ADAPTERS_KEY = Symbol.for("o.sessionBinding.adapters");
+const SESSION_BINDING_ADAPTERS_KEY = Symbol.for("aurotrone.sessionBinding.adapters");
 
 type NativeCapableSessionBindingAdapter = (SessionBindingAdapter | SessionBindingAdapterV2) &
   NativeSessionBindingReads;
@@ -260,7 +260,7 @@ export async function listSessionBindingsBySessionsAsync(
   if (keys.length === 0) {
     return new Map();
   }
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const adapters = getActiveRegisteredAdapters();
   const prepared = new Map<NativeCapableSessionBindingAdapter, SessionBindingRecord[][]>();
   for (const adapter of adapters) {

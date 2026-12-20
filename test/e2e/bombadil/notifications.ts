@@ -7,9 +7,9 @@ import {
   createOAuthRefreshFence,
 } from "../../../src/agents/auth-profiles/oauth-refresh-marker.js";
 import { registerSealedRuntimeProcessEntrypoints } from "../../../src/infra/runtime-process-url.js";
-import { createOTestInstance } from "../../helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../../helpers/aurotrone-test-instance.js";
 
-const gateway = await createOTestInstance({
+const gateway = await createAurotroneTestInstance({
   name: "bombadil-notifications",
   env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined, NODE_ENV: undefined },
   config: {

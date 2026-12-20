@@ -13,9 +13,9 @@ import {
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixture.js";
 import * as queueLifecycle from "../auto-reply/reply/queue/lifecycle.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { defaultRuntime } from "../runtime.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import {
@@ -34,7 +34,7 @@ it(
   async ({ signal }) => {
     const waitForGate = (gate: PromiseLike<unknown>, work: PromiseLike<unknown>, message: string) =>
       withinTest(awaitGateBeforeSettlement(gate, work, message), signal);
-    const state = await createOTestState(kernelGatewayTestStateOptions("queued-authority"));
+    const state = await createAurotroneTestState(kernelGatewayTestStateOptions("queued-authority"));
     const firstReached = createDeferred();
     const releaseFirst = createDeferred();
     const toolReached = createDeferred();
@@ -160,7 +160,7 @@ it(
             definitions: { operator: { sessions: { others: "write" }, agents: "*", scopes } },
           },
         },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       gateway = await startGatewayWithClient({
         ...connection,
         cfg,

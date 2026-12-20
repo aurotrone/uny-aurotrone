@@ -12,9 +12,9 @@ import {
 } from "../../test/helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { withinTest } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDeferredCore, type Deferred } from "../shared/deferred.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
 import { createPluginEnabledGatewayTestEnv } from "./test-helpers.env.js";
@@ -23,7 +23,7 @@ import { buildMockOpenAiResponsesProvider } from "./test-openai-responses-model.
 it("continuation-skip keeps the cached prefix and sends an edited file as an in-history update", async ({
   signal,
 }) => {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "continuation-skip-bootstrap",
     env: createPluginEnabledGatewayTestEnv(),
   });
@@ -85,7 +85,7 @@ it("continuation-skip keeps the cached prefix and sends an edited file as an in-
         },
       },
       hooks: { enabled: false },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     await state.writeConfig(cfg);
     let pending: { runId: string; terminal: Deferred<Record<string, unknown>> } | undefined;
     const { client, server } = await startGatewayWithClient({

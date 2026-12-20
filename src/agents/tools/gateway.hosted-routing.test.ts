@@ -43,7 +43,7 @@ import {
 import { buildSystemRunApprovalBinding } from "../../infra/system-run-approval-binding.js";
 import { withPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createOperationalRunInstanceRef } from "../admitted-run-context.js";
 import { withGatewayToolCallerIdentity } from "./gateway-caller-context.js";
 import { runWithGatewaySessionSpawnContext } from "./gateway-session-spawn-context.js";
@@ -784,7 +784,7 @@ describe("Gateway tool identity and hosted routing", () => {
   });
 
   it("retains operator scopes and expiry across a bound operation", async (test) => {
-    const state = await createOTestState({ prefix: "gateway-", layout: "state-only" });
+    const state = await createAurotroneTestState({ prefix: "gateway-", layout: "state-only" });
     test.onTestFinished(() => state.cleanup());
     const profileId = ensureProfileForEmail("operator@example.test").id;
     const profile = { profileId, displayName: "operator", hasAvatar: false, updatedAt: 1 };

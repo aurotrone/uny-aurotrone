@@ -1,5 +1,5 @@
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { coerceSecretRef } from "../config/types.secrets.js";
 import { preparePluginMetadataMachineStateAsync } from "../plugins/installed-plugin-index-record-state.js";
@@ -65,7 +65,7 @@ const loadRuntimeWebToolsManifest = createLazyRuntimeSurface(
   (mod) => mod,
 );
 
-type FetchConfig = NonNullable<NonNullable<OConfig["tools"]>["web"]>["fetch"];
+type FetchConfig = NonNullable<NonNullable<AurotroneConfig["tools"]>["web"]>["fetch"];
 
 type SecretResolutionSource =
   | WebSearchCredentialResolutionSource
@@ -127,7 +127,7 @@ function toWebSecretOwnerRefState(
 
 function associateWebProviderResolutionError(params: {
   kind: "search" | "fetch";
-  config: OConfig;
+  config: AurotroneConfig;
   error: unknown;
   unavailableProviders: RuntimeWebProviderFailure[];
   forceColdRefKeys?: ReadonlySet<string>;
@@ -217,7 +217,7 @@ function needsRuntimeWebFetchProviderDiscovery(params: {
 }
 
 function hasPluginScopedWebToolConfig(
-  config: OConfig,
+  config: AurotroneConfig,
   key: "webSearch" | "webFetch",
 ): boolean {
   const entries = config.plugins?.entries;
@@ -234,7 +234,7 @@ function hasPluginScopedWebToolConfig(
 }
 
 function inferSingleBundledPluginScopedWebToolConfigOwner(
-  config: OConfig,
+  config: AurotroneConfig,
   key: "webSearch" | "webFetch",
 ): string | undefined {
   const entries = config.plugins?.entries;
@@ -262,7 +262,7 @@ type WebProviderContract = "webSearchProviders" | "webFetchProviders";
 
 async function hasCustomWebProviderPluginRisk(params: {
   contract: WebProviderContract;
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   manifestRecords?: readonly PluginManifestRecord[];
   installRecords: Record<string, PluginInstallRecord>;
@@ -313,7 +313,7 @@ function readNonEmptyEnvValue(
 
 async function resolveBundledWebProviders(params: {
   kind: "search" | "fetch";
-  sourceConfig: OConfig;
+  sourceConfig: AurotroneConfig;
   context: ResolverContext;
   configuredBundledPluginId?: string;
   hasCustomPluginRisk: boolean;
@@ -377,8 +377,8 @@ async function resolveBundledWebProviders(params: {
 }
 
 export async function resolveRuntimeWebTools(params: {
-  sourceConfig: OConfig;
-  resolvedConfig: OConfig;
+  sourceConfig: AurotroneConfig;
+  resolvedConfig: AurotroneConfig;
   context: ResolverContext;
   allowUnavailableSecretOwners?: boolean;
   forceColdRefKeys?: ReadonlySet<string>;

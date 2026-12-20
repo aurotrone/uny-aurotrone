@@ -4,9 +4,9 @@ import { afterEach, assert, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  runOAgentWorkerWrite as workerWrite,
-  runOAgentWriteAdmission as write,
-} from "../state/o-agent-write-admission.js";
+  runAurotroneAgentWorkerWrite as workerWrite,
+  runAurotroneAgentWriteAdmission as write,
+} from "../state/aurotrone-agent-write-admission.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import {
   acquireSqliteDatabaseAdmissionTurn,

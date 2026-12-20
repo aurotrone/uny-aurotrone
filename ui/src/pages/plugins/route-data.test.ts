@@ -11,10 +11,10 @@ function location(url: string): RouteLocation {
 describe("Plugins route data", () => {
   it.each([
     ["/plugins", null],
-    ["/plugins/o/linear", null],
+    ["/plugins/aurotrone/linear", null],
     [
       "/plugins/ch_QG9wZW5jbGF3L2xpbmVhcg?probe=1#catalog",
-      "/plugins/o/linear?probe=1#catalog",
+      "/plugins/aurotrone/linear?probe=1#catalog",
     ],
     ["/settings/plugins", null],
     ["/settings/plugins?tab=advanced", null],
@@ -33,12 +33,12 @@ describe("Plugins route data", () => {
   it.each([
     [
       "dynamic pathname",
-      "/settings/plugins?__oPluginsPath=%2Fsettings%2Fplugins%2Fdiscover&query=calendar#featured",
+      "/settings/plugins?__aurotronePluginsPath=%2Fsettings%2Fplugins%2Fdiscover&query=calendar#featured",
       "/settings/plugins/discover?query=calendar#featured",
     ],
     [
       "Plugin Settings detail",
-      "/settings/plugins?__oPluginSettingsPath=%2Fsettings%2Fplugins%2Fcalendar&query=enabled#configuration",
+      "/settings/plugins?__aurotronePluginSettingsPath=%2Fsettings%2Fplugins%2Fcalendar&query=enabled#configuration",
       "/settings/plugins/calendar?query=enabled#configuration",
     ],
   ])("recovers %s without leaking the router parameter", (_, source, expected) => {

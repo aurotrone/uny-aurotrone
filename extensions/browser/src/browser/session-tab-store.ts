@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { enqueueKeyedTask } from "o/plugin-sdk/keyed-async-queue";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
+import { enqueueKeyedTask } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
 import { z } from "zod";
 import type { BrowserDashboardIdentity } from "../browser-dashboard.types.js";
 import {

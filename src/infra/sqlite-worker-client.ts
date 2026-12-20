@@ -3,7 +3,7 @@ import { isPromise } from "node:util/types";
 import v8 from "node:v8";
 import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
 import { createDeferredCore } from "../shared/deferred.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import type {
   Actor,
   EnqueueOptions,
@@ -36,7 +36,7 @@ export function runSqliteWorkerClientOperation<Operations extends SqliteWorkerOp
     return Promise.reject(new SqliteWorkerError("SQLite worker store is closed", "closed"));
   }
   const scope: OperationScope = {
-    maintenanceScope: getODatabaseMaintenanceScope(),
+    maintenanceScope: getAurotroneDatabaseMaintenanceScope(),
     createAdmission,
     assertCurrent,
     active: true,
@@ -163,7 +163,7 @@ export function createSqliteWorkerClient<Operations extends SqliteWorkerOperatio
             ? undefined
             : scope
               ? scope.maintenanceScope
-              : getODatabaseMaintenanceScope(),
+              : getAurotroneDatabaseMaintenanceScope(),
         },
       );
       pending.add(operation);

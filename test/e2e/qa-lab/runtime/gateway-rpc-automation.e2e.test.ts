@@ -9,7 +9,7 @@ import {
 } from "../../../../src/config/config.js";
 import { resetConfigOverrides } from "../../../../src/config/runtime-overrides.js";
 import { clearSessionStoreCacheForTest } from "../../../../src/config/sessions/store-writer-state.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import {
   disconnectGatewayClient,
   startGatewayWithClient,
@@ -53,11 +53,11 @@ it(
   "persists cron jobs, wakes ordinary session work, and aborts runs",
   { timeout: 90_000 },
   async () => {
-    const tempHome = tempDirs.make("o-gateway-automation-");
-    const stateDir = path.join(tempHome, ".o");
+    const tempHome = tempDirs.make("aurotrone-gateway-automation-");
+    const stateDir = path.join(tempHome, ".aurotrone");
     const workspaceDir = path.join(tempHome, "workspace");
     const bundledPluginsDir = path.join(tempHome, "empty-bundled-plugins");
-    const configPath = path.join(stateDir, "o.json");
+    const configPath = path.join(stateDir, "aurotrone.json");
     await Promise.all([
       fs.mkdir(workspaceDir, { recursive: true }),
       fs.mkdir(bundledPluginsDir, { recursive: true }),
@@ -151,7 +151,7 @@ it(
         },
         gateway: { auth: { mode: "token", token } },
         plugins: { slots: { memory: "none" } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
 
       gateway = await startGatewayWithClient({
         cfg: config,

@@ -1,9 +1,9 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { SecretInput } from "o/plugin-sdk/secret-input";
-import type { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { withEnvAsync } from "o/plugin-sdk/test-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { SecretInput } from "aurotrone/plugin-sdk/secret-input";
+import type { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { withEnvAsync } from "aurotrone/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createModelProviderConfig } from "../../test-support/model-provider-config.test-support.js";
 import { createOllamaWebSearchProvider } from "../web-search-provider.js";
@@ -18,15 +18,15 @@ const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({
     >(),
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: fetchWithSsrFGuardMock,
 }));
 
 type OllamaProviderConfigOverride = Partial<
-  NonNullable<NonNullable<OConfig["models"]>["providers"]>[string]
+  NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>[string]
 >;
 
-function createOllamaConfig(provider: OllamaProviderConfigOverride = {}): OConfig {
+function createOllamaConfig(provider: OllamaProviderConfigOverride = {}): AurotroneConfig {
   return createModelProviderConfig({
     ollama: { baseUrl: "http://ollama.local:11434/v1", api: "ollama", models: [], ...provider },
   });
@@ -58,7 +58,7 @@ function searchResponse() {
 const mockSuccessfulSearchResponse = () =>
   fetchWithSsrFGuardMock.mockResolvedValue(guardedResponse({ results: [] }));
 
-const runOllamaWebSearch = (config: OConfig) =>
+const runOllamaWebSearch = (config: AurotroneConfig) =>
   createSearchTool(config).execute({ query: "aurotrone" });
 
 function createSearchTool(config = createOllamaConfig(), searchConfig?: Record<string, unknown>) {
@@ -73,7 +73,7 @@ const authorization = (index = 0) =>
   new Headers(fetchRequest(index).init?.headers).get("Authorization");
 
 async function expectSetupNote(
-  config: OConfig,
+  config: AurotroneConfig,
   message: string,
   provider = createOllamaWebSearchProvider(),
 ) {

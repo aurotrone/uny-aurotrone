@@ -2,7 +2,7 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
 import { listAgentEntries, withAgentRosterFactsBatch } from "../agents/agent-scope-config.js";
 import { resolveConfiguredTalkSpeechProviderId } from "../config/talk.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isTtsConfigReservedKey, resolveEffectiveTtsConfig } from "../tts/tts-config.js";
 import { isConfigActivationValueEnabled } from "./gateway-startup-plugin-contracts.js";
 
@@ -107,7 +107,7 @@ function addConfiguredTtsProviderIds(target: Set<string>, value: unknown): void 
   }
 }
 
-export function collectConfiguredSpeechProviderIds(config: OConfig): ReadonlySet<string> {
+export function collectConfiguredSpeechProviderIds(config: AurotroneConfig): ReadonlySet<string> {
   const configured = new Set<string>();
   addConfiguredTtsProviderIds(configured, resolveEffectiveTtsConfig(config));
   const talkProviderId = resolveConfiguredTalkSpeechProviderId(config);

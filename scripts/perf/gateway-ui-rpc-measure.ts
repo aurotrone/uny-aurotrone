@@ -191,7 +191,7 @@ const rawFixture: unknown = JSON.parse(
   readFileSync(path.join(root, "team-shape-summary.json"), "utf8"),
 );
 assert(
-  isRecord(rawFixture) && rawFixture.format === "o-team-shape-v1",
+  isRecord(rawFixture) && rawFixture.format === "aurotrone-team-shape-v1",
   "team-shape fixture required",
 );
 const fixture = rawFixture;
@@ -843,7 +843,7 @@ async function connectPeer(
     "operator.pairing",
   ];
   const client = {
-    id: "o-control-ui",
+    id: "aurotrone-control-ui",
     version: "synthetic",
     buildId,
     platform: "web",
@@ -1072,7 +1072,7 @@ async function measure(id: string, method: string, params: unknown, peer: Peer, 
   assert(
     server.events.some(
       (event) =>
-        event.source === "o.gateway.rpc" &&
+        event.source === "aurotrone.gateway.rpc" &&
         event.method === method &&
         event.phase === "response",
     ),
@@ -1220,12 +1220,12 @@ function summaries() {
           responseBytes: rpcMetric("response", "responseBytes"),
           workerTasks: metric(
             (sample) =>
-              sample.server.events.filter((event) => event.source === "o.worker.task")
+              sample.server.events.filter((event) => event.source === "aurotrone.worker.task")
                 .length,
           ),
           workerThreadCpuMs: metric((sample) => {
             const cpu = sample.server.events
-              .filter((event) => event.source === "o.worker.task")
+              .filter((event) => event.source === "aurotrone.worker.task")
               .map((event) => event.threadCpuMs);
             if (!cpu.every((value): value is number => typeof value === "number")) {
               return undefined;
@@ -1236,7 +1236,7 @@ function summaries() {
             sample.server.events.reduce(
               (sum, event) =>
                 sum +
-                (event.source === "o.worker.task" && typeof event.runMs === "number"
+                (event.source === "aurotrone.worker.task" && typeof event.runMs === "number"
                   ? event.runMs
                   : 0),
               0,
@@ -1492,7 +1492,7 @@ try {
     }
   }
   const report = {
-    format: "o-gateway-ui-rpc-v1",
+    format: "aurotrone-gateway-ui-rpc-v1",
     entry,
     checkout,
     cohort: syncRoot ? { nonce: values.cohort, side: values.side, root: syncRoot } : undefined,

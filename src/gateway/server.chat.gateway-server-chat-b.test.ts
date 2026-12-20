@@ -30,7 +30,7 @@ import {
 import { resolveSessionStorePathForScope } from "../config/sessions/session-store-path.js";
 import { SessionTranscriptProjectionUnavailableError } from "../config/sessions/session-transcript-projection-error.js";
 import { waitForSessionTranscriptIndexReconcile } from "../config/sessions/session-transcript-reconcile.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   rotateAgentEventLifecycleGeneration,
   type AgentEventStream,
@@ -188,7 +188,7 @@ function testSessionFilePath(sessionDir: string, sessionId: string): string {
 
 type HistoryPage = {
   messages?: Array<{
-    __o?: { id?: string; seq?: number; truncated?: boolean; reason?: string };
+    __aurotrone?: { id?: string; seq?: number; truncated?: boolean; reason?: string };
   }>;
   nextOffset?: number;
   offset?: number;
@@ -292,11 +292,11 @@ function historyPage<T extends Record<string, unknown> = HistoryPage>(
   return rpcReq<T>(ws, "chat.history", makeMainSessionParams(params));
 }
 
-function readOSeq(message: unknown): number | undefined {
+function readAurotroneSeq(message: unknown): number | undefined {
   if (!message || typeof message !== "object" || Array.isArray(message)) {
     return undefined;
   }
-  const metadata = (message as Record<string, unknown>)["__o"];
+  const metadata = (message as Record<string, unknown>)["__aurotrone"];
   if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
     return undefined;
   }
@@ -522,7 +522,7 @@ async function fetchChatMessage(
 async function prepareUnconfiguredAcpHarnessSession(options?: { withMetadata?: boolean }) {
   openDirectChatSession({ fresh: true });
   const sessionKey = `agent:codex:acp:${randomUUID()}`;
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { entries: { main: {} } },
     acp: { enabled: true, backend: "acpx", allowedAgents: ["codex"] },
   };
@@ -750,7 +750,7 @@ describe("gateway server chat", () => {
         ownership: "explicit",
         defaults: { systemAgent: { agentId: "main" } },
         entries: { main: {}, writer: {} },
-      } satisfies OConfig["agents"];
+      } satisfies AurotroneConfig["agents"];
       await writeGatewayConfig({ agents });
       await writeSessionStore({
         agentId: "writer",
@@ -760,7 +760,7 @@ describe("gateway server chat", () => {
       const writerConfig = {
         agents,
         session: { store: path.join(sessionDir, "sessions-{agentId}.json") },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const context = createDirectChatContext({ getRuntimeConfig: () => writerConfig });
       source = await registerActiveRpcSourceForTest(
         "run-writer",
@@ -1707,7 +1707,7 @@ describe("gateway server chat", () => {
     const runId = "idem-restart-safe-projection-retry";
     await writeStoredMainSession(makeDoneSessionEntry());
     const config = getRuntimeConfig();
-    const localConfig: OConfig = {
+    const localConfig: AurotroneConfig = {
       ...config,
       gateway: { ...config.gateway, auth: { mode: "none" } },
     };
@@ -2174,14 +2174,14 @@ describe("gateway server chat", () => {
       const page = await historyPage<{
         messages?: Array<{
           content?: Array<{ text?: string }>;
-          __o?: { turnBoundary?: boolean };
+          __aurotrone?: { turnBoundary?: boolean };
         }>;
       }>(ws, { limit: 1, offset: 1 });
 
       expect(page.ok).toBe(true);
       expect(page.payload?.messages).toHaveLength(1);
       expect(page.payload?.messages?.[0]?.content?.[0]?.text).toBe("heartbeat run output");
-      expect(page.payload?.messages?.[0]?.["__o"]?.turnBoundary).toBe(true);
+      expect(page.payload?.messages?.[0]?.["__aurotrone"]?.turnBoundary).toBe(true);
     });
   });
 
@@ -2290,7 +2290,7 @@ describe("gateway server chat", () => {
         ],
         mediaImageLayout: { slots: [{ kind: "offloaded", factIndex: 1 }] },
       }) as unknown as Record<string, unknown>;
-      const metadata = persisted["__o"] as Record<string, unknown>;
+      const metadata = persisted["__aurotrone"] as Record<string, unknown>;
       const facts = metadata.media as Array<Record<string, unknown>>;
       Object.assign(expectDefined(facts[2], "local media fact"), {
         data: "private-inline-data",
@@ -2329,7 +2329,7 @@ describe("gateway server chat", () => {
         expect(messages[0], boundary).toMatchObject({
           role: "user",
           content: "inspect mixed attachments",
-          __o: {
+          __aurotrone: {
             keepMe: { durable: true },
             mediaImageLayout: { slots: [{ kind: "offloaded", factIndex: 1 }] },
             media: [
@@ -2346,7 +2346,7 @@ describe("gateway server chat", () => {
           },
         });
         const projectedMedia = (
-          (messages[0] as { __o?: { media?: Array<Record<string, unknown>> } })["__o"]
+          (messages[0] as { __aurotrone?: { media?: Array<Record<string, unknown>> } })["__aurotrone"]
             ?.media ?? []
         ).map((fact) => fact.path ?? fact.url ?? null);
         expect(projectedMedia, boundary).toEqual([
@@ -2560,7 +2560,7 @@ describe("gateway server chat", () => {
       ]);
       await waitForSessionTranscriptIndexReconcile({
         agentId: "main",
-        path: path.join(sessionDir, "o-agent.sqlite"),
+        path: path.join(sessionDir, "aurotrone-agent.sqlite"),
       });
 
       const stale = await fetchChatMessage(ws, makeMainMessageParams("msg-stale"));
@@ -2704,7 +2704,7 @@ describe("gateway server chat", () => {
         const first = await historyPage(ws, { limit: 4, offset: 0 });
         expect(first.ok).toBe(true);
         expect(
-          first.payload?.messages?.map(readOSeq),
+          first.payload?.messages?.map(readAurotroneSeq),
           JSON.stringify(first.payload),
         ).toEqual(expectedFirstSeqs);
         expect(JSON.stringify(first.payload?.messages)).toContain(marker);
@@ -2713,7 +2713,7 @@ describe("gateway server chat", () => {
 
         const older = await historyPage(ws, { limit: 4, offset: first.payload?.nextOffset });
         expect(older.ok).toBe(true);
-        expect(older.payload?.messages?.map(readOSeq)).toEqual(expectedOlderSeqs);
+        expect(older.payload?.messages?.map(readAurotroneSeq)).toEqual(expectedOlderSeqs);
         expect(older.payload?.hasMore).toBe(false);
         expect(older.payload?.nextOffset).toBeUndefined();
       });
@@ -2816,7 +2816,7 @@ describe("gateway server chat", () => {
         expect(firstMessages).toHaveLength(1);
         expect(firstPage.payload?.messages).toMatchObject([
           {
-            __o: { id: projectedMessageId, truncated: true, reason: "oversized" },
+            __aurotrone: { id: projectedMessageId, truncated: true, reason: "oversized" },
           },
         ]);
         expect(firstPage.payload?.hasMore).toBe(true);
@@ -2847,12 +2847,12 @@ describe("gateway server chat", () => {
         }
         expect(complete).toBe(true);
         const olderMessages = messages.filter(
-          (message) => message["__o"]?.id === olderMessageId,
+          (message) => message["__aurotrone"]?.id === olderMessageId,
         );
         expect(olderMessages).toHaveLength(1);
         expect(JSON.stringify(olderMessages)).toContain("reachable older message");
         expect(
-          messages.filter((message) => message["__o"]?.id === projectedMessageId),
+          messages.filter((message) => message["__aurotrone"]?.id === projectedMessageId),
         ).toHaveLength(1);
       } finally {
         unsubscribe();

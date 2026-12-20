@@ -8,10 +8,10 @@ import {
   type IrohEndpointKey,
   type Ed25519PublicKey,
   type StatementSigner,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { StoredAuro } from "./auro-store.js";
 import { DiscoveryRequestError, type DiscoveryClient } from "./discovery-client.js";
-import { canonicalMemberProfiles, type OIdMemberProfiles } from "./member-profiles.js";
+import { canonicalMemberProfiles, type AurotroneIdMemberProfiles } from "./member-profiles.js";
 
 export type PublishOutcome =
   | {
@@ -146,7 +146,7 @@ function buildDescriptor(
 
 export async function publishAuro(params: {
   record: StoredAuro;
-  readMemberProfiles?: OIdMemberProfiles["read"];
+  readMemberProfiles?: AurotroneIdMemberProfiles["read"];
   relayUrl: string;
   client: DiscoveryClient;
   signer: StatementSigner;

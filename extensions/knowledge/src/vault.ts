@@ -1,6 +1,6 @@
 import * as fs from "node:fs";
 import path from "node:path";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { Check } from "typebox/value";
 import { annotationEvidence } from "./annotations.js";
 import { ATTACHMENT_DOWNLOAD_CHUNK_BYTES } from "./attachment-contract.js";

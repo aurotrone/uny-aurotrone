@@ -1,5 +1,5 @@
 import type { SectionBlock } from "@slack/types";
-import { chunkTextForOutbound } from "o/plugin-sdk/text-chunking";
+import { chunkTextForOutbound } from "aurotrone/plugin-sdk/text-chunking";
 import { escapeSlackMrkdwn } from "./monitor/mrkdwn.js";
 import { SLACK_SECTION_TEXT_MAX } from "./presentation.js";
 

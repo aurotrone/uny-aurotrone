@@ -108,7 +108,7 @@ function listRuntimeFiles(root: string): string[] {
 }
 
 function readManifestText(root: string): string {
-  const resolvedManifestPath = path.resolve(REPO_ROOT, root, "o.plugin.json");
+  const resolvedManifestPath = path.resolve(REPO_ROOT, root, "aurotrone.plugin.json");
   return fs.existsSync(resolvedManifestPath) ? fs.readFileSync(resolvedManifestPath, "utf8") : "";
 }
 
@@ -137,7 +137,7 @@ function isTypeOnlyClause(clause: string | undefined): boolean {
     .every((part) => !part.trim() || part.trim().startsWith("type "));
 }
 
-const PROCESS_SDK = "o/plugin-sdk/process-runtime";
+const PROCESS_SDK = "aurotrone/plugin-sdk/process-runtime";
 const PROCESS_RESOLVER = "resolveRuntimeDependencyEntrypointUrl";
 const processPackageSpecifiers = new Map<string, string>(
   Object.entries(runtimeProcessDependencyEntrypoints)
@@ -274,7 +274,7 @@ describe("extension runtime dependency manifests", () => {
 
   it("counts process packages only for calls bound to the SDK resolver", () => {
     const source =
-      'import { resolveRuntimeDependencyEntrypointUrl as resolve } from "o/plugin-sdk/process-runtime";';
+      'import { resolveRuntimeDependencyEntrypointUrl as resolve } from "aurotrone/plugin-sdk/process-runtime";';
     expect(
       collectProcessRuntimeImports(
         source +

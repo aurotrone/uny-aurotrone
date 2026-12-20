@@ -1,4 +1,4 @@
-import type { WebSocket } from "o/plugin-sdk/websocket-runtime";
+import type { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import type { CDPSession, Frame, Page } from "playwright-core";
 import { getPwAiModule } from "../pw-ai-module.js";
 import { watchPanelPasskeys } from "../pw-panel-passkeys.js";

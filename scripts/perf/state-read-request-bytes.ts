@@ -13,7 +13,7 @@ import {
   freezeTrustedJsonSnapshot,
   isDeeplyFrozenPlainData,
 } from "../../src/shared/immutable-data.ts";
-import type { OStateReadRequest } from "../../src/state/o-state-read.types.js";
+import type { AurotroneStateReadRequest } from "../../src/state/aurotrone-state-read.types.js";
 
 const { values } = parseArgs({
   options: {
@@ -35,16 +35,16 @@ assert(values.baseline, "--baseline must name the original request module");
 assert(["captured", "full150"].includes(values.environment));
 assert(["sqlite", "unconfigured"].includes(values.engine));
 assert(["mixed", "session-list", "shared-facts", "payloads"].includes(values.shape));
-const baseline: typeof import("../../src/state/o-state-read-request.js") = await import(
+const baseline: typeof import("../../src/state/aurotrone-state-read-request.js") = await import(
   pathToFileURL(values.baseline).href
 );
 const candidate: typeof baseline = await import(
   values.module
     ? pathToFileURL(values.module).href
-    : new URL("../../src/state/o-state-read-request.ts", import.meta.url).href
+    : new URL("../../src/state/aurotrone-state-read-request.ts", import.meta.url).href
 );
 let capture:
-  | ((command: OStateReadRequest["command"]) => OStateReadRequest["command"])
+  | ((command: AurotroneStateReadRequest["command"]) => AurotroneStateReadRequest["command"])
   | undefined;
 let transportSha256: string | undefined;
 if (values["transport-source"]) {
@@ -57,15 +57,15 @@ if (values["transport-source"]) {
     `${transformSync(source.slice(start), { loader: "ts", target: "esnext" }).code}\nreturn StateReadTransport;`,
     ["isDeeplyFrozenPlainData"],
   )(isDeeplyFrozenPlainData) as new (
-    command: OStateReadRequest["command"],
+    command: AurotroneStateReadRequest["command"],
     source: object,
   ) => {
-    capturedCommand: OStateReadRequest["command"];
+    capturedCommand: AurotroneStateReadRequest["command"];
   };
   capture = (command) => new Transport(command, {}).capturedCommand;
 }
 const sourceEnvironment = {
-  AUROTRONE_STATE_DIR: "/synthetic/o/state",
+  AUROTRONE_STATE_DIR: "/synthetic/aurotrone/state",
   AUROTRONE_SUPERVISOR_MODE: "external" as const,
   ...Object.fromEntries(
     Array.from({ length: 148 }, (_, index) => [
@@ -93,7 +93,7 @@ const selection: DatabaseEngineSelection = Object.freeze({
     "package-activation": "sqlite",
   }),
 });
-let commands: OStateReadRequest["command"][] = [
+let commands: AurotroneStateReadRequest["command"][] = [
   { type: "machineState.read", input: { key: "synthetic/key/中🦞" } },
   { type: "backup.runs" },
   { type: "operatorApprovals.pendingSnapshot", input: { cursor: "synthetic/cursor" } },
@@ -224,15 +224,15 @@ if (values.shape === "payloads") {
     { type: "machineState.read", input: { key: '"\\\n\u0000\ud800'.repeat(20000) } },
   );
 }
-function request(index: number): OStateReadRequest {
+function request(index: number): AurotroneStateReadRequest {
   return {
     context: {
       databaseEngineSelection: values.engine === "sqlite" ? selection : undefined,
       environment: { ...environment },
-      existingSchemaPath: "/synthetic/o/state/o.db",
+      existingSchemaPath: "/synthetic/aurotrone/state/aurotrone.db",
     },
-    databasePath: "/synthetic/o/state/o.db",
-    location: "/synthetic/snapshots/read/o.db",
+    databasePath: "/synthetic/aurotrone/state/aurotrone.db",
+    location: "/synthetic/snapshots/read/aurotrone.db",
     expectedIdentity: "file:123:456",
     snapshotRoot: "/synthetic/snapshots/read",
     checkFreshAdmission: true,
@@ -279,7 +279,7 @@ for (const group of groups) {
   }
   const channel =
     capture && values["transport-mode"] === "dispatch" ? new MessageChannel() : undefined;
-  const measure = (input: OStateReadRequest) => {
+  const measure = (input: AurotroneStateReadRequest) => {
     if (!capture) {
       return candidate.requestBytes(input);
     }

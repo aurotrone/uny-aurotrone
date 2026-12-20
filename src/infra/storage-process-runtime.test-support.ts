@@ -28,7 +28,7 @@ export const storageProcessTestEntrypoints = {
     "database-engine/github-publication-reservation.worker.test-support",
   ),
   sharedStateWalFixture: entrypoint(
-    "../state/o-state-worker-wal.test-support",
-    "state/o-state-worker-wal.test-support.js",
+    "../state/aurotrone-state-worker-wal.test-support",
+    "state/aurotrone-state-worker-wal.test-support.js",
   ),
 } as const;

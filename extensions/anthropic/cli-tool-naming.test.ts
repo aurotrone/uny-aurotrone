@@ -12,13 +12,13 @@ const TOOLING_PROMPT = [
 
 const backend = buildAnthropicCliBackend();
 
-function transformPrompt(systemPrompt: string, AurotroneMcpToolNames?: readonly string[]) {
+function transformPrompt(systemPrompt: string, openAuroMcpToolNames?: readonly string[]) {
   return backend.transformSystemPrompt?.({
     provider: "claude-cli",
     modelId: "claude-test-model",
     modelDisplay: "anthropic/claude-test-model",
     systemPrompt,
-    AurotroneMcpToolNames,
+    openAuroMcpToolNames,
   });
 }
 
@@ -27,9 +27,9 @@ describe("Claude CLI tool naming guidance", () => {
     const prompt = transformPrompt(TOOLING_PROMPT, ["message"]);
 
     expect(prompt?.startsWith(TOOLING_PROMPT)).toBe(true);
-    expect(prompt).toContain("`mcp__o__<name>`");
-    expect(prompt).toContain("ToolSearch `select:mcp__o__<name>`");
-    expect(prompt).toContain("`mcp__o__message(action=send)`");
+    expect(prompt).toContain("`mcp__aurotrone__<name>`");
+    expect(prompt).toContain("ToolSearch `select:mcp__aurotrone__<name>`");
+    expect(prompt).toContain("`mcp__aurotrone__message(action=send)`");
   });
 
   it.each([{ tools: undefined }, { tools: [] }])(
@@ -42,8 +42,8 @@ describe("Claude CLI tool naming guidance", () => {
   it("omits message delivery guidance when only other Aurotrone MCP tools are exposed", () => {
     const prompt = transformPrompt(TOOLING_PROMPT, ["read"]);
 
-    expect(prompt).toContain("ToolSearch `select:mcp__o__<name>`");
-    expect(prompt).not.toContain("mcp__o__message");
+    expect(prompt).toContain("ToolSearch `select:mcp__aurotrone__<name>`");
+    expect(prompt).not.toContain("mcp__aurotrone__message");
     expect(prompt).not.toContain("SendMessage");
   });
 

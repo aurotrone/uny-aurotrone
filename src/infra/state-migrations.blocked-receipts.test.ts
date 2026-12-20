@@ -7,11 +7,11 @@ import { assertDoctorPreflightMigrationsComplete } from "../commands/doctor-conf
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import * as stateDatabase from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import * as stateDatabase from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { runtimeProcessEntrypoints } from "./runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "./runtime-worker-url.js";
@@ -26,15 +26,15 @@ import * as workerCpu from "./worker-cpu.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(() => {
-    closeOAgentDatabasesForTest();
-    stateDatabase.closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    stateDatabase.closeAurotroneStateDatabaseForTest();
     vi.restoreAllMocks();
     cleanup();
   });
 });
 
 function fixture() {
-  const root = tempDirs.make("o-blocked-migration-receipts-");
+  const root = tempDirs.make("aurotrone-blocked-migration-receipts-");
   const stateDir = path.join(root, "state");
   const bundledRoot = path.join(root, "extensions");
   fs.mkdirSync(stateDir);
@@ -106,10 +106,10 @@ it.each([
     const execBytes = JSON.stringify({ version: 1, defaults: {}, agents: {} });
     fs.writeFileSync(execPath, execBytes);
     if (exitHeartbeat) {
-      stateDatabase.openOStateDatabase({ env });
-      openOAgentDatabase({ agentId: "planner", env });
-      closeOAgentDatabasesForTest();
-      stateDatabase.closeOStateDatabaseForTest();
+      stateDatabase.openAurotroneStateDatabase({ env });
+      openAurotroneAgentDatabase({ agentId: "planner", env });
+      closeAurotroneAgentDatabasesForTest();
+      stateDatabase.closeAurotroneStateDatabaseForTest();
     }
     const plan = await planLegacyStateMigrationsReadOnly({
       mode: "doctor",
@@ -191,7 +191,7 @@ it("names the plugin refusal on the adjacent automatic-only step and Doctor erro
   const pluginRoot = path.join(bundledRoot, "refusing-owner");
   fs.mkdirSync(pluginRoot);
   fs.writeFileSync(
-    path.join(pluginRoot, "o.plugin.json"),
+    path.join(pluginRoot, "aurotrone.plugin.json"),
     JSON.stringify({
       id: "refusing-owner",
       configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -234,13 +234,13 @@ it.each([
 ])("carries a $kind schema refusal through preparation to the automatic tail", async (failure) => {
   const { env, migrate, emitted } = fixture();
   if (failure.kind === "returned") {
-    const databasePath = resolveOStateSqlitePath(env);
+    const databasePath = resolveAurotroneStateSqlitePath(env);
     fs.mkdirSync(path.dirname(databasePath), { recursive: true });
     const database = new DatabaseSync(databasePath);
     database.exec("PRAGMA user_version = 999");
     database.close();
   } else {
-    vi.spyOn(stateDatabase, "prepareOStateDatabaseSchema").mockImplementationOnce(() => {
+    vi.spyOn(stateDatabase, "prepareAurotroneStateDatabaseSchema").mockImplementationOnce(() => {
       throw new Error(failure.message);
     });
   }
@@ -253,7 +253,7 @@ it.each([
 it("carries a prelude refusal into every later Doctor receipt", async () => {
   const { root, env, migrate } = fixture();
   const workspace = path.join(root, "workspace");
-  const source = path.join(workspace, "o-workspace-state.json");
+  const source = path.join(workspace, "aurotrone-workspace-state.json");
   const raw = JSON.stringify({ version: 1, setupCompletedAt: "2026-07-01T00:00:00.000Z" });
   fs.mkdirSync(workspace);
   fs.writeFileSync(source, raw);

@@ -1,12 +1,12 @@
-import type { HealthCheck, HealthFinding } from "o/plugin-sdk/health";
+import type { HealthCheck, HealthFinding } from "aurotrone/plugin-sdk/health";
 import type {
   OpenKeyedStoreOptions,
   PluginStateEntry,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   asOptionalRecord as readRecord,
   normalizeOptionalString as nonEmptyString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { findCrabboxBinary } from "./crabbox-binary.js";
 import * as managedBinary from "./crabbox-managed-binary.js";
 import {
@@ -31,7 +31,7 @@ const CRABBOX_SETUP_SECRETS_CHECK_ID = "crabbox/setup-secrets";
 const CRABBOX_WARM_IMAGES_CHECK_ID = "crabbox/warm-images";
 
 export type CrabboxDoctorRegistrationHost = {
-  readonly oRoot: string;
+  readonly aurotroneRoot: string;
   readonly inspectSetupSecrets: (
     names: readonly string[],
     env?: NodeJS.ProcessEnv,
@@ -48,7 +48,7 @@ export type CrabboxDoctorRegistrationHost = {
   ) => Promise<PluginStateEntry<T>[]>;
 };
 
-function createCrabboxCloudWorkerProfileCheck(oRoot: string): HealthCheck {
+function createCrabboxCloudWorkerProfileCheck(aurotroneRoot: string): HealthCheck {
   return {
     id: CRABBOX_CLOUD_WORKER_PROFILE_CHECK_ID,
     kind: "plugin",
@@ -92,7 +92,7 @@ function createCrabboxCloudWorkerProfileCheck(oRoot: string): HealthCheck {
         const explicitBinary = nonEmptyString(target.settings?.binary);
         const binary = findCrabboxBinary({
           ...(explicitBinary ? { explicit: explicitBinary } : {}),
-          oRoot,
+          aurotroneRoot,
           pathEnv: ctx.env?.PATH ?? process.env.PATH,
         });
         const result = binary ? await probe(binary) : undefined;
@@ -290,7 +290,7 @@ export function registerCrabboxWorkerProviderDoctorChecks(
     host.registerHealthCheck(createCrabboxSetupSecretsCheck(host));
   }
   if (!host.getHealthCheck(CRABBOX_CLOUD_WORKER_PROFILE_CHECK_ID)) {
-    host.registerHealthCheck(createCrabboxCloudWorkerProfileCheck(host.oRoot));
+    host.registerHealthCheck(createCrabboxCloudWorkerProfileCheck(host.aurotroneRoot));
   }
   if (!host.getHealthCheck(CRABBOX_WARM_IMAGES_CHECK_ID)) {
     host.registerHealthCheck({

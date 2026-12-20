@@ -1,4 +1,4 @@
-import { resolveCurrentOCliInvocation } from "../../infra/o-cli-invocation.js";
+import { resolveCurrentAurotroneCliInvocation } from "../../infra/aurotrone-cli-invocation.js";
 
 const TEST_RUNNER_ENV_PREFIXES = ["VITEST_", "AUROTRONE_VITEST_"];
 
@@ -7,11 +7,11 @@ function quoteShellArg(value: string): string {
   return `'${value.replaceAll("'", escapedQuote)}'`;
 }
 
-export function buildCurrentOCliExecRequest(
+export function buildCurrentAurotroneCliExecRequest(
   args: string[],
   env: NodeJS.ProcessEnv = process.env,
 ) {
-  const invocation = resolveCurrentOCliInvocation(args);
+  const invocation = resolveCurrentAurotroneCliInvocation(args);
   const argv = [invocation.command, ...invocation.args];
   const overrides: Record<string, string> = { ...invocation.env };
   for (const key of Object.keys(env)) {

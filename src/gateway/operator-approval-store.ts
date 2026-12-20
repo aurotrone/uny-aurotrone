@@ -22,17 +22,17 @@ import {
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import { resolveGlobalMap } from "../shared/global-singleton.js";
 import { createKeyedFifoLeaseRegistry } from "../shared/keyed-fifo-lease.js";
-import { isStateDatabaseReadAdmissionInvalidatedError } from "../state/o-state-db-async-lifecycle.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
+import { isStateDatabaseReadAdmissionInvalidatedError } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
 import type {
-  OStateReadCommand,
-  OStateReadResult,
-} from "../state/o-state-read.types.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
-import type { OStateWorkerOperationOptions } from "../state/o-state-worker-contract.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+  AurotroneStateReadCommand,
+  AurotroneStateReadResult,
+} from "../state/aurotrone-state-read.types.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import type { AurotroneStateWorkerOperationOptions } from "../state/aurotrone-state-worker-contract.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import { batchStateDomainPublications } from "../state/state-domain-publication.js";
 import { prepareOperatorApprovalPendingView } from "./operator-approval-pending-view.js";
 import type {
@@ -81,15 +81,15 @@ export function isOperatorApprovalStoreOutcomeUnknown(error: unknown): boolean {
 
 type Operation = keyof OperatorApprovalWorkerOperations;
 type Options = {
-  databaseOptions?: OStateDatabaseOptions;
+  databaseOptions?: AurotroneStateDatabaseOptions;
   assertCurrent?: () => void;
   guard?: OperatorApprovalStoreGuard;
 };
 type Input<Key extends Operation> = OperatorApprovalWorkerOperations[Key]["input"] & Options;
 
-const leases = createKeyedFifoLeaseRegistry(Symbol.for("o.operatorApprovalStoreLeases"));
+const leases = createKeyedFifoLeaseRegistry(Symbol.for("aurotrone.operatorApprovalStoreLeases"));
 const queuedWrites = resolveGlobalMap<string, { count: number }>(
-  Symbol.for("o.operatorApprovalQueuedWrites"),
+  Symbol.for("aurotrone.operatorApprovalQueuedWrites"),
   "close-and-restart",
 );
 
@@ -105,13 +105,13 @@ function retainQueuedWrite(path: string) {
 }
 
 async function runApprovalStoreOperation<T>(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   input: unknown,
   operation: (
     scope: Pick<SqliteWorkerStore<OperatorApprovalWorkerOperations>, "execute">,
     preparation: SqliteWorkerInputPreparation,
   ) => Promise<T>,
-  options?: Omit<OStateWorkerOperationOptions, "existingOnly">,
+  options?: Omit<AurotroneStateWorkerOperationOptions, "existingOnly">,
   assertCurrent?: () => void,
 ): Promise<T> {
   context.admission.assertCurrent();
@@ -128,7 +128,7 @@ async function runApprovalStoreOperation<T>(
     preparation.assertCurrent();
     context.admission.assertCurrent();
     assertCurrent?.();
-    return await runOStateWorkerOperation(
+    return await runAurotroneStateWorkerOperation(
       context,
       (scope) => operation(scope, preparation),
       options,
@@ -145,19 +145,19 @@ function execute<Key extends Operation>(
   options?: {
     onCommitted?: (resolutionKey: string) => void;
     changesExecPolicy?: boolean;
-    context?: OStateWorkerContext;
+    context?: AurotroneStateWorkerContext;
     read?: {
-      command: Extract<OStateReadCommand, { type: `operatorApprovals.${string}` }>;
+      command: Extract<AurotroneStateReadCommand, { type: `operatorApprovals.${string}` }>;
       onCurrent?: (isCurrent: () => boolean) => void;
       project: (
-        result: OStateReadResult,
+        result: AurotroneStateReadResult,
       ) => OperatorApprovalWorkerOperations[Key]["output"] | undefined;
     };
   },
 ): Promise<OperatorApprovalWorkerOperations[Key]["output"]> {
   const context =
     options?.context ??
-    captureOStateWorkerContext({
+    captureAurotroneStateWorkerContext({
       ...databaseOptions,
       path: databaseOptions?.database?.path ?? databaseOptions?.path,
     });
@@ -333,10 +333,10 @@ export function consumeOperatorApprovalAllowOnce(params: Input<"operatorApproval
 }
 
 async function readApprovalStoreCommand(
-  context: OStateWorkerContext,
-  command: Extract<OStateReadCommand, { type: `operatorApprovals.${string}` }>,
+  context: AurotroneStateWorkerContext,
+  command: Extract<AurotroneStateReadCommand, { type: `operatorApprovals.${string}` }>,
   onCurrent?: (isCurrent: () => boolean) => void,
-): Promise<OStateReadResult> {
+): Promise<AurotroneStateReadResult> {
   if (
     command.type === "operatorApprovals.pending" ||
     command.type === "operatorApprovals.prepareReplay"
@@ -366,7 +366,7 @@ async function readApprovalStoreCommand(
           };
     }
   }
-  const result = await executeExistingOStateRead(
+  const result = await executeExistingAurotroneStateRead(
     { env: context.environment, path: context.admission.databasePath },
     command,
   );
@@ -377,11 +377,11 @@ async function readApprovalStoreCommand(
 }
 
 async function readApprovalStore<T>(
-  command: Extract<OStateReadCommand, { type: `operatorApprovals.${string}` }>,
+  command: Extract<AurotroneStateReadCommand, { type: `operatorApprovals.${string}` }>,
   { databaseOptions, assertCurrent, guard }: Options,
-  project: (result: OStateReadResult) => T | undefined,
+  project: (result: AurotroneStateReadResult) => T | undefined,
 ): Promise<T> {
-  const context = captureOStateWorkerContext({
+  const context = captureAurotroneStateWorkerContext({
     ...databaseOptions,
     path: databaseOptions?.database?.path ?? databaseOptions?.path,
   });
@@ -448,7 +448,7 @@ export function validateCronStandingGrant(params: CronStandingGrantLookupInput &
 }
 
 export function consumeCronStandingGrant(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   input: CronStandingGrantLookupInput & { recordUse: boolean },
   assertCurrent: () => void,
 ): Promise<ConsumeCronStandingGrantResult> {

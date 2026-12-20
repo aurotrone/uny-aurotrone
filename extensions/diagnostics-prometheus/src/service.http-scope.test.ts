@@ -6,7 +6,7 @@ const mockAuthorityState = vi.hoisted(() => ({
 }));
 
 // mock-isolation: unit-test /api/diagnostics/prometheus scope enforcement via synthetic request authority.
-vi.mock("o/plugin-sdk/gateway-request-authority", () => ({
+vi.mock("aurotrone/plugin-sdk/gateway-request-authority", () => ({
   getGatewayRequestAuthorityV1: () => mockAuthorityState.current,
 }));
 

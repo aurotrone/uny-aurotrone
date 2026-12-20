@@ -253,7 +253,7 @@ async function appendWake(
       content: "Continue the Aurotrone runtime event.",
       timestamp,
       provenance,
-      __o: {
+      __aurotrone: {
         senderIsOwner: false,
         requesterOrigin: { messageProvider: "webchat", operatorProfileId: "owner-profile" },
       },

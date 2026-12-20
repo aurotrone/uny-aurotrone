@@ -50,7 +50,7 @@ process.stdout.write(JSON.stringify({candidate:{files:files.length},topFiles:fil
 `;
 
 function fixture(extraFiles: Record<string, string> = {}) {
-  const root = temporary.make("o-capsule-mirror-");
+  const root = temporary.make("aurotrone-capsule-mirror-");
   const repository = join(root, "repository");
   const home = join(root, "home");
   const syncRoot = join(root, "staging");
@@ -189,7 +189,7 @@ describe.skipIf(process.platform === "win32")("persistent Crabbox source capsule
       try {
         expect(f.git(capsule.directory, "rev-parse", "main")).toBe(source);
         expect(f.git(capsule.directory, "diff", "--name-only", "main").split("\n")).toEqual([
-          ".o-crabbox-changed-gate.bundle",
+          ".aurotrone-crabbox-changed-gate.bundle",
           "change.txt",
         ]);
         expect(capsule).toMatchObject({

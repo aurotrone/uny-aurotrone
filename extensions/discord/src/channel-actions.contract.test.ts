@@ -1,5 +1,5 @@
-import { installChannelActionsContractSuite } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { installChannelActionsContractSuite } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { discordPlugin } from "../api.js";
 
@@ -36,7 +36,7 @@ describe("discord actions contract", () => {
               },
             },
           },
-        } as OConfig,
+        } as AurotroneConfig,
         expectedActions: ["send", "poll", "react", "reactions", "emoji-list"],
         expectedCapabilities: ["presentation"],
       },

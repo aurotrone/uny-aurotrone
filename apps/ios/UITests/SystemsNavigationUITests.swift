@@ -47,9 +47,9 @@ final class SystemsNavigationUITests: XCTestCase {
         let app = XCUIApplication()
         defer { app.terminate() }
         app.launchArguments = [
-            "--o-reset-onboarding",
-            "--o-initial-tab", "chat",
-            "--o-initial-destination", "chat",
+            "--aurotrone-reset-onboarding",
+            "--aurotrone-initial-tab", "chat",
+            "--aurotrone-initial-destination", "chat",
             "-AppleLanguages", "(en)",
             "-sidebar.pinnedPages", "overview,usage,cron,systems",
         ]
@@ -76,11 +76,11 @@ final class SystemsNavigationUITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
         app.launchArguments = [
-            "--o-screenshot-mode",
-            "--o-initial-destination", "chat",
-            "--o-sidebar-visibility", "visible",
-            "--o-ui-test-readiness",
-            "--o-appearance", "light",
+            "--aurotrone-screenshot-mode",
+            "--aurotrone-initial-destination", "chat",
+            "--aurotrone-sidebar-visibility", "visible",
+            "--aurotrone-ui-test-readiness",
+            "--aurotrone-appearance", "light",
             "-sidebar.pinnedPages", pinnedPages,
             "-AppleLanguages", "(en)",
         ]

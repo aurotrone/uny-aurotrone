@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { Client } from "pg";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { describeAdmittedDatabaseStores } from "../infra/database-engine/admitted-diagnostics.js";
 import { formatDatabaseStoreDiagnostic } from "../infra/database-engine/diagnostics-format.js";
 import type { DatabaseStoreDiagnostic } from "../infra/database-engine/diagnostics.js";
@@ -18,8 +18,8 @@ import {
   resolvePackageActivationJournalPath,
 } from "../infra/package-update-activation-paths.js";
 import { retireSqliteDatabaseAdmissionForPath } from "../infra/sqlite-database-admission.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import { inspectDoctorDatabaseEngines } from "./doctor-database-engine-inspection.js";
 import {
   buildStatusDatabaseStoreRows,
@@ -29,15 +29,15 @@ import {
 const fixtureAdmissionPaths = new Set<string>();
 
 export const diagnosticPaths = {
-  state: "state/o.sqlite",
-  agent: "agents/main/agent/o-agent.sqlite",
+  state: "state/aurotrone.sqlite",
+  agent: "agents/main/agent/aurotrone-agent.sqlite",
   workboard: "plugins/workboard/workboard.sqlite",
   logbook: "logbook/logbook.sqlite",
   "team-reports": "plugins/team-reports/team-reports.sqlite",
 };
 export const matrixRoot =
-  "matrix/accounts/retained/server__user/1111111111111111/state/o.sqlite";
-export const retainedAgentRoot = "agents/retained/agent/o-agent.sqlite";
+  "matrix/accounts/retained/server__user/1111111111111111/state/aurotrone.sqlite";
+export const retainedAgentRoot = "agents/retained/agent/aurotrone-agent.sqlite";
 
 function fixtureStores(root: string) {
   return [
@@ -47,7 +47,7 @@ function fixtureStores(root: string) {
   ].map(([family, relative]) => ({ family: family!, file: path.join(root, relative!) }));
 }
 
-export function diagnosticConfig(connection?: string): OConfig {
+export function diagnosticConfig(connection?: string): AurotroneConfig {
   return {
     plugins: {
       entries: Object.fromEntries<{ enabled: boolean }>(
@@ -109,7 +109,7 @@ export async function createDiagnosticStores(root: string) {
 
 async function admittedStatusOutput(
   root: string,
-  config: OConfig,
+  config: AurotroneConfig,
   descriptors: Map<string, PortDescriptor>,
   connection?: string,
 ) {
@@ -157,10 +157,10 @@ export async function portDiagnosticStore(params: {
   {
     using anchor = openNodeSqliteDatabase(file);
     anchor.exec(
-      "CREATE TABLE o_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
+      "CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
     );
     anchor
-      .prepare("INSERT INTO o_engine_anchor VALUES (?, 'postgres', ?)")
+      .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
       .run(storeId, namespace);
   }
   await descriptor.admit?.(file, { connection: params.connection, schemaPrefix: "doctor_proof" });
@@ -283,7 +283,7 @@ function expectedAdmittedStatus([defaultEngine, postgresFamily]: StatusExpectati
 
 export async function diagnosticOutput(
   root: string,
-  config: OConfig,
+  config: AurotroneConfig,
   descriptors: Map<string, PortDescriptor>,
   stores: DatabaseStoreDiagnostic | DatabaseStoreDiagnostic[],
   expectedStatus: StatusExpectation,
@@ -310,7 +310,7 @@ export async function diagnosticOutput(
     .replaceAll(root, "<state>")
     .replaceAll(process.cwd(), "<install>")
     .replaceAll(os.tmpdir(), "<temporary>")
-    .replaceAll(/o-\d+/g, "o-<uid>")
+    .replaceAll(/aurotrone-\d+/g, "aurotrone-<uid>")
     .replaceAll(/doctor_proof_[a-f0-9]+/g, "<namespace>")
     .replaceAll(/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/g, "<store-id>");
   if (normalizedConnection) {

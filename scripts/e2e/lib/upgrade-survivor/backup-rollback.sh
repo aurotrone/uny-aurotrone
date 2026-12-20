@@ -12,10 +12,10 @@ capture_backup_rollback() {
 
   cp -a "$npm_config_prefix" "$retained_prefix"
   local retained_package
-  retained_package="$(o_e2e_package_root "$retained_prefix")"
+  retained_package="$(aurotrone_e2e_package_root "$retained_prefix")"
   local retained_entry
-  retained_entry="$(o_e2e_package_entrypoint "$retained_package")"
-  o_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
+  retained_entry="$(aurotrone_e2e_package_entrypoint "$retained_package")"
+  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
     node scripts/e2e/lib/upgrade-survivor/backup-rollback.mjs capture \
     "$ARTIFACT_ROOT/schema-before.json" "$retained_package" "$retained_entry" \
     "$RUNTIME_ROOT/backup-rollback" "$ARTIFACT_ROOT/backup-rollback.json"
@@ -23,7 +23,7 @@ capture_backup_rollback() {
 
 verify_backup_rollback() {
   stop_gateway
-  o_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
+  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" \
     node scripts/e2e/lib/upgrade-survivor/backup-rollback.mjs verify \
     "$ARTIFACT_ROOT/backup-rollback.json" "$ARTIFACT_ROOT/schema-after.json"
 }

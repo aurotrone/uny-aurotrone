@@ -1,18 +1,18 @@
 import { randomUUID } from "node:crypto";
 import type { Agent as HttpAgent } from "node:http";
 import { Agent as HttpsAgent } from "node:https";
-import type { DiscordAccountConfig } from "o/plugin-sdk/config-contracts";
-import { createNodeProxyAgent } from "o/plugin-sdk/fetch-runtime";
+import type { DiscordAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createNodeProxyAgent } from "aurotrone/plugin-sdk/fetch-runtime";
 import {
   captureWsEventAsync,
   resolveEffectiveDebugProxyUrl,
   resolveDebugProxySettings,
-} from "o/plugin-sdk/proxy-capture";
-import { danger, warn } from "o/plugin-sdk/runtime-env";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { asFiniteNumber } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateWithMarker } from "o/plugin-sdk/string-normalization-runtime";
-import { WebSocket } from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/proxy-capture";
+import { danger, warn } from "aurotrone/plugin-sdk/runtime-env";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { asFiniteNumber } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateWithMarker } from "aurotrone/plugin-sdk/string-normalization-runtime";
+import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import { assertDiscordEndpointGatewayUrl, getDiscordEndpointRuntime } from "../endpoint-runtime.js";
 import * as discordGateway from "../internal/gateway.js";
 import { createDiscordDnsLookup, createDiscordEndpointDnsLookup } from "../network-config.js";
@@ -96,7 +96,7 @@ function formatDiscordGatewayTransportErrorLog(params: {
 }
 
 type ResolveDiscordGatewayIntentsParams = {
-  intentsConfig?: import("o/plugin-sdk/config-contracts").DiscordIntentsConfig;
+  intentsConfig?: import("aurotrone/plugin-sdk/config-contracts").DiscordIntentsConfig;
   voiceEnabled?: boolean;
 };
 
@@ -177,7 +177,7 @@ export function createDiscordGatewayPlugin(params: {
   }
   const { runtime } = params;
 
-  class OGatewayPlugin extends discordGateway.GatewayPlugin {
+  class AurotroneGatewayPlugin extends discordGateway.GatewayPlugin {
     private gatewayInfoUsedFallback = false;
 
     constructor() {
@@ -303,7 +303,7 @@ export function createDiscordGatewayPlugin(params: {
     }
   }
 
-  return new OGatewayPlugin();
+  return new AurotroneGatewayPlugin();
 }
 
 function createDiscordGatewayMetadataFetch(

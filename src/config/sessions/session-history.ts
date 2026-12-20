@@ -1,4 +1,4 @@
-import { isIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { isIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import type {
   SessionTranscriptInstance,
   SessionTranscriptInstanceListOptions,
@@ -13,7 +13,7 @@ export async function listSessionTranscriptInstancesInWorker(
 ): Promise<SessionTranscriptInstance[]> {
   const storePath = resolveSessionStorePathForScope(scope);
   if (
-    isIncognitoOAgentSqlitePath(storePath, { ...scope, agentId: scope.agentId ?? "main" })
+    isIncognitoAurotroneAgentSqlitePath(storePath, { ...scope, agentId: scope.agentId ?? "main" })
   ) {
     return listSessionTranscriptInstances({ ...scope, storePath }, options);
   }

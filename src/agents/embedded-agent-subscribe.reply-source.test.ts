@@ -8,7 +8,7 @@ import {
 } from "../config/sessions/session-accessor.js";
 import { readLatestTranscriptAssistantTextAsync } from "../config/sessions/session-transcript-assistant-read.js";
 import type { PersistedUserTurnMessage } from "../sessions/user-turn-input.types.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   resolveAssistantReplySource,
   withAssistantReplySource,
@@ -25,7 +25,7 @@ function input(messageId: string, conversationRef = "telegram:fixture"): UserTra
     role: "user",
     content: "Synthetic input",
     timestamp: 0,
-    __o: {
+    __aurotrone: {
       transport: { channel: "telegram", conversationRef, messageId },
       senderIdentity: { accountId: "default" },
     },
@@ -38,13 +38,13 @@ const assistant = (text: string) =>
 
 describe("consumed input reply sources", () => {
   it("keeps buffered and final answers on their consumed inputs after later steering", async () => {
-    const state = await createOTestState({ label: "reply-source-persistence" });
+    const state = await createAurotroneTestState({ label: "reply-source-persistence" });
     onTestFinished(() => state.cleanup());
     const target = {
       agentId: "main",
       sessionId: "reply-source",
       sessionKey: "agent:main:reply-source",
-      storePath: path.join(state.agentDir("main"), "o-agent.sqlite"),
+      storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
     };
     await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
     const manager = await SessionManager.openAsync(target, state.workspaceDir);
@@ -89,16 +89,16 @@ describe("consumed input reply sources", () => {
     expect(stored).toMatchObject([
       {
         content: [{ type: "text", text: "First answer" }],
-        oDelivery: { sourceMessageId: "101" },
+        aurotroneDelivery: { sourceMessageId: "101" },
       },
       {
         content: [{ type: "text", text: "Second answer" }],
-        oDelivery: { sourceMessageId: "102" },
+        aurotroneDelivery: { sourceMessageId: "102" },
       },
     ]);
     expect(await readLatestTranscriptAssistantTextAsync(target)).toMatchObject({
       text: "Second answer",
-      oDelivery: { sourceMessageId: "102" },
+      aurotroneDelivery: { sourceMessageId: "102" },
     });
     const payloads = buildPayloads({
       assistantTexts: subscription.assistantTexts,
@@ -131,7 +131,7 @@ describe("consumed input reply sources", () => {
       replyToCurrent: true,
     });
     const message = assistant("Explicit quote");
-    message.oDelivery = { replyToId: "90", sourceMessageId: "102" };
+    message.aurotroneDelivery = { replyToId: "90", sourceMessageId: "102" };
     expect(buildPayloads({ currentAssistant: message, lastAssistant: message })[0]?.replyToId).toBe(
       "90",
     );
@@ -147,7 +147,7 @@ describe("consumed input reply sources", () => {
     const otherAccount = input("102");
     if (otherAccount.transcriptMessage.role === "user") {
       const user: PersistedUserTurnMessage = otherAccount.transcriptMessage;
-      user["__o"] = { ...user["__o"], senderIdentity: { accountId: "other" } };
+      user["__aurotrone"] = { ...user["__aurotrone"], senderIdentity: { accountId: "other" } };
     }
     for (const other of [input("102", "other"), otherAccount, internal, input("0"), input("1:2")]) {
       expect(resolveAssistantReplySource([first, other], "telegram")).toBeUndefined();

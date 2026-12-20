@@ -1,4 +1,4 @@
-import { asOptionalObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 import { isOpenAIGptLiveApiModel } from "./realtime-quicksilver.js";
 

@@ -118,7 +118,7 @@ async function createPage(
     },
   };
 
-  const page = document.createElement("o-approval-page") as TestApprovalPage;
+  const page = document.createElement("aurotrone-approval-page") as TestApprovalPage;
   const provider = createApplicationContextProvider({
     basePath: "",
     gateway,
@@ -363,7 +363,7 @@ it("renders the exact complete pending system-agent evidence before canonical ap
     if (method === "approval.get") {
       return get(systemPending());
     }
-    if (method === "o.approval.list") {
+    if (method === "aurotrone.approval.list") {
       return [fullSystemRecord(full)];
     }
     return {
@@ -399,7 +399,7 @@ it("renders configuration JSON without adding backslash escapes", async () => {
   const value = { command: "C:\\tools\\runner.exe", args: ["--token", "<redacted>"] };
   const full = `set config mcp.servers.docs to ${JSON.stringify(value)}`;
   const request = vi.fn<GatewayRequestHandler>(async (method) =>
-    method === "o.approval.list" ? [fullSystemRecord(full)] : get(systemPending()),
+    method === "aurotrone.approval.list" ? [fullSystemRecord(full)] : get(systemPending()),
   );
   const { page } = await createPage(request, operator(), systemId);
   await waitForSolid(() => expect(text(page, "[data-system-agent-evidence]")).toBe(full));
@@ -415,7 +415,7 @@ it.each(["missing", "id", "kind", "hash", "denied"] as const)(
       if (method === "approval.get") {
         return get(systemPending());
       }
-      if (method === "o.approval.list") {
+      if (method === "aurotrone.approval.list") {
         if (problem === "denied") {
           throw new Error("not authorized");
         }
@@ -464,13 +464,13 @@ it.each(["missing", "id", "kind", "hash", "denied"] as const)(
 it("ignores complete evidence from an obsolete approval lookup", async () => {
   const held = Promise.withResolvers<unknown>();
   const request = vi.fn<GatewayRequestHandler>(async (method, params) => {
-    if (method === "o.approval.list") {
+    if (method === "aurotrone.approval.list") {
       return held.promise;
     }
     return get((params as { id: string }).id === systemId ? systemPending() : pendingApproval());
   });
   const { page } = await createPage(request, operator(), systemId);
-  await waitForSolid(() => expect(request).toHaveBeenCalledWith("o.approval.list", {}));
+  await waitForSolid(() => expect(request).toHaveBeenCalledWith("aurotrone.approval.list", {}));
   page.approvalId = "exec:approval-1";
   await waitForSolid(() => expect(text(page, ".approval-page__preview")).toBe("printf safe"));
   held.resolve([fullSystemRecord("OBSOLETE EVIDENCE")]);
@@ -487,7 +487,7 @@ it("retains complete evidence and Allow during a delayed same-proposal poll", as
     if (method === "approval.get") {
       return get(systemPending());
     }
-    if (method === "o.approval.list") {
+    if (method === "aurotrone.approval.list") {
       listCalls += 1;
       return listCalls === 2 ? held.promise : [fullSystemRecord("COMPLETE EVIDENCE")];
     }
@@ -521,7 +521,7 @@ it.each(["missing", "denied"] as const)(
       if (method === "approval.get") {
         return get(systemPending());
       }
-      if (method === "o.approval.list") {
+      if (method === "aurotrone.approval.list") {
         return ++listCalls === 1 ? [fullSystemRecord("OLD EVIDENCE")] : held.promise;
       }
       throw new Error(`Unexpected method: ${method}`);
@@ -555,7 +555,7 @@ it.each(["hash", "kind", "terminal"] as const)(
       if (method === "approval.get") {
         return get(current);
       }
-      if (method === "o.approval.list") {
+      if (method === "aurotrone.approval.list") {
         return ++listCalls === 1 ? [fullSystemRecord("OLD EVIDENCE")] : held.promise;
       }
       throw new Error(`Unexpected method: ${method}`);
@@ -610,7 +610,7 @@ it.each(["id", "client", "access", "grant", "disconnect", "decision"] as const)(
           isRecord(params) && params.id === systemId ? systemPending() : pendingApproval(),
         );
       }
-      if (method === "o.approval.list") {
+      if (method === "aurotrone.approval.list") {
         return ++listCalls === 1 ? [fullSystemRecord("OLD EVIDENCE")] : held.promise;
       }
       return {

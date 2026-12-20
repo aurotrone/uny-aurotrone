@@ -1,25 +1,25 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { OPluginApi } from "o/plugin-sdk/core";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/core";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateSyncKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   ensureAuthProfileStore,
   ensureAuthProfileStoreAsync,
   resolveAuthProfileOrder,
-} from "o/plugin-sdk/provider-auth";
-import { resolveProviderIdForAuth } from "o/plugin-sdk/provider-auth-aliases";
+} from "aurotrone/plugin-sdk/provider-auth";
+import { resolveProviderIdForAuth } from "aurotrone/plugin-sdk/provider-auth-aliases";
 import {
-  closeOStateDatabaseAsync,
+  closeAurotroneStateDatabaseAsync,
   observeHostDataSql,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { describe, expect, it, vi } from "vitest";
 import { createCodexAppServerAgentHarness } from "./harness.js";
 import plugin from "./index.js";
@@ -53,7 +53,7 @@ const explicitAgentConfig = {
     ownership: "explicit",
     entries: { main: {}, auroblocker: {}, blockdigest: {} },
   },
-} as OConfig;
+} as AurotroneConfig;
 
 const modelAuth = {
   ensureAuthProfileStore,
@@ -112,7 +112,7 @@ function registerPlugin(overrides: Parameters<typeof createTestPluginApi>[0] = {
     registerNodeInvokePolicy: vi.fn(),
     registerProvider: vi.fn(),
     registerSessionCatalog: vi.fn(),
-    registerTool: vi.fn<OPluginApi["registerTool"]>(),
+    registerTool: vi.fn<AurotronePluginApi["registerTool"]>(),
   };
   plugin.register(createCodexTestApi({ ...registrations, ...overrides }));
   return registrations;
@@ -237,13 +237,13 @@ describe("codex plugin", () => {
         value: original,
       });
       expect(rows.every((row) => row.expiresAt === undefined)).toBe(true);
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await expect(
         createPluginStateKeyedStoreForTests<StoredCodexManagedThread>("codex", options).entries(),
       ).resolves.toEqual(rows);
     } finally {
       vi.restoreAllMocks();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       resetPluginStateStoreForTests();
       fs.rmSync(stateDir, { recursive: true, force: true });
     }

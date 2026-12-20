@@ -23,7 +23,7 @@ const mkdir = (...parts: string[]) => {
 };
 
 beforeEach(() => {
-  tempDir = dirs.make("o-ignore-rules-");
+  tempDir = dirs.make("aurotrone-ignore-rules-");
 });
 
 it.each([
@@ -99,7 +99,7 @@ it("treats fail-closed subtree paths literally", () => {
 });
 
 it("follows a chain of symlinks to the final regular .gitignore", () => {
-  const realDir = dirs.make("o-ignore-rules-real-");
+  const realDir = dirs.make("aurotrone-ignore-rules-real-");
   write("node_modules/\n", "real.gitignore", realDir);
   const linkA = path.join(realDir, "link-a");
   const linkB = path.join(realDir, "link-b");

@@ -7,7 +7,7 @@ import {
   mockSystemAccountHome,
 } from "../../daemon/service.test-helpers.js";
 import * as portsProbe from "../../infra/ports-probe.js";
-import * as temporaryRoot from "../../infra/tmp-o-dir.js";
+import * as temporaryRoot from "../../infra/tmp-aurotrone-dir.js";
 import * as dataAtRisk from "../../infra/update-data-at-risk.js";
 import { createManagedHandoffLeaseStore } from "../../infra/update-managed-service-handoff-lease.js";
 import { createManagedHandoffRecoveryFixture } from "../../infra/update-managed-service-handoff-recovery.test-support.js";
@@ -21,11 +21,11 @@ import {
   recordUpdateRunVerification,
 } from "../../infra/update-run-ledger.js";
 import { defaultRuntime } from "../../runtime.js";
-import * as registryListing from "../../state/o-agent-db-registry-listing.js";
-import * as databasePreflight from "../../state/o-database-preflight.js";
+import * as registryListing from "../../state/aurotrone-agent-db-registry-listing.js";
+import * as databasePreflight from "../../state/aurotrone-database-preflight.js";
 import { runRegisteredCli } from "../../test-utils/command-runner.js";
 import { expectPartialCall } from "../../test-utils/expect-partial-call.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { VERSION } from "../../version.js";
 import * as probeApi from "../daemon-cli/restart-health-probe.js";
 import * as healthApi from "../daemon-cli/restart-health.js";
@@ -39,7 +39,7 @@ vi.mock("../../infra/update-check.js", async (original) => ({
   resolveUpdateInstallKind: async () => "package",
 }));
 
-let state: OTestState;
+let state: AurotroneTestState;
 let service: ReturnType<typeof createMockGatewayService>;
 let events: string[];
 beforeEach(async () => {
@@ -50,13 +50,13 @@ beforeEach(async () => {
     state.path("package.json"),
     JSON.stringify({ name: "aurotrone", version: "1.0.0" }),
   );
-  await fs.writeFile(state.path("o.mjs"), "// synthetic Gateway entrypoint\n");
+  await fs.writeFile(state.path("aurotrone.mjs"), "// synthetic Gateway entrypoint\n");
   const control = state.path("handoff-control");
   await fs.mkdir(control);
-  vi.spyOn(temporaryRoot, "resolvePreferredOTmpDir").mockReturnValue(control);
+  vi.spyOn(temporaryRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
   service = createMockGatewayService({
     readCommand: vi.fn(async () => ({
-      programArguments: [process.execPath, state.path("o.mjs"), "gateway"],
+      programArguments: [process.execPath, state.path("aurotrone.mjs"), "gateway"],
       sourcePath: state.path("gateway.service"),
     })),
     start: vi.fn(async (args) => {
@@ -391,7 +391,7 @@ it.each([
   {
     status: "inconsistent",
     detail:
-      "the state database /Users/alice/.aurotrone/state/o.sqlite is at schema 41 (written by Aurotrone 2026.11.9), newer than 40 supported by installed Aurotrone 2026.11.6",
+      "the state database /Users/alice/.aurotrone/state/aurotrone.sqlite is at schema 41 (written by Aurotrone 2026.11.9), newer than 40 supported by installed Aurotrone 2026.11.6",
     nextAction:
       "run `aurotrone update` to a version that supports it, or restore the pre-update backup.",
     finding: "Found:",
@@ -487,8 +487,8 @@ it("refuses before Doctor when an unfinished migration comes with unchecked agen
   vi.spyOn(registryListing, "readRegisteredAgentDatabases").mockImplementation(() => {
     throw new Error("registry locked");
   });
-  const preflight = databasePreflight.preflightODatabaseSchemas;
-  vi.spyOn(databasePreflight, "preflightODatabaseSchemas").mockImplementation(
+  const preflight = databasePreflight.preflightAurotroneDatabaseSchemas;
+  vi.spyOn(databasePreflight, "preflightAurotroneDatabaseSchemas").mockImplementation(
     async (params, purpose) =>
       purpose === "runtime" && params?.preserveSourceArtifacts === false
         ? {
@@ -497,7 +497,7 @@ it("refuses before Doctor when an unfinished migration comes with unchecked agen
             pendingMigrations: [
               {
                 kind: "state",
-                path: "/state/o.sqlite",
+                path: "/state/aurotrone.sqlite",
                 foundVersion: 39,
                 supportedVersion: 40,
               },
@@ -509,7 +509,7 @@ it("refuses before Doctor when an unfinished migration comes with unchecked agen
   await repair();
 
   expectRefusedBeforeDoctor(
-    `Update ${original} recorded data at risk (rollback-state-unverified). The Gateway is stopped. Repair left the Gateway as it was. ${triageLead}retry \`aurotrone update repair\` once that reason is cleared. Then: run \`aurotrone doctor --fix\` to finish the migration. Could not verify: the agent database registry could not be read, so database rollback leftovers beside agent databases are unchecked; and the state database /state/o.sqlite is at schema 39;`,
+    `Update ${original} recorded data at risk (rollback-state-unverified). The Gateway is stopped. Repair left the Gateway as it was. ${triageLead}retry \`aurotrone update repair\` once that reason is cleared. Then: run \`aurotrone doctor --fix\` to finish the migration. Could not verify: the agent database registry could not be read, so database rollback leftovers beside agent databases are unchecked; and the state database /state/aurotrone.sqlite is at schema 39;`,
   );
 });
 

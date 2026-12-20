@@ -29,9 +29,9 @@ vi.mock("../../infra/node-sqlite.js", async (importOriginal) => ({
     throw new Error("The admission ordering control must not open SQLite");
   },
 }));
-vi.mock("../../state/o-agent-db-readonly.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../state/o-agent-db-readonly.js")>()),
-  retainOAgentDatabaseReadOnly: () => ({
+vi.mock("../../state/aurotrone-agent-db-readonly.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../state/aurotrone-agent-db-readonly.js")>()),
+  retainAurotroneAgentDatabaseReadOnly: () => ({
     found: true,
     database: storage.database,
     claim: {
@@ -42,24 +42,24 @@ vi.mock("../../state/o-agent-db-readonly.js", async (importOriginal) => ({
     },
   }),
 }));
-vi.mock("../../state/o-agent-db.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../state/o-agent-db.js")>();
+vi.mock("../../state/aurotrone-agent-db.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../state/aurotrone-agent-db.js")>();
   return {
     ...actual,
-    getOAgentDatabaseIfOpen: (
-      request: Parameters<typeof actual.getOAgentDatabaseIfOpen>[0],
+    getAurotroneAgentDatabaseIfOpen: (
+      request: Parameters<typeof actual.getAurotroneAgentDatabaseIfOpen>[0],
     ) =>
       request?.path === options.path
         ? storage.database
-        : actual.getOAgentDatabaseIfOpen(request),
+        : actual.getAurotroneAgentDatabaseIfOpen(request),
   };
 });
-vi.mock("../../state/o-agent-db-identity.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../state/o-agent-db-identity.js")>();
+vi.mock("../../state/aurotrone-agent-db-identity.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../state/aurotrone-agent-db-identity.js")>();
   return {
     ...actual,
-    readOAgentDatabaseIdentity: (): ReturnType<
-      typeof actual.readOAgentDatabaseIdentity
+    readAurotroneAgentDatabaseIdentity: (): ReturnType<
+      typeof actual.readAurotroneAgentDatabaseIdentity
     > => ({
       identity: "synthetic-file",
       birthtime: undefined,
@@ -69,9 +69,9 @@ vi.mock("../../state/o-agent-db-identity.js", async (importOriginal) => {
     }),
   };
 });
-vi.mock("../../state/o-agent-db-validation-cache.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../state/o-agent-db-validation-cache.js")>()),
-  getOAgentDatabaseValidation: () => undefined,
+vi.mock("../../state/aurotrone-agent-db-validation-cache.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../state/aurotrone-agent-db-validation-cache.js")>()),
+  getAurotroneAgentDatabaseValidation: () => undefined,
 }));
 vi.mock("./session-accessor.sqlite-worker-request.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./session-accessor.sqlite-worker-request.js")>()),

@@ -307,7 +307,7 @@ describe("update progress", () => {
       await printResult(result, { run: context }, { nextAction });
       const lines = log.mock.calls.flat();
       expect(lines.join("\n")).toContain("aurotrone update status");
-      expect(lines.join("\n").match(/o update status/g)).toHaveLength(1);
+      expect(lines.join("\n").match(/aurotrone update status/g)).toHaveLength(1);
       expect(phaseLines()).toEqual(
         present ? ["Phase: requested", "Phase: verifying"] : ["Phase: requested"],
       );

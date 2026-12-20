@@ -16,7 +16,7 @@ vi.mock("node:fs", async (importOriginal) => ({
 const temporary = useAutoCleanupTempDirTracker(afterAll);
 const failure = (code: string, message: string) => Object.assign(new Error(message), { code });
 const receiptAt = (root: string) => JSON.parse(fs.readFileSync(join(root, "staging.json"), "utf8"));
-const root = temporary.make("o-staging-fsync-");
+const root = temporary.make("aurotrone-staging-fsync-");
 const repository = join(root, "repository");
 beforeAll(() => {
   execFileSync("git", ["init", "--quiet", "--template=", repository], {

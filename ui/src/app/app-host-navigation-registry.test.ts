@@ -3,7 +3,7 @@ import { render } from "@solidjs/testing-library";
 import { createComponent, flush } from "solid-js";
 import { afterEach, expect, it, vi } from "vitest";
 import { resetAppHostTestGlobals } from "./app-host.test-support.ts";
-import { OShell, ShellOwner } from "./app-host.tsx";
+import { AurotroneShell, ShellOwner } from "./app-host.tsx";
 import { bootstrapApplication } from "./bootstrap.ts";
 import { RouterOutlet } from "./router-outlet.tsx";
 
@@ -18,7 +18,7 @@ it("registers, dismisses, and retires shell and route attention hosts", async ()
   let owner: ShellOwner | undefined;
   let routeView: ReturnType<typeof render> | undefined;
   const view = render(() =>
-    createComponent(OShell, {
+    createComponent(AurotroneShell, {
       runtime,
       onShell(shell) {
         owner = shell instanceof ShellOwner ? shell : undefined;
@@ -40,17 +40,17 @@ it("registers, dismisses, and retires shell and route attention hosts", async ()
     flush();
     shell.routeOutlet!.append(routeAttention);
 
-    expect(shell.renderedShellElements.renderedElements("o-sidebar-attention")).toEqual([
+    expect(shell.renderedShellElements.renderedElements("aurotrone-sidebar-attention")).toEqual([
       shellAttention,
     ]);
-    expect(shell.routeOutlet!.renderedElements?.("o-sidebar-attention")).toEqual([
+    expect(shell.routeOutlet!.renderedElements?.("aurotrone-sidebar-attention")).toEqual([
       routeAttention,
     ]);
-    expect(shell.queryRenderedElements("o-sidebar-attention")).toEqual([
+    expect(shell.queryRenderedElements("aurotrone-sidebar-attention")).toEqual([
       shellAttention,
       routeAttention,
     ]);
-    expect(shell.queryRenderedElement("o-sidebar-attention")).toBe(shellAttention);
+    expect(shell.queryRenderedElement("aurotrone-sidebar-attention")).toBe(shellAttention);
     const dismissShell = vi.spyOn(shellAttention, "dismissPanel").mockReturnValue(true);
     const dismissRoute = vi.spyOn(routeAttention, "dismissPanel").mockReturnValue(false);
     shell.navDrawerOpen = true;
@@ -61,7 +61,7 @@ it("registers, dismisses, and retires shell and route attention hosts", async ()
 
     routeAttention.remove();
     document.body.append(routeAttention);
-    expect(shell.queryRenderedElements("o-sidebar-attention")).toEqual([shellAttention]);
+    expect(shell.queryRenderedElements("aurotrone-sidebar-attention")).toEqual([shellAttention]);
     shell.navDrawerOpen = true;
     shell.closeNavDrawer();
     expect(dismissShell).toHaveBeenCalledTimes(2);
@@ -69,8 +69,8 @@ it("registers, dismisses, and retires shell and route attention hosts", async ()
 
     shellAttention.remove();
     document.body.append(shellAttention);
-    expect(shell.queryRenderedElements("o-sidebar-attention")).toEqual([]);
-    expect(shell.queryRenderedElement("o-sidebar-attention")).toBeNull();
+    expect(shell.queryRenderedElements("aurotrone-sidebar-attention")).toEqual([]);
+    expect(shell.queryRenderedElement("aurotrone-sidebar-attention")).toBeNull();
     shell.navDrawerOpen = true;
     shell.closeNavDrawer();
     expect(dismissShell).toHaveBeenCalledTimes(2);

@@ -187,8 +187,8 @@ describe("restart health", () => {
   it("accepts the selected LaunchAgent after its temporarily unloaded job returns", async () => {
     setPlatform("darwin");
     const env = {
-      HOME: tempDirs.make("o-launchd-settle-"),
-      AUROTRONE_LAUNCHD_LABEL: "ai.o.settle-fixture",
+      HOME: tempDirs.make("aurotrone-launchd-settle-"),
+      AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.settle-fixture",
     };
     const plistPath = resolveLaunchAgentPlistPath(env);
     await fs.mkdir(path.dirname(plistPath), { recursive: true });
@@ -206,7 +206,7 @@ describe("restart health", () => {
       };
     });
     serveHealth({ server: { version: "2026.4.24", connId: "new" } });
-    inspectPortUsage.mockResolvedValue(portUsage([{ pid: 8000, commandLine: "o-gateway" }]));
+    inspectPortUsage.mockResolvedValue(portUsage([{ pid: 8000, commandLine: "aurotrone-gateway" }]));
     const snapshot = await waitForRunningGateway({
       service: { readRuntime: readLaunchAgentRuntime, readCommand: async () => null },
       env,
@@ -234,7 +234,7 @@ describe("restart health", () => {
         ready() ? { status: "running", pid: 8000 } : { status: "stopped" },
       );
       inspectPortUsage.mockImplementation(async () =>
-        portUsage(ready() ? [{ pid: 8000, commandLine: "o-gateway" }] : []),
+        portUsage(ready() ? [{ pid: 8000, commandLine: "aurotrone-gateway" }] : []),
       );
       serveHealth();
       const snapshot = await waitForRunningGateway({
@@ -260,7 +260,7 @@ describe("restart health", () => {
   });
 
   it("fails immediately when a reachable gateway omits build identity", async () => {
-    inspectPortUsage.mockResolvedValue(portUsage([{ pid: 8000, commandLine: "o-gateway" }]));
+    inspectPortUsage.mockResolvedValue(portUsage([{ pid: 8000, commandLine: "aurotrone-gateway" }]));
     serveHealth({ server: { version: "2026.4.26", connId: "legacy" } });
 
     const snapshot = await waitForRunningGateway({

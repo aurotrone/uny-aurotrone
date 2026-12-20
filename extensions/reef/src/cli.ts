@@ -1,7 +1,7 @@
 import type { Command } from "commander";
-import { createChannelPairingController } from "o/plugin-sdk/channel-pairing";
-import { mutateConfigFile } from "o/plugin-sdk/config-mutation";
-import type { OConfig } from "o/plugin-sdk/core";
+import { createChannelPairingController } from "aurotrone/plugin-sdk/channel-pairing";
+import { mutateConfigFile } from "aurotrone/plugin-sdk/config-mutation";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/core";
 import { fingerprint } from "../protocol/index.js";
 import {
   parseReefRelayUrl,
@@ -144,7 +144,7 @@ type RegisterOptions = {
 async function writeReefRegistration(candidate: ReefChannelConfig): Promise<void> {
   await mutateConfigFile({
     afterWrite: { mode: "auto" },
-    mutate(draft: OConfig) {
+    mutate(draft: AurotroneConfig) {
       draft.channels = {
         ...draft.channels,
         reef: candidate,
@@ -156,7 +156,7 @@ async function writeReefRegistration(candidate: ReefChannelConfig): Promise<void
 async function writeReefMigrationStateDir(stateDir: string): Promise<void> {
   await mutateConfigFile({
     afterWrite: { mode: "auto" },
-    mutate(draft: OConfig) {
+    mutate(draft: AurotroneConfig) {
       const existing = draft.channels?.reef;
       draft.channels = {
         ...draft.channels,

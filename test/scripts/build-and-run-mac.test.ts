@@ -8,7 +8,7 @@ const scriptPath = "scripts/build-and-run-mac.sh";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function runStopExistingLocalApp(params: { fakeLsof?: string; fakePgrep: string }) {
-  const root = tempDirs.make("o-build-run-mac-test-");
+  const root = tempDirs.make("aurotrone-build-run-mac-test-");
   const binDir = join(root, "bin");
   const killCallsPath = join(root, "kill-calls.txt");
   const pgrepCallsPath = join(root, "pgrep-calls.txt");
@@ -61,8 +61,8 @@ function runStopExistingLocalApp(params: { fakeLsof?: string; fakePgrep: string 
     [
       "#!/usr/bin/env bash",
       "set -euo pipefail",
-      'BIN_ABS="/worktree/apps/macos/.build-local/debug/O"',
-      'BIN=".build-local/debug/O"',
+      'BIN_ABS="/worktree/apps/macos/.build-local/debug/Aurotrone"',
+      'BIN=".build-local/debug/Aurotrone"',
       'APP_CWD="/worktree/apps/macos"',
       "kill() {",
       '  printf "%s\\n" "$*" >> "$AUROTRONE_TEST_KILL_CALLS"',
@@ -108,11 +108,11 @@ describe("scripts/build-and-run-mac.sh", () => {
 
     expect(script).toContain('cd "$APP_DIR"');
     expect(script).toContain(
-      'LOG_PATH="${AUROTRONE_MAC_RUN_LOG:-$(mktemp "${TMPDIR:-/tmp}/o-${PRODUCT}.XXXXXX.log")}"',
+      'LOG_PATH="${AUROTRONE_MAC_RUN_LOG:-$(mktemp "${TMPDIR:-/tmp}/aurotrone-${PRODUCT}.XXXXXX.log")}"',
     );
     expect(script).toContain('nohup "$BIN_ABS" >"$LOG_PATH" 2>&1 &');
     expect(script).toContain('printf "Started $PRODUCT (PID $PID). Logs: $LOG_PATH\\n"');
-    expect(script).not.toContain("/tmp/o.log");
+    expect(script).not.toContain("/tmp/aurotrone.log");
   });
 
   it("stops only the local debug app binary before relaunching", () => {
@@ -124,16 +124,16 @@ describe("scripts/build-and-run-mac.sh", () => {
         'count="$(cat "$AUROTRONE_TEST_PGREP_COUNT" 2>/dev/null || echo 0)"',
         'next="$((count + 1))"',
         'printf "%s\\n" "$next" > "$AUROTRONE_TEST_PGREP_COUNT"',
-        'if [[ "$2" == "/worktree/apps/macos/.build-local/debug/O" ]]; then exit 1; fi',
-        'if [[ "$2" == ".build-local/debug/O" && "$count" == "1" ]]; then echo 321; exit 0; fi',
+        'if [[ "$2" == "/worktree/apps/macos/.build-local/debug/Aurotrone" ]]; then exit 1; fi',
+        'if [[ "$2" == ".build-local/debug/Aurotrone" && "$count" == "1" ]]; then echo 321; exit 0; fi',
         "exit 1",
       ].join("\n"),
     });
 
     expect(result.status).toBe(0);
     expect(killCalls).toBe("321\n");
-    expect(pgrepCalls).toContain("-f /worktree/apps/macos/.build-local/debug/O");
-    expect(pgrepCalls).toContain("-f .build-local/debug/O");
+    expect(pgrepCalls).toContain("-f /worktree/apps/macos/.build-local/debug/Aurotrone");
+    expect(pgrepCalls).toContain("-f .build-local/debug/Aurotrone");
     expect(script).toContain('BIN_ABS="$(pwd)/$BIN"');
     expect(script).toContain('pgrep -f "$BIN_ABS"');
     expect(script).toContain('pgrep -f "$BIN"');
@@ -146,7 +146,7 @@ describe("scripts/build-and-run-mac.sh", () => {
     const { result } = runStopExistingLocalApp({
       fakePgrep: [
         "#!/usr/bin/env bash",
-        'if [[ "$2" == ".build-local/debug/O" ]]; then echo 321; exit 0; fi',
+        'if [[ "$2" == ".build-local/debug/Aurotrone" ]]; then echo 321; exit 0; fi',
         "exit 1",
       ].join("\n"),
     });
@@ -271,7 +271,7 @@ const portableScripts = [
   "scripts/e2e/update-first-hop-compat-docker.sh",
   "scripts/e2e/upgrade-survivor-docker.sh",
   "scripts/github/find-reusable-release-validation.sh",
-  "scripts/github/resolve-o-ref.sh",
+  "scripts/github/resolve-aurotrone-ref.sh",
   "scripts/github/resolve-release-check-artifacts.sh",
   "scripts/k8s/create-kind.sh",
   "scripts/k8s/deploy.sh",
@@ -281,7 +281,7 @@ const portableScripts = [
   "scripts/pr",
   "scripts/qa/pond-convex.sh",
   "scripts/release-telegram-provenance.sh",
-  "scripts/run-o-podman.sh",
+  "scripts/run-aurotrone-podman.sh",
   "scripts/run-opengrep.sh",
   "scripts/sandbox-browser-setup.sh",
   "scripts/sandbox-common-setup.sh",
@@ -407,7 +407,7 @@ describe("macOS Bash selection", () => {
   it.skipIf(process.platform !== "darwin")(
     "reexecs modern Bash with arguments intact and preserves system Bash",
     () => {
-      const root = tempDirs.make("o-bash-guard-");
+      const root = tempDirs.make("aurotrone-bash-guard-");
       const script = path.join(root, "script with [glob] spaces.sh");
       writeFileSync(script, `#!/usr/bin/env bash\n${guard}printf '%s\n' "$BASH" "$@"\n`);
       for (const shell of ["/bin/bash", "/opt/homebrew/bin/bash", "/usr/local/bin/bash"].filter(
@@ -433,7 +433,7 @@ describe("macOS Bash selection", () => {
   it.skipIf(process.platform !== "darwin").each(["install.sh", "install-cli.sh"])(
     "reexecs file execution and rejects sourcing of %s",
     (filename) => {
-      const root = tempDirs.make("o-installer-bash-guard-");
+      const root = tempDirs.make("aurotrone-installer-bash-guard-");
       const script = path.join(root, filename);
       const source = readFileSync(path.join("scripts", filename), "utf8");
       const prelude = source.slice(0, source.indexOf("set -euo pipefail"));

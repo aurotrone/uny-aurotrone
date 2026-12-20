@@ -83,7 +83,7 @@ const { CodexAppServerClient } = await import("../../extensions/codex/src/app-se
 const { CODEX_APP_SERVER_VERSION } =
   await import("../../extensions/codex/src/app-server/version.ts");
 const { createPluginStateKeyedStore } =
-  await import("o/plugin-sdk/plugin-state-store-runtime");
+  await import("aurotrone/plugin-sdk/plugin-state-store-runtime");
 const peerPath = path.join(root, "synthetic-codex-peer.cjs");
 writeFileSync(
   peerPath,
@@ -94,7 +94,7 @@ lines.on("line", (line) => {
   const message = JSON.parse(line);
   if (message.method === "initialized") { initialized = true; return; }
   const result = message.method === "initialize"
-    ? { userAgent: ${JSON.stringify(`o/${CODEX_APP_SERVER_VERSION}`)} }
+    ? { userAgent: ${JSON.stringify(`aurotrone/${CODEX_APP_SERVER_VERSION}`)} }
     : { initialized };
   process.stdout.write(JSON.stringify({ id: message.id, result }) + "\\n");
 });

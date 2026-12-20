@@ -34,17 +34,17 @@ function expectWarning(onWarning: ReturnType<typeof vi.fn>, text: string) {
   );
 }
 async function inspectTwice(inspect: ReturnType<typeof fixture>["inspect"]) {
-  await expect(inspect("/fixture/o")).resolves.toBeUndefined();
+  await expect(inspect("/fixture/aurotrone")).resolves.toBeUndefined();
   await expect(inspect("/another/root")).resolves.toBeUndefined();
 }
 it("asks a non-bootstrap, alias-pinned pkg which about each root", async () => {
   const { inspect, query } = fixture([], 321);
   await inspectTwice(inspect);
-  await inspect("/fixture/o");
+  await inspect("/fixture/aurotrone");
   expect(query).toHaveBeenCalledTimes(2);
   expect(query).toHaveBeenNthCalledWith(
     1,
-    ["/usr/sbin/pkg", "-N", "which", "-q", "/fixture/o", "/fixture/o/package.json"],
+    ["/usr/sbin/pkg", "-N", "which", "-q", "/fixture/aurotrone", "/fixture/aurotrone/package.json"],
     {
       timeoutMs: expect.any(Number),
       env: { ALIAS: "which=which", PKG_ENABLE_PLUGINS: "no" },
@@ -84,8 +84,8 @@ it.each(["ENOENT", "EACCES", "timeout"])("reuses %s failures", async (code) => {
 });
 it("retains the pre-mutation error contract for a positive linux owner", async () => {
   vi.spyOn(process, "platform", "get").mockReturnValue("linux");
-  const { inspect, onWarning } = fixture(["/fixture/o/package.json"]);
-  const failure = inspect("/fixture/o");
+  const { inspect, onWarning } = fixture(["/fixture/aurotrone/package.json"]);
+  const failure = inspect("/fixture/aurotrone");
   await expect(failure).rejects.toBeInstanceOf(UpdatePreMutationError);
   await expect(failure).rejects.toMatchObject({
     name: "UpdatePreMutationError",
@@ -106,8 +106,8 @@ it.each(["directory", "file", "root"] as const)("resolves %s ownership aliases",
     candidate = alias;
     registered = path.join(root, "package.json");
   } else if (kind === "file") {
-    await fs.writeFile(path.join(root, "o.mjs"), "fixture");
-    await fs.symlink(path.join(root, "o.mjs"), alias);
+    await fs.writeFile(path.join(root, "aurotrone.mjs"), "fixture");
+    await fs.symlink(path.join(root, "aurotrone.mjs"), alias);
     registered = alias;
   } else {
     const indirect = path.join(base, "indirect");
@@ -127,7 +127,7 @@ it.each(["directory", "file", "root"] as const)("resolves %s ownership aliases",
 it("warns after a config error with exit 0 without private details", async () => {
   const { inspect, onWarning, query } = fixture();
   query.mockResolvedValue(result("", { stderr: Buffer.from("pkg: private configuration\n") }));
-  await expect(inspect("/fixture/o")).resolves.toBeUndefined();
+  await expect(inspect("/fixture/aurotrone")).resolves.toBeUndefined();
   expectWarning(onWarning, "The FreeBSD pkg owner query failed.");
 });
 it.each(["query", "realpath"] as const)(

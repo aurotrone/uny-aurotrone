@@ -2,16 +2,16 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
-import type { OpenAsyncKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseByPathAsync,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseByPathAsync,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { onTestFinished } from "vitest";
 import { normalizeVoiceCallConfig } from "./config.js";
 import { CallManager } from "./manager.js";
@@ -87,9 +87,9 @@ export class FakeProvider implements VoiceCallProvider {
 }
 
 export function createTestStorePath(): string {
-  const storePath = fs.mkdtempSync(path.join(os.tmpdir(), "o-voice-call-test-"));
+  const storePath = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-voice-call-test-"));
   onTestFinished(async () => {
-    await closeOStateDatabaseByPathAsync(path.join(storePath, "state", "o.sqlite"));
+    await closeAurotroneStateDatabaseByPathAsync(path.join(storePath, "state", "aurotrone.sqlite"));
     fs.rmSync(storePath, { recursive: true, force: true });
   });
   return storePath;
@@ -263,7 +263,7 @@ export function createEventManagerHarness() {
     while (pendingWork.size > 0) {
       await Promise.allSettled(pendingWork);
     }
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     for (const ctx of ownedContexts) {
       fs.rmSync(ctx.storePath, { recursive: true, force: true });
     }
@@ -271,7 +271,7 @@ export function createEventManagerHarness() {
   }
 
   function createContext(overrides: Partial<CallManagerContext> = {}): CallManagerContext {
-    const storePath = fs.mkdtempSync(path.join(os.tmpdir(), "o-voice-call-events-test-"));
+    const storePath = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-voice-call-events-test-"));
     const ctx: CallManagerContext = {
       activeCalls: new Map(),
       providerCallIdMap: new Map(),

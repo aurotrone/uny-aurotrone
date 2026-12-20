@@ -38,7 +38,7 @@ function ActiveCustodian(props: {
     void props.store.refreshTranscriptIfIdle();
   });
   return (
-    <o-custodian-surface
+    <aurotrone-custodian-surface
       prop:store={props.store}
       prop:onboarding={props.variant === "onboarding"}
       prop:newAgentIntent={props.variant === "new-agent"}
@@ -47,7 +47,7 @@ function ActiveCustodian(props: {
 }
 
 export const AssistantPanelContent = defineSolidBridge<Props>(
-  "o-assistant-panel-content",
+  "aurotrone-assistant-panel-content",
   (props): SolidJSX.Element => {
     const store = () => props.store ?? custodianSessionStore;
     const projection = createMemo(() =>
@@ -115,7 +115,7 @@ export const AssistantPanelContent = defineSolidBridge<Props>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-assistant-panel-content": SolidBridgeElement<Props>;
+    "aurotrone-assistant-panel-content": SolidBridgeElement<Props>;
   }
 }
 
@@ -127,16 +127,16 @@ declare module "@solidjs/web" {
       Properties<HTMLElementTagNameMap[Tag]>;
 
     interface IntrinsicElements {
-      "o-assistant-panel-content": AssistantElementAttributes<"o-assistant-panel-content"> & {
+      "aurotrone-assistant-panel-content": AssistantElementAttributes<"aurotrone-assistant-panel-content"> & {
         "prop:sessionContext"?: Props["sessionContext"];
         "prop:context"?: Props["context"];
         "prop:store"?: Props["store"];
         "prop:onStore"?: Props["onStore"];
       };
-      "o-custodian-surface": AssistantElementAttributes<"o-custodian-surface"> & {
-        "prop:store"?: HTMLElementTagNameMap["o-custodian-surface"]["store"];
-        "prop:historyContent"?: HTMLElementTagNameMap["o-custodian-surface"]["historyContent"];
-        "prop:channelOnboardingContent"?: HTMLElementTagNameMap["o-custodian-surface"]["channelOnboardingContent"];
+      "aurotrone-custodian-surface": AssistantElementAttributes<"aurotrone-custodian-surface"> & {
+        "prop:store"?: HTMLElementTagNameMap["aurotrone-custodian-surface"]["store"];
+        "prop:historyContent"?: HTMLElementTagNameMap["aurotrone-custodian-surface"]["historyContent"];
+        "prop:channelOnboardingContent"?: HTMLElementTagNameMap["aurotrone-custodian-surface"]["channelOnboardingContent"];
       };
     }
   }

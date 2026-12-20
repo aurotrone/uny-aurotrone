@@ -1,8 +1,8 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { sanitizeInlineImageDataUrl } from "o/plugin-sdk/inline-image-data-url-runtime";
-import { streamSimple } from "o/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
-import { buildProviderStreamFamilyHooks } from "o/plugin-sdk/provider-stream-family";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { sanitizeInlineImageDataUrl } from "aurotrone/plugin-sdk/inline-image-data-url-runtime";
+import { streamSimple } from "aurotrone/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { buildProviderStreamFamilyHooks } from "aurotrone/plugin-sdk/provider-stream-family";
 import {
   composeProviderStreamWrappers,
   mergeTransportHeaders,
@@ -10,8 +10,8 @@ import {
   createPlainTextToolCallCompatWrapper,
   createToolStreamWrapper,
   wrapProviderPayloadHook,
-} from "o/plugin-sdk/provider-stream-shared";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-stream-shared";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveXaiFastModelId } from "./fast-mode.js";
 import { XAI_BASE_URL } from "./model-definitions.js";
 import { isXaiGrokProxyBaseUrl } from "./provider-catalog.js";
@@ -206,7 +206,7 @@ async function normalizeXaiGifPayload(payload: Record<string, unknown>) {
       if (!canonical?.startsWith("data:image/gif;base64,")) {
         continue;
       }
-      const { resizeToJpeg } = await import("o/plugin-sdk/media-runtime");
+      const { resizeToJpeg } = await import("aurotrone/plugin-sdk/media-runtime");
       const bytes = await resizeToJpeg({
         buffer: Buffer.from(canonical.slice(canonical.indexOf(",") + 1), "base64"),
         maxSide: 1200,

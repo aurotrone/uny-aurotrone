@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { ProviderAuthContext } from "o/plugin-sdk/plugin-entry";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createRuntimeEnv,
   createTestWizardPrompter,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { hasUsableOAuthCredential, type OAuthCredential } from "o/plugin-sdk/provider-auth";
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
-import { isRecoverableOAuthRefreshFailure } from "o/plugin-sdk/provider-oauth-runtime";
-import { jsonResponse, requestUrl, withProxyFixture } from "o/plugin-sdk/test-env";
-import { markdownToIR } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { hasUsableOAuthCredential, type OAuthCredential } from "aurotrone/plugin-sdk/provider-auth";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { isRecoverableOAuthRefreshFailure } from "aurotrone/plugin-sdk/provider-oauth-runtime";
+import { jsonResponse, requestUrl, withProxyFixture } from "aurotrone/plugin-sdk/test-env";
+import { markdownToIR } from "aurotrone/plugin-sdk/text-chunking";
 import { fetch as undiciFetch, MockAgent, type Dispatcher } from "undici";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { applyXaiConfig } from "./onboard.js";

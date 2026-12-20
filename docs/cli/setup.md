@@ -47,7 +47,7 @@ all other setup options. Otherwise, routing order is:
    non-interactive, flow, mode, Gateway, daemon, skip, import, remote, or auth
    options) runs onboarding exactly as `aurotrone onboard` does.
 2. `-m`/`--message` or `--yes` runs the system agent.
-3. With no routing option, a configured interactive system opens O. A
+3. With no routing option, a configured interactive system opens Aurotrone. A
    fresh system runs onboarding. On a configured system, `--json` prints the
    system overview even without a TTY; an onboarding option keeps onboarding's
    JSON summary.
@@ -107,7 +107,7 @@ Use `setup --team` for the same small-team onboarding as `onboard --team`.
 `--agent-name <name>` names the first agent or, with `--team`, the coordinator.
 
 <Note>
-`aurotrone setup` is for mutable config installs. In Nix mode (`AUROTRONE_NIX_MODE=1`) Aurotrone refuses setup writes because the config file is managed by Nix. Use the first-party [nix-o Quick Start](https://github.com/o/nix-o#quick-start) or the equivalent source config for another Nix package.
+`aurotrone setup` is for mutable config installs. In Nix mode (`AUROTRONE_NIX_MODE=1`) Aurotrone refuses setup writes because the config file is managed by Nix. Use the first-party [nix-aurotrone Quick Start](https://github.com/aurotrone/nix-aurotrone#quick-start) or the equivalent source config for another Nix package.
 </Note>
 
 ## Options
@@ -212,7 +212,7 @@ aurotrone setup --non-interactive --accept-risk --mode remote --remote-url wss:/
 
 ## Notes
 
-- Inside the interactive Aurotrone chat, `configure skills`, `configure web search`, and `configure gateway` run hosted setup flows. `open search wizard` and `open gateway wizard` hand credential entry to masked terminal wizards. Gateway setup is local-only and config-only; restart afterward with `restart gateway` in chat or `aurotrone gateway restart` in the terminal. See [`aurotrone setup` operations](/cli/o#operations-and-approval).
+- Inside the interactive Aurotrone chat, `configure skills`, `configure web search`, and `configure gateway` run hosted setup flows. `open search wizard` and `open gateway wizard` hand credential entry to masked terminal wizards. Gateway setup is local-only and config-only; restart afterward with `restart gateway` in chat or `aurotrone gateway restart` in the terminal. See [`aurotrone setup` operations](/cli/aurotrone#operations-and-approval).
 - `import memory` copies detected local memory into the existing default agent workspace without importing config, credentials, or skills. Finish onboarding first; the chat reports partial and failed copies instead of assuming success.
 - After baseline setup, run `aurotrone onboard` for the full guided journey, `aurotrone configure` for targeted changes, or `aurotrone channels add` to add channel accounts.
 - If Hermes state is detected, interactive onboarding can offer migration automatically. Import onboarding requires a fresh setup; use [Migrate](/cli/migrate) for dry-run plans, backups, and overwrite mode outside onboarding.

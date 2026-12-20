@@ -2,11 +2,11 @@ import { MessagePort } from "node:worker_threads";
 import { assertExistingDatabaseIdentity } from "../../infra/sqlite-worker-identity.js";
 import { serveWorkerTasks } from "../../infra/worker-task-server.js";
 import {
-  claimOAgentDatabaseLease,
-  releaseOAgentDatabaseLease,
-} from "../../state/o-agent-db-lease.js";
-import { openOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly-open.js";
-import { closeOStateDatabase } from "../../state/o-state-db.js";
+  claimAurotroneAgentDatabaseLease,
+  releaseAurotroneAgentDatabaseLease,
+} from "../../state/aurotrone-agent-db-lease.js";
+import { openAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-open.js";
+import { closeAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import {
   runWithSqliteMutationWorkerCoordination,
   type SqliteMutationWorkerCoordination,
@@ -89,7 +89,7 @@ function releaseLease(
 ): void {
   let failure: Error | undefined;
   try {
-    releaseOAgentDatabaseLease(
+    releaseAurotroneAgentDatabaseLease(
       owner.leaseId,
       { env: resolveLeaseEnvironment(owner), initializationAgentPaths: [owner.path] },
       readOnlyClosed ? "read-only" : undefined,
@@ -97,7 +97,7 @@ function releaseLease(
   } catch (error) {
     failure = error instanceof Error ? error : new Error(String(error));
   } finally {
-    closeOStateDatabase();
+    closeAurotroneStateDatabase();
   }
   if (failure) {
     port.postMessage({
@@ -237,8 +237,8 @@ async function run(
           coordination.reconciliation.identity,
         );
       }
-      claimOAgentDatabaseLease(options, reconcileInput.leaseId);
-      const opened = openOAgentDatabaseReadOnly(options);
+      claimAurotroneAgentDatabaseLease(options, reconcileInput.leaseId);
+      const opened = openAurotroneAgentDatabaseReadOnly(options);
       if (!opened.found) {
         throw new Error(`Cannot prepare transcript indexes: ${opened.reason}`);
       }

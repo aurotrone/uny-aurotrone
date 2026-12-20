@@ -13,7 +13,7 @@ import { runQaGatewayTestFixture } from "../../test/helpers/qa-gateway-test-life
 import { agentCliCommand } from "../commands/agent-via-gateway.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getTrackedWorkerPoolSnapshot } from "../infra/worker-cpu.js";
 import { extractFirstTextBlock } from "../shared/chat-message-content.js";
 import {
@@ -22,9 +22,9 @@ import {
   registerSkillsChangeListener,
 } from "../skills/runtime/refresh.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { createRuntimeEnv } from "../test-utils/plugin-runtime-env.js";
 import { resetGatewayTestState } from "./gateway.test-support.js";
 import { formatGatewayPendingCloseSteps } from "./restart-trace.js";
@@ -39,7 +39,7 @@ it(
   "refreshes canonical skills explicitly for managed worktrees and closes its discovery worker",
   { timeout: 90_000 },
   (context) => {
-    let state: OTestState | undefined;
+    let state: AurotroneTestState | undefined;
     let gateway: Awaited<ReturnType<typeof startGatewayWithClient>> | undefined;
     let gatewayStartup: ReturnType<typeof startGatewayWithClient> | undefined;
     let clientClose: Promise<void> | undefined;
@@ -83,7 +83,7 @@ it(
     return runQaGatewayTestFixture(
       context,
       async ({ signal, verifyCleanup }) => {
-        state = await createOTestState({
+        state = await createAurotroneTestState({
           label: "agent-skill-refresh",
           applyEnv: false,
           verifyCleanup,
@@ -139,7 +139,7 @@ it(
           skills: { load: { watch: false } },
           plugins: { slots: { memory: "none" } },
           tools: { profile: "coding" },
-        } satisfies OConfig;
+        } satisfies AurotroneConfig;
         gatewayStartup = startGatewayWithClient({
           cfg,
           configPath,
@@ -319,7 +319,7 @@ async function initializeGitWorkspace(workspace: string, signal: AbortSignal): P
   for (const args of [
     ["init", "-b", "main", workspace],
     ["-C", workspace, "config", "user.name", "Aurotrone Tests"],
-    ["-C", workspace, "config", "user.email", "tests@o.invalid"],
+    ["-C", workspace, "config", "user.email", "tests@aurotrone.invalid"],
     ["-C", workspace, "add", "."],
     ["-C", workspace, "commit", "-m", "initial"],
   ]) {

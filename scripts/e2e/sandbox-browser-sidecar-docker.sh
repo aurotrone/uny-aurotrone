@@ -10,20 +10,20 @@ SOURCE_ROOT="${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
 FUNCTIONAL_IMAGE="$(docker_e2e_resolve_image \
-  "o-sandbox-browser-sidecar-functional:local" \
+  "aurotrone-sandbox-browser-sidecar-functional:local" \
   AUROTRONE_SANDBOX_BROWSER_SIDECAR_FUNCTIONAL_IMAGE)"
-RUNNER_IMAGE="${AUROTRONE_SANDBOX_BROWSER_SIDECAR_RUNNER_IMAGE:-o-sandbox-browser-sidecar-e2e:${AUROTRONE_DOCKER_ALL_LANE_NAME:-local}}"
-SANDBOX_IMAGE="${AUROTRONE_SANDBOX_IMAGE:-o-sandbox:trixie-slim}"
-BROWSER_IMAGE="${AUROTRONE_SANDBOX_BROWSER_IMAGE:-o-sandbox-browser:trixie-slim}"
+RUNNER_IMAGE="${AUROTRONE_SANDBOX_BROWSER_SIDECAR_RUNNER_IMAGE:-aurotrone-sandbox-browser-sidecar-e2e:${AUROTRONE_DOCKER_ALL_LANE_NAME:-local}}"
+SANDBOX_IMAGE="${AUROTRONE_SANDBOX_IMAGE:-aurotrone-sandbox:trixie-slim}"
+BROWSER_IMAGE="${AUROTRONE_SANDBOX_BROWSER_IMAGE:-aurotrone-sandbox-browser:trixie-slim}"
 RUN_ID="$$-$(date +%s)"
-SANDBOX_PREFIX="o-e2e-sbx-${RUN_ID}-"
-BROWSER_PREFIX="o-e2e-browser-${RUN_ID}-"
-NETWORK_NAME="o-e2e-browser-${RUN_ID}"
-SCENARIO_ROOT="$(mktemp -d /tmp/o-sandbox-browser-sidecar.XXXXXX)"
+SANDBOX_PREFIX="aurotrone-e2e-sbx-${RUN_ID}-"
+BROWSER_PREFIX="aurotrone-e2e-browser-${RUN_ID}-"
+NETWORK_NAME="aurotrone-e2e-browser-${RUN_ID}"
+SCENARIO_ROOT="$(mktemp -d /tmp/aurotrone-sandbox-browser-sidecar.XXXXXX)"
 GATEWAY_ROOT="/home/appuser/.aurotrone-e2e"
 BASE_SESSION_KEY="agent:main:sandbox-browser-sidecar:${RUN_ID}"
 WORKSPACE_HASH="$(node -e 'process.stdout.write(require("node:crypto").createHash("sha256").update(process.argv[1]).digest("hex").slice(0, 32))' "$GATEWAY_ROOT/workspace")"
-BUILD_DIR="$(mktemp -d /tmp/o-sandbox-browser-sidecar-build.XXXXXX)"
+BUILD_DIR="$(mktemp -d /tmp/aurotrone-sandbox-browser-sidecar-build.XXXXXX)"
 DOCKER_SOCKET="${AUROTRONE_DOCKER_SOCKET:-/var/run/docker.sock}"
 SCENARIO_SOURCE="$ROOT_DIR/scripts/e2e/lib/sandbox-browser-sidecar/scenario.mjs"
 DOCKER_COMMAND_TIMEOUT="${AUROTRONE_SANDBOX_BROWSER_SIDECAR_DOCKER_TIMEOUT:-1200s}"
@@ -44,7 +44,7 @@ remove_task_containers() {
     scope_key="${BASE_SESSION_KEY}:$access:workspace:${WORKSPACE_HASH}"
     while IFS= read -r name; do
       docker_e2e_docker_cmd rm -f "$name" >/dev/null 2>&1 || true
-    done < <(docker_e2e_docker_cmd ps -a --filter "label=o.sessionKey=$scope_key" --format '{{.Names}}' 2>/dev/null || true)
+    done < <(docker_e2e_docker_cmd ps -a --filter "label=aurotrone.sessionKey=$scope_key" --format '{{.Names}}' 2>/dev/null || true)
   done
 }
 
@@ -132,10 +132,10 @@ docker_e2e_run_logged_print_with_harness sandbox-browser-sidecar \
   -v "$SCENARIO_ROOT:$GATEWAY_ROOT" \
   -v "$SCENARIO_ROOT/agent workspace:$GATEWAY_ROOT/workspace" \
   -v "$SCENARIO_ROOT/nested data:$GATEWAY_ROOT/workspace/data:ro" \
-  -v "$SCENARIO_SOURCE:/tmp/o-sandbox-browser-sidecar-scenario.mjs:ro" \
+  -v "$SCENARIO_SOURCE:/tmp/aurotrone-sandbox-browser-sidecar-scenario.mjs:ro" \
   "$RUNNER_IMAGE" \
   bash -lc \
-  'cp /tmp/o-sandbox-browser-sidecar-scenario.mjs /app/sandbox-browser-sidecar-scenario.mjs
+  'cp /tmp/aurotrone-sandbox-browser-sidecar-scenario.mjs /app/sandbox-browser-sidecar-scenario.mjs
    exec node /app/sandbox-browser-sidecar-scenario.mjs'
 done
 

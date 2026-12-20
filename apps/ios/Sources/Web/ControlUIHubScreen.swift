@@ -1,4 +1,4 @@
-import OKit
+import AurotroneKit
 import SwiftUI
 
 enum ControlUIHubPage {
@@ -91,7 +91,7 @@ struct ControlUIHubScreen: View {
     @Environment(\.gatewayPageRecovery) private var recovery
     @State private var failedAccessBoundaryIdentity: Int?
     let page: ControlUIHubPage
-    var headerSidebarAction: OSidebarHeaderAction?
+    var headerSidebarAction: AurotroneSidebarHeaderAction?
     var usesNativeNavigationChrome = false
 
     var body: some View {
@@ -119,7 +119,7 @@ struct ControlUIHubScreen: View {
             authScriptProvider = nil
         }
         return ZStack {
-            OProBackground()
+            AurotroneProBackground()
             if let url,
                accessCookieAdmission.isAvailable,
                self.failedAccessBoundaryIdentity != webContentIdentity
@@ -147,19 +147,19 @@ struct ControlUIHubScreen: View {
         }
         .navigationTitle(self.page.title)
         .navigationBarTitleDisplayMode(.inline)
-        .modifier(OSidebarRevealToolbarVisibility(action: self.headerSidebarAction) { isRevealShown in
+        .modifier(AurotroneSidebarRevealToolbarVisibility(action: self.headerSidebarAction) { isRevealShown in
             self.usesNativeNavigationChrome || isRevealShown ? .visible : .hidden
         })
         .toolbar {
             if let headerSidebarAction {
-                OSidebarToolbarItem(action: headerSidebarAction, placement: .topBarLeading)
+                AurotroneSidebarToolbarItem(action: headerSidebarAction, placement: .topBarLeading)
             }
         }
     }
 
     @ViewBuilder private var unavailableCard: some View {
         if GatewayStatusBuilder.buildChat(appModel: self.appModel) == .connected {
-            OUnavailableView(
+            AurotroneUnavailableView(
                 systemImage: self.page.symbol,
                 title: self.page.failedTitle,
                 message: String(localized: "Aurotrone on your computer didn’t allow this."),

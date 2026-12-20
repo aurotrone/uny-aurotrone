@@ -11,7 +11,7 @@ import { compileSqliteQueryBindings, getNodeSqliteKysely } from "../infra/kysely
 import { applyPrivateModeSync } from "../infra/private-mode.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
   findDebugProxyCaptureBlobReference,
   listDebugProxyCaptureSessions,
@@ -32,7 +32,7 @@ import type {
 } from "./types.js";
 
 type CaptureDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "capture_sessions" | "capture_events" | "capture_blobs"
 >;
 type LegacyCaptureDatabase = Pick<CaptureDatabase, "capture_events"> & {

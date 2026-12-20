@@ -1,5 +1,5 @@
 import { setImmediate as tick } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { describe, expect, it, vi } from "vitest";
 import { whatsappApprovalNativeRuntime } from "./approval-handler.runtime.js";
 const { presentation, transport, interactions } = whatsappApprovalNativeRuntime;

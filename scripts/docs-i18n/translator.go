@@ -126,8 +126,8 @@ func (t *CodexTranslator) translateRaw(ctx context.Context, core string) (string
 
 func stripCodexI18nInputWrappers(text string) string {
 	replacer := strings.NewReplacer(
-		"<o_docs_i18n_input>", "",
-		"</o_docs_i18n_input>", "",
+		"<aurotrone_docs_i18n_input>", "",
+		"</aurotrone_docs_i18n_input>", "",
 	)
 	return strings.TrimSpace(replacer.Replace(text))
 }
@@ -191,7 +191,7 @@ func isRetryableTranslateError(err error) bool {
 }
 
 func runCodexExecPrompt(ctx context.Context, req codexPromptRequest) (string, error) {
-	outputFile, err := os.CreateTemp("", "o-docs-i18n-codex-*.txt")
+	outputFile, err := os.CreateTemp("", "aurotrone-docs-i18n-codex-*.txt")
 	if err != nil {
 		return "", err
 	}
@@ -287,7 +287,7 @@ func isolatedCodexHomeBase() (string, error) {
 		}
 		cacheDir = filepath.Join(homeDir, ".cache")
 	}
-	base := filepath.Join(cacheDir, "o-docs-i18n")
+	base := filepath.Join(cacheDir, "aurotrone-docs-i18n")
 	if err := os.MkdirAll(base, 0o700); err != nil {
 		return "", err
 	}
@@ -303,9 +303,9 @@ func docsCodexExecutable() string {
 
 func buildCodexTranslationPrompt(message string) string {
 	return "Translate the exact input below. Return only the translated text, with no tool calls, reasoning, or commentary. Do not wrap the response in an additional code fence; preserve every code fence already present in the input exactly.\n\n" +
-		"<o_docs_i18n_input>\n" +
+		"<aurotrone_docs_i18n_input>\n" +
 		message +
-		"\n</o_docs_i18n_input>\n"
+		"\n</aurotrone_docs_i18n_input>\n"
 }
 
 func codexExecFailure(output, model string) error {

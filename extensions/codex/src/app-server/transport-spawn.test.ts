@@ -4,7 +4,7 @@ import { once } from "node:events";
 import fs from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { expectCollected, useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { expectCollected, useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CodexAppServerClient } from "./client.js";
 import { resolveManagedCodexNativeCommand } from "./managed-binary.js";

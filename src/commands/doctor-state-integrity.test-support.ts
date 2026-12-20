@@ -2,20 +2,20 @@ import fs from "node:fs";
 import path from "node:path";
 import { vi } from "vitest";
 import { readAgentRosterProperty } from "../agents/agent-roster.js";
-import type { OConfig } from "../config/config.js";
-import type { OConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { AurotroneConfig } from "../config/config.js";
+import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import {
   resolveSessionStorePathCore,
   resolveSessionTranscriptsDirForAgent,
 } from "../config/sessions/paths.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { noteStateIntegrity as noteStateIntegrityRaw } from "./doctor-state-integrity.js";
 
 export const noteMock = vi.fn();
 
 export function withMainAgentRoster(
-  cfg: OConfigWithLegacyRoster,
-): OConfigWithLegacyRoster {
+  cfg: AurotroneConfigWithLegacyRoster,
+): AurotroneConfigWithLegacyRoster {
   if (readAgentRosterProperty(cfg)) {
     return cfg;
   }
@@ -26,7 +26,7 @@ export function withMainAgentRoster(
 }
 
 export async function noteStateIntegrity(
-  cfg: OConfigWithLegacyRoster,
+  cfg: AurotroneConfigWithLegacyRoster,
   prompter: Parameters<typeof noteStateIntegrityRaw>[1],
   configPath?: string,
 ) {
@@ -34,7 +34,7 @@ export async function noteStateIntegrity(
 }
 
 export function setupSessionState(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   homeDir: string,
   agentId = "main",
@@ -79,17 +79,17 @@ export function hasRepairPromptMessage(
 }
 
 export function writeSessionStore(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   sessions: Record<string, { sessionId: string; updatedAt: number } & Record<string, unknown>>,
   agentId = "main",
 ) {
-  openOStateDatabase({ env: process.env });
+  openAurotroneStateDatabase({ env: process.env });
   setupSessionState(cfg, process.env, process.env.HOME ?? "", agentId);
   const storePath = resolveSessionStorePathCore(cfg.session?.store, { agentId });
   fs.writeFileSync(storePath, JSON.stringify(sessions, null, 2));
 }
 
-export async function runStateIntegrityText(cfg: OConfigWithLegacyRoster): Promise<string> {
+export async function runStateIntegrityText(cfg: AurotroneConfigWithLegacyRoster): Promise<string> {
   await noteStateIntegrity(withMainAgentRoster(cfg), {
     confirmRuntimeRepair: vi.fn(async () => false),
   });

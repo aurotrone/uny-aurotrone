@@ -6,7 +6,7 @@ const clientFetchMocks = vi.hoisted(() => ({
     ok: true,
     targetId: "tab-1",
     download: {
-      path: "/tmp/o/downloads/report.pdf",
+      path: "/tmp/aurotrone/downloads/report.pdf",
       suggestedFilename: "report.pdf",
       url: "https://example.com/report.pdf",
     },

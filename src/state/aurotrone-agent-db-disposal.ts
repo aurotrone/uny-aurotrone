@@ -8,41 +8,41 @@ import {
 import { observeSqliteWorkerCommittedFacts } from "../infra/sqlite-worker-operation-admission.js";
 import type { SqliteWorkerOperationSettlement } from "../infra/sqlite-worker-operation-settlement.js";
 import { createSqliteWorkerWriteAdmission } from "../infra/sqlite-worker-store.js";
-import type { OAgentDatabaseRegistrationCommit } from "./o-agent-db-contract.js";
+import type { AurotroneAgentDatabaseRegistrationCommit } from "./aurotrone-agent-db-contract.js";
 import {
   agentDatabaseLifecycle,
-  closeOAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabaseByPathAsync,
   revokePendingAgentDatabaseOpen,
-} from "./o-agent-db-lifecycle.js";
+} from "./aurotrone-agent-db-lifecycle.js";
 import {
-  captureOAgentDatabaseRegistration,
-  prepareOAgentDatabaseRegistrySnapshotRead,
-} from "./o-agent-db-registry-listing.js";
-import { withAgentDatabaseCloseFence } from "./o-agent-db-resources.js";
-import { invalidateOAgentDatabaseValidation } from "./o-agent-db-validation-cache.js";
-import { isSameOAgentDatabasePath } from "./o-agent-db.paths.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
-import { runOStateWorkerOperation } from "./o-state-worker-store.js";
+  captureAurotroneAgentDatabaseRegistration,
+  prepareAurotroneAgentDatabaseRegistrySnapshotRead,
+} from "./aurotrone-agent-db-registry-listing.js";
+import { withAgentDatabaseCloseFence } from "./aurotrone-agent-db-resources.js";
+import { invalidateAurotroneAgentDatabaseValidation } from "./aurotrone-agent-db-validation-cache.js";
+import { isSameAurotroneAgentDatabasePath } from "./aurotrone-agent-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "./aurotrone-state-worker-store.js";
 
-export async function disposeOAgentDatabaseByPath(
+export async function disposeAurotroneAgentDatabaseByPath(
   databasePath: string,
   options: { env?: NodeJS.ProcessEnv } = {},
 ): Promise<boolean> {
   const resolvedPath = path.resolve(databasePath);
   const pending = [...agentDatabaseLifecycle.activePending].filter((owner) =>
-    isSameOAgentDatabasePath(owner.path, resolvedPath),
+    isSameAurotroneAgentDatabasePath(owner.path, resolvedPath),
   );
   const retained = [...agentDatabaseLifecycle.retainedCloses].filter((owner) =>
-    isSameOAgentDatabasePath(owner.path, resolvedPath),
+    isSameAurotroneAgentDatabasePath(owner.path, resolvedPath),
   );
   const native = [...agentDatabaseLifecycle.databases.values()].filter((database) =>
-    isSameOAgentDatabasePath(database.path, resolvedPath),
+    isSameAurotroneAgentDatabasePath(database.path, resolvedPath),
   );
   const database = native[0];
   const identity = readDatabasePathIdentitySync(resolvedPath);
   const context =
     native.length <= 1 && (identity.key.startsWith("file:") || database)
-      ? captureOStateWorkerContext({
+      ? captureAurotroneStateWorkerContext({
           env: options.env ?? (database && agentDatabaseLifecycle.leases.get(database.path)?.env),
         })
       : undefined;
@@ -64,7 +64,7 @@ export async function disposeOAgentDatabaseByPath(
   };
   const dispose = async () => {
     for (const pathname of paths) {
-      invalidateOAgentDatabaseValidation(pathname, "agent database disposal");
+      invalidateAurotroneAgentDatabaseValidation(pathname, "agent database disposal");
     }
     for (const owner of pending) {
       revokePendingAgentDatabaseOpen(owner.path, owner.agentId);
@@ -81,7 +81,7 @@ export async function disposeOAgentDatabaseByPath(
       assertCurrent();
       const closePaths = additionalPath ? [...new Set([...paths, additionalPath])] : paths;
       const results = await Promise.allSettled(
-        closePaths.map((pathname) => closeOAgentDatabaseByPathAsync(pathname)),
+        closePaths.map((pathname) => closeAurotroneAgentDatabaseByPathAsync(pathname)),
       );
       assertCurrent();
       throwSqliteLifecycleErrors(
@@ -96,7 +96,7 @@ export async function disposeOAgentDatabaseByPath(
     }
     let target = database && { agentId: database.agentId, path: database.path };
     if (!target) {
-      const read = prepareOAgentDatabaseRegistrySnapshotRead({ env: context.environment });
+      const read = prepareAurotroneAgentDatabaseRegistrySnapshotRead({ env: context.environment });
       const snapshot = await read.read();
       assertCurrent();
       snapshot.assertCurrent();
@@ -104,7 +104,7 @@ export async function disposeOAgentDatabaseByPath(
         throw new Error("Transient agent disposal cannot read its shared registry");
       }
       const [match, ...ambiguous] = snapshot.result.entries.filter((entry) =>
-        isSameOAgentDatabasePath(entry.path, resolvedPath),
+        isSameAurotroneAgentDatabasePath(entry.path, resolvedPath),
       );
       if (ambiguous.length) {
         throw new Error(`Agent database disposal has multiple registered owners: ${resolvedPath}`);
@@ -122,10 +122,10 @@ export async function disposeOAgentDatabaseByPath(
     };
     return withAgentDatabaseCloseFence({ path: owned.path }, async () => {
       assertOwned();
-      invalidateOAgentDatabaseValidation(owned.path, "agent database disposal");
+      invalidateAurotroneAgentDatabaseValidation(owned.path, "agent database disposal");
       await closeCapturedPaths(owned.path);
       assertOwned();
-      const publication = captureOAgentDatabaseRegistration({
+      const publication = captureAurotroneAgentDatabaseRegistration({
         kind: "remove",
         agentId: owned.agentId,
         agentPath: owned.path,
@@ -134,13 +134,13 @@ export async function disposeOAgentDatabaseByPath(
       });
       let settlement: Promise<SqliteWorkerOperationSettlement> | undefined;
       let committed = false;
-      const record = (receipt: OAgentDatabaseRegistrationCommit) => {
+      const record = (receipt: AurotroneAgentDatabaseRegistrationCommit) => {
         publication.recordCommitted(receipt);
         committed = true;
       };
       const errors: unknown[] = [];
       try {
-        const receipt = await runOStateWorkerOperation(
+        const receipt = await runAurotroneStateWorkerOperation(
           context,
           (scope) =>
             scope.execute({

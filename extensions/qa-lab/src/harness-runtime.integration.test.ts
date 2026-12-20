@@ -3,7 +3,7 @@ import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { createQaRunnerRuntime } from "./harness-runtime.js";
 import { startQaLabServer } from "./lab-server.js";

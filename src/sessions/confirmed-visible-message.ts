@@ -9,7 +9,7 @@ import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { readSessionEntryInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { runWithoutOwnedSessionTranscriptWrites } from "../config/sessions/transcript-write-context-store.js";
 import { resolveStateDir } from "../config/state-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   bindOutboundSessionEntry,
   resolveOutboundSessionRoute,
@@ -29,7 +29,7 @@ import type { BackgroundPayloadsCommit } from "./background-result-payloads.js";
 import type { BackgroundSessionResultProvenance } from "./background-session-result.js";
 
 export type ConfirmedVisibleMessageParams = {
-  config: OConfig;
+  config: AurotroneConfig;
   channel: ChannelId;
   to: string;
   accountId?: string;

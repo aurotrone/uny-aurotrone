@@ -6,10 +6,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { writeConfigMachineState } from "../../state/config-machine-state-write.js";
 import {
-  closeOStateDatabaseForTest,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { formatGatewayLockFailure } from "../gateway-lock-diagnostics.js";
 import { acquireGatewayLock } from "../gateway-lock.js";
 import { createConfigMachineStateStep } from "../state-migrations.config-machine-state-step.js";
@@ -21,7 +21,7 @@ import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import { getPostgresPhysicalFacts } from "./physical-facts.js";
 import { resolveDatabaseFamilyEngines } from "./registry.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const directories = useAutoCleanupTempDirTracker(afterAll);
 
@@ -54,7 +54,7 @@ describe.skipIf(!connection)("PostgreSQL Doctor maintenance custody", () => {
       postgres: { connection: connection!, schemaPrefix: "maintenance_conformance" },
     });
     namespace = withEngineStoreAdmission(() =>
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db }) => {
           const facts = getPostgresPhysicalFacts(db);
           if (!facts) {
@@ -68,7 +68,7 @@ describe.skipIf(!connection)("PostgreSQL Doctor maintenance custody", () => {
   });
 
   afterAll(async () => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     resetDatabaseEngineSelectionForTest();
     try {
       if (namespace) {
@@ -139,14 +139,14 @@ describe.skipIf(!connection)("PostgreSQL Doctor maintenance custody", () => {
   });
 
   it("refuses a live Gateway owner from a second anchor, including a newer PostgreSQL schema", async () => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     const otherEnv = {
       ...env,
       AUROTRONE_STATE_DIR: directories.make("maintenance-postgres-second-anchor-"),
     };
-    const otherPath = resolveOStateSqlitePath(otherEnv);
+    const otherPath = resolveAurotroneStateSqlitePath(otherEnv);
     fs.mkdirSync(path.dirname(otherPath), { recursive: true });
-    fs.copyFileSync(resolveOStateSqlitePath(env), otherPath);
+    fs.copyFileSync(resolveAurotroneStateSqlitePath(env), otherPath);
     const gateway = await acquireGatewayLock({
       env,
       allowInTests: true,
@@ -161,7 +161,7 @@ describe.skipIf(!connection)("PostgreSQL Doctor maintenance custody", () => {
       for (const newerSchema of [false, true]) {
         if (newerSchema) {
           await client.query(
-            `UPDATE "${namespace}".o_schema_meta SET version = version + 1 WHERE store = 'state'`,
+            `UPDATE "${namespace}".aurotrone_schema_meta SET version = version + 1 WHERE store = 'state'`,
           );
           advanced = true;
           await alterLeases("ADD COLUMN future_payload text");
@@ -172,7 +172,7 @@ describe.skipIf(!connection)("PostgreSQL Doctor maintenance custody", () => {
       if (advanced) {
         await alterLeases("DROP COLUMN IF EXISTS future_payload");
         await client.query(
-          `UPDATE "${namespace}".o_schema_meta SET version = version - 1 WHERE store = 'state'`,
+          `UPDATE "${namespace}".aurotrone_schema_meta SET version = version - 1 WHERE store = 'state'`,
         );
       }
       await gateway!.release();
@@ -180,7 +180,7 @@ describe.skipIf(!connection)("PostgreSQL Doctor maintenance custody", () => {
   });
 
   it("refuses maintenance when the stable PostgreSQL lease contract is missing", async () => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     await alterLeases("RENAME COLUMN payload_json TO future_payload");
     try {
       await expectRefusal(env, "PostgreSQL Gateway owner lease table is missing or incompatible");

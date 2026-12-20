@@ -19,8 +19,8 @@ import {
   isToolAllowedByPolicyName,
 } from "../../../agents/tool-policy-match.js";
 import { mergeAlsoAllowPolicy, resolveToolProfilePolicy } from "../../../agents/tool-policy.js";
-import type { OConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type {
   AgentToolsConfig,
   ToolPolicyConfig,
@@ -31,7 +31,7 @@ import { collectChannelRouteTargets } from "../../../routing/channel-route-targe
 import type { BlockedLegacyOpenAICodexProviderPlan } from "./legacy-config-migrations.runtime.models.js";
 
 function resolveMessageToolAvailability(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   globalTools?: ToolsConfig;
   agentTools?: AgentToolsConfig;
@@ -75,7 +75,7 @@ function resolveMessageToolAvailability(params: {
 
 const SOURCE_REPLY_RUNTIME_MESSAGE_ALLOW = ["message"];
 
-function collectUnavailableSourceReplyTargets(cfg: OConfig): string[] {
+function collectUnavailableSourceReplyTargets(cfg: AurotroneConfig): string[] {
   const agents = listAgentEntries(cfg).filter(hasRecord);
   if (agents.length === 0) {
     const available = resolveMessageToolAvailability({
@@ -98,16 +98,16 @@ function collectUnavailableSourceReplyTargets(cfg: OConfig): string[] {
   });
 }
 
-function listAgentRecords(cfg: OConfig) {
+function listAgentRecords(cfg: AurotroneConfig) {
   return listAgentEntriesWithSource(cfg).map(({ entry }) => entry);
 }
 
-function hasPluginLoadPaths(cfg: OConfig): boolean {
+function hasPluginLoadPaths(cfg: AurotroneConfig): boolean {
   const load = asOptionalRecord(asOptionalRecord(cfg.plugins)?.load);
   return Array.isArray(load?.paths) && load.paths.length > 0;
 }
 
-function hasSubagentAllowlistConfig(cfg: OConfig): boolean {
+function hasSubagentAllowlistConfig(cfg: AurotroneConfig): boolean {
   if (Array.isArray(cfg.agents?.defaults?.subagents?.allowAgents)) {
     return true;
   }
@@ -122,7 +122,7 @@ function hasSafeBins(exec: unknown): boolean {
   return Array.isArray(safeBins) && safeBins.length > 0;
 }
 
-function hasConfiguredSafeBins(cfg: OConfig): boolean {
+function hasConfiguredSafeBins(cfg: AurotroneConfig): boolean {
   return (
     hasSafeBins(cfg.tools?.exec) ||
     listAgentRecords(cfg).some((agent) =>
@@ -138,7 +138,7 @@ function formatTargets(targets: string[]): string {
   return `${targets.slice(0, 2).join(", ")}, and ${targets.length - 2} more`;
 }
 
-function collectVisibleReplyToolPolicyWarnings(cfg: OConfig): string[] {
+function collectVisibleReplyToolPolicyWarnings(cfg: AurotroneConfig): string[] {
   const groupPolicy = cfg.messages?.groupChat?.visibleReplies;
   const globalPolicy = cfg.messages?.visibleReplies;
   const policies: Array<{ path: string; fallback: string }> = [];
@@ -162,7 +162,7 @@ function collectVisibleReplyToolPolicyWarnings(cfg: OConfig): string[] {
       );
 }
 
-function collectChannelBoundMessageToolPolicyWarnings(cfg: OConfig): string[] {
+function collectChannelBoundMessageToolPolicyWarnings(cfg: AurotroneConfig): string[] {
   return collectChannelRouteTargets(cfg).flatMap((target) => {
     const agentTools = resolveAgentConfig(cfg, target.agentId)?.tools;
     const runtimeMayAllowMessage =
@@ -344,10 +344,10 @@ function resolveInheritedProviderPolicyForPreview(
 type DoctorPreviewNotes = { infoNotes: string[]; warningNotes: string[] };
 
 export async function resolveDoctorChannelPreviewConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   allowExec?: boolean;
-}): Promise<{ cfg: OConfig; diagnostics: string[] }> {
+}): Promise<{ cfg: AurotroneConfig; diagnostics: string[] }> {
   const [{ resolveCommandSecretRefsViaGateway }, { getConfiguredChannelsCommandSecretTargetIds }] =
     await Promise.all([
       import("../../../cli/command-secret-gateway.js"),
@@ -370,7 +370,7 @@ export async function resolveDoctorChannelPreviewConfig(params: {
 
 export async function collectDoctorPreviewNotes(params: {
   cfg: unknown;
-  activationSourceConfig?: OConfigWithLegacyRoster;
+  activationSourceConfig?: AurotroneConfigWithLegacyRoster;
   doctorFixCommand: string;
   env?: NodeJS.ProcessEnv;
   allowExec?: boolean;

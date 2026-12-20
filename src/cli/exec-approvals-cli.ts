@@ -26,7 +26,7 @@ import {
 } from "../../packages/terminal-core/src/table.js";
 import { isRich, theme } from "../../packages/terminal-core/src/theme.js";
 import { resolveConfiguredAgentId } from "../agents/agent-scope-config.js";
-import { readBestEffortConfig, type OConfig } from "../config/config.js";
+import { readBestEffortConfig, type AurotroneConfig } from "../config/config.js";
 import { ADMIN_SCOPE, APPROVALS_SCOPE, type OperatorScope } from "../gateway/method-scopes.js";
 import { readFileDescriptorBounded } from "../infra/boundary-file-read.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -84,7 +84,7 @@ type NativeExecApprovalsSnapshot =
 type ExecApprovalsSnapshot = FileExecApprovalsSnapshot | NativeExecApprovalsSnapshot;
 
 type ConfigSnapshotLike = {
-  config?: OConfig;
+  config?: AurotroneConfig;
 };
 type ApprovalsTargetSource = "gateway" | "node" | "local";
 const APPROVALS_GET_DEFAULT_TIMEOUT_MS = 60_000;
@@ -355,7 +355,7 @@ async function loadPendingApprovals(
   const [exec, plugin, systemAgent] = await Promise.all([
     listCall("exec.approval.list"),
     listCall("plugin.approval.list"),
-    listCall("o.approval.list"),
+    listCall("aurotrone.approval.list"),
   ]);
   return [
     ...readPendingApprovalList(exec, "exec"),
@@ -648,7 +648,7 @@ function registerAllowlistMutationCommand(params: {
           !hasPathSelector(trimmedPattern)
         ) {
           defaultRuntime.error(
-            'Warning: Allowlist patterns match the executable only, not its arguments. If you intended to restrict arguments, use argPattern with "aurotrone approvals set". See https://docs.o.ai/tools/exec-approvals#restricting-arguments-with-argpattern',
+            'Warning: Allowlist patterns match the executable only, not its arguments. If you intended to restrict arguments, use argPattern with "aurotrone approvals set". See https://docs.aurotrone.ai/tools/exec-approvals#restricting-arguments-with-argpattern',
           );
         }
         const context = await loadWritableAllowlistAgent(opts);

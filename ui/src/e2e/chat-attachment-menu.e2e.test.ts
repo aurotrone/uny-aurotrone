@@ -103,7 +103,7 @@ async function choose(page: Page, kind: string) {
 }
 
 function cameraButton(page: Page, name: string) {
-  return page.locator("o-chat-camera-capture").getByRole("button", { name, exact: true });
+  return page.locator("aurotrone-chat-camera-capture").getByRole("button", { name, exact: true });
 }
 
 async function capturePickerGeometry(page: Page) {

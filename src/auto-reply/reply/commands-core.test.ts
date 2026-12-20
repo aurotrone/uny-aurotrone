@@ -63,8 +63,8 @@ describe("emitResetCommandHooks", () => {
       previousSessionEntry: {
         sessionId: "prev-session",
       } as HandleCommandsParams["previousSessionEntry"],
-      storePath: "/tmp/o-agent.sqlite",
-      workspaceDir: "/tmp/o-workspace",
+      storePath: "/tmp/aurotrone-agent.sqlite",
+      workspaceDir: "/tmp/aurotrone-workspace",
     });
 
     expect(hookRunnerMocks.runBeforeReset).toHaveBeenCalledTimes(1);
@@ -92,7 +92,7 @@ describe("emitResetCommandHooks", () => {
     expect(ctx?.agentId).toBe("ops");
     expect(ctx?.sessionKey).toBeUndefined();
     expect(ctx?.sessionId).toBe("prev-session");
-    expect(ctx?.workspaceDir).toBe("/tmp/o-workspace");
+    expect(ctx?.workspaceDir).toBe("/tmp/aurotrone-workspace");
   });
 
   it("loads marker-backed before_reset transcripts by session identity", async () => {
@@ -118,12 +118,12 @@ describe("emitResetCommandHooks", () => {
       cfg: {} as HandleCommandsParams["cfg"],
       command,
       sessionKey: "agent:main:telegram:group:-1003826723328:topic:8428",
-      storePath: "/tmp/o-agent.sqlite",
+      storePath: "/tmp/aurotrone-agent.sqlite",
       previousSessionEntry: {
         sessionId: "prev-session",
-        sessionFile: "sqlite:main:prev-session:/tmp/o-agent.sqlite",
+        sessionFile: "sqlite:main:prev-session:/tmp/aurotrone-agent.sqlite",
       } as HandleCommandsParams["previousSessionEntry"],
-      workspaceDir: "/tmp/o-workspace",
+      workspaceDir: "/tmp/aurotrone-workspace",
     });
 
     await vi.waitFor(() => expect(hookRunnerMocks.runBeforeReset).toHaveBeenCalledTimes(1));
@@ -132,9 +132,9 @@ describe("emitResetCommandHooks", () => {
       agentId: "main",
       sessionId: "prev-session",
       sessionKey: "agent:main:telegram:group:-1003826723328:topic:8428",
-      storePath: "/tmp/o-agent.sqlite",
+      storePath: "/tmp/aurotrone-agent.sqlite",
     });
-    expect(event.sessionFile).toBe("sqlite:main:prev-session:/tmp/o-agent.sqlite");
+    expect(event.sessionFile).toBe("sqlite:main:prev-session:/tmp/aurotrone-agent.sqlite");
     expect(event.messages).toEqual([{ role: "user", content: "Recovered from archive" }]);
     expect(event.reason).toBe("new");
     expect(ctx.sessionId).toBe("prev-session");
@@ -186,12 +186,12 @@ describe("emitResetCommandHooks", () => {
         resetHookTriggered: false,
       } as HandleCommandsParams["command"],
       sessionKey: "agent:main:main",
-      storePath: "/tmp/o-agent.sqlite",
+      storePath: "/tmp/aurotrone-agent.sqlite",
       previousSessionEntry: {
         sessionId: "prev-session",
-        sessionFile: "sqlite:main:prev-session:/tmp/o-agent.sqlite",
+        sessionFile: "sqlite:main:prev-session:/tmp/aurotrone-agent.sqlite",
       } as HandleCommandsParams["previousSessionEntry"],
-      workspaceDir: "/tmp/o-workspace",
+      workspaceDir: "/tmp/aurotrone-workspace",
     });
 
     await vi.waitFor(() => expect(hookRunnerMocks.runBeforeReset).toHaveBeenCalledTimes(1));

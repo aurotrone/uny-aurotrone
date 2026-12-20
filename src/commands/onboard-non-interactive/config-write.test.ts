@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 const writeWizardConfigFile = vi.hoisted(() => vi.fn());
 
@@ -10,14 +10,14 @@ import { commitNonInteractiveOnboardConfig } from "./config-write.js";
 describe("commitNonInteractiveOnboardConfig", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    writeWizardConfigFile.mockImplementation(async (config: OConfig) => ({
+    writeWizardConfigFile.mockImplementation(async (config: AurotroneConfig) => ({
       path: "/tmp/aurotrone.json",
       nextConfig: config,
     }));
   });
 
   it("keeps the verified config hash on the canonical writer", async () => {
-    const nextConfig: OConfig = {
+    const nextConfig: AurotroneConfig = {
       gateway: { port: 19_001 },
     };
 
@@ -37,7 +37,7 @@ describe("commitNonInteractiveOnboardConfig", () => {
   });
 
   it("permits config size reduction only for an explicitly requested reset", async () => {
-    const nextConfig: OConfig = {};
+    const nextConfig: AurotroneConfig = {};
 
     await commitNonInteractiveOnboardConfig({
       nextConfig,

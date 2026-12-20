@@ -36,7 +36,7 @@ suite.define(() => {
       await expect
         .poll(() => page.locator(".sidebar-identity-card").getAttribute("aria-label"))
         .toMatch(/: a{12}😀…@0123456\* · \S/u);
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       await sidebar.getByRole("button", { name: /^Identity and app menu for / }).click();
       const buildLink = sidebar.getByRole("menuitem", {
         name: "Web app build details",
@@ -49,7 +49,7 @@ suite.define(() => {
 
       await buildLink.hover();
       const tooltip = sidebar.locator(
-        "o-sidebar-build-chip o-tooltip .tooltip-surface[popover]",
+        "aurotrone-sidebar-build-chip aurotrone-tooltip .tooltip-surface[popover]",
       );
       await expect
         .poll(() => tooltip.evaluate((element) => element.matches(":popover-open")))
@@ -58,7 +58,7 @@ suite.define(() => {
       if (!buildLinkHandle) {
         throw new Error("Expected the identity-menu build link to be attached");
       }
-      const afterHideMarker = "data-o-test-after-hide";
+      const afterHideMarker = "data-aurotrone-test-after-hide";
       await tooltip.evaluate((element, marker) => {
         element.addEventListener("overlay-after-hide", () => element.setAttribute(marker, ""), {
           once: true,

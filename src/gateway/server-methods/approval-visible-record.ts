@@ -1,9 +1,9 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginApprovalRequestPayload } from "../../infra/plugin-approvals.js";
 import type { SystemAgentApprovalRequestPayload } from "../../infra/system-agent-approvals.js";
 import { assertionSucceeds } from "../../shared/assertion.js";
-import type { OStateDatabaseOptions } from "../../state/o-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "../../state/aurotrone-state-db.js";
 import type { ExecApprovalManager } from "../exec-approval-manager.js";
 import type { ExecApprovalDurableLookup } from "../exec-approval-manager.types.js";
 import { canResolveParticipationExecApproval } from "../exec-approval-participation.js";
@@ -33,13 +33,13 @@ export async function loadVisibleApproval(params: {
   id: string;
   authority: ApprovalRequestAuthority;
   client: GatewayClient | null;
-  getCfg: () => OConfig;
+  getCfg: () => AurotroneConfig;
   allowApprovalRuntime?: boolean;
   allowTransportRef?: boolean;
   execApprovalManager: ExecApprovalManager;
   pluginApprovalManager: ExecApprovalManager<PluginApprovalRequestPayload>;
   systemAgentApprovalManager?: ExecApprovalManager<SystemAgentApprovalRequestPayload>;
-  databaseOptions?: OStateDatabaseOptions;
+  databaseOptions?: AurotroneStateDatabaseOptions;
 }): Promise<{
   readCurrent: () => OperatorApprovalRecord | null;
   guard: OperatorApprovalStoreGuard;

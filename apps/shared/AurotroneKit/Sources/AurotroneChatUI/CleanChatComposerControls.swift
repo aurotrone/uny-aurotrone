@@ -9,7 +9,7 @@ import UIKit
 
 struct CleanChatComposerSurface: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.AurotroneChatDesktopLayout) private var isDesktopLayout
+    @Environment(\.openAuroChatDesktopLayout) private var isDesktopLayout
     let cornerRadius: CGFloat
     var usesSystemGlassEdge = false
 
@@ -29,7 +29,7 @@ struct CleanChatComposerSurface: ViewModifier {
         self.platformSurface(content)
             .overlay(
                 RoundedRectangle(cornerRadius: self.cornerRadius, style: .continuous)
-                    .strokeBorder(OChatTheme.composerBorder, lineWidth: 1))
+                    .strokeBorder(AurotroneChatTheme.composerBorder, lineWidth: 1))
             .shadow(color: .black.opacity(0.05), radius: 8, y: 4)
     }
 
@@ -40,8 +40,8 @@ struct CleanChatComposerSurface: ViewModifier {
             .background(
                 RoundedRectangle(cornerRadius: self.cornerRadius, style: .continuous)
                     .fill(self.isDesktopLayout
-                        ? AnyShapeStyle(OChatTheme.desktopComposer(in: self.colorScheme))
-                        : OChatTheme.composerField))
+                        ? AnyShapeStyle(AurotroneChatTheme.desktopComposer(in: self.colorScheme))
+                        : AurotroneChatTheme.composerField))
         #else
         if #available(iOS 26.0, *) {
             content
@@ -89,7 +89,7 @@ enum CleanChatComposerMetrics {
     }
 
     static var sendFill: Color {
-        OChatTheme.accent
+        AurotroneChatTheme.accent
     }
 
     static var disabledSendFill: Color {
@@ -165,7 +165,7 @@ struct CleanChatEffortGauge: View {
                 .stroke(
                     self.accentProgress
                         ? AnyShapeStyle(LinearGradient(
-                            colors: [OChatTheme.accent.opacity(0.55), OChatTheme.accent],
+                            colors: [AurotroneChatTheme.accent.opacity(0.55), AurotroneChatTheme.accent],
                             startPoint: .leading,
                             endPoint: .trailing))
                         : AnyShapeStyle(self.ink),
@@ -176,14 +176,14 @@ struct CleanChatEffortGauge: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 14 * unit, height: 16 * unit)
-                    .foregroundStyle(OChatTheme.accent)
+                    .foregroundStyle(AurotroneChatTheme.accent)
                     .offset(x: -0.25 * unit, y: 1.75 * unit)
             case .fast:
                 ChatSpeedBolt.fast.image
                     .resizable()
                     .scaledToFit()
                     .frame(width: 14 * unit, height: 14 * unit)
-                    .foregroundStyle(OChatTheme.accent)
+                    .foregroundStyle(AurotroneChatTheme.accent)
                     .offset(y: 2.5 * unit)
             case nil:
                 CleanChatEffortGaugeNeedle(angle: self.angle)
@@ -248,9 +248,9 @@ struct ChatComposerPlaceholder: View {
             }
         }
         .lineLimit(1)
-        .font(OChatTypography.body)
+        .font(AurotroneChatTypography.body)
         #if os(iOS)
-        .foregroundStyle(OChatTheme.placeholder)
+        .foregroundStyle(AurotroneChatTheme.placeholder)
         #else
         .foregroundStyle(.tertiary)
         #endif
@@ -264,10 +264,10 @@ struct CompactChatAttachmentLabel: View {
     var body: some View {
         Image(systemName: "plus")
             #if os(iOS)
-                .font(OChatTypography.composerAttachmentGlyph)
+                .font(AurotroneChatTypography.composerAttachmentGlyph)
                 .foregroundStyle(CleanChatComposerMetrics.footerInk)
             #else
-                .font(.system(size: OChatTypography.scaled(20), weight: .semibold))
+                .font(.system(size: AurotroneChatTypography.scaled(20), weight: .semibold))
                 .foregroundStyle(.secondary)
             #endif
             .frame(
@@ -278,7 +278,7 @@ struct CompactChatAttachmentLabel: View {
 }
 
 struct CleanChatContextUsageLabel: View {
-    let usage: OChatContextUsage
+    let usage: AurotroneChatContextUsage
     var controlSize: CGFloat = CleanChatComposerMetrics.controlTouchSize
 
     var body: some View {
@@ -291,7 +291,7 @@ struct CleanChatContextUsageLabel: View {
         #endif
         return ZStack {
             Circle()
-                .stroke(OChatTheme.muted.opacity(0.2), lineWidth: weight)
+                .stroke(AurotroneChatTheme.muted.opacity(0.2), lineWidth: weight)
             Circle()
                 .trim(from: 0, to: max(0.02, self.usage.fractionUsed ?? 0))
                 .stroke(self.tint, style: StrokeStyle(lineWidth: weight, lineCap: .round))
@@ -308,14 +308,14 @@ struct CleanChatContextUsageLabel: View {
     }
 
     private var tint: Color {
-        guard let percent = self.usage.percentUsed else { return OChatTheme.muted }
-        if percent >= 90 { return OChatTheme.danger }
+        guard let percent = self.usage.percentUsed else { return AurotroneChatTheme.muted }
+        if percent >= 90 { return AurotroneChatTheme.danger }
         #if os(macOS)
-        if percent >= 75 { return OChatTheme.warning }
+        if percent >= 75 { return AurotroneChatTheme.warning }
         #else
-        if percent >= 80 { return OChatTheme.warning }
+        if percent >= 80 { return AurotroneChatTheme.warning }
         #endif
-        return OChatTheme.success
+        return AurotroneChatTheme.success
     }
 
     private var accessibilityValue: String {
@@ -331,20 +331,20 @@ struct CleanChatContextUsageLabel: View {
 }
 
 @MainActor
-public struct OChatContextUsageControl: View {
-    private let usage: OChatContextUsage
+public struct AurotroneChatContextUsageControl: View {
+    private let usage: AurotroneChatContextUsage
     private let controlSize: CGFloat
-    private let items: OChatContextUsageMenuItems
+    private let items: AurotroneChatContextUsageMenuItems
 
     public init(
-        usage: OChatContextUsage,
+        usage: AurotroneChatContextUsage,
         canCompact: Bool,
         controlSize: CGFloat = 28,
         onCompact: @escaping @MainActor () -> Void)
     {
         self.usage = usage
         self.controlSize = controlSize
-        self.items = OChatContextUsageMenuItems(usage: usage, canCompact: canCompact, onCompact: onCompact)
+        self.items = AurotroneChatContextUsageMenuItems(usage: usage, canCompact: canCompact, onCompact: onCompact)
     }
 
     public var body: some View {
@@ -366,12 +366,12 @@ public struct OChatContextUsageControl: View {
 
 /// Shared contents of the context menu, independent of where its button lives.
 @MainActor
-public struct OChatContextUsageMenuItems: View {
-    private let usage: OChatContextUsage
+public struct AurotroneChatContextUsageMenuItems: View {
+    private let usage: AurotroneChatContextUsage
     private let canCompact: Bool
     private let onCompact: @MainActor () -> Void
 
-    public init(usage: OChatContextUsage, canCompact: Bool, onCompact: @escaping @MainActor () -> Void) {
+    public init(usage: AurotroneChatContextUsage, canCompact: Bool, onCompact: @escaping @MainActor () -> Void) {
         self.usage = usage
         self.canCompact = canCompact
         self.onCompact = onCompact
@@ -379,17 +379,17 @@ public struct OChatContextUsageMenuItems: View {
 
     public var body: some View {
         Text(self.tokensLine)
-            .font(OChatTypography.body)
+            .font(AurotroneChatTypography.body)
         if let cost = self.usage.totalCost {
             Text(verbatim: String(
                 format: String(localized: "Thread cost %@"),
                 ChatContextUsageFormatter.cost(cost)))
-                .font(OChatTypography.body)
+                .font(AurotroneChatTypography.body)
         }
         Divider()
         Button(action: self.onCompact) {
             Text("Compact Thread")
-                .font(OChatTypography.body)
+                .font(AurotroneChatTypography.body)
         }
         .disabled(!self.canCompact)
     }
@@ -406,11 +406,11 @@ public struct OChatContextUsageMenuItems: View {
     }
 }
 
-struct OChatAttachmentsStrip: View {
-    let attachments: [OPendingAttachment]
+struct AurotroneChatAttachmentsStrip: View {
+    let attachments: [AurotronePendingAttachment]
     /// Picked items still being read; iPhone draws them as tiles after the staged ones.
-    var preparing: [OPreparingAttachment] = []
-    let onRemove: @MainActor (OPendingAttachment.ID) -> Void
+    var preparing: [AurotronePreparingAttachment] = []
+    let onRemove: @MainActor (AurotronePendingAttachment.ID) -> Void
 
     /// On iPhone the tiles sit straight on the draft, whose own top inset is the gap below them.
     static var spacingToDraft: CGFloat {
@@ -430,16 +430,16 @@ struct OChatAttachmentsStrip: View {
         #else
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
-                ForEach(self.attachments, id: \OPendingAttachment.id) { attachment in
+                ForEach(self.attachments, id: \AurotronePendingAttachment.id) { attachment in
                     HStack(spacing: 6) {
                         if let image = attachment.preview {
-                            OPlatformImageFactory.image(image)
+                            AurotronePlatformImageFactory.image(image)
                                 .resizable()
                                 .scaledToFill()
                                 .frame(width: 22, height: 22)
                                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                         } else {
-                            OChatPickerAttachmentMetadata.glyph(
+                            AurotroneChatPickerAttachmentMetadata.glyph(
                                 mimeType: attachment.mimeType,
                                 fileName: attachment.fileName)
                                 .accessibilityHidden(true)
@@ -447,20 +447,20 @@ struct OChatAttachmentsStrip: View {
 
                         if attachment.mimeType.hasPrefix("audio/"), let duration = attachment.durationSeconds {
                             Text("Voice note")
-                                .font(OChatTypography.caption)
-                            Text(AurotroneVoiceNoteDurationLabel(duration))
-                                .font(OChatTypography.caption)
+                                .font(AurotroneChatTypography.caption)
+                            Text(openAuroVoiceNoteDurationLabel(duration))
+                                .font(AurotroneChatTypography.caption)
                                 .foregroundStyle(.secondary)
                         } else {
                             Text(attachment.fileName)
-                                .font(OChatTypography.caption)
+                                .font(AurotroneChatTypography.caption)
                                 .lineLimit(1)
                                 .truncationMode(.middle)
                                 .frame(maxWidth: 180)
                             if !attachment.mimeType.hasPrefix("image/") {
                                 Text(ByteCountFormatter.string(
                                     fromByteCount: Int64(attachment.data.count), countStyle: .file))
-                                    .font(OChatTypography.caption)
+                                    .font(AurotroneChatTypography.caption)
                                     .foregroundStyle(.secondary)
                             }
                         }
@@ -476,7 +476,7 @@ struct OChatAttachmentsStrip: View {
                     }
                     .padding(.horizontal, 8)
                     .padding(.vertical, 5)
-                    .background(OChatTheme.accent.opacity(0.08))
+                    .background(AurotroneChatTheme.accent.opacity(0.08))
                     .clipShape(Capsule())
                     .help(attachment.fileName)
                 }
@@ -517,7 +517,7 @@ enum ChatAttachmentRailMetrics {
 
 private struct ChatAttachmentThumbnailRail: View {
     let tiles: [ChatAttachmentTileModel]
-    let onRemove: @MainActor (OPendingAttachment.ID) -> Void
+    let onRemove: @MainActor (AurotronePendingAttachment.ID) -> Void
     @State private var scroll = ChatAttachmentRailScroll()
 
     var body: some View {
@@ -605,7 +605,7 @@ struct ChatAttachmentTileModel: Identifiable {
     let id: UUID
     let fileName: String
     let mimeType: String
-    let preview: OPlatformImage?
+    let preview: AurotronePlatformImage?
     let durationSeconds: Double?
     /// Unknown until the file is read.
     let byteCount: Int?
@@ -613,7 +613,7 @@ struct ChatAttachmentTileModel: Identifiable {
     let data: Data?
     let status: Status
 
-    init(_ attachment: OPendingAttachment) {
+    init(_ attachment: AurotronePendingAttachment) {
         self.id = attachment.id
         self.fileName = attachment.fileName
         self.mimeType = attachment.mimeType
@@ -624,7 +624,7 @@ struct ChatAttachmentTileModel: Identifiable {
         self.status = .ready
     }
 
-    init(_ preparing: OPreparingAttachment) {
+    init(_ preparing: AurotronePreparingAttachment) {
         self.id = preparing.id
         self.fileName = preparing.fileName
         self.mimeType = preparing.mimeType
@@ -654,11 +654,11 @@ struct ChatAttachmentTileModel: Identifiable {
                     artifactId: tile.viewerID,
                     label: String(localized: "Photo"),
                     // A name the app made up at pick time names nothing, so the bar shows none.
-                    title: OChatGeneratedAttachmentName.isGenerated(tile.fileName) ? nil : tile.fileName,
+                    title: AurotroneChatGeneratedAttachmentName.isGenerated(tile.fileName) ? nil : tile.fileName,
                     pixelSize: nil)
             },
             media: Dictionary(uniqueKeysWithValues: photos.compactMap { tile in
-                tile.data.map { (tile.viewerID, OChatMediaData(data: $0, mimeType: tile.mimeType)) }
+                tile.data.map { (tile.viewerID, AurotroneChatMediaData(data: $0, mimeType: tile.mimeType)) }
             }),
             previews: Dictionary(uniqueKeysWithValues: photos.compactMap { tile in
                 tile.preview.map { (tile.viewerID, $0) }
@@ -688,7 +688,7 @@ struct ChatAttachmentTileModel: Identifiable {
 /// The draft's photos as viewer pages, and the staged bytes each page shows.
 struct ChatDraftPhotoGallery {
     var items: [ChatImageViewerItem] = []
-    var media: [String: OChatMediaData] = [:]
+    var media: [String: AurotroneChatMediaData] = [:]
     /// The tiles' own pictures, for the viewer's row of thumbnails.
     var previews: [String: UIImage] = [:]
 }
@@ -737,7 +737,7 @@ struct ChatAttachmentTile: View {
 
     /// The staged photo, opened in the transcript's viewer from the bytes the draft holds. The
     /// viewer grows out of this tile and returns to it; the draft underneath is left as it was.
-    private func viewerButton(_ preview: OPlatformImage) -> some View {
+    private func viewerButton(_ preview: AurotronePlatformImage) -> some View {
         let size = ChatAttachmentRailMetrics.tileSize
         return Button(action: self.openViewer) {
             ChatImageViewerThumbnail(image: preview, artifactId: self.tile.viewerID, fillsProposal: true)
@@ -760,7 +760,7 @@ struct ChatAttachmentTile: View {
             thumbnail: preview,
             thumbnails: self.gallery.previews,
             usesReducedThumbnails: true,
-            load: { id in media[id].map(OChatLoadedMedia.data) })
+            load: { id in media[id].map(AurotroneChatLoadedMedia.data) })
     }
 
     private var accessibilityLabel: Text {
@@ -781,7 +781,7 @@ struct ChatAttachmentTile: View {
         case .preparing: ""
         case let .failed(message, _):
             // The label already says "Couldn’t attach <name>"; the same sentence would be read twice.
-            message == OChatViewModel.couldNotAttachSentence(tile.name) ? "" : message
+            message == AurotroneChatViewModel.couldNotAttachSentence(tile.name) ? "" : message
         }
     }
 
@@ -793,12 +793,12 @@ struct ChatAttachmentTile: View {
                 if let preview = self.tile.preview, self.tile.opensInViewer {
                     self.viewerButton(preview)
                 } else if let preview = self.tile.preview {
-                    OPlatformImageFactory.image(preview)
+                    AurotronePlatformImageFactory.image(preview)
                         .resizable()
                         .scaledToFill()
                         .frame(width: metrics.tileSize, height: metrics.tileSize)
                 } else {
-                    OChatTheme.muted.opacity(0.12)
+                    AurotroneChatTheme.muted.opacity(0.12)
                 }
                 if !self.tile.isReady {
                     // A photo in hand dims under the spinner; otherwise the spinner sits on a plain fill.
@@ -816,15 +816,15 @@ struct ChatAttachmentTile: View {
                 self.fileIcon
                 VStack(alignment: .leading, spacing: 2) {
                     Text(self.name)
-                        .font(OChatTypography.caption.weight(.medium))
+                        .font(AurotroneChatTypography.caption.weight(.medium))
                         .lineLimit(1)
                         .truncationMode(.middle)
                     Text(verbatim: self.detail)
-                        .font(OChatTypography.caption2)
+                        .font(AurotroneChatTypography.caption2)
                         .monospacedDigit()
                         .lineLimit(1)
                 }
-                .foregroundStyle(OChatTheme.assistantText)
+                .foregroundStyle(AurotroneChatTheme.assistantText)
             }
             .padding(.leading, 7)
             .padding(.trailing, 13)
@@ -850,9 +850,9 @@ struct ChatAttachmentTile: View {
                 }
             }
             .frame(width: metrics.fileIconSize, height: metrics.fileIconSize)
-            .background(OChatTheme.muted.opacity(0.12), in: iconShape)
+            .background(AurotroneChatTheme.muted.opacity(0.12), in: iconShape)
         } else if self.tile.mimeType.hasPrefix("video/"), let poster = self.tile.preview {
-            OPlatformImageFactory.image(poster)
+            AurotronePlatformImageFactory.image(poster)
                 .resizable()
                 .scaledToFill()
                 .frame(width: metrics.fileIconSize, height: metrics.fileIconSize)
@@ -863,10 +863,10 @@ struct ChatAttachmentTile: View {
                     }
                 }
         } else {
-            OChatPickerAttachmentMetadata.glyph(
+            AurotroneChatPickerAttachmentMetadata.glyph(
                 mimeType: self.tile.mimeType,
                 fileName: self.tile.fileName)
-                .foregroundStyle(OChatTheme.muted)
+                .foregroundStyle(AurotroneChatTheme.muted)
                 .frame(width: metrics.fileIconSize, height: metrics.fileIconSize)
         }
     }
@@ -883,7 +883,7 @@ struct ChatAttachmentTile: View {
                 // darkened photo, the text color on a plain tile, as the spinner it replaces.
                 Image(systemName: retry == nil ? "exclamationmark.circle" : "arrow.clockwise")
                     .font(.system(size: metrics.failureGlyphSize, weight: .semibold))
-                    .foregroundStyle(self.tile.preview != nil && self.isImage ? .white : OChatTheme
+                    .foregroundStyle(self.tile.preview != nil && self.isImage ? .white : AurotroneChatTheme
                         .assistantText)
                     .frame(width: metrics.badgeHitSize, height: metrics.badgeHitSize)
                     .contentShape(Rectangle())
@@ -896,8 +896,8 @@ struct ChatAttachmentTile: View {
             .accessibilityHidden(retry == nil)
             .popover(isPresented: self.$showsFailure) {
                 Text(message)
-                    .font(OChatTypography.caption)
-                    .foregroundStyle(OChatTheme.assistantText)
+                    .font(AurotroneChatTypography.caption)
+                    .foregroundStyle(AurotroneChatTheme.assistantText)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: 260, alignment: .leading)
                     .padding(12)
@@ -910,7 +910,7 @@ struct ChatAttachmentTile: View {
         Self.detail(for: self.tile)
     }
 
-    static func detail(for attachment: OPendingAttachment) -> String {
+    static func detail(for attachment: AurotronePendingAttachment) -> String {
         self.detail(for: ChatAttachmentTileModel(attachment))
     }
 
@@ -918,7 +918,7 @@ struct ChatAttachmentTile: View {
     /// Before the file is read only the type is known.
     static func detail(for tile: ChatAttachmentTileModel) -> String {
         if tile.mimeType.hasPrefix("audio/"), let duration = tile.durationSeconds {
-            return AurotroneVoiceNoteDurationLabel(duration)
+            return openAuroVoiceNoteDurationLabel(duration)
         }
         let fileExtension = (tile.fileName as NSString).pathExtension.uppercased()
         guard let byteCount = tile.byteCount else {
@@ -933,10 +933,10 @@ struct ChatAttachmentTile: View {
         return Button(action: self.onRemove) {
             Image(systemName: "xmark")
                 .font(.system(size: 9, weight: .bold))
-                .foregroundStyle(OChatTheme.muted)
+                .foregroundStyle(AurotroneChatTheme.muted)
                 .frame(width: metrics.badgeSize, height: metrics.badgeSize)
-                .background(OChatTheme.composerField, in: Circle())
-                .overlay(Circle().strokeBorder(OChatTheme.composerBorder, lineWidth: 1))
+                .background(AurotroneChatTheme.composerField, in: Circle())
+                .overlay(Circle().strokeBorder(AurotroneChatTheme.composerBorder, lineWidth: 1))
                 .shadow(color: .black.opacity(0.12), radius: 1, y: 1)
                 .frame(width: metrics.badgeHitSize, height: metrics.badgeHitSize)
                 .contentShape(Rectangle())
@@ -954,7 +954,7 @@ private struct ChatAttachmentSpinner: View {
 
     var body: some View {
         let metrics = ChatAttachmentRailMetrics.self
-        let ink = self.onPhoto ? Color.white : OChatTheme.muted
+        let ink = self.onPhoto ? Color.white : AurotroneChatTheme.muted
         TimelineView(.animation) { context in
             let turn = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1)
             ZStack {
@@ -974,7 +974,7 @@ private struct ChatAttachmentSpinner: View {
 
 #if !os(macOS)
 #if canImport(UIKit)
-struct OChatCameraPicker: UIViewControllerRepresentable {
+struct AurotroneChatCameraPicker: UIViewControllerRepresentable {
     let onImage: @MainActor (UIImage) -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -992,9 +992,9 @@ struct OChatCameraPicker: UIViewControllerRepresentable {
     func updateUIViewController(_: UIImagePickerController, context _: Context) {}
 
     final class Coordinator: NSObject, UINavigationControllerDelegate, UIImagePickerControllerDelegate {
-        let parent: OChatCameraPicker
+        let parent: AurotroneChatCameraPicker
 
-        init(parent: OChatCameraPicker) {
+        init(parent: AurotroneChatCameraPicker) {
             self.parent = parent
         }
 
@@ -1026,15 +1026,15 @@ enum ChatComposerMicSymbol {
 }
 #endif
 
-struct OChatMicButton: View {
+struct AurotroneChatMicButton: View {
     enum DictationPrimaryAction: Equatable {
         case start
         case finish
         case cancel
     }
 
-    let dictationControl: OChatDictationControl?
-    let voiceNoteControl: OChatVoiceNoteControl?
+    let dictationControl: AurotroneChatDictationControl?
+    let voiceNoteControl: AurotroneChatVoiceNoteControl?
     let isDictationPending: Bool
     let isRealtimeTalkActive: Bool
     let isComposerEnabled: Bool
@@ -1092,7 +1092,7 @@ struct OChatMicButton: View {
         let idleTint = Color.secondary
         #endif
         return self.glyph(showsStop: showsStop)
-            .foregroundStyle(showsStop ? OChatTheme.accent : idleTint)
+            .foregroundStyle(showsStop ? AurotroneChatTheme.accent : idleTint)
             .frame(width: self.controlWidth ?? self.controlSize, height: self.controlSize)
             // A full-size target in its own slot: the extra width sits on the leading side, so the glyph
             // keeps its place next to the primary button.
@@ -1105,13 +1105,13 @@ struct OChatMicButton: View {
         #if os(iOS)
         if showsStop {
             Image(systemName: "stop.fill")
-                .font(OChatTypography.composerStopGlyph)
+                .font(AurotroneChatTypography.composerStopGlyph)
         } else {
             ChatComposerMicSymbol.image()
-                .font(OChatTypography.composerMicGlyph)
+                .font(AurotroneChatTypography.composerMicGlyph)
         }
         #else
-        let font = Font.system(size: OChatTypography.scaled(17), weight: .medium)
+        let font = Font.system(size: AurotroneChatTypography.scaled(17), weight: .medium)
         Image(systemName: showsStop ? "stop.fill" : "mic")
             .font(font)
         #endif
@@ -1143,7 +1143,7 @@ struct OChatMicButton: View {
                 self.voiceNoteControl?.recorder.isRequestingPermission == true)
     }
 
-    private func voiceNoteAction(_ voiceNoteControl: OChatVoiceNoteControl) -> some View {
+    private func voiceNoteAction(_ voiceNoteControl: AurotroneChatVoiceNoteControl) -> some View {
         Button {
             Task { await voiceNoteControl.recorder.start() }
         } label: {
@@ -1152,7 +1152,7 @@ struct OChatMicButton: View {
         .disabled(!self.isVoiceNoteRecordingEnabled(voiceNoteControl))
     }
 
-    private func isVoiceNoteRecordingEnabled(_ voiceNoteControl: OChatVoiceNoteControl) -> Bool {
+    private func isVoiceNoteRecordingEnabled(_ voiceNoteControl: AurotroneChatVoiceNoteControl) -> Bool {
         Self.voiceNoteRecordingEnabled(
             isComposerEnabled: self.isComposerEnabled,
             isAttachmentInputEnabled: self.isAttachmentInputEnabled,
@@ -1217,7 +1217,7 @@ private struct MacOnlyHelp: ViewModifier {
 }
 
 private struct UnifiedChatMicMetadata: ViewModifier {
-    let control: OChatDictationControl
+    let control: AurotroneChatDictationControl
     let isPending: Bool
 
     func body(content: Content) -> some View {
@@ -1236,7 +1236,7 @@ private struct UnifiedChatMicMetadata: ViewModifier {
 
     private var accessibilityValue: Text {
         let phase = self.isPending && self.control.phase == .idle
-            ? OChatDictationControl.Phase.starting
+            ? AurotroneChatDictationControl.Phase.starting
             : self.control.phase
         #if os(iOS)
         // Idle has nothing to report; the label already says what the button does.

@@ -1,13 +1,13 @@
 import { afterEach, beforeEach } from "vitest";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
@@ -37,10 +37,10 @@ export function useSessionMessageCutFixtures() {
   const tempDirs = createTempDirTracker();
   beforeEach(() => setRuntimeConfigSnapshot({}));
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
     tempDirs.cleanup();
   });
@@ -63,7 +63,7 @@ export function useSessionMessageCutFixtures() {
   }
 
   async function createSession(options: { activeLeafTarget?: string; incognito?: boolean } = {}) {
-    const stateDir = tempDirs.make("o-message-cut-");
+    const stateDir = tempDirs.make("aurotrone-message-cut-");
     const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
     const sessionId = "message-cut-source";
     const scope = {
@@ -115,7 +115,7 @@ export function useSessionMessageCutFixtures() {
           { type: "text", text: "second prompt" },
           { type: "image", data: "aW1hZ2U=", mimeType: "image/png" },
         ],
-        __o: {
+        __aurotrone: {
           media: [
             { path: "/state/media/inbound/stored-image.png", contentType: "image/png" },
             { path: "/state/media/inbound/notes.txt", contentType: "text/plain" },

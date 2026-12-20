@@ -69,7 +69,7 @@ function collectMissingBootstrapWorkspaceFiles(workspaceDir: string): string[] {
 
 export function runInstalledWorkspaceBootstrapSmoke(params: { packageRoot: string }): void {
   const started = performance.now();
-  const tempRoot = mkdtempSync(join(tmpdir(), "o-workspace-bootstrap-smoke-"));
+  const tempRoot = mkdtempSync(join(tmpdir(), "aurotrone-workspace-bootstrap-smoke-"));
   const homeDir = join(tempRoot, "home");
   const cwd = join(tempRoot, "cwd");
 
@@ -84,7 +84,7 @@ export function runInstalledWorkspaceBootstrapSmoke(params: { packageRoot: strin
     const child = spawnSync(
       process.execPath,
       [
-        join(params.packageRoot, "o.mjs"),
+        join(params.packageRoot, "aurotrone.mjs"),
         "agents",
         "add",
         "workspace-bootstrap-smoke",

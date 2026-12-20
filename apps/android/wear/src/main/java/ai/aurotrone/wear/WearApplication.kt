@@ -1,4 +1,4 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
 import android.app.Application
 import kotlinx.coroutines.CoroutineScope

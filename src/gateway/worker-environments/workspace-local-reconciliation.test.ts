@@ -66,8 +66,8 @@ async function prepareUnchangedWorkspace(options?: {
   beforeRemoteFence?: () => Promise<void>;
   onRenew?: (root: string) => Promise<void>;
 }) {
-  const root = tempDirs.make("o-unchanged-reconciliation-");
-  const stagingRoot = tempDirs.make("o-unchanged-reconciliation-staging-");
+  const root = tempDirs.make("aurotrone-unchanged-reconciliation-");
+  const stagingRoot = tempDirs.make("aurotrone-unchanged-reconciliation-staging-");
   await fs.writeFile(path.join(root, "result.txt"), "base\n");
   const base = await captureWorkspaceManifest({ root, baseCommit: null });
   if (options?.localContent) {
@@ -130,7 +130,7 @@ describe("unchanged local workspace reconciliation", () => {
   });
 
   it("retains unavailable Git history when file bytes were already reconciled", async () => {
-    const root = tempDirs.make("o-unavailable-history-");
+    const root = tempDirs.make("aurotrone-unavailable-history-");
     await requireGit(root, ["init", "--quiet"]);
     await fs.writeFile(path.join(root, "result.txt"), "kept file\n");
     const baseCommit = await commitFixture(root);
@@ -164,8 +164,8 @@ describe("unchanged local workspace reconciliation", () => {
   });
 
   it("retains published host additions across accepted replay and a later worker deletion", async () => {
-    const root = tempDirs.make("o-accepted-host-recovery-");
-    const worker = tempDirs.make("o-accepted-host-worker-");
+    const root = tempDirs.make("aurotrone-accepted-host-recovery-");
+    const worker = tempDirs.make("aurotrone-accepted-host-worker-");
     const manifests = new Map<string, string>();
     await requireGit(root, ["init", "--quiet"]);
     await fs.writeFile(path.join(root, "base.txt"), "base\n");
@@ -253,8 +253,8 @@ describe("unchanged local workspace reconciliation", () => {
   it.each([false, true])(
     "publishes host-staged additions with worker changes=%s without enrolling other host files",
     async (workerChanged) => {
-      const root = tempDirs.make("o-staged-host-reconciliation-");
-      const stagingRoot = tempDirs.make("o-staged-host-reconciliation-payload-");
+      const root = tempDirs.make("aurotrone-staged-host-reconciliation-");
+      const stagingRoot = tempDirs.make("aurotrone-staged-host-reconciliation-payload-");
       await requireGit(root, ["init", "--quiet"]);
       await fs.writeFile(path.join(root, "base.txt"), "base\n");
       await fs.writeFile(path.join(root, ".gitignore"), "private.txt\n");
@@ -303,8 +303,8 @@ describe("unchanged local workspace reconciliation", () => {
   );
 
   it("admits worker-created paths without enrolling preexisting Gateway-only paths", async () => {
-    const root = tempDirs.make("o-private-host-reconciliation-");
-    const stagingRoot = tempDirs.make("o-private-host-reconciliation-payload-");
+    const root = tempDirs.make("aurotrone-private-host-reconciliation-");
+    const stagingRoot = tempDirs.make("aurotrone-private-host-reconciliation-payload-");
     await requireGit(root, ["init", "--quiet"]);
     await fs.writeFile(path.join(root, "base.txt"), "base\n");
     await fs.writeFile(path.join(root, ".gitignore"), "*.env\nprivate-file\nprivate/\nlink\n");

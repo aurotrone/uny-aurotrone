@@ -16,7 +16,7 @@ import { withTestChannelRegistry } from "../../channels/message-access/host-ingr
 import { withAdminIngress } from "../../channels/message-access/operator-authority.test-support.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
 import { setRuntimeConfigSnapshotRefreshHandler } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { buildLegacyDmAccountAllowlistAdapter } from "../../plugin-sdk/allowlist-config-edit.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
@@ -70,7 +70,7 @@ function blockCommand<T>(start: (pause: () => Promise<void>) => Promise<T>) {
   };
 }
 
-const resolveAccount = (cfg: OConfig, accountId?: string | null) =>
+const resolveAccount = (cfg: AurotroneConfig, accountId?: string | null) =>
   cfg.channels?.discord?.accounts?.[accountId ?? "team"] ?? {};
 const discord: ChannelPlugin = {
   ...createChannelTestPluginBase({
@@ -96,7 +96,7 @@ const commands = [
   {
     command: '/config set logging.level="debug"',
     handler: handleConfigCommand,
-    persistedValue: (cfg: OConfig) => cfg.logging?.level,
+    persistedValue: (cfg: AurotroneConfig) => cfg.logging?.level,
     expected: "debug",
     success: "Config updated",
     revocation: "role",
@@ -104,7 +104,7 @@ const commands = [
   {
     command: "/config unset logging.level",
     handler: handleConfigCommand,
-    persistedValue: (cfg: OConfig) => cfg.logging?.level,
+    persistedValue: (cfg: AurotroneConfig) => cfg.logging?.level,
     expected: undefined,
     success: "Config updated",
     revocation: "unlink",
@@ -112,7 +112,7 @@ const commands = [
   {
     command: '/mcp set fixture={"command":"replacement-mcp"}',
     handler: handleMcpCommand,
-    persistedValue: (cfg: OConfig) => cfg.mcp?.servers?.fixture,
+    persistedValue: (cfg: AurotroneConfig) => cfg.mcp?.servers?.fixture,
     expected: { command: "replacement-mcp" },
     success: 'MCP server "fixture" saved',
     revocation: "role",
@@ -120,7 +120,7 @@ const commands = [
   {
     command: "/mcp unset fixture",
     handler: handleMcpCommand,
-    persistedValue: (cfg: OConfig) => cfg.mcp?.servers?.fixture,
+    persistedValue: (cfg: AurotroneConfig) => cfg.mcp?.servers?.fixture,
     expected: undefined,
     success: 'MCP server "fixture" removed',
     revocation: "reassign",
@@ -128,7 +128,7 @@ const commands = [
   {
     command: "/allowlist add dm --config --account team 200",
     handler: handleAllowlistCommand,
-    persistedValue: (cfg: OConfig) => cfg.channels?.discord?.accounts?.team?.allowFrom,
+    persistedValue: (cfg: AurotroneConfig) => cfg.channels?.discord?.accounts?.team?.allowFrom,
     expected: ["*", "200"],
     success: "DM allowlist added",
     revocation: "grant",
@@ -178,7 +178,7 @@ it.each(
           const outcome = await blocked.pending;
           const persisted = await readFile(state.configPath, "utf8");
           expect(outcome.error).toBeUndefined();
-          expect(persistedValue(JSON.parse(persisted) as OConfig)).toEqual(expected);
+          expect(persistedValue(JSON.parse(persisted) as AurotroneConfig)).toEqual(expected);
           expect(outcome.result?.reply?.text).toContain(success);
         } finally {
           blocked.finish();
@@ -240,7 +240,7 @@ it("finishes accepted MCP removal and OAuth cleanup after the original admin is 
     try {
       expect(await blocked.waiting).toBe(true);
       const committed = await readFile(state.configPath, "utf8");
-      expect((JSON.parse(committed) as OConfig).mcp?.servers?.fixture).toBeUndefined();
+      expect((JSON.parse(committed) as AurotroneConfig).mcp?.servers?.fixture).toBeUndefined();
       for (const identity of identities) {
         await expectOAuthState(identity, false);
       }

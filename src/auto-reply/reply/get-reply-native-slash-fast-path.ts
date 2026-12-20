@@ -8,7 +8,7 @@ import {
 } from "../../agents/model-selection.js";
 import { readPreparedModelCatalog } from "../../agents/prepared-model-catalog.js";
 import { resolveChannelModelOverride } from "../../channels/model-overrides.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import { isModelSelectionLocked } from "../../sessions/model-overrides.js";
 import { recordSessionCreated } from "../../sessions/session-created.js";
@@ -39,7 +39,7 @@ import { persistReplySessionEntry } from "./session-entry-persistence.js";
 import { createSkillCommandLoaders } from "./skill-command-loaders.js";
 import type { createTypingController } from "./typing.js";
 
-type AgentDefaults = NonNullable<NonNullable<OConfig["agents"]>["defaults"]> | undefined;
+type AgentDefaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]> | undefined;
 
 const commandsRuntimeLoader = createLazyImportLoader(() => import("./commands.js"));
 const skillCommandsRuntimeLoader = createLazyImportLoader(
@@ -48,7 +48,7 @@ const skillCommandsRuntimeLoader = createLazyImportLoader(
 const statusCommandRuntimeLoader = createLazyImportLoader(() => import("./commands-status.js"));
 
 function resolveNativeCommandChannelOverride(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   ctx: MsgContext;
   channel: string;
   sessionEntry: SessionEntry;
@@ -108,7 +108,7 @@ function shouldRunNativeSlashCommandFastPath(ctx: MsgContext): boolean {
 
 export async function maybeResolveNativeSlashCommandFastReply(params: {
   ctx: MsgContext;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   agentDir: string;
   agentCfg: AgentDefaults;

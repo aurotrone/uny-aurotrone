@@ -148,10 +148,10 @@ describe("extension executable test plans", () => {
       const selected = `${root}/${snapshot}.test.ts`;
       const files = [
         `${root}/package.json`,
-        `${root}/o.plugin.json`,
+        `${root}/aurotrone.plugin.json`,
         `extensions/${snapshot}/package.json`,
-        `extensions/manifest-${snapshot}/o.plugin.json`,
-        `extensions/nested/${snapshot}/o.plugin.json`,
+        `extensions/manifest-${snapshot}/aurotrone.plugin.json`,
+        `extensions/nested/${snapshot}/aurotrone.plugin.json`,
         selected,
         `extensions/unrelated/ignored.test.ts`,
         `${root}/browser/ui.test.ts`,

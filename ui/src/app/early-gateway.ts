@@ -70,7 +70,7 @@ export function startEarlyApplicationGateway(
   const transport = new EarlyGateway(
     {
       ...connection,
-      clientName: "o-control-ui",
+      clientName: "aurotrone-control-ui",
       clientVersion: CONTROL_UI_BUILD_INFO.version ?? "dev",
       clientBuildId: CONTROL_UI_BUILD_INFO.buildId,
       mode: "webchat",

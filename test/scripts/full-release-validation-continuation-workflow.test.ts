@@ -76,7 +76,7 @@ it("binds both release callers to the admitted managed Boat watcher", () => {
       ).toBe(result === "success");
     }
     expect(caller.uses).toBe(
-      "o/o/.github/workflows/full-release-state-watcher.yml@" + revision,
+      "aurotrone/aurotrone/.github/workflows/full-release-state-watcher.yml@" + revision,
     );
   }
   const selectedSource = readFileSync(
@@ -170,7 +170,7 @@ it.each(["beta", "stable", "full"])(
   "dispatches the release QA performance contract for %s",
   (profile) => {
     const dispatch = allSteps.find((entry) =>
-      String(entry.run).includes("dispatch_child o-performance.yml"),
+      String(entry.run).includes("dispatch_child aurotrone-performance.yml"),
     );
     assert(typeof dispatch?.run === "string");
     const block = dispatch.run.match(/^ {2}performance\)\n([\s\S]*?)^ {4};;$/mu)?.[1];
@@ -192,12 +192,12 @@ it.each(["beta", "stable", "full"])(
       },
     );
     const [workflowName, title, ...args] = output.trim().split("\n");
-    expect(workflowName).toBe("o-performance.yml");
+    expect(workflowName).toBe("aurotrone-performance.yml");
     expect(title).toBe("Aurotrone Performance full-release-validation-77-1");
     expect(args).toContain("mode=qa-lab");
     expect(
       releaseChildDispatchInputs(
-        readFileSync(".github/workflows/o-performance.yml", "utf8"),
+        readFileSync(".github/workflows/aurotrone-performance.yml", "utf8"),
         args,
       ),
     ).toMatchObject({
@@ -256,7 +256,7 @@ describe("full release same-parent recovery workflow", () => {
     "reports %s locale diagnostics without changing validation evidence",
     (conclusion) => {
       const summaryStep = step("watch", "Summarize locale validation");
-      const root = tempDirs.make("o-release-locales-");
+      const root = tempDirs.make("aurotrone-release-locales-");
       const diagnosticPath = join(root, "diagnostics.json");
       const summaryPath = join(root, "summary.md");
       const jobs = [

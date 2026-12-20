@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { readDelta } = vi.hoisted(() => ({ readDelta: vi.fn() }));
-vi.mock("o/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/session-transcript-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/session-transcript-runtime")>()),
   readSessionTranscriptRawDelta: readDelta,
 }));
 

@@ -1,5 +1,5 @@
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   PluginWebFetchProviderEntry,
   PluginWebSearchProviderEntry,
@@ -13,7 +13,7 @@ type CommonWebProviderTestParams = {
   requiresCredential?: boolean;
   authProviderId?: string;
   getCredentialValue?: (config?: Record<string, unknown>) => unknown;
-  getConfiguredCredentialValue?: (config?: OConfig) => unknown;
+  getConfiguredCredentialValue?: (config?: AurotroneConfig) => unknown;
   getConfiguredCredentialFallback?: (
     | PluginWebSearchProviderEntry
     | PluginWebFetchProviderEntry

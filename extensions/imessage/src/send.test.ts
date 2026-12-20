@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { isChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { OpenAsyncKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { IMessageRpcClient } from "./client.js";
 import { resolveIMessageRemoteHost } from "./remote-host.js";
@@ -32,7 +32,7 @@ import { loadFreshIMessageReplyCacheForTest } from "./test-support/runtime.js";
 
 type ApprovalReactionsModule = typeof import("./approval-reactions.js");
 type ClientModule = typeof import("./client.js");
-type ErrorRuntimeModule = typeof import("o/plugin-sdk/error-runtime");
+type ErrorRuntimeModule = typeof import("aurotrone/plugin-sdk/error-runtime");
 type PersistedEchoCacheModule = typeof import("./monitor/persisted-echo-cache.js");
 type ReplyCacheModule = typeof import("./monitor-reply-cache.js");
 type SendModule = typeof import("./send.js");
@@ -43,7 +43,7 @@ let hasPersistedIMessageEcho: PersistedEchoCacheModule["hasPersistedIMessageEcho
 let rememberIMessageReplyCache: ReplyCacheModule["rememberIMessageReplyCache"];
 let sendMessageIMessage: SendModule["sendMessageIMessage"];
 let clientRuntime: ClientModule;
-let mediaRuntime: typeof import("o/plugin-sdk/media-runtime");
+let mediaRuntime: typeof import("aurotrone/plugin-sdk/media-runtime");
 let cliOutput: typeof import("./cli-output.js");
 let remoteFile: typeof import("./remote-file.js");
 let chatDb: typeof import("./chat-db.js");
@@ -53,13 +53,13 @@ async function loadFreshSendModule(): Promise<void> {
     reuseDatabase: true,
   }));
   ({ IMessageRpcRequestError } = await import("./client.js"));
-  ({ PlatformMessageNotDispatchedError } = await import("o/plugin-sdk/error-runtime"));
+  ({ PlatformMessageNotDispatchedError } = await import("aurotrone/plugin-sdk/error-runtime"));
   ({ resolveIMessageApprovalReactionTargetWithPersistence } =
     await import("./approval-reactions.js"));
   ({ hasPersistedIMessageEcho } = await import("./monitor/persisted-echo-cache.js"));
   ({ sendMessageIMessage } = await import("./send.js"));
   clientRuntime = await import("./client.js");
-  mediaRuntime = await import("o/plugin-sdk/media-runtime");
+  mediaRuntime = await import("aurotrone/plugin-sdk/media-runtime");
   cliOutput = await import("./cli-output.js");
   remoteFile = await import("./remote-file.js");
   chatDb = await import("./chat-db.js");
@@ -89,12 +89,12 @@ function createApprovalPrompt(id = "approval-123") {
 }
 
 describe("sendMessageIMessage receipts", () => {
-  let AurotroneState: OTestState;
+  let openAuroState: AurotroneTestState;
 
   beforeEach(async () => {
-    AurotroneState = await createOTestState({
+    openAuroState = await createAurotroneTestState({
       layout: "state-only",
-      prefix: "o-imessage-send-",
+      prefix: "aurotrone-imessage-send-",
     });
     await loadFreshSendModule();
   });
@@ -103,11 +103,11 @@ describe("sendMessageIMessage receipts", () => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     vi.useRealTimers();
-    await AurotroneState.cleanup();
+    await openAuroState.cleanup();
   });
 
   function createOutboundMediaFile(filename: string, contents: Buffer): string {
-    const sourcePath = AurotroneState.path(filename);
+    const sourcePath = openAuroState.path(filename);
     fs.writeFileSync(sourcePath, contents);
     return sourcePath;
   }
@@ -124,7 +124,7 @@ describe("sendMessageIMessage receipts", () => {
 
   it("scrubs private markers before delivering fenced YAML over real iMessage RPC", async () => {
     const { cfg, deliver, readRequests } = createIMessageOutboundRpcFixture(
-      AurotroneState,
+      openAuroState,
       sendMessageIMessage,
     );
     await deliver(
@@ -283,7 +283,7 @@ describe("sendMessageIMessage receipts", () => {
       countNativeRequests,
       readRequests,
       createChannelDelivery,
-    } = createIMessageOutboundRpcFixture(AurotroneState, sendMessageIMessage);
+    } = createIMessageOutboundRpcFixture(openAuroState, sendMessageIMessage);
     const { deliverThroughChannel } = createChannelDelivery();
     const channelYaml = ["```yaml", ...roles.map((role) => `${role}:`), "```"].join("\n");
     const channelYamlResult = await deliverThroughChannel(channelYaml);
@@ -491,7 +491,7 @@ describe("sendMessageIMessage receipts", () => {
 
   it("scrubs private markers while preserving rich CLI action formatting", async () => {
     const { actionOptions, readActions } = createIMessageOutboundRpcFixture(
-      AurotroneState,
+      openAuroState,
       sendMessageIMessage,
     );
     const { imessageActionsRuntime } = await import("./actions.runtime.js");
@@ -715,7 +715,7 @@ describe("sendMessageIMessage receipts", () => {
 
   it("rejects malformed, empty, and forged private content without native dispatch", async () => {
     const { cfg, actionOptions, deliver, readRequests, readActions, createChannelDelivery } =
-      createIMessageOutboundRpcFixture(AurotroneState, sendMessageIMessage);
+      createIMessageOutboundRpcFixture(openAuroState, sendMessageIMessage);
     const { deliverThroughChannel } = createChannelDelivery();
     const { imessageActionsRuntime } = await import("./actions.runtime.js");
     function createRawTextActions(source: string, replacementText: string) {
@@ -1126,9 +1126,9 @@ describe("sendMessageIMessage receipts", () => {
   it.each(["applescript", "auto"] as const)(
     "reports %s Automation errors",
     async (sendTransport) => {
-      const cliPath = AurotroneState.path("fake-attachment-cli");
-      const logPath = AurotroneState.path("attachment-cli-argv.jsonl");
-      const dbPath = AurotroneState.path("unused-chat.db");
+      const cliPath = openAuroState.path("fake-attachment-cli");
+      const logPath = openAuroState.path("attachment-cli-argv.jsonl");
+      const dbPath = openAuroState.path("unused-chat.db");
       const mediaPath = createOutboundMediaFile("fixture.pdf", Buffer.from("%PDF-1.4\nsynthetic"));
       const detail = "Messages automation failed with AppleScript error -1712.";
       const response = { success: false, error: detail };
@@ -1260,7 +1260,7 @@ describe("sendMessageIMessage receipts", () => {
     mockAttachment({ path: "/gateway/photo.png" });
     vi.spyOn(clientRuntime, "createIMessageRpcClient").mockResolvedValue(client);
     vi.spyOn(remoteFile, "withIMessageRemoteFile").mockImplementation(
-      async (params) => await params.use("/tmp/o-imessage-safe/photo.png"),
+      async (params) => await params.use("/tmp/aurotrone-imessage-safe/photo.png"),
     );
     const rejection = await sendMessageIMessage("chat_id:42", "", {
       config: createSendConfig({ accounts: { default: { remoteHost: "work@messages-b" } } }),
@@ -1270,7 +1270,7 @@ describe("sendMessageIMessage receipts", () => {
     expect(rejection).toMatchObject({ message: rpcError.message, cause: rpcError });
     expect(getClientMocks(client).request).toHaveBeenCalledExactlyOnceWith(
       "send.attachment",
-      expect.objectContaining({ file: "/tmp/o-imessage-safe/photo.png" }),
+      expect.objectContaining({ file: "/tmp/aurotrone-imessage-safe/photo.png" }),
       expect.any(Object),
     );
     expect(getClientMocks(client).stop).toHaveBeenCalledOnce();
@@ -1440,7 +1440,7 @@ describe("sendMessageIMessage receipts", () => {
     const withRemoteFile = vi
       .spyOn(remoteFile, "withIMessageRemoteFile")
       .mockImplementation(
-        async (params) => await params.use("/tmp/o-imessage-safe/photo.png"),
+        async (params) => await params.use("/tmp/aurotrone-imessage-safe/photo.png"),
       );
     mockAttachment({ path: "/gateway/photo.png" });
 
@@ -1465,7 +1465,7 @@ describe("sendMessageIMessage receipts", () => {
       "send",
       expect.objectContaining({
         to: "+15550004567",
-        file: "/tmp/o-imessage-safe/photo.png",
+        file: "/tmp/aurotrone-imessage-safe/photo.png",
         service: "imessage",
       }),
       expect.any(Object),
@@ -1702,7 +1702,7 @@ describe("sendMessageIMessage receipts", () => {
       conversationReadOrigin: "direct-operator",
       replyToId: "p:0/thread-root",
       mediaUrl: sourcePath,
-      mediaLocalRoots: [AurotroneState.root],
+      mediaLocalRoots: [openAuroState.root],
     });
 
     expect(result.messageId).toBe("p:0/provider-accepted-rpc");
@@ -1712,7 +1712,7 @@ describe("sendMessageIMessage receipts", () => {
       filename,
     ]);
     expect(deliveredPaths.every((attachmentPath) => !fs.existsSync(attachmentPath))).toBe(true);
-    expect(fs.readdirSync(AurotroneState.statePath("media", "outbound"))).toHaveLength(1);
+    expect(fs.readdirSync(openAuroState.statePath("media", "outbound"))).toHaveLength(1);
   });
 
   it("does not persist caption text when the caption follow-up send fails", async () => {
@@ -1898,7 +1898,7 @@ describe("sendMessageIMessage receipts", () => {
     const send = sendMessageIMessage("chat_id:42", createApprovalText(), {
       config: IMESSAGE_TEST_CFG,
       client: createClient({ guid: "p:0/durable-approval" }),
-      dbPath: AurotroneState.path("synthetic-chat.db"),
+      dbPath: openAuroState.path("synthetic-chat.db"),
       approvalPrompt: createApprovalPrompt(),
     }).then((receipt) => {
       completed = true;
@@ -1924,8 +1924,8 @@ describe("sendMessageIMessage receipts", () => {
 
   it("uses the default local chat.db for absolute CLI path timeout recovery", async () => {
     const cliPath = createOutboundMediaFile("imsg", Buffer.from("#!/bin/sh\nexit 0\n"));
-    vi.stubEnv("HOME", AurotroneState.root);
-    const dbPath = AurotroneState.path("Library", "Messages", "chat.db");
+    vi.stubEnv("HOME", openAuroState.root);
+    const dbPath = openAuroState.path("Library", "Messages", "chat.db");
     fs.mkdirSync(path.dirname(dbPath), { recursive: true });
     fs.writeFileSync(dbPath, "");
     const client = createRejectingClient(new Error("imsg rpc timeout (send)"));
@@ -1957,7 +1957,7 @@ describe("sendMessageIMessage receipts", () => {
   });
 
   it("does not recover SSH wrapper receipts from local chat.db", async () => {
-    vi.stubEnv("HOME", AurotroneState.root);
+    vi.stubEnv("HOME", openAuroState.root);
     const cliPath = createOutboundMediaFile(
       "imsg",
       Buffer.from('#!/bin/sh\nexec ssh -T gateway-host imsg "$@"\n'),

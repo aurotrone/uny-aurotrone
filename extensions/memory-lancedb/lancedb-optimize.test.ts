@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { MemoryDB } from "./lancedb-store.js";
 import { installTmpDirHarness } from "./test-helpers.js";
 
-const { getDbPath } = installTmpDirHarness({ prefix: "o-memory-optimize-" });
+const { getDbPath } = installTmpDirHarness({ prefix: "aurotrone-memory-optimize-" });
 
 test("offline optimization refuses open handles and preserves every agent's memories", async () => {
   const writerPath = process.platform === "win32" ? getDbPath() : pathToFileURL(getDbPath()).href;

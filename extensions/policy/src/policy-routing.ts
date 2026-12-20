@@ -1,10 +1,10 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   resolveAgentRoute,
   type ResolvedAgentRoute,
   type RoutePeer,
-} from "o/plugin-sdk/routing";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/routing";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { PolicyRoutingEvidence } from "./policy-state-types.js";
 
 const ROUTING_MATCH_KINDS = [
@@ -70,7 +70,7 @@ export function scanPolicyRouting(
     bindings: listPolicyRouteBindings(cfg),
     probes: (rules.probes ?? []).map((probe, index) => {
       const result = resolveAgentRoute({
-        cfg: cfg as OConfig,
+        cfg: cfg as AurotroneConfig,
         channel: probe.route.channel,
         accountId: probe.route.accountId,
         peer: probe.route.peer,
@@ -104,7 +104,7 @@ function listPolicyRouteBindings(cfg: Record<string, unknown>): PolicyRoutingEvi
     }
     bindings.push({
       index,
-      source: `oc://o.config/bindings/#${index}`,
+      source: `oc://aurotrone.config/bindings/#${index}`,
       channel: value.match.channel,
     });
   }

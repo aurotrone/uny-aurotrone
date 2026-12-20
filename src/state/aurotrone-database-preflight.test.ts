@@ -25,48 +25,48 @@ import {
   openRawDatabase,
   rejectSnapshot,
 } from "./database-preflight-fixtures.test-support.js";
-import { OAgentDatabaseMediaMigrationRequiredError } from "./o-agent-db-migration-required.js";
-import { stampAgentSchemaForTest } from "./o-agent-db.test-support.js";
+import { AurotroneAgentDatabaseMediaMigrationRequiredError } from "./aurotrone-agent-db-migration-required.js";
+import { stampAgentSchemaForTest } from "./aurotrone-agent-db.test-support.js";
 import {
-  assertODatabasesReady,
-  preflightOStateDatabasePath,
-} from "./o-database-preflight.js";
+  assertAurotroneDatabasesReady,
+  preflightAurotroneStateDatabasePath,
+} from "./aurotrone-database-preflight.js";
 import {
   expectLiveReadSourceFamily,
   expectLiveReadSourceManifest,
   snapshotPreflightSourceManifest,
   snapshotSourceFamily,
-} from "./o-database-preflight.test-support.js";
-import { agentReaderFloor } from "./o-schema-versions.js";
+} from "./aurotrone-database-preflight.test-support.js";
+import { agentReaderFloor } from "./aurotrone-schema-versions.js";
 import {
   AURO_LAZY_ADDITIVE_STATE_COLUMN_DEFINITIONS,
   AURO_STARTUP_ADDITIVE_STATE_COLUMN_DEFINITIONS,
-} from "./o-state-db-additive-columns.js";
-import { repairAuditEventsSchema } from "./o-state-db-audit-migration.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { createDanglingSkillWorkshopReviewIndex } from "./o-state-db-corruption.test-support.js";
-import { openDoctorStateSchemaReadAdmission } from "./o-state-db-doctor-schema.js";
+} from "./aurotrone-state-db-additive-columns.js";
+import { repairAuditEventsSchema } from "./aurotrone-state-db-audit-migration.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { createDanglingSkillWorkshopReviewIndex } from "./aurotrone-state-db-corruption.test-support.js";
+import { openDoctorStateSchemaReadAdmission } from "./aurotrone-state-db-doctor-schema.js";
 import {
   withArtifactPreservingStateReads,
-  withOStateDatabaseReadSnapshot,
-} from "./o-state-db-readonly.js";
+  withAurotroneStateDatabaseReadSnapshot,
+} from "./aurotrone-state-db-readonly.js";
 import {
   ensureAdditiveStateColumns,
   ensureDevicePairSetupBootstrapSchema,
-} from "./o-state-db-schema-additive.js";
-import { OStateDatabaseSchemaMigrationRequiredError } from "./o-state-db-schema-migration-required.js";
-import { TEMPLATE_STATE_TABLE_RENAMES } from "./o-state-db-schema-v36-template-names.js";
+} from "./aurotrone-state-db-schema-additive.js";
+import { AurotroneStateDatabaseSchemaMigrationRequiredError } from "./aurotrone-state-db-schema-migration-required.js";
+import { TEMPLATE_STATE_TABLE_RENAMES } from "./aurotrone-state-db-schema-v36-template-names.js";
 import {
-  closeOStateDatabaseForTest,
-  closeOStateDatabaseAsync,
-  assertOStateDatabaseForMaintenance,
-} from "./o-state-db.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+  closeAurotroneStateDatabaseForTest,
+  closeAurotroneStateDatabaseAsync,
+  assertAurotroneStateDatabaseForMaintenance,
+} from "./aurotrone-state-db.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 import {
   withStateMigrationBackupForTest,
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
-} from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-schema.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -76,7 +76,7 @@ afterEach(() => {
 });
 
 function createState() {
-  const fixture = databaseFixture(tempDirs.make("o-preflight-"));
+  const fixture = databaseFixture(tempDirs.make("aurotrone-preflight-"));
   fixture.state();
   fixture.close();
   return fixture;
@@ -133,11 +133,11 @@ it("keeps restart discovery off the caller thread and observes changed retained-
 });
 
 function createReleasedStateDatabase() {
-  const fixture = databaseFixture(tempDirs.make("o-startup-database-admission-"));
+  const fixture = databaseFixture(tempDirs.make("aurotrone-startup-database-admission-"));
   const { dir: stateDir, statePath } = fixture;
   fs.mkdirSync(path.dirname(statePath), { recursive: true });
   const archive = new URL(
-    "../../test/fixtures/sqlite/o-state-v2026.7.1-2.sqlite.gz",
+    "../../test/fixtures/sqlite/aurotrone-state-v2026.7.1-2.sqlite.gz",
     import.meta.url,
   );
   fs.writeFileSync(statePath, gunzipSync(fs.readFileSync(archive)));
@@ -148,17 +148,17 @@ function createReleasedStateDatabase() {
 it("refuses released legacy audit state without changing stored data", async () => {
   const { dir: stateDir, statePath, ready } = createReleasedStateDatabase();
   const before = snapshotPreflightSourceManifest(stateDir);
-  await expect(preflightOStateDatabasePath(statePath)).resolves.toMatchObject({
+  await expect(preflightAurotroneStateDatabasePath(statePath)).resolves.toMatchObject({
     foundVersion: 1,
   });
-  await expect(ready()).rejects.toBeInstanceOf(OStateDatabaseSchemaMigrationRequiredError);
+  await expect(ready()).rejects.toBeInstanceOf(AurotroneStateDatabaseSchemaMigrationRequiredError);
   expectLiveReadSourceManifest(stateDir, before, statePath);
 });
 
 it("refuses a configured legacy agent database without mutating its WAL or creating stores", async () => {
-  const fixture = databaseFixture(tempDirs.make("o-agent-startup-admission-"));
+  const fixture = databaseFixture(tempDirs.make("aurotrone-agent-startup-admission-"));
   const { dir: stateDir } = fixture;
-  const agentPath = path.join(stateDir, "custom", "o-agent.sqlite");
+  const agentPath = path.join(stateDir, "custom", "aurotrone-agent.sqlite");
   fixture.agent("main", agentPath);
   closeDatabases();
   using writer = openRawDatabase(agentPath);
@@ -167,16 +167,16 @@ it("refuses a configured legacy agent database without mutating its WAL or creat
   const config = { session: { store: path.join(stateDir, "custom", "sessions.json") } };
   const before = snapshotPreflightSourceManifest(stateDir, agentPath);
   await expect(fixture.ready(config)).rejects.toBeInstanceOf(
-    OAgentDatabaseMediaMigrationRequiredError,
+    AurotroneAgentDatabaseMediaMigrationRequiredError,
   );
   expectLiveReadSourceManifest(stateDir, before, fixture.statePath, agentPath);
 });
 
 it("rejects a canonical configured agent path owned by another agent before writes", async () => {
-  const root = tempDirs.make("o-configured-agent-owner-");
+  const root = tempDirs.make("aurotrone-configured-agent-owner-");
   const fixture = databaseFixture(path.join(root, "active"));
   const agentDir = path.join(root, "external", "agents", "alpha");
-  const agentPath = path.join(agentDir, "agent", "o-agent.sqlite");
+  const agentPath = path.join(agentDir, "agent", "aurotrone-agent.sqlite");
   const store = path.join(agentDir, "sessions", "sessions.json");
   fixture.state();
   databaseFixture(path.join(root, "donor")).agent("beta", agentPath);
@@ -208,11 +208,11 @@ it("admits supported forward state migration with backup custody after the Docto
 it.each([false, true])(
   "recognizes deferred content and still checks its shape (damaged: %s)",
   async (damaged) => {
-    const fixture = databaseFixture(tempDirs.make("o-preflight-deferred-schema-"));
+    const fixture = databaseFixture(tempDirs.make("aurotrone-preflight-deferred-schema-"));
     const { env } = fixture;
     const statePath = fixture.state().path;
     const run = createUpdateRun({ trigger: "cli", before: { version: "2026.9.2" } }, { env });
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     {
       using database = openRawDatabase(statePath);
       database.exec(
@@ -253,7 +253,7 @@ it.each([false, true])(
     ]);
     expect(result.indeterminate).toEqual(indeterminate);
     if (!damaged) {
-      await expect(preflightOStateDatabasePath(statePath)).resolves.toMatchObject({
+      await expect(preflightAurotroneStateDatabasePath(statePath)).resolves.toMatchObject({
         status: "exact",
         foundVersion: supportedVersions.state - 1,
         contentVersion: supportedVersions.state,
@@ -295,7 +295,7 @@ it.each([false, true])(
 );
 
 it("holds an unregistered store without deletion history or creating shared state", async () => {
-  const fixture = databaseFixture(tempDirs.make("o-unregistered-readiness-"));
+  const fixture = databaseFixture(tempDirs.make("aurotrone-unregistered-readiness-"));
   const { env, statePath } = fixture;
   const agent = fixture.agent();
   closeDatabases();
@@ -310,7 +310,7 @@ it("holds an unregistered store without deletion history or creating shared stat
     configuredAgentDatabaseTargets: [],
   };
   const before = snapshotSourceFamily(agent.path);
-  await expect(assertODatabasesReady(options)).resolves.toBeUndefined();
+  await expect(assertAurotroneDatabasesReady(options)).resolves.toBeUndefined();
   const onAgentDatabaseDiscovery = vi.fn();
   await expect(fixture.inspect({ ...options, onAgentDatabaseDiscovery })).resolves.toEqual(
     compatible,
@@ -337,7 +337,7 @@ it("holds an unregistered store without deletion history or creating shared stat
 });
 
 it("checks every registered owner before permitting Gateway restart", async () => {
-  const fixture = databaseFixture(tempDirs.make("o-preflight-conflicting-owners-"));
+  const fixture = databaseFixture(tempDirs.make("aurotrone-preflight-conflicting-owners-"));
   const agentPath = fixture.agent().path;
   const { statePath } = fixture;
   closeDatabases();
@@ -392,8 +392,8 @@ it.runIf(process.platform !== "win32")(
   "keeps partial configured-store inventory when one candidate lookup is denied",
   async () => {
     const { inspect } = createState();
-    const visibleDir = tempDirs.make("o-configured-visible-");
-    const deniedDir = tempDirs.make("o-configured-denied-");
+    const visibleDir = tempDirs.make("aurotrone-configured-visible-");
+    const deniedDir = tempDirs.make("aurotrone-configured-denied-");
     const visiblePath = path.join(visibleDir, "newer.sqlite");
     const deniedPath = path.join(deniedDir, "owned.sqlite");
     const absentPath = path.join(visibleDir, "absent.sqlite");
@@ -426,9 +426,9 @@ it.runIf(process.platform !== "win32")(
 );
 
 it("admits a dangling Workshop index only for Doctor without mutating the source", async () => {
-  const fixture = databaseFixture(tempDirs.make("o-preflight-dangling-workshop-"));
+  const fixture = databaseFixture(tempDirs.make("aurotrone-preflight-dangling-workshop-"));
   const statePath = fixture.state().path;
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   createDanglingSkillWorkshopReviewIndex(statePath);
   const sourceDir = path.dirname(statePath);
   const snapshot = () =>
@@ -440,7 +440,7 @@ it("admits a dangling Workshop index only for Doctor without mutating the source
 
   const runtime = await fixture.inspect({ scope: "state" });
   expect(runtime.indeterminate).toEqual([
-    expect.objectContaining({ reason: expect.stringMatching(/o doctor --fix/) }),
+    expect.objectContaining({ reason: expect.stringMatching(/aurotrone doctor --fix/) }),
   ]);
   expectFilesEqual(snapshot(), before);
 
@@ -530,7 +530,7 @@ it("keeps capacity, retry, and restore guidance with their affected agent databa
 it("upgrades captured subagent authority state without rewriting rows and refuses schema-24 targets", async () => {
   const fixture = databaseFixture(tempDirs.make("subagent-authority-format-"));
   const pathname = fixture.state().path;
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const payload = JSON.stringify({
     runId: "interrupted-child",
     operatorRecoverySource: {
@@ -578,7 +578,7 @@ it("upgrades captured subagent authority state without rewriting rows and refuse
     db.prepare("SELECT payload_json FROM subagent_runs WHERE run_id = 'interrupted-child'").get(),
   ).toEqual({ payload_json: payload });
   expect(db.prepare(catalogSql).all()).toEqual(catalog);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect(
     await fixture.inspect({
       scope: "state",
@@ -596,7 +596,7 @@ it("keeps readiness on the admitted shared-state snapshot and observes changes i
   const inspect = () => fixture.inspect({ scope: "state", requireStartupMigrationReadiness: true });
   try {
     await withArtifactPreservingStateReads(() =>
-      withOStateDatabaseReadSnapshot(
+      withAurotroneStateDatabaseReadSnapshot(
         async () => {
           state.db.exec(`PRAGMA user_version = ${supportedVersions.state + 1};`);
           expect(await inspect()).toEqual(compatible);
@@ -618,7 +618,7 @@ it.each(["DELETE", "WAL"])(
   async (journalMode) => {
     const fixture = databaseFixture(tempDirs.make("state-schema-only-"));
     const pathname = fixture.state().path;
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     using writer = openRawDatabase(pathname);
     writer.exec(`PRAGMA journal_mode=${journalMode}; PRAGMA wal_autocheckpoint=0;`);
     rejectSnapshot(pathname, "No space for a shared-state snapshot", true);
@@ -838,7 +838,7 @@ it("keeps every same-version additive column bare and canonical", () => {
   ensureAdditiveStateColumns(database, "runtime");
   database.exec(authorizationIndex);
   expect(() =>
-    assertOStateDatabaseForMaintenance(database, {
+    assertAurotroneStateDatabaseForMaintenance(database, {
       pathname: "global.sqlite",
     }),
   ).not.toThrow();
@@ -900,7 +900,7 @@ it.for(["compatible", "raised"] as const)(
       .doctor([{ agentId: "worker", path: agentPath }], config)
       .catch((cause: unknown) => cause);
     expect(refusal).toMatchObject({
-      name: "ODatabaseSchemaPreflightError",
+      name: "AurotroneDatabaseSchemaPreflightError",
       incompatibleDatabases: [
         {
           ...versionRow("agent", agentPath, newerVersion),

@@ -1,4 +1,4 @@
-import { typedCases } from "o/plugin-sdk/test-fixtures";
+import { typedCases } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it } from "vitest";
 import {
   type DiscordGuildEntryResolved,

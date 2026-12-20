@@ -42,7 +42,7 @@ Options:
   --model <provider/model>     Parallels agent-turn model. Default: openai/gpt-5.4
   --provider-mode <mode>       Telegram workflow provider mode. Default: mock-openai
   --ref <ref>                  GitHub workflow dispatch ref. Default: main
-  --repo <owner/repo>          GitHub repo. Default: o/o
+  --repo <owner/repo>          GitHub repo. Default: aurotrone/aurotrone
   --skip-parallels             Only run Telegram workflow
   --skip-telegram              Only run Parallels beta validation
   -h, --help                   Show help
@@ -58,7 +58,7 @@ export function parseArgs(argv: string[]) {
     model: "openai/gpt-5.4",
     providerMode: "mock-openai",
     ref: "main",
-    repo: "o/o",
+    repo: "aurotrone/aurotrone",
     skipParallels: false,
     skipTelegram: false,
   };
@@ -161,16 +161,16 @@ export function run(command: string, args: string[], input?: RunOptions): string
 const TELEGRAM_BETA_WORKFLOW_FILE = "npm-telegram-beta-e2e.yml";
 
 function resolveBetaVersion(beta: string): string {
-  const value = beta.trim().replace(/^o@/, "");
+  const value = beta.trim().replace(/^aurotrone@/, "");
   if (/^\d{4}\.\d+\.\d+-beta\.\d+$/u.test(value)) {
     return value;
   }
   if (value === "beta") {
-    return run("npm", ["view", "o@beta", "version"], { capture: true }).trim();
+    return run("npm", ["view", "aurotrone@beta", "version"], { capture: true }).trim();
   }
   const betaMatch = /^(?:beta)?(\d+)$/u.exec(value);
   if (!betaMatch) {
-    return run("npm", ["view", `o@${value}`, "version"], { capture: true }).trim();
+    return run("npm", ["view", `aurotrone@${value}`, "version"], { capture: true }).trim();
   }
   const suffix = `-beta.${betaMatch[1]}`;
   const versions = JSON.parse(
@@ -394,7 +394,7 @@ function appendTelegramProofToRelease(repo: string, version: string, runId: stri
   const telegramLine = `- npm Telegram beta E2E: https://github.com/${repo}/actions/runs/${runId}`;
   const notesFile = path.join(
     "/tmp",
-    `o-${version.replace(/[^a-zA-Z0-9.-]/g, "-")}-release-notes-${process.pid}.md`,
+    `aurotrone-${version.replace(/[^a-zA-Z0-9.-]/g, "-")}-release-notes-${process.pid}.md`,
   );
   const nextBody = mergeTelegramProofIntoReleaseBody(body, telegramLine);
   if (nextBody === body) {
@@ -410,7 +410,7 @@ function appendTelegramProofToRelease(repo: string, version: string, runId: stri
 async function main(): Promise<void> {
   const options = parseArgs(process.argv.slice(2));
   const version = resolveBetaVersion(options.beta);
-  const packageSpec = `o@${version}`;
+  const packageSpec = `aurotrone@${version}`;
   console.log(`Resolved beta target: ${packageSpec}`);
 
   let telegramRunId: string | undefined;

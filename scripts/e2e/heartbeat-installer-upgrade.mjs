@@ -19,7 +19,7 @@ for (const every of [undefined, "0m", ""]) {
   const prefix = path.join(root, "npm");
   const state = path.join(root, "state");
   const config = path.join(state, "aurotrone.json");
-  const cli = path.join(prefix, "bin/o");
+  const cli = path.join(prefix, "bin/aurotrone");
   const env = {
     PATH: path.dirname(cli) + path.delimiter + process.env.PATH,
     TMPDIR: process.env.TMPDIR,
@@ -37,7 +37,7 @@ for (const every of [undefined, "0m", ""]) {
   const run = (binary, args) =>
     execFileSync(binary, args, { cwd: root, env, stdio: "inherit", timeout: 900_000 });
   const readJobs = () => {
-    using db = new DatabaseSync(path.join(state, "state/o.sqlite"), { readOnly: true });
+    using db = new DatabaseSync(path.join(state, "state/aurotrone.sqlite"), { readOnly: true });
     return db
       .prepare("SELECT job_json FROM cron_jobs")
       .all()
@@ -46,7 +46,7 @@ for (const every of [undefined, "0m", ""]) {
   try {
     fs.mkdirSync(state, { recursive: true, mode: 0o700 });
     fs.writeFileSync(config, JSON.stringify({ gateway: { mode: "local", bind: "loopback" } }));
-    run("npm", ["install", "-g", "--no-audit", "--no-fund", "o@" + baseline]);
+    run("npm", ["install", "-g", "--no-audit", "--no-fund", "aurotrone@" + baseline]);
     run(cli, [
       "agents",
       "add",
@@ -75,7 +75,7 @@ for (const every of [undefined, "0m", ""]) {
       "--no-prompt",
     ]);
     assert.deepEqual(
-      JSON.parse(fs.readFileSync(path.join(prefix, "lib/node_modules/o", buildInfo))),
+      JSON.parse(fs.readFileSync(path.join(prefix, "lib/node_modules/aurotrone", buildInfo))),
       build,
     );
     run(cli, ["config", "validate"]);

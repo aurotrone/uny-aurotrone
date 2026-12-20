@@ -11,9 +11,9 @@ import {
 import { WorkerTaskPool } from "../../infra/worker-task-pool.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { AGENT_DATABASE_PREFLIGHT_CONCURRENCY } from "../../state/o-agent-db-contract.js";
-import { registerOStateDatabaseAsyncResource } from "../../state/o-state-db-cache.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { AGENT_DATABASE_PREFLIGHT_CONCURRENCY } from "../../state/aurotrone-agent-db-contract.js";
+import { registerAurotroneStateDatabaseAsyncResource } from "../../state/aurotrone-state-db-cache.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import type { SqliteSessionReclamationPlan } from "./session-accessor.sqlite-lifecycle-types.js";
 import type {
   SqliteMutationWorkerTransport,
@@ -54,7 +54,7 @@ export async function withSqliteCanonicalValidationWorkerPool<T>(
   env: NodeJS.ProcessEnv,
   run: () => Promise<T>,
 ): Promise<T> {
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   let closing: Promise<void> | undefined;
   const tasksDrained = createDeferredCore();
   const beforeExit = () => {
@@ -97,7 +97,7 @@ export async function withSqliteCanonicalValidationWorkerPool<T>(
       ));
     },
   };
-  const unregister = registerOStateDatabaseAsyncResource({
+  const unregister = registerAurotroneStateDatabaseAsyncResource({
     admission: context.admission,
     close: execution.close,
   });

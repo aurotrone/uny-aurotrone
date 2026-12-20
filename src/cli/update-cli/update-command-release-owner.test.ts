@@ -100,7 +100,7 @@ vi.mock("../../infra/gateway-lock-process.js", async (original) => ({
   ...(await original<typeof LockProcessModule>()),
   readGatewayLockProcessCmdline: () =>
     facts.opaque
-      ? ["o-gateway"]
+      ? ["aurotrone-gateway"]
       : [process.execPath, path.join(facts.liveRoot, "dist/index.js"), "gateway"],
 }));
 vi.mock("./update-command-immutable.js", async (original) => ({
@@ -196,9 +196,9 @@ it.each(["stable", "beta"] as const)(
     facts.kind = "git";
     for (const resident of [false, true]) {
       if (resident) {
-        await converted("lib/node_modules/o");
+        await converted("lib/node_modules/aurotrone");
       }
-      await updateCommand({ ...options(), channel, tag: "./o.tgz", restart: false });
+      await updateCommand({ ...options(), channel, tag: "./aurotrone.tgz", restart: false });
       expect(release).toHaveBeenLastCalledWith(
         expect.objectContaining({ channel, tag: expect.any(String), restart: false }),
       );
@@ -262,7 +262,7 @@ async function unstartedTrial(patch: Partial<Trial> = {}) {
     v: 2,
     runId: run.runId,
     phase: "pending",
-    target: "releases/staged/o",
+    target: "releases/staged/aurotrone",
     previous: facts.root,
     version: "1.0.1",
     createdAt: 0,
@@ -449,7 +449,7 @@ it.each(["moved", "missing"] as const)(
   async (kind) => {
     facts.gateway = false;
     facts.node = true;
-    const previous = path.join(path.dirname(facts.root), "o@0.9.0");
+    const previous = path.join(path.dirname(facts.root), "aurotrone@0.9.0");
     if (kind === "moved") {
       await packageAt(previous);
     }
@@ -463,7 +463,7 @@ it.each(["moved", "missing"] as const)(
 it.each([
   ["a Gateway definition", { gateway: true }, {}],
   ["a started trial", {}, { phase: "trial", attempts: 1 }],
-  ["another installation", {}, { previous: "/elsewhere/o" }],
+  ["another installation", {}, { previous: "/elsewhere/aurotrone" }],
   ["a serving release slot", { slot: true }, {}],
 ] as const)("does not admit a trial for %s", async (_name, host, patch) => {
   facts.gateway = "gateway" in host;
@@ -556,7 +556,7 @@ it.each(["requested", "stored"] as const)(
   },
 );
 
-it.each(["1.2.3", "beta", "./o.tgz", "npm:o@1.2.3"])(
+it.each(["1.2.3", "beta", "./aurotrone.tgz", "npm:aurotrone@1.2.3"])(
   "keeps documented package target %s on its release owner",
   async (tag) => {
     await updateCommand({ ...options(), tag, restart: false });
@@ -577,7 +577,7 @@ it("does not redirect an implicit Git update because a package channel was saved
 it.each([
   ["v2026.12.7", "v2026.12.7"],
   ["latest", undefined],
-  ["o@latest", undefined],
+  ["aurotrone@latest", undefined],
   ["_next", undefined],
   ["2026.12.7.tgz", undefined],
 ])("passes only exact release pins to the Git updater (%s)", async (tag, expected) => {

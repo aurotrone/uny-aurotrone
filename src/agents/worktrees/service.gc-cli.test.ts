@@ -16,10 +16,10 @@ import { GitCommandTimeoutError } from "../../infra/git-exec.js";
 import { defaultRuntime, ExitError } from "../../runtime.js";
 import { removeSessionWorktree } from "../../sessions/session-worktree-lifecycle.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import * as allocation from "./allocation.js";
 import { formatWorktreeGcResult } from "./gc-result.js";
 import { requireGit } from "./git.js";
@@ -46,8 +46,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
     vi.restoreAllMocks();
     resetConfigRuntimeState();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
     cleanup();
   });
@@ -57,7 +57,7 @@ let root: string, repo: string, stateDir: string, env: NodeJS.ProcessEnv, now: n
 
 beforeEach(async () => {
   setRuntimeConfigSnapshot({});
-  root = tempDirs.make("o-gc-cli-");
+  root = tempDirs.make("aurotrone-gc-cli-");
   repo = await initializeRepository(root);
   stateDir = path.join(root, "state");
   env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
@@ -107,8 +107,8 @@ it("preserves recovery for absent repositories and resumes cleanup when they ret
   await service.remove({ id: record!.id, reason: "archive" });
   const retained = getRegistryWorktree(env, record!.id)!;
   await requireGit(repo, ["branch", record!.branch]);
-  await requireGit(repo, ["branch", "o/unowned"]);
-  await closeOStateDatabaseAsync();
+  await requireGit(repo, ["branch", "aurotrone/unowned"]);
+  await closeAurotroneStateDatabaseAsync();
   const { output, run } = cli();
   const unavailable = `${repo}-unavailable`;
   await fs.rename(repo, unavailable);
@@ -132,7 +132,7 @@ it("preserves recovery for absent repositories and resumes cleanup when they ret
     failedCount: 0,
     gitMaintenance: { repoRoot: repo, stage: "completed" },
   });
-  expect(await requireGit(repo, ["branch", "--list", "o/unowned"])).toBe("");
+  expect(await requireGit(repo, ["branch", "--list", "aurotrone/unowned"])).toBe("");
   expect(await requireGit(repo, ["branch", "--list", record!.branch])).toBe(record!.branch);
   expect(await requireGit(repo, ["rev-parse", retained.snapshotRef!])).toBeTruthy();
   expect(getRegistryWorktree(env, record!.id)).toEqual(retained);
@@ -181,7 +181,7 @@ it("reports Git errors when the recorded repository directory still exists", asy
   const [record] = await fixtures(["invalid-repository"], { now, ownerKind: "manual" });
   await new ManagedWorktreeService({ env }).remove({ id: record!.id, reason: "archive" });
   const retained = getRegistryWorktree(env, record!.id)!;
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const { output, run } = cli();
   const gitdir = path.join(repo, ".git");
   const unavailable = path.join(repo, ".git-unavailable");
@@ -277,7 +277,7 @@ it.skipIf(process.platform === "win32").each(["directory", "oversized file"])(
       }
       expect(await fs.readFile(path.join(projection, "draft.txt"), "utf8")).toBe("guest change\n");
       if (pass === 1) {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
     }
     expect(stage).toHaveBeenCalledTimes(1);
@@ -484,7 +484,7 @@ it.each([
         await fs.utimes(path.join(gitdir, "index"), 1, 1);
       }
       if (pass === 1) {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
     }
     expect(defer).toHaveBeenCalledTimes(1);
@@ -554,7 +554,7 @@ it.each(["checkpoint", "archive"] as const)(
         64 * 1024 * 1024,
       );
       if (pass === 1) {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
     }
     expect(stage).toHaveBeenCalledTimes(1);
@@ -611,7 +611,7 @@ it
     const service = new ManagedWorktreeService({ env });
     const gc = service.gc.bind(service);
     const gcSpy = vi.spyOn(ManagedWorktreeService.prototype, "gc").mockImplementation(gc);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const { output, run } = cli();
     const locked =
       blocked === "checkout-parent"
@@ -675,7 +675,7 @@ it("finishes CLI cleanup across moved HEADs, orphans, idle, active, leased and m
     await insertRegistryWorktree(env, record);
   }
   const [, leased, manual] = protectedRecords;
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       for (const [record, pid] of [
         [leased!, process.pid],
@@ -706,7 +706,7 @@ it("finishes CLI cleanup across moved HEADs, orphans, idle, active, leased and m
     });
     return collected;
   });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const { output, run } = cli();
   expect(await run()).toBe(0);
   expect(output).toHaveBeenCalledWith(

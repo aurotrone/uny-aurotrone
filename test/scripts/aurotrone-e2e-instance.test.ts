@@ -24,7 +24,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 let receipts: FixtureReceiptChannel;
 let tempDir: string;
 beforeEach(() => {
-  tempDir = tempDirs.make("o-e2e-");
+  tempDir = tempDirs.make("aurotrone-e2e-");
 });
 beforeAll(async () => {
   receipts = await openFixtureReceiptChannel();
@@ -33,7 +33,7 @@ afterAll(async () => {
   await receipts.close();
 });
 
-const helperPath = path.resolve("scripts/lib/o-e2e-instance.sh");
+const helperPath = path.resolve("scripts/lib/aurotrone-e2e-instance.sh");
 const hostPath = [
   path.dirname(process.execPath),
   "/usr/local/bin",
@@ -244,7 +244,7 @@ function createPackageInstallFixture(
   const fixture = {
     logPath: path.join(directory, "install.log"),
     npmArgsPath: path.join(directory, "npm-args.txt"),
-    packagePath: writePackageTarball(directory, "o-e2e-fixture", "0.0.0"),
+    packagePath: writePackageTarball(directory, "aurotrone-e2e-fixture", "0.0.0"),
     prefixPath: path.join(directory, "prefix"),
     redactorPath: path.join(directory, "redactor.mjs"),
     timeoutArgsPath: path.join(directory, "timeout-args.txt"),
@@ -276,7 +276,7 @@ function runPackageInstall(
 ): SpawnSyncReturns<string> {
   return runBashWithHelper(
     [
-      `o_e2e_install_package ${shellQuote(fixture.logPath)} ${shellQuote("fixture package")} ${shellQuote(fixture.prefixPath)}`,
+      `aurotrone_e2e_install_package ${shellQuote(fixture.logPath)} ${shellQuote("fixture package")} ${shellQuote(fixture.prefixPath)}`,
     ],
     { ...fixture.env, ...env },
     undefined,
@@ -298,7 +298,7 @@ function writeBashExecutable(filePath: string, lines: string[]): void {
 function runWatchdog(command: string, timeout = 5_000, input?: string) {
   writeNodeShim(tempDir);
   return runBashWithHelper(
-    [`o_e2e_maybe_timeout ${command}`],
+    [`aurotrone_e2e_maybe_timeout ${command}`],
     { PATH: tempDir },
     timeout,
     "\n",
@@ -335,12 +335,12 @@ function expectNpmInstallObserved(argsPath: string, expectedArgs: string, prefix
     return;
   }
   expect(
-    fs.existsSync(path.join(prefix, "lib/node_modules/o-e2e-fixture/package.json")),
+    fs.existsSync(path.join(prefix, "lib/node_modules/aurotrone-e2e-fixture/package.json")),
   ).toBe(true);
 }
 
 function timedCommandFixture(command: string, timeout: string, output: string[] = []) {
-  const root = tempDirs.make("o-e2e-command-");
+  const root = tempDirs.make("aurotrone-e2e-command-");
   const executable = path.join(root, command);
   const timeoutArgs = path.join(root, "timeout-args.txt");
   const commandArgs = path.join(root, "command-args.txt");
@@ -386,7 +386,7 @@ it.each([
   ["empty script", Buffer.from("\n").toString("base64"), "decoded to an empty script"],
 ])("rejects test-state payload: %s", (_name, payload, error) => {
   const result = runSourcedHelper(
-    `o_e2e_eval_test_state_from_b64 ${shellQuote(payload)}; printf "value=%s" "\${AUROTRONE_E2E_INSTANCE_TEST:-unset}"`,
+    `aurotrone_e2e_eval_test_state_from_b64 ${shellQuote(payload)}; printf "value=%s" "\${AUROTRONE_E2E_INSTANCE_TEST:-unset}"`,
     null,
   );
   expect(result.status).not.toBe(0);
@@ -402,7 +402,7 @@ it.each([
   "reads positive integer env %s with fallback, not duration parsing",
   (value, stdout, status) => {
     const result = runSourcedHelper(
-      "o_e2e_read_positive_int_env AUROTRONE_E2E_SAMPLE_SECONDS 180",
+      "aurotrone_e2e_read_positive_int_env AUROTRONE_E2E_SAMPLE_SECONDS 180",
       { AUROTRONE_E2E_SAMPLE_SECONDS: value },
     );
     expect(result).toMatchObject({ status, stdout });
@@ -416,9 +416,9 @@ it("probes default and explicit mock OpenAI base URLs", () => {
   const probePath = path.join(tempDir, "probe-url.txt");
   const result = runSourcedHelper(
     [
-      `o_e2e_probe_http() { printf "%s\\n" "$1" >>${shellQuote(probePath)}; return 0; }`,
-      "o_e2e_wait_mock_openai 44080 1 400",
-      "o_e2e_wait_mock_openai 443 1 400 https://api.openai.com:443",
+      `aurotrone_e2e_probe_http() { printf "%s\\n" "$1" >>${shellQuote(probePath)}; return 0; }`,
+      "aurotrone_e2e_wait_mock_openai 44080 1 400",
+      "aurotrone_e2e_wait_mock_openai 443 1 400 https://api.openai.com:443",
     ].join("; "),
   );
 
@@ -435,11 +435,11 @@ it.each(["mock-openai listening on 23456", "mock-openai listening on 65536\n"])(
     const logPath = path.join(tempDir, "mock.log");
     fs.writeFileSync(logPath, receipt);
     const result = runBashWithHelper([
-      "o_e2e_process_alive() { return 0; }",
-      "o_e2e_probe_http() { echo unexpected-probe; return 0; }",
-      "o_e2e_print_log() { :; }",
+      "aurotrone_e2e_process_alive() { return 0; }",
+      "aurotrone_e2e_probe_http() { echo unexpected-probe; return 0; }",
+      "aurotrone_e2e_print_log() { :; }",
       "sleep() { :; }",
-      `o_e2e_wait_mock_openai 0 1 400 "" 123 ${shellQuote(logPath)}`,
+      `aurotrone_e2e_wait_mock_openai 0 1 400 "" 123 ${shellQuote(logPath)}`,
     ]);
     expect(result.status).toBe(1);
     expect(result.stdout).not.toContain("unexpected-probe");
@@ -450,9 +450,9 @@ it.each(["mock-openai listening on 23456", "mock-openai listening on 65536\n"])(
 it("requires /readyz after the gateway ready log", () => {
   const logPath = path.join(tempDir, "gateway.log");
   const result = runGatewayReadyFixture([
-    "o_e2e_probe_http() { return 1; }",
+    "aurotrone_e2e_probe_http() { return 1; }",
     `printf '[gateway] ready ws://127.0.0.1:23456\\n' >${shellQuote(logPath)}`,
-    `if o_e2e_wait_gateway_ready "$gateway_pid" ${shellQuote(logPath)} 2; then`,
+    `if aurotrone_e2e_wait_gateway_ready "$gateway_pid" ${shellQuote(logPath)} 2; then`,
     '  echo "gateway readiness passed without /readyz" >&2',
     "  exit 1",
     "fi",
@@ -469,9 +469,9 @@ it.each([
   const logPath = path.join(tempDir, "gateway.log");
   const probePath = path.join(tempDir, "probe-url.txt");
   const result = runGatewayReadyFixture([
-    `o_e2e_probe_http() { printf '%s' "$1" >${shellQuote(probePath)}; [[ "$1" = "http://127.0.0.1:23456/readyz" ]]; }`,
+    `aurotrone_e2e_probe_http() { printf '%s' "$1" >${shellQuote(probePath)}; [[ "$1" = "http://127.0.0.1:23456/readyz" ]]; }`,
     `printf '%s' ${shellQuote(log)} >${shellQuote(logPath)}`,
-    `o_e2e_wait_gateway_ready "$gateway_pid" ${shellQuote(logPath)} 2 ${shellQuote(port)}`,
+    `aurotrone_e2e_wait_gateway_ready "$gateway_pid" ${shellQuote(logPath)} 2 ${shellQuote(port)}`,
   ]);
   expectShellSuccess(result);
   expect(result.error).toBeUndefined();
@@ -521,7 +521,7 @@ process.on('SIGTERM', () => process.exit(0));
         [
           "sleep() { :; }",
           `port="$(cat ${shellQuote(portPath)})"`,
-          `if o_e2e_wait_gateway_ready "${fixture.child.pid}" ${shellQuote(logPath)} 2 "$port" ${shellQuote(mode)}; then`,
+          `if aurotrone_e2e_wait_gateway_ready "${fixture.child.pid}" ${shellQuote(logPath)} 2 "$port" ${shellQuote(mode)}; then`,
           `  printf '0' >${shellQuote(resultPath)}`,
           "else",
           `  printf '%s' "$?" >${shellQuote(resultPath)}`,
@@ -585,7 +585,7 @@ it("returns install failures through the caller-owned ERR diagnostics", () => {
   const result = runBashWithHelper(
     [
       `trap 'status=$?; printf "%s" "$status" >${shellQuote(diagnosticPath)}; exit "$status"' ERR`,
-      `o_e2e_install_package ${shellQuote(fixture.logPath)} ${shellQuote("fixture package")} ${shellQuote(fixture.prefixPath)}`,
+      `aurotrone_e2e_install_package ${shellQuote(fixture.logPath)} ${shellQuote("fixture package")} ${shellQuote(fixture.prefixPath)}`,
     ],
     fixture.env,
   );
@@ -601,7 +601,7 @@ it.each([
   const logPath = path.join(tempDir, "install.log");
   fs.writeFileSync(logPath, "old log\nrecent log\n", "utf8");
 
-  const result = runSourcedHelper(`o_e2e_print_log ${shellQuote(logPath)}`, {
+  const result = runSourcedHelper(`aurotrone_e2e_print_log ${shellQuote(logPath)}`, {
     [envName]: value,
   });
 
@@ -674,7 +674,7 @@ sendReceipt(process.argv[2], "ready");
 set -euo pipefail
 source ${shellQuote(helperPath)}
 export AUROTRONE_E2E_TIMEOUT_KILL_GRACE_MS=100
-o_e2e_maybe_timeout 30s node ${shellQuote(childPath)} ${shellQuote(pidPath)} ${shellQuote(watchdogPidPath)}
+aurotrone_e2e_maybe_timeout 30s node ${shellQuote(childPath)} ${shellQuote(pidPath)} ${shellQuote(watchdogPidPath)}
 `,
       { PATH: tempDir },
     );
@@ -705,10 +705,10 @@ it("terminates only the tracked gateway process", () => {
   const script = `
 set -euo pipefail
 source ${shellQuote(helperPath)}
-o_e2e_terminate_gateways ""
+aurotrone_e2e_terminate_gateways ""
 /bin/sleep 30 &
 tracked_pid="$!"
-o_e2e_terminate_gateways "$tracked_pid"
+aurotrone_e2e_terminate_gateways "$tracked_pid"
 if kill -0 "$tracked_pid" 2>/dev/null; then
   echo "tracked gateway process still alive" >&2
   exit 1
@@ -767,7 +767,7 @@ setInterval(() => {}, 1000);
   );
   const starter = startBash(
     `source ${shellQuote(helperPath)}
-o_e2e_start_tracked_process ${shellQuote(logPath)} ${shellQuote(process.execPath)} ${shellQuote(parentPath)} ${shellQuote(childPath)} ${shellQuote(parentPidPath)} ${shellQuote(childPidPath)} ${shellQuote(childTermPath)}`,
+aurotrone_e2e_start_tracked_process ${shellQuote(logPath)} ${shellQuote(process.execPath)} ${shellQuote(parentPath)} ${shellQuote(childPath)} ${shellQuote(parentPidPath)} ${shellQuote(childPidPath)} ${shellQuote(childTermPath)}`,
     { PATH: hostPath },
   );
   let stopper: ReturnType<typeof startBash> | undefined;
@@ -780,7 +780,7 @@ o_e2e_start_tracked_process ${shellQuote(logPath)} ${shellQuote(process.execPath
     const childPid = Number(fs.readFileSync(childPidPath, "utf8"));
     stopper = startBash(
       `source ${shellQuote(helperPath)}
-o_e2e_stop_process ${trackedPid}`,
+aurotrone_e2e_stop_process ${trackedPid}`,
       { PATH: hostPath },
     );
     await withinTest(
@@ -831,7 +831,7 @@ process.on('SIGTERM', () => server.close(() => process.exit(0)));
       const result = runBashWithHelper(
         [
           `port="$(cat ${shellQuote(portPath)})"`,
-          'o_e2e_probe_http_status "http://127.0.0.1:${port}/health" 200 100',
+          'aurotrone_e2e_probe_http_status "http://127.0.0.1:${port}/health" 200 100',
         ],
         undefined,
         3_000,
@@ -854,10 +854,10 @@ it("cancels HTTP readiness probe response bodies", () => {
 it("detects gateway ready markers split across incremental log reads", () => {
   const logPath = path.join(tempDir, "gateway.log");
   const result = runGatewayReadyFixture([
-    "o_e2e_probe_http() { return 0; }",
+    "aurotrone_e2e_probe_http() { return 0; }",
     `printf '[gateway] rea' >${shellQuote(logPath)}`,
     `(sleep 0.35; printf 'dy ws://127.0.0.1:23456\\n' >>${shellQuote(logPath)}) &`,
-    `o_e2e_wait_gateway_ready "$gateway_pid" ${shellQuote(logPath)} 8`,
+    `aurotrone_e2e_wait_gateway_ready "$gateway_pid" ${shellQuote(logPath)} 8`,
   ]);
 
   expect(result.error).toBeUndefined();
@@ -871,7 +871,7 @@ it("wraps logged Aurotrone E2E commands with the configured timeout", () => {
   const logPathFile = path.join(fixture.root, "log-path.txt");
   const result = fixture.run(
     [
-      `o_e2e_run_logged ${shellQuote(logLabel)} fixture-command one two`,
+      `aurotrone_e2e_run_logged ${shellQuote(logLabel)} fixture-command one two`,
       `printf "%s" "$AUROTRONE_E2E_LAST_LOG_PATH" > ${shellQuote(logPathFile)}`,
     ],
     { AUROTRONE_E2E_LOG_DIR: logDir },
@@ -881,7 +881,7 @@ it("wraps logged Aurotrone E2E commands with the configured timeout", () => {
   fixture.expectArgs("--kill-after=30s 17s fixture-command one two", "one two");
   const logPath = fs.readFileSync(logPathFile, "utf8");
   expect(logPath.startsWith(`${logDir}${path.sep}`)).toBe(true);
-  expect(path.basename(logPath)).toMatch(new RegExp(`^o-${logLabel}\\..+\\.log$`, "u"));
+  expect(path.basename(logPath)).toMatch(new RegExp(`^aurotrone-${logLabel}\\..+\\.log$`, "u"));
   expect(fs.readFileSync(logPath, "utf8")).toContain("fixture output");
 });
 
@@ -897,7 +897,7 @@ it("redacts logged command failures before replay with initialized stdin", () =>
     'void process.stdin;\nexport const redactSensitiveText = (value) => value.replaceAll("fixture-secret", "***");\n',
     "utf8",
   );
-  const result = fixture.run(["o_e2e_run_logged redacted-failure fixture-command"], {
+  const result = fixture.run(["aurotrone_e2e_run_logged redacted-failure fixture-command"], {
     AUROTRONE_E2E_LOG_DIR: path.join(fixture.root, "logs"),
     AUROTRONE_E2E_REDACTOR_MODULE: redactorPath,
   });
@@ -917,8 +917,8 @@ it("installs the trash shim under isolated test state", () => {
 
   const result = runBashWithHelper(
     [
-      "o_e2e_install_trash_shim",
-      "o_e2e_install_trash_shim",
+      "aurotrone_e2e_install_trash_shim",
+      "aurotrone_e2e_install_trash_shim",
       `printf "%s" "$PATH" > ${shellQuote(pathFile)}`,
       `printf "%s" "$AUROTRONE_E2E_BIN_DIR" > ${shellQuote(binDirFile)}`,
       "command -v trash >/dev/null",
@@ -939,8 +939,8 @@ it("installs the trash shim under isolated test state", () => {
 it("wraps package-installed Aurotrone CLI calls with the configured timeout", () => {
   const fixture = timedCommandFixture("aurotrone", "23s");
   const result = fixture.run([
-    "o_e2e_enable_o_cli_timeout",
-    "o_e2e_enable_o_cli_timeout",
+    "aurotrone_e2e_enable_aurotrone_cli_timeout",
+    "aurotrone_e2e_enable_aurotrone_cli_timeout",
     "aurotrone plugins list --json",
   ]);
 
@@ -955,7 +955,7 @@ it("wraps interactive PTY scripts with the configured timeout", () => {
   const fixture = timedCommandFixture("script", "31s");
   const logPath = path.join(fixture.root, "pty.log");
   const result = fixture.run([
-    `o_e2e_run_script_with_pty ${shellQuote("node /tmp/entry onboard")} ${shellQuote(logPath)}`,
+    `aurotrone_e2e_run_script_with_pty ${shellQuote("node /tmp/entry onboard")} ${shellQuote(logPath)}`,
   ]);
 
   expect(result.status).toBe(0);

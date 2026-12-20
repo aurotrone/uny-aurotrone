@@ -1,5 +1,5 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 
 /// Pure grouping/filtering shared by the Apple sessions sidebars. Kept UI-free
 /// so pin/search/ordering rules stay unit-testable across macOS and iOS.
@@ -40,7 +40,7 @@ public enum ChatSessionSidebarModel {
     }
 
     static func activity(
-        for session: OChatSessionEntry,
+        for session: AurotroneChatSessionEntry,
         now: Double = Date().timeIntervalSince1970 * 1000) -> Activity?
     {
         let declared = self.activeAgentStatus(session.agentStatus, now: now)
@@ -74,12 +74,12 @@ public enum ChatSessionSidebarModel {
 
     static func agentSummary(
         for agentID: String,
-        sessions: [OChatSessionEntry],
+        sessions: [AurotroneChatSessionEntry],
         now: Double = Date().timeIntervalSince1970 * 1000) -> AgentSummary?
     {
         var seen = Set<String>()
         let owned = sessions.filter { entry in
-            let owner = ChatPayloadDecoding.trimmedNonEmptyString(entry.agentId) ?? OChatSessionKey
+            let owner = ChatPayloadDecoding.trimmedNonEmptyString(entry.agentId) ?? AurotroneChatSessionKey
                 .agentID(from: entry.key)
             return owner?.lowercased() == agentID.lowercased() && !entry.isArchived &&
                 !self.isHiddenInternalSession(entry.key) &&
@@ -111,7 +111,7 @@ public enum ChatSessionSidebarModel {
     }
 
     /// Mirrors `src/shared/session-activity-timestamp.ts`: metadata is only a legacy fallback.
-    static func activityTimestamp(for session: OChatSessionEntry) -> Double? {
+    static func activityTimestamp(for session: AurotroneChatSessionEntry) -> Double? {
         func positive(_ value: Double?) -> Double? {
             value.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
         }
@@ -119,7 +119,7 @@ public enum ChatSessionSidebarModel {
         return conversation > 0 ? conversation : positive(session.updatedAt) ?? positive(session.createdAt)
     }
 
-    static func messagePreview(from messages: [OChatMessage]) -> String? {
+    static func messagePreview(from messages: [AurotroneChatMessage]) -> String? {
         for message in messages.reversed() {
             let role = message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             guard role == "user" || role == "assistant" else { continue }
@@ -145,10 +145,10 @@ public enum ChatSessionSidebarModel {
     }
 
     public struct Node: Identifiable, Equatable, Sendable {
-        public let session: OChatSessionEntry
+        public let session: AurotroneChatSessionEntry
         public let children: [Node]
         public let badges: Badges
-        public var foldedSessions: [OChatSessionEntry] = []
+        public var foldedSessions: [AurotroneChatSessionEntry] = []
         public var loadParentKeys: [String] = []
         public var hasNavigationChildren = false
 
@@ -189,8 +189,8 @@ public enum ChatSessionSidebarModel {
         return trimmed == "onboarding" || trimmed.hasSuffix(":onboarding")
     }
 
-    static func sidebarAgentID(_ session: OChatSessionEntry) -> String? {
-        OChatSessionKey.agentID(from: session.key) ??
+    static func sidebarAgentID(_ session: AurotroneChatSessionEntry) -> String? {
+        AurotroneChatSessionKey.agentID(from: session.key) ??
             ChatPayloadDecoding.trimmedNonEmptyString(session.agentId)?.lowercased()
     }
 
@@ -198,11 +198,11 @@ public enum ChatSessionSidebarModel {
     /// opt-in so iOS, palettes, and other session-list consumers retain their defaults.
     @MainActor
     public static func sections(
-        sessions: [OChatSessionEntry],
+        sessions: [AurotroneChatSessionEntry],
         currentSessionKey: String,
         mainSessionKey: String = "main",
         activeAgentID: String? = nil,
-        groups: [OChatSessionGroup] = [],
+        groups: [AurotroneChatSessionGroup] = [],
         pinnedOrder: [String: Int]? = nil,
         excludesMainSession: Bool = false,
         includeEmptyGroups: Bool = false,
@@ -211,18 +211,18 @@ public enum ChatSessionSidebarModel {
         sessionRoutingContract: String? = nil,
         viewOptions: ViewOptions? = nil,
         observedOrder: ObservedOrder = .init(),
-        owners: [OChatSessionEntry.CreatedActor]? = nil,
+        owners: [AurotroneChatSessionEntry.CreatedActor]? = nil,
         selfOwnerID: String? = nil,
         sectionOrder: [String] = [],
-        supplementalSessions: [OChatSessionEntry] = [],
+        supplementalSessions: [AurotroneChatSessionEntry] = [],
         lineageRootKey: String? = nil,
         childMembership: [String: [String]] = [:],
         allowedAgentIDs: Set<String>? = nil,
         placesFamilies: Bool = false,
         now: Date = .now) -> [Section]
     {
-        let identity: (OChatSessionEntry) -> String = { row in
-            viewOptions == nil ? row.key : OChatSessionSidebarData.identity(row)
+        let identity: (AurotroneChatSessionEntry) -> String = { row in
+            viewOptions == nil ? row.key : AurotroneChatSessionSidebarData.identity(row)
         }
         let (availableEntries, resolvedMainSessionKey) = self.visibleSessions(
             roster: (sessions, supplementalSessions),
@@ -239,27 +239,27 @@ public enum ChatSessionSidebarModel {
         if rankedSearch {
             // Apply sidebar visibility before the palette's ten-result cap, preserving incoming relevance order.
             // ui/src/components/command-palette-session-search.ts:63.
-            let visible = Set(entries.map(OChatSessionSidebarData.identity))
-            let nodes = sessions.filter { visible.contains(OChatSessionSidebarData.identity($0)) }
+            let visible = Set(entries.map(AurotroneChatSessionSidebarData.identity))
+            let nodes = sessions.filter { visible.contains(AurotroneChatSessionSidebarData.identity($0)) }
                 .prefix(10).flatMap { self.tree(from: [$0], identity: identity) }
             return nodes.isEmpty ? [] : [.init(id: "search", title: String(localized: "Search results"), nodes: nodes)]
         }
-        let ordered: [OChatSessionEntry]
+        let ordered: [AurotroneChatSessionEntry]
         let sort = viewOptions?.sort == .people && owners.map { $0.count < 2 } == true ? .created : viewOptions?.sort
         if sort == .created || sort == .people {
             var order = observedOrder
             order.observe(sessions.map(identity))
             ordered = order.sortedByCreation(entries, owners: sort == .people ? owners ?? [] : nil, identity: identity)
         } else {
-            ordered = OChatSessionListOrganizer.organize(entries)
+            ordered = AurotroneChatSessionListOrganizer.organize(entries)
         }
-        let visible = OChatSessionListOrganizer.filter(ordered, search: query)
+        let visible = AurotroneChatSessionListOrganizer.filter(ordered, search: query)
         if let viewOptions {
             #if os(macOS)
             var mainKeys: Set<String> = [mainSessionKey, resolvedMainSessionKey]
             if activeAgentID == nil {
                 // ui/src/components/app-sidebar-agent-session-rows.ts:123 omits every agent's Home in roster mode.
-                let main = OChatSessionRoutingContract.parse(sessionRoutingContract)?.mainKey ??
+                let main = AurotroneChatSessionRoutingContract.parse(sessionRoutingContract)?.mainKey ??
                     String(mainSessionKey.split(separator: ":", maxSplits: 2).last ?? "main")
                 let agents = allowedAgentIDs ?? Set((sessions + supplementalSessions).compactMap(Self.sidebarAgentID))
                 mainKeys.formUnion(agents.map { ChatSessionNavigation.primaryKey(agentID: $0, mainKey: main) })
@@ -314,14 +314,14 @@ public enum ChatSessionSidebarModel {
             pinnedRows.sorted { (pinnedOrder[$0.key] ?? .max) < (pinnedOrder[$1.key] ?? .max) }
                 .map { self.node(session: $0, children: []) }
         } else {
-            self.tree(from: OChatSessionListOrganizer.organize(pinnedRows), identity: identity)
+            self.tree(from: AurotroneChatSessionListOrganizer.organize(pinnedRows), identity: identity)
         }
         let unpinned = visible.filter { $0.pinned != true }
         let orderedGroups = groups.sorted { lhs, rhs in
             lhs.position == rhs.position ? lhs.name < rhs.name : lhs.position < rhs.position
         }
         let groupNames = Set(orderedGroups.map(\.name))
-        let byCategory: [String?: [OChatSessionEntry]] = orderedGroups
+        let byCategory: [String?: [AurotroneChatSessionEntry]] = orderedGroups
             .isEmpty ? [:] : Dictionary(grouping: unpinned) { session in
                 guard let category = session.category, groupNames.contains(category) else { return nil }
                 return category
@@ -349,8 +349,8 @@ public enum ChatSessionSidebarModel {
     }
 
     static func tree(
-        from sessions: [OChatSessionEntry],
-        identity: (OChatSessionEntry) -> String = { $0.key }) -> [Node]
+        from sessions: [AurotroneChatSessionEntry],
+        identity: (AurotroneChatSessionEntry) -> String = { $0.key }) -> [Node]
     {
         let hierarchyPresent = sessions.contains { session in
             ChatPayloadDecoding.trimmedNonEmptyString(session.spawnedBy) != nil ||
@@ -371,7 +371,7 @@ public enum ChatSessionSidebarModel {
                 // ui/src/lib/sessions/session-pending-rows.ts:95 keeps bare keys tied to their owner.
                 var child = parent
                 child.key = childKey
-                child.agentId = OChatSessionKey.agentID(from: parent.key) ?? parent.agentId
+                child.agentId = AurotroneChatSessionKey.agentID(from: parent.key) ?? parent.agentId
                 let childID = identity(child)
                 if sessionKeys.contains(childID), parentByChild[childID] == nil {
                     parentByChild[childID] = identity(parent)
@@ -402,14 +402,14 @@ public enum ChatSessionSidebarModel {
             }
         }
 
-        var childrenByParent: [String: [OChatSessionEntry]] = [:]
+        var childrenByParent: [String: [AurotroneChatSessionEntry]] = [:]
         for session in sessions {
             if let parentKey = parentByChild[identity(session)] {
                 childrenByParent[parentKey, default: []].append(session)
             }
         }
 
-        func build(_ session: OChatSessionEntry) -> Node {
+        func build(_ session: AurotroneChatSessionEntry) -> Node {
             Self.node(session: session, children: (childrenByParent[identity(session)] ?? []).map(build))
         }
 
@@ -419,7 +419,7 @@ public enum ChatSessionSidebarModel {
         }
     }
 
-    static func node(session: OChatSessionEntry, children: [Node]) -> Node {
+    static func node(session: AurotroneChatSessionEntry, children: [Node]) -> Node {
         let status = session.status?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let isQueued = status == "queued"
         let isRunning = !isQueued &&
@@ -438,7 +438,7 @@ public enum ChatSessionSidebarModel {
     /// Resolves the single session-list subtitle slot with the same ownership
     /// order as the web sidebar. Gateway-supplied text stays verbatim.
     public static func subtitle(
-        for session: OChatSessionEntry,
+        for session: AurotroneChatSessionEntry,
         workSubtitle: String?,
         now: Double = Date().timeIntervalSince1970 * 1000) -> String?
     {
@@ -458,8 +458,8 @@ public enum ChatSessionSidebarModel {
     /// replacement run that reused the same session key.
     public static func applying(
         observerDigest digest: SessionObserverDigest,
-        to sessions: [OChatSessionEntry],
-        activeAgentId: String? = nil) -> [OChatSessionEntry]
+        to sessions: [AurotroneChatSessionEntry],
+        activeAgentId: String? = nil) -> [AurotroneChatSessionEntry]
     {
         let scopedSessions = self.clearingForeignGlobalObserverDigest(
             in: sessions,
@@ -473,7 +473,7 @@ public enum ChatSessionSidebarModel {
             return scopedSessions
         }
         var session = scopedSessions[index]
-        let candidate = OChatSessionObserverDigest(digest)
+        let candidate = AurotroneChatSessionObserverDigest(digest)
         guard self.isRunning(session),
               let runId = ChatPayloadDecoding.trimmedNonEmptyString(candidate.runId),
               session.activeRunIds?.contains(where: {
@@ -495,8 +495,8 @@ public enum ChatSessionSidebarModel {
     }
 
     public static func reconcilingGlobalObserverDigestOwner(
-        in sessions: [OChatSessionEntry],
-        activeAgentId: String?) -> [OChatSessionEntry]
+        in sessions: [AurotroneChatSessionEntry],
+        activeAgentId: String?) -> [AurotroneChatSessionEntry]
     {
         self.reconcilingGlobalObserverDigestOwner(
             in: sessions,
@@ -505,8 +505,8 @@ public enum ChatSessionSidebarModel {
     }
 
     public static func clearingForeignGlobalObserverDigest(
-        in sessions: [OChatSessionEntry],
-        activeAgentId: String?) -> [OChatSessionEntry]
+        in sessions: [AurotroneChatSessionEntry],
+        activeAgentId: String?) -> [AurotroneChatSessionEntry]
     {
         self.reconcilingGlobalObserverDigestOwner(
             in: sessions,
@@ -525,9 +525,9 @@ public enum ChatSessionSidebarModel {
     }
 
     private static func reconcilingGlobalObserverDigestOwner(
-        in sessions: [OChatSessionEntry],
+        in sessions: [AurotroneChatSessionEntry],
         activeAgentId: String?,
-        adoptOwnerless: Bool) -> [OChatSessionEntry]
+        adoptOwnerless: Bool) -> [AurotroneChatSessionEntry]
     {
         // Missing ownership is transient disconnect state, not an agent switch.
         // Preserve the last verified offline projection until routing identity returns.
@@ -539,7 +539,7 @@ public enum ChatSessionSidebarModel {
         guard digestAgentId != selectedAgentId else { return sessions }
         var updated = sessions
         updated[index].observerDigest = if digestAgentId == nil, adoptOwnerless {
-            OChatSessionObserverDigest(
+            AurotroneChatSessionObserverDigest(
                 agentId: selectedAgentId,
                 runId: digest.runId,
                 revision: digest.revision,
@@ -553,8 +553,8 @@ public enum ChatSessionSidebarModel {
     }
 
     private static func observerProjection(
-        for change: OChatSessionsChangedEvent,
-        activeAgentId: String?) -> (digest: OChatSessionObserverDigest?, present: Bool)?
+        for change: AurotroneChatSessionsChangedEvent,
+        activeAgentId: String?) -> (digest: AurotroneChatSessionObserverDigest?, present: Bool)?
     {
         let digest = change.observerDigest
         let present = change.observerDigestPresent
@@ -571,7 +571,7 @@ public enum ChatSessionSidebarModel {
         let digestOwner = ChatPayloadDecoding.trimmedNonEmptyString(digest.agentId)?.lowercased()
         if digestOwner == nil {
             return (
-                OChatSessionObserverDigest(
+                AurotroneChatSessionObserverDigest(
                     agentId: owner,
                     runId: digest.runId,
                     revision: digest.revision,
@@ -587,9 +587,9 @@ public enum ChatSessionSidebarModel {
     /// advance a live one, while an active-run change immediately retires any
     /// digest that no longer belongs to a server-reported run.
     public static func applying(
-        sessionChange change: OChatSessionsChangedEvent,
-        to sessions: [OChatSessionEntry],
-        activeAgentId: String? = nil) -> [OChatSessionEntry]?
+        sessionChange change: AurotroneChatSessionsChangedEvent,
+        to sessions: [AurotroneChatSessionEntry],
+        activeAgentId: String? = nil) -> [AurotroneChatSessionEntry]?
     {
         guard let key = change.sessionKey ?? change.session?.key else { return sessions }
         guard let index = sessions.firstIndex(where: { $0.key == key }) else { return nil }
@@ -658,8 +658,8 @@ public enum ChatSessionSidebarModel {
     }
 
     private static func sessionSnapshot(
-        for change: OChatSessionsChangedEvent,
-        previous: OChatSessionEntry) -> OChatSessionEntry?
+        for change: AurotroneChatSessionsChangedEvent,
+        previous: AurotroneChatSessionEntry) -> AurotroneChatSessionEntry?
     {
         guard let row = change.session else { return previous }
         guard row.key == previous.key else { return nil }
@@ -687,7 +687,7 @@ public enum ChatSessionSidebarModel {
     }
 
     private static func visibleObserverDigest(
-        for session: OChatSessionEntry) -> OChatSessionObserverDigest?
+        for session: AurotroneChatSessionEntry) -> AurotroneChatSessionObserverDigest?
     {
         guard let digest = session.observerDigest else { return nil }
         if self.isRunning(session) {
@@ -705,8 +705,8 @@ public enum ChatSessionSidebarModel {
     }
 
     static func activeAgentStatus(
-        _ status: OChatSessionAgentStatus?,
-        now: Double) -> OChatSessionAgentStatus?
+        _ status: AurotroneChatSessionAgentStatus?,
+        now: Double) -> AurotroneChatSessionAgentStatus?
     {
         guard let status,
               status.expiresAt > now,
@@ -715,7 +715,7 @@ public enum ChatSessionSidebarModel {
         return status
     }
 
-    private static func unreadFailureReason(for session: OChatSessionEntry) -> String? {
+    private static func unreadFailureReason(for session: AurotroneChatSessionEntry) -> String? {
         let status = session.status?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard status == "failed" || status == "timeout" else { return nil }
         let failureAt = session.endedAt ?? session.updatedAt ?? 0
@@ -723,14 +723,14 @@ public enum ChatSessionSidebarModel {
         return ChatPayloadDecoding.trimmedNonEmptyString(session.lastRunError)
     }
 
-    static func isRunning(_ session: OChatSessionEntry) -> Bool {
+    static func isRunning(_ session: AurotroneChatSessionEntry) -> Bool {
         session.hasActiveRun == true ||
             session.status?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "running"
     }
 
     static func isNewer(
-        _ candidate: OChatSessionObserverDigest,
-        than previous: OChatSessionObserverDigest) -> Bool
+        _ candidate: AurotroneChatSessionObserverDigest,
+        than previous: AurotroneChatSessionObserverDigest) -> Bool
     {
         candidate.revision > previous.revision ||
             (candidate.revision == previous.revision && candidate.updatedAt > previous.updatedAt)
@@ -747,7 +747,7 @@ public enum ChatSessionSidebarModel {
     }
 
     public static func canArchiveSession(
-        _ session: OChatSessionEntry,
+        _ session: AurotroneChatSessionEntry,
         mainSessionKey: String) -> Bool
     {
         ChatPayloadDecoding.trimmedNonEmptyString(session.sessionId) != nil &&
@@ -773,7 +773,7 @@ public enum ChatSessionSidebarModel {
 
     @MainActor
     public static func selectedSessionKey(
-        sessions: [OChatSessionEntry],
+        sessions: [AurotroneChatSessionEntry],
         currentSessionKey: String,
         mainSessionKey: String,
         activeAgentID: String?,
@@ -796,7 +796,7 @@ public enum ChatSessionSidebarModel {
             return currentSessionKey
         }
         return sessions.first(where: {
-            OChatViewModel.matchesCurrentSessionKey(
+            AurotroneChatViewModel.matchesCurrentSessionKey(
                 incoming: $0.key,
                 agentId: $0.agentId,
                 current: currentSessionKey,
@@ -808,13 +808,13 @@ public enum ChatSessionSidebarModel {
 
     @MainActor
     private static func visibleSessions(
-        roster: (rows: [OChatSessionEntry], supplemental: [OChatSessionEntry]),
+        roster: (rows: [AurotroneChatSessionEntry], supplemental: [AurotroneChatSessionEntry]),
         currentSessionKey: String,
         mainSessionKey: String,
         activeAgentID: String?,
         excludesMainSession: Bool,
         sessionRoutingContract: String?,
-        visibility: (options: ViewOptions?, now: Date)) -> ([OChatSessionEntry], String)
+        visibility: (options: ViewOptions?, now: Date)) -> ([AurotroneChatSessionEntry], String)
     {
         let (viewOptions, now) = visibility
         let scopedSessions = roster.rows.filter {
@@ -825,7 +825,7 @@ public enum ChatSessionSidebarModel {
         }
         // ui/src/lib/sessions/session-key.ts:273 compares the selected owner independently of list scope.
         let selectedAgentID = viewOptions?.selectedAgentID ??
-            OChatSessionKey.agentID(from: currentSessionKey) ?? activeAgentID
+            AurotroneChatSessionKey.agentID(from: currentSessionKey) ?? activeAgentID
         let selectionRows = viewOptions == nil ? knownSessions : knownSessions.filter {
             self.isSessionInActiveAgentScope(key: $0.key, agentID: $0.agentId, activeAgentID: selectedAgentID)
         }
@@ -841,16 +841,16 @@ public enum ChatSessionSidebarModel {
             mainSessionKey: mainSessionKey,
             activeAgentID: viewOptions == nil ? activeAgentID : selectedAgentID,
             sessionRoutingContract: sessionRoutingContract)
-        func isSelectedOwner(_ entry: OChatSessionEntry) -> Bool {
+        func isSelectedOwner(_ entry: AurotroneChatSessionEntry) -> Bool {
             viewOptions == nil || self.isSessionInActiveAgentScope(
                 key: entry.key, agentID: entry.agentId, activeAgentID: selectedAgentID)
         }
-        func isSelected(_ entry: OChatSessionEntry) -> Bool {
+        func isSelected(_ entry: AurotroneChatSessionEntry) -> Bool {
             // A local model update may precede owner discovery; retain its exact unresolved identity.
             entry.key == selectedSessionKey && (viewOptions == nil ||
                 (selectedAgentID == nil && entry.agentId == nil &&
-                    OChatSessionKey.agentID(from: entry.key) == nil) ||
-                OChatViewModel.matchesCurrentSessionKey(
+                    AurotroneChatSessionKey.agentID(from: entry.key) == nil) ||
+                AurotroneChatViewModel.matchesCurrentSessionKey(
                     incoming: entry.key,
                     agentId: entry.agentId,
                     current: currentSessionKey,
@@ -863,7 +863,7 @@ public enum ChatSessionSidebarModel {
             selectedSessionKey.lowercased() != normalizedCurrent
         // ui/src/components/app-sidebar-agent-session-rows.ts:123 gives Home its main key before filtering.
         let selectedIsMain = if viewOptions != nil {
-            OChatViewModel.matchesCurrentSessionKey(
+            AurotroneChatViewModel.matchesCurrentSessionKey(
                 incoming: mainSessionKey,
                 agentId: selectedAgentID,
                 current: currentSessionKey,
@@ -907,7 +907,7 @@ public enum ChatSessionSidebarModel {
         {
             // Sessions can lag behind a fresh switch/new-session; keep the
             // active row selectable instead of showing an empty selection.
-            var placeholder = OChatSessionEntry(key: selectedSessionKey)
+            var placeholder = AurotroneChatSessionEntry(key: selectedSessionKey)
             if viewOptions != nil { placeholder.agentId = selectedAgentID }
             entries.append(placeholder)
         }

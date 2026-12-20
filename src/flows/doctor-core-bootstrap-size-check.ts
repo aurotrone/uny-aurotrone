@@ -34,7 +34,7 @@ export const bootstrapSizeCheck: Omit<DoctorHealthCheck, "kind" | "source"> = {
       findings.push({
         checkId: "core/doctor/bootstrap-size",
         category: "recommended",
-        docsUrl: "https://docs.o.ai/concepts/agent-workspace",
+        docsUrl: "https://docs.aurotrone.ai/concepts/agent-workspace",
         severity: "warning",
         message: `${file.name} exceeds bootstrap limits and will be truncated. ${file.retention}`,
         path: file.path,
@@ -48,7 +48,7 @@ export const bootstrapSizeCheck: Omit<DoctorHealthCheck, "kind" | "source"> = {
       findings.push({
         checkId: "core/doctor/bootstrap-size",
         category: "recommended",
-        docsUrl: "https://docs.o.ai/concepts/agent-workspace",
+        docsUrl: "https://docs.aurotrone.ai/concepts/agent-workspace",
         severity: "info",
         message: `${file.name} is near the configured bootstrap file limit.`,
         path: file.path,
@@ -61,7 +61,7 @@ export const bootstrapSizeCheck: Omit<DoctorHealthCheck, "kind" | "source"> = {
       findings.push({
         checkId: "core/doctor/bootstrap-size",
         category: "recommended",
-        docsUrl: "https://docs.o.ai/concepts/agent-workspace",
+        docsUrl: "https://docs.aurotrone.ai/concepts/agent-workspace",
         severity: analysis.hasTruncation ? "warning" : "info",
         message: "Total bootstrap context is near the configured total limit.",
         path: workspaceDir,

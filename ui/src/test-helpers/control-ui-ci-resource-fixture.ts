@@ -59,8 +59,8 @@ export async function createInstanceConsumers(context: InstanceContext) {
           root.className = "chat-pr__checks";
           const summary = document.createElement("summary");
           summary.textContent = `${label} synthetic CI ${index}`;
-          const detail = document.createElement("o-chat-ci-details");
-          const automation = document.createElement("o-chat-ci-automation");
+          const detail = document.createElement("aurotrone-chat-ci-details");
+          const automation = document.createElement("aurotrone-chat-ci-automation");
           const props = {
             gateway: group.runtime.context.gateway,
             pullRequest: pr,
@@ -79,7 +79,7 @@ export async function createInstanceConsumers(context: InstanceContext) {
         await settle();
         context.recordMounted(group, group.root.querySelectorAll(".chat-pr__checks").length);
         assert(
-          group.root.querySelectorAll("o-chat-ci-automation").length === count,
+          group.root.querySelectorAll("aurotrone-chat-ci-automation").length === count,
           "CI fixture did not mount real automation elements",
         );
         context.capture(`${label}:closed-CI-pairs`);

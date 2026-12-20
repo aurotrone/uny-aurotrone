@@ -30,9 +30,9 @@ EOF
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ANDROID_DIR="${ROOT_DIR}/apps/android"
-DEFAULT_SCREENSHOT_AVD="O_Screenshots_API36"
+DEFAULT_SCREENSHOT_AVD="Aurotrone_Screenshots_API36"
 DEFAULT_SCREENSHOT_DEVICE_PROFILE="pixel_2"
-DEFAULT_WEAR_SCREENSHOT_AVD="O_Wear_Screenshots_API34"
+DEFAULT_WEAR_SCREENSHOT_AVD="Aurotrone_Wear_Screenshots_API34"
 DEFAULT_WEAR_SCREENSHOT_DEVICE_PROFILE="wearos_large_round"
 case "$(uname -m)" in
   arm64|aarch64) DEFAULT_SCREENSHOT_ABI="arm64-v8a" ;;
@@ -54,8 +54,8 @@ SNOOZE_PROOF=""
 SCENES=(home chat settings gateway voice-wake)
 OUTPUT_TYPE="phoneScreenshots"
 GRADLE_ASSEMBLE_TASK=":app:assemblePlayDebug"
-APP_PACKAGE="ai.o.app.debug"
-ACTIVITY_COMPONENT="$APP_PACKAGE/ai.o.app.MainActivity"
+APP_PACKAGE="ai.aurotrone.app.debug"
+ACTIVITY_COMPONENT="$APP_PACKAGE/ai.aurotrone.app.MainActivity"
 EMULATOR_PID=""
 EMULATOR_LOG=""
 STARTED_EMULATOR=0
@@ -175,7 +175,7 @@ case "$FORM_FACTOR" in
     SCENES=(chat voice controls)
     OUTPUT_TYPE="wearScreenshots"
     GRADLE_ASSEMBLE_TASK=":wear:assembleDebug"
-    ACTIVITY_COMPONENT="$APP_PACKAGE/ai.o.wear.MainActivity"
+    ACTIVITY_COMPONENT="$APP_PACKAGE/ai.aurotrone.wear.MainActivity"
     ARTIFACT_DIR="${ARTIFACT_ROOT}/wear"
     ;;
   *)
@@ -632,7 +632,7 @@ scene_ready_text() {
     voice-wake) printf '%s\n' "Wake listener" ;;
 
 
-    gateway) printf '%s\n' "Connection between this phone and O." ;;
+    gateway) printf '%s\n' "Connection between this phone and Aurotrone." ;;
     *)
       echo "Unknown Android screenshot scene: $1" >&2
       return 1
@@ -818,18 +818,18 @@ fi
 
 for scene in "${SCENES[@]}"; do
   diagnostic_phase "scene-${scene}-start"
-  output_path="${OUTPUT_DIR}/o-${scene}.jpg"
-  raw_path="${OUTPUT_DIR}/o-${scene}.raw.png"
-  artifact_path="${ARTIFACT_DIR}/screenshots/o-${scene}.jpg"
-  ui_dump_path="${ARTIFACT_DIR}/ui-dumps/o-${scene}.xml"
-  activity_start_path="${ARTIFACT_DIR}/activity-start/o-${scene}.txt"
+  output_path="${OUTPUT_DIR}/aurotrone-${scene}.jpg"
+  raw_path="${OUTPUT_DIR}/aurotrone-${scene}.raw.png"
+  artifact_path="${ARTIFACT_DIR}/screenshots/aurotrone-${scene}.jpg"
+  ui_dump_path="${ARTIFACT_DIR}/ui-dumps/aurotrone-${scene}.xml"
+  activity_start_path="${ARTIFACT_DIR}/activity-start/aurotrone-${scene}.txt"
   "$ADB_BIN" -s "$ADB_SERIAL" shell am force-stop "$APP_PACKAGE" >/dev/null
   "$ADB_BIN" -s "$ADB_SERIAL" shell input keyevent 224 >/dev/null 2>&1 || true
   "$ADB_BIN" -s "$ADB_SERIAL" shell wm dismiss-keyguard >/dev/null 2>&1 || true
   "$ADB_BIN" -s "$ADB_SERIAL" shell am start -W \
     -n "$ACTIVITY_COMPONENT" \
-    --ez o.screenshotMode true \
-    --es o.screenshotScene "$scene" >"$activity_start_path"
+    --ez aurotrone.screenshotMode true \
+    --es aurotrone.screenshotScene "$scene" >"$activity_start_path"
   wait_for_scene_ready "$ADB_BIN" "$ADB_SERIAL" "$scene" "$ui_dump_path"
   diagnostic_phase "scene-${scene}-ready"
   sleep "${ANDROID_SCREENSHOT_SETTLE_SECONDS:-0.5}"

@@ -22,15 +22,15 @@ import {
   type DatabasePathIdentity,
 } from "../infra/sqlite-worker-identity.js";
 import { createSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
-import type { OAgentDatabase } from "../state/o-agent-db-contract.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import type { AurotroneAgentDatabase } from "../state/aurotrone-agent-db-contract.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import type {
   AgentDatabaseRequestExecutionSource,
-  OAgentDatabaseAdmissionExecution,
-} from "../state/o-agent-execution-admission-contract.js";
-import { toAgentExecutionConstraints } from "../state/o-agent-execution-scope.js";
-import { captureOAgentDatabaseExecutionAsync } from "../state/o-agent-execution.js";
-import { runOAgentWorkerWrite } from "../state/o-agent-write-admission.js";
+  AurotroneAgentDatabaseAdmissionExecution,
+} from "../state/aurotrone-agent-execution-admission-contract.js";
+import { toAgentExecutionConstraints } from "../state/aurotrone-agent-execution-scope.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../state/aurotrone-agent-execution.js";
+import { runAurotroneAgentWorkerWrite } from "../state/aurotrone-agent-write-admission.js";
 import {
   assertClientVoiceSessionSettlementCurrent,
   captureClientVoiceSessionSettlementContext,
@@ -45,7 +45,7 @@ import type { VoiceSessionMutation } from "./client-voice-session-write.kernel.j
 export function captureClientVoiceSessionSourceOptions(agentId: string) {
   const env = cloneEnvWithPlatformSemantics(process.env);
   env.AUROTRONE_STATE_DIR = resolveStateDir(env);
-  const path = resolveOAgentSqlitePath({ agentId, env });
+  const path = resolveAurotroneAgentSqlitePath({ agentId, env });
   return { agentId, env, path };
 }
 
@@ -85,7 +85,7 @@ export async function captureClientVoiceEntrySource(
     assertCurrent();
     const observed = resolved.identity;
     const options = { agentId: target.agentId, path: observed.canonicalPath, env: original.env };
-    const execution = await captureOAgentDatabaseExecutionAsync(
+    const execution = await captureAurotroneAgentDatabaseExecutionAsync(
       options,
       {
         expectedIdentity: toAgentExecutionConstraints(observed).expectedIdentity,
@@ -179,19 +179,19 @@ export function captureClientVoiceSessionWriter(params: {
   const options =
     params.physicalSource?.options ?? captureClientVoiceSessionSourceOptions(params.agentId);
   params.physicalSource?.assertCurrent();
-  let execution: Awaited<ReturnType<typeof captureOAgentDatabaseExecutionAsync>> | undefined;
+  let execution: Awaited<ReturnType<typeof captureAurotroneAgentDatabaseExecutionAsync>> | undefined;
   const pending = (
     params.physicalSource
       ? params.physicalSource
           .prepare()
           .then((identity) =>
-            captureOAgentDatabaseExecutionAsync(
+            captureAurotroneAgentDatabaseExecutionAsync(
               options,
               { expectedIdentity: toAgentExecutionConstraints(identity).expectedIdentity },
               "inherit",
             ),
           )
-      : captureOAgentDatabaseExecutionAsync(options, {}, "inherit")
+      : captureAurotroneAgentDatabaseExecutionAsync(options, {}, "inherit")
   ).then((retained) => {
     execution = retained;
     return retained;
@@ -289,7 +289,7 @@ export function captureClientVoiceSessionWriter(params: {
   ): Promise<T | ClientVoiceSessionRecord | undefined> {
     const mutation = structuredClone(input);
     const source = createSource(authority);
-    return runOAgentWorkerWrite(options, async () => {
+    return runAurotroneAgentWorkerWrite(options, async () => {
       const retained = await ready;
       if (mutation.kind === "create") {
         await retained.prepare(source);
@@ -358,15 +358,15 @@ export function captureClientVoiceSessionWriter(params: {
         assertDatabasePathIdentity(options.path, identity);
       }
     },
-    get admissionExecution(): OAgentDatabaseAdmissionExecution {
+    get admissionExecution(): AurotroneAgentDatabaseAdmissionExecution {
       return preparedExecution();
     },
     prepare: () => ready,
-    adoptNativeDatabase: (database: OAgentDatabase) =>
+    adoptNativeDatabase: (database: AurotroneAgentDatabase) =>
       preparedExecution().adoptNativeDatabase(database),
     release: async () => (await pending).release(),
     read(voiceSessionId: string) {
-      return runOAgentWorkerWrite(options, async () =>
+      return runAurotroneAgentWorkerWrite(options, async () =>
         (await ready).runExisting(createSource(), async (worker) => {
           const result = await worker.execute({
             type: "voice.session.read",
@@ -467,13 +467,13 @@ export async function prepareClientVoiceSessionSourceChecks(
     };
   }
   const [
-    { retainOAgentDatabaseReadOnly },
-    { readOAgentDatabaseIdentity },
+    { retainAurotroneAgentDatabaseReadOnly },
+    { readAurotroneAgentDatabaseIdentity },
     { readSessionSourceValidation },
     { hasSqliteSessionOwnerColumns },
   ] = await Promise.all([
-    import("../state/o-agent-db-readonly.js"),
-    import("../state/o-agent-db-identity.js"),
+    import("../state/aurotrone-agent-db-readonly.js"),
+    import("../state/aurotrone-agent-db-identity.js"),
     import("../config/sessions/session-source-predicate.worker.js"),
     import("../config/sessions/session-accessor.sqlite-owner-projection.js"),
   ]);
@@ -496,7 +496,7 @@ export async function prepareClientVoiceSessionSourceChecks(
         }
       };
       assertPathsCurrent();
-      const retained = retainOAgentDatabaseReadOnly({
+      const retained = retainAurotroneAgentDatabaseReadOnly({
         ...writer.options,
         agentId: source.agentId,
         path: source.path,
@@ -505,7 +505,7 @@ export async function prepareClientVoiceSessionSourceChecks(
         throw new Error("Voice session source is unavailable");
       }
       resources.push(retained.claim);
-      const identity = readOAgentDatabaseIdentity(retained.database);
+      const identity = readAurotroneAgentDatabaseIdentity(retained.database);
       if (
         identity.identity !== source.databaseIdentity ||
         identity.birthtime !== source.databaseBirthtime

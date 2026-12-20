@@ -31,7 +31,7 @@ suite.define(() => {
       const gateway = await installMockGateway(page);
       await page.goto(`${suite.server.baseUrl}new`);
       await page.evaluate(() => {
-        const mock = (window as MockGatewayWindow).oControlUiE2eGateway;
+        const mock = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
         if (!mock) {
           throw new Error("Mock Gateway is not installed");
         }
@@ -64,23 +64,23 @@ suite.define(() => {
     await suite.withPage({}, async ({ page }) => {
       await page.setContent(
         '<div id="pending-confirm"></div>' +
-          '<o-modal-dialog id="details"><dialog open>Channel details</dialog></o-modal-dialog>' +
+          '<aurotrone-modal-dialog id="details"><dialog open>Channel details</dialog></aurotrone-modal-dialog>' +
           '<button id="publish">Render confirmation</button>',
       );
       await page.evaluate((content) => {
         document.querySelector("#publish")!.addEventListener("click", () => {
           document.querySelector("#pending-confirm")!.innerHTML =
-            '<o-modal-dialog id="confirmation"><dialog open>' +
+            '<aurotrone-modal-dialog id="confirmation"><dialog open>' +
             '<div class="' +
             content +
             '"><div>Confirm logout</div>' +
-            "<button>Cancel</button><button>Logout</button></div></dialog></o-modal-dialog>";
+            "<button>Cancel</button><button>Logout</button></div></dialog></aurotrone-modal-dialog>";
         });
       }, contentClass);
       expect(await page.locator("." + contentClass).count()).toBe(0);
       const ready = waitForConfirmModal(
         page,
-        page.locator("o-modal-dialog").filter({ has: page.locator("." + contentClass) }),
+        page.locator("aurotrone-modal-dialog").filter({ has: page.locator("." + contentClass) }),
       );
       await page.getByRole("button", { name: "Render confirmation", exact: true }).click();
       const confirmation = await ready;
@@ -102,12 +102,12 @@ suite.define(() => {
     async ({ mode, stale }) => {
       await suite.withPage({}, async ({ page }) => {
         await page.setContent(
-          '<o-chat-pane class="chat-pane-cache__pane--active"></o-chat-pane>' +
+          '<aurotrone-chat-pane class="chat-pane-cache__pane--active"></aurotrone-chat-pane>' +
             '<button id="publish">Render panel controls</button>',
         );
         await page.evaluate(
           ({ presentation, previous }) => {
-            const pane = document.querySelector("o-chat-pane")!;
+            const pane = document.querySelector("aurotrone-chat-pane")!;
             const renderControls = (mobile: boolean) => {
               pane.innerHTML = mobile
                 ? '<div class="agent-chat__header--mobile"><button aria-expanded="false">Panels</button>' +
@@ -133,7 +133,7 @@ suite.define(() => {
           },
           { presentation: mode, previous: stale },
         );
-        const pane = page.locator("o-chat-pane");
+        const pane = page.locator("aurotrone-chat-pane");
         const target =
           mode === "mobile"
             ? pane.locator(".agent-chat__header--mobile")
@@ -179,7 +179,7 @@ suite.define(() => {
           expect(await row.count()).toBe(0);
         }
         expect(navigated).toBe(false);
-        expect(await page.evaluate(() => window.oControlUi?.snapshot().rosterReady)).toBe(
+        expect(await page.evaluate(() => window.aurotroneControlUi?.snapshot().rosterReady)).toBe(
           false,
         );
         await gateway.resolveDeferred("sessions.list");
@@ -188,11 +188,11 @@ suite.define(() => {
         await expect
           .poll(() =>
             page.evaluate(() => {
-              const snapshot = window.oControlUi?.snapshot();
+              const snapshot = window.aurotroneControlUi?.snapshot();
               return {
                 ...snapshot,
                 published:
-                  document.querySelector("o-app")?.getAttribute("data-o-ready") ===
+                  document.querySelector("aurotrone-app")?.getAttribute("data-aurotrone-ready") ===
                   String(snapshot?.generation),
               };
             }),
@@ -237,7 +237,7 @@ suite.define(() => {
       await navigateToControlUiSession(page, key);
       await page.getByText("Navigated after reloading.", { exact: true }).waitFor();
       expect(requests).toHaveLength(1);
-      expect(await page.evaluate(() => window.oControlUi?.snapshot().sessionKey)).toBe(key);
+      expect(await page.evaluate(() => window.aurotroneControlUi?.snapshot().sessionKey)).toBe(key);
     });
   });
 
@@ -260,7 +260,7 @@ suite.define(() => {
         await page.locator(`[data-session-key="${key}"] .sidebar-recent-session__link`).click();
         await page.getByText("Ready before diagnostics.", { exact: true }).waitFor();
         await openChatSidePanelType(page, "Terminal");
-        const terminal = page.locator("o-terminal-panel");
+        const terminal = page.locator("aurotrone-terminal-panel");
         await terminal.locator(".tp-host canvas").waitFor();
         if (offline) {
           await gateway.setOnline(false);
@@ -275,7 +275,7 @@ suite.define(() => {
           await navigateToControlUiSession(page, key);
         }
         await expect
-          .poll(() => page.evaluate(() => window.oControlUi?.snapshot()), { timeout })
+          .poll(() => page.evaluate(() => window.aurotroneControlUi?.snapshot()), { timeout })
           .toMatchObject({
             ready: true,
             booted: true,

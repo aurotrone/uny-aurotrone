@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fixtureReceiptWorkerClientSource } from "../../../test/helpers/fixture-receipts.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { loadPluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.js";
 import { saveAuthProfileStore } from "../auth-profiles/store-runtime.js";
 import { apiKey, authStore } from "../model-catalog-fixtures.test-support.js";
@@ -42,7 +42,7 @@ export function createCatalogFleetFixture(
     const individual = options.publication === "individual";
     if (stableCatalog) {
       writeFixtureFiles(path.join(root, "plugin"), {
-        "o.plugin.json": {
+        "aurotrone.plugin.json": {
           id: PROVIDER_ID,
           providers: [PROVIDER_ID],
           configSchema: { type: "object", additionalProperties: false },
@@ -96,7 +96,7 @@ module.exports = { id: ${JSON.stringify(PROVIDER_ID)}, register(api) {
         ...(stableCatalog ? { defaults: { ...fixture.config.agents.defaults, models: {} } } : {}),
         entries,
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     onBeforePublication?.(fixture);
     const snapshots: PreparedModelRuntimeSnapshot[] = [];
     if (!individual) {

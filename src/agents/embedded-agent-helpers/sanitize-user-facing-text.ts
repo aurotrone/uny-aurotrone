@@ -297,7 +297,7 @@ const RUNTIME_CONTEXT_STREAM_DELIMITERS_LOWER = RUNTIME_CONTEXT_STREAM_DELIMITER
   token.toLowerCase(),
 );
 const RUNTIME_CONTEXT_STREAM_CARRIER =
-  /o\s+runtime\s+(?:context|event)\b|this\s+context\s+is\s+runtime-generated\b/u;
+  /aurotrone\s+runtime\s+(?:context|event)\b|this\s+context\s+is\s+runtime-generated\b/u;
 const RUNTIME_CONTEXT_STREAM_SCAN_LENGTH = 64;
 
 function isWhitespaceOnly(value: string): boolean {

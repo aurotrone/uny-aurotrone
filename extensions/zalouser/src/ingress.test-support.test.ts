@@ -1,20 +1,20 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { openOAgentDatabase } from "o/plugin-sdk/sqlite-runtime-testing";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+import { openAurotroneAgentDatabase } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import { describe, expect, it } from "vitest";
 import { withZalouserIngressTestQueue } from "./ingress.test-support.js";
 
 describe("withZalouserIngressTestQueue", () => {
   it("does not write through the parent state environment during teardown", async () => {
     const parentDir = await fs.realpath(
-      await fs.mkdtemp(path.join(resolvePreferredOTmpDir(), "o-zalouser-parent-")),
+      await fs.mkdtemp(path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-zalouser-parent-")),
     );
     const previousStateDir = process.env.AUROTRONE_STATE_DIR;
     process.env.AUROTRONE_STATE_DIR = parentDir;
     try {
       await withZalouserIngressTestQueue(async () => {
-        openOAgentDatabase({ agentId: "main" });
+        openAurotroneAgentDatabase({ agentId: "main" });
       });
       expect(await fs.readdir(parentDir)).toEqual([]);
     } finally {

@@ -1,6 +1,6 @@
 import type { ServerResponse } from "node:http";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, expect, it } from "vitest";
 import {
   createQaBusState,
@@ -200,7 +200,7 @@ function writeToolCall(
   ]);
 }
 
-function withModels(config: OConfig): OConfig {
+function withModels(config: AurotroneConfig): AurotroneConfig {
   return {
     ...config,
     logging: { ...config.logging, level: "debug" },

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import type { GatewayRequestHandlerOptions } from "o/plugin-sdk/gateway-runtime";
-import type { OConfig, OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { AurotroneConfig, AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { describe, expect, it, vi } from "vitest";
 import type { PluginRuntime } from "../api.js";
 import plugin from "../index.js";
@@ -21,7 +21,7 @@ import { VisitorWelcome } from "./welcome.js";
 const EMAIL = "sam@example.com";
 const JOSH = { profileId: "profile-josh", label: "Josh" };
 const SAM = { profileId: "profile-sam", displayName: "Sam Rivera" };
-const gatewayConfig: OConfig = {
+const gatewayConfig: AurotroneConfig = {
   agents: { entries: { main: { name: "Roboauro" }, ops: {} } },
   gateway: { roles: { default: "guest", definitions: { guest: guestRole, staff: staffRole } } },
 };
@@ -56,7 +56,7 @@ const readyResult = (sessionKey: unknown) => ({
   created: true,
 });
 
-async function welcomeHarness(grants: VisitorGrant[], config: OConfig = gatewayConfig) {
+async function welcomeHarness(grants: VisitorGrant[], config: AurotroneConfig = gatewayConfig) {
   const fixture = visitorFixture({ grants, gatewayConfig: config, emails: [EMAIL] });
   await fixture.service.initialize();
   const sessions = new Map<string, Record<string, unknown>>();
@@ -96,7 +96,7 @@ describe("visitor-access.welcome.ensure", () => {
   useVisitorFixtures();
 
   it("registers the pull method for the restricted guest role", async () => {
-    const methods = new Map<string, Parameters<OPluginApi["registerGatewayMethod"]>>();
+    const methods = new Map<string, Parameters<AurotronePluginApi["registerGatewayMethod"]>>();
     const { fixture } = await welcomeHarness([]);
     const api = createTestPluginApi({
       id: "visitor-access",
@@ -398,7 +398,7 @@ describe("visitor-access.welcome.ensure", () => {
     const signInUrl = "https://team.example.com";
     const invitationText = (expiry: string) =>
       [
-        "Josh invited you to O.",
+        "Josh invited you to Aurotrone.",
         `Sign in at ${signInUrl} with the email ${EMAIL}.`,
         `Your access expires on ${expiry}.`,
         "",
@@ -441,7 +441,7 @@ describe("visitor-access.welcome.ensure", () => {
     expect(invited.details).toMatchObject({
       noteStored: false,
       invitationText: [
-        "You're invited to O.",
+        "You're invited to Aurotrone.",
         "Ask the person who invited you for the Aurotrone sign-in address, then sign in with your GitHub account @octocat.",
         "Your access does not expire.",
       ].join("\n"),

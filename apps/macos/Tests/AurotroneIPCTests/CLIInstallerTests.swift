@@ -101,12 +101,12 @@ struct CLIInstallerTests {
             let prefix = CLIInstaller.installPrefix(homeDirectory: home, profile: profile)
             #expect(prefix == expectedPrefix)
             #expect(CLIInstaller.managedExecutableLocation(homeDirectory: home, profile: profile) ==
-                "\(expectedPrefix)/bin/o")
+                "\(expectedPrefix)/bin/aurotrone")
 
             let command = CLIInstaller.installScriptCommand(
                 target: .exact("2026.7.3"),
                 prefix: prefix,
-                scriptPath: "/Applications/O.app/Contents/Resources/install-cli.sh")
+                scriptPath: "/Applications/Aurotrone.app/Contents/Resources/install-cli.sh")
             let prefixIndex = command.firstIndex(of: "--prefix")
             #expect(prefixIndex.map { command[$0 + 1] } == expectedPrefix)
         }
@@ -115,7 +115,7 @@ struct CLIInstallerTests {
     @Test func `installed location finds executable`() throws {
         let fm = FileManager()
         let root = fm.temporaryDirectory.appendingPathComponent(
-            "o-cli-installer-\(UUID().uuidString)")
+            "aurotrone-cli-installer-\(UUID().uuidString)")
         defer { try? fm.removeItem(at: root) }
 
         let binDir = root.appendingPathComponent("bin")
@@ -143,12 +143,12 @@ struct CLIInstallerTests {
         let command = CLIInstaller.installScriptCommand(
             target: .exact("2026.7.3-beta.1"),
             prefix: "/Users/Test User/.aurotrone",
-            scriptPath: "/Applications/O.app/Contents/Resources/install-cli.sh",
+            scriptPath: "/Applications/Aurotrone.app/Contents/Resources/install-cli.sh",
             compatibleWith: "2026.7.4")
 
         #expect(command == [
             "/bin/bash",
-            "/Applications/O.app/Contents/Resources/install-cli.sh",
+            "/Applications/Aurotrone.app/Contents/Resources/install-cli.sh",
             "--json",
             "--no-onboard",
             "--prefix",
@@ -164,7 +164,7 @@ struct CLIInstallerTests {
         let command = CLIInstaller.installScriptCommand(
             target: .channel(.stable),
             prefix: "/Users/Test User/.aurotrone",
-            scriptPath: "/Applications/O.app/Contents/Resources/install-cli.sh",
+            scriptPath: "/Applications/Aurotrone.app/Contents/Resources/install-cli.sh",
             compatibleWith: "2026.7.3-beta.8")
 
         #expect(command.suffix(3) == [
@@ -178,7 +178,7 @@ struct CLIInstallerTests {
         let command = CLIInstaller.installScriptCommand(
             target: .channel(.dev),
             prefix: "/Users/Test User/.aurotrone",
-            scriptPath: "/Applications/O.app/Contents/Resources/install-cli.sh",
+            scriptPath: "/Applications/Aurotrone.app/Contents/Resources/install-cli.sh",
             compatibleWith: "2026.7.3")
 
         #expect(command.suffix(5) == [
@@ -186,7 +186,7 @@ struct CLIInstallerTests {
             "--install-method",
             "git",
             "--git-dir",
-            "/Users/Test User/.aurotrone/dev/o",
+            "/Users/Test User/.aurotrone/dev/aurotrone",
         ])
     }
 
@@ -248,11 +248,11 @@ struct CLIInstallerTests {
 
     @Test func `managed update uses the canonical updater without accepting downgrades`() {
         let command = CLIInstaller.managedUpdateCommand(
-            executable: "/Users/Test User/.aurotrone/bin/o",
+            executable: "/Users/Test User/.aurotrone/bin/aurotrone",
             targetVersion: "2026.7.4")
 
         #expect(command == [
-            "/Users/Test User/.aurotrone/bin/o",
+            "/Users/Test User/.aurotrone/bin/aurotrone",
             "update",
             "--tag",
             "2026.7.4",
@@ -263,18 +263,18 @@ struct CLIInstallerTests {
         #expect(!command.contains("--yes"))
 
         let withoutRestart = CLIInstaller.managedUpdateCommand(
-            executable: "/Users/Test User/.aurotrone/bin/o",
+            executable: "/Users/Test User/.aurotrone/bin/aurotrone",
             targetVersion: "2026.7.4",
             restartGateway: false)
         #expect(withoutRestart == command + ["--no-restart"])
 
         let repair = CLIInstaller.managedUpdateCommand(
-            executable: "/Users/Test User/.aurotrone/bin/o",
+            executable: "/Users/Test User/.aurotrone/bin/aurotrone",
             targetVersion: "2026.7.4",
             restartGateway: false,
             repair: true)
         #expect(repair == [
-            "/Users/Test User/.aurotrone/bin/o",
+            "/Users/Test User/.aurotrone/bin/aurotrone",
             "update",
             "repair",
             "--json",
@@ -286,18 +286,18 @@ struct CLIInstallerTests {
 
         let profile = AppProfile(environment: ["AUROTRONE_PROFILE": "work"])
         #expect(CLIInstaller.managedUpdateCommand(
-            executable: "/opt/o",
+            executable: "/opt/aurotrone",
             targetVersion: "2026.7.4",
             profile: profile) == [
-            "/opt/o", "--profile", "work", "update", "--tag", "2026.7.4",
+            "/opt/aurotrone", "--profile", "work", "update", "--tag", "2026.7.4",
             "--json", "--timeout", "900",
         ])
         #expect(CLIInstaller.managedUpdateCommand(
-            executable: "/opt/o",
+            executable: "/opt/aurotrone",
             targetVersion: "2026.7.4",
             repair: true,
             profile: profile) == [
-            "/opt/o", "--profile", "work", "update", "repair", "--json",
+            "/opt/aurotrone", "--profile", "work", "update", "repair", "--json",
             "--timeout", "900", "--yes",
         ])
     }
@@ -305,7 +305,7 @@ struct CLIInstallerTests {
     @Test(arguments: [false, true])
     func `stale managed update preserves a runtime advanced by the CLI`(advancesDuringDispatch: Bool) async throws {
         let root = FileManager().temporaryDirectory.appendingPathComponent(
-            "o-update-ahead-\(UUID().uuidString)").resolvingSymlinksInPath()
+            "aurotrone-update-ahead-\(UUID().uuidString)").resolvingSymlinksInPath()
         defer { try? FileManager().removeItem(at: root) }
         try FileManager().createDirectory(at: root, withIntermediateDirectories: true)
         let executable = URL(fileURLWithPath: CLIInstaller.managedExecutableLocation(homeDirectory: root))
@@ -335,7 +335,7 @@ struct CLIInstallerTests {
             env: ["AUROTRONE_STATE_DIR": root.path, "AUROTRONE_CONFIG_PATH": config.path],
             defaults: [
                 cliInstallPolicyKey: "exact",
-                cliValidatedExecutableKey: root.appendingPathComponent("external/o").path,
+                cliValidatedExecutableKey: root.appendingPathComponent("external/aurotrone").path,
                 cliValidatedVersionKey: "2026.9.8",
             ]) {
                 let absent = root.appendingPathComponent("absent-service")
@@ -401,7 +401,7 @@ struct CLIInstallerTests {
         payload: String, exitCode: Int, completes: Bool) async throws
     {
         let root = temporaryDirectoryForTests().appendingPathComponent(
-            "o-repair-completion-\(UUID().uuidString)")
+            "aurotrone-repair-completion-\(UUID().uuidString)")
         defer { try? FileManager().removeItem(at: root) }
         try FileManager().createDirectory(at: root, withIntermediateDirectories: true)
         let executable = root.appendingPathComponent("aurotrone")
@@ -512,7 +512,7 @@ struct CLIInstallerTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let notificationCount = OSAllocatedUnfairLock(initialState: 0)
-        let initialLocation = "/Users/test/.local/bin/o"
+        let initialLocation = "/Users/test/.local/bin/aurotrone"
         defaults.set(initialLocation, forKey: cliValidatedExecutableKey)
         defaults.set("2026.8.1", forKey: cliValidatedVersionKey)
         let observer = NotificationCenter.default.addObserver(
@@ -530,7 +530,7 @@ struct CLIInstallerTests {
 
         #expect(notificationCount.withLock { $0 } == 0)
 
-        let updatedLocation = "/opt/homebrew/bin/o"
+        let updatedLocation = "/opt/homebrew/bin/aurotrone"
         CLIInstaller.rememberValidated(
             .ready(location: updatedLocation, version: "2026.8.1"),
             defaults: defaults)
@@ -548,7 +548,7 @@ struct CLIInstallerTests {
     }
 
     @Test func `managed setup requires a parseable compatible version`() {
-        let location = "/Users/test/.aurotrone/bin/o"
+        let location = "/Users/test/.aurotrone/bin/aurotrone"
 
         #expect(CLIInstaller.classifyVersion(
             location: location,
@@ -618,7 +618,7 @@ struct CLIInstallerTests {
 
     @Test func `compatible external CLI satisfies setup`() async throws {
         let root = FileManager().temporaryDirectory.appendingPathComponent(
-            "o-compatible-cli-\(UUID().uuidString)")
+            "aurotrone-compatible-cli-\(UUID().uuidString)")
         defer { try? FileManager().removeItem(at: root) }
         try FileManager().createDirectory(at: root, withIntermediateDirectories: true)
         let executable = root.appendingPathComponent("aurotrone")
@@ -645,7 +645,7 @@ struct CLIInstallerTests {
         exitCode: Int) async throws
     {
         let root = FileManager().temporaryDirectory.appendingPathComponent(
-            "o-old-node-cli-\(UUID().uuidString)")
+            "aurotrone-old-node-cli-\(UUID().uuidString)")
         defer { try? FileManager().removeItem(at: root) }
         try FileManager().createDirectory(at: root, withIntermediateDirectories: true)
         let executable = root.appendingPathComponent("aurotrone")
@@ -667,7 +667,7 @@ struct CLIInstallerTests {
     }
 
     @Test func `CLI probe preserves environment and resolves shebang tools beside executable`() {
-        let location = "/custom/bin/o"
+        let location = "/custom/bin/aurotrone"
         let environment = CLIInstaller.probeEnvironment(
             location: location,
             processEnvironment: ["HOME": "/Users/test", "PATH": "/usr/bin"],
@@ -678,7 +678,7 @@ struct CLIInstallerTests {
     }
 
     @Test func `managed CLI probe prefers its private runtime`() {
-        let executable = "/Users/test/.aurotrone/bin/o"
+        let executable = "/Users/test/.aurotrone/bin/aurotrone"
         let environment = CLIInstaller.probeEnvironment(
             location: executable,
             processEnvironment: [:],

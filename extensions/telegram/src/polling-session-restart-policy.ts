@@ -1,4 +1,4 @@
-import { computeBackoff } from "o/plugin-sdk/runtime-env";
+import { computeBackoff } from "aurotrone/plugin-sdk/runtime-env";
 
 const TELEGRAM_POLL_RESTART_POLICY = {
   initialMs: 30_000,

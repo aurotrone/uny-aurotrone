@@ -1,9 +1,9 @@
 import {
   startMeetingRealtimeEngine,
   type MeetingRealtimeAudioTransport,
-} from "o/plugin-sdk/meeting-runtime";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { readPcm16AudioStats } from "o/plugin-sdk/realtime-voice";
+} from "aurotrone/plugin-sdk/meeting-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { readPcm16AudioStats } from "aurotrone/plugin-sdk/realtime-voice";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { buildOpenAIRealtimeVoiceProvider } from "./realtime-voice-provider.js";
 import { buildOpenAISpeechProvider } from "./speech-provider.js";

@@ -13,7 +13,7 @@ import {
 } from "../../agents/workspace-access.js";
 import { listReservedChatSlashCommandNames } from "../../auto-reply/commands-registry.data.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { logVerbose } from "../../globals.js";
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
@@ -36,7 +36,7 @@ export {
 
 type WorkspaceSkillCommandParams = {
   workspaceDir: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   skillFilter?: string[];
   sessionEntry?: ExecSessionDefaults &
@@ -182,7 +182,7 @@ function mergeSkillCommandCatalogs(
 }
 
 type AgentSkillCommandParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentIds?: string[];
   collectReservedNames?: Set<string>;
   sessionEntry?: WorkspaceSkillCommandParams["sessionEntry"];

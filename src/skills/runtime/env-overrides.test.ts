@@ -123,7 +123,7 @@ it("rejects malformed skill env names before publishing the overlay", () => {
 });
 
 it("preserves the first acquired skill value and host precedence for Windows case aliases", () => {
-  const lowerKey = "o_win_alias_fixture";
+  const lowerKey = "aurotrone_win_alias_fixture";
   const upperKey = "AUROTRONE_WIN_ALIAS_FIXTURE";
   const originalDescriptor = Object.getOwnPropertyDescriptor(process, "platform");
   Object.defineProperty(process, "platform", { value: "win32", configurable: true });
@@ -180,7 +180,7 @@ it("preserves the first acquired skill value and host precedence for Windows cas
 
 it("uses Windows case equivalence when admitting declared skill secrets", () => {
   const upperSecretKey = "AUROTRONE_WIN_SERVICE_API_KEY";
-  const lowerSecretKey = "o_win_service_api_key";
+  const lowerSecretKey = "aurotrone_win_service_api_key";
   const originalDescriptor = Object.getOwnPropertyDescriptor(process, "platform");
   Object.defineProperty(process, "platform", { value: "win32", configurable: true });
   try {

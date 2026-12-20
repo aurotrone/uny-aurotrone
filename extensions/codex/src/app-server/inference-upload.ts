@@ -1,5 +1,5 @@
 import { getDefaultHighWaterMark } from "node:stream";
-import { createPermitPool } from "o/plugin-sdk/concurrency-runtime";
+import { createPermitPool } from "aurotrone/plugin-sdk/concurrency-runtime";
 
 export const MAX_BODY_BYTES = 32 * 1024 * 1024;
 export const CODEX_INFERENCE_REQUEST_TOO_LARGE = `Request exceeds the maximum size accepted by the Codex inference relay (${MAX_BODY_BYTES} bytes).`;

@@ -4,7 +4,7 @@ import { Socket } from "node:net";
 import path from "node:path";
 import { PassThrough, Readable } from "node:stream";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { runNativeHookRelayCliFromArgvForTest } from "../../cli/native-hook-relay-cli.test-support.js";
 import type { SessionEntry } from "../../config/sessions.js";
@@ -22,7 +22,7 @@ import { patchPluginSessionExtension } from "../../plugins/host-hook-state.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { splitShellArgs } from "../../utils/shell-argv.js";
 import {
@@ -51,7 +51,7 @@ import {
   registerOwnedTestNativeHookRelay as registerOwnedRelay,
 } from "./native-hook-relay.test-support.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-native-relay-policy-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-native-relay-policy-");
 
 const NATIVE_HOOK_RELAY_EXEC_PREFIX = process.platform === "win32" ? "" : "exec ";
 
@@ -219,7 +219,7 @@ function uniqueNativeHookRelayIdForTests(prefix: string): string {
 }
 
 function nativeHookRelayStateDbArgForTests(): string {
-  return `--state-db ${resolveOStateSqlitePath()}`;
+  return `--state-db ${resolveAurotroneStateSqlitePath()}`;
 }
 
 function openDeferredNativeHookRelayBridgeRequest(
@@ -300,7 +300,7 @@ function getNativeHookRelaySharedStateForTests(): NativeHookRelaySharedStateForT
     globalThis as typeof globalThis & {
       [key: symbol]: NativeHookRelaySharedStateForTests | undefined;
     }
-  )[Symbol.for("o.nativeHookRelay.state")];
+  )[Symbol.for("aurotrone.nativeHookRelay.state")];
   if (!state) {
     throw new Error("Expected native hook relay shared state to be initialized");
   }
@@ -320,7 +320,7 @@ describe("native hook relay registry", () => {
       allowedEvents: ["pre_tool_use"],
       ttlMs: 10_000,
       command: {
-        executable: "/opt/Open Auro/o.mjs",
+        executable: "/opt/Open Auro/aurotrone.mjs",
         nodeExecutable: "/usr/local/bin/node",
         timeoutMs: 1234,
       },
@@ -339,15 +339,15 @@ describe("native hook relay registry", () => {
       },
     );
     expect(relay.commandForEvent("pre_tool_use")).toBe(
-      `${NATIVE_HOOK_RELAY_EXEC_PREFIX}/usr/local/bin/node '/opt/Open Auro/o.mjs' hooks relay --provider codex --relay-id ` +
+      `${NATIVE_HOOK_RELAY_EXEC_PREFIX}/usr/local/bin/node '/opt/Open Auro/aurotrone.mjs' hooks relay --provider codex --relay-id ` +
         `${relay.relayId} ${nativeHookRelayStateDbArgForTests()} --generation ${relay.generation} --event pre_tool_use --timeout 1234`,
     );
     expect(relay.commandForEvent("pre_tool_use", { timeoutMs: 900 })).toBe(
-      `${NATIVE_HOOK_RELAY_EXEC_PREFIX}/usr/local/bin/node '/opt/Open Auro/o.mjs' hooks relay --provider codex --relay-id ` +
+      `${NATIVE_HOOK_RELAY_EXEC_PREFIX}/usr/local/bin/node '/opt/Open Auro/aurotrone.mjs' hooks relay --provider codex --relay-id ` +
         `${relay.relayId} ${nativeHookRelayStateDbArgForTests()} --generation ${relay.generation} --event pre_tool_use --timeout 900`,
     );
     expect(relay.commandForEvent("pre_tool_use", { timeoutMs: 2_000 })).toBe(
-      `${NATIVE_HOOK_RELAY_EXEC_PREFIX}/usr/local/bin/node '/opt/Open Auro/o.mjs' hooks relay --provider codex --relay-id ` +
+      `${NATIVE_HOOK_RELAY_EXEC_PREFIX}/usr/local/bin/node '/opt/Open Auro/aurotrone.mjs' hooks relay --provider codex --relay-id ` +
         `${relay.relayId} ${nativeHookRelayStateDbArgForTests()} --generation ${relay.generation} --event pre_tool_use --timeout 1234`,
     );
   });
@@ -386,7 +386,7 @@ describe("native hook relay registry", () => {
     });
     const invocation = invokeRelay(relay.relayId, "pre_tool_use", {
       hook_event_name: "PreToolUse",
-      o_approval_mode: "report",
+      aurotrone_approval_mode: "report",
       cwd: "/repo",
       tool_name: "Bash",
       tool_use_id: "native-close-1",
@@ -432,7 +432,7 @@ describe("native hook relay registry", () => {
     });
     const invocation = invokeRelay(relay.relayId, "pre_tool_use", {
       hook_event_name: "PreToolUse",
-      o_approval_mode: "report",
+      aurotrone_approval_mode: "report",
       tool_name: "Bash",
       tool_input: { command: "git status" },
     });
@@ -1720,7 +1720,7 @@ describe("native hook relay registry", () => {
       const relay = registerAgentRelay();
       const response = await invokeRelay(relay.relayId, "pre_tool_use", {
         hook_event_name: "PreToolUse",
-        o_approval_mode: "report",
+        aurotrone_approval_mode: "report",
         cwd: "/repo",
         tool_name: "Bash",
         tool_use_id: "native-policy-rewrite",
@@ -1775,7 +1775,7 @@ describe("native hook relay registry", () => {
         tool_name: toolName,
         tool_use_id: "native-valid-rewrite",
         tool_input: toolInput,
-        o_inexact_number_paths: "[]",
+        aurotrone_inexact_number_paths: "[]",
       });
       expect(JSON.parse(response.stdout)).toEqual({
         hookSpecificOutput: {
@@ -1906,7 +1906,7 @@ describe("native hook relay registry", () => {
       tool_name: "mcp__notes__search",
       tool_use_id: "native-malformed-paths",
       tool_input: { query: "old" },
-      o_inexact_number_paths: paths,
+      aurotrone_inexact_number_paths: paths,
     });
     expect(JSON.parse(response.stdout).hookSpecificOutput.permissionDecision).toBe("deny");
   });
@@ -1989,7 +1989,7 @@ describe("native hook relay registry", () => {
     const toolUseId = "native-deferred-rewrite";
     await invokeRelay(relay.relayId, "pre_tool_use", {
       hook_event_name: "PreToolUse",
-      o_approval_mode: "report",
+      aurotrone_approval_mode: "report",
       cwd: "/repo",
       tool_name: "Bash",
       tool_use_id: toolUseId,
@@ -2019,7 +2019,7 @@ describe("native hook relay registry", () => {
     const toolUseId = "native-deferred-rewrite";
     await invokeRelay(relay.relayId, "pre_tool_use", {
       hook_event_name: "PreToolUse",
-      o_approval_mode: "report",
+      aurotrone_approval_mode: "report",
       cwd: "/repo",
       tool_name: "Bash",
       tool_use_id: toolUseId,
@@ -2099,7 +2099,7 @@ describe("native hook relay registry", () => {
       tool_name: toolName,
       tool_use_id: "native-invalid-rewrite",
       tool_input: toolInput,
-      ...(exactNumbers ? { o_inexact_number_paths: "[]" } : {}),
+      ...(exactNumbers ? { aurotrone_inexact_number_paths: "[]" } : {}),
     });
     expect(JSON.parse(response.stdout)).toEqual({
       hookSpecificOutput: {
@@ -2133,7 +2133,7 @@ describe("native hook relay registry", () => {
       const toolUseId = "native-approval-report";
       await invokeRelay(relay.relayId, "pre_tool_use", {
         hook_event_name: "PreToolUse",
-        o_approval_mode: "report",
+        aurotrone_approval_mode: "report",
         cwd: "/repo",
         tool_name: "Bash",
         tool_use_id: toolUseId,
@@ -2264,7 +2264,7 @@ describe("native hook relay registry", () => {
       createMockPluginRegistry([{ hookName: "before_tool_call", handler: beforeToolCall }]),
     );
     const relay = registerAgentRelay();
-    const cwd = path.join("/tmp", "o-native-hook-cwd");
+    const cwd = path.join("/tmp", "aurotrone-native-hook-cwd");
     const patch = ["*** Begin Patch", "*** Add File: src/new.ts", "+x", "*** End Patch"].join("\n");
 
     const response = await invokeRelay(relay.relayId, "pre_tool_use", {
@@ -2549,7 +2549,7 @@ describe("native hook relay registry", () => {
       hook_event_name: "PermissionRequest",
       tool_name: "Bash",
       tool_use_id: "reused-call-id",
-      tool_input: { command: "rm -rf /tmp/o-important-state" },
+      tool_input: { command: "rm -rf /tmp/aurotrone-important-state" },
     });
 
     await vi.waitFor(() => expect(approvalRequester).toHaveBeenCalledTimes(2));

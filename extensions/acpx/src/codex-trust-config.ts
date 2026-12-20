@@ -1,5 +1,5 @@
 import path from "node:path";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { parse, stringify, type TomlTable } from "smol-toml";
 
 const INHERITED_TOP_LEVEL_CODEX_CONFIG_KEYS = new Set([

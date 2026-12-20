@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { readWorkspaceStateSnapshot } from "../agents/workspace-state-store.js";
 import { runCommandWithRuntime } from "../cli/cli-utils.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveGatewayStateOwnerPath } from "../infra/gateway-state-owner.js";
 import { migrateLegacyMediaPersistence } from "../infra/state-migrations.media-persistence.js";
 import {
@@ -13,16 +13,16 @@ import {
 } from "../infra/state-migrations.workspace-setup.js";
 import { buildUpdateDoctorEnv } from "../infra/update-runner-doctor.js";
 import {
-  claimOAgentDatabaseLease,
-  releaseOAgentDatabaseLease,
-} from "../state/o-agent-db-lease.js";
+  claimAurotroneAgentDatabaseLease,
+  releaseAurotroneAgentDatabaseLease,
+} from "../state/aurotrone-agent-db-lease.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
   AUROTRONE_AGENT_SCHEMA_VERSION as SCHEMA_VERSION,
-} from "../state/o-agent-db.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+} from "../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { useDoctorHealthFixture } from "./doctor-health.fixture.test-support.js";
 import { runDoctorHealthFlow } from "./doctor-health.js";
 import * as support from "./doctor-health.test-support.js";
@@ -60,19 +60,19 @@ it.each(["unresolved-unknown", "windows-queued", "windows-startup-unknown", "spl
     await support.withDoctorState(async (state) => {
       const resultPath = state.path("doctor-result.json");
       vi.stubEnv("AUROTRONE_UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH", split ? undefined : resultPath);
-      const cfg: OConfig = split
+      const cfg: AurotroneConfig = split
         ? {}
         : {
             agents: { ownership: "explicit", entries: { main: { workspace: state.workspaceDir } } },
           };
       await state.writeConfig(cfg);
       fs.mkdirSync(state.workspaceDir, { recursive: true });
-      const sourcePath = path.join(state.workspaceDir, "o-workspace-state.json");
+      const sourcePath = path.join(state.workspaceDir, "aurotrone-workspace-state.json");
       const completedAt = "2026-07-15T00:00:00.000Z";
       fs.writeFileSync(sourcePath, JSON.stringify({ version: 1, setupCompletedAt: completedAt }));
       const persistedPaths = [sourcePath, state.configPath];
       const before = persistedPaths.map((file) => fs.readFileSync(file));
-      const databasePath = resolveOStateSqlitePath(state.env);
+      const databasePath = resolveAurotroneStateSqlitePath(state.env);
       const ownerPath = resolveGatewayStateOwnerPath(databasePath);
       const serviceRoot = state.path("service-install");
       const activeRoot = split ? state.path("cli-install") : process.cwd();
@@ -90,7 +90,7 @@ it.each(["unresolved-unknown", "windows-queued", "windows-startup-unknown", "spl
           ...(windows ? { sourcePath: state.path("foreign-state", "gateway.cmd") } : {}),
           programArguments: [
             split ? state.path("runtime", "bun") : process.execPath,
-            windows || split ? path.join(serviceRoot, "o.mjs") : "operator-wrapper",
+            windows || split ? path.join(serviceRoot, "aurotrone.mjs") : "operator-wrapper",
             "gateway",
           ],
           environment: {
@@ -181,11 +181,11 @@ it("refuses blocked required migration, then completes after the writer releases
     const { env } = state;
     const initial = openHistoricalAgentDatabase({ agentId: "main", env });
     initial.db.close();
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     const before = fs.readFileSync(initial.path);
-    const leaseId = claimOAgentDatabaseLease({ agentId: "main", path: initial.path, env });
+    const leaseId = claimAurotroneAgentDatabaseLease({ agentId: "main", path: initial.path, env });
     const maintenanceOutcome = support.seedMaintenanceStartupFailure(() =>
-      openOStateDatabase({ env }),
+      openAurotroneStateDatabase({ env }),
     );
     const runtime = support.createDoctorRuntime();
     mocks.runContributions.mockImplementation(async () => {
@@ -207,18 +207,18 @@ it("refuses blocked required migration, then completes after the writer releases
       ).toEqual([{ check: "doctor", code: "agent-database-lease-active", message: leaseRefusal }]);
       expect(mocks.outro).not.toHaveBeenCalledWith("Doctor complete.");
       expect(fs.readFileSync(initial.path)).toEqual(before);
-      const { db } = openOStateDatabase({ env });
+      const { db } = openAurotroneStateDatabase({ env });
       expect(
         db.prepare("SELECT lease_id FROM agent_database_leases WHERE lease_id = ?").get(leaseId),
       ).toEqual({ lease_id: leaseId });
     } finally {
       vi.unstubAllEnvs();
-      releaseOAgentDatabaseLease(leaseId, { env });
+      releaseAurotroneAgentDatabaseLease(leaseId, { env });
     }
     runtime.exit.mockClear();
     await runDoctorHealthFlow(runtime, options);
     expect(mocks.outro).toHaveBeenCalledWith("Doctor complete.");
-    const { db } = openOAgentDatabase({ agentId: "main", env });
+    const { db } = openAurotroneAgentDatabase({ agentId: "main", env });
     expect(db.prepare("PRAGMA user_version").get()?.user_version).toBe(SCHEMA_VERSION);
     const metadata = db.prepare("SELECT schema_version FROM schema_meta").get();
     expect(metadata?.schema_version).toBe(SCHEMA_VERSION);

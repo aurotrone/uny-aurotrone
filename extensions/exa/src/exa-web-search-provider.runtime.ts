@@ -1,10 +1,10 @@
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
 import {
   ProviderHttpError,
   readProviderResponseErrorText,
   redactProviderResponseErrorText,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import {
   externalContentStamp,
   nativeWebSearchCodecs,
@@ -22,14 +22,14 @@ import {
   type SearchConfigRecord,
   withTrustedWebSearchEndpoint,
   writeCachedSearchPayload,
-} from "o/plugin-sdk/provider-web-search";
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
+} from "aurotrone/plugin-sdk/provider-web-search";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
 import {
   asOptionalRecord,
   isRecord,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const EXA_SEARCH_ENDPOINT = "https://api.exa.ai/search";
 const EXA_SEARCH_TYPES = ["auto", "neural", "fast", "deep", "deep-reasoning", "instant"] as const;
@@ -59,7 +59,7 @@ function invalidBaseUrlPayload() {
   return {
     error: "invalid_base_url",
     message: "plugins.entries.exa.config.webSearch.baseUrl must be a valid http(s) URL.",
-    docs: "https://docs.o.ai/tools/exa-search",
+    docs: "https://docs.aurotrone.ai/tools/exa-search",
   };
 }
 
@@ -67,7 +67,7 @@ function invalidContentsPayload(message: string) {
   return {
     error: "invalid_contents",
     message,
-    docs: "https://docs.o.ai/tools/web",
+    docs: "https://docs.aurotrone.ai/tools/web",
   };
 }
 
@@ -92,7 +92,7 @@ export async function executeExaWebSearchProviderTool(
       error: "missing_exa_api_key",
       message:
         "web_search (exa) needs an Exa API key. Set EXA_API_KEY in the Gateway environment, or configure plugins.entries.exa.config.webSearch.apiKey.",
-      docs: "https://docs.o.ai/tools/web",
+      docs: "https://docs.aurotrone.ai/tools/web",
     };
   }
   let endpoint = EXA_SEARCH_ENDPOINT;
@@ -132,7 +132,7 @@ export async function executeExaWebSearchProviderTool(
     return {
       error: "invalid_freshness",
       message: 'freshness must be one of "day", "week", "month", or "year".',
-      docs: "https://docs.o.ai/tools/web",
+      docs: "https://docs.aurotrone.ai/tools/web",
     };
   }
 
@@ -143,7 +143,7 @@ export async function executeExaWebSearchProviderTool(
       error: "conflicting_time_filters",
       message:
         "freshness cannot be combined with date_after or date_before. Use one time-filter mode.",
-      docs: "https://docs.o.ai/tools/web",
+      docs: "https://docs.aurotrone.ai/tools/web",
     };
   }
   const parsedDateRange = parseIsoDateRange({

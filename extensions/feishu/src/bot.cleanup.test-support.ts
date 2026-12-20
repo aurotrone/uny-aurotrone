@@ -1,10 +1,10 @@
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, afterEach, vi } from "vitest";
 import { feishuGroupNameCache } from "./bot-group-name-state.js";
 
 afterEach(async () => {
   feishuGroupNameCache.clear();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 afterAll(() => {
@@ -12,9 +12,9 @@ afterAll(() => {
   vi.doUnmock("./reasoning-preview.js");
   vi.doUnmock("./send.js");
   vi.doUnmock("./media.js");
-  vi.doUnmock("o/plugin-sdk/media-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/media-runtime");
   vi.doUnmock("./client.js");
   vi.doUnmock("./bot-name.js");
-  vi.doUnmock("o/plugin-sdk/conversation-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/conversation-runtime");
   vi.resetModules();
 });

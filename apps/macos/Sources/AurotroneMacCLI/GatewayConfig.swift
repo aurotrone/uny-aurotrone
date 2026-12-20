@@ -1,5 +1,5 @@
 import Foundation
-import OIPC
+import AurotroneIPC
 
 struct GatewayConfig {
     var mode: String?
@@ -34,21 +34,21 @@ func resolvedCredential(
 
 /// Keep standalone CLI reads and configure-remote writes on the same profile.
 /// An explicit config path wins; otherwise the selected state directory owns aurotrone.json.
-func resolveOConfigURL(
+func resolveAurotroneConfigURL(
     profile: MacControlProfile,
     environment: [String: String],
     homeDirectory: URL) -> URL
 {
-    if let configPath = AurotroneEnvironmentPath("AUROTRONE_CONFIG_PATH", environment: environment) {
+    if let configPath = openAuroEnvironmentPath("AUROTRONE_CONFIG_PATH", environment: environment) {
         return URL(fileURLWithPath: NSString(string: configPath).expandingTildeInPath)
     }
-    let stateDir = AurotroneEnvironmentPath("AUROTRONE_STATE_DIR", environment: environment).map {
+    let stateDir = openAuroEnvironmentPath("AUROTRONE_STATE_DIR", environment: environment).map {
         URL(fileURLWithPath: NSString(string: $0).expandingTildeInPath, isDirectory: true)
     } ?? profile.stateDirectoryURL(homeDirectory: homeDirectory)
     return stateDir.appendingPathComponent("aurotrone.json")
 }
 
-private func AurotroneEnvironmentPath(_ key: String, environment: [String: String]) -> String? {
+private func openAuroEnvironmentPath(_ key: String, environment: [String: String]) -> String? {
     guard let raw = environment[key] else { return nil }
     let value = raw.trimmingCharacters(in: .whitespacesAndNewlines)
     return value.isEmpty ? nil : value

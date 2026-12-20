@@ -7,7 +7,7 @@ import { telegramOutbound, telegramPlugin } from "../extensions/telegram/api.js"
 import { getOrCreateAccountThrottler } from "../extensions/telegram/test-api.js";
 import type { ChannelHeartbeatAdapter } from "../src/channels/plugins/types.adapters.js";
 import { replaceSessionEntry } from "../src/config/sessions/session-accessor.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { createGatewayInstanceRuntime } from "../src/gateway/server-instance-runtime.js";
 import type { GatewayLifecycleRuntime } from "../src/gateway/server-instance-runtime.types.js";
 import { registerGatewayLifecycleRuntime } from "../src/gateway/server-lifecycle-runtime-context.js";
@@ -23,7 +23,7 @@ import {
 } from "../src/plugins/runtime.js";
 import { createDeferredCore } from "../src/shared/deferred.js";
 import { createTestRegistry } from "../src/test-utils/channel-plugins.js";
-import { withOTestState } from "../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
 import { replyJson, startJsonLoopback } from "./telegram-http.test-support.js";
 
 type TelegramApiTransformer = ReturnType<typeof getOrCreateAccountThrottler>["transformer"];
@@ -79,12 +79,12 @@ async function startApi(stateDir: string, kind: "notice" | "typing") {
   });
   const botToken = `123:${kind}-${stateDir.split("/").at(-1)}`;
   getOrCreateAccountThrottler(botToken, createImmediateSerialThrottler);
-  const cfg: OConfig = { channels: { telegram: { botToken, apiRoot } } };
+  const cfg: AurotroneConfig = { channels: { telegram: { botToken, apiRoot } } };
   const texts = () => requests.map((payload) => payload.text ?? "");
   return { cfg, close, blocked, requests, visible, blockerText, release, texts };
 }
 
-function createLifecycle(kind: "notice" | "typing", cfg: OConfig, plugin = telegramPlugin) {
+function createLifecycle(kind: "notice" | "typing", cfg: AurotroneConfig, plugin = telegramPlugin) {
   const deliveryContext = {
     channel: "telegram",
     to: kind === "notice" ? "123" : "-100123",
@@ -127,7 +127,7 @@ function beforeCompletion<T>(signal: Promise<T>, operation: Promise<unknown>, me
 it.each(["allowed", "gateway closed", "policy revoked"] as const)(
   "checks %s after a real serialized account queue wait",
   async (mode) => {
-    await withOTestState({ prefix: "notice-http-" }, async ({ stateDir }) => {
+    await withAurotroneTestState({ prefix: "notice-http-" }, async ({ stateDir }) => {
       const preDispatch = createDeferredCore();
       const noticeText = "Lifecycle notice";
       const api = await startApi(stateDir, "notice");
@@ -208,7 +208,7 @@ it.each([
   "gateway closed",
   "typing disabled",
 ] as const)("checks %s after a real group action queue wait", async (mode) => {
-  await withOTestState({ prefix: "typing-http-" }, async ({ stateDir }) => {
+  await withAurotroneTestState({ prefix: "typing-http-" }, async ({ stateDir }) => {
     const started = createDeferredCore();
     const finished = createDeferredCore();
     const api = await startApi(stateDir, "typing");
@@ -217,7 +217,7 @@ it.each([
       const request = requests.at(index);
       return [request?.action, request?.chat_id, request?.message_thread_id];
     };
-    const cfg: OConfig = { ...api.cfg, agents: { defaults: { timeoutSeconds: 30 } } };
+    const cfg: AurotroneConfig = { ...api.cfg, agents: { defaults: { timeoutSeconds: 30 } } };
     const originalTyping = telegramPlugin.heartbeat?.sendTyping;
     assert(originalTyping, "Missing original Telegram typing hook");
     const guardedTyping = telegramPlugin.heartbeat?.sendTypingGuarded;
@@ -298,7 +298,7 @@ it.each([
 it.each([false, true])(
   "sends nothing more when recovery stops a final (proven unsent: %s)",
   async (provenUnsent) => {
-    await withOTestState({ prefix: "telegram-recovery-notice-" }, async (state) => {
+    await withAurotroneTestState({ prefix: "telegram-recovery-notice-" }, async (state) => {
       const answer = "Completed answer whose delivery cannot be confirmed";
       const visible: string[] = [];
       let answerAttempts = 0;
@@ -328,7 +328,7 @@ it.each([false, true])(
           },
         });
       });
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         channels: {
           telegram: {
             botToken: "123456:restart-notice-fixture",

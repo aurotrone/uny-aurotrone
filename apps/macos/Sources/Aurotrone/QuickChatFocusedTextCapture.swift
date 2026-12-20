@@ -1,7 +1,7 @@
 import AppKit
 @preconcurrency import ApplicationServices
 import Foundation
-import OKit
+import AurotroneKit
 
 struct QuickChatTextContext: Equatable, Sendable {
     let appName: String

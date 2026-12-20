@@ -17,7 +17,7 @@ it.each([
 ])(
   "checks native absence before building: default=$defaultState siblingOverlap=$overlap",
   async ({ defaultState, overlap, refuse }) => {
-    const directory = tempDirs.make("o-fence-native-absence-");
+    const directory = tempDirs.make("aurotrone-fence-native-absence-");
     const checkout = path.join(directory, "checkout");
     const other = path.join(directory, "other");
     const home = path.join(directory, "home");
@@ -28,7 +28,7 @@ it.each([
     }
     const label = "org.example.fence-sibling";
     const plist = path.join(home, "Library", "LaunchAgents", `${label}.plist`);
-    vi.spyOn(inventory, "listManagedOGatewayServices").mockResolvedValue({
+    vi.spyOn(inventory, "listManagedAurotroneGatewayServices").mockResolvedValue({
       services: [
         { platform: "darwin", scope: "user", label, detail: `plist: ${plist}`, sourcePath: plist },
       ],

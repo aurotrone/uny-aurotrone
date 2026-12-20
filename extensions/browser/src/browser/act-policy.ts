@@ -4,8 +4,8 @@ import {
   MAX_TIMER_TIMEOUT_MS,
   parseStrictInteger,
   resolveTimerTimeoutMs,
-} from "o/plugin-sdk/number-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { BROWSER_ACT_KIND_FACTS } from "./act-kinds.js";
 import type { BrowserActRequest } from "./client-actions.types.js";
 import { DEFAULT_BROWSER_ACTION_TIMEOUT_MS } from "./constants.js";

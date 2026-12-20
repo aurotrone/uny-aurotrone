@@ -494,8 +494,8 @@ describe("chat transcript rendering", () => {
   const fallback = (id: string, restored = false) => ({
     role: "assistant",
     content: "",
-    __o: { id },
-    oDeliveryMirror: {
+    __aurotrone: { id },
+    aurotroneDeliveryMirror: {
       kind: "model-fallback",
       runId: id,
       ...(restored ? { phase: "restored" } : {}),
@@ -583,8 +583,8 @@ describe("chat transcript rendering", () => {
         const entry = fallback(id, restore);
         return {
           ...entry,
-          oDeliveryMirror: {
-            ...entry.oDeliveryMirror,
+          aurotroneDeliveryMirror: {
+            ...entry.aurotroneDeliveryMirror,
             runId: "run",
             ...(restore ? { fromModel: model } : { toModel: model }),
           },
@@ -618,7 +618,7 @@ describe("chat transcript rendering", () => {
       {
         role: "user",
         content: "Gateway reconnected",
-        __o: { id: "status" },
+        __aurotrone: { id: "status" },
         provenance: { kind: "internal_system", sourceTool: "restart-sentinel" },
       },
       { id: "saved", role: "assistant", content: "Saved answer" },
@@ -646,8 +646,8 @@ describe("chat transcript rendering", () => {
     renderChatInto(container, { transcript, messages: [question] });
     await waitForElement(container, ".chat-virtual-row");
     const change = fallback("new");
-    change.oDeliveryMirror.fromModel = "a".repeat(400);
-    change.oDeliveryMirror.toModel = "b".repeat(400);
+    change.aurotroneDeliveryMirror.fromModel = "a".repeat(400);
+    change.aurotroneDeliveryMirror.toModel = "b".repeat(400);
     const excerpt = "x".repeat(497) + "end";
     renderChatInto(container, {
       transcript,
@@ -985,7 +985,7 @@ describe("chat loading skeleton", () => {
   it("retires only the exact saved Talk entries, retaining unsaved speech and repeated words", async () => {
     const container = renderChatView({
       realtimeTalkActive: true,
-      messages: [{ role: "user", content: "Repeated words", __o: { id: "voice:call:1" } }],
+      messages: [{ role: "user", content: "Repeated words", __aurotrone: { id: "voice:call:1" } }],
       readRealtimeTalkConversation: () => [
         {
           id: "u1",
@@ -1331,14 +1331,14 @@ describe("chat voice controls", () => {
       onToggleRealtimeTalk,
     });
     try {
-      const host = requireElement(container, "o-microphone-activity", "voice meter");
+      const host = requireElement(container, "aurotrone-microphone-activity", "voice meter");
       const canvas = await waitForSolid(() => requireElement(host, "canvas", "decorative canvas"));
       expect(canvas.hasAttribute("data-ready")).toBe(false);
 
       inputLevel.set(0.8);
       flush();
       await waitForSolid(() => expect(getContext.mock.contexts).toContain(canvas));
-      expect(container.querySelector("o-microphone-activity")).toBe(host);
+      expect(container.querySelector("aurotrone-microphone-activity")).toBe(host);
       expect(host.getAttribute("data-level")).toBe("0.8");
       expect(canvas.hasAttribute("data-ready")).toBe(false);
       expectDefined(
@@ -2030,7 +2030,7 @@ describe("chat attachment picker", () => {
     chat.dispatchEvent(createDragEvent("dragleave"));
     expect(chat.hasAttribute("data-attachment-drop-active")).toBe(false);
 
-    chat.dispatchEvent(createDragEvent("dragenter", ["application/x-o-session"]));
+    chat.dispatchEvent(createDragEvent("dragenter", ["application/x-aurotrone-session"]));
     expect(chat.hasAttribute("data-attachment-drop-active")).toBe(false);
   });
 
@@ -2212,7 +2212,7 @@ describe("chat attachment picker", () => {
   it("opens the scoped camera dialog instead of a file picker and attaches its photo", async () => {
     const onAttachmentsChange = vi.fn();
     const container = renderChatView({ onAttachmentsChange });
-    const camera = container.querySelector("o-chat-camera-capture");
+    const camera = container.querySelector("aurotrone-chat-camera-capture");
     if (!camera) {
       throw new Error("Missing camera capture dialog");
     }
@@ -3427,7 +3427,7 @@ describe("right-click Reply", () => {
       if (working) {
         expect(getContextMenuAction("Rewind to here").disabled).toBe(true);
         expect(getContextMenuAction("Fork from here").disabled).toBe(true);
-        expect(getContextMenuAction("Rewind to here").closest("o-tooltip")?.content).toBe(
+        expect(getContextMenuAction("Rewind to here").closest("aurotrone-tooltip")?.content).toBe(
           "Rewind is unavailable while the agent is working",
         );
         return;

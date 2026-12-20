@@ -5,7 +5,7 @@ import { startOpenAiResponsesModelServer } from "../../test/helpers/openai-respo
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { resetSubagentRegistryForTests } from "../agents/subagents/registry/subagent-registry.test-helpers.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { GatewayChatRequests } from "../tui/gateway-chat-requests.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import { createSubagentModelConfig } from "./server.subagent-stop-settlement.product.test-support.js";
@@ -78,7 +78,7 @@ async function startModelServer(childReply: string) {
 
 async function relayChildAnswer(childReply: string) {
   const model = await startModelServer(childReply);
-  const state = await createOTestState({ label: "subagent-result-verbatim" });
+  const state = await createAurotroneTestState({ label: "subagent-result-verbatim" });
   const gateway = await startGatewayWithClient({
     cfg: {
       ...createSubagentModelConfig(state.workspaceDir, {

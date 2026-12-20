@@ -2,7 +2,7 @@ import path from "node:path";
 import { tempWorkspace, withTempWorkspace } from "@aurotrone/fs-safe/temp";
 import { basenameFromAnyPath } from "@aurotrone/media-core/file-name";
 import { writeExternalFileWithinRoot } from "../infra/fs-safe.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { runCommandWithTimeout } from "../process/exec.js";
 import { runFfmpeg } from "./ffmpeg-exec.js";
 
@@ -49,7 +49,7 @@ export async function transcodeAudioBufferToOpus(params: {
   }
   return await withTempWorkspace(
     {
-      rootDir: resolvePreferredOTmpDir(),
+      rootDir: resolvePreferredAurotroneTmpDir(),
       prefix: normalizeTempPrefix(params.tempPrefix),
     },
     async (workspace) => {
@@ -137,7 +137,7 @@ export async function transcodeAudioBuffer(params: {
   }
 
   const tmp = await tempWorkspace({
-    rootDir: resolvePreferredOTmpDir(),
+    rootDir: resolvePreferredAurotroneTmpDir(),
     prefix: "tts-transcode-",
   });
   try {

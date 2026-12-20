@@ -13,7 +13,7 @@ import {
   loadTranscriptEvents,
   replaceSessionEntry,
 } from "../../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { registerChatAbortController } from "../../../gateway/chat-abort.js";
 import { createDirectChatContext } from "../../../gateway/server-chat.agent-events.test-helpers.js";
 import {
@@ -39,7 +39,7 @@ import {
   createDurableSessionsSendTestRun,
   createSessionsSendTestCaller,
   setSessionsSendTestActiveRun,
-} from "../../o-tools.sessions-steering.test-support.js";
+} from "../../aurotrone-tools.sessions-steering.test-support.js";
 import { isSubagentRegistryWriteCommand } from "../../subagent-test-fixtures.test-helpers.js";
 import {
   withGatewayToolCallerIdentity,
@@ -63,7 +63,7 @@ vi.mock("./subagent-registry-run-manager.js", { spy: true });
 
 const fixture = useSubagentControlFixture();
 const manager = vi.mocked(createSubagentRunManager).mock.results[0]!.value;
-const rawConfig = (): OConfig => ({
+const rawConfig = (): AurotroneConfig => ({
   agents: {
     ownership: "explicit",
     entries: { main: {}, research: {} },
@@ -93,7 +93,7 @@ const sessionTarget = (
   agentId = "main",
 ) => captureSessionTarget({ storeScope: storePath, sessionKey, agentId, incarnation });
 const cancelChild = (
-  config: OConfig,
+  config: AurotroneConfig,
   agentSessionKey: string,
   runId: string,
   agentId = "main",
@@ -123,7 +123,7 @@ function queueFollowup(
   sessionId: string,
   sessionKey = "global",
   agentId = "main",
-  config: OConfig = { session: { store: storePath } },
+  config: AurotroneConfig = { session: { store: storePath } },
 ) {
   const followup = createQueueTestRun({ prompt: "Queued followup" });
   Object.assign(followup.run, { agentId, sessionKey, sessionId, config });
@@ -147,7 +147,7 @@ function protectSession(
   sessionKey: string,
   sessionId: string,
   agentId = "main",
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ) {
   const before = readSession(storePath, sessionKey);
   const { followup, target } = queueFollowup(storePath, sessionId, sessionKey, agentId, cfg);
@@ -325,7 +325,7 @@ it.each([
           content: `${agentId}'s partial result`,
           phase: "final",
           stopReason: "stop",
-          __o: { runId: agentId === "main" ? "main-1" : "research-2" },
+          __aurotrone: { runId: agentId === "main" ? "main-1" : "research-2" },
         },
       });
     }
@@ -388,7 +388,7 @@ it("steers its raw child while another agent has a newer row", async () => {
             sourceSessionKey: children.get("main")!.parentKey,
             sourceTool: "sessions_send",
           },
-          __o: { steerTargetRunId: "main-1", requesterOrigin: caller.requesterOrigin },
+          __aurotrone: { steerTargetRunId: "main-1", requesterOrigin: caller.requesterOrigin },
         }),
       }),
     );
@@ -540,7 +540,7 @@ it.each(["admin", "bulk", "tool"] as const)(
   "%s cancellation refuses retained raw children without guessing their owner",
   async (action) => {
     const storePath = await writeSession("main", "global", "legacy-global");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       session: { store: storePath },
       agents: {
         ownership: "explicit",
@@ -608,7 +608,7 @@ it.each([
   "cancels only the legacy task on $sessionKey despite a newer owned incarnation (native=$bindNativeRun)",
   async ({ sessionKey, childAgentId, bindNativeRun }) => {
     const storePath = await writeSession("main", sessionKey, "replacement");
-    const cfg: OConfig = { session: { store: storePath } };
+    const cfg: AurotroneConfig = { session: { store: storePath } };
     await addSubagentRunForTests({
       runId: "unbound-incarnation",
       childSessionKey: sessionKey,

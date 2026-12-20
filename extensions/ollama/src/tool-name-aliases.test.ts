@@ -5,11 +5,11 @@ import {
   type Context,
   type Model,
   type SimpleStreamOptions,
-} from "o/plugin-sdk/llm";
+} from "aurotrone/plugin-sdk/llm";
 import {
   buildOpenAICompletionsParams,
   createEmptyTransportUsage,
-} from "o/plugin-sdk/provider-transport-runtime";
+} from "aurotrone/plugin-sdk/provider-transport-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { makeTextToolResult } from "../../test-support/message-fixtures.test-support.js";
 import { createConfiguredOllamaCompatStreamWrapper } from "./stream-compat.js";
@@ -18,8 +18,8 @@ import { wrapOllamaToolNames } from "./tool-name-aliases.js";
 
 const { fetchMock } = vi.hoisted(() => ({ fetchMock: vi.fn() }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: fetchMock,
 }));
 
@@ -98,7 +98,7 @@ it.each(["ls", "functions.ls"])(
     const original = context(["exec", "ls"]);
     original.messages[1] = assistant(replayName);
     const saved = structuredClone(original);
-    respond("o_ls");
+    respond("aurotrone_ls");
     const stream = await createOllamaStreamFn(model.baseUrl)(model, original);
     const events = [];
     for await (const event of stream) {
@@ -106,16 +106,16 @@ it.each(["ls", "functions.ls"])(
     }
     const request = readRequest();
     expect(request.tools.map((tool: { function: { name: string } }) => tool.function.name)).toEqual(
-      ["exec", "o_ls"],
+      ["exec", "aurotrone_ls"],
     );
-    expect(request.messages[0].content).toContain("ls: use o_ls");
+    expect(request.messages[0].content).toContain("ls: use aurotrone_ls");
     expect(request.messages[1].content).toBe("Use ls; keep this user text unchanged.");
     expect(request.messages[2].tool_calls[0].function).toEqual({
-      name: "o_ls",
+      name: "aurotrone_ls",
       arguments: { id: "session_status" },
     });
     expect(request.messages[3]).toMatchObject({
-      tool_name: "o_ls",
+      tool_name: "aurotrone_ls",
       content: "literal ls output",
       tool_call_id: "previous",
     });
@@ -136,10 +136,10 @@ it.each(["ls", "functions.ls"])(
 
 it("keeps aliases stable across tool order and disjoint from real replay names", async () => {
   const original = context(["ls", "exec", "functions", "tool_search"]);
-  original.messages.push(assistant("o_ls"));
+  original.messages.push(assistant("aurotrone_ls"));
   const requests = [];
   for (const tools of [original.tools, original.tools?.toReversed()]) {
-    respond("o_o_ls");
+    respond("aurotrone_aurotrone_ls");
     const stream = await createOllamaStreamFn(model.baseUrl)(model, { ...original, tools });
     expect((await stream.result()).content[0]).toMatchObject({ name: "ls" });
     requests.push(readRequest());
@@ -147,22 +147,22 @@ it("keeps aliases stable across tool order and disjoint from real replay names",
   expect(requests[0]).toEqual(requests[1]);
   expect(
     requests[0].tools.map((tool: { function: { name: string } }) => tool.function.name),
-  ).toEqual(["exec", "functions", "o_o_ls", "tool_search"]);
+  ).toEqual(["exec", "functions", "aurotrone_aurotrone_ls", "tool_search"]);
   expect(
     requests[0].messages.flatMap(
       (message: { tool_calls?: { function: { name: string } }[] }) =>
         message.tool_calls?.map((call) => call.function.name) ?? [],
     ),
-  ).toEqual(["o_o_ls", "o_ls"]);
-  respond("o_ls");
+  ).toEqual(["aurotrone_aurotrone_ls", "aurotrone_ls"]);
+  respond("aurotrone_ls");
   const stream = await createOllamaStreamFn(model.baseUrl)(model, original);
-  expect((await stream.result()).content[0]).toMatchObject({ name: "o_ls" });
+  expect((await stream.result()).content[0]).toMatchObject({ name: "aurotrone_ls" });
 });
 
 it.each(["ls", "call", "tool_calls", "function", "TOOL_CALLS", "name"])(
   "protects the known Ollama envelope collision %s",
   async (name) => {
-    respond(`o_${name}`);
+    respond(`aurotrone_${name}`);
     const input = context([name, "exec"]);
     input.messages = [];
     const stream = await createOllamaStreamFn(model.baseUrl)(model, input);
@@ -171,7 +171,7 @@ it.each(["ls", "call", "tool_calls", "function", "TOOL_CALLS", "name"])(
     expect(request.tools).toContainEqual({
       type: "function",
       function: {
-        name: `o_${name}`,
+        name: `aurotrone_${name}`,
         description: name,
         parameters: { type: "object", properties: {} },
       },
@@ -187,16 +187,16 @@ it("leaves dispatcher guidance unchanged when a direct name needs an alias", asy
     description: "Use dispatch_action; catalog IDs and literal ls remain unchanged.",
   }));
   const saved = structuredClone(input);
-  respond("o_ls");
+  respond("aurotrone_ls");
   await (await createOllamaStreamFn(model.baseUrl)(model, input)).result();
   const request = readRequest();
   expect(request.messages[0].content).toBe(
-    `${input.systemPrompt}\n## Tool wire names\nUse these function names for the tools referenced in instructions; arguments and tool IDs are unchanged:\nls: use o_ls`,
+    `${input.systemPrompt}\n## Tool wire names\nUse these function names for the tools referenced in instructions; arguments and tool IDs are unchanged:\nls: use aurotrone_ls`,
   );
   expect(
     request.tools.map((tool: { function: { name: string; description: string } }) => tool.function),
   ).toEqual(
-    ["dispatch_action", "o_ls", "tool_search"].map((name) => ({
+    ["dispatch_action", "aurotrone_ls", "tool_search"].map((name) => ({
       name,
       description: "Use dispatch_action; catalog IDs and literal ls remain unchanged.",
       parameters: { type: "object", properties: {} },
@@ -212,7 +212,7 @@ it("recovers aliased plain-text calls before restoring the canonical tool name",
         model: model.id,
         message: {
           role: "assistant",
-          content: '[o_ls]\n{"id":"session_status"}\n[/o_ls]',
+          content: '[aurotrone_ls]\n{"id":"session_status"}\n[/aurotrone_ls]',
         },
         done: true,
       }),
@@ -245,7 +245,7 @@ it.each(["done", "error"] as const)(
           wireContext = input;
           await options?.onPayload?.({}, compatModel);
           const stream = createAssistantMessageEventStream();
-          const message = assistant("o_ls");
+          const message = assistant("aurotrone_ls");
           stream.push({
             type: "toolcall_end",
             contentIndex: 0,
@@ -253,7 +253,7 @@ it.each(["done", "error"] as const)(
             toolCall: {
               type: "toolCall",
               id: "previous",
-              name: "o_ls",
+              name: "aurotrone_ls",
               arguments: { id: "session_status" },
             },
           });
@@ -278,8 +278,8 @@ it.each(["done", "error"] as const)(
     for await (const event of stream) {
       events.push(event);
     }
-    expect(wireContext).toMatchObject({ tools: [{ name: "o_ls" }] });
-    expect(replacement.tool_choice.function.name).toBe("o_ls");
+    expect(wireContext).toMatchObject({ tools: [{ name: "aurotrone_ls" }] });
+    expect(replacement.tool_choice.function.name).toBe("aurotrone_ls");
     expect(events[0]).toMatchObject({
       toolCall: { name: "ls" },
       partial: { content: [{ name: "ls" }] },
@@ -346,7 +346,7 @@ it.each(["function", "allowed_tools"] as const)(
           stream.push({
             type: "done",
             reason: "toolUse",
-            message: assistant("o_ls"),
+            message: assistant("aurotrone_ls"),
           });
           return stream;
         },
@@ -356,7 +356,7 @@ it.each(["function", "allowed_tools"] as const)(
     const options = { toolChoice, temperature: 0 };
     const stream = await wrapped(compatModel, context(["ls"]), options);
     await stream.result();
-    const wireSelection = { type: "function", function: { name: "o_ls" } };
+    const wireSelection = { type: "function", function: { name: "aurotrone_ls" } };
     expect(request?.tool_choice).toEqual(
       type === "function"
         ? wireSelection
@@ -397,7 +397,7 @@ it.each(["enumerable", "non-enumerable", "inherited"] as const)(
       wireOptions = prepared;
       expect(await prepared?.onPayload?.(payload, wireModel)).toBe(replacement);
       const stream = createAssistantMessageEventStream();
-      stream.push({ type: "done", reason: "toolUse", message: assistant("o_ls") });
+      stream.push({ type: "done", reason: "toolUse", message: assistant("aurotrone_ls") });
       return stream;
     });
     await (await wrapped(model, context(["ls"]), options)).result();
@@ -405,11 +405,11 @@ it.each(["enumerable", "non-enumerable", "inherited"] as const)(
     expect(wireOptions).not.toBe(options);
     expect(wireOptions).toMatchObject({
       temperature: 0,
-      toolChoice: { type: "function", function: { name: "o_ls" } },
+      toolChoice: { type: "function", function: { name: "aurotrone_ls" } },
     });
     expect(replacement.tool_choice).toEqual({
       type: "function",
-      function: { name: "o_ls" },
+      function: { name: "aurotrone_ls" },
     });
     expect(options.toolChoice).toBe(selection);
     expect(selection.function.name).toBe("ls");
@@ -425,9 +425,9 @@ it.each(["exec", "call"])("keeps legacy dispatcher replay unchanged beside %s", 
   expect((await stream.result()).content[0]).toMatchObject({ name: "dispatch_action" });
   const request = readRequest();
   expect(request.tools.map((tool: { function: { name: string } }) => tool.function.name)).toEqual(
-    ["dispatch_action", name === "call" ? "o_call" : name, "tool_search"].toSorted(),
+    ["dispatch_action", name === "call" ? "aurotrone_call" : name, "tool_search"].toSorted(),
   );
-  expect(request.messages[0].content).not.toContain("o_tool_call");
+  expect(request.messages[0].content).not.toContain("aurotrone_tool_call");
   expect(request.messages[2].tool_calls[0].function.name).toBe("tool_call");
   expect(request.messages[3].tool_name).toBe("tool_call");
   expect(input).toEqual(saved);

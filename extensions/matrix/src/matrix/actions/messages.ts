@@ -1,7 +1,7 @@
 import { HTTPError } from "matrix-js-sdk/lib/http-api/index.js";
 import type { Direction } from "matrix-js-sdk/lib/models/event-timeline.js";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveMatrixReplacementContent } from "../media-text.js";
 import { fetchMatrixPollMessageSummary, resolveMatrixPollRootEventId } from "../poll-summary.js";
 import { isPollEventType, isPollStartType } from "../poll-types.js";
@@ -16,7 +16,7 @@ import {
   type MatrixRawEvent,
 } from "./types.js";
 
-const MATRIX_THREAD_RELATIONS_START_CURSOR_PREFIX = "o.matrix.thread-relations-start:";
+const MATRIX_THREAD_RELATIONS_START_CURSOR_PREFIX = "aurotrone.matrix.thread-relations-start:";
 const MATRIX_READ_CURSOR_HINT =
   "Matrix read before/after take a pagination token from a previous read's nextBatch or prevBatch, not an event id; use messageId to read one event.";
 

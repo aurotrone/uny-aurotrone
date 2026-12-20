@@ -2,7 +2,7 @@ import { EventEmitter } from "node:events";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { PassThrough, Writable } from "node:stream";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
 import { vi } from "vitest";
 import { codexAppInventoryResponse } from "./app-inventory.test-helpers.js";
 import { CodexAppServerClient } from "./client.js";

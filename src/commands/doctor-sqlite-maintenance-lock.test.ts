@@ -29,7 +29,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
 });
 
 async function createLockFixture() {
-  const root = tempDirs.make("o-doctor-sqlite-lock-");
+  const root = tempDirs.make("aurotrone-doctor-sqlite-lock-");
   const stateDir = path.join(root, "state");
   const configPath = path.join(stateDir, "aurotrone.json");
   const lockDir = path.join(root, "locks");
@@ -43,7 +43,7 @@ async function createLockFixture() {
   };
   const acquireLock = gatewayLockModule.acquireGatewayLock;
   vi.spyOn(gatewayLockProcessModule, "readGatewayLockProcessCmdline").mockImplementation(() => [
-    "o-gateway",
+    "aurotrone-gateway",
   ]);
   vi.spyOn(gatewayLockModule, "acquireGatewayLock").mockImplementation((options) =>
     acquireLock(
@@ -129,7 +129,7 @@ describe("doctor SQLite maintenance lock", () => {
       try {
         const result = fixture.maintain(run);
         await expect(result).rejects.toBeInstanceOf(DoctorSqliteMaintenanceLockUnavailableError);
-        await expect(result).rejects.toThrow(/O state database is busy/);
+        await expect(result).rejects.toThrow(/Aurotrone state database is busy/);
         expect(run).not.toHaveBeenCalled();
       } finally {
         await gatewayLock.release();
@@ -256,7 +256,7 @@ describe("doctor SQLite maintenance lock", () => {
   it("refuses explicit destructive targets outside the locked state directory", async () => {
     const fixture = await createLockFixture();
     const externalPath = path.join(
-      tempDirs.make("o-external-session-store-"),
+      tempDirs.make("aurotrone-external-session-store-"),
       "sessions.json",
     );
     await expectPathRefused(fixture, externalPath);
@@ -273,7 +273,7 @@ describe("doctor SQLite maintenance lock", () => {
     const sessionsDir = fixture.path("agents", "main", "sessions");
     const storePath = path.join(sessionsDir, "sessions.json");
     const outsideTarget = path.join(
-      tempDirs.make("o-dangling-session-target-"),
+      tempDirs.make("aurotrone-dangling-session-target-"),
       "missing.json",
     );
     await fs.mkdir(sessionsDir, { recursive: true });
@@ -315,7 +315,7 @@ describe("doctor SQLite maintenance lock", () => {
       const fixture = await createLockFixture();
       const sessionsDir = fixture.path("agents", "main", "agent");
       const targetPath = path.join(sessionsDir, "sidecar-target");
-      const sidecarPath = path.join(sessionsDir, "o-agent.sqlite-wal");
+      const sidecarPath = path.join(sessionsDir, "aurotrone-agent.sqlite-wal");
       await fs.mkdir(sessionsDir, { recursive: true });
       await fs.writeFile(targetPath, "owned target\n", "utf8");
       await fs.symlink(targetPath, sidecarPath);
@@ -327,7 +327,7 @@ describe("doctor SQLite maintenance lock", () => {
   it.skipIf(process.platform === "win32")(
     "keeps mutation roots when observations include a narrower root",
     async () => {
-      const root = tempDirs.make("o-doctor-observation-root-");
+      const root = tempDirs.make("aurotrone-doctor-observation-root-");
       const physical = path.join(root, "physical");
       const alias = path.join(root, "alias");
       await fs.mkdir(physical);
@@ -355,16 +355,16 @@ describe("doctor SQLite maintenance lock", () => {
       const agentsDir = fixture.path("agents");
       const realAgentDir = fixture.path("real-main");
       const aliasedAgentDir = path.join(agentsDir, "main");
-      const databasePath = path.join(aliasedAgentDir, "agent", "o-agent.sqlite");
+      const databasePath = path.join(aliasedAgentDir, "agent", "aurotrone-agent.sqlite");
       await fs.mkdir(path.dirname(path.join(realAgentDir, "agent", "placeholder")), {
         recursive: true,
       });
       await fs.mkdir(agentsDir, { recursive: true });
-      await fs.writeFile(path.join(realAgentDir, "agent", "o-agent.sqlite"), "owned\n");
+      await fs.writeFile(path.join(realAgentDir, "agent", "aurotrone-agent.sqlite"), "owned\n");
       await fs.symlink(realAgentDir, aliasedAgentDir, "dir");
       await expectPathRefused(fixture, databasePath, /symbolic-link path component/);
       await expect(
-        fs.readFile(path.join(realAgentDir, "agent", "o-agent.sqlite"), "utf8"),
+        fs.readFile(path.join(realAgentDir, "agent", "aurotrone-agent.sqlite"), "utf8"),
       ).resolves.toBe("owned\n");
     },
   );

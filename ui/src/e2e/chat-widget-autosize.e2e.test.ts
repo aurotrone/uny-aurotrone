@@ -182,7 +182,7 @@ suite.define(() => {
         const result = {
           kind: "canvas",
           presentation: { target: "assistant_message", title: "Observations", sandbox: "scripts" },
-          view: { id: documentId, url: `/__o__/canvas/documents/${documentId}/index.html` },
+          view: { id: documentId, url: `/__aurotrone__/canvas/documents/${documentId}/index.html` },
         };
         await emit(
           "result",
@@ -217,7 +217,7 @@ suite.define(() => {
           .contentFrame()
           .getByText("Review complete.", { exact: true })
           .waitFor({ timeout: 2000 });
-        const savedView = resultCard.locator("o-canvas-widget-view").filter({
+        const savedView = resultCard.locator("aurotrone-canvas-widget-view").filter({
           hasNot: page.locator('iframe[sandbox="allow-scripts"]'),
         });
         await savedView.evaluate((element) => {
@@ -397,17 +397,17 @@ suite.define(() => {
             role: index % 2 ? "assistant" : "user",
             content: `Synthetic context ${index}: ${"Dashboard detail. ".repeat(20)}`,
             timestamp: 1_800_000_000_000 + index * 1000,
-            __o: { id: `widget-context-${index}`, seq: index + 1 },
+            __aurotrone: { id: `widget-context-${index}`, seq: index + 1 },
           })),
           {
             ...assistant(embed("Synthetic dashboard preview"), 1_800_000_012_000),
-            __o: { id: "widget-preview", seq: 13 },
+            __aurotrone: { id: "widget-preview", seq: 13 },
           },
           {
             role: "user",
             content: "Keep this reply in place while the preview loads.",
             timestamp: 1_800_000_013_000,
-            __o: { id: "widget-reload-anchor", seq: 14 },
+            __aurotrone: { id: "widget-reload-anchor", seq: 14 },
           },
         ],
       });

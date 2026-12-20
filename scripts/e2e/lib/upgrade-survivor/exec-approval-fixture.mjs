@@ -73,7 +73,7 @@ export function assertExecApprovalPolicySurvived(stateDir, stage) {
   if (stage === "baseline") {
     policy = parsePolicy(fs.readFileSync(path.join(stateDir, "exec-approvals.json"), "utf8"));
   } else {
-    const dbPath = path.join(stateDir, "state", "o.sqlite");
+    const dbPath = path.join(stateDir, "state", "aurotrone.sqlite");
     assert(fs.existsSync(dbPath), "exec approval canonical database missing after update");
     policy = readDatabase(dbPath, (db) => {
       const row = db

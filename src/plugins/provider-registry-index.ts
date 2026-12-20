@@ -11,7 +11,7 @@ type ProviderIndex = {
 };
 
 const indexes = resolveGlobalSingleton(
-  Symbol.for("o.providerRegistryIndexes"),
+  Symbol.for("aurotrone.providerRegistryIndexes"),
   () => new WeakMap<readonly ProviderIndexEntry[], ProviderIndex>(),
 );
 

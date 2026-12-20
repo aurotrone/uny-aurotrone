@@ -1,15 +1,15 @@
 import type { DatabaseSync } from "node:sqlite";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
-import * as sqliteRuntime from "o/plugin-sdk/sqlite-runtime";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
+import * as sqliteRuntime from "aurotrone/plugin-sdk/sqlite-runtime";
 import { vi } from "vitest";
 import { memoryForgetFaultEntrypoint } from "./memory-forget-fault-entrypoint.test-support.js";
 import type { MemoryForgetFault } from "./memory-forget-fault.worker.test-support.js";
 import { memoryCpuProcessEntrypoints } from "./memory/manager-cpu-entrypoints.js";
 
 export function observeMemoryForgetWorker(db: DatabaseSync, options: MemoryForgetFault) {
-  const open = sqliteRuntime.openOAgentSqliteWorkerStoreV2;
+  const open = sqliteRuntime.openAurotroneAgentSqliteWorkerStoreV2;
   const observer = vi
-    .spyOn(sqliteRuntime, "openOAgentSqliteWorkerStoreV2")
+    .spyOn(sqliteRuntime, "openAurotroneAgentSqliteWorkerStoreV2")
     .mockImplementation(async (...args) => {
       const [admission, source, worker] = args;
       if (

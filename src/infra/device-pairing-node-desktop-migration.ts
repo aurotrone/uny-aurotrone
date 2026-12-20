@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { isStringArray } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { NODE_DESKTOP_STREAM_COMMAND } from "../shared/node-desktop-stream.js";
 import { isArtifactPreservingStateRead } from "../state/artifact-preserving-state-reads.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { resolveDatabasePath } from "../state/o-state-db.paths.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { resolveDatabasePath } from "../state/aurotrone-state-db.paths.js";
 import { withEngineStoreAdmission } from "./database-engine/admission-scope.js";
 import { withDevicePairingLock } from "./device-pairing-lock.js";
 import {
@@ -27,7 +27,7 @@ const MIGRATION_ID = "node-desktop-stream-pairing-defaults-v1";
 
 export function preserveLegacyDesktopStreamOptOut(
   device: PairedDevice,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   now: number,
 ): boolean {
   const commands = cfg.gateway?.nodes?.commands;
@@ -73,7 +73,7 @@ export function preserveLegacyDesktopStreamOptOut(
 }
 
 export async function migrateLegacyDesktopStreamOptOuts(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   baseDir?: string,
 ): Promise<number> {
   return await withDevicePairingLock(async () => {
@@ -84,7 +84,7 @@ export async function migrateLegacyDesktopStreamOptOuts(
           "Programming error: shared-state write during artifact-preserving inspection.",
         );
       }
-      const database = openOStateDatabase(options);
+      const database = openAurotroneStateDatabase(options);
       const receipt = executeSqliteQueryTakeFirstSync(
         database.db,
         getNodeSqliteKysely<Pick<DB, "migration_runs">>(database.db)
@@ -100,7 +100,7 @@ export async function migrateLegacyDesktopStreamOptOuts(
           "Desktop approval migration receipt is incomplete; existing approvals remain unchanged.",
         );
       }
-      return runOStateWriteTransaction(
+      return runAurotroneStateWriteTransaction(
         ({ db }) => {
           const now = Date.now();
           const state = readDevicePairingStoreStateFromDatabase(db);

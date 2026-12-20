@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   mergePluginConfigUninstallActions,
   removePluginInstallOwnerFromConfig,
@@ -14,10 +14,10 @@ export {
 } from "./uninstall-package-config.js";
 
 export function removePluginFromConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   pluginId: string,
   opts?: { channelIds?: string[] },
-): { config: OConfig; actions: PluginConfigUninstallActions } {
+): { config: AurotroneConfig; actions: PluginConfigUninstallActions } {
   const hasInstallRecord = Object.hasOwn(cfg.plugins?.installs ?? {}, pluginId);
   const policy = removePluginRuntimePolicyFromConfig(cfg, pluginId, {
     ...(hasInstallRecord ? opts : { channelIds: [] }),

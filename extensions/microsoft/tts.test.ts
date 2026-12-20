@@ -5,8 +5,8 @@ import { EdgeTTS } from "node-edge-tts";
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { createOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { buildMicrosoftSpeechProvider } from "./speech-provider.js";
@@ -52,7 +52,7 @@ describe("Microsoft speech synthesis", () => {
     target: "audio-file",
   });
   beforeEach(async () => {
-    const state = await createOTestState({ layout: "state-only" });
+    const state = await createAurotroneTestState({ layout: "state-only" });
     return () => state.cleanup();
   });
   afterEach(() => {

@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import { createServer } from "node:http";
 import { expect, it, onTestFinished } from "vitest";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import {
   closeHttpServer,
   listenLoopback,
   readRequestText,
   respondJson,
 } from "./helpers/gateway-integration-fixtures.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 
 type CapturedChatRequest = {
   model?: string;
@@ -26,7 +26,7 @@ it.each(HF_LOCAL_APP_CASES)(
   async (_name, providerId, modelId) => {
     const fakeServer = await startFakeOpenAiServer({ modelId });
     onTestFinished(() => fakeServer.close());
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: `hf-local-app-${providerId}`,
       env: {
         CUSTOM_API_KEY: undefined,
@@ -56,7 +56,7 @@ it.each(HF_LOCAL_APP_CASES)(
 
     expect(onboard.code, onboard.stderr).toBe(0);
     expect(onboard.stdout).toContain("Updated config");
-    const config: OConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
+    const config: AurotroneConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
     expect(config).toMatchObject({
       models: {
         providers: {
@@ -122,7 +122,7 @@ async function startFakeOpenAiServer(params: { modelId: string }) {
       });
       const providerId = params.modelId.startsWith("mlx-community/") ? "mlx-lm" : "llama-cpp";
       const chunk = {
-        id: "chatcmpl-hf-o-contract",
+        id: "chatcmpl-hf-aurotrone-contract",
         object: "chat.completion.chunk",
         created: Math.floor(Date.now() / 1000),
         model: params.modelId,

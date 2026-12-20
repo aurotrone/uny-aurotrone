@@ -1,22 +1,22 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
 import type {
   OpenAsyncKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateSyncKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { chunkMarkdownText } from "o/plugin-sdk/reply-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { chunkMarkdownText } from "aurotrone/plugin-sdk/reply-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import {
   mockPinnedHostnameResolution,
   useAutoCleanupTempDirTracker,
   withServer,
-} from "o/plugin-sdk/test-env";
-import { encodePngRgba } from "o/plugin-sdk/test-media-generation";
+} from "aurotrone/plugin-sdk/test-env";
+import { encodePngRgba } from "aurotrone/plugin-sdk/test-media-generation";
 import { Value } from "typebox/value";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 import { deliverLineAutoReply } from "./auto-reply-delivery.js";
@@ -25,17 +25,17 @@ import { lineOutboundAdapter } from "./outbound.js";
 import { lineMessageActions } from "./rich-messages.js";
 import { setLineRuntime } from "./runtime.js";
 
-vi.mock("o/plugin-sdk/channel-activity-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/channel-activity-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/channel-activity-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-activity-runtime")>()),
   recordChannelActivity: vi.fn(),
 }));
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterAll(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     cleanup();
-    vi.doUnmock("o/plugin-sdk/channel-activity-runtime");
+    vi.doUnmock("aurotrone/plugin-sdk/channel-activity-runtime");
     vi.resetModules();
   });
 });

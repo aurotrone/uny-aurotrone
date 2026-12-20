@@ -91,7 +91,7 @@ suite.define(() => {
     await page.goto(`${suite.server?.baseUrl ?? ""}sessions`);
     const visibleRow = page.getByText(visibleLabel, { exact: true }).first();
     await visibleRow.waitFor({ timeout: 10_000 });
-    const pageScope = page.locator(".agent-scope-control o-agent-select");
+    const pageScope = page.locator(".agent-scope-control aurotrone-agent-select");
     await pageScope.locator(".agent-select__trigger").click();
     await pageScope
       .locator(".agent-select__option[data-agent-option]")
@@ -233,7 +233,7 @@ suite.define(() => {
         .findLast((params) => params?.source === "sessions-page");
 
     await page.goto(`${suite.server.baseUrl}sessions?status=archived`);
-    const sessionsPage = page.locator("o-sessions-page");
+    const sessionsPage = page.locator("aurotrone-sessions-page");
     const archivedRow = sessionsPage.getByText(sessionLabel, { exact: true });
     await archivedRow.waitFor();
     const search = sessionsPage.getByRole("searchbox", { name: "Search sessions…" });
@@ -287,7 +287,7 @@ suite.define(() => {
     expect(sidebarParams).not.toHaveProperty("activeMinutes");
 
     await page.goto(`${suite.server?.baseUrl ?? ""}sessions`);
-    const sessionsPage = page.locator("o-sessions-page");
+    const sessionsPage = page.locator("aurotrone-sessions-page");
     await sessionsPage.getByText(sessionLabel, { exact: true }).waitFor({ timeout: 10_000 });
     const initialPageRequests = await gateway.getRequests("sessions.list");
     const initialPageParams = scopedParams(initialPageRequests, false);

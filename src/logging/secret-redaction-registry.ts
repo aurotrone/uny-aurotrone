@@ -11,7 +11,7 @@ const state = resolveGlobalSingleton<{
   revision: number;
   registeredValues: Map<string, true>;
   registeredValueRedactor: SecretValueRedactor | undefined;
-}>(Symbol.for("o.secretRedactionRegistry"), () => ({
+}>(Symbol.for("aurotrone.secretRedactionRegistry"), () => ({
   revision: 0,
   registeredValues: new Map<string, true>(),
   registeredValueRedactor: undefined,
@@ -138,6 +138,6 @@ function resetSecretRedactionRegistryForTest(): void {
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
   (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.secretRedactionRegistryTestApi")
+    Symbol.for("aurotrone.secretRedactionRegistryTestApi")
   ] = { resetSecretRedactionRegistryForTest };
 }

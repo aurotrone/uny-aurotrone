@@ -15,42 +15,42 @@ import { createSubsystemLogger } from "../logging/subsystem.js";
 import { getGatewayShutdownCleanupSignal } from "../process/gateway-work-admission.js";
 import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { agentDatabaseBorrowers, retainAgentDatabase } from "./o-agent-db-borrower.js";
+import { agentDatabaseBorrowers, retainAgentDatabase } from "./aurotrone-agent-db-borrower.js";
 import {
   createAgentDatabaseHandleCloser,
   stopAgentDatabaseWalMaintenance,
-} from "./o-agent-db-close.js";
+} from "./aurotrone-agent-db-close.js";
 import type {
-  OAgentDatabase,
-  OAgentDatabaseOptions,
-} from "./o-agent-db-contract.js";
+  AurotroneAgentDatabase,
+  AurotroneAgentDatabaseOptions,
+} from "./aurotrone-agent-db-contract.js";
 import {
   hasAgentDatabaseMaintenanceAuthority,
-  readOAgentDatabaseWorkerLeaseReceiptFromClaim,
-  releaseOAgentDatabaseLease,
-  type OAgentDatabaseWorkerLeaseReceipt,
-} from "./o-agent-db-lease.js";
-import { assertAgentDatabaseMaintenanceAuthority } from "./o-agent-db-maintenance-authority.js";
+  readAurotroneAgentDatabaseWorkerLeaseReceiptFromClaim,
+  releaseAurotroneAgentDatabaseLease,
+  type AurotroneAgentDatabaseWorkerLeaseReceipt,
+} from "./aurotrone-agent-db-lease.js";
+import { assertAgentDatabaseMaintenanceAuthority } from "./aurotrone-agent-db-maintenance-authority.js";
 import {
   drainAgentDatabaseResources,
   discardAgentShutdownCheckpoint,
   finishAgentShutdownCheckpoints,
-  hasOAgentDatabaseAsyncResources,
+  hasAurotroneAgentDatabaseAsyncResources,
   matchesAgentDatabaseClose,
   registerAgentDatabaseResourceReleaseHandler,
   revokeAgentDatabaseResources,
   withAgentDatabaseCloseFence,
-} from "./o-agent-db-resources.js";
-import { agentDatabaseTerminalOpens } from "./o-agent-db-terminal.js";
+} from "./aurotrone-agent-db-resources.js";
+import { agentDatabaseTerminalOpens } from "./aurotrone-agent-db-terminal.js";
 import {
-  clearOAgentDatabaseValidationCache,
-  invalidateOAgentDatabaseValidation,
-  type OAgentDatabaseValidation,
-} from "./o-agent-db-validation-cache.js";
+  clearAurotroneAgentDatabaseValidationCache,
+  invalidateAurotroneAgentDatabaseValidation,
+  type AurotroneAgentDatabaseValidation,
+} from "./aurotrone-agent-db-validation-cache.js";
 import {
-  getODatabaseMaintenanceResourceScope,
-  getODatabaseMaintenanceScope,
-} from "./o-state-db-async-lifecycle.js";
+  getAurotroneDatabaseMaintenanceResourceScope,
+  getAurotroneDatabaseMaintenanceScope,
+} from "./aurotrone-state-db-async-lifecycle.js";
 
 const agentDbLog = createSubsystemLogger("state/agent-db");
 const AUROTRONE_AGENT_DB_SLOW_OPEN_MS = 1_000;
@@ -72,17 +72,17 @@ export type PendingAgentDatabaseOpen = {
   agentId: string;
   path: string;
   controller: AbortController;
-  promise: Promise<OAgentDatabase>;
+  promise: Promise<AurotroneAgentDatabase>;
   assertHeld?: () => void;
   operations: number;
   releaseBorrow?: () => void;
-  validation?: OAgentDatabaseValidation;
+  validation?: AurotroneAgentDatabaseValidation;
   integrityRevoked?: boolean;
   workerPrepared?: boolean;
 };
 type RetainedAgentDatabaseClose = { agentId: string; path: string; close: () => void };
 const cache = resolveGlobalSingleton<AgentDatabaseLifecycle>(
-  Symbol.for("o.agentDatabaseLifecycle"),
+  Symbol.for("aurotrone.agentDatabaseLifecycle"),
   () => ({
     ...agentDatabaseBorrowers,
     leases: new Map(),
@@ -95,9 +95,9 @@ const cache = resolveGlobalSingleton<AgentDatabaseLifecycle>(
 );
 
 agentDatabaseTerminalOpens.hooks.close = (pathname) => {
-  invalidateOAgentDatabaseValidation(pathname, "a refused open");
+  invalidateAurotroneAgentDatabaseValidation(pathname, "a refused open");
   revokeSqliteDatabaseAdmissionsForPath(pathname);
-  closeOAgentDatabaseByPath(pathname);
+  closeAurotroneAgentDatabaseByPath(pathname);
 };
 agentDatabaseBorrowers.refreshIdleTimer = refreshAgentDatabaseIdleTimer;
 registerAgentDatabaseResourceReleaseHandler((resource) => {
@@ -112,13 +112,13 @@ registerAgentDatabaseResourceReleaseHandler((resource) => {
 });
 
 const closeHandle = createAgentDatabaseHandleCloser(cache);
-export function closeCachedOAgentDatabase(database: OAgentDatabase) {
+export function closeCachedAurotroneAgentDatabase(database: AurotroneAgentDatabase) {
   discardAgentShutdownCheckpoint({ path: database.path });
   return closeHandle(database);
 }
 
 export function registerAgentDatabaseHandle(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   leaseId: string,
   env: NodeJS.ProcessEnv,
 ): void {
@@ -126,9 +126,9 @@ export function registerAgentDatabaseHandle(
   cache.databases.set(database.path, database);
 }
 
-export function deferOAgentPostCommitPublication(
-  database: OAgentDatabase,
-  publish: (options: OAgentDatabaseOptions) => void,
+export function deferAurotroneAgentPostCommitPublication(
+  database: AurotroneAgentDatabase,
+  publish: (options: AurotroneAgentDatabaseOptions) => void,
 ): boolean {
   if (!hasSqlitePostCommitScope(database.db)) {
     return false;
@@ -218,8 +218,8 @@ export function retainFailedAgentDatabaseClose(
     },
   };
   cache.retainedCloses.add(retained);
-  getODatabaseMaintenanceScope()?.own(retained, "agent-handles", retained.close);
-  cache.unregisterExitClose ??= registerProcessExitCleanup(closeOAgentDatabases);
+  getAurotroneDatabaseMaintenanceScope()?.own(retained, "agent-handles", retained.close);
+  cache.unregisterExitClose ??= registerProcessExitCleanup(closeAurotroneAgentDatabases);
 }
 
 export function revokePendingAgentDatabaseOpen(pathname: string, expectedAgentId?: string): void {
@@ -233,7 +233,7 @@ export function revokePendingAgentDatabaseOpen(pathname: string, expectedAgentId
   }
 }
 
-export function refreshAgentDatabaseIdleTimer(database: OAgentDatabase): void {
+export function refreshAgentDatabaseIdleTimer(database: AurotroneAgentDatabase): void {
   const existing = cache.idleTimers.get(database.db);
   if (existing) {
     existing.refresh();
@@ -246,7 +246,7 @@ export function refreshAgentDatabaseIdleTimer(database: OAgentDatabase): void {
       cache.idleTimers.delete(database.db);
       return;
     }
-    if (getODatabaseMaintenanceResourceScope(database.db)) {
+    if (getAurotroneDatabaseMaintenanceResourceScope(database.db)) {
       return;
     }
     if (database.db.isOpen && cache.borrowers.get(database.db)?.size) {
@@ -256,11 +256,11 @@ export function refreshAgentDatabaseIdleTimer(database: OAgentDatabase): void {
       timer.refresh();
       return;
     }
-    if (cleanupSignal.aborted && hasOAgentDatabaseAsyncResources({ path: database.path })) {
+    if (cleanupSignal.aborted && hasAurotroneAgentDatabaseAsyncResources({ path: database.path })) {
       return;
     }
     try {
-      closeCachedOAgentDatabase(database);
+      closeCachedAurotroneAgentDatabase(database);
       cache.databases.delete(database.path);
       cache.failures.delete(database.path);
       unregisterUnusedAgentDatabaseExitClose();
@@ -291,25 +291,25 @@ export function refreshAgentDatabaseIdleTimer(database: OAgentDatabase): void {
 }
 
 export async function closeMaintenanceAgentDatabase(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
 ): Promise<void> {
   await stopAgentDatabaseWalMaintenance(database);
   if (cache.databases.get(database.path) !== database) {
     return;
   }
-  closeCachedOAgentDatabase(database);
+  closeCachedAurotroneAgentDatabase(database);
   cache.databases.delete(database.path);
   cache.failures.delete(database.path);
 }
 
 export function createAgentDatabaseScopeOwnedClose(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   owner: string,
 ): () => Promise<void> {
   const release = retainAgentDatabase(database.db);
   return async () => {
     if (cache.databases.get(database.path) === database) {
-      await closeOAgentDatabaseByPathAsync(database.path, database.agentId);
+      await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
     } else if (database.db.isOpen) {
       throw new Error(`${owner} lost its database close owner.`);
     }
@@ -317,7 +317,7 @@ export function createAgentDatabaseScopeOwnedClose(
   };
 }
 
-export function closeOAgentDatabaseByPath(
+export function closeAurotroneAgentDatabaseByPath(
   pathname: string,
   expectedAgentId?: string,
 ): boolean {
@@ -343,44 +343,44 @@ export function closeAgentDatabaseByPathWithReceipt(pathname: string, expectedAg
   if (!database || (expectedAgentId !== undefined && database.agentId !== expectedAgentId)) {
     return undefined;
   }
-  const receipt = closeCachedOAgentDatabase(database);
+  const receipt = closeCachedAurotroneAgentDatabase(database);
   cache.databases.delete(resolvedPath);
   cache.failures.delete(resolvedPath);
   unregisterUnusedAgentDatabaseExitClose();
   return receipt;
 }
 
-type OAgentDatabaseWorkerCloseResult = { errors: Error[] } & (
+type AurotroneAgentDatabaseWorkerCloseResult = { errors: Error[] } & (
   | { settled: true }
   | { settled: false; pending: "database handle close" | "lease release" }
 );
 
-export function readOAgentDatabaseWorkerLeaseReceipt(
+export function readAurotroneAgentDatabaseWorkerLeaseReceipt(
   pathname: string,
-): OAgentDatabaseWorkerLeaseReceipt {
+): AurotroneAgentDatabaseWorkerLeaseReceipt {
   const resolvedPath = path.resolve(pathname);
   const database = cache.databases.get(resolvedPath);
   const lease = cache.leases.get(resolvedPath);
   if (!database?.db.isOpen || !lease || cache.failures.has(resolvedPath)) {
     throw new Error(`Agent database Worker has no admitted lease: ${resolvedPath}`);
   }
-  return readOAgentDatabaseWorkerLeaseReceiptFromClaim(lease.leaseId, {
+  return readAurotroneAgentDatabaseWorkerLeaseReceiptFromClaim(lease.leaseId, {
     agentId: database.agentId,
     path: database.path,
     env: lease.env,
   });
 }
 
-export async function settleOAgentDatabaseWorkerClose(
+export async function settleAurotroneAgentDatabaseWorkerClose(
   pathname: string,
-): Promise<OAgentDatabaseWorkerCloseResult> {
+): Promise<AurotroneAgentDatabaseWorkerCloseResult> {
   const resolvedPath = path.resolve(pathname);
   const errors: Error[] = [];
   const database = cache.databases.get(resolvedPath);
   if (database) {
     try {
       await stopAgentDatabaseWalMaintenance(database);
-      closeCachedOAgentDatabase(database);
+      closeCachedAurotroneAgentDatabase(database);
     } catch (error) {
       errors.push(error instanceof Error ? error : new Error(String(error)));
     }
@@ -404,7 +404,7 @@ export async function settleOAgentDatabaseWorkerClose(
     const lease = cache.leases.get(resolvedPath);
     if (lease) {
       try {
-        releaseOAgentDatabaseLease(lease.leaseId, {
+        releaseAurotroneAgentDatabaseLease(lease.leaseId, {
           env: lease.env,
           initializationAgentPaths: [resolvedPath],
         });
@@ -423,7 +423,7 @@ export async function settleOAgentDatabaseWorkerClose(
     : { errors, settled: true };
 }
 
-export function closeOAgentDatabases(rootPath?: string): void {
+export function closeAurotroneAgentDatabases(rootPath?: string): void {
   void revokeAgentDatabaseResources({ rootPath }, logResourceCloseFailure);
   for (const pathname of cache.pending.keys()) {
     if (rootPath === undefined || isPathInside(rootPath, pathname)) {
@@ -437,22 +437,22 @@ export function closeOAgentDatabases(rootPath?: string): void {
   }
   for (const pathname of cache.databases.keys()) {
     if (rootPath === undefined || isPathInside(rootPath, pathname)) {
-      closeOAgentDatabaseByPath(pathname);
+      closeAurotroneAgentDatabaseByPath(pathname);
     }
   }
 }
 
-export function recordOAgentDatabaseOpenFailure(pathname: string, error: Error): void {
+export function recordAurotroneAgentDatabaseOpenFailure(pathname: string, error: Error): void {
   cache.terminal.record(pathname, error);
 }
 
-export function closeOAgentDatabasesForTest(rootPath?: string): void {
-  closeOAgentDatabases(rootPath);
-  clearOAgentDatabaseValidationCache(rootPath);
+export function closeAurotroneAgentDatabasesForTest(rootPath?: string): void {
+  closeAurotroneAgentDatabases(rootPath);
+  clearAurotroneAgentDatabaseValidationCache(rootPath);
   cache.terminal.clearAll(rootPath);
 }
 
-export async function closeOAgentDatabasesAsync(rootPath?: string): Promise<void> {
+export async function closeAurotroneAgentDatabasesAsync(rootPath?: string): Promise<void> {
   const selection = { rootPath };
   await withAgentDatabaseCloseFence(selection, async (resourcePaths) => {
     const nativePaths = new Set(
@@ -464,7 +464,7 @@ export async function closeOAgentDatabasesAsync(rootPath?: string): Promise<void
     const results = await Promise.allSettled(
       [...paths].map((pathname) =>
         nativePaths.has(pathname)
-          ? closeOAgentDatabaseByPathAsync(pathname)
+          ? closeAurotroneAgentDatabaseByPathAsync(pathname)
           : drainAgentDatabaseResources({ ...selection, path: pathname }, async () => {}),
       ),
     );
@@ -478,7 +478,7 @@ export async function closeOAgentDatabasesAsync(rootPath?: string): Promise<void
   });
 }
 
-export async function closeOAgentDatabaseByPathAsync(
+export async function closeAurotroneAgentDatabaseByPathAsync(
   pathname: string,
   expectedAgentId?: string,
 ): Promise<boolean> {
@@ -497,9 +497,9 @@ export async function closeOAgentDatabaseByPathAsync(
     if (database && (expectedAgentId === undefined || database.agentId === expectedAgentId)) {
       await stopAgentDatabaseWalMaintenance(database);
     }
-    return closeOAgentDatabaseByPath(selection.path, expectedAgentId);
+    return closeAurotroneAgentDatabaseByPath(selection.path, expectedAgentId);
   });
 }
 
 export { cache as agentDatabaseLifecycle };
-export { registerOAgentDatabaseAsyncResource } from "./o-agent-db-resources.js";
+export { registerAurotroneAgentDatabaseAsyncResource } from "./aurotrone-agent-db-resources.js";

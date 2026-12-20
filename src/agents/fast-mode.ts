@@ -1,7 +1,7 @@
 import type { FastMode } from "@aurotrone/normalization-core/string-coerce";
 import { normalizeFastMode } from "../auto-reply/thinking.shared.js";
 import type { SessionEntry } from "../config/sessions.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeOpenAIServiceTier } from "../llm/providers/openai-fast-mode.js";
 import { type FastModeSource, resolveFastModeModelAutoOnSeconds } from "../shared/fast-mode.js";
 import { sameModelRoute } from "../shared/model-key.js";
@@ -29,7 +29,7 @@ type FastModeState = {
 };
 
 export function resolveFastModeState(params: {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   provider: string;
   model: string | undefined;
   agentId?: string;

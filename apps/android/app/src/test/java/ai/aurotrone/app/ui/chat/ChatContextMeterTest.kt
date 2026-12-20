@@ -1,15 +1,15 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.ChatDeliveryMirror
-import ai.o.app.chat.ChatMessage
-import ai.o.app.chat.ChatMessageContent
-import ai.o.app.chat.ChatMessageCost
-import ai.o.app.chat.ChatSessionEntry
-import ai.o.app.chat.ChatThinkingLevelOption
-import ai.o.app.chat.ChatThinkingLevelSelection
-import ai.o.app.chat.ChatTranscriptMarker
-import ai.o.app.i18n.NativeText
-import ai.o.app.i18n.resolveNativeText
+import ai.aurotrone.app.chat.ChatDeliveryMirror
+import ai.aurotrone.app.chat.ChatMessage
+import ai.aurotrone.app.chat.ChatMessageContent
+import ai.aurotrone.app.chat.ChatMessageCost
+import ai.aurotrone.app.chat.ChatSessionEntry
+import ai.aurotrone.app.chat.ChatThinkingLevelOption
+import ai.aurotrone.app.chat.ChatThinkingLevelSelection
+import ai.aurotrone.app.chat.ChatTranscriptMarker
+import ai.aurotrone.app.i18n.NativeText
+import ai.aurotrone.app.i18n.resolveNativeText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

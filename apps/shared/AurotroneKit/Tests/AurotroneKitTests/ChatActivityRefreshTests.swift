@@ -1,13 +1,13 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatActivityRefreshTests {
     @MainActor @Test func `refresh keeps the current child run`() async {
         let parent = "agent:main:main"
         let key = "agent:main:dashboard:third"
-        let active = OChatSessionEntry(
+        let active = AurotroneChatSessionEntry(
             key: key,
             kind: "direct",
             classification: "dashboard",
@@ -19,10 +19,10 @@ struct ChatActivityRefreshTests {
             subagentRunState: "historical",
             startedAt: 200)
         let children = [
-            OChatSessionEntry(key: "subagent:a", status: "running", startedAt: 10),
-            OChatSessionEntry(key: "subagent:b", status: "queued", startedAt: 20),
+            AurotroneChatSessionEntry(key: "subagent:a", status: "running", startedAt: 10),
+            AurotroneChatSessionEntry(key: "subagent:b", status: "queued", startedAt: 20),
             active,
-            OChatSessionEntry(
+            AurotroneChatSessionEntry(
                 key: "agent:main:dashboard:waiting",
                 classification: "dashboard",
                 updatedAt: 100,
@@ -40,7 +40,7 @@ struct ChatActivityRefreshTests {
         metadata.updatedAt = 101
         metadata.subagentRunState = nil
         let page = [partial, metadata]
-        let model = OChatViewModel(sessionKey: parent, transport: TestChatTransport(
+        let model = AurotroneChatViewModel(sessionKey: parent, transport: TestChatTransport(
             historyResponses: [],
             listSessionsHook: { _ in
                 .init(
@@ -64,7 +64,7 @@ struct ChatActivityRefreshTests {
         await model.fetchSessions(limit: 50)
         checkRoster()
         await model.loadActivityChildren(model.activityChildrenRequest)
-        let stale = OChatSessionsChangedEvent(
+        let stale = AurotroneChatSessionsChangedEvent(
             sessionKey: key,
             reason: "",
             phase: "message",
@@ -98,7 +98,7 @@ struct ChatActivityRefreshTests {
 
     @Test func `a separate turn does not settle a paused delegation`() {
         let parent = "agent:main:main"
-        var row = OChatSessionEntry(
+        var row = AurotroneChatSessionEntry(
             key: "agent:main:dashboard:waiting",
             sessionId: "waiting",
             parentSessionKey: parent,
@@ -128,15 +128,15 @@ struct ChatActivityRefreshTests {
 
     @MainActor @Test func `partial session end does not finish delegation`() async {
         let parent = "agent:main:main"
-        let child = OChatSessionEntry(
+        let child = AurotroneChatSessionEntry(
             key: "agent:main:subagent:route", updatedAt: 100, sessionId: "session", parentSessionKey: parent,
             status: "running", hasActiveRun: true, activeRunIds: ["route"], hasActiveSubagentRun: true,
             subagentRunState: "active", startedAt: 100)
-        let sibling = OChatSessionEntry(key: "subagent:hotel", status: "queued", startedAt: 120)
-        let page = OChatSessionEntry(
+        let sibling = AurotroneChatSessionEntry(key: "subagent:hotel", status: "queued", startedAt: 120)
+        let page = AurotroneChatSessionEntry(
             key: child.key, updatedAt: 150, sessionId: child.sessionId, parentSessionKey: parent,
             status: "done", hasActiveRun: false, endedAt: 150)
-        let model = OChatViewModel(sessionKey: parent, transport: TestChatTransport(
+        let model = AurotroneChatViewModel(sessionKey: parent, transport: TestChatTransport(
             historyResponses: [], listSessionsHook: { _ in
                 .init(ts: 150, path: nil, count: 1, defaults: nil, sessions: [page])
             }, listChildSessionsHook: { _ in .init(rows: [child, sibling], isComplete: true) }))
@@ -155,7 +155,7 @@ struct ChatActivityRefreshTests {
     @Test(arguments: ["done", "failed", "killed", "timeout"])
     func `only a new run can reopen a finished child`(status: String) {
         var children = ChatActivityChildren()
-        var row = OChatSessionEntry(
+        var row = AurotroneChatSessionEntry(
             key: "subagent:route", updatedAt: 150, sessionId: "same", parentSessionKey: "parent",
             status: status, hasActiveRun: false, subagentRunState: "historical", startedAt: 100, endedAt: 150)
         children.receive(.init(rows: [row], isComplete: true))
@@ -178,19 +178,19 @@ struct ChatActivityRefreshTests {
 
     @MainActor @Test(arguments: [false, true])
     func `a new queued run can reuse a finished session without a start time`(knownID: Bool) async throws {
-        let model = OChatViewModel(sessionKey: "parent", transport: TestChatTransport(
+        let model = AurotroneChatViewModel(sessionKey: "parent", transport: TestChatTransport(
             historyResponses: [], listChildSessionsHook: { _ in .init(rows: [], isComplete: true) }))
         let key = "agent:main:subagent:route"
         let data = Data(#"{"key":"agent:main:subagent:route","sessionId":"one","lastRunId":"old","status":"done"}"#
             .utf8)
-        var row = try JSONDecoder().decode(OChatSessionEntry.self, from: data)
+        var row = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: data)
         row.startedAt = 100
         row.endedAt = 150
         var finished = row
         if !knownID { finished.lastRunId = nil }
         model.activityChildren.receive(.init(rows: [finished], isComplete: true))
         let priorRequest = model.activityChildrenRequest
-        let partial = OChatSessionEntry(key: key, sessionId: "one", status: "queued")
+        let partial = AurotroneChatSessionEntry(key: key, sessionId: "one", status: "queued")
         model.activityChildren.observe(page: [partial], parentKey: "parent", advertised: [key])
         #expect(model.activityChildren.roster.first?.state == .done)
         for id in knownID ? ["old", "new"] : ["new"] {
@@ -204,7 +204,7 @@ struct ChatActivityRefreshTests {
         model.activityChildren.receive(.init(rows: [finished], isComplete: true))
         await model.loadActivityChildren(priorRequest)
         #expect(model.activityChildren.roster.first?.state == .queued)
-        #expect(model.activityChildren.rows[key].flatMap(OChildStopTarget.init)?.runID == "new")
+        #expect(model.activityChildren.rows[key].flatMap(AurotroneChildStopTarget.init)?.runID == "new")
         var stopped = finished
         stopped.lastRunId = nil
         stopped.endedAt = 180
@@ -215,7 +215,7 @@ struct ChatActivityRefreshTests {
 
     @Test func `only a complete active queue can reopen a child without a run ID`() {
         var children = ChatActivityChildren()
-        var finished = OChatSessionEntry(
+        var finished = AurotroneChatSessionEntry(
             key: "subagent:route", sessionId: "one", status: "done", startedAt: 100, endedAt: 150)
         finished.lastRunId = "old"
         children.receive(.init(rows: [finished], isComplete: true))
@@ -248,7 +248,7 @@ struct ChatActivityRefreshTests {
 
     @Test func `a yielded turn stays in Running until its descendants finish`() throws {
         let data = Data(#"{"key":"subagent:route","status":"done","yieldWaitReasons":["children"]}"#.utf8)
-        var row = try JSONDecoder().decode(OChatSessionEntry.self, from: data)
+        var row = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: data)
         var children = ChatActivityChildren()
         children.receive(.init(rows: [row], isComplete: true))
         #expect(children.roster.first?.state == .waiting)
@@ -267,7 +267,7 @@ struct ChatActivityRefreshTests {
     @Test(arguments: ["active", "paused"])
     func `a complete child read can settle a delegation after registry cleanup`(state: String) {
         var children = ChatActivityChildren()
-        var row = OChatSessionEntry(
+        var row = AurotroneChatSessionEntry(
             key: "subagent:route", sessionId: "same", parentSessionKey: "parent", status: "done",
             hasActiveSubagentRun: state == "active", subagentRunState: state, startedAt: 100)
         children.receive(.init(rows: [row], isComplete: true))

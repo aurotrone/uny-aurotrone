@@ -38,7 +38,7 @@ suite.define(() => {
           async ({ page }) => {
             await page.addInitScript(createControlUiMockSameOriginGatewayScript());
             const storageKey =
-              "o.new-session.preferences.v1:" +
+              "aurotrone.new-session.preferences.v1:" +
               gatewayOriginScope(controlUiBundledGatewayUrl(suite.server.baseUrl));
             if (source === "browser") {
               await page.addInitScript(
@@ -173,7 +173,7 @@ suite.define(() => {
                   .poll(() =>
                     page.evaluate(async () => {
                       const db = await new Promise<IDBDatabase>((resolve, reject) => {
-                        const request = indexedDB.open("o-control-ui");
+                        const request = indexedDB.open("aurotrone-control-ui");
                         request.addEventListener("success", () => resolve(request.result), {
                           once: true,
                         });
@@ -229,7 +229,7 @@ suite.define(() => {
                 await page.goto(suite.server.baseUrl + "legacy-draft-seed");
                 await page.evaluate(async () => {
                   const db = await new Promise<IDBDatabase>((resolve, reject) => {
-                    const request = indexedDB.open("o-control-ui");
+                    const request = indexedDB.open("aurotrone-control-ui");
                     request.addEventListener("success", () => resolve(request.result), {
                       once: true,
                     });
@@ -320,7 +320,7 @@ suite.define(() => {
                 .poll(() =>
                   page.evaluate(async () => {
                     const db = await new Promise<IDBDatabase>((resolve, reject) => {
-                      const request = indexedDB.open("o-control-ui");
+                      const request = indexedDB.open("aurotrone-control-ui");
                       request.addEventListener("success", () => resolve(request.result), {
                         once: true,
                       });
@@ -402,7 +402,7 @@ suite.define(() => {
                 .poll(() => page.locator('[data-chat-model-select="true"]').textContent())
                 .not.toContain("mini");
               await page.keyboard.press("ControlOrMeta+K");
-              const palette = page.locator("o-command-palette");
+              const palette = page.locator("aurotrone-command-palette");
               const prompt = palette.locator(".cmd-palette__input");
               await prompt.press("Tab");
               await prompt.fill("Start another task\nUsing configured defaults");

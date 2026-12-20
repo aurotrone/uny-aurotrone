@@ -6,7 +6,7 @@ import { readBestEffortConfigSnapshot } from "../config/config.js";
 import { createConfigIoContext } from "../config/io.context.js";
 import { readConfigFileSnapshotFromContext } from "../config/io.snapshot.js";
 import { clearRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   createCliFixture,
@@ -78,7 +78,7 @@ describe("CLI config producer lifetime", () => {
           body: 'throw new Error("provider runtime must not load for config defaults");',
         });
         writeJson(path.join(owner.dir, "package.json"), { type: "module" });
-        writeJson(path.join(owner.dir, "o.plugin.json"), {
+        writeJson(path.join(owner.dir, "aurotrone.plugin.json"), {
           id: owner.id,
           providers: ["anthropic"],
           configSchema: { type: "object", properties: {} },
@@ -100,7 +100,7 @@ describe("CLI config producer lifetime", () => {
           ANTHROPIC_OAUTH_TOKEN: undefined,
         },
         async () => {
-          const discover = vi.spyOn(discovery, "discoverOPlugins");
+          const discover = vi.spyOn(discovery, "discoverAurotronePlugins");
           const session = createPluginCliLoadSession();
           const read = await session.readConfig(() =>
             readBestEffortConfigSnapshot({ observe: false, skipPluginValidation: true }),
@@ -168,7 +168,7 @@ describe("CLI config producer lifetime", () => {
       meta: { migrations: { skillWorkshopPlugin: true } },
     });
     await withEnvAsync(env, async () => {
-      const discover = vi.spyOn(discovery, "discoverOPlugins");
+      const discover = vi.spyOn(discovery, "discoverAurotronePlugins");
       const session = createPluginCliLoadSession();
       const read = await session.readConfig(() =>
         readBestEffortConfigSnapshot({ observe: false, skipPluginValidation: true }),
@@ -235,7 +235,7 @@ it.each(["system-agent", "install-roots", "install-state"] as const)(
     const at = (...parts: string[]) => path.join(env.HOME, ...parts);
     const ids = ["alpha", "beta"];
     const entries = Object.fromEntries(ids.map((id) => [id, { workspace: at(id) }]));
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { ownership: "explicit", entries },
       plugins: { allow: ids },
     };

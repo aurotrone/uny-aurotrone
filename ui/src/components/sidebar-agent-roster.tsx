@@ -256,7 +256,7 @@ export function SidebarAgentRoster(props: {
   const error = () =>
     host().sessionData.rosterLoadFailed || snapshot()?.error || snapshot()?.subscriptionError;
   return (
-    <o-sidebar-agent-roster>
+    <aurotrone-sidebar-agent-roster>
       {renderSessionListFrame(
         host,
         <div class="sidebar-agent-roster">
@@ -286,7 +286,7 @@ export function SidebarAgentRoster(props: {
                       onContextMenu={(event) => openContextMenu(card().id, event)}
                       onKeyDown={(event) => openContextMenu(card().id, event)}
                     >
-                      <o-tooltip
+                      <aurotrone-tooltip
                         class="sidebar-pinned-agent__tooltip"
                         prop:placement="right-start"
                       >
@@ -327,7 +327,7 @@ export function SidebarAgentRoster(props: {
                               )}
                           </span>
                         </span>
-                      </o-tooltip>
+                      </aurotrone-tooltip>
                     </div>
                   );
                 }}
@@ -360,7 +360,7 @@ export function SidebarAgentRoster(props: {
           </Show>
         </div>,
       )}
-    </o-sidebar-agent-roster>
+    </aurotrone-sidebar-agent-roster>
   );
 
   function AgentGroup(groupProps: { card: ReturnType<typeof cards>[number] }) {
@@ -491,7 +491,7 @@ export function SidebarAgentRoster(props: {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-sidebar-agent-roster": HTMLAttributes<HTMLElement>;
+      "aurotrone-sidebar-agent-roster": HTMLAttributes<HTMLElement>;
     }
   }
 }

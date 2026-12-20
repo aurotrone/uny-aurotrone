@@ -12,8 +12,8 @@ import type { RespondFn } from "../gateway/server-methods/types.js";
 import { acquireGatewayLock, type GatewayLockHandle } from "../infra/gateway-lock.js";
 import * as stateOwner from "../infra/gateway-state-owner.js";
 import { readBackupRuns } from "../state/backup-run-records.js";
-import * as stateDb from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import * as stateDb from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { backupRecordCommand } from "./backup-record.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
@@ -26,8 +26,8 @@ vi.mock("../gateway/call.js", async (importOriginal) => ({
 let lock: GatewayLockHandle | null = null;
 const roots = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await stateDb.closeOStateDatabaseAsync();
-    stateDb.closeOStateDatabaseForTest();
+    await stateDb.closeAurotroneStateDatabaseAsync();
+    stateDb.closeAurotroneStateDatabaseForTest();
     await lock?.release();
     lock = null;
     resetConfigRuntimeState();
@@ -39,14 +39,14 @@ const roots = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 async function fixture(bootstrap = true) {
-  const root = roots.make("o-backup-owner-");
+  const root = roots.make("aurotrone-backup-owner-");
   vi.stubEnv("AUROTRONE_STATE_DIR", root);
   vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(root, "aurotrone.json"));
   if (bootstrap) {
     await fs.writeFile(path.join(root, "aurotrone.json"), "{}");
-    stateDb.runOStateWriteTransaction(() => undefined);
+    stateDb.runAurotroneStateWriteTransaction(() => undefined);
   }
-  return { databasePath: resolveOStateSqlitePath(), runtime: createTestRuntime() };
+  return { databasePath: resolveAurotroneStateSqlitePath(), runtime: createTestRuntime() };
 }
 
 async function receive(params: Record<string, unknown>, authority = true) {
@@ -101,7 +101,7 @@ it("records decimal bytes under offline custody and leaves an absent database ab
   const { databasePath, runtime } = await fixture(false);
   await backupRecordCommand(runtime, { status: "ok", target: "missing", json: true });
   await expect(fs.access(databasePath)).rejects.toMatchObject({ code: "ENOENT" });
-  stateDb.runOStateWriteTransaction(() => undefined);
+  stateDb.runAurotroneStateWriteTransaction(() => undefined);
   await backupRecordCommand(runtime, { status: "ok", target: "offline", bytes: "42", json: true });
   expect(await readBackupRuns(process.env)).toMatchObject([
     { target: "offline", status: "ok", bytes: 42 },
@@ -116,8 +116,8 @@ it.each(["accepted", "reply-lost", "refused"])(
   async (outcome) => {
     const { databasePath, runtime } = await fixture();
     if (outcome === "refused") {
-      await stateDb.closeOStateDatabaseAsync();
-      stateDb.closeOStateDatabaseForTest();
+      await stateDb.closeAurotroneStateDatabaseAsync();
+      stateDb.closeAurotroneStateDatabaseForTest();
     }
     lock = await acquireGatewayLock({ allowInTests: true, port: 18789 });
     const owner = stateOwner.captureGatewayStateOwner(databasePath)!;

@@ -1,5 +1,5 @@
 import type { SessionsDispatchResult } from "../../../packages/gateway-protocol/src/schema/session-placement.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { readGatewayRunId } from "../subagents/spawn/subagent-spawn-gateway.js";
 import type { InProcessGatewayCaller } from "./in-process-gateway.js";
@@ -20,7 +20,7 @@ export function readInheritedChildPlacement(
 }
 
 export async function startVisibleCloudSession(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   key: string;
   sessionId: string;
   target:

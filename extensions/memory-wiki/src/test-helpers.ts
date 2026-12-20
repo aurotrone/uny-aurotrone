@@ -1,16 +1,16 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
-import type { PluginBlobEntry, PluginBlobStore } from "o/plugin-sdk/plugin-state-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+import type { PluginBlobEntry, PluginBlobStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import {
-  resolvePreferredOTmpDir,
+  resolvePreferredAurotroneTmpDir,
   tempWorkspace,
   type TempWorkspace,
-} from "o/plugin-sdk/temp-path";
+} from "aurotrone/plugin-sdk/temp-path";
 import { afterEach, vi } from "vitest";
-import type { OPluginApi } from "../api.js";
+import type { AurotronePluginApi } from "../api.js";
 import {
   configureMemoryWikiCompiledCacheStore,
   createMemoryWikiCompiledCacheStore,
@@ -261,12 +261,12 @@ export function createMemoryWikiTestHarness() {
     await Promise.all(tempWorkspaces.splice(0).map((workspace) => workspace.cleanup()));
   });
 
-  // o-temp-dir: allow this shared harness couples workspace cleanup to cache and vault lifecycle.
+  // aurotrone-temp-dir: allow this shared harness couples workspace cleanup to cache and vault lifecycle.
   async function createTempDir(prefix: string): Promise<string> {
     configureCompiledCacheStore();
     configureStateStores();
     const workspace = await tempWorkspace({
-      rootDir: resolvePreferredOTmpDir(),
+      rootDir: resolvePreferredAurotroneTmpDir(),
       prefix,
     });
     tempWorkspaces.push(workspace);
@@ -332,7 +332,7 @@ export function createMemoryWikiTestHarness() {
           openKeyedStore: vi.fn(<T>() => createMemoryKeyedStore<T>()),
           openBlobStore: vi.fn(<T>() => createMemoryBlobStore<T>()),
         },
-      } as unknown as OPluginApi["runtime"],
+      } as unknown as AurotronePluginApi["runtime"],
       ...registrations,
     });
 

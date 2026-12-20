@@ -1,5 +1,5 @@
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
-import { createDeepSeekV4OpenAICompatibleThinkingWrapper } from "o/plugin-sdk/provider-stream-shared";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { createDeepSeekV4OpenAICompatibleThinkingWrapper } from "aurotrone/plugin-sdk/provider-stream-shared";
 import { isDeepSeekApiUrl } from "./model-credential.js";
 import { DEEPSEEK_MODEL_CATALOG } from "./models.js";
 

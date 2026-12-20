@@ -1,10 +1,10 @@
 import {
   formatInboundEnvelope,
   type resolveEnvelopeFormatOptions,
-} from "o/plugin-sdk/channel-inbound";
-import { parseDateStringTimestampMs } from "o/plugin-sdk/number-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { parseDateStringTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { IMessageRpcClient } from "../client.js";
 import { normalizeIMessageHandle } from "../targets.js";
 import { parseIMessageNotification } from "./parse-notification.js";

@@ -22,7 +22,7 @@ import type { CronJob } from "./types.js";
 
 const { createState, onTimer } = createSessionReaperTimerHarness();
 const log = createNoopLogger();
-const { makeStorePath } = createCronStoreHarness({ prefix: "o-cron-reaper-finally-" });
+const { makeStorePath } = createCronStoreHarness({ prefix: "aurotrone-cron-reaper-finally-" });
 let baseNow = 0;
 
 function dueJob(id: string): CronJob {

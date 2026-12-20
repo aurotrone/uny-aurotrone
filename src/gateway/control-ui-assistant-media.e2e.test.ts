@@ -26,7 +26,7 @@ test("serves local assistant media through scoped tickets over the gateway HTTP 
   const filePath = await write("测试 ticketed (final).txt", mediaBody);
   await withGatewayServer(
     async ({ port }) => {
-      const route = `http://127.0.0.1:${port}/__o__/assistant-media`;
+      const route = `http://127.0.0.1:${port}/__aurotrone__/assistant-media`;
       const url = (params: Record<string, string>) => `${route}?${new URLSearchParams(params)}`;
       const queryTokenUrl = url({ source: filePath, token: auth.token });
       expect((await readHttp(queryTokenUrl)).status).toBe(401);

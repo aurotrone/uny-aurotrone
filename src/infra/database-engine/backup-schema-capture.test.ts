@@ -13,7 +13,7 @@ import {
   updateMigrateCommand,
 } from "../../cli/update-cli/update-command-migrate.js";
 import { backupDoctorPostgresMigration } from "../../commands/doctor-postgres-migration.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as doctor from "../../flows/doctor-health.js";
 import { defaultRuntime } from "../../runtime.js";
 import {
@@ -28,12 +28,12 @@ import {
   readBackupEngine,
   verifyMatchedPostgresBackup,
 } from "../../snapshot/database-backup.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/o-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import * as updateDatabaseBackup from "../update-database-backup.js";
 import { formatUpdateDatabaseSnapshotReceipt } from "../update-database-snapshot-receipt.js";
@@ -50,17 +50,17 @@ import { workboardPortFixture, writePortAnchor } from "./port-backup.test-suppor
 import { admitDatabasePortDescriptor } from "./port-descriptor.js";
 import { inspectDatabasePort, materializeDatabasePort } from "./port.worker.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 type Seeded = {
-  state: Parameters<Parameters<typeof withOTestState>[1]>[0];
+  state: Parameters<Parameters<typeof withAurotroneTestState>[1]>[0];
   client: Client;
   namespace: string;
   namespaces: Set<string>;
   storeId: string;
   anchorPath: string;
-  config: OConfig;
+  config: AurotroneConfig;
   descriptor: Awaited<ReturnType<typeof workboardPortFixture>>["descriptor"];
 };
 
@@ -70,13 +70,13 @@ const schemaExists = async (client: Client, schema: string) =>
 
 async function withSeededWorkboard(run: (seeded: Seeded) => Promise<void>) {
   assert(connection);
-  await withOTestState({ scenario: "minimal", prefix: "pg-schema-" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal", prefix: "pg-schema-" }, async (state) => {
     const client = new Client({ connectionString: connection });
     const namespace = `backup_${randomUUID().replaceAll("-", "")}`;
     const namespaces = new Set([namespace]);
     const storeId = randomUUID();
     const anchorPath = state.statePath("plugins", "workboard", "workboard.sqlite");
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       database: { families: { workboard: { engine: "postgres" } }, postgres: { connection } },
       plugins: { entries: { workboard: { enabled: true } } },
     };
@@ -104,11 +104,11 @@ async function withSeededWorkboard(run: (seeded: Seeded) => Promise<void>) {
         });
       }
       writePortAnchor(anchorPath, storeId, namespace, true);
-      openOStateDatabase({ env: state.env });
-      await closeOStateDatabaseAsync();
+      openAurotroneStateDatabase({ env: state.env });
+      await closeAurotroneStateDatabaseAsync();
       await run({ state, client, namespace, namespaces, storeId, anchorPath, config, descriptor });
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       for (const owned of namespaces) {
         await client.query(`DROP SCHEMA IF EXISTS "${owned}" CASCADE`);
       }
@@ -133,7 +133,7 @@ it.skipIf(!connection)(
           postgresSchemaCaptures: true,
         });
         const shared = backup.databases.find(
-          (item) => item.path === state.statePath("state", "o.sqlite"),
+          (item) => item.path === state.statePath("state", "aurotrone.sqlite"),
         );
         assert(shared);
         expect(shared.exportDirectory).toBeUndefined();
@@ -278,7 +278,7 @@ it.skipIf(!connection).each(["before", "after"] as const)(
       ).toEqual([
         {
           note: JSON.stringify({
-            oCapture: {
+            aurotroneCapture: {
               prefixHash: createHash("sha256").update(prefix).digest("hex"),
               captureId,
             },
@@ -288,7 +288,7 @@ it.skipIf(!connection).each(["before", "after"] as const)(
       expect(
         (
           await client.query(
-            `SELECT store_id, title FROM "${gate.namespace}".o_schema_meta CROSS JOIN "${gate.namespace}".workboard_cards`,
+            `SELECT store_id, title FROM "${gate.namespace}".aurotrone_schema_meta CROSS JOIN "${gate.namespace}".workboard_cards`,
           )
         ).rows,
       ).toEqual([{ store_id: storeId, title: "Captured" }]);
@@ -404,7 +404,7 @@ it.skipIf(!connection)(
         ).rows[0]!.note;
         expect(note).not.toContain(path.dirname(anchorPath));
         expect(JSON.parse(note)).toEqual({
-          oCapture: {
+          aurotroneCapture: {
             prefixHash: createHash("sha256").update(prefix).digest("hex"),
             captureId: removedId,
           },
@@ -468,7 +468,7 @@ it.skipIf(!connection)(
     const id = () => randomUUID().replaceAll("-", "");
     const [runtime, foreign] = [`oc_runtime_${id()}`, `oc_foreign_${id()}`];
     const schemas = { [runtime]: `restore_${id()}`, [foreign]: `restore_${id()}` };
-    const prefix = `/missing-${id()}/state/o.sqlite.pre-startup-migration-`;
+    const prefix = `/missing-${id()}/state/aurotrone.sqlite.pre-startup-migration-`;
     const storeId = randomUUID();
     await admin.connect();
     const url = new URL(connection);
@@ -479,15 +479,15 @@ it.skipIf(!connection)(
       await admin.query(`CREATE ROLE "${runtime}" LOGIN; CREATE ROLE "${foreign}" NOLOGIN`);
       for (const [owner, schema] of Object.entries(schemas)) {
         const marker = JSON.stringify({
-          oCapture: {
+          aurotroneCapture: {
             prefixHash: createHash("sha256").update(prefix).digest("hex"),
             captureId: randomUUID(),
           },
         });
         await admin.query(`CREATE SCHEMA "${schema}" AUTHORIZATION "${owner}";
-        CREATE TABLE "${schema}".o_schema_meta (store_id text);
-        ALTER TABLE "${schema}".o_schema_meta OWNER TO "${owner}";
-        INSERT INTO "${schema}".o_schema_meta VALUES ('${storeId}');
+        CREATE TABLE "${schema}".aurotrone_schema_meta (store_id text);
+        ALTER TABLE "${schema}".aurotrone_schema_meta OWNER TO "${owner}";
+        INSERT INTO "${schema}".aurotrone_schema_meta VALUES ('${storeId}');
         COMMENT ON SCHEMA "${schema}" IS '${marker}'`);
       }
       await client.connect();
@@ -516,13 +516,13 @@ it.skipIf(!connection)(
   "captures an agent store on PostgreSQL in a schema while state stays on SQLite",
   async () => {
     assert(connection);
-    await withOTestState({ scenario: "minimal", prefix: "pg-mixed-" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal", prefix: "pg-mixed-" }, async (state) => {
       const client = new Client({ connectionString: connection });
       const namespace = `agent_${randomUUID().replaceAll("-", "")}`;
       const namespaces = new Set([namespace]);
       const storeId = randomUUID();
-      const agentPath = path.join(state.agentDir("main"), "o-agent.sqlite");
-      const config: OConfig = {
+      const agentPath = path.join(state.agentDir("main"), "aurotrone-agent.sqlite");
+      const config: AurotroneConfig = {
         database: {
           families: { agent: { engine: "postgres" } },
           postgres: { connection, schemaPrefix: "mixed" },
@@ -548,8 +548,8 @@ it.skipIf(!connection)(
         }
         writePortAnchor(agentPath, storeId, namespace);
         await descriptor.admit?.(agentPath, { connection, schemaPrefix: "mixed" });
-        openOStateDatabase({ env: state.env });
-        await closeOStateDatabaseAsync();
+        openAurotroneStateDatabase({ env: state.env });
+        await closeAurotroneStateDatabaseAsync();
         const backup = await createUpdateDatabaseBackupWithFixtureTransport({
           backupRoot: state.path("update"),
           stateDir: state.stateDir,
@@ -559,7 +559,7 @@ it.skipIf(!connection)(
           postgresSchemaCaptures: true,
         });
         const shared = backup.databases.find(
-          (item) => item.path === state.statePath("state", "o.sqlite"),
+          (item) => item.path === state.statePath("state", "aurotrone.sqlite"),
         );
         assert(shared);
         expect(readBackupEngine(shared.snapshotPath)).toEqual({ engine: "sqlite" });
@@ -582,7 +582,7 @@ it.skipIf(!connection)(
             .rows,
         ).toEqual([{ main_key: "main" }]);
       } finally {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         for (const owned of namespaces) {
           await client.query(`DROP SCHEMA IF EXISTS "${owned}" CASCADE`);
         }
@@ -599,7 +599,7 @@ it.skipIf(!connection)(
       async ({ state, client, namespace, namespaces, storeId, anchorPath, config }) => {
         const env = state.env;
         const backup = await createUpdateDatabaseBackupWithFixtureTransport({
-          backupRoot: path.join(state.home, ".o.package-backup-4242-1795000000000"),
+          backupRoot: path.join(state.home, ".aurotrone.package-backup-4242-1795000000000"),
           stateDir: state.stateDir,
           config,
           env,
@@ -638,12 +638,12 @@ it.skipIf(!connection)(
           finishUpdateRun(runId, { status }, { env });
         }
         clock.mockRestore();
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         const output = vi.spyOn(defaultRuntime, "writeJson").mockImplementation(() => {});
         const exit = vi.spyOn(defaultRuntime, "exit").mockImplementation(() => undefined as never);
         const cleanup = async () => {
           await updateCleanupCommand({ yes: true, json: true });
-          await closeOStateDatabaseAsync();
+          await closeAurotroneStateDatabaseAsync();
           const report = output.mock.lastCall?.[0] as { artifacts: Array<{ path: string }> };
           return report.artifacts.find((item) => item.path === backup.directory);
         };

@@ -16,7 +16,7 @@ import {
   type FastModeAutoProgressState,
 } from "../../agents/fast-mode.js";
 import { isAgentRunRestartAbortReason } from "../../agents/run-termination.js";
-import { stripOMcpToolPrefix } from "../../agents/tool-display-call.js";
+import { stripAurotroneMcpToolPrefix } from "../../agents/tool-display-call.js";
 import { inferToolMetaFromArgsCore, isCommandBearingToolCall } from "../../agents/tool-display.js";
 import { normalizeAgentPlanSteps } from "../../channels/streaming.js";
 import type { AgentEventPayload } from "../../infra/agent-events.js";
@@ -149,7 +149,7 @@ export function createCliToolSummaryTracker(params: {
     noteToolEvent: async (payload: CliToolEventPayload): Promise<boolean> => {
       if (payload.phase === "start") {
         if (payload.toolCallId && payload.name) {
-          const name = stripOMcpToolPrefix(payload.name);
+          const name = stripAurotroneMcpToolPrefix(payload.name);
           toolByCallId.set(payload.toolCallId, {
             name,
             meta: inferToolMetaFromArgsCore(name, payload.args, {
@@ -165,7 +165,7 @@ export function createCliToolSummaryTracker(params: {
       }
       const storedTool = payload.toolCallId ? toolByCallId.get(payload.toolCallId) : undefined;
       const toolName =
-        payload.name === undefined ? storedTool?.name : stripOMcpToolPrefix(payload.name);
+        payload.name === undefined ? storedTool?.name : stripAurotroneMcpToolPrefix(payload.name);
       const meta =
         params.commandDetailsVisible || !storedTool?.commandBearing ? storedTool?.meta : undefined;
       if (payload.toolCallId) {
@@ -265,7 +265,7 @@ async function runCliAgentWithLifecycleInternal(
     try {
       await params.onFastModeAutoProgress?.({
         text: summary,
-        channelData: { oProgressKind: FAST_MODE_AUTO_PROGRESS_KIND },
+        channelData: { aurotroneProgressKind: FAST_MODE_AUTO_PROGRESS_KIND },
       });
     } catch {}
   };

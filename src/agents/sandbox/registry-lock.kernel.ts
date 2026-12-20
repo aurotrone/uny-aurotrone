@@ -4,12 +4,12 @@ import type { EngineConnection } from "../../infra/sql-connection.js";
 import { withSqliteDatabaseWriteScope } from "../../infra/sqlite-database-admission.js";
 import { isLockOwnerDefinitelyStale } from "../../infra/stale-lock-file.js";
 import { getFileLockProcessStartTime } from "../../shared/pid-alive.js";
-import type { DB } from "../../state/o-state-db.generated.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
 import {
-  readOStateLease,
-  releaseOStateLeaseInTransaction,
+  readAurotroneStateLease,
+  releaseAurotroneStateLeaseInTransaction,
   stateLeaseWriteScope,
-} from "../../state/o-state-lease-store.js";
+} from "../../state/aurotrone-state-lease-store.js";
 import type { SandboxRegistryLock } from "./registry.kernel.js";
 
 function leaseIdentity({ containerName, owner }: SandboxRegistryLock) {
@@ -24,13 +24,13 @@ export function acquireSandboxRegistryLockInDatabase(
 ): boolean {
   const identity = leaseIdentity(lock);
   return withSqliteDatabaseWriteScope(db, [stateLeaseWriteScope(identity)], () => {
-    const current = readOStateLease(db, identity);
+    const current = readAurotroneStateLease(db, identity);
     if (current) {
       const payload = safeParseJsonRecord(current.payloadJson ?? "") ?? null;
       if (!isLockOwnerDefinitelyStale({ payload })) {
         return false;
       }
-      releaseOStateLeaseInTransaction(db, { ...identity, owner: current.owner });
+      releaseAurotroneStateLeaseInTransaction(db, { ...identity, owner: current.owner });
     }
     if (processStartTime === undefined) {
       processStartTime = getFileLockProcessStartTime(process.pid);
@@ -63,5 +63,5 @@ export function releaseSandboxRegistryLockInDatabase(
   db: EngineConnection,
   lock: SandboxRegistryLock,
 ): void {
-  releaseOStateLeaseInTransaction(db, leaseIdentity(lock));
+  releaseAurotroneStateLeaseInTransaction(db, leaseIdentity(lock));
 }

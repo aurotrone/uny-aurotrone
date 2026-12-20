@@ -1,4 +1,4 @@
-import type { OConfig as Config } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig as Config } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { normalizeCompatibilityConfig } from "./doctor-contract-api.js";
 

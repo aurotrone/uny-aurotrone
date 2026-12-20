@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { normalizeComparablePath } from "../infra/install-package-dir.test-support.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { resolvePluginNpmProjectDir } from "./install-paths.js";
 import { installPluginFromNpmPackArchive, installPluginFromNpmSpec } from "./install.js";
 import { packPlugins, startStaticRegistry } from "./test-helpers/npm-registry-fixtures.js";
@@ -23,7 +23,7 @@ afterEach(async () => {
     }
   } finally {
     try {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
     } finally {
       vi.unstubAllEnvs();
     }
@@ -34,7 +34,7 @@ it.each(["npm", "npm-pack"] as const)(
   "refuses a returned Promise after real %s preparation without moving the original project",
   { timeout: 120_000 },
   async (source) => {
-    const rootDir = tempDirs.make("o-managed-npm-authority-");
+    const rootDir = tempDirs.make("aurotrone-managed-npm-authority-");
     const npmDir = path.join(rootDir, "managed-npm");
     const packageName = "managed-authority-fixture";
     vi.stubEnv("AUROTRONE_HOME", rootDir);

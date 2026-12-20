@@ -1,12 +1,12 @@
 import path from "node:path";
 import { tempWorkspace } from "@aurotrone/fs-safe/temp";
 import { coerceErrorMessage } from "@aurotrone/normalization-core";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginAcceptedDeclaredSurface } from "../config/types.plugins.js";
 import { resolvePathViaExistingAncestorSync } from "../infra/boundary-path.js";
 import { normalizeAuroHubSha256Integrity } from "../infra/aurohub-integrity.js";
 import { isPathInside } from "../infra/path-guards.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { inspectPluginCapabilityArtifact } from "../plugins/capability-artifact.js";
 import { buildPluginCapabilitySummary } from "../plugins/capability-summary.js";
 import { installPluginFromAuroHub } from "../plugins/aurohub.js";
@@ -38,7 +38,7 @@ export function inspectTemplatePluginCapabilities(
   rootDir: string,
   pluginId: string,
   env?: NodeJS.ProcessEnv,
-  config: OConfig = {},
+  config: AurotroneConfig = {},
   currentArtifactDir?: string,
 ) {
   const { declared, manifest, manifests } = inspectPluginCapabilityArtifact(rootDir, env, {
@@ -74,7 +74,7 @@ export type TemplatePluginProbeDeps = {
   probePlugin?: typeof installPluginFromAuroHub;
   inspectPluginCapabilities?: typeof inspectTemplatePluginCapabilities;
   env?: NodeJS.ProcessEnv;
-  config?: OConfig;
+  config?: AurotroneConfig;
   currentArtifactDir?: string;
 };
 
@@ -166,8 +166,8 @@ export async function probeTemplatePluginArtifact(
   } as const;
   const workspace = isolateFromLiveExtensions
     ? await tempWorkspace({
-        rootDir: resolvePreferredOTmpDir(),
-        prefix: "o-template-plugin-probe-",
+        rootDir: resolvePreferredAurotroneTmpDir(),
+        prefix: "aurotrone-template-plugin-probe-",
       })
     : undefined;
   let probe: Awaited<ReturnType<typeof installPluginFromAuroHub>>;
@@ -199,7 +199,7 @@ export async function preflightTemplatePluginPackage(
   pkg: TemplatePackage,
   options: {
     env?: NodeJS.ProcessEnv;
-    config?: OConfig;
+    config?: AurotroneConfig;
     deps?: { preflightPlugin?: typeof preflightPluginInstall } & TemplatePluginProbeDeps;
   } = {},
 ): Promise<TemplatePackagePreflightResult> {

@@ -1,4 +1,4 @@
-import { asNonArrayRecord, isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asNonArrayRecord, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { ocPathSegment } from "./policy-state-helpers.js";
 import type { PolicyGatewayExposureEvidence } from "./policy-state-types.js";
 
@@ -16,7 +16,7 @@ export function scanPolicyGatewayExposure(
   entries.push({
     id: bind === undefined ? "gateway-bind-default" : "gateway-bind",
     kind: "bind",
-    source: "oc://o.config/gateway/bind",
+    source: "oc://aurotrone.config/gateway/bind",
     value: bind ?? (tailscaleForcesLoopback ? "loopback" : "runtime-default"),
     nonLoopback:
       bind === undefined
@@ -30,7 +30,7 @@ export function scanPolicyGatewayExposure(
     entries.push({
       id: "gateway-custom-bind-host",
       kind: "bind",
-      source: "oc://o.config/gateway/customBindHost",
+      source: "oc://aurotrone.config/gateway/customBindHost",
       value: customBindHost,
       nonLoopback: isRuntimeNonLoopbackCustomBindHost(customBindHost),
     });
@@ -40,27 +40,27 @@ export function scanPolicyGatewayExposure(
   entries.push({
     id: "gateway-auth-mode",
     kind: "auth",
-    source: "oc://o.config/gateway/auth/mode",
+    source: "oc://aurotrone.config/gateway/auth/mode",
     value: typeof auth.mode === "string" ? auth.mode : "token",
     explicit: typeof auth.mode === "string",
   });
   entries.push({
     id: "gateway-auth-rate-limit",
     kind: "authRateLimit",
-    source: "oc://o.config/gateway/auth/rateLimit",
+    source: "oc://aurotrone.config/gateway/auth/rateLimit",
     value: isRecord(auth.rateLimit),
     explicit: isRecord(auth.rateLimit),
   });
 
   const controlUi = asNonArrayRecord(gateway.controlUi);
   for (const [suffix, value, source] of [
-    ["enabled", controlUi.enabled, "oc://o.config/gateway/controlUi/enabled"],
-    ["insecure-auth", false, "oc://o.invariant/gateway/controlUi/deviceIdentity"],
-    ["device-auth-disabled", false, "oc://o.invariant/gateway/controlUi/deviceIdentity"],
+    ["enabled", controlUi.enabled, "oc://aurotrone.config/gateway/controlUi/enabled"],
+    ["insecure-auth", false, "oc://aurotrone.invariant/gateway/controlUi/deviceIdentity"],
+    ["device-auth-disabled", false, "oc://aurotrone.invariant/gateway/controlUi/deviceIdentity"],
     [
       "host-origin-fallback",
       controlUi.dangerouslyAllowHostHeaderOriginFallback,
-      "oc://o.config/gateway/controlUi/dangerouslyAllowHostHeaderOriginFallback",
+      "oc://aurotrone.config/gateway/controlUi/dangerouslyAllowHostHeaderOriginFallback",
     ],
   ] as const) {
     if (typeof value === "boolean") {
@@ -72,7 +72,7 @@ export function scanPolicyGatewayExposure(
     entries.push({
       id: "gateway-tailscale-mode",
       kind: "tailscale",
-      source: "oc://o.config/gateway/tailscale/mode",
+      source: "oc://aurotrone.config/gateway/tailscale/mode",
       value: tailscale.mode,
     });
   }
@@ -80,7 +80,7 @@ export function scanPolicyGatewayExposure(
     entries.push({
       id: "gateway-tailscale-preserve-funnel",
       kind: "tailscale",
-      source: "oc://o.config/gateway/tailscale/preserveFunnel",
+      source: "oc://aurotrone.config/gateway/tailscale/preserveFunnel",
       value: "funnel",
     });
   }
@@ -90,14 +90,14 @@ export function scanPolicyGatewayExposure(
     entries.push({
       id: "gateway-mode-remote",
       kind: "remote",
-      source: "oc://o.config/gateway/mode",
+      source: "oc://aurotrone.config/gateway/mode",
       value: "remote",
     });
     if (typeof remote.url === "string" && remote.url.trim() !== "") {
       entries.push({
         id: "gateway-remote-url",
         kind: "remote",
-        source: "oc://o.config/gateway/remote/url",
+        source: "oc://aurotrone.config/gateway/remote/url",
         value: true,
       });
     }
@@ -121,7 +121,7 @@ function pushGatewayHttpEndpointEvidence(
   if (!isRecord(config) || config.enabled !== true) {
     return;
   }
-  const source = `oc://o.config/gateway/http/endpoints/${endpoint}`;
+  const source = `oc://aurotrone.config/gateway/http/endpoints/${endpoint}`;
   entries.push({
     id: `gateway-http-${endpoint}`,
     kind: "httpEndpoint",
@@ -188,7 +188,7 @@ function pushGatewayNodeCommandEvidence(
       entries.push({
         id: `${idPrefix}-${normalized}`,
         kind,
-        source: `oc://o.config/gateway/nodes/commands/${list}/#${index}`,
+        source: `oc://aurotrone.config/gateway/nodes/commands/${list}/#${index}`,
         value: normalized,
         command: normalized,
       });

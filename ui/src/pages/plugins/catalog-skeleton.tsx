@@ -76,7 +76,7 @@ export function PluginCatalogSkeleton(props: { label?: string }): JSX.Element {
     };
   });
   return (
-    <o-plugin-catalog-skeleton
+    <aurotrone-plugin-catalog-skeleton
       ref={(element) => {
         host = element;
       }}
@@ -87,6 +87,6 @@ export function PluginCatalogSkeleton(props: { label?: string }): JSX.Element {
         cards: cards(),
         ref: (el) => (grid = el),
       })}
-    </o-plugin-catalog-skeleton>
+    </aurotrone-plugin-catalog-skeleton>
   );
 }

@@ -19,7 +19,7 @@ function reportFor(overrides: Partial<BrowserStatus>, extensionVersion?: string)
     chosenBrowser: null,
     detectedBrowser: "chromium",
     detectedExecutablePath: "/usr/bin/chromium",
-    userDataDir: "/tmp/o",
+    userDataDir: "/tmp/aurotrone",
     color: "#FF4500",
     headless: false,
     attachOnly: false,

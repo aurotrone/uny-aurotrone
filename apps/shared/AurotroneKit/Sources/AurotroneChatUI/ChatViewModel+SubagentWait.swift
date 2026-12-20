@@ -10,14 +10,14 @@ struct ChatSubagentWait: Equatable {
     /// Name a single known unfinished helper; the roster may still be partial.
     let child: Child?
 
-    static func isWaiting(_ session: OChatSessionEntry?, runActive: Bool) -> Bool {
+    static func isWaiting(_ session: AurotroneChatSessionEntry?, runActive: Bool) -> Bool {
         guard let session, !runActive, session.archived != true else { return false }
         return session.hasActiveSubagentRun == true && !Self.isRunning(session)
     }
 
     static func resolve(
-        session: OChatSessionEntry?,
-        sessions: [OChatSessionEntry],
+        session: AurotroneChatSessionEntry?,
+        sessions: [AurotroneChatSessionEntry],
         runActive: Bool) -> ChatSubagentWait?
     {
         guard let session, isWaiting(session, runActive: runActive) else { return nil }
@@ -35,13 +35,13 @@ struct ChatSubagentWait: Equatable {
     }
 
     /// Match src/shared/session-run-state.ts: terminal status wins over stale liveness.
-    private static func isRunning(_ session: OChatSessionEntry) -> Bool {
+    private static func isRunning(_ session: AurotroneChatSessionEntry) -> Bool {
         if let status = session.status, status != "queued", status != "running" { return false }
         return session.hasActiveRun ?? (session.status == "running" || session.status == "queued")
     }
 }
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     var subagentWait: ChatSubagentWait? {
         ChatSubagentWait.resolve(
             session: self.currentSessionEntry(),

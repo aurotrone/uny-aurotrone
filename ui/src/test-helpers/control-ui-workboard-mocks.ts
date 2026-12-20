@@ -3,8 +3,8 @@ import type { ControlUiMockGateway, ControlUiMockRequestHandler } from "./contro
 import type { buildWorkboardMocks } from "./control-ui-workboard-fixtures.ts";
 
 export function installWorkboardBoardMock(seed: ReturnType<typeof buildWorkboardMocks>): void {
-  const gateway = (window as Window & { oControlUiE2eGateway?: ControlUiMockGateway })
-    .oControlUiE2eGateway;
+  const gateway = (window as Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway })
+    .aurotroneControlUiE2eGateway;
   if (!gateway) {
     return;
   }

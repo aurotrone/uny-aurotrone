@@ -7,7 +7,7 @@ import {
   writeOpenAiResponsesText,
 } from "../../test/helpers/openai-responses-sse.js";
 import { clearRuntimeConfigSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { setTestEnvValue } from "../test-utils/env.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
@@ -35,7 +35,7 @@ it(
   { timeout: 120_000 },
   async () => {
     const { envSnapshot, tempHome, workspaceDir } = await setupGatewayTempHome({
-      prefix: "o-gw-code-mode-clock-",
+      prefix: "aurotrone-gw-code-mode-clock-",
     });
     const deviceIdentity = loadOrCreateDeviceIdentity({
       path: path.join(
@@ -52,7 +52,7 @@ it(
     const approvalPluginPath = path.join(workspaceDir, ".aurotrone", "extensions", approvalPluginId);
     await fs.mkdir(approvalPluginPath, { recursive: true });
     await fs.writeFile(
-      path.join(approvalPluginPath, "o.plugin.json"),
+      path.join(approvalPluginPath, "aurotrone.plugin.json"),
       JSON.stringify({
         id: approvalPluginId,
         activation: { onStartup: true },
@@ -159,7 +159,7 @@ it(
     try {
       const configPath = await createGatewayConfigPath(tempHome);
       const mockProvider = buildMockOpenAiResponsesProvider(openaiBaseUrl);
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           defaults: {
             workspace: workspaceDir,

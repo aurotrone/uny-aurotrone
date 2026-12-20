@@ -9,9 +9,9 @@ import {
 } from "../agents/tools/common.js";
 import type { GatewayRequestHandlerOptions } from "../gateway/server-methods/types.js";
 import { formatErrorMessage } from "../infra/errors.js";
-import type { OPluginApi } from "../plugins/plugin-api.types.js";
-import type { OPluginConfigSchema } from "../plugins/plugin-config-schema.types.js";
-import type { OPluginNodeInvokePolicy } from "../plugins/plugin-registration.types.js";
+import type { AurotronePluginApi } from "../plugins/plugin-api.types.js";
+import type { AurotronePluginConfigSchema } from "../plugins/plugin-config-schema.types.js";
+import type { AurotronePluginNodeInvokePolicy } from "../plugins/plugin-registration.types.js";
 import { parseAgentSessionKey } from "../sessions/session-key-utils.js";
 import type { MeetingPluginConfig as SharedMeetingPluginConfig } from "./plugin-config.js";
 import { registerMeetingPluginRuntime } from "./plugin-registration.js";
@@ -48,9 +48,9 @@ export type MeetingPluginEntryOptions<
   Runtime extends MeetingPluginRuntime<Request>,
 > = {
   cap: string;
-  configSchema: OPluginConfigSchema & { parse(value: unknown): Config };
-  createNodePolicy(config: Config): OPluginNodeInvokePolicy;
-  createRuntime(params: { api: OPluginApi; config: Config }): Runtime;
+  configSchema: AurotronePluginConfigSchema & { parse(value: unknown): Config };
+  createNodePolicy(config: Config): AurotronePluginNodeInvokePolicy;
+  createRuntime(params: { api: AurotronePluginApi; config: Config }): Runtime;
   description: string;
   disabledMessage: string;
   gatewayMethodPrefix: string;
@@ -66,13 +66,13 @@ export type MeetingPluginEntryOptions<
   normalizeRequesterSessionKey(value: unknown, trustedOwner: boolean): string | undefined;
   normalizeToolAgentId(agentId: string | undefined): string | undefined;
   normalizeUrl(url: string): string;
-  registerCli(api: OPluginApi, config: Config): void;
+  registerCli(api: AurotronePluginApi, config: Config): void;
   registerNodeWhen(config: Config): boolean;
   resolveGatewayTimeoutMs(config: Config): number;
   resolveToolRuntime(
-    api: OPluginApi,
+    api: AurotronePluginApi,
     agentId: string | undefined,
-  ): Promise<OPluginApi["runtime"] | undefined>;
+  ): Promise<AurotronePluginApi["runtime"] | undefined>;
   toolDescription: string;
   toolLabel: string;
   toolName: string;
@@ -172,7 +172,7 @@ export function createMeetingPluginEntryOptions<
     name: options.name,
     description: options.description,
     configSchema: options.configSchema,
-    register(api: OPluginApi) {
+    register(api: AurotronePluginApi) {
       const config = options.configSchema.parse(api.pluginConfig) as Config;
       const ensureRuntime = registerMeetingPluginRuntime(api, config, options);
       const registerGatewayMethod = (

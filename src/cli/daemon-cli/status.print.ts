@@ -699,6 +699,6 @@ export function printDaemonStatus(status: DaemonStatus, opts: { json: boolean; d
   }
 
   defaultRuntime.log(`${label("Troubles:")} run ${formatCliCommand("aurotrone status")}`);
-  defaultRuntime.log(`${label("Troubleshooting:")} https://docs.o.ai/help/troubleshooting`);
-  defaultRuntime.log(`${label("Support:")} https://community.o.ai/`);
+  defaultRuntime.log(`${label("Troubleshooting:")} https://docs.aurotrone.ai/help/troubleshooting`);
+  defaultRuntime.log(`${label("Support:")} https://community.aurotrone.ai/`);
 }

@@ -2,10 +2,10 @@ import fs from "node:fs";
 import { expect, it, vi } from "vitest";
 import { readGatewayLockProcessNamespace } from "../../infra/gateway-lock-payload.js";
 import { acquireGatewayStateOwner } from "../../infra/gateway-state-owner.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { observeMainThreadFs } from "../../test-utils/main-thread-fs-spies.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as archiveWorkers from "./session-accessor.sqlite-archive.js";
 import { loadTranscriptEventsSync } from "./session-accessor.sqlite-read.js";
 import { readSessionColdTranscript } from "./session-cold-storage-state.js";
@@ -22,9 +22,9 @@ import {
 it.each(["hot", "archived", "maintenance"])(
   "checks owned Gateway %s access without synchronous filesystem work on the host",
   async (kind) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const gatewayOwner = acquireGatewayStateOwner({
-        databasePath: resolveOStateSqlitePath(state.env),
+        databasePath: resolveAurotroneStateSqlitePath(state.env),
         payload: {
           pid: process.pid,
           createdAt: new Date().toISOString(),
@@ -34,7 +34,7 @@ it.each(["hot", "archived", "maintenance"])(
         },
       });
       try {
-        const storePath = state.statePath("agents", "main", "agent", "o-agent.sqlite");
+        const storePath = state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite");
         const fixture = await createSessionColdStorageFixture(storePath);
         const events = loadTranscriptEventsSync(fixture.scope);
         if (kind === "archived") {
@@ -59,15 +59,15 @@ it.each(["hot", "archived", "maintenance"])(
         }
         expect(filesystem.stacks()).toEqual([]);
       } finally {
-        await closeOAgentDatabasesAsync();
+        await closeAurotroneAgentDatabasesAsync();
         gatewayOwner.release();
       }
     }),
 );
 
 it("refuses archived restoration when its database is replaced at the commit grant", async () =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
-    const storePath = state.statePath("agents", "main", "agent", "o-agent.sqlite");
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    const storePath = state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite");
     const fixture = await createSessionColdStorageFixture(storePath);
     await runSessionColdStorageMaintenance({ config: maintenanceConfig(storePath) });
     let before = fixture.snapshot();

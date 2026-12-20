@@ -54,7 +54,7 @@ describe("iOS release shell wrapper arguments", () => {
   });
 
   function runSharedFastlane(args: string[], bundleGemfile = "") {
-    const binDir = tempDirs.make("o-fastlane-test-");
+    const binDir = tempDirs.make("aurotrone-fastlane-test-");
     const bundle = path.join(binDir, "bundle");
     const fastlane = path.join(binDir, "fastlane");
     writeFileSync(

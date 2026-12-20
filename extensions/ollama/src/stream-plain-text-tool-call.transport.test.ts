@@ -1,5 +1,5 @@
 import { createServer, type Server } from "node:http";
-import type { Tool } from "o/plugin-sdk/llm";
+import type { Tool } from "aurotrone/plugin-sdk/llm";
 import { afterEach, describe, expect, it } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { createModel } from "../model.test-support.js";
@@ -169,7 +169,7 @@ const freeFormExecTool = {
 
 const toolCallDispatcherTool = {
   name: "dispatch_action",
-  description: "Call an exact Tool Search result id or name through O.",
+  description: "Call an exact Tool Search result id or name through Aurotrone.",
   parameters: {
     type: "object",
     required: ["id"],

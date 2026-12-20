@@ -1,9 +1,9 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { WorkboardCard } from "@aurotrone/workboard-contract";
-import { capturePluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
+import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { expect, it, vi } from "vitest";
-import type { OPluginApi } from "../../extensions/workboard/api.js";
+import type { AurotronePluginApi } from "../../extensions/workboard/api.js";
 import plugin from "../../extensions/workboard/index.js";
 import {
   createOperationalRunInstanceRef,
@@ -90,7 +90,7 @@ it.each(["run_settled", "subagent_ended"] as const)(
       payload: { kind: "systemEvent", text: "categorize board" },
     });
     const settled = finished.waitForOk(job.id);
-    const services: Parameters<OPluginApi["registerService"]>[0][] = [];
+    const services: Parameters<AurotronePluginApi["registerService"]>[0][] = [];
     let subagentEnded: PluginHookHandlerMap["subagent_ended"] | undefined;
     const methods: GatewayMethodDescriptorInput[] = [];
     const captured = capturePluginRegistration({

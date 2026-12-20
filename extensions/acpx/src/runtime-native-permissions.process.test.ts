@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createAgentRegistry } from "@aurotrone/acpx-cli/agent-registry";
+import { createAgentRegistry } from "acpx/agent-registry";
 import { expect, it } from "vitest";
 import type { AcpTurnApprovals } from "./permission-approval.js";
 import {

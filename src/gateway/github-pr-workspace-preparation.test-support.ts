@@ -250,7 +250,7 @@ export async function fixture(
       if (argv[0] === "gh") {
         const endpoint = argv.find((arg) => /^(repos|user)\//u.test(arg))!;
         const reference =
-          /^repos\/((?:aurotrone|contributor)\/o)\/git\/ref\/heads\/(.+)$/u.exec(endpoint);
+          /^repos\/((?:aurotrone|contributor)\/aurotrone)\/git\/ref\/heads\/(.+)$/u.exec(endpoint);
         if (reference) {
           const [, repository, ref] = reference;
           return commandResult(
@@ -264,18 +264,18 @@ export async function fixture(
           );
         }
         const reads: Record<string, unknown> = {
-          "repos/o/o": baseRepo,
-          "repos/contributor/o": headRepo,
+          "repos/aurotrone/aurotrone": baseRepo,
+          "repos/contributor/aurotrone": headRepo,
           "user/101": { id: 101, login: "contributor" },
-          "repos/o/o/collaborators/contributor/permission": {
+          "repos/aurotrone/aurotrone/collaborators/contributor/permission": {
             permission: "read",
             user: { id: 101, login: "contributor" },
           },
-          "repos/contributor/o/collaborators/contributor/permission": {
+          "repos/contributor/aurotrone/collaborators/contributor/permission": {
             permission: "read",
             user: { id: 101, login: "contributor" },
           },
-          [`repos/o/o/pulls/${pr.number}`]: pr,
+          [`repos/aurotrone/aurotrone/pulls/${pr.number}`]: pr,
         };
         const value = endpoint.includes("/branches/") ? branch : reads[endpoint];
         if (!value) {
@@ -286,7 +286,7 @@ export async function fixture(
       if (argv.includes("fetch")) {
         return await runCommandBuffered(
           argv.map((arg) =>
-            /^https:\/\/github\.com\/(aurotrone|contributor)\/o\.git$/u.test(arg)
+            /^https:\/\/github\.com\/(aurotrone|contributor)\/aurotrone\.git$/u.test(arg)
               ? pathToFileURL(upstream).href
               : arg,
           ),

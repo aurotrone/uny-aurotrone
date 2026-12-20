@@ -13,7 +13,7 @@ vi.mock("../../scripts/lib/repo-root.mjs", async (importOriginal) => ({
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("reports declaration comments across source roots while ignoring tagged and skipped sources", async () => {
-  fixture.root = dirs.make("o-deprecated-jsdoc-");
+  fixture.root = dirs.make("aurotrone-deprecated-jsdoc-");
   const { write } = fixtureFiles(fixture.root);
   write(
     "src/a.ts",

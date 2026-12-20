@@ -32,7 +32,7 @@ let service: ReturnType<typeof createWorkerBootstrapArtifactTransferService>;
 let rateLimiter: AuthRateLimiter | undefined;
 
 beforeEach(async () => {
-  root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "o-bootstrap-wire-"));
+  root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "aurotrone-bootstrap-wire-"));
   authorized = true;
   service = createWorkerBootstrapArtifactTransferService();
   const callback = createArtifactTransferHttpCallback(service);
@@ -78,7 +78,7 @@ async function prepare(contents: string | Buffer = "source-runtime") {
   });
   return {
     artifact,
-    url: `${origin}/__o__/worker-bootstrap/artifacts/${artifact.tarballSha256}`,
+    url: `${origin}/__aurotrone__/worker-bootstrap/artifacts/${artifact.tarballSha256}`,
     headers: { authorization: `Bearer ${receipt.token}` },
   };
 }
@@ -97,7 +97,7 @@ it("delivers an artifact only on its digest route with a header bearer", async (
   for (const rejectedUrl of [
     url.replace(artifact.tarballSha256, "a".repeat(64)),
     `${url}?token=not-a-header`,
-    `${origin}/__o__/worker-bootstrap/other`,
+    `${origin}/__aurotrone__/worker-bootstrap/other`,
   ]) {
     const response = await fetch(rejectedUrl, { headers });
     expect(response.headers.get("cache-control")).toBe("no-store");
@@ -106,10 +106,10 @@ it("delivers an artifact only on its digest route with a header bearer", async (
   expect((await fetch(url)).status).toBe(404);
   const response = await fetch(url, { headers });
   expect(response.status).toBe(200);
-  expect(response.headers.get("x-o-content-sha256")).toBe(artifact.tarballSha256);
+  expect(response.headers.get("x-aurotrone-content-sha256")).toBe(artifact.tarballSha256);
   expect(response.headers.get("content-length")).toBe(String(artifact.tarballBytes));
   await expect(response.text()).resolves.toBe("source-runtime");
-  expect((await fetch(`${origin}/__o__/worker-bootstrap-other`)).status).toBe(418);
+  expect((await fetch(`${origin}/__aurotrone__/worker-bootstrap-other`)).status).toBe(418);
 });
 
 it.each(["gzip", "zstd"])(
@@ -152,14 +152,14 @@ it.each(["gzip", "zstd"])(
       await settled.promise;
       return { response, body };
     };
-    const manifestHeaders = { ...headers, "x-o-artifact": "manifest" };
-    expect((await fetch(url, { headers: { "x-o-artifact": "manifest" } })).status).toBe(404);
+    const manifestHeaders = { ...headers, "x-aurotrone-artifact": "manifest" };
+    expect((await fetch(url, { headers: { "x-aurotrone-artifact": "manifest" } })).status).toBe(404);
     const { response, body: manifestBody } = await receive({ headers: manifestHeaders });
     expect(progress).toHaveBeenLastCalledWith(manifestBody.length, {
       representation: "manifest",
       totalBytes: manifestBody.length,
     });
-    expect(response.headers.get("x-o-content-sha256")).toBe(
+    expect(response.headers.get("x-aurotrone-content-sha256")).toBe(
       createHash("sha256").update(manifestBody).digest("hex"),
     );
     expect(JSON.parse(gunzipSync(manifestBody).toString("utf8"))).toEqual([
@@ -180,8 +180,8 @@ it.each(["gzip", "zstd"])(
       method: "POST",
       headers: {
         ...headers,
-        "x-o-artifact": "files",
-        "x-o-artifact-compression": compression,
+        "x-aurotrone-artifact": "files",
+        "x-aurotrone-artifact-compression": compression,
         "content-type": "application/json",
       },
       body: JSON.stringify(Buffer.from([2]).toString("base64")),

@@ -3,7 +3,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getInternalToolExecutionPreparer } from "../../packages/agent-core/src/internal-hooks.js";
 import { createDeferred, withTestTimeout } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { SessionEntry } from "../config/sessions.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { resetDiagnosticEventsForTest } from "../infra/diagnostic-events.js";
@@ -45,7 +45,7 @@ import { createToolSearchCatalogRef, registerHeadlessToolSearchCatalog } from ".
 import { setToolTerminalPresentation } from "./tool-terminal-presentation.js";
 
 type BeforeToolCallHandlerMock = ReturnType<typeof vi.fn>;
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-client-tool-policy-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-client-tool-policy-");
 
 function asAgentTool(tool: {
   description?: string;
@@ -830,7 +830,7 @@ describe("before_tool_call hook deduplication (#15502)", () => {
       setActivePluginRegistry(registry);
       initializeGlobalHookRunner(registry);
       try {
-        const codeModeConfig: OConfig = { tools: { codeMode: true } };
+        const codeModeConfig: AurotroneConfig = { tools: { codeMode: true } };
         const catalogRef = createToolSearchCatalogRef();
         registerHeadlessToolSearchCatalog({ catalogRef, tools: [] });
         const execTool = createCodeModeTools({

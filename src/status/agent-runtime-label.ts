@@ -10,7 +10,7 @@ import {
 } from "../agents/agent-runtime-id.js";
 import { isCliProvider, type CliProviderClassifier } from "../agents/model-selection.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveSessionPinnedHarnessId } from "../sessions/agent-harness-session-key.js";
 
 const AGENT_RUNTIME_LABELS: Readonly<Record<string, string>> = {
@@ -28,7 +28,7 @@ export function formatAgentRuntimeName(runtime: string, pluginLabel?: string): s
 }
 
 export function resolveAgentRuntimeLabel(args: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   sessionEntry?: Pick<
     SessionEntry,
     | "acp"

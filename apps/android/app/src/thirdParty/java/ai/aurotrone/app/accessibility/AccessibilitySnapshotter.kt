@@ -1,4 +1,4 @@
-package ai.o.app.accessibility
+package ai.aurotrone.app.accessibility
 
 import android.graphics.Rect
 import android.text.InputType
@@ -18,7 +18,7 @@ internal data class AccessibilitySnapshotCapture(
 )
 
 internal class AccessibilitySnapshotter {
-  fun capture(service: OAccessibilityService): AccessibilitySnapshotCapture {
+  fun capture(service: AurotroneAccessibilityService): AccessibilitySnapshotCapture {
     val root = service.rootInActiveWindow
     val packageName = root?.packageName?.toString()
     val windowTitle = root?.readWindowTitle()

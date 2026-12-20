@@ -143,8 +143,8 @@ collections per minute across two consecutive windows of at least 10 seconds
 also retire warm workers, at most once per minute.
 
 Prometheus exports
-`o_worker_started_total{script="code-mode-node.worker.js"}` and
-`o_worker_retired_total`. Diagnostic memory samples and stability logs
+`aurotrone_worker_started_total{script="code-mode-node.worker.js"}` and
+`aurotrone_worker_retired_total`. Diagnostic memory samples and stability logs
 expose the cumulative `workerLifecycle` counters. Retirement reasons:
 
 | Reason            | Meaning                                        |

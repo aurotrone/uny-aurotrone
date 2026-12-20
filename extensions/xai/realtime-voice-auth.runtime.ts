@@ -1,11 +1,11 @@
-import { resolveAgentDir } from "o/plugin-sdk/agent-scope-runtime";
-import type { OConfig } from "o/plugin-sdk/provider-auth";
-import { resolveApiKeyForProvider } from "o/plugin-sdk/provider-auth-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { resolveAgentDir } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
+import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export async function resolveXaiRealtimeApiKey(
   configApiKey: string | undefined,
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   agentId?: string,
 ): Promise<string> {
   const direct =

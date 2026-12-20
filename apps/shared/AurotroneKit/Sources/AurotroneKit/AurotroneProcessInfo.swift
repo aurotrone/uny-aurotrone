@@ -1,12 +1,12 @@
 import Foundation
 
-public enum OProcessInfo {
+public enum AurotroneProcessInfo {
     public static let isRunningTests: Bool = {
         let process = ProcessInfo.processInfo
         let environment = process.environment
         let processName = process.processName
         let arguments = process.arguments
-        if OProcessInfo.resolveIsRunningTests(
+        if AurotroneProcessInfo.resolveIsRunningTests(
             environment: environment,
             processName: processName,
             arguments: arguments,
@@ -14,7 +14,7 @@ public enum OProcessInfo {
         {
             return true
         }
-        return OProcessInfo.resolveIsRunningTests(
+        return AurotroneProcessInfo.resolveIsRunningTests(
             environment: environment,
             processName: processName,
             arguments: arguments,

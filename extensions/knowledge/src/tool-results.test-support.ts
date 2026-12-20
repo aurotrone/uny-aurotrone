@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { OPluginToolFactory } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginToolFactory } from "aurotrone/plugin-sdk/plugin-entry";
 import { expect } from "vitest";
 import { HASH_PREFIX_CHARS } from "./hash-fence.js";
 import plugin from "./index.js";
@@ -16,8 +16,8 @@ export const fence = (r: ClaimRevision) => ({
 export const prefix = (hash: string) => hash.slice(0, HASH_PREFIX_CHARS);
 
 export function captureToolFactories() {
-  const factories = new Map<string, OPluginToolFactory>();
-  const registerTool = (factory: OPluginToolFactory<1 | 2>, options: { name: string }) => {
+  const factories = new Map<string, AurotronePluginToolFactory>();
+  const registerTool = (factory: AurotronePluginToolFactory<1 | 2>, options: { name: string }) => {
     factories.set(
       options.name,
       typeof factory === "function"

@@ -6,9 +6,9 @@ import {
   loadSessionEntryReadOnly,
   loadTranscriptEvents,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { TemplateInstallOutcome } from "../../shared/template-install-notice.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { completeAgentOnboarding } from "./agents-onboarding.js";
 import { readChatHistoryPage } from "./chat-history-pages.js";
 import { publishTemplateInstallEvent } from "./templates-add-conversation.js";
@@ -53,8 +53,8 @@ const outcomes: TemplateInstallOutcome[] = [
   { kind: "automation-failed", declarationId: "morning", name: "Morning review" },
 ];
 it.each(outcomes)("publishes only one installer-authored outcome: $kind", async (outcome) => {
-  await withOTestState({ label: "template-result-notice" }, async () => {
-    const config: OConfig = { agents: { entries: { main: {}, scout: {} } } };
+  await withAurotroneTestState({ label: "template-result-notice" }, async () => {
+    const config: AurotroneConfig = { agents: { entries: { main: {}, scout: {} } } };
     setRuntimeConfigSnapshot(config);
     const broadcast = vi.fn();
     const context = { getRuntimeConfig: () => config, broadcast, nodeSendToSession: vi.fn() };
@@ -91,7 +91,7 @@ it.each(outcomes)("publishes only one installer-authored outcome: $kind", async 
       expect(messages[0]).toMatchObject({
         role: "assistant",
         content: [],
-        oDisplayContent: [outcome.plugin],
+        aurotroneDisplayContent: [outcome.plugin],
       });
       expect(broadcast.mock.calls[0]?.[1]).toMatchObject({
         message: { content: [outcome.plugin] },
@@ -122,7 +122,7 @@ it.each(outcomes)("publishes only one installer-authored outcome: $kind", async 
       expect(messages[0]).toMatchObject({
         ...projected,
         content: [],
-        oDisplayContent: [block],
+        aurotroneDisplayContent: [block],
       });
       expect(broadcast.mock.calls[0]?.[1]).toMatchObject({ message: projected });
       const history = await readChatHistoryPage({

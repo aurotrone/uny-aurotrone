@@ -11,7 +11,7 @@ export const PROGRESS_RECEIPT_HANDOFF_COMPAT_RECORD = {
     "Adapt editable progress cards through ReplyDispatchRuntimeInfo.adoptProgressDraft. The released receipt-based adoptProgressContinuation type is retained until an announced later ordinary stable release and explicit maintainer approval; the host never offers it, so adapters keep ordinary waiting-reply delivery.",
   docsPath: "/plugins/sdk-migration/compatibility-policy#progress-card-handoff",
   surfaces: [
-    "o/plugin-sdk/reply-runtime.ReplyDispatchRuntimeInfo.adoptProgressContinuation",
+    "aurotrone/plugin-sdk/reply-runtime.ReplyDispatchRuntimeInfo.adoptProgressContinuation",
   ],
   diagnostics: [
     "TypeScript @deprecated annotation and migration documentation; no runtime warnings",

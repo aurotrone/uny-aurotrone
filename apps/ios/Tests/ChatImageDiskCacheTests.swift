@@ -1,15 +1,15 @@
 import Foundation
 import XCTest
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 final class ChatImageDiskCacheTests: XCTestCase {
     private func key(
         _ id: String,
-        _ variant: OChatImageVariant = .original,
+        _ variant: AurotroneChatImageVariant = .original,
         account: String = "a",
         gateway: String = "home",
         session: String = "main",
-        agent: String = "main") -> OChatMediaCacheKey
+        agent: String = "main") -> AurotroneChatMediaCacheKey
     {
         .init(
             gatewayID: gateway,
@@ -20,22 +20,22 @@ final class ChatImageDiskCacheTests: XCTestCase {
             variant: variant)
     }
 
-    private func item(_ byte: UInt8, _ size: Int = 4) -> OChatMediaData {
+    private func item(_ byte: UInt8, _ size: Int = 4) -> AurotroneChatMediaData {
         .init(data: Data(repeating: byte, count: size), mimeType: "image/png", etag: "v\(byte)")
     }
 
     func testPersistentVariantsAndScope() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
-        let client = try OClientDatabases(
+        let client = try AurotroneClientDatabases(
             directoryURL: root,
             mediaCacheDirectoryURL: root.appending(path: "Media"))
         let db = try XCTUnwrap(client.mediaCache)
-        for (n, variant) in [OChatImageVariant.thumbnail, .intermediate, .original].enumerated() {
+        for (n, variant) in [AurotroneChatImageVariant.thumbnail, .intermediate, .original].enumerated() {
             try await db.storeMedia(self.item(UInt8(n)), for: self.key("photo", variant))
         }
-        let reopened = OChatMediaCache(directoryURL: root.appending(path: "Media"))
-        for (n, variant) in [OChatImageVariant.thumbnail, .intermediate, .original].enumerated() {
+        let reopened = AurotroneChatMediaCache(directoryURL: root.appending(path: "Media"))
+        for (n, variant) in [AurotroneChatImageVariant.thumbnail, .intermediate, .original].enumerated() {
             let stored = try await reopened.cachedMedia(self.key("photo", variant))
             XCTAssertEqual(stored?.data, self.item(UInt8(n)).data)
             XCTAssertEqual(stored?.etag, "v\(n)")
@@ -54,7 +54,7 @@ final class ChatImageDiskCacheTests: XCTestCase {
         XCTAssertNil(otherAccount)
         XCTAssertNil(otherGateway)
         try await reopened.removeImages(for: self.key("photo"))
-        for variant in [OChatImageVariant.thumbnail, .intermediate, .original] {
+        for variant in [AurotroneChatImageVariant.thumbnail, .intermediate, .original] {
             let missing = try await reopened.cachedMedia(self.key("photo", variant))
             XCTAssertNil(missing)
         }
@@ -63,9 +63,9 @@ final class ChatImageDiskCacheTests: XCTestCase {
     func testDownloadedFilesAndImagesShareTheProductionLimit() async throws {
         let root = URL.cachesDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
-        let media = OChatMediaCache(directoryURL: root)
+        let media = AurotroneChatMediaCache(directoryURL: root)
         let chunk = 8 * 1024 * 1024
-        func key(_ n: Int) -> OChatMediaCacheKey {
+        func key(_ n: Int) -> AurotroneChatMediaCacheKey {
             n.isMultiple(of: 2) ? self.key("photo-\(n)") : .init(
                 gatewayID: "home",
                 credentialBinding: "a",
@@ -111,7 +111,7 @@ final class ChatImageDiskCacheTests: XCTestCase {
     func testTouchEvictionOversizeAndClear() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
-        let client = try OClientDatabases(
+        let client = try AurotroneClientDatabases(
             directoryURL: root,
             mediaCacheDirectoryURL: root.appending(path: "Media"))
         let db = try XCTUnwrap(client.mediaCache)

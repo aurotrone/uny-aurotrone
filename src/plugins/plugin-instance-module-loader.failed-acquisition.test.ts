@@ -118,7 +118,7 @@ it("cleans up rejected native ESM acquisitions and failed compiled evaluations",
           assert.throws(() => broken.loadModule(brokenSource), /broken plugin helper/);
           await broken.dispose();
           // Failed evaluations must release compiler state, not just their capture files.
-          const retained = globalThis[Symbol.for("o.retainedNativeEsmPluginModules")];
+          const retained = globalThis[Symbol.for("aurotrone.retainedNativeEsmPluginModules")];
           assert.equal([...retained.values()].filter(state => !state.loaded)
             .reduce((count, state) => count + state.builds.size, 0), 0);
         });

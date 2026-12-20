@@ -10,7 +10,7 @@ import {
   recordUpdateRunVerification,
 } from "../infra/update-run-ledger.js";
 import type { UpdateRunRecord, UpdateRunStep } from "../infra/update-run-record.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { VERSION } from "../version.js";
 import { buildStatusUpdateRows } from "./status-update-restart.ts";
 import {
@@ -24,15 +24,15 @@ vi.mock(import("../infra/update-check.js"), async (original) => ({
   ...(await original()),
   checkUpdateStatus: mocks.checkUpdateStatus,
 }));
-vi.mock(import("../infra/o-root.js"), async (original) => ({
+vi.mock(import("../infra/aurotrone-root.js"), async (original) => ({
   ...(await original()),
-  resolveOPackageRoot: async () => "/repo",
+  resolveAurotronePackageRoot: async () => "/repo",
 }));
 
 const tempDirs = createTempDirTracker();
 let now: number;
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-status-ledger-"));
+  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-status-ledger-"));
   now = 1_000_000;
   vi.spyOn(Date, "now").mockImplementation(() => now);
   mocks.checkUpdateStatus.mockReset().mockImplementation(
@@ -46,7 +46,7 @@ beforeEach(() => {
   );
 });
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   tempDirs.cleanup();

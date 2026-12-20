@@ -12,10 +12,10 @@ import {
   resolveSqliteScope,
   toDatabaseOptions,
 } from "../config/sessions/session-accessor.sqlite-scope.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-import type { DB } from "../state/o-agent-db.generated.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import {
   cleanupSessionStateForTest,
   useSessionStoreTempDirs,
@@ -30,7 +30,7 @@ afterEach(() => vi.restoreAllMocks());
 async function fixture(store: "canonical" | "shared" | "partitioned" = "canonical") {
   const root = roots.make();
   const env = { ...process.env, HOME: root, AUROTRONE_STATE_DIR: root };
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: { main: {}, ...(store === "shared" ? { ops: {} } : {}) },
@@ -51,7 +51,7 @@ async function fixture(store: "canonical" | "shared" | "partitioned" = "canonica
     sessionStartedAt: now - 2000,
   });
   const options = toDatabaseOptions(resolveSqliteScope(scope));
-  const database = () => openOAgentDatabase(options).db;
+  const database = () => openAurotroneAgentDatabase(options).db;
   const query = getNodeSqliteKysely<Pick<DB, "heartbeat_outcomes">>(database());
   const execute = <Row>(statement: Compilable<Row>) =>
     executeSqliteQuerySync(database(), statement);

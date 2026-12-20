@@ -17,7 +17,7 @@ import {
   runBeforeToolCallHook,
   wrapToolWithBeforeToolCallHook,
 } from "./agent-tools.before-tool-call.js";
-import { createOCodingTools } from "./agent-tools.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
 import type { ExtensionContext } from "./sessions/extensions/types.js";
 import type { AnyAgentTool } from "./tools/common.js";
 import { withGatewayToolCallerIdentity } from "./tools/gateway-caller-context.js";
@@ -168,11 +168,11 @@ it.each(["slack", "telegram"] as const)(
 it("uses the transport channel when tool policy provider differs", async () => {
   requireApproval("my-plugin");
 
-  const tempDir = tempDirs.make("o-hook-route-");
+  const tempDir = tempDirs.make("aurotrone-hook-route-");
   await fs.writeFile(join(tempDir, "note.txt"), "hello");
   allowApproval("transport-route-id");
 
-  const tools = createOCodingTools({
+  const tools = createAurotroneCodingTools({
     workspaceDir: tempDir,
     messageProvider: "discord-voice",
     messageChannel: "discord",

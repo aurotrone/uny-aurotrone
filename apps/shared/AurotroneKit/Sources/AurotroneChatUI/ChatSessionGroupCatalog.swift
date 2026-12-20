@@ -1,11 +1,11 @@
 import Foundation
 
 /// Shared catalog order, with session categories retained when the catalog is unavailable or incomplete.
-public enum OChatSessionGroupCatalog {
+public enum AurotroneChatSessionGroupCatalog {
     public static func names(
-        catalog: [OChatSessionGroup]?,
+        catalog: [AurotroneChatSessionGroup]?,
         local: [String],
-        sessions: [OChatSessionEntry]) -> [String]
+        sessions: [AurotroneChatSessionEntry]) -> [String]
     {
         let ordered = catalog?.sorted {
             $0.position == $1.position ? $0.name < $1.name : $0.position < $1.position

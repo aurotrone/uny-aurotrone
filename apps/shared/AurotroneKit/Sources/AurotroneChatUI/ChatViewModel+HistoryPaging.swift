@@ -1,9 +1,9 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 /// Older history pages, ported from web `ui/src/pages/chat/chat-pane-history.ts:383-567`.
 /// The newest page owns the first `olderCursor`; each older page owns the next one.
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     private enum OlderHistoryPage {
         case prepended
         /// The page only overlapped loaded rows; its boundary still moved.
@@ -60,7 +60,7 @@ extension OChatViewModel {
     private func loadOlderHistoryPage(cursor: String, session: SessionSnapshot) async -> OlderHistoryPage {
         let cursorGeneration = self.historyCursorGeneration
         let depth = self.olderHistoryDepth
-        let pageCache = self.transcriptCache as? OChatSQLiteTranscriptCache
+        let pageCache = self.transcriptCache as? AurotroneChatSQLiteTranscriptCache
         let agentID = Self.transcriptCacheAgentID(sessionKey: session.key, agentID: session.deliveryAgentID)
         do {
             let payload = try await self.requestOlderHistoryPage(
@@ -138,8 +138,8 @@ extension OChatViewModel {
     private func requestOlderHistoryPage(
         cursor: String,
         session: SessionSnapshot,
-        cache: OChatSQLiteTranscriptCache?,
-        agentID: String?) async throws -> OChatHistoryPayload
+        cache: AurotroneChatSQLiteTranscriptCache?,
+        agentID: String?) async throws -> AurotroneChatHistoryPayload
     {
         let showCachedPage = { @MainActor @Sendable in
             guard !Task.isCancelled, self.provisionalOlderHistoryIDs.isEmpty,
@@ -168,7 +168,7 @@ extension OChatViewModel {
         return false
     }
 
-    private func replaceProvisionalOlderHistory(with older: [OChatMessage], finishing: Bool = false) -> Bool {
+    private func replaceProvisionalOlderHistory(with older: [AurotroneChatMessage], finishing: Bool = false) -> Bool {
         let ids = self.provisionalOlderHistoryIDs
         guard !ids.isEmpty else { return false }
         self.provisionalOlderHistoryIDs = []
@@ -204,7 +204,7 @@ extension OChatViewModel {
         return finishing || !canonical.isEmpty
     }
 
-    func invalidateChangedFullMessages(provisional: [OChatMessage], canonical: [OChatMessage]) {
+    func invalidateChangedFullMessages(provisional: [AurotroneChatMessage], canonical: [AurotroneChatMessage]) {
         let confirmed = Dictionary(canonical.compactMap { message in
             ChatPayloadDecoding.trimmedNonEmptyString(message.transcriptMessageID).map { ($0, message) }
         }, uniquingKeysWith: { first, _ in first })
@@ -223,9 +223,9 @@ extension OChatViewModel {
         self.isCurrentSession(session) && self.historyOlderCursor == cursor
     }
 
-    /// Prepends rows not already loaded, matched by `__o.id`, else `__o.seq`
+    /// Prepends rows not already loaded, matched by `__aurotrone.id`, else `__aurotrone.seq`
     /// (web `lib/chat/history-message-identity.ts:57-127`).
-    private func unloadedOlderHistory(_ older: [OChatMessage]) -> [OChatMessage] {
+    private func unloadedOlderHistory(_ older: [AurotroneChatMessage]) -> [AurotroneChatMessage] {
         guard !older.isEmpty else { return [] }
         if self.olderHistorySourceCounts == nil {
             var counts: [String: Int] = [:]
@@ -244,7 +244,7 @@ extension OChatViewModel {
         }
     }
 
-    private func prependOlderHistory(_ unique: [OChatMessage], reconcilingLocalSends: Bool = true) -> Bool {
+    private func prependOlderHistory(_ unique: [AurotroneChatMessage], reconcilingLocalSends: Bool = true) -> Bool {
         guard !unique.isEmpty else { return false }
         // A local send has no transcript ID until its canonical page arrives. Move that same
         // bubble into transcript order; equal text from another send is not a match.
@@ -275,7 +275,7 @@ extension OChatViewModel {
         return true
     }
 
-    nonisolated static func historySourceIdentity(for message: OChatMessage) -> String? {
+    nonisolated static func historySourceIdentity(for message: AurotroneChatMessage) -> String? {
         if let id = ChatPayloadDecoding.trimmedNonEmptyString(message.transcriptMessageID) { return "id:\(id)" }
         if let seq = message.sourceMetadata?.seq, seq > 0 { return "seq:\(seq)" }
         return nil
@@ -285,11 +285,11 @@ extension OChatViewModel {
     /// their boundary while the page still reaches them. Until older rows exist beyond the page,
     /// or once the page has slid past rows nothing can reload, the page owns the boundary.
     func applyOlderHistoryBoundary(
-        _ payload: OChatHistoryPayload,
-        page: [OChatMessage],
+        _ payload: AurotroneChatHistoryPayload,
+        page: [AurotroneChatMessage],
         isDelta: Bool,
         replacingCanonicalHistory: Bool,
-        to nextMessages: inout [OChatMessage])
+        to nextMessages: inout [AurotroneChatMessage])
     {
         guard !isDelta else { return }
         if replacingCanonicalHistory, payload.hasMore == false { self.readerHistoryDeletionRevision &+= 1 }
@@ -307,12 +307,12 @@ extension OChatViewModel {
     }
 
     private func retainOlderHistory(
-        before page: [OChatMessage],
-        in nextMessages: inout [OChatMessage]) -> Bool
+        before page: [AurotroneChatMessage],
+        in nextMessages: inout [AurotroneChatMessage]) -> Bool
     {
         let pageIDs = Set(page.map(\.id))
         let pageSources = Set(page.compactMap(Self.historySourceIdentity(for:)))
-        let isOnPage = { (message: OChatMessage) in
+        let isOnPage = { (message: AurotroneChatMessage) in
             pageIDs.contains(message.id) ||
                 Self.historySourceIdentity(for: message).map { pageSources.contains($0) } ?? false
         }

@@ -2,12 +2,12 @@ import { sql } from "kysely";
 import { z } from "zod";
 import type { SchemaContract } from "../../packages/gateway-protocol/src/schema-contract.js";
 import { compileSqliteQueryBindings, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-import type { DB as OAgentKyselyDatabase } from "../state/o-agent-db.generated.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
 import {
-  openOAgentDatabase,
-  type OAgentDatabase,
-  type OAgentDatabaseOptions,
-} from "../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  type AurotroneAgentDatabase,
+  type AurotroneAgentDatabaseOptions,
+} from "../state/aurotrone-agent-db.js";
 import { VOICE_TRANSCRIPT_MAX_UNRESOLVED } from "./voice-transcript.js";
 
 const VOICE_SESSION_CACHE_SCOPE = "talk-client-voice-sessions";
@@ -114,23 +114,23 @@ export function parseStoredVoiceSessionRecord(
 export function readVoiceSessionRecord(
   agentId: string,
   voiceSessionId: string,
-  options?: Pick<OAgentDatabaseOptions, "env" | "path">,
+  options?: Pick<AurotroneAgentDatabaseOptions, "env" | "path">,
 ): ClientVoiceSessionRecord | undefined {
   return readVoiceSessionRecordInTransaction(
-    openOAgentDatabase({ ...options, agentId }),
+    openAurotroneAgentDatabase({ ...options, agentId }),
     voiceSessionId,
   );
 }
 
-export function voiceSessionRowsQuery(database: Pick<OAgentDatabase, "db">) {
-  return getNodeSqliteKysely<Pick<OAgentKyselyDatabase, "cache_entries">>(database.db)
+export function voiceSessionRowsQuery(database: Pick<AurotroneAgentDatabase, "db">) {
+  return getNodeSqliteKysely<Pick<AurotroneAgentKyselyDatabase, "cache_entries">>(database.db)
     .selectFrom("cache_entries")
     .select("value_json")
     .where("scope", "=", sql.lit(VOICE_SESSION_CACHE_SCOPE));
 }
 
 export function readVoiceSessionRecordInTransaction(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   voiceSessionId: string,
 ): ClientVoiceSessionRecord | undefined {
   const { compiled, bind } = compileSqliteQueryBindings<void>(() =>
@@ -148,11 +148,11 @@ export type VoiceSessionLookup =
 export type VoiceSessionMatch = Pick<ClientVoiceSessionRecord, "voiceSessionId" | "sessionKey">;
 
 export function writeVoiceSessionRecordInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   record: ClientVoiceSessionRecord,
 ): void {
   const { compiled, bind } = compileSqliteQueryBindings<ClientVoiceSessionRecord>((p) =>
-    getNodeSqliteKysely<Pick<OAgentKyselyDatabase, "cache_entries">>(database.db)
+    getNodeSqliteKysely<Pick<AurotroneAgentKyselyDatabase, "cache_entries">>(database.db)
       .insertInto("cache_entries")
       .values({
         scope: VOICE_SESSION_CACHE_SCOPE,

@@ -5,7 +5,7 @@ import {
   prepareRuntimeSkillEntries,
   resolveRuntimeSkillsPrompt,
 } from "../../agents/embedded-agent-runner/skills-prompt.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { writeSkill } from "../test-support/e2e-test-helpers.js";
 import { writePluginWithSkill } from "../test-support/skill-plugin-fixtures.test-support.js";
 import { resolveReusableWorkspaceSkillSnapshot } from "./session-snapshot.js";
@@ -15,10 +15,10 @@ afterEach(() => vi.unstubAllEnvs());
 
 async function workspaceFixture(
   skills: ["agent" | "execution", string, string, ".agents"?][],
-  config: OConfig = {},
+  config: AurotroneConfig = {},
 ) {
-  const workspaceDir = tempDirs.make("o-agent-workspace-");
-  const executionWorkspaceDir = tempDirs.make("o-execution-workspace-");
+  const workspaceDir = tempDirs.make("aurotrone-agent-workspace-");
+  const executionWorkspaceDir = tempDirs.make("aurotrone-execution-workspace-");
   for (const [root, name, description, subdir = ""] of skills) {
     const base = root === "agent" ? workspaceDir : executionWorkspaceDir;
     await writeSkill({ dir: path.join(base, subdir, "skills", name), name, description });
@@ -77,7 +77,7 @@ it("keeps agent skills ahead of execution skills in a constrained fallback promp
 });
 
 it.each([false, true])("loads bundled diffs only when explicitly enabled (%s)", async (enabled) => {
-  const bundledPluginsDir = tempDirs.make("o-bundled-");
+  const bundledPluginsDir = tempDirs.make("aurotrone-bundled-");
   await writePluginWithSkill({
     pluginRoot: path.join(bundledPluginsDir, "diffs"),
     pluginId: "diffs",
@@ -86,7 +86,7 @@ it.each([false, true])("loads bundled diffs only when explicitly enabled (%s)", 
   });
   vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledPluginsDir);
   const result = await prepareRuntimeSkillEntries({
-    skillsAnchorWorkspace: tempDirs.make("o-workspace-"),
+    skillsAnchorWorkspace: tempDirs.make("aurotrone-workspace-"),
     ...(enabled ? { config: { plugins: { entries: { diffs: { enabled: true } } } } } : {}),
   });
   expect(result.shouldLoadSkillEntries).toBe(true);

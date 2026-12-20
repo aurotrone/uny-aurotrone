@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, expect, it, vi } from "vitest";
 import { fetchDiscord } from "../api.js";
 import { createDiscordRestClient } from "../client.js";
@@ -6,8 +6,8 @@ import { withDiscordRequestAuthority } from "./request-authority.js";
 import { RequestClient } from "./rest.js";
 
 const scope = vi.hoisted(() => ({ current: undefined as (() => void) | undefined }));
-vi.mock("o/plugin-sdk/fetch-runtime", async (original) => ({
-  ...(await original<typeof import("o/plugin-sdk/fetch-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (original) => ({
+  ...(await original<typeof import("aurotrone/plugin-sdk/fetch-runtime")>()),
   captureChannelReadAuthority: () => scope.current,
 }));
 

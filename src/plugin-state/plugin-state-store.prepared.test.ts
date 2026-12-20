@@ -1,15 +1,15 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getNodeSqliteKysely } from "../infra/kysely-sync.js";
-import { closeOStateDatabaseByPath } from "../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseByPath } from "../state/aurotrone-state-db-cache.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   createPluginStateSyncKeyedStore,
   importPluginStateEntriesForDoctor,
@@ -24,7 +24,7 @@ import {
 } from "./plugin-state-store.test-helpers.js";
 
 describe("plugin-state-store.import", () => {
-  let testState: OTestState;
+  let testState: AurotroneTestState;
   const pluginId = "import-test";
   const options = { namespace: "legacy", maxEntries: 2_000 };
   const entries = Array.from({ length: 1_001 }, (_, index) => ({
@@ -34,7 +34,7 @@ describe("plugin-state-store.import", () => {
   }));
 
   beforeAll(async () => {
-    testState = await createOTestState({ label: "plugin-state-import" });
+    testState = await createAurotroneTestState({ label: "plugin-state-import" });
   });
   beforeEach(() => {
     testState.applyEnv();
@@ -50,7 +50,7 @@ describe("plugin-state-store.import", () => {
 
   describe("doctor plugin state import", () => {
     it("preserves a transaction-abort failure and reopens without committing its batch prefix", () => {
-      const db = openOStateDatabase().db;
+      const db = openAurotroneStateDatabase().db;
       db.exec(`CREATE TEMP TRIGGER abort_import BEFORE INSERT ON plugin_state_entries
       WHEN NEW.entry_key = 'row-750' BEGIN SELECT RAISE(ROLLBACK, 'import transaction aborted'); END`);
       let failure: unknown;
@@ -64,7 +64,7 @@ describe("plugin-state-store.import", () => {
         cause: { message: "import transaction aborted" },
       });
       expect(db.isOpen).toBe(false);
-      const reopened = openOStateDatabase().db;
+      const reopened = openAurotroneStateDatabase().db;
       expect(reopened === db).toBe(false);
       const store = createPluginStateSyncKeyedStore(pluginId, options);
       expect(store.entries()).toEqual(entries.slice(0, 500));
@@ -78,7 +78,7 @@ describe("plugin-state-store.import", () => {
       seedPluginStateEntriesForTests([
         { pluginId, namespace: options.namespace, key: "expiring", value: true, expiresAt: 10_001 },
       ]);
-      const db = requireNativeSqliteDatabase(openOStateDatabase().db);
+      const db = requireNativeSqliteDatabase(openAurotroneStateDatabase().db);
       db.function("advance_import_clock", () => {
         clock = 10_001;
         return 0;
@@ -146,9 +146,9 @@ describe("plugin-state-store.import", () => {
 });
 
 describe("plugin-state-store.prepared", () => {
-  let testState: OTestState;
+  let testState: AurotroneTestState;
   beforeAll(async () => {
-    testState = await createOTestState({ label: "plugin-state-prepared" });
+    testState = await createAurotroneTestState({ label: "plugin-state-prepared" });
   });
   beforeEach(() => {
     testState.applyEnv();
@@ -170,16 +170,16 @@ describe("plugin-state-store.prepared", () => {
       });
       defaultStore.register("original", "default database");
       const pathname = testState.statePath("kernel-owned.sqlite");
-      const database = openOStateDatabase({ path: pathname, env: testState.env });
+      const database = openAurotroneStateDatabase({ path: pathname, env: testState.env });
       const options = { database, env: testState.env };
       const entry = { ...scope, maxEntries: 1, overflowPolicy: "evict-oldest" as const };
-      runOStateWriteTransaction(() => {
+      runAurotroneStateWriteTransaction(() => {
         registerPluginStateEntry(database, { ...entry, key: "original", valueJson: '"owned"' });
       }, options);
 
       const aborted = new Error("abort the caller's transaction");
       expect(() =>
-        runOStateWriteTransaction(() => {
+        runAurotroneStateWriteTransaction(() => {
           registerPluginStateEntry(database, { ...entry, key: "pending", valueJson: '"pending"' });
           expect(lookupPluginStateEntry(database, { ...scope, key: "pending" })).toBe("pending");
           expect(lookupPluginStateEntry(database, { ...scope, key: "original" })).toBeUndefined();
@@ -189,8 +189,8 @@ describe("plugin-state-store.prepared", () => {
       expect(lookupPluginStateEntry(database, { ...scope, key: "pending" })).toBeUndefined();
       expect(lookupPluginStateEntry(database, { ...scope, key: "original" })).toBe("owned");
       expect(defaultStore.lookup("original")).toBe("default database");
-      closeOStateDatabaseByPath(pathname);
-      const reopened = openOStateDatabase({ path: pathname, env: testState.env });
+      closeAurotroneStateDatabaseByPath(pathname);
+      const reopened = openAurotroneStateDatabase({ path: pathname, env: testState.env });
       expect(lookupPluginStateEntry(reopened, { ...scope, key: "original" })).toBe("owned");
       expect(lookupPluginStateEntry(reopened, { ...scope, key: "pending" })).toBeUndefined();
     });
@@ -214,7 +214,7 @@ describe("plugin-state-store.prepared", () => {
         try {
           for (let connection = 0; connection < 2; connection++) {
             closePluginStateDatabase();
-            const { db } = openOStateDatabase();
+            const { db } = openAurotroneStateDatabase();
             const compile = vi.spyOn(getNodeSqliteKysely(db).getExecutor(), "compileQuery");
             try {
               const key = `round-${connection}`;

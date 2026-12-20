@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createPluginCache, withPluginCache } from "../../plugins/plugin-cache.js";
 
 const counters = vi.hoisted(() => ({
@@ -24,13 +24,13 @@ vi.mock("../../plugins/installed-plugin-index.js", async (importOriginal) => {
 
 const { buildChannelsTable } = await import("./channels.js");
 
-const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "o-status-all-discovery-"));
+const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-status-all-discovery-"));
 const OWNERLESS_CHANNEL_IDS = ["feishu", "googlechat", "matrix", "twitch"] as const;
 
-function configFor(channelIds: readonly string[]): OConfig {
+function configFor(channelIds: readonly string[]): AurotroneConfig {
   return {
     channels: Object.fromEntries(channelIds.map((channelId) => [channelId, { enabled: true }])),
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 async function runStatusChannels(channelIds: readonly string[]) {

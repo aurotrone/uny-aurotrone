@@ -2,17 +2,17 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { collectRetainedUnconfiguredAgentDatabaseWarnings } from "./doctor-unconfigured-agent-databases.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-function configWithAgents(...agentIds: string[]): OConfig {
+function configWithAgents(...agentIds: string[]): AurotroneConfig {
   return {
     agents: {
       ownership: "explicit",
@@ -22,8 +22,8 @@ function configWithAgents(...agentIds: string[]): OConfig {
 }
 
 afterEach(() => {
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 describe("unconfigured agent database diagnostics", () => {
@@ -31,9 +31,9 @@ describe("unconfigured agent database diagnostics", () => {
     const stateDir = fs.realpathSync.native(tempDirs.make("doctor-unconfigured-agent-database-"));
     const env = { AUROTRONE_STATE_DIR: stateDir };
     const databasePath = path.join(stateDir, "retired.sqlite");
-    openOAgentDatabase({ agentId: "retired", env, path: databasePath });
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    openAurotroneAgentDatabase({ agentId: "retired", env, path: databasePath });
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
 
     expect(
       collectRetainedUnconfiguredAgentDatabaseWarnings({
@@ -48,9 +48,9 @@ describe("unconfigured agent database diagnostics", () => {
   it("leaves default-layout orphan reporting to the state-directory check", () => {
     const stateDir = fs.realpathSync.native(tempDirs.make("doctor-default-agent-database-"));
     const env = { AUROTRONE_STATE_DIR: stateDir };
-    openOAgentDatabase({ agentId: "retired", env });
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    openAurotroneAgentDatabase({ agentId: "retired", env });
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
 
     expect(
       collectRetainedUnconfiguredAgentDatabaseWarnings({
@@ -64,7 +64,7 @@ describe("unconfigured agent database diagnostics", () => {
     const stateDir = fs.realpathSync.native(tempDirs.make("doctor-unreadable-registry-"));
     const sqliteDir = path.join(stateDir, "state");
     fs.mkdirSync(sqliteDir);
-    fs.writeFileSync(path.join(sqliteDir, "o.sqlite"), "not a database");
+    fs.writeFileSync(path.join(sqliteDir, "aurotrone.sqlite"), "not a database");
 
     expect(
       collectRetainedUnconfiguredAgentDatabaseWarnings({

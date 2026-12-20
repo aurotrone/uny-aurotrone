@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import { copySessionNodeArtifactsForRepair } from "./session-accessor.sqlite-node-artifacts.js";
 import { participantRecordsBySessionKey } from "./session-accessor.sqlite-participant-projection.js";
@@ -71,7 +71,7 @@ it.each(["same-store", "cross-store"])(
     await withActor((f) => {
       const key = f.target.sessionKey;
       const source =
-        kind === "same-store" ? f.database : openOAgentDatabase({ agentId: "source" });
+        kind === "same-store" ? f.database : openAurotroneAgentDatabase({ agentId: "source" });
       const sourceScope = {
         agentId: source.agentId,
         path: source.path,

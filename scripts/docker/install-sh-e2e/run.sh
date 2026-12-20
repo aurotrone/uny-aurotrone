@@ -47,7 +47,7 @@ read_boolean_env() {
   esac
 }
 
-INSTALL_URL="${AUROTRONE_INSTALL_URL:-https://o.bot/install.sh}"
+INSTALL_URL="${AUROTRONE_INSTALL_URL:-https://aurotrone.bot/install.sh}"
 MODELS_MODE="${AUROTRONE_E2E_MODELS:-both}"
 INSTALL_TAG="${AUROTRONE_INSTALL_TAG:-latest}"
 E2E_PREVIOUS_VERSION="${AUROTRONE_INSTALL_E2E_PREVIOUS:-}"
@@ -123,9 +123,9 @@ elif [[ "$MODELS_MODE" == "anthropic" && -z "$ANTHROPIC_API_TOKEN" && -z "$ANTHR
 fi
 
 resolve_npm_versions() {
-  EXPECTED_VERSION="$(quiet_npm view "o@${INSTALL_TAG}" version)"
+  EXPECTED_VERSION="$(quiet_npm view "aurotrone@${INSTALL_TAG}" version)"
   if [[ -z "$EXPECTED_VERSION" || "$EXPECTED_VERSION" == "undefined" || "$EXPECTED_VERSION" == "null" ]]; then
-    echo "ERROR: unable to resolve o@${INSTALL_TAG} version" >&2
+    echo "ERROR: unable to resolve aurotrone@${INSTALL_TAG} version" >&2
     return 2
   fi
   if [[ "$SKIP_PREVIOUS" == "1" ]]; then
@@ -143,7 +143,7 @@ preinstall_previous_version() {
     echo "Skip preinstall previous (AUROTRONE_INSTALL_E2E_SKIP_PREVIOUS=1)"
   else
     echo "Preinstall previous (forces installer upgrade path; avoids read() prompt)"
-    quiet_npm install -g "o@${PREVIOUS_VERSION}"
+    quiet_npm install -g "aurotrone@${PREVIOUS_VERSION}"
   fi
 }
 
@@ -165,10 +165,10 @@ run_official_installer() (
 
 verify_installed_version() {
   INSTALLED_VERSION="$(aurotrone --version 2>/dev/null | head -n 1 | tr -d '\r')"
-  INSTALLED_VERSION="$(extract_o_semver "$INSTALLED_VERSION")"
+  INSTALLED_VERSION="$(extract_aurotrone_semver "$INSTALLED_VERSION")"
   echo "installed=$INSTALLED_VERSION expected=$EXPECTED_VERSION"
   if [[ "$INSTALLED_VERSION" != "$EXPECTED_VERSION" ]]; then
-    echo "ERROR: expected o@$EXPECTED_VERSION, got o@$INSTALLED_VERSION" >&2
+    echo "ERROR: expected aurotrone@$EXPECTED_VERSION, got aurotrone@$INSTALLED_VERSION" >&2
     return 1
   fi
 }
@@ -905,11 +905,11 @@ run_profile() {
 }
 
 if [[ "$MODELS_MODE" == "openai" || "$MODELS_MODE" == "both" ]]; then
-  run_profile "e2e-openai" "18789" "/tmp/o-e2e-openai" "openai"
+  run_profile "e2e-openai" "18789" "/tmp/aurotrone-e2e-openai" "openai"
 fi
 
 if [[ "$MODELS_MODE" == "anthropic" || "$MODELS_MODE" == "both" ]]; then
-  run_profile "e2e-anthropic" "18799" "/tmp/o-e2e-anthropic" "anthropic"
+  run_profile "e2e-anthropic" "18799" "/tmp/aurotrone-e2e-anthropic" "anthropic"
 fi
 
 echo "OK"

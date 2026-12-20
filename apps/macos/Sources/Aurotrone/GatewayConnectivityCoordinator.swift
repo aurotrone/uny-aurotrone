@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 import Observation
-import OProtocol
+import AurotroneProtocol
 import OSLog
 
 private let gatewayConnectivityLogger = Logger(

@@ -246,7 +246,7 @@ describe("WorktreesPage lifecycle", () => {
     const removed = worktree("removed", {
       repoRoot: "C:\\repos\\two\\project",
       removedAt: 4,
-      snapshotRef: "refs/o/snapshots/removed",
+      snapshotRef: "refs/aurotrone/snapshots/removed",
     });
     const request = listRequest([active]);
     const page = await createWorktreesPage(request).ready();

@@ -3,20 +3,20 @@ import path from "node:path";
 import { aroundEach, expect, it, vi } from "vitest";
 import { createSolidPngBuffer } from "../../test/helpers/image-fixtures.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   resolveOutboundAttachmentFromBuffer,
   resolveOutboundAttachmentFromUrl,
 } from "./outbound-attachment.js";
 import * as webMedia from "./web-media.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 aroundEach((runTest) =>
-  withOTestState({ layout: "state-only", label: "outbound-staging" }, async (current) => {
+  withAurotroneTestState({ layout: "state-only", label: "outbound-staging" }, async (current) => {
     state = current;
     await runTest();
   }),
@@ -60,7 +60,7 @@ it("removes staged HTML and preserves its source when provenance fails", async (
 }) => {
   const workspace = useAutoCleanupTempDirTracker(onTestFinished).make(
     "outbound-html-",
-    resolvePreferredOTmpDir(),
+    resolvePreferredAurotroneTmpDir(),
   );
   const source = path.join(workspace, "report.html");
   const html = Buffer.from("<!doctype html><title>report</title>");

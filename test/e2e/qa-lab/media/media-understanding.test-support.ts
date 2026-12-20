@@ -1,4 +1,4 @@
-import type { OConfig } from "../../../../src/config/types.js";
+import type { AurotroneConfig } from "../../../../src/config/types.js";
 import type { ModelProviderConfig } from "../../../../src/config/types.models.js";
 import type {
   MediaUnderstandingCapabilityConfig,
@@ -11,7 +11,7 @@ export function audioConfig(
   connection: ModelProviderConfig,
   audio: MediaUnderstandingCapabilityConfig,
   fallbacks: MediaUnderstandingModelConfig[] = [],
-): OConfig {
+): AurotroneConfig {
   return {
     models: { providers: { [provider]: connection } },
     tools: {

@@ -45,7 +45,7 @@ function artwork(
 }
 
 function fixture(themes?: unknown, id = "space", source = "theme.json") {
-  const rootDir = tempDirs.make("o-theme-catalog-");
+  const rootDir = tempDirs.make("aurotrone-theme-catalog-");
   fs.chmodSync(rootDir, 0o755);
   const definition = createThemeDefinitionFixture();
   const declaration = {
@@ -55,7 +55,7 @@ function fixture(themes?: unknown, id = "space", source = "theme.json") {
     source,
   };
   const writeThemes = (value: unknown = [declaration]) =>
-    writeJson(rootDir, "o.plugin.json", {
+    writeJson(rootDir, "aurotrone.plugin.json", {
       id,
       configSchema: { type: "object" },
       themes: value,
@@ -193,7 +193,7 @@ describe("manifest theme catalog", () => {
     const original = catalog(before)[0];
     expect(original?.artwork?.icons?.rocket?.url).toMatch(/\/neon\/icon\/rocket\?v=[a-f0-9]{12}$/);
     expect(original?.artwork?.hats?.beret?.url).toMatch(
-      /^\/__o__\/plugin-theme-art\/%40scope%2Fpack\/neon\/hat\/beret\?v=[a-f0-9]{12}$/,
+      /^\/__aurotrone__\/plugin-theme-art\/%40scope%2Fpack\/neon\/hat\/beret\?v=[a-f0-9]{12}$/,
     );
     expect(original?.artwork?.critters?.ferris).toMatchObject({
       url: expect.stringMatching(/\/neon\/critter\/ferris\?v=[a-f0-9]{12}$/),
@@ -201,7 +201,7 @@ describe("manifest theme catalog", () => {
       crossMs: 15000,
     });
     expect(original?.artwork?.backgrounds?.dark?.url).toMatch(
-      /^\/__o__\/plugin-theme-art\/%40scope%2Fpack\/neon\/background\/dark\?v=[a-f0-9]{12}$/,
+      /^\/__aurotrone__\/plugin-theme-art\/%40scope%2Fpack\/neon\/background\/dark\?v=[a-f0-9]{12}$/,
     );
     expect(artwork(before, plugin.id, "background", "dark")?.body).toEqual(webp);
     const replacement = svg.replace("h20", "h30");
@@ -269,7 +269,7 @@ describe("manifest theme catalog", () => {
     "rejects a source symlink escaping its plugin root",
     () => {
       const plugin = fixture();
-      const outside = tempDirs.make("o-theme-outside-");
+      const outside = tempDirs.make("aurotrone-theme-outside-");
       const source = path.join(outside, "theme.json");
       fs.writeFileSync(source, JSON.stringify(plugin.definition));
       fs.unlinkSync(path.join(plugin.rootDir, "theme.json"));

@@ -8,14 +8,14 @@ import { MCP_OAUTH_LINK_CALLBACK_PATH } from "../agents/mcp-oauth-link.js";
 import { readMcpOAuthPendingAuthorization, readMcpOAuthStore } from "../agents/mcp-oauth-store.js";
 import { completeOAuthCallback } from "../agents/mcp-oauth.js";
 import { resolveMcpTransportConfig } from "../agents/mcp-transport-config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { OAUTH_PAGE_CSP } from "../infra/oauth-page-csp.js";
 import { loadEnabledBundleMcpConfig } from "../plugins/bundle-mcp.js";
 import { getGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-state.js";
 import { resolveOperatorMcpOAuthConnection } from "../plugins/mcp-auth-status.js";
 import { renderOAuthPage } from "../shared/oauth-page.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 
 const MCP_OAUTH_CALLBACK_PATH = MCP_OAUTH_LINK_CALLBACK_PATH;
 const MCP_OAUTH_CALLBACK_MAX_URL_BYTES = 8 * 1024;
@@ -55,7 +55,7 @@ function isPerRequesterServer(server: Record<string, unknown>): boolean {
 export async function handleMcpOAuthCallback(
   req: IncomingMessage,
   res: ServerResponse,
-  params: { config: OConfig; log: CallbackLog },
+  params: { config: AurotroneConfig; log: CallbackLog },
 ): Promise<boolean> {
   if (req.method !== "GET") {
     return false;
@@ -103,7 +103,7 @@ export async function handleMcpOAuthCallback(
   }
 
   const state = url.searchParams.get("state")?.trim();
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const storeKey = state ? await readMcpOAuthPendingAuthorization(state, context) : undefined;
   const pending = storeKey ? await readMcpOAuthStore(storeKey, context) : undefined;
   if (

@@ -9,7 +9,7 @@ import { STREAM_ERROR_FALLBACK_TEXT } from "@aurotrone/ai/internal/shared";
 import { isCloudModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { Api, Model } from "o/plugin-sdk/llm";
+import type { Api, Model } from "aurotrone/plugin-sdk/llm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   listenLoopback,
@@ -54,7 +54,7 @@ import { modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
 import { getApiKeyForModelCore, type ResolvedProviderAuth } from "../agents/model-auth.js";
 import { normalizeProviderId } from "../agents/model-selection.js";
 import { resolveBuiltInModelSuppressionFromManifest } from "../agents/model-suppression.js";
-import { ensureOModelsJson } from "../agents/models-config.js";
+import { ensureAurotroneModelsJson } from "../agents/models-config.js";
 import { resolveProviderIdForAuth } from "../agents/provider-auth-aliases.js";
 import {
   appendLiveModelCandidates,
@@ -85,8 +85,8 @@ import {
   getOwnedSessionTranscriptWriterFence,
   withOwnedSessionTranscriptWrites,
 } from "../config/sessions/transcript-write-context.js";
-import type { ModelsConfig, ModelProviderConfig, OConfig } from "../config/types.js";
-import { OSchema } from "../config/zod-schema.js";
+import type { ModelsConfig, ModelProviderConfig, AurotroneConfig } from "../config/types.js";
+import { AurotroneSchema } from "../config/zod-schema.js";
 import {
   captureAgentRunLifecycleGeneration,
   withAgentRunLifecycleGeneration,
@@ -217,10 +217,10 @@ const GATEWAY_LIVE_STRIP_SCAFFOLDING_MODEL_KEYS = new Set([
 ]);
 const GATEWAY_LIVE_AGENT_ID = "dev";
 const GATEWAY_LIVE_OPERATOR_SCOPES = [READ_SCOPE, WRITE_SCOPE];
-const GATEWAY_LIVE_CONFIG_TEST_WORKSPACE = path.join(os.tmpdir(), "o-live-config-test");
+const GATEWAY_LIVE_CONFIG_TEST_WORKSPACE = path.join(os.tmpdir(), "aurotrone-live-config-test");
 const GATEWAY_LIVE_CONFIG_TEST_AGENT_DIR = path.join(
   os.tmpdir(),
-  "o-live-config-test-agent",
+  "aurotrone-live-config-test-agent",
 );
 const GATEWAY_LIVE_EXEC_READ_NONCE_MISS_SKIP_MODEL_KEYS = new Set([
   "fireworks/accounts/fireworks/models/glm-5",
@@ -1280,7 +1280,7 @@ const DEFAULT_BEDROCK_LIVE_REGION = "us-east-1";
 
 function resolveDefaultBedrockLiveBaseUrl(
   params: {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     env?: NodeJS.ProcessEnv;
   } = {},
 ): string {
@@ -1294,7 +1294,7 @@ function resolveDefaultBedrockLiveBaseUrl(
   return `https://bedrock-runtime.${region}.amazonaws.com`;
 }
 
-function resolveBedrockDiscoveryRegion(cfg: OConfig | undefined): string | undefined {
+function resolveBedrockDiscoveryRegion(cfg: AurotroneConfig | undefined): string | undefined {
   const pluginConfig = cfg?.plugins?.entries?.["amazon-bedrock"]?.config;
   if (!isRecord(pluginConfig)) {
     return undefined;
@@ -1670,7 +1670,7 @@ describe("resolveGatewayLiveModelThinkingLevel", () => {
     };
     expect(resolveGatewayLiveModelThinkingLevel({ model, requestedLevel: "off" })).toBe("low");
 
-    const cfg = OSchema.parse(
+    const cfg = AurotroneSchema.parse(
       buildLiveGatewayConfig({
         cfg: {},
         candidates: [model],
@@ -1789,7 +1789,7 @@ describe("buildLiveGatewayConfig", () => {
     });
 
     const serialized = JSON.stringify(cfg);
-    expect(OSchema.safeParse(JSON.parse(serialized)).success).toBe(false);
+    expect(AurotroneSchema.safeParse(JSON.parse(serialized)).success).toBe(false);
   });
 
   it("pins the runtime while retaining a non-Ultra fixture default", () => {
@@ -1923,7 +1923,7 @@ describe("buildLiveGatewayConfig", () => {
       deleteTestEnvValue("AWS_PROFILE");
       deleteTestEnvValue("AWS_CONFIG_FILE");
       deleteTestEnvValue("AWS_SHARED_CREDENTIALS_FILE");
-      setTestEnvValue("HOME", path.join(os.tmpdir(), `o-empty-aws-home-${randomUUID()}`));
+      setTestEnvValue("HOME", path.join(os.tmpdir(), `aurotrone-empty-aws-home-${randomUUID()}`));
 
       const cfg = buildLiveGatewayConfig({
         cfg: {},
@@ -2084,7 +2084,7 @@ describe("buildLiveGatewayConfig", () => {
   ] as const) {
     it(name, async () => {
       const previous = captureEnv(GATEWAY_LIVE_AWS_ENV_KEYS);
-      const tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "o-bedrock-aws-home-"));
+      const tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-bedrock-aws-home-"));
       try {
         const awsDir = path.join(tempHome, ".aws");
         await fs.mkdir(awsDir, { recursive: true });
@@ -2115,7 +2115,7 @@ describe("buildLiveGatewayConfig", () => {
 
   it("prefers AWS credentials profile regions over config profile regions", async () => {
     const previous = captureEnv(GATEWAY_LIVE_AWS_ENV_KEYS);
-    const tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "o-bedrock-aws-home-"));
+    const tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-bedrock-aws-home-"));
     try {
       const awsDir = path.join(tempHome, ".aws");
       await fs.mkdir(awsDir, { recursive: true });
@@ -2926,7 +2926,7 @@ describe("buildLiveGatewayAuthProfileStore", () => {
   it("copies selected portable discovery credentials without mutating the ambient auth store", async () => {
     const previousStateDir = process.env.AUROTRONE_STATE_DIR;
     const ambientStateDir = await fs.mkdtemp(
-      path.join(os.tmpdir(), "o-live-ambient-state-"),
+      path.join(os.tmpdir(), "aurotrone-live-ambient-state-"),
     );
     process.env.AUROTRONE_STATE_DIR = ambientStateDir;
     const ambientAgentDir = resolveDefaultAgentDir({});
@@ -2979,7 +2979,7 @@ describe("buildLiveGatewayAuthProfileStore", () => {
                 store: ensureAuthProfileStore(discoveryAgentDir, { allowKeychainPrompt: false }),
               });
               saveAuthProfileStore(prepared, discoveryAgentDir);
-              await ensureOModelsJson(
+              await ensureAurotroneModelsJson(
                 { plugins: { enabled: false }, models: { mode: "replace", providers: {} } },
                 discoveryAgentDir,
                 { providerDiscoveryProviderIds: [] },
@@ -3762,7 +3762,7 @@ async function requestGatewayAgentText(params: {
 
 type GatewayModelSuiteParams = {
   label: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   candidates: PreparedGatewayLiveModelCandidate[];
   authProfileStore: AuthProfileStore;
   allowNotFoundSkip: boolean;
@@ -4379,7 +4379,7 @@ const OPENAI_LIVE_DEFAULT_BASE_URL = "https://api.openai.com/v1";
 
 function resolveOpenAIUltraUpstreamBaseUrl(params: {
   candidate: Model;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): string {
   const providerConfig = params.cfg.models?.providers?.openai;
   const configuredModel = providerConfig?.models?.find((model) => model.id === params.candidate.id);
@@ -4501,7 +4501,7 @@ function createStaticLiveModelRegistry(models: Array<Model>): LiveModelRegistry 
 
 async function loadAuthBackedLiveModelRegistry(params: {
   agentDir: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   providerList: string[] | undefined;
 }): Promise<{
   authProfileStore: AuthProfileStore;
@@ -4549,7 +4549,7 @@ async function loadAuthBackedLiveModelRegistry(params: {
 
 describe("loadAuthBackedLiveModelRegistry", () => {
   it("keeps effective configured models in focused live discovery", async () => {
-    const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-live-registry-"));
+    const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-live-registry-"));
     await withEnvAsync(
       {
         AUROTRONE_STATE_DIR: stateDir,
@@ -4559,7 +4559,7 @@ describe("loadAuthBackedLiveModelRegistry", () => {
         clearRuntimeConfigSnapshot();
         try {
           const provider = "configured-live-fixture";
-          const cfg: OConfig = {
+          const cfg: AurotroneConfig = {
             plugins: { enabled: false },
             models: {
               providers: {
@@ -4633,7 +4633,7 @@ function mergeLiveProviderConfig(params: {
 
 function buildLiveProviderConfigs(params: {
   candidates: Array<Model>;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): Record<string, ModelProviderConfig> {
   const providers: Record<string, ModelProviderConfig> = {};
   for (const model of params.candidates) {
@@ -4650,7 +4650,7 @@ function buildLiveProviderConfigs(params: {
 
 function buildLiveProviderConfig(params: {
   model: Model;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): ModelProviderConfig {
   const { model } = params;
   const provider = normalizeProviderId(model.provider);
@@ -4715,12 +4715,12 @@ async function resolveGatewayLiveRequestedModels(): Promise<string | undefined> 
 }
 
 function buildLiveGatewayConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   candidates: Array<Model>;
   liveAgentDir: string;
   liveAgentWorkspaceDir: string;
   providerOverrides?: Record<string, ModelProviderConfig>;
-}): OConfig {
+}): AurotroneConfig {
   const providerOverrides = params.providerOverrides ?? {};
   const lmstudioProvider = params.cfg.models?.providers?.lmstudio;
   const baseProviders = params.cfg.models?.providers ?? {};
@@ -4754,7 +4754,7 @@ function buildLiveGatewayConfig(params: {
       workspace: params.liveAgentWorkspaceDir,
       sandbox: { mode: "off" },
     },
-  } satisfies NonNullable<OConfig["agents"]>["entries"];
+  } satisfies NonNullable<AurotroneConfig["agents"]>["entries"];
   const baseModels = params.cfg.models;
   return {
     ...isolateLiveGatewayConfig(params.cfg),
@@ -4782,15 +4782,15 @@ function buildLiveGatewayConfig(params: {
 }
 
 function sanitizeAuthConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   store: AuthProfileStore;
-}): OConfig["auth"] | undefined {
+}): AurotroneConfig["auth"] | undefined {
   const auth = params.cfg.auth;
   if (!auth) {
     return auth;
   }
 
-  let profiles: NonNullable<OConfig["auth"]>["profiles"] | undefined;
+  let profiles: NonNullable<AurotroneConfig["auth"]>["profiles"] | undefined;
   if (auth.profiles) {
     profiles = {};
     for (const [profileId, profile] of Object.entries(auth.profiles)) {
@@ -4830,7 +4830,7 @@ function sanitizeAuthConfig(params: {
 }
 
 function buildMinimaxProviderOverride(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   api: "openai-completions" | "anthropic-messages";
   baseUrl: string;
 }): ModelProviderConfig | null {
@@ -4896,7 +4896,7 @@ async function runGatewayModelSuite(params: GatewayModelSuiteParams) {
       store: params.authProfileStore,
       candidates: params.candidates,
     });
-    const tempStateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-live-state-"));
+    const tempStateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-live-state-"));
     cleanupTempStateDir = tempStateDir;
     setTestEnvValue("AUROTRONE_STATE_DIR", tempStateDir);
     const tempAgentDir: string | undefined = path.join(
@@ -4921,7 +4921,7 @@ async function runGatewayModelSuite(params: GatewayModelSuiteParams) {
     cleanupToolProbePath = toolProbePath;
     await fs.writeFile(toolProbePath, `testMarkerA=${nonceA}\ntestMarkerB=${nonceB}\n`);
 
-    const sanitizedCfg: OConfig = {
+    const sanitizedCfg: AurotroneConfig = {
       ...params.cfg,
       auth: sanitizeAuthConfig({ cfg: params.cfg, store: isolatedStore }),
       ...(ultraCandidates.length > 0
@@ -4947,7 +4947,7 @@ async function runGatewayModelSuite(params: GatewayModelSuiteParams) {
       liveAgentWorkspaceDir: workspaceDir,
       providerOverrides: params.providerOverrides,
     });
-    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-live-"));
+    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-live-"));
     cleanupTempDir = tempDir;
     const tempConfigPath = path.join(tempDir, "aurotrone.json");
     await fs.writeFile(tempConfigPath, `${JSON.stringify(nextCfg, null, 2)}\n`);
@@ -6046,7 +6046,7 @@ describeLive("gateway live (dev agent, profile keys)", () => {
         }
         logProgress("[all-models] preparing models.json");
         await withGatewayLiveSetupTimeout(
-          ensureOModelsJson(cfg, discoveryAgentDir, {
+          ensureAurotroneModelsJson(cfg, discoveryAgentDir, {
             workspaceDir,
             ...(providerList ? { providerDiscoveryProviderIds: providerList } : {}),
             onProviderCatalogOutcome: ({ provider, status, rejectionScope }) =>
@@ -6364,7 +6364,7 @@ describeLive("gateway live (dev agent, profile keys)", () => {
     let tempStateDir: string | undefined;
     try {
       const cfg = await readLiveTestConfig();
-      await ensureOModelsJson(cfg);
+      await ensureAurotroneModelsJson(cfg);
 
       const agentDir = resolveDefaultAgentDir(cfg);
       const hostStore = ensureAuthProfileStore(agentDir, {
@@ -6403,7 +6403,7 @@ describeLive("gateway live (dev agent, profile keys)", () => {
       }
 
       const agentId = GATEWAY_LIVE_AGENT_ID;
-      tempStateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-live-zai-state-"));
+      tempStateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-live-zai-state-"));
       setTestEnvValue("AUROTRONE_STATE_DIR", tempStateDir);
       const workspaceDir = path.join(tempStateDir, "workspace-dev");
       await prepareLiveGatewayWorkspace(workspaceDir);
@@ -6423,7 +6423,7 @@ describeLive("gateway live (dev agent, profile keys)", () => {
       saveAuthProfileStore(isolatedStore, tempAgentDir);
       setTestEnvValue("AUROTRONE_AGENT_DIR", tempAgentDir);
 
-      const sanitizedCfg: OConfig = {
+      const sanitizedCfg: AurotroneConfig = {
         ...cfg,
         auth: sanitizeAuthConfig({ cfg, store: isolatedStore }),
       };
@@ -6433,7 +6433,7 @@ describeLive("gateway live (dev agent, profile keys)", () => {
         liveAgentDir: tempAgentDir,
         liveAgentWorkspaceDir: workspaceDir,
       });
-      tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-live-zai-"));
+      tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-live-zai-"));
       const tempConfigPath = path.join(tempDir, "aurotrone.json");
       await fs.writeFile(tempConfigPath, `${JSON.stringify(nextCfg, null, 2)}\n`);
       setTestEnvValue("AUROTRONE_CONFIG_PATH", tempConfigPath);

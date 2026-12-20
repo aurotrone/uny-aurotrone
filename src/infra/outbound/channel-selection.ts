@@ -3,7 +3,7 @@ import { assertChannelEnabled } from "../../channels/account-config-enabled.js";
 import { resolveChannelAccount } from "../../channels/account-resolution.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../../channels/plugins/types.plugin.js";
 import { formatUnknownChannelMessage } from "../../cli/error-format.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   type OfficialExternalPluginRepairHint,
   resolveMissingOfficialExternalChannelPluginRepairHint,
@@ -23,13 +23,13 @@ import {
   listRuntimeVisibleChannelPlugins,
 } from "./runtime-visible-channels.js";
 
-export function isConfiguredChannel(cfg: OConfig, channelId: string): boolean {
+export function isConfiguredChannel(cfg: AurotroneConfig, channelId: string): boolean {
   const entry = asOptionalRecord(asOptionalRecord(cfg.channels)?.[channelId]);
   return entry !== undefined && entry.enabled !== false;
 }
 
 function listConfiguredOfficialExternalRepairHints(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): OfficialExternalPluginRepairHint[] {
   const channels = asOptionalRecord(cfg.channels);
   if (!channels) {
@@ -78,7 +78,7 @@ type AccountResolutionMode = "strict" | "read_only";
 
 async function isPluginConfigured(
   plugin: ChannelPlugin,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountResolution: AccountResolutionMode,
 ): Promise<boolean> {
   const accountIds = plugin.config.listAccountIds(cfg);
@@ -120,7 +120,7 @@ async function isPluginConfigured(
 }
 
 async function listConfiguredMessageChannelPlugins(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountResolution: AccountResolutionMode = "strict",
 ): Promise<ChannelPlugin[]> {
   const plugins: ChannelPlugin[] = [];
@@ -136,14 +136,14 @@ async function listConfiguredMessageChannelPlugins(
   return plugins;
 }
 
-export async function listConfiguredMessageChannels(cfg: OConfig): Promise<string[]> {
+export async function listConfiguredMessageChannels(cfg: AurotroneConfig): Promise<string[]> {
   return (await listConfiguredMessageChannelPlugins(cfg)).map((plugin) => plugin.id);
 }
 
 export class NoConfiguredMessageChannelError extends Error {}
 
 export async function resolveMessageChannelSelection(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel?: string | null;
   fallbackChannel?: string | null;
   agentId?: string;

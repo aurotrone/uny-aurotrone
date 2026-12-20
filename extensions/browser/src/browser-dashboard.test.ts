@@ -1,18 +1,18 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type {
-  OPluginApi,
-  OPluginServiceContextV2,
-  OPluginGatewayEvents,
-} from "o/plugin-sdk/plugin-entry";
-import type { OpenKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
-import { createPluginStateKeyedStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+  AurotronePluginApi,
+  AurotronePluginServiceContextV2,
+  AurotronePluginGatewayEvents,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "o/plugin-sdk/plugin-test-api";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
+} from "aurotrone/plugin-sdk/plugin-test-api";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { registerBrowserPlugin } from "../plugin-registration.js";
 import {
@@ -89,7 +89,7 @@ describe("Browser dashboard lifetime", () => {
     const params = { sessionKey, targetId: "target-1", profile: "aurotrone" };
     await trackSessionBrowserTab({ ...params, ownership: siblingOwnership });
     await touchSessionBrowserTab({ ...params, now: 2_000 });
-    const coldIdentity = `${sessionKey}\u0000o\u0000target-1`;
+    const coldIdentity = `${sessionKey}\u0000aurotrone\u0000target-1`;
     expect(readColdNativeActivity(coldIdentity)).toBe(2_000);
     await untrackSessionBrowserTab({ ...params, ownership: siblingOwnership });
     expect(readColdNativeActivity(coldIdentity)).toBe(2_000);
@@ -548,8 +548,8 @@ describe("Browser dashboard lifetime", () => {
 
   it("publishes changed lifetimes and drains board-change cleanup through the existing service events", async () => {
     const serviceScope = new AsyncLocalStorage<string>();
-    const services: Parameters<OPluginApi["registerService"]>[0][] = [];
-    let boardChanged: Parameters<OPluginGatewayEvents["onSessionsChanged"]>[0] | undefined;
+    const services: Parameters<AurotronePluginApi["registerService"]>[0][] = [];
+    let boardChanged: Parameters<AurotronePluginGatewayEvents["onSessionsChanged"]>[0] | undefined;
     const emit = vi.fn();
     const unsubscribe = vi.fn();
     const on = vi.fn();
@@ -575,7 +575,7 @@ describe("Browser dashboard lifetime", () => {
     );
     const scheduler = createTestPluginServiceScheduler();
     onTestFinished(() => scheduler.stop());
-    const context: OPluginServiceContextV2 = {
+    const context: AurotronePluginServiceContextV2 = {
       scheduler,
       config: {},
       stateDir: fixture.stateDir,

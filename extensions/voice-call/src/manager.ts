@@ -1,7 +1,7 @@
 import fs from "node:fs";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { VoiceCallConfig, VoiceCallCoreSessionConfig } from "./config.js";
 import type { CallEndResult, CallManagerContext, StreamSessionIssuer } from "./manager/context.js";
 import {

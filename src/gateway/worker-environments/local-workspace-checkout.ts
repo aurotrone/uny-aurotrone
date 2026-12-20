@@ -100,7 +100,7 @@ async function configureProjectionFetch(
   };
   await requireGit(
     params.destination,
-    ["config", "--local", "--replace-all", "o.projection", "true"],
+    ["config", "--local", "--replace-all", "aurotrone.projection", "true"],
     options,
   );
   const origin = await runGit(params.source, ["config", "--get", "remote.origin.url"], options);

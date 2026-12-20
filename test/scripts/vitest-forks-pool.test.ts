@@ -35,7 +35,7 @@ nodeReportIt.for([
   (mode, { signal }) =>
     fixture.run(async () => {
       signal.throwIfAborted();
-      const root = fixture.createTempDir("o-pool-diagnostics-");
+      const root = fixture.createTempDir("aurotrone-pool-diagnostics-");
       const file = (name: string) => path.join(root, name);
       const home = file("home");
       const tmp = file("tmp");
@@ -301,7 +301,7 @@ nodeReportIt(
   ({ signal }) =>
     fixture.run(async () => {
       signal.throwIfAborted();
-      const root = fixture.createTempDir("o-exit-entry-");
+      const root = fixture.createTempDir("aurotrone-exit-entry-");
       const reports = path.join(root, "adapter");
       fs.mkdirSync(reports);
       const receipt = path.join(reports, "listener.json");

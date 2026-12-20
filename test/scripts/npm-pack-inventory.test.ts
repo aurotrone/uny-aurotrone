@@ -19,7 +19,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function createPackageFixture(): { packageRoot: string; root: string } {
-  const root = tempDirs.make("o-npm-pack-inventory-test-");
+  const root = tempDirs.make("aurotrone-npm-pack-inventory-test-");
   const packageRoot = join(root, "package");
   mkdirSync(packageRoot);
   writeFileSync(

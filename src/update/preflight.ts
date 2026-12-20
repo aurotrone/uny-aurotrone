@@ -91,7 +91,7 @@ export async function checkGatewayReleasePin(prefix: string, env: NodeJS.Process
   return pinned
     ? {
         reason: "service-pins-release",
-        message: `The effective ExecStart of ${command.sourcePath ?? "the Gateway unit"} starts ${pinned} directly. In the unit or its drop-in, restore the absolute path to ${path.join(prefix, "o-launcher.mjs")} (expand ~ if shown). Keep the runtime and Gateway arguments. Reload the systemd manager and retry the update. Nothing was staged and no restart was requested.`,
+        message: `The effective ExecStart of ${command.sourcePath ?? "the Gateway unit"} starts ${pinned} directly. In the unit or its drop-in, restore the absolute path to ${path.join(prefix, "aurotrone-launcher.mjs")} (expand ~ if shown). Keep the runtime and Gateway arguments. Reload the systemd manager and retry the update. Nothing was staged and no restart was requested.`,
       }
     : undefined;
 }
@@ -150,7 +150,7 @@ export async function preflight(params: {
         const marker = await fs
           .readFile(path.join(checkout, ".aurotrone-launcher"), "utf8")
           .catch(ignoreMissingPath);
-        if (marker === `${path.join(params.prefix, "o-launcher.mjs")}\n`) {
+        if (marker === `${path.join(params.prefix, "aurotrone-launcher.mjs")}\n`) {
           changes = changes.filter((line) => line !== "?? .aurotrone-launcher");
         }
       }

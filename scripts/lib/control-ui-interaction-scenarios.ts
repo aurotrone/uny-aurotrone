@@ -71,14 +71,14 @@ const sessionQuery = "Interaction 0999";
 const modelQuery = "Warm model 0999";
 const cronQuery = "Warm automation 0499";
 const activePane = ".chat-pane-cache__pane--active";
-const sidebarClocks = ".sidebar-recent-session o-elapsed-time";
+const sidebarClocks = ".sidebar-recent-session aurotrone-elapsed-time";
 const initialClockLabels = new WeakMap<Page, string>();
 const progressClockSessions = Array.from(
   { length: 6 },
   (_, index) => sessionKeys[index] ?? `agent:main:interaction-${index}`,
 );
 const progressClocks =
-  'o-session-progress-widget [data-progress-card-placement="board"] time';
+  'aurotrone-session-progress-widget [data-progress-card-placement="board"] time';
 const initialProgressClocks = new WeakMap<Page, { count: number; labels: string[] }>();
 const graphStreamingRuns = new WeakMap<Page, string>();
 
@@ -90,7 +90,7 @@ const boardFrameSelector = `${activePane} .board-widget__frame`;
 const canvasFrameSelector = "iframe.chat-tool-card__preview-frame";
 const retainedFrames = new WeakMap<Page, ElementHandle<HTMLElement | SVGElement>>();
 const canvasDocId = "cv_resource_retention";
-const canvasDocumentUrl = `/__o__/canvas/documents/${canvasDocId}/index.html`;
+const canvasDocumentUrl = `/__aurotrone__/canvas/documents/${canvasDocId}/index.html`;
 const canvasRunId = "resource-retention-run";
 const mcpResourceCount = 3;
 const retainedMcpFrames = new WeakMap<Page, Array<ElementHandle>>();
@@ -208,7 +208,7 @@ function canvasResourceMessages() {
       role: "user",
       content: "Show the resource counter.",
       timestamp: 1_800_000_400_000,
-      __o: { id: "resource-prompt", seq: 398, idempotencyKey: `${canvasRunId}:user` },
+      __aurotrone: { id: "resource-prompt", seq: 398, idempotencyKey: `${canvasRunId}:user` },
     },
     {
       role: "assistant",
@@ -217,7 +217,7 @@ function canvasResourceMessages() {
         { type: "toolCall", id: "resource-show", name: "show_widget", arguments: {} },
       ],
       timestamp: 1_800_000_400_001,
-      __o: { id: "resource-call", seq: 399, runId: canvasRunId },
+      __aurotrone: { id: "resource-call", seq: 399, runId: canvasRunId },
     },
     {
       role: "toolResult",
@@ -234,7 +234,7 @@ function canvasResourceMessages() {
         },
       }),
       timestamp: 1_800_000_400_002,
-      __o: { id: "resource-result", seq: 400, runId: canvasRunId },
+      __aurotrone: { id: "resource-result", seq: 400, runId: canvasRunId },
     },
   ];
 }
@@ -245,7 +245,7 @@ function canvasResourceTranscript() {
       role: index % 2 === 0 ? "user" : "assistant",
       content: `Transcript 0 message ${index}. Synthetic resource fixture.`,
       timestamp: 1_800_000_000_000 + index * 1_000,
-      __o: { id: `resource-history-${index}`, seq: index + 1 },
+      __aurotrone: { id: `resource-history-${index}`, seq: index + 1 },
     })),
     ...canvasResourceMessages(),
   ];
@@ -542,7 +542,7 @@ export function createInteractionFixture(
                 options.longUserMessages && index % 2 === 0 ? 80 : 4,
               )}`,
               timestamp: 1_800_000_000_000 + index * 1_000,
-              __o: {
+              __aurotrone: {
                 id: `interaction-${sessionKeys.indexOf(key)}-${index}`,
                 seq: index + 1,
               },
@@ -614,7 +614,7 @@ export function createInteractionFixture(
                   grantState: "none",
                   revision: 1,
                   ...sandbox,
-                  frameUrl: `/__o__/board/${encodeURIComponent(sessionKeys[0])}/resource-${tabId}-${index}/index.html?bt=synthetic-resource-ticket`,
+                  frameUrl: `/__aurotrone__/board/${encodeURIComponent(sessionKeys[0])}/resource-${tabId}-${index}/index.html?bt=synthetic-resource-ticket`,
                   viewTicket: "synthetic-resource-ticket",
                   viewTicketTtlMs: 1_200_000,
                   viewGeneration: "0123456789abcdef0123456789abcdef",
@@ -854,7 +854,7 @@ async function prepareNativeBoard(page: Page, gateway: MockGatewayControls) {
   await page.waitForFunction((expected) => {
     const widgets = [
       ...document.querySelectorAll<HTMLElement & { active: boolean }>(
-        "o-session-progress-widget",
+        "aurotrone-session-progress-widget",
       ),
     ];
     return (
@@ -872,7 +872,7 @@ async function prepareNativeBoard(page: Page, gateway: MockGatewayControls) {
 }
 
 async function installResourceBoardDocuments(page: Page) {
-  await page.route("**/__o__/board/**", async (route) => {
+  await page.route("**/__aurotrone__/board/**", async (route) => {
     const name = new URL(route.request().url()).pathname.match(
       /\/resource-(main-[0-2]|second-[0-2])\/index\.html$/u,
     )?.[1];
@@ -962,7 +962,7 @@ async function exerciseResourceBoard(page: Page): Promise<InteractionEvidence> {
   if (after.slice(1).some((height, index) => Math.abs(height - before[index + 1]!) > 1)) {
     throw new Error("Resizing one sandbox changed a sibling board widget's height");
   }
-  const board = page.locator(`${activePane} o-board-view`);
+  const board = page.locator(`${activePane} aurotrone-board-view`);
   await board.evaluate((element) => {
     element.scrollTop = 0;
   });
@@ -971,7 +971,7 @@ async function exerciseResourceBoard(page: Page): Promise<InteractionEvidence> {
   await page.mouse.wheel(0, 120);
   await page.waitForFunction((previousScrollTop) => {
     const boardElement = document.querySelector(
-      ".chat-pane-cache__pane--active o-board-view",
+      ".chat-pane-cache__pane--active aurotrone-board-view",
     );
     return boardElement && boardElement.scrollTop > previousScrollTop;
   }, scrollBefore);
@@ -1069,12 +1069,12 @@ async function finishCanvasRetention(
         },
       ],
       timestamp: 1_800_000_400_003,
-      __o: { id: "resource-final", seq: 401, runId: canvasRunId, runTerminal: true },
+      __aurotrone: { id: "resource-final", seq: 401, runId: canvasRunId, runTerminal: true },
     };
     await gateway.setHistoryMessages([...canvasResourceTranscript(), finalMessage]);
     await page.evaluate(
       ({ sessionKey, runId, finalMessage: terminalMessage }) => {
-        const mockGateway = (window as MockGatewayWindow).oControlUiE2eGateway!;
+        const mockGateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
         mockGateway.emit("session.message", {
           sessionKey,
           runId,
@@ -1114,7 +1114,7 @@ async function finishCanvasRetention(
     );
     const reply = page.locator('.chat-bubble[data-entry-id="resource-final"]');
     await reply.getByText(finalText, { exact: true }).waitFor();
-    await reply.locator("o-canvas-widget-view").waitFor();
+    await reply.locator("aurotrone-canvas-widget-view").waitFor();
     const frame = reply.locator(canvasFrameSelector);
     if (!(await frame.evaluate((currentFrame, original) => currentFrame === original, retained))) {
       throw new Error("The live Canvas frame was replaced in the final reply");
@@ -1215,7 +1215,7 @@ async function platformTranscriptSnapshot(page: Page): Promise<TranscriptPlatfor
     if (!pane) {
       throw new Error("Platform transcript has no active pane");
     }
-    const reader: unknown = Reflect.get(window, "oResourceCounts");
+    const reader: unknown = Reflect.get(window, "aurotroneResourceCounts");
     const resources =
       typeof reader === "function" ? (reader() as ControlUiResourceCounts) : undefined;
     return {
@@ -1347,7 +1347,7 @@ async function prepareProgressClocks(page: Page, gateway: MockGatewayControls) {
     ({ selector, expected }) => {
       const widgets = [
         ...document.querySelectorAll<HTMLElement & { active: boolean }>(
-          "o-session-progress-widget",
+          "aurotrone-session-progress-widget",
         ),
       ];
       return (
@@ -1467,7 +1467,7 @@ async function prepareLiveLineageSwitch(page: Page) {
   let scope: Awaited<ReturnType<typeof capture.jsonValue>>["state"];
   try {
     await page
-      .locator("o-app-sidebar")
+      .locator("aurotrone-app-sidebar")
       .getByRole("button", { name: "Show more", exact: true })
       .click();
     await page.waitForFunction(
@@ -1555,7 +1555,7 @@ async function settleSidebarCapture(page: Page) {
 }
 
 type InteractionPreloadWindow = Window & {
-  oInteractionPreloadState?: WeakMap<HTMLLinkElement, "load" | "error">;
+  aurotroneInteractionPreloadState?: WeakMap<HTMLLinkElement, "load" | "error">;
 };
 
 export type InteractionNavigationPreloads = {
@@ -1569,7 +1569,7 @@ export type InteractionNavigationPreloads = {
 
 export function installInteractionNavigationPreloadObserver() {
   const settled = new WeakMap<HTMLLinkElement, "load" | "error">();
-  Object.assign(window, { oInteractionPreloadState: settled });
+  Object.assign(window, { aurotroneInteractionPreloadState: settled });
   for (const type of ["load", "error"] as const) {
     document.addEventListener(
       type,
@@ -1589,9 +1589,9 @@ export async function settleInteractionNavigationPreloads(
   await frames(page);
   const expected = await page.evaluate(async () => {
     const descriptor = document
-      .getElementById("o-navigation-preloads")
+      .getElementById("aurotrone-navigation-preloads")
       ?.getAttribute("content");
-    const route = window.oControlUi?.snapshot().route?.matches[0]?.routeId;
+    const route = window.aurotroneControlUi?.snapshot().route?.matches[0]?.routeId;
     if (!descriptor || !route) {
       throw new Error("Warm interaction requires the built navigation prefetch manifest");
     }
@@ -1614,7 +1614,7 @@ export async function settleInteractionNavigationPreloads(
   const ready = await page.waitForFunction(
     ({ group, assets }) => {
       // SAFETY: the page's initialization script installs this diagnostic map before navigation.
-      const settled = (window as InteractionPreloadWindow).oInteractionPreloadState;
+      const settled = (window as InteractionPreloadWindow).aurotroneInteractionPreloadState;
       if (!settled) {
         throw new Error("Navigation prefetch observer must be installed before navigation");
       }
@@ -1995,7 +1995,7 @@ async function prepareProviderUsage(page: Page) {
   await page.locator(".provider-usage__window").first().waitFor();
 }
 
-const providerModelPickerSelector = ".model-providers__defaults o-select-picker";
+const providerModelPickerSelector = ".model-providers__defaults aurotrone-select-picker";
 const providerModelValue = "example/model-999";
 
 function providerModelPicker(page: Page) {
@@ -2098,7 +2098,7 @@ export const interactionScenarios: readonly InteractionScenario[] = [
         "Real production consumers on an isolated benchmark document; native observer/listener/subscription counts and retained scope/cleanup contracts, with twenty bounded native publication batches.",
       projectionFamily: family,
       prepare: async (page) => {
-        if (await page.locator("o-app").count()) {
+        if (await page.locator("aurotrone-app").count()) {
           throw new Error("Instance resources require the benchmark-only blank document");
         }
       },
@@ -2305,12 +2305,12 @@ export const interactionScenarios: readonly InteractionScenario[] = [
     fixture: { nativeBoardResources: true },
     resourceOnly: true,
     expected: "Six active native Dashboard cells have no sandbox frame or frame-message work.",
-    rowSelector: "o-session-progress-widget",
+    rowSelector: "aurotrone-session-progress-widget",
     prepare: prepareNativeBoard,
     run: async (page) => {
       await frames(page);
       const counts = await page
-        .locator("o-session-progress-widget")
+        .locator("aurotrone-session-progress-widget")
         .evaluateAll((widgets) => ({
           widgets: widgets.length,
           active: widgets.filter((widget) => Reflect.get(widget, "active") === true).length,
@@ -2578,17 +2578,17 @@ export const interactionScenarios: readonly InteractionScenario[] = [
     id: "meeting-health-refresh",
     route: `${pathForRoute("communications")}?section=transcripts#settings-communications-meeting-capture`,
     expected: "Refreshing capture health retains source controls and health rows.",
-    rowSelector: "o-meeting-capture-settings .settings-row",
+    rowSelector: "aurotrone-meeting-capture-settings .settings-row",
     prepare: async (page) => {
       await page
-        .locator('o-meeting-capture-settings [aria-label="Edit source 1"]')
+        .locator('aurotrone-meeting-capture-settings [aria-label="Edit source 1"]')
         .waitFor();
       await page.getByText("Applied source state", { exact: true }).waitFor();
     },
     run: async (page, gateway) => {
       const after = (await gateway.getRequests("transcripts.status")).length;
       await page
-        .locator("o-meeting-capture-settings")
+        .locator("aurotrone-meeting-capture-settings")
         .getByRole("button", { name: "Refresh", exact: true })
         .click();
       await gateway.waitForRequest("transcripts.status", { after });
@@ -2772,7 +2772,7 @@ export const interactionScenarios: readonly InteractionScenario[] = [
     },
     run: async (page, gateway) => {
       const after = (await gateway.getRequests("sessions.storage.status")).length;
-      const section = page.locator("o-session-storage-settings");
+      const section = page.locator("aurotrone-session-storage-settings");
       await section.getByRole("button", { name: "Refresh", exact: true }).click();
       await gateway.waitForRequest("sessions.storage.status", { after });
       await section.getByRole("button", { name: "Refresh", exact: true }).waitFor();
@@ -2820,7 +2820,7 @@ export const interactionScenarios: readonly InteractionScenario[] = [
       }
       const text = await page.evaluate(
         async ({ sessionKey, runId: targetRunId }) => {
-          const mock = (window as MockGatewayWindow).oControlUiE2eGateway!;
+          const mock = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
           let reply = "";
           for (let index = 1; index <= 100; index++) {
             reply += `Graph streaming checkpoint ${index}.\n\n`;
@@ -3026,7 +3026,7 @@ export const interactionScenarios: readonly InteractionScenario[] = [
       for (const index of [1, 0] as const) {
         if (shape === "archived-parent-events" || shape === "sidebar-parent-events") {
           const witness = await page.evaluate((switchIndex) => {
-            const gateway = (window as MockGatewayWindow).oControlUiE2eGateway!;
+            const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
             const key = `agent:main:subagent:interaction-${switchIndex === 1 ? 100 : 4308}`;
             const parentKey =
               switchIndex === 1 ? "agent:main:interaction-a" : "agent:main:interaction-2";

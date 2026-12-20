@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createLegacyWebhookListenerDoctorContract } from "./legacy-webhook-listener-migration.js";
 
 const contract = createLegacyWebhookListenerDoctorContract({
@@ -7,7 +7,7 @@ const contract = createLegacyWebhookListenerDoctorContract({
   defaultPort: 8787,
   defaultHost: "127.0.0.1",
 });
-const config = (entry: Record<string, unknown>): OConfig => ({
+const config = (entry: Record<string, unknown>): AurotroneConfig => ({
   channels: { telegram: entry },
 });
 const legacy = (port: number | string, host?: string) => ({
@@ -86,7 +86,7 @@ it.each([
   ),
 ] as const)("preserves %s", (_name, input, expected, changeCount, message) => {
   const cfg = config(structuredClone(input));
-  const match = (value: OConfig) =>
+  const match = (value: AurotroneConfig) =>
     contract.legacyConfigRules[0]!.match?.(value.channels?.telegram, value);
   expect(match(cfg)).toBe(true);
   const result = contract.normalizeCompatibilityConfig({ cfg });

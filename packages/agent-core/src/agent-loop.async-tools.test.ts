@@ -14,7 +14,7 @@ import type { ResponseCreateParamsStreaming } from "openai/resources/responses/r
 import { Type } from "typebox";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { WebSocketServer } from "ws";
-import { createRequesterYieldCallback } from "../../../src/agents/o-tools.requester-yield.js";
+import { createRequesterYieldCallback } from "../../../src/agents/aurotrone-tools.requester-yield.js";
 import { isToolResultError } from "../../../src/agents/tool-result-error.js";
 import { createSessionsYieldTool } from "../../../src/agents/tools/sessions-yield-tool.js";
 import { createDeferred, withTestTimeout } from "../../../test/helpers/promise.js";
@@ -620,7 +620,7 @@ describe("repetition stop at the stream owner", () => {
     const expected = {
       stopReason: stopped ? "error" : "stop",
       content,
-      ...(stopped ? { errorCode: "o_repetitive_output", providerReplay: undefined } : {}),
+      ...(stopped ? { errorCode: "aurotrone_repetitive_output", providerReplay: undefined } : {}),
     };
     expect(result.at(-1)).toMatchObject(expected);
     expect(events.findLast((event) => event.type === "message_end")).toMatchObject({

@@ -32,7 +32,7 @@ describe("managed Linux private audio", () => {
     expect(f.inputs[0]?.env?.PULSE_RUNTIME_PATH).toBe(path.join(f.tempDir, "pulse"));
     const script = await fs.readFile(path.join(f.tempDir, "pulse", "default.pa"), "utf8");
     expect(script.match(/load-module /gu)).toHaveLength(2);
-    expect(script).toContain("module-null-sink sink_name=o_desktop");
+    expect(script).toContain("module-null-sink sink_name=aurotrone_desktop");
     expect(script).not.toMatch(/udev|alsa|tcp|default.pa/u);
     expect(await fs.readFile(path.join(f.tempDir, "pulse", "client.conf"), "utf8")).toBe(
       "autospawn = no\n",
@@ -41,7 +41,7 @@ describe("managed Linux private audio", () => {
     expect(f.inputs[1]?.argv).toEqual([
       "parec",
       "--server=" + f.env.PULSE_SERVER,
-      "--device=o_desktop.monitor",
+      "--device=aurotrone_desktop.monitor",
       "--raw",
       "--format=s16le",
       "--rate=48000",

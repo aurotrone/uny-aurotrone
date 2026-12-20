@@ -1,12 +1,12 @@
 import Foundation
 
-public protocol OIDNodeEndpoint: Sendable {
-    func connect(serverKey: String, relayURL: URL, alpn: Data) async throws -> any OIDNodeConnection
-    func relayStatus() async -> [OIDNodeRelayStatus]
+public protocol AurotroneIDNodeEndpoint: Sendable {
+    func connect(serverKey: String, relayURL: URL, alpn: Data) async throws -> any AurotroneIDNodeConnection
+    func relayStatus() async -> [AurotroneIDNodeRelayStatus]
     func shutdown() async
 }
 
-public struct OIDNodeRelayStatus: Sendable, Equatable {
+public struct AurotroneIDNodeRelayStatus: Sendable, Equatable {
     // periphery:ignore - Used only by the opt-in native iroh build (AUROTRONE_IROH_NATIVE), which the Periphery scans do not compile.
     public let connected: Bool
     public let admissionDenied: Bool
@@ -18,7 +18,7 @@ public struct OIDNodeRelayStatus: Sendable, Equatable {
     }
 }
 
-public struct OIDNodeClose: Sendable, Equatable {
+public struct AurotroneIDNodeClose: Sendable, Equatable {
     public let code: Int64?
     public let kind: Kind
 
@@ -35,17 +35,17 @@ public struct OIDNodeClose: Sendable, Equatable {
     }
 }
 
-public protocol OIDNodeConnection: Sendable {
-    func openBi() async throws -> any OIDNodeStream
-    func closed() async throws -> OIDNodeClose
+public protocol AurotroneIDNodeConnection: Sendable {
+    func openBi() async throws -> any AurotroneIDNodeStream
+    func closed() async throws -> AurotroneIDNodeClose
     func close(code: Int64) async
 }
 
-protocol OIDNodeChannelConnection: OIDNodeConnection {
+protocol AurotroneIDNodeChannelConnection: AurotroneIDNodeConnection {
     func channelBinding() throws -> (clientKey: String, serverKey: String, exporter: Data)
 }
 
-public protocol OIDNodeStream: Sendable {
+public protocol AurotroneIDNodeStream: Sendable {
     func read(maxBytes: Int) async throws -> Data?
     func write(_ bytes: Data) async throws
     func finish() async throws
@@ -53,7 +53,7 @@ public protocol OIDNodeStream: Sendable {
     func stop(code: Int64) async
 }
 
-public enum OIDNodeTransportError: LocalizedError, Sendable, Equatable {
+public enum AurotroneIDNodeTransportError: LocalizedError, Sendable, Equatable {
     case malformedFrame
     case oversizedFrame
     case truncatedFrame
@@ -87,9 +87,9 @@ public enum OIDNodeTransportError: LocalizedError, Sendable, Equatable {
     }
 }
 
-public enum OIDNodeTunnelProtocol {
-    public static let alpn = Data("o/tunnel/1".utf8)
-    static let channelALPN = "o/tunnel/2"
+public enum AurotroneIDNodeTunnelProtocol {
+    public static let alpn = Data("aurotrone/tunnel/1".utf8)
+    static let channelALPN = "aurotrone/tunnel/2"
     // periphery:ignore - Used only by the opt-in native iroh build (AUROTRONE_IROH_NATIVE), which the Periphery scans do not compile.
     public static let keepAliveMilliseconds: UInt32 = 1000
     public static let maximumFrameBytes = 32 * 1024 * 1024

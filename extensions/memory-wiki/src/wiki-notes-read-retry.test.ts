@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { FsSafeError } from "o/plugin-sdk/security-runtime";
+import { FsSafeError } from "aurotrone/plugin-sdk/security-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyMemoryWikiMutation } from "./apply.js";
 import { importChatGptConversations } from "./chatgpt-import.js";
@@ -20,8 +20,8 @@ const securityRuntimeMock = vi.hoisted(() => ({
   readTextFailureInjected: false,
 }));
 
-vi.mock("o/plugin-sdk/security-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/security-runtime")>();
+vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/security-runtime")>();
   return {
     ...actual,
     readRegularFile: async (params: Parameters<typeof actual.readRegularFile>[0]) => {

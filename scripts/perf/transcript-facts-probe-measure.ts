@@ -12,10 +12,10 @@ import { appendTranscriptEventsInTransaction } from "../../src/config/sessions/s
 import { createSessionActorFactory } from "../../src/config/sessions/session-actor-durable.js";
 import { createSessionTranscriptFactsBackfill } from "../../src/config/sessions/session-transcript-facts-backfill.js";
 import {
-  closeOAgentDatabasesAsync,
-  runOAgentWriteTransaction,
-} from "../../src/state/o-agent-db.js";
-import { withOTestState } from "../../src/test-utils/o-test-state.js";
+  closeAurotroneAgentDatabasesAsync,
+  runAurotroneAgentWriteTransaction,
+} from "../../src/state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.js";
 
 const { values } = parseArgs({
@@ -44,7 +44,7 @@ const summarize = (input: number[]) => {
     max: sorted.at(-1),
   };
 };
-await withOTestState(
+await withAurotroneTestState(
   { label: "facts-probe-measure", scenario: "minimal", applyEnv: true },
   async ({ env }) => {
     const database = { agentId: "main", path: fixture, env };
@@ -53,7 +53,7 @@ await withOTestState(
       sessionId: "synthetic-foreground",
       sessionKey: "agent:main:synthetic-foreground",
     };
-    runOAgentWriteTransaction((db) => {
+    runAurotroneAgentWriteTransaction((db) => {
       writeSessionEntry(db, scope.sessionKey, { sessionId: scope.sessionId, updatedAt: 1 });
       appendTranscriptEventsInTransaction(db, scope, [
         {
@@ -101,7 +101,7 @@ await withOTestState(
         reservations.push(message);
       }
     };
-    const diagnostic = channel("o.agent-database.reservation");
+    const diagnostic = channel("aurotrone.agent-database.reservation");
     const ticks: { elapsedMs: number; delayMs: number; complete: boolean }[] = [];
     const logs: string[] = [];
     const backfill = createSessionTranscriptFactsBackfill({
@@ -218,7 +218,7 @@ await withOTestState(
       await backfill.close();
       await actor.release();
       controller.abort();
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
     }
   },
 );

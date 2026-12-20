@@ -36,7 +36,7 @@ suite.define(() => {
             // oxlint-disable-next-line typescript/unbound-method -- call(this, key, value) preserves each Storage receiver.
             const setItem = Storage.prototype.setItem;
             Storage.prototype.setItem = function (key: string, value: string) {
-              if (key.startsWith("o.control.chatComposer.")) {
+              if (key.startsWith("aurotrone.control.chatComposer.")) {
                 quotaFailures++;
                 throw new DOMException("Quota exceeded", "QuotaExceededError");
               }
@@ -102,7 +102,7 @@ suite.define(() => {
             ? await page.evaluate(() => Reflect.get(window, "composerQuotaFailures"))
             : 0;
         await exactButton(page, "Start session").click();
-        const modal = page.locator("o-modal-dialog");
+        const modal = page.locator("aurotrone-modal-dialog");
         await modal.waitFor();
         expect(await gateway.getRequests("chat.send")).toHaveLength(0);
         expect(await gateway.getRequests("sessions.patch")).toHaveLength(0);
@@ -177,7 +177,7 @@ suite.define(() => {
           methodResponses: { "sessions.list": result },
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, key));
-        const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+        const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
         const { composer, picker, trigger, runtime } = modelPicker(pane);
         const draft = composer.locator("textarea").first();
         const attachments = composer.locator(".chat-attachment-thumb");
@@ -230,12 +230,12 @@ suite.define(() => {
             ...(blocked ? {} : { recovery }),
           },
         });
-        await page.locator("o-modal-dialog, .chat-error").first().waitFor();
+        await page.locator("aurotrone-modal-dialog, .chat-error").first().waitFor();
         if (blocked) {
           await polledText(error).toContain("Choose another model");
           expect(await exactButton(page, "Continue for this session").count()).toBe(0);
         } else {
-          const modal = page.locator("o-modal-dialog");
+          const modal = page.locator("aurotrone-modal-dialog");
           await modal.waitFor();
           expect(await modal.textContent()).toContain("own permissions");
           expect(await modal.textContent()).toContain("Gateway device");

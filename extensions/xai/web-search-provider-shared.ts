@@ -1,7 +1,7 @@
 import {
   createWebSearchProviderContractFields,
   type WebSearchProviderPlugin,
-} from "o/plugin-sdk/provider-web-search-config-contract";
+} from "aurotrone/plugin-sdk/provider-web-search-config-contract";
 
 const XAI_WEB_SEARCH_CREDENTIAL_PATH = "plugins.entries.xai.config.webSearch.apiKey";
 
@@ -19,7 +19,7 @@ export function buildXaiWebSearchProviderBase(): Omit<
     authProviderId: "xai",
     placeholder: "xai-...",
     signupUrl: "https://console.x.ai/",
-    docsUrl: "https://docs.o.ai/tools/web",
+    docsUrl: "https://docs.aurotrone.ai/tools/web",
     autoDetectOrder: 30,
     credentialPath: XAI_WEB_SEARCH_CREDENTIAL_PATH,
     ...createWebSearchProviderContractFields({

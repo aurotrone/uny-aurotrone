@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OPluginNodeHostCommandIo } from "../plugins/types.js";
+import type { AurotronePluginNodeHostCommandIo } from "../plugins/types.js";
 import {
   decodeNodePtyResumeParams,
   decodeNodePtyStartParams,
@@ -31,8 +31,8 @@ function createPtyFixture() {
   const io = {
     signal: controller.signal,
     emitChunk: vi.fn(async () => {}),
-    onInput: vi.fn<OPluginNodeHostCommandIo["onInput"]>(),
-  } satisfies OPluginNodeHostCommandIo;
+    onInput: vi.fn<AurotronePluginNodeHostCommandIo["onInput"]>(),
+  } satisfies AurotronePluginNodeHostCommandIo;
   const input = (payload: object) => io.onInput.mock.lastCall?.[0](JSON.stringify(payload));
   return {
     pty,

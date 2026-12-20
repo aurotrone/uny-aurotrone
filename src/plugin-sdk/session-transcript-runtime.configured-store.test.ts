@@ -14,9 +14,9 @@ import {
   type SessionTranscriptUpdate,
 } from "../sessions/transcript-events.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { withCodexSessionTranscriptMirrorWriteLock as withMirrorLock } from "./codex-session-transcript-runtime.js";
 import { getSessionEntry, upsertSessionEntry } from "./session-store-runtime.js";
 import {
@@ -49,8 +49,8 @@ const delivery = {
     directives: [{ provider: "test", values: { voice: "synthetic" } }],
   },
 };
-function assistantMessage(text: string, timestamp: number, oDelivery?: unknown) {
-  return { role: "assistant", content: [{ type: "text", text }], timestamp, oDelivery };
+function assistantMessage(text: string, timestamp: number, aurotroneDelivery?: unknown) {
+  return { role: "assistant", content: [{ type: "text", text }], timestamp, aurotroneDelivery };
 }
 function jsonlMessage(id: string, entry: ReturnType<typeof assistantMessage>) {
   return JSON.stringify({ type: "message", id, message: entry });
@@ -71,10 +71,10 @@ function assistantEntryContents(entries: readonly SessionTranscriptMessageEntry[
 const contents = async (scope: SessionTranscriptReadParams) =>
   messageContents(await readEvents(scope));
 
-let state: OTestState;
+let state: AurotroneTestState;
 let unsubscribers: Array<() => void>;
 beforeEach(async () => {
-  state = await createOTestState({ prefix: "o-sdk-transcript-", applyEnv: false });
+  state = await createAurotroneTestState({ prefix: "aurotrone-sdk-transcript-", applyEnv: false });
   unsubscribers = [];
 });
 afterEach(async () => {
@@ -273,7 +273,7 @@ describe("assistant transcript delivery projection", () => {
       id: appended?.messageId,
       text: "    hello()\n\n",
       timestamp: 1,
-      oDelivery: projected,
+      aurotroneDelivery: projected,
     });
     await expect(readEvents(scope)).resolves.toEqual([
       expect.objectContaining({ type: "session" }),
@@ -284,7 +284,7 @@ describe("assistant transcript delivery projection", () => {
   it("preserves code padding and delivery facts in retained JSONL reads", async () => {
     const sessionFile = state.path("retained.jsonl");
     const text = "    preserved()\n\n";
-    const oDelivery = {
+    const aurotroneDelivery = {
       replyToCurrent: true,
       audioAsVoice: true,
       mediaUrls: ["/tmp/note.ogg"],
@@ -292,7 +292,7 @@ describe("assistant transcript delivery projection", () => {
     fs.writeFileSync(
       sessionFile,
       [
-        jsonlMessage("assistant-final", assistantMessage(text, 123, oDelivery)),
+        jsonlMessage("assistant-final", assistantMessage(text, 123, aurotroneDelivery)),
         jsonlMessage("empty", assistantMessage("  \n", 124)),
       ].join("\n") + "\n",
     );
@@ -301,7 +301,7 @@ describe("assistant transcript delivery projection", () => {
       id: "assistant-final",
       text,
       timestamp: 123,
-      oDelivery,
+      aurotroneDelivery,
     });
   });
 });

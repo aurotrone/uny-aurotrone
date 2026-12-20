@@ -14,7 +14,7 @@ export type ToolSkillUse = {
 type ToolSkillUseRecorder = (use: ToolSkillUse) => boolean;
 
 const toolSkillUseScope = resolveGlobalSingleton(
-  Symbol.for("o.agentToolSkillUseScope"),
+  Symbol.for("aurotrone.agentToolSkillUseScope"),
   () => new AsyncLocalStorage<ToolSkillUseRecorder>(),
 );
 

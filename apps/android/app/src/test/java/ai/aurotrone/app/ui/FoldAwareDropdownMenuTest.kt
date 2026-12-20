@@ -1,6 +1,6 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.graphics.Rect

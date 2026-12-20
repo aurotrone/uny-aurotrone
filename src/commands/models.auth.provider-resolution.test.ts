@@ -10,7 +10,7 @@ import {
   saveAuthProfileStore,
 } from "../agents/auth-profiles/store-runtime.js";
 import { writeFixtureJson } from "../cli/cli-fixtures.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { summarizeMigrationItems } from "../plugin-sdk/migration.js";
 import * as migrationRuntime from "../plugins/migration-provider-runtime.js";
 import { getPluginLoaderCacheState } from "../plugins/registry-lifecycle.js";
@@ -21,7 +21,7 @@ import type {
   MigrationProviderPlugin,
   ProviderPlugin,
 } from "../plugins/types.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { resolveRequestedLoginProviderOrThrow } from "./models/auth-context.js";
 import { tryImportProviderCredential } from "./models/auth-credential-import.js";
@@ -42,7 +42,7 @@ function mockCredentialProvider(provider: MigrationProviderPlugin) {
     .mockImplementation(async (_params, run) => run([provider]));
 }
 
-type Defaults = NonNullable<NonNullable<OConfig["agents"]>["defaults"]>;
+type Defaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
 const method: ProviderPlugin["auth"][number] = {
   id: "api-key",
   label: "Key",
@@ -66,7 +66,7 @@ it.each([undefined, "cancelled", "changed", "ambiguous", "wrong-provider"])(
   "imports only the declared credential or rejects %s without another sign-in",
   async (failure) => {
     const controller = new AbortController();
-    const config: OConfig = failure
+    const config: AurotroneConfig = failure
       ? {}
       : {
           agents: {
@@ -197,7 +197,7 @@ it.each([
   const modelUpdate = mergedModels || modelConflict || selection === "model-update";
   const canonicalModels =
     selection === "canonical-models" || selection === "runtime-canonical-models";
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "auth-force-login",
     env: {
       AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
@@ -242,7 +242,7 @@ it.each([
     const unrelated = { type: "token" as const, provider: "other-proof", token: "fixture-other" };
     const pluginDir = path.join(state.workspaceDir, ".aurotrone", "extensions", provider);
     await fs.mkdir(pluginDir, { recursive: true, mode: 0o755 });
-    await writeFixtureJson(path.join(pluginDir, "o.plugin.json"), {
+    await writeFixtureJson(path.join(pluginDir, "aurotrone.plugin.json"), {
       id: provider,
       providers: [provider],
       configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -322,7 +322,7 @@ it.each([
           : { modelPolicy: { allow: ["other-proof/existing"] } },
       );
     }
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         ...(selection === "source-models" ? {} : { defaults }),
         entries: { main: { workspace: state.workspaceDir } },

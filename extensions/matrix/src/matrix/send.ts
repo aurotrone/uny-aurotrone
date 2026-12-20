@@ -1,10 +1,10 @@
 import { parseBuffer, TrackType, type IFileInfo, type IFormat } from "music-metadata";
-import type { MessageReceiptPartKind } from "o/plugin-sdk/channel-outbound";
-import { isVoiceMessageCompatibleAudio } from "o/plugin-sdk/media-runtime";
-import { loadOutboundMediaFromUrl } from "o/plugin-sdk/outbound-media";
-import { requireRuntimeConfig } from "o/plugin-sdk/plugin-config-runtime";
-import type { PollInput } from "o/plugin-sdk/poll-runtime";
-import { asOptionalObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { MessageReceiptPartKind } from "aurotrone/plugin-sdk/channel-outbound";
+import { isVoiceMessageCompatibleAudio } from "aurotrone/plugin-sdk/media-runtime";
+import { loadOutboundMediaFromUrl } from "aurotrone/plugin-sdk/outbound-media";
+import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import type { PollInput } from "aurotrone/plugin-sdk/poll-runtime";
+import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CoreConfig } from "../types.js";
 import {
   createMatrixPlannedEvents,

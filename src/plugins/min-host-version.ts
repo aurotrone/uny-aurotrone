@@ -1,9 +1,9 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { valid as validSemver } from "semver";
-import { compareOVersions } from "../config/version.js";
+import { compareAurotroneVersions } from "../config/version.js";
 
 const MIN_HOST_VERSION_FORMAT =
-  'o.install.minHostVersion must use a semver floor in the form ">=x.y.z[-prerelease][+build]"';
+  'aurotrone.install.minHostVersion must use a semver floor in the form ">=x.y.z[-prerelease][+build]"';
 const SEMVER_LABEL_RE = String.raw`\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?`;
 const MIN_HOST_VERSION_RE = new RegExp(`^>=(${SEMVER_LABEL_RE})$`);
 const LEGACY_MIN_HOST_VERSION_RE = new RegExp(`^(${SEMVER_LABEL_RE})$`);
@@ -47,7 +47,7 @@ export function checkMinHostVersion(params: {
     return { ok: false as const, kind: "invalid" as const, error: MIN_HOST_VERSION_FORMAT };
   }
   const currentVersion = normalizeOptionalString(params.currentVersion) || "unknown";
-  const comparison = compareOVersions(currentVersion, requirement.minimumLabel);
+  const comparison = compareAurotroneVersions(currentVersion, requirement.minimumLabel);
   if (comparison === null) {
     return {
       ok: false as const,

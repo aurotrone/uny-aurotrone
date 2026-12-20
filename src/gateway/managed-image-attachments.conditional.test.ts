@@ -116,7 +116,7 @@ describe("managed thumbnail conditional HTTP", () => {
     const fixture = await createFixture(stateDir, { body });
     const full = `/api/chat/media/outgoing/${encodeURIComponent(fixture.sessionKey)}/${fixture.attachmentId}/full`;
     mocks.transcript.mockResolvedValue([
-      { role: "assistant", content: [{ type: "image", url: full }], __o: { id: "msg-1" } },
+      { role: "assistant", content: [{ type: "image", url: full }], __aurotrone: { id: "msg-1" } },
     ]);
     let url = full;
     if (client) {

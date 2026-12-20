@@ -1,15 +1,15 @@
-import { describeAccountSnapshot } from "o/plugin-sdk/account-helpers";
+import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
 import {
   adaptScopedAccountAccessor,
   createScopedChannelConfigAdapter,
   formatTrimmedAllowFromEntries,
-} from "o/plugin-sdk/channel-config-helpers";
-import { createRestrictSendersChannelSecurity } from "o/plugin-sdk/channel-policy";
+} from "aurotrone/plugin-sdk/channel-config-helpers";
+import { createRestrictSendersChannelSecurity } from "aurotrone/plugin-sdk/channel-policy";
 import {
   createChannelPluginBase,
   getChatChannelMeta,
   type ChannelPlugin,
-} from "o/plugin-sdk/core";
+} from "aurotrone/plugin-sdk/core";
 import {
   listIMessageAccountIds,
   resolveDefaultIMessageAccountId,

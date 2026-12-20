@@ -4,7 +4,7 @@ import {
   listAgentIds,
   resolveEffectiveAgentDir,
 } from "../../agents/agent-scope-config.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import {
   captureSqliteDatabaseAdmissions,
   getOrLoadSqliteDatabaseAdmissionForPath,
@@ -29,7 +29,7 @@ function unknownStore(
   return result;
 }
 
-export function describeAdmittedDatabaseStores(config: OConfig): DatabaseStoreDiagnostic[] {
+export function describeAdmittedDatabaseStores(config: AurotroneConfig): DatabaseStoreDiagnostic[] {
   const selections = describeDatabaseEngineSelection(config);
   const observed = new Map<string, DatabaseStoreDiagnostic[]>();
   for (const admission of captureSqliteDatabaseAdmissions()) {
@@ -92,7 +92,7 @@ export function describeAdmittedDatabaseStores(config: OConfig): DatabaseStoreDi
       for (const agentId of listAgentIds(config)) {
         const pathname = path.join(
           resolveEffectiveAgentDir(config, agentId),
-          "o-agent.sqlite",
+          "aurotrone-agent.sqlite",
         );
         if (!entries.some((entry) => entry.path === pathname)) {
           const row = unknownStore(selection.id, configured);

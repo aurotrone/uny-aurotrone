@@ -5,7 +5,7 @@ import { setImmediate as nextTurn } from "node:timers/promises";
 import { afterEach, expect, it, vi } from "vitest";
 import { createPluginDeclaredSurface } from "../../test/helpers/plugin-declared-surface.js";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { createNonExitingRuntime } from "../runtime.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -36,7 +36,7 @@ vi.mock("../commands/onboarding-plugin-install.js", () => ({
   ensureOnboardingPluginInstalled: install,
 }));
 vi.mock("../commands/runtime-plugin-install.js", () => ({
-  ensureModelSelectionRuntimePlugins: async ({ cfg }: { cfg: OConfig }) => ({
+  ensureModelSelectionRuntimePlugins: async ({ cfg }: { cfg: AurotroneConfig }) => ({
     ok: true,
     cfg,
     codexInstalled: false,
@@ -76,7 +76,7 @@ it.each([false, true])(
       packageName: "@fixture/installed-provider",
     });
     const pluginRoot = path.join(projectRoot, "node_modules", "@fixture", "installed-provider");
-    const config: OConfig = { gateway: { mode: "local" } };
+    const config: AurotroneConfig = { gateway: { mode: "local" } };
     const event = `installed-provider-owner-${setDefaultModel}`;
     const before = process.listenerCount(event);
     const cleanupPath = path.join(root, "provider-cleaned");
@@ -128,7 +128,7 @@ it.each([false, true])(
             version: "1.0.0",
             aurotrone: { extensions: ["./index.cjs"] },
           });
-          writeJson(pluginRoot, "o.plugin.json", {
+          writeJson(pluginRoot, "aurotrone.plugin.json", {
             id: "installed-provider",
             providers: ["installed-provider"],
             configSchema: { type: "object", properties: {}, additionalProperties: false },

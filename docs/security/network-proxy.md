@@ -39,7 +39,7 @@ To use the variable with an installed service, put it in `$AUROTRONE_STATE_DIR/.
 proxy:
   proxyUrl: https://proxy.corp.example:8443
   tls:
-    caFile: /etc/o/proxy-ca.pem
+    caFile: /etc/aurotrone/proxy-ca.pem
 ```
 
 `proxy.tls.caFile` verifies only the proxy's own certificate. If a TLS-inspection system re-signs destination certificates, set `NODE_EXTRA_CA_CERTS` before Aurotrone starts; it makes the whole process trust that CA.
@@ -105,7 +105,7 @@ Keep the policy under version control and review changes as security-sensitive. 
 
 ```bash
 aurotrone proxy validate --proxy-url http://127.0.0.1:3128
-aurotrone proxy validate --proxy-url https://proxy.corp.example:8443 --proxy-ca-file /etc/o/proxy-ca.pem
+aurotrone proxy validate --proxy-url https://proxy.corp.example:8443 --proxy-ca-file /etc/aurotrone/proxy-ca.pem
 ```
 
 | Flag                     | Purpose                                                                                  |

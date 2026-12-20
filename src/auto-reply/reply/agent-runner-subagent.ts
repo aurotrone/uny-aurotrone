@@ -4,14 +4,14 @@ import {
 } from "../../agents/admitted-run-context.js";
 import { withGatewayToolCallerIdentity } from "../../agents/tools/gateway-caller-context.js";
 import { readChannelContextGatewayContextResolver } from "../../channels/message-access/admission-evidence.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import type { AgentTurnParams } from "./agent-runner-execution.types.js";
 
 export async function prepareReplySubagentContinuation(
   turn: AgentTurnParams,
   runId: string,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   admission: PreparedAgentRunAdmission,
 ): Promise<void> {
   const entry = turn.getActiveSessionEntry();

@@ -11,7 +11,7 @@ import {
   preparePendingAgentDatabase,
   recordAgentDatabaseAdmissions,
 } from "../state/agent-database-admission.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { buildControlUiSessionEntryUrl } from "./control-ui-session-entry-path.js";
 import { createGatewayHttpServer } from "./server-http.js";
 import { createGatewayRequestContext } from "./server-request-context.js";
@@ -47,12 +47,12 @@ async function listen(options: Parameters<typeof createServer>[0]): Promise<stri
 }
 
 it("retries a protected session-entry probe after background agent preparation", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {}, worker: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const refusal = createAgentDatabaseInspectionRefusal({
       agentId: "worker",
-      paths: ["/private/worker/o-agent.sqlite"],
+      paths: ["/private/worker/aurotrone-agent.sqlite"],
       reason: "Startup inspection and preparation are pending",
       pending: true,
     });
@@ -73,7 +73,7 @@ it("retries a protected session-entry probe after background agent preparation",
       const url = `${await listenLoopback(server)}${buildControlUiSessionEntryUrl("/chat/worker/absent", "")}&probe=1`;
       const headers = {
         authorization: "Bearer test-token",
-        "x-o-scopes": "operator.admin",
+        "x-aurotrone-scopes": "operator.admin",
       };
       const pending = await fetch(url, { headers });
       expect(pending.status).toBe(503);
@@ -154,7 +154,7 @@ it.each([
       : new AgentDatabaseAdmissionError(
           createAgentDatabaseInspectionRefusal({
             agentId: "worker",
-            paths: ["/private/worker/o-agent.sqlite"],
+            paths: ["/private/worker/aurotrone-agent.sqlite"],
             reason: "Private inspection details",
             pending,
           }),

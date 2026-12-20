@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 /// One test per distinct reading-position rule; the viewport is 600 pt with no insets.
 struct ChatReadingPositionTests {
@@ -870,12 +870,12 @@ struct ChatReadingPositionTests {
     // MARK: Row keys
 
     @Test func `the live cell and the final answer row share one key`() {
-        let user = OChatMessage(
+        let user = AurotroneChatMessage(
             role: "user",
             content: [.init(type: "text", text: "Request")],
             timestamp: 1,
             transcriptRunID: "run")
-        let answer = OChatMessage(
+        let answer = AurotroneChatMessage(
             role: "assistant",
             content: [.init(type: "text", text: "Answer")],
             timestamp: 2,

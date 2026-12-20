@@ -33,19 +33,19 @@ import type {
 } from "./agent-deletion-journal.types.js";
 import {
   isAgentDatabaseRegistryChangedError,
-  isOAgentDatabaseRegistryChange,
-  prepareOAgentDatabaseRegistrySnapshotRead,
-} from "./o-agent-db-registry-listing.js";
-import { readRegisteredAgentDatabaseRows } from "./o-agent-db-registry.read.js";
-import type { OStateDatabaseOptions } from "./o-state-db-contract.js";
+  isAurotroneAgentDatabaseRegistryChange,
+  prepareAurotroneAgentDatabaseRegistrySnapshotRead,
+} from "./aurotrone-agent-db-registry-listing.js";
+import { readRegisteredAgentDatabaseRows } from "./aurotrone-agent-db-registry.read.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db-contract.js";
 import {
-  executeExistingOStateRead,
-  withExistingOStateDatabaseReadOnly,
-} from "./o-state-db-readonly.js";
-import { tableExists, tableHasColumn } from "./o-state-db-schema-helpers.js";
-import type { DB } from "./o-state-db.generated.js";
-import { resolveDatabasePath, resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import { prepareOStateReadSource } from "./o-state-worker-context.js";
+  executeExistingAurotroneStateRead,
+  withExistingAurotroneStateDatabaseReadOnly,
+} from "./aurotrone-state-db-readonly.js";
+import { tableExists, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
+import { resolveDatabasePath, resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { prepareAurotroneStateReadSource } from "./aurotrone-state-worker-context.js";
 
 class AgentDatabaseDeletionSnapshotChangedError extends Error {
   constructor() {
@@ -62,10 +62,10 @@ export function isAgentDatabaseDeletionSnapshotChangedError(error: unknown): boo
 }
 
 export async function readAgentDeletionRecoveryHoldsInWorker(
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ) {
   const statePath = resolveDatabasePath(options);
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { ...options, path: statePath },
     { type: "agentRecovery.holds", input: { statePath } },
     { current: true },
@@ -75,9 +75,9 @@ export async function readAgentDeletionRecoveryHoldsInWorker(
 
 export async function readAgentDeletionJournalForCreation(
   agentId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ) {
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     options,
     { type: "agentRecovery.creationJournal", input: { agentId: normalizeAgentId(agentId) } },
     { current: true },
@@ -108,12 +108,12 @@ export function readAgentDeletionJournalStatusInDatabase(
 
 export async function readAgentDeletionJournalStatusInWorker(
   agentId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
   signal?: AbortSignal,
 ): Promise<AgentDeletionJournalStatus> {
   signal?.throwIfAborted();
   return loadAgentDeletionJournalStatus(resolveDatabasePath(options), agentId, async () => {
-    const reply = await executeExistingOStateRead(
+    const reply = await executeExistingAurotroneStateRead(
       options,
       { type: "agentDeletionJournal.status", agentId: normalizeAgentId(agentId) },
       { current: true, signal },
@@ -187,7 +187,7 @@ export function readRetainedAgentDeletionsFromDatabase(
         const entry: RetainedAgentDeletion = {
           agentId: row.agent_id,
           agentDir: row.agent_dir,
-          databasePaths: [path.join(row.agent_dir, "o-agent.sqlite"), ...databasePaths],
+          databasePaths: [path.join(row.agent_dir, "aurotrone-agent.sqlite"), ...databasePaths],
           cleanupCompleted: row.cleanup_completed === 1,
         };
         if (
@@ -236,7 +236,7 @@ export function readAgentDatabaseDeletionSnapshot(
   env: NodeJS.ProcessEnv,
   purpose: AgentDeletionJournalPurpose = "maintenance",
 ): AgentDatabaseDeletionSnapshot | undefined {
-  return withExistingOStateDatabaseReadOnly(
+  return withExistingAurotroneStateDatabaseReadOnly(
     ({ db, path: statePath }) =>
       runSqliteReadSnapshotSync(
         db,
@@ -256,7 +256,7 @@ type PreparedAgentDatabaseDeletionSnapshot = {
 };
 
 export function prepareAgentDatabaseDeletionSnapshotRead(
-  inputOptions: OStateDatabaseOptions = {},
+  inputOptions: AurotroneStateDatabaseOptions = {},
   purpose: AgentDeletionJournalPurpose = "maintenance",
   signal?: AbortSignal,
 ): {
@@ -273,9 +273,9 @@ export function prepareAgentDatabaseDeletionSnapshotRead(
   env.AUROTRONE_STATE_DIR = resolveStateDir(env);
   const options = {
     env,
-    path: path.resolve(inputOptions.path ?? resolveOStateSqlitePath(env)),
+    path: path.resolve(inputOptions.path ?? resolveAurotroneStateSqlitePath(env)),
   };
-  const source = prepareOStateReadSource(options);
+  const source = prepareAurotroneStateReadSource(options);
   const context = source.workerContext();
   const readSnapshot = async (readContext: typeof context) => {
     const assertReadCurrent = () => {
@@ -284,7 +284,7 @@ export function prepareAgentDatabaseDeletionSnapshotRead(
       readContext.admission.assertCurrent();
     };
     assertReadCurrent();
-    const reply = await executeExistingOStateRead(
+    const reply = await executeExistingAurotroneStateRead(
       options,
       { type: "agentDatabaseDeletion.snapshot", purpose },
       { context: readContext, current: true, signal },
@@ -307,7 +307,7 @@ export function prepareAgentDatabaseDeletionSnapshotRead(
       const stop = sessionChanges.subscribeFacts((change) => {
         if (
           isSessionStoreTopologyChange(change) &&
-          (!assertRegistryCurrent || !isOAgentDatabaseRegistryChange(change))
+          (!assertRegistryCurrent || !isAurotroneAgentDatabaseRegistryChange(change))
         ) {
           changed = true;
         }
@@ -320,7 +320,7 @@ export function prepareAgentDatabaseDeletionSnapshotRead(
           if (changed) {
             continue;
           }
-          const registry = prepareOAgentDatabaseRegistrySnapshotRead(
+          const registry = prepareAurotroneAgentDatabaseRegistrySnapshotRead(
             options,
             (mutation) =>
               mutation.kind === "upsert" &&

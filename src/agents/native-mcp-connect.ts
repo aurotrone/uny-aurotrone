@@ -3,19 +3,19 @@ import {
   collectErrorGraphCandidates,
   readErrorCauses,
 } from "@aurotrone/normalization-core/error-coercion";
-import { OStreamableHTTPClientTransport } from "./mcp-http-transport.js";
-import { OStdioClientTransport } from "./mcp-stdio-transport.js";
+import { AurotroneStreamableHTTPClientTransport } from "./mcp-http-transport.js";
+import { AurotroneStdioClientTransport } from "./mcp-stdio-transport.js";
 
 type NativeMcpProbe = {
   canRestartLegacy(error: unknown): boolean;
   detach(): void;
 };
 
-function observeHttpProbe(transport: OStreamableHTTPClientTransport): NativeMcpProbe {
+function observeHttpProbe(transport: AurotroneStreamableHTTPClientTransport): NativeMcpProbe {
   let probing = false;
   const methods: {
     send: (
-      this: OStreamableHTTPClientTransport,
+      this: AurotroneStreamableHTTPClientTransport,
       ...args: Parameters<Transport["send"]>
     ) => ReturnType<Transport["send"]>;
   } = transport;
@@ -46,13 +46,13 @@ function observeHttpProbe(transport: OStreamableHTTPClientTransport): NativeMcpP
   };
 }
 
-export function observeNativeMcpProbe(transport: OStdioClientTransport): NativeMcpProbe;
+export function observeNativeMcpProbe(transport: AurotroneStdioClientTransport): NativeMcpProbe;
 export function observeNativeMcpProbe(transport: Transport): NativeMcpProbe | undefined;
 export function observeNativeMcpProbe(transport: Transport): NativeMcpProbe | undefined {
-  if (transport instanceof OStreamableHTTPClientTransport) {
+  if (transport instanceof AurotroneStreamableHTTPClientTransport) {
     return observeHttpProbe(transport);
   }
-  if (!(transport instanceof OStdioClientTransport)) {
+  if (!(transport instanceof AurotroneStdioClientTransport)) {
     return undefined;
   }
   let closeRequested = false;
@@ -60,9 +60,9 @@ export function observeNativeMcpProbe(transport: Transport): NativeMcpProbe | un
   let failedIo = false;
   let observing = true;
   const methods: {
-    close: (this: OStdioClientTransport) => ReturnType<Transport["close"]>;
+    close: (this: AurotroneStdioClientTransport) => ReturnType<Transport["close"]>;
     send: (
-      this: OStdioClientTransport,
+      this: AurotroneStdioClientTransport,
       ...args: Parameters<Transport["send"]>
     ) => ReturnType<Transport["send"]>;
   } = transport;

@@ -38,8 +38,8 @@ export async function completeModelSetupWizard(
 ): Promise<void> {
   const { state, firstRun, wizard, detect, activate } = owner;
   const prepareOption =
-    startMethod === "o.setup.prepare.start" ? pendingPrepareOption : null;
-  if (startMethod !== "o.setup.prepare.start") {
+    startMethod === "aurotrone.setup.prepare.start" ? pendingPrepareOption : null;
+  if (startMethod !== "aurotrone.setup.prepare.start") {
     if (isCurrent?.() === false) {
       wizard.close();
       return;
@@ -47,7 +47,7 @@ export async function completeModelSetupWizard(
     if (!modelActivation) {
       wizard.fail(
         t(
-          startMethod === "o.setup.activate.start"
+          startMethod === "aurotrone.setup.activate.start"
             ? "modelSetup.errors.activationFailed"
             : "modelSetup.wizard.notComplete",
         ),

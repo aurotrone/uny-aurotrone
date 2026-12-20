@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import {
   disposeLegacyMeetingTranscriptStage,
   openLegacyMeetingTranscriptStage,
@@ -16,10 +16,10 @@ import {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const removalWarning = "Could not remove the disposable meeting transcript migration file";
 const stagePath = () =>
-  path.join(tempDirs.make("o-meeting-transcripts-cleanup-"), "stage.sqlite");
+  path.join(tempDirs.make("aurotrone-meeting-transcripts-cleanup-"), "stage.sqlite");
 afterEach(() => {
   vi.restoreAllMocks();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 async function seedLegacySession(stateDir: string, sessionId: string): Promise<string> {
@@ -39,7 +39,7 @@ async function seedLegacySession(stateDir: string, sessionId: string): Promise<s
 it.runIf(process.platform !== "win32" && process.getuid?.() !== 0)(
   "reports the completed import and archive when the stage file cannot be removed",
   async () => {
-    const stateDir = tempDirs.make("o-meeting-transcripts-cleanup-");
+    const stateDir = tempDirs.make("aurotrone-meeting-transcripts-cleanup-");
     const sourceDir = await seedLegacySession(stateDir, "design-review");
     const detected = await detectLegacyMeetingTranscripts({
       stateDir,

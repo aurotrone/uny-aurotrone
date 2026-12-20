@@ -1,10 +1,10 @@
 import { asOptionalRecord, readStringField } from "@aurotrone/normalization-core/record-coerce";
 import { executeSqliteQueryTakeFirstSync } from "../../infra/kysely-sync.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
 
 export function readSessionEntryInstanceId(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionKey: string,
 ): string | undefined {
   const row = executeSqliteQueryTakeFirstSync(

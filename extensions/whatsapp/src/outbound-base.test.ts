@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { whatsappOutboundBase } from "./outbound-base.js";
 import * as mediaContract from "./outbound-media-contract.js";
@@ -140,7 +140,7 @@ describe("whatsappOutboundBase", () => {
 
   const quoteAccountCases: Array<{
     name: string;
-    whatsapp: NonNullable<NonNullable<OConfig["channels"]>["whatsapp"]> & {
+    whatsapp: NonNullable<NonNullable<AurotroneConfig["channels"]>["whatsapp"]> & {
       authDir?: string;
     };
     accountId?: string;

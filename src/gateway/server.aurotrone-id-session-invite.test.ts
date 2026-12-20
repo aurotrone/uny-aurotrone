@@ -4,20 +4,20 @@ import { expect, it } from "vitest";
 import {
   formatIrohEndpointKey,
   generateEd25519Signer,
-} from "../../packages/o-id-protocol/src/index.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
 import { readRequestText } from "../../test/helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { getRuntimeConfig } from "../config/config.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import { closeProvider, listenProvider } from "./gateway-provider-fixture.test-support.js";
-import { readStoredAuro, writeStoredAuro } from "./o-id/auro-store.js";
-import { MEMBER_ROLE_PRESETS } from "./o-id/member-role-presets.test-support.js";
-import { linkedAuro } from "./o-id/o-id.test-support.js";
+import { readStoredAuro, writeStoredAuro } from "./aurotrone-id/auro-store.js";
+import { MEMBER_ROLE_PRESETS } from "./aurotrone-id/member-role-presets.test-support.js";
+import { linkedAuro } from "./aurotrone-id/aurotrone-id.test-support.js";
 import { startGatewayServerCore } from "./server-start.js";
-import { observeOIdPeers } from "./server.aurotrone-id-peers.test-support.js";
+import { observeAurotroneIdPeers } from "./server.aurotrone-id-peers.test-support.js";
 import { connectGatewayClient } from "./test-helpers.e2e.js";
 import { kernelGatewayTestStateOptions } from "./test-helpers.env.js";
 import { buildMockOpenAiResponsesProvider } from "./test-openai-responses-model.js";
@@ -72,7 +72,7 @@ async function settle<T>(
 }
 
 async function runScenario(mode: Mode, signal: AbortSignal) {
-  const state = await createOTestState(kernelGatewayTestStateOptions(`oid-invite-${mode}`));
+  const state = await createAurotroneTestState(kernelGatewayTestStateOptions(`oid-invite-${mode}`));
   const clients: Client[] = [];
   let server: Awaited<ReturnType<typeof startGatewayServerCore>> | undefined;
   const provider = createServer((request, response) => {
@@ -105,7 +105,7 @@ async function runScenario(mode: Mode, signal: AbortSignal) {
   for (const member of Object.values(members)) {
     peers.set(member.origin, formatIrohEndpointKey((await generateEd25519Signer()).publicKey));
   }
-  const intercepted = observeOIdPeers(peers);
+  const intercepted = observeAurotroneIdPeers(peers);
   try {
     await state.writeConfig({
       agents: {
@@ -135,7 +135,7 @@ async function runScenario(mode: Mode, signal: AbortSignal) {
         mode: "local",
         bind: "loopback",
         auth: { mode: "token", token },
-        oId: { enabled: true },
+        aurotroneId: { enabled: true },
         roles: {
           definitions: ROLES,
           ...(mode === "enforcement-on-permissive-default"

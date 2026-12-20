@@ -1,9 +1,9 @@
-import type { MemorySearchHit } from "o/plugin-sdk/memory-host-search";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { MemorySearchHit } from "aurotrone/plugin-sdk/memory-host-search";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import { expect, it, vi, type Mock } from "vitest";
 
 type MemoryProviderTestParams = {
-  logger: OPluginApi["logger"];
+  logger: AurotronePluginApi["logger"];
   memoryCapability: {
     deterministicRecallToolName: string | undefined;
     recallToolNames: readonly string[] | undefined;

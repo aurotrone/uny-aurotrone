@@ -1,20 +1,20 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import * as secretRefReadOnly from "o/plugin-sdk/secret-ref-readonly";
+import * as secretRefReadOnly from "aurotrone/plugin-sdk/secret-ref-readonly";
 import {
   listSessionEntries,
   normalizeSessionDeliveryState,
   type SessionEntry,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
 import {
   appendSessionTranscriptMessageByIdentity,
   readSessionTranscriptEvents as readTranscript,
-} from "o/plugin-sdk/session-transcript-runtime";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../runtime-api.js";
+import type { AurotroneConfig } from "../runtime-api.js";
 import type { FeishuConfigSchema, z } from "./config-schema.js";
 import { feishuDoctor } from "./doctor.js";
 
@@ -24,7 +24,7 @@ const blankUserMessages = ["", "", ""];
 
 function feishuConfig(
   feishu: z.input<typeof FeishuConfigSchema> = { appId: "cli_xxx", appSecret: "secret_xxx" },
-): OConfig {
+): AurotroneConfig {
   return { channels: { feishu } };
 }
 
@@ -83,7 +83,7 @@ async function seedSession(
 
 function withAgentDatabase(agentId: string, run: (database: DatabaseSync) => void): void {
   const database = new DatabaseSync(
-    path.join(stateDir(), "agents", agentId, "agent", "o-agent.sqlite"),
+    path.join(stateDir(), "agents", agentId, "agent", "aurotrone-agent.sqlite"),
   );
   try {
     run(database);
@@ -159,24 +159,24 @@ function writeFeishuDedupState(contents: string): void {
   fs.writeFileSync(target, contents);
 }
 
-const runDoctor = (shouldRepair: boolean, cfg: OConfig = feishuConfig()) =>
+const runDoctor = (shouldRepair: boolean, cfg: AurotroneConfig = feishuConfig()) =>
   runFeishuDoctorSequence({ cfg, env: process.env, shouldRepair });
 
 const webhookNotes = (config: z.input<typeof FeishuConfigSchema>) =>
   runDoctor(false, feishuConfig(config));
 
-async function repair(cfg?: OConfig) {
+async function repair(cfg?: AurotroneConfig) {
   const result = await runDoctor(true, cfg);
   expect(result.warningNotes).toEqual([]);
   return result;
 }
 
 describe("Feishu doctor state repair", () => {
-  let testState: OTestState | undefined;
+  let testState: AurotroneTestState | undefined;
 
   beforeEach(async () => {
-    testState = await createOTestState({
-      prefix: "o-feishu-doctor-",
+    testState = await createAurotroneTestState({
+      prefix: "aurotrone-feishu-doctor-",
       layout: "home",
     });
   });
@@ -283,7 +283,7 @@ describe("Feishu doctor state repair", () => {
     expectPaths(backupDir(), {
       "feishu/dedup/default.json": false,
       "session-stores/main/sessions.json": true,
-      "session-stores/main/o-agent.sqlite": true,
+      "session-stores/main/aurotrone-agent.sqlite": true,
     });
 
     const store = readStoreEntries(targetStorePath);
@@ -303,7 +303,7 @@ describe("Feishu doctor state repair", () => {
   it("backs up a live custom SQLite store without sidecars before repairing it", async () => {
     const agentId = "support";
     const target = path.join(stateDir(), "custom-sessions", "sessions.json");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...feishuConfig(),
       agents: { entries: { [agentId]: {} } },
       session: { store: target },
@@ -318,7 +318,7 @@ describe("Feishu doctor state repair", () => {
       sessionKey: `agent:${agentId}:feishu:direct:ou_healthy`,
       storePath: target,
     });
-    const sqlitePath = path.join(path.dirname(target), "o-agent.support.sqlite");
+    const sqlitePath = path.join(path.dirname(target), "aurotrone-agent.support.sqlite");
     expect(fs.existsSync(session.storePath)).toBe(false);
     expect(fs.existsSync(sqlitePath)).toBe(true);
 
@@ -391,10 +391,10 @@ describe("Feishu doctor state repair", () => {
 });
 
 describe("Feishu webhook Doctor notes", () => {
-  let testState: OTestState;
+  let testState: AurotroneTestState;
   beforeAll(async () => {
-    testState = await createOTestState({
-      prefix: "o-feishu-doctor-notes-",
+    testState = await createAurotroneTestState({
+      prefix: "aurotrone-feishu-doctor-notes-",
       layout: "home",
     });
   });

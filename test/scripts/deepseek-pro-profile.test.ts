@@ -22,7 +22,7 @@ import {
   clearLiveCatalogCacheForTests,
   type LiveModelCatalogFetchGuard,
 } from "../../src/plugin-sdk/provider-catalog-live-runtime.js";
-import { discoverOPlugins } from "../../src/plugins/discovery.js";
+import { discoverAurotronePlugins } from "../../src/plugins/discovery.js";
 import { loadPluginManifestRegistryCore } from "../../src/plugins/manifest-registry.js";
 import { createPluginCache, withPluginCache } from "../../src/plugins/plugin-cache.js";
 import { createPluginMetadataSnapshotFixture } from "../../src/plugins/plugin-metadata.test-support.js";
@@ -57,17 +57,17 @@ const pluginRoot = path.join(repoRoot, "extensions/deepseek");
 const catalogProfiles = [
   {
     modelId: "deepseek-v4-flash-vision-exp",
-    profileId: "o/deepseek-v4-flash-vision-exp",
+    profileId: "aurotrone/deepseek-v4-flash-vision-exp",
     profileFile: "model-profiles/v4-flash-vision-exp.yml",
   },
   {
     modelId: "deepseek-v4-pro",
-    profileId: "o/deepseek-v4-pro",
+    profileId: "aurotrone/deepseek-v4-pro",
     profileFile: "model-profiles/v4-pro.yml",
   },
   {
     modelId: "deepseek-flash",
-    profileId: "o/deepseek-flash",
+    profileId: "aurotrone/deepseek-flash",
     profileFile: "model-profiles/flash.yml",
   },
 ];
@@ -88,10 +88,10 @@ it.each(catalogProfiles)(
       profileFile,
       modelId,
       installedProfiles: {
-        "deepseek-v4-flash": "o/deepseek-v4-flash",
-        "deepseek-v4-pro": "o/deepseek-v4-pro",
-        "deepseek-v4-flash-vision-exp": "o/deepseek-v4-flash-vision-exp",
-        "deepseek-flash": "o/deepseek-flash",
+        "deepseek-v4-flash": "aurotrone/deepseek-v4-flash",
+        "deepseek-v4-pro": "aurotrone/deepseek-v4-pro",
+        "deepseek-v4-flash-vision-exp": "aurotrone/deepseek-v4-flash-vision-exp",
+        "deepseek-flash": "aurotrone/deepseek-flash",
       },
       alternate: "low",
       expectedDefaults,
@@ -121,11 +121,11 @@ async function verifySelection(
   const { resolved } = prepared.modelProfile;
   expect(resolved.profileId).toBe(profileId);
   expect(resolved.selection.source).toBe("model");
-  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["o/base", profileId]);
+  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["aurotrone/base", profileId]);
   expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "high" });
   expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
     profileId,
-    packIdentity: "o/built-in",
+    packIdentity: "aurotrone/built-in",
     inherited: false,
   });
   const repeated = prepareCandidateModelProfile({ ...selected, config: {}, previous: prepared });
@@ -309,7 +309,7 @@ async function liveRows(provider: ProviderPlugin) {
 it("carries the admitted V4 Pro, Flash and legacy vision defaults through each catalog to the request", async () => {
   await using cache = createPluginCache();
   await withPluginCache(cache, async () => {
-    const discovery = discoverOPlugins({
+    const discovery = discoverAurotronePlugins({
       rootScope: "bundled",
       bundledRoot: path.join(repoRoot, "extensions"),
       installRecords: {},

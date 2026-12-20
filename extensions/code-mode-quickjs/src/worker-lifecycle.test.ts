@@ -11,13 +11,13 @@ import {
   type CodeModeWorkerBoundary,
   type CodeModeWorkerContinuation,
   type CodeModeOutputSource,
-} from "o/plugin-sdk/code-mode-executor-runtime";
+} from "aurotrone/plugin-sdk/code-mode-executor-runtime";
 import {
   resolveRuntimeWorkerUrl,
   WorkerTaskPool,
   type WorkerTaskResponse,
-} from "o/plugin-sdk/process-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/process-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { EvalFlags, QuickJS, type Snapshot } from "quickjs-wasi";
 import { assert, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
@@ -207,21 +207,21 @@ describe("Code Mode worker lifecycle", () => {
     let snapshot: Snapshot;
     {
       using vm = await QuickJS.create({ wasm, memoryLimit: config.memoryLimitBytes });
-      vm.newFunction("__oHostRequest", (_method, _args, id) =>
+      vm.newFunction("__aurotroneHostRequest", (_method, _args, id) =>
         vm.newString(id.toString()),
-      ).consume((handle) => vm.global.setProp("__oHostRequest", handle));
-      for (const name of ["__oHostCancelRequest", "__oHostTakeBridgeReply"]) {
+      ).consume((handle) => vm.global.setProp("__aurotroneHostRequest", handle));
+      for (const name of ["__aurotroneHostCancelRequest", "__aurotroneHostTakeBridgeReply"]) {
         vm.newFunction(name, () => vm.undefined).consume((handle) =>
           vm.global.setProp(name, handle),
         );
       }
       vm.hostToHandle(config.maxPendingToolCalls).consume((handle) =>
-        vm.global.setProp("__oMaxPendingToolCalls", handle),
+        vm.global.setProp("__aurotroneMaxPendingToolCalls", handle),
       );
-      vm.evalCode(CODE_MODE_CONTROLLER_SOURCE, "o-code-mode:controller.js").dispose();
+      vm.evalCode(CODE_MODE_CONTROLLER_SOURCE, "aurotrone-code-mode:controller.js").dispose();
       vm.evalCode(
-        'globalThis.__oResult = (async () => {\nawait yield_control();\nthrow new Error("legacy failure");\n})()',
-        "o-code-mode:user.js",
+        'globalThis.__aurotroneResult = (async () => {\nawait yield_control();\nthrow new Error("legacy failure");\n})()',
+        "aurotrone-code-mode:user.js",
         EvalFlags.ASYNC,
       ).dispose();
       vm.executePendingJobs();
@@ -238,7 +238,7 @@ describe("Code Mode worker lifecycle", () => {
     );
     expect(result).toMatchObject({
       status: "failed",
-      error: expect.stringMatching(/Error: legacy failure[\s\S]*o-code-mode:user\.js:3:\d+/),
+      error: expect.stringMatching(/Error: legacy failure[\s\S]*aurotrone-code-mode:user\.js:3:\d+/),
     });
   });
 
@@ -247,21 +247,21 @@ describe("Code Mode worker lifecycle", () => {
     let snapshot: Snapshot;
     {
       using vm = await QuickJS.create({ wasm, memoryLimit: config.memoryLimitBytes });
-      vm.newFunction("__oHostRequest", (_method, _args, id) =>
+      vm.newFunction("__aurotroneHostRequest", (_method, _args, id) =>
         vm.newString(id.toString()),
-      ).consume((handle) => vm.global.setProp("__oHostRequest", handle));
-      for (const name of ["__oHostCancelRequest", "__oHostTakeBridgeReply"]) {
+      ).consume((handle) => vm.global.setProp("__aurotroneHostRequest", handle));
+      for (const name of ["__aurotroneHostCancelRequest", "__aurotroneHostTakeBridgeReply"]) {
         vm.newFunction(name, () => vm.undefined).consume((handle) =>
           vm.global.setProp(name, handle),
         );
       }
       vm.hostToHandle(config.maxPendingToolCalls).consume((handle) =>
-        vm.global.setProp("__oMaxPendingToolCalls", handle),
+        vm.global.setProp("__aurotroneMaxPendingToolCalls", handle),
       );
-      vm.evalCode("globalThis.hostRequest = __oHostRequest;").dispose();
-      vm.evalCode(CODE_MODE_CONTROLLER_SOURCE, "o-code-mode:controller.js").dispose();
+      vm.evalCode("globalThis.hostRequest = __aurotroneHostRequest;").dispose();
+      vm.evalCode(CODE_MODE_CONTROLLER_SOURCE, "aurotrone-code-mode:controller.js").dispose();
       vm.evalCode(
-        `globalThis.__oResult = (async () => {
+        `globalThis.__aurotroneResult = (async () => {
           await yield_control();
           let sent = 0;
           const send = () => {
@@ -270,7 +270,7 @@ describe("Code Mode worker lifecycle", () => {
           };
           send();
         })()`,
-        "o-code-mode:user.js",
+        "aurotrone-code-mode:user.js",
         EvalFlags.ASYNC,
       ).dispose();
       vm.executePendingJobs();
@@ -297,7 +297,7 @@ describe("Code Mode worker lifecycle", () => {
       "Unicode syntax location",
       "const value = ;",
       "const helper = 'é🦞';",
-      expect.stringMatching(/SyntaxError[\s\S]*o-code-mode:user\.js:1:15/),
+      expect.stringMatching(/SyntaxError[\s\S]*aurotrone-code-mode:user\.js:1:15/),
     ],
     [
       "prelude failure location",

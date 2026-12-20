@@ -1,4 +1,4 @@
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { codexNativeSubagentRunId } from "./native-subagent-assignment.js";
 import type { CodexNativeSubagentNotification } from "./native-subagent-notification.js";
 import { hasGenericRunId } from "./native-subagent-pending-assignments.js";

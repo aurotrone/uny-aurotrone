@@ -40,9 +40,9 @@ import type { PersistedUserTurnMessage } from "../../../sessions/user-turn-input
 import type { UserTurnTranscriptRecorder } from "../../../sessions/user-turn-transcript.types.js";
 import { MODEL_FALLBACK_NOTICE_KIND } from "../../../shared/model-fallback-notice.js";
 import {
-  isODeliveryMirrorAssistantMessage,
+  isAurotroneDeliveryMirrorAssistantMessage,
   PLUGIN_NOTICE_KIND,
-} from "../../../shared/transcript-only-o-assistant.js";
+} from "../../../shared/transcript-only-aurotrone-assistant.js";
 import {
   AGENT_RUN_RESTART_ABORT_ERROR,
   AGENT_RUN_RESTART_ABORT_ERROR_CODE,
@@ -97,12 +97,12 @@ function isInterruptedTurnEntry(
   if (
     (message.role === "user" || message.role === "assistant") &&
     Reflect.get(message, "excludeFromContext") === true &&
-    asOptionalRecord(Reflect.get(message, "__o"))?.contextFreeCommand === true
+    asOptionalRecord(Reflect.get(message, "__aurotrone"))?.contextFreeCommand === true
   ) {
     return true;
   }
-  const delivery = isODeliveryMirrorAssistantMessage(message)
-    ? asOptionalRecord(Reflect.get(message, "oDeliveryMirror"))
+  const delivery = isAurotroneDeliveryMirrorAssistantMessage(message)
+    ? asOptionalRecord(Reflect.get(message, "aurotroneDeliveryMirror"))
     : undefined;
   if (
     isPendingBackgroundResultMessage(message) ||
@@ -111,13 +111,13 @@ function isInterruptedTurnEntry(
   ) {
     return true;
   }
-  if (Reflect.get(message, "__o")?.runId !== runId) {
+  if (Reflect.get(message, "__aurotrone")?.runId !== runId) {
     return false;
   }
   if (message.role !== "assistant") {
     return message.role === "toolResult";
   }
-  if (isODeliveryMirrorAssistantMessage(message)) {
+  if (isAurotroneDeliveryMirrorAssistantMessage(message)) {
     return delivery?.kind === "message-tool-source-reply" && delivery.final === false;
   }
   return (
@@ -482,7 +482,7 @@ export async function preparePersistedCurrentUserTurn(params: {
       ((current.message.role === "user" &&
         Reflect.get(current.message, "idempotencyKey") === message.idempotencyKey) ||
         (current.message.role === "assistant" &&
-          Reflect.get(current.message, "__o")?.runId === runId &&
+          Reflect.get(current.message, "__aurotrone")?.runId === runId &&
           (current.message.stopReason === "error" ||
             (params.fallbackReason === "timeout" && current.message.stopReason === "aborted") ||
             (params.fallbackReason === "format" && current.message.stopReason === "length"))))

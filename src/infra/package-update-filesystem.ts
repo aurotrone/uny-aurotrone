@@ -533,7 +533,7 @@ export async function capturePackageLaunchers(
         );
   if (shimEntries.length > 0) {
     snapshot.backupDir = await fs.mkdtemp(
-      path.join(targetLayout.globalRoot, ".o.shim-backup-"),
+      path.join(targetLayout.globalRoot, ".aurotrone.shim-backup-"),
     );
     await fs.mkdir(targetLayout.binDir, { recursive: true });
     for (const entry of shimEntries) {

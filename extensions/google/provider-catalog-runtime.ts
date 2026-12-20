@@ -1,13 +1,13 @@
-import { buildLiveModelProviderConfig } from "o/plugin-sdk/provider-catalog-live-runtime";
+import { buildLiveModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   asOptionalRecord,
   asPositiveSafeInteger,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   GOOGLE_GEMINI_MANIFEST_PROVIDER,
   GOOGLE_GEMINI_TEXT_MODEL_BY_ID,

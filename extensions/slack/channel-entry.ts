@@ -1,4 +1,4 @@
-import { defineBundledChannelEntry } from "o/plugin-sdk/channel-entry-contract";
+import { defineBundledChannelEntry } from "aurotrone/plugin-sdk/channel-entry-contract";
 
 export default defineBundledChannelEntry({
   id: "slack",

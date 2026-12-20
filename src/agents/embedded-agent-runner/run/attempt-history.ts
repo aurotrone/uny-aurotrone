@@ -154,7 +154,7 @@ type PersistedSender = {
 };
 
 function readPersistedSender(message: AgentMessage): PersistedSender | undefined {
-  const aurotrone = Reflect.get(message, "__o");
+  const aurotrone = Reflect.get(message, "__aurotrone");
   if (!aurotrone || typeof aurotrone !== "object" || Array.isArray(aurotrone)) {
     return undefined;
   }

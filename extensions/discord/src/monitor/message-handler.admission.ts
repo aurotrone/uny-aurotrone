@@ -1,11 +1,11 @@
-import { formatAllowlistMatchMeta } from "o/plugin-sdk/allow-from";
+import { formatAllowlistMatchMeta } from "aurotrone/plugin-sdk/allow-from";
 import type {
   ChannelIngressContextBinding,
   ResolvedChannelMessageIngress,
-} from "o/plugin-sdk/channel-ingress-runtime";
-import { shouldHandleTextCommands } from "o/plugin-sdk/command-surface";
-import { isDangerousNameMatchingEnabled } from "o/plugin-sdk/dangerous-name-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { shouldHandleTextCommands } from "aurotrone/plugin-sdk/command-surface";
+import { isDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import { resolveDiscordGuildEntry, resolveDiscordMemberAccessState } from "./allow-list.js";
 import {
   resolveDiscordDmCommandAccess,

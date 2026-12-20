@@ -1,6 +1,6 @@
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { createReplyDispatcher } from "o/plugin-sdk/reply-runtime";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { createReplyDispatcher } from "aurotrone/plugin-sdk/reply-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const sendMock = vi.fn();
@@ -16,12 +16,12 @@ const messageHookRunner = vi.hoisted(() => ({
   runMessageSent: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/hook-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/hook-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/hook-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/hook-runtime")>()),
   triggerInternalHook,
 }));
-vi.mock("o/plugin-sdk/plugin-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/plugin-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/plugin-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/plugin-runtime")>()),
   getGlobalHookRunner: () => messageHookRunner,
 }));
 
@@ -331,7 +331,7 @@ describe("deliverReplies identity passthrough", () => {
       cfg: { channels: { slack: {} } },
       accountId: "work",
       identity: { username: "Bot", iconEmoji: ":chart_with_upwards_trend:" },
-      metadata: { event_type: "o_test", event_payload: { source: "chart" } },
+      metadata: { event_type: "aurotrone_test", event_payload: { source: "chart" } },
       eventScope: { teamId: "T1", client: { chat: { postMessage: vi.fn() } } as never },
       mediaMaxBytes: 1024,
     };

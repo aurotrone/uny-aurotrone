@@ -10,7 +10,7 @@ import {
 } from "../config/sessions/session-transcript-worker-resources.js";
 import { WorkerTaskError } from "../infra/worker-task-pool.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { persistGatewaySessionLifecycleEvent } from "./session-lifecycle-state.js";
 
 function fillSessionStoreQueue() {
@@ -77,7 +77,7 @@ function seedSubagentRun(name: string) {
 }
 
 it("persists a subagent end once when the session read queue stays full past the read wait", (test) =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const { target, runId, persist } = seedSubagentRun("capacity-child");
     using completion = vi.spyOn(subagentRuns, "recordRequesterCompletion");
@@ -109,7 +109,7 @@ it("persists a subagent end once when the session read queue stays full past the
   }));
 
 it("gives up with the original refusal when the session read queue never drains", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const { target, persist } = seedSubagentRun("capacity-stuck");
     await using queue = fillSessionStoreQueue();

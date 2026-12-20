@@ -6,13 +6,13 @@ import { vi } from "vitest";
 import { withRuntimePreload } from "../../test/helpers/runtime-preload.js";
 import { resolveRuntimeProcessEntrypointUrl } from "../infra/runtime-process-url.js";
 import { captureRetainedNativeWorkerSource } from "../infra/worker-native-lifecycle.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
 type FaultStage = "staging-rm" | "read-query" | "copy-open";
 
 export async function installCronSnapshotFaults(
-  state: OTestState,
+  state: AurotroneTestState,
   coldFailure?: "read" | "copy",
 ) {
   const sentinel = await state.writeText("snapshot-removal-denied", "deny");
@@ -27,7 +27,7 @@ const root = ${JSON.stringify(fs.realpathSync(state.root))};
 const denied = () => fs.existsSync(sentinel);
 const isSnapshotDirectory = (target) => {
   if (typeof target !== "string" ||
-      !path.basename(target).startsWith("o-sqlite-readonly-") ||
+      !path.basename(target).startsWith("aurotrone-sqlite-readonly-") ||
       !fs.existsSync(target)) return false;
   const relative = path.relative(root, fs.realpathSync(target));
   return relative !== "" && relative !== ".." &&
@@ -82,7 +82,7 @@ for (const [name, option] of Object.entries(${JSON.stringify(withRuntimePreload(
 if (isMainThread) {
   const open = promises.open.bind(promises);
   promises.open = async (target, ...args) => {
-    if (denied() && target === ${JSON.stringify(fs.realpathSync(resolveOStateSqlitePath(state.env)))}) {
+    if (denied() && target === ${JSON.stringify(fs.realpathSync(resolveAurotroneStateSqlitePath(state.env)))}) {
       record("copy-open", "EACCES");
       throw Object.assign(new Error("controlled worker snapshot copy failure"), { code: "EACCES" });
     }

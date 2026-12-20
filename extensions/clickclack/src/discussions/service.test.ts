@@ -1,12 +1,12 @@
 import "./service-http-mock.test-support.js";
 import "./session-authority.test-support.js";
 import type {
-  OPluginGatewayEvents,
-  OPluginSessionsChangedEvent,
-} from "o/plugin-sdk/core";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+  AurotronePluginGatewayEvents,
+  AurotronePluginSessionsChangedEvent,
+} from "aurotrone/plugin-sdk/core";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ClickClackHttpError } from "../http-client.js";
 import type { ClickClackChannel } from "../types.js";
@@ -166,7 +166,7 @@ describe("ClickClack discussion service", () => {
     expect(opened).toEqual({
       state: "open",
       embedUrl:
-        "https://clickclack.example/embed/channel/team-route/discussion-route?oHostTheme=1",
+        "https://clickclack.example/embed/channel/team-route/discussion-route?aurotroneHostTheme=1",
       openUrl: "https://clickclack.example/app/team-route/discussion-route",
     });
     expect(reopened).toEqual(opened);
@@ -485,7 +485,7 @@ describe("ClickClack discussion service", () => {
 });
 
 function createGatewayEventsHarness() {
-  const handlers = new Set<(event: OPluginSessionsChangedEvent) => void>();
+  const handlers = new Set<(event: AurotronePluginSessionsChangedEvent) => void>();
   const unsubscribe = vi.fn();
   const gatewayEvents = {
     onSessionsChanged(handler) {
@@ -496,11 +496,11 @@ function createGatewayEventsHarness() {
         }
       };
     },
-  } satisfies Pick<OPluginGatewayEvents, "onSessionsChanged">;
+  } satisfies Pick<AurotronePluginGatewayEvents, "onSessionsChanged">;
   return {
     gatewayEvents,
     unsubscribe,
-    emit(event: OPluginSessionsChangedEvent) {
+    emit(event: AurotronePluginSessionsChangedEvent) {
       for (const handler of handlers) {
         handler(event);
       }

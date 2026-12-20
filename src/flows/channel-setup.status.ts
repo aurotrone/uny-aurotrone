@@ -21,7 +21,7 @@ import {
   resolveChannelConfigRecord,
 } from "../config/channel-config-activation.js";
 import { isChannelConfigured } from "../config/channel-configured.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import {
   findBundledPluginSourceInMap,
@@ -41,7 +41,7 @@ type ChannelSetupSelectionEntry = {
   };
 };
 
-export function resolveChannelSetupWorkspaceDir(cfg: OConfig): string {
+export function resolveChannelSetupWorkspaceDir(cfg: AurotroneConfig): string {
   const agentId = resolveAmbientOwnerAgentId(cfg, undefined, {
     surface: "channel setup",
     hint: "Set agents.defaults.systemAgent.agentId before configuring channels.",
@@ -254,7 +254,7 @@ export function findBundledSourceForCatalogChannel(params: {
 }
 
 export async function collectChannelStatus(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   workspaceDir?: string;
   options?: SetupChannelsOptions;
   accountOverrides: Partial<Record<ChannelChoice, string>>;
@@ -399,7 +399,7 @@ export async function noteChannelPrimer(
 }
 
 export function shouldPromptChannelAccountId(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   channel: ChannelChoice,
   statusByChannel: Map<ChannelChoice, ChannelSetupStatus>,
   options?: SetupChannelsOptions,
@@ -427,7 +427,7 @@ export function resolveQuickstartDefault(
 }
 
 export function resolveChannelSelectionNoteLines(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   workspaceDir?: string;
   installedPlugins: ChannelSetupPlugin[];
   selection: ChannelChoice[];

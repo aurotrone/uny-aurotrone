@@ -78,9 +78,9 @@ jobs:
   provision:
     name: Provision Boat ${{ inputs.mode }} watcher
     if: >-
-      !cancelled() && inputs.source_admitted && github.repository == 'o/o' && github.event_name == 'workflow_dispatch' &&
-      (github.workflow_ref == 'o/o/.github/workflows/full-release-validation.yml@refs/heads/main' ||
-      startsWith(github.workflow_ref, 'o/o/.github/workflows/full-release-validation.yml@refs/heads/release-ci/')) &&
+      !cancelled() && inputs.source_admitted && github.repository == 'aurotrone/aurotrone' && github.event_name == 'workflow_dispatch' &&
+      (github.workflow_ref == 'aurotrone/aurotrone/.github/workflows/full-release-validation.yml@refs/heads/main' ||
+      startsWith(github.workflow_ref, 'aurotrone/aurotrone/.github/workflows/full-release-validation.yml@refs/heads/release-ci/')) &&
       (inputs.mode == 'decision' || inputs.mode == 'drain')
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -112,7 +112,7 @@ jobs:
       - name: Install runner tooling
         env:
           CI: "true"
-        run: pnpm install --filter o... --frozen-lockfile --prefer-offline --ignore-scripts
+        run: pnpm install --filter aurotrone... --frozen-lockfile --prefer-offline --ignore-scripts
       - name: Setup Boat
         uses: ./.github/actions/setup-boat
       - name: Setup Crabbox
@@ -145,9 +145,9 @@ jobs:
   watch:
     name: Watch
     if: >-
-      !cancelled() && inputs.source_admitted && github.repository == 'o/o' && github.event_name == 'workflow_dispatch' &&
-      (github.workflow_ref == 'o/o/.github/workflows/full-release-validation.yml@refs/heads/main' ||
-      startsWith(github.workflow_ref, 'o/o/.github/workflows/full-release-validation.yml@refs/heads/release-ci/')) &&
+      !cancelled() && inputs.source_admitted && github.repository == 'aurotrone/aurotrone' && github.event_name == 'workflow_dispatch' &&
+      (github.workflow_ref == 'aurotrone/aurotrone/.github/workflows/full-release-validation.yml@refs/heads/main' ||
+      startsWith(github.workflow_ref, 'aurotrone/aurotrone/.github/workflows/full-release-validation.yml@refs/heads/release-ci/')) &&
       (inputs.mode == 'decision' || inputs.mode == 'drain') &&
       needs.provision.result == 'success'
     needs: [provision]
@@ -365,9 +365,9 @@ jobs:
     name: Remove Boat watcher
     needs: [provision, watch]
     if: >-
-      always() && inputs.source_admitted && github.repository == 'o/o' && github.event_name == 'workflow_dispatch' &&
-      (github.workflow_ref == 'o/o/.github/workflows/full-release-validation.yml@refs/heads/main' ||
-      startsWith(github.workflow_ref, 'o/o/.github/workflows/full-release-validation.yml@refs/heads/release-ci/')) &&
+      always() && inputs.source_admitted && github.repository == 'aurotrone/aurotrone' && github.event_name == 'workflow_dispatch' &&
+      (github.workflow_ref == 'aurotrone/aurotrone/.github/workflows/full-release-validation.yml@refs/heads/main' ||
+      startsWith(github.workflow_ref, 'aurotrone/aurotrone/.github/workflows/full-release-validation.yml@refs/heads/release-ci/')) &&
       (inputs.mode == 'decision' || inputs.mode == 'drain') &&
       (needs.provision.outputs.vm != '' || needs.provision.outputs.runner != '')
     runs-on: ubuntu-24.04
@@ -392,7 +392,7 @@ jobs:
         if: always()
         env:
           CI: "true"
-        run: pnpm install --filter o... --frozen-lockfile --prefer-offline --ignore-scripts
+        run: pnpm install --filter aurotrone... --frozen-lockfile --prefer-offline --ignore-scripts
       - name: Setup Boat
         if: always()
         uses: ./.github/actions/setup-boat

@@ -17,7 +17,7 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { hashConfigRaw } from "../../config/io.read-helpers.js";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import {
   UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV,
   writeUpdatePostInstallDoctorResult,
@@ -84,7 +84,7 @@ beforeEach(() => {
   for (const [key, value] of Object.entries(env)) {
     vi.stubEnv(key, value);
   }
-  vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(path.join(root, "tmp"));
+  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(path.join(root, "tmp"));
 });
 afterEach(cleanupUpdateCommandTest);
 afterEach(resetLogger);

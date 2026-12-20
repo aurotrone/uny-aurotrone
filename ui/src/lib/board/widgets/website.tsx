@@ -71,7 +71,7 @@ function WebsiteWidgetContent(props: WebsiteWidgetProps) {
   );
 }
 export const WebsiteWidget = defineSolidBridge<WebsiteWidgetProps>(
-  "o-website-widget",
+  "aurotrone-website-widget",
   WebsiteWidgetContent,
   {
     properties: {
@@ -82,6 +82,6 @@ export const WebsiteWidget = defineSolidBridge<WebsiteWidgetProps>(
 );
 declare global {
   interface HTMLElementTagNameMap {
-    "o-website-widget": SolidBridgeElement<WebsiteWidgetProps>;
+    "aurotrone-website-widget": SolidBridgeElement<WebsiteWidgetProps>;
   }
 }

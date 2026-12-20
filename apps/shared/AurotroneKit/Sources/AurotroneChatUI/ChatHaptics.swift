@@ -4,7 +4,7 @@ import Foundation
 import UIKit
 #endif
 
-public struct OChatHaptics: Sendable {
+public struct AurotroneChatHaptics: Sendable {
     public enum Event: Sendable, Equatable {
         case messageSent
         case runCompleted

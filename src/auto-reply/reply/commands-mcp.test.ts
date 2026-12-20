@@ -233,8 +233,8 @@ it.each(["no private owner target", "private delivery failure"])(
     const groupText = result.reply?.text ?? "";
     expect(groupText).toBe(
       route === "no private owner target"
-        ? "Aurotrone couldn’t find a private chat with an owner for the MCP configuration. If you’re an owner, run /mcp show in a direct chat with O."
-        : "Aurotrone couldn’t send the MCP configuration to an owner privately. If you’re an owner, run /mcp show in a direct chat with O.",
+        ? "Aurotrone couldn’t find a private chat with an owner for the MCP configuration. If you’re an owner, run /mcp show in a direct chat with Aurotrone."
+        : "Aurotrone couldn’t send the MCP configuration to an owner privately. If you’re an owner, run /mcp show in a direct chat with Aurotrone.",
     );
     expect(deliverOutboundPayloads).toHaveBeenCalledTimes(
       route === "no private owner target" ? 0 : 1,

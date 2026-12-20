@@ -1,16 +1,16 @@
-import { resolveMergedModelProviderConfig } from "o/plugin-sdk/provider-catalog-shared";
+import { resolveMergedModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
 import {
   applyProviderConfigWithModelCatalogPreset,
   type ModelDefinitionConfig,
-  type OConfig,
-} from "o/plugin-sdk/provider-onboard";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/provider-onboard";
 import { BIFROST_BASE_URL, normalizeBifrostBaseUrl } from "./defaults.js";
 
 export function buildBifrostConnectionConfig(
-  config: OConfig,
+  config: AurotroneConfig,
   baseUrl: string,
   anonymous: boolean,
-): OConfig {
+): AurotroneConfig {
   const existing = resolveMergedModelProviderConfig(config, "bifrost");
   const sameEndpoint = existing && normalizeBifrostBaseUrl(existing.baseUrl) === baseUrl;
   return {
@@ -37,7 +37,7 @@ export function buildBifrostConnectionConfig(
   };
 }
 
-export function applyBifrostModelConfig(config: OConfig, model: ModelDefinitionConfig) {
+export function applyBifrostModelConfig(config: AurotroneConfig, model: ModelDefinitionConfig) {
   return applyProviderConfigWithModelCatalogPreset(config, {
     providerId: "bifrost",
     baseUrl: config.models?.providers?.bifrost?.baseUrl ?? BIFROST_BASE_URL,

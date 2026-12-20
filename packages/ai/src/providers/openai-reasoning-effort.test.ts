@@ -14,7 +14,7 @@ describe("OpenAI reasoning effort support", () => {
     { id: "gpt-6.2-astra", api: "openai-responses" },
     { id: "gpt-6.2-sol", api: "openai-responses" },
     { id: "openai/gpt-6.2-sol", api: "openai-completions" },
-    { id: "gpt-6.2-astra", api: "o-openai-completions-transport" },
+    { id: "gpt-6.2-astra", api: "aurotrone-openai-completions-transport" },
   ])("preserves $id max reasoning on $api without catalog metadata", (model) => {
     expect(resolveOpenAIReasoningEffortForModel({ model, effort: "max" })).toBe("max");
     expect(resolveOpenAIReasoningEffortForModel({ model, effort: "minimal" })).toBe("low");
@@ -25,7 +25,7 @@ describe("OpenAI reasoning effort support", () => {
     const model = {
       provider: "openai",
       id: "gpt-5.6-sol",
-      api: "o-openai-completions-transport",
+      api: "aurotrone-openai-completions-transport",
     };
     expect(resolveOpenAIReasoningEffortForModel({ model, effort: "max" })).toBe("xhigh");
   });

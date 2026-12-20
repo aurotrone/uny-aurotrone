@@ -1,19 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
-import { readPluginPackageVersion } from "o/plugin-sdk/extension-shared";
+import { readPluginPackageVersion } from "aurotrone/plugin-sdk/extension-shared";
 import {
   ProviderHttpError,
   readProviderTextResponse,
   readResponseTextLimited,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import {
   mergeScopedSearchConfig,
   resolveProviderWebSearchPluginConfig,
   type SearchConfigRecord,
   withTrustedWebSearchEndpoint,
-} from "o/plugin-sdk/provider-web-search";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { safeParseJson, truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/provider-web-search";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { safeParseJson, truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { executeParallelSearchRequest } from "./parallel-search-normalize.js";
 
 const PARALLEL_MCP_SEARCH_URL = "https://search.parallel.ai/mcp";
@@ -22,7 +22,7 @@ const PARALLEL_MCP_ERROR_BODY_LIMIT_BYTES = 8 * 1024;
 
 const require = createRequire(import.meta.url);
 const PLUGIN_VERSION = readPluginPackageVersion({ require });
-const USER_AGENT = `o-parallel/${PLUGIN_VERSION} (${process.platform})`;
+const USER_AGENT = `aurotrone-parallel/${PLUGIN_VERSION} (${process.platform})`;
 
 type JsonRpcMessage = Record<string, unknown>;
 
@@ -177,7 +177,7 @@ export async function executeParallelFreeWebSearchProviderTool(
           params: {
             protocolVersion: MCP_PROTOCOL_VERSION,
             capabilities: {},
-            clientInfo: { name: "o-parallel", version: PLUGIN_VERSION },
+            clientInfo: { name: "aurotrone-parallel", version: PLUGIN_VERSION },
           },
         },
       });

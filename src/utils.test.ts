@@ -18,7 +18,7 @@ import {
 } from "./utils.js";
 
 it("ensureDir creates nested directories", async () => {
-  await withTestDir({ prefix: "o-test-" }, async (tmp) => {
+  await withTestDir({ prefix: "aurotrone-test-" }, async (tmp) => {
     const target = path.join(tmp, "nested", "dir");
     await ensureDir(target);
     expect(fs.existsSync(target)).toBe(true);
@@ -79,7 +79,7 @@ it.each<[NodeJS.ProcessEnv, string]>([
 
 it("re-pins the exported configuration root after startup environment selection", () => {
   const original = CONFIG_DIR;
-  const selected = path.resolve("/tmp/o-selected-config-root");
+  const selected = path.resolve("/tmp/aurotrone-selected-config-root");
   try {
     expect(pinConfigDir({ AUROTRONE_STATE_DIR: selected })).toBe(selected);
     expect(CONFIG_DIR).toBe(selected);
@@ -144,7 +144,7 @@ it
 it.skipIf(process.platform !== "win32").each([true, false])(
   "shortens Windows aliases (extended: %s)",
   async (extended) => {
-    await withTestDir({ prefix: "o-home-display-" }, async (home) => {
+    await withTestDir({ prefix: "aurotrone-home-display-" }, async (home) => {
       const workspace = path.join(home, "workspace");
       await fs.promises.mkdir(workspace);
       const alias = extended ? `\\\\?\\${workspace.toUpperCase()}` : home.toUpperCase();

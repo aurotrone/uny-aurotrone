@@ -9,7 +9,7 @@ const [selectedRoot, reportPath, route] = process.argv.slice(2);
 const runtimeRoot = process.env.AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT;
 const stateDir = process.env.AUROTRONE_STATE_DIR;
 assert.equal(process.env.AUROTRONE_QA_ALLOW_UPDATE_FIRST_HOP, "1");
-assert.equal(runtimeRoot, "/tmp/o-update-first-hop-runtime/admission-missing-load-path");
+assert.equal(runtimeRoot, "/tmp/aurotrone-update-first-hop-runtime/admission-missing-load-path");
 assert.equal(stateDir, path.join(process.env.HOME, ".aurotrone"));
 assert.equal(process.env.AUROTRONE_CONFIG_PATH, path.join(stateDir, "aurotrone.json"));
 assert.equal(fs.realpathSync(stateDir), stateDir, "Fixture profile root must be direct");
@@ -24,12 +24,12 @@ if (route === "resident") {
   const relativeTarget = path.relative(prefix, packageRoot);
   assert.match(
     relativeTarget,
-    /^releases\/[a-z0-9-]+\/o$/u,
+    /^releases\/[a-z0-9-]+\/aurotrone$/u,
     "Unexpected resident release target",
   );
 } else {
   assert.equal(route, "legacy");
-  assert.equal(selectedRoot, path.join(runtimeRoot, "npm-prefix/lib/node_modules/o"));
+  assert.equal(selectedRoot, path.join(runtimeRoot, "npm-prefix/lib/node_modules/aurotrone"));
 }
 assert.equal(fs.realpathSync(packageRoot), packageRoot, "Fixture package root must be direct");
 
@@ -66,11 +66,11 @@ const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, "package.json
 assert.equal(manifest.aurotrone?.updateAdmissionProtocol, 1);
 const pendingPath = path.join(packageRoot, ".aurotrone-lifecycle-pending");
 assert.equal(fs.existsSync(pendingPath), false, "Refusing to replace an existing lifecycle marker");
-assert.equal(fs.existsSync(path.join(packageRoot, "dist/o-install-guard")), false);
+assert.equal(fs.existsSync(path.join(packageRoot, "dist/aurotrone-install-guard")), false);
 const before = snapshotProfile();
 const pendingBytes = Buffer.from("pending\n");
-// o-temp-dir: allow private protocol context outside the observed profile.
-const privateDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-admission-entry-probe-"));
+// aurotrone-temp-dir: allow private protocol context outside the observed profile.
+const privateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-admission-entry-probe-"));
 fs.chmodSync(privateDir, 0o700);
 const contextPath = path.join(privateDir, "context.json");
 let markerIdentity;

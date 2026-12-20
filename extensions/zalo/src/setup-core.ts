@@ -1,5 +1,5 @@
-import { createChannelDmPolicy } from "o/plugin-sdk/channel-dm-policy";
-import { defineChannelSetupContract } from "o/plugin-sdk/channel-setup";
+import { createChannelDmPolicy } from "aurotrone/plugin-sdk/channel-dm-policy";
+import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
 import {
   createDelegatedSetupWizardProxy,
   createPatchedAccountSetupAdapter,
@@ -9,7 +9,7 @@ import {
   createSetupTranslator,
   setSetupChannelEnabled,
   type ChannelSetupWizard,
-} from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/setup";
 import { resolveDefaultZaloAccountId, resolveZaloAccount } from "./accounts.js";
 import { promptZaloAllowFrom } from "./setup-allow-from.js";
 

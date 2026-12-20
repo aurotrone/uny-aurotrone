@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
 

@@ -18,13 +18,13 @@ import { runSqliteReadSnapshotSync } from "../infra/sqlite-transaction.js";
 import type { GatewayAccessGrantRef } from "../plugins/gateway-access-policy.types.js";
 import { updateConfigMachineStateInDatabase } from "./config-machine-state-write.js";
 import { readConfigMachineStateRowInDatabase } from "./config-machine-state.js";
-import { isStateSchemaVersionAtLeast } from "./o-state-db-admission.js";
-import { withExistingOStateDatabaseReadOnly } from "./o-state-db-readonly.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
+import { isStateSchemaVersionAtLeast } from "./aurotrone-state-db-admission.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "./aurotrone-state-db-readonly.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "./o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "./aurotrone-state-db.js";
 import { parseUserChannelAuthorizationReference } from "./user-channel-authorization-reference.js";
 import {
   publishUserProfileAliasChange,
@@ -34,7 +34,7 @@ import {
 import { selectStoredGitHubIdentities } from "./user-profile-github-identity.js";
 import { assertProfilesAreNotInvitePlaceholders } from "./user-profile-invite-placeholder.js";
 import { publishUserProfilesChange } from "./user-profile-list.js";
-import { AurotroneIdProfileProvider } from "./user-profile-o-id.types.js";
+import { openAuroIdProfileProvider } from "./user-profile-aurotrone-id.types.js";
 import {
   requireResolvedUserProfileMetadataById,
   selectResolvedUserProfileMetadataById,
@@ -254,11 +254,11 @@ function publishIdentityChange(db: EngineConnection, profileId: string, subject:
 export function linkUserChannelIdentity(
   profileId: string,
   identity: UserChannelIdentity,
-  options: OStateDatabaseOptions & { beforeChange?: (db: EngineConnection) => void } = {},
+  options: AurotroneStateDatabaseOptions & { beforeChange?: (db: EngineConnection) => void } = {},
 ): UserChannelIdentityLink {
   const subject = userChannelIdentitySubject(identity);
   ensureUserProfilesSchema(options);
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const profile = requirePerson(db, profileId);
       const existing = selectLink(db, subject);
@@ -291,11 +291,11 @@ export function linkUserChannelIdentity(
 export function unlinkUserChannelIdentity(
   profileId: string,
   identity: UserChannelIdentity,
-  options: OStateDatabaseOptions & { beforeChange?: (db: EngineConnection) => void } = {},
+  options: AurotroneStateDatabaseOptions & { beforeChange?: (db: EngineConnection) => void } = {},
 ): boolean {
   const subject = userChannelIdentitySubject(identity);
   ensureUserProfilesSchema(options);
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const profile = requirePerson(db, profileId);
       const existing = selectLink(db, subject);
@@ -393,8 +393,8 @@ export function resolveUserChannelIdentityInDatabase(
           .where("profile_id", "=", profile.id)
           .where("canonical_login", "is", null),
       ).rows;
-      const oIdAccountIds = providerIdentities
-        .filter((row) => row.provider === AurotroneIdProfileProvider)
+      const aurotroneIdAccountIds = providerIdentities
+        .filter((row) => row.provider === openAuroIdProfileProvider)
         .map((row) => row.subject);
       const providerLogins = providerIdentities
         .filter(
@@ -412,7 +412,7 @@ export function resolveUserChannelIdentityInDatabase(
         identity: nativeIdentity,
         ...(authorization ? { authorization } : {}),
         profileId: profile.id,
-        ...(oIdAccountIds.length ? { oIdAccountIds } : {}),
+        ...(aurotroneIdAccountIds.length ? { aurotroneIdAccountIds } : {}),
         displayName: profile.display_name,
         role: profile.role ?? null,
         emails,
@@ -431,9 +431,9 @@ export function resolveUserChannelIdentityInDatabase(
 
 export function resolveUserChannelIdentity(
   identity: UserChannelIdentity,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): UserChannelIdentityAuthorityFacts | undefined {
-  return withExistingOStateDatabaseReadOnly(
+  return withExistingAurotroneStateDatabaseReadOnly(
     ({ db }) => resolveUserChannelIdentityInDatabase(db, identity),
     options,
   );

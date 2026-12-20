@@ -75,7 +75,7 @@ path "secret/data/providers/*" {
 ## Make Vault visible to the Gateway
 
 For an uncontainerized local Gateway, export Vault settings in the same shell
-that starts O. The default auth method reads a Vault client token from
+that starts Aurotrone. The default auth method reads a Vault client token from
 `VAULT_TOKEN`:
 
 ```bash
@@ -187,7 +187,7 @@ aurotrone secrets audit --check --allow-exec
 aurotrone secrets reload
 ```
 
-Use `--allow-exec` because the Vault plugin resolves through an O-managed
+Use `--allow-exec` because the Vault plugin resolves through an Aurotrone-managed
 exec SecretRef provider.
 
 If the Gateway is not running yet, start it normally after applying the plan

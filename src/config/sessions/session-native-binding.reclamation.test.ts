@@ -14,7 +14,7 @@ import {
   onSessionIdentityMutation,
   onSessionLifecycleEvent,
 } from "../../sessions/session-lifecycle-events.js";
-import * as execution from "../../state/o-agent-execution.js";
+import * as execution from "../../state/aurotrone-agent-execution.js";
 import { readExactSessionEntryRow } from "./session-accessor.sqlite-entry-store.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { applySessionEntryLifecycleMutation } from "./session-accessor.sqlite-projection.js";

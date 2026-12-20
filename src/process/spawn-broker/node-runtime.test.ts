@@ -19,7 +19,7 @@ let removedNode: string;
 let stableNode: string;
 
 beforeEach(async () => {
-  const prefix = tempDirs.make("o-child-node-");
+  const prefix = tempDirs.make("aurotrone-child-node-");
   removedNode = path.join(prefix, "Cellar", "node", "26.8.1", "bin", "node");
   stableNode = path.join(prefix, "opt", "node", "bin", "node");
   await mkdir(path.dirname(removedNode), { recursive: true });
@@ -145,7 +145,7 @@ describe.skipIf(process.platform === "win32")("children after a Homebrew Node up
         (command, args, options) => prepare(command, args, { ...options, platform }),
       );
       const env = {
-        PATH: tempDirs.make("o-empty-path-"),
+        PATH: tempDirs.make("aurotrone-empty-path-"),
         AUROTRONE_CHILD_OOM_SCORE_ADJ: "1",
       };
       const log = await import("../supervisor/supervisor-log.runtime.js");

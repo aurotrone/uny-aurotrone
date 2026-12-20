@@ -90,7 +90,7 @@ afterEach(() => vi.restoreAllMocks());
 
 async function fixture(enabled = false) {
   const savedXml = enabled ? originalXml.replace("<Enabled>false", "<Enabled>true") : originalXml;
-  const root = temporary.make("o-task-rollback-");
+  const root = temporary.make("aurotrone-task-rollback-");
   const env = {
     USERPROFILE: root,
     AUROTRONE_STATE_DIR: root,
@@ -101,7 +101,7 @@ async function fixture(enabled = false) {
   const original = encodeWindowsLauncherScript({
     format: "cmd",
     content: buildTaskScript({
-      programArguments: ["node", "/prefix-a/o/dist/index.js", "gateway"],
+      programArguments: ["node", "/prefix-a/aurotrone/dist/index.js", "gateway"],
     }),
   });
   await fs.writeFile(scriptPath, original);
@@ -127,7 +127,7 @@ async function fixture(enabled = false) {
     env,
     stdout: new PassThrough(),
     warn: vi.fn(),
-    programArguments: ["node", "/prefix-b/o/dist/index.js", "gateway"],
+    programArguments: ["node", "/prefix-b/aurotrone/dist/index.js", "gateway"],
   };
   const assertRestored = async () => {
     expect(await fs.readFile(scriptPath)).toEqual(original);
@@ -179,7 +179,7 @@ it("restores the task when the failed replacement launcher survives between chil
   const f = await fixture();
   const runtime =
     await vi.importActual<typeof import("./schtasks-runtime.js")>("./schtasks-runtime.js");
-  const launcher = path.join(f.args.env.USERPROFILE, "git-install", "o-launcher.mjs");
+  const launcher = path.join(f.args.env.USERPROFILE, "git-install", "aurotrone-launcher.mjs");
   const programArguments = ["node", launcher, "gateway", "--port", "18789"];
   const live = [{ ProcessId: 42, CommandLine: programArguments.join(" ") }];
   native.run.mockImplementationOnce(async () => {
@@ -243,10 +243,10 @@ it.each(
       env: { ...args.env, ...(unattended ? { USERNAME: "operator" } : {}) },
       programArguments:
         change === "runtime"
-          ? ["bun", "/prefix-a/o/dist/index.js", "gateway"]
+          ? ["bun", "/prefix-a/aurotrone/dist/index.js", "gateway"]
           : change === "arguments"
             ? args.programArguments
-            : ["node", "/prefix-a/o/dist/index.js", "gateway"],
+            : ["node", "/prefix-a/aurotrone/dist/index.js", "gateway"],
       ...(change === "environment" ? { environment: { SYNTHETIC_SETTING: "updated" } } : {}),
     });
     expect(running).toEqual(await fs.readFile(scriptPath));

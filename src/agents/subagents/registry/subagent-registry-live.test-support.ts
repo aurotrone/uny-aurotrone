@@ -132,7 +132,7 @@ export function useSubagentRegistryFixture(options: { reuseDatabaseWorkers?: boo
       throw new Error("Previous registry fixture cleanup is incomplete");
     }
     tempStateDir =
-      sharedStateDir ?? (await fs.mkdtemp(path.join(os.tmpdir(), "o-registry-integ-")));
+      sharedStateDir ?? (await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-registry-integ-")));
     if (options.reuseDatabaseWorkers) {
       sharedStateDir = tempStateDir;
     }

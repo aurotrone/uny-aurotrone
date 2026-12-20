@@ -6,9 +6,9 @@ import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
-import * as temporaryState from "../../../infra/tmp-o-dir.js";
+import * as temporaryState from "../../../infra/tmp-aurotrone-dir.js";
 import { withPluginInstallRoots } from "../../../plugins/install-root-context.js";
 import { installPluginFromNpmSpec } from "../../../plugins/install.js";
 import { loadInstalledPluginIndexInstallRecords } from "../../../plugins/installed-plugin-index-records.js";
@@ -26,7 +26,7 @@ import {
 } from "../../../plugins/test-helpers/npm-registry-fixtures.js";
 import * as processExecution from "../../../process/exec.js";
 import { npmCommandArgs } from "../../../test-utils/npm-command.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { writePluginJson as writeJson } from "./missing-configured-plugin-install.fixtures.test-support.js";
 import {
   configuredPluginInstallIssueToRepairEffect as repairEffect,
@@ -66,7 +66,7 @@ describe("Doctor same-version required dependency repair", () => {
     "%s preserves the recorded generation and configuration through the real updater",
     { timeout: 180_000 },
     (scenario) =>
-      withOTestState(
+      withAurotroneTestState(
         {
           label: `doctor-dependencies-${scenario}`,
           env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
@@ -74,7 +74,7 @@ describe("Doctor same-version required dependency repair", () => {
         async (state) => {
           const control = state.path("control");
           await fsp.mkdir(control, { mode: 0o700 });
-          vi.spyOn(temporaryState, "resolvePreferredOTmpDir").mockReturnValue(control);
+          vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
           const packageName = `doctor-dependency-${crypto.randomUUID()}`;
           const dependency = "doctor-required-runtime";
           const packages = await registryPackages(state.path("packages"), [
@@ -110,7 +110,7 @@ describe("Doctor same-version required dependency repair", () => {
               const packageInfo = managedPackage(installed.targetDir)!;
               const dependencyDir = path.join(packageInfo.projectRoot, "node_modules", dependency);
               await fsp.rm(dependencyDir, { recursive: true });
-              const cfg: OConfig = {
+              const cfg: AurotroneConfig = {
                 plugins: { allow: [packageName], entries: { [packageName]: { enabled: true } } },
               };
               const records: Record<string, PluginInstallRecord> = {
@@ -128,7 +128,7 @@ describe("Doctor same-version required dependency repair", () => {
               await state.writeConfig(cfg);
               await seedInstalledPluginIndex(records, { config: cfg, env: process.env });
               const projectInputs = ["package.json", "package-lock.json"];
-              const payloadPaths = ["package.json", "o.plugin.json", "dist/index.js"];
+              const payloadPaths = ["package.json", "aurotrone.plugin.json", "dist/index.js"];
               const immutableSnapshot = async () => ({
                 config: await fsp.readFile(state.configPath, "utf8"),
                 project: await readFiles(packageInfo.projectRoot, projectInputs),
@@ -279,12 +279,12 @@ describe("configured plugin install health for explicit load paths", () => {
     id: "kilocode" | "opencode-go" | "gmail",
     { malformed = false, packaged = false } = {},
   ) {
-    const rootDir = tempDirs.make("o-load-path-");
+    const rootDir = tempDirs.make("aurotrone-load-path-");
     const bundled = id === "opencode-go";
     const bundledDir = path.join(rootDir, "dist/extensions");
     const pluginDir = path.join(bundled ? bundledDir : rootDir, id);
     const stateDir = path.join(rootDir, "state");
-    const cfg: OConfig = packaged
+    const cfg: AurotroneConfig = packaged
       ? { auth: { profiles: { "opencode-go:default": { provider: id, mode: "api_key" } } } }
       : {
           plugins: {
@@ -330,11 +330,11 @@ describe("configured plugin install health for explicit load paths", () => {
         aurotrone: bundled
           ? {
               extensions: ["./index.js"],
-              build: { oVersion: "2026.8.1" },
+              build: { aurotroneVersion: "2026.8.1" },
             }
           : { extensions: ["./index.ts"], runtimeExtensions: ["./dist/index.js"] },
       });
-      writeJson(pluginDir, "o.plugin.json", {
+      writeJson(pluginDir, "aurotrone.plugin.json", {
         id,
         enabledByDefault: true,
         providers: [id],

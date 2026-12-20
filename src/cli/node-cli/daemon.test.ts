@@ -172,7 +172,7 @@ describe("runNodeDaemonInstall", () => {
       async () => mocks.service.install.mock.calls.length > 0,
     );
     mocks.emitNodeRuntimeWarning.mockResolvedValue(undefined);
-    process.argv = [process.execPath, "/opt/o/dist/index.js"];
+    process.argv = [process.execPath, "/opt/aurotrone/dist/index.js"];
     mocks.loadNodeHostConfig.mockResolvedValue({
       gateway: {
         host: "saved-gateway.local",
@@ -288,7 +288,7 @@ describe("runNodeDaemonInstall", () => {
       vi.stubEnv("CF_ACCESS_CLIENT_SECRET", secret);
       vi.stubEnv("AUROTRONE_GATEWAY_TOKEN", "fixture-token");
       vi.stubEnv("AUROTRONE_GATEWAY_PASSWORD", "fixture-password");
-      const target = { kind: "o-id" as const };
+      const target = { kind: "aurotrone-id" as const };
       const config = { version: 1 as const, nodeId: "node-test", gateway: target };
       mocks.loadNodeHostConfig.mockResolvedValue(config);
       await runNodeDaemonInstall({ force: true });
@@ -393,7 +393,7 @@ describe("runNodeDaemonInstall", () => {
     [{ AUROTRONE_NIX_MODE: "1" }, false, false],
     [{ AUROTRONE_NIX_MODE: "1" }, true, false],
     [{ AUROTRONE_SUPERVISOR_MODE: "external" }, true, true],
-    [{ AUROTRONE_STATE_DIR: "/tmp/o-node-custom-state" }, true, true],
+    [{ AUROTRONE_STATE_DIR: "/tmp/aurotrone-node-custom-state" }, true, true],
   ] as const)("applies Node install policy for %j (json=%s)", async (env, json, allowed) => {
     await withEnvAsync(env, () => runNodeDaemonInstall({ json }));
     expect(mocks.service.install).toHaveBeenCalledTimes(allowed ? 1 : 0);

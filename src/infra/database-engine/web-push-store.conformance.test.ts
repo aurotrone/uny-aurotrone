@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { listWebPushSubscriptionsInDatabase } from "../push-web-store.database.worker.js";
 import {
   hashWebPushEndpoint,
@@ -18,7 +18,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
     useMixedAgentPair(engine, engine);
 
     it("reads committed subscriptions without taking a PostgreSQL writer lock", async () => {
-      const database = admit(() => openOStateDatabase());
+      const database = admit(() => openAurotroneStateDatabase());
       const endpoint = "https://push.example.test/subscription";
       const expected = {
         subscriptionId: "synthetic-subscription",
@@ -52,7 +52,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
         );
         try {
           expect(
-            runWithSqliteWorkerStateContext(captureOStateWorkerContext({}), () =>
+            runWithSqliteWorkerStateContext(captureAurotroneStateWorkerContext({}), () =>
               admit(() => listWebPushSubscriptionsInDatabase(database)),
             ),
           ).toEqual([expected]);

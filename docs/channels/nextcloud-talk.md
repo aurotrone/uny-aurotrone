@@ -68,7 +68,7 @@ Minimal config:
 - Set `apiUser` + `apiPassword` so Aurotrone can tell DMs from rooms. Without them, every conversation is treated as a room. Attachments also need this API account.
 - With `webhookPublicUrl` also set, `aurotrone channels status` checks the bot and warns when the `response` feature is missing.
 - For a Nextcloud host on a trusted private network, set `channels.nextcloud-talk.network.dangerouslyAllowPrivateNetwork: true`.
-- Webhook requests are signed with the bot secret; invalid signatures are rejected and rate limited. Aurotrone returns `200` with `x-o-delivery-accepted: durable` only after the message is stored, and `500` if storage fails. Access checks run afterwards, so `200` does not mean the sender is allowed.
+- Webhook requests are signed with the bot secret; invalid signatures are rejected and rate limited. Aurotrone returns `200` with `x-aurotrone-delivery-accepted: durable` only after the message is stored, and `500` if storage fails. Access checks run afterwards, so `200` does not mean the sender is allowed.
 - The listener admits 64 concurrent unauthenticated body reads; more receive `HTTP/1.1 429`, and those deliveries may be lost. If you reach this limit, cap concurrency at your reverse proxy.
 
 Pre-July-2026 JSON replay caches under `<state-dir>/nextcloud-talk/replay-dedupe/`
@@ -156,7 +156,7 @@ Bot-only accounts post HTTP(S) attachment links as text. Native file sends, loca
 Use a dedicated Nextcloud user with an app password, writable Files storage, and enough quota, and add it to every target room with permission to chat. Files appear as messages from this **API user**, not the bot. Incomplete or failing API credentials produce an error, not a fallback link.
 
 - Voice replies (`message` with `asVoice: true`, or TTS) use voice notes for MP3 and WAV. Other formats are sent as ordinary files.
-- Files are uploaded to `O/` in the API user's Files and stay there so recipients can download them. Remove them manually when no longer needed.
+- Files are uploaded to `Aurotrone/` in the API user's Files and stay there so recipients can download them. Remove them manually when no longer needed.
 - If Aurotrone reports uncertain delivery, check the room before retrying. A retry can post a duplicate.
 
 ## Silent sends

@@ -44,7 +44,7 @@ function expectRuntimeArgs(extension: string, runtime: string | undefined, node:
 
 describe("runtime bootstrap entrypoint URLs", () => {
   it.each([false, true])("resolves package-owned entries (bundled=%s)", async (bundled) => {
-    await withTempDir("o-bootstrap-urls-", async (root) => {
+    await withTempDir("aurotrone-bootstrap-urls-", async (root) => {
       const bootstrap = path.join(root, "runtime-process-bootstrap.generated.mjs");
       await copyFile(
         new URL("../../runtime-process-bootstrap.generated.mjs", import.meta.url),
@@ -68,7 +68,7 @@ describe("runtime bootstrap entrypoint URLs", () => {
 console.log(JSON.stringify({ external: resolveRuntimeBootstrapExternalEntrypointUrl("cliLauncher").href, tooling: resolveRuntimeBootstrapToolingEntrypointUrl("kyselyTypes").href }));`,
       ]);
       expect(JSON.parse(stdout)).toEqual({
-        external: pathToFileURL(path.join(root, "o.mjs")).href,
+        external: pathToFileURL(path.join(root, "aurotrone.mjs")).href,
         tooling: pathToFileURL(path.join(root, "scripts/generate-kysely-types.mts")).href,
       });
     });
@@ -106,7 +106,7 @@ describe("resolveRuntimeWorkerUrl", () => {
   });
 
   it("selects plugin package paths with hardlinked manifests, renamed directories, and chunks", async () => {
-    await withTempDir("o-renamed-worker-package-", async (root) => {
+    await withTempDir("aurotrone-renamed-worker-package-", async (root) => {
       const entry = {
         sourceWorkerName: "store.worker",
         distWorkerPath: "extensions/store/store.worker.js",
@@ -184,7 +184,7 @@ describe("resolveRuntimeWorkerArgv", () => {
   });
 
   it("loads a TypeScript worker thread from a foreign working directory", async () => {
-    await withTempDir("o-worker-thread-cwd-", async (cwd) => {
+    await withTempDir("aurotrone-worker-thread-cwd-", async (cwd) => {
       const entry = path.join(cwd, "thread.mts");
       await writeFile(
         entry,
@@ -215,7 +215,7 @@ describe("resolveRuntimeWorkerArgv", () => {
   it.each(["ts", "mts", "cts"])(
     "runs a .%s worker from outside the package directory",
     async (extension) => {
-      await withTempDir("o-worker-cwd-", async (cwd) => {
+      await withTempDir("aurotrone-worker-cwd-", async (cwd) => {
         const entry = path.join(cwd, `worker fixture.${extension}`);
         await writeFile(entry, "enum Answer { value = 42 }; console.log(Answer.value);");
         const { stdout } = await promisify(execFile)(
@@ -262,7 +262,7 @@ describe("resolveRuntimeProcessEntrypointUrl", () => {
 
 it.each([
   ["src/entry.ts", external.bind(null, "sourceCli")],
-  ["o.mjs", external.bind(null, "cliLauncher")],
+  ["aurotrone.mjs", external.bind(null, "cliLauncher")],
   ["scripts/preinstall-package-manager-warning.mjs", external.bind(null, "preinstall")],
   ["scripts/postinstall-bundled-plugins.mjs", external.bind(null, "postinstall")],
   ["handoff.cjs", script.bind(null, "managedUpdateHandoff")],

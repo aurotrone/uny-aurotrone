@@ -13,13 +13,13 @@ const openPage = createPageOpener(suite);
 const PUBLIC_PROJECT = {
   id: "site",
   displayName: "site",
-  repositoryIdentity: "o/site",
+  repositoryIdentity: "aurotrone/site",
   source: "registered" as const,
 };
 const PRIVATE_PROJECT = {
-  id: "oorg",
-  displayName: "oorg",
-  repositoryIdentity: "o/oorg",
+  id: "aurotroneorg",
+  displayName: "aurotroneorg",
+  repositoryIdentity: "aurotrone/aurotroneorg",
   source: "registered" as const,
 };
 const ROLES = [

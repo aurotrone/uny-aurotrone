@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { channel } from "node:diagnostics_channel";
 import path from "node:path";
 import { parentPort, threadId, workerData } from "node:worker_threads";
-import { closeOAgentDatabases } from "../../state/o-agent-db-lifecycle.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabases } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabase,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabase,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { isPostgresSqlConnection } from "../sql-connection.js";
 import {
@@ -40,30 +40,30 @@ async function inspectOwners(input: MixedModeWorkerInput) {
     statementThreadIds.add(event.threadId);
     statementCount++;
   };
-  channel("o.database.statement").subscribe(observer);
+  channel("aurotrone.database.statement").subscribe(observer);
   const namespaces = new Set<string>();
   const options = { env: { ...process.env, AUROTRONE_STATE_DIR: input.stateDir } };
   try {
-    let state = openOStateDatabase(options);
+    let state = openAurotroneStateDatabase(options);
     const stateEngine = isPostgresSqlConnection(state.db) ? "postgres" : "sqlite";
     if (isPostgresSqlConnection(state.db)) {
       namespaces.add(getPostgresPhysicalFacts(state.db)!.namespace);
     }
-    runOStateWriteTransaction(({ db }) => {
+    runAurotroneStateWriteTransaction(({ db }) => {
       db.prepare(
         "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, ?) ON CONFLICT (state_key) DO UPDATE SET value_json = excluded.value_json",
       ).run("mixed-proof", "retained", 1);
     }, options);
-    const agent = openOAgentDatabase({ ...options, agentId: "mixed-proof" });
+    const agent = openAurotroneAgentDatabase({ ...options, agentId: "mixed-proof" });
     const agentEngine = isPostgresSqlConnection(agent.db) ? "postgres" : "sqlite";
     assert.equal(
       agent.db.prepare("SELECT agent_id FROM schema_meta WHERE meta_key = 'primary'").get()
         ?.agent_id,
       "mixed-proof",
     );
-    closeOAgentDatabases();
-    closeOStateDatabase();
-    state = openOStateDatabase(options);
+    closeAurotroneAgentDatabases();
+    closeAurotroneStateDatabase();
+    state = openAurotroneStateDatabase(options);
     const stateValue = state.db
       .prepare("SELECT value_json FROM config_machine_state WHERE state_key = ?")
       .get("mixed-proof")?.value_json;
@@ -74,9 +74,9 @@ async function inspectOwners(input: MixedModeWorkerInput) {
     let workboardEngine = "sqlite";
     try {
       if (
-        anchor.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'o_engine_anchor'").get()
+        anchor.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'aurotrone_engine_anchor'").get()
       ) {
-        const namespace = anchor.prepare("SELECT schema FROM o_engine_anchor").get()?.schema;
+        const namespace = anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get()?.schema;
         assert.equal(typeof namespace, "string");
         assert.match(String(namespace), /^mixed_proof_workboard_[0-9a-f]{16}$/);
         namespaces.add(String(namespace));
@@ -95,9 +95,9 @@ async function inspectOwners(input: MixedModeWorkerInput) {
       statementCount,
     };
   } finally {
-    closeOAgentDatabases();
-    closeOStateDatabase();
-    channel("o.database.statement").unsubscribe(observer);
+    closeAurotroneAgentDatabases();
+    closeAurotroneStateDatabase();
+    channel("aurotrone.database.statement").unsubscribe(observer);
     if (input.selection.postgres && namespaces.size) {
       await withPostgresConnection(input.selection.postgres, async (client) => {
         for (const namespace of namespaces) {

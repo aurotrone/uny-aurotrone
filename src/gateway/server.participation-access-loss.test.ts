@@ -16,7 +16,7 @@ import {
   requestRpcSourceCancellation,
 } from "../sessions/session-controller.rpc-sources.js";
 import { hasReplyOperationExecutionStarted } from "../sessions/session-controller.state.js";
-import { STOPPED_PARTIAL_MODEL_TAG } from "../shared/transcript-only-o-assistant.js";
+import { STOPPED_PARTIAL_MODEL_TAG } from "../shared/transcript-only-aurotrone-assistant.js";
 import type * as ChatAbortLifecycle from "./chat-abort-lifecycle-internal.js";
 import { withInvitedGuestGateway } from "./guest-session-access.test-support.js";
 import * as abortMetadata from "./server-methods/chat-aborted-partial.js";

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Dirent, Stats } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { materializeErrorStack } from "../../infra/error-graph-internal.js";
 import { formatErrorMessage, hasErrnoCode, isMissingPathError } from "../../infra/errors.js";
 import { pruneMapToMaxSize } from "../../infra/map-size.js";
@@ -116,7 +116,7 @@ export async function collectRetiredWorktreeArtifacts({
   automatic,
 }: {
   env: NodeJS.ProcessEnv;
-  getConfig?: () => OConfig;
+  getConfig?: () => AurotroneConfig;
   records: readonly ManagedWorktreeRecord[];
   expiresBefore: number;
   retryDeferred?: boolean;
@@ -335,7 +335,7 @@ export async function collectRetiredWorktreeArtifacts({
           }
           try {
             const parent = worktreePathKey(path.dirname(record.path));
-            if (!record.snapshotRef?.startsWith("refs/o/snapshots/exact-")) {
+            if (!record.snapshotRef?.startsWith("refs/aurotrone/snapshots/exact-")) {
               const custom = path.dirname(parent) !== defaultRoot;
               let siblings = remaining.get(parent);
               if (!siblings) {
@@ -439,7 +439,7 @@ export async function collectRetiredWorktreeArtifacts({
 
 async function reconcileOrphans(
   env: NodeJS.ProcessEnv,
-  getConfig: (() => OConfig) | undefined,
+  getConfig: (() => AurotroneConfig) | undefined,
   {
     defaultRoot,
     entries,

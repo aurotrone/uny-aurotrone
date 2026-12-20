@@ -1,4 +1,4 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -313,7 +313,7 @@ class GatewayTlsTest {
     private val serverSocket = ServerSocket(0, 50, LOOPBACK_ADDRESS)
     private var acceptedSocket: Socket? = null
     private val worker =
-      thread(start = true, isDaemon = true, name = "o-tls-probe-test-server") {
+      thread(start = true, isDaemon = true, name = "aurotrone-tls-probe-test-server") {
         try {
           serverSocket.accept().use { socket ->
             acceptedSocket = socket

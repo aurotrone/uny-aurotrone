@@ -12,12 +12,12 @@ import {
   setRuntimeConfigSnapshot,
   setRuntimeConfigSnapshotRefreshHandler,
 } from "../../config/runtime-snapshot.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { persistRequestedUpdateChannel } from "./update-command-config.js";
 import {
   withUpdateCommandExecutor,
@@ -30,12 +30,12 @@ const raw = '{"channel":"stable"}\n';
 const readFiles = (...files: string[]) =>
   Promise.all(files.map((file) => fs.readFile(file, "utf8")));
 
-async function createExecutorPaths(state: OTestState) {
+async function createExecutorPaths(state: AurotroneTestState) {
   const control = state.path("control");
   const root = state.path("install");
   await fs.mkdir(control, { mode: 0o700 });
   await fs.mkdir(root);
-  vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(control);
+  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
   return {
     revoke: () => revokeExecutor(control, root),
     run: <T>(
@@ -50,7 +50,7 @@ async function createExecutorPaths(state: OTestState) {
 }
 
 async function writeChannelFixture(
-  state: OTestState,
+  state: AurotroneTestState,
   relativePath = "./channel.json",
   extraConfig: Record<string, unknown> = {},
 ) {
@@ -86,7 +86,7 @@ function revokeExecutor(control: string, root: string) {
 }
 
 it("rolls back an include channel when config selection changes during refresh", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const { include, originalRoot, snapshot, persist } = await writeChannelFixture(state);
     setRuntimeConfigSnapshot(snapshot.runtimeConfig, snapshot.sourceConfig);
     const previousRuntime = getRuntimeConfigSnapshot();
@@ -120,7 +120,7 @@ it("rolls back an include channel when config selection changes during refresh",
 });
 
 it("changes an include-owned requested update channel under a live executor", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const executor = await createExecutorPaths(state);
     const unrelated = state.statePath("logging.json");
     await fs.writeFile(unrelated, '{"level":"info"}\n');
@@ -152,7 +152,7 @@ it.each([
   { phase: "committed", fault: "revoked" },
   { phase: "committed", fault: "replacement" },
 ])("preserves include state when $phase authority is $fault", async ({ phase, fault }) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const executor = await createExecutorPaths(state);
     const preparing = phase === "prepare";
     const { include, originalRoot, persist } = await writeChannelFixture(
@@ -170,7 +170,7 @@ it.each([
           const open = fs.open;
           vi.spyOn(fs, "open").mockImplementation(async (...args) => {
             const handle = await open(...args);
-            if (!reached && String(args[0]).includes("o-config-backup")) {
+            if (!reached && String(args[0]).includes("aurotrone-config-backup")) {
               reached = true;
               if (fault === "expired") {
                 vi.spyOn(Date, "now").mockReturnValue(now + 120_000);
@@ -242,7 +242,7 @@ it.each([
 });
 
 it("migrates a nested internal sandbox fragment under the original executor", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const executor = await createExecutorPaths(state);
     await state.writeConfig({
       plugins: { enabled: false },

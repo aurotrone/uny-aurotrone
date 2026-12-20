@@ -1,25 +1,25 @@
-import { resolveHumanDelayConfig } from "o/plugin-sdk/agent-runtime";
+import { resolveHumanDelayConfig } from "aurotrone/plugin-sdk/agent-runtime";
 import {
   createChannelPartialDeliveryError,
   type ChannelInboundTurnPlan,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import {
   resolveChannelPreviewStreamMode,
   resolveChannelStreamingBlockEnabled,
-} from "o/plugin-sdk/channel-outbound";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { renderPresentationForDelivery } from "o/plugin-sdk/interactive-runtime";
-import { getAgentScopedMediaLocalRoots } from "o/plugin-sdk/media-runtime";
-import { resolveOutboundMediaAccessForConfig } from "o/plugin-sdk/outbound-media";
-import { getGlobalHookRunner } from "o/plugin-sdk/plugin-runtime";
-import type { GetReplyOptions } from "o/plugin-sdk/reply-runtime";
-import { normalizeOptionalLowercaseString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { renderPresentationForDelivery } from "aurotrone/plugin-sdk/interactive-runtime";
+import { getAgentScopedMediaLocalRoots } from "aurotrone/plugin-sdk/media-runtime";
+import { resolveOutboundMediaAccessForConfig } from "aurotrone/plugin-sdk/outbound-media";
+import { getGlobalHookRunner } from "aurotrone/plugin-sdk/plugin-runtime";
+import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
+import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   createChannelMessageReplyPipeline,
   logTypingFailure,
   resolveChannelMediaMaxBytes,
-  type OConfig,
+  type AurotroneConfig,
   type MSTeamsReplyStyle,
   type ReplyPayload,
 } from "../runtime-api.js";
@@ -46,7 +46,7 @@ import type { MSTeamsTurnContext } from "./sdk-types.js";
 import type { MSTeamsApp } from "./sdk.js";
 
 export function createMSTeamsReplyDispatcher(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   accountId?: string;

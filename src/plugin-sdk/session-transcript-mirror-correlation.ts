@@ -57,7 +57,7 @@ export function findEquivalentAssistantMessageInRun(
     if (!isRecord(event) || !isRecord(event.message)) {
       continue;
     }
-    const marker = event.message.oDeliveryMirror;
+    const marker = event.message.aurotroneDeliveryMirror;
     if (isRecord(marker) && typeof marker.sourceAssistantMessageId === "string") {
       correlatedIds.add(marker.sourceAssistantMessageId);
     }
@@ -86,7 +86,7 @@ function projectAssistantMirrorComparable(message: SessionTranscriptAssistantMes
   );
   const projected = projectAssistantTranscriptText(normalized);
   return projected
-    ? { text: projected.text.trim(), mediaUrls: projected.oDelivery?.mediaUrls ?? [] }
+    ? { text: projected.text.trim(), mediaUrls: projected.aurotroneDelivery?.mediaUrls ?? [] }
     : undefined;
 }
 

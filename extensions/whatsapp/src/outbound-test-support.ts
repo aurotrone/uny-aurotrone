@@ -1,7 +1,7 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 
 export function createWhatsAppPollFixture() {
-  const cfg = { marker: "resolved-cfg" } as OConfig;
+  const cfg = { marker: "resolved-cfg" } as AurotroneConfig;
   const poll = {
     question: "Lunch?",
     options: ["Pizza", "Sushi"],

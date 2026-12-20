@@ -7,9 +7,9 @@ import type { ExecApprovalRequestPayload } from "../../infra/exec-approvals.js";
 import type { PluginApprovalRequestPayload } from "../../infra/plugin-approvals.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { ExecApprovalManager, type ExecApprovalRecord } from "../exec-approval-manager.js";
 import { createTestApprovalManager } from "../exec-approval-manager.test-support.js";
@@ -703,7 +703,7 @@ describe("handlePendingApprovalRequest", () => {
   });
 
   it("releases run-aborted waiters without changing timeout terminal state", async () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-approval-wait-terminal-"));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-approval-wait-terminal-"));
     const manager = new ExecApprovalManager({
       scheduler: createTestGatewayScheduler(),
       approvalKind: "exec",
@@ -778,8 +778,8 @@ describe("handlePendingApprovalRequest", () => {
     await wait(allowedRecord, allowedRespond, (runId) => runId === "run-allowed-before-abort");
     expectTerminal(allowedRespond, allowedRecord, "allow-once", "run-aborted");
     await manager.drain();
-    await closeOStateDatabaseByPathAsync(path.join(tempDir, "state.sqlite"));
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseByPathAsync(path.join(tempDir, "state.sqlite"));
+    closeAurotroneStateDatabaseForTest();
     fs.rmSync(tempDir, { force: true, recursive: true });
   });
 

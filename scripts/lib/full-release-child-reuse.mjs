@@ -417,7 +417,7 @@ async function validateEvidence(selection, request, deps) {
     "receipt digest changed",
   );
   requireEvidence(
-    receipt.schema === "o.full-release-child-evidence/v1" &&
+    receipt.schema === "aurotrone.full-release-child-evidence/v1" &&
       receipt.repository === request.repository &&
       receipt.role === request.role &&
       receipt.runId === selection.runId &&

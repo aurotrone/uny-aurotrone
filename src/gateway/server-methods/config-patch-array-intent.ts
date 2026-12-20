@@ -6,7 +6,7 @@ import {
   formatConfigPatchPath,
   isMergePatchObjectKeyAllowed,
 } from "../../config/patch-replace-paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isPlainObject } from "../../infra/plain-object.js";
 import { respondError } from "./response.js";
 import type { RespondFn } from "./types.js";
@@ -207,7 +207,7 @@ function collectDestructiveIdKeyedArrayEntryPatchPaths(params: {
 }
 
 export function rejectDestructiveArrayPatchWithoutIntent(params: {
-  currentConfig: OConfig;
+  currentConfig: AurotroneConfig;
   mergedConfig: unknown;
   patch: unknown;
   replacePaths: Set<string>;

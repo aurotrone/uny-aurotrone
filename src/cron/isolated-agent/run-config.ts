@@ -3,12 +3,12 @@ import type { resolveAgentConfig } from "../../agents/agent-scope.js";
 import { toAgentModelListLike } from "../../config/model-input.js";
 import { selectLiveRuntimeConfig } from "../../config/runtime-snapshot.js";
 import type { AgentDefaultsConfig } from "../../config/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 type ResolvedAgentConfig = NonNullable<ReturnType<typeof resolveAgentConfig>>;
 
 export function resolveCronAgentConfig(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentConfigOverride?: ResolvedAgentConfig;
 }) {
   const runtimeConfig = selectLiveRuntimeConfig(params.config);
@@ -40,6 +40,6 @@ export function resolveCronAgentConfig(params: {
     cfgWithAgentDefaults: {
       ...runtimeConfig,
       agents: Object.assign({}, runtimeConfig.agents, { defaults: agentDefaults }),
-    } satisfies OConfig,
+    } satisfies AurotroneConfig,
   };
 }

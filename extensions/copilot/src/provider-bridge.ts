@@ -1,10 +1,10 @@
 import type { NamedProviderConfig, ProviderModelConfig } from "@microsoft/copilot-sdk";
-import { isNonSecretApiKeyMarker } from "o/plugin-sdk/provider-auth";
-import { isBlockedHostnameOrIp } from "o/plugin-sdk/ssrf-runtime";
+import { isNonSecretApiKeyMarker } from "aurotrone/plugin-sdk/provider-auth";
+import { isBlockedHostnameOrIp } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   filterStringRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { tokenFingerprint } from "./auth-bridge.js";
 
 const COPILOT_BYOK_PROVIDER_ERROR =

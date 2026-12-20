@@ -1,5 +1,5 @@
 import { WORKBOARD_STATUSES, type WorkboardCard } from "@aurotrone/workboard-contract";
-import type { OPluginApi } from "../api.js";
+import type { AurotronePluginApi } from "../api.js";
 import { resolveWorkboardCardByIdOrPrefix } from "./card-lookup.js";
 import type { ResolveAgentWorkspaceRuntime } from "./dispatcher-workspace.js";
 import { dispatchAndStartWorkboardCards } from "./dispatcher.js";
@@ -65,7 +65,7 @@ function requireWriteAccess(params: {
 }
 
 export function registerWorkboardCommand(params: {
-  api: OPluginApi;
+  api: AurotronePluginApi;
   store: WorkboardStore;
 }): void {
   params.api.registerCommand({

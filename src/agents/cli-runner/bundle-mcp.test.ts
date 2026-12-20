@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { McpServerConfig } from "../../config/types.mcp.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   resolveBundlePluginRoot,
   writeBundleTextFiles,
@@ -42,7 +42,7 @@ const writeServers = (filePath: string, mcpServers: Record<string, McpServerConf
 async function preparePolicy(
   sessionId: string,
   options: {
-    tools?: OConfig["tools"];
+    tools?: AurotroneConfig["tools"];
     server?: McpServerConfig;
     runtimeToolsAllow?: string[];
   } & Partial<CliMcpParams> = {},
@@ -69,7 +69,7 @@ describe("prepareCliBundleMcpConfig", () => {
       enabled: false,
       mode: "claude-config-file",
       backend: { command: "claude", args: ["--print"] },
-      workspaceDir: "/tmp/o-cli-web-search-disabled",
+      workspaceDir: "/tmp/aurotrone-cli-web-search-disabled",
       toolOverrides: { webSearch: false },
     });
 
@@ -89,13 +89,13 @@ describe("prepareCliBundleMcpConfig", () => {
       },
       workspaceDir,
       config: { plugins: { enabled: false } },
-      exclusiveConfig: { mcpServers: { aurotrone: nodeServer("o.mjs") } },
+      exclusiveConfig: { mcpServers: { aurotrone: nodeServer("aurotrone.mjs") } },
     });
 
     expect(prepared.backend.args).toContain("--strict-mcp-config");
     const raw = await readConfig(prepared);
     expect(Object.keys(raw.mcpServers ?? {})).toEqual(["aurotrone"]);
-    expect(raw.mcpServers?.aurotrone?.args).toEqual(["o.mjs"]);
+    expect(raw.mcpServers?.aurotrone?.args).toEqual(["aurotrone.mjs"]);
     expect(prepared.mcpConfigHash).toMatch(/^[0-9a-f]{64}$/);
   });
 
@@ -184,7 +184,7 @@ describe("prepareCliBundleMcpConfig", () => {
     });
 
     expectDocsDenied(prepared.backend.args);
-    expect(prepared.backend.args?.join(",")).toContain("mcp__o__message");
+    expect(prepared.backend.args?.join(",")).toContain("mcp__aurotrone__message");
     const raw = await readConfig(prepared);
     expect(Object.keys(raw.mcpServers ?? {})).toEqual(["docs", "aurotrone"]);
     expect(raw.mcpServers?.docs?.toolFilter).toBeUndefined();
@@ -216,7 +216,7 @@ describe("prepareCliBundleMcpConfig", () => {
   it("applies server disables to exclusive CLI MCP configs", async () => {
     const prepared = await prepareClaudeConfig({
       backend: { command: "claude" },
-      workspaceDir: "/tmp/o-cli-bundle-mcp-exclusive-disable",
+      workspaceDir: "/tmp/aurotrone-cli-bundle-mcp-exclusive-disable",
       exclusiveConfig: { mcpServers: { aurotrone: { command: "node" } } },
       toolOverrides: { mcpServers: { aurotrone: false } },
     });
@@ -265,7 +265,7 @@ describe("prepareCliBundleMcpConfig", () => {
     const additionalConfig = loopbackConfig({
       headers: {
         Authorization: "Bearer ${AUROTRONE_MCP_TOKEN}",
-        "x-o-cli-capture-key": "${AUROTRONE_MCP_CLI_CAPTURE_KEY}",
+        "x-aurotrone-cli-capture-key": "${AUROTRONE_MCP_CLI_CAPTURE_KEY}",
       },
     });
     const prepare = (token: string) =>
@@ -286,14 +286,14 @@ describe("prepareCliBundleMcpConfig", () => {
     expect(Object.keys(raw.mcpServers ?? {}).toSorted()).toEqual(["bundleProbe", "aurotrone"]);
     expect(raw.mcpServers?.aurotrone?.url).toBe("http://127.0.0.1:23119/mcp");
     expect(raw.mcpServers?.aurotrone?.headers?.Authorization).toBe("Bearer lb-tk-123");
-    expect(raw.mcpServers?.aurotrone?.headers?.["x-o-cli-capture-key"]).toBe("");
+    expect(raw.mcpServers?.aurotrone?.headers?.["x-aurotrone-cli-capture-key"]).toBe("");
     await prepareCliBundleMcpCaptureAttempt({
       preparedBackend: prepared,
       captureKey: "attempt-123",
     });
     const attemptRaw = await readConfig(prepared);
     expect(attemptRaw.mcpServers?.aurotrone?.headers?.Authorization).toBe("Bearer lb-tk-123");
-    expect(attemptRaw.mcpServers?.aurotrone?.headers?.["x-o-cli-capture-key"]).toBe(
+    expect(attemptRaw.mcpServers?.aurotrone?.headers?.["x-aurotrone-cli-capture-key"]).toBe(
       "attempt-123",
     );
     expect(prepared.mcpConfigHash).toBe(otherEnvPrepared.mcpConfigHash);
@@ -304,7 +304,7 @@ describe("prepareCliBundleMcpConfig", () => {
     const prepared = await prepareCliBundleMcpConfig({
       enabled: false,
       backend: { command: "node", args: ["./fake-cli.mjs"] },
-      workspaceDir: "/tmp/o-bundle-mcp-disabled",
+      workspaceDir: "/tmp/aurotrone-bundle-mcp-disabled",
     });
 
     expect(prepared.backend.args).toEqual(["./fake-cli.mjs"]);
@@ -312,7 +312,7 @@ describe("prepareCliBundleMcpConfig", () => {
   });
 });
 
-type SearchConfig = NonNullable<NonNullable<NonNullable<OConfig["tools"]>["web"]>["search"]>;
+type SearchConfig = NonNullable<NonNullable<NonNullable<AurotroneConfig["tools"]>["web"]>["search"]>;
 
 async function prepareSearchConfig(
   mode: "claude-config-file" | "codex-config-overrides",

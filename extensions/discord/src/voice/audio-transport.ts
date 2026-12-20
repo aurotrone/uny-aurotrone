@@ -5,10 +5,10 @@ import type {
   DiscordGatewayAdapterCreator,
   DiscordGatewayAdapterImplementerMethods,
 } from "@discordjs/voice";
-import { toErrorObject, toStringifiedError } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createSubsystemLogger, logVerbose } from "o/plugin-sdk/runtime-env";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { toErrorObject, toStringifiedError } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createSubsystemLogger, logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import {
   restoreDiscordAudioError,
   type DiscordAudioCommand,

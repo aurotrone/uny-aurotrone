@@ -4,7 +4,7 @@ import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { startCatalogRecoveryMcpServer } from "../agents/agent-bundle-mcp-catalog-recovery.test-support.js";
 import { waitForGate } from "../agents/entered-gate.test-support.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -24,7 +24,7 @@ const { createSessionStoreDir } = setupGatewaySessionsHandlerTestHarness();
 
 afterEach(async () => {
   await disposeSessionReadContexts();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 test.for(["sessions.reset", "sessions.delete", "sessions.patch"] as const)(

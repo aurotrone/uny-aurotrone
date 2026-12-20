@@ -1,6 +1,6 @@
-import { matchesApprovalRequestFilters } from "o/plugin-sdk/approval-client-runtime";
-import type { ApprovalResolveResult } from "o/plugin-sdk/approval-gateway-runtime";
-import type { ChannelApprovalKind } from "o/plugin-sdk/approval-handler-runtime";
+import { matchesApprovalRequestFilters } from "aurotrone/plugin-sdk/approval-client-runtime";
+import type { ApprovalResolveResult } from "aurotrone/plugin-sdk/approval-gateway-runtime";
+import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
 import {
   addApprovalReactionHintToText,
   createApprovalReactionTargetStore,
@@ -10,21 +10,21 @@ import {
   listApprovalReactionBindings,
   resolveTypedApprovalReactionTarget,
   type ApprovalReactionTargetRecord,
-} from "o/plugin-sdk/approval-reaction-runtime";
+} from "aurotrone/plugin-sdk/approval-reaction-runtime";
 import {
   getExecApprovalReplyMetadata,
   type ExecApprovalReplyDecision,
-} from "o/plugin-sdk/approval-reply-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createLazyRuntimeSurface } from "o/plugin-sdk/lazy-runtime";
-import { createPluginStateErrorReporter } from "o/plugin-sdk/plugin-state-runtime";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
-import { normalizeAccountId } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/approval-reply-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createLazyRuntimeSurface } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createPluginStateErrorReporter } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/routing";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { normalizeE164 } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeE164 } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { resolveSignalDeliveredConversationKey, resolveSignalTarget } from "./aliases.js";
 import { getSignalApprovalApprovers, signalApprovalAuth } from "./approval-auth.js";
 import { looksLikeUuid } from "./identity.js";
@@ -46,7 +46,7 @@ type SignalApprovalReactionRoute =
     };
 
 function resolveSignalApprovalRouteTarget(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   to: string;
 }): string | null {
@@ -66,7 +66,7 @@ function resolveSignalApprovalRouteTarget(params: {
 }
 
 function isSignalApprovalReactionRouteStillEnabled(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   target: {
     approvalKind: ChannelApprovalKind;
     route: SignalApprovalReactionRoute;
@@ -120,7 +120,7 @@ function isSignalApprovalReactionRouteStillEnabled(params: {
 }
 
 function buildTargetRoute(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   to: string;
   approvalKind: ChannelApprovalKind;
@@ -187,7 +187,7 @@ type SignalApprovalDeliveryResult = {
 };
 
 const loadResolveApprovalOverGateway = createLazyRuntimeSurface(
-  () => import("o/plugin-sdk/approval-gateway-runtime"),
+  () => import("aurotrone/plugin-sdk/approval-gateway-runtime"),
   (runtime) => runtime.resolveApprovalOverGateway,
 );
 
@@ -299,7 +299,7 @@ function readPersistedTarget(target: unknown): SignalApprovalReactionTarget | nu
 }
 
 export function hasSignalApprovalReactionApprovers(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): boolean {
   return getSignalApprovalApprovers(params).length > 0;
@@ -375,7 +375,7 @@ function formatSignalApprovalTerminalTruth(approval: ApprovalResolveResult["appr
 }
 
 export function addSignalApprovalReactionHintToStructuredPayload(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   to: string;
   payload: ReplyPayload;
@@ -443,7 +443,7 @@ function listDeliveredSignalMessageIdsWithVisibleHint(params: {
 }
 
 export async function registerSignalApprovalReactionTargetForDeliveredPayload(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   target: SignalApprovalDeliveryTarget;
   payload: ReplyPayload;
   results: readonly SignalApprovalDeliveryResult[];
@@ -575,7 +575,7 @@ export async function resolveSignalApprovalReactionTargetWithPersistence(params:
 }
 
 export async function maybeResolveSignalApprovalReaction(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   conversationKey: string;
   messageId: string;

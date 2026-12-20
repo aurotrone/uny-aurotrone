@@ -1,11 +1,11 @@
 import { createOpenAICompletionsTransportStreamFn } from "@aurotrone/ai/transports";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
 import {
   createAssistantMessageEventStream,
   streamSimple,
   type Model,
-} from "o/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import deepinfraPlugin from "./index.js";
 

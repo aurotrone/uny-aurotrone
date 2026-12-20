@@ -1,35 +1,35 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 
-extension MacGatewayChatTransport: OChatSidebarHoverTransport {
-    @MainActor var sidebarHoverFacts: OChatSidebarHoverFacts {
+extension MacGatewayChatTransport: AurotroneChatSidebarHoverTransport {
+    @MainActor var sidebarHoverFacts: AurotroneChatSidebarHoverFacts {
         MacGatewaySidebarHoverFacts.facts(for: self)
     }
 
     @MainActor func sidebarHoverChannelAvatar(
-        session: OChatSessionEntry, sessionAgentID: String?) async -> Data?
+        session: AurotroneChatSessionEntry, sessionAgentID: String?) async -> Data?
     {
         await self.sidebarAvatar(
             session: session, sessionAgentID: sessionAgentID, resource: .channel, advertised: session.channelAvatarUrl)
     }
 
     @MainActor func sidebarHoverAgentAvatar(
-        session: OChatSessionEntry, sessionAgentID: String?, agentID: String, advertised: String) async -> Data?
+        session: AurotroneChatSessionEntry, sessionAgentID: String?, agentID: String, advertised: String) async -> Data?
     {
         await self.sidebarAvatar(
             session: session, sessionAgentID: sessionAgentID, resource: .agent(agentID), advertised: advertised)
     }
 
     @MainActor private func sidebarAvatar(
-        session: OChatSessionEntry,
+        session: AurotroneChatSessionEntry,
         sessionAgentID: String?,
-        resource: OChatSidebarHoverFacts.AvatarResource,
+        resource: AurotroneChatSidebarHoverFacts.AvatarResource,
         advertised: String?) async -> Data?
     {
         let path: String
         let id: String
         switch resource {
-        case .channel: (path, id) = ("__o__/channel-avatar", session.key)
+        case .channel: (path, id) = ("__aurotrone__/channel-avatar", session.key)
         case let .agent(agentID): (path, id) = ("avatar", agentID)
         }
         guard await (try? self.requireCurrentOutboxGateway()) != nil,
@@ -70,10 +70,10 @@ extension MacGatewayChatTransport: OChatSidebarHoverTransport {
 }
 
 @MainActor private final class MacGatewaySidebarHoverFacts {
-    private struct WeakFacts { weak var value: OChatSidebarHoverFacts? }
+    private struct WeakFacts { weak var value: AurotroneChatSidebarHoverFacts? }
     private static var sources: [ObjectIdentifier: WeakFacts] = [:]
     private let transport: MacGatewayChatTransport
-    private weak var facts: OChatSidebarHoverFacts?
+    private weak var facts: AurotroneChatSidebarHoverFacts?
     private var task: Task<Void, Never>?
     private var lease: GatewayConnection.ServerLease?
 
@@ -81,12 +81,12 @@ extension MacGatewayChatTransport: OChatSidebarHoverTransport {
         self.transport = transport
     }
 
-    static func facts(for transport: MacGatewayChatTransport) -> OChatSidebarHoverFacts {
+    static func facts(for transport: MacGatewayChatTransport) -> AurotroneChatSidebarHoverFacts {
         self.sources = self.sources.filter { $0.value.value != nil }
         let key = ObjectIdentifier(transport.connection)
         if let facts = self.sources[key]?.value { return facts }
         let source = Self(transport)
-        let facts = OChatSidebarHoverFacts { active in source.setActive(active) }
+        let facts = AurotroneChatSidebarHoverFacts { active in source.setActive(active) }
         source.facts = facts
         self.sources[key] = WeakFacts(value: facts)
         return facts

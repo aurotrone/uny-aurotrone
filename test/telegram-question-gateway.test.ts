@@ -1,5 +1,5 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import { questionGatewayRuntime } from "o/plugin-sdk/question-gateway-runtime";
+import { questionGatewayRuntime } from "aurotrone/plugin-sdk/question-gateway-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { telegramOutbound } from "../extensions/telegram/api.js";
 import { compileStructuredInputUrl } from "../src/agents/harness/structured-input.js";

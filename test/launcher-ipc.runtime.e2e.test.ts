@@ -14,9 +14,9 @@ it(
   "sends the launcher ready frame with an inherited compile cache",
   { timeout: 90_000 },
   async ({ signal }) => {
-    const home = tempDirs.make("o-launcher-ipc-");
+    const home = tempDirs.make("aurotrone-launcher-ipc-");
     const claim = await acquireTestPortBlock({ offsets: [0, 1, 2] });
-    const config = path.join(home, "o.json");
+    const config = path.join(home, "aurotrone.json");
     await fs.writeFile(
       config,
       JSON.stringify({
@@ -68,7 +68,7 @@ it(
           message &&
           typeof message === "object" &&
           "type" in message &&
-          message.type === "o.ready"
+          message.type === "aurotrone.ready"
         ) {
           resolve(message);
         }
@@ -86,7 +86,7 @@ it(
         { once: true },
       );
       const message = await ready;
-      expect(message).toMatchObject({ type: "o.ready", buildId: expect.any(String) });
+      expect(message).toMatchObject({ type: "aurotrone.ready", buildId: expect.any(String) });
       expect(child.connected).toBe(true);
     } finally {
       terminateManagedChild(child, "SIGKILL");

@@ -7,7 +7,7 @@ import {
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
 import { withSessionActorStorage } from "../../config/sessions/session-actor-storage-acquisition.js";
 import { captureSessionActorStorageOwner } from "../../config/sessions/session-actor-storage-binding.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { invokeHandler } from "./sessions-rewind.handler.test-support.js";
 import {
   cfg,
@@ -34,7 +34,7 @@ async function expectBranches(branches: [string, boolean][]) {
 }
 
 it.each(mutationMethods)("acquires memory history for unbound %s", (method) =>
-  withOTestState({ label: "message-cut-memory-actor" }, async (state) => {
+  withAurotroneTestState({ label: "message-cut-memory-actor" }, async (state) => {
     await state.writeConfig(cfg);
     const scope = expectDefined(
       await withSessionActorStorage(

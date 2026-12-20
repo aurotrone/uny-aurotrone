@@ -3,9 +3,9 @@ import {
   HttpStatusCodeError,
   type TwitchApiCallFetchOptions,
 } from "@twurple/api-call";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
-import { withTimeout } from "o/plugin-sdk/text-utility-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { withTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type {
   ChannelResolveKind,
   ChannelResolveResult,

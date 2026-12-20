@@ -11,7 +11,7 @@ function message(
   timestamp: number,
   metadata: Record<string, unknown>,
 ) {
-  return { role, content, timestamp, __o: metadata };
+  return { role, content, timestamp, __aurotrone: metadata };
 }
 
 suite.define(() => {
@@ -153,7 +153,7 @@ suite.define(() => {
         details: { runId, error: summary },
         ...(!suppressed
           ? {
-              oRunError: {
+              aurotroneRunError: {
                 runId,
                 summary,
                 ...(nativeGuidance
@@ -162,7 +162,7 @@ suite.define(() => {
               },
             }
           : {}),
-        __o: { id: "failure", seq: reloadActive ? 2 : 3, runId },
+        __aurotrone: { id: "failure", seq: reloadActive ? 2 : 3, runId },
       };
       const settled = {
         sessionId: active.sessionId,

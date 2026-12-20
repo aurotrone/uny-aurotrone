@@ -145,7 +145,7 @@ it("names an agent-authored dashboard by its agent", () => {
   expect(container.querySelector(".dashboard-card__author-name")?.textContent).toBe("Auro");
 });
 
-it.each(["", "/o"])("navigates dashboard links with base path %s", (basePath) => {
+it.each(["", "/aurotrone"])("navigates dashboard links with base path %s", (basePath) => {
   const onNavigate = vi.fn();
   const container = mountGallery({
     data: routeData([dashboard], basePath),
@@ -166,7 +166,7 @@ it.each(["", "/o"])("navigates dashboard links with base path %s", (basePath) =>
   expect(intercepted).toBe(true);
   expect(onNavigate).toHaveBeenCalledExactlyOnceWith("dashboard", {
     pathname,
-    search: "?__oSessionKey=agent%3Amain%3Adashboard%3A12345678-90ab-cdef-1234-567890abcdef",
+    search: "?__aurotroneSessionKey=agent%3Amain%3Adashboard%3A12345678-90ab-cdef-1234-567890abcdef",
   });
 
   link.dispatchEvent(click({ ctrlKey: true }));

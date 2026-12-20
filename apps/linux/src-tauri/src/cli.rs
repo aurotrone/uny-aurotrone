@@ -23,15 +23,15 @@ pub(crate) fn host_command(program: impl AsRef<std::ffi::OsStr>) -> Command {
 pub(crate) type SpawnCommand<'a> = dyn Fn(&mut Command) -> Result<Child, String> + 'a;
 
 const DEFAULT_EXECUTABLE: &str = if cfg!(target_os = "windows") {
-    "o.cmd"
+    "aurotrone.cmd"
 } else {
     "aurotrone"
 };
 
 #[derive(Clone, Debug)]
-pub struct OCli {
+pub struct AurotroneCli {
     executable: PathBuf,
-    o_home: PathBuf,
+    aurotrone_home: PathBuf,
     available: Arc<AtomicBool>,
     allow_runtime_management: bool,
     bundled: Option<(crate::runtime_action::BundledRuntime, PathBuf)>,
@@ -60,7 +60,7 @@ impl fmt::Display for CliError {
 
 impl std::error::Error for CliError {}
 
-impl OCli {
+impl AurotroneCli {
     pub fn discover() -> Result<Self, CliError> {
         let cli = Self::locate()?;
         match cli.verify() {
@@ -72,7 +72,7 @@ impl OCli {
 
     /// Resolve the executable for an owner that supplies cancellable process supervision.
     pub(crate) fn locate() -> Result<Self, CliError> {
-        let home = o_home()?;
+        let home = aurotrone_home()?;
         if crate::test_profile::enabled() {
             return crate::test_profile::cli().map_err(CliError::Environment);
         }
@@ -90,10 +90,10 @@ impl OCli {
         Ok(Self::new(PathBuf::from(DEFAULT_EXECUTABLE), home))
     }
 
-    fn new(executable: PathBuf, o_home: PathBuf) -> Self {
+    fn new(executable: PathBuf, aurotrone_home: PathBuf) -> Self {
         Self {
             executable,
-            o_home,
+            aurotrone_home,
             available: Arc::new(AtomicBool::new(true)),
             allow_runtime_management: true,
             bundled: None,
@@ -296,14 +296,14 @@ impl OCli {
     }
 
     pub(crate) fn managed_wrapper(&self) -> Option<PathBuf> {
-        let managed = managed_launcher(&self.o_home);
+        let managed = managed_launcher(&self.aurotrone_home);
         (self.allow_runtime_management && self.executable == managed).then_some(managed)
     }
 
     fn command_path(&self) -> Result<OsString, CliError> {
         let mut paths = vec![
-            self.o_home.join("bin"),
-            self.o_home.join("tools/node/bin"),
+            self.aurotrone_home.join("bin"),
+            self.aurotrone_home.join("tools/node/bin"),
         ];
         if let Some(current) = env::var_os("PATH") {
             paths.extend(env::split_paths(&current));
@@ -316,9 +316,9 @@ impl OCli {
 /// Keep discovery, installation, and runtime binding on the same launcher path.
 pub(crate) fn managed_launcher(prefix: &Path) -> PathBuf {
     prefix.join(if cfg!(target_os = "windows") {
-        "bin/o.cmd"
+        "bin/aurotrone.cmd"
     } else {
-        "bin/o"
+        "bin/aurotrone"
     })
 }
 
@@ -329,7 +329,7 @@ struct ChromeSetupOutput {
 
 impl ChromeSetupOutput {
     fn new() -> std::io::Result<Self> {
-        let path = env::temp_dir().join(format!("o-chrome-{}.log", uuid::Uuid::new_v4()));
+        let path = env::temp_dir().join(format!("aurotrone-chrome-{}.log", uuid::Uuid::new_v4()));
         let mut options = OpenOptions::new();
         options.read(true).write(true).create_new(true);
         #[cfg(unix)]
@@ -361,7 +361,7 @@ pub(crate) fn output_tail(output: &[u8]) -> Option<String> {
     (!tail.is_empty()).then(|| tail.join("\n"))
 }
 
-pub fn o_home() -> Result<PathBuf, CliError> {
+pub fn aurotrone_home() -> Result<PathBuf, CliError> {
     if crate::test_profile::enabled() {
         return crate::test_profile::state_root().map_err(CliError::Environment);
     }
@@ -377,7 +377,7 @@ pub fn o_home() -> Result<PathBuf, CliError> {
 
 #[cfg(test)]
 mod tests {
-    use super::{output_tail, OCli};
+    use super::{output_tail, AurotroneCli};
     use std::path::PathBuf;
 
     #[test]
@@ -415,7 +415,7 @@ mod tests {
             }
         }
         let fixture = Fixture(
-            std::env::temp_dir().join(format!("o-chrome-setup-{}", uuid::Uuid::new_v4())),
+            std::env::temp_dir().join(format!("aurotrone-chrome-setup-{}", uuid::Uuid::new_v4())),
         );
         fs::create_dir_all(&fixture.0).unwrap();
         let executable = fixture.0.join("aurotrone");
@@ -425,7 +425,7 @@ mod tests {
             &executable,
         )
         .unwrap();
-        let cli = OCli::new(executable, fixture.0.clone());
+        let cli = AurotroneCli::new(executable, fixture.0.clone());
         let spawn = |command: &mut Command| command.spawn().map_err(|error| error.to_string());
         assert!(cli.matches_version("2026.9.4"));
         assert!(!cli.matches_version("2026.9.3"));
@@ -478,8 +478,8 @@ mod tests {
 
     #[test]
     fn missing_executable_invalidates_the_cached_cli() {
-        let cli = OCli::new(
-            PathBuf::from("o-test-executable-that-does-not-exist"),
+        let cli = AurotroneCli::new(
+            PathBuf::from("aurotrone-test-executable-that-does-not-exist"),
             PathBuf::new(),
         );
 
@@ -517,7 +517,7 @@ mod tests {
 
     #[cfg(not(target_os = "windows"))]
     fn library_path_seen_by_cli_program() -> String {
-        let cli = OCli::new(PathBuf::from("/bin/sh"), PathBuf::new());
+        let cli = AurotroneCli::new(PathBuf::from("/bin/sh"), PathBuf::new());
         let output = cli
             .output(["-c", "printf '%s' \"${LD_LIBRARY_PATH-unset}\""])
             .unwrap();

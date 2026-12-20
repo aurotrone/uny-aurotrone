@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { createApiKeyCredential } from "../auth-profiles/credential-fixtures.test-support.js";
 import { createOAuthRefreshFence } from "../auth-profiles/oauth-refresh-marker.js";
@@ -543,7 +543,7 @@ it("keeps same-route candidates ahead of interleaved fallbacks", () => {
       secrets: {
         providers: { vault: { source: "file", path: "/tmp/secrets.json", mode: "json" } },
       },
-    } as OConfig,
+    } as AurotroneConfig,
     profiles: {
       "openai:invalid": {
         type: "api_key",

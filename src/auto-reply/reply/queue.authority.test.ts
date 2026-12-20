@@ -21,9 +21,9 @@ import { defaultRuntime } from "../../runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { buildEmbeddedRunExecutionParams } from "./agent-runner-utils.js";
 import { prepareChannelRunAdmission } from "./channel-run-admission.js";
@@ -59,7 +59,7 @@ const webchatRun = (prompt: string, execution: Partial<FollowupRun["run"]> = {})
   createRun({ prompt, originatingChannel: "webchat" }, execution);
 
 async function prepareCollectPolicyRuns(
-  state: OTestState,
+  state: AurotroneTestState,
   {
     restrictedIndex = 0,
     ownSandbox,
@@ -607,7 +607,7 @@ describe("followup queue authority", () => {
   it("rechecks the first collect policy while the second store admission awaits", async ({
     signal,
   }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const { sources, firstStore, secondStore, policySessionKey } =
         await prepareCollectPolicyRuns(state);
       const q = createQueueCase({ debounceMs: 0 }, 2);
@@ -687,7 +687,7 @@ describe("followup queue authority", () => {
   ])(
     "isolates collect policy tightened after $boundary (item $item)",
     async ({ boundary, item }, { signal }) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const { sources, firstStore, secondStore, policySessionKey } =
           await prepareCollectPolicyRuns(state, { restrictedIndex: item });
         using foreign = new DatabaseSync(item === 0 ? firstStore : secondStore);
@@ -759,7 +759,7 @@ describe("followup queue authority", () => {
   )(
     "collects by effective sandbox $policy.setting on the same rows (browser target: $browserTarget)",
     async ({ browserTarget, policy: { off, deny, defaultAllow, rw, split } }, { signal }) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const store = state.statePath("collect-mode.sqlite");
         const sessionKey = "agent:main:collect-mode";
         const policyKey = "agent:policy:collect-mode";
@@ -811,7 +811,7 @@ describe("followup queue authority", () => {
   it.for(["required", "optional"] as const)(
     "honors the run's own %s sandbox with an opted-out peer policy and equal UI targets",
     async (ownSandbox, { signal }) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const { sources } = await prepareCollectPolicyRuns(state, { ownSandbox });
         const deliveries = await collectPolicyDeliveries(sources, signal);
         expect(deliveries).toEqual(

@@ -32,7 +32,7 @@ export class MissingPublicSurfaceError extends Error {
 const CURRENT_MODULE_PATH = fileURLToPath(import.meta.url);
 
 const loadedFacadePluginIds = new Set<string>();
-function getOPackageRoot() {
+function getAurotronePackageRoot() {
   return (
     resolveLoaderPackageRoot({
       modulePath: fileURLToPath(import.meta.url),
@@ -50,7 +50,7 @@ export function resolveBundledPublicSurfaceLocation(
   }
   const bundledPluginsDir = resolveBundledPluginsDir(params.env ?? process.env);
   const key = `facade:${params.preferSource ?? "auto"}:${createFacadeResolutionKey({ ...params, bundledPluginsDir })}`;
-  const artifacts = getPluginCacheRoot(getOPackageRoot()).artifacts;
+  const artifacts = getPluginCacheRoot(getAurotronePackageRoot()).artifacts;
   const cached = artifacts.get(key);
   if (cached !== undefined) {
     return cached;
@@ -58,7 +58,7 @@ export function resolveBundledPublicSurfaceLocation(
   const location = resolveBundledFacadeModuleLocation({
     ...params,
     currentModulePath: CURRENT_MODULE_PATH,
-    packageRoot: getOPackageRoot(),
+    packageRoot: getAurotronePackageRoot(),
     bundledPluginsDir,
   });
   artifacts.set(key, location);
@@ -215,7 +215,7 @@ function resolveFacadeBoundaryOpenParams(boundaryRoot: string): {
   if (checked) {
     return checked;
   }
-  if (isPathAtOrInside(boundaryRoot, getOPackageRoot())) {
+  if (isPathAtOrInside(boundaryRoot, getAurotronePackageRoot())) {
     return { boundaryLabel: "Aurotrone package root", rejectHardlinks: false };
   }
   const bundledDir = resolveBundledPluginsDir();

@@ -39,7 +39,7 @@ struct ChatAssistantListCell: Identifiable {
         }
     }
 
-    private static func readingMembers(of messages: [OChatMessage]) -> Set<String> {
+    private static func readingMembers(of messages: [AurotroneChatMessage]) -> Set<String> {
         var members = Set<String>()
         for message in messages {
             members.insert("message:\(message.presentationID)")
@@ -68,7 +68,7 @@ struct ChatAssistantListCell: Identifiable {
     final class History {
         private struct Snapshot {
             let owner: ObjectIdentifier
-            let target: OChatSessionTarget
+            let target: AurotroneChatSessionTarget
             let generation: UInt64
             var sessionID: String?
             let rows: [ChatTranscriptRow]
@@ -88,7 +88,7 @@ struct ChatAssistantListCell: Identifiable {
 
         func project(
             rows: [ChatTranscriptRow],
-            model: OChatViewModel,
+            model: AurotroneChatViewModel,
             liveRunID: String?,
             hasLive: Bool,
             search: Bool) -> [ChatAssistantListCell]

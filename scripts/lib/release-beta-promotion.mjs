@@ -133,8 +133,8 @@ export function assertReleaseVersionStamps(
           object[key] = ">=" + version;
         }
       }
-      if (expected.aurotrone?.build?.oVersion === sourceVersion) {
-        expected.o.build.oVersion = version;
+      if (expected.aurotrone?.build?.aurotroneVersion === sourceVersion) {
+        expected.aurotrone.build.aurotroneVersion = version;
       }
       if (JSON.stringify(expected) !== JSON.stringify(actual)) {
         throw new Error("beta-to-final package contains non-version changes: " + path);

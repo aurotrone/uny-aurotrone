@@ -135,7 +135,7 @@ it.each([
     const baseHead = await commitAll(workspace, "synthetic publication baseline");
     mockTargetHead(
       () => baseHead,
-      (arg) => arg.startsWith("repos/o/o/git/ref/heads/"),
+      (arg) => arg.startsWith("repos/aurotrone/aurotrone/git/ref/heads/"),
     );
     if (operation === "mode") {
       await fs.chmod(workflowPath, 0o755);

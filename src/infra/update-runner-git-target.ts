@@ -128,7 +128,7 @@ export async function withGitTargetInspectionRoot<T>(
   },
   inspect: (root: string, runCommand: CommandRunner) => Promise<T>,
 ): Promise<T> {
-  const temporaryRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-git-admission-"));
+  const temporaryRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-git-admission-"));
   const inspectionRoot = path.join(temporaryRoot, "repository.git");
   const command = async (
     root: string,

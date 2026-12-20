@@ -41,7 +41,7 @@ it("exempts release notes, generated pages and instruction files", () => {
 });
 
 it("refuses growth of a grandfathered page and new pages over the cap", () => {
-  const root = tempDirs.make("o-docs-budget-");
+  const root = tempDirs.make("aurotrone-docs-budget-");
   const { file, read, write } = fixtureFiles(root);
   write("docs/big.md", words(4000));
   write("docs/small.md", words(100));

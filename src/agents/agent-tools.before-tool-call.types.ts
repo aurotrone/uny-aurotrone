@@ -1,5 +1,5 @@
 import type { WorkerToolAttempt } from "../../packages/gateway-protocol/src/schema/worker-admission.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { DiagnosticToolTerminalReason } from "../infra/diagnostic-events.js";
 import type { DiagnosticTraceContext } from "../infra/diagnostic-trace-context.js";
 import type {
@@ -17,7 +17,7 @@ export type HookContext = {
   watchdogAttempt?: SessionControllerWatchdogAttempt;
   getRunAbortDeadlineAtMs?: () => number | undefined;
   agentId?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   toolOwnerPluginId?: string;
   cwd?: string;
   remoteCwd?: boolean;

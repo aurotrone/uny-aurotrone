@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import { sleepWithAbort } from "o/plugin-sdk/retry-runtime";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/retry-runtime";
 import { leaseRunArgs } from "./crabbox-worker-command.js";
 import {
   resolveCrabboxWarmImageProfileKey,

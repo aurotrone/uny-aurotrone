@@ -98,7 +98,7 @@ const dockerFile = "test/scripts/docker-build-helper.test.ts";
 const browserGlob = "ui/src/**/*.browser.test.ts";
 const markdownNodeFile = "ui/src/components/markdown.progress.node.test.ts";
 const agentDir = "src/agents/embedded-agent-runner/run";
-const modulesDir = "/runner/o-pnpm-node-modules";
+const modulesDir = "/runner/aurotrone-pnpm-node-modules";
 const baseEnv = { PATH: "/usr/bin" };
 const PINNED_LOCALE = { LANG: "C.UTF-8", LC_ALL: "C.UTF-8" };
 const watchdogEnv = (timeout: number) => ({

@@ -231,7 +231,7 @@ async function verifyEntryOnce(entry, options, context) {
       ?.trustedPublisher;
     for (const [field, expected, label] of [
       ["provider", "github-actions", "provider"],
-      ["repository", "o/o", "repository"],
+      ["repository", "aurotrone/aurotrone", "repository"],
       ["workflowFilename", "plugin-aurohub-release.yml", "workflow"],
     ]) {
       requireExact(

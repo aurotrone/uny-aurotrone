@@ -1,5 +1,5 @@
-import { loadBundledEntryExportSync } from "o/plugin-sdk/channel-entry-contract";
-import { withTrustedEnvProxyGuardedFetchMode } from "o/plugin-sdk/fetch-runtime";
+import { loadBundledEntryExportSync } from "aurotrone/plugin-sdk/channel-entry-contract";
+import { withTrustedEnvProxyGuardedFetchMode } from "aurotrone/plugin-sdk/fetch-runtime";
 import type {
   ProviderDefaultThinkingPolicyContext,
   ProviderResolveDynamicModelContext,
@@ -8,21 +8,21 @@ import type {
   ProviderNormalizeToolSchemasContext,
   ProviderToolSchemaDiagnostic,
   ProviderWrapStreamFnContext,
-} from "o/plugin-sdk/plugin-entry";
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
-import { buildProviderReplayFamilyHooks } from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+import { buildProviderReplayFamilyHooks } from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   buildProviderToolCompatFamilyHooks,
   findUnsupportedSchemaKeywords,
   SCHEMA_MAP_KEYS,
   SCHEMA_NESTED_KEYS,
-} from "o/plugin-sdk/provider-tools";
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
+} from "aurotrone/plugin-sdk/provider-tools";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
 import {
   fetchWithSsrFGuard,
   ssrfPolicyFromHttpBaseUrlAllowedHostname,
-} from "o/plugin-sdk/ssrf-runtime";
-import { asOptionalRecord as readRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
+import { asOptionalRecord as readRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { aurorouterMediaUnderstandingProvider } from "./audio-transcription.js";
 import { normalizeAuroRouterApiBaseUrl, normalizeAuroRouterRootUrl } from "./base-url.js";
 import type { createAuroRouterConverseStream } from "./converse-stream.js";
@@ -30,7 +30,7 @@ import { buildAuroRouterDecisionProvider } from "./decision-provider.js";
 import { aurorouterEmbeddingProvider } from "./embedding-provider.js";
 import { buildAuroRouterImageGenerationProvider } from "./image-generation-provider.js";
 import { listAuroRouterImageModelCatalog } from "./image-model-catalog.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { parseAuroRouterPool, type AuroRouterPoolResult } from "./pool.js";
 import {
   buildAuroRouterProviderConfig,
@@ -276,7 +276,7 @@ export default defineSingleProviderPluginEntry({
         try {
           current();
           const { resolveApiKeyForProvider } =
-            await import("o/plugin-sdk/provider-auth-runtime");
+            await import("aurotrone/plugin-sdk/provider-auth-runtime");
           let token: string | undefined;
           try {
             token = (
@@ -395,7 +395,7 @@ export default defineSingleProviderPluginEntry({
           let discoveryApiKey = auth.discoveryApiKey;
           if (!discoveryApiKey) {
             const { isProviderAuthError, resolveApiKeyForProvider } =
-              await import("o/plugin-sdk/provider-auth-runtime");
+              await import("aurotrone/plugin-sdk/provider-auth-runtime");
             try {
               discoveryApiKey = (
                 await resolveApiKeyForProvider({
@@ -440,7 +440,7 @@ export default defineSingleProviderPluginEntry({
       preferRuntimeResolvedModel: () => true,
       prepareDynamicModel: async (ctx) => {
         const { resolveApiKeyForProvider } =
-          await import("o/plugin-sdk/provider-auth-runtime");
+          await import("aurotrone/plugin-sdk/provider-auth-runtime");
         const apiKey = (
           await resolveApiKeyForProvider({
             provider: PROVIDER_ID,
@@ -486,7 +486,7 @@ export default defineSingleProviderPluginEntry({
             throw error;
           }
           unreachableCatalogs.set(scope, undefined);
-          const { createSubsystemLogger } = await import("o/plugin-sdk/runtime-env");
+          const { createSubsystemLogger } = await import("aurotrone/plugin-sdk/runtime-env");
           createSubsystemLogger("aurorouter").warn(
             `catalog refresh failed; using the published row for ${ctx.modelId}: ${String(error)}`,
           );
@@ -504,7 +504,7 @@ export default defineSingleProviderPluginEntry({
           ...model,
           ...route,
           provider: PROVIDER_ID,
-          [Symbol.for("o.internal.endpoint-input.v1")]: {
+          [Symbol.for("aurotrone.internal.endpoint-input.v1")]: {
             ...route,
             modalities: model.input,
           },

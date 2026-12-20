@@ -1,4 +1,4 @@
-import { definePluginEntry, type OPluginApi, type VisitorGrantLifetime } from "./api.js";
+import { definePluginEntry, type AurotronePluginApi, type VisitorGrantLifetime } from "./api.js";
 import { createVisitorAccessReader } from "./src/access.js";
 import { VisitorPolicyClient } from "./src/cloudflare.js";
 import { visitorConfigSchema, visitorLimitsSchema, visitorPluginSchema } from "./src/config.js";
@@ -11,7 +11,7 @@ import { createVisitorTools } from "./src/tools.js";
 import { VisitorAccessService } from "./src/visitors.js";
 import { VisitorWelcome, WELCOME_ENSURE_METHOD } from "./src/welcome.js";
 
-function registerVisitorPlugin(api: OPluginApi): void {
+function registerVisitorPlugin(api: AurotronePluginApi): void {
   if (api.registrationMode === "cli-metadata") {
     return;
   }

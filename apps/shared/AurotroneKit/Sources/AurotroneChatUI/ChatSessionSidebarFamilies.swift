@@ -2,11 +2,11 @@ import Foundation
 
 extension ChatSessionSidebarModel {
     public static func familyTree(
-        from sessions: [OChatSessionEntry],
+        from sessions: [AurotroneChatSessionEntry],
         homeKeys: Set<String>) -> [Node]
     {
         func normalized(_ key: String) -> String {
-            OChatSessionKey.comparisonKey(key).lowercased()
+            AurotroneChatSessionKey.comparisonKey(key).lowercased()
         }
         let homes = Set(homeKeys.map(normalized))
         func isHome(_ key: String) -> Bool {
@@ -14,11 +14,11 @@ extension ChatSessionSidebarModel {
             let parts = key.split(separator: ":", omittingEmptySubsequences: false)
             return parts.count == 3 && parts[0] == "agent" && parts[2] == "main"
         }
-        func ownsPlacement(_ session: OChatSessionEntry) -> Bool {
+        func ownsPlacement(_ session: AurotroneChatSessionEntry) -> Bool {
             session.pinned == true || ChatPayloadDecoding.trimmedNonEmptyString(session.category) != nil
         }
 
-        func ownParent(_ session: OChatSessionEntry) -> String? {
+        func ownParent(_ session: AurotroneChatSessionEntry) -> String? {
             ChatPayloadDecoding.trimmedNonEmptyString(session.parentSessionKey) ??
                 ChatPayloadDecoding.trimmedNonEmptyString(session.spawnedBy)
         }
@@ -82,9 +82,9 @@ extension ChatSessionSidebarModel {
     }
 
     static func familySections(
-        _ sessions: [OChatSessionEntry],
+        _ sessions: [AurotroneChatSessionEntry],
         homeKeys: Set<String>,
-        groups: [OChatSessionGroup],
+        groups: [AurotroneChatSessionGroup],
         pinnedOrder: [String: Int]?,
         includeEmptyGroups: Bool) -> [Section]
     {
@@ -124,7 +124,7 @@ extension ChatSessionSidebarModel {
         return result
     }
 
-    static func familyActivityComesBefore(_ lhs: OChatSessionEntry, _ rhs: OChatSessionEntry) -> Bool {
+    static func familyActivityComesBefore(_ lhs: AurotroneChatSessionEntry, _ rhs: AurotroneChatSessionEntry) -> Bool {
         let left = self.activityTimestamp(for: lhs) ?? lhs.updatedAt ?? 0
         let right = self.activityTimestamp(for: rhs) ?? rhs.updatedAt ?? 0
         return left == right ? lhs.key < rhs.key : left > right

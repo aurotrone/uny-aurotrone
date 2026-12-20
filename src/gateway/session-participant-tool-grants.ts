@@ -10,7 +10,7 @@ import {
   updateSessionParticipantToolGrants,
 } from "../config/sessions/session-participant-tool-grant-owner.js";
 import { readSessionMembersInWorker } from "../config/sessions/session-sharing-store.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   GATEWAY_OWNER_ONLY_CORE_TOOLS,
   resolveOperatorScopedToolDenylist,
@@ -56,7 +56,7 @@ function grantScope(target: SessionSharingTarget) {
 }
 
 export async function hasParticipantSessionToolGrant(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   profileId: string;

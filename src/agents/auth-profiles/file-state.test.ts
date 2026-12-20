@@ -11,9 +11,9 @@ import { applyAgentDatabaseReaderRequest } from "../../infra/agent-database-read
 import * as directoryWatch from "../../infra/directory-watch-host.js";
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseByPathAsync,
-} from "../../state/o-state-db-cache.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseByPathAsync,
+} from "../../state/aurotrone-state-db-cache.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import {
   authProfileSourceExists,
@@ -37,7 +37,7 @@ vi.mock("node:worker_threads", async (importOriginal) => ({
 afterEach(async () => {
   authProfileFileChanges.onChange = publishFileChange;
   runtimeAuthProfileRowsCache.clear();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.restoreAllMocks();
   syncBuiltinESMExports();
   vi.useRealTimers();
@@ -79,8 +79,8 @@ it.skipIf(process.platform === "win32")(
         const { readAuthProfileRowsReadOnly } = await load("./sqlite-json.ts");
         const { openSqliteReadOnlyDatabase } = await load("../../infra/sqlite-snapshot-source.ts");
         const { runInDetachedAsyncContext } = await load("../../shared/detached-async-context.ts");
-        const { closeOStateDatabaseAsync } = await load("../../state/o-state-db-cache.ts");
-        const databasePath = path.join(workerData.directory, "o-agent.sqlite");
+        const { closeAurotroneStateDatabaseAsync } = await load("../../state/aurotrone-state-db-cache.ts");
+        const databasePath = path.join(workerData.directory, "aurotrone-agent.sqlite");
         const store = (key) => ({
           version: 1,
           profiles: { fixture: { type: "api_key", provider: "fixture", key } },
@@ -123,7 +123,7 @@ it.skipIf(process.platform === "win32")(
         } finally {
           if (writer.isOpen) writer.close();
           snapshots.clearRuntimeAuthProfileStoreSnapshots();
-          await closeOStateDatabaseAsync();
+          await closeAurotroneStateDatabaseAsync();
           unregister();
         }
         parentPort.postMessage("worker observations verified");
@@ -158,7 +158,7 @@ function fixture(options: { timers?: boolean; fallback?: boolean; existing?: boo
     disableWatcher();
   }
   const directory = temporary.make("auth-file-");
-  const databasePath = path.join(directory, "o-agent.sqlite");
+  const databasePath = path.join(directory, "aurotrone-agent.sqlite");
   if (options.existing) {
     fs.writeFileSync(databasePath, "synthetic database");
   }
@@ -259,8 +259,8 @@ it("publishes a first owner write to previously admitted directory aliases", asy
   const alias = path.join(root, "alias");
   fs.mkdirSync(directory);
   fs.symlinkSync(directory, alias, process.platform === "win32" ? "junction" : "dir");
-  const databasePath = path.join(directory, "o-agent.sqlite");
-  const aliasPath = path.join(alias, "o-agent.sqlite");
+  const databasePath = path.join(directory, "aurotrone-agent.sqlite");
+  const aliasPath = path.join(alias, "aurotrone-agent.sqlite");
   const before = readAuthProfileDatabaseIdentity(aliasPath);
   expect(before?.key).toMatch(/^path:/);
   fs.writeFileSync(databasePath, "created synthetic database");
@@ -419,7 +419,7 @@ it("keeps physical file authority through logical snapshot reset", async () => {
   const captured = await captureAuthProfileFileIdentityAsync(databasePath);
   clearRuntimeAuthProfileStoreSnapshots();
   expect(() => captured.assertCurrent()).not.toThrow();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect(() => captured.assertCurrent()).toThrow("database file identity changed");
 });
 
@@ -447,11 +447,11 @@ it("retires only the closed state root's auth observations", async () => {
   const alias = path.join(other.directory, "closing");
   fs.symlinkSync(closing.directory, alias, process.platform === "win32" ? "junction" : "dir");
   const retired = await captureAuthProfileFileIdentityAsync(
-    path.join(alias, "o-agent.sqlite"),
+    path.join(alias, "aurotrone-agent.sqlite"),
   );
   const sibling = await captureAuthProfileFileIdentityAsync(other.databasePath);
-  await closeOStateDatabaseByPathAsync(
-    path.join(closing.directory, "state", "o.sqlite"),
+  await closeAurotroneStateDatabaseByPathAsync(
+    path.join(closing.directory, "state", "aurotrone.sqlite"),
   );
   expect(() => sibling.assertCurrent()).not.toThrow();
   expect(() => retired.assertCurrent()).toThrow("database file identity changed");
@@ -493,7 +493,7 @@ it.each(["publish", "retire"] as const)(
         published = readDatabasePathIdentitySync(databasePath);
         noteAuthProfileFileWrite(databasePath, published);
       } else {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
     } finally {
       enteredGate.release();

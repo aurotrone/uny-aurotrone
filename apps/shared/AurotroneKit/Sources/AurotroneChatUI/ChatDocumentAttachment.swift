@@ -1,6 +1,6 @@
 #if os(iOS)
 import Foundation
-import OKit
+import AurotroneKit
 import QuickLook
 import SwiftUI
 import UniformTypeIdentifiers
@@ -28,7 +28,7 @@ struct ChatDocumentAttachment: View {
         case ready, downloading, failed, unavailable
 
         init(error: Error) {
-            if let failure = error as? OChatMediaArtifactLoader.LoadError,
+            if let failure = error as? AurotroneChatMediaArtifactLoader.LoadError,
                [.requestFailed(statusCode: 404), .requestFailed(statusCode: 410)].contains(failure)
             {
                 self = .unavailable
@@ -47,7 +47,7 @@ struct ChatDocumentAttachment: View {
     let sizeBytes: Int?
     let source: Source?
     let resolverReady: Bool
-    let load: @MainActor @Sendable (String) async throws -> OChatLoadedMedia?
+    let load: @MainActor @Sendable (String) async throws -> AurotroneChatLoadedMedia?
 
     @State private var phase = Phase.ready
     @State private var preview: ChatDownloadedFile?
@@ -64,7 +64,7 @@ struct ChatDocumentAttachment: View {
                 if self.phase == .downloading {
                     ProgressView()
                 } else {
-                    OChatPickerAttachmentMetadata.glyph(mimeType: self.mimeType, fileName: self.name)
+                    AurotroneChatPickerAttachmentMetadata.glyph(mimeType: self.mimeType, fileName: self.name)
                 }
             } detail: {
                 switch Detail(phase: self.phase, offline: self.offline) {
@@ -103,7 +103,7 @@ struct ChatDocumentAttachment: View {
                 switch source {
                 case let .remote(id):
                     guard case let .data(media) = try await self.load(id) else {
-                        throw OChatMediaArtifactLoader.LoadError.invalidResponse
+                        throw AurotroneChatMediaArtifactLoader.LoadError.invalidResponse
                     }
                     try Task.checkCancellation()
                     count = media.data.count
@@ -113,7 +113,7 @@ struct ChatDocumentAttachment: View {
                 case let .inline(encoded):
                     (file, count) = try await Task.detached(priority: .userInitiated) {
                         guard let bytes = Data(base64Encoded: encoded) else {
-                            throw OChatMediaArtifactLoader.LoadError.invalidSource
+                            throw AurotroneChatMediaArtifactLoader.LoadError.invalidSource
                         }
                         return try (ChatDownloadedFile(data: bytes, fileName: name), bytes.count)
                     }.value

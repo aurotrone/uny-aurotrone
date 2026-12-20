@@ -55,7 +55,7 @@ it("persists yield handoff context without displaying it or triggering a turn", 
   ).resolves.toEqual({});
   expect(hoisted.sendCustomMessage).toHaveBeenCalledWith(
     {
-      customType: "o.sessions_yield",
+      customType: "aurotrone.sessions_yield",
       content:
         "wait for follow-up\n\n[Context: The previous turn ended intentionally via sessions_yield while waiting for a follow-up event.]",
       display: false,

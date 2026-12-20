@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi, type Mock } from "vitest";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
-import { createOTools, createOToolsAsync } from "./o-tools.js";
-import type { OToolsOptions } from "./o-tools.types.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { createAurotroneTools, createAurotroneToolsAsync } from "./aurotrone-tools.js";
+import type { AurotroneToolsOptions } from "./aurotrone-tools.types.js";
 import { createHostSandboxFsBridge } from "./test-helpers/host-sandbox-fs-bridge.js";
 import type { AnyAgentTool } from "./tools/common.js";
 import type { MediaGenerateToolOptions } from "./tools/media-generate-background.js";
@@ -27,7 +27,7 @@ const mocks = vi.hoisted(() => {
     video: mediaFactory("video_generate"),
     textToSpeech: vi.fn<typeof import("../tts/tts.js").textToSpeech>(async () => ({
       success: true,
-      audioPath: "/tmp/o/tts-config-test.opus",
+      audioPath: "/tmp/aurotrone/tts-config-test.opus",
       provider: "microsoft",
     })),
   };
@@ -41,8 +41,8 @@ vi.mock("./tools/music-generate-tool.js", () => ({ createMusicGenerateTool: mock
 vi.mock("./tools/video-generate-tool.js", () => ({ createVideoGenerateTool: mocks.video }));
 vi.mock("../tts/tts.js", () => ({ textToSpeech: mocks.textToSpeech }));
 
-function createTools(options: OToolsOptions) {
-  return createOTools({ disableMessageTool: true, disablePluginTools: true, ...options });
+function createTools(options: AurotroneToolsOptions) {
+  return createAurotroneTools({ disableMessageTool: true, disablePluginTools: true, ...options });
 }
 function expectOptions(mock: Mock, options: object, ...rest: unknown[]) {
   expect(mock).toHaveBeenLastCalledWith(expect.objectContaining(options), ...rest);
@@ -68,7 +68,7 @@ it("passes the session agent and active account configuration into TTS", async (
   const config = {
     agents: { entries: { reader: {}, main: {} } },
     channels: { feishu: { accounts: { "feishu-main": { tts: { provider: "microsoft" } } } } },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   const tool = createTools({
     config,
     agentSessionKey: "agent:reader:feishu:chat:123",
@@ -116,7 +116,7 @@ it.each([
 ])(
   "passes a separate durable requester key for background media from %s",
   async (agentSessionKey, runSessionKey, taskSessionKey) => {
-    await createOToolsAsync({
+    await createAurotroneToolsAsync({
       disableMessageTool: true,
       disablePluginTools: true,
       authProfileStore: { version: 1, profiles: {} },

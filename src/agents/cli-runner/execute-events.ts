@@ -37,7 +37,7 @@ import { extractToolErrorMessage, prepareToolResult } from "../embedded-agent-to
 import { runAgentHarnessAfterToolCallHook } from "../harness/hook-helpers.js";
 import { applyPluginTextReplacements } from "../plugin-text-transforms.js";
 import { resolveCliToolTerminalReason } from "../run-termination.js";
-import { stripOMcpToolPrefix } from "../tool-display-call.js";
+import { stripAurotroneMcpToolPrefix } from "../tool-display-call.js";
 import { isToolResultError } from "../tool-result-error.js";
 import { cliAssistantItemId } from "./assistant-identity.js";
 import type { CliToolTracking } from "./execute-tool-tracking.js";
@@ -125,7 +125,7 @@ export function createCliEventHandlers(params: {
   ) => {
     let item = projectAgentToolActivity({
       ...data,
-      name: stripOMcpToolPrefix(data.name),
+      name: stripAurotroneMcpToolPrefix(data.name),
       args: execution ? execution.args : data.args,
     });
     if (execution?.args === undefined && execution?.requestedArgs !== undefined) {
@@ -138,7 +138,7 @@ export function createCliEventHandlers(params: {
     emitAgentEvent({
       runId: runParams.runId,
       stream: "tool",
-      data: { ...data, name: stripOMcpToolPrefix(data.name) },
+      data: { ...data, name: stripAurotroneMcpToolPrefix(data.name) },
     });
     if (data.phase !== "start") {
       emitAgentEvent(activity);
@@ -188,7 +188,7 @@ export function createCliEventHandlers(params: {
     recordToolSummary(event, false);
     recordCliTrajectoryEvent(context.trajectoryRecorder, "tool.call", {
       toolCallId: event.toolCallId,
-      name: normalizeCliToolName(stripOMcpToolPrefix(event.name)),
+      name: normalizeCliToolName(stripAurotroneMcpToolPrefix(event.name)),
       args: event.args,
     });
     signalExecutionPhase("tool_execution_started");
@@ -242,7 +242,7 @@ export function createCliEventHandlers(params: {
     if (context.trajectoryRecorder && firstTerminal) {
       recordCliTrajectoryEvent(context.trajectoryRecorder, "tool.result", {
         toolCallId: event.toolCallId,
-        name: normalizeCliToolName(stripOMcpToolPrefix(event.name)),
+        name: normalizeCliToolName(stripAurotroneMcpToolPrefix(event.name)),
         ...(loopbackOutcome
           ? {
               status: loopbackOutcome.outcome,
@@ -258,7 +258,7 @@ export function createCliEventHandlers(params: {
       ? params.toolTracking.resolveCliLoopbackCall(event.toolCallId)
       : undefined;
     const browserTab =
-      !event.isError && stripOMcpToolPrefix(event.name) === "browser"
+      !event.isError && stripAurotroneMcpToolPrefix(event.name) === "browser"
         ? loopbackCall?.browserTab
         : undefined;
     const presentation = {
@@ -282,7 +282,7 @@ export function createCliEventHandlers(params: {
     }
     if (
       normalizeCliToolName(event.name) === "read" &&
-      event.name === stripOMcpToolPrefix(event.name) &&
+      event.name === stripAurotroneMcpToolPrefix(event.name) &&
       firstTerminal &&
       !event.isError
     ) {
@@ -304,7 +304,7 @@ export function createCliEventHandlers(params: {
       firstTerminal &&
       !runParams.isolatedCompletion &&
       !loopbackOutcome &&
-      stripOMcpToolPrefix(event.name) === event.name
+      stripAurotroneMcpToolPrefix(event.name) === event.name
     ) {
       const result = readResult();
       void runAgentHarnessAfterToolCallHook({
@@ -324,7 +324,7 @@ export function createCliEventHandlers(params: {
       }).catch(() => {});
     }
     if (emitLiveEvents) {
-      const strippedName = stripOMcpToolPrefix(event.name);
+      const strippedName = stripAurotroneMcpToolPrefix(event.name);
       const resultContentSource = tracked
         ? (context.resultContentSourceByToolName?.get(strippedName) ??
           loopbackOutcome?.resultContentSource)
@@ -394,7 +394,7 @@ export function createCliEventHandlers(params: {
     } as const;
     const timeoutMs = context.managedMcpToolTimeoutMs;
     const deadlineAtMs =
-      timeoutMs !== undefined && event.name.startsWith("mcp__o__")
+      timeoutMs !== undefined && event.name.startsWith("mcp__aurotrone__")
         ? startedAt + timeoutMs
         : undefined;
     emitTrustedDiagnosticEvent(

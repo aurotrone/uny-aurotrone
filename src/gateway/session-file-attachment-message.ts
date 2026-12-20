@@ -50,7 +50,7 @@ export function sessionFileAttachmentMessage(
   if (!visible) {
     return undefined;
   }
-  const meta = asOptionalRecord(visible["__o"]);
+  const meta = asOptionalRecord(visible["__aurotrone"]);
   const content: Record<string, unknown>[] = [];
   const blocks =
     typeof visible.content === "string"
@@ -105,7 +105,7 @@ export function sessionFileAttachmentMessage(
         "input_video",
         "audio",
         "input_audio",
-        "o_pairing_qr",
+        "aurotrone_pairing_qr",
       ].includes(String(block.type))
     ) {
       continue;
@@ -118,7 +118,7 @@ export function sessionFileAttachmentMessage(
       reference(source?.url) ??
       reference(block.image_url) ??
       reference(asOptionalRecord(block.image_url)?.url);
-    if (block.type === "o_pairing_qr") {
+    if (block.type === "aurotrone_pairing_qr") {
       continue;
     }
     if (attachment && url) {
@@ -190,7 +190,7 @@ export function sessionFileAttachmentMessage(
     role: visible.role,
     timestamp: visible.timestamp,
     content,
-    __o: {
+    __aurotrone: {
       id: meta?.id,
       seq: meta?.seq,
       media,

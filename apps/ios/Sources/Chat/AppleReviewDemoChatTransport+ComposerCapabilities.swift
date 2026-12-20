@@ -1,15 +1,15 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 
 extension LocalFixtureChatTransport {
     var supportsSlashCommandCatalog: Bool {
-        ProcessInfo.processInfo.arguments.contains("--o-slash-catalog-fixture")
+        ProcessInfo.processInfo.arguments.contains("--aurotrone-slash-catalog-fixture")
     }
 
-    func listCommands(sessionKey _: String) async throws -> [OChatCommandChoice] {
+    func listCommands(sessionKey _: String) async throws -> [AurotroneChatCommandChoice] {
         let commands = ["help", "commands", "tools", "skill", "dashboard", "status", "context", "new", "reset", "stop"]
         return commands.map { name in
-            OChatCommandChoice(
+            AurotroneChatCommandChoice(
                 id: name,
                 name: name,
                 textAliases: ["/\(name)"],
@@ -18,7 +18,7 @@ extension LocalFixtureChatTransport {
                 acceptsArgs: true)
         } + (1...24).map { index in
             let name = "report-\(index)"
-            return OChatCommandChoice(
+            return AurotroneChatCommandChoice(
                 id: name,
                 name: name,
                 textAliases: ["/\(name)"],
@@ -35,15 +35,15 @@ extension LocalFixtureChatTransport {
     func loadComposerCapabilityCatalog(
         sessionKey _: String,
         agentID _: String?,
-        isLocalDraft _: Bool) async -> OChatComposerCapabilityCatalog
+        isLocalDraft _: Bool) async -> AurotroneChatComposerCapabilityCatalog
     {
         let args = ProcessInfo.processInfo.arguments
-        if args.contains("--o-add-slow-catalog") { try? await Task.sleep(for: .seconds(12)) }
-        if args.contains("--o-add-empty-catalog") {
-            return OChatComposerCapabilityCatalog(
+        if args.contains("--aurotrone-add-slow-catalog") { try? await Task.sleep(for: .seconds(12)) }
+        if args.contains("--aurotrone-add-empty-catalog") {
+            return AurotroneChatComposerCapabilityCatalog(
                 sessionSettingsAvailable: true, skillsAvailable: true, connectorsAvailable: true)
         }
-        return OChatComposerCapabilityCatalog(
+        return AurotroneChatComposerCapabilityCatalog(
             sessionSettingsAvailable: true,
             modelMutationAvailable: ScreenshotFixtureMode.modelSignInScenario != "read-only",
             effortMutationAvailable: true,
@@ -51,21 +51,21 @@ extension LocalFixtureChatTransport {
             webSearchBaseEnabled: true,
             webSearchAvailable: true,
             skills: [
-                OChatComposerSkill(
+                AurotroneChatComposerSkill(
                     key: "autoreview",
                     name: "Auto Review",
                     description: "Review a change before it lands.",
                     baseEnabled: true,
                     missingDependencies: false,
                     blocked: false),
-                OChatComposerSkill(
+                AurotroneChatComposerSkill(
                     key: "release",
                     name: "Release Aurotrone",
                     description: "Cut, check, and publish a release.",
                     baseEnabled: true,
                     missingDependencies: false,
                     blocked: false),
-                OChatComposerSkill(
+                AurotroneChatComposerSkill(
                     key: "disabled-fixture",
                     name: "Disabled Skill",
                     baseEnabled: false,
@@ -73,25 +73,25 @@ extension LocalFixtureChatTransport {
                     blocked: false),
             ],
             connectors: [
-                OChatComposerConnector(
+                AurotroneChatComposerConnector(
                     name: "GitHub",
                     baseEnabled: true,
                     tools: [
-                        OChatComposerTool(
+                        AurotroneChatComposerTool(
                             name: "search_code",
                             label: "Search code",
                             description: "Find code across the repositories you can read."),
-                        OChatComposerTool(
+                        AurotroneChatComposerTool(
                             name: "create_issue",
                             label: "Create issue",
                             description: "Open an issue with a title and a body."),
                     ],
                     status: .toolsListed),
-                OChatComposerConnector(
+                AurotroneChatComposerConnector(
                     name: "Linear",
                     baseEnabled: true,
                     tools: [
-                        OChatComposerTool(name: "search_issues", label: "Search issues"),
+                        AurotroneChatComposerTool(name: "search_issues", label: "Search issues"),
                     ],
                     status: .toolsListed),
             ],

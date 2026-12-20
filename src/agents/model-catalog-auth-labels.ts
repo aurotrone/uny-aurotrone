@@ -1,7 +1,7 @@
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { asDateTimestampMs } from "@aurotrone/normalization-core/number-coercion";
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseSecretRef } from "../config/types.secrets.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { maskApiKey } from "../security/secret-mask.js";
@@ -43,7 +43,7 @@ type ModelCatalogAuthLabel =
 export function formatModelCatalogAuthLabel(
   label: ModelCatalogAuthLabel,
   context: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     store: AuthProfileStore;
     metadataSnapshot: Pick<PluginMetadataSnapshot, "plugins">;
   },
@@ -99,7 +99,7 @@ export function formatModelCatalogAuthLabel(
 
 function captureProfileLabel(
   profileId: string,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   store: AuthProfileStore,
 ): string {
   const profile = store.profiles[profileId];
@@ -124,7 +124,7 @@ function captureProfileLabel(
 
 function captureFallbackLabel(
   provider: string,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentDir: string,
   env: NodeJS.ProcessEnv,
   workspaceDir?: string,
@@ -152,7 +152,7 @@ export type ModelCatalogAuthLabels = ReadonlyMap<
 >;
 
 type LabelCaptureParams = {
-  config: OConfig;
+  config: AurotroneConfig;
   agentDir: string;
   workspaceDir?: string;
   env: NodeJS.ProcessEnv;

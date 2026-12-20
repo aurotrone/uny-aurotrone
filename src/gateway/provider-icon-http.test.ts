@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readImageProbeFromHeader } from "../media/image-ops.js";
 import { unstubEnvsAndRestoreMocks } from "../test-utils/mock-cleanup.js";
 import { resolveProviderPresentation } from "./provider-presentation.js";
@@ -18,7 +18,7 @@ const AUTH = "Bearer test-token";
 function configuration(
   icon: NonNullable<ModelProviderConfig["icon"]>,
   provider = "workstation",
-): OConfig {
+): AurotroneConfig {
   return {
     models: {
       providers: {
@@ -32,7 +32,7 @@ function configuration(
     },
   };
 }
-function iconUrl(cfg: OConfig): string {
+function iconUrl(cfg: AurotroneConfig): string {
   const icon = resolveProviderPresentation(cfg, "workstation").providerIcon;
   if (icon?.source !== "asset") {
     throw new Error("expected scoped icon asset");

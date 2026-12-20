@@ -7,7 +7,7 @@ it.each([
   undefined,
   { version: 1 },
   { version: 1, snapshot: null },
-  { version: 1, snapshot: { oIdPrincipal: { kind: "member" } } },
+  { version: 1, snapshot: { aurotroneIdPrincipal: { kind: "member" } } },
 ])("refuses an undecodable stored authority without admitting a guest run: %j", async (source) => {
   const job: CronStoredJob = {
     ...makeCronJob({}),

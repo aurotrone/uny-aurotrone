@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { build } from "esbuild";
 import { afterEach, expect, it } from "vitest";
-import { resolveOCompileCacheDirectory } from "../../node-compile-cache.mjs";
+import { resolveAurotroneCompileCacheDirectory } from "../../node-compile-cache.mjs";
 import { collectPackageRootModules } from "../../scripts/lib/package-root-modules.mts";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { listDirectoryTreeStrict } from "./directory-walk.js";
@@ -20,7 +20,7 @@ const evalModule = (script: string, env: NodeJS.ProcessEnv = {}) =>
   run(process.execPath, ["--input-type=module", "--eval", script], { env });
 
 async function fileTree(files: Record<string, string> = {}) {
-  const root = tempDirs.make("o-cache-");
+  const root = tempDirs.make("aurotrone-cache-");
   for (const [name, contents] of Object.entries(files)) {
     const file = path.join(root, name);
     await fs.mkdir(path.dirname(file), { recursive: true });
@@ -38,7 +38,7 @@ async function cacheFixture() {
 }
 
 it("remains synchronously importable from CommonJS bundles", async () => {
-  const outfile = path.join(tempDirs.make("o-cache-commonjs-"), "cache.cjs");
+  const outfile = path.join(tempDirs.make("aurotrone-cache-commonjs-"), "cache.cjs");
   await build({
     entryPoints: [modulePath],
     outfile,
@@ -82,9 +82,9 @@ it("does not activate native bytecode caching when disabled", async () => {
   const script = `
       import { enableCompileCache, getCompileCacheDir } from "node:module";
       import { setImmediate as nextTurn } from "node:timers/promises";
-      import { scheduleOCompileCacheFlush } from ${JSON.stringify(helperUrl.href)};
+      import { scheduleAurotroneCompileCacheFlush } from ${JSON.stringify(helperUrl.href)};
       enableCompileCache(${JSON.stringify(cache)});
-      scheduleOCompileCacheFlush();
+      scheduleAurotroneCompileCacheFlush();
       await nextTurn();
       process.stdout.write(String(getCompileCacheDir()));
     `;
@@ -103,8 +103,8 @@ it("still scopes an inherited Gateway cache without a real launcher channel", as
   const root = await fileTree();
   const { stdout } = await evalModule(
     `
-    import { resolveOCompileCacheRespawnEnv } from ${JSON.stringify(helperUrl.href)};
-    const env = resolveOCompileCacheRespawnEnv({
+    import { resolveAurotroneCompileCacheRespawnEnv } from ${JSON.stringify(helperUrl.href)};
+    const env = resolveAurotroneCompileCacheRespawnEnv({
       directory: ${JSON.stringify(path.join(root, "candidate-cache"))},
       foregroundGateway: true,
     });
@@ -124,11 +124,11 @@ it("still scopes an inherited Gateway cache without a real launcher channel", as
 
 it("drops an inherited Gateway cache if the scoped Windows path is too long during Node recovery", async () => {
   const { stdout, stderr } = await evalModule(`
-    import { resolveOCompileCacheDirectory, resolveOCompileCacheRespawnEnv } from ${JSON.stringify(helperUrl.href)};
+    import { resolveAurotroneCompileCacheDirectory, resolveAurotroneCompileCacheRespawnEnv } from ${JSON.stringify(helperUrl.href)};
     Object.defineProperty(process, "platform", { value: "win32" });
     const env = { NODE_COMPILE_CACHE: process.cwd().padEnd(190, "a") };
-    const directory = resolveOCompileCacheDirectory({ installRoot: process.cwd(), env, foregroundGateway: true });
-    const next = resolveOCompileCacheRespawnEnv({ directory, env, foregroundGateway: true, replacingRuntime: true });
+    const directory = resolveAurotroneCompileCacheDirectory({ installRoot: process.cwd(), env, foregroundGateway: true });
+    const next = resolveAurotroneCompileCacheRespawnEnv({ directory, env, foregroundGateway: true, replacingRuntime: true });
     process.stdout.write(JSON.stringify(next ?? env));
   `);
   expect(stderr).toContain("Windows cache path exceeds 200 characters");
@@ -167,7 +167,7 @@ it("keeps inherited cache namespaces flat and retains recently prepared builds",
     await fs.writeFile(path.join(root, "dist", "build-info.json"), JSON.stringify({ buildId }));
     const options = { installRoot: root, env: { NODE_COMPILE_CACHE: inherited } };
     const directory = expectDefined(
-      resolveOCompileCacheDirectory(options),
+      resolveAurotroneCompileCacheDirectory(options),
       "cache directory",
     );
     expect(path.dirname(directory)).toBe(path.join(base, "aurotrone", "2026.9.6"));

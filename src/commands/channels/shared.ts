@@ -3,7 +3,7 @@ import { hasConfiguredUnavailableCredentialStatus } from "../../channels/account
 import type { ChannelId } from "../../channels/plugins/types.public.js";
 import { resolveCommandConfigWithSecrets } from "../../cli/command-config-resolution.js";
 import { getChannelsCommandSecretTargetIds } from "../../cli/command-secret-targets.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { DEFAULT_ACCOUNT_ID } from "../../routing/session-key.js";
 import type { RuntimeEnv } from "../../runtime.js";
 import { requireValidConfig } from "../config-validation.js";
@@ -17,7 +17,7 @@ export { requireValidConfigForWrite } from "../config-validation.js";
 
 export async function requireValidChannelConfig(
   runtime: RuntimeEnv,
-): Promise<OConfig | null> {
+): Promise<AurotroneConfig | null> {
   const cfg = await requireValidConfig(runtime, { skipPluginValidation: true });
   if (!cfg) {
     return null;

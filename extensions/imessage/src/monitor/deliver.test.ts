@@ -1,9 +1,9 @@
 import {
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
-} from "o/plugin-sdk/channel-inbound";
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createIMessageEchoCachingSend, deliverIMessageReply } from "./deliver.js";
 
@@ -31,8 +31,8 @@ vi.mock("../send.js", () => ({
   sendMessageIMessage: sendMessageIMessageMock,
 }));
 
-vi.mock("o/plugin-sdk/reply-chunking", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/reply-chunking")>()),
+vi.mock("aurotrone/plugin-sdk/reply-chunking", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/reply-chunking")>()),
   chunkMarkdownTextWithMode: (text: string) => chunkTextWithModeMock(text),
   resolveChunkMode: vi.fn(() => "length"),
 }));

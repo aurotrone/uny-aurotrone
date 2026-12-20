@@ -1,5 +1,5 @@
 import type { SessionActorStorageBinding } from "../config/sessions/session-actor-storage-binding.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { getAsyncWorkSignal, trackAsyncWork } from "../shared/async-work-scope.js";
@@ -7,8 +7,8 @@ import { createDeferredCore, type Deferred } from "../shared/deferred.js";
 import { monotonicDeadlineAfter, monotonicNow } from "../shared/monotonic-time.js";
 import { createPermitPool } from "../shared/permit-pool.js";
 import { readAgentDeletionJournalStatusInWorker } from "../state/agent-deletion-journal.read.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { isAbortError } from "./abort-signal.js";
 import { observeAgentRunActivity } from "./agent-run-activity.js";
 import { formatErrorMessage } from "./errors.js";
@@ -61,7 +61,7 @@ const logger = createSubsystemLogger("usage-cost-cache");
 
 type UsageCostRefreshState = {
   agentId: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   databasePath: string;
   statePath: string;
   queueKey: string;
@@ -242,7 +242,7 @@ export async function loadCostUsageSummary(params: {
   startMs?: number;
   endMs?: number;
   dayBucket?: UsageDailyBucket;
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId: string;
 }): Promise<CostUsageSummary> {
   const window = defaultCostUsageWindow(Date.now());
@@ -258,7 +258,7 @@ export async function loadCostUsageSummaryFromCache(params: {
   startMs: number;
   endMs: number;
   dayBucket?: UsageDailyBucket;
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId: string;
   requestRefresh?: boolean;
 }): Promise<CostUsageSummary> {
@@ -344,7 +344,7 @@ export async function runUsageReportAfterRefresh<
   T extends Extract<UsageCostWorkerResult, { kind: "summary" | "sessions" }>,
 >(
   prepared: PreparedUsageCostWorker,
-  params: { config?: OConfig; agentId: string; publicationDeadline?: number },
+  params: { config?: AurotroneConfig; agentId: string; publicationDeadline?: number },
   run: () => Promise<T>,
   { missing, record, handleMissing } = collectMissingTranscripts(),
 ): Promise<T> {
@@ -404,7 +404,7 @@ type SessionCostReadParams = {
     sessionId?: string;
     sessionFile: string;
   }>;
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId: string;
   startMs?: number;
   endMs?: number;
@@ -504,7 +504,7 @@ export async function loadCapturedSessionCostSummariesFromCache(
 
 export async function loadSessionUsageOverviewFromCache(params: {
   families: UsageCostWorkerSession[][];
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId: string;
   startMs: number;
   endMs: number;
@@ -567,7 +567,7 @@ export type UsageOverviewSqlLoad =
     });
 
 export async function loadUsageOverviewSqlFromCache(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId: string;
   startMs: number;
   endMs: number;
@@ -619,7 +619,7 @@ export async function loadUsageOverviewSqlFromCache(params: {
 }
 
 export async function loadUsageLatencyFromCache(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId: string;
   startMs?: number;
   endMs?: number;
@@ -656,7 +656,7 @@ function enqueueUsageCostCacheRefresh(
   }
   const databasePath =
     params.sessionActor?.path ??
-    resolveOAgentSqlitePath({
+    resolveAurotroneAgentSqlitePath({
       agentId: normalizeAgentId(params.agentId),
       path: params.databasePath,
       env: params.env,
@@ -691,7 +691,7 @@ function enqueueUsageCostCacheRefresh(
     config: params.config,
     databasePath,
     queueKey,
-    statePath: resolveOStateSqlitePath(params.env ?? process.env),
+    statePath: resolveAurotroneStateSqlitePath(params.env ?? process.env),
     env: params.env,
     sessionActor: params.sessionActor,
     fullRefreshRequested: false,

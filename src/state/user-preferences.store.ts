@@ -29,9 +29,9 @@ import {
   iterateSqliteQuerySync,
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "./o-state-db.generated.js";
-import { createOStateSchemaEnsurer } from "./o-state-feature-schema-ensure.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "./aurotrone-state-db.generated.js";
+import { createAurotroneStateSchemaEnsurer } from "./aurotrone-state-feature-schema-ensure.js";
 import { isOwnedBackgroundPreference } from "./user-background.store.js";
 import {
   assertUserPreferenceWriteNotHeld,
@@ -43,13 +43,13 @@ import type {
 } from "./user-preferences.types.js";
 import { publishUserProfileAuthorityChange } from "./user-profile-events.js";
 
-type UserPreferencesDatabase = Pick<OStateKyselyDatabase, "user_preferences">;
+type UserPreferencesDatabase = Pick<AurotroneStateKyselyDatabase, "user_preferences">;
 const personalPinPreferenceKeys: readonly string[] = [
   UI_RAIL_SHORTCUTS_PREFERENCE_KEY,
   UI_PERSONAL_SESSION_GROUPS_PREFERENCE_KEY,
 ];
 
-export const ensureUserPreferencesSchema = createOStateSchemaEnsurer({
+export const ensureUserPreferencesSchema = createAurotroneStateSchemaEnsurer({
   table: "user_preferences",
   operationLabel: "users.preferences.schema.ensure",
 });

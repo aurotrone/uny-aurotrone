@@ -24,10 +24,10 @@ import {
   normalizeWorkspaceIdentityPath,
 } from "./workspace-state-identity.js";
 
-export const LEGACY_WORKSPACE_STATE_CURRENT_FILENAME = "o-workspace-state.json";
+export const LEGACY_WORKSPACE_STATE_CURRENT_FILENAME = "aurotrone-workspace-state.json";
 export const LEGACY_WORKSPACE_ATTESTATION_DIRNAME = "workspace-attestations";
 const LEGACY_WORKSPACE_ATTESTATION_SUFFIX = ".attested";
-export const LEGACY_WORKSPACE_ATTESTATION_HEADER = "o-workspace-attestation:v1";
+export const LEGACY_WORKSPACE_ATTESTATION_HEADER = "aurotrone-workspace-attestation:v1";
 export const LEGACY_WORKSPACE_ATTESTATION_MAX_BYTES = 2048;
 export const WORKSPACE_DOCTOR_CLAIM_SUFFIX = ".doctor-importing";
 
@@ -324,7 +324,7 @@ function resetLegacyWorkspaceStateCheckForTest(): void {
 }
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("o.workspaceLegacyStateTestApi")] =
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.workspaceLegacyStateTestApi")] =
     { resetLegacyWorkspaceStateCheckForTest };
 }
 

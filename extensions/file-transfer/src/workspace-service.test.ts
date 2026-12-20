@@ -5,14 +5,14 @@ import path from "node:path";
 import {
   getAgentWorkspaceAccess as getAccess,
   prepareAgentWorkspaceAttachments as prepareAttachments,
-} from "o/plugin-sdk/agent-workspace-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { saveMediaBuffer } from "o/plugin-sdk/media-store";
+} from "aurotrone/plugin-sdk/agent-workspace-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { saveMediaBuffer } from "aurotrone/plugin-sdk/media-store";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, assert, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   createWorkspaceFixture,
@@ -576,14 +576,14 @@ describe("workspace service", () => {
       "report.bin",
     );
     expect(saved.path.startsWith(f.local + path.sep)).toBe(true);
-    const inputDirectory = `media/inbound/o-staged-${sha256(Buffer.from(saved.path))}`;
+    const inputDirectory = `media/inbound/aurotrone-staged-${sha256(Buffer.from(saved.path))}`;
     const target = remote(inputDirectory, `input-${path.basename(saved.path)}`);
     f.nodePolicy.allowReadPaths = [
       `${f.remote}/AGENTS.md`,
-      `${f.remote}/media/inbound/o-staged-*`,
-      `${f.remote}/media/inbound/o-staged-*/**`,
+      `${f.remote}/media/inbound/aurotrone-staged-*`,
+      `${f.remote}/media/inbound/aurotrone-staged-*/**`,
     ];
-    f.nodePolicy.allowWritePaths.push(`${f.remote}/media/inbound/o-staged-*/**`);
+    f.nodePolicy.allowWritePaths.push(`${f.remote}/media/inbound/aurotrone-staged-*/**`);
     return {
       bytes,
       target,

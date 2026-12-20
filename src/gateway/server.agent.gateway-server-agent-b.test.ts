@@ -68,7 +68,7 @@ function agentResponse(id: string, accepted = false) {
 beforeEach(async () => {
   vi.mocked(agentCommandMock).mockClear();
   testState.allowFrom = undefined;
-  storePath = path.join(makeTempDir(gwSessionTempDirs, "o-gw-"), "sessions.json");
+  storePath = path.join(makeTempDir(gwSessionTempDirs, "aurotrone-gw-"), "sessions.json");
   testState.sessionStorePath = storePath;
   await writeSessionStore({ entries: {} });
 });

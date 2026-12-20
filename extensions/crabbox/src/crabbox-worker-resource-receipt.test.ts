@@ -2,7 +2,7 @@ import type {
   WorkerResourceReceipt,
   WorkerRetentionOperation,
   WorkerRetentionPolicy,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { commandResult } from "./crabbox-worker-provider.test-support.js";
 import {

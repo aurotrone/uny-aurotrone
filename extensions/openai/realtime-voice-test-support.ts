@@ -4,9 +4,9 @@ import type {
   RealtimeVoiceBrowserSession,
   RealtimeVoiceProviderPlugin,
   RealtimeVoiceTool,
-} from "o/plugin-sdk/realtime-voice";
-import type { InternalRealtimeVoiceProviderApi } from "o/plugin-sdk/realtime-voice-provider";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import type { InternalRealtimeVoiceProviderApi } from "aurotrone/plugin-sdk/realtime-voice-provider";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { expect, vi, type Mock } from "vitest";
 
 type Listener = (...args: unknown[]) => void;
@@ -119,7 +119,7 @@ type OpenAIInternalRealtimeVoiceProviderApi = Required<
   Omit<InternalRealtimeVoiceProviderApi, "cancelBrowserSession">
 >;
 
-const INTERNAL_REALTIME_VOICE_PROVIDER = Symbol.for("o.internal.realtime-voice-provider.v1");
+const INTERNAL_REALTIME_VOICE_PROVIDER = Symbol.for("aurotrone.internal.realtime-voice-provider.v1");
 const OPENAI_REALTIME_REJECTED_KEY_MESSAGE =
   "OpenAI Realtime rejected the selected API key. Update or remove the active OpenAI API-key source";
 
@@ -317,14 +317,14 @@ export function createOpenAIRealtimeTestSupport<T extends FakeWebSocketLike>(dep
   function expectedResponseCreateEvent() {
     return expect.objectContaining({
       type: "response.create",
-      event_id: expect.stringMatching(/^o-response-create-/),
+      event_id: expect.stringMatching(/^aurotrone-response-create-/),
     });
   }
 
   function expectedResponseCancelEvent() {
     return expect.objectContaining({
       type: "response.cancel",
-      event_id: expect.stringMatching(/^o-response-cancel-/),
+      event_id: expect.stringMatching(/^aurotrone-response-cancel-/),
     });
   }
 

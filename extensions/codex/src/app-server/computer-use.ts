@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
 import { resolveCodexAppServerHomeDir } from "./auth-start-options.js";
 import { describeControlFailure } from "./capabilities.js";
 import type { CodexAppServerClient } from "./client.js";

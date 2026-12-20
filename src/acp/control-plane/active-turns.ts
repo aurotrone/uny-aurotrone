@@ -6,7 +6,7 @@ type AcpActiveTurnState = {
   activeTurnKeys: Map<string, { token: symbol; sessionKey: string; ownerSessionKey?: string }>;
 };
 
-const ACP_ACTIVE_TURN_STATE_KEY = Symbol.for("o.acp.activeTurns");
+const ACP_ACTIVE_TURN_STATE_KEY = Symbol.for("aurotrone.acp.activeTurns");
 
 const state = resolveGlobalSingleton<AcpActiveTurnState>(ACP_ACTIVE_TURN_STATE_KEY, () => ({
   activeTurnKeys: new Map(),

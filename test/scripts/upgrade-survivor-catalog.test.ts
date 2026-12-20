@@ -15,7 +15,7 @@ describe("inert upgrade-survivor catalog", () => {
     for (const aggregate of ["far-reaching", "reported-issues"]) {
       expect(parseUpgradeSurvivorScenarios(aggregate)).not.toContain(scenario);
     }
-    for (const baseline of ["o@latest", "o@2026.11.10", "o@2026.11.9"]) {
+    for (const baseline of ["aurotrone@latest", "aurotrone@2026.11.10", "aurotrone@2026.11.9"]) {
       expect(supportsUpgradeSurvivorScenarioAtBaseline(scenario, baseline)).toBe(true);
     }
   });
@@ -23,10 +23,10 @@ describe("inert upgrade-survivor catalog", () => {
     expect(parseUpgradeSurvivorScenarios("session-share")).toEqual(["session-share"]);
     expect(parseUpgradeSurvivorScenarios("far-reaching")).not.toContain("session-share");
     expect(parseUpgradeSurvivorScenarios("reported-issues")).not.toContain("session-share");
-    expect(supportsUpgradeSurvivorScenarioAtBaseline("session-share", "o@2026.10.7")).toBe(
+    expect(supportsUpgradeSurvivorScenarioAtBaseline("session-share", "aurotrone@2026.10.7")).toBe(
       true,
     );
-    for (const baseline of ["o@latest", "o@2026.9.7", "o@2026.10.6"]) {
+    for (const baseline of ["aurotrone@latest", "aurotrone@2026.9.7", "aurotrone@2026.10.6"]) {
       expect(supportsUpgradeSurvivorScenarioAtBaseline("session-share", baseline)).toBe(false);
     }
   });

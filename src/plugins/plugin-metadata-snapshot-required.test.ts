@@ -3,7 +3,7 @@ import { snapshotReaderSlot } from "./plugin-metadata-snapshot-readers.js";
 import {
   getCurrentPluginMetadataSnapshotRequiredRuntime,
   listKnownProviderAuthEnvVarNamesRuntime,
-  listOPluginManifestMetadataRuntime,
+  listAurotronePluginManifestMetadataRuntime,
   loadPluginMetadataSnapshotRuntime,
   resolvePluginMetadataSnapshotRequiredRuntime,
 } from "./plugin-metadata-snapshot-required.js";
@@ -18,7 +18,7 @@ const reads = {
   getCurrentPluginMetadataSnapshot: () => getCurrentPluginMetadataSnapshotRequiredRuntime({}),
   loadPluginMetadataSnapshot: () => loadPluginMetadataSnapshotRuntime({ config: {} }),
   resolvePluginMetadataSnapshot: () => resolvePluginMetadataSnapshotRequiredRuntime({ config: {} }),
-  listOPluginManifestMetadata: () => listOPluginManifestMetadataRuntime(),
+  listAurotronePluginManifestMetadata: () => listAurotronePluginManifestMetadataRuntime(),
   listKnownProviderAuthEnvVarNamesCore: () => listKnownProviderAuthEnvVarNamesRuntime(),
 };
 let previousReaders: PropertyDescriptorMap;
@@ -82,7 +82,7 @@ it.each(["registered", "native"] as const)(
     const manifests = [{ pluginDir: "/fixture", manifest: { id: "fixture" }, origin: "global" }];
     const names = ["FIXTURE_API_KEY"];
     const readers = {
-      listOPluginManifestMetadata: vi.fn(() => manifests),
+      listAurotronePluginManifestMetadata: vi.fn(() => manifests),
       listKnownProviderAuthEnvVarNamesCore: vi.fn(() => names),
     };
     if (owner === "registered") {
@@ -92,9 +92,9 @@ it.each(["registered", "native"] as const)(
     }
     const env = { AUROTRONE_HOME: "/fixture" };
     const params = { env, config: {}, includeUntrustedWorkspacePlugins: false };
-    expect(listOPluginManifestMetadataRuntime(env)).toBe(manifests);
+    expect(listAurotronePluginManifestMetadataRuntime(env)).toBe(manifests);
     expect(listKnownProviderAuthEnvVarNamesRuntime(params)).toBe(names);
-    expect(readers.listOPluginManifestMetadata).toHaveBeenCalledExactlyOnceWith(env);
+    expect(readers.listAurotronePluginManifestMetadata).toHaveBeenCalledExactlyOnceWith(env);
     expect(readers.listKnownProviderAuthEnvVarNamesCore).toHaveBeenCalledExactlyOnceWith(params);
     expect(loadNative).toHaveBeenCalledTimes(owner === "registered" ? 0 : 2);
   },

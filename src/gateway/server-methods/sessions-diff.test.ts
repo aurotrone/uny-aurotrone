@@ -13,7 +13,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveExecutablePath } from "../../infra/executable-path.js";
 import { runGitReadOperation } from "../../infra/git-read-cache.js";
 import { runGitWorkerOperation } from "../../infra/git-worker.js";
@@ -28,9 +28,9 @@ import {
 import { createDeferredCore } from "../../shared/deferred.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { withLocalWorkspaceStore } from "../worker-environments/local-workspace-store.js";
 import * as scopedReads from "./session-scoped-read.js";
 import { loadSessionDiff, sessionsDiffHandlers } from "./sessions-diff.js";
@@ -60,7 +60,7 @@ vi.mock("../../config/sessions/session-accessor.js", () => ({
 function mockSession(
   spawnedCwd: string,
   entry: Record<string, unknown> = {},
-  cfg: OConfig = {},
+  cfg: AurotroneConfig = {},
 ): void {
   hoisted.loadSessionEntry.mockReturnValue({
     agentId: "main",
@@ -73,7 +73,7 @@ function mockSession(
 
 async function requestDiff(
   params: Record<string, unknown>,
-  cfg: OConfig = {},
+  cfg: AurotroneConfig = {},
   reqParams: Record<string, unknown> = {},
   authority: Partial<
     Pick<GatewayRequestHandlerOptions, "client" | "hasCurrentClientAuthority">
@@ -139,10 +139,10 @@ describe("loadSessionDiff", () => {
     const stateRoot = tempDir(prefix);
     vi.stubEnv("AUROTRONE_STATE_DIR", stateRoot);
     try {
-      openOStateDatabase();
+      openAurotroneStateDatabase();
       await run(stateRoot);
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await drainGlobalSingletonLifecycleState("restart");
     }
   }
@@ -195,7 +195,7 @@ describe("loadSessionDiff", () => {
     setRuntimeConfigSnapshot({});
     vi.clearAllMocks();
     tempDirs = [];
-    repoRoot = tempDir("o-sessions-diff-");
+    repoRoot = tempDir("aurotrone-sessions-diff-");
     hoisted.resolveDefaultAgentId.mockReturnValue("main");
     hoisted.resolveAgentWorkspaceDir.mockReturnValue(repoRoot);
     mockSession(repoRoot);
@@ -343,7 +343,7 @@ describe("loadSessionDiff", () => {
   it("keeps metadata separate per session while polls share preparation", async () => {
     seedRepo({ "tracked.txt": "before\n" });
     write("tracked.txt", "after\n");
-    const otherRoot = tempDir("o-other-diff-");
+    const otherRoot = tempDir("aurotrone-other-diff-");
     initRepo(otherRoot);
     fs.writeFileSync(path.join(otherRoot, "other.txt"), "other session\n");
     const cfg = {};
@@ -406,7 +406,7 @@ describe("loadSessionDiff", () => {
       initFiles({ "a.txt": "one\n" });
       commitFiles("init", "a.txt");
       write("a.txt", "two\n");
-      const outside = tempDir("o-fsmonitor-");
+      const outside = tempDir("aurotrone-fsmonitor-");
       const sentinel = path.join(outside, "sentinel");
       const hook = path.join(outside, "fsmonitor.sh");
       fs.writeFileSync(hook, `#!/bin/sh\n: > "${sentinel}"\nexit 1\n`, { mode: 0o755 });
@@ -799,7 +799,7 @@ describe("loadSessionDiff", () => {
   it.each([false, true])(
     "matches a rename across a rewritten base (restored=%s)",
     async (restored) => {
-      await withReviewState("o-review-rename-", async (stateRoot) => {
+      await withReviewState("aurotrone-review-rename-", async (stateRoot) => {
         seedRepo({ "old.txt": "one\n" });
         setOriginMainToHead();
         repoGit("checkout", "-qb", "task");
@@ -1066,7 +1066,7 @@ describe("loadSessionDiff", () => {
   });
 
   it("matches a saved chained rename and both records of a file removed from the index", async () => {
-    await withReviewState("o-review-chain-", async (stateRoot) => {
+    await withReviewState("aurotrone-review-chain-", async (stateRoot) => {
       seedRepo({ "first.txt": "original source\n", "notes.txt": "earlier\n" });
       repoGit("branch", "original");
       repoGit("checkout", "-qb", "task");
@@ -1131,7 +1131,7 @@ describe("loadSessionDiff", () => {
   });
 
   it("keeps working edits when the managed inventory fills all tracked rows", async () => {
-    await withReviewState("o-review-coverage-", async (stateRoot) => {
+    await withReviewState("aurotrone-review-coverage-", async (stateRoot) => {
       seedRepo({ "z.txt": "original\n" });
       const object = repoGit("rev-parse", "HEAD:z.txt").trim();
       const entries = Array.from(
@@ -1235,7 +1235,7 @@ describe("loadSessionDiff", () => {
   });
 
   it("preserves a later removal when Git pairs its source with different destinations", async () => {
-    await withReviewState("o-review-pairing-", async (stateRoot) => {
+    await withReviewState("aurotrone-review-pairing-", async (stateRoot) => {
       const lines = (count: number) =>
         Array.from({ length: count }, (_, i) => String(i + 1).padStart(2, "0") + "\n").join("");
       seedRepo({ "a.txt": lines(9), "b.txt": lines(10) });
@@ -1315,7 +1315,7 @@ describe("loadSessionDiff", () => {
   ])(
     "keeps the new source when Git changes a saved rename (reversed=$reversed, retainFirst=$retainFirst)",
     async ({ reversed, retainFirst }) => {
-      await withReviewState("o-review-source-", async (stateRoot) => {
+      await withReviewState("aurotrone-review-source-", async (stateRoot) => {
         const original = "01\n02\n03\n04\n05\n06\n07\n08\n09\n";
         const longer = original + "10\n";
         seedRepo({ "a.txt": original, ...(reversed ? { "b.txt": longer } : {}) });
@@ -1436,7 +1436,7 @@ describe("loadSessionDiff", () => {
   it.each([false, true])(
     "keeps a removal when the refreshed base replaces the rename source (reversed=%s)",
     async (reversed) => {
-      await withReviewState("o-review-refresh-", async (stateRoot) => {
+      await withReviewState("aurotrone-review-refresh-", async (stateRoot) => {
         seedRepo({ "a.txt": "same\n" });
         setOriginMainToHead();
         repoGit("checkout", "-qb", "accepted");
@@ -1491,7 +1491,7 @@ describe("loadSessionDiff", () => {
   it.each([false, true])(
     "keeps the later source removal after a partial commit (reversed=%s)",
     async (reversed) => {
-      await withReviewState("o-review-partial-", async (stateRoot) => {
+      await withReviewState("aurotrone-review-partial-", async (stateRoot) => {
         const shorter = "01\n02\n03\n04\n05\n06\n07\n08\n09\n";
         const longer = shorter + "10\n";
         const first = { "a.txt": longer };
@@ -1550,7 +1550,7 @@ describe("loadSessionDiff", () => {
   it.each(["copies", "rewritten", "restored", "replaced", "existing destination"])(
     "keeps a later source removal across managed comparisons (%s)",
     async (history) => {
-      await withReviewState("o-review-copy-", async (stateRoot) => {
+      await withReviewState("aurotrone-review-copy-", async (stateRoot) => {
         const source = "middle.txt";
         const destination = "last.txt";
         const restored = history === "restored";
@@ -1698,11 +1698,11 @@ describe("loadSessionDiff", () => {
   it("keeps new renames visible and filters pre-session restorations to the managed base", async () => {
     isolateGitConfig();
     await drainGlobalSingletonLifecycleState("restart");
-    const stateRoot = tempDir("o-review-baseline-");
+    const stateRoot = tempDir("aurotrone-review-baseline-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateRoot);
     const worktree = { id: randomUUID(), repoRoot, branch: "task" };
     try {
-      openOStateDatabase();
+      openAurotroneStateDatabase();
       seedRepo({ "upstream.txt": "zero\n" });
       setOriginMainToHead();
       write("upstream.txt", "one\n");
@@ -1773,7 +1773,7 @@ describe("loadSessionDiff", () => {
         { path: "upstream.txt", status: "modified" },
       ]);
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await drainGlobalSingletonLifecycleState("restart");
     }
   });
@@ -1782,12 +1782,12 @@ describe("loadSessionDiff", () => {
     vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
     vi.stubEnv("GIT_CONFIG_GLOBAL", os.devNull);
     await drainGlobalSingletonLifecycleState("restart");
-    const stateRoot = tempDir("o-review-base-");
+    const stateRoot = tempDir("aurotrone-review-base-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateRoot);
     const id = randomUUID();
     const sessionKey = "agent:main:s1";
     try {
-      openOStateDatabase();
+      openAurotroneStateDatabase();
       seedRepo({ "base.txt": "base\n" }, "original base");
       repoGit("update-ref", "refs/remotes/origin/main", revision());
       repoGit("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main");
@@ -1906,7 +1906,7 @@ describe("loadSessionDiff", () => {
       await worktreeRegistry.deleteRegistryWorktree(process.env, id);
       await expect(requestDiff({ sessionKey })).rejects.toThrow(removedMessage);
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await drainGlobalSingletonLifecycleState("restart");
     }
   });
@@ -1924,14 +1924,14 @@ describe("loadSessionDiff", () => {
     repoGit("checkout", "-qb", "task");
     write("task.txt", "authored\n");
     commitFiles("task");
-    const linked = tempDir("o-linked-base-");
+    const linked = tempDir("aurotrone-linked-base-");
     repoGit("worktree", "add", "-qb", "other", linked);
     return { baseCommit, linked };
   };
 
   it("revalidates the managed base when only the workspace Git pointer changes", async () => {
     const { baseCommit, linked: workspaceRoot } = seedManagedComparison();
-    const other = tempDir("o-other-");
+    const other = tempDir("aurotrone-other-");
     repoGit("worktree", "add", "-qb", "sibling", other);
     const cwd = path.join(workspaceRoot, "app");
     fs.mkdirSync(cwd);
@@ -2032,12 +2032,12 @@ describe("loadSessionDiff", () => {
     vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
     vi.stubEnv("GIT_CONFIG_GLOBAL", os.devNull);
     await drainGlobalSingletonLifecycleState("restart");
-    const stateRoot = tempDir("o-review-base-guard-");
+    const stateRoot = tempDir("aurotrone-review-base-guard-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateRoot);
     const id = randomUUID();
     const sessionKey = "agent:main:s1";
     try {
-      openOStateDatabase();
+      openAurotroneStateDatabase();
       seedRepo({ "base.txt": "base\n" }, "original base");
       write("upstream.txt", "upstream only\n");
       commitFiles("accepted upstream");
@@ -2061,7 +2061,7 @@ describe("loadSessionDiff", () => {
               repoFingerprint: "review-fixture",
               repoRoot,
               path: path.join(stateRoot, "unrelated-review"),
-              branch: "o/unrelated-review",
+              branch: "aurotrone/unrelated-review",
               baseRef: "main",
               ownerKind: "manual",
               createdAt: 1,
@@ -2092,7 +2092,7 @@ describe("loadSessionDiff", () => {
         expect(readSpy).toHaveBeenCalledTimes(1);
       }
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await drainGlobalSingletonLifecycleState("restart");
     }
   });
@@ -2109,7 +2109,7 @@ describe("loadSessionDiff", () => {
   });
 
   it("withholds patch content for hardlinked files pointing outside the checkout", async () => {
-    const secretDir = tempDir("o-secret-");
+    const secretDir = tempDir("aurotrone-secret-");
     const secretFile = path.join(secretDir, "secret.txt");
     fs.writeFileSync(secretFile, "TOP SECRET VALUE\n");
     seedRepo({ "seed.txt": "seed\n" }, "init");
@@ -2134,11 +2134,11 @@ describe("loadSessionDiff", () => {
     const ceiling = path.join(repoRoot, "workspaces");
     const cwd = path.join(ceiling, "one");
     fs.mkdirSync(cwd, { recursive: true });
-    const alias = path.join(tempDir("o-ceiling-"), "alias");
+    const alias = path.join(tempDir("aurotrone-ceiling-"), "alias");
     fs.symlinkSync(ceiling, alias, "junction");
     mockSession(cwd);
     expect(await checkoutContext(cwd)).toMatchObject({ root: repoRoot });
-    vi.stubEnv("GIT_CEILING_DIRECTORIES", [tempDir("o-other-"), alias].join(path.delimiter));
+    vi.stubEnv("GIT_CEILING_DIRECTORIES", [tempDir("aurotrone-other-"), alias].join(path.delimiter));
     for (const summaryOnly of [false, true]) {
       expect.soft((await readDiff({ summaryOnly })).unavailableReason).toBe("not_git");
     }
@@ -2216,7 +2216,7 @@ describe("loadSessionDiff", () => {
   it("keeps Changes, baselines and pull requests on the physical linked worktree", async () => {
     seedRepo({ ".gitignore": "archive/\n", "note.txt": "initial\n" });
     repoGit("remote", "add", "origin", "https://github.com/example/project.git");
-    const root = tempDir("o-linked-");
+    const root = tempDir("aurotrone-linked-");
     repoGit("worktree", "add", "-qb", "topic", root);
     const archive = path.join(root, "archive");
     git(root, "init", "-q", "--bare", "-b", "backup", archive);
@@ -2255,7 +2255,7 @@ describe("loadSessionDiff", () => {
     append("note.txt", "working\n");
     const cwd = path.join(repoRoot, "folder");
     fs.mkdirSync(cwd);
-    const cfg: OConfig = { agents: { defaults: { sandbox: { workspaceAccess: "ro" } } } };
+    const cfg: AurotroneConfig = { agents: { defaults: { sandbox: { workspaceAccess: "ro" } } } };
     setRuntimeConfigSnapshot(cfg);
     const read = async (
       restricted: boolean,
@@ -2319,7 +2319,7 @@ describe("loadSessionDiff", () => {
     git(marker, "remote", "add", "origin", "https://github.com/example/app.git");
     git(marker, "commit", "--allow-empty", "-qm", "initial");
     if (layout === "separate") {
-      const metadata = path.join(tempDir("o-metadata-"), "app.git");
+      const metadata = path.join(tempDir("aurotrone-metadata-"), "app.git");
       fs.renameSync(path.join(root, ".git"), metadata);
       seedRepo({ "outer.txt": "parent\n" });
       vi.stubEnv("GIT_DIR", metadata);
@@ -2363,7 +2363,7 @@ describe("loadSessionDiff", () => {
       const cwd = binding === "marker" ? repoRoot : nested;
       expect(await checkoutContext(cwd)).toMatchObject({ branch: "main", repo: "resident" });
 
-      const other = tempDir("o-selected-");
+      const other = tempDir("aurotrone-selected-");
       initRepo(other);
       git(other, "checkout", "-qb", "review");
       git(other, "remote", "add", "origin", "https://github.com/example/selected.git");
@@ -2423,7 +2423,7 @@ describe("loadSessionDiff", () => {
       initRepo(repoRoot);
       repoGit("remote", "add", "origin", "https://github.com/example/project.git");
       repoGit("commit", "--allow-empty", "-qm", "initial");
-      const root = tempDir("o-ancestor-");
+      const root = tempDir("aurotrone-ancestor-");
       if (layout === "linked") {
         repoGit("worktree", "add", "-qb", "topic", root);
       } else {
@@ -2463,7 +2463,7 @@ describe("loadSessionDiff", () => {
   it("requires an explicit containing worktree when the Git directory is separate", async () => {
     seedRepo({ "note.txt": "initial\n" });
     repoGit("remote", "add", "origin", "https://github.com/example/project.git");
-    const metadata = path.join(tempDir("o-metadata-"), "repo");
+    const metadata = path.join(tempDir("aurotrone-metadata-"), "repo");
     fs.renameSync(path.join(repoRoot, ".git"), metadata);
     const cwd = path.join(repoRoot, "nested");
     fs.mkdirSync(cwd);
@@ -2704,7 +2704,7 @@ describe("loadSessionDiff", () => {
     repoGit("config", "splitIndex.maxPercentChange", "0");
     repoGit("config", "splitIndex.sharedIndexExpire", "now");
     repoGit("update-index", "--split-index");
-    const objects = path.join(tempDir("o-diff-objects-"), "objects");
+    const objects = path.join(tempDir("aurotrone-diff-objects-"), "objects");
     fs.renameSync(path.join(repoRoot, ".git", "objects"), objects);
     fs.mkdirSync(path.join(repoRoot, ".git", "objects"));
     vi.stubEnv("GIT_ALTERNATE_OBJECT_DIRECTORIES", objects);
@@ -2761,7 +2761,7 @@ describe("loadSessionDiff", () => {
       append("tracked.txt", "after\n");
       write("loose.txt", "new\n");
       write("ignored.txt", "hidden\n");
-      const linkedDirectory = tempDir("o-diff-directory-link-");
+      const linkedDirectory = tempDir("aurotrone-diff-directory-link-");
       fs.mkdirSync(path.join(linkedDirectory, ".git"));
       fs.symlinkSync(linkedDirectory, path.join(repoRoot, "directory-link"));
       await readDiff();
@@ -2782,7 +2782,7 @@ describe("loadSessionDiff", () => {
   it.skipIf(process.platform === "win32")(
     "retries Git installation probes after a timeout without restarting the worker",
     async () => {
-      const systemConfig = path.join(tempDir("o-git-config-"), "gitconfig");
+      const systemConfig = path.join(tempDir("aurotrone-git-config-"), "gitconfig");
       vi.stubEnv("GIT_CEILING_DIRECTORIES", undefined);
       vi.stubEnv("GIT_DISCOVERY_ACROSS_FILESYSTEM", undefined);
       vi.stubEnv("GIT_CONFIG_GLOBAL", os.devNull);
@@ -2827,7 +2827,7 @@ describe("loadSessionDiff", () => {
     "recovers diff and PR revisions after a Git config error and tracks new system settings",
     async () => {
       const realGit = resolveExecutablePath("git", { cwd: repoRoot, useCache: false })!;
-      const installation = tempDir("o-git-installation-");
+      const installation = tempDir("aurotrone-git-installation-");
       const config = path.join(installation, "system.config");
       const globalConfig = path.join(installation, "global.config");
       const excludes = path.join(installation, "system.ignore");

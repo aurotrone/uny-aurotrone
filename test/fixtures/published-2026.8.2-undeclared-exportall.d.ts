@@ -1,4 +1,4 @@
-// Compact excerpt of the published o@2026.8.2 agent-harness-runtime chunk
+// Compact excerpt of the published aurotrone@2026.8.2 agent-harness-runtime chunk
 // export clause that incorrectly re-exported an undeclared bundler helper (issue #136881).
 export declare const SessionDiscussionProvider: unknown;
 export declare const DispatchReplyWithDispatcher: unknown;

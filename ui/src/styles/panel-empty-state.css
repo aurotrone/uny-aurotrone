@@ -1,4 +1,4 @@
-o-panel-empty-state {
+aurotrone-panel-empty-state {
   display: flex;
   box-sizing: border-box;
   width: 100%;
@@ -65,16 +65,16 @@ o-panel-empty-state {
   }
 }
 
-o-panel-empty-state:has(> .empty-state[data-presentation]) {
+aurotrone-panel-empty-state:has(> .empty-state[data-presentation]) {
   flex-direction: column;
   overflow: auto;
 }
 
-o-panel-empty-state:has(> .empty-state[data-presentation="desktop"]) {
+aurotrone-panel-empty-state:has(> .empty-state[data-presentation="desktop"]) {
   padding: var(--space-3);
 }
 
-o-panel-empty-state .empty-state[data-presentation] {
+aurotrone-panel-empty-state .empty-state[data-presentation] {
   display: flex;
   min-height: min-content;
   flex: none;
@@ -116,11 +116,11 @@ o-panel-empty-state .empty-state[data-presentation] {
   }
 }
 
-o-panel-empty-state .empty-state[data-presentation="desktop"] {
+aurotrone-panel-empty-state .empty-state[data-presentation="desktop"] {
   padding-top: calc(4 * var(--space-7));
 }
 
-o-panel-empty-state .empty-state[data-presentation="mobile"] {
+aurotrone-panel-empty-state .empty-state[data-presentation="mobile"] {
   padding-top: calc(2 * var(--space-7));
 
   .empty-state__icon > :not([slot="action"]) {

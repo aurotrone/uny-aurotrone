@@ -7,9 +7,9 @@ import { readPluginBindingApprovalsInDatabase as readApprovals } from "../plugin
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { readConfigMachineState as readSetting } from "../state/config-machine-state.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { inspectCurrentConversationBindingRecordsInDatabase as readBindings } from "./outbound/current-conversation-bindings.kernel.js";
 import { assertNoRetiredRuntimeStateFiles } from "./state-migrations.retired-runtime-files.js";
 import { runLegacyStateMigrationSteps } from "./state-migrations.steps.js";
@@ -44,14 +44,14 @@ const imports = [
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(() => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
 let stateDir: string;
 let env: NodeJS.ProcessEnv;
 beforeEach(() => {
-  const home = tempDirs.make("o-retired-runtime-");
+  const home = tempDirs.make("aurotrone-retired-runtime-");
   stateDir = path.join(home, ".aurotrone");
   env = { ...process.env, HOME: home, AUROTRONE_HOME: home, AUROTRONE_STATE_DIR: stateDir };
 });
@@ -118,7 +118,7 @@ it("preserves meaningful settings and bindings while archiving every retired sou
   expect(readSetting("voicewake.routing", { env })).toMatchObject({
     defaultTarget: { agentId: "work" },
   });
-  const { db } = openOStateDatabase({ env });
+  const { db } = openAurotroneStateDatabase({ env });
   expect(readBindings(db, [conversation])[0]).toMatchObject({
     targetSessionKey: "agent:main:test",
     boundAt: 100,
@@ -211,7 +211,7 @@ it.each(imports)(
     expect(result.warnings.join("\n")).toContain("must be valid UTF-8");
     expect(result.changes).not.toContainEqual(expect.stringContaining(`Migrated ${relative}`));
     expect(
-      openOStateDatabase({ env }).db.prepare(countImportedRowsSql(table)).get(),
+      openAurotroneStateDatabase({ env }).db.prepare(countImportedRowsSql(table)).get(),
     ).toMatchObject({ count: 0 });
     expectArchived(source);
     expectArchived(valid);
@@ -223,7 +223,7 @@ it.each(imports)(
   "retains %s after SQLite rejection and retries the import",
   async (relative, value, table) => {
     const source = write(relative, value);
-    const { db } = openOStateDatabase({ env });
+    const { db } = openAurotroneStateDatabase({ env });
     db.exec(
       `CREATE TRIGGER reject_legacy_import BEFORE INSERT ON ${table} BEGIN SELECT RAISE(ABORT, 'synthetic runtime import failure'); END`,
     );

@@ -15,7 +15,7 @@ const LINUX_NATIVE_CONNECT_PARAMS = {
 } as ConnectParams;
 
 describe("linux native-app handshake admission", () => {
-  it("auto-approves local o-linux pairing and keeps remote pairing explicit", () => {
+  it("auto-approves local aurotrone-linux pairing and keeps remote pairing explicit", () => {
     expect(isNativeAppUiClient(LINUX_NATIVE_CONNECT_PARAMS.client)).toBe(true);
     const locality = resolvePairingLocality({
       connectParams: LINUX_NATIVE_CONNECT_PARAMS,

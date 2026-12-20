@@ -1,7 +1,7 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.SessionDiffFile
-import ai.o.app.chat.parseSessionDiffPatch
+import ai.aurotrone.app.chat.SessionDiffFile
+import ai.aurotrone.app.chat.parseSessionDiffPatch
 import org.commonmark.node.FencedCodeBlock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

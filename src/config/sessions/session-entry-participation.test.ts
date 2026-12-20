@@ -1,8 +1,8 @@
 import { expect } from "vitest";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
 import { projectSessionSharingEntry } from "./session-accessor.sqlite-entry-cache.types.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { resetSessionEntryLifecycle } from "./session-accessor.sqlite-lifecycle.js";
@@ -69,8 +69,8 @@ test("retains delegated source bindings through stale replacements, reset, and c
       delegatedOperatorSource,
     });
   }
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   const reopened = (await store.entry())!;
   expect(reopened).toMatchObject({
     sessionId: "rotated",

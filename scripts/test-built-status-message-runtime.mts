@@ -57,7 +57,7 @@ function listFindBuiltStatusMessageRuntimeFiles(distDir: string) {
 }
 
 async function main() {
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "o-status-runtime-smoke-"));
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-status-runtime-smoke-"));
   Object.assign(process.env, createBuildSmokeEnv(tempRoot));
   try {
     const { packageRoot } = parsePackageRootArg(

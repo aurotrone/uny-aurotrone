@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getPluginToolMeta } from "../../plugins/tool-metadata.js";
 import { isExactToolGrant, type ToolGrant } from "../../shared/tool-grant.js";
 import { materializeRequesterScopedMcpToolsForHarnessRunCore } from "../agent-bundle-mcp-harness.js";
@@ -34,7 +34,7 @@ export type CliLoopbackBundleMcp = {
 export async function prepareCliLoopbackBundleMcp(params: {
   run: RunCliAgentParams;
   storeAdmission?: object;
-  config: OConfig;
+  config: AurotroneConfig;
   workspaceDir: string;
   agentId: string;
   agentDir: string;
@@ -68,7 +68,7 @@ export async function prepareCliLoopbackBundleMcp(params: {
   if (Object.keys(resolved.loaded.mcpServers).length === 0) {
     return undefined;
   }
-  const toolsAllow = params.runtimeToolsAllow ?? run.cliToolAvailability?.Aurotrone;
+  const toolsAllow = params.runtimeToolsAllow ?? run.cliToolAvailability?.openAuro;
   const enabled = shouldCreateBundleMcpRuntimeForGrant({
     toolsEnabled: true,
     disableTools: run.disableTools,

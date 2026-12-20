@@ -6,9 +6,9 @@ import {
   type ComputerUseCapabilityDescriptor,
 } from "./computer-use-contract.js";
 import type {
-  OPluginNodeHostCommand,
-  OPluginNodeHostCommandAvailabilityContext,
-  OPluginNodeHostCommandContext,
+  AurotronePluginNodeHostCommand,
+  AurotronePluginNodeHostCommandAvailabilityContext,
+  AurotronePluginNodeHostCommandContext,
 } from "./types.node-host.js";
 
 type ComputerUseExecution = {
@@ -22,8 +22,8 @@ export type ComputerUseProvider = {
   label: string;
   capabilities(): ComputerUseCapabilityDescriptor;
   isAvailable(): boolean;
-  prepare?: (context: OPluginNodeHostCommandAvailabilityContext) => Promise<void> | void;
-  watchAvailability?: OPluginNodeHostCommand["watchAvailability"];
+  prepare?: (context: AurotronePluginNodeHostCommandAvailabilityContext) => Promise<void> | void;
+  watchAvailability?: AurotronePluginNodeHostCommand["watchAvailability"];
   openExecution(context: {
     executionId: string;
     sessionKey?: string;
@@ -31,7 +31,7 @@ export type ComputerUseProvider = {
 };
 
 type ComputerUseRegistrationApi = {
-  registerNodeHostCommand(command: OPluginNodeHostCommand): void;
+  registerNodeHostCommand(command: AurotronePluginNodeHostCommand): void;
 };
 
 export function registerComputerUseProvider(
@@ -65,7 +65,7 @@ export function registerComputerUseProvider(
   };
   const getExecution = async (
     executionId: string,
-    context?: OPluginNodeHostCommandContext,
+    context?: AurotronePluginNodeHostCommandContext,
   ) => {
     for (let barrier = closingPromise; barrier !== undefined; barrier = closingPromise) {
       await barrier;

@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { NODE_PAIRING_SETUP_BOOTSTRAP_PROFILE } from "../shared/device-bootstrap-profile.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import * as bootstrap from "./device-bootstrap.js";
 import {
   loadDeviceBootstrapTokenRecords,
@@ -19,7 +19,7 @@ import type { PairedDevice } from "./device-pairing.types.js";
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.useRealTimers();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -38,7 +38,7 @@ it.each(["replaced identity", "retired authority", "expired credential"] as cons
     if (expired) {
       vi.useFakeTimers({ now: new Date("2026-03-14T12:00:00Z") });
     }
-    const baseDir = tempDirs.make("o-device-bootstrap-worker-");
+    const baseDir = tempDirs.make("aurotrone-device-bootstrap-worker-");
     const issued = await bootstrap.issueDevicePairSetupBootstrapToken({
       baseDir,
       profile: NODE_PAIRING_SETUP_BOOTSTRAP_PROFILE,
@@ -110,7 +110,7 @@ it.each([
   "removing a paired device",
   "removing the final role",
 ] as const)("%s revokes only bootstrap tokens bound to its exact identity", async (mutation) => {
-  const baseDir = tempDirs.make("o-device-bootstrap-reject-");
+  const baseDir = tempDirs.make("aurotrone-device-bootstrap-reject-");
   const issued = await bootstrap.issueDeviceBootstrapToken({ baseDir });
   const device = {
     deviceId: "bootstrap-reject-device",

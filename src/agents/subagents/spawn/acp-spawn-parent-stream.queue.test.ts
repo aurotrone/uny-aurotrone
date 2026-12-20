@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../../config/config.js";
 import { emitAgentEvent } from "../../../infra/agent-events.js";
 import { peekSystemEventEntries, resetSystemEventsForTest } from "../../../infra/system-events.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { startAcpSpawnParentStreamRelay } from "./acp-spawn-parent-stream.js";
 
 // mock-isolation: Hold the parent turn busy so relay occurrences stay queued in the real wake pool.
@@ -19,7 +19,7 @@ afterEach(() => {
 it("keeps one pending progress relay so a busy parent still receives the child's completion", async () => {
   const sessionKey = "agent:main:main";
   resetSystemEventsForTest();
-  await withOTestState(
+  await withAurotroneTestState(
     { layout: "state-only", prefix: "acp-relay-queue-" },
     async (state) => {
       setRuntimeConfigSnapshot({

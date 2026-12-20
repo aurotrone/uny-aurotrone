@@ -8,12 +8,12 @@ import * as kyselySync from "../../infra/kysely-sync.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { revokeSqliteDatabaseAdmissionsForPath } from "../../infra/sqlite-database-admission.js";
 import { isSecretValueRegisteredForRedaction as isRegistered } from "../../logging/secret-redaction-registry.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
-import * as stateDb from "../../state/o-state-db.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import * as stateDb from "../../state/aurotrone-state-db.js";
 import {
-  closeOStateDatabaseAsync as closeDatabase,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync as closeDatabase,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { looksLikeSecretSentinel, resolveSecretSentinel } from "../sentinel.js";
 import { writeSecretStoreEntryForConfigRefInDatabase as writeConfigRef } from "./secret-store-config-ref.kernel.js";
 import {
@@ -123,7 +123,7 @@ function invalidGitHubNames(prefix: string) {
 }
 
 function rawWriter(now: number) {
-  const insert = openOStateDatabase(database).db.prepare(`
+  const insert = openAurotroneStateDatabase(database).db.prepare(`
     INSERT INTO secret_store_entries
       (scope_kind, scope_id, name, kind, value, allowed_hosts,
        created_at_ms, updated_at_ms, deleted_at_ms)
@@ -154,15 +154,15 @@ function rawWriter(now: number) {
 }
 
 function createDatabaseOptions() {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-secret-store-")));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-secret-store-")));
   roots.push(root);
   fs.mkdirSync(path.join(root, "state"));
   vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  return { path: path.join(root, "state", "o.sqlite") };
+  return { path: path.join(root, "state", "aurotrone.sqlite") };
 }
 
 function countStoredRows(name: string): number {
-  const row = openOStateDatabase(database)
+  const row = openAurotroneStateDatabase(database)
     .db.prepare("SELECT COUNT(*) AS count FROM secret_store_entries WHERE name = ?")
     .get(name) as { count: number };
   return row.count;
@@ -205,11 +205,11 @@ describe("secret store", () => {
     const name = githubName("setup", "5");
     await write(name, "handoff");
     vi.setSystemTime(createdAtMs + 10 * 60_000 + 1);
-    const runTransaction = stateDb.runOStateWriteTransaction;
+    const runTransaction = stateDb.runAurotroneStateWriteTransaction;
     const acquire = vi
-      .spyOn(stateDb, "runOStateWriteTransaction")
+      .spyOn(stateDb, "runAurotroneStateWriteTransaction")
       .mockImplementationOnce((operation, options, transactionOptions) => {
-        openOStateDatabase(database)
+        openAurotroneStateDatabase(database)
           .db.prepare("UPDATE secret_store_entries SET created_at_ms = ? WHERE name = ?")
           .run(Date.now(), name);
         return runTransaction(operation, options, transactionOptions);
@@ -443,7 +443,7 @@ describe("secret store", () => {
         `PRAGMA encoding = '${encoding}'; CREATE TABLE fixture_encoding (value TEXT); DROP TABLE fixture_encoding;`,
       );
       initial.close();
-      const { db } = openOStateDatabase(database);
+      const { db } = openAurotroneStateDatabase(database);
       expect(db.prepare("PRAGMA encoding").get()).toEqual({ encoding });
       const now = Date.parse("2026-02-01T00:00:00.000Z");
       const minute = 60_000;
@@ -575,7 +575,7 @@ describe("secret store", () => {
   });
 
   it("treats a missing lazy table as empty and preserves the current schema version", async () => {
-    openOStateDatabase(database);
+    openAurotroneStateDatabase(database);
     await closeDatabase();
     const { DatabaseSync } = requireNodeSqlite();
     const before = new DatabaseSync(database.path);
@@ -598,7 +598,7 @@ describe("secret store", () => {
 
     await write("CREATED_SECRET", "created-after-lazy-ensure", { updatedBy: null });
     expect(() =>
-      openOStateDatabase(database)
+      openAurotroneStateDatabase(database)
         .db.prepare(
           "INSERT INTO secret_store_entries (scope_kind, scope_id, name, value, kind, created_at_ms, updated_at_ms) VALUES ('team', '', 'CREATED_SECRET', 'duplicate', 'secret', 1, 1)",
         )

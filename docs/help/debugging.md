@@ -17,12 +17,12 @@ Debugging helpers for streaming output, gateway iteration, and startup profiling
 pnpm gateway:watch
 ```
 
-By default this starts or restarts a tmux session named `o-gateway-watch-<profile>`, for example `o-gateway-watch-main`. The session name gets a port suffix such as `o-gateway-watch-dev-19001` only when `AUROTRONE_GATEWAY_PORT` differs from the default port `18789`. It auto-attaches from interactive terminals. Non-interactive shells, CI, and agent exec calls stay detached and print attach instructions instead:
+By default this starts or restarts a tmux session named `aurotrone-gateway-watch-<profile>`, for example `aurotrone-gateway-watch-main`. The session name gets a port suffix such as `aurotrone-gateway-watch-dev-19001` only when `AUROTRONE_GATEWAY_PORT` differs from the default port `18789`. It auto-attaches from interactive terminals. Non-interactive shells, CI, and agent exec calls stay detached and print attach instructions instead:
 
 ```bash
-tmux attach -t o-gateway-watch-main
+tmux attach -t aurotrone-gateway-watch-main
 # Read recent output without attaching
-tmux capture-pane -ep -t o-gateway-watch-main -S -200
+tmux capture-pane -ep -t aurotrone-gateway-watch-main -S -200
 ```
 
 The pane uses tmux `remain-on-exit`, so startup failures stay available for attach or capture instead of deleting the session. Re-running `pnpm gateway:watch` respawns that pane.
@@ -63,10 +63,10 @@ Profile watched Gateway CPU time when debugging startup/runtime hotspots:
 pnpm gateway:watch --benchmark
 ```
 
-The watch wrapper consumes `--benchmark` before invoking the Gateway and writes V8 `.cpuprofile` files for the Gateway and workers that inherit profiling flags under `.artifacts/gateway-watch-profiles/o-gateway/`. Stop or restart the watched gateway to flush the current profile, then open it with Chrome DevTools or Speedscope:
+The watch wrapper consumes `--benchmark` before invoking the Gateway and writes V8 `.cpuprofile` files for the Gateway and workers that inherit profiling flags under `.artifacts/gateway-watch-profiles/aurotrone-gateway/`. Stop or restart the watched gateway to flush the current profile, then open it with Chrome DevTools or Speedscope:
 
 ```bash
-npx speedscope .artifacts/gateway-watch-profiles/o-gateway/*.cpuprofile
+npx speedscope .artifacts/gateway-watch-profiles/aurotrone-gateway/*.cpuprofile
 ```
 
 - `--benchmark-dir <path>`: write profiles somewhere else.
@@ -94,7 +94,7 @@ cleanup retains a signal outcome instead of reporting an acknowledged stop.
 
 The managed tmux pane defaults to colored Gateway logs. Set `FORCE_COLOR=0` when starting `pnpm gateway:watch` to disable ANSI output.
 
-The watcher restarts on build-relevant files under `src/`, extension source files, extension `package.json` and `o.plugin.json` metadata, `tsconfig.json`, `package.json`, and `tsdown.config.ts`. Extension metadata changes restart the gateway without forcing a rebuild. Source and config changes still rebuild `dist` first.
+The watcher restarts on build-relevant files under `src/`, extension source files, extension `package.json` and `aurotrone.plugin.json` metadata, `tsconfig.json`, `package.json`, and `tsdown.config.ts`. Extension metadata changes restart the gateway without forcing a rebuild. Source and config changes still rebuild `dist` first.
 
 Add gateway CLI flags after `gateway:watch` and they pass through on each restart. Re-running the same watch command respawns the named tmux pane. The raw watcher keeps a single-watcher lock so duplicate watcher parents are replaced instead of piling up.
 
@@ -224,9 +224,9 @@ For one-off profiling through the normal source runner, set `AUROTRONE_RUN_NODE_
 AUROTRONE_RUN_NODE_CPU_PROF_DIR=.artifacts/cli-cpu pnpm aurotrone status
 ```
 
-The source runner adds Node CPU profile flags and writes profiles under a command-specific subdirectory, such as `.artifacts/cli-cpu/o-status/`. Node names each `.cpuprofile` with its process ID and thread ID, so normal CLI respawns keep separate profiles. Workers that inherit the profiling flags also get distinct filenames. Profiles flush when their process or worker exits. Use this before adding temporary instrumentation to command code.
+The source runner adds Node CPU profile flags and writes profiles under a command-specific subdirectory, such as `.artifacts/cli-cpu/aurotrone-status/`. Node names each `.cpuprofile` with its process ID and thread ID, so normal CLI respawns keep separate profiles. Workers that inherit the profiling flags also get distinct filenames. Profiles flush when their process or worker exits. Use this before adding temporary instrumentation to command code.
 
-`AUROTRONE_RUN_NODE_CPU_PROF_MAX_FILES` keeps best-effort, per-command rotation before each launch. One launch can produce multiple profiles, so the limit can be exceeded until the next launch. Older flat `o-*.cpuprofile` files remain untouched.
+`AUROTRONE_RUN_NODE_CPU_PROF_MAX_FILES` keeps best-effort, per-command rotation before each launch. One launch can produce multiple profiles, so the limit can be exceeded until the next launch. Older flat `aurotrone-*.cpuprofile` files remain untouched.
 
 Some startup stalls look like synchronous filesystem or module-loader work. For those stalls, add Node's sync I/O trace flag through the source runner:
 
@@ -308,7 +308,7 @@ Set breakpoints in `src/` TypeScript files. The debugger maps them to compiled J
 - **Rebuild and Debug Gateway** deletes `/dist` and runs a full `pnpm build` with source maps on every launch.
 - **Debug Gateway** can start/stop without affecting `/dist`, but you manage the build cycle in a separate terminal.
 - Edit `launch.json` `args` to debug other CLI subcommands.
-- You can use the built CLI for other tasks. One example is `dashboard --no-open`, if your debug session spawns a new auth token. Run it from another terminal with `node ./o.mjs`, or with an alias like `alias o-build="node $(pwd)/o.mjs"`.
+- You can use the built CLI for other tasks. One example is `dashboard --no-open`, if your debug session spawns a new auth token. Run it from another terminal with `node ./aurotrone.mjs`, or with an alias like `alias aurotrone-build="node $(pwd)/aurotrone.mjs"`.
 
 ## Runtime debug overrides
 

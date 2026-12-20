@@ -29,14 +29,14 @@ const rows = ["main", "writer"].flatMap((agentId) =>
 );
 
 async function switchAgent(page: Page, agentId: string): Promise<void> {
-  const sidebar = page.locator("o-app-sidebar");
+  const sidebar = page.locator("aurotrone-app-sidebar");
   await sidebar.getByRole("button", { name: /Switch agent/ }).click();
   await sidebar.locator(`[data-value="agent:${agentId}"]`).click();
 }
 
 function projectRow(page: Page, agentId: string) {
   return page
-    .locator(`o-app-sidebar [data-session-key="agent:${agentId}:dashboard:item-1"]`)
+    .locator(`aurotrone-app-sidebar [data-session-key="agent:${agentId}:dashboard:item-1"]`)
     .first();
 }
 
@@ -77,7 +77,7 @@ suite.define(() => {
           })
           .toBe(true);
 
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         await sidebar.getByRole("button", { name: "Pages", exact: true }).click();
         await sidebar
           .locator(".sidebar-pages-menu")

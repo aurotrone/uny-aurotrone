@@ -3,7 +3,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { SessionTranscriptHydrationChunk } from "../../config/sessions/session-transcript-hydration.types.js";
 import { streamSessionTranscriptHydration } from "../../config/sessions/session-transcript-hydration.worker.js";
 import { runWithSessionTranscriptReadFence } from "../../config/sessions/session-transcript-read-fence.js";
-import * as readonlyStore from "../../state/o-agent-db-readonly.js";
+import * as readonlyStore from "../../state/aurotrone-agent-db-readonly.js";
 import { installDatabaseProcessRole } from "../database-engine/admission-scope.js";
 import { PostgresSyncConnection } from "./connection.js";
 import { usePostgresTestHarness } from "./postgres.test-support.js";
@@ -50,7 +50,7 @@ describe.skipIf(!connection)("PostgreSQL transcript hydration", () => {
     const queries = vi.spyOn(reader, "query");
     const pathname = `/synthetic/${schema}/anchor.sqlite`;
     const closedTransactions: boolean[] = [];
-    vi.spyOn(readonlyStore, "openOAgentDatabaseReadOnly").mockReturnValue({
+    vi.spyOn(readonlyStore, "openAurotroneAgentDatabaseReadOnly").mockReturnValue({
       found: true,
       database: {
         agentId: "main",

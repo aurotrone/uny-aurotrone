@@ -15,7 +15,7 @@ import type {
   SessionActorOperations,
 } from "../../src/config/sessions/session-actor-contract.js";
 import type { SqliteWorkerCommand } from "../../src/infra/sqlite-worker-contract.js";
-import type { AgentWorkerOperationContext } from "../../src/state/o-agent-operation-context.js";
+import type { AgentWorkerOperationContext } from "../../src/state/aurotrone-agent-operation-context.js";
 
 const { values } = parseArgs({
   options: {
@@ -69,11 +69,11 @@ registerHooks({
   },
 });
 const { isRecord } = await import("../../packages/normalization-core/src/record-coerce.ts");
-const { openOAgentDatabase, closeOAgentDatabasesAsync } =
-  await import("../../src/state/o-agent-db.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
-const { readOAgentDatabaseIdentity } =
-  await import("../../src/state/o-agent-db-identity.js");
+const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
+  await import("../../src/state/aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
+const { readAurotroneAgentDatabaseIdentity } =
+  await import("../../src/state/aurotrone-agent-db-identity.js");
 const { runSqliteImmediateTransactionSync } = await import("../../src/infra/sqlite-transaction.js");
 const { createSqliteWorkerOperationAdmission, withSqliteWorkerOperationAdmission } =
   await import("../../src/infra/sqlite-worker-operation-admission.js");
@@ -91,8 +91,8 @@ const { getSessionKysely } =
 const { executeSqliteQuerySync } = await import("../../src/infra/kysely-sync.js");
 const { drainGlobalSingletonLifecycleState } = await import("../../src/shared/global-singleton.js");
 
-const database = openOAgentDatabase({ agentId: "main", env: process.env });
-const identity = readOAgentDatabaseIdentity(database);
+const database = openAurotroneAgentDatabase({ agentId: "main", env: process.env });
+const identity = readAurotroneAgentDatabaseIdentity(database);
 const physical = {
   kind: "file" as const,
   physicalIdentity: identity.identity,
@@ -445,7 +445,7 @@ try {
   port1.close();
   port2.close();
   inspector.disconnect();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   await drainGlobalSingletonLifecycleState();
 }

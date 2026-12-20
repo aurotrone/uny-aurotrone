@@ -1,6 +1,6 @@
 import CoreGraphics
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -40,8 +40,8 @@ struct ComputerActionServiceTests {
         private(set) var maximumActiveActionCount = 0
 
         func perform(
-            _ params: OComputerActParams,
-            lifecycleGeneration: UInt64) async throws -> OComputerActResult
+            _ params: AurotroneComputerActParams,
+            lifecycleGeneration: UInt64) async throws -> AurotroneComputerActResult
         {
             _ = lifecycleGeneration
             let actionID = Int(params.x ?? -1)
@@ -57,7 +57,7 @@ struct ComputerActionServiceTests {
                 await self.releaseFirst.wait()
             }
             try Task.checkCancellation()
-            return OComputerActResult(ok: true)
+            return AurotroneComputerActResult(ok: true)
         }
     }
 
@@ -103,7 +103,7 @@ struct ComputerActionServiceTests {
 
     @MainActor
     private final class ActionTaskBox {
-        var task: Task<OComputerActResult, Error>?
+        var task: Task<AurotroneComputerActResult, Error>?
     }
 
     private func isLifecycleChanged(_ error: Error?) -> Bool {
@@ -114,7 +114,7 @@ struct ComputerActionServiceTests {
         return false
     }
 
-    private func unsupportedAction(_ error: Error?) -> OComputerAction? {
+    private func unsupportedAction(_ error: Error?) -> AurotroneComputerAction? {
         guard let error = error as? ComputerActionService.ComputerActionError else { return nil }
         if case let .unsupportedAction(action) = error {
             return action
@@ -179,7 +179,7 @@ struct ComputerActionServiceTests {
 
     @Test func `coordinate input requires the current display frame identity`() throws {
         let currentFrameId = "display-frame:v1:current"
-        let missing = OComputerActParams(
+        let missing = AurotroneComputerActParams(
             action: .leftClick,
             x: 1,
             y: 2,
@@ -191,7 +191,7 @@ struct ComputerActionServiceTests {
             Issue.record("expected missingDisplayFrameId")
         }
 
-        let stale = OComputerActParams(
+        let stale = AurotroneComputerActParams(
             action: .leftClick,
             displayFrameId: "display-frame:v1:stale",
             x: 1,
@@ -204,7 +204,7 @@ struct ComputerActionServiceTests {
             Issue.record("expected displayFrameChanged")
         }
 
-        let current = OComputerActParams(
+        let current = AurotroneComputerActParams(
             action: .leftClick,
             displayFrameId: currentFrameId,
             x: 1,
@@ -212,7 +212,7 @@ struct ComputerActionServiceTests {
             refWidth: 1280)
         try ComputerScreenActionExecutor.validateDisplayFrame(current, currentFrameId: currentFrameId)
 
-        let missingScale = OComputerActParams(
+        let missingScale = AurotroneComputerActParams(
             action: .leftClick,
             displayFrameId: currentFrameId,
             x: 1,
@@ -226,24 +226,24 @@ struct ComputerActionServiceTests {
             Issue.record("expected invalidReferenceWidth")
         }
 
-        let display = OComputerDisplayGeometry(
+        let display = AurotroneComputerDisplayGeometry(
             originX: 0,
             originY: 0,
             widthPoints: 1280,
             heightPoints: 800)
-        let screenshotFrameId = OComputerInputGeometry.displayFrameId(
+        let screenshotFrameId = AurotroneComputerInputGeometry.displayFrameId(
             displayID: 1,
             sourceWidth: 2560,
             sourceHeight: 1600,
             referenceWidth: 1280,
             display: display)
-        let mismatchedScaleFrameId = OComputerInputGeometry.displayFrameId(
+        let mismatchedScaleFrameId = AurotroneComputerInputGeometry.displayFrameId(
             displayID: 1,
             sourceWidth: 2560,
             sourceHeight: 1600,
             referenceWidth: 640,
             display: display)
-        let mismatchedScale = OComputerActParams(
+        let mismatchedScale = AurotroneComputerActParams(
             action: .leftClick,
             displayFrameId: screenshotFrameId,
             x: 1,
@@ -259,12 +259,12 @@ struct ComputerActionServiceTests {
         }
 
         // Cursor-relative/keyboard actions do not consume screenshot coordinates.
-        let keyboard = OComputerActParams(action: .type, text: "hello")
+        let keyboard = AurotroneComputerActParams(action: .type, text: "hello")
         try ComputerScreenActionExecutor.validateDisplayFrame(keyboard, currentFrameId: currentFrameId)
     }
 
     @Test func `cursor-relative input stays inside the selected display`() throws {
-        let display = OComputerDisplayGeometry(
+        let display = AurotroneComputerDisplayGeometry(
             originX: 100,
             originY: -50,
             widthPoints: 800,
@@ -415,12 +415,12 @@ struct ComputerActionServiceTests {
         try screen.pressLeftButton(at: .zero, flags: [], inputScopeId: owner)
         let typing = Task { @MainActor in
             try await queue.perform(
-                OComputerActParams(action: .type, text: "AB"),
+                AurotroneComputerActParams(action: .type, text: "AB"),
                 lifecycleGeneration: 0,
                 inputScopeId: other)
             { _, generation in
                 try await screen.typeText("AB") { try queue.checkExecutionAllowed(lifecycleGeneration: generation) }
-                return OComputerActResult(ok: true)
+                return AurotroneComputerActResult(ok: true)
             }
         }
         await started.wait()
@@ -462,7 +462,7 @@ struct ComputerActionServiceTests {
         })
         let first = Task { @MainActor in
             try await queue.perform(
-                OComputerActParams(action: .type, x: 1),
+                AurotroneComputerActParams(action: .type, x: 1),
                 lifecycleGeneration: 0,
                 inputScopeId: owner,
                 operation: probe.perform)
@@ -470,14 +470,14 @@ struct ComputerActionServiceTests {
         await probe.firstStarted.wait()
         let other = Task { @MainActor in
             try await queue.perform(
-                OComputerActParams(action: .type, x: 2),
+                AurotroneComputerActParams(action: .type, x: 2),
                 lifecycleGeneration: 0,
                 inputScopeId: sibling,
                 operation: probe.perform)
         }
         let queuedOwner = Task { @MainActor in
             try await queue.perform(
-                OComputerActParams(action: .type, x: 3),
+                AurotroneComputerActParams(action: .type, x: 3),
                 lifecycleGeneration: 0,
                 inputScopeId: owner,
                 operation: probe.perform)
@@ -555,8 +555,8 @@ struct ComputerActionServiceTests {
     @Test func `computer actions execute in FIFO order without overlap`() async throws {
         let probe = ActionProbe()
         let queue = ComputerActionExecutionQueue(onInputRelease: { _ in true })
-        let firstParams = OComputerActParams(action: .leftClick, x: 1, y: 0, refWidth: 1280)
-        let secondParams = OComputerActParams(action: .leftClick, x: 2, y: 0, refWidth: 1280)
+        let firstParams = AurotroneComputerActParams(action: .leftClick, x: 1, y: 0, refWidth: 1280)
+        let secondParams = AurotroneComputerActParams(action: .leftClick, x: 2, y: 0, refWidth: 1280)
 
         let first = Task { @MainActor in
             try await queue.perform(firstParams, lifecycleGeneration: 0, operation: probe.perform)
@@ -585,7 +585,7 @@ struct ComputerActionServiceTests {
         let outcomeError: Error?
         do {
             _ = try await service.perform(
-                OComputerActParams(action: .getCursorPosition),
+                AurotroneComputerActParams(action: .getCursorPosition),
                 lifecycleGeneration: 0,
                 checkExecutionAllowed: {
                     checks += 1
@@ -634,11 +634,11 @@ struct ComputerActionServiceTests {
 
     @Test func `window executor rejects foreground accessibility-only actions`() async {
         let service = ComputerWindowActionExecutor()
-        for action in [OComputerAction.setValue, .invokeMenu] {
+        for action in [AurotroneComputerAction.setValue, .invokeMenu] {
             let outcomeError: Error?
             do {
                 _ = try await service.perform(
-                    OComputerActParams(action: action, deliveryMode: .foreground),
+                    AurotroneComputerActParams(action: action, deliveryMode: .foreground),
                     lifecycleGeneration: 0,
                     checkExecutionAllowed: {})
                 outcomeError = nil
@@ -652,8 +652,8 @@ struct ComputerActionServiceTests {
     @Test func `cancelled queued action never executes`() async throws {
         let probe = ActionProbe()
         let queue = ComputerActionExecutionQueue(onInputRelease: { _ in true })
-        let firstParams = OComputerActParams(action: .leftClick, x: 1, y: 0, refWidth: 1280)
-        let cancelledParams = OComputerActParams(action: .leftClick, x: 2, y: 0, refWidth: 1280)
+        let firstParams = AurotroneComputerActParams(action: .leftClick, x: 1, y: 0, refWidth: 1280)
+        let cancelledParams = AurotroneComputerActParams(action: .leftClick, x: 2, y: 0, refWidth: 1280)
 
         let first = Task { @MainActor in
             try await queue.perform(firstParams, lifecycleGeneration: 0, operation: probe.perform)
@@ -686,7 +686,7 @@ struct ComputerActionServiceTests {
         let probe = ActionProbe()
         let releaseProbe = LifecycleReleaseProbe(allowed: true)
         let queue = ComputerActionExecutionQueue(onInputRelease: releaseProbe.attempt)
-        let params = OComputerActParams(action: .leftMouseDown, x: 1, y: 0, refWidth: 1280)
+        let params = AurotroneComputerActParams(action: .leftMouseDown, x: 1, y: 0, refWidth: 1280)
         let action = Task { @MainActor in
             try await queue.perform(params, lifecycleGeneration: 0, operation: probe.perform)
         }
@@ -712,7 +712,7 @@ struct ComputerActionServiceTests {
             },
             scheduleCancellationHop: cancellationHop.schedule)
         let taskBox = ActionTaskBox()
-        let params = OComputerActParams(
+        let params = AurotroneComputerActParams(
             action: .leftMouseDown,
             x: 1,
             y: 0,
@@ -720,7 +720,7 @@ struct ComputerActionServiceTests {
         let action = Task { @MainActor in
             try await queue.perform(params, lifecycleGeneration: 0) { _, _ in
                 taskBox.task?.cancel()
-                return OComputerActResult(ok: true)
+                return AurotroneComputerActResult(ok: true)
             }
         }
         taskBox.task = action
@@ -824,8 +824,8 @@ extension ComputerActionServiceTests {
         let probe = ActionProbe()
         let releaseProbe = LifecycleReleaseProbe(allowed: true)
         let queue = ComputerActionExecutionQueue(onInputRelease: releaseProbe.attempt)
-        let oldParams = OComputerActParams(action: .leftClick, x: 1, y: 0, refWidth: 1280)
-        let freshParams = OComputerActParams(action: .leftClick, x: 2, y: 0, refWidth: 1280)
+        let oldParams = AurotroneComputerActParams(action: .leftClick, x: 1, y: 0, refWidth: 1280)
+        let freshParams = AurotroneComputerActParams(action: .leftClick, x: 2, y: 0, refWidth: 1280)
 
         let old = Task { @MainActor in
             try await queue.perform(oldParams, lifecycleGeneration: 0, operation: probe.perform)
@@ -873,7 +873,7 @@ extension ComputerActionServiceTests {
         let probe = ActionProbe()
         let releaseProbe = LifecycleReleaseProbe(allowed: false)
         let queue = ComputerActionExecutionQueue(onInputRelease: releaseProbe.attempt)
-        let params = OComputerActParams(action: .type, x: 2, y: 0, refWidth: 1280)
+        let params = AurotroneComputerActParams(action: .type, x: 2, y: 0, refWidth: 1280)
 
         let action = Task { @MainActor in
             try await queue.perform(

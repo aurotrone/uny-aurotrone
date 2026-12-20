@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import { formatCliCommand } from "o/plugin-sdk/cli-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { HealthFinding } from "o/plugin-sdk/health";
+import { formatCliCommand } from "aurotrone/plugin-sdk/cli-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { HealthFinding } from "aurotrone/plugin-sdk/health";
 import {
   asNullableRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { CONFIG_DIR } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { CONFIG_DIR } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { parseBrowserMajorVersion, readBrowserVersion } from "./browser/chrome.executable-probe.js";
 import {
   assertBrowserExecutableSupportsLaunch,
@@ -31,7 +31,7 @@ const REMOTE_DEBUGGING_PAGES = [
   "edge://inspect/#remote-debugging",
 ].join(", ");
 
-function collectBrowserDoctorProfiles(cfg: OConfig, resolved: ResolvedBrowserConfig) {
+function collectBrowserDoctorProfiles(cfg: AurotroneConfig, resolved: ResolvedBrowserConfig) {
   const browser = asNullableRecord(cfg.browser);
   const names = new Set(Object.keys(asNullableRecord(browser?.profiles) ?? {}));
   const defaultProfile = normalizeOptionalString(browser?.defaultProfile);
@@ -53,14 +53,14 @@ function collectBrowserDoctorProfiles(cfg: OConfig, resolved: ResolvedBrowserCon
 }
 
 export async function collectBrowserReadinessFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Promise<readonly HealthFinding[]> {
   const findings: HealthFinding[] = [];
   const report = (
     message: string,
     category: NonNullable<HealthFinding["category"]>,
     fixHint: string,
-    docsUrl = "https://docs.o.ai/tools/browser/troubleshooting",
+    docsUrl = "https://docs.aurotrone.ai/tools/browser/troubleshooting",
     severity: HealthFinding["severity"] = "warning",
   ) => {
     findings.push({
@@ -84,7 +84,7 @@ export async function collectBrowserReadinessFindings(
       "Legacy Browser Relay Authentication is enabled (browser.extensionRelay.allowLegacyAuth=true).",
       "recommended",
       "Update paired extensions and external CDP clients to Browser Relay Authentication v2, then set browser.extensionRelay.allowLegacyAuth=false.",
-      "https://docs.o.ai/tools/browser/setup",
+      "https://docs.aurotrone.ai/tools/browser/setup",
     );
   }
   if (fs.existsSync(path.join(CONFIG_DIR, "browser", "chrome-extension"))) {
@@ -92,7 +92,7 @@ export async function collectBrowserReadinessFindings(
       "Chrome extension native bootstrap was not inspected; registration status is unavailable in Doctor.",
       "recommended",
       `If extension attach does not work, run ${formatCliCommand("aurotrone browser extension status --json")}; this may request browser profile access. Run ${formatCliCommand("aurotrone browser extension install")} if repair is needed. No action needed if attach works.`,
-      "https://docs.o.ai/tools/browser/setup",
+      "https://docs.aurotrone.ai/tools/browser/setup",
       "info",
     );
   }
@@ -152,10 +152,10 @@ export async function collectBrowserReadinessFindings(
     });
     report(
       [
-        `O-managed browser profile(s) are configured: ${missingExecutableProfiles.map((profile) => profile.name).join(", ")}.`,
+        `Aurotrone-managed browser profile(s) are configured: ${missingExecutableProfiles.map((profile) => profile.name).join(", ")}.`,
         missingExecutableProfiles.some((profile) => profile.executablePath)
-          ? "A configured browser executable could not be used for O-managed launch."
-          : "No Chromium-based browser executable was found on this host for O-managed launch.",
+          ? "A configured browser executable could not be used for Aurotrone-managed launch."
+          : "No Chromium-based browser executable was found on this host for Aurotrone-managed launch.",
         ...executableErrors.values(),
       ].join("\n"),
       "fix-now",
@@ -164,7 +164,7 @@ export async function collectBrowserReadinessFindings(
   }
 
   if (missingDisplay.length > 0 || shouldWarnRootNoSandbox) {
-    const lines = [`O-managed browser profile(s) are configured: ${managedProfileLabel}.`];
+    const lines = [`Aurotrone-managed browser profile(s) are configured: ${managedProfileLabel}.`];
     if (missingDisplay.length > 0) {
       lines.push(
         ...(missingDisplay.every((error) => error.headlessSource === "config")
@@ -183,7 +183,7 @@ export async function collectBrowserReadinessFindings(
       lines.join("\n"),
       "fix-now",
       "Run the Gateway as a non-root user where possible. Provide a desktop session or set browser.headless=true for managed launch; in a trusted root container, explicitly configure browser.noSandbox=true if required.",
-      "https://docs.o.ai/tools/browser/troubleshooting#linux",
+      "https://docs.aurotrone.ai/tools/browser/troubleshooting#linux",
     );
   }
 
@@ -255,7 +255,7 @@ export async function collectBrowserReadinessFindings(
     lines.join("\n"),
     category,
     `Use Chromium ${CHROME_MCP_MIN_MAJOR}+ on the Gateway or node host, enable remote debugging (${REMOTE_DEBUGGING_PAGES}), and accept the first attach consent.${category === "recommended" ? " No action needed if existing-session attach already works." : ""}`,
-    "https://docs.o.ai/tools/browser/existing-session",
+    "https://docs.aurotrone.ai/tools/browser/existing-session",
     severity,
   );
   return findings;

@@ -1,6 +1,6 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { SandboxContext } from "o/plugin-sdk/sandbox";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { SandboxContext } from "aurotrone/plugin-sdk/sandbox";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { isCodexRemoteExecPlacementSandbox } from "./config-parsing.js";
 import type { resolveCodexAppServerRuntimeOptions } from "./config.js";
 import {
@@ -54,7 +54,7 @@ const ALLOWED_CONTROL_PLANE_METHODS = new Set([
 export function resolveCodexAppServerDirectSandboxBypassBlock(params: {
   method: string;
   requestParams?: unknown;
-  config?: OConfig;
+  config?: AurotroneConfig;
   sessionKey?: string;
   sessionId?: string;
   agentId?: string;
@@ -93,7 +93,7 @@ export function resolveCodexAppServerDirectSandboxBypassBlock(params: {
   });
   return sandboxBlock &&
     params.method === "thread/start" &&
-    hasOSandboxEnvironmentSelection(params.requestParams)
+    hasAurotroneSandboxEnvironmentSelection(params.requestParams)
     ? undefined
     : sandboxBlock;
 }
@@ -157,7 +157,7 @@ export function resolveCodexNativeExecutionBlock(
 }
 
 export function resolveCodexNativeSandboxBlock(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   sessionKey?: string;
   sessionId?: string;
   agentId?: string;
@@ -183,7 +183,7 @@ export function resolveCodexNativeSandboxBlock(params: {
     : undefined;
 }
 
-function hasOSandboxEnvironmentSelection(value: unknown): boolean {
+function hasAurotroneSandboxEnvironmentSelection(value: unknown): boolean {
   if (!isRecord(value)) {
     return false;
   }
@@ -195,7 +195,7 @@ function hasOSandboxEnvironmentSelection(value: unknown): boolean {
       (environment) =>
         isRecord(environment) &&
         typeof environment.environmentId === "string" &&
-        environment.environmentId.startsWith("o-sandbox-") &&
+        environment.environmentId.startsWith("aurotrone-sandbox-") &&
         typeof environment.cwd === "string" &&
         environment.cwd.trim().length > 0,
     )
@@ -211,7 +211,7 @@ function formatCodexNativeSandboxBlock(params: { surface: string }): string {
 }
 
 function resolveCodexNativeNodeExecBlock(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   sessionKey?: string;
   sessionId?: string;
   agentId?: string;

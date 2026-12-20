@@ -1,7 +1,7 @@
-import { findNormalizedProviderValue } from "o/plugin-sdk/model-ref-parse";
-import { resolveRecommendedStarterModel } from "o/plugin-sdk/provider-catalog-live-runtime";
-import { readConfiguredProviderCatalogEntries } from "o/plugin-sdk/provider-catalog-shared";
-import { createProviderApiKeyAuthMethod } from "o/plugin-sdk/provider-entry";
+import { findNormalizedProviderValue } from "aurotrone/plugin-sdk/model-ref-parse";
+import { resolveRecommendedStarterModel } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { readConfiguredProviderCatalogEntries } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-entry";
 import {
   OLLAMA_CLOUD_BASE_URL,
   OLLAMA_CLOUD_DEFAULT_MODELS,

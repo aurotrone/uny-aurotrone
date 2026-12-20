@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
 import { runCommandWithTimeout, type SpawnResult } from "../process/exec.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { expectedNpmCommand } from "../test-utils/npm-command.js";
 import { createCommandResult } from "../test-utils/npm-spec-install-test-helpers.js";
@@ -74,7 +74,7 @@ async function expectText(directory: string, expected: string, name = "marker.tx
 
 describe("installPackageDir", () => {
   const fixtureRootTracker = createSuiteTempRootTracker({
-    prefix: "o-install-package-dir-",
+    prefix: "aurotrone-install-package-dir-",
   });
   async function createFixture(name: string) {
     await fixtureRootTracker.setup();
@@ -685,7 +685,7 @@ describe("installPackageDir", () => {
         requestDeferredPackageDirInstall({
           ...options,
           mode: "update",
-          omitOHostDependency: true,
+          omitAurotroneHostDependency: true,
           afterCopy: (dir: string) => {
             stagedDir = dir;
           },
@@ -753,7 +753,7 @@ describe("installPackageDir", () => {
         await expectText(originalBackup, "old");
       });
     } finally {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
     }
   });
 });

@@ -1,6 +1,6 @@
 import { calculateRetryBackoff } from "matrix-js-sdk/lib/http-api/index.js";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { withServer } from "o/plugin-sdk/test-env";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MatrixMediaSizeLimitError } from "../media-errors.js";
 import { createMatrixGuardedFetch, performMatrixRequest } from "./transport.js";

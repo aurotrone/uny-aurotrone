@@ -2,10 +2,10 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { createSessionPlacementFactsReader } from "./server-methods/sessions-read-cache.test-support.js";
 import {
@@ -287,8 +287,8 @@ test.each([
   },
 );
 
-function seedFailedPlacementWithRetainedResult(database: OStateDatabase, sessionId: string) {
-  runOStateWriteTransaction(
+function seedFailedPlacementWithRetainedResult(database: AurotroneStateDatabase, sessionId: string) {
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       db.prepare(`UPDATE worker_session_placements SET turn_claim_owner = NULL,
         turn_claim_id = NULL, turn_claim_run_id = NULL, turn_claim_generation = NULL,
@@ -317,7 +317,7 @@ test.each([
     await writeSessionStore({
       entries: { [identity.sessionKey]: { sessionId: identity.sessionId, updatedAt: 200 } },
     });
-    const database = openOStateDatabase({ path: path.join(dir, "placements.sqlite") });
+    const database = openAurotroneStateDatabase({ path: path.join(dir, "placements.sqlite") });
     const placements = createWorkerSessionPlacementStore({ database });
     const active = await advancePlacementFixtureToActive(placements, database, {
       ...identity,

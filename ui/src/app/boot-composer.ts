@@ -9,7 +9,7 @@ type BootComposerDraft = {
   scroll: readonly [left: number, top: number];
 };
 
-const BOOT_COMPOSER_ID = "o-boot-composer";
+const BOOT_COMPOSER_ID = "aurotrone-boot-composer";
 
 let element: HTMLTextAreaElement | null = null;
 let scroll: readonly [left: number, top: number] = [0, 0];
@@ -19,7 +19,7 @@ const committedBootRegions = new Set<"sidebar" | "transcript">();
 
 export function finishBootFrame(region?: "sidebar" | "transcript"): void {
   if (!region || committedBootRegions.add(region).size === 2) {
-    document.documentElement.removeAttribute("data-o-warm-frame");
+    document.documentElement.removeAttribute("data-aurotrone-warm-frame");
   }
 }
 
@@ -28,7 +28,7 @@ export function adoptBootComposer(applicationRoute: boolean): void {
   if (!(candidate instanceof HTMLTextAreaElement)) {
     return;
   }
-  if (!applicationRoute || !document.documentElement.hasAttribute("data-o-boot-chat")) {
+  if (!applicationRoute || !document.documentElement.hasAttribute("data-aurotrone-boot-chat")) {
     candidate.remove();
     return;
   }

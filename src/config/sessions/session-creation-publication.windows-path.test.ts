@@ -4,9 +4,9 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, assert, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import {
-  readOAgentDatabaseIdentity,
-  registerOAgentDatabaseIdentity,
-} from "../../state/o-agent-db-identity.js";
+  readAurotroneAgentDatabaseIdentity,
+  registerAurotroneAgentDatabaseIdentity,
+} from "../../state/aurotrone-agent-db-identity.js";
 import { mockProcessPlatform } from "../../test-utils/vitest-spies.js";
 import {
   assertSessionEntryCreationPublication as assertPublication,
@@ -66,8 +66,8 @@ it.each([
       vi.spyOn(realpathSync, "native").mockReturnValue(path.win32.toNamespacedPath(runtimePath));
       vi.mocked(statSync).mockReturnValueOnce(metadata).mockReturnValueOnce(metadata);
     }
-    registerOAgentDatabaseIdentity(db);
-    const identity = readOAgentDatabaseIdentity({ db });
+    registerAurotroneAgentDatabaseIdentity(db);
+    const identity = readAurotroneAgentDatabaseIdentity({ db });
     assert(
       typeof identity.identity === "string",
       "Expected a file-backed creation publication fixture",

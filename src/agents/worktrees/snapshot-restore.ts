@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { getRuntimeConfig, type OConfig } from "../../config/config.js";
+import { getRuntimeConfig, type AurotroneConfig } from "../../config/config.js";
 import { lstatIfExists } from "../../infra/path-existence.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
 import type { WorktreeAllocationGuard } from "./allocation.js";
 import { estimateWorktreeCheckoutTransitionBytes, requireAllocationSpace } from "./capacity.js";
 import { materializeManagedWorktree } from "./checkout-materialize.js";
@@ -78,11 +78,11 @@ export type WorktreeRestoreRequest = {
 type RestoreInput = WorktreeRestoreRequest & WorktreeAllocationGuard;
 type RestoreDependencies = {
   env: NodeJS.ProcessEnv;
-  getConfig?: () => OConfig;
+  getConfig?: () => AurotroneConfig;
   admitCapacity: (reserve: (guard: WorktreeAllocationGuard) => Promise<void>) => Promise<void>;
 };
 type RestoreContext = Omit<RestoreDependencies, "admitCapacity"> & {
-  registryContext: OStateWorkerContext;
+  registryContext: AurotroneStateWorkerContext;
   repository: ResolvedRepository;
   admitCapacity: (requiredPaths: readonly string[], alreadyCounted: boolean) => Promise<void>;
   requireSpace: (target: string, repository: ResolvedRepository, bytes?: number) => Promise<void>;
@@ -119,7 +119,7 @@ export async function restoreManagedWorktreeSnapshot(
   if (
     preparedRecord.removedAt === undefined &&
     !input.recoverExactState &&
-    !preparedRecord.snapshotRef?.startsWith("refs/o/snapshots/exact-")
+    !preparedRecord.snapshotRef?.startsWith("refs/aurotrone/snapshots/exact-")
   ) {
     if (await worktreePathExists(preparedRecord.path)) {
       return preparedRecord;
@@ -273,7 +273,7 @@ async function restoreSnapshot(
       }
     },
   };
-  if (record?.snapshotRef?.startsWith("refs/o/snapshots/exact-")) {
+  if (record?.snapshotRef?.startsWith("refs/aurotrone/snapshots/exact-")) {
     const original = record;
     params = {
       ...params,
@@ -288,14 +288,14 @@ async function restoreSnapshot(
   }
   if (
     !params.recoverExactState &&
-    record?.snapshotRef?.startsWith("refs/o/snapshots/exact-v1/") &&
+    record?.snapshotRef?.startsWith("refs/aurotrone/snapshots/exact-v1/") &&
     record.removedAt === undefined
   ) {
     const live = record;
     const options = { signal: params.signal, beforeRun: params.commitGuard };
     const pending = await runGit(
       live.repoRoot,
-      ["show-ref", "--verify", "--quiet", `refs/o/removals/${live.id}`],
+      ["show-ref", "--verify", "--quiet", `refs/aurotrone/removals/${live.id}`],
       options,
     );
     if (pending.code === 0) {
@@ -317,7 +317,7 @@ async function restoreSnapshot(
     if (record.removedAt === undefined) {
       const pending = await runGit(
         record.repoRoot,
-        ["rev-parse", "--verify", "--quiet", `refs/o/removals/${record.id}^{commit}`],
+        ["rev-parse", "--verify", "--quiet", `refs/aurotrone/removals/${record.id}^{commit}`],
         { signal: params.signal, beforeRun: params.commitGuard },
       );
       if (pending.code !== 0 && pending.code !== 1) {

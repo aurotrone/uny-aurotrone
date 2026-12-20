@@ -6,14 +6,14 @@ import {
   ensureAuthProfileStore,
   loadAuthProfileStoreWithoutExternalProfiles,
 } from "../../../agents/auth-profiles/store-runtime.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { ProviderAuthMethod } from "../../../plugins/types.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { registerOAgentDatabaseReadCandidateResource } from "../../../state/o-agent-db-resources.js";
+import { registerAurotroneAgentDatabaseReadCandidateResource } from "../../../state/aurotrone-agent-db-resources.js";
 import {
-  captureOStateDatabaseReadAdmission,
-  registerOStateDatabaseAsyncResource,
-} from "../../../state/o-state-db-cache.js";
+  captureAurotroneStateDatabaseReadAdmission,
+  registerAurotroneStateDatabaseAsyncResource,
+} from "../../../state/aurotrone-state-db-cache.js";
 import { useSessionStoreTempDirs } from "../../../test-utils/session-state-cleanup.js";
 import { applyNonInteractivePluginProviderChoice } from "./auth-choice.plugin-providers.js";
 
@@ -26,14 +26,14 @@ vi.mock("./auth-choice.plugin-providers.runtime.js", () => ({
   },
 }));
 vi.mock("../../runtime-plugin-install.js", () => ({
-  ensureModelSelectionRuntimePlugins: async ({ cfg }: { cfg: OConfig }) => ({
+  ensureModelSelectionRuntimePlugins: async ({ cfg }: { cfg: AurotroneConfig }) => ({
     ok: true,
     cfg,
     codexInstalled: false,
   }),
 }));
 
-const tempDirs = useSessionStoreTempDirs(afterEach, "o-noninteractive-replacement-");
+const tempDirs = useSessionStoreTempDirs(afterEach, "aurotrone-noninteractive-replacement-");
 afterEach(() => {
   vi.unstubAllEnvs();
 });
@@ -59,7 +59,7 @@ it.each([
     };
     const replacement = { ...working, key: "replacement-key" };
     await upsertAuthProfileWithLock({ profileId: "openai:default", credential: working, agentDir });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         entries: { main: {} },
         defaults: { model: "openai/test-model@openai:default" },
@@ -103,11 +103,11 @@ it.each([
           });
         }
         stagingRoot = path.resolve(setupAgentDir!, "../../..");
-        const stateIdentity = captureOStateDatabaseReadAdmission(
-          path.join(stagingRoot, "state", "o.sqlite"),
+        const stateIdentity = captureAurotroneStateDatabaseReadAdmission(
+          path.join(stagingRoot, "state", "aurotrone.sqlite"),
         ).identity;
-        unregisterAgent = registerOAgentDatabaseReadCandidateResource({
-          path: path.join(setupAgentDir!, "o.sqlite"),
+        unregisterAgent = registerAurotroneAgentDatabaseReadCandidateResource({
+          path: path.join(setupAgentDir!, "aurotrone.sqlite"),
           revoke() {},
           async close() {
             agentClosing.resolve();
@@ -115,7 +115,7 @@ it.each([
             agentCloseSettled = true;
           },
         });
-        unregisterState = registerOStateDatabaseAsyncResource({
+        unregisterState = registerAurotroneStateDatabaseAsyncResource({
           async close(identity) {
             if (identity?.key === stateIdentity.key) {
               expect(agentCloseSettled).toBe(true);

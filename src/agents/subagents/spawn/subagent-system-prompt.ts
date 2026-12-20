@@ -132,7 +132,7 @@ export function buildSubagentSpawnEnvelope(params: {
               ? [
                   "ACP harness: use the available ACP spawn capability; set `agentId` unless default. Codex only explicit ACP/acpx.",
                   "Local subagent list/status tools cover Aurotrone runtime=subagent only; ACP ids come from `acp.allowedAgents`.",
-                  "Never ask the user for slash/CLI or exec o/acpx when delegation tools can act.",
+                  "Never ask the user for slash/CLI or exec aurotrone/acpx when delegation tools can act.",
                 ]
               : []),
           ]),

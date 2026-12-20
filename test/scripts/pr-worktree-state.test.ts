@@ -18,9 +18,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { restoreDoctorMigrationBackup } from "../../src/commands/doctor-migration-backup-restore.js";
 import { CLIENT_CREDENTIAL_LEGACY_TABLES_SQL } from "../../src/infra/client-credential-schema.js";
 import { generateStoredDeviceIdentity } from "../../src/infra/device-identity-material.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../src/state/o-state-db-contract.js";
-import { withLegacyTemplateStateSchema } from "../../src/state/o-state-db-schema-v36-template-names.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../src/state/o-state-schema.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../src/state/aurotrone-state-db-contract.js";
+import { withLegacyTemplateStateSchema } from "../../src/state/aurotrone-state-db-schema-v36-template-names.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../../src/state/aurotrone-state-schema.js";
 import { requireNodeTool } from "../helpers/node-toolchain.js";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 import {
@@ -38,23 +38,23 @@ const schemaCases = [
 ] as const;
 
 function extractUnclassifiedWrapper() {
-  const source = tempDirs.make("o-pr-anchor-");
+  const source = tempDirs.make("aurotrone-pr-anchor-");
   copyPrWrapperSources(source);
   linkPrWrapperDependencies(source);
-  rmSync(join(source, "src/state/o-agent-schema-inspection.worker.ts"));
+  rmSync(join(source, "src/state/aurotrone-agent-schema-inspection.worker.ts"));
   return source;
 }
 
 describePosix("repository-owned PR provisioning state", () => {
   it.each(schemaCases)("preserves private schema v%i state from %s", async (version, source) => {
     const f = createProvisionOwnerFixture(
-      tempDirs.make("o-pr-schema-"),
+      tempDirs.make("aurotrone-pr-schema-"),
       "native",
       128,
       source === "checkout" ? undefined : extractUnclassifiedWrapper(),
     );
     const stateDir = join(f.canonical, ".local", "pr-state");
-    const databasePath = join(stateDir, "state", "o.sqlite");
+    const databasePath = join(stateDir, "state", "aurotrone.sqlite");
     mkdirSync(join(stateDir, "state"), { recursive: true, mode: 0o700 });
     const identity = generateStoredDeviceIdentity();
     const identityRow = {
@@ -124,13 +124,13 @@ describePosix("repository-owned PR provisioning state", () => {
       expect(restored.prepare("SELECT * FROM device_identities").all()).toEqual([identityRow]);
       expect(restored.prepare("PRAGMA user_version").get()).toEqual({ user_version: 28 });
     }
-    expect(existsSync(join(f.home, ".o"))).toBe(false);
+    expect(existsSync(join(f.home, ".aurotrone"))).toBe(false);
   });
 
   it.runIf(process.platform === "linux")(
     "releases its completed operation after exited loader descendants await reaping",
     () => {
-      const f = createProvisionOwnerFixture(tempDirs.make("o-pr-exited-loaders-"));
+      const f = createProvisionOwnerFixture(tempDirs.make("aurotrone-pr-exited-loaders-"));
       delete f.env.AUROTRONE_CONFIG_PATH;
       const result = f.run("entry", "", { holdExitedDescendants: true });
       expect(result.status, result.stdout + result.stderr).toBe(0);
@@ -147,7 +147,7 @@ describePosix("repository-owned PR provisioning state", () => {
   ] as const)(
     "isolates $mode state from HOME (operator override=$override)",
     ({ mode, override }) => {
-      const f = createProvisionOwnerFixture(tempDirs.make("o-pr-state-"), mode);
+      const f = createProvisionOwnerFixture(tempDirs.make("aurotrone-pr-state-"), mode);
       writeFileSync(f.env.AUROTRONE_CONFIG_PATH!, "{}\n");
       const operator = join(f.root, "operator-state");
       if (override) {
@@ -166,7 +166,7 @@ describePosix("repository-owned PR provisioning state", () => {
       expect(result.status, result.stderr).toBe(0);
       f.isolation.assertProvisioner();
       expectProvisionComplete(f);
-      expect(existsSync(join(f.canonical, ".local", "pr-state", "state", "o.sqlite"))).toBe(
+      expect(existsSync(join(f.canonical, ".local", "pr-state", "state", "aurotrone.sqlite"))).toBe(
         true,
       );
       if (override) {
@@ -181,7 +181,7 @@ describePosix("repository-owned PR provisioning state", () => {
   it.each(["stripped", "missing", "replaced"] as const)(
     "refuses a %s handoff binding before opening either store",
     (fault) => {
-      const f = createProvisionOwnerFixture(tempDirs.make("o-pr-binding-identity-"));
+      const f = createProvisionOwnerFixture(tempDirs.make("aurotrone-pr-binding-identity-"));
       const preload = fileURLToPath(f.isolation.binding.nodeOption.slice("--import=".length));
       if (fault === "stripped") {
         const quote = (value: string) => `'${value.replace(/'/gu, `'\\''`)}'`;
@@ -218,7 +218,7 @@ describePosix("repository-owned PR provisioning state", () => {
     { kind: "symlink", suffix: "-wal" },
     { kind: "hardlink", suffix: "-wal" },
   ] as const)("refuses a handoff $kind $suffix before store access", ({ kind, suffix }) => {
-    const f = createProvisionOwnerFixture(tempDirs.make("o-pr-binding-alias-"));
+    const f = createProvisionOwnerFixture(tempDirs.make("aurotrone-pr-binding-alias-"));
     const target = join(f.root, "private-negative-control");
     writeFileSync(target, "do not open", { mode: 0o600 });
     const alias = f.isolation.binding.databasePath + suffix;

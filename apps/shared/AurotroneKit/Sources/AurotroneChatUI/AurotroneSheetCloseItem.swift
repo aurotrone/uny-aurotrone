@@ -4,7 +4,7 @@ import SwiftUI
 extension View {
     /// Place inside the presentation: the native edge follows the sheet's scroll views and pushed pages.
     @ViewBuilder
-    public func AurotroneSheetHeaderEdge() -> some View {
+    public func openAuroSheetHeaderEdge() -> some View {
         if #available(iOS 26.0, *) {
             self.scrollEdgeEffectStyle(.soft, for: .top)
         } else {
@@ -16,7 +16,7 @@ extension View {
 /// The system close button, at the leading edge of a sheet's top bar. Only a sheet's root page carries it: a
 /// pushed page has the system back button there, and the sheet still closes by dragging it down. The trailing
 /// edge stays free for the sheet's one prominent action.
-public struct OSheetCloseItem: ToolbarContent {
+public struct AurotroneSheetCloseItem: ToolbarContent {
     let identifier: String?
     let action: () -> Void
 

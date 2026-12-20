@@ -26,18 +26,18 @@ export type ControlUiRpcRecord = {
 
 declare global {
   interface Window {
-    oRpcPayloads?: ControlUiRpcRecord[];
-    oRpcPhase?: string;
+    aurotroneRpcPayloads?: ControlUiRpcRecord[];
+    aurotroneRpcPhase?: string;
   }
 }
 
 export function installControlUiRpcObserver() {
-  if (window.oRpcPayloads) {
+  if (window.aurotroneRpcPayloads) {
     return;
   }
   const records: ControlUiRpcRecord[] = [];
-  window.oRpcPayloads = records;
-  window.oRpcPhase ??= "cold-boot";
+  window.aurotroneRpcPayloads = records;
+  window.aurotroneRpcPhase ??= "cold-boot";
   const OriginalWebSocket = window.WebSocket;
   const originalParse = JSON.parse;
   const encoder = new TextEncoder();
@@ -124,7 +124,7 @@ export function installControlUiRpcObserver() {
         const record: ControlUiRpcRecord = {
           direction: frame.type === "res" ? "response" : "event",
           socketId: this.socketId,
-          phase: window.oRpcPhase ?? "cold-boot",
+          phase: window.aurotroneRpcPhase ?? "cold-boot",
           atMs,
           id,
           method: request?.method,
@@ -158,7 +158,7 @@ export function installControlUiRpcObserver() {
       const record: ControlUiRpcRecord = {
         direction: "request",
         socketId: this.socketId,
-        phase: window.oRpcPhase ?? "cold-boot",
+        phase: window.aurotroneRpcPhase ?? "cold-boot",
         atMs: performance.now(),
         id: typeof frame.id === "string" ? frame.id : undefined,
         method: typeof frame.method === "string" ? frame.method : undefined,

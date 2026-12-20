@@ -16,7 +16,7 @@ const snapshot = {
   title: "Parser review",
   agentId: "main",
   sessionKey,
-  workspace: "/projects/o/parser-review",
+  workspace: "/projects/aurotrone/parser-review",
   file: "src/parser.ts",
   selection: "return parsedResult;",
 };
@@ -48,7 +48,7 @@ suite.define(() => {
               id: "context-message",
               content: raw,
               timestamp: 1_700_000_000_000,
-              __o: { workContext: { snapshot, text } },
+              __aurotrone: { workContext: { snapshot, text } },
             },
           ],
         });
@@ -82,7 +82,7 @@ suite.define(() => {
         await page.locator(".chat-context-attachment").first().waitFor();
         expect(await bubble.textContent()).not.toContain("Working context captured");
         await page.getByRole("button", { name: "Talk to your Home agent", exact: true }).click();
-        const home = page.locator("o-home-session");
+        const home = page.locator("aurotrone-home-session");
         await home.locator(".chat-bubble").filter({ hasText: text }).waitFor();
         expect(await home.locator(".chat-context-attachment").isVisible()).toBe(false);
         const composer = home.locator(".agent-chat__composer-combobox textarea");

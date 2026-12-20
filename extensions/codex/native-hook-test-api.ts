@@ -1,4 +1,4 @@
-import type { EmbeddedRunAttemptParamsV2 } from "o/plugin-sdk/agent-harness-runtime";
+import type { EmbeddedRunAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { createCodexNativeHookRelay } from "./src/app-server/native-hook-relay.js";
 import {
   buildCodexNativeToolNames,

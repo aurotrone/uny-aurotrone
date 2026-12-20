@@ -271,15 +271,15 @@
   }
 }
 
-o-chat-detail-panel,
+aurotrone-chat-detail-panel,
 .side-panel__panel
   > :is(
     .chat,
     .chat-workspace-rail,
-    o-session-discussion,
-    o-terminal-panel,
-    o-browser-panel,
-    o-desktop-panel
+    aurotrone-session-discussion,
+    aurotrone-terminal-panel,
+    aurotrone-browser-panel,
+    aurotrone-desktop-panel
   ) {
   display: flex;
   width: 100%;
@@ -545,7 +545,7 @@ o-chat-detail-panel,
   gap: 3px;
   margin: 0 4px 8px;
   padding: 3px;
-  border-radius: calc(12px * var(--o-corner-radius-scale));
+  border-radius: calc(12px * var(--aurotrone-corner-radius-scale));
   background: var(--secondary);
 }
 
@@ -553,7 +553,7 @@ o-chat-detail-panel,
   width: 320px;
   max-width: calc(100vw - 24px);
   padding: 6px;
-  border-radius: calc(18px * var(--o-corner-radius-scale));
+  border-radius: calc(18px * var(--aurotrone-corner-radius-scale));
   corner-shape: superellipse(1.5);
   font-family: var(--font-body);
   font-size: calc(14px * var(--control-ui-text-scale));
@@ -576,7 +576,7 @@ o-chat-detail-panel,
   gap: 7px;
   padding: 6px;
   border: 1px solid transparent;
-  border-radius: calc(9px * var(--o-corner-radius-scale));
+  border-radius: calc(9px * var(--aurotrone-corner-radius-scale));
   background: transparent;
   color: var(--muted);
   font: inherit;

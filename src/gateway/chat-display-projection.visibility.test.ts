@@ -15,7 +15,7 @@ const internalContext = (text: string) =>
 const userTextMessage = (text: string, seq = 1) => ({
   role: "user",
   content: [{ type: "text", text }],
-  __o: { seq },
+  __aurotrone: { seq },
 });
 const internalMessage = (text: string, sourceTool: string, seq = 1) => ({
   ...userTextMessage(text, seq),
@@ -41,7 +41,7 @@ it.each(["reviewer", "legacy-plugin"])("projects %s steering only on request", (
   const steering = {
     ...internalMessage(`Private prefix.\n\n${displayText}`, `plugin:${pluginId}`),
     display: false,
-    __o: {
+    __aurotrone: {
       seq: 2,
       ...(legacy ? {} : { pluginSteering: { ...metadata, displayText } }),
     },
@@ -61,7 +61,7 @@ it.each(["reviewer", "legacy-plugin"])("projects %s steering only on request", (
       role: "user",
       display: true,
       content: legacy ? steering.content : [{ type: "text", text: displayText }],
-      __o: { pluginSteering: metadata },
+      __aurotrone: { pluginSteering: metadata },
     },
   ]);
   expect(steering).toEqual(original);
@@ -69,7 +69,7 @@ it.each(["reviewer", "legacy-plugin"])("projects %s steering only on request", (
     includePluginSteering: true,
     maxChars: 8,
   });
-  expect(capped).not.toHaveProperty(["__o", "pluginSteering", "displayText"]);
+  expect(capped).not.toHaveProperty(["__aurotrone", "pluginSteering", "displayText"]);
 });
 
 it("hides tool handoff resumes from history, live, and pending chat but keeps plugin events", () => {
@@ -160,7 +160,7 @@ it.each([
   const answer = mediaMessage("Created.", 2, "/api/chat/media/outgoing/generated.png");
   const continued =
     sourceTool === "subagent_settle"
-      ? { ...answer, __o: { ...answer["__o"], continuation: { source: "subagent" } } }
+      ? { ...answer, __aurotrone: { ...answer["__aurotrone"], continuation: { source: "subagent" } } }
       : answer;
   expectProjection([completion, ...controls, answer], [...controls, continued]);
   expect(completion).toEqual(original);
@@ -173,7 +173,7 @@ it.each([
   const toolResult = {
     role: "user",
     content: [{ type: "tool_result", tool_use_id: "tool-1", content: "done" }],
-    __o: { seq: 3 },
+    __aurotrone: { seq: 3 },
   };
   const toolEnvelope = { ...userTextMessage("done", 5), toolCallId: "tool-1" };
   const answer = assistantTextMessage("Disk usage crossed 95 percent.", 4);
@@ -183,8 +183,8 @@ it.each([
       [
         {
           ...toolRow,
-          __o: {
-            ...toolRow["__o"],
+          __aurotrone: {
+            ...toolRow["__aurotrone"],
             turnBoundary: true,
             ...(name === "heartbeat" ? {} : { continuation: { source: "exec" } }),
           },
@@ -218,7 +218,7 @@ it.each([
         earlier,
         {
           ...followUp,
-          __o: {
+          __aurotrone: {
             seq: 4,
             ...(turnBoundary ? { turnBoundary: true } : {}),
             ...(source === "heartbeat" ? {} : { continuation: { source } }),
@@ -244,7 +244,7 @@ it.each(Object.entries(INTERNAL_WAKE_TRANSCRIPT_PROMPTS))(
       const answer = { role: "assistant", display: true, content: "no_r" };
       expectProjection(
         [{ role: "user", content: prompt }, answer],
-        kind === "heartbeat" ? [] : [{ ...answer, __o: { turnBoundary: true } }],
+        kind === "heartbeat" ? [] : [{ ...answer, __aurotrone: { turnBoundary: true } }],
       );
     }
   },
@@ -263,12 +263,12 @@ it("hides heartbeat prompt and ok acknowledgements from visible history", () => 
           { type: "reasoning", text: "Checking the heartbeat." },
           { type: "text", text: "HEARTBEAT_OK" },
         ],
-        __o: { seq: 2 },
+        __aurotrone: { seq: 2 },
       },
       userTextMessage(HEARTBEAT_PROMPT, 3),
       answer,
     ],
-    [{ ...answer, __o: { seq: 4, turnBoundary: true } }],
+    [{ ...answer, __aurotrone: { seq: 4, turnBoundary: true } }],
   );
 });
 
@@ -277,7 +277,7 @@ it.each([false, true])("preserves separate reasoning items after a heartbeat: %s
     role: "assistant",
     content: [{ type: "thinking", thinking: "Checking the next step." }],
     stopReason: "stop",
-    __o: { id: itemId, seq: index + 2, runId: "run-1" },
+    __aurotrone: { id: itemId, seq: index + 2, runId: "run-1" },
   }));
   const answer = assistantTextMessage("Finished.", 4);
   expectProjection(
@@ -286,7 +286,7 @@ it.each([false, true])("preserves separate reasoning items after a heartbeat: %s
       heartbeat
         ? {
             ...reasoning[0],
-            __o: { id: "first-item", seq: 2, runId: "run-1", turnBoundary: true },
+            __aurotrone: { id: "first-item", seq: 2, runId: "run-1", turnBoundary: true },
           }
         : reasoning[0],
       reasoning[1],
@@ -423,7 +423,7 @@ it.each(["state_contention", "unknown"])(
         },
       },
     ]);
-    expect(result).toMatchObject({ content: "Public summary", __o: { runId: "run-1" } });
+    expect(result).toMatchObject({ content: "Public summary", __aurotrone: { runId: "run-1" } });
     if (errorKind === "state_contention") {
       expect(result).toHaveProperty("details", {
         errorKind,
@@ -463,12 +463,12 @@ it("projects recorded subagent completions without exposing the private continua
   expect(projectChatDisplayMessages(projected)).toEqual(projected);
   const settle = { ...input, provenance: { ...input.provenance, sourceTool: "subagent_settle" } };
   expect(projectChatDisplayMessages([settle])).toMatchObject([
-    { subagentCompletions: [completion], __o: { continuation: { source: "subagent" } } },
+    { subagentCompletions: [completion], __aurotrone: { continuation: { source: "subagent" } } },
   ]);
   const at = (message: object, rawSeq: number, activity?: object) => ({
     ...message,
-    __o: {
-      ...(message as Record<string, object>)["__o"],
+    __aurotrone: {
+      ...(message as Record<string, object>)["__aurotrone"],
       id: rawSeq,
       transcriptPosition: { source: "reader-generation", rawSeq, activity },
     },
@@ -484,7 +484,7 @@ it("projects recorded subagent completions without exposing the private continua
     }),
   ]);
   expect(
-    composeTranscriptDisplay(positioned).map((m) => (m["__o"] as { id: number }).id),
+    composeTranscriptDisplay(positioned).map((m) => (m["__aurotrone"] as { id: number }).id),
   ).toEqual([1, 4, 2, 3]);
   const collected = { ...completion, status: "done", result: "private-result".repeat(4_000) };
   const mixed = { completed: [collected], errors: [{ runId: "gone", error: "not_found" }] };
@@ -550,7 +550,7 @@ it("keeps child chats out of completion notices without losing a parent continua
   const live = publish(onlyInteractive);
   expect(live).toMatchObject({
     subagentCompletions: [],
-    __o: { continuation: { source: "subagent" } },
+    __aurotrone: { continuation: { source: "subagent" } },
   });
   expect(JSON.stringify(live)).not.toMatch(/iOS planning|Private completion handoff/);
 

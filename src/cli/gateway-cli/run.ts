@@ -14,7 +14,7 @@ import {
   isInvalidConfigError,
 } from "../../config/io.invalid-config.js";
 import { normalizeStateDirEnv, resolveGatewayPort } from "../../config/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { hasConfiguredSecretInput } from "../../config/types.secrets.js";
 import { GATEWAY_SERVICE_RUNTIME_PID_ENV } from "../../daemon/constants.js";
 import {
@@ -115,7 +115,7 @@ type GatewayRunShellEnvFallbackPlan =
     };
 
 async function resolveGatewayRunShellEnvFallbackPlan(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Promise<GatewayRunShellEnvFallbackPlan> {
   const { createConfigRuntimeEnv } = await import("../../config/env-vars.js");
   const {
@@ -861,5 +861,5 @@ const testing = {
 };
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("o.gatewayRunTestApi")] = testing;
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.gatewayRunTestApi")] = testing;
 }

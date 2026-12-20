@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import type { InternalSessionEffectsTarget } from "../agents/internal-session-effects.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { SYSTEM_AGENT_ID } from "../system-agent/agent-id.js";
 import type { SystemAgentWorkerSession } from "../system-agent/worker-session.js";
 import type { GatewayRequestContext } from "./server-methods/types.js";
@@ -36,7 +36,7 @@ export function createSystemAgentWorkerSession(
         return prepareInternalSessionEffectsSession({
           agentId: SYSTEM_AGENT_ID,
           runId: randomUUID(),
-          storePath: resolveIncognitoOAgentSqlitePath({ agentId: SYSTEM_AGENT_ID }),
+          storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: SYSTEM_AGENT_ID }),
           commitGuard: assertRequestActive,
         });
       })());

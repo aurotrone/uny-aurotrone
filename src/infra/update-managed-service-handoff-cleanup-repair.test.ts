@@ -55,7 +55,7 @@ beforeEach(async () => {
 afterEach(() => vi.restoreAllMocks());
 
 async function helper(name: string, fields: Record<string, unknown> = {}, parent = root) {
-  const directory = path.join(parent, `o-update-run-handoff-${name}`);
+  const directory = path.join(parent, `aurotrone-update-run-handoff-${name}`);
   await fs.mkdir(directory, { mode: 0o700 });
   await fs.writeFile(
     path.join(directory, "handoff.json"),
@@ -221,7 +221,7 @@ describe("managed handoff repair facts", () => {
     ["git-rollback-source", "completed", undefined, true, false],
     ["previous generation restoration", "failed", undefined, true, false],
     ["package rollback", "completed", "succeeded", false, false],
-    ["git rollback delete o-update-fixture", "failed", "succeeded", false, false],
+    ["git rollback delete aurotrone-update-fixture", "failed", "succeeded", false, false],
     ["git rollback checkout", "completed", undefined, false, true],
     ["package rollback", "skipped", undefined, false, false],
     ["rollback-outcome-recording", "failed", undefined, false, false],
@@ -337,7 +337,7 @@ describe("managed handoff repair facts", () => {
             platform: "linux",
             scope: "user",
             uid: 1000,
-            unitName: "o.service",
+            unitName: "aurotrone.service",
             runId: record.runId,
             stateDir: record.source!.stateDir,
             configPath: record.source!.configPath,

@@ -11,8 +11,8 @@ import {
 import type { SandboxBackendHandle } from "../../agents/sandbox/backend-handle.types.js";
 import { requireGit } from "../../agents/worktrees/git.js";
 import { stagedInputDirectory, STAGED_INPUT_GITIGNORE } from "../../media/staged-inputs.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { withLocalWorkspaceProjection } from "./local-workspace-projection.js";
 import * as workspaceStore from "./local-workspace-store.js";
 import { withLocalWorkspaceStore } from "./local-workspace-store.js";
@@ -61,17 +61,17 @@ export async function proveWorkerOwnedIncrementalWorkspace(owner: LocalWorkspace
   await writeText(projection, "source.txt", "worker-persisted edit\n");
   const readFastState = () =>
     Promise.all([
-      executeExistingOStateRead(
+      executeExistingAurotroneStateRead(
         {},
         { type: "config.health.read", input: undefined },
         { current: true, live: true },
       ),
-      executeExistingOStateRead(
+      executeExistingAurotroneStateRead(
         {},
         { type: "subagents.runs", scope: { kind: "ids", runIds: ["synthetic-missing-run"] } },
         { current: true, live: true },
       ),
-      executeExistingOStateRead(
+      executeExistingAurotroneStateRead(
         {},
         { type: "deliveryQueue.outbound", mode: "pending" },
         { current: true, live: true },
@@ -126,7 +126,7 @@ export async function proveIncrementalWorkspaceEdits(owner: LocalWorkspaceOwner)
   await fs.chmod(path.join(projection, "renamed.txt"), 0o755);
   await fs.unlink(path.join(projection, "delete.txt"));
   await fs.symlink("source.txt", path.join(projection, "link"));
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await synchronize(owner);
   await expectText(canonical, "source.txt", "modified\n");
   await expectText(canonical, "renamed.txt", "rename me\n");
@@ -169,7 +169,7 @@ export async function proveHostAdmittedBuildInputs(owner: LocalWorkspaceOwner) {
     await fs.chmod(path.join(projection, cache), 0);
   }
   await synchronize(owner);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await prepare(owner);
   for (const entryPath of inputs) {
     await expectText(canonical, entryPath, "guest input edit\n");
@@ -423,7 +423,7 @@ export async function proveWorkerOwnedArchive(owner: LocalWorkspaceOwner) {
     await requireGit(owner.worktree.repoRoot, [
       "for-each-ref",
       "--format=%(refname)",
-      "refs/o/snapshots/",
+      "refs/aurotrone/snapshots/",
     ]),
   ).toBe("");
   expect(

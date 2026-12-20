@@ -13,17 +13,17 @@ import {
   resetGatewayWorkAdmission,
 } from "../process/gateway-work-admission.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOAgentDatabasesAsync } from "./o-agent-db-lifecycle.js";
-import { registerOAgentDatabaseSyncResource } from "./o-agent-db-resources.js";
-import type { AgentDatabaseRequestExecutionSource } from "./o-agent-execution-admission-contract.js";
-import * as native from "./o-agent-execution-native.js";
-import { captureOAgentDatabaseExecution } from "./o-agent-execution.js";
-import { closeOStateDatabaseAsync } from "./o-state-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "./aurotrone-agent-db-lifecycle.js";
+import { registerAurotroneAgentDatabaseSyncResource } from "./aurotrone-agent-db-resources.js";
+import type { AgentDatabaseRequestExecutionSource } from "./aurotrone-agent-execution-admission-contract.js";
+import * as native from "./aurotrone-agent-execution-native.js";
+import { captureAurotroneAgentDatabaseExecution } from "./aurotrone-agent-execution.js";
+import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetGatewayWorkAdmission();
     clearRuntimeConfigSnapshot();
     vi.useRealTimers();
@@ -103,7 +103,7 @@ const source: AgentDatabaseRequestExecutionSource = {
 };
 
 function capture(agentId: string, pathname?: string) {
-  return captureOAgentDatabaseExecution({ agentId, env, path: pathname });
+  return captureAurotroneAgentDatabaseExecution({ agentId, env, path: pathname });
 }
 
 async function use(agentId: string, ...following: string[]) {
@@ -129,8 +129,8 @@ it("keeps a shared owner out of idle eviction until its last borrower releases",
     path: path.join(env.AUROTRONE_STATE_DIR!, "creating.sqlite"),
   };
   const constraints = { expectedCreationIdentity: readDatabasePathIdentitySync(options.path) };
-  const first = captureOAgentDatabaseExecution(options, constraints);
-  const joining = captureOAgentDatabaseExecution(options, constraints);
+  const first = captureAurotroneAgentDatabaseExecution(options, constraints);
+  const joining = captureAurotroneAgentDatabaseExecution(options, constraints);
   try {
     await first.prepare(source);
     await first.release();
@@ -138,7 +138,7 @@ it("keeps a shared owner out of idle eviction until its last borrower releases",
     expect(closedAgents()).toEqual(["first"]);
     await joining.prepare(source);
     expect(opened.filter(({ agentId }) => agentId === "creating")).toHaveLength(1);
-    const ordinary = captureOAgentDatabaseExecution(options);
+    const ordinary = captureAurotroneAgentDatabaseExecution(options);
     try {
       await expect(ordinary.prepare(source)).resolves.toBeUndefined();
       expect(opened.filter(({ agentId }) => agentId === "creating")).toHaveLength(1);
@@ -177,7 +177,7 @@ it("retires a CLI one-shot's warm executor after the CLI window", async () => {
 it("drains dependent readers before retiring warm executors during shutdown", async () => {
   const first = await fillIdlePool();
   const readerClosed = vi.fn();
-  registerOAgentDatabaseSyncResource({
+  registerAurotroneAgentDatabaseSyncResource({
     agentId: first.agentId,
     path: first.path,
     revoke() {},
@@ -198,7 +198,7 @@ it("drains dependent readers before retiring warm executors during shutdown", as
   await borrowing.release();
   await vi.advanceTimersByTimeAsync(SQLITE_IDLE_HANDLE_TTL_MS);
   expect(closedAgents()).toEqual(["second"]);
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   expect(closedAgents()).toEqual(["first", "second", "third", "fourth"]);
   expect(opened.every(({ close }) => close.mock.calls.length === 1)).toBe(true);
 });

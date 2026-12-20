@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import type { ProviderAuthContext } from "o/plugin-sdk/plugin-entry";
-import * as ssrf from "o/plugin-sdk/ssrf-runtime";
+import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
+import * as ssrf from "aurotrone/plugin-sdk/ssrf-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createRequestyOAuthAuthMethod } from "./oauth.js";
 
@@ -93,7 +93,7 @@ it("signs in on an ephemeral loopback port and saves a key for the only group", 
   expect(redirectUri).toMatch(/^http:\/\/127\.0\.0\.1:[1-9]\d*\/callback$/);
   expect(Object.fromEntries(signInUrl.searchParams)).toMatchObject({
     response_type: "code",
-    client_id: "requesty-o",
+    client_id: "requesty-aurotrone",
     scope: "manage:group:r manage:apikey:w",
     resource: `${API}/v1/manage`,
     code_challenge_method: "S256",
@@ -107,7 +107,7 @@ it("signs in on an ephemeral loopback port and saves a key for the only group", 
     grant_type: "authorization_code",
     code: "AUTHCODE",
     redirect_uri: redirectUri,
-    client_id: "requesty-o",
+    client_id: "requesty-aurotrone",
     code_verifier: expect.any(String),
   });
   expect(signInUrl.searchParams.get("code_challenge")).toBe(

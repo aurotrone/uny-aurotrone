@@ -13,7 +13,7 @@ import {
 import type { AgentModelEntryConfig } from "../config/types.agent-defaults.js";
 import type { AgentRuntimePolicyConfig } from "../config/types.agents-shared.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ProviderResolveModelRoutesContext } from "../plugin-sdk/provider-model-types.js";
 import { isDeeplyFrozenPlainData } from "../shared/immutable-data.js";
 import { isDefaultAgentRuntimeId, normalizeOptionalAgentRuntimeId } from "./agent-runtime-id.js";
@@ -32,7 +32,7 @@ export type AgentRuntimePolicyScope = { sessionKey?: string } & (
 );
 
 export function resolveAgentRuntimePolicyAgentId(
-  params: AgentRuntimePolicyScope & { config?: OConfig },
+  params: AgentRuntimePolicyScope & { config?: AurotroneConfig },
 ): string | undefined {
   if (params.agentScope) {
     return params.agentScope.kind === "prepared" ? params.agentScope.agentId : undefined;
@@ -75,7 +75,7 @@ const agentModelPolicyIndexes = new WeakMap<
 
 function readAgentModelPolicyIndex(
   models: Record<string, AgentModelEntryConfig>,
-  config: OConfig,
+  config: AurotroneConfig,
 ) {
   const publication =
     config === getRuntimeConfigSnapshot() ? getRuntimeConfigSnapshotMetadata() : null;
@@ -192,7 +192,7 @@ function modelEntryMatchKind(params: {
 }
 
 function resolveAgentModelEntryRuntimePolicy(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   provider?: string;
   modelId?: string;
   agentId?: string;
@@ -258,7 +258,7 @@ function resolveModelConfig(params: {
 
 export function resolveModelRuntimePolicy(
   params: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     provider?: string;
     modelId?: string;
   } & AgentRuntimePolicyScope,

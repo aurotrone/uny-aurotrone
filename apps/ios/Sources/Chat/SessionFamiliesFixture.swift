@@ -1,27 +1,27 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 
-/// `--o-session-families-fixture`: parents with their children for the sidebar and the Sessions page. A
+/// `--aurotrone-session-families-fixture`: parents with their children for the sidebar and the Sessions page. A
 /// grouped parent has a child without a group and a child with its own group, and a second parent has more
 /// children than a parent lists at first. Local rows only; no Gateway requests.
 extension ScreenshotFixtureMode {
     static var sessionFamiliesEnabled: Bool {
-        ProcessInfo.processInfo.arguments.contains("--o-session-families-fixture")
+        ProcessInfo.processInfo.arguments.contains("--aurotrone-session-families-fixture")
     }
 
     /// One clock for the fixture, so repeated reads return equal rows.
     static let sessionFamiliesStart = Date()
 
-    static func sessionFamilyRows(now: Date = Self.sessionFamiliesStart) -> [OChatSessionEntry] {
+    static func sessionFamilyRows(now: Date = Self.sessionFamiliesStart) -> [AurotroneChatSessionEntry] {
         let nowMs = now.timeIntervalSince1970 * 1000
         func fixtureSession(
             _ key: String,
             _ label: String,
             minutesAgo: Double,
             parent: String? = nil,
-            category: String? = nil) -> OChatSessionEntry
+            category: String? = nil) -> AurotroneChatSessionEntry
         {
-            var entry = OChatSessionEntry(key: "agent:main:\(key)")
+            var entry = AurotroneChatSessionEntry(key: "agent:main:\(key)")
             entry.label = label
             entry.agentId = "main"
             entry.updatedAt = nowMs - minutesAgo * 60000
@@ -29,7 +29,7 @@ extension ScreenshotFixtureMode {
             entry.category = category
             return entry
         }
-        let unreadFailures = ProcessInfo.processInfo.arguments.contains("--o-family-unread-failures")
+        let unreadFailures = ProcessInfo.processInfo.arguments.contains("--aurotrone-family-unread-failures")
         let launchTasks = [
             "Draft the announcement", "Record the demo", "Update the changelog", "Refresh the screenshots",
             "Check the docs links", "Write the release notes", "Prepare the newsletter", "Schedule the posts",

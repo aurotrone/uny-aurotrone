@@ -4,8 +4,8 @@ import {
   getNodeSqliteKysely,
   sqliteStringSet,
 } from "../../infra/kysely-sync.js";
-import type { DB as OAgentKyselyDatabase } from "../../state/o-agent-db.generated.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import {
   isBindableConversationAddress,
   normalizeStoredConversationRef,
@@ -17,12 +17,12 @@ import { parseStoredConversationRouteContext } from "./conversation-route-contex
 import { parseSessionEntryJson } from "./session-accessor.sqlite-status.js";
 
 export function selectConversationRowsFromDatabase(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   options: ConversationReadQuery = {},
 ): ConversationRecord[] {
   const db = getNodeSqliteKysely<
     Pick<
-      OAgentKyselyDatabase,
+      AurotroneAgentKyselyDatabase,
       "conversations" | "session_conversations" | "session_windows" | "session_nodes"
     >
   >(database.db);
@@ -178,7 +178,7 @@ export function selectConversationRowsFromDatabase(
 }
 
 export function resolveConversationInDatabase(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   conversationRef: string,
 ): ConversationRecord | undefined {
   return selectConversationRowsFromDatabase(database, { conversationRef, limit: 1 })[0];

@@ -9,7 +9,7 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import type { SubagentRunRecord } from "../../src/agents/subagents/registry/subagent-registry.types.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
 import { startConnectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
@@ -84,7 +84,7 @@ const baselineResumes = parseStrictIntegerOption({
 assert(baselineResumes <= 12, "--baseline-resumes cannot exceed the 12 seeded runs");
 const root = path.resolve(values.root);
 const fixture = JSON.parse(readFileSync(path.join(root, "fixture.json"), "utf8"));
-assert.equal(fixture.format, "o-session-read-transactions-v1");
+assert.equal(fixture.format, "aurotrone-session-read-transactions-v1");
 process.env = {
   ...createGatewayBenchEnv(path.join(root, "home"), path.join(root, "aurotrone.json"), {
     startupTrace: false,
@@ -92,16 +92,16 @@ process.env = {
   AUROTRONE_STATE_DIR: root,
   TMPDIR: path.join(root, "tmp"),
 };
-const cfg: OConfig = JSON.parse(readFileSync(process.env.AUROTRONE_CONFIG_PATH!, "utf8"));
-const agent = await import("../../src/state/o-agent-db.js");
-const state = await import("../../src/state/o-state-db.js");
+const cfg: AurotroneConfig = JSON.parse(readFileSync(process.env.AUROTRONE_CONFIG_PATH!, "utf8"));
+const agent = await import("../../src/state/aurotrone-agent-db.js");
+const state = await import("../../src/state/aurotrone-state-db.js");
 const { readConfigMachineState } = await import("../../src/state/config-machine-state.js");
 const { writeConfigMachineState } = await import("../../src/state/config-machine-state-write.js");
-agent.openOAgentDatabase({ agentId: "main" });
+agent.openAurotroneAgentDatabase({ agentId: "main" });
 if (values.seed) {
   const { writeSessionEntry } =
     await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
-  agent.runOAgentWriteTransaction(
+  agent.runAurotroneAgentWriteTransaction(
     (owned) => {
       const rows = owned.db
         .prepare("SELECT session_key, entry_json FROM session_nodes ORDER BY session_key LIMIT 12")
@@ -229,7 +229,7 @@ registerHooks({
               options.onReplyOperationAdmitted(admission.operation);
               await event.beforeStart();
               event.onStarted();
-              channel("o.perf.restart-resume-admission").publish(params.ctx.SessionKey);
+              channel("aurotrone.perf.restart-resume-admission").publish(params.ctx.SessionKey);
               return { queuedFinal: false, counts: { tool: 0, block: 0, final: 0 } };
             } finally { admission.operation.complete(); }
           }`,
@@ -251,7 +251,7 @@ registerHooks({
           import { channel as workspaceMeasureChannel } from "node:diagnostics_channel";
           export function measuredEnqueue(text, options) {
             const receipt = enqueueSessionEventForHost(text, options);
-            workspaceMeasureChannel("o.perf.restart-resume-receipt").publish(receipt);
+            workspaceMeasureChannel("aurotrone.perf.restart-resume-receipt").publish(receipt);
             return receipt;
           }
           export { measuredEnqueue as enqueueSessionEventForHost };`,
@@ -274,7 +274,7 @@ registerHooks({
           export { captureSessionEventTargetForHost } from "./session-event-target.ts";
           export function enqueueSessionEventForHost(text, options) {
             options.expectedTarget.assertCurrent?.();
-            channel("o.perf.restart-resume-admission").publish(options.sessionKey);
+            channel("aurotrone.perf.restart-resume-admission").publish(options.sessionKey);
             return {
               accepted: Promise.resolve({ok: true}), id: "synthetic-restart-input",
               settled: Promise.resolve({status: "completed", executionStarted: true, delivered: false}),
@@ -293,7 +293,7 @@ registerHooks({
 });
 type MeasureInput = {
   context: {
-    getRuntimeConfig: () => OConfig;
+    getRuntimeConfig: () => AurotroneConfig;
     restartResumeWindow?: { startedAt: number; endedAt: number };
     restartResumeWindows?: Record<string, Array<{ startedAt: number; endedAt: number }>>;
   };
@@ -302,12 +302,12 @@ type MeasureInput = {
 };
 type Owner = {
   persistRunningSessionsForRestart(input: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     signal?: AbortSignal;
   }): Promise<void>;
   resumeMarkedSessions(input: MeasureInput): Promise<void>;
   prepareAgentRestartRecovery(input: {
-    context: { getRuntimeConfig: () => OConfig };
+    context: { getRuntimeConfig: () => AurotroneConfig };
     signal: AbortSignal;
     log: { warn: (message: string) => void };
     agentId: string;
@@ -358,7 +358,7 @@ const input = {
 const { writeSessionEntry, readExactSessionEntryRow } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
 const seededRows = agent
-  .openOAgentDatabase({ agentId: "main" })
+  .openAurotroneAgentDatabase({ agentId: "main" })
   .db.prepare(
     `SELECT session_key, entry_json FROM session_nodes ORDER BY session_key LIMIT ${values.mark ? 60 : values["cold-stale"] ? 30 : 12}`,
   )
@@ -370,7 +370,7 @@ const seededRows = agent
 if (values["cold-stale"]) {
   const { retainSessionColdNavigationInTransaction } =
     await import("../../src/config/sessions/session-cold-storage-navigation.js");
-  agent.runOAgentWriteTransaction(
+  agent.runAurotroneAgentWriteTransaction(
     (database) => {
       for (const { entry } of seededRows) {
         const runId = `announce:requester-settle:${entry.sessionId}`;
@@ -487,7 +487,7 @@ const retainedHeap = Array.from({ length: heapMiB }, (_, index) =>
 global.gc();
 const retainedHeapUsed = process.memoryUsage().heapUsed;
 const seedMarkers = () =>
-  agent.runOAgentWriteTransaction(
+  agent.runAurotroneAgentWriteTransaction(
     (owned) => {
       assert.equal(seededRows.length, 60);
       for (const { sessionKey, entry } of seededRows) {
@@ -500,7 +500,7 @@ let workspaceBinding: import("../../src/config/sessions/types.js").SessionEntry[
   seededRows[0]?.entry.worktree;
 const seedResume = () => {
   if (values["cold-stale"]) {
-    agent.runOAgentWriteTransaction(
+    agent.runAurotroneAgentWriteTransaction(
       (database) => {
         for (const [index, { sessionKey, entry }] of seededRows.entries()) {
           writeSessionEntry(database, sessionKey, {
@@ -523,7 +523,7 @@ const seedResume = () => {
     return;
   }
   writeConfigMachineState("gateway.restartRecovery", { main: [predecessor] });
-  agent.runOAgentWriteTransaction(
+  agent.runAurotroneAgentWriteTransaction(
     (owned) => {
       assert.equal(seededRows.length, 12);
       for (const [index, row] of seededRows.entries()) {
@@ -563,12 +563,12 @@ const seedResume = () => {
 let admissions = 0;
 const admissionOrder: string[] = [];
 const receipts: Array<Promise<unknown>> = [];
-const receiptDiagnostics = channel("o.perf.restart-resume-receipt");
+const receiptDiagnostics = channel("aurotrone.perf.restart-resume-receipt");
 const onReceipt = (receipt: unknown) => {
   receipts.push((receipt as { settled: Promise<unknown> }).settled);
 };
 receiptDiagnostics.subscribe(onReceipt);
-const admissionDiagnostics = channel("o.perf.restart-resume-admission");
+const admissionDiagnostics = channel("aurotrone.perf.restart-resume-admission");
 const onAdmission = (key: unknown) => {
   admissionOrder.push(String(key));
   admissions++;
@@ -596,7 +596,7 @@ const measureOwner = async (arm: number) => {
       const wallMs = performance.now() - started;
       const remaining = seededRows.filter(
         ({ sessionKey }) =>
-          readExactSessionEntryRow(agent.openOAgentDatabase({ agentId: "main" }), sessionKey)
+          readExactSessionEntryRow(agent.openAurotroneAgentDatabase({ agentId: "main" }), sessionKey)
             ?.entry.mainRestartRecovery !== undefined,
       ).length;
       const failed = arm === 0 || values.control;
@@ -666,7 +666,7 @@ const measureOwner = async (arm: number) => {
 const retainWorkspaceBinding = () => {
   if (values.workspace) {
     const entry = readExactSessionEntryRow(
-      agent.openOAgentDatabase({ agentId: "main" }),
+      agent.openAurotroneAgentDatabase({ agentId: "main" }),
       seededRows[0]!.sessionKey,
     )?.entry;
     workspaceBinding = entry?.worktree ?? workspaceBinding;
@@ -677,7 +677,7 @@ const markedPerCall = (arm: number) =>
 const inspector = new Session();
 const samples = [];
 let completedHistoryTasks = 0;
-const taskDiagnostics = channel("o.worker.task");
+const taskDiagnostics = channel("aurotrone.worker.task");
 const onTask = (value: unknown) => {
   if (
     value &&
@@ -768,7 +768,7 @@ try {
             seededRows.filter(
               ({ sessionKey }) =>
                 readExactSessionEntryRow(
-                  agent.openOAgentDatabase({ agentId: "main" }),
+                  agent.openAurotroneAgentDatabase({ agentId: "main" }),
                   sessionKey,
                 )?.entry.resumeAfterRestart,
             ).length,
@@ -781,7 +781,7 @@ try {
         values.resume && !values["cold-stale"]
           ? seededRows.slice(4).filter(({ sessionKey }) => {
               const row = readExactSessionEntryRow(
-                agent.openOAgentDatabase({ agentId: "main" }),
+                agent.openAurotroneAgentDatabase({ agentId: "main" }),
                 sessionKey,
               )?.entry;
               return row?.status === "killed" && row.lifecycleRunId === undefined;
@@ -878,6 +878,6 @@ try {
   admissionDiagnostics.unsubscribe(onAdmission);
   receiptDiagnostics.unsubscribe(onReceipt);
   inspector.disconnect();
-  await agent.closeOAgentDatabasesAsync();
-  await state.closeOStateDatabaseAsync();
+  await agent.closeAurotroneAgentDatabasesAsync();
+  await state.closeAurotroneStateDatabaseAsync();
 }

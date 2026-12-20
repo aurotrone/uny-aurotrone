@@ -1,3 +1,3 @@
-import OProtocol
+import AurotroneProtocol
 
-public typealias AnyCodable = OProtocol.AnyCodable
+public typealias AnyCodable = AurotroneProtocol.AnyCodable

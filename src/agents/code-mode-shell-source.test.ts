@@ -62,7 +62,7 @@ describe("Code Mode source preparation", () => {
   it.each(["const value = ;", "export const answer = 7;", "export { answer };"])(
     "rejects invalid guest syntax without misclassifying it as shell %j",
     (source) => {
-      expect(() => prepareSource(source)).toThrow("SyntaxError at o-code-mode:user.js:");
+      expect(() => prepareSource(source)).toThrow("SyntaxError at aurotrone-code-mode:user.js:");
     },
   );
 
@@ -82,7 +82,7 @@ describe("Code Mode source preparation", () => {
       expect(() => prepareSource(source)).toThrow(
         shell
           ? "code-mode exec runs JavaScript, not shell commands."
-          : "SyntaxError at o-code-mode:user.js:",
+          : "SyntaxError at aurotrone-code-mode:user.js:",
       );
       const cpu = process.threadCpuUsage(started);
       expect((cpu.user + cpu.system) / 1_000).toBeLessThan(1_000);

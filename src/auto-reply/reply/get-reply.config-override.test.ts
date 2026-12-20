@@ -7,7 +7,7 @@ import { createTestOperatorAuthority } from "../../agents/admitted-run-context.t
 import { modelDefinition } from "../../agents/model-auth.fixtures.test-support.js";
 import { resolveModelRefFromString } from "../../agents/model-selection-shared.js";
 import type { PreparedReplyDispatchRuntime } from "../../agents/prepared-model-runtime.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { SessionWorkStartInvalidatedError } from "../../config/sessions/lifecycle.js";
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { createSessionDiffBaselineCaptureClaim } from "../../config/sessions/session-diff-baseline-capture.js";
@@ -65,7 +65,7 @@ const modelCatalog = [
   { provider: primary.provider, id: primary.model, name: "GPT-5.5", reasoning: true },
   { provider: fallback.provider, id: fallback.model, name: "Claude Fallback", reasoning: false },
 ];
-const resolvedConfig: OConfig = {
+const resolvedConfig: AurotroneConfig = {
   channels: { telegram: { botToken: "resolved-telegram-token" } },
   agents: { defaults: { userTimezone: "America/New_York" } },
 };
@@ -277,7 +277,7 @@ describe("getReplyFromConfig configOverride", () => {
       "---\nname: launchskill\ndescription: Published workspace skill.\nuser-invocable: true\n---\nRead the request.\n",
     );
     const session = await seedSession({ sessionId: "published-workspace", updatedAt: Date.now() });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         defaults: { systemAgent: { agentId: "main" } },
@@ -327,7 +327,7 @@ describe("getReplyFromConfig configOverride", () => {
   });
 });
 
-function makeReasoningModelConfig(): OConfig {
+function makeReasoningModelConfig(): AurotroneConfig {
   return withFastReplyConfig({
     agents: {
       defaults: {

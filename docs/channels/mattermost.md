@@ -87,7 +87,7 @@ Registered commands: `/oc_status`, `/oc_model`, `/oc_models`, `/oc_new`, `/oc_he
 
 <AccordionGroup>
   <Accordion title="Reachability requirement">
-    The Mattermost server must be able to reach the callback endpoint. Do not use `localhost` unless both run on the same host, and do not use your Mattermost base URL unless it reverse-proxies `/api/channels/mattermost/command` to O.
+    The Mattermost server must be able to reach the callback endpoint. Do not use `localhost` unless both run on the same host, and do not use your Mattermost base URL unless it reverse-proxies `/api/channels/mattermost/command` to Aurotrone.
 
     To check, run `curl https://<gateway-host>/api/channels/mattermost/command`. It should return `405 Method Not Allowed` from Aurotrone, not `404`.
 
@@ -343,7 +343,7 @@ Prefer the `message` tool. Scripts that post buttons through the Mattermost REST
 import hmac, hashlib, json
 
 secret = hmac.new(
-    b"o-mattermost-interactions",
+    b"aurotrone-mattermost-interactions",
     bot_token.encode(), hashlib.sha256
 ).hexdigest()
 

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { GatewayService } from "../../daemon/service.js";
 import { gatewayHealthResponse } from "../../gateway/health-response.test-support.js";
 import { CommandProcessCleanupError } from "../../process/exec-result.js";
@@ -34,7 +34,7 @@ vi.mock("../../daemon/service.js", () => ({
   resolveGatewayService: () => ({ readRuntime, readCommand, isAbsent }),
 }));
 const { waitForGatewayDiagnosticReadiness } = await import("./diagnostic-readiness.js");
-const noAuthConfig: OConfig = { gateway: { auth: { mode: "none" } } };
+const noAuthConfig: AurotroneConfig = { gateway: { auth: { mode: "none" } } };
 const nativeCommand = { programArguments: ["gateway", "--port", "18789"] };
 
 function waitForReadiness(options: Parameters<typeof waitForGatewayDiagnosticReadiness>[0] = {}) {
@@ -114,7 +114,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-it.each<{ envUrl?: string; url?: string; config?: OConfig }>([
+it.each<{ envUrl?: string; url?: string; config?: AurotroneConfig }>([
   { url: "ws://127.0.0.1:18789" },
   { config: { gateway: { mode: "remote", remote: { url: "wss://peer.example" } } } },
   { envUrl: "wss://peer.example" },
@@ -167,7 +167,7 @@ it.each([
   "observes startup within %d ms, ready at %d ms (late owner=%s, kind=%s)",
   async (timeoutMs, readyAtMs, ownerAppearsDuringProbe, ownerKind) => {
     isAbsent.mockResolvedValue(true);
-    const config: OConfig = { gateway: { port: 19091, auth: { mode: "token" } } };
+    const config: AurotroneConfig = { gateway: { port: 19091, auth: { mode: "token" } } };
     resolveGatewayProbeAuthSafeWithSecretInputs.mockResolvedValue({
       auth: { token: "fixture-token" },
     });
@@ -501,7 +501,7 @@ it.each(["loaded", "unverifiable", "absent", "stopped", "unknown"] as const)(
           ? { status: "stopped", missingUnit: true }
           : {
               status: "unknown",
-              systemLaunchDaemon: { status: owner, serviceTarget: "system/ai.o.gateway" },
+              systemLaunchDaemon: { status: owner, serviceTarget: "system/ai.aurotrone.gateway" },
             },
       );
     }

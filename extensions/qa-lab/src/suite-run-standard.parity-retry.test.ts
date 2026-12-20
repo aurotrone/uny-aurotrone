@@ -71,7 +71,7 @@ const mocks = vi.hoisted(() => ({
   runQaSuiteRoundTripProbe: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/agent-harness", () => ({
+vi.mock("aurotrone/plugin-sdk/agent-harness", () => ({
   disposeRegisteredAgentHarnesses: vi.fn(async () => {}),
 }));
 vi.mock("./gateway-child.js", () => ({

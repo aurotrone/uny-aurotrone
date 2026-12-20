@@ -1,7 +1,7 @@
-import { resolveAgentDir, resolveDefaultModelForAgent } from "o/plugin-sdk/agent-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveAutoImageModel } from "o/plugin-sdk/media-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+import { resolveAgentDir, resolveDefaultModelForAgent } from "aurotrone/plugin-sdk/agent-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveAutoImageModel } from "aurotrone/plugin-sdk/media-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import { getTelegramRuntime } from "./runtime.js";
 export {
   cacheSticker,
@@ -17,7 +17,7 @@ const STICKER_DESCRIPTION_PROMPT =
 
 export interface DescribeStickerParams {
   imagePath: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentDir?: string;
   agentId?: string;
 }

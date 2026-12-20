@@ -9,7 +9,7 @@ import { createSessionMaintenanceFollowup } from "../../agents/session-maintenan
 import { captureUserMessageExcerptResolver } from "../../agents/tools/user-message-excerpt.js";
 import { resolveSessionStorePathForScope } from "../../config/sessions/session-store-path.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import {
   delegateMemoryAudience,
@@ -35,7 +35,7 @@ const log = createSubsystemLogger("auto-reply/memory-flush");
 const MEMORY_FLUSH_FILE_WRITE_TOOLS = ["write"] as const;
 
 export async function prepareMemoryFlushAttempt(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   followupRun: FollowupRun;
   sessionEntry?: SessionEntry;
   sessionKey?: string;

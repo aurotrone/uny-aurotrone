@@ -7,21 +7,21 @@ import {
   replaceSessionEntry,
 } from "../../../config/sessions/session-accessor.js";
 import type { GatewayOperatorRoleDefinition } from "../../../config/types.gateway.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../../../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../../../plugins/runtime.js";
 import type { RealtimeVoiceProviderPlugin } from "../../../plugins/types.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { openOAgentDatabase } from "../../../state/o-agent-db.js";
-import { openOStateDatabase } from "../../../state/o-state-db.js";
+import { openAurotroneAgentDatabase } from "../../../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../../../state/aurotrone-state-db.js";
 import { prepareUserProfileCatalog } from "../../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../../state/user-profiles.js";
 import * as clientVoiceSession from "../../../talk/client-voice-session.js";
 import { clientVoiceSessionTesting } from "../../../talk/client-voice-session.test-support.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { handleGatewayRequest } from "../../server-methods.js";
 import type { GatewayRequestContext, GatewayRequestHandlers } from "../../server-methods/types.js";
 import { sharingPolicyClient } from "../../session-sharing.test-utils.js";
@@ -100,7 +100,7 @@ function writeSession(
   });
 }
 
-function setConfig(overrides: Partial<OConfig>) {
+function setConfig(overrides: Partial<AurotroneConfig>) {
   config = { ...config, ...overrides };
   setRuntimeConfigSnapshot(config);
 }
@@ -144,9 +144,9 @@ function expectCreated(
   expect(respond).toHaveBeenCalledWith(true, result, undefined);
 }
 
-let state: OTestState;
+let state: AurotroneTestState;
 let releaseProfileCatalog: (() => void) | undefined;
-let config: OConfig;
+let config: AurotroneConfig;
 let client: ReturnType<typeof sharingPolicyClient> & { connId: string };
 const createBrowserSession = vi.fn<
   NonNullable<RealtimeVoiceProviderPlugin["createBrowserSession"]>
@@ -187,7 +187,7 @@ async function dispatch(
 }
 
 beforeEach(async () => {
-  state = await createOTestState({ label: "talk-target", prepareProfileCatalog: true });
+  state = await createAurotroneTestState({ label: "talk-target", prepareProfileCatalog: true });
   client = {
     ...sharingPolicyClient({ user: ensureProfileForEmail("listener@example.test").id }),
     connId: "talk-target-test",
@@ -208,7 +208,7 @@ beforeEach(async () => {
     capabilities: { supportsGatewayControl: true, supportsToolCalls: true },
     createBrowserSession,
   };
-  Object.defineProperty(provider, Symbol.for("o.internal.realtime-voice-provider.v1"), {
+  Object.defineProperty(provider, Symbol.for("aurotrone.internal.realtime-voice-provider.v1"), {
     value: { isBrowserSessionConfigured: () => true, cancelBrowserSession },
   });
   mocks.resolveConfiguredRealtimeVoiceProviderAsync.mockReturnValue({
@@ -256,11 +256,11 @@ it("creates Talk in its custom suffixed store without adopting an unsuffixed dec
   config.session = { store: state.statePath("shared.json") };
   config.agents!.defaults = { sessionStore: { agentId: "primary" } };
   setRuntimeConfigSnapshot(config);
-  const unsuffixed = openOAgentDatabase({
+  const unsuffixed = openAurotroneAgentDatabase({
     agentId: "main",
     path: state.statePath("shared.sqlite"),
   });
-  const selected = openOAgentDatabase({
+  const selected = openAurotroneAgentDatabase({
     agentId: "primary",
     path: state.statePath("shared.primary.sqlite"),
   });
@@ -488,13 +488,13 @@ it.each(["none", "agent-consult"])(
     const request = createBrowserSession.mock.calls[0]![0];
     expect(request.runAgentConsult).toBeUndefined();
     expect(request.tools).toBeUndefined();
-    expect(request.instructions).not.toContain("o_agent_consult");
+    expect(request.instructions).not.toContain("aurotrone_agent_consult");
     for (const identity of [{ voiceSessionId }, {}]) {
       const consult = await dispatch("talk.client.toolCall", {
         ...identity,
         sessionKey: voiceScope.sessionKey,
         callId: "unused-tool",
-        name: "o_agent_consult",
+        name: "aurotrone_agent_consult",
         args: { question: "Check status" },
       });
       expect(consult).toHaveBeenCalledWith(
@@ -640,7 +640,7 @@ it.each(
   await writeSession(sessionId, { archivedAt: 2 });
   if (reason === "worker placement") {
     const placements = createWorkerSessionPlacementStore({
-      database: openOStateDatabase(),
+      database: openAurotroneStateDatabase(),
     });
     context.workerSessionPlacementService = placements;
     vi.spyOn(placements, "getManyAsync").mockResolvedValue(

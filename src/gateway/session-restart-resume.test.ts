@@ -28,7 +28,7 @@ import {
 import * as pendingInputWithdrawal from "../config/sessions/session-pending-input-withdrawal.js";
 import * as storeTargets from "../config/sessions/session-store-target-runtime.js";
 import type { InternalSessionEntry, SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { rotateAgentEventLifecycleGeneration } from "../infra/agent-events.js";
 import { claimAgentRunContext, releaseAgentRunContext } from "../infra/agent-run-registry.js";
 import { withSessionTurn } from "../sessions/session-controller.admission.js";
@@ -39,10 +39,10 @@ import {
 } from "../state/agent-database-admission.js";
 import { createAgentDatabaseStartupObservation } from "../state/agent-database-startup-observation.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureGatewayOwnerProfile, ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { captureQueuedOperatorRecoverySource } from "./operator-run-recovery-source.js";
 import {
   createOperatorRecoveryFixture,
@@ -63,7 +63,7 @@ const MISSING_REQUESTER_REASON =
   "The original requester's sign-in was not saved, so its permissions cannot be checked.";
 
 it("requests original recorded custody only at the actual marked restart admission", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const person = ensureProfileForEmail("restart-source-intent@example.test");
@@ -116,7 +116,7 @@ it("requests original recorded custody only at the actual marked restart admissi
   }));
 
 it("limits restart discovery to the default store being admitted", ({ signal }) =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {}, other: {} } } };
     setRuntimeConfigSnapshot(cfg);
     using inventory = vi.spyOn(storeTargets, "prepareSessionStoreTargetInventoryRead");
@@ -134,7 +134,7 @@ it("limits restart discovery to the default store being admitted", ({ signal }) 
 it.for(["prepared", "managed", "crash", "slow-crash", "failed"] as const)(
   "retains restart work across readable but write-pending preparation (%s)",
   (mode, test) =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const cfg = { agents: { entries: { main: {} } } };
       setRuntimeConfigSnapshot(cfg);
       const crash = mode === "crash" || mode === "slow-crash" || mode === "failed";
@@ -173,7 +173,7 @@ it.for(["prepared", "managed", "crash", "slow-crash", "failed"] as const)(
               },
             }),
       });
-      const database = openOAgentDatabase({ agentId: "main" });
+      const database = openAurotroneAgentDatabase({ agentId: "main" });
       const open = createDeferredCore();
       const opened = createDeferredCore();
       const waiting = createDeferredCore();
@@ -366,7 +366,7 @@ it.for(["prepared", "managed", "crash", "slow-crash", "failed"] as const)(
 it.each(["crash", "markers", "failed-preparation", "clean-or-unknown"] as const)(
   "bounds orphan recovery to the predecessor and settles abandoned runs (%s)",
   (mode) =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const cfg = { agents: { entries: { main: {}, other: {} } } };
       setRuntimeConfigSnapshot(cfg);
       const sessionTarget = (name: string) => {
@@ -534,7 +534,7 @@ it.each(["crash", "markers", "failed-preparation", "clean-or-unknown"] as const)
 );
 
 it.for(["archived", "incognito"] as const)("does not mark a %s hidden message wait", (kind) =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const target = { agentId: "main", sessionKey: `agent:main:subagent:${kind}` };
     const runId = `parked-${kind}`;
@@ -569,7 +569,7 @@ it.for(["archived", "incognito"] as const)("does not mark a %s hidden message wa
 it.each([false, true])(
   "selects only an unambiguous live execution alongside an older wait (concurrent: %s)",
   (concurrent) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const target = {
         agentId: "main",
@@ -618,7 +618,7 @@ it.each([false, true])(
 it.each(["restart", "user", "completed"] as const)(
   "selects retained %s work at the restart marker snapshot",
   (ending) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const target = {
         agentId: "main",
@@ -653,7 +653,7 @@ it.each(["restart", "user", "completed"] as const)(
 );
 
 it("keeps completed reply roots unmarked while accepted inputs remain durable", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const target = {
       agentId: "main",
@@ -699,7 +699,7 @@ it("keeps completed reply roots unmarked while accepted inputs remain durable", 
   }));
 
 it("marks ordinary conversations without inheriting cron or external execution ownership", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const cases: Array<{
       sessionKey: string;
@@ -786,8 +786,8 @@ it("marks ordinary conversations without inheriting cron or external execution o
   }));
 
 it("records a visible refusal for consumed and queued inputs when their owner cannot resume", () =>
-  withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
-    const cfg: OConfig = {
+  withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    const cfg: AurotroneConfig = {
       gateway: {
         roles: {
           default: "writer",
@@ -827,7 +827,7 @@ it("records a visible refusal for consumed and queued inputs when their owner ca
         content: "Accepted before restart",
         timestamp: 1,
         idempotencyKey: "queued-before-revocation:user",
-        __o: { senderIdentity: { type: "profile", id: profile.id } },
+        __aurotrone: { senderIdentity: { type: "profile", id: profile.id } },
       },
       assertCurrent() {},
     });
@@ -903,7 +903,7 @@ it("records a visible refusal for consumed and queued inputs when their owner ca
   }));
 
 it("fails a captured browser-copilot send instead of running without its live binding", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const profile = ensureGatewayOwnerProfile("Browser owner");
     const target = {
@@ -924,7 +924,7 @@ it("fails a captured browser-copilot send instead of running without its live bi
         content: "Inspect the selected tab",
         timestamp: 1,
         idempotencyKey: "bound-browser-send:user",
-        __o: {
+        __aurotrone: {
           senderIdentity: { type: "profile", id: profile.id },
           transport: {
             clients: [{ id: GATEWAY_CLIENT_IDS.BROWSER_COPILOT, mode: GATEWAY_CLIENT_MODES.UI }],
@@ -962,11 +962,11 @@ it("fails a captured browser-copilot send instead of running without its live bi
   }));
 
 it("refuses recent source-less legacy cycles once and settles crash inputs", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const target = { agentId: "main", sessionKey: "agent:main:crashed", sessionId: "crashed" };
     replaceSessionEntrySync(target, { sessionId: target.sessionId, updatedAt: 1 });
-    const database = openOAgentDatabase({ agentId: "main" });
+    const database = openAurotroneAgentDatabase({ agentId: "main" });
     for (const [name, hoursAgo, status, abortedLastRun, tombstone] of [
       ["legacy", 1, "interrupted", true, undefined],
       ["stale", 7, "interrupted", true, undefined],
@@ -1084,7 +1084,7 @@ it.for([
 ] as const)(
   "resumes a $live interrupted under scope $written only at startup scope $startup",
   ({ live, written, startup, resumes }) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const cfg = { agents: { entries: { main: {} } } };
       setRuntimeConfigSnapshot(cfg);
       const name = `scoped-${live}-${written ?? "none"}-${startup ?? "none"}`;
@@ -1138,7 +1138,7 @@ it.for([
         await turn?.operation.ownerSettlement;
         queued.finish("interrupted", "failed");
         await queued.settled?.();
-        openOAgentDatabase({ agentId: "main" })
+        openAurotroneAgentDatabase({ agentId: "main" })
           .db.prepare(
             "UPDATE session_pending_inputs SET state = 'queued', lifecycle_generation = 'previous-process' WHERE input_id = ?",
           )

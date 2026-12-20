@@ -1,7 +1,7 @@
 import { expect, onTestFinished, test } from "vitest";
 import { closeGatewayTestWebSocket } from "../../test/helpers/gateway-websocket.js";
 import { getGatewayContextResolver } from "../plugins/runtime/gateway-context-binding.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { getGatewayLifecycleRuntime } from "./server-lifecycle-runtime-context.js";
 import { rpcReq, writeSessionStore } from "./test-helpers.js";
 import {
@@ -27,7 +27,7 @@ test.each([
   await writeSessionStore({
     entries: { [session.sessionKey]: sessionStoreEntry(session.sessionId) },
   });
-  const database = openOStateDatabase();
+  const database = openAurotroneStateDatabase();
   const placements = createWorkerSessionPlacementStore({ database });
   const active = await advancePlacementFixtureToActive(placements, database, session, {
     environmentId: `environment-${scenario}`,

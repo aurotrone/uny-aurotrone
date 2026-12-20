@@ -158,7 +158,7 @@ describe("update config failure guidance", () => {
           "split the repaired config back into includes and validate again",
         );
         expect(failure.nextAction).toContain(
-          "https://docs.o.ai/gateway/doctor/config-migrations#agent-roster-migration",
+          "https://docs.aurotrone.ai/gateway/doctor/config-migrations#agent-roster-migration",
         );
       } else {
         expect(failure.nextAction).toMatch(/^Run `aurotrone doctor --fix`/);

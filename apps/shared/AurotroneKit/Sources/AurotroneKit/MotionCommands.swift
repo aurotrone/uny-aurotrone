@@ -1,13 +1,13 @@
 import Foundation
 
-public enum OMotionCommand: String, Codable, Sendable {
+public enum AurotroneMotionCommand: String, Codable, Sendable {
     case activity = "motion.activity"
     case pedometer = "motion.pedometer"
 }
 
-public typealias OMotionActivityParams = ODateRangeLimitParams
+public typealias AurotroneMotionActivityParams = AurotroneDateRangeLimitParams
 
-public struct OMotionActivityEntry: Codable, Sendable, Equatable {
+public struct AurotroneMotionActivityEntry: Codable, Sendable, Equatable {
     public var startISO: String
     public var endISO: String
     public var confidence: String
@@ -41,15 +41,15 @@ public struct OMotionActivityEntry: Codable, Sendable, Equatable {
     }
 }
 
-public struct OMotionActivityPayload: Codable, Sendable, Equatable {
-    public var activities: [OMotionActivityEntry]
+public struct AurotroneMotionActivityPayload: Codable, Sendable, Equatable {
+    public var activities: [AurotroneMotionActivityEntry]
 
-    public init(activities: [OMotionActivityEntry]) {
+    public init(activities: [AurotroneMotionActivityEntry]) {
         self.activities = activities
     }
 }
 
-public struct OPedometerParams: Codable, Sendable, Equatable {
+public struct AurotronePedometerParams: Codable, Sendable, Equatable {
     public var startISO: String?
     public var endISO: String?
 
@@ -59,7 +59,7 @@ public struct OPedometerParams: Codable, Sendable, Equatable {
     }
 }
 
-public struct OPedometerPayload: Codable, Sendable, Equatable {
+public struct AurotronePedometerPayload: Codable, Sendable, Equatable {
     public var startISO: String
     public var endISO: String
     public var steps: Int?

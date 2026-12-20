@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createAssistantMessageEventStream, type Context } from "o/plugin-sdk/llm";
+import { createAssistantMessageEventStream, type Context } from "aurotrone/plugin-sdk/llm";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { makeUserMessage } from "../../../test/helpers/user-message.js";
@@ -14,17 +14,17 @@ import {
   loadSessionEntryReadOnly as loadSessionEntry,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import { hasOAgentDatabaseAsyncResources } from "../../state/o-agent-db-resources.js";
+import { hasAurotroneAgentDatabaseAsyncResources } from "../../state/aurotrone-agent-db-resources.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseByPathAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseByPathAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import {
   runWithDeferredSessionSuspension,
   suspendSession,
@@ -67,7 +67,7 @@ beforeAll(async () => {
   vi.doUnmock("../runtime-plan/build.js");
   vi.doUnmock("../../plugins/provider-runtime.js");
   vi.doUnmock("../../plugins/provider-hook-runtime.js");
-  vi.doMock("../models-config.js", () => ({ ensureOModelsJson: vi.fn() }));
+  vi.doMock("../models-config.js", () => ({ ensureAurotroneModelsJson: vi.fn() }));
   vi.doMock("./model.js", async (importOriginal) => {
     const { AuthStorage, ModelRegistry } = await import("../sessions/index.js");
     return {
@@ -115,8 +115,8 @@ async function joinSuspensionWrites() {
 }
 
 async function closeAgentDatabases() {
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
 }
 
 const expectAbsent = async (file: string) => expect(fs.access(file)).rejects.toThrow();
@@ -125,28 +125,28 @@ afterEach(async () => {
   await joinSuspensionWrites();
   await closeAgentDatabases();
   for (const root of tempRoots.dirs) {
-    await closeOStateDatabaseByPathAsync(
-      resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: path.join(root, "final") }),
+    await closeAurotroneStateDatabaseByPathAsync(
+      resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: path.join(root, "final") }),
     );
   }
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   expect(
-    hasOAgentDatabaseAsyncResources(),
+    hasAurotroneAgentDatabaseAsyncResources(),
     "fixture workers must settle before root deletion",
   ).toBe(false);
   tempRoots.cleanup();
 });
 
 afterAll(async () => {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 async function createRun(sessionPersistence?: "durable" | "detached", agentId = "research") {
-  const root = tempRoots.make("o-suspension-boundary-");
+  const root = tempRoots.make("aurotrone-suspension-boundary-");
   const stateDir = path.join(root, "final");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   const agentDir = path.join(root, "staged", "agents", agentId, "agent");
@@ -186,7 +186,7 @@ async function createRun(sessionPersistence?: "durable" | "detached", agentId = 
   return {
     params,
     scope,
-    database: path.join(stateDir, "agents", agentId, "agent", "o-agent.sqlite"),
+    database: path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite"),
     seed: (entry: Parameters<typeof upsertSessionEntryCore>[1] = {}) =>
       upsertSessionEntryCore(scope, { sessionId, updatedAt: 1, ...entry }),
     expectNoAgent: () => expectAbsent(path.join(stateDir, "agents")),

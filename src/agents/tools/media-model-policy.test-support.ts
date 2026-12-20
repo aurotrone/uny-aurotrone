@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withOperatorToolGatewayAuthority } from "../../gateway/server-plugin-in-process-dispatch.js";
 import { createTestOperatorAuthority } from "../admitted-run-context.test-support.js";
 import { prepareOperatorModelPolicy } from "../operator-model-policy.js";
@@ -10,7 +10,7 @@ export function createMediaModelPolicyFixture(
   source: "direct" | "admitted",
   changeHolds: (delta: number) => void,
 ) {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     plugins: { enabled: false },
     agents: {
       entries: { main: {} },

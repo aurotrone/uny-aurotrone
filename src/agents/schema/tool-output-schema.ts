@@ -14,7 +14,7 @@ const immutableOutputSchemas = new WeakMap<
   { variants: ToolOutputSchemaVariants; selected: Map<number, WeakRef<object>> }
 >();
 
-const INPUT_DISCRIMINATOR = "x-o-input-discriminator";
+const INPUT_DISCRIMINATOR = "x-aurotrone-input-discriminator";
 const MAX_REFERENCE_SCAN_NODES = 4096;
 const MAX_REFERENCE_SCAN_DEPTH = 64;
 const SCHEMA_MAP_KEYS = [

@@ -13,7 +13,7 @@ postures and maintenance modes documented on the other pages.
 
 ## Modes and prompting
 
-- In Nix mode (`AUROTRONE_NIX_MODE=1`), read-only doctor checks still work, but `doctor --fix`, `doctor --repair`, `doctor --yes`, and `doctor --generate-gateway-token` are disabled because `aurotrone.json` is immutable. Edit the Nix source for this install instead; for nix-o, use the agent-first [Quick Start](https://github.com/o/nix-o#quick-start).
+- In Nix mode (`AUROTRONE_NIX_MODE=1`), read-only doctor checks still work, but `doctor --fix`, `doctor --repair`, `doctor --yes`, and `doctor --generate-gateway-token` are disabled because `aurotrone.json` is immutable. Edit the Nix source for this install instead; for nix-aurotrone, use the agent-first [Quick Start](https://github.com/aurotrone/nix-aurotrone#quick-start).
 - Interactive prompts (keychain/OAuth fixes, etc.) only run when stdin is a TTY and `--non-interactive` is **not** set. Headless runs (cron, Telegram, no terminal) skip prompts.
 - Standalone non-interactive mode skips prompts, not provider-catalog or runtime-tool validation. Update-time optional checks can be [deferred with warnings](/cli/doctor/running#postures). See [Development debugging](</help/debugging#dev-profile-%2B-dev-gateway-(--dev)>) for built-checkout runs.
 - `--lint` is stricter than `--non-interactive`: always read-only, never prompts, never applies safe migrations. Use `doctor --fix` or `doctor --repair` when you want doctor to make changes.
@@ -55,7 +55,7 @@ If a snapshot worker cannot start, the error names the runtime and working direc
 
 After its checks, `doctor --fix` removes abandoned updater runtimes. A runtime is kept while the update that created it is still running, or while any process runs from it (by executable, arguments or working directory). Doctor names the holder PIDs; let their work finish, then rerun `aurotrone doctor --fix`. A running Gateway does not hold an old runtime unless it runs from it.
 
-- On npm global installs, Doctor reports retained `.o.package-backup-*.databases` (and `.aurotrone-package-backup-*.databases`) directories beside the package, with their size (a lower bound if the scan is incomplete) and a quoted removal command for each. If inspection fails before finding any, list the npm global root manually, including hidden entries. This is warning-only, even with `--fix`: confirm no update or recovery needs them before removing them. Updater-driven Doctor skips this check; run standalone Doctor after the update.
+- On npm global installs, Doctor reports retained `.aurotrone.package-backup-*.databases` (and `.aurotrone-package-backup-*.databases`) directories beside the package, with their size (a lower bound if the scan is incomplete) and a quoted removal command for each. If inspection fails before finding any, list the npm global root manually, including hidden entries. This is warning-only, even with `--fix`: confirm no update or recovery needs them before removing them. Updater-driven Doctor skips this check; run standalone Doctor after the update.
 - Any config write (including a `--fix` repair) rotates a backup to `~/.aurotrone/aurotrone.json.bak` (with a numbered `.bak.1`..`.bak.4` ring). `--fix` also drops unknown config keys reported by schema validation, listing each removal, except while an update is in progress.
 - If `aurotrone.json` cannot be parsed and no last-known-good config can be recovered, `doctor --fix` leaves the file unchanged and exits with an error instead of writing a partial replacement. The error points to `aurotrone config validate` for the exact parse position and explains how to edit or regenerate the config.
 
@@ -108,7 +108,7 @@ An enabled install policy is informational. Static policy configuration errors o
 
 ## Plugins and skills
 
-- If a bundled plugin's saved install path is missing, Doctor shows the path. Run `aurotrone plugins install --bundled <id>` to select the copy included with O.
+- If a bundled plugin's saved install path is missing, Doctor shows the path. Run `aurotrone plugins install --bundled <id>` to select the copy included with Aurotrone.
 - Doctor migrates legacy plugin manifest capability keys only when the manifest is valid UTF-8. It leaves undecodable files unchanged and prints a warning naming the file; preserve the original bytes and convert a copy to UTF-8 before retrying. Other plugin manifests can still be repaired.
 - `doctor --fix` reclaims abandoned legacy plugin captures and retained updater runtimes. A process that may use a runtime, including a runtime process whose working directory or package metadata cannot be read, keeps it, with one warning naming its PID and reason. If process enumeration is incomplete, cleanup is skipped with a warning.
 - First-write native session catalog privacy preferences do not enable plugins or expand `plugins.allow`. Doctor warns when an enabled Codex entry contains only the catalog opt-out and matches the possible accidental enablement from Aurotrone 2026.9.3/9.4. This signature cannot distinguish the old automatic write from an intentional choice, so `--fix` preserves it. If you did not enable Codex, set `plugins.entries.codex.enabled` to `false` and remove `codex` from `plugins.allow` if present, preserving the other entries.

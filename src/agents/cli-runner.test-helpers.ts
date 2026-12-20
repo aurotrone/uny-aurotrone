@@ -24,9 +24,9 @@ import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { PluginRegistryInspectionResources } from "../plugins/registry-inspection-resources.js";
 import { retireInspectionInstances } from "../plugins/registry-inspection.test-support.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
-import { closeOAgentDatabaseByPathAsync } from "../state/o-agent-db.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { captureEnv } from "../test-utils/env.js";
 import { drainSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import {
@@ -75,7 +75,7 @@ export function createCliRepositorySkillFixture(dir: string, taskDir: string, ma
 }
 
 export function wrappedPluginSystemContext(text: string) {
-  return `---\n\nO plugin-injected system context. This block is not workspace file content.\n\n${text}\n\n---`;
+  return `---\n\nAurotrone plugin-injected system context. This block is not workspace file content.\n\n${text}\n\n---`;
 }
 
 export function captureModelCallDiagnostics(runId: string) {
@@ -112,7 +112,7 @@ export function createTestMcpLoopbackServerConfig(port: number) {
         alwaysLoad: true,
         headers: {
           Authorization: "Bearer ${AUROTRONE_MCP_TOKEN}",
-          "x-o-cli-capture-key": "${AUROTRONE_MCP_CLI_CAPTURE_KEY}",
+          "x-aurotrone-cli-capture-key": "${AUROTRONE_MCP_CLI_CAPTURE_KEY}",
         },
       },
     },
@@ -390,14 +390,14 @@ export function createCliRunnerPrepareFixture(
   const createSession = () => {
     const dir =
       suiteSessionDirs?.make() ??
-      fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-cli-prepare-")));
+      fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-cli-prepare-")));
     tempDirs.add(dir);
     process.env.AUROTRONE_STATE_DIR = dir;
     const sessionTarget = {
       agentId: "main",
       sessionId: "session-test",
       sessionKey: "agent:main:main",
-      storePath: path.join(dir, "agents", "main", "agent", "o-agent.sqlite"),
+      storePath: path.join(dir, "agents", "main", "agent", "aurotrone-agent.sqlite"),
     };
     databasePaths.add(sessionTarget.storePath);
     replaceSessionEntrySync(sessionTarget, { sessionId: sessionTarget.sessionId, updatedAt: 0 });
@@ -481,14 +481,14 @@ export function createCliRunnerPrepareFixture(
         }
       }
       for (const databasePath of databasePaths) {
-        await closeOAgentDatabaseByPathAsync(databasePath);
+        await closeAurotroneAgentDatabaseByPathAsync(databasePath);
       }
       databasePaths.clear();
       for (const dir of tempDirs) {
         closeAuthProfileReadPool({ kind: "root", rootPath: dir });
         if (!suiteSessionDirs) {
-          await closeOStateDatabaseByPathAsync(
-            resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: dir }),
+          await closeAurotroneStateDatabaseByPathAsync(
+            resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: dir }),
           );
           fs.rmSync(dir, { recursive: true, force: true });
         }

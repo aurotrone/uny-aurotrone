@@ -6,31 +6,31 @@ import {
   loadOrCreateDeviceIdentity,
 } from "../infra/device-identity.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { configureNodeHost } from "./config.js";
 import { resolveLocalNodeId } from "./local-id.js";
 
-const states: OTestState[] = [];
+const states: AurotroneTestState[] = [];
 
 async function createState(label: string) {
-  const state = await createOTestState({ label, layout: "state-only", applyEnv: false });
+  const state = await createAurotroneTestState({ label, layout: "state-only", applyEnv: false });
   states.push(state);
   return state;
 }
 
-const configure = (state: OTestState, nodeId?: string) =>
+const configure = (state: AurotroneTestState, nodeId?: string) =>
   configureNodeHost({ fallbackDisplayName: "Gateway node", gateway: {}, env: state.env, nodeId });
-const concurrentReads = (state: OTestState) =>
+const concurrentReads = (state: AurotroneTestState) =>
   Promise.all(Array.from({ length: 6 }, () => resolveLocalNodeId(state.env)));
 const closeDatabase = async () => {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 };
 
 afterEach(async () => {

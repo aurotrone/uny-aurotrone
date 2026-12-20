@@ -1,13 +1,13 @@
-@testable import OChatUI
+@testable import AurotroneChatUI
 
-protocol ChatTransportStub: OChatTransport {}
+protocol ChatTransportStub: AurotroneChatTransport {}
 
 extension ChatTransportStub {
     func requestHealth(timeoutMs _: Int) async throws -> Bool {
         true
     }
 
-    func events() -> AsyncStream<OChatTransportEvent> {
+    func events() -> AsyncStream<AurotroneChatTransportEvent> {
         AsyncStream { $0.finish() }
     }
 }
@@ -15,7 +15,7 @@ extension ChatTransportStub {
 protocol CancellingChatTransportStub: ChatTransportStub {}
 
 extension CancellingChatTransportStub {
-    func requestHistory(sessionKey _: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey _: String) async throws -> AurotroneChatHistoryPayload {
         throw CancellationError()
     }
 
@@ -24,7 +24,7 @@ extension CancellingChatTransportStub {
         message _: String,
         thinking _: String,
         idempotencyKey _: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         throw CancellationError()
     }

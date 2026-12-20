@@ -6,13 +6,13 @@ import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { loadTranscriptEvents } from "../../config/sessions/session-accessor.js";
 import { readTranscriptEventMessage } from "../../config/sessions/session-accessor.sqlite-read.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { sendHandlers } from "./send.js";
 import { directCliClientForTests } from "./send.test-helpers.js";
 import { createMessageMethodTestDriver, makeContext } from "./send.test-support.js";
@@ -41,12 +41,12 @@ afterEach(() => resetPluginRuntimeStateForTest());
 
 describe("Gateway sends preserve caller scopes and own destination persistence", () => {
   it.each(cases)("persists $name exactly once after replay", async (scenario) => {
-    await withOTestState({ prefix: "gateway-destination-transcript-" }, async (state) => {
+    await withAurotroneTestState({ prefix: "gateway-destination-transcript-" }, async (state) => {
       const accepted: Record<string, unknown>[] = [];
       const receivedScopes: (readonly string[] | undefined)[] = [];
       const scopes = ["operator.write"];
-      const storePath = path.join(state.agentDir(), "o-agent.sqlite");
-      const cfg: OConfig = {
+      const storePath = path.join(state.agentDir(), "aurotrone-agent.sqlite");
+      const cfg: AurotroneConfig = {
         agents: { defaults: { workspace: state.workspaceDir } },
         session: { store: storePath },
         channels: { "transcript-test": { enabled: true } },

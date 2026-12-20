@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import type { ChannelHeartbeatAdapter } from "../../channels/plugins/types.adapters.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { createLifecycleTypingManager } from "../lifecycle-typing.js";
 
@@ -19,7 +19,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 type Options = Parameters<typeof createLifecycleTypingManager>[0];
-type Defaults = NonNullable<NonNullable<OConfig["agents"]>["defaults"]>;
+type Defaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
 function fixture() {
   const defaults: Defaults = { timeoutSeconds: 120 };
   const state = { current: true, available: true };
@@ -44,7 +44,7 @@ function fixture() {
   };
   return { manager, params, sendTyping, clearTyping, onError, state, defaults, options, started };
 }
-function typingConfig(typingMode?: "instant" | "never"): OConfig {
+function typingConfig(typingMode?: "instant" | "never"): AurotroneConfig {
   return { agents: { defaults: { typingMode: "never" }, entries: { main: { typingMode } } } };
 }
 it("honors configured cadence beyond one minute and stops at settlement", async () => {

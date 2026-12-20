@@ -1,7 +1,7 @@
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import { readProviderJsonResponse } from "o/plugin-sdk/provider-http";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { ResolvedGoogleChatAccount } from "./accounts.js";
 import {
   getGoogleAuthTransport,

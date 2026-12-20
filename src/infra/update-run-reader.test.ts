@@ -4,12 +4,12 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it, vi } from "vitest";
 import { withArtifactPreservingStateReads } from "../state/artifact-preserving-state-reads.js";
-import { withOStateDatabaseReadSnapshot } from "../state/o-state-db-readonly.js";
+import { withAurotroneStateDatabaseReadSnapshot } from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   observeMainThreadReads,
   observeMainThreadSql,
@@ -36,7 +36,7 @@ import { getUpdateRunHistoryStatusAsync } from "./update-run-reader.js";
 const tempDirs = useStateDatabaseTempDirs();
 
 function isolatedOptions() {
-  return { env: { AUROTRONE_STATE_DIR: tempDirs.make("o-update-ledger-") } };
+  return { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-update-ledger-") } };
 }
 
 function snapshotDatabaseFiles(filename: string) {
@@ -87,7 +87,7 @@ describe("update run history reads", () => {
   it("keeps reads non-creating and adds the table on first write without changing the older schema", async () => {
     const options = isolatedOptions();
     const runId = randomUUID();
-    const filename = resolveOStateSqlitePath(options.env);
+    const filename = resolveAurotroneStateSqlitePath(options.env);
     expect(getUpdateRun(runId, options)).toBeUndefined();
     expect(listUpdateRuns({}, options)).toEqual([]);
     expect(findActiveUpdateRun(options)).toBeUndefined();
@@ -97,8 +97,8 @@ describe("update run history reads", () => {
     expect(fs.existsSync(filename)).toBe(false);
     expect(fs.readdirSync(options.env.AUROTRONE_STATE_DIR)).toEqual([]);
 
-    openOStateDatabase(options);
-    closeOStateDatabaseForTest();
+    openAurotroneStateDatabase(options);
+    closeAurotroneStateDatabaseForTest();
     const before = snapshotDatabaseFiles(filename);
     expect(getUpdateRun(runId, options)).toBeUndefined();
     expect(listUpdateRuns({}, options)).toEqual([]);
@@ -107,7 +107,7 @@ describe("update run history reads", () => {
     expect(await listUpdateRunsAsync({}, options)).toEqual([]);
     expect(snapshotDatabaseFiles(filename)).toEqual(before);
 
-    const initial = openOStateDatabase(options);
+    const initial = openAurotroneStateDatabase(options);
     const hasLedger = () =>
       initial.db.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'update_runs'").get();
     expect(hasLedger()).toBeUndefined();
@@ -139,7 +139,7 @@ describe("update run history reads", () => {
       candidates: [],
     });
     expect(transactions).not.toHaveBeenCalled();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     const olderReader = new DatabaseSync(filename);
     try {
       assertSqliteSchemaContains(olderReader, filename, previousSchema);
@@ -158,7 +158,7 @@ describe("update run history reads", () => {
     const options = isolatedOptions();
     const { runId } = createUpdateRun({ trigger: "cli" }, options);
     const other = createUpdateRun({ trigger: "api" }, options);
-    const { db } = openOStateDatabase(options);
+    const { db } = openAurotroneStateDatabase(options);
     const selected = await prepareUpdateRunAdmissionRead({
       type: "updateRuns.reconciliationCandidates",
       input: { runIds: [other.runId, runId], excludeRunId: other.runId },
@@ -220,19 +220,19 @@ describe("update run history reads", () => {
     async ({ reader, retainedWal }) => {
       const sourceOptions = isolatedOptions();
       const created = createUpdateRun({ trigger: "cli" }, sourceOptions);
-      const sourcePath = resolveOStateSqlitePath(sourceOptions.env);
+      const sourcePath = resolveAurotroneStateSqlitePath(sourceOptions.env);
       let options = sourceOptions;
       let expected = created;
       if (retainedWal) {
-        const { db } = openOStateDatabase(sourceOptions);
+        const { db } = openAurotroneStateDatabase(sourceOptions);
         db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
         expected = recordUpdateRunPhase(created.runId, "staging", {}, sourceOptions);
         options = isolatedOptions();
-        const filename = resolveOStateSqlitePath(options.env);
+        const filename = resolveAurotroneStateSqlitePath(options.env);
         fs.mkdirSync(path.dirname(filename), { recursive: true });
         fs.copyFileSync(sourcePath, filename);
         fs.copyFileSync(`${sourcePath}-wal`, `${filename}-wal`);
-        const mainOnly = path.join(tempDirs.make("o-update-main-only-"), "main.sqlite");
+        const mainOnly = path.join(tempDirs.make("aurotrone-update-main-only-"), "main.sqlite");
         fs.copyFileSync(sourcePath, mainOnly);
         const control = new DatabaseSync(mainOnly, { readOnly: true });
         try {
@@ -243,8 +243,8 @@ describe("update run history reads", () => {
           control.close();
         }
       }
-      closeOStateDatabaseForTest();
-      const filename = resolveOStateSqlitePath(options.env);
+      closeAurotroneStateDatabaseForTest();
+      const filename = resolveAurotroneStateSqlitePath(options.env);
       expect(fs.existsSync(`${filename}-shm`)).toBe(false);
       expect(fs.existsSync(`${filename}-wal`)).toBe(retainedWal);
       const before = snapshotDatabaseFiles(filename);
@@ -279,7 +279,7 @@ describe("update run history reads", () => {
     const options = isolatedOptions();
     const run = createUpdateRun({ trigger: "cli" }, options);
     recordUpdateRunVerification(run.runId, { serviceRunning: true }, options);
-    openOStateDatabase(options)
+    openAurotroneStateDatabase(options)
       .db.prepare("UPDATE update_runs SET verification_json = ? WHERE run_id = ?")
       .run(JSON.stringify({ serviceRunning: true, inferenceProbe: "passed" }), run.runId);
 
@@ -289,8 +289,8 @@ describe("update run history reads", () => {
   it("keeps the idle cached writer usable after history reads", () => {
     const options = isolatedOptions();
     const created = createUpdateRun({ trigger: "cli" }, options);
-    const { db } = openOStateDatabase(options);
-    const filename = resolveOStateSqlitePath(options.env);
+    const { db } = openAurotroneStateDatabase(options);
+    const filename = resolveAurotroneStateSqlitePath(options.env);
     const before = snapshotDatabaseFiles(filename);
     expect(getUpdateRun(created.runId, options)).toEqual(created);
     expect(listUpdateRuns({}, options)).toEqual([created]);
@@ -303,7 +303,7 @@ describe("update run history reads", () => {
   it("keeps asynchronous history reads on the inherited snapshot", async () => {
     const options = isolatedOptions();
     const created = createUpdateRun({ trigger: "cli" }, options);
-    await withOStateDatabaseReadSnapshot(async () => {
+    await withAurotroneStateDatabaseReadSnapshot(async () => {
       recordUpdateRunPhase(created.runId, "staging", {}, options);
       expect(await getUpdateRunAsync(created.runId, options)).toEqual(created);
       expect(await listUpdateRunsAsync({}, options)).toEqual([created]);
@@ -318,7 +318,7 @@ describe("update run history reads", () => {
   it("keeps committed native reads separate and refuses asynchronous borrowing during a transaction", async () => {
     const options = isolatedOptions();
     const created = createUpdateRun({ trigger: "cli" }, options);
-    const { db } = openOStateDatabase(options);
+    const { db } = openAurotroneStateDatabase(options);
     db.exec("BEGIN IMMEDIATE");
     try {
       db.prepare("UPDATE update_runs SET phase = 'staging' WHERE run_id = ?").run(created.runId);

@@ -5,7 +5,7 @@ import { partitionMcpServersByConnectionScope } from "../agents/mcp-connection-r
 import { operatorMcpOAuthIdentity } from "../agents/mcp-oauth-identity.js";
 import { resolveMcpTransportConfig } from "../agents/mcp-transport-config.js";
 import { resolveRuntimeConfigCacheKey } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadEnabledBundleMcpConfig, loadPluginDeclaredMcpServers } from "./bundle-mcp.js";
 import type { PluginManifestRecord } from "./manifest-registry.js";
 import type { PluginMcpAuthDeclarations } from "./plugin-cache-metadata.js";
@@ -30,7 +30,7 @@ export function resolveOperatorMcpOAuthConfig(serverName: string, server: unknow
 }
 
 function resolvePluginMcpAuthDeclarations(
-  config: OConfig,
+  config: AurotroneConfig,
   metadata: PluginMetadataSnapshot,
 ): PluginMcpAuthDeclarations {
   const cache = getPluginMetadataSnapshotCache(metadata);
@@ -70,7 +70,7 @@ function resolvePluginMcpAuthDeclarations(
 }
 
 export function resolveOperatorMcpOAuthConnection(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   metadata?: PluginMetadataSnapshot;
   serverName: string;
 }) {
@@ -99,7 +99,7 @@ export function listPluginMcpOAuthEndpoints(
 
 export async function clearRemovedPluginMcpOAuth(params: {
   endpoints: readonly PluginMcpOAuthEndpoint[];
-  config: OConfig;
+  config: AurotroneConfig;
   assertCurrent: () => void;
 }): Promise<string[]> {
   const { clearMcpOAuthServer } = await import("../agents/mcp-oauth.js");
@@ -128,7 +128,7 @@ export async function clearRemovedPluginMcpOAuth(params: {
 }
 
 export async function readPluginMcpAuthStatus(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   pluginId: string;
   metadata: PluginMetadataSnapshot;
 }): Promise<PluginsInspectResult["mcpAuth"]> {

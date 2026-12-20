@@ -328,7 +328,7 @@ async function openProfile(page: Page, personId: string | null, themeMode: "ligh
   });
   await page.addInitScript(
     ({ gatewayUrl, mode }) => {
-      const key = `o.control.settings.v1:${gatewayUrl}`;
+      const key = `aurotrone.control.settings.v1:${gatewayUrl}`;
       if (!localStorage.getItem(key)) {
         localStorage.setItem(key, JSON.stringify({ gatewayUrl, themeMode: mode }));
       }
@@ -337,7 +337,7 @@ async function openProfile(page: Page, personId: string | null, themeMode: "ligh
   );
   const gateway = await installMockGateway(page, {
     sessionKey: "agent:lumen:inventory",
-    oIdEnabled: true,
+    aurotroneIdEnabled: true,
     featureMethods: [
       ...defaultControlUiFeatureMethods,
       SESSION_PULL_REQUESTS_SUBSCRIBE_METHOD,
@@ -415,7 +415,7 @@ async function openProfile(page: Page, personId: string | null, themeMode: "ligh
 }
 
 async function settleRows(page: Page, withImages = true) {
-  const activity = page.locator("o-activity-page");
+  const activity = page.locator("aurotrone-activity-page");
   await activity.locator(".activity-feed__pr").first().waitFor();
   if (withImages) {
     await activity.locator(".activity-feed__thumb img").first().waitFor();
@@ -494,7 +494,7 @@ suite.define(() => {
       { locale: "en-US", serviceWorkers: "block", viewport: { width: 1280, height: 900 } },
       async ({ page }) => {
         const gateway = await openProfile(page, null, "dark");
-        const activity = page.locator("o-activity-page");
+        const activity = page.locator("aurotrone-activity-page");
         expect(await activity.locator(".page-title").textContent()).toBe("Activity");
         expect(await activity.locator(".page-subtitle").isVisible()).toBe(false);
         expect(await activity.locator(".activity-feed__people-trigger").textContent()).toBe(

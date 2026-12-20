@@ -60,12 +60,12 @@ type GatewaySummary = {
 };
 
 function runGatewayOwnershipFixture(scenario: OwnershipScenario, expectedStatus = 1) {
-  const root = tempDirs.make("o-fd-owner-");
+  const root = tempDirs.make("aurotrone-fd-owner-");
   const preloadPath = path.join(root, "runtime.mjs");
   const journalPath = path.join(root, "journal.json");
   const outputDir = path.join(root, "output");
   const owner = createVitestResourceOwner(root);
-  fs.writeFileSync(path.join(root, "o.mjs"), "export {};\n");
+  fs.writeFileSync(path.join(root, "aurotrone.mjs"), "export {};\n");
   fs.writeFileSync(
     preloadPath,
     [
@@ -105,7 +105,7 @@ function runGatewayOwnershipFixture(scenario: OwnershipScenario, expectedStatus 
       "  });",
       "};",
       "fs.writeFileSync = (target, ...args) => {",
-      "  if (String(target).endsWith(path.join('.o', 'o.json')))",
+      "  if (String(target).endsWith(path.join('.aurotrone', 'aurotrone.json')))",
       "    configHome = path.dirname(path.dirname(String(target)));",
       "  if (String(target).endsWith('/summary.json')) {",
       "    events.push('summary'); attemptedSummary = JSON.parse(String(args[0]));",
@@ -117,8 +117,8 @@ function runGatewayOwnershipFixture(scenario: OwnershipScenario, expectedStatus 
       "const assertIsolatedEnv = (env, boundary) => {",
       "  if (scenario !== 'inherited-paths') return;",
       "  for (const [key, relative] of Object.entries({",
-      "    HOME: '', USERPROFILE: '', AUROTRONE_HOME: '', AUROTRONE_STATE_DIR: '.o',",
-      "    AUROTRONE_CONFIG_PATH: '.o/o.json', XDG_CONFIG_HOME: '.config',",
+      "    HOME: '', USERPROFILE: '', AUROTRONE_HOME: '', AUROTRONE_STATE_DIR: '.aurotrone',",
+      "    AUROTRONE_CONFIG_PATH: '.aurotrone/aurotrone.json', XDG_CONFIG_HOME: '.config',",
       "    XDG_CACHE_HOME: '.cache', XDG_DATA_HOME: '.local/share',",
       "    XDG_STATE_HOME: '.local/state', XDG_RUNTIME_DIR: '.run',",
       "  })) assert.equal(env[key], path.join(configHome, relative));",
@@ -268,7 +268,7 @@ function runGatewayOwnershipFixture(scenario: OwnershipScenario, expectedStatus 
           ? {
               HOME: path.join(root, "inherited-home"),
               USERPROFILE: path.join(root, "inherited-userprofile"),
-              AUROTRONE_HOME: path.join(root, "inherited-o-home"),
+              AUROTRONE_HOME: path.join(root, "inherited-aurotrone-home"),
               AUROTRONE_STATE_DIR: path.join(root, "inherited-state"),
               AUROTRONE_CONFIG_PATH: path.join(root, "inherited-config.json"),
               XDG_CONFIG_HOME: path.join(root, "inherited-xdg-config"),
@@ -517,7 +517,7 @@ describe("check-memory-fd-repro", () => {
   });
 
   it("writes an offline FTS-only memory search config for repro indexing", () => {
-    const root = tempDirs.make("o-memory-fd-config-");
+    const root = tempDirs.make("aurotrone-memory-fd-config-");
     const homeDir = path.join(root, "home");
     const workspaceDir = path.join(root, "workspace");
     const configPath = writeConfig({
@@ -636,7 +636,7 @@ describe("check-memory-fd-repro", () => {
         );
       }
       expect(journal.launch).toEqual({
-        entry: path.join(fixtureRoot, "o.mjs"),
+        entry: path.join(fixtureRoot, "aurotrone.mjs"),
         noCompileCache: "1",
         devSourceRoot:
           scenario === "owned-success-inherited-root"

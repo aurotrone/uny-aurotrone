@@ -3,8 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { WorkerTaskPool } from "../../infra/worker-task-pool.js";
-import { closeOStateDatabaseByPathAsync } from "../../state/o-state-db-cache.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import { cronRunLogEntryToDetail } from "../run-history-detail.js";
 import { createCronExecutionId } from "../run-id.js";
 import { recordCronRunInDatabase } from "../store/run-history.kernel.js";
@@ -37,16 +37,16 @@ afterEach(async () => {
 });
 
 async function seedRetainedHistory(): Promise<string> {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-cron-recovery-heap-"));
-  const dbPath = path.join(dir, "o.sqlite");
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-cron-recovery-heap-"));
+  const dbPath = path.join(dir, "aurotrone.sqlite");
   cleanups.push(async () => {
-    await closeOStateDatabaseByPathAsync(dbPath);
+    await closeAurotroneStateDatabaseByPathAsync(dbPath);
     await fs.rm(dir, { recursive: true, force: true });
   });
   const record = (startedAt: number, summary: string) => {
     const runId = `${createCronExecutionId(jobId, startedAt)}:receipt-${startedAt}`;
     const endedAt = startedAt + 60_000;
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) =>
         recordCronRunInDatabase(db, {
           storeKey,
@@ -68,7 +68,7 @@ async function seedRetainedHistory(): Promise<string> {
     record(firstStartedAt + index * hourMs, `run ${index} ${"x".repeat(1.5 * MiB)}`);
   }
   record(targetStartedAt, targetSummary);
-  await closeOStateDatabaseByPathAsync(dbPath);
+  await closeAurotroneStateDatabaseByPathAsync(dbPath);
   return dbPath;
 }
 

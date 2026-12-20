@@ -72,7 +72,7 @@ suite.define(() => {
         if (viewport.hasTouch) {
           await navigationDrawerToggle(page).click();
         }
-        const sidebar = page.locator("o-app-sidebar .sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar .sidebar");
         const body = sidebar.locator(".sidebar-shell__body");
         await body.waitFor();
         await sidebar.locator(".sidebar-identity-card").waitFor();

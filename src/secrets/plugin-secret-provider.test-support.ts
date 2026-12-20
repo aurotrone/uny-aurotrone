@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginManifestRecord } from "../plugins/manifest-registry.js";
 
 export function createPluginSecretProviderFixture() {
@@ -29,7 +29,7 @@ export function createPluginSecretProviderFixture() {
     id: "vault-secrets",
     rootDir,
     source: path.join(rootDir, "index.ts"),
-    manifestPath: path.join(rootDir, "o.plugin.json"),
+    manifestPath: path.join(rootDir, "aurotrone.plugin.json"),
     origin: "global",
     channels: [],
     providers: [],
@@ -38,7 +38,7 @@ export function createPluginSecretProviderFixture() {
     hooks: [],
     secretProviderIntegrations: vaultSecretProviderIntegrations("./resolve.mjs", "vault"),
   };
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     secrets: {
       providers: {
         vault: {

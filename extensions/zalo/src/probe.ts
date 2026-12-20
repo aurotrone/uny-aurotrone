@@ -1,5 +1,5 @@
-import type { BaseProbeResult } from "o/plugin-sdk/channel-contract";
-import { runChannelProbe } from "o/plugin-sdk/text-utility-runtime";
+import type { BaseProbeResult } from "aurotrone/plugin-sdk/channel-contract";
+import { runChannelProbe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { getMe, ZaloApiError, type ZaloBotInfo, type ZaloFetch } from "./api.js";
 
 export type ZaloProbeResult = BaseProbeResult<string> & {

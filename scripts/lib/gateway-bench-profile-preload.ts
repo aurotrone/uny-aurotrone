@@ -251,7 +251,7 @@ ${returnAnchor}`,
             source = source.replace(anchor, replacement);
           }
           source = `import { channel as benchmarkProjectionDiagnosticChannel } from "node:diagnostics_channel";
-const benchmarkSessionProjectionChannel = benchmarkProjectionDiagnosticChannel("o.benchmark.session-projection");
+const benchmarkSessionProjectionChannel = benchmarkProjectionDiagnosticChannel("aurotrone.benchmark.session-projection");
 ${source}`;
           sessionProjectionCountsInstalled = true;
           return { ...loaded, format: "module-typescript", source };
@@ -292,7 +292,7 @@ ${source}`;
   const broadcast: GatewayBroadcastFn`,
           );
         source = `import { channel as benchmarkBroadcastDiagnosticChannel } from "node:diagnostics_channel";
-const benchmarkBroadcastChannel = benchmarkBroadcastDiagnosticChannel("o.benchmark.broadcast");
+const benchmarkBroadcastChannel = benchmarkBroadcastDiagnosticChannel("aurotrone.benchmark.broadcast");
 ${source}`;
         broadcastTimingInstalled = true;
         return { ...loaded, format: "module-typescript", source };

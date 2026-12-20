@@ -243,16 +243,16 @@ async function trace(read: () => Promise<unknown>) {
 async function closeBenchmarkState(stateDir: string): Promise<void> {
   const [
     { closeSessionTranscriptReconcileWorkerPool },
-    { closeOAgentDatabasesAsync },
-    { closeOStateDatabaseAsync },
+    { closeAurotroneAgentDatabasesAsync },
+    { closeAurotroneStateDatabaseAsync },
   ] = await Promise.all([
     import("../src/config/sessions/session-transcript-reconcile-pool.js"),
-    import("../src/state/o-agent-db.js"),
-    import("../src/state/o-state-db.js"),
+    import("../src/state/aurotrone-agent-db.js"),
+    import("../src/state/aurotrone-state-db.js"),
   ]);
   await closeSessionTranscriptReconcileWorkerPool();
-  await closeOAgentDatabasesAsync(stateDir);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync(stateDir);
+  await closeAurotroneStateDatabaseAsync();
 }
 
 async function worker(stateDir: string, profile: Profile, operation: Operation) {
@@ -273,7 +273,7 @@ async function worker(stateDir: string, profile: Profile, operation: Operation) 
           profile: await import("../src/gateway/current-user-profile-display.js"),
         }
       : undefined;
-  const { openOAgentDatabase } = await import("../src/state/o-agent-db.js");
+  const { openAurotroneAgentDatabase } = await import("../src/state/aurotrone-agent-db.js");
   const importMs = performance.now() - importStarted;
   const read = async () => {
     if (gateway) {
@@ -318,7 +318,7 @@ async function worker(stateDir: string, profile: Profile, operation: Operation) 
     const warmElapsedMs = timings.reduce((total, sample) => total + sample.wallMs, 0);
     const warmCpuMs = timings.reduce((total, sample) => total + sample.cpuMs, 0);
     const traced = await trace(read);
-    const database = openOAgentDatabase({ agentId: "main", env: scope.env });
+    const database = openAurotroneAgentDatabase({ agentId: "main", env: scope.env });
     const queries = traced.queries.map(({ bindings, ...record }) => {
       const explain = database.db.prepare(`EXPLAIN QUERY PLAN ${record.sql}`);
       return { ...record, plan: Reflect.apply(explain.all.bind(explain), undefined, bindings) };
@@ -378,7 +378,7 @@ async function main() {
     await worker(values.worker, values.profile as Profile, values.operation as Operation);
     return;
   }
-  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-history-benchmark-"));
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-history-benchmark-"));
   const configPath = path.join(stateDir, "aurotrone.json");
   fs.writeFileSync(configPath, "{}\n");
   process.env.AUROTRONE_STATE_DIR = stateDir;
@@ -387,7 +387,7 @@ async function main() {
     await import("../src/config/sessions/session-accessor.sqlite-transcript-write.test-support.js");
   const { waitForSessionTranscriptIndexReconcilesInStateDir } =
     await import("../src/config/sessions/session-transcript-reconcile.js");
-  const { openOAgentDatabase } = await import("../src/state/o-agent-db.js");
+  const { openAurotroneAgentDatabase } = await import("../src/state/aurotrone-agent-db.js");
   const workerEnv: NodeJS.ProcessEnv = {
     ...process.env,
     TMPDIR: stateDir,
@@ -404,7 +404,7 @@ async function main() {
       await replaceTranscriptEvents(scopeFor(stateDir, profile), fixture(profile));
       await waitForSessionTranscriptIndexReconcilesInStateDir(stateDir);
       if (values.analyze) {
-        openOAgentDatabase({
+        openAurotroneAgentDatabase({
           agentId: "main",
           env: scopeFor(stateDir, profile).env,
         }).db.exec("ANALYZE");

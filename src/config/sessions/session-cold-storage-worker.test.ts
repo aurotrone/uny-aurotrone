@@ -7,15 +7,15 @@ import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-sta
 import { compareValidSemver } from "../../infra/semver.js";
 import * as snapshots from "../../infra/sqlite-transaction.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { createAgentWorkerTestLoaders } from "../../state/o-agent-execution-operations.test-support.js";
-import { ensureSessionTranscriptColdCleanupMarksSchema } from "../../state/o-agent-session-transcript-archive-schema.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { createAgentWorkerTestLoaders } from "../../state/aurotrone-agent-execution-operations.test-support.js";
+import { ensureSessionTranscriptColdCleanupMarksSchema } from "../../state/aurotrone-agent-session-transcript-archive-schema.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { SessionColdCleanupCursor } from "./session-accessor.sqlite-archive-types.js";
 import { readTranscriptGenerationInTransaction } from "./session-accessor.sqlite-transcript-state.js";
 import { rewriteTranscriptEventRowsExact } from "./session-accessor.sqlite-transcript-write.js";
@@ -52,7 +52,7 @@ type Fixture = Awaited<ReturnType<typeof createSessionColdStorageFixture>>;
 afterEach(() => vi.restoreAllMocks());
 
 const withFixture = (run: (fixture: Fixture) => Promise<void>, utf16 = false) =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const path = state.statePath("oversized.sqlite");
     if (utf16) {
       using seed = new DatabaseSync(path);
@@ -61,8 +61,8 @@ const withFixture = (run: (fixture: Fixture) => Promise<void>, utf16 = false) =>
       );
     }
     const fixture = await createSessionColdStorageFixture(path);
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     await run(fixture);
   });
 
@@ -108,7 +108,7 @@ it("bounds cleanup discovery across 10,000 clean archives and eventually sweeps 
     const lastId = "discovery-09999";
     const boundaryId = "discovery-00000";
     const header = '{"type":"session","id":"synthetic","version":3}';
-    runOAgentWriteTransaction(({ db }) => {
+    runAurotroneAgentWriteTransaction(({ db }) => {
       const window = db.prepare(
         "INSERT INTO session_windows(session_id,session_key,created_at,updated_at) VALUES(?,?,1,1)",
       );
@@ -356,7 +356,7 @@ it("bounds navigation cleanup while preserving every untouched event", () =>
     );
     try {
       const sweep = (afterSeq: number, maxRows: number) =>
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (current) =>
             retainSessionColdNavigationInTransaction(current, historicalId, afterSeq, maxRows),
           fixture.options,
@@ -415,7 +415,7 @@ it("precomputes cold navigation outside the write transaction and falls back on 
     });
     const nav2 = payloads.prepareColdTranscriptPayload(database, message2).navigation_json;
     assert(nav2);
-    runOAgentWriteTransaction(({ db }) => {
+    runAurotroneAgentWriteTransaction(({ db }) => {
       db.prepare("DELETE FROM transcript_events WHERE session_id = ?").run(historicalId);
       const insert = db.prepare(
         "INSERT INTO transcript_events(session_id,seq,event_json,event_utf8_bytes,navigation_json,created_at) VALUES(?,?,?,?,?,1)",
@@ -429,7 +429,7 @@ it("precomputes cold navigation outside the write transaction and falls back on 
       ).run(historicalId, `${hash}.jsonl.zst`, hash);
     }, fixture.options);
 
-    const agentDatabase = openOAgentDatabase(fixture.options);
+    const agentDatabase = openAurotroneAgentDatabase(fixture.options);
     const workerContext = {
       open: () => agentDatabase,
       options: fixture.options,
@@ -445,7 +445,7 @@ it("precomputes cold navigation outside the write transaction and falls back on 
       {
         ...workerContext,
         writeTransaction: (_label, _owner, write) =>
-          runOAgentWriteTransaction((current) => {
+          runAurotroneAgentWriteTransaction((current) => {
             const work = trackSqliteStatementExecutions(
               requireNativeSqliteDatabase(current.db),
               ["withCte", "eventSelect", "bulkUpdate", "rowUpdate"],
@@ -506,7 +506,7 @@ it("precomputes cold navigation outside the write transaction and falls back on 
       parentId: "pre-2",
       message: { role: "user", content: "concurrently added message 3" },
     });
-    runOAgentWriteTransaction(({ db }) => {
+    runAurotroneAgentWriteTransaction(({ db }) => {
       db.prepare(
         "INSERT INTO transcript_events(session_id,seq,event_json,event_utf8_bytes,navigation_json,created_at) VALUES(?,?,?,?,NULL,1)",
       ).run(historicalId, 3, message3, Buffer.byteLength(message3));
@@ -618,7 +618,7 @@ it("archives the next eligible window in the same pass after an oversized window
 function seedFileArchive(fixture: Fixture) {
   const hash = "a".repeat(64);
   const header = JSON.stringify({ type: "session", id: historicalId, version: 3 });
-  runOAgentWriteTransaction(({ db }) => {
+  runAurotroneAgentWriteTransaction(({ db }) => {
     db.prepare("DELETE FROM session_transcript_fts_rows WHERE session_id = ?").run(historicalId);
     db.prepare("DELETE FROM transcript_events WHERE session_id = ?").run(historicalId);
     db.prepare(
@@ -668,7 +668,7 @@ function writeVerdicts(
 }
 
 function invalidateMark(fixture: Fixture) {
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (database) => writeSessionColdRecordsInTransaction(database, historicalId, [], "restore"),
     fixture.options,
   );
@@ -755,7 +755,7 @@ it("reverifies a mark for a replaced archive time with the same digest", () =>
       observedEpoch: null,
     };
     writeVerdicts(fixture, [verdict]);
-    runOAgentWriteTransaction(({ db }) => {
+    runAurotroneAgentWriteTransaction(({ db }) => {
       db.prepare("UPDATE session_transcript_cold_archives SET archived_at = 2").run();
     }, fixture.options);
     writeVerdicts(fixture, [{ ...verdict, observedEpoch: 0 }]);
@@ -797,7 +797,7 @@ it("bumps the mark epoch in the restore rows phase and drops it with the session
     );
     expect(restored.restorePending).toBe(true);
     expect(readMark(fixture)).toMatchObject({ epoch: 1, verified: 0 });
-    runOAgentWriteTransaction(({ db }) => {
+    runAurotroneAgentWriteTransaction(({ db }) => {
       db.prepare("DELETE FROM session_windows WHERE session_id = ?").run(historicalId);
     }, fixture.options);
     expect(readMark(fixture)).toBeUndefined();
@@ -814,7 +814,7 @@ it("refuses an exact rewrite that lands on a file-archived session", () =>
     const header = { type: "session", id: historicalId, version: 3 } as const;
     const generation =
       readTranscriptGenerationInTransaction(
-        openOAgentDatabase(fixture.options),
+        openAurotroneAgentDatabase(fixture.options),
         historicalId,
       ) ?? null;
     await expect(
@@ -842,8 +842,8 @@ it("invalidates a mark that another connection created after this one was admitt
   withFixture(async (fixture) => {
     const { hash, maxSeq } = seedFileArchive(fixture);
     fixture.database().exec("DROP TABLE session_transcript_cold_cleanup_marks");
-    await closeOAgentDatabasesAsync();
-    runOAgentWriteTransaction(({ db }) => {
+    await closeAurotroneAgentDatabasesAsync();
+    runAurotroneAgentWriteTransaction(({ db }) => {
       db.prepare("SELECT count(*) FROM session_windows").get();
     }, fixture.options);
     {
@@ -864,7 +864,7 @@ it("leaves an absent mark table absent when a cold archive is written", () =>
   withFixture(async (fixture) => {
     seedFileArchive(fixture);
     fixture.database().exec("DROP TABLE session_transcript_cold_cleanup_marks");
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     invalidateMark(fixture);
     expect(
       fixture

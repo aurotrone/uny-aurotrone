@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it } from "vitest";
 import type { ChannelPlugin } from "../channels/plugins/types.plugin.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
@@ -16,17 +16,17 @@ beforeEach(() => setActivePluginRegistry(createEmptyPluginRegistry()));
 afterEach(() => resetPluginRuntimeStateForTest());
 
 const decisionWorker = { decisionModel: "fixture/fast" };
-const roster = (entries: NonNullable<OConfig["agents"]>["entries"]): OConfig => ({
+const roster = (entries: NonNullable<AurotroneConfig["agents"]>["entries"]): AurotroneConfig => ({
   agents: { entries },
 });
 const utility = (size: string) => roster({ worker: { utilityModel: `fixture/${size}` } });
 const telegram = (
-  policy: NonNullable<NonNullable<OConfig["channels"]>["telegram"]>,
+  policy: NonNullable<NonNullable<AurotroneConfig["channels"]>["telegram"]>,
   accountId?: string,
-): OConfig => ({
+): AurotroneConfig => ({
   channels: { telegram: accountId ? { accounts: { [accountId]: policy } } : policy },
 });
-const planChange = (previous: OConfig, next: OConfig) =>
+const planChange = (previous: AurotroneConfig, next: AurotroneConfig) =>
   buildGatewayReloadPlan(
     diffGatewayReloadPaths(previous, next, listConfigReloadRefinementPrefixes()),
   );
@@ -36,7 +36,7 @@ it.each([
   ["removes the decision agent roster", roster({ worker: decisionWorker }), {}, true],
   ["changes a utility model", utility("small"), utility("large"), false],
   ["adds an agent without a decision override", roster({}), roster({ worker: {} }), false],
-] satisfies [string, OConfig, OConfig, boolean][])(
+] satisfies [string, AurotroneConfig, AurotroneConfig, boolean][])(
   "preserves roster actions and scopes provider reloads when it %s",
   (_name, previous, next, reloadPlugins) => {
     expect(planChange(previous, next)).toMatchObject({
@@ -66,7 +66,7 @@ it("keeps Discord connected when only channel model overrides change", async () 
       { pluginId: captured.id, plugin: captured, source: "test" },
     ]),
   );
-  const config = (model?: string, token = "fixture-token"): OConfig => ({
+  const config = (model?: string, token = "fixture-token"): AurotroneConfig => ({
     channels: {
       discord: { token },
       ...(model ? { modelByChannel: { discord: { "123": model } } } : {}),
@@ -96,7 +96,7 @@ it("restarts Slack when plugin approvers are edited", async () => {
   setActivePluginRegistry(
     createTestRegistry([{ pluginId: "slack", plugin: slackSetupPlugin, source: "test" }]),
   );
-  const configWithApprover = (user: number): OConfig => ({
+  const configWithApprover = (user: number): AurotroneConfig => ({
     approvals: { plugin: { slack: { approvers: [`team:T123:user:U${user}`] } } },
   });
   expect(planChange(configWithApprover(111), configWithApprover(222))).toMatchObject({
@@ -108,16 +108,16 @@ it("restarts Slack when plugin approvers are edited", async () => {
 });
 
 it.each([
-  ["the channel", (mb: number): OConfig => ({ channels: { slack: { mediaMaxMb: mb } } })],
+  ["the channel", (mb: number): AurotroneConfig => ({ channels: { slack: { mediaMaxMb: mb } } })],
   [
     "a named account",
-    (mb: number): OConfig => ({
+    (mb: number): AurotroneConfig => ({
       channels: { slack: { accounts: { work: { mediaMaxMb: mb } } } },
     }),
   ],
   [
     "the agent default",
-    (mb: number): OConfig => ({ agents: { defaults: { mediaMaxMb: mb } } }),
+    (mb: number): AurotroneConfig => ({ agents: { defaults: { mediaMaxMb: mb } } }),
   ],
 ] as const)("keeps Slack running when %s media limit changes", async (_scope, config) => {
   const { slackSetupPlugin } = await loadBundledPluginFacade<{
@@ -132,11 +132,11 @@ it.each([
 it.each([
   [
     "the channel",
-    (allowFrom: string[]): OConfig => ({ channels: { whatsapp: { allowFrom } } }),
+    (allowFrom: string[]): AurotroneConfig => ({ channels: { whatsapp: { allowFrom } } }),
   ],
   [
     "a named account",
-    (allowFrom: string[]): OConfig => ({
+    (allowFrom: string[]): AurotroneConfig => ({
       channels: { whatsapp: { accounts: { work: { allowFrom } } } },
     }),
   ],
@@ -159,7 +159,7 @@ const { telegramSetupPlugin } = await loadBundledPluginFacade<{
   telegramSetupPlugin: ChannelPlugin;
 }>({ artifactBasename: "setup-plugin-api", pluginId: "telegram" });
 
-function planTelegramChange(prev: OConfig, next: OConfig) {
+function planTelegramChange(prev: AurotroneConfig, next: AurotroneConfig) {
   setActivePluginRegistry(
     createTestRegistry([{ pluginId: "telegram", plugin: telegramSetupPlugin, source: "bundled" }]),
   );

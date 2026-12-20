@@ -6,26 +6,26 @@ import WebKit
 
 /// Opt-in real SwiftUI/WebKit renders with synthetic removal data, never a live enrollment.
 @MainActor
-struct OIDRemovalRenderTests {
+struct AurotroneIDRemovalRenderTests {
     @Test(.enabled(if: ProcessInfo.processInfo.environment["AUROTRONE_ONBOARDING_RENDER_DIR"] != nil))
     func `removal recovery screens render`() async throws {
         let output = try OnboardingRenderTests.outputDirectory()
         let suite = "ocid-removal-render-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let model = OIDSettingsModel(store: MacOIDDeviceStore(
+        let model = AurotroneIDSettingsModel(store: MacAurotroneIDDeviceStore(
             defaults: defaults, databaseURL: output.appendingPathComponent("unused.sqlite")))
-        let removal = MacOIDRemoval(hostname: "studio.example.test", origin: .here)
+        let removal = MacAurotroneIDRemoval(hostname: "studio.example.test", origin: .here)
         for (name, note) in [
             ("3-settings-removed", Optional(removal)),
             ("4-settings-sign-in", nil),
-            ("6-settings-member-removed", MacOIDRemoval(
+            ("6-settings-member-removed", MacAurotroneIDRemoval(
                 hostname: "team.example.test", origin: .elsewhere, member: true)),
         ] {
             try OnboardingRenderTests.capture(
                 Form {
                     Section("Status") { LabeledContent("Gateway", value: "Not connected") }
-                    OIDSettingsSection(presentation: .signIn(removal: note), model: model)
+                    AurotroneIDSettingsSection(presentation: .signIn(removal: note), model: model)
                     Section("Gateway") { LabeledContent("Mode", value: "Not configured") }
                 }.formStyle(.grouped),
                 name: name,
@@ -35,7 +35,7 @@ struct OIDRemovalRenderTests {
                 dark: false)
         }
         for (name, origin, member) in [
-            ("1-dashboard-removed-here", MacOIDRemoval.Origin.here, false),
+            ("1-dashboard-removed-here", MacAurotroneIDRemoval.Origin.here, false),
             ("2-dashboard-removed-elsewhere", .elsewhere, false),
             ("5-dashboard-member-removed", .elsewhere, true),
         ] {
@@ -54,7 +54,7 @@ struct OIDRemovalRenderTests {
                 window.contentView = nil
                 window.close()
             }
-            let removal = MacOIDRemoval(hostname: "studio.example.test", origin: origin, member: member)
+            let removal = MacAurotroneIDRemoval(hostname: "studio.example.test", origin: origin, member: member)
             try await loaded.load(DashboardFailurePage.html(removal: removal), into: webView)
             let image = try await webView.takeSnapshot(configuration: nil)
             let bitmap = try #require(image.tiffRepresentation.flatMap(NSBitmapImageRep.init(data:)))

@@ -114,7 +114,7 @@ Categories: [Runtime Modes](/cli/tui), [Input and Commands](/web/tui), [Session 
 Categories: [Publishing](/aurohub/publishing), [Catalog Discovery](/tools/plugin), [Compatibility and Trust](/tools/plugin), [Plugin Lifecycle and Health](/tools/plugin).
 
 <a id="external-apps-and-interoperability" />
-<a id="o-app-sdk" />
+<a id="aurotrone-app-sdk" />
 
 **External apps and interoperability**: M2 Alpha. External apps can use the public SDK, attach to sessions, or interoperate through ACP/ACPX, MCP, and A2A. These paths are real but still have uneven packaging, discovery, transport, approval, and compatibility guarantees.
 
@@ -181,7 +181,7 @@ Categories: [Container Setup](/install/docker), [Container Operations](/install/
 <a id="windows-app-node" />
 <a id="native-windows-companion-app" />
 
-**Windows App / Node**: M3 Beta. The Windows App ships signed x64 and ARM64 installers from o/o-windows-node with local or remote Gateway setup, native chat, diagnostics, updates, and opt-in Windows node capabilities.
+**Windows App / Node**: M3 Beta. The Windows App ships signed x64 and ARM64 installers from aurotrone/aurotrone-windows-node with local or remote Gateway setup, native chat, diagnostics, updates, and opt-in Windows node capabilities.
 
 Categories: [Installation and Updates](/platforms/windows), [Gateway Connection](/platforms/windows), [Chat Sessions](/platforms/windows), [Status and Repair](/platforms/windows), [Desktop Tools and Permissions](/platforms/windows).
 

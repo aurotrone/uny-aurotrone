@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { MatrixQaObservedEvent } from "../substrate/events.js";
 import { isMatrixQaMessageLikeKind } from "./scenario-runtime-shared.js";
 

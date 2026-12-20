@@ -20,9 +20,9 @@ vi.mock("../release-launcher-forward.mjs", () => ({
     return boundary.forwarded;
   },
 }));
-vi.mock("./infra/o-exec-env.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./infra/o-exec-env.js")>()),
-  ensureOExecMarkerOnProcess: vi.fn(),
+vi.mock("./infra/aurotrone-exec-env.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./infra/aurotrone-exec-env.js")>()),
+  ensureAurotroneExecMarkerOnProcess: vi.fn(),
 }));
 vi.mock("./infra/warning-filter.js", () => ({ installProcessWarningFilter: vi.fn() }));
 vi.mock("./infra/runtime-guard.js", () => ({
@@ -39,9 +39,9 @@ vi.mock("./cli/startup-trace.js", () => ({
   },
 }));
 vi.mock("./entry.compile-cache.js", () => ({
-  resolveEntryInstallRoot: () => "/fixture/o",
-  enableOCompileCache: vi.fn(),
-  respawnWithoutOCompileCacheIfNeeded: async (params: {
+  resolveEntryInstallRoot: () => "/fixture/aurotrone",
+  enableAurotroneCompileCache: vi.fn(),
+  respawnWithoutAurotroneCompileCacheIfNeeded: async (params: {
     prepareWriteError: () => Promise<NonNullable<typeof boundary.writer>>;
   }) => {
     if (boundary.mode !== "compile-cache") {
@@ -89,7 +89,7 @@ beforeEach(() => {
   boundary.forwarded = false;
   boundary.forwardRoot = undefined;
   process.title = "doctor-launcher-fixture";
-  process.argv = [process.execPath, "/fixture/o/dist/entry.js", "doctor", "--fix"];
+  process.argv = [process.execPath, "/fixture/aurotrone/dist/entry.js", "doctor", "--fix"];
 });
 afterEach(() => {
   process.argv = originalArgv;
@@ -141,20 +141,20 @@ it("hands a converted checkout's entry to its release launcher before any startu
   boundary.trace = true;
   boundary.runtimeSupported = false;
   boundary.forwarded = true;
-  process.argv = [process.execPath, "/fixture/o/dist/entry.js", "gateway", "run"];
+  process.argv = [process.execPath, "/fixture/aurotrone/dist/entry.js", "gateway", "run"];
 
   await import("./entry.js");
 
   expect(boundary.forwardRoot).toBe(new URL("../", import.meta.url).href);
   expect(boundary.events).toEqual([]);
   const compileCache = await import("./entry.compile-cache.js");
-  expect(compileCache.enableOCompileCache).not.toHaveBeenCalled();
+  expect(compileCache.enableAurotroneCompileCache).not.toHaveBeenCalled();
 });
 
 it("names the final executing CLI after startup respawn decisions", async () => {
   boundary.mode = "none";
   boundary.trace = false;
-  process.argv = [process.execPath, "/fixture/o/dist/entry.js", "--version"];
+  process.argv = [process.execPath, "/fixture/aurotrone/dist/entry.js", "--version"];
 
   await import("./entry.js");
 
@@ -177,7 +177,7 @@ it("runs internal admission with root options before runtime recovery, cache act
   }
   process.argv = [
     process.execPath,
-    "/fixture/o/dist/entry.js",
+    "/fixture/aurotrone/dist/entry.js",
     "--profile",
     "admission-fixture",
     "update",
@@ -192,7 +192,7 @@ it("runs internal admission with root options before runtime recovery, cache act
   expect(process.env.AUROTRONE_PROFILE).toBe("admission-fixture");
   expect(process.exitCode).toBe(2);
   const compileCache = await import("./entry.compile-cache.js");
-  expect(compileCache.enableOCompileCache).not.toHaveBeenCalled();
+  expect(compileCache.enableAurotroneCompileCache).not.toHaveBeenCalled();
 });
 
 it("rejects malformed admission argv before runtime recovery or respawn", async () => {
@@ -201,7 +201,7 @@ it("rejects malformed admission argv before runtime recovery or respawn", async 
   boundary.runtimeSupported = false;
   process.argv = [
     process.execPath,
-    "/fixture/o/dist/entry.js",
+    "/fixture/aurotrone/dist/entry.js",
     "update",
     "admit",
     "--context",
@@ -216,5 +216,5 @@ it("rejects malformed admission argv before runtime recovery or respawn", async 
   expect(stdout).not.toHaveBeenCalled();
   expect(stderr).toHaveBeenCalledOnce();
   const compileCache = await import("./entry.compile-cache.js");
-  expect(compileCache.enableOCompileCache).not.toHaveBeenCalled();
+  expect(compileCache.enableAurotroneCompileCache).not.toHaveBeenCalled();
 });

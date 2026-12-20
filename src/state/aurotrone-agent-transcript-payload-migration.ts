@@ -7,9 +7,9 @@ import { readSqliteTextEncoding } from "../infra/sqlite-schema-admission.js";
 import { assertSqliteSchemaContains } from "../infra/sqlite-schema-contract.js";
 import { extractSqliteTableSchema, quoteSqliteIdentifier } from "../infra/sqlite-schema-sql.js";
 import { resolveZstdCodec } from "../infra/zstd-codec.js";
-import { renewAgentDatabaseMaintenanceAuthorityIfPresent } from "./o-agent-db-lease.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
-import { withLegacyAgentStorageSchema } from "./o-agent-storage-schema.js";
+import { renewAgentDatabaseMaintenanceAuthorityIfPresent } from "./aurotrone-agent-db-lease.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
+import { withLegacyAgentStorageSchema } from "./aurotrone-agent-storage-schema.js";
 
 const MIGRATION_TABLE = "transcript_events_payload_migration";
 const KNOWN_CHILDREN = new Set(["transcript_event_identities", "session_transcript_active_events"]);

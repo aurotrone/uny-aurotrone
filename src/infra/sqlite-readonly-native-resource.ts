@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  encodeOStateWorkerError,
-  hydrateOStateWorkerError,
-  retainOStateWorkerErrorPayload,
-} from "../state/o-state-worker-error.js";
+  encodeAurotroneStateWorkerError,
+  hydrateAurotroneStateWorkerError,
+  retainAurotroneStateWorkerErrorPayload,
+} from "../state/aurotrone-state-worker-error.js";
 import {
   throwSqliteLifecycleErrors,
   SqliteSnapshotCleanupError,
@@ -83,8 +83,8 @@ export function createNativeWorkerResource(
       request.resolve();
     } else {
       const error = new Error("SQLite snapshot host cleanup refused");
-      retainOStateWorkerErrorPayload(error, value.error);
-      request.reject(hydrateOStateWorkerError(error, { includeOrdinary: true }));
+      retainAurotroneStateWorkerErrorPayload(error, value.error);
+      request.reject(hydrateAurotroneStateWorkerError(error, { includeOrdinary: true }));
     }
   });
   ownerPort.on("close", loseOwner);
@@ -138,8 +138,8 @@ export function createNativeWorkerResource(
   };
   const fail = (id: number, error: unknown, retired?: boolean) => {
     const encoded =
-      encodeOStateWorkerError(error, { includeOrdinary: true }) ??
-      encodeOStateWorkerError(new Error("SQLite native resource operation failed"), {
+      encodeAurotroneStateWorkerError(error, { includeOrdinary: true }) ??
+      encodeAurotroneStateWorkerError(new Error("SQLite native resource operation failed"), {
         includeOrdinary: true,
       });
     if (encoded) {
@@ -289,7 +289,7 @@ export function createNativeWorkerResource(
   });
   return {
     encodeCloseError: (error: unknown) =>
-      encodeOStateWorkerError(error, { includeOrdinary: true }),
+      encodeAurotroneStateWorkerError(error, { includeOrdinary: true }),
     close() {
       sealed = true;
       return (closing ??= (async () => {

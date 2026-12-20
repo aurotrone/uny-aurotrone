@@ -19,7 +19,7 @@ import type { CustodianConfiguredInferenceState } from "./custodian-session-vari
 
 export type { SetupAutoCandidate, SetupAutoResult };
 
-const DISMISSED_KEY = "o.custodian.setup-dismissed.v1:";
+const DISMISSED_KEY = "aurotrone.custodian.setup-dismissed.v1:";
 
 export class CustodianAutoSetup {
   result: SetupAutoResult | null = null;
@@ -105,7 +105,7 @@ export class CustodianAutoSetup {
   synchronize(context: ApplicationContext, onboarding: boolean, ownerKey: string): void {
     const snapshot = context.gateway.snapshot;
     const supported =
-      onboarding && isGatewayMethodAdvertised(snapshot, "o.setup.auto") === true;
+      onboarding && isGatewayMethodAdvertised(snapshot, "aurotrone.setup.auto") === true;
     const client = supported && snapshot.phase === "connected" ? snapshot.client : null;
     const ownerChanged = ownerKey !== this.ownerKey;
     if (ownerChanged || client !== this.client || supported !== this.supported) {
@@ -173,7 +173,7 @@ export class CustodianAutoSetup {
 
   retry(): Promise<void> {
     return this.run((client) =>
-      client.request<SetupAutoResult>("o.setup.auto", {}, { timeoutMs: null }),
+      client.request<SetupAutoResult>("aurotrone.setup.auto", {}, { timeoutMs: null }),
     );
   }
 
@@ -184,7 +184,7 @@ export class CustodianAutoSetup {
     }
     await this.run(async (client) => {
       const result = await client.request<SystemAgentSetupActivateResult>(
-        "o.setup.activate",
+        "aurotrone.setup.activate",
         { kind: candidate.kind },
         { timeoutMs: null },
       );

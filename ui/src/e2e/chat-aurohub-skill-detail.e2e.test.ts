@@ -83,7 +83,7 @@ suite.define(() => {
           },
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
-        const card = page.locator("o-chat-aurohub-card");
+        const card = page.locator("aurotrone-chat-aurohub-card");
         await card.getByText("Installed", { exact: true }).waitFor();
         const priorStatusReads = (await gateway.getRequests("skills.status")).length;
         await gateway.deferNext("skills.status");

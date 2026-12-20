@@ -24,13 +24,13 @@ import { trackWorkerRequest } from "../infra/worker-request-diagnostics.js";
 import * as logging from "../logging/logger.js";
 import { createNodeEvalArgs } from "../test-utils/node-process.js";
 import {
-  runOAgentWorkerWrite as workerWrite,
-  runOAgentBoardReadAdmission as boardRead,
-  runOAgentPathWriteAdmission as pathWrite,
-  runOAgentPreparedWriteAdmission as preparedWrite,
-  runOAgentWriteAdmission as write,
-  runOAgentWriteAdmissions as writeMany,
-} from "./o-agent-write-admission.js";
+  runAurotroneAgentWorkerWrite as workerWrite,
+  runAurotroneAgentBoardReadAdmission as boardRead,
+  runAurotroneAgentPathWriteAdmission as pathWrite,
+  runAurotroneAgentPreparedWriteAdmission as preparedWrite,
+  runAurotroneAgentWriteAdmission as write,
+  runAurotroneAgentWriteAdmissions as writeMany,
+} from "./aurotrone-agent-write-admission.js";
 
 const slowMessage = "slow agent database reservation";
 function warning(fields: Record<string, unknown>) {
@@ -403,7 +403,7 @@ it("gives aged background writes and their remaining cleanup a FIFO place before
 it.each(["write", "replace", "remove"] as const)(
   "revalidates the captured file after an awaited %s",
   async (change) => {
-    const root = tempDirs.make("o-write-identity-");
+    const root = tempDirs.make("aurotrone-write-identity-");
     const pathname = path.join(root, "agent.sqlite");
     fs.writeFileSync(pathname, "original");
     await pathWrite(pathname, async (_identity, assertCurrent) => {
@@ -425,7 +425,7 @@ it.each(["write", "replace", "remove"] as const)(
 );
 
 it("keeps a missing reservation current when its database is created", async () => {
-  const pathname = path.join(tempDirs.make("o-write-create-"), "agent.sqlite");
+  const pathname = path.join(tempDirs.make("aurotrone-write-create-"), "agent.sqlite");
   await pathWrite(pathname, async (_identity, assertCurrent) => {
     await Promise.resolve();
     fs.writeFileSync(pathname, "created");
@@ -447,7 +447,7 @@ it("reserves an admitted database without filesystem probes and refuses a replac
     import { runWithSqliteDatabaseAdmissionTurn } from ${JSON.stringify(new URL("../infra/sqlite-database-admission-turn.ts", import.meta.url).href)};
     import { admitSqliteSchema } from ${JSON.stringify(new URL("../infra/sqlite-schema-facts.ts", import.meta.url).href)};
     import { readDatabasePathIdentitySync } from ${JSON.stringify(new URL("../infra/sqlite-worker-identity.ts", import.meta.url).href)};
-    import { runOAgentPathWriteAdmission, runOAgentWriteAdmissions, runOAgentPreparedWriteAdmission } from ${JSON.stringify(new URL("./o-agent-write-admission.ts", import.meta.url).href)};
+    import { runAurotroneAgentPathWriteAdmission, runAurotroneAgentWriteAdmissions, runAurotroneAgentPreparedWriteAdmission } from ${JSON.stringify(new URL("./aurotrone-agent-write-admission.ts", import.meta.url).href)};
     const pathname = ${JSON.stringify(options.path)};
     using database = openNodeSqliteDatabase(pathname);
     database.exec("CREATE TABLE proof(value INTEGER)");
@@ -467,10 +467,10 @@ it("reserves an admitted database without filesystem probes and refuses a replac
       await follower;
       assert.ok(started);
     }
-    const warm = runOAgentWriteAdmissions([agent, other], () => "warm");
+    const warm = runAurotroneAgentWriteAdmissions([agent, other], () => "warm");
     await assertFollowerStart(true, "warm batch must not enqueue discovery");
     assert.equal(await warm, "warm");
-    const explicit = runOAgentWriteAdmissions([{ ...agent, readIdentity: expected }, other], () => "prepared");
+    const explicit = runAurotroneAgentWriteAdmissions([{ ...agent, readIdentity: expected }, other], () => "prepared");
     await assertFollowerStart(false, "explicit read identity must still enqueue discovery");
     assert.equal(await explicit, "prepared");
     let calls = 0;
@@ -479,11 +479,11 @@ it("reserves an admitted database without filesystem probes and refuses a replac
       owner[name] = (...args) => { calls++; return original(...args); };
     }
     syncBuiltinESMExports();
-    await runOAgentPathWriteAdmission(pathname, async (identity, assertCurrent) => {
+    await runAurotroneAgentPathWriteAdmission(pathname, async (identity, assertCurrent) => {
       assert.deepEqual(identity, expected);
       await Promise.resolve();
       assertCurrent();
-      await runOAgentWriteAdmissions([{ agentId: "usage", path: pathname }], () => {
+      await runAurotroneAgentWriteAdmissions([{ agentId: "usage", path: pathname }], () => {
         assert.equal(calls, 0, "warm batch must reuse its admitted identity");
       });
       assert.equal(calls, 0, "warm reservation must not probe the filesystem");
@@ -494,7 +494,7 @@ it("reserves an admitted database without filesystem probes and refuses a replac
       replacement.exec("CREATE TABLE successor(value INTEGER)");
       admitSqliteSchema(replacement);
       let entered = false;
-      await assert.rejects(runOAgentPreparedWriteAdmission(
+      await assert.rejects(runAurotroneAgentPreparedWriteAdmission(
         async () => ({ options: { agentId: "usage", path: pathname }, identity: expected }),
         () => { entered = true; replacement.exec("INSERT INTO successor VALUES (1)"); },
         true,
@@ -555,7 +555,7 @@ it.each([
 ] as const)(
   "reserves $count agents without overflowing and preserves $outcome settlement",
   async ({ count, outcome }) => {
-    const root = tempDirs.make("o-fleet-admission-");
+    const root = tempDirs.make("aurotrone-fleet-admission-");
     const options = Array.from({ length: count }, (_, index) => ({
       agentId: `agent-${index}`,
       path: path.join(root, `${String(index).padStart(4, "0")}.sqlite`),
@@ -600,7 +600,7 @@ it.each([
 );
 
 it("releases earlier reservations when a later database path is invalid", async () => {
-  const root = tempDirs.make("o-partial-admission-");
+  const root = tempDirs.make("aurotrone-partial-admission-");
   const first = { agentId: "first", path: path.join(root, "a.sqlite") };
   const invalid = { agentId: "invalid", path: path.join(root, "z.sqlite") };
   fs.mkdirSync(invalid.path);
@@ -741,7 +741,7 @@ it.each([
             holder ? "session-manager.write" : undefined,
           );
     const observations: unknown[] = [];
-    const diagnostics = channel("o.agent-database.reservation");
+    const diagnostics = channel("aurotrone.agent-database.reservation");
     const observe = (observation: unknown) => {
       observations.push(observation);
     };

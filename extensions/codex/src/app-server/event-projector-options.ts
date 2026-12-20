@@ -1,6 +1,6 @@
-import type { runAgentHarnessBeforeCompactionHook } from "o/plugin-sdk/agent-harness-runtime";
-import type { RemoteWorkspaceFileReader } from "o/plugin-sdk/file-access-runtime";
-import type { AssistantMessage } from "o/plugin-sdk/llm";
+import type { runAgentHarnessBeforeCompactionHook } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { RemoteWorkspaceFileReader } from "aurotrone/plugin-sdk/file-access-runtime";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
 import type { CodexUsageProjection } from "./event-projector-usage.js";
 import type { CodexNativePlan } from "./plan-compaction-state.js";
 import type { CodexThreadItem, JsonValue } from "./protocol.js";

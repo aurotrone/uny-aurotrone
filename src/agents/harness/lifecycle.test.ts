@@ -18,7 +18,7 @@ import {
   getCoreTtsAttemptResultMediaUrls,
   markCoreTtsAttemptResult,
 } from "../tools/tts-tool-result-provenance.js";
-import { createOAgentHarness } from "./builtin-o.js";
+import { createAurotroneAgentHarness } from "./builtin-aurotrone.js";
 import { createContextEngineRequiringAssembly } from "./context-engine-lifecycle.test-support.js";
 import { AgentHarnessPreflightError, resolveAgentHarnessPreflightOwner } from "./errors.js";
 import {
@@ -319,7 +319,7 @@ describe("AgentHarness lifecycle runner", () => {
   });
 
   it("advertises Aurotrone embedded host capabilities", async () => {
-    const harness = createOAgentHarness();
+    const harness = createAurotroneAgentHarness();
 
     expect(harness.contextEngineHostCapabilities).toEqual(
       AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST.capabilities,

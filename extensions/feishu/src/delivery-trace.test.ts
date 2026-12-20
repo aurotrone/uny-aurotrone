@@ -1,4 +1,4 @@
-import type { ChannelMessageActionContext } from "o/plugin-sdk/channel-contract";
+import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
 import {
   deliveryTraceScenarios,
   expectDeliveryTraceMatchesGolden,
@@ -6,9 +6,9 @@ import {
   type DeliveryTraceInStep,
   type DeliveryTraceScenarioName,
   type WireRecorder,
-} from "o/plugin-sdk/channel-contract-testing";
-import type { GetReplyOptions } from "o/plugin-sdk/reply-runtime";
-import { withFetchPreconnect } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/channel-contract-testing";
+import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
+import { withFetchPreconnect } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { FeishuConfigSchema } from "./config-schema.js";
 import type { ResolvedFeishuAccount } from "./types.js";
@@ -78,9 +78,9 @@ vi.mock("./client.js", async (importOriginal) => {
 });
 
 vi.mock("./runtime.js", async () => {
-  const replyChunking = await import("o/plugin-sdk/reply-chunking");
-  const textChunking = await import("o/plugin-sdk/text-chunking");
-  const markdownTables = await import("o/plugin-sdk/markdown-table-runtime");
+  const replyChunking = await import("aurotrone/plugin-sdk/reply-chunking");
+  const textChunking = await import("aurotrone/plugin-sdk/text-chunking");
+  const markdownTables = await import("aurotrone/plugin-sdk/markdown-table-runtime");
   const runtime = {
     media: {
       loadWebMedia: async () => {
@@ -108,8 +108,8 @@ vi.mock("./runtime.js", async () => {
   };
 });
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     fetchWithSsrFGuard: (params: Parameters<typeof actual.fetchWithSsrFGuard>[0]) => {
@@ -141,7 +141,7 @@ afterAll(() => {
   vi.doUnmock("./accounts.js");
   vi.doUnmock("./client.js");
   vi.doUnmock("./runtime.js");
-  vi.doUnmock("o/plugin-sdk/ssrf-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
   vi.resetModules();
 });
 

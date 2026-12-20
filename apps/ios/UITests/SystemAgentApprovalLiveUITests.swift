@@ -1,6 +1,6 @@
 import XCTest
 
-extension OSnapshotUITests {
+extension AurotroneSnapshotUITests {
     func testSystemApprovalWithRealGateway() throws {
         let choice = ProcessInfo.processInfo.environment["AUROTRONE_IOS_SYSTEM_PROOF_DECISION"]
         try XCTSkipUnless(choice == "deny" || choice == "allow", "Requires an isolated QA Gateway")
@@ -9,7 +9,7 @@ extension OSnapshotUITests {
         let input = self.chatMessageInput(in: app)
         XCTAssertTrue(input.waitForExistence(timeout: 15))
         self.waitForEnabled(input)
-        let prompt = "tool search qa check target=aurotrone o_fixture=logging-level-info"
+        let prompt = "tool search qa check target=aurotrone aurotrone_fixture=logging-level-info"
         input.tap()
         input.typeText(prompt)
         XCTAssertEqual(input.value as? String, prompt)

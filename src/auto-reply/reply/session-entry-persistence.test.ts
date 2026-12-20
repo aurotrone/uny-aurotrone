@@ -19,7 +19,7 @@ const baseEntry: SessionEntry = { sessionId: "session-1", updatedAt: 100 };
 function fixture(initialEntry: SessionEntry = baseEntry) {
   const scope = {
     sessionKey,
-    storePath: path.join(tempDirs.make("o-reply-session-store-"), "sessions.json"),
+    storePath: path.join(tempDirs.make("aurotrone-reply-session-store-"), "sessions.json"),
   };
   return {
     ...scope,

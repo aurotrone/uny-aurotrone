@@ -5,7 +5,7 @@ import * as serviceMembership from "../../daemon/service-process-membership.js";
 import * as daemonService from "../../daemon/service.js";
 import { createMockGatewayService } from "../../daemon/service.test-helpers.js";
 import * as processAncestry from "../../infra/restart-stale-pids.js";
-import * as temporaryState from "../../infra/tmp-o-dir.js";
+import * as temporaryState from "../../infra/tmp-aurotrone-dir.js";
 import { createUpdateRun, getUpdateRunAsync } from "../../infra/update-run-ledger.js";
 import * as phaseWrites from "../../infra/update-run-write.async.js";
 import { createDeferredCore } from "../../shared/deferred.js";
@@ -54,16 +54,16 @@ export function registerCurrentCoreServiceReceiptTests({
         await fs.mkdir(stateDir);
         await fs.writeFile(
           path.join(root, "package.json"),
-          JSON.stringify({ name: "aurotrone", version: VERSION, bin: "o.mjs" }),
+          JSON.stringify({ name: "aurotrone", version: VERSION, bin: "aurotrone.mjs" }),
         );
-        await fs.writeFile(path.join(root, "o.mjs"), "// Inert service fixture.\n");
+        await fs.writeFile(path.join(root, "aurotrone.mjs"), "// Inert service fixture.\n");
         await fs.writeFile(env.AUROTRONE_CONFIG_PATH, "{}");
         vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
         vi.stubEnv("AUROTRONE_CONFIG_PATH", env.AUROTRONE_CONFIG_PATH);
         vi.stubEnv("AUROTRONE_UPDATE_RUN_HANDOFF", undefined);
         const runId = createUpdateRun({ trigger: "cli" }, { env }).runId;
         mockProcessPlatform("darwin");
-        vi.spyOn(temporaryState, "resolvePreferredOTmpDir").mockReturnValue(identity.home);
+        vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(identity.home);
         vi.spyOn(processAncestry, "inspectSelfAndAncestorPidsSync").mockReturnValue({
           pids: new Set([process.pid, process.ppid]),
           complete: true,
@@ -92,7 +92,7 @@ export function registerCurrentCoreServiceReceiptTests({
           },
           env,
           command: {
-            programArguments: [process.execPath, path.join(root, "o.mjs"), "gateway"],
+            programArguments: [process.execPath, path.join(root, "aurotrone.mjs"), "gateway"],
             environment: env,
           },
         }));

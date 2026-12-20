@@ -4,7 +4,7 @@ import {
   runWithCronCreatorAuthorityCapability,
 } from "../../agents/cron-creator-authority-context.js";
 import { withGatewayToolCallerIdentity } from "../../agents/tools/gateway-caller-context.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as cronDeliveryTarget from "../../cron/isolated-agent/delivery-target.js";
 import {
   claimAgentRunDelegatedAuthority,
@@ -29,7 +29,7 @@ export function registerCronRunWaitTests({
   getRuntimeConfig,
 }: {
   handlers: GatewayRequestHandlers;
-  getRuntimeConfig: Mock<() => OConfig>;
+  getRuntimeConfig: Mock<() => AurotroneConfig>;
 }) {
   const invokeCron = createCronTestInvoker(handlers, getRuntimeConfig);
   it("runs a padded exact job ID without caller scope", async () => {

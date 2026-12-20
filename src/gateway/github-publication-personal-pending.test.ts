@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import * as stateWriter from "../state/o-state-worker-owner.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import * as stateWriter from "../state/aurotrone-state-worker-owner.js";
 import {
   createPersonalPublicationFixture,
   personalPublicationAccount as account,
@@ -37,7 +37,7 @@ beforeEach(async () => {
   workspace = undefined;
 });
 const pending = () => fixture.coordinator.personalPending(fixture.action, fixture.action);
-const db = () => openOStateDatabase().db;
+const db = () => openAurotroneStateDatabase().db;
 const corruptReceiptError = "GitHub repository publication receipt is corrupt";
 function corruptReceipt(requestId: string) {
   db()
@@ -115,7 +115,7 @@ it.each([false, true])(
 
 it("reads committed publication status while writer dispatch is unavailable", async () => {
   const row = await insertPending();
-  vi.spyOn(stateWriter, "getOStateWorkerOwner").mockImplementation(() => {
+  vi.spyOn(stateWriter, "getAurotroneStateWorkerOwner").mockImplementation(() => {
     throw new Error("Writer dispatch unavailable");
   });
   await expect(readPending()).resolves.toMatchObject({

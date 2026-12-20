@@ -4,8 +4,8 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import * as gatewayLock from "../../infra/gateway-lock.js";
-import * as AurotroneRoot from "../../infra/o-root.js";
-import * as temporaryRoot from "../../infra/tmp-o-dir.js";
+import * as openAuroRoot from "../../infra/aurotrone-root.js";
+import * as temporaryRoot from "../../infra/tmp-aurotrone-dir.js";
 import * as candidateState from "../../infra/update-candidate-state.js";
 import * as updateCheck from "../../infra/update-check.js";
 import {
@@ -18,8 +18,8 @@ import {
 } from "../../infra/update-post-core-context.js";
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import * as updateRunLedger from "../../infra/update-run-ledger.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
-import * as stateOwnership from "../../state/o-state-ownership-preflight.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import * as stateOwnership from "../../state/aurotrone-state-ownership-preflight.js";
 import { updateConfigSource } from "./schema-preflight.js";
 import * as shared from "./shared.js";
 import { expectNoCalls as expectNotCalled } from "./update-boundary.test-support.js";
@@ -80,7 +80,7 @@ function foregroundRun(env = { ...process.env }, runId?: string) {
 
 beforeEach(async () => {
   const home = dirs.make("foreground-claim-");
-  vi.spyOn(temporaryRoot, "resolvePreferredOTmpDir").mockReturnValue(home);
+  vi.spyOn(temporaryRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(home);
   claimPath = path.join(home, "sentinel-meta.json");
   await writeClaim({ completionOwner: "gateway-restart" });
   vi.stubEnv(CONTROL_PLANE_UPDATE_SENTINEL_META_ENV, claimPath);
@@ -92,7 +92,7 @@ beforeEach(async () => {
   handoff.park.mockReset();
 });
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 
@@ -110,7 +110,7 @@ it.each([
   const { nativePlan, nativeOwner, create, adopt } = admissionSpies();
   nativePlan.mockRejectedValue(new Error("Unexpected native plan from invalid handoff metadata"));
   const state = vi
-    .spyOn(stateOwnership, "assertOStateWriteAllowedAtPath")
+    .spyOn(stateOwnership, "assertAurotroneStateWriteAllowedAtPath")
     .mockResolvedValue(undefined);
   const handshakeRefusal = response === "unverified" || response === "expired";
   if (handshakeRefusal) {
@@ -150,7 +150,7 @@ it("keeps post-core continuation separate from foreground request admission", as
   vi.stubEnv(POST_CORE_UPDATE_ENV, "1");
   vi.stubEnv(POST_CORE_UPDATE_CHANNEL_ENV, "stable");
   mockPackageRoot(root);
-  vi.spyOn(AurotroneRoot, "resolveOPackageRootSync").mockReturnValue(root);
+  vi.spyOn(openAuroRoot, "resolveAurotronePackageRootSync").mockReturnValue(root);
   const nativePlan = vi
     .spyOn(servicePlan, "resolveManagedServicePackageUpdatePlan")
     .mockResolvedValue({ rootRedirect: null });
@@ -215,7 +215,7 @@ it.each([
 ] as const)(
   "separates $marker admission from $native service ownership",
   async ({ marker, native }) => {
-    const root = "/opt/o";
+    const root = "/opt/aurotrone";
     const foreground = marker === "foreground";
     let state: PreManagedServiceStop | undefined;
     if (!foreground) {
@@ -341,7 +341,7 @@ it.each<{
       }),
     });
     vi.spyOn(candidateState, "readUpdateStateSchemaVersions").mockResolvedValue([
-      { path: path.join(root, "state", "o.sqlite"), userVersion: migrating ? 14 : 15 },
+      { path: path.join(root, "state", "aurotrone.sqlite"), userVersion: migrating ? 14 : 15 },
       ...(local
         ? [
             {
@@ -432,7 +432,7 @@ it("parks a foreground Gateway that holds PostgreSQL ownership instead of refusi
     }),
   });
   vi.spyOn(candidateState, "readUpdateStateSchemaVersions").mockResolvedValue([
-    { path: path.join(root, "state", "o.sqlite"), userVersion: 15 },
+    { path: path.join(root, "state", "aurotrone.sqlite"), userVersion: 15 },
   ]);
   mocks.checkCandidate.mockResolvedValue({
     status: "ok",

@@ -162,7 +162,7 @@ function refEvent(
   const event: GithubEvent = {};
   return {
     workflow: workflow.name,
-    repository: "o/o",
+    repository: "aurotrone/aurotrone",
     event_name: eventName,
     run_id: runId,
     sha: sha.repeat(40),
@@ -375,7 +375,7 @@ function expectUseful(...results: Admission[]) {
 }
 
 it.each([
-  ["shared-okit-periphery", "shared_only"],
+  ["shared-aurotronekit-periphery", "shared_only"],
   ["ios-periphery", "ios_only"],
 ])(
   "keeps the %s manual entrypoint in the canonical graph without self-cancellation",

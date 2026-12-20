@@ -6,9 +6,9 @@ import {
   randomBytes,
   signStatement,
   type IrohEndpointKey,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { stageGatewayKey } from "./gateway-key.js";
-import { TEST_K_SRV, linkedAuro, memoryStore, serviceFor } from "./o-id.test-support.js";
+import { TEST_K_SRV, linkedAuro, memoryStore, serviceFor } from "./aurotrone-id.test-support.js";
 import { publicationPending } from "./publication-retry.js";
 import { createServiceGatewayKey } from "./service-gateway-key.js";
 import { createServiceRebind } from "./service-rebind.js";
@@ -33,13 +33,13 @@ describe("re-bind before the registration receipt is settled", () => {
       ok: false,
       code: "registration_unsettled",
     });
-    expect(fs.readdirSync(path.join(auro.stateDir, "o-id"))).toEqual(["gateway.key"]);
+    expect(fs.readdirSync(path.join(auro.stateDir, "aurotrone-id"))).toEqual(["gateway.key"]);
   });
 
   it("is refused when the Gateway key Discovery would know is gone", async () => {
     const auro = await linkedAuro();
     const fetch = vi.spyOn(globalThis, "fetch");
-    fs.rmSync(path.join(auro.stateDir, "o-id", "gateway.key"));
+    fs.rmSync(path.join(auro.stateDir, "aurotrone-id", "gateway.key"));
     const { service } = serviceFor(auro.authority, config);
     expect(await service.rebind("commit", "local_operator", {})).toMatchObject({
       ok: false,

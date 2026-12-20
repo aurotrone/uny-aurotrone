@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 import type { SessionAcpMeta } from "../../config/sessions/types.js";
-import * as stateWorker from "../../state/o-state-worker-store.js";
+import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
 
 export function createAcpMeta(overrides: Partial<SessionAcpMeta>): SessionAcpMeta {
   return {
@@ -17,9 +17,9 @@ export function createAcpMeta(overrides: Partial<SessionAcpMeta>): SessionAcpMet
 export function interceptAcpCommit(
   intercept: (execute: () => Promise<unknown>) => Promise<unknown>,
 ) {
-  const original = stateWorker.runOStateWorkerOperation;
+  const original = stateWorker.runAurotroneStateWorkerOperation;
   return vi
-    .spyOn(stateWorker, "runOStateWorkerOperation")
+    .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
     .mockImplementation((context, operation, options) =>
       original(
         context,

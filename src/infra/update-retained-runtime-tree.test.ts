@@ -165,7 +165,7 @@ it.each([false, true])(
     const nestedBrowser = "dist/control-ui/@scope/nested";
     const files = new Map(
       Object.entries({
-        "o.plugin.json": manifest("fixture", {
+        "aurotrone.plugin.json": manifest("fixture", {
           providerCatalogEntry: "src/catalog.ts",
           capabilityCatalogEntry: "src/capabilities.ts",
           skills: ["./skills"],
@@ -211,9 +211,9 @@ it.each([false, true])(
         "dist/control-ui/index.js": "export {};\n",
         "dist/control-ui/chunks/shared.js": "export {};\n",
         "dist/control-ui/theme.css": ":root {}\n",
-        "dist/control-ui/icons/o.plugin.json": manifest("icons"),
+        "dist/control-ui/icons/aurotrone.plugin.json": manifest("icons"),
         "dist/control-ui/icons/assets/activity/shared.js": "export {};\n",
-        [`${nestedBrowser}/o.plugin.json`]: manifest("nested", {
+        [`${nestedBrowser}/aurotrone.plugin.json`]: manifest("nested", {
           controlUi: { entry: "dist/control-ui/index.js" },
         }),
         [`${nestedBrowser}/dist/control-ui/index.js`]: "export {};\n",
@@ -245,13 +245,13 @@ it.each([false, true])(
       }
       if (existingTwin) {
         await fs.link(
-          path.join(source, relativePlugin, "o.plugin.json"),
+          path.join(source, relativePlugin, "aurotrone.plugin.json"),
           path.join(path.dirname(source), "existing-manifest.json"),
         );
       }
     });
-    const nestedManifest = path.join("icons", "o.plugin.json");
-    const outerManifest = path.join(f.source, relativePlugin, "o.plugin.json");
+    const nestedManifest = path.join("icons", "aurotrone.plugin.json");
+    const outerManifest = path.join(f.source, relativePlugin, "aurotrone.plugin.json");
     const rank = (file: string) =>
       file.endsWith(nestedManifest) ? 0 : file === outerManifest ? 1 : 2;
     f.plan.entries.sort((left, right) => rank(left.path) - rank(right.path));
@@ -267,7 +267,7 @@ it.each([false, true])(
         );
         for (const [relativePath, content] of files) {
           const preexistingHardlink =
-            base === f.source && existingTwin && relativePath === "o.plugin.json";
+            base === f.source && existingTwin && relativePath === "aurotrone.plugin.json";
           expect(stat(path.join(rootDir, relativePath)).nlink).toBe(preexistingHardlink ? 2 : 1);
           const file = readPluginCacheFile({ rootDir, relativePath, rejectHardlinks: true });
           expect(file.ok).toBe(!preexistingHardlink);
@@ -301,10 +301,10 @@ it.each([false, true])(
     }
     const sourcePlugin = path.join(f.source, relativePlugin);
     await fs.link(
-      path.join(sourcePlugin, "o.plugin.json"),
+      path.join(sourcePlugin, "aurotrone.plugin.json"),
       path.join(f.source, "foreign-manifest.json"),
     );
-    expect(stat(path.join(sourcePlugin, "o.plugin.json")).nlink).toBe(existingTwin ? 3 : 2);
+    expect(stat(path.join(sourcePlugin, "aurotrone.plugin.json")).nlink).toBe(existingTwin ? 3 : 2);
     expect(
       withPluginCache(createPluginCache(), () => loadPluginManifest(sourcePlugin)),
     ).toMatchObject({

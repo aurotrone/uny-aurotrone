@@ -226,7 +226,7 @@ async function seedFixture() {
   expect(await retainVitestWorkerArtifacts(root, directory, manifest)).toBe(true);
   const env = {
     CHECKOUT_SHA: runGit(root, ["rev-parse", "HEAD"]),
-    GITHUB_REPOSITORY: "o/o",
+    GITHUB_REPOSITORY: "aurotrone/aurotrone",
     GITHUB_RUN_ID: "123",
     GITHUB_RUN_ATTEMPT: "1",
     WORKER_SEED_RUNNER: "blacksmith-8vcpu-ubuntu-2404",

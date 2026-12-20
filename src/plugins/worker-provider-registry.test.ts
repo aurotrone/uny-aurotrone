@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import * as bundledDiscovery from "./bundled-discovery-state.js";
 import { createPluginRecord } from "./loader-records.js";
@@ -147,10 +147,10 @@ function createHarness() {
   registry.plugins.push(owner);
   markPluginRegistryActive(registry);
   let currentRegistry = registry;
-  const profiles: NonNullable<NonNullable<OConfig["cloudWorkers"]>["profiles"]> = {
+  const profiles: NonNullable<NonNullable<AurotroneConfig["cloudWorkers"]>["profiles"]> = {
     project: { provider: "cloud-a", settings: { location: "one" } },
   };
-  const config: OConfig = { cloudWorkers: { profiles } };
+  const config: AurotroneConfig = { cloudWorkers: { profiles } };
   const controller = new AbortController();
   const warn = vi.fn<(message: string) => void>();
   const addProvider = (id: string, maintain: NonNullable<WorkerProvider["maintain"]>) => {

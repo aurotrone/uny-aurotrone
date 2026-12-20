@@ -322,7 +322,7 @@ function isRunnerTelemetry(line, kind) {
         line,
       ) ||
         /^\[oxlint:timing\] id=[\w:-]{1,160} native_ms=\d+ parity_ms=\d+$/u.test(line))) ||
-    /^> o@[\w.+-]+ (?:tsgo(?::[\w:-]+)?|lint(?::[\w:-]+)?) \S+$/u.test(line) ||
+    /^> aurotrone@[\w.+-]+ (?:tsgo(?::[\w:-]+)?|lint(?::[\w:-]+)?) \S+$/u.test(line) ||
     /^> node (?:--import (?:tsx|\.\/scripts\/tsx\.mjs) )?scripts\/run-(?:tsgo|oxlint)[\w.-]*\.[cm]?[jt]s\b[^\r\n]*$/u.test(
       line,
     ) ||

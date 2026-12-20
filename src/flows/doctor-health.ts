@@ -38,7 +38,7 @@ import { resolveCommandProcessSignal, withCommandProcessScope } from "../process
 import { withDeferredDebugProxyCapture } from "../proxy-capture/runtime-deferral.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { UpdateSchemaRefusalError } from "../state/o-update-schema-refusal.js";
+import { UpdateSchemaRefusalError } from "../state/aurotrone-update-schema-refusal.js";
 import {
   createDoctorHealthFindingBuffer,
   recordDoctorHealthWarnings,

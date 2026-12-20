@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { getMSTeamsRuntime } from "./runtime.js";
 import { toPluginJsonValue, withMSTeamsSqliteMutationLock } from "./sqlite-state.js";
 

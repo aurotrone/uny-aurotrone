@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { runSqliteImmediateTransactionSync } from "o/plugin-sdk/sqlite-worker-runtime";
+import { runSqliteImmediateTransactionSync } from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { Check } from "typebox/value";
 import { AttachInput, ATTACHMENT_CHUNK_BYTES, type AttachOutput } from "./attachment-contract.js";
 import { inspectEvidence } from "./evidence-files.js";

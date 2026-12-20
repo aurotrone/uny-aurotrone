@@ -18,7 +18,7 @@ import { serveWorkerMemorySamples } from "./worker-memory.js";
 const hostedModules: Record<SharedWorkerHostKind, () => Promise<unknown>> = {
   "sqlite-store": () => import("./sqlite-store.worker.js"),
   "session-transcript": () => import("../config/sessions/session-transcript.worker.js"),
-  "state-read": () => import("../state/o-state-read.worker.js"),
+  "state-read": () => import("../state/aurotrone-state-read.worker.js"),
   "plugin-model-catalog-read": () => import("../agents/plugin-model-catalog-read.worker.js"),
 };
 

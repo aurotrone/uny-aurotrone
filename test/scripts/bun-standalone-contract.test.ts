@@ -18,7 +18,7 @@ const parse = (...flags: string[]) => parseStandaloneArguments(["out", ...flags]
 const identity = (info: Parameters<typeof resolveStandaloneBuildIdentity>[0]) =>
   resolveStandaloneBuildIdentity(info, version);
 function fixture() {
-  const root = tempDirs.make("o-standalone-contract-");
+  const root = tempDirs.make("aurotrone-standalone-contract-");
   const runtime = path.join(root, "runtime");
   fs.mkdirSync(runtime);
   return { root, runtime };
@@ -184,7 +184,7 @@ describe("standalone build interface", () => {
       pluginContract: {
         schemaVersion: 1,
         sdk: {
-          "o/plugin-sdk/core": { source: "dist/plugin-sdk/core.js", entry: "/image/core" },
+          "aurotrone/plugin-sdk/core": { source: "dist/plugin-sdk/core.js", entry: "/image/core" },
         },
         plugins: {},
       },
@@ -205,7 +205,7 @@ describe("standalone build interface", () => {
         contract: {
           schemaVersion: 1,
           sdk: {
-            "o/plugin-sdk/core": { source: "dist/plugin-sdk/core.js", entry: "/image/core" },
+            "aurotrone/plugin-sdk/core": { source: "dist/plugin-sdk/core.js", entry: "/image/core" },
           },
           plugins: {},
         },

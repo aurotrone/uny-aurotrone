@@ -1,12 +1,12 @@
 import { expect, vi } from "vitest";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
-import * as heartbeatOwner from "../../state/o-state-lease-heartbeat.js";
-import { releaseOStateLeaseInTransaction } from "../../state/o-state-lease-store.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import * as heartbeatOwner from "../../state/aurotrone-state-lease-heartbeat.js";
+import { releaseAurotroneStateLeaseInTransaction } from "../../state/aurotrone-state-lease-store.js";
 import { WORKTREE_MUTATION_LEASE_SCOPE } from "./capacity-contract.js";
 
 export function captureWorktreeMutationHeartbeat(): (worktreeId: string) => Promise<void> {
-  const start = heartbeatOwner.startOStateLeaseHeartbeat;
+  const start = heartbeatOwner.startAurotroneStateLeaseHeartbeat;
   const heartbeats = new Map<
     string,
     {
@@ -15,7 +15,7 @@ export function captureWorktreeMutationHeartbeat(): (worktreeId: string) => Prom
       lost: Promise<void>;
     }
   >();
-  vi.spyOn(heartbeatOwner, "startOStateLeaseHeartbeat").mockImplementation((params) => {
+  vi.spyOn(heartbeatOwner, "startAurotroneStateLeaseHeartbeat").mockImplementation((params) => {
     const lost = createDeferredCore();
     const heartbeat = start({
       ...params,
@@ -34,8 +34,8 @@ export function captureWorktreeMutationHeartbeat(): (worktreeId: string) => Prom
     if (!retained) {
       throw new Error(`Worktree mutation heartbeat is not live: ${worktreeId}`);
     }
-    runOStateWriteTransaction(
-      ({ db }) => releaseOStateLeaseInTransaction(db, retained.params.identity),
+    runAurotroneStateWriteTransaction(
+      ({ db }) => releaseAurotroneStateLeaseInTransaction(db, retained.params.identity),
       { path: retained.params.path },
     );
     await expect(retained.heartbeat.verify()).rejects.toMatchObject({

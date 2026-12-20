@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { withOTestState } from "o/plugin-sdk/test-state";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
-import type { OPluginServiceContext } from "../runtime-api.js";
+import type { AurotronePluginServiceContext } from "../runtime-api.js";
 import { createEmptyAcpxKeyedStore } from "./empty-keyed-store.test-support.js";
 import { fixtureSession, ownerAgentScript } from "./runtime-process.test-support.js";
 import type { CompleteAcpRuntime } from "./runtime-proxy.js";
@@ -18,7 +18,7 @@ it.each([
   [{ agentProcessEnvBlock: [HOST_SECRET] }, WATCHED.slice(1)],
   [{ agentProcessEnvAllow: [HOST_SECRET], agentProcessEnvBlock: [HOST_SECRET] }, WATCHED.slice(2)],
 ])("ACP agents inherit only permitted Gateway env with %j", async (envConfig, expected) => {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       label: "acpx-service-env",
       env: {
@@ -44,7 +44,7 @@ await fs.appendFile(${JSON.stringify(launches)}, JSON.stringify(watched.filter((
 await import(${JSON.stringify(pathToFileURL(ownerAgentScript).href)});
 `,
       );
-      const ctx: OPluginServiceContext = {
+      const ctx: AurotronePluginServiceContext = {
         stateDir: state.stateDir,
         workspaceDir: state.root,
         config: {},

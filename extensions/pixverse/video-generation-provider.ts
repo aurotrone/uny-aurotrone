@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { bufferToBlobPart } from "o/plugin-sdk/blob-runtime";
-import { extensionForMime } from "o/plugin-sdk/media-mime";
-import { isProviderApiKeyConfiguredAsync } from "o/plugin-sdk/provider-auth";
-import { resolveApiKeyForProvider } from "o/plugin-sdk/provider-auth-runtime";
+import { bufferToBlobPart } from "aurotrone/plugin-sdk/blob-runtime";
+import { extensionForMime } from "aurotrone/plugin-sdk/media-mime";
+import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
+import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
 import {
   assertOkOrThrowHttpError,
   createProviderOperationDeadline,
@@ -14,17 +14,17 @@ import {
   resolveProviderOperationTimeoutMs,
   resolveProviderHttpRequestConfig,
   sanitizeConfiguredModelProviderRequest,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import {
   asFiniteNumber,
   asSafeIntegerInRange,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   normalizeVideoGenerationDuration,
   type VideoGenerationModeCapabilities,
   type VideoGenerationProvider,
-} from "o/plugin-sdk/video-generation";
+} from "aurotrone/plugin-sdk/video-generation";
 import {
   DEFAULT_PIXVERSE_MODEL_ID,
   DEFAULT_PIXVERSE_REGION,

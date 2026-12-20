@@ -1,7 +1,7 @@
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import { sleepWithAbort } from "o/plugin-sdk/retry-runtime";
-import { rethrowIncognitoSessionError } from "o/plugin-sdk/session-store-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/retry-runtime";
+import { rethrowIncognitoSessionError } from "aurotrone/plugin-sdk/session-store-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   readMemoryResultFromSessionRecord,
   streamActiveMemoryTranscriptRecords,

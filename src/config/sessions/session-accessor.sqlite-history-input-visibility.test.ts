@@ -3,15 +3,15 @@ import { expect, it } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { createReadonlySessionHistoryReader } from "../../gateway/session-history-readonly-reader.js";
 import {
-  OAgentDatabaseReadOnlyScope,
-  withScopedOAgentDatabaseReadOnly,
-} from "../../state/o-agent-db-readonly-scope.js";
+  AurotroneAgentDatabaseReadOnlyScope,
+  withScopedAurotroneAgentDatabaseReadOnly,
+} from "../../state/aurotrone-agent-db-readonly-scope.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { replaceSessionEntry, waitForSessionTranscriptProjection } from "./session-accessor.js";
 import { clearHistoryNavigation } from "./session-accessor.sqlite-history.test-support.js";
@@ -20,9 +20,9 @@ import { replaceTranscriptEvents } from "./session-accessor.sqlite-transcript-wr
 it.each([false, true])(
   "bounds legacy coordination lookups and reuses scanned inputs (compacted=%s)",
   async (compacted) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       setRuntimeConfigSnapshot({});
-      const database = openOAgentDatabase({ agentId: "main", env: state.env });
+      const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
       const scope = {
         agentId: "main",
         sessionId: "bounded-coordination-history",
@@ -42,9 +42,9 @@ it.each([false, true])(
       const answer = (runId: string) => ({
         role: "assistant",
         content: "reply",
-        __o: { runId },
+        __aurotrone: { runId },
       });
-      const steering = { __o: { steerTargetRunId: "steered-run" } };
+      const steering = { __aurotrone: { steerTargetRunId: "steered-run" } };
       const messages = [
         user("report", { idempotencyKey: "quiet-run:user", provenance }),
         answer("quiet-run"),
@@ -95,7 +95,7 @@ it.each([false, true])(
       await replaceTranscriptEvents(scope, events);
       await waitForSessionTranscriptProjection(scope);
       if (compacted) {
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (writeDatabase) => clearHistoryNavigation(writeDatabase, scope.sessionId),
           { agentId: database.agentId, path: database.path },
         );
@@ -105,11 +105,11 @@ it.each([false, true])(
       const extractJson = nativeJson.prepare("SELECT jsonb_extract(?, ?) AS value");
       let laterInputInspections = 0;
       let hiddenSteerInspections = 0;
-      const retained = new OAgentDatabaseReadOnlyScope();
+      const retained = new AurotroneAgentDatabaseReadOnlyScope();
       const target = { agentId: "main", path: database.path };
       try {
         retained.run(target, () => {
-          const opened = withScopedOAgentDatabaseReadOnly((reader) => reader, target);
+          const opened = withScopedAurotroneAgentDatabaseReadOnly((reader) => reader, target);
           if (!opened.found) {
             throw new Error("Expected the seeded history reader");
           }
@@ -157,9 +157,9 @@ it.each([false, true])(
 );
 
 it("selects a run input before decoding unrelated history", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
-    const database = openOAgentDatabase({ agentId: "main", env: state.env });
+    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
     const scope = {
       agentId: "main",
       sessionId: "indexed-run-input",
@@ -185,12 +185,12 @@ it("selects a run input before decoding unrelated history", async () => {
     database.db.exec("ANALYZE");
     const nativeJson = new DatabaseSync(":memory:");
     const extract = nativeJson.prepare("SELECT jsonb_extract(?, ?) AS value");
-    const retained = new OAgentDatabaseReadOnlyScope();
+    const retained = new AurotroneAgentDatabaseReadOnlyScope();
     const target = { agentId: "main", path: database.path };
     let decodedInputs = 0;
     try {
       retained.run(target, () => {
-        const opened = withScopedOAgentDatabaseReadOnly((reader) => reader, target);
+        const opened = withScopedAurotroneAgentDatabaseReadOnly((reader) => reader, target);
         if (!opened.found) {
           throw new Error("Expected the seeded history reader");
         }
@@ -198,7 +198,7 @@ it("selects a run input before decoding unrelated history", async () => {
           "json_extract",
           { deterministic: true },
           (value, jsonPath) => {
-            if (jsonPath === "$.message.__o.steerTargetRunId") {
+            if (jsonPath === "$.message.__aurotrone.steerTargetRunId") {
               decodedInputs += 1;
             }
             return extract.get(value, jsonPath)?.value ?? null;

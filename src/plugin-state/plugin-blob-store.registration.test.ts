@@ -1,7 +1,7 @@
 import { StatementSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createPluginBlobKernelStore } from "./plugin-blob-store.test-helpers.js";
 
 afterEach(() => vi.restoreAllMocks());
@@ -9,7 +9,7 @@ afterEach(() => vi.restoreAllMocks());
 it.each(["reject-new", "evict-oldest"] as const)(
   "registers a new blob with two data statements under %s",
   async (overflowPolicy) => {
-    await withOTestState({ label: "blob-registration-budget" }, async (state) => {
+    await withAurotroneTestState({ label: "blob-registration-budget" }, async (state) => {
       const store = createPluginBlobKernelStore("synthetic-blob", {
         namespace: "registration",
         maxEntries: 2,
@@ -18,7 +18,7 @@ it.each(["reject-new", "evict-oldest"] as const)(
         overflowPolicy,
         env: state.env,
       });
-      openOStateDatabase({ env: state.env });
+      openAurotroneStateDatabase({ env: state.env });
       let statements = 0;
       for (const method of ["all", "get", "run"] as const) {
         const original = StatementSync.prototype[method];

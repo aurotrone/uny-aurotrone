@@ -144,8 +144,8 @@ export async function emulateDesktopSafariTouch(page: Page) {
 
 export async function setPhoneProofMeter(page: Page) {
   await page.evaluate(() => {
-    const fixture = (window as Window & { oTalkE2eState?: { meterLevel: number } })
-      .oTalkE2eState;
+    const fixture = (window as Window & { aurotroneTalkE2eState?: { meterLevel: number } })
+      .aurotroneTalkE2eState;
     if (!fixture) {
       throw new Error("Talk media fixture was not installed");
     }

@@ -10,12 +10,12 @@ import {
 import * as ownerRecord from "../../infra/gateway-state-owner-record.js";
 import { resolveGatewayStateOwnerPath } from "../../infra/gateway-state-owner.js";
 import { DoctorMaintenanceRefusalError } from "../../infra/update-doctor-result.js";
-import { withOStateDatabaseReadSnapshot } from "../../state/o-state-db-readonly.js";
+import { withAurotroneStateDatabaseReadSnapshot } from "../../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { updateResult } from "./update-command-maintenance-fixtures.test-support.js";
 import {
   createManagedServiceIdentityFixture,
@@ -46,9 +46,9 @@ export function registerMaintenanceContentionTests(
     async (expires) => {
       const identity = createManagedServiceIdentityFixture(makeHome());
       const env = { ...process.env, AUROTRONE_STATE_DIR: identity.home };
-      const databasePath = resolveOStateSqlitePath(env);
-      openOStateDatabase({ env });
-      closeOStateDatabaseForTest();
+      const databasePath = resolveAurotroneStateSqlitePath(env);
+      openAurotroneStateDatabase({ env });
+      closeAurotroneStateDatabaseForTest();
       const writeJson = (file: string, data: unknown) =>
         fs.writeFile(path.join(identity.home, file), JSON.stringify(data));
       await writeJson("aurotrone.json", { gateway: { mode: "local", port: 19301 } });
@@ -114,7 +114,7 @@ export function registerMaintenanceContentionTests(
           await holding;
           held = true;
         }
-        return withOStateDatabaseReadSnapshot(
+        return withAurotroneStateDatabaseReadSnapshot(
           () => actualConfig.readConfigFileSnapshot({ observe: false }),
           { env },
         );

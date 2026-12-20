@@ -15,7 +15,7 @@ function fixture(candidateProjection = false, baselineVersion = "2026.9.4") {
   const artifacts = path.join(runtime, "artifacts");
   mkdirSync(path.join(state, "state"), { recursive: true });
   mkdirSync(artifacts);
-  const configPath = path.join(state, "o.json");
+  const configPath = path.join(state, "aurotrone.json");
   const config = JSON.stringify({
     agents: { ownership: "explicit", entries: { ops: {}, research: {} } },
     cron: { enabled: false },
@@ -30,7 +30,7 @@ function fixture(candidateProjection = false, baselineVersion = "2026.9.4") {
       buildInfo: { commit },
     });
   }
-  const databasePath = path.join(state, "state/o.sqlite");
+  const databasePath = path.join(state, "state/aurotrone.sqlite");
   using db = new DatabaseSync(databasePath);
   db.exec(`CREATE TABLE cron_jobs (
       store_key TEXT NOT NULL, job_id TEXT NOT NULL, declaration_key TEXT, owner_agent_id TEXT,

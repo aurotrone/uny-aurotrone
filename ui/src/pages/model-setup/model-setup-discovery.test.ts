@@ -47,7 +47,7 @@ function mountDuringSlowDiscovery(
   const discovery = createDeferred<SystemAgentSetupDetectResult>();
   fixture.setupOptions.mockResolvedValue(knownChoices);
   mockRequests(fixture.request, {
-    "o.setup.detect": () => discovery.promise,
+    "aurotrone.setup.detect": () => discovery.promise,
     ...handlers,
   });
   beforeMount?.(fixture.context);
@@ -93,7 +93,7 @@ describe("Model Setup known choices during discovery", () => {
       expect(page.querySelector(".model-setup-provider-select__trigger")?.textContent).toContain(
         "API provider",
       );
-      expect(callsFor(request, "o.setup.detect")).toHaveLength(1);
+      expect(callsFor(request, "aurotrone.setup.detect")).toHaveLength(1);
     },
   );
 
@@ -101,7 +101,7 @@ describe("Model Setup known choices during discovery", () => {
     await import("../../components/wizard-step-controls.tsx");
     vi.spyOn(window, "open").mockReturnValue(null);
     const { page, request, discovery } = mountDuringSlowDiscovery({
-      "o.setup.auth.start": () => running,
+      "aurotrone.setup.auth.start": () => running,
       "wizard.next": () =>
         runningStep({
           id: "browser",
@@ -121,7 +121,7 @@ describe("Model Setup known choices during discovery", () => {
     await page.updateComplete;
     expect(page.textContent).toContain("Finish sign-in in your browser");
     expect(page.querySelector("#model-setup-wizard-text-input")).toBe(wizardInput);
-    expect(callsFor(request, "o.setup.auth.start")).toHaveLength(1);
+    expect(callsFor(request, "aurotrone.setup.auth.start")).toHaveLength(1);
     expect(callsFor(request, "wizard.cancel")).toHaveLength(0);
   });
 
@@ -154,7 +154,7 @@ describe("Model Setup explicit discovery", () => {
       let sessionId: string | undefined;
       let starts = 0;
       mockRequests(request, {
-        "o.setup.activate.start": async (params) => {
+        "aurotrone.setup.activate.start": async (params) => {
           starts += 1;
           sessionId = (params as { sessionId: string }).sessionId;
           session = new WizardSession(async (prompter, _signal, owner) => {
@@ -189,14 +189,14 @@ describe("Model Setup explicit discovery", () => {
           session!.cancel();
           return { status: session!.getStatus(), error: session!.getError() };
         },
-        "o.setup.detect": () => configuredDetection("openai/selected"),
-        "o.setup.verify": () => ({ ok: true, modelRef: "openai/selected", latencyMs: 12 }),
+        "aurotrone.setup.detect": () => configuredDetection("openai/selected"),
+        "aurotrone.setup.verify": () => ({ ok: true, modelRef: "openai/selected", latencyMs: 12 }),
       });
       const { page } = await mountDetection(context, client, {
         candidates: [candidate("openai-api-key", "openai/selected", true)],
       });
       const cancel = () =>
-        page.querySelector("o-modal-dialog")!.dispatchEvent(new CustomEvent("modal-cancel"));
+        page.querySelector("aurotrone-modal-dialog")!.dispatchEvent(new CustomEvent("modal-cancel"));
       try {
         await clickCandidate(page, "openai-api-key");
         await waitForText(page, "Install provider?");
@@ -204,7 +204,7 @@ describe("Model Setup explicit discovery", () => {
         await installed.promise;
         cancel();
         await waitForText(page, "Setup is finishing the current step");
-        expect(page.querySelector("o-modal-dialog")).not.toBeNull();
+        expect(page.querySelector("aurotrone-modal-dialog")).not.toBeNull();
         expect(pendingReceipt()).not.toBeNull();
         expect(session!.getStatus()).toBe("running");
         expect(answers).toEqual([true]);
@@ -218,7 +218,7 @@ describe("Model Setup explicit discovery", () => {
           expect(session!.getStatus()).toBe("cancelled");
           expect(answers).toEqual([true]);
         } else {
-          await answerWizard(page, "synthetic-key", 'o-modal-dialog input[type="password"]');
+          await answerWizard(page, "synthetic-key", 'aurotrone-modal-dialog input[type="password"]');
           await committed.promise;
           cancel();
           await waitForText(page, "Setup is finishing the current step");
@@ -250,7 +250,7 @@ describe("Model Setup explicit discovery", () => {
           ? missingWizardError()
           : new GatewayRequestError({ code: "FORBIDDEN", message: "Cancel permission denied" });
       mockRequests(request, {
-        "o.setup.activate.start": () => running,
+        "aurotrone.setup.activate.start": () => running,
         "wizard.next": () =>
           runningStep({
             id: "credential",
@@ -274,7 +274,7 @@ describe("Model Setup explicit discovery", () => {
       const receipt = pendingReceipt();
       expect(receipt).not.toBeNull();
       const cancel = () =>
-        page.querySelector("o-modal-dialog")!.dispatchEvent(new CustomEvent("modal-cancel"));
+        page.querySelector("aurotrone-modal-dialog")!.dispatchEvent(new CustomEvent("modal-cancel"));
       cancel();
       if (failure === "missing wizard") {
         await waitForText(page, "This setup may have finished");
@@ -282,7 +282,7 @@ describe("Model Setup explicit discovery", () => {
         expect(pendingReceipt()).toBe(receipt);
         expect(modalButton(page, "Close")).toBeDefined();
         modalButton(page, "Close")!.click();
-        await waitForFast(() => expect(page.querySelector("o-modal-dialog")).toBeNull());
+        await waitForFast(() => expect(page.querySelector("aurotrone-modal-dialog")).toBeNull());
         expect(page.querySelector(".model-setup__recovery")).not.toBeNull();
         expect(pendingReceipt()).toBe(receipt);
       } else {
@@ -296,11 +296,11 @@ describe("Model Setup explicit discovery", () => {
         expect(pendingReceipt()).toBe(receipt);
         expect(cancels).toBe(1);
         cancel();
-        await waitForFast(() => expect(page.querySelector("o-modal-dialog")).toBeNull());
+        await waitForFast(() => expect(page.querySelector("aurotrone-modal-dialog")).toBeNull());
         expect(pendingReceipt()).toBeNull();
         expect(cancels).toBe(2);
       }
-      expect(callsFor(request, "o.setup.activate.start")).toHaveLength(1);
+      expect(callsFor(request, "aurotrone.setup.activate.start")).toHaveLength(1);
       expect(context.navigate).not.toHaveBeenCalled();
     },
   );

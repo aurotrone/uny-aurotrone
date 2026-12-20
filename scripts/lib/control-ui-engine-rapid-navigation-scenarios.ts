@@ -70,7 +70,7 @@ function observeRapidNavigation(options: {
 }) {
   const started = performance.now();
   // SAFETY: The harness installs the mock Gateway before navigating this document.
-  const mock = (window as MockGatewayWindow).oControlUiE2eGateway;
+  const mock = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
   if (!mock) {
     throw new Error("Rapid navigation requires the installed Gateway fixture");
   }
@@ -168,7 +168,7 @@ function observeRapidNavigation(options: {
       }
     }
     if (outcome.pathname) {
-      const route = window.oControlUi?.snapshot().route;
+      const route = window.aurotroneControlUi?.snapshot().route;
       if (
         location.pathname !== outcome.pathname ||
         !route ||
@@ -221,7 +221,7 @@ function observeRapidNavigation(options: {
         observeIntermediate();
       }
       if (event.type === "input") {
-        if (event.target.id === "o-boot-composer") {
+        if (event.target.id === "aurotrone-boot-composer") {
           bootInputSamples++;
         }
         delivered[armed] = now;
@@ -429,7 +429,7 @@ function sessionFixture(): Pick<EngineScenario, "fixtureOverrides"> {
                 role: index % 2 ? "assistant" : "user",
                 content: `Rapid session ${session} message ${index}.\n${"Synthetic transcript detail.\n".repeat(4)}`,
                 timestamp: 1_800_000_000_000 + index * 1_000,
-                __o: { id: `rapid-${session}-${index}`, seq: index + 1 },
+                __aurotrone: { id: `rapid-${session}-${index}`, seq: index + 1 },
               }),
             ),
           },
@@ -563,16 +563,16 @@ function routeScenario(
     fixtureOverrides,
     expected: `${native ? "System status" : "Devices"} followed immediately by Automations leaves only the Automations route presented.`,
     prepare: async (page) => {
-      await page.waitForFunction(() => window.oControlUi !== undefined);
+      await page.waitForFunction(() => window.aurotroneControlUi !== undefined);
       if (warm) {
         for (const id of ["devices", "cron", "new-session"] as const) {
           await page.evaluate(
             ({ id: routeId, pathname }) =>
-              window.oControlUi!.navigate(routeId, { pathname }),
+              window.aurotroneControlUi!.navigate(routeId, { pathname }),
             { id, pathname: pathForRoute(id) },
           );
           await page.waitForFunction((pathname) => {
-            const route = window.oControlUi!.snapshot().route;
+            const route = window.aurotroneControlUi!.snapshot().route;
             return location.pathname === pathname && route?.pendingMatches.length === 0;
           }, pathForRoute(id));
         }
@@ -591,7 +591,7 @@ function routeScenario(
           inputSelector: native ? ".sidebar-pages a" : "body",
           event: "pointerdown",
           outcome: {
-            selector: "o-cron-page .cron-table__row",
+            selector: "aurotrone-cron-page .cron-table__row",
             minimum: 50,
             pathname: destination,
           },
@@ -611,7 +611,7 @@ function routeScenario(
           }
           await page.evaluate(
             ({ id: routeId, pathname }) =>
-              window.oControlUi!.navigate(routeId, { pathname }),
+              window.aurotroneControlUi!.navigate(routeId, { pathname }),
             { id, pathname: pathForRoute(id) },
           );
         },
@@ -697,7 +697,7 @@ export function createEngineRapidNavigationScenarios(): EngineScenario[] {
             count: 1,
             intervalMs: 0,
             event: "input",
-            inputSelector: `#o-boot-composer, ${composer}`,
+            inputSelector: `#aurotrone-boot-composer, ${composer}`,
             outcome: {
               selector: pane,
               sessionKey: sessionKey(0),
@@ -706,7 +706,7 @@ export function createEngineRapidNavigationScenarios(): EngineScenario[] {
             },
           },
           () =>
-            page.locator("#o-boot-composer").pressSequentially("Synthetic typing at boot"),
+            page.locator("#aurotrone-boot-composer").pressSequentially("Synthetic typing at boot"),
         );
         assert(
           typeof evidence.bootInputSamples === "number" && evidence.bootInputSamples > 0,

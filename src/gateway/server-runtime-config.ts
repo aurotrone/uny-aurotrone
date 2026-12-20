@@ -5,7 +5,7 @@ import type {
   GatewayBindMode,
   GatewayTailscaleConfig,
 } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isVitestRuntimeEnv } from "../infra/env.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import {
@@ -42,7 +42,7 @@ type GatewayRuntimeConfig = {
 
 const GATEWAY_EFFECTIVE_CONFIG_CONFLICT_CODE = "GATEWAY_EFFECTIVE_CONFIG_CONFLICT";
 
-const LEGACY_ENV_PREFIXES = ["AUROTRONE_", "AUROBOT_"] as const;
+const LEGACY_ENV_PREFIXES = ["AUROTRONE_", "MOLTBOT_"] as const;
 type LegacyEnvPrefix = (typeof LEGACY_ENV_PREFIXES)[number];
 let warned = false;
 
@@ -70,7 +70,7 @@ export function assertGatewayRuntimeSecurityConfig(
     GatewayRuntimeConfig,
     "bindHost" | "controlUiEnabled" | "resolvedAuth" | "tailscaleMode"
   > & {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     port: number;
   },
 ): void {
@@ -103,7 +103,7 @@ export function assertGatewayRuntimeSecurityConfig(
   }
   if (!isLoopbackHost(bindHost) && !hasSharedSecret && authMode !== "trusted-proxy") {
     throw new GatewayEffectiveConfigConflictError(
-      `refusing to bind gateway to ${bindHost}:${params.port} without auth (set gateway.auth.token/password, or set AUROTRONE_GATEWAY_TOKEN/AUROTRONE_GATEWAY_PASSWORD; legacy AUROTRONE_* and AUROBOT_* environment variables are ignored)`,
+      `refusing to bind gateway to ${bindHost}:${params.port} without auth (set gateway.auth.token/password, or set AUROTRONE_GATEWAY_TOKEN/AUROTRONE_GATEWAY_PASSWORD; legacy AUROTRONE_* and MOLTBOT_* environment variables are ignored)`,
     );
   }
   if (
@@ -124,7 +124,7 @@ export function assertGatewayRuntimeSecurityConfig(
 }
 
 export async function resolveGatewayRuntimeConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   port: number;
   bind?: GatewayBindMode;
   host?: string;

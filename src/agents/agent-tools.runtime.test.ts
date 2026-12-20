@@ -6,10 +6,10 @@ import {
 } from "../../packages/agent-core/src/internal-hooks.js";
 import { ToolInterruptedByUser } from "../../packages/agent-core/src/tool-interruption.js";
 import "./test-helpers/fast-coding-tools.js";
-import "./test-helpers/fast-o-tools.js";
+import "./test-helpers/fast-aurotrone-tools.js";
 import { createDeferred as deferred } from "../../test/helpers/promise.js";
 import { wrapToolWithAbortSignal } from "./agent-tools.abort.js";
-import { createOCodingTools } from "./agent-tools.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
 import {
   getActiveAgentRingZeroTools,
   runWithAgentRingZeroTools,
@@ -282,7 +282,7 @@ vi.mock("./channel-tools.js", () => ({
 }));
 
 it("restricts node-originated runs to the node-safe tool subset", () => {
-  const names = createOCodingTools({ messageProvider: "node" }).map((entry) => entry.name);
+  const names = createAurotroneCodingTools({ messageProvider: "node" }).map((entry) => entry.name);
   expect(names).toContain("canvas");
   for (const name of ["exec", "read", "write", "edit", "message", "sessions_send", "subagents"]) {
     expect(names, name).not.toContain(name);

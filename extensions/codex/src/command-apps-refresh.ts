@@ -1,4 +1,4 @@
-import type { PluginCommandResult } from "o/plugin-sdk/plugin-entry";
+import type { PluginCommandResult } from "aurotrone/plugin-sdk/plugin-entry";
 import { defaultCodexAppInventoryCache } from "./app-server/app-inventory-cache.js";
 import {
   isCodexAppServerIndeterminateRequestCancellationError,

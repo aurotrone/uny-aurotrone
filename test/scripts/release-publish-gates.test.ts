@@ -275,7 +275,7 @@ it("uses exact Q-only grants through publisher, core-npm and release-note CLIs",
     gh,
     `#!${process.execPath}
 const fs = require('node:fs');
-const expected = ['api', 'repos/o/o/contents/scripts/lib/release-validation-waivers.json?ref=${q}'];
+const expected = ['api', 'repos/aurotrone/aurotrone/contents/scripts/lib/release-validation-waivers.json?ref=${q}'];
 if (JSON.stringify(process.argv.slice(2)) !== JSON.stringify(expected)) process.exit(2);
 process.stdout.write(fs.readFileSync(${JSON.stringify(responsePath)}, 'utf8'));
 `,
@@ -290,7 +290,7 @@ process.stdout.write(fs.readFileSync(${JSON.stringify(responsePath)}, 'utf8'));
   };
   const writePolicy = (waivers: (typeof grant)[], corrupt = false) => {
     const bytes = Buffer.from(
-      JSON.stringify({ schema: "o.release-validation-waivers/v1", waivers }),
+      JSON.stringify({ schema: "aurotrone.release-validation-waivers/v1", waivers }),
     );
     writeFileSync(
       responsePath,
@@ -357,7 +357,7 @@ process.stdout.write(fs.readFileSync(${JSON.stringify(responsePath)}, 'utf8'));
       "--tag",
       "v2099.1.1",
       "--repository",
-      "o/o",
+      "aurotrone/aurotrone",
       "--validation-manifest",
       manifestPath,
     ],

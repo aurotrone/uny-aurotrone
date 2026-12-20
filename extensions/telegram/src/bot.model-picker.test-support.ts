@@ -1,6 +1,6 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect, it, vi } from "vitest";
 import { createTelegramCallbackContext } from "./bot.test-helpers.js";
 import type { TelegramBotOptions } from "./bot.types.js";
@@ -25,7 +25,7 @@ export function registerTelegramModelPickerCases({
       models?: Record<string, { agentRuntime?: { id: string } }>;
       omitModels?: boolean;
     },
-  ) => OConfig;
+  ) => AurotroneConfig;
   loadConfig: ReturnType<Harness["getLoadConfigMock"]>;
   createTelegramBot: (options: TelegramBotOptions) => Promise<unknown>;
   getTelegramCallbackHandlerForTests: () => (context: Record<string, unknown>) => Promise<void>;

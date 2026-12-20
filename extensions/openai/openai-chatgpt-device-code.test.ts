@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resolveOpenAICodexAccessTokenExpiry } from "o/plugin-sdk/provider-auth";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resolveOpenAICodexAccessTokenExpiry } from "aurotrone/plugin-sdk/provider-auth";
 import { afterEach, expect, it, vi } from "vitest";
 import { cancelTrackedTextResponse } from "../test-support/streaming-error-response.js";
 import { loginOpenAICodexDeviceCode } from "./openai-chatgpt-device-code.js";
@@ -96,7 +96,7 @@ function expectPost(
     "Content-Type": contentType,
     originator: "aurotrone",
     version: "2026.3.22",
-    "User-Agent": "o/2026.3.22",
+    "User-Agent": "aurotrone/2026.3.22",
   });
 }
 

@@ -11,11 +11,11 @@ import {
   resolveAuthProfileDatabasePath,
   writePersistedAuthProfileStoreRaw,
 } from "../agents/auth-profiles/sqlite.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
   createApplyFixture,
   createOpenAiProviderConfig,
@@ -69,7 +69,7 @@ const expectPathMissing = (filePath: string) =>
 
 async function createAuditFixture() {
   const fixture = await createApplyFixture(
-    await fs.mkdtemp(path.join(os.tmpdir(), "o-secrets-audit-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-secrets-audit-")),
   );
   const env: NodeJS.ProcessEnv = {
     ...fixture.env,
@@ -192,8 +192,8 @@ describe("secrets audit", () => {
 
   afterEach(async () => {
     vi.unstubAllEnvs();
-    closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
+    closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
     await fs.rm(fixture.rootDir, { recursive: true, force: true });
   });
 
@@ -568,7 +568,7 @@ describe("secrets audit", () => {
       }),
       ambientAgentDir,
     );
-    const insert = openOStateDatabase({ env: fixture.env }).db.prepare(
+    const insert = openAurotroneStateDatabase({ env: fixture.env }).db.prepare(
       "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, 1)",
     );
     insert.run("auth.sharedStore", JSON.stringify({ location: "state-db" }));

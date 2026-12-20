@@ -9,11 +9,11 @@ import {
   type BackupRunRecord,
 } from "./backup-run-records.contract.js";
 import {
-  executeExistingOStateRead,
-  isOStateDatabaseDefinitelyAbsent,
-} from "./o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
+  executeExistingAurotroneStateRead,
+  isAurotroneStateDatabaseDefinitelyAbsent,
+} from "./aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
 
 export type {
   BackupRunRecord,
@@ -36,11 +36,11 @@ export async function recordBackupRunOutcome(
   } & Omit<BackupRunManifest, "pushFailed">,
   options?: { assertCurrent?: () => void; signal?: AbortSignal },
 ): Promise<void> {
-  const databasePath = resolveOStateSqlitePath(params.env ?? process.env);
+  const databasePath = resolveAurotroneStateSqlitePath(params.env ?? process.env);
   if (!existsSync(databasePath)) {
     return;
   }
-  const context = captureOStateWorkerContext({ path: databasePath, env: params.env });
+  const context = captureAurotroneStateWorkerContext({ path: databasePath, env: params.env });
   const manifest = serializeBackupRunManifest({
     ...params,
     pushFailed: params.pushFailed === true ? true : undefined,
@@ -52,8 +52,8 @@ export async function recordBackupRunOutcome(
     status: params.status,
     manifest_json: manifest,
   };
-  const { runOStateWorkerOperation } = await import("./o-state-worker-store.js");
-  await runOStateWorkerOperation(
+  const { runAurotroneStateWorkerOperation } = await import("./aurotrone-state-worker-store.js");
+  await runAurotroneStateWorkerOperation(
     context,
     (scope) => scope.execute({ type: "backup.recordOutcome", input: row }),
     { ...options, existingOnly: true },
@@ -61,11 +61,11 @@ export async function recordBackupRunOutcome(
 }
 
 export async function readBackupRuns(env: NodeJS.ProcessEnv): Promise<BackupRunRecord[]> {
-  if (isOStateDatabaseDefinitelyAbsent(env)) {
+  if (isAurotroneStateDatabaseDefinitelyAbsent(env)) {
     return [];
   }
-  const result = await executeExistingOStateRead(
-    { env, path: resolveOStateSqlitePath(env) },
+  const result = await executeExistingAurotroneStateRead(
+    { env, path: resolveAurotroneStateSqlitePath(env) },
     { type: "backup.runs" },
   );
   if (!result) {

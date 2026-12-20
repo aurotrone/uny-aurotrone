@@ -1,8 +1,8 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import type { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import type { SessionEntry } from "o/plugin-sdk/session-store-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import type { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { SessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import { describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 
@@ -14,7 +14,7 @@ const unexpectedIo = vi.hoisted(() => () => {
 vi.mock("./recall.js", unexpectedIo);
 
 // mock-isolation: Status-only hooks must not discover models or boot an agent runtime.
-vi.mock("o/plugin-sdk/agent-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/agent-runtime", () => ({
   DEFAULT_PROVIDER: "ollama",
   parseModelRef: () => ({ provider: "ollama", model: "qwen3:4b" }),
   resolveAgentEffectiveModelPrimary: () => undefined,
@@ -23,29 +23,29 @@ vi.mock("o/plugin-sdk/agent-runtime", () => ({
   resolveAgentWorkspaceDir: () => "/synthetic/workspace",
 }));
 // mock-isolation: Keep the configured memory policy independent of installed providers.
-vi.mock("o/plugin-sdk/memory-core-host-runtime-core", () => ({
+vi.mock("aurotrone/plugin-sdk/memory-core-host-runtime-core", () => ({
   resolveRememberAcrossConversations: () => false,
 }));
 // mock-isolation: Supply the recall capability without loading the plugin registry.
-vi.mock("o/plugin-sdk/memory-host-core", () => ({
+vi.mock("aurotrone/plugin-sdk/memory-host-core", () => ({
   getMemoryCapabilityRegistration: () => ({
     pluginId: "memory-core",
     capability: { recallToolNames: ["memory_search"] },
   }),
 }));
 // mock-isolation: A skipped recall must never open a real memory search manager.
-vi.mock("o/plugin-sdk/memory-host-search", () => ({
+vi.mock("aurotrone/plugin-sdk/memory-host-search", () => ({
   closeActiveMemorySearchManager: unexpectedIo,
   getActiveMemoryProvider: unexpectedIo,
   getActiveMemorySearchManager: unexpectedIo,
 }));
 // mock-isolation: Status-only turns must not read or classify stored memory entries.
-vi.mock("o/plugin-sdk/memory-core-host-engine-storage", () => ({
+vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-storage", () => ({
   isAutomaticMemoryEntryEligible: unexpectedIo,
   stripMemoryAnnotationCarriers: unexpectedIo,
 }));
 // mock-isolation: The fixture owns session state; unexpected database I/O must fail.
-vi.mock("o/plugin-sdk/session-store-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/session-store-runtime", () => ({
   deliveryContextFromSession: unexpectedIo,
   sessionDeliveryOrigin: unexpectedIo,
   rethrowIncognitoSessionError: (error: unknown) => {
@@ -53,11 +53,11 @@ vi.mock("o/plugin-sdk/session-store-runtime", () => ({
   },
 }));
 // mock-isolation: Skipped recall must not load a real transcript reader or its workers.
-vi.mock("o/plugin-sdk/session-transcript-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", () => ({
   readSessionTranscriptRawDelta: unexpectedIo,
 }));
 
-type Agent = OPluginApi["runtime"]["agent"];
+type Agent = AurotronePluginApi["runtime"]["agent"];
 
 function setup(mode: "off" | "escalate" | "always" = "escalate") {
   const otherEntry = { pluginId: "other-plugin", lines: ["Other plugin status"] };
@@ -66,7 +66,7 @@ function setup(mode: "off" | "escalate" | "always" = "escalate") {
     updatedAt: 25,
     pluginDebugEntries: [otherEntry],
   };
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: {
       slots: { memory: "memory-core" },
       entries: { "active-memory": { config: { mode, agents: ["main"] } } },
@@ -103,7 +103,7 @@ function setup(mode: "off" | "escalate" | "always" = "escalate") {
       }),
     },
   } satisfies NonNullable<Parameters<typeof createPluginRuntimeMock>[0]>;
-  const on = vi.fn<OPluginApi["on"]>();
+  const on = vi.fn<AurotronePluginApi["on"]>();
   const api = createTestPluginApi({
     id: "active-memory",
     config,

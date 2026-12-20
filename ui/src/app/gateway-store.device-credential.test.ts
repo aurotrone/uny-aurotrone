@@ -15,7 +15,7 @@ import { loadSettings, persistSessionToken } from "./settings.ts";
 
 const DEVICE_ID = "device-1";
 const OTHER_GATEWAY = "wss://other-remote.example.test";
-const IDENTITY_KEY = "o-device-identity-v1";
+const IDENTITY_KEY = "aurotrone-device-identity-v1";
 
 beforeEach(stubGatewayStoreTestGlobals);
 afterEach(() => {
@@ -73,7 +73,7 @@ describe("createApplicationGateway stored device credential", () => {
           localStorage.key(index),
         ).find(
           (candidate) =>
-            candidate?.startsWith("o.device.auth.v1:") &&
+            candidate?.startsWith("aurotrone.device.auth.v1:") &&
             localStorage.getItem(candidate)?.includes("current-gateway-token"),
         );
         if (!key) {

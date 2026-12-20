@@ -113,7 +113,7 @@ full discussion or diff was read.
 
 ## Ask the agent to find issues or pull requests
 
-Use `github_search` with a public `repository` such as `o/o` and
+Use `github_search` with a public `repository` such as `aurotrone/aurotrone` and
 `kind: "issue"` or `kind: "pull"`. Search each kind separately when you need
 both; GitHub App user tokens require a single kind per query. Optional `query`
 keywords match text, and `state` selects `all`, `open`, or `closed`. Query text
@@ -135,7 +135,7 @@ when available. Search does not discover repositories or search private content.
 - The reader is public-only and read-only. Use **Open on GitHub** for private
   repositories, posting comments, or merging pull requests.
 - On github.com, public previews, reader documents, and agent tools use the selected
-  agent's O-managed GitHub account (its own or the shared agent account). If the
+  agent's Aurotrone-managed GitHub account (its own or the shared agent account). If the
   agent has no managed account, they use `gateway.controlUi.github.token` when
   set, then the Gateway's native GitHub identity (`GH_TOKEN`/`GITHUB_TOKEN`,
   then its GitHub CLI login). Without a credential, they use GitHub's anonymous

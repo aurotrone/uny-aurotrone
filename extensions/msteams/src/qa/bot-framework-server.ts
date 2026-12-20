@@ -3,8 +3,8 @@ import { once } from "node:events";
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import { buffer } from "node:stream/consumers";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import { writeJsonWithoutCharset as sendJson } from "o/plugin-sdk/http-response-runtime";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { writeJsonWithoutCharset as sendJson } from "aurotrone/plugin-sdk/http-response-runtime";
 
 type MSTeamsQaOutboundActivity = {
   activity: Record<string, unknown>;
@@ -47,7 +47,7 @@ export async function startMSTeamsQaBotFrameworkServer(options: ServerOptions) {
   const server = createServer((request, response) => {
     void (async () => {
       if (
-        request.headers["x-o-msteams-qa-nonce"] !== options.nonce ||
+        request.headers["x-aurotrone-msteams-qa-nonce"] !== options.nonce ||
         request.headers.authorization !== `Bearer ${options.botToken}`
       ) {
         sendJson(response, 401, { error: "unauthorized" });

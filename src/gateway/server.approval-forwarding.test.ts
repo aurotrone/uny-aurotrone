@@ -6,7 +6,7 @@ import type { ChannelOutboundContext } from "../channels/plugins/outbound.types.
 import type { ChannelPlugin } from "../channels/plugins/types.public.js";
 import { writeConfigFile } from "../config/config.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { waitForAbortSignal } from "../infra/abort-signal.js";
 import { getGatewayNativeApprovalRuntime } from "../infra/approval-gateway-runtime-context.js";
 import type { GatewayNativeApprovalRuntime } from "../infra/approval-gateway-runtime.types.js";
@@ -83,7 +83,7 @@ async function checkApprovalForwarding(signal: AbortSignal) {
     },
   };
   setTestPluginRegistry(createTestRegistry([{ pluginId: "telegram", source: "test", plugin }]));
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     gateway: { mode: "local", reload: { mode: "off" } },
     channels: {
       telegram: {

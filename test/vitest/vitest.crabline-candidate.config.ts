@@ -71,7 +71,7 @@ export default defineConfig({
   ...e2eConfig,
   resolve: {
     ...e2eConfig.resolve,
-    alias: [{ find: /^@o\/crabline$/u, replacement: path.resolve(root, entry) }, ...aliases],
+    alias: [{ find: /^@aurotrone\/crabline$/u, replacement: path.resolve(root, entry) }, ...aliases],
   },
   test: {
     ...e2eConfig.test,

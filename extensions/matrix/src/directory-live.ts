@@ -1,9 +1,9 @@
-import type { ChannelDirectoryEntry } from "o/plugin-sdk/channel-contract";
+import type { ChannelDirectoryEntry } from "aurotrone/plugin-sdk/channel-contract";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveMatrixAuth } from "./matrix/client.js";
 import { MatrixAuthedHttpClient } from "./matrix/sdk/http-client.js";
 import { isMatrixQualifiedUserId, normalizeMatrixMessagingTarget } from "./matrix/target-ids.js";

@@ -23,15 +23,15 @@ import {
 } from "../../plugins/runtime.js";
 import { captureSessionTarget } from "../../sessions/session-controller.lifecycle.js";
 import { createReplyOperation } from "../../sessions/session-controller.operation.js";
-import { isTranscriptOnlyOAssistantMessage } from "../../shared/transcript-only-o-assistant.js";
+import { isTranscriptOnlyAurotroneAssistantMessage } from "../../shared/transcript-only-aurotrone-assistant.js";
 import {
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
 import {
-  type OTestState,
-  withOTestState,
-} from "../../test-utils/o-test-state.js";
+  type AurotroneTestState,
+  withAurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { buildBuiltinChatCommands } from "../commands-registry.shared.js";
 import { withReplyDispatcher } from "../dispatch-dispatcher.js";
 import { getReplyPayloadMetadata, type ReplyPayload } from "../reply-payload.js";
@@ -189,7 +189,7 @@ function params(body = "/fork Alternative") {
   return value;
 }
 
-async function createForkSource(state: OTestState, automaticReplies = true) {
+async function createForkSource(state: AurotroneTestState, automaticReplies = true) {
   const cfg = {
     agents: { defaults: { workspace: state.workspaceDir } },
     ...(automaticReplies
@@ -233,7 +233,7 @@ it("registers native and text /fork and rejects unsupported/unauthorized input w
 it.each([false, true])(
   "keeps the fork input and outcome through shared dispatch (ack fails=%s) without duplicating delivered acknowledgment",
   async (ackFails) => {
-    await withOTestState({ label: "channel-fork" }, async (state) => {
+    await withAurotroneTestState({ label: "channel-fork" }, async (state) => {
       const { cfg, source, scope } = await createForkSource(state);
       for (const [role, content, display] of [
         ["user", "Older context is inherited", true],
@@ -346,7 +346,7 @@ it.each([false, true])(
         JSON.stringify(event).includes("Forked from the original thread."),
       );
       expect(recapRows).toHaveLength(1);
-      expect(isTranscriptOnlyOAssistantMessage(Reflect.get(recapRows[0]!, "message"))).toBe(
+      expect(isTranscriptOnlyAurotroneAssistantMessage(Reflect.get(recapRows[0]!, "message"))).toBe(
         true,
       );
       await appendTranscriptMessage(childScope, {
@@ -365,7 +365,7 @@ it.each([
   "source-reset",
   "aborted",
 ] as const)("retains the copied session and refuses recap delivery after %s", async (failure) => {
-  await withOTestState({ label: "fork-refusal" }, async (state) => {
+  await withAurotroneTestState({ label: "fork-refusal" }, async (state) => {
     const { cfg, scope } = await createForkSource(state, false);
     await appendTranscriptMessage(scope, {
       message: { role: "user", content: "Preserved source" },
@@ -405,7 +405,7 @@ it.each([
 });
 
 it("forks an active source only through its completed prefix", async () => {
-  await withOTestState({ label: "active-channel-fork" }, async (state) => {
+  await withAurotroneTestState({ label: "active-channel-fork" }, async (state) => {
     const { cfg, source, scope } = await createForkSource(state);
     for (const message of [
       { role: "user", content: "Completed question" },
@@ -452,7 +452,7 @@ it("forks an active source only through its completed prefix", async () => {
 });
 
 it("retains a private fork and records its audience when channel authority closes during recap preparation", async () => {
-  await withOTestState({ label: "fork-native-authority" }, async (state) => {
+  await withAurotroneTestState({ label: "fork-native-authority" }, async (state) => {
     const { cfg, scope } = await createForkSource(state);
     await appendTranscriptMessage(scope, { message: { role: "user", content: "Source context" } });
     audienceNotice = "Private fork: only requester and bot are added.";

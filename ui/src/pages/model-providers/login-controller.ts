@@ -370,7 +370,7 @@ export function createModelProviderLogin(options: {
       provider && picker.signInAs === undefined ? providerAccounts(provider, authStatus) : [];
     const docsUrl =
       provider?.choices.find((choice) => choice.docsUrl)?.docsUrl ??
-      "https://docs.o.ai/concepts/model-providers";
+      "https://docs.aurotrone.ai/concepts/model-providers";
     const missing = selection().missing;
     const recovery =
       missing && accounts.some((card) => card.id === missing.provider) ? missing : null;

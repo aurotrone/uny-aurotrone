@@ -11,7 +11,7 @@ import { createSubsystemLogger } from "../logging/subsystem.js";
 import { requireDirectorySync, syncDirectory } from "./directory-durability.js";
 import { resolveExecutablePath } from "./executable-path.js";
 import { retainMutationAuthority } from "./mutation-authority.js";
-import { compareOReleaseVersions } from "./npm-registry-spec.js";
+import { compareAurotroneReleaseVersions } from "./npm-registry-spec.js";
 import { readPackageVersion } from "./package-json.js";
 import { resolvePackageReleaseSlotForRootSync } from "./package-release-slot-path.js";
 import {
@@ -572,7 +572,7 @@ export async function settlePendingPackageActivation(
         const version = await readPackageVersion(installKey);
         if (
           !version ||
-          (compareOReleaseVersions(version, initial.descriptor.candidate.version) ?? -1) <= 0
+          (compareAurotroneReleaseVersions(version, initial.descriptor.candidate.version) ?? -1) <= 0
         ) {
           throw new Error("Remounted recovery requires a verified newer manual installation.");
         }

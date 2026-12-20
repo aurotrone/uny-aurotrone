@@ -7,8 +7,8 @@ import {
   type DeviceBootstrapProfile,
   type DeviceBootstrapProfileInput,
 } from "../shared/device-bootstrap-profile.js";
-import { registerOStateDatabaseLifecycleListener } from "../state/o-state-db-cache.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { registerAurotroneStateDatabaseLifecycleListener } from "../state/aurotrone-state-db-cache.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import type { DeviceBootstrapOperations } from "./device-bootstrap.worker-kernel.js";
 import type {
   CloudWorkerSetupMutationAdmission,
@@ -231,7 +231,7 @@ let setupExpiryObservation:
       result: DeviceBootstrapOperations["bootstrap.prune"]["output"];
     }
   | undefined;
-registerOStateDatabaseLifecycleListener((event) => {
+registerAurotroneStateDatabaseLifecycleListener((event) => {
   if (event.kind !== "opened") {
     setupExpiryObservation = undefined;
   }
@@ -247,7 +247,7 @@ async function pruneExpiredDevicePairSetupCompletions(
 ): Promise<number> {
   return await withLock(async () => {
     const nowMs = params.nowMs ?? Date.now();
-    const context = captureOStateWorkerContext(
+    const context = captureAurotroneStateWorkerContext(
       params.baseDir ? { env: { ...process.env, AUROTRONE_STATE_DIR: params.baseDir } } : {},
     );
     const path = context.admission.databasePath;
@@ -315,7 +315,7 @@ export function startDevicePairSetupMaintenance(params: {
     }
   };
   const unsubscribe = onDevicePairSetupChange(() => schedule(scheduler.now()));
-  const unsubscribeLifecycle = registerOStateDatabaseLifecycleListener((event) => {
+  const unsubscribeLifecycle = registerAurotroneStateDatabaseLifecycleListener((event) => {
     if (event.kind !== "opened") {
       schedule(scheduler.now());
     }

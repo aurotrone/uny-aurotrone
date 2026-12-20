@@ -1,11 +1,11 @@
 import crypto from "node:crypto";
 import { gzipSync } from "node:zlib";
-import type { OPluginNodeInvokePolicyContext } from "o/plugin-sdk/plugin-entry";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import type { AurotronePluginNodeInvokePolicyContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { Header } from "tar/raw";
 import { expect, vi, type Mock } from "vitest";
 
-type InvokeNode = OPluginNodeInvokePolicyContext["invokeNode"];
+type InvokeNode = AurotronePluginNodeInvokePolicyContext["invokeNode"];
 type Fields = Record<string, unknown>;
 type ArchiveOptions = { producerRoot?: boolean };
 
@@ -46,7 +46,7 @@ export function createCtx({
     },
   },
   approvals,
-}: Partial<Pick<OPluginNodeInvokePolicyContext, "command" | "approvals">> & {
+}: Partial<Pick<AurotronePluginNodeInvokePolicyContext, "command" | "approvals">> & {
   params?: Fields;
   pluginConfig?: Fields;
 }) {

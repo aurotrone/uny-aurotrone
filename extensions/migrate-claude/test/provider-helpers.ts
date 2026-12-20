@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { MigrationProviderContext } from "o/plugin-sdk/plugin-entry";
-import type { OConfig } from "o/plugin-sdk/provider-auth";
+import type { MigrationProviderContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
 
 const logger = {
   info() {},
@@ -16,11 +16,11 @@ export async function writeFile(filePath: string, content: string) {
 }
 
 export function makeConfigRuntime(
-  config: OConfig,
-  onWrite?: (next: OConfig) => void,
+  config: AurotroneConfig,
+  onWrite?: (next: AurotroneConfig) => void,
 ): NonNullable<MigrationProviderContext["runtime"]> {
-  const commitConfig = (next: OConfig) => {
-    for (const key of Object.keys(config) as Array<keyof OConfig>) {
+  const commitConfig = (next: AurotroneConfig) => {
+    for (const key of Object.keys(config) as Array<keyof AurotroneConfig>) {
       delete config[key];
     }
     Object.assign(config, next);
@@ -35,7 +35,7 @@ export function makeConfigRuntime(
         mutate,
       }: {
         afterWrite?: unknown;
-        mutate: (draft: OConfig, context: unknown) => Promise<unknown> | void;
+        mutate: (draft: AurotroneConfig, context: unknown) => Promise<unknown> | void;
       }) => {
         const next = structuredClone(config);
         const result = await mutate(next, {
@@ -68,7 +68,7 @@ export function makeConfigRuntime(
         nextConfig,
       }: {
         afterWrite?: unknown;
-        nextConfig: OConfig;
+        nextConfig: AurotroneConfig;
       }) => {
         commitConfig(nextConfig);
         return {
@@ -85,7 +85,7 @@ export function makeContext(params: {
   source: string;
   stateDir: string;
   workspaceDir: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   includeSecrets?: boolean;
   overwrite?: boolean;
   targetAgentId?: string;
@@ -101,7 +101,7 @@ export function makeContext(params: {
           workspace: params.workspaceDir,
         },
       },
-    } as OConfig);
+    } as AurotroneConfig);
   return {
     config,
     stateDir: params.stateDir,

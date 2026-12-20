@@ -19,7 +19,7 @@ import {
   attachRuntimeConfigWriteApplication,
   createRuntimeConfigWriteApplication,
 } from "../../config/runtime-write-application.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   configReferencesAuthProfile,
   removeAuthProfileConfig,
@@ -70,16 +70,16 @@ function restoreConfigMutationValue(current: unknown, before: unknown, after: un
 }
 
 function restoreCredentialConfigMutation(params: {
-  current: OConfig;
-  before: OConfig;
-  after: OConfig;
-}): OConfig {
-  // SAFETY: Restoration selects or rebuilds fields from three validated OConfig values.
-  return restoreConfigMutationValue(params.current, params.before, params.after) as OConfig;
+  current: AurotroneConfig;
+  before: AurotroneConfig;
+  after: AurotroneConfig;
+}): AurotroneConfig {
+  // SAFETY: Restoration selects or rebuilds fields from three validated AurotroneConfig values.
+  return restoreConfigMutationValue(params.current, params.before, params.after) as AurotroneConfig;
 }
 
 export async function removeModelAuthCredentials(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentDir: string;
   profileIds: readonly string[];
   apiKeyProvider?: string;
@@ -91,7 +91,7 @@ export async function removeModelAuthCredentials(params: {
     await forgetSignedOutPluginModelCatalogRows(params.agentDir, params.provider);
   }
   const apiKeyProvider = params.apiKeyProvider;
-  const keyBindings = (cfg: OConfig, sourceConfig?: OConfig) => {
+  const keyBindings = (cfg: AurotroneConfig, sourceConfig?: AurotroneConfig) => {
     const owner =
       apiKeyProvider === undefined
         ? undefined
@@ -124,8 +124,8 @@ export async function removeModelAuthCredentials(params: {
   let confirmedSelections: ModelAuthProfileRemoval | undefined;
   let cleanup:
     | {
-        before: OConfig;
-        after: OConfig;
+        before: AurotroneConfig;
+        after: AurotroneConfig;
         profileIds: readonly string[];
         selections: ModelAuthProfileRemoval;
       }

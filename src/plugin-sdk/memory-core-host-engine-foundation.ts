@@ -9,7 +9,7 @@ export {
   resolveMemorySearchSyncConfig,
 } from "../agents/memory-search.js";
 export type { ResolvedMemorySearchConfig } from "../agents/memory-search.js";
-export type { OConfig } from "../config/config.js";
+export type { AurotroneConfig } from "../config/config.js";
 export { resolveStateDir } from "../config/paths.js";
 export { resolveSessionTranscriptsDirForAgent } from "../config/sessions/paths.js";
 

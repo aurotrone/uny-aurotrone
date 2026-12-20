@@ -22,7 +22,7 @@ function parseMessage(role: string, content: string, flags: Record<string, unkno
 }
 
 // mock-isolation: Exercise native message projection without opening the transcript store.
-vi.mock("o/plugin-sdk/session-transcript-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", () => ({
   withSessionTranscriptWrite: async (
     _params: unknown,
     run: (transcript: {
@@ -61,10 +61,10 @@ it("omits metadata without changing other native conversation rows", async () =>
     { role: "assistant" },
     { content: "transcript-only context" },
     { content: "compacted context" },
-    { content: "run the review", __o: { mirrorOrigin: "claude-catalog-import" } },
+    { content: "run the review", __aurotrone: { mirrorOrigin: "claude-catalog-import" } },
   ]);
   expect(appended[3]?.provenance).toBeUndefined();
-  expect(appended[0]?.["__o"]).toBeUndefined();
+  expect(appended[0]?.["__aurotrone"]).toBeUndefined();
 });
 
 it("keeps parsed timestamps and offsets invalid ones in import order", async () => {

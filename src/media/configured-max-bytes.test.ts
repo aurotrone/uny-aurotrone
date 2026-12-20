@@ -5,7 +5,7 @@ import {
   getRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveGeneratedImageDownloadMaxBytes,
   resolveGeneratedMediaMaxBytes,
@@ -35,7 +35,7 @@ describe("outbound routed account media limits", () => {
   ])(
     "uses the selected $accountId account cap with exact-key precedence",
     ({ accountId, accounts, expected }) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { defaults: { mediaMaxMb: 4 } },
         channels: { "qa-channel": { mediaMaxMb: 1, accounts } },
       };
@@ -57,8 +57,8 @@ describe("outbound routed account media limits", () => {
   });
 });
 
-function configWithMediaMaxMb(mediaMaxMb: number): OConfig {
-  return { agents: { defaults: { mediaMaxMb } } } as OConfig;
+function configWithMediaMaxMb(mediaMaxMb: number): AurotroneConfig {
+  return { agents: { defaults: { mediaMaxMb } } } as AurotroneConfig;
 }
 
 describe("resolveGeneratedMediaMaxBytes", () => {
@@ -151,7 +151,7 @@ describe("resolveChannelMediaLimit", () => {
     registerChannel({ inbound: 1024 });
     expect(
       resolveChannelMediaLimit({
-        cfg: cfg as OConfig,
+        cfg: cfg as AurotroneConfig,
         channel: "roomchat",
         accountId: "work",
       }),
@@ -163,7 +163,7 @@ describe("resolveChannelMediaLimit", () => {
     const limit = resolveChannelMediaLimit({
       cfg: {
         channels: { roomchat: { accounts: { "work.eu": { mediaMaxMb: 2 } } } },
-      } as OConfig,
+      } as AurotroneConfig,
       channel: "roomchat",
       accountId: "work-eu",
     });
@@ -190,9 +190,9 @@ describe("resolveChannelMediaLimit", () => {
 
   it("reads a limit changed in the runtime config after the caller captured its config", () => {
     registerChannel({ inbound: 1024 });
-    setRuntimeConfigSnapshot({ channels: { roomchat: { mediaMaxMb: 20 } } } as OConfig);
+    setRuntimeConfigSnapshot({ channels: { roomchat: { mediaMaxMb: 20 } } } as AurotroneConfig);
     const turnConfig = expectDefined(getRuntimeConfigSnapshot({ capture: true }), "turn config");
-    setRuntimeConfigSnapshot({ channels: { roomchat: { mediaMaxMb: 250 } } } as OConfig);
+    setRuntimeConfigSnapshot({ channels: { roomchat: { mediaMaxMb: 250 } } } as AurotroneConfig);
 
     expect(resolveChannelMediaLimit({ cfg: turnConfig, channel: "roomchat" }).maxBytes).toBe(
       250 * MB,
@@ -200,9 +200,9 @@ describe("resolveChannelMediaLimit", () => {
   });
 
   it("stages with a limit raised in the runtime config after the turn captured its config", () => {
-    setRuntimeConfigSnapshot({ channels: { roomchat: { mediaMaxMb: 20 } } } as OConfig);
+    setRuntimeConfigSnapshot({ channels: { roomchat: { mediaMaxMb: 20 } } } as AurotroneConfig);
     const turnConfig = expectDefined(getRuntimeConfigSnapshot({ capture: true }), "turn config");
-    setRuntimeConfigSnapshot({ channels: { roomchat: { mediaMaxMb: 250 } } } as OConfig);
+    setRuntimeConfigSnapshot({ channels: { roomchat: { mediaMaxMb: 250 } } } as AurotroneConfig);
 
     expect(resolveStagedInputMaxBytes(turnConfig, "roomchat")).toBe(250 * MB);
   });
@@ -224,7 +224,7 @@ describe("resolveChannelMediaLimit", () => {
     registerChannel({ inbound: 1024 });
     expect(
       formatChannelMediaLimitExceeded(
-        resolveChannelMediaLimit({ cfg: cfg as OConfig, channel: "roomchat" }),
+        resolveChannelMediaLimit({ cfg: cfg as AurotroneConfig, channel: "roomchat" }),
       ),
     ).toBe(text);
   });

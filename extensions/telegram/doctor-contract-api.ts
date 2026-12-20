@@ -2,7 +2,7 @@ import {
   asObjectRecord,
   type PluginDoctorStateMigration,
   type PluginDoctorStateMigrationContext,
-} from "o/plugin-sdk/runtime-doctor-migrations";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 
 export * from "./config-doctor-api.js";
 

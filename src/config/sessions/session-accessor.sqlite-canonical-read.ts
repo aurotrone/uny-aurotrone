@@ -1,5 +1,5 @@
 import { executeSqliteQueryTakeFirstSync } from "../../infra/kysely-sync.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
 import { parseSessionEntryJson } from "./session-accessor.sqlite-status.js";
 import { canonicalSessionKeyMigrationRequiredError } from "./session-canonical-key.js";
@@ -8,7 +8,7 @@ import { sessionEntrySnapshotColumns } from "./session-entry-snapshots.js";
 import type { SessionEntry } from "./types.js";
 
 export function readExactSessionEntryRowForCanonicalRepair(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionKey: string,
   options: { allowMalformedRowRepair?: boolean } = {},
 ) {

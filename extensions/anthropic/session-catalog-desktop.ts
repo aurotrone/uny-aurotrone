@@ -1,15 +1,15 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { parseDateFirstTimestampMs } from "o/plugin-sdk/number-runtime";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import type { SessionCatalogPullRequestSummary } from "o/plugin-sdk/session-catalog";
+import { parseDateFirstTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import type { SessionCatalogPullRequestSummary } from "aurotrone/plugin-sdk/session-catalog";
 import {
   asPositiveSafeInteger as pullRequestNumber,
   isRecord,
   normalizeBoundedOptionalString as readBoundedString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { containsAsciiControlCharacter } from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { containsAsciiControlCharacter } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import {
   childDirectories,
   createCatalogJsonReader,

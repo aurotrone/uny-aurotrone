@@ -4,7 +4,7 @@ import {
   assertFsSafeFilesystemSuccess,
   runFsSafeFilesystemTask,
 } from "../infra/fs-safe-filesystem-worker.js";
-import { DEFAULT_POSIX_TMP_ROOT } from "../infra/tmp-o-dir.js";
+import { DEFAULT_POSIX_TMP_ROOT } from "../infra/tmp-aurotrone-dir.js";
 
 export async function prepareAgentExecScratch(workspaceDir: string) {
   const reply = await runFsSafeFilesystemTask({

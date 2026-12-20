@@ -8,9 +8,9 @@ import * as snapshots from "../commands/config-preflight-snapshot.js";
 import { withDoctorConfigPreflightHome } from "../commands/doctor-config-preflight.test-support.js";
 import { runStartupConfigPreflight } from "../commands/startup-config-preflight.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
   databasePortManifestPath,
   writeDatabasePortManifest,
@@ -25,7 +25,7 @@ const roots = useAutoCleanupTempDirTracker(afterEach);
 const lockOptions = { allowInTests: true, timeoutMs: 0 };
 
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
@@ -43,8 +43,8 @@ describe.skipIf(process.platform === "win32")("port recovery admission", () => {
           meta: { migrations: { webhookListeners: true } },
         }),
       );
-      openOStateDatabase({ path: path.join(stateDir, "state", "o.sqlite") });
-      closeOStateDatabaseForTest();
+      openAurotroneStateDatabase({ path: path.join(stateDir, "state", "aurotrone.sqlite") });
+      closeAurotroneStateDatabaseForTest();
       const fixedPath = databasePortManifestPath(stateDir);
       expect(
         (await runStartupConfigPreflight({ gateway: true, observe: false })).snapshot.valid,
@@ -58,8 +58,8 @@ describe.skipIf(process.platform === "win32")("port recovery admission", () => {
   });
 
   async function fixture() {
-    const stateDir = roots.make("o-port-admission-");
-    const databasePath = path.join(stateDir, "state", "o.sqlite");
+    const stateDir = roots.make("aurotrone-port-admission-");
+    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
     await fs.mkdir(path.dirname(databasePath));
     await fs.writeFile(databasePath, "");
     const configPath = path.join(stateDir, "aurotrone.json");

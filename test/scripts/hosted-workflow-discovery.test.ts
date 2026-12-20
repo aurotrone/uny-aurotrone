@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { loadHostedWorkflowRunsFromChecks } from "../../scripts/lib/hosted-workflow-discovery.mts";
 
 const sha = "a".repeat(40);
-const repo = "o/o";
+const repo = "aurotrone/aurotrone";
 const prefix = `repos/${repo}`;
 const context = {
   repo,
@@ -109,8 +109,8 @@ describe("hosted workflow discovery", () => {
   it.each([
     [
       "fork without a PR association",
-      { head_repository: { full_name: "contributor/o" }, pull_requests: [] },
-      "contributor/o",
+      { head_repository: { full_name: "contributor/aurotrone" }, pull_requests: [] },
+      "contributor/aurotrone",
     ],
     [
       "release-gate dispatch",

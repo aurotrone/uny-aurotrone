@@ -1,5 +1,5 @@
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import SwiftUI
 
 /// Session-scoped dashboard rendered by the gateway Control UI.
@@ -49,7 +49,7 @@ struct SessionDashboardScreen: View {
             authScriptProvider = nil
         }
         return ZStack {
-            OProBackground()
+            AurotroneProBackground()
             if let url,
                accessCookieAdmission.isAvailable,
                self.failedAccessBoundaryIdentity != webContentIdentity
@@ -81,14 +81,14 @@ struct SessionDashboardScreen: View {
         .navigationTitle("Dashboard")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            OSheetCloseItem(identifier: "SessionDashboard.Close") { self.dismiss() }
+            AurotroneSheetCloseItem(identifier: "SessionDashboard.Close") { self.dismiss() }
             if self.appModel.isDesktopObserveAvailable {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         self.showsDesktop = true
                     } label: {
                         Image(systemName: "display")
-                            .font(OType.subheadSemiBold)
+                            .font(AurotroneType.subheadSemiBold)
                     }
                     .accessibilityLabel("Open Desktop")
                     .accessibilityIdentifier("SessionDashboard.Desktop")
@@ -102,7 +102,7 @@ struct SessionDashboardScreen: View {
 
     @ViewBuilder private var unavailableCard: some View {
         if GatewayStatusBuilder.buildChat(appModel: self.appModel) == .connected {
-            OUnavailableView(
+            AurotroneUnavailableView(
                 systemImage: "rectangle.grid.2x2",
                 title: String(localized: "Couldn’t open this dashboard"),
                 message: String(localized: "Aurotrone on your computer didn’t allow this."),

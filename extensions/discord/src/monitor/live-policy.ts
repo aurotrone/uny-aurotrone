@@ -1,8 +1,8 @@
-import type { DiscordAccountConfig, OConfig } from "o/plugin-sdk/config-contracts";
-import { isDangerousNameMatchingEnabled } from "o/plugin-sdk/dangerous-name-runtime";
-import { createRuntimeConfigReader } from "o/plugin-sdk/runtime-config-snapshot";
-import { createNonExitingRuntime, type RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { resolveOpenProviderRuntimeGroupPolicy } from "o/plugin-sdk/runtime-group-policy";
+import type { DiscordAccountConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { isDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
+import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { createNonExitingRuntime, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { resolveOpenProviderRuntimeGroupPolicy } from "aurotrone/plugin-sdk/runtime-group-policy";
 import {
   mergeDiscordAccountConfig,
   resolveDiscordAccountAllowFrom,
@@ -17,7 +17,7 @@ type ResolvedAllowlist = Awaited<ReturnType<typeof resolveDiscordAllowlistConfig
 export type DiscordLivePolicy = {
   isCurrent: () => boolean;
   accountId: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   discordConfig: DiscordAccountConfig;
   guildEntries: ResolvedAllowlist["guildEntries"];
   allowFrom: string[];
@@ -31,8 +31,8 @@ export type DiscordLivePolicy = {
 export type DiscordLivePolicyReader = () => Promise<DiscordLivePolicy>;
 
 export function createDiscordLivePolicyReader(params: {
-  cfg: OConfig;
-  readConfig?: () => OConfig;
+  cfg: AurotroneConfig;
+  readConfig?: () => AurotroneConfig;
   accountId: string;
   discordConfig?: DiscordAccountConfig;
   token?: string;
@@ -49,14 +49,14 @@ export function createDiscordLivePolicyReader(params: {
     params.token ?? resolveDiscordToken(params.cfg, { accountId: params.accountId }).token;
   const fetcher = params.discordRestFetch ?? resolveDiscordRestFetch(startupConfig.proxy, runtime);
   const startupPolicy = selectDiscordLivePolicyConfig(startupConfig);
-  const authoredPolicyRevision = (cfg: OConfig) =>
+  const authoredPolicyRevision = (cfg: AurotroneConfig) =>
     JSON.stringify({
       policy: selectDiscordLivePolicyConfig(mergeDiscordAccountConfig(cfg, params.accountId)),
       defaultGroupPolicy: cfg.channels?.defaults?.groupPolicy,
     });
   const initialAuthoredPolicyRevision = authoredPolicyRevision(params.cfg);
   let initialPolicyActive = true;
-  let cachedConfig: OConfig | undefined;
+  let cachedConfig: AurotroneConfig | undefined;
   let cachedPolicy: DiscordLivePolicy | undefined;
   let resolutionKey = JSON.stringify({
     guildEntries: startupPolicy.guilds,

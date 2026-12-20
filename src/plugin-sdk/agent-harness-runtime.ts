@@ -43,7 +43,7 @@ import {
   prepareWatchedSessionsPrompt,
   prepareWatchedSessionsPromptAsync,
 } from "../agents/watched-sessions-prompt.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage as formatError } from "../infra/errors.js";
 import { resolveExecModePolicy } from "../infra/exec-approvals-core.js";
 import { maxAsk, minSecurity } from "../infra/exec-approvals-policy.js";
@@ -91,7 +91,7 @@ export const execPolicy = Object.freeze({ resolveExecModePolicy, minSecurity, ma
  * @deprecated Await prepareWatchedSessionsHarnessContext with current host authority. Final compatibility day: 2026-12-31. Removal in the first January 2027 stable release.
  */
 export function buildWatchedSessionsHarnessContext(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   sessionKey?: string;
   sandboxed?: boolean;
   toolNames: Iterable<string>;
@@ -177,8 +177,8 @@ export const agentHarnessAttemptTerminal = {
   setFailure: setAgentRunAttemptTerminalFailure,
 };
 export { projectAgentHarnessTranscriptMessageForDisplay } from "../agents/harness/transcript-visibility.js";
-export { isORuntimeContextCustomMessage } from "../agents/internal-runtime-context.js";
-export { isTranscriptOnlyOAssistantMessage } from "../shared/transcript-only-o-assistant.js";
+export { isAurotroneRuntimeContextCustomMessage } from "../agents/internal-runtime-context.js";
+export { isTranscriptOnlyAurotroneAssistantMessage } from "../shared/transcript-only-aurotrone-assistant.js";
 export { restorePreparedUserTurnOperationalMetaForRuntime } from "../sessions/user-turn-transcript.metadata.js";
 export { fingerprintResolvedAuthProfileCredential } from "../agents/execution-auth-binding.js";
 export type {
@@ -253,7 +253,7 @@ export type {
   AgentToolResultMiddlewareOptions,
   AgentToolResultMiddlewareResult,
   AgentToolResultMiddlewareRuntime,
-  OAgentToolResult,
+  AurotroneAgentToolResult,
 } from "../plugins/agent-tool-result-middleware-types.js";
 export type {
   CodexAppServerExtensionContext,
@@ -492,7 +492,7 @@ export async function detectAndLoadAgentHarnessPromptImages(params: {
   existingImages?: ImageContent[];
   imageOrder?: PromptImageOrderEntry[];
   media?: import("../media/media-facts.js").MediaFact[];
-  config?: import("../config/types.o.js").OConfig;
+  config?: import("../config/types.aurotrone.js").AurotroneConfig;
   agentId?: string;
   workspaceOnly?: boolean;
   localRoots?: readonly string[];

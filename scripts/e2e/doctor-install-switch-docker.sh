@@ -11,7 +11,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TARGET_ROOT_DIR="$(cd "${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}" && pwd)"
 TARGET_CONTRACT_DIR="$TARGET_ROOT_DIR/scripts/e2e/lib/doctor-install-switch"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
-IMAGE_NAME="$(docker_e2e_resolve_image "o-doctor-install-switch-e2e" AUROTRONE_DOCTOR_INSTALL_SWITCH_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-doctor-install-switch-e2e" AUROTRONE_DOCTOR_INSTALL_SWITCH_E2E_IMAGE)"
 NPM_INSTALL_TIMEOUT="${AUROTRONE_E2E_NPM_INSTALL_TIMEOUT:-600s}"
 COMMAND_TIMEOUT="${AUROTRONE_DOCKER_DOCTOR_SWITCH_COMMAND_TIMEOUT:-900s}"
 trap 'docker_e2e_cleanup_package_tgz "${PACKAGE_TGZ:-}"' EXIT

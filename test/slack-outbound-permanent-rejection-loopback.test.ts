@@ -1,21 +1,21 @@
 import { text as readBodyText } from "node:stream/consumers";
-import { sendDurableMessageBatch } from "o/plugin-sdk/channel-outbound";
+import { sendDurableMessageBatch } from "aurotrone/plugin-sdk/channel-outbound";
 import {
   createEmptyPluginRegistry,
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   resetGlobalHookRunner,
   setActivePluginRegistry,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { drainPendingDeliveries } from "o/plugin-sdk/delivery-queue-runtime";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { drainPendingDeliveries } from "aurotrone/plugin-sdk/delivery-queue-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
 import {
-  closeOAgentDatabasesForTest,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { withStateDirEnv } from "o/plugin-sdk/test-env";
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { OUTBOUND_DELIVERY_QUEUE_NAME } from "../src/infra/outbound/delivery-queue-media-staging.js";
 import { withServer } from "../src/plugin-sdk/test-helpers/http-test-server.js";
@@ -31,12 +31,12 @@ type SlackLoopbackRequest = {
 };
 
 function closeDatabases() {
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
 }
 
 function readQueueTerminal(stateDir: string, intentId: string) {
-  const { db } = openOStateDatabase({
+  const { db } = openAurotroneStateDatabase({
     env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
   });
   return (
@@ -80,12 +80,12 @@ describe("Slack permanent rejections over real Web API transport", () => {
       async (baseUrl) => {
         vi.stubEnv("SLACK_API_URL", `${baseUrl}/api/`);
         const { slackPlugin } = await import("../extensions/slack/api.js");
-        const cfg: OConfig = { channels: { slack: { botToken: "xoxb-loopback" } } };
+        const cfg: AurotroneConfig = { channels: { slack: { botToken: "xoxb-loopback" } } };
         setActivePluginRegistry(
           createTestRegistry([{ pluginId: "slack", plugin: slackPlugin, source: "test" }]),
         );
 
-        await withStateDirEnv("o-slack-permanent-loopback-", async ({ stateDir }) => {
+        await withStateDirEnv("aurotrone-slack-permanent-loopback-", async ({ stateDir }) => {
           try {
             const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
             const queueStatus = (intentId: string) => readQueueTerminal(stateDir, intentId)?.status;

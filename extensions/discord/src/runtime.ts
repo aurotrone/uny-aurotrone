@@ -1,5 +1,5 @@
-import type { PluginRuntime } from "o/plugin-sdk/channel-core";
-import { createPluginRuntimeStore } from "o/plugin-sdk/runtime-store";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
+import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
 
 export const {
   setRuntime: setDiscordRuntime,

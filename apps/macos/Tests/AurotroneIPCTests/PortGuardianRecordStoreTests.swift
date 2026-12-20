@@ -11,16 +11,16 @@ struct PortGuardianRecordStoreTests {
             bundleIdentifier: "com.example.unrelated",
             storageVersion: nil))
         #expect(PortGuardian.usesLegacyPortGuardianStorage(
-            bundleIdentifier: "ai.o.mac",
+            bundleIdentifier: "ai.aurotrone.mac",
             storageVersion: nil))
         #expect(PortGuardian.usesLegacyPortGuardianStorage(
-            bundleIdentifier: "ai.o.mac.debug",
+            bundleIdentifier: "ai.aurotrone.mac.debug",
             storageVersion: 1))
         #expect(!PortGuardian.usesLegacyPortGuardianStorage(
-            bundleIdentifier: "ai.o.mac",
+            bundleIdentifier: "ai.aurotrone.mac",
             storageVersion: 2))
         #expect(!PortGuardian.usesLegacyPortGuardianStorage(
-            bundleIdentifier: "ai.o.mac.debug",
+            bundleIdentifier: "ai.aurotrone.mac.debug",
             storageVersion: 3))
     }
 
@@ -30,11 +30,11 @@ struct PortGuardianRecordStoreTests {
             .deletingLastPathComponent()
             .deletingLastPathComponent()
             .deletingLastPathComponent()
-        let infoURL = macOSRoot.appendingPathComponent("Sources/O/Resources/Info.plist")
+        let infoURL = macOSRoot.appendingPathComponent("Sources/Aurotrone/Resources/Info.plist")
         let data = try Data(contentsOf: infoURL)
         let values = try #require(
             PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
-        let version = try #require(values["OPortGuardianStorageVersion"] as? NSNumber)
+        let version = try #require(values["AurotronePortGuardianStorageVersion"] as? NSNumber)
 
         #expect(version.intValue == PortGuardian.portGuardianStorageVersion)
     }
@@ -660,7 +660,7 @@ struct PortGuardianRecordStoreTests {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         return Fixture(
             root: root,
-            databaseURL: root.appendingPathComponent("state/o.sqlite"),
+            databaseURL: root.appendingPathComponent("state/aurotrone.sqlite"),
             legacyURL: root.appendingPathComponent("port-guard.json"),
             lockURL: root.appendingPathComponent("port-guard.lock"))
     }

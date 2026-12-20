@@ -45,7 +45,7 @@ const {
 } = vi.hoisted(() => ({
   prepareDockerE2eEnvironment: vi.fn(),
   replaceFileAtomicMock:
-    vi.fn<typeof import("o/plugin-sdk/security-runtime").replaceFileAtomic>(),
+    vi.fn<typeof import("aurotrone/plugin-sdk/security-runtime").replaceFileAtomic>(),
   runPluginCommandWithTimeout: vi.fn(),
   runQaFlowSuite: vi.fn<typeof import("./suite.js").runQaFlowSuite>(),
   runQaTestFileScenarios:
@@ -67,10 +67,10 @@ vi.mock("./test-file-scenario-docker-batch.js", async (importOriginal) => ({
   prepareDockerE2eEnvironment,
 }));
 
-vi.mock("o/plugin-sdk/run-command", () => ({ runPluginCommandWithTimeout }));
+vi.mock("aurotrone/plugin-sdk/run-command", () => ({ runPluginCommandWithTimeout }));
 
-vi.mock("o/plugin-sdk/security-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/security-runtime")>();
+vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/security-runtime")>();
   replaceFileAtomicMock.mockImplementation(actual.replaceFileAtomic);
   return { ...actual, replaceFileAtomic: replaceFileAtomicMock };
 });
@@ -334,8 +334,8 @@ async function expectAtomicFailure(outputDir: string, publish: () => Promise<unk
   await fs.writeFile(selectedPath, sentinel, { encoding: "utf8", mode: 0o640 });
   await fs.chmod(selectedPath, 0o640);
   const actualSecurityRuntime = await vi.importActual<
-    typeof import("o/plugin-sdk/security-runtime")
-  >("o/plugin-sdk/security-runtime");
+    typeof import("aurotrone/plugin-sdk/security-runtime")
+  >("aurotrone/plugin-sdk/security-runtime");
   const publicationOrder: string[] = [];
   const failSelectedArtifact = async (options: Parameters<typeof replaceFileAtomicMock>[0]) => {
     publicationOrder.push(path.basename(options.filePath));
@@ -1077,7 +1077,7 @@ it("carries the actual prepared Docker receipt through aggregate native delegati
     withQaScenarioCommand(
       (command) =>
         writeDockerCandidateManifest(command, {
-          schema: "o.qa-docker-candidate/v1",
+          schema: "aurotrone.qa-docker-candidate/v1",
           schemaVersion: 1,
           sourceSha: "a".repeat(40),
           candidate: {

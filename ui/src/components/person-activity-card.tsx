@@ -283,7 +283,7 @@ function PersonActivityCard(props: { input: PersonCardInput }) {
             user().entries === undefined || offline() ? undefined : activity()
           }
         >
-          <o-viewer-avatar
+          <aurotrone-viewer-avatar
             prop:user={user()}
             prop:markAsViewer={false}
             variant="footer"

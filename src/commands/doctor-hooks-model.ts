@@ -1,11 +1,11 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 type HooksModelIssue = {
   kind: "unresolved" | "not-allowed" | "not-in-catalog";
   model: string;
 };
 
-export async function collectHooksModelIssues(cfg: OConfig): Promise<HooksModelIssue[]> {
+export async function collectHooksModelIssues(cfg: AurotroneConfig): Promise<HooksModelIssue[]> {
   const model = cfg.hooks?.gmail?.model;
   if (!model?.trim()) {
     return [];

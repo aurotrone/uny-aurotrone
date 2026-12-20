@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { readInstalledPackageManifest } from "../infra/package-update-utils.js";
 import { resolveUserPath } from "../utils.js";
@@ -47,7 +47,7 @@ export function stageDuplicateNpmPluginAlias(params: {
 }
 
 async function hasRunnableRecordedPayload(
-  config: OConfig,
+  config: AurotroneConfig,
   pluginId: string,
 ): Promise<boolean> {
   const record = config.plugins?.installs?.[pluginId];
@@ -67,14 +67,14 @@ async function hasRunnableRecordedPayload(
 }
 
 export async function reconcileDuplicateNpmPluginAliases(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   aliases: ReadonlyMap<string, string>;
   completedCanonicalUpdates: ReadonlySet<string>;
   skipIds?: ReadonlySet<string>;
   dryRun?: boolean;
   outcomes: PluginUpdateOutcome[];
   installOwnerMigrations: Record<string, string>;
-}): Promise<{ config: OConfig; changed: boolean }> {
+}): Promise<{ config: AurotroneConfig; changed: boolean }> {
   let config = params.config;
   let changed = false;
   for (const [aliasPluginId, canonicalPluginId] of params.aliases) {

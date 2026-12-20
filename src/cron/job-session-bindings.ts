@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import { tryResolveCronJobEffectiveAgentId } from "./agent-id.js";
 import { resolveCronAgentSessionKey } from "./isolated-agent/session-key.js";
@@ -15,14 +15,14 @@ type PreparedBinding = Omit<CronJobSessionBinding, "sourceConversation"> & {
   sourceSessionKey: string | undefined;
   defaultAgentId: string | undefined;
   mainKey: string | undefined;
-  scope: NonNullable<OConfig["session"]>["scope"];
+  scope: NonNullable<AurotroneConfig["session"]>["scope"];
   bindings: ReadonlyMap<string, string>;
 };
 const preparedBindings = new WeakMap<CronJobSessionBinding, PreparedBinding[]>();
 
 export function resolveCronJobSessionBindings(
   job: CronJobSessionBinding,
-  opts: { cfg: OConfig; defaultAgentId?: string },
+  opts: { cfg: AurotroneConfig; defaultAgentId?: string },
 ): ReadonlyMap<string, string> {
   const mainKey = opts.cfg.session?.mainKey;
   const scope = opts.cfg.session?.scope;
@@ -106,7 +106,7 @@ class CronJobBindingStaleError extends Error {
 
 export async function disableCronJobsBoundToSessions(params: {
   cron: Pick<CronServiceContract, "list" | "updateWithPrecondition" | "getDefaultAgentId">;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKeys: readonly string[];
 }): Promise<Map<string, string[]>> {
   const sessionKeys = [...new Set(params.sessionKeys.map((key) => key.trim()).filter(Boolean))];

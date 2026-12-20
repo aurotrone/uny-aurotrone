@@ -24,7 +24,7 @@ function readJson(file: string) {
 
 describe("plugin fixture commands", () => {
   it("writes plugin fixtures with manifest and package metadata", () => {
-    const root = makeTempDir(tempDirs, "o-fixture-plugin-");
+    const root = makeTempDir(tempDirs, "aurotrone-fixture-plugin-");
     const pluginRoot = path.join(root, "demo");
 
     const result = runFixture("plugin", [
@@ -41,7 +41,7 @@ describe("plugin fixture commands", () => {
       version: "0.1.0",
       aurotrone: { extensions: ["./index.js"] },
     });
-    expect(readJson(path.join(pluginRoot, "o.plugin.json"))).toMatchObject({
+    expect(readJson(path.join(pluginRoot, "aurotrone.plugin.json"))).toMatchObject({
       id: "demo-plugin",
       configSchema: { type: "object", properties: {} },
     });
@@ -49,7 +49,7 @@ describe("plugin fixture commands", () => {
   });
 
   it("writes CLI plugin fixtures with local dependency metadata", () => {
-    const root = makeTempDir(tempDirs, "o-fixture-plugin-cli-");
+    const root = makeTempDir(tempDirs, "aurotrone-fixture-plugin-cli-");
     const pluginRoot = path.join(root, "cli-demo");
 
     const result = runFixture("plugin-cli", [

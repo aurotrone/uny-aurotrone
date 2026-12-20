@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-schema-versions.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-schema-versions.js";
 
 export const agentSchemaVersions = new Set([
   24,
@@ -61,4 +61,4 @@ export const witnessSchema = z
   })
   .strict();
 
-export type OMigrationWitness = z.infer<typeof witnessSchema>;
+export type AurotroneMigrationWitness = z.infer<typeof witnessSchema>;

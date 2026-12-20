@@ -1,14 +1,14 @@
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import * as embeddedAgent from "../../agents/embedded-agent.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resetSystemEventsForTest } from "../../infra/system-events.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createReplyAgentDefaults } from "./get-reply-config.test-support.js";
 import { withFullRuntimeReplyConfig } from "./get-reply-fast-path.js";
 import { getReplyFromConfig } from "./get-reply.js";
@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 it("gives a Telegram reply on the rich account its contract once", () =>
-  withOTestState(
+  withAurotroneTestState(
     { label: "reply-delivery-format", env: { AUROTRONE_TEST_FAST: "0" } },
     async (state) => {
       resetSystemEventsForTest();
@@ -34,7 +34,7 @@ it("gives a Telegram reply on the rich account its contract once", () =>
               ...createChannelTestPluginBase({ id: "telegram" }),
               agentPrompt: {
                 inboundFormattingHints: (params: {
-                  cfg: OConfig;
+                  cfg: AurotroneConfig;
                   accountId?: string | null;
                 }) =>
                   params.cfg.channels?.telegram?.accounts?.[params.accountId ?? ""]?.richMessages
@@ -55,7 +55,7 @@ it("gives a Telegram reply on the rich account its contract once", () =>
         },
         plugins: { enabled: false },
         session: { store: path.join(state.root, "sessions.json") },
-      } as OConfig);
+      } as AurotroneConfig);
       await state.writeConfig(cfg);
       const { setRuntimeConfigSnapshot } = await import("../../config/runtime-snapshot.js");
       setRuntimeConfigSnapshot(cfg);

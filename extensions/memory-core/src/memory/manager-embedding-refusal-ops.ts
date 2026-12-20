@@ -1,10 +1,10 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import type {
   MemoryEmbeddingProvider,
   MemoryEmbeddingProviderRuntime,
-} from "o/plugin-sdk/memory-core-host-engine-embeddings";
-import { createSubsystemLogger } from "o/plugin-sdk/memory-core-host-engine-foundation";
-import type { MemorySearchRuntimeDebug } from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import type { MemorySearchRuntimeDebug } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { resolveEmbeddingProviderAdapterTransport } from "./embeddings.js";
 import { MemoryManagerEmbeddingOps } from "./manager-embedding-ops.js";
 import {

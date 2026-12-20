@@ -3,12 +3,12 @@ import {
   installProviderHttpMockCleanup,
   oversizedJsonResponse,
   streamedJsonResponse,
-} from "o/plugin-sdk/provider-http-test-mocks";
-import { omitNullRequestHeaders } from "o/plugin-sdk/provider-request-headers";
+} from "aurotrone/plugin-sdk/provider-http-test-mocks";
+import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";
 import type {
   VideoGenerationRequest,
   VideoGenerationSourceAsset,
-} from "o/plugin-sdk/video-generation";
+} from "aurotrone/plugin-sdk/video-generation";
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { createProxyRequestModelProviderConfig } from "../test-support/model-provider-config.test-support.js";
 
@@ -317,7 +317,7 @@ it.each<[string, Partial<VideoGenerationRequest>, Record<string, unknown>, strin
 it.each([10, 12])(
   "preserves the applied reference-image duration for a %ss request",
   async (durationSeconds) => {
-    const { generateVideo } = await import("o/plugin-sdk/video-generation-runtime");
+    const { generateVideo } = await import("aurotrone/plugin-sdk/video-generation-runtime");
     const provider = build();
     complete();
     const result = await generateVideo(
@@ -352,7 +352,7 @@ it.each<[string, VideoGenerationSourceAsset[], string, boolean]>([
   [classic, [asset("first.png", "first_frame")], "9:16", false],
   [model15, [asset("first.png")], "5:2", false],
 ])("%s, images %j, ratio %s: applied=%s", async (model, inputImages, aspectRatio, applied) => {
-  const { generateVideo } = await import("o/plugin-sdk/video-generation-runtime");
+  const { generateVideo } = await import("aurotrone/plugin-sdk/video-generation-runtime");
   const provider = build();
   complete();
   const result = await generateVideo(

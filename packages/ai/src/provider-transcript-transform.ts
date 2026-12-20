@@ -47,7 +47,7 @@ export function supportsResponsesAudioInput(
   input: ProviderModel["input"] | undefined,
 ): boolean {
   return (
-    (api === "openai-responses" || api === "o-openai-responses-transport") &&
+    (api === "openai-responses" || api === "aurotrone-openai-responses-transport") &&
     input?.includes("audio") === true
   );
 }

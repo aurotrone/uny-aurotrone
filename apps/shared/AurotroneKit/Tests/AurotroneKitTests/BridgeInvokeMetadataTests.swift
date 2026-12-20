@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 struct BridgeInvokeMetadataTests {
     @Test func `outer invoke metadata survives the native bridge`() throws {

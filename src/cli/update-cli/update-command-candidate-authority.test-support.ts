@@ -94,7 +94,7 @@ export function writeCandidateAuthorityEntrypoints(params: {
     let announced=false;
     fsp.open=async(...args)=>{
       const handle=await open(...args);
-      if(!announced && String(args[0]).includes('o-config-backup')) {
+      if(!announced && String(args[0]).includes('aurotrone-config-backup')) {
         announced=true;
         const {getUpdateDoctorConfigWriteAuthority}=await import(${JSON.stringify(doctorResult.href)});
         const observation={event:'config-backup',role,pid:process.pid,ppid:process.ppid,source,

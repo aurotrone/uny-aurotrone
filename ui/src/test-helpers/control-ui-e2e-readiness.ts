@@ -24,12 +24,12 @@ export async function waitForControlUiInitialRoster(
           if (document.readyState === "loading") {
             return false;
           }
-          if (!document.querySelector("o-app")) {
+          if (!document.querySelector("aurotrone-app")) {
             return true;
           }
-          const readiness = window.oControlUi?.snapshot();
+          const readiness = window.aurotroneControlUi?.snapshot();
           const offline =
-            (window as MockGatewayWindow).oControlUiE2eGateway?.online === false;
+            (window as MockGatewayWindow).aurotroneControlUiE2eGateway?.online === false;
           return readiness?.ready || (offline && readiness?.booted === true);
         },
         undefined,
@@ -58,7 +58,7 @@ export function installControlUiRosterNavigationWait(page: Page): void {
 
 export async function waitForControlUiGatewayReady(page: Page, timeout?: number): Promise<void> {
   await page.waitForFunction(
-    () => window.oControlUi?.snapshot().gatewayPhase === "connected",
+    () => window.aurotroneControlUi?.snapshot().gatewayPhase === "connected",
     undefined,
     { timeout },
   );
@@ -67,7 +67,7 @@ export async function waitForControlUiGatewayReady(page: Page, timeout?: number)
 export async function waitForControlUiGatewayReconnecting(page: Page): Promise<void> {
   await Promise.all([
     page.waitForFunction(
-      () => window.oControlUi?.snapshot().gatewayPhase === "reconnecting",
+      () => window.aurotroneControlUi?.snapshot().gatewayPhase === "reconnecting",
       undefined,
       { timeout: controlUiE2eWaitTimeoutMs },
     ),
@@ -81,13 +81,13 @@ export async function waitForControlUiGatewayReconnecting(page: Page): Promise<v
 
 export async function waitForControlUiTerminalReady(page: Page): Promise<void> {
   await page.waitForFunction(
-    () => window.oControlUi?.snapshot().terminalActivationReady === true,
+    () => window.aurotroneControlUi?.snapshot().terminalActivationReady === true,
   );
 }
 
 export async function waitForConfirmModal(
   page: Page,
-  modal: Locator = page.locator("o-modal-dialog").last(),
+  modal: Locator = page.locator("aurotrone-modal-dialog").last(),
 ): Promise<Locator> {
   const dialog = modal.locator("dialog[open]");
   await dialog.waitFor({ state: "visible", timeout: controlUiE2eWaitTimeoutMs });
@@ -108,7 +108,7 @@ export async function waitForConfirmModal(
 
 export async function answerConfirmModal(page: Page, title: string | RegExp, button: string) {
   const has = page.getByRole("dialog", { name: title, exact: true });
-  const modals = page.locator("o-modal-dialog").filter({ has });
+  const modals = page.locator("aurotrone-modal-dialog").filter({ has });
   const modal = await waitForConfirmModal(page, modals);
   await modal.getByRole("button", { name: button, exact: true }).click();
 }

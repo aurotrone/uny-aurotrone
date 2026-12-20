@@ -1,7 +1,7 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import "./bot.cleanup.test-support.js";
 import type { AurotroneConfig, PluginRuntime } from "../runtime-api.js";
@@ -41,9 +41,9 @@ vi.mock("./reasoning-preview.js", () => ({
 }));
 // mock-isolation: thread admission keeps chat metadata lookups off the Feishu API.
 vi.mock("./bot-group-name.js", () => ({ resolveGroupMetadata: vi.fn(async () => ({})) }));
-vi.mock("o/plugin-sdk/conversation-runtime", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/conversation-runtime")>(
-    "o/plugin-sdk/conversation-runtime",
+vi.mock("aurotrone/plugin-sdk/conversation-runtime", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/conversation-runtime")>(
+    "aurotrone/plugin-sdk/conversation-runtime",
   );
   return {
     ...actual,

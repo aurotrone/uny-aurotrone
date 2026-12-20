@@ -5,8 +5,8 @@ import { SessionManager } from "../../agents/sessions/session-manager.js";
 import { loadTranscriptEvents } from "../../config/sessions/session-accessor.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { readPersistedMediaFacts } from "../../media/media-facts.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { sessionRewindHandlers } from "./sessions-rewind.js";
 import {
   cfg,
@@ -31,7 +31,7 @@ function imageTurn(count: number) {
       { type: "text" as const, text: "Compare these " + count + " images." },
       ...retained.map(({ data }) => ({ type: "image" as const, data, mimeType: "image/png" })),
     ],
-    __o: {
+    __aurotrone: {
       media: retained.map(({ path }) => ({ path, contentType: "image/png" })),
     },
   };
@@ -56,10 +56,10 @@ function contextImages(messages: Awaited<ReturnType<typeof modelContext>>) {
 }
 
 it("excludes the persisted rejected image branch from model context after rewind and resend", async () => {
-  await withOTestState({ label: "rewind-image-context" }, async (state) => {
+  await withAurotroneTestState({ label: "rewind-image-context" }, async (state) => {
     await state.writeConfig(cfg);
     const source = await seedMessageCutSource();
-    const scope = { ...source, storePath: resolveOAgentSqlitePath(source) };
+    const scope = { ...source, storePath: resolveAurotroneAgentSqlitePath(source) };
     const original = await SessionManager.openAsync(scope);
     const rejectedId = await original.appendMessageAsync(imageTurn(5));
 

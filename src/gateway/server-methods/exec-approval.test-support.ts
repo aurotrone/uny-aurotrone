@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { expect, vi, type TestContext } from "vitest";
 import { GATEWAY_CLIENT_IDS } from "../../../packages/gateway-protocol/src/client-info.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { GatewayScheduler } from "../../infra/gateway-scheduler.js";
 import {
   createGatewaySchedulerClock,
@@ -182,7 +182,7 @@ export async function waitExecApproval(params: ApprovalById & { context: object 
 
 export async function createExecApprovalFixture(
   testContext: TestContext,
-  opts?: { config?: OConfig; preparePersistence?: boolean; scheduler?: GatewayScheduler },
+  opts?: { config?: AurotroneConfig; preparePersistence?: boolean; scheduler?: GatewayScheduler },
 ) {
   const managerOptions = { scheduler: opts?.scheduler };
   const fixture =

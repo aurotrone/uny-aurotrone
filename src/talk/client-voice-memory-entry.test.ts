@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { runWithSessionActorStorage } from "../config/sessions/session-actor-storage-binding.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { ensureClientVoiceAgentSessionEntry } from "./client-voice-session-write.js";
 
 const memoryIO = await vi.hoisted(
@@ -18,7 +18,7 @@ it.each([true, false])(
     const scope = {
       agentId: "main",
       sessionKey: "agent:main:dashboard:incognito-voice-memory",
-      storePath: resolveIncognitoOAgentSqlitePath({
+      storePath: resolveIncognitoAurotroneAgentSqlitePath({
         agentId: "main",
         env: { AUROTRONE_STATE_DIR: "/synthetic/voice" },
       }),

@@ -8,10 +8,10 @@ import {
 } from "../../../test/helpers/cron/service-regression-fixtures.js";
 import { sha256Hex } from "../../infra/crypto-digest.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { advanceCronActiveJobGeneration, markCronJobActive } from "../active-jobs.js";
 import { readCronRunHistoryPageForTests } from "../run-history.test-support.js";
 import {
@@ -51,7 +51,7 @@ function claimReceipt(storePath: string, job: CronJob, startedAtMs: number) {
     agentId: job.agentId ?? "main",
     startedAtMs,
   });
-  return runOStateWriteTransaction(({ db }) =>
+  return runAurotroneStateWriteTransaction(({ db }) =>
     claimCronRunReceiptInDatabaseForTest({
       database: db,
       prepared,
@@ -68,7 +68,7 @@ function createState(storePath: string, nowMs: number) {
 }
 
 function receiptStatus(receipt: ReturnType<typeof claimReceipt>) {
-  return openOStateDatabase()
+  return openAurotroneStateDatabase()
     .db.prepare("SELECT status FROM cron_run_receipts WHERE receipt_id = ?")
     .get(receipt.receiptId);
 }
@@ -87,7 +87,7 @@ function completion(
     endedAt,
     runReceipt,
     activeJobMarker: overrides.activeJobMarker ?? markCronJobActive(job.id),
-    runReceiptContext: overrides.runReceiptContext ?? captureOStateWorkerContext(),
+    runReceiptContext: overrides.runReceiptContext ?? captureAurotroneStateWorkerContext(),
     status: "ok",
     ...overrides,
   });
@@ -235,7 +235,7 @@ describe("cron outcome receipt finalization", () => {
       job.state.runningAtMs = startedAt;
       await saveCronStore(storePath, { version: 1, jobs: [job] });
       if (shape === "legacy definition") {
-        openOStateDatabase()
+        openAurotroneStateDatabase()
           .db.prepare(
             "UPDATE cron_jobs SET job_json = json_remove(job_json, '$.enabled') WHERE store_key = ? AND job_id = ?",
           )
@@ -255,7 +255,7 @@ describe("cron outcome receipt finalization", () => {
         lastDurationMs: 10,
       });
       if (shape === "legacy state") {
-        openOStateDatabase()
+        openAurotroneStateDatabase()
           .db.prepare(
             "UPDATE cron_jobs SET state_json = json_remove(state_json, '$.lastRunStatus') WHERE store_key = ? AND job_id = ?",
           )
@@ -373,7 +373,7 @@ describe("cron outcome receipt finalization", () => {
       current.schedule = { kind: "every", everyMs: 60_000, anchorMs: startedAt };
       current.state.runningAtMs = startedAt;
       await saveCronStore(store.storePath, { version: 1, jobs: [retired, current] });
-      const runReceiptContext = captureOStateWorkerContext();
+      const runReceiptContext = captureAurotroneStateWorkerContext();
       const retiredReceipt = claimReceipt(store.storePath, retired, startedAt);
       const currentReceipt = claimReceipt(store.storePath, current, startedAt);
       const state = createState(store.storePath, startedAt);
@@ -395,7 +395,7 @@ describe("cron outcome receipt finalization", () => {
         });
         successor = claimReceipt(store.storePath, retired, startedAt);
       }
-      const database = openOStateDatabase().db;
+      const database = openAurotroneStateDatabase().db;
       const storeKey = cronStoreKey(store.storePath);
       database
         .prepare(
@@ -477,7 +477,7 @@ describe("cron outcome receipt finalization", () => {
     stale.state.runningAtMs = startedAt;
     current.state.runningAtMs = startedAt;
     await saveCronStore(store.storePath, { version: 1, jobs: [stale, current] });
-    const runReceiptContext = captureOStateWorkerContext();
+    const runReceiptContext = captureAurotroneStateWorkerContext();
     const staleReceipt = claimReceipt(store.storePath, stale, startedAt);
     const currentReceipt = claimReceipt(store.storePath, current, startedAt);
     await finishCronRunReceiptAsync({
@@ -517,7 +517,7 @@ describe("cron outcome receipt finalization", () => {
     const imported = dueJob("imported-without-next-run", startedAt, startedAt + 60_000);
     imported.state.nextRunAtMs = undefined;
     await saveCronStore(store.storePath, { version: 1, jobs: [completed, imported] });
-    const runReceiptContext = captureOStateWorkerContext();
+    const runReceiptContext = captureAurotroneStateWorkerContext();
     const receipt = claimReceipt(store.storePath, completed, startedAt);
     const state = createState(store.storePath, startedAt + 1);
 
@@ -540,7 +540,7 @@ describe("cron outcome receipt finalization", () => {
     const sibling = dueJob("maintenance-write-fails", startedAt, startedAt + 60_000);
     sibling.state.nextRunAtMs = undefined;
     await saveCronStore(store.storePath, { version: 1, jobs: [completed, sibling] });
-    const runReceiptContext = captureOStateWorkerContext();
+    const runReceiptContext = captureAurotroneStateWorkerContext();
     const receipt = claimReceipt(store.storePath, completed, startedAt);
     const events: Array<{ action: string; jobId: string }> = [];
     const warn = vi.fn();
@@ -551,7 +551,7 @@ describe("cron outcome receipt finalization", () => {
       runIsolatedAgentJob: vi.fn(),
       onEvent: (event) => events.push(event),
     });
-    const database = openOStateDatabase().db;
+    const database = openAurotroneStateDatabase().db;
     database.exec(`
       CREATE TRIGGER reject_post_finalization_maintenance
       BEFORE UPDATE ON cron_jobs

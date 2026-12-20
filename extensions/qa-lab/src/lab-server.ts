@@ -2,8 +2,8 @@ import { once } from "node:events";
 import fs from "node:fs";
 import { createServer, type IncomingMessage } from "node:http";
 import path from "node:path";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { resolveDebugProxySettings } from "o/plugin-sdk/proxy-capture";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { resolveDebugProxySettings } from "aurotrone/plugin-sdk/proxy-capture";
 import type { QaRunnerModelOption } from "../runner-contract.js";
 import {
   closeQaHttpServer,
@@ -143,7 +143,7 @@ function detectQaEvidenceArtifactContentType(filePath: string): string {
 }
 
 async function startQaGatewayLoop(params: { baseUrl: string }) {
-  const { qaChannelPlugin, setQaChannelRuntime } = await import("o/plugin-sdk/qa-channel");
+  const { qaChannelPlugin, setQaChannelRuntime } = await import("aurotrone/plugin-sdk/qa-channel");
   const runtime = createQaRunnerRuntime();
   setQaChannelRuntime(runtime);
   const cfg = createQaChannelGatewayConfig({ baseUrl: params.baseUrl });
@@ -237,7 +237,7 @@ export async function startQaLabServer(
         ? {
             supportsChannel: (channel: string) => {
               try {
-                crabline.resolveOCrablineChannelDriverSelection({ channel });
+                crabline.resolveAurotroneCrablineChannelDriverSelection({ channel });
                 return true;
               } catch {
                 return false;

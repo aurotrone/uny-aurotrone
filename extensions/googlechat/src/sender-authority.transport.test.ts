@@ -1,8 +1,8 @@
 import { lookup } from "node:dns/promises";
 import type { ServerResponse } from "node:http";
-import type { ChannelMessageActionContext } from "o/plugin-sdk/channel-contract";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { withServer } from "o/plugin-sdk/test-env";
+import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ResolvedGoogleChatAccount } from "./accounts.js";
 import { withDurableGoogleChatTransport } from "./durable-transport.test-support.js";
@@ -19,8 +19,8 @@ vi.mock("./auth.js", async (importOriginal) => ({
   getGoogleChatAccessToken: transport.token,
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     fetchWithSsrFGuard: (params: Parameters<typeof actual.fetchWithSsrFGuard>[0]) => {

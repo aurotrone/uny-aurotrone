@@ -4,13 +4,13 @@ import {
   createSourceCliFixture,
   runSourceCliProbe,
   withSourceCliParent,
-} from "../../infra/o-cli-invocation.test-support.js";
+} from "../../infra/aurotrone-cli-invocation.test-support.js";
 import { withTempDir } from "../../test-utils/temp-dir.js";
-import { buildCurrentOCliExecRequest } from "./commands-o-cli.js";
+import { buildCurrentAurotroneCliExecRequest } from "./commands-aurotrone-cli.js";
 
-describe("buildCurrentOCliExecRequest", () => {
+describe("buildCurrentAurotroneCliExecRequest", () => {
   it("clears inherited Vitest runner environment for CLI child processes", () => {
-    const { env } = buildCurrentOCliExecRequest([], {
+    const { env } = buildCurrentAurotroneCliExecRequest([], {
       PATH: "/usr/bin",
       VITEST: "true",
       VITEST_POOL_ID: "pool",
@@ -25,11 +25,11 @@ describe("buildCurrentOCliExecRequest", () => {
   });
 
   it("resolves source workspace imports in reconstructed commands outside the checkout", async () => {
-    await withTempDir("o-chat-cli-source-", async (root) => {
+    await withTempDir("aurotrone-chat-cli-source-", async (root) => {
       const fixture = await createSourceCliFixture(root);
       const args = ["sessions", "export-trajectory"];
       const { argv, env } = withSourceCliParent(fixture, () =>
-        buildCurrentOCliExecRequest(args),
+        buildCurrentAurotroneCliExecRequest(args),
       );
       const command = expectDefined(argv[0], "CLI invocation executable");
       const control = runSourceCliProbe(command, argv.slice(1), fixture.checkout, { env });
@@ -48,11 +48,11 @@ describe("buildCurrentOCliExecRequest", () => {
   it.skipIf(process.platform === "win32")(
     "resolves source workspace imports in a shell-rendered diagnostics command",
     async () => {
-      await withTempDir("o-chat-cli-shell-", async (root) => {
+      await withTempDir("aurotrone-chat-cli-shell-", async (root) => {
         const fixture = await createSourceCliFixture(root);
         const args = ["gateway", "diagnostics", "export", "--json"];
         const { command, env } = withSourceCliParent(fixture, () =>
-          buildCurrentOCliExecRequest(args),
+          buildCurrentAurotroneCliExecRequest(args),
         );
         const result = runSourceCliProbe("/bin/sh", ["-c", command], fixture.callerCwd, { env });
         expect(result.status, result.stderr).toBe(0);

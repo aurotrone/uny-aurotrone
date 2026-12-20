@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { awaitGateBeforeSettlement } from "o/plugin-sdk/test-fixtures";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createMockMatrixClient,
@@ -15,7 +15,7 @@ const TEST_CFG = {};
 const captureAuthority = vi.hoisted(() => vi.fn<() => (() => void) | undefined>(() => undefined));
 
 // mock-isolation: Supply the caller assertion without starting host/network runtime.
-vi.mock("o/plugin-sdk/fetch-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", () => ({
   captureChannelReadAuthority: captureAuthority,
 }));
 

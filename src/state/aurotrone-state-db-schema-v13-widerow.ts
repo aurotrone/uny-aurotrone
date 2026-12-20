@@ -9,10 +9,10 @@ import {
 import { deferSqlitePostCommitPublication } from "../infra/sqlite-post-commit.js";
 import { extractSqliteTableSchema, quoteSqliteIdentifier } from "../infra/sqlite-schema-sql.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import { AURO_LAZY_ADDITIVE_STATE_COLUMN_DEFINITIONS } from "./o-state-db-additive-columns.js";
-import { repairLegacySubagentRetainedResults } from "./o-state-db-legacy-backfills.js";
-import { tableExists, tableHasColumn } from "./o-state-db-schema-helpers.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+import { AURO_LAZY_ADDITIVE_STATE_COLUMN_DEFINITIONS } from "./aurotrone-state-db-additive-columns.js";
+import { repairLegacySubagentRetainedResults } from "./aurotrone-state-db-legacy-backfills.js";
+import { tableExists, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 
 const FAILURE_DESTINATION_COLUMNS = [
   ["failure_delivery_mode", "mode"],

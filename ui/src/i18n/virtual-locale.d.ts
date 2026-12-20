@@ -1,4 +1,4 @@
-declare module "virtual:o-control-ui-locale/*" {
+declare module "virtual:aurotrone-control-ui-locale/*" {
   const translations: import("./lib/types.ts").TranslationMap;
   export default translations;
 }

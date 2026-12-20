@@ -11,7 +11,7 @@ import {
   getNodeSqliteKysely,
 } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import type { DB } from "../../state/o-state-db.generated.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
 import {
   baseRecord,
   CHANNEL_INGRESS_CORRUPT_REPAIR_LIMIT,

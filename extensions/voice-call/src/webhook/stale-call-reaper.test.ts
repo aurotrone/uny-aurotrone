@@ -1,7 +1,7 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import { withFetchPreconnect, withServer } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import { withFetchPreconnect, withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { endCall as endProviderCall } from "../manager/outbound.js";
 import { TelnyxProvider } from "../providers/telnyx.js";
@@ -180,7 +180,7 @@ it("keeps one Telnyx hangup in flight, then retries after the provider timeout",
         activeCalls: new Map([[call.callId, call]]),
         providerCallIdMap: new Map([["provider-stale", call.callId]]),
         provider: new TelnyxProvider({ apiKey: "KEY123", connectionId: "connection-test" }),
-        storePath: "/tmp/o-voice-call-proof.json",
+        storePath: "/tmp/aurotrone-voice-call-proof.json",
         transcriptWaiters: new Map(),
         maxDurationTimers: new Map(),
         notifyHangupTimers: new Map(),

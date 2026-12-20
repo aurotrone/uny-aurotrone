@@ -49,14 +49,14 @@ describe("diagnostic support export", () => {
   }
 
   beforeEach(() => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-support-export-"));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-support-export-"));
     vi.stubEnv("HOME", tempDir);
     vi.stubEnv("AUROTRONE_STATE_DIR", tempDir);
     vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(tempDir, "aurotrone.json"));
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-04-22T12:00:01.000Z"));
     vi.spyOn(logTailModule, "readConfiguredLogTail").mockResolvedValue(
-      emptyLogTail(path.join(tempDir, "logs", "o.log")),
+      emptyLogTail(path.join(tempDir, "logs", "aurotrone.log")),
     );
     resetDiagnosticEventsForTest();
     resetDiagnosticStabilityRecorderForTest();
@@ -75,7 +75,7 @@ describe("diagnostic support export", () => {
   });
 
   it("includes separate redacted capabilities for the exporter and serving Gateway", async () => {
-    vi.stubGlobal("__oStandaloneBuildInfo", {
+    vi.stubGlobal("__aurotroneStandaloneBuildInfo", {
       mode: "aot",
       aurotrone: { version: "2026.10.3", commit: "a".repeat(40) },
       bun: { version: "1.4.4" },
@@ -129,7 +129,7 @@ describe("diagnostic support export", () => {
         fs.rmdirSync(path.join(tempDir, "other-state"));
         fs.writeFileSync(
           path.join(moved, ".aurotrone-private-update-capture"),
-          "o-private-update-capture-v1\n",
+          "aurotrone-private-update-capture-v1\n",
         );
       }
       const privatePath = path.join(capture, "private.json");
@@ -303,7 +303,7 @@ describe("diagnostic support export", () => {
     expect(bundle.status).toBe("written");
 
     const logTail: LogTailPayload = {
-      file: path.join(tempDir, "logs", "o.log"),
+      file: path.join(tempDir, "logs", "aurotrone.log"),
       cursor: 200,
       size: 200,
       truncated: false,
@@ -434,7 +434,7 @@ describe("diagnostic support export", () => {
     expect(combined).toContain("<redacted-hostname>");
     expect(combined).toContain("Attach this zip to the bug report");
 
-    const sanitizedLogs = entries["logs/o-sanitized.jsonl"];
+    const sanitizedLogs = entries["logs/aurotrone-sanitized.jsonl"];
     expect(sanitizedLogs).toContain('"component":"gateway/server"');
     expect(sanitizedLogs).not.toContain("sessionId");
     expect(sanitizedLogs).not.toContain("sessionKey");
@@ -788,7 +788,7 @@ describe("diagnostic support export", () => {
       const configPath = path.join(tempDir, "aurotrone.json");
       writeJson(configPath, { discovery: { mdns: { mode: "minimal" } } });
       vi.mocked(logTailModule.readConfiguredLogTail).mockResolvedValue({
-        file: path.join(tempDir, "logs", "o.log"),
+        file: path.join(tempDir, "logs", "aurotrone.log"),
         cursor: 0,
         size: 0,
         truncated: false,
@@ -869,10 +869,10 @@ describe("diagnostic support export", () => {
   it("keeps writing when log tail collection fails", async () => {
     const fakeToken = "sk-test-log-tail-secret-token-1234567890";
     vi.mocked(logTailModule.readConfiguredLogTail).mockRejectedValue(
-      new Error(`log tail failed at ${tempDir}/o.log with token ${fakeToken}`),
+      new Error(`log tail failed at ${tempDir}/aurotrone.log with token ${fakeToken}`),
     );
     const entries = await exportEntries();
-    expect(entries["logs/o-sanitized.jsonl"]).toBeDefined();
+    expect(entries["logs/aurotrone-sanitized.jsonl"]).toBeDefined();
 
     const combined = Object.values(entries).join("\n");
     expect(combined).not.toContain(fakeToken);
@@ -921,7 +921,7 @@ describe("diagnostic support export", () => {
       fs.mkdirSync(quotedDir);
       const result = await writeDiagnosticSupportExport({ outputPath: quotedDir });
 
-      const expectedName = `o-diagnostics-2026-04-22T12-00-01-000Z-${process.pid}.zip`;
+      const expectedName = `aurotrone-diagnostics-2026-04-22T12-00-01-000Z-${process.pid}.zip`;
       expect(result.path).toBe(path.join(quotedDir, expectedName));
       expect(fs.existsSync(path.join(quotedDir, expectedName))).toBe(true);
       expect(fs.existsSync(path.join(tempDir, " quoted dir"))).toBe(false);
@@ -959,7 +959,7 @@ describe("diagnostic support export", () => {
   it("treats a blank output path as omitted and writes to the default support directory", async () => {
     const result = await writeDiagnosticSupportExport({ outputPath: "   " });
 
-    const expectedName = `o-diagnostics-2026-04-22T12-00-01-000Z-${process.pid}.zip`;
+    const expectedName = `aurotrone-diagnostics-2026-04-22T12-00-01-000Z-${process.pid}.zip`;
     expect(result.path).toBe(path.join(tempDir, "logs", "support", expectedName));
     expect(fs.existsSync(result.path)).toBe(true);
   });

@@ -1,4 +1,4 @@
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
 import { afterAll, beforeEach, expect, it, vi } from "vitest";
 import { getSlackTestState, resetSlackTestState } from "../monitor.test-helpers.js";
 import { createSlackTestChannelRuntime } from "./channel-runtime.test-support.js";

@@ -1,4 +1,4 @@
-import type { OConfig } from "../../src/config/types.js";
+import type { AurotroneConfig } from "../../src/config/types.js";
 
 void ({
   channels: {
@@ -26,7 +26,7 @@ void ({
       },
     },
   },
-} satisfies OConfig);
+} satisfies AurotroneConfig);
 
 void ({
   channels: {
@@ -38,4 +38,4 @@ void ({
       },
     },
   },
-} satisfies OConfig);
+} satisfies AurotroneConfig);

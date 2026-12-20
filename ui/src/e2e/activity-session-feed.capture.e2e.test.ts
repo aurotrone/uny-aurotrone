@@ -158,7 +158,7 @@ suite.define(() => {
         await page.addInitScript(
           ({ gatewayUrl }) =>
             localStorage.setItem(
-              `o.control.settings.v1:${gatewayUrl}`,
+              `aurotrone.control.settings.v1:${gatewayUrl}`,
               JSON.stringify({ gatewayUrl, theme: "dash", themeMode: "dark" }),
             ),
           { gatewayUrl: controlUiBundledGatewayUrl(suite.server.baseUrl) },
@@ -191,7 +191,7 @@ suite.define(() => {
         await page.goto(`${suite.server.baseUrl}activity`);
         await waitForControlUiRoute(page, { pathname: "/activity", routeId: "activity" });
         await expectAttribute(page.locator("html"), "data-theme").toBe("dash");
-        const activity = page.locator("o-activity-page");
+        const activity = page.locator("aurotrone-activity-page");
         const left = (selector: string) =>
           activity.locator(selector).evaluate((element) => element.getBoundingClientRect().left);
         expect(
@@ -351,7 +351,7 @@ suite.define(() => {
         });
         await page.goto(`${suite.server.baseUrl}activity`);
         await waitForControlUiRoute(page, { pathname: "/activity", routeId: "activity" });
-        const activity = page.locator("o-activity-page");
+        const activity = page.locator("aurotrone-activity-page");
         await activity.locator(".activity-feed__sessions").waitFor();
         const pageEdge = (await activity.locator(".page-title").boundingBox())!.x;
         for (const selector of [".activity-feed__search", ".activity-feed__sessions"]) {

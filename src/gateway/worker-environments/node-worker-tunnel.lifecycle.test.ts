@@ -477,7 +477,7 @@ describe("attached app process lifetime", () => {
       processId: string,
     ) =>
       manager.runSessionCommand(binding, {
-        argv: action === "start" ? app : ["o-internal-workspace-process"],
+        argv: action === "start" ? app : ["aurotrone-internal-workspace-process"],
         process: { action, processId },
         transportRetry: "never",
       });

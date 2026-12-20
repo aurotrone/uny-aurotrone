@@ -1,6 +1,6 @@
 import { addAbortListener, once } from "node:events";
-import { createSubsystemLogger } from "o/plugin-sdk/logging-core";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { isSelectableCdpBrowserTarget } from "../cdp-target-filter.js";
 import { resolveCreateTargetParams } from "./create-target-params.js";
 import { resolveExtensionRelayCommandTimeoutMs } from "./relay-command-timeout.js";
@@ -24,8 +24,8 @@ const log = createSubsystemLogger("browser").child("extension-relay");
 const EXTENSION_PING_INTERVAL_MS = 20_000;
 const EXTENSION_HELLO_TIMEOUT_MS = 10_000;
 
-const BROWSER_TARGET_ID = "o-extension-relay";
-const BROWSER_CONTEXT_ID = "o-extension-context";
+const BROWSER_TARGET_ID = "aurotrone-extension-relay";
+const BROWSER_CONTEXT_ID = "aurotrone-extension-context";
 
 type BridgeSocket = {
   readonly bufferedAmount: number;
@@ -485,7 +485,7 @@ export class ExtensionRelayBridge {
         }
         throw new Error("Extension did not return a native target identity");
       }
-      const sessionId = `o-tab-${tabId}-${this.nextSessionOrdinal++}`;
+      const sessionId = `aurotrone-tab-${tabId}-${this.nextSessionOrdinal++}`;
       const attached = { targetId, sessionId };
       const current = this.tabs.get(tabId);
       if (current !== tab || this.extension !== extension || tab.attaching !== attaching) {
@@ -964,7 +964,7 @@ export class ExtensionRelayBridge {
         this.respond(client, request, {
           protocolVersion: "1.3",
           product: identity?.browserVersion ?? "Chrome/unknown",
-          revision: "o-extension-relay",
+          revision: "aurotrone-extension-relay",
           userAgent: identity?.userAgent ?? "unknown",
           jsVersion: "",
         });
@@ -1015,7 +1015,7 @@ export class ExtensionRelayBridge {
         return;
       }
       case "Target.attachToBrowserTarget": {
-        const sessionId = `o-browser-${this.nextSessionOrdinal++}`;
+        const sessionId = `aurotrone-browser-${this.nextSessionOrdinal++}`;
         this.browserSessions.set(sessionId, client);
         this.respond(client, request, { sessionId });
         return;
@@ -1076,7 +1076,7 @@ export class ExtensionRelayBridge {
           ) {
             throw new Error("Target attachment retired");
           }
-          const sessionId = `o-tab-${found.tabId}-${this.nextSessionOrdinal++}`;
+          const sessionId = `aurotrone-tab-${found.tabId}-${this.nextSessionOrdinal++}`;
           this.sessions.announce(
             client,
             sessionId,

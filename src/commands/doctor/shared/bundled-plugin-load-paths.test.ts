@@ -1,7 +1,7 @@
 import path from "node:path";
-import { bundledDistPluginRootAt } from "o/plugin-sdk/test-fixtures";
+import { bundledDistPluginRootAt } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import * as bundledSources from "../../../plugins/bundled-sources.js";
 import * as discovery from "../../../plugins/discovery.js";
 import {
@@ -16,14 +16,14 @@ function mockBundledSource(localPath: string) {
   );
 }
 
-function createPluginLoadPathConfig(paths: Array<string | number>): OConfig {
-  return { plugins: { load: { paths } } } as unknown as OConfig;
+function createPluginLoadPathConfig(paths: Array<string | number>): AurotroneConfig {
+  return { plugins: { load: { paths } } } as unknown as AurotroneConfig;
 }
 
 const packageRoot = path.resolve("app-node-modules", "aurotrone");
 const legacyPath = path.join(packageRoot, "extensions", "feishu");
 const bundledPath = bundledDistPluginRootAt(packageRoot, "feishu");
-const currentBundledPath = bundledDistPluginRootAt(path.resolve("node_modules/o"), "feishu");
+const currentBundledPath = bundledDistPluginRootAt(path.resolve("node_modules/aurotrone"), "feishu");
 
 describe("bundled plugin load path repair", () => {
   beforeEach(() => {
@@ -40,7 +40,7 @@ describe("bundled plugin load path repair", () => {
 
   it("removes available bundled aliases from old versioned Aurotrone package roots", () => {
     const stalePackageRoot = path.resolve(
-      "pnpm-global/.pnpm/o@2026.3.28_@napi-rs+canvas@0.1.97/node_modules/o",
+      "pnpm-global/.pnpm/aurotrone@2026.3.28_@napi-rs+canvas@0.1.97/node_modules/aurotrone",
     );
     const staleBundledPath = bundledDistPluginRootAt(stalePackageRoot, "feishu");
     mockBundledSource(currentBundledPath);
@@ -67,9 +67,9 @@ describe("bundled plugin load path repair", () => {
 
   it("removes an updater's bundled path without unlinking a plugin with the same leaf", () => {
     const pluginId = "memory-core";
-    const packaged = bundledDistPluginRootAt(path.resolve("node_modules/o"), pluginId);
+    const packaged = bundledDistPluginRootAt(path.resolve("node_modules/aurotrone"), pluginId);
     const previous = bundledDistPluginRootAt(
-      path.resolve(".pnpm/o@2026.6.35/node_modules/o"),
+      path.resolve(".pnpm/aurotrone@2026.6.35/node_modules/aurotrone"),
       pluginId,
     );
     const linked = path.resolve("workspace", "dist", "extensions", pluginId);

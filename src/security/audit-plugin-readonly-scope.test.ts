@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 
 const applyPluginAutoEnableMock = vi.hoisted(() => vi.fn());
 const getActivePluginRegistryMock = vi.hoisted(() => vi.fn());
@@ -39,7 +39,7 @@ vi.mock("../plugins/plugin-metadata-snapshot.js", async (importOriginal) => ({
 const { runSecurityAuditCore } = await import("./audit.js");
 
 function createAuditOptions(params: {
-  sourceConfig: OConfig;
+  sourceConfig: AurotroneConfig;
   plugins: Parameters<typeof runSecurityAuditCore>[0]["plugins"];
 }): Parameters<typeof runSecurityAuditCore>[0] {
   return {
@@ -50,8 +50,8 @@ function createAuditOptions(params: {
     includeFilesystem: false,
     deep: false,
     deepTimeoutMs: 5000,
-    stateDir: "/tmp/o-test-state",
-    configPath: "/tmp/o-test-config.json",
+    stateDir: "/tmp/aurotrone-test-state",
+    configPath: "/tmp/aurotrone-test-config.json",
     plugins: params.plugins,
     loadPluginSecurityCollectors: true,
     configSnapshot: null,
@@ -131,7 +131,7 @@ describe("security audit read-only plugin scope", () => {
     expect(resolveConfiguredChannelPluginIdsParams.config).toBe(sourceConfig);
     expect(resolveConfiguredChannelPluginIdsParams.activationSourceConfig).toBe(sourceConfig);
     expect(resolveConfiguredChannelPluginIdsParams.env).toStrictEqual({
-      AUROTRONE_STATE_DIR: "/tmp/o-test-state",
+      AUROTRONE_STATE_DIR: "/tmp/aurotrone-test-state",
     });
 
     const loadSnapshotParams = requireFirstMockArg(
@@ -244,8 +244,8 @@ describe("security audit read-only plugin scope", () => {
       env: {},
       includeFilesystem: false,
       plugins: [],
-      stateDir: "/tmp/o-test-state",
-      configPath: "/tmp/o-test-config.json",
+      stateDir: "/tmp/aurotrone-test-state",
+      configPath: "/tmp/aurotrone-test-config.json",
     });
 
     expect(getActivePluginRegistryMock).not.toHaveBeenCalled();

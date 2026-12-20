@@ -11,13 +11,13 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { gitNullConfigPath } from "../../infra/git-exec.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { withLocalWorkspaceProjection } from "./local-workspace-projection.js";
 import { withLocalWorkspaceStore } from "./local-workspace-store.js";
 import { readLocalWorkspaceProjection } from "./local-workspace-store.test-support.js";
@@ -36,20 +36,20 @@ export function useLocalWorkspaceProjectionFixture(
   suite: "conflict" | { assertCurrent: () => void; cleanup: () => Promise<void> },
 ) {
   const prefix =
-    suite === "conflict" ? "o-local-projection-conflict-" : "o-local-projection-";
+    suite === "conflict" ? "aurotrone-local-projection-conflict-" : "aurotrone-local-projection-";
   let root: string;
   let stateRoot: string;
   let owner: LocalWorkspaceOwner;
   const suiteDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterAll(async () => {
-      await closeOAgentDatabasesAsync();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneAgentDatabasesAsync();
+      await closeAurotroneStateDatabaseAsync();
       cleanup();
     }),
   );
   beforeAll(() => {
     stateRoot = suiteDirs.make(`${prefix}state-`);
-    openOStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateRoot } });
+    openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateRoot } });
   });
 
   async function setup() {
@@ -74,7 +74,7 @@ export function useLocalWorkspaceProjectionFixture(
     await writeText(repo, ".gitignore", ".env.local\n");
     await git(repo, "add", ".");
     await git(repo, "commit", "--quiet", "-m", "base");
-    await git(repo, "worktree", "add", "--quiet", "-b", "o/guest", canonical);
+    await git(repo, "worktree", "add", "--quiet", "-b", "aurotrone/guest", canonical);
     if (suite === "conflict") {
       await writeText(canonical, ".env.local", "host-only-secret\n");
     } else {
@@ -94,7 +94,7 @@ export function useLocalWorkspaceProjectionFixture(
         repoFingerprint: "test",
         repoRoot: repo,
         path: canonical,
-        branch: "o/guest",
+        branch: "aurotrone/guest",
         baseRef: "main",
         ownerKind: "session",
         ownerId: sessionKey,
@@ -125,7 +125,7 @@ export function useLocalWorkspaceProjectionFixture(
     });
     await deleteRegistryWorktree(process.env, owner.worktree.id);
     if (process.env.AUROTRONE_STATE_DIR !== stateRoot) {
-      await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath());
+      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath());
     }
     clearRuntimeConfigSnapshot();
     vi.unstubAllEnvs();

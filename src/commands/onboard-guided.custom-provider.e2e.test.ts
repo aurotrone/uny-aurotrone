@@ -7,7 +7,7 @@ import * as httpFixtures from "../../test/helpers/gateway-integration-fixtures.j
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
 import { resolveAgentDir } from "../agents/agent-scope-config.js";
 import { loadAuthProfileStoreWithoutExternalProfiles } from "../agents/auth-profiles/store-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { captureFullEnv, deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 
 const cleanupTasks: Array<() => Promise<void>> = [];
@@ -40,7 +40,7 @@ async function runCustomSetup(scenario: Scenario) {
   const requests: Array<{ stream: boolean; pathname: string; authorized: boolean }> = [];
   const serverErrors: unknown[] = [];
   const controller = new AbortController();
-  const initialConfig: OConfig = {
+  const initialConfig: AurotroneConfig = {
     gateway: { mode: "local" },
     plugins: { slots: { memory: "none" } },
     agents: {
@@ -289,7 +289,7 @@ async function runCustomSetup(scenario: Scenario) {
     initialConfig,
     activationResults,
     textPrompts: vi.mocked(prompter.text).mock.calls,
-    config: JSON.parse(await fs.readFile(configPath, "utf8")) as OConfig,
+    config: JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig,
     output: JSON.stringify([
       runtime.log.mock.calls,
       runtime.error.mock.calls,

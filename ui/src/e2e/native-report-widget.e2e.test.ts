@@ -108,7 +108,7 @@ suite.define(() => {
 
         const dashboardUrl = controlUiSessionUrl(suite.server.baseUrl, sessionKey, "dashboard");
         await page.goto(dashboardUrl);
-        const report = page.locator("o-report-widget");
+        const report = page.locator("aurotrone-report-widget");
         await report.waitFor();
         await expect.poll(() => report.textContent()).toContain("A welcoming week");
         const details = report.getByRole("link", { name: "Details", exact: true });
@@ -139,7 +139,7 @@ suite.define(() => {
         expect(
           await originalReport.evaluate(
             (element) =>
-              element.isConnected && element === document.querySelector("o-report-widget"),
+              element.isConnected && element === document.querySelector("aurotrone-report-widget"),
           ),
         ).toBe(true);
         await originalReport.dispose();
@@ -184,7 +184,7 @@ suite.define(() => {
       },
     });
     await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey, "dashboard"));
-    const board = page.locator("o-board-view");
+    const board = page.locator("aurotrone-board-view");
     const body = board.locator('[data-widget-name="blockers"] .board-widget__body');
     await body.getByText("Issue 8").waitFor({ state: "attached" });
     return { board, body };

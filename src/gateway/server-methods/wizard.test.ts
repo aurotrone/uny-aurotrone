@@ -24,7 +24,7 @@ import {
 } from "../../process/gateway-work-admission.js";
 import type { RuntimeEnv } from "../../runtime.js";
 import { ensureGatewayOwnerProfile, ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { WizardPrompter } from "../../wizard/prompts.js";
 import type { WizardSession } from "../../wizard/session.js";
 import { authorizationClient } from "../server-methods.authorization.test-support.js";
@@ -325,8 +325,8 @@ describe("wizard setup ownership", () => {
 
     const activateRespond = vi.fn();
     await expectDefined(
-      systemAgentHandlers["o.setup.activate"],
-      "o.setup.activate test invariant",
+      systemAgentHandlers["aurotrone.setup.activate"],
+      "aurotrone.setup.activate test invariant",
     )({ params: { kind: "claude-cli" }, respond: activateRespond } as never);
     try {
       expectBusy(activateRespond, { retryable: true });
@@ -547,7 +547,7 @@ describe("channel setup operator profile", () => {
   it.each(["person", "shared owner", "anonymous"] as const)(
     "offers the operator-account link only to a signed-in person administrator: %s",
     async (kind) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { scenario: "minimal", prepareProfileCatalog: true },
         async () => {
           const profile =

@@ -62,7 +62,7 @@ describe("spawnAndWait", () => {
   });
 
   it("rejects ENOENT from a real missing executable", async () => {
-    await withTempDir("o-spawn-missing-", async (dir) => {
+    await withTempDir("aurotrone-spawn-missing-", async (dir) => {
       await expect(
         spawnAndWait({
           argv: [path.join(dir, "missing-executable")],
@@ -87,7 +87,7 @@ describe("child-process spawn diagnostics", () => {
   });
 
   async function checkSuccessfulSpawns() {
-    const outputRoot = tempDirs.make("o-spawn-counts-");
+    const outputRoot = tempDirs.make("aurotrone-spawn-counts-");
     const missing = path.join(outputRoot, "missing");
     const child = spawnProcess(process.execPath, ["-e", ""], { stdio: "ignore" });
     expect((await once(child, "close"))[0]).toBe(0);

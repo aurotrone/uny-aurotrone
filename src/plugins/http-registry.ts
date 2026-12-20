@@ -38,7 +38,7 @@ export type PluginHttpRouteHandoff = {
 };
 
 const pluginHttpRouteRegistryScope = resolveGlobalSingleton(
-  Symbol.for("o.pluginHttpRouteRegistryScope"),
+  Symbol.for("aurotrone.pluginHttpRouteRegistryScope"),
   () =>
     new AsyncLocalStorage<{
       registry: WeakRef<PluginRegistry>;
@@ -46,11 +46,11 @@ const pluginHttpRouteRegistryScope = resolveGlobalSingleton(
     }>(),
 );
 const routeOwners = resolveGlobalSingleton(
-  Symbol.for("o.pluginHttpRouteRetentionOwners"),
+  Symbol.for("aurotrone.pluginHttpRouteRetentionOwners"),
   () => new WeakMap<PluginHttpRouteRegistration, RouteOwner>(),
 );
 const leasedRoutes = resolveGlobalSingleton(
-  Symbol.for("o.pluginHttpRouteLeaseRetentions"),
+  Symbol.for("aurotrone.pluginHttpRouteLeaseRetentions"),
   () => new WeakMap<PluginHttpRouteRegistrationLease, Set<RouteRetention>>(),
 );
 const noopUnregister = () => {};

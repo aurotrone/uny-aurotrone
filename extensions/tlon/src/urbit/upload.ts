@@ -1,10 +1,10 @@
-import { bufferToBlobPart } from "o/plugin-sdk/blob-runtime";
+import { bufferToBlobPart } from "aurotrone/plugin-sdk/blob-runtime";
 import {
   buildOutboundMediaLoadOptions,
   MAX_IMAGE_BYTES,
   readRemoteMediaBuffer,
   type OutboundMediaAccess,
-} from "o/plugin-sdk/media-runtime";
+} from "aurotrone/plugin-sdk/media-runtime";
 import { TLON_MEDIA_FETCH_TIMEOUTS } from "../media-fetch-timeouts.js";
 import { type ClientConfig, uploadFile } from "../tlon-api.js";
 

@@ -90,7 +90,7 @@ it("keeps hovered status rows closed and shares dismissal only for open rows", (
   );
   flush();
   try {
-    expect(container.querySelectorAll("o-workboard-session-status")).toHaveLength(100);
+    expect(container.querySelectorAll("aurotrone-workboard-session-status")).toHaveLength(100);
     expect(active()).toBe(0);
     const triggers = [
       ...container.querySelectorAll<HTMLButtonElement>(".workboard-session-status__trigger"),

@@ -24,11 +24,11 @@ import { markSessionTranscriptIndexDirtyInTransaction } from "../../config/sessi
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import {
-  closeOAgentDatabasesAsync,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import * as agentExecution from "../../state/o-agent-execution.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import * as agentExecution from "../../state/aurotrone-agent-execution.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import {
   resolveLocalWorkspaceOwner,
   reuseLocalWorkspaceProjection,
@@ -110,12 +110,12 @@ it.each([
           const native =
             failure === "invalid native"
               ? vi
-                  .spyOn(agentExecution, "supportsOAgentDatabaseExecution")
+                  .spyOn(agentExecution, "supportsAurotroneAgentDatabaseExecution")
                   .mockReturnValue(false)
               : undefined;
           try {
             if (failure === "invalid worker") {
-              runOAgentWriteTransaction(
+              runAurotroneAgentWriteTransaction(
                 (current) =>
                   markSessionTranscriptIndexDirtyInTransaction(current.db, scope.sessionId),
                 toDatabaseOptions(resolveSqliteScope(scope)),
@@ -264,8 +264,8 @@ it.each([
             committed.sessionId,
           );
         } else if (method === "sessions.rewind" && failure === "none") {
-          await closeOAgentDatabasesAsync();
-          await closeOStateDatabaseAsync();
+          await closeAurotroneAgentDatabasesAsync();
+          await closeAurotroneStateDatabaseAsync();
         }
         using resumed = expectDefined(
           await resolveLocalWorkspaceOwner({ cfg, ...scope }),

@@ -5,7 +5,7 @@ import type {
   QaBusInboundMessageInput,
   QaBusMessage,
   QaBusOutboundMessageInput,
-} from "o/plugin-sdk/qa-channel-protocol";
+} from "aurotrone/plugin-sdk/qa-channel-protocol";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 import type { BuzzInboundMessage } from "../message-event.js";
 import { parseBuzzQaCredentialPayload } from "./credentials.js";
@@ -60,7 +60,7 @@ const inbound = {
   accountId: "sut",
   conversation: { id: "main", kind: "channel" as const },
   senderId: "driver",
-  text: "@o root",
+  text: "@aurotrone root",
 };
 const busMessage: QaBusMessage = {
   ...inbound,
@@ -133,7 +133,7 @@ it("leaves credential source selection to the host when no file is configured", 
 });
 
 it("selects the literal file when its name has surrounding whitespace", async () => {
-  const repoRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-buzz-qa-"));
+  const repoRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-buzz-qa-"));
   tempDirs.push(repoRoot);
   const write = (name: string, roomId = credentials.roomId) =>
     fs.writeFile(path.join(repoRoot, name), JSON.stringify({ ...credentialPayload, roomId }), {
@@ -174,14 +174,14 @@ it("maps native Buzz reply relations back to portable thread ids", async () => {
   await emitRelay("native-root");
   const followUp = await adapter.sendInbound({
     ...inbound,
-    text: "@o follow-up",
+    text: "@aurotrone follow-up",
     threadId: root.id,
   });
   await emitRelay("native-root", "native-follow-up");
 
   expect(sendMessage).toHaveBeenLastCalledWith({
     mentionSut: true,
-    text: "@o follow-up",
+    text: "@aurotrone follow-up",
     threadId: "native-root",
   });
   expect(messages.addOutboundMessage.mock.lastCall?.[0]).toMatchObject({

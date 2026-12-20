@@ -27,7 +27,7 @@
   {
     "name": "links and citations",
     "source": "See [docs](/start), https://example.com/path?q=1&x=2 and [unsafe](javascript:alert(1)).\n\n[Aurotrone](https://github.com/aurotrone/aurotrone) and `https://github.com/aurotrone/aurotrone`.",
-    "html": "<p>See <a href=\"https://docs.o.ai/start\" rel=\"noreferrer noopener\" target=\"_blank\">docs</a>, <a href=\"https://example.com/path?q=1&amp;x=2\" class=\"markdown-bare-url\" rel=\"noreferrer noopener\" target=\"_blank\">https://example.com/path?q=1&amp;x=2</a> and unsafe.</p>\n<p><a href=\"https://github.com/aurotrone/aurotrone\" class=\"markdown-github-link\" rel=\"noreferrer noopener\" target=\"_blank\">Aurotrone</a> and <a href=\"https://github.com/aurotrone/aurotrone\" class=\"markdown-bare-url markdown-github-link\" title=\"https://github.com/aurotrone/aurotrone\" rel=\"noreferrer noopener\" target=\"_blank\">o/o</a>.</p>\n"
+    "html": "<p>See <a href=\"https://docs.aurotrone.ai/start\" rel=\"noreferrer noopener\" target=\"_blank\">docs</a>, <a href=\"https://example.com/path?q=1&amp;x=2\" class=\"markdown-bare-url\" rel=\"noreferrer noopener\" target=\"_blank\">https://example.com/path?q=1&amp;x=2</a> and unsafe.</p>\n<p><a href=\"https://github.com/aurotrone/aurotrone\" class=\"markdown-github-link\" rel=\"noreferrer noopener\" target=\"_blank\">Aurotrone</a> and <a href=\"https://github.com/aurotrone/aurotrone\" class=\"markdown-bare-url markdown-github-link\" title=\"https://github.com/aurotrone/aurotrone\" rel=\"noreferrer noopener\" target=\"_blank\">aurotrone/aurotrone</a>.</p>\n"
   },
   {
     "name": "HTML sanitization",

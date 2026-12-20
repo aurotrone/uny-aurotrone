@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { evaluateEntryRequirementsForCurrentPlatform } from "../shared/entry-status.js";
 import type { RequirementConfigCheck, Requirements } from "../shared/requirements.js";
 import { CONFIG_DIR } from "../utils.js";
@@ -56,7 +56,7 @@ export type HookStatusReport = {
 export function buildWorkspaceHookStatus(
   workspaceDir: string,
   opts?: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     entries?: HookEntry[];
   },
 ): HookStatusReport {
@@ -71,7 +71,7 @@ export function buildWorkspaceHookStatus(
       const config = opts?.config;
       const hookKey = resolveHookKey(entry.hook.name, entry);
       const hookConfig = resolveHookConfig(config, hookKey);
-      const managedByPlugin = entry.hook.source === "o-plugin";
+      const managedByPlugin = entry.hook.source === "aurotrone-plugin";
       const enableState = resolveHookEnableState({ entry, hookConfig });
       const always = entry.metadata?.always === true;
       const events = entry.metadata?.events ?? [];

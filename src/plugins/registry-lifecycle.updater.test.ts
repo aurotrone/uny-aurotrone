@@ -3,7 +3,7 @@ import { createEmptyPluginRegistry } from "./registry-empty.js";
 import type { PluginRecord, PluginRegistry } from "./registry-types.js";
 import { createPluginRecord } from "./status.test-helpers.js";
 
-const key = Symbol.for("o.pluginRegistryLifecycle");
+const key = Symbol.for("aurotrone.pluginRegistryLifecycle");
 const initial = Object.getOwnPropertyDescriptor(globalThis, key);
 afterEach(() => {
   if (initial) {

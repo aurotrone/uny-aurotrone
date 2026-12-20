@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { join } from "node:path";
 import type { SandboxWorkspaceInfo } from "../agents/sandbox/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withTempHome as withTempHomeBase } from "../plugin-sdk/test-env.js";
 import type { RuntimeMsgContext as MsgContext, TemplateContext } from "./templating.js";
 
@@ -27,7 +27,7 @@ export function createSandboxMediaContexts(mediaPath: string): {
   return { ctx, sessionCtx: { ...ctx } };
 }
 
-export function createSandboxMediaStageConfig(home: string): OConfig {
+export function createSandboxMediaStageConfig(home: string): AurotroneConfig {
   return {
     agents: {
       defaults: {
@@ -41,7 +41,7 @@ export function createSandboxMediaStageConfig(home: string): OConfig {
     },
     channels: { whatsapp: { allowFrom: ["*"] } },
     session: { store: join(home, "sessions.json") },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 export async function createSandboxWorkspacePreparation(workspace?: SandboxWorkspaceInfo | null) {

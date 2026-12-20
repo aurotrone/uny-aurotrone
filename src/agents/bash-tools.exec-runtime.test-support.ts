@@ -268,7 +268,7 @@ export function registerGatewayApprovalEventCases({
   it("keeps webchat diagnostics approvals as direct pasteable followups", async () => {
     prepareDiagnosticsExport(
       JSON.stringify({
-        path: "/tmp/o-diagnostics.zip",
+        path: "/tmp/aurotrone-diagnostics.zip",
         bytes: 1234,
         manifest: {
           privacy: {
@@ -297,7 +297,7 @@ export function registerGatewayApprovalEventCases({
     expect(readFollowupTarget()).toMatchObject({ direct: true });
     const followupText = requireSentFollowupText();
     expect(followupText).toContain("Diagnostics export created.");
-    expect(followupText).toContain("Path: /tmp/o-diagnostics.zip");
+    expect(followupText).toContain("Path: /tmp/aurotrone-diagnostics.zip");
     expect(followupText).toContain("Size: 1234 bytes");
     expect(followupText).toContain("Privacy:\n- payload-free: yes\n- raw logs included: no");
     expect(followupText).toContain("- Logs keep operational summaries.");

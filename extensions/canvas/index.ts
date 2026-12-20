@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { definePluginEntry, type AnyAgentTool } from "o/plugin-sdk/plugin-entry";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { definePluginEntry, type AnyAgentTool } from "aurotrone/plugin-sdk/plugin-entry";
 import { canvasConfigSchema, isCanvasHostEnabled } from "./src/config.js";
 import { CANVAS_PRESENT_COMMAND, isEligibleCanvasNode } from "./src/node-eligibility.js";
 import { canvasToolDefinition } from "./src/tool-schema.js";
@@ -31,7 +31,7 @@ export default definePluginEntry({
       type CanvasRuntimeNode = Awaited<ReturnType<typeof nodesRuntime.list>>["nodes"][number];
       async function selectCanvasNode(): Promise<CanvasRuntimeNode | null> {
         const { selectDefaultNodeFromList } =
-          await import("o/plugin-sdk/agent-harness-runtime");
+          await import("aurotrone/plugin-sdk/agent-harness-runtime");
         const { nodes } = await nodesRuntime.list({ connected: true });
         return selectDefaultNodeFromList(nodes.filter(isEligibleCanvasNode), {
           capability: "canvas",

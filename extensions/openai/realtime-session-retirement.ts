@@ -1,6 +1,6 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { PluginLogger } from "o/plugin-sdk/plugin-entry";
-import type { RealtimeVoiceCloseDisposition } from "o/plugin-sdk/realtime-voice";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { PluginLogger } from "aurotrone/plugin-sdk/plugin-entry";
+import type { RealtimeVoiceCloseDisposition } from "aurotrone/plugin-sdk/realtime-voice";
 import type { RawData } from "ws";
 import type { OpenAIQuicksilverSocket } from "./realtime-quicksilver-socket.shared.js";
 

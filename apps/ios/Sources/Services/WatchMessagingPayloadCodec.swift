@@ -1,9 +1,9 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 enum WatchMessagingInboundEvent: Sendable {
-    case chatDeliveryCommand(OWatchChatDeliveryCommand)
-    case chatDeliveryReceiptAck(OWatchChatDeliveryReceiptAck)
+    case chatDeliveryCommand(AurotroneWatchChatDeliveryCommand)
+    case chatDeliveryReceiptAck(AurotroneWatchChatDeliveryReceiptAck)
     case legacyChat
     case execApprovalResolve(WatchExecApprovalResolveEvent)
     case execApprovalSnapshotRequest(WatchExecApprovalSnapshotRequestEvent)
@@ -13,8 +13,8 @@ enum WatchMessagingInboundEvent: Sendable {
 
 enum WatchMessagingPayloadCodec {
     private static let durableSnapshotTypes = [
-        OWatchPayloadType.appSnapshot.rawValue,
-        OWatchPayloadType.execApprovalSnapshot.rawValue,
+        AurotroneWatchPayloadType.appSnapshot.rawValue,
+        AurotroneWatchPayloadType.execApprovalSnapshot.rawValue,
     ]
 
     static func nowMs() -> Int64 {
@@ -23,23 +23,23 @@ enum WatchMessagingPayloadCodec {
 
     static func encodeNotificationPayload(
         id: String,
-        params: OWatchNotifyParams,
+        params: AurotroneWatchNotifyParams,
         gatewayStableID: String?,
-        chatDeliveryContext: OWatchChatDeliveryContext? = nil) -> [String: Any]
+        chatDeliveryContext: AurotroneWatchChatDeliveryContext? = nil) -> [String: Any]
     {
         var payload: [String: Any] = [
-            "type": OWatchPayloadType.notify.rawValue,
+            "type": AurotroneWatchPayloadType.notify.rawValue,
             "id": id,
             "title": params.title,
             "body": params.body,
-            "priority": params.priority?.rawValue ?? ONotificationPriority.active.rawValue,
+            "priority": params.priority?.rawValue ?? AurotroneNotificationPriority.active.rawValue,
             "sentAtMs": self.nowMs(),
         ]
         payload["promptId"] = params.promptId?.trimmedNonEmpty
         payload["sessionKey"] = params.sessionKey?.trimmedNonEmpty
         payload["gatewayStableID"] = GatewayStableIdentifier.exact(gatewayStableID)
         if let chatDeliveryContext,
-           let context = try? OWatchChatDeliveryCodec.encode(chatDeliveryContext)
+           let context = try? AurotroneWatchChatDeliveryCodec.encode(chatDeliveryContext)
         {
             payload["sessionKey"] = chatDeliveryContext.sessionKey
             payload["gatewayStableID"] = chatDeliveryContext.gatewayStableID
@@ -64,13 +64,13 @@ enum WatchMessagingPayloadCodec {
 
     static func encodeDirectNodeSetupPayload(setupCode: String) -> [String: Any] {
         [
-            "type": OWatchPayloadType.directNodeSetup.rawValue,
+            "type": AurotroneWatchPayloadType.directNodeSetup.rawValue,
             "setupCode": setupCode,
             "sentAtMs": self.nowMs(),
         ]
     }
 
-    static func encodeExecApprovalItem(_ item: OWatchExecApprovalItem) -> [String: Any] {
+    static func encodeExecApprovalItem(_ item: AurotroneWatchExecApprovalItem) -> [String: Any] {
         var payload: [String: Any] = [
             "id": item.id,
             "commandText": item.commandText,
@@ -88,10 +88,10 @@ enum WatchMessagingPayloadCodec {
     }
 
     static func encodeExecApprovalPromptPayload(
-        _ message: OWatchExecApprovalPromptMessage) -> [String: Any]
+        _ message: AurotroneWatchExecApprovalPromptMessage) -> [String: Any]
     {
         var payload: [String: Any] = [
-            "type": OWatchPayloadType.execApprovalPrompt.rawValue,
+            "type": AurotroneWatchPayloadType.execApprovalPrompt.rawValue,
             "approval": self.encodeExecApprovalItem(message.approval),
         ]
         payload["sentAtMs"] = message.sentAtMs
@@ -100,10 +100,10 @@ enum WatchMessagingPayloadCodec {
     }
 
     static func encodeExecApprovalResolvedPayload(
-        _ message: OWatchExecApprovalResolvedMessage) -> [String: Any]
+        _ message: AurotroneWatchExecApprovalResolvedMessage) -> [String: Any]
     {
         var payload: [String: Any] = [
-            "type": OWatchPayloadType.execApprovalResolved.rawValue,
+            "type": AurotroneWatchPayloadType.execApprovalResolved.rawValue,
             "approvalId": message.approvalId,
         ]
         payload["gatewayStableID"] = GatewayStableIdentifier.exact(message.gatewayStableID)
@@ -116,10 +116,10 @@ enum WatchMessagingPayloadCodec {
     }
 
     static func encodeExecApprovalExpiredPayload(
-        _ message: OWatchExecApprovalExpiredMessage) -> [String: Any]
+        _ message: AurotroneWatchExecApprovalExpiredMessage) -> [String: Any]
     {
         var payload: [String: Any] = [
-            "type": OWatchPayloadType.execApprovalExpired.rawValue,
+            "type": AurotroneWatchPayloadType.execApprovalExpired.rawValue,
             "approvalId": message.approvalId,
             "reason": message.reason.rawValue,
         ]
@@ -129,10 +129,10 @@ enum WatchMessagingPayloadCodec {
     }
 
     static func encodeExecApprovalSnapshotPayload(
-        _ message: OWatchExecApprovalSnapshotMessage) -> [String: Any]
+        _ message: AurotroneWatchExecApprovalSnapshotMessage) -> [String: Any]
     {
         var payload: [String: Any] = [
-            "type": OWatchPayloadType.execApprovalSnapshot.rawValue,
+            "type": AurotroneWatchPayloadType.execApprovalSnapshot.rawValue,
             "approvals": message.approvals.map(self.encodeExecApprovalItem),
         ]
         payload["gatewayStableID"] = GatewayStableIdentifier.exact(message.gatewayStableID)
@@ -144,10 +144,10 @@ enum WatchMessagingPayloadCodec {
     }
 
     static func encodeAppSnapshotPayload(
-        _ message: OWatchAppSnapshotMessage) -> [String: Any]
+        _ message: AurotroneWatchAppSnapshotMessage) -> [String: Any]
     {
         var payload: [String: Any] = [
-            "type": OWatchPayloadType.appSnapshot.rawValue,
+            "type": AurotroneWatchPayloadType.appSnapshot.rawValue,
             "gatewayStatus": self.encodeAppStatus(message.gatewayStatus),
             "gatewayStatusText": message.gatewayStatusText,
             "gatewayConnected": message.gatewayConnected,
@@ -177,14 +177,14 @@ enum WatchMessagingPayloadCodec {
         payload["chatStatusText"] = message.chatStatusText?.trimmedNonEmpty
         payload["snapshotId"] = message.snapshotId?.trimmedNonEmpty
         if let context = message.chatDeliveryContext,
-           let encoded = try? OWatchChatDeliveryCodec.encode(context)
+           let encoded = try? AurotroneWatchChatDeliveryCodec.encode(context)
         {
             payload["chatDeliveryContext"] = encoded
         }
         return payload
     }
 
-    private static func encodeAppStatus(_ status: OWatchAppStatus) -> [String: Any] {
+    private static func encodeAppStatus(_ status: AurotroneWatchAppStatus) -> [String: Any] {
         var payload: [String: Any] = ["code": status.code.rawValue]
         payload["localizationKey"] = ExactOpaqueIdentifier.exact(status.localizationKey)
         if !status.arguments.isEmpty {
@@ -224,16 +224,16 @@ enum WatchMessagingPayloadCodec {
         transport: String) throws -> WatchMessagingInboundEvent?
     {
         switch payload["type"] as? String {
-        case OWatchPayloadType.chatDeliveryCommand.rawValue:
-            return try .chatDeliveryCommand(OWatchChatDeliveryCodec.decodeCommandStructure(payload))
-        case OWatchPayloadType.chatDeliveryReceiptAck.rawValue:
-            return try .chatDeliveryReceiptAck(OWatchChatDeliveryCodec.decodeReceiptAck(payload))
-        case OWatchPayloadType.reply.rawValue:
+        case AurotroneWatchPayloadType.chatDeliveryCommand.rawValue:
+            return try .chatDeliveryCommand(AurotroneWatchChatDeliveryCodec.decodeCommandStructure(payload))
+        case AurotroneWatchPayloadType.chatDeliveryReceiptAck.rawValue:
+            return try .chatDeliveryReceiptAck(AurotroneWatchChatDeliveryCodec.decodeReceiptAck(payload))
+        case AurotroneWatchPayloadType.reply.rawValue:
             return .legacyChat
-        case OWatchPayloadType.execApprovalResolve.rawValue:
+        case AurotroneWatchPayloadType.execApprovalResolve.rawValue:
             guard let approvalId = ExecApprovalIdentifier.exact(payload["approvalId"] as? String),
                   let rawDecision = (payload["decision"] as? String)?.trimmedNonEmpty,
-                  let decision = OWatchExecApprovalDecision(rawValue: rawDecision)
+                  let decision = AurotroneWatchExecApprovalDecision(rawValue: rawDecision)
             else {
                 return nil
             }
@@ -247,7 +247,7 @@ enum WatchMessagingPayloadCodec {
                 decision: decision,
                 sentAtMs: sentAtMs,
                 transport: transport))
-        case OWatchPayloadType.execApprovalSnapshotRequest.rawValue:
+        case AurotroneWatchPayloadType.execApprovalSnapshotRequest.rawValue:
             // Version-skew compat: shipped Watch binaries request snapshots without requestId or
             // heldApprovals. A missing key decodes as the shipped shape (present-but-malformed
             // still rejects); remove once the minimum paired Watch app version sends heldApprovals.
@@ -288,19 +288,19 @@ enum WatchMessagingPayloadCodec {
                 heldApprovals: heldApprovals,
                 sentAtMs: sentAtMs,
                 transport: transport))
-        case OWatchPayloadType.appSnapshotRequest.rawValue:
+        case AurotroneWatchPayloadType.appSnapshotRequest.rawValue:
             let requestId = (payload["requestId"] as? String)?.trimmedNonEmpty ?? UUID().uuidString
             let sentAtMs = (payload["sentAtMs"] as? NSNumber)?.int64Value
             return .appSnapshotRequest(WatchAppSnapshotRequestEvent(
                 requestId: requestId,
                 sentAtMs: sentAtMs,
                 transport: transport))
-        case OWatchPayloadType.appCommand.rawValue:
-            if (payload["command"] as? String)?.trimmedNonEmpty == OWatchAppCommand.sendChat.rawValue {
+        case AurotroneWatchPayloadType.appCommand.rawValue:
+            if (payload["command"] as? String)?.trimmedNonEmpty == AurotroneWatchAppCommand.sendChat.rawValue {
                 return .legacyChat
             }
             guard let rawCommand = (payload["command"] as? String)?.trimmedNonEmpty,
-                  let command = OWatchAppCommand(rawValue: rawCommand)
+                  let command = AurotroneWatchAppCommand(rawValue: rawCommand)
             else {
                 return nil
             }

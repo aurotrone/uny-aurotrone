@@ -1,5 +1,5 @@
-import type { ChannelDirectoryAdapter } from "o/plugin-sdk/channel-contract";
-import { listDirectoryEntriesFromSources } from "o/plugin-sdk/directory-runtime";
+import type { ChannelDirectoryAdapter } from "aurotrone/plugin-sdk/channel-contract";
+import { listDirectoryEntriesFromSources } from "aurotrone/plugin-sdk/directory-runtime";
 import { resolveMSTeamsRuntimeAccount, resolveMSTeamsAccountConfig } from "./src/accounts.js";
 import { normalizeMSTeamsMessagingTarget } from "./src/resolve-allowlist.js";
 

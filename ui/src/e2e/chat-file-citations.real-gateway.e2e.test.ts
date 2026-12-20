@@ -3,7 +3,7 @@ import path from "node:path";
 import { text as readText } from "node:stream/consumers";
 import { expect, it } from "vitest";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
 import { listenChatProvider, startChatGatewayServer } from "./chat-gateway-server.test-support.ts";
@@ -17,7 +17,7 @@ import {
 const prompt = "Add the stack entry, check the ops notes, and send me the export.";
 const closing = "Here is the export you asked for:";
 const fixtureKey = "synthetic-file-citation-key";
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 let reply = "";
 
 const suite = createControlUiE2eSuite({

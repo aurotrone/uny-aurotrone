@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import manifest from "../o.plugin.json" with { type: "json" };
+import manifest from "../aurotrone.plugin.json" with { type: "json" };
 import { parseMcpRelayConfig } from "./config.js";
 
 describe("MCP relay configuration", () => {
   it("defaults to the public HTTPS relay and preserves the selected agent", () => {
-    expect(parseMcpRelayConfig(undefined)).toEqual({ relayUrl: "https://mcp.o.ai" });
+    expect(parseMcpRelayConfig(undefined)).toEqual({ relayUrl: "https://mcp.aurotrone.ai" });
     expect(
       parseMcpRelayConfig({ relayUrl: "https://relay.example:8443/", agentId: "work" }),
     ).toEqual({

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { compareOVersions } from "../../config/version.js";
+import { compareAurotroneVersions } from "../../config/version.js";
 import { parseMinHostVersionRequirement } from "../../plugins/min-host-version.js";
 
 type PackageManifest = {
@@ -61,13 +61,13 @@ export function describePackageManifestContract(params: PackageManifestContractP
 
         expect(
           requirement,
-          `${packagePath} should declare o.install.minHostVersion`,
+          `${packagePath} should declare aurotrone.install.minHostVersion`,
         ).not.toBeNull();
         if (!requirement) {
           return;
         }
 
-        const comparison = compareOVersions(
+        const comparison = compareAurotroneVersions(
           requirement.minimumLabel,
           minHostVersionBaseline,
         );

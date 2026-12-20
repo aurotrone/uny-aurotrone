@@ -28,7 +28,7 @@ export async function openAgentFallbackChain(editor: Locator) {
   if ((await edit.getAttribute("aria-expanded")) === "false") {
     await edit.click();
   }
-  return row.locator("o-multi-select");
+  return row.locator("aurotrone-multi-select");
 }
 
 export function requestRaw(request: MockGatewayRequest): Record<string, unknown> {

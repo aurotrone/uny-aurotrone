@@ -1,8 +1,8 @@
 import { isDeepStrictEqual } from "node:util";
-import type { ChannelPlugin } from "o/plugin-sdk/channel-core";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { createRuntimeConfigReader } from "o/plugin-sdk/runtime-config-snapshot";
-import { getSessionBindingService } from "o/plugin-sdk/session-binding-runtime";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { getSessionBindingService } from "aurotrone/plugin-sdk/session-binding-runtime";
 import { listTelegramAccountIds, mergeTelegramAccountConfig } from "./accounts.js";
 import { markdownCodeFence } from "./markdown-fence.js";
 import { loadTelegramSendModule } from "./send-runtime.js";

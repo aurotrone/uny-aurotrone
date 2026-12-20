@@ -20,7 +20,7 @@ import {
   setUserProfileRole,
 } from "../../../src/state/user-profile-writes.worker.ts";
 import { ensureProfileForEmail } from "../../../src/state/user-profiles.ts";
-import { createOTestState } from "../../../src/test-utils/o-test-state.ts";
+import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -41,7 +41,7 @@ const source =
 suite.define(() => {
   it("renders linked people and bot fallbacks through a real Gateway without rewriting code", async () => {
     const port = await getFreePort();
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "slack-inline-identity",
       env: {
         ...deviceGatewayEnv,
@@ -102,7 +102,7 @@ suite.define(() => {
             role: "user",
             content: [{ type: "text", text: source }],
             timestamp: Date.now(),
-            __o: {
+            __aurotrone: {
               senderIdentity: { type: "profile", id: sender.id },
               senderName: "Patrick Erichsen",
               requesterOrigin: {
@@ -133,7 +133,7 @@ suite.define(() => {
         const historyClient = await connectGatewayClient({
           url: gatewayUrl.href,
           origin: new URL(suite.server.baseUrl).origin,
-          clientName: "o-control-ui",
+          clientName: "aurotrone-control-ui",
           mode: "ui",
           scopes: ["operator.read"],
         });
@@ -149,7 +149,7 @@ suite.define(() => {
             url.hash = new URLSearchParams({ gatewayUrl: gatewayUrl.href }).toString();
             await page.goto(url.href);
             await page
-              .locator("o-gateway-url-confirmation")
+              .locator("aurotrone-gateway-url-confirmation")
               .getByRole("button", { name: `Switch to ${gatewayUrl.host}`, exact: true })
               .click();
             await waitForControlUiGatewayReady(page);
@@ -172,7 +172,7 @@ suite.define(() => {
                   role: "user",
                   content: [{ type: "text", text: "Live: " + source }],
                   timestamp: Date.now(),
-                  __o: {
+                  __aurotrone: {
                     senderIdentity: { type: "profile", id: sender.id },
                     senderName: "Patrick Erichsen",
                     requesterOrigin: {

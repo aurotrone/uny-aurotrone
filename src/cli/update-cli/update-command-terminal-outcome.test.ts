@@ -24,7 +24,7 @@ import { readRestartSentinel, readRestartSentinelReadOnly } from "../../infra/re
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import * as snapshot from "../../infra/sqlite-snapshot-source.js";
-import * as temporaryRoot from "../../infra/tmp-o-dir.js";
+import * as temporaryRoot from "../../infra/tmp-aurotrone-dir.js";
 import { readUpdateStateSchemaVersions } from "../../infra/update-candidate-state.js";
 import { createManagedHandoffLeaseStore } from "../../infra/update-managed-service-handoff-lease.js";
 import {
@@ -37,7 +37,7 @@ import type { UpdateRunResult } from "../../infra/update-runner-types.js";
 import type { UpdateStepResult } from "../../infra/update-step-result.js";
 import { defaultRuntime } from "../../runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { VERSION } from "../../version.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import { readUpdateConfigSnapshot } from "./update-command-config-snapshot.js";
@@ -96,7 +96,7 @@ beforeEach(async () => {
   base = await fs.realpath(dirs.make("update-terminal-outcome-"));
   temporary = path.join(base, "private-tmp");
   await fs.mkdir(temporary, { mode: 0o700 });
-  vi.spyOn(temporaryRoot, "resolvePreferredOTmpDir").mockReturnValue(temporary);
+  vi.spyOn(temporaryRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(temporary);
   vi.stubEnv("AUROTRONE_STATE_DIR", path.join(base, "state"));
   vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(base, "state", "aurotrone.json"));
   vi.stubEnv("AUROTRONE_UPDATE_RUN_HANDOFF", "");
@@ -117,7 +117,7 @@ beforeEach(async () => {
 afterEach(() => {
   vi.useRealTimers();
   __setFsSafeTestHooksForTest(undefined);
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
@@ -271,7 +271,7 @@ async function scenario(
   vi.spyOn(syncFs, "lstatSync").mockImplementation((...args) => {
     if (
       stateReadUnavailable &&
-      String(args[0]) === path.join(base, "state", "state", "o.sqlite")
+      String(args[0]) === path.join(base, "state", "state", "aurotrone.sqlite")
     ) {
       injected = true;
       throw Object.assign(new Error("fixture update reporting identity read failed"), {
@@ -364,7 +364,7 @@ async function scenario(
           const verification = verificationFixture("2.0.0");
           recordUpdateRunVerification(run.runId, verification, { env: run.env });
           result.verification = verification;
-          closeOStateDatabaseForTest();
+          closeAurotroneStateDatabaseForTest();
           stateReadUnavailable = true;
           return "ok";
         });
@@ -425,7 +425,7 @@ async function scenario(
       }
     }).then(() => {
       if (completedByGateway) {
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
         reportSnapshotFailure = vi
           .spyOn(snapshot, "prepareSqliteReadOnlyLocationSync")
           .mockImplementation(() => {
@@ -637,7 +637,7 @@ describe("composed cleanup and terminal outcome", () => {
     expect(value.launcher).toBe("candidate launcher\n");
     const globalRoot = path.dirname(value.expectedRetained);
     const shimBackup = (await fs.readdir(globalRoot)).find((name) =>
-      name.startsWith(".o.shim-backup-"),
+      name.startsWith(".aurotrone.shim-backup-"),
     );
     expect(shimBackup).toBeDefined();
     expect(value.jsonOutput).toEqual([

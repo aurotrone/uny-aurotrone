@@ -3,14 +3,14 @@ import {
   createSqliteWorkerOperationAdmission,
   type SqliteWorkerOperationAdmission,
 } from "../infra/sqlite-worker-operation-admission.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import { getMentionStoreHeadAdmission, type MentionStoreSnapshot } from "./mention-inbox-store.js";
 import type { MentionMutation, MentionMutationResult } from "./mention-inbox.worker-contract.js";
 
 export async function readMentionSnapshot(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   revision: number,
 ): Promise<MentionStoreSnapshot | undefined> {
   context.admission.assertCurrent();
@@ -20,7 +20,7 @@ export async function readMentionSnapshot(
   ) {
     return undefined;
   }
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "mentions.snapshot", input: revision },
     { context, current: true },
@@ -33,14 +33,14 @@ export async function readMentionSnapshot(
 }
 
 export async function commitMentionChanges(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   input: MentionMutation,
   assertCurrent: () => void,
 ): Promise<MentionMutationResult> {
   const captured = structuredClone(input);
   let admission: SqliteWorkerOperationAdmission | undefined;
   try {
-    return await runOStateWorkerOperation(
+    return await runAurotroneStateWorkerOperation(
       context,
       (scope) => scope.execute({ type: "mentions.mutate", input: captured }),
       {

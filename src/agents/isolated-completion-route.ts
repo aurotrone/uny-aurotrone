@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveAgentDir, resolveAgentWorkspaceDir, resolveDefaultAgentId } from "./agent-scope.js";
 import type { AuthProfileStore } from "./auth-profiles/types.js";
 import { resolveCliRuntimeCanonicalProvider } from "./cli-backends.js";
@@ -28,7 +28,7 @@ import type {
 
 export function resolveIsolatedCompletionProvider(params: {
   provider: string;
-  config: OConfig;
+  config: AurotroneConfig;
   agentHarnessRuntimeOverride?: string;
 }): { provider: string; runtimeOverride?: string } {
   const canonicalProvider = resolveCliRuntimeCanonicalProvider({
@@ -45,7 +45,7 @@ export function resolveIsolatedCompletionProvider(params: {
 }
 
 export async function resolveIsolatedCompletionRoute(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   provider: string;
   model: string;
   authProfileId?: string;
@@ -166,7 +166,7 @@ export function resolveIsolatedCompletionAuthorizationOwner(
 }
 
 export async function resolveIsolatedCompletionRuntime(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   provider: string;
   model: string;
   authProfileId?: string;

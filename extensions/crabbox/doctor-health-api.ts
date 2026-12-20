@@ -1,6 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolveORoot } from "./src/crabbox-worker-profile.js";
+import { resolveAurotroneRoot } from "./src/crabbox-worker-profile.js";
 import {
   CRABBOX_CLOUD_WORKER_PROFILE_CHECK_ID,
   type CrabboxDoctorRegistrationHost,
@@ -12,10 +12,10 @@ const CRABBOX_PLUGIN_ROOT = path.dirname(fileURLToPath(import.meta.url));
 export { CRABBOX_CLOUD_WORKER_PROFILE_CHECK_ID };
 
 export function registerWorkerProviderDoctorChecks(
-  host: Omit<CrabboxDoctorRegistrationHost, "oRoot">,
+  host: Omit<CrabboxDoctorRegistrationHost, "aurotroneRoot">,
 ): void {
   registerChecks({
     ...host,
-    oRoot: resolveORoot(CRABBOX_PLUGIN_ROOT),
+    aurotroneRoot: resolveAurotroneRoot(CRABBOX_PLUGIN_ROOT),
   });
 }

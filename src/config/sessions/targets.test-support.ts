@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expect } from "vitest";
-import type { OConfig } from "../config.js";
+import type { AurotroneConfig } from "../config.js";
 import { replaceSessionEntry } from "./session-accessor.js";
 import { resolveAllAgentSessionStoreTargetsSync } from "./targets.js";
 
-export const EXPLICIT_MAIN_CONFIG: OConfig = {
+export const EXPLICIT_MAIN_CONFIG: AurotroneConfig = {
   agents: { entries: { main: {} } },
 };
 
@@ -31,7 +31,7 @@ export async function createAgentSessionStores(
   return storePaths;
 }
 
-export function createCustomRootCfg(customRoot: string, defaultAgentId = "ops"): OConfig {
+export function createCustomRootCfg(customRoot: string, defaultAgentId = "ops"): AurotroneConfig {
   return {
     session: { store: path.join(customRoot, "agents", "{agentId}", "sessions", "sessions.json") },
     agents: { entries: { [defaultAgentId]: {} } },

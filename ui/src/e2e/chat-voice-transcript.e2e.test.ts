@@ -5,7 +5,7 @@ import { createControlUiE2eContextOptions } from "./control-ui-e2e-suite.test-su
 const suite = createChatFlowE2eSuite();
 const timestamp = Date.UTC(2026, 9, 14, 12);
 function message(role: "user" | "assistant", text: string, id: string, extra: object = {}) {
-  return { role, content: [{ type: "text", text }], timestamp, __o: { id }, ...extra };
+  return { role, content: [{ type: "text", text }], timestamp, __aurotrone: { id }, ...extra };
 }
 const backend = "It exited with code 0 and output voice-text-parity-ok.";
 const speech = "It exited with code zero and output voice-text-parity-ok.";
@@ -22,11 +22,11 @@ const history = [
   message("user", "Now run the same check through Talk.", "voice-request"),
   message("assistant", backend, "backend-answer", {
     stopReason: "stop",
-    __o: { id: "backend-answer", runId: "consult" },
+    __aurotrone: { id: "backend-answer", runId: "consult" },
   }),
   message("assistant", speech, "voice-answer", {
     ...spoken,
-    __o: { id: "voice-answer", voiceTranscript: "provider-owned" },
+    __aurotrone: { id: "voice-answer", voiceTranscript: "provider-owned" },
   }),
 ];
 
@@ -63,7 +63,7 @@ suite.define(() => {
         const casualText = "Happy to help with your next question.";
         const casualMessage = message("assistant", casualText, "casual", {
           ...spoken,
-          __o: { id: "casual", seq: 6, voiceTranscript: "provider-owned" },
+          __aurotrone: { id: "casual", seq: 6, voiceTranscript: "provider-owned" },
         });
         const publish = async (messages: typeof history, messageId: string, messageSeq: number) => {
           await gateway.setHistoryMessages(messages);

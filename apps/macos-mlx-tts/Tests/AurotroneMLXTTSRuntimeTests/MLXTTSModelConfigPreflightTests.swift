@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import OMLXTTSRuntime
+@testable import AurotroneMLXTTSRuntime
 
 @MainActor
 final class MLXTTSModelConfigPreflightTests: XCTestCase {

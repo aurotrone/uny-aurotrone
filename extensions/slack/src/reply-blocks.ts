@@ -2,17 +2,17 @@ import {
   normalizeMessagePresentation,
   renderMessagePresentationFallbackText,
   type MessagePresentation,
-} from "o/plugin-sdk/interactive-runtime";
+} from "aurotrone/plugin-sdk/interactive-runtime";
 import {
   resolveAskUserQuestionOptionIndices,
   resolveSendableOutboundReplyParts,
   type AskUserQuestionOptionIndices,
   type ReplyPayload,
-} from "o/plugin-sdk/reply-payload";
+} from "aurotrone/plugin-sdk/reply-payload";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   resolveSlackAuthoredTextPlacement,
   type SlackAuthoredTextPlacement,
@@ -470,9 +470,9 @@ function readGeneratedSlackControlRowKey(block: SlackBlock): string | undefined 
   if (record.type !== "actions" || typeof record.block_id !== "string") {
     return undefined;
   }
-  const expectedElementType = /^o_reply_buttons_[1-9]\d*$/.test(record.block_id)
+  const expectedElementType = /^aurotrone_reply_buttons_[1-9]\d*$/.test(record.block_id)
     ? "button"
-    : /^o_reply_select_[1-9]\d*$/.test(record.block_id)
+    : /^aurotrone_reply_select_[1-9]\d*$/.test(record.block_id)
       ? "static_select"
       : undefined;
   if (!expectedElementType || !Array.isArray(record.elements) || record.elements.length === 0) {

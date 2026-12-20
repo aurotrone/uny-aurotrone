@@ -3,7 +3,7 @@ import type {
   ControlUiHost,
   ControlUiSessionListResult,
   ControlUiSessionListSubscription,
-} from "o/plugin-sdk/control-ui";
+} from "aurotrone/plugin-sdk/control-ui";
 import type { GatewaySessionRow } from "../../api/types.ts";
 import { workboardHost } from "../../host.ts";
 import { formatUiError } from "../format-error.ts";

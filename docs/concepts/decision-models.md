@@ -471,7 +471,7 @@ with normal provider catalog and auth ownership. V1 remains supported through
 lossless codecs; native V2 features require a V2 caller and provider.
 
 A V1 provider plugin implements `DecisionProviderV1` from
-`o/plugin-sdk/decisions` and registers it with
+`aurotrone/plugin-sdk/decisions` and registers it with
 `api.registerDecisionProvider(provider)`. Its `id` and `contractVersion: 1`
 identify the contract; `evaluate(batch, context)` returns validated typed answers
 or a supported unavailable reason. The context includes the selected model,
@@ -509,7 +509,7 @@ or [TypeSafe AI](/plugins/typesafe) setup pages.
 ## Contract ownership
 
 The Decision SDK separates supplied evidence and typed answers from execution.
-Plugins continue to import `o/plugin-sdk/decisions`; V1 and V2 provider
+Plugins continue to import `aurotrone/plugin-sdk/decisions`; V1 and V2 provider
 interfaces and evaluation calls keep their existing shapes.
 
 | Responsibility                                                     | Owner                                            |
@@ -523,7 +523,7 @@ interfaces and evaluation calls keep their existing shapes.
 Result validation accepts answer semantics without requiring a catalog route:
 
 ```ts
-import { validateDecisionResultV2 } from "o/plugin-sdk/decisions";
+import { validateDecisionResultV2 } from "aurotrone/plugin-sdk/decisions";
 
 const valid = validateDecisionResultV2(batch, response, { confidence: "none" });
 ```

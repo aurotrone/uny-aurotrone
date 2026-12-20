@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use tauri::Url;
 
-const GATEWAY_SERVICE_TYPE: &str = "_o-gw._tcp.local.";
+const GATEWAY_SERVICE_TYPE: &str = "_aurotrone-gw._tcp.local.";
 
 type GatewayMap = Arc<Mutex<BTreeMap<String, DiscoveredGateway>>>;
 
@@ -127,7 +127,7 @@ impl GatewayDiscovery {
         // A dead receiver makes the next snapshot rebuild discovery. The generation
         // prevents an old receiver from clearing a newer runtime's snapshot on exit.
         let thread = thread::Builder::new()
-            .name("o-gateway-discovery".to_string())
+            .name("aurotrone-gateway-discovery".to_string())
             .spawn(move || {
                 while let Ok(event) = events.recv() {
                     if !apply_event(&gateways, event) {
@@ -763,7 +763,7 @@ mod tests {
     #[test]
     fn decodes_and_prettifies_fallback_name() {
         assert_eq!(
-            service_instance_name("Peter\\032Studio\\032(Aurotrone)._o-gw._tcp.local."),
+            service_instance_name("Peter\\032Studio\\032(Aurotrone)._aurotrone-gw._tcp.local."),
             "Peter Studio"
         );
         assert_eq!(prettify_instance_name("Studio (Aurotrone) (2)"), "Studio");

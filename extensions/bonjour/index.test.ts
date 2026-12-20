@@ -1,4 +1,4 @@
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { afterAll, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -52,7 +52,7 @@ describe("bonjour plugin entry", () => {
       gatewayDirectReachable: true,
       sshPort: 22,
       tailnetDns: "dev.tailnet.ts.net",
-      cliPath: "/usr/local/bin/o",
+      cliPath: "/usr/local/bin/aurotrone",
       minimal: false,
     };
     await expect(

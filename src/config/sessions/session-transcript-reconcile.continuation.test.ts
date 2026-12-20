@@ -3,9 +3,9 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../io.js";
 import { resolveSessionStorePathCore } from "./paths.js";
 import { closeSessionTranscriptReconcileWorkerPool } from "./session-transcript-reconcile-pool.js";
@@ -85,7 +85,7 @@ it.each([
       );
     }
     await waitForSessionTranscriptIndexReconcile(options);
-    const database = openOAgentDatabase(options);
+    const database = openAurotroneAgentDatabase(options);
     const dirty = (sessionId: string) => fixtures.markRebuild(database.db, sessionId);
     dirty("first");
     const worklists: string[][] = [];
@@ -128,7 +128,7 @@ it.each([
               sweepDispatches++;
               if (continuation === "retires-between-batches" && sweepDispatches === 2) {
                 closing = runInDetachedAsyncContext(() =>
-                  closeOAgentDatabasesAsync(stateDir),
+                  closeAurotroneAgentDatabasesAsync(stateDir),
                 );
               }
             }
@@ -175,7 +175,7 @@ it.each([
                 closing = runInDetachedAsyncContext(
                   closesPool
                     ? closeSessionTranscriptReconcileWorkerPool
-                    : () => closeOAgentDatabasesAsync(stateDir),
+                    : () => closeAurotroneAgentDatabasesAsync(stateDir),
                 );
               }
             }
@@ -227,7 +227,7 @@ it.each([
       if (continuation === "redirtied") {
         expect(dirtiedAgain).toBe(true);
       }
-      const verified = openOAgentDatabase(options);
+      const verified = openAurotroneAgentDatabase(options);
       fixtures.expectRows(
         verified.db,
         "SELECT session_id, needs_rebuild FROM session_transcript_index_state ORDER BY session_id",

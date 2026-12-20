@@ -84,4 +84,4 @@ Verify the reply and effective provider/model; a fallback route does not prove t
 
 State the provider added, the SecretRef path written (never the value), the test result with model id and latency, and whether the default model changed. If the test failed, report the exact error and the next command to try.
 
-Further reference: https://docs.aurotrone.eu.cc/providers/models and https://docs.aurotrone.eu.cc/providers/openai
+Further reference: https://docs.aurotrone.ai/providers/models and https://docs.aurotrone.ai/providers/openai

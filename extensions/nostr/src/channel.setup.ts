@@ -1,11 +1,11 @@
-import { describeAccountSnapshot } from "o/plugin-sdk/account-helpers";
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
+import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
 import {
   buildChannelConfigSchema,
   type ChannelPlugin,
-} from "o/plugin-sdk/channel-plugin-common";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDelegatedSetupWizardProxy } from "o/plugin-sdk/setup-runtime";
+} from "aurotrone/plugin-sdk/channel-plugin-common";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDelegatedSetupWizardProxy } from "aurotrone/plugin-sdk/setup-runtime";
 import { getNostrConfig, resolveNostrAccountBase, type ResolvedNostrAccount } from "./accounts.js";
 import { NostrConfigSchema } from "./config-schema.js";
 import {
@@ -16,12 +16,12 @@ import {
 
 const channel = "nostr" as const;
 
-function resolveDefaultSetupNostrAccountId(cfg: OConfig): string {
+function resolveDefaultSetupNostrAccountId(cfg: AurotroneConfig): string {
   return normalizeAccountId(getNostrConfig(cfg)?.defaultAccount);
 }
 
 function resolveSetupNostrAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): ResolvedNostrAccount {
   const accountId = normalizeAccountId(

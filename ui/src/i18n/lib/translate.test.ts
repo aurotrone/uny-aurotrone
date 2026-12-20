@@ -27,7 +27,7 @@ async function retryPendingLocale() {
 const state = () => ({
   locale: manager.getLocale(),
   requested: manager.getRequestedLocale(),
-  stored: localStorage.getItem("o.i18n.locale"),
+  stored: localStorage.getItem("aurotrone.i18n.locale"),
   loads: loadTranslation.mock.calls.length,
 });
 
@@ -80,7 +80,7 @@ it.each(["loaded", "failed"] as const)(
   "prepares the saved locale before route readiness (%s)",
   async (outcome) => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    localStorage.setItem("o.i18n.locale", "de");
+    localStorage.setItem("aurotrone.i18n.locale", "de");
     const entry = deferred<TranslationMap | null>();
     loadTranslation.mockReturnValueOnce(entry.promise);
     manager = createI18nManagerForTesting(loadTranslation);
@@ -165,7 +165,7 @@ it("deduplicates an in-flight target and permits retry after the shared load set
 
 it.each(["explicit", "system"] as const)("persists the latest %s request", async (mode) => {
   vi.stubGlobal("navigator", { language: "de-DE" });
-  localStorage.setItem("o.i18n.locale", "es");
+  localStorage.setItem("aurotrone.i18n.locale", "es");
   const localeLoad = deferred<TranslationMap | null>();
   loadTranslation.mockReturnValueOnce(localeLoad.promise);
   const select = () => manager.setLocale("de");
@@ -180,7 +180,7 @@ it.each(["explicit", "system"] as const)("persists the latest %s request", async
 it.each(["explicit", "system"] as const)("keeps %s recovery preference", async (mode) => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.stubGlobal("navigator", { language: "de-DE" });
-  localStorage.setItem("o.i18n.locale", "es");
+  localStorage.setItem("aurotrone.i18n.locale", "es");
   const onUnrecoverableLocaleLoad = vi.fn(() => state().stored);
   const importFailure = new Error("stale chunk");
   manager.setLocaleLoadRecovery({

@@ -29,8 +29,8 @@ struct BundledGatewayPreparationTests {
             self.nodeRoot = state.appendingPathComponent("tools/node-\(id)")
             let node = self.nodeRoot.appendingPathComponent("bin/node")
             let entry = inferredLegacy
-                ? self.nodeRoot.appendingPathComponent("lib/node_modules/o/o.mjs")
-                : self.root.appendingPathComponent("o.mjs")
+                ? self.nodeRoot.appendingPathComponent("lib/node_modules/aurotrone/aurotrone.mjs")
+                : self.root.appendingPathComponent("aurotrone.mjs")
             self.cli = .init(prefix: [node.path, entry.path], sqliteLibrary: nil)
             self.plist = nodeService
                 ? home.appendingPathComponent("Library/LaunchAgents/\(nodeLaunchdLabel).plist")
@@ -431,7 +431,7 @@ struct BundledGatewayPreparationTests {
                 cliInstallPolicyKey: "exact",
                 postAppUpdateReceiptKey: nil,
                 lastLaunchedAppVersionKey: nil,
-                "o.lastLaunchedRuntimeBuildID": nil,
+                "aurotrone.lastLaunchedRuntimeBuildID": nil,
             ]) {
                 let state = AppStateStore.shared
                 let previousOnboarding = state.onboardingSeen
@@ -644,12 +644,12 @@ struct BundledGatewayPreparationTests {
             let marker = home.appendingPathComponent("disable-launchagent")
             GatewayLaunchAgentManager.setTestingDisableLaunchAgentMarkerURL(marker)
             defer { GatewayLaunchAgentManager.setTestingDisableLaunchAgentMarkerURL(nil) }
-            let wrapper = fixture.state.appendingPathComponent("bin/o")
+            let wrapper = fixture.state.appendingPathComponent("bin/aurotrone")
             try FileManager.default.createDirectory(
                 at: wrapper.deletingLastPathComponent(),
                 withIntermediateDirectories: true)
             let writeOperatorWrapper: @MainActor @Sendable () throws -> Void = {
-                try Data("#!/bin/sh\nexec /operator/o \"$@\"\n".utf8).write(to: wrapper)
+                try Data("#!/bin/sh\nexec /operator/aurotrone \"$@\"\n".utf8).write(to: wrapper)
             }
             var dispatched = false
             let result = await CLIInstaller.updateManaged(
@@ -790,11 +790,11 @@ struct BundledGatewayPreparationTests {
                         try FileManager.default.removeItem(at: packageAlias)
                         try FileManager.default.createSymbolicLink(at: packageAlias, withDestinationURL: replacement)
                     case "terminal-wrapper":
-                        let terminal = state.appendingPathComponent("bin/o")
+                        let terminal = state.appendingPathComponent("bin/aurotrone")
                         try FileManager.default.createDirectory(
                             at: terminal.deletingLastPathComponent(),
                             withIntermediateDirectories: true)
-                        try Data("#!/bin/sh\nexec /operator/o \"$@\"\n".utf8).write(to: terminal)
+                        try Data("#!/bin/sh\nexec /operator/aurotrone \"$@\"\n".utf8).write(to: terminal)
                     default: break
                     }
                 },
@@ -934,7 +934,7 @@ struct BundledGatewayPreparationTests {
         defer { try? FileManager.default.removeItem(at: home) }
         try await TestIsolation.withIsolatedState(launchAgentHomeDirectory: home, defaults: [
             cliInstallPolicyKey: "exact", GatewayLaunchAgentManager.resumeCommandKey: nil, postAppUpdateReceiptKey: nil,
-            lastLaunchedAppVersionKey: nil, "o.lastLaunchedRuntimeBuildID": nil,
+            lastLaunchedAppVersionKey: nil, "aurotrone.lastLaunchedRuntimeBuildID": nil,
         ]) {
             let fixture = try Fixture(home: home, runtimeIntentProjection: true)
             defer { fixture.remove() }
@@ -1338,7 +1338,7 @@ struct BundledGatewayPreparationTests {
         try Data("#!/bin/sh\nexit 0\n".utf8).write(to: runtime.bun)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: runtime.bun.path)
         try Data().write(to: runtime.sqliteLibrary)
-        try Data().write(to: runtime.packageRoot.appendingPathComponent("o.mjs"))
+        try Data().write(to: runtime.packageRoot.appendingPathComponent("aurotrone.mjs"))
         try JSONSerialization.data(withJSONObject: [
             "version": "2026.9.1", "commit": "fixture", "builtAt": "fixture", "buildId": runtime.root.lastPathComponent,
         ]).write(to: runtime.packageRoot.appendingPathComponent("dist/build-info.json"))
@@ -1370,7 +1370,7 @@ extension AppStateIsolationTests {
             defaults: [cliInstallPolicyKey: "exact", connectionModeKey: "remote", postAppUpdateReceiptKey: nil])
         {
             let state = AppProfile.current.stateDirectoryURL()
-            let wrapper = state.appendingPathComponent("bin/o")
+            let wrapper = state.appendingPathComponent("bin/aurotrone")
             let alias = state.appendingPathComponent("tools/node")
             try #require(!FileManager.default.fileExists(atPath: wrapper.path))
             try #require(!FileManager.default.fileExists(atPath: alias.path))
@@ -1381,7 +1381,7 @@ extension AppStateIsolationTests {
                 try? FileManager.default.removeItem(at: alias)
                 fixture.remove()
             }
-            let entry = fixture.nodeRoot.appendingPathComponent("lib/node_modules/o/dist/entry.js")
+            let entry = fixture.nodeRoot.appendingPathComponent("lib/node_modules/aurotrone/dist/entry.js")
             try FileManager.default.createDirectory(
                 at: entry.deletingLastPathComponent(), withIntermediateDirectories: true)
             try Data().write(to: entry)
@@ -1455,7 +1455,7 @@ extension AppStateIsolationTests {
                     if scenario == "foreign-checkpoint" {
                         AppDefaults.standard.set(foreign, forKey: postAppUpdateReceiptKey)
                     } else if scenario == "wrapper-change" {
-                        do { try Data("#!/bin/sh\nexec /operator/o \"$@\"\n".utf8).write(to: wrapper) }
+                        do { try Data("#!/bin/sh\nexec /operator/aurotrone \"$@\"\n".utf8).write(to: wrapper) }
                         catch { Issue.record(error) }
                     } else if scenario == "generation-change" {
                         manager.gatewayStartGeneration &+= 1
@@ -1505,7 +1505,7 @@ extension AppStateIsolationTests {
                         hasService: !arguments.isEmpty, installedCLI: cli,
                         ownsManagedRuntime: PostUpdateController.ownsManagedRuntime(
                             connectionMode: mode, programArguments: arguments,
-                            gatewayUpdateChannel: OConfigFile.gatewayUpdateChannel(),
+                            gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel(),
                             installPolicy: CLIInstallPolicy.storedPolicy(),
                             launchAgentWriteDisabled: GatewayLaunchAgentManager.isLaunchAgentWriteDisabled()))
                     #expect(context.ownsManagedRuntime)
@@ -1585,7 +1585,7 @@ extension AppStateIsolationTests {
                         hasService: !arguments.isEmpty, installedCLI: cli,
                         ownsManagedRuntime: PostUpdateController.ownsManagedRuntime(
                             connectionMode: .remote, programArguments: arguments,
-                            gatewayUpdateChannel: OConfigFile.gatewayUpdateChannel(),
+                            gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel(),
                             installPolicy: CLIInstallPolicy.storedPolicy(),
                             launchAgentWriteDisabled: GatewayLaunchAgentManager.isLaunchAgentWriteDisabled()))
                     #expect(context.ownsManagedRuntime)
@@ -1671,7 +1671,7 @@ extension AppStateIsolationTests {
                 #expect(command.contains("--no-restart"))
             }
             if scenario == "wrapper-change" {
-                #expect(try String(contentsOf: wrapper, encoding: .utf8).contains("/operator/o"))
+                #expect(try String(contentsOf: wrapper, encoding: .utf8).contains("/operator/aurotrone"))
             }
             if scenario == "retired-success" {
                 #expect(PostAppUpdateReceiptStore.pending(currentVersion: receipt.toVersion)?.coreUpdate == .complete)
@@ -1711,7 +1711,7 @@ extension AppStateIsolationTests {
                 cliValidatedVersionKey: nil,
             ]) {
                 let state = AppProfile.current.stateDirectoryURL()
-                let wrapper = state.appendingPathComponent("bin/o")
+                let wrapper = state.appendingPathComponent("bin/aurotrone")
                 let alias = state.appendingPathComponent("tools/node")
                 try #require(!FileManager.default.fileExists(atPath: wrapper.path))
                 try #require(!FileManager.default.fileExists(atPath: alias.path))
@@ -1724,7 +1724,7 @@ extension AppStateIsolationTests {
                     try? FileManager.default.removeItem(at: replacement)
                     fixture.remove()
                 }
-                let entry = fixture.nodeRoot.appendingPathComponent("lib/node_modules/o/dist/entry.js")
+                let entry = fixture.nodeRoot.appendingPathComponent("lib/node_modules/aurotrone/dist/entry.js")
                 try FileManager.default.createDirectory(
                     at: entry.deletingLastPathComponent(),
                     withIntermediateDirectories: true)
@@ -1741,13 +1741,13 @@ extension AppStateIsolationTests {
                     try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: wrapper.path)
                 }
                 if scenario == "operator-wrapper" {
-                    try Data("#!/bin/sh\nexec /operator/o \"$@\"\n".utf8).write(to: wrapper)
+                    try Data("#!/bin/sh\nexec /operator/aurotrone \"$@\"\n".utf8).write(to: wrapper)
                 }
                 if scenario == "external-service" {
                     try PropertyListSerialization.data(
                         fromPropertyList: ["ProgramArguments": [
                             "/operator/node",
-                            "/operator/o/dist/entry.js",
+                            "/operator/aurotrone/dist/entry.js",
                             "gateway",
                         ]],
                         format: .xml, options: 0).write(to: fixture.plist)
@@ -1782,7 +1782,7 @@ extension AppStateIsolationTests {
                             receipt: receipt,
                             owner: .legacyCanonical)
                         if scenario == "late-wrapper" {
-                            try Data("#!/bin/sh\nexec /operator/o \"$@\"\n".utf8).write(to: wrapper)
+                            try Data("#!/bin/sh\nexec /operator/aurotrone \"$@\"\n".utf8).write(to: wrapper)
                         } else if scenario == "late-alias" {
                             try FileManager.default.copyItem(at: fixture.nodeRoot, to: replacement)
                             try FileManager.default.removeItem(at: alias)

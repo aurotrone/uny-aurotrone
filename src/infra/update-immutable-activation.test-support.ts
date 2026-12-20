@@ -153,7 +153,7 @@ export function syntheticImmutableProtection(
   options = { key: "synthetic-state", hash: "3".repeat(64), policyFingerprint: "4".repeat(64) },
 ): ImmutableProtectionSnapshot {
   const protectedFile = { dev: "1", ino: "2", mode: 0o600, nlink: 1 as const, uid: 0, gid: 0 };
-  const statePath = path.join(descriptor.service.stateDir, "o.db");
+  const statePath = path.join(descriptor.service.stateDir, "aurotrone.db");
   return {
     capturedAtMs: 1,
     auditBoundary: null,

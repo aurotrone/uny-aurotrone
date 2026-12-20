@@ -100,9 +100,9 @@ struct SystemCredential {
 impl SystemCredential {
     fn for_profile(namespace: &str, isolated_profile: bool) -> Self {
         let base = if isolated_profile {
-            "ai.o.tauri.aot.gateway-profiles"
+            "ai.aurotrone.tauri.aot.gateway-profiles"
         } else {
-            "ai.o.tauri.gateway-profiles"
+            "ai.aurotrone.tauri.gateway-profiles"
         };
         // Debug signatures must never create the release app's Keychain ACL.
         let debug = if cfg!(debug_assertions) { ".debug" } else { "" };
@@ -119,10 +119,10 @@ fn credential_error(error: keyring::Error) -> String {
         if let Some(cause) = cause.downcast_ref::<security_framework::base::Error>() {
             return match cause.code() {
                 // Isolated launch environments can hide an existing user keychain.
-                -25307 => "Saved Gateways are unavailable because O-Tauri could not find a default keychain in its current launch environment (macOS error -25307). Quit and reopen the app from Finder, then try again.".to_string(),
-                -25294 => "Saved Gateways are unavailable because O-Tauri could not find the configured keychain in its current launch environment (macOS error -25294). Quit and reopen the app from Finder. If this persists, check the keychain configuration in Keychain Access.".to_string(),
+                -25307 => "Saved Gateways are unavailable because Aurotrone-Tauri could not find a default keychain in its current launch environment (macOS error -25307). Quit and reopen the app from Finder, then try again.".to_string(),
+                -25294 => "Saved Gateways are unavailable because Aurotrone-Tauri could not find the configured keychain in its current launch environment (macOS error -25294). Quit and reopen the app from Finder. If this persists, check the keychain configuration in Keychain Access.".to_string(),
                 -25291 => "macOS Keychain is unavailable. Try again after your login session is ready.".to_string(),
-                -25308 | -25293 => "macOS denied access to the login keychain. Unlock it in Keychain Access or approve O-Tauri access, then try again.".to_string(),
+                -25308 | -25293 => "macOS denied access to the login keychain. Unlock it in Keychain Access or approve Aurotrone-Tauri access, then try again.".to_string(),
                 -128 => "Access to saved Gateways was canceled. Try again and approve Keychain access when prompted.".to_string(),
                 code => format!("Could not access saved Gateways in macOS Keychain (error {code}). Check Keychain Access and try again."),
             };
@@ -132,7 +132,7 @@ fn credential_error(error: keyring::Error) -> String {
     // typed macOS status code above is safe to include in the user message.
     match error {
         keyring::Error::TooLong(_, _) => "These saved Gateways exceed the system credential store's size limit. Shorten or remove an entry, then try again.".to_string(),
-        keyring::Error::NoDefaultStore => "The system credential store is unavailable. Check that your keychain or credential vault is configured, then restart O.".to_string(),
+        keyring::Error::NoDefaultStore => "The system credential store is unavailable. Check that your keychain or credential vault is configured, then restart Aurotrone.".to_string(),
         keyring::Error::BadEncoding(_) | keyring::Error::BadDataFormat(_, _) | keyring::Error::BadStoreFormat(_) => CORRUPT.to_string(),
         _ => "Could not access saved Gateways in the system credential store. Check that your keychain or credential vault is available, then try again.".to_string(),
     }
@@ -488,12 +488,12 @@ mod tests {
         let normal = SystemCredential::for_profile(namespace, false);
         assert_eq!(
             normal.service,
-            format!("ai.o.tauri.gateway-profiles{debug}.{suffix}")
+            format!("ai.aurotrone.tauri.gateway-profiles{debug}.{suffix}")
         );
         let isolated = SystemCredential::for_profile(namespace, true);
         assert_eq!(
             isolated.service,
-            format!("ai.o.tauri.aot.gateway-profiles{debug}.{suffix}")
+            format!("ai.aurotrone.tauri.aot.gateway-profiles{debug}.{suffix}")
         );
         assert_ne!(normal.service, isolated.service);
     }
@@ -956,7 +956,7 @@ mod tests {
 
     fn browser_root(label: &str) -> PathBuf {
         std::env::temp_dir().join(format!(
-            "o-linux-gateway-browser-{label}-test-{}",
+            "aurotrone-linux-gateway-browser-{label}-test-{}",
             uuid::Uuid::new_v4()
         ))
     }

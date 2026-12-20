@@ -5,11 +5,11 @@ import { createCommandTest } from "../../../test/helpers/command-fixture.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { runCommandWithTimeout } from "../../process/exec.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import {
   type PlacementStore,
@@ -38,7 +38,7 @@ const it = createCommandTest();
 describe("worker placement result recovery", () => {
   support.setupWorkerEnvironmentServiceSuite();
   let root: string;
-  let database: OStateDatabase;
+  let database: AurotroneStateDatabase;
   let placementStore: PlacementStore;
 
   beforeEach(() => {
@@ -77,7 +77,7 @@ describe("worker placement result recovery", () => {
       expect(await placementStore.listPendingWorkspaceResultsAsync()).toEqual([]);
 
       await closeStateDatabaseForTest();
-      database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+      database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
       const restartedStore = createWorkerSessionPlacementStore({ database, now: () => 2_000 });
       const restarted = await createHarness(database, restartedStore, {
         workspacePath,
@@ -245,7 +245,7 @@ describe("worker placement result recovery", () => {
 
   it("applies a staged pending result without a tunnel and reclaims the worker", async () => {
     const workspacePath = path.join(root, "same-worker-staged-result");
-    const priorConflictRef = "refs/o/worker-results/prior-conflict";
+    const priorConflictRef = "refs/aurotrone/worker-results/prior-conflict";
     const prepareAcceptedWorkspacePublication = vi.fn(async () => {
       throw new Error("publication snapshot rejected");
     });
@@ -664,9 +664,9 @@ describe("worker placement result recovery", () => {
         expect(originalHarness.environments.destroy).toHaveBeenCalledOnce();
       }
 
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
-      database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
+      database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
       const restartedStore = createWorkerSessionPlacementStore({ database, now: () => 2_000 });
       expect(await restartedStore.clearLocalTurnClaimsAfterRestartAsync()).toBe(1);
       expect(restartedStore.get(active.sessionId)).toMatchObject({

@@ -60,7 +60,7 @@ describe("resolveHookManifestMetadata", () => {
     const content = `---
 name: session-memory
 description: "Save session context to memory when a session is reset"
-homepage: https://docs.o.ai/automation/hooks#session-memory
+homepage: https://docs.aurotrone.ai/automation/hooks#session-memory
 metadata:
   {
     "aurotrone":
@@ -83,10 +83,10 @@ metadata:
     );
 
     const aurotrone = expectDefined(resolveHookManifestMetadata(frontmatter), "hook metadata");
-    expect(o.emoji).toBe("💾");
-    expect(o.events).toEqual(["command:new", "command:reset", "session:auto-reset"]);
-    expect(o.requires?.config).toEqual(["workspace.dir"]);
-    expect(expectDefined(o.install?.[0], "o.install?.[0] test invariant").kind).toBe(
+    expect(aurotrone.emoji).toBe("💾");
+    expect(aurotrone.events).toEqual(["command:new", "command:reset", "session:auto-reset"]);
+    expect(aurotrone.requires?.config).toEqual(["workspace.dir"]);
+    expect(expectDefined(aurotrone.install?.[0], "aurotrone.install?.[0] test invariant").kind).toBe(
       "bundled",
     );
   });

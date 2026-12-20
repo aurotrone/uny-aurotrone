@@ -2,7 +2,7 @@ import path from "node:path";
 import { resolveRuntimeProcessEntrypointUrl } from "../../infra/runtime-process-url.js";
 import { WorkerTaskPool } from "../../infra/worker-task-pool.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
-import { registerOAgentDatabaseReadCandidateResource } from "../../state/o-agent-db-resources.js";
+import { registerAurotroneAgentDatabaseReadCandidateResource } from "../../state/aurotrone-agent-db-resources.js";
 import type { SessionPhysicalDiskUsage } from "./disk-budget-files.js";
 import { captureSessionStoreReadCandidates } from "./session-store-target-inventory.js";
 
@@ -11,7 +11,7 @@ const measurements = resolveGlobalSingleton<{
   pending: Set<Promise<SessionPhysicalDiskUsage>>;
   draining?: Promise<void>;
 }>(
-  Symbol.for("o.sessionDiskBudgetWorkers"),
+  Symbol.for("aurotrone.sessionDiskBudgetWorkers"),
   () => ({
     pool: new WorkerTaskPool<string, SessionPhysicalDiskUsage>({
       workerUrl: resolveRuntimeProcessEntrypointUrl("sessionDiskBudget"),
@@ -52,7 +52,7 @@ export async function measureSessionPhysicalDiskUsage(
     for (const candidate of captureSessionStoreReadCandidates(storePath)) {
       for (const pathname of new Set([candidate.path, candidate.physicalPath])) {
         releases.push(
-          registerOAgentDatabaseReadCandidateResource({
+          registerAurotroneAgentDatabaseReadCandidateResource({
             path: pathname,
             scope: candidate.scope,
             revoke: () => {},

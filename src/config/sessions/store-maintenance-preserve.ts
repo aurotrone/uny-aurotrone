@@ -6,7 +6,7 @@ import {
   collectSessionMutationIdentities,
 } from "../../sessions/session-controller.lifecycle.js";
 import { prepareUnfinishedGitHubPublicationKeys } from "../../state/github-publication-session-lifecycles.js";
-import { resolveExplicitIncognitoAgentSqliteTarget } from "../../state/o-agent-db.paths.js";
+import { resolveExplicitIncognitoAgentSqliteTarget } from "../../state/aurotrone-agent-db.paths.js";
 import { preparePersonalSessionPins } from "../../state/user-preferences-session-pins.js";
 import { SqliteSessionMutationConflictError } from "./session-mutation-conflict-error.js";
 import {

@@ -1,6 +1,6 @@
 import { runChannelPluginStartupMaintenance } from "../channels/plugins/lifecycle-startup.js";
 import { resolveDoctorChannelPreviewConfig } from "../commands/doctor/shared/preview-warnings.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { HealthFinding } from "./health-checks.js";
 
 const CHANNEL_PREVIEW_WARNINGS_CHECK_ID = "core/doctor/channel-preview-warnings";
@@ -19,7 +19,7 @@ function warningPath(warning: string): string | undefined {
 }
 
 export async function collectChannelPreviewWarningHealthFindings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   allowExec?: boolean;
 }): Promise<readonly HealthFinding[]> {
   const { collectChannelDoctorPreviewWarnings } =
@@ -53,7 +53,7 @@ export async function collectChannelPreviewWarningHealthFindings(params: {
 }
 
 export async function maybeRunDoctorStartupChannelMaintenance(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   runtime: DoctorStartupMaintenanceRuntime;
   shouldRepair: boolean;
 }): Promise<void> {

@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const sendReactionsModule = await import("./send-reactions.js");
@@ -10,7 +10,7 @@ const removeReactionSignalMock = vi
   .mockResolvedValue({ ok: true });
 const { signalMessageActions } = await import("./message-actions.js");
 
-const DEFAULT_CFG: OConfig = { channels: { signal: { account: "+15550001111" } } };
+const DEFAULT_CFG: AurotroneConfig = { channels: { signal: { account: "+15550001111" } } };
 const uuid = "123e4567-e89b-12d3-a456-426614174000";
 const disabledCfg = {
   channels: { signal: { account: "+15550001111", actions: { reactions: false } } },
@@ -27,7 +27,7 @@ function react(params: ActionContext["params"], overrides: ActionOverrides = {})
   });
 }
 
-const overrideCfg: OConfig = {
+const overrideCfg: AurotroneConfig = {
   channels: {
     signal: {
       account: "+15550002222",
@@ -138,7 +138,7 @@ describe("signalMessageActions", () => {
     },
   );
 
-  const disabledAccount: OConfig = {
+  const disabledAccount: AurotroneConfig = {
     channels: {
       signal: {
         account: "+15550001111",

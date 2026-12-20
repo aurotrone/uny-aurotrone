@@ -33,7 +33,7 @@ const instance=crypto.randomUUID();let unsupported=null;let trustedClicks=0;
 let retainedAuthority=false;let staleWriteRejected=null;
 let reportTail=Promise.resolve();
 const snapshot=()=>window.__AUROTRONE_NATIVE_DEVICE_SETTINGS__;
-const post=message=>window.webkit.messageHandlers.oDeviceSettings.postMessage(message);
+const post=message=>window.webkit.messageHandlers.aurotroneDeviceSettings.postMessage(message);
 async function report(error=null){
   const body=JSON.stringify({instance,path:location.pathname,snapshot:snapshot(),unsupported,trustedClicks,retainedAuthority,staleWriteRejected,error});
   // The threaded fixture server must observe native snapshots in their original order.
@@ -163,7 +163,7 @@ class DesktopSharingFixture(GatewaySwitchFixture):
         }))
         self.included.write_text(json.dumps({"enabled": False}))
         self.canonical_hash = hashlib.sha256(self.canonical.read_bytes()).hexdigest()
-        cli = config.parent / "bin/o"
+        cli = config.parent / "bin/aurotrone"
         shutil.copyfile(Path(__file__).with_name("desktop_sharing_cli.py"), cli)
         cli.chmod(0o700)
         # The child must replace inherited auth with the currently selected mode.

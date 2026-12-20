@@ -11,7 +11,7 @@ import { encodePluginInstallDirName, validatePluginId } from "./install-paths.js
 import {
   defaultLogger,
   emitSuccessfulPluginInstallSecurityEvent,
-  ensureOExtensions,
+  ensureAurotroneExtensions,
   installPluginDirectoryIntoExtensions,
   loadPluginInstallRuntime,
   readOptionalPackageManifest,
@@ -29,12 +29,12 @@ import {
   type PackageManifest,
   type PluginInstallPolicyRequest,
 } from "./install-types.js";
-import { validateOPackageInstallCompatibility } from "./package-compat.js";
+import { validateAurotronePackageInstallCompatibility } from "./package-compat.js";
 import { buildManagedPluginDependencyStatus } from "./status-dependencies-core.js";
 
 const PLUGIN_ARCHIVE_ROOT_MARKERS = [
   "package.json",
-  "o.plugin.json",
+  "aurotrone.plugin.json",
   ".codex-plugin/plugin.json",
   ".claude-plugin/plugin.json",
   ".cursor-plugin/plugin.json",
@@ -112,7 +112,7 @@ async function installBundleFromSourceDir(
   const packageMetadata = packageManifestResult.manifest
     ? runtime.getPackageManifestMetadata(packageManifestResult.manifest)
     : undefined;
-  const compatibilityError = validateOPackageInstallCompatibility({
+  const compatibilityError = validateAurotronePackageInstallCompatibility({
     currentHostVersion: runtime.resolveCompatibilityHostVersion(),
     pluginId,
     packageMetadata,
@@ -216,7 +216,7 @@ async function detectNativePackageInstallSource(
   const runtime = await loadPluginInstallRuntime();
   const result = await readOptionalPackageManifest({ runtime, packageDir });
   const manifest = result.ok ? result.manifest : undefined;
-  return manifest && ensureOExtensions({ manifest }).ok ? manifest : undefined;
+  return manifest && ensureAurotroneExtensions({ manifest }).ok ? manifest : undefined;
 }
 
 async function installPluginFromPackageDir(
@@ -365,7 +365,7 @@ async function processPluginArchive<
 
   const result = await runtime.withExtractedArchiveRoot({
     archivePath,
-    tempDirPrefix: "o-plugin-",
+    tempDirPrefix: "aurotrone-plugin-",
     timeoutMs,
     workTimeoutMs,
     logger,
@@ -455,7 +455,7 @@ async function processPluginPath(
     ok: false,
     code: PLUGIN_INSTALL_ERROR_CODE.UNSUPPORTED_PLAIN_FILE_PLUGIN,
     error:
-      "Plain file plugin installs are not supported. Install a plugin directory or archive that contains o.plugin.json, or list standalone plugin files in plugins.load.paths.",
+      "Plain file plugin installs are not supported. Install a plugin directory or archive that contains aurotrone.plugin.json, or list standalone plugin files in plugins.load.paths.",
   };
 }
 

@@ -10,13 +10,13 @@ import {
 } from "../../infra/kysely-sync.js";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import { withOStateDatabaseReadSnapshot } from "../../state/o-state-db-readonly.js";
-import type { DB as OStateKyselyDatabase } from "../../state/o-state-db.generated.js";
+import { withAurotroneStateDatabaseReadSnapshot } from "../../state/aurotrone-state-db-readonly.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
 import {
-  openOStateDatabase,
-  closeOStateDatabaseByPathAsync,
-} from "../../state/o-state-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  openAurotroneStateDatabase,
+  closeAurotroneStateDatabaseByPathAsync,
+} from "../../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { countFailedChannelIngressQueueEntries } from "./ingress-queue-health.js";
 import {
   createChannelIngressQueue,
@@ -24,11 +24,11 @@ import {
 } from "./ingress-queue.js";
 import { createTestIngressQueue, useRetainedIngressState } from "./ingress-queue.test-helpers.js";
 
-type ChannelIngressTestDatabase = Pick<OStateKyselyDatabase, "channel_ingress_events">;
+type ChannelIngressTestDatabase = Pick<AurotroneStateKyselyDatabase, "channel_ingress_events">;
 
 async function withIsolatedState<T>(fn: (stateDir: string) => Promise<T>): Promise<T> {
-  return await withOTestState(
-    { layout: "state-only", prefix: "o-ingress-queue-", applyEnv: false },
+  return await withAurotroneTestState(
+    { layout: "state-only", prefix: "aurotrone-ingress-queue-", applyEnv: false },
     ({ stateDir }) => fn(stateDir),
   );
 }
@@ -36,7 +36,7 @@ async function withIsolatedState<T>(fn: (stateDir: string) => Promise<T>): Promi
 const withTempState = useRetainedIngressState(afterAll);
 
 function openIngressStateDatabase(stateDir: string) {
-  return openOStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } });
+  return openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } });
 }
 
 describe("channel ingress queue", () => {
@@ -456,7 +456,7 @@ describe("channel ingress queue", () => {
 
   describe("corrupt JSON resilience", () => {
     function readStoredRow<
-      TColumn extends keyof OStateKyselyDatabase["channel_ingress_events"],
+      TColumn extends keyof AurotroneStateKyselyDatabase["channel_ingress_events"],
     >(stateDir: string, eventId: string, columns: TColumn[]) {
       const { db } = openIngressStateDatabase(stateDir);
       return executeSqliteQueryTakeFirstSync(
@@ -502,7 +502,7 @@ describe("channel ingress queue", () => {
           claim_owner: overrides.claim_owner ?? null,
           claimed_at: overrides.claimed_at ?? null,
           completed_at: null,
-        } as Insertable<OStateKyselyDatabase["channel_ingress_events"]>),
+        } as Insertable<AurotroneStateKyselyDatabase["channel_ingress_events"]>),
       );
     }
     function expectTombstone(stateDir: string, eventId: string) {
@@ -931,7 +931,7 @@ describe("channel ingress dead letters", () => {
         }
         await queue.fail(claim, { reason: "handler-error", failedAt });
       }
-      const { db } = openOStateDatabase({
+      const { db } = openAurotroneStateDatabase({
         env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
       });
       db.prepare(
@@ -947,10 +947,10 @@ describe("channel ingress dead letters", () => {
 
 describe("ingress listing access", () => {
   it("lists without creating the shared state database", async () => {
-    await withOTestState(
-      { layout: "state-only", prefix: "o-ingress-readonly-", applyEnv: false },
+    await withAurotroneTestState(
+      { layout: "state-only", prefix: "aurotrone-ingress-readonly-", applyEnv: false },
       async ({ stateDir, statePath }) => {
-        const sqlitePath = statePath("state", "o.sqlite");
+        const sqlitePath = statePath("state", "aurotrone.sqlite");
         await expect(fs.access(sqlitePath)).rejects.toThrow();
         const reader = createChannelIngressQueue<{ text: string }>({
           channelId: "line",
@@ -972,7 +972,7 @@ describe("ingress listing access", () => {
           stateDir,
         }).enqueue("evt-1", { text: "hello" });
         await fs.access(sqlitePath);
-        await closeOStateDatabaseByPathAsync(sqlitePath);
+        await closeAurotroneStateDatabaseByPathAsync(sqlitePath);
         const after = createChannelIngressQueue<{ text: string }>({
           channelId: "line",
           accountId: "default",
@@ -1000,8 +1000,8 @@ describe("ingress listing access", () => {
   });
 
   it("observes committed writes inside an older ambient read snapshot", async () => {
-    await withOTestState(
-      { layout: "state-only", prefix: "o-ingress-list-committed-", applyEnv: false },
+    await withAurotroneTestState(
+      { layout: "state-only", prefix: "aurotrone-ingress-list-committed-", applyEnv: false },
       async ({ stateDir, statePath }) => {
         const queue = createChannelIngressQueue<{ text: string }>({
           channelId: "line",
@@ -1009,7 +1009,7 @@ describe("ingress listing access", () => {
           stateDir,
         });
         await queue.enqueue("before", { text: "before" }, { receivedAt: 1 });
-        await withOStateDatabaseReadSnapshot(
+        await withAurotroneStateDatabaseReadSnapshot(
           async () => {
             await queue.enqueue("after", { text: "after" }, { receivedAt: 2 });
             expect((await queue.listPending({ limit: "all" })).map((row) => row.id)).toEqual([
@@ -1018,7 +1018,7 @@ describe("ingress listing access", () => {
             ]);
           },
           {
-            path: statePath("state", "o.sqlite"),
+            path: statePath("state", "aurotrone.sqlite"),
             env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
           },
         );

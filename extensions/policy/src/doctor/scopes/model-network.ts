@@ -1,5 +1,5 @@
-import type { HealthFinding } from "o/plugin-sdk/health";
-import { normalizeProviderId } from "o/plugin-sdk/provider-model-shared";
+import type { HealthFinding } from "aurotrone/plugin-sdk/health";
+import { normalizeProviderId } from "aurotrone/plugin-sdk/provider-model-shared";
 import type { PolicyEvidence } from "../../policy-state.js";
 import { CHECK_IDS } from "../check-ids.js";
 import { policyEvidenceFinding } from "../policy-evidence-finding.js";

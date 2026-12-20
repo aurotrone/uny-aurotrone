@@ -2,8 +2,8 @@ import {
   applyAgentDefaultModelPrimary,
   ensureModelAllowlistEntry,
   resolveAgentModelPrimaryValue,
-  type OConfig,
-} from "o/plugin-sdk/provider-onboard";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/provider-onboard";
 
 export const OPENAI_DEFAULT_MODEL = "openai/gpt-6-astra";
 export const OPENAI_CODEX_DEFAULT_MODEL = "openai/gpt-6-astra";
@@ -13,7 +13,7 @@ export const OPENAI_DEFAULT_TTS_VOICE = "alloy";
 export const OPENAI_DEFAULT_AUDIO_TRANSCRIPTION_MODEL = "gpt-transcribe";
 export const OPENAI_DEFAULT_EMBEDDING_MODEL = "text-embedding-3-small";
 
-export function applyOpenAIProviderConfig(cfg: OConfig): OConfig {
+export function applyOpenAIProviderConfig(cfg: AurotroneConfig): AurotroneConfig {
   const configuredModel = cfg.agents?.defaults?.model;
   const configuredRefs = [
     resolveAgentModelPrimaryValue(configuredModel),
@@ -47,7 +47,7 @@ export function applyOpenAIProviderConfig(cfg: OConfig): OConfig {
   };
 }
 
-export function applyOpenAIConfig(cfg: OConfig): OConfig {
+export function applyOpenAIConfig(cfg: AurotroneConfig): AurotroneConfig {
   const next = applyOpenAIProviderConfig(cfg);
   return resolveAgentModelPrimaryValue(cfg.agents?.defaults?.model) === undefined
     ? applyAgentDefaultModelPrimary(next, OPENAI_DEFAULT_MODEL)

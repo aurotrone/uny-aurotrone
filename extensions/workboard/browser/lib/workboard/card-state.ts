@@ -1,4 +1,4 @@
-import { normalizeUniqueTrimmedStringList } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeUniqueTrimmedStringList } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { matchesBoardFilter } from "./board-filter.ts";
 import type {
   WorkboardCard,

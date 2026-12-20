@@ -1,11 +1,11 @@
 import crypto from "node:crypto";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { readFileHandleBounded } from "o/plugin-sdk/file-access-runtime";
-import { detectMime } from "o/plugin-sdk/media-mime";
-import type { OPluginNodeHostCommandIo } from "o/plugin-sdk/node-host";
-import { asPositiveFiniteNumber } from "o/plugin-sdk/number-runtime";
-import { FsSafeError, root } from "o/plugin-sdk/security-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { readFileHandleBounded } from "aurotrone/plugin-sdk/file-access-runtime";
+import { detectMime } from "aurotrone/plugin-sdk/media-mime";
+import type { AurotronePluginNodeHostCommandIo } from "aurotrone/plugin-sdk/node-host";
+import { asPositiveFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
+import { FsSafeError, root } from "aurotrone/plugin-sdk/security-runtime";
 import {
   FILE_FETCH_CHUNK_BYTES,
   FILE_FETCH_DEFAULT_MAX_BYTES,
@@ -82,7 +82,7 @@ function isLikelyPlainText(buffer: Buffer): boolean {
 
 export async function handleFileFetch(
   params: FileFetchParams,
-  io?: OPluginNodeHostCommandIo,
+  io?: AurotronePluginNodeHostCommandIo,
 ) {
   const requestedPath = readAbsolutePath(params.path);
   if (typeof requestedPath !== "string") {

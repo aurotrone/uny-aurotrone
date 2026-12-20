@@ -1,16 +1,16 @@
 import Foundation
 
-indirect enum OIDCanonicalJSON: Sendable, Equatable {
+indirect enum AurotroneIDCanonicalJSON: Sendable, Equatable {
     case object([String: Self]), array([Self]), string(String), integer(Int64), bool(Bool), null
 
     static func parse(_ data: Data) throws -> Self {
         guard data.count <= 1_048_576, let text = String(bytes: data, encoding: .utf8) else {
-            throw OIDNodeEnrollmentError.malformed
+            throw AurotroneIDNodeEnrollmentError.malformed
         }
         var parser = Parser(bytes: Array(text.utf8))
         let result = try parser.value(depth: 0)
         parser.space()
-        guard parser.index == parser.bytes.count else { throw OIDNodeEnrollmentError.malformed }
+        guard parser.index == parser.bytes.count else { throw AurotroneIDNodeEnrollmentError.malformed }
         return result
     }
 
@@ -35,26 +35,26 @@ indirect enum OIDCanonicalJSON: Sendable, Equatable {
         guard case let .object(fields) = self, names.isSubset(of: Set(fields.keys)),
               Set(fields.keys).isSubset(of: names.union(optional))
         else {
-            throw OIDNodeEnrollmentError.malformed
+            throw AurotroneIDNodeEnrollmentError.malformed
         }
         return fields
     }
 
     func text() throws -> String {
-        guard case let .string(value) = self else { throw OIDNodeEnrollmentError.malformed }
+        guard case let .string(value) = self else { throw AurotroneIDNodeEnrollmentError.malformed }
         return value
     }
 
     func number(minimum: Int64 = 0) throws -> Int64 {
         guard case let .integer(value) = self, value >= minimum, value <= 9_007_199_254_740_991 else {
-            throw OIDNodeEnrollmentError.malformed
+            throw AurotroneIDNodeEnrollmentError.malformed
         }
         return value
     }
 
     func list(maximum: Int = 256) throws -> [Self] {
         guard case let .array(value) = self, value.count <= maximum else {
-            throw OIDNodeEnrollmentError.malformed
+            throw AurotroneIDNodeEnrollmentError.malformed
         }
         return value
     }
@@ -94,26 +94,26 @@ indirect enum OIDCanonicalJSON: Sendable, Equatable {
             return true
         }
 
-        mutating func value(depth: Int) throws -> OIDCanonicalJSON {
+        mutating func value(depth: Int) throws -> AurotroneIDCanonicalJSON {
             self.space()
-            guard depth <= 32, self.index < self.bytes.count else { throw OIDNodeEnrollmentError.malformed }
+            guard depth <= 32, self.index < self.bytes.count else { throw AurotroneIDNodeEnrollmentError.malformed }
             switch self.bytes[self.index] {
             case 123:
                 self.index += 1
-                var fields: [String: OIDCanonicalJSON] = [:]
+                var fields: [String: AurotroneIDCanonicalJSON] = [:]
                 if self.consume(125) { return .object(fields) }
                 repeat {
                     let key = try string()
-                    guard fields[key] == nil, self.consume(58) else { throw OIDNodeEnrollmentError.malformed }
+                    guard fields[key] == nil, self.consume(58) else { throw AurotroneIDNodeEnrollmentError.malformed }
                     fields[key] = try self.value(depth: depth + 1)
                     if self.consume(125) { return .object(fields) }
                 } while self.consume(44)
             case 91:
                 self.index += 1
-                var items: [OIDCanonicalJSON] = []
+                var items: [AurotroneIDCanonicalJSON] = []
                 if self.consume(93) { return .array(items) }
                 repeat {
-                    guard items.count < 4096 else { throw OIDNodeEnrollmentError.malformed }
+                    guard items.count < 4096 else { throw AurotroneIDNodeEnrollmentError.malformed }
                     try items.append(self.value(depth: depth + 1))
                     if self.consume(93) { return .array(items) }
                 } while self.consume(44)
@@ -128,43 +128,43 @@ indirect enum OIDCanonicalJSON: Sendable, Equatable {
                     self.index += 1
                 }
                 guard let text = String(bytes: bytes[start..<self.index], encoding: .utf8) else {
-                    throw OIDNodeEnrollmentError.malformed
+                    throw AurotroneIDNodeEnrollmentError.malformed
                 }
                 let digits = text.hasPrefix("-") ? String(text.dropFirst()) : text
                 guard !digits.isEmpty, digits.count == 1 || !digits.hasPrefix("0"),
                       let number = Int64(text), number >= -9_007_199_254_740_991, number <= 9_007_199_254_740_991
-                else { throw OIDNodeEnrollmentError.malformed }
+                else { throw AurotroneIDNodeEnrollmentError.malformed }
                 return .integer(number)
             }
-            throw OIDNodeEnrollmentError.malformed
+            throw AurotroneIDNodeEnrollmentError.malformed
         }
 
-        mutating func literal(_ text: String, result: OIDCanonicalJSON) throws -> OIDCanonicalJSON {
+        mutating func literal(_ text: String, result: AurotroneIDCanonicalJSON) throws -> AurotroneIDCanonicalJSON {
             let expected = Array(text.utf8)
             guard self.index + expected.count <= self.bytes.count,
                   Array(self.bytes[self.index..<(self.index + expected.count)]) == expected
-            else { throw OIDNodeEnrollmentError.malformed }
+            else { throw AurotroneIDNodeEnrollmentError.malformed }
             self.index += expected.count
             return result
         }
 
         mutating func string() throws -> String {
-            guard self.consume(34) else { throw OIDNodeEnrollmentError.malformed }
+            guard self.consume(34) else { throw AurotroneIDNodeEnrollmentError.malformed }
             var result = Data()
             while self.index < self.bytes.count {
                 let byte = self.bytes[self.index]
                 self.index += 1
                 if byte == 34 {
                     guard let text = String(bytes: result, encoding: .utf8) else {
-                        throw OIDNodeEnrollmentError.malformed
+                        throw AurotroneIDNodeEnrollmentError.malformed
                     }
                     return text
                 }
-                guard byte >= 32 else { throw OIDNodeEnrollmentError.malformed }
+                guard byte >= 32 else { throw AurotroneIDNodeEnrollmentError.malformed }
                 if byte != 92 { result.append(byte)
                     continue
                 }
-                guard self.index < self.bytes.count else { throw OIDNodeEnrollmentError.malformed }
+                guard self.index < self.bytes.count else { throw AurotroneIDNodeEnrollmentError.malformed }
                 let escaped = self.bytes[self.index]
                 self.index += 1
                 switch escaped {
@@ -180,28 +180,28 @@ indirect enum OIDCanonicalJSON: Sendable, Equatable {
                         guard self.index + 2 <= self.bytes.count, self.bytes[self.index] == 92,
                               self.bytes[self.index + 1] == 117
                         else {
-                            throw OIDNodeEnrollmentError.malformed
+                            throw AurotroneIDNodeEnrollmentError.malformed
                         }
                         self.index += 2
                         let low = try hexScalar()
-                        guard (0xDC00...0xDFFF).contains(low) else { throw OIDNodeEnrollmentError.malformed }
+                        guard (0xDC00...0xDFFF).contains(low) else { throw AurotroneIDNodeEnrollmentError.malformed }
                         scalar = 0x10000 + ((scalar - 0xD800) << 10) + low - 0xDC00
                     }
-                    guard let unicode = UnicodeScalar(scalar) else { throw OIDNodeEnrollmentError.malformed }
+                    guard let unicode = UnicodeScalar(scalar) else { throw AurotroneIDNodeEnrollmentError.malformed }
                     result.append(contentsOf: String(unicode).utf8)
-                default: throw OIDNodeEnrollmentError.malformed
+                default: throw AurotroneIDNodeEnrollmentError.malformed
                 }
             }
-            throw OIDNodeEnrollmentError.malformed
+            throw AurotroneIDNodeEnrollmentError.malformed
         }
 
         mutating func hexScalar() throws -> UInt32 {
-            guard self.index + 4 <= self.bytes.count else { throw OIDNodeEnrollmentError.malformed }
+            guard self.index + 4 <= self.bytes.count else { throw AurotroneIDNodeEnrollmentError.malformed }
             let digits = self.bytes[self.index..<(self.index + 4)]
             guard digits.allSatisfy({ (48...57).contains($0) || (65...70).contains($0) || (97...102).contains($0) }),
                   let text = String(bytes: digits, encoding: .utf8),
                   let value = UInt32(text, radix: 16)
-            else { throw OIDNodeEnrollmentError.malformed }
+            else { throw AurotroneIDNodeEnrollmentError.malformed }
             self.index += 4
             return value
         }

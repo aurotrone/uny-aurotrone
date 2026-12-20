@@ -80,7 +80,7 @@ Paths below assume `hooks.path: "/hooks"`; replace that prefix if configured
 differently. Send `POST` with a JSON body and
 `Content-Type: application/json`.
 
-Authentication accepts `Authorization: Bearer <token>` or `x-o-token`.
+Authentication accepts `Authorization: Bearer <token>` or `x-aurotrone-token`.
 A nonempty Bearer token takes precedence. A `token` query parameter is rejected
 with `400`, even if a valid header is also present. Missing or wrong credentials
 return `401`. After 20 failed attempts in a 60-second window, further invalid
@@ -243,7 +243,7 @@ workspace skill directories; move invalid modules there or remove an invalid
 ### Hook retries and fan-out
 
 Agent replay keys resolve in this order: `Idempotency-Key`,
-`X-O-Idempotency-Key`, then payload `idempotencyKey`. Only trimmed nonempty
+`X-Aurotrone-Idempotency-Key`, then payload `idempotencyKey`. Only trimmed nonempty
 strings of at most 256 characters are used. The same key replays only for the
 same token, path, and resolved dispatch fields; changing the message or routing
 can create a new run. Pending admissions and admitted runs with unresolved
@@ -343,7 +343,7 @@ example and must be available to the reader. Gmail fields:
 | `label`                      | `"INBOX"`                    | Gmail label to watch. Aurotrone excludes `SPAM`, `TRASH`, `DRAFT`, and `SENT` when launching the watcher.                                                      |
 | `topic`                      | required                     | Full Pub/Sub topic path. Setup can provision the `gog-gmail-watch` topic.                                                                                     |
 | `subscription`               | `"gog-gmail-watch-push"`     | Pub/Sub subscription used by setup.                                                                                                                           |
-| `pushToken`                  | required                     | Authenticates incoming pushes to the watcher. Separate from `hooks.token`, which authenticates forwarding to O. Setup generates one if absent.         |
+| `pushToken`                  | required                     | Authenticates incoming pushes to the watcher. Separate from `hooks.token`, which authenticates forwarding to Aurotrone. Setup generates one if absent.         |
 | `hookUrl`                    | local Gateway `/hooks/gmail` | Forwarding URL built from `hooks.path` and Gateway port unless configured.                                                                                    |
 | `includeBody`                | `true`                       | Include email body snippets. Set `false` in config to omit them.                                                                                              |
 | `maxBytes`                   | `20000`                      | Positive integer per-message body limit passed to the watcher. Also used to derive the Gmail HTTP body allowance.                                             |

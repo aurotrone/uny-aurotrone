@@ -1,11 +1,11 @@
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 
 /// Only full macOS windows install this owner; Swift chat remains the default for other callers.
 @MainActor
 @Observable
-public final class OWebConversation {
+public final class AurotroneWebConversation {
     public enum Mode { case probing, native, web }
     public enum NavigationSource { case user, synchronization }
 
@@ -93,7 +93,7 @@ public final class OWebConversation {
     }
 }
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     public func refresh() {
         self.load()
     }
@@ -103,7 +103,7 @@ extension OChatViewModel {
     }
 
     public var webConversationContext: NativeConversationContext? {
-        guard let agent = OChatSessionKey.agentID(from: self.sessionKey) ??
+        guard let agent = AurotroneChatSessionKey.agentID(from: self.sessionKey) ??
             self.currentSessionTarget.agentID ?? self.selectedAgent?.id ?? self.activeAgentId else { return nil }
         return NativeConversationContext(agentId: agent, sessionKey: self.sessionKey)
     }
@@ -137,15 +137,15 @@ extension OChatViewModel {
         let session = self.currentSessionSnapshot()
         guard let commands = await outbox.loadCommandsIfAvailable() else { return true }
         guard self.isCurrentSession(session) else { return true }
-        let scope = OChatSendOwnership.Scope(
+        let scope = AurotroneChatSendOwnership.Scope(
             sessionKey: session.key, agentID: session.deliveryAgentID, routingContract: session.sessionRoutingContract)
         return self.hasPendingNativeConversationInput || commands.contains {
-            OChatSendOwnership.Scope(
+            AurotroneChatSendOwnership.Scope(
                 sessionKey: $0.deliverySessionKey, agentID: $0.agentID, routingContract: $0.routingContract) == scope
         }
     }
 
-    public func setWebConversationMode(_ mode: OWebConversation.Mode) {
+    public func setWebConversationMode(_ mode: AurotroneWebConversation.Mode) {
         guard !self.isTransportDetached, let webConversation, webConversation.mode != mode else { return }
         self.advanceSessionGeneration()
         self.bootstrapTask?.cancel()
@@ -161,9 +161,9 @@ extension OChatViewModel {
 
     public func matchesWebConversationContext(_ context: NativeConversationContext) -> Bool {
         guard let current = self.webConversationContext else { return false }
-        return OChatSendOwnership.Scope(
+        return AurotroneChatSendOwnership.Scope(
             sessionKey: context.sessionKey, agentID: context.agentId, routingContract: self.sessionRoutingContract) ==
-            OChatSendOwnership.Scope(
+            AurotroneChatSendOwnership.Scope(
                 sessionKey: current.sessionKey, agentID: current.agentId, routingContract: self.sessionRoutingContract)
     }
 
@@ -180,7 +180,7 @@ extension OChatViewModel {
         self.isApplyingWebSession = false
     }
 
-    func handleWebConversationEvent(_ evt: OChatTransportEvent) {
+    func handleWebConversationEvent(_ evt: AurotroneChatTransportEvent) {
         switch evt {
         case let .health(ok):
             self.applyTransportHealth(ok, refreshSessionsOnReconnect: false)
@@ -226,7 +226,7 @@ extension OChatViewModel {
 
     func syncActiveSessionSubscription(
         startingWith sessionKey: String,
-        requestingOpeningPage: Bool) async -> OChatOpeningPage?
+        requestingOpeningPage: Bool) async -> AurotroneChatOpeningPage?
     {
         guard sessionKey == self.sessionKey, !self.usesWebConversation else { return nil }
         var requestPage = requestingOpeningPage
@@ -235,7 +235,7 @@ extension OChatViewModel {
         while true {
             // Subscribe requests are gateway side effects. If a stale request finishes
             // after a newer switch, immediately reassert the latest visible session.
-            let page: OChatOpeningPage?
+            let page: AurotroneChatOpeningPage?
             if requestPage {
                 page = try? await transport.subscribeWithOpeningPage(sessionKey: target.key)
             } else {

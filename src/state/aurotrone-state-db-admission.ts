@@ -20,7 +20,7 @@ import {
   isSqliteSchemaAdmissionCold,
 } from "../infra/sqlite-schema-facts.js";
 import { readSqliteUserVersion } from "../infra/sqlite-user-version.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-schema-versions.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-schema-versions.js";
 
 function getStateSchemaFacts(database: EngineConnection) {
   return isPostgresSqlConnection(database)

@@ -1,10 +1,10 @@
 import { access, chmod, mkdir, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { embeddedAgentLog as log } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as pathExistence from "o/plugin-sdk/path-existence-runtime";
-import * as runner from "o/plugin-sdk/process-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { embeddedAgentLog as log } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as pathExistence from "aurotrone/plugin-sdk/path-existence-runtime";
+import * as runner from "aurotrone/plugin-sdk/process-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { SemVer } from "semver";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildMigrationProvider } from "../../migration-provider-api.js";
@@ -29,7 +29,7 @@ const originalPlatform = process.platform;
 let root: string;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 beforeEach(() => {
-  root = tempDirs.make("o-codex-");
+  root = tempDirs.make("aurotrone-codex-");
 });
 afterEach(() => {
   setPluginRoot(undefined);
@@ -151,11 +151,11 @@ describe("managed Codex app-server binary", () => {
 
   it("resolves the isolated npm generation package without a local shim on Windows", async () => {
     const platform = "win32";
-    const generation = path.join(root, "npm/projects/o-codex-fixture--g-0123456789abcdef");
-    const pluginRoot = path.join(generation, "node_modules", "@o", "codex");
+    const generation = path.join(root, "npm/projects/aurotrone-codex-fixture--g-0123456789abcdef");
+    const pluginRoot = path.join(generation, "node_modules", "@aurotrone", "codex");
     await mkdir(pluginRoot, { recursive: true });
     const launcher = await writePackageLauncher(generation);
-    await writePackageLauncher(path.join(root, "npm", "projects", "o-codex-fixture"));
+    await writePackageLauncher(path.join(root, "npm", "projects", "aurotrone-codex-fixture"));
     await writeExecutable(managedCommandPath(root, platform));
 
     await expect(resolveStart({ platform, pluginRoot })).resolves.toEqual(resolvedStart(launcher));
@@ -252,7 +252,7 @@ describe("managed Codex app-server binary", () => {
 });
 
 const installedState = (globalThis as Record<PropertyKey, unknown>)[
-  Symbol.for("o.codexInstalledAppServer")
+  Symbol.for("aurotrone.codexInstalledAppServer")
 ] as {
   selection?: Promise<unknown>;
   selected?: { command: string; nativeCommand: string; version: string };

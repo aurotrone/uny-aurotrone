@@ -61,13 +61,13 @@ export async function runDoctorStartupReadinessSteps(params: {
     countRepairableGatewayMaintenanceStartupFailures,
     repairGatewayMaintenanceStartupFailures,
   } = await import("../infra/gateway-boot-lifecycle.js");
-  const [{ decideDoctorPendingFromLiveStores }, { resolveOStateSqlitePath }] =
+  const [{ decideDoctorPendingFromLiveStores }, { resolveAurotroneStateSqlitePath }] =
     await Promise.all([
       import("../commands/doctor-live-store-pending.js"),
-      import("../state/o-state-db.paths.js"),
+      import("../state/aurotrone-state-db.paths.js"),
     ]);
   await traceDoctorMaintenancePending("boot-lifecycle", () =>
-    decideDoctorPendingFromLiveStores([resolveOStateSqlitePath()], async () =>
+    decideDoctorPendingFromLiveStores([resolveAurotroneStateSqlitePath()], async () =>
       (await countRepairableGatewayMaintenanceStartupFailures()) > 0 ? "work" : "none",
     ),
   );

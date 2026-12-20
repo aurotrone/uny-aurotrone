@@ -1,6 +1,6 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { ChannelInteractionBindingV1 } from "o/plugin-sdk/session-binding-runtime";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { ChannelInteractionBindingV1 } from "aurotrone/plugin-sdk/session-binding-runtime";
 import { setSlackRuntime } from "./runtime.js";
 
 export function installSlackTestRuntime(overrides?: Parameters<typeof createPluginRuntimeMock>[0]) {

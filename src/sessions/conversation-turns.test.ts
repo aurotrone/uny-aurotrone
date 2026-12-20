@@ -133,7 +133,7 @@ it("claims an exact reply without visiting unrelated pending turns", async () =>
   );
   const registry: Map<unknown, unknown> | undefined = Object.getOwnPropertyDescriptor(
     globalThis,
-    Symbol.for("o.pendingConversationTurns"),
+    Symbol.for("aurotrone.pendingConversationTurns"),
   )?.value;
   if (!registry) {
     throw new Error("pending-turn registry was not initialized");

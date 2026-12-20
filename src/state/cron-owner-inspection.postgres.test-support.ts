@@ -14,10 +14,10 @@ import { installDatabaseEngineSelection } from "../infra/database-engine/context
 import { getPostgresPhysicalFacts } from "../infra/database-engine/physical-facts.js";
 import { resolveDatabaseFamilyEngines } from "../infra/database-engine/registry.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
 
 const engine = process.argv[2];
 assert(engine === "postgres" || engine === "sqlite");
@@ -33,7 +33,7 @@ installDatabaseEngineSelection({
 });
 let namespace: string | undefined;
 try {
-  const database = withEngineStoreAdmission(() => openOStateDatabase());
+  const database = withEngineStoreAdmission(() => openAurotroneStateDatabase());
   namespace = getPostgresPhysicalFacts(database.db)?.namespace;
   const assertSqlBoundary = () => {
     const query = () => database.db.prepare("SELECT 1").get();
@@ -45,7 +45,7 @@ try {
   };
   const storePath = path.join(stateDir, "cron", "jobs.json");
   withEngineStoreAdmission(() =>
-    runOStateWriteTransaction((state) =>
+    runAurotroneStateWriteTransaction((state) =>
       saveCronStoreInDatabase(state, cronStoreKey(storePath), {
         version: 1,
         jobs: [cronTestJob({ id: "owned-job", agentId: "main" })],
@@ -66,7 +66,7 @@ try {
   assertSqlBoundary();
   console.log(`cron owner inspection passed on the Gateway thread: ${engine}`);
 } finally {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   if (namespace) {
     const client = new pg.Client({ connectionString: connection });
     await client.connect();

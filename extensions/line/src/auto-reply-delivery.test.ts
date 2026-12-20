@@ -1,5 +1,5 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import { chunkMarkdownText } from "o/plugin-sdk/reply-runtime";
+import { chunkMarkdownText } from "aurotrone/plugin-sdk/reply-runtime";
 import { describe, expect, it, vi } from "vitest";
 import {
   createDeps,

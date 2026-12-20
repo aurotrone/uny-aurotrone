@@ -7,7 +7,7 @@ import type {
   VerboseLevel,
 } from "../../auto-reply/thinking.js";
 import { resolveSessionStorePathCore, type SessionEntry } from "../../config/sessions.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   applySessionYieldWait,
   prepareGatewaySessionBackgroundProcessScope,
@@ -199,7 +199,7 @@ export function createSessionStatusTool(opts?: {
   agentSessionKey?: string;
   requesterAgentIdOverride?: string;
   runSessionKey?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   sandboxed?: boolean;
   activeModelProvider?: string;
   activeModelId?: string;

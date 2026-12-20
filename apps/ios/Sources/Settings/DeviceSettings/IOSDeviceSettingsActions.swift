@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import UIKit
 import UserNotifications
 
@@ -129,13 +129,13 @@ enum IOSDeviceSettingsActions {
         }
     }
 
-    private static var locationMode: OLocationMode {
+    private static var locationMode: AurotroneLocationMode {
         UserDefaults.standard.string(forKey: "location.enabledMode")
-            .flatMap(OLocationMode.init(rawValue:)) ?? .off
+            .flatMap(AurotroneLocationMode.init(rawValue:)) ?? .off
     }
 
     static func applyLocationMode(
-        _ mode: OLocationMode,
+        _ mode: AurotroneLocationMode,
         appModel: NodeAppModel,
         isCurrent: @MainActor () -> Bool = { true }) async -> Bool
     {
@@ -218,7 +218,7 @@ enum IOSDeviceSettingsActions {
 
     static func registerForRemoteNotificationsIfEnrollmentReady(status: UNAuthorizationStatus) {
         guard NotificationServingPreference.isEnabled(),
-              !PushBuildConfig.current.usesOHostedRelay || PushEnrollmentConsent.disclosureAccepted,
+              !PushBuildConfig.current.usesAurotroneHostedRelay || PushEnrollmentConsent.disclosureAccepted,
               SettingsNotificationStatus(status).allowsNotifications
         else { return }
         #if DEBUG
@@ -232,7 +232,7 @@ enum IOSDeviceSettingsActions {
         isCurrent: @MainActor () -> Bool) async -> Bool
     {
         guard !Task.isCancelled, isCurrent() else { return false }
-        if PushBuildConfig.current.usesOHostedRelay, !PushEnrollmentConsent.disclosureAccepted {
+        if PushBuildConfig.current.usesAurotroneHostedRelay, !PushEnrollmentConsent.disclosureAccepted {
             guard await confirmDisclosure(), !Task.isCancelled, isCurrent() else { return false }
             PushEnrollmentConsent.markDisclosureAccepted()
         }

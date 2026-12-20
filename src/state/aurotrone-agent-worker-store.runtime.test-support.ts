@@ -3,5 +3,5 @@ import { createTestEntrypoint } from "../infra/runtime-entrypoint.test-support.t
 const entrypoint = createTestEntrypoint(import.meta.url, "state");
 
 export const agentWorkerStoreFixtureEntrypoint = entrypoint(
-  "o-agent-worker-store.test-support",
+  "aurotrone-agent-worker-store.test-support",
 );

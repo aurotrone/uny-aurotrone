@@ -226,7 +226,7 @@ async function main() {
       version: "dev",
       platform: "dev",
       mode: "cli",
-      instanceId: "o-dev-ios-node-e2e",
+      instanceId: "aurotrone-dev-ios-node-e2e",
     },
     locale: "en-US",
     userAgent: "ios-node-e2e",

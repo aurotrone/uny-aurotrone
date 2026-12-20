@@ -107,7 +107,7 @@ function repositoryFixture(closeAt?: ClosingBoundary) {
       source: {
         kind: "repository",
         url: "https://github.com/example/repository.git",
-        branch: "o/session",
+        branch: "aurotrone/session",
         baseCommit,
         runSetupScript: !checkpoint,
         ...(checkpoint ? { checkpoint: checkpointFiles } : {}),

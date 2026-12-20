@@ -6,7 +6,7 @@ import {
   fixtureReceiptClientSource,
   openFixtureReceiptChannel,
 } from "../../../helpers/fixture-receipts.js";
-import { createOTestInstance } from "../../../helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../../../helpers/aurotrone-test-instance.js";
 
 export async function createCodexReceiptClient(root: string) {
   const receipts = await openFixtureReceiptChannel();
@@ -18,7 +18,7 @@ export async function createCodexReceiptClient(root: string) {
   return { receipts, receiptClientUrl: pathToFileURL(clientPath).href };
 }
 
-type InstanceOptions = Parameters<typeof createOTestInstance>[0];
+type InstanceOptions = Parameters<typeof createAurotroneTestInstance>[0];
 
 export async function createCodexProductInstance({
   receiptClientUrl,
@@ -37,7 +37,7 @@ export async function createCodexProductInstance({
   const { CODEX_APP_SERVER_VERSION } = await loadBundledPluginFacade<{
     CODEX_APP_SERVER_VERSION: string;
   }>({ pluginId: "codex", artifactBasename: "test-api.js" });
-  return createOTestInstance({
+  return createAurotroneTestInstance({
     ...options,
     env: {
       AUROTRONE_AGENT_HARNESS_FALLBACK: "none",

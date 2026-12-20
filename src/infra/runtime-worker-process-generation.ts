@@ -2,7 +2,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
 const holder = resolveGlobalSingleton(
-  Symbol.for("o.processRuntimeWorkerGeneration"),
+  Symbol.for("aurotrone.processRuntimeWorkerGeneration"),
   (): { resolve?: (url: URL) => URL } => ({}),
 );
 

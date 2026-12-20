@@ -1,13 +1,13 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { createCorePluginStateSyncKeyedStore } from "../../plugin-state/plugin-state-store.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { closePreparedModelRuntimeSnapshots } from "../prepared-model-runtime.lifecycle.js";
 
@@ -79,7 +79,7 @@ function storedModels(namespace = "models.v4") {
 
 describe("openrouter-model-capabilities", () => {
   beforeEach(() => {
-    stateDir = mkdtempSync(join(tmpdir(), "o-openrouter-capabilities-"));
+    stateDir = mkdtempSync(join(tmpdir(), "aurotrone-openrouter-capabilities-"));
     resetPluginStateStoreForTests();
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     for (const key of [
@@ -96,7 +96,7 @@ describe("openrouter-model-capabilities", () => {
   afterEach(async () => {
     try {
       await closePreparedModelRuntimeSnapshots();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       resetPluginStateStoreForTests();
     } finally {
       vi.unstubAllEnvs();

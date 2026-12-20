@@ -17,7 +17,7 @@ import * as commandExec from "../../process/exec.js";
 import type { SpawnResult } from "../../process/exec.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { isPidAlive } from "../../shared/pid-alive.js";
-import * as stateLease from "../../state/o-state-lease.js";
+import * as stateLease from "../../state/aurotrone-state-lease.js";
 import { createCommandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import { killPidIfAlive } from "../../test-utils/process-tree.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
@@ -73,7 +73,7 @@ describe("ManagedWorktreeService diagnostics", () => {
     (await service.listRegistryRecords()).find((record) => record.id === id);
 
   beforeEach(async () => {
-    root = tempDirs.make("o-worktree-errors-");
+    root = tempDirs.make("aurotrone-worktree-errors-");
     repo = await initializeRepository(root);
     service = new ManagedWorktreeService({
       env: { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") },
@@ -84,7 +84,7 @@ describe("ManagedWorktreeService diagnostics", () => {
   it.each(["create", "restore"] as const)("reports %s cleanup failures", async (phase) => {
     const removeFails = phase === "restore";
     const name = "cleanup-failure";
-    const branch = `o/${name}`;
+    const branch = `aurotrone/${name}`;
     let record;
     if (phase === "restore") {
       record = await create(name);
@@ -211,7 +211,7 @@ describe("ManagedWorktreeService diagnostics", () => {
         snapshotRef,
       });
       await expect(
-        git(repo, "show-ref", "--verify", `refs/o/removals/${created.id}`),
+        git(repo, "show-ref", "--verify", `refs/aurotrone/removals/${created.id}`),
       ).rejects.toThrow();
       const restored = await service.restore({ id: created.id });
       expect(await fs.readFile(readme(restored.path), "utf8")).toBe(contents);
@@ -227,7 +227,7 @@ describe("ManagedWorktreeService diagnostics", () => {
     await git(path.join(root, "remote.git"), "symbolic-ref", "HEAD", "refs/heads/main");
     await git(repo, "remote", "set-head", "origin", "-a");
     const name = "retry-evidence";
-    const branch = `o/${name}`;
+    const branch = `aurotrone/${name}`;
     let allocatedPath: string | undefined;
     let checkoutFailed = false;
     vi.spyOn(commandExec, "runCommandWithTimeout").mockImplementation(async (argv, options) => {
@@ -328,8 +328,8 @@ describe("ManagedWorktreeService diagnostics", () => {
       const worktree = await materialize("private-removal");
       const finalizeGate = createEnteredGate();
       let callbackResult: unknown;
-      const acquire = stateLease.withOStateLeaseAsync;
-      vi.spyOn(stateLease, "withOStateLeaseAsync").mockImplementation(async (...args) => {
+      const acquire = stateLease.withAurotroneStateLeaseAsync;
+      vi.spyOn(stateLease, "withAurotroneStateLeaseAsync").mockImplementation(async (...args) => {
         if (args[0].scope !== WORKTREE_MUTATION_LEASE_SCOPE) {
           return await acquire(...args);
         }
@@ -507,14 +507,14 @@ describe("ManagedWorktreeService diagnostics", () => {
       });
       expect(records()[0]?.message).not.toContain(worktree.path);
       expect(records()[0]?.message).not.toContain("customer");
-      const snapshotRef = `refs/o/snapshots/${worktree.id}`;
+      const snapshotRef = `refs/aurotrone/snapshots/${worktree.id}`;
       expect((await findRecord(worktree.id))?.snapshotRef).toBe(snapshotRef);
       expect(await git(repo, "show", `${snapshotRef}:README.md`)).toBe("recover this edit");
       fault.mockRestore();
       await fs.writeFile(readme(worktree.path), "latest edit\n");
       await service.remove({ id: worktree.id, reason: "retry" });
       expect(
-        await git(repo, "for-each-ref", "--format=%(refname)", "refs/o/snapshots/"),
+        await git(repo, "for-each-ref", "--format=%(refname)", "refs/aurotrone/snapshots/"),
       ).toBe(snapshotRef);
       const restored = await service.restore({ id: worktree.id });
       expect(await fs.readFile(readme(restored.path), "utf8")).toBe("latest edit\n");

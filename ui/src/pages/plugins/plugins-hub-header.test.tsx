@@ -78,7 +78,7 @@ it("keeps Plugins hub tabs and actions live in the shared hub header", () => {
   expect(view.getByRole("heading", { level: 1 }).textContent).toBe("Skills");
   expect(view.getByRole("tab", { name: "Skills" }).getAttribute("aria-selected")).toBe("true");
   expect(view.getByRole("link", { name: "Learn more" }).getAttribute("href")).toBe(
-    "https://docs.o.ai/tools/skills",
+    "https://docs.aurotrone.ai/tools/skills",
   );
 });
 

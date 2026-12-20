@@ -309,7 +309,7 @@ export function createAndroidFirebaseDistribution({ env = process.env } = {}) {
       !Number.isSafeInteger(plan.wearVersionCode) ||
       plan.wearVersionCode <= plan.versionCode ||
       typeof playRef !== "string" ||
-      !playRef.startsWith("refs/o/mobile-releases/android/")
+      !playRef.startsWith("refs/aurotrone/mobile-releases/android/")
     ) {
       throw new Error(
         "Firebase distribution requires the saved internal Android plan and its verified Play upload ref.",
@@ -336,7 +336,7 @@ export function createAndroidFirebaseDistribution({ env = process.env } = {}) {
             `Firebase ${audience} release notes are missing or their digest changed.`,
           );
         }
-        const file = `o-${plan.version}-${audience === "phone" ? "play" : "wear"}-release.aab`;
+        const file = `aurotrone-${plan.version}-${audience === "phone" ? "play" : "wear"}-release.aab`;
         const filename = path.join(artifactsDirectory, file);
         if (!fs.lstatSync(filename).isFile()) {
           throw new Error(`Retained ${audience} AAB must be a regular file.`);

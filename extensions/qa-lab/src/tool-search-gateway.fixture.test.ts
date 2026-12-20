@@ -60,8 +60,8 @@ describe("tool search gateway fetch configuration", () => {
 });
 
 it("counts target mentions from zstd SQLite transcript rows", async () => {
-  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-tool-search-sqlite-"));
-  const sqlitePath = path.join(stateDir, "agents", "qa", "agent", "o-agent.sqlite");
+  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-tool-search-sqlite-"));
+  const sqlitePath = path.join(stateDir, "agents", "qa", "agent", "aurotrone-agent.sqlite");
   await fs.mkdir(path.dirname(sqlitePath), { recursive: true });
   const db = new DatabaseSync(sqlitePath);
   try {
@@ -115,7 +115,7 @@ describe("tool search gateway e2e lane result", () => {
     await Promise.all(roots.splice(0).map((root) => fs.rm(root, { force: true, recursive: true })));
   });
   async function createLaneHarness(logs?: () => string) {
-    const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-tool-search-lane-"));
+    const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-tool-search-lane-"));
     roots.push(tempRoot);
     const configPath = path.join(tempRoot, "aurotrone.json");
     await fs.writeFile(configPath, "{}\n", "utf8");

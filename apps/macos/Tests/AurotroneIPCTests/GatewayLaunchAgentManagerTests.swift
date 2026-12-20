@@ -55,12 +55,12 @@ struct GatewayLaunchAgentManagerTests {
             let retained = ["legacy", "retained-bun"].contains(mode)
             let restoring = mode.hasPrefix("restore")
                 ? GatewayLaunchAgentManager.InstalledServiceCLI(
-                    prefix: ["/fixture/node", "/fixture/old package/o.mjs"], sqliteLibrary: nil) : nil
+                    prefix: ["/fixture/node", "/fixture/old package/aurotrone.mjs"], sqliteLibrary: nil) : nil
             let legacy: GatewayLaunchAgentManager.InstalledServiceCLI? = retained
                 ? .init(
                     prefix: [
                         mode == "legacy" ? "/fixture/node" : "/fixture/runtime/old/bin/bun",
-                        "/fixture/o.mjs",
+                        "/fixture/aurotrone.mjs",
                     ],
                     sqliteLibrary: nil) : nil
             let arguments = ["install", "--force"] + (restoring == nil ? [] : ["--runtime", "node"])
@@ -76,7 +76,7 @@ struct GatewayLaunchAgentManagerTests {
                 })
             let calls = GatewayLaunchAgentManager.testingDaemonCommandCallsSnapshot()
             if rejected {
-                #expect(error?.contains("Reinstall O.app") == true)
+                #expect(error?.contains("Reinstall Aurotrone.app") == true)
                 #expect(calls.isEmpty)
                 return
             }
@@ -91,7 +91,7 @@ struct GatewayLaunchAgentManagerTests {
                     : #"{"definition":null,"revision":"observed-pin"}"#
                 let restoration = restoring == nil ? [] : [
                     "--restore-service-cli",
-                    #"{"entrypoint":"/fixture/old package/o.mjs","# +
+                    #"{"entrypoint":"/fixture/old package/aurotrone.mjs","# +
                         #""executable":"/fixture/node","sqliteLibrary":null}"#,
                 ]
                 #expect(calls == [
@@ -157,10 +157,10 @@ struct GatewayLaunchAgentManagerTests {
     }
 
     @Test func `attach-only marker belongs to the selected state directory`() {
-        let stateDirectory = URL(fileURLWithPath: "/tmp/o-elevation-state", isDirectory: true)
+        let stateDirectory = URL(fileURLWithPath: "/tmp/aurotrone-elevation-state", isDirectory: true)
 
         #expect(GatewayLaunchAgentManager.disableLaunchAgentMarkerURL(in: stateDirectory).path ==
-            "/tmp/o-elevation-state/disable-launchagent")
+            "/tmp/aurotrone-elevation-state/disable-launchagent")
     }
 
     @Test func `gateway launchd artifacts follow default and named profile labels`() {
@@ -170,27 +170,27 @@ struct GatewayLaunchAgentManagerTests {
         let work = AppProfile(environment: ["AUROTRONE_PROFILE": "work"])
 
         #expect(GatewayLaunchAgentManager.plistURL(homeDirectory: home, profile: base).path ==
-            "/Users/test/Library/LaunchAgents/ai.o.gateway.plist")
+            "/Users/test/Library/LaunchAgents/ai.aurotrone.gateway.plist")
         #expect(GatewayLaunchAgentManager.plistURL(homeDirectory: home, profile: work).path ==
-            "/Users/test/Library/LaunchAgents/ai.o.work.plist")
+            "/Users/test/Library/LaunchAgents/ai.aurotrone.work.plist")
         let baseArtifacts = GatewayLaunchAgentManager.generatedEnvironmentArtifacts(
             directory: directory,
             profile: base)
         let workArtifacts = GatewayLaunchAgentManager.generatedEnvironmentArtifacts(
             directory: directory,
             profile: work)
-        #expect(baseArtifacts.environment.path == "/state/service-env/ai.o.gateway.env")
-        #expect(baseArtifacts.wrapper.path == "/state/service-env/ai.o.gateway-env-wrapper.sh")
-        #expect(workArtifacts.environment.path == "/state/service-env/ai.o.work.env")
-        #expect(workArtifacts.wrapper.path == "/state/service-env/ai.o.work-env-wrapper.sh")
+        #expect(baseArtifacts.environment.path == "/state/service-env/ai.aurotrone.gateway.env")
+        #expect(baseArtifacts.wrapper.path == "/state/service-env/ai.aurotrone.gateway-env-wrapper.sh")
+        #expect(workArtifacts.environment.path == "/state/service-env/ai.aurotrone.work.env")
+        #expect(workArtifacts.wrapper.path == "/state/service-env/ai.aurotrone.work-env-wrapper.sh")
     }
 
     @Test func `gateway daemon command selects named profile at the root`() async throws {
         let root = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: root) }
-        let executable = root.appendingPathComponent("node_modules/.bin/o")
+        let executable = root.appendingPathComponent("node_modules/.bin/aurotrone")
         try makeExecutableForTests(at: executable)
-        let command = await CommandResolver.localAurotroneCommand(
+        let command = await CommandResolver.localOpenauroCommand(
             subcommand: "gateway",
             extraArgs: ["status", "--json"],
             projectRoot: root,
@@ -212,7 +212,7 @@ struct GatewayLaunchAgentManagerTests {
         try FileManager.default.createDirectory(at: agents, withIntermediateDirectories: true)
         let data = try PropertyListSerialization.data(
             fromPropertyList: [
-                "ProgramArguments": ["node", "o.mjs", "gateway"],
+                "ProgramArguments": ["node", "aurotrone.mjs", "gateway"],
                 "EnvironmentVariables": [
                     "AUROTRONE_SERVICE_MARKER": "aurotrone",
                     "AUROTRONE_SERVICE_KIND": "gateway",
@@ -220,11 +220,11 @@ struct GatewayLaunchAgentManagerTests {
             ],
             format: .xml,
             options: 0)
-        try data.write(to: agents.appendingPathComponent("ai.o.p1402.plist"))
+        try data.write(to: agents.appendingPathComponent("ai.aurotrone.p1402.plist"))
 
         let claim = GatewayLaunchAgentManager.conflictingProfileClaimOwner(
             port: 55636,
-            excludingLabel: "ai.o.p2380",
+            excludingLabel: "ai.aurotrone.p2380",
             homeDirectory: home)
 
         #expect(claim?.contains("p1402") == true)
@@ -241,12 +241,12 @@ struct GatewayLaunchAgentManagerTests {
             ],
             format: .xml,
             options: 0)
-        try data.write(to: agents.appendingPathComponent("ai.o.gateway-tunnel.plist"))
-        try Data("not a plist".utf8).write(to: agents.appendingPathComponent("ai.o.unrelated.plist"))
+        try data.write(to: agents.appendingPathComponent("ai.aurotrone.gateway-tunnel.plist"))
+        try Data("not a plist".utf8).write(to: agents.appendingPathComponent("ai.aurotrone.unrelated.plist"))
 
         #expect(GatewayLaunchAgentManager.conflictingProfileClaimOwner(
             port: 55636,
-            excludingLabel: "ai.o.qa",
+            excludingLabel: "ai.aurotrone.qa",
             homeDirectory: home) == nil)
     }
 
@@ -257,7 +257,7 @@ struct GatewayLaunchAgentManagerTests {
         try FileManager.default.createDirectory(at: agents, withIntermediateDirectories: true)
         let data = try PropertyListSerialization.data(
             fromPropertyList: [
-                "ProgramArguments": ["node", "o.mjs", "gateway", "--port", "18789"],
+                "ProgramArguments": ["node", "aurotrone.mjs", "gateway", "--port", "18789"],
                 "EnvironmentVariables": [
                     "AUROTRONE_SERVICE_MARKER": "aurotrone",
                     "AUROTRONE_SERVICE_KIND": "gateway",
@@ -265,11 +265,11 @@ struct GatewayLaunchAgentManagerTests {
             ],
             format: .xml,
             options: 0)
-        try data.write(to: agents.appendingPathComponent("ai.o.gateway.plist"))
+        try data.write(to: agents.appendingPathComponent("ai.aurotrone.gateway.plist"))
 
         #expect(GatewayLaunchAgentManager.conflictingProfileClaimOwner(
             port: 18789,
-            excludingLabel: "ai.o.qa",
+            excludingLabel: "ai.aurotrone.qa",
             homeDirectory: home)?.contains("default") == true)
     }
 
@@ -283,7 +283,7 @@ struct GatewayLaunchAgentManagerTests {
                 withIntermediateDirectories: true)
             let arguments = [
                 "/Users/Test/.aurotrone/tools/node/bin/node",
-                "/Users/Test/.aurotrone/lib/node_modules/o/dist/index.js",
+                "/Users/Test/.aurotrone/lib/node_modules/aurotrone/dist/index.js",
                 "gateway",
             ]
             let data = try PropertyListSerialization.data(
@@ -337,7 +337,7 @@ struct GatewayLaunchAgentManagerTests {
     @Test func `attach only runtime override blocks gateway launch agent writes`() async throws {
         try await TestIsolation.withIsolatedState {
             let dir = FileManager().temporaryDirectory
-                .appendingPathComponent("o-attach-only-\(UUID().uuidString)", isDirectory: true)
+                .appendingPathComponent("aurotrone-attach-only-\(UUID().uuidString)", isDirectory: true)
             let marker = dir.appendingPathComponent("disable-launchagent")
             try FileManager().createDirectory(at: dir, withIntermediateDirectories: true)
             defer { try? FileManager().removeItem(at: dir) }
@@ -394,7 +394,7 @@ struct GatewayLaunchAgentManagerTests {
     @Test func `unintercepted daemon commands fail closed during tests`() async {
         await TestIsolation.withIsolatedState {
             let marker = FileManager.default.temporaryDirectory
-                .appendingPathComponent("o-no-disable-marker-\(UUID().uuidString)")
+                .appendingPathComponent("aurotrone-no-disable-marker-\(UUID().uuidString)")
             defer {
                 GatewayLaunchAgentManager.setTestingDisableLaunchAgentMarkerURL(nil)
                 GatewayLaunchAgentManager.setTestingInterceptDaemonCommands(false)
@@ -451,7 +451,7 @@ struct GatewayLaunchAgentManagerTests {
     func `gateway daemon failures preserve actionable recovery hints`(_ scenario: String) async {
         await TestIsolation.withIsolatedState {
             let marker = FileManager.default.temporaryDirectory
-                .appendingPathComponent("o-no-disable-marker-\(UUID().uuidString)")
+                .appendingPathComponent("aurotrone-no-disable-marker-\(UUID().uuidString)")
             defer {
                 GatewayLaunchAgentManager.setTestingDisableLaunchAgentMarkerURL(nil)
                 GatewayLaunchAgentManager.setTestingInterceptDaemonCommands(false)
@@ -532,7 +532,7 @@ struct GatewayLaunchAgentManagerTests {
 
     @Test func `launch agent plist snapshot parses args and env`() throws {
         let url = FileManager().temporaryDirectory
-            .appendingPathComponent("o-launchd-\(UUID().uuidString).plist")
+            .appendingPathComponent("aurotrone-launchd-\(UUID().uuidString).plist")
         let plist: [String: Any] = [
             "ProgramArguments": ["aurotrone", "gateway", "--port", "18789", "--bind", "loopback"],
             "EnvironmentVariables": [
@@ -553,14 +553,14 @@ struct GatewayLaunchAgentManagerTests {
 
     @Test func `launch agent plist snapshot merges canonical generated environment`() throws {
         let directory = FileManager().temporaryDirectory
-            .appendingPathComponent("o-launchd-env-\(UUID().uuidString)", isDirectory: true)
-        let plistURL = directory.appendingPathComponent("ai.o.gateway.plist")
-        let environmentFileURL = directory.appendingPathComponent("ai.o.gateway.env")
-        let wrapperURL = directory.appendingPathComponent("ai.o.gateway-env-wrapper.sh")
+            .appendingPathComponent("aurotrone-launchd-env-\(UUID().uuidString)", isDirectory: true)
+        let plistURL = directory.appendingPathComponent("ai.aurotrone.gateway.plist")
+        let environmentFileURL = directory.appendingPathComponent("ai.aurotrone.gateway.env")
+        let wrapperURL = directory.appendingPathComponent("ai.aurotrone.gateway-env-wrapper.sh")
         try FileManager().createDirectory(at: directory, withIntermediateDirectories: true)
         try "#!/bin/sh\n".write(to: wrapperURL, atomically: true, encoding: .utf8)
         try """
-        # Generated by O. Do not edit while the gateway service is installed.
+        # Generated by Aurotrone. Do not edit while the gateway service is installed.
         export CUSTOM_GATEWAY_TOKEN='custom-token'
         export MULTILINE_FIXTURE='first line
         second line'\\''s literal $VALUE and `command`'
@@ -597,10 +597,10 @@ struct GatewayLaunchAgentManagerTests {
 
     @Test func `launch agent plist snapshot ignores unreferenced generated environment`() throws {
         let directory = FileManager().temporaryDirectory
-            .appendingPathComponent("o-launchd-env-\(UUID().uuidString)", isDirectory: true)
-        let plistURL = directory.appendingPathComponent("ai.o.gateway.plist")
-        let environmentFileURL = directory.appendingPathComponent("ai.o.gateway.env")
-        let wrapperURL = directory.appendingPathComponent("ai.o.gateway-env-wrapper.sh")
+            .appendingPathComponent("aurotrone-launchd-env-\(UUID().uuidString)", isDirectory: true)
+        let plistURL = directory.appendingPathComponent("ai.aurotrone.gateway.plist")
+        let environmentFileURL = directory.appendingPathComponent("ai.aurotrone.gateway.env")
+        let wrapperURL = directory.appendingPathComponent("ai.aurotrone.gateway-env-wrapper.sh")
         try FileManager().createDirectory(at: directory, withIntermediateDirectories: true)
         try "#!/bin/sh\n".write(to: wrapperURL, atomically: true, encoding: .utf8)
         try "export AUROTRONE_GATEWAY_TOKEN='unreferenced-token'\n"
@@ -622,7 +622,7 @@ struct GatewayLaunchAgentManagerTests {
 
     @Test func `launch agent plist snapshot allows missing bind`() throws {
         let url = FileManager().temporaryDirectory
-            .appendingPathComponent("o-launchd-\(UUID().uuidString).plist")
+            .appendingPathComponent("aurotrone-launchd-\(UUID().uuidString).plist")
         let plist: [String: Any] = [
             "ProgramArguments": ["aurotrone", "gateway", "--port", "18789"],
         ]
@@ -636,17 +636,17 @@ struct GatewayLaunchAgentManagerTests {
     }
 
     @Test(arguments: [
-        ["/fixture/managed/o"],
-        ["/fixture/node", "/fixture/o.mjs"],
-        ["/fixture/app runtime/bun", "/fixture/o.mjs"],
-        ["bun", "/fixture/o.mjs"],
+        ["/fixture/managed/aurotrone"],
+        ["/fixture/node", "/fixture/aurotrone.mjs"],
+        ["/fixture/app runtime/bun", "/fixture/aurotrone.mjs"],
+        ["bun", "/fixture/aurotrone.mjs"],
     ])
     func `all daemon actions resolve locally before the execution intercept`(
         cliPrefix: [String]) async
     {
         await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": TestIsolation.tempConfigPath()]) {
             let marker = FileManager.default.temporaryDirectory
-                .appendingPathComponent("o-no-disable-marker-\(UUID().uuidString)")
+                .appendingPathComponent("aurotrone-no-disable-marker-\(UUID().uuidString)")
             GatewayLaunchAgentManager.setTestingDisableLaunchAgentMarkerURL(marker)
             GatewayLaunchAgentManager.setTestingInterceptDaemonCommands(
                 true, resolveCLI: { _, _ in .executable(cliPrefix) })

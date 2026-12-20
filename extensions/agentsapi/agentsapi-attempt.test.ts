@@ -2,24 +2,24 @@ import path from "node:path";
 import {
   queueAgentHarnessMessage,
   type AgentHarnessAttemptParamsV2,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createMockPluginRegistry,
   initializeGlobalHookRunner,
   loadUserTurnTranscriptRecorderFactoryForTest,
   resetGlobalHookRunner,
   runInHarnessToolAuthorityForTest,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import * as transcriptRuntime from "o/plugin-sdk/session-transcript-runtime";
-import { useSessionStoreTempDirs } from "o/plugin-sdk/sqlite-runtime-testing";
-import { awaitGateBeforeSettlement, withinTest } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import * as transcriptRuntime from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeUserMessage } from "../test-support/message-fixtures.test-support.js";
 import { runAgentsApiAttempt, type AgentsApiPromptHistories } from "./agentsapi-attempt.js";
@@ -33,12 +33,12 @@ import { createHostedSession, createTurn } from "./agentsapi.test-support.js";
 const { createSession, registerRun } = vi.hoisted(() => ({
   createSession: vi.fn<typeof import("./agentsapi-session.js").createAgentsApiSession>(),
   registerRun:
-    vi.fn<typeof import("o/plugin-sdk/agent-harness-runtime").setActiveEmbeddedRun>(),
+    vi.fn<typeof import("aurotrone/plugin-sdk/agent-harness-runtime").setActiveEmbeddedRun>(),
 }));
 
 vi.mock("./agentsapi-session.js", () => ({ createAgentsApiSession: createSession }));
-vi.mock("o/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/agent-harness-runtime")>();
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>();
   return {
     ...actual,
     setActiveEmbeddedRun: (...args: Parameters<typeof actual.setActiveEmbeddedRun>) => {
@@ -214,14 +214,14 @@ describe("Agents API completed reply settlement", () => {
     expect(nativeRows).toHaveLength(2);
     expect(nativeRows).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ role: "assistant", __o: { runId: "run-fixture" } }),
+        expect.objectContaining({ role: "assistant", __aurotrone: { runId: "run-fixture" } }),
         expect.objectContaining({
           role: "toolResult",
-          __o: expect.objectContaining({ runId: "run-fixture" }),
+          __aurotrone: expect.objectContaining({ runId: "run-fixture" }),
         }),
       ]),
     );
-    fixture.completeNext("next-o-run", "Follow-up completed.", [
+    fixture.completeNext("next-aurotrone-run", "Follow-up completed.", [
       { turn: completedTurn, items: [command, completedItem] },
     ]);
     const result = await fixture.run();
@@ -229,7 +229,7 @@ describe("Agents API completed reply settlement", () => {
     expect(result.assistantTexts).toEqual(["Follow-up completed."]);
     const messages = await fixture.messages();
     expect(messages.filter(isNativeCommand)).toEqual(nativeRows);
-    expect(messages.at(-1)).toMatchObject({ __o: { runId: "next-o-run" } });
+    expect(messages.at(-1)).toMatchObject({ __aurotrone: { runId: "next-aurotrone-run" } });
     await expect(
       recordAgentsApiNativeToolTranscript(
         fixture.params,
@@ -289,7 +289,7 @@ describe("Agents API completed reply settlement", () => {
       const manager = await SessionManager.openAsync(fixture.target, fixture.params.workspaceDir);
       const saved = manager.getBranch().find((entry) => entry.type === "message");
       assert(saved?.type === "message");
-      expect(saved.message).toMatchObject({ __o: { runId: fixture.params.runId } });
+      expect(saved.message).toMatchObject({ __aurotrone: { runId: fixture.params.runId } });
       expect(publish).toHaveBeenCalledExactlyOnceWith({
         ...fixture.target,
         update: {
@@ -434,7 +434,7 @@ it.for(["same run", "new run", "reset binding", "cancelled", "revoked"] as const
     expect(first.terminal).toEqual({ kind: "failed", source: "prompt", error: failure });
     expect(histories).toEqual([priorHistory]);
     expect(steering.getPersistedMessage?.()).toMatchObject({
-      __o: { steerTargetRunId: fixture.params.runId },
+      __aurotrone: { steerTargetRunId: fixture.params.runId },
     });
 
     fixture.params.prompt = "Continue the current task from the existing transcript.";
@@ -497,7 +497,7 @@ async function createAttempt(pluginConfig: unknown = {}) {
     sessionId: "artifact-reply",
     sessionKey: "agent:main:artifact-reply",
     sessionEntry: undefined,
-    storePath: path.join(workspaceDir, "o-agent.sqlite"),
+    storePath: path.join(workspaceDir, "aurotrone-agent.sqlite"),
   };
   await upsertSessionEntry({
     ...target,

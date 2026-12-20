@@ -562,7 +562,7 @@ function createApprovalPage(
 }
 
 export const ApprovalPage = defineSolidBridge<ApprovalPageProps>(
-  "o-approval-page",
+  "aurotrone-approval-page",
   (_props, host) => {
     const context = useApplication();
     const page = createApprovalPage(context, host);

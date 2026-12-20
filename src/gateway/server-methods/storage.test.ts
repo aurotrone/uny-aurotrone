@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { StorageRegistry } from "../../storage/provider.js";
 import { authorizeOperatorScopesForMethod } from "../method-scopes.js";
 import { coreGatewayHandlers } from "./core-handlers.js";
@@ -26,7 +26,7 @@ afterEach(() => loadedRegistry.mockReset());
 
 function invoke(
   method: "storage.locations.list" | "storage.locations.probe",
-  locations: NonNullable<OConfig["storage"]>["locations"],
+  locations: NonNullable<AurotroneConfig["storage"]>["locations"],
   params: Record<string, unknown> = {},
 ) {
   const config = { storage: { locations } };
@@ -41,7 +41,7 @@ function location(provider: string, settings = {}) {
 
 describe("storage Gateway methods", () => {
   it("lists sanitized destinations without opening roots or activating providers", async () => {
-    const root = path.join(tempDirs.make("o-storage-rpc-"), "missing");
+    const root = path.join(tempDirs.make("aurotrone-storage-rpc-"), "missing");
     const open = vi.fn();
     const storageProviders: StorageRegistry["storageProviders"] = new Map();
     const register = (provider: Parameters<typeof storageProviders.set>[1]["provider"]) =>
@@ -99,7 +99,7 @@ describe("storage Gateway methods", () => {
   ])(
     "probes unavailable %s without creating roots or activating plugins",
     async (provider, state) => {
-      const root = path.join(tempDirs.make("o-storage-rpc-"), "missing");
+      const root = path.join(tempDirs.make("aurotrone-storage-rpc-"), "missing");
       const respond = await invoke(
         "storage.locations.probe",
         { archive: location(provider, { path: root }) },

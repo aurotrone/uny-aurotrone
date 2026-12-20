@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { buildDeviceAuthPayloadV3 } from "../../packages/gateway-client/src/device-auth.ts";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import type { MemorySearchResponse } from "../../packages/memory-host-sdk/src/host/types.ts";
-import { OSchema } from "../../src/config/zod-schema.ts";
+import { AurotroneSchema } from "../../src/config/zod-schema.ts";
 import { stopChild } from "../lib/gateway-bench-child.ts";
 import { getFreePort } from "../lib/gateway-bench-probes.ts";
 import {
@@ -100,7 +100,7 @@ try {
     fs.utimesSync(file, fixtureTime, fixtureTime);
   }
   const port = await getFreePort();
-  const config = OSchema.parse({
+  const config = AurotroneSchema.parse({
     ...BASE_GATEWAY_BENCH_CONFIG,
     agents: {
       ownership: "explicit",
@@ -294,7 +294,7 @@ try {
   const signedAt = Date.now();
   const payload = buildDeviceAuthPayloadV3({
     deviceId: id,
-    clientId: "o-control-ui",
+    clientId: "aurotrone-control-ui",
     clientMode: "ui",
     role: "operator",
     scopes,
@@ -305,7 +305,7 @@ try {
   const connected = await client.request("connect", {
     minProtocol: PROTOCOL_VERSION,
     maxProtocol: PROTOCOL_VERSION,
-    client: { id: "o-control-ui", version: "1.0.0", platform: process.platform, mode: "ui" },
+    client: { id: "aurotrone-control-ui", version: "1.0.0", platform: process.platform, mode: "ui" },
     role: "operator",
     scopes,
     device: {

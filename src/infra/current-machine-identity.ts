@@ -3,7 +3,7 @@ import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { getEnvironmentData, setEnvironmentData } from "node:worker_threads";
 
-export const PROCESS_MACHINE_IDENTITY_KEY = "o.processMachineIdentity";
+export const PROCESS_MACHINE_IDENTITY_KEY = "aurotrone.processMachineIdentity";
 
 export function readProcessMachineIdentity(): string | null {
   // SAFETY: Only this owner publishes the fact; new workers inherit its structured clone.

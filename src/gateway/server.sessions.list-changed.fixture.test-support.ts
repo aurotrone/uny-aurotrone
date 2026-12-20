@@ -18,7 +18,7 @@ export function setupPersistentSessionListTestHarness() {
   let dir: string;
   let used = false;
   const fixture = setupGatewaySessionsTestHarness(async (makeTempDir) => {
-    dir = await fs.realpath(makeTempDir("o-sessions-list-persistent-"));
+    dir = await fs.realpath(makeTempDir("aurotrone-sessions-list-persistent-"));
   });
   afterEach(async () => {
     if (used) {

@@ -4,7 +4,7 @@ import { createProcessSessionFixture } from "../../agents/bash-process-registry.
 import { resetProcessRegistryForTests } from "../../agents/bash-process-registry.test-support.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { dispatchAuthorizationRequest } from "../server-methods.authorization.test-support.js";
 import { roleClient, rolePolicyConfig } from "../session-sharing.test-utils.js";
 import * as placementRuntime from "../worker-environments/placement-session-runtime.js";
@@ -27,7 +27,7 @@ it.each([
 ] as const)(
   "projects and enforces process controls for %s with %s (own=%s, allowed=%s)",
   async (role, writeScope, own, allowed) => {
-    await withOTestState(stateOptions, async (state) => {
+    await withAurotroneTestState(stateOptions, async (state) => {
       const cfg = rolePolicyConfig();
       await state.writeConfig(cfg);
       setRuntimeConfigSnapshot(cfg);
@@ -77,7 +77,7 @@ it.each([
 );
 
 it("lists Gateway-side processes for an Aurotrone session placed on a remote host", async () => {
-  await withOTestState(stateOptions, async () => {
+  await withAurotroneTestState(stateOptions, async () => {
     const cfg = { agents: { defaults: { model: { primary: "anthropic/claude-test" } } } };
     setRuntimeConfigSnapshot(cfg);
     const key = "agent:main:remote-process-test";
@@ -128,7 +128,7 @@ it("lists Gateway-side processes for an Aurotrone session placed on a remote hos
 it.each([true, false])(
   "keeps Gateway-owned processes controllable after a runtime switch (process present: %s)",
   async (present) => {
-    await withOTestState(stateOptions, async () => {
+    await withAurotroneTestState(stateOptions, async () => {
       const cfg = { agents: { defaults: { model: { primary: "anthropic/claude-test" } } } };
       setRuntimeConfigSnapshot(cfg);
       vi.spyOn(placementRuntime, "resolveWorkerPlacementSessionRuntimeAsync").mockResolvedValue(

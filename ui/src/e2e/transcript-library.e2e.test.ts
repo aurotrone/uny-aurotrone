@@ -136,7 +136,7 @@ suite.define(() => {
       await page.goto(
         `${suite.server.baseUrl}settings/advanced?section=transcripts#config-section-transcripts`,
       );
-      const capture = page.locator("o-meeting-capture-settings");
+      const capture = page.locator("aurotrone-meeting-capture-settings");
       await click(capture, "Add source");
       const redirected = new URL(page.url());
       expect(redirected.pathname).toBe("/settings/communications");
@@ -238,12 +238,12 @@ suite.define(() => {
       });
       await click(reader, "Download JSONL");
       await page
-        .locator("o-toast-host")
+        .locator("aurotrone-toast-host")
         .getByRole("alert")
         .filter({ hasText: "Couldn’t download" })
         .waitFor();
       await control(page, "link", "Meeting capture").click();
-      const capture = page.locator("o-meeting-capture-settings");
+      const capture = page.locator("aurotrone-meeting-capture-settings");
       await text(capture, "Not active").waitFor();
       await click(capture, "Edit source 1");
       await control(capture, "textbox", "Title").fill("Weekly design review");

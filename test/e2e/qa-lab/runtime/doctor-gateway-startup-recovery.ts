@@ -117,11 +117,11 @@ function commandEnv(
     ? process.geteuid()
     : undefined,
 ): NodeJS.ProcessEnv {
-  const stateDir = path.join(accountHome, `.o-${profile}`);
+  const stateDir = path.join(accountHome, `.aurotrone-${profile}`);
   const env: NodeJS.ProcessEnv = {
     ...baseEnv,
     HOME: accountHome,
-    AUROTRONE_CONFIG_PATH: path.join(stateDir, "o.json"),
+    AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
     AUROTRONE_PROFILE: profile,
     AUROTRONE_STATE_DIR: stateDir,
     AUROTRONE_SKIP_CHANNELS: "1",
@@ -226,23 +226,23 @@ async function runCommand(
   });
 }
 
-async function runO(
+async function runAurotrone(
   options: ProducerOptions,
   profile: string,
   args: string[],
   env = commandEnv(profile),
 ): Promise<CommandResult> {
-  const invocation = resolveOInvocation(options, profile, args);
+  const invocation = resolveAurotroneInvocation(options, profile, args);
   return await runCommand(options.repoRoot, invocation.command, invocation.args, env);
 }
 
-function resolveOInvocation(
+function resolveAurotroneInvocation(
   options: ProducerOptions,
   profile: string,
   args: string[],
 ): { args: string[]; command: string } {
   return {
-    args: [path.join(options.repoRoot, "o.mjs"), "--profile", profile, ...args],
+    args: [path.join(options.repoRoot, "aurotrone.mjs"), "--profile", profile, ...args],
     command: process.execPath,
   };
 }
@@ -429,8 +429,8 @@ async function waitForGatewayHealthy(
 }> {
   const deadline = Date.now() + 60_000;
   const statusArgs = ["gateway", "status", "--deep", "--require-rpc", "--json"];
-  let status = await runO(options, profile, statusArgs, env);
-  let health = await runO(options, profile, ["gateway", "health", "--json"], env);
+  let status = await runAurotrone(options, profile, statusArgs, env);
+  let health = await runAurotrone(options, profile, ["gateway", "health", "--json"], env);
   while (Date.now() < deadline) {
     try {
       const statusJson = JSON.parse(status.stdout) as GatewayStatusJson;
@@ -448,8 +448,8 @@ async function waitForGatewayHealthy(
     await new Promise<void>((resolve) => {
       setTimeout(resolve, 500);
     });
-    status = await runO(options, profile, statusArgs, env);
-    health = await runO(options, profile, ["gateway", "health", "--json"], env);
+    status = await runAurotrone(options, profile, statusArgs, env);
+    health = await runAurotrone(options, profile, ["gateway", "health", "--json"], env);
   }
   throw new Error(
     `gateway did not become healthy\nstatus=${outputOf(status)}\nhealth=${outputOf(health)}`,
@@ -480,9 +480,9 @@ async function runSystemdRecovery(
   const profile = `qa-doctor-${randomUUID().slice(0, 8)}`;
   const home = os.userInfo().homedir;
   const env = commandEnv(profile, process.env, home);
-  const stateDir = path.join(home, `.o-${profile}`);
-  const configPath = path.join(stateDir, "o.json");
-  const unit = `o-gateway-${profile}.service`;
+  const stateDir = path.join(home, `.aurotrone-${profile}`);
+  const configPath = path.join(stateDir, "aurotrone.json");
+  const unit = `aurotrone-gateway-${profile}.service`;
   const unitPath = path.join(home, ".config", "systemd", "user", unit);
   const dropInDir = `${unitPath}.d`;
   const dropInPath = path.join(dropInDir, "qa-start-limit.conf");
@@ -517,7 +517,7 @@ async function runSystemdRecovery(
       { mode: 0o600 },
     );
 
-    const install = await runO(
+    const install = await runAurotrone(
       options,
       profile,
       ["gateway", "install", "--force", "--json"],
@@ -533,11 +533,11 @@ async function runSystemdRecovery(
     assert.equal(installed, true, `service unit not installed: ${unit}`);
     await waitForGatewayHealthy(options, profile, env);
 
-    const stop = await runO(options, profile, ["gateway", "stop", "--force", "--json"], env);
+    const stop = await runAurotrone(options, profile, ["gateway", "stop", "--force", "--json"], env);
     appendLog(outputOf(stop));
     assertCommandSucceeded(stop, "gateway stop");
     foreignListener = await listen(port);
-    const portDoctor = await runO(
+    const portDoctor = await runAurotrone(
       options,
       profile,
       ["doctor", "--non-interactive", "--no-workspace-suggestions"],
@@ -585,7 +585,7 @@ async function runSystemdRecovery(
       true,
     );
 
-    const failedDoctor = await runO(
+    const failedDoctor = await runAurotrone(
       options,
       profile,
       ["doctor", "--non-interactive", "--no-workspace-suggestions"],
@@ -606,7 +606,7 @@ async function runSystemdRecovery(
       "systemctl daemon-reload after override removal",
     );
 
-    const restart = await runO(options, profile, [...gatewayRecoveryArgs], env);
+    const restart = await runAurotrone(options, profile, [...gatewayRecoveryArgs], env);
     appendLog(outputOf(restart));
     assertCommandSucceeded(restart, "gateway restart");
     const restartJson = JSON.parse(restart.stdout) as {
@@ -651,7 +651,7 @@ async function runSystemdRecovery(
     },
     async () => {
       if (installed) {
-        const uninstall = await runO(
+        const uninstall = await runAurotrone(
           options,
           profile,
           ["gateway", "uninstall", "--json"],
@@ -824,7 +824,7 @@ export const testing = {
   commandEnv,
   gatewayRecoveryArgs,
   main,
-  resolveOInvocation,
+  resolveAurotroneInvocation,
   runProducer,
   writeRecoveryArtifacts,
 };

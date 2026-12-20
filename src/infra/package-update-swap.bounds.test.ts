@@ -78,14 +78,14 @@ describe("package verification bounds", () => {
   );
 
   it("keeps a fresh reader usable after a wall-clock jump forward", () =>
-    withTestDir({ prefix: "o-integrity-clock-forward-" }, async (base) => {
+    withTestDir({ prefix: "aurotrone-integrity-clock-forward-" }, async (base) => {
       const reader = createPackageIntegrityReader(1_000);
       vi.spyOn(Date, "now").mockReturnValue(Date.now() + 60_000);
       await expect(reader.entries(base)).resolves.toEqual([]);
     }));
 
   it("expires a read on time despite a wall-clock jump backward", () =>
-    withTestDir({ prefix: "o-integrity-clock-backward-" }, async (base) => {
+    withTestDir({ prefix: "aurotrone-integrity-clock-backward-" }, async (base) => {
       let now = performance.now();
       vi.spyOn(performance, "now").mockImplementation(() => now);
       const reader = createPackageIntegrityReader(15);
@@ -100,7 +100,7 @@ describe("package verification bounds", () => {
     }));
 
   it("rehashes same-tick observations even after they age", () =>
-    withTestDir({ prefix: "o-integrity-reuse-" }, async (base) => {
+    withTestDir({ prefix: "aurotrone-integrity-reuse-" }, async (base) => {
       const clock = Date.now.bind(Date);
       let now = clock();
       vi.spyOn(Date, "now").mockImplementation(() => now);

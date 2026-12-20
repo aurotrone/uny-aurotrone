@@ -111,7 +111,7 @@ async function expectTwoLineTitleSpace(
       await page.addInitScript({ content: createControlUiMockSameOriginGatewayScript() });
       await page.addInitScript(
         ({ storage, gateway, theme: mode }) => {
-          localStorage.setItem(`o.control.currentGateway.v1:${gateway}`, gateway);
+          localStorage.setItem(`aurotrone.control.currentGateway.v1:${gateway}`, gateway);
           localStorage.setItem(
             storage,
             JSON.stringify({ navWidth: 320, sidebarAgentsMode: "chip", themeMode: mode }),
@@ -412,7 +412,7 @@ suite.define(() => {
         await page.addInitScript({ content: createControlUiMockSameOriginGatewayScript() });
         await page.addInitScript(
           ({ key, gatewayUrl, railShortcuts }) => {
-            localStorage.setItem(`o.control.currentGateway.v1:${gatewayUrl}`, gatewayUrl);
+            localStorage.setItem(`aurotrone.control.currentGateway.v1:${gatewayUrl}`, gatewayUrl);
             localStorage.setItem(key, JSON.stringify({ railShortcuts }));
           },
           {
@@ -592,12 +592,12 @@ suite.define(() => {
         await menuItem(page, "Pin session").waitFor();
         await menuItem(page, "Archive session").waitFor();
 
-        await noNestedMenus(page.locator("o-session-menu"));
+        await noNestedMenus(page.locator("aurotrone-session-menu"));
         await page.getByRole("menuitem", { name: "Move to group" }).click();
         const back = page.getByRole("menuitem", { name: "Back" });
         await back.waitFor({ state: "visible" });
         await page.getByRole("menuitemradio", { name: "Operations" }).waitFor({ state: "visible" });
-        await noNestedMenus(page.locator("o-session-menu"));
+        await noNestedMenus(page.locator("aurotrone-session-menu"));
         const menuBox = await box(menu);
         expectHorizontalBounds(menuBox, { x: 8, width: 374 });
         expectVerticalBounds(menuBox, { y: 8, height: 634 });

@@ -1,7 +1,7 @@
-import type { TelegramNetworkConfig } from "o/plugin-sdk/config-contracts";
-import { buildTimeoutAbortSignal } from "o/plugin-sdk/extension-shared";
-import { makeProxyFetch } from "o/plugin-sdk/fetch-runtime";
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
+import type { TelegramNetworkConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { buildTimeoutAbortSignal } from "aurotrone/plugin-sdk/extension-shared";
+import { makeProxyFetch } from "aurotrone/plugin-sdk/fetch-runtime";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
 import { resolveTelegramApiBase, resolveTelegramFetch, resolveTelegramTransport } from "./fetch.js";
 import { resolveTelegramRequestTimeoutMs } from "./request-timeouts.js";
 

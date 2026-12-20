@@ -1,11 +1,11 @@
 import { listAgentEntries, listAgentIds } from "../agents/agent-scope-config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isAcpSessionKey, normalizeAgentId } from "../routing/session-key.js";
 import type { GroupThreadMentionFacts, ResolvedGroupThreadConfig } from "./group-thread.types.js";
 import { buildMentionRegexes, normalizeMentionText } from "./reply/mentions.js";
 
 export function resolveGroupThreadConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   peerId: string;
 }): ResolvedGroupThreadConfig | undefined {
@@ -43,7 +43,7 @@ export function resolveGroupThreadConfig(params: {
 }
 
 export function resolveGroupThreadMentionedAgentIds(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agents: readonly string[],
   text: string,
 ): string[] {
@@ -80,7 +80,7 @@ export function isGroupThreadRouteExclusive(params: {
 }
 
 export function resolveGroupThreadMentionFacts(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   peerId: string;
   text: string;

@@ -2,7 +2,7 @@ import { hasChannelMessageSender } from "../../channels/message/adapter.js";
 import type { ChannelMessageAdapterShape } from "../../channels/message/types.js";
 import { getChannelPlugin, getLoadedChannelPlugin } from "../../channels/plugins/index.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../../channels/plugins/types.plugin.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginRegistry } from "../../plugins/registry-types.js";
 import { getActivePluginRegistry } from "../../plugins/runtime.js";
 import { getPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
@@ -28,7 +28,7 @@ function getOutboundRuntimeRegistry(): PluginRegistry | null {
 
 type OutboundChannelResolutionParams = {
   channel: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentId?: string;
   allowBootstrap?: boolean;
 };

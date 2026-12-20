@@ -47,7 +47,7 @@ export async function markForwarding(root: string, launcher: string, env = proce
   if (!gitDir && (await usesProfileLauncher(launcher, env))) {
     return;
   }
-  const marker = gitDir?.isDirectory() ? ".git/o-launcher" : ".aurotrone-launcher";
+  const marker = gitDir?.isDirectory() ? ".git/aurotrone-launcher" : ".aurotrone-launcher";
   await fs.writeFile(path.join(root, marker), `${launcher}\n`);
 }
 

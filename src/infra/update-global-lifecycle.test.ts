@@ -15,7 +15,7 @@ import { resolveNpmGlobalPrefixLayoutFromPrefix } from "./update-npm-prefix.js";
 
 vi.mock("node:child_process", async (importOriginal) => ({
   ...(await importOriginal<typeof import("node:child_process")>()),
-  execFileSync: vi.fn(() => "/tmp/o-test-global-npmrc\n"),
+  execFileSync: vi.fn(() => "/tmp/aurotrone-test-global-npmrc\n"),
 }));
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
@@ -25,29 +25,29 @@ const installArgs = (spec: string, cwd?: string) => globalInstallArgs("npm", spe
 describe("npm global install lifecycle policy", () => {
   it("applies an unflagged npm policy to install argv", () => {
     expect(
-      globalInstallArgs("npm", "o@latest", null, null, null, "unflagged"),
+      globalInstallArgs("npm", "aurotrone@latest", null, null, null, "unflagged"),
     ).not.toContain("--allow-scripts=aurotrone");
   });
 
   it.each(["allow-scripts-advisory", "allow-scripts"] as const)(
     "keeps allow-scripts for npm global staged installs (%s)",
     (policy) => {
-      expect(globalInstallArgs("npm", "o@latest", null, "/tmp/stage", null, policy)).toEqual(
-        "npm i -g --allow-scripts=aurotrone --prefix /tmp/stage o@latest --no-fund --no-audit --loglevel=error --min-release-age=0".split(
+      expect(globalInstallArgs("npm", "aurotrone@latest", null, "/tmp/stage", null, policy)).toEqual(
+        "npm i -g --allow-scripts=aurotrone --prefix /tmp/stage aurotrone@latest --no-fund --no-audit --loglevel=error --min-release-age=0".split(
           " ",
         ),
       );
     },
   );
 
-  const cwd = path.resolve("/tmp/o-update-identity/work");
-  const archive = path.resolve("/tmp/o/a%2C#b.tar");
+  const cwd = path.resolve("/tmp/aurotrone-update-identity/work");
+  const archive = path.resolve("/tmp/aurotrone/a%2C#b.tar");
   it.each([
-    [path.resolve("/tmp/o-2026.7.2.tgz"), path.resolve("/tmp/o-2026.7.2.tgz")],
-    ["o@npm:@vendor/o@1.2.3", "@vendor/o"],
-    ["o@npm:vendor-o@1.2.3", "vendor-o"],
-    ["o@npm:@vendor/client.tgz@1.2.3", "@vendor/client.tgz"],
-    ["./o-candidate", "./o-candidate"],
+    [path.resolve("/tmp/aurotrone-2026.7.2.tgz"), path.resolve("/tmp/aurotrone-2026.7.2.tgz")],
+    ["aurotrone@npm:@vendor/aurotrone@1.2.3", "@vendor/aurotrone"],
+    ["aurotrone@npm:vendor-aurotrone@1.2.3", "vendor-aurotrone"],
+    ["aurotrone@npm:@vendor/client.tgz@1.2.3", "@vendor/client.tgz"],
+    ["./aurotrone-candidate", "./aurotrone-candidate"],
     ["vendor/repo.tgz", "vendor/repo.tgz"],
     ["vendor/repo#release.tgz", "vendor/repo#release.tgz"],
     ["../candidate.tgz", path.resolve(cwd, "../candidate.tgz")],
@@ -85,7 +85,7 @@ describe("custom npm global installation ownership", () => {
     "recognizes a custom npm prefix from its Aurotrone launcher on %s without prefix env",
     async (platform) => {
       await withMockedPlatform(platform, async () => {
-        const base = dirs.make("o-update-custom-prefix-");
+        const base = dirs.make("aurotrone-update-custom-prefix-");
 
         envSnapshot = captureEnv(["NPM_CONFIG_PREFIX", "npm_config_prefix"]);
         delete process.env.NPM_CONFIG_PREFIX;
@@ -95,21 +95,21 @@ describe("custom npm global installation ownership", () => {
         const pkgRoot = path.join(layout.globalRoot, "aurotrone");
         await fs.mkdir(pkgRoot, { recursive: true });
         await fs.mkdir(layout.binDir, { recursive: true });
-        await fs.writeFile(path.join(pkgRoot, "o.mjs"), "#!/usr/bin/env node\n");
+        await fs.writeFile(path.join(pkgRoot, "aurotrone.mjs"), "#!/usr/bin/env node\n");
         if (platform === "win32") {
           await fs.writeFile(
-            path.join(layout.binDir, "o.cmd"),
+            path.join(layout.binDir, "aurotrone.cmd"),
             [
               "SETLOCAL",
               "SET dp0=%~dp0",
               'SET "_prog=node"',
-              'endLocal & goto #_undefined_# 2>NUL || title %COMSPEC% & "%_prog%"  "%dp0%\\node_modules\\aurotrone\\o.mjs" %*',
+              'endLocal & goto #_undefined_# 2>NUL || title %COMSPEC% & "%_prog%"  "%dp0%\\node_modules\\aurotrone\\aurotrone.mjs" %*',
               "",
             ].join("\r\n"),
           );
         } else {
           await fs.symlink(
-            "../lib/node_modules/o/o.mjs",
+            "../lib/node_modules/aurotrone/aurotrone.mjs",
             path.join(layout.binDir, "aurotrone"),
           );
         }
@@ -137,10 +137,10 @@ describe("custom npm global installation ownership", () => {
   it.runIf(process.platform !== "win32")(
     "confirms an npmrc prefix using the launcher's Node",
     async () => {
-      const base = dirs.make("o-update-npm-prefix-probe-");
+      const base = dirs.make("aurotrone-update-npm-prefix-probe-");
 
       const prefix = path.join(base, ".npm-global");
-      const pkgRoot = path.join(prefix, "lib/node_modules/o");
+      const pkgRoot = path.join(prefix, "lib/node_modules/aurotrone");
       const nodeBin = path.join(base, ".nvm/versions/node/v26.8.2/bin");
       const npmCli = path.join(nodeBin, "npm-cli.js");
       await fs.mkdir(pkgRoot, { recursive: true });

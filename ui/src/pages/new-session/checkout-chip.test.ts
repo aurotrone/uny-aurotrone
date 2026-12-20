@@ -449,15 +449,15 @@ describe("Checkout chip state", () => {
     expect(name.getAttribute("aria-invalid")).toBe("true");
     expect(descriptions()).toEqual([
       "Use 1–64 characters: a–z, 0–9, or hyphens. Start with a letter or number, or leave the name blank.",
-      "Creates branch o/-task in a separate checkout.",
+      "Creates branch aurotrone/-task in a separate checkout.",
     ]);
-    const tooltip = name.closest("o-tooltip");
-    expect(tooltip?.content).toBe("Creates branch o/-task in a separate checkout.");
+    const tooltip = name.closest("aurotrone-tooltip");
+    expect(tooltip?.content).toBe("Creates branch aurotrone/-task in a separate checkout.");
 
     input(name, "task");
     expect(name.getAttribute("aria-invalid")).toBeNull();
-    expect(descriptions()).toEqual(["Creates branch o/task in a separate checkout."]);
-    expect(tooltip?.content).toBe("Creates branch o/task in a separate checkout.");
+    expect(descriptions()).toEqual(["Creates branch aurotrone/task in a separate checkout."]);
+    expect(tooltip?.content).toBe("Creates branch aurotrone/task in a separate checkout.");
     expect(document.activeElement).toBe(name);
     input(name, "");
     expect(name.getAttribute("aria-invalid")).toBeNull();
@@ -522,8 +522,8 @@ describe("Checkout chip state", () => {
     onPopoverShow.mockClear();
     onPopoverHide.mockClear();
 
-    expect(name.closest("o-tooltip")?.content).toBe(
-      "Creates branch o/picker-fixes in a separate checkout.",
+    expect(name.closest("aurotrone-tooltip")?.content).toBe(
+      "Creates branch aurotrone/picker-fixes in a separate checkout.",
     );
     const suggestionPopup = container.querySelector(".new-session-page__branch-popup")!;
     for (const type of ["overlay-show", "overlay-hide", "overlay-after-hide"]) {

@@ -3,7 +3,7 @@ import { createTestOperatorAuthority } from "../../agents/admitted-run-context.t
 import { prepareOperatorModelPolicy } from "../../agents/operator-model-policy.js";
 import { attachToolAllowlistIntersection } from "../../agents/tool-policy.js";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { captureGatewayDeviceRevocation } from "../../gateway/device-revocation.js";
 import { prepareGatewayOperatorRunAuthority } from "../../gateway/operator-run-authority.js";
 import { createOperatorClient } from "../../gateway/server-plugin-in-process-dispatch.test-support.js";
@@ -15,7 +15,7 @@ import type { ReplyBackendQueueMessageOptions } from "../../sessions/session-con
 import { testing } from "../../sessions/session-controller.test-support.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   createTestReplyOperation,
   queueCurrentReplyRunMessage,
@@ -103,7 +103,7 @@ it.each([
 );
 
 it("keeps same-requester steering independent of session personal-context reassignment", async () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const owner = ensureProfileForEmail("owner@example.test");
     const other = ensureProfileForEmail("participant@example.test");
     const participantId = other.id;
@@ -277,7 +277,7 @@ it.each([
 ])(
   "preserves same-requester reconnects and rejects other profiles (model policy: $withModelPolicy, grant: $grantKind)",
   async ({ withModelPolicy, grant, toolsAllow }) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const profileId = ensureProfileForEmail("steering-operator@example.test").id;
       const otherProfileId = ensureProfileForEmail("another-steering-operator@example.test").id;
       setUserProfileRole(profileId, withModelPolicy ? "writer" : null);
@@ -294,7 +294,7 @@ it.each([
         sessions: { others: "none" },
         modelPolicy: {},
       };
-      const config: OConfig = withModelPolicy
+      const config: AurotroneConfig = withModelPolicy
         ? {
             agents: { defaults: { model: defaultModel } },
             gateway: { roles: { default: "writer", definitions: { writer } } },

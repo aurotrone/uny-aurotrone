@@ -45,13 +45,13 @@ import { discoverAllSessions, loadSessionCostSummary } from "../../infra/session
 import type { SessionUsageTimeSeries } from "../../shared/session-usage-timeseries-types.js";
 import { buildUsageOverview } from "../../shared/usage-overview.js";
 import type { SessionsUsageResult } from "../../shared/usage-types.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { SYSTEM_AGENT_ID } from "../../system-agent/agent-id.js";
 import {
-  type OTestState,
-  withOTestState,
-} from "../../test-utils/o-test-state.js";
+  type AurotroneTestState,
+  withAurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { bindSessionRowProjection } from "../session-row-projection-access.js";
 import { createResidentSessionRowReader } from "../session-row-projection.test-support.js";
@@ -74,7 +74,7 @@ beforeEach(() => {
   onTestFinished(() => reader.dispose());
 });
 
-function sessionScope(state: OTestState, agentId: string, sessionKey: string) {
+function sessionScope(state: AurotroneTestState, agentId: string, sessionKey: string) {
   return { agentId, sessionKey, storePath: path.join(state.sessionsDir(agentId), "sessions.json") };
 }
 
@@ -96,7 +96,7 @@ function warmTarget(scope: ReturnType<typeof sessionScope>, sessionId: string) {
 }
 
 async function seedUsage(
-  state: OTestState,
+  state: AurotroneTestState,
   scope: ReturnType<typeof sessionScope>,
   sessionId: string,
   tokens: number,
@@ -136,8 +136,8 @@ async function readUsage(params: Record<string, unknown>) {
   return payload as SessionsUsageResult;
 }
 
-async function withUsageState(run: (state: OTestState) => Promise<void>) {
-  await withOTestState({ label: "usage-owner" }, async (state) => {
+async function withUsageState(run: (state: AurotroneTestState) => Promise<void>) {
+  await withAurotroneTestState({ label: "usage-owner" }, async (state) => {
     await state.writeConfig({
       agents: { ownership: "explicit", entries: { main: {}, opus: {} } },
       plugins: { enabled: false },
@@ -716,7 +716,7 @@ it("keeps a recorded DeepSeek selection and inherited origins across usage and c
     const scope = sessionScope(state, "main", `agent:main:${sessionId}`);
     const provider = "deepseek";
     const model = "deepseek-v4-pro";
-    const profileId = "o/deepseek-v4-pro";
+    const profileId = "aurotrone/deepseek-v4-pro";
     const report = buildSystemPromptReport({
       source: "run",
       generatedAt: timestamp,
@@ -726,7 +726,7 @@ it("keeps a recorded DeepSeek selection and inherited origins across usage and c
       model,
       modelProfile: resolveBuiltInModelProfile(
         { providerId: provider, canonicalModelId: model, runtime: "embedded", task: "chat" },
-        { agent: profileId, defaults: "o/base" },
+        { agent: profileId, defaults: "aurotrone/base" },
       ),
       bootstrapMaxChars: 12_000,
       systemPrompt: "Private fixture instructions",
@@ -738,7 +738,7 @@ it("keeps a recorded DeepSeek selection and inherited origins across usage and c
       status: "resolved",
       profileId,
       selectionSource: "agent-explicit",
-      ancestry: [{ profileId: "o/base" }, { profileId }],
+      ancestry: [{ profileId: "aurotrone/base" }, { profileId }],
       origins: expect.arrayContaining([
         {
           field: "/behavior/chat/defaults/reasoning/level",
@@ -747,8 +747,8 @@ it("keeps a recorded DeepSeek selection and inherited origins across usage and c
           inherited: false,
         },
         ...["toolSearch/searchDefaultLimit", "codeMode/timeoutMs"].map((key) => ({
-          field: `/o.ai/embedded/chat/defaults/tools/${key}`,
-          profileId: "o/base",
+          field: `/aurotrone.ai/embedded/chat/defaults/tools/${key}`,
+          profileId: "aurotrone/base",
           kind: "base",
           inherited: true,
         })),
@@ -806,7 +806,7 @@ it("keeps a recorded DeepSeek selection and inherited origins across usage and c
       } else {
         expect(text).toContain(`Model profile (admitted): ${profileId} · agent-explicit`);
         expect(text).toContain(`reasoning/level ← ${profileId} (profile)`);
-        expect(text).toContain("codeMode/timeoutMs ← o/base (base, inherited)");
+        expect(text).toContain("codeMode/timeoutMs ← aurotrone/base (base, inherited)");
       }
     }
   });
@@ -818,38 +818,38 @@ it("bounds saved profile diagnostics in context hydration and usage replies", as
     const timestamp = Date.now() - 60_000;
     const normal = {
       status: "resolved" as const,
-      profileId: "o/openai-gpt-5",
+      profileId: "aurotrone/openai-gpt-5",
       selectionSource: "class",
-      ancestry: [{ profileId: "o/base" }],
+      ancestry: [{ profileId: "aurotrone/base" }],
       origins: [
         {
           field: "/behavior/chat/prompt/instructions",
-          profileId: "o/gpt-5",
+          profileId: "aurotrone/gpt-5",
           kind: "profile" as const,
           inherited: true,
         },
       ],
-      diagnostics: [{ profileId: "o/base", reason: "mismatch:canonicalModelId" }],
+      diagnostics: [{ profileId: "aurotrone/base", reason: "mismatch:canonicalModelId" }],
       truncated: false,
     };
     const privateProfile = {
       ...normal,
-      profileId: "o/private-name",
+      profileId: "aurotrone/private-name",
       selectionSource: "private-selection",
       prompt: "private-prompt",
       ancestry: Array.from({ length: 40 }, () => ({
-        profileId: "o/private-name",
+        profileId: "aurotrone/private-name",
         packIdentity: "/private-pack",
       })),
       origins: Array.from({ length: 40 }, () => ({
         field: "/behavior/chat/prompt/sectionReplacements/private-name",
-        profileId: "o/private-name",
+        profileId: "aurotrone/private-name",
         kind: "profile" as const,
         inherited: true,
         packIdentity: "/private-pack",
       })),
       diagnostics: Array.from({ length: 40 }, () => ({
-        profileId: "o/private-name",
+        profileId: "aurotrone/private-name",
         reason: "private-reason".repeat(100),
       })),
     };
@@ -952,7 +952,7 @@ it("bounds saved profile diagnostics in context hydration and usage replies", as
 });
 
 it("reads selected reports from the physical owner of shared-store sentinels and qualified rows", async () => {
-  await withOTestState({ label: "usage-shared-context" }, async (state) => {
+  await withAurotroneTestState({ label: "usage-shared-context" }, async (state) => {
     const storePath = state.statePath("shared.sqlite");
     await state.writeConfig({
       agents: {
@@ -964,7 +964,7 @@ it("reads selected reports from the physical owner of shared-store sentinels and
       plugins: { enabled: false },
     });
     await captureRuntimeConfigAsyncReader()();
-    openOAgentDatabase({ agentId: "main", path: storePath });
+    openAurotroneAgentDatabase({ agentId: "main", path: storePath });
     for (const [agentId, key] of [
       ["ops", "global"],
       ["worker", "agent:worker:usage"],

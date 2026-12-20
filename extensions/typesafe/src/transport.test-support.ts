@@ -1,6 +1,6 @@
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { vi } from "vitest";
 import plugin from "../index.js";
 import type { EvaluationInput } from "./schema.js";
@@ -82,9 +82,9 @@ export const mixedFixture = {
   },
 };
 export function registeredPreparedDecisionProvider(
-  current: OPluginApi["runtime"]["config"]["current"],
+  current: AurotronePluginApi["runtime"]["config"]["current"],
 ) {
-  const registerDecisionProvider = vi.fn<OPluginApi["registerDecisionProvider"]>();
+  const registerDecisionProvider = vi.fn<AurotronePluginApi["registerDecisionProvider"]>();
   const api = createTestPluginApi({
     id: "typesafe",
     runtime: createPluginRuntimeMock({ config: { current } }),

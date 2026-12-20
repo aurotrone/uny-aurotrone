@@ -205,12 +205,12 @@ describe("openai completions transport requests", () => {
           ]) {
             const options: SimpleStreamOptions &
               Pick<OpenAICompletionsOptions, "streaming" | "toolChoice"> & {
-                oCodeModeToolSurface: boolean;
+                aurotroneCodeModeToolSurface: boolean;
               } = {
               apiKey: "test-key",
               streaming: false,
               toolChoice: "required",
-              oCodeModeToolSurface: patch === "replace",
+              aurotroneCodeModeToolSurface: patch === "replace",
               onPayload: async (payload) => {
                 assert(isRecord(payload));
                 expect(payload).not.toHaveProperty("tools");

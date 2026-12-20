@@ -26,7 +26,7 @@ import { writeArtifacts } from "./public-surface.test-support.js";
 import { usePluginTempDir } from "./test-helpers/fs-fixtures.js";
 import { preparePluginUpdateCapabilityConsent } from "./update-capability-consent.js";
 
-const makePluginDir = usePluginTempDir(afterEach, "o-plugin-capability-consent");
+const makePluginDir = usePluginTempDir(afterEach, "aurotrone-plugin-capability-consent");
 
 function createArtifactFixture(files: Record<string, object | string>): string {
   const rootDir = makePluginDir();
@@ -89,7 +89,7 @@ function pluginFiles(id: string, fields: Record<string, unknown> = {}, packageNa
       aurotrone: { extensions: ["./index.js"] },
     },
     "index.js": "export {};",
-    "o.plugin.json": manifest(id, fields),
+    "aurotrone.plugin.json": manifest(id, fields),
   };
 }
 
@@ -122,7 +122,7 @@ it.each([
     const stage = createArtifactFixture({
       "package.json": { aurotrone: { extensions: ["./index.js"] } },
       "index.js": "throw new Error('metadata inspection must not run plugin');",
-      "o.plugin.json": {
+      "aurotrone.plugin.json": {
         id: "plugin",
         kind: "context-engine",
         contextEngineIds: ids,
@@ -237,18 +237,18 @@ it.each<
         name: "multi-plugin-package",
         aurotrone: { extensions: ["./index.js", "./plugins/child/child.js"] },
       },
-      "o.plugin.json": manifest("root", {
+      "aurotrone.plugin.json": manifest("root", {
         channels: ["chat"],
         contracts: { tools: ["read"] },
       }),
       "index.js": "export {};",
-      "plugins/child/o.plugin.json": childManifest("write"),
+      "plugins/child/aurotrone.plugin.json": childManifest("write"),
       "plugins/child/child.js": "export {};",
-      "plugins/o.plugin.json": manifest("ignored-ancestor", {
+      "plugins/aurotrone.plugin.json": manifest("ignored-ancestor", {
         contracts: { tools: ["unreachable-tool"] },
       }),
       "extra/extra.js": "export {};",
-      "extra/o.plugin.json": manifest("unmanaged-extra", {
+      "extra/aurotrone.plugin.json": manifest("unmanaged-extra", {
         contracts: { tools: ["unmanaged-tool"] },
       }),
     });
@@ -256,7 +256,7 @@ it.each<
     if (staged) {
       fs.cpSync(rootDir, artifactDir, { recursive: true });
       fs.writeFileSync(
-        path.join(artifactDir, "plugins/child/o.plugin.json"),
+        path.join(artifactDir, "plugins/child/aurotrone.plugin.json"),
         JSON.stringify(childManifest("staged-write")),
       );
     }
@@ -331,7 +331,7 @@ it.each([true, false])(
   "resolves native/bundle precedence with declared extensions=%s",
   (native) => {
     const files: Record<string, object | string> = {
-      "o.plugin.json": manifest("native", {
+      "aurotrone.plugin.json": manifest("native", {
         contracts: { gatewayMethodDispatch: ["native.gateway"] },
       }),
       ".claude-plugin/plugin.json": { name: "bundle", skills: ["./bundle-skills"] },
@@ -383,7 +383,7 @@ it.each<[string, string, object, Record<string, object>]>([
 it("rejects package extension entries that escape the installed artifact", () => {
   const rootDir = createArtifactFixture({
     "package.json": { aurotrone: { extensions: ["../outside/index.js"] } },
-    "o.plugin.json": { id: "root", configSchema: { type: "object" } },
+    "aurotrone.plugin.json": { id: "root", configSchema: { type: "object" } },
   });
 
   expect(() => resolvePluginArtifactDeclaredSurface(rootDir)).toThrow();
@@ -450,7 +450,7 @@ it("redacts source credentials before a capability review reaches a prompt or pe
     mode: "install",
     stagedArtifactDir: createArtifactFixture({
       "index.js": "export {};",
-      "o.plugin.json": manifest("plugin"),
+      "aurotrone.plugin.json": manifest("plugin"),
     }),
   });
 
@@ -501,7 +501,7 @@ it("carries verified consent for an unchanged replacement when the old plugin no
     makeArtifact(stagedDir, "plugin", "update"),
   );
   fs.writeFileSync(
-    path.join(stagedDir, "o.plugin.json"),
+    path.join(stagedDir, "aurotrone.plugin.json"),
     JSON.stringify(manifest("plugin", { contracts: { tools: ["read", "write"] } })),
   );
   await expect(
@@ -521,7 +521,7 @@ it.each(["missing", "invalid"])(
     if (condition === "missing") {
       fs.rmSync(previousDir, { recursive: true });
     } else {
-      fs.writeFileSync(path.join(previousDir, "o.plugin.json"), "{");
+      fs.writeFileSync(path.join(previousDir, "aurotrone.plugin.json"), "{");
     }
     const params = { previousRecords: { plugin: previousRecord } };
     const request = makeArtifact(stagedDir, "plugin", "update");

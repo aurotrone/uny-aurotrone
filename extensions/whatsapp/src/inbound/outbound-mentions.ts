@@ -1,5 +1,5 @@
 import type { AnyMessageContent } from "baileys";
-import { isInsideCode, type CodeRegion } from "o/plugin-sdk/text-chunking";
+import { isInsideCode, type CodeRegion } from "aurotrone/plugin-sdk/text-chunking";
 
 export type WhatsAppOutboundMentionParticipant =
   | string

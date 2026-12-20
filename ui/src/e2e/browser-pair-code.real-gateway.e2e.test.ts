@@ -3,7 +3,7 @@ import path from "node:path";
 import type { Page } from "playwright";
 import { expect, inject, it } from "vitest";
 import { ensureGatewayOwnerProfile } from "../../../src/state/user-profiles.ts";
-import { createOTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import { createAurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
@@ -12,7 +12,7 @@ import { connectChatGateway } from "./chat-real-gateway.test-support.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
 const artifacts = createControlUiE2eArtifactDir("browser-pair-code-real-gateway");
-let gatewayInstance: Awaited<ReturnType<typeof createOTestInstance>> | undefined;
+let gatewayInstance: Awaited<ReturnType<typeof createAurotroneTestInstance>> | undefined;
 const suite = createControlUiE2eSuite({
   name: "browser code pairing against a real Gateway",
   startServer: async () => {
@@ -21,7 +21,7 @@ const suite = createControlUiE2eSuite({
     if (!prebuiltAssets) {
       await buildProductionControlUiE2e(uiRoot, "browser-pair-code-proof");
     }
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "browser-pair-code",
       config: { gateway: { controlUi: { enabled: true, root: uiRoot } }, cron: { enabled: false } },
     });
@@ -62,7 +62,7 @@ async function requestCode(page: Page) {
   await page.getByRole("button", { name: "Get a code", exact: true }).click();
   const command = page.locator(".login-gate__command");
   await expect.poll(() => command.textContent()).toContain("aurotrone pair");
-  const code = (await command.textContent())?.match(/o pair ([A-Z0-9-]+)/)?.[1];
+  const code = (await command.textContent())?.match(/aurotrone pair ([A-Z0-9-]+)/)?.[1];
   expect(code).toBeTruthy();
   if (!code) {
     throw new Error("Pairing card did not render its approval command");
@@ -126,7 +126,7 @@ suite.define(() => {
           expect(approval.code, approval.stderr).toBe(0);
           expect(approval.stdout).toContain("Approved. The waiting browser connects by itself.");
           await waitForControlUiGatewayReady(page);
-          await expect.poll(() => page.locator("o-login-gate:visible").count()).toBe(0);
+          await expect.poll(() => page.locator("aurotrone-login-gate:visible").count()).toBe(0);
           await page.reload();
           await waitForControlUiGatewayReady(page);
         },

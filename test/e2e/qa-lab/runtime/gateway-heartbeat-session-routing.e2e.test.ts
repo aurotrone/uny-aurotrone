@@ -6,7 +6,7 @@ import {
   loadSessionEntry,
   replaceSessionEntry,
 } from "../../../../src/config/sessions/session-accessor.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import type { CronJob } from "../../../../src/cron/types.js";
 import { readSessionMessagesAsync } from "../../../../src/gateway/session-transcript-readers.js";
 import {
@@ -49,7 +49,7 @@ async function writeRouteCapturePlugin(params: {
 }): Promise<void> {
   await fs.mkdir(params.pluginDir, { recursive: true });
   await fs.writeFile(
-    path.join(params.pluginDir, "o.plugin.json"),
+    path.join(params.pluginDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: PROOF_CHANNEL_ID,
       activation: { onStartup: true },
@@ -160,7 +160,7 @@ describe("Gateway automation session routing", () => {
     "routes ordinary automations through their persisted session while preserving explicit wake sessions",
     { timeout: 90_000 },
     async ({ signal }) => {
-      const tempHome = tempDirs.make("o-gateway-heartbeat-routing-");
+      const tempHome = tempDirs.make("aurotrone-gateway-heartbeat-routing-");
       const token = nextId("heartbeat-routing-token");
       const { workspaceDir, configPath, envSnapshot } = await prepareRecoveryHome(
         tempHome,
@@ -257,7 +257,7 @@ describe("Gateway automation session routing", () => {
             entries: { [PROOF_CHANNEL_ID]: { enabled: true } },
             slots: { memory: "none" },
           },
-        } satisfies OConfig;
+        } satisfies AurotroneConfig;
 
         gateway = await startGatewayWithClient({
           cfg: config,

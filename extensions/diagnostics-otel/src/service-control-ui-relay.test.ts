@@ -17,7 +17,7 @@ function boundRelay(withLogs = true, captureContent = false) {
   const logs: LogRecord[] = [];
   const relay = createControlUiTelemetryRelay();
   const sink = {
-    resource: resourceFromAttributes({ "service.name": "o-control-ui" }),
+    resource: resourceFromAttributes({ "service.name": "aurotrone-control-ui" }),
     captureContent,
     exportSpan: (span: ReadableSpan) => spans.push(span),
     ...(withLogs ? { emitLog: (record: LogRecord) => logs.push(record) } : {}),
@@ -47,7 +47,7 @@ function otlpSpan(overrides: Record<string, unknown> = {}) {
       },
       { key: "http.status_code", value: { intValue: 200 } },
       { key: "bad key!", value: { stringValue: "dropped" } },
-      { key: "o.sessionKey", value: { stringValue: "agent:main:main" } },
+      { key: "aurotrone.sessionKey", value: { stringValue: "agent:main:main" } },
     ],
     ...overrides,
   };
@@ -64,7 +64,7 @@ function faroBody(spans: unknown[], extra: Record<string, unknown> = {}) {
       resourceSpans: [
         {
           resource: { attributes: [] },
-          scopeSpans: [{ scope: { name: "o-control-ui" }, spans }],
+          scopeSpans: [{ scope: { name: "aurotrone-control-ui" }, spans }],
         },
       ],
     },
@@ -91,7 +91,7 @@ describe("Control UI telemetry relay", () => {
     expect(span?.parentSpanContext).toMatchObject({ traceId: TRACE_ID, spanId: ROOT_SPAN_ID });
     expect(span?.duration).toEqual([0, 250_000_000]);
     expect(span?.status.code).toBe(2);
-    expect(span?.resource.attributes["service.name"]).toBe("o-control-ui");
+    expect(span?.resource.attributes["service.name"]).toBe("aurotrone-control-ui");
     expect(span?.attributes).toEqual({
       "rpc.method": "sessions.list",
       "http.url": "https://gw.example.test/api/sessions/:id/:id",
@@ -138,7 +138,7 @@ describe("Control UI telemetry relay", () => {
       captureContent ? "x is undefined" : undefined,
     );
     expect(error?.attributes).toMatchObject({
-      "o.source": "control-ui",
+      "aurotrone.source": "control-ui",
       "session.id": "faro-session-1",
       "page.url": "https://gw.example.test/chat/main/:id",
       "exception.stacktrace": "at send (https://gw.example.test/assets/:id:4:9)",
@@ -207,7 +207,7 @@ describe("Control UI telemetry relay", () => {
         expect(relay.relay(faroBody([otlpSpan()]))).toEqual({ spans: 0, logs: 0 });
       }
       relay.bind({
-        resource: resourceFromAttributes({ "service.name": "o-control-ui" }),
+        resource: resourceFromAttributes({ "service.name": "aurotrone-control-ui" }),
         captureContent: false,
         exportSpan: (span) => exported.push(span),
       });

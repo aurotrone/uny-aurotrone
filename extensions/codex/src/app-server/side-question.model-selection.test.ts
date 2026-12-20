@@ -1,15 +1,15 @@
 import "./side-question.test-support.js";
-import { useProviderToolSchemaRuntimeForTest } from "o/plugin-sdk/plugin-test-runtime";
+import { useProviderToolSchemaRuntimeForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { createCodexTestModel } from "./test-support.js";
 
 const {
   createFakeClient,
-  createOCodingToolsMock,
+  createAurotroneCodingToolsMock,
   getSharedCodexAppServerClientMock,
   isCodexAppServerNativeAuthProfileMock,
   platformPreparedRuntimeAuth,
@@ -77,7 +77,7 @@ it.each([
     expect(getSharedCodexAppServerClientMock.mock.calls[0]?.[0]).not.toHaveProperty(
       "authProfileId",
     );
-    expect(createOCodingToolsMock).toHaveBeenCalledWith(
+    expect(createAurotroneCodingToolsMock).toHaveBeenCalledWith(
       expect.objectContaining({
         requesterThinkingLevel: thinking,
         requesterModel: { provider: "openai", model: "gpt-5.6-sol" },

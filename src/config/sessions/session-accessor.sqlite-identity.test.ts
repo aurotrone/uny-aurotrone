@@ -7,18 +7,18 @@ import {
   type SessionIdentityMutation,
 } from "../../sessions/session-lifecycle-events.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { readExactSessionEntryRowValidated } from "./session-accessor.sqlite-entry-store.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(() => {
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
     cleanup();
   }),
@@ -30,7 +30,7 @@ it.each([false, true])("publishes identity only on outer commit (rollback: %s)",
   const sessionKey = "agent:main:main";
   const scope = { agentId: "main", sessionKey, storePath: path.join(directory, "agent.sqlite") };
   replaceSessionEntrySync(scope, { sessionId: "original", updatedAt: 1 });
-  const database = openOAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
+  const database = openAurotroneAgentDatabase({ agentId: scope.agentId, path: scope.storePath });
   const file = statSync(scope.storePath, { bigint: true });
   const observed: Array<{
     mutation: SessionIdentityMutation;
@@ -46,7 +46,7 @@ it.each([false, true])("publishes identity only on outer commit (rollback: %s)",
   });
   try {
     const replace = () =>
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         () => {
           replaceSessionEntrySync(scope, { sessionId: "replacement", updatedAt: 2 });
           expect(observed).toEqual([]);

@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { runCommandWithTimeout } from "../process/exec.js";
-import { parsePackageOSchemaVersions } from "../state/o-schema-versions.js";
+import { parsePackageAurotroneSchemaVersions } from "../state/aurotrone-schema-versions.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { useMockHttp } from "../test-utils/mock-http.js";
 import {
@@ -19,7 +19,7 @@ import {
 } from "./update-check.js";
 
 const mockHttp = useMockHttp();
-const registryUrl = (target: string) => `https://registry.npmjs.org/o/${target}`;
+const registryUrl = (target: string) => `https://registry.npmjs.org/aurotrone/${target}`;
 function registryReply(target: string, reply: Parameters<typeof mockHttp.intercept>[0]["reply"]) {
   mockHttp.intercept({ url: registryUrl(target), reply });
 }
@@ -104,7 +104,7 @@ afterEach(() => {
 });
 
 it.each([
-  { version: "2026.7.1", packageName: "@example/o", expected: undefined },
+  { version: "2026.7.1", packageName: "@example/aurotrone", expected: undefined },
   { version: "2026.7.1", schemaVersions: null, expected: undefined },
 ])(
   "retains shipped legacy schema limits across metadata readers: $version $packageName $schemaVersions",
@@ -114,7 +114,7 @@ it.each([
       version,
       ...(schemaVersions === undefined ? {} : { aurotrone: { schemaVersions } }),
     };
-    expect(parsePackageOSchemaVersions(manifest)).toEqual(expected);
+    expect(parsePackageAurotroneSchemaVersions(manifest)).toEqual(expected);
     mockHttp.intercept({
       url: `https://registry.npmjs.org/${encodeURIComponent(packageName)}/${version}`,
       reply: { json: manifest },
@@ -126,7 +126,7 @@ it.each([
       runCommand: async () =>
         commandResult({
           version,
-          ...(schemaVersions === undefined ? {} : { "o.schemaVersions": schemaVersions }),
+          ...(schemaVersions === undefined ? {} : { "aurotrone.schemaVersions": schemaVersions }),
         }),
     });
     expect(registry.schemaVersions).toEqual(expected);
@@ -136,7 +136,7 @@ it.each([
 
 it("reads the target's unpacked size from both metadata readers", async () => {
   mockHttp.intercept({
-    url: "https://registry.npmjs.org/o/2026.11.9",
+    url: "https://registry.npmjs.org/aurotrone/2026.11.9",
     reply: { json: { name: "aurotrone", version: "2026.11.9", dist: { unpackedSize: 275525970 } } },
   });
   const registry = await fetchNpmPackageTargetStatus({ target: "2026.11.9" });
@@ -164,7 +164,7 @@ it("normalizes npm 12 singleton-array metadata", async () => {
 });
 
 it("uses npm global scope, user config auth, and ignores project npmrc for real metadata", async () => {
-  await withTestDir({ prefix: "o-update-check-npm-view-" }, async (base) => {
+  await withTestDir({ prefix: "aurotrone-update-check-npm-view-" }, async (base) => {
     const requests: Array<{ url: string; authorization?: string }> = [];
     await using server = http.createServer((req, res) => {
       requests.push({
@@ -218,7 +218,7 @@ it("uses npm global scope, user config auth, and ignores project npmrc for real 
       }),
     ).resolves.toEqual(expectedMetadata("2026.6.6"));
 
-    expect(requests.some((request) => request.url.startsWith("/user/o"))).toBe(true);
+    expect(requests.some((request) => request.url.startsWith("/user/aurotrone"))).toBe(true);
     expect(requests.some((request) => request.url.startsWith("/project/"))).toBe(false);
     expect(requests.some((request) => request.authorization === "Bearer test-token")).toBe(true);
   });
@@ -286,7 +286,7 @@ it("resolves beta and stable within one registry response delay", async () => {
         setTimeout(resolve, 200);
       });
       return commandResult({
-        version: argv[2] === "o@beta" ? "2026.9.1-beta.1" : "2026.8.30",
+        version: argv[2] === "aurotrone@beta" ? "2026.9.1-beta.1" : "2026.8.30",
       });
     });
     const completed = vi.fn();
@@ -350,7 +350,7 @@ it("does not query the exact package after cancellation during selector lookup",
 });
 
 it.each([
-  ["http://127.0.0.1:4873/", "@kevins8/o", "2000.4.34"],
+  ["http://127.0.0.1:4873/", "@kevins8/aurotrone", "2000.4.34"],
   ["https://registry.example.com/", "aurotrone", "2026.6.33"],
 ])("allows package overrides only for loopback registries: %s", async (registry, name, version) => {
   const base = name === "aurotrone" ? "https://registry.npmjs.org/" : registry;
@@ -362,8 +362,8 @@ it.each([
   }
   await expect(
     extendedStable({
-      packageName: "@kevins8/o",
-      env: { AUROTRONE_UPDATE_PACKAGE_SPEC: "@kevins8/o", NPM_CONFIG_REGISTRY: registry },
+      packageName: "@kevins8/aurotrone",
+      env: { AUROTRONE_UPDATE_PACKAGE_SPEC: "@kevins8/aurotrone", NPM_CONFIG_REGISTRY: registry },
     }),
   ).resolves.toEqual({
     status: "resolved",
@@ -402,7 +402,7 @@ it("returns exact_package_mismatch when exact readback differs", async () => {
     reason: "exact_package_mismatch",
   });
   expect(mockHttp.requests().map((request) => request.fullUrl)).not.toContain(
-    "https://registry.npmjs.org/o/latest",
+    "https://registry.npmjs.org/aurotrone/latest",
   );
 });
 
@@ -480,7 +480,7 @@ it.each(["beta", "latest"])(
 );
 
 it("reports unsupported_git_channel for Git status without querying npm", async () => {
-  await withTestDir({ prefix: "o-update-check-git-channel-" }, async (root) => {
+  await withTestDir({ prefix: "aurotrone-update-check-git-channel-" }, async (root) => {
     await writeJson(path.join(root, "package.json"), {
       name: "aurotrone",
       packageManager: "pnpm@12.0.0",

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { decodeRequesterOrigin } from "../../agents/requester-origin.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { testing } from "../../sessions/session-controller.test-support.js";
@@ -188,7 +188,7 @@ describe("reply requester authority", () => {
             groupId: "requester-group",
             senderId: "alice",
           };
-          const deniedConfig: OConfig =
+          const deniedConfig: AurotroneConfig =
             shortcut === "scheduled"
               ? { tools: { toolsBySender: { "id:alice": { deny: ["exec"] } } } }
               : {

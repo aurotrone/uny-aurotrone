@@ -20,12 +20,12 @@ it("acquires the standalone factory lazily once and shares host SDK values acros
     fs.writeFileSync(
       path.join(root, `plugin.${extension}`),
       extension === "cjs"
-        ? 'const {marker} = require("o/plugin-sdk/fixture"); const {read} = require("./dependency.cjs"); module.exports = {marker, value: read()};'
-        : 'import {marker} from "o/plugin-sdk/fixture"; import {read} from "./dependency.cjs"; export {marker}; export const value = read();',
+        ? 'const {marker} = require("aurotrone/plugin-sdk/fixture"); const {read} = require("./dependency.cjs"); module.exports = {marker, value: read()};'
+        : 'import {marker} from "aurotrone/plugin-sdk/fixture"; import {read} from "./dependency.cjs"; export {marker}; export const value = read();',
     );
   }
   const acquire = vi.fn(() => createExternalJiti);
-  vi.stubGlobal("oStandaloneLoadJitiFactory", acquire);
+  vi.stubGlobal("aurotroneStandaloneLoadJitiFactory", acquire);
   const { createJiti } = await import("./jiti-factory.js");
   expect(acquire).not.toHaveBeenCalled();
   const marker = {};
@@ -35,7 +35,7 @@ it("acquires the standalone factory lazily once and shares host SDK values acros
       tryNative: false,
       fsCache: false,
       moduleCache: false,
-      virtualModules: { "o/plugin-sdk/fixture": { marker } },
+      virtualModules: { "aurotrone/plugin-sdk/fixture": { marker } },
     });
     const loaded = loader(path.join(root, `plugin.${extension}`));
     expect(loaded.marker).toBe(marker);

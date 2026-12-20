@@ -13,7 +13,7 @@ type PermissionChangeAuthority = {
   authorized?: { mode: PermissionMode; fullAccessConsentSessionId?: string };
 };
 const permissionChangeAuthorities = resolveGlobalSingleton(
-  Symbol.for("o.embeddedRunPermissionChangeAuthorities"),
+  Symbol.for("aurotrone.embeddedRunPermissionChangeAuthorities"),
   () => new WeakMap<object, PermissionChangeAuthority>(),
 );
 

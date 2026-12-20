@@ -11,7 +11,7 @@ function captureAppendReservations(root) {
   const samples = [];
   let dropped = 0;
   let invalid = 0;
-  channel("o.agent-database.reservation").subscribe((message) => {
+  channel("aurotrone.agent-database.reservation").subscribe((message) => {
     if (
       !message ||
       typeof message !== "object" ||
@@ -79,7 +79,7 @@ export function prepareTranscriptFactsBackfillStress(options) {
     !summary ||
     typeof summary !== "object" ||
     !("format" in summary) ||
-    summary.format !== "o-team-shape-v1"
+    summary.format !== "aurotrone-team-shape-v1"
   ) {
     throw new Error("Facts preparation requires a canonical synthetic fixture");
   }
@@ -101,7 +101,7 @@ export function prepareTranscriptFactsBackfillStress(options) {
     throw new Error("Facts stress arm invalid: initial host load exceeds 40");
   }
   const databasePath = realpathSync(
-    path.join(root, "agents", "main", "agent", "o-agent.sqlite"),
+    path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite"),
   );
   if (!databasePath.startsWith(`${root}${path.sep}`)) {
     throw new Error("Facts preparation database escaped the synthetic state directory");

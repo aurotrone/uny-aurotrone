@@ -9,7 +9,7 @@ import {
   OCE_GIT_COAUTHOR_POLICY,
 } from "../../packages/gateway-protocol/src/schema/git-coauthor-identity.js";
 import type { GatewayTrustedProxyConfig } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { safeEqualSecret } from "../security/secret-equal.js";
 import {
   delegatedProfileAuthority,
@@ -128,7 +128,7 @@ export function authorizeGatewayDelegation(
   user: string,
 ): GatewayDelegation | undefined {
   const delegation = config.delegation;
-  const scope = getHeader(req, "x-o-scopes");
+  const scope = getHeader(req, "x-aurotrone-scopes");
   const key = getHeader(req, "x-occ-browser-key");
   if (
     !delegation ||
@@ -162,7 +162,7 @@ export function authorizeGatewayDelegation(
 
 export function isGatewayDelegationCurrent(
   grant: GatewayDelegation,
-  config: OConfig,
+  config: AurotroneConfig,
 ): boolean {
   const auth = config.gateway?.auth;
   const delegation = auth?.trustedProxy?.delegation;

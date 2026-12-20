@@ -23,7 +23,7 @@ it("keeps the native Desktop window action when desktop headers delegate actions
     definitions.find((definition) => definition.slot === "desktop")?.headerLink,
   ).toBeUndefined();
   await renderPanelFixture(mount, state.sidebarLayout, definitions);
-  const desktop = mount.querySelector("o-desktop-panel")!;
+  const desktop = mount.querySelector("aurotrone-desktop-panel")!;
   await desktop.updateComplete;
   expect(desktop.presentation).toMatchObject({ platform: "desktop", openWindowHref: href });
   const openWindow = desktop.querySelector<HTMLAnchorElement>(
@@ -42,7 +42,7 @@ it("keeps the native Desktop window action when desktop headers delegate actions
   );
   expect(mobile.find((definition) => definition.slot === "desktop")?.headerLink).toBeUndefined();
   await renderPanelFixture(mount, state.sidebarLayout, mobile);
-  expect(mount.querySelector("o-desktop-panel")).toBe(desktop);
+  expect(mount.querySelector("aurotrone-desktop-panel")).toBe(desktop);
   expect(desktop.presentation).toMatchObject({ platform: "mobile" });
   expect(desktop.presentation?.openWindowHref).toBe(href);
 });

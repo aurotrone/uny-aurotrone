@@ -16,10 +16,10 @@ import {
   withGatewayToolCallerIdentity,
 } from "../agents/tools/gateway-caller-context.js";
 import { createSessionsSpawnTool } from "../agents/tools/sessions-spawn-tool.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
 
@@ -118,7 +118,7 @@ export function subagentToolCallEvents(
 export function createSubagentModelConfig(
   workspace: string,
   options: { modelId?: string; name?: string; baseUrl?: string; runtime?: boolean } = {},
-): OConfig {
+): AurotroneConfig {
   const modelId = options.modelId ?? "stop-proof";
   const runtime = options.runtime ? { agentRuntime: { id: "aurotrone" as const } } : {};
   const { api, baseUrl, provider, ...model } = makeProviderModelFixture<"openai-responses">({
@@ -216,7 +216,7 @@ export function postSubagentKill(port: number, sessionKey: string) {
         path: `/sessions/${encodeURIComponent(sessionKey)}/kill`,
         method: "POST",
         rejectUnauthorized: false,
-        headers: { ...subagentStopProxyHeaders, "x-o-scopes": "operator.admin" },
+        headers: { ...subagentStopProxyHeaders, "x-aurotrone-scopes": "operator.admin" },
       },
       (response) => {
         void json(response).then(
@@ -231,12 +231,12 @@ export function postSubagentKill(port: number, sessionKey: string) {
 }
 
 export async function createSubagentStopFixture(label: string, modelUrl?: string) {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label,
     env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined },
   });
   setUserProfileRole(ensureProfileForEmail(proxyUser).id, "administrator");
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     ...createSubagentModelConfig(state.workspaceDir, { baseUrl: modelUrl || undefined }),
     gateway: {
       auth: {

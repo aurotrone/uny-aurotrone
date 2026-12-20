@@ -167,7 +167,7 @@ vi.mock("./update-command-service.js", async () => {
   };
 });
 
-export const successfulUpdate: UpdateRunResult = resultFixture("/opt/o", {
+export const successfulUpdate: UpdateRunResult = resultFixture("/opt/aurotrone", {
   before: { version: "1.0.0" },
   after: { version: "1.0.1" },
   durationMs: 1,
@@ -175,7 +175,7 @@ export const successfulUpdate: UpdateRunResult = resultFixture("/opt/o", {
 
 export function executionParams(updateInstallKind: "git" | "package"): UnguardedExecutionParams {
   const params = {
-    root: "/opt/o",
+    root: "/opt/aurotrone",
     installKind: updateInstallKind,
     switchToGit: false,
     timeoutMs: 30_000,
@@ -187,7 +187,7 @@ export function executionParams(updateInstallKind: "git" | "package"): Unguarded
     tag: "1.0.1",
     opts: { json: true },
     shouldRestart: true,
-    packageInstallSpec: "o@1.0.1",
+    packageInstallSpec: "aurotrone@1.0.1",
     packageTargetVersion: "1.0.1",
     managedServiceRootRedirect: null,
     invocationCwd: "/work",
@@ -238,7 +238,7 @@ export function inspectOrStopService(
     serviceEnv: { AUROTRONE_PROFILE: "default" },
     serviceUpdateVerdict: {
       kind: "owned",
-      root: "/opt/o",
+      root: "/opt/aurotrone",
       fingerprint: "service-fingerprint",
       refreshDefinition: false,
     },

@@ -38,7 +38,7 @@ import { sourceFact } from "./full-release-validation-state.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const emptyWaiverSource = JSON.stringify({
-  schema: "o.release-validation-waivers/v1",
+  schema: "aurotrone.release-validation-waivers/v1",
   waivers: [],
 });
 
@@ -889,7 +889,7 @@ describe("FRV continuation preflight", () => {
   );
 
   it("explains the failed CI workload and required gate without admitting a narrow retry", () => {
-    const jobs = [job("checks-ui (3/3)", "failure"), job("o/ci-gate", "failure")];
+    const jobs = [job("checks-ui (3/3)", "failure"), job("aurotrone/ci-gate", "failure")];
     expect(() => planReleaseChildRerun({ childKey: "normalCi", jobs })).toThrow(
       /1 primary failure: checks-ui \(3\/3\) -> aurotrone\/ci-gate must be recomputed.*refusing a multi-job rerun.*fresh all-group FRV/,
     );
@@ -1566,7 +1566,7 @@ describe("FRV same-parent recovery", () => {
             expect(sha).toBe(currentPlan.workflowSha);
             expect(sourcePath).toBe("scripts/lib/release-validation-waivers.json");
             return JSON.stringify({
-              schema: "o.release-validation-waivers/v1",
+              schema: "aurotrone.release-validation-waivers/v1",
               waivers: granted ? [grant] : [],
             });
           },
@@ -3401,7 +3401,7 @@ describe("FRV watch", () => {
             expect(sha).toBe(immutable.workflowSha);
             expect(sourcePath).toBe("scripts/lib/release-validation-waivers.json");
             return JSON.stringify({
-              schema: "o.release-validation-waivers/v1",
+              schema: "aurotrone.release-validation-waivers/v1",
               waivers: ["waived", "wrong-version waiver"].includes(kind)
                 ? [
                     {

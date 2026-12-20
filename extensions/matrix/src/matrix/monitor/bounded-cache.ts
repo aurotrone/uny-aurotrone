@@ -1,4 +1,4 @@
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
 
 export function setBoundedMap<K, V>(map: Map<K, V>, key: K, value: V, maxEntries: number): void {
   map.set(key, value);

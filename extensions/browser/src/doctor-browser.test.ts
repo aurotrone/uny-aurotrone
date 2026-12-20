@@ -1,7 +1,7 @@
 import fs, { promises as fsp } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { maybeRepairOwnedChromeExtensionNativeHosts } from "../browser-doctor.js";
 import { readBrowserVersion } from "./browser/chrome.executable-probe.js";
@@ -22,8 +22,8 @@ vi.mock("./browser/chrome.executable-probe.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./browser/chrome.executable-probe.js")>()),
   readBrowserVersion: vi.fn(),
 }));
-vi.mock("o/plugin-sdk/text-utility-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/text-utility-runtime")>();
+vi.mock("aurotrone/plugin-sdk/text-utility-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/text-utility-runtime")>();
   return {
     ...actual,
     get CONFIG_DIR() {

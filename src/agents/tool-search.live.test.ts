@@ -3,9 +3,9 @@ import path from "node:path";
 import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
 import type { ResponseCreateParamsStreaming } from "openai/resources/responses/responses.js";
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { createPluginCache, retirePluginCache, withPluginCache } from "../plugins/plugin-cache.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "./admitted-run-context.js";
 import { runEmbeddedAgent } from "./embedded-agent-runner.js";
 import {
@@ -114,7 +114,7 @@ async function runLane(
   const fixtureToolNames = definitions.map((tool) => tool.name);
   const diagnosticToolNames = [...fixtureToolNames, ...CONTROLS];
   const sessionId = `tool-search-live-${distractorCount}-${lane}`;
-  return await withOTestState(
+  return await withAurotroneTestState(
     { label: sessionId, env: { OPENAI_API_KEY: apiKey } },
     async (state) => {
       const pluginDir = state.path("fixture-plugin");
@@ -123,7 +123,7 @@ async function runLane(
       await fs.mkdir(pluginDir, { recursive: true });
       await fs.writeFile(receiptPath, "");
       await fs.writeFile(
-        path.join(pluginDir, "o.plugin.json"),
+        path.join(pluginDir, "aurotrone.plugin.json"),
         JSON.stringify({
           id: PLUGIN_ID,
           configSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -179,7 +179,7 @@ module.exports = {
           entries: { [PLUGIN_ID]: { enabled: true } },
           slots: { memory: "none" },
         },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       await state.writeConfig(config);
       using _ = useLiveTestRuntimeConfig(config);
       const cache = createPluginCache();

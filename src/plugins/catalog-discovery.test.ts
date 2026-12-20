@@ -252,7 +252,7 @@ describe("plugin discovery identity and local join", () => {
   it("uses the local catalog counterpart to exclude published bundled plugins", () => {
     const expedia = {
       ...remote,
-      packageName: "@expediagroup/expedia-o",
+      packageName: "@expediagroup/expedia-aurotrone",
       displayName: "Expedia Travel",
       runtimeId: "expedia-travel",
     };

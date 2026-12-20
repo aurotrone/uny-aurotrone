@@ -1,8 +1,8 @@
 import { deserialize } from "node:v8";
 import { Worker } from "node:worker_threads";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { completeInForeground, fixture } from "./native-subagent-inventory.test-support.js";
 import {

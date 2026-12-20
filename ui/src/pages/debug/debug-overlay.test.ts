@@ -26,9 +26,9 @@ type TestSparkline = SolidBridgeElement<{ samples: readonly SparklineSample[] }>
 async function updateOverlayVitals(overlay: TestDebugOverlay): Promise<void> {
   await overlay.updateComplete;
   flush();
-  await overlay.querySelector<TestDebugContent>("o-debug-overlay-content")?.updateComplete;
+  await overlay.querySelector<TestDebugContent>("aurotrone-debug-overlay-content")?.updateComplete;
   flush();
-  for (const tile of overlay.querySelectorAll<TestSparkline>("o-sparkline")) {
+  for (const tile of overlay.querySelectorAll<TestSparkline>("aurotrone-sparkline")) {
     await tile.updateComplete;
   }
 }
@@ -42,7 +42,7 @@ afterEach(() => {
 useDebugTestEnvironment();
 
 function mountOverlay(context: ApplicationContext) {
-  const overlay = document.createElement("o-debug-overlay") as TestDebugOverlay;
+  const overlay = document.createElement("aurotrone-debug-overlay") as TestDebugOverlay;
   overlay.context = context;
   document.body.append(overlay);
   const query = (selector: string) => overlay.querySelector<TestSparkline>(selector);
@@ -57,7 +57,7 @@ function mountOverlay(context: ApplicationContext) {
     count: (selector: string) => overlay.querySelectorAll(selector).length,
     open: async () => {
       overlay.toggle();
-      await waitForSolid(() => expect(query("o-debug-overlay-content")).not.toBeNull());
+      await waitForSolid(() => expect(query("aurotrone-debug-overlay-content")).not.toBeNull());
       await step(0);
     },
     step,
@@ -246,7 +246,7 @@ it("retains the latest 90 status samples in the minimized content", async () => 
     }
     throw new Error(`Unexpected diagnostics method: ${method}`);
   });
-  const content = document.createElement("o-debug-overlay-content") as TestDebugContent;
+  const content = document.createElement("aurotrone-debug-overlay-content") as TestDebugContent;
   content.context = createDebugApplicationContext(request);
   content.minimized = true;
   document.body.append(content);

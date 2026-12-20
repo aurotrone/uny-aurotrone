@@ -1,8 +1,8 @@
 import type { messagingApi, webhook } from "@line/bot-sdk";
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import { resolveDefaultLineAccountId } from "./accounts.js";
 import { normalizeLineMessagingTarget } from "./messaging-target.js";
 
@@ -50,7 +50,7 @@ export function recordLineQuoteToken(params: {
 }
 
 export function resolveLineQuoteToken(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string | null | undefined;
   chatId: string;
   messageId: string | null | undefined;

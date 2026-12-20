@@ -1,4 +1,4 @@
-import { resolveQuarantineStorePath } from "../../state/o-state-db.paths.js";
+import { resolveQuarantineStorePath } from "../../state/aurotrone-state-db.paths.js";
 import { listDatabaseEngineStores } from "./registry.js";
 import type { DatabaseEngineFamily } from "./types.js";
 
@@ -11,7 +11,7 @@ const owners: Partial<Record<DatabaseEngineFamily, DiagnosticOwner>> = {
   quarantine: {
     async resolveSchemaVersion() {
       const { AUROTRONE_QUARANTINE_SCHEMA_VERSION } =
-        await import("../../state/o-quarantine-store.js");
+        await import("../../state/aurotrone-quarantine-store.js");
       return AUROTRONE_QUARANTINE_SCHEMA_VERSION;
     },
     async resolvePath(env) {
@@ -27,10 +27,10 @@ const owners: Partial<Record<DatabaseEngineFamily, DiagnosticOwner>> = {
   },
   "package-activation": {
     async resolvePath() {
-      const { resolveOPackageRoot } = await import("../o-root.js");
+      const { resolveAurotronePackageRoot } = await import("../aurotrone-root.js");
       const { resolvePackageActivationAnchor, resolvePackageActivationJournalPath } =
         await import("../package-update-activation-paths.js");
-      const root = await resolveOPackageRoot({ moduleUrl: import.meta.url });
+      const root = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
       return root
         ? resolvePackageActivationJournalPath(resolvePackageActivationAnchor(root))
         : null;

@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import os
 import Security
 
@@ -21,7 +21,7 @@ enum GatewayCredentialPersistenceError: Error, Equatable, LocalizedError {
 }
 
 enum GatewaySettingsStore {
-    private static let productionGatewayService = "ai.ofoundation.app.gateway"
+    private static let productionGatewayService = "ai.aurotronefoundation.app.gateway"
     private static var gatewayService: String {
         #if DEBUG
         // Hosted tests share the app's Keychain access group; keep fixtures away from installed-app state.
@@ -37,14 +37,14 @@ enum GatewaySettingsStore {
         self.gatewayService
     }
     #endif
-    private static let nodeService = "ai.ofoundation.app.node"
+    private static let nodeService = "ai.aurotronefoundation.app.node"
 
     private static let instanceIdDefaultsKey = "node.instanceId"
 
     private static let instanceIdAccount = "instanceId"
     private static let gatewayRegistryAccount = "gateway-registry"
     private static let lastGatewayConnectionAccount = "lastConnection"
-    private static let gatewayCustomHeadersService = "ai.ofoundation.app.gateway.custom-headers"
+    private static let gatewayCustomHeadersService = "ai.aurotronefoundation.app.gateway.custom-headers"
 
     private enum GatewaySelector: String, CaseIterable {
         case preferredStableID
@@ -1163,8 +1163,8 @@ enum GatewayDiagnostics {
         }
     }
 
-    private static let logger = Logger(subsystem: "ai.ofoundation.app", category: "GatewayDiag")
-    private static let queue = DispatchQueue(label: "ai.ofoundation.app.gateway.diagnostics")
+    private static let logger = Logger(subsystem: "ai.aurotronefoundation.app", category: "GatewayDiag")
+    private static let queue = DispatchQueue(label: "ai.aurotronefoundation.app.gateway.diagnostics")
     private static let maxLogBytes: Int64 = 512 * 1024
     private static let keepLogBytes: Int64 = 256 * 1024
     private static let logSizeCheckEveryWrites = 50
@@ -1196,7 +1196,7 @@ enum GatewayDiagnostics {
 
     private static var fileURL: URL? {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
-            .appendingPathComponent("o-gateway.log")
+            .appendingPathComponent("aurotrone-gateway.log")
     }
 
     private static func truncateLogIfNeeded(url: URL) {

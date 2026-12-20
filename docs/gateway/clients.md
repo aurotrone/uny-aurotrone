@@ -271,7 +271,7 @@ connection or closing the preview cancels an in-flight download.
 
 ## Use history metadata and stable anchors
 
-Rows returned by `chat.history` can carry an `__o` metadata envelope:
+Rows returned by `chat.history` can carry an `__aurotrone` metadata envelope:
 
 - `id` is the transcript entry identity. Use it for anchored history requests,
   but not as a unique display-row key.
@@ -287,7 +287,7 @@ Rows returned by `chat.history` can carry an `__o` metadata envelope:
 
 Page backward with the response's `hasMore` and `nextOffset` values. Numeric
 offsets describe the current transcript projection, so do not persist them as
-long-lived bookmarks across reset or compaction. Persist `__o.id` instead.
+long-lived bookmarks across reset or compaction. Persist `__aurotrone.id` instead.
 To restore around a known row, call `chat.history` with `messageId` and the
 `sessionId` that returned it. The Gateway can resolve that anchor from reset
 archive history; anchored responses intentionally omit numeric paging metadata.

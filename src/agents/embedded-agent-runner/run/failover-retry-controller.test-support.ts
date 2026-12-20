@@ -4,7 +4,7 @@ type Input = Parameters<typeof createEmbeddedRunFailoverRetryController>[0];
 export type RetryRunParams = Input["runInput"]["runParams"];
 
 export function createRetryController({
-  agentDir = "/tmp/o-failover-retry-controller-test",
+  agentDir = "/tmp/aurotrone-failover-retry-controller-test",
   runParams = {},
   runtime = {},
   fallbackConfigured = false,
@@ -19,7 +19,7 @@ export function createRetryController({
   const params: RetryRunParams = {
     runId: "run:retry-test",
     sessionId: "session:failover-retry-controller-test",
-    sessionFile: "/tmp/o-failover-retry-controller-test/session.jsonl",
+    sessionFile: "/tmp/aurotrone-failover-retry-controller-test/session.jsonl",
     workspaceDir: "/tmp/workspace",
     prompt: "synthetic auth failure",
     timeoutMs: 60_000,

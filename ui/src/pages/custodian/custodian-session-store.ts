@@ -678,7 +678,7 @@ export class CustodianSessionStore {
         }
         return "rejected";
       }
-      const pending = client.request<SystemAgentChatResult>("o.chat", params, {
+      const pending = client.request<SystemAgentChatResult>("aurotrone.chat", params, {
         timeoutMs: SYSTEM_AGENT_CHAT_TIMEOUT_MS,
         onSent: () => {
           delivery = "sent";

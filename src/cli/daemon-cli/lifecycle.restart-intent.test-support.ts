@@ -1,9 +1,9 @@
 import { vi } from "vitest";
-import * as existingWrites from "../../state/o-state-db-existing-write.js";
+import * as existingWrites from "../../state/aurotrone-state-db-existing-write.js";
 
 export function beforeIntentWriteAdmission(operation: () => void) {
-  const write = existingWrites.runExistingOStateWriteTransaction;
-  vi.spyOn(existingWrites, "runExistingOStateWriteTransaction").mockImplementation(
+  const write = existingWrites.runExistingAurotroneStateWriteTransaction;
+  vi.spyOn(existingWrites, "runExistingAurotroneStateWriteTransaction").mockImplementation(
     (mutate, options, contract) => {
       if (contract.operationLabel === "gateway.restart-intent.write") {
         operation();

@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
-import { fingerprint } from "../../packages/o-id-protocol/src/index.js";
-import { buildWorld } from "../../packages/o-id-protocol/src/testing/world.js";
+import { fingerprint } from "../../packages/aurotrone-id-protocol/src/index.js";
+import { buildWorld } from "../../packages/aurotrone-id-protocol/src/testing/world.js";
 import { normalizeGatewayConfig } from "./config-shared.js";
-import { dialableNodeHostOIdTarget } from "./o-id-target.js";
+import { dialableNodeHostAurotroneIdTarget } from "./aurotrone-id-target.js";
 
 const world = await buildWorld();
 const target = {
@@ -17,18 +17,18 @@ const target = {
 };
 const normalize = (discoveryUrl?: string) =>
   normalizeGatewayConfig({
-    kind: "o-id",
-    oId: { ...target, ...(discoveryUrl === undefined ? {} : { discoveryUrl }) },
+    kind: "aurotrone-id",
+    aurotroneId: { ...target, ...(discoveryUrl === undefined ? {} : { discoveryUrl }) },
   });
 
 test("saved target retains independent Discovery routing without inferring an origin", () => {
-  const legacy = normalize()?.oId;
+  const legacy = normalize()?.aurotroneId;
   expect(legacy?.discoveryUrl).toBeUndefined();
-  expect(() => dialableNodeHostOIdTarget(legacy!)).toThrow("Discovery origin");
-  expect(normalize("https://discovery.example/")?.oId?.discoveryUrl).toBe(
+  expect(() => dialableNodeHostAurotroneIdTarget(legacy!)).toThrow("Discovery origin");
+  expect(normalize("https://discovery.example/")?.aurotroneId?.discoveryUrl).toBe(
     "https://discovery.example",
   );
-  expect(normalize("http://localhost:8787/")?.oId?.discoveryUrl).toBe(
+  expect(normalize("http://localhost:8787/")?.aurotroneId?.discoveryUrl).toBe(
     "http://localhost:8787",
   );
 });
@@ -46,14 +46,14 @@ test.each([
 test("saved freshness keeps the K_gw its snapshot order belongs to", () => {
   const marker = { seq: 3, issued_at: 1, binding_seq: 1, k_gw: world.gateway.pub };
   const saved = normalizeGatewayConfig({
-    kind: "o-id",
-    oId: { ...target, freshness: { auro_id: target.pin.auro_id, snapshot: marker } },
-  })?.oId;
+    kind: "aurotrone-id",
+    aurotroneId: { ...target, freshness: { auro_id: target.pin.auro_id, snapshot: marker } },
+  })?.aurotroneId;
   expect(saved?.v !== 2 && saved?.freshness?.snapshot).toEqual(marker);
   expect(() =>
     normalizeGatewayConfig({
-      kind: "o-id",
-      oId: {
+      kind: "aurotrone-id",
+      aurotroneId: {
         ...target,
         freshness: { auro_id: target.pin.auro_id, snapshot: { ...marker, k_gw: "nope" as never } },
       },
@@ -63,14 +63,14 @@ test("saved freshness keeps the K_gw its snapshot order belongs to", () => {
 
 test("a saved high-water above the pinned binding is capped on load (J5)", () => {
   const saved = normalizeGatewayConfig({
-    kind: "o-id",
-    oId: {
+    kind: "aurotrone-id",
+    aurotroneId: {
       ...target,
       freshness: {
         auro_id: target.pin.auro_id,
         snapshot: { seq: 3, issued_at: 1, binding_seq: 50 },
       },
     },
-  })?.oId;
+  })?.aurotroneId;
   expect(saved?.v !== 2 && saved?.freshness?.snapshot?.binding_seq).toBe(1);
 });

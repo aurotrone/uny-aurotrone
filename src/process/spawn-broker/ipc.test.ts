@@ -49,7 +49,7 @@ it.each([16, 2 * 1024 * 1024])(
 it("reclaims abandoned frame capacity when the serialized producer starts another message", async () => {
   const receiver = createBrokerReceiver();
   receiver.receive({
-    kind: "o-spawn-broker-frame",
+    kind: "aurotrone-spawn-broker-frame",
     id: 99,
     total: MAX_PENDING_BYTES,
     offset: 0,

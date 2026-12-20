@@ -1,5 +1,5 @@
-import { runWithOStateLeaseWorker } from "../state/o-state-lease-worker-operation.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { runWithAurotroneStateLeaseWorker } from "../state/aurotrone-state-lease-worker-operation.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import type { PluginMetadataLeaseContext } from "./plugin-lifecycle-lease.js";
 import type { PluginSourceSnapshotDescriptor } from "./plugin-source-snapshot.types.js";
 
@@ -9,10 +9,10 @@ export async function updatePluginSnapshotCandidates(params: {
   operation: "read" | "retain" | "release";
   candidates?: readonly Omit<PluginSourceSnapshotDescriptor, "installedRevision">[];
 }): Promise<PluginSourceSnapshotDescriptor[]> {
-  const context = captureOStateWorkerContext({
+  const context = captureAurotroneStateWorkerContext({
     env: { ...process.env, AUROTRONE_STATE_DIR: params.stateDir },
   });
-  return await runWithOStateLeaseWorker(
+  return await runWithAurotroneStateLeaseWorker(
     params.lease.stateLease,
     context,
     (scope, identity) =>

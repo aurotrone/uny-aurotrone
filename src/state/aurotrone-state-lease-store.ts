@@ -13,27 +13,27 @@ import {
   type StateLeaseProcessOwner,
 } from "../infra/state-lease-process-owner.js";
 import { StateLeaseLossSchema, type StateLeaseLoss } from "../shared/state-lease-loss.js";
-import type { DB } from "./o-state-db.generated.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 import type {
-  OStateLeaseIdentity,
-  OStateLeaseAcquisition,
-} from "./o-state-lease.types.js";
+  AurotroneStateLeaseIdentity,
+  AurotroneStateLeaseAcquisition,
+} from "./aurotrone-state-lease.types.js";
 
 type LeaseDatabase = Pick<DB, "state_leases">;
 
 export function stateLeaseWriteScope(
-  identity: Pick<OStateLeaseIdentity, "scope" | "key">,
+  identity: Pick<AurotroneStateLeaseIdentity, "scope" | "key">,
 ): string {
   return JSON.stringify(["state-lease", identity.scope, identity.key]);
 }
 
-export function patchOStateLeasePayloadInTransaction(
+export function patchAurotroneStateLeasePayloadInTransaction(
   db: EngineConnection,
-  identity: OStateLeaseIdentity,
+  identity: AurotroneStateLeaseIdentity,
   fields: Record<string, unknown>,
 ): boolean {
   return withSqliteDatabaseWriteScope(db, [stateLeaseWriteScope(identity)], () => {
-    const row = readOStateLease(db, identity);
+    const row = readAurotroneStateLease(db, identity);
     const payload = row?.owner === identity.owner && safeParseJsonRecord(row.payloadJson ?? "");
     if (!payload) {
       return false;
@@ -51,17 +51,17 @@ export function patchOStateLeasePayloadInTransaction(
   });
 }
 
-export function acquireOStateLeaseInTransaction(
+export function acquireAurotroneStateLeaseInTransaction(
   db: EngineConnection,
-  identity: OStateLeaseIdentity,
+  identity: AurotroneStateLeaseIdentity,
   leaseMs: number,
   payloadJson: string | null = null,
   nowMs?: number,
-): OStateLeaseAcquisition {
+): AurotroneStateLeaseAcquisition {
   return withSqliteDatabaseWriteScope(
     db,
     [stateLeaseWriteScope(identity)],
-    (): OStateLeaseAcquisition => {
+    (): AurotroneStateLeaseAcquisition => {
       const now = nowMs ?? Date.now();
       const kysely = getNodeSqliteKysely<LeaseDatabase>(db);
       executeSqliteQuerySync(
@@ -92,7 +92,7 @@ export function acquireOStateLeaseInTransaction(
       if (inserted.numAffectedRows === 1n) {
         return { kind: "acquired", expiresAt };
       }
-      const held = readOStateLease(db, identity);
+      const held = readAurotroneStateLease(db, identity);
       if (!held) {
         throw new Error("Conflicting state lease disappeared inside its acquisition transaction");
       }
@@ -104,9 +104,9 @@ export function acquireOStateLeaseInTransaction(
   );
 }
 
-export function readOStateLease(
+export function readAurotroneStateLease(
   db: EngineConnection,
-  identity: Pick<OStateLeaseIdentity, "scope" | "key">,
+  identity: Pick<AurotroneStateLeaseIdentity, "scope" | "key">,
 ) {
   return executeSqliteQueryTakeFirstSync(
     db,
@@ -124,12 +124,12 @@ export function readOStateLease(
   );
 }
 
-export function readOStateLeaseLoss(
+export function readAurotroneStateLeaseLoss(
   db: EngineConnection,
-  identity: OStateLeaseIdentity,
+  identity: AurotroneStateLeaseIdentity,
 ): StateLeaseLoss | undefined {
   try {
-    const row = readOStateLease(db, identity);
+    const row = readAurotroneStateLease(db, identity);
     const now = Date.now();
     const loss = !row
       ? { reason: "missing" }
@@ -149,24 +149,24 @@ export function readOStateLeaseLoss(
   }
 }
 
-export function reclaimDeadOStateLeaseInTransaction(
+export function reclaimDeadAurotroneStateLeaseInTransaction(
   db: EngineConnection,
-  identity: Pick<OStateLeaseIdentity, "scope" | "key">,
+  identity: Pick<AurotroneStateLeaseIdentity, "scope" | "key">,
 ) {
-  const existing = readOStateLease(db, identity);
+  const existing = readAurotroneStateLease(db, identity);
   if (
     existing &&
     readStateLeaseProcessOwnerStatus(parseStateLeaseProcessOwner(existing.payloadJson)) === "dead"
   ) {
-    releaseOStateLeaseInTransaction(db, { ...identity, owner: existing.owner });
+    releaseAurotroneStateLeaseInTransaction(db, { ...identity, owner: existing.owner });
     return undefined;
   }
   return existing;
 }
 
-export function readOStateLeaseExpiry(
+export function readAurotroneStateLeaseExpiry(
   db: EngineConnection,
-  identity: OStateLeaseIdentity,
+  identity: AurotroneStateLeaseIdentity,
   nowMs?: number,
 ): number | undefined {
   return executeSqliteQueryTakeFirstSync(
@@ -184,13 +184,13 @@ export function readOStateLeaseExpiry(
 
 function repairMissingProcessStartTime(
   db: EngineConnection,
-  identity: OStateLeaseIdentity,
+  identity: AurotroneStateLeaseIdentity,
   processOwner: StateLeaseProcessOwner | undefined,
 ): string | undefined {
   if (processOwner?.startedAt == null) {
     return undefined;
   }
-  const row = readOStateLease(db, identity);
+  const row = readAurotroneStateLease(db, identity);
   const recorded = parseStateLeaseProcessOwner(row?.payloadJson ?? null);
   if (
     row?.owner !== identity.owner ||
@@ -211,9 +211,9 @@ function repairMissingProcessStartTime(
   });
 }
 
-export function renewOStateLeaseInTransaction(
+export function renewAurotroneStateLeaseInTransaction(
   db: EngineConnection,
-  identity: OStateLeaseIdentity,
+  identity: AurotroneStateLeaseIdentity,
   leaseMs: number,
   processOwner?: StateLeaseProcessOwner,
   nowMs?: number,
@@ -241,9 +241,9 @@ export function renewOStateLeaseInTransaction(
   });
 }
 
-export function renewOStateLeaseUnderWriteFence(
+export function renewAurotroneStateLeaseUnderWriteFence(
   db: EngineConnection,
-  identity: OStateLeaseIdentity,
+  identity: AurotroneStateLeaseIdentity,
   acquiredAt: number,
   leaseMs: number,
 ): number | undefined {
@@ -264,9 +264,9 @@ export function renewOStateLeaseUnderWriteFence(
   });
 }
 
-export function releaseOStateLeaseInTransaction(
+export function releaseAurotroneStateLeaseInTransaction(
   db: EngineConnection,
-  identity: OStateLeaseIdentity,
+  identity: AurotroneStateLeaseIdentity,
 ): void {
   return withSqliteDatabaseWriteScope(db, [stateLeaseWriteScope(identity)], () => {
     executeSqliteQuerySync(

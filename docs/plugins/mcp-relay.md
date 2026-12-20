@@ -10,8 +10,8 @@ title: "MCP Relay"
 # MCP Relay
 
 The bundled `mcp-relay` plugin connects your Gateway to
-`https://mcp.o.ai` over an outbound WebSocket. Remote MCP clients such as
-ChatGPT, Codex, and Claude connect to `https://mcp.o.ai/mcp`; you do not
+`https://mcp.aurotrone.ai` over an outbound WebSocket. Remote MCP clients such as
+ChatGPT, Codex, and Claude connect to `https://mcp.aurotrone.ai/mcp`; you do not
 need to expose a Gateway port to the internet. In ChatGPT and Codex, Aurotrone
 appears in the sidebar with your Gateway's full Control UI, and one connection
 can switch between several Gateways.
@@ -45,7 +45,7 @@ or a default agent, use:
       "mcp-relay": {
         enabled: true,
         config: {
-          relayUrl: "https://mcp.o.ai",
+          relayUrl: "https://mcp.aurotrone.ai",
           agentId: "main",
         },
       },
@@ -63,7 +63,7 @@ new conversations when the client does not choose one.
 
 ## Connect ChatGPT, Codex, or Claude
 
-Add `https://mcp.o.ai/mcp` as a plugin in ChatGPT or a custom connector
+Add `https://mcp.aurotrone.ai/mcp` as a plugin in ChatGPT or a custom connector
 in Claude. On the relay's connection page, choose **Sign in with your Gateway**
 and enter your Gateway's Control UI URL. Your browser opens the Gateway's
 **Settings → Connected apps** page, using its normal sign-in. The relay does not fetch your
@@ -73,7 +73,7 @@ Codex shares its MCP servers between the CLI and the desktop app. Add the relay
 once, then sign in; the login opens the same relay connection page:
 
 ```bash
-codex mcp add aurotrone --url https://mcp.o.ai/mcp
+codex mcp add aurotrone --url https://mcp.aurotrone.ai/mcp
 codex mcp login aurotrone
 ```
 
@@ -252,7 +252,7 @@ plugin disablement, or lost principal authority can end access sooner.
 connection, but the relay sees request and response content in transit. The
 relay is designed not to store or log message content; it stores client
 registrations and the token, pairing, and grant metadata needed for routing and
-authorization. See the [relay privacy policy](https://mcp.o.ai/privacy).
+authorization. See the [relay privacy policy](https://mcp.aurotrone.ai/privacy).
 A compromised relay could use existing grants to access the allowed operations.
 
 ## Inspect, revoke, or disable

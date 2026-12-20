@@ -34,13 +34,13 @@ serveOwnedWorkerTasks<ResourceFixtureReply>(
       assert.ok(isRecord(input.database));
       assert.ok(typeof input.database.agentId === "string");
       assert.ok(typeof input.database.path === "string");
-      const [{ readAuthProfileJsonCellText }, { withScopedOAgentDatabaseReadOnly }] =
+      const [{ readAuthProfileJsonCellText }, { withScopedAurotroneAgentDatabaseReadOnly }] =
         await Promise.all([
           import("../agents/auth-profiles/sqlite-json.js"),
-          import("../state/o-agent-db-readonly-scope.js"),
+          import("../state/aurotrone-agent-db-readonly-scope.js"),
         ]);
       const readAuthStore = input.database.readAuthStore === true;
-      const result = withScopedOAgentDatabaseReadOnly(
+      const result = withScopedAurotroneAgentDatabaseReadOnly(
         (database) =>
           readAuthStore ? readAuthProfileJsonCellText(database.db, "store", "agent") : undefined,
         {

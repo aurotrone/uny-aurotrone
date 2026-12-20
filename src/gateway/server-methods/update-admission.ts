@@ -4,10 +4,10 @@ import {
   validateUpdateRunParams,
 } from "../../../packages/gateway-protocol/src/index.js";
 import { readConfigFileSnapshot } from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatInstallOwnerMessage, readInstallOwner } from "../../infra/install-owner.js";
 import { resolveOcmUpdateManager } from "../../infra/ocm-update-client.js";
-import { resolveOPackageRoot } from "../../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../../infra/aurotrone-root.js";
 import { tryProcessCwd } from "../../infra/safe-cwd.js";
 import { normalizeUpdateChannel } from "../../infra/update-channels.js";
 import { inspectImmutableInstall } from "../../infra/update-immutable-install.js";
@@ -39,7 +39,7 @@ export async function admitGatewayUpdateRequest(
     }
   }
   const authority = readGatewayRequestMutationAuthority(request);
-  const root = await resolveOPackageRoot({
+  const root = await resolveAurotronePackageRoot({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
     cwd: tryProcessCwd(),
@@ -119,7 +119,7 @@ export async function admitGatewayUpdateRequest(
 
 // `aurotrone update --channel` saves the channel just before update.run, often before the
 // config watcher reloads the runtime snapshot, so read the saved file.
-export async function readSavedUpdateChannel(runtimeConfig: OConfig) {
+export async function readSavedUpdateChannel(runtimeConfig: AurotroneConfig) {
   const snapshot = await readConfigFileSnapshot();
   return normalizeUpdateChannel((snapshot.valid ? snapshot.config : runtimeConfig).update?.channel);
 }

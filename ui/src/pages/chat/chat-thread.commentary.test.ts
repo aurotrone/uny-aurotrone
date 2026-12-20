@@ -13,7 +13,7 @@ it("hides disabled durable commentary but keeps the activity runs around it apar
       message("user", "do it", 1_000),
       toolResult("before-a", "read", "a", 1_100),
       toolResult("before-b", "read", "b", 1_200),
-      message("assistant", text, 2_000, { oStreamFallback: fallback }),
+      message("assistant", text, 2_000, { aurotroneStreamFallback: fallback }),
       toolResult("after-a", "read", "c", 2_100),
       toolResult("after-b", "read", "d", 2_200),
     ],

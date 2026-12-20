@@ -3,18 +3,18 @@ import fsp from "node:fs/promises";
 import net from "node:net";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { createAsyncLock } from "o/plugin-sdk/async-lock-runtime";
-import { createSubsystemLogger } from "o/plugin-sdk/logging-core";
-import { parseTcpPort } from "o/plugin-sdk/number-runtime";
-import { readProviderJsonResponse } from "o/plugin-sdk/provider-http";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+import { createAsyncLock } from "aurotrone/plugin-sdk/async-lock-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
+import { parseTcpPort } from "aurotrone/plugin-sdk/number-runtime";
+import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   fetchWithSsrFGuard,
   ssrfPolicyFromHttpBaseUrlAllowedOrigin,
-} from "o/plugin-sdk/ssrf-runtime";
-import { fetchConfiguredLocalOriginWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime-internal";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
+import { fetchConfiguredLocalOriginWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime-internal";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import {
   DEFAULT_LLAMA_CPP_CONTEXT_SIZE,
   DEFAULT_LLAMA_CPP_EMBEDDING_CACHE_FILE,
@@ -734,7 +734,7 @@ export async function prepareManagedLlamaServer(params: {
           let recovery = recoveries.get(key);
           if (!recovery) {
             recovery = (async () => {
-              const { reapOrphanedProcesses } = await import("o/plugin-sdk/process-runtime");
+              const { reapOrphanedProcesses } = await import("aurotrone/plugin-sdk/process-runtime");
               await reapOrphanedProcesses({
                 command,
                 cwd,

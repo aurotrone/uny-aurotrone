@@ -4,8 +4,8 @@ import path from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { runInNewContext } from "node:vm";
 import { SdkError, SdkErrorCode } from "@modelcontextprotocol/client";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as processRuntime from "o/plugin-sdk/process-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as processRuntime from "aurotrone/plugin-sdk/process-runtime";
 import { describe, expect, it, vi, type MockInstance } from "vitest";
 import {
   clickChromeMcpCoords,

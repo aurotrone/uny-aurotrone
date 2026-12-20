@@ -23,16 +23,16 @@ const assistantTexts = async (page: Page) =>
     value.trim(),
   );
 const terminalMessage = (text: string, displayContent: ReturnType<typeof textContent> = []) =>
-  chatMessage("assistant", text, { oDisplayContent: displayContent });
+  chatMessage("assistant", text, { aurotroneDisplayContent: displayContent });
 const stopButton = (page: Page) => page.getByRole("button", { name: "Stop", exact: true });
 type Gateway = Awaited<ReturnType<typeof installMockGateway>>;
 const savedAnswer = (runId: string, text: string, id = "answer", seq = 2) => ({
   ...chatMessage("assistant", text),
-  __o: { id, seq, runId },
+  __aurotrone: { id, seq, runId },
 });
 const savedUser = (runId: string, text: string, id = "user", extra = {}) =>
   chatMessage("user", text, {
-    __o: { id, seq: 1, idempotencyKey: `${runId}:user`, ...extra },
+    __aurotrone: { id, seq: 1, idempotencyKey: `${runId}:user`, ...extra },
   });
 const toolResult = (runId: string, toolCallId: string, name: string, text: string, seq = 1) => ({
   sessionKey,
@@ -55,7 +55,7 @@ function commentaryFixture(runId: string, texts: string[], startedAt?: number, f
     messages: texts.map((text, index) =>
       Object.assign(savedAnswer(runId, text, `commentary-${index}`, index + firstSeq), {
         ...(startedAt === undefined ? {} : { timestamp: startedAt + 1_000 + index }),
-        oStreamFallback: {
+        aurotroneStreamFallback: {
           itemId: `preamble-${index}`,
           replacementText: text,
           source: "segment",
@@ -78,8 +78,8 @@ function runEvents(gateway: Gateway, runId: string, key = sessionKey) {
       emit("session.message", {
         hasActiveRun: true,
         activeRunIds: [runId],
-        messageId: message["__o"].id,
-        messageSeq: message["__o"].seq,
+        messageId: message["__aurotrone"].id,
+        messageSeq: message["__aurotrone"].seq,
         message,
         ...extra,
       }),
@@ -121,7 +121,7 @@ suite.define(() => {
       provider: "claude-cli",
       api: "anthropic-messages",
       timestamp: startedAt + offset,
-      __o: { id, importedFrom: "claude-cli", cliSessionId: "native-turn", externalId: id },
+      __aurotrone: { id, importedFrom: "claude-cli", cliSessionId: "native-turn", externalId: id },
       content,
     });
     const call = (id: string) => [{ type: "toolcall", id, name: "exec", arguments: {} }];
@@ -203,7 +203,7 @@ suite.define(() => {
     await events.final(answer);
     await events.chat("final", {
       role: "assistant",
-      content: [{ type: "text", text: notice, oStatusNotice: true }],
+      content: [{ type: "text", text: notice, aurotroneStatusNotice: true }],
     });
     await stopButton(page).waitFor({ state: "hidden" });
 
@@ -279,7 +279,7 @@ suite.define(() => {
     }
     await page.waitForFunction(() => {
       const pane = document.querySelector<HTMLElement & { state?: { chatLoading: boolean } }>(
-        "o-chat-pane",
+        "aurotrone-chat-pane",
       );
       return pane?.state?.chatLoading === false;
     });

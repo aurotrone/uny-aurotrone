@@ -1,7 +1,7 @@
 import type {
   ProviderModelProfileClassesContext,
   ProviderModelProfileExtraParamsContext,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 
 const GPT5_PROMPT_CLASS = "aurotrone:gpt-5-prompt";
 const OPENAI_GPT5_CLASS = "aurotrone:openai-gpt-5";

@@ -113,7 +113,7 @@ import {
 import { applyMergePatch, createMergePatch } from "./merge-patch.js";
 import { prepareRootPluginCohortIntent } from "./plugin-cohort-publication.js";
 import { setConfigResolutionFacts } from "./resolution-facts.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 import { validateConfigObjectRawWithPlugins } from "./validation.js";
 import { rejectConfigNonFiniteNumbers } from "./value-tree.js";
 import { bindConfigWriteLockGuard, mergeConfigWriteOptions } from "./write-authority.js";
@@ -121,7 +121,7 @@ import { captureConfigWriteLockGuard } from "./write-lock.js";
 
 export async function writeConfigFileFromContext(
   context: ConfigIoContext,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   writeOptions: ConfigWriteOptions,
   readSnapshot: () => Promise<ReadConfigFileSnapshotInternalResult>,
 ): Promise<InternalConfigWriteResult> {
@@ -282,7 +282,7 @@ export async function writeConfigFileFromContext(
   };
   validateCandidate(validationCandidate);
   // SAFETY: the original resolved input was just validated; retain raw values, not parser defaults.
-  const validatedCandidate = validationCandidate as OConfig;
+  const validatedCandidate = validationCandidate as AurotroneConfig;
   const previousSource =
     snapshot.authoredConfig ?? snapshot.sourceConfigBeforeMigrations ?? snapshot.sourceConfig;
   const materialized = stampConfigWriteMetadata(
@@ -314,7 +314,7 @@ export async function writeConfigFileFromContext(
     snapshot.parsed,
     undefined,
     deps.homedir(),
-  ) as OConfig;
+  ) as AurotroneConfig;
   const stampedOutputConfig = stampConfigWriteMetadata(
     preserveDeferredPluginMigrationConfig({
       sourceConfig: snapshot.parsed,

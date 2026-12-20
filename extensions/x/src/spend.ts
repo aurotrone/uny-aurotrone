@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { materializeErrorStack } from "o/plugin-sdk/error-runtime";
-import { resolveGlobalMap, resolveGlobalSingleton } from "o/plugin-sdk/global-singleton";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import { materializeErrorStack } from "aurotrone/plugin-sdk/error-runtime";
+import { resolveGlobalMap, resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import type { XCostLimits } from "./cost-limits.js";
 
 const X_STREAM_HEADROOM_MICRO_USD = 500_000;
@@ -11,7 +11,7 @@ const RETENTION_MS = 70 * 24 * 60 * 60_000;
 export type XSpendStatus = Awaited<ReturnType<XSpend["status"]>>;
 
 export const XBudgetExceededError = resolveGlobalSingleton(
-  Symbol.for("o.x.budget-exceeded-error"),
+  Symbol.for("aurotrone.x.budget-exceeded-error"),
   () =>
     class extends Error {
       constructor(
@@ -34,7 +34,7 @@ type Pending = { key: string; amount: number; day: string; cycle: string };
 type SpendOwner = ReturnType<typeof createSpendOwner>;
 
 const owners = resolveGlobalMap<string, SpendOwner>(
-  Symbol.for("o.x.spend"),
+  Symbol.for("aurotrone.x.spend"),
   async (active) => {
     await Promise.all([...active.values()].map((owner) => owner.close()));
     active.clear();

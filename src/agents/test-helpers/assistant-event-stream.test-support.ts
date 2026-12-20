@@ -1,4 +1,4 @@
-import type { AssistantMessageEvent } from "o/plugin-sdk/llm";
+import type { AssistantMessageEvent } from "aurotrone/plugin-sdk/llm";
 import { createAssistantMessageEventStream } from "../../llm/utils/event-stream.js";
 
 export function createQueuedAssistantStream(

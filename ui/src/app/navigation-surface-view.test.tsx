@@ -27,26 +27,26 @@ describe("Aurotrone shell update affordance", () => {
       />
     ));
     await vi.dynamicImportSettled();
-    const attention = view.container.querySelector("o-sidebar-attention");
+    const attention = view.container.querySelector("aurotrone-sidebar-attention");
     expect(attention !== null).toBe(!surface.mobileNavLayout && !surface.onboarding);
     setRefreshRequired(true);
     flush();
-    expect(view.container.querySelector("o-sidebar-attention")).toBe(attention);
+    expect(view.container.querySelector("aurotrone-sidebar-attention")).toBe(attention);
     await vi.dynamicImportSettled();
     await vi.waitFor(() =>
       expect(
         view.container.querySelector(".refresh-notice__surface")?.getAttribute("aria-label"),
       ).toContain("Reload to get the latest version."),
     );
-    const card = view.container.querySelector("o-sidebar-update-card");
+    const card = view.container.querySelector("aurotrone-sidebar-update-card");
     card!.querySelector<HTMLButtonElement>(".refresh-notice__surface")!.click();
     expect(onRefresh).toHaveBeenCalledOnce();
     setNavCollapsed(false);
     flush();
-    expect(view.container.querySelector("o-sidebar-attention")).toBeNull();
-    expect(view.container.querySelector("o-sidebar-update-card")).toBe(card);
+    expect(view.container.querySelector("aurotrone-sidebar-attention")).toBeNull();
+    expect(view.container.querySelector("aurotrone-sidebar-update-card")).toBe(card);
     setRefreshRequired(false);
     flush();
-    expect(view.container.querySelector("o-sidebar-update-card")).toBeNull();
+    expect(view.container.querySelector("aurotrone-sidebar-update-card")).toBeNull();
   });
 });

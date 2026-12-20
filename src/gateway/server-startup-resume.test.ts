@@ -11,7 +11,7 @@ import {
   loadTranscriptEvents,
 } from "../config/sessions/session-accessor.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sqlite-entry-replace.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withPluginRuntimeGatewayContextResolver } from "../plugins/runtime/gateway-request-scope.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { observeGatewayRunExecution } from "./agent-command.test-helpers.js";
@@ -35,7 +35,7 @@ import { buildMockOpenAiResponsesProvider } from "./test-openai-responses-model.
 
 async function recordedStartupRequester(
   stateDir: string,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   profileId: string,
   agentId: string,
   sourceIngress?: "internal",
@@ -122,7 +122,7 @@ it(
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     await state.writeConfig(cfg);
     const person = ensureProfileForEmail("restart-states@example.test");
     const operatorSource = await recordedStartupRequester(
@@ -329,7 +329,7 @@ it("admits startup sends ahead of unrelated recovery and preserves session input
     tools: { profile: "minimal" },
     messages: { queue: { mode: "followup" } },
     gateway: { auth: { mode: "token", token: "synthetic-startup-token" } },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   await state.writeConfig(cfg);
   const person = ensureProfileForEmail("restart-ordering@example.test");
   const operatorSource = await recordedStartupRequester(

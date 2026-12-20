@@ -4,7 +4,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { resolveStateDir } from "../config/paths.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import type { WorkspaceMigrationSessionScope } from "../config/sessions/workspace-migration-inspection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveUserPath } from "../infra/home-dir.js";
 import { pathMayExistSync } from "../infra/path-existence.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
@@ -25,7 +25,7 @@ type InspectWorkspaceSessions = (
 ) => Promise<PersistedSandboxSession[]>;
 
 export async function listWorkspaceStateDirs(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   homedir: () => string;
   stateDir: string;
@@ -130,7 +130,7 @@ export async function listWorkspaceStateDirs(params: {
 }
 
 export async function assertConfiguredWorkspaceStateReady(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   operation?: "doctor";
   blockedByStepId?: string;

@@ -187,8 +187,8 @@ if (tool === 'git' && args[0] === 'diff' && args.includes('--name-only')) consol
 if (['xcrun', 'lldb', 'xctest', 'swiftpm-testing-helper'].includes(tool)) {
   throw new Error('Unexpected native tool invocation in the fake launcher fixture');
 }
-if ((tool === 'swift' && args[0] === 'test') || tool === 'ORecoveryTestHost') {
-  const appHost = tool === 'ORecoveryTestHost';
+if ((tool === 'swift' && args[0] === 'test') || tool === 'AurotroneRecoveryTestHost') {
+  const appHost = tool === 'AurotroneRecoveryTestHost';
   const filter = args[args.indexOf('--filter') + 1];
   const settingsProof = filter?.startsWith('MLXSettings');
   if (settingsProof) assert.equal(fs.readFileSync(path.join(env.AUROTRONE_STATE_DIR, 'mlx-settings-stage'), 'utf8'), filter);
@@ -368,7 +368,7 @@ describe.skipIf(process.platform === "win32")("native test launch ownership", ()
         cleanupFailure,
       );
       const stable = path.join(f.env.RUNNER_TEMP, "stable-source");
-      const fixturePath = "apps/macos/Tests/OIPCTests/MLXSettingsUpgradeTests.swift";
+      const fixturePath = "apps/macos/Tests/AurotroneIPCTests/MLXSettingsUpgradeTests.swift";
       const producerPath = "test/helpers/macos-mlx-settings-producer.ts";
       const producer = `import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict';
 const token=process.env.AUROTRONE_MLX_SETTINGS_PRODUCER_TOKEN;
@@ -378,7 +378,7 @@ await new Promise((resolve,reject)=>{
 });
 const [raw,out]=process.argv.slice(2);
 assert.equal(raw,process.env.AUROTRONE_CONFIG_PATH);
-assert.deepEqual(fs.readFileSync(raw),fs.readFileSync(raw.replace('o.json','stable-written-config.json')));
+assert.deepEqual(fs.readFileSync(raw),fs.readFileSync(raw.replace('aurotrone.json','stable-written-config.json')));
 fs.appendFileSync(${JSON.stringify(f.log)},JSON.stringify({tool:'producer',cwd:process.cwd(),env:process.env})+'\\n');
 if (${failCandidate} && process.cwd()===${JSON.stringify(f.workspace)}) {
   if (${JSON.stringify(cleanupFailure)} === 'stage-write') {
@@ -393,9 +393,9 @@ process.disconnect();`;
       const overlays: Record<string, string> = {};
       const originalManifest = read(path.join(repo, "apps/macos/Package.swift"));
       const focusedManifest = projectMlxSettingsManifest(originalManifest);
-      const originalDump = { targets: [{ name: "OIPCTests", sources: null }] };
+      const originalDump = { targets: [{ name: "AurotroneIPCTests", sources: null }] };
       const focusedDump = {
-        targets: [{ name: "OIPCTests", sources: ["MLXSettingsUpgradeTests.swift"] }],
+        targets: [{ name: "AurotroneIPCTests", sources: ["MLXSettingsUpgradeTests.swift"] }],
       };
       verifyMlxSettingsPackageProjection(originalDump, focusedDump);
       const hash = (value: string) => createHash("sha256").update(value).digest("hex");
@@ -575,7 +575,7 @@ export async function runManagedCommand(options) {
       fs.mkdirSync(path.join(contents, "MacOS"), { recursive: true });
       fs.copyFileSync(
         path.join(f.root, "bin/swift"),
-        path.join(contents, "MacOS/ORecoveryTestHost"),
+        path.join(contents, "MacOS/AurotroneRecoveryTestHost"),
       );
       const bundle = path.join(f.root, "compiled-tests");
       fs.writeFileSync(bundle, "synthetic compiled test bundle");
@@ -632,7 +632,7 @@ export async function runManagedCommand(options) {
       );
       expect(result.status, result.stderr).toBe(expected);
       const calls = f.calls();
-      const invoked = calls.filter((call) => call.tool === "ORecoveryTestHost");
+      const invoked = calls.filter((call) => call.tool === "AurotroneRecoveryTestHost");
       const home = invoked[0].env.HOME;
       const ownedRoot = path.dirname(invoked[0].env.TMPDIR);
       const state = invoked[0].env.AUROTRONE_STATE_DIR;
@@ -647,7 +647,7 @@ export async function runManagedCommand(options) {
         expect(new Set(invoked.map((call) => call.env.HOME)).size).toBe(1);
         expect(new Set(invoked.map((call) => call.env.AUROTRONE_PROFILE)).size).toBe(1);
         expect(invoked[0].env.AUROTRONE_STATE_DIR).toBe(
-          path.join(home, `.o-${invoked[0].env.AUROTRONE_PROFILE}`),
+          path.join(home, `.aurotrone-${invoked[0].env.AUROTRONE_PROFILE}`),
         );
         expect(invoked.map((call) => call.args[call.args.indexOf("--filter") + 1])).toEqual(
           filters.slice(0, hosts),
@@ -824,7 +824,7 @@ export async function runManagedCommand(options) {
         if (tool === "swift") {
           const file = path.join(
             f.env.RUNNER_TEMP,
-            "o-native-test-logs",
+            "aurotrone-native-test-logs",
             `stall-${path.basename(ownedRoot)}.log`,
           );
           await expect

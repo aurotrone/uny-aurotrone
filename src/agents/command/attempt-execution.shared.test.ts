@@ -7,7 +7,7 @@ import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.
 import { persistAgentSession } from "./attempt-execution.shared.js";
 
 afterEach(clearSessionStoreCacheForTest);
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-session-store-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-store-");
 const sessionKey = "agent:main:main";
 
 function fixture(initialEntry: SessionEntry = { sessionId: "session-1", updatedAt: 1 }) {

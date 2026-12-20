@@ -266,14 +266,14 @@ export function PaletteSessionSettingsView(properties: {
     return (
       <>
         {props.machine.disabledReason ? (
-          <o-tooltip
+          <aurotrone-tooltip
             class="palette-session-settings__reason"
             placement="right-start"
             prop:openOnClick={true}
             prop:content={props.machine.disabledReason}
           >
             {row()}
-          </o-tooltip>
+          </aurotrone-tooltip>
         ) : (
           row()
         )}

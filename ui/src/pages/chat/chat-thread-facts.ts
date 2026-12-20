@@ -39,7 +39,7 @@ export function displayChatHistory(props: {
   return composeTranscriptDisplay(
     props.messages.filter(
       (message) =>
-        asOptionalRecord(asOptionalRecord(message)?.["__o"])?.silentTurnActivity !== true &&
+        asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.silentTurnActivity !== true &&
         !isAssistantHeartbeatAckForDisplay(message),
     ),
   );

@@ -1,4 +1,4 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import { channel } from "node:diagnostics_channel";
 import { createServer, type ServerResponse } from "node:http";
 import { setImmediate } from "node:timers/promises";

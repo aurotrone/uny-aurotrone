@@ -1,13 +1,13 @@
 import "./process-reaper.test-support.js";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { runExec } from "o/plugin-sdk/process-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { runExec } from "aurotrone/plugin-sdk/process-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AUROTRONE_ACPX_LEASE_ID_ARG, AUROTRONE_GATEWAY_INSTANCE_ID_ARG } from "./process-lease.js";
 import {
-  cleanupOOwnedAcpxPendingLease,
-  cleanupOOwnedAcpxProcessTree,
-  reapStaleOOwnedAcpxOrphans,
+  cleanupAurotroneOwnedAcpxPendingLease,
+  cleanupAurotroneOwnedAcpxProcessTree,
+  reapStaleAurotroneOwnedAcpxOrphans,
 } from "./process-reaper.js";
 const { mockAcpxProcessSystem } = await import("./process-reaper.test-support.js");
 type AcpxProcessSystemFixture = import("./process-reaper.test-support.js").AcpxProcessSystemFixture;
@@ -38,7 +38,7 @@ it.each(["inspection", "grace"])(
         await release.promise;
       },
     });
-    const pending = cleanupOOwnedAcpxProcessTree({
+    const pending = cleanupAurotroneOwnedAcpxProcessTree({
       rootPid: 101,
       wrapperRoot: WRAPPER_ROOT,
       assertCurrent: () => {
@@ -58,11 +58,11 @@ it.each(["inspection", "grace"])(
 );
 const CLAUDE_WRAPPER_COMMAND = `node ${WRAPPER_ROOT}/claude-agent-acp-wrapper.mjs`;
 const PLUGIN_DEPS_CODEX_COMMAND =
-  "node /tmp/o/plugin-runtime-deps/node_modules/@agentclientprotocol/codex-acp/dist/index.js";
+  "node /tmp/aurotrone/plugin-runtime-deps/node_modules/@agentclientprotocol/codex-acp/dist/index.js";
 const PLUGIN_DEPS_CODEX_APP_SERVER_COMMAND =
-  "node /tmp/o/plugin-runtime-deps/node_modules/@openai/codex/bin/codex.js app-server";
+  "node /tmp/aurotrone/plugin-runtime-deps/node_modules/@openai/codex/bin/codex.js app-server";
 const PLUGIN_DEPS_CODEX_PLATFORM_COMMAND =
-  "/tmp/o/plugin-runtime-deps/node_modules/@openai/codex-linux-x64/vendor/codex app-server";
+  "/tmp/aurotrone/plugin-runtime-deps/node_modules/@openai/codex-linux-x64/vendor/codex app-server";
 const LOCAL_NODE_MODULES_CODEX_COMMAND = `node ${path.resolve(
   "node_modules/@agentclientprotocol/codex-acp/dist/index.js",
 )}`;
@@ -90,9 +90,9 @@ function cleanupDeps(processes: AcpxProcessInfo[]) {
 
 function cleanupTree(
   rootPid: number,
-  overrides: Parameters<typeof cleanupOOwnedAcpxProcessTree>[0] = {},
+  overrides: Parameters<typeof cleanupAurotroneOwnedAcpxProcessTree>[0] = {},
 ) {
-  return cleanupOOwnedAcpxProcessTree({
+  return cleanupAurotroneOwnedAcpxProcessTree({
     rootPid,
     rootCommand: CODEX_WRAPPER_COMMAND,
     wrapperRoot: WRAPPER_ROOT,
@@ -101,7 +101,7 @@ function cleanupTree(
 }
 
 function cleanupPendingLease() {
-  return cleanupOOwnedAcpxPendingLease({
+  return cleanupAurotroneOwnedAcpxPendingLease({
     leaseId: "lease-1",
     gatewayInstanceId: "gateway-1",
     wrapperRoot: WRAPPER_ROOT,
@@ -157,7 +157,7 @@ describe("process reaper", () => {
       expectedLeaseId: "lease-1",
       expectedGatewayInstanceId: "gateway-1",
     });
-    expect(result).toEqual(skippedResult("not-o-owned"));
+    expect(result).toEqual(skippedResult("not-aurotrone-owned"));
     expect(killed).toStrictEqual([]);
   });
 
@@ -212,7 +212,7 @@ describe("process reaper", () => {
   ])("does not kill %s", async (_name, command, rootCommand) => {
     const { killed } = cleanupDeps([{ pid: 250, ppid: 1, command }]);
     await expect(cleanupTree(250, { rootCommand })).resolves.toEqual(
-      skippedResult("not-o-owned"),
+      skippedResult("not-aurotrone-owned"),
     );
     expect(killed).toStrictEqual([]);
   });
@@ -234,7 +234,7 @@ describe("process reaper", () => {
       { pid: 511, ppid: 510, command: PLUGIN_DEPS_CODEX_PLATFORM_COMMAND },
       { pid: 512, ppid: 1, command: LOCAL_CODEX_APP_SERVER_COMMAND },
     ]);
-    const result = await reapStaleOOwnedAcpxOrphans({ wrapperRoot: WRAPPER_ROOT });
+    const result = await reapStaleAurotroneOwnedAcpxOrphans({ wrapperRoot: WRAPPER_ROOT });
     expect(result.skippedReason).toBeUndefined();
     expect(killed.filter((entry) => entry.signal === "SIGTERM").map((entry) => entry.pid)).toEqual([
       402, 401, 400, 404, 403, 405, 501, 500, 511, 510,
@@ -244,7 +244,7 @@ describe("process reaper", () => {
   it("keeps startup scans quiet when process listing is unavailable", async () => {
     mockAcpxProcessSystem();
     runExecMock.mockRejectedValueOnce(new Error("ps unavailable"));
-    const result = await reapStaleOOwnedAcpxOrphans({ wrapperRoot: WRAPPER_ROOT });
+    const result = await reapStaleAurotroneOwnedAcpxOrphans({ wrapperRoot: WRAPPER_ROOT });
     expect(result).toEqual(skippedResult("process-list-unavailable"));
   });
 });

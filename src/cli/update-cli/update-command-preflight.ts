@@ -3,7 +3,7 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { cloneEnvWithPlatformSemantics } from "../../config/env-vars.js";
 import { createConfigIO } from "../../config/io.js";
 import { resolveStateDir } from "../../config/paths.js";
-import { resolveOPackageRootSync } from "../../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
 import { readPackageVersion } from "../../infra/package-json.js";
 import { isUpdateAdmissionAuthorityEnvKey } from "../../infra/update-admission-contract.js";
 import { checkUpdateCandidate } from "../../infra/update-candidate-check.js";
@@ -34,7 +34,7 @@ export async function updatePreflightCommand(
     if (Object.keys(process.env).some(isUpdateAdmissionAuthorityEnvKey)) {
       throw new Error("Candidate preflight requires an authority-free supervisor invocation.");
     }
-    const root = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+    const root = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
     if (!root) {
       throw new Error("Candidate package root is unavailable.");
     }

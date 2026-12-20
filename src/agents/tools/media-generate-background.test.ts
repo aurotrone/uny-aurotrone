@@ -13,7 +13,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resetAgentEventsForTest } from "../../infra/agent-events.js";
 import { getAgentRunContext } from "../../infra/agent-run-registry.js";
 import { saveMediaBuffer } from "../../media/store.js";
@@ -135,7 +135,7 @@ it.each([
       contentText: "generated",
       details: {},
     }));
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { mediaModels: { image: { primary: "openai/gpt-image-1" } } } },
     };
     setRuntimeConfigSnapshot(cfg, cfg);
@@ -233,8 +233,8 @@ it("settles without a second send when the message tool already delivered the me
       type: "message",
       message: {
         role: "assistant",
-        oDelivery: { mediaUrls: [`file://${path}`] },
-        oDeliveryMirror: { kind: "message-tool-source-reply", final: true },
+        aurotroneDelivery: { mediaUrls: [`file://${path}`] },
+        aurotroneDeliveryMirror: { kind: "message-tool-source-reply", final: true },
       },
     },
   ];
@@ -253,8 +253,8 @@ it("announces only the remaining files when the message tool sent part of a batc
       type: "message",
       message: {
         role: "assistant",
-        oDelivery: { mediaUrls: [`file://${sent}`] },
-        oDeliveryMirror: { kind: "message-tool-source-reply", final: true },
+        aurotroneDelivery: { mediaUrls: [`file://${sent}`] },
+        aurotroneDeliveryMirror: { kind: "message-tool-source-reply", final: true },
       },
     },
   ];
@@ -273,8 +273,8 @@ it("still wakes the requester after a nonfinal message-tool media send", async (
       type: "message",
       message: {
         role: "assistant",
-        oDelivery: { mediaUrls: [path] },
-        oDeliveryMirror: { kind: "message-tool-source-reply", final: false },
+        aurotroneDelivery: { mediaUrls: [path] },
+        aurotroneDeliveryMirror: { kind: "message-tool-source-reply", final: false },
       },
     },
   ];
@@ -284,7 +284,7 @@ it("still wakes the requester after a nonfinal message-tool media send", async (
   expect(announce).toHaveBeenCalledOnce();
 });
 it("admits the exact successful image outputs, not paths from completion text or media URLs", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", mediaTempDirs.make("o-image-completion-input-"));
+  vi.stubEnv("AUROTRONE_STATE_DIR", mediaTempDirs.make("aurotrone-image-completion-input-"));
   try {
     const png = Buffer.from(
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l1sAAAAASUVORK5CYII=",

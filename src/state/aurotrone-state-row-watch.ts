@@ -32,7 +32,7 @@ export function sqliteWatchedRowScope(table: string, key: string): string {
   return JSON.stringify([table, key]);
 }
 
-export type OStateWatchedRow = readonly [
+export type AurotroneStateWatchedRow = readonly [
   table: (typeof placementGrantWatchedRows)[number]["table"],
   key: string,
 ];

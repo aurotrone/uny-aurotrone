@@ -3,12 +3,12 @@ import {
   getRuntimeConfigSnapshot,
   getRuntimeConfigSourceSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export function resolvePluginActivationSourceConfig(params: {
-  config?: OConfig;
-  activationSourceConfig?: OConfig;
-}): OConfig {
+  config?: AurotroneConfig;
+  activationSourceConfig?: AurotroneConfig;
+}): AurotroneConfig {
   if (params.activationSourceConfig !== undefined) {
     return params.activationSourceConfig;
   }

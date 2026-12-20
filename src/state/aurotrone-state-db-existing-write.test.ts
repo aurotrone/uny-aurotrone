@@ -9,16 +9,16 @@ import type { EngineConnection } from "../infra/sql-connection.js";
 import * as integrity from "../infra/sqlite-integrity.js";
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
 import * as maintenance from "../infra/state-database-maintenance.js";
-import { closeOStateDatabaseByPathAsync as closePath } from "./o-state-db-cache.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION as SCHEMA_VERSION } from "./o-state-db-contract.js";
+import { closeAurotroneStateDatabaseByPathAsync as closePath } from "./aurotrone-state-db-cache.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION as SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import {
-  openExistingOStateWriter as openExistingWriter,
-  runExistingOStateWriteTransaction as writeExisting,
-} from "./o-state-db-existing-write.js";
-import { expectRow, readRow, readRows } from "./o-state-db-fixtures.test-support.js";
-import { withExistingOStateSchema as withExistingSchema } from "./o-state-db-schema-policy.js";
-import { openOStateDatabase as openState } from "./o-state-db.js";
-import { AUROTRONE_STATE_SCHEMA_SQL as SCHEMA_SQL } from "./o-state-schema.js";
+  openExistingAurotroneStateWriter as openExistingWriter,
+  runExistingAurotroneStateWriteTransaction as writeExisting,
+} from "./aurotrone-state-db-existing-write.js";
+import { expectRow, readRow, readRows } from "./aurotrone-state-db-fixtures.test-support.js";
+import { withExistingAurotroneStateSchema as withExistingSchema } from "./aurotrone-state-db-schema-policy.js";
+import { openAurotroneStateDatabase as openState } from "./aurotrone-state-db.js";
+import { AUROTRONE_STATE_SCHEMA_SQL as SCHEMA_SQL } from "./aurotrone-state-schema.js";
 import { ensureUserPreferencesSchema } from "./user-preferences.store.js";
 
 const writers = new Set<ReturnType<typeof openExistingWriter>>();
@@ -38,7 +38,7 @@ const contract = {
   operationLabel: "retained writer test",
 };
 function fixture(fullSchema = false, seedSql = "") {
-  const root = tempDirs.make("o-existing-writer-");
+  const root = tempDirs.make("aurotrone-existing-writer-");
   const options = { path: path.join(root, "state.sqlite"), env: { AUROTRONE_STATE_DIR: root } };
   using database = new DatabaseSync(options.path);
   database.exec(
@@ -165,7 +165,7 @@ it("performs requested orphan recovery after warming subset admission", () => {
   const root = path.dirname(options.path);
   const preserved = fs
     .readdirSync(root)
-    .filter((name) => name.startsWith("o-task-delivery-recovery-"))
+    .filter((name) => name.startsWith("aurotrone-task-delivery-recovery-"))
     .map((name) => {
       using backup = new DatabaseSync(path.join(root, name, "database.sqlite"), { readOnly: true });
       return readRow(

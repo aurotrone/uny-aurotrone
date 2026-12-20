@@ -1,5 +1,5 @@
-import type { AgentHarnessCompletionCustody } from "o/plugin-sdk/agent-harness-completion";
-import { emitAgentEvent } from "o/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessCompletionCustody } from "aurotrone/plugin-sdk/agent-harness-completion";
+import { emitAgentEvent } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   MAX_PENDING_CHILD_ADMISSION_EVIDENCE,
   admitNativeChildModelExecution,

@@ -8,9 +8,9 @@ case "${AUROTRONE_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE:-required}" in
     ;;
   *) echo "invalid frozen session cold-storage mode" >&2; exit 2 ;;
 esac
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 
-proof_dir="$(mktemp -d /tmp/o-cold-storage-e2e.XXXXXX)"
+proof_dir="$(mktemp -d /tmp/aurotrone-cold-storage-e2e.XXXXXX)"
 export HOME="$proof_dir/home"
 export AUROTRONE_STATE_DIR="$proof_dir/state"
 export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/aurotrone.json"
@@ -20,32 +20,32 @@ export AUROTRONE_SKIP_CHANNELS=1 AUROTRONE_SKIP_CRON=1 AUROTRONE_SKIP_CANVAS_HOS
 export AUROTRONE_SKIP_GMAIL_WATCHER=1 AUROTRONE_DISABLE_BONJOUR=1
 export PORT=18789
 mkdir -p "$HOME" "$AUROTRONE_STATE_DIR" "$AUROTRONE_TEST_WORKSPACE_DIR"
-entry="$(o_e2e_resolve_entrypoint)"
+entry="$(aurotrone_e2e_resolve_entrypoint)"
 gateway_pid=""
 gateway_log="$proof_dir/gateway.log"
 cleanup() {
-  o_e2e_stop_process "$gateway_pid"
+  aurotrone_e2e_stop_process "$gateway_pid"
   rm -rf "$proof_dir"
 }
 trap cleanup EXIT
 dump_debug_logs() {
-  o_e2e_dump_logs "$gateway_log"
+  aurotrone_e2e_dump_logs "$gateway_log"
 }
-o_e2e_enable_failure_diagnostics
+aurotrone_e2e_enable_failure_diagnostics
 
 client() { node scripts/e2e/lib/session-cold-storage/client.mjs "$1" "$entry" "$proof_dir"; }
 start_gateway() {
-  gateway_pid="$(o_e2e_start_gateway "$entry" "$PORT" "$gateway_log")"
-  o_e2e_wait_gateway_ready "$gateway_pid" "$gateway_log" 300 "$PORT"
+  gateway_pid="$(aurotrone_e2e_start_gateway "$entry" "$PORT" "$gateway_log")"
+  aurotrone_e2e_wait_gateway_ready "$gateway_pid" "$gateway_log" 300 "$PORT"
 }
 client seed
 start_gateway
 client exercise
 kill -0 "$gateway_pid"
-o_e2e_stop_process "$gateway_pid"
+aurotrone_e2e_stop_process "$gateway_pid"
 start_gateway
 client restart
-o_e2e_stop_process "$gateway_pid"
+aurotrone_e2e_stop_process "$gateway_pid"
 rm -rf "$AUROTRONE_STATE_DIR"
 export AUROTRONE_STATE_DIR="$proof_dir/recovered"
 export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/aurotrone.json"

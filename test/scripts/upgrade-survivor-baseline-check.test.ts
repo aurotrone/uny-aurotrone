@@ -9,7 +9,7 @@ const scenarios = ["legacy-operator-state", "base"];
 const read = (file: string) => readFileSync(file, "utf8");
 type Install = { prefix: string };
 const baseline = (version: number, status: string) => ({
-  baseline: `o@2026.8.${version}`,
+  baseline: `aurotrone@2026.8.${version}`,
   status,
   scenarios,
 });
@@ -31,7 +31,7 @@ const args = process.argv.slice(2);
 if (${JSON.stringify(failure)} === "overlap") {
   const gate = ${JSON.stringify(path.join(root, "overlap"))};
   fs.mkdirSync(gate, { recursive: true });
-  const spec = args.find(arg => arg.startsWith("o@"));
+  const spec = args.find(arg => arg.startsWith("aurotrone@"));
   fs.writeFileSync(path.join(gate, spec), "started");
   if (!spec.endsWith("8.33")) {
     await new Promise(resolve => {
@@ -52,7 +52,7 @@ if (${JSON.stringify(failure)} === "overlap") {
   }
 }
 const prefix = args[args.indexOf("--prefix") + 1];
-const spec = args.find(arg => arg.startsWith("o@"));
+const spec = args.find(arg => arg.startsWith("aurotrone@"));
 fs.appendFileSync(${JSON.stringify(installs)}, JSON.stringify({ args, prefix }) + "\\n");
 if (${JSON.stringify(failure)} === "install" && spec.endsWith("8.33")) {
   console.error("registry unavailable"); process.exit(1);
@@ -77,7 +77,7 @@ fs.writeFileSync(path.join(prefix, "bin", "aurotrone"), '#!/usr/bin/env node\\n'
       LANES: "published-upgrade-survivor onboard",
       GROUP_SIZE: "1",
       AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPECS: "2026.8.33 2026.8.34",
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "o@2026.8.33",
+      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "aurotrone@2026.8.33",
       AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SCOPE: "all-scenarios",
       AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS: "legacy-operator-state base",
       ...overrides,
@@ -97,9 +97,9 @@ it("overlaps two isolated baseline probes before admitting the third", () => {
   });
   expect(fixture.result.status, fixture.result.stderr).toBe(0);
   expect(fixture.report.baselines.map((entry: { baseline: string }) => entry.baseline)).toEqual([
-    "o@2026.8.35",
-    "o@2026.8.34",
-    "o@2026.8.33",
+    "aurotrone@2026.8.35",
+    "aurotrone@2026.8.34",
+    "aurotrone@2026.8.33",
   ]);
   const installs = io.readJsonLines<Install>(fixture.installs);
   expect(new Set(installs.map((install) => install.prefix)).size).toBe(3);
@@ -114,7 +114,7 @@ it("checks each pinned recovery driver once before scheduling exact rows", () =>
   expect(fixture.result.status, fixture.result.stderr).toBe(0);
   expect(JSON.parse(fixture.result.stdout)).toHaveLength(5);
   expect(fixture.report.baselines).toMatchObject(
-    ["8", "9", "7"].map((patch) => ({ baseline: `o@2026.9.${patch}`, status: "usable" })),
+    ["8", "9", "7"].map((patch) => ({ baseline: `aurotrone@2026.9.${patch}`, status: "usable" })),
   );
   expect(io.readJsonLines(fixture.installs)).toHaveLength(3);
 });
@@ -130,7 +130,7 @@ it.each(["version", "runtime"] as const)("skips unusable %s baselines with evide
       group.published_upgrade_survivor_scenarios,
     ]),
   ).toEqual([
-    ...scenarios.map((scenario) => ["published-upgrade-survivor", "o@2026.8.34", scenario]),
+    ...scenarios.map((scenario) => ["published-upgrade-survivor", "aurotrone@2026.8.34", scenario]),
     ["onboard", undefined, undefined],
   ]);
   expect(fixture.report.baselines).toHaveLength(2);
@@ -169,7 +169,7 @@ it.each([
     JSON.parse(fixture.result.stdout).map((group: { docker_lanes: string }) => group.docker_lanes),
   ).toEqual(expected);
   expect(fixture.report.baselines).toEqual([
-    expect.objectContaining({ baseline: "o@2026.8.33", status: "skipped" }),
+    expect.objectContaining({ baseline: "aurotrone@2026.8.33", status: "skipped" }),
   ]);
 });
 
@@ -181,10 +181,10 @@ it.each([
   expect(fixture.result.status).not.toBe(0);
   expect(
     fixture.report.baselines.find(
-      (entry: { baseline: string }) => entry.baseline === "o@2026.8.33",
+      (entry: { baseline: string }) => entry.baseline === "aurotrone@2026.8.33",
     ),
   ).toMatchObject({
-    baseline: "o@2026.8.33",
+    baseline: "aurotrone@2026.8.33",
     status: "failed",
     error: expect.stringContaining(error),
   });

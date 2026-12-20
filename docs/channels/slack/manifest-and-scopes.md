@@ -42,7 +42,7 @@ Base manifest (Socket Mode default):
     },
     "slash_commands": [
       {
-        "command": "/o",
+        "command": "/aurotrone",
         "description": "Send a message to Aurotrone",
         "should_escape": false
       }
@@ -110,7 +110,7 @@ For **HTTP Request URLs mode**, replace `settings` with the HTTP variant and add
   "features": {
     "slash_commands": [
       {
-        "command": "/o",
+        "command": "/aurotrone",
         "description": "Send a message to Aurotrone",
         "should_escape": false,
         "url": "https://gateway-host.example.com/slack/events"
@@ -154,7 +154,7 @@ Surface different features that extend the above defaults.
 
 The default manifest enables the Slack App Home **Home** tab and subscribes to `app_home_opened`. When a workspace member opens the Home tab, Aurotrone publishes a safe default Home view with `views.publish`; no conversation payload or private configuration is included. When single slash command mode is enabled, the command hint uses `channels.slack.slashCommand.name`; installations using native commands or no slash commands omit that hint. The **Messages** tab remains enabled for Slack DMs. New apps use Slack Agent View through `features.agent_view`, `assistant:write`, and `app_context_changed`. See [Agent View DMs](/channels/slack/messaging#agent-view-dms) for how Aurotrone detects the experience and routes each visible root to its own session.
 
-Aurotrone drives Slack session status: `processing` while a turn runs, `suspended` while a native approval waits, and `active` when done. The native **Stop** button requires the `agent_session_stopped` event subscription and aborts the run like `/stop`, with the same authorization checks. Session titles follow the Aurotrone session display name; the `agent_session_title_changed` subscription lets user renames flow back to O.
+Aurotrone drives Slack session status: `processing` while a turn runs, `suspended` while a native approval waits, and `active` when done. The native **Stop** button requires the `agent_session_stopped` event subscription and aborts the run like `/stop`, with the same authorization checks. Session titles follow the Aurotrone session display name; the `agent_session_title_changed` subscription lets user renames flow back to Aurotrone.
 
 Existing apps that already use `features.assistant_view` can keep that feature setting. Aurotrone continues to handle `assistant_thread_started` and `assistant_thread_context_changed` for those installs; add the same session event subscriptions for Stop and title synchronization. Slack makes migration from Assistant View to Agent View irreversible and requires users to hard refresh afterward, so do not replace `assistant_view` on an existing app until you intend to migrate the whole workspace.
 

@@ -2,14 +2,14 @@ import {
   buildTypedExecApprovalPendingReplyPayload,
   resolveExecApprovalRequestAllowedDecisions,
   resolveExecApprovalCommandDisplay,
-} from "o/plugin-sdk/approval-reply-runtime";
-import type { ExecApprovalRequest } from "o/plugin-sdk/approval-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { normalizeMessageChannel } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/approval-reply-runtime";
+import type { ExecApprovalRequest } from "aurotrone/plugin-sdk/approval-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { normalizeMessageChannel } from "aurotrone/plugin-sdk/routing";
 import { isTelegramExecApprovalClientEnabled } from "./exec-approvals.js";
 
 export function shouldSuppressTelegramExecApprovalForwardingFallback(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   target: { channel: string; accountId?: string | null };
   request: ExecApprovalRequest;
 }): boolean {

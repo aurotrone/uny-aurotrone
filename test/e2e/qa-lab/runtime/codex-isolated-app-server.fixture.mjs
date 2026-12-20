@@ -15,7 +15,7 @@ runFakeCodexAppServer({
         createFakeInitializeResponse({
           name: "isolated-codex-proof",
           version,
-          userAgent: `o/${version} (test)`,
+          userAgent: `aurotrone/${version} (test)`,
         }),
       ),
     "account/login/start": ({ params, sendResult }) => {

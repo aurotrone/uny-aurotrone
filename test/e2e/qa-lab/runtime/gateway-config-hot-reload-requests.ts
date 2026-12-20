@@ -135,7 +135,7 @@ export async function proveHotReloadRequests({
       const body =
         endpoint === "chatCompletions"
           ? {
-              model: "o/qa",
+              model: "aurotrone/qa",
               messages: [
                 {
                   role: "user",
@@ -144,7 +144,7 @@ export async function proveHotReloadRequests({
               ],
             }
           : {
-              model: "o/qa",
+              model: "aurotrone/qa",
               input: [
                 {
                   type: "message",

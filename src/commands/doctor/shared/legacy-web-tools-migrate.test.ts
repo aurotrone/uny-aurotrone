@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../../../config/config.js";
+import type { AurotroneConfig } from "../../../config/config.js";
 import {
   listLegacyWebSearchConfigPaths,
   migrateLegacyWebFetchConfig,
@@ -12,7 +12,7 @@ const pluginSearch = (webSearch: Record<string, unknown>) => ({
   enabled: true,
   config: { webSearch },
 });
-function search(value: Record<string, unknown>, plugins?: OConfig["plugins"]) {
+function search(value: Record<string, unknown>, plugins?: AurotroneConfig["plugins"]) {
   return migrateLegacyWebSearchConfig({ ...searchConfig(value), plugins });
 }
 

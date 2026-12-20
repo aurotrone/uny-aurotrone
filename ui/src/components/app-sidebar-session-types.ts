@@ -405,7 +405,7 @@ const SIDEBAR_SESSION_COLLAPSED_SECTIONS_STORAGE_KEY =
   "aurotrone:sidebar:sessions:collapsed-sections";
 const SIDEBAR_HIDDEN_SESSION_CATALOGS_STORAGE_KEY = "aurotrone:sidebar:sessions:hidden-catalogs";
 const SIDEBAR_SESSION_OWNER_FILTER_STORAGE_PREFIX =
-  "o.control.sidebarSessionOwnerFilter.v1:";
+  "aurotrone.control.sidebarSessionOwnerFilter.v1:";
 export const SIDEBAR_HIDDEN_SESSION_CATALOGS_CHANGED_EVENT =
   "aurotrone:sidebar-hidden-catalogs-changed";
 

@@ -25,7 +25,7 @@ import {
 import { focusWithoutTooltip } from "./tooltip.ts";
 
 function previewProvider() {
-  return installTestLinkReader(document.createElement("o-link-reader-hovercard-provider"));
+  return installTestLinkReader(document.createElement("aurotrone-link-reader-hovercard-provider"));
 }
 
 function commitTooltip(tooltip: TooltipElement) {
@@ -74,16 +74,16 @@ function interactiveTooltipContent(tooltip: TooltipElement) {
 }
 
 beforeEach(() => {
-  document.documentElement.style.setProperty("--o-tooltip-popup-show-duration", "0ms");
-  document.documentElement.style.setProperty("--o-tooltip-popup-hide-duration", "0ms");
+  document.documentElement.style.setProperty("--aurotrone-tooltip-popup-show-duration", "0ms");
+  document.documentElement.style.setProperty("--aurotrone-tooltip-popup-hide-duration", "0ms");
 });
 
 afterEach(() => {
-  document.documentElement.style.removeProperty("--o-tooltip-popup-show-duration");
-  document.documentElement.style.removeProperty("--o-tooltip-popup-hide-duration");
+  document.documentElement.style.removeProperty("--aurotrone-tooltip-popup-show-duration");
+  document.documentElement.style.removeProperty("--aurotrone-tooltip-popup-hide-duration");
 });
 
-describe("o-tooltip", () => {
+describe("aurotrone-tooltip", () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -155,7 +155,7 @@ describe("o-tooltip", () => {
     if (!foreignDocument) {
       throw new Error("Expected iframe document");
     }
-    const tooltip = document.createElement("o-tooltip") as TooltipElement;
+    const tooltip = document.createElement("aurotrone-tooltip") as TooltipElement;
     tooltip.content = "Cross-realm tooltip";
     const trigger = foreignDocument.createElement("button");
     trigger.textContent = "trigger";
@@ -539,7 +539,7 @@ describe("title tooltips", () => {
     label.dispatchEvent(new MouseEvent("pointerover", { bubbles: true, composed: true }));
 
     expect(trigger.title).toBe("");
-    const tooltip = document.querySelector<TooltipElement>("o-tooltip");
+    const tooltip = document.querySelector<TooltipElement>("aurotrone-tooltip");
     expect(tooltip).not.toBeNull();
     await commitTooltip(tooltip!);
     vi.advanceTimersByTime(150);
@@ -557,7 +557,7 @@ describe("title tooltips", () => {
     await mountProvidedTooltip(provider, explicit.tooltip, trigger);
 
     dispatchMousePointer(trigger, "pointerover");
-    const delegated = [...document.querySelectorAll<TooltipElement>("o-tooltip")].find(
+    const delegated = [...document.querySelectorAll<TooltipElement>("aurotrone-tooltip")].find(
       (tooltip) => tooltip !== explicit.tooltip,
     );
     expect(delegated).toBeDefined();
@@ -582,7 +582,7 @@ describe("title tooltips", () => {
     document.body.append(trigger);
     const activate = () => focusTrigger(trigger);
     activate();
-    const tooltip = document.querySelector<TooltipElement>("o-tooltip")!;
+    const tooltip = document.querySelector<TooltipElement>("aurotrone-tooltip")!;
     await commitTooltip(tooltip);
     await advanceAndExpectOpenCount(150, 1);
 
@@ -609,7 +609,7 @@ describe("title tooltips", () => {
     trigger.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
     expect(trigger.title).toBe(trigger.href);
     activate();
-    await settleTooltip(document.querySelector<TooltipElement>("o-tooltip")!);
+    await settleTooltip(document.querySelector<TooltipElement>("aurotrone-tooltip")!);
     await advanceAndExpectOpenCount(150, 1);
   });
 
@@ -623,7 +623,7 @@ describe("title tooltips", () => {
     wrapper.append(link);
     document.body.append(provider, wrapper);
     dispatchMousePointer(link, "pointerover");
-    const tooltip = document.querySelector<TooltipElement>("o-tooltip")!;
+    const tooltip = document.querySelector<TooltipElement>("aurotrone-tooltip")!;
     await commitTooltip(tooltip);
     await vi.advanceTimersByTimeAsync(200);
     await expectOpenCount(1);
@@ -643,7 +643,7 @@ describe("title tooltips", () => {
     dispatchMousePointer(link, "pointerleave");
     expect(link.title).toBe("Pull request details");
     dispatchMousePointer(link, "pointerover");
-    await commitTooltip(document.querySelector<TooltipElement>("o-tooltip")!);
+    await commitTooltip(document.querySelector<TooltipElement>("aurotrone-tooltip")!);
     await vi.advanceTimersByTimeAsync(200);
     await expectOpenCount(1);
     expect(link.href).toBe("https://github.com/aurotrone/aurotrone/pull/99816");
@@ -670,7 +670,7 @@ describe("title tooltips", () => {
       dispatchMousePointer(control, "pointerover");
       await vi.advanceTimersByTimeAsync(200);
       await expectOpenCount(1);
-      expect(document.querySelector<TooltipElement>("o-tooltip")?.content).toBe(
+      expect(document.querySelector<TooltipElement>("aurotrone-tooltip")?.content).toBe(
         "Shared context hint",
       );
       dispatchMousePointer(parent, "pointerleave");
@@ -719,11 +719,11 @@ describe("title tooltips", () => {
     file.textContent = "Source";
     document.body.append(ordinary, file);
     focusTrigger(ordinary);
-    await settleTooltip(document.querySelector<TooltipElement>("o-tooltip")!);
+    await settleTooltip(document.querySelector<TooltipElement>("aurotrone-tooltip")!);
     dispatchMousePointer(ordinary, "pointerleave");
     ordinary.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
     focusTrigger(file);
-    const tooltip = document.querySelector<TooltipElement>("o-tooltip")!;
+    const tooltip = document.querySelector<TooltipElement>("aurotrone-tooltip")!;
     await settleTooltip(tooltip);
     const content = tooltip.querySelector('[slot="content"]');
     expect(content).not.toBeNull();
@@ -736,7 +736,7 @@ describe("title tooltips", () => {
     trigger.title = "Action unavailable";
     document.body.append(trigger);
     dispatchMousePointer(trigger, "pointerover");
-    const tooltip = document.querySelector<TooltipElement>("o-tooltip")!;
+    const tooltip = document.querySelector<TooltipElement>("aurotrone-tooltip")!;
     await commitTooltip(tooltip);
     await advanceAndExpectOpenCount(150, 1);
 
@@ -753,7 +753,7 @@ describe("title tooltips", () => {
     dispatchMousePointer(trigger, "pointerleave");
     expect(trigger.getAttribute("title")).toBe("Action available");
     dispatchMousePointer(trigger, "pointerover");
-    await settleTooltip(document.querySelector<TooltipElement>("o-tooltip")!);
+    await settleTooltip(document.querySelector<TooltipElement>("aurotrone-tooltip")!);
     await advanceAndExpectOpenCount(150, 1);
   });
 
@@ -770,7 +770,7 @@ describe("title tooltips", () => {
     document.body.append(wrapper);
 
     second.focus();
-    const tooltip = document.querySelector<TooltipElement>("o-tooltip")!;
+    const tooltip = document.querySelector<TooltipElement>("aurotrone-tooltip")!;
     await settleTooltip(tooltip);
     const ids = (second.getAttribute("aria-describedby") ?? "").split(/\s+/u);
     expect(ids).toHaveLength(2);
@@ -793,7 +793,7 @@ describe("title tooltips", () => {
     expect(document.activeElement).toBe(first);
     expect(first.getAttribute("aria-describedby")).toBe(`first-description ${descriptionId}`);
     expect(second.getAttribute("aria-describedby")).toBe("second-description");
-    expect(document.querySelector("o-tooltip")).toBe(tooltip);
+    expect(document.querySelector("aurotrone-tooltip")).toBe(tooltip);
     expect(currentTooltipSurface(tooltip)).toBe(surface);
     expect(tooltipIsOpen(tooltip)).toBe(true);
   });
@@ -812,7 +812,7 @@ describe("title tooltips", () => {
     document.body.append(label, first, second);
 
     dispatchMousePointer(label, "pointerover");
-    const tooltip = document.querySelector<TooltipElement>("o-tooltip")!;
+    const tooltip = document.querySelector<TooltipElement>("aurotrone-tooltip")!;
     await settleTooltip(tooltip);
     const ids = (first.getAttribute("aria-describedby") ?? "").split(/\s+/u);
     expect(ids).toHaveLength(2);
@@ -827,7 +827,7 @@ describe("title tooltips", () => {
     expect(first.getAttribute("aria-describedby")).toBe("first-description");
     expect(second.getAttribute("aria-describedby")).toBe(`second-description ${descriptionId}`);
     expect(label.hasAttribute("aria-describedby")).toBe(false);
-    expect(document.querySelector("o-tooltip")).toBe(tooltip);
+    expect(document.querySelector("aurotrone-tooltip")).toBe(tooltip);
   });
 
   it("uses the nearest inherited title through shadow DOM and preserves iframe names", async () => {
@@ -838,7 +838,7 @@ describe("title tooltips", () => {
     shadow.append(trigger);
     document.body.append(parent);
     focusTrigger(trigger);
-    const tooltip = document.querySelector<TooltipElement>("o-tooltip")!;
+    const tooltip = document.querySelector<TooltipElement>("aurotrone-tooltip")!;
     expect(tooltip).not.toBeNull();
     await commitTooltip(tooltip);
     expect(tooltip.content).toBe("Inherited hint");
@@ -863,7 +863,7 @@ describe("title tooltips", () => {
     svg.append(rect);
     document.body.append(svg);
     dispatchMousePointer(rect, "pointerover");
-    const tooltip = document.querySelector<TooltipElement>("o-tooltip")!;
+    const tooltip = document.querySelector<TooltipElement>("aurotrone-tooltip")!;
     expect(tooltip).not.toBeNull();
     await commitTooltip(tooltip);
     await settleTooltip(tooltip);

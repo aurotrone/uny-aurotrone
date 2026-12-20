@@ -1,4 +1,4 @@
-import OKit
+import AurotroneKit
 import SwiftUI
 import UserNotifications
 
@@ -15,11 +15,11 @@ private final class WatchNotificationPresentationDelegate: NSObject, UNUserNotif
 }
 
 enum WatchScreenshotMode {
-    private static let defaultsKey = "o.watch.screenshotMode"
+    private static let defaultsKey = "aurotrone.watch.screenshotMode"
     static let approvals = ProcessInfo.processInfo.arguments.contains(
-        "--o-watch-approval-screenshot-mode")
+        "--aurotrone-watch-approval-screenshot-mode")
         || ProcessInfo.processInfo.environment["AUROTRONE_WATCH_APPROVAL_SCREENSHOT_MODE"] == "1"
-    static let enabled = ProcessInfo.processInfo.arguments.contains("--o-watch-screenshot-mode")
+    static let enabled = ProcessInfo.processInfo.arguments.contains("--aurotrone-watch-screenshot-mode")
         || ProcessInfo.processInfo.environment["AUROTRONE_WATCH_SCREENSHOT_MODE"] == "1"
         || UserDefaults.standard.bool(forKey: WatchScreenshotMode.defaultsKey)
         || WatchScreenshotMode.approvals
@@ -30,7 +30,7 @@ enum WatchDestination: Hashable {
 }
 
 @main
-struct OWatchApp: App {
+struct AurotroneWatchApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var inboxStore = WatchInboxStore(
         requestNotificationAuthorization: !WatchScreenshotMode.enabled)
@@ -277,14 +277,14 @@ extension WatchInboxStore {
             transport: "screenshot")
         self.consume(
             appSnapshot: WatchAppSnapshotMessage(
-                gatewayStatus: OWatchAppStatus(code: .gatewayConnected),
+                gatewayStatus: AurotroneWatchAppStatus(code: .gatewayConnected),
                 gatewayConnected: true,
                 agentName: "Auro",
                 agentAvatarURL: nil,
                 agentAvatarText: "M",
                 sessionKey: "watch-screenshot-session",
                 gatewayStableID: "watch-screenshot-gateway",
-                talkStatus: OWatchAppStatus(code: .talkReady),
+                talkStatus: AurotroneWatchAppStatus(code: .talkReady),
                 talkEnabled: true,
                 talkListening: false,
                 talkSpeaking: false,

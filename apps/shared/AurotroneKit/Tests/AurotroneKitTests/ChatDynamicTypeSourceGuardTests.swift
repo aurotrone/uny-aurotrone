@@ -32,13 +32,13 @@ struct ChatDynamicTypeSourceGuardTests {
 
         return try (
             messageViews: String(
-                contentsOf: root.appendingPathComponent("Sources/OChatUI/ChatMessageViews.swift"),
+                contentsOf: root.appendingPathComponent("Sources/AurotroneChatUI/ChatMessageViews.swift"),
                 encoding: .utf8),
             chatView: String(
-                contentsOf: root.appendingPathComponent("Sources/OChatUI/ChatView.swift"),
+                contentsOf: root.appendingPathComponent("Sources/AurotroneChatUI/ChatView.swift"),
                 encoding: .utf8),
             composer: String(
-                contentsOf: root.appendingPathComponent("Sources/OChatUI/ChatComposer.swift"),
+                contentsOf: root.appendingPathComponent("Sources/AurotroneChatUI/ChatComposer.swift"),
                 encoding: .utf8))
     }
 }

@@ -106,9 +106,9 @@ const { readCanonicalWorkspaceStateSnapshot: read } = (await load(
 const { mergeWorkspaceSetupState: merge, prepareWorkspaceStateDeletion } = (await load(
   "src/agents/workspace-state-store.ts",
 )) as typeof import("../../src/agents/workspace-state-store.js");
-const { closeOStateDatabaseAsync: close } = (await load(
-  "src/state/o-state-db.ts",
-)) as typeof import("../../src/state/o-state-db.js");
+const { closeAurotroneStateDatabaseAsync: close } = (await load(
+  "src/state/aurotrone-state-db.ts",
+)) as typeof import("../../src/state/aurotrone-state-db.js");
 const { getTrackedWorkerLifecycleSnapshot } = (await load(
   "src/infra/worker-cpu.ts",
 )) as typeof import("../../src/infra/worker-cpu.js");

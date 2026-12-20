@@ -1,7 +1,7 @@
 export {
   normalizeAntigravityPreviewModelId as normalizeAntigravityModelId,
   normalizeGooglePreviewModelId as normalizeGoogleModelId,
-} from "o/plugin-sdk/model-ref-parse";
+} from "aurotrone/plugin-sdk/model-ref-parse";
 
 const GOOGLE_PROVIDER_PREFIX = "google/";
 

@@ -161,7 +161,7 @@ export function spawnPlacedAgentShell(
   ].join("; ");
   return spawnProcess(
     "/bin/sh",
-    ["-c", launcher, "o-agent-exec", command, ...args],
+    ["-c", launcher, "aurotrone-agent-exec", command, ...args],
     options,
     initiateSpawn,
     "agent-tool",

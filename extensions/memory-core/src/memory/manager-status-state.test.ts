@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { encodeMemoryEmbedding } from "o/plugin-sdk/memory-core-host-engine-storage";
+import { encodeMemoryEmbedding } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { assert, describe, expect, it, vi } from "vitest";
 import { collectMemoryStatusSnapshot, resolveStatusProviderInfo } from "./manager-status-state.js";
 

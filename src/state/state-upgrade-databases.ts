@@ -19,7 +19,7 @@ import {
   resolveConfiguredSessionStoreTargets,
 } from "../config/sessions/targets.js";
 import { inspectWorkspaceMigrationSessions } from "../config/sessions/workspace-migration-inspection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolvePathViaExistingAncestorSync } from "../infra/boundary-path.js";
 import { readEngineAnchorIdentity } from "../infra/database-engine/physical-store-inspection.js";
 import { hasErrnoCode } from "../infra/errno.js";
@@ -84,16 +84,16 @@ import {
   isArtifactPreservingStateRead,
   withArtifactPreservingStateReads,
 } from "./artifact-preserving-state-reads.js";
-import { readAgentDatabasePreflightTargets } from "./o-agent-db-registry.read.js";
-import { readExistingAgentSchemaMeta } from "./o-agent-db-schema-read.js";
-import { agentReaderFloor, AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-schema-versions.js";
-import { getODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+import { readAgentDatabasePreflightTargets } from "./aurotrone-agent-db-registry.read.js";
+import { readExistingAgentSchemaMeta } from "./aurotrone-agent-db-schema-read.js";
+import { agentReaderFloor, AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-schema-versions.js";
+import { getAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import {
   readStateSchemaVersionMetadata,
   readStateSchemaMinReader,
-} from "./o-state-db-schema-version.js";
-import { resolveORegisteredAgentDatabasePath } from "./o-state-db.paths.js";
+} from "./aurotrone-state-db-schema-version.js";
+import { resolveAurotroneRegisteredAgentDatabasePath } from "./aurotrone-state-db.paths.js";
 
 export type DatabaseTarget = {
   kind: "state" | "agent";
@@ -139,7 +139,7 @@ function hasRollbackJournal(pathname: string): boolean {
 
 export async function discoverDatabases(
   stateDir: string,
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   { skipCorruptAgentStores = false }: { skipCorruptAgentStores?: boolean } = {},
 ): Promise<StateUpgradeInventory> {
@@ -262,13 +262,13 @@ export async function discoverDatabases(
       retainedAgentIds = new Set(physical.retainedAgentIds);
       registeredAgents = physical.registeredAgentDatabases.map((entry) => ({
         ...entry,
-        path: resolveORegisteredAgentDatabasePath(pathname, entry.path),
+        path: resolveAurotroneRegisteredAgentDatabasePath(pathname, entry.path),
       }));
     }
     const { version, minReader } = physical ?? image;
     targets.push({ kind, agentId, path: pathname, version, minReader, engine: anchor.engine });
   };
-  await add("state", path.join(stateDir, "state", "o.sqlite"));
+  await add("state", path.join(stateDir, "state", "aurotrone.sqlite"));
   let agents: string[] = [];
   try {
     agents = fs.readdirSync(path.join(stateDir, "agents"));
@@ -279,7 +279,7 @@ export async function discoverDatabases(
     }
     await add(
       "agent",
-      path.join(stateDir, "agents", agentId, "agent", "o-agent.sqlite"),
+      path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite"),
       agentId,
     );
   }
@@ -313,13 +313,13 @@ export async function discoverDatabases(
 
 export async function hasLegacyStateSources(
   stateDir: string,
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   { targets, registeredAgents, skipCorruptAgentStores }: StateUpgradeInventory,
 ): Promise<boolean> {
   using scanResources = new DisposableStack();
   const state = targets.find((target) => target.kind === "state" && target.engine === "postgres");
-  if (state && getODatabaseMaintenanceScope()?.ownsSchemaMaintenance) {
+  if (state && getAurotroneDatabaseMaintenanceScope()?.ownsSchemaMaintenance) {
     const admission = retainSqliteDatabaseAdmissionForPath(state.path);
     if (admission) {
       scanResources.defer(admission.release);
@@ -498,7 +498,7 @@ export function stateUpgradeRefusal(
   }
   for (const target of protectedTargets) {
     if (!isUpgradeRestorePath(stateDir, target.path)) {
-      return `The release trial cannot restore database ${target.path} after raising its reader floor. Move it to a real directory inside ${stateDir}, at most four directories deep and outside git-install, npm, node_modules, tmp and logs. For an agent use agents/<agent-id>/agent/o-agent.sqlite, without backup or companion suffixes, and update its registration/configuration. Replace symlinked or separately mounted directories with local directories before retrying aurotrone update.`;
+      return `The release trial cannot restore database ${target.path} after raising its reader floor. Move it to a real directory inside ${stateDir}, at most four directories deep and outside git-install, npm, node_modules, tmp and logs. For an agent use agents/<agent-id>/agent/aurotrone-agent.sqlite, without backup or companion suffixes, and update its registration/configuration. Replace symlinked or separately mounted directories with local directories before retrying aurotrone update.`;
     }
   }
   return undefined;
@@ -506,7 +506,7 @@ export function stateUpgradeRefusal(
 
 export async function preflightStateUpgrade(
   env: NodeJS.ProcessEnv,
-  config: OConfig,
+  config: AurotroneConfig,
 ): Promise<StateUpgradeInventory> {
   const stateDir = path.resolve(resolveStateDir(env));
   const inventory: StateUpgradeInventory = fs.existsSync(stateDir)
@@ -557,7 +557,7 @@ export function isUpgradeRestorePath(stateDir: string, file: string): boolean {
         .some((line) => decodeMountInfoPath(line.split(" ")[4] ?? "") === canonical)) &&
     !parts.some(
       (part, index) =>
-        /\.pre-[^/]+$|\.pre-startup-migration-|\.scoped\.bak$|\.sqlite[^/]*\.bak$|^o-media-persistence-recovery-|-(wal|shm|journal)$|\.seal$/u.test(
+        /\.pre-[^/]+$|\.pre-startup-migration-|\.scoped\.bak$|\.sqlite[^/]*\.bak$|^aurotrone-media-persistence-recovery-|-(wal|shm|journal)$|\.seal$/u.test(
           part,
         ) ||
         (index < parts.length - 1 &&

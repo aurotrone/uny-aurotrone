@@ -16,5 +16,5 @@ batch jobs. For example, `voyage-4-large` supports 512 dimensions. Omit the
 setting to use the model default. After changing or removing it, rebuild
 the index with `aurotrone memory index --force --agent <id>`.
 
-See <https://docs.o.ai/reference/memory-config> for setup and
+See <https://docs.aurotrone.ai/reference/memory-config> for setup and
 configuration.

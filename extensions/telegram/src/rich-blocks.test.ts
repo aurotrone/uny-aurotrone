@@ -1,4 +1,4 @@
-import { markdownToIRWithMeta } from "o/plugin-sdk/text-chunking";
+import { markdownToIRWithMeta } from "aurotrone/plugin-sdk/text-chunking";
 import { describe, expect, it } from "vitest";
 import { markdownToTelegramHtml } from "./format.js";
 import {

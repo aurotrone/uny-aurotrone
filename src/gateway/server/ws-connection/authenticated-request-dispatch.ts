@@ -40,9 +40,9 @@ import { errorShapeFromError } from "../../error-shape.js";
 import { createExpectedProfileBinding } from "../../expected-profile.js";
 import { hasCurrentRemoteControlUiIngress } from "../../ingress-attribution.js";
 import {
-  isOIdTunnelPrincipalCurrent,
-  recordOIdTunnelActivity,
-} from "../../o-id/tunnel-principal.js";
+  isAurotroneIdTunnelPrincipalCurrent,
+  recordAurotroneIdTunnelActivity,
+} from "../../aurotrone-id/tunnel-principal.js";
 import { hasCurrentGatewayOperatorAccess } from "../../operator-access-policy.js";
 import { onOperatorRolePolicyChanged } from "../../operator-role-policy.js";
 import { isPublicationTransportCurrent } from "../../publication-reader.js";
@@ -56,6 +56,7 @@ import {
   logWs,
   summarizeSessionListForWsLog,
 } from "../../ws-log.js";
+import type { GatewayFrameWriteObserver } from "../connection-transport.js";
 import {
   hasCurrentGatewayPolicyClientSource,
   invalidateGatewayPolicyClient,
@@ -164,8 +165,8 @@ export function createGatewayAuthenticatedRequestDispatcher(params: {
     if (closeInvalidatedClient(client, req.method, isCommittedGrantCurrent)) {
       return;
     }
-    if (sendResponse === send && client.internal?.oIdPrincipal) {
-      recordOIdTunnelActivity(client.internal.oIdPrincipal);
+    if (sendResponse === send && client.internal?.aurotroneIdPrincipal) {
+      recordAurotroneIdTunnelActivity(client.internal.aurotroneIdPrincipal);
     }
     const upstreamTrace = parseDiagnosticTraceparent(req.traceparent);
     const requestTrace = upstreamTrace
@@ -186,10 +187,10 @@ export function createGatewayAuthenticatedRequestDispatcher(params: {
     );
     const remoteIngress = client.remoteControlUiIngress;
     const hasCurrentIngress = () => {
-      const principal = client.internal?.oIdPrincipal;
-      if (principal && !isOIdTunnelPrincipalCurrent(principal)) {
+      const principal = client.internal?.aurotroneIdPrincipal;
+      if (principal && !isAurotroneIdTunnelPrincipalCurrent(principal)) {
         invalidateGatewayPolicyClient(client, {
-          reason: "o-id-authority-changed",
+          reason: "aurotrone-id-authority-changed",
           code: 4001,
           message: "Aurotrone ID membership changed",
           close: () => close(4001, "Aurotrone ID membership changed"),
@@ -382,6 +383,7 @@ export function createGatewayAuthenticatedRequestDispatcher(params: {
         initialPayload?: unknown,
         initialError?: ErrorShape,
         meta?: Record<string, unknown>,
+        observeWrite?: GatewayFrameWriteObserver,
       ) => {
         let ok = initialOk;
         let payload = initialPayload;
@@ -405,7 +407,11 @@ export function createGatewayAuthenticatedRequestDispatcher(params: {
         try {
           let responseOk = ok;
           let responseError = error;
-          let sendResult = sendResponse({ type: "res", id: req.id, ok, payload, error });
+          const frame: ResponseFrame = { type: "res", id: req.id, ok, payload, error };
+          let sendResult =
+            observeWrite && ok && sendResponse === send && clients.has(client)
+              ? send(frame, observeWrite)
+              : sendResponse(frame);
           if (sendResult.kind === "serialization") {
             const detail = formatForLog(sendResult.error);
             logGateway.error(`response serialization failed method=${req.method}: ${detail}`);

@@ -6,11 +6,11 @@ import { getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
 import {
-  openOAgentDatabase as openDatabase,
-  runOAgentWriteTransaction as writeTransaction,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
-import type { AgentWorkerOperationContext } from "../../state/o-agent-operation-context.js";
+  openAurotroneAgentDatabase as openDatabase,
+  runAurotroneAgentWriteTransaction as writeTransaction,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import {
   loadTranscriptEventsSync as loadEvents,
@@ -30,7 +30,7 @@ import {
 import { replaceTranscriptEventsSync as replaceEvents } from "./session-accessor.sqlite-transcript-write.test-support.js";
 import { applySessionTurn } from "./session-turn.worker.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-ancestry-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-ancestry-");
 afterEach(() => vi.restoreAllMocks());
 
 async function createTranscript(events: TranscriptEvent[] = chain("root")) {
@@ -46,9 +46,9 @@ async function createTranscript(events: TranscriptEvent[] = chain("root")) {
   return {
     scope,
     database,
-    append: (id: string, parentId?: string, owner?: OAgentDatabase) =>
+    append: (id: string, parentId?: string, owner?: AurotroneAgentDatabase) =>
       appendMessage(scope, assistant(id, parentId), undefined, undefined, undefined, owner),
-    transaction: <T>(operation: (current: OAgentDatabase) => T) =>
+    transaction: <T>(operation: (current: AurotroneAgentDatabase) => T) =>
       writeTransaction(operation, { agentId: scope.agentId, path: database.path }),
     parent: (parentId: string | null | undefined, prepared = false) =>
       runSqliteImmediateTransactionSync(database.db, () =>

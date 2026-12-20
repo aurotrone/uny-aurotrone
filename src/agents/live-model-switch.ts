@@ -6,7 +6,7 @@ import { patchSessionEntryCore } from "../config/sessions/session-accessor.js";
 import type { SessionEntryBookkeepingReducer } from "../config/sessions/session-entry-patch-operation.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   isDefaultAgentRuntimeId,
   normalizeOptionalAgentRuntimeId,
@@ -27,7 +27,7 @@ export {
 } from "./live-model-switch-error.js";
 
 function resolveSelectionFromSessionEntry(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   entry: SessionEntry | undefined;
   agentId?: string;
   defaultProvider: string;
@@ -83,7 +83,7 @@ function isAlreadyAppliedOpenAICodexRuntimePromotion(
 }
 
 export function prepareLiveModelSwitchAfterRun(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   agentId?: string;
   providerUsed?: string;
@@ -164,7 +164,7 @@ function normalizeLiveSessionRuntimeOverride(runtime: string | undefined): strin
 }
 
 function hasDifferentLiveSessionRuntime(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   sessionKey?: string;
   currentRuntimeOverride?: string;
@@ -216,7 +216,7 @@ function hasDifferentLiveSessionAuthProfile(
 }
 
 function hasDifferentLiveSessionModelSelection(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   sessionKey?: string;
   current: Omit<LiveSessionModelSelection, "authProfileIdSource"> & {
@@ -241,7 +241,7 @@ function hasDifferentLiveSessionModelSelection(params: {
 }
 
 export async function shouldSwitchToLiveModel(params: {
-  cfg?: OConfig | undefined;
+  cfg?: AurotroneConfig | undefined;
   sessionKey?: string;
   agentId?: string;
   sessionPersistence?: "durable" | "detached";
@@ -309,7 +309,7 @@ export async function shouldSwitchToLiveModel(params: {
 }
 
 export async function clearLiveModelSwitchPending(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   sessionKey?: string;
   agentId?: string;
   defaultProvider: string;

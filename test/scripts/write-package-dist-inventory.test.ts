@@ -27,7 +27,7 @@ const read = (name: string) => fs.readFileSync(file(name), "utf8");
 const write = (name: string, contents: string) => fs.writeFileSync(file(name), contents);
 const distFiles = () => fs.readdirSync(file("dist")).toSorted();
 beforeEach(() => {
-  root = tempDirs.make("o-path-alias-inventory-");
+  root = tempDirs.make("aurotrone-path-alias-inventory-");
   fs.mkdirSync(file("dist"));
   write("package.json", '{"type":"module"}\n');
   write("dist/entry.js", "export {};\n");

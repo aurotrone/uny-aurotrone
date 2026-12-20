@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { expect, it } from "vitest";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { cliRecoveryEntrypoints } from "./cli-entrypoint.test-support.js";
 import { runCliProcessChild } from "./cli-process-child.test-helpers.js";
 
@@ -18,7 +18,7 @@ it.each(
 )(
   "reports invalid $command channel in $format output ($#)",
   async ({ command, format, channel }) => {
-    await withOTestState({ layout: "state-only" }, async (state) => {
+    await withAurotroneTestState({ layout: "state-only" }, async (state) => {
       await state.writeConfig({ update: { channel: "stable" } });
       const before = await fs.readFile(state.configPath, "utf8");
       const result = await runCliProcessChild({

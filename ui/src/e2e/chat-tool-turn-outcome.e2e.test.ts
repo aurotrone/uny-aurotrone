@@ -137,7 +137,7 @@ suite.define(() => {
             baseTime,
             toolCall("exec", "exec", {
               command: "pnpm test ui/src/pages/chat/components/chat-tool-cards.test.ts",
-              workdir: "/workspace/o",
+              workdir: "/workspace/aurotrone",
               timeout: 120000,
             }),
             toolCall("terminal", "terminal", {
@@ -146,7 +146,7 @@ suite.define(() => {
               offset: 0,
             }),
             toolCall("edit", "edit", {
-              path: "/workspace/o/ui/src/styles/chat/tool-cards.css",
+              path: "/workspace/aurotrone/ui/src/styles/chat/tool-cards.css",
               oldText: ".chat-tool-kv {\n  margin-top: 6px;\n}",
               newText: ".chat-tool-kv {\n  padding: 10px 12px;\n}",
             }),

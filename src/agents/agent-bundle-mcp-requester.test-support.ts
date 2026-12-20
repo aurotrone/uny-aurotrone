@@ -14,7 +14,7 @@ export async function startRequesterScopedMcpProofServer(): Promise<{
   session: { current?: string; closed?: string; calls: number };
   close: () => Promise<void>;
 }> {
-  const server = new McpServer({ name: "o-requester-proof", version: "1.0.0" });
+  const server = new McpServer({ name: "aurotrone-requester-proof", version: "1.0.0" });
   const session: { current?: string; closed?: string; calls: number } = { calls: 0 };
   const transport = new NodeStreamableHTTPServerTransport({
     sessionIdGenerator: randomUUID,

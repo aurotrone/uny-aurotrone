@@ -53,7 +53,7 @@ export function createBackgroundActivation(
 }
 
 export const SessionBackground = defineSolidBridge<SessionBackgroundProps>(
-  "o-session-background",
+  "aurotrone-session-background",
   (props, host) => {
     const active = createBackgroundActivation(props, useOptionalApplication());
     const [activated] = createSignal<boolean>((previous) => previous === true || active());

@@ -32,7 +32,7 @@ const sumNet = (rows: readonly { netCents: number }[]) =>
 
 async function prepare(repetition: number) {
   const fixture = createDataFixture("invoice-reconciliation", repetition);
-  const workspace = tempDirs.make("o-invoice-matrix-");
+  const workspace = tempDirs.make("aurotrone-invoice-matrix-");
   await writeFiles(workspace, fixture.workspaceFiles ?? {});
   const receiptsPath = path.join(workspace, "receipts.jsonl");
   const pluginPath = path.join(workspace, "fixture.mjs");

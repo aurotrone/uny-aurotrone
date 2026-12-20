@@ -7,12 +7,12 @@ import { appendTranscriptEventsInTransaction } from "../config/sessions/session-
 import { readSessionRowDatabaseFacts } from "../config/sessions/session-entry-read.worker.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { attachSessionTranscriptRunId } from "../sessions/transcript-events.js";
-import { closeOAgentDatabaseByPathAsync } from "../state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db-lifecycle.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { selectSessionTerminalFallbackModel } from "./session-fallback-model.js";
 
 it("finds the last run's reply behind delivery mirrors and command echoes", async () => {
@@ -29,7 +29,7 @@ it("finds the last run's reply behind delivery mirrors and command echoes", asyn
           role: "user",
           content: [{ type: "text", text: "/status" }],
           excludeFromContext: true,
-          __o: { contextFreeCommand: true },
+          __aurotrone: { contextFreeCommand: true },
         },
       },
     },
@@ -76,8 +76,8 @@ it("finds the last run's reply behind delivery mirrors and command echoes", asyn
     ]),
   ).toBeUndefined();
 
-  await withOTestState({ scenario: "minimal" }, async ({ env, sessionsDir }) => {
-    const database = openOAgentDatabase({ agentId: "main", env });
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env, sessionsDir }) => {
+    const database = openAurotroneAgentDatabase({ agentId: "main", env });
     const sessionKey = "agent:main:fallback-test";
     const sessionId = "fallback-test";
     writeSessionEntry(database, sessionKey, {
@@ -92,7 +92,7 @@ it("finds the last run's reply behind delivery mirrors and command echoes", asyn
         reason: "auth",
       },
     });
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (writer) =>
         appendTranscriptEventsInTransaction(
           writer,
@@ -121,7 +121,7 @@ it("finds the last run's reply behind delivery mirrors and command echoes", asyn
         contextFreeCommand: true,
       }),
     ).toMatchObject({ ok: true });
-    await closeOAgentDatabaseByPathAsync(database.path, database.agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
     const readModel = () =>
       readSessionRowDatabaseFacts({
         kind: "session-row-facts",
@@ -154,7 +154,7 @@ it("finds the last run's reply behind delivery mirrors and command echoes", asyn
       peer.exec("UPDATE session_windows SET row_transcript_json = NULL");
     }
     expect(readModel()).toEqual(expected);
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (writer) =>
         appendTranscriptEventsInTransaction(
           writer,
@@ -163,7 +163,7 @@ it("finds the last run's reply behind delivery mirrors and command echoes", asyn
         ),
       { agentId: "main", env },
     );
-    await closeOAgentDatabaseByPathAsync(database.path, database.agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(database.path, database.agentId);
     expect(readModel()).toBeNull();
   });
 });

@@ -1,6 +1,6 @@
-import { CODEX_APP_SERVER_AUTH_MARKER } from "o/plugin-sdk/agent-runtime";
-import type { ProviderFetchUsageSnapshotContext } from "o/plugin-sdk/plugin-entry";
-import type { ProviderUsageSnapshot } from "o/plugin-sdk/provider-usage";
+import { CODEX_APP_SERVER_AUTH_MARKER } from "aurotrone/plugin-sdk/agent-runtime";
+import type { ProviderFetchUsageSnapshotContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { ProviderUsageSnapshot } from "aurotrone/plugin-sdk/provider-usage";
 import { readCodexPluginConfig, resolveCodexAppServerRuntimeOptions } from "./config.js";
 import { buildCodexAppServerUsageSnapshot } from "./rate-limits.js";
 import { readCodexAppServerUsage } from "./request.js";

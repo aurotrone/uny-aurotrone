@@ -45,7 +45,7 @@ vi.mock("../acp/runtime/session-meta-source.worker.js", async (importOriginal) =
   return importOriginal();
 });
 
-import { stateWorkerRegistry } from "./o-state-worker-registry.js";
+import { stateWorkerRegistry } from "./aurotrone-state-worker-registry.js";
 
 it("loads only the requested domain and routes exact operation names after preparation", async () => {
   const context: WorkerWriteOperationContext = {

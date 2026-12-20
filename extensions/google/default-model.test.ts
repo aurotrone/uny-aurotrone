@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/provider-onboard";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-onboard";
 import { describe, expect, it } from "vitest";
 import { applyGoogleGeminiModelDefault, GOOGLE_GEMINI_DEFAULT_MODEL } from "./onboard.js";
 
@@ -15,7 +15,7 @@ describe("google default model", () => {
   it("no-ops when already on the target default", () => {
     const cfg = {
       agents: { defaults: { model: { primary: GOOGLE_GEMINI_DEFAULT_MODEL } } },
-    } as OConfig;
+    } as AurotroneConfig;
     const applied = applyGoogleGeminiModelDefault(cfg);
     expect(applied.changed).toBe(false);
     expect(applied.next).toEqual(cfg);

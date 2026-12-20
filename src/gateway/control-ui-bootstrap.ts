@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveDevInstallGitBranch } from "../infra/dev-install-branch.js";
 import { resolveRuntimeServiceBuildId, resolveRuntimeServiceVersion } from "../version.js";
 import {
@@ -18,7 +18,7 @@ import type { GatewayHttpRequestAuthOptions } from "./http-request-authority.js"
 import { authorizeOperatorScopesForMethod } from "./method-scopes.js";
 
 type ControlUiBootstrapRequestOptions = Partial<GatewayHttpRequestAuthOptions> & {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
 };
 
@@ -28,7 +28,7 @@ type ControlUiBootstrapRequestOptions = Partial<GatewayHttpRequestAuthOptions> &
  * so the browser loads telemetry once and turns it off when its first export is refused.
  */
 function resolveControlUiBrowserTelemetry(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
 ): Pick<ControlUiBootstrapConfig, "browserTelemetry"> {
   const otel = config?.diagnostics?.otel;
   if (

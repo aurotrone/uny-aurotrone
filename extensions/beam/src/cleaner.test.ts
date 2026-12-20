@@ -1,10 +1,10 @@
-import { runCommandBuffered } from "o/plugin-sdk/process-runtime";
+import { runCommandBuffered } from "aurotrone/plugin-sdk/process-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanBeamCandidate, type BeamCleanCandidate } from "./cleaner.js";
 
 const resolveExecutable = vi.fn<() => Promise<string>>();
-vi.mock("o/plugin-sdk/process-runtime", async (load) => {
-  const actual = await load<typeof import("o/plugin-sdk/process-runtime")>();
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (load) => {
+  const actual = await load<typeof import("aurotrone/plugin-sdk/process-runtime")>();
   return { ...actual, runCommandBuffered: vi.fn(actual.runCommandBuffered) };
 });
 
@@ -34,8 +34,8 @@ const snapshot =
   ) + "\n";
 
 async function fixture(body: string) {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/process-runtime")>(
-    "o/plugin-sdk/process-runtime",
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/process-runtime")>(
+    "aurotrone/plugin-sdk/process-runtime",
   );
   resolveExecutable.mockResolvedValue(process.execPath);
   vi.mocked(runCommandBuffered).mockImplementation(([exe, ...args], options) => {
@@ -54,8 +54,8 @@ describe("packaged Beam cleaner", () => {
     "cleans a selected conversation using the installed and verified native package",
     async () => {
       const { createBeamExecutableResolver } = await import("./executable.js");
-      const runtime = await vi.importActual<typeof import("o/plugin-sdk/process-runtime")>(
-        "o/plugin-sdk/process-runtime",
+      const runtime = await vi.importActual<typeof import("aurotrone/plugin-sdk/process-runtime")>(
+        "aurotrone/plugin-sdk/process-runtime",
       );
       vi.mocked(runCommandBuffered).mockImplementation(runtime.runCommandBuffered);
       const { raw, packet } = await cleanBeamCandidate(

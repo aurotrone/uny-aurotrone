@@ -1,4 +1,4 @@
-import { expectProviderOnboardAllowlistAlias } from "o/plugin-sdk/provider-test-contracts";
+import { expectProviderOnboardAllowlistAlias } from "aurotrone/plugin-sdk/provider-test-contracts";
 import { describe, it } from "vitest";
 import { applyOpencodeZenProviderConfig } from "./onboard.js";
 

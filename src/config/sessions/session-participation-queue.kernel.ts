@@ -4,8 +4,8 @@ import {
   sqliteSessionIdWriteScope,
   withSqliteDatabaseWriteScope,
 } from "../../infra/sqlite-database-admission.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
-import { hasSessionPendingInputsSchema } from "../../state/o-agent-pending-inputs-schema.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { hasSessionPendingInputsSchema } from "../../state/aurotrone-agent-pending-inputs-schema.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
 import {
   readSessionActorTransactionState,
@@ -16,7 +16,7 @@ import { markParticipationRevokedMessageJson } from "./session-pending-input-aud
 import { projectSessionPendingInputCustody } from "./session-pending-input-value.js";
 
 export function revokeSessionParticipationQueueInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   target: { sessionKey: string; sessionId: string; profileId: string },
 ): void {
   if (!hasSessionPendingInputsSchema(database.db)) {

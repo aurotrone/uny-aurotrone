@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { assert, expect, it, onTestFinished, vi } from "vitest";
 import { ExtensionRelayBridge } from "./relay-bridge.js";
 import {
@@ -14,7 +14,7 @@ import type { RelayToExtensionMessage } from "./relay-protocol.js";
 
 const { warn } = vi.hoisted(() => ({ warn: vi.fn() }));
 // mock-isolation: Observe relay warnings without changing process-wide log settings.
-vi.mock("o/plugin-sdk/logging-core", () => ({
+vi.mock("aurotrone/plugin-sdk/logging-core", () => ({
   createSubsystemLogger: () => ({ child: () => ({ warn, info: vi.fn(), debug: vi.fn() }) }),
 }));
 

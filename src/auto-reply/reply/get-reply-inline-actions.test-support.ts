@@ -9,15 +9,15 @@ export {
 import { buildTestCtx } from "./test-ctx.js";
 import { createTypingController as createNoopTypingController } from "./typing.js";
 
-const { createOToolsMock } = vi.hoisted(() => ({
-  createOToolsMock: vi.fn(),
+const { createAurotroneToolsMock } = vi.hoisted(() => ({
+  createAurotroneToolsMock: vi.fn(),
 }));
 
-export { createOToolsMock };
+export { createAurotroneToolsMock };
 
 // mock-isolation: Exercise inline execution and cancellation with owned fixture tools.
-vi.mock("../../agents/o-tools.js", () => ({
-  createOToolsAsync: async (...args: unknown[]) => createOToolsMock(...args),
+vi.mock("../../agents/aurotrone-tools.js", () => ({
+  createAurotroneToolsAsync: async (...args: unknown[]) => createAurotroneToolsMock(...args),
 }));
 
 export const createTypingController = () => ({
@@ -47,7 +47,7 @@ export function createInlineToolDispatchFixture<T>(params: {
 }) {
   const typing = createTypingController();
   const toolExecute = vi.fn(params.execute);
-  createOToolsMock.mockReturnValue([{ name: params.toolName, execute: toolExecute }]);
+  createAurotroneToolsMock.mockReturnValue([{ name: params.toolName, execute: toolExecute }]);
   const ctx = buildTestCtx({
     Body: params.body,
     CommandBody: params.body,

@@ -22,7 +22,7 @@ export function parseFrontmatterBool(value: string | undefined, fallback: boolea
   return parsed === undefined ? fallback : parsed;
 }
 
-export function resolveOManifestBlock(params: {
+export function resolveAurotroneManifestBlock(params: {
   frontmatter: Record<string, unknown>;
 }): Record<string, unknown> | undefined {
   const raw = getFrontmatterString(params.frontmatter, "metadata");
@@ -42,7 +42,7 @@ export function resolveOManifestBlock(params: {
   }
 }
 
-export function resolveOManifestRequires(
+export function resolveAurotroneManifestRequires(
   metadataObj: Record<string, unknown>,
 ): Omit<Requirements, "os"> | undefined {
   const requiresRaw = asOptionalObjectRecord(metadataObj.requires);
@@ -57,7 +57,7 @@ export function resolveOManifestRequires(
   };
 }
 
-export function resolveOManifestInstall<T>(
+export function resolveAurotroneManifestInstall<T>(
   metadataObj: Record<string, unknown>,
   parseInstallSpec: (input: unknown) => T | undefined,
 ): T[] {
@@ -67,11 +67,11 @@ export function resolveOManifestInstall<T>(
     .filter((entry): entry is T => Boolean(entry));
 }
 
-export function resolveOManifestOs(metadataObj: Record<string, unknown>): string[] {
+export function resolveAurotroneManifestOs(metadataObj: Record<string, unknown>): string[] {
   return normalizeCsvOrLooseStringList(metadataObj.os);
 }
 
-type ParsedOManifestInstallBase = {
+type ParsedAurotroneManifestInstallBase = {
   raw: Record<string, unknown>;
   kind: string;
   id?: string;
@@ -79,10 +79,10 @@ type ParsedOManifestInstallBase = {
   bins?: string[];
 };
 
-export function parseOManifestInstallBase(
+export function parseAurotroneManifestInstallBase(
   input: unknown,
   allowedKinds: readonly string[],
-): ParsedOManifestInstallBase | undefined {
+): ParsedAurotroneManifestInstallBase | undefined {
   const raw = asOptionalObjectRecord(input);
   if (!raw) {
     return undefined;
@@ -102,9 +102,9 @@ export function parseOManifestInstallBase(
   return { raw, kind, ...common, ...(bins.length > 0 ? { bins } : {}) };
 }
 
-export function applyOManifestInstallCommonFields<
+export function applyAurotroneManifestInstallCommonFields<
   T extends { id?: string; label?: string; bins?: string[] },
->(spec: T, parsed: Pick<ParsedOManifestInstallBase, "id" | "label" | "bins">): T {
+>(spec: T, parsed: Pick<ParsedAurotroneManifestInstallBase, "id" | "label" | "bins">): T {
   if (parsed.id) {
     spec.id = parsed.id;
   }

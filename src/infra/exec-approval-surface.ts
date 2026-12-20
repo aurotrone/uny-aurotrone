@@ -4,7 +4,7 @@ import {
   listChannelPlugins,
   resolveChannelApprovalCapability,
 } from "../channels/plugins/index.js";
-import { getRuntimeConfig, type OConfig } from "../config/config.js";
+import { getRuntimeConfig, type AurotroneConfig } from "../config/config.js";
 import {
   INTERNAL_MESSAGE_CHANNEL,
   isDeliverableMessageChannel,
@@ -55,7 +55,7 @@ export function resolveExecApprovalInitiatingSurfaceStateAsync(params: {
 export async function resolveApprovalInitiatingSurfaceStateAsync(params: {
   channel?: string | null;
   accountId?: string | null;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   approvalKind: ChannelApprovalKind;
   request?: PluginApprovalRequest;
 }): Promise<ExecApprovalInitiatingSurfaceState> {

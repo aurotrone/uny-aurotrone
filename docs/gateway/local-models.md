@@ -27,7 +27,7 @@ For custom servers, leave room for the full Aurotrone prompt, tools, history, an
 | [ds4](/providers/ds4)                                | Local DeepSeek V4 Flash on macOS Metal with OpenAI-compatible tool calls                     |
 | LiteLLM / OAI-proxy / custom OpenAI-compatible proxy | You front another model API and need Aurotrone to treat it as OpenAI                          |
 | [Llama](/providers/llama)                            | llama.cpp's desktop app: download models in a GUI and let the app run the server             |
-| [llama.cpp](/plugins/llama-cpp)                      | Hardware-aware model selection, verified downloads, and an O-managed server           |
+| [llama.cpp](/plugins/llama-cpp)                      | Hardware-aware model selection, verified downloads, and an Aurotrone-managed server           |
 | [llmman](/providers/llmman)                          | OCI-registry model pulls, upstream llama.cpp/vLLM/MLX engines, hybrid local + hosted routing |
 | [LM Studio](/providers/lmstudio)                     | First-time local setup, GUI loader, native Responses API                                     |
 | MLX / vLLM / SGLang                                  | High-throughput self-hosted serving with an OpenAI-compatible HTTP endpoint                  |
@@ -483,7 +483,7 @@ start a new turn.
 
 ### Small model profile
 
-For embedded chat, `o/small` shortens the execution guidance in the
+For embedded chat, `aurotrone/small` shortens the execution guidance in the
 system prompt and defers optional tool schemas to Tool Search. The model
 can still find and call permitted tools, including scheduling. Search returns
 five results by default and at most ten. Explicit `tools.toolSearch` settings
@@ -502,8 +502,8 @@ Check `/context detail` after a turn to see the selected profile and
 injected character counts. With [automatic selection](/gateway/config-agents/models#agents-defaults-modelprofile),
 a trusted parameter total up to 20 billion can select this profile when
 no stronger match applies. To try the compact presentation without size
-metadata, set `agents.defaults.modelProfile` to `"o/small"`. Use
-`"o/base"` for the shared base defaults. Neither choice changes
+metadata, set `agents.defaults.modelProfile` to `"aurotrone/small"`. Use
+`"aurotrone/base"` for the shared base defaults. Neither choice changes
 tool permissions or enables Lean.
 
 ### Local model lean mode

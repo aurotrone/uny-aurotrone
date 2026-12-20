@@ -1,5 +1,5 @@
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getUpdateSchedule } from "../infra/update-status-state.js";
 import { isSecretEgressProxyActive } from "../secrets/egress-proxy/registry.js";
 import type { PersistedUserTurnMessage } from "../sessions/user-turn-input.types.js";
@@ -7,7 +7,7 @@ import type { ExecElevatedDefaults } from "./bash-tools.exec-types.js";
 import { buildTemporalContextText, TEMPORAL_CONTEXT_HEADING } from "./date-time.js";
 import type { ResolveExecDefaultsParams } from "./exec-defaults.js";
 import {
-  getOSystemUpdateKind,
+  getAurotroneSystemUpdateKind,
   readRuntimeContextFragments,
   type RuntimeContextFragment,
 } from "./internal-runtime-context.js";
@@ -94,7 +94,7 @@ export function omitCarriedSnapshots(
   const sent = new Map<number, string>();
   for (const message of sentHistory.toReversed()) {
     if (
-      getOSystemUpdateKind(message) === "runtime-context" &&
+      getAurotroneSystemUpdateKind(message) === "runtime-context" &&
       asOptionalRecord(asOptionalRecord(message)?.details)?.turnScoped === true
     ) {
       continue;
@@ -115,7 +115,7 @@ export function omitCarriedSnapshots(
 
 export async function buildRuntimeFactsContext(
   params: TurnFactsParams & {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     executionHost?: boolean;
     userMessage?: PersistedUserTurnMessage;
     sessionTarget?: AgentRunSessionTarget;

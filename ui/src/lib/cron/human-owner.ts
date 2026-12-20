@@ -4,7 +4,7 @@ import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type { CronJob } from "../../api/types.ts";
 import type { ApplicationContext } from "../../app/context.ts";
 import { readGatewayOperatorAccess } from "../../app/operator-access.ts";
-import type { OIdStatusResult } from "../o-id/types.ts";
+import type { AurotroneIdStatusResult } from "../aurotrone-id/types.ts";
 import { profileDirectory } from "../profile-directory.ts";
 
 export function canManageCronJob(
@@ -34,7 +34,7 @@ export function canManageCronJob(
 }
 
 export async function isSharedCronOwnerConnection(client: GatewayBrowserClient) {
-  const status = await client.request<OIdStatusResult>("oId.status", {});
+  const status = await client.request<AurotroneIdStatusResult>("aurotroneId.status", {});
   return (
     status?.channel === "tunnel" && status.owner === true && status.connection?.kind === "owner"
   );

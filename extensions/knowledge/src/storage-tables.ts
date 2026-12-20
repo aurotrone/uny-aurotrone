@@ -1,4 +1,4 @@
-import type { Generated } from "o/plugin-sdk/sqlite-worker-runtime";
+import type { Generated } from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 
 export type StorageTables = {
   attachment_uploads: { scope: string; request: string };

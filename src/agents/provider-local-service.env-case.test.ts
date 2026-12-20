@@ -14,7 +14,7 @@ async function readSpawnedLocalServiceEnv(
       command: process.execPath,
       args: [
         "-e",
-        `const http=require("node:http");const payload=JSON.stringify({pathUpper:process.env.PATH,pathLower:process.env.path,caseUpper:process.env.AUROTRONE_LOCAL_SERVICE_CASE_TEST,caseLower:process.env.o_local_service_case_test,exact:process.env.AUROTRONE_LOCAL_SERVICE_EXACT_TEST});const server=http.createServer((req,res)=>{res.writeHead(200,{"content-type":"application/json"});res.end(payload);});server.listen(${port},"127.0.0.1");process.on("SIGTERM",()=>server.close(()=>process.exit(0)));`,
+        `const http=require("node:http");const payload=JSON.stringify({pathUpper:process.env.PATH,pathLower:process.env.path,caseUpper:process.env.AUROTRONE_LOCAL_SERVICE_CASE_TEST,caseLower:process.env.aurotrone_local_service_case_test,exact:process.env.AUROTRONE_LOCAL_SERVICE_EXACT_TEST});const server=http.createServer((req,res)=>{res.writeHead(200,{"content-type":"application/json"});res.end(payload);});server.listen(${port},"127.0.0.1");process.on("SIGTERM",()=>server.close(()=>process.exit(0)));`,
       ],
       env,
       healthUrl,
@@ -43,7 +43,7 @@ describe("provider local service environment", () => {
         const observed = await readSpawnedLocalServiceEnv(
           {
             path: "C:\\operator-bin",
-            o_local_service_case_test: "configured",
+            aurotrone_local_service_case_test: "configured",
             AUROTRONE_LOCAL_SERVICE_EXACT_TEST: "exact",
           },
           await fixture.claimPort(),
@@ -70,7 +70,7 @@ describe("provider local service environment", () => {
         const observed = await readSpawnedLocalServiceEnv(
           {
             path: "/operator-bin",
-            o_local_service_case_test: "configured",
+            aurotrone_local_service_case_test: "configured",
             AUROTRONE_LOCAL_SERVICE_EXACT_TEST: "exact",
           },
           await fixture.claimPort(),

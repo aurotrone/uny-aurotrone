@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   authorizeGatewaySessionCreation,
   resolveOperatorRolePolicy,
@@ -7,7 +7,7 @@ import { resolveRequestedSessionAgentId } from "../session-request-agent.js";
 import type { GatewayClient } from "./shared-types.js";
 
 export function authorizeMessageActionSendAgent(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   client: GatewayClient | null;
   agentId?: string;
 }) {

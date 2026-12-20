@@ -5,8 +5,8 @@ import type { SqliteWorkerBackend } from "../infra/sqlite-worker-contract.js";
 import type { SqliteWorkerDatabaseContext } from "../infra/sqlite-worker-database-context.js";
 import { getSqliteWorkerStateContext } from "../infra/sqlite-worker-state-context.js";
 import { captureSessionRowChanges } from "../sessions/session-row-changes.js";
-import { getOAgentDatabaseIfOpen } from "../state/o-agent-db.js";
-import type { AgentDatabaseAdmissionRestriction } from "../state/o-agent-execution-domain.js";
+import { getAurotroneAgentDatabaseIfOpen } from "../state/aurotrone-agent-db.js";
+import type { AgentDatabaseAdmissionRestriction } from "../state/aurotrone-agent-execution-domain.js";
 import { BoardValidationError } from "./board-layout.js";
 import { normalizeBoardWidgetPutParams } from "./board-store.js";
 import type { BoardWriteOperations } from "./sqlite-board-operations.js";
@@ -35,7 +35,7 @@ export function bindSqliteWorkerBackend(
   const database = { db: context.database, path: context.databasePath };
   const canonical =
     input &&
-    getOAgentDatabaseIfOpen({
+    getAurotroneAgentDatabaseIfOpen({
       agentId: input.agentId,
       path: context.databasePath,
       env: getSqliteWorkerStateContext().environment,

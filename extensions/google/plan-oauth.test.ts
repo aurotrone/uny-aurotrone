@@ -1,9 +1,9 @@
 import { createHash, createPublicKey, generateKeyPairSync, verify } from "node:crypto";
 import { createServer } from "node:net";
-import type { OPluginApi, ProviderAuthContext } from "o/plugin-sdk/plugin-entry";
-import { ProviderAuthFailure, type OAuthCredential } from "o/plugin-sdk/provider-auth";
-import * as providerAuthRuntime from "o/plugin-sdk/provider-auth-runtime";
-import { WizardCancelledError } from "o/plugin-sdk/setup";
+import type { AurotronePluginApi, ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { ProviderAuthFailure, type OAuthCredential } from "aurotrone/plugin-sdk/provider-auth";
+import * as providerAuthRuntime from "aurotrone/plugin-sdk/provider-auth-runtime";
+import { WizardCancelledError } from "aurotrone/plugin-sdk/setup";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { registerGooglePlanChatPaste } from "./plan-chat-paste.js";
 import { googlePlanAuthMethod, refreshGooglePlanCredential } from "./plan-oauth.js";
@@ -146,7 +146,7 @@ describe("Sign in with Google (AI Ultra)", () => {
           authorizeUrl = new URL(url);
           const state = authorizeUrl.searchParams.get("state");
           const on = vi.fn();
-          const api = { on } as unknown as OPluginApi;
+          const api = { on } as unknown as AurotronePluginApi;
           registerGooglePlanChatPaste(api);
           const dispatch = on.mock.calls.find(
             ([name]) => name === "before_dispatch",

@@ -24,7 +24,7 @@ const missing = {
 
 async function runtimeOptions() {
   storeMocks.readValue.mockReset().mockResolvedValue(missing);
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-runtime-store-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-runtime-store-"));
   roots.push(root);
   return {
     config: asConfig({

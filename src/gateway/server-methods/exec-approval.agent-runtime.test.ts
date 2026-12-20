@@ -21,9 +21,9 @@ import { resolveCommandAnalysisSummaryForDisplay } from "../../infra/command-ana
 import type { ExecApprovalRequestPayload } from "../../infra/exec-approvals.js";
 import type { PluginApprovalRequestPayload } from "../../infra/plugin-approvals.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { AgentRuntimeIdentity } from "../agent-runtime-identity-token.js";
 import { resolveApprovalSessionAudienceWithFallback } from "../approval-session-audience.js";
 import {
@@ -146,7 +146,7 @@ async function pendingRecord(fixture: ApprovalFixture) {
 
 describe("exec approval signed agent runtime", () => {
   it("prepares retained approval lineage without synchronously loading full registry payloads", async (testContext) => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         scenario: "minimal",
         env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" },
@@ -175,7 +175,7 @@ describe("exec approval signed agent runtime", () => {
           },
         );
         const hostRegistryReads = trackSqliteStatementExecutions(
-          requireNativeSqliteDatabase(openOStateDatabase().db),
+          requireNativeSqliteDatabase(openAurotroneStateDatabase().db),
           ["registryPayload"],
           (sql) =>
             /\bfrom\s+"?subagent_runs\b/iu.test(sql) && /\bpayload_json\b/iu.test(sql)
@@ -521,7 +521,7 @@ describe("exec approval signed agent runtime", () => {
           turnSourceAccountId: "default",
           turnSourceThreadId: "thread-1",
         });
-        const db = openOStateDatabase(databaseOptions).db;
+        const db = openAurotroneStateDatabase(databaseOptions).db;
         const table = "operator_approval_execution_identities";
         if (enabled) {
           expect(

@@ -8,7 +8,7 @@ vi.mock("node:fs/promises", () => ({ default: { stat } }));
 
 const baseDocker: SandboxDockerConfig = {
   image: "ghcr.io/example/sandbox:latest",
-  containerPrefix: "o-sandbox-",
+  containerPrefix: "aurotrone-sandbox-",
   workdir: "/workspace",
   readOnlyRoot: true,
   tmpfs: ["/tmp"],

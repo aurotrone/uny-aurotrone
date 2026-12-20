@@ -11,15 +11,15 @@ import {
   verifyOwnerStatement,
   type IrohEndpointKey,
   type RebindPreparation,
-} from "../../../../packages/o-id-protocol/src/index.ts";
+} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import { commitRebind, prepareRebind, publishWithLinkCode } from "./rebind.ts";
 
 const signedIn = { sub: "s", email: null, name: null, exp: 4_102_444_800, idToken: "t" };
 beforeEach(() => {
   localStorage.clear();
-  localStorage.setItem("o.oId.account", JSON.stringify(signedIn));
-  window.dispatchEvent(new StorageEvent("storage", { key: "o.oId.account" }));
+  localStorage.setItem("aurotrone.aurotroneId.account", JSON.stringify(signedIn));
+  window.dispatchEvent(new StorageEvent("storage", { key: "aurotrone.aurotroneId.account" }));
 });
 const key = () => formatIrohEndpointKey(randomBytes(32)) as IrohEndpointKey;
 const gw = () => formatEd25519PublicKey(randomBytes(32));
@@ -56,7 +56,7 @@ describe("Move to new keys in the browser", () => {
     if (!result.ok) {
       throw new Error(result.code);
     }
-    expect(request).toHaveBeenCalledWith("oId.authority", {
+    expect(request).toHaveBeenCalledWith("aurotroneId.authority", {
       action: "rebind_prepare",
       code: "ACCOUNT-CODE",
     });
@@ -67,7 +67,7 @@ describe("Move to new keys in the browser", () => {
     ).toMatchObject({ ok: true });
     expect(result.plan.bindingSeq).toEqual({ from: 1, to: 2 });
     await commitRebind(client, result.plan);
-    expect(request).toHaveBeenLastCalledWith("oId.authority", {
+    expect(request).toHaveBeenLastCalledWith("aurotroneId.authority", {
       action: "rebind_commit",
       binding,
       code: "ACCOUNT-CODE",
@@ -84,11 +84,11 @@ describe("Move to new keys in the browser", () => {
       }
       request.mockClear();
       if (change === "sign-out") {
-        localStorage.removeItem("o.oId.account");
-        localStorage.setItem("o.oId.signedOut", "other-tab");
+        localStorage.removeItem("aurotrone.aurotroneId.account");
+        localStorage.setItem("aurotrone.aurotroneId.signedOut", "other-tab");
       } else {
         localStorage.setItem(
-          "o.oId.account",
+          "aurotrone.aurotroneId.account",
           JSON.stringify({ ...signedIn, sub: "other", idToken: "other-token" }),
         );
       }
@@ -109,8 +109,8 @@ describe("Move to new keys in the browser", () => {
         }),
     );
     const pending = publishWithLinkCode(client, signedIn);
-    localStorage.removeItem("o.oId.account");
-    localStorage.setItem("o.oId.signedOut", "retired");
+    localStorage.removeItem("aurotrone.aurotroneId.account");
+    localStorage.setItem("aurotrone.aurotroneId.signedOut", "retired");
     release({ code: "LATE" });
     await expect(pending).rejects.toThrow(/signed out/);
     expect(request.mock.calls.map(([, params]) => params.action)).toEqual(["account_link_code"]);

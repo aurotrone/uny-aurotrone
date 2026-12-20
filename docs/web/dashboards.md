@@ -288,7 +288,7 @@ To show the browser beside chat, ask to open the
 existing panel without creating a dashboard widget or expanding the board.
 
 The Browser plugin's `browser:dashboard` widget presents a tab in a local
-O-managed browser. The Control UI streams that tab, so HTTP apps also
+Aurotrone-managed browser. The Control UI streams that tab, so HTTP apps also
 work when the Control UI itself uses HTTPS. The browser's existing navigation
 policy still applies. It does not inherit the browser cookies on your phone or
 laptop. Administrators use the managed profile's login session. Other session

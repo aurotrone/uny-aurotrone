@@ -26,7 +26,7 @@ import {
 } from "../../sessions/session-controller.mailbox.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createGatewayRequestContext } from "../server-request-context.js";
 import { makeContextParams } from "../server-request-context.test-support.js";
 import { gatewayConnect, gatewayProfile } from "../server/client-fixtures.test-support.js";
@@ -39,7 +39,7 @@ type ChatDispatchParams = Parameters<typeof chatDispatch.startChatDispatch>[0];
 it("retains the accepted chat target through successive compactions during preparation", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     await loadOrCreateProcessDeviceIdentityAsync();
     const agentId = "main";
     const sessionKey = "agent:main:compaction-handoff";

@@ -18,7 +18,7 @@ import {
   matchesSessionParticipationSource,
   matchesSessionParticipationTarget,
 } from "../config/sessions/session-participation-source.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { GatewayOperatorAccessUnavailableError } from "../infra/operator-authority-error.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { intersectOperatorScopes, roleScopesAllow } from "../shared/operator-scope-compat.js";
@@ -39,15 +39,15 @@ import {
   prepareGitHubPublicationSource,
   type GitHubPublicationSourceCapability,
 } from "./github-publication-source.js";
-import { operatorRecoveryPrincipalSchema } from "./o-id/tunnel-principal-schema.js";
+import { operatorRecoveryPrincipalSchema } from "./aurotrone-id/tunnel-principal-schema.js";
 import {
-  isOIdScheduledPrincipalCurrent,
-  isOIdTunnelPrincipalCurrent,
-  OIdPrincipalChangedError,
-  oIdSubjectRolePolicy,
-  prepareOIdTunnelPrincipal,
+  isAurotroneIdScheduledPrincipalCurrent,
+  isAurotroneIdTunnelPrincipalCurrent,
+  AurotroneIdPrincipalChangedError,
+  aurotroneIdSubjectRolePolicy,
+  prepareAurotroneIdTunnelPrincipal,
   snapshotTunnelPrincipal,
-} from "./o-id/tunnel-principal.js";
+} from "./aurotrone-id/tunnel-principal.js";
 import {
   GatewayOperatorAccessDeniedError,
   resolveGatewayOperatorAccessAuthority,
@@ -112,9 +112,9 @@ export type GitHubPublicationRequesterBasis =
   | {
       transfer: GitHubPublicationRequesterV2;
       origin: GitHubPublicationOrigin;
-      getCommittedRuntimeConfig: () => OConfig;
+      getCommittedRuntimeConfig: () => AurotroneConfig;
     }
-  | { stored: string | null | undefined; getCommittedRuntimeConfig: () => OConfig };
+  | { stored: string | null | undefined; getCommittedRuntimeConfig: () => AurotroneConfig };
 
 export function captureGitHubPublicationActionAuthority(requester: GitHubPublicationRequesterV2) {
   const scopes =
@@ -143,7 +143,7 @@ export function captureGitHubPublicationActionAuthority(requester: GitHubPublica
 }
 
 const admittedRequesters = resolveGlobalSingleton(
-  Symbol.for("o.githubPublicationWorkerRequesters"),
+  Symbol.for("aurotrone.githubPublicationWorkerRequesters"),
   () => new WeakMap<GitHubPublicationRequesterV2, PublicationSession>(),
 );
 
@@ -317,21 +317,21 @@ export async function admitGitHubPublicationRequester(
         }
       }
       const principal =
-        authority?.oIdPrincipal?.kind === "member" ||
-        authority?.oIdPrincipal?.kind === "owner"
-          ? snapshotTunnelPrincipal(authority.oIdPrincipal)
+        authority?.aurotroneIdPrincipal?.kind === "member" ||
+        authority?.aurotroneIdPrincipal?.kind === "owner"
+          ? snapshotTunnelPrincipal(authority.aurotroneIdPrincipal)
           : undefined;
       if (principal && !operatorRecoveryPrincipalSchema.safeParse(principal).success) {
         throw new GitHubPublicationRequesterUnavailableError();
       }
       snapshot = {
         version: 1,
-        authenticationSource: principal?.kind === "member" ? "o-id-member" : "non-member",
+        authenticationSource: principal?.kind === "member" ? "aurotrone-id-member" : "non-member",
         actor: authority
           ? { kind: "operator", profileId: authority.profileId }
           : { kind: "system" },
         scopes: [...(authority?.scopes ?? request.client.connect.scopes ?? [])],
-        ...(principal ? { oIdPrincipal: principal } : {}),
+        ...(principal ? { aurotroneIdPrincipal: principal } : {}),
         grant: grant && Object.freeze(grant),
         ...(participation ? { participation } : {}),
       };
@@ -387,12 +387,12 @@ export async function admitGitHubPublicationRequester(
         decoded.origin?.sessionKey,
         decoded.participation?.ceiling.sessionKey,
       ]);
-      const storedAuthority = decoded.oIdPrincipal?.authority;
-      if (decoded.oIdPrincipal && !(storedAuthority && "v" in storedAuthority)) {
+      const storedAuthority = decoded.aurotroneIdPrincipal?.authority;
+      if (decoded.aurotroneIdPrincipal && !(storedAuthority && "v" in storedAuthority)) {
         try {
-          await prepareOIdTunnelPrincipal(decoded.oIdPrincipal);
+          await prepareAurotroneIdTunnelPrincipal(decoded.aurotroneIdPrincipal);
         } catch (error) {
-          if (error instanceof OIdPrincipalChangedError) {
+          if (error instanceof AurotroneIdPrincipalChangedError) {
             throw new GitHubPublicationRequesterUnavailableError();
           }
           throw new GitHubPublicationRecoveryPendingError(
@@ -432,19 +432,19 @@ export async function admitGitHubPublicationRequester(
       }
       if (
         !snapshot.authenticationSource &&
-        !snapshot.oIdPrincipal &&
-        current.profile.hasOIdIdentity
+        !snapshot.aurotroneIdPrincipal &&
+        current.profile.hasAurotroneIdIdentity
       ) {
         throw new GitHubPublicationRequesterUnavailableError();
       }
     }
     const transfer = "transfer" in basis;
-    const principal = snapshot.oIdPrincipal;
+    const principal = snapshot.aurotroneIdPrincipal;
     if (!transfer && principal) {
       const admitted =
         "stored" in basis
-          ? isOIdScheduledPrincipalCurrent(principal)
-          : isOIdTunnelPrincipalCurrent(principal);
+          ? isAurotroneIdScheduledPrincipalCurrent(principal)
+          : isAurotroneIdTunnelPrincipalCurrent(principal);
       if (admitted === null) {
         throw new GitHubPublicationRecoveryPendingError(
           "GitHub publication owner authority is unavailable; retry recovery after Aurotrone ID starts.",
@@ -454,7 +454,7 @@ export async function admitGitHubPublicationRequester(
         throw new GitHubPublicationRequesterUnavailableError();
       }
     }
-    const role = oIdSubjectRolePolicy(principal, () =>
+    const role = aurotroneIdSubjectRolePolicy(principal, () =>
       current
         ? resolveOperatorRolePolicyForAssignment(
             current.profile.profileId,
@@ -481,7 +481,7 @@ export async function admitGitHubPublicationRequester(
       try {
         resolveGatewayOperatorAccessAuthority(current.profile.profileId, config, {
           requireLivePolicySet: true,
-          oIdPrincipal: principal,
+          aurotroneIdPrincipal: principal,
           grant: snapshot.grant,
         })?.assertCurrent();
       } catch (error) {
@@ -503,7 +503,7 @@ export async function admitGitHubPublicationRequester(
     }
     const client = createSyntheticPluginRuntimeClient({
       operatorRoleActor: actor,
-      oIdPrincipal: principal,
+      aurotroneIdPrincipal: principal,
       scopes: [...scopes],
     });
     if (participation && !transfer) {

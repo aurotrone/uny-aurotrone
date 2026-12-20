@@ -230,7 +230,7 @@ it.each(["failed", "revoked", "run-closed", "aborted"])(
 );
 
 it("runs a remote turn with a note when an attachment is already over the staging limit", async () => {
-  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-backend-remote-limit-"));
+  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-backend-remote-limit-"));
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   onTestFinished(async () => {
     vi.unstubAllEnvs();

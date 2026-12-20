@@ -61,7 +61,7 @@ describe("splitMediaFromOutput", () => {
   it.each(["**", "*", "__", "_", "`", "``"])(
     "attaches a whole MEDIA line wrapped in %s, preserving its caption and footer",
     (marker) => {
-      const clipPath = "deliveries/dear_o/my__clip.mp4";
+      const clipPath = "deliveries/dear_aurotrone/my__clip.mp4";
       const input = `Video\r\n  ${marker}MEDIA:${clipPath}${marker}  \r\nLearned`;
       expectParsedMediaOutputCase(input, { text: "Video\r\nLearned", mediaUrls: [clipPath] });
     },
@@ -1289,8 +1289,8 @@ describe("explicit Markdown file attachments", () => {
 
   it("lifts a standalone linked HTML page so the attachment policy decides", () => {
     expect(
-      splitMediaFromOutput("Report:\n[report](file:///tmp/o/report.html#summary)").mediaUrls,
-    ).toEqual(["file:///tmp/o/report.html#summary"]);
+      splitMediaFromOutput("Report:\n[report](file:///tmp/aurotrone/report.html#summary)").mediaUrls,
+    ).toEqual(["file:///tmp/aurotrone/report.html#summary"]);
   });
 
   it.each([

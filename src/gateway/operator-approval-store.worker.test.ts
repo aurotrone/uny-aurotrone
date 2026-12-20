@@ -8,14 +8,14 @@ import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import * as readOwner from "../state/o-state-db-readonly.js";
+import * as readOwner from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { deviceDecision } from "./operator-approval-resolution.test-support.js";
 import * as store from "./operator-approval-store.js";
@@ -33,7 +33,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -108,7 +108,7 @@ it("preserves serialized records, first-answer wins, consumption and history thr
     await store.listTerminalOperatorApprovals({ nowMs: 5000, databaseOptions }),
     native.listTerminalOperatorApprovalsInDatabase(
       { nowMs: 5000 },
-      openOStateDatabase(originalOptions).db,
+      openAurotroneStateDatabase(originalOptions).db,
     ),
   );
 });
@@ -116,7 +116,7 @@ it("preserves serialized records, first-answer wins, consumption and history thr
 it("keeps Allow Once executable during approval bookkeeping", async () => {
   const databaseOptions = options();
   vi.stubEnv("AUROTRONE_STATE_DIR", databaseOptions.env.AUROTRONE_STATE_DIR);
-  const context = captureOStateWorkerContext(databaseOptions);
+  const context = captureAurotroneStateWorkerContext(databaseOptions);
   const policy = await updateExecApprovals(
     { update: { kind: "replace", file: { version: 1, defaults: { security: "allowlist" } } } },
     context,
@@ -186,10 +186,10 @@ it("publishes exact native postimages only after the outer commit and retention 
     }
   });
   try {
-    runOStateWriteTransaction(() => {
+    runAurotroneStateWriteTransaction(() => {
       native.insertOperatorApprovalInDatabase({ approval: approval("first"), databaseOptions });
       expect(() =>
-        runOStateWriteTransaction(() => {
+        runAurotroneStateWriteTransaction(() => {
           nativeTransitions.forceDenyOperatorApprovalInDatabase({
             id: "first",
             status: "cancelled",
@@ -210,7 +210,7 @@ it("publishes exact native postimages only after the outer commit and retention 
     ]);
     native.getOperatorApprovalDetailedInDatabase({ id: "first", nowMs: 10_000, databaseOptions });
     expect(facts.get("first")?.status).toBe("expired");
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       (database) =>
         nativeTransitions.recoverOperatorApprovalsInDatabase({
           runtimeEpoch: "next-runtime",
@@ -221,7 +221,7 @@ it("publishes exact native postimages only after the outer commit and retention 
     );
     expect(facts.get("second")?.status).toBe("cancelled");
     expect(
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         (database) =>
           nativeTransitions.recoverOperatorApprovalsInDatabase({
             runtimeEpoch: "next-runtime",
@@ -277,7 +277,7 @@ it("runs startup recovery, lookup, expiry and history without host SQLite calls 
         { id: "old-runtime", status: "cancelled" },
       ],
     });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     counters.expectIdle();
   } finally {
     counters.restore();
@@ -343,7 +343,7 @@ it.each(["worker", "native-compatibility"] as const)(
           { id: "off-thread", status: "allowed" },
         ],
       });
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       counters.expectIdle();
     } finally {
       counters.restore();
@@ -510,9 +510,9 @@ it("commits verdicts during a terminal history read and rejects revoked read aut
   const release = createDeferredCore();
   const unblock = () => release.resolve();
   signal.addEventListener("abort", unblock, { once: true });
-  const executeRead = readOwner.executeExistingOStateRead;
+  const executeRead = readOwner.executeExistingAurotroneStateRead;
   const observed = vi
-    .spyOn(readOwner, "executeExistingOStateRead")
+    .spyOn(readOwner, "executeExistingAurotroneStateRead")
     .mockImplementationOnce(async (...args) => {
       const result = await executeRead(...args);
       expect(result).toMatchObject({ history: { records: [{ id: "earlier", status: "denied" }] } });
@@ -559,8 +559,8 @@ it("commits verdicts during a terminal history read and rejects revoked read aut
 
 it("leaves the writer free while the host decides approval admission", async () => {
   const databaseOptions = options();
-  openOStateDatabase(databaseOptions);
-  using contention = probe.writerLock(resolveOStateSqlitePath(databaseOptions.env));
+  openAurotroneStateDatabase(databaseOptions);
+  using contention = probe.writerLock(resolveAurotroneStateSqlitePath(databaseOptions.env));
   probe.admission(workerAdmission, (request, grant, admit) => {
     contention.observe(request.stage);
     admit(request, grant);

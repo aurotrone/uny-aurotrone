@@ -43,13 +43,13 @@ const persistedVideo = (media = [videoFact({ path: "/workspace/clip.mp4" })]) =>
   role: "user" as const,
   content: "inspect",
   timestamp: 1,
-  __o: { media },
+  __aurotrone: { media },
 });
 const imagePair = (label: string, timestamp: number, media?: MediaFact[]) => ({
   role: "user" as const,
   content: [text(label), PNG, { ...PNG }],
   timestamp,
-  __o: {
+  __aurotrone: {
     ...(media ? { media } : {}),
     mediaImageBlockFactIndexes: [0, 2],
     mediaImageLayout: {
@@ -77,7 +77,7 @@ const sandboxMaterializer =
 
 describe("direct provider context handoff", () => {
   it("keeps canonical omissions while materializing persisted and current facts in order", async () => {
-    const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-provider-video-"));
+    const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-provider-video-"));
     const env = captureEnv(["AUROTRONE_STATE_DIR"]);
     try {
       setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
@@ -105,7 +105,7 @@ describe("direct provider context handoff", () => {
           role: "user" as const,
           content: [text("steer"), { ...PNG }],
           timestamp: 3,
-          __o: { mediaImageBlockFactIndexes: [1] },
+          __aurotrone: { mediaImageBlockFactIndexes: [1] },
         },
         [managedVideo("steer"), imageFact],
       );
@@ -156,7 +156,7 @@ describe("direct provider context handoff", () => {
         [text("steer"), VIDEO, { ...PNG }],
       ]);
       for (const message of resolved?.messages.slice(2) ?? []) {
-        expect(message).not.toHaveProperty("__o");
+        expect(message).not.toHaveProperty("__aurotrone");
         expect(Object.getOwnPropertySymbols(message)).toEqual([]);
       }
       expect(JSON.stringify(resolved)).not.toContain(stateDir);
@@ -204,7 +204,7 @@ describe("direct provider context handoff", () => {
         audioCaption: "display only",
       },
     ];
-    const first = { role: "user" as const, content: "", timestamp: 1, __o: { media } };
+    const first = { role: "user" as const, content: "", timestamp: 1, __aurotrone: { media } };
     const messages = [
       first,
       { ...first, content: "typed" },
@@ -257,7 +257,7 @@ describe("direct provider context handoff", () => {
         role: "user" as const,
         timestamp: 1,
         content: "",
-        __o: { media },
+        __aurotrone: { media },
       });
       const remaining = MAX_AUDIO_BYTES - wav.length;
       const history = shared
@@ -306,7 +306,7 @@ describe("direct provider context handoff", () => {
       role: "user" as const,
       timestamp: 1,
       content: literal,
-      __o: {
+      __aurotrone: {
         media: [
           { nativeAudio: true as const, contentType: "audio/wav", path: "/workspace/voice.wav" },
         ],

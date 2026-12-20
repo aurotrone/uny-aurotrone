@@ -16,7 +16,7 @@ import { resolveChannelThreadAddressing } from "../../channels/thread-addressing
 import type { InternalChannelThreadingToolContext } from "../../channels/threading-tool-context-internal.js";
 import { appendAssistantMessageToSessionTranscript } from "../../config/sessions.js";
 import { getOwnedSessionTranscriptWriterFence } from "../../config/sessions/transcript-write-context.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { OutboundMediaAccess } from "../../media/load-options.js";
 import { normalizeAccountId } from "../../routing/session-key.js";
 import { readAssistantDisplayContent } from "../../shared/assistant-display-content.js";
@@ -35,7 +35,7 @@ type SourceReplyTranscriptMirrorParams = {
   action: string;
   channel: string;
   actionParams: Record<string, unknown>;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   currentAccountId?: string | null;
   sessionKey?: string;

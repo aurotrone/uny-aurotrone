@@ -59,22 +59,22 @@ const replaced = values["hydration-owners-dir"]
   : [];
 const [
   { prepareSessionTranscriptHydration },
-  { resolveOAgentSqlitePath },
+  { resolveAurotroneAgentSqlitePath },
   agentDb,
   stateDb,
   lifecycle,
 ] = await Promise.all([
   import("../../src/config/sessions/session-transcript-hydration.js"),
-  import("../../src/state/o-agent-db.paths.js"),
-  import("../../src/state/o-agent-db.js"),
-  import("../../src/state/o-state-db.js"),
+  import("../../src/state/aurotrone-agent-db.paths.js"),
+  import("../../src/state/aurotrone-agent-db.js"),
+  import("../../src/state/aurotrone-state-db.js"),
   import("../../src/shared/global-singleton.js"),
 ]);
 assert(
   replaced.every((loaded) => loaded()),
   "Baseline hydration owners were not loaded",
 );
-const storePath = resolveOAgentSqlitePath({ agentId: "main", env });
+const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env });
 const limits = values.compaction
   ? { compaction: true as const }
   : { maxBytes: integer(values["max-mib"], "--max-mib") * 1024 ** 2, maxEvents: 10_000 };
@@ -164,7 +164,7 @@ try {
   );
 } finally {
   Object.freeze = freeze;
-  await agentDb.closeOAgentDatabasesAsync();
-  await stateDb.closeOStateDatabaseAsync();
+  await agentDb.closeAurotroneAgentDatabasesAsync();
+  await stateDb.closeAurotroneStateDatabaseAsync();
   await lifecycle.drainGlobalSingletonLifecycleState();
 }

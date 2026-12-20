@@ -13,10 +13,10 @@ import * as brokerReply from "../infra/sqlite-worker-broker-reply.js";
 import { SqliteWorkerError } from "../infra/sqlite-worker-contract.js";
 import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
-import { StateDatabaseReadAdmissionInvalidatedError as ReadRevoked } from "../state/o-state-db-async-lifecycle.js";
-import * as stateRead from "../state/o-state-db-readonly.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
+import { StateDatabaseReadAdmissionInvalidatedError as ReadRevoked } from "../state/aurotrone-state-db-async-lifecycle.js";
+import * as stateRead from "../state/aurotrone-state-db-readonly.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { resolveOutboundMediaMaxBytes } from "./configured-max-bytes.js";
@@ -77,7 +77,7 @@ describe("generated HTML provenance worker boundary", () => {
 
   beforeEach(() => {
     stateDir = tempDirs.make("html-provenance-state-");
-    workspace = tempDirs.make("html-provenance-workspace-", resolvePreferredOTmpDir());
+    workspace = tempDirs.make("html-provenance-workspace-", resolvePreferredAurotroneTmpDir());
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   });
 
@@ -139,7 +139,7 @@ describe("generated HTML provenance worker boundary", () => {
     const staged = await stageHtml();
     const refusal = new ReadRevoked("Reader authority revoked");
     const read = vi
-      .spyOn(stateRead, "executeExistingOStateRead")
+      .spyOn(stateRead, "executeExistingAurotroneStateRead")
       .mockRejectedValueOnce(refusal);
     await expect(readHtml(staged)).rejects.toBeInstanceOf(HostReadMediaTypeError);
     expect(read).toHaveBeenCalledTimes(1);
@@ -215,7 +215,7 @@ describe("generated HTML provenance worker boundary", () => {
       const staged = await stageHtml(operation);
       const failure = new SqliteWorkerError("Native outcome is unknown", "outcome-unknown");
       const run = vi
-        .spyOn(stateWorker, "runOStateWorkerOperation")
+        .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
         .mockRejectedValueOnce(failure);
       const writing = writeMarker(operation, staged);
       await expect(writing).rejects.toBe(failure);
@@ -282,7 +282,7 @@ describe("generated HTML provenance worker boundary", () => {
         await fs.writeFile(staged, html);
         await expect(readHtml(staged)).rejects.toBeInstanceOf(HostReadMediaTypeError);
         await expect(
-          fs.stat(path.join(otherStateDir, "state", "o.sqlite")),
+          fs.stat(path.join(otherStateDir, "state", "aurotrone.sqlite")),
         ).rejects.toMatchObject({ code: "ENOENT" });
       }
     },

@@ -214,7 +214,7 @@ describe("AppSidebar delegated activity", () => {
 
     parent.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
     await sidebar.updateComplete;
-    const menu = sidebar.querySelector<TestSessionMenu>("o-session-menu")!;
+    const menu = sidebar.querySelector<TestSessionMenu>("aurotrone-session-menu")!;
     await menu.updateComplete;
     const toggle = menu.querySelector<HTMLButtonElement>('[data-shortcut="u"]')!;
     expect(toggle.textContent).toContain("Mark as read");
@@ -275,7 +275,7 @@ describe("AppSidebar delegated activity", () => {
     );
     expect(mounted.sidebar.querySelector(`[data-session-key="${parentKey}"]`)).not.toBeNull();
     expect(mounted.sidebar.querySelector(`[data-session-key="${runKey}"]`)).toBeNull();
-    expect(mounted.sidebar.querySelector("o-session-menu")).toBeNull();
+    expect(mounted.sidebar.querySelector("aurotrone-session-menu")).toBeNull();
   });
 
   it("rings a queued parent and its idle child while a grandchild works", async () => {

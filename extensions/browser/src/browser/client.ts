@@ -1,5 +1,5 @@
-import { clampPositiveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { asNullableRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { clampPositiveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveBrowserNavigationTimeoutMs } from "./act-policy.js";
 import { resolveBrowserOperationRequestTimeoutMs } from "./client-actions.js";
 import {

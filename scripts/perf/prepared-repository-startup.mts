@@ -58,7 +58,7 @@ const { withSessionRepositoryPublicationCheckpoint } =
   await import("../../src/gateway/worker-environments/session-repository-checkpoints.js");
 const { getSessionRepositoryWorkspaceStore } =
   await import("../../src/state/session-repository-workspaces.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
 const { captureWorkspaceManifest } =
   await import("../../src/gateway/worker-environments/workspace-manifest-worker.js");
 const { serializeWorkerWorkspaceManifest } =
@@ -597,7 +597,7 @@ try {
     }
   }
 } finally {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   trace.close();
 }
 console.log(

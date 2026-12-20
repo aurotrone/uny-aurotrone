@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { BundledChannelLegacyStateMigrationDetector } from "o/plugin-sdk/channel-entry-contract";
+import type { BundledChannelLegacyStateMigrationDetector } from "aurotrone/plugin-sdk/channel-entry-contract";
 import {
   DISCORD_COMMAND_DEPLOY_HASH_MAX_ENTRIES,
   DISCORD_COMMAND_DEPLOY_HASH_NAMESPACE,

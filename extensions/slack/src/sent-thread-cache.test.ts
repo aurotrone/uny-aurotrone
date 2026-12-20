@@ -1,12 +1,12 @@
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import type { OpenKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setSlackRuntime } from "./runtime.js";
 import {
@@ -210,7 +210,7 @@ describe("slack sent-thread-cache", () => {
   });
 
   it("preserves hydrated legacy expiration while new participation survives restart", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "slack-thread-participation", layout: "state-only", applyEnv: false },
       async (state) => {
         resetPluginStateStoreForTests();

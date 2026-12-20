@@ -19,7 +19,7 @@ import { getPluginRegistryVersion } from "../../plugins/runtime-state.js";
 import { getPluginRegistryForContext } from "../../plugins/runtime/gateway-request-scope.js";
 import { withSessionActionModelScope } from "../../plugins/runtime/session-action-model-scope.js";
 import { validateJsonSchemaValue, type JsonSchemaValue } from "../../plugins/schema-validator.js";
-import { isOIdEnabled } from "../../shared/o-id-policy.js";
+import { isAurotroneIdEnabled } from "../../shared/aurotrone-id-policy.js";
 import { hasMultipleResidentSessionSharingIdentities } from "../../state/user-profile-list.js";
 import {
   listControlUiPluginDescriptors,
@@ -62,9 +62,9 @@ export const pluginHostHookHandlers: GatewayRequestHandlers = {
         ok: true,
         generation: getPluginRegistryVersion(getPluginRegistryForContext()),
         descriptors: listControlUiPluginDescriptors(scopes),
-        methods: isOIdEnabled(gateway?.oId)
+        methods: isAurotroneIdEnabled(gateway?.aurotroneId)
           ? advertised
-          : advertised.filter((method) => !method.startsWith("oId.")),
+          : advertised.filter((method) => !method.startsWith("aurotroneId.")),
         controlUiTabs: listControlUiPluginTabs(scopes, {
           requireGatewayAuthGrant: gateway?.auth?.mode !== "none",
         }),

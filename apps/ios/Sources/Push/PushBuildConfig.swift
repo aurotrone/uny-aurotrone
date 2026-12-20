@@ -45,10 +45,10 @@ struct PushBuildConfig {
     let proofPolicy: PushProofPolicy
 
     static let current = PushBuildConfig()
-    static let AurotroneHostedRelayHost = "ios-push-relay.o.ai"
-    static let AurotroneSandboxRelayHost = "ios-push-relay-sandbox.o.ai"
+    static let openAuroHostedRelayHost = "ios-push-relay.aurotrone.ai"
+    static let openAuroSandboxRelayHost = "ios-push-relay-sandbox.aurotrone.ai"
 
-    var usesOHostedRelay: Bool {
+    var usesAurotroneHostedRelay: Bool {
         guard self.transport == .relay, self.distribution == .official else { return false }
         guard let relayBaseURL = self.relayBaseURL,
               let components = URLComponents(url: relayBaseURL, resolvingAgainstBaseURL: false)
@@ -56,7 +56,7 @@ struct PushBuildConfig {
             return false
         }
         return components.scheme?.lowercased() == "https"
-            && [Self.AurotroneHostedRelayHost, Self.AurotroneSandboxRelayHost]
+            && [Self.openAuroHostedRelayHost, Self.openAuroSandboxRelayHost]
             .contains(components.host?.lowercased() ?? "")
             && components.user == nil
             && components.password == nil
@@ -71,12 +71,12 @@ struct PushBuildConfig {
     }
 
     private init(readValue: (String) -> Any?) {
-        let rawMode = (readValue("OPushMode") as? String)?
+        let rawMode = (readValue("AurotronePushMode") as? String)?
             .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         self.mode = PushBuildMode(rawValue: rawMode) ?? PushBuildMode(rawValue: rawMode.lowercased()) ?? .localSandbox
         let relayBaseURLOverride = Self.readURL(
             readValue: readValue,
-            key: "OPushRelayBaseURL")
+            key: "AurotronePushRelayBaseURL")
         switch self.mode {
         case .localSandbox, .localProduction:
             self.transport = .direct
@@ -85,12 +85,12 @@ struct PushBuildConfig {
         case .appStore:
             self.transport = .relay
             self.distribution = .official
-            self.relayBaseURL = URL(string: "https://\(Self.AurotroneHostedRelayHost)")!
+            self.relayBaseURL = URL(string: "https://\(Self.openAuroHostedRelayHost)")!
         case .deviceSandbox, .simulatorSandbox:
             self.transport = .relay
             self.distribution = .official
             self.relayBaseURL = relayBaseURLOverride
-                ?? URL(string: "https://\(Self.AurotroneSandboxRelayHost)")!
+                ?? URL(string: "https://\(Self.openAuroSandboxRelayHost)")!
         }
         switch self.mode {
         case .localProduction, .appStore:

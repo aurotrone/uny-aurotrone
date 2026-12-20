@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse, Server as HttpServer } from "node:http";
 import type { TlsOptions } from "node:tls";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { AuthRateLimiter } from "./auth-rate-limit.js";
 import type { ResolvedGatewayAuth } from "./auth.js";
 import type { PreparedReadinessChecker } from "./health/types.js";
@@ -46,7 +46,7 @@ export type GatewayHttpServerOptions = {
   handleNodeWorkspaceTransferRequest?: NodeWorkspaceTransferHttpCallback;
   getReadiness?: PreparedReadinessChecker;
   getStartup?: StartupChecker;
-  getRuntimeConfig?: () => OConfig;
+  getRuntimeConfig?: () => AurotroneConfig;
   getGatewayRequestContext?: () => GatewayRequestContext | undefined;
   httpRequestLifetime?: GatewayHttpRequestLifetime;
   waitForRequestRuntime?: () => Promise<void>;

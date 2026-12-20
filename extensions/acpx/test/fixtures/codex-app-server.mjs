@@ -72,7 +72,7 @@ async function handle(method, params) {
     trace(method, params);
   }
   if (method === "initialize") {
-    return { userAgent: "o-acpx-process-fixture", codexHome: process.cwd() };
+    return { userAgent: "aurotrone-acpx-process-fixture", codexHome: process.cwd() };
   }
   if (method === "account/read") {
     return { requiresOpenaiAuth: false, account: null };

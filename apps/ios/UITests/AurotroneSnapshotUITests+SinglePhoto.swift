@@ -1,6 +1,6 @@
 import XCTest
 
-extension OSnapshotUITests {
+extension AurotroneSnapshotUITests {
     func testLoadedPhotosWithoutDimensionsFollowTheirOwnBounds() throws {
         let target = ScreenshotTarget(initialTab: "chat", initialDestination: "chat", name: "single-photo")
         var failures: [String] = []
@@ -10,7 +10,7 @@ extension OSnapshotUITests {
                 self.launchApp(
                     for: target,
                     appearance: theme,
-                    additionalArguments: ["--o-single-photo-fixture", aspect])
+                    additionalArguments: ["--aurotrone-single-photo-fixture", aspect])
                 let app = try XCTUnwrap(self.app)
                 let sent = app.buttons["Your print"]
                 let reply = app.buttons["Returned print"]

@@ -19,7 +19,7 @@ import type { SkillsConfig } from "./types.skills.js";
 import type { ToolsConfig } from "./types.tools.js";
 import type { TtsConfig } from "./types.tts.js";
 import type { ProxyConfig } from "./zod-schema.proxy.js";
-import type { OSchemaShape } from "./zod-schema.root-shape.js";
+import type { AurotroneSchemaShape } from "./zod-schema.root-shape.js";
 import type { SecuritySchema } from "./zod-schema.root-support.js";
 
 export type SecurityConfig = NonNullable<z.input<typeof SecuritySchema>>;
@@ -27,10 +27,10 @@ export type SecurityAuditSuppression = NonNullable<
   NonNullable<SecurityConfig["audit"]>["suppressions"]
 >[number];
 
-export type SurfaceConfigEntry = NonNullable<z.input<typeof OSchemaShape.surfaces>>[string];
+export type SurfaceConfigEntry = NonNullable<z.input<typeof AurotroneSchemaShape.surfaces>>[string];
 
 type SchemaConfig = {
-  [K in keyof typeof OSchemaShape]?: NonNullable<z.input<(typeof OSchemaShape)[K]>>;
+  [K in keyof typeof AurotroneSchemaShape]?: NonNullable<z.input<(typeof AurotroneSchemaShape)[K]>>;
 };
 
 type ConfigAuthoringOverrides = {
@@ -71,17 +71,17 @@ type ConfigAuthoringOverrides = {
   proxy?: ProxyConfig;
 };
 
-export type OConfig = Omit<SchemaConfig, keyof ConfigAuthoringOverrides> &
+export type AurotroneConfig = Omit<SchemaConfig, keyof ConfigAuthoringOverrides> &
   ConfigAuthoringOverrides;
 
-export type OConfigInput = Omit<OConfig, "models"> & {
+export type AurotroneConfigInput = Omit<AurotroneConfig, "models"> & {
   models?: ModelsConfigInput;
 };
 
-declare const AurotroneConfigStateBrand: unique symbol;
+declare const openAuroConfigStateBrand: unique symbol;
 
-type BrandedConfigState<TState extends string> = OConfig & {
-  readonly [AurotroneConfigStateBrand]?: TState;
+type BrandedConfigState<TState extends string> = AurotroneConfig & {
+  readonly [openAuroConfigStateBrand]?: TState;
 };
 
 export type ResolvedSourceConfig = BrandedConfigState<"resolved-source">;
@@ -113,7 +113,7 @@ export type ConfigFileSnapshot = {
   exists: boolean;
   raw: string | null;
   parsed: unknown;
-  authoredConfig?: OConfig;
+  authoredConfig?: AurotroneConfig;
   sourceConfigBeforeMigrations?: ResolvedSourceConfig;
   sourceConfig: ResolvedSourceConfig;
   resolved: ResolvedSourceConfig;

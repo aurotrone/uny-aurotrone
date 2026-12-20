@@ -95,7 +95,7 @@ describe("finalizeEmbeddedAttempt trajectory capture", () => {
 
   it("records canonical message snapshots without reprojecting them", () => {
     const media = [{ path: "/media/canonical.png", contentType: "image/png" }];
-    const message = castAgentMessage({ role: "user", content: "inspect", __o: { media } });
+    const message = castAgentMessage({ role: "user", content: "inspect", __aurotrone: { media } });
     const expected = structuredClone(message);
     const events = captureTrajectory({ messagesSnapshot: [message] });
     expect(events["model.completed"]?.messagesSnapshot).toEqual([expected]);

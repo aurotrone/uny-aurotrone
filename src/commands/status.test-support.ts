@@ -17,7 +17,7 @@ import type { MemoryStatusSnapshot } from "./status.scan.shared.js";
 type StatusCommandOverviewRowsParams = Parameters<typeof buildStatusCommandOverviewRows>[0];
 type StatusCommandReportDataParams = Parameters<typeof buildStatusCommandReportLines>[0];
 
-const STATUS_TEST_STATE_DIR = path.join(os.tmpdir(), `o-status-test-${process.pid}-absent`);
+const STATUS_TEST_STATE_DIR = path.join(os.tmpdir(), `aurotrone-status-test-${process.pid}-absent`);
 
 const baseStatusCfg = {
   update: { channel: "stable" },
@@ -62,7 +62,7 @@ const installedService = <T extends object>(label: string, extra: T) => ({
 
 export const baseStatusServices = {
   gatewayService: installedService("LaunchAgent", {
-    managedByO: true,
+    managedByAurotrone: true,
     runtimeShort: "running",
   }),
   nodeService: installedService("node", { runtime: { status: "running", pid: 42 } }),

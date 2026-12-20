@@ -52,8 +52,8 @@ const executing = (ref = "main") => ({
 const parentRun = (overrides = {}) => ({
   id: Number(PARENT_RUN_ID),
   run_attempt: Number(PARENT_RUN_ATTEMPT),
-  repository: { full_name: "o/o" },
-  path: ".github/workflows/o-release-publish.yml@refs/heads/main",
+  repository: { full_name: "aurotrone/aurotrone" },
+  path: ".github/workflows/aurotrone-release-publish.yml@refs/heads/main",
   event: "workflow_dispatch",
   head_branch: "main",
   head_sha: SHA,
@@ -66,7 +66,7 @@ const parentBinding = {
   releasePublishRef: "main",
   releasePublishRunAttempt: PARENT_RUN_ATTEMPT,
   releasePublishRunId: PARENT_RUN_ID,
-  repository: "o/o",
+  repository: "aurotrone/aurotrone",
 };
 const parentIdentity = () => ({
   ...parentBinding,
@@ -77,7 +77,7 @@ function protectedIdentity(
   overrides: Partial<Parameters<typeof verifyReleaseToolingIdentity>[0]> = {},
 ) {
   return {
-    repository: "o/o",
+    repository: "aurotrone/aurotrone",
     workflowFullRef: FULL_REF,
     workflowRef: REF,
     workflowSha: SHA,
@@ -155,7 +155,7 @@ describe("release tooling identity", () => {
           "qualification-admission-json": "{}",
           "qualification-inputs-json": "{}",
           "candidate-sha": SHA,
-          repository: "o/o",
+          repository: "aurotrone/aurotrone",
           "workflow-contract": "2",
           "workflow-ref": releaseCiRef,
           "workflow-full-ref": `refs/heads/${releaseCiRef}`,
@@ -234,7 +234,7 @@ exit 1
           join(process.cwd(), "scripts/release-tooling-identity.mjs"),
           "verify",
           "--repository",
-          "o/o",
+          "aurotrone/aurotrone",
           "--workflow-ref",
           "release/2026.10.4",
           "--workflow-full-ref",
@@ -248,7 +248,7 @@ exit 1
 
       expect(readFileSync(requests, "utf8").trim().split("\n")).toEqual([
         "api",
-        "repos/o/o/git/ref/heads/release/2026.10.4",
+        "repos/aurotrone/aurotrone/git/ref/heads/release/2026.10.4",
         "--method",
         "GET",
       ]);
@@ -310,7 +310,7 @@ exit 1
     ).toMatchObject({ route: "protected-tag", sha: SHA });
     expect(runGh.mock.calls.map(([args]) => args)).toContainEqual([
       "api",
-      `repos/o/o/actions/runs/${PARENT_RUN_ID}`,
+      `repos/aurotrone/aurotrone/actions/runs/${PARENT_RUN_ID}`,
       "--method",
       "GET",
     ]);
@@ -356,14 +356,14 @@ exit 1
           ...protectedIdentity(),
           runId: RUN_ID,
           runAttempt: "1",
-          workflowPath: ".github/workflows/o-release-publish.yml",
+          workflowPath: ".github/workflows/aurotrone-release-publish.yml",
           workflowEvent: "workflow_dispatch",
           runStatePolicy,
           runGh: jsonReader(
             parentRun({
               id: Number(RUN_ID),
               run_attempt: 1,
-              path: `.github/workflows/o-release-publish.yml@${FULL_REF}`,
+              path: `.github/workflows/aurotrone-release-publish.yml@${FULL_REF}`,
               head_branch: REF,
               status,
               conclusion,
@@ -407,8 +407,8 @@ exit 1
 
 describe("historical npm preflight tooling", () => {
   const producer = {
-    repository: "o/o",
-    workflowRef: `o/o/.github/workflows/o-npm-release.yml@${FULL_REF}`,
+    repository: "aurotrone/aurotrone",
+    workflowRef: `aurotrone/aurotrone/.github/workflows/aurotrone-npm-release.yml@${FULL_REF}`,
     workflowSha: SHA,
     runId: RUN_ID,
     runAttempt: "1",
@@ -451,7 +451,7 @@ describe("historical npm preflight tooling", () => {
       ...overrides,
     };
     const runGh = (args: string[]) => {
-      const route = args[1]?.replace("repos/o/o/", "");
+      const route = args[1]?.replace("repos/aurotrone/aurotrone/", "");
       if (!route || !(route in responses)) {
         throw new Error("unavailable provenance");
       }
@@ -532,36 +532,36 @@ function qualificationFixture({
     qualificationAdmission: { artifactId: "100" },
   };
   const producer = {
-    repository: "o/o",
-    workflowRef: `o/o/${workflowPath}@${fullRef}`,
+    repository: "aurotrone/aurotrone",
+    workflowRef: `aurotrone/aurotrone/${workflowPath}@${fullRef}`,
     workflowSha: SHA,
     runId: RUN_ID,
     runAttempt: producerRunAttempt,
     jobId: "999",
     jobName: "Qualify release npm artifacts / Qualify prepared npm package",
-    producerWorkflowPath: ".github/workflows/o-npm-preflight.yml",
+    producerWorkflowPath: ".github/workflows/aurotrone-npm-preflight.yml",
   };
   const manifest = {
     version: 3,
     releaseSha: sourceSha,
-    tarballName: "o.tgz",
+    tarballName: "aurotrone.tgz",
     tarballSha256: "c".repeat(64),
     producer,
     preparedBundle: {
-      schema: "o.prepared-npm-bundle/v1",
+      schema: "aurotrone.prepared-npm-bundle/v1",
       source: { sha: sourceSha },
       package: { sha256: "c".repeat(64) },
       producer: { repository: producer.repository, workflowSha: SHA },
     },
   };
   const qualified = {
-    schema: "o.qualified-npm-preflight/v1",
+    schema: "aurotrone.qualified-npm-preflight/v1",
     source: { sha: sourceSha },
     producer,
     manifestSha256: "d".repeat(64),
     artifact: {
       id: "555",
-      name: `o-npm-preflight-${OTHER_SHA}`,
+      name: `aurotrone-npm-preflight-${OTHER_SHA}`,
       digest: "e".repeat(64),
       runId: RUN_ID,
       runAttempt: producerRunAttempt,
@@ -687,7 +687,7 @@ describe("npm qualification", () => {
       artifact: { id: 555 },
     });
     expect(runGh.mock.calls.map(([args]) => args[1])).toContain(
-      `repos/o/o/actions/runs/${RUN_ID}/attempts/1`,
+      `repos/aurotrone/aurotrone/actions/runs/${RUN_ID}/attempts/1`,
     );
     expect(fixture.verify()).toMatchObject({ provenance: "immutable-manifest" });
     expect(() => fixture.verify({}, fixture.reader({ conclusion: "failure" }))).toThrow(
@@ -847,7 +847,7 @@ describe("npm qualification", () => {
         : structuredClone(fullReleaseManifest);
       const descriptor = selected.publicationArtifacts.npmPreflight;
       if (buildOnlyTag) {
-        descriptor.schema = "o.sealed-npm-preflight/v1";
+        descriptor.schema = "aurotrone.sealed-npm-preflight/v1";
       }
       descriptor.artifact.digest = digest(archive);
       descriptor.manifestSha256 =

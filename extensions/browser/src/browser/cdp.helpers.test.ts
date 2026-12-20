@@ -1,9 +1,9 @@
 import { once } from "node:events";
 import type { Socket } from "node:net";
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
-import { SsrFBlockedError, type SsrFPolicy } from "o/plugin-sdk/security-runtime";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
-import type { WebSocket, WebSocketServer } from "o/plugin-sdk/websocket-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import { SsrFBlockedError, type SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
+import type { WebSocket, WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   assertChromeMcpCdpTransportAllowed,
@@ -19,8 +19,8 @@ const mocks = vi.hoisted(() => ({
   bypass: vi.fn<(url: string) => (() => void) | undefined>(() => undefined),
 }));
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/runtime-env")>();
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>();
   return {
     ...actual,
     sleepWithAbort: (...args: Parameters<typeof actual.sleepWithAbort>) => {
@@ -32,12 +32,12 @@ vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => {
 });
 
 // mock-isolation: Keep managed proxy registration outside the socket fixture.
-vi.mock("o/plugin-sdk/ssrf-runtime-internal", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime-internal", () => ({
   registerManagedProxyBrowserCdpBypass: mocks.bypass,
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: (...args: unknown[]) => mocks.fetch(...args),
 }));
 
@@ -68,8 +68,8 @@ const strictRemotePolicy = {
   allowedHostnames: ["1.1.1.1"],
 };
 const { resolvePinnedHostnameWithPolicy } = await vi.importActual<
-  typeof import("o/plugin-sdk/security-runtime")
->("o/plugin-sdk/security-runtime");
+  typeof import("aurotrone/plugin-sdk/security-runtime")
+>("aurotrone/plugin-sdk/security-runtime");
 
 function mockResponse(response: Response) {
   const release = vi.fn(async () => {});
@@ -410,7 +410,7 @@ it("registers a managed-proxy bypass for the exact sanitized fetch URL", async (
   mocks.bypass.mockReturnValueOnce(release);
   mockResponse(new Response());
   const checked = await fetchCdpChecked(
-    "http://o:secret@127.0.0.1:9222/json/version",
+    "http://aurotrone:secret@127.0.0.1:9222/json/version",
     undefined,
     undefined,
     { dangerouslyAllowPrivateNetwork: false, allowedHostnames: ["*.corp.example"] },

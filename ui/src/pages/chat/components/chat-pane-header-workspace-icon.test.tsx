@@ -20,7 +20,7 @@ function mountHeader(patch: Partial<ChatPaneHeaderProps> = {}) {
 }
 
 const iconOptions = (name: string, authReady = true) => ({
-  routeUrl: `/__o__/workspace-icon/agent%3Amain%3A${name}`,
+  routeUrl: `/__aurotrone__/workspace-icon/agent%3Amain%3A${name}`,
   authTokens: authReady ? ["token"] : [],
   authReady,
 });
@@ -41,7 +41,7 @@ describe("chat pane workspace chip icon", () => {
   });
   async function mountChip(workspaceIcon: ChatPaneHeaderProps["workspaceIcon"]) {
     const { container } = mountHeader({ workspaceIcon });
-    const element = container.querySelector("o-workspace-icon");
+    const element = container.querySelector("aurotrone-workspace-icon");
     await element?.updateComplete;
     return { container, element };
   }
@@ -106,7 +106,7 @@ describe("chat pane workspace chip icon", () => {
     await element?.updateComplete;
 
     expect(fetchSpy.mock.calls.map(([url]) => url)).toEqual([options.routeUrl, options.routeUrl]);
-    expect(container.querySelector("o-workspace-icon")).toBe(element);
+    expect(container.querySelector("aurotrone-workspace-icon")).toBe(element);
     expect(iconSource(container)).toBe("blob:recovered-workspace-icon");
   });
 
@@ -116,7 +116,7 @@ describe("chat pane workspace chip icon", () => {
     );
     const workspaceIcon = iconOptions("one");
     const mounted = mountHeader({ workspaceIcon });
-    const element = mounted.container.querySelector("o-workspace-icon");
+    const element = mounted.container.querySelector("aurotrone-workspace-icon");
 
     await vi.advanceTimersByTimeAsync(0);
     expect(fetchSpy).toHaveBeenCalledTimes(1);
@@ -153,7 +153,7 @@ describe("chat pane workspace chip icon", () => {
     const mounted = mountHeader({ workspaceIcon: null });
     const paint = async () => {
       mounted.update({ workspaceIcon: iconProps() });
-      const icon = mounted.container.querySelector("o-workspace-icon");
+      const icon = mounted.container.querySelector("aurotrone-workspace-icon");
       if (!icon) {
         throw new Error("expected a mounted workspace icon");
       }
@@ -176,7 +176,7 @@ describe("chat pane workspace chip icon", () => {
     publishConnection("new-connection");
     await paint();
     expect(fetchSpy).toHaveBeenCalledTimes(5);
-    expect(mounted.container.querySelector("o-workspace-icon")).toBe(element);
+    expect(mounted.container.querySelector("aurotrone-workspace-icon")).toBe(element);
     expect(iconSource(mounted.container)).toBe("blob:new-gateway-connection");
   });
 });

@@ -76,7 +76,7 @@ aurotrone sessions export-trajectory
 ```
 
 Docs: store layout `docs/reference/database-schemas.md`;
-CLI https://docs.aurotrone.eu.cc/cli/sessions.
+CLI https://docs.aurotrone.ai/cli/sessions.
 
 Raw store: CLI unavailable (e.g. remote host over SSH) or event-level detail needed:
 

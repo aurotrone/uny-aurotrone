@@ -12,13 +12,13 @@ import { createStorageMock } from "../test-helpers/storage.ts";
 import { LINK_READER_PANEL_TOGGLE_EVENT } from "./panel-toggle-contract.ts";
 import "./link-reader-panel.tsx";
 
-export type Panel = HTMLElementTagNameMap["o-link-reader-panel"];
+export type Panel = HTMLElementTagNameMap["aurotrone-link-reader-panel"];
 export type DetailRequest<T = ControlUiLinkReaderDocument> = (
   method: string,
   params?: unknown,
   options?: { signal?: AbortSignal },
 ) => Promise<T>;
-export const storageKey = "o.link-reader.panel.v1";
+export const storageKey = "aurotrone.link-reader.panel.v1";
 export const itemUrl = (number: number) => "https://forge.example/items/" + number;
 export const reader: ControlUiLinkReaderDescriptor = {
   pluginId: "forge",
@@ -60,7 +60,7 @@ export async function mount(
     Pick<Panel, "embedded" | "presented" | "sessionKey" | "tabsInHeader" | "onClose" | "mobile">
   > = {},
 ) {
-  const panel = document.createElement("o-link-reader-panel");
+  const panel = document.createElement("aurotrone-link-reader-panel");
   panel.client = { request } as unknown as GatewayBrowserClient;
   panel.available = true;
   panel.readers = [reader];

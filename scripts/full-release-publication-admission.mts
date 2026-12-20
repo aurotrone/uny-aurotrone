@@ -198,18 +198,18 @@ function projectSource(
     }
     const include = allPluginNames.has(entry.name)
       ? selectedNames.has(entry.name)
-      : selection.publishAurotroneNpm;
+      : selection.publishOpenauroNpm;
     return include ? [{ ...entry, targets }] : [];
   });
   const platforms = plan.inventory.platforms.filter((platform) => {
     if (platform.id === "linux") {
-      return selection.publishAurotroneNpm && train === "stable" && !extended;
+      return selection.publishOpenauroNpm && train === "stable" && !extended;
     }
     if (platform.id === "windows") {
       return Boolean(selection.windowsNodeTag);
     }
     if (platform.id === "android") {
-      if (!selection.publishAurotroneNpm || train !== "stable") {
+      if (!selection.publishOpenauroNpm || train !== "stable") {
         return false;
       }
       const legacyPinPath = join(snapshot, "apps/android/version.json");
@@ -225,7 +225,7 @@ function projectSource(
     if (extended) {
       return platform.id === "docker";
     }
-    return selection.publishAurotroneNpm;
+    return selection.publishOpenauroNpm;
   });
   return { version: plan.version, packages, platforms };
 }
@@ -362,7 +362,7 @@ async function admitPublicationSource(
       throw new Error(`source admission tooling bytes differ from the declared SHA: ${path}`);
     }
   }
-  const scratch = mkdtempSync(join(tmpdir(), "o-publication-source-"));
+  const scratch = mkdtempSync(join(tmpdir(), "aurotrone-publication-source-"));
   const store = join(scratch, "objects");
   const snapshot = join(scratch, "metadata");
   mkdirSync(store);

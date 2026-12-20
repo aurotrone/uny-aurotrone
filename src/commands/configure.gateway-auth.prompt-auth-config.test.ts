@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveAgentEffectiveModelPrimary } from "../agents/agent-scope.js";
 import { testing as cliBackendsTesting } from "../agents/cli-backends.test-support.js";
 import type { AgentModelConfig } from "../config/types.agents-shared.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyPluginSetupRegistry } from "../plugins/setup-registry.test-support.js";
 import type { ProviderAuthMethod, ProviderPlugin } from "../plugins/types.js";
 import type { RuntimeEnv } from "../runtime.js";
@@ -100,11 +100,11 @@ function providerModels(id: string) {
 }
 
 function agentConfig(
-  defaults: NonNullable<OConfig["agents"]>["defaults"],
+  defaults: NonNullable<AurotroneConfig["agents"]>["defaults"],
   model?: AgentModelConfig,
   explicit = true,
-  others: NonNullable<OConfig["agents"]>["entries"] = { main: {} },
-): OConfig {
+  others: NonNullable<AurotroneConfig["agents"]>["entries"] = { main: {} },
+): AurotroneConfig {
   return {
     agents: {
       ...(explicit ? { ownership: "explicit" } : {}),
@@ -189,7 +189,7 @@ describe("promptAuthConfig", () => {
   it("keeps fallbacks when the unscoped prompt returns the saved policy", async () => {
     const model = { primary: "openai/gpt-5.5", fallbacks: ["anthropic/claude-sonnet-4-6"] };
     const allow = ["openai/gpt-5.5", "anthropic/*"];
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       meta: { migrations: { modelPolicyAllowlist: true } },
       agents: { defaults: { model, modelPolicy: { allow } } },
     };
@@ -202,7 +202,7 @@ describe("promptAuthConfig", () => {
 
   it("retries provider selection before loading the installed provider's manifest catalog", async () => {
     const provider = "github-copilot";
-    const existingConfig: OConfig = {
+    const existingConfig: AurotroneConfig = {
       models: { providers: { existing: providerModels("old") } },
     };
     mocks.authChoice

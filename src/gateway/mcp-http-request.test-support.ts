@@ -84,7 +84,7 @@ export function request(
     headers: {
       authorization: `Bearer ${options.token ?? listener.ownerToken}`,
       "content-type": "application/json",
-      ...(options.captureKey ? { "x-o-cli-capture-key": options.captureKey } : {}),
+      ...(options.captureKey ? { "x-aurotrone-cli-capture-key": options.captureKey } : {}),
       ...(options.sessionKey ? { "x-session-key": options.sessionKey } : {}),
       ...(options.connection ? { connection: options.connection } : {}),
     },

@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export function createClaudeCliGatewayEnv() {
   return {
@@ -51,7 +51,7 @@ export function createClaudeCliGatewayConfig(
     },
     tools: { profile: "minimal" },
     gateway: { auth: { mode: "token", token } },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 }
 
 export const createClaudeAuthFixture = (workspaceDir: string, projectDir: string) => String.raw`

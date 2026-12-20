@@ -516,7 +516,7 @@ async function runInteractiveAgentsAdd(opts: AgentsAddOptions, wizardOutput: Nod
         await prompter.note(
           [
             "Routing unchanged. Add bindings when you're ready.",
-            "Docs: https://docs.o.ai/concepts/multi-agent",
+            "Docs: https://docs.aurotrone.ai/concepts/multi-agent",
           ].join("\n"),
           "Routing",
         );

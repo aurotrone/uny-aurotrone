@@ -1,6 +1,6 @@
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import type {
   ChildState,
   KnownChild,

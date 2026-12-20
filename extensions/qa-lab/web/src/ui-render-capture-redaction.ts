@@ -1,4 +1,4 @@
-import { sliceUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 
 const NON_SECRET_CAPTURE_TOKEN_FIELDS = new Set([
   "completiontokens",

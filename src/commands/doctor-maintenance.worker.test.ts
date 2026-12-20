@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { NativeHookRelayBridgeRecord } from "../agents/harness/native-hook-relay-store.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 async function loadFixtureGraph() {
   return {
@@ -15,17 +15,17 @@ async function loadFixtureGraph() {
     updateState: await import("../infra/update-candidate-state.js"),
     generations: (await import("../infra/update-physical-database-generations.js"))
       .readUpdatePhysicalDatabaseGenerations,
-    close: (await import("../state/o-state-db-cache.js")).closeOStateDatabaseAsync,
-    version: (await import("../state/o-state-db-contract.js")).AUROTRONE_STATE_SCHEMA_VERSION,
-    open: (await import("../state/o-state-db.js")).openOStateDatabase,
-    statePath: (await import("../state/o-state-db.paths.js")).resolveOStateSqlitePath,
-    legacyTables: (await import("../state/o-state-schema.test-support.js"))
+    close: (await import("../state/aurotrone-state-db-cache.js")).closeAurotroneStateDatabaseAsync,
+    version: (await import("../state/aurotrone-state-db-contract.js")).AUROTRONE_STATE_SCHEMA_VERSION,
+    open: (await import("../state/aurotrone-state-db.js")).openAurotroneStateDatabase,
+    statePath: (await import("../state/aurotrone-state-db.paths.js")).resolveAurotroneStateSqlitePath,
+    legacyTables: (await import("../state/aurotrone-state-schema.test-support.js"))
       .addPreCutoverClientCredentialTablesForTest,
-    context: (await import("../state/o-state-worker-context.js"))
-      .captureOStateWorkerContext,
-    execute: (await import("../state/o-state-worker-store.js")).executeOStateWorker,
+    context: (await import("../state/aurotrone-state-worker-context.js"))
+      .captureAurotroneStateWorkerContext,
+    execute: (await import("../state/aurotrone-state-worker-store.js")).executeAurotroneStateWorker,
     withEnv: (await import("../test-utils/env.js")).withEnvAsync,
-    withState: (await import("../test-utils/o-test-state.js")).withOTestState,
+    withState: (await import("../test-utils/aurotrone-test-state.js")).withAurotroneTestState,
     heartbeat: (await import("./doctor-heartbeat-retirement.js"))
       .maybeMigrateHeartbeatCadenceToCron,
     begin: (await import("./doctor-maintenance.js")).beginDoctorMaintenance,
@@ -167,7 +167,7 @@ describe("Doctor maintenance with shared-state workers", () => {
               AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
             },
             async () => {
-              const databasePath = path.join(legacy, "state", "o.sqlite");
+              const databasePath = path.join(legacy, "state", "aurotrone.sqlite");
               const databaseGenerations = scenario.startsWith("receipt-")
                 ? await api.generations([databasePath])
                 : undefined;
@@ -254,14 +254,14 @@ describe("Doctor maintenance with shared-state workers", () => {
         vi.resetModules();
         const [doctor, worker, contexts, relay] = await Promise.all([
           import("./doctor-maintenance.js"),
-          import("../state/o-state-worker-store.js"),
-          import("../state/o-state-worker-context.js"),
+          import("../state/aurotrone-state-worker-store.js"),
+          import("../state/aurotrone-state-worker-context.js"),
           import("../agents/harness/native-hook-relay-store.js"),
         ]);
-        const execute = worker.executeOStateWorker;
+        const execute = worker.executeAurotroneStateWorker;
         const write = relay.writeNativeHookRelayBridgeRecord;
         const read = () =>
-          execute(contexts.captureOStateWorkerContext(), {
+          execute(contexts.captureAurotroneStateWorkerContext(), {
             type: "nativeHookRelay.read",
             input: { relayId: "doctor" },
           });
@@ -289,7 +289,7 @@ it("releases cron custody before Doctor finishes, without waiting for CLI cleanu
   await api.withState(
     { scenario: "external-service", label: "doctor-cron-custody" },
     async (state) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { main: { heartbeat: { every: "30m" } } } },
       };
       await state.writeConfig(cfg);

@@ -1,9 +1,9 @@
 import { configureAiTransportHost, getAiTransportHost } from "@aurotrone/ai";
 import { calculateUsageCost } from "@aurotrone/llm-core";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { useProviderCatalogMetadata } from "o/plugin-sdk/plugin-test-runtime";
-import { resolveProviderEndpoint } from "o/plugin-sdk/provider-model-shared";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { useProviderCatalogMetadata } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolveProviderEndpoint } from "aurotrone/plugin-sdk/provider-model-shared";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { makeModel } from "./model-contract-cases.test-support.js";
 import {

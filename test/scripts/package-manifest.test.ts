@@ -107,7 +107,7 @@ it.each([false, true])(
 
 function fixture() {
   const manifest = {
-    name: "o-manifest-fixture",
+    name: "aurotrone-manifest-fixture",
     version: "1.0.0",
     type: "module",
     types: "./dist/index.d.ts",
@@ -172,10 +172,10 @@ describe("private runtime package manifests", () => {
     const consumer = path.join(f.root, "consumer.mjs");
     writeFileSync(
       consumer,
-      'import { answer } from "o-manifest-fixture";\n' +
-        'import { answer as typedSubpath } from "o-manifest-fixture/types";\n' +
+      'import { answer } from "aurotrone-manifest-fixture";\n' +
+        'import { answer as typedSubpath } from "aurotrone-manifest-fixture/types";\n' +
         'import { createRequire } from "node:module";\n' +
-        'export default [answer, typedSubpath, createRequire(import.meta.url)("o-manifest-fixture/types").answer];\n',
+        'export default [answer, typedSubpath, createRequire(import.meta.url)("aurotrone-manifest-fixture/types").answer];\n',
     );
     expect((await import(pathToFileURL(consumer).href)).default).toEqual([42, 17, 23]);
     expect(existsSync(path.join(f.root, "dist/index.d.ts"))).toBe(false);

@@ -87,7 +87,7 @@ it("blocks implicit token failure", async () => {
 it.runIf(openssl)(
   "verifies a CA-signed HTTPS leaf without the issuer or private key and rejects a replacement",
   async () => {
-    const root = await tempDirs.make("o-tls-owner-https-");
+    const root = await tempDirs.make("aurotrone-tls-owner-https-");
     const certPath = path.join(root, "leaf.pem");
     const keyPath = path.join(root, "signer.key");
     const caPath = path.join(root, "signer.pem");
@@ -326,7 +326,7 @@ it.each(["complete", "broken"] as const)(
 );
 
 it("trusts the public certificate and rejects a different peer without reading a server CA", async () => {
-  const root = await tempDirs.make("o-tls-owner-dashboard-");
+  const root = await tempDirs.make("aurotrone-tls-owner-dashboard-");
   const certPath = path.join(root, "cert.pem");
   await fs.writeFile(certPath, TEST_TLS_CERT_PEM);
   const fingerprint = new X509Certificate(TEST_TLS_CERT_PEM).fingerprint256

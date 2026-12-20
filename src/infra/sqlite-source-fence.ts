@@ -34,7 +34,7 @@ import {
 import { currentSqliteWorkerOperationAdmission } from "./sqlite-worker-operation-settlement.js";
 
 const bindings = resolveGlobalSingleton(
-  Symbol.for("o.sqliteSourceFenceBindings"),
+  Symbol.for("aurotrone.sqliteSourceFenceBindings"),
   () => new WeakMap<EngineConnection, SqliteSourceFenceIdentity>(),
 );
 

@@ -6,7 +6,7 @@ import { composeSessionSourceAssertion } from "../../config/sessions/session-sou
 import { runGitWorkerOperation } from "../../infra/git-worker.js";
 import { resolveIdentityPathViaExistingAncestor } from "../../infra/path-existence.js";
 import { ProjectCheckoutBusyError } from "../../projects/project-checkout.js";
-import { OStateLeaseError } from "../../state/o-state-lease-error.js";
+import { AurotroneStateLeaseError } from "../../state/aurotrone-state-lease-error.js";
 import { createCrustaceanSlug } from "../session-slug.js";
 import {
   withWorktreeAllocationLease,
@@ -135,7 +135,7 @@ export async function prepareWorktreeDestination(params: {
     params.suppliedName,
     params.pendingSlots,
   );
-  return { root, name, worktreePath: path.join(root, name), branch: `o/${name}` };
+  return { root, name, worktreePath: path.join(root, name), branch: `aurotrone/${name}` };
 }
 
 export async function createWithWorktreeAllocation(
@@ -169,7 +169,7 @@ export async function createWithWorktreeAllocation(
             if (
               !hasWorktreeUnknownOutcome(error) &&
               !(
-                error instanceof OStateLeaseError &&
+                error instanceof AurotroneStateLeaseError &&
                 error.code === "AUROTRONE_STATE_LEASE_LOST"
               ) &&
               publication.pending
@@ -463,9 +463,9 @@ async function resolveWorktreeName(
   pendingSlots?: Awaited<ReturnType<typeof readPendingWorktrees>>,
 ): Promise<string> {
   if (suppliedName !== undefined) {
-    if (await gitInventory.hasBranch(`refs/heads/o/${suppliedName}`)) {
+    if (await gitInventory.hasBranch(`refs/heads/aurotrone/${suppliedName}`)) {
       throw new Error(
-        `branch already exists: o/${suppliedName}. Choose an unused worktree name or omit the name to generate one.`,
+        `branch already exists: aurotrone/${suppliedName}. Choose an unused worktree name or omit the name to generate one.`,
       );
     }
     return suppliedName;
@@ -495,7 +495,7 @@ async function resolveWorktreeName(
     }
     const [pathExists, branchExists] = await Promise.all([
       worktreePathExists(worktreePath),
-      gitInventory.hasBranch(`refs/heads/o/${candidate}`),
+      gitInventory.hasBranch(`refs/heads/aurotrone/${candidate}`),
     ]);
     if (!pathExists && !branchExists) {
       return candidate;

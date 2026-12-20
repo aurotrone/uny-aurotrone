@@ -19,19 +19,19 @@ import {
 import { testing } from "../../sessions/session-controller.test-support.js";
 import * as controllerWait from "../../sessions/session-controller.wait.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  getOAgentDatabaseIfOpen,
-  resolveIncognitoOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  getAurotroneAgentDatabaseIfOpen,
+  resolveIncognitoAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { admitReplyTurn } from "./reply-turn-admission.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     testing.resetSessionControllerForTest();
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     memorySessionActorOwners.reset();
     vi.restoreAllMocks();
     cleanup();
@@ -63,9 +63,9 @@ function complete(result: Awaited<ReturnType<typeof admitReplyTurn>> | undefined
 }
 
 it("keeps incognito admission and its actor with the existing memory owner", async ({ signal }) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const key = "agent:main:dashboard:incognito-reply-admission";
-    const storePath = resolveIncognitoOAgentSqlitePath({ agentId: "main", env: state.env });
+    const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
     const database = { agentId: "main", path: storePath };
     const scope = { agentId: "main", storePath, sessionKey: key };
     await sessionEntries.replaceSessionEntry(scope, { sessionId, updatedAt: 1, incognito: true });
@@ -74,7 +74,7 @@ it("keeps incognito admission and its actor with the existing memory owner", asy
     const expectMemoryOwner = () => {
       expect(sessionEntries.loadSessionEntry(scope)).toMatchObject({ sessionId, updatedAt: 1 });
       expect(memorySessionActorOwners.read(database)).toBe(owner);
-      expect(getOAgentDatabaseIfOpen(database)).toBeUndefined();
+      expect(getAurotroneAgentDatabaseIfOpen(database)).toBeUndefined();
       expect(fs.existsSync(storePath)).toBe(false);
     };
     const result = await admit(storePath, { agentId: "main", sessionKey: key });
@@ -165,7 +165,7 @@ it.each(["cancelled", "request-changed"] as const)(
         controller.abort();
       } else {
         requestFailure = new Error("Original caller was retired during preparation");
-        await closeOAgentDatabaseByPathAsync(storePath);
+        await closeAurotroneAgentDatabaseByPathAsync(storePath);
       }
       release.resolve();
       if (change === "cancelled") {
@@ -194,7 +194,7 @@ it.for(
     const originalPath = path.join(root, "original.sqlite");
     const storePath = path.join(root, "selected.sqlite");
     seed(originalPath);
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     fs.symlinkSync(originalPath, storePath);
     const release = createDeferred();
     const admitted = await admit(storePath);
@@ -236,7 +236,7 @@ it.for(
       const claim = (await observed.value).databaseClaim;
       expect(claim.isCurrent()).toBe(true);
       if (replacement !== "unchanged") {
-        await closeOAgentDatabaseByPathAsync(storePath);
+        await closeAurotroneAgentDatabaseByPathAsync(storePath);
         expect(claim.isCurrent()).toBe(false);
       }
       owner.complete();

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { filterStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { expandHomePrefix } from "../infra/home-dir.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { resolvePluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
@@ -21,7 +21,7 @@ const log = createSubsystemLogger("hooks/workspace");
 export type HookSourceFact = HookPolicyEntry & { rootId: string; filePath: string };
 type HookCandidate = HookSourceFact & { entry?: DiscoveredHookEntry };
 type HookDiscoveryOptions = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   managedHooksDir?: string;
   bundledHooksDir?: string;
 };
@@ -49,7 +49,7 @@ function resolveBundledHooksDir(): string | undefined {
 
 function resolvePluginHookDirs(params: {
   workspaceDir: string | undefined;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): HookDiscoveryRoot[] {
   const workspaceDir = (params.workspaceDir ?? "").trim();
   if (!workspaceDir) {
@@ -78,7 +78,7 @@ function resolvePluginHookDirs(params: {
         dir: candidate,
         pluginId: record.id,
         rootDir: record.rootDir,
-        source: "o-plugin",
+        source: "aurotrone-plugin",
       });
     }
   }
@@ -102,14 +102,14 @@ function resolveHookDiscoveryRoots(
           dir: path.isAbsolute(expanded)
             ? path.resolve(expanded)
             : path.resolve(resolveUserPath("."), expanded),
-          source: "o-managed" as const,
+          source: "aurotrone-managed" as const,
           includeRoot: true,
         };
       }),
-    ...(bundledHooksDir ? [{ dir: bundledHooksDir, source: "o-bundled" as const }] : []),
+    ...(bundledHooksDir ? [{ dir: bundledHooksDir, source: "aurotrone-bundled" as const }] : []),
     ...resolvePluginHookDirs({ workspaceDir, config: opts?.config }),
-    { dir: opts?.managedHooksDir ?? path.join(CONFIG_DIR, "hooks"), source: "o-managed" },
-    { dir: path.join(workspaceDir, "hooks"), source: "o-workspace" },
+    { dir: opts?.managedHooksDir ?? path.join(CONFIG_DIR, "hooks"), source: "aurotrone-managed" },
+    { dir: path.join(workspaceDir, "hooks"), source: "aurotrone-workspace" },
   ];
 }
 

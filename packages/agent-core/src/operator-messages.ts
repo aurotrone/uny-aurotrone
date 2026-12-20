@@ -1,7 +1,7 @@
 import { RUNTIME_CONTEXT_CUSTOM_TYPE } from "@aurotrone/llm-core/types";
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 
-export const SYSTEM_UPDATE_MESSAGE_CUSTOM_TYPE = "o.system-update";
+export const SYSTEM_UPDATE_MESSAGE_CUSTOM_TYPE = "aurotrone.system-update";
 
 export const SYSTEM_PROMPT_UPDATE_HEADER =
   "System prompt update. The sections below replace their earlier versions; everything else in the system prompt is unchanged.";
@@ -52,12 +52,12 @@ export function isSystemPromptUpdateBoundary(value: unknown): boolean {
     entry?.type === "reset" ||
     entry?.type === "compaction" ||
     (entry?.type === "custom" &&
-      entry.customType === "o.system-prompt" &&
+      entry.customType === "aurotrone.system-prompt" &&
       asOptionalRecord(entry.data)?.restart === true)
   );
 }
 
-export function getOSystemUpdateKind(value: unknown) {
+export function getAurotroneSystemUpdateKind(value: unknown) {
   const entry = asOptionalRecord(value);
   const message = entry?.type === "message" ? asOptionalRecord(entry.message) : entry;
   if (
@@ -71,7 +71,7 @@ export function getOSystemUpdateKind(value: unknown) {
   return kind === "prompt-update" || kind === "runtime-context" ? kind : undefined;
 }
 
-export function isOSystemUpdateMessage(message: {
+export function isAurotroneSystemUpdateMessage(message: {
   role: string;
   customType?: string;
 }): boolean {
@@ -81,11 +81,11 @@ export function isOSystemUpdateMessage(message: {
 export function orderSystemUpdateMessages<T extends { role: string; customType?: string }>(
   messages: T[],
 ): T[] {
-  if (!messages.some(isOSystemUpdateMessage)) {
+  if (!messages.some(isAurotroneSystemUpdateMessage)) {
     return messages;
   }
   return [
-    ...messages.filter((message) => !isOSystemUpdateMessage(message)),
-    ...messages.filter(isOSystemUpdateMessage),
+    ...messages.filter((message) => !isAurotroneSystemUpdateMessage(message)),
+    ...messages.filter(isAurotroneSystemUpdateMessage),
   ];
 }

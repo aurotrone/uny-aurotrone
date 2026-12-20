@@ -1,11 +1,11 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { resolveGlobalSingleton } from "o/plugin-sdk/global-singleton";
+import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
 
 type Reaction = { accountId?: string; channelId: string; messageId: string; emoji: string };
 type Tracker = (reaction: Reaction) => void;
 
 const tracking = resolveGlobalSingleton(
-  Symbol.for("o.discord.reactionTracking"),
+  Symbol.for("aurotrone.discord.reactionTracking"),
   () => new AsyncLocalStorage<{ bind?: Tracker }>(),
 );
 

@@ -3,7 +3,7 @@ import {
   isMemberBrowserRequestPayload,
   MEMBER_BROWSER_REQUEST_TTL_SECONDS,
   type MailboxMessage,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { AuthorityAccepted, AuthorityRefusal } from "./authority-result.js";
 import type { MemberBrowserRequestState, StoredAuro } from "./auro-store.js";
 

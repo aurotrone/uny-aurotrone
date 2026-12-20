@@ -87,7 +87,7 @@ export function modelPicker(
   role: keyof typeof modelPickerLabels,
 ): SelectPicker {
   const picker = page.querySelector<SelectPicker>(
-    `.model-providers__defaults o-select-picker:has(.picker-select__trigger[aria-label^="${modelPickerLabels[role]}"])`,
+    `.model-providers__defaults aurotrone-select-picker:has(.picker-select__trigger[aria-label^="${modelPickerLabels[role]}"])`,
   );
   expect(picker, `${role} model picker`).not.toBeNull();
   return picker!;

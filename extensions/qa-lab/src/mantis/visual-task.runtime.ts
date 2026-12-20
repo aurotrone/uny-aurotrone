@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { pathExists, writeExternalFileWithinRoot } from "o/plugin-sdk/security-runtime";
-import { normalizeOptionalString as trimToValue } from "o/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { pathExists, writeExternalFileWithinRoot } from "aurotrone/plugin-sdk/security-runtime";
+import { normalizeOptionalString as trimToValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { ensureRepoBoundDirectory, resolveTimestampedQaOutputDir } from "../cli-paths.js";
 import { toQaError } from "../errors.js";
 import {
@@ -258,7 +258,7 @@ function parseVisionAssertion(text: string | undefined, expectText: string): Vis
 function browserLaunchScript() {
   return [
     'browser="${BROWSER:-${CHROME_BIN:-google-chrome}}"',
-    'profile="${TMPDIR:-/tmp}/o-mantis-visual-chrome-profile"',
+    'profile="${TMPDIR:-/tmp}/aurotrone-mantis-visual-chrome-profile"',
     'mkdir -p "$profile"',
     'exec "$browser" --user-data-dir="$profile" --no-first-run --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --window-size=1280,900 --window-position=0,0 "$0"',
   ].join("; ");

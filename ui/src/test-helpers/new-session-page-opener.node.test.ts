@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 it("captures New Session failures before closing their contexts and starting the next test", (context) => {
   const run = Promise.resolve().then(async () => {
     context.signal.throwIfAborted();
-    // o-temp-dir: allow retain native-fork evidence when process-tree shutdown fails.
+    // aurotrone-temp-dir: allow retain native-fork evidence when process-tree shutdown fails.
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "new-session-context-"));
     let joined = false;
     try {

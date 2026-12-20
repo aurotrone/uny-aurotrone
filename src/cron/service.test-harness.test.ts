@@ -8,12 +8,12 @@ import {
 import { withSqliteMutationWorkerLifetime } from "../config/sessions/session-accessor.sqlite-worker-request.js";
 import { prepareSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import * as agentDb from "../state/o-agent-db.js";
+import * as agentDb from "../state/aurotrone-agent-db.js";
 import { cronTestJob } from "./service.fixture-builders.test-support.js";
 import { createCronStoreHarness, writeCronStoreSnapshot } from "./service.test-harness.js";
 import { loadCronStore } from "./store.js";
 
-const { makeStorePath } = createCronStoreHarness({ prefix: "o-cron-harness-" });
+const { makeStorePath } = createCronStoreHarness({ prefix: "aurotrone-cron-harness-" });
 const jobs = [cronTestJob({ id: "job-1" })];
 let previousStorePath: string | undefined;
 
@@ -22,7 +22,7 @@ async function openSession(storePath: string, agentId: string, sessionId = agent
   await replaceSessionEntry(scope, { sessionId, updatedAt: Date.now() });
   const target = await prepareSqliteTargetFromSessionStorePath(storePath, { agentId });
   const options = { agentId, path: target.path };
-  return { scope, options, ...agentDb.openOAgentDatabase(options) };
+  return { scope, options, ...agentDb.openAurotroneAgentDatabase(options) };
 }
 
 it("tracks stores that callers do not explicitly clean", async () => {
@@ -84,7 +84,7 @@ it("settles case-owned session work before removing its directory and preserves 
   } finally {
     release.resolve();
     await Promise.all([retained, cleanup]);
-    await agentDb.closeOAgentDatabasesAsync(dir);
-    await agentDb.closeOAgentDatabasesAsync(siblingDir);
+    await agentDb.closeAurotroneAgentDatabasesAsync(dir);
+    await agentDb.closeAurotroneAgentDatabasesAsync(siblingDir);
   }
 });

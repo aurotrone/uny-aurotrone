@@ -5,7 +5,7 @@ import {
   postgresCatalogQuery,
   readPostgresCatalog,
 } from "../../src/infra/database-engine/postgres-catalog.ts";
-import { TASK_RUN_INDEX_REPLACEMENTS_V24 } from "../../src/state/o-state-db-schema-v24-indexes.ts";
+import { TASK_RUN_INDEX_REPLACEMENTS_V24 } from "../../src/state/aurotrone-state-db-schema-v24-indexes.ts";
 import { quote } from "./postgres-schema-catalog.mts";
 
 const historicalTaskIndexes = [

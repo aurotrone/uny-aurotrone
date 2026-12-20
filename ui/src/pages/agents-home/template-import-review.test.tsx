@@ -8,7 +8,7 @@ import type { TemplateAddReviewPlan } from "./templates-catalog-client.ts";
 
 function plan(): TemplateAddReviewPlan {
   return {
-    schemaVersion: "o.templatesGatewayPlan.v1",
+    schemaVersion: "aurotrone.templatesGatewayPlan.v1",
     operation: "add",
     planIntegrity: "sealed-review",
     target: { agentId: "example" },

@@ -1,21 +1,21 @@
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
-import * as ssrfRuntime from "o/plugin-sdk/ssrf-runtime";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 
-vi.mock("o/plugin-sdk/channel-entry-contract", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/channel-entry-contract")>()),
+vi.mock("aurotrone/plugin-sdk/channel-entry-contract", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-entry-contract")>()),
   loadBundledEntryExportSync: () => {
     throw new Error("An unused stream hook loaded a companion");
   },
 }));
 // mock-isolation: cold registration must fail if it initializes stream transports.
-vi.mock("o/plugin-sdk/provider-stream-family", () => {
+vi.mock("aurotrone/plugin-sdk/provider-stream-family", () => {
   throw new Error("Registering AuroRouter loaded stream transports");
 });
 // mock-isolation: cold registration must fail if it initializes the shared stream wrappers.
-vi.mock("o/plugin-sdk/provider-stream-shared", () => {
+vi.mock("aurotrone/plugin-sdk/provider-stream-shared", () => {
   throw new Error("Registering AuroRouter loaded stream wrappers");
 });
 

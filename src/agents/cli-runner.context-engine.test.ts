@@ -74,9 +74,9 @@ function createLifecycle() {
 
 const sessionTarget = {
   agentId: "main",
-  sessionId: "o-session-1",
+  sessionId: "aurotrone-session-1",
   sessionKey: "agent:main:main",
-  storePath: "/tmp/o-cli-context-engine-test/o-agent.sqlite",
+  storePath: "/tmp/aurotrone-cli-context-engine-test/aurotrone-agent.sqlite",
 } as const;
 
 function createAdmittedCliRecorder(entryId: string) {
@@ -107,7 +107,7 @@ function buildPreparedContext(contextEngine: ContextEngine): PreparedCliRunConte
   };
   const context = buildPreparedCliRunContext({
     sessionTarget,
-    workspaceDir: "/tmp/o-cli-context-engine-test",
+    workspaceDir: "/tmp/aurotrone-cli-context-engine-test",
     prompt: "visible ask",
     model: "sonnet-4.6",
     thinkLevel: "low",

@@ -10,7 +10,7 @@ type RuntimeSnapshotsTestApi = {
 
 function getTestApi(): RuntimeSnapshotsTestApi {
   return (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.runtimeAuthSnapshotsTestApi")
+    Symbol.for("aurotrone.runtimeAuthSnapshotsTestApi")
   ] as RuntimeSnapshotsTestApi;
 }
 

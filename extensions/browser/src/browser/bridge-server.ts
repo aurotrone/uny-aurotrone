@@ -2,15 +2,15 @@ import type { Server } from "node:http";
 import { isIPv6, type AddressInfo } from "node:net";
 import { promisify } from "node:util";
 import express from "express";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { isLoopbackHost } from "o/plugin-sdk/ssrf-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { isLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   escapeHtml,
-  AurotroneMascotStyles,
-  AurotroneWordmarkTextSvg,
-  renderOMascot,
-} from "o/plugin-sdk/status-page";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+  openAuroMascotStyles,
+  openAuroWordmarkTextSvg,
+  renderAurotroneMascot,
+} from "aurotrone/plugin-sdk/status-page";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { deleteBridgeAuthForPort, setBridgeAuthForPort } from "./bridge-auth-registry.js";
 import type { ResolvedBrowserConfig } from "./config.js";
 import { listenBrowserHttpServer } from "./http-listen.js";
@@ -77,7 +77,7 @@ function buildNoVncBootstrapHtml(params: ResolvedNoVncObserver): string {
     p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:21px;text-wrap:pretty}
     a{color:var(--accent)}
     @media(max-width:768px),(max-width:932px) and (max-height:500px) and (orientation:landscape){.content{padding:0 4px}.body{top:36%;left:24px;right:24px;width:auto;transform:none}h1{font-size:20px;line-height:26px}}
-    ${AurotroneMascotStyles({
+    ${openAuroMascotStyles({
       busy: ".mascot",
       error: ".mascot[data-pose=error]",
       phone:
@@ -87,9 +87,9 @@ function buildNoVncBootstrapHtml(params: ResolvedNoVncObserver): string {
 </head>
 <body>
   <div class="shell"><div class="content">
-    <header class="topbar">${AurotroneWordmarkTextSvg}</header>
+    <header class="topbar">${openAuroWordmarkTextSvg}</header>
     <main><div class="body">
-      <h1>${renderOMascot("o-mascot-shell")}Opening sandbox observer…</h1>
+      <h1>${renderAurotroneMascot("aurotrone-mascot-shell")}Opening sandbox observer…</h1>
       <p>If it doesn’t open, <a href="${escapeHtml(targetUrl)}">continue to the observer</a>.</p>
     </div></main>
   </div></div>

@@ -1,4 +1,4 @@
-import type { MeetingPlatformAdapter } from "o/plugin-sdk/meeting-runtime";
+import type { MeetingPlatformAdapter } from "aurotrone/plugin-sdk/meeting-runtime";
 
 type SlackHuddlesConfig = ReturnType<
   ReturnType<typeof MeetingPlatformAdapter.createPluginConfigSchema>["resolveConfig"]

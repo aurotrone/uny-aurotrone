@@ -10,11 +10,11 @@ import {
 import { createTestConfigFileStore } from "../commands/test-runtime-config-helpers.js";
 import type { ConfigWriteOptions } from "../config/io.js";
 import { resolvePersistCandidateForWrite } from "../config/io.write-prepare.js";
-import type { OConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import { ConfigMutationConflictError } from "../config/mutation-conflict.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { WizardCancelledError } from "./prompts.js";
 import { agentConfig, authCandidate as candidate } from "./setup.credentials.test-support.js";
 import { runSetupModelAuthStep } from "./setup.model-auth.js";
@@ -118,7 +118,7 @@ describe("runSetupModelAuthStep", () => {
   });
 
   it("keeps the migrated setup owner and pending credentials through config copies", async () => {
-    const raw: OConfigWithLegacyRoster = agentConfig();
+    const raw: AurotroneConfigWithLegacyRoster = agentConfig();
     raw.agents!.entries = { alpha: {}, ...raw.agents!.entries };
     raw.agents!.entries!.ops!.default = true;
     let config = createCanonicalAgentConfigFixture(raw).config;
@@ -168,7 +168,7 @@ describe("runSetupModelAuthStep", () => {
 
   it("re-prompts after failed and utility-only setup, keeping pending-agent credentials scoped", async () => {
     const workspaceDir = "/tmp/robby-workspace";
-    const config: OConfig = { agents: { defaults: { workspace: workspaceDir } } };
+    const config: AurotroneConfig = { agents: { defaults: { workspace: workspaceDir } } };
     const profile = (provider: string) => ({
       profileId: `${provider}:default`,
       credential: { type: "api_key" as const, provider, key: `test-${provider}-key` },
@@ -263,7 +263,7 @@ describe("runSetupModelAuthStep", () => {
   });
 
   it("keeps the current provider without applying auth or automatic lean changes", async () => {
-    const config: OConfig = { agents: { defaults: { model: "managed-local/model" } } };
+    const config: AurotroneConfig = { agents: { defaults: { model: "managed-local/model" } } };
     promptAuthChoiceGrouped.mockResolvedValueOnce("__keep-current");
     const result = await runStep({ config });
     expect(result.config).toBe(config);
@@ -330,8 +330,8 @@ describe("runSetupModelAuthStep", () => {
   ])(
     "revokes prepared provider requests when the $source config changes during $phase",
     async ({ source, phase }) => {
-      await withOTestState({ label: "setup-auth-authority" }, async (state) => {
-        const config: OConfig = { gateway: { port: 19489 } };
+      await withAurotroneTestState({ label: "setup-auth-authority" }, async (state) => {
+        const config: AurotroneConfig = { gateway: { port: 19489 } };
         const includePath = path.join(state.stateDir, "provider.json");
         const write = (file: string, value: unknown) => fs.writeFile(file, JSON.stringify(value));
         await write(includePath, config);
@@ -374,7 +374,7 @@ describe("runSetupModelAuthStep", () => {
 const configFiles = createTestConfigFileStore();
 
 const mocks = vi.hoisted(() => ({
-  currentConfig: {} as OConfig,
+  currentConfig: {} as AurotroneConfig,
   transform: vi.fn(),
 }));
 
@@ -393,10 +393,10 @@ it("records telemetry consent only once", async () => {
 });
 
 describe("resolveQuickstartGatewayDefaults", () => {
-  const storedConfig: OConfig = {
+  const storedConfig: AurotroneConfig = {
     gateway: { auth: { mode: "token", token: "stored-token", password: "stored-password" } },
   };
-  const passwordConfig: OConfig = {
+  const passwordConfig: AurotroneConfig = {
     gateway: { auth: { mode: "password", password: "stored-password" } },
   };
   it.each([
@@ -420,13 +420,13 @@ describe("writeWizardConfigFile", () => {
     vi.clearAllMocks();
     mocks.currentConfig = {};
     mocks.transform.mockImplementation(
-      async (params: { transform: (current: OConfig) => { nextConfig: OConfig } }) =>
+      async (params: { transform: (current: AurotroneConfig) => { nextConfig: AurotroneConfig } }) =>
         configFiles.write(params.transform(mocks.currentConfig).nextConfig),
     );
   });
 
   it("delegates CAS and pending-install ownership to the canonical transform", async () => {
-    const config: OConfig = { gateway: { port: 18789 } };
+    const config: AurotroneConfig = { gateway: { port: 18789 } };
     const baseSnapshot = { path: "/tmp/aurotrone.json", exists: false } as ConfigFileSnapshot;
     const afterWrite = { mode: "none" as const, reason: "restart after setup" };
     await writeWizardConfigFile(config, {
@@ -446,7 +446,7 @@ describe("writeWizardConfigFile", () => {
   });
 
   it("preserves literal nulls added by the wizard", async () => {
-    const pluginConfig = (config: Record<string, unknown>): OConfig => ({
+    const pluginConfig = (config: Record<string, unknown>): AurotroneConfig => ({
       plugins: { entries: { demo: { enabled: true, config } } },
     });
     const original = { choice: 1, unchangedNull: null, nested: { existing: true } };
@@ -465,7 +465,7 @@ describe("writeWizardConfigFile", () => {
     const explicitSetValueSource = pluginConfig({ callerOwned: "caller" });
     mocks.transform.mockImplementationOnce(
       async (params: {
-        transform: (current: OConfig) => { nextConfig: OConfig };
+        transform: (current: AurotroneConfig) => { nextConfig: AurotroneConfig };
         writeOptions?: ConfigWriteOptions;
       }) => {
         return {
@@ -474,7 +474,7 @@ describe("writeWizardConfigFile", () => {
             sourceConfig,
             nextConfig: params.transform(mocks.currentConfig).nextConfig,
             ...params.writeOptions,
-          }) as OConfig,
+          }) as AurotroneConfig,
         };
       },
     );

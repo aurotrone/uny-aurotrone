@@ -18,7 +18,7 @@ import {
 } from "../plugins/plugin-cache.js";
 import { setActiveDegradedPlugins } from "../plugins/runtime-degraded-state.js";
 import { withLiveStateReads } from "../state/artifact-preserving-state-reads.js";
-import { restorePrivateStateStoreModes } from "../state/o-state-db-permissions.js";
+import { restorePrivateStateStoreModes } from "../state/aurotrone-state-db-permissions.js";
 import {
   readAdmittedConfigSnapshot,
   createConfigPreflightSnapshotReader,
@@ -189,9 +189,9 @@ async function prepareStartupConfig(
         return result(read);
       }
     }
-    const [{ initializeNativeOStateDatabase }, { isStatePostgres }] = await Promise.all([
-      import("../state/o-state-db.js"),
-      import("../state/o-state-db-engine.js"),
+    const [{ initializeNativeAurotroneStateDatabase }, { isStatePostgres }] = await Promise.all([
+      import("../state/aurotrone-state-db.js"),
+      import("../state/aurotrone-state-db-engine.js"),
     ]);
     await beforeStatePreparation(read.snapshot);
     assertLeaseCurrent();
@@ -200,20 +200,20 @@ async function prepareStartupConfig(
         { initializeFreshDaemonRuntimePinMigration },
         { withStateDatabaseColdAdmission },
         { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS },
-        { resolveOStateSqlitePath },
+        { resolveAurotroneStateSqlitePath },
       ] = await Promise.all([
         import("../infra/state-migrations.daemon-runtime-pins.js"),
         import("../infra/gateway-state-owner.js"),
-        import("../state/o-state-db-contract.js"),
-        import("../state/o-state-db.paths.js"),
+        import("../state/aurotrone-state-db-contract.js"),
+        import("../state/aurotrone-state-db.paths.js"),
       ]);
       withStateDatabaseColdAdmission(
         {
-          databasePath: resolveOStateSqlitePath(env),
+          databasePath: resolveAurotroneStateSqlitePath(env),
           busyTimeoutMs: AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
         },
         () => {
-          initializeNativeOStateDatabase({ env });
+          initializeNativeAurotroneStateDatabase({ env });
           initializeFreshDaemonRuntimePinMigration(env);
         },
       );

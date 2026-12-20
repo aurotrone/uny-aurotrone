@@ -9,13 +9,13 @@ const gatewayRuntime = vi.hoisted(() => ({
   isImplicitLocalGatewayTargetFromCli: vi.fn(async () => false),
 }));
 
-vi.mock(import("o/plugin-sdk/gateway-runtime"), async (importOriginal) => ({
+vi.mock(import("aurotrone/plugin-sdk/gateway-runtime"), async (importOriginal) => ({
   ...(await importOriginal()),
   ...gatewayRuntime,
 }));
 
-vi.mock("o/plugin-sdk/cli-state-owner", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/cli-state-owner")>()),
+vi.mock("aurotrone/plugin-sdk/cli-state-owner", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/cli-state-owner")>()),
   runWithLocalStateOwner: ({
     runLocal,
   }: {

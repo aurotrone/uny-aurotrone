@@ -3,9 +3,9 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { ProviderAuthContext } from "o/plugin-sdk/plugin-entry";
-import type { ModelDefinitionConfig } from "o/plugin-sdk/provider-model-shared";
-import { WizardCancelledError } from "o/plugin-sdk/setup";
+import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import { WizardCancelledError } from "aurotrone/plugin-sdk/setup";
 import { describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_LLAMA_CPP_EMBEDDING_MODEL,

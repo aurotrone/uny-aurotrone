@@ -16,7 +16,7 @@ export type DeviceTokenVerification = {
   person?: DeviceAuthToken["person"];
 };
 const SHARED_GATEWAY_AUTH_ISSUER_KIND = "shared-gateway-auth";
-const BROWSER_DEVICE_CLIENT_IDS = new Set(["o-control-ui", "webchat-ui"]);
+const BROWSER_DEVICE_CLIENT_IDS = new Set(["aurotrone-control-ui", "webchat-ui"]);
 const BROWSER_DEVICE_CLIENT_MODE = "webchat";
 
 function isBrowserRelatedPairedDevice(device: Pick<PairedDevice, "clientId" | "clientMode">) {

@@ -24,8 +24,8 @@ export async function pluginIdentity(repoRoot: string, plugin: string) {
     aurotrone: { extensions: string[] };
   };
   expect(pkg.name).toBe(`@aurotrone/${plugin}`);
-  expect(pkg.o.extensions).toEqual([expect.stringMatching(/^\.\/index\.(?:c|m)?js$/u)]);
-  const entry = await fs.realpath(path.resolve(root, pkg.o.extensions[0]!));
+  expect(pkg.aurotrone.extensions).toEqual([expect.stringMatching(/^\.\/index\.(?:c|m)?js$/u)]);
+  const entry = await fs.realpath(path.resolve(root, pkg.aurotrone.extensions[0]!));
   expect(path.dirname(entry)).toBe(root);
   return {
     entry,

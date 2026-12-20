@@ -1,6 +1,6 @@
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   CONTEXT_OVERFLOW_ERROR_TITLE,
   CONTEXT_OVERFLOW_RECOVERY_GUIDANCE,
@@ -41,7 +41,7 @@ export const ERROR_DETAILS_HINT =
   "For details, open Settings → Logs in the Aurotrone app or run `aurotrone logs --follow` in your terminal.";
 export const ERROR_DETAILS_SEPARATOR = "\n\nError details: ";
 export function isProviderErrorDetailsEnabled(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   audience: "direct" | "group" | "history" | "cronWebhooks",
 ): boolean {
   return (

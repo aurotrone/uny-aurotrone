@@ -6,16 +6,16 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   CONTEXT_ENGINE_TURN_OUTBOX_TABLE,
   ensureContextEngineTurnOutboxSchema,
-} from "./o-agent-context-engine-turn-outbox-schema.js";
+} from "./aurotrone-agent-context-engine-turn-outbox-schema.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "./o-agent-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "./aurotrone-agent-db.js";
 
 const tempDirs: string[] = [];
 
 afterEach(() => {
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   for (const tempDir of tempDirs.splice(0)) {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
@@ -23,15 +23,15 @@ afterEach(() => {
 
 describe("context-engine turn outbox schema", () => {
   it("opens a current database without the additive table and installs it on first use", () => {
-    const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-context-outbox-schema-"));
+    const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-context-outbox-schema-"));
     tempDirs.push(stateDir);
     const options = {
       agentId: "main",
       env: { AUROTRONE_STATE_DIR: stateDir },
     };
-    const initial = openOAgentDatabase(options);
+    const initial = openAurotroneAgentDatabase(options);
     const databasePath = initial.path;
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
 
     const shipped = new DatabaseSync(databasePath);
     shipped.exec(`
@@ -40,7 +40,7 @@ describe("context-engine turn outbox schema", () => {
     `);
     shipped.close();
 
-    const reopened = openOAgentDatabase(options);
+    const reopened = openAurotroneAgentDatabase(options);
     expect(
       reopened.db
         .prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = ?")

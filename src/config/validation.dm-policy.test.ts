@@ -7,7 +7,7 @@ import { validateConfigObjectWithPlugins } from "./validation.js";
 
 // mock-isolation: Synthetic channel shapes isolate DM warning policy from schema admission.
 vi.mock("./zod-schema.js", () => ({
-  OSchema: { safeParse: (raw: unknown) => ({ success: true, data: raw }) },
+  AurotroneSchema: { safeParse: (raw: unknown) => ({ success: true, data: raw }) },
 }));
 beforeEach(clearPluginMetadataLifecycleCaches);
 

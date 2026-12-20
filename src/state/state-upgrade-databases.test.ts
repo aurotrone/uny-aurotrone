@@ -17,13 +17,13 @@ import {
   readAgentDatabaseCorruption,
 } from "./agent-database-admission.js";
 import { withArtifactPreservingStateReads } from "./artifact-preserving-state-reads.js";
-import { seedLegacyAgentFixture } from "./o-agent-db.test-support.js";
+import { seedLegacyAgentFixture } from "./aurotrone-agent-db.test-support.js";
 import {
   AGENT_MEMBER_ACCESS_SCHEMA_VERSION,
   AUROTRONE_AGENT_SCHEMA_VERSION,
   AUROTRONE_STATE_SCHEMA_VERSION,
-} from "./o-schema-versions.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+} from "./aurotrone-schema-versions.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 import {
   discoverDatabases,
   hasLegacyStateSources,
@@ -44,14 +44,14 @@ it.each(["external", "logs", "tmp", "npm", "node_modules", "git-install", "deep"
     const agentId = ["external", "deep", "symlink"].includes(layout) ? "main" : layout;
     const file =
       layout === "external"
-        ? path.join(outside, "o-agent.sqlite")
+        ? path.join(outside, "aurotrone-agent.sqlite")
         : path.join(
             root,
             "agents",
             agentId,
             "agent",
             ...(layout === "deep" ? ["a", "b"] : []),
-            "o-agent.sqlite",
+            "aurotrone-agent.sqlite",
           );
     fs.mkdirSync(path.dirname(file), { recursive: true });
     if (layout === "symlink") {
@@ -62,7 +62,7 @@ it.each(["external", "logs", "tmp", "npm", "node_modules", "git-install", "deep"
       using db = new DatabaseSync(file);
       db.exec(`PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION}`);
     }
-    const shared = path.join(root, "state", "o.sqlite");
+    const shared = path.join(root, "state", "aurotrone.sqlite");
     fs.mkdirSync(path.dirname(shared), { recursive: true });
     const env = { AUROTRONE_STATE_DIR: root };
     {
@@ -106,7 +106,7 @@ it.each(["closed", "empty-wal", "live"])(
   "inventories a %s WAL database without changing source artifacts",
   async (mode) => {
     const root = dirs.make("state-boundary-wal-");
-    const file = path.join(root, "agents", "main", "agent", "o-agent.sqlite");
+    const file = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const writer = new DatabaseSync(file);
     try {
@@ -151,7 +151,7 @@ it.each(["closed", "empty-wal", "live"])(
 
 it("inspects current stores on ordinary boot without allocating a private whole-file image", async () => {
   const root = dirs.make("state-boundary-current-");
-  const file = path.join(root, "agents", "main", "agent", "o-agent.sqlite");
+  const file = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
   fs.mkdirSync(path.dirname(file), { recursive: true });
   {
     using db = new DatabaseSync(file);
@@ -170,8 +170,8 @@ it("inspects current stores on ordinary boot without allocating a private whole-
 function seedCorruptAgentStore(prefix: string) {
   const root = dirs.make(prefix);
   const env = { AUROTRONE_STATE_DIR: root };
-  const healthy = path.join(root, "agents", "main", "agent", "o-agent.sqlite");
-  const corrupt = path.join(root, "agents", "beta", "agent", "o-agent.sqlite");
+  const healthy = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
+  const corrupt = path.join(root, "agents", "beta", "agent", "aurotrone-agent.sqlite");
   fs.mkdirSync(path.dirname(healthy), { recursive: true });
   fs.mkdirSync(path.dirname(corrupt), { recursive: true });
   {
@@ -221,8 +221,8 @@ function openCurrentStores(root: string, sql: string) {
   function open(id: string) {
     const file =
       id === "state"
-        ? path.join(root, "state", "o.sqlite")
-        : path.join(root, "agents", id, "agent", "o-agent.sqlite");
+        ? path.join(root, "state", "aurotrone.sqlite")
+        : path.join(root, "agents", id, "agent", "aurotrone-agent.sqlite");
     const version = id === "state" ? AUROTRONE_STATE_SCHEMA_VERSION : AUROTRONE_AGENT_SCHEMA_VERSION;
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const db = new DatabaseSync(file);
@@ -267,7 +267,7 @@ it("keeps a moved main agent available when its old default auth store is corrup
     .run(JSON.stringify({ location: "legacy-main" }));
   stores.forEach((db) => db.close());
   const movedDir = path.join(root, "moved-main");
-  seedAgentStore(path.join(movedDir, "o-agent.sqlite"));
+  seedAgentStore(path.join(movedDir, "aurotrone-agent.sqlite"));
   seedAgentStore(main.file, true);
   const leftover = fs.readFileSync(main.file);
   const env = { AUROTRONE_STATE_DIR: root };
@@ -332,7 +332,7 @@ it.each([
       CREATE TABLE auth_profile_state (state_key TEXT PRIMARY KEY, state_json TEXT NOT NULL, updated_at INTEGER NOT NULL);
       INSERT INTO auth_profile_state VALUES ('primary', '{"version":1}', 1);
     `);
-      expected.set(path.join(root, "agents", "pending", "agent", "o-agent.sqlite"), 0);
+      expected.set(path.join(root, "agents", "pending", "agent", "aurotrone-agent.sqlite"), 0);
     }
     main.db.exec(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 64)
     INSERT INTO rig SELECT zeroblob(4096) FROM n`);
@@ -376,7 +376,7 @@ it.each([
 it("does not refuse an unrelated upgrade for a missing unconfigured retained registration", async () => {
   const root = dirs.make("state-boundary-missing-");
   const outside = dirs.make("state-boundary-missing-external-");
-  const shared = path.join(root, "state", "o.sqlite");
+  const shared = path.join(root, "state", "aurotrone.sqlite");
   fs.mkdirSync(path.dirname(shared), { recursive: true });
   {
     using db = new DatabaseSync(shared);
@@ -392,7 +392,7 @@ it("does not refuse an unrelated upgrade for a missing unconfigured retained reg
 
 it("refuses a missing database with unresolved journal data instead of bootstrapping over it", async () => {
   const root = dirs.make("state-boundary-orphan-");
-  const file = path.join(root, "agents", "main", "agent", "o-agent.sqlite");
+  const file = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(`${file}-journal`, "retained journal bytes");
   await expect(preflightStateUpgrade({ AUROTRONE_STATE_DIR: root }, {})).rejects.toThrow(
@@ -405,7 +405,7 @@ it.each(["direct", "artifact-preserving"] as const)(
   "refuses a non-SQLite store on %s inspection",
   async (read) => {
     const root = dirs.make("state-boundary-not-sqlite-");
-    const shared = path.join(root, "state", "o.sqlite");
+    const shared = path.join(root, "state", "aurotrone.sqlite");
     fs.mkdirSync(path.dirname(shared), { recursive: true });
     for (const bytes of ["abc", "not a database ".repeat(100)]) {
       fs.writeFileSync(shared, bytes);
@@ -422,7 +422,7 @@ it.skipIf(process.platform !== "linux" && process.platform !== "darwin")(
   "keeps a live reader's lock on the state database while inventorying it",
   async () => {
     const root = dirs.make("state-boundary-live-reader-");
-    const shared = path.join(root, "state", "o.sqlite");
+    const shared = path.join(root, "state", "aurotrone.sqlite");
     fs.mkdirSync(path.dirname(shared), { recursive: true });
     {
       using db = new DatabaseSync(shared);
@@ -442,8 +442,8 @@ it.each(["missing", "zero-byte", "uninitialized", "current-state"] as const)(
   "omits %s fresh catalogs from a schema-only upgrade inventory",
   async (layout) => {
     const root = dirs.make("state-boundary-fresh-");
-    const shared = path.join(root, "state", "o.sqlite");
-    const agent = path.join(root, "agents", "main", "agent", "o-agent.sqlite");
+    const shared = path.join(root, "state", "aurotrone.sqlite");
+    const agent = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
     fs.mkdirSync(path.dirname(agent), { recursive: true });
     {
       using database = new DatabaseSync(agent);
@@ -477,14 +477,14 @@ it.each(["missing", "zero-byte", "uninitialized", "current-state"] as const)(
       }),
     ]);
     expect(
-      fs.existsSync(path.join(root, "agents", "pending", "agent", "o-agent.sqlite")),
+      fs.existsSync(path.join(root, "agents", "pending", "agent", "aurotrone-agent.sqlite")),
     ).toBe(false);
   },
 );
 
 it("reserves fresh catalogs only for a legacy workspace owned by a stored sandbox session", async () => {
   const root = dirs.make("state-boundary-session-sandbox-");
-  const agent = path.join(root, "agents", "keeper", "agent", "o-agent.sqlite");
+  const agent = path.join(root, "agents", "keeper", "agent", "aurotrone-agent.sqlite");
   fs.mkdirSync(path.dirname(agent), { recursive: true });
   {
     using db = new DatabaseSync(agent);
@@ -508,7 +508,7 @@ it("reserves fresh catalogs only for a legacy workspace owned by a stored sandbo
     });
     fs.mkdirSync(sandboxWorkspaceDir, { recursive: true });
     fs.writeFileSync(
-      path.join(sandboxWorkspaceDir, "o-workspace-state.json"),
+      path.join(sandboxWorkspaceDir, "aurotrone-workspace-state.json"),
       '{"version":1}',
     );
   };
@@ -516,7 +516,7 @@ it("reserves fresh catalogs only for a legacy workspace owned by a stored sandbo
   marker("agent:keeper:removed");
   expect((await inventory()).targets.map((target) => target.path)).toEqual([agent]);
   marker("agent:keeper:stable-upgrade");
-  const fresh = path.join(root, "agents", "fresh", "agent", "o-agent.sqlite");
+  const fresh = path.join(root, "agents", "fresh", "agent", "aurotrone-agent.sqlite");
   expect((await inventory()).targets).toContainEqual(
     expect.objectContaining({ path: fresh, version: 0 }),
   );
@@ -538,7 +538,7 @@ it.each([
   const sessionsDir = path.join(root, "agents", "main", "sessions");
   fs.mkdirSync(agentDir, { recursive: true });
   if (source.startsWith("auth-rows-")) {
-    using database = new DatabaseSync(path.join(agentDir, "o-agent.sqlite"));
+    using database = new DatabaseSync(path.join(agentDir, "aurotrone-agent.sqlite"));
     database.exec(`
       PRAGMA user_version = ${Number(source.slice("auth-rows-".length))};
       CREATE TABLE auth_profile_store (
@@ -572,25 +572,25 @@ it.each([
     expect.arrayContaining([
       expect.objectContaining({
         kind: "state",
-        path: path.join(root, "state", "o.sqlite"),
+        path: path.join(root, "state", "aurotrone.sqlite"),
         version: 0,
       }),
       expect.objectContaining({
         kind: "agent",
-        path: path.join(root, "agents", "pending", "agent", "o-agent.sqlite"),
+        path: path.join(root, "agents", "pending", "agent", "aurotrone-agent.sqlite"),
         version: 0,
       }),
     ]),
   );
-  expect(fs.existsSync(path.join(root, "state", "o.sqlite"))).toBe(false);
+  expect(fs.existsSync(path.join(root, "state", "aurotrone.sqlite"))).toBe(false);
 });
 
 it.each(["legacy-main", "state-db"])(
   "uses %s auth ownership rather than agent-file presence for fresh catalogs",
   async (location) => {
     const root = dirs.make("state-boundary-auth-owner-");
-    const shared = path.join(root, "state", "o.sqlite");
-    const agent = path.join(root, "agents", "main", "agent", "o-agent.sqlite");
+    const shared = path.join(root, "state", "aurotrone.sqlite");
+    const agent = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
     fs.mkdirSync(path.dirname(shared), { recursive: true });
     fs.mkdirSync(path.dirname(agent), { recursive: true });
     {
@@ -625,13 +625,13 @@ it.each(["legacy-main", "state-db"])(
 it("inventories a state database reached through a file symlink under its locator", async () => {
   const root = dirs.make("state-boundary-db-symlink-");
   const targetDir = dirs.make("state-boundary-db-symlink-target-");
-  const realDb = path.join(targetDir, "real-o.sqlite");
+  const realDb = path.join(targetDir, "real-aurotrone.sqlite");
   {
     using database = new DatabaseSync(realDb);
     database.exec(AUROTRONE_STATE_SCHEMA_SQL);
     database.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION}`);
   }
-  const shared = path.join(root, "state", "o.sqlite");
+  const shared = path.join(root, "state", "aurotrone.sqlite");
   fs.mkdirSync(path.dirname(shared), { recursive: true });
   fs.symlinkSync(realDb, shared);
 
@@ -667,7 +667,7 @@ it("keeps update discovery strict for a malformed agent store with its recover c
   const root = dirs.make("state-boundary-malformed-");
   const env = { AUROTRONE_STATE_DIR: root };
   const file = seedAgentStore(
-    path.join(root, "agents", "beta", "agent", "o-agent.sqlite"),
+    path.join(root, "agents", "beta", "agent", "aurotrone-agent.sqlite"),
     true,
   );
   const config = { agents: { entries: { main: {}, beta: {} } } };
@@ -681,10 +681,10 @@ it("never files a corrupt dot directory under a real agent", async () => {
   const root = dirs.make("state-boundary-dot-");
   const env = { AUROTRONE_STATE_DIR: root };
   const healthy = seedAgentStore(
-    path.join(root, "agents", "main", "agent", "o-agent.sqlite"),
+    path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite"),
   );
   const dot = seedAgentStore(
-    path.join(root, "agents", ".main", "agent", "o-agent.sqlite"),
+    path.join(root, "agents", ".main", "agent", "aurotrone-agent.sqlite"),
     true,
   );
   const config = { agents: { entries: { main: {} } } };
@@ -700,7 +700,7 @@ it("files a corrupt store under the agent configured to use it", async () => {
   const root = dirs.make("state-boundary-archive-");
   const env = { AUROTRONE_STATE_DIR: root };
   const agentDir = path.join(root, "agents", "archive", "agent");
-  seedAgentStore(path.join(agentDir, "o-agent.sqlite"), true);
+  seedAgentStore(path.join(agentDir, "aurotrone-agent.sqlite"), true);
   const config = { agents: { entries: { main: { agentDir } } } };
   await discoverDatabases(root, config, env, { skipCorruptAgentStores: true });
   expect(listAgentDatabaseAdmissionRefusals({ env })).toEqual([
@@ -715,7 +715,7 @@ it("files a corrupt store reached through a symlinked agentDir under its configu
   const root = dirs.make("state-boundary-symlink-");
   const env = { AUROTRONE_STATE_DIR: root };
   const archive = path.join(root, "agents", "archive", "agent");
-  const file = seedAgentStore(path.join(archive, "o-agent.sqlite"), true);
+  const file = seedAgentStore(path.join(archive, "aurotrone-agent.sqlite"), true);
   const agentDir = path.join(root, "links", "main-agent");
   fs.mkdirSync(path.dirname(agentDir), { recursive: true });
   fs.symlinkSync(archive, agentDir, "dir");
@@ -730,8 +730,8 @@ it("does not let a corrupt old default store refuse an agent that moved", async 
   const env = { AUROTRONE_STATE_DIR: root };
   const custom = path.join(dirs.make("state-boundary-moved-custom-"), "agents");
   const agentDir = path.join(custom, "main", "agent");
-  const current = seedAgentStore(path.join(agentDir, "o-agent.sqlite"));
-  seedAgentStore(path.join(root, "agents", "main", "agent", "o-agent.sqlite"), true);
+  const current = seedAgentStore(path.join(agentDir, "aurotrone-agent.sqlite"));
+  seedAgentStore(path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite"), true);
   const config = {
     session: { store: path.join(custom, "{agentId}", "sessions", "sessions.json") },
     agents: { entries: { main: { agentDir } } },

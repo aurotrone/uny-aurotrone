@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import { afterEach, expect, it, vi } from "vitest";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
   readBestEffortConfig,
@@ -19,7 +19,7 @@ function resolutionWarning(configPath: string) {
 }
 
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   resetConfigOverrides();
 });
 
@@ -43,7 +43,7 @@ it("records why an unparseable config was ignored by best-effort reads", async (
 
 it("preserves Windows case-insensitive env lookup in isolated reads", async () => {
   await withTempHome(async (home) => {
-    const mixedCaseKey = "O_Config_Path";
+    const mixedCaseKey = "Aurotrone_Config_Path";
     const customConfigPath = `${home}/custom-aurotrone.json`;
     await withEnvAsync(
       { AUROTRONE_CONFIG_PATH: undefined, [mixedCaseKey]: customConfigPath },

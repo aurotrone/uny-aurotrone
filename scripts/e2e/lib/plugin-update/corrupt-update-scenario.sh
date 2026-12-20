@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 source scripts/e2e/lib/plugins/fixtures.sh
 
-o_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
+aurotrone_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
 
 export npm_config_loglevel=error
 export npm_config_fund=false
@@ -17,29 +17,29 @@ export AUROTRONE_NO_ONBOARD=1
 export AUROTRONE_NO_PROMPT=1
 
 candidate_package="${AUROTRONE_CURRENT_PACKAGE_TGZ:?missing AUROTRONE_CURRENT_PACKAGE_TGZ}"
-update_timeout_seconds="$(o_e2e_read_positive_int_env AUROTRONE_UPDATE_CORRUPT_PLUGIN_TIMEOUT_SECONDS 900)"
+update_timeout_seconds="$(aurotrone_e2e_read_positive_int_env AUROTRONE_UPDATE_CORRUPT_PLUGIN_TIMEOUT_SECONDS 900)"
 default_update_step_timeout_seconds="$update_timeout_seconds"
 if [ "$update_timeout_seconds" -gt 60 ]; then
   default_update_step_timeout_seconds=$((10#$update_timeout_seconds - 30))
 fi
-update_step_timeout_seconds="$(o_e2e_read_positive_int_env AUROTRONE_UPDATE_CORRUPT_PLUGIN_STEP_TIMEOUT_SECONDS "$default_update_step_timeout_seconds")"
+update_step_timeout_seconds="$(aurotrone_e2e_read_positive_int_env AUROTRONE_UPDATE_CORRUPT_PLUGIN_STEP_TIMEOUT_SECONDS "$default_update_step_timeout_seconds")"
 echo "Installing prepared candidate before same-schema corrupt-plugin update..."
-if ! o_e2e_maybe_timeout "${AUROTRONE_E2E_NPM_INSTALL_TIMEOUT:-600s}" npm install -g --prefix /tmp/npm-prefix --omit=optional "$candidate_package" >/tmp/o-update-corrupt-baseline-install.log 2>&1; then
-  o_e2e_print_log /tmp/o-update-corrupt-baseline-install.log >&2
+if ! aurotrone_e2e_maybe_timeout "${AUROTRONE_E2E_NPM_INSTALL_TIMEOUT:-600s}" npm install -g --prefix /tmp/npm-prefix --omit=optional "$candidate_package" >/tmp/aurotrone-update-corrupt-baseline-install.log 2>&1; then
+  aurotrone_e2e_print_log /tmp/aurotrone-update-corrupt-baseline-install.log >&2
   exit 1
 fi
 
-package_root="$(o_e2e_package_root /tmp/npm-prefix)"
-entry="$package_root/o.mjs"
+package_root="$(aurotrone_e2e_package_root /tmp/npm-prefix)"
+entry="$package_root/aurotrone.mjs"
 export AUROTRONE_ENTRY="$entry"
 
-npm_pack_dir="$(mktemp -d "/tmp/o-corrupt-plugin-pack.XXXXXX")"
-npm_registry_dir="$(mktemp -d "/tmp/o-corrupt-plugin-registry.XXXXXX")"
+npm_pack_dir="$(mktemp -d "/tmp/aurotrone-corrupt-plugin-pack.XXXXXX")"
+npm_registry_dir="$(mktemp -d "/tmp/aurotrone-corrupt-plugin-registry.XXXXXX")"
 trap 'rm -rf "$npm_pack_dir" "$npm_registry_dir"' EXIT
-future_package="$npm_pack_dir/o-future.tgz"
-node scripts/e2e/lib/update-first-hop-package-fixtures.mjs   future-tarball "$candidate_package" "$future_package"   >/tmp/o-corrupt-plugin-update-method.json
-cat /tmp/o-corrupt-plugin-update-method.json
-future_version="$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).targetVersion' /tmp/o-corrupt-plugin-update-method.json)"
+future_package="$npm_pack_dir/aurotrone-future.tgz"
+node scripts/e2e/lib/update-first-hop-package-fixtures.mjs   future-tarball "$candidate_package" "$future_package"   >/tmp/aurotrone-corrupt-plugin-update-method.json
+cat /tmp/aurotrone-corrupt-plugin-update-method.json
+future_version="$(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).targetVersion' /tmp/aurotrone-corrupt-plugin-update-method.json)"
 pack_fixture_plugin "$npm_pack_dir" /tmp/demo-corrupt-plugin.tgz demo-corrupt-plugin 0.0.1 demo.corrupt "Demo Corrupt Plugin"
 (
 
@@ -48,8 +48,8 @@ pack_fixture_plugin "$npm_pack_dir" /tmp/demo-corrupt-plugin.tgz demo-corrupt-pl
   start_npm_fixture_registry "@aurotrone/demo-corrupt-plugin" "0.0.1" /tmp/demo-corrupt-plugin.tgz "$npm_registry_dir"
 
   echo "Installing managed external plugin..."
-  if ! o_e2e_fixture_plugin_command node "$entry" -- plugins install "npm:@aurotrone/demo-corrupt-plugin@0.0.1" --force >/tmp/o-corrupt-plugin-install.log 2>&1; then
-    o_e2e_print_log /tmp/o-corrupt-plugin-install.log >&2
+  if ! aurotrone_e2e_fixture_plugin_command node "$entry" -- plugins install "npm:@aurotrone/demo-corrupt-plugin@0.0.1" --force >/tmp/aurotrone-corrupt-plugin-install.log 2>&1; then
+    aurotrone_e2e_print_log /tmp/aurotrone-corrupt-plugin-install.log >&2
     exit 1
   fi
   node "$entry" config set plugins.allow '["demo-corrupt-plugin"]' >/dev/null
@@ -57,7 +57,7 @@ pack_fixture_plugin "$npm_pack_dir" /tmp/demo-corrupt-plugin.tgz demo-corrupt-pl
 
   node "$entry" config set plugins.entries.codex.enabled false >/dev/null
   node scripts/e2e/lib/plugin-update/probe.mjs assert-corrupt-policy-preserved "$AUROTRONE_CONFIG_PATH" demo-corrupt-plugin
-  node "$entry" plugins inspect demo-corrupt-plugin --runtime --json >/tmp/o-corrupt-plugin-before.json
+  node "$entry" plugins inspect demo-corrupt-plugin --runtime --json >/tmp/aurotrone-corrupt-plugin-before.json
 )
 
 plugin_dir="$(
@@ -69,7 +69,7 @@ plugin_dir="$(
       throw new Error("missing plugin install path in inspect output");
     }
     process.stdout.write(installPath);
-  ' /tmp/o-corrupt-plugin-before.json
+  ' /tmp/aurotrone-corrupt-plugin-before.json
 )"
 rm -f "$plugin_dir/package.json"
 if [ -f "$plugin_dir/package.json" ]; then
@@ -102,14 +102,14 @@ process.stdout.write(JSON.stringify({
     ? JSON.parse(fs.readFileSync(packageJsonPath, "utf8"))
     : null,
   entry: fs.readFileSync(path.join(pluginDir, "index.js"), "utf8"),
-  manifest: fs.readFileSync(path.join(pluginDir, "o.plugin.json"), "utf8"),
+  manifest: fs.readFileSync(path.join(pluginDir, "aurotrone.plugin.json"), "utf8"),
 }));
 NODE
 }
 
 run_corrupt_update() {
   local output_prefix="$1"
-  o_e2e_maybe_timeout "${update_timeout_seconds}s" \
+  aurotrone_e2e_maybe_timeout "${update_timeout_seconds}s" \
     node "$entry" update \
     --channel beta \
     --tag "$future_package" \
@@ -122,18 +122,18 @@ run_corrupt_update() {
 
 echo "Updating core while the corrupt plugin target is unavailable..."
 state_before_update="$(capture_corrupt_state)"
-if run_corrupt_update /tmp/o-corrupt-plugin-unavailable; then
+if run_corrupt_update /tmp/aurotrone-corrupt-plugin-unavailable; then
   update_status=0
 else
   update_status=$?
 fi
 if [ "$update_status" -ne 0 ]; then
   echo "Unavailable plugin target blocked the core update." >&2
-  o_e2e_print_log /tmp/o-corrupt-plugin-unavailable.err >&2
-  o_e2e_print_log /tmp/o-corrupt-plugin-unavailable.json >&2
+  aurotrone_e2e_print_log /tmp/aurotrone-corrupt-plugin-unavailable.err >&2
+  aurotrone_e2e_print_log /tmp/aurotrone-corrupt-plugin-unavailable.json >&2
   exit "$update_status"
 fi
-node scripts/e2e/lib/plugin-update/probe.mjs assert-settled-corrupt-update /tmp/o-corrupt-plugin-unavailable.json demo-corrupt-plugin "$entry" "$future_version" unavailable
+node scripts/e2e/lib/plugin-update/probe.mjs assert-settled-corrupt-update /tmp/aurotrone-corrupt-plugin-unavailable.json demo-corrupt-plugin "$entry" "$future_version" unavailable
 if [ "$(capture_corrupt_state)" != "$state_before_update" ]; then
   echo "Unavailable plugin update changed its install record, retained payload, or user choices." >&2
   exit 1
@@ -146,18 +146,18 @@ mkdir "$npm_registry_dir/recovery"
 export AUROTRONE_NPM_REGISTRY_UPSTREAM="${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_URL:-https://registry.npmjs.org/}"
 start_npm_fixture_registry "@aurotrone/demo-corrupt-plugin" "0.0.1" /tmp/demo-corrupt-plugin.tgz "$npm_registry_dir/recovery"
 echo "Updating Aurotrone with a recoverable corrupt plugin present..."
-if run_corrupt_update /tmp/o-update-corrupt-plugin; then
+if run_corrupt_update /tmp/aurotrone-update-corrupt-plugin; then
   update_status=0
 else
   update_status=$?
 fi
 if [ "$update_status" -ne 0 ]; then
   echo "aurotrone update failed or timed out after ${update_timeout_seconds}s with corrupt plugin present" >&2
-  o_e2e_print_log /tmp/o-update-corrupt-plugin.err >&2
-  o_e2e_print_log /tmp/o-update-corrupt-plugin.json >&2
+  aurotrone_e2e_print_log /tmp/aurotrone-update-corrupt-plugin.err >&2
+  aurotrone_e2e_print_log /tmp/aurotrone-update-corrupt-plugin.json >&2
   exit "$update_status"
 fi
-node scripts/e2e/lib/plugin-update/probe.mjs assert-settled-corrupt-update /tmp/o-update-corrupt-plugin.json demo-corrupt-plugin "$entry" "$future_version" repaired
+node scripts/e2e/lib/plugin-update/probe.mjs assert-settled-corrupt-update /tmp/aurotrone-update-corrupt-plugin.json demo-corrupt-plugin "$entry" "$future_version" repaired
 
 node --input-type=module - "$state_before_update" "$(capture_corrupt_state)" <<'NODE'
 import assert from "node:assert/strict";

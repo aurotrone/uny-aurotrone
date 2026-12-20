@@ -245,8 +245,8 @@ describe("assistantTraceTextFilter streamed projection", () => {
       [
         "A",
         "⚠️ 🛠️ `run aurotrone definitely-not-a-real-subcommand (agent)` failed",
-        "⚠️ 🛠️ gh search issues --repo o/o --state open --no-search-pages.jsonl /tmp/o_open_unlabeled_current.json (agent) failed",
-        "⚠️ 🛠️ gh search issues --repo o/o --state open (agent) failed: command timed out",
+        "⚠️ 🛠️ gh search issues --repo aurotrone/aurotrone --state open --no-search-pages.jsonl /tmp/aurotrone_open_unlabeled_current.json (agent) failed",
+        "⚠️ 🛠️ gh search issues --repo aurotrone/aurotrone --state open (agent) failed: command timed out",
         "⚠️ 🛠️ Exec failed: `python3 /path/to/daily-cost-audit.py` (exit 1)",
         "⚠️ 🛠️ Bash failed: `git status` (workspace) (exit 1)",
         "⚠️ 🛠️ Exec failed (exit 1)",

@@ -1,19 +1,19 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 
 /// Builds the gateway-scoped facade over the two installation-wide databases
-/// shared with iOS through OKit.
+/// shared with iOS through AurotroneKit.
 enum MacChatTranscriptCache {
     struct Context {
-        let store: OChatSQLiteTranscriptCache
-        let routingIdentity: OChatSessionRoutingIdentity?
+        let store: AurotroneChatSQLiteTranscriptCache
+        let routingIdentity: AurotroneChatSessionRoutingIdentity?
     }
 
     /// Every chat window for one gateway must share the same outbox actor.
     /// Otherwise a newly opened window can mistake another live window's
     /// claimed send for crash residue during its first recovery pass.
-    @MainActor private static var databasesByDirectory: [String: OClientDatabases] = [:]
-    @MainActor private static var storesByKey: [String: OChatSQLiteTranscriptCache] = [:]
+    @MainActor private static var databasesByDirectory: [String: AurotroneClientDatabases] = [:]
+    @MainActor private static var storesByKey: [String: AurotroneChatSQLiteTranscriptCache] = [:]
 
     /// Stable identity of the gateway this app talks to, derivable offline
     /// (the cache pre-paints before any connection is up). Keys must not
@@ -81,7 +81,7 @@ enum MacChatTranscriptCache {
     /// command outbox, and callers wire both protocol facets from one instance.
     @MainActor
     static func currentGatewayID() -> String? {
-        self.gatewayID(root: OConfigFile.loadDict())
+        self.gatewayID(root: AurotroneConfigFile.loadDict())
     }
 
     @MainActor
@@ -98,7 +98,7 @@ enum MacChatTranscriptCache {
         }
         return self.gatewayID(
             mode: mode,
-            localStateDir: OPaths.stateDirURL,
+            localStateDir: AurotronePaths.stateDirURL,
             remoteTransport: resolution.transport,
             directURL: resolution.directURL,
             sshTarget: sshTarget,
@@ -134,7 +134,7 @@ enum MacChatTranscriptCache {
     }
 
     @MainActor
-    static func store(databaseDirectoryURL: URL, gatewayID: String) -> OChatSQLiteTranscriptCache? {
+    static func store(databaseDirectoryURL: URL, gatewayID: String) -> AurotroneChatSQLiteTranscriptCache? {
         guard let databases = self.databases(
             directoryURL: databaseDirectoryURL,
             legacyDirectoryURL: databaseDirectoryURL)
@@ -144,8 +144,8 @@ enum MacChatTranscriptCache {
 
     @MainActor
     private static func store(
-        databases: OClientDatabases,
-        gatewayID: String) -> OChatSQLiteTranscriptCache
+        databases: AurotroneClientDatabases,
+        gatewayID: String) -> AurotroneChatSQLiteTranscriptCache
     {
         let key = "\(databases.directoryURL.standardizedFileURL.path)|\(gatewayID)"
         if let store = storesByKey[key] {
@@ -159,7 +159,7 @@ enum MacChatTranscriptCache {
     @MainActor
     private static func databases(
         directoryURL: URL,
-        legacyDirectoryURL: URL) -> OClientDatabases?
+        legacyDirectoryURL: URL) -> AurotroneClientDatabases?
     {
         let key = directoryURL.standardizedFileURL.path
         if let databases = databasesByDirectory[key] {
@@ -170,7 +170,7 @@ enum MacChatTranscriptCache {
             databases.retryLegacyImport()
             return databases
         }
-        guard let databases = try? OClientDatabases(
+        guard let databases = try? AurotroneClientDatabases(
             directoryURL: directoryURL,
             legacyDirectoryURLs: [legacyDirectoryURL])
         else { return nil }

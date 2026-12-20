@@ -105,8 +105,8 @@ it("requests live output when reply navigation reveals an auto-expanded running 
     runId,
     toolCallId: "recent",
     timestamp: 1000,
-    __oToolStreamLive: true,
-    __o: { id: "original", runId },
+    __aurotroneToolStreamLive: true,
+    __aurotrone: { id: "original", runId },
     content: [
       { type: "toolcall", id: "recent", name: "exec", arguments: { command: "printf report" } },
     ],
@@ -185,7 +185,7 @@ it.each([
             ...source,
             role: "user",
             content: [],
-            __o: { ...source["__o"], replyToId: "elsewhere" },
+            __aurotrone: { ...source["__aurotrone"], replyToId: "elsewhere" },
           }
         : source,
       reply,
@@ -283,7 +283,7 @@ it.each([false, true])(
         role: "user",
         content: "Prepare an answer",
         timestamp: 0,
-        ...(framed ? { __o: { idempotencyKey: "source-run:user" } } : {}),
+        ...(framed ? { __aurotrone: { idempotencyKey: "source-run:user" } } : {}),
       },
       {
         ...sourceMessage,
@@ -341,14 +341,14 @@ it.each([true, false])(
       ...props.messages,
       {
         role: "assistant",
-        api: "o-transcript",
+        api: "aurotrone-transcript",
         provider: "aurotrone",
         model: "automation-result",
         stopReason: "stop",
         content: "New application error.",
         timestamp: 4_000,
-        oAutomation: { kind: "cron", jobId: "saved-watcher", runId: "cron-1" },
-        __o: { id: "alert" },
+        aurotroneAutomation: { kind: "cron", jobId: "saved-watcher", runId: "cron-1" },
+        __aurotrone: { id: "alert" },
       },
     ];
     rerender();
@@ -391,7 +391,7 @@ const prompt = keyedPrompt();
 const unrelated = turn("p3", "user", "Unrelated", bob);
 const answer = (metadata: object = {}) => ({
   ...turn("a4", "assistant", "Tô aqui", metadata),
-  oDelivery: { replyToCurrent: true },
+  aurotroneDelivery: { replyToCurrent: true },
 });
 const linkedAnswer = answer({ runId: "run-a" });
 const olderPrompt = turn("p3", "user", "Unrelated", alice);
@@ -407,14 +407,14 @@ const systemReply = [
 ];
 const deliveredSend = (automation?: object) => ({
   role: "assistant",
-  api: "o-transcript",
+  api: "aurotrone-transcript",
   provider: "aurotrone",
   model: "automation-result",
   stopReason: "stop",
   content: "Has the payment been recorded?",
   timestamp: 4,
-  __o: { id: "a4", idempotencyKey: "outbound-delivery:delivery-1:0" },
-  ...(automation ? { oAutomation: automation } : {}),
+  __aurotrone: { id: "a4", idempotencyKey: "outbound-delivery:delivery-1:0" },
+  ...(automation ? { aurotroneAutomation: automation } : {}),
 });
 
 it("keeps one reply header when a context handoff is recorded after commentary starts", async () => {
@@ -547,8 +547,8 @@ it.each([
           ...(loaded ? [sourceMessage] : []),
           {
             ...followUp,
-            __o: {
-              ...followUp["__o"],
+            __aurotrone: {
+              ...followUp["__aurotrone"],
               replyToPreview: { text: "The original answer", senderLabel: "Auro" },
             },
           },

@@ -4,29 +4,29 @@ import {
   deleteSessionEntryLifecycle,
   replaceSessionEntrySync,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createDefaultProactiveJob } from "../../cron/default-proactive-job.js";
 import { saveProactiveJobsForTest } from "../../cron/proactive-job.test-support.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { recordAgentDatabaseAdmissions } from "../../state/agent-database-admission.js";
-import { registerOAgentDatabase } from "../../state/o-agent-db-registry.js";
+import { registerAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-registry.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { prepareStatusSessionStores } from "../../status/session-stores.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import type { SessionRowProjection } from "../session-row-projection.js";
 import { createTestProjection } from "../session-row-projection.read-fixture.test-support.js";
 import { buildHealthAgentSummaries, resolveHealthAgentOrder } from "./collector.js";
 
-const test = baseIt.extend<{ state: OTestState }>({
-  state: async ({ task: _task }, use) => withOTestState({ scenario: "minimal" }, use),
+const test = baseIt.extend<{ state: AurotroneTestState }>({
+  state: async ({ task: _task }, use) => withAurotroneTestState({ scenario: "minimal" }, use),
 });
 
 beforeEach(() => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }));
@@ -34,12 +34,12 @@ afterEach(async () => {
   vi.restoreAllMocks();
   vi.useRealTimers();
   recordAgentDatabaseAdmissions([], { source: "startup" });
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   await closeStateDatabaseForTest();
 });
 
-function sessionConfig(store?: string): OConfig {
+function sessionConfig(store?: string): AurotroneConfig {
   return {
     agents: {
       ownership: "explicit",
@@ -64,7 +64,7 @@ async function readStatusSessionStores(...args: Parameters<typeof prepareStatusS
   return (await prepareStatusSessionStores(...args)).publish();
 }
 
-function readHealth(cfg: OConfig, projection: SessionRowProjection) {
+function readHealth(cfg: AurotroneConfig, projection: SessionRowProjection) {
   return buildHealthAgentSummaries(cfg, resolveHealthAgentOrder(cfg), projection);
 }
 
@@ -141,7 +141,7 @@ test("reuses unchanged stores while refreshing heartbeat, age and changed rows",
   const key = "agent:worker:first";
   await deleteSessionEntryLifecycle({
     agentId: "worker",
-    storePath: resolveOAgentSqlitePath({ agentId: "worker" }),
+    storePath: resolveAurotroneAgentSqlitePath({ agentId: "worker" }),
     archiveTranscript: false,
     target: { canonicalKey: key, storeKeys: [key] },
   });
@@ -242,12 +242,12 @@ test("updates shared-store summary windows from row publications without rescann
 });
 
 test("deletes only the physical summary for a federated sentinel", async ({ state }) => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { entries: { main: {} } },
     session: { scope: "global", store: state.statePath("secondary-{agentId}.sqlite") },
   };
   setRuntimeConfigSnapshot(cfg);
-  const primary = resolveOAgentSqlitePath({ agentId: "main" });
+  const primary = resolveAurotroneAgentSqlitePath({ agentId: "main" });
   const secondary = state.statePath("secondary-main.sqlite");
   for (const [storePath, sessionId, updatedAt] of [
     [primary, "primary", 2],
@@ -257,7 +257,7 @@ test("deletes only the physical summary for a federated sentinel", async ({ stat
       { agentId: "main", storePath, sessionKey: "global" },
       { sessionId, updatedAt },
     );
-    registerOAgentDatabase({ agentId: "main", path: storePath });
+    registerAurotroneAgentDatabase({ agentId: "main", path: storePath });
   }
   using projection = await createTestProjection({ cfg, modelCatalog: [] });
   await settleProjection(projection);

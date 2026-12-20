@@ -11,7 +11,7 @@ import { canCallGatewayMethod } from "../../lib/gateway-methods.ts";
 export type CustodianSessionVariant = "onboarding" | "new-agent" | "caretaker";
 
 export function canCallCustodianChat(snapshot: ApplicationGatewaySnapshot): boolean {
-  return canCallGatewayMethod(snapshot, "o.chat", "operator.admin", {
+  return canCallGatewayMethod(snapshot, "aurotrone.chat", "operator.admin", {
     requireAdvertisement: false,
   });
 }

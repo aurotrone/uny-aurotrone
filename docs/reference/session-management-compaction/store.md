@@ -74,7 +74,7 @@ the consumer contracts required before enforcing resident budgets after writes.
 
 Per agent, on the Gateway host (resolved via `src/config/sessions.ts`):
 
-- Runtime session row store: `~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite`
-- Runtime transcript rows: `~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite`
+- Runtime session row store: `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`
+- Runtime transcript rows: `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`
 - Legacy/archive transcript artifacts: `~/.aurotrone/agents/<agentId>/sessions/`
 - Legacy row migration input: `~/.aurotrone/agents/<agentId>/sessions/sessions.json`

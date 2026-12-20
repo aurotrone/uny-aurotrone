@@ -1,5 +1,5 @@
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginOrigin } from "../plugins/plugin-origin.types.js";
 import {
   collectChannelConfigAssignments,
@@ -10,7 +10,7 @@ import { collectPluginConfigAssignments } from "./runtime-config-collectors-plug
 import type { ResolverContext } from "./runtime-shared.js";
 
 export async function collectConfigAssignments(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   context: ResolverContext;
   inspectChannelContracts?: ChannelContractInspection;
   agentId?: string;

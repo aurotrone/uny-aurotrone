@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveAgentDir, resolveAgentWorkspaceDir } from "./agent-scope-config.js";
 import { readCapturedPreparedModelRuntimeCatalog } from "./prepared-model-runtime.capture.js";
 import { acquireAgentRunPreparedModelRuntime } from "./prepared-model-runtime.js";
@@ -9,7 +9,7 @@ import type {
 import { projectReplyDispatchRuntime } from "./prepared-reply-dispatch-runtime.js";
 
 export async function loadRunReplyDispatchRuntime(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   abortSignal?: AbortSignal;
   onRuntimeLease: (lease: PreparedModelRuntimeLease) => void;

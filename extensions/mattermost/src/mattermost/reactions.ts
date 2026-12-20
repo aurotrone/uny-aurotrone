@@ -1,4 +1,4 @@
-import type { ChannelMessageActionContext } from "o/plugin-sdk/channel-contract";
+import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
 import { normalizeMattermostMessagingTarget } from "../normalize.js";
 import { resolveMattermostAccount } from "./accounts.js";
 import {
@@ -8,14 +8,14 @@ import {
   type MattermostClient,
   type MattermostPost,
 } from "./client.js";
-import type { OConfig } from "./runtime-api.js";
+import type { AurotroneConfig } from "./runtime-api.js";
 
 type ConversationReadInvocationOrigin = NonNullable<
   ChannelMessageActionContext["conversationReadOrigin"]
 >;
 type Result = { ok: true } | { ok: false; error: string };
 type ReactionParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   postId: string;
   emojiName: string;
   accountId?: string | null;

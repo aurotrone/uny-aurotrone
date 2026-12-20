@@ -3,29 +3,29 @@ import SwiftUI
 import UIKit
 import XCTest
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 final class ChatRunFailureTests: XCTestCase {
     func testConsecutiveFailuresKeepPartialReplyAndNextTurn() throws {
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main",
             transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         defer { model.detachTransport() }
-        let history = try JSONDecoder().decode([OChatMessage].self, from: Data(#"""
+        let history = try JSONDecoder().decode([AurotroneChatMessage].self, from: Data(#"""
         [
           {"role":"assistant","content":"Partial reply"},
           {"role":"custom","customType":"run-failed-before-reply","content":"Timeout one",
-           "oRunError":{"runId":"a","summary":"Timeout one"}},
+           "aurotroneRunError":{"runId":"a","summary":"Timeout one"}},
           {"role":"custom","customType":"run-failed-before-reply","content":"Timeout two",
-           "oRunError":{"runId":"b","summary":"Timeout two"}},
+           "aurotroneRunError":{"runId":"b","summary":"Timeout two"}},
           {"role":"user","content":"Next question"},
           {"role":"custom","customType":"run-failed-before-reply","content":"Sign-in failed",
-           "oRunError":{"runId":"c","summary":"Sign-in failed",
+           "aurotroneRunError":{"runId":"c","summary":"Sign-in failed",
                                "cause":{"provider":"anthropic","failoverReason":"auth"}}}
         ]
         """#.utf8))
-        let cached = try JSONDecoder().decode([OChatMessage].self, from: JSONEncoder().encode(history))
+        let cached = try JSONDecoder().decode([AurotroneChatMessage].self, from: JSONEncoder().encode(history))
         model.replaceMessages(cached)
         let transcript = ChatTranscriptPresentation.Inputs(
             model.transcriptMessages,
@@ -50,28 +50,28 @@ final class ChatRunFailureTests: XCTestCase {
     }
 
     func testReplayedReceiptIsNotAnotherTryAndTextIsNotACause() throws {
-        let rows = try JSONDecoder().decode([OChatMessage].self, from: Data(#"""
+        let rows = try JSONDecoder().decode([AurotroneChatMessage].self, from: Data(#"""
         [
           {"role":"custom","customType":"run-failed-before-reply","content":"Sign in",
-           "oRunError":{"runId":"a","summary":"Sign in"}},
+           "aurotroneRunError":{"runId":"a","summary":"Sign in"}},
           {"role":"custom","customType":"run-failed-before-reply","content":"Sign in",
-           "oRunError":{"runId":"a","summary":"Sign in"}},
+           "aurotroneRunError":{"runId":"a","summary":"Sign in"}},
           {"role":"custom","customType":"run-failed-before-reply","content":"Legacy notice",
-           "oRunError":{"runId":" ","summary":"Sign in"}},
-          {"role":"assistant","content":"Answer","oRunError":{"runId":"b","summary":"Sign in"}}
+           "aurotroneRunError":{"runId":" ","summary":"Sign in"}},
+          {"role":"assistant","content":"Answer","aurotroneRunError":{"runId":"b","summary":"Sign in"}}
         ]
         """#.utf8))
         let failure = try XCTUnwrap(ChatRunFailure(Array(rows.prefix(2))))
         XCTAssertEqual(failure.summaries, ["Sign in"])
         XCTAssertFalse(failure.needsSignIn)
         XCTAssertNil(ChatRunFailure(rows))
-        XCTAssertTrue(OChatDisplayOptions.assistantTrace.isMessageVisible(rows[2], activeRunIDs: []))
-        XCTAssertTrue(OChatDisplayOptions.assistantTrace.isMessageVisible(rows[3], activeRunIDs: []))
+        XCTAssertTrue(AurotroneChatDisplayOptions.assistantTrace.isMessageVisible(rows[2], activeRunIDs: []))
+        XCTAssertTrue(AurotroneChatDisplayOptions.assistantTrace.isMessageVisible(rows[3], activeRunIDs: []))
     }
 
     func testSecondModelChangeDoesNotRestoreResolvedFailure() async throws {
         let transport = LocalFixtureChatTransport(fixture: .appScreenshots)
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
         model.healthOK = true
         await model.fetchSessions(limit: 1)
@@ -79,9 +79,9 @@ final class ChatRunFailureTests: XCTestCase {
         await model.loadComposerCapabilities()
         let current = try XCTUnwrap(model.modelChoices.first { model.isCurrentPickerModel($0) })
         let other = try XCTUnwrap(model.modelChoices.first { $0.selectionID != current.selectionID })
-        let history = try JSONDecoder().decode([OChatMessage].self, from: Data(#"""
+        let history = try JSONDecoder().decode([AurotroneChatMessage].self, from: Data(#"""
         [{"role":"custom","customType":"run-failed-before-reply","content":"Limit reached",
-          "oRunError":{"runId":"limit","summary":"Limit reached",
+          "aurotroneRunError":{"runId":"limit","summary":"Limit reached",
                               "cause":{"provider":"openai","failoverReason":"rate_limit"}}}]
         """#.utf8))
         model.replaceMessages(history)
@@ -95,13 +95,13 @@ final class ChatRunFailureTests: XCTestCase {
     }
 
     func testTerminalErrorPreservesRecoveryOnlyForMatchingReceipt() throws {
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main",
             transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         defer { model.detachTransport() }
-        let history = try JSONDecoder().decode([OChatMessage].self, from: Data(#"""
+        let history = try JSONDecoder().decode([AurotroneChatMessage].self, from: Data(#"""
         [{"role":"custom","customType":"run-failed-before-reply","content":"Sign-in failed",
-          "oRunError":{"runId":"first","summary":"Sign-in failed",
+          "aurotroneRunError":{"runId":"first","summary":"Sign-in failed",
                               "cause":{"provider":"anthropic","failoverReason":"auth"}}}]
         """#.utf8))
         model.adoptRun(runId: "first", bufferedText: "")
@@ -126,7 +126,7 @@ final class ChatRunFailureTests: XCTestCase {
         let fallback = try XCTUnwrap(model.statusStrip.current)
         XCTAssertNil(fallback.action)
         XCTAssertNil(model.replyFailure)
-        let next = OChatMessage(role: "user", content: [.init(type: "text", text: "Next")], timestamp: 2)
+        let next = AurotroneChatMessage(role: "user", content: [.init(type: "text", text: "Next")], timestamp: 2)
         model.replaceMessages([next])
         host.view.setNeedsLayout()
         host.view.layoutIfNeeded()
@@ -134,7 +134,7 @@ final class ChatRunFailureTests: XCTestCase {
     }
 
     func testFailedReplyYieldsToModelSignInAndClearsOnSend() {
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main",
             transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         defer { model.detachTransport() }
@@ -143,9 +143,9 @@ final class ChatRunFailureTests: XCTestCase {
             runId: "failed", sessionKey: "main", state: "error", message: nil, errorMessage: nil)))
         XCTAssertNil(model.errorText)
         XCTAssertEqual(model.statusStrip.current?.id, ChatRunFailure.stripID)
-        model.statusStrip.post(OChatStatus(
+        model.statusStrip.post(AurotroneChatStatus(
             id: ChatModelSignInStrip.id,
-            priority: OChatStatusPriority.modelSignIn,
+            priority: AurotroneChatStatusPriority.modelSignIn,
             text: "Sign in",
             tone: .error,
             scope: .app))

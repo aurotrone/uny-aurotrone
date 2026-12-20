@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import "../test-utils/prepare-compiled-subprocesses.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type {
   ImageGenerationProviderPlugin,
   VideoGenerationProviderPlugin,
@@ -46,7 +46,7 @@ beforeEach(() => {
 
 describe("image-generation provider registry", () => {
   it("ignores prototype-like provider ids and aliases", () => {
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
     resolvePluginCapabilityProvidersMock.mockReturnValue([
       createImageProvider({ id: "__proto__", aliases: ["constructor", "prototype"] }),
       createImageProvider({ id: "safe-image", aliases: ["safe-alias", "constructor"] }),

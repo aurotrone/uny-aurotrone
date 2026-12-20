@@ -14,7 +14,7 @@ import {
 } from "../../process/exec-spawn.js";
 import { defaultRuntime } from "../../runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { VERSION } from "../../version.js";
 import {
   expectNoCalls,
@@ -111,15 +111,15 @@ vi.mock("../../plugins/plugin-lifecycle-lease.js", () => ({
   },
 }));
 
-vi.mock("../../state/o-state-ownership-preflight.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../state/o-state-ownership-preflight.js")>()),
-  assertOStateWriteAllowedAtPath: vi.fn(async () => undefined),
+vi.mock("../../state/aurotrone-state-ownership-preflight.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../state/aurotrone-state-ownership-preflight.js")>()),
+  assertAurotroneStateWriteAllowedAtPath: vi.fn(async () => undefined),
 }));
 
 vi.mock("./shared.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./shared.js")>()),
   readPackageVersion: vi.fn(async () => "2026.8.27"),
-  resolveUpdateRoot: vi.fn(async () => "/tmp/o"),
+  resolveUpdateRoot: vi.fn(async () => "/tmp/aurotrone"),
   tryWriteCompletionCache: vi.fn(async () => "completed"),
 }));
 
@@ -220,7 +220,7 @@ function convergeCurrent(overrides: Partial<Parameters<typeof convergeUpdatePlug
       reason: "already-current",
       durationMs: 1,
     }),
-    root: "/fixture/o",
+    root: "/fixture/aurotrone",
     installKindChanged: false,
     configSnapshot: validConfigSnapshot,
     requestedChannel: null,
@@ -275,7 +275,7 @@ describe("update plugin lifecycle lease boundaries", () => {
   afterEach(cleanupUpdateCommandTest);
 
   beforeEach(async () => {
-    mocks.databasePath = path.join(dirs.make("update-lease-order-"), "state", "o.sqlite");
+    mocks.databasePath = path.join(dirs.make("update-lease-order-"), "state", "aurotrone.sqlite");
     vi.clearAllMocks();
     vi.mocked(updatePluginsAfterCoreUpdate).mockReset();
     vi.mocked(completePostCorePluginUpdate).mockReset();
@@ -494,7 +494,7 @@ describe("update plugin lifecycle lease boundaries", () => {
         readyz: true,
         recovery: { serviceRestartSafe: true, service: "healthy", version: "2026.9.4" },
       });
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       expect(listUpdateRuns()[0]?.steps).toEqual(
         expect.arrayContaining([
           expect.objectContaining({ step: "finalize:doctor", status: "failed", exitCode: 23 }),
@@ -532,14 +532,14 @@ describe("update plugin lifecycle lease boundaries", () => {
 
   it("converges an already-current installation in its changed runtime root", async () => {
     const result = await convergeCurrent({
-      result: resultFixture("/tmp/o", {
+      result: resultFixture("/tmp/aurotrone", {
         status: "skipped",
         reason: "already-current",
         before: { version: VERSION },
         after: { version: VERSION },
       }),
-      root: "/tmp/o",
-      previousInstallRoot: "/tmp/o-source",
+      root: "/tmp/aurotrone",
+      previousInstallRoot: "/tmp/aurotrone-source",
     });
     expect(mocks.events).toEqual(["target-convergence:false"]);
     expectNoCalls(updatePluginsAfterCoreUpdate, completePostCorePluginUpdate);
@@ -619,7 +619,7 @@ describe("update plugin lifecycle lease boundaries", () => {
     });
     vi.stubEnv("AUROTRONE_UPDATE_POST_CORE_RESULT_PATH", path.join(handoff, "plugins.json"));
     await resumePostCoreUpdate({
-      root: "/tmp/o",
+      root: "/tmp/aurotrone",
       channel: "stable",
       opts: { yes: true },
       timeoutMs: 1_000,
@@ -660,7 +660,7 @@ describe("update plugin lifecycle lease boundaries", () => {
         vi.mocked(updatePluginsAfterCoreUpdate).mockRejectedValueOnce(failure);
       }
       const run = resumePostCoreUpdate({
-        root: "/tmp/o",
+        root: "/tmp/aurotrone",
         channel: "stable",
         opts: { yes: true },
         timeoutMs: 1_000,

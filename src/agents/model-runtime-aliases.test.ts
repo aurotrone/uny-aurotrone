@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyPluginSetupRegistry } from "../plugins/setup-registry.test-support.js";
 import { prepareSharedAuthStoreOwnershipForNative } from "./auth-profiles/path-resolve.native.js";
 import {
@@ -63,8 +63,8 @@ function expectExecutionProvider(params: ExecutionRequest, expected: string | un
 function createAnthropicAuthConfig(params: {
   order?: string[];
   onlyCliProfile?: boolean;
-  models?: NonNullable<NonNullable<OConfig["agents"]>["defaults"]>["models"];
-}): OConfig {
+  models?: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["models"];
+}): AurotroneConfig {
   return {
     auth: {
       order: params.order ? { anthropic: params.order } : undefined,
@@ -76,7 +76,7 @@ function createAnthropicAuthConfig(params: {
       },
     },
     agents: { defaults: { models: params.models } },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 type AuthConfig = Parameters<typeof createAnthropicAuthConfig>[0];
 afterEach(() => {
@@ -176,7 +176,7 @@ describe("resolveCliRuntimeExecutionProvider", () => {
       agentRuntime: { id: "claude-cli" },
       models: [],
     };
-    const cfg: OConfig = { models: { providers: { anthropic } } };
+    const cfg: AurotroneConfig = { models: { providers: { anthropic } } };
     expectExecutionProvider(
       {
         cfg,
@@ -246,7 +246,7 @@ describe("resolveCliRuntimeExecutionProvider", () => {
       "anthropic/claude-opus-5": { agentRuntime: { id: "claude-cli" } },
       "anthropic/claude-haiku-5": { agentRuntime: { id: " Claude-CLI " } },
     };
-    const config: OConfig = { agents: { defaults: { models } } };
+    const config: AurotroneConfig = { agents: { defaults: { models } } };
     const rows = [
       { provider: "anthropic", id: "claude-opus-5", agentRuntime: { id: "claude-cli" } },
       { provider: "claude-cli", id: "claude-opus-5" },

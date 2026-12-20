@@ -1,6 +1,6 @@
-import { extractErrorCode, formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { MemoryReadResult } from "o/plugin-sdk/memory-core-host-engine-storage";
-import { jsonResult } from "o/plugin-sdk/memory-core-host-runtime-core";
+import { extractErrorCode, formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { MemoryReadResult } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { jsonResult } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
 import {
   attemptMemoryCorpus,
   composeMemoryCorpusMetadata,

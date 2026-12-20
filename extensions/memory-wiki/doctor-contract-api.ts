@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/plugin-entry";
-import type { PluginDoctorStateMigration } from "o/plugin-sdk/runtime-doctor-migrations";
-import { FsSafeError, root as fsRoot } from "o/plugin-sdk/security-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { FsSafeError, root as fsRoot } from "aurotrone/plugin-sdk/security-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { walkMemoryWikiDirectory } from "./src/bounded-walk.js";
 import {
   resolveMemoryWikiAgentConfig,
@@ -29,7 +29,7 @@ export const legacyConfigRules = RETIRED_SETTINGS.map(([section, key, behavior])
   message: `Memory Wiki ${section}.${key} had no effect. ${behavior} Run "aurotrone doctor --fix".`,
 }));
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: OConfig }) {
+export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }) {
   const entry = cfg.plugins?.entries?.["memory-wiki"];
   const config = { ...entry?.config };
   const changes: string[] = [];
@@ -98,7 +98,7 @@ async function openExistingVaultRoot(vaultRoot: string) {
   }
 }
 
-function readConfiguredPluginConfig(config: OConfig): MemoryWikiPluginConfig | undefined {
+function readConfiguredPluginConfig(config: AurotroneConfig): MemoryWikiPluginConfig | undefined {
   const entries = config.plugins?.entries;
   const pluginEntry = isRecord(entries) ? entries["memory-wiki"] : undefined;
   if (!isRecord(pluginEntry) || !isRecord(pluginEntry.config)) {
@@ -108,7 +108,7 @@ function readConfiguredPluginConfig(config: OConfig): MemoryWikiPluginConfig | u
 }
 
 function resolveConfiguredVaultRoots(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 }): string[] {
   const homeDir = resolveHomeDir(params.env);

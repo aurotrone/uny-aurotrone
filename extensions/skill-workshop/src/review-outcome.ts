@@ -1,8 +1,8 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { MessagePresentation } from "o/plugin-sdk/interactive-runtime";
-import { isSilentReplyText } from "o/plugin-sdk/reply-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
-import type { WorkshopChange } from "o/plugin-sdk/skill-workshop-host-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MessagePresentation } from "aurotrone/plugin-sdk/interactive-runtime";
+import { isSilentReplyText } from "aurotrone/plugin-sdk/reply-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+import type { WorkshopChange } from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
 import { resolveSkillWorkshopConfig } from "./config.js";
 import {
   SKILL_WORKSHOP_CHANGE_NOTICE_TYPE,
@@ -106,7 +106,7 @@ function formatWorkshopChangeNotice(
 }
 
 export async function postWorkshopChangeNotice(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   generation: WorkshopSessionGeneration;
   runId: string;
   changes: readonly WorkshopChange[];

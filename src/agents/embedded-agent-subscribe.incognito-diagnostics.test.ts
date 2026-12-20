@@ -16,7 +16,7 @@ vi.mock("../infra/fs-safe.js", () => ({ appendRegularFile }));
 beforeEach(() => {
   appendRegularFile.mockClear();
   vi.stubEnv("AUROTRONE_RAW_STREAM", "1");
-  vi.stubEnv("AUROTRONE_RAW_STREAM_PATH", "/tmp/o-synthetic-raw-stream.jsonl");
+  vi.stubEnv("AUROTRONE_RAW_STREAM_PATH", "/tmp/aurotrone-synthetic-raw-stream.jsonl");
 });
 afterEach(() => vi.unstubAllEnvs());
 

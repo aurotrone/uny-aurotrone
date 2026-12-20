@@ -1,7 +1,7 @@
-import { readManifestProviderDefaultModelRef } from "o/plugin-sdk/provider-catalog-shared";
-import { createProviderConnectionPresetAppliers } from "o/plugin-sdk/provider-onboard";
+import { readManifestProviderDefaultModelRef } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { createProviderConnectionPresetAppliers } from "aurotrone/plugin-sdk/provider-onboard";
 import { DEEPSEEK_BASE_URL, DEEPSEEK_MODEL_CATALOG } from "./models.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 const DEEPSEEK_DEFAULT_MODEL_REF = readManifestProviderDefaultModelRef(manifest, "deepseek")!;
 

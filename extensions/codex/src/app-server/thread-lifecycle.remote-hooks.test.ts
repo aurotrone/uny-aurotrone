@@ -1,5 +1,5 @@
 import path from "node:path";
-import { buildNativeHookRelayCommandPlan } from "o/plugin-sdk/native-hook-relay-runtime";
+import { buildNativeHookRelayCommandPlan } from "aurotrone/plugin-sdk/native-hook-relay-runtime";
 import { expect, it } from "vitest";
 import { ensureCodexAppServerClientRuntime } from "./client-runtime.js";
 import { createFakeCodexAppServerClient } from "./codex-app-server.test-fixtures.js";
@@ -70,7 +70,7 @@ it.each([false, true])(
         const token = `synthetic-token-${++registration}`;
         projection = createCodexNativeHookRemoteCredential({
           config: {
-            url: "https://gateway.example/node/__o__/native-hook",
+            url: "https://gateway.example/node/__aurotrone__/native-hook",
             credentialDirectory: "/private/hooks",
           },
           client,

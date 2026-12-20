@@ -4,7 +4,7 @@ import { splitTrailingAuthProfile } from "../../agents/model-ref-profile.js";
 import type { ModelRef } from "../../agents/model-ref-shared.js";
 import { normalizeModelRef } from "../../agents/model-selection-normalize.js";
 import { makeZeroUsageSnapshot } from "../../agents/usage.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { Api, Message } from "../../llm/types.js";
 import { getChildLogger } from "../../logging.js";
 import { AsyncWorkScope, captureAsyncWorkTracker } from "../../shared/async-work-scope.js";
@@ -42,7 +42,7 @@ import type { RuntimeLogger } from "./types-core.js";
 export type { RuntimeLlmAuthority } from "./runtime-model-policy.js";
 
 export type CreateRuntimeLlmOptions = {
-  getConfig?: () => OConfig | undefined;
+  getConfig?: () => AurotroneConfig | undefined;
   authority?: RuntimeLlmAuthority;
 };
 
@@ -55,7 +55,7 @@ const logger: RuntimeLogger = {
   error: (message, meta) => writeRuntimeLog(defaultLogger, "error", message, meta),
 };
 
-function resolveRuntimeConfig(options: CreateRuntimeLlmOptions): OConfig {
+function resolveRuntimeConfig(options: CreateRuntimeLlmOptions): AurotroneConfig {
   const cfg = options.getConfig?.();
   if (!cfg) {
     throw new Error("Plugin LLM completion requires an injected runtime config scope.");
@@ -65,7 +65,7 @@ function resolveRuntimeConfig(options: CreateRuntimeLlmOptions): OConfig {
 
 async function resolveAgentId(params: {
   request: LlmCompleteParams;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   authority?: RuntimeLlmAuthority;
   allowAgentIdOverride: boolean;
   defaultAgentId?: string;
@@ -119,7 +119,7 @@ function buildMessages(params: {
 }
 
 export async function finalizePluginLlmCompletion(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   assertCurrent: () => void;
   hostPluginId?: string;
   suppressUsage?: boolean;

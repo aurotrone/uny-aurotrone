@@ -180,7 +180,7 @@ export async function containerState(
   ) {
     throw new Error("Container inspect did not return runtime state.");
   }
-  const configHash = isRecord(data.Labels) ? data.Labels["o.configHash"] : null;
+  const configHash = isRecord(data.Labels) ? data.Labels["aurotrone.configHash"] : null;
   return {
     exists: true as const,
     running: data.State.Running,

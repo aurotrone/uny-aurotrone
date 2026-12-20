@@ -25,7 +25,7 @@ it("prepares the real handoff lease before spawn without synchronous host filesy
       restartDrainTimeoutMs: 300_000,
       parentPid: process.pid,
       execPath: process.execPath,
-      argv1: root + "/o.mjs",
+      argv1: root + "/aurotrone.mjs",
       meta: {},
     }),
   ).rejects.toThrow("synthetic spawn boundary");

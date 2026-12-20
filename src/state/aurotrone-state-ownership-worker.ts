@@ -8,17 +8,17 @@ import {
   runScopedSqliteInspection,
 } from "../infra/sqlite-readonly-worker.js";
 import {
-  hydrateOStateWorkerError,
-  retainOStateWorkerErrorPayload,
-  type OStateWorkerErrorPayload,
-} from "./o-state-worker-error.js";
+  hydrateAurotroneStateWorkerError,
+  retainAurotroneStateWorkerErrorPayload,
+  type AurotroneStateWorkerErrorPayload,
+} from "./aurotrone-state-worker-error.js";
 
-type OStateOwnershipWorkerReply =
+type AurotroneStateOwnershipWorkerReply =
   | { ok: true; ownershipJson: string }
-  | { ok: false; workerError: OStateWorkerErrorPayload | undefined };
+  | { ok: false; workerError: AurotroneStateWorkerErrorPayload | undefined };
 
 function readOwnershipWorkerReply(stdout: string, stderr: string): string {
-  let reply: OStateOwnershipWorkerReply;
+  let reply: AurotroneStateOwnershipWorkerReply;
   try {
     reply = JSON.parse(stdout);
   } catch {
@@ -32,13 +32,13 @@ function readOwnershipWorkerReply(stdout: string, stderr: string): string {
   }
   if (!reply.ok && "workerError" in reply) {
     const error = new Error("Shared-state ownership inspection failed");
-    retainOStateWorkerErrorPayload(error, reply.workerError);
-    throw hydrateOStateWorkerError(error, { includeOrdinary: true });
+    retainAurotroneStateWorkerErrorPayload(error, reply.workerError);
+    throw hydrateAurotroneStateWorkerError(error, { includeOrdinary: true });
   }
   throw createSqliteReadOnlyWorkerError("returned an invalid ownership result", stderr);
 }
 
-export function inspectOStateOwnershipWithWorker(
+export function inspectAurotroneStateOwnershipWithWorker(
   databasePath: string,
   signal?: AbortSignal,
 ): Promise<string> {
@@ -65,4 +65,4 @@ export function inspectOStateOwnershipWithWorker(
   });
 }
 
-export type { OStateOwnershipWorkerReply };
+export type { AurotroneStateOwnershipWorkerReply };

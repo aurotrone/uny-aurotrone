@@ -20,11 +20,11 @@ case "$CLOUD_WORKER_HOST" in
   0 | 1) ;;
   *) echo "ERROR: AUROTRONE_MAC_CLOUD_WORKER_HOST must be 0 or 1." >&2; exit 1 ;;
 esac
-APP_BUNDLE_NAME=O.app
+APP_BUNDLE_NAME=Aurotrone.app
 if [[ "$CLOUD_WORKER_HOST" == "1" ]]; then
-  APP_BUNDLE_NAME=OCloudWorker.app
-  if [[ "${BUNDLE_ID:-ai.o.cloud-worker}" != ai.o.cloud-worker ]]; then
-    echo "ERROR: Cloud worker packaging requires BUNDLE_ID=ai.o.cloud-worker." >&2
+  APP_BUNDLE_NAME=AurotroneCloudWorker.app
+  if [[ "${BUNDLE_ID:-ai.aurotrone.cloud-worker}" != ai.aurotrone.cloud-worker ]]; then
+    echo "ERROR: Cloud worker packaging requires BUNDLE_ID=ai.aurotrone.cloud-worker." >&2
     exit 1
   fi
   if [[ "${ALLOW_ADHOC_SIGNING:-0}" == 1 || "${SIGN_IDENTITY:-}" == - ||
@@ -32,8 +32,8 @@ if [[ "$CLOUD_WORKER_HOST" == "1" ]]; then
     echo "ERROR: Cloud worker packaging requires a complete Developer ID signature." >&2
     exit 1
   fi
-  BUNDLE_ID=ai.o.cloud-worker
-elif [[ "${BUNDLE_ID:-}" == ai.o.cloud-worker ]]; then
+  BUNDLE_ID=ai.aurotrone.cloud-worker
+elif [[ "${BUNDLE_ID:-}" == ai.aurotrone.cloud-worker ]]; then
   echo "ERROR: Use AUROTRONE_MAC_CLOUD_WORKER_HOST=1 to build the cloud worker app." >&2
   exit 1
 fi
@@ -46,8 +46,8 @@ case "$APP_ROOT" in
     exit 1
     ;;
 esac
-if [[ "$CLOUD_WORKER_HOST" == "1" && "${APP_ROOT##*/}" != OCloudWorker.app ]]; then
-  echo "ERROR: Cloud worker output must be named OCloudWorker.app." >&2
+if [[ "$CLOUD_WORKER_HOST" == "1" && "${APP_ROOT##*/}" != AurotroneCloudWorker.app ]]; then
+  echo "ERROR: Cloud worker output must be named AurotroneCloudWorker.app." >&2
   exit 1
 fi
 APP_DESTINATION="$APP_ROOT"
@@ -56,10 +56,10 @@ SWIFT_BUILD_PID=""
 SWIFT_BUILD_RESULTS=""
 BUILD_ROOT="$ROOT_DIR/apps/macos/.build"
 PRODUCT="Aurotrone"
-MLX_TTS_HELPER_PRODUCT="o-mlx-tts"
+MLX_TTS_HELPER_PRODUCT="aurotrone-mlx-tts"
 MLX_TTS_HELPER_ROOT="$ROOT_DIR/apps/macos-mlx-tts"
 MLX_TTS_HELPER_BUILD_ROOT="$MLX_TTS_HELPER_ROOT/.build"
-BUNDLE_ID="${BUNDLE_ID:-ai.o.mac.debug}"
+BUNDLE_ID="${BUNDLE_ID:-ai.aurotrone.mac.debug}"
 PKG_VERSION="$(cd "$ROOT_DIR" && node -p "require('./package.json').version" 2>/dev/null || echo "0.0.0")"
 BUILD_CONFIG="${BUILD_CONFIG:-debug}"
 SIGNING_VARIANT="${AUROTRONE_MAC_SIGNING_VARIANT:-standard}"
@@ -85,18 +85,18 @@ if [[ "$SKIP_MLX_TTS" == "1" && "$BUILD_CONFIG" == "release" ]]; then
   echo "ERROR: AUROTRONE_SKIP_MLX_TTS is not allowed for release builds; the MLX voice helper must ship in release." >&2
   exit 1
 fi
-BUILD_TS="$(o_resolve_build_timestamp)"
+BUILD_TS="$(aurotrone_resolve_build_timestamp)"
 if [[ "$BUILD_CONFIG" == "release" ]]; then
   AUROTRONE_REQUIRE_BUILD_METADATA=1
 fi
-BUILD_GIT_COMMIT="$(o_resolve_git_commit "$ROOT_DIR")"
+BUILD_GIT_COMMIT="$(aurotrone_resolve_git_commit "$ROOT_DIR")"
 if [[ "$BUILD_CONFIG" == "release" || "$REUSE_SOURCE_BUILD" == "1" ]]; then
   /bin/bash "$ROOT_DIR/scripts/apple-release-source-check.sh" \
     --root "$ROOT_DIR" \
     --expected-commit "$BUILD_GIT_COMMIT"
 fi
 export AUROTRONE_BUILD_TIMESTAMP="$BUILD_TS"
-if o_is_full_git_commit "$BUILD_GIT_COMMIT"; then
+if aurotrone_is_full_git_commit "$BUILD_GIT_COMMIT"; then
   export GIT_COMMIT="$BUILD_GIT_COMMIT"
 else
   unset GIT_COMMIT
@@ -118,7 +118,7 @@ fi
 IFS=' ' read -r -a BUILD_ARCHS <<< "$BUILD_ARCHS_VALUE"
 PRIMARY_ARCH="${BUILD_ARCHS[0]}"
 SPARKLE_PUBLIC_ED_KEY="${SPARKLE_PUBLIC_ED_KEY:-AGCY8w5vHirVfGGDGc8Szc5iuOqupZSh9pMj/Qs67XI=}"
-SPARKLE_FEED_URL="${SPARKLE_FEED_URL:-https://raw.githubusercontent.com/o/o/main/appcast.xml}"
+SPARKLE_FEED_URL="${SPARKLE_FEED_URL:-https://raw.githubusercontent.com/aurotrone/aurotrone/main/appcast.xml}"
 AUTO_CHECKS=true
 if [[ "$BUNDLE_ID" == *.debug || "$CLOUD_WORKER_HOST" == "1" ]]; then
   SPARKLE_FEED_URL=""
@@ -369,36 +369,36 @@ mkdir -p "$APP_ROOT/Contents/Resources"
 mkdir -p "$APP_ROOT/Contents/Frameworks"
 
 echo "📄 Copying Info.plist template"
-INFO_PLIST_SRC="$ROOT_DIR/apps/macos/Sources/O/Resources/Info.plist"
+INFO_PLIST_SRC="$ROOT_DIR/apps/macos/Sources/Aurotrone/Resources/Info.plist"
 if [ ! -f "$INFO_PLIST_SRC" ]; then
   echo "ERROR: Info.plist template missing at $INFO_PLIST_SRC" >&2
   exit 1
 fi
 cp "$INFO_PLIST_SRC" "$APP_ROOT/Contents/Info.plist"
-PORT_GUARDIAN_STORAGE_VERSION="$(plist_print_required "$APP_ROOT/Contents/Info.plist" OPortGuardianStorageVersion)"
+PORT_GUARDIAN_STORAGE_VERSION="$(plist_print_required "$APP_ROOT/Contents/Info.plist" AurotronePortGuardianStorageVersion)"
 if [[ ! "$PORT_GUARDIAN_STORAGE_VERSION" =~ ^[1-9][0-9]*$ ]]; then
-  echo "ERROR: OPortGuardianStorageVersion must be a positive integer." >&2
+  echo "ERROR: AurotronePortGuardianStorageVersion must be a positive integer." >&2
   exit 1
 fi
 plist_set_string_required "$APP_ROOT/Contents/Info.plist" CFBundleIdentifier "$BUNDLE_ID"
 if [[ "$CLOUD_WORKER_HOST" == "1" ]]; then
   plist_set_string_required "$APP_ROOT/Contents/Info.plist" CFBundleName "Aurotrone Cloud Worker"
   plist_set_or_add_string "$APP_ROOT/Contents/Info.plist" CFBundleDisplayName "Aurotrone Cloud Worker"
-  /usr/libexec/PlistBuddy -c 'Add :OCloudWorkerHostVersion integer 1' "$APP_ROOT/Contents/Info.plist"
+  /usr/libexec/PlistBuddy -c 'Add :AurotroneCloudWorkerHostVersion integer 1' "$APP_ROOT/Contents/Info.plist"
   /usr/libexec/PlistBuddy -c 'Delete :CFBundleURLTypes' "$APP_ROOT/Contents/Info.plist"
 fi
 plist_set_string_required "$APP_ROOT/Contents/Info.plist" CFBundleShortVersionString "$APP_VERSION"
 plist_set_string_required "$APP_ROOT/Contents/Info.plist" CFBundleVersion "$APP_BUILD"
-plist_set_string_required "$APP_ROOT/Contents/Info.plist" OBuildTimestamp "$BUILD_TS"
-plist_set_string_required "$APP_ROOT/Contents/Info.plist" OGitCommit "$BUILD_GIT_COMMIT"
+plist_set_string_required "$APP_ROOT/Contents/Info.plist" AurotroneBuildTimestamp "$BUILD_TS"
+plist_set_string_required "$APP_ROOT/Contents/Info.plist" AurotroneGitCommit "$BUILD_GIT_COMMIT"
 RUNTIME_BUILD_ID="$(node -e 'console.log(require(process.argv[1]).buildId)' "$ROOT_DIR/dist/build-info.json")"
-plist_set_or_add_string "$APP_ROOT/Contents/Info.plist" ORuntimeBuildID "$RUNTIME_BUILD_ID"
+plist_set_or_add_string "$APP_ROOT/Contents/Info.plist" AurotroneRuntimeBuildID "$RUNTIME_BUILD_ID"
 plist_set_string_required "$APP_ROOT/Contents/Info.plist" PeekabooSourceCommit "$PEEKABOO_SOURCE_COMMIT"
 if [[ "$BUILD_CONFIG" == "release" ]]; then
-  EMBEDDED_GIT_COMMIT="$(plist_print_required "$APP_ROOT/Contents/Info.plist" OGitCommit)"
+  EMBEDDED_GIT_COMMIT="$(plist_print_required "$APP_ROOT/Contents/Info.plist" AurotroneGitCommit)"
   BRIDGE_SOURCE_COMMIT="$(plist_print_required "$APP_ROOT/Contents/Info.plist" PeekabooSourceCommit)"
   if [[ "$EMBEDDED_GIT_COMMIT" != "$BUILD_GIT_COMMIT" ]]; then
-    echo "ERROR: Release app Aurotrone source mismatch: OGitCommit='$EMBEDDED_GIT_COMMIT', expected='$BUILD_GIT_COMMIT'." >&2
+    echo "ERROR: Release app Aurotrone source mismatch: AurotroneGitCommit='$EMBEDDED_GIT_COMMIT', expected='$BUILD_GIT_COMMIT'." >&2
     exit 1
   fi
   if [[ "$BRIDGE_SOURCE_COMMIT" != "$PEEKABOO_SOURCE_COMMIT" ]]; then
@@ -411,29 +411,29 @@ plist_set_or_add_string "$APP_ROOT/Contents/Info.plist" SUPublicEDKey "$SPARKLE_
 plist_set_or_add_bool "$APP_ROOT/Contents/Info.plist" SUEnableAutomaticChecks "$AUTO_CHECKS"
 
 echo "🚚 Copying binary"
-cp "$BIN_PRIMARY" "$APP_ROOT/Contents/MacOS/O"
+cp "$BIN_PRIMARY" "$APP_ROOT/Contents/MacOS/Aurotrone"
 if [[ "${#BUILD_ARCHS[@]}" -gt 1 ]]; then
   BIN_INPUTS=()
   for arch in "${BUILD_ARCHS[@]}"; do
     BIN_INPUTS+=("$(bin_for_arch "$arch")")
   done
-  /usr/bin/lipo -create "${BIN_INPUTS[@]}" -output "$APP_ROOT/Contents/MacOS/O"
+  /usr/bin/lipo -create "${BIN_INPUTS[@]}" -output "$APP_ROOT/Contents/MacOS/Aurotrone"
 fi
-chmod +x "$APP_ROOT/Contents/MacOS/O"
+chmod +x "$APP_ROOT/Contents/MacOS/Aurotrone"
 
-/usr/bin/codesign --remove-signature "$APP_ROOT/Contents/MacOS/O" 2>/dev/null || true
+/usr/bin/codesign --remove-signature "$APP_ROOT/Contents/MacOS/Aurotrone" 2>/dev/null || true
 
 echo "🚚 Copying macOS control CLI"
-cp "$(mac_cli_bin_for_arch "$PRIMARY_ARCH")" "$APP_ROOT/Contents/MacOS/o-mac"
+cp "$(mac_cli_bin_for_arch "$PRIMARY_ARCH")" "$APP_ROOT/Contents/MacOS/aurotrone-mac"
 if [[ "${#BUILD_ARCHS[@]}" -gt 1 ]]; then
   MAC_CLI_BIN_INPUTS=()
   for arch in "${BUILD_ARCHS[@]}"; do
     MAC_CLI_BIN_INPUTS+=("$(mac_cli_bin_for_arch "$arch")")
   done
-  /usr/bin/lipo -create "${MAC_CLI_BIN_INPUTS[@]}" -output "$APP_ROOT/Contents/MacOS/o-mac"
+  /usr/bin/lipo -create "${MAC_CLI_BIN_INPUTS[@]}" -output "$APP_ROOT/Contents/MacOS/aurotrone-mac"
 fi
-chmod +x "$APP_ROOT/Contents/MacOS/o-mac"
-/usr/bin/codesign --remove-signature "$APP_ROOT/Contents/MacOS/o-mac" 2>/dev/null || true
+chmod +x "$APP_ROOT/Contents/MacOS/aurotrone-mac"
+/usr/bin/codesign --remove-signature "$APP_ROOT/Contents/MacOS/aurotrone-mac" 2>/dev/null || true
 
 if [[ "$SKIP_MLX_TTS" == "1" ]]; then
   echo "🔇 Skipping MLX TTS helper copy (AUROTRONE_SKIP_MLX_TTS=1) — bundle omits Contents/MacOS/$MLX_TTS_HELPER_PRODUCT"
@@ -496,15 +496,15 @@ xcrun actool "$ROOT_DIR/apps/macos/Icon.icon" \
   --development-region en --target-device mac \
   --minimum-deployment-target "$(plist_print_required "$APP_ROOT/Contents/Info.plist" LSMinimumSystemVersion)" \
   --platform macosx
-mv "$APP_ROOT/Contents/Resources/Icon.icns" "$APP_ROOT/Contents/Resources/O.icns"
-cp -R "$ROOT_DIR/apps/macos/Sources/O/Resources/AppIcons" "$APP_ROOT/Contents/Resources/AppIcons"
+mv "$APP_ROOT/Contents/Resources/Icon.icns" "$APP_ROOT/Contents/Resources/Aurotrone.icns"
+cp -R "$ROOT_DIR/apps/macos/Sources/Aurotrone/Resources/AppIcons" "$APP_ROOT/Contents/Resources/AppIcons"
 
 echo "📦 Copying device model resources"
 rm -rf "$APP_ROOT/Contents/Resources/DeviceModels"
-cp -R "$ROOT_DIR/apps/macos/Sources/O/Resources/DeviceModels" "$APP_ROOT/Contents/Resources/DeviceModels"
+cp -R "$ROOT_DIR/apps/macos/Sources/Aurotrone/Resources/DeviceModels" "$APP_ROOT/Contents/Resources/DeviceModels"
 
 echo "📦 Copying provider icon resources"
-PROVIDER_ICONS_SRC="$ROOT_DIR/apps/macos/Sources/O/Resources/ProviderIcons"
+PROVIDER_ICONS_SRC="$ROOT_DIR/apps/macos/Sources/Aurotrone/Resources/ProviderIcons"
 if [ ! -d "$PROVIDER_ICONS_SRC" ]; then
   echo "ERROR: Provider icon resources missing at $PROVIDER_ICONS_SRC" >&2
   exit 1
@@ -572,9 +572,9 @@ done
 REQUIRED_SWIFTPM_RESOURCE_BUNDLES=(
   "GRDB_GRDB.bundle"
   "KeyboardShortcuts_KeyboardShortcuts.bundle"
-  "O_O.bundle"
-  "OKit_OKit.bundle"
-  "OKit_OChatUI.bundle"
+  "Aurotrone_Aurotrone.bundle"
+  "AurotroneKit_AurotroneKit.bundle"
+  "AurotroneKit_AurotroneChatUI.bundle"
   "SwiftMath_SwiftMath.bundle"
 )
 for resource_bundle in "${REQUIRED_SWIFTPM_RESOURCE_BUNDLES[@]}"; do
@@ -590,7 +590,7 @@ fi
 
 running_packaged_app_pids() {
   command -v pgrep >/dev/null 2>&1 || return 0
-  local app_binary="$APP_DESTINATION/Contents/MacOS/O"
+  local app_binary="$APP_DESTINATION/Contents/MacOS/Aurotrone"
   local pid
   pgrep -x "$PRODUCT" 2>/dev/null | while IFS= read -r pid; do
     [[ "$pid" =~ ^[0-9]+$ ]] || continue

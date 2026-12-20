@@ -10,7 +10,7 @@ import type {
   PluginManifestContracts,
 } from "./manifest-types.js";
 import type {
-  OPackageManifest,
+  AurotronePackageManifest,
   PluginPackageChannel,
   PluginPackageInstall,
 } from "./package-manifest.types.js";
@@ -69,7 +69,7 @@ export type PluginManifestRecord = PluginManifestRecordStatic & {
   manifestModelDefaults?: PluginManifestModelDefaults;
   capabilityCatalogSource?: string | null;
   cliBackends: string[];
-  packageManifest?: OPackageManifest;
+  packageManifest?: AurotronePackageManifest;
   packageDependencies?: PluginDependencySpecMap;
   packageOptionalDependencies?: PluginDependencySpecMap;
   packageChannel?: PluginPackageChannel;
@@ -106,5 +106,5 @@ export type PluginManifestRegistry = {
 export type BundledChannelConfigCollector = (params: {
   pluginDir: string;
   manifest: PluginManifest;
-  packageManifest?: OPackageManifest;
+  packageManifest?: AurotronePackageManifest;
 }) => Record<string, PluginManifestChannelConfig> | undefined;

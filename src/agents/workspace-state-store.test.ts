@@ -9,16 +9,16 @@ import {
 } from "../infra/gateway-state-owner.js";
 import { retireSqliteDatabaseAdmissionForPath } from "../infra/sqlite-database-admission.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   createWorkspaceStateIdentity,
   resolveWorkspaceStateIdentity,
@@ -36,18 +36,18 @@ import {
 } from "./workspace-state-store.js";
 import { registerWorkspaceStateAliasIdentitiesInTransaction } from "./workspace-state-store.kernel.js";
 
-let testState: OTestState;
+let testState: AurotroneTestState;
 let dir: string;
 const seededAt = "2026-07-16T01:00:00.000Z";
 
 beforeEach(async () => {
-  testState = await createOTestState({ layout: "state-only", prefix: "workspace-store-" });
+  testState = await createAurotroneTestState({ layout: "state-only", prefix: "workspace-store-" });
   dir = testState.workspaceDir;
 });
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   await testState.cleanup();
 });
 
@@ -56,15 +56,15 @@ function seed() {
 }
 
 function sql(statement: string) {
-  return openOStateDatabase().db.prepare(statement);
+  return openAurotroneStateDatabase().db.prepare(statement);
 }
 
 it("adds deferred bootstrap custody only at the workspace writer on existing databases", async () => {
   await seed();
   await attest(1000, [["AGENTS.md", "a".repeat(64)]]);
   const before = await read(dir);
-  const pathname = openOStateDatabase().path;
-  await closeOStateDatabaseAsync();
+  const pathname = openAurotroneStateDatabase().path;
+  await closeAurotroneStateDatabaseAsync();
   retireSqliteDatabaseAdmissionForPath(pathname);
   {
     using legacy = new DatabaseSync(pathname);
@@ -72,7 +72,7 @@ it("adds deferred bootstrap custody only at the workspace writer on existing dat
   }
   fs.copyFileSync(pathname, `${pathname}.legacy`);
   fs.renameSync(`${pathname}.legacy`, pathname);
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   expect(
     db
       .prepare(
@@ -82,7 +82,7 @@ it("adds deferred bootstrap custody only at the workspace writer on existing dat
   ).toBeUndefined();
   expect(await read(dir)).toEqual(before);
   await mergeWorkspaceSetupState(dir, { bootstrapDeferred: true }, 2000);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect(await read(dir)).toEqual({
     ...before,
     setupUpdatedAtMs: 2000,
@@ -131,7 +131,7 @@ it("registers alias batches once and rolls back conflicts without publishing par
   );
   const observed = observeFacts();
   const register = (entries: typeof aliases, updatedAtMs: number, target = identity) =>
-    runOStateWriteTransaction((database) =>
+    runAurotroneStateWriteTransaction((database) =>
       registerWorkspaceStateAliasIdentitiesInTransaction({
         database,
         identity: target,
@@ -183,7 +183,7 @@ it("replaces complete hash sets and removes aliased setup and attestation state"
 });
 
 it("does not create shared state for a read-only snapshot", async () => {
-  const statePath = resolveOStateSqlitePath(testState.env);
+  const statePath = resolveAurotroneStateSqlitePath(testState.env);
   expect(fs.existsSync(statePath)).toBe(false);
 
   const snapshot = await read(dir, { env: testState.env, readOnly: true });
@@ -192,7 +192,7 @@ it("does not create shared state for a read-only snapshot", async () => {
 });
 
 it("does not create a database or sidecars when listing absent workspace aliases", async () => {
-  const statePath = resolveOStateSqlitePath(testState.env);
+  const statePath = resolveAurotroneStateSqlitePath(testState.env);
   const paths = [path.dirname(statePath), statePath, `${statePath}-wal`, `${statePath}-shm`];
   const before = paths.map((entry) => fs.existsSync(entry));
   expect(fs.existsSync(statePath)).toBe(false);
@@ -208,7 +208,7 @@ it("lists every stored alias deterministically without registering or resolving 
   );
   const oldTarget = createWorkspaceStateIdentity(testState.path("old-target"));
   const target = createWorkspaceStateIdentity(dir);
-  runOStateWriteTransaction((database) => {
+  runAurotroneStateWriteTransaction((database) => {
     registerWorkspaceStateAliasIdentitiesInTransaction({
       database,
       identity: oldTarget,
@@ -238,7 +238,7 @@ it("lists every stored alias deterministically without registering or resolving 
 it("lists aliases from the caller-selected state database", async () => {
   const env = { ...testState.env, AUROTRONE_STATE_DIR: testState.path("custom-state") };
   const alias = createWorkspaceStateIdentity(testState.path("stored-alias"));
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     (database) =>
       registerWorkspaceStateAliasIdentitiesInTransaction({
         database,
@@ -251,7 +251,7 @@ it("lists aliases from the caller-selected state database", async () => {
 
   expect(await listWorkspaceStateAliases({ env })).toEqual([alias]);
   expect(await listWorkspaceStateAliases()).toEqual([]);
-  expect(fs.existsSync(resolveOStateSqlitePath(testState.env))).toBe(false);
+  expect(fs.existsSync(resolveAurotroneStateSqlitePath(testState.env))).toBe(false);
 });
 
 it("rejects an invalid stored alias key without treating it as an empty inventory", async () => {
@@ -271,7 +271,7 @@ it.each([
 });
 
 it("refuses a retired Gateway's pending deletion and lets its successor delete state", async () => {
-  const databasePath = resolveOStateSqlitePath(testState.env);
+  const databasePath = resolveAurotroneStateSqlitePath(testState.env);
   const payload = { ...defaultPayload(databasePath), role: "gateway" as const };
   const owner = acquireGatewayStateOwner({ databasePath, payload });
   onTestFinished(() => owner.release());
@@ -307,10 +307,10 @@ it("registers and retires aliases in the captured caller-selected state database
 
   expect((await read(alias, { env })).identity).toStrictEqual(identity);
   expect((await read(alias, { env })).setupExists).toBe(true);
-  expect(resolveOStateSqlitePath(env)).not.toBe(resolveOStateSqlitePath());
+  expect(resolveAurotroneStateSqlitePath(env)).not.toBe(resolveAurotroneStateSqlitePath());
   expect((await read(alias)).setupExists).toBe(false);
 
-  const selectedPath = resolveOStateSqlitePath(env);
+  const selectedPath = resolveAurotroneStateSqlitePath(env);
   const deletion = deleteWorkspaceState(await prepareWorkspaceStateDeletion(alias), { env });
   env.AUROTRONE_STATE_DIR = process.env.AUROTRONE_STATE_DIR!;
   await deletion;
@@ -384,7 +384,7 @@ it("cleans current state and only the stale association for a repointed alias", 
 
 it.each(["delete", "expire"])("keeps %s state when the commit fails", async (cleanup) => {
   await seed();
-  const db = openOStateDatabase().db;
+  const db = openAurotroneStateDatabase().db;
   db.exec(`CREATE TABLE workspace_commit_guard (
         workspace_key TEXT REFERENCES workspace_setup_state(workspace_key)
           DEFERRABLE INITIALLY DEFERRED
@@ -406,8 +406,8 @@ it.each(["delete", "expire"])("keeps %s state when the commit fails", async (cle
 });
 
 it("does not recreate a missing database during delete-only cleanup", async () => {
-  const databasePath = resolveOStateSqlitePath();
-  closeOStateDatabaseForTest();
+  const databasePath = resolveAurotroneStateSqlitePath();
+  closeAurotroneStateDatabaseForTest();
   fs.rmSync(path.dirname(databasePath), { recursive: true, force: true });
 
   await deleteState(dir);

@@ -2,17 +2,17 @@ import ConcurrencyExtras
 import CoreFoundation
 import Darwin
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import OSLog
 import Subprocess
 
 extension Notification.Name {
-    static let oNodeHostManifestChanged = Notification.Name("o.node-host-worker.manifest-changed")
-    static let oNodeHostHostingChanged = Notification.Name("o.node-host-worker.hosting-changed")
-    static let oNodeHostWorkerFailed = Notification.Name("o.node-host-worker.failed")
-    static let oNodeHostWorkerRetryExhausted = Notification.Name(
-        "o.node-host-worker.retry-exhausted")
+    static let aurotroneNodeHostManifestChanged = Notification.Name("aurotrone.node-host-worker.manifest-changed")
+    static let aurotroneNodeHostHostingChanged = Notification.Name("aurotrone.node-host-worker.hosting-changed")
+    static let aurotroneNodeHostWorkerFailed = Notification.Name("aurotrone.node-host-worker.failed")
+    static let aurotroneNodeHostWorkerRetryExhausted = Notification.Name(
+        "aurotrone.node-host-worker.retry-exhausted")
 }
 
 struct MacNodeHostManifest: Equatable, Sendable {
@@ -103,8 +103,8 @@ final class MacNodeHostWorker: MacNodeHostWorking, @unchecked Sendable {
     }
 
     private let logger = Logger(subsystem: "ai.aurotrone", category: "node-host-worker")
-    private let queue = DispatchQueue(label: "ai.o.node-host-worker")
-    private let writerQueue = DispatchQueue(label: "ai.o.node-host-worker.writer")
+    private let queue = DispatchQueue(label: "ai.aurotrone.node-host-worker")
+    private let writerQueue = DispatchQueue(label: "ai.aurotrone.node-host-worker.writer")
     private let session: GatewayNodeSession
     private let startupTimeout: TimeInterval
     private let onUnexpectedExit: @Sendable (UInt64) -> Void
@@ -600,7 +600,7 @@ final class MacNodeHostWorker: MacNodeHostWorking, @unchecked Sendable {
                 self.updateWorkerHostingLocked(Self.decodeWorkerHosting(message["workerHostingEnabled"]) ?? false)
                 self.finishStartLocked(.success(manifest))
             } else {
-                NotificationCenter.default.post(name: .oNodeHostManifestChanged, object: nil)
+                NotificationCenter.default.post(name: .aurotroneNodeHostManifestChanged, object: nil)
             }
         case "worker-hosting":
             guard self.manifest != nil,
@@ -665,7 +665,7 @@ final class MacNodeHostWorker: MacNodeHostWorking, @unchecked Sendable {
     private func updateWorkerHostingLocked(_ enabled: Bool) {
         guard self.workerHostingEnabled != enabled else { return }
         self.workerHostingEnabled = enabled
-        NotificationCenter.default.post(name: .oNodeHostHostingChanged, object: self)
+        NotificationCenter.default.post(name: .aurotroneNodeHostHostingChanged, object: self)
     }
 
     private static func decodeWorkerHosting(_ value: Any?) -> Bool? {
@@ -825,12 +825,12 @@ final class MacNodeHostWorker: MacNodeHostWorking, @unchecked Sendable {
         let payload = result["payload"].map(AnyCodable.init)
         let payloadJSON = result["payloadJSON"] as? String
         let rawError = result["error"] as? [String: Any]
-        let code = ONodeErrorCode(rawValue: rawError?["code"] as? String ?? "UNAVAILABLE") ?? .unavailable
-        let details = rawError?["details"].flatMap { rawDetails -> OPermissionDetails? in
+        let code = AurotroneNodeErrorCode(rawValue: rawError?["code"] as? String ?? "UNAVAILABLE") ?? .unavailable
+        let details = rawError?["details"].flatMap { rawDetails -> AurotronePermissionDetails? in
             guard let data = try? JSONSerialization.data(withJSONObject: rawDetails) else { return nil }
-            return try? JSONDecoder().decode(OPermissionDetails.self, from: data)
+            return try? JSONDecoder().decode(AurotronePermissionDetails.self, from: data)
         }
-        let error = ok ? nil : ONodeError(
+        let error = ok ? nil : AurotroneNodeError(
             code: code,
             message: rawError?["message"] as? String ?? "UNAVAILABLE: node-host worker failed",
             details: details)
@@ -841,7 +841,7 @@ final class MacNodeHostWorker: MacNodeHostWorking, @unchecked Sendable {
         BridgeInvokeResponse(
             id: id,
             ok: false,
-            error: ONodeError(code: .unavailable, message: message))
+            error: AurotroneNodeError(code: .unavailable, message: message))
     }
 
     private func failPendingInvokesLocked(_ message: String) {

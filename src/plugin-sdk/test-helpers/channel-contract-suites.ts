@@ -11,7 +11,7 @@ import type {
   ChannelMessageCapability,
   ChannelPlugin,
 } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 
 function sortStrings(values: readonly string[]) {
   return [...values].toSorted((left, right) => left.localeCompare(right));
@@ -19,7 +19,7 @@ function sortStrings(values: readonly string[]) {
 
 function resolveContractMessageDiscovery(params: {
   plugin: Pick<ChannelPlugin, "actions">;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }) {
   const actions = params.plugin.actions;
   if (!actions) {
@@ -55,7 +55,7 @@ export function expectChannelPluginContract(
 
 type ChannelActionsContractCase = {
   name: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   expectedActions: readonly ChannelMessageActionName[];
   expectedCapabilities?: readonly ChannelMessageCapability[];
   beforeTest?: () => void;
@@ -100,14 +100,14 @@ export function installChannelActionsContractSuite(params: {
 
 type ChannelSetupContractCase<ResolvedAccount, SetupInput extends ChannelSetupInput> = {
   name: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string;
   input: SetupInput;
   expectedAccountId?: string;
   expectedValidation?: string | null;
   beforeTest?: () => void;
-  assertPatchedConfig?: (cfg: OConfig) => void;
-  assertResolvedAccount?: (account: ResolvedAccount, cfg: OConfig) => void;
+  assertPatchedConfig?: (cfg: AurotroneConfig) => void;
+  assertResolvedAccount?: (account: ResolvedAccount, cfg: AurotroneConfig) => void;
 };
 
 export function installChannelSetupContractSuite<
@@ -180,7 +180,7 @@ type ChannelDmPolicyContractCase = {
 function createDmPolicyContractConfig(params: {
   testCase: ChannelDmPolicyContractCase;
   mode: "read" | "write" | "default";
-}): OConfig {
+}): AurotroneConfig {
   const { testCase } = params;
   const defaultAccount = params.mode === "default" ? testCase.defaultAccount : undefined;
   const account = {
@@ -201,7 +201,7 @@ function createDmPolicyContractConfig(params: {
         accounts: { [testCase.accountId]: account },
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 function addExpectedWildcard(values: ReadonlyArray<string | number> | undefined) {
@@ -209,7 +209,7 @@ function addExpectedWildcard(values: ReadonlyArray<string | number> | undefined)
 }
 
 function resolveDmPolicyConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   channel: string,
   accountId: string,
 ): { channel: ChannelDmPolicyConfig; account: ChannelDmPolicyConfig } {
@@ -223,7 +223,7 @@ function resolveDmPolicyConfig(
 
 function expectOpenDmPolicyPatch(params: {
   dmPolicy: ChannelSetupDmPolicy;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   accountId?: string;
   resolvedAccountId: string;
@@ -297,7 +297,7 @@ export function installChannelDmPolicyContractSuite(params: {
 
 type ChannelStatusContractCase<Probe> = {
   name: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string;
   runtime?: ChannelAccountSnapshot;
   probe?: Probe;

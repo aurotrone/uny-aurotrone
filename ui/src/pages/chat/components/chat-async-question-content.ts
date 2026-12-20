@@ -11,7 +11,7 @@ export function readAsyncQuestions(message: unknown): AsyncQuestions | null {
   if (!isRecord(message) || message.role !== "assistant") {
     return null;
   }
-  const metadata = message.oAsyncDelivery;
+  const metadata = message.aurotroneAsyncDelivery;
   if (
     !isRecord(metadata) ||
     !boundedText(metadata.itemId, 256) ||

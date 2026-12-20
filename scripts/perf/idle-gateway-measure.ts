@@ -17,7 +17,7 @@ import { parseArgs } from "node:util";
 import { buildDeviceAuthPayloadV3 } from "../../packages/gateway-client/src/device-auth.ts";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { OConfig } from "../../src/config/types.o.ts";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.ts";
 import {
   publicKeyRawBase64UrlFromEd25519Pem,
   signEd25519Payload,
@@ -117,12 +117,12 @@ if (state) {
   const summary: unknown = JSON.parse(
     readFileSync(path.join(state, "team-shape-summary.json"), "utf8"),
   );
-  if (!isRecord(summary) || summary.format !== "o-team-shape-v1") {
+  if (!isRecord(summary) || summary.format !== "aurotrone-team-shape-v1") {
     throw new Error("--state-dir must be an offline team-shape fixture; never use live state");
   }
   fixture = summary;
 }
-const config: OConfig = state
+const config: AurotroneConfig = state
   ? JSON.parse(readFileSync(path.join(state, "aurotrone.json"), "utf8"))
   : { ...BASE_GATEWAY_BENCH_CONFIG };
 mkdirSync(output);
@@ -168,7 +168,7 @@ const env = createGatewayBenchEnv(path.join(state ?? output, "home"), configPath
     ...(state ? { AUROTRONE_STATE_DIR: state } : {}),
     TMPDIR: process.env.TMPDIR ?? path.join(output, "tmp"),
     AUROTRONE_PROFILE: `idle-measure-${port}`,
-    AUROTRONE_SYSTEMD_UNIT: `o-idle-measure-${port}`,
+    AUROTRONE_SYSTEMD_UNIT: `aurotrone-idle-measure-${port}`,
     AUROTRONE_IDLE_MEASURE_CHANNEL: channel,
     AUROTRONE_IDLE_MEASURE_TIMERS: values.timers ? "1" : "0",
     ...(censusDirectory ? { AUROTRONE_IDLE_MEASURE_FS_CENSUS: censusDirectory } : {}),
@@ -332,7 +332,7 @@ try {
   });
   await client.waitOpen();
   const identity = {
-    id: "o-control-ui",
+    id: "aurotrone-control-ui",
     version: "1.0.0",
     platform: process.platform,
     mode: "ui",
@@ -402,7 +402,7 @@ try {
     if (forceFailure) {
       await watcherCommand("watcher-fail");
     }
-    const nextConfig: OConfig = JSON.parse(readFileSync(configPath, "utf8"));
+    const nextConfig: AurotroneConfig = JSON.parse(readFileSync(configPath, "utf8"));
     const level = nextConfig.logging?.level === "debug" ? "info" : "debug";
     nextConfig.logging = { ...nextConfig.logging, level };
     const started = performance.now();

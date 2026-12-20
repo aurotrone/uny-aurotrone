@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
-import { getResourceProfile } from "o/plugin-sdk/resource-profile";
+import { getResourceProfile } from "aurotrone/plugin-sdk/resource-profile";
 import { Check } from "typebox/value";
 import { expect, it, vi } from "vitest";
 import { contract } from "./contract.js";
@@ -22,8 +22,8 @@ import {
   defaultOrder,
 } from "./test-support.js";
 
-vi.mock("o/plugin-sdk/resource-profile", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/resource-profile")>()),
+vi.mock("aurotrone/plugin-sdk/resource-profile", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/resource-profile")>()),
   getResourceProfile: vi.fn(() => "standard"),
 }));
 

@@ -39,7 +39,7 @@ function mount(initial: Partial<Run>) {
     }),
   );
   flush();
-  const element = container.querySelector<HTMLElement>("o-update-run-view")!;
+  const element = container.querySelector<HTMLElement>("aurotrone-update-run-view")!;
   const find = (css: string) => element.querySelector<HTMLElement>(css);
   const text = (selector: string) => find(selector)?.textContent;
   const output = () => text(".update-run-view__details");

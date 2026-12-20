@@ -13,11 +13,11 @@ import { loadSessionTranscriptEvents } from "../../config/sessions/session-trans
 import { CURRENT_SESSION_VERSION } from "../../config/sessions/version.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  getOAgentDatabaseIfOpen,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  getAurotroneAgentDatabaseIfOpen,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { installDatabaseProcessRole, withEngineStoreAdmission } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
 
@@ -38,7 +38,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
           responseId: "cold-response",
         };
         const fixture = withEngineStoreAdmission(() => {
-          const database = openOAgentDatabase({ agentId: "main" });
+          const database = openAurotroneAgentDatabase({ agentId: "main" });
           const scope = {
             agentId: "main",
             sessionKey: "agent:main:cold-custody",
@@ -57,7 +57,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
               message: reply,
             },
           ]);
-          runOAgentWriteTransaction(({ db }) => {
+          runAurotroneAgentWriteTransaction(({ db }) => {
             db.prepare(
               "UPDATE session_nodes SET updated_at = 1, last_activity_at = 1, last_interaction_at = 1 WHERE session_key = ?",
             ).run(scope.sessionKey);
@@ -66,12 +66,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
             ).run(scope.sessionId);
           }, options);
           const snapshot = () => ({
-            rows: openOAgentDatabase(options)
+            rows: openAurotroneAgentDatabase(options)
               .db.prepare(
                 "SELECT seq, created_at, event_json, event_zstd, event_utf8_bytes FROM transcript_events WHERE session_id = ? ORDER BY seq",
               )
               .all(scope.sessionId),
-            generation: openOAgentDatabase(options)
+            generation: openAurotroneAgentDatabase(options)
               .db.prepare(
                 "SELECT generation FROM transcript_rewrite_watermarks WHERE session_id = ?",
               )
@@ -79,7 +79,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
           });
           return { scope, options, before: snapshot(), snapshot };
         });
-        await closeOAgentDatabaseByPathAsync(fixture.options.path);
+        await closeAurotroneAgentDatabaseByPathAsync(fixture.options.path);
         await expect(
           runSessionColdStorageMaintenance({
             config: {
@@ -91,8 +91,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
             },
           }),
         ).resolves.toMatchObject({ archivedTranscripts: 1 });
-        await closeOAgentDatabaseByPathAsync(fixture.options.path);
-        expect(getOAgentDatabaseIfOpen(fixture.options)).toBeUndefined();
+        await closeAurotroneAgentDatabaseByPathAsync(fixture.options.path);
+        expect(getAurotroneAgentDatabaseIfOpen(fixture.options)).toBeUndefined();
 
         let restorationPublications = 0;
         const unsubscribe = sessionChanges.subscribe((change) => {
@@ -135,7 +135,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
           { id: "resumed" },
           { id: "later" },
         ]);
-        expect(getOAgentDatabaseIfOpen(fixture.options)).toBeUndefined();
+        expect(getAurotroneAgentDatabaseIfOpen(fixture.options)).toBeUndefined();
         withEngineStoreAdmission(() => {
           const after = fixture.snapshot();
           expect(after.rows.slice(0, fixture.before.rows.length)).toEqual(fixture.before.rows);

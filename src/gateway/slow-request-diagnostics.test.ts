@@ -87,7 +87,7 @@ test("subscribers can measure fast stages without enabling logs or exposing requ
   setDiagnosticsEnabledForProcess(false);
   const events: unknown[] = [];
   const listener = (event: unknown) => events.push(event);
-  const stages = channel("o.gateway.request.stages");
+  const stages = channel("aurotrone.gateway.request.stages");
   const details = vi.fn(() => ({ sessionKey: "private" }));
   log.isEnabled.mockReturnValue(false);
   stages.subscribe(listener);

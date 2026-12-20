@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BundledChannelPluginMetadata } from "../../plugins/bundled-channel-runtime.js";
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
@@ -35,7 +35,7 @@ function writeEntry(pluginDir: string, file: string, lines: string[]) {
 }
 
 function fixtureDirectory(prefix: string, layout = "dist") {
-  const root = makeBundledEsmFixtureRoot(`o-bundled-${prefix}-`);
+  const root = makeBundledEsmFixtureRoot(`aurotrone-bundled-${prefix}-`);
   const pluginDir = path.join(root, layout, "extensions", "alpha");
   fs.mkdirSync(pluginDir, { recursive: true });
   return { root, pluginDir };
@@ -168,7 +168,7 @@ function listSourceBundledPluginRoots(): string[] {
     .filter(
       (entryPath) =>
         fs.existsSync(path.join(entryPath, "package.json")) ||
-        fs.existsSync(path.join(entryPath, "o.plugin.json")),
+        fs.existsSync(path.join(entryPath, "aurotrone.plugin.json")),
     )
     .toSorted();
 }
@@ -268,7 +268,7 @@ describe("bundled channel entry shape guards", () => {
   it.each(["package", "direct"] as const)(
     "loads entries through a %s root override",
     async (layout) => {
-      const root = makeBundledEsmFixtureRoot("o-bundled-override-");
+      const root = makeBundledEsmFixtureRoot("aurotrone-bundled-override-");
       const pluginsRoot =
         layout === "direct"
           ? path.join(root, "bundled-plugins")
@@ -294,7 +294,7 @@ describe("bundled channel entry shape guards", () => {
   it.each(["package-local", "direct"] as const)(
     "loads %s dist entries with SDK aliases",
     async (layout) => {
-      const root = makeBundledEsmFixtureRoot("o-bundled-dist-");
+      const root = makeBundledEsmFixtureRoot("aurotrone-bundled-dist-");
       const pluginsRoot = path.join(root, "bundled-plugins");
       const pluginDir =
         layout === "direct"
@@ -323,8 +323,8 @@ describe("bundled channel entry shape guards", () => {
   );
 
   it("partitions bundled channel lazy caches by active bundled root without re-importing", async () => {
-    const rootA = makeBundledEsmFixtureRoot("o-bundled-root-a-");
-    const rootB = makeBundledEsmFixtureRoot("o-bundled-root-b-");
+    const rootA = makeBundledEsmFixtureRoot("aurotrone-bundled-root-a-");
+    const rootB = makeBundledEsmFixtureRoot("aurotrone-bundled-root-b-");
 
     const writeBundledRoot = (rootDir: string, label: string) => {
       const pluginDir = path.join(rootDir, "dist", "extensions", "alpha");
@@ -434,8 +434,8 @@ describe("bundled channel entry shape guards", () => {
   });
 
   it("falls back to a contained source-only registry root when generated lookup misses", async () => {
-    const root = makeBundledEsmFixtureRoot("o-bundled-source-fallback-");
-    const outsideRoot = makeBundledEsmFixtureRoot("o-bundled-source-fallback-outside-");
+    const root = makeBundledEsmFixtureRoot("aurotrone-bundled-source-fallback-");
+    const outsideRoot = makeBundledEsmFixtureRoot("aurotrone-bundled-source-fallback-outside-");
     const pluginsDir = path.join(root, "dist", "extensions");
     const pluginDir = path.join(root, "extensions", "alpha");
     const escapedPluginDir = path.join(outsideRoot, "escape");
@@ -490,7 +490,7 @@ describe("bundled channel entry shape guards", () => {
   });
 
   it("accepts canonical built entries through the active package symlink", async () => {
-    const root = makeBundledEsmFixtureRoot("o-bundled-alias-boundary-");
+    const root = makeBundledEsmFixtureRoot("aurotrone-bundled-alias-boundary-");
     const releaseRoot = path.join(root, "releases", "release-sha");
     const currentRoot = path.join(root, "current");
     const pluginDir = path.join(releaseRoot, "dist", "extensions", "alpha");

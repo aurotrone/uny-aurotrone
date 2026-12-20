@@ -32,7 +32,7 @@ import { NodeWorkerTurnStore } from "./node-worker-turn-store.js";
 const tempDirs = useStateDatabaseTempDirs();
 const endpoint: WorkerConnectionEndpoint = {
   kind: "websocket",
-  url: "wss://gateway.example/__o__/worker",
+  url: "wss://gateway.example/__aurotrone__/worker",
 };
 const DAEMON_TIMER_SCALE = 5;
 const fileLockModule = createRequire(import.meta.url).resolve("@aurotrone/fs-safe/file-lock");
@@ -235,7 +235,7 @@ describe("node worker supervisor container isolation", () => {
             LANG: "en_US.UTF-8",
             PATH: "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
             TMPDIR: "/tmp",
-            NODE_COMPILE_CACHE: "/tmp/o-node-worker-compile-cache",
+            NODE_COMPILE_CACHE: "/tmp/aurotrone-node-worker-compile-cache",
             AUROTRONE_NO_RESPAWN: "1",
           }),
         }),

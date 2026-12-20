@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { makeNetworkInterfacesSnapshot } from "../test-helpers/network-interfaces.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { createGatewayAuthRateLimiter, type AuthRateLimiter } from "./auth-rate-limit.js";
@@ -22,7 +22,7 @@ import {
 } from "./auth.js";
 import { markGatewayIngressTransport } from "./ingress-attribution.js";
 import { hasForwardedRequestHeaders, isLocalDirectRequest } from "./net.js";
-import { setOIdTunnelPrincipalResolver } from "./o-id/tunnel-principal.js";
+import { setAurotroneIdTunnelPrincipalResolver } from "./aurotrone-id/tunnel-principal.js";
 
 function createSingleAttemptLimiter() {
   return createGatewayAuthRateLimiter(
@@ -119,7 +119,7 @@ describe("HTTP shared-secret fields", () => {
     "x-custom-user",
     "x-custom-proof",
   ])("never grants direct-local password fallback with identity header %s", async (header) => {
-    setRuntimeConfigSnapshot({ gateway: { oId: { enabled: true } } });
+    setRuntimeConfigSnapshot({ gateway: { aurotroneId: { enabled: true } } });
     await expect(
       authorizeHttpGatewayConnect({
         auth: {
@@ -939,7 +939,7 @@ describe("trusted-proxy auth", () => {
 it.each(["ready", "mode", "roles", "user-header", "jwt-header"] as const)(
   "shares complete person ingress eligibility: %s",
   (change) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         roles: {
           default: "writer",
@@ -988,23 +988,23 @@ it.each([undefined, "https://linked-auro.example.test"])(
   async (origin) => {
     const peerKey = `iroh:${"ef".repeat(32)}`;
     const principal = { kind: "owner" as const, peerKey };
-    setOIdTunnelPrincipalResolver(async () => principal);
+    setAurotroneIdTunnelPrincipalResolver(async () => principal);
     const req = request({ host: "linked-auro.example.test", ...(origin ? { origin } : {}) });
-    markGatewayIngressTransport(req, { kind: "o-id-tunnel", peerKey, clientIp: "fd69::1" });
+    markGatewayIngressTransport(req, { kind: "aurotrone-id-tunnel", peerKey, clientIp: "fd69::1" });
     try {
       await expect(authorizeAvatar(req)).resolves.toMatchObject({
         ok: true,
         method: "trusted-proxy",
-        oId: principal,
+        aurotroneId: principal,
       });
     } finally {
-      setOIdTunnelPrincipalResolver(undefined);
+      setAurotroneIdTunnelPrincipalResolver(undefined);
     }
   },
 );
 
 it("allows owner ingress with definitions alone but refuses it with a named-role default", () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     gateway: {
       roles: {
         definitions: {

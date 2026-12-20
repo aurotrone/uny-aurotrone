@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import type { SessionGitHubPublicationResult } from "../../packages/gateway-protocol/src/schema/session-github-publication.js";
-import { ensureGitHubPublicationSchema } from "../state/o-state-db-schema-additive.js";
+import { ensureGitHubPublicationSchema } from "../state/aurotrone-state-db-schema-additive.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
   githubPublicationEffectFacts,
   type GitHubPublicationEffectTransition,
@@ -26,13 +26,13 @@ import {
 } from "./github-repository-publication-store.worker.js";
 
 function transaction<Args extends unknown[], Result>(
-  operation: (database: OStateDatabase, ...args: Args) => Result,
+  operation: (database: AurotroneStateDatabase, ...args: Args) => Result,
 ): (...args: Args) => Result {
-  return (...args) => runOStateWriteTransaction((database) => operation(database, ...args));
+  return (...args) => runAurotroneStateWriteTransaction((database) => operation(database, ...args));
 }
 
 export function ensureGitHubPublicationStoreFixture() {
-  ensureGitHubPublicationSchema(openOStateDatabase().db);
+  ensureGitHubPublicationSchema(openAurotroneStateDatabase().db);
 }
 
 export const claimGitHubPublicationExecutionFixture = transaction(claimExecution);
@@ -43,14 +43,14 @@ export const failRepositoryGitHubPublicationPreparationFixture = transaction(fai
 export const deferRepositoryGitHubPublicationClaimsFixture = transaction(deferClaims);
 
 export function readRepositoryGitHubPublicationFixture(requestId: string) {
-  return readRepository(openOStateDatabase().db, requestId);
+  return readRepository(openAurotroneStateDatabase().db, requestId);
 }
 
 type ExecutionStore = ReturnType<typeof createExecutionStore>;
 
 export function createGitHubPublicationExecutionStoreFixture(instanceId: string) {
   const write = <T>(operation: (store: ExecutionStore) => T) =>
-    runOStateWriteTransaction((database) =>
+    runAurotroneStateWriteTransaction((database) =>
       operation(createExecutionStore(database, instanceId)),
     );
   return {
@@ -69,13 +69,13 @@ export function claimRepositoryGitHubPublicationFixture(
   authority: Parameters<typeof claimRepository>[4],
 ) {
   const executionId = randomUUID();
-  const claimed = runOStateWriteTransaction((database) =>
+  const claimed = runAurotroneStateWriteTransaction((database) =>
     claimRepository(database, row, instanceId, executionId, authority),
   );
   const interruptedStatus = row.owner_profile_id === null ? "requested" : "needs_confirmation";
   const apply = (transition: GitHubPublicationEffectTransition) => {
     const values = githubPublicationEffectFacts(transition, interruptedStatus);
-    return runOStateWriteTransaction((database) =>
+    return runAurotroneStateWriteTransaction((database) =>
       writeRepository(database, row, instanceId, executionId, values),
     );
   };

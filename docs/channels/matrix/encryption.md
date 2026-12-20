@@ -23,7 +23,7 @@ Account preparation and shutdown can persist crypto data, so offline commands
 retain exclusive ownership through that cleanup. Unsupported Gateway versions
 and failed routed requests never fall back to local writes.
 
-For a managed installation, use the normal [`aurotrone update` flow](/install/updating). The updater stops and restarts the managed Gateway and updates the official npm Matrix plugin with O. If separate Gateway or CLI installations share the account state, stop their older processes and upgrade those installations before resuming concurrent use. An older process does not honor the crypto-store owner lock.
+For a managed installation, use the normal [`aurotrone update` flow](/install/updating). The updater stops and restarts the managed Gateway and updates the official npm Matrix plugin with Aurotrone. If separate Gateway or CLI installations share the account state, stop their older processes and upgrade those installations before resuming concurrent use. An older process does not honor the crypto-store owner lock.
 
 The first upgrade still depends on the installed version completing its final save. The new version cannot recover keys that an older process failed to persist or retroactively detect that failure. Keys received after that process's last successful snapshot may be lost.
 
@@ -218,7 +218,7 @@ aurotrone matrix account add \
   --homeserver https://matrix.example.org \
   --user-id '@assistant:example.org' \
   --password '<password>' \
-  --device-name O-Gateway
+  --device-name Aurotrone-Gateway
 ```
 
     For token auth, create a fresh access token in your Matrix client or admin UI, then update Aurotrone:
@@ -235,7 +235,7 @@ aurotrone matrix account add \
   </Accordion>
 
   <Accordion title="Device hygiene">
-    Old O-managed devices can accumulate. List and prune:
+    Old Aurotrone-managed devices can accumulate. List and prune:
 
 ```bash
 aurotrone matrix devices list
@@ -245,7 +245,7 @@ aurotrone matrix devices prune-stale
   </Accordion>
 
   <Accordion title="Crypto store">
-    Matrix E2EE uses the official `matrix-js-sdk` Rust crypto path with `fake-indexeddb` as the IndexedDB shim. Crypto state persists in the account's `state/o.sqlite` database with restrictive file permissions. The pre-July `crypto-idb-snapshot.json` import is retired; see [Matrix migration](/channels/matrix-migration#retired-pre-july-state-files) for recovery guidance.
+    Matrix E2EE uses the official `matrix-js-sdk` Rust crypto path with `fake-indexeddb` as the IndexedDB shim. Crypto state persists in the account's `state/aurotrone.sqlite` database with restrictive file permissions. The pre-July `crypto-idb-snapshot.json` import is retired; see [Matrix migration](/channels/matrix-migration#retired-pre-july-state-files) for recovery guidance.
 
     Encrypted runtime state lives under `~/.aurotrone/matrix/accounts/<account>/<homeserver>__<user>/<token-hash>/` and includes the sync store, crypto store, recovery key, IDB snapshot, thread bindings, and startup verification state. When the token changes but the account identity stays the same, Aurotrone reuses the best existing root so prior state remains visible.
 

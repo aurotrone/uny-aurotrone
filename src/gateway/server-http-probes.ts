@@ -117,7 +117,7 @@ export async function handleGatewayProbeRequest(
         statusCode = result.ok ? 200 : 503;
         const includeBootId =
           req.url === "/startupz" &&
-          req.headers["x-o-startup-boot-id"] === "1" &&
+          req.headers["x-aurotrone-startup-boot-id"] === "1" &&
           ingress?.kind === "direct-local" &&
           isLoopbackAddress(req.socket.localAddress) &&
           isLoopbackHost(resolveHostName(req.headers.host)) &&
@@ -127,7 +127,7 @@ export async function handleGatewayProbeRequest(
           req.headers.origin === undefined &&
           req.headers.authorization === undefined &&
           req.headers["proxy-authorization"] === undefined &&
-          req.headers["x-o-gateway-authorization"] === undefined &&
+          req.headers["x-aurotrone-gateway-authorization"] === undefined &&
           req.headers.cookie === undefined;
         body = startupProbeBody(result, includeDetails, includeBootId);
       }

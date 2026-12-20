@@ -8,7 +8,7 @@ import { readSettingsScope } from "./settings-storage.js";
 const fixtures = createFixtureLifetime();
 
 function settingsFixture(label: string, initial?: string) {
-  const root = fixtures.createTempDir(`o-settings-${label}-`);
+  const root = fixtures.createTempDir(`aurotrone-settings-${label}-`);
   const agentDir = join(root, "agent");
   const settingsPath = join(agentDir, "settings.json");
   if (initial !== undefined) {

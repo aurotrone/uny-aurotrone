@@ -1,6 +1,6 @@
-package ai.o.app.voice
+package ai.aurotrone.app.voice
 
-import ai.o.app.node.parseJsonParamsObject
+import ai.aurotrone.app.node.parseJsonParamsObject
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import kotlinx.serialization.json.JsonElement

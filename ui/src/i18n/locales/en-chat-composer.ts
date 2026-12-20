@@ -124,7 +124,7 @@ const catalog = {
       cameraFallback: "Camera {number}",
       cameraInput: "Camera",
       cameraInsecureContext:
-        "Camera access needs HTTPS or localhost. Open this dashboard over HTTPS, or at localhost on the computer running O.",
+        "Camera access needs HTTPS or localhost. Open this dashboard over HTTPS, or at localhost on the computer running Aurotrone.",
       cameraListUnsupported: "This browser cannot list cameras.",
       cameraNoneFound: "No camera was found.",
       cameraPageInactive: "The browser couldn’t use the camera from this page. Try again.",
@@ -150,7 +150,7 @@ const catalog = {
       microphoneOptions: "Microphone options",
       microphoneAppliesNextSession: "Changes apply when you start your next Talk session.",
       microphoneInsecureContext:
-        "Microphone access needs HTTPS or localhost. Open this dashboard over HTTPS, or at localhost on the computer running O.",
+        "Microphone access needs HTTPS or localhost. Open this dashboard over HTTPS, or at localhost on the computer running Aurotrone.",
       microphoneListUnsupported: "This browser can’t list microphones.",
       noCameras: "No additional cameras found",
       noMicrophones: "No additional microphones found",

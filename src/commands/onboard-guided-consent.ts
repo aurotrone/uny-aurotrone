@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { t } from "../wizard/i18n/index.js";
 import type { WizardPrompter } from "../wizard/prompts.js";
 import { getSecurityNoteTitle } from "../wizard/setup.security-note.js";
@@ -19,7 +19,7 @@ export async function persistGuidedAccessMode(mode: GuidedAccessMode): Promise<v
   });
 }
 
-async function persistRiskAcknowledgement(config: OConfig): Promise<string | undefined> {
+async function persistRiskAcknowledgement(config: AurotroneConfig): Promise<string | undefined> {
   const securityAcknowledgedAt = config.wizard?.securityAcknowledgedAt;
   if (!securityAcknowledgedAt) {
     return undefined;
@@ -41,10 +41,10 @@ async function persistRiskAcknowledgement(config: OConfig): Promise<string | und
 export async function requestGuidedOnboardingConsent(params: {
   opts: OnboardOptions;
   prompter: WizardPrompter;
-  config: OConfig;
+  config: AurotroneConfig;
   offerQuickstart: boolean;
-  persistRiskAcknowledgement?: (config: OConfig) => Promise<string | void>;
-}): Promise<{ quickstart: boolean; config: OConfig; securityAcknowledgedAt: string }> {
+  persistRiskAcknowledgement?: (config: AurotroneConfig) => Promise<string | void>;
+}): Promise<{ quickstart: boolean; config: AurotroneConfig; securityAcknowledgedAt: string }> {
   const { opts, prompter, config: existingConfig, offerQuickstart } = params;
   let quickstart = false;
   if (offerQuickstart) {

@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { hasTerminalControl } from "../../../packages/terminal-core/src/safe-text.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import type {
   TranscriptSourceProvider,
   TranscriptStartRequest,
@@ -69,7 +69,7 @@ it.each(["terminal warning", "manual export"] as const)(
         await expect(f.service.stop()).resolves.toBeUndefined();
         expect(stop.mock.calls.map(([request]) => request.sessionId)).toEqual(ids);
         const warnings = f.logger.warn.mock.calls.map(([message]) => message);
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         const reopened = f.store();
         for (const id of ids) {
           const stored = (await reopened.readSession(id))!;

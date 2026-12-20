@@ -107,7 +107,7 @@ export function bindPostgresSearch(
   );
   const relation = (
     index: TextIndex,
-    field = textSearchVersion === 3 ? "o_search_folded" : "o_search",
+    field = textSearchVersion === 3 ? "aurotrone_search_folded" : "aurotrone_search",
   ) => {
     if (!db.isOpen || index.store !== store) {
       throw new Error("Text index is not admitted to this open store");

@@ -1,12 +1,12 @@
-import { createChannelDmPolicy } from "o/plugin-sdk/channel-dm-policy";
+import { createChannelDmPolicy } from "aurotrone/plugin-sdk/channel-dm-policy";
 import {
   applySetupAccountConfigPatch,
   DEFAULT_ACCOUNT_ID,
-  type OConfig,
+  type AurotroneConfig,
   patchChannelConfigForAccount,
-} from "o/plugin-sdk/setup";
-import { formatCliCommand, formatDocsLink } from "o/plugin-sdk/setup-tools";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/setup";
+import { formatCliCommand, formatDocsLink } from "aurotrone/plugin-sdk/setup-tools";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   mergeTelegramAccountConfig,
   resolveDefaultTelegramAccountId,
@@ -17,9 +17,9 @@ import { promptTelegramAllowFromForAccount, telegramSetupAdapter } from "./setup
 const channel = "telegram" as const;
 
 export function ensureTelegramDefaultGroupMentionGate(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string,
-): OConfig {
+): AurotroneConfig {
   const resolved = resolveTelegramAccount({ cfg, accountId });
   const wildcardGroup = resolved.config.groups?.["*"];
   if (wildcardGroup?.requireMention !== undefined) {
@@ -42,7 +42,7 @@ export function ensureTelegramDefaultGroupMentionGate(
   });
 }
 
-export function shouldShowTelegramDmAccessWarning(cfg: OConfig, accountId: string): boolean {
+export function shouldShowTelegramDmAccessWarning(cfg: AurotroneConfig, accountId: string): boolean {
   const merged = mergeTelegramAccountConfig(cfg, accountId);
   const hasAllowFrom =
     Array.isArray(merged.allowFrom) &&

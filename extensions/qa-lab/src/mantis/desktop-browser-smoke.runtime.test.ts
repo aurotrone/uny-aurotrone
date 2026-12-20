@@ -199,7 +199,7 @@ describe("mantis desktop browser smoke runtime", () => {
     runner.mockResolvedValueOnce(inspectResult);
 
     const result = await runSmoke({
-      browserUrl: "https://o.ai/docs",
+      browserUrl: "https://aurotrone.ai/docs",
       commandRunner: runner,
       crabboxBin: "/tmp/outdated-crabbox",
       env: runtimeEnv,
@@ -237,7 +237,7 @@ describe("mantis desktop browser smoke runtime", () => {
     expect(excludeIndex).toBeGreaterThanOrEqual(0);
     expect(rsyncArgs[excludeIndex + 1]).toBe("chrome-profile/**");
     expect(rsyncArgs).toContain(
-      "crabbox@203.0.113.10:/tmp/o-mantis-desktop-2026-05-04T12-00-00-000Z/",
+      "crabbox@203.0.113.10:/tmp/aurotrone-mantis-desktop-2026-05-04T12-00-00-000Z/",
     );
     const runArgs = commands.find(
       (entry) => entry.command === "/tmp/crabbox" && entry.args[0] === "run",
@@ -314,7 +314,7 @@ describe("mantis desktop browser smoke runtime", () => {
           rm() { :; }
           scrot() { :; }
           mkdir() {
-            case "$2" in /tmp/o-mantis-desktop-*) return 0 ;; esac
+            case "$2" in /tmp/aurotrone-mantis-desktop-*) return 0 ;; esac
             printf '%s' "$2"
             exit 0
           }

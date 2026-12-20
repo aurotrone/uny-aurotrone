@@ -4,7 +4,7 @@ import Testing
 import SwiftUI
 import UIKit
 #endif
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatMarkdownBlockSegmenterTests {
     private func segments(_ markdown: String, isComplete: Bool = true) -> [ChatMarkdownBlock] {
@@ -909,7 +909,7 @@ struct ChatMarkdownBlockSegmenterTests {
             context: .assistant,
             variant: .standard,
             typography: .thinking,
-            textColor: OChatTheme.assistantText)
+            textColor: AurotroneChatTheme.assistantText)
         let listView = renderer.listView(list)
         let nestedListView = listView.nestedListView(nestedList)
 
@@ -947,7 +947,7 @@ struct ChatMarkdownBlockSegmenterTests {
                 text: markdown,
                 context: .assistant,
                 variant: .standard,
-                textColor: OChatTheme.assistantText)
+                textColor: AurotroneChatTheme.assistantText)
                 .environment(\.dynamicTypeSize, .accessibility2)
                 .preferredColorScheme(scheme)
             let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 700))
@@ -971,13 +971,13 @@ struct ChatMarkdownBlockSegmenterTests {
                         text: sample,
                         context: .assistant,
                         variant: .standard,
-                        textColor: OChatTheme.assistantText)
+                        textColor: AurotroneChatTheme.assistantText)
                         .environment(\.dynamicTypeSize, typeSize)
                     let list = ChatMarkdownRenderer(
                         text: "- \(sample)",
                         context: .assistant,
                         variant: .standard,
-                        textColor: OChatTheme.assistantText)
+                        textColor: AurotroneChatTheme.assistantText)
                         .environment(\.dynamicTypeSize, typeSize)
 
                     let proseHeight = self.fittedHeight(prose, width: width)

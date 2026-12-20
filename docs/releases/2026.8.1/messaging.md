@@ -3,7 +3,7 @@ title: "v2026.8.1: Messaging"
 description: "Telegram, Slack, Discord, and the native apps keep more of a conversation intact, and accepted messages survive managed restarts."
 ---
 
-Messaging now keeps more of a conversation intact across the places people already talk to their Aurotrone. [Telegram](/channels/telegram) gains richer messages and media, [Slack](/channels/slack) keeps live progress and the final answer together, [Discord](/channels/discord) adds opt-in Activities and voice rooms that understand who is present, and the native apps keep media and pending sends inside the conversation where they belong.
+Messaging now keeps more of a conversation intact across the places people already talk to their Auro. [Telegram](/channels/telegram) gains richer messages and media, [Slack](/channels/slack) keeps live progress and the final answer together, [Discord](/channels/discord) adds opt-in Activities and voice rooms that understand who is present, and the native apps keep media and pending sends inside the conversation where they belong.
 
 Across supported channels, Aurotrone now holds accepted messages through managed restarts, reports whether a connection is usable, recovering, or blocked, and preserves an uncertain send instead of blindly sending it again. Recovery starts once Aurotrone has accepted the message, and each service still controls what it can confirm beyond that point.
 
@@ -579,7 +579,7 @@ Busy conversations hold together better too. Follow-ups stay ordered during acti
 
 [Discord](/channels/discord) now supports opt-in [Activities](/channels/discord-activities) that open configured Aurotrone widgets directly inside Discord. Voice agents can also see who is in the room, use different wake-name rules for one-on-one and group conversations, and optionally join only while a human is present. Activities require explicit channel configuration, a Discord client secret, and a public HTTPS route; occupied-room auto-join is a separate option and does not change the existing always-on default.
 
-Message retries now reuse their identity to reduce duplicates, interaction replies settle in order, stale reply context is discarded, and repeated resume failures can recover without restarting all of O. Forum-thread sends still remain uncertain when retrying them could produce a duplicate.
+Message retries now reuse their identity to reduce duplicates, interaction replies settle in order, stale reply context is discarded, and repeated resume failures can recover without restarting all of Aurotrone. Forum-thread sends still remain uncertain when retrying them could produce a duplicate.
 
 <details class="release-source-toggle">
 <summary>Sources and complete change list</summary>
@@ -1551,7 +1551,7 @@ Opening a discussion still requires an authorized operator and a reachable Click
 
 <Accordion title="Reef">
 
-Trusted Aurotrones can talk directly through [Reef](/channels/reef), Aurotrone's bundled end-to-end encrypted agent channel, using friend-code pairing, terminal registration and friendship controls, and discovery that keeps an external peer distinct from a local thread. Operators can now add plain-language inbound and outbound sharing rules for their own sensitive topics and named friends, while deterministic denials for secrets and credentials remain in force and changing the rules invalidates pending approvals from the old policy.
+Trusted Auros can talk directly through [Reef](/channels/reef), Aurotrone's bundled end-to-end encrypted agent channel, using friend-code pairing, terminal registration and friendship controls, and discovery that keeps an external peer distinct from a local thread. Operators can now add plain-language inbound and outbound sharing rules for their own sensitive topics and named friends, while deterministic denials for secrets and credentials remain in force and changing the rules invalidates pending approvals from the old policy.
 
 When an inbound message needs owner review, that recorded decision now owns later redelivery instead of rerunning the guard until the answer changes, and later inbox messages can keep moving while it waits. Temporary inbound guard failures leave the item parked for another attempt rather than rejecting it, with approved delivery receiving one final guard check and outbound sends still failing fast.
 

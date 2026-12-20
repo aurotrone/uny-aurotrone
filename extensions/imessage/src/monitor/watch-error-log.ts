@@ -1,4 +1,4 @@
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { normalizeIMessageFullDiskAccessError } from "../process-diagnostics.js";
 
 type SanitizedIMessageWatchErrorPayload = {

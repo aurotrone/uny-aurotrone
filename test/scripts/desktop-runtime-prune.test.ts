@@ -9,9 +9,9 @@ const temps = useAutoCleanupTempDirTracker(afterEach);
 it("removes audited development files while preserving runtime data and every Markdown file", () => {
   const root = temps.make("desktop-prune-");
   const removed = [
-    "o/dist/plugin-sdk/index.d.ts",
-    "o/node_modules/dependency/index.d.mts",
-    "o/node_modules/dependency/index.d.cts.map",
+    "aurotrone/dist/plugin-sdk/index.d.ts",
+    "aurotrone/node_modules/dependency/index.d.mts",
+    "aurotrone/node_modules/dependency/index.d.cts.map",
     "@mistralai/mistralai/src/client.ts",
     "@mistralai/mistralai/tests/client.test.ts",
     "@mistralai/mistralai/examples/client.js",
@@ -19,11 +19,11 @@ it("removes audited development files while preserving runtime data and every Ma
     "pino/benchmarks/run.js",
   ];
   const retained = [
-    "o/dist/index.mjs",
-    "o/dist/index.mjs.map",
-    "o/dist/control-ui/index.html.br",
-    "o/dist/extensions/plugin/assets/example.d.ts",
-    "o/extensions/plugin/node_modules/dependency/index.d.ts",
+    "aurotrone/dist/index.mjs",
+    "aurotrone/dist/index.mjs.map",
+    "aurotrone/dist/control-ui/index.html.br",
+    "aurotrone/dist/extensions/plugin/assets/example.d.ts",
+    "aurotrone/extensions/plugin/node_modules/dependency/index.d.ts",
     "@mistralai/mistralai/esm/client.js",
     "@mistralai/mistralai/src/README.md",
     "@mistralai/mistralai/tests/nested/guide.MD",

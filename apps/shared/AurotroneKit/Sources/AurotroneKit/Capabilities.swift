@@ -1,6 +1,6 @@
 import Foundation
 
-public enum OCapability: String, Codable, Sendable {
+public enum AurotroneCapability: String, Codable, Sendable {
     case canvas
     case browser
     case camera

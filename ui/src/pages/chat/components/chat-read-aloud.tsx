@@ -171,7 +171,7 @@ function ReadAloudPlayback(props: {
   const label = () => t(playing() ? "chat.messages.stopReading" : "chat.messages.readAloud");
   return (
     <Show when={playing() || props.available}>
-      <o-tooltip>
+      <aurotrone-tooltip>
         <span slot="content">{label()}</span>
         <button
           ref={(element) => props.input.buttonRef?.(element)}
@@ -183,7 +183,7 @@ function ReadAloudPlayback(props: {
         >
           <Icon name={playing() ? "square" : "volume2"} />
         </button>
-      </o-tooltip>
+      </aurotrone-tooltip>
       <Show when={!playing()}>
         <Errored
           fallback={(error) => (

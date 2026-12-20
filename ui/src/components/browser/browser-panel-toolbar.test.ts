@@ -35,8 +35,8 @@ function publishTabs(revision: number, tabs: NativeBrowserTab[]) {
 }
 
 const query = (panel: HTMLElement, selector: string) => panel.querySelector<HTMLElement>(selector);
-function panelFor(client: HTMLElementTagNameMap["o-browser-panel"]["client"]) {
-  const panel = document.createElement("o-browser-panel");
+function panelFor(client: HTMLElementTagNameMap["aurotrone-browser-panel"]["client"]) {
+  const panel = document.createElement("aurotrone-browser-panel");
   panel.available = panel.embedded = panel.presented = true;
   panel.client = client;
   return panel;
@@ -49,13 +49,13 @@ beforeEach(() => vi.stubGlobal("localStorage", createStorageMock()));
 async function mount(embedded = true, tabsInHeader = true) {
   if (!embedded) {
     localStorage.setItem(
-      "o.browser.panel.v1",
+      "aurotrone.browser.panel.v1",
       JSON.stringify({ open: true, dock: "right", height: 420, width: 560 }),
     );
   }
   stubScreenshotMedia();
   const bridge = { postMessage: vi.fn().mockResolvedValue({ ok: true }) };
-  vi.stubGlobal("webkit", { messageHandlers: { oBrowser: bridge } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: bridge } });
   vi.stubGlobal("__AUROTRONE_NATIVE_BROWSER__", { revision: 0, tabs: [nativeTab] });
   const responses: Record<string, unknown> = {
     "/tabs": {
@@ -372,7 +372,7 @@ describe("Browser recovery", () => {
           ? { ok: false, error: "Synthetic browser failure" }
           : { ok: true };
       };
-      vi.stubGlobal("webkit", { messageHandlers: { oBrowser: { postMessage } } });
+      vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: { postMessage } } });
       vi.stubGlobal("__AUROTRONE_NATIVE_BROWSER__", { revision: 0, tabs: [] });
     }
     const { client, request } = createBrowserClient(async () => {

@@ -293,7 +293,7 @@ suite.define(() => {
           }),
         );
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
-        const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+        const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
         const answer = pane.getByText(answerText, { exact: true });
         await answer.waitFor();
         const work = pane.locator(".chat-work-group > .chat-activity-group__summary");

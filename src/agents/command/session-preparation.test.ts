@@ -24,7 +24,7 @@ import {
   createOutboundTestPlugin,
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { splitExtraSystemPrompt } from "../internal-runtime-context.js";
 import { prepareEmbeddedSessionState } from "./session-preparation.js";
@@ -93,7 +93,7 @@ it.each([
 ])(
   "prepares session metadata against the current row (refresh=$refresh, skipTouch=$skipTouch, current=$current)",
   async (testCase) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const sessionKey = "agent:main:prepare-metadata";
       const scope = {
         agentId: "main",
@@ -184,7 +184,7 @@ it.each([
   { opts: { verboseOnce: "off" }, verboseOverride: undefined, saved: "full" },
   { opts: {}, verboseOverride: "off" as const, saved: "off" },
 ])("runs at verbose off and saves $saved for $opts", async ({ opts, verboseOverride, saved }) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const sessionKey = "agent:main:shared-voice";
     const scope = {
       agentId: "main",

@@ -2,7 +2,7 @@ import "../test-utils/prepare-compiled-subprocesses.js";
 import path from "node:path";
 import { afterAll, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   createColdPluginFixture,
   createColdPluginConfig,
@@ -11,7 +11,7 @@ import {
 import { createNonExitingRuntimeEnv } from "../test-utils/plugin-runtime-env.js";
 
 const testState = vi.hoisted(() => ({
-  config: {} as OConfig,
+  config: {} as AurotroneConfig,
   logs: [] as string[],
 }));
 
@@ -50,7 +50,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 afterAll(() => vi.unstubAllEnvs());
 
 it("renders the default list from metadata without loading plugin modules", async () => {
-  const tempRoot = tempDirs.make("o-plugins-list-route-");
+  const tempRoot = tempDirs.make("aurotrone-plugins-list-route-");
   const pluginRoot = tempDirs.make("route-demo-", tempRoot);
   const fixture = createColdPluginFixture({
     rootDir: pluginRoot,

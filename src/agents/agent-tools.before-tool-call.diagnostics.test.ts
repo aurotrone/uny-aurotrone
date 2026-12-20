@@ -82,7 +82,7 @@ it("attributes colliding physical and virtual Skill reads to their source hosts"
         description: "Node",
         filePath,
         baseDir: "/project/skills/guide",
-        source: "o-node",
+        source: "aurotrone-node",
       }),
     },
     "workspace",

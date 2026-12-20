@@ -252,8 +252,8 @@
      that establishes a user-visible outcome
    - do not add GHSA references, advisory IDs, or security advisory slugs to
      changelog entries or GitHub release-note text unless explicitly requested
-   - credit verified human authors, including maintainers such as `@aarav`.
-     Never thank bots, known automation accounts such as `@aarav-oai`,
+   - credit verified human authors, including maintainers such as `@aurotrone`.
+     Never thank bots, known automation accounts such as `@aurotrone-oai`,
      `@claude`, `@codex`, `@aurotrone`, or `@aurosweeper`
    - do not use GitHub's release contributor count as the source of truth; the
      changelog must carry the complete human credit set itself
@@ -332,7 +332,7 @@
   grouped editorial notes through the line before
   `### Complete contribution record`, then emits that heading with a stable
   link to the full contribution record in the tag-pinned
-  `CHANGELOG.md<version>.md` (historical monolithic tags retain their
+  `CHANGELOG/records/<version>.md` (historical monolithic tags retain their
   original `CHANGELOG.md` record link).
   Never truncate a bullet or partial record, and never hand-author a different
   compact form

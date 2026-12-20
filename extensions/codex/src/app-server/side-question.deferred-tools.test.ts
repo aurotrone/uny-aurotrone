@@ -1,9 +1,9 @@
 import "./side-question.test-support.js";
-import { useProviderToolSchemaRuntimeForTest } from "o/plugin-sdk/plugin-test-runtime";
+import { useProviderToolSchemaRuntimeForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { createCodexTestModel } from "./test-support.js";
 

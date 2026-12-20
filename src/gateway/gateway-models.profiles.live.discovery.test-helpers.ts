@@ -8,12 +8,12 @@ import {
   ensureAuthProfileStoreWithoutExternalProfiles,
   saveAuthProfileStore,
 } from "../agents/auth-profiles/store-runtime.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { setTestEnvValue } from "../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 
 export async function enterIsolatedGatewayLiveDiscoveryState(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   providers?: Iterable<string>;
   logProgress: (message: string) => void;
 }): Promise<() => Promise<void>> {
@@ -42,8 +42,8 @@ export async function enterIsolatedGatewayLiveDiscoveryState(params: {
       `[all-models] isolated discovery omitted ${portable.skippedProfileIds.length} non-portable auth profile(s)`,
     );
   }
-  // o-temp-dir: allow discovery owns the directory through asynchronous database cleanup
-  const tempStateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-live-discovery-state-"));
+  // aurotrone-temp-dir: allow discovery owns the directory through asynchronous database cleanup
+  const tempStateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-live-discovery-state-"));
   setTestEnvValue("AUROTRONE_STATE_DIR", tempStateDir);
   const cleanup = async () => {
     try {

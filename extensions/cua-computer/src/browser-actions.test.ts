@@ -109,12 +109,12 @@ describe("cua-computer browser actions", () => {
     await computer.send("browser_prepare", {
       windowRef,
       profile: "isolated_named",
-      profileName: "o-test",
+      profileName: "aurotrone-test",
     });
     checkCall("browser_prepare", {
       pid: 4242,
       allow_launch: true,
-      profile: { mode: "isolated_named", name: "o-test" },
+      profile: { mode: "isolated_named", name: "aurotrone-test" },
     });
     const boundJson = await computer.send("get_browser_state", { windowRef });
     checkCall("get_browser_state", { pid: 4242, window_id: 99 });

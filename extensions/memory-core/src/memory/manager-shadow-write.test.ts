@@ -3,9 +3,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { SqliteWorkerError } from "o/plugin-sdk/sqlite-runtime";
-import * as sqliteRuntime from "o/plugin-sdk/sqlite-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { SqliteWorkerError } from "aurotrone/plugin-sdk/sqlite-runtime";
+import * as sqliteRuntime from "aurotrone/plugin-sdk/sqlite-runtime";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { seedMemoryForgetTombstones } from "../test-helpers.js";
 import { MemoryIndexDatabase } from "./manager-database-context.js";
@@ -63,9 +63,9 @@ describe("private session source staging", () => {
 
   it("releases publication capacity and retries cleanup after a close failure", async () => {
     const { manager } = await setup();
-    const open = sqliteRuntime.openOAgentSqliteWorkerStoreV2;
+    const open = sqliteRuntime.openAurotroneAgentSqliteWorkerStoreV2;
     const probeReleased: Array<() => Promise<unknown>> = [];
-    vi.spyOn(sqliteRuntime, "openOAgentSqliteWorkerStoreV2").mockImplementation(
+    vi.spyOn(sqliteRuntime, "openAurotroneAgentSqliteWorkerStoreV2").mockImplementation(
       async (...args) => {
         const worker = await open(...args);
         probeReleased.push(() =>

@@ -2,7 +2,7 @@ import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadGatewayStartupPluginPlan } from "./gateway-startup-plugin-ids.js";
 import { getPluginLoaderCacheState } from "./registry-lifecycle.js";
 
@@ -31,7 +31,7 @@ describe("gateway startup plan for standalone plugin files", () => {
       starts: false,
     },
   ])("plans a configured file selected by $name: $starts", ({ plugins, starts }) => {
-    const root = tempDirs.make("o-standalone-startup-");
+    const root = tempDirs.make("aurotrone-standalone-startup-");
     vi.stubEnv("AUROTRONE_HOME", root);
     vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
     vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
@@ -40,7 +40,7 @@ describe("gateway startup plan for standalone plugin files", () => {
     writeFileSync(source, `module.exports = { id: "maintenance-access", register() {} };`);
     const config = {
       plugins: { ...plugins, load: { paths: [source] }, slots: { memory: "none" } },
-    } as OConfig;
+    } as AurotroneConfig;
 
     const plan = loadGatewayStartupPluginPlan({ config, env, workspaceDir: root });
 
@@ -48,14 +48,14 @@ describe("gateway startup plan for standalone plugin files", () => {
   });
 
   it("plans an equal-ID mixed-case context engine through canonical policy", () => {
-    const root = tempDirs.make("o-mixed-case-startup-");
+    const root = tempDirs.make("aurotrone-mixed-case-startup-");
     vi.stubEnv("AUROTRONE_HOME", root);
     vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
     vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
     const source = path.join(root, "mixed-engine.cjs");
     writeFileSync(source, `module.exports = { id: "MiXeD-demo", register() {} };`);
     writeFileSync(
-      path.join(root, "o.plugin.json"),
+      path.join(root, "aurotrone.plugin.json"),
       JSON.stringify({
         id: "MiXeD-demo",
         kind: "context-engine",
@@ -63,7 +63,7 @@ describe("gateway startup plan for standalone plugin files", () => {
         configSchema: { type: "object" },
       }),
     );
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: {
         load: { paths: [source] },
         allow: ["unrelated"],

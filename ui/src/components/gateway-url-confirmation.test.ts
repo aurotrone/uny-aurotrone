@@ -65,7 +65,7 @@ it("loads on demand, retries a failed import, and retires a pending modal withou
 
   show(null);
   expect(modalModule.load).not.toHaveBeenCalled();
-  expect(host.querySelector("o-modal-dialog")).toBeNull();
+  expect(host.querySelector("aurotrone-modal-dialog")).toBeNull();
   show("https://next.example");
   await waitForSolid(() => {
     expect(modalModule.load).toHaveBeenCalledOnce();
@@ -86,12 +86,12 @@ it("loads on demand, retries a failed import, and retires a pending modal withou
   expect(modalModule.canReload()).toBe(false);
   modalModule.second.resolve();
   await vi.dynamicImportSettled();
-  expect(host.querySelector("o-modal-dialog")).toBeNull();
+  expect(host.querySelector("aurotrone-modal-dialog")).toBeNull();
   expect(confirm).not.toHaveBeenCalled();
 
   show("https://replacement.example");
-  await waitForSolid(() => expect(host.querySelector("o-modal-dialog")).not.toBeNull());
-  const modal = host.querySelector("o-modal-dialog")!;
+  await waitForSolid(() => expect(host.querySelector("aurotrone-modal-dialog")).not.toBeNull());
+  const modal = host.querySelector("aurotrone-modal-dialog")!;
   expect(modal.textContent).toContain("https://current.example");
   expect(modal.textContent).toContain(
     "Anything you enter after switching goes to replacement.example.",
@@ -113,5 +113,5 @@ it("loads on demand, retries a failed import, and retires a pending modal withou
   expect(cancel).toHaveBeenCalledTimes(2);
 
   show(null);
-  expect(host.querySelector("o-modal-dialog")).toBeNull();
+  expect(host.querySelector("aurotrone-modal-dialog")).toBeNull();
 });

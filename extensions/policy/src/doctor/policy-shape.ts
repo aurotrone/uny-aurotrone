@@ -1,5 +1,5 @@
-import type { HealthFinding } from "o/plugin-sdk/health";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { HealthFinding } from "aurotrone/plugin-sdk/health";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { execApprovalsPolicyShapeFinding, ingressPolicyShapeFinding } from "./access-shapes.js";
 import { createOrderedPolicyShape, firstPolicyShapeFinding } from "./ordered-shape.js";
 import { SUPPORTED_POLICY_SECTIONS } from "./policy-constants.js";

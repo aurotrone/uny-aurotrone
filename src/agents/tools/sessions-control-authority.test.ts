@@ -3,16 +3,16 @@ import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.sqlite-entry.js";
 import { assignSessionOwner } from "../../config/sessions/session-accessor.sqlite-owner.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createSyntheticPluginRuntimeClient } from "../../gateway/server-plugin-runtime-client.js";
 import { withPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
 import { linkEmail, setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import type { AdmittedRunOperatorAuthority } from "../admitted-run-context.js";
 import { createTestOperatorAuthority } from "../admitted-run-context.test-support.js";
 import { withGatewayToolCallerIdentity } from "./gateway-caller-context.js";
@@ -100,14 +100,14 @@ describe("session control source capability", () => {
 });
 
 describe("prepared session control target", () => {
-  const cfg: OConfig = { agents: { entries: { main: {} } } };
-  let state: OTestState | undefined;
+  const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
+  let state: AurotroneTestState | undefined;
   let callerId: string;
   let aliasId: string;
   let otherId: string;
 
   beforeAll(async () => {
-    state = await createOTestState({ scenario: "minimal", label: "session-control" });
+    state = await createAurotroneTestState({ scenario: "minimal", label: "session-control" });
     callerId = ensureProfileForEmail("session-controller@example.test").id;
     aliasId = ensureProfileForEmail("former-controller@example.test").id;
     otherId = ensureProfileForEmail("other-controller@example.test").id;

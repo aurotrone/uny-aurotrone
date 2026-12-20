@@ -15,12 +15,12 @@ import type {
 import * as snapshotWorker from "../infra/sqlite-readonly-worker.js";
 import { AsyncWorkScope, getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { expectCalls, makeReadSource, settle } from "./o-state-db-fixtures.test-support.js";
+import { expectCalls, makeReadSource, settle } from "./aurotrone-state-db-fixtures.test-support.js";
 import {
   createReadWorkerFixture,
   observeAsyncFixture,
-} from "./o-state-db-readonly.test-support.js";
-import type { OStateReadOutcome } from "./o-state-read.types.js";
+} from "./aurotrone-state-db-readonly.test-support.js";
+import type { AurotroneStateReadOutcome } from "./aurotrone-state-read.types.js";
 
 const mocks = vi.hoisted(() => ({
   warn: vi.fn(),
@@ -47,19 +47,19 @@ vi.mock("../logging/subsystem.js", async (importOriginal) => {
     },
   };
 });
-vi.mock("./o-state-db-cache.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("./o-state-db-cache.js")>();
+vi.mock("./aurotrone-state-db-cache.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./aurotrone-state-db-cache.js")>();
   return {
     ...actual,
-    captureOStateDatabaseReadAdmission: mocks.capture,
-    registerOStateDatabaseAsyncResource: () => () => {},
-    borrowOStateDatabaseForAsyncRead: () => undefined,
-    retainOStateDatabaseForIndependentRead: () => undefined,
-    AurotroneStateDatabaseCache: {
-      ...actual.AurotroneStateDatabaseCache,
-      getCachedOStateDatabase: () => undefined,
-      assertOStateDatabaseOpenAllowed() {},
-      assertOStateDatabaseFreshOpenAllowedAtPath: mocks.assertFresh,
+    captureAurotroneStateDatabaseReadAdmission: mocks.capture,
+    registerAurotroneStateDatabaseAsyncResource: () => () => {},
+    borrowAurotroneStateDatabaseForAsyncRead: () => undefined,
+    retainAurotroneStateDatabaseForIndependentRead: () => undefined,
+    openAuroStateDatabaseCache: {
+      ...actual.openAuroStateDatabaseCache,
+      getCachedAurotroneStateDatabase: () => undefined,
+      assertAurotroneStateDatabaseOpenAllowed() {},
+      assertAurotroneStateDatabaseFreshOpenAllowedAtPath: mocks.assertFresh,
     },
   };
 });
@@ -75,41 +75,41 @@ vi.mock("../infra/sqlite-readonly-location-cleanup.js", async (importOriginal) =
   retainSnapshotTempDirectory: () => () => {},
 }));
 
-vi.mock("./o-state-db-read-connection.js", () => ({
-  openOStateReadOnlyLocation: mocks.forbiddenNative,
-  withOStateReadOnlyLocation: mocks.forbiddenNative,
+vi.mock("./aurotrone-state-db-read-connection.js", () => ({
+  openAurotroneStateReadOnlyLocation: mocks.forbiddenNative,
+  withAurotroneStateReadOnlyLocation: mocks.forbiddenNative,
 }));
 
-vi.mock("./o-state-read-worker.js", () =>
+vi.mock("./aurotrone-state-read-worker.js", () =>
   createReadWorkerFixture(mocks.read, async () => {}),
 );
 
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
-import { isStateDatabaseReadAdmissionInvalidatedError as isInvalidated } from "./o-state-db-async-lifecycle.js";
+import { isStateDatabaseReadAdmissionInvalidatedError as isInvalidated } from "./aurotrone-state-db-async-lifecycle.js";
 import {
-  executeExistingOStateRead as readExisting,
-  forkActiveOStateDatabaseReadSnapshot as forkSnapshot,
-  getActiveOStateDatabaseReadSnapshot as activeSnapshot,
-  hasActiveOStateDatabaseReadSnapshot as hasSnapshot,
-  withDisposableOStateReads,
-  withExistingOStateDatabaseCurrentReadOnly as readCurrent,
-  withExistingOStateDatabaseArtifactPreservingReadOnlyAsync as readPreserving,
-  withExistingOStateDatabaseReadOnly as readOnly,
-  withOStateDatabaseReadSnapshot as withSnapshot,
+  executeExistingAurotroneStateRead as readExisting,
+  forkActiveAurotroneStateDatabaseReadSnapshot as forkSnapshot,
+  getActiveAurotroneStateDatabaseReadSnapshot as activeSnapshot,
+  hasActiveAurotroneStateDatabaseReadSnapshot as hasSnapshot,
+  withDisposableAurotroneStateReads,
+  withExistingAurotroneStateDatabaseCurrentReadOnly as readCurrent,
+  withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync as readPreserving,
+  withExistingAurotroneStateDatabaseReadOnly as readOnly,
+  withAurotroneStateDatabaseReadSnapshot as withSnapshot,
   withSynchronousArtifactPreservingStateSnapshot as withSyncSnapshot,
   withArtifactPreservingStateReads,
-} from "./o-state-db-readonly.js";
+} from "./aurotrone-state-db-readonly.js";
 import {
-  getExistingOStateSchemaPath as existingSchemaPath,
-  withExistingOStateSchema as withExistingSchema,
-} from "./o-state-db-schema-policy.js";
-import { captureOStateWorkerContext as captureContext } from "./o-state-worker-context.js";
+  getExistingAurotroneStateSchemaPath as existingSchemaPath,
+  withExistingAurotroneStateSchema as withExistingSchema,
+} from "./aurotrone-state-db-schema-policy.js";
+import { captureAurotroneStateWorkerContext as captureContext } from "./aurotrone-state-worker-context.js";
 
 const directories = useAutoCleanupTempDirTracker(afterEach);
 const emptyRead = () =>
   ({
     value: { ok: true, type: "backup.runs", sourceAdmitted: true, runs: [] },
-  }) satisfies OStateReadOutcome;
+  }) satisfies AurotroneStateReadOutcome;
 const throwError = (error: Error) => () => {
   throw error;
 };
@@ -602,7 +602,7 @@ async function expectRetiredAdmission() {
     currentRows: () => readCurrent(() => "read", options),
     currentSnapshot: () => withSyncSnapshot(() => "read", { current: options }),
     nestedSnapshot: () => withSnapshot(async () => "nested", options),
-    nestedDisposable: () => withDisposableOStateReads(source, async () => "nested"),
+    nestedDisposable: () => withDisposableAurotroneStateReads(source, async () => "nested"),
     worker: () => readRows(),
   };
   await Promise.all(
@@ -640,7 +640,7 @@ it.each(["snapshot", "lazy", "disposable"] as const)(
     const closing =
       kind !== "disposable"
         ? withSnapshot(callback, { ...options, lazy: kind === "lazy" })
-        : withDisposableOStateReads(source, callback);
+        : withDisposableAurotroneStateReads(source, callback);
     await startedClosing.promise;
     try {
       expect(mocks.cleanup).not.toHaveBeenCalled();

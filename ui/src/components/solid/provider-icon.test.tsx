@@ -150,12 +150,12 @@ it("loads artwork through the Gateway and falls through to the effective-name in
       provider="rtx-pro-workstation"
       presentation={{
         providerName: "Workstation",
-        providerIcon: { source: "asset", url: "/__o__/provider-icon/workstation?v=opaque" },
+        providerIcon: { source: "asset", url: "/__aurotrone__/provider-icon/workstation?v=opaque" },
       }}
     />
   ));
   await expect.poll(() => container.querySelector("img")).not.toBeNull();
-  expect(fetch.mock.calls[0]?.[0]).toContain("/__o__/provider-icon/workstation?v=opaque");
+  expect(fetch.mock.calls[0]?.[0]).toContain("/__aurotrone__/provider-icon/workstation?v=opaque");
   expect(container.querySelector("img")?.style.objectFit).toBe("contain");
   const imageUrl = container.querySelector("img")?.src;
   container.querySelector("img")?.dispatchEvent(new Event("error"));
@@ -171,7 +171,7 @@ it("shares artwork through row replacement and releases it when the last icon le
   const create = vi.spyOn(URL, "createObjectURL");
   const revoke = vi.spyOn(URL, "revokeObjectURL");
   const presentation = {
-    providerIcon: { source: "asset" as const, url: "/__o__/provider-icon/shared" },
+    providerIcon: { source: "asset" as const, url: "/__aurotrone__/provider-icon/shared" },
   };
   const [row, setRow] = createSignal(true);
   const view = render(() => (
@@ -210,7 +210,7 @@ it("retires pending and displayed artwork when the Gateway credentials change", 
     <ProviderBrandIcon
       provider="example"
       presentation={{
-        providerIcon: { source: "asset", url: "/__o__/provider-icon/shared" },
+        providerIcon: { source: "asset", url: "/__aurotrone__/provider-icon/shared" },
       }}
     />
   ));
@@ -230,7 +230,7 @@ it("retires pending and displayed artwork when the Gateway credentials change", 
   setAvatarGatewayOrigin("https://other.example", ["second-account"], "", "third");
   await expect.poll(() => view.container.querySelector("img")!.src).not.toBe(currentUrl);
   expect(revoke).toHaveBeenCalledWith(currentUrl);
-  expect(fetch.mock.calls[2]?.[0]).toBe("https://other.example/__o__/provider-icon/shared");
+  expect(fetch.mock.calls[2]?.[0]).toBe("https://other.example/__aurotrone__/provider-icon/shared");
 });
 
 it("keeps the built-in brand if configured artwork cannot be loaded", async () => {
@@ -241,7 +241,7 @@ it("keeps the built-in brand if configured artwork cannot be loaded", async () =
       provider="openai"
       presentation={{
         providerName: "Workstation",
-        providerIcon: { source: "asset", url: "/__o__/provider-icon/missing" },
+        providerIcon: { source: "asset", url: "/__aurotrone__/provider-icon/missing" },
       }}
     />
   ));

@@ -86,7 +86,7 @@ export function scanNodeHostedSkills(): NodeSkillDescriptor[] {
       ? loadSingleSkillDirectory({
           skillDir,
           rootRealPath,
-          source: "o-node",
+          source: "aurotrone-node",
           maxBytes: NODE_SKILL_MAX_CONTENT_BYTES,
           onDiagnostic: (diagnostic) => {
             diagnosed = true;

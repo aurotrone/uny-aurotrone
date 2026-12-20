@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DiffArtifactStore } from "./store.js";
 import { createDiffStoreHarness, expireDiffArtifactForTest } from "./test-helpers.js";
@@ -11,7 +11,7 @@ const ttlMs = 60_000;
 let fixture: Awaited<ReturnType<typeof createDiffStoreHarness>>;
 
 beforeEach(async () => {
-  fixture = await createDiffStoreHarness("o-diffs-bulk-");
+  fixture = await createDiffStoreHarness("aurotrone-diffs-bulk-");
 });
 
 afterEach(async () => {

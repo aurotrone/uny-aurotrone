@@ -1,8 +1,8 @@
 import Foundation
 import Observation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 
 /// Structured "Connect your AI" onboarding step.
 ///
@@ -332,7 +332,7 @@ final class OnboardingAISetupModel {
             let expectedModel = hasActivationOwner && modelTarget == .utility
                 ? activationModel?.utilityModel : self.pendingVerificationModelRef
             let data = try await gateway.request(
-                method: "o.setup.verify",
+                method: "aurotrone.setup.verify",
                 params: modelTarget == .utility ? ["modelTarget": AnyCodable("utility")] : [:],
                 timeoutMs: 150_000,
                 ifCurrentServerLease: lease)
@@ -647,7 +647,7 @@ extension OnboardingAISetupModel {
             let options: Task<Void, Never>? = if intent == .startSetup, preparedChoiceID == nil,
                                                  self.providerAuthReconciliationPending == nil,
                                                  await self.gateway.supportsServerMethod(
-                                                     "o.setup.options",
+                                                     "aurotrone.setup.options",
                                                      ifCurrentServerLease: lease) == true
             {
                 Task {
@@ -658,13 +658,13 @@ extension OnboardingAISetupModel {
             }
             defer { options?.cancel() }
             let data = try await gateway.request(
-                method: "o.setup.detect",
+                method: "aurotrone.setup.detect",
                 params: [:],
                 timeoutMs: Double(Self.setupDetectionRequestTimeoutMs),
                 ifCurrentServerLease: lease)
             let result = try JSONDecoder().decode(DetectResult.self, from: data)
             let prepareAvailable = await self.gateway.supportsServerMethod(
-                "o.setup.prepare.start",
+                "aurotrone.setup.prepare.start",
                 ifCurrentServerLease: lease) == true
             guard await self.gateway.isCurrentServerLease(lease),
                   self.detectionID == detection,
@@ -738,14 +738,14 @@ extension OnboardingAISetupModel {
     {
         // Discovery reports its own failure; this early list only shortens the wait.
         guard let data = try? await self.gateway.request(
-            method: "o.setup.options",
+            method: "aurotrone.setup.options",
             params: [:],
             timeoutMs: Double(Self.setupDetectionRequestTimeoutMs),
             ifCurrentServerLease: lease),
             let result = try? JSONDecoder().decode(DetectResult.self, from: data)
         else { return }
         let prepareAvailable = await self.gateway.supportsServerMethod(
-            "o.setup.prepare.start",
+            "aurotrone.setup.prepare.start",
             ifCurrentServerLease: lease) == true
         guard await self.gateway.isCurrentServerLease(lease),
               self.isCurrentAttempt(context),
@@ -1081,7 +1081,7 @@ extension OnboardingAISetupModel {
             }
             do {
                 let supportsActivationWizard = await self.gateway.supportsServerMethod(
-                    "o.setup.activate.start",
+                    "aurotrone.setup.activate.start",
                     ifCurrentServerLease: serverLease) == true
                 guard self.isCurrentAttempt(context), !Task.isCancelled else {
                     throw CancellationError()
@@ -1096,7 +1096,7 @@ extension OnboardingAISetupModel {
                     }
                 }
                 let data = try await gateway.request(
-                    method: "o.setup.activate",
+                    method: "aurotrone.setup.activate",
                     params: params,
                     timeoutMs: timeoutMs,
                     ifCurrentServerLease: serverLease)
@@ -1152,7 +1152,7 @@ extension OnboardingAISetupModel {
                   activationOwner.routeFingerprint
             else { return false }
             guard let detectData = try? await self.gateway.request(
-                method: "o.setup.detect",
+                method: "aurotrone.setup.detect",
                 params: [:],
                 timeoutMs: Double(detectTimeoutMs),
                 ifCurrentServerLease: serverLease),
@@ -1170,7 +1170,7 @@ extension OnboardingAISetupModel {
                 cappedAt: Self.setupDetectionRequestTimeoutMs)
             guard verifyTimeoutMs > 0 else { return false }
             guard let verifyData = try? await self.gateway.request(
-                method: "o.setup.verify",
+                method: "aurotrone.setup.verify",
                 params: modelTarget == .utility ? ["modelTarget": AnyCodable("utility")] : [:],
                 timeoutMs: Double(verifyTimeoutMs),
                 ifCurrentServerLease: serverLease),
@@ -1551,7 +1551,7 @@ extension OnboardingAISetupModel {
                         params: params,
                         timeoutMs: Self.providerAuthRequestTimeoutMs,
                         ifCurrentServerLease: requestLease)
-                } catch OChatTransportSendError.notDispatched {
+                } catch AurotroneChatTransportSendError.notDispatched {
                     guard token == self.attemptToken, authAttemptID == self.authAttemptID else { return }
                     // Only this error proves the callback never reached the Gateway.
                     // Keep the wizard identity and retry once on the same route.
@@ -1792,7 +1792,7 @@ extension OnboardingAISetupModel {
             lease = replacement
         }
         guard let data = try? await gateway.request(
-            method: "o.setup.detect",
+            method: "aurotrone.setup.detect",
             params: [:],
             timeoutMs: Double(Self.setupDetectionRequestTimeoutMs),
             ifCurrentServerLease: lease),

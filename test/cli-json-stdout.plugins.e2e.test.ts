@@ -21,7 +21,7 @@ it.each([
   { name: "an explicit system owner", ownerSelected: true },
 ])("preserves plugin diagnostic classifications for $name", async ({ ownerSelected }) => {
   await withCliHome(async (tempHome) => {
-    const configPath = path.join(tempHome, "o.json");
+    const configPath = path.join(tempHome, "aurotrone.json");
     const configText = JSON.stringify({
       agents: {
         ownership: "explicit",
@@ -145,10 +145,10 @@ it.each([
 ])("keeps $name failures on the canonical marketplace output boundary", async (testCase) => {
   await withCliHome(async (tempHome) => {
     const stateDir = path.join(tempHome, "isolated-state");
-    const configPath = path.join(tempHome, "missing-o.json");
+    const configPath = path.join(tempHome, "missing-aurotrone.json");
     const source =
       testCase.source === "git"
-        ? "ssh://marketplace.invalid/o/unavailable.git"
+        ? "ssh://marketplace.invalid/aurotrone/unavailable.git"
         : path.join(tempHome, "missing-marketplace");
     const result = runIsolatedCli(
       tempHome,

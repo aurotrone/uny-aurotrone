@@ -5,16 +5,16 @@ import {
   NativeToolOutputAccumulator,
   truncateNativeToolTranscriptText,
   TOOL_TRANSCRIPT_OUTPUT_MAX_CHARS,
-} from "o/plugin-sdk/agent-harness-attempt-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
 import {
   formatToolProgressOutput,
   projectAgentToolActivity,
   TOOL_PROGRESS_OUTPUT_MAX_CHARS,
   type AgentHarnessAttemptParamsV2,
   type AgentHarnessAttemptResult,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { sha256Hex as hashText } from "o/plugin-sdk/node-crypto-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { sha256Hex as hashText } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { AgentsApiEvent, AgentsApiItem } from "./agentsapi-client.js";
 import {
   agentsApiNativeTool,
@@ -475,7 +475,7 @@ export class AgentsApiNativeToolProjection {
     await this.params.onToolResult?.({
       text: truncateNativeToolTranscriptText(text, "Agents API"),
       ...(this.params.messageChannel || this.params.messageProvider
-        ? { channelData: { oToolProgressId: `tool:${itemId}` } }
+        ? { channelData: { aurotroneToolProgressId: `tool:${itemId}` } }
         : {}),
       ...(isError ? { isError: true } : {}),
     });

@@ -20,7 +20,7 @@ if (isMainThread && process.send) {
     });
   };
   const samplingIntervalBytes = 16384;
-  channel("o.gateway.rpc").subscribe((event) => {
+  channel("aurotrone.gateway.rpc").subscribe((event) => {
     if (!active || event.method !== "sessions.messages.subscribe") {
       return;
     }

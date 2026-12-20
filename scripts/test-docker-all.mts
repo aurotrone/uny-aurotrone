@@ -26,7 +26,7 @@ import {
   laneSummary,
   laneWeight,
   lanesNeedE2eImageKind,
-  lanesNeedOPackage,
+  lanesNeedAurotronePackage,
   normalizeReleaseProfile,
   parseLaneSelection,
   parseLiveMode,
@@ -64,7 +64,7 @@ const SHELL_TIMEOUT_KILL_GRACE_MS = 10_000;
 const SHELL_POST_FORCE_KILL_WAIT_MS = 1_000;
 const CLEANUP_FAILURE_EXIT_CODE = 2;
 const DEFAULT_TIMINGS_FILE = path.join(ROOT_DIR, ".artifacts/docker-tests/lane-timings.json");
-const DEFAULT_GITHUB_WORKFLOW = "o-live-and-e2e-checks-reusable.yml";
+const DEFAULT_GITHUB_WORKFLOW = "aurotrone-live-and-e2e-checks-reusable.yml";
 const CANDIDATE_ENV_KEYS =
   "AUROTRONE_DOCKER_E2E_SELECTED_SHA AUROTRONE_CURRENT_PACKAGE_TGZ AUROTRONE_CURRENT_PACKAGE_VERSION AUROTRONE_CURRENT_PACKAGE_SHA256".split(
     " ",
@@ -807,7 +807,7 @@ export function dockerPreflightContainerNames(raw: string): string[] {
   return raw.split(/\r?\n/).flatMap((line) => {
     const name = line.trim().split(/\s+/, 1)[0];
     return name &&
-      /^(?:o-[a-z0-9-]+-e2e-\d+|o-openwebui(?:-gateway)?-\d+)$/u.test(name)
+      /^(?:aurotrone-[a-z0-9-]+-e2e-\d+|aurotrone-openwebui(?:-gateway)?-\d+)$/u.test(name)
       ? [name]
       : [];
   });
@@ -1287,18 +1287,18 @@ async function runDockerPreflight(
   console.log(`==> Docker preflight run: ${elapsedSeconds}s`);
 }
 
-async function prepareOPackage(baseEnv: NodeJS.ProcessEnv, logDir: string) {
+async function prepareAurotronePackage(baseEnv: NodeJS.ProcessEnv, logDir: string) {
   const existing = baseEnv.AUROTRONE_CURRENT_PACKAGE_TGZ;
   let packageTgz: string;
   if (existing) {
     packageTgz = path.resolve(existing);
   } else {
-    const packDir = path.join(logDir, "o-package");
+    const packDir = path.join(logDir, "aurotrone-package");
     await mkdir(packDir, { recursive: true });
-    packageTgz = path.join(packDir, "o-current.tgz");
+    packageTgz = path.join(packDir, "aurotrone-current.tgz");
     await runForeground(
       "Prepare Aurotrone package once",
-      `node ${shellQuote(path.join(HARNESS_ROOT_DIR, "scripts/package-o-for-docker.mjs"))} --source-dir ${shellQuote(ROOT_DIR)} --allow-unreleased-changelog --output-dir ${shellQuote(packDir)} --output-name o-current.tgz`,
+      `node ${shellQuote(path.join(HARNESS_ROOT_DIR, "scripts/package-aurotrone-for-docker.mjs"))} --source-dir ${shellQuote(ROOT_DIR)} --allow-unreleased-changelog --output-dir ${shellQuote(packDir)} --output-name aurotrone-current.tgz`,
       baseEnv,
     );
     await fs.promises.access(packageTgz);
@@ -1343,7 +1343,7 @@ async function prepareDockerCandidate(
     for (const key of [...CANDIDATE_ENV_KEYS, ...REGISTRY_ENV_KEYS]) {
       delete candidateEnv[key];
     }
-    await prepareOPackage(candidateEnv, logDir);
+    await prepareAurotronePackage(candidateEnv, logDir);
     const packagePath = candidateEnv.AUROTRONE_CURRENT_PACKAGE_TGZ!;
     const packed = inspectNpmPackageTarball(packagePath);
     const version = rootPackageVersion(ROOT_DIR);
@@ -1363,7 +1363,7 @@ async function prepareDockerCandidate(
   try {
     fs.writeFileSync(
       manifestPath,
-      `${JSON.stringify({ schema: "o.qa-docker-candidate/v1", schemaVersion: 1, sourceSha, candidate }, null, 2)}\n`,
+      `${JSON.stringify({ schema: "aurotrone.qa-docker-candidate/v1", schemaVersion: 1, sourceSha, candidate }, null, 2)}\n`,
     );
   } catch (error) {
     recordPublicationFailure(error);
@@ -1418,7 +1418,7 @@ async function prepareBundledPluginSweepInventory(
       },
     });
     const expectedIds = artifacts.flatMap((artifact) => {
-      const match = /^dist\/extensions\/([^/]+)\/o\.plugin\.json$/u.exec(artifact);
+      const match = /^dist\/extensions\/([^/]+)\/aurotrone\.plugin\.json$/u.exec(artifact);
       return match?.[1] ? [match[1]] : [];
     });
     if (expectedIds.length === 0) {
@@ -2260,9 +2260,9 @@ async function main() {
       });
     },
   );
-  if (lanesNeedOPackage(scheduledLanes)) {
-    await runPhase(phases, "prepare-o-package", {}, async () => {
-      await prepareOPackage(baseEnv, logDir);
+  if (lanesNeedAurotronePackage(scheduledLanes)) {
+    await runPhase(phases, "prepare-aurotrone-package", {}, async () => {
+      await prepareAurotronePackage(baseEnv, logDir);
     });
   } else {
     console.log("==> Aurotrone package: not needed for selected lanes");

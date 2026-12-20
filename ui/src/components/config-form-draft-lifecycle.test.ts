@@ -45,7 +45,7 @@ describe("config form draft lifetimes", () => {
         ...overrides,
       });
     const validations = () => validate.mock.calls.filter(([entry]) => entry === schema).length;
-    const structuredDraft = () => container.querySelector("o-config-form-structured-draft");
+    const structuredDraft = () => container.querySelector("aurotrone-config-form-structured-draft");
     render();
     expect(validations()).toBe(1);
     expect(structuredDraft()).toBeNull();

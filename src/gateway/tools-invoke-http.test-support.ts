@@ -1,9 +1,9 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { captureRuntimeConfigAsyncReader } from "../config/io.runtime.js";
 import {
-  withOTestState as withTestState,
-  type OTestState as TestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState as withTestState,
+  type AurotroneTestState as TestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { createTestGatewayHttpServer } from "./http-server.test-support.js";
 import type { GatewayMethodRegistry } from "./methods/registry.js";
 import type { GatewayContextResolver } from "./server-methods/types.js";

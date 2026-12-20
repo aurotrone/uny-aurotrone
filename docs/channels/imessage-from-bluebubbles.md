@@ -21,7 +21,7 @@ This guide is the only supported migration path from `channels.bluebubbles` to `
 2. Install `imsg` on the Mac that runs Messages.app:
 
    ```bash
-   brew install aarav/tap/imsg
+   brew install aurotrone/tap/imsg
    brew update && brew upgrade imsg
    imsg --version
    ```

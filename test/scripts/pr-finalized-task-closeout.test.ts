@@ -277,7 +277,7 @@ throw Error("Unexpected GitHub call: " + args.join(" "));
     expect(readFileSync(join(unrelated, "keep"), "utf8")).toBe("unrelated proof\n");
     expect(git("-C", template, "rev-parse", "HEAD")).toBe(base);
     expect(git("rev-parse", "refs/heads/fix/task")).toBe(head);
-    expect(git("for-each-ref", "refs/o/pr-merge-outcomes/")).toBe("");
+    expect(git("for-each-ref", "refs/aurotrone/pr-merge-outcomes/")).toBe("");
   };
   return {
     root,

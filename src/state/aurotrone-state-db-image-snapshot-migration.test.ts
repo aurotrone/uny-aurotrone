@@ -7,18 +7,18 @@ import {
   original,
   preparation,
   stateV22Schema,
-} from "./o-historical-imports.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { ensureSecretStoreSchema } from "./o-state-db-schema-additive.js";
-import { closeOStateDatabaseAsync, openOStateDatabase } from "./o-state-db.js";
-import { withStateMigrationBackupForTest } from "./o-state-schema.test-support.js";
+} from "./aurotrone-historical-imports.test-support.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { ensureSecretStoreSchema } from "./aurotrone-state-db-schema-additive.js";
+import { closeAurotroneStateDatabaseAsync, openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { withStateMigrationBackupForTest } from "./aurotrone-state-schema.test-support.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(closeOStateDatabaseAsync);
+afterEach(closeAurotroneStateDatabaseAsync);
 
 it("ordinary open with a lazy-column gap rolls back malformed images, then imports without losing custody", async () => {
   const env = { AUROTRONE_STATE_DIR: dirs.make("historical-image-fallback-") };
-  const pathname = path.join(env.AUROTRONE_STATE_DIR, "state", "o.sqlite");
+  const pathname = path.join(env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite");
   fs.mkdirSync(path.dirname(pathname), { recursive: true });
   const options = { env, path: pathname };
   using db = new DatabaseSync(pathname);
@@ -46,7 +46,7 @@ it("ordinary open with a lazy-column gap rolls back malformed images, then impor
   }
   const rows = db.prepare("SELECT * FROM worker_environments ORDER BY environment_id").all();
   await withStateMigrationBackupForTest(options, async () => {
-    expect(() => openOStateDatabase(options)).toThrow(
+    expect(() => openAurotroneStateDatabase(options)).toThrow(
       "Worker runtime preparation identity is invalid",
     );
     expect(db.prepare("PRAGMA user_version").get()?.user_version).toBe(22);
@@ -57,8 +57,8 @@ it("ordinary open with a lazy-column gap rolls back malformed images, then impor
     db.prepare(
       "UPDATE worker_environments SET profile_snapshot_json=? WHERE environment_id='invalid'",
     ).run(original);
-    openOStateDatabase(options);
-    await closeOStateDatabaseAsync();
+    openAurotroneStateDatabase(options);
+    await closeAurotroneStateDatabaseAsync();
     expect(db.prepare("PRAGMA user_version").get()?.user_version).toBe(
       AUROTRONE_STATE_SCHEMA_VERSION,
     );

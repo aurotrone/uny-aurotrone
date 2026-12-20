@@ -27,17 +27,17 @@ import {
 import { readLockPayload, resolveGatewayLockPaths } from "../../src/infra/gateway-lock.js";
 import { listKnownProviderAuthEnvVarNamesCore } from "../../src/secrets/provider-env-vars.js";
 import {
-  closeOAgentDatabaseByPath,
-  closeOAgentDatabasesForTest,
-} from "../../src/state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../../src/state/o-state-db.js";
+  closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../src/state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../src/state/aurotrone-state-db.js";
 import { readTrajectoryLogRows } from "../../src/trajectory/runtime-log.js";
 import { sleep } from "../../src/utils.js";
 import {
-  createOTestInstance,
+  createAurotroneTestInstance,
   GatewayAgentAdmissionError,
   GatewayStartupRefusedError,
-} from "./o-test-instance.js";
+} from "./aurotrone-test-instance.js";
 import { withinTest } from "./promise.js";
 import { runQaGatewayFixture } from "./qa-gateway-cleanup.js";
 import { readSessionArchiveText } from "./session-archive.js";
@@ -68,7 +68,7 @@ type AbruptRestartEvidence = Awaited<ReturnType<typeof runAbruptRestartProof>>;
 
 type ProofContext = ReturnType<typeof buildProofContext>;
 type GatewayClient = Awaited<ReturnType<typeof connectGatewayClient>>;
-type OTestInstance = Awaited<ReturnType<typeof createOTestInstance>>;
+type AurotroneTestInstance = Awaited<ReturnType<typeof createAurotroneTestInstance>>;
 
 type RunOptions = {
   print?: boolean;
@@ -111,7 +111,7 @@ const OLD_STATE_SESSION_KEYS = [
 
 export async function runSqliteSessionsTranscriptsFlipProof(options: RunOptions = {}) {
   const print = options.print ?? false;
-  const inst = await createOTestInstance({
+  const inst = await createAurotroneTestInstance({
     name: `sqlite-sessions-transcripts-flip-${randomUUID()}`,
     env: {
       ...Object.fromEntries(
@@ -126,7 +126,7 @@ export async function runSqliteSessionsTranscriptsFlipProof(options: RunOptions 
             AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
           }
         : {}),
-      OPENAI_API_KEY: "sk-o-e2e-mock",
+      OPENAI_API_KEY: "sk-aurotrone-e2e-mock",
       AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
       AUROTRONE_SKIP_PROVIDERS: undefined,
       no_proxy: "127.0.0.1,localhost",
@@ -357,8 +357,8 @@ export async function runSqliteSessionsTranscriptsFlipProof(options: RunOptions 
     () => inst.stopGateway(),
     async () => {
       await runQaGatewayFixture(
-        async () => closeOAgentDatabasesForTest(),
-        () => closeOStateDatabaseForTest(),
+        async () => closeAurotroneAgentDatabasesForTest(),
+        () => closeAurotroneStateDatabaseForTest(),
       );
       databasesClosed = true;
     },
@@ -420,7 +420,7 @@ function buildProofContext(stateDir: string, signal?: AbortSignal) {
   return {
     activeSessionsDir,
     cleanups: new Set<ProofCleanup>(),
-    agentDbPath: path.join(agentDir, "agent", "o-agent.sqlite"),
+    agentDbPath: path.join(agentDir, "agent", "aurotrone-agent.sqlite"),
     agentId: AGENT_ID,
     archiveRoots: [path.join(agentDir, "session-sqlite-import-archive"), activeSessionsDir],
     concurrentDeleteSessionKey: CONCURRENT_DELETE_SESSION_KEY,
@@ -504,7 +504,7 @@ function buildMockOpenAiConfig(mockPort: number) {
 }
 
 async function connectProofClient(
-  inst: OTestInstance,
+  inst: AurotroneTestInstance,
   context: ProofContext,
   clientDisplayName: string,
 ) {
@@ -845,11 +845,11 @@ async function importProofSession(
       storePath: context.storePath,
     });
   } finally {
-    closeOAgentDatabaseByPath(context.agentDbPath);
+    closeAurotroneAgentDatabaseByPath(context.agentDbPath);
   }
 }
 
-async function requireLegacyStartupRefusal(inst: OTestInstance, context: ProofContext) {
+async function requireLegacyStartupRefusal(inst: AurotroneTestInstance, context: ProofContext) {
   const legacyStorePath = context.storePath;
   const validStore = await fs.readFile(legacyStorePath);
   await fs.writeFile(legacyStorePath, `${validStore.toString("utf8")}\n<<<invalid legacy store>>>`);
@@ -883,7 +883,7 @@ async function requireLegacyStartupRefusal(inst: OTestInstance, context: ProofCo
           Array.isArray(entry.paths) &&
           entry.paths.includes(context.agentDbPath) &&
           entry.reason ===
-            `Legacy session store requires migration: ${legacyStorePath}. Run "${formatCliCommand("aurotrone doctor --fix", inst.env)}" against the same state/config before starting O.` &&
+            `Legacy session store requires migration: ${legacyStorePath}. Run "${formatCliCommand("aurotrone doctor --fix", inst.env)}" against the same state/config before starting Aurotrone.` &&
           typeof entry.repairHint === "string" &&
           entry.repairHint.includes("doctor --fix"),
       );
@@ -907,7 +907,7 @@ async function requireLegacyStartupRefusal(inst: OTestInstance, context: ProofCo
   };
 }
 
-async function runDoctor(inst: OTestInstance, mode: DoctorMode, storePath: string) {
+async function runDoctor(inst: AurotroneTestInstance, mode: DoctorMode, storePath: string) {
   const result = await inst.cli(
     mode === "fix"
       ? ["doctor", "--fix", "--non-interactive"]
@@ -967,13 +967,13 @@ function parseDoctorRestore(parsed: Record<string, unknown>) {
   };
 }
 
-async function runRollbackRestoreProof(inst: OTestInstance, context: ProofContext) {
+async function runRollbackRestoreProof(inst: AurotroneTestInstance, context: ProofContext) {
   const drillDir = path.join(context.stateDir, "rollback-drill");
   const storePath = path.join(drillDir, "sessions.json");
   const sessionId = "sqlite-rollback-restore";
   const sessionKey = "agent:main:rollback-restore";
   const sourcePath = path.join(drillDir, `${sessionId}.jsonl`);
-  const sqlitePath = path.join(drillDir, "o-agent.sqlite");
+  const sqlitePath = path.join(drillDir, "aurotrone-agent.sqlite");
   await fs.mkdir(drillDir, { recursive: true });
   await writeJsonFile(storePath, { [sessionKey]: legacyEntry(sessionId, Date.now()) }, 2);
   await writeMessageTranscript(
@@ -1135,7 +1135,7 @@ async function appendProofMessage(
       throw new Error(`appendTranscriptMessage failed for ${sessionKey}`);
     }
   } finally {
-    closeOAgentDatabaseByPath(context.agentDbPath);
+    closeAurotroneAgentDatabaseByPath(context.agentDbPath);
   }
 }
 
@@ -1149,7 +1149,7 @@ function sessionArtifactPaths(sessionsDir: string, sessionId: string) {
 }
 
 async function runDoctorIdempotenceProof(
-  inst: OTestInstance,
+  inst: AurotroneTestInstance,
   context: ProofContext,
 ): Promise<DoctorCommandEvidence> {
   const before = readSqliteEvidence(context.agentDbPath, context.trackedSessionKeys);
@@ -1201,7 +1201,7 @@ function requireScaleMigrationProof(context: ProofContext, doctorImportElapsedMs
   };
 }
 
-async function runDowngradeReupgradeProof(inst: OTestInstance, context: ProofContext) {
+async function runDowngradeReupgradeProof(inst: AurotroneTestInstance, context: ProofContext) {
   await fs.mkdir(context.activeSessionsDir, { recursive: true });
   await writeJsonFile(
     context.storePath,
@@ -1226,7 +1226,7 @@ async function runDowngradeReupgradeProof(inst: OTestInstance, context: ProofCon
     sessionId: DOWNGRADE_REUPGRADE_SESSION_ID,
   });
   await writeJsonFile(trajectoryPointerPath, {
-    traceSchema: "o-trajectory-pointer",
+    traceSchema: "aurotrone-trajectory-pointer",
     schemaVersion: 1,
     sessionId: DOWNGRADE_REUPGRADE_SESSION_ID,
     runtimeFile: trajectoryPath,
@@ -1397,7 +1397,7 @@ async function runSqliteBusyContentionProof(context: ProofContext) {
 }
 
 async function runAbruptRestartProof(
-  inst: OTestInstance,
+  inst: AurotroneTestInstance,
   context: ProofContext,
   client: GatewayClient,
   disconnect: () => Promise<void>,
@@ -1445,7 +1445,7 @@ async function runAbruptRestartProof(
   return await proof;
 }
 
-async function forceGatewayExit(instance: OTestInstance, abortSignal?: AbortSignal) {
+async function forceGatewayExit(instance: AurotroneTestInstance, abortSignal?: AbortSignal) {
   const child = expectDefined(instance.child, "running Gateway before abrupt restart");
   if (child.exitCode !== null || child.signalCode !== null) {
     throw new Error("Gateway already exited before the abrupt-restart proof");
@@ -1553,7 +1553,7 @@ async function runSecondStartupAfterResetProof(
 }
 
 async function runConcurrentMultiClientLifecycle(
-  inst: OTestInstance,
+  inst: AurotroneTestInstance,
   context: ProofContext,
   primaryClient: GatewayClient,
 ): Promise<void> {
@@ -1625,7 +1625,7 @@ async function runConcurrentMultiClientLifecycle(
       const resetBoundaryId = afterReset.events
         .map(({ eventJson }) => parseJsonObject(eventJson))
         .findLast((event) => event?.type === "reset")?.id;
-      const resetMarker = asRecord(asRecord(afterReset.history.messages[0])?.["__o"]);
+      const resetMarker = asRecord(asRecord(afterReset.history.messages[0])?.["__aurotrone"]);
       if (
         afterReset.sessionId !== resetSessionId ||
         afterReset.history.sessionId !== resetSessionId ||

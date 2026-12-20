@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   calculateMulawRms,
   type RealtimeVoiceBridgeSession,
   type RealtimeVoiceSessionHarness,
-} from "o/plugin-sdk/realtime-voice";
-import type { InternalRealtimeVoiceProviderCapabilities } from "o/plugin-sdk/realtime-voice-provider";
-import { WebSocket } from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import type { InternalRealtimeVoiceProviderCapabilities } from "aurotrone/plugin-sdk/realtime-voice-provider";
+import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import type { CallRecord } from "../types.js";
 import { RealtimeAudioPacer } from "./realtime-audio-pacer.js";
 import {
@@ -157,7 +157,7 @@ export function createRealtimeCallPlayback(params: {
         if (pending !== current || !current.checkIn?.audible || current.playbackMark) {
           return undefined;
         }
-        const name = `o-host-speech-${randomUUID()}`;
+        const name = `aurotrone-host-speech-${randomUUID()}`;
         current.playbackMark = { name, completed };
         pendingMarkAcks.set(name, finishPlayback);
         clearTimeout(deadline);

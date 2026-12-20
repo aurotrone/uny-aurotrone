@@ -1,5 +1,5 @@
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { HealthCheck, HealthFinding } from "o/plugin-sdk/health";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { HealthCheck, HealthFinding } from "aurotrone/plugin-sdk/health";
 import {
   CODEX_VERSION_TIMEOUT_MS,
   parseCodexVersion,
@@ -118,7 +118,7 @@ function createCodexManagedAppServerHealthCheck(
             ? `Managed Codex app-server version mismatch: expected ${CODEX_APP_SERVER_VERSION}, detected ${detectedVersion}.`
             : `Managed Codex app-server did not report a parseable version; expected ${CODEX_APP_SERVER_VERSION}.`,
           path: nativeCommand,
-          requirement: `the exact O-pinned Codex version ${CODEX_APP_SERVER_VERSION}`,
+          requirement: `the exact Aurotrone-pinned Codex version ${CODEX_APP_SERVER_VERSION}`,
           fixHint:
             versionFailureHint ??
             "Reinstall the staged Aurotrone package so its managed @openai/codex dependency matches the pinned version, then rerun the candidate check.",

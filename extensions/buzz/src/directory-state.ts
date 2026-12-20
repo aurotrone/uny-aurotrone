@@ -1,7 +1,7 @@
 import type { Event } from "nostr-tools";
-import type { ChannelDirectoryEntry } from "o/plugin-sdk/directory-runtime";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { safeParseJson, truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import type { ChannelDirectoryEntry } from "aurotrone/plugin-sdk/directory-runtime";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { safeParseJson, truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { applyBuzzDirectoryQueryAndLimit } from "./directory-query.js";
 import { isNewerBuzzRevision } from "./event-order.js";
 import type { BuzzMentionMember } from "./mentions.js";

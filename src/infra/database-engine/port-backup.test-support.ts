@@ -52,9 +52,9 @@ export function openPortStore(
       assert(facts);
       return {
         hasExistingData: [...facts.tables].some(
-          (name) => name !== "o_engine_anchor" && !name.startsWith("sqlite_"),
+          (name) => name !== "aurotrone_engine_anchor" && !name.startsWith("sqlite_"),
         ),
-        hasEngineAnchor: facts.tables.has("o_engine_anchor"),
+        hasEngineAnchor: facts.tables.has("aurotrone_engine_anchor"),
       };
     },
   });
@@ -62,9 +62,9 @@ export function openPortStore(
 
 export function writePortAnchor(file: string, storeId: string, namespace: string, checked = false) {
   using db = openNodeSqliteDatabase(file);
-  db.exec(`CREATE TABLE o_engine_anchor (
+  db.exec(`CREATE TABLE aurotrone_engine_anchor (
     store_id TEXT NOT NULL, engine TEXT NOT NULL ${checked ? "CHECK (engine = 'postgres')" : ""}, schema TEXT NOT NULL)`);
-  const insert = db.prepare("INSERT INTO o_engine_anchor VALUES (?, 'postgres', ?)");
+  const insert = db.prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)");
   insert.run(storeId, namespace);
 }
 

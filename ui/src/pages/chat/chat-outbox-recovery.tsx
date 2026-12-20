@@ -280,7 +280,7 @@ export function PaneOutboxRecovery(props: {
     },
   );
   return (
-    <o-chat-outbox-recovery
+    <aurotrone-chat-outbox-recovery
       ref={(node) => {
         element = node;
       }}
@@ -312,14 +312,14 @@ export function PaneOutboxRecovery(props: {
           );
         }}
       </For>
-    </o-chat-outbox-recovery>
+    </aurotrone-chat-outbox-recovery>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-chat-outbox-recovery": HTMLAttributes<HTMLElement>;
+      "aurotrone-chat-outbox-recovery": HTMLAttributes<HTMLElement>;
     }
   }
 }

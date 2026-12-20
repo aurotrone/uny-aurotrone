@@ -53,12 +53,12 @@ import {
   isPromptInjectionHookName,
 } from "./types.js";
 import type {
-  OPluginApi,
+  AurotronePluginApi,
   PluginRegistrationMode,
-  OPluginHookOptions,
-  OPluginToolContext,
-  OPluginToolFactory,
-  OPluginToolOptions,
+  AurotronePluginHookOptions,
+  AurotronePluginToolContext,
+  AurotronePluginToolFactory,
+  AurotronePluginToolOptions,
   PluginHookHandlerMap,
   PluginHookName,
   PluginHookRegistrationOptions,
@@ -87,7 +87,7 @@ export function createPluginRegistrars(state: PluginRegistryState) {
 
   const registerDecisionProvider = (
     record: PluginRecord,
-    provider: Parameters<OPluginApi["registerDecisionProvider"]>[0],
+    provider: Parameters<AurotronePluginApi["registerDecisionProvider"]>[0],
   ) => {
     const id = normalizeOptionalString(provider?.id);
     if (
@@ -163,7 +163,7 @@ export function createPluginRegistrars(state: PluginRegistryState) {
 
   const registerInteractiveHandler = (
     record: PluginRecord,
-    registration: Parameters<OPluginApi["registerInteractiveHandler"]>[0],
+    registration: Parameters<AurotronePluginApi["registerInteractiveHandler"]>[0],
   ) => {
     const result = registerPluginInteractiveHandlerInRegistry(registry, record.id, registration, {
       pluginName: record.name,
@@ -176,8 +176,8 @@ export function createPluginRegistrars(state: PluginRegistryState) {
 
   const registerContextEngine = (
     record: PluginRecord,
-    id: Parameters<OPluginApi["registerContextEngine"]>[0],
-    factory: Parameters<OPluginApi["registerContextEngine"]>[1],
+    id: Parameters<AurotronePluginApi["registerContextEngine"]>[0],
+    factory: Parameters<AurotronePluginApi["registerContextEngine"]>[1],
     registrationMode: PluginRegistrationMode,
   ) => {
     const normalizedId = normalizeOptionalString(id) ?? "";
@@ -236,8 +236,8 @@ export function createPluginRegistrars(state: PluginRegistryState) {
 
   const registerAgentToolResultMiddleware = (
     record: PluginRecord,
-    handler: Parameters<OPluginApi["registerAgentToolResultMiddleware"]>[0],
-    options: Parameters<OPluginApi["registerAgentToolResultMiddleware"]>[1],
+    handler: Parameters<AurotronePluginApi["registerAgentToolResultMiddleware"]>[0],
+    options: Parameters<AurotronePluginApi["registerAgentToolResultMiddleware"]>[1],
     policy?: PluginTypedHookPolicy,
   ) => {
     if (typeof handler !== "function") {
@@ -311,8 +311,8 @@ export function createPluginRegistrars(state: PluginRegistryState) {
 
   const registerTool = (
     record: PluginRecord,
-    tool: AnyAgentTool | OPluginToolFactory | OPluginToolFactory<2>,
-    opts?: OPluginToolOptions,
+    tool: AnyAgentTool | AurotronePluginToolFactory | AurotronePluginToolFactory<2>,
+    opts?: AurotronePluginToolOptions,
   ) => {
     if (pluginsWithChannelRegistrationConflict.has(record.id)) {
       return;
@@ -336,7 +336,7 @@ export function createPluginRegistrars(state: PluginRegistryState) {
       reportRegistrationError(record, "unsupported plugin tool context version");
       return;
     }
-    const factory: OPluginToolFactory =
+    const factory: AurotronePluginToolFactory =
       typeof tool === "function"
         ? tool
         : versioned
@@ -352,7 +352,7 @@ export function createPluginRegistrars(state: PluginRegistryState) {
                 assertInvocationCurrent: ctx.assertInvocationCurrent,
               });
             }
-          : (_ctx: OPluginToolContext) => tool;
+          : (_ctx: AurotronePluginToolContext) => tool;
     if (typeof tool !== "function" && !versioned) {
       names.push(tool.name);
     }
@@ -396,7 +396,7 @@ export function createPluginRegistrars(state: PluginRegistryState) {
     if (typeof tool !== "function" && !versioned) {
       diagnose([tool]);
     }
-    const inspectedFactory: OPluginToolFactory = (ctx) => {
+    const inspectedFactory: AurotronePluginToolFactory = (ctx) => {
       const result = factory(ctx);
       if (result) {
         diagnose(Array.isArray(result) ? result : [result]);
@@ -427,8 +427,8 @@ export function createPluginRegistrars(state: PluginRegistryState) {
     record: PluginRecord,
     events: string | string[],
     handler: InternalHookHandler,
-    opts: OPluginHookOptions | undefined,
-    config: OPluginApi["config"],
+    opts: AurotronePluginHookOptions | undefined,
+    config: AurotronePluginApi["config"],
     pluginConfig: unknown,
   ) => {
     const normalizedEvents = normalizeStringEntries(Array.isArray(events) ? events : [events]);
@@ -468,7 +468,7 @@ export function createPluginRegistrars(state: PluginRegistryState) {
         }),
         name: hookName,
         description,
-        source: "o-plugin",
+        source: "aurotrone-plugin",
         pluginId: record.id,
       },
       metadata: { ...entry?.metadata, events: normalizedEvents },

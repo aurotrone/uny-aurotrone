@@ -5,7 +5,7 @@ import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createTestCronOperatorSource } from "./execution-context.test-support.js";
 import {
   readCronRunRecordsForTests,
@@ -88,7 +88,7 @@ const schedule = (kind: "at" | "every" | "cron", at: number): CronJobCreate["sch
 
 describe("ordinary session agent turns", () => {
   it("keeps the original due time without an offer when the receiver already authorized this job", async () => {
-    const profiles = await createOTestState({
+    const profiles = await createAurotroneTestState({
       scenario: "minimal",
       prepareProfileCatalog: true,
     });
@@ -131,7 +131,7 @@ describe("ordinary session agent turns", () => {
   it.each(["isolated", "main", "session:agent:main:project:inbox"] as const)(
     "requires fresh authority after a human transfer on %s, including a transfer back",
     async (sessionTarget) => {
-      const profiles = await createOTestState({
+      const profiles = await createAurotroneTestState({
         scenario: "minimal",
         prepareProfileCatalog: true,
       });

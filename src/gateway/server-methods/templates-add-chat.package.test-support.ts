@@ -11,7 +11,7 @@ export const trust = {
   },
 };
 export const skillIntegrity = `sha256-${Buffer.from("a".repeat(64), "hex").toString("base64")}`;
-export const expedia = { ref: "@expediagroup/expedia-o", version: "1.0.4" };
+export const expedia = { ref: "@expediagroup/expedia-aurotrone", version: "1.0.4" };
 
 export const travelCopilot = {
   schemaVersion: 1,
@@ -24,7 +24,7 @@ export const travelCopilot = {
     bootstrapFiles: { "SOUL.md": { source: "workspace/SOUL.md" } },
     files: [{ path: "reference/airports.md", source: "workspace/reference/airports.md" }],
   },
-  skills: [{ ref: "@aarav/goplaces", version: "1.0.0" }, { path: "skills/itinerary" }],
+  skills: [{ ref: "@aurotrone/goplaces", version: "1.0.0" }, { path: "skills/itinerary" }],
   plugins: [expedia, { path: "plugins/trip-notes" }],
   mcpServers: { docs: { url: "https://mcp.example.com/docs", transport: "streamable-http" } },
 };
@@ -52,7 +52,7 @@ export async function writeTemplate(
       type: "module",
       aurotrone: { extensions: ["./index.js"] },
     }),
-    "plugins/trip-notes/o.plugin.json": JSON.stringify({
+    "plugins/trip-notes/aurotrone.plugin.json": JSON.stringify({
       id: "trip-notes",
       configSchema: { type: "object", properties: {} },
     }),

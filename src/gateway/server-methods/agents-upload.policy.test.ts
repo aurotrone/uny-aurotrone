@@ -11,12 +11,12 @@ import {
   registerRuntimeConfigWriteListener,
 } from "../../config/runtime-snapshot.js";
 import { getRuntimeConfigWriteApplication } from "../../config/runtime-write-application.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as fsSafe from "../../infra/fs-safe.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { callAgentHandler } from "./agents-mutate.test-support.js";
 import { agentsHandlers } from "./agents.js";
@@ -29,8 +29,8 @@ const uploadsDisabled = expect.objectContaining({
   code: "FORBIDDEN",
   details: { code: "UPLOADS_DISABLED" },
 });
-let state: OTestState;
-let config: OConfig;
+let state: AurotroneTestState;
+let config: AurotroneConfig;
 let workspace: string;
 let identityPath: string;
 let serial = 0;
@@ -82,7 +82,7 @@ function call(
   return callAgentHandler(agentsHandlers[method]!, method, params, { context, client: requester });
 }
 beforeAll(async () => {
-  state = await createOTestState({ layout: "state-only", label: "agent-avatar-policy" });
+  state = await createAurotroneTestState({ layout: "state-only", label: "agent-avatar-policy" });
   releaseConfigWriteListener = registerRuntimeConfigWriteListener((event) => {
     if (event.configPath === state.configPath) {
       getRuntimeConfigWriteApplication(event)

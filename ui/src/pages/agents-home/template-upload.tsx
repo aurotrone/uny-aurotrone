@@ -269,7 +269,7 @@ export function TemplateUpload() {
             {t("templatesCatalog.reviewingArchive")}
           </p>
         </Show>
-        <o-modal-actions>
+        <aurotrone-modal-actions>
           <button type="button" class="btn" disabled={applying()} onClick={reset}>
             {t(review() || reviewing() ? "common.cancel" : "common.close")}
           </button>
@@ -313,7 +313,7 @@ export function TemplateUpload() {
               </span>
             </button>
           </Show>
-        </o-modal-actions>
+        </aurotrone-modal-actions>
       </>
     );
   }
@@ -356,9 +356,9 @@ export function TemplateUpload() {
         }}
       />
       <Show when={filename()}>
-        <o-modal-dialog
+        <aurotrone-modal-dialog
           label={t("templatesCatalog.importTitle")}
-          style={{ "--o-modal-width": "620px" }}
+          style={{ "--aurotrone-modal-width": "620px" }}
           onModal-cancel={(event: Event) => {
             event.preventDefault();
             if (!applying()) {
@@ -407,7 +407,7 @@ export function TemplateUpload() {
               )}
             </Show>
           </div>
-        </o-modal-dialog>
+        </aurotrone-modal-dialog>
       </Show>
     </Show>
   );

@@ -1,10 +1,10 @@
 import { assertSessionEntryCurrentAdmission } from "../config/sessions/session-entry-current-admission.js";
 import type { SessionEntryCurrentCheck } from "../config/sessions/session-entry-current.types.js";
 import { createSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import {
   observeSessionUpstreamPresence,
   withSessionUpstreamPublication,
@@ -15,7 +15,7 @@ import type { SessionUpstreamSettlement } from "./session-upstream-links.worker-
 export type SessionUpstreamLinkReadSource = ReturnType<typeof captureSessionUpstreamLinkReadSource>;
 
 export function captureSessionUpstreamLinkReadSource() {
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   return {
     context,
     present: context.admission.identity.key.startsWith("file:"),
@@ -35,7 +35,7 @@ export async function prepareSessionUpstreamLink(
     return undefined;
   }
   const { context } = source;
-  const result = await executeExistingOStateRead(
+  const result = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "sessionUpstream.read", input: { sessionKey, agentId } },
     { context, current: true },
@@ -70,19 +70,19 @@ export async function prepareSessionUpstreamPresence(
 export function settleSessionUpstreamLink(
   expected: SessionUpstreamLink,
   settlement: SessionUpstreamSettlement,
-  options: OStateDatabaseOptions & {
+  options: AurotroneStateDatabaseOptions & {
     assertCurrent: () => void;
     sessionEntryCurrent?: SessionEntryCurrentCheck;
   },
 ): Promise<boolean> {
-  const context = captureOStateWorkerContext(options);
+  const context = captureAurotroneStateWorkerContext(options);
   const { assertCurrent, sessionEntryCurrent } = options;
   const input = {
     expected,
     settlement,
     sessionEntryCurrentSource: sessionEntryCurrent?.source,
   };
-  return runOStateWorkerOperation(
+  return runAurotroneStateWorkerOperation(
     context,
     (scope) => scope.execute({ type: "sessionUpstream.settle", input }),
     {

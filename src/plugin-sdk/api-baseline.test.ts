@@ -42,14 +42,14 @@ async function renderSourceFixture(
   { symlinked = false } = {},
 ) {
   const files = typeof source === "string" ? { "fixture.ts": source } : source;
-  const repoRoot = tempDirs.make("o-plugin-sdk-api-");
+  const repoRoot = tempDirs.make("aurotrone-plugin-sdk-api-");
   const sourceDir = path.join(repoRoot, "src", "plugin-sdk");
   writeFiles(repoRoot, { "tsconfig.json": `${JSON.stringify({ compilerOptions: tsOptions })}\n` });
   writeFiles(sourceDir, files);
   if (!symlinked) {
     return renderBaseline({ repoRoot, entrypoints });
   }
-  const alias = path.join(tempDirs.make("o-plugin-sdk-api-alias-"), "checkout");
+  const alias = path.join(tempDirs.make("aurotrone-plugin-sdk-api-alias-"), "checkout");
   fs.symlinkSync(repoRoot, alias, "junction");
   return renderBaseline({ repoRoot: alias, entrypoints });
 }
@@ -158,16 +158,16 @@ it("normalizes declaration import paths to repo-relative paths", () => {
 });
 
 it("normalizes source paths under pnpm node_modules", () => {
-  const repo = path.join(path.sep, "workspace", "o-worktree");
+  const repo = path.join(path.sep, "workspace", "aurotrone-worktree");
   const dependency =
-    "node_modules/.pnpm/@o+fs-safe@1.0.0/node_modules/@aurotrone/fs-safe/dist/secret-file.d.ts";
+    "node_modules/.pnpm/@aurotrone+fs-safe@1.0.0/node_modules/@aurotrone/fs-safe/dist/secret-file.d.ts";
   expect(normalizeSourcePath(repo, path.join(repo, dependency))).toBe(
     "node_modules/@aurotrone/fs-safe/dist/secret-file.d.ts",
   );
 });
 
 it.each([false, true])("keeps tuple unions stable with prior discovery: %s", (prewarm) => {
-  const cwd = tempDirs.make("o-plugin-sdk-tuple-");
+  const cwd = tempDirs.make("aurotrone-plugin-sdk-tuple-");
   const fileName = path.join(cwd, "fixture.ts");
   using native = nativeProject(
     cwd,
@@ -209,8 +209,8 @@ it("preserves empty tuple defaults in public function signatures", async () => {
 });
 
 it("reads added and removed entrypoints from each revision's own inventory", async () => {
-  const baseRoot = tempDirs.make("o-plugin-sdk-api-base-");
-  const headRoot = tempDirs.make("o-plugin-sdk-api-head-");
+  const baseRoot = tempDirs.make("aurotrone-plugin-sdk-api-base-");
+  const headRoot = tempDirs.make("aurotrone-plugin-sdk-api-head-");
   writePluginSdkInventory(baseRoot, ["fixture", "private-fixture"]);
   writePluginSdkInventory(headRoot, ["fixture", "added", "private-fixture"]);
 
@@ -237,7 +237,7 @@ it("reads added and removed entrypoints from each revision's own inventory", asy
     {
       entrypoint: "added",
       exportNames: ["createAdded"],
-      importSpecifier: "o/plugin-sdk/added",
+      importSpecifier: "aurotrone/plugin-sdk/added",
     },
   ]);
   expectItems(addedDiff.exports, {
@@ -316,8 +316,8 @@ it("stores shared declaration detail once while retaining every affected export"
   expect(diff.exports[1]?.declarationChanges).toEqual([]);
   const text = report(diff);
   expect(text).toContain("Affected exports (2)");
-  expect(text).toContain("`o/plugin-sdk/fixture` — `preview` (reachable)");
-  expect(text).toContain("`o/plugin-sdk/fixture` — `send` (reachable)");
+  expect(text).toContain("`aurotrone/plugin-sdk/fixture` — `preview` (reachable)");
+  expect(text).toContain("`aurotrone/plugin-sdk/fixture` — `send` (reachable)");
 });
 
 it("validates renderer artifacts at the subprocess boundary", async () => {
@@ -371,7 +371,7 @@ it("keeps adapter changes visible before truncating additions at the UTF-8 byte 
         ],
         entrypoint: "fixture",
         exportName: "Wide",
-        importSpecifier: "o/plugin-sdk/fixture",
+        importSpecifier: "aurotrone/plugin-sdk/fixture",
       },
     ],
   };
@@ -479,9 +479,9 @@ it("includes globals from side-effect imports in closure hashes", async () => {
   const render = (optionalValue: boolean) =>
     renderSourceFixture({
       "fixture.ts":
-        'import "./ambient.js";\nexport declare function createFixture(value: OBaselineFixtureGlobal): void;',
+        'import "./ambient.js";\nexport declare function createFixture(value: AurotroneBaselineFixtureGlobal): void;',
       "ambient.ts": `declare global {
-  interface OBaselineFixtureGlobal { value${optionalValue ? "?" : ""}: string }
+  interface AurotroneBaselineFixtureGlobal { value${optionalValue ? "?" : ""}: string }
 }
 export {};`,
     });
@@ -524,7 +524,7 @@ it("ignores unreachable declarations beside a transitive export", async () => {
 });
 
 it("bounds repeated work inside a cyclic declaration fanout without sharing partial roots", () => {
-  const repoRoot = tempDirs.make("o-plugin-sdk-cyclic-fanout-");
+  const repoRoot = tempDirs.make("aurotrone-plugin-sdk-cyclic-fanout-");
   const files = Array.from({ length: 7 }, (_, index) => path.join(repoRoot, `cycle${index}.d.ts`));
   for (const [index, file] of files.entries()) {
     const siblings = files.map((_, other) => other).filter((other) => other !== index);
@@ -558,7 +558,7 @@ it("bounds repeated work inside a cyclic declaration fanout without sharing part
 });
 
 it("reuses complete namespace fallbacks without caching partial cycle roots", () => {
-  const repoRoot = tempDirs.make("o-plugin-sdk-namespace-");
+  const repoRoot = tempDirs.make("aurotrone-plugin-sdk-namespace-");
   const files = ["fixture.d.ts", "a.d.ts", "b.d.ts"].map((name) => path.join(repoRoot, name));
   writeFiles(repoRoot, {
     "fixture.d.ts": [

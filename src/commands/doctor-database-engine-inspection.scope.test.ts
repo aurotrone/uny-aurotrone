@@ -9,11 +9,11 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import * as snapshots from "../infra/sqlite-snapshot-source.js";
-import { withExistingOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import type { DoctorDatabaseEngineInspectionInput } from "./doctor-database-engine-inspection.types.js";
 
 const fixture = vi.hoisted(() => {
@@ -34,7 +34,7 @@ const directories = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -47,9 +47,9 @@ it("shares one metadata read image per SQLite engine inspection and refreshes th
     AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
   };
   vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
-  const options = { env, path: path.join(stateDir, "state", "o.sqlite") };
-  openOStateDatabase(options);
-  closeOStateDatabaseForTest();
+  const options = { env, path: path.join(stateDir, "state", "aurotrone.sqlite") };
+  openAurotroneStateDatabase(options);
+  closeAurotroneStateDatabaseForTest();
   using writer = openNodeSqliteDatabase(options.path);
   writer.exec(
     "PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0; CREATE TABLE probe(value TEXT); INSERT INTO probe VALUES ('first')",
@@ -61,7 +61,7 @@ it("shares one metadata read image per SQLite engine inspection and refreshes th
   let committed = artifacts();
   fixture.metadata.mockImplementation(() => {
     const read = () =>
-      withExistingOStateDatabaseReadOnly(({ db }) => {
+      withExistingAurotroneStateDatabaseReadOnly(({ db }) => {
         readers.push(db);
         return db.prepare("SELECT value FROM probe").get()?.value;
       }, options);

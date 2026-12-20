@@ -1,7 +1,7 @@
 import { asNonNegativeFiniteNumber } from "@aurotrone/normalization-core";
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import { hasRecordedUsageCost, normalizeUsage, type UsageLike } from "../../agents/usage.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PreparedDecisionBillingFacts } from "../../decisions/host-billing.js";
 import { emitTrustedDiagnosticEvent, isDiagnosticsEnabled } from "../../infra/diagnostic-events.js";
 import { markHostPluginUsageDiagnosticEvent } from "../../infra/diagnostic-plugin-usage-provenance.js";
@@ -30,7 +30,7 @@ function readExplicitCostUsd(raw: unknown): number | undefined {
 }
 
 type PluginModelUsageParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   hostPluginId?: string;
   suppressUsage?: boolean;
   rawUsage: unknown;

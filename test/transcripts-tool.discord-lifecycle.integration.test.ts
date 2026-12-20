@@ -10,9 +10,9 @@ import { createPluginMetadataSnapshotFixture } from "../src/plugins/plugin-metad
 import { createEmptyPluginRegistry } from "../src/plugins/registry-empty.js";
 import { withPluginRuntimeGenerationScope } from "../src/plugins/runtime/generation-scope.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../src/state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../src/state/aurotrone-state-db.js";
 import { TranscriptsStore } from "../src/transcripts/store.js";
 import { createDeferred } from "./helpers/promise.js";
 import { createTempDirTracker } from "./helpers/temp-dir.js";
@@ -244,8 +244,8 @@ defineDiscordVoiceTests((h) => {
         } finally {
           setDiscordTranscriptsVoiceManager({ accountId, manager: null, expectedManager: manager });
           providerStop.mockRestore();
-          await closeOStateDatabaseAsync();
-          closeOStateDatabaseForTest();
+          await closeAurotroneStateDatabaseAsync();
+          closeAurotroneStateDatabaseForTest();
           vi.unstubAllEnvs();
           tempDirs.cleanup();
         }

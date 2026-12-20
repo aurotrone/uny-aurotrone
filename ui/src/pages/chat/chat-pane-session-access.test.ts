@@ -209,7 +209,7 @@ describe("chat pane session access", () => {
         input.dispatchEvent(new Event("input", { bubbles: true }));
         pane.applyGatewaySnapshot({ ...connected, phase: "reconnecting", hello: null });
         flush();
-        expect(document.body.querySelector("o-modal-dialog input")).toBe(input);
+        expect(document.body.querySelector("aurotrone-modal-dialog input")).toBe(input);
         expect(input.value).toBe("Unsent group");
         expect(input.disabled).toBe(false);
         expect(
@@ -255,7 +255,7 @@ describe("chat pane session access", () => {
                 }),
         });
         await retired;
-        expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+        expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
         expect(pane.headerPresentation.renameSession).toBeNull();
         pane.commitHeaderRename();
         expect(patch).toHaveBeenCalledTimes(1);
@@ -286,7 +286,7 @@ describe("chat pane session access", () => {
         void modal.track(runPaneHeaderAction(pane, { kind: "new-group" }, row));
         await submitInputDialog("Keep this group");
         await vi.waitFor(() =>
-          expect(document.body.querySelector("o-modal-dialog [role=alert]")).not.toBeNull(),
+          expect(document.body.querySelector("aurotrone-modal-dialog [role=alert]")).not.toBeNull(),
         );
         expect((await waitForInputDialog()).value).toBe("Keep this group");
         expect(document.body.textContent).toContain(

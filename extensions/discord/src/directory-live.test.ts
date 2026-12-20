@@ -1,4 +1,4 @@
-import type { DirectoryConfigParams } from "o/plugin-sdk/directory-runtime";
+import type { DirectoryConfigParams } from "aurotrone/plugin-sdk/directory-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DISCORD_DIRECTORY_LOOKUP_TIMEOUT_MS } from "./api.js";
 import { resolveDiscordDirectoryUserId } from "./directory-cache.js";

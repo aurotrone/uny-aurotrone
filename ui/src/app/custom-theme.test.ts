@@ -419,7 +419,7 @@ describe("custom theme import helpers", () => {
     syncCustomThemeStyleTag(createImportedTheme());
 
     expect(appendChild).toHaveBeenCalledWith(style);
-    expect(style.id).toBe("o-custom-theme");
+    expect(style.id).toBe("aurotrone-custom-theme");
     expect(style.textContent).toContain(':root[data-theme="custom"]');
 
     vi.stubGlobal("document", {

@@ -117,7 +117,7 @@ describe.each([
 });
 
 itPosix("reads PR comments through GraphQL after a slurped REST quota failure", () => {
-  const dir = tempDirs.make("o-pr-comments-quota-");
+  const dir = tempDirs.make("aurotrone-pr-comments-quota-");
   const bin = join(dir, "bin");
   const calls = join(dir, "calls.jsonl");
   mkdirSync(bin);
@@ -169,7 +169,7 @@ describe("scripts/pr wrappers", () => {
     writeFileSync(
       reviewPath,
       `${readScript(reviewPath)}\nreview_guard() {
-  pr_git show-ref --verify --quiet refs/o/pr-operation-locks/123 || return 1
+  pr_git show-ref --verify --quiet refs/aurotrone/pr-operation-locks/123 || return 1
   [ ! -e /dev/fd/8 ] && [ ! -e /dev/fd/9 ] || return 1
   printf 'active workflow wrapper %s\\n' "$script_parent_dir"
   printf 'admitted workflow %s\\n' "$PR_WORKFLOW_SOURCE_REVISION"
@@ -190,7 +190,7 @@ describe("scripts/pr wrappers", () => {
 
   function reviewRecoveryFixture() {
     const fixture = makeMismatchedWrapperRepo({ toolingOnly: true });
-    const bindingRef = "refs/o/pr-workflow-bindings/123";
+    const bindingRef = "refs/aurotrone/pr-workflow-bindings/123";
     const origin = join(fixture.root, "origin.git");
     const currentWrapper = readScript("scripts/pr");
     const reviewPath = join(fixture.canonical, "scripts/pr-lib/review.sh");
@@ -320,8 +320,8 @@ describe("scripts/pr wrappers", () => {
     expect(
       fixture.gitText([
         "for-each-ref",
-        "refs/o/pr-operation-locks/123",
-        "refs/o/pr-workflow-qualification/123/",
+        "refs/aurotrone/pr-operation-locks/123",
+        "refs/aurotrone/pr-workflow-qualification/123/",
       ]),
     ).toBe("");
   });
@@ -361,7 +361,7 @@ describe("scripts/pr wrappers", () => {
           fixture.gitText([
             "for-each-ref",
             "--format=%(objectname)",
-            "refs/o/pr-workflow-qualification/123/",
+            "refs/aurotrone/pr-workflow-qualification/123/",
           ]),
         ).not.toBe("");
       }
@@ -376,7 +376,7 @@ describe("scripts/pr wrappers", () => {
         fixture.reviewPath,
         `${readScript(fixture.reviewPath)}
 review_guard() {
-  pr_git show-ref --verify --quiet refs/o/pr-operation-locks/123 || return 1
+  pr_git show-ref --verify --quiet refs/aurotrone/pr-operation-locks/123 || return 1
   [ ! -e /dev/fd/8 ] && [ ! -e /dev/fd/9 ] || return 1
   export PR_TEST_GIT_PHASE=supervised-shell
   git --version >/dev/null || return
@@ -392,13 +392,13 @@ review_guard() {
         const result = fixture.run("0", guard.env);
         expect(result.status, result.stdout + result.stderr).toBe(0);
         expect(result.stdout).toContain("delegating policy completed");
-        expect(fixture.gitText(["for-each-ref", "refs/o/pr-operation-locks/123"])).toBe("");
+        expect(fixture.gitText(["for-each-ref", "refs/aurotrone/pr-operation-locks/123"])).toBe("");
       }
       const calls = readScript(guard.calls);
       expect(calls).toContain("supervised-shell --version\n");
       expect(calls).toContain("supervised-node --version\n");
       expect(calls).toContain("cat-file blob");
-      expect(calls).toContain("update-ref --no-deref -d refs/o/pr-operation-locks/123");
+      expect(calls).toContain("update-ref --no-deref -d refs/aurotrone/pr-operation-locks/123");
       expect(calls).not.toContain("recursive selected Git");
     },
   );
@@ -410,7 +410,7 @@ review_guard() {
     const first = fixture.run("1", env);
     expect(first.status, first.stderr).toBe(1);
     expect(first.stdout).toContain(`admitted workflow ${source}`);
-    const ref = "refs/o/pr-workflow-bindings/123";
+    const ref = "refs/aurotrone/pr-workflow-bindings/123";
     const admitted = fixture.gitText(["rev-parse", ref]);
     writeFileSync(
       reviewPath,
@@ -485,12 +485,12 @@ exit "$status"
     const record = JSON.parse(
       fixture.git(fixture.canonical, [
         "show",
-        "refs/o/pr-workflow-bindings/123:binding.json",
+        "refs/aurotrone/pr-workflow-bindings/123:binding.json",
       ]).stdout,
     );
     expect(record.source).toBe(fixture.source);
     const activeWrapper = result.stdout.match(/^active workflow wrapper (.+)$/m)?.[1] ?? "";
-    expect(activeWrapper).toContain("o-pr-anchor-v3.");
+    expect(activeWrapper).toContain("aurotrone-pr-anchor-v3.");
     collectFinishedDependencies(fixture);
     expect(existsSync(join(activeWrapper, ".."))).toBe(false);
   });
@@ -884,7 +884,7 @@ exit "$status"
     const quotaIntercepted =
       scenario.code !== 0 &&
       ([403, 429].includes(scenario.status ?? 0) || scenario.diagnostic === "rate limited");
-    const dir = tempDirs.make("o-pr-auth-");
+    const dir = tempDirs.make("aurotrone-pr-auth-");
     writeFileSync(join(dir, "package.json"), '{"type":"commonjs"}\n');
     const env = isolatedWrapperEnv(dir);
     const bin = join(dir, "bin");
@@ -981,7 +981,7 @@ process.exit(${scenario.code});
   ])(
     "resolves and verifies review assignment through REST ($route, $host, assigned=$assigned, rateLimited=$rateLimited)",
     ({ route, host, assigned, rateLimited }) => {
-      const dir = tempDirs.make("o-pr-review-writer-");
+      const dir = tempDirs.make("aurotrone-pr-review-writer-");
       const bin = join(dir, "bin");
       const calls = join(dir, "calls.jsonl");
       mkdirSync(bin);

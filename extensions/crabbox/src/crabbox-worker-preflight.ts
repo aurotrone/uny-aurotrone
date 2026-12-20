@@ -1,8 +1,8 @@
-import { WorkerProviderError } from "o/plugin-sdk/plugin-entry";
+import { WorkerProviderError } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   isRecord,
   normalizeOptionalString as nonEmptyString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   crabboxCommandOutput,
   parseCrabboxJson,

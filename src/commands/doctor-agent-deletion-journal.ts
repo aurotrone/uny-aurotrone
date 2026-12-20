@@ -4,10 +4,10 @@ import { formatCliCommand } from "../cli/command-format.js";
 import { createConfigIO } from "../config/io.js";
 import { readOnlyOpenWouldCreateSqliteSidecars } from "../infra/sqlite-files.js";
 import { isArtifactPreservingStateRead } from "../state/artifact-preserving-state-reads.js";
-import { isStatePostgres } from "../state/o-state-db-engine.js";
-import { prepareStateDatabaseInitialization } from "../state/o-state-db-initialization.js";
-import { withExistingOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
+import { prepareStateDatabaseInitialization } from "../state/aurotrone-state-db-initialization.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { formatHeldAgentStoreGuidance } from "./doctor-agent-deletion-held.js";
 import {
   quarantineAgentDeletionJournal,
@@ -25,7 +25,7 @@ export function checkDoctorAgentDeletionJournalPending(params: {
   if (!discovery) {
     return "none";
   }
-  const statePath = resolveOStateSqlitePath(params.env);
+  const statePath = resolveAurotroneStateSqlitePath(params.env);
   const missing =
     discovery.deletionJournal.status === "unavailable" &&
     discovery.deletionJournal.cause === "missing";
@@ -52,7 +52,7 @@ export function checkDoctorAgentDeletionJournalPending(params: {
   if (readOnlyOpenWouldCreateSqliteSidecars(statePath)) {
     return "undecidable";
   }
-  const source = withExistingOStateDatabaseReadOnly(readAgentDeletionJournalRecoverySource, {
+  const source = withExistingAurotroneStateDatabaseReadOnly(readAgentDeletionJournalRecoverySource, {
     env: params.env,
   });
   return source && (source.missing || source.invalid.length > 0) ? "work" : "none";
@@ -79,7 +79,7 @@ export async function repairDoctorAgentDeletionJournal(params: {
       changes,
       warnings: [
         sanitizeForLog(
-          `${resolveOStateSqlitePath(params.env)}: ${discovery.deletionJournal.reason}. Stores remain held; restore verified deletion history, then rerun aurotrone doctor --fix.`,
+          `${resolveAurotroneStateSqlitePath(params.env)}: ${discovery.deletionJournal.reason}. Stores remain held; restore verified deletion history, then rerun aurotrone doctor --fix.`,
         ),
         ...[...discovery.retainedTargets, ...discovery.unverifiedTargets].map(
           ({ agentId, path: pathname }) =>
@@ -97,7 +97,7 @@ export async function repairDoctorAgentDeletionJournal(params: {
     missing &&
     discovery.unverifiedTargets.length === 0 &&
     discovery.failures.length === 0 &&
-    prepareStateDatabaseInitialization(resolveOStateSqlitePath(params.env), params.env)
+    prepareStateDatabaseInitialization(resolveAurotroneStateSqlitePath(params.env), params.env)
       .kind === "fresh"
   ) {
     return { changes, warnings: [] };

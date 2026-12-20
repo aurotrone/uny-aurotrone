@@ -1,9 +1,9 @@
-import { runLiveProviderCatalog } from "o/plugin-sdk/provider-catalog-live-runtime";
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { runLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { HUGGINGFACE_BASE_URL } from "./models.js";
 import { applyHuggingfaceConnectionConfig, HUGGINGFACE_DEFAULT_MODEL_REF } from "./onboard.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { buildHuggingfaceProvider } from "./provider-catalog.js";
 
 const PROVIDER_ID = "huggingface";

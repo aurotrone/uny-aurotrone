@@ -4,7 +4,7 @@ import { setTimeout as waitForProcessTick } from "node:timers/promises";
 import { expect, it, vi } from "vitest";
 import { createQaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import type { NodePluginToolDescriptor } from "../../../../packages/gateway-protocol/src/schema/nodes.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { useAutoCleanupTempDirTracker } from "../../../helpers/temp-dir.js";
 import {
@@ -57,7 +57,7 @@ it(
   { timeout: TEST_TIMEOUT_MS },
   async ({ signal, onTestFinished }) => {
     const tempDirs = useAutoCleanupTempDirTracker(onTestFinished);
-    const root = tempDirs.make("o-gateway-node-mcp-stress-");
+    const root = tempDirs.make("aurotrone-gateway-node-mcp-stress-");
     const nodePlacement = await createMcpPlacement(root, "node");
     const nodeEvents = path.join(root, "node-generations.jsonl");
     const fixturePath = path.join(
@@ -105,7 +105,7 @@ it(
         MCP_STRESS_STARTUP_INVERSION: "1",
         MCP_STRESS_EVENT_PATH: nodeEvents,
       });
-      const nodeConfig: OConfig = {
+      const nodeConfig: AurotroneConfig = {
         gateway: { mode: "local" },
         plugins: { enabled: false },
         nodeHost: { mcp: { servers: nodeServers }, skills: { enabled: false } },

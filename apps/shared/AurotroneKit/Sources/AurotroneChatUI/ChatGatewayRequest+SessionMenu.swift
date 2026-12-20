@@ -1,17 +1,17 @@
 #if os(macOS)
-import OProtocol
+import AurotroneProtocol
 
-extension OChatGatewayRequests {
-    static func sessionMenuTarget(_ session: OChatSessionEntry) -> [String: AnyCodable] {
+extension AurotroneChatGatewayRequests {
+    static func sessionMenuTarget(_ session: AurotroneChatSessionEntry) -> [String: AnyCodable] {
         var params: [String: AnyCodable] = ["key": .init(session.key)]
-        if let agent = OChatSessionKey.agentID(from: session.key) ?? session.agentId {
+        if let agent = AurotroneChatSessionKey.agentID(from: session.key) ?? session.agentId {
             params["agentId"] = .init(agent)
         }
         return params
     }
 
     static func sessionMenu(
-        _ method: String, session: OChatSessionEntry, fields: [String: AnyCodable]) -> OChatGatewayRequest
+        _ method: String, session: AurotroneChatSessionEntry, fields: [String: AnyCodable]) -> AurotroneChatGatewayRequest
     {
         var params = self.sessionMenuTarget(session).merging(fields) { _, value in value }
         if method == "sessions.patch", let id = session.sessionId { params["expectedSessionId"] = .init(id) }

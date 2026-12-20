@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { runGitWorkerOperation } from "../../infra/git-worker.js";
 import { lstatIfExists } from "../../infra/path-existence.js";
 import { withManagedWorktreeGit } from "./checkout-policy.js";
@@ -41,7 +41,7 @@ export async function inspectManagedWorktreeCheckout(
   kind: "lossless" | "provisioned" | "nested-repository" | "custody",
   context: {
     env: NodeJS.ProcessEnv;
-    getConfig: () => OConfig;
+    getConfig: () => AurotroneConfig;
     signal?: AbortSignal;
     beforeRun?: () => void;
   },

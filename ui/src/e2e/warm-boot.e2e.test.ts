@@ -47,7 +47,7 @@ async function expectOwnMessageAlignment(page: Page): Promise<void> {
 type SidebarRecord = { model: { entries: string[] } };
 
 async function snapshotStorage(operation: "check" | "legacy" | SidebarRecord[]) {
-  const name = "o-chat-snapshots";
+  const name = "aurotrone-chat-snapshots";
   const result = <T>(request: IDBRequest<T>, blockedMessage?: string) =>
     new Promise<T>((resolve, reject) => {
       request.addEventListener("success", () => resolve(request.result));
@@ -59,7 +59,7 @@ async function snapshotStorage(operation: "check" | "legacy" | SidebarRecord[]) 
       }
     });
   const bootRecord = Object.keys(localStorage).some((key) =>
-    key.startsWith("o.control.bootRecord.v1:"),
+    key.startsWith("aurotrone.control.bootRecord.v1:"),
   );
   if (operation === "check" && !(await indexedDB.databases()).some((db) => db.name === name)) {
     return { records: [], state: { bootRecord, roster: false, transcript: false } };
@@ -165,7 +165,7 @@ suite.define(() => {
       const messages = Array.from({ length: 120 }, (_, index) => ({
         role: index % 2 ? "assistant" : "user",
         content: `Stable history ${index + 1}`,
-        __o: { id: `stable-${index + 1}`, seq: index + 1 },
+        __aurotrone: { id: `stable-${index + 1}`, seq: index + 1 },
       }));
       const tail = messages.slice(-80);
       const gateway = await installMockGateway(page, {
@@ -230,7 +230,7 @@ suite.define(() => {
             pagination: { hasMore: true, nextOffset: 80, totalMessages: 120 },
             deltaCursor: "stable-retired-delta",
           };
-          const oldCache = indexedDB.open("o-chat-snapshots", 4);
+          const oldCache = indexedDB.open("aurotrone-chat-snapshots", 4);
           oldCache.onupgradeneeded = () => {
             for (const name of ["snapshots", "snapshotMetadata"]) {
               oldCache.result.createObjectStore(name, { keyPath: "sessionKey" });
@@ -249,7 +249,7 @@ suite.define(() => {
           cache.close();
           const scopeKey = `chat:v3:${stored.key}\u0000agent:main`;
           const draftKey = JSON.stringify([gatewayOwner, recoveryScope, scopeKey]);
-          const oldInputs = indexedDB.open("o-control-ui", 2);
+          const oldInputs = indexedDB.open("aurotrone-control-ui", 2);
           oldInputs.onupgradeneeded = () => {
             oldInputs.result
               .createObjectStore("composerDrafts", { keyPath: "key" })
@@ -279,7 +279,7 @@ suite.define(() => {
           });
           await inputDone;
           inputs.close();
-          const queueKey = `o.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}:account:${encodeURIComponent(recoveryScope)}`;
+          const queueKey = `aurotrone.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}:account:${encodeURIComponent(recoveryScope)}`;
           sessionStorage.setItem(
             queueKey,
             JSON.stringify({
@@ -338,7 +338,7 @@ suite.define(() => {
         expect(
           await page.evaluate(async (draftKey) => {
             const database = await new Promise<IDBDatabase>((resolve, reject) => {
-              const open = indexedDB.open("o-control-ui");
+              const open = indexedDB.open("aurotrone-control-ui");
               open.addEventListener("success", () => resolve(open.result));
               open.addEventListener("error", () =>
                 reject(open.error ?? new Error("Stable storage request failed")),
@@ -377,7 +377,7 @@ suite.define(() => {
         .poll(() =>
           page.evaluate(async (cacheKey) => {
             const database = await new Promise<IDBDatabase>((resolve, reject) => {
-              const open = indexedDB.open("o-chat-snapshots");
+              const open = indexedDB.open("aurotrone-chat-snapshots");
               open.addEventListener("success", () => resolve(open.result));
               open.addEventListener("error", () =>
                 reject(open.error ?? new Error("Stable storage request failed")),
@@ -446,7 +446,7 @@ suite.define(() => {
                 ...(shortTail && index >= 1_020
                   ? { toolCallId: `older-tool-${index}`, toolName: "read" }
                   : {}),
-                __o: {
+                __aurotrone: {
                   id: `older-${index + 1}`,
                   ...(imported ? { importedFrom: "claude-cli" } : { seq: index + 1 }),
                 },
@@ -455,8 +455,8 @@ suite.define(() => {
         const rememberedMessage = {
           role: "assistant",
           content: transcriptText,
-          oResponsesInputReplay: { items: ["retained for reconciliation identity"] },
-          __o: {
+          aurotroneResponsesInputReplay: { items: ["retained for reconciliation identity"] },
+          __aurotrone: {
             id: "cached-message",
             ...(imported ? { importedFrom: "claude-cli" } : { seq: olderMessages.length + 1 }),
           },
@@ -524,7 +524,7 @@ suite.define(() => {
                       {
                         role: "user",
                         content: "Morgan's saved message.",
-                        __o: {
+                        __aurotrone: {
                           id: "own-message",
                           seq: 2,
                           senderId: "profile-a",
@@ -561,7 +561,7 @@ suite.define(() => {
                 };
                 if (frame.type === "res" && frame.payload?.type === "hello-ok") {
                   sessionStorage.setItem(
-                    "o.warm-boot-proof.hello",
+                    "aurotrone.warm-boot-proof.hello",
                     JSON.stringify(frame.payload),
                   );
                 }
@@ -578,7 +578,7 @@ suite.define(() => {
         await page.locator(".chat-pane__connection-state", { hasText: /^Connecting…$/u }).waitFor();
         await capture("cold-connecting.png");
         await gateway.resolveDeferred("connect");
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         const transcript = page.locator(".chat-thread-inner");
         await sidebar.getByText("Cached only session", { exact: true }).waitFor();
         await transcript.getByText(transcriptText, { exact: true }).waitFor();
@@ -590,7 +590,7 @@ suite.define(() => {
         }
         await waitForPersistedWarmState(page);
         const hello: unknown = await page.evaluate(() =>
-          JSON.parse(sessionStorage.getItem("o.warm-boot-proof.hello") ?? "null"),
+          JSON.parse(sessionStorage.getItem("aurotrone.warm-boot-proof.hello") ?? "null"),
         );
         if (!isRecord(hello) || !isRecord(hello.auth) || !isRecord(hello.snapshot)) {
           throw new Error("Expected the mock Gateway's first hello response");
@@ -665,7 +665,7 @@ suite.define(() => {
           await page.route("**/control-ui-config.json", (route) => route.abort());
           await page.addInitScript(() => {
             const names: string[] = [];
-            sessionStorage.setItem("o.identity-proof.placeholders", "[]");
+            sessionStorage.setItem("aurotrone.identity-proof.placeholders", "[]");
             new MutationObserver(() => {
               const composer = document.querySelector<HTMLTextAreaElement>(
                 ".agent-chat__composer-combobox textarea",
@@ -673,7 +673,7 @@ suite.define(() => {
               if (composer && names.at(-1) !== composer.placeholder) {
                 names.push(composer.placeholder);
                 sessionStorage.setItem(
-                  "o.identity-proof.placeholders",
+                  "aurotrone.identity-proof.placeholders",
                   JSON.stringify(names),
                 );
               }
@@ -688,7 +688,7 @@ suite.define(() => {
           await page.locator(".chat-pane__connection-state").waitFor({ state: "visible" });
           expect(
             await page.evaluate(() =>
-              JSON.parse(sessionStorage.getItem("o.identity-proof.placeholders") ?? "null"),
+              JSON.parse(sessionStorage.getItem("aurotrone.identity-proof.placeholders") ?? "null"),
             ),
           ).toEqual(["Message Observatory"]);
           expect(await page.locator(".chat-pane-cache__pane--active .skeleton").count()).toBe(0);
@@ -713,7 +713,7 @@ suite.define(() => {
                   ) {
                     heldChallenge = true;
                     document.addEventListener(
-                      "o-proof-release-challenge",
+                      "aurotrone-proof-release-challenge",
                       () => dispatch(event),
                       { once: true },
                     );
@@ -753,7 +753,7 @@ suite.define(() => {
           expect(await gateway.getRequests("connect")).toEqual([]);
           expect(await gateway.getSocketCount()).toBe(1);
           await page.evaluate(() =>
-            document.dispatchEvent(new Event("o-proof-release-challenge")),
+            document.dispatchEvent(new Event("aurotrone-proof-release-challenge")),
           );
         }
         const connect = await gateway.waitForRequest("connect");
@@ -786,8 +786,8 @@ suite.define(() => {
           ...olderMessages,
           {
             ...rememberedMessage,
-            __o: {
-              ...rememberedMessage["__o"],
+            __aurotrone: {
+              ...rememberedMessage["__aurotrone"],
               senderProfileAvatarUrl: "/api/users/synthetic/avatar?v=2",
             },
           },
@@ -872,7 +872,7 @@ suite.define(() => {
         if (profile === "matching") {
           expect(
             await page.evaluate(() =>
-              JSON.parse(sessionStorage.getItem("o.identity-proof.placeholders") ?? "null"),
+              JSON.parse(sessionStorage.getItem("aurotrone.identity-proof.placeholders") ?? "null"),
             ),
           ).toEqual(["Message Observatory"]);
         }

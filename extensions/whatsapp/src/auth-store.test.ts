@@ -1,7 +1,7 @@
 import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createRuntimeSpies } from "../../test-support/runtime-spies.js";
 import { authFiles } from "./auth-files.test-support.js";
@@ -23,7 +23,7 @@ import type { CredsQueueWaitResult } from "./creds-persistence.js";
 
 const hoisted = vi.hoisted(() => ({
   waitForCredsSaveQueueWithTimeout: vi.fn<() => Promise<CredsQueueWaitResult>>(),
-  oauthDir: "/tmp/o-wa-auth-store-test-oauth",
+  oauthDir: "/tmp/aurotrone-wa-auth-store-test-oauth",
 }));
 
 vi.mock("./creds-persistence.js", async () => {
@@ -60,7 +60,7 @@ function writeAuthFiles(files: Record<string, string>) {
 describe("auth-store", () => {
   beforeEach(() => {
     hoisted.waitForCredsSaveQueueWithTimeout.mockReset().mockResolvedValue("drained");
-    hoisted.oauthDir = tempDirs.make("o-wa-auth-");
+    hoisted.oauthDir = tempDirs.make("aurotrone-wa-auth-");
     authDir = path.join(hoisted.oauthDir, "whatsapp", "default");
     credsPath = path.join(authDir, "creds.json");
     fsSync.mkdirSync(authDir, { recursive: true });

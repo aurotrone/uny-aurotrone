@@ -41,8 +41,8 @@ export const LAB_FEATURES = (
     },
     {
       ...BOOLEAN_GATE,
-      id: "oId",
-      configPath: ["gateway", "oId", "enabled"],
+      id: "aurotroneId",
+      configPath: ["gateway", "aurotroneId", "enabled"],
       resetScope: null,
     },
     {

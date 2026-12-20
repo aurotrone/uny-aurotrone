@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile, symlink, link } from "node:fs/promises";
 import path from "node:path";
-import type { OPluginToolFactory } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginToolFactory } from "aurotrone/plugin-sdk/plugin-entry";
 import { expect, it } from "vitest";
 import { ATTACHMENT_CHUNK_BYTES } from "./attachment-contract.js";
 import { attachWorkspaceFile } from "./attachment-file.js";
@@ -23,7 +23,7 @@ async function fixture() {
   const workspace = path.join(base, "workspace");
   await mkdir(workspace);
   const api = apiFor(base, config);
-  const factories = new Map<string, OPluginToolFactory>();
+  const factories = new Map<string, AurotronePluginToolFactory>();
   plugin.register({
     ...api,
     id: "knowledge",

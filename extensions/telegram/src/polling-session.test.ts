@@ -5,17 +5,17 @@ import path from "node:path";
 import { Worker } from "node:worker_threads";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { Bot } from "grammy";
-import type { ChannelAccountSnapshot } from "o/plugin-sdk/channel-contract";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseForTest,
   executeSqliteQuerySync,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { resolveRuntimeWorkerThreadExecArgv } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { resolveRuntimeWorkerThreadExecArgv } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import type * as TelegramProcessingOutcome from "./bot-processing-outcome.js";
@@ -65,7 +65,7 @@ vi.mock("./network-errors.js", () => ({
   isRecoverableTelegramNetworkError: isRecoverableTelegramNetworkErrorMock,
 }));
 
-vi.mock("o/plugin-sdk/delivery-queue-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/delivery-queue-runtime", () => ({
   drainPendingDeliveries: drainPendingDeliveriesMock,
 }));
 
@@ -73,7 +73,7 @@ vi.mock("./api-logging.js", () => ({
   withTelegramApiErrorLogging: async ({ fn }: { fn: () => Promise<unknown> }) => await fn(),
 }));
 
-vi.mock("o/plugin-sdk/runtime-env", () => ({
+vi.mock("aurotrone/plugin-sdk/runtime-env", () => ({
   computeBackoff: computeBackoffMock,
   createSubsystemLogger: vi.fn(() => {
     const logger = {
@@ -195,7 +195,7 @@ function makeIsolatedBot(params?: {
       id: 123,
       is_bot: true,
       first_name: "Aurotrone",
-      username: "o_bot",
+      username: "aurotrone_bot",
       has_topics_enabled: false,
     } as NonNullable<ConstructorParameters<typeof TelegramPollingSession>[0]["botInfo"]>,
     handleUpdate: vi.fn(params?.handleUpdate ?? noop),
@@ -267,12 +267,12 @@ function storedUpdateIds(stateDir: string): number[] {
 }
 
 async function withTempSpool<T>(fn: (stateDir: string) => Promise<T>): Promise<T> {
-  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-telegram-spool-"));
+  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-telegram-spool-"));
   try {
     return await fn(stateDir);
   } finally {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     await fs.rm(stateDir, { recursive: true, force: true });
   }
 }
@@ -506,14 +506,14 @@ describe("TelegramPollingSession", () => {
     sleepWithAbortMock.mockReset().mockResolvedValue(undefined);
     drainPendingDeliveriesMock.mockReset().mockResolvedValue(undefined);
     installTelegramIngressQueueRuntime(() =>
-      path.join(os.tmpdir(), "o-telegram-test-state"),
+      path.join(os.tmpdir(), "aurotrone-telegram-test-state"),
     );
   });
 
   afterEach(async () => {
     clearTelegramRuntime();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
   });
 
   it.each(["worker exit", "bot creation", "bot initialization"] as const)(
@@ -604,7 +604,7 @@ describe("TelegramPollingSession", () => {
         id: 123,
         is_bot: true,
         first_name: "Aurotrone",
-        username: "o_bot",
+        username: "aurotrone_bot",
         has_topics_enabled: true,
       } as NonNullable<ConstructorParameters<typeof TelegramPollingSession>[0]["botInfo"]>;
       const bot = new Bot("tok");
@@ -1359,7 +1359,7 @@ describe("TelegramPollingSession", () => {
         worker.emit({
           type: "updates",
           requestId: "controls",
-          updates: [forumUpdate(43, "/status"), forumUpdate(44, "/stop@o_bot")],
+          updates: [forumUpdate(43, "/status"), forumUpdate(44, "/stop@aurotrone_bot")],
           queued: 2,
         });
         await lifetime.wait(worker.firstAck);
@@ -1592,7 +1592,7 @@ describe("TelegramPollingSession", () => {
   it("waits for a fresh bot before draining updates after an isolated worker crash", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const abort = new AbortController();
-    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-telegram-spool-"));
+    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-telegram-spool-"));
     const completed = createDeferred<void>();
     const pendingCompletions = new Set([42, 43]);
     const state = getTelegramRuntime().state;
@@ -1705,7 +1705,7 @@ describe("TelegramPollingSession", () => {
       secondWorkerDone.resolve();
       queueFactory.mockRestore();
       vi.useRealTimers();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await fs.rm(tempDir, { recursive: true, force: true });
     }
   });
@@ -1713,7 +1713,7 @@ describe("TelegramPollingSession", () => {
   it("treats isolated ingress worker rejection after abort as clean shutdown", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const abort = new AbortController();
-    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-telegram-spool-"));
+    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-telegram-spool-"));
     const log = vi.fn();
     createTelegramBotMock.mockImplementation(() => makeIsolatedBot());
 
@@ -1746,7 +1746,7 @@ describe("TelegramPollingSession", () => {
       expectLogExcludes(log, "isolated polling ingress failed");
     } finally {
       vi.useRealTimers();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await fs.rm(tempDir, { recursive: true, force: true });
     }
   });
@@ -1754,7 +1754,7 @@ describe("TelegramPollingSession", () => {
   it.each([401, 404])("propagates fatal isolated ingress polling error %s", async (errorCode) => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const abort = new AbortController();
-    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-telegram-spool-"));
+    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-telegram-spool-"));
     const log = vi.fn();
     const setStatus = vi.fn();
     const transport = makeTelegramTransport();
@@ -1807,14 +1807,14 @@ describe("TelegramPollingSession", () => {
     } finally {
       abort.abort();
       vi.useRealTimers();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await fs.rm(tempDir, { recursive: true, force: true });
     }
   });
 
   it("restarts isolated ingress on a getUpdates conflict instead of crashing the account", async () => {
     const abort = new AbortController();
-    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-telegram-spool-"));
+    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-telegram-spool-"));
     const log = vi.fn();
     const setStatus = vi.fn();
     isRecoverableTelegramNetworkErrorMock.mockReturnValue(false);
@@ -1874,7 +1874,7 @@ describe("TelegramPollingSession", () => {
       ).toBe(true);
     } finally {
       abort.abort();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await fs.rm(tempDir, { recursive: true, force: true });
     }
   });
@@ -1882,7 +1882,7 @@ describe("TelegramPollingSession", () => {
   it("retries a timed-out spooled handler before later same-lane updates without restart", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const abort = new AbortController();
-    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-telegram-spool-"));
+    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-telegram-spool-"));
     const log = vi.fn();
     const events: string[] = [];
     const bot = {
@@ -1938,7 +1938,7 @@ describe("TelegramPollingSession", () => {
       abort.abort();
       worker.stop();
       vi.useRealTimers();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await fs.rm(tempDir, { recursive: true, force: true });
     }
   });

@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { capturePluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
+import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("./src/store.js", () => ({

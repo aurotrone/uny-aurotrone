@@ -10,7 +10,7 @@ describe("read-only SQLite transcript statistics", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   it("reports logical bytes without decoding corrupt compressed bodies", () => {
-    const sqlitePath = path.join(tempDirs.make("o-reader-stats-"), "agent.sqlite");
+    const sqlitePath = path.join(tempDirs.make("aurotrone-reader-stats-"), "agent.sqlite");
     const database = openNodeSqliteDatabase(sqlitePath);
     const compressedJson = JSON.stringify({ type: "custom", data: "雪🦞é".repeat(1024) });
     const identityJson = JSON.stringify({ type: "custom", data: "λ🦞" });

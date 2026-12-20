@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { registerPluginCliCommandsFromValidatedConfig } from "./cli.js";
 import { makePluginLoaderTempDir } from "./loader.test-fixtures.js";
 
@@ -28,14 +28,14 @@ export const stringConfigSchema = (field: string, extra: Record<string, unknown>
 export function pluginConfig(
   plugin: { id: string; dir: string },
   entry: { enabled?: boolean; config?: Record<string, unknown> },
-): OConfig {
+): AurotroneConfig {
   return {
     plugins: { load: { paths: [plugin.dir] }, allow: [plugin.id], entries: { [plugin.id]: entry } },
   };
 }
 
 export function patchManifest(dir: string, fields: Record<string, unknown>) {
-  const file = path.join(dir, "o.plugin.json");
+  const file = path.join(dir, "aurotrone.plugin.json");
   writeJson(file, { ...JSON.parse(fs.readFileSync(file, "utf8")), ...fields });
 }
 

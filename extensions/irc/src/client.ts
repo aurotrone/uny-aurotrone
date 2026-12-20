@@ -1,11 +1,11 @@
 import net from "node:net";
 import tls from "node:tls";
-import { createChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { captureEffectAuthority } from "o/plugin-sdk/fetch-runtime";
-import { withTimeout } from "o/plugin-sdk/security-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
-import { findGraphemeChunkEnd } from "o/plugin-sdk/text-grapheme";
+import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { captureEffectAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
+import { withTimeout } from "aurotrone/plugin-sdk/security-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { findGraphemeChunkEnd } from "aurotrone/plugin-sdk/text-grapheme";
 import {
   parseIrcLine,
   parseIrcPrefix,

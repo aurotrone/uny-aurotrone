@@ -1,12 +1,12 @@
-import { normalizeOptionalAccountId } from "o/plugin-sdk/account-id";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { normalizeOptionalAccountId } from "aurotrone/plugin-sdk/account-id";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { releaseAccountThrottler } from "./account-throttler.js";
 import { listTelegramAccountIds, resolveTelegramAccount } from "./accounts.js";
 import { releaseStoppedTelegramPollingLease } from "./polling-lease.js";
 import { getOptionalTelegramRuntime } from "./runtime.js";
 
 function telegramTokenStillInUse(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   token: string,
   excludeAccountId?: string,
 ): boolean {
@@ -20,13 +20,13 @@ function telegramTokenStillInUse(
 
 async function releaseRetiredTelegramAccountThrottler(
   token: string,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   excludeAccountId?: string,
 ): Promise<boolean> {
   const resolvedCfg =
     cfg ??
     // SAFETY: the runtime snapshot is a read-only view of the same config shape.
-    (getOptionalTelegramRuntime()?.config.current?.() as OConfig);
+    (getOptionalTelegramRuntime()?.config.current?.() as AurotroneConfig);
   if (!token || !resolvedCfg) {
     return false;
   }
@@ -37,8 +37,8 @@ async function releaseRetiredTelegramAccountThrottler(
 }
 
 export async function releaseRotatedTelegramAccountThrottler(
-  prevCfg: OConfig,
-  nextCfg: OConfig,
+  prevCfg: AurotroneConfig,
+  nextCfg: AurotroneConfig,
   accountId: string,
 ): Promise<boolean> {
   const previousToken = resolveTelegramAccount({ cfg: prevCfg, accountId }).token.trim();
@@ -51,7 +51,7 @@ export async function releaseRotatedTelegramAccountThrottler(
 }
 
 export async function releaseRemovedTelegramAccountThrottler(
-  prevCfg: OConfig,
+  prevCfg: AurotroneConfig,
   accountId: string,
 ): Promise<boolean> {
   const token = resolveTelegramAccount({ cfg: prevCfg, accountId }).token.trim();

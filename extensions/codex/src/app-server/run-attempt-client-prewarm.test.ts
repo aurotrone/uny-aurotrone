@@ -9,8 +9,8 @@ const mocks = vi.hoisted(() => ({
   shouldEnableCodexAppServerHostedWebSearchSurface: vi.fn(() => false),
 }));
 
-vi.mock("o/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/agent-harness-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>()),
   embeddedAgentLog: { debug: mocks.debug },
   loadCodexBundleMcpThreadConfig: async () => ({ staticServerNames: [], diagnostics: [] }),
 }));
@@ -70,7 +70,7 @@ function createInput(params?: {
       start: { command: "codex", args: ["app-server"] },
       requestTimeoutMs: 12_345,
     },
-    agentDir: "/tmp/o-agent",
+    agentDir: "/tmp/aurotrone-agent",
     sessionAgentId: "main",
     pluginConfig: { appServer: { enabled: true } },
     startupAuthProfileId: "profile-1",
@@ -101,7 +101,7 @@ describe("Codex attempt client prewarm", () => {
 
   it.each(
     ["materialized", "pending", "unknown"].flatMap((state) =>
-      ["auto", "o/gpt-5"].map((modelProfile) => ({ state, modelProfile })),
+      ["auto", "aurotrone/gpt-5"].map((modelProfile) => ({ state, modelProfile })),
     ),
   )(
     "prepares the agent's native profile only for a materialized identity ($state, $modelProfile)",
@@ -110,7 +110,7 @@ describe("Codex attempt client prewarm", () => {
       input.params.agentId = "worker";
       input.params.config = {
         agents: {
-          defaults: { workspace: "/tmp/workspace", modelProfile: "o/base" },
+          defaults: { workspace: "/tmp/workspace", modelProfile: "aurotrone/base" },
           entries: { worker: { modelProfile } },
         },
       };
@@ -138,7 +138,7 @@ describe("Codex attempt client prewarm", () => {
               runtime: "codex",
             });
             expect(runtime.preparedRuntimePrompt?.modelProfile?.resolved.profileId).toBe(
-              modelProfile === "auto" ? "o/openai-gpt-5" : modelProfile,
+              modelProfile === "auto" ? "aurotrone/openai-gpt-5" : modelProfile,
             );
             expect(runtime.preparedRuntimePrompt?.modelProfile?.resolved.selection.source).toBe(
               modelProfile === "auto" ? "class" : "agent-explicit",
@@ -171,7 +171,7 @@ describe("Codex attempt client prewarm", () => {
       authRequirement: "subscription",
       authProfileStore: { kind: "test-store" },
       authBindingFingerprint: "auth-fingerprint",
-      agentDir: "/tmp/o-agent",
+      agentDir: "/tmp/aurotrone-agent",
       config: { agents: { defaults: { workspace: "/tmp/workspace" } } },
       timeoutMs: 12_345,
       abandonSignal: input.runAbortController.signal,

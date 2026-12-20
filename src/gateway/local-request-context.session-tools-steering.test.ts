@@ -194,7 +194,7 @@ describe("sessions_send steering", () => {
                 expect(messages[0]).toMatchObject({
                   role: "user",
                   content: expect.stringContaining("Use the updated requirements"),
-                  __o: { steerTargetRunId: "participant-steering-target" },
+                  __aurotrone: { steerTargetRunId: "participant-steering-target" },
                 });
               });
             },

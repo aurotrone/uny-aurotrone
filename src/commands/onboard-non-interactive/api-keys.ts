@@ -6,7 +6,7 @@ import {
 import { isMalformedApiKeyInput } from "../../agents/auth-profiles/credential-state.js";
 import { resolveEnvApiKey } from "../../agents/model-auth.js";
 import { formatCliCommand } from "../../cli/command-format.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ProviderNonInteractiveApiKeyResult } from "../../plugins/provider-auth-types.js";
 import type { RuntimeEnv } from "../../runtime.js";
 import { normalizeOptionalSecretInput } from "../../utils/normalize-secret-input.js";
@@ -15,7 +15,7 @@ import type { SecretInputMode } from "../onboard-types.js";
 
 async function resolveApiKeyFromProfiles(params: {
   provider: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentDir?: string;
 }): Promise<string | null> {
   const store = await ensureAuthProfileStoreAsync(params.agentDir);
@@ -44,7 +44,7 @@ async function resolveApiKeyFromProfiles(params: {
 
 export async function resolveNonInteractiveApiKey(params: {
   provider: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   flagValue?: string;
   flagName: string;
   envVar: string;

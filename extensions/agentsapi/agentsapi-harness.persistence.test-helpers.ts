@@ -1,24 +1,24 @@
 import path from "node:path";
-import { createAgentHarnessToolCallMessage } from "o/plugin-sdk/agent-harness-attempt-runtime";
-import type { AgentHarnessAttemptParamsV2 } from "o/plugin-sdk/agent-harness-runtime";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
-import type { OConfig } from "o/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import { createAgentHarnessToolCallMessage } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+import type { AgentHarnessAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   createPluginRuntimeMock,
   loadUserTurnTranscriptRecorderFactoryForTest,
   runInHarnessToolAuthorityForTest,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import {
-  closeOStateDatabaseAsync,
+  closeAurotroneStateDatabaseAsync,
   withNativeSessionMutationForTest,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { assert, vi } from "vitest";
 import { createAttemptParams } from "./agentsapi-attempt.test-helpers.js";
 import type { StoredBinding } from "./agentsapi-binding-record.js";
@@ -29,7 +29,7 @@ import { createHostedSession, createTurn } from "./agentsapi.test-support.js";
 
 export function registerHarness(
   env: NodeJS.ProcessEnv,
-  readConfig: () => OConfig = () => ({}),
+  readConfig: () => AurotroneConfig = () => ({}),
 ) {
   return createHarnessFixture(createBindingRuntime(env, readConfig));
 }
@@ -103,7 +103,7 @@ function createHarnessFixture(runtime: PluginRuntime) {
   };
 }
 
-function createBindingRuntime(env: NodeJS.ProcessEnv, current: () => OConfig) {
+function createBindingRuntime(env: NodeJS.ProcessEnv, current: () => AurotroneConfig) {
   setRuntimeConfigSnapshot(current());
   const runtime = createPluginRuntimeMock({ config: { current } });
   runtime.state.openKeyedStoreV2 = <T>(
@@ -117,7 +117,7 @@ function createBindingRuntime(env: NodeJS.ProcessEnv, current: () => OConfig) {
 }
 
 export async function reopenState() {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
 }
 
@@ -126,7 +126,7 @@ export async function createAttempt(stateDir: string) {
     agentId: "main",
     sessionId: "local-persisted-session",
     sessionKey: "agent:main:persisted-session",
-    storePath: path.join(stateDir, "o-agent.sqlite"),
+    storePath: path.join(stateDir, "aurotrone-agent.sqlite"),
   };
   await upsertSessionEntry({
     ...target,

@@ -56,7 +56,7 @@ function transcriptRow<T extends { id: string; seq: number }>(
     model?: string;
   } = {},
 ) {
-  return { role: "assistant", timestamp: identity.seq, content, __o: identity, ...fields };
+  return { role: "assistant", timestamp: identity.seq, content, __aurotrone: identity, ...fields };
 }
 
 beforeEach(() => {
@@ -174,7 +174,7 @@ function persistReasoning(
 }
 
 function applyMessage(
-  message: { __o: { id: string; seq: number } },
+  message: { __aurotrone: { id: string; seq: number } },
   envelope: { runId?: string; clientRunId?: string; sessionKey?: string },
   active = true,
 ) {
@@ -182,8 +182,8 @@ function applyMessage(
     state,
     {
       message,
-      messageId: message["__o"].id,
-      messageSeq: message["__o"].seq,
+      messageId: message["__aurotrone"].id,
+      messageSeq: message["__aurotrone"].seq,
       ...envelope,
     },
     active,
@@ -375,7 +375,7 @@ it("keeps persisted tool-step reasoning visible until its run finishes", async (
       { id: "earlier-answer", seq: 400, runId: "earlier-run" },
       openAIModel,
     ),
-    { ...user, timestamp: 1_000, __o: { ...user["__o"], seq: 1_000 } },
+    { ...user, timestamp: 1_000, __aurotrone: { ...user["__aurotrone"], seq: 1_000 } },
   ];
   state = createState(history);
   state.sessionKey = sessionKey;
@@ -436,7 +436,7 @@ it("keeps persisted tool-step reasoning visible until its run finishes", async (
       {
         phase: "persisted",
         itemId: `thought-${index}`,
-        messageId: message["__o"].id,
+        messageId: message["__aurotrone"].id,
         messageRunId: runId,
       },
       1_400 + index,

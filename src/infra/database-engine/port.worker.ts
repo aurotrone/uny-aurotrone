@@ -504,7 +504,7 @@ async function catalogEvidence(
   ]);
   const facts = readPostgresCatalog(
     (await endpoint.db.query(postgresCatalogQuery(endpoint.namespace, true))).rows[0].catalog,
-  ).filter((f) => f.table !== "o_schema_meta");
+  ).filter((f) => f.table !== "aurotrone_schema_meta");
   if (
     !sourceProjection &&
     facts.some(
@@ -554,7 +554,7 @@ async function catalogEvidence(
 }
 
 const postgresSchemaMetaSql =
-  "CREATE TABLE o_schema_meta (store TEXT PRIMARY KEY, version BIGINT NOT NULL, store_id TEXT NOT NULL)";
+  "CREATE TABLE aurotrone_schema_meta (store TEXT PRIMARY KEY, version BIGINT NOT NULL, store_id TEXT NOT NULL)";
 
 async function referenceCatalog(
   endpoint: Extract<Endpoint, { engine: "postgres" }>,
@@ -595,7 +595,7 @@ async function assertSourceIdentity(
 ) {
   const meta = (
     await source.db.query(
-      `SELECT store, version, store_id FROM ${qualified(source, "o_schema_meta")}`,
+      `SELECT store, version, store_id FROM ${qualified(source, "aurotrone_schema_meta")}`,
     )
   ).rows;
   if (
@@ -784,15 +784,15 @@ export async function materializeDatabasePort(params: {
       await destination.db.query(descriptor.postData);
       await destination.db.query(postgresSchemaMetaSql);
       if (minReader < descriptor.version) {
-        await destination.db.query("ALTER TABLE o_schema_meta ADD COLUMN min_reader BIGINT");
-        await destination.db.query("INSERT INTO o_schema_meta VALUES ($1,$2,$3,$4)", [
+        await destination.db.query("ALTER TABLE aurotrone_schema_meta ADD COLUMN min_reader BIGINT");
+        await destination.db.query("INSERT INTO aurotrone_schema_meta VALUES ($1,$2,$3,$4)", [
           descriptor.id,
           descriptor.version,
           params.storeId,
           minReader,
         ]);
       } else {
-        await destination.db.query("INSERT INTO o_schema_meta VALUES ($1,$2,$3)", [
+        await destination.db.query("INSERT INTO aurotrone_schema_meta VALUES ($1,$2,$3)", [
           descriptor.id,
           descriptor.version,
           params.storeId,

@@ -1,7 +1,7 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 struct GatewayConnectChallengeSupportTests {
     @Test func `parses gateway issued timestamp`() {

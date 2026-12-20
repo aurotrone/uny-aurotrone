@@ -1601,7 +1601,7 @@ jobs:
           listed="$(docker ps -aq \
             --filter "label=openshell.ai/managed-by=openshell" \
             --filter "label=openshell.ai/sandbox-namespace=$namespace")"
-          helpers="$(docker ps -aq --filter "label=aurotrone.eu.cc/openshell-e2e-gateway=$namespace")"
+          helpers="$(docker ps -aq --filter "label=aurotrone.ai/openshell-e2e-gateway=$namespace")"
           ids=()
           while IFS= read -r id; do
             [[ -n "$id" ]] || continue

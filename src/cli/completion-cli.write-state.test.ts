@@ -130,8 +130,8 @@ describe("completion-cli write-state", () => {
   let publishAtomically: PublishOutput;
 
   beforeEach(async () => {
-    const stateDir = tempDirs.make("o-completion-state-");
-    const homeDir = tempDirs.make("o-completion-home-");
+    const stateDir = tempDirs.make("aurotrone-completion-state-");
+    const homeDir = tempDirs.make("aurotrone-completion-home-");
     for (const [name, value] of Object.entries({
       HOME: homeDir,
       USERPROFILE: homeDir,
@@ -195,7 +195,7 @@ describe("completion-cli write-state", () => {
       expect(lines.join("\n")).toMatch(
         malformed
           ? /left untouched[\s\S]*load the prepared cache/
-          : /o completion --write-state/,
+          : /aurotrone completion --write-state/,
       );
       expect(lines.join("\n")).not.toContain("doctor");
       await expect(fs.readFile(profilePath)).resolves.toEqual(original);
@@ -403,10 +403,10 @@ describe("completion-cli write-state", () => {
 
     const cacheDir = path.dirname(resolveCompletionCachePath("zsh", "aurotrone"));
     expect((await fs.readdir(cacheDir)).toSorted()).toEqual([
-      "o.bash",
-      "o.fish",
-      "o.ps1",
-      "o.zsh",
+      "aurotrone.bash",
+      "aurotrone.fish",
+      "aurotrone.ps1",
+      "aurotrone.zsh",
     ]);
     for (const shell of COMPLETION_SHELLS) {
       const script = await fs.readFile(resolveCompletionCachePath(shell, "aurotrone"), "utf8");

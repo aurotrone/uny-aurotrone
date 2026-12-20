@@ -4,12 +4,12 @@ import {
   type IrohEndpointKey,
   type MemberRole,
   type PublicKeyText,
-} from "../../../../packages/o-id-protocol/src/index.ts";
+} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import {
   readMembership,
   usesMembership,
   type Membership,
-} from "../../lib/o-id/membership.ts";
+} from "../../lib/aurotrone-id/membership.ts";
 import type { AccessHost, AccessRequest } from "./access-host.ts";
 import type { AccessParams } from "./access-location.ts";
 import { roleText } from "./access-text.ts";
@@ -98,7 +98,7 @@ export function PeoplePage(props: { host: AccessHost; params?: AccessParams }) {
   const read = async (isCurrent: () => boolean) => {
     try {
       const gateway = host().bindRequest();
-      const summary = await gateway<StatusResult>("oId.status", {});
+      const summary = await gateway<StatusResult>("aurotroneId.status", {});
       if (!isCurrent()) {
         return;
       }
@@ -125,7 +125,7 @@ export function PeoplePage(props: { host: AccessHost; params?: AccessParams }) {
         summary.owner && summary.link.linked && !usesMembership(summary.link)
           ? {
               ...summary,
-              link: (await gateway<{ link: Link }>("oId.people", {})).link,
+              link: (await gateway<{ link: Link }>("aurotroneId.people", {})).link,
             }
           : summary;
       const [own, nextFingerprints] = await Promise.all([
@@ -204,7 +204,7 @@ export function PeoplePage(props: { host: AccessHost; params?: AccessParams }) {
     });
     try {
       const gateway = host().bindRequest();
-      const { link } = await gateway<{ link: Link }>("oId.people", {});
+      const { link } = await gateway<{ link: Link }>("aurotroneId.people", {});
       if (disposed || !host().connection.connected || !host().connection.canAdmin) {
         return undefined;
       }
@@ -258,7 +258,7 @@ export function PeoplePage(props: { host: AccessHost; params?: AccessParams }) {
         // SAFETY: the owner-only People response contains admitted iroh keys.
         peer_key: device.peerKey as IrohEndpointKey,
       });
-      const result = await gateway<{ removal?: RemovalSummary | null }>("oId.authority", {
+      const result = await gateway<{ removal?: RemovalSummary | null }>("aurotroneId.authority", {
         action: "submit",
         statement,
       });
@@ -293,7 +293,7 @@ export function PeoplePage(props: { host: AccessHost; params?: AccessParams }) {
   const switchToQuickjs: QuickjsSwitch = async (agentIds) => {
     let roles: Role[];
     try {
-      roles = (await host().request<{ link: Link }>("oId.people", {})).link.roles ?? [];
+      roles = (await host().request<{ link: Link }>("aurotroneId.people", {})).link.roles ?? [];
     } catch {
       return { saved: false, error: roleText("codeModeSwitchCheckFailed") };
     }

@@ -2,22 +2,22 @@ import fs from "node:fs/promises";
 import { App } from "@slack/bolt";
 import type { RichTextBlock, RichTextSection } from "@slack/types";
 import { WebAPIRateLimitedError, LogLevel, type WebClientOptions } from "@slack/web-api";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   registerSessionBindingAdapter,
   unregisterSessionBindingAdapter,
   type SessionBindingAdapter,
   type SessionBindingRecord,
-} from "o/plugin-sdk/conversation-runtime";
-import { transcribeFirstAudio } from "o/plugin-sdk/media-runtime";
-import type { FinalizedMsgContext } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/conversation-runtime";
+import { transcribeFirstAudio } from "aurotrone/plugin-sdk/media-runtime";
+import type { FinalizedMsgContext } from "aurotrone/plugin-sdk/reply-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { compileSafeRegexDetailed } from "o/plugin-sdk/security-runtime";
-import { upsertSessionEntry, type SessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { compileSafeRegexDetailed } from "aurotrone/plugin-sdk/security-runtime";
+import { upsertSessionEntry, type SessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ResolvedSlackAccount } from "../../accounts.js";
 import { slackPlugin } from "../../channel.js";
@@ -68,15 +68,15 @@ beforeEach(() => {
   mediaFetchMock.mockReset().mockRejectedValue(new Error("Unexpected Slack media test request"));
 });
 
-vi.mock("o/plugin-sdk/conversation-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/conversation-runtime")>();
+vi.mock("aurotrone/plugin-sdk/conversation-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/conversation-runtime")>();
   return { ...actual, upsertChannelPairingRequest: upsertChannelPairingRequestMock };
 });
 
 const readStoreAllowFromMock = vi.hoisted(() => vi.fn());
-vi.mock("o/plugin-sdk/channel-ingress-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/channel-ingress-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/channel-ingress-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/channel-ingress-runtime")>();
   readStoreAllowFromMock.mockImplementation(actual.readChannelIngressStoreAllowFromForDmPolicy);
   return {
     ...actual,
@@ -86,9 +86,9 @@ vi.mock("o/plugin-sdk/channel-ingress-runtime", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/media-understanding-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/media-understanding-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/media-understanding-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/media-understanding-runtime")>();
   return {
     ...actual,
     createChannelPreflightAudio: (
@@ -102,8 +102,8 @@ vi.mock("o/plugin-sdk/media-understanding-runtime", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/runtime-env")>();
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>();
   return {
     ...actual,
     logVerbose: (...args: unknown[]) => logVerboseMock(...args),
@@ -111,8 +111,8 @@ vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/system-event-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/system-event-runtime")>();
+vi.mock("aurotrone/plugin-sdk/system-event-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/system-event-runtime")>();
   return {
     ...actual,
     enqueueRoutedSystemEvent: (
@@ -173,8 +173,8 @@ function richText(elements: RichTextSection["elements"], blockId?: string): Rich
 
 function slackConfig(
   slack: ResolvedSlackAccount["config"] = {},
-  extra: OConfig = {},
-): OConfig {
+  extra: AurotroneConfig = {},
+): AurotroneConfig {
   return { ...extra, channels: { slack: { enabled: true, ...slack } } };
 }
 
@@ -207,7 +207,7 @@ function createSlackMessage(overrides: Partial<SlackMessageEvent>): SlackMessage
 }
 
 describe("slack prepareSlackMessage inbound contract", () => {
-  const storeFixture = createSlackSessionStoreFixture("o-slack-thread-");
+  const storeFixture = createSlackSessionStoreFixture("aurotrone-slack-thread-");
 
   beforeEach(() => {
     clearSlackThreadParticipationCache();
@@ -653,7 +653,7 @@ describe("slack prepareSlackMessage inbound contract", () => {
   });
 
   function createThreadSlackCtx(params: {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     replies: unknown;
     named?: boolean;
   }) {
@@ -662,7 +662,7 @@ describe("slack prepareSlackMessage inbound contract", () => {
       (slackConfig(
         { replyToMode: "all", groupPolicy: "open" },
         { session: { store: storeFixture.makeTmpStorePath().storePath } },
-      ) satisfies OConfig);
+      ) satisfies AurotroneConfig);
     const ctx = createInboundSlackCtx({
       cfg,
       appClient: { conversations: { replies: params.replies } } as App["client"],
@@ -737,7 +737,7 @@ describe("slack prepareSlackMessage inbound contract", () => {
   });
 
   function createAckRoomContext(
-    messages: OConfig["messages"],
+    messages: AurotroneConfig["messages"],
     options: Pick<
       NonNullable<Parameters<typeof createInboundSlackCtx>[0]>,
       "appClient" | "replyToMode" | "defaultRequireMention"
@@ -1418,7 +1418,7 @@ Second paragraph should still reach the agent after Slack's preview cutoff.`;
             role: "user",
             content: second ? `${storedText}\n${second.text}` : storedText,
             timestamp: now,
-            __o: {
+            __aurotrone: {
               transport: {
                 channel: "slack",
                 messageId: second?.ts ?? firstId,
@@ -1606,7 +1606,7 @@ Second paragraph should still reach the agent after Slack's preview cutoff.`;
       const { storePath } = storeFixture.makeTmpStorePath();
       const now = Date.now();
       const old = now - 2 * 24 * 60 * 60 * 1000;
-      const cfg: OConfig = slackConfig(
+      const cfg: AurotroneConfig = slackConfig(
         { replyToMode: "all", groupPolicy: "open" },
         {
           session: {
@@ -1805,7 +1805,7 @@ Second paragraph should still reach the agent after Slack's preview cutoff.`;
     const rootTs = `1777244692.${++rootSequence}00000`;
     const teamId = owner === "enterprise" ? "T123ENTERPRISE" : undefined;
     const channels = owner === "implicit" ? { C123: { requireMention: false } } : undefined;
-    const cfg: OConfig = slackConfig(
+    const cfg: AurotroneConfig = slackConfig(
       { replyToMode: mode, groupPolicy: "open", channels },
       {
         session: { store: storePath },
@@ -2005,7 +2005,7 @@ Second paragraph should still reach the agent after Slack's preview cutoff.`;
       defaultRequireMention: true,
       replyToMode: "all",
     });
-    slackCtx.resolveChannelName = async () => ({ name: "proj-o", type: "channel" });
+    slackCtx.resolveChannelName = async () => ({ name: "proj-aurotrone", type: "channel" });
     slackCtx.resolveUserName = async () => ({ name: "Bek" });
     return slackCtx;
   }
@@ -2302,7 +2302,7 @@ describe("prepareSlackMessage sender prefix", () => {
 });
 
 describe("slack implicit mention policy", () => {
-  const storeFixture = createSlackSessionStoreFixture("o-slack-explicit-mention-");
+  const storeFixture = createSlackSessionStoreFixture("aurotrone-slack-explicit-mention-");
 
   beforeEach(clearSlackThreadParticipationCache);
 

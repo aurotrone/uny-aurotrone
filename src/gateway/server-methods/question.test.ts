@@ -6,7 +6,7 @@ import {
   addSessionMember,
   removeSessionMember,
 } from "../../config/sessions/session-sharing-store.native.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   claimAgentRunDelegatedAuthority,
   getAgentRunContext,
@@ -26,7 +26,7 @@ import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.tes
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { abortChatRunById, registerChatAbortController } from "../chat-abort.js";
 import { prepareGatewayRecipientProfile } from "../expected-profile.js";
 import { resolveEventNotificationIntent } from "../notification-intent.js";
@@ -92,7 +92,7 @@ function mockReferencedStoreSnapshot() {
 async function sharingFixture(others: "none" | "suggest" | "invited" = "none") {
   const owner = ensureProfileForEmail("owner@example.test");
   const guest = ensureProfileForEmail("guest@example.test");
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     gateway: {
       roles: {
         default: "guest",
@@ -128,7 +128,7 @@ async function sharingFixture(others: "none" | "suggest" | "invited" = "none") {
 }
 
 it("conceals foreign session questions for role-none readers while preserving global prompts", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const { client, cfg } = await sharingFixture();
     using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
     manager.request({ ...requestParams, id: "foreign-question" });
@@ -156,7 +156,7 @@ it("conceals foreign session questions for role-none readers while preserving gl
 });
 
 it("requires membership to resolve a suggest-capped guest question", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const { owner, guest, cfg, client } = await sharingFixture("suggest");
     using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
     manager.request({ ...requestParams, id: "foreign-question" });
@@ -183,7 +183,7 @@ it.each([
 ] as const)(
   "scopes question reads and events to current membership ($others, member: $member, revoke: $revoke)",
   async ({ others, member, revoke }) => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const { owner, guest, cfg, profile: userProfile } = await sharingFixture(others);
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
       const scope = { agentId: "main", sessionKey: requestParams.sessionKey };
@@ -480,7 +480,7 @@ it("requires admin scope to mint store-bound questions", async () => {
 it.each(["release", "replacement", "rotation", "abort"] as const)(
   "fences a pending credential on exact requester %s while preserving ordinary questions",
   async (closure) => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       setRuntimeConfigSnapshot({});
       const id = await requestSecretQuestion();
       const ordinary = await call("question.request", requestParams);
@@ -604,7 +604,7 @@ it("requires admitted authority, not an admin's supplied run metadata", async ()
 });
 
 it("diverts operator-entered credentials into the store and exposes only a stored marker", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     setRuntimeConfigSnapshot({});
     const id = await requestSecretQuestion();
     const value = "test-secret-value-gateway-diversion-123";
@@ -646,7 +646,7 @@ it("diverts operator-entered credentials into the store and exposes only a store
 });
 
 it("saves a started credential answer whose access policy fails only its live assertion", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     setRuntimeConfigSnapshot({});
     const id = await requestSecretQuestion();
     const client = {
@@ -675,7 +675,7 @@ it("saves a started credential answer whose access policy fails only its live as
 });
 
 it("rejects invalid hosts before accessing an unavailable store and accepts a corrected retry", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (ctx) => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (ctx) => {
     setRuntimeConfigSnapshot({});
     const id = await requestSecretQuestion();
     const value = "test-secret-value-retry-123";
@@ -722,7 +722,7 @@ it.each([
     answers: { secret_value: ["test-secret-value-only"], destination: ["Home"] },
   },
 ])("keeps a secret question pending when there is $behavior", async ({ answers }) => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     setRuntimeConfigSnapshot({});
     const id = await requestSecretQuestion();
 
@@ -735,7 +735,7 @@ it.each([
 });
 
 it("rejects masked env requests while preserving ordinary question host validation and cancellation", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     setRuntimeConfigSnapshot({});
     expect(
       await call(
@@ -770,7 +770,7 @@ it("rejects masked env requests while preserving ordinary question host validati
 });
 
 it("settles the SQLite commit before a second answer races its deferred refresh", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     setRuntimeConfigSnapshot({});
     mockReferencedStoreSnapshot();
     const reload = createDeferred<{ warningCount: number }>();
@@ -827,7 +827,7 @@ it("settles the SQLite commit before a second answer races its deferred refresh"
 });
 
 it("keeps a committed answer terminal and reports refresh failure without inviting overwrite", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     setRuntimeConfigSnapshot({});
     mockReferencedStoreSnapshot();
     reloadSecrets.mockRejectedValue(new Error("synthetic refresh failure"));
@@ -874,7 +874,7 @@ it("keeps a committed answer terminal and reports refresh failure without inviti
 });
 
 it("keeps store-bound questions pending when the write service is unavailable", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     setRuntimeConfigSnapshot({});
     vi.spyOn(storeWriteService, "write").mockImplementation(() => {
       throw new Error("database unavailable");
@@ -950,7 +950,7 @@ it.each([
 ])(
   "saves only the consented host policy: $scenario",
   async ({ existing, proposal, override, shown }) => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       setRuntimeConfigSnapshot({});
       const entry = {
         scope: { kind: "team" as const },

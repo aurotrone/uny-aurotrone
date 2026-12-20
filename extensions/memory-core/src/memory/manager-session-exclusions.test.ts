@@ -2,8 +2,8 @@ import {
   encodeMemoryEmbedding,
   ensureMemoryIndexSchema,
   loadSqliteVecExtension,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
-import { openNodeSqliteDatabase } from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { openNodeSqliteDatabase } from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { expect, it } from "vitest";
 import { searchKeywordWithFallback } from "./manager-search-keyword.js";
 import { runVectorKnnQuery, vectorToBlob } from "./manager-search-knn.test-support.js";

@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isSecretRef } from "../config/types.secrets.js";
 import { settlesWithin } from "../shared/settle-within.js";
 import { isRecord } from "../utils.js";
@@ -31,10 +31,10 @@ function projectCanonicalSecretRefsOntoRuntime(
 }
 
 export function restoreCanonicalSecretRefs(
-  runtimeConfig: OConfig,
-  sourceConfig: OConfig,
-): OConfig {
-  return projectCanonicalSecretRefsOntoRuntime(sourceConfig, runtimeConfig) as OConfig;
+  runtimeConfig: AurotroneConfig,
+  sourceConfig: AurotroneConfig,
+): AurotroneConfig {
+  return projectCanonicalSecretRefsOntoRuntime(sourceConfig, runtimeConfig) as AurotroneConfig;
 }
 
 export function assertIrreversibleReloadPlanHasRecoveryOwner(

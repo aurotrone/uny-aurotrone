@@ -40,7 +40,7 @@ function VisibilityToggle(props: {
       : (reason() ?? t("sessionsView.incognitoDescriptionTooltip"));
   const toggleClass = () => `new-session-page__${props.mode}-toggle`;
   return (
-    <o-tooltip prop:content={description()}>
+    <aurotrone-tooltip prop:content={description()}>
       <button
         type="button"
         class={[
@@ -64,7 +64,7 @@ function VisibilityToggle(props: {
           <span class={[`new-session-page__${props.mode}-toggle-label`]}>{label()}</span>
         ) : undefined}
       </button>
-    </o-tooltip>
+    </aurotrone-tooltip>
   );
 }
 

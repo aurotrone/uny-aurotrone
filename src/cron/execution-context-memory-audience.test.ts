@@ -5,7 +5,7 @@ import {
   getRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { MemoryProviderHandle } from "../plugins/memory-provider-runtime-types.js";
 import type { MemoryAudience } from "../plugins/memory-provider-types.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
@@ -42,10 +42,10 @@ const { prepareCronRunAdmission } = await import("./run-admission.js");
 
 const PARENT_KEY = "agent:main:dashboard:parent";
 const RUN_KEY = "agent:main:cron:job-1:run:s1";
-const STORE_PATH = "/tmp/o-scheduled-memory/main.sqlite";
+const STORE_PATH = "/tmp/aurotrone-scheduled-memory/main.sqlite";
 let OWNER_PROFILE: string;
 let releaseProfiles: (() => void) | undefined;
-const CFG: OConfig = {
+const CFG: AurotroneConfig = {
   gateway: {
     roles: {
       default: "member",
@@ -108,7 +108,7 @@ function bindToRun(raw: MemoryProviderHandle, audience: MemoryAudience) {
 async function runOccurrence(
   job: CronStoredJob,
   beforeRun?: () => void,
-  config: () => OConfig = () => CFG,
+  config: () => AurotroneConfig = () => CFG,
 ) {
   const identity = { agentId: "main", sessionKey: RUN_KEY };
   const runRow = { sessionId: RUN_SESSION, updatedAt: 1 };

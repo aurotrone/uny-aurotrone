@@ -59,7 +59,7 @@ export const timedText = (role: string, text: string, fields: Fields = {}) =>
   textMessage(role, text, { timestamp: Date.now(), ...fields });
 
 export const persistedText = (role: string, text: string, metadata: Fields) =>
-  timedText(role, text, { __o: metadata });
+  timedText(role, text, { __aurotrone: metadata });
 
 export const sessionMessage = (
   message: unknown,

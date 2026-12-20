@@ -13,11 +13,11 @@ import {
   fixtureReceiptClientSource,
   openFixtureReceiptChannel,
 } from "../../test/helpers/fixture-receipts.js";
-import { createOTestInstance } from "../../test/helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
 import { withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { isLiveTestEnabled, logLiveProgress } from "../agents/live-test-helpers.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { listKnownProviderAuthEnvVarNamesCore } from "../secrets/provider-env-vars.js";
 import { extractFirstTextBlock } from "../shared/chat-message-content.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -51,7 +51,7 @@ describeLive("progress refresh through the live embedded runtime", () => {
       const signal = AbortSignal.any([testSignal, stopping.signal]);
       const receipts = await openFixtureReceiptChannel();
       let barrierReady = false;
-      const acquiringInstance = createOTestInstance({
+      const acquiringInstance = createAurotroneTestInstance({
         name: "progress-refresh",
         signal,
         env: {
@@ -160,7 +160,7 @@ describeLive("progress refresh through the live embedded runtime", () => {
         ownBody(async () => {
           signal.throwIfAborted();
           instance.state.applyEnv();
-          const config: OConfig = {
+          const config: AurotroneConfig = {
             gateway: {
               mode: "local",
               port: instance.port,

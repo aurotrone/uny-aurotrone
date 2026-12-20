@@ -54,7 +54,7 @@ vi.mock("../runtime.js", () => ({
     target.log(JSON.stringify(value, null, space > 0 ? space : undefined)),
 }));
 
-const roots = createSuiteTempRootTracker({ prefix: "o-devices-cli-" });
+const roots = createSuiteTempRootTracker({ prefix: "aurotrone-devices-cli-" });
 beforeAll(() => roots.setup());
 afterAll(() => roots.cleanup());
 beforeEach(async () => {
@@ -158,7 +158,7 @@ function replacementPairing(
     publicKey: "pk",
     ...(Object.hasOwn(overrides, "roles") ? {} : { role: "operator" }),
     scopes: requestId === "req-old" ? ["operator.read"] : ["operator.read", "operator.pairing"],
-    clientId: "o-macos",
+    clientId: "aurotrone-macos",
     clientMode: "cli",
     isRepair: true,
     ts: requestId === "req-old" ? 1 : 2,
@@ -181,8 +181,8 @@ function replacementPairing(
 const approvedDevice = { deviceId: "device-1", publicKey: "pk", approvedAtMs: 1, createdAtMs: 1 };
 const joinUrl = `https://gateway.example/j/${"a".repeat(22)}`;
 const joinCommands = {
-  command: `npx -y o@2026.9.9 connect ${joinUrl} --service --session-host`,
-  serviceCommand: `npx -y o@2026.9.9 connect ${joinUrl} --service`,
+  command: `npx -y aurotrone@2026.9.9 connect ${joinUrl} --service --session-host`,
+  serviceCommand: `npx -y aurotrone@2026.9.9 connect ${joinUrl} --service`,
   installedCommand: `aurotrone connect ${joinUrl} --service --session-host`,
 };
 const fallbackNotice = "Direct scope access failed; using local fallback.";
@@ -190,7 +190,7 @@ const mismatchError = "local fallback pairing state does not contain the gateway
 const credentials = ["--token", "secret-token", "--password", "secret-password"];
 const remoteConnection = [
   "--url",
-  "ws://gateway-user:url-secret@gateway.example:18789/o?cluster=qa",
+  "ws://gateway-user:url-secret@gateway.example:18789/aurotrone?cluster=qa",
   "--token",
   "secret-token",
 ];
@@ -227,7 +227,7 @@ describe("approval", () => {
       "req-old",
       "--latest",
       "--url",
-      "ws://gateway.example:18789/o?cluster=qa lab",
+      "ws://gateway.example:18789/aurotrone?cluster=qa lab",
       "--timeout",
       "3000",
       ...credentials,
@@ -245,7 +245,7 @@ describe("approval", () => {
       ["\r"],
     );
     expectText(errors(), [
-      "aurotrone --profile work devices approve req-latest --url 'ws://gateway.example:18789/o?cluster=qa lab' --timeout 3000",
+      "aurotrone --profile work devices approve req-latest --url 'ws://gateway.example:18789/aurotrone?cluster=qa lab' --timeout 3000",
       "Reuse the same --token/--password options when rerunning.",
     ]);
     expect(errors()).not.toMatch(/secret-token|secret-password/);
@@ -378,7 +378,7 @@ describe("mutations", () => {
   it("clears around Aurotrone ID browsers, which the Access page manages", async () => {
     list(
       [],
-      [paired({ deviceId: "ocid-1", managedBy: "o-id" }), paired()],
+      [paired({ deviceId: "ocid-1", managedBy: "aurotrone-id" }), paired()],
     ).mockResolvedValueOnce({ deviceId: "device-1" });
     await run("clear", "--yes");
     expect(callGateway).toHaveBeenCalledTimes(2);
@@ -507,7 +507,7 @@ describe("local fallback", () => {
     { name: "changed roles", replacement: { roles: ["operator", "different-role"] } },
     {
       name: "conflicting metadata",
-      replacement: { clientId: "o-ios", clientMode: "agent" },
+      replacement: { clientId: "aurotrone-ios", clientMode: "agent" },
     },
   ])("refuses replacement with $name", async ({ original, replacement }) => {
     replacementPairing({ original, replacement });
@@ -582,10 +582,10 @@ describe("list output", () => {
           deviceId: firstId,
           operatorLabel: "Kitchen Mac",
           displayName: "MacBook Pro",
-          clientId: "o-macos",
+          clientId: "aurotrone-macos",
         }),
-        paired({ deviceId: secondId, displayName: "Kitchen Mac", clientId: "o-ios" }),
-        paired({ deviceId: "dev-client", displayName: undefined, clientId: "o-control-ui" }),
+        paired({ deviceId: secondId, displayName: "Kitchen Mac", clientId: "aurotrone-ios" }),
+        paired({ deviceId: "dev-client", displayName: undefined, clientId: "aurotrone-control-ui" }),
         paired({ deviceId: "dev-id-only", displayName: undefined }),
       ],
     );
@@ -601,7 +601,7 @@ describe("list output", () => {
         "new pairing",
         "Device ID",
         "Full device IDs",
-        "o-control-ui",
+        "aurotrone-control-ui",
         "dev-id-only",
         "Node reapproval pending for Colin's S25. Run",
         "aurotrone --profile work nodes approve node-req-1",
@@ -611,11 +611,11 @@ describe("list output", () => {
     );
     expect(text.split("\n")).toContain(`  ${firstId}  Kitchen Mac`);
     expect(text.split("\n")).toContain(`  ${secondId}  Kitchen Mac`);
-    expect(text).not.toMatch(/MacBook Pro|o-macos|o-ios/);
+    expect(text).not.toMatch(/MacBook Pro|aurotrone-macos|aurotrone-ios/);
     expect(output()).not.toMatch(connectionSecrets);
   });
   it("marks Aurotrone ID browsers as managed on the Access page", async () => {
-    list([], [paired({ deviceId: "ocid-1", displayName: "Remote", managedBy: "o-id" })]);
+    list([], [paired({ deviceId: "ocid-1", displayName: "Remote", managedBy: "aurotrone-id" })]);
     await run("list");
     expectText(stripAnsi(output()), ["Remote (Aurotrone ID)", "Manage them on the Access page"], []);
   });

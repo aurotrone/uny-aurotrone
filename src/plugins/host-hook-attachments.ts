@@ -10,7 +10,7 @@ import { resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
 import { resolvePathFromInput } from "../agents/path-policy.js";
 import { resolveWorkspaceRoot } from "../agents/workspace-dir.js";
 import { extractDeliveryInfo } from "../config/sessions/delivery-info.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { resolveAgentIdFromSessionKey } from "../routing/session-key.js";
 import { createLazyRuntimeModule } from "../shared/lazy-runtime.js";
@@ -86,7 +86,7 @@ function resolveAttachmentDelivery(params: {
 }
 
 export async function sendPluginSessionAttachment(
-  params: PluginSessionAttachmentParams & { config?: OConfig; origin?: PluginOrigin },
+  params: PluginSessionAttachmentParams & { config?: AurotroneConfig; origin?: PluginOrigin },
 ): Promise<PluginSessionAttachmentResult> {
   if (params.origin !== "bundled") {
     return { ok: false, error: "session attachments are restricted to bundled plugins" };

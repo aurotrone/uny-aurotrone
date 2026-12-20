@@ -5,12 +5,12 @@ import {
   buildMessageToolTargetGuidance,
 } from "../../../auto-reply/source-reply-delivery-mode.js";
 import type { ChatType } from "../../../channels/chat-type.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { isSubagentSessionKey } from "../../../routing/session-key.js";
 import type { RuntimeContextFragment } from "../../internal-runtime-context.js";
 
 type TurnDeliveryFacts = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   sessionKey?: string;
   chatType?: ChatType;
   channel?: string;

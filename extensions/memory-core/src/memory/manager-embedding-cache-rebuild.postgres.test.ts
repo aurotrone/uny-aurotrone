@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { EmbeddingInput } from "o/plugin-sdk/embedding-providers";
-import { readMemorySearchManagerStatus } from "o/plugin-sdk/memory-core-host-engine-storage";
+import type { EmbeddingInput } from "aurotrone/plugin-sdk/embedding-providers";
+import { readMemorySearchManagerStatus } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { describe, expect, it, vi } from "vitest";
 import { closeAllMemorySearchManagers, getMemorySearchManager } from "./index.js";
 import { keepPublishedCacheDuplicates } from "./manager-cache-retention.test-support.js";

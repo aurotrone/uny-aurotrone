@@ -4,8 +4,8 @@ import Testing
 
 struct RuntimeLocalizationSourceGuardTests {
     @Test func `live activity state round trips every phase`() throws {
-        for phase in OActivityAttributes.ContentState.Phase.allCases {
-            let state = OActivityAttributes.ContentState(
+        for phase in AurotroneActivityAttributes.ContentState.Phase.allCases {
+            let state = AurotroneActivityAttributes.ContentState(
                 phase: phase,
                 caption: "Fix login redirect",
                 line: "Backend supplied detail",
@@ -17,14 +17,14 @@ struct RuntimeLocalizationSourceGuardTests {
                 voiceSamples: phase == .speaking ? [12, 96, 240] : nil,
                 stepID: 3)
             let data = try JSONEncoder().encode(state)
-            let decoded = try JSONDecoder().decode(OActivityAttributes.ContentState.self, from: data)
+            let decoded = try JSONDecoder().decode(AurotroneActivityAttributes.ContentState.self, from: data)
 
             #expect(decoded == state)
         }
     }
 
     @Test func `live activity state decodes the shipped payloads as out of date or their nearest phase`() throws {
-        let cases: [(String, OActivityAttributes.ContentState.Phase)] = [
+        let cases: [(String, AurotroneActivityAttributes.ContentState.Phase)] = [
             (#"{"status":"toolRunning","startedAt":1234,"agentBadge":"M"}"#, .working),
             (#"{"status":"voiceSpeaking","startedAt":1234}"#, .speaking),
             (#"{"status":"voiceListening","startedAt":1234}"#, .listening),
@@ -34,7 +34,7 @@ struct RuntimeLocalizationSourceGuardTests {
 
         for (json, expected) in cases {
             let decoded = try JSONDecoder().decode(
-                OActivityAttributes.ContentState.self,
+                AurotroneActivityAttributes.ContentState.self,
                 from: Data(json.utf8))
 
             #expect(decoded.phase == expected)
@@ -43,14 +43,14 @@ struct RuntimeLocalizationSourceGuardTests {
     }
 
     @Test func `runtime owned copy remains localizable at render time`() throws {
-        let widget = try Self.source("Sources/LiveActivity/OActivityViews.swift")
+        let widget = try Self.source("Sources/LiveActivity/AurotroneActivityViews.swift")
         let project = try Self.source("project.yml")
         let watchInbox = try Self.source("WatchApp/Sources/WatchInboxView.swift")
-        let chat = try Self.sharedSource("OChatUI/ChatMessageViews.swift")
+        let chat = try Self.sharedSource("AurotroneChatUI/ChatMessageViews.swift")
 
         #expect(widget.contains("Text(verbatim: line.text)"))
         #expect(project.contains("""
-          OActivityWidget:
+          AurotroneActivityWidget:
         """))
         #expect(project.contains("""
               - path: Resources/Localizable.xcstrings
@@ -75,7 +75,7 @@ struct RuntimeLocalizationSourceGuardTests {
         try String(
             contentsOf: self.iosRoot
                 .deletingLastPathComponent()
-                .appendingPathComponent("shared/OKit/Sources")
+                .appendingPathComponent("shared/AurotroneKit/Sources")
                 .appendingPathComponent(path),
             encoding: .utf8)
     }

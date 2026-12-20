@@ -16,7 +16,7 @@ import {
 } from "../../sessions/session-controller.mailbox.js";
 import { testing } from "../../sessions/session-controller.test-support.js";
 import * as controllerWait from "../../sessions/session-controller.wait.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import { admitReplyTurn } from "./reply-turn-admission.js";
 
 type Admission = Awaited<ReturnType<typeof admitReplyTurn>>;
@@ -37,7 +37,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
       complete(result);
     }
     testing.resetSessionControllerForTest();
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     vi.restoreAllMocks();
     cleanup();
     operations.clear();

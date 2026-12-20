@@ -220,7 +220,7 @@ describe("createCliJsonlStreamingParser events", () => {
   });
 
   it("streams Gemini message deltas and tool events", () => {
-    const name = "mcp_o_create_goal";
+    const name = "mcp_aurotrone_create_goal";
     const deltas: Array<{ text: string; delta: string; sessionId?: string }> = [];
     const starts: CliToolUseStartDelta[] = [];
     const results: CliToolResultDelta[] = [];

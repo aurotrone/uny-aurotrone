@@ -2,10 +2,10 @@ import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
 } from "@aurotrone/normalization-core/string-coerce";
-import type { OPluginCommandDefinition } from "./types.js";
+import type { AurotronePluginCommandDefinition } from "./types.js";
 
 export function pluginCommandSupportsChannel(
-  command: Pick<OPluginCommandDefinition, "channels">,
+  command: Pick<AurotronePluginCommandDefinition, "channels">,
   channel?: string,
 ): boolean {
   if (!command.channels || command.channels.length === 0 || !channel) {
@@ -18,7 +18,7 @@ export function pluginCommandSupportsChannel(
 }
 
 export function projectPluginCommandNativeMetadata(
-  command: OPluginCommandDefinition,
+  command: AurotronePluginCommandDefinition,
   provider?: string,
 ) {
   const normalizedProvider = normalizeOptionalLowercaseString(provider);

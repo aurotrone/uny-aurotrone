@@ -1,6 +1,6 @@
 import { getRuntimeConfig } from "../config/config.js";
 import { readPlacementSessionIdentityEvidence } from "../config/sessions/session-placement-evidence.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../routing/session-key.js";
 import { resolveSessionStoreAgentId, resolveSessionStoreKey } from "./session-store-key.js";
@@ -19,7 +19,7 @@ type PlacementSessionIdentity = {
 };
 
 function resolvePlacementSessionIdentities(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   placement: WorkerSessionPlacementIdentity,
 ): PlacementSessionIdentity[] {
   const requestedAgentId = normalizeAgentId(placement.agentId);

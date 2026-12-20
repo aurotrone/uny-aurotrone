@@ -39,8 +39,8 @@ vi.mock("../shared/pid-alive.js", async (original) => ({
   getFileLockProcessStartTime: () => 123,
 }));
 vi.mock("../process/child-process-tree.js", () => ({ isChildProcessTreeAlive: () => false }));
-vi.mock("../infra/tmp-o-dir.js", () => ({
-  resolvePreferredOTmpDir: () => fixture.root,
+vi.mock("../infra/tmp-aurotrone-dir.js", () => ({
+  resolvePreferredAurotroneTmpDir: () => fixture.root,
 }));
 
 let env: NodeJS.ProcessEnv;

@@ -102,7 +102,7 @@ function withTinyGitRepo(files: Record<string, string>, test: (cwd: string) => v
 }
 
 function withTinyFileTree(files: Record<string, string>, test: (cwd: string) => void): void {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "o-test-projects-"));
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-test-projects-"));
   try {
     for (const [file, source] of Object.entries(files)) {
       const absolute = path.join(cwd, file);
@@ -815,7 +815,7 @@ export const single = {
         "tsconfig.json": JSON.stringify({
           compilerOptions: {
             paths: {
-              "o/plugin-sdk/*": ["./src/plugin-sdk/*.ts"],
+              "aurotrone/plugin-sdk/*": ["./src/plugin-sdk/*.ts"],
               "@aurotrone/library/*": ["./packages/library/src/*.ts"],
               "@test-fixture/*": ["./test/fixtures/*/index.test.ts"],
             },
@@ -832,7 +832,7 @@ export const single = {
         "src/native-helper.js": 'export * from "./value.js";\n',
         "src/script-consumer.test.ts": 'import "./native-helper.js";\n',
         "src/plugin-sdk/public.ts": 'export * from "../value.js";\n',
-        "packages/library/src/index.ts": 'export * from "o/plugin-sdk/public";\n',
+        "packages/library/src/index.ts": 'export * from "aurotrone/plugin-sdk/public";\n',
         "packages/library/src/other.ts": "export const unrelated = 1;\n",
         "packages/library/src/import.test.ts": "export const importValue = 1;\n",
         "packages/library/src/require.test.ts": "export const requireValue = 1;\n",
@@ -841,9 +841,9 @@ export const single = {
         "extensions/consumer/fixture.test.ts": 'import "@test-fixture/owner";\n',
         "extensions/consumer/shared.test.ts": 'import "@aurotrone/library";\n',
         "extensions/consumer/downstream.test.ts": 'import "./shared.test.js";\n',
-        "extensions/consumer/direct.test.ts": 'require("o/plugin-sdk/public");\n',
+        "extensions/consumer/direct.test.ts": 'require("aurotrone/plugin-sdk/public");\n',
         "extensions/consumer/type-only.test.ts":
-          'import type { value } from "o/plugin-sdk/public";\n',
+          'import type { value } from "aurotrone/plugin-sdk/public";\n',
         "extensions/consumer/other.test.ts": 'import "@aurotrone/library/other";\n',
       },
       (cwd) => {
@@ -1438,7 +1438,7 @@ export const single = {
       "src/agents/embedded-agent-runner/run/model-setup.selected-model.test.ts",
     ],
     [configFile("unit-fast"), "test/e2e/qa-lab/runtime/gateway-loopback-lan-access.test.ts"],
-    [configFile("unit-fast-isolated"), "src/state/o-agent-execution-cleanup.test.ts"],
+    [configFile("unit-fast-isolated"), "src/state/aurotrone-agent-execution-cleanup.test.ts"],
     [
       configFile("unit-fast-isolated"),
       "src/auto-reply/reply/agent-runner-execution-auth-failures.test.ts",
@@ -1561,7 +1561,7 @@ export const single = {
       "test/scripts/ci-git-prerequisites.test.ts": configFile("unit-fast-isolated"),
       "test/scripts/pr-ci-sweeper.reopen-timer.test.ts": configFile("unit-fast-fake-timers"),
       "test/scripts/docker-build-helper.test.ts": configFile("tooling-docker"),
-      "test/scripts/o-e2e-instance.test.ts": configFile("tooling-isolated"),
+      "test/scripts/aurotrone-e2e-instance.test.ts": configFile("tooling-isolated"),
     };
     for (const plan of plans) {
       const files =
@@ -1736,7 +1736,7 @@ export const single = {
   it("skips app-only changes because app tests are separate from Vitest lanes", () => {
     expect(
       planRuns(["--changed", "origin/main"], process.cwd(), () => [
-        "apps/macos/O/AppDelegate.swift",
+        "apps/macos/Aurotrone/AppDelegate.swift",
       ]),
     ).toStrictEqual([]);
   });

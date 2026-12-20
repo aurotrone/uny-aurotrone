@@ -3,8 +3,8 @@ import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { createSqliteAuditRecordReader } from "../../infra/sqlite-audit-record-store.async.js";
 import * as writerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { tableHasColumn } from "../../state/o-state-db-schema-helpers.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { tableHasColumn } from "../../state/aurotrone-state-db-schema-helpers.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import * as profileAuthority from "../../state/user-channel-identity-operations.js";
 import { setCanonicalUserPreferences } from "../../state/user-preferences.js";
 import { getUserProfileListItem } from "../../state/user-profile-list-item.test-support.js";
@@ -18,7 +18,7 @@ import { setUserProfileRole, syncGitHubIdentity } from "../../state/user-profile
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { SYSTEM_AGENT_AUDIT_SCOPE } from "../../system-agent/audit.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import {
   createContext,
@@ -28,11 +28,11 @@ import type { RespondFn } from "./response-types.js";
 import { PROFILE_CHANGE_AUDIT_SCOPE, systemChangesHandlers } from "./system-changes.js";
 import { usersHandlers } from "./users.js";
 
-let state: Awaited<ReturnType<typeof createOTestState>> | undefined;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
 let catalog: Awaited<ReturnType<typeof prepareUserProfileCatalog>> | undefined;
 let context: ReturnType<typeof createContext>;
 beforeEach(async () => {
-  state = await createOTestState({ layout: "state-only", prefix: "users-enumeration-" });
+  state = await createAurotroneTestState({ layout: "state-only", prefix: "users-enumeration-" });
   context = createContext();
 });
 afterEach(async () => {
@@ -85,7 +85,7 @@ it("records only opted-in, committed display-name changes in admin history witho
       displayName,
     });
   const readHistory = () =>
-    rpc("o.changes.list", admin.id, ["operator.admin"], { limit: 10 });
+    rpc("aurotrone.changes.list", admin.id, ["operator.admin"], { limit: 10 });
 
   expect(await editOwnName("Default off name")).toHaveBeenCalledWith(true, expect.anything());
   context.getRuntimeConfig = () => ({
@@ -115,7 +115,7 @@ it("records only opted-in, committed display-name changes in admin history witho
   ).toHaveBeenCalledWith(true, {
     profile: expect.objectContaining({ id: editor.id, displayName: null }),
   });
-  expect(await rpc("o.changes.list", editor.id)).toHaveBeenCalledWith(
+  expect(await rpc("aurotrone.changes.list", editor.id)).toHaveBeenCalledWith(
     false,
     undefined,
     expect.anything(),
@@ -365,7 +365,7 @@ it("enforces scoped, bounded users.list dispatch without filtering profiles or r
     identity: { accountId: 101, login: "alpha-primary" },
     authenticationAlias: { kind: "email", email: "alpha@example.test" },
   });
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   db.prepare(
     "INSERT INTO user_profile_identities (provider, subject, profile_id, canonical_login, created_at) VALUES ('github', '102', ?, 'alpha-secondary', 1)",
   ).run(alpha.id);
@@ -444,7 +444,7 @@ it("enforces scoped, bounded users.list dispatch without filtering profiles or r
 });
 
 it("observes native first-use role assignment after warming a legacy worker reader", async () => {
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   db.exec(`CREATE TABLE user_profiles (
       id TEXT NOT NULL PRIMARY KEY, display_name TEXT, avatar BLOB, avatar_mime TEXT,
       avatar_sha256 TEXT, merged_into TEXT, created_at INTEGER NOT NULL,

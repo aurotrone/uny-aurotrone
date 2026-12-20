@@ -41,7 +41,7 @@ afterEach(() => {
 });
 
 function testFiles(sizes: number[]): TestSpecification[] {
-  const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "o-sharding-")));
+  const directory = realpathSync(mkdtempSync(path.join(tmpdir(), "aurotrone-sharding-")));
   directories.push(directory);
   return sizes.map((bytes, index) => {
     const moduleId = path.join(directory, `${index}.e2e.test.ts`);

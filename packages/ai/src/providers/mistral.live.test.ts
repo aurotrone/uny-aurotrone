@@ -27,7 +27,7 @@ describeLive("Mistral provider live", () => {
       {
         apiKey,
         maxTokens: 32,
-        sessionId: `o-live-${Date.now()}`,
+        sessionId: `aurotrone-live-${Date.now()}`,
       },
     ).result();
 

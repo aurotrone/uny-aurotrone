@@ -40,7 +40,7 @@ it("starts only after the saved empty welcome is presented and shows the persist
   const mounted = createMountedPanes([welcome], "main", undefined, {
     "chat.startup": read,
     "chat.history": read,
-    "o.setup.welcome.start": start,
+    "aurotrone.setup.welcome.start": start,
   });
   mounted.pane.connectedClient = null;
   const pane = mounted.mount(welcome.key);
@@ -58,7 +58,7 @@ it("starts only after the saved empty welcome is presented and shows the persist
   showDocument("visible");
   await waitForSolid(() => expect(start).toHaveBeenCalledTimes(1));
   expect(start).toHaveBeenCalledWith(
-    "o.setup.welcome.start",
+    "aurotrone.setup.welcome.start",
     { sessionKey: welcome.key },
     { timeoutMs: null },
   );
@@ -71,7 +71,7 @@ it("starts only after the saved empty welcome is presented and shows the persist
 it("reports a failed welcome without inventing a reply or starting it again", async () => {
   const start = vi.fn().mockRejectedValue(new Error("The model did not finish the welcome."));
   const mounted = createMountedPanes([welcome], "main", undefined, {
-    "o.setup.welcome.start": start,
+    "aurotrone.setup.welcome.start": start,
   });
   mounted.pane.connectedClient = null;
   const pane = mounted.mount(welcome.key);
@@ -93,7 +93,7 @@ it.each(["unrelated", "missing", "populated"])("does not start for %s history", 
   const mounted = createMountedPanes(kind === "missing" ? [] : [row], "main", undefined, {
     "chat.startup": read,
     "chat.history": read,
-    "o.setup.welcome.start": start,
+    "aurotrone.setup.welcome.start": start,
   });
   mounted.pane.connectedClient = null;
   const pane = mounted.mount(row.key);

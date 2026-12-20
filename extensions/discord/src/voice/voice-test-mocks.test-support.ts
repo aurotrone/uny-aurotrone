@@ -1,9 +1,9 @@
-import type { PluginRuntime } from "o/plugin-sdk/channel-core";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
 import type {
   controlRealtimeVoiceAgentRun,
   registerRealtimeVoiceSelection,
   RealtimeVoiceBridgeSession,
-} from "o/plugin-sdk/realtime-voice";
+} from "aurotrone/plugin-sdk/realtime-voice";
 import { vi, type Mock } from "vitest";
 import type { VoiceRealtimeSpeakerContext, VoiceSessionEntry } from "./session.js";
 const mocks = await vi.hoisted(async () => {
@@ -200,9 +200,9 @@ const mocks = await vi.hoisted(async () => {
 
 export const voiceTestMocks = mocks;
 
-vi.mock("o/plugin-sdk/channel-secret-owner-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/channel-secret-owner-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/channel-secret-owner-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/channel-secret-owner-runtime")>();
   return {
     ...actual,
     assertSecretOwnerAvailable: mocks.assertSecretOwnerAvailableMock,
@@ -246,19 +246,19 @@ vi.mock("./sdk-runtime.js", () => ({
   }),
 }));
 
-vi.mock("o/plugin-sdk/routing", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/routing")>();
+vi.mock("aurotrone/plugin-sdk/routing", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/routing")>();
   return { ...actual, resolveAgentRoute: mocks.resolveAgentRouteMock };
 });
 
-vi.mock("o/plugin-sdk/agent-scope-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/agent-scope-runtime")>();
-  return { ...actual, resolveAgentDir: vi.fn(() => "/tmp/o-agent") };
+vi.mock("aurotrone/plugin-sdk/agent-scope-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/agent-scope-runtime")>();
+  return { ...actual, resolveAgentDir: vi.fn(() => "/tmp/aurotrone-agent") };
 });
 
-vi.mock("o/plugin-sdk/realtime-bootstrap-context", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/realtime-bootstrap-context", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/realtime-bootstrap-context")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/realtime-bootstrap-context")>();
   return {
     ...actual,
     resolveRealtimeVoiceAgentContextInstructions:
@@ -266,8 +266,8 @@ vi.mock("o/plugin-sdk/realtime-bootstrap-context", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/runtime-env")>();
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>();
   return {
     ...actual,
     createSubsystemLogger: (subsystem: string) => ({
@@ -281,7 +281,7 @@ vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => {
 });
 
 // mock-isolation: capture emitted events without writing to the process event queue.
-vi.mock("o/plugin-sdk/system-event-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/system-event-runtime", () => ({
   enqueueRoutedSystemEvent: (
     text: unknown,
     route: { sessionKey: unknown },
@@ -289,8 +289,8 @@ vi.mock("o/plugin-sdk/system-event-runtime", () => ({
   ) => mocks.enqueueSystemEventMock(text, { ...options, sessionKey: route.sessionKey }),
 }));
 
-vi.mock("o/plugin-sdk/realtime-voice", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/realtime-voice")>();
+vi.mock("aurotrone/plugin-sdk/realtime-voice", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/realtime-voice")>();
   return {
     ...actual,
     registerRealtimeVoiceSelection: mocks.registerRealtimeVoiceSelectionMock.mockImplementation(

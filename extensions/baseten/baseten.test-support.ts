@@ -1,7 +1,7 @@
-import type { Context, Model } from "o/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import type { ModelDefinitionConfig } from "o/plugin-sdk/provider-onboard";
-import { makeAgentAssistantMessage } from "o/plugin-sdk/test-fixtures";
+import type { Context, Model } from "aurotrone/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-onboard";
+import { makeAgentAssistantMessage } from "aurotrone/plugin-sdk/test-fixtures";
 import { makeTextToolResult } from "../test-support/message-fixtures.test-support.js";
 import { runSingleProviderCatalog } from "../test-support/provider-model-test-helpers.js";
 import basetenPlugin from "./index.js";

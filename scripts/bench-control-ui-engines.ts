@@ -926,8 +926,8 @@ try {
                 const started = performance.now();
                 if (values["remount-audit"]) {
                   await page.evaluate(() => {
-                    window.oRemountAudit = window.oCreateRemountAudit!();
-                    window.oRemountAudit.start();
+                    window.aurotroneRemountAudit = window.aurotroneCreateRemountAudit!();
+                    window.aurotroneRemountAudit.start();
                   });
                 }
                 const measurement = await startEngineMeasurement(page, engine, { trace: false });
@@ -945,7 +945,7 @@ try {
                   row.wallMs = performance.now() - started;
                   row.metrics = (await measurement.stop()).metrics;
                   if (values["remount-audit"]) {
-                    row.remounts = await page.evaluate(() => window.oRemountAudit!.finish());
+                    row.remounts = await page.evaluate(() => window.aurotroneRemountAudit!.finish());
                   }
                   observation.transitions!.push(row);
                   await writeJson(`${artifactPrefix}.transitions.json`, observation.transitions);
@@ -1085,12 +1085,12 @@ try {
               }
               if (values["remount-audit"]) {
                 await page.addInitScript(
-                  `window.oCreateRemountAudit = ${createControlUiRemountAudit.toString()};${scenario.navigation ? "window.oRemountAudit = window.oCreateRemountAudit(); window.oRemountAudit.start();" : ""}`,
+                  `window.aurotroneCreateRemountAudit = ${createControlUiRemountAudit.toString()};${scenario.navigation ? "window.aurotroneRemountAudit = window.aurotroneCreateRemountAudit(); window.aurotroneRemountAudit.start();" : ""}`,
                 );
               }
               if (values["mutation-audit"]) {
                 await page.addInitScript(
-                  `window.oMutationAudit = (${createControlUiMutationAudit.toString()})();${scenario.navigation ? "window.oMutationAudit.start();" : ""}`,
+                  `window.aurotroneMutationAudit = (${createControlUiMutationAudit.toString()})();${scenario.navigation ? "window.aurotroneMutationAudit.start();" : ""}`,
                 );
               }
               await installControlUiPageObserver(page);
@@ -1143,7 +1143,7 @@ try {
                         key,
                         JSON.stringify({ ...settings, gatewayUrl, lobsterPetVisits: false }),
                       );
-                      localStorage.setItem("o.i18n.locale", settings.locale);
+                      localStorage.setItem("aurotrone.i18n.locale", settings.locale);
                     }
                   },
                   {
@@ -1253,7 +1253,7 @@ try {
                         ...defaults,
                         ...scenario.createRequestHandlers?.(defaults),
                       },
-                      afterInitScript: `${scenario.initScript ?? ""}\n//# sourceURL=o-bench://test-helpers/mock-gateway.js\n`,
+                      afterInitScript: `${scenario.initScript ?? ""}\n//# sourceURL=aurotrone-bench://test-helpers/mock-gateway.js\n`,
                     },
                   );
               if (networkProfile.httpLatencyMs) {
@@ -1324,7 +1324,7 @@ try {
                   })
                 : undefined;
               if (values["mutation-audit"] && !scenario.navigation) {
-                await page.evaluate(() => window.oMutationAudit!.start());
+                await page.evaluate(() => window.aurotroneMutationAudit!.start());
               }
               if (
                 values["remount-audit"] &&
@@ -1332,8 +1332,8 @@ try {
                 !scenario.id.startsWith("remount-from-")
               ) {
                 await page.evaluate(() => {
-                  window.oRemountAudit = window.oCreateRemountAudit!();
-                  window.oRemountAudit.start();
+                  window.aurotroneRemountAudit = window.aurotroneCreateRemountAudit!();
+                  window.aurotroneRemountAudit.start();
                 });
               }
               if (values["native-audit"]) {
@@ -1410,7 +1410,7 @@ try {
                   : await page.evaluate(() => performance.timeOrigin);
               if (memory) {
                 await page.evaluate((identity) => {
-                  Reflect.set(window, "oMemoryDocumentIdentity", identity);
+                  Reflect.set(window, "aurotroneMemoryDocumentIdentity", identity);
                 }, artifactPrefix);
               }
               if (values["transcript-layout-audit"]) {
@@ -1440,12 +1440,12 @@ try {
                             const checkpointState = await page.evaluate(
                               ({ identity, timeOrigin: initialTimeOrigin }) => {
                                 if (
-                                  Reflect.get(window, "oMemoryDocumentIdentity") !== identity
+                                  Reflect.get(window, "aurotroneMemoryDocumentIdentity") !== identity
                                 ) {
                                   throw new Error("Memory workload reloaded the document");
                                 }
                                 const requests = (window as MockGatewayWindow)
-                                  .oControlUiE2eGateway!.requests;
+                                  .aurotroneControlUiE2eGateway!.requests;
                                 const clearedFixtureRequests = requests.length;
                                 requests.length = 0;
                                 return {
@@ -1454,7 +1454,7 @@ try {
                                     current: performance.timeOrigin,
                                   },
                                   clearedFixtureRequests,
-                                  resources: Reflect.get(window, "oResourceCounts")(),
+                                  resources: Reflect.get(window, "aurotroneResourceCounts")(),
                                 };
                               },
                               { identity: artifactPrefix, timeOrigin },
@@ -1572,7 +1572,7 @@ try {
               }
               if (values["mutation-audit"]) {
                 observation.mutations = await page.evaluate(() =>
-                  window.oMutationAudit!.finish(),
+                  window.aurotroneMutationAudit!.finish(),
                 );
                 const afterPixels = await page.screenshot({
                   path: path.join(artifactDir, `${artifactPrefix}.after.png`),
@@ -1584,7 +1584,7 @@ try {
               }
               if (values["remount-audit"] && !scenario.id.startsWith("remount-from-")) {
                 observation.remounts = await page.evaluate(() =>
-                  window.oRemountAudit!.finish(),
+                  window.aurotroneRemountAudit!.finish(),
                 );
               }
               if (scenario.navigation) {

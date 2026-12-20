@@ -3,10 +3,10 @@ import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { createServer, type IncomingMessage } from "node:http";
 import { isIP } from "node:net";
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import type { SandboxContext } from "o/plugin-sdk/sandbox";
-import { rejectWebSocketUpgrade } from "o/plugin-sdk/websocket-runtime";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import type { SandboxContext } from "aurotrone/plugin-sdk/sandbox";
+import { rejectWebSocketUpgrade } from "aurotrone/plugin-sdk/websocket-runtime";
 import type { RawData, WebSocket, WebSocketServer } from "ws";
 import type { CodexAppServerClient } from "./client.js";
 import type { CodexAppServerStartOptions } from "./config.js";
@@ -23,9 +23,9 @@ import type { SandboxChildOwner } from "./sandbox-exec-server/sandbox-child.js";
 import { CodexSandboxExecSession } from "./sandbox-exec-server/session.js";
 import type {
   CodexNodeExecServerLease,
-  OExecServer,
-  OLeasedExecServer,
-  ONodeExecServer,
+  AurotroneExecServer,
+  AurotroneLeasedExecServer,
+  AurotroneNodeExecServer,
 } from "./sandbox-exec-server/types.js";
 import { codexWebSocketDataToBuffer } from "./websocket-data.js";
 
@@ -66,7 +66,7 @@ export async function ensureCodexSandboxExecServerEnvironment(params: {
       "Aurotrone Codex exec-server uses a local loopback URL and cannot be registered with a remote Codex app-server.",
     );
   }
-  const { server: execServer, nodeLease } = await acquireOExecServer({
+  const { server: execServer, nodeLease } = await acquireAurotroneExecServer({
     ...params,
     sandbox: params.sandbox,
   });
@@ -95,7 +95,7 @@ export async function ensureCodexSandboxExecServerEnvironment(params: {
         if (ownership.authorityPath) {
           execServer.processAuthorities?.delete(ownership.authorityPath);
         }
-        void closeOExecServerIfUnused(execServer).catch((error: unknown) => {
+        void closeAurotroneExecServerIfUnused(execServer).catch((error: unknown) => {
           embeddedAgentLog.warn("codex sandbox exec-server client cleanup failed", {
             error: error instanceof Error ? error.message : String(error),
           });
@@ -108,7 +108,7 @@ export async function ensureCodexSandboxExecServerEnvironment(params: {
     }
   }
   const environmentId = nodeLease
-    ? `o-node-${nodeLease.id}`
+    ? `aurotrone-node-${nodeLease.id}`
     : processAuthority
       ? `${execServer.environmentId}-${processAuthority.id}`
       : execServer.environmentId;
@@ -130,7 +130,7 @@ export async function ensureCodexSandboxExecServerEnvironment(params: {
     if (nodeLease && "node" in execServer) {
       closeCodexNodeExecServerLease(execServer, nodeLease);
     }
-    await releaseOExecServer(execServer);
+    await releaseAurotroneExecServer(execServer);
     throw error;
   }
   const environment = {
@@ -159,7 +159,7 @@ export async function releaseCodexSandboxExecServerEnvironment(
       codexNodeExecServerLeases.delete(environment);
       closeCodexNodeExecServerLease(server, nodeLease);
     }
-    await releaseOExecServer(server);
+    await releaseAurotroneExecServer(server);
   }
 }
 
@@ -184,18 +184,18 @@ function canExposeLocalExecServerToAppServer(
   );
 }
 
-async function acquireOExecServer(params: {
+async function acquireAurotroneExecServer(params: {
   sandbox: SandboxContext;
   runtime?: PluginRuntime;
   signal?: AbortSignal;
   onExecutionDisconnect?: (error: Error) => void;
-}): Promise<{ server: OLeasedExecServer; nodeLease?: CodexNodeExecServerLease }> {
+}): Promise<{ server: AurotroneLeasedExecServer; nodeLease?: CodexNodeExecServerLease }> {
   const { sandbox, runtime, signal, onExecutionDisconnect } = params;
   const key = readCodexPlacementNodeId(sandbox) ? sandbox.runtimeId : sandbox;
   while (true) {
     let promise = sandboxExecServerRegistry.servers.get(key);
     if (!promise) {
-      const created = startOExecServer(sandbox);
+      const created = startAurotroneExecServer(sandbox);
       sandboxExecServerRegistry.servers.set(key, created);
       void created.catch(() => {
         if (sandboxExecServerRegistry.servers.get(key) === created) {
@@ -211,7 +211,7 @@ async function acquireOExecServer(params: {
         return { server };
       }
       if (!runtime || !signal) {
-        await releaseOExecServer(server);
+        await releaseAurotroneExecServer(server);
         throw new Error("Codex node execution requires an active runtime and attempt.");
       }
       try {
@@ -255,7 +255,7 @@ async function acquireOExecServer(params: {
           });
         return { server, nodeLease };
       } catch (error) {
-        await releaseOExecServer(server);
+        await releaseAurotroneExecServer(server);
         throw error;
       }
     }
@@ -309,7 +309,7 @@ async function listenForSandbox(runtimeId: string, authPath: string, server: Web
   return shared.listener.address();
 }
 
-async function startOExecServer(sandbox: SandboxContext): Promise<OLeasedExecServer> {
+async function startAurotroneExecServer(sandbox: SandboxContext): Promise<AurotroneLeasedExecServer> {
   const backend = sandbox.backend;
   const fsBridge = sandbox.fsBridge;
   const placementNodeId = readCodexPlacementNodeId(sandbox);
@@ -331,7 +331,7 @@ async function startOExecServer(sandbox: SandboxContext): Promise<OLeasedExecSer
     }
     connection = { kind: "sandbox", backend, fsBridge };
   }
-  const authPath = `/o-${randomUUID()}`;
+  const authPath = `/aurotrone-${randomUUID()}`;
   const server = new websocket.WebSocketServer({
     ...(placementNodeId ? { host: "127.0.0.1", port: 0 } : { noServer: true }),
     maxPayload:
@@ -356,7 +356,7 @@ async function startOExecServer(sandbox: SandboxContext): Promise<OLeasedExecSer
   if (!address || typeof address === "string") {
     throw new Error("Aurotrone Codex exec-server did not bind to a TCP port.");
   }
-  const environmentId = `o-sandbox-${randomUUID()}`;
+  const environmentId = `aurotrone-sandbox-${randomUUID()}`;
   const url = `ws://127.0.0.1:${address.port}${authPath}`;
   const common = {
     authPath,
@@ -369,7 +369,7 @@ async function startOExecServer(sandbox: SandboxContext): Promise<OLeasedExecSer
     children: new Set<SandboxChildOwner>(),
     cleanupTasks: new Set<Promise<void>>(),
   };
-  const execServer: OLeasedExecServer =
+  const execServer: AurotroneLeasedExecServer =
     connection.kind === "node"
       ? { ...common, node: { id: connection.id, leases: new Map() } }
       : {
@@ -411,7 +411,7 @@ async function startOExecServer(sandbox: SandboxContext): Promise<OLeasedExecSer
 }
 
 function isExecServerCapabilityPath(
-  execServer: OLeasedExecServer,
+  execServer: AurotroneLeasedExecServer,
   pathname: string,
 ): boolean {
   return (
@@ -420,16 +420,16 @@ function isExecServerCapabilityPath(
   );
 }
 
-async function releaseOExecServer(execServer: OLeasedExecServer): Promise<void> {
+async function releaseAurotroneExecServer(execServer: AurotroneLeasedExecServer): Promise<void> {
   if (execServer.closed) {
     return;
   }
   execServer.refCount = Math.max(0, execServer.refCount - 1);
-  await closeOExecServerIfUnused(execServer);
+  await closeAurotroneExecServerIfUnused(execServer);
 }
 
-async function closeOExecServerIfUnused(
-  execServer: OLeasedExecServer,
+async function closeAurotroneExecServerIfUnused(
+  execServer: AurotroneLeasedExecServer,
 ): Promise<void> {
   if (execServer.refCount > 0 || (!("node" in execServer) && execServer.clients.size > 0)) {
     return;
@@ -495,7 +495,7 @@ function isWorkspaceIdentityString(value: unknown): value is string {
 }
 
 function readClaimableCodexNodeExecServerLease(
-  execServer: ONodeExecServer,
+  execServer: AurotroneNodeExecServer,
   requestUrl: URL,
 ): CodexNodeExecServerLease | undefined {
   const leaseId = requestUrl.searchParams.get("lease");
@@ -504,7 +504,7 @@ function readClaimableCodexNodeExecServerLease(
 }
 
 function handleNodeConnection(
-  execServer: ONodeExecServer,
+  execServer: AurotroneNodeExecServer,
   socket: WebSocket,
   requestUrl: URL,
 ): void {
@@ -522,7 +522,7 @@ function handleNodeConnection(
 }
 
 function closeCodexNodeExecServerLease(
-  execServer: ONodeExecServer,
+  execServer: AurotroneNodeExecServer,
   lease: CodexNodeExecServerLease,
 ): void {
   execServer.node.leases.delete(lease.id);
@@ -534,7 +534,7 @@ function closeCodexNodeExecServerLease(
 }
 
 function handleClosedCodexNodeExecServerLease(
-  execServer: ONodeExecServer,
+  execServer: AurotroneNodeExecServer,
   lease: CodexNodeExecServerLease,
   result: { failed: boolean; error?: unknown },
 ): void {
@@ -558,7 +558,7 @@ function handleClosedCodexNodeExecServerLease(
 }
 
 function handleConnection(
-  execServer: OExecServer,
+  execServer: AurotroneExecServer,
   socket: WebSocket,
   processAuthority?: CodexNativeProcessClient,
 ): void {
@@ -591,7 +591,7 @@ function handleConnection(
 }
 
 function trackExecServerCleanup(
-  execServer: OLeasedExecServer,
+  execServer: AurotroneLeasedExecServer,
   cleanup: Promise<void>,
   failureMessage: string,
 ): void {

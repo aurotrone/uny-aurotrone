@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { defineDiscordVoiceTests } from "./voice-test-harness.test-support.js";
 import { voiceTestMocks } from "./voice-test-mocks.test-support.js";
 
@@ -368,7 +368,7 @@ defineDiscordVoiceTests(
           {
             itemId: "old-item",
             callId: "old-call",
-            name: "o_agent_consult",
+            name: "aurotrone_agent_consult",
             args: { question: "Stale guest tool call." },
           },
           retired.session,
@@ -397,7 +397,7 @@ defineDiscordVoiceTests(
           {
             itemId: "old-item",
             callId: "old-call",
-            name: "o_agent_consult",
+            name: "aurotrone_agent_consult",
             args: { question: "Original question." },
           },
           original.session,

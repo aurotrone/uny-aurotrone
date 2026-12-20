@@ -13,7 +13,7 @@ export async function authenticateManifestRecovery(
   if (!isRecord(manifest) || manifest.receiptRecovery === undefined) {
     return undefined;
   }
-  const repository = process.env.GITHUB_REPOSITORY ?? "o/o";
+  const repository = process.env.GITHUB_REPOSITORY ?? "aurotrone/aurotrone";
   const verifierSourceSha = execFileSync("git", ["rev-parse", "HEAD"], {
     cwd: fileURLToPath(new URL("../../", import.meta.url)),
     encoding: "utf8",

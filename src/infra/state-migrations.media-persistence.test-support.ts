@@ -22,20 +22,20 @@ import {
   scanSessionTranscriptTree,
   selectSessionTranscriptTreePathNodes,
 } from "../config/sessions/transcript-tree.js";
-import { registerOAgentDatabase } from "../state/o-agent-db-registry.js";
-import type { DB } from "../state/o-agent-db.generated.js";
+import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
 import {
-  closeOAgentDatabasesForTest,
+  closeAurotroneAgentDatabasesForTest,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
-import { removeCanonicalValidationFromHistoricalAgentFixture } from "../state/o-agent-db.test-support.js";
-import { seedOAgentSchemaV21 } from "../state/o-agent-schema-v21.test-support.js";
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
+import { removeCanonicalValidationFromHistoricalAgentFixture } from "../state/aurotrone-agent-db.test-support.js";
+import { seedAurotroneAgentSchemaV21 } from "../state/aurotrone-agent-schema-v21.test-support.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
 import { openNodeSqliteDatabase, requireNodeSqlite } from "./node-sqlite.js";
 import { admitSqliteSchema } from "./sqlite-schema-facts.js";
@@ -61,20 +61,20 @@ export function createLegacyDatabaseFixture(params: {
   path?: string;
   schemaVersion?: number;
 }): string {
-  openOStateDatabase({ env: params.env });
+  openAurotroneStateDatabase({ env: params.env });
   const agentId = params.agentId ?? "main";
   const schemaVersion = params.schemaVersion ?? PREVIOUS_VERSION;
   const legacy = schemaVersion < AUROTRONE_AGENT_SCHEMA_VERSION;
   const options = { agentId, env: params.env, path: params.path };
   const databasePath = legacy
-    ? resolveOAgentSqlitePath(options)
-    : openOAgentDatabase(options).path;
-  closeOAgentDatabasesForTest();
+    ? resolveAurotroneAgentSqlitePath(options)
+    : openAurotroneAgentDatabase(options).path;
+  closeAurotroneAgentDatabasesForTest();
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   {
     using database = openNodeSqliteDatabase(databasePath);
     if (legacy) {
-      seedOAgentSchemaV21(database, agentId);
+      seedAurotroneAgentSchemaV21(database, agentId);
     }
     database.exec("PRAGMA foreign_keys = ON;");
     if (schemaVersion < 21) {
@@ -143,7 +143,7 @@ export function createLegacyDatabaseFixture(params: {
       }
     }
   }
-  registerOAgentDatabase({
+  registerAurotroneAgentDatabase({
     agentId,
     env: params.env,
     path: databasePath,
@@ -263,7 +263,7 @@ export function writeArchive(filePath: string, events: FixtureEvent[], compresse
 }
 
 export function cleanupMediaPersistenceFixtures(tempDirs: string[]): void {
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   cleanupTempDirs(tempDirs);
 }

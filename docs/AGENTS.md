@@ -2,13 +2,13 @@
 
 ## Source Ownership
 
-- Author `/aurohub/**` and standalone CLI/publishing docs in [AuroHub](https://github.com/o/aurohub/tree/main/docs). `scripts/docs-sync-publish.mjs` replaces that tree. Keep Aurotrone installation, updates, verification, removal and release trust in `docs/cli/skills.md` and `docs/cli/plugins.md`.
+- Author `/aurohub/**` and standalone CLI/publishing docs in [AuroHub](https://github.com/aurotrone/aurohub/tree/main/docs). `scripts/docs-sync-publish.mjs` replaces that tree. Keep Aurotrone installation, updates, verification, removal and release trust in `docs/cli/skills.md` and `docs/cli/plugins.md`.
 - `pnpm docs:check-links` accepts only declared AuroHub routes, not fragment proof. For fragments run `pnpm docs:check-links:anchors` with `AUROTRONE_DOCS_SYNC_AUROHUB_REPO` pointing to source.
-- Release-doc/changelog edits: follow the `o-changelog-update` skill.
+- Release-doc/changelog edits: follow the `aurotrone-changelog-update` skill.
 
 ## Local Preview
 
-- Clone `o/docs` beside the checkout as `../o-docs` and run `npm ci` there. Override with `--site-repo <path>` or `AUROTRONE_DOCS_SITE_REPO`. That repo owns rendering and publication. This repo owns content, navigation, redirects and parser.
+- Clone `aurotrone/docs` beside the checkout as `../aurotrone-docs` and run `npm ci` there. Override with `--site-repo <path>` or `AUROTRONE_DOCS_SITE_REPO`. That repo owns rendering and publication. This repo owns content, navigation, redirects and parser.
 - After edits run `pnpm docs:dev -- --page <route>` for local English preview. Repeat `--page` as needed. Only `.cache/docs-preview/` changes. Options: `pnpm docs:dev --help`.
 
 ## Published Link Rules
@@ -41,8 +41,8 @@ Keep durable operator docs private. Use ignored `docs/internal/` for scratch cop
 
 ## Maturity Scorecard Editing
 
-Use `assistant-score`. Edit `taxonomy.yaml` and `qa/maturity-scores.yaml`, never generated pages. Run `pnpm maturity:render` then `pnpm maturity:check`. Keep `qa-evidence.json.scorecard` in Actions unless maintainers request a sanitized projection. Human overrides need a source-state PR with reasons and publishable evidence.
+Use `auro-score`. Edit `taxonomy.yaml` and `qa/maturity-scores.yaml`, never generated pages. Run `pnpm maturity:render` then `pnpm maturity:check`. Keep `qa-evidence.json.scorecard` in Actions unless maintainers request a sanitized projection. Human overrides need a source-state PR with reasons and publishable evidence.
 
 ## Docs i18n
 
-Update English here before sync or `scripts/docs-i18n`. Follow `docs/.i18n/README.md` and translation prompts for language, formatting and literals. Only `o/docs` owns generated `docs/<locale>/**` and `docs/.i18n/*.tm.jsonl`.
+Update English here before sync or `scripts/docs-i18n`. Follow `docs/.i18n/README.md` and translation prompts for language, formatting and literals. Only `aurotrone/docs` owns generated `docs/<locale>/**` and `docs/.i18n/*.tm.jsonl`.

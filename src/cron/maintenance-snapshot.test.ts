@@ -13,14 +13,14 @@ import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js"
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { completeAgentDeletionJournalInDatabase } from "../state/agent-deletion-journal.js";
-import { unregisterOAgentDatabase } from "../state/o-agent-db-registry.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { unregisterAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { startCronMaintenance, stopCronMaintenance } from "./maintenance.js";
 import { saveCronStore } from "./store.js";
 import * as historyChanges from "./store/run-history-changes.js";
@@ -40,7 +40,7 @@ it.each([
   "after healthy target",
   "stop before retry",
 ])("handles snapshot invalidation: %s through the real maintenance scheduler", async (change) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     resetGatewayWorkAdmission();
     setRuntimeConfigSnapshot({ agents: { defaults: { promptCacheKeepWarm: false } } });
     vi.spyOn(hostMemory, "isMemoryPressureHigh").mockReturnValue(false);
@@ -124,7 +124,7 @@ it.each([
         await clock.advanceBy(1_000);
       }
       if (change === "registration removal") {
-        unregisterOAgentDatabase({
+        unregisterAurotroneAgentDatabase({
           agentId: "retired",
           path: retiredPath,
           env: state.env,
@@ -139,7 +139,7 @@ it.each([
           deleteFiles: false,
         });
         if (change === "completed deletion") {
-          runOStateWriteTransaction((database) =>
+          runAurotroneStateWriteTransaction((database) =>
             completeAgentDeletionJournalInDatabase(database, "retired", "delete-retired"),
           );
         }

@@ -2,10 +2,10 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it } from "vitest";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 import { corruptSqliteIndexKey } from "./sqlite-index-corruption.test-support.js";
 import { createCallerModeExecutionFixture } from "./state-migrations.caller-mode.test-helpers.js";
@@ -17,16 +17,16 @@ import {
 const directories = createTrackedTempDirs();
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await directories.cleanup();
 });
 
 it("repairs an index/table mismatch when Doctor requests full migration integrity", async () => {
   const fixture = createCallerModeExecutionFixture(await directories.make("doctor-integrity-"));
   fixture.env.AUROTRONE_DISABLE_BUNDLED_PLUGINS = "1";
-  openOStateDatabase({ env: fixture.env });
-  await closeOStateDatabaseAsync();
-  const pathname = resolveOStateSqlitePath(fixture.env);
+  openAurotroneStateDatabase({ env: fixture.env });
+  await closeAurotroneStateDatabaseAsync();
+  const pathname = resolveAurotroneStateSqlitePath(fixture.env);
   {
     using database = new DatabaseSync(pathname);
     database.exec(`
@@ -57,7 +57,7 @@ it("repairs an index/table mismatch when Doctor requests full migration integrit
     integrityCheck: "full",
     legacySessionSurfaces: EMPTY_LEGACY_SESSION_SURFACES,
   });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 
   expect(result.stepReceipts.find((receipt) => receipt.id === "state-schema")).toMatchObject({
     outcome: "completed",

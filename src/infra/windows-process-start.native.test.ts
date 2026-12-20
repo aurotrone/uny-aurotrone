@@ -79,7 +79,7 @@ it.runIf(process.platform === "win32")(
       await import("./gateway-lock.js");
     const child = spawnSync(process.execPath, ["-e", ""], { timeout: 5000, windowsHide: true });
     expect(child.status).toBe(0);
-    const lockDir = temp.make("o-denied-pid-");
+    const lockDir = temp.make("aurotrone-denied-pid-");
     const env = {
       AUROTRONE_STATE_DIR: lockDir,
       AUROTRONE_CONFIG_PATH: path.join(lockDir, "aurotrone.json"),

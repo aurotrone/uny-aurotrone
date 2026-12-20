@@ -1,12 +1,12 @@
-import type { ProviderPlugin } from "o/plugin-sdk/plugin-entry";
+import type { ProviderPlugin } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createProviderOperationDeadline,
   createProviderOperationTimeoutResolver,
   readProviderBinaryResponse,
-} from "o/plugin-sdk/provider-http";
-import { createConverseStreamFn } from "o/plugin-sdk/provider-stream-family";
-import { fetchWithSsrFGuard, mergeSsrFPolicies } from "o/plugin-sdk/ssrf-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import { createConverseStreamFn } from "aurotrone/plugin-sdk/provider-stream-family";
+import { fetchWithSsrFGuard, mergeSsrFPolicies } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   fetchAuroRouterCapabilityOffers,
   resolveAuroRouterCapabilityHttpContext,

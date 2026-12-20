@@ -1,22 +1,22 @@
 import Foundation
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 struct WatchCommandsTests {
     @Test func `app snapshot dual writes semantic and legacy status fields`() throws {
-        let message = OWatchAppSnapshotMessage(
-            gatewayStatus: OWatchAppStatus(code: .gatewayConnected),
+        let message = AurotroneWatchAppSnapshotMessage(
+            gatewayStatus: AurotroneWatchAppStatus(code: .gatewayConnected),
             gatewayStatusText: "Connected",
             gatewayConnected: true,
             agentName: "Main",
             sessionKey: "main",
-            talkStatus: OWatchAppStatus(code: .talkOff),
+            talkStatus: AurotroneWatchAppStatus(code: .talkOff),
             talkStatusText: "Off",
             talkEnabled: false,
             talkListening: false,
             talkSpeaking: false,
             pendingApprovalCount: 0,
-            chatStatus: OWatchAppStatus(code: .chatNoMessages),
+            chatStatus: AurotroneWatchAppStatus(code: .chatNoMessages),
             chatStatusText: "No chat messages yet")
 
         let encoded = try JSONEncoder().encode(message)
@@ -32,7 +32,7 @@ struct WatchCommandsTests {
     }
 
     @Test func `shipped snapshot initializer remains available`() {
-        let message = OWatchAppSnapshotMessage(
+        let message = AurotroneWatchAppSnapshotMessage(
             gatewayStatusText: "Connected",
             gatewayConnected: true,
             agentName: "Main",
@@ -48,19 +48,19 @@ struct WatchCommandsTests {
     }
 
     @Test func `semantic chat status always writes the shipped text field`() throws {
-        let message = OWatchAppSnapshotMessage(
-            gatewayStatus: OWatchAppStatus(code: .gatewayConnected),
+        let message = AurotroneWatchAppSnapshotMessage(
+            gatewayStatus: AurotroneWatchAppStatus(code: .gatewayConnected),
             gatewayStatusText: "Connected",
             gatewayConnected: true,
             agentName: "Main",
             sessionKey: "main",
-            talkStatus: OWatchAppStatus(code: .talkOff),
+            talkStatus: AurotroneWatchAppStatus(code: .talkOff),
             talkStatusText: "Off",
             talkEnabled: false,
             talkListening: false,
             talkSpeaking: false,
             pendingApprovalCount: 0,
-            chatStatus: OWatchAppStatus(code: .chatUnavailable))
+            chatStatus: AurotroneWatchAppStatus(code: .chatUnavailable))
 
         let encoded = try JSONEncoder().encode(message)
         let object = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
@@ -90,22 +90,22 @@ struct WatchCommandsTests {
         """
 
         let message = try JSONDecoder().decode(
-            OWatchAppSnapshotMessage.self,
+            AurotroneWatchAppSnapshotMessage.self,
             from: Data(json.utf8))
 
-        #expect(message.gatewayStatus == OWatchAppStatus(
+        #expect(message.gatewayStatus == AurotroneWatchAppStatus(
             code: .legacy,
             verbatim: "Future gateway state"))
-        #expect(message.talkStatus == OWatchAppStatus(
+        #expect(message.talkStatus == AurotroneWatchAppStatus(
             code: .legacy,
             verbatim: "Future Talk state"))
-        #expect(message.chatStatus == OWatchAppStatus(
+        #expect(message.chatStatus == AurotroneWatchAppStatus(
             code: .legacy,
             verbatim: "Future chat state"))
     }
 
     @Test func `approval resolution dual writes semantic and legacy outcomes`() throws {
-        let message = OWatchExecApprovalResolvedMessage(
+        let message = AurotroneWatchExecApprovalResolvedMessage(
             approvalId: "approval-a",
             outcome: .allowedAlways,
             source: "another-reviewer",

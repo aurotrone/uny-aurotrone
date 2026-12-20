@@ -1,6 +1,6 @@
 import { createSignal, onSettled } from "solid-js";
-import type { RecoveryKitDetails } from "../../lib/o-id/kit-export.ts";
-import { mountOnePasswordKit } from "../../lib/o-id/onepassword-save.ts";
+import type { RecoveryKitDetails } from "../../lib/aurotrone-id/kit-export.ts";
+import { mountOnePasswordKit } from "../../lib/aurotrone-id/onepassword-save.ts";
 import { t } from "../../lib/reactive/i18n.ts";
 import { auroNameFromHostname } from "./auro-name.ts";
 
@@ -16,11 +16,11 @@ export function OnePasswordKitSave(props: {
     return mountOnePasswordKit(
       host,
       {
-        title: t("oId.kitAccountFallback", { name }),
-        username: props.accountEmail || t("oId.kitAccountFallback", { name }),
+        title: t("aurotroneId.kitAccountFallback", { name }),
+        username: props.accountEmail || t("aurotroneId.kitAccountFallback", { name }),
         code: props.details.kit.text,
         url,
-        notes: t("oId.kitOnePasswordNotes", {
+        notes: t("aurotroneId.kitOnePasswordNotes", {
           url,
           id: props.details.kit.rootFingerprint,
         }),
@@ -31,7 +31,7 @@ export function OnePasswordKitSave(props: {
   return (
     <div class="secret-reveal__body" hidden={!enabled()}>
       <div ref={(element) => (host = element)} />
-      <p class="secret-reveal__note">{t("oId.kitOtherPasswordManagers")}</p>
+      <p class="secret-reveal__note">{t("aurotroneId.kitOtherPasswordManagers")}</p>
     </div>
   );
 }

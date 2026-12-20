@@ -3,7 +3,7 @@ import {
   normalizeMediaExecutionProviderId,
   normalizeMediaProviderId,
 } from "../../../packages/media-understanding-common/src/provider-id.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { MEDIA_CAPABILITY_DEFAULTS } from "../../media-understanding/defaults.constants.js";
 import { matchesImageEntryCapability } from "../../media-understanding/entry-capabilities.js";
 import {
@@ -37,7 +37,7 @@ import { resolveConfiguredImageModelRefs, type ImageModelConfig } from "./image-
 import { applyAgentDefaultModelConfig } from "./model-config.helpers.js";
 
 export function resolveImageModelConfigForOverride(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   modelOverride?: string;
 }): ImageModelConfig | null {
   const model = params.modelOverride?.trim();
@@ -52,7 +52,7 @@ export function resolveImageModelConfigForOverride(params: {
 
 export async function prepareImageCompressionPolicy(params: {
   abortSignal?: AbortSignal;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   imageModelConfig?: ImageModelConfig | null;
   modelOverride?: string;
   imageCount: number;
@@ -94,7 +94,7 @@ export async function prepareImageCompressionPolicy(params: {
 }
 
 export async function runImagePrompt(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentId?: string;
   agentDir: string;
   authStore?: AuthProfileStore;
@@ -113,7 +113,7 @@ export async function runImagePrompt(params: {
     "imageModel",
     params.imageModelConfig,
   );
-  const providerCfg: OConfig = effectiveCfg ?? {};
+  const providerCfg: AurotroneConfig = effectiveCfg ?? {};
   const preparedProviders =
     params.preparedModelRuntime?.mediaCapabilityProviders?.mediaUnderstandingProviders;
 

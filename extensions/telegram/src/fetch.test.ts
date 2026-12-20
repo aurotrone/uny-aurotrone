@@ -1,8 +1,8 @@
 import type { LookupAddress, LookupOneOptions } from "node:dns";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { MAX_DATE_TIMESTAMP_MS } from "o/plugin-sdk/number-runtime";
-import * as proxyCapture from "o/plugin-sdk/proxy-capture";
-import { awaitGateBeforeSettlement, withinTest } from "o/plugin-sdk/test-fixtures";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { MAX_DATE_TIMESTAMP_MS } from "aurotrone/plugin-sdk/number-runtime";
+import * as proxyCapture from "aurotrone/plugin-sdk/proxy-capture";
+import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveTelegramFetch, resolveTelegramTransport } from "./fetch.js";
 import { isSafeToRetrySendError, TelegramRequestNotStartedError } from "./network-errors.js";
@@ -77,8 +77,8 @@ vi.mock("undici/index.js", async () => {
   };
 });
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-env")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
   createSubsystemLogger: () => ({
     info: loggerInfo,
     debug: vi.fn(),
@@ -416,7 +416,7 @@ describe("resolveTelegramFetch", () => {
   });
 
   it("does not blind-retry when sticky IPv4 fallback is disallowed for explicit proxy paths", async () => {
-    const { makeProxyFetch } = await import("o/plugin-sdk/fetch-runtime");
+    const { makeProxyFetch } = await import("aurotrone/plugin-sdk/fetch-runtime");
     const proxyFetch = makeProxyFetch("http://127.0.0.1:7890");
     ProxyAgentCtor.mockClear();
     primeStickyFallbackRetry("EHOSTUNREACH", 1);
@@ -451,7 +451,7 @@ describe("resolveTelegramFetch", () => {
   );
 
   it("fails closed when explicit proxy dispatcher initialization fails", async () => {
-    const { makeProxyFetch } = await import("o/plugin-sdk/fetch-runtime");
+    const { makeProxyFetch } = await import("aurotrone/plugin-sdk/fetch-runtime");
     const proxyFetch = makeProxyFetch("http://127.0.0.1:7890");
     ProxyAgentCtor.mockClear();
     ProxyAgentCtor.mockImplementationOnce(function ThrowingProxyAgent() {

@@ -96,7 +96,7 @@ async function createEngineFixture(
     },
   };
   if (options.native) {
-    Object.defineProperty(provider, Symbol.for("o.internal.realtime-voice-provider.v1"), {
+    Object.defineProperty(provider, Symbol.for("aurotrone.internal.realtime-voice-provider.v1"), {
       value: {
         isBrowserSessionConfigured: () => true,
         resolveGatewayRelayCapabilities: () => ({
@@ -360,7 +360,7 @@ describe("meeting realtime engine output ownership", () => {
     fixture.callbacks.onToolCall?.({
       itemId: "item-old",
       callId: "call-old",
-      name: "o_agent_consult",
+      name: "aurotrone_agent_consult",
       args: { question: "old work" },
     });
 
@@ -757,7 +757,7 @@ describe("meeting native continuous voice", () => {
         fixture.callbacks.onToolCall?.({
           callId: "late-call",
           itemId: "late-item",
-          name: "o_agent_consult",
+          name: "aurotrone_agent_consult",
           args: { question: "Do not start this late task" },
         });
         expect(fixture.handleToolCall).not.toHaveBeenCalled();

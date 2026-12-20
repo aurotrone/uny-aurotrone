@@ -13,13 +13,13 @@ import {
   splitSqlList,
 } from "../infra/sqlite-schema-sql.js";
 import { runWithDoctorMigrationBackup } from "../infra/update-doctor-migration-attribution.js";
-import { createODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
-import type { OStateDatabaseOptions } from "./o-state-db-contract.js";
-import { FIRST_USE_STATE_TABLES } from "./o-state-db-contract.js";
-import { OStateDatabaseSchemaMigrationRequiredError } from "./o-state-db-schema-migration-required.js";
-import { TEMPLATE_STATE_TABLE_RENAMES } from "./o-state-db-schema-v36-template-names.js";
-import { repairOStateDatabaseSchema } from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+import { createAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db-contract.js";
+import { FIRST_USE_STATE_TABLES } from "./aurotrone-state-db-contract.js";
+import { AurotroneStateDatabaseSchemaMigrationRequiredError } from "./aurotrone-state-db-schema-migration-required.js";
+import { TEMPLATE_STATE_TABLE_RENAMES } from "./aurotrone-state-db-schema-v36-template-names.js";
+import { repairAurotroneStateDatabaseSchema } from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 import { createSqliteSchemaShapeFromSql } from "./sqlite-schema-shape.test-support.js";
 
 export function restorePreTemplateStateIdentifiersForTest(database: EngineConnection): void {
@@ -132,12 +132,12 @@ export function addPreCutoverClientCredentialTablesForTest(database: EngineConne
 }
 
 export async function withStateMigrationBackupForTest<T>(
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
   operation: () => T,
 ): Promise<Awaited<T>> {
-  const pathname = options.path ?? resolveOStateSqlitePath(options.env);
+  const pathname = options.path ?? resolveAurotroneStateSqlitePath(options.env);
   const lease = acquireGatewayStateOwner({ databasePath: pathname });
-  const resources = createODatabaseMaintenanceScope({
+  const resources = createAurotroneDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent: lease.assertCurrent,
     assertDatabaseAccess: lease.assertDatabaseAccess,
@@ -156,7 +156,7 @@ export function createInitialStateSchemaShape(
   deletionJournal: "present" | "unavailable" = "present",
 ) {
   const shape = createSqliteSchemaShapeFromSql(
-    new URL("./o-state-schema.sql", import.meta.url),
+    new URL("./aurotrone-state-schema.sql", import.meta.url),
   );
   for (const tableName of FIRST_USE_STATE_TABLES) {
     delete shape[tableName];
@@ -168,13 +168,13 @@ export function createInitialStateSchemaShape(
 }
 
 export async function expectStateSchemaRepair(
-  options: NonNullable<Parameters<typeof repairOStateDatabaseSchema>[0]>,
+  options: NonNullable<Parameters<typeof repairAurotroneStateDatabaseSchema>[0]>,
   changes: unknown[],
   warnings: unknown[] = [],
 ) {
   expect(
     await withStateMigrationBackupForTest(options, () =>
-      repairOStateDatabaseSchema(options),
+      repairAurotroneStateDatabaseSchema(options),
     ),
   ).toEqual({ changes, warnings });
 }
@@ -186,11 +186,11 @@ export function captureStateDatabaseFailure(run: () => unknown) {
 export function expectStateSchemaMigrationRequired(
   run: () => unknown,
   expected: {
-    kind: OStateDatabaseSchemaMigrationRequiredError["kind"];
+    kind: AurotroneStateDatabaseSchemaMigrationRequiredError["kind"];
     pathname: string;
   },
 ): void {
   const caught = captureStateDatabaseFailure(run);
-  expect(caught).toBeInstanceOf(OStateDatabaseSchemaMigrationRequiredError);
+  expect(caught).toBeInstanceOf(AurotroneStateDatabaseSchemaMigrationRequiredError);
   expect(caught).toMatchObject(expected);
 }

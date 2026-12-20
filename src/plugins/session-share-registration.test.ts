@@ -2,7 +2,7 @@ import "../test-utils/prepare-compiled-subprocesses.js";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { resolveNodeCommandAllowlist } from "../gateway/node-command-policy.js";
@@ -11,8 +11,8 @@ import { createNodeInvokeTestHarness } from "../gateway/server-methods/nodes.inv
 import { captureNodePairingGeneration } from "../infra/device-pairing-node-state.js";
 import { approveNodePairing, requestNodePairing } from "../infra/device-pairing-node.js";
 import { seedNodeDevice } from "../infra/device-pairing-node.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { loadOPlugins } from "./loader.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { loadAurotronePlugins } from "./loader.js";
 import { tryNativeRequireModule } from "./native-module-require.js";
 import { getActivePluginGatewayNodePolicyRegistry } from "./runtime-state.js";
 import { preparePluginLoaderAliases } from "./sdk-alias.js";
@@ -21,15 +21,15 @@ afterEach(async () => {
   const runtime = await vi.importActual<typeof import("./runtime.js")>("./runtime.js");
   runtime.resetPluginRuntimeStateForTest();
 });
-const config: OConfig = {
+const config: AurotroneConfig = {
   plugins: {
     allow: ["session-share"],
     entries: { "session-share": { enabled: true, config: { share: { groups: ["Team"] } } } },
   },
 };
-const legacy = ["o.sessions.list.v1", "o.sessions.read.v1"];
+const legacy = ["aurotrone.sessions.list.v1", "aurotrone.sessions.read.v1"];
 async function register() {
-  const registry = loadOPlugins({
+  const registry = loadAurotronePlugins({
     cache: false,
     activate: false,
     config,
@@ -45,7 +45,7 @@ async function register() {
 it("loads through the registrar with only the legacy pair default-allowed", async () => {
   const registry = await register();
   expect(registry.nodeInvokePolicies.map(({ policy }) => policy.commands)).toEqual([
-    ["o.sessions.catalog.list.v1", "o.sessions.catalog.read.v1"],
+    ["aurotrone.sessions.catalog.list.v1", "aurotrone.sessions.catalog.read.v1"],
     legacy,
   ]);
   expect(
@@ -75,7 +75,7 @@ it("loads through the registrar with only the legacy pair default-allowed", asyn
   }
 });
 it("invokes the real source list and read through the receiver's default policy", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     await state.writeConfig(config);
     setRuntimeConfigSnapshot(config);
     const native = tryNativeRequireModule(path.resolve("src/config/io.ts"), {
@@ -157,7 +157,7 @@ it("invokes the real source list and read through the receiver's default policy"
     }
     const denied = await invoke({
       nodeRegistry: { get: () => source, invoke: transport },
-      requestParams: { nodeId, command: "o.sessions.catalog.list.v1", params: {} },
+      requestParams: { nodeId, command: "aurotrone.sessions.catalog.list.v1", params: {} },
     });
     expect(denied).toHaveBeenCalledWith(
       false,

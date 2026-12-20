@@ -1,7 +1,7 @@
 import type { McpAppIdentity } from "../../../src/shared/mcp-app-extensions.js";
 import type { ApplicationContext } from "../app/context.ts";
 import type { SolidBridgeElement } from "../lib/solid-bridge.ts";
-import type { OAppBridge } from "./mcp-app-bridge.ts";
+import type { AurotroneAppBridge } from "./mcp-app-bridge.ts";
 import type { McpAppContextState, McpAppHostSandboxCsp } from "./mcp-app-security.ts";
 
 export type McpAppViewPayload = {
@@ -13,7 +13,7 @@ export type McpAppViewPayload = {
   html: string;
   csp?: McpAppHostSandboxCsp;
   toolInput: unknown;
-  toolResult: Parameters<OAppBridge["sendToolResult"]>[0];
+  toolResult: Parameters<AurotroneAppBridge["sendToolResult"]>[0];
   messageSupported?: boolean;
   updateModelContextSupported?: boolean;
   richModelContextSupported?: boolean;
@@ -28,7 +28,7 @@ export type McpAppViewPayload = {
 };
 
 export type McpAppResources = {
-  bridge: OAppBridge | null;
+  bridge: AurotroneAppBridge | null;
   requestAbort: AbortController;
   cleanups: Set<() => void>;
   frameHeight: number;

@@ -25,9 +25,9 @@ import type {
   SharedGitHubPublicationPublishingFacts,
   SharedGitHubPublicationWorkspaceSnapshot,
 } from "../state/github-publication-worker.types.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB as StateDatabase } from "../state/o-state-db.generated.js";
-import type { OStateDatabase } from "../state/o-state-db.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as StateDatabase } from "../state/aurotrone-state-db.generated.js";
+import type { AurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { deferSharedGitHubPublicationChanged } from "./github-publication-events.js";
 import {
   checkSharedWorktreeReceipt,
@@ -86,7 +86,7 @@ export function readKnownGitHubPublicationPullRequestUrlsInDatabase(
 }
 
 export function listGitHubPublicationsForClaimInDatabase(
-  db: OStateDatabase["db"],
+  db: AurotroneStateDatabase["db"],
   claim: Pick<WorkerSessionTurnClaim, "sessionId" | "claimId" | "runId">,
   options: { pendingOnly?: boolean } = {},
 ): GitHubPublicationRow[] {
@@ -107,7 +107,7 @@ export function listGitHubPublicationsForClaimInDatabase(
 }
 
 export function listSharedGitHubPublicationsInDatabase(
-  db: OStateDatabase["db"],
+  db: AurotroneStateDatabase["db"],
   filter: SharedGitHubPublicationFilter,
 ): GitHubPublicationRow[] {
   if (!tableExists(db, "github_publication_requests")) {
@@ -140,7 +140,7 @@ export function listSharedGitHubPublicationsInDatabase(
 }
 
 export function markSharedGitHubPublicationReportedInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   requestId: string,
 ): GitHubPublicationRow | undefined {
   if (!tableExists(database.db, "github_publication_requests")) {
@@ -210,7 +210,7 @@ export function assertSharedGitHubPublicationClaimInDatabase(
 }
 
 export function claimGitHubPublicationExecutionInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   requestId: string,
   gatewayInstanceId: string,
 ): GitHubPublicationRow {
@@ -330,7 +330,7 @@ export function insertGitHubPublicationRequest(
 type SharedPublicationTransition = "bind-workspace" | "begin" | "complete";
 
 function writeGitHubPublicationExecutionInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   instanceId: string,
   row: GitHubPublicationRow,
   values: Partial<GitHubPublicationRow> | undefined,
@@ -364,7 +364,7 @@ function writeGitHubPublicationExecutionInDatabase(
 }
 
 export function createGitHubPublicationExecutionStoreInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   instanceId: string,
 ) {
   return createSharedExecutionTransitions((row, values, transition) =>
@@ -475,7 +475,7 @@ const sharedGitHubPublicationAuthorityColumns = [
 >)[];
 
 export function deferGitHubPublicationRequestsInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   requestIds: readonly string[],
 ): void {
   if (requestIds.length === 0) {

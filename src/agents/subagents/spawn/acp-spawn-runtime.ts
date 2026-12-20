@@ -9,7 +9,7 @@ import { getAcpSessionManager } from "../../../acp/control-plane/manager.js";
 import type { AcpInitializeSessionInput } from "../../../acp/control-plane/manager.types.js";
 import { formatThinkingLevels } from "../../../auto-reply/thinking.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { isMissingPathError } from "../../../infra/errors.js";
 import {
   getSessionBindingService,
@@ -66,7 +66,7 @@ type AcpSpawnRuntimeOptions = {
 };
 
 export function resolveAcpSpawnRuntimeOptions(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   targetAgentId: string;
   configAgentId?: string;
   model?: string;
@@ -142,7 +142,7 @@ export function resolveAcpSpawnRuntimeOptions(params: {
 
 export async function initializeAcpSpawnRuntime(params: {
   assertActive?: () => void;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   ownerAgentId: string;
   runtimeAgentId: string;
@@ -180,7 +180,7 @@ export async function initializeAcpSpawnRuntime(params: {
 
 export async function bindPreparedAcpThread(params: {
   assertActive?: () => void;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   targetAgentId: string;
   label?: string;

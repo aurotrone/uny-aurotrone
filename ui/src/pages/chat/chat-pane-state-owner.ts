@@ -163,7 +163,7 @@ export abstract class ChatPaneStateOwner {
       this.chatState = this.mountChatState();
     }
     this.paneLifecycleRoot =
-      this.element.closest("o-app-shell") ?? this.element.parentElement;
+      this.element.closest("aurotrone-app-shell") ?? this.element.parentElement;
     this.chatState.addCleanup(listen(document, "visibilitychange", this.handleVisibilityChange));
     this.isConnected = true;
     this.transcript.start();

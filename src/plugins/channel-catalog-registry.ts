@@ -5,7 +5,7 @@ import {
   getCurrentPluginMetadataSnapshotState,
   getGatewayPluginMetadataSnapshot,
 } from "./current-plugin-metadata-state.js";
-import { discoverOPlugins, type PluginDiscoveryResult } from "./discovery.js";
+import { discoverAurotronePlugins, type PluginDiscoveryResult } from "./discovery.js";
 import { loadInstalledPluginIndexInstallRecordsSync } from "./installed-plugin-index-record-reader.js";
 import { resolveInstalledPluginIndexStorePath } from "./installed-plugin-index-store-path.js";
 import { resolvePluginTrust } from "./installed-plugin-record-match.js";
@@ -42,7 +42,7 @@ export function listChannelCatalogEntries(
   const installRecords =
     params.installRecords ?? (discovery ? undefined : resolveInstallRecords(params));
   if (!discovery) {
-    discovery = discoverOPlugins({
+    discovery = discoverAurotronePlugins({
       workspaceDir: params.workspaceDir,
       env: params.env,
       extraPaths: params.extraPaths,

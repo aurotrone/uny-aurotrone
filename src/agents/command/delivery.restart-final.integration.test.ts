@@ -29,13 +29,13 @@ import {
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
 } from "../../plugins/runtime.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import {
   unlinkUserChannelIdentity,
   publishUserChannelPolicyInDatabase,
@@ -45,9 +45,9 @@ import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { drainSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import { createAgentRunRestartAbortError } from "../run-termination.js";
@@ -61,9 +61,9 @@ import {
 
 const COMMAND_OWNER_OUTBOUND_DELIVERY_QUEUE_NAME = "outbound-command-owner-v1";
 const privatePaths = vi.hoisted(() => ({ root: undefined as string | undefined }));
-vi.mock("../../infra/tmp-o-dir.js", () => ({
-  DEFAULT_POSIX_TMP_ROOT: "/tmp/o",
-  resolvePreferredOTmpDir: () => {
+vi.mock("../../infra/tmp-aurotrone-dir.js", () => ({
+  DEFAULT_POSIX_TMP_ROOT: "/tmp/aurotrone",
+  resolvePreferredAurotroneTmpDir: () => {
     if (!privatePaths.root) {
       throw new Error("Private restart-final handoff root is not installed");
     }
@@ -71,10 +71,10 @@ vi.mock("../../infra/tmp-o-dir.js", () => ({
   },
 }));
 
-let suiteState: OTestState;
+let suiteState: AurotroneTestState;
 let ingress: Awaited<ReturnType<typeof createAdminIngressFixture>> | undefined;
 beforeAll(async () => {
-  suiteState = await createOTestState({ scenario: "minimal" });
+  suiteState = await createAurotroneTestState({ scenario: "minimal" });
 });
 afterAll(async () => {
   await suiteState.cleanup();
@@ -82,7 +82,7 @@ afterAll(async () => {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 beforeEach(async () => {
-  const root = fs.realpathSync(tempDirs.make("o-restart-final-"));
+  const root = fs.realpathSync(tempDirs.make("aurotrone-restart-final-"));
   privatePaths.root = root;
   const databasePath = resolveManagedUpdateLeaseDatabasePath();
   expect(databasePath).toBe(path.join(root, "managed-update-handoffs.sqlite"));
@@ -190,10 +190,10 @@ it.each(
     expect(owner.isCurrent()).toBe(true);
     expect(process.env.AUROTRONE_STATE_DIR).toBe(state.stateDir);
     const databasePaths: [string, string][] = [
-      [resolveOStateSqlitePath(), state.statePath("state", "o.sqlite")],
+      [resolveAurotroneStateSqlitePath(), state.statePath("state", "aurotrone.sqlite")],
       [
-        resolveOAgentSqlitePath({ agentId: "main" }),
-        path.join(state.agentDir(), "o-agent.sqlite"),
+        resolveAurotroneAgentSqlitePath({ agentId: "main" }),
+        path.join(state.agentDir(), "aurotrone-agent.sqlite"),
       ],
     ];
     for (const [databasePath, expectedPath] of databasePaths) {
@@ -356,7 +356,7 @@ it.each(
         roles.definitions.admin!.scopes = ["operator.read"];
         await activatePolicy({ roles });
       } else if (boundary === "restart-configured-older-writer") {
-        runOStateWriteTransaction(({ db }) =>
+        runAurotroneStateWriteTransaction(({ db }) =>
           publishUserChannelPolicyInDatabase(
             db,
             resolveUserChannelAuthorizationPolicy(cfg.gateway),
@@ -375,7 +375,7 @@ it.each(
         setUserProfileRole(admin.profile.id, "member");
       }
       if (boundary.endsWith("reference")) {
-        const db = requireNativeSqliteDatabase(openOStateDatabase().db);
+        const db = requireNativeSqliteDatabase(openAurotroneStateDatabase().db);
         const rows = db
           .prepare(
             "SELECT id, json_remove(entry_json, '$.deliveryCompletion.commandOwnerReference') AS entry_json FROM delivery_queue_entries WHERE queue_name = ?",
@@ -406,7 +406,7 @@ it.each(
         : [];
       const markerKind = loadSessionEntry(target)?.pendingFinalDelivery?.kind;
       if (boundary === "restart-retained-lifecycle") {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
       const mayRecover =
         recoverable &&

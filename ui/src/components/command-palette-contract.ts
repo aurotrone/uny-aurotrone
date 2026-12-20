@@ -3,7 +3,7 @@ import type { ChatAttachment } from "../lib/chat/chat-types.ts";
 import { matchesShortcutCombo } from "../lib/keyboard-shortcut-contract.ts";
 
 export const COMMAND_PALETTE_DIALOG_STYLE =
-  "--o-modal-width: min(740px, calc(100vw - 32px));";
+  "--aurotrone-modal-width: min(740px, calc(100vw - 32px));";
 
 export type CommandPaletteMode = "search" | "compose";
 
@@ -23,7 +23,7 @@ export type CommandPaletteOpenInput = CommandPaletteInputSnapshot & {
 
 export type CommandPaletteInputHandoff = () => CommandPaletteOpenInput | undefined;
 
-export const COMMAND_PALETTE_TARGET_EVENT = "o-command-palette-target";
+export const COMMAND_PALETTE_TARGET_EVENT = "aurotrone-command-palette-target";
 export const COMMAND_PALETTE_OPEN_EVENT = "aurotrone:command-palette-open";
 
 type CommandPaletteOpenDetail = { attachments: readonly ChatAttachment[] };

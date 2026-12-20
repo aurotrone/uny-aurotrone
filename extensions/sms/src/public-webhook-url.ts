@@ -1,5 +1,5 @@
 import { isIP } from "node:net";
-import { isBlockedHostnameOrIp } from "o/plugin-sdk/ssrf-runtime";
+import { isBlockedHostnameOrIp } from "aurotrone/plugin-sdk/ssrf-runtime";
 
 const SMS_STATUS_CALLBACK_MAX_LENGTH = 4_000;
 const SMS_STATUS_CALLBACK_READ_TIMEOUT_MS = 5_000;

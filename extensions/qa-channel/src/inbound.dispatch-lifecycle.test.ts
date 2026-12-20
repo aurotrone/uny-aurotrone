@@ -1,8 +1,8 @@
 import {
   createPluginRuntimeMock,
   createStartAccountContext,
-} from "o/plugin-sdk/channel-test-helpers";
-import { createReplyDispatcher, settleReplyDispatcher } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createReplyDispatcher, settleReplyDispatcher } from "aurotrone/plugin-sdk/reply-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { createQaBusState, startQaBusServer } from "../../qa-lab/bus-api.js";
 import { getQaBusState, injectQaBusInboundMessage, pollQaBus } from "./bus-client.js";

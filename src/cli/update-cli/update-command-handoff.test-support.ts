@@ -22,7 +22,7 @@ if(process.argv[1]===${JSON.stringify(callerPath)}) process.env.AUROTRONE_TEST_H
 if(process.env.AUROTRONE_TEST_HANDOFF_CALLER_PID===String(process.pid) && ${mode !== "transfer"}) {
   const {DatabaseSync}=require('node:sqlite'), prepare=DatabaseSync.prototype.prepare;
   DatabaseSync.prototype.prepare=function(sql) {
-    if(this.location()===${JSON.stringify(path.join(root, "state/o.sqlite"))} && /^insert into "gateway_restart_sentinel"/i.test(sql)) {
+    if(this.location()===${JSON.stringify(path.join(root, "state/aurotrone.sqlite"))} && /^insert into "gateway_restart_sentinel"/i.test(sql)) {
       const db=new DatabaseSync(${JSON.stringify(leasePath)},{readOnly:true});
       const lease=db.prepare('SELECT owner FROM managed_update_handoffs WHERE install_root=?').get(${JSON.stringify(root)});
       db.close();record('publication-denied',{ready:!!lease});

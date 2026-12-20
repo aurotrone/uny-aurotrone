@@ -9,7 +9,7 @@ import {
 } from "../../state/agent-database-admission.js";
 import { prepareConfigRuntimeEnv } from "../config-env-vars.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { SessionStoreRegistryReadRequired } from "./session-sqlite-target.js";
 import {
   captureSessionStoreReadCandidates,
@@ -27,7 +27,7 @@ vi.mock("./targets-read-availability.worker.js", () => ({
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let root: string;
 let env: NodeJS.ProcessEnv;
-let cfg: OConfig;
+let cfg: AurotroneConfig;
 beforeEach(() => {
   root = tempDirs.make("session-inventory-");
   env = { AUROTRONE_STATE_DIR: root };
@@ -113,7 +113,7 @@ test.each([{ agentIds: ["main"] }, { agentIds: ["helper"] }, { agentIds: [] }])(
 
 test("configured discovery excludes refused stores while retaining healthy agents", () => {
   cfg = { agents: { entries: { main: {}, helper: {} } } };
-  const refusedPath = path.join(root, "agents", "helper", "agent", "o-agent.sqlite");
+  const refusedPath = path.join(root, "agents", "helper", "agent", "aurotrone-agent.sqlite");
   fs.mkdirSync(path.dirname(refusedPath), { recursive: true });
   fs.writeFileSync(refusedPath, "unavailable database");
   recordAgentDatabaseAdmissions(
@@ -216,7 +216,7 @@ test("captures explicit environments afresh even for the active config", () => {
   );
 });
 
-test.each(["shared.sqlite", "agents/main/agent/o-agent.sqlite"])(
+test.each(["shared.sqlite", "agents/main/agent/aurotrone-agent.sqlite"])(
   "captures an exact database once without sibling discovery: %s",
   (relativePath) => {
     const databasePath = path.join(root, relativePath);

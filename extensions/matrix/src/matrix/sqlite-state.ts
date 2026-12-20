@@ -1,5 +1,5 @@
 import os from "node:os";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { getMatrixRuntime } from "../runtime.js";
 
 type MatrixSqliteStateOptions = {

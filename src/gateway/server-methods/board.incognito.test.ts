@@ -8,7 +8,7 @@ import { withSessionActorStorage } from "../../config/sessions/session-actor-sto
 import * as approvals from "../../infra/exec-approvals-store.js";
 import { resetPluginRuntimeStateForTest } from "../../plugins/runtime.js";
 import { IncognitoSessionMissingError } from "../../state/incognito-session-error.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { boardStore } from "../board-store.js";
 import { progressCardStore } from "../progress-card-store.js";
@@ -28,7 +28,7 @@ const cfg = {
   tools: { exec: { mode: "auto" as const } },
 };
 const env = { AUROTRONE_STATE_DIR: "/synthetic/board-incognito-rpc" };
-const storePath = resolveIncognitoOAgentSqlitePath({ agentId: "main", env });
+const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env });
 const widget = {
   name: "status",
   content: { kind: "html" as const, html: "<p>Private status</p>" },

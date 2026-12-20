@@ -9,7 +9,7 @@ import { withRealpathSymlinkRebindRace } from "../test-utils/symlink-rebind-race
 import { createZipCentralDirectoryArchive } from "../test-utils/zip-central-directory-fixture.js";
 import { extractArchive, resolvePackedRootDir, type ExtractArchiveOptions } from "./archive.js";
 
-const fixtureRootTracker = createSuiteTempRootTracker({ prefix: "o-archive-" });
+const fixtureRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-archive-" });
 const directorySymlinkType = process.platform === "win32" ? "junction" : undefined;
 const ARCHIVE_EXTRACT_TIMEOUT_MS = 15_000;
 

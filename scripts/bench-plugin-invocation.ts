@@ -5,7 +5,7 @@ import { loadavg } from "node:os";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { SpeechProviderConfiguredContext } from "o/plugin-sdk/speech-core";
+import type { SpeechProviderConfiguredContext } from "aurotrone/plugin-sdk/speech-core";
 import type { PluginInstance } from "../src/plugins/plugin-instance.js";
 import {
   emitBenchmarkReport,

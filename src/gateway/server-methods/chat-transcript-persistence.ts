@@ -151,7 +151,7 @@ export function buildAssistantDisplayRewrite(params: {
   const previousDisplay = Array.isArray(params.message[ASSISTANT_DISPLAY_CONTENT_FIELD])
     ? readAssistantDisplayContent(params.message)
     : undefined;
-  const previousMedia = transcriptEventRecord(params.message.oDelivery)?.mediaUrls;
+  const previousMedia = transcriptEventRecord(params.message.aurotroneDelivery)?.mediaUrls;
   const managedMediaUrls = previousDisplay
     ? [...filterStringEntries(previousMedia), ...(params.managedMediaUrls ?? [])]
     : params.managedMediaUrls;
@@ -202,7 +202,7 @@ export function buildAssistantDisplayRewrite(params: {
     ? sanitizeAssistantDisplayText(splitMediaFromOutput(authoredText).text)
     : undefined;
   const nativeMirror = Boolean(
-    readNonBlankString(transcriptEventRecord(params.message["__o"])?.externalId),
+    readNonBlankString(transcriptEventRecord(params.message["__aurotrone"])?.externalId),
   );
   const captions =
     params.mediaBySource?.size && joinedCaption

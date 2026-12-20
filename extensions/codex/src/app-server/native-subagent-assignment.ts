@@ -1,4 +1,4 @@
-import { readStringField as readString } from "o/plugin-sdk/string-coerce-runtime";
+import { readStringField as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { isJsonObject, type JsonObject } from "./protocol.js";
 
 export type NativeSubagentAssignment = {

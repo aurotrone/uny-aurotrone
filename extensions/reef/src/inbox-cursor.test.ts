@@ -2,7 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import type {
   PluginStateOperation,
   PluginStateOperationDefinitions,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ReefInboxCursorStore } from "./state.js";
 import {

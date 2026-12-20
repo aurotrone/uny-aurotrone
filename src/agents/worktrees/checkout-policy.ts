@@ -4,7 +4,7 @@ import {
   captureSessionActorStorageOwner,
   readCapturedSessionActorEntry,
 } from "../../config/sessions/session-actor-storage-binding.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isContainerEnvironment } from "../../infra/container-environment.js";
 import { isMissingPathError } from "../../infra/errors.js";
 import { readGitMetadataDirectories } from "../../infra/git-root.js";
@@ -28,7 +28,7 @@ async function physicalPath(target: string): Promise<string> {
 }
 
 async function sandboxHostLayouts(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   targets: readonly string[],
 ): Promise<{
@@ -159,7 +159,7 @@ function projectedContainerPath(mount: SandboxHostMount, hostRoot: string, targe
 
 export async function isSandboxWritableWorktreeSource(
   source: { repoRoot: string; commonDir?: string },
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): Promise<false | "writable" | "unmapped-bind" | "unknown"> {
   const metadata = readGitMetadataDirectories(source.repoRoot);
@@ -215,7 +215,7 @@ export async function isSandboxWritableWorktreeSource(
 export async function usesSourceOnlyWorktreeGit(
   record: ManagedWorktreeRecord,
   env: NodeJS.ProcessEnv,
-  getConfig: () => OConfig,
+  getConfig: () => AurotroneConfig,
 ): Promise<boolean> {
   if (isCliNativeWorktreeOwner(record)) {
     return true;
@@ -272,7 +272,7 @@ export async function withManagedWorktreeGit<T>(
   params: {
     record: ManagedWorktreeRecord;
     env: NodeJS.ProcessEnv;
-    getConfig: () => OConfig;
+    getConfig: () => AurotroneConfig;
     signal?: AbortSignal;
     beforeRun?: () => void;
   },

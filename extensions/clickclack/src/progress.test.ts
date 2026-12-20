@@ -1,4 +1,4 @@
-import { projectAgentToolActivity } from "o/plugin-sdk/agent-harness-runtime";
+import { projectAgentToolActivity } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createClickClackAgentProgressPublisher,

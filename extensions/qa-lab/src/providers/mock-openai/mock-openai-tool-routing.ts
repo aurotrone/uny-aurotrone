@@ -1,5 +1,5 @@
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { escapeRegExp } from "o/plugin-sdk/text-utility-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   type MockOpenAiCodeModeExecSurface,
   type FindMockToolPlan,

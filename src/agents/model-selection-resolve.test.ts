@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import {
   resolveAllowedModelRefCore,
   resolveConfiguredModelRef,
@@ -9,8 +9,8 @@ import { makeProviderModelFixture } from "./test-helpers/provider-model-fixture.
 
 const openai = { provider: "openai", model: "gpt-5.5" };
 const anthropic = { provider: "anthropic", model: "claude-sonnet-4-6" };
-type Defaults = NonNullable<NonNullable<OConfig["agents"]>["defaults"]>;
-function modelConfig(models: Defaults["models"]): OConfig {
+type Defaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
+function modelConfig(models: Defaults["models"]): AurotroneConfig {
   return { agents: { defaults: { models } } };
 }
 function policyOwner(ref: { provider: string; model: string }) {
@@ -19,13 +19,13 @@ function policyOwner(ref: { provider: string; model: string }) {
 function allowed(ref: { provider: string; model: string }) {
   return { key: `${ref.provider}/${ref.model}`, ref };
 }
-function providerConfig(provider: string, id: string, baseUrl: string): OConfig["models"] {
+function providerConfig(provider: string, id: string, baseUrl: string): AurotroneConfig["models"] {
   const api = "openai-completions";
   const model = makeProviderModelFixture<"openai-completions">({ id, provider, api, baseUrl });
   return { providers: { [provider]: { baseUrl, api, models: [model] } } };
 }
 function resolveAllowed(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   raw: string,
   options: Partial<Parameters<typeof resolveAllowedModelRefCore>[0]>,
 ) {
@@ -36,7 +36,7 @@ function resolveAllowed(
 describe("implicit primary selection with an explicit utility model", () => {
   const provider = "local-utility";
   const baseUrl = "http://127.0.0.1:9/v1";
-  function config(): OConfig {
+  function config(): AurotroneConfig {
     return {
       meta: { migrations: { utilityModelSeparation: true } },
       agents: {
@@ -49,7 +49,7 @@ describe("implicit primary selection with an explicit utility model", () => {
       models: providerConfig(provider, "small", baseUrl),
     };
   }
-  function resolve(cfg: OConfig, agentId?: string) {
+  function resolve(cfg: AurotroneConfig, agentId?: string) {
     return resolveConfiguredModelRef({
       cfg,
       agentId,
@@ -58,7 +58,7 @@ describe("implicit primary selection with an explicit utility model", () => {
       allowPluginNormalization: false,
     });
   }
-  function owner(cfg: OConfig, scope: string) {
+  function owner(cfg: AurotroneConfig, scope: string) {
     return expectDefined(
       scope === "defaults" ? cfg.agents?.defaults : cfg.agents?.entries?.worker,
       "model config owner",
@@ -97,7 +97,7 @@ describe("implicit primary selection with an explicit utility model", () => {
 
 describe("model-selection-resolve OpenRouter compat aliases", () => {
   it.each([false, true])("binds aliases to policy owner (agent policy: %s)", (agentPolicy) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       meta: { migrations: { modelPolicyAllowlist: true } },
       agents: {
         defaults: { ...policyOwner(openai), modelPolicy: { allow: ["approved"] } },
@@ -128,7 +128,7 @@ describe("model-selection-resolve OpenRouter compat aliases", () => {
   });
 
   it("preserves exact configured proxy provider ids for cron-style aliases", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...modelConfig({ "litellm/cron": {} }),
       models: providerConfig("litellm", "cron", "http://127.0.0.1:4000/v1"),
     };
@@ -141,7 +141,7 @@ describe("model-selection-resolve OpenRouter compat aliases", () => {
   });
 
   it("resolves openrouter:auto through the canonical OpenRouter auto model", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { model: { primary: "openrouter:auto" } } },
     };
 

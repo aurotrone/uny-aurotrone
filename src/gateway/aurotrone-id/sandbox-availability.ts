@@ -10,7 +10,7 @@ import {
   type SandboxContainerEngine,
 } from "../../agents/sandbox/container-engine.js";
 import { inspectContainerImage } from "../../agents/sandbox/container-image.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 export type RoleSandboxReadiness =
   | { ready: true }
@@ -28,7 +28,7 @@ type RoleAgents = "*" | readonly string[];
 
 const PROBE_TIMEOUT_MS = 10_000;
 
-export function createRoleSandboxReadinessCheck(cfg: OConfig | undefined) {
+export function createRoleSandboxReadinessCheck(cfg: AurotroneConfig | undefined) {
   const engines = new Map<string, Promise<SandboxContainerEngine | undefined>>();
   const images = new Map<string, Promise<"exists" | "missing" | "unavailable">>();
   const engineFor = (backend: "docker" | "podman") => {

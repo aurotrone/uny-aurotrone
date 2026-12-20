@@ -1,14 +1,14 @@
 import { isDeepStrictEqual } from "node:util";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   isUserModelAuthProfileId,
   resolveApiKeyForProvider,
   withAuthProfileStoreAtEffect,
   withPersonalAuthProfileStore,
-} from "o/plugin-sdk/provider-auth-runtime";
+} from "aurotrone/plugin-sdk/provider-auth-runtime";
 
 export type GoogleResearchAuthContext = {
-  api: OPluginApi;
+  api: AurotronePluginApi;
   agentId: string;
   signal: AbortSignal;
   assertCurrent: () => void;

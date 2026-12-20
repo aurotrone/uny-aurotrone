@@ -1,7 +1,7 @@
 import AppKit
 import AVFoundation
 import Foundation
-import OKit
+import AurotroneKit
 import WebKit
 
 private final class DashboardWindowContentView: NSView {
@@ -35,7 +35,7 @@ private final class DashboardWindowContentView: NSView {
 /// The empty compact toolbar keeps the traffic lights aligned with the
 /// hosted web chrome's 40pt row. `View > Hide
 /// Toolbar` (and ⌥⌘T) would collapse the titlebar while the web inset stays
-/// pinned at `--o-native-titlebar-height`, resurrecting the traffic-light
+/// pinned at `--aurotrone-native-titlebar-height`, resurrecting the traffic-light
 /// misalignment. Refusing the toggle keeps the two heights in lockstep.
 /// Full screen hides this sizing toolbar so it cannot cover the web controls.
 class DashboardWindow: ExperienceWindow {
@@ -80,15 +80,15 @@ private final class DashboardMessageHandler: NSObject, WKScriptMessageHandler {
 
 @MainActor
 final class DashboardWindowController: NSWindowController, WKNavigationDelegate, WKUIDelegate, NSWindowDelegate {
-    private static let linkMessageHandlerName = "oLink"
-    private static let updateMessageHandlerName = "oUpdate"
-    private static let commandsMessageHandlerName = "oCommands"
+    private static let linkMessageHandlerName = "aurotroneLink"
+    private static let updateMessageHandlerName = "aurotroneUpdate"
+    private static let commandsMessageHandlerName = "aurotroneCommands"
 
     let webView: DashboardWebView
     let documentHost: ControlUIDocumentHost
     let nativeBrowser: DashboardNativeBrowserHost
     private let messageHandler: DashboardMessageHandler
-    private let AurotroneIDSignIn: DashboardOIDSignIn
+    private let openAuroIDSignIn: DashboardAurotroneIDSignIn
     let deviceSettingsMessageHandler: DashboardDeviceSettingsMessageHandler
     /// The canonical Dashboard mount URL supplied by the manager. WebKit route
     /// loads and SPA history do not mutate it, so native fallbacks stay rooted.
@@ -174,8 +174,8 @@ final class DashboardWindowController: NSWindowController, WKNavigationDelegate,
 
         let messageHandler = DashboardMessageHandler()
         self.messageHandler = messageHandler
-        let AurotroneIDSignIn = DashboardOIDSignIn()
-        self.AurotroneIDSignIn = AurotroneIDSignIn
+        let openAuroIDSignIn = DashboardAurotroneIDSignIn()
+        self.openAuroIDSignIn = openAuroIDSignIn
         let membershipHandler = membershipSigner.map { DashboardMembershipMessageHandler(url: url, sign: $0) }
         let appLinkMessageHandler = DashboardAppLinkMessageHandler()
         let deviceSettingsMessageHandler = DashboardDeviceSettingsMessageHandler()
@@ -210,7 +210,7 @@ final class DashboardWindowController: NSWindowController, WKNavigationDelegate,
             controller.addScriptMessageHandler(
                 browserMessageHandler, contentWorld: .page, name: DashboardBrowserMessageHandler.name)
             controller.addScriptMessageHandler(
-                AurotroneIDSignIn, contentWorld: .page, name: DashboardOIDSignIn.name)
+                openAuroIDSignIn, contentWorld: .page, name: DashboardAurotroneIDSignIn.name)
             if shouldEnableUpdateBridge {
                 // Handler presence is the Control UI feature probe; unsigned builds
                 // and remote dashboards must not advertise a local app update.
@@ -261,7 +261,7 @@ final class DashboardWindowController: NSWindowController, WKNavigationDelegate,
                 preservingPendingCommands: true)
         }
         messageHandler.owner = self
-        AurotroneIDSignIn.owner = self
+        openAuroIDSignIn.owner = self
         membershipHandler?.owner = self
         appLinkMessageHandler.owner = self
         deviceSettingsMessageHandler.owner = self
@@ -457,7 +457,7 @@ final class DashboardWindowController: NSWindowController, WKNavigationDelegate,
 
     func hideForExperience() {
         guard let window else { return }
-        self.AurotroneIDSignIn.cancel()
+        self.openAuroIDSignIn.cancel()
         // Keep the document and drafts, but retire actions admitted by the
         // outgoing experience before a delayed lookup can show it again.
         (window as? DashboardWindow)?.isHiddenForExperience = self.hasRetainedWindow
@@ -532,7 +532,7 @@ final class DashboardWindowController: NSWindowController, WKNavigationDelegate,
     }
 
     private func retireDashboardDocument() {
-        self.AurotroneIDSignIn.cancel()
+        self.openAuroIDSignIn.cancel()
         guard self.retiredDocumentURL == nil else { return }
         self.webView.stopLoading()
         guard self.auth.usesNativeDevice, self.isTrustedDashboardDocument else { return }
@@ -544,7 +544,7 @@ final class DashboardWindowController: NSWindowController, WKNavigationDelegate,
     }
 
     private func load(_ url: URL) {
-        self.AurotroneIDSignIn.cancel()
+        self.openAuroIDSignIn.cancel()
         self.retiredDocumentURL = nil
         self.invalidateGatewayHealth()
         self.nativeCommandsReady = false
@@ -623,7 +623,7 @@ final class DashboardWindowController: NSWindowController, WKNavigationDelegate,
         switch message.name {
         case Self.linkMessageHandlerName:
             guard let url = Self.linkRequest(from: message.body) else { return }
-            // Older Control UI bundles still post inline; Mac tabs now use oBrowser.
+            // Older Control UI bundles still post inline; Mac tabs now use aurotroneBrowser.
             ControlUIDocumentHost.openExternal(url)
         case Self.updateMessageHandlerName:
             guard Self.isStartUpdateRequest(message.body), let updater else { return }
@@ -884,12 +884,12 @@ extension DashboardWindowController {
                 message: message,
                 detail: detail,
                 url: nil,
-                primaryButton: offersSignIn ? DashboardFailurePage.AurotroneIDSignInAgainButton : nil),
+                primaryButton: offersSignIn ? DashboardFailurePage.openAuroIDSignInAgainButton : nil),
             present: present,
             preservingPendingCommands: preservingPendingCommands)
     }
 
-    func showRemoval(_ removal: MacOIDRemoval, present: Bool = true) {
+    func showRemoval(_ removal: MacAurotroneIDRemoval, present: Bool = true) {
         self.signedOut = nil
         self.showFailureHTML(DashboardFailurePage.html(removal: removal), present: present)
     }
@@ -1213,7 +1213,7 @@ extension DashboardWindowController {
         self.lastPublishedNativeTitlebarInset = inset
         self.webView.evaluateJavaScript(ControlUIDocumentHost.scopedDashboardScript(
             """
-            document.documentElement.style.setProperty('--o-native-controls-inset', "\(inset)px");
+            document.documentElement.style.setProperty('--aurotrone-native-controls-inset', "\(inset)px");
             """, url: self.currentURL))
     }
 
@@ -1225,7 +1225,7 @@ extension DashboardWindowController {
 
     func windowWillClose(_: Notification) {
         (self.window as? DashboardWindow)?.lifetime = .inactive
-        self.AurotroneIDSignIn.cancel()
+        self.openAuroIDSignIn.cancel()
         self.finishDocumentLoad(.failure(CancellationError()))
         self.reconnectTask?.task.cancel()
         self.reconnectTask = nil
@@ -1541,7 +1541,7 @@ extension DashboardWindowController {
             return
         }
         guard webView === self.webView else { return }
-        self.AurotroneIDSignIn.cancel()
+        self.openAuroIDSignIn.cancel()
         self.documentHost.committed()
         self.invalidateGatewayHealth()
         self.deviceSettingsMessageHandler.cancelRequests()

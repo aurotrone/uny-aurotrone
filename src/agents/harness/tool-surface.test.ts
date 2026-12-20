@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import {
-  agentHarnessBuildsOTools,
-  agentHarnessExposesOTools,
+  agentHarnessBuildsAurotroneTools,
+  agentHarnessExposesAurotroneTools,
 } from "./tool-surface.js";
 
 it.each([
@@ -10,6 +10,6 @@ it.each([
   { harness: "copilot", builds: true, exposes: true },
   { harness: "custom", builds: false, exposes: false },
 ])("identifies the $harness tool surface", ({ harness, builds, exposes }) => {
-  expect(agentHarnessBuildsOTools(harness)).toBe(builds);
-  expect(agentHarnessExposesOTools(harness)).toBe(exposes);
+  expect(agentHarnessBuildsAurotroneTools(harness)).toBe(builds);
+  expect(agentHarnessExposesAurotroneTools(harness)).toBe(exposes);
 });

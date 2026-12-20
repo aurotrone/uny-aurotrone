@@ -65,7 +65,7 @@ it.skipIf(process.platform === "win32")(
       "build",
       "--progress=plain",
       "-t",
-      "o-sandbox:trixie-slim",
+      "aurotrone-sandbox:trixie-slim",
       "-f",
       path.join(installed, "scripts/docker/sandbox/Dockerfile"),
       path.join(installed, "scripts/docker/sandbox"),

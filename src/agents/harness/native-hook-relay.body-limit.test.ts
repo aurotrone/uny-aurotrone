@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { readNativeHookRelayBridgeRecord } from "./native-hook-relay-store.js";
 import { registerOwnedNativeHookRelay } from "./native-hook-relay.js";
 import { clearNativeHookRelaysForTests } from "./native-hook-relay.test-support.js";
@@ -7,7 +7,7 @@ import { clearNativeHookRelaysForTests } from "./native-hook-relay.test-support.
 afterEach(clearNativeHookRelaysForTests);
 
 it.each([5_000_000, 5_000_001])("bounds direct bridge requests at %s bytes", async (size) => {
-  await withOTestState({ label: "relay-request-limit" }, async () => {
+  await withAurotroneTestState({ label: "relay-request-limit" }, async () => {
     const policy = vi.fn(async () => ({ blocked: false as const, params: {} }));
     const relay = registerOwnedNativeHookRelay({
       provider: "codex",

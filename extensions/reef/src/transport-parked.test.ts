@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { ReefInboxConnection, ReefInboxEntryParkedError, type WebSocketLike } from "./transport.js";
 import {

@@ -83,7 +83,7 @@ function runGoActionlint(files: string[]): boolean {
   if (!commandExists("go", ["version"])) {
     return false;
   }
-  const binDir = mkdtempSync(join(tmpdir(), "o-check-workflows-actionlint-"));
+  const binDir = mkdtempSync(join(tmpdir(), "aurotrone-check-workflows-actionlint-"));
   let lintFailure: ReturnType<typeof runChecked> = null;
   try {
     const installed = spawnSync(
@@ -118,7 +118,7 @@ function runPreCommitFromTempVenv(hookArgs: string[]): boolean {
     );
     process.exit(1);
   }
-  const venvDir = mkdtempSync(join(tmpdir(), "o-check-workflows-pre-commit-"));
+  const venvDir = mkdtempSync(join(tmpdir(), "aurotrone-check-workflows-pre-commit-"));
   const python = join(venvDir, process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
   let postVenvFailure: ReturnType<typeof runChecked> = null;
   try {

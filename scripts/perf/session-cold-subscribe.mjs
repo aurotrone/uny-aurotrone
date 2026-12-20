@@ -19,7 +19,7 @@ assert(["hot", "cold", "busy"].includes(mode));
 assert(Number.isSafeInteger(count) && count > 0 && count <= 1000);
 const root = process.cwd();
 const imp = (name) => import(pathToFileURL(path.join(root, name.replace(/\.js$/u, ".ts"))).href);
-const { createOTestState } = await imp("src/test-utils/o-test-state.js");
+const { createAurotroneTestState } = await imp("src/test-utils/aurotrone-test-state.js");
 const { setRuntimeConfigSnapshot } = await imp("src/config/runtime-snapshot.js");
 const { replaceSessionEntrySync } = await imp("src/config/sessions/session-accessor.js");
 const { resolveSqliteTranscriptScope } = await imp(
@@ -28,8 +28,8 @@ const { resolveSqliteTranscriptScope } = await imp(
 const { replaceSqliteTranscriptEventsInTransaction } = await imp(
   "src/config/sessions/session-accessor.sqlite-transcript-store.js",
 );
-const { runOAgentWriteTransaction, openOAgentDatabase } = await imp(
-  "src/state/o-agent-db.js",
+const { runAurotroneAgentWriteTransaction, openAurotroneAgentDatabase } = await imp(
+  "src/state/aurotrone-agent-db.js",
 );
 const { waitForSessionTranscriptIndexReconcilesInStateDir } = await imp(
   "src/config/sessions/session-transcript-reconcile.js",
@@ -41,7 +41,7 @@ const { readSessionColdTranscript } = await imp(
   "src/config/sessions/session-cold-storage-state.js",
 );
 const { CURRENT_SESSION_VERSION } = await imp("src/config/sessions/version.js");
-const { runOAgentWriteAdmission } = await imp("src/state/o-agent-write-admission.js");
+const { runAurotroneAgentWriteAdmission } = await imp("src/state/aurotrone-agent-write-admission.js");
 const { createDeferredCore } = await imp("src/shared/deferred.js");
 const { createSessionMessageSubscriberRegistry, createChatRunState } = await imp(
   "src/gateway/server-chat-state.js",
@@ -53,7 +53,7 @@ const { sessionSubscriptionHandlers } = await imp(
   "src/gateway/server-methods/sessions-subscriptions.js",
 );
 const { trackAsyncWork } = await imp("src/shared/async-work-scope.js");
-const state = await createOTestState({
+const state = await createAurotroneTestState({
   scenario: "minimal",
   env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
 });
@@ -61,7 +61,7 @@ let projection;
 let profiler;
 const subscribers = createSessionMessageSubscriberRegistry();
 try {
-  const storePath = path.join(state.agentDir(), "o-agent.sqlite");
+  const storePath = path.join(state.agentDir(), "aurotrone-agent.sqlite");
   const databaseOptions = { agentId: "main", path: storePath };
   const cfg = {
     agents: { entries: { main: {} } },
@@ -92,7 +92,7 @@ try {
         },
       });
     }
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) =>
         replaceSqliteTranscriptEventsInTransaction(
           database,
@@ -105,7 +105,7 @@ try {
     replaceSessionEntrySync(scope, { sessionId: `current-${i}`, updatedAt: 1 });
   }
   await waitForSessionTranscriptIndexReconcilesInStateDir(state.stateDir);
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     ({ db }) =>
       db.exec(
         "UPDATE session_windows SET previous_session_id = NULL; UPDATE session_windows SET updated_at = 1, transcript_updated_at = 1 WHERE session_id LIKE 'history-%';",
@@ -168,7 +168,7 @@ try {
       minProtocol: 1,
       maxProtocol: 1,
       client: {
-        id: "o-control-ui",
+        id: "aurotrone-control-ui",
         version: "synthetic",
         platform: "test",
         mode: "webchat",
@@ -224,7 +224,7 @@ try {
       released = false;
     try {
       if (mode === "busy") {
-        writer = runOAgentWriteAdmission(databaseOptions, async () => {
+        writer = runAurotroneAgentWriteAdmission(databaseOptions, async () => {
           enter.resolve();
           await release.promise;
         });
@@ -254,7 +254,7 @@ try {
         writerReleased: released,
       });
       if (
-        readSessionColdTranscript(openOAgentDatabase(databaseOptions).db, scope.sessionId)
+        readSessionColdTranscript(openAurotroneAgentDatabase(databaseOptions).db, scope.sessionId)
       ) {
         retained++;
       }

@@ -60,7 +60,7 @@ enum DashboardBrowserError: Error, LocalizedError {
 
 @MainActor
 final class DashboardBrowserMessageHandler: NSObject, WKScriptMessageHandlerWithReply {
-    static let name = "oBrowser"
+    static let name = "aurotroneBrowser"
     typealias ReplyHandler = @MainActor (Any?, String?) -> Void
     weak var owner: DashboardWindowController?
 

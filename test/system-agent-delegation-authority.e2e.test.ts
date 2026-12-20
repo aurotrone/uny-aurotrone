@@ -13,9 +13,9 @@ import {
   writeOpenAiResponsesText,
 } from "./helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "./helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "./helpers/aurotrone-test-instance.js";
 import { awaitGateBeforeSettlement, createDeferred, withinTest } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -117,7 +117,7 @@ it(
     let requested = createDeferred<string>();
     const approvals: Record<string, unknown>[] = [];
     const observations: unknown[] = [];
-    let instance: OTestInstance | undefined;
+    let instance: AurotroneTestInstance | undefined;
     let client: Awaited<ReturnType<typeof connectProofClient>> | undefined;
     const provider = createTrackedProvider(
       (raw, response, request) => {
@@ -201,7 +201,7 @@ it(
     await runQaGatewayFixture(
       async () => {
         const baseUrl = await provider.listen();
-        instance = await createOTestInstance({
+        instance = await createAurotroneTestInstance({
           name: "delegation-authority",
           signal,
           env: {
@@ -285,7 +285,7 @@ it(
             path: instance.state.statePath("delegation-client", "client", "credentials.sqlite"),
           }),
           onEvent(event) {
-            if (event.event === "o.approval.requested" && isRecord(event.payload)) {
+            if (event.event === "aurotrone.approval.requested" && isRecord(event.payload)) {
               approvals.push(event.payload);
               if (typeof event.payload.id === "string") {
                 requested.resolve(event.payload.id);
@@ -374,7 +374,7 @@ it(
             execAvailable: false,
             exactConfig: true,
             operation: {
-              path: "agents.entries.off.tools.o.autoApproveChanges",
+              path: "agents.entries.off.tools.aurotrone.autoApproveChanges",
               value: "true",
             },
             approval: "deny",
@@ -386,7 +386,7 @@ it(
             execAvailable: false,
             exactConfig: true,
             operation: {
-              path: "agents.entries.off.tools.o",
+              path: "agents.entries.off.tools.aurotrone",
               value: '{"autoApproveChanges":true}',
             },
             approval: "allow-once",
@@ -398,7 +398,7 @@ it(
             execAvailable: false,
             exactConfig: true,
             operation: {
-              path: "agents.entries.grant.tools.o.autoApproveChanges",
+              path: "agents.entries.grant.tools.aurotrone.autoApproveChanges",
               value: "false",
             },
             logging: "info",
@@ -444,7 +444,7 @@ it(
             );
             const pending = await readConfig();
             expect(pending.logging.level).toBe(before.logging.level);
-            expect(pending.agents.entries.off.tools.o.autoApproveChanges).toBe(false);
+            expect(pending.agents.entries.off.tools.aurotrone.autoApproveChanges).toBe(false);
             expect(approvals).toHaveLength(approvalCount + 1);
             await client.request("approval.resolve", {
               id,
@@ -467,10 +467,10 @@ it(
           );
           expect(provider.errors).toEqual([]);
         }
-        expect((await readConfig()).agents.entries.off.tools.o.autoApproveChanges).toBe(
+        expect((await readConfig()).agents.entries.off.tools.aurotrone.autoApproveChanges).toBe(
           true,
         );
-        expect((await readConfig()).agents.entries.grant.tools.o.autoApproveChanges).toBe(
+        expect((await readConfig()).agents.entries.grant.tools.aurotrone.autoApproveChanges).toBe(
           false,
         );
       },

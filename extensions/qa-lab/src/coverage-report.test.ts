@@ -798,7 +798,7 @@ describe("qa coverage report", () => {
         scenarioWithCoverage({
           primary: [TEST_EXECUTABLE_COVERAGE_ID],
           executionKind: "playwright",
-          executionPath: "../outside-o.test.ts",
+          executionPath: "../outside-aurotrone.test.ts",
         }),
       ],
     });

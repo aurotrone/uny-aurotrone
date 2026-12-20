@@ -2,14 +2,14 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { sha256File } from "@aurotrone/fs-safe/durability";
 import { walkDirectory } from "@aurotrone/fs-safe/walk";
-import type { AnyAgentTool } from "o/plugin-sdk/agent-harness-runtime";
+import type { AnyAgentTool } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   ARCHIVE_LIMIT_ERROR_CODE,
   ArchiveLimitError,
   extractArchive,
-} from "o/plugin-sdk/archive";
-import { saveMediaBuffer } from "o/plugin-sdk/media-store";
-import { textResult } from "o/plugin-sdk/tool-results";
+} from "aurotrone/plugin-sdk/archive";
+import { saveMediaBuffer } from "aurotrone/plugin-sdk/media-store";
+import { textResult } from "aurotrone/plugin-sdk/tool-results";
 import { DIR_FETCH_ARCHIVE_POLICY } from "../shared/dir-fetch-archive.js";
 import {
   DIR_FETCH_DEFAULT_MAX_BYTES,

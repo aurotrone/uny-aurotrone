@@ -2,7 +2,7 @@
 /// <reference lib="es2024.collection" />
 import type { WorkboardBoardSummary, WorkboardSessionFacts } from "@aurotrone/workboard-contract";
 import { dynamic, type JSX } from "@solidjs/web";
-import type { ControlUiHost } from "o/plugin-sdk/control-ui";
+import type { ControlUiHost } from "aurotrone/plugin-sdk/control-ui";
 import { createMemo, createSignal, createUniqueId, For } from "solid-js";
 import { AgentAvatar, SelectPicker } from "../../components/host-components.tsx";
 import { icons } from "../../components/icons.tsx";

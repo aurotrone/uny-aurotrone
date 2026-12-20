@@ -20,7 +20,7 @@ export function supportsContextEngineDurableTurnAdvancement(engine: ContextEngin
 }
 
 export const AUROTRONE_EMBEDDED_CONTEXT_ENGINE_HOST = {
-  id: "o-embedded",
+  id: "aurotrone-embedded",
   label: "Aurotrone embedded runner",
   capabilities: [
     "bootstrap",

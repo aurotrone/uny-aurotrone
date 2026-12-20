@@ -422,11 +422,11 @@ it.each(["settings", "failure"] as const)(
       () => refresh.promise,
     );
     const { page, find } = await harness.mount("/plugins/catalog-calendar", createResult([]));
-    await waitForSolid(() => expect(find("o-plugin-install-action")).not.toBeNull());
+    await waitForSolid(() => expect(find("aurotrone-plugin-install-action")).not.toBeNull());
     await clickPluginAction(page, "Install");
     try {
       await harness.waitForCall("plugins.install");
-      const original = find("o-plugin-install-action");
+      const original = find("aurotrone-plugin-install-action");
       await settlePlugins();
       original?.querySelector("button")?.click();
       await settlePlugins();
@@ -442,7 +442,7 @@ it.each(["settings", "failure"] as const)(
         page.routeData = harness.route(`/settings/plugins/${plugin.id}`, createResult(plugin));
         await page.updateComplete;
       }
-      const action = find("o-plugin-install-action");
+      const action = find("aurotrone-plugin-install-action");
       await settlePlugins();
       expect(action?.textContent).toContain("Installing");
       expect(findPluginSwitch(page, "Calendar Plus")).toBeUndefined();
@@ -468,7 +468,7 @@ it.each(["settings", "failure"] as const)(
       await waitForSolid(() =>
         expect(findPluginSwitch(page, "Calendar Plus")?.checked).toBe(surface !== "failure"),
       );
-      expect(find("o-plugin-install-action")).toBeNull();
+      expect(find("aurotrone-plugin-install-action")).toBeNull();
     } finally {
       install.resolve({ ok: true, plugin, restartRequired: false });
       refresh.resolve();

@@ -1,9 +1,9 @@
 import { afterEach, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 
 export function useWorktreeStateRoots(beforeReset?: () => void, afterClose?: () => void) {
   return useAutoCleanupTempDirTracker((cleanup) =>
@@ -12,8 +12,8 @@ export function useWorktreeStateRoots(beforeReset?: () => void, afterClose?: () 
       vi.restoreAllMocks();
       vi.unstubAllEnvs();
       vi.useRealTimers();
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       afterClose?.();
       cleanup();
     }),

@@ -3,15 +3,15 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import "./test-helpers/fast-coding-tools.js";
-import "./test-helpers/fast-o-tools.js";
-import { createOCodingTools } from "./agent-tools.js";
+import "./test-helpers/fast-aurotrone-tools.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
 import { createApplyPatchTool } from "./apply-patch.js";
 import { expectReadWriteEditTools, getTextContent } from "./test-helpers/agent-tools-fs-helpers.js";
 import { createContainerWorkspaceSandboxFsBridge } from "./test-helpers/host-sandbox-fs-bridge.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 async function workspace() {
-  const root = tempDirs.make("o-at-host-");
+  const root = tempDirs.make("aurotrone-at-host-");
   const file = (name: string) => path.join(root, name);
   const writeFile = (name: string, text: string) => fs.writeFile(file(name), text, "utf8");
   const expectFile = (name: string, text: string) =>
@@ -31,7 +31,7 @@ describe("leading-@ host and mounted sandbox paths", () => {
       await writeFile("notes/new.md", "sibling child");
       await writeFile("reference.md", "reference");
       const { readTool, writeTool, editTool } = expectReadWriteEditTools(
-        createOCodingTools({
+        createAurotroneCodingTools({
           workspaceDir,
           config: { tools: { fs: { workspaceOnly } } },
         }),

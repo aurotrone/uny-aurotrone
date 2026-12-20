@@ -31,8 +31,8 @@ struct OnboardingReachabilityContent: View {
     }
 }
 
-struct OnboardingOIDView: View {
-    @Bindable var model: OnboardingOIDModel
+struct OnboardingAurotroneIDView: View {
+    @Bindable var model: OnboardingAurotroneIDModel
     var onClose: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
 
@@ -41,7 +41,7 @@ struct OnboardingOIDView: View {
             if self.model.error != nil, self.model.step.isJoined {
                 Image(systemName: "exclamationmark.triangle").font(.largeTitle).foregroundStyle(.orange)
             } else {
-                OnboardingOIDContent(
+                OnboardingAurotroneIDContent(
                     step: self.model.step,
                     unavailableReason: self.model.step == .signIn
                         ? self.model.accountUnavailableReason : self.model.unavailableReason,
@@ -84,10 +84,10 @@ struct OnboardingOIDView: View {
 }
 
 /// The same presentation is used by native onboarding and credential-free render fixtures.
-struct OnboardingOIDContent: View {
-    let step: OnboardingOIDStep
+struct OnboardingAurotroneIDContent: View {
+    let step: OnboardingAurotroneIDStep
     let unavailableReason: String?
-    let action: (OnboardingOIDAction) -> Void
+    let action: (OnboardingAurotroneIDAction) -> Void
     @State private var discoveryOrigin = ""
     @State private var recoveryCode = ""
 
@@ -464,7 +464,7 @@ struct OnboardingOIDContent: View {
     }
 
     @ViewBuilder
-    private func problemContent(_ problem: OnboardingOIDProblem) -> some View {
+    private func problemContent(_ problem: OnboardingAurotroneIDProblem) -> some View {
         switch problem {
         case let .auroOffline(auro):
             self.problemHeading(
@@ -549,7 +549,7 @@ struct OnboardingOIDContent: View {
         _ title: String,
         detail: String,
         icon: String,
-        action: OnboardingOIDAction) -> some View
+        action: OnboardingAurotroneIDAction) -> some View
     {
         Button { self.action(action) } label: {
             HStack(alignment: .top, spacing: 12) {

@@ -1,6 +1,6 @@
 # @aurotrone/onnx
 
-Official local ONNX decision-model plugin for O. It evaluates Choice,
+Official local ONNX decision-model plugin for Aurotrone. It evaluates Choice,
 Score, and Boolean rubrics with GLiClass, GLiNER2.5, and DeBERTa classifiers in a
 persistent CPU inference process.
 
@@ -26,12 +26,12 @@ sizes, and SHA256 hashes. Large models may need preloading to meet the host's
 30-second decision deadline.
 
 On a compatible packaged host, install the local candidate with
-`aurotrone plugins install npm-pack:/path/to/o-onnx.tgz`. A development
+`aurotrone plugins install npm-pack:/path/to/aurotrone-onnx.tgz`. A development
 checkout's co-versioned source loading does not grant compatibility to an older
 packaged host.
 
-See [Local ONNX decision models](https://docs.o.ai/plugins/onnx) for the
+See [Local ONNX decision models](https://docs.aurotrone.ai/plugins/onnx) for the
 model catalog, configuration, local exports, and runtime limits. The
-[Decision models guide](https://docs.o.ai/concepts/decision-models)
+[Decision models guide](https://docs.aurotrone.ai/concepts/decision-models)
 explains rubric definitions, score semantics, and the plugin API shared with
 TypeSafe AI.

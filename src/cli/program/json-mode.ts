@@ -3,7 +3,7 @@ import { hasFlag } from "../argv.js";
 import type { MachineOutputResolverParams } from "../machine-output-argv.js";
 import { hasCommanderOptionToken } from "./commander-parse-facts.js";
 
-const jsonModeSymbol = Symbol("o.cli.jsonMode");
+const jsonModeSymbol = Symbol("aurotrone.cli.jsonMode");
 const JSON_FLAG = new Set(["--json"]);
 
 type CommandJsonMode = "output" | "parse-only";

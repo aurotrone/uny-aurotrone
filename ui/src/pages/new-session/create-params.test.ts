@@ -202,7 +202,7 @@ describe("buildSelectedSessionCreateParams", () => {
       {
         projectId: "aurotrone",
         worktree: true,
-        cwd: "/recorded/o",
+        cwd: "/recorded/aurotrone",
         workspace: "/workspace",
       },
       { projectId: "aurotrone", worktree: true },

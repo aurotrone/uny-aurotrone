@@ -13,7 +13,7 @@ import {
   completionModelDefinition,
   startCompletionServer,
 } from "../../agents/simple-completion.test-support.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { ContextEngineFactoryResources } from "../../context-engine/registry.resources.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { setGatewayPluginMetadataSnapshot } from "../current-plugin-metadata-snapshot.js";
@@ -49,7 +49,7 @@ it("admits new completions from a retained engine context after another plugin r
       response.writeHead(200, { "content-type": "text/event-stream" });
       response.end(completionChunk("summary", model.id));
     });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { workspace: root, model: `${fixture.providerId}/${model.id}` } },
       ...configFor(fixture.providerId, server.baseUrl, {
         api: "openai-completions",
@@ -68,7 +68,7 @@ it("admits new completions from a retained engine context after another plugin r
     };
     await withEnvAsync(env, async () => {
       const publication = { gatewayLifecycle: true, catalogMode: "static" as const };
-      const publish = async (cfg: OConfig) => {
+      const publish = async (cfg: AurotroneConfig) => {
         const cache = caches.createPluginCache();
         const scope = { config: cfg, workspaceDir: root };
         const metadata = caches.withPluginCache(cache, () => resolvePluginMetadataSnapshot(scope));

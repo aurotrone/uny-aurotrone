@@ -3,7 +3,7 @@ import {
   findNormalizedProviderValue,
   normalizeProviderId,
 } from "@aurotrone/model-catalog-core/provider-id";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { planManifestModelCatalogSuppressions } from "../../model-catalog/manifest-planner.js";
 import { normalizePluginsConfig } from "../../plugins/config-state.js";
 import { getCurrentPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-snapshot.js";
@@ -26,7 +26,7 @@ export type ManifestModelCatalogProviderAliasMetadata = {
 export function resolveManifestModelCatalogProviderAliasMetadata(params: {
   provider: string;
   modelId?: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 }): ManifestModelCatalogProviderAliasMetadata {

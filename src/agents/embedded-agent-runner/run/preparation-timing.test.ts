@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 it("emits the canonical span name with stage attribution", async () => {
-  const timeline = join(tempDirs.make("o-agent-preparation-"), "timeline.jsonl");
+  const timeline = join(tempDirs.make("aurotrone-agent-preparation-"), "timeline.jsonl");
   vi.stubEnv("AUROTRONE_DIAGNOSTICS", "timeline");
   vi.stubEnv("AUROTRONE_DIAGNOSTICS_TIMELINE_PATH", timeline);
 

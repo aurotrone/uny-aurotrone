@@ -2,24 +2,24 @@ import {
   embeddedAgentLog,
   getPluginToolMeta,
   wrapToolWithBeforeToolCallHook,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   copyAgentToolMetadata,
   createOwnerBackedContractTool,
   gateAgentToolExecution,
   markAgentToolExecutionUnavailable,
   resolveTurnToolSurface,
-} from "o/plugin-sdk/agent-runtime-test-contracts";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "o/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { Type } from "typebox";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { handleDynamicToolCallWithTimeout } from "./dynamic-tool-execution.js";
@@ -45,7 +45,7 @@ function taskTool(name = "task") {
 function policy(
   allow: string[],
   actions: Record<string, string[]> = { task: ["read"] },
-): OConfig {
+): AurotroneConfig {
   return { tools: { gatewayPolicy: { allow, actions } } };
 }
 type BridgeOptions = Omit<Parameters<typeof createCodexDynamicToolBridge>[0], "signal">;

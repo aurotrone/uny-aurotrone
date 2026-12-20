@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeOStateDatabaseForTest } from "./o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "./aurotrone-state-db.js";
 import {
   hasMultipleSessionSharingIdentities,
   prepareUserProfileCatalog,
@@ -11,7 +11,7 @@ import { ensureGatewayOwnerProfile, ensureProfileForEmail } from "./user-profile
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(() => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   });
 });
@@ -19,7 +19,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
 describe("session sharing identity count", () => {
   it("counts distinct people as committed profiles change", async () => {
     const options = {
-      path: join(tempDirs.make("o-user-profile-list-"), "o.sqlite"),
+      path: join(tempDirs.make("aurotrone-user-profile-list-"), "aurotrone.sqlite"),
     };
     ensureGatewayOwnerProfile("Local Owner", options);
     const { release } = await prepareUserProfileCatalog(options);

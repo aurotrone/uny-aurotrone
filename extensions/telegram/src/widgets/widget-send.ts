@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { isTelegramMessageNotModifiedError } from "../network-errors.js";
 import { withTelegramApiContext } from "../send-context.js";
 import type { TelegramSendResult } from "../send-message-types.js";
@@ -17,7 +17,7 @@ export function hashTelegramWidgetSource(source: string): string {
 }
 
 export async function sendTelegramWidget(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   to: string;
   source: string;
@@ -74,7 +74,7 @@ export async function sendTelegramWidget(params: {
 }
 
 export async function editTelegramWidgetState(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   chatId: string;
   messageId: number;

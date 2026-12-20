@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { clearRetiredMcpOAuth } from "../agents/mcp-config-mutation.js";
 import { copyConfigResolutionFacts } from "../config/resolution-facts.js";
 import { publishSystemEventStoreConfig } from "../config/sessions/session-store-path.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { applyLoggingConfig } from "../logging/logger.js";
 import {
   runOutsideGatewayRootWorkAdmission,
@@ -61,16 +61,16 @@ export function startManagedGatewayConfigReloader(
     };
   }
 
-  const applyRuntimeConfigOverrides = (config: OConfig): OConfig => {
+  const applyRuntimeConfigOverrides = (config: AurotroneConfig): AurotroneConfig => {
     const applied = params.applyRuntimeConfigOverrides?.(config) ?? config;
     copyConfigResolutionFacts(config, applied);
     return applied;
   };
   const prepareRuntimeCandidate = (
-    runtimeConfig: OConfig,
-    sourceConfig: OConfig,
+    runtimeConfig: AurotroneConfig,
+    sourceConfig: AurotroneConfig,
     ownership?: GatewayConfigReloadTransactionOwnership,
-  ): OConfig => {
+  ): AurotroneConfig => {
     const canonicalConfig = restoreCanonicalSecretRefs(runtimeConfig, sourceConfig);
     copyConfigResolutionFacts(sourceConfig, canonicalConfig);
     const candidateConfig = ownership?.reapplyRuntimeOverlays(canonicalConfig) ?? canonicalConfig;
@@ -80,7 +80,7 @@ export function startManagedGatewayConfigReloader(
     params.restartRecoveryAvailable !== false && params.requestRecoveryRestart !== undefined;
 
   const tryPrepareRuntimeSecrets = async (
-    config: OConfig,
+    config: AurotroneConfig,
     transactionOwnership: GatewayConfigReloadTransactionOwnership,
     activationParams: RuntimeSecretsPreflightParams,
   ): Promise<CurrentRuntimeSecretsPreparation | null> => {
@@ -127,7 +127,7 @@ export function startManagedGatewayConfigReloader(
     activeGmailRestartAbortController = abortController;
     return abortController;
   };
-  let acceptedRestart: { plan: GatewayReloadPlan; sourceConfig: OConfig } | undefined;
+  let acceptedRestart: { plan: GatewayReloadPlan; sourceConfig: AurotroneConfig } | undefined;
   const {
     applyHotReload,
     hasPendingModelRuntimeReload,
@@ -155,16 +155,16 @@ export function startManagedGatewayConfigReloader(
       }
     },
     assertRestartReady: (config) =>
-      import("../state/o-database-preflight.js").then(({ assertODatabasesReady }) =>
-        assertODatabasesReady({ env: process.env, operation: "gateway-restart", config }),
+      import("../state/aurotrone-database-preflight.js").then(({ assertAurotroneDatabasesReady }) =>
+        assertAurotroneDatabasesReady({ env: process.env, operation: "gateway-restart", config }),
       ),
     restartRecoveryAvailable,
   });
   const runManagedRestart = async (
     plan: GatewayReloadPlan,
-    nextConfig: OConfig,
+    nextConfig: AurotroneConfig,
     transactionOwnership: GatewayConfigReloadTransactionOwnership,
-    sourceConfig: OConfig,
+    sourceConfig: AurotroneConfig,
     beforeRestartRequest?: () => Promise<void>,
   ) => {
     const isCurrent = () => !lifecycle.signal.aborted && transactionOwnership.isCurrent();
@@ -182,8 +182,8 @@ export function startManagedGatewayConfigReloader(
           previousRequired: string | undefined | null;
           previousCurrent: string | undefined;
           nextGeneration: string | undefined;
-          previousRuntimeConfig: OConfig;
-          runtimeConfig: OConfig;
+          previousRuntimeConfig: AurotroneConfig;
+          runtimeConfig: AurotroneConfig;
         }
       | undefined;
     try {
@@ -403,7 +403,7 @@ export function startManagedGatewayConfigReloader(
       params.acceptTerminalConfig(restart);
       params
         .resolveGatewayContext?.()
-        ?.oIdService?.observeConfigApplication(nextConfig, acceptance.runtimeApplied);
+        ?.aurotroneIdService?.observeConfigApplication(nextConfig, acceptance.runtimeApplied);
       configCandidatePending = false;
       publishDeferredAppliedConfigHash();
     },

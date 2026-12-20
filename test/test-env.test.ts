@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   inspectPersistedAuthProfileStateRaw,
@@ -14,9 +14,9 @@ import {
 } from "../src/agents/auth-profiles/sqlite.js";
 import { isCurrentProcessLaunchdServiceLabel } from "../src/daemon/launchd-current-service.js";
 import { detectGatewayRespawnSupervisor } from "../src/infra/supervisor-markers.js";
-import { closeOAgentDatabaseByPath } from "../src/state/o-agent-db.js";
-import { closeOStateDatabaseByPath } from "../src/state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../src/state/o-state-db.paths.js";
+import { closeAurotroneAgentDatabaseByPath } from "../src/state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseByPath } from "../src/state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../src/state/aurotrone-state-db.paths.js";
 import {
   captureFullEnv,
   deleteTestEnvValue,
@@ -98,7 +98,7 @@ function expectHomeFiles(home: string, present: string[], absent: string[]): voi
 }
 
 function createTempHome(): string {
-  return makeTempDir(tempDirs, "o-test-env-real-home-");
+  return makeTempDir(tempDirs, "aurotrone-test-env-real-home-");
 }
 
 afterEach(() => {
@@ -112,10 +112,10 @@ afterEach(() => {
 });
 
 describe("installTestEnv", () => {
-  it.each([".o", ".claude"])(
+  it.each([".aurotrone", ".claude"])(
     "rolls back live staging failure at %s before another installation",
     async (failedDirectory) => {
-      const sandbox = makeTempDir(tempDirs, "o-env-acquisition-");
+      const sandbox = makeTempDir(tempDirs, "aurotrone-env-acquisition-");
       const realHome = createTempHome();
       writeFile(
         path.join(realHome, ".profile"),
@@ -125,7 +125,7 @@ describe("installTestEnv", () => {
           "export AUROTRONE_TEST_FAST=from-profile",
         ].join("\n"),
       );
-      const configPath = path.join(realHome, ".o", "o.json");
+      const configPath = path.join(realHome, ".aurotrone", "aurotrone.json");
       writeFile(configPath, "{}\n");
       writeFile(path.join(realHome, ".claude", "settings.json"), "{}\n");
       vi.spyOn(os, "tmpdir").mockReturnValue(sandbox);
@@ -135,7 +135,7 @@ describe("installTestEnv", () => {
           HOME: realHome,
           USERPROFILE: realHome,
           AUROTRONE_HOME: realHome,
-          AUROTRONE_STATE_DIR: path.join(realHome, ".o"),
+          AUROTRONE_STATE_DIR: path.join(realHome, ".aurotrone"),
           AUROTRONE_CONFIG_PATH: configPath,
           AUROTRONE_AGENT_DIR: path.join(realHome, "caller-agent"),
           PI_CODING_AGENT_DIR: path.join(realHome, "caller-legacy-agent"),
@@ -199,24 +199,24 @@ describe("installTestEnv", () => {
 
   it("keeps live tests on a temp HOME while copying config and auth state", async () => {
     const realHome = useProfileHome({ AUROTRONE_LIVE_TEST: "1", AUROTRONE_LIVE_TEST_QUIET: "1" });
-    const AurotroneHome = createTempHome();
+    const openAuroHome = createTempHome();
     const priorIsolatedHome = createTempHome();
     writeFile(
-      path.join(AurotroneHome, "custom-o.json5"),
+      path.join(openAuroHome, "custom-aurotrone.json5"),
       `{
         // Preserve provider config, strip host-bound paths.
         agents: {
-          defaults: { workspace: "/Users/peter/Projects", agentDir: "/Users/peter/.o/agents/main/agent" },
-          entries: { dev: { workspace: "/Users/peter/dev-workspace", agentDir: "/Users/peter/.o/agents/dev/agent" } },
+          defaults: { workspace: "/Users/peter/Projects", agentDir: "/Users/peter/.aurotrone/agents/main/agent" },
+          entries: { dev: { workspace: "/Users/peter/dev-workspace", agentDir: "/Users/peter/.aurotrone/agents/dev/agent" } },
         },
         models: { providers: { custom: { baseUrl: "https://example.test/v1" } } },
       }`,
     );
-    writeHomeFiles(AurotroneHome, {
-      ".o/credentials/token.txt": "secret\n",
-      ".o/external-plugins/glueauro/o.plugin.json": '{"id":"glueauro"}\n',
+    writeHomeFiles(openAuroHome, {
+      ".aurotrone/credentials/token.txt": "secret\n",
+      ".aurotrone/external-plugins/glueauro/aurotrone.plugin.json": '{"id":"glueauro"}\n',
     });
-    const realStateDir = path.join(AurotroneHome, ".o");
+    const realStateDir = path.join(openAuroHome, ".aurotrone");
     const realAgentDir = path.join(realStateDir, "agents", "main", "agent");
     const liveAuthStore = {
       version: 1,
@@ -245,9 +245,9 @@ describe("installTestEnv", () => {
       { stateDir: realStateDir },
     );
     cleanupFns.push(() => {
-      closeOAgentDatabaseByPath(resolveAuthProfileDatabasePath(realAgentDir));
-      closeOStateDatabaseByPath(
-        resolveOStateSqlitePath({
+      closeAurotroneAgentDatabaseByPath(resolveAuthProfileDatabasePath(realAgentDir));
+      closeAurotroneStateDatabaseByPath(
+        resolveAurotroneStateSqlitePath({
           ...process.env,
           AUROTRONE_STATE_DIR: realStateDir,
         }),
@@ -277,13 +277,13 @@ describe("installTestEnv", () => {
     });
     fs.mkdirSync(path.join(realHome, ".claude", "settings.local.json"), { recursive: true });
 
-    setTestEnvValue("AUROTRONE_HOME", AurotroneHome);
+    setTestEnvValue("AUROTRONE_HOME", openAuroHome);
     setTestEnvValue("FAL_KEY", "fal-sentinel-not-a-real-key-0123456789");
     setTestEnvValue("OPENAI_API_KEY", "openai-sentinel-not-a-real-key-0123456789");
     setTestEnvValue("TWILIO_AUTH_TOKEN", "twilio-sentinel-not-a-real-token-0123456789");
-    setTestEnvValue("AUROTRONE_CONFIG_PATH", "~/custom-o.json5");
+    setTestEnvValue("AUROTRONE_CONFIG_PATH", "~/custom-aurotrone.json5");
     setTestEnvValue("AUROTRONE_TEST_HOME", priorIsolatedHome);
-    setTestEnvValue("AUROTRONE_STATE_DIR", path.join(priorIsolatedHome, ".o"));
+    setTestEnvValue("AUROTRONE_STATE_DIR", path.join(priorIsolatedHome, ".aurotrone"));
 
     const testEnv = await install();
 
@@ -296,7 +296,7 @@ describe("installTestEnv", () => {
     expect(process.env.OPENAI_API_KEY).toBe("openai-sentinel-not-a-real-key-0123456789");
     expect(process.env.TWILIO_AUTH_TOKEN).toBeUndefined();
 
-    const copiedConfigPath = path.join(testEnv.tempHome, ".o", "o.json");
+    const copiedConfigPath = path.join(testEnv.tempHome, ".aurotrone", "aurotrone.json");
     const copiedConfig: unknown = JSON.parse(fs.readFileSync(copiedConfigPath, "utf8"));
     expect(copiedConfig).toHaveProperty("models.providers.custom", {
       baseUrl: "https://example.test/v1",
@@ -307,7 +307,7 @@ describe("installTestEnv", () => {
       expect(copiedConfig).not.toHaveProperty(`${agentPath}.agentDir`);
     }
 
-    const stagedAgentDir = path.join(testEnv.tempHome, ".o", "agents", "main", "agent");
+    const stagedAgentDir = path.join(testEnv.tempHome, ".aurotrone", "agents", "main", "agent");
     expect(inspectPersistedAuthProfileStoreRaw(stagedAgentDir)).toEqual({
       status: "readable",
       raw: liveAuthStore,
@@ -319,12 +319,12 @@ describe("installTestEnv", () => {
     expectHomeFiles(
       testEnv.tempHome,
       [
-        ".o/credentials/token.txt",
-        ".o/external-plugins/glueauro/o.plugin.json",
+        ".aurotrone/credentials/token.txt",
+        ".aurotrone/external-plugins/glueauro/aurotrone.plugin.json",
         ...Object.keys(copiedFiles),
       ],
       [
-        ".o/agents/main/agent/auth-profiles.json",
+        ".aurotrone/agents/main/agent/auth-profiles.json",
         ".claude/settings.local.json",
         ...excludedDirectories,
       ],
@@ -340,7 +340,7 @@ describe("installTestEnv", () => {
       AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
       AUROTRONE_DISABLE_BUNDLED_PLUGINS: "0",
     });
-    const configPath = path.join(realHome, ".o", "o.json");
+    const configPath = path.join(realHome, ".aurotrone", "aurotrone.json");
     const source = JSON.stringify({
       gateway: { mode: "local" },
       plugins: {
@@ -350,7 +350,7 @@ describe("installTestEnv", () => {
     writeFile(configPath, source);
     const testEnv = await install();
     const staged = JSON.parse(
-      fs.readFileSync(path.join(testEnv.tempHome, ".o", "o.json"), "utf8"),
+      fs.readFileSync(path.join(testEnv.tempHome, ".aurotrone", "aurotrone.json"), "utf8"),
     );
     expect(staged.plugins.entries["github-copilot"]).toEqual({ enabled: true, config: {} });
     expect(fs.readFileSync(configPath, "utf8")).toBe(source);
@@ -391,8 +391,8 @@ describe("installTestEnv", () => {
 
   it("keeps hermetic mode isolated when live flags request the real HOME", async () => {
     const realHome = useProfileHome({ ...liveHome, LIVE: "1", AUROTRONE_LIVE_GATEWAY: "1" });
-    writeFile(path.join(realHome, ".o", "o.json"), '{"live":true}\n');
-    writeFile(path.join(realHome, ".o", "credentials", "token.txt"), "secret\n");
+    writeFile(path.join(realHome, ".aurotrone", "aurotrone.json"), '{"live":true}\n');
+    writeFile(path.join(realHome, ".aurotrone", "credentials", "token.txt"), "secret\n");
 
     const callerPluginDir = path.join(realHome, "caller-plugins");
     setTestEnvValue("AUROTRONE_BUNDLED_PLUGINS_DIR", callerPluginDir);
@@ -420,7 +420,7 @@ describe("installTestEnv", () => {
     expectHomeFiles(
       testEnv.tempHome,
       [],
-      [".o/o.json", ".o/credentials/token.txt"],
+      [".aurotrone/aurotrone.json", ".aurotrone/credentials/token.txt"],
     );
   });
 
@@ -506,9 +506,9 @@ describe("installTestEnv", () => {
         GIT_CONFIG_COUNT: "2",
         GIT_CONFIG_KEY_0: "http.https://config-fixture.invalid/.extraheader",
         GIT_CONFIG_VALUE_0: "Authorization: Bearer synthetic-fixture-token",
-        GIT_CONFIG_KEY_1: "o.fixture",
+        GIT_CONFIG_KEY_1: "aurotrone.fixture",
         GIT_CONFIG_VALUE_1: "caller-value",
-        GIT_CONFIG_KEY_19: "o.unused",
+        GIT_CONFIG_KEY_19: "aurotrone.unused",
         GIT_CONFIG_VALUE_19: "",
       };
       await withEnvAsync(
@@ -525,7 +525,7 @@ describe("installTestEnv", () => {
           const testEnv = await install({ mode });
           const git = spawnSync(
             "git",
-            ["-c", "o.isolated=active", "config", "--get", "o.isolated"],
+            ["-c", "aurotrone.isolated=active", "config", "--get", "aurotrone.isolated"],
             { encoding: "utf8" },
           );
           expect(git.status, git.stderr).toBe(0);
@@ -542,13 +542,13 @@ describe("installTestEnv", () => {
     "isolates and restores inherited supervisor identity in %s mode",
     async (mode) => {
       const supervisorEnv = {
-        LAUNCH_JOB_LABEL: "ai.o.gateway",
-        LAUNCH_JOB_NAME: "ai.o.gateway",
-        XPC_SERVICE_NAME: "ai.o.gateway",
-        AUROTRONE_LAUNCHD_LABEL: "ai.o.gateway",
+        LAUNCH_JOB_LABEL: "ai.aurotrone.gateway",
+        LAUNCH_JOB_NAME: "ai.aurotrone.gateway",
+        XPC_SERVICE_NAME: "ai.aurotrone.gateway",
+        AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.gateway",
         AUROTRONE_SERVICE_MARKER: "aurotrone",
         AUROTRONE_SERVICE_KIND: "gateway",
-        AUROTRONE_SYSTEMD_UNIT: "o-gateway.service",
+        AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway.service",
         INVOCATION_ID: "test-invocation",
         SYSTEMD_EXEC_PID: "1234",
         JOURNAL_STREAM: "8:1234",
@@ -564,17 +564,17 @@ describe("installTestEnv", () => {
 
       const testEnv = await install({ mode });
 
-      expect(isCurrentProcessLaunchdServiceLabel("ai.o.gateway")).toBe(false);
+      expect(isCurrentProcessLaunchdServiceLabel("ai.aurotrone.gateway")).toBe(false);
       for (const platform of ["darwin", "linux", "win32"] as const) {
         expect(detectGatewayRespawnSupervisor(process.env, platform)).toBeNull();
       }
       expectEnvAbsent(Object.keys(supervisorEnv));
       expect(process.env.TEST_UNRELATED_SERVICE_HINT).toBe("preserved");
-      withEnv({ XPC_SERVICE_NAME: "ai.o.gateway" }, () => {
-        expect(isCurrentProcessLaunchdServiceLabel("ai.o.gateway")).toBe(true);
+      withEnv({ XPC_SERVICE_NAME: "ai.aurotrone.gateway" }, () => {
+        expect(isCurrentProcessLaunchdServiceLabel("ai.aurotrone.gateway")).toBe(true);
       });
       withEnv({ XPC_SERVICE_NAME: "0" }, () => {
-        expect(isCurrentProcessLaunchdServiceLabel("ai.o.gateway")).toBe(false);
+        expect(isCurrentProcessLaunchdServiceLabel("ai.aurotrone.gateway")).toBe(false);
       });
 
       testEnv.cleanup();

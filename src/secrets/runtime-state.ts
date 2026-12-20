@@ -36,7 +36,7 @@ import {
   setRuntimeConfigSnapshotRefreshHandler,
   type RuntimeConfigSnapshotRefreshHandler,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseSecretRef, isSecretRef, type SecretRef } from "../config/types.secrets.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import type { PluginOrigin } from "../plugins/plugin-origin.types.js";
@@ -328,8 +328,8 @@ function preserveResolvedSecretRefValues(
   currentSource: unknown,
   current: unknown,
   restored: unknown,
-  sourceConfig: OConfig,
-  currentSourceConfig: OConfig,
+  sourceConfig: AurotroneConfig,
+  currentSourceConfig: AurotroneConfig,
 ): unknown {
   const sourceRef = parseSecretRef(source, sourceConfig.secrets?.defaults);
   if (sourceRef) {
@@ -376,9 +376,9 @@ function preserveResolvedAuthStoreSecretValues(
   candidate: Record<string, AuthProfileStore>,
   next: Record<string, AuthProfileStore>,
   current: Record<string, AuthProfileStore>,
-  previousConfig: OConfig,
-  candidateConfig: OConfig,
-  currentConfig: OConfig,
+  previousConfig: AurotroneConfig,
+  candidateConfig: AurotroneConfig,
+  currentConfig: AurotroneConfig,
 ): Record<string, AuthProfileStore> {
   for (const [agentDir, store] of Object.entries(next)) {
     const previousStore = previous[agentDir];
@@ -519,7 +519,7 @@ function mergeRollbackAuthStoreCredentials(
   candidate: Record<string, AuthProfileStore>,
   current: Record<string, AuthProfileStore>,
   next: Record<string, AuthProfileStore>,
-  configs: [OConfig, OConfig, OConfig],
+  configs: [AurotroneConfig, AurotroneConfig, AurotroneConfig],
   mutationLineage: typeof activeSnapshotLineageAuthMutations,
   snapshotOwners: Record<string, RuntimeAuthProfileStoreMutationOwner>,
 ): Record<string, AuthProfileStore> {
@@ -732,7 +732,7 @@ export function activateSecretsRuntimeSnapshotState(params: {
   snapshot: PreparedSecretsRuntimeSnapshot;
   refreshContext: SecretsRuntimeRefreshContext | null;
   refreshHandler: RuntimeConfigSnapshotRefreshHandler | null;
-  runtimeSourceConfig?: OConfig;
+  runtimeSourceConfig?: AurotroneConfig;
   mergeLiveAuthBookkeeping?: boolean;
   preserveActivationLineage?: boolean;
   preserveRuntimeConfigPublication?: boolean;
@@ -881,7 +881,7 @@ export function prepareSecretsRuntimeSnapshotRestoreState(
     params.snapshot.sourceConfig,
     params.ownedSnapshot.sourceConfig,
     activeSnapshot.sourceConfig,
-  ) as OConfig;
+  ) as AurotroneConfig;
   const restoredConfig = preserveResolvedSecretRefValues(
     restoredSourceConfig,
     activeSnapshot.sourceConfig,
@@ -889,7 +889,7 @@ export function prepareSecretsRuntimeSnapshotRestoreState(
     mergeRollbackValue(params.snapshot.config, params.ownedSnapshot.config, activeSnapshot.config),
     restoredSourceConfig,
     activeSnapshot.sourceConfig,
-  ) as OConfig;
+  ) as AurotroneConfig;
   return {
     ...params,
     snapshot: {
@@ -996,8 +996,8 @@ export function hasActiveSecretsRuntimeSnapshotLineage(revision: number): boolea
 export function setSecretsRuntimeSourceSnapshotIfCurrent(params: {
   expectedSecretsRevision: number;
   expectedRuntimeConfigRevision: number;
-  runtimeSourceConfig: OConfig;
-  secretsSourceConfig: OConfig;
+  runtimeSourceConfig: AurotroneConfig;
+  secretsSourceConfig: AurotroneConfig;
 }): boolean {
   if (activeSnapshotRevision !== params.expectedSecretsRevision) {
     return false;
@@ -1018,7 +1018,7 @@ export function setSecretsRuntimeSourceSnapshotIfCurrent(params: {
   return true;
 }
 
-function advanceSecretsRuntimeSourceSnapshot(sourceConfig: OConfig): void {
+function advanceSecretsRuntimeSourceSnapshot(sourceConfig: AurotroneConfig): void {
   if (activeSnapshot) {
     activeSnapshot.sourceConfig = freezeJsonSnapshot(sourceConfig);
     activeSnapshotRevision += 1;
@@ -1033,8 +1033,8 @@ function advanceSecretsRuntimeSourceSnapshot(sourceConfig: OConfig): void {
 
 export function restoreSecretsRuntimeSourceSnapshotIfLineageCurrent(params: {
   expectedLineageRevision: number;
-  runtimeSourceConfig: OConfig;
-  secretsSourceConfig: OConfig;
+  runtimeSourceConfig: AurotroneConfig;
+  secretsSourceConfig: AurotroneConfig;
 }): boolean {
   if (!activeSnapshot || activeSnapshotLineageStartRevision !== params.expectedLineageRevision) {
     return false;

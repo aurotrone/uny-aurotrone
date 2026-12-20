@@ -293,7 +293,7 @@ export function createMeetingStatusPreludeSource(
   );
   const identityMatchedUrl = Boolean(expectedIdentity && currentIdentity === expectedIdentity);
   const identityVerifiedBeforeCall = identityMatchedUrl;
-  const previousRemoteCapture = window.__oMeetingRemoteAudio;
+  const previousRemoteCapture = window.__aurotroneMeetingRemoteAudio;
   if (canMutateSession && allowSessionAdoption && previousRemoteCapture && previousRemoteCapture.sessionId !== sessionId) {
     await previousRemoteCapture.stop();
   }

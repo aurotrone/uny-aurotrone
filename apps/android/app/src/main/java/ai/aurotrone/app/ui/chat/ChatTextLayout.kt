@@ -1,4 +1,4 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
 import android.icu.text.BreakIterator
 import java.util.Locale

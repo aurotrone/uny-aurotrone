@@ -1,11 +1,11 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createNonExitingRuntimeEnv,
   createPluginRecord,
   createPluginRegistry,
   createPluginRuntimeMock,
   disposePluginRegistryInstances,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { expect, it, onTestFinished, vi } from "vitest";
 import setupEntry from "../setup-entry.js";
 import { zalouserPlugin } from "./channel.js";

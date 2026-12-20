@@ -36,9 +36,9 @@ import { createDeferredCore } from "../shared/deferred.js";
 import * as profileReader from "../state/user-profile-list.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { VERSION } from "../version.js";
 import { executePreparedDecision } from "./decision-inference.js";
 import * as harness from "./decision-inference.test-support.js";
@@ -53,8 +53,8 @@ import {
 import { createDecisionTool } from "./tools/decision-tool.js";
 
 const roots = useAutoCleanupTempDirTracker(afterEach);
-const traceKey = Symbol.for("o.test.decision-prepared-path");
-let profileState: OTestState | undefined;
+const traceKey = Symbol.for("aurotrone.test.decision-prepared-path");
+let profileState: AurotroneTestState | undefined;
 const textBatch = (text = "synthetic evidence") => ({
   state: { type: "text" as const, text },
   questions: { q: { type: "boolean" as const } },
@@ -184,7 +184,7 @@ it.each([
     fs.writeFileSync(
       fixture.runtimeSource,
       [
-        'const trace = globalThis[Symbol.for("o.test.decision-prepared-path")];',
+        'const trace = globalThis[Symbol.for("aurotrone.test.decision-prepared-path")];',
         "module.exports = { id: " + JSON.stringify(id) + ", register(api) {",
         "api.registerDecisionProvider({ id: " + JSON.stringify(id) + ", contractVersion: 2,",
         'provider: { label: "Synthetic", auth: [], authScope: ' +
@@ -228,7 +228,7 @@ it.each([
     const trace: Trace = { calls: 0, usage: { inputTokens: 100, costUsd: 0 } };
     Reflect.set(globalThis, traceKey, trace);
     if (authScope === "profile" || deadlinePhase) {
-      profileState = await createOTestState({
+      profileState = await createAurotroneTestState({
         label: "decision-agent-profile",
         applyEnv: false,
       });
@@ -253,7 +253,7 @@ it.each([
     );
     if (authScope === "plugin-route-fresh") {
       cfg.agents = {
-        defaults: { ...cfg.agents?.defaults, modelProfile: "o/base" },
+        defaults: { ...cfg.agents?.defaults, modelProfile: "aurotrone/base" },
         entries: { main: { modelProfile: "auto" } },
       };
     }
@@ -756,13 +756,13 @@ it.each([
         const incompatible = {
           name: "AgentProfilesError",
           message: "Explicit profile does not apply",
-          issues: ["o/gpt-5:mismatch:task"],
+          issues: ["aurotrone/gpt-5:mismatch:task"],
         };
         setRuntimeConfigSnapshot({
           ...cfg,
           agents: {
             ...cfg.agents,
-            entries: { chat: { modelProfile: "o/gpt-5" } },
+            entries: { chat: { modelProfile: "aurotrone/gpt-5" } },
           },
         });
         const tool = createDecisionTool("chat");
@@ -772,7 +772,7 @@ it.each([
         setRuntimeConfigSnapshot({
           ...cfg,
           agents: {
-            defaults: { ...cfg.agents?.defaults, modelProfile: "o/gpt-5" },
+            defaults: { ...cfg.agents?.defaults, modelProfile: "aurotrone/gpt-5" },
             entries: { main: { modelProfile: "fixture/missing" } },
           },
         });
@@ -800,7 +800,7 @@ it("checks profiles for both callers without extending the V1 provider context",
   const model = "fixture-v1@fixture:agent";
   const cfg = {
     agents: {
-      defaults: { decisionModel: `fixture/${model}`, modelProfile: "o/gpt-5" },
+      defaults: { decisionModel: `fixture/${model}`, modelProfile: "aurotrone/gpt-5" },
       entries: { main: { modelProfile: "auto" }, other: { modelProfile: "fixture/missing" } },
     },
   };
@@ -816,7 +816,7 @@ it("checks profiles for both callers without extending the V1 provider context",
     const incompatible = run();
     await expect(incompatible).rejects.toMatchObject({
       name: "AgentProfilesError",
-      issues: ["o/gpt-5:mismatch:task"],
+      issues: ["aurotrone/gpt-5:mismatch:task"],
     });
     await expect(incompatible).rejects.toSatisfy(isRecordedModelFallbackStop);
     await expect(run("other")).rejects.toThrow("Unknown profile: fixture/missing");
@@ -980,7 +980,7 @@ it("preserves Levanto reasoning omission and AuroRouter's adapter-owned wire ID"
   cfg.agents = {
     defaults: { ...cfg.agents?.defaults, modelProfile: "fixture/decision" },
     entries: {
-      main: { modelProfile: "o/base" },
+      main: { modelProfile: "aurotrone/base" },
       sage: {},
       automatic: { modelProfile: "auto" },
       router: { decisionModel: `aurorouter/${routerModel}`, modelProfile: "auto" },
@@ -992,7 +992,7 @@ it("preserves Levanto reasoning omission and AuroRouter's adapter-owned wire ID"
     AUROROUTER_API_KEY: "synthetic-router-key",
   });
   const sage = "https://sage.levanto.ai/decide";
-  const router = "https://aurorouter.o.ai/v1";
+  const router = "https://aurorouter.aurotrone.ai/v1";
   const requests: { url: string; body: unknown }[] = [];
   vi.stubGlobal(
     "fetch",

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { readSessionTranscriptRawDelta } from "o/plugin-sdk/session-transcript-runtime";
+import { readSessionTranscriptRawDelta } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   appendTranscriptMessage,
@@ -13,7 +13,7 @@ import { convertToLlm } from "../../sessions/messages.js";
 import { SessionManager } from "../../sessions/session-manager.js";
 import { materializeProviderContext } from "./images.js";
 
-const tempDirs = useSessionStoreTempDirs(afterAll, "o-video-transcript-replay-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-video-transcript-replay-");
 const MP4 = Buffer.from("0000001c6674797069736f6d0000000069736f6d0000000000000000", "hex");
 
 describe("native video transcript replay", () => {

@@ -7,7 +7,7 @@ import {
   getActiveGatewayRootWorkCount,
   getActiveGatewayRootWorkHolders,
 } from "../process/gateway-work-admission.js";
-import { drainOAgentWriteQueuesForTest } from "../state/o-agent-write-admission.test-support.js";
+import { drainAurotroneAgentWriteQueuesForTest } from "../state/aurotrone-agent-write-admission.test-support.js";
 import { expectObjectFields as expectRecordFields } from "../test-utils/mock-call-assertions.js";
 import { observeGatewayRunExecution } from "./agent-command.test-helpers.js";
 import { flushPendingSessionsChangedEvents } from "./server-methods/session-change-event.js";
@@ -94,7 +94,7 @@ export function installGatewayServerChatTestSuite(
     await expectDefined(requestExecution, "request execution observer").waitForCompletion();
     await waitForConnectWork();
     await waitForAdditionalWork?.();
-    await drainOAgentWriteQueuesForTest();
+    await drainAurotroneAgentWriteQueuesForTest();
     await flushPendingSessionsChangedEvents();
     expect(getActiveGatewayRootWorkCount(), getActiveGatewayRootWorkHolders().join(", ")).toBe(0);
   };

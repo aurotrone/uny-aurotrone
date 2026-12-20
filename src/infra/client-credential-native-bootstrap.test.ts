@@ -146,7 +146,7 @@ it.each(["", identity + auth])(
   "inspects empty state or refuses native credentials before contacting selected PostgreSQL",
   async (schema) => {
     const root = directories.make("native-bootstrap-capture-");
-    const shared = path.join(root, "state", "o.sqlite");
+    const shared = path.join(root, "state", "aurotrone.sqlite");
     fs.mkdirSync(path.dirname(shared));
     {
       using source = openNodeSqliteDatabase(shared);
@@ -230,7 +230,7 @@ it.each([false, true])(
   async (authTablePresent) => {
     const root = directories.make("independent-admission-");
     const env = { ...process.env, HOME: root, USERPROFILE: root, AUROTRONE_STATE_DIR: root };
-    const pathname = path.join(root, "state", "o.sqlite");
+    const pathname = path.join(root, "state", "aurotrone.sqlite");
     fs.mkdirSync(path.dirname(pathname), { recursive: true });
     {
       using source = openNodeSqliteDatabase(pathname);
@@ -331,7 +331,7 @@ it.each([false, true])(
 it("keeps refreshed independent credentials when only the source device was renumbered", () => {
   const root = directories.make("independent-renumbered-");
   const env = { ...process.env, HOME: root, USERPROFILE: root, AUROTRONE_STATE_DIR: root };
-  const pathname = path.join(root, "state", "o.sqlite");
+  const pathname = path.join(root, "state", "aurotrone.sqlite");
   fs.mkdirSync(path.dirname(pathname), { recursive: true });
   {
     using source = openNodeSqliteDatabase(pathname);

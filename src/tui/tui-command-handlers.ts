@@ -148,7 +148,7 @@ export function createCommandHandlers(context: CommandHandlerContext) {
 
   const setAgent = async (id: string) => {
     await setSession("", normalizeAgentId(id));
-    chatLog.addSystem(`agent set to ${state.currentAgentId}; use /o to return`);
+    chatLog.addSystem(`agent set to ${state.currentAgentId}; use /aurotrone to return`);
   };
 
   const beginPickerRequest = (): PickerRequest => {
@@ -825,7 +825,7 @@ export function createCommandHandlers(context: CommandHandlerContext) {
           message: {
             role: "user",
             content: [{ type: "text", text }],
-            __o: { idempotencyKey: `${runId}:user` },
+            __aurotrone: { idempotencyKey: `${runId}:user` },
           },
           runId,
           scope: sendScope,

@@ -6,12 +6,12 @@ import {
   buildDefaultToolPolicyPipelineSteps,
 } from "../../../agents/tool-policy-pipeline.js";
 import { mergeAlsoAllowPolicy, resolveToolProfilePolicy } from "../../../agents/tool-policy.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { AgentToolsConfig } from "../../../config/types.tools.js";
 import { validateConfigObjectWithPlugins } from "../../../config/validation.js";
 import { applyLegacyDoctorMigrations } from "./legacy-config-compat.js";
 
-type PolicyCase = [string, OConfig["tools"], AgentToolsConfig, string?, string?];
+type PolicyCase = [string, AurotroneConfig["tools"], AgentToolsConfig, string?, string?];
 
 const tools = [
   ...listCoreToolSections({ swarmEnabled: true }).flatMap((section) =>
@@ -25,7 +25,7 @@ function grants(allow: string[], alsoAllow: string[], profile?: AgentToolsConfig
   return { allow, alsoAllow, ...(profile ? { profile } : {}) };
 }
 
-function effective(config: OConfig, modelProvider?: string, modelId?: string) {
+function effective(config: AurotroneConfig, modelProvider?: string, modelId?: string) {
   const policy = resolveEffectiveToolPolicy({
     config,
     agentId: "restricted",
@@ -53,12 +53,12 @@ function effective(config: OConfig, modelProvider?: string, modelId?: string) {
   };
 }
 
-function repair(config: OConfig) {
+function repair(config: AurotroneConfig) {
   const result = applyLegacyDoctorMigrations(config, {
     sourceConfigBeforeMigrations: config,
     pluginContracts: false,
   });
-  return { ...result, config: (result.next ?? config) as OConfig };
+  return { ...result, config: (result.next ?? config) as AurotroneConfig };
 }
 
 const restricted = { allow: ["session_status", "exec"], alsoAllow: ["session_status"] };
@@ -104,7 +104,7 @@ const cases: PolicyCase[] = [
 ];
 
 it.each(cases)("preserves profile grants: %s", (name, global, agent, provider, model) => {
-  const raw: OConfig = {
+  const raw: AurotroneConfig = {
     tools: global,
     agents: { ownership: "explicit", entries: { restricted: { tools: agent } } },
   };

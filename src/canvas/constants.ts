@@ -1,6 +1,6 @@
 import type { PluginNodeCapabilitySurface } from "../gateway/plugin-node-capability.js";
 
-const CANVAS_HOST_PATH = "/__o__/canvas";
+const CANVAS_HOST_PATH = "/__aurotrone__/canvas";
 export const CANVAS_DOCUMENTS_PATH = `${CANVAS_HOST_PATH}/documents`;
 
 const CANVAS_NODE_CAPABILITY: PluginNodeCapabilitySurface = {

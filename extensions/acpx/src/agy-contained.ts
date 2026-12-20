@@ -3,8 +3,8 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { AgentHarnessPreflightError } from "o/plugin-sdk/agent-harness-runtime";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+import { AgentHarnessPreflightError } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import type { AcpRuntimeHandle, AcpRuntimeStatus } from "../runtime-api.js";
 import { readAcpSelectOption } from "./harness-config-option.js";
 import { resolveNativeCliLaunch } from "./native-cli-launch.js";
@@ -35,7 +35,7 @@ process.stdin.on("end", () => {
   } catch {}
   process.stdout.write(
     JSON.stringify(
-      name?.startsWith("mcp_o_")
+      name?.startsWith("mcp_aurotrone_")
         ? { decision: "allow" }
         : name === "call_mcp_tool" && server === "aurotrone"
           ? { decision: "auto_approve" }
@@ -48,8 +48,8 @@ process.stdin.on("end", () => {
 });
 `;
 
-export function buildAgyContainedToolGuidance(hasOTools: boolean): string {
-  return hasOTools
+export function buildAgyContainedToolGuidance(hasAurotroneTools: boolean): string {
+  return hasAurotroneTools
     ? "Antigravity built-in tools are disabled in this turn. Use only tools from the `aurotrone` MCP server."
     : "Antigravity built-in tools are disabled in this turn and no other tools are available. Answer without calling tools.";
 }
@@ -57,7 +57,7 @@ export function buildAgyContainedToolGuidance(hasOTools: boolean): string {
 function buildAgyContainedHooks(denyScriptPath: string): string {
   const quote = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
   return `${JSON.stringify({
-    "o-contained": {
+    "aurotrone-contained": {
       PreToolUse: [
         {
           matcher: "*",
@@ -208,7 +208,7 @@ export async function withAgyThrowawayGeminiDir<T>(
     return await run([...params.command]);
   }
   const geminiDir = await fs.mkdtemp(
-    path.join(resolvePreferredOTmpDir(), "o-agy-probe-"),
+    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-agy-probe-"),
   );
   try {
     const cliDir = path.join(geminiDir, "antigravity-cli");

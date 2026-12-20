@@ -26,7 +26,7 @@ agent. `aurotrone agents add` still maps a new display name to a fresh id.
 
 A configured agent with a reserved ID conflicts with managed setup, and for the `aurotrone` ID the setup helper is omitted. Full Access and tool allowlists do not resolve the conflict. To fix it, move the agent to a non-reserved ID while preserving its workspace, sessions, database, channel bindings, and credentials. There is no automatic rename: changing only the config key or deleting and recreating the agent does not keep history. Back up the affected state first.
 
-The `aurotrone` setup tool manages only the Gateway hosting the conversation. It does not select another Gateway by node or host. `/o` rescue accepts supported commands, not free-form setup instructions, and cannot enable a missing tool from free-form text.
+The `aurotrone` setup tool manages only the Gateway hosting the conversation. It does not select another Gateway by node or host. `/aurotrone` rescue accepts supported commands, not free-form setup instructions, and cannot enable a missing tool from free-form text.
 
 ## Examples
 
@@ -42,7 +42,7 @@ aurotrone agents bindings
 aurotrone agents bind --agent work --bind telegram:ops
 aurotrone agents unbind --agent work --bind telegram:ops
 aurotrone agents set-identity --workspace ~/.aurotrone/workspace --from-identity
-aurotrone agents set-identity --agent main --avatar avatars/o.png
+aurotrone agents set-identity --agent main --avatar avatars/aurotrone.png
 aurotrone agents render-blobster design.json --out ~/.aurotrone/workspace/avatars/blobster.svg
 aurotrone agents delete work
 ```
@@ -78,7 +78,7 @@ Basic non-interactive creation uses the local Gateway while it is running and ne
 
 `--role` works in interactive and non-interactive creation, including `--json`.
 Bundled roles are [Template sources](/cli/templates): each role directory contains a
-`AUROTRONE.md` manifest with identity and `SOUL.md` content, plus its operating
+`AURO.md` manifest with identity and `SOUL.md` content, plus its operating
 program in `workspace/AGENTS.md`. Available roles:
 
 | Role          | Title          | Purpose                                                              |
@@ -259,7 +259,7 @@ aurotrone agents set-identity --workspace ~/.aurotrone/workspace --from-identity
 Override fields explicitly:
 
 ```bash
-aurotrone agents set-identity --agent main --name "Aurotrone" --emoji "🦞" --avatar avatars/o.png
+aurotrone agents set-identity --agent main --name "Aurotrone" --emoji "🦞" --avatar avatars/aurotrone.png
 ```
 
 Relocate the stored workspace:
@@ -280,7 +280,7 @@ Config sample:
           name: "Aurotrone",
           theme: "space lobster",
           emoji: "🦞",
-          avatar: "avatars/o.png",
+          avatar: "avatars/aurotrone.png",
         },
       },
     },

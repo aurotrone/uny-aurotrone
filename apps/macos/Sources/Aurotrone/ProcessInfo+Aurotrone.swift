@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 extension ProcessInfo {
     var isPreview: Bool {
@@ -14,7 +14,7 @@ extension ProcessInfo {
         return launchdLabel
     }
 
-    /// Nix deployments may write defaults into a stable suite (`ai.o.mac`) even if the shipped
+    /// Nix deployments may write defaults into a stable suite (`ai.aurotrone.mac`) even if the shipped
     /// app bundle identifier changes (and therefore `AppDefaults.standard` domain changes).
     static func resolveNixMode(
         environment: [String: String],
@@ -24,8 +24,8 @@ extension ProcessInfo {
     {
         // Only consult the stable suite when running as a .app bundle.
         // This avoids local developer machines accidentally influencing unit tests.
-        environment["AUROTRONE_NIX_MODE"] == "1" || standard.bool(forKey: "o.nixMode") ||
-            (isAppBundle && stableSuite?.bool(forKey: "o.nixMode") == true)
+        environment["AUROTRONE_NIX_MODE"] == "1" || standard.bool(forKey: "aurotrone.nixMode") ||
+            (isAppBundle && stableSuite?.bool(forKey: "aurotrone.nixMode") == true)
     }
 
     var isNixMode: Bool {
@@ -41,6 +41,6 @@ extension ProcessInfo {
     }
 
     var isRunningTests: Bool {
-        OProcessInfo.isRunningTests
+        AurotroneProcessInfo.isRunningTests
     }
 }

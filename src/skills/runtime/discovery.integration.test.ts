@@ -56,7 +56,7 @@ function request(dir = workspace): WorkspaceSkillSourceRequest {
   return {
     sourcePlan: {
       workspaceDir: dir,
-      roots: [{ dir: skills, source: "o-workspace", tier: "workspace" }],
+      roots: [{ dir: skills, source: "aurotrone-workspace", tier: "workspace" }],
       pluginSkillRoots: [],
       managedSkillsDir: skills,
     },
@@ -232,7 +232,7 @@ it("retires idle discovery workers while retaining the catalog and explicit refr
     }
     const exited = once(worker, "exit", { signal: AbortSignal.timeout(5_000) });
     clock.mockReturnValue(1_000);
-    channel("o.memory.critical").publish(undefined);
+    channel("aurotrone.memory.critical").publish(undefined);
     await expect(
       withinTest(exited, signal),
       "idle discovery worker exits after critical pressure",
@@ -556,7 +556,7 @@ it.each([false, true])(
       await write("Personal", home, ".agents/skills/guide");
     }
     const input = request();
-    input.sourcePlan.roots = [{ dir: skills, source: "o-workspace", tier: "workspace" }];
+    input.sourcePlan.roots = [{ dir: skills, source: "aurotrone-workspace", tier: "workspace" }];
     expect(await descriptions(input, false)).toEqual(missing ? [] : ["Personal"]);
     const platform = Object.getOwnPropertyDescriptor(process, "platform")!;
     const { watch, ready } = observeWatchAdmission();

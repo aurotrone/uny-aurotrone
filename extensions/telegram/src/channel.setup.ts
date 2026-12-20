@@ -1,4 +1,4 @@
-import type { ChannelPlugin } from "o/plugin-sdk/channel-core";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
 import type { ResolvedTelegramAccount } from "./accounts.js";
 import type { TelegramProbe } from "./probe.js";
 import { telegramSetupContract } from "./setup-core.js";

@@ -10,7 +10,7 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   disposeSessionReadContexts,
   identifiedClient,
@@ -23,7 +23,7 @@ import * as transcriptTitles from "../../gateway/session-transcript-title-reader
 import { withPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { callAgentToolGatewayRequest } from "./in-process-gateway.js";
 import type { GatewaySessionListRow, SessionListRow } from "./sessions-helpers.js";
 import { createSessionsListTool } from "./sessions-list-tool.js";
@@ -43,10 +43,10 @@ async function withInventory(
     readSessionIds: () => string[];
   }) => Promise<void>,
 ) {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const owner = ensureProfileForEmail("inventory-title-owner@example.test");
     const viewer = ensureProfileForEmail("inventory-title-reader@example.test");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...VALID_CONFIG,
       agents: { entries: { main: {}, other: {} } },
       gateway: {

@@ -1,18 +1,18 @@
 import { expect, it } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { runWithSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { mutateCronJobsInWorker } from "./guarded-mutation.worker.js";
 import type { CronJobMutation } from "./job-mutations.types.js";
 import { removeCronSchedulerSnapshot } from "./scheduler-config.worker.js";
 
 it("reuses one inventory per mutation while publishing names and preserving definition generations", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { layout: "state-only", prefix: "cron-mutation-inventory-" },
     async (state) => {
-      const database = openOStateDatabase();
+      const database = openAurotroneStateDatabase();
       const storeKey = state.statePath("cron", "jobs.json");
       let nowMs = 1_000;
       const reads = trackSqliteStatementExecutions(

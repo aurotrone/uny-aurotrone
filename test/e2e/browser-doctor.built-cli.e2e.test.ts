@@ -1,15 +1,15 @@
 import { expect, it } from "vitest";
 import { acquireTestPortBlock } from "../../src/test-utils/port-claims.js";
-import { createOTestInstance } from "../helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../helpers/aurotrone-test-instance.js";
 
 it("explains why a stopped managed browser cannot start", async ({ onTestFinished }) => {
   const { port, release } = await acquireTestPortBlock({ offsets: [0, 1, 16, 17, 18] });
   onTestFinished(release);
   const missingExecutable = "missing-test-chromium";
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name: "browser-doctor-built-cli",
     port,
-    entrypoint: ["o.mjs"],
+    entrypoint: ["aurotrone.mjs"],
     env: {
       AUROTRONE_DISABLE_BUNDLED_SOURCE_OVERLAYS: "1",
       AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: undefined,

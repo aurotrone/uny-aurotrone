@@ -2,7 +2,7 @@ import { once } from "node:events";
 import { expect, it, vi } from "vitest";
 import { WebSocketServer } from "ws";
 import { createDeferred } from "../../test/helpers/promise.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { callGateway } from "./call.js";
 import {
   buildMinimalGatewayHelloOkPayload,
@@ -13,7 +13,7 @@ import {
 } from "./minimal-gateway.test-helpers.js";
 
 it("accepts a legacy Gateway's final after 100 seconds without a tick", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const server = new WebSocketServer({ host: "127.0.0.1", port: 0 });
     const accepted = createDeferred();
     const final = createDeferred<() => void>();

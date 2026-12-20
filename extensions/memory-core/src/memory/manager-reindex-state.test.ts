@@ -2,7 +2,7 @@ import {
   hashText,
   MEMORY_CHUNKING_VERSION,
   type MemorySource,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { describe, expect, it } from "vitest";
 import {
   canRepairIndexConfiguration,
@@ -274,7 +274,7 @@ describe("memory reindex state", () => {
       resolveMemoryIndexProviderIdentities({ provider: { id: "local", model: "other" } }),
     );
   });
-  it("invalidates indexes with missing provenance version as O-owned", () => {
+  it("invalidates indexes with missing provenance version as Aurotrone-owned", () => {
     expect(identity({ meta: createMeta({ provenanceVersion: undefined }) })).toEqual({
       status: "mismatched",
       reason: "index provenance classifier changed",
@@ -298,7 +298,7 @@ describe("memory reindex state", () => {
     },
   );
 
-  it("classifies missing metadata as O-owned", () => {
+  it("classifies missing metadata as Aurotrone-owned", () => {
     expect(identity({ meta: null })).toEqual({
       status: "missing",
       reason: "index metadata is missing",

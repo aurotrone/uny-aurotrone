@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it } from "vitest";
 import { wrapCrabboxNodeScript } from "./crabbox-worker-script.js";
 
@@ -51,7 +51,7 @@ describe("Crabbox guest Node script transport", () => {
       "$ErrorActionPreference = 'Stop'
       $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue
       if (-not $node) { throw 'Cloud worker requires Node.js on PATH; update the Crabbox Windows bootstrap image and reprovision the worker' }
-      $scriptPath = Join-Path $env:TEMP ('o-' + [Guid]::NewGuid().ToString('N') + '.cjs')
+      $scriptPath = Join-Path $env:TEMP ('aurotrone-' + [Guid]::NewGuid().ToString('N') + '.cjs')
       try {
         $source = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('Y29uc29sZS5sb2coIldpbmRvd3Mg8J+mniDigJQg5pel5pys6KqeIik7Cg=='))
         [IO.File]::WriteAllText($scriptPath, $source, [Text.UTF8Encoding]::new($false))

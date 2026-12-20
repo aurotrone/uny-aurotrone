@@ -81,7 +81,7 @@ describe("UsageInsights", () => {
       ?.closest(".usage-summary-card");
     expect(text(cacheCard, ".usage-summary-value")).toBe("30.0%");
     expect(text(cacheCard, ".usage-summary-sub")).toBe("300 cached · 1.0K prompt");
-    const tooltips = [...container.querySelectorAll("o-tooltip")];
+    const tooltips = [...container.querySelectorAll("aurotrone-tooltip")];
     expect(buttons).toHaveLength(3);
     expect(tooltips).toHaveLength(3);
     expect(
@@ -113,7 +113,7 @@ describe("UsageInsights", () => {
 
     await Promise.all(tooltips.map((tooltip) => tooltip.updateComplete));
     const button = buttons[0]!;
-    const tooltip = button.closest("o-tooltip")!;
+    const tooltip = button.closest("aurotrone-tooltip")!;
     button.click();
     await tooltip.updateComplete;
     const popup = tooltip.shadowRoot?.querySelector(".tooltip-surface[popover]");
@@ -127,7 +127,7 @@ describe("UsageInsights", () => {
     }));
     flush();
     expect(container.querySelector("#usage-summary-hint-throughput")).toBe(button);
-    expect(button.closest("o-tooltip")).toBe(tooltip);
+    expect(button.closest("aurotrone-tooltip")).toBe(tooltip);
     expect(tooltip.shadowRoot?.querySelector(".tooltip-surface[popover]")).toBe(popup);
     expect(document.activeElement).toBe(button);
     const messagesCard = [...container.querySelectorAll(".usage-summary-card")].find(

@@ -8,9 +8,9 @@ import { createConfigIO } from "../config/io.factory.js";
 import { getDatabaseEngineSelection } from "../infra/database-engine/context.js";
 import { resetDatabaseEngineSelectionForTest } from "../infra/database-engine/context.test-support.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { createPathResolutionEnv } from "../test-utils/env.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { readConfigSnapshotForEngineSelection } from "./config-preflight-snapshot.js";
@@ -20,18 +20,18 @@ const dirs = useAutoCleanupTempDirTracker(afterEach);
 function writePostgresAnchor(filename: string) {
   fs.mkdirSync(path.dirname(filename), { recursive: true });
   using anchor = new DatabaseSync(filename);
-  anchor.exec("CREATE TABLE o_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
-  anchor.exec("INSERT INTO o_engine_anchor VALUES ('workboard', 'postgres', 'port_legacy')");
+  anchor.exec("CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
+  anchor.exec("INSERT INTO aurotrone_engine_anchor VALUES ('workboard', 'postgres', 'port_legacy')");
 }
 
 it.each(["direct", "root include", "database include"])(
   "persists published 2026.11.1 intent through Workboard config commits (%s)",
   async (format) => {
-    const home = dirs.make("o-workboard-upgrade-");
+    const home = dirs.make("aurotrone-workboard-upgrade-");
     const env = createPathResolutionEnv(home, { AUROTRONE_CONFIG_PATH: undefined });
     resetDatabaseEngineSelectionForTest();
-    const statePath = openOStateDatabase({ env }).path;
-    await closeOStateDatabaseByPathAsync(statePath);
+    const statePath = openAurotroneStateDatabase({ env }).path;
+    await closeAurotroneStateDatabaseByPathAsync(statePath);
     const anchorPath = path.join(home, ".aurotrone/plugins/workboard/workboard.sqlite");
     writePostgresAnchor(anchorPath);
     const configPath = path.join(home, ".aurotrone/aurotrone.json");
@@ -142,7 +142,7 @@ it.each(["direct", "root include", "database include"])(
         workboard: "postgres",
       });
     } finally {
-      await closeOStateDatabaseByPathAsync(statePath);
+      await closeAurotroneStateDatabaseByPathAsync(statePath);
       resetDatabaseEngineSelectionForTest();
     }
   },
@@ -155,17 +155,17 @@ it.each([
 ])(
   "preserves global PostgreSQL intent with $state state and explicit families $families",
   async ({ state, families }) => {
-    const home = dirs.make("o-global-postgres-");
+    const home = dirs.make("aurotrone-global-postgres-");
     const env = createPathResolutionEnv(home, { AUROTRONE_CONFIG_PATH: undefined });
-    const statePath = path.join(home, ".aurotrone/state/o.sqlite");
+    const statePath = path.join(home, ".aurotrone/state/aurotrone.sqlite");
     writePostgresAnchor(statePath);
     if (state === "empty") {
       using db = new DatabaseSync(statePath);
-      db.exec("DROP TABLE o_engine_anchor; VACUUM");
+      db.exec("DROP TABLE aurotrone_engine_anchor; VACUUM");
     }
     if (state === "sqlite") {
       using db = new DatabaseSync(statePath);
-      db.exec("DROP TABLE o_engine_anchor; CREATE TABLE fixture_state (value TEXT)");
+      db.exec("DROP TABLE aurotrone_engine_anchor; CREATE TABLE fixture_state (value TEXT)");
       db.exec("INSERT INTO fixture_state VALUES ('retained')");
     }
     writePostgresAnchor(path.join(home, ".aurotrone/plugins/workboard/workboard.sqlite"));
@@ -198,7 +198,7 @@ it.each([
 ])(
   "selects the final PostgreSQL target using the supplied environment ($mode)",
   async ({ isolated, options }) => {
-    const home = dirs.make("o-engine-target-");
+    const home = dirs.make("aurotrone-engine-target-");
     const bootstrap = path.join(home, ".aurotrone");
     const target = path.join(home, "target");
     fs.mkdirSync(bootstrap);

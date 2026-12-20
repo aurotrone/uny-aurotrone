@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { RuntimeEnv } from "../../runtime.js";
 import type { ChannelId } from "./channel-id.types.js";
 import { PAIRING_APPROVED_MESSAGE } from "./pairing-message.js";
@@ -19,7 +19,7 @@ export function getPairingAdapter(channelId: ChannelId): ChannelPairingAdapter |
 export async function notifyPairingApproved(params: {
   channelId: ChannelId;
   id: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string;
   meta?: Record<string, string>;
   runtime?: RuntimeEnv;

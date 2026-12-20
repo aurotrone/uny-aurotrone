@@ -1,11 +1,11 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 
-export function openAIImageConfig(provider: Omit<ModelProviderConfig, "models">): OConfig {
+export function openAIImageConfig(provider: Omit<ModelProviderConfig, "models">): AurotroneConfig {
   return { models: { providers: { openai: { ...provider, models: [] } } } };
 }
 
-export function codexImageFallbackConfig(fallback = "openai/gpt-6-luna"): OConfig {
+export function codexImageFallbackConfig(fallback = "openai/gpt-6-luna"): AurotroneConfig {
   return {
     agents: {
       defaults: {

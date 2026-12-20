@@ -20,7 +20,7 @@ import {
   finishUpdateRun,
   recordUpdateRunVerification,
 } from "../infra/update-run-ledger.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { runDoctorLintCli } from "./doctor-lint.js";
 import { collectRecoveryDiskUsage, formatRecoveryDiskUsage } from "./recovery-disk-usage.js";
 import { buildStatusCommandOverviewRows } from "./status-overview-rows.js";
@@ -28,7 +28,7 @@ import { createStatusCommandOverviewRowsParams } from "./status.test-support.js"
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
 it("reports logical bytes and distinct eligibility counts by kind through status text", async () => {
-  await withOTestState({ label: "recovery-usage", applyEnv: true }, async (state) => {
+  await withAurotroneTestState({ label: "recovery-usage", applyEnv: true }, async (state) => {
     const root = resolveUpdateCaptureRoot(state.stateDir);
     fs.mkdirSync(root, { recursive: true });
     const captures: Array<{ runId: string; bytes: number }> = [];
@@ -63,7 +63,7 @@ it("reports logical bytes and distinct eligibility counts by kind through status
     fs.writeFileSync(path.join(root, doctor, UPDATE_CAPTURE_PRIVACY_MARKER), "");
     fs.writeFileSync(path.join(root, doctor, "original"), Buffer.alloc(17));
     fs.mkdirSync(state.statePath("state"), { recursive: true });
-    const original = state.statePath("state", "o.sqlite.pre-startup-migration-old.bak");
+    const original = state.statePath("state", "aurotrone.sqlite.pre-startup-migration-old.bak");
     fs.writeFileSync(original, Buffer.alloc(19));
     using scanClock = vi.spyOn(performance, "now");
     scanClock.mockReturnValue(0);
@@ -94,20 +94,20 @@ it("reports logical bytes and distinct eligibility counts by kind through status
 it.each(["entry-limit", "metadata-byte-limit", "time-limit"] as const)(
   "returns an honest incomplete result at %s without changing recovery files",
   async (reason) => {
-    await withOTestState({ label: "recovery-usage-bounded" }, async (state) => {
+    await withAurotroneTestState({ label: "recovery-usage-bounded" }, async (state) => {
       fs.mkdirSync(state.statePath("state"), { recursive: true });
       if (reason === "metadata-byte-limit") {
         fs.writeFileSync(
-          state.statePath("state", "o.sqlite"),
+          state.statePath("state", "aurotrone.sqlite"),
           Buffer.alloc(3 * 1024 * 1024),
         );
       }
-      const original = state.statePath("state", "o.sqlite.pre-startup-migration-old.bak");
+      const original = state.statePath("state", "aurotrone.sqlite.pre-startup-migration-old.bak");
       fs.writeFileSync(original, "keep me");
       if (reason === "entry-limit") {
         for (let index = 0; index < 2_001; index++) {
           fs.writeFileSync(
-            state.statePath("state", `o.sqlite.pre-startup-migration-${index}.bak`),
+            state.statePath("state", `aurotrone.sqlite.pre-startup-migration-${index}.bak`),
             "",
           );
         }
@@ -131,11 +131,11 @@ it.each(["entry-limit", "metadata-byte-limit", "time-limit"] as const)(
 );
 
 it("charges rollback receipts to the status metadata budget", async () => {
-  await withOTestState({ label: "recovery-usage-receipts" }, async (state) => {
+  await withAurotroneTestState({ label: "recovery-usage-receipts" }, async (state) => {
     fs.mkdirSync(state.statePath("state"), { recursive: true });
     for (let index = 0; index < 40; index++) {
       fs.writeFileSync(
-        state.statePath("state", `o.sqlite.migrated-run${index}.receipt.json`),
+        state.statePath("state", `aurotrone.sqlite.migrated-run${index}.receipt.json`),
         `{"padding":"${"x".repeat(60 * 1024)}"}`,
       );
     }
@@ -145,7 +145,7 @@ it("charges rollback receipts to the status metadata budget", async () => {
 });
 
 it("charges the release trial record to the status metadata budget", async () => {
-  await withOTestState({ label: "recovery-usage-trial" }, async (state) => {
+  await withAurotroneTestState({ label: "recovery-usage-trial" }, async (state) => {
     fs.mkdirSync(state.statePath("git-install", "releases"), { recursive: true });
     fs.writeFileSync(
       state.statePath("git-install", "releases", ".trial"),
@@ -157,9 +157,9 @@ it("charges the release trial record to the status metadata budget", async () =>
 });
 
 it("includes the same read-only recovery inventory in Doctor lint JSON", async () => {
-  await withOTestState({ label: "doctor-recovery-usage", applyEnv: true }, async (state) => {
+  await withAurotroneTestState({ label: "doctor-recovery-usage", applyEnv: true }, async (state) => {
     fs.mkdirSync(state.statePath("state"), { recursive: true });
-    const original = state.statePath("state", "o.sqlite.pre-startup-migration-old.bak");
+    const original = state.statePath("state", "aurotrone.sqlite.pre-startup-migration-old.bak");
     fs.writeFileSync(original, "original");
     const output: string[] = [];
     using stdout = vi.spyOn(process.stdout, "write");
@@ -182,7 +182,7 @@ it("includes the same read-only recovery inventory in Doctor lint JSON", async (
 });
 
 it("keeps originals protected after incomplete dependency discovery skips another manifest", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "recovery-partial-dependencies", applyEnv: true },
     async (state) => {
       const storePath = path.join(state.sessionsDir(), "sessions.json");

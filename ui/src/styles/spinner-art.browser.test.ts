@@ -37,9 +37,9 @@ const fixture = `
   <div id="approval" data-art="--spinner-mask-large" class="approval-page__spinner"></div>
   <span id="custodian" data-art="--spinner-mask" class="custodian__history-spinner"></span>
   <div class="device-pair-setup__loading"><span id="device-pair" data-art="--spinner-mask" class="device-pair-setup__spinner"></span></div>
-  <o-panel-loading-skeleton>
+  <aurotrone-panel-loading-skeleton>
     <div class="desktop-loading"><span id="panel" data-art="--spinner-mask-large" class="desktop-spinner"></span></div>
-  </o-panel-loading-skeleton>
+  </aurotrone-panel-loading-skeleton>
   <span style="position:relative;display:block;width:40px;height:40px">
     <span id="sign-in" data-art="--spinner-mask-large" class="wizard-sign-in__ring"></span>
   </span>

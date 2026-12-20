@@ -2,11 +2,11 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
-import { canAccess, canAccessSync } from "o/plugin-sdk/path-existence-runtime";
-import { runExec } from "o/plugin-sdk/process-runtime";
-import { tryReadSecretFileSync } from "o/plugin-sdk/secret-file-runtime";
-import { asRecord, isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { canAccess, canAccessSync } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { runExec } from "aurotrone/plugin-sdk/process-runtime";
+import { tryReadSecretFileSync } from "aurotrone/plugin-sdk/secret-file-runtime";
+import { asRecord, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveTrustedOnePasswordCli } from "../onepassword-op-path.js";
 import { OnePasswordError } from "./errors.js";
 

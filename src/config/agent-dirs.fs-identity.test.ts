@@ -6,7 +6,7 @@ import { findDuplicateAgentDirs } from "./agent-dirs.js";
 
 describe("agent directory filesystem identity", () => {
   it("keeps case-distinct directories separate on a case-sensitive volume", async () => {
-    await withTestDir({ prefix: "o-agent-dirs-case-" }, async (root) => {
+    await withTestDir({ prefix: "aurotrone-agent-dirs-case-" }, async (root) => {
       const upper = path.join(root, "AgentState");
       const lower = path.join(root, "agentstate");
       await fs.mkdir(upper);
@@ -32,7 +32,7 @@ describe("agent directory filesystem identity", () => {
       if (process.platform === "win32") {
         return;
       }
-      await withTestDir({ prefix: "o-agent-dirs-alias-" }, async (root) => {
+      await withTestDir({ prefix: "aurotrone-agent-dirs-alias-" }, async (root) => {
         const target = path.join(root, "target [literal]");
         const alias = path.join(root, "alias");
         if (kind !== "dangling") {
@@ -58,7 +58,7 @@ describe("agent directory filesystem identity", () => {
   );
 
   it("folds missing case variants only on a case-insensitive volume", async () => {
-    await withTestDir({ prefix: "o-agent-dirs-missing-" }, async (root) => {
+    await withTestDir({ prefix: "aurotrone-agent-dirs-missing-" }, async (root) => {
       const upper = path.join(root, "FutureState");
       const lower = path.join(root, "futurestate");
       await fs.mkdir(upper);

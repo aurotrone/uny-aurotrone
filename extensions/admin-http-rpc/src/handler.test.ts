@@ -2,13 +2,13 @@ import { once } from "node:events";
 import type { IncomingMessage } from "node:http";
 import { connect, Socket } from "node:net";
 import { Readable } from "node:stream";
-import { createMockServerResponse, withServer } from "o/plugin-sdk/test-env";
+import { createMockServerResponse, withServer } from "aurotrone/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { handleAdminHttpRpcRequest } from "./handler.js";
 
 const { dispatchGatewayMethod } = vi.hoisted(() => ({ dispatchGatewayMethod: vi.fn() }));
 // mock-isolation: Exercise HTTP handling with synthetic dispatch results, without a live Gateway.
-vi.mock("o/plugin-sdk/gateway-method-runtime", () => ({ dispatchGatewayMethod }));
+vi.mock("aurotrone/plugin-sdk/gateway-method-runtime", () => ({ dispatchGatewayMethod }));
 
 vi.mock("node:timers", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:timers")>();

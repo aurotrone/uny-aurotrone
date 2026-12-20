@@ -125,7 +125,7 @@ export async function withCodexNativeThreadReader(
   try {
     const initialized = asOptionalRecord(
       await request("initialize", {
-        clientInfo: { name: "o-native-history-probe", version: "1" },
+        clientInfo: { name: "aurotrone-native-history-probe", version: "1" },
         capabilities: { experimentalApi: true },
       }),
     );

@@ -1,26 +1,26 @@
-import { resolveHumanDelayConfig } from "o/plugin-sdk/agent-runtime";
-import type { ChannelAccountSnapshot } from "o/plugin-sdk/channel-contract";
-import { hasFinalInboundReplyDispatch } from "o/plugin-sdk/channel-inbound";
-import { resolveChannelStreamingBlockEnabled } from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { channelReadyPatch, channelStoppedPatch } from "o/plugin-sdk/gateway-runtime";
-import { getAgentScopedMediaLocalRoots } from "o/plugin-sdk/media-local-roots";
-import { resolveSendableOutboundReplyParts } from "o/plugin-sdk/reply-payload";
+import { resolveHumanDelayConfig } from "aurotrone/plugin-sdk/agent-runtime";
+import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
+import { hasFinalInboundReplyDispatch } from "aurotrone/plugin-sdk/channel-inbound";
+import { resolveChannelStreamingBlockEnabled } from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { channelReadyPatch, channelStoppedPatch } from "aurotrone/plugin-sdk/gateway-runtime";
+import { getAgentScopedMediaLocalRoots } from "aurotrone/plugin-sdk/media-local-roots";
+import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
 import {
   danger,
   logVerbose,
   waitForAbortSignal,
   type RuntimeEnv,
-} from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/runtime-env";
 import {
   canonicalizeWebhookRouteKey,
   registerWebhookTargetWithPluginRoute,
   resolveWebhookPath,
-} from "o/plugin-sdk/webhook-ingress";
+} from "aurotrone/plugin-sdk/webhook-ingress";
 import {
   beginWebhookRequestPipelineOrReject,
   createWebhookInFlightLimiter,
-} from "o/plugin-sdk/webhook-request-guards";
+} from "aurotrone/plugin-sdk/webhook-request-guards";
 import { resolveDefaultLineAccountId, resolveLineAccount } from "./accounts.js";
 import { deliverLineAutoReply } from "./auto-reply-delivery.js";
 import { createLineBot } from "./bot.js";
@@ -35,7 +35,7 @@ interface MonitorLineProviderOptions {
   channelAccessToken: string;
   channelSecret: string;
   accountId?: string;
-  config: OConfig;
+  config: AurotroneConfig;
   runtime: RuntimeEnv;
   abortSignal?: AbortSignal;
   webhookPath?: string;

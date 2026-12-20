@@ -112,10 +112,10 @@ enum GatewayEnvironment {
         AppProfile.current.isActive && self.profilePortReservation.port != self.selectedGatewayPort()
     }
 
-    private static func selectedGatewayPort(root: [String: Any] = OConfigFile.loadDict()) -> Int {
+    private static func selectedGatewayPort(root: [String: Any] = AurotroneConfigFile.loadDict()) -> Int {
         self.resolvedGatewayPort(
             environment: ProcessInfo.processInfo.environment,
-            configPort: OConfigFile.gatewayPort(root: root),
+            configPort: AurotroneConfigFile.gatewayPort(root: root),
             storedPort: AppDefaults.standard.integer(forKey: "gatewayPort"),
             profile: .current)
     }
@@ -269,7 +269,7 @@ enum GatewayEnvironment {
                 requiredGateway: expectedString,
                 message: RuntimeLocator.describeFailure(err))
         case let .success(runtime):
-            let gatewayBin = CommandResolver.oExecutable(searchPaths: searchPaths)
+            let gatewayBin = CommandResolver.aurotroneExecutable(searchPaths: searchPaths)
 
             if gatewayBin == nil, projectEntrypoint == nil {
                 return GatewayEnvironmentStatus(

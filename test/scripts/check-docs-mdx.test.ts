@@ -15,7 +15,7 @@ it.each([
   ["CRLF MDX expression", (frontmatter + "{\n").replaceAll("\n", "\r\n"), mdxError],
   ["valid LF document", frontmatter + "# Valid\n", null],
 ])("reports original source locations for %s", (_name, source, error) => {
-  const root = createTempDir("o-mdx-source-lines-");
+  const root = createTempDir("aurotrone-mdx-source-lines-");
   const sourcePath = path.join(root, "page.mdx");
   const reportPath = path.join(root, "report.json");
   writeFileSync(sourcePath, source);
@@ -37,7 +37,7 @@ it.each([
 });
 
 it("accepts custom-site Persian and Thai navigation without a host whitelist", () => {
-  const root = createTempDir("o-mdx-locales-");
+  const root = createTempDir("aurotrone-mdx-locales-");
   const config = path.join(root, "docs.json");
   writeFileSync(
     config,

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
-import { getRuntimeConfig, type OConfig } from "../../../config/config.js";
+import { getRuntimeConfig, type AurotroneConfig } from "../../../config/config.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../../config/io.js";
 import {
   loadExactSessionEntryReadOnly,
@@ -11,13 +11,13 @@ import { callGateway } from "../../../gateway/call.js";
 import { getAgentEventLifecycleGeneration, onAgentEvent } from "../../../infra/agent-events.js";
 import { captureSessionTarget } from "../../../sessions/session-controller.target.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../../admitted-run-context.js";
 import type { deliverAgentCommandResult } from "../../command/delivery.js";
 import type { EmbeddedAgentRunResult } from "../../embedded-agent-runner/types.js";
-import { createRequesterYieldCallback } from "../../o-tools.requester-yield.js";
+import { createRequesterYieldCallback } from "../../aurotrone-tools.requester-yield.js";
 import { loadAgentRuntimePluginRegistryHandle } from "../../runtime-plugins.js";
 import "../spawn/subagent-spawn-model.mocks.shared.js";
 import { createSubagentRunParams } from "../../subagent-test-fixtures.test-helpers.js";
@@ -189,7 +189,7 @@ vi.mock("../spawn/subagent-depth.js", () => ({
 
 describe("requester settle wake product flow", () => {
   let previousFastTestEnv: string | undefined;
-  let testState: OTestState;
+  let testState: AurotroneTestState;
   let settleRootWork: ReturnType<typeof observeRootWork>;
   const { flushAsync, waitForRun, waitForDeliveredCleanup } = createLifecycleWaits(
     MAIN_REQUESTER_SESSION_KEY,
@@ -200,11 +200,11 @@ describe("requester settle wake product flow", () => {
   };
 
   beforeEach(async () => {
-    testState = await createOTestState({ scenario: "minimal", applyEnv: true });
+    testState = await createAurotroneTestState({ scenario: "minimal", applyEnv: true });
     sessionStorePath = testState.statePath("agents", "main", "sessions", "sessions.json");
     previousFastTestEnv = process.env.AUROTRONE_TEST_FAST;
     process.env.AUROTRONE_TEST_FAST = "1";
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         defaults: { model: "openai/gpt-6-astra", subagents: { archiveAfterMinutes: 0 } },
         entries: { main: {}, research: {} },

@@ -28,7 +28,7 @@ it.each(["ordinary", "aot"] as const)(
   "resolves a declared dependency from each caller's package tree in an %s host",
   async (host) => {
     if (host === "aot") {
-      vi.stubGlobal("__oStandaloneBuildInfo", { mode: "aot" });
+      vi.stubGlobal("__aurotroneStandaloneBuildInfo", { mode: "aot" });
     }
     const { resolveRuntimeDependencyEntrypointUrl } =
       await import("./runtime-process-dependency-url.js");
@@ -52,7 +52,7 @@ it.each(["ordinary", "aot"] as const)(
   "keeps an explicitly selected dependency directory in an %s host",
   async (host) => {
     if (host === "aot") {
-      vi.stubGlobal("__oStandaloneRootUrl", pathToFileURL("/other-runtime/").href);
+      vi.stubGlobal("__aurotroneStandaloneRootUrl", pathToFileURL("/other-runtime/").href);
     }
     const { resolveRuntimeDependencyEntrypointUrlFromDirectory } =
       await import("./runtime-process-dependency-url.js");

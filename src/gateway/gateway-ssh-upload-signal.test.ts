@@ -7,9 +7,9 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { afterEach, expect, it, vi } from "vitest";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../test/helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../test/helpers/aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { shellEscape } from "../agents/sandbox/remote-shell-command.js";
@@ -67,7 +67,7 @@ it.runIf(process.platform !== "win32")(
         `export PATH=${shellEscape(endpointBin)}:"$PATH"`,
         "for command do :; done",
         'case "$command" in',
-        "  *o-sandbox-upload*)",
+        "  *aurotrone-sandbox-upload*)",
         `    if [ -f ${shellEscape(armed)} ]; then`,
         `      cat > ${shellEscape(archive)}`,
         "      ulimit -c 0",
@@ -100,7 +100,7 @@ it.runIf(process.platform !== "win32")(
         writeReadCall(response, expectDefined(requestedPaths.shift(), "queued read"), requestIndex);
       }
     });
-    let instance: OTestInstance | undefined;
+    let instance: AurotroneTestInstance | undefined;
     let client: GatewayChatClient | undefined;
     await runQaGatewayFixture(
       async () => {
@@ -115,7 +115,7 @@ it.runIf(process.platform !== "win32")(
           `http://127.0.0.1:${address.port}/v1`,
           "upload-fixture",
         );
-        instance = await createOTestInstance({
+        instance = await createAurotroneTestInstance({
           name: "gateway-ssh-upload",
           config: {
             plugins: { slots: { memory: "none" } },

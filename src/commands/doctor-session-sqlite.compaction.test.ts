@@ -14,24 +14,24 @@ import {
 import { readAgentDatabaseDeletionSnapshot } from "../state/agent-deletion-journal.read.js";
 import {
   AGENT_DATABASE_MAINTENANCE_LEASE,
-  claimOAgentDatabaseLease,
-  releaseOAgentDatabaseLease,
-} from "../state/o-agent-db-lease.js";
+  claimAurotroneAgentDatabaseLease,
+  releaseAurotroneAgentDatabaseLease,
+} from "../state/aurotrone-agent-db-lease.js";
 import {
-  closeOAgentDatabasesForTest as closeAgentHandles,
-  openOAgentDatabase as openAgentDatabase,
+  closeAurotroneAgentDatabasesForTest as closeAgentHandles,
+  openAurotroneAgentDatabase as openAgentDatabase,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  resolveOAgentSqlitePath as resolveAgentPath,
-} from "../state/o-agent-db.js";
+  resolveAurotroneAgentSqlitePath as resolveAgentPath,
+} from "../state/aurotrone-agent-db.js";
 import {
   readPersistedQuarantineRow as readQuarantine,
-  seedODatabaseQuarantine as seedQuarantine,
-} from "../state/o-quarantine-store.test-support.js";
+  seedAurotroneDatabaseQuarantine as seedQuarantine,
+} from "../state/aurotrone-quarantine-store.test-support.js";
 import {
-  closeOStateDatabaseForTest as closeStateHandles,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest as closeStateHandles,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { recoverDoctorSessionSqliteTargets } from "./doctor-session-sqlite-recover-report.js";
 import { createDoctorSessionSqliteTargetReport } from "./doctor-session-sqlite-types.js";
 import { runDoctorSessionSqlite } from "./doctor-session-sqlite.js";
@@ -91,7 +91,7 @@ function expectDatabase(
 }
 
 function emptyStores(agentIds = ["main"], secretPath = "") {
-  const tempDir = autoCleanupTempDirs.make("o-doctor-session-sqlite-");
+  const tempDir = autoCleanupTempDirs.make("aurotrone-doctor-session-sqlite-");
   const stateDir = path.join(tempDir, secretPath, "state");
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
   for (const agentId of agentIds) {
@@ -195,7 +195,7 @@ it("preserves the typed maintenance cause when import finalization fails", async
   closeAgentHandles();
   closeStateHandles();
   const openDatabase = nodeSqlite.openNodeSqliteDatabase;
-  const sharedPath = resolveOStateSqlitePath(store.env);
+  const sharedPath = resolveAurotroneStateSqlitePath(store.env);
   const sharedFileUri = nodeSqlite.resolveExistingSqliteFileUri(sharedPath);
   using spy = vi.spyOn(nodeSqlite, "openNodeSqliteDatabase");
   spy.mockImplementation((file, options) => {
@@ -269,15 +269,15 @@ it("fences quarantine clearing and later recovery targets after an awaited repai
   const quarantineBefore = [sqlitePath, laterPath].map((databasePath) =>
     readQuarantine(databasePath, { env: store.env }),
   );
-  const agentMaintenance = await import("../state/o-agent-db-maintenance.js");
-  const migrate = agentMaintenance.migrateOAgentDatabaseForMaintenance;
-  const claimCompetingLease = AsyncResource.bind(claimOAgentDatabaseLease);
+  const agentMaintenance = await import("../state/aurotrone-agent-db-maintenance.js");
+  const migrate = agentMaintenance.migrateAurotroneAgentDatabaseForMaintenance;
+  const claimCompetingLease = AsyncResource.bind(claimAurotroneAgentDatabaseLease);
   let competingLeaseId: string | undefined;
   const repair = vi
-    .spyOn(agentMaintenance, "migrateOAgentDatabaseForMaintenance")
+    .spyOn(agentMaintenance, "migrateAurotroneAgentDatabaseForMaintenance")
     .mockImplementationOnce(async (options, maintenance) => {
       await migrate(options, maintenance);
-      const removed = openOStateDatabase({ env: store.env })
+      const removed = openAurotroneStateDatabase({ env: store.env })
         .db.prepare("DELETE FROM state_leases WHERE scope = ? AND lease_key = ?")
         .run(AGENT_DATABASE_MAINTENANCE_LEASE.scope, AGENT_DATABASE_MAINTENANCE_LEASE.key);
       expect(removed.changes).toBe(1);
@@ -313,7 +313,7 @@ it("fences quarantine clearing and later recovery targets after an awaited repai
   } finally {
     repair.mockRestore();
     if (competingLeaseId) {
-      releaseOAgentDatabaseLease(competingLeaseId, { env: store.env });
+      releaseAurotroneAgentDatabaseLease(competingLeaseId, { env: store.env });
     }
   }
 });
@@ -382,7 +382,7 @@ it("rejects stale secondary indexes before compacting and quarantines them in re
   const recovery = await runStore(store, "recover");
   expect(recovery.totals.issues).toBe(0);
   expect(recovery.targets[0]?.corruptRecovery?.movedFiles).toEqual(
-    expect.arrayContaining([expect.stringMatching(/o-agent\.sqlite\.corrupt-/u)]),
+    expect.arrayContaining([expect.stringMatching(/aurotrone-agent\.sqlite\.corrupt-/u)]),
   );
   expect(fs.existsSync(sqlitePath)).toBe(false);
 });
@@ -456,7 +456,7 @@ it.each(["dry-run", "sqlite-only", "directory"] as const)(
   "inspects %s stores without mutating them",
   async (kind) => {
     const legacy = kind !== "sqlite-only" ? createLegacyStore() : undefined;
-    const stateDir = legacy?.stateDir ?? autoCleanupTempDirs.make("o-doctor-inspection-");
+    const stateDir = legacy?.stateDir ?? autoCleanupTempDirs.make("aurotrone-doctor-inspection-");
     const storePath =
       legacy?.storePath ?? path.join(stateDir, "agents/main/sessions", "sessions.json");
     const env = legacy?.env ?? { ...process.env, AUROTRONE_STATE_DIR: stateDir };
@@ -501,7 +501,7 @@ it.each(["dry-run", "sqlite-only", "directory"] as const)(
 it("migrates a dormant historical agent database before all-agent import compaction", async () => {
   const agentIds = ["dormant", "current"];
   const { env } = emptyStores(agentIds);
-  openOStateDatabase({ env });
+  openAurotroneStateDatabase({ env });
   expect(readAgentDatabaseDeletionSnapshot(env)?.retainedDeletions).toEqual({ status: "empty" });
   const dormantPath = createHistoricalV1({ agentId: "dormant", env });
   const currentPath = openAgentDatabase({ agentId: "current", env }).path;
@@ -577,7 +577,7 @@ function createHistoricalV1(params: { agentId: string; env: NodeJS.ProcessEnv })
   using database = openSqlite(sqlitePath);
   database.exec(
     fs.readFileSync(
-      new URL("../../test/fixtures/sqlite/o-agent-schema-v1.sql", import.meta.url),
+      new URL("../../test/fixtures/sqlite/aurotrone-agent-schema-v1.sql", import.meta.url),
       "utf8",
     ),
   );

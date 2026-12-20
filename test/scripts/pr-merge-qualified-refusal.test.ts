@@ -55,7 +55,7 @@ describePosix("qualified pre-dispatch merge recovery", () => {
       const replacement = replaceHead ? f.replacePreparedHead() : "";
       const preparedHead = replacement || f.head;
       pendingGates(f, preparedHead);
-      configureMerge(f, { requiredCheckName: "o/ci-gate" });
+      configureMerge(f, { requiredCheckName: "aurotrone/ci-gate" });
       expectExit(proof.runRecovery(replacement));
       expect(f.state().mutations).toBe(1);
       expect(f.record()).toMatchObject({
@@ -99,7 +99,7 @@ describePosix("qualified pre-dispatch merge recovery", () => {
     ];
     for (const fault of faults) {
       f.save(ready);
-      configureMerge(f, { requiredCheckName: "o/ci-gate", ...fault });
+      configureMerge(f, { requiredCheckName: "aurotrone/ci-gate", ...fault });
       const run = proof.runRecovery(replacement);
       expect(run.status, `${JSON.stringify(fault)}: ${run.output}`).toBe(1);
       expect(f.state().mutations).toBe(0);

@@ -33,7 +33,7 @@ describe("resolveIrcAccount", () => {
   let fixturePasswordFile: string;
 
   beforeAll(() => {
-    fixtureDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "o-irc-password-"));
+    fixtureDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-irc-password-"));
     fixturePasswordFile = path.join(fixtureDirectory, "password.txt");
     fs.writeFileSync(fixturePasswordFile, "file\n", "utf8");
   });

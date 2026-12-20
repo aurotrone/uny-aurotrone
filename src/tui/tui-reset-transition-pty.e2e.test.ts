@@ -23,7 +23,7 @@ async function sentEntries(logPath: string) {
 }
 
 it("keeps pasted /exit in chat and /stop shared", async ({ signal }) => {
-  const stateDir = tempDirs.make("o-tui-input-pty-");
+  const stateDir = tempDirs.make("aurotrone-tui-input-pty-");
   const fixture = await startTuiFixture({
     env: {
       AUROTRONE_STATE_DIR: stateDir,
@@ -61,7 +61,7 @@ for (const draft of ["First prompt for the new chat", "/tmp/window97-note.txt"])
   it(`keeps blocked prompt ${draft} in the newly created chat for the next Enter`, async ({
     signal,
   }) => {
-    const release = path.join(tempDirs.make("o-new-"), "release");
+    const release = path.join(tempDirs.make("aurotrone-new-"), "release");
     const fixture = await startTuiFixture({
       env: { AUROTRONE_TUI_PTY_CREATE_RELEASE_PATH: release },
     });
@@ -92,7 +92,7 @@ for (const [draft, flush] of [
   ["/followup Keep these notes", "before"],
 ] as const) {
   it(`keeps "${draft}" when input flushes ${flush} reset finishes`, async ({ signal }) => {
-    const resetReleasePath = path.join(tempDirs.make("o-command-reset-"), "release");
+    const resetReleasePath = path.join(tempDirs.make("aurotrone-command-reset-"), "release");
     const fixture = await startTuiFixture({
       env: {
         AUROTRONE_TUI_PTY_RESET_RELEASE_PATH: resetReleasePath,
@@ -142,7 +142,7 @@ for (const nativePaste of [false, true]) {
   it.skipIf(nativePaste && process.platform !== "darwin")(
     `TUI reset transition PTY (${input}) preserves overlapping input while /reset owns the terminal session transition`,
     async ({ signal }) => {
-      const tempDir = tempDirs.make("o-tui-reset-pty-");
+      const tempDir = tempDirs.make("aurotrone-tui-reset-pty-");
       const argv = resolveRuntimeWorkerArgv(pathToFileURL(await writeTuiPtyFixtureScript(tempDir)));
       const logPath = path.join(tempDir, "fixture-log.jsonl");
       const resetReleasePath = path.join(tempDir, "release-reset-session");

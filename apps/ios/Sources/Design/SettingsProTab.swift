@@ -1,5 +1,5 @@
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import SwiftUI
 
 struct GatewaySetupRequest {
@@ -63,7 +63,7 @@ struct SettingsProTab: View {
     let directRoute: SettingsRoute
     let registersNavigationDestinations: Bool
     let acceptsGatewaySetupRequests: Bool
-    let headerSidebarAction: OSidebarHeaderAction?
+    let headerSidebarAction: AurotroneSidebarHeaderAction?
     let onRouteChange: ((SettingsRoute?) -> Void)?
     let onApprovalNotificationsRoute: ((String?) -> Void)?
     let gatewaySetupRequest: GatewaySetupRequest?
@@ -73,7 +73,7 @@ struct SettingsProTab: View {
         directRoute: SettingsRoute,
         registersNavigationDestinations: Bool = true,
         acceptsGatewaySetupRequests: Bool = false,
-        headerSidebarAction: OSidebarHeaderAction? = nil,
+        headerSidebarAction: AurotroneSidebarHeaderAction? = nil,
         onRouteChange: ((SettingsRoute?) -> Void)? = nil,
         onApprovalNotificationsRoute: ((String?) -> Void)? = nil,
         gatewaySetupRequest: GatewaySetupRequest? = nil,
@@ -180,7 +180,7 @@ struct SettingsProTab: View {
                                 self.showPairingCode()
                             } label: {
                                 Text("Paste setup code")
-                                    .font(OType.subheadSemiBold)
+                                    .font(AurotroneType.subheadSemiBold)
                             }
                             .buttonStyle(.bordered)
                             .padding()
@@ -188,9 +188,9 @@ struct SettingsProTab: View {
                 } else {
                     Form {
                         SecureField(text: self.$setupCode) {
-                            Text("Setup code").font(OType.body)
+                            Text("Setup code").font(AurotroneType.body)
                         }
-                        .font(OType.body)
+                        .font(AurotroneType.body)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .accessibilityLabel("Setup code")
@@ -199,18 +199,18 @@ struct SettingsProTab: View {
                         Button {
                             Task { await self.applySetupCodeAndConnect() }
                         } label: {
-                            Text("Connect").font(OType.subheadSemiBold)
+                            Text("Connect").font(AurotroneType.subheadSemiBold)
                         }
                         .disabled(!self.canApplyGatewaySetup || self.connectingGateway != nil)
                         Button {
                             self.openGatewayQRScanner()
                         } label: {
-                            Text("Scan QR").font(OType.subheadSemiBold)
+                            Text("Scan QR").font(AurotroneType.subheadSemiBold)
                         }
                         .disabled(self.connectingGateway != nil)
                         if let status = self.setupStatusLine, self.setupStatusText != nil {
                             Text(status)
-                                .font(OType.footnote)
+                                .font(AurotroneType.footnote)
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -219,14 +219,14 @@ struct SettingsProTab: View {
             .navigationTitle("Pair Gateway")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                OSheetCloseItem {
+                AurotroneSheetCloseItem {
                     self.scannerResultHandoff.cancel()
                     self.showGatewayPairing = false
                     self.setupCode = ""
                 }
             }
         }
-        .AurotroneSheetHeaderEdge()
+        .openAuroSheetHeaderEdge()
         .tint(.primary)
     }
 
@@ -254,15 +254,15 @@ struct SettingsProTab: View {
                     Task { await self.resetOnboarding() }
                 } label: {
                     Text("Reset")
-                        .font(OType.subheadSemiBold)
+                        .font(AurotroneType.subheadSemiBold)
                 }
                 Button(role: .cancel) {} label: {
                     Text("Cancel")
-                        .font(OType.subheadSemiBold)
+                        .font(AurotroneType.subheadSemiBold)
                 }
             } message: {
                 Text("This disconnects, clears saved Gateway credentials, and restarts onboarding.")
-                    .font(OType.subhead)
+                    .font(AurotroneType.subhead)
             }
             .alert(
                 String(localized: "Rename connection"),
@@ -274,12 +274,12 @@ struct SettingsProTab: View {
                 TextField(text: self.$gatewayNameDraft) { Text("Name").font(SettingsType.label) }
                     .font(SettingsType.label)
                     .autocorrectionDisabled()
-                Button(role: .cancel) {} label: { Text("Cancel").font(OType.subhead) }
+                Button(role: .cancel) {} label: { Text("Cancel").font(AurotroneType.subhead) }
                 Button {
                     if !GatewaySettingsStore.setGatewayName(self.gatewayNameDraft, stableID: entry.stableID) {
                         self.gatewayActionStatusText = String(localized: "Couldn’t save the name")
                     }
-                } label: { Text("Save").font(OType.subheadSemiBold) }
+                } label: { Text("Save").font(AurotroneType.subheadSemiBold) }
                     .disabled(self.gatewayNameDraft.trimmedNonEmpty == nil)
                     .keyboardShortcut(.defaultAction)
             } message: { entry in
@@ -305,13 +305,13 @@ struct SettingsProTab: View {
                     Task { await self.forgetGateway(entry) }
                 } label: {
                     Text("Forget Gateway")
-                        .font(OType.subheadSemiBold)
+                        .font(AurotroneType.subheadSemiBold)
                 }
                 Button(role: .cancel) {
                     self.pendingForgetGateway = nil
                 } label: {
                     Text("Cancel")
-                        .font(OType.subheadSemiBold)
+                        .font(AurotroneType.subheadSemiBold)
                 }
                 } message: { _ in
                     // Keep the extraction key contiguous for the native localization inventory.
@@ -319,7 +319,7 @@ struct SettingsProTab: View {
                         String(
                             localized:
                             "This removes credentials, device access, TLS trust, and chats saved for this connection."))
-                        .font(OType.subhead)
+                        .font(AurotroneType.subhead)
                 }
     }
 

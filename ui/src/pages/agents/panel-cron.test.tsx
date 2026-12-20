@@ -231,7 +231,7 @@ describe("Agent Cron native reads and actions", () => {
         ? { enabled: true, jobs: 1, nextWakeAtMs: null }
         : cronJobsListResponse([job("main")]);
     });
-    const host = document.createElement("o-toast-host");
+    const host = document.createElement("aurotrone-toast-host");
     document.body.append(host);
     try {
       await host.updateComplete;

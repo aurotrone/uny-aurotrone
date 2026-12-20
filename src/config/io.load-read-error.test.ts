@@ -14,7 +14,7 @@ const dirs = useAutoCleanupTempDirTracker((cleanup) =>
 it.each(["sync", "async"] as const)(
   "reports an inaccessible %s config instead of loading fresh-install defaults",
   async (mode) => {
-    const home = dirs.make("o-config-load-error-");
+    const home = dirs.make("aurotrone-config-load-error-");
     const configPath = path.join(home, "aurotrone.json");
     fs.writeFileSync(configPath, JSON.stringify({ gateway: { mode: "local", port: 19001 } }));
     const logger = { warn: vi.fn(), error: vi.fn() };

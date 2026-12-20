@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import SwiftUI
 
 struct ChatToolActivityItem: Identifiable, Equatable {
@@ -30,7 +30,7 @@ struct ChatToolActivityItem: Identifiable, Equatable {
     let resultText: String?
     let state: State
     let liveDiffStat: ChatToolDiffStat?
-    var activity: OAgentActivityItem?
+    var activity: AurotroneAgentActivityItem?
     var activityPrepared = false
     var recordedExitCode: Int?
     /// The call's recorded result when it sits in another part of a split envelope. Receipts
@@ -85,7 +85,7 @@ struct ChatToolActivityItem: Identifiable, Equatable {
 }
 
 extension ChatToolActivityItem {
-    init(live call: OChatPendingToolCall) {
+    init(live call: AurotroneChatPendingToolCall) {
         let result = call.result?.dictionaryValue
         let output = result?["text"]?.stringValue ?? call.result?.stringValue ?? result?["content"]?.arrayValue?
             .compactMap { block in
@@ -125,7 +125,7 @@ struct ChatOpenSessionAction: Equatable {
 }
 
 extension EnvironmentValues {
-    @Entry var AurotroneOpenChatSession: ChatOpenSessionAction?
+    @Entry var openAuroOpenChatSession: ChatOpenSessionAction?
 }
 
 /// What one `sessions_spawn` call started (web chat-spawned-subagent.ts:78-139).
@@ -143,7 +143,7 @@ struct ChatSessionLaunch: Equatable {
         case unknown
     }
 
-    static let linkScheme = "o-launch"
+    static let linkScheme = "aurotrone-launch"
 
     let kind: Kind
     let phase: Phase
@@ -168,7 +168,7 @@ struct ChatSessionLaunch: Equatable {
 
     /// One line for adjacent launches: "Launched A and B", or "Launched N agents" when any is
     /// unnamed (web chat-message-activity-operation.tsx:112-215). A named child with a session
-    /// links to `o-launch:<index>` when `linksChildren` is set.
+    /// links to `aurotrone-launch:<index>` when `linksChildren` is set.
     static func title(_ launches: [Self], linksChildren: Bool) -> AttributedString {
         let first = launches[0]
         let running = launches.contains { $0.phase == .running }
@@ -237,8 +237,8 @@ extension ChatToolActivityItem {
 
     /// web lib/chat/tool-cards.ts:132-141: the result block, its details, then the recorded JSON result.
     var exitCode: Int? {
-        self.recordedExitCode ?? OChatMessageContent.exitCode(in: self.receiptDetails) ??
-            OChatMessageContent
+        self.recordedExitCode ?? AurotroneChatMessageContent.exitCode(in: self.receiptDetails) ??
+            AurotroneChatMessageContent
             .exitCode(in: ChatToolActivity.jsonObject(self.receiptText).map { AnyCodable($0) })
     }
 
@@ -468,7 +468,7 @@ extension ChatToolActivityItem {
     }
 }
 
-extension OChatMessage {
+extension AurotroneChatMessage {
     var hasConfirmedHandoff: Bool {
         // Only a handoff tool's receipt can confirm one; skip building items for every other row.
         guard self.recordedToolNames.contains(where: ChatToolActivityItem.handoffToolNames.contains) else {
@@ -577,8 +577,8 @@ enum ChatToolActivity {
     }
 
     static func items(
-        message: OChatMessage,
-        liveTools: [OChatPendingToolCall] = []) -> [ChatToolActivityItem]
+        message: AurotroneChatMessage,
+        liveTools: [AurotroneChatPendingToolCall] = []) -> [ChatToolActivityItem]
     {
         var items = self.recordedItems(message: message, liveTools: liveTools).filter { !$0.isYieldContext }
         if message.isCatalogTruncated {
@@ -628,8 +628,8 @@ enum ChatToolActivity {
     }
 
     static func recordedItems(
-        message: OChatMessage,
-        liveTools: [OChatPendingToolCall] = []) -> [ChatToolActivityItem]
+        message: AurotroneChatMessage,
+        liveTools: [AurotroneChatPendingToolCall] = []) -> [ChatToolActivityItem]
     {
         // Results normally merge into their calling assistant message. Keep
         // orphan results visible when the calling message is outside history.
@@ -672,11 +672,11 @@ enum ChatToolActivity {
     }
 
     static func items(
-        calls: [OChatMessageContent],
-        results: [OChatMessageContent],
-        recordedResults: [OChatMessageContent] = [],
-        activity: [OAgentActivityItem]? = nil,
-        liveTools: [OChatPendingToolCall] = []) -> [ChatToolActivityItem]
+        calls: [AurotroneChatMessageContent],
+        results: [AurotroneChatMessageContent],
+        recordedResults: [AurotroneChatMessageContent] = [],
+        activity: [AurotroneAgentActivityItem]? = nil,
+        liveTools: [AurotroneChatPendingToolCall] = []) -> [ChatToolActivityItem]
     {
         var remainingResults = Array(results.enumerated())
         var items = calls.enumerated().map { index, call in
@@ -706,7 +706,7 @@ enum ChatToolActivity {
                 activity: live?.activity ?? activity?.first { $0.toolCallId == id },
                 activityPrepared: live == nil && activity != nil,
                 recordedExitCode: outcome
-                    .flatMap { $0.exitCode ?? OChatMessageContent.exitCode(in: $0.details) } ?? live?.exitCode,
+                    .flatMap { $0.exitCode ?? AurotroneChatMessageContent.exitCode(in: $0.details) } ?? live?.exitCode,
                 // Receipts whose result sits in another part of a split message.
                 outcomeDetails: result == nil ? outcome?.details ?? live?.outcomeDetails : nil,
                 outcomeText: result == nil ? outcome?.text ?? live?.outcomeText : nil,
@@ -747,17 +747,17 @@ struct ChatToolActivityRow: View, Equatable {
 }
 
 struct ChatToolActivityRowContent: View {
-    @Environment(\.AurotroneChatDesktopLayout) private var isDesktopLayout
+    @Environment(\.openAuroChatDesktopLayout) private var isDesktopLayout
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.AurotroneOpenChatSession) private var openChatSession
-    @Environment(OChatViewModel.self) private var chatModel: OChatViewModel?
+    @Environment(\.openAuroOpenChatSession) private var openChatSession
+    @Environment(AurotroneChatViewModel.self) private var chatModel: AurotroneChatViewModel?
     let item: ChatToolActivityItem
     let attempts: [ChatToolActivityItem]
     #if os(iOS)
-    @Environment(\.AurotroneOpenToolSheet) private var openToolSheet
+    @Environment(\.openAuroOpenToolSheet) private var openToolSheet
     #endif
     private let displayCall: (name: String?, args: AnyCodable?)
     private let resolvedDiff: (lines: [ChatToolDiffLine], stat: ChatToolDiffStat?)?
@@ -799,7 +799,7 @@ struct ChatToolActivityRowContent: View {
         #if os(iOS)
         .secondary
         #else
-        OChatTheme.danger
+        AurotroneChatTheme.danger
         #endif
     }
 
@@ -807,7 +807,7 @@ struct ChatToolActivityRowContent: View {
         #if os(iOS)
         self.textColor
         #else
-        OChatTheme.danger
+        AurotroneChatTheme.danger
         #endif
     }
 
@@ -986,7 +986,7 @@ struct ChatToolActivityRowContent: View {
                 .background {
                     if !self.isDesktopLayout {
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(OChatTheme.subtleCard)
+                            .fill(AurotroneChatTheme.subtleCard)
                     }
                 }
                 .padding(.leading, self.isDesktopLayout ? 0 : 19)
@@ -1004,7 +1004,7 @@ struct ChatToolActivityRowContent: View {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 self.failureMark
                 Text(attempt.failureReason ?? String(localized: attempt.statusTitle))
-                    .font(OChatTypography.mono(size: 12, relativeTo: .footnote))
+                    .font(AurotroneChatTypography.mono(size: 12, relativeTo: .footnote))
                     .foregroundStyle(.secondary)
                     .lineLimit(4)
                     .textSelection(.enabled)
@@ -1021,7 +1021,7 @@ struct ChatToolActivityRowContent: View {
         #if os(iOS)
         if let key = self.item.addressedSessionKey, self.chatName == nil {
             Text(verbatim: key)
-                .font(OChatTypography.mono(size: 12, relativeTo: .footnote))
+                .font(AurotroneChatTypography.mono(size: 12, relativeTo: .footnote))
                 .foregroundStyle(.secondary)
                 .textSelection(.enabled)
         }
@@ -1030,7 +1030,7 @@ struct ChatToolActivityRowContent: View {
 
     private var failureMark: some View {
         Image(systemName: "exclamationmark.circle")
-            .font(OChatTypography.caption)
+            .font(AurotroneChatTypography.caption)
             .imageScale(.small)
             .foregroundStyle(self.failureTint)
             .accessibilityHidden(true)
@@ -1040,7 +1040,7 @@ struct ChatToolActivityRowContent: View {
     private var openedDetail: some View {
         if let purpose = self.inspectedPurpose {
             Text(purpose)
-                .font(OChatTypography.caption)
+                .font(AurotroneChatTypography.caption)
                 .foregroundStyle(.secondary)
         }
         if self.resolvedDiff != nil {
@@ -1051,14 +1051,14 @@ struct ChatToolActivityRowContent: View {
             // dwarf the diff.
             if !self.formattedResult.isEmpty {
                 Text(self.formattedResult)
-                    .font(OChatTypography.mono(size: 12, relativeTo: .footnote))
+                    .font(AurotroneChatTypography.mono(size: 12, relativeTo: .footnote))
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
                     .lineLimit(Self.expandedLineLimit)
             }
         } else if !self.openedResult.isEmpty {
             Text(self.expandedResult)
-                .font(OChatTypography.mono(size: 12, relativeTo: .footnote))
+                .font(AurotroneChatTypography.mono(size: 12, relativeTo: .footnote))
                 .foregroundStyle(.secondary)
                 .textSelection(.enabled)
         }
@@ -1066,7 +1066,7 @@ struct ChatToolActivityRowContent: View {
         self.unnamedChatKey
 
         Text(self.item.statusTitle)
-            .font(OChatTypography.caption)
+            .font(AurotroneChatTypography.caption)
             .foregroundStyle(self.item.isError ? self.failureTint : .secondary)
 
         if self.isResultTruncated {
@@ -1079,7 +1079,7 @@ struct ChatToolActivityRowContent: View {
                         : String(
                             format: String(localized: "Show all %lld lines"),
                             Int64(self.expandedLineCount)))
-                    .font(OChatTypography.caption)
+                    .font(AurotroneChatTypography.caption)
                     .foregroundStyle(.secondary)
             }
             .buttonStyle(.plain)
@@ -1093,7 +1093,7 @@ struct ChatToolActivityRowContent: View {
                 for: self.display.name, icon: self.display.icon, args: self.displayCall.args))
             {
                 Text(verbatim: self.title)
-                    .font(OChatTypography.callout)
+                    .font(AurotroneChatTypography.callout)
                     .lineLimit(self.dynamicTypeSize.isAccessibilitySize ? 3 : 1)
                     .truncationMode(.tail)
             }
@@ -1149,9 +1149,9 @@ struct ChatToolActivityRowContent: View {
                     #endif
                     Text(verbatim: statusText)
                         #if os(iOS)
-                            .font(OChatTypography.footnote)
+                            .font(AurotroneChatTypography.footnote)
                         #else
-                            .font(OChatTypography.caption)
+                            .font(AurotroneChatTypography.caption)
                         #endif
                         .foregroundStyle(self.item.isError ? self.failureTint : .secondary)
                 }
@@ -1188,7 +1188,7 @@ struct ChatToolActivityRowContent: View {
     /// A single launch row's own button opens the child, so its title carries no link.
     private var toolTitle: some View {
         Text(self.title)
-            .font(OChatTypography.footnoteSemiBold)
+            .font(AurotroneChatTypography.footnoteSemiBold)
             .foregroundStyle(self.item.isError ? self.failureTitleTint : self.textColor)
             // At accessibility sizes the name wraps instead of losing its end beside the status.
             .lineLimit(self.dynamicTypeSize.isAccessibilitySize ? 3 : 1)
@@ -1198,7 +1198,7 @@ struct ChatToolActivityRowContent: View {
     private var toolDetail: some View {
         if let detailLine = self.detailLine {
             Text(detailLine)
-                .font(OChatTypography.mono(size: Self.detailMonoSize, relativeTo: .footnote))
+                .font(AurotroneChatTypography.mono(size: Self.detailMonoSize, relativeTo: .footnote))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.middle)
@@ -1207,8 +1207,8 @@ struct ChatToolActivityRowContent: View {
 
     private var textColor: Color {
         self.isDesktopLayout
-            ? OChatTheme.desktopText(in: self.colorScheme, contrast: self.colorSchemeContrast)
-            : OChatTheme.assistantText
+            ? AurotroneChatTheme.desktopText(in: self.colorScheme, contrast: self.colorSchemeContrast)
+            : AurotroneChatTheme.assistantText
     }
 
     private var diffRows: some View {
@@ -1229,14 +1229,14 @@ struct ChatToolActivityRowContent: View {
     private func diffRow(_ line: ChatToolDiffLine) -> some View {
         if line.kind == .file {
             Text(verbatim: String(line.text.unicodeScalars.prefix(2000)))
-                .font(OChatTypography.mono(size: 11, relativeTo: .caption))
+                .font(AurotroneChatTypography.mono(size: 11, relativeTo: .caption))
                 .fontWeight(.semibold)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: true, vertical: false)
                 .padding(.top, 6)
         } else if line.kind == .skip {
             Text("⋯")
-                .font(OChatTypography.mono(size: 12, relativeTo: .footnote))
+                .font(AurotroneChatTypography.mono(size: 12, relativeTo: .footnote))
                 .foregroundStyle(.secondary.opacity(0.6))
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.vertical, 2)
@@ -1247,14 +1247,14 @@ struct ChatToolActivityRowContent: View {
             HStack(spacing: 6) {
                 if let lineNo = line.lineNo {
                     Text(verbatim: "\(lineNo)")
-                        .font(OChatTypography.mono(size: 10, relativeTo: .caption2))
+                        .font(AurotroneChatTypography.mono(size: 10, relativeTo: .caption2))
                         .foregroundStyle(.secondary.opacity(0.6))
                         .frame(minWidth: 34, alignment: .trailing)
                 }
                 // Bound per-line render work; generated/minified payloads can put
                 // megabytes on a single line.
                 Text(verbatim: String(line.text.unicodeScalars.prefix(2000)))
-                    .font(OChatTypography.mono(size: 12, relativeTo: .footnote))
+                    .font(AurotroneChatTypography.mono(size: 12, relativeTo: .footnote))
                     .foregroundStyle(self.diffTextColor(line.kind))
                     .fixedSize(horizontal: true, vertical: false)
             }
@@ -1284,7 +1284,7 @@ struct ChatToolActivityRowContent: View {
     private func diffTextColor(_ kind: ChatToolDiffLineKind) -> Color {
         switch kind {
         case .add:
-            OChatTheme.assistantText
+            AurotroneChatTheme.assistantText
         case .del, .ctx, .file, .skip:
             .secondary
         }
@@ -1293,9 +1293,9 @@ struct ChatToolActivityRowContent: View {
     private func diffBackground(_ kind: ChatToolDiffLineKind) -> Color {
         switch kind {
         case .add:
-            OChatTheme.success.opacity(0.14)
+            AurotroneChatTheme.success.opacity(0.14)
         case .del:
-            OChatTheme.danger.opacity(0.12)
+            AurotroneChatTheme.danger.opacity(0.12)
         case .ctx, .file, .skip:
             .clear
         }
@@ -1303,7 +1303,7 @@ struct ChatToolActivityRowContent: View {
 }
 
 struct ChatWorkCardStyle: ViewModifier {
-    @Environment(\.AurotroneChatDesktopLayout) private var isDesktopLayout
+    @Environment(\.openAuroChatDesktopLayout) private var isDesktopLayout
     @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
@@ -1330,21 +1330,21 @@ struct ChatDiffStatChips: View {
     var body: some View {
         Group {
             Text(verbatim: "+\(self.stat.added)")
-                .foregroundStyle(OChatTheme.success.opacity(0.9))
+                .foregroundStyle(AurotroneChatTheme.success.opacity(0.9))
             Text(verbatim: "−\(self.stat.removed)")
-                .foregroundStyle(OChatTheme.danger.opacity(0.9))
+                .foregroundStyle(AurotroneChatTheme.danger.opacity(0.9))
         }
-        .font(OChatTypography.mono(size: 12, relativeTo: .footnote))
+        .font(AurotroneChatTypography.mono(size: 12, relativeTo: .footnote))
         .lineLimit(1)
     }
 }
 
 struct ChatToolActivityList: View {
     #if os(iOS)
-    @Environment(\.AurotroneOpenToolSheet) private var openToolSheet
+    @Environment(\.openAuroOpenToolSheet) private var openToolSheet
     #endif
-    @Environment(\.AurotroneChatDesktopLayout) private var isDesktopLayout
-    @Environment(\.AurotroneToolRepeats) private var repeats
+    @Environment(\.openAuroChatDesktopLayout) private var isDesktopLayout
+    @Environment(\.openAuroToolRepeats) private var repeats
     let items: [ChatToolActivityItem]
 
     var body: some View {
@@ -1394,7 +1394,7 @@ struct ChatToolActivityList: View {
                     }
                 } label: {
                     Text("Tool details")
-                        .font(OChatTypography.caption)
+                        .font(AurotroneChatTypography.caption)
                         .foregroundStyle(.secondary)
                 }
                 .tint(.secondary)
@@ -1409,7 +1409,7 @@ struct ChatToolActivityList: View {
         Button { self.openToolSheet?(items) } label: {
             ChatToolRowLabel(symbol: "rectangle.stack", disclosure: .zero) {
                 Text(verbatim: ChatCompletedWorkSummary.headline(items))
-                    .font(OChatTypography.callout)
+                    .font(AurotroneChatTypography.callout)
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
@@ -1444,10 +1444,10 @@ extension ChatToolActivityList {
 
 /// A compact summary with an action for each child that can be opened.
 private struct ChatSessionLaunchGroupRow: View {
-    @Environment(\.AurotroneChatDesktopLayout) private var isDesktopLayout
+    @Environment(\.openAuroChatDesktopLayout) private var isDesktopLayout
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
-    @Environment(\.AurotroneOpenChatSession) private var openChatSession
+    @Environment(\.openAuroOpenChatSession) private var openChatSession
     let launches: [ChatSessionLaunch]
 
     var body: some View {
@@ -1512,10 +1512,10 @@ private struct ChatSessionLaunchGroupRow: View {
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(Color.secondary)
             self.title(linksChildren: linksChildren)
-                .font(OChatTypography.footnoteSemiBold)
+                .font(AurotroneChatTypography.footnoteSemiBold)
                 .foregroundStyle(self.isDesktopLayout
-                    ? OChatTheme.desktopText(in: self.colorScheme, contrast: self.colorSchemeContrast)
-                    : OChatTheme.assistantText)
+                    ? AurotroneChatTheme.desktopText(in: self.colorScheme, contrast: self.colorSchemeContrast)
+                    : AurotroneChatTheme.assistantText)
             Spacer(minLength: 0)
         }
         .padding(.vertical, 3)

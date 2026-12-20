@@ -145,7 +145,7 @@ function installEventLoadProbe() {
     override set(host: K, owner: V): this {
       if (
         host instanceof HTMLElement &&
-        host.localName === "o-chat-pane" &&
+        host.localName === "aurotrone-chat-pane" &&
         typeof owner === "object" &&
         owner !== null &&
         "element" in owner &&
@@ -283,7 +283,7 @@ function installEventLoadProbe() {
           if (frame.type === "res" && frame.payload?.type === "hello-ok") {
             connectedGeneration = generation;
             queueMicrotask(() =>
-              (window as MockGatewayWindow).oControlUiE2eGateway!.suspendLatest(),
+              (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.suspendLatest(),
             );
             if (wire !== undefined) {
               wire.send(JSON.stringify({ eventLoadCommand: "connect" }));
@@ -897,7 +897,7 @@ export function createEngineEventLoadScenarios(
         }
         await page.evaluate(async (url) => {
           await Reflect.get(window, "__eventLoad").connect(url);
-          const gateway = (window as MockGatewayWindow).oControlUiE2eGateway!;
+          const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
           gateway.suspendLatest();
           for (const method of [
             "chat.history",
@@ -918,7 +918,7 @@ export function createEngineEventLoadScenarios(
           }
         }, wire.url);
         const initial = await page.evaluate(() => ({
-          requests: (window as MockGatewayWindow).oControlUiE2eGateway!.requests,
+          requests: (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.requests,
           sequence: Reflect.get(window, "__eventLoad").ready().lastSequence as number,
         }));
         wire.start(
@@ -967,7 +967,7 @@ export function createEngineEventLoadScenarios(
           }
         }
         const requestsBefore = await page.evaluate(
-          () => (window as MockGatewayWindow).oControlUiE2eGateway!.requests.length,
+          () => (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.requests.length,
         );
         await page.evaluate((options) => Reflect.get(window, "__eventLoad").start(options), {
           duration,
@@ -1282,10 +1282,10 @@ export function createEngineEventLoadScenarios(
               async () => {
                 await navigation(page, "pages");
                 await page.locator('.sidebar-pages a[href="/usage"]').click();
-                await page.locator("o-usage-page .usage-page").waitFor({ state: "visible" });
+                await page.locator("aurotrone-usage-page .usage-page").waitFor({ state: "visible" });
                 await frames(page);
               },
-              "o-usage-page .usage-page",
+              "aurotrone-usage-page .usage-page",
             );
             evidence.routeSwitchActionWallMs = route.actionWallMs;
             recordPhase("routeSwitch", route);
@@ -1393,7 +1393,7 @@ export function createEngineEventLoadScenarios(
         const requests = await page.evaluate(
           (after) =>
             (window as MockGatewayWindow)
-              .oControlUiE2eGateway!.requests.slice(after)
+              .aurotroneControlUiE2eGateway!.requests.slice(after)
               .map(({ method }) => method),
           requestsBefore,
         );
@@ -1725,7 +1725,7 @@ export async function verifyEngineEventLoad(page: Page, count: number, toolCount
           const diagnostic = await page.evaluate(
             ({ context: appContext, count: sessionCount }) => {
               const rows = appContext.sessions.state.result?.sessions;
-              const gateway = (window as MockGatewayWindow).oControlUiE2eGateway!;
+              const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
               return {
                 socketCount: gateway.socketCount(),
                 sockets: gateway

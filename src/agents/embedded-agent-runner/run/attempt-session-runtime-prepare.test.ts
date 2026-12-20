@@ -21,7 +21,7 @@ import {
   captureOwnedTranscriptWriteAssertion,
   getOwnedSessionTranscriptReader,
 } from "../../../config/sessions/transcript-write-context.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { createPluginManifestRecordFixture } from "../../../plugins/plugin-metadata.test-support.js";
 import { getPluginToolMeta, setPluginToolMeta } from "../../../plugins/tool-metadata.js";
 import * as processExec from "../../../process/exec.js";
@@ -30,7 +30,7 @@ import {
   projectRecordedModelPrompt,
 } from "../../../sessions/user-turn-transcript.message.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { closeOAgentDatabasesAsync } from "../../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../../state/aurotrone-agent-db.js";
 import {
   closeAdmittedRunDelegatedAuthority,
   prepareSystemAgentRunAdmission,
@@ -39,7 +39,7 @@ import {
 import { fixtureCatalog } from "../../agent-bundle-mcp-fixture.test-support.js";
 import { buildBundleMcpToolsFromCatalog } from "../../agent-bundle-mcp-materialize.js";
 import { gateAgentToolExecution } from "../../agent-tool-availability.js";
-import { createOCodingToolsInternal } from "../../agent-tools.js";
+import { createAurotroneCodingToolsInternal } from "../../agent-tools.js";
 import { buildCodeModeCatalogPrompt } from "../../code-mode.js";
 import { resolveConversationCapabilityProfile } from "../../conversation-capability-profile.js";
 import { commandResult } from "../../github-identity.test-support.js";
@@ -227,7 +227,7 @@ function createHistoryFixture(messages?: AgentMessage[]) {
 
 function createFixture() {
   const order: string[] = [];
-  const activeMarker = { type: "custom", customType: "o.cache-ttl", data: "active" };
+  const activeMarker = { type: "custom", customType: "aurotrone.cache-ttl", data: "active" };
   const f = {
     order,
     sessionManager: {
@@ -375,7 +375,7 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   trajectoryAdmission.close();
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   vi.unstubAllEnvs();
   trajectoryRoots.cleanup();
 });
@@ -647,7 +647,7 @@ describe("prepareEmbeddedAttemptSessionRuntime", () => {
           modelToolsEnabled: true,
         });
         onTestFinished(runtime.cleanup);
-        const tools = createOCodingToolsInternal({
+        const tools = createAurotroneCodingToolsInternal({
           config,
           sessionKey: fixture.input.attempt.sessionKey,
           githubPublicationAvailable: true,
@@ -774,7 +774,7 @@ describe("prepareEmbeddedAttemptSessionRuntime", () => {
     async (alias) => {
       const ordinary = alias === "calendar_sync";
       const fixture = createHistoryFixture();
-      await fixture.appendCustomEntryAsync("o.system-prompt", {
+      await fixture.appendCustomEntryAsync("aurotrone.system-prompt", {
         historyId: null,
         tools: [],
         unresolvedToolNames: [alias.toLowerCase()],
@@ -1060,7 +1060,7 @@ describe("prepareEmbeddedAttemptSessionRuntime", () => {
         agentId: "main",
         sessionKey: "agent:main:context-propagation",
         sessionId: "context-propagation",
-        storePath: "/state/o-agent.sqlite",
+        storePath: "/state/aurotrone-agent.sqlite",
         env: { AUROTRONE_STATE_DIR: "/state" },
       };
       const reader: SessionEntryCohortReader = {
@@ -1196,7 +1196,7 @@ describe("prepareEmbeddedAttemptSessionRuntime", () => {
       const fixture = createHistoryFixture([row]);
       fixture.entries.push({
         type: "custom",
-        customType: "o.system-prompt",
+        customType: "aurotrone.system-prompt",
         id: "switch",
         parentId: null,
         data: { restart: true },
@@ -1259,7 +1259,7 @@ describe("prepareEmbeddedAttemptSessionRuntime", () => {
       role: "user" as const,
       content: "Continue",
       timestamp: Date.now(),
-      __o: { modelPromptProjection: { version: 99 } },
+      __aurotrone: { modelPromptProjection: { version: 99 } },
     };
     fixture.agentState.messages.push(row);
     const retry = await fixture.prepare();
@@ -1475,7 +1475,7 @@ describe("trajectory preparation through the public runtime", () => {
     agentId: "main",
     sessionId: "active-session",
     sessionKey: "agent:main:session-1",
-    storePath: "/tmp/o-agent.sqlite",
+    storePath: "/tmp/aurotrone-agent.sqlite",
   };
 
   it.each([false, true])("records metadata with retained target: %s", async (retained) => {
@@ -1559,7 +1559,7 @@ describe("trajectory preparation through the public runtime", () => {
   });
 
   it("keeps detached trajectory resolution native and leaves agent storage absent", async () => {
-    const root = trajectoryRoots.make("o-trajectory-detached-");
+    const root = trajectoryRoots.make("aurotrone-trajectory-detached-");
     const stateDir = path.join(root, "state");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     const native = await vi.importActual<typeof import("./attempt-transcript-helpers.js")>(
@@ -1657,7 +1657,7 @@ describe("saved MCP aliases", () => {
     });
   }
 
-  type Search = NonNullable<OConfig["tools"]>["toolSearch"];
+  type Search = NonNullable<AurotroneConfig["tools"]>["toolSearch"];
   function weatherSession(marked = false) {
     const fixture = createHistoryFixture();
     const { input } = fixture;
@@ -1685,7 +1685,7 @@ describe("saved MCP aliases", () => {
         legacyRefusalAliases: readSessionToolReservations(pin, tools),
       });
     const seed = (names: string[], unresolvedToolNames?: string[]) =>
-      manager.appendCustomEntryAsync("o.system-prompt", {
+      manager.appendCustomEntryAsync("aurotrone.system-prompt", {
         ...current,
         historyId: null,
         unresolvedToolNames,
@@ -1694,7 +1694,7 @@ describe("saved MCP aliases", () => {
     const build = async (
       tools: AnyAgentTool[],
       toolSearch: Search = { enabled: true, mode: "tools" },
-      options: Pick<NonNullable<OConfig["tools"]>, "codeMode" | "gatewayPolicy"> = {},
+      options: Pick<NonNullable<AurotroneConfig["tools"]>, "codeMode" | "gatewayPolicy"> = {},
     ) => {
       const config = { tools: { codeMode: false, toolSearch, ...options } };
       input.attempt.config = config;

@@ -1,6 +1,6 @@
 #if os(iOS)
 import Foundation
-import OKit
+import AurotroneKit
 
 struct ChatMCPConnectAction: Identifiable, Hashable, Sendable {
     let serverName: String

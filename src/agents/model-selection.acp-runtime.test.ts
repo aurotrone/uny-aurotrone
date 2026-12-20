@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { AgentEntryConfig } from "../config/types.agents.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { createWarnLogCapture } from "../logging/test-helpers/warn-log-capture.js";
 import {
   resolveAgentEffectiveModelPrimary,
@@ -28,7 +28,7 @@ type PolicyCase = [
 ];
 
 function selection(agent: AgentEntryConfig, defaults = true) {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     plugins: { enabled: false },
     agents: { ...(defaults ? { defaults: nativeDefaults } : {}), entries: { worker: agent } },
   };

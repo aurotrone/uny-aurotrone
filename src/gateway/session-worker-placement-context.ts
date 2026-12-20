@@ -1,10 +1,10 @@
 import { getPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import {
-  registerOStateDatabaseLifecycleListener,
-  requireOStateDatabaseIdentity,
-} from "../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+  registerAurotroneStateDatabaseLifecycleListener,
+  requireAurotroneStateDatabaseIdentity,
+} from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import type { GatewayRequestContext } from "./server-methods/types.js";
 import { createWorkerSessionPlacementStore } from "./worker-environments/placement-store.js";
 import type { SessionWorkerPlacementContext } from "./worker-environments/session-placement-lifecycle.js";
@@ -12,7 +12,7 @@ import type { SessionWorkerPlacementContext } from "./worker-environments/sessio
 export type { SessionWorkerPlacementContext } from "./worker-environments/session-placement-lifecycle.js";
 
 const localPlacementState = resolveGlobalSingleton(
-  Symbol.for("o.localSessionWorkerPlacementContext"),
+  Symbol.for("aurotrone.localSessionWorkerPlacementContext"),
   (): {
     placement?: {
       store: ReturnType<typeof createWorkerSessionPlacementStore>;
@@ -25,7 +25,7 @@ const localPlacementState = resolveGlobalSingleton(
   },
 );
 
-registerOStateDatabaseLifecycleListener((event) => {
+registerAurotroneStateDatabaseLifecycleListener((event) => {
   const placement = localPlacementState.placement;
   if (
     placement &&
@@ -45,11 +45,11 @@ export function resolveSessionWorkerPlacementContext(
     return gatewayContext;
   }
   if (!localPlacementState.placement) {
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     localPlacementState.placement = {
       store: createWorkerSessionPlacementStore({ database }),
       path: database.path,
-      identityKey: requireOStateDatabaseIdentity(database).key,
+      identityKey: requireAurotroneStateDatabaseIdentity(database).key,
     };
   }
   return { workerSessionPlacementService: localPlacementState.placement.store };

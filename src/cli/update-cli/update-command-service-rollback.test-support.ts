@@ -85,7 +85,7 @@ export function registerPackageRootRollbackTests(
     if (installationDrift) {
       await writePackageRoot(serviceRoot, VERSION);
     }
-    await fs.symlink("previous", path.join(globalRoot, "active-o"));
+    await fs.symlink("previous", path.join(globalRoot, "active-aurotrone"));
     await fs.mkdir(binDir);
     await fs.writeFile(path.join(binDir, "aurotrone"), "previous launcher\n");
     const definitionPath = systemdFiles.resolveSystemdUnitPath(run.env);
@@ -133,7 +133,7 @@ export function registerPackageRootRollbackTests(
     const native = await prepareNativePackageStage({
       installTarget,
       packageName: "aurotrone",
-      installSpec: "o@9999.1.1",
+      installSpec: "aurotrone@9999.1.1",
       globalBinDir: binDir,
       env: {},
     });
@@ -143,8 +143,8 @@ export function registerPackageRootRollbackTests(
     const stagedOwner = path.join(native.globalRoot, "candidate");
     const stagedRoot = packageRoot(stagedOwner);
     await writePackageOwner(stagedOwner, "9999.1.1");
-    await fs.unlink(path.join(native.globalRoot, "active-o"));
-    await fs.symlink("candidate", path.join(native.globalRoot, "active-o"));
+    await fs.unlink(path.join(native.globalRoot, "active-aurotrone"));
+    await fs.symlink("candidate", path.join(native.globalRoot, "active-aurotrone"));
     await fs.rm(path.join(native.globalRoot, "previous"), { recursive: true });
     await fs.symlink(
       path.relative(native.binDir, path.join(stagedRoot, "dist", "index.js")),

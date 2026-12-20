@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import type { AgentHarnessQuestionGatewayCall } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { AgentHarnessQuestionGatewayCall } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { isJsonObject } from "./protocol.js";
 
 export function createUserInputGateway(

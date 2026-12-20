@@ -1,17 +1,17 @@
 import Foundation
 
-extension OChatViewModel {
-    var agentChoices: [OChatAgentChoice] {
+extension AurotroneChatViewModel {
+    var agentChoices: [AurotroneChatAgentChoice] {
         self.agentCatalog?.agents ?? []
     }
 
     var selectedAgentID: String? {
-        self.explicitSessionAgentID ?? OChatSessionKey.agentID(from: self.sessionKey)?.lowercased() ??
+        self.explicitSessionAgentID ?? AurotroneChatSessionKey.agentID(from: self.sessionKey)?.lowercased() ??
             self.activeAgentId ?? self.agentCatalog?.defaultId.lowercased() ??
-            OChatSessionKey.agentID(from: self.resolvedMainSessionKey)?.lowercased()
+            AurotroneChatSessionKey.agentID(from: self.resolvedMainSessionKey)?.lowercased()
     }
 
-    var selectedAgent: OChatAgentChoice? {
+    var selectedAgent: AurotroneChatAgentChoice? {
         self.agentChoices.first { $0.id.lowercased() == self.selectedAgentID }
     }
 
@@ -28,7 +28,7 @@ extension OChatViewModel {
     }
 
     public func mainSessionKey(forAgent agentID: String) -> String {
-        let routing = OChatSessionRoutingContract.parse(
+        let routing = AurotroneChatSessionRoutingContract.parse(
             self.agentCatalog?.sessionRoutingContract ?? self.sessionRoutingContract)
         let mainKey: String
         if let routing {

@@ -25,7 +25,7 @@ describe("bounded context assembly", () => {
     (kind) => {
       const update = (): AgentMessage => ({
         role: "custom",
-        customType: "o.system-update",
+        customType: "aurotrone.system-update",
         content: "quoted ingress context ".padEnd(30 * 1024, "x"),
         display: false,
         details: { kind, turnScoped: kind === "runtime-context" },

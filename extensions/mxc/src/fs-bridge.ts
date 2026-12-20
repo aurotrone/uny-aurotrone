@@ -3,7 +3,7 @@ import {
   isPathInside,
   removePathWithinRoot,
   root as fsRoot,
-} from "o/plugin-sdk/file-access-runtime";
+} from "aurotrone/plugin-sdk/file-access-runtime";
 import {
   createWritableRenameTargetResolver,
   resolveReadOnlyWorkspaceSkillMounts,
@@ -12,8 +12,8 @@ import {
   type SandboxFsBridge,
   type SandboxFsStat,
   type SandboxResolvedPath,
-} from "o/plugin-sdk/sandbox";
-import { FsSafeError } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/sandbox";
+import { FsSafeError } from "aurotrone/plugin-sdk/security-runtime";
 import { normalizeMxcPathForComparison } from "./path-comparison.js";
 
 type MxcFsBridgeContext = Parameters<

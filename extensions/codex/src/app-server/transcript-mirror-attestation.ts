@@ -1,10 +1,10 @@
-import type { AgentMessage } from "o/plugin-sdk/agent-harness-runtime";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   messageTaintsTurn,
   withAssistantTurnTaint,
-} from "o/plugin-sdk/agent-harness-tool-runtime";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { readCodexAsyncQuestions } from "./async-questions.js";
 import type { AttemptSettlementWarning } from "./attempt-terminal.js";
 import type { CodexAsyncAssistantMessage } from "./event-projector-assistant-message.js";
@@ -14,7 +14,7 @@ export type MirroredAgentMessage = Extract<
   AgentMessage,
   { role: "user" | "assistant" | "toolResult" }
 > &
-  Partial<Pick<CodexAsyncAssistantMessage, "oAsyncDelivery">> & { display?: boolean };
+  Partial<Pick<CodexAsyncAssistantMessage, "aurotroneAsyncDelivery">> & { display?: boolean };
 
 export function isMirroredAgentMessage(message: AgentMessage): message is MirroredAgentMessage {
   return message.role === "user" || message.role === "assistant" || message.role === "toolResult";
@@ -36,7 +36,7 @@ export function buildCodexMirrorIdempotencyKey(scope: string, identity: string):
 const MIRROR_ORIGIN_META_KEY = "mirrorOrigin" as const;
 const MIRROR_SOURCE_FINGERPRINT_META_KEY = "mirrorSourceFingerprint" as const;
 const CODEX_APP_SERVER_MIRROR_ORIGIN = "codex-app-server" as const;
-const CODEX_META_KEY = "__o";
+const CODEX_META_KEY = "__aurotrone";
 
 export function applyCodexTranscriptTaint(
   message: AgentMessage,
@@ -96,7 +96,7 @@ export function readCodexMirrorSourceFingerprint(message: AgentMessage): string 
 export function serializeCodexMirrorSourceEvidence(message: AgentMessage): string {
   const content = "content" in message ? message.content : undefined;
   const questions = isMirroredAgentMessage(message)
-    ? readCodexAsyncQuestions(message.oAsyncDelivery?.questions)
+    ? readCodexAsyncQuestions(message.aurotroneAsyncDelivery?.questions)
     : undefined;
   return JSON.stringify({
     role: message.role,

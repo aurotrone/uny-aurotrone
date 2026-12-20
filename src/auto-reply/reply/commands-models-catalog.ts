@@ -39,7 +39,7 @@ import { resolveProviderDisplayName } from "../../agents/provider-display-name.j
 import { resolveDefaultAgentWorkspaceDir } from "../../agents/workspace.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import { resolveCollapsedSessionAuthPinSource } from "../../config/sessions/auth-profile-override-provenance.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveProviderChannelLoginChoice } from "../../plugins/provider-login-options.js";
 import { resolveModelRuntimeRoute } from "../../shared/model-runtime-route.js";
 import { resolveAgentRuntimeLabel } from "../../status/agent-runtime-label.js";
@@ -107,7 +107,7 @@ export function getModelsRuntimeChoices(
 }
 
 export function buildPreparedModelsProviderData(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId?: string,
   options: ModelsBrowseOptions = {},
 ): Promise<PreparedModelsProviderData> {
@@ -115,7 +115,7 @@ export function buildPreparedModelsProviderData(
 }
 
 export async function loadModelsProviderData(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string | undefined,
   options: ModelsBrowseOptions,
   agentDir?: string,

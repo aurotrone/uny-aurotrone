@@ -5,12 +5,12 @@ import {
 import { PreparedModelRuntimePublicationSupersededError } from "../agents/prepared-model-runtime.errors.js";
 import type { PreparedModelRuntimeSnapshot } from "../agents/prepared-model-runtime.types.js";
 import { createRuntimeConfigReader } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginRequesterModels } from "./model-catalog.types.js";
 import { getInProcessGatewayRequestContext } from "./runtime/gateway-request-scope.js";
 
 export function createPluginRequesterModels(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   sessionKey?: string;
   sessionId?: string;

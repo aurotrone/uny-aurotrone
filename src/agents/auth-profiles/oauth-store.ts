@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage, toErrorObject } from "../../infra/errors.js";
 import { isUserModelAuthProfileId } from "../../state/user-model-account-id.js";
 import { continueAuthProfileAuthorization } from "./authorization-lifetime.js";
@@ -333,7 +333,7 @@ export async function rollbackOAuthRefreshOwnerClaim(params: {
 export async function buildValidatedOAuthAccess(
   credential: OAuthCredential,
   context: {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     agentDir?: string;
     validateCredential?: (credential: OAuthCredential) => void;
     personalStore?: PersonalAuthProfileStore;

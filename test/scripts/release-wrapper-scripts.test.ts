@@ -49,14 +49,14 @@ it("requires a version before release verification", () => {
 });
 
 it("runs trusted harness planning and verification against an old release target cwd", () => {
-  const oldTarget = tempDirs.make("o-old-release-target-");
+  const oldTarget = tempDirs.make("aurotrone-old-release-target-");
   mkdirSync(join(oldTarget, "extensions"));
   mkdirSync(join(oldTarget, "scripts"));
   writeFileSync(
     join(oldTarget, "package.json"),
     JSON.stringify({ name: "aurotrone", version: "2026.7.1-beta.3" }),
   );
-  for (const script of ["o-release-aurohub-plan", "release-verify-beta"]) {
+  for (const script of ["aurotrone-release-aurohub-plan", "release-verify-beta"]) {
     writeFileSync(
       join(oldTarget, `scripts/${script}.ts`),
       'throw new Error("old target invoked");\n',
@@ -64,7 +64,7 @@ it("runs trusted harness planning and verification against an old release target
   }
   const bootstrapWorkflowRef = `release-publish/${"b".repeat(12)}-123`;
   const plan = runScript(
-    "o-release-aurohub-plan",
+    "aurotrone-release-aurohub-plan",
     plannerFlags({
       "bootstrap-workflow-ref": bootstrapWorkflowRef,
       "release-tag": "v2026.7.1-beta.3",

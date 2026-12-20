@@ -4,8 +4,8 @@ import { bindSqliteWorkerDatabase } from "../infra/sqlite-worker-binding.js";
 import { isSqliteWorkerError, type SqliteWorkerBackend } from "../infra/sqlite-worker-contract.js";
 import type { SqliteWorkerDatabaseContext } from "../infra/sqlite-worker-database-context.js";
 import { encodeSqliteWorkerDomainError } from "../infra/sqlite-worker-domain-error.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/o-state-db-contract.js";
-import type { OStateWorkerErrorPayload } from "../state/o-state-worker-error.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db-contract.js";
+import type { AurotroneStateWorkerErrorPayload } from "../state/aurotrone-state-worker-error.js";
 import {
   prepareSessionProgressCardWrite,
   writePreparedSessionProgressCard,
@@ -16,7 +16,7 @@ export type ProgressCardWorkerOperations = {
     input: Parameters<typeof prepareSessionProgressCardWrite>[0] & { sessionKey: string };
     output: Result<
       ReturnType<typeof writePreparedSessionProgressCard>,
-      OStateWorkerErrorPayload
+      AurotroneStateWorkerErrorPayload
     >;
   };
 };

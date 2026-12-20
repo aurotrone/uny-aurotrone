@@ -55,14 +55,14 @@ type CustomElementProps<T extends HTMLElement> = SolidJSX.HTMLAttributes<T> & {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-chat-audio-player": CustomElementProps<
-        HTMLElementTagNameMap["o-chat-audio-player"]
+      "aurotrone-chat-audio-player": CustomElementProps<
+        HTMLElementTagNameMap["aurotrone-chat-audio-player"]
       >;
-      "o-chat-video-player": CustomElementProps<
-        HTMLElementTagNameMap["o-chat-video-player"]
+      "aurotrone-chat-video-player": CustomElementProps<
+        HTMLElementTagNameMap["aurotrone-chat-video-player"]
       >;
-      "o-chat-svg-attachment": CustomElementProps<
-        HTMLElementTagNameMap["o-chat-svg-attachment"]
+      "aurotrone-chat-svg-attachment": CustomElementProps<
+        HTMLElementTagNameMap["aurotrone-chat-svg-attachment"]
       >;
     }
   }
@@ -444,7 +444,7 @@ function AttachmentContent(
         />
       </Match>
       <Match when={ready() && model().imageAttachment}>
-        <o-chat-svg-attachment
+        <aurotrone-chat-svg-attachment
           prop:src={model().attachmentUrl}
           prop:sourceIdentity={attachment().url}
           prop:label={title()}
@@ -483,7 +483,7 @@ function AttachmentContent(
           ready() && (props.presentation ?? "inline") === "inline" && attachment().kind === "audio"
         }
       >
-        <o-chat-audio-player
+        <aurotrone-chat-audio-player
           prop:src={model().safeAttachmentUrl}
           prop:sourceIdentity={attachment().url}
           prop:label={attachment().label}
@@ -504,7 +504,7 @@ function AttachmentContent(
           ready() && (props.presentation ?? "inline") === "inline" && attachment().kind === "video"
         }
       >
-        <o-chat-video-player
+        <aurotrone-chat-video-player
           prop:src={model().safeAttachmentUrl}
           prop:sourceIdentity={attachment().url}
           prop:label={attachment().label}

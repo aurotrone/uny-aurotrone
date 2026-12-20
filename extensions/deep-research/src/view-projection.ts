@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "o/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { hash, terminal, type ResearchJob } from "./job-state.js";
 import type { ResearchList, ResearchView, ResearchViewSource } from "./view-contract.js";
 

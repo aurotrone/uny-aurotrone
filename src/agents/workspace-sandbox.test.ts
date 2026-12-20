@@ -5,7 +5,7 @@ import { captureRuntimeConfigAsyncReader } from "../config/io.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import type { AgentSandboxConfig } from "../config/types.agents-shared.js";
 import { resolveExecModePolicy } from "../infra/exec-approvals-core.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "./admitted-run-context.js";
 import { createTestOperatorAuthority } from "./admitted-run-context.test-support.js";
 import { projectAgentToolsExecPolicy } from "./agent-tools.execution-policy.js";
@@ -28,7 +28,7 @@ const runParams = (workspaceDir: string, sessionId = "execution") => ({
 });
 
 it("passes the bound checkout to bootstrap before registry publication", async () => {
-  await withOTestState({ label: "prompt-worktree" }, async (state) => {
+  await withAurotroneTestState({ label: "prompt-worktree" }, async (state) => {
     await captureRuntimeConfigAsyncReader()();
     const params = runParams(state.workspaceDir, "prompt");
     const { id, branch, repoRoot } = makeWorktreeRecord(state.workspaceDir, "prompt-worktree", {
@@ -61,7 +61,7 @@ it("passes the bound checkout to bootstrap before registry publication", async (
 });
 
 it("records managed workspace use and retains default-mode participant execution policy", async () => {
-  await withOTestState({ label: "workspace-activity" }, async (state) => {
+  await withAurotroneTestState({ label: "workspace-activity" }, async (state) => {
     await captureRuntimeConfigAsyncReader()();
     const params = runParams(state.workspaceDir, "activity");
     const record = makeWorktreeRecord(state.workspaceDir, "activity-worktree", {
@@ -166,7 +166,7 @@ it("records managed workspace use and retains default-mode participant execution
 });
 
 it("uses only admitted participation authority for the original root and permission floor", async () => {
-  await withOTestState({ label: "admitted-participation-workspace" }, async (state) => {
+  await withAurotroneTestState({ label: "admitted-participation-workspace" }, async (state) => {
     const root = state.path("original-root");
     await fs.mkdir(root);
     const authority = createTestOperatorAuthority({
@@ -235,7 +235,7 @@ it("keeps cwd authority with the selected local or remote workspace owner", () =
 });
 
 it("refuses a retired admitted run before creating or preparing its workspace", async () => {
-  await withOTestState({ label: "retired-workspace" }, async (state) => {
+  await withAurotroneTestState({ label: "retired-workspace" }, async (state) => {
     const workspaceDir = state.path("must-not-exist");
     await expect(
       resolveAttemptWorkspaceSandbox({
@@ -249,7 +249,7 @@ it("refuses a retired admitted run before creating or preparing its workspace", 
 });
 
 it("keeps writable placement policy without preparing its paths locally", async () => {
-  await withOTestState({ label: "placement-workspace-policy" }, async (state) => {
+  await withAurotroneTestState({ label: "placement-workspace-policy" }, async (state) => {
     const remoteWorkspace = state.path("remote-execution-only");
     const preparation = resolveAttemptWorkspaceSandbox({
       ...runParams(state.workspaceDir, "remote-policy"),
@@ -276,7 +276,7 @@ it("keeps writable placement policy without preparing its paths locally", async 
 it.each(["realpath", "mkdir"] as const)(
   "rejects workspace preparation revoked during %s",
   async (boundary) => {
-    await withOTestState({ label: "workspace-preparation-authority" }, async (state) => {
+    await withAurotroneTestState({ label: "workspace-preparation-authority" }, async (state) => {
       const config = { agents: { entries: { main: { workspace: state.workspaceDir } } } };
       const admission = prepareSystemAgentRunAdmission(config, boundary, "main", "test");
       const admittedRunContext = await admission.admit("embedded");
@@ -312,7 +312,7 @@ it.each(["realpath", "mkdir"] as const)(
 );
 
 it.each([false, true])("uses independent policy session (required=%s)", async (required) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const identity = "UNMATERIALIZED_SANDBOX_IDENTITY";
     await captureRuntimeConfigAsyncReader()();
     const sessionId = required ? "required" : "optional";
@@ -365,7 +365,7 @@ it.each([false, true])("uses independent policy session (required=%s)", async (r
 it.each([false, true])(
   "carries the admitted sandbox requirement into a native placement (required=%s)",
   async (required) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       await captureRuntimeConfigAsyncReader()();
       const sessionId = required ? "placed-required" : "placed-optional";
       await upsertSessionEntryCore(
@@ -387,7 +387,7 @@ it.each([false, true])(
 it.each(["off", "all"] as const)(
   "a native placement keeps the session's ordinary sandbox tool policy (mode=%s)",
   async (mode) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       await captureRuntimeConfigAsyncReader()();
       const sessionId = `placed-policy-${mode}`;
       await upsertSessionEntryCore(
@@ -420,7 +420,7 @@ it.each([
 ] as const)(
   "a sender ceiling keeps an unset target's configured exec %o when it is already as strict",
   async (exec, expectedMode) => {
-    await withOTestState({ label: "sender-ceiling-configured" }, async (state) => {
+    await withAurotroneTestState({ label: "sender-ceiling-configured" }, async (state) => {
       const policy = await prepareRunSessionPermissionPolicy({
         root: state.workspaceDir,
         agentId: "main",

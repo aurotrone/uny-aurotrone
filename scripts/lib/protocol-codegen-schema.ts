@@ -1,5 +1,5 @@
 export type JsonSchema = {
-  "~oClosedObjectIdentity"?: symbol;
+  "~aurotroneClosedObjectIdentity"?: symbol;
   type?: string | string[];
   const?: boolean | number | string | null;
   properties?: Record<string, JsonSchema>;

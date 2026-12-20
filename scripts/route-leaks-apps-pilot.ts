@@ -14,7 +14,7 @@ const serverName = "route-leaks-apps";
 const toolName = "library";
 const viewId = "route-leaks-first-app";
 const frameSelector =
-  "o-apps-page o-chat-pane.mcp-app-conversation mcp-app-view iframe";
+  "aurotrone-apps-page aurotrone-chat-pane.mcp-app-conversation mcp-app-view iframe";
 
 export function isAppsPilotId(id: string): id is AppsPilotId {
   return appsPilotIds.some((candidate) => candidate === id);
@@ -27,7 +27,7 @@ export function appsPilotTarget() {
     route: "apps" as const,
     pathname: "/apps",
     search: "",
-    selector: "o-apps-page .mcp-app-catalog__entry button:not(:disabled)",
+    selector: "aurotrone-apps-page .mcp-app-catalog__entry button:not(:disabled)",
   };
 }
 
@@ -188,7 +188,7 @@ function installAppsRequestObserver() {
 export async function waitForAppsCatalog(page: Page) {
   await page.waitForFunction(
     ({ title, label }) => {
-      const root = document.querySelector("o-apps-page");
+      const root = document.querySelector("aurotrone-apps-page");
       const button = [
         ...(root?.querySelectorAll<HTMLButtonElement>(".mcp-app-catalog__entry button") ?? []),
       ].find(
@@ -203,7 +203,7 @@ export async function waitForAppsCatalog(page: Page) {
         button.getClientRects().length &&
         getComputedStyle(button).visibility !== "hidden" &&
         root?.querySelector(".apps-card .apps-card__cta") &&
-        !root.querySelector("o-chat-pane") &&
+        !root.querySelector("aurotrone-chat-pane") &&
         probe?.requests.some((request) => request.method === "mcp.app.discover") &&
         !probe.requests.some(
           (request) => request.method === "mcp.app.launch" || request.method === "mcp.app.view",
@@ -260,7 +260,7 @@ export async function appsProbeSnapshot(page: Page, cutoff?: number) {
 
 export async function clickFirstAppAndWait(page: Page) {
   const button = page
-    .locator("o-apps-page .mcp-app-catalog__entry button")
+    .locator("aurotrone-apps-page .mcp-app-catalog__entry button")
     .filter({ hasText: appsEntryTitle });
   if ((await button.count()) !== 1) {
     throw new Error("Expected exactly one admitted App catalog entry");
@@ -269,7 +269,7 @@ export async function clickFirstAppAndWait(page: Page) {
   await page.waitForFunction(
     ({ server, tool }) => {
       const search = new URLSearchParams(location.search);
-      const snapshot = window.oControlUi?.snapshot();
+      const snapshot = window.aurotroneControlUi?.snapshot();
       return (
         search.get("server") === server &&
         search.get("tool") === tool &&
@@ -310,7 +310,7 @@ export async function verifyFirstAppAndClose(page: Page, sessionKey: string) {
     throw new Error(`App first presentation has visible alerts: ${visibleAlerts.join("; ")}`);
   }
   const { requests: before, preparations } = await page.evaluate(() => ({
-    requests: (window as MockGatewayWindow).oControlUiE2eGateway?.findRequests() ?? [],
+    requests: (window as MockGatewayWindow).aurotroneControlUiE2eGateway?.findRequests() ?? [],
     preparations: (window as AppsProbeWindow).appsCatalogProbe?.preparations ?? [],
   }));
   const creates = before.filter((request) => request.method === "sessions.create");
@@ -382,12 +382,12 @@ export async function verifyFirstAppAndClose(page: Page, sessionKey: string) {
   await inner.getByRole("button", { name: "Count", exact: true }).click();
   await inner.getByText("1", { exact: true }).waitFor();
   await page
-    .locator("o-apps-page")
+    .locator("aurotrone-apps-page")
     .getByRole("button", { name: "Close app", exact: true })
     .click();
   await waitForAppsCatalogAfterClose(page);
   const after = await page.evaluate(
-    () => (window as MockGatewayWindow).oControlUiE2eGateway?.findRequests() ?? [],
+    () => (window as MockGatewayWindow).aurotroneControlUiE2eGateway?.findRequests() ?? [],
   );
   const unexpectedWrites = after
     .slice(before.length)
@@ -421,12 +421,12 @@ export async function verifyFirstAppAndClose(page: Page, sessionKey: string) {
 
 async function waitForAppsCatalogAfterClose(page: Page) {
   await page
-    .locator("o-apps-page .mcp-app-catalog__entry button")
+    .locator("aurotrone-apps-page .mcp-app-catalog__entry button")
     .filter({ hasText: appsEntryTitle })
     .waitFor({ state: "visible" });
   await page.waitForFunction(
     () =>
       !new URLSearchParams(location.search).has("server") &&
-      !document.querySelector("o-apps-page o-chat-pane"),
+      !document.querySelector("aurotrone-apps-page aurotrone-chat-pane"),
   );
 }

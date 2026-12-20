@@ -5,7 +5,7 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { afterEach, describe, expect, it } from "vitest";
 import { createQaGatewayChild, type QaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import type { McpServerConfig } from "../../../../src/config/types.mcp.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { useAutoCleanupTempDirTracker } from "../../../helpers/temp-dir.js";
 import {
@@ -79,12 +79,12 @@ describe.skipIf(!LIVE_ENABLED)("OpenAI cross-placement MCP model proof", () => {
     { timeout: LIVE_TEST_TIMEOUT_MS },
     async ({ signal }) => {
       const repoRoot = process.cwd();
-      const taskRoot = tempDirs.make("o-gateway-node-mcp-live-");
+      const taskRoot = tempDirs.make("aurotrone-gateway-node-mcp-live-");
       const gatewayParent = path.join(taskRoot, "gateway");
       const nodeRoot = path.join(taskRoot, "node");
       const nodeHome = path.join(nodeRoot, "home");
       const nodeStateDir = path.join(nodeRoot, "state");
-      const nodeConfigPath = path.join(nodeRoot, "o.json");
+      const nodeConfigPath = path.join(nodeRoot, "aurotrone.json");
       const nodeWorkspace = path.join(nodeRoot, "workspace");
       const nodeTempDir = path.join(nodeRoot, "tmp");
       const fixturePath = path.join(
@@ -116,7 +116,7 @@ describe.skipIf(!LIVE_ENABLED)("OpenAI cross-placement MCP model proof", () => {
           repoRoot,
           createChildEnv({ home: nodeHome, tempDir: nodeTempDir }),
         );
-        const nodeConfig: OConfig = {
+        const nodeConfig: AurotroneConfig = {
           gateway: { mode: "local" },
           agents: { defaults: { workspace: nodeWorkspace } },
           plugins: { enabled: false },

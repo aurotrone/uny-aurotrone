@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
 import { createRuntimeConfigReader } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   CRON_STREAM_EXEC_AUTHORITY_ERROR,
   CronStreamExecApprovalRequiredError,
@@ -49,7 +49,7 @@ import type { GatewayCallOptions } from "./gateway.js";
 
 export function captureCronStreamPolicyConfigCurrentness(opts: CronToolOptions | undefined) {
   const readConfig = opts?.config ? createRuntimeConfigReader(opts.config) : () => undefined;
-  const project = (cfg: OConfig | undefined) => {
+  const project = (cfg: AurotroneConfig | undefined) => {
     const { agentId, globalExec, agentExec } = resolveExecConfigState({
       cfg,
       agentId: opts?.agentId,

@@ -11,7 +11,7 @@ import { summarizeGatewayServiceLayout } from "../daemon/service-layout.js";
 import { resolveGatewayService } from "../daemon/service.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { formatInstallOwnerMessage, readInstallOwner } from "../infra/install-owner.js";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import { detectRuntime } from "../infra/runtime-guard.js";
 
 const CHECK_ID = "core/doctor/node-runtime";
@@ -26,7 +26,7 @@ export async function collectNodeRuntimeFindings(
     const securityWarning = failure ? null : formatNodeSecurityWarning(cliRuntime.version);
     if (failure || securityWarning) {
       const installOwner = await readInstallOwner(
-        await resolveOPackageRoot({ moduleUrl: import.meta.url, argv1: process.argv[1] }),
+        await resolveAurotronePackageRoot({ moduleUrl: import.meta.url, argv1: process.argv[1] }),
       );
       findings.push({
         checkId: CHECK_ID,

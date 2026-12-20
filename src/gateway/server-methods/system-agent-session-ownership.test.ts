@@ -106,7 +106,7 @@ function makeClient(params: {
   return {
     connId: params.connId,
     connect: {
-      client: { id: "o-control-ui", mode: "webchat" },
+      client: { id: "aurotrone-control-ui", mode: "webchat" },
       ...(params.deviceId ? { device: { id: params.deviceId } } : {}),
     },
     ...(params.authenticatedUserId ? { authenticatedUserId: params.authenticatedUserId } : {}),
@@ -149,10 +149,10 @@ async function callChat(
   const calls: RespondCall[] = [];
   const respond: RespondFn = (ok, payload, error) => calls.push({ ok, payload, error });
   await expectDefined(
-    systemAgentHandlers["o.chat"],
-    'systemAgentHandlers["o.chat"] test invariant',
+    systemAgentHandlers["aurotrone.chat"],
+    'systemAgentHandlers["aurotrone.chat"] test invariant',
   )({
-    req: { type: "req", id: "system-agent-chat-test", method: "o.chat" },
+    req: { type: "req", id: "system-agent-chat-test", method: "aurotrone.chat" },
     params,
     client,
     context,
@@ -175,7 +175,7 @@ afterEach(() => {
   resetCommandQueueStateForTest();
 });
 
-describe("o.chat session ownership", () => {
+describe("aurotrone.chat session ownership", () => {
   it("binds a new non-delegated session and rejects another principal", async () => {
     const sessions = new Map<string, SystemAgentChatSession>();
     const context = makeContext(sessions);
@@ -401,7 +401,7 @@ describe("o.chat session ownership", () => {
   });
 });
 
-describe("o.chat session responses", () => {
+describe("aurotrone.chat session responses", () => {
   it("rejects a structured answer without an active chat session", async () => {
     const call = await callChat(makeContext(new Map()), {
       sessionId: "missing",

@@ -15,7 +15,7 @@ import {
   writeRestartToolCall,
 } from "../../test/gateway-restart.test-support.ts";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.ts";
-import { createOTestInstance } from "../../test/helpers/o-test-instance.ts";
+import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.ts";
 
 const { values } = parseArgs({
   options: {
@@ -89,7 +89,7 @@ const address = server.address();
 assert(address && typeof address !== "string");
 const baseUrl = `http://127.0.0.1:${address.port}`;
 const provider = buildMockOpenAiResponsesProvider(`${baseUrl}/v1`, "synthetic-model");
-const instance = await createOTestInstance({
+const instance = await createAurotroneTestInstance({
   name: "config-reload",
   entrypoint: [
     "--import",

@@ -1,5 +1,5 @@
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
-import type { OIdService } from "../o-id/service.js";
+import type { AurotroneIdService } from "../aurotrone-id/service.js";
 import type { GatewayRequestHandlerOptions } from "./types.js";
 
 const REBIND_STEPS = {
@@ -9,9 +9,9 @@ const REBIND_STEPS = {
 } as const;
 const WHAT = { rebind: "Move to new keys", unlink: "Unlink from Aurotrone ID" } as const;
 
-export async function handleOIdMachineAction(
+export async function handleAurotroneIdMachineAction(
   opts: GatewayRequestHandlerOptions,
-  service: OIdService,
+  service: AurotroneIdService,
   channel: "local_operator" | "tunnel" | undefined,
   params: Record<string, unknown>,
 ): Promise<void> {

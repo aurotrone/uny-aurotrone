@@ -1,5 +1,5 @@
 import { listAgentIds, tryResolveDefaultAgentId } from "../agents/agent-scope-config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { tryResolveCronJobEffectiveAgentId } from "../cron/agent-id.js";
 import { cloneCronJobForMutation } from "../cron/service/jobs-mutation.js";
 import type { DeferredCronNotifications } from "../cron/service/state.js";
@@ -12,9 +12,9 @@ import { captureGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { DoctorMaintenanceRefusalError } from "../infra/update-doctor-result.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import type { OStateDatabase } from "../state/o-state-db-contract.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import type { DoctorCronJob } from "./doctor-heartbeat-jobs.js";
 
 export class DoctorHeartbeatMigrationDeferredError extends DoctorMaintenanceRefusalError {
@@ -25,14 +25,14 @@ export class DoctorHeartbeatMigrationDeferredError extends DoctorMaintenanceRefu
 }
 
 export function recoverDoctorHeartbeatRun(params: {
-  database: OStateDatabase;
+  database: AurotroneStateDatabase;
   storeKey: string;
   job: DoctorCronJob;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   nowMs: number;
 }): DoctorCronJob | undefined {
   const { database, storeKey, job, cfg, nowMs } = params;
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   const owner = captureGatewayStateOwner(database.path);
   if (!maintenance?.ownsSchemaMaintenance || owner?.role !== "sqlite-maintenance") {
     throw new DoctorHeartbeatMigrationDeferredError(
@@ -83,7 +83,7 @@ export function recoverDoctorHeartbeatRun(params: {
   const startupRequired = new Error("Cron recovery requires Gateway notification dispatch");
   let result: ReturnType<typeof recoverCronJobInDatabase>;
   try {
-    result = runOStateWriteTransaction(
+    result = runAurotroneStateWriteTransaction(
       () => {
         const outcome = recoverCronJobInDatabase({
           database,

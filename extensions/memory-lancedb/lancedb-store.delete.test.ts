@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { installTmpDirHarness } from "./test-helpers.js";
 
@@ -31,7 +31,7 @@ vi.mock("./lancedb-runtime.js", async (importOriginal) => ({
 import { MemoryDB } from "./lancedb-store.js";
 
 let db: MemoryDB;
-const { getDbPath } = installTmpDirHarness({ prefix: "o-memory-lifetime-" });
+const { getDbPath } = installTmpDirHarness({ prefix: "aurotrone-memory-lifetime-" });
 const memoryId = "890e1fae-1234-4678-abcd-ef0123456789";
 const query = () => db.query("main", { columns: ["id"] });
 const knownRows = [{ id: "known" }];

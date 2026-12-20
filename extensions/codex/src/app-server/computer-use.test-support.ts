@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect, vi } from "vitest";
 import type { CodexComputerUseRequest } from "./computer-use-readiness.js";
 import type { CodexComputerUseStatus } from "./computer-use.js";

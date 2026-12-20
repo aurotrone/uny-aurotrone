@@ -13,14 +13,14 @@ import {
   loadTranscriptEvents,
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
-import { AUROTRONE_TRANSCRIPT_ARTIFACT_API } from "../shared/transcript-only-o-assistant.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { AUROTRONE_TRANSCRIPT_ARTIFACT_API } from "../shared/transcript-only-aurotrone-assistant.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import {
   ensureCanonicalUserProfileForEmail,
   setCanonicalUserProfileRole,
 } from "../state/user-profile-writes.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveGatewayAuth } from "./auth.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { createGatewayHttpServer } from "./server-http.js";
@@ -65,7 +65,7 @@ function heldRead() {
   return { entered, release, hold };
 }
 
-function config(allow = ["example/allowed"]): OConfig {
+function config(allow = ["example/allowed"]): AurotroneConfig {
   return {
     agents: { entries: { main: {} }, defaults: { model: "example/allowed" } },
     plugins: { enabled: false },
@@ -92,17 +92,17 @@ function config(allow = ["example/allowed"]): OConfig {
 }
 
 describe("HTTP historical model disclosure", () => {
-  let state: Awaited<ReturnType<typeof createOTestState>>;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
   let server: ReturnType<typeof createGatewayHttpServer>;
-  let current: OConfig;
-  let committed: OConfig;
+  let current: AurotroneConfig;
+  let committed: AurotroneConfig;
   let url: string;
   let readerId: string;
   let releaseProfileCatalog: (() => void) | undefined;
   let sequence = 0;
   let scope: { agentId: string; sessionKey: string; sessionId: string };
 
-  const publishConfig = (next: OConfig, commit = true) => {
+  const publishConfig = (next: AurotroneConfig, commit = true) => {
     current = next;
     if (commit) {
       committed = next;
@@ -111,7 +111,7 @@ describe("HTTP historical model disclosure", () => {
   };
 
   beforeAll(async () => {
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       scenario: "minimal",
       label: "http-model-policy",
       prepareProfileCatalog: true,
@@ -184,7 +184,7 @@ describe("HTTP historical model disclosure", () => {
           "x-forwarded-for": "192.0.2.10",
           "x-forwarded-proto": "https",
           "x-forwarded-user": params.email ?? readerEmail,
-          "x-o-scopes": "operator.read",
+          "x-aurotrone-scopes": "operator.read",
         };
     if (params.sse) {
       headers.accept = "text/event-stream";
@@ -241,7 +241,7 @@ describe("HTTP historical model disclosure", () => {
     expect(inline).toMatchObject({
       messageId: id,
       messageSeq: 5,
-      message: { __o: { id, seq: 5 } },
+      message: { __aurotrone: { id, seq: 5 } },
     });
     expectPrivateText(record(inline).message, "inline private model reply");
     await append("refresh private model reply", "file-only");
@@ -326,7 +326,7 @@ describe("HTTP historical model disclosure", () => {
     const id = await append(text);
     expect(await stream.next("message")).toMatchObject({
       messageSeq: 5,
-      message: { ...historical, content: [{ text }], __o: { id, seq: 5 } },
+      message: { ...historical, content: [{ text }], __aurotrone: { id, seq: 5 } },
     });
   });
 });

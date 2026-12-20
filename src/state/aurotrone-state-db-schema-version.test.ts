@@ -16,27 +16,27 @@ import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-s
 import {
   getStateSchemaVersionAdmission,
   publishStateSchemaVersionAdmission,
-} from "./o-state-db-admission.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { assertExistingOStateRuntimeSchema } from "./o-state-db-existing-schema.js";
-import { markCurrentStateSchemaVersion } from "./o-state-db-maintenance.js";
-import { withExistingOStateSchema } from "./o-state-db-schema-policy.js";
+} from "./aurotrone-state-db-admission.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { assertExistingAurotroneStateRuntimeSchema } from "./aurotrone-state-db-existing-schema.js";
+import { markCurrentStateSchemaVersion } from "./aurotrone-state-db-maintenance.js";
+import { withExistingAurotroneStateSchema } from "./aurotrone-state-db-schema-policy.js";
 import {
   assertSupportedStateSchemaVersion,
   CONTENT_VERSION_KEY,
   readStateSchemaContentVersion,
   readStateSchemaContentVersionRow,
   readStateSchemaVersionMetadata,
-} from "./o-state-db-schema-version.js";
-import { closeOStateDatabaseAsync, openOStateDatabase } from "./o-state-db.js";
-import { reconcileOStateSchemaPublicationAsync } from "./o-state-schema-publication.async.js";
-import { resolveStateSchemaVersionToPublish } from "./o-state-schema-publication.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+} from "./aurotrone-state-db-schema-version.js";
+import { closeAurotroneStateDatabaseAsync, openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { reconcileAurotroneStateSchemaPublicationAsync } from "./aurotrone-state-schema-publication.async.js";
+import { resolveStateSchemaVersionToPublish } from "./aurotrone-state-schema-publication.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 
 const databases: DatabaseSync[] = [];
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     for (const database of databases.splice(0).toReversed()) {
       database.close();
     }
@@ -112,7 +112,7 @@ describe("shared-state content version facts", () => {
   ])("reuses marker $marker without retaining the caller's floor", ({ marker, expected }) => {
     const database = openDatabase({
       marker,
-      pathname: path.join(tempDirs.make("o-content-version-"), "state.sqlite"),
+      pathname: path.join(tempDirs.make("aurotrone-content-version-"), "state.sqlite"),
     });
     const observation = observeSqliteReadSql(StatementSync.prototype);
     try {
@@ -160,7 +160,7 @@ describe("shared-state content version facts", () => {
   });
 
   it("observes raw foreign increases after an untracked pinned snapshot ends", () => {
-    const pathname = path.join(tempDirs.make("o-content-version-"), "state.sqlite");
+    const pathname = path.join(tempDirs.make("aurotrone-content-version-"), "state.sqlite");
     const database = openDatabase({ pathname, marker: 11, tracking: "untracked" });
     database.exec("PRAGMA journal_mode=WAL");
     const peer = new DatabaseSync(pathname);
@@ -315,15 +315,15 @@ it("publishes migration-owned content markers through rollback and authorizer ch
 
 async function createDeferredState() {
   const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("state-publication-worker-") } };
-  const { db } = openOStateDatabase(options);
+  const { db } = openAurotroneStateDatabase(options);
   const run = createUpdateRun({ trigger: "cli", before: { version: "2026.9.2" } }, options);
   db.prepare(
     "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES (?, ?, ?)",
   ).run("state.schema.contentVersion", String(AUROTRONE_STATE_SCHEMA_VERSION), Date.now());
   db.exec(`PRAGMA user_version = 15;
     UPDATE schema_meta SET schema_version = 15 WHERE meta_key = 'primary';`);
-  await closeOStateDatabaseAsync();
-  return { options, run, database: openOStateDatabase(options) };
+  await closeAurotroneStateDatabaseAsync();
+  return { options, run, database: openAurotroneStateDatabase(options) };
 }
 
 describe("shared state schema publication worker", () => {
@@ -337,7 +337,7 @@ describe("shared state schema publication worker", () => {
     const sql = observeMainThreadSql();
     sql.calibrate();
     try {
-      expect(await reconcileOStateSchemaPublicationAsync(options)).toEqual({
+      expect(await reconcileAurotroneStateSchemaPublicationAsync(options)).toEqual({
         runId: run.runId,
         updaterVersion: "2026.9.2",
         publishAfterMs: run.updatedAtMs + ABANDONED_UPDATE_RUN_MS + 1,
@@ -351,8 +351,8 @@ describe("shared state schema publication worker", () => {
 
       sql.clear();
       expect(
-        await withExistingOStateSchema({ path: database.path }, () =>
-          reconcileOStateSchemaPublicationAsync(options),
+        await withExistingAurotroneStateSchema({ path: database.path }, () =>
+          reconcileAurotroneStateSchemaPublicationAsync(options),
         ),
       ).toBeUndefined();
       sql.expectIdle();
@@ -360,7 +360,7 @@ describe("shared state schema publication worker", () => {
       expect(getStateSchemaVersionAdmission(db)?.userVersion).toBe(15);
 
       sql.clear();
-      expect(await reconcileOStateSchemaPublicationAsync(options)).toBeUndefined();
+      expect(await reconcileAurotroneStateSchemaPublicationAsync(options)).toBeUndefined();
       sql.expectIdle();
       expect(db.prepare("PRAGMA user_version").get()).toEqual({
         user_version: AUROTRONE_STATE_SCHEMA_VERSION,
@@ -383,7 +383,7 @@ describe("shared state schema publication worker", () => {
     sql.calibrate();
     try {
       expect(
-        await reconcileOStateSchemaPublicationAsync({
+        await reconcileAurotroneStateSchemaPublicationAsync({
           path: path.join(stateDir, "missing", "state.db"),
           env: { AUROTRONE_STATE_DIR: stateDir },
         }),
@@ -425,9 +425,9 @@ describe("shared-state reader floor", () => {
     { minReader: null, admitted: false },
   ])("opens only when reader T satisfies floor $minReader", async ({ minReader, admitted }) => {
     const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("state-reader-floor-") } };
-    const current = openOStateDatabase(options);
+    const current = openAurotroneStateDatabase(options);
     const pathname = current.path;
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const futureVersion = AUROTRONE_STATE_SCHEMA_VERSION + 1;
     {
       using writer = openNodeSqliteDatabase(pathname);
@@ -451,15 +451,15 @@ describe("shared-state reader floor", () => {
     }
     using reader = new DatabaseSync(pathname, { readOnly: true });
     if (!admitted) {
-      expect(() => assertExistingOStateRuntimeSchema(reader, pathname)).toThrow(
+      expect(() => assertExistingAurotroneStateRuntimeSchema(reader, pathname)).toThrow(
         /newer schema version.*Minimum reader schema version/isu,
       );
-      expect(() => openOStateDatabase(options)).toThrow(/newer schema version/iu);
+      expect(() => openAurotroneStateDatabase(options)).toThrow(/newer schema version/iu);
       return;
     }
     const before = reader.prepare("SELECT * FROM schema_meta").all();
-    expect(() => assertExistingOStateRuntimeSchema(reader, pathname)).not.toThrow();
-    const reopened = openOStateDatabase(options);
+    expect(() => assertExistingAurotroneStateRuntimeSchema(reader, pathname)).not.toThrow();
+    const reopened = openAurotroneStateDatabase(options);
     expect(reopened.db.prepare("PRAGMA user_version").get()).toEqual({
       user_version: futureVersion,
     });
@@ -472,6 +472,6 @@ describe("shared-state reader floor", () => {
       value_json: String(futureVersion),
       min_reader: minReader,
     });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   });
 });

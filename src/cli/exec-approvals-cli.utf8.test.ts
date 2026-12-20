@@ -16,7 +16,7 @@ describe("exec approvals UTF-8 input", () => {
   it.each(["file", "stdin"] as const)(
     "rejects malformed %s bytes without replacing policy and preserves valid Unicode",
     async (source) => {
-      const file = path.join(tempDirs.make("o-approvals-utf8-"), "approvals.json");
+      const file = path.join(tempDirs.make("aurotrone-approvals-utf8-"), "approvals.json");
       const originalStdin = Object.getOwnPropertyDescriptor(process, "stdin");
       if (!originalStdin) {
         throw new Error("Expected process.stdin");

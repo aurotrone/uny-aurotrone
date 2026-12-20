@@ -1,26 +1,26 @@
-import type { ImageGenerationProvider } from "o/plugin-sdk/image-generation";
-import type { MediaUnderstandingProvider } from "o/plugin-sdk/media-understanding";
-import type { PluginCapabilityCatalogHostContext } from "o/plugin-sdk/plugin-entry";
+import type { ImageGenerationProvider } from "aurotrone/plugin-sdk/image-generation";
+import type { MediaUnderstandingProvider } from "aurotrone/plugin-sdk/media-understanding";
+import type { PluginCapabilityCatalogHostContext } from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   RealtimeTranscriptionProviderConfig,
   RealtimeTranscriptionProviderPlugin,
-} from "o/plugin-sdk/realtime-transcription";
+} from "aurotrone/plugin-sdk/realtime-transcription";
 import type {
   RealtimeVoiceAudioFormat,
   RealtimeVoiceBridgeCreateRequest,
   RealtimeVoiceProviderPlugin,
-} from "o/plugin-sdk/realtime-voice";
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
 import {
   isRecord,
   normalizeOptionalString,
   parseBooleanValue,
   parseFiniteNumber,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type {
   VideoGenerationProvider,
   VideoGenerationProviderCapabilities,
-} from "o/plugin-sdk/video-generation";
+} from "aurotrone/plugin-sdk/video-generation";
 import { XAI_DEFAULT_IMAGE_MODEL, XAI_IMAGE_MODELS } from "./model-definitions.js";
 import {
   XAI_REALTIME_DEFAULT_MODEL,

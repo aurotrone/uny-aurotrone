@@ -120,7 +120,7 @@ function SourceCard(props: { source: ChatSourcePreview; fetchFavicon?: LinkFavic
 export function ChatSourcePreviews(props: SourcePreviewsProps) {
   return (
     <Show when={props.sources.length > 0}>
-      <o-chat-sources>
+      <aurotrone-chat-sources>
         <div
           class="chat-source-strip"
           role="group"
@@ -133,7 +133,7 @@ export function ChatSourcePreviews(props: SourcePreviewsProps) {
             </For>
           </div>
         </div>
-      </o-chat-sources>
+      </aurotrone-chat-sources>
     </Show>
   );
 }

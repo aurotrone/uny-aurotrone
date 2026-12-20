@@ -2,8 +2,8 @@ import {
   encodeMemoryEmbedding,
   ensureMemoryIndexSchema,
   requireNodeSqlite,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
-import { runSqliteImmediateTransactionSync } from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { runSqliteImmediateTransactionSync } from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { describe, expect, it } from "vitest";
 import {
   countMemoryEmbeddingCache,

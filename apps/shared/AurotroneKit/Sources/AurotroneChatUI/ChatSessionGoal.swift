@@ -2,7 +2,7 @@ import Foundation
 
 /// The chat's Goal, as the session row projects it (packages/gateway-protocol/src/schema/sessions-goal.ts).
 /// Decoding is lenient field by field: a Goal shape this build does not know never drops the whole row.
-public struct OChatSessionGoal: Codable, Sendable, Hashable {
+public struct AurotroneChatSessionGoal: Codable, Sendable, Hashable {
     public enum Status: String, Sendable, Hashable {
         case active
         case paused

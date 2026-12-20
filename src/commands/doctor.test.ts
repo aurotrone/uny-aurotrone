@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
   sqliteMaintenanceAuthority: { assertCurrent: vi.fn() },
   submitGithubIssue: vi.fn(),
   withDoctorSqliteMaintenanceLock: vi.fn(),
-  resolveInstalledPluginIndexStorePath: vi.fn(() => "/tmp/o-installed-plugins.json"),
+  resolveInstalledPluginIndexStorePath: vi.fn(() => "/tmp/aurotrone-installed-plugins.json"),
 }));
 
 vi.mock("../config/io.runtime.js", () => ({
@@ -50,7 +50,7 @@ vi.mock("../infra/github-issue.js", () => ({
       status: "available",
       url: "https://github.com/aurotrone/aurotrone/issues/new?title=run-1",
     },
-    marker: `o-report:${"a".repeat(64)}`,
+    marker: `aurotrone-report:${"a".repeat(64)}`,
   }),
   reconcileGithubIssue: mocks.reconcileGithubIssue,
   submitGithubIssue: mocks.submitGithubIssue,
@@ -151,7 +151,7 @@ const fallbackUrl =
 function expectClaimReleased() {
   expect(mocks.clearSessionSqliteMigrationGithubIssueClaim).toHaveBeenCalledWith(
     "/tmp/run-1.json",
-    `o-report:${"a".repeat(64)}`,
+    `aurotrone-report:${"a".repeat(64)}`,
     expect.objectContaining({ assertCurrent: expect.any(Function) }),
   );
 }
@@ -164,7 +164,7 @@ function expectUnused(...spies: ReturnType<typeof vi.fn>[]) {
 
 function repeatReceipt(title: string) {
   const issue = {
-    marker: `o-report:${"a".repeat(64)}`,
+    marker: `aurotrone-report:${"a".repeat(64)}`,
     status: "attempted",
     title,
   } as const;
@@ -285,7 +285,7 @@ describe("doctorCommand", () => {
     const runtime = createDoctorRuntime();
     const stateDir = path.resolve(process.env.AUROTRONE_STATE_DIR ?? ".aurotrone");
     const storePath = path.join(stateDir, "agents", "main", "sessions", "sessions.json");
-    const sqlitePath = path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+    const sqlitePath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
 
     await runDoctor(runtime, { sessionSqlite: "compact", sessionSqliteStore: storePath });
 
@@ -362,7 +362,7 @@ describe("doctorCommand", () => {
   it("writes shared-state sqlite compaction JSON through the runtime", async () => {
     const report = {
       mode: "compact",
-      path: "/tmp/o/state/o.sqlite",
+      path: "/tmp/aurotrone/state/aurotrone.sqlite",
       skipped: false,
     };
     mocks.runDoctorStateSqliteCompact.mockResolvedValueOnce(report);
@@ -399,7 +399,7 @@ describe("doctorCommand", () => {
         status: "available",
         url: "https://github.com/aurotrone/aurotrone/issues/new?title=run-1",
       },
-      marker: `o-report:${"a".repeat(64)}`,
+      marker: `aurotrone-report:${"a".repeat(64)}`,
       title: supportIssue.title,
     });
     expect(runtime.log).toHaveBeenCalledWith(
@@ -436,7 +436,7 @@ describe("doctorCommand", () => {
     {
       claim: {
         issue: {
-          marker: `o-report:${"b".repeat(64)}`,
+          marker: `aurotrone-report:${"b".repeat(64)}`,
           status: "attempted" as const,
           title: "Session SQLite migration recovery report (run-1)",
         },
@@ -605,7 +605,7 @@ describe("doctorCommand", () => {
     await runDoctor(runtime, { sessionSqlite: "recover", sessionSqliteGithubIssue: true });
 
     expect(mocks.promptYesNo).toHaveBeenCalledWith(
-      "Create a GitHub issue in o/o with the sanitized recovery report?",
+      "Create a GitHub issue in aurotrone/aurotrone with the sanitized recovery report?",
       false,
     );
     expectUnused(mocks.submitGithubIssue, mocks.openUrl);

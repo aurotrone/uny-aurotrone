@@ -1,8 +1,8 @@
 import Foundation
 import ImageIO
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 import UIKit
 
 enum AgentIdentityPresentation {
@@ -13,7 +13,7 @@ enum AgentIdentityPresentation {
     nonisolated static func imageSource(identity: [String: AnyCodable]?) -> String? {
         for key in ["avatarUrl", "avatar"] {
             guard let source = identity?[key]?.value as? String else { continue }
-            let choice = OChatAgentChoice(id: "", avatar: source)
+            let choice = AurotroneChatAgentChoice(id: "", avatar: source)
             if let avatar = choice.avatar { return avatar }
         }
         return nil

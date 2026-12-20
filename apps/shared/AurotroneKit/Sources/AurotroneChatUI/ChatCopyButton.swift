@@ -23,7 +23,7 @@ enum ChatPasteboard {
 @MainActor
 struct ChatCopyMessageMenuButton: View {
     let text: String
-    @Environment(\.AurotroneToastPresenter) private var toastPresenter
+    @Environment(\.openAuroToastPresenter) private var toastPresenter
 
     var body: some View {
         if !self.text.isEmpty {

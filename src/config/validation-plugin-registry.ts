@@ -4,7 +4,7 @@ import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import { resolveSecretRefProviderSourceMismatch } from "../secrets/ref-contract.js";
 import { discoverConfigSecretTargets } from "../secrets/target-registry.js";
 import { isRecord } from "../utils.js";
-import type { ConfigValidationIssue, OConfig } from "./types.js";
+import type { ConfigValidationIssue, AurotroneConfig } from "./types.js";
 import { resolveSecretInputRef } from "./types.secrets.js";
 import { withConfigIssuePath } from "./validation-issues.js";
 
@@ -91,7 +91,7 @@ export function createPluginRegistryConfigValidator(params: {
 }
 
 export function collectSecretRefProviderSourceIssues(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   manifestRegistry: PluginManifestRegistry;
 }): ConfigValidationIssue[] {

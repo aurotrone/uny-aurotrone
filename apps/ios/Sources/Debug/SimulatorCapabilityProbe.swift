@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import SwiftUI
 @preconcurrency import UserNotifications
 
@@ -16,7 +16,7 @@ struct SimulatorCapabilityProbeView: View {
                 .frame(width: 1, height: 1)
                 .allowsHitTesting(false)
                 .accessibilityElement(children: .ignore)
-                .accessibilityIdentifier("O.CapabilityProbe")
+                .accessibilityIdentifier("Aurotrone.CapabilityProbe")
                 .accessibilityLabel(Text(verbatim: "Simulator capability probe"))
                 .accessibilityValue(self.outcome)
                 .task(id: self.scenePhase) {
@@ -41,7 +41,7 @@ struct SimulatorCapabilityProbeView: View {
         let process = ProcessInfo.processInfo
         let arguments = process.arguments
         guard process.environment["AUROTRONE_SIMULATOR_FIDELITY"] == "1",
-              let index = arguments.firstIndex(of: "--o-simulator-capability"),
+              let index = arguments.firstIndex(of: "--aurotrone-simulator-capability"),
               arguments.indices.contains(index + 1)
         else { return nil }
         return SimulatorCapabilityProbe.Mode(rawValue: arguments[index + 1])
@@ -109,9 +109,9 @@ private enum SimulatorCapabilityProbe {
         }
         guard case .provisional = status else { throw Failure(phase: "authorization-status") }
 
-        let deliveredID = "o-fidelity-delivered-\(UUID().uuidString)"
-        let deliveredControlID = "o-fidelity-delivered-control-\(UUID().uuidString)"
-        let pendingID = "o-fidelity-pending-\(UUID().uuidString)"
+        let deliveredID = "aurotrone-fidelity-delivered-\(UUID().uuidString)"
+        let deliveredControlID = "aurotrone-fidelity-delivered-control-\(UUID().uuidString)"
+        let pendingID = "aurotrone-fidelity-pending-\(UUID().uuidString)"
         let identifiers = [deliveredID, deliveredControlID, pendingID]
         defer {
             center.removePendingNotificationRequests(withIdentifiers: identifiers)

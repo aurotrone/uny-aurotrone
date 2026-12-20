@@ -19,12 +19,12 @@ import { createNodeUpdateProofPlugin } from "./proof-plugin.mjs";
 
 const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 const [inputTarball, requestedRoot] = process.argv.slice(2);
-assert(inputTarball, "usage: scenario.mjs <built-o.tgz> [new-artifact-directory]");
+assert(inputTarball, "usage: scenario.mjs <built-aurotrone.tgz> [new-artifact-directory]");
 assert.equal(process.platform, "linux", "this Crabbox proof targets Linux");
 const tarball = fs.realpathSync(inputTarball);
 const root = requestedRoot
   ? path.resolve(requestedRoot)
-  : fs.mkdtempSync(path.join(os.tmpdir(), "o-node-auto-update-proof-"));
+  : fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-node-auto-update-proof-"));
 if (requestedRoot) {
   fs.mkdirSync(root);
 }
@@ -392,7 +392,7 @@ try {
   const registryUrl = `http://127.0.0.1:${fs.readFileSync(portFile, "utf8").trim()}`;
   const proxy = http.createServer((request, response) => {
     void (async () => {
-      const isCoreMetadata = request.url === "/o";
+      const isCoreMetadata = request.url === "/aurotrone";
       registryRequests.push({ at: Date.now(), url: request.url });
       if (isCoreMetadata) {
         metadataRequests += 1;
@@ -434,8 +434,8 @@ try {
     installEnv,
     900_000,
   );
-  cliEntry = path.join(prefix, "lib/node_modules/o/o.mjs");
-  const globalManifest = path.join(prefix, "lib/node_modules/o/package.json");
+  cliEntry = path.join(prefix, "lib/node_modules/aurotrone/aurotrone.mjs");
+  const globalManifest = path.join(prefix, "lib/node_modules/aurotrone/package.json");
   const globalHash = fileHash(globalManifest);
   let gateway = await startGateway("gateway");
   selectedVersion = manifest.version;
@@ -487,7 +487,7 @@ try {
     (version) => `${version}-${"0".repeat(64)}`,
   );
   for (const name of seededReleases) {
-    fs.mkdirSync(path.join(positiveReleases, name, "lib/node_modules/o"), {
+    fs.mkdirSync(path.join(positiveReleases, name, "lib/node_modules/aurotrone"), {
       recursive: true,
     });
   }
@@ -588,7 +588,7 @@ try {
   assert(
     updatedArguments.some(
       (arg) =>
-        typeof arg === "string" && arg.includes(`${versions[0]}-`) && arg.endsWith("/o.mjs"),
+        typeof arg === "string" && arg.includes(`${versions[0]}-`) && arg.endsWith("/aurotrone.mjs"),
     ),
     "supervisor did not run the private package entrypoint",
   );
@@ -910,7 +910,7 @@ try {
 
   const publishedVersion = process.env.AUROTRONE_NODE_UPDATE_PUBLISHED_DRIVER ?? "2026.9.4";
   const publishedPrefix = path.join(root, "published-driver-prefix");
-  const publishedPackage = path.join(publishedPrefix, "lib/node_modules/o");
+  const publishedPackage = path.join(publishedPrefix, "lib/node_modules/aurotrone");
   const publishedPortProbe = http.createServer();
   const publishedGatewayPort = await listen(publishedPortProbe);
   await new Promise((resolve) => {
@@ -933,7 +933,7 @@ try {
       await command(
         "published-driver-registry-identity",
         "npm",
-        ["view", `o@${publishedVersion}`, "version", "dist", "--json"],
+        ["view", `aurotrone@${publishedVersion}`, "version", "dist", "--json"],
         publishedEnv,
       ),
     ),
@@ -951,14 +951,14 @@ try {
       "--global",
       "--prefix",
       publishedPrefix,
-      `o@${publishedVersion}`,
+      `aurotrone@${publishedVersion}`,
       "--no-audit",
       "--no-fund",
     ],
     publishedEnv,
     900_000,
   );
-  const publishedEntry = path.join(publishedPackage, "o.mjs");
+  const publishedEntry = path.join(publishedPackage, "aurotrone.mjs");
   assert(
     (
       await command(

@@ -1,8 +1,8 @@
 import { formatCliCommand } from "../cli/command-format.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { withExistingOStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/o-state-db-readonly.js";
-import { readStateSchemaContentVersion } from "../state/o-state-db-schema-version.js";
-import { OStateLeaseAcquisitionError } from "../state/o-state-lease-error.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
+import { readStateSchemaContentVersion } from "../state/aurotrone-state-db-schema-version.js";
+import { AurotroneStateLeaseAcquisitionError } from "../state/aurotrone-state-lease-error.js";
 import { scrubDoctorErrorMessage } from "./doctor-error-message.js";
 import { listHealthChecks } from "./health-check-registry.js";
 import {
@@ -23,9 +23,9 @@ export const stateSchemaHealthCheck: HealthCheck = {
     const [{ readRetainedAgentDeletionsFromDatabase }, { readAgentDatabasePreflightTargets }] =
       await Promise.all([
         import("../state/agent-deletion-journal.read.js"),
-        import("../state/o-agent-db-registry.read.js"),
+        import("../state/aurotrone-agent-db-registry.read.js"),
       ]);
-    const state = await withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(
+    const state = await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
       ({ db, path }) => {
         const journal = readRetainedAgentDeletionsFromDatabase(db, path);
         const held =
@@ -144,7 +144,7 @@ export async function runDoctorLintChecks(
       }
     } catch (err) {
       const aborted =
-        err instanceof OStateLeaseAcquisitionError && err.outcome.kind === "aborted"
+        err instanceof AurotroneStateLeaseAcquisitionError && err.outcome.kind === "aborted"
           ? err.outcome
           : undefined;
       findings.push({

@@ -90,10 +90,10 @@ extension GatewayProcessManager {
         guard !self.isTerminating, isAuthorized() else { throw CancellationError() }
         try self.loadRetainedServiceForResume()
         guard self.keepGatewayRunningAvailable else {
-            throw GatewayHostingError(message: "This Gateway is not hosted by O.app.")
+            throw GatewayHostingError(message: "This Gateway is not hosted by Aurotrone.app.")
         }
         guard self.gatewayHosting != hosting else { return }
-        guard OPaths.current.usesServicePaths(for: .current) else {
+        guard AurotronePaths.current.usesServicePaths(for: .current) else {
             throw GatewayHostingError(
                 message: "To switch hosting modes, select the database in your profile’s standard aurotrone.json " +
                     "and relaunch the app with its standard state directory.")

@@ -14,7 +14,7 @@ import {
   projectConfigOntoRuntimeSourceSnapshot,
 } from "../config/runtime-source-projection.js";
 import type { ModelApi, ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ProviderModelRouteCandidate } from "../plugin-sdk/provider-model-types.js";
 import { getCurrentPluginMetadataSnapshotRequiredRuntime } from "../plugins/plugin-metadata-snapshot-required.js";
 import {
@@ -35,7 +35,7 @@ export function canonicalizeProviderModelId(providerId: string, modelId: string)
 export function isProviderModelRerouted(
   requested: { provider: string; model: string },
   effective: { provider: string; model: string; responseModel?: string },
-  config?: OConfig,
+  config?: AurotroneConfig,
 ): boolean {
   const provider = normalizeProviderId(requested.provider);
   if (provider !== normalizeProviderId(effective.provider)) {
@@ -166,18 +166,18 @@ export function createProviderModelCatalogRoutePolicy(providerId: string) {
 }
 
 const preparedRouteConfigs = new WeakMap<
-  OConfig,
+  AurotroneConfig,
   {
     snapshot: ReturnType<typeof getRuntimeConfigSnapshotMetadata>;
-    routes: Map<string, OConfig>;
+    routes: Map<string, AurotroneConfig>;
   }
 >();
 
 export function projectProviderModelRouteConfig(params: {
   provider: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   route: ProviderModelRouteCandidate;
-}): OConfig {
+}): AurotroneConfig {
   const canReuse =
     getRuntimeConfigCapture(params.config) || params.config === getRuntimeConfigSnapshot();
   const key = canReuse
@@ -204,7 +204,7 @@ export function projectProviderModelRouteConfig(params: {
     return projected;
   }
   const config = captureRuntimeConfig(projected);
-  const nextRoutes = routes ?? new Map<string, OConfig>();
+  const nextRoutes = routes ?? new Map<string, AurotroneConfig>();
   nextRoutes.set(key, config);
   preparedRouteConfigs.set(params.config, { snapshot, routes: nextRoutes });
   return config;

@@ -11,7 +11,7 @@ import {
 } from "../../agents/prepared-model-runtime.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../../agents/prepared-model-runtime.test-support.js";
 import { makeProviderModelFixture } from "../../agents/test-helpers/provider-model-fixture.js";
-import { setRuntimeConfigSnapshot, type OConfig } from "../../config/config.js";
+import { setRuntimeConfigSnapshot, type AurotroneConfig } from "../../config/config.js";
 import { captureRuntimeConfigAsyncReader } from "../../config/io.runtime.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import {
@@ -27,12 +27,12 @@ import {
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
 import { ensureCanonicalUserProfileForEmail } from "../../state/user-profile-writes.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import { loadGatewayModelCatalog as loadActualGatewayModelCatalog } from "../server-model-catalog.js";
 import { SessionMutationAuthorizationChangedError } from "../session-mutation-authorization-error.js";
@@ -63,9 +63,9 @@ const unexpectedFailure = {
   retryable: true,
 };
 
-function inState(run: (state: OTestState) => Promise<void>, prepare = true) {
+function inState(run: (state: AurotroneTestState) => Promise<void>, prepare = true) {
   return () =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       if (prepare) {
         await captureRuntimeConfigAsyncReader()();
       }
@@ -88,22 +88,22 @@ function pausedCatalog(calls = 1) {
 
 afterEach(async () => {
   await resetPreparedModelRuntimeSnapshotsForTest();
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
 });
 
 const patchContext = (
   load: GatewayRequestContext["loadGatewayModelCatalog"],
-  cfg: OConfig = { agents: { defaults: { model: { primary: "openai/gpt-6-astra" } } } },
+  cfg: AurotroneConfig = { agents: { defaults: { model: { primary: "openai/gpt-6-astra" } } } },
 ) => createSessionMutationContext(cfg, load);
 
-async function modelContext(state: OTestState, store: string) {
+async function modelContext(state: AurotroneTestState, store: string) {
   const model = makeProviderModelFixture<"openai-completions">({
     provider: "openai",
     id: "gpt-5.6-sol",
     api: "openai-completions",
     baseUrl: "https://fixture.invalid/v1",
   });
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     models: {
       providers: {
         openai: {
@@ -326,7 +326,7 @@ test.each(["identity", "label", "alias", "cleared-selection"] as const)(
       await seedEntry(storedKey, "main", existing);
       await seedEntry(otherKey, "main", { sessionId: "other" });
       const { entered, catalog, load } = pausedCatalog();
-      const cfg: OConfig | undefined =
+      const cfg: AurotroneConfig | undefined =
         change === "alias"
           ? { session: { mainKey: "work" }, agents: { entries: { main: {} } } }
           : undefined;

@@ -20,13 +20,13 @@ struct GatewayTrustPromptAlert: ViewModifier {
                 self.gatewayController.declinePendingTrustPrompt(prompt)
             } label: {
                 Text("Cancel")
-                    .font(OType.subheadSemiBold)
+                    .font(AurotroneType.subheadSemiBold)
             }
             Button {
                 Task { await self.gatewayController.acceptPendingTrustPrompt(prompt) }
             } label: {
                 Text("Trust and connect")
-                    .font(OType.subheadSemiBold)
+                    .font(AurotroneType.subheadSemiBold)
             }
         } message: { prompt in
             Text(String(
@@ -34,7 +34,7 @@ struct GatewayTrustPromptAlert: ViewModifier {
                     "First-time TLS connection.\n\nVerify this SHA-256 fingerprint out-of-band before trusting:\n%@",
                     comment: "Gateway certificate trust instructions"),
                 prompt.fingerprintSha256))
-                .font(OType.subhead)
+                .font(AurotroneType.subhead)
         }
     }
 }

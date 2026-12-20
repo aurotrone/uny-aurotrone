@@ -40,7 +40,7 @@ function historyMessage(
   offset: number,
   metadata = {},
 ) {
-  return { role, content, timestamp: Date.now() + offset, __o: { id, seq, ...metadata } };
+  return { role, content, timestamp: Date.now() + offset, __aurotrone: { id, seq, ...metadata } };
 }
 
 const expectClipboard = (page: Page, text: string) =>
@@ -57,7 +57,7 @@ async function expectHoverTooltip(button: Locator, text: string): Promise<void> 
   await expect
     .poll(() =>
       button.evaluate((element) => {
-        const tooltip = element.closest("o-tooltip");
+        const tooltip = element.closest("aurotrone-tooltip");
         const surface = tooltip?.shadowRoot?.querySelector(".tooltip-surface[popover]");
         return surface?.matches(":popover-open") ? surface.textContent?.trim() : null;
       }),
@@ -127,7 +127,7 @@ suite.define(() => {
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, child.key));
         await gateway.waitForRequest("sessions.messages.subscribe");
         await page.getByText("View-only subagent", { exact: true }).waitFor();
-        const activePane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+        const activePane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
         const bubble = activePane.locator('.chat-bubble[data-entry-id="review-result"]');
         await bubble.waitFor({ state: "visible" });
         await bubble[viewport.name === "mobile" ? "tap" : "hover"]();
@@ -177,7 +177,7 @@ suite.define(() => {
       await page.route("https://files.example.test/**", (route) => route.abort());
       const sourceId = `attachment-only-${role}-${kind}`;
       const runId = "attachment-reply-run";
-      const fileName = kind === "image" ? "o-banner.png" : "report.pdf";
+      const fileName = kind === "image" ? "aurotrone-banner.png" : "report.pdf";
       const imageUrl =
         "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
       const source = {
@@ -200,7 +200,7 @@ suite.define(() => {
                 ],
         timestamp: Date.now() - 2_000,
         ...(role === "assistant" ? { phase: "final_answer", stopReason: "stop" } : {}),
-        __o: {
+        __aurotrone: {
           id: sourceId,
           seq: 2,
           ...(role === "assistant" ? { runId } : {}),
@@ -303,7 +303,7 @@ suite.define(() => {
               timestamp: Date.now() - 5 * 60_000,
               model: "openai/gpt-5.6-luna",
               usage: { input: 12_000, output: 300, cost: { total: 0.12 } },
-              __o: { id: "tooltip-proof", seq: 1 },
+              __aurotrone: { id: "tooltip-proof", seq: 1 },
             },
           ],
         });
@@ -346,7 +346,7 @@ suite.define(() => {
         const file = group.locator("a").filter({ hasText: "tooltip-proof.txt" });
         await file.hover();
         await pollCount(openTooltip).toBe(1);
-        const filePath = group.locator("o-tooltip[open] .markdown-file-tooltip__path");
+        const filePath = group.locator("aurotrone-tooltip[open] .markdown-file-tooltip__path");
         await filePath.waitFor({ state: "visible" });
         expect(await filePath.textContent()).toBe("/workspace/tooltip-proof.txt");
         expect(await popupStyle()).toEqual(metadataStyle);
@@ -421,7 +421,7 @@ suite.define(() => {
       });
       await page.goto(`${suite.server.baseUrl}chat`);
       await page.evaluate(() => {
-        const tooltip = document.createElement("o-tooltip");
+        const tooltip = document.createElement("aurotrone-tooltip");
         tooltip.setAttribute("content", "First line\nSecond line");
         const trigger = document.createElement("button");
         trigger.textContent = "Multiline tooltip probe";
@@ -438,7 +438,7 @@ suite.define(() => {
       expect(
         await multilineTooltipButton.evaluate((element) => {
           const content = element
-            .closest("o-tooltip")
+            .closest("aurotrone-tooltip")
             ?.shadowRoot?.querySelector<HTMLElement>(".tooltip-content");
           if (!content) {
             return 0;
@@ -449,7 +449,7 @@ suite.define(() => {
         }),
       ).toBe(2);
       await multilineTooltipButton.evaluate((element) =>
-        element.closest("o-tooltip")?.remove(),
+        element.closest("aurotrone-tooltip")?.remove(),
       );
       const group = page.locator(".chat-group.assistant").filter({ hasText: messageText });
       const bubble = group.locator(".chat-bubble");

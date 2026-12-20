@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { formatAllowFromLowercase } from "../../plugin-sdk/allow-from.js";
 import {
   buildDmGroupAccountAllowlistAdapter,
@@ -21,7 +21,7 @@ const replaceConfigFileMock = vi.hoisted(() => vi.fn());
 const readChannelAllowFromStoreMock = vi.hoisted(() => vi.fn());
 const addChannelAllowFromStoreEntryMock = vi.hoisted(() => vi.fn());
 const removeChannelAllowFromStoreEntryMock = vi.hoisted(() => vi.fn());
-type ConfigEdit = { nextConfig: OConfig; result?: unknown };
+type ConfigEdit = { nextConfig: AurotroneConfig; result?: unknown };
 
 // mock-isolation: Keep config reads and conditional writes inside the command fixture.
 vi.mock("../../config/config.js", () => ({
@@ -31,7 +31,7 @@ vi.mock("../../config/config.js", () => ({
   replaceConfigFile: replaceConfigFileMock,
   transformConfigFileWithRetry: async (params: {
     afterWrite?: unknown;
-    transform: (currentConfig: OConfig) => ConfigEdit | Promise<ConfigEdit>;
+    transform: (currentConfig: AurotroneConfig) => ConfigEdit | Promise<ConfigEdit>;
   }) => {
     const { parsed } = await readConfigFileSnapshotMock();
     const transformed = await params.transform(structuredClone(parsed));
@@ -50,7 +50,7 @@ function normalizeTelegramAllowFromEntries(values: Array<string | number>): stri
   return formatAllowFromLowercase({ allowFrom: values, stripPrefixRe: /^(telegram|tg):/i });
 }
 
-function resolveTelegramTestAccount(cfg: OConfig, accountId?: string | null) {
+function resolveTelegramTestAccount(cfg: AurotroneConfig, accountId?: string | null) {
   const section = cfg.channels?.telegram;
   return accountId && accountId !== DEFAULT_ACCOUNT_ID
     ? { ...section, ...section?.accounts?.[accountId] }
@@ -106,7 +106,7 @@ beforeEach(() => {
 
 function buildAllowlistParams(
   commandBody: string,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   ctxOverrides?: Partial<Pick<HandleCommandsParams["ctx"], "AccountId" | "SenderId" | "From">>,
 ): HandleCommandsParams {
   return {
@@ -128,13 +128,13 @@ function buildAllowlistParams(
   } as unknown as HandleCommandsParams;
 }
 
-function config(channels: OConfig["channels"], editable = true): OConfig {
+function config(channels: AurotroneConfig["channels"], editable = true): AurotroneConfig {
   return { commands: editable ? { text: true, config: true } : { text: true }, channels };
 }
 
 function runOwnerCommand(
   body: string,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   ctx?: Parameters<typeof buildAllowlistParams>[2],
 ) {
   const params = buildAllowlistParams(body, cfg, ctx);
@@ -142,7 +142,7 @@ function runOwnerCommand(
   return handleAllowlistCommand(params, true);
 }
 
-const listAllowlist = (cfg: OConfig) =>
+const listAllowlist = (cfg: AurotroneConfig) =>
   handleAllowlistCommand(buildAllowlistParams("/allowlist list dm", cfg), true);
 
 function expectReply(result: Awaited<ReturnType<typeof handleAllowlistCommand>>, text: string) {
@@ -150,7 +150,7 @@ function expectReply(result: Awaited<ReturnType<typeof handleAllowlistCommand>>,
   expect(result?.reply?.text).toContain(text);
 }
 
-function mockConfigSnapshot(cfg: OConfig) {
+function mockConfigSnapshot(cfg: AurotroneConfig) {
   readConfigFileSnapshotMock.mockResolvedValue({ valid: true, parsed: structuredClone(cfg) });
 }
 

@@ -1,8 +1,8 @@
 import { ApplicationCommandOptionType } from "discord-api-types/v10";
-import { resolveDirectStatusReplyForSession } from "o/plugin-sdk/command-status-runtime";
-import { ensureConfiguredBindingRouteReady } from "o/plugin-sdk/conversation-binding-runtime";
-import { buildPairingReply } from "o/plugin-sdk/conversation-runtime";
-import { getAgentScopedMediaLocalRoots } from "o/plugin-sdk/media-runtime";
+import { resolveDirectStatusReplyForSession } from "aurotrone/plugin-sdk/command-status-runtime";
+import { ensureConfiguredBindingRouteReady } from "aurotrone/plugin-sdk/conversation-binding-runtime";
+import { buildPairingReply } from "aurotrone/plugin-sdk/conversation-runtime";
+import { getAgentScopedMediaLocalRoots } from "aurotrone/plugin-sdk/media-runtime";
 import {
   buildCommandTextFromArgs,
   findCommandByNativeName,
@@ -14,15 +14,15 @@ import {
   type CommandArgValues,
   type CommandArgs,
   type NativeCommandSpec,
-} from "o/plugin-sdk/native-command-registry";
+} from "aurotrone/plugin-sdk/native-command-registry";
 import {
   pluginCommandResultContinuesAgent,
   type PluginCommandNativeCandidate,
-} from "o/plugin-sdk/plugin-command-runtime";
-import { getRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import { createSubsystemLogger, logVerbose } from "o/plugin-sdk/runtime-env";
-import { getSessionEntryAsync } from "o/plugin-sdk/session-store-runtime";
-import { recordDeliveredCommandExchange } from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/plugin-command-runtime";
+import { getRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { createSubsystemLogger, logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { getSessionEntryAsync } from "aurotrone/plugin-sdk/session-store-runtime";
+import { recordDeliveredCommandExchange } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { resolveDiscordAccountDmPolicy } from "../accounts.js";
 import { Command, type CommandInteraction, type CommandOptions } from "../internal/discord.js";
 import { resolveDiscordDmCommandAccess } from "./dm-command-auth.js";

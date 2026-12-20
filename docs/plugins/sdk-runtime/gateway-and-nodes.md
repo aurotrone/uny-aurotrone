@@ -30,9 +30,9 @@ api.registerService({
 });
 ```
 
-Import `OPluginServiceV2`, `OPluginServiceContextV2`, and
-`PluginServiceSchedulerV1` from `o/plugin-sdk/plugin-entry`.
-`OPluginService` and `OPluginServiceContext` still work; their
+Import `AurotronePluginServiceV2`, `AurotronePluginServiceContextV2`, and
+`PluginServiceSchedulerV1` from `aurotrone/plugin-sdk/plugin-entry`.
+`AurotronePluginService` and `AurotronePluginServiceContext` still work; their
 scheduler field is optional.
 
 `schedule` accepts an absolute `atMs` or a relative `delayMs`:
@@ -59,13 +59,13 @@ retry.
 **Channel adapters** opt in with `apiVersion: 2`. Their `startAccount` and
 `stopAccount` callbacks receive `ChannelGatewayContextV2` with a required account
 scheduler. Import that context and `ChannelGatewayAdapterV2` from
-`o/plugin-sdk/channel-contract`. `ChannelPlugin<Account, Probe, Audit>` and
+`aurotrone/plugin-sdk/channel-contract`. `ChannelPlugin<Account, Probe, Audit>` and
 `createChatChannelPlugin` default to version 1; use
 `ChannelPlugin<Account, Probe, Audit, 2>` or the fourth `createChatChannelPlugin`
 type argument for version 2.
 
 Published factories whose older signatures did not accept a scheduler can call
-`resolvePluginServiceScheduler` from `o/plugin-sdk/runtime` in their
+`resolvePluginServiceScheduler` from `aurotrone/plugin-sdk/runtime` in their
 version 1 adapter. It accepts an explicit handle or uses the current service,
 account, or CLI lifetime, and rejects when none is active.
 
@@ -78,7 +78,7 @@ runtime must stay pending until that runtime closes.
 ### Request authority
 
 A Gateway-authenticated HTTP route or registered operator RPC handler can call
-`getGatewayRequestAuthorityV1()` from `o/plugin-sdk/gateway-request-authority`.
+`getGatewayRequestAuthorityV1()` from `aurotrone/plugin-sdk/gateway-request-authority`.
 It returns the request's scopes, an optional client IP, and the plugin ID of any
 access grant the caller's role requires. `personProfileId` identifies an
 authenticated individual; use `attributionProfileId` for display.
@@ -96,7 +96,7 @@ Gateway handler context does not expose `chatAbortControllers` or
 `chatQueuedTurns`; reading either fails with code `PLUGIN_CAPABILITY_REMOVED`.
 
 An authenticated plugin handler can call existing Gateway methods through
-`dispatchGatewayMethod` from `o/plugin-sdk/gateway-method-runtime` when its manifest declares
+`dispatchGatewayMethod` from `aurotrone/plugin-sdk/gateway-method-runtime` when its manifest declares
 `contracts: { gatewayMethodDispatch: ["authenticated-request"] }`. The call keeps
 the current client and its scopes:
 
@@ -165,7 +165,7 @@ finishes:
 Release every borrow on failed startup, replacement, and service cleanup.
 
 For tool presentation, `readGatewayToolOperatorScopes()` from
-`o/plugin-sdk/agent-harness-runtime` returns a copy of the current
+`aurotrone/plugin-sdk/agent-harness-runtime` returns a copy of the current
 operator's scopes, or `undefined` for system and local calls. It grants nothing.
 
 ### Person access lifetimes
@@ -428,7 +428,7 @@ grant.
     Register `frames.onMessage(...)` before sending; `openDuplex` resolves only
     after the node's listener exists. Terminal-style commands can still use the
     raw `emitChunk` and `onInput` helpers. Interactive commands using
-    `runNodePtyCommand` from `o/plugin-sdk/node-host` can pass an
+    `runNodePtyCommand` from `aurotrone/plugin-sdk/node-host` can pass an
     `assertCurrent` callback, checked right before spawning.
 
     **Node-invoke policies.** Set `agentTool.defaultPlatforms` for non-dangerous
@@ -562,7 +562,7 @@ api.registerService({
 
 ## Publication-reader device admission
 
-`o/plugin-sdk/gateway-runtime` exports
+`aurotrone/plugin-sdk/gateway-runtime` exports
 `prepareGatewayPublicationReaderV1(request)` for a registered publication reader.
 It returns the authenticated `deviceId` and an `assertCurrent()` guard, not a
 person profile or reusable credential. Call the guard after awaited source reads
@@ -578,7 +578,7 @@ publication grant and apply its group and person selection before each disclosur
 ### Existing named reader identity
 
 `loadGatewayReaderIdentityV1(identityKey)` from
-`o/plugin-sdk/gateway-runtime` reads a preprovisioned signing identity from
+`aurotrone/plugin-sdk/gateway-runtime` reads a preprovisioned signing identity from
 host credential storage. Empty, whitespace-padded, and `primary` keys are
 rejected, and missing identities throw; it never creates a device. Pass the
 identity to `GatewayClient` with an explicit device token. It is signing

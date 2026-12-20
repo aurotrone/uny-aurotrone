@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { MigrationProviderContext } from "o/plugin-sdk/plugin-entry";
+import type { MigrationProviderContext } from "aurotrone/plugin-sdk/plugin-entry";
 import { expect, it } from "vitest";
 import { buildCodexMigrationProvider } from "./provider.js";
 import { createCodexFixture, findItem, makeContext, writeFile } from "./provider.test-support.js";

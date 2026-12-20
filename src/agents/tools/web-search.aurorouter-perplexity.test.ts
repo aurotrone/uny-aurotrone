@@ -5,14 +5,14 @@ import { setImmediate } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { withinTest } from "../../../test/helpers/promise.js";
-import type { OConfig } from "../../config/types.o.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../../test-utils/port-claims.js";
 import { createWebSearchTool } from "./web-search.js";
 
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 let listener: Awaited<ReturnType<typeof reserveTestPortListener>>;
-let config: OConfig;
+let config: AurotroneConfig;
 let baseUrl: string;
 let kind: string;
 let eligible: boolean;
@@ -94,8 +94,8 @@ const server = createServer((request, response) => {
 });
 
 beforeAll(async () => {
-  state = await createOTestState({
-    prefix: "o-router-perplexity-",
+  state = await createAurotroneTestState({
+    prefix: "aurotrone-router-perplexity-",
     applyEnv: true,
     prepareProfileCatalog: false,
     env: {

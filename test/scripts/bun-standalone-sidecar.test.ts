@@ -43,7 +43,7 @@ describe("standalone resource allowlist", () => {
     ["dist/extensions/browser/chrome-extension/manifest.json", "pluginAssets"],
     ["dist/extensions/tlon/bundled-skills/tlon/examples/main.hoon", "pluginAssets"],
     ["dist/extensions/workboard/workboard-schema.postgres.sql", "pluginAssets"],
-    ["dist/extensions/example/o.plugin.json", "pluginMetadata"],
+    ["dist/extensions/example/aurotrone.plugin.json", "pluginMetadata"],
     ["extensions/example/package.json", "pluginMetadata"],
     ["dist/cli-startup-metadata.json", "runtimeMetadata"],
     ["dist/.source-module-urls/build.json", undefined],
@@ -149,7 +149,7 @@ describe("standalone resource allowlist", () => {
     const runtime = fixture([
       "package.json",
       "dist/plugin-sdk/index.js",
-      "dist/state/o-state.worker.js",
+      "dist/state/aurotrone-state.worker.js",
       "extensions/example/index.ts",
       "packages/gateway-client/dist/index.mjs",
     ]);
@@ -176,8 +176,8 @@ describe("standalone resource allowlist", () => {
     const runtime = fixture([
       "package.json",
       "scripts/windows-cmd-helpers.mjs",
-      "dist/extensions/node_modules/o/package.json",
-      "dist/extensions/node_modules/o/index.js",
+      "dist/extensions/node_modules/aurotrone/package.json",
+      "dist/extensions/node_modules/aurotrone/index.js",
     ]);
     const result = pruneStandaloneRuntime(planStandaloneRuntime(runtime));
     for (const directory of ["scripts", "dist/extensions/node_modules"]) {

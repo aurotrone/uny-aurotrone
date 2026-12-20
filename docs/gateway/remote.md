@@ -28,7 +28,7 @@ Rust 1.99.0, matching its CI builds, without changing your default toolchain.
 If your shell sets `RUSTUP_TOOLCHAIN`, unset it for this command so rustup uses
 the crate pin.
 The command writes the native `.node` file beside
-`crates/o-iroh-node/index.js` and skips compilation when it is newer than
+`crates/aurotrone-iroh-node/index.js` and skips compilation when it is newer than
 the crate's sources and build inputs. Run it again after pulling native changes.
 It is opt-in: `pnpm build` does not compile Rust. Restart your source Gateway
 after building to use the binding.
@@ -49,7 +49,7 @@ the Gateway keeps running and other access methods remain available.
 
 ## Aurotrone ID nodes (Labs)
 
-With **Aurotrone ID** enabled in Labs, headless nodes can reach a assistant through its
+With **Aurotrone ID** enabled in Labs, headless nodes can reach a auro through its
 relay and encrypted tunnel, without Tailscale, an Aurotrone ID account, or a shared
 Gateway token. Each node generates and keeps its own tunnel key. The owner
 registers a signed, single-use node invitation; the link defaults to 10 minutes
@@ -65,10 +65,10 @@ installed CLI command.
 The browser builds the secret-bearing link and both commands locally. Neither the
 link nor the secret is sent to the Gateway, stored by the UI, or logged. Closing
 the dialog discards the link; pending requests remain available under **Nodes**.
-When the Gateway has `gateway.oId.discoveryUrl` configured, the link carries
+When the Gateway has `gateway.aurotroneId.discoveryUrl` configured, the link carries
 that Discovery origin, so the link alone is enough to join. If Discovery is
 unconfigured, the dialog still shows the link but no command: configure
-`gateway.oId.discoveryUrl` on the Gateway first. The relay must be running.
+`gateway.aurotroneId.discoveryUrl` on the Gateway first. The relay must be running.
 
 Run the join command supplied by the owner. `--discovery-url` is needed only when
 the link carries no Discovery origin and none is saved, and it overrides the
@@ -98,7 +98,7 @@ no owner or member identity, operator scopes, plugin cookies, or operator HTTP
 access. Session-hosting nodes continue to authenticate their worker WebSocket and
 HTTP transfers with those routes' separate credentials.
 
-See [node pairing](/gateway/pairing#o-id-nodes-labs) for the one-time pairing
+See [node pairing](/gateway/pairing#aurotrone-id-nodes-labs) for the one-time pairing
 approval and removal behavior. Creating or signing node invitations on the Gateway
 host's command line is not supported by this flow; an owner device or recovery
 root signs admission.
@@ -466,7 +466,7 @@ The Gateway accepts its configured secret in either field: `gateway.remote.token
 
 #### Step 4: create the LaunchAgent
 
-Save as `~/Library/LaunchAgents/ai.o.ssh-tunnel.plist`:
+Save as `~/Library/LaunchAgents/ai.aurotrone.ssh-tunnel.plist`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -474,7 +474,7 @@ Save as `~/Library/LaunchAgents/ai.o.ssh-tunnel.plist`:
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>ai.o.ssh-tunnel</string>
+    <string>ai.aurotrone.ssh-tunnel</string>
     <key>ProgramArguments</key>
     <array>
         <string>/usr/bin/ssh</string>
@@ -492,16 +492,16 @@ Save as `~/Library/LaunchAgents/ai.o.ssh-tunnel.plist`:
 #### Step 5: load the LaunchAgent
 
 ```bash
-launchctl bootstrap gui/$UID ~/Library/LaunchAgents/ai.o.ssh-tunnel.plist
+launchctl bootstrap gui/$UID ~/Library/LaunchAgents/ai.aurotrone.ssh-tunnel.plist
 ```
 
 The tunnel starts automatically at login, restarts on crash, and keeps the forwarded port live.
 
-Open or reopen O.app after setup, then verify the connection using the
+Open or reopen Aurotrone.app after setup, then verify the connection using the
 [macOS remote access](/platforms/mac/remote) checks.
 
 <Note>
-If you have a leftover `com.o.ssh-tunnel` LaunchAgent from an older setup, unload and delete it.
+If you have a leftover `com.aurotrone.ssh-tunnel` LaunchAgent from an older setup, unload and delete it.
 </Note>
 
 #### Troubleshooting
@@ -512,10 +512,10 @@ ps aux | grep "ssh -N remote-gateway" | grep -v grep
 lsof -i :18789
 
 # Restart the tunnel
-launchctl kickstart -k gui/$UID/ai.o.ssh-tunnel
+launchctl kickstart -k gui/$UID/ai.aurotrone.ssh-tunnel
 
 # Stop the tunnel
-launchctl bootout gui/$UID/ai.o.ssh-tunnel
+launchctl bootout gui/$UID/ai.aurotrone.ssh-tunnel
 ```
 
 | Config entry                         | What it does                                                 |

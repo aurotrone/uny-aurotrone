@@ -2,12 +2,12 @@ import {
   createChannelInboundDebouncer,
   resolveInboundDebounceMs,
   shouldDebounceTextInbound,
-} from "o/plugin-sdk/channel-inbound";
-import { fanInChannelIngressLifecycles } from "o/plugin-sdk/channel-ingress-runtime";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { createRuntimeConfigReader } from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { fanInChannelIngressLifecycles } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { resolveSlackAccount } from "../accounts.js";
 import { isSlackAppContext, normalizeSlackAppContextEntities } from "../agent-context.js";
 import { draftReplySession, noteSlackDraftReply } from "../draft-message-boundaries.js";

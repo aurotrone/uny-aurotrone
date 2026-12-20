@@ -1,5 +1,5 @@
 /** @jsxImportSource @solidjs/web */
-import { asDateTimestampMs } from "o/plugin-sdk/string-coerce-runtime";
+import { asDateTimestampMs } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { createMemo, For, Show } from "solid-js";
 import { t } from "../../i18n/index.ts";
 import type { createElementRefs } from "../../lib/element-refs.ts";

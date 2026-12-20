@@ -30,7 +30,7 @@ import { clearFollowupQueue } from "../src/auto-reply/reply/queue/state.js";
 import { bindQueuedGroupHistory } from "../src/auto-reply/reply/queue/types.js";
 import { createMockTypingController } from "../src/auto-reply/reply/test-helpers.js";
 import type { ReplyPayload } from "../src/auto-reply/types.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { getChildLogger } from "../src/logging.js";
 import { buildChannelInboundEventContext } from "../src/plugin-sdk/channel-inbound.js";
 import {
@@ -40,7 +40,7 @@ import {
 } from "../src/plugins/runtime.js";
 import { resolveAgentRoute } from "../src/routing/resolve-route.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../src/test-utils/channel-plugins.js";
-import { withOTestState } from "../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
 
 it.each([
   "standalone",
@@ -63,9 +63,9 @@ it.each([
     total: 1,
     contacts: [{ name: "Dispatch Desk", phones: ["+12025550110", "+12025550120"] }],
   };
-  await withOTestState({ label: "wa-edited-quote" }, async () => {
+  await withAurotroneTestState({ label: "wa-edited-quote" }, async () => {
     const group = "123@g.us";
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         whatsapp: {
           groupPolicy: "allowlist",
@@ -260,8 +260,8 @@ it.each([
 });
 
 it("applies the source quote mode to queued WhatsApp answers, never to a separate usage footer", async () => {
-  await withOTestState({ label: "wa-queued-swipe" }, async (state) => {
-    const cfg: OConfig = {
+  await withAurotroneTestState({ label: "wa-queued-swipe" }, async (state) => {
+    const cfg: AurotroneConfig = {
       channels: { whatsapp: {} },
       messages: { responseUsage: "tokens" },
     };

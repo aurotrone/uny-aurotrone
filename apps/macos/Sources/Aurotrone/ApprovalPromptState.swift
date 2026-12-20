@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 
 /// Presentation owners publish their pending state; automation never resolves it.
 @MainActor
@@ -45,7 +45,7 @@ final class ApprovalPromptState {
         }
     }
 
-    func checkComputerAction(_ action: OComputerAction) throws {
+    func checkComputerAction(_ action: AurotroneComputerAction) throws {
         switch action {
         case .listApps, .listWindows, .getCursorPosition:
             return

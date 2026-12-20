@@ -1,10 +1,10 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   PLUGIN_COMMAND_DISPATCH,
   type PluginCommandCatalogDecision,
-} from "o/plugin-sdk/plugin-command-runtime";
-import * as sessionStore from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/plugin-command-runtime";
+import * as sessionStore from "aurotrone/plugin-sdk/session-store-runtime";
 import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { deliverSlackSlashReplies } from "./replies.js";
 import {
@@ -92,7 +92,7 @@ describe("Slack native command argument menus", () => {
     const blockId =
       existingBlockId ??
       (await runCommandAndResolveActionsBlock(command("reportexternal"))).blockId;
-    expect(blockId).toContain("o_cmdarg_ext:");
+    expect(blockId).toContain("aurotrone_cmdarg_ext:");
     const ack = vi.fn().mockResolvedValue(undefined);
     trackEvent.mockClear();
     await argMenuOptionsHandler({
@@ -125,8 +125,8 @@ describe("Slack native command argument menus", () => {
     expect(await registerCommands(harness.ctx, harness.account, trackEvent)).toEqual({
       mode: "native",
     });
-    argMenuHandler = requireHandler(harness.actions, /^o_cmdarg/, "arg-menu action");
-    argMenuOptionsHandler = requireHandler(harness.options, "o_cmdarg", "arg-menu options");
+    argMenuHandler = requireHandler(harness.actions, /^aurotrone_cmdarg/, "arg-menu action");
+    argMenuOptionsHandler = requireHandler(harness.options, "aurotrone_cmdarg", "arg-menu options");
   });
 
   beforeEach(() => {
@@ -188,7 +188,7 @@ describe("Slack native command argument menus", () => {
     expect(registration).toEqual({ mode: "single", name: "aurotrone" });
     expect(
       [...configuredHarness.commands.keys()].some(
-        (matcher) => matcher instanceof RegExp && matcher.test("/o"),
+        (matcher) => matcher instanceof RegExp && matcher.test("/aurotrone"),
       ),
     ).toBe(true);
     expect(configuredHarness.commands.has("/usage")).toBe(false);
@@ -230,13 +230,13 @@ describe("Slack native command argument menus", () => {
       pluginCommandFixtures.specs = [
         { name, description: "Colliding plugin", acceptsArgs: false, execute },
       ];
-      const config: OConfig = { commands: { native: true, nativeSkills: skills } };
+      const config: AurotroneConfig = { commands: { native: true, nativeSkills: skills } };
       const testHarness = createArgMenusHarness(config);
       if (skills) {
         skillCommandFixtures.commands = [
           { name: selected, skillName: "Selected Skill", description: "Selected skill" },
         ];
-        (testHarness.account as { config: OConfig }).config = config;
+        (testHarness.account as { config: AurotroneConfig }).config = config;
       }
       expect(await selectedDecision(testHarness, `/${selected}`, text)).toEqual({
         kind: "non-plugin",
@@ -310,13 +310,13 @@ describe("Slack native command argument menus", () => {
     });
     const text = recordDeliveredCommandExchangeMock.mock.calls[0]?.[0].replyText;
     expect(text).toContain(firstCallPayload(respond, "menu").text);
-    expect(text).not.toContain("o_cmdarg");
+    expect(text).not.toContain("aurotrone_cmdarg");
     if (type === "button") {
       await click({ action: { value: menuValue(name, "compact") } });
       expectSingleDispatchedSlashBody("/tools compact");
     } else {
       expect(text).toContain("tokens");
-      expect(element?.action_id).toBe("o_cmdarg");
+      expect(element?.action_id).toBe("aurotrone_cmdarg");
     }
   });
 
@@ -339,7 +339,7 @@ describe("Slack native command argument menus", () => {
     expectArgMenuLayout(respond);
     expect(firstElement).toMatchObject({
       type: "static_select",
-      action_id: "o_cmdarg",
+      action_id: "aurotrone_cmdarg",
       confirm: expect.anything(),
     });
     const longOption = firstElement?.options?.find((option) => option.value?.includes("xxx"));
@@ -403,7 +403,7 @@ describe("Slack native command argument menus", () => {
     await registerCommands(enterpriseHarness.ctx, enterpriseHarness.account);
     const enterpriseArgMenuHandler = requireHandler(
       enterpriseHarness.actions,
-      /^o_cmdarg/,
+      /^aurotrone_cmdarg/,
       "Enterprise arg-menu action",
     );
 
@@ -475,8 +475,8 @@ describe("Slack native command argument menus", () => {
     );
     expect(respond).toHaveBeenCalledTimes(1);
     const element = findFirstActionsBlock(payload)?.elements?.[0];
-    expect(element).toMatchObject({ type: "external_select", action_id: "o_cmdarg" });
-    expect(blockId).toMatch(/^o_cmdarg_ext:[A-Za-z0-9_-]{24}$/);
+    expect(element).toMatchObject({ type: "external_select", action_id: "aurotrone_cmdarg" });
+    expect(blockId).toMatch(/^aurotrone_cmdarg_ext:[A-Za-z0-9_-]{24}$/);
 
     const ackOptions = await requestOptions("emojioverflow", { id: "U1" }, blockId);
     expect(trackEvent).toHaveBeenCalledTimes(1);

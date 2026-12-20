@@ -3,10 +3,10 @@ import { isNativeError, isProxy } from "node:util/types";
 import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
-const retainedWorkerErrorCode = Symbol.for("o.sqliteWorkerErrorCode");
+const retainedWorkerErrorCode = Symbol.for("aurotrone.sqliteWorkerErrorCode");
 
 export const SqliteWorkerAdmissionTimeoutError = resolveGlobalSingleton(
-  Symbol.for("o.sqliteWorkerAdmissionTimeoutError"),
+  Symbol.for("aurotrone.sqliteWorkerAdmissionTimeoutError"),
   () =>
     class AdmissionTimeoutError extends Error {
       readonly code = "admission-timeout";

@@ -26,21 +26,21 @@ import type {
 } from "./agent-deletion-worker-contract.js";
 import { agentProvenancePublication } from "./agent-provenance-publication.js";
 import { ensureAgentProvenanceSchema } from "./agent-provenance.schema.js";
-import { assertNoOAgentDatabaseLeases } from "./o-agent-db-lease.js";
-import { unregisterOAgentDatabases } from "./o-agent-db-registry.js";
-import type { OStateDatabase } from "./o-state-db-contract.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import type { DB } from "./o-state-db.generated.js";
-import { verifyOStateLeaseOwnership } from "./o-state-lease-storage.js";
-import { assertOStateLeaseWorkerOwnedInTransaction } from "./o-state-lease-worker.js";
-import type { OStateLeaseIdentity } from "./o-state-lease.types.js";
+import { assertNoAurotroneAgentDatabaseLeases } from "./aurotrone-agent-db-lease.js";
+import { unregisterAurotroneAgentDatabases } from "./aurotrone-agent-db-registry.js";
+import type { AurotroneStateDatabase } from "./aurotrone-state-db-contract.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
+import { verifyAurotroneStateLeaseOwnership } from "./aurotrone-state-lease-storage.js";
+import { assertAurotroneStateLeaseWorkerOwnedInTransaction } from "./aurotrone-state-lease-worker.js";
+import type { AurotroneStateLeaseIdentity } from "./aurotrone-state-lease.types.js";
 import type {
   WorkerOperationHandlers,
   WorkerWriteOperationContext,
 } from "./worker-operation-registry.js";
 
 export function assertAgentDeletionWorkerPredicate(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   predicate: AgentDeletionWorkerPredicate,
   currentJournal?: Pick<
     AgentDeletionJournalEntry,
@@ -63,7 +63,7 @@ export function assertAgentDeletionWorkerPredicate(
 }
 
 function assertTemplateInstall(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   predicate: Omit<AgentDeletionWorkerPredicate, "operationId">,
 ): void {
   if (
@@ -79,20 +79,20 @@ function assertTemplateInstall(
   }
 }
 
-function assertLeaseTarget(lease: OStateLeaseIdentity, agentId: string): void {
+function assertLeaseTarget(lease: AurotroneStateLeaseIdentity, agentId: string): void {
   if (lease.scope !== "core:agent-deletion" || lease.key !== agentId) {
     throw new Error("Agent deletion requires its original target lease");
   }
 }
 
 function assertLease(
-  database: OStateDatabase,
-  lease: OStateLeaseIdentity,
+  database: AurotroneStateDatabase,
+  lease: AurotroneStateLeaseIdentity,
   agentId: string,
   stage: "transaction" | "commit" = "transaction",
 ): void {
   assertLeaseTarget(lease, agentId);
-  assertOStateLeaseWorkerOwnedInTransaction(database.db, lease, "write", stage);
+  assertAurotroneStateLeaseWorkerOwnedInTransaction(database.db, lease, "write", stage);
 }
 
 function assertCurrent(
@@ -102,7 +102,7 @@ function assertCurrent(
   assertLeaseTarget(guard.lease, guard.predicate.agentId);
   const database = context.open();
   const verifyLease = () =>
-    verifyOStateLeaseOwnership({
+    verifyAurotroneStateLeaseOwnership({
       ...guard.lease,
       leaseLabel: "agent deletion",
       transaction: database.db,
@@ -119,7 +119,7 @@ function assertCurrent(
 function guarded<T>(
   guard: AgentDeletionWorkerGuard,
   context: WorkerWriteOperationContext,
-  mutate: (database: OStateDatabase) => T,
+  mutate: (database: AurotroneStateDatabase) => T,
   publication?: { journalChanged?: true; unregisterDatabases?: boolean },
 ): T {
   return context.write(
@@ -178,7 +178,7 @@ export const agentDeletionOperations = {
   "agentDeletion.begin": (
     input: {
       entry: Parameters<typeof beginAgentDeletionJournalInDatabase>[1];
-      lease: OStateLeaseIdentity;
+      lease: AurotroneStateLeaseIdentity;
       expectedTemplateInstall?: AgentDeletionWorkerPredicate["expectedTemplateInstall"];
       preserveDeleteFiles?: boolean;
       recoveryOperationId?: string;
@@ -235,7 +235,7 @@ export const agentDeletionOperations = {
     input: { agentId: string },
     context: WorkerWriteOperationContext,
   ) =>
-    assertNoOAgentDatabaseLeases(input.agentId, {
+    assertNoAurotroneAgentDatabaseLeases(input.agentId, {
       database: context.open(),
       ...context.stateOptions(),
     }),
@@ -244,7 +244,7 @@ export const agentDeletionOperations = {
     context: WorkerWriteOperationContext,
   ) =>
     guarded(input.guard, context, (database) =>
-      assertNoOAgentDatabaseLeases(input.guard.predicate.agentId, {
+      assertNoAurotroneAgentDatabaseLeases(input.guard.predicate.agentId, {
         database,
         ...context.stateOptions(),
       }),
@@ -288,7 +288,7 @@ export const agentDeletionOperations = {
       (database) => {
         const { agentId, operationId } = input.guard.predicate;
         if (input.unregisterDatabases) {
-          unregisterOAgentDatabases({ agentId, database, env: context.stateOptions().env });
+          unregisterAurotroneAgentDatabases({ agentId, database, env: context.stateOptions().env });
         }
         if (!completeAgentDeletionJournalInDatabase(database, agentId, operationId)) {
           throw new Error(`Failed to complete deletion journal for agent ${agentId}.`);
@@ -325,7 +325,7 @@ export const agentDeletionOperations = {
       (database) => {
         const { agentId, operationId } = input.guard.predicate;
         if (input.complete) {
-          unregisterOAgentDatabases({ agentId, database, env: context.stateOptions().env });
+          unregisterAurotroneAgentDatabases({ agentId, database, env: context.stateOptions().env });
         }
         const query = getNodeSqliteKysely<DB>(database.db);
         const paths = [

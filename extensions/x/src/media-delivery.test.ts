@@ -3,16 +3,16 @@ import path from "node:path";
 import {
   sendDurableMessageBatch,
   verifyDurableFinalCapabilityProofs,
-} from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-outbound";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/channel-test-helpers";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import type { ReplyPayload } from "o/plugin-sdk/reply-payload";
-import { clearRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
+import { clearRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { xPlugin } from "./channel.js";
 import { createXTestApi } from "./test-support/api-client.js";
@@ -38,7 +38,7 @@ afterEach(() => {
 });
 
 async function mediaFixture(scenario = "image") {
-  const root = roots.make("o-x-media-");
+  const root = roots.make("aurotrone-x-media-");
   const write = async (name: string, content: Buffer | string) => {
     const file = path.join(root, name);
     await writeFile(file, content);

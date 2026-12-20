@@ -112,7 +112,7 @@ it.each(
   if (!config) {
     throw new Error("Missing production managed handoff build config");
   }
-  const root = realpathSync(tempDirs.make("o-handoff-build-"));
+  const root = realpathSync(tempDirs.make("aurotrone-handoff-build-"));
   const outDir = path.join(root, "build");
   const directory = path.join(root, "stage");
   const control = path.join(root, "authority");
@@ -128,7 +128,7 @@ it.each(
     TMP: control,
     TEMP: control,
     AUROTRONE_STATE_DIR: path.join(control, "state"),
-    AUROTRONE_CONFIG_PATH: path.join(control, "state", "o.json"),
+    AUROTRONE_CONFIG_PATH: path.join(control, "state", "aurotrone.json"),
     SystemRoot: process.env.SystemRoot,
     WINDIR: process.env.WINDIR,
   });
@@ -227,7 +227,7 @@ it.each(
               `${platformName}/package.json`,
             ),
           );
-          cpSync(procSafe, path.join(nativeModules, "@o", "proc-safe"), {
+          cpSync(procSafe, path.join(nativeModules, "@aurotrone", "proc-safe"), {
             recursive: true,
           });
           cpSync(realpathSync(addon), path.join(nativeModules, platformName), {

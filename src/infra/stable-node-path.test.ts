@@ -11,7 +11,7 @@ describe("resolveStableNodePath", () => {
   });
 
   it("prefers the Homebrew opt symlink for default and versioned formulas", async () => {
-    await withTestDir({ prefix: "o-stable-node-" }, async (prefix) => {
+    await withTestDir({ prefix: "aurotrone-stable-node-" }, async (prefix) => {
       const defaultNode = path.join(prefix, "Cellar", "node", "25.9.0", "bin", "node");
       const versionedNode = path.join(prefix, "Cellar", "node@22", "22.22.3", "bin", "node");
       const optDefault = path.join(prefix, "opt", "node", "bin", "node");
@@ -30,7 +30,7 @@ describe("resolveStableNodePath", () => {
   });
 
   it("falls back to the bin symlink for the default formula, otherwise original path", async () => {
-    await withTestDir({ prefix: "o-stable-node-" }, async (prefix) => {
+    await withTestDir({ prefix: "aurotrone-stable-node-" }, async (prefix) => {
       const defaultNode = path.join(prefix, "Cellar", "node", "25.9.0", "bin", "node");
       const versionedNode = path.join(prefix, "Cellar", "node@22", "22.22.3", "bin", "node");
       const binNode = path.join(prefix, "bin", "node");
@@ -48,7 +48,7 @@ describe("resolveStableNodePath", () => {
 
 describe("resolveLaunchableNodePath", () => {
   it("keeps the running Cellar executable until an upgrade removes it", async () => {
-    await withTestDir({ prefix: "o-launchable-node-" }, async (prefix) => {
+    await withTestDir({ prefix: "aurotrone-launchable-node-" }, async (prefix) => {
       const cellarNode = path.join(prefix, "Cellar", "node", "26.8.1", "bin", "node");
       const optNode = path.join(prefix, "opt", "node", "bin", "node");
       await fs.mkdir(path.dirname(cellarNode), { recursive: true });

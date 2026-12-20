@@ -41,5 +41,5 @@ export function makeMessage(
   fields: { role?: string; timestamp?: number; runId?: string; [key: string]: unknown } = {},
 ) {
   const { role = "assistant", timestamp = seq * 10, runId = "run-1", ...extra } = fields;
-  return { role, content: id, timestamp, __o: { id, seq, runId }, ...extra };
+  return { role, content: id, timestamp, __aurotrone: { id, seq, runId }, ...extra };
 }

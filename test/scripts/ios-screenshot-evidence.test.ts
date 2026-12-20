@@ -25,10 +25,10 @@ const SCREENSHOTS = [
   "04-settings-connected",
 ];
 const TEST_IDENTIFIERS = [
-  "OUITests/OSnapshotUITests/testReleaseControlScreenshot",
-  "OUITests/OSnapshotUITests/testReleaseChatScreenshot",
-  "OUITests/OSnapshotUITests/testReleaseAgentScreenshot",
-  "OUITests/OSnapshotUITests/testReleaseSettingsScreenshot",
+  "AurotroneUITests/AurotroneSnapshotUITests/testReleaseControlScreenshot",
+  "AurotroneUITests/AurotroneSnapshotUITests/testReleaseChatScreenshot",
+  "AurotroneUITests/AurotroneSnapshotUITests/testReleaseAgentScreenshot",
+  "AurotroneUITests/AurotroneSnapshotUITests/testReleaseSettingsScreenshot",
 ];
 type Family = "iphone" | "ipad-13" | "watch";
 const DEVICES = {
@@ -82,7 +82,7 @@ function writeCombinedSource(root: string, selectedFamily: Family = "iphone", re
         testNodes: [
           {
             nodeType: "UI test bundle",
-            name: "OUITests",
+            name: "AurotroneUITests",
             children: TEST_IDENTIFIERS.toReversed().map((identifier) => ({
               nodeType: "Test Case",
               nodeIdentifier: `${identifier.split("/").slice(1).join("/")}()`,
@@ -515,7 +515,7 @@ describe("iOS screenshot evidence", () => {
         } else if (kind === "duplicate") {
           tests[1] = tests[0];
         } else if (kind === "unexpected") {
-          tests[0].testIdentifier = "OUITests/OSnapshotUITests/testOther";
+          tests[0].testIdentifier = "AurotroneUITests/AurotroneSnapshotUITests/testOther";
         } else {
           tests[0].testResult = "Failed";
         }

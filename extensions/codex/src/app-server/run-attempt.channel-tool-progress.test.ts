@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { describe, expect, it, vi } from "vitest";
 import { createDynamicToolCall } from "./dynamic-tools.test-support.js";
 import type { JsonObject } from "./protocol.js";
@@ -49,7 +49,7 @@ describe("Codex channel tool progress", () => {
     await progressReceived.promise;
     expect(onToolResult).toHaveBeenCalledWith({
       text: "Bash",
-      channelData: { oToolProgressId: "tool:private-command-1" },
+      channelData: { aurotroneToolProgressId: "tool:private-command-1" },
     });
     const start = onAgentEvent.mock.calls
       .map(([event]) => event)
@@ -101,7 +101,7 @@ describe("Codex channel tool progress", () => {
         }
       });
       const onToolResult = vi.fn<NonNullable<typeof params.onToolResult>>((payload) => {
-        if (payload.channelData?.oToolProgressId === "tool:tool-1") {
+        if (payload.channelData?.aurotroneToolProgressId === "tool:tool-1") {
           progress.resolve();
         }
       });
@@ -160,7 +160,7 @@ describe("Codex channel tool progress", () => {
       ]);
       expect(onToolResult).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
-          channelData: { oToolProgressId: "tool:tool-1" },
+          channelData: { aurotroneToolProgressId: "tool:tool-1" },
         }),
       );
       await harness.completeTurn({ threadId: "thread-1", turnId: "turn-1" });

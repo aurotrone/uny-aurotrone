@@ -19,7 +19,7 @@ function runFixture(
     env: {
       ...process.env,
       AUROTRONE_CONFIG_BATCH_PATH: path.join(root, "batch.json"),
-      AUROTRONE_CONFIG_PATH: path.join(root, "o.json"),
+      AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
       AUROTRONE_GATEWAY_TOKEN: "test-token",
       AUROTRONE_OPENWEBUI_MODEL: "openai/gpt-5.4-mini",
       AUROTRONE_STATE_DIR: root,
@@ -41,7 +41,7 @@ describe("scripts/e2e/lib/fixture.mjs config commands", () => {
       "invalid AUROTRONE_OPENWEBUI_PROVIDER_TIMEOUT_SECONDS: 300s",
     ],
   ])("rejects %s arguments %j and env %j", (command, args, env, message) => {
-    const root = tempRoots.make("o-fixture-config-");
+    const root = tempRoots.make("aurotrone-fixture-config-");
     const result = runFixture(root, command, args, env);
 
     expect(result.status).not.toBe(0);
@@ -49,11 +49,11 @@ describe("scripts/e2e/lib/fixture.mjs config commands", () => {
   });
 
   it("writes strict positive browser CDP ports into generated config", () => {
-    const root = tempRoots.make("o-fixture-config-");
+    const root = tempRoots.make("aurotrone-fixture-config-");
     const result = runFixture(root, "browser-cdp", [], { CDP_PORT: "19223", PORT: "19000" });
 
     expect(result.status).toBe(0);
-    const config = JSON.parse(readFileSync(path.join(root, "o.json"), "utf8"));
+    const config = JSON.parse(readFileSync(path.join(root, "aurotrone.json"), "utf8"));
     expect(config.gateway.port).toBe(19000);
     expect(config.browser.noSandbox).toBe(true);
     expect(config.browser.extraArgs).toEqual([
@@ -64,7 +64,7 @@ describe("scripts/e2e/lib/fixture.mjs config commands", () => {
   });
 
   it("writes strict positive Open WebUI provider timeouts into generated config", () => {
-    const root = tempRoots.make("o-fixture-config-");
+    const root = tempRoots.make("aurotrone-fixture-config-");
     const result = runFixture(root, "openwebui-config", ["test-key"], {
       AUROTRONE_OPENWEBUI_PROVIDER_TIMEOUT_SECONDS: "300",
     });
@@ -79,11 +79,11 @@ describe("scripts/e2e/lib/fixture.mjs config commands", () => {
   });
 
   it("writes OpenAI web-search minimal config for the package scenario", () => {
-    const root = tempRoots.make("o-fixture-config-");
+    const root = tempRoots.make("aurotrone-fixture-config-");
     const result = runFixture(root, "openai-web-search-minimal-config");
 
     expect(result.status).toBe(0);
-    const config = JSON.parse(readFileSync(path.join(root, "o.json"), "utf8"));
+    const config = JSON.parse(readFileSync(path.join(root, "aurotrone.json"), "utf8"));
     expect(config.agents.defaults.model.primary).toBe("openai/gpt-5");
     expect(config.models.providers.openai).toMatchObject({
       api: "openai-responses",

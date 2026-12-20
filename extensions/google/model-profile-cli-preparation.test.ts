@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 import {
   buildGeminiApiKeyPrepareContext,
@@ -10,7 +10,7 @@ import {
 import { buildGoogleGeminiCliBackend } from "./cli-backend.js";
 
 it("keeps Gemini's native compression setting while preparing an admitted resumed route", async () => {
-  await withTempDir("o-gemini-profile-parity-", async (workspaceDir) => {
+  await withTempDir("aurotrone-gemini-profile-parity-", async (workspaceDir) => {
     const backend = buildGoogleGeminiCliBackend();
     const systemSettingsPath = path.join(workspaceDir, "fixture-settings.json");
     const mcpUrl = "http://127.0.0.1:23119/mcp";
@@ -25,7 +25,7 @@ it("keeps Gemini's native compression setting while preparing an admitted resume
       ...buildGeminiApiKeyPrepareContext(workspaceDir, "fixture@example.test"),
       contextTokenBudget: 32_000,
       env: { GEMINI_CLI_SYSTEM_SETTINGS_PATH: systemSettingsPath },
-      toolAvailability: { native: [], Aurotrone: ["memory_search"] },
+      toolAvailability: { native: [], openAuro: ["memory_search"] },
     };
     const prepared = await backend.prepareExecution?.(context);
     try {
@@ -43,7 +43,7 @@ it("keeps Gemini's native compression setting while preparing an admitted resume
       expect(stagedSettings).toMatchObject({
         model: { compressionThreshold: 0.67 },
         security: { auth: { selectedType: "gemini-api-key" } },
-        tools: { core: ["mcp_o_*"] },
+        tools: { core: ["mcp_aurotrone_*"] },
         mcp: { allowed: ["aurotrone"] },
         mcpServers: { aurotrone: { url: mcpUrl, includeTools: ["memory_search"] } },
       });

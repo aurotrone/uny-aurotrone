@@ -24,7 +24,7 @@ it.skipIf(process.platform === "win32" || Boolean(process.versions.bun))(
   "confirms process-group retirement completed before the deadline while the Node host was blocked",
   async ({ signal }) => {
     mockProcessPlatform("darwin");
-    const root = tempDirs.make("o-retirement-dispatch-");
+    const root = tempDirs.make("aurotrone-retirement-dispatch-");
     const input = path.join(root, "observe.json");
     const receipt = path.join(root, "retired.json");
     const observer = spawn(

@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { EventEmitter } from "node:events";
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { MemoryFileWatcherOptions } from "./file-watcher.js";
 import { LocalMemoryFileWatcher } from "./local-file-watcher.js";
@@ -16,18 +16,18 @@ const transport = vi.hoisted(() => ({
   createWorker: vi.fn(),
   warn: vi.fn(),
 }));
-vi.mock("o/plugin-sdk/agent-workspace-runtime", async (original) => ({
-  ...(await original<typeof import("o/plugin-sdk/agent-workspace-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/agent-workspace-runtime", async (original) => ({
+  ...(await original<typeof import("aurotrone/plugin-sdk/agent-workspace-runtime")>()),
   resolveWorkspaceWorkerUrl: () => new URL("file:///fixture/memory-worker.js"),
   resolveWorkspaceWorkerExecArgv: () => ["--import", "file:///fixture/loader.mjs"],
 }));
-vi.mock("o/plugin-sdk/memory-core-host-engine-foundation", async (original) => ({
-  ...(await original<typeof import("o/plugin-sdk/memory-core-host-engine-foundation")>()),
+vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-foundation", async (original) => ({
+  ...(await original<typeof import("aurotrone/plugin-sdk/memory-core-host-engine-foundation")>()),
   createSubsystemLogger: () => ({ warn: transport.warn }),
   resolveGlobalSingleton: () => transport.owner,
 }));
-vi.mock("o/plugin-sdk/process-runtime", async (original) => ({
-  ...(await original<typeof import("o/plugin-sdk/process-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (original) => ({
+  ...(await original<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
   createCpuTrackedWorker: transport.createWorker,
 }));
 

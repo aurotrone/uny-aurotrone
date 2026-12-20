@@ -1,10 +1,10 @@
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { channelBlockedPatch, channelReadyPatch } from "o/plugin-sdk/gateway-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { channelBlockedPatch, channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
 import {
   asOptionalObjectRecord,
   asOptionalRecord as asRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { formatSlackError } from "../errors.js";
 import type { SlackChannelResolution } from "../resolve-channels.js";
 import type { SlackUserResolution } from "../resolve-users.js";
@@ -303,7 +303,7 @@ function createSlackSocketModeLogger(): SlackSocketModeLogger {
   };
 }
 
-function shouldSkipOSlackSelfEvent(args: SlackSelfFilterArgs): boolean {
+function shouldSkipAurotroneSlackSelfEvent(args: SlackSelfFilterArgs): boolean {
   const botId = args.context?.botId;
   const botUserId = args.context?.botUserId;
   const message = asRecord(args.message);
@@ -438,7 +438,7 @@ export function createSlackBoltApp(params: {
       ...args.context,
       apiAppId: normalizeOptionalString(asRecord(args.body)?.api_app_id),
     });
-    if (shouldSkipOSlackSelfEvent(args)) {
+    if (shouldSkipAurotroneSlackSelfEvent(args)) {
       return;
     }
     await args.next();

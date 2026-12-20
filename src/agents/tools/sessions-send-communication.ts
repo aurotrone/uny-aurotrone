@@ -5,7 +5,7 @@ import { createRuntimeConfigReader } from "../../config/runtime-snapshot.js";
 import { resolveSessionFullAccessConsent } from "../../config/sessions/permission-selection.js";
 import { sessionIsolationProfileId } from "../../config/sessions/session-entry-provenance.js";
 import type { SessionSourceAssertion } from "../../config/sessions/session-source-authority.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { bindInProcessSessionRun } from "../../gateway/in-process-session-run.js";
 import {
   bindInProcessSubagentResume,
@@ -60,7 +60,7 @@ const log = createSubsystemLogger("gateway/session-communication");
 class SessionCommunicationDeniedError extends Error {}
 
 export async function prepareSessionsSendCommunication(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   sourcePermissionPolicy?: PreparedSessionPermissionPolicy;
   sourceExecOverrides?: ExecPolicyOverrides;
   source: CommunicationEndpoint;

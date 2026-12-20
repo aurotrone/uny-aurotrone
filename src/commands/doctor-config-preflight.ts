@@ -10,7 +10,7 @@ import { resolveIsConfigReadOnly, resolveStateDir } from "../config/paths.js";
 import { copyConfigResolutionFactsThroughRewrite } from "../config/resolution-facts.js";
 import { describeConfigSnapshotInputChange } from "../config/snapshot-inputs.js";
 import type { ConfigFileSnapshot } from "../config/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { throwIfDoctorStateMigrationRefused } from "../infra/state-migrations.messages.js";
 import type {
@@ -22,9 +22,9 @@ import { resolveUpdateRehearsalRoot } from "../infra/update-rehearsal-paths.js";
 import { loadInstalledPluginIndexInstallRecordsSync } from "../plugins/installed-plugin-index-records.js";
 import { setActiveDegradedPlugins } from "../plugins/runtime-degraded-state.js";
 import { createLazyRuntimeModule } from "../shared/lazy-runtime.js";
-import { ensureOStatePermissions } from "../state/o-state-db-permissions.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { assertOStateWriteAllowedAtPath } from "../state/o-state-ownership-preflight.js";
+import { ensureAurotroneStatePermissions } from "../state/aurotrone-state-db-permissions.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { assertAurotroneStateWriteAllowedAtPath } from "../state/aurotrone-state-ownership-preflight.js";
 import {
   createConfigPreflightSnapshotReader,
   type ConfigPreflightSnapshotRead,
@@ -91,14 +91,14 @@ async function runDoctorConfigPreflightOperation(
     measureDoctorConfigPreflightStep(name, run, options.measure);
   if (stateMigrationsRequested) {
     await measurePreflightStep("state-write-admission", async () => {
-      const databasePath = resolveOStateSqlitePath(process.env);
-      await assertOStateWriteAllowedAtPath({
+      const databasePath = resolveAurotroneStateSqlitePath(process.env);
+      await assertAurotroneStateWriteAllowedAtPath({
         databasePath,
         env: process.env,
         recoverOrphanedSidecars: true,
       });
       if (existsSync(databasePath)) {
-        ensureOStatePermissions(databasePath, process.env);
+        ensureAurotroneStatePermissions(databasePath, process.env);
         closeSync(openSync(databasePath, "r+"));
       }
     });
@@ -106,8 +106,8 @@ async function runDoctorConfigPreflightOperation(
   await measurePreflightStep("stale-update-runs", () =>
     noteStaleUpdateRuns({ migrateState: stateMigrationsRequested }),
   );
-  let modelBillingRouteMigrationSource: OConfig | undefined;
-  let heartbeatMigrationSource: OConfig | undefined;
+  let modelBillingRouteMigrationSource: AurotroneConfig | undefined;
+  let heartbeatMigrationSource: AurotroneConfig | undefined;
   let heartbeatMigrationDeferred = false;
   let rehearsalCronMigrationDeferred = false;
   let cronStoreSelectionUnresolved = false;
@@ -171,7 +171,7 @@ async function runDoctorConfigPreflightOperation(
       : undefined;
   const planScopedConfigRepair = (
     configSnapshot: ConfigFileSnapshot,
-    modelMetadata?: { config: OConfig; changes: string[] },
+    modelMetadata?: { config: AurotroneConfig; changes: string[] },
   ) =>
     pluginMetadata.run(
       { config: configSnapshot.sourceConfig ?? configSnapshot.config ?? {} },
@@ -345,7 +345,7 @@ async function runDoctorConfigPreflightOperation(
       );
     }
   }
-  let postConvergenceStateConfig: OConfig | undefined;
+  let postConvergenceStateConfig: AurotroneConfig | undefined;
   if (stateDirMigrations) {
     const convergence = await runDoctorPluginConvergence({
       cfg: automaticConfigRepair?.config ?? baseConfig,
@@ -384,14 +384,14 @@ async function runDoctorConfigPreflightOperation(
       const { detectLegacyExecApprovals, migrateLegacyExecApprovals } =
         await import("../infra/state-migrations.exec-approvals.js");
       const {
-        getActiveOStateDatabaseReadSnapshotAsync,
-        withOStateDatabaseReadSnapshot,
-      } = await import("../state/o-state-db-readonly.js");
+        getActiveAurotroneStateDatabaseReadSnapshotAsync,
+        withAurotroneStateDatabaseReadSnapshot,
+      } = await import("../state/aurotrone-state-db-readonly.js");
       const stateDir = resolveStateDir(process.env);
       noteDoctorStateMigrationResult(
         await measurePreflightStep("exec-approvals-migration", async () => {
-          const detected = await withOStateDatabaseReadSnapshot(async () => {
-            await getActiveOStateDatabaseReadSnapshotAsync();
+          const detected = await withAurotroneStateDatabaseReadSnapshot(async () => {
+            await getActiveAurotroneStateDatabaseReadSnapshotAsync();
             return detectLegacyExecApprovals({ stateDir, doctorOnlyStateMigrations: true });
           });
           return migrateLegacyExecApprovals({

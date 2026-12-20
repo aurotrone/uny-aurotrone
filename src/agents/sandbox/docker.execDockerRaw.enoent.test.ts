@@ -7,7 +7,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 describe("execDockerRaw", () => {
   it("wraps docker ENOENT with an actionable configuration error", async () => {
-    await withEnvAsync({ PATH: tempDirs.make("o-missing-docker-") }, async () => {
+    await withEnvAsync({ PATH: tempDirs.make("aurotrone-missing-docker-") }, async () => {
       let err: unknown;
       try {
         await execDockerRaw(["version"]);

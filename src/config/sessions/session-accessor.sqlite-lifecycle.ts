@@ -13,23 +13,23 @@ import {
 } from "../../sessions/agent-harness-session-key.js";
 import { collectSessionControllerTargets } from "../../sessions/session-controller.lifecycle.js";
 import { emitSessionIdentityMutation } from "../../sessions/session-lifecycle-events.js";
-import { retainAgentDatabase } from "../../state/o-agent-db-borrower.js";
+import { retainAgentDatabase } from "../../state/aurotrone-agent-db-borrower.js";
 import {
-  createOAgentDatabaseClaim,
-  readOAgentDatabaseIdentity,
-} from "../../state/o-agent-db-identity.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+  createAurotroneAgentDatabaseClaim,
+  readAurotroneAgentDatabaseIdentity,
+} from "../../state/aurotrone-agent-db-identity.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import {
-  deferOAgentPostCommitPublication,
-  getOAgentDatabaseIfOpen,
-  openOAgentDatabase,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
-import type { AgentDatabaseExecutionFileIdentity } from "../../state/o-agent-execution-contract.js";
+  deferAurotroneAgentPostCommitPublication,
+  getAurotroneAgentDatabaseIfOpen,
+  openAurotroneAgentDatabase,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import type { AgentDatabaseExecutionFileIdentity } from "../../state/aurotrone-agent-execution-contract.js";
 import {
-  captureOAgentDatabaseExecution,
-  supportsOAgentDatabaseExecution,
-} from "../../state/o-agent-execution.js";
+  captureAurotroneAgentDatabaseExecution,
+  supportsAurotroneAgentDatabaseExecution,
+} from "../../state/aurotrone-agent-execution.js";
 import type { ResetSessionEntryLifecycleMutation } from "./session-accessor.lifecycle-types.js";
 import {
   deleteMemorySessionEntryLifecycle,
@@ -47,7 +47,7 @@ import type {
   SqliteSessionReclamationDiagnostics,
 } from "./session-accessor.sqlite-contract.js";
 import {
-  runSqliteSessionDeletionTransaction as runOAgentWriteTransaction,
+  runSqliteSessionDeletionTransaction as runAurotroneAgentWriteTransaction,
   withSqliteSessionDeletions,
 } from "./session-accessor.sqlite-deletion.js";
 import {
@@ -94,7 +94,7 @@ function collectControllerIdentities(storePath: string): string[] {
 async function withCommittedHistoryMaintenance<T>(
   { agentId, env, storePath }: { agentId?: string; env?: NodeJS.ProcessEnv; storePath: string },
   run: (
-    recordCommit: (database: OAgentDatabase) => void,
+    recordCommit: (database: AurotroneAgentDatabase) => void,
     markCommitted: () => void,
   ) => Promise<T>,
   options: { scheduleNext?: boolean } = {},
@@ -103,7 +103,7 @@ async function withCommittedHistoryMaintenance<T>(
   try {
     return await run(
       (database) => {
-        deferOAgentPostCommitPublication(database, () => {
+        deferAurotroneAgentPostCommitPublication(database, () => {
           committed = true;
         });
       },
@@ -141,7 +141,7 @@ export async function resetSessionEntryLifecycle(
     (prepared) => {
       const resolved = captureLifecycleDatabaseScope(prepared);
       const databaseOptions = { ...toDatabaseOptions(resolved), path: resolved.path };
-      if (isMainThread && supportsOAgentDatabaseExecution(databaseOptions)) {
+      if (isMainThread && supportsAurotroneAgentDatabaseExecution(databaseOptions)) {
         return withCommittedHistoryMaintenance(
           { agentId: resolved.agentId, env: resolved.env, storePath: params.storePath },
           (_recordCommit, markCommitted) =>
@@ -159,7 +159,7 @@ async function resetSessionEntryLifecycleForMaintenance(
 ): Promise<ResetSessionEntryLifecycleResult> {
   if (params.resetBoundary) {
     params.commitGuard?.();
-    const source = withOAgentDatabaseReadOnly(
+    const source = withAurotroneAgentDatabaseReadOnly(
       (database) => readLifecycleTargetSnapshot(database, params.target)[0]?.entry.sessionId,
       toDatabaseOptions(resolved),
     );
@@ -180,7 +180,7 @@ async function resetSessionEntryLifecycleForMaintenance(
         resolved,
         async () => {
           params.commitGuard?.();
-          const database = openOAgentDatabase(toDatabaseOptions(resolved));
+          const database = openAurotroneAgentDatabase(toDatabaseOptions(resolved));
           const targetSnapshot = readLifecycleTargetSnapshot(database, params.target);
           const current = targetSnapshot[0];
           const nextEntry = await params.buildNextEntry({
@@ -192,7 +192,7 @@ async function resetSessionEntryLifecycleForMaintenance(
             ...(current ? { previousEntry: structuredClone(current.entry) } : {}),
             ...(current?.entry.sessionId ? { previousSessionId: current.entry.sessionId } : {}),
           };
-          const databaseIdentity = runOAgentWriteTransaction(
+          const databaseIdentity = runAurotroneAgentWriteTransaction(
             (transactionDb) => {
               params.commitGuard?.();
               const { nextEntry: committedEntry } = applySessionResetInDatabase(transactionDb, {
@@ -205,7 +205,7 @@ async function resetSessionEntryLifecycleForMaintenance(
               });
               mutation.nextEntry = structuredClone(committedEntry);
               recordCommit(transactionDb);
-              return readOAgentDatabaseIdentity(transactionDb).identity;
+              return readAurotroneAgentDatabaseIdentity(transactionDb).identity;
             },
             toDatabaseOptions(resolved),
             { operationLabel: "session.lifecycle.reset" },
@@ -225,8 +225,8 @@ async function resetSessionEntryLifecycleForMaintenance(
               sessionKeys: [params.target.canonicalKey],
             },
           });
-          const identity = readOAgentDatabaseIdentity(database);
-          const claim = createOAgentDatabaseClaim(
+          const identity = readAurotroneAgentDatabaseIdentity(database);
+          const claim = createAurotroneAgentDatabaseClaim(
             database,
             retainAgentDatabase(database.db),
           );
@@ -289,7 +289,7 @@ async function deleteSqliteSessionEntryLifecycleLocked(
   input: DeleteSessionEntryLifecycleParams,
   allowLockedEntryRemoval: boolean,
   expectedPluginOwnerId: string | undefined,
-  recordCommit: (database: OAgentDatabase) => void,
+  recordCommit: (database: AurotroneAgentDatabase) => void,
   markCommitted: () => void,
 ): Promise<DeleteSessionEntryLifecycleResult> {
   // Lookup, reference checks and removal must agree on the exact key. Qualify
@@ -304,9 +304,9 @@ async function deleteSqliteSessionEntryLifecycleLocked(
   const useWorker =
     isMainThread &&
     params.expectedDatabaseIdentity === undefined &&
-    supportsOAgentDatabaseExecution(requestedDatabaseOptions);
-  const opened = useWorker ? getOAgentDatabaseIfOpen(requestedDatabaseOptions) : undefined;
-  const openedIdentity = opened ? readOAgentDatabaseIdentity(opened) : undefined;
+    supportsAurotroneAgentDatabaseExecution(requestedDatabaseOptions);
+  const opened = useWorker ? getAurotroneAgentDatabaseIfOpen(requestedDatabaseOptions) : undefined;
+  const openedIdentity = opened ? readAurotroneAgentDatabaseIdentity(opened) : undefined;
   const expectedIdentity: AgentDatabaseExecutionFileIdentity | undefined =
     openedIdentity && typeof openedIdentity.identity === "string"
       ? {
@@ -324,7 +324,7 @@ async function deleteSqliteSessionEntryLifecycleLocked(
     ? resolveSessionReclamationDatabaseOptions(preparedDatabaseOptions)
     : undefined;
   const execution = reclamationOptions
-    ? captureOAgentDatabaseExecution(
+    ? captureAurotroneAgentDatabaseExecution(
         reclamationOptions,
         expectedIdentity ? { expectedIdentity } : {},
       )
@@ -544,7 +544,7 @@ async function deleteSqliteSessionEntryLifecycleLocked(
                     assertCommitAllowed: assertDeletionCurrent,
                     onInProcessCommit: (database) => {
                       committedDatabaseIdentity =
-                        readOAgentDatabaseIdentity(database).identity;
+                        readAurotroneAgentDatabaseIdentity(database).identity;
                       recordCommit(database);
                     },
                     onWorkerResult,

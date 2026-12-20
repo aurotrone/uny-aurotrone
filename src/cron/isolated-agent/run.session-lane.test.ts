@@ -45,14 +45,14 @@ function startCron(
 }
 
 describe("session-bound cron lane admission", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-cron-session-lane-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cron-session-lane-");
 
   async function seedSession(stale = false) {
     const target = {
       agentId: "main",
       sessionKey: "agent:main:cron-admission",
       sessionId: "occupied-session",
-      storePath: path.join(sessionDirs.make(), "o-agent.sqlite"),
+      storePath: path.join(sessionDirs.make(), "aurotrone-agent.sqlite"),
     };
     const updatedAt = Date.now() - (stale ? 120 * 60_000 : 0);
     const entry: SessionEntry = {
@@ -74,7 +74,7 @@ describe("session-bound cron lane admission", () => {
   });
 
   it("starts a fresh isolated run while its previous run still has work", async () => {
-    const storePath = path.join(sessionDirs.make(), "o-agent.sqlite");
+    const storePath = path.join(sessionDirs.make(), "aurotrone-agent.sqlite");
     const params = makeIsolatedAgentParamsFixture({
       cfg: { session: { store: storePath } },
       agentId: "main",

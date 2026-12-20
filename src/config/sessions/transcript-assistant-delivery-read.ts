@@ -6,7 +6,7 @@ import {
 } from "../../shared/chat-message-content.js";
 import type { LatestTranscriptAssistantText } from "./session-accessor.types.js";
 
-type AssistantDeliveryFacts = NonNullable<AssistantMessage["oDelivery"]>;
+type AssistantDeliveryFacts = NonNullable<AssistantMessage["aurotroneDelivery"]>;
 
 function readAssistantDeliveryFacts(value: unknown): AssistantDeliveryFacts | undefined {
   if (!isRecord(value)) {
@@ -72,7 +72,7 @@ export function projectAssistantTranscriptMirrorIdentity(message: unknown) {
     )
     .join("\n");
   return text
-    ? { text, mediaUrls: readAssistantDeliveryFacts(message.oDelivery)?.mediaUrls ?? [] }
+    ? { text, mediaUrls: readAssistantDeliveryFacts(message.aurotroneDelivery)?.mediaUrls ?? [] }
     : undefined;
 }
 
@@ -87,13 +87,13 @@ export function projectAssistantTranscriptText(
   if (!text?.trim()) {
     return undefined;
   }
-  const oDelivery = readAssistantDeliveryFacts(message.oDelivery);
+  const aurotroneDelivery = readAssistantDeliveryFacts(message.aurotroneDelivery);
   return {
     ...(typeof id === "string" && id ? { id } : {}),
     text,
     ...(typeof message.timestamp === "number" && Number.isFinite(message.timestamp)
       ? { timestamp: message.timestamp }
       : {}),
-    ...(oDelivery ? { oDelivery } : {}),
+    ...(aurotroneDelivery ? { aurotroneDelivery } : {}),
   };
 }

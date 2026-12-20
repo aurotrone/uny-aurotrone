@@ -723,7 +723,7 @@ function createComposerReferenceQualificationScenarios(): readonly EngineScenari
                   const clipboardData = new DataTransfer();
                   clipboardData.setData("text/plain", transfer.text);
                   clipboardData.setData(
-                    "application/x-o-mentions",
+                    "application/x-aurotrone-mentions",
                     JSON.stringify(transfer.mentions),
                   );
                   element.dispatchEvent(

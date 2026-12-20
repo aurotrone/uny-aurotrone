@@ -73,7 +73,7 @@ const enAccess = {
     sandboxAsk: "Ask Aurotrone to set it up",
     sandboxAsked:
       "Aurotrone is working on this in the chat beside this page. When it's done, check again to invite people with this role.",
-    sandboxAskFailed: "Couldn't start a chat with O. Try again.",
+    sandboxAskFailed: "Couldn't start a chat with Aurotrone. Try again.",
     sandboxCheckAgain: "Check again",
     codeModeOff: "Guests can't use Code Mode with {agent} yet",
     codeModeOffBody:

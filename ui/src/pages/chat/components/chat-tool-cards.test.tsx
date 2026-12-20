@@ -41,7 +41,7 @@ const patchCard = (args: ToolCard["args"], extra: Partial<ToolCard>): ToolCard =
 const canvasPreview = (viewId: string) => ({
   ...canvas,
   viewId,
-  url: `/__o__/canvas/documents/${viewId}/index.html`,
+  url: `/__aurotrone__/canvas/documents/${viewId}/index.html`,
 });
 function mountTool(
   name: string,
@@ -413,7 +413,7 @@ it.each([
     expect([card.outputText, card.isError]).toEqual([undefined, undefined]);
     expect(card.completed === true).toBe(message === live);
   }
-  expect(live).toMatchObject({ __oToolStreamResultReceived: false });
+  expect(live).toMatchObject({ __aurotroneToolStreamResultReceived: false });
   expect(saved).not.toHaveProperty("activity");
 });
 
@@ -743,7 +743,7 @@ function restoreActiveElement() {
 }
 
 it("adopts the bridge's prompt port offer and enforces the prompt contract", async () => {
-  const { frame, received } = promptFixture("/__o__/canvas/documents/cv_prompt/index.html");
+  const { frame, received } = promptFixture("/__aurotrone__/canvas/documents/cv_prompt/index.html");
   const port = offerPromptPort(frame);
   const hostMessages: unknown[] = [];
   port.addEventListener("message", (event) => hostMessages.push(event.data));

@@ -153,7 +153,7 @@ describe("Anthropic runtime-context cache lifecycle", () => {
       for (const { raw, framed } of contents) {
         const saved = {
           role: "custom" as const,
-          customType: "o.system-update",
+          customType: "aurotrone.system-update",
           content: raw,
           display: false,
           details: { kind: "runtime-context", turnScoped: true, replay: "append" },

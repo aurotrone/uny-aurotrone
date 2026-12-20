@@ -22,7 +22,7 @@ function manifest(id: string, kind?: string) {
     hooks: [],
     rootDir: `/tmp/plugins/${id}`,
     source: "test",
-    manifestPath: `/tmp/plugins/${id}/o.plugin.json`,
+    manifestPath: `/tmp/plugins/${id}/aurotrone.plugin.json`,
     schemaCacheKey: `test:${id}`,
     configSchema,
   };

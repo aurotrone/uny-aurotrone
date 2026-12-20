@@ -6,7 +6,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { traceDoctorMaintenancePending } from "../commands/doctor-maintenance-pending.js";
 import { ConfigWritePostCommitError } from "../config/io.write-errors.js";
 import { listDirectoryTreeStrictSync } from "../infra/directory-walk.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
 import {
   createDoctorHealthFlowContext,
@@ -207,7 +207,7 @@ describe("config writer contributions", () => {
     listDirectoryTreeStrictSync(dir).map((entry) => entry.relativePath);
 
   it("decide from the write their runner would make", async () => {
-    await withOTestState({ layout: "state-only" }, async (state) => {
+    await withAurotroneTestState({ layout: "state-only" }, async (state) => {
       const initial = contribution("doctor:write-config-migrations");
       const final = contribution("doctor:write-config");
       const cfg = { gateway: { mode: "local" as const } };

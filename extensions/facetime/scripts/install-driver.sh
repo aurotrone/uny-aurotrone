@@ -2,7 +2,7 @@
 set -eu
 
 here=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
-installed_driver="/Library/Audio/Plug-Ins/HAL/OBridge.driver"
+installed_driver="/Library/Audio/Plug-Ins/HAL/AurotroneBridge.driver"
 recipe="facetime-paired-v2"
 version="0.7.1"
 
@@ -14,11 +14,11 @@ driver_status_at() {
   fi
   bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' \
     "$target_driver/Contents/Info.plist" 2>/dev/null || true)
-  installed_recipe=$(/usr/libexec/PlistBuddy -c 'Print :ODriverRecipe' \
+  installed_recipe=$(/usr/libexec/PlistBuddy -c 'Print :AurotroneDriverRecipe' \
     "$target_driver/Contents/Info.plist" 2>/dev/null || true)
-  installed_version=$(/usr/libexec/PlistBuddy -c 'Print :OBlackHoleVersion' \
+  installed_version=$(/usr/libexec/PlistBuddy -c 'Print :AurotroneBlackHoleVersion' \
     "$target_driver/Contents/Info.plist" 2>/dev/null || true)
-  if test "$bundle_id" != "ai.o.BlackHoleBridge" ||
+  if test "$bundle_id" != "ai.aurotrone.BlackHoleBridge" ||
      test "$installed_recipe" != "$recipe" ||
      test "$installed_version" != "$version"; then
     printf 'outdated\n'
@@ -58,7 +58,7 @@ case "${1:-}" in
 esac
 
 if test "$(driver_status)" = "current"; then
-  printf 'O-Mic and O-Feed are already current.\n'
+  printf 'Aurotrone-Mic and Aurotrone-Feed are already current.\n'
   exit 0
 fi
 
@@ -72,4 +72,4 @@ if test "$(driver_status)" != "current"; then
   exit 1
 fi
 
-printf 'Installed O-Mic and O-Feed. Reconnect any active FaceTime call.\n'
+printf 'Installed Aurotrone-Mic and Aurotrone-Feed. Reconnect any active FaceTime call.\n'

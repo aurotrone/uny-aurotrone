@@ -1,5 +1,5 @@
-import { mergeAllowlist, summarizeMapping } from "o/plugin-sdk/allow-from";
-import type { ChannelAccountSnapshot } from "o/plugin-sdk/channel-contract";
+import { mergeAllowlist, summarizeMapping } from "aurotrone/plugin-sdk/allow-from";
+import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
 import {
   createAcceptedChannelDeliveryResult,
   createChannelInboundEnvelopeBuilderAsync,
@@ -10,32 +10,32 @@ import {
   logInboundDrop,
   resolveInboundMentionDecision,
   type InboundMediaFacts,
-} from "o/plugin-sdk/channel-inbound";
-import type { ChannelIngressContextBinding } from "o/plugin-sdk/channel-ingress-runtime";
-import { createChannelPairingController } from "o/plugin-sdk/channel-pairing";
-import { resolveChannelGroupsConfigPath } from "o/plugin-sdk/channel-policy";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { isDangerousNameMatchingEnabled } from "o/plugin-sdk/dangerous-name-runtime";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { channelReadyPatch } from "o/plugin-sdk/gateway-runtime";
-import { resolvePromptHistoryLimit } from "o/plugin-sdk/number-runtime";
-import { resolveOutboundMediaAccessForConfig } from "o/plugin-sdk/outbound-media";
-import { type HistoryEntry, createChannelHistoryWindow } from "o/plugin-sdk/reply-history";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import type { ChannelIngressContextBinding } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { createChannelPairingController } from "aurotrone/plugin-sdk/channel-pairing";
+import { resolveChannelGroupsConfigPath } from "aurotrone/plugin-sdk/channel-policy";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { isDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
+import { resolvePromptHistoryLimit } from "aurotrone/plugin-sdk/number-runtime";
+import { resolveOutboundMediaAccessForConfig } from "aurotrone/plugin-sdk/outbound-media";
+import { type HistoryEntry, createChannelHistoryWindow } from "aurotrone/plugin-sdk/reply-history";
 import {
   deliverTextOrMediaReply,
   resolveSendableOutboundReplyParts,
-} from "o/plugin-sdk/reply-payload";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
+} from "aurotrone/plugin-sdk/reply-payload";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
 import {
   resolveDefaultGroupPolicy,
   resolveOpenProviderRuntimeGroupPolicy,
   warnMissingProviderGroupPolicyFallbackOnce,
-} from "o/plugin-sdk/runtime-group-policy";
+} from "aurotrone/plugin-sdk/runtime-group-policy";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeStringEntries,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { buildZaloNameIndex } from "./directory-index.js";
 import {
   buildZalouserGroupCandidates,
@@ -66,7 +66,7 @@ import {
 
 type ZalouserMonitorOptions = {
   account: ResolvedZalouserAccount;
-  config: OConfig;
+  config: AurotroneConfig;
   runtime: RuntimeEnv;
   abortSignal: AbortSignal;
   statusSink?: (patch: Omit<ChannelAccountSnapshot, "accountId">) => void;

@@ -45,7 +45,7 @@ export function createPnpmTarget(
   };
 }
 
-export function createNpmUpdateOptions(globalRoot: string, installSpec = "o@2.0.0") {
+export function createNpmUpdateOptions(globalRoot: string, installSpec = "aurotrone@2.0.0") {
   return {
     installTarget: createNpmTarget(globalRoot),
     installSpec,

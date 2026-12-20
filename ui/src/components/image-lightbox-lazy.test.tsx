@@ -24,9 +24,9 @@ it("loads only when opened, reads current media, and leaves a retired host empty
   const retired = mountSolid(() => (
     <ImageLightboxItemView item={{ src: "retired.png", title: "" }} onClose={() => {}} />
   ));
-  const host = current.container.querySelector("o-image-lightbox")!;
-  const removed = retired.container.querySelector("o-image-lightbox")!;
-  expect(host.querySelector("o-modal-dialog")).toBeNull();
+  const host = current.container.querySelector("aurotrone-image-lightbox")!;
+  const removed = retired.container.querySelector("aurotrone-image-lightbox")!;
+  expect(host.querySelector("aurotrone-modal-dialog")).toBeNull();
   host.src = "after.png";
   host.imageTitle = "After";
   retired.unmount();
@@ -35,5 +35,5 @@ it("loads only when opened, reads current media, and leaves a retired host empty
   await getRenderedModalDialog(host);
   expect(host.querySelector("img")?.getAttribute("src")).toBe("after.png");
   expect(host.querySelector("img")?.getAttribute("alt")).toBe("After");
-  expect(removed.querySelector("o-modal-dialog")).toBeNull();
+  expect(removed.querySelector("aurotrone-modal-dialog")).toBeNull();
 });

@@ -62,7 +62,7 @@ suite.define(() => {
           heldRequests: [{ method: "cron.list", match }],
           methodResponses: { "cron.list": cronListResponseFixture(list) },
         });
-        const sidebar = page.locator("o-app-sidebar:visible");
+        const sidebar = page.locator("aurotrone-app-sidebar:visible");
         const anchors = (items: Locator) =>
           items.evaluateAll((nodes) =>
             nodes.map((node) => {
@@ -152,15 +152,15 @@ suite.define(() => {
         await held.request;
         await gateway.waitForRequest("connect");
         await page.waitForFunction(
-          () => window.oControlUi?.snapshot().gatewayPhase === "connected",
+          () => window.aurotroneControlUi?.snapshot().gatewayPhase === "connected",
         );
         await page.locator(".connect-splash").waitFor();
-        expect(await page.locator("o-app-shell").count()).toBe(0);
-        expect(await page.evaluate(() => window.oControlUi?.snapshot().ready)).toBe(false);
+        expect(await page.locator("aurotrone-app-shell").count()).toBe(0);
+        expect(await page.evaluate(() => window.aurotroneControlUi?.snapshot().ready)).toBe(false);
 
         held.release();
         await waitForControlUiRoute(page, { routeId: "new-session" });
-        expect(await page.locator("o-app-shell").count()).toBe(1);
+        expect(await page.locator("aurotrone-app-shell").count()).toBe(1);
         expect(await page.locator(".connect-splash").count()).toBe(0);
         expect(held.requests()).toBe(1);
       } finally {
@@ -182,7 +182,7 @@ suite.define(() => {
       const reachable = createDeferredCore();
       let probes = 0;
       await page.route("**/index.html", async (route) => {
-        if (route.request().headers()["x-o-reachability-probe"] !== "1") {
+        if (route.request().headers()["x-aurotrone-reachability-probe"] !== "1") {
           await route.fallback();
           return;
         }
@@ -224,7 +224,7 @@ suite.define(() => {
       });
       try {
         await page.goto(`${suite.server.baseUrl}chat/main`, { waitUntil: "domcontentloaded" });
-        const boot = page.locator("#o-boot-composer");
+        const boot = page.locator("#aurotrone-boot-composer");
         const draft = "Keep my early input until I can recover it.";
         await boot.fill(draft);
         await boot.press("Enter");
@@ -240,7 +240,7 @@ suite.define(() => {
           Object.assign(window, {
             webkit: {
               messageHandlers: {
-                oWindowDrag: {
+                aurotroneWindowDrag: {
                   postMessage: (message: unknown) => {
                     calls.push(message);
                   },
@@ -278,7 +278,7 @@ suite.define(() => {
         await error.getByRole("button", { name: "Reload", exact: true }).click();
         await waitForControlUiRoute(page, { routeId: "chat" });
         expect(documents()).toBe(2);
-        expect(await page.locator("#o-boot-composer").count()).toBe(0);
+        expect(await page.locator("#aurotrone-boot-composer").count()).toBe(0);
         expect(await page.locator(".agent-chat__composer-combobox textarea").inputValue()).toBe("");
         expect(await gateway.getRequests("chat.send")).toHaveLength(0);
       } finally {
@@ -292,7 +292,7 @@ suite.define(() => {
       const documents = trackDocuments(page);
       let probes = 0;
       page.on("request", (request) => {
-        if (request.headers()["x-o-reachability-probe"] === "1") {
+        if (request.headers()["x-aurotrone-reachability-probe"] === "1") {
           probes += 1;
         }
       });
@@ -361,7 +361,7 @@ suite.define(() => {
               .locator(".config-raw-field textarea")
               .fill('{ logging: { level: "debug" } }');
             await page.evaluate(() =>
-              window.oControlUi?.navigate("chat", { pathname: "/chat/main" }),
+              window.aurotroneControlUi?.navigate("chat", { pathname: "/chat/main" }),
             );
           } else {
             await page.goto(suite.server.baseUrl + "chat/main");
@@ -427,7 +427,7 @@ suite.define(() => {
         await page.goto(`${suite.server.baseUrl}${mode === "focus" ? "focus/terminal" : "new"}`);
         await gateway.waitForRequest("connect");
         if (mode === "login") {
-          await page.locator("o-app-shell").waitFor();
+          await page.locator("aurotrone-app-shell").waitFor();
           expect(shellRequests).toHaveLength(1);
           await gateway.rejectDeferred("connect", {
             code: "INVALID_REQUEST",
@@ -438,7 +438,7 @@ suite.define(() => {
         } else {
           await page.locator(".terminal-view-unavailable").waitFor();
         }
-        expect(await page.locator("o-app-shell").count()).toBe(0);
+        expect(await page.locator("aurotrone-app-shell").count()).toBe(0);
         expect(shellRequests).toHaveLength(mode === "login" ? 1 : 0);
       });
     },

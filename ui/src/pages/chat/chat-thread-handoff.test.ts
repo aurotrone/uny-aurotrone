@@ -45,7 +45,7 @@ describe("the working status after a handoff", () => {
       content: "accepted",
       timestamp: 1_500,
       runId: "handed-off",
-      __oToolStreamReceivedAt: 1_500,
+      __aurotroneToolStreamReceivedAt: 1_500,
     };
     const before = Date.now();
     const resumed = readingIndicator({

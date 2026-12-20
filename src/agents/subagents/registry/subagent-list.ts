@@ -2,7 +2,7 @@ import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/s
 import { resolveSubagentLabel } from "../../../auto-reply/reply/subagents-utils.js";
 import { readSessionEntriesFromStoreInWorker } from "../../../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { formatDurationCompact } from "../../../infra/format-time/format-duration.js";
 import { isIncognitoSessionKey } from "../../../routing/session-key.js";
 import {
@@ -79,7 +79,7 @@ export function captureSubagentListReadContext(
 }
 
 export async function readSubagentListSessionEntries(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   context: SubagentListReadContext,
 ): Promise<Map<string, SessionEntry>> {
   const runs = [...context.view.active, ...context.view.recent];

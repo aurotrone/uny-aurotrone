@@ -39,7 +39,7 @@ describe("SessionDiffPanel readiness", () => {
     const { panel, update } = mountPanel();
 
     flush();
-    expect(panel.querySelector("o-panel-loading-skeleton")).toBeNull();
+    expect(panel.querySelector("aurotrone-panel-loading-skeleton")).toBeNull();
     expect(panel.querySelector(".session-diff")?.getAttribute("aria-busy")).toBe("false");
 
     update({
@@ -49,14 +49,14 @@ describe("SessionDiffPanel readiness", () => {
     });
     await waitForSolid(() => {
       expect(
-        panel.querySelector("o-panel-loading-skeleton")?.getAttribute("data-panel-skeleton"),
+        panel.querySelector("aurotrone-panel-loading-skeleton")?.getAttribute("data-panel-skeleton"),
       ).toBe("review");
       expect(panel.querySelector(".session-diff")?.getAttribute("aria-busy")).toBe("true");
     });
 
     pending.resolve(result("feature/pending"));
     await waitForSolid(() => expect(panel.textContent).toContain("feature/pending"));
-    expect(panel.querySelector("o-panel-loading-skeleton")).toBeNull();
+    expect(panel.querySelector("aurotrone-panel-loading-skeleton")).toBeNull();
     expect(panel.querySelector(".session-diff")?.getAttribute("aria-busy")).toBe("false");
 
     const replacement = deferred<SessionsDiffResult>();
@@ -64,7 +64,7 @@ describe("SessionDiffPanel readiness", () => {
     update({ loader: () => replacement.promise });
     flush();
     expect(
-      panel.querySelector("o-panel-loading-skeleton")?.getAttribute("data-panel-skeleton"),
+      panel.querySelector("aurotrone-panel-loading-skeleton")?.getAttribute("data-panel-skeleton"),
     ).toBe("review");
     expect(panel.textContent).not.toContain("feature/pending");
     replacement.resolve(result("feature/replacement"));
@@ -153,7 +153,7 @@ describe("SessionDiffPanel readiness", () => {
     panel.querySelector<HTMLButtonElement>('button[value="scope:uncommitted"]')!.click();
     try {
       await waitForSolid(() => {
-        expect(panel.querySelector("o-panel-loading-skeleton")).not.toBeNull();
+        expect(panel.querySelector("aurotrone-panel-loading-skeleton")).not.toBeNull();
         expect(panel.querySelector(".session-diff__file")).toBeNull();
       });
       expect(loader).toHaveBeenLastCalledWith({ scope: "uncommitted" });
@@ -178,7 +178,7 @@ describe("SessionDiffPanel readiness", () => {
     const { panel, update } = mountPanel();
     update({ loader, onResult });
     await vi.advanceTimersByTimeAsync(0);
-    expect(panel.querySelector("o-panel-loading-skeleton")).not.toBeNull();
+    expect(panel.querySelector("aurotrone-panel-loading-skeleton")).not.toBeNull();
     expect(panel.textContent).not.toContain("No changes in this session");
     expect(onResult).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(499);
@@ -194,7 +194,7 @@ describe("SessionDiffPanel readiness", () => {
     update({ active: true });
     await vi.advanceTimersByTimeAsync(2_000);
     expect(loader).toHaveBeenCalledTimes(2);
-    expect(panel.querySelector("o-panel-loading-skeleton")).not.toBeNull();
+    expect(panel.querySelector("aurotrone-panel-loading-skeleton")).not.toBeNull();
     expect(onResult).not.toHaveBeenCalled();
     slow.resolve(fileResult(SNAPSHOT_PATCH));
     await vi.advanceTimersByTimeAsync(0);
@@ -260,7 +260,7 @@ describe("SessionDiffPanel readiness", () => {
     await waitForSolid(() => {
       expect(loader).toHaveBeenCalledTimes(2);
       expect(panel.querySelector(".callout.danger")).toBeNull();
-      expect(panel.querySelector("o-panel-loading-skeleton")).not.toBeNull();
+      expect(panel.querySelector("aurotrone-panel-loading-skeleton")).not.toBeNull();
       expect(panel.querySelector<HTMLButtonElement>(".session-diff__refresh")!.disabled).toBe(true);
     });
     pending.resolve(fileResult(SNAPSHOT_PATCH));
@@ -274,7 +274,7 @@ describe("SessionDiffPanel readiness", () => {
     update({ loader: (scope) => client.request<SessionsDiffResult>("sessions.diff", scope) });
 
     await waitForSolid(() => expect(panel.querySelector(".callout.danger")).not.toBeNull());
-    expect(panel.querySelector("o-panel-loading-skeleton")).toBeNull();
+    expect(panel.querySelector("aurotrone-panel-loading-skeleton")).toBeNull();
     expect(panel.querySelector(".session-diff")?.getAttribute("aria-busy")).toBe("false");
   });
 });

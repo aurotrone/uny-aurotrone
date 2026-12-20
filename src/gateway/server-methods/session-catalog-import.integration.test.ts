@@ -11,7 +11,7 @@ import {
   loadSessionEntryReadOnly,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.sqlite-entry.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import * as transcriptLock from "../../plugin-sdk/session-transcript-lock-runtime.js";
 import { readVisibleSessionTranscriptMessageEntries } from "../../plugin-sdk/session-transcript-runtime.js";
@@ -27,7 +27,7 @@ import {
 } from "../../sessions/session-upstream-links-runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { projectChatDisplayMessagesWithState } from "../chat-display-projection.js";
 import { prepareGatewayRecipientProfile } from "../expected-profile.js";
 import {
@@ -49,7 +49,7 @@ import {
 import { sessionSharingHandlers } from "./sessions-sharing.js";
 import type { GatewayClient, GatewayRequestContext, RespondFn } from "./types.js";
 
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 let nextCatalog = 0;
 function expectSuccess(response: ReturnType<typeof vi.fn<RespondFn>>, fields: object) {
   expect(response).toHaveBeenCalledWith(true, expect.objectContaining(fields));
@@ -59,7 +59,7 @@ function expectFailure(response: ReturnType<typeof vi.fn<RespondFn>>, fields: ob
   expect(response).toHaveBeenCalledWith(false, undefined, expect.objectContaining(fields));
 }
 beforeAll(async () => {
-  state = await createOTestState({ scenario: "minimal", label: "catalog-import" });
+  state = await createAurotroneTestState({ scenario: "minimal", label: "catalog-import" });
 });
 beforeEach(() => state.applyEnv());
 afterAll(async () => state.cleanup());
@@ -81,7 +81,7 @@ async function withCatalog(
 }
 
 async function createCatalog(restricted: boolean) {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: { enabled: false },
   };
   if (restricted) {
@@ -384,8 +384,8 @@ describe("sessions.catalog.import with durable Gateway owners", () => {
       const display = projectChatDisplayMessagesWithState(
         stored.map(({ message, entryId }) =>
           Object.assign({}, message, {
-            __o: {
-              ...asOptionalRecord(asOptionalRecord(message)?.["__o"]),
+            __aurotrone: {
+              ...asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"]),
               id: entryId,
             },
           }),
@@ -415,7 +415,7 @@ describe("sessions.catalog.import with durable Gateway owners", () => {
               name: "custom",
               toolCallId: "unknown",
               content: [{ type: "text", text: "error-shaped text without a recorded outcome" }],
-              __o: { toolOutput: { outcome: "unknown" } },
+              __aurotrone: { toolOutput: { outcome: "unknown" } },
             },
           ],
         },

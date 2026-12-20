@@ -39,7 +39,7 @@ for await (const line of readline.createInterface({ input: process.stdin })) {
 }
 `;
 function createMcpFixture(serverArgs: string[] = [], deny?: string[]) {
-  const root = tempDirs.make("o-cron-mcp-");
+  const root = tempDirs.make("aurotrone-cron-mcp-");
   const serverPath = path.join(root, "sources.mjs");
   const startLog = path.join(root, "starts.log");
   const prefixLog = path.join(root, "prefix.log");
@@ -121,7 +121,7 @@ it.for([
   { caps: "a wildcard", toolsAllow: ["*"] },
   { caps: "no toolsAllow", toolsAllow: undefined },
 ])("starts no MCP server for $caps", async ({ toolsAllow }, { signal }) => {
-  vi.spyOn(agentTools, "createOCodingToolsInternalAsync").mockResolvedValue([]);
+  vi.spyOn(agentTools, "createAurotroneCodingToolsInternalAsync").mockResolvedValue([]);
   const fixture = createMcpFixture();
   await expect(
     fixture.evaluate({

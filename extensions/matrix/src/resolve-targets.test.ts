@@ -1,4 +1,4 @@
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelDirectoryEntry } from "../runtime-api.js";
 import { matrixPlugin } from "./channel.js";

@@ -1,6 +1,6 @@
 import { promises as fs } from "node:fs";
 import { join } from "node:path";
-import { runDoctorLintChecks, type OConfig } from "o/plugin-sdk/health";
+import { runDoctorLintChecks, type AurotroneConfig } from "aurotrone/plugin-sdk/health";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { collectPolicyEvidence } from "../policy-state.js";
 import { registerPolicyDoctorChecks } from "./register.js";
@@ -37,7 +37,7 @@ function writeDataHandlingPolicyFixture(dataHandling: object): Promise<string> {
   return writePolicyFixture({ dataHandling });
 }
 
-function runRegisteredPolicyDoctor(configPath: string, cfg: OConfig) {
+function runRegisteredPolicyDoctor(configPath: string, cfg: AurotroneConfig) {
   registerPolicyDoctorChecks();
   return runDoctorLintChecks(ctx(configPath, cfg));
 }
@@ -60,7 +60,7 @@ describe("registerPolicyDoctorChecks", () => {
           },
         },
       },
-    }) as unknown as OConfig;
+    }) as unknown as AurotroneConfig;
     const result = await runGlobalPolicyDoctorFixture(cfg, {
       gateway: {
         http: {
@@ -80,7 +80,7 @@ describe("registerPolicyDoctorChecks", () => {
           oauth: { provider: "github", mode: "oauth" },
         },
       },
-    }) as unknown as OConfig;
+    }) as unknown as AurotroneConfig;
     const result = await runGlobalPolicyDoctorFixture(cfg, {
       auth: {
         profiles: { requireMetadata: ["provider", "mode"], allowModes: ["api_key", "token"] },
@@ -92,13 +92,13 @@ describe("registerPolicyDoctorChecks", () => {
       {
         checkId: "policy/auth-profile-invalid-metadata",
         severity: "error",
-        ocPath: "oc://o.config/auth/profiles/missingMode",
+        ocPath: "oc://aurotrone.config/auth/profiles/missingMode",
         requirement: "oc://policy.jsonc/auth/profiles/requireMetadata",
       },
       {
         checkId: "policy/auth-profile-unapproved-mode",
         severity: "error",
-        ocPath: "oc://o.config/auth/profiles/oauth",
+        ocPath: "oc://aurotrone.config/auth/profiles/oauth",
         requirement: "oc://policy.jsonc/auth/profiles/allowModes",
       },
     );
@@ -109,7 +109,7 @@ describe("registerPolicyDoctorChecks", () => {
       diagnostics: { otel: { enabled: true, captureContent: true } },
       session: { maintenance: { mode: "warn" } },
       memory: { search: { rememberAcrossConversations: true, sources: ["sessions"] } },
-    }) as unknown as OConfig;
+    }) as unknown as AurotroneConfig;
     const configPath = await writeDataHandlingPolicyFixture({
       sensitiveLogging: { requireRedaction: true },
       telemetry: { denyContentCapture: true },
@@ -124,22 +124,22 @@ describe("registerPolicyDoctorChecks", () => {
       expect.arrayContaining([
         expect.objectContaining({
           kind: "sensitiveLoggingRedaction",
-          source: "oc://o.invariant/logging/redaction",
+          source: "oc://aurotrone.invariant/logging/redaction",
           value: true,
         }),
         expect.objectContaining({
           kind: "telemetryContentCapture",
-          source: "oc://o.config/diagnostics/otel/captureContent",
+          source: "oc://aurotrone.config/diagnostics/otel/captureContent",
           value: true,
         }),
         expect.objectContaining({
           kind: "sessionRetentionMode",
-          source: "oc://o.config/session/maintenance/mode",
+          source: "oc://aurotrone.config/session/maintenance/mode",
           value: "warn",
         }),
         expect.objectContaining({
           kind: "memorySessionTranscriptIndexing",
-          source: "oc://o.config/memory/search/rememberAcrossConversations",
+          source: "oc://aurotrone.config/memory/search/rememberAcrossConversations",
           value: true,
         }),
       ]),
@@ -148,24 +148,24 @@ describe("registerPolicyDoctorChecks", () => {
       result.findings,
       {
         checkId: "policy/data-handling-telemetry-content-capture",
-        ocPath: "oc://o.config/diagnostics/otel/captureContent",
+        ocPath: "oc://aurotrone.config/diagnostics/otel/captureContent",
         requirement: "oc://policy.jsonc/dataHandling/telemetry/denyContentCapture",
       },
       {
         checkId: "policy/data-handling-session-retention-not-enforced",
-        ocPath: "oc://o.config/session/maintenance/mode",
+        ocPath: "oc://aurotrone.config/session/maintenance/mode",
         requirement: "oc://policy.jsonc/dataHandling/retention/requireSessionMaintenance",
       },
       {
         checkId: "policy/data-handling-session-transcript-memory-enabled",
-        ocPath: "oc://o.config/memory/search/rememberAcrossConversations",
+        ocPath: "oc://aurotrone.config/memory/search/rememberAcrossConversations",
         requirement: "oc://policy.jsonc/dataHandling/memory/denySessionTranscriptIndexing",
       },
     );
   });
 
   it("treats omitted session maintenance mode as enforce for retention conformance", async () => {
-    const cfg = rawCfgWithPolicy({ session: {} }) as unknown as OConfig;
+    const cfg = rawCfgWithPolicy({ session: {} }) as unknown as AurotroneConfig;
     const configPath = await writeDataHandlingPolicyFixture({
       retention: { requireSessionMaintenance: true },
     });
@@ -176,7 +176,7 @@ describe("registerPolicyDoctorChecks", () => {
     expect(evidence.dataHandling).toContainEqual(
       expect.objectContaining({
         kind: "sessionRetentionMode",
-        source: "oc://o.config/session/maintenance/mode",
+        source: "oc://aurotrone.config/session/maintenance/mode",
         value: "enforce",
         explicit: false,
       }),
@@ -187,7 +187,7 @@ describe("registerPolicyDoctorChecks", () => {
   it("does not treat disabled telemetry capture as content capture", async () => {
     const cfg = rawCfgWithPolicy({
       diagnostics: { otel: { captureContent: false } },
-    }) as unknown as OConfig;
+    }) as unknown as AurotroneConfig;
     const configPath = await writeDataHandlingPolicyFixture({
       telemetry: { denyContentCapture: true },
     });
@@ -203,7 +203,7 @@ describe("registerPolicyDoctorChecks", () => {
         enabled: false,
         otel: { enabled: true, captureContent: true },
       },
-    }) as unknown as OConfig;
+    }) as unknown as AurotroneConfig;
     const configPath = await writeDataHandlingPolicyFixture({
       telemetry: { denyContentCapture: true },
     });
@@ -218,7 +218,7 @@ describe("registerPolicyDoctorChecks", () => {
       diagnostics: {
         otel: { enabled: true, traces: false, logs: true, captureContent: true },
       },
-    }) as unknown as OConfig;
+    }) as unknown as AurotroneConfig;
     const configPath = await writeDataHandlingPolicyFixture({
       telemetry: { denyContentCapture: true },
     });
@@ -227,7 +227,7 @@ describe("registerPolicyDoctorChecks", () => {
 
     expectFindingsToEqual(result.findings, {
       checkId: "policy/data-handling-telemetry-content-capture",
-      ocPath: "oc://o.config/diagnostics/otel/captureContent",
+      ocPath: "oc://aurotrone.config/diagnostics/otel/captureContent",
     });
   });
 
@@ -243,7 +243,7 @@ describe("registerPolicyDoctorChecks", () => {
           buddy: { memory: { search: { rememberAcrossConversations: false } } },
         },
       },
-    }) as unknown as OConfig;
+    }) as unknown as AurotroneConfig;
     const result = await runGlobalPolicyDoctorFixture(
       cfg,
       policyForAgents("restricted", ["sebby"], {
@@ -253,7 +253,7 @@ describe("registerPolicyDoctorChecks", () => {
 
     expectFindingsToEqual(result.findings, {
       checkId: "policy/data-handling-session-transcript-memory-enabled",
-      ocPath: "oc://o.config/memory/search/rememberAcrossConversations",
+      ocPath: "oc://aurotrone.config/memory/search/rememberAcrossConversations",
       requirement:
         "oc://policy.jsonc/scopes/restricted/dataHandling/memory/denySessionTranscriptIndexing",
     });
@@ -264,7 +264,7 @@ describe("registerPolicyDoctorChecks", () => {
       memory: {
         search: { rememberAcrossConversations: true, sources: ["sessions"] },
       },
-    }) as unknown as OConfig;
+    }) as unknown as AurotroneConfig;
     const result = await runGlobalPolicyDoctorFixture(
       cfg,
       policyForAgents("restricted", ["release"], {
@@ -274,7 +274,7 @@ describe("registerPolicyDoctorChecks", () => {
 
     expectFindingsToEqual(result.findings, {
       checkId: "policy/data-handling-session-transcript-memory-enabled",
-      ocPath: "oc://o.config/memory/search/rememberAcrossConversations",
+      ocPath: "oc://aurotrone.config/memory/search/rememberAcrossConversations",
       requirement:
         "oc://policy.jsonc/scopes/restricted/dataHandling/memory/denySessionTranscriptIndexing",
     });
@@ -289,7 +289,7 @@ describe("registerPolicyDoctorChecks", () => {
           sources: ["sessions"],
         },
       },
-    }) as unknown as OConfig;
+    }) as unknown as AurotroneConfig;
     const configPath = await writeDataHandlingPolicyFixture({
       memory: { denySessionTranscriptIndexing: true },
     });
@@ -361,7 +361,7 @@ describe("registerPolicyDoctorChecks", () => {
       },
     });
     await writeExecApprovalsFixture({
-      socket: { path: "/tmp/o.sock", token: "secret-token" },
+      socket: { path: "/tmp/aurotrone.sock", token: "secret-token" },
       defaults: { security: "full" },
       agents: {
         sebby: {
@@ -744,9 +744,9 @@ describe("registerPolicyDoctorChecks", () => {
   });
 
   it("uses AUROTRONE_HOME for the default exec approvals artifact path", async () => {
-    const oHome = join(workspaceDir, "home");
-    const approvalsDir = join(oHome, ".aurotrone");
-    const previousOHome = process.env.AUROTRONE_HOME;
+    const aurotroneHome = join(workspaceDir, "home");
+    const approvalsDir = join(aurotroneHome, ".aurotrone");
+    const previousAurotroneHome = process.env.AUROTRONE_HOME;
     await fs.mkdir(approvalsDir, { recursive: true });
     const configPath = await writeExecApprovalsPolicyFixture({
       defaults: { allowSecurity: ["deny"] },
@@ -757,7 +757,7 @@ describe("registerPolicyDoctorChecks", () => {
       "utf-8",
     );
 
-    process.env.AUROTRONE_HOME = oHome;
+    process.env.AUROTRONE_HOME = aurotroneHome;
     try {
       const result = await runRegisteredPolicyDoctor(configPath, cfgWithPolicy());
 
@@ -766,10 +766,10 @@ describe("registerPolicyDoctorChecks", () => {
         ocPath: "oc://exec-approvals.json/defaults",
       });
     } finally {
-      if (previousOHome === undefined) {
+      if (previousAurotroneHome === undefined) {
         delete process.env.AUROTRONE_HOME;
       } else {
-        process.env.AUROTRONE_HOME = previousOHome;
+        process.env.AUROTRONE_HOME = previousAurotroneHome;
       }
     }
   });
@@ -880,7 +880,7 @@ describe("registerPolicyDoctorChecks", () => {
           },
         },
       },
-    }) as unknown as OConfig;
+    }) as unknown as AurotroneConfig;
     const result = await runGlobalPolicyDoctorFixture(cfg, {
       secrets: {
         requireManagedProviders: true,
@@ -896,7 +896,7 @@ describe("registerPolicyDoctorChecks", () => {
       result.findings,
       {
         checkId: "policy/secrets-unmanaged-provider",
-        ocPath: "oc://o.config/models/providers/openai/apiKey",
+        ocPath: "oc://aurotrone.config/models/providers/openai/apiKey",
       },
       {
         checkId: "policy/policy-jsonc-invalid",
@@ -959,7 +959,7 @@ describe("registerPolicyDoctorChecks", () => {
           allowPrivateNetwork: true,
         },
       },
-    }) as OConfig;
+    }) as AurotroneConfig;
     const configPath = await writePolicyFixture({
       network: {
         privateNetwork: { allow: true },
@@ -979,7 +979,7 @@ describe("registerPolicyDoctorChecks", () => {
           openrouter: {},
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     const configPath = await writePolicyFixture({
       network: {
         privateNetwork: { allow: false },

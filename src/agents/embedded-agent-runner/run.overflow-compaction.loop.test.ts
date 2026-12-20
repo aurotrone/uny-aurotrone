@@ -16,7 +16,7 @@ import { buildExecApprovalContinuationPrompt } from "../bash-tools.exec-approval
 import { createSubscribedSessionHarness } from "../embedded-agent-subscribe.e2e-harness.js";
 import { createAgentHarnessHostCapabilities } from "../harness/host-capability.js";
 import { hasAgentHarnessThinkingLevel } from "../harness/types.js";
-import { createOTools } from "../o-tools.js";
+import { createAurotroneTools } from "../aurotrone-tools.js";
 import {
   createEmbeddedRunReplayState,
   type EmbeddedRunReplayState,
@@ -99,7 +99,7 @@ function makeDispatchInput(
   sessionManager: object = {},
   replayState: EmbeddedRunReplayState = createEmbeddedRunReplayState(),
 ): Parameters<typeof dispatch>[0] {
-  const workspaceDir = tempDirs.make("o-retry-dispatch-");
+  const workspaceDir = tempDirs.make("aurotrone-retry-dispatch-");
   const params = {
     admittedRunContext,
     sessionId: "session-1",
@@ -210,7 +210,7 @@ function capCase(
 
 async function publicationTools(input: Parameters<typeof dispatch>[0]) {
   const { dispatchedAttempt } = await dispatch(input);
-  return createOTools({
+  return createAurotroneTools({
     githubPublicationAvailable: dispatchedAttempt.preparedAttempt.githubPublicationAvailable,
   }).map((tool) => tool.name);
 }

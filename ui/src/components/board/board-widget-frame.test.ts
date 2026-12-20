@@ -324,7 +324,7 @@ describe("board widget frame", () => {
           connected: () => true,
           context: () => context,
           scrollBy,
-          resolveFrameUrl: () => () => "/__o__/board/long-dashboard?bt=ticket",
+          resolveFrameUrl: () => () => "/__aurotrone__/board/long-dashboard?bt=ticket",
         },
         true,
       );
@@ -423,7 +423,7 @@ describe("board widget frame", () => {
       {
         active: () => active,
         context: () => context,
-        resolveFrameUrl: () => () => "/__o__/board/confirm-parts?bt=ticket",
+        resolveFrameUrl: () => () => "/__aurotrone__/board/confirm-parts?bt=ticket",
       },
       true,
     );
@@ -521,7 +521,7 @@ describe("board widget frame", () => {
       throw new Error("blocked");
     });
     const context = gatewayContext({ request: vi.fn() });
-    const toastHost = document.body.appendChild(document.createElement("o-toast-host"));
+    const toastHost = document.body.appendChild(document.createElement("aurotrone-toast-host"));
     const { root, owner, frame } = mountFrame(
       sandboxWidget(),
       {

@@ -1,5 +1,5 @@
-import type { AgentHarnessAttemptParamsV2 } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { AgentHarnessAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { describe, expect, it, vi } from "vitest";
 import type {
   CodexServerNotification,
@@ -96,7 +96,7 @@ function fixture() {
       { type: "text", text: "generated wrapper", text_elements: [] },
       { type: "skill", name: "selected", path: "/selected" },
     ],
-    responsesapiClientMetadata: { o_generation: "generation-1" },
+    responsesapiClientMetadata: { aurotrone_generation: "generation-1" },
     sandboxPolicy: { type: "readOnly", networkAccess: false },
     approvalPolicy: "on-request",
     additionalContext: {
@@ -140,7 +140,7 @@ describe("native provider review continuation", () => {
     expect(f.turnStartParams.input).toEqual([
       { type: "text", text: findings.continuation.message, text_elements: [] },
     ]);
-    expect(f.turnStartParams.responsesapiClientMetadata?.o_generation).toBe("generation-1");
+    expect(f.turnStartParams.responsesapiClientMetadata?.aurotrone_generation).toBe("generation-1");
     expect(
       JSON.parse(f.turnStartParams.responsesapiClientMetadata!.misalignment_override!),
     ).toEqual({ timestamp: expect.any(Number) });

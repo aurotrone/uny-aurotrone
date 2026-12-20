@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import { callGateway } from "../../../gateway/call.js";
 import { getAgentRunContext, hasLiveAgentRunContext } from "../../../infra/agent-run-registry.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../../infra/sqlite-worker-owner-probe.test-support.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
 import { createEnteredGate } from "../../entered-gate.test-support.js";
 import * as internalSessionEffects from "../../internal-session-effects.js";
 import { loadAgentRuntimePluginRegistryHandle } from "../../runtime-plugins.js";

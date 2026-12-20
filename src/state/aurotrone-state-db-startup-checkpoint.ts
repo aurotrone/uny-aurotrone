@@ -20,26 +20,26 @@ import {
   createStateSchemaAdmission,
   getStateRuntimeSchemaAdmission,
   getStateSchemaVersionAdmission,
-} from "./o-state-db-admission.js";
-import { AurotroneStateDatabaseCache } from "./o-state-db-cache.js";
+} from "./aurotrone-state-db-admission.js";
+import { openAuroStateDatabaseCache } from "./aurotrone-state-db-cache.js";
 import {
   AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
-  type OStateDatabaseOptions,
-} from "./o-state-db-contract.js";
+  type AurotroneStateDatabaseOptions,
+} from "./aurotrone-state-db-contract.js";
 import {
   prepareStateDatabaseInitialization,
   type StateDatabaseInitialization,
-} from "./o-state-db-initialization.js";
-import { ensureOStatePermissions } from "./o-state-db-permissions.js";
-import { withExistingOStateDatabaseReadOnly } from "./o-state-db-readonly.js";
-import { ensureColumn, tableHasColumn } from "./o-state-db-schema-helpers.js";
-import { assertOStateSchemaRepairAllowed } from "./o-state-db-schema-policy.js";
+} from "./aurotrone-state-db-initialization.js";
+import { ensureAurotroneStatePermissions } from "./aurotrone-state-db-permissions.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "./aurotrone-state-db-readonly.js";
+import { ensureColumn, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
+import { assertAurotroneStateSchemaRepairAllowed } from "./aurotrone-state-db-schema-policy.js";
 import {
   admitStateSchemaFacts,
   assertSupportedStateSchemaVersion,
-} from "./o-state-db-schema-version.js";
-import { resolveDatabasePath } from "./o-state-db.paths.js";
-import { assertOStateWriteAllowed } from "./o-state-ownership.js";
+} from "./aurotrone-state-db-schema-version.js";
+import { resolveDatabasePath } from "./aurotrone-state-db.paths.js";
+import { assertAurotroneStateWriteAllowed } from "./aurotrone-state-ownership.js";
 
 const NATIVE_STARTUP_BOOTSTRAP_OBJECTS = new Set([
   "table:device_auth_tokens",
@@ -146,7 +146,7 @@ function ensureStartupMigrationCheckpointSchema(
   runSqliteImmediateTransactionSync(
     db,
     () => {
-      assertOStateWriteAllowed({ database: db, databasePath: pathname, env });
+      assertAurotroneStateWriteAllowed({ database: db, databasePath: pathname, env });
       assertSupportedStateSchemaVersion(db, pathname);
       db.exec(STARTUP_CHECKPOINT_SCHEMA);
       ensureColumn(db, "schema_meta", "app_version TEXT");
@@ -186,9 +186,9 @@ function hasStartupMigrationCheckpointSchema(db: DatabaseSync): boolean {
   );
 }
 
-export function withOStateStartupCheckpointConnection<T>(
+export function withAurotroneStateStartupCheckpointConnection<T>(
   callback: (db: DatabaseSync) => T,
-  options: OStateDatabaseOptions & { atomic?: boolean },
+  options: AurotroneStateDatabaseOptions & { atomic?: boolean },
   initializeCanonicalSchema: (
     db: DatabaseSync,
     pathname: string,
@@ -198,7 +198,7 @@ export function withOStateStartupCheckpointConnection<T>(
 ): T {
   const env = options.env ?? process.env;
   const pathname = resolveDatabasePath(options);
-  assertOStateSchemaRepairAllowed(pathname);
+  assertAurotroneStateSchemaRepairAllowed(pathname);
   const open = (schemaOwned: boolean): T => {
     assertStateDatabaseAccessAllowed(pathname);
     const existing = existsSync(pathname);
@@ -212,7 +212,7 @@ export function withOStateStartupCheckpointConnection<T>(
     );
     if (!existing) {
       quarantineOrphanedSqliteSidecars(pathname);
-      ensureOStatePermissions(pathname, env, { createDirectory: true });
+      ensureAurotroneStatePermissions(pathname, env, { createDirectory: true });
     }
     const db = openNodeSqliteDatabase(
       existing ? resolveExistingSqliteFileUri(pathname) : pathname,
@@ -224,10 +224,10 @@ export function withOStateStartupCheckpointConnection<T>(
       if (getStateRuntimeSchemaAdmission(db) || checkpointAdmission.get(db)) {
         admitSqliteSchema(db);
       }
-      AurotroneStateDatabaseCache.assertOStateDatabaseFreshOpenAllowedAtPath(pathname, env);
-      assertOStateWriteAllowed({ database: db, databasePath: pathname, env });
+      openAuroStateDatabaseCache.assertAurotroneStateDatabaseFreshOpenAllowedAtPath(pathname, env);
+      assertAurotroneStateWriteAllowed({ database: db, databasePath: pathname, env });
       ownershipAdmitted = true;
-      ensureOStatePermissions(pathname, env);
+      ensureAurotroneStatePermissions(pathname, env);
       if (schemaOwned) {
         configureSqlitePreSchemaPragmas(db, {
           busyTimeoutMs: AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
@@ -287,7 +287,7 @@ export function withOStateStartupCheckpointConnection<T>(
     } finally {
       db.close();
       if (ownershipAdmitted) {
-        ensureOStatePermissions(pathname, env);
+        ensureAurotroneStatePermissions(pathname, env);
       }
     }
     if (result) {
@@ -298,8 +298,8 @@ export function withOStateStartupCheckpointConnection<T>(
   return open(false);
 }
 
-export function initializeNativeOStateConnection(
-  options: OStateDatabaseOptions,
+export function initializeNativeAurotroneStateConnection(
+  options: AurotroneStateDatabaseOptions,
   initializeCanonicalSchema: (
     db: DatabaseSync,
     pathname: string,
@@ -307,9 +307,9 @@ export function initializeNativeOStateConnection(
     initialization: StateDatabaseInitialization,
   ) => void,
 ): void {
-  assertOStateSchemaRepairAllowed(resolveDatabasePath(options));
+  assertAurotroneStateSchemaRepairAllowed(resolveDatabasePath(options));
   if (
-    !withExistingOStateDatabaseReadOnly(({ db }) => {
+    !withExistingAurotroneStateDatabaseReadOnly(({ db }) => {
       if (isPostgresSqlConnection(db)) {
         requireNativeDatabaseFile("postgres", "repair");
       }
@@ -328,7 +328,7 @@ export function initializeNativeOStateConnection(
     );
     const db = openNodeSqliteDatabase(pathname);
     try {
-      assertOStateWriteAllowed({ database: db, databasePath: pathname, env });
+      assertAurotroneStateWriteAllowed({ database: db, databasePath: pathname, env });
       admitStateSchemaFacts(db, pathname);
       if (!isUninitializedNativeStartupDatabase(db)) {
         return;
@@ -338,6 +338,6 @@ export function initializeNativeOStateConnection(
       clearNodeSqliteKyselyCacheForDatabase(db);
       db.close();
     }
-    ensureOStatePermissions(pathname, env);
+    ensureAurotroneStatePermissions(pathname, env);
   });
 }

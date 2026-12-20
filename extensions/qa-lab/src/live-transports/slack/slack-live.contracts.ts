@@ -1,5 +1,5 @@
-import type { ChannelApprovalKind } from "o/plugin-sdk/approval-handler-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { z } from "zod";
 import type { QaGatewayChild } from "../../gateway-child.js";
 import { splitQaModelRef } from "../../model-selection.js";
@@ -127,7 +127,7 @@ type SlackQaDirectTransportScenarioRun = {
 };
 
 export type SlackQaDirectTransportScenarioContext = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channelId: string;
   sutAccountId: string;
   sutIdentity: SlackAuthIdentity;

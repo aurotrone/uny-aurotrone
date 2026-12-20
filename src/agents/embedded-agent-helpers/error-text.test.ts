@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolvePreparedSandboxRuntimeStatus } from "../sandbox/runtime-status.js";
 import { makeAssistantMessageFixture } from "../test-helpers/assistant-message-fixtures.js";
 import { formatAssistantErrorText, formatUserFacingAssistantErrorText } from "./error-text.js";
@@ -34,7 +34,7 @@ describe("formatAssistantErrorText streaming JSON parse classification", () => {
     ["HTTP 503 temporary failure", "tool_repeat_limit", repeatLimitFallback],
     [
       "HTTP 503 temporary failure",
-      "o_repetitive_output",
+      "aurotrone_repetitive_output",
       "Repetitive output stopped. Shorten or rephrase your request before retrying.",
     ],
     ["request timed out", undefined, genericTimeout],
@@ -94,7 +94,7 @@ describe("formatAssistantErrorText streaming JSON parse classification", () => {
   ])(
     "audits a sandbox tool-policy block once per assistant error for $sessionKey",
     ({ sessionKey, agentId, mode, agentMode, modeKey }) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           defaults: { sandbox: { mode, scope: "agent" } },
           entries: { main: {}, worker: { sandbox: { mode: agentMode } } },

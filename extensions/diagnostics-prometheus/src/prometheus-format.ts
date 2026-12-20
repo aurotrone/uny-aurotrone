@@ -1,4 +1,4 @@
-import { asNonNegativeFiniteNumber as numericValue } from "o/plugin-sdk/number-runtime";
+import { asNonNegativeFiniteNumber as numericValue } from "aurotrone/plugin-sdk/number-runtime";
 
 export type LabelSet = Record<string, string>;
 

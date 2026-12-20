@@ -10,10 +10,10 @@ import { withinTest } from "../../test/helpers/promise.js";
 import { observeSqliteReadSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "./runtime-worker-url.js";
 import { sqliteMaintenanceEntrypoints } from "./sqlite-maintenance-runtime.test-support.js";
 import {
@@ -51,20 +51,20 @@ const admissionRouting = {
 };
 
 function isolatedOptions() {
-  return { env: { AUROTRONE_STATE_DIR: tempDirs.make("o-update-ledger-") } };
+  return { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-update-ledger-") } };
 }
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   tempDirs.cleanup();
 });
 
 describe("update run ledger", () => {
   it("creates a run without rescanning already-admitted shared state", () => {
     const options = isolatedOptions();
-    openOStateDatabase(options);
+    openAurotroneStateDatabase(options);
     const reads = observeSqliteReadSql(StatementSync.prototype);
 
     const run = createUpdateRun({ trigger: "cli" }, options);
@@ -109,7 +109,7 @@ describe("update run ledger", () => {
     expect(retained.admission).toEqual(admission);
     expect(retained.origin.candidateAdmission).toBeUndefined();
     expect(listUpdateRuns({}, options)[0]?.admission).toEqual(admission);
-    const database = openOStateDatabase(options);
+    const database = openAurotroneStateDatabase(options);
     const row = database.db
       .prepare("SELECT origin_json FROM update_runs WHERE run_id = ?")
       .get(run.runId) as { origin_json: string };
@@ -301,7 +301,7 @@ describe("update run ledger", () => {
       },
       options,
     );
-    const database = openOStateDatabase(options);
+    const database = openAurotroneStateDatabase(options);
     const row = database.db
       .prepare("SELECT origin_json FROM update_runs WHERE run_id = ?")
       .get(run.runId) as { origin_json: string };
@@ -674,7 +674,7 @@ describe("update run ledger", () => {
       clock.mockReturnValue(2_000);
       const nextAction = "Run aurotrone update repair.";
       finishUpdateRun(run.runId, { status, nextAction }, options);
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
 
       const persisted = getUpdateRun(run.runId, options);
       const completion = { status: stepStatus, endedAtMs: 2_000 };
@@ -793,7 +793,7 @@ describe("update run ledger", () => {
       { attempt: 20, status: "succeeded", startedAtMs: 20 },
     ]);
     expect(persisted?.verification.pluginErrors?.at(-1)).toContain("39:");
-    const { db } = openOStateDatabase(options);
+    const { db } = openAurotroneStateDatabase(options);
     const row = db.prepare("SELECT * FROM update_runs WHERE run_id = ?").get(run.runId);
     const columns = Object.entries(row ?? {}).filter(([key]) => key.endsWith("_json"));
     expect(columns).toHaveLength(7);
@@ -877,7 +877,7 @@ describe("update run ledger", () => {
   it("preserves model refs, slash commands, URLs, and usable home-relative recovery selectors", () => {
     const options = {
       env: { ...isolatedOptions().env, HOME: "/home/operator" },
-      redactPaths: ["/opt/o-candidate", "\\\\host\\share"],
+      redactPaths: ["/opt/aurotrone-candidate", "\\\\host\\share"],
     };
     const run = createUpdateRun(
       {
@@ -888,7 +888,7 @@ describe("update run ledger", () => {
       },
       options,
     );
-    const summary = `openai/gpt-5.6-luna: use /update; see https://docs.o.ai/cli/update, http://host/share/x and https://host/share/x. Read config:${options.env.AUROTRONE_STATE_DIR}/state/o.sqlite and file:///home/operator/module.js and /opt/o-candidate/config.json and \\\\host\\share\\x; token=synthetic-test-token`;
+    const summary = `openai/gpt-5.6-luna: use /update; see https://docs.aurotrone.ai/cli/update, http://host/share/x and https://host/share/x. Read config:${options.env.AUROTRONE_STATE_DIR}/state/aurotrone.sqlite and file:///home/operator/module.js and /opt/aurotrone-candidate/config.json and \\\\host\\share\\x; token=synthetic-test-token`;
     recordUpdateRunRepairAttempt(
       run.runId,
       { attempt: 1, status: "failed", startedAtMs: 1, summary },
@@ -897,14 +897,14 @@ describe("update run ledger", () => {
     const persisted = getUpdateRun(run.runId, options)!;
     expect(persisted.origin.nextAction).toContain("~/.aurotrone");
     expect(persisted.repair[0]?.summary).toContain("openai/gpt-5.6-luna: use /update");
-    expect(persisted.repair[0]?.summary).toContain("https://docs.o.ai/cli/update");
+    expect(persisted.repair[0]?.summary).toContain("https://docs.aurotrone.ai/cli/update");
     expect(persisted.repair[0]?.summary).toContain("http://host/share/x");
     expect(persisted.repair[0]?.summary).toContain("https://host/share/x");
     expect(persisted.repair[0]?.summary).not.toContain("\\\\host\\share");
     for (const privateValue of [
       "/home/operator",
       options.env.AUROTRONE_STATE_DIR,
-      "/opt/o-candidate",
+      "/opt/aurotrone-candidate",
       "synthetic-test-token",
     ]) {
       expect(JSON.stringify(persisted)).not.toContain(privateValue);
@@ -916,7 +916,7 @@ describe("update run ledger", () => {
   }) => {
     const options = isolatedOptions();
     const run = createUpdateRun({ trigger: "cli" }, options);
-    const database = openOStateDatabase(options);
+    const database = openAurotroneStateDatabase(options);
     expect(database.db.prepare("PRAGMA journal_mode").get()).toEqual({ journal_mode: "wal" });
     const writerUrl = resolveRuntimeWorkerUrl(sqliteMaintenanceEntrypoints.updateLedger);
     const children = ["cli", "gateway"].map((role) => {

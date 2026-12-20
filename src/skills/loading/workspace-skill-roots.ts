@@ -52,7 +52,7 @@ export function normalizeWorkspaceSkillRoots(roots: WorkspaceSkillRoots): Worksp
 export function resolveWorkspaceSkillDirectories(workspaceDir: string, workspaceOnly = false) {
   const workspace = {
     dir: path.resolve(workspaceDir, "skills"),
-    source: "o-workspace",
+    source: "aurotrone-workspace",
   };
   return workspaceOnly
     ? [workspace]

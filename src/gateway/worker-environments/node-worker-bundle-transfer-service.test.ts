@@ -7,7 +7,7 @@ import { createNodeWorkerBundleTransferService } from "./node-worker-bundle-tran
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const fixture = async (options: { isAuthorized?: () => boolean; signal?: AbortSignal } = {}) => {
-  const root = tempDirs.make("o-bundle-transfer-");
+  const root = tempDirs.make("aurotrone-bundle-transfer-");
   await fs.writeFile(path.join(root, "bundle.tgz"), "bundle");
   const service = createNodeWorkerBundleTransferService();
   const prepared = service.prepare({
@@ -15,7 +15,7 @@ const fixture = async (options: { isAuthorized?: () => boolean; signal?: AbortSi
     artifact: {
       install: "bundle",
       bundleHash: "a".repeat(64),
-      oVersion: "2026.8.1",
+      aurotroneVersion: "2026.8.1",
       protocolFeatures: [],
       tarballBytes: 6,
       tarballSha256: "b".repeat(64),

@@ -20,7 +20,7 @@ export function dispatchChatCommentAction(
   context?: Pick<ChatCommentAction, "anchor" | "focusDelete">,
 ) {
   event.currentTarget?.dispatchEvent(
-    new CustomEvent("o-comment-action", {
+    new CustomEvent("aurotrone-comment-action", {
       bubbles: true,
       composed: true,
       detail: { id, action, ...context },
@@ -57,7 +57,7 @@ export function ChatCommentController(view: {
   visiblePin?: (id: string) => HTMLElement | undefined;
   sourceBubbles?: () => Iterable<HTMLElement> | undefined;
 }) {
-  const host = document.createElement("o-chat-comment-controller");
+  const host = document.createElement("aurotrone-chat-comment-controller");
   host.style.display = "contents";
   let editorOwner: AbortController | undefined;
   let editingId: string | undefined;
@@ -299,7 +299,7 @@ export function ChatCommentController(view: {
   });
   onSettled(() => {
     const root = host.closest(".chat");
-    const disconnect = root && listen(root, "o-comment-action", handleCommentAction);
+    const disconnect = root && listen(root, "aurotrone-comment-action", handleCommentAction);
     return () => {
       disconnect?.();
       retireEditor();

@@ -20,13 +20,13 @@ import {
 import { openSqliteReadOnlyDatabase } from "../infra/sqlite-snapshot-source.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
 import {
-  OQuarantineReadCleanupError,
-  type ODatabaseKind,
-  type ODatabaseQuarantine,
-} from "./o-quarantine-error.js";
-import { AUROTRONE_DATABASE_SCHEMA_DOCS_URL } from "./o-state-db-contract.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import { resolveQuarantineStorePath } from "./o-state-db.paths.js";
+  AurotroneQuarantineReadCleanupError,
+  type AurotroneDatabaseKind,
+  type AurotroneDatabaseQuarantine,
+} from "./aurotrone-quarantine-error.js";
+import { AUROTRONE_DATABASE_SCHEMA_DOCS_URL } from "./aurotrone-state-db-contract.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import { resolveQuarantineStorePath } from "./aurotrone-state-db.paths.js";
 
 export const AUROTRONE_QUARANTINE_SCHEMA_VERSION = 2;
 const AUROTRONE_QUARANTINE_BUSY_TIMEOUT_MS = 5_000;
@@ -35,7 +35,7 @@ const AUROTRONE_QUARANTINE_FILE_MODE = 0o600;
 const quarantineSchemaAdmission: SqliteDatabaseAdmissionKey<{
   version: number;
 }> = {
-  name: "o.quarantine.schema",
+  name: "aurotrone.quarantine.schema",
   lifetime: "process",
   schemaDependent: true,
   read(value) {
@@ -51,13 +51,13 @@ const quarantineSchemaAdmission: SqliteDatabaseAdmissionKey<{
   },
 };
 
-type QuarantineDecision = ODatabaseQuarantine & { verifiedGenerationJson: string | null };
+type QuarantineDecision = AurotroneDatabaseQuarantine & { verifiedGenerationJson: string | null };
 
 function quarantineDecisionAdmission(
   pathname: string,
 ): SqliteDatabaseAdmissionKey<QuarantineDecision | null> {
   return {
-    name: `o.quarantine.decision:${path.resolve(pathname)}`,
+    name: `aurotrone.quarantine.decision:${path.resolve(pathname)}`,
     lifetime: "process",
     read: (value) => (value === null || isQuarantineDecision(value) ? value : undefined),
   };
@@ -171,16 +171,16 @@ function withQuarantineWriter<T>(env: NodeJS.ProcessEnv, operation: (db: Databas
   }
 }
 
-export function ensureOQuarantineStore(env: NodeJS.ProcessEnv): void {
+export function ensureAurotroneQuarantineStore(env: NodeJS.ProcessEnv): void {
   if (!existsSync(resolveQuarantineStorePath(env))) {
     withQuarantineWriter(env, () => {});
   }
 }
 
-function readODatabaseQuarantine(
+function readAurotroneDatabaseQuarantine(
   pathname: string,
   options: { env?: NodeJS.ProcessEnv; fresh?: true; refreshIdentity?: true } = {},
-): ODatabaseQuarantine | undefined {
+): AurotroneDatabaseQuarantine | undefined {
   const storePath = resolveQuarantineStorePath(options.env ?? process.env);
   if (options.refreshIdentity) {
     prepareSqliteDatabaseAdmission(storePath);
@@ -216,7 +216,7 @@ function readPersistedQuarantineDecision(
   try {
     database.close();
   } catch (closeError) {
-    let quarantine: ODatabaseQuarantine | undefined;
+    let quarantine: AurotroneDatabaseQuarantine | undefined;
     let readError = "error" in outcome ? outcome.error : undefined;
     if ("value" in outcome && outcome.value) {
       try {
@@ -225,7 +225,7 @@ function readPersistedQuarantineDecision(
         readError = error;
       }
     }
-    throw new OQuarantineReadCleanupError(
+    throw new AurotroneQuarantineReadCleanupError(
       readError === undefined ? [closeError] : [readError, closeError],
       quarantine,
     );
@@ -280,7 +280,7 @@ function resolveQuarantineDecision(
   decision: QuarantineDecision,
   pathname: string,
   storePath: string,
-): ODatabaseQuarantine | undefined {
+): AurotroneDatabaseQuarantine | undefined {
   if (decision.verifiedGenerationJson !== null) {
     let verifiedGeneration: SqliteFileGeneration;
     try {
@@ -304,17 +304,17 @@ function resolveQuarantineDecision(
   };
 }
 
-export function readODatabaseQuarantineFailure(
-  kind: ODatabaseKind,
+export function readAurotroneDatabaseQuarantineFailure(
+  kind: AurotroneDatabaseKind,
   pathname: string,
   options: { env?: NodeJS.ProcessEnv; fresh?: true; refreshIdentity?: true } = {},
 ): Error | undefined {
-  let quarantine: ODatabaseQuarantine | undefined;
-  let cleanupFailure: OQuarantineReadCleanupError | undefined;
+  let quarantine: AurotroneDatabaseQuarantine | undefined;
+  let cleanupFailure: AurotroneQuarantineReadCleanupError | undefined;
   try {
-    quarantine = readODatabaseQuarantine(pathname, options);
+    quarantine = readAurotroneDatabaseQuarantine(pathname, options);
   } catch (error) {
-    if (!(error instanceof OQuarantineReadCleanupError)) {
+    if (!(error instanceof AurotroneQuarantineReadCleanupError)) {
       return undefined;
     }
     if (!error.quarantine) {
@@ -336,7 +336,7 @@ export function readODatabaseQuarantineFailure(
   return failure;
 }
 
-export function recordODatabaseQuarantine(
+export function recordAurotroneDatabaseQuarantine(
   pathname: string,
   reason: string,
   options: { env?: NodeJS.ProcessEnv; assertCurrent: () => void },
@@ -368,7 +368,7 @@ export function recordODatabaseQuarantine(
   );
 }
 
-export function hasODatabaseQuarantineClearWork(
+export function hasAurotroneDatabaseQuarantineClearWork(
   pathname: string,
   env: NodeJS.ProcessEnv,
 ): boolean {
@@ -405,7 +405,7 @@ export function hasODatabaseQuarantineClearWork(
     return true;
   }
 }
-export function clearODatabaseQuarantine(
+export function clearAurotroneDatabaseQuarantine(
   pathname: string,
   options: { env?: NodeJS.ProcessEnv } = {},
 ): boolean {

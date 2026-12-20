@@ -1,7 +1,7 @@
-import type { PluginRuntime } from "o/plugin-sdk/channel-core";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { createChannelInteractiveDispatcher } from "o/plugin-sdk/plugin-runtime";
-import type { ChannelInteractionBindingV1 } from "o/plugin-sdk/session-binding-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { createChannelInteractiveDispatcher } from "aurotrone/plugin-sdk/plugin-runtime";
+import type { ChannelInteractionBindingV1 } from "aurotrone/plugin-sdk/session-binding-runtime";
 import { beforeAll, beforeEach, onTestFinished, vi } from "vitest";
 import type { SlackInteractiveHandlerContext } from "../../interactive-dispatch.js";
 import type { SlackMessageHandler } from "../message-handler.js";
@@ -50,11 +50,11 @@ const dispatchPluginInteractiveHandlerMock = vi.hoisted(() =>
 );
 const resolvePluginConversationBindingApprovalMock = vi.hoisted(() =>
   vi.fn<
-    typeof import("o/plugin-sdk/conversation-runtime").resolvePluginConversationBindingApproval
+    typeof import("aurotrone/plugin-sdk/conversation-runtime").resolvePluginConversationBindingApproval
   >(),
 );
 const buildPluginBindingResolvedTextMock = vi.hoisted(() =>
-  vi.fn<typeof import("o/plugin-sdk/conversation-runtime").buildPluginBindingResolvedText>(
+  vi.fn<typeof import("aurotrone/plugin-sdk/conversation-runtime").buildPluginBindingResolvedText>(
     () => "Binding updated.",
   ),
 );
@@ -100,8 +100,8 @@ vi.mock("../../test-runtime.test-support.js", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/approval-gateway-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/approval-gateway-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/approval-gateway-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/approval-gateway-runtime")>()),
   resolveApprovalOverGateway: (arg: unknown) => resolveApprovalOverGatewayMock(arg),
 }));
 
@@ -110,9 +110,9 @@ vi.mock("../../actions.js", async (importOriginal) => ({
   readSlackMessages: readSlackMessagesMock,
 }));
 
-vi.mock("o/plugin-sdk/question-gateway-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/question-gateway-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/question-gateway-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/question-gateway-runtime")>();
   return {
     ...actual,
     questionGatewayRuntime: {
@@ -122,16 +122,16 @@ vi.mock("o/plugin-sdk/question-gateway-runtime", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/plugin-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/plugin-runtime")>();
+vi.mock("aurotrone/plugin-sdk/plugin-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/plugin-runtime")>();
   return {
     ...actual,
     createChannelInteractiveDispatcher: () => dispatchPluginInteractiveHandlerMock,
   };
 });
 
-vi.mock("o/plugin-sdk/conversation-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/conversation-runtime")>();
+vi.mock("aurotrone/plugin-sdk/conversation-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/conversation-runtime")>();
 
   return {
     ...actual,

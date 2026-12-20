@@ -6,13 +6,13 @@ import {
   type AuthorityState,
   type IrohEndpointKey,
   type MemberRecord,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { StoredAuro } from "./auro-store.js";
 import { listInviteViews } from "./invites-view.js";
-import type { OIdMemberProfiles } from "./member-profiles.js";
+import type { AurotroneIdMemberProfiles } from "./member-profiles.js";
 import { listNodeInviteViews } from "./node-invites.js";
 import type { OwnerDeviceView } from "./owner-devices-view.js";
-import type { OIdTunnelPrincipal } from "./tunnel-principal.js";
+import type { AurotroneIdTunnelPrincipal } from "./tunnel-principal.js";
 
 function memberKeys(state: AuthorityState): Set<IrohEndpointKey> {
   return new Set<IrohEndpointKey>([
@@ -77,8 +77,8 @@ export async function describeMemberDevices(member: MemberRecord) {
 
 export async function readMemberView(
   current: StoredAuro | undefined,
-  principal: OIdTunnelPrincipal | undefined,
-  readProfiles: OIdMemberProfiles["read"],
+  principal: AurotroneIdTunnelPrincipal | undefined,
+  readProfiles: AurotroneIdMemberProfiles["read"],
 ) {
   if (!current?.authority || principal?.kind !== "member") {
     return undefined;
@@ -105,7 +105,7 @@ export async function readMemberView(
 export async function readOwnerView(
   current: StoredAuro | undefined,
   peerKey: string,
-  readProfiles: OIdMemberProfiles["read"],
+  readProfiles: AurotroneIdMemberProfiles["read"],
 ) {
   const state = current?.authority;
   if (!state) {

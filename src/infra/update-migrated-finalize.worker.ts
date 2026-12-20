@@ -37,13 +37,13 @@ import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import { finalizeActiveDebugProxyCaptures } from "../proxy-capture/runtime-cleanup.js";
 import { defaultRuntime } from "../runtime.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { isStatePostgres } from "../state/o-state-db-engine.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { installDatabaseProcessRole } from "./database-engine/admission-scope.js";
-import { resolveOPackageRootSync } from "./o-root.js";
+import { resolveAurotronePackageRootSync } from "./aurotrone-root.js";
 import { closePostgresPool, preparePostgresPoolForUpdate } from "./postgres-sync/pool.js";
 import { resolveEnvironmentValue } from "./process-env.js";
 import { throwSqliteLifecycleErrors } from "./sqlite-lifecycle-errors.js";
@@ -126,7 +126,7 @@ async function finalizeMigratedUpdate(): Promise<void> {
     if (typeof finishUpdateRun !== "function") {
       throw new Error("Update recovery writer is unavailable.");
     }
-    const root = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+    const root = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
     const early = root ? inspectEarlyGitReleaseSchemaChange(root) : null;
     if (early) {
       const { startEarlyGitReleaseRecovery } =
@@ -245,7 +245,7 @@ async function finalizeMigratedUpdate(): Promise<void> {
           meta.handoffId &&
           meta.root &&
           meta.root === resolveUpdateInstallRoot(input.params.result.root ?? input.params.root) &&
-          path.basename(scratch).startsWith("o-update-migrated-") &&
+          path.basename(scratch).startsWith("aurotrone-update-migrated-") &&
           path.basename(input.resultPath) === "result.json" &&
           ["TMPDIR", "TMP", "TEMP"].every(
             (name) => resolveEnvironmentValue(process.env, name) === scratch,
@@ -308,7 +308,7 @@ async function finalizeMigratedUpdate(): Promise<void> {
 
 async function runDelegatedPostCore(input: DecodedUpdatePostCoreInput): Promise<void> {
   const resultPath = process.env[POST_CORE_UPDATE_RESULT_PATH_ENV]?.trim();
-  const executingRoot = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+  const executingRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
   if (
     !resultPath ||
     !input.executor ||
@@ -561,7 +561,7 @@ async function finalizeInput(
   registerRun(run);
   if (input.bufferedSteps.length > 0) {
     const env = cloneEnvWithPlatformSemantics(run.env ?? process.env);
-    const context = captureOStateWorkerContext({ env });
+    const context = captureAurotroneStateWorkerContext({ env });
     const requester = run.requesterAuthority;
     const assertCurrent = () => {
       executorFence.assertCurrent();
@@ -640,7 +640,7 @@ void (async () => {
   for (const finalize of [
     finalizeMigratedUpdate,
     finalizeActiveDebugProxyCaptures,
-    closeOStateDatabaseAsync,
+    closeAurotroneStateDatabaseAsync,
     closeDefaultRetainedNativeWorkerSource,
   ]) {
     try {
@@ -648,7 +648,7 @@ void (async () => {
     } catch (error) {
       errors.push(error);
       if (
-        finalize === closeOStateDatabaseAsync ||
+        finalize === closeAurotroneStateDatabaseAsync ||
         finalize === closeDefaultRetainedNativeWorkerSource
       ) {
         databaseOwnersClosed = false;

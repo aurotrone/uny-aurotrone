@@ -28,7 +28,7 @@ suite.define(() => {
         ],
       });
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, target.key));
-      const pane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+      const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
       const composer = pane.locator(".agent-chat__composer-combobox > textarea");
       await composer.fill("Preserve this unsent draft");
       for (const row of others) {
@@ -70,7 +70,7 @@ suite.define(() => {
       await page.keyboard.press(`${modifier}+Shift+A`);
       expect(await gateway.getRequests("sessions.patch")).toHaveLength(0);
       await page.keyboard.press(`${modifier}+Shift+O`);
-      const newComposer = page.locator("o-new-session-page .new-session-page__message");
+      const newComposer = page.locator("aurotrone-new-session-page .new-session-page__message");
       await newComposer.waitFor({ state: "visible" });
       await shortcuts.waitFor({ state: "detached" });
       await expectFocused(newComposer);

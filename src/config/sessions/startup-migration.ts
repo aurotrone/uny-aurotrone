@@ -10,7 +10,7 @@ import { formatDoctorStateRepairFailure } from "../../infra/state-repair-message
 import { readAgentDatabaseAdmissionRefusal } from "../../state/agent-database-admission.js";
 import { createAgentDatabaseDeletionClassifier } from "../../state/agent-deletion-discovery.js";
 import { readAgentDatabaseDeletionSnapshot } from "../../state/agent-deletion-journal.read.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import {
   isLegacySessionRecordOwnedByTarget,
   listLegacySessionTranscriptFiles,
@@ -30,7 +30,7 @@ import {
 } from "./targets.js";
 
 export function assertSessionStoreMigrationComplete(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   targets?: readonly { agentId?: string; storePath: string }[];
   registeredDatabases?: SessionStoreRegistryRead;
@@ -182,7 +182,7 @@ export function assertSessionStoreMigrationComplete(params: {
             `Legacy session store requires migration at ${legacyStore}`,
             "Repair the retained source using the migration report's named file and validation error, preserving the original history.",
           )
-        : `Legacy session store requires migration: ${legacyStore}. Run "${formatCliCommand("aurotrone doctor --fix", env)}" against the same state/config before starting O.`,
+        : `Legacy session store requires migration: ${legacyStore}. Run "${formatCliCommand("aurotrone doctor --fix", env)}" against the same state/config before starting Aurotrone.`,
     );
   }
 }

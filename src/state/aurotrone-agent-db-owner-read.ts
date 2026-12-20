@@ -12,28 +12,28 @@ import {
 } from "../infra/sqlite-schema-facts.js";
 import { openSqliteReadOnlyDatabase } from "../infra/sqlite-snapshot-source.js";
 import { normalizeAgentId } from "../routing/session-key.js";
-import { agentDatabaseBorrowers as cache } from "./o-agent-db-borrower.js";
+import { agentDatabaseBorrowers as cache } from "./aurotrone-agent-db-borrower.js";
 import {
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  type OAgentDatabaseOwnerInspection,
-} from "./o-agent-db-contract.js";
-import { agentEngineInput, openAgentEngineStore } from "./o-agent-db-engine.js";
-import { agentSchemaMetadataKey } from "./o-agent-db-metadata.js";
+  type AurotroneAgentDatabaseOwnerInspection,
+} from "./aurotrone-agent-db-contract.js";
+import { agentEngineInput, openAgentEngineStore } from "./aurotrone-agent-db-engine.js";
+import { agentSchemaMetadataKey } from "./aurotrone-agent-db-metadata.js";
 import {
   assertSupportedAgentSchemaVersion,
   readExistingAgentSchemaMeta,
-} from "./o-agent-db-schema-read.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./o-state-db-contract.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
+} from "./aurotrone-agent-db-schema-read.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./aurotrone-state-db-contract.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
 
 export async function inspectFreshAgentDatabaseOwner(
   pathname: string,
-): Promise<OAgentDatabaseOwnerInspection> {
+): Promise<AurotroneAgentDatabaseOwnerInspection> {
   if (!agentEngineInput()) {
-    return inspectOAgentDatabaseOwner(pathname, { revalidateSchema: true });
+    return inspectAurotroneAgentDatabaseOwner(pathname, { revalidateSchema: true });
   }
   const { createAgentSchemaInspectionWorker } =
-    await import("./o-agent-schema-inspection-worker.js");
+    await import("./aurotrone-agent-schema-inspection-worker.js");
   await using reader = createAgentSchemaInspectionWorker();
   try {
     const inspection = await reader.inspect({
@@ -61,10 +61,10 @@ export async function inspectFreshAgentDatabaseOwner(
   }
 }
 
-export function inspectOAgentDatabaseOwner(
+export function inspectAurotroneAgentDatabaseOwner(
   pathname: string,
   options?: { revalidateSchema: true },
-): OAgentDatabaseOwnerInspection {
+): AurotroneAgentDatabaseOwnerInspection {
   if (isMainThread && agentEngineInput()) {
     const metadata = getOrLoadSqliteDatabaseAdmissionForPath(
       pathname,
@@ -100,7 +100,7 @@ export function inspectOAgentDatabaseOwner(
       engine = openAgentEngineStore(db, undefined, pathname, true);
     } else if (options?.revalidateSchema) {
       invalidateSqliteSchemaFacts(db);
-      if (tableExists(db, "o_engine_anchor")) {
+      if (tableExists(db, "aurotrone_engine_anchor")) {
         return { status: "unreadable" };
       }
     }

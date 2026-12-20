@@ -11,30 +11,30 @@ import {
   readSqliteWriterAppVersion,
 } from "../infra/sqlite-user-version.js";
 import { configureSqliteReadOnlyPragmas } from "../infra/sqlite-wal.js";
-import { describeDeferredStateSchemaPublication } from "./o-database-preflight.messages.js";
+import { describeDeferredStateSchemaPublication } from "./aurotrone-database-preflight.messages.js";
 import type {
   DeferredStateSchemaPublication,
-  OStateSchemaPreflightResult,
-} from "./o-database-preflight.types.js";
+  AurotroneStateSchemaPreflightResult,
+} from "./aurotrone-database-preflight.types.js";
 import {
   AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
   AUROTRONE_STATE_SCHEMA_VERSION,
-} from "./o-state-db-contract.js";
-import { assertNoLegacyStateRuntimeRepair } from "./o-state-db-fast-path.js";
-import { readStateSchemaContentVersion } from "./o-state-db-schema-version.js";
+} from "./aurotrone-state-db-contract.js";
+import { assertNoLegacyStateRuntimeRepair } from "./aurotrone-state-db-fast-path.js";
+import { readStateSchemaContentVersion } from "./aurotrone-state-db-schema-version.js";
 import {
-  inspectOStateOwnershipFromDatabase,
-  type OExternalStateOwnership,
-} from "./o-state-ownership.js";
-import { inspectCurrentStateStartupSchema } from "./o-state-schema-inspection.js";
-import { readStateSchemaPublicationBlocker } from "./o-state-schema-publication.js";
+  inspectAurotroneStateOwnershipFromDatabase,
+  type AurotroneExternalStateOwnership,
+} from "./aurotrone-state-ownership.js";
+import { inspectCurrentStateStartupSchema } from "./aurotrone-state-schema-inspection.js";
+import { readStateSchemaPublicationBlocker } from "./aurotrone-state-schema-publication.js";
 
-export async function preflightOStateDatabasePath(
+export async function preflightAurotroneStateDatabasePath(
   databasePath: string,
-): Promise<OStateSchemaPreflightResult> {
+): Promise<AurotroneStateSchemaPreflightResult> {
   const resolvedPath = nodePath.resolve(databasePath);
   const base = {
-    schema: "o.state-schema-preflight.v1",
+    schema: "aurotrone.state-schema-preflight.v1",
     databasePath: resolvedPath,
     targetVersion: AUROTRONE_STATE_SCHEMA_VERSION,
   } as const;
@@ -42,11 +42,11 @@ export async function preflightOStateDatabasePath(
   let foundVersion: number | null = null;
   let contentVersion: number | undefined;
   let deferredPublication: DeferredStateSchemaPublication | undefined;
-  let ownership: OExternalStateOwnership | null = null;
+  let ownership: AurotroneExternalStateOwnership | null = null;
   const result = (
-    status: OStateSchemaPreflightResult["status"],
+    status: AurotroneStateSchemaPreflightResult["status"],
     details: { issues?: SqliteSchemaIssue[]; reason?: string; requiresWrite?: boolean } = {},
-  ): OStateSchemaPreflightResult => ({
+  ): AurotroneStateSchemaPreflightResult => ({
     ...base,
     foundVersion,
     ...(contentVersion !== undefined && contentVersion !== foundVersion ? { contentVersion } : {}),
@@ -84,7 +84,7 @@ export async function preflightOStateDatabasePath(
         : readStateSchemaContentVersion(database);
     if (contentVersion > AUROTRONE_STATE_SCHEMA_VERSION) {
       try {
-        ownership = inspectOStateOwnershipFromDatabase(database, resolvedPath);
+        ownership = inspectAurotroneStateOwnershipFromDatabase(database, resolvedPath);
       } catch {}
       return result("incompatible", {
         reason: createNewerSqliteSchemaVersionError(
@@ -96,7 +96,7 @@ export async function preflightOStateDatabasePath(
         ).message,
       });
     }
-    ownership = inspectOStateOwnershipFromDatabase(database, resolvedPath);
+    ownership = inspectAurotroneStateOwnershipFromDatabase(database, resolvedPath);
     if (readStateSchemaContentVersion(database) < AUROTRONE_STATE_SCHEMA_VERSION) {
       return result("migration-required", { requiresWrite: true });
     }

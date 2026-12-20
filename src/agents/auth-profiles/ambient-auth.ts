@@ -1,5 +1,5 @@
 import { findNormalizedProviderValue } from "@aurotrone/model-catalog-core/provider-id";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   type ProviderAuthAliasLookupParams,
   resolveProviderIdForAuth,
@@ -7,7 +7,7 @@ import {
 import type { AuthProfileCredential } from "./types.js";
 
 export function isAmbientCredentialAllowedByProviderAuthPin(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   authAliasLookupParams?: Omit<ProviderAuthAliasLookupParams, "config">;
   provider: string;
   type: AuthProfileCredential["type"];

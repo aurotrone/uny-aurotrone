@@ -1,16 +1,16 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./doctor-contract-api.js";
 
-function migratedProvider(cfg: OConfig): Record<string, unknown> {
+function migratedProvider(cfg: AurotroneConfig): Record<string, unknown> {
   const providers = cfg.models?.providers as Record<string, Record<string, unknown>> | undefined;
   return providers?.deepinfra ?? {};
 }
 
 const nativeUrl = "https://api.deepinfra.com/v1/inference";
 const baseUrl = "https://api.deepinfra.com/v1/openai";
-const deepinfraConfig = (provider: Record<string, unknown>): OConfig =>
-  ({ models: { providers: { deepinfra: provider } } }) as unknown as OConfig;
+const deepinfraConfig = (provider: Record<string, unknown>): AurotroneConfig =>
+  ({ models: { providers: { deepinfra: provider } } }) as unknown as AurotroneConfig;
 const migrate = (provider: Record<string, unknown>) =>
   normalizeCompatibilityConfig({ cfg: deepinfraConfig(provider) });
 const credentialUrl = (rest: string) => ["https://user", `password@${rest}`].join(":");

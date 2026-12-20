@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { GatewayClient } from "o/plugin-sdk/gateway-runtime";
+import type { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
 import { expect, it, vi } from "vitest";
 import { WebSocket } from "ws";
 import { z } from "zod";
@@ -63,7 +63,7 @@ for (const mode of modes) {
       { timeout: 420_000 },
       async ({ signal }) => {
         assert(image, "Set AUROTRONE_DOCKER_NODE_WORKER_IMAGE to an existing trusted image");
-        const root = await fs.mkdtemp(path.join(process.cwd(), ".o/tmp/setup-policy-"));
+        const root = await fs.mkdtemp(path.join(process.cwd(), ".aurotrone/tmp/setup-policy-"));
         const owner = createQaGatewayChild();
         const entered = createDeferredCore();
         const release = createDeferredCore();
@@ -95,7 +95,7 @@ for (const mode of modes) {
             await command([
               "node",
               "--check",
-              path.join(repository.source, ".o/setup-effect.mjs"),
+              path.join(repository.source, ".aurotrone/setup-effect.mjs"),
             ]);
             await command([
               "git",
@@ -144,7 +144,7 @@ for (const mode of modes) {
             });
             github = await githubFixture(root, repository.source);
             provider = await startPairedNodeWorkerLifecycleProvider([marker]);
-            transport = { owner: randomUUID(), name: "o-setup-gateway-" + randomUUID() };
+            transport = { owner: randomUUID(), name: "aurotrone-setup-gateway-" + randomUUID() };
             const wrapperConfig = path.join(root, "gateway-command.json");
             await fs.writeFile(
               wrapperConfig,
@@ -294,7 +294,7 @@ for (const mode of modes) {
                 minProtocol: PROTOCOL_VERSION,
                 maxProtocol: PROTOCOL_VERSION,
                 client: {
-                  id: "o-control-ui",
+                  id: "aurotrone-control-ui",
                   version: "1",
                   buildId,
                   platform: "test",
@@ -464,7 +464,7 @@ for (const mode of modes) {
               "--filter",
               "name=" + transport.name,
               "--filter",
-              "label=o.setup-gateway=" + transport.owner,
+              "label=aurotrone.setup-gateway=" + transport.owner,
               "--format",
               "{{.Names}}",
             ]);

@@ -1,9 +1,9 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ScheduledOccurrence } from "./scheduled-occurrence.js";
 import type { CronStoredJob } from "./types.js";
 
 export async function admitEventOccurrence(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   job: CronStoredJob;
   agentId: string;
   ingressBoundary?: string;

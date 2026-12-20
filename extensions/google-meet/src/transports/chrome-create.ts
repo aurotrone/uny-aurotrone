@@ -5,16 +5,16 @@ import {
   resolveMeetingBrowserNode,
   type MeetingBrowserCandidateTab,
   type MeetingBrowserRequestParams,
-} from "o/plugin-sdk/meeting-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { sleep } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/meeting-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { sleep } from "aurotrone/plugin-sdk/runtime-env";
 import {
   asRecord,
   asOptionalObjectRecord,
   readStringValue,
   filterStringEntries,
   asFiniteNumber,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { GoogleMeetBrowserManualActionError } from "../browser-manual-action-error.js";
 import type { GoogleMeetConfig } from "../config.js";
 import { GOOGLE_MEET_BROWSER_NODE_ADAPTER } from "./google-meet-platform-constants.js";

@@ -541,7 +541,7 @@ export function NewSessionComposer(props: {
             "agent-chat__input--dictating": options().dictationActive,
           },
         ]}
-        onAurotrone-composer-dismiss-invocations={(event) => {
+        onOpenauro-composer-dismiss-invocations={(event) => {
           if (textarea.slashMenu.state.pendingSkillPick) {
             textarea.slashMenu.dismiss(event.detail);
           }

@@ -1,19 +1,19 @@
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { projectAgentToolActivity } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { GetReplyOptions, ReplyPayload } from "o/plugin-sdk/reply-runtime";
+import { projectAgentToolActivity } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { GetReplyOptions, ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
 import {
   testing as sessionBindingTesting,
   registerSessionBindingAdapter,
-} from "o/plugin-sdk/session-binding-runtime";
+} from "aurotrone/plugin-sdk/session-binding-runtime";
 import {
   normalizeSessionDeliveryState,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { useSessionStoreTempDirs } from "o/plugin-sdk/sqlite-runtime-testing";
-import { peekSystemEventEntries } from "o/plugin-sdk/system-event-runtime";
-import { resetSystemEventsForTest } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { peekSystemEventEntries } from "aurotrone/plugin-sdk/system-event-runtime";
+import { resetSystemEventsForTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installMatrixMonitorTestRuntime } from "../../test-runtime.js";
 import type { MatrixStreamingConfig } from "../../types.js";
@@ -63,8 +63,8 @@ const mentionsMock = vi.hoisted(() =>
 );
 const hooksMock = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/plugin-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/plugin-runtime")>();
+vi.mock("aurotrone/plugin-sdk/plugin-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/plugin-runtime")>();
   return { ...actual, getGlobalHookRunner: hooksMock };
 });
 

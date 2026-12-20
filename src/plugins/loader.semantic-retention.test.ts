@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import type { PluginLoadOptions } from "./loader-types.js";
-import { loadOPlugins } from "./loader.js";
+import { loadAurotronePlugins } from "./loader.js";
 import {
   resetPluginLoaderTestStateForTest,
   useNoBundledPlugins,
@@ -58,7 +58,7 @@ it.each(["manifest", "config"] as const)(
       cache: false,
       throwOnLoadError: true,
     };
-    const initial = loadOPlugins(options);
+    const initial = loadAurotronePlugins(options);
     registries.push(initial);
     const manifestRegistry = getPluginRuntimeLoadContext(initial)?.manifestRegistry;
     assert(manifestRegistry);
@@ -92,7 +92,7 @@ it.each(["manifest", "config"] as const)(
       },
     };
     for (const loadModules of [false, true]) {
-      const next = loadOPlugins({ ...reordered, loadModules });
+      const next = loadAurotronePlugins({ ...reordered, loadModules });
       registries.push(next);
       expect(next.plugins[0]).toBe(initial.plugins[0]);
       const handler = next.gatewayHandlers["semantic-retention.probe"];
@@ -109,7 +109,7 @@ it.each(["manifest", "config"] as const)(
       });
       expect(respond).toHaveBeenCalledWith(true, "available", undefined, undefined);
     }
-    const changed = loadOPlugins({
+    const changed = loadAurotronePlugins({
       ...reordered,
       loadModules: false,
       ...(input === "manifest"
@@ -135,7 +135,7 @@ it.each(["manifest", "config"] as const)(
     });
     registries.push(changed);
     expect(changed.plugins[0]).not.toBe(initial.plugins[0]);
-    const forced = loadOPlugins({
+    const forced = loadAurotronePlugins({
       ...reordered,
       loadModules: false,
       replacePluginIds: [plugin.id],
@@ -162,7 +162,7 @@ it("retains an untracked plugin across Control UI rebuilds, not declaration chan
       fs.writeFileSync(path.join(plugin.dir, assetDir, "index.css"), ":root { color: blue; }\n");
     }
     fs.writeFileSync(
-      path.join(plugin.dir, "o.plugin.json"),
+      path.join(plugin.dir, "aurotrone.plugin.json"),
       JSON.stringify({
         id: plugin.id,
         configSchema,
@@ -176,7 +176,7 @@ it("retains an untracked plugin across Control UI rebuilds, not declaration chan
     const cache = createPluginCache();
     caches.push(cache);
     const registry = withPluginCache(cache, () =>
-      loadOPlugins({
+      loadAurotronePlugins({
         config: {
           plugins: {
             load: { paths: [plugin.file] },

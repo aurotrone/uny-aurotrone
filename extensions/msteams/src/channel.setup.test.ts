@@ -1,11 +1,11 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { msteamsSetupPlugin } from "./channel.setup.js";
 import { createMSTeamsTestConfig } from "./setup.test-support.js";
 
 describe("msteamsSetupPlugin", () => {
   it("deletes account-scoped default Teams identity config", () => {
-    const cfg: OConfig = createMSTeamsTestConfig({
+    const cfg: AurotroneConfig = createMSTeamsTestConfig({
       tenantId: "tenant-id",
       webhook: { path: "/api/messages" },
       accounts: {

@@ -27,7 +27,7 @@ const oneShotExitUrl = resolveRuntimeWorkerUrl(cliMessageExitEntrypoints.oneShot
 const sourceImportArgs = resolveRuntimeWorkerArgv(oneShotExitUrl).slice(0, -1);
 const successfulRun = async () => {};
 const ignoreError = () => {};
-const proxyChildTempDir = useAutoCleanupTempDirTracker(afterAll).make("o-proxy-child-tmp-");
+const proxyChildTempDir = useAutoCleanupTempDirTracker(afterAll).make("aurotrone-proxy-child-tmp-");
 
 function runCliChild(script: string, envOverrides: NodeJS.ProcessEnv = {}, maxBuffer?: number) {
   const env = { ...process.env, ...envOverrides };

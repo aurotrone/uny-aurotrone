@@ -61,7 +61,7 @@ function commentaryHarness() {
     agent("item", { kind: "preamble", itemId, progressText: text });
   };
   const save = (id: string, message: object, order = ++messageSeq) => {
-    const durable = { ...message, __o: { id, seq: order, runId: RUN_ID } };
+    const durable = { ...message, __aurotrone: { id, seq: order, runId: RUN_ID } };
     const payload = { runId: RUN_ID, messageId: id, messageSeq: order, message: durable };
     applySessionMessagePayload(host, payload, true, { kind: "live", activeRunId: RUN_ID });
     return durable;
@@ -71,7 +71,7 @@ function commentaryHarness() {
     const fallback = { source: "segment", itemId };
     const durable = save(`saved-${itemId}`, {
       ...assistant(text),
-      oStreamFallback: fallback,
+      aurotroneStreamFallback: fallback,
     });
     deliver();
     return durable;
@@ -102,12 +102,12 @@ it.each(["live", "history"] as const)("binds %s commentary to the next root call
     role: "user",
     content,
     timestamp: steer ? TOOL_STREAM_TEST_NOW + seq : seq,
-    __o: { id: `user-${seq}`, idempotencyKey, steerTargetRunId: steer, seq },
+    __aurotrone: { id: `user-${seq}`, idempotencyKey, steerTargetRunId: steer, seq },
   });
   const args = { code: "return await agents_wait({ids: ['child']});" };
   const call = { type: "toolCall", id: "collect", name: "exec", arguments: args };
   h.host.chatMessages = [
-    { role: "assistant", timestamp: 0, content: [call], __o: { runId: "old-run" } },
+    { role: "assistant", timestamp: 0, content: [call], __aurotrone: { runId: "old-run" } },
     user("Collect the results", 1, `${RUN_ID}:user`),
   ];
   const progressText = "Waiting for the collected results.";
@@ -263,7 +263,7 @@ it("keeps only keyed commentary and hidden cumulative prefixes through history a
     h.stream("answer-source", "Before steer.");
     const prefix = {
       ...assistant("Before steer."),
-      __o: { id: "saved-prefix", seq: 2, runId: RUN_ID },
+      __aurotrone: { id: "saved-prefix", seq: 2, runId: RUN_ID },
     };
     const history = {
       messages: [commentary, prefix],
@@ -279,7 +279,7 @@ it("keeps only keyed commentary and hidden cumulative prefixes through history a
     h.expectParts(["After steer.", undefined]);
     history.messages.push({
       ...assistant("After steer."),
-      __o: { id: "saved-followup", seq: 3, runId: RUN_ID },
+      __aurotrone: { id: "saved-followup", seq: 3, runId: RUN_ID },
     });
     await loadChatHistory(h.host);
     expect(h.host.chatStreamSegments).toMatchObject([

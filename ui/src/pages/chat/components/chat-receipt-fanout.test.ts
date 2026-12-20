@@ -47,10 +47,10 @@ describe("receipt fanout", () => {
       "agent:main:direct:retained-discard",
       [
         msg("user", "Pending submission", 1_000, {
-          __o: { id: "pending-send", kind: "pending-send", state: "failed" },
+          __aurotrone: { id: "pending-send", kind: "pending-send", state: "failed" },
         }),
         msg("user", "Inspect the workspace", 2_000, {
-          __o: { id: "tool-request", idempotencyKey: "tools:user" },
+          __aurotrone: { id: "tool-request", idempotencyKey: "tools:user" },
         }),
       ],
       {
@@ -81,12 +81,12 @@ describe("receipt fanout", () => {
             },
           ],
           3_000 + index * 2,
-          { __o: { id: `call-${index}`, runId: "tools" } },
+          { __aurotrone: { id: `call-${index}`, runId: "tools" } },
         ),
         msg("toolResult", `File ${index} contents`, 3_001 + index * 2, {
           toolCallId: `read-${index}`,
           toolName: "read",
-          __o: { id: `result-${index}`, runId: "tools" },
+          __aurotrone: { id: `result-${index}`, runId: "tools" },
         }),
       ];
       rerender();
@@ -103,7 +103,7 @@ describe("receipt fanout", () => {
       msg("toolResult", "Updated third result", 3_007, {
         toolCallId: "read-3",
         toolName: "read",
-        __o: { id: "result-3", runId: "tools" },
+        __aurotrone: { id: "result-3", runId: "tools" },
       }),
     ];
     rerender();
@@ -125,12 +125,12 @@ describe("receipt fanout", () => {
             { type: "toolCall", id, name: "read", arguments: { path: `src/${id}.ts` } },
           ],
           at,
-          { __o: { id: `${id}-call`, runId: "tools" } },
+          { __aurotrone: { id: `${id}-call`, runId: "tools" } },
         ),
         msg("toolResult", output, at + 1_000, {
           toolCallId: id,
           toolName: "read",
-          __o: { id: `${id}-result`, runId: "tools" },
+          __aurotrone: { id: `${id}-result`, runId: "tools" },
         }),
       ] as const;
     const [first, firstResult] = readPair("first", "First output", 1_000);
@@ -236,10 +236,10 @@ describe("receipt fanout", () => {
         id ? { read: () => ({ scope: `${scope}:${id}`, facts }), write } : undefined,
     });
     const first = msg("assistant", url, 1_000, {
-      __o: { id: "linked-answer", runId: "links" },
+      __aurotrone: { id: "linked-answer", runId: "links" },
     });
     const second = msg("assistant", "Still working.", 2_000, {
-      __o: { id: "later-answer", runId: "links" },
+      __aurotrone: { id: "later-answer", runId: "links" },
     });
     const props = threadProps(
       "current-display-owner",
@@ -335,9 +335,9 @@ describe("receipt fanout", () => {
       "unloaded-reply-receipt",
       "agent:main:direct:unloaded-reply",
       [
-        msg("user", "Current prompt", 1_500, { __o: { id: "current-prompt" } }),
+        msg("user", "Current prompt", 1_500, { __aurotrone: { id: "current-prompt" } }),
         msg("assistant", "Current answer", 2_000, {
-          __o: { id: "answer", replyToId: "older" },
+          __aurotrone: { id: "answer", replyToId: "older" },
         }),
       ],
       { replyMessageAccess: access },
@@ -354,7 +354,7 @@ describe("receipt fanout", () => {
         "Original message unavailable",
       ),
     );
-    lookup.message = msg("user", "Recovered original", 1_000, { __o: { id: "older" } });
+    lookup.message = msg("user", "Recovered original", 1_000, { __aurotrone: { id: "older" } });
     access.revision++;
     rerender();
     await waitForSolid(() =>

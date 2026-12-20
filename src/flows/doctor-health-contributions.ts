@@ -534,7 +534,7 @@ export async function runDoctorHealthContributions(ctx: DoctorHealthFlowContext)
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
   (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.doctorHealthContributionsTestApi")
+    Symbol.for("aurotrone.doctorHealthContributionsTestApi")
   ] = {
     resolveDoctorHealthContributions,
     runDoctorHealthContributionList,

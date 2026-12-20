@@ -11,7 +11,7 @@ import {
 import { makeProviderModel } from "./providers/provider-model.test-support.js";
 import { registerBuiltInApiProviders } from "./providers/register-builtins.js";
 
-vi.mock("o/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
   ...(await importOriginal()),
   buildGuardedModelFetch: () => globalThis.fetch,
 }));
@@ -49,7 +49,14 @@ const cases = [
     id: "gemini-3.8-flash",
     reasoning: "adaptive",
     maxOutputTokens: 64,
-    thinkingConfig: { includeThoughts: true },
+    thinkingConfig: { includeThoughts: true, thinkingLevel: "MEDIUM" },
+    interactions: { thinking_level: "medium", thinking_summaries: "auto" },
+  },
+  {
+    id: "gemini-2.5-flash",
+    reasoning: "adaptive",
+    maxOutputTokens: 64,
+    thinkingConfig: { includeThoughts: true, thinkingBudget: -1 },
     interactions: { thinking_summaries: "auto" },
   },
 ] as const;

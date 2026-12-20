@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type TestContext } fro
 import { SqliteWorkerError } from "../infra/sqlite-worker-contract.js";
 import { reserveSqliteWorkerInputPreparation } from "../infra/sqlite-worker-store.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
 import { ExecApprovalManager } from "./exec-approval-manager.js";
 import {
   createTestApprovalManager,
@@ -28,7 +28,7 @@ describe("ExecApprovalManager timeout expiry publication", () => {
     await scheduled.scheduler.stop();
     vi.restoreAllMocks();
     for (const dir of tempDirs.splice(0)) {
-      await closeOStateDatabaseByPathAsync(path.join(dir, "s.sqlite"));
+      await closeAurotroneStateDatabaseByPathAsync(path.join(dir, "s.sqlite"));
       fs.rmSync(dir, { recursive: true, force: true });
     }
   });
@@ -63,7 +63,7 @@ describe("ExecApprovalManager timeout expiry publication", () => {
     "lets the deadline win when %s waits for transaction admission",
     async (operation) => {
       const clock = vi.spyOn(Date, "now").mockReturnValue(1_000);
-      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "o-approval-queued-expiry-"));
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-approval-queued-expiry-"));
       tempDirs.push(dir);
       const manager = new ExecApprovalManager({
         scheduler: scheduled.scheduler,
@@ -264,7 +264,7 @@ describe("ExecApprovalManager timeout expiry publication", () => {
         await invoke(deadlines()[1]);
       } else {
         const original = await stat(databaseOptions.path);
-        await closeOStateDatabaseByPathAsync(databaseOptions.path);
+        await closeAurotroneStateDatabaseByPathAsync(databaseOptions.path);
         const replacement = `${databaseOptions.path}.expiry-replacement`;
         await copyFile(databaseOptions.path, replacement);
         await rename(replacement, databaseOptions.path);
@@ -314,7 +314,7 @@ describe("ExecApprovalManager timeout expiry publication", () => {
       expect(deadlines()).toHaveLength(2);
       if (replaced) {
         const original = await stat(databaseOptions.path);
-        await closeOStateDatabaseByPathAsync(databaseOptions.path);
+        await closeAurotroneStateDatabaseByPathAsync(databaseOptions.path);
         const replacement = `${databaseOptions.path}.pending-replacement`;
         await copyFile(databaseOptions.path, replacement);
         await rename(replacement, databaseOptions.path);
@@ -473,7 +473,7 @@ describe("ExecApprovalManager timeout expiry publication", () => {
         expect(fixture.handoff).toHaveBeenCalledTimes(1);
       } finally {
         databaseOptions.path = originalPath;
-        await closeOStateDatabaseByPathAsync(redirected.path);
+        await closeAurotroneStateDatabaseByPathAsync(redirected.path);
       }
     },
   );

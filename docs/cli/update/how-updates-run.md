@@ -21,7 +21,7 @@ Recovery after a failure is in [Repair and recovery](/cli/update/repair-and-reco
 | `stable`          | npm `latest`.                                                                                                                                                                                                                                                 |
 | `extended-stable` | Resolves the npm `extended-stable` selector, verifies the exact package, and installs that version. No fallback to another selector. Rejected for Git checkouts.                                                                                              |
 | `beta`            | npm dist-tag `beta`, or `latest` when beta is missing or older than stable.                                                                                                                                                                                   |
-| `dev`             | Creates or reuses a Git checkout and builds its first release. Default `~/o`, or `$AUROTRONE_HOME/o` when `AUROTRONE_HOME` is set. Override with `AUROTRONE_GIT_DIR`. The checkout stays the source; the CLI and service run the release launcher. |
+| `dev`             | Creates or reuses a Git checkout and builds its first release. Default `~/aurotrone`, or `$AUROTRONE_HOME/aurotrone` when `AUROTRONE_HOME` is set. Override with `AUROTRONE_GIT_DIR`. The checkout stays the source; the CLI and service run the release launcher. |
 
 Fresh clones are validated before use. If the destination is replaced during
 validation, the update stops without touching it. Choose an empty
@@ -236,13 +236,13 @@ failed.
     Selects the channel's tag or branch and fetches only the tracking remote. A failed fetch reports `fetch-failed`. Transient fetch errors retry after 1, 5, and 15 seconds. A verified release that already matches the target reports `already-current`.
   </Step>
   <Step id="build-a-candidate" title="Build the update">
-    Builds a detached release worktree at `<state>/git-install/releases/<id>/o` while the old Gateway serves. Dev replays local commits and can walk back up to 10 commits to find a buildable one. pnpm checkouts bootstrap `pnpm` through `corepack` when needed. Under Bun, the updater picks a compatible Node for pnpm and build scripts, checking later `PATH` entries and system installations when the first is incompatible; the Gateway stays on Bun. Out of disk space stops with `preflight-insufficient-space`. Set `AUROTRONE_RUN_NODE_SKIP_DTS_BUILD=0` to build type declarations, or `AUROTRONE_UPDATE_PREFLIGHT_LINT=1` to run lint.
+    Builds a detached release worktree at `<state>/git-install/releases/<id>/aurotrone` while the old Gateway serves. Dev replays local commits and can walk back up to 10 commits to find a buildable one. pnpm checkouts bootstrap `pnpm` through `corepack` when needed. Under Bun, the updater picks a compatible Node for pnpm and build scripts, checking later `PATH` entries and system installations when the first is incompatible; the Gateway stays on Bun. Out of disk space stops with `preflight-insufficient-space`. Set `AUROTRONE_RUN_NODE_SKIP_DTS_BUILD=0` to build type declarations, or `AUROTRONE_UPDATE_PREFLIGHT_LINT=1` to run lint.
   </Step>
   <Step id="validate-the-candidate" title="Check the update">
     Runs the checks described in [Validation and activation](#validation-and-activation). A failure leaves the old Gateway serving.
   </Step>
   <Step title="Activate and verify">
-    Checks that the service Node can run the release, then points `<state>/git-install/o` at it (a symlink, or a junction on Windows). The service and `aurotrone` on PATH start through `<state>/git-install/o-launcher.mjs`. The next Gateway start loads the release and migrates state. With `--no-restart`, the release stays pending, however long that takes; `aurotrone update repair` leaves it pending and points to `aurotrone gateway start`.
+    Checks that the service Node can run the release, then points `<state>/git-install/aurotrone` at it (a symlink, or a junction on Windows). The service and `aurotrone` on PATH start through `<state>/git-install/aurotrone-launcher.mjs`. The next Gateway start loads the release and migrates state. With `--no-restart`, the release stays pending, however long that takes; `aurotrone update repair` leaves it pending and points to `aurotrone gateway start`.
   </Step>
   <Step title="Sync plugins">
     Syncs plugins to the channel: bundled for dev, npm or AuroHub for stable and beta. A normal update runs it from the new release after the restarted Gateway is ready and reloads changed plugins without a restart when possible. A schema-compatible downgrade runs it before the restart. When `already-current`, it restarts if plugins changed, unless `--no-restart` is set. Changed plugins run a fresh Doctor.
@@ -275,7 +275,7 @@ note names the releases involved.
   Other pins, ranges, and explicit tags keep their selector.
 - Beta channel npm and AuroHub plugins take the newer of `beta` and `latest`.
 - Extended-stable installs official plugins at the exact core version.
-- A plugin whose `o.compat.pluginApi` or `o.install.minHostVersion`
+- A plugin whose `aurotrone.compat.pluginApi` or `aurotrone.install.minHostVersion`
   excludes the target records a notice; the core update continues.
 - An unreachable registry keeps the installed plugin and records
   `plugin-target-unavailable`. Retry with `aurotrone plugins update <id>`.
@@ -294,7 +294,7 @@ run `aurotrone plugins doctor` and `aurotrone doctor --fix`.
 
 ## Package-manager installs
 
-npm global installs stage the package in a `.o.update-stage-*` directory
+npm global installs stage the package in a `.aurotrone.update-stage-*` directory
 inside the global `node_modules`, let its `preinstall` check Node, and verify the
 packaged `dist` before swapping it in. If an interrupted update leaves a stage,
 remove that exact directory only after no updater is running. An npm download
@@ -324,7 +324,7 @@ step reads `published by an atomic exchange (<tool>)`. Elsewhere, or when the
 exchange is unavailable, it uses two moves; between them `aurotrone` cannot start.
 
 If an updater dies between two moves, the old package is under
-`.o.package-backup-<pid>-<time>`. Check its `package.json` `version`,
+`.aurotrone.package-backup-<pid>-<time>`. Check its `package.json` `version`,
 rename it back, and update again. The next `aurotrone update` or
 `aurotrone update repair` settles an interrupted journaled publication and records
 `package-publication-recovery`, `interrupted-update-recovery`, or
@@ -336,16 +336,16 @@ A retained backup link the filesystem refuses to remove records
 `package-backup-retention`. Remove the link only: `rm <link>` without a trailing
 slash, or `rmdir <link>` on Windows.
 
-### Release directories on O-owned prefixes
+### Release directories on Aurotrone-owned prefixes
 
 On macOS and Linux, the `install-cli.sh` prefix (`<prefix>/tools/node-v<version>`)
 and the service copy at `<state dir>/npm` keep each release in
-`releases/<release>`. The package path `lib/node_modules/o` is a link to
+`releases/<release>`. The package path `lib/node_modules/aurotrone` is a link to
 the selected release, so updates and rollback are one rename. `aurotrone update status`
 lists active and retained releases. If the layout cannot be used, the update
 falls back to the swap above with a warning. If a dead updater left
-`lib/node_modules/.o.release-link-*`, rename it onto
-`lib/node_modules/o`. If the service starts a path inside a release, run
+`lib/node_modules/.aurotrone.release-link-*`, rename it onto
+`lib/node_modules/aurotrone`. If the service starts a path inside a release, run
 `aurotrone gateway install --force`.
 
 ### Local packaged overrides

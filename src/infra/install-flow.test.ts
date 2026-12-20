@@ -9,7 +9,7 @@ import { resolveExistingInstallPath, withExtractedArchiveRoot } from "./install-
 
 describe("resolveExistingInstallPath", () => {
   it("returns a path-not-found error for missing paths", async () => {
-    await withTestDir({ prefix: "o-install-flow-" }, async (fixtureRoot) => {
+    await withTestDir({ prefix: "aurotrone-install-flow-" }, async (fixtureRoot) => {
       const missing = path.join(fixtureRoot, "missing.tgz");
 
       const result = await resolveExistingInstallPath(missing);
@@ -30,7 +30,7 @@ describe("withExtractedArchiveRoot", () => {
   ])(
     "honors work deadline $workTimeoutMs while settling slow extraction",
     async ({ workTimeoutMs, timeoutMs, succeeds }, { signal }) => {
-      await withTestDir({ prefix: "o-install-flow-" }, async (fixtureRoot) => {
+      await withTestDir({ prefix: "aurotrone-install-flow-" }, async (fixtureRoot) => {
         const archivePath = path.join(fixtureRoot, "slow.zip");
         const zip = new JSZip();
         zip.file("package/data.txt", "complete");
@@ -63,7 +63,7 @@ describe("withExtractedArchiveRoot", () => {
         let settled = false;
         const extracting = withExtractedArchiveRoot({
           archivePath,
-          tempDirPrefix: "o-install-flow-",
+          tempDirPrefix: "aurotrone-install-flow-",
           timeoutMs,
           workTimeoutMs,
           onExtracted,
@@ -101,7 +101,7 @@ describe("withExtractedArchiveRoot", () => {
   );
 
   it("applies optional extraction limits before the callback and leaves installer defaults unchanged", async () => {
-    await withTestDir({ prefix: "o-install-flow-" }, async (fixtureRoot) => {
+    await withTestDir({ prefix: "aurotrone-install-flow-" }, async (fixtureRoot) => {
       const archivePath = path.join(fixtureRoot, "plugin.zip");
       const zip = new JSZip();
       const bytes = Buffer.alloc(32, 97);
@@ -113,7 +113,7 @@ describe("withExtractedArchiveRoot", () => {
       }));
       const params = {
         archivePath,
-        tempDirPrefix: "o-install-flow-",
+        tempDirPrefix: "aurotrone-install-flow-",
         timeoutMs: 1000,
         onExtracted,
       };
@@ -131,7 +131,7 @@ describe("withExtractedArchiveRoot", () => {
   });
 
   it("extracts archive and passes root directory to callback", async () => {
-    await withTestDir({ prefix: "o-install-flow-" }, async (fixtureRoot) => {
+    await withTestDir({ prefix: "aurotrone-install-flow-" }, async (fixtureRoot) => {
       const archivePath = path.join(fixtureRoot, "plugin.zip");
       const zip = new JSZip();
       zip.file("package.json", '{"name":"example-plugin"}');
@@ -140,7 +140,7 @@ describe("withExtractedArchiveRoot", () => {
       let workspace = "";
       const onExtracted = vi.fn(async (rootDir: string) => {
         workspace = path.dirname(rootDir);
-        expect(path.basename(workspace)).toMatch(/^o-plugin-/);
+        expect(path.basename(workspace)).toMatch(/^aurotrone-plugin-/);
         return {
           ok: true as const,
           manifest: await fs.readFile(path.join(rootDir, "package.json"), "utf8"),
@@ -163,7 +163,7 @@ describe("withExtractedArchiveRoot", () => {
         await expect(
           withExtractedArchiveRoot({
             archivePath,
-            tempDirPrefix: "o-plugin-",
+            tempDirPrefix: "aurotrone-plugin-",
             timeoutMs: 1000,
             rootMarkers: ["package.json"],
             onExtracted,
@@ -179,14 +179,14 @@ describe("withExtractedArchiveRoot", () => {
   });
 
   it("returns extract failure when extraction throws", async () => {
-    await withTestDir({ prefix: "o-install-flow-" }, async (fixtureRoot) => {
+    await withTestDir({ prefix: "aurotrone-install-flow-" }, async (fixtureRoot) => {
       const archivePath = path.join(fixtureRoot, "plugin.txt");
       await fs.writeFile(archivePath, "not an archive");
       const onExtracted = vi.fn(async () => ({ ok: true as const }));
       await expect(
         withExtractedArchiveRoot({
           archivePath,
-          tempDirPrefix: "o-plugin-",
+          tempDirPrefix: "aurotrone-plugin-",
           timeoutMs: 1000,
           onExtracted,
         }),
@@ -199,7 +199,7 @@ describe("withExtractedArchiveRoot", () => {
   });
 
   it("verifies the full extracted tree before selecting a package root or running install work", async () => {
-    await withTestDir({ prefix: "o-install-flow-" }, async (fixtureRoot) => {
+    await withTestDir({ prefix: "aurotrone-install-flow-" }, async (fixtureRoot) => {
       const archivePath = path.join(fixtureRoot, "plugin.zip");
       const zip = new JSZip();
       zip.file("package/package.json", '{"name":"example-plugin"}');
@@ -210,7 +210,7 @@ describe("withExtractedArchiveRoot", () => {
       let extractionRoot = "";
       const result = await withExtractedArchiveRoot({
         archivePath,
-        tempDirPrefix: "o-install-flow-",
+        tempDirPrefix: "aurotrone-install-flow-",
         timeoutMs: 1000,
         rootMarkers: ["package.json"],
         verification: {
@@ -233,7 +233,7 @@ describe("withExtractedArchiveRoot", () => {
   });
 
   it("returns root-resolution failure when archive layout is invalid", async () => {
-    await withTestDir({ prefix: "o-install-flow-" }, async (fixtureRoot) => {
+    await withTestDir({ prefix: "aurotrone-install-flow-" }, async (fixtureRoot) => {
       const archivePath = path.join(fixtureRoot, "plugin.zip");
       const zip = new JSZip();
       zip.file("note.txt", "no package directory or marker");
@@ -242,7 +242,7 @@ describe("withExtractedArchiveRoot", () => {
       await expect(
         withExtractedArchiveRoot({
           archivePath,
-          tempDirPrefix: "o-plugin-",
+          tempDirPrefix: "aurotrone-plugin-",
           timeoutMs: 1000,
           onExtracted,
         }),

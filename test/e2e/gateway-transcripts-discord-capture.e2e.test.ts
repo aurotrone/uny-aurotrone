@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import { afterEach, expect, inject, it, vi } from "vitest";
 import type { TranscriptsGetResult } from "../../packages/gateway-protocol/src/schema/transcripts.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { buildMockOpenAiResponsesProvider } from "../../src/gateway/test-openai-responses-model.js";
 import { createTestPluginServiceScheduler } from "../../src/plugin-sdk/plugin-test-api.js";
 import { resolveRelativeBundledPluginPublicModuleId } from "../../src/test-utils/bundled-plugin-public-surface.js";
@@ -96,9 +96,9 @@ it("fences late Discord STT through the model-selected plugin instance", async (
   ];
   const env = captureEnv(["NODE_ENV", ...enabledFlags, ...clearedFlags, "AUROTRONE_GATEWAY_PORT"]);
   const isolated = await withIsolatedTestHome({ mode: "hermetic" });
-  const stateDir = path.join(isolated.tempHome, ".o");
+  const stateDir = path.join(isolated.tempHome, ".aurotrone");
   const workspace = path.join(isolated.tempHome, "workspace");
-  const configPath = path.join(stateDir, "o.json");
+  const configPath = path.join(stateDir, "aurotrone.json");
   let gateway:
     | Awaited<
         ReturnType<typeof import("../../src/gateway/test-helpers.e2e.js").startGatewayWithClient>
@@ -206,7 +206,7 @@ it("fences late Discord STT through the model-selected plugin instance", async (
     ]);
     const ipcPath =
       process.platform === "win32"
-        ? `\\\\.\\pipe\\o-capture-${randomUUID()}`
+        ? `\\\\.\\pipe\\aurotrone-capture-${randomUUID()}`
         : path.join(isolated.tempHome, "capture.sock");
     await new Promise<void>((resolve, reject) => {
       ipcServer.once("error", reject);
@@ -252,11 +252,11 @@ it("fences late Discord STT through the model-selected plugin instance", async (
     });
     const testApiPath = fileURLToPath(new URL(testApiId, import.meta.url));
     const discordPluginDir = path.dirname(testApiPath);
-    const [{ createPluginModuleLoader }, { resolveODevSourceRoot }] = await Promise.all([
+    const [{ createPluginModuleLoader }, { resolveAurotroneDevSourceRoot }] = await Promise.all([
       import("../../src/plugins/loader-module-runtime.js"),
       import("../../src/plugins/dev-source-root.js"),
     ]);
-    const devSourceRoot = resolveODevSourceRoot();
+    const devSourceRoot = resolveAurotroneDevSourceRoot();
     const loadDiscordModule = createPluginModuleLoader({
       devSourceRoot,
       loaderFilename: path.join(discordPluginDir, "index.ts"),
@@ -292,8 +292,8 @@ it("fences late Discord STT through the model-selected plugin instance", async (
       await import("../../src/config/sessions/store-writer-state.js");
     const { drainSessionStoreWriterQueuesForTest } =
       await import("../../src/config/sessions/store-writer-state.test-support.js");
-    const { closeOStateDatabaseByPathAsync } =
-      await import("../../src/state/o-state-db-cache.js");
+    const { closeAurotroneStateDatabaseByPathAsync } =
+      await import("../../src/state/aurotrone-state-db-cache.js");
     const { activeSessions } = await import("../../src/transcripts/capture-startup.js");
     const ownedCaptures = () =>
       [...activeSessions.values()].filter(
@@ -312,8 +312,8 @@ it("fences late Discord STT through the model-selected plugin instance", async (
         async () => {
           clearSessionStoreCacheForTest();
           await preparedTest.resetPreparedModelRuntimeSnapshotsForTest();
-          await closeOStateDatabaseByPathAsync(
-            path.join(stateDir, "state", "o.sqlite"),
+          await closeAurotroneStateDatabaseByPathAsync(
+            path.join(stateDir, "state", "aurotrone.sqlite"),
           );
           resetConfigOverrides();
           configState.clearRuntimeConfigSnapshot();
@@ -322,7 +322,7 @@ it("fences late Discord STT through the model-selected plugin instance", async (
       );
     resetConfigOverrides();
     const token = "synthetic-gateway-capture-token";
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       skills: { load: { watch: false } },
       agents: {
         ownership: "explicit",

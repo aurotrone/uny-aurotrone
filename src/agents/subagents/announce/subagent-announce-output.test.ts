@@ -195,7 +195,7 @@ describe("readSubagentOutput", () => {
           {
             role: "assistant",
             timestamp: 99,
-            __o: { recordTimestampMs: 100 },
+            __aurotrone: { recordTimestampMs: 100 },
             get content() {
               return readContent();
             },
@@ -211,7 +211,7 @@ describe("readSubagentOutput", () => {
           {
             ...textAssistant("different turn"),
             timestamp: 150,
-            __o: { recordTimestampMs: 99 },
+            __aurotrone: { recordTimestampMs: 99 },
           },
           textAssistant("undated"),
         ],
@@ -277,7 +277,7 @@ describe("readSubagentOutput", () => {
         {
           role: "system",
           content: [{ type: "text", text: "Compaction" }],
-          __o: { kind: "compaction" },
+          __aurotrone: { kind: "compaction" },
         },
         { ...textAssistant("Created /tmp/final-deck.pptx"), stopReason: "stop" },
       ],
@@ -331,7 +331,7 @@ describe("readSubagentOutput", () => {
       agentId: "main",
       sessionId: "child-session",
       sessionKey: "agent:main:subagent:child",
-      storePath: "/tmp/o/agents/main/sessions/sessions.json",
+      storePath: "/tmp/aurotrone/agents/main/sessions/sessions.json",
     };
     await expect(
       readSubagentOutput(sessionTarget.sessionKey, undefined, { sessionTarget }),

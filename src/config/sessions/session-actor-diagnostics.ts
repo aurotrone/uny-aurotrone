@@ -6,8 +6,8 @@ type SessionActorObservation = {
   settled(outcome: SessionActorSettlement | "stale-version" | "read" | "rejected"): void;
 };
 
-const commands = channel("o.session.actor.command");
-const sequence = resolveGlobalSingleton(Symbol.for("o.sessionActorCommandSequence"), () => ({
+const commands = channel("aurotrone.session.actor.command");
+const sequence = resolveGlobalSingleton(Symbol.for("aurotrone.sessionActorCommandSequence"), () => ({
   value: 0,
 }));
 const unobserved: SessionActorObservation = { settled() {} };

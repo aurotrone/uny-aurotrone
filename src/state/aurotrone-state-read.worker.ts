@@ -18,42 +18,42 @@ import { serveOwnedWorkerTasks } from "../infra/worker-task-server.js";
 import { ownedWorkerBytes } from "../infra/worker-transfer-bytes.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { pluginMetadataReadOperations } from "../plugins/plugin-metadata-state.read.worker.js";
-import { AurotroneStateDatabaseCache } from "./o-state-db-cache.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./o-state-db-contract.js";
-import { openDoctorStateSchemaReadAdmission } from "./o-state-db-doctor-schema.js";
+import { openAuroStateDatabaseCache } from "./aurotrone-state-db-cache.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./aurotrone-state-db-contract.js";
+import { openDoctorStateSchemaReadAdmission } from "./aurotrone-state-db-doctor-schema.js";
 import {
-  closeIdleOStateReadConnections,
-  closeRetainedOStateReadConnections,
-  openOStateReadConnection,
-  readOStateReadOnlyLocation,
-  withOStateReadOnlyLocation,
-} from "./o-state-db-read-connection.js";
-import { resolveQuarantineStorePath } from "./o-state-db.paths.js";
-import { postgresStateReadSnapshot } from "./o-state-postgres-snapshot-context.js";
-import { stateReadRegistry } from "./o-state-read-operation-registry.js";
-import { prepareStateStream } from "./o-state-read-stream.js";
+  closeIdleAurotroneStateReadConnections,
+  closeRetainedAurotroneStateReadConnections,
+  openAurotroneStateReadConnection,
+  readAurotroneStateReadOnlyLocation,
+  withAurotroneStateReadOnlyLocation,
+} from "./aurotrone-state-db-read-connection.js";
+import { resolveQuarantineStorePath } from "./aurotrone-state-db.paths.js";
+import { postgresStateReadSnapshot } from "./aurotrone-state-postgres-snapshot-context.js";
+import { stateReadRegistry } from "./aurotrone-state-read-operation-registry.js";
+import { prepareStateStream } from "./aurotrone-state-read-stream.js";
 import type {
-  OStateReadReply,
-  OStateReadRequest,
-  OStateReadResult,
-} from "./o-state-read.types.js";
-import { encodeOStateWorkerError } from "./o-state-worker-error.js";
+  AurotroneStateReadReply,
+  AurotroneStateReadRequest,
+  AurotroneStateReadResult,
+} from "./aurotrone-state-read.types.js";
+import { encodeAurotroneStateWorkerError } from "./aurotrone-state-worker-error.js";
 
 declare const WORKER_DEPLOY_BUILD: boolean;
 const packagedReader = typeof WORKER_DEPLOY_BUILD === "boolean" && !WORKER_DEPLOY_BUILD;
 
 const log = createSubsystemLogger("sqlite/transaction");
 
-const read: WorkerTaskHandler<OStateReadReply> = async function read(
+const read: WorkerTaskHandler<AurotroneStateReadReply> = async function read(
   message,
   channel,
   control,
   snapshotChecked = false,
-): Promise<OStateReadReply> {
+): Promise<AurotroneStateReadReply> {
   // SAFETY: Only the typed state-read pool sends requests on this private worker port.
-  const input = message as OStateReadRequest;
+  const input = message as AurotroneStateReadRequest;
   let sourceAdmitted: true | undefined;
-  let nativeCleanupFailure: OStateReadReply["nativeCleanupFailure"];
+  let nativeCleanupFailure: AurotroneStateReadReply["nativeCleanupFailure"];
   try {
     if (
       !snapshotChecked &&
@@ -73,7 +73,7 @@ const read: WorkerTaskHandler<OStateReadReply> = async function read(
         : undefined;
     const registryReader =
       input.command.type === "agentDatabaseRegistry.read"
-        ? await import("./o-agent-db-registry.read.js")
+        ? await import("./aurotrone-agent-db-registry.read.js")
         : undefined;
     const deletionSnapshotReader =
       input.command.type === "agentDatabaseDeletion.snapshot"
@@ -117,7 +117,7 @@ const read: WorkerTaskHandler<OStateReadReply> = async function read(
     const handlers =
       dedicatedRead || stateReadRegistry.has(input.command)
         ? undefined
-        : await import("./o-state-read-handlers.js");
+        : await import("./aurotrone-state-read-handlers.js");
     const metadataRead =
       input.command.type === "acpSessions.metadata"
         ? (
@@ -127,20 +127,20 @@ const read: WorkerTaskHandler<OStateReadReply> = async function read(
     const preparedRead =
       statusRead?.readUpdateRunStatusSnapshot ??
       (handlers
-        ? await handlers.prepareOStateRead(input, input.command, metadataRead)
+        ? await handlers.prepareAurotroneStateRead(input, input.command, metadataRead)
         : undefined);
-    const executeRead = async (): Promise<OStateReadReply> => {
+    const executeRead = async (): Promise<AurotroneStateReadReply> => {
       const quarantineStorePath = resolveQuarantineStorePath(input.context.environment);
       if (input.checkFreshAdmission) {
         withStateDatabaseColdAdmission(
           { databasePath: input.databasePath, busyTimeoutMs: AUROTRONE_SQLITE_BUSY_TIMEOUT_MS },
           () =>
-            AurotroneStateDatabaseCache.assertOStateDatabaseFreshOpenAllowedAtPath(
+            openAuroStateDatabaseCache.assertAurotroneStateDatabaseFreshOpenAllowedAtPath(
               input.databasePath,
               input.context.environment,
               (error) => {
                 nativeCleanupFailure = {
-                  error: encodeOStateWorkerError(error, { includeOrdinary: true }),
+                  error: encodeAurotroneStateWorkerError(error, { includeOrdinary: true }),
                 };
               },
               true,
@@ -153,7 +153,7 @@ const read: WorkerTaskHandler<OStateReadReply> = async function read(
           if (!channel) {
             throw new Error("PostgreSQL discovery snapshot requires its retained receiver");
           }
-          const connection = openOStateReadConnection(
+          const connection = openAurotroneStateReadConnection(
             input.databasePath,
             input.location,
             input.expectedIdentity,
@@ -199,7 +199,7 @@ const read: WorkerTaskHandler<OStateReadReply> = async function read(
         if (!manifestReader) {
           throw new Error("Local workspace manifest reader is unavailable");
         }
-        const snapshot = withOStateReadOnlyLocation(
+        const snapshot = withAurotroneStateReadOnlyLocation(
           ({ db }) => {
             sourceAdmitted = true;
             return manifestReader.readLocalWorkspaceManifestRows(db, command.input);
@@ -216,7 +216,7 @@ const read: WorkerTaskHandler<OStateReadReply> = async function read(
         };
       }
       if (command.type === "plugins.metadata.read") {
-        const result = withOStateReadOnlyLocation(
+        const result = withAurotroneStateReadOnlyLocation(
           ({ db }) => {
             sourceAdmitted = true;
             return pluginMetadataReadOperations[command.type](command.input, db);
@@ -241,7 +241,7 @@ const read: WorkerTaskHandler<OStateReadReply> = async function read(
         return { ok: true, type: command.type, sourceAdmitted: true, lease };
       }
       if (stateReadRegistry.has(command)) {
-        const result = withOStateReadOnlyLocation(
+        const result = withAurotroneStateReadOnlyLocation(
           ({ db }) => {
             sourceAdmitted = true;
             return stateReadRegistry.execute(command, db);
@@ -256,7 +256,7 @@ const read: WorkerTaskHandler<OStateReadReply> = async function read(
         if (!deletionSnapshotReader) {
           throw new Error("Agent database deletion snapshot reader is unavailable");
         }
-        const snapshot = withOStateReadOnlyLocation(
+        const snapshot = withAurotroneStateReadOnlyLocation(
           ({ db }) => {
             sourceAdmitted = true;
             return deletionSnapshotReader.readAgentDatabaseDeletionWorkerSnapshot(
@@ -275,7 +275,7 @@ const read: WorkerTaskHandler<OStateReadReply> = async function read(
         if (!registryReader) {
           throw new Error("Agent database registry reader is unavailable");
         }
-        const result = readOStateReadOnlyLocation(
+        const result = readAurotroneStateReadOnlyLocation(
           ({ db }) => {
             sourceAdmitted = true;
             return registryReader.readRegisteredAgentDatabaseRows(db, input.databasePath, false);
@@ -304,7 +304,7 @@ const read: WorkerTaskHandler<OStateReadReply> = async function read(
         if (!sessionListReader) {
           throw new Error("Subagent session list reader is unavailable");
         }
-        const result = readOStateReadOnlyLocation(
+        const result = readAurotroneStateReadOnlyLocation(
           ({ db }) => {
             sourceAdmitted = true;
             return sessionListReader.loadSubagentSessionListRunsFromSqlite(undefined, { db });
@@ -324,7 +324,7 @@ const read: WorkerTaskHandler<OStateReadReply> = async function read(
               sourceAdmitted: true,
               unavailable: {
                 message: String(result.error),
-                error: encodeOStateWorkerError(result.error, {
+                error: encodeAurotroneStateWorkerError(result.error, {
                   includeOrdinary: true,
                 }),
               },
@@ -333,8 +333,8 @@ const read: WorkerTaskHandler<OStateReadReply> = async function read(
       if (!preparedRead) {
         throw new Error("State read command handlers are unavailable");
       }
-      const result = withOStateReadOnlyLocation(
-        ({ db }): OStateReadResult => {
+      const result = withAurotroneStateReadOnlyLocation(
+        ({ db }): AurotroneStateReadResult => {
           sourceAdmitted = true;
           return preparedRead(db);
         },
@@ -373,7 +373,7 @@ const read: WorkerTaskHandler<OStateReadReply> = async function read(
       ok: false,
       sourceAdmitted,
       message: error.message,
-      error: encodeOStateWorkerError(error, { includeOrdinary: true }),
+      error: encodeAurotroneStateWorkerError(error, { includeOrdinary: true }),
       ...(nativeCleanupFailure ? { nativeCleanupFailure } : {}),
     };
   }
@@ -382,7 +382,7 @@ const read: WorkerTaskHandler<OStateReadReply> = async function read(
 export const startHostedWorker = serveOwnedWorkerTasks(
   async (message, channel, control) => {
     // SAFETY: The typed state-read pool owns this private task input.
-    const input = message as OStateReadRequest;
+    const input = message as AurotroneStateReadRequest;
     const selection = input.context.databaseEngineSelection ?? getDatabaseEngineSelection();
     await using bridge =
       selection?.postgres &&
@@ -396,8 +396,8 @@ export const startHostedWorker = serveOwnedWorkerTasks(
     return await (bridge ? bridge.run(run) : run());
   },
   {
-    closeResource: closeRetainedOStateReadConnections,
-    releaseRetainedResources: closeIdleOStateReadConnections,
+    closeResource: closeRetainedAurotroneStateReadConnections,
+    releaseRetainedResources: closeIdleAurotroneStateReadConnections,
     transferList: (reply) =>
       reply.ok && reply.type === "localWorkspace.manifest" ? [reply.snapshot.buffer] : [],
   },

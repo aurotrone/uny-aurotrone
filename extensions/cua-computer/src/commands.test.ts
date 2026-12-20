@@ -1,11 +1,11 @@
 import {
   COMPUTER_USE_V2_ACTION_NAMES,
   registerComputerUseProvider,
-} from "o/plugin-sdk/computer-use";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resizeToJpeg } from "o/plugin-sdk/media-runtime";
-import type { OPluginNodeHostCommand } from "o/plugin-sdk/plugin-entry";
-import { createSolidPngBuffer } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/computer-use";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resizeToJpeg } from "aurotrone/plugin-sdk/media-runtime";
+import type { AurotronePluginNodeHostCommand } from "aurotrone/plugin-sdk/plugin-entry";
+import { createSolidPngBuffer } from "aurotrone/plugin-sdk/test-fixtures";
 import { readImageMetadataFromHeader } from "rastermill";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
@@ -694,7 +694,7 @@ describe("cua-computer desktop frames", () => {
         images: [pngImage(native[0], native[1])],
       });
       const provider = createTestProvider(input.session, platform);
-      const commands: OPluginNodeHostCommand[] = [];
+      const commands: AurotronePluginNodeHostCommand[] = [];
       registerComputerUseProvider(
         { registerNodeHostCommand: (command) => commands.push(command) },
         provider,

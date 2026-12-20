@@ -133,7 +133,7 @@ it.each(
     const reply = {
       role: "assistant",
       content: "Latest visible reply",
-      __o: { id: "latest", seq: 605 },
+      __aurotrone: { id: "latest", seq: 605 },
     };
     const queued = {
       id: "replayed-outbox",
@@ -227,7 +227,7 @@ describe("chat attachment terminal retirement", () => {
       chatMessage: "summarize",
       chatAttachments: presentedAttachments,
     });
-    sessionStorage.setItem("o.control.outboxTab.v1", "test-outbox-tab");
+    sessionStorage.setItem("aurotrone.control.outboxTab.v1", "test-outbox-tab");
     const stopSource = chatOutboxOwner(source).subscribe(source);
     let stopVisible = () => {};
     let stopInactive = () => {};

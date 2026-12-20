@@ -8,7 +8,7 @@ import {
 import { sanitizeTerminalText } from "../../../packages/terminal-core/src/safe-text.js";
 import { resolveStateDir } from "../../config/paths.js";
 import { createRuntimeConfigReader } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   exportTranscriptSummary,
   stopTranscriptCapture,
@@ -461,7 +461,7 @@ export function createTranscriptsTool(options: {
   caller?: TranscriptToolCaller;
   assertCallerActive?: () => void;
   callerUnavailable?: true;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): AnyAgentTool {
   const getConfig = options.config && createRuntimeConfigReader(options.config);
   const context: TranscriptsRuntimeContext = {

@@ -8,7 +8,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import type { FollowupRun } from "../../src/auto-reply/reply/queue.js";
 import type { SessionEntry } from "../../src/config/sessions/types.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -75,7 +75,7 @@ type Owner = typeof import("../../src/auto-reply/reply/memory-flush-prepare.js")
 const base: Owner = await import(`${ownerUrl.href}?base`);
 const candidate: Owner = await import(`${ownerUrl.href}?candidate`);
 hooks.deregister();
-const { withOTestState } = await import("../../src/test-utils/o-test-state.js");
+const { withAurotroneTestState } = await import("../../src/test-utils/aurotrone-test-state.js");
 const { cleanupSessionStateForTest } =
   await import("../../src/test-utils/session-state-cleanup.js");
 const { seedTeamShapeSessions } = await import("./team-shape-sessions.ts");
@@ -96,7 +96,7 @@ const preparedTeamFixture = values["prepared-team-fixture"]
   ? JSON.parse(readFileSync(path.join(state.stateDir, "team-shape-summary.json"), "utf8"))
   : undefined;
 if (preparedTeamFixture) {
-  assert.equal(preparedTeamFixture.format, "o-team-shape-v1");
+  assert.equal(preparedTeamFixture.format, "aurotrone-team-shape-v1");
   assert.equal(preparedTeamFixture.completion.completed, true);
   assert.equal(preparedTeamFixture.sessionCount, sessions);
 }
@@ -109,7 +109,7 @@ if (values["reuse-fixture"]) {
   }
   mkdirSync(state.workspaceDir);
 }
-await withOTestState(
+await withAurotroneTestState(
   {
     label: "flush-admission-env",
     env: {
@@ -148,7 +148,7 @@ await withOTestState(
         agentId: "main",
         sessionId: "20380000-0000-4000-8000-000000000001",
         sessionKey: "agent:main:main",
-        storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+        storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
       };
       const sessionEntry: SessionEntry = {
         sessionId: target.sessionId,
@@ -189,7 +189,7 @@ await withOTestState(
           }),
         );
       }
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { defaults: { workspace: state.workspaceDir } },
         tools: { deny: ["knowledge_save_page"] },
       };

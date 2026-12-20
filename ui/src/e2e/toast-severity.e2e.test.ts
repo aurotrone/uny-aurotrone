@@ -80,7 +80,7 @@ suite.define(() => {
             await row.click({ button: "right" });
             await openSessionMenuSubmenu(page, "Advanced");
             await openSessionMenuSubmenu(page, "Copy details");
-            const copyItem = page.locator("o-session-menu").getByRole("menuitem", {
+            const copyItem = page.locator("aurotrone-session-menu").getByRole("menuitem", {
               name: "Session ID",
               exact: true,
             });

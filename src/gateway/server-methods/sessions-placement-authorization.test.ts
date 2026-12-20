@@ -31,7 +31,7 @@ it("rejects queued placement mutations after session participation is revoked", 
     makeSessionTarget({
       sessionId,
       agentRuntimeOverride: "aurotrone",
-      worktree: { id: "worktree-1", branch: "o/cloud-test", repoRoot: "/repo" },
+      worktree: { id: "worktree-1", branch: "aurotrone/cloud-test", repoRoot: "/repo" },
     }),
   );
   mocks.findLiveByOwner.mockReturnValue({

@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { vi, type Mock } from "vitest";
 import type { ContextEngine } from "../../context-engine/types.js";
 import * as agentToolAvailability from "../agent-tool-availability.js";
-import type { createOCodingToolsInternal } from "../agent-tools.js";
+import type { createAurotroneCodingToolsInternal } from "../agent-tools.js";
 import type { AuthProfileStore } from "../auth-profiles/types.js";
 import { clearAgentHarnesses } from "../harness/registry.js";
 import type { AgentHarness } from "../harness/types.js";
@@ -218,7 +218,7 @@ function createMockCompactionSession() {
 export const createAgentSessionMock = vi.fn(async (..._args: [unknown?, unknown?]) => ({
   session: createMockCompactionSession(),
 }));
-export const createOCodingToolsMock = vi.fn<typeof createOCodingToolsInternal>(
+export const createAurotroneCodingToolsMock = vi.fn<typeof createAurotroneCodingToolsInternal>(
   () => [],
 );
 const buildEmbeddedExtensionFactoriesMock = vi.fn<
@@ -464,8 +464,8 @@ export function resetCompactHooksHarnessMocks(workspaceDir: string, sessionId = 
 
   triggerInternalHookMock.mockReset();
   resetCompactSessionStateMocks();
-  createOCodingToolsMock.mockReset();
-  createOCodingToolsMock.mockReturnValue([]);
+  createAurotroneCodingToolsMock.mockReset();
+  createAurotroneCodingToolsMock.mockReturnValue([]);
   guardSessionManagerMock.mockReset();
   applyAgentCompactionSettingsFromConfigMock.mockReset();
   createPreparedEmbeddedAgentSettingsManagerMock.mockReset();
@@ -602,7 +602,7 @@ export async function loadCompactHooksHarness(options: { durableSession?: boolea
   }
 
   vi.doMock("../models-config.js", () => ({
-    ensureOModelsJson: vi.fn(async () => {}),
+    ensureAurotroneModelsJson: vi.fn(async () => {}),
   }));
 
   vi.doMock("../prepared-model-runtime.js", () => ({
@@ -693,13 +693,13 @@ export async function loadCompactHooksHarness(options: { durableSession?: boolea
   }));
 
   vi.doMock("../docs-path.js", () => ({
-    resolveOReferencePaths: vi.fn(async () => ({
+    resolveAurotroneReferencePaths: vi.fn(async () => ({
       docsPath: undefined,
       sourcePath: undefined,
     })),
   }));
 
-  mockCompactHooksTools(createOCodingToolsMock);
+  mockCompactHooksTools(createAurotroneCodingToolsMock);
 
   vi.doMock("./replay-history.js", () => ({
     sanitizeSessionHistory: sanitizeSessionHistoryMock,

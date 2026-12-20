@@ -9,4 +9,4 @@ aurotrone plugins install @aurotrone/perplexity-plugin
 aurotrone gateway restart
 ```
 
-See <https://docs.o.ai/tools/perplexity-search> for setup and configuration.
+See <https://docs.aurotrone.ai/tools/perplexity-search> for setup and configuration.

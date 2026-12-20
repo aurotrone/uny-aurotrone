@@ -68,4 +68,4 @@ Usually. Oh dear.
 
 - [SOUL.md template](/reference/templates/SOUL)
 - [SOUL.md personality guide](/concepts/soul)
-- [Lore](/start/getting-started) - who Aurod and Peter are
+- [Lore](/start/lore) - who Aurod and Peter are

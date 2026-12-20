@@ -272,7 +272,7 @@ suite.define(() => {
             worktree: {
               id: "unread-pr-worktree",
               branch: "fix/unread-pr",
-              repoRoot: "/tmp/o",
+              repoRoot: "/tmp/aurotrone",
             },
           }),
         ],
@@ -365,7 +365,7 @@ suite.define(() => {
               worktree: {
                 id: "combined-state-worktree",
                 branch: "fix/combined-state",
-                repoRoot: "/tmp/o",
+                repoRoot: "/tmp/aurotrone",
               },
             },
           ),

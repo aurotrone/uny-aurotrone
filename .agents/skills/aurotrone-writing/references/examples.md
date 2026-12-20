@@ -402,7 +402,7 @@ Before, `ui/src/i18n/locales/en-new-session-setup.ts:246`:
 
 After (proposed):
 
-> The selected device isn’t set up to host sessions. [Set up session hosting](https://docs.aurotrone.eu.cc/nodes/session-hosting)
+> The selected device isn’t set up to host sessions. [Set up session hosting](https://docs.aurotrone.ai/nodes/session-hosting)
 
 This fix is on the paired device, outside the Control UI. The existing session-hosting docs section explains it.
 
@@ -440,11 +440,11 @@ After (proposed):
 
 Before, `ui/src/i18n/locales/en-aurotrone-id-dialogs.ts:18`:
 
-> Its node goes too: {device} stops running tools for your assistant.
+> Its node goes too: {device} stops running tools for your auro.
 
 After (proposed):
 
-> {device} also stops running tools for your Aurotrone.
+> {device} also stops running tools for your Auro.
 
 “Its node goes too” used an internal name to say what the rest of the sentence already says.
 

@@ -7,7 +7,7 @@ import { createSolidPngBuffer } from "../../../test/helpers/image-fixtures.js";
 import { resolveAgentDir } from "../../agents/agent-scope-config.js";
 import { resolveApiKeyForProviderCore } from "../../agents/model-auth.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { SecretInput } from "../../config/types.secrets.js";
 import * as image from "../../image-generation/runtime.js";
 import * as imageRuntime from "../../media-understanding/image-runtime.js";
@@ -18,7 +18,7 @@ import * as memory from "../../plugin-sdk/memory-core-bundled-runtime.js";
 import { defaultRuntime } from "../../runtime.js";
 import { clearSecretsRuntimeSnapshotState } from "../../secrets/runtime-state.js";
 import { setupSecretsRuntimeSnapshotTestHooks } from "../../secrets/runtime.test-support.ts";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as video from "../../video-generation/runtime.js";
 import { registerCapabilityCli } from "../capability-cli.js";
 import * as commandSecretRequest from "../command-secret-gateway-request.js";
@@ -27,7 +27,7 @@ import { listUnderstandingProviders } from "./media-providers.js";
 
 setupSecretsRuntimeSnapshotTestHooks();
 
-type ProviderEgressParams = { cfg?: OConfig; config?: OConfig; agentDir?: string };
+type ProviderEgressParams = { cfg?: AurotroneConfig; config?: AurotroneConfig; agentDir?: string };
 
 const auth: Array<{ source?: string; apiKey?: string }> = [];
 const provider = "customacct";
@@ -74,7 +74,7 @@ const envKey = "AUROTRONE_TEST_CAPABILITY_ACCOUNT_KEY";
 const apiKey = "synthetic-capability-account-key"; // pragma: allowlist secret
 
 it("offline memory embeddings use the saved reference, not the ambient provider key", async () =>
-  withOTestState(
+  withAurotroneTestState(
     { env: { [envKey]: apiKey, OPENAI_API_KEY: "other-fixture-key" } },
     async (state) => {
       await state.writeAuthProfiles({
@@ -120,7 +120,7 @@ async function runLocalCapability(argv: string[], agent = "ops"): Promise<void> 
 }
 
 it.each(["model", "image", "header", "separate"])("uses %s credentials", async (scope) =>
-  withOTestState({ env: { [envKey]: apiKey, UNSET_VISION: undefined } }, async (state) => {
+  withAurotroneTestState({ env: { [envKey]: apiKey, UNSET_VISION: undefined } }, async (state) => {
     vi.mocked(media.describeImageFile).mockRestore();
     const describe = vi
       .spyOn(imageRuntime, "describeImageWithModel")
@@ -149,7 +149,7 @@ it.each(["model", "image", "header", "separate"])("uses %s credentials", async (
               request: { headers: { ...request.headers, Authorization: `Bearer ${apiKey}` } },
             }
           : vision;
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { ops: { agentDir: state.agentDir("ops") } } },
       tools: {
         media: {
@@ -196,7 +196,7 @@ it.each(["model", "image", "header", "separate"])("uses %s credentials", async (
 );
 
 it("lists and transcribes with the Deepgram model's local bearer SecretRef without a native key", async () =>
-  withOTestState(
+  withAurotroneTestState(
     { env: { [envKey]: apiKey, DEEPGRAM_API_KEY: undefined, UNSET_AUDIO_TEST_TOKEN: undefined } },
     async (state) => {
       const localRef = { source: "env" as const, provider: "default", id: envKey };
@@ -212,7 +212,7 @@ it("lists and transcribes with the Deepgram model's local bearer SecretRef witho
           },
         },
       });
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { ops: { agentDir: state.agentDir("ops") } } },
         tools: {
           media: {
@@ -289,7 +289,7 @@ it.each([
   ["video", "literal"],
   ["video", "ref"],
 ] as const)("resolves %s secrets with a %s header", async (capability, header) =>
-  withOTestState(
+  withAurotroneTestState(
     { env: { [envKey]: apiKey, UNSET_MEDIA_TEST_TOKEN: undefined } },
     async (state) => {
       const audio = capability === "audio";
@@ -322,7 +322,7 @@ it.each([
                 },
         },
       });
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { ops: { agentDir: state.agentDir("ops") } } },
         models: {
           providers: {
@@ -415,11 +415,11 @@ it.each([
   ),
 );
 it("resolves audio section request bearer SecretRef for infer audio transcribe", async () =>
-  withOTestState(
+  withAurotroneTestState(
     { env: { [envKey]: apiKey, DEEPGRAM_API_KEY: undefined } },
     async (state) => {
       const localRef: SecretInput = { source: "env", provider: "default", id: envKey };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { ops: { agentDir: state.agentDir("ops") } } },
         models: {
           providers: {
@@ -479,9 +479,9 @@ it("resolves audio section request bearer SecretRef for infer audio transcribe",
   ));
 
 it("resolves video section request bearer SecretRef for infer video describe", async () =>
-  withOTestState({ env: { [envKey]: apiKey } }, async (state) => {
+  withAurotroneTestState({ env: { [envKey]: apiKey } }, async (state) => {
     const localRef: SecretInput = { source: "env", provider: "default", id: envKey };
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { ops: { agentDir: state.agentDir("ops") } } },
       models: {
         providers: {
@@ -547,7 +547,7 @@ it.each([
 ] as const)(
   "resolves %s header-mode auth.value SecretRef on the %s request without a gateway",
   async (capability, place) =>
-    withOTestState({ env: { [envKey]: apiKey } }, async (state) => {
+    withAurotroneTestState({ env: { [envKey]: apiKey } }, async (state) => {
       const audio = capability === "audio";
       const mediaProvider = audio ? "deepgram" : "moonshot";
       const modelName = audio ? "nova-3" : "moonshot-video";
@@ -564,7 +564,7 @@ it.each([
         capabilities: [capability],
         ...(place === "model" ? { request: { auth: headerAuth } } : {}),
       };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { ops: { agentDir: state.agentDir("ops") } } },
         models: {
           providers: {
@@ -631,7 +631,7 @@ it.each([
 it.each([["audio"], ["video"]] as const)(
   "skips the discarded %s section header SecretRef when the selected model overrides auth",
   async (capability) =>
-    withOTestState({ env: { [envKey]: apiKey } }, async (state) => {
+    withAurotroneTestState({ env: { [envKey]: apiKey } }, async (state) => {
       const audio = capability === "audio";
       const mediaProvider = audio ? "deepgram" : "moonshot";
       const modelName = audio ? "nova-3" : "moonshot-video";
@@ -649,7 +649,7 @@ it.each([["audio"], ["video"]] as const)(
           auth: { mode: "authorization-bearer" as const, token: "literal-model-token" },
         },
       };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { ops: { agentDir: state.agentDir("ops") } } },
         models: {
           providers: {
@@ -723,9 +723,9 @@ it.each([
   ["video", "generate", "--prompt", "a red square"],
   ["video", "describe", "--file", "input.mp4"],
 ])("infer %s %s uses only the durable owner’s saved credential", async (...argv) =>
-  withOTestState({ env: { [envKey]: apiKey } }, async (state) => {
+  withAurotroneTestState({ env: { [envKey]: apiKey } }, async (state) => {
     const agentDir = state.agentDir("ops");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { workspace: state.workspaceDir }, entries: { ops: { agentDir } } },
     };
     setRuntimeConfigSnapshot(structuredClone(cfg), structuredClone(cfg));

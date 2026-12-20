@@ -1,5 +1,5 @@
 import path from "node:path";
-import { resolveAuthStorePathForDisplay } from "o/plugin-sdk/agent-runtime";
+import { resolveAuthStorePathForDisplay } from "aurotrone/plugin-sdk/agent-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { HERMES_REASON_AUTH_PROFILE_WRITE_FAILED } from "./items.js";
 import { fakeJwt } from "./test/auth-helpers.js";
@@ -8,8 +8,8 @@ import { writeFile } from "./test/provider-helpers.js";
 
 const mocks = vi.hoisted(() => ({ updateAuthProfileStoreWithLock: vi.fn(async () => null) }));
 
-vi.mock("o/plugin-sdk/provider-auth", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth")>()),
   updateAuthProfileStoreWithLock: mocks.updateAuthProfileStoreWithLock,
 }));
 

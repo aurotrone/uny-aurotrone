@@ -1,12 +1,12 @@
 import type { WAMessageKey } from "baileys";
-import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "o/plugin-sdk/approval-handler-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/channel-core";
-import { shouldDebounceTextInbound } from "o/plugin-sdk/channel-inbound";
-import { registerChannelRuntimeContext } from "o/plugin-sdk/channel-runtime-context";
-import { formatCliCommand } from "o/plugin-sdk/cli-runtime";
-import { drainPendingDeliveries } from "o/plugin-sdk/delivery-queue-runtime";
-import { resolvePromptHistoryLimit } from "o/plugin-sdk/number-runtime";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
+import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "aurotrone/plugin-sdk/approval-handler-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
+import { shouldDebounceTextInbound } from "aurotrone/plugin-sdk/channel-inbound";
+import { registerChannelRuntimeContext } from "aurotrone/plugin-sdk/channel-runtime-context";
+import { formatCliCommand } from "aurotrone/plugin-sdk/cli-runtime";
+import { drainPendingDeliveries } from "aurotrone/plugin-sdk/delivery-queue-runtime";
+import { resolvePromptHistoryLimit } from "aurotrone/plugin-sdk/number-runtime";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
 import {
   registerUnhandledRejectionHandler,
   getChildLogger,
@@ -14,8 +14,8 @@ import {
   formatDurationPrecise,
   warn,
   type RuntimeEnv,
-} from "o/plugin-sdk/runtime-env";
-import { enqueueSystemEvent } from "o/plugin-sdk/system-event-runtime";
+} from "aurotrone/plugin-sdk/runtime-env";
+import { enqueueSystemEvent } from "aurotrone/plugin-sdk/system-event-runtime";
 import { resolveWhatsAppMediaMaxBytes } from "../accounts.js";
 import { WHATSAPP_AUTH_UNSTABLE_CODE, WhatsAppAuthUnstableError } from "../auth-store.js";
 import {

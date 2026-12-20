@@ -128,7 +128,7 @@ export function projectSessionEntryRecord(
     return null;
   }
   const message = record.type === "message" ? asOptionalRecord(record.message) : undefined;
-  const metadata = asOptionalRecord(message?.["__o"]);
+  const metadata = asOptionalRecord(message?.["__aurotrone"]);
   const provenance = asOptionalRecord(message?.provenance);
   const data = asOptionalRecord(record.data);
   const timestamp = (candidate: unknown) =>
@@ -166,7 +166,7 @@ export function projectSessionEntryRecord(
             kind: readStringValue(provenance?.kind),
             sourceTool: readStringValue(provenance?.sourceTool),
           },
-          __o: {
+          __aurotrone: {
             runId: readStringValue(metadata?.runId),
             senderIsOwner: metadata?.senderIsOwner === true,
             turnTainted: metadata?.turnTainted === true,

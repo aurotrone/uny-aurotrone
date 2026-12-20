@@ -1,11 +1,11 @@
 import { createHash, randomUUID } from "node:crypto";
 import process from "node:process";
-import type { PluginConversationBinding } from "o/plugin-sdk/plugin-entry";
+import type { PluginConversationBinding } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   asOptionalRecord as readRecord,
   normalizeOptionalString,
   readNonBlankString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexPluginConfig } from "./app-server/config-contracts.js";
 
 const APP_SERVER_BINDING_DATA_VERSION = 2;

@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { observeSqliteReadSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
-import type { DB } from "../state/o-state-db.generated.js";
-import { getOStateFeatureSchemaSql } from "../state/o-state-feature-schema.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { getAurotroneStateFeatureSchemaSql } from "../state/aurotrone-state-feature-schema.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
 import { restartSentinelReadOperations } from "./restart-sentinel.read.worker.js";
@@ -33,7 +33,7 @@ it.each([
         }),
     );
   try {
-    db.exec(getOStateFeatureSchemaSql("gateway_restart_sentinel"));
+    db.exec(getAurotroneStateFeatureSchemaSql("gateway_restart_sentinel"));
     insert("latest-update-install", 100);
     if (scenario.current !== null) {
       insert("current", scenario.current, scenario.invalid ? 2 : 1);

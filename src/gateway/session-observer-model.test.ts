@@ -8,7 +8,7 @@ import {
 } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import { sessionChanges, type SessionRowChange } from "../sessions/session-row-changes.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   defaultPersistDigest,
   normalizeSessionObserverModelOutput,
@@ -52,7 +52,7 @@ function withStore(
   run: (fixture: ReturnType<typeof storeFixture>) => Promise<void>,
   configured = false,
 ) {
-  return withOTestState({ scenario: "minimal" }, async (fixture) => {
+  return withAurotroneTestState({ scenario: "minimal" }, async (fixture) => {
     setRuntimeConfigSnapshot({});
     await run(
       storeFixture(configured ? fixture.path("observer-sessions", "sessions.json") : undefined),

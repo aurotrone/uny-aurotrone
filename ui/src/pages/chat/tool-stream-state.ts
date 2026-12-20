@@ -58,22 +58,22 @@ export function refreshToolStreamMessage(entry: ToolStreamEntry) {
     ...(entry.activity ? { activity: entry.activity } : {}),
     content,
     timestamp: entry.startedAt,
-    __oToolStreamLive: true,
+    __aurotroneToolStreamLive: true,
     ...(entry.widgetInputPreview
       ? {
-          __oWidgetInputPreview: {
+          __aurotroneWidgetInputPreview: {
             ...entry.widgetInputPreview,
             identity: buildToolStreamIdentity(entry.runId, entry.toolCallId),
           },
         }
       : {}),
-    ...(entry.widgetInputCompleted ? { __oWidgetInputCompleted: true } : {}),
-    __oToolStreamResultReceived: entry.resultReceived === true,
-    __oToolStreamItemEnded: itemEnded === true,
-    ...(running && entry.liveOutput ? { __oToolStreamLiveOutput: entry.liveOutput } : {}),
-    ...(running && entry.liveDiffStat ? { __oToolStreamDiffStat: entry.liveDiffStat } : {}),
-    __oToolStreamReceivedAt: entry.receivedAt,
-    ...(entry.afterUserSendId ? { oToolStreamAfterSendId: entry.afterUserSendId } : {}),
+    ...(entry.widgetInputCompleted ? { __aurotroneWidgetInputCompleted: true } : {}),
+    __aurotroneToolStreamResultReceived: entry.resultReceived === true,
+    __aurotroneToolStreamItemEnded: itemEnded === true,
+    ...(running && entry.liveOutput ? { __aurotroneToolStreamLiveOutput: entry.liveOutput } : {}),
+    ...(running && entry.liveDiffStat ? { __aurotroneToolStreamDiffStat: entry.liveDiffStat } : {}),
+    __aurotroneToolStreamReceivedAt: entry.receivedAt,
+    ...(entry.afterUserSendId ? { aurotroneToolStreamAfterSendId: entry.afterUserSendId } : {}),
   };
   if (running) {
     liveToolDisplays.set(entry.message, { outputText: entry.output, liveOutput: entry.liveOutput });

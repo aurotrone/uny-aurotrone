@@ -9,15 +9,15 @@ import {
   buildAgentRuntimePlan,
   type AgentHarnessAttemptParamsV2,
   type AgentHarnessAttemptResult,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { AuthStorage, ModelRegistry, SessionManager } from "o/plugin-sdk/agent-sessions";
-import type * as ExecApprovalsRuntime from "o/plugin-sdk/exec-approvals-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { AuthStorage, ModelRegistry, SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import type * as ExecApprovalsRuntime from "aurotrone/plugin-sdk/exec-approvals-runtime";
 import {
   loadUserTurnTranscriptRecorderFactoryForTest,
   runInHarnessToolAuthorityForTest,
-} from "o/plugin-sdk/plugin-test-runtime";
-import type * as ProviderAuthRuntime from "o/plugin-sdk/provider-auth-runtime";
-import type * as TranscriptRuntime from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type * as ProviderAuthRuntime from "aurotrone/plugin-sdk/provider-auth-runtime";
+import type * as TranscriptRuntime from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import catalogOriginal from "../../test/fixtures/model-catalog/muse-meta-account.json" with { type: "json" };
 import catalogExpected from "../../test/fixtures/model-catalog/muse-meta-expected.json" with { type: "json" };
@@ -31,20 +31,20 @@ const writes = vi.hoisted(() => ({
   append: vi.fn(async (params: { messages: unknown[] }) => params.messages),
   publish: vi.fn(async () => undefined),
 }));
-vi.mock("o/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof TranscriptRuntime>()),
   appendSessionTranscriptMessagesByIdentity: writes.append,
   publishSessionTranscriptUpdateByIdentity: writes.publish,
 }));
 const auth = vi.hoisted(() => ({ resolve: vi.fn(async () => ({ apiKey: "profile-key" })) }));
-vi.mock("o/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof ProviderAuthRuntime>()),
   resolveApiKeyForProvider: auth.resolve,
 }));
 const approvals = vi.hoisted(() => ({
   load: vi.fn<typeof ExecApprovalsRuntime.loadExecApprovalsReadOnlyAsync>(),
 }));
-vi.mock("o/plugin-sdk/exec-approvals-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/exec-approvals-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof ExecApprovalsRuntime>()),
   loadExecApprovalsReadOnlyAsync: approvals.load,
 }));
@@ -416,13 +416,13 @@ describe("Muse native MSP harness", () => {
     const retained = SessionManager.inMemory();
     await retained.appendMessageAsync({ role: "user", content: "Remember Cedar.", timestamp: 1 });
     readHistory.mockResolvedValueOnce(retained);
-    expect(terminal(await attempt("o/gpt-5", "one")).kind).toBe("ok");
+    expect(terminal(await attempt("aurotrone/gpt-5", "one")).kind).toBe("ok");
     const first = bindings.get(params.sessionId);
     expect(first?.sessionId).not.toBe(original?.sessionId);
     expect(first?.compatibility).not.toContain("<persona_latch>");
-    expect(terminal(await attempt("o/gpt-5", "two")).kind).toBe("ok");
+    expect(terminal(await attempt("aurotrone/gpt-5", "two")).kind).toBe("ok");
     expect(bindings.get(params.sessionId)).toEqual(first);
-    expect(terminal(await attempt("o/base", "three")).kind).toBe("ok");
+    expect(terminal(await attempt("aurotrone/base", "three")).kind).toBe("ok");
     const reset = bindings.get(params.sessionId);
     expect(terminal(await attempt("auto", "four")).kind).toBe("ok");
     expect(bindings.get(params.sessionId)).toEqual(reset);

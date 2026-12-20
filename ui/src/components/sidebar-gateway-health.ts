@@ -264,7 +264,7 @@ export class SidebarGatewayHealth {
     const entries: SidebarAttentionItem[] = [];
     const canAsk = canCallGatewayMethod(
       this.sources.gateway.snapshot,
-      "o.chat",
+      "aurotrone.chat",
       "operator.admin",
     );
     const add = (

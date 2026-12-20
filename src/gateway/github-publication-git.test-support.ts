@@ -26,8 +26,8 @@ export function publicationPullRequestResponse(pr: PublicationPullRequestFixture
     user: { id: pr.userId },
     state: pr.state,
     body: pr.body,
-    head: { ref: pr.headRef, sha: pr.headSha, repo: { full_name: "o/o" } },
-    base: { ref: pr.baseRef, repo: { full_name: "o/o" } },
+    head: { ref: pr.headRef, sha: pr.headSha, repo: { full_name: "aurotrone/aurotrone" } },
+    base: { ref: pr.baseRef, repo: { full_name: "aurotrone/aurotrone" } },
   };
 }
 
@@ -97,8 +97,8 @@ export function createSyntheticPublicationTransport(params: {
     user: { id: 42 },
     state: "open",
     body: "",
-    head: { ref: branch, sha: newHead, repo: { full_name: "o/o" } },
-    base: { ref: "main", repo: { full_name: "o/o" } },
+    head: { ref: branch, sha: newHead, repo: { full_name: "aurotrone/aurotrone" } },
+    base: { ref: "main", repo: { full_name: "aurotrone/aurotrone" } },
   };
   return async (argv: string[], options?: { input?: string }) => {
     commands.push(argv);
@@ -112,12 +112,12 @@ export function createSyntheticPublicationTransport(params: {
 
     if (
       command.startsWith(
-        "gh api --hostname github.com repos/o/o --jq {fork, default_branch, parent:",
+        "gh api --hostname github.com repos/aurotrone/aurotrone --jq {fork, default_branch, parent:",
       )
     ) {
       return commandResult('{"fork":false,"default_branch":"main"}\n');
     }
-    const baseRefPrefix = "gh api --hostname github.com repos/o/o/git/ref/heads/";
+    const baseRefPrefix = "gh api --hostname github.com repos/aurotrone/aurotrone/git/ref/heads/";
     if (command.startsWith(baseRefPrefix)) {
       const selectedBranch = command.slice(baseRefPrefix.length).split(" --jq", 1)[0];
       return commandResult(JSON.stringify({ ref: `refs/heads/${selectedBranch}`, sha: baseHead }));
@@ -168,13 +168,13 @@ export function createSyntheticPublicationTransport(params: {
       remotePublished = true;
       return commandResult();
     }
-    if (argv.some((arg) => arg.startsWith("repos/o/o/pulls?head="))) {
+    if (argv.some((arg) => arg.startsWith("repos/aurotrone/aurotrone/pulls?head="))) {
       return commandResult(pullRequestCreated ? JSON.stringify([pullRequest]) : "[]\n");
     }
-    if (argv.includes("GET") && argv.includes("repos/o/o/pulls/125200")) {
+    if (argv.includes("GET") && argv.includes("repos/aurotrone/aurotrone/pulls/125200")) {
       return commandResult(JSON.stringify(pullRequest));
     }
-    if (argv.includes(`repos/o/o/git/commits/${newHead}`)) {
+    if (argv.includes(`repos/aurotrone/aurotrone/git/commits/${newHead}`)) {
       return commandResult(
         JSON.stringify({
           sha: newHead,
@@ -186,7 +186,7 @@ export function createSyntheticPublicationTransport(params: {
     }
     if (
       command ===
-      "gh api --hostname github.com --method POST repos/o/o/pulls --input -"
+      "gh api --hostname github.com --method POST repos/aurotrone/aurotrone/pulls --input -"
     ) {
       pullRequest.body = JSON.parse(options!.input!).body;
       pullRequestCreated = true;
@@ -287,7 +287,7 @@ export async function createRealPublicationWorkspace(params: {
     checkoutRoot: cwd,
     repoRoot: cwd,
     fingerprint: worktree.repoFingerprint,
-    originUrl: "git@github.com:o/o.git",
+    originUrl: "git@github.com:aurotrone/aurotrone.git",
   });
   const remote = mocks.runCommand.getMockImplementation()!;
   let interrupted = false;
@@ -298,7 +298,7 @@ export async function createRealPublicationWorkspace(params: {
   const remoteCommits = new Set([baseHead]);
   const repository = {
     id: 10,
-    full_name: "o/o",
+    full_name: "aurotrone/aurotrone",
     private: false,
     archived: false,
     owner: { type: "Organization" },
@@ -314,20 +314,20 @@ export async function createRealPublicationWorkspace(params: {
   mocks.runCommand.mockImplementation(async (argv: string[], options?: CommandOptions) => {
     if (argv[0] === "gh") {
       const pr = publishedPullRequest;
-      if (argv.includes("GET") && argv.includes("repos/o/o")) {
+      if (argv.includes("GET") && argv.includes("repos/aurotrone/aurotrone")) {
         return json(repository);
       }
       if (
         pr &&
         argv.includes("GET") &&
-        argv.includes(`repos/o/o/branches/${encodeURIComponent(remoteBranch)}`)
+        argv.includes(`repos/aurotrone/aurotrone/branches/${encodeURIComponent(remoteBranch)}`)
       ) {
         return json({ name: remoteBranch, commit: { sha: remoteHead }, protected: false });
       }
       if (
         pr &&
         argv.includes("GET") &&
-        argv.some((arg) => arg === `repos/o/o/pulls/${pr.url.split("/").at(-1)}`)
+        argv.some((arg) => arg === `repos/aurotrone/aurotrone/pulls/${pr.url.split("/").at(-1)}`)
       ) {
         return json({
           ...publicationPullRequestResponse(pr),
@@ -339,7 +339,7 @@ export async function createRealPublicationWorkspace(params: {
           base: { ref: pr.baseRef, sha: baseHead, repo: repository },
         });
       }
-      const commitPath = "repos/o/o/git/commits/";
+      const commitPath = "repos/aurotrone/aurotrone/git/commits/";
       const commit = argv.find((arg) => arg.startsWith(commitPath))?.slice(commitPath.length);
       if (commit) {
         if (!remoteCommits.has(commit)) {
@@ -347,7 +347,7 @@ export async function createRealPublicationWorkspace(params: {
         }
         return json(await readPublicationCommit(git, commit));
       }
-      if (argv.some((arg) => arg.startsWith("repos/o/o/git/ref/heads/"))) {
+      if (argv.some((arg) => arg.startsWith("repos/aurotrone/aurotrone/git/ref/heads/"))) {
         return json({ ref: "refs/heads/main", sha: baseHead });
       }
       if (argv.includes("POST")) {

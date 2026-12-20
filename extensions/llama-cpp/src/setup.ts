@@ -1,20 +1,20 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { listAgentIds, resolveAgentConfig } from "o/plugin-sdk/agent-scope-runtime";
-import { safeStat } from "o/plugin-sdk/path-existence-runtime";
-import { mergeDeep } from "o/plugin-sdk/plugin-config-runtime";
+import { listAgentIds, resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import { safeStat } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { mergeDeep } from "aurotrone/plugin-sdk/plugin-config-runtime";
 import type {
   ProviderAppGuidedSetupContext,
   ProviderAuthContext,
   ProviderAuthMethodNonInteractiveContext,
   ProviderAuthResult,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "o/plugin-sdk/provider-model-shared";
-import { WizardCancelledError } from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/provider-model-shared";
+import { WizardCancelledError } from "aurotrone/plugin-sdk/setup";
 import { buildLlamaCppAuthProfileRemovalPatch } from "./auth-config.js";
 import {
   DEFAULT_LLAMA_CPP_EMBEDDING_MODEL,
@@ -130,7 +130,7 @@ async function configuredCandidates(
   if (candidates.length < 2) {
     return candidates;
   }
-  const { resolveDefaultModelForAgent } = await import("o/plugin-sdk/agent-runtime");
+  const { resolveDefaultModelForAgent } = await import("aurotrone/plugin-sdk/agent-runtime");
   const primary = resolveDefaultModelForAgent({
     cfg: config,
     allowManifestNormalization: false,

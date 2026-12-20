@@ -1,7 +1,7 @@
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import { parseStrictNonNegativeInteger } from "o/plugin-sdk/number-runtime";
-import { asNullableRecord as readRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { safeParseJson } from "o/plugin-sdk/text-utility-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { asNullableRecord as readRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { FeishuMessageEvent } from "./event-types.js";
 import { normalizeFeishuExternalKey } from "./external-keys.js";
 import { parsePostContent } from "./post.js";

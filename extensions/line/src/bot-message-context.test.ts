@@ -2,17 +2,17 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import type { webhook } from "@line/bot-sdk";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   getSessionBindingService,
   testing as sessionBindingTesting,
-} from "o/plugin-sdk/conversation-runtime";
+} from "aurotrone/plugin-sdk/conversation-runtime";
 import {
   createTestRegistry,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildLineMessageContext, buildLinePostbackContext } from "./bot-message-context.js";
 import { linePlugin } from "./channel.js";
@@ -31,9 +31,9 @@ vi.mock("./send.js", () => ({
   getLineGroupName: getLineGroupNameMock,
 }));
 
-vi.mock("o/plugin-sdk/runtime-env", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/runtime-env")>(
-    "o/plugin-sdk/runtime-env",
+vi.mock("aurotrone/plugin-sdk/runtime-env", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/runtime-env")>(
+    "aurotrone/plugin-sdk/runtime-env",
   );
   return {
     ...actual,
@@ -57,7 +57,7 @@ const lineBindingsPlugin = {
 describe("buildLineMessageContext", () => {
   let tmpDir: string;
   let storePath: string;
-  let cfg: OConfig;
+  let cfg: AurotroneConfig;
   const account: ResolvedLineAccount = {
     accountId: "default",
     enabled: true,
@@ -143,7 +143,7 @@ describe("buildLineMessageContext", () => {
       ]),
     );
     sessionBindingTesting.resetSessionBindingAdaptersForTests();
-    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-line-context-"));
+    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-line-context-"));
     storePath = path.join(tmpDir, "sessions.json");
     cfg = { session: { store: storePath } };
   });
@@ -387,7 +387,7 @@ describe("buildLineMessageContext", () => {
 
   it("keeps per-channel-peer direct-message last-route writes on the isolated session", async () => {
     const event = createMessageEvent({ type: "user", userId: "user-1" });
-    const directCfg: OConfig = {
+    const directCfg: AurotroneConfig = {
       session: { store: storePath, dmScope: "per-channel-peer" },
     };
 
@@ -559,9 +559,9 @@ describe("buildLineMessageContext", () => {
     ),
     {
       name: "mention",
-      text: "@o3 ()",
+      text: "@aurotrone3 ()",
       spans: [[11, 2]],
-      expected: "@o3 [emoji]",
+      expected: "@aurotrone3 [emoji]",
       mention: { mentionees: [{ type: "user" as const, index: 0, length: 10, isSelf: true }] },
     },
   ])(

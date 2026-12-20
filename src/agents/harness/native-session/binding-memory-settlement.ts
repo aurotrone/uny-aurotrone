@@ -8,13 +8,13 @@ import {
   observePluginStateInWorker,
   registerPluginStateIfAbsentInWorker,
 } from "../../../plugin-state/plugin-state-worker-client.js";
-import type { OStateWorkerContext } from "../../../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
 import type { NativeSessionBindingRecord } from "./binding-leases.js";
 import type { NativeSessionDeletionParticipant } from "./deletion-participant.js";
 
 export function createNativeSessionBindingMemorySettlement(params: {
   plan: PluginStateNativeBindingPlan;
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
   env?: NodeJS.ProcessEnv;
   readRecord(value: unknown): NativeSessionBindingRecord | undefined;
   participant: NativeSessionDeletionParticipant;

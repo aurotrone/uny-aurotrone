@@ -77,7 +77,7 @@ it.each([
   }),
 ])("renders Gateway query failures through the Gateway owner for $name", async (testCase) => {
   await withCliHome(async (tempHome) => {
-    const configPath = path.join(tempHome, "missing-o.json");
+    const configPath = path.join(tempHome, "missing-aurotrone.json");
     const gatewayError = "AUTOQA_INJECTED_GATEWAY_FAILURE";
     const concurrentSparkplug = "AUTOQA_CONCURRENT_SPARKPLUG";
     const result = runIsolatedCli(tempHome, testCase.args, {

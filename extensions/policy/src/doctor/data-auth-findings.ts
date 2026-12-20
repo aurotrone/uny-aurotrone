@@ -1,5 +1,5 @@
-import type { HealthFinding } from "o/plugin-sdk/health";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { HealthFinding } from "aurotrone/plugin-sdk/health";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { PolicyDataHandlingEvidence, PolicyEvidence } from "../policy-state.js";
 import { CHECK_IDS } from "./check-ids.js";
 import {
@@ -42,7 +42,7 @@ export function secretAuthProvenanceFindings(
         },
         entry: {
           message: "{policy} {property}[{index}] must be a non-empty source name.",
-          hint: "Use non-empty source names such as env, file, exec, or o.",
+          hint: "Use non-empty source names such as env, file, exec, or aurotrone.",
         },
       });
     }

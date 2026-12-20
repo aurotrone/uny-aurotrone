@@ -1,6 +1,6 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import XCTest
 @testable import Aurotrone
 
@@ -34,11 +34,11 @@ final class ChatPluginRecommendationTests: XCTestCase {
             try self.listing(
                 installed: false,
                 imageURL: "https://aurohub.ai/github.png",
-                authorImageURL: "https://aurohub.ai/o.png").artwork,
+                authorImageURL: "https://aurohub.ai/aurotrone.png").artwork,
             .catalog("https://aurohub.ai/github.png"))
         XCTAssertEqual(
-            try self.listing(installed: false, authorImageURL: "https://aurohub.ai/o.png").artwork,
-            .catalog("https://aurohub.ai/o.png"))
+            try self.listing(installed: false, authorImageURL: "https://aurohub.ai/aurotrone.png").artwork,
+            .catalog("https://aurohub.ai/aurotrone.png"))
         XCTAssertNil(try self.listing(installed: false).artwork)
     }
 

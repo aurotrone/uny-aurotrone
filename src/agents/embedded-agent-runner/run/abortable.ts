@@ -1,9 +1,9 @@
 import { racePromiseWithAbortSignal } from "../../../infra/abort-signal.js";
 import { toErrorObject } from "../../../infra/errors.js";
 
-const AUROTRONE_ABORTABLE_WRAPPER = Symbol.for("o.abortable.wrapper");
+const AUROTRONE_ABORTABLE_WRAPPER = Symbol.for("aurotrone.abortable.wrapper");
 
-export function isOAbortableWrapper(err: unknown): boolean {
+export function isAurotroneAbortableWrapper(err: unknown): boolean {
   return err !== null && typeof err === "object" && AUROTRONE_ABORTABLE_WRAPPER in err;
 }
 

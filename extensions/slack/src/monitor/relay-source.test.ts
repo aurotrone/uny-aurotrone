@@ -5,14 +5,14 @@ import net, { type AddressInfo } from "node:net";
 import path from "node:path";
 import type { Duplex } from "node:stream";
 import tls from "node:tls";
-import { createDeferred as deferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred as deferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   PROXY_FIXTURE_CERTIFICATE as RELAY_TEST_TLS_CERT,
   PROXY_FIXTURE_KEY as RELAY_TEST_TLS_KEY,
   useAutoCleanupTempDirTracker,
-} from "o/plugin-sdk/test-env";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
-import { type WebSocket, WebSocketServer } from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/test-env";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
+import { type WebSocket, WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SlackSendIdentity } from "../send.js";
 import {

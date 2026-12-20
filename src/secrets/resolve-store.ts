@@ -1,6 +1,6 @@
 import type { SecretRef } from "../config/types.secrets.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
-import { captureOStateReadWorkerContext } from "../state/o-state-worker-context.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateReadWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { providerResolutionError, refResolutionError } from "./resolve-errors.js";
 import type { SecretRefErrorHandler } from "./resolve-types.js";
 import { readSecretStoreValue, SECRET_STORE_VALUE_MAX_BYTES } from "./store/secret-store.js";
@@ -11,9 +11,9 @@ export async function resolveStoreRefs(params: {
   refs: SecretRef[];
   providerName: string;
   onRefError: SecretRefErrorHandler;
-  database?: OStateDatabaseOptions;
+  database?: AurotroneStateDatabaseOptions;
 }): Promise<Map<string, unknown>> {
-  const context = captureOStateReadWorkerContext(params.database);
+  const context = captureAurotroneStateReadWorkerContext(params.database);
   const resolved = new Map<string, unknown>();
   let resolvedBytes = 0;
   for (const ref of params.refs) {

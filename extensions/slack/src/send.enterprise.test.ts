@@ -1,5 +1,5 @@
 import type { ChatPostMessageResponse, WebClient } from "@slack/web-api";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useSlackInstallations } from "./approval-native.test-support.js";
 import { SLACK_EDIT_TEXT_MAX_BYTES } from "./limits.js";
@@ -20,13 +20,13 @@ const loadOutboundMediaFromUrl = vi.hoisted(() =>
 const fetchWithSsrFGuard = vi.hoisted(() => vi.fn());
 const getSlackWriteClientMock = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/fetch-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/fetch-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/fetch-runtime")>()),
   withTrustedEnvProxyGuardedFetchMode: (value: unknown) => value,
 }));
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard }));
-vi.mock("o/plugin-sdk/outbound-media", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/outbound-media")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({ fetchWithSsrFGuard }));
+vi.mock("aurotrone/plugin-sdk/outbound-media", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/outbound-media")>()),
   loadOutboundMediaFromUrl,
 }));
 vi.mock("./client.js", async (importOriginal) => {
@@ -124,7 +124,7 @@ describe("sendMessageSlack Enterprise listener scope", () => {
       release.resolve();
       const [, result] = await Promise.all([first, second]);
       expect(result.receipt.parts).toMatchObject([
-        { [Symbol.for("o.messageAction.teamId")]: teamId },
+        { [Symbol.for("aurotrone.messageAction.teamId")]: teamId },
       ]);
       expect(secondClient.chat.postMessage).toHaveBeenCalledOnce();
       expect(replacementClient.chat.postMessage).not.toHaveBeenCalled();

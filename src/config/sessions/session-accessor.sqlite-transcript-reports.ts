@@ -14,10 +14,10 @@ import {
   attachSessionTranscriptRunId,
   readSessionTranscriptRunId,
 } from "../../sessions/transcript-events.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { toAgentExecutionConstraints } from "../../state/o-agent-execution-scope.js";
-import { captureOAgentDatabaseExecution } from "../../state/o-agent-execution.js";
-import { openOAgentSqliteWorkerStore } from "../../state/o-agent-worker-store.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { toAgentExecutionConstraints } from "../../state/aurotrone-agent-execution-scope.js";
+import { captureAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
+import { openAurotroneAgentSqliteWorkerStore } from "../../state/aurotrone-agent-worker-store.js";
 import type {
   SessionTranscriptWriteScope,
   TranscriptAppendRefusal,
@@ -194,7 +194,7 @@ async function withReportWorker<T>(
   const source = sessionEntryCurrent?.source;
   const storePath =
     fenced.storePath ??
-    resolveOAgentSqlitePath(toDatabaseOptions(resolveSqliteScope(fenced)));
+    resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolveSqliteScope(fenced)));
   const candidates = captureSessionStoreReadCandidates(storePath);
   const identities = captureSessionStoreCandidateIdentities(candidates);
   const sourceIdentity = source ? readDatabasePathIdentitySync(source.path) : undefined;
@@ -220,7 +220,7 @@ async function withReportWorker<T>(
       throw new Error("Transcript report preparation changed its reserved database path");
     }
     const databaseOptions = toDatabaseOptions(resolved);
-    const options = { ...databaseOptions, path: resolveOAgentSqlitePath(databaseOptions) };
+    const options = { ...databaseOptions, path: resolveAurotroneAgentSqlitePath(databaseOptions) };
     const physicalPath = assertSessionStoreReadCandidate(options.path, candidates);
     if (
       source &&
@@ -265,7 +265,7 @@ async function withReportWorker<T>(
     }
     const operate = async () => {
       assertTargetCurrent();
-      const execution = captureOAgentDatabaseExecution(
+      const execution = captureAurotroneAgentDatabaseExecution(
         options,
         toAgentExecutionConstraints(identity),
       );
@@ -288,7 +288,7 @@ async function withReportWorker<T>(
               throw new Error("Transcript report has no prepared native database identity");
             }
             const worker =
-              await openOAgentSqliteWorkerStore<TranscriptReportWorkerOperations>(
+              await openAurotroneAgentSqliteWorkerStore<TranscriptReportWorkerOperations>(
                 options,
                 { execution },
                 {
@@ -398,7 +398,7 @@ async function withReportWorker<T>(
 export async function appendAbortedSessionTranscriptPartial(
   scope: SessionTranscriptWriteScope & { sessionId: string },
   partial: AbortedSessionTranscriptPartial & {
-    config?: import("../types.o.js").OConfig;
+    config?: import("../types.aurotrone.js").AurotroneConfig;
   },
 ): Promise<Result<AbortedSessionTranscriptPartialResult, TranscriptAppendRefusal>> {
   const publicationScope = {

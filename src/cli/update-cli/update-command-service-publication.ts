@@ -25,10 +25,10 @@ import { probePortUsage } from "../../infra/ports-probe.js";
 import { throwSqliteLifecycleErrors } from "../../infra/sqlite-lifecycle-errors.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import {
-  createODatabaseMaintenanceScope,
-  type ODatabaseMaintenanceScope,
-} from "../../state/o-state-db-async-lifecycle.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  createAurotroneDatabaseMaintenanceScope,
+  type AurotroneDatabaseMaintenanceScope,
+} from "../../state/aurotrone-state-db-async-lifecycle.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { formatCliCommand } from "../command-format.js";
 import { UpdatePreMutationError } from "./shared.js";
 import {
@@ -64,7 +64,7 @@ export async function withGatewayRuntimeArtifactPublication<T>(
   assertCaller();
   return await withGatewayServiceOperationLock(params.env, async (assertNative) => {
     let processOwner: ReturnType<typeof acquireGatewayStateOwner> | undefined;
-    let maintenance: ODatabaseMaintenanceScope | undefined;
+    let maintenance: AurotroneDatabaseMaintenanceScope | undefined;
     const assertCurrent = () => {
       assertCaller();
       assertNative();
@@ -260,7 +260,7 @@ export async function withGatewayRuntimeArtifactPublication<T>(
       ) {
         refuse(linuxInspectionError);
       }
-      const database = await outputIdentity(resolveOStateSqlitePath(state.env));
+      const database = await outputIdentity(resolveAurotroneStateSqlitePath(state.env));
       assertCurrent();
       const inspected = await inspectServing(state.command);
       const serving = inspected?.serving;
@@ -344,7 +344,7 @@ export async function withGatewayRuntimeArtifactPublication<T>(
         if (!before.disjoint) {
           const owner = acquireGatewayStateOwner({ databasePath: before.database.real });
           processOwner = owner;
-          maintenance = createODatabaseMaintenanceScope({
+          maintenance = createAurotroneDatabaseMaintenanceScope({
             schemaMaintenance: true,
             assertOwnerCurrent: () => {
               assertNative();

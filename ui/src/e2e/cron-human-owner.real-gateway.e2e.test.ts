@@ -9,7 +9,7 @@ import { summarizeMockInferenceRequest } from "../../../scripts/e2e/lib/mock-inf
 import { loadCronStore, saveCronStore } from "../../../src/cron/store.ts";
 import type { CronStoredJob } from "../../../src/cron/types.ts";
 import { writeToolCall } from "../../../src/gateway/gateway-provider-fixture.test-support.ts";
-import { closeOStateDatabaseForTest } from "../../../src/state/o-state-db.ts";
+import { closeAurotroneStateDatabaseForTest } from "../../../src/state/aurotrone-state-db.ts";
 import { connectUserModelAccount } from "../../../src/state/user-model-accounts.ts";
 import {
   setDisplayName,
@@ -20,9 +20,9 @@ import { withEnvAsync } from "../../../src/test-utils/env.ts";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.ts";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import type { CronJob } from "../api/types.ts";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
@@ -42,7 +42,7 @@ const people = [
   { name: "Alice Owner", email: "alice@example.test", role: "member" },
   { name: "Bob Recipient", email: "bob@example.test", role: "member" },
 ];
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 const proxies: ViteDevServer[] = [];
 const urls: string[] = [];
 const profiles: string[] = [];
@@ -198,7 +198,7 @@ const suite = createControlUiE2eSuite({
         () => provider.claim.release(),
       );
     try {
-      instance = await createOTestInstance({
+      instance = await createAurotroneTestInstance({
         name: "cron-human-owner",
         env: {
           VITEST: undefined,
@@ -356,7 +356,7 @@ const suite = createControlUiE2eSuite({
           });
           await saveCronStore(instance.state.statePath("cron", "jobs.json"), { version: 1, jobs });
         } finally {
-          closeOStateDatabaseForTest();
+          closeAurotroneStateDatabaseForTest();
         }
       });
       const config = JSON.parse(await readFile(instance.configPath, "utf8"));
@@ -395,7 +395,7 @@ suite.define(() => {
     await waitForControlUiGatewayReady(admin);
     await admin.locator('[data-test-id="cron-edit"]').click();
     await admin.locator('[data-test-id="cron-advanced"]').click();
-    const ownerPicker = admin.locator("o-select-picker:has(#cron-owner-profile-id)");
+    const ownerPicker = admin.locator("aurotrone-select-picker:has(#cron-owner-profile-id)");
     await selectPickerValue(ownerPicker, profiles[1]!);
     const artifacts =
       process.env.AUROTRONE_CAPTURE_UI_PROOF === "1"
@@ -428,7 +428,7 @@ suite.define(() => {
     });
     await member.goto(controlUiSessionUrl(urls[1]!, editorKey));
     await waitForControlUiGatewayReady(member);
-    const pane = member.locator("o-chat-pane.chat-pane-cache__pane--active");
+    const pane = member.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
     await pane.getByRole("textbox", { name: "Chat composer", exact: true }).fill(chatEditRequest);
     await pane.getByRole("button", { name: "Send message", exact: true }).click();
     await pane.locator(".chat-bubble").getByText(chatEditFinished).waitFor({ timeout: 30_000 });
@@ -614,7 +614,7 @@ suite.define(() => {
     expect(await bob.locator("#cron-name").count()).toBe(0);
     expect(await bob.locator("#cron-payload-text").isDisabled()).toBe(true);
     expect(await admin.locator("#cron-owner-profile-id").isDisabled()).toBe(false);
-    const ownerPicker = alice.locator("o-select-picker:has(#cron-owner-profile-id)");
+    const ownerPicker = alice.locator("aurotrone-select-picker:has(#cron-owner-profile-id)");
     expect(await ownerPicker.textContent()).toContain("Alice Owner");
     if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
       const artifacts = createControlUiE2eArtifactDir("automation-owner-after");
@@ -700,7 +700,7 @@ suite.define(() => {
     await rpc(admin, "sessions.create", { key: editorKey, agentId: "main" });
     await admin.goto(controlUiSessionUrl(urls[0]!, editorKey));
     await waitForControlUiGatewayReady(admin);
-    const pane = admin.locator("o-chat-pane.chat-pane-cache__pane--active");
+    const pane = admin.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
     for (const operation of ["model", "cap"] as const) {
       legacyOperation = operation;
       legacyCalls = 0;
@@ -759,7 +759,7 @@ suite.define(() => {
           }
         }
       } finally {
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
       }
     });
   }, 120_000);

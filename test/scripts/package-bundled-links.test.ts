@@ -17,7 +17,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const PACK_TIMEOUT_MS = 30_000;
 
 async function fixture(name = "fixture-bundle") {
-  const root = tempDirs.make("o-bundle-links-");
+  const root = tempDirs.make("aurotrone-bundle-links-");
   const source = path.join(root, "checkout");
   const store = path.join(root, "store");
   const packed = path.join(root, "package");
@@ -268,7 +268,7 @@ process.send('staged');`,
   });
 
   async function pnpmLinkedBundle({ storeLeftovers }: { storeLeftovers: boolean }) {
-    const root = tempDirs.make("o-bundle-pnpm-");
+    const root = tempDirs.make("aurotrone-bundle-pnpm-");
     const source = path.join(root, "checkout");
     const packed = path.join(root, "package");
     const entry = path.join(source, "node_modules/.pnpm/fixture-bundle@1.0.0/node_modules");
@@ -379,7 +379,7 @@ process.send('staged');`,
     ["missing", [], true],
     ["store-placed", ["node_modules/fixture-bundle/package.json", "node_modules/.pnpm/x/y"], true],
   ] as const)("flags a %s bundle layout for repair", async (_label, files, expected) => {
-    const root = tempDirs.make("o-bundle-tarball-");
+    const root = tempDirs.make("aurotrone-bundle-tarball-");
     const tree = path.join(root, "package");
     for (const file of ["package.json", ...files]) {
       await fs.mkdir(path.dirname(path.join(tree, file)), { recursive: true });

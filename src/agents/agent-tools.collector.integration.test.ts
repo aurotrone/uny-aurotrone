@@ -2,7 +2,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/io.js";
-import { createOCodingTools } from "./agent-tools.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
 import { applyEmbeddedAttemptToolsAllow } from "./embedded-agent-runner/run/attempt-tool-construction-plan.js";
 import { buildEmbeddedAttemptToolRunContext as buildRunContext } from "./embedded-agent-runner/run/attempt-tool-run-context.js";
 import { configureMockSubagentRegistryPersistence } from "./subagent-test-fixtures.test-helpers.js";
@@ -47,7 +47,7 @@ it.each<[string[] | undefined, boolean]>([
   setRuntimeConfigSnapshot(toolConfig);
   await addRun({ runId, childSessionKey: sessionKey, collect: true, outputSchema: schema });
   const context = buildRunContext({ toolsAllow, swarmCollector: true, swarmOutputSchema: schema });
-  const constructedTools = createOCodingTools({
+  const constructedTools = createAurotroneCodingTools({
     ...context,
     config: toolConfig,
     agentId: "main",

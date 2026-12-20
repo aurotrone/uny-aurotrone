@@ -1,5 +1,5 @@
 import { performance } from "node:perf_hooks";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import type { LookupFn } from "../src/infra/net/ssrf.js";
 import * as cliArgs from "./lib/arg-utils.mts";
 import { writeReportArtifact } from "./lib/report-cli-helpers.mts";
@@ -78,7 +78,7 @@ const TEXT_BODY = "Aurotrone web_fetch direct text benchmark body.".repeat(160);
 const MARKDOWN_BODY = "# Web Fetch Benchmark\n\n" + "- markdown list item\n".repeat(220);
 
 const lookupFn: LookupFn = async () => [{ address: "93.184.216.34", family: 4 }];
-const toolConfig: OConfig = {
+const toolConfig: AurotroneConfig = {
   tools: {
     web: {
       fetch: {

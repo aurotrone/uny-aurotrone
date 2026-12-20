@@ -52,8 +52,8 @@ const { MemorySourceIndexKernel } = await load(
 const { bindSqliteWorkerBackend } = await load(
   "extensions/memory-core/src/memory/manager-publication.worker.ts",
 );
-const { registerOAgentDatabaseIdentity } = await load(
-  "src/state/o-agent-db-identity.ts",
+const { registerAurotroneAgentDatabaseIdentity } = await load(
+  "src/state/aurotrone-agent-db-identity.ts",
 );
 const { admitMemoryVectorIndex, searchMemoryVectorIndex } = await load(
   "extensions/memory-core/src/memory/manager-search-knn.ts",
@@ -63,7 +63,7 @@ const filename = path.join(OUT, "control.sqlite");
 const db = openNodeSqliteDatabase(filename, { allowExtension: true });
 let backend;
 try {
-  registerOAgentDatabaseIdentity(db);
+  registerAurotroneAgentDatabaseIdentity(db);
   db.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON");
   const loaded = await loadSqliteVecExtension({ db });
   if (!loaded.ok) {

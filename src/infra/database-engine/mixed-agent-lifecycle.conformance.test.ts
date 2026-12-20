@@ -12,16 +12,16 @@ import { purgeDeletedAgentSessionEntries } from "../../config/sessions/session-a
 import { createNativeBindingFixture } from "../../config/sessions/session-native-binding.test-support.js";
 import { assertPluginStatePublicationSettled } from "../../plugin-state/plugin-state-publication.js";
 import { markPluginRegistryRetired } from "../../plugins/registry-lifecycle.js";
-import { readAgentDatabaseLeases } from "../../state/o-agent-db-lease-rows.js";
-import { assertNoOAgentDatabaseLeases } from "../../state/o-agent-db-lease.js";
-import { closeOAgentDatabases } from "../../state/o-agent-db-lifecycle.js";
-import { drainAgentDatabaseResources } from "../../state/o-agent-db-resources.js";
+import { readAgentDatabaseLeases } from "../../state/aurotrone-agent-db-lease-rows.js";
+import { assertNoAurotroneAgentDatabaseLeases } from "../../state/aurotrone-agent-db-lease.js";
+import { closeAurotroneAgentDatabases } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { drainAgentDatabaseResources } from "../../state/aurotrone-agent-db-resources.js";
 import {
-  closeOAgentDatabaseByPath,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+  closeAurotroneAgentDatabaseByPath,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { PostgresSyncConnection } from "../postgres-sync/connection.js";
@@ -83,8 +83,8 @@ describe.skipIf(!mixedAgentConnection).each(mixedAgentPairs)(
     it("records agent leases in the selected shared owner and releases them on close", () => {
       inAdmission(() => {
         const options = { agentId: "leased", env: env() };
-        const database = openOAgentDatabase(options);
-        const shared = openOStateDatabase(options);
+        const database = openAurotroneAgentDatabase(options);
+        const shared = openAurotroneStateDatabase(options);
         expect(isPostgresSqlConnection(database.db)).toBe(agentEngine === "postgres");
         expect(isPostgresSqlConnection(shared.db)).toBe(stateEngine === "postgres");
         const expectLease = (pathname: string) =>
@@ -94,12 +94,12 @@ describe.skipIf(!mixedAgentConnection).each(mixedAgentPairs)(
             ]),
           );
         expectLease(database.path);
-        expect(() => assertNoOAgentDatabaseLeases("leased", options)).toThrow(/still open/);
-        expect(closeOAgentDatabaseByPath(database.path)).toBe(true);
-        expect(() => assertNoOAgentDatabaseLeases("leased", options)).not.toThrow();
-        const reopened = openOAgentDatabase(options);
+        expect(() => assertNoAurotroneAgentDatabaseLeases("leased", options)).toThrow(/still open/);
+        expect(closeAurotroneAgentDatabaseByPath(database.path)).toBe(true);
+        expect(() => assertNoAurotroneAgentDatabaseLeases("leased", options)).not.toThrow();
+        const reopened = openAurotroneAgentDatabase(options);
         expectLease(reopened.path);
-        closeOAgentDatabaseByPath(reopened.path);
+        closeAurotroneAgentDatabaseByPath(reopened.path);
       });
     });
 
@@ -162,10 +162,10 @@ describe.skipIf(!mixedAgentConnection).each(mixedAgentPairs)(
       const options = { agentId: "retiring", env: env() };
       const scope = { ...options, sessionKey: "agent:retiring:main" };
       await upsertSessionEntryCore(scope, { sessionId: "retirement-before", updatedAt: 1 });
-      const database = inAdmission(() => openOAgentDatabase(options));
-      const shared = inAdmission(() => openOStateDatabase(options));
+      const database = inAdmission(() => openAurotroneAgentDatabase(options));
+      const shared = inAdmission(() => openAurotroneStateDatabase(options));
       await drainAgentDatabaseResources({ path: database.path }, async () =>
-        inAdmission(() => closeOAgentDatabaseByPath(database.path)),
+        inAdmission(() => closeAurotroneAgentDatabaseByPath(database.path)),
       );
       const target = { agentId: options.agentId, path: database.path };
       const cfg = {
@@ -253,7 +253,7 @@ describe.skipIf(!mixedAgentConnection).each(mixedAgentPairs)(
         try {
           await withBinding(async (fixture) => {
             const entry = fixture.readEntry();
-            const identity = captureOStateWorkerContext({ env: fixture.scope.env }).admission
+            const identity = captureAurotroneStateWorkerContext({ env: fixture.scope.env }).admission
               .identity.key;
             let stopWorker: (() => Promise<number>) | undefined;
             let stopped: Promise<number> | undefined;
@@ -314,7 +314,7 @@ describe.skipIf(!mixedAgentConnection).each(mixedAgentPairs)(
             }
           }, uncertainRoot);
         } finally {
-          inAdmission(() => closeOAgentDatabases(uncertainRoot));
+          inAdmission(() => closeAurotroneAgentDatabases(uncertainRoot));
           await cleanupSessionStateForTest({ stateDir: uncertainRoot });
         }
       },

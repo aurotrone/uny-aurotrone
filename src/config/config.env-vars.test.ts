@@ -24,19 +24,19 @@ import { resolveConfigEnvVars } from "./env-substitution.js";
 import { assertGatewayConfigEnvSelectionUnchanged } from "./gateway-env-selection.js";
 import { collectDurableServiceEnvVars } from "./state-dir-dotenv.js";
 import { withTempHome, writeStateDirDotEnv } from "./test-helpers.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
 const key = "AUROTRONE_TEST_ENV";
 const dotenvKey = "AUROTRONE_TEST_DOTENV";
 const shellKey = "AUROTRONE_TEST_SHELL";
-const config = (vars: Record<string, string>): OConfig => ({ env: { vars } });
+const config = (vars: Record<string, string>): AurotroneConfig => ({ env: { vars } });
 const prepareChange = (
-  previousConfig: OConfig,
-  nextConfig: OConfig,
+  previousConfig: AurotroneConfig,
+  nextConfig: AurotroneConfig,
   env?: NodeJS.ProcessEnv,
 ) => prepareEnv({ previousConfig, nextConfig, env });
 const windows = () => vi.spyOn(process, "platform", "get").mockReturnValue("win32");
-function applied(source: OConfig) {
+function applied(source: AurotroneConfig) {
   const env = {};
   applyConfigEnvVars(source, env);
   return env;
@@ -62,12 +62,12 @@ describe("config env vars", () => {
     expect(
       applied({
         env: {
-          O_Config_ReadOnly: "1",
+          Aurotrone_Config_ReadOnly: "1",
           vars: {
             ...Object.fromEntries(
               `AUROTRONE_CONFIG_READONLY AUROTRONE_CONFIG_READONLY_NOTICE BASH_ENV SHELL HOME ZDOTDIR
                AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS
-               o_allow_older_binary_destructive_actions AUROTRONE_INCLUDE_ROOTS`
+               aurotrone_allow_older_binary_destructive_actions AUROTRONE_INCLUDE_ROOTS`
                 .split(/\s+/)
                 .map((name) => [name, "/tmp/blocked"]),
             ),
@@ -83,7 +83,7 @@ describe("config env vars", () => {
     ).toEqual({ AUROTRONE_NIX_MODE: "1", VALID: "literal" });
   });
 
-  it.each<[string, OConfig]>([
+  it.each<[string, AurotroneConfig]>([
     [
       "malformed entries",
       JSON.parse(
@@ -202,10 +202,10 @@ describe("config env vars", () => {
   it("preserves Windows case-insensitive precedence in a merged runtime env", () => {
     windows();
     const merged = createConfigRuntimeEnv(config({ AUROTRONE_LOAD_SHELL_ENV: "1" }), {
-      O_Load_Shell_Env: "0",
+      Aurotrone_Load_Shell_Env: "0",
     });
     expect(merged.AUROTRONE_LOAD_SHELL_ENV).toBe("0");
-    expect(Object.keys(merged)).toEqual(["O_Load_Shell_Env"]);
+    expect(Object.keys(merged)).toEqual(["Aurotrone_Load_Shell_Env"]);
   });
 
   it.each([false, true])(

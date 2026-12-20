@@ -4,9 +4,9 @@ import fs from "node:fs/promises";
 import { homedir as defaultHomedir } from "node:os";
 import path from "node:path";
 import { prepareSqliteAuditRecord } from "../infra/sqlite-audit-record.kernel.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import {
   CONFIG_SNAPSHOT_SCOPE,
   CONFIG_SNAPSHOT_KEY,
@@ -182,8 +182,8 @@ export async function readLatestConfigSnapshotAuditRecordAsync(
   assertCurrent?.();
   try {
     const env = resolveConfigAuditStoreEnv(resolveConfigAuditStoreContext(params));
-    const context = captureOStateWorkerContext({ env });
-    const result = await executeExistingOStateRead(
+    const context = captureAurotroneStateWorkerContext({ env });
+    const result = await executeExistingAurotroneStateRead(
       { env },
       { type: "config.snapshot.read" },
       { context, current: true },
@@ -222,7 +222,7 @@ async function writeConfigSnapshotAuditRecord(
   assertCurrent?.();
   try {
     const env = resolveConfigAuditStoreEnv(resolveConfigAuditStoreContext(params));
-    const context = captureOStateWorkerContext({ env });
+    const context = captureAurotroneStateWorkerContext({ env });
     const input = {
       record:
         params.snapshot === null
@@ -235,7 +235,7 @@ async function writeConfigSnapshotAuditRecord(
       expectedPayloadJson:
         params.expectedSnapshot === null ? null : JSON.stringify(params.expectedSnapshot),
     };
-    const written = await runOStateWorkerOperation(
+    const written = await runAurotroneStateWorkerOperation(
       context,
       (store) => store.execute({ type: "config.snapshot.upsert", input }),
       { assertCurrent },

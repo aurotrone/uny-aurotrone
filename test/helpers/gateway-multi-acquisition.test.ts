@@ -9,7 +9,7 @@ import { createDeferred } from "./promise.js";
 afterEach(() => {
   vi.doUnmock("vitest");
   vi.doUnmock("./gateway-e2e-harness.js");
-  vi.doUnmock("./o-test-instance.js");
+  vi.doUnmock("./aurotrone-test-instance.js");
   vi.resetModules();
 });
 
@@ -127,8 +127,8 @@ it.each(["none", "gateway", "both"] as const)(
       }),
     );
     // mock-isolation: Inject owned fixtures instead of creating real Gateway state or processes.
-    vi.doMock("./o-test-instance.js", () => ({
-      createOTestInstance: async () => instances[nextInstance++],
+    vi.doMock("./aurotrone-test-instance.js", () => ({
+      createAurotroneTestInstance: async () => instances[nextInstance++],
     }));
     let passive: Promise<unknown> | undefined;
     let cleanup: Promise<unknown> | undefined;
@@ -218,8 +218,8 @@ it.each(["server", "node"] as const)(
     let serverIndex = 0;
     mockHarness(boundary === "node" ? acquire : vi.fn());
     // mock-isolation: Control late acquisition without creating real Gateway state or processes.
-    vi.doMock("./o-test-instance.js", () => ({
-      createOTestInstance:
+    vi.doMock("./aurotrone-test-instance.js", () => ({
+      createAurotroneTestInstance:
         boundary === "server" ? acquire : async () => servers[serverIndex++],
     }));
     let bodyResult: Promise<unknown> | undefined;

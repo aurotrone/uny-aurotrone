@@ -11,8 +11,8 @@ import { listDirectoryTreeStrictSync } from "../../infra/directory-walk.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
-const runtimeParent = fs.realpathSync(tempDirs.make("o-selection-runtime-"));
-const childTempDir = fs.realpathSync(tempDirs.make("o-selection-tmp-"));
+const runtimeParent = fs.realpathSync(tempDirs.make("aurotrone-selection-runtime-"));
+const childTempDir = fs.realpathSync(tempDirs.make("aurotrone-selection-tmp-"));
 
 beforeEach(() => {
   fs.rmSync(path.join(runtimeParent, "runtime"), { recursive: true, force: true });
@@ -77,7 +77,7 @@ function cliEnv(root: string, env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 function gatewayRunCliScript(args: string[]): string {
   return `
       import { registerHooks } from "node:module";
-      const calls = globalThis[Symbol.for("o.test.startupAllowanceCalls")] = [];
+      const calls = globalThis[Symbol.for("aurotrone.test.startupAllowanceCalls")] = [];
       registerHooks({
         resolve(specifier, context, nextResolve) {
           if (specifier === "./run.js" && /\\/cli\\/gateway-cli\\/run-command\\.(?:ts|js)$/.test(context.parentURL ?? "")) {
@@ -85,7 +85,7 @@ function gatewayRunCliScript(args: string[]): string {
               shortCircuit: true,
               url: "data:text/javascript," + encodeURIComponent(
                 'export async function runGatewayCommand(opts) {' +
-                'globalThis[Symbol.for("o.test.startupAllowanceCalls")].push({' +
+                'globalThis[Symbol.for("aurotrone.test.startupAllowanceCalls")].push({' +
                 'dev: opts.dev === true, allowUnconfigured: opts.allowUnconfigured === true }); }'
               ),
             };
@@ -118,7 +118,7 @@ describe("Gateway config selection before migration admission", () => {
   it.each(["lean", "standard"] as const)(
     "selects %s before startup admission creates core workers",
     async (profile) => {
-      const { configPath, env, options } = createFixture("o-startup-resources-");
+      const { configPath, env, options } = createFixture("aurotrone-startup-resources-");
       writeJson(configPath, {
         gateway: { mode: "local", resources: { profile } },
         plugins: { enabled: false },
@@ -146,15 +146,15 @@ describe("Gateway config selection before migration admission", () => {
   );
 
   it("refuses ambiguous legacy text keys without changing database bytes or references", async () => {
-    const { root, configPath, env, options } = createFixture("o-startup-key-conflict-");
+    const { root, configPath, env, options } = createFixture("aurotrone-startup-key-conflict-");
     writeJson(configPath, { gateway: { mode: "local" }, plugins: { enabled: false } });
     const seeded = await runIsolatedModuleScript(
       cliEnv(root, env),
       `
       // Load the state owner inside the isolated native process, not the Vitest module graph.
-      const { openOStateDatabase, closeOStateDatabaseAsync } = await import("./src/state/o-state-db.ts");
-      const { AUROTRONE_STATE_SCHEMA_VERSION } = await import("./src/state/o-schema-versions.ts");
-      const database = openOStateDatabase();
+      const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } = await import("./src/state/aurotrone-state-db.ts");
+      const { AUROTRONE_STATE_SCHEMA_VERSION } = await import("./src/state/aurotrone-schema-versions.ts");
+      const database = openAurotroneStateDatabase();
       // Visit the reference first so refusal must roll back an already completed conversion.
       database.db.exec(\`
         CREATE TABLE legacy_references (
@@ -167,7 +167,7 @@ describe("Gateway config selection before migration admission", () => {
         PRAGMA wal_checkpoint(TRUNCATE);
       \`);
       const pathname = database.path;
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       console.log("__RESULT__" + JSON.stringify({ pathname }));
       `,
       options,
@@ -201,7 +201,7 @@ describe("Gateway config selection before migration admission", () => {
   }, 120_000);
 
   it("accepts its startup migration and refuses external drift after the admitted reread", async () => {
-    const { configPath, env, options } = createFixture("o-startup-owned-config-");
+    const { configPath, env, options } = createFixture("aurotrone-startup-owned-config-");
     fs.writeFileSync(
       configPath,
       JSON.stringify({
@@ -222,12 +222,12 @@ describe("Gateway config selection before migration admission", () => {
       // Exercise native startup module loading in the isolated process.
       const { selectGatewayRunEnvironment, prepareGatewayRunBootstrap, recheckGatewayRunBootstrap } = await import("./src/cli/gateway-cli/pre-bootstrap.ts");
       const { runStartupConfigPreflight } = await import("./src/commands/startup-config-preflight.ts");
-      const { openOStateDatabase, closeOStateDatabaseAsync } = await import("./src/state/o-state-db.ts");
+      const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } = await import("./src/state/aurotrone-state-db.ts");
       const { ExitError } = await import("./src/runtime.ts");
       const runtime = { log() {}, error: console.error, exit(code) { throw new ExitError(code); } };
       const params = { opts: {}, runtime };
-      openOStateDatabase({ env: process.env });
-      await closeOStateDatabaseAsync();
+      openAurotroneStateDatabase({ env: process.env });
+      await closeAurotroneStateDatabaseAsync();
       if (!await selectGatewayRunEnvironment(params)) throw new Error("selection refused");
       if (!await prepareGatewayRunBootstrap(params)) throw new Error("preparation refused");
       const ready = await runStartupConfigPreflight({
@@ -259,7 +259,7 @@ describe("Gateway config selection before migration admission", () => {
   }, 75_000);
 
   it("accepts a Doctor-repaired escaped reference and refuses later config drift", async () => {
-    const { configPath, env, options } = createFixture("o-startup-reference-repair-");
+    const { configPath, env, options } = createFixture("aurotrone-startup-reference-repair-");
     const apiKey = "$${STARTUP_MEMORY_KEY}";
     const original = JSON.stringify({
       agents: { defaults: { memorySearch: { remote: { apiKey } } } },
@@ -330,7 +330,7 @@ describe("Gateway config selection before migration admission", () => {
     "preserves $name through startup without writing config",
     async ({ apiKey, managed, included }) => {
       const { stateDir, configPath, env, options } = createFixture(
-        "o-managed-env-selection-",
+        "aurotrone-managed-env-selection-",
       );
       const providers = {
         minimax: {
@@ -398,7 +398,7 @@ describe("Gateway config selection before migration admission", () => {
   ])(
     "prepares recovery safely for $name",
     async ({ name, code }) => {
-      const { stateDir, configPath, env, options } = createFixture("o-recovery-selection-");
+      const { stateDir, configPath, env, options } = createFixture("aurotrone-recovery-selection-");
       const healthy = {
         gateway: { mode: "local" },
         plugins: { enabled: false },
@@ -473,7 +473,7 @@ describe("Gateway config selection before migration admission", () => {
     "preserves every state artifact with backup=%s",
     async (withBackup) => {
       const { root, stateDir, configPath, env, options } = createFixture(
-        "o-readonly-bootstrap-",
+        "aurotrone-readonly-bootstrap-",
       );
       const plugins = {
         enabled: false,
@@ -541,7 +541,7 @@ describe("Gateway config selection before migration admission", () => {
   ])(
     "applies CLI startup admission for %j (exit %i)",
     async (args, code, error, plugin) => {
-      const { root, configPath, env, options } = createFixture("o-startup-admission-");
+      const { root, configPath, env, options } = createFixture("aurotrone-startup-admission-");
       if (plugin) {
         const pluginDir = path.join(root, "plugins", plugin);
         fs.mkdirSync(pluginDir, { recursive: true });
@@ -551,7 +551,7 @@ describe("Gateway config selection before migration admission", () => {
           aurotrone: { extensions: ["./index.js"] },
         });
         fs.writeFileSync(path.join(pluginDir, "index.js"), "export default {};\n");
-        writeJson(path.join(pluginDir, "o.plugin.json"), {
+        writeJson(path.join(pluginDir, "aurotrone.plugin.json"), {
           id: plugin,
           configSchema: {
             type: "object",

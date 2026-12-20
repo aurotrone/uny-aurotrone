@@ -42,7 +42,7 @@ function clearSessionTypingStateValue(state: SessionTypingState): void {
 }
 
 const sessionTypingState = resolveGlobalSingleton<SessionTypingState>(
-  Symbol.for("o.sessionTypingState"),
+  Symbol.for("aurotrone.sessionTypingState"),
   () => ({ broadcasts: new Map(), connections: new Map() }),
   clearSessionTypingStateValue,
 );

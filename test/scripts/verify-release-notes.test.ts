@@ -44,7 +44,7 @@ import {
   subtractShippedPullRequests,
   validateReleaseProvenanceOverrides,
   withoutExcludedContributionRecords,
-} from "../../.agents/skills/o-changelog-update/scripts/verify-release-notes.mjs";
+} from "../../.agents/skills/aurotrone-changelog-update/scripts/verify-release-notes.mjs";
 import { validateCandidateChangelogProvenance } from "../../scripts/lib/release-candidate-changelog.mts";
 import { splitChangelog, writeReleaseChangelog } from "../../scripts/lib/release-changelog.mjs";
 import { renderGithubReleaseNotes } from "../../scripts/render-github-release-notes.mts";
@@ -123,7 +123,7 @@ function importLinearCommits(cwd: string, base: string, subjects: string[]) {
   const commits = subjects.map((subject, index) =>
     [
       "commit refs/heads/main",
-      "committer Aurotrone Test <test@o.invalid> 1700000000 +0000",
+      "committer Aurotrone Test <test@aurotrone.invalid> 1700000000 +0000",
       "data " + Buffer.byteLength(subject),
       subject,
       ...(index === 0 ? ["from " + base] : []),
@@ -134,7 +134,7 @@ function importLinearCommits(cwd: string, base: string, subjects: string[]) {
 }
 
 const verifier = resolve(
-  ".agents/skills/o-changelog-update/scripts/verify-release-notes.mjs",
+  ".agents/skills/aurotrone-changelog-update/scripts/verify-release-notes.mjs",
 );
 
 function git(cwd: string, args: string[], extraEnv: Record<string, string> = {}): string {
@@ -144,9 +144,9 @@ function git(cwd: string, args: string[], extraEnv: Record<string, string> = {})
     env: {
       ...process.env,
       GIT_AUTHOR_NAME: "Aurotrone Test",
-      GIT_AUTHOR_EMAIL: "test@o.invalid",
+      GIT_AUTHOR_EMAIL: "test@aurotrone.invalid",
       GIT_COMMITTER_NAME: "Aurotrone Test",
-      GIT_COMMITTER_EMAIL: "test@o.invalid",
+      GIT_COMMITTER_EMAIL: "test@aurotrone.invalid",
       ...extraEnv,
     },
   }).trim();
@@ -219,7 +219,7 @@ function readManifest(cwd: string) {
 }
 
 function readReleaseEntry(cwd: string) {
-  return readFileSync(join(cwd, "CHANGELOG.md"), "utf8");
+  return readFileSync(join(cwd, "CHANGELOG/2026.7.1.md"), "utf8");
 }
 
 function expectFailure(result: ReturnType<typeof runVerifier>, error: string) {
@@ -240,7 +240,7 @@ describe("release-note verification", () => {
   ])(
     "checks selected release history: $branch, local ahead=$localAhead",
     ({ localAhead, branch, accepted }) => {
-      const { cwd, base } = seedRepository("o-pushed-branch-", "main");
+      const { cwd, base } = seedRepository("aurotrone-pushed-branch-", "main");
       splitChangelog({ rootDir: cwd });
       const target = commitAll(cwd, "chore: candidate");
       git(cwd, ["branch", "release/2026.7.1", localAhead ? target : base]);
@@ -263,7 +263,7 @@ describe("release-note verification", () => {
     (state) => {
       const version = "2026.11.4";
       const { cwd, base } = seedRepository(
-        "o-pinned-source-",
+        "aurotrone-pinned-source-",
         undefined,
         createReleaseNotesFixtureLines(version).join("\n"),
       );
@@ -278,7 +278,7 @@ describe("release-note verification", () => {
       } else {
         writeFileSync(
           entry,
-          `## ${version}\n\n<!-- o-docs-mirror-v1 {} -->\nReader prose.\n`,
+          `## ${version}\n\n<!-- aurotrone-docs-mirror-v1 {} -->\nReader prose.\n`,
         );
       }
       const before = git(cwd, ["diff"]);
@@ -341,7 +341,7 @@ syncBuiltinESMExports();
         expect(output.changelogSource).toEqual({
           ref: sourceRef,
           sourcePath: `CHANGELOG/${version}.md`,
-          recordPath: `CHANGELOG.md${version}.md`,
+          recordPath: `CHANGELOG/records/${version}.md`,
           format: "initial",
         });
         expect(output.errors ?? []).toEqual([]);
@@ -369,7 +369,7 @@ syncBuiltinESMExports();
     { args: ["--source-ref", "HEAD", "--version", "../bad"], error: "Invalid changelog version" },
     { args: ["--source-ref", "HEAD", "--write-ledger"], error: "cannot be combined" },
   ])("rejects invalid pinned source invocation $args", ({ args, error }) => {
-    const { cwd } = seedRepository("o-source-ref-invalid-");
+    const { cwd } = seedRepository("aurotrone-source-ref-invalid-");
     const before = git(cwd, ["status", "--porcelain"]);
     const result = runVerifier(cwd, { write: false, extraArgs: args });
     expectFailure(result, error);
@@ -377,8 +377,8 @@ syncBuiltinESMExports();
   });
 
   it("rejects a selected immutable docs mirror even with initial working-tree notes", () => {
-    const { cwd, changelog } = seedRepository("o-source-ref-mirror-");
-    writeFileSync(join(cwd, "CHANGELOG.md"), changelog + "\n<!-- o-docs-mirror-v1 {} -->\n");
+    const { cwd, changelog } = seedRepository("aurotrone-source-ref-mirror-");
+    writeFileSync(join(cwd, "CHANGELOG.md"), changelog + "\n<!-- aurotrone-docs-mirror-v1 {} -->\n");
     commitAll(cwd, "docs: mirror");
     writeFileSync(join(cwd, "CHANGELOG.md"), changelog);
     const result = runVerifier(cwd, { write: false, extraArgs: ["--source-ref", "HEAD"] });
@@ -389,7 +389,7 @@ syncBuiltinESMExports();
   it.each(["--manifest", "--github-snapshot"])(
     "rejects %s overwriting pinned-source artifact paths",
     (flag) => {
-      const { cwd } = seedRepository("o-source-ref-output-");
+      const { cwd } = seedRepository("aurotrone-source-ref-output-");
       splitChangelog({ rootDir: cwd });
       commitAll(cwd, "docs: split");
       const before = git(cwd, ["status", "--porcelain"]);
@@ -402,8 +402,8 @@ syncBuiltinESMExports();
       };
       for (const file of [
         "CHANGELOG.md",
-        "CHANGELOG.md",
-        "CHANGELOG.md2026.7.1.md",
+        "CHANGELOG/2026.7.1.md",
+        "CHANGELOG/records/2026.7.1.md",
       ]) {
         expectRejectedOutput(join(cwd, file));
       }
@@ -419,13 +419,13 @@ syncBuiltinESMExports();
   );
 
   it("preserves concurrent edits during ledger generation", () => {
-    const artifact = "CHANGELOG.md";
-    const { cwd, base } = seedRepository("o-notes-concurrent-");
+    const artifact = "CHANGELOG/2026.7.1.md";
+    const { cwd, base } = seedRepository("aurotrone-notes-concurrent-");
     splitChangelog({ rootDir: cwd });
     const initialized = runVerifier(cwd, { base });
     expect(initialized.status, initialized.stderr).toBe(0);
     const before = new Map(
-      ["CHANGELOG.md", "CHANGELOG.md", "CHANGELOG.md2026.7.1.md"].map((file) => [
+      ["CHANGELOG.md", "CHANGELOG/2026.7.1.md", "CHANGELOG/records/2026.7.1.md"].map((file) => [
         file,
         readFileSync(join(cwd, file), "utf8"),
       ]),
@@ -459,14 +459,14 @@ syncBuiltinESMExports();
   });
 
   it.each([false, true])("explains shallow history recovery (%s)", (canonicalMain) => {
-    const origin = initRepository("o-shallow-release-origin-", "main");
+    const origin = initRepository("aurotrone-shallow-release-origin-", "main");
     git(origin, ["config", "commit.gpgsign", "false"]);
     writeFileSync(join(origin, "CHANGELOG.md"), createReleaseNotesFixtureLines().join("\n"));
     commitAll(origin, "chore: baseline");
     git(origin, ["tag", "--no-sign", "v2026.7.1"]);
     commitAll(origin, "chore: candidate");
 
-    const cloneParent = tempDirs.make("o-shallow-release-clone-");
+    const cloneParent = tempDirs.make("aurotrone-shallow-release-clone-");
     const cwd = join(cloneParent, "repo");
     git(cloneParent, ["clone", "-q", "--depth=1", "--no-tags", `file://${origin}`, cwd]);
     git(cwd, ["fetch", "-q", "--depth=1", "origin", "tag", "v2026.7.1"]);
@@ -486,7 +486,7 @@ syncBuiltinESMExports();
   });
 
   it("rejects an off-branch generation target before release-note discovery", () => {
-    const { cwd, target: base } = seedSplitRepository("o-off-branch-notes-", "2026.7.1", {
+    const { cwd, target: base } = seedSplitRepository("aurotrone-off-branch-notes-", "2026.7.1", {
       branch: "main",
     });
     git(cwd, ["branch", "release/2026.7.1", base]);
@@ -501,11 +501,11 @@ syncBuiltinESMExports();
     });
 
     expectFailure(result, "is not reachable from canonical release branch release/2026.7.1");
-    expect(readdirSync(join(cwd, ".git"))).not.toContain("o-release-cache");
+    expect(readdirSync(join(cwd, ".git"))).not.toContain("aurotrone-release-cache");
   });
 
   it("initializes a missing target section before writing its contribution record", () => {
-    const { cwd, target } = seedSplitRepository("o-initial-release-notes-", "2026.6.11");
+    const { cwd, target } = seedSplitRepository("aurotrone-initial-release-notes-", "2026.6.11");
     const version = "2026.7.1-beta.1";
 
     const result = runVerifier(cwd, { base: target, target, version });
@@ -514,13 +514,13 @@ syncBuiltinESMExports();
     expect(readFileSync(join(cwd, `CHANGELOG/${version}.md`), "utf8")).toContain(
       [`## ${version}`, "", "### Highlights", "", "### Changes", "", "### Fixes"].join("\n"),
     );
-    expect(readFileSync(join(cwd, `CHANGELOG.md${version}.md`), "utf8")).toContain(
+    expect(readFileSync(join(cwd, `CHANGELOG/records/${version}.md`), "utf8")).toContain(
       "0 in-range PRs + 0 retained seed-only PRs = 0 unique PRs",
     );
   });
 
   it("verifies extended-stable GitHub notes with their regular-stable context", () => {
-    const cwd = tempDirs.make("o-extended-stable-notes-");
+    const cwd = tempDirs.make("aurotrone-extended-stable-notes-");
     const bin = join(cwd, "bin");
     mkdirSync(bin);
     git(cwd, ["init", "-q", "-b", "main"]);
@@ -538,7 +538,7 @@ syncBuiltinESMExports();
       changelog: verifiedChangelog,
       version,
       tag,
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       regularStableVersion,
     }).body;
     installGithubCli(
@@ -574,7 +574,7 @@ syncBuiltinESMExports();
     "freezes published $previous (divergent=$divergent, candidate=$candidateVersion) and reuses it after publication",
     ({ previous, divergent, candidateVersion }) => {
       const version = candidateVersion ?? "2026.7.1-beta.3";
-      const { cwd, target } = seedSplitRepository("o-npm-beta-notes-", version, {
+      const { cwd, target } = seedSplitRepository("aurotrone-npm-beta-notes-", version, {
         message: "docs: prepare delta",
       });
       if (divergent) {
@@ -607,7 +607,7 @@ syncBuiltinESMExports();
         target,
         version,
       });
-      const record = readFileSync(join(cwd, `CHANGELOG.md${version}.md`), "utf8");
+      const record = readFileSync(join(cwd, `CHANGELOG/records/${version}.md`), "utf8");
       expect(record).toContain(`${capturedBase}..${target}`);
       if (divergent) {
         expect(record).toContain(`Shipped baseline exclusions: v${previous} (0 PRs).`);
@@ -632,7 +632,7 @@ syncBuiltinESMExports();
   );
 
   it("refuses docs mirrors before source or GitHub work and preserves frozen records", () => {
-    const cwd = tempDirs.make("o-mirror-generation-");
+    const cwd = tempDirs.make("aurotrone-mirror-generation-");
     writeFileSync(
       join(cwd, "CHANGELOG.md"),
       [
@@ -646,9 +646,9 @@ syncBuiltinESMExports();
       ].join("\n"),
     );
     splitChangelog({ rootDir: cwd });
-    const entryPath = join(cwd, "CHANGELOG.md");
-    const recordPath = join(cwd, "CHANGELOG.md2026.7.1.md");
-    const mirror = "## 2026.7.1\n\n<!-- o-docs-mirror-v1 {} -->\n\nApproved reader prose.\n";
+    const entryPath = join(cwd, "CHANGELOG/2026.7.1.md");
+    const recordPath = join(cwd, "CHANGELOG/records/2026.7.1.md");
+    const mirror = "## 2026.7.1\n\n<!-- aurotrone-docs-mirror-v1 {} -->\n\nApproved reader prose.\n";
     writeFileSync(entryPath, mirror);
     const record = readFileSync(recordPath, "utf8");
     const index = readFileSync(join(cwd, "CHANGELOG.md"), "utf8");
@@ -666,10 +666,10 @@ syncBuiltinESMExports();
 
   it("credits human maintainers but excludes automation identities", () => {
     expect(isEligibleHandle("human-contributor")).toBe(true);
-    expect(isEligibleHandle("aarav")).toBe(true);
+    expect(isEligibleHandle("aurotrone")).toBe(true);
     expect(isEligibleHandle("copilot-contributor")).toBe(true);
     for (const handle of [
-      "aarav-oai",
+      "aurotrone-oai",
       "hugin-bot",
       "roboauro-bot",
       "tideauro-bot",
@@ -714,7 +714,7 @@ syncBuiltinESMExports();
         "#### Linked issues",
         "- #20",
       ].join("\n");
-      const { cwd, base } = seedRepository("o-release-notes-legacy-lookup-", "main", notes);
+      const { cwd, base } = seedRepository("aurotrone-release-notes-legacy-lookup-", "main", notes);
       splitChangelog({ rootDir: cwd });
       const issue = {
         __typename: "Issue",
@@ -759,7 +759,7 @@ console.log(JSON.stringify({ data }));
   );
 
   it("batches merge metadata, skips carrier lookups, and replays a warm snapshot", () => {
-    const { cwd, base } = seedRepository("o-release-notes-batched-", "main");
+    const { cwd, base } = seedRepository("aurotrone-release-notes-batched-", "main");
     const count = 237;
     importLinearCommits(
       cwd,
@@ -857,7 +857,7 @@ console.log(JSON.stringify({ data }));
   });
 
   it("fails before querying an unbounded set of ambiguous commits", () => {
-    const { cwd, base } = seedRepository("o-release-notes-bounded-", "main");
+    const { cwd, base } = seedRepository("aurotrone-release-notes-bounded-", "main");
     importLinearCommits(
       cwd,
       base,
@@ -873,7 +873,7 @@ console.log(JSON.stringify({ data }));
   });
 
   it("reports deleted contextual references without rendering or crediting them", () => {
-    const { cwd, base } = seedRepository("o-release-notes-deleted-ref-", "main");
+    const { cwd, base } = seedRepository("aurotrone-release-notes-deleted-ref-", "main");
     git(cwd, [
       "commit",
       "--allow-empty",
@@ -920,7 +920,7 @@ process.exitCode = errors.length ? 1 : 0;
     expect(manifest.pullRequests).toHaveLength(1);
     expect(manifest.pullRequests[0].relatedReferences).toEqual([]);
     expect(JSON.parse(result.stdout).source.references).toBe(1);
-    const record = readFileSync(join(cwd, "CHANGELOG.md2026.7.1.md"), "utf8");
+    const record = readFileSync(join(cwd, "CHANGELOG/records/2026.7.1.md"), "utf8");
     expect(record).toContain("**PR #156166** Thanks @contributor.");
     expect(record).not.toContain("155121");
   });
@@ -1108,7 +1108,7 @@ process.exitCode = errors.length ? 1 : 0;
     const evidencePath = join(cwd, "historical.json");
     const evidenceBytes = JSON.stringify({
       schemaVersion: 1,
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       base: historicalBase,
       target: covered,
       responses: {
@@ -1209,10 +1209,10 @@ process.exitCode = errors.length ? 1 : 0;
         coveredCommit: covered,
       },
     ]);
-    const [snapshotFile] = readdirSync(join(cwd, ".git/o-release-cache"));
+    const [snapshotFile] = readdirSync(join(cwd, ".git/aurotrone-release-cache"));
     assert(snapshotFile, "collector must persist a live GitHub snapshot");
     const liveSnapshot = JSON.parse(
-      readFileSync(join(cwd, ".git/o-release-cache", snapshotFile), "utf8"),
+      readFileSync(join(cwd, ".git/aurotrone-release-cache", snapshotFile), "utf8"),
     );
     expect(liveSnapshot.target).toBe(target);
     expect(JSON.stringify(liveSnapshot)).not.toContain("historicalProvenance");
@@ -1315,7 +1315,7 @@ process.exitCode = errors.length ? 1 : 0;
             : {
                 nodes: evidenceNodes,
                 snapshot: {
-                  repository: "o/o",
+                  repository: "aurotrone/aurotrone",
                   base,
                   target: merge,
                   sha256: "e".repeat(64),
@@ -1381,7 +1381,7 @@ process.exitCode = errors.length ? 1 : 0;
       const response = { data: { n122: { issueOrPullRequest: node } } };
       const snapshot = {
         schemaVersion: 1,
-        repository: mode === "repository" ? "other/repo" : "o/o",
+        repository: mode === "repository" ? "other/repo" : "aurotrone/aurotrone",
         base: mode === "base" ? target : base,
         target: mode === "target" ? "main" : target,
         responses: {
@@ -1538,11 +1538,11 @@ process.exitCode = errors.length ? 1 : 0;
   );
 
   it("stores default GitHub snapshots in the shared Git common directory", () => {
-    const commonDir = resolve("/tmp/o-shared-git");
+    const commonDir = resolve("/tmp/aurotrone-shared-git");
     expect(defaultGithubSnapshotPath("a".repeat(40), "b".repeat(40), commonDir)).toBe(
       join(
         commonDir,
-        "o-release-cache",
+        "aurotrone-release-cache",
         `verify-release-notes-${"a".repeat(40)}-${"b".repeat(40)}.json`,
       ),
     );
@@ -1713,7 +1713,7 @@ Release provenance for ${hash} -> #3`
   });
 
   it("checks canonical main origins through the production Git matcher", () => {
-    const { cwd, base } = seedRepository("o-release-original-", "main");
+    const { cwd, base } = seedRepository("aurotrone-release-original-", "main");
     writeFileSync(join(cwd, "shared.txt"), "main\n");
     const main = commitAll(cwd, "fix: durable  writes (#7)");
     const mainNode = {
@@ -1911,12 +1911,12 @@ validate(new Map([[source, [9]]]), new Map([[9, node]]), main, undefined, () => 
       } else {
         expect(first).toEqual({ data: 1 });
         expect(
-          githubApiWithSnapshot(["repos/o/o/releases/tags/v1"], fetchApi, state),
+          githubApiWithSnapshot(["repos/aurotrone/aurotrone/releases/tags/v1"], fetchApi, state),
         ).toEqual({ data: 2 });
         persistGithubSnapshot(state);
         const second = createGithubSnapshotState(options);
         expect(githubApiWithSnapshot(args, fetchApi, second)).toEqual({ data: 1 });
-        expect(fetchedArgs).toEqual([args, ["repos/o/o/releases/tags/v1"]]);
+        expect(fetchedArgs).toEqual([args, ["repos/aurotrone/aurotrone/releases/tags/v1"]]);
         expect(second).toMatchObject({ hits: 1, misses: 0 });
         expect(fetches).toBe(2);
       }
@@ -2099,7 +2099,7 @@ validate(new Map([[source, [9]]]), new Map([[9, node]]), main, undefined, () => 
     },
     {
       name: "qualified references beside CSS values",
-      source: "O/O#123 --bg #262624; o/o#456 and Other/Repo#123456.",
+      source: "Aurotrone/Aurotrone#123 --bg #262624; aurotrone/aurotrone#456 and Other/Repo#123456.",
       expected: [123, 456],
     },
     {
@@ -2167,7 +2167,7 @@ validate(new Map([[source, [9]]]), new Map([[9, node]]), main, undefined, () => 
   it.each(["backport", "forward-port"])(
     "credits canonical main through %s and rejects stale generated thanks",
     (direction) => {
-      const { cwd, base, changelog } = seedRepository("o-release-credit-", "main");
+      const { cwd, base, changelog } = seedRepository("aurotrone-release-credit-", "main");
       const helpers = Array.from({ length: 21 }, (_, index) => ({
         email: "helper" + (index + 1) + "@example.invalid",
         login: index === 0 ? "original-helper" : "original-helper-" + (index + 1),
@@ -2212,7 +2212,7 @@ validate(new Map([[source, [9]]]), new Map([[9, node]]), main, undefined, () => 
         ]);
         target = git(cwd, ["rev-parse", "HEAD"]);
       }
-      const stale = `${changelog}- Preserve playback errors by @aarav and @original-helper. (#21) Thanks @RomneyDa.\n\n${contributionRecord(base, target, ["- **PR #21** Related #20. Thanks @RomneyDa."])}`;
+      const stale = `${changelog}- Preserve playback errors by @aurotrone and @original-helper. (#21) Thanks @RomneyDa.\n\n${contributionRecord(base, target, ["- **PR #21** Related #20. Thanks @RomneyDa."])}`;
       writeFileSync(join(cwd, "CHANGELOG.md"), stale);
       const seed = commitAll(cwd, "docs: old credit");
       installGithubCli(
@@ -2226,7 +2226,7 @@ const query = process.argv.find((arg) => arg.startsWith("query="))?.slice(6) ?? 
 const data = {};
 for (const [, alias, hash, fields] of query.matchAll(/(c\\d+): repository[\\s\\S]*?object\\(expression: "([0-9a-f]+)"\\)([\\s\\S]*?)(?=c\\d+: repository|$)/g)) {
   const authors = [
-    { email: "author@example.invalid", user: { login: "aarav" } },
+    { email: "author@example.invalid", user: { login: "aurotrone" } },
     ...helpers.map(({ email, login }) => ({ email, user: { login } })),
     { email: "bot@example.invalid", user: { login: "aurosweeper" } },
     { email: "223556219+Copilot@users.noreply.github.com", user: { login: "Copilot" } },
@@ -2248,7 +2248,7 @@ for (const [, alias, rawNumber] of query.matchAll(/(n\\d+): repository[\\s\\S]*?
   data[alias] = { issueOrPullRequest: number === 21 ? {
     __typename: "PullRequest", number, title: "fix: preserve playback errors", baseRefName: "main",
     mergedAt: "2020-01-01T00:00:00Z", mergeCommit: { oid: original, message: ${JSON.stringify(originalMessage)} },
-    author: { __typename: "User", login: "aarav" }, closingIssuesReferences: { nodes: [{ number: 20 }], pageInfo: { hasNextPage: false } }
+    author: { __typename: "User", login: "aurotrone" }, closingIssuesReferences: { nodes: [{ number: 20 }], pageInfo: { hasNextPage: false } }
   } : { __typename: "Issue", number, title: "Playback failed", author: { __typename: "User", login: "reporter" }, closedByPullRequestsReferences: { nodes: [], pageInfo: { hasNextPage: false } } } };
 }
 for (const [, alias, login] of query.matchAll(/(u\\d+): user\\(login: "([^"]+)"\\)/g)) data[alias] = { __typename: "User", login };
@@ -2267,12 +2267,12 @@ console.log(JSON.stringify({ data }));
         });
       const generated = run(true);
       expectCleanSuccess(generated);
-      const entryPath = join(cwd, "CHANGELOG.md");
+      const entryPath = join(cwd, "CHANGELOG/2026.7.1.md");
       const section = readFileSync(entryPath, "utf8");
-      const expectedThanks = ["aarav", ...helpers.map(({ login }) => login), "reporter"];
+      const expectedThanks = ["aurotrone", ...helpers.map(({ login }) => login), "reporter"];
       expect(readManifest(cwd).pullRequests[0].thanks).toEqual(expectedThanks);
       expect(section).toContain(
-        "- **PR #21** Related #20. Authored by @aarav. Thanks " +
+        "- **PR #21** Related #20. Authored by @aurotrone. Thanks " +
           helpers.map(({ login }) => "@" + login).join(", ") +
           ", and @reporter.",
       );
@@ -2290,7 +2290,7 @@ console.log(JSON.stringify({ data }));
       writeReleaseChangelog({
         rootDir: cwd,
         version: "2026.7.1",
-        section: section.replaceAll("Authored by @aarav", "Authored by @RomneyDa and @aarav"),
+        section: section.replaceAll("Authored by @aurotrone", "Authored by @RomneyDa and @aurotrone"),
       });
       const rejected = run(false);
       expect(rejected.status).toBe(1);
@@ -2324,7 +2324,7 @@ console.log(JSON.stringify({ data }));
   ])(
     "compares divergent shipped stable history across closeout ($reversals reversals, $evidence)",
     ({ reversals, evidence }) => {
-      const { cwd } = prepareRepository("o-release-notes-ancestry-", "main");
+      const { cwd } = prepareRepository("aurotrone-release-notes-ancestry-", "main");
       const commit = (subject: string, file: string) => {
         writeFileSync(join(cwd, file), subject);
         git(cwd, ["add", file]);
@@ -2406,7 +2406,7 @@ for (const [, alias, hash] of query.matchAll(/(c\\d+): repository[\\s\\S]*?objec
   const number = associations[hash];
   data[alias] = { object: {
     associatedPullRequests: { nodes: number ? [{ number, mergedAt: "2026-01-01T00:00:00Z", mergeCommit: { oid: hash } }] : [], pageInfo: { hasNextPage: false, endCursor: null } },
-    author: { user: { login: "aarav" } },
+    author: { user: { login: "aurotrone" } },
   } };
 }
 for (const [, alias, rawNumber] of query.matchAll(/(n\\d+): repository[\\s\\S]*?issueOrPullRequest\\(number: (\\d+)\\)/g)) {
@@ -2439,7 +2439,7 @@ console.log(JSON.stringify({ data }));
           pullRequests: evidence === "missing-record" ? [] : [12],
         },
       ]);
-      const record = readFileSync(join(cwd, "CHANGELOG.md2026.7.1.md"), "utf8");
+      const record = readFileSync(join(cwd, "CHANGELOG/records/2026.7.1.md"), "utf8");
       const validate = (candidateRecord: string) =>
         validateCandidateChangelogProvenance({
           changelog: candidateRecord,
@@ -2481,7 +2481,7 @@ console.log(JSON.stringify({ data }));
     { message: "Related #41.", accepted: false },
     { message: "CI #41 passed.", reverted: true, other: "Related #41.", accepted: false },
     { message: "CI #41 passed. Fixes #41.", accepted: false },
-    { message: "CI o/o#41 passed.", accepted: false },
+    { message: "CI aurotrone/aurotrone#41 passed.", accepted: false },
     { message: "CI #41 passed.", other: "Related #41.", accepted: false },
     { message: "CI #41 passed.", note: "Related #41.", accepted: false },
     { message: "CI #41 passed.", identity: "missing", accepted: false },
@@ -2497,7 +2497,7 @@ console.log(JSON.stringify({ data }));
   ])("classifies active workflow references without losing issue accounting: %j", (scenario) => {
     const referenceNumber = Number(scenario.message.match(/#(\d+)/)?.[1]);
     const { cwd, base } = seedRepository(
-      "o-release-notes-runs-",
+      "aurotrone-release-notes-runs-",
       "main",
       [...createReleaseNotesFixtureLines(), scenario.note ?? "", ""].join("\n"),
     );
@@ -2516,11 +2516,11 @@ console.log(JSON.stringify({ data }));
       `#!${process.execPath}\n
 const scenario = ${JSON.stringify(scenario)};
 const referenceNumber = ${referenceNumber};
-if (process.argv[3] === "repos/o/o/actions/runs/" + referenceNumber) {
+if (process.argv[3] === "repos/aurotrone/aurotrone/actions/runs/" + referenceNumber) {
   require("node:fs").appendFileSync("run-requests", referenceNumber + "\\n");
   console.log(JSON.stringify(scenario.identity === "missing" ? { message: "Not Found" } : {
     id: scenario.identity === "wrong-id" ? referenceNumber + 1 : referenceNumber,
-    repository: { full_name: scenario.identity === "wrong-repo" ? "other/repository" : "o/o" },
+    repository: { full_name: scenario.identity === "wrong-repo" ? "other/repository" : "aurotrone/aurotrone" },
     pull_requests: [],
   }));
   process.exit(0);
@@ -2532,12 +2532,12 @@ if ([...query.matchAll(/issueOrPullRequest\\(number: (\\d+)\\)/g)].some(([, numb
 }
 const data = {};
 for (const [, alias] of query.matchAll(/(c\\d+): repository/g)) {
-  data[alias] = { object: { associatedPullRequests: { nodes: [], pageInfo: { hasNextPage: false } }, author: { user: { login: "aarav" } } } };
+  data[alias] = { object: { associatedPullRequests: { nodes: [], pageInfo: { hasNextPage: false } }, author: { user: { login: "aurotrone" } } } };
 }
 for (const [, alias] of query.matchAll(/(n\\d+): repository/g)) {
   data[alias] = { issueOrPullRequest: scenario.node ? {
     __typename: scenario.node, number: referenceNumber, title: "chore: validation", baseRefName: "main",
-    mergedAt: "2026-01-01T00:00:00Z", mergeCommit: { oid: ${JSON.stringify(target)} }, author: { __typename: "User", login: "aarav" },
+    mergedAt: "2026-01-01T00:00:00Z", mergeCommit: { oid: ${JSON.stringify(target)} }, author: { __typename: "User", login: "aurotrone" },
     closingIssuesReferences: { nodes: [], pageInfo: { hasNextPage: false } },
     closedByPullRequestsReferences: { nodes: [], pageInfo: { hasNextPage: false } },
   } : null };
@@ -2560,7 +2560,7 @@ console.log(JSON.stringify({ data }));
     if (!scenario.node) {
       expect(manifest.directCommits[0].references).toEqual([]);
       expect(manifest.workflowRuns).toEqual([
-        { id: referenceNumber, repository: "o/o" },
+        { id: referenceNumber, repository: "aurotrone/aurotrone" },
       ]);
     } else {
       expect(() => readFileSync(join(cwd, "run-requests"))).toThrow();
@@ -2588,7 +2588,7 @@ console.log(JSON.stringify({ data }));
     "non-revert-subject",
   ])("proves explicit multi-commit reversal accounting: %s", (mode) => {
     const { cwd, changelog: prose } = prepareRepository(
-      "o-release-notes-multi-revert-",
+      "aurotrone-release-notes-multi-revert-",
       "main",
     );
     writeFileSync(join(cwd, "alpha.txt"), "original\n");
@@ -2686,10 +2686,10 @@ const query = process.argv.find((arg) => arg.startsWith("query="))?.slice(6) ?? 
 const data = {};
 for (const [, alias, hash] of query.matchAll(/(c\\d+): repository[\\s\\S]*?object\\(expression: "([0-9a-f]+)"\\)/g)) {
  const number = associations[hash];
- data[alias] = { object: { associatedPullRequests: { nodes: number ? [{ number, mergedAt: "2020-01-01T00:00:00Z", mergeCommit: { oid: hash } }] : [], pageInfo: { hasNextPage: false } }, author: { user: { login: "aarav" } } } };
+ data[alias] = { object: { associatedPullRequests: { nodes: number ? [{ number, mergedAt: "2020-01-01T00:00:00Z", mergeCommit: { oid: hash } }] : [], pageInfo: { hasNextPage: false } }, author: { user: { login: "aurotrone" } } } };
 }
 for (const [, alias, number] of query.matchAll(/(n\\d+): repository[\\s\\S]*?issueOrPullRequest\\(number: (\\d+)\\)/g)) {
- data[alias] = { issueOrPullRequest: { __typename: "PullRequest", number: Number(number), title: "chore: source", baseRefName: "main", mergedAt: "2020-01-01T00:00:00Z", author: { __typename: "User", login: "aarav" }, closingIssuesReferences: { nodes: [], pageInfo: { hasNextPage: false } } } };
+ data[alias] = { issueOrPullRequest: { __typename: "PullRequest", number: Number(number), title: "chore: source", baseRefName: "main", mergedAt: "2020-01-01T00:00:00Z", author: { __typename: "User", login: "aurotrone" }, closingIssuesReferences: { nodes: [], pageInfo: { hasNextPage: false } } } };
 }
 console.log(JSON.stringify({ data }));
 `,
@@ -2759,7 +2759,7 @@ console.log(JSON.stringify({ data }));
     "unresolved-body",
   ])("bounds contribution membership to the frozen source graph: %s", (mode) => {
     const { cwd, changelog: prose } = prepareRepository(
-      "o-release-notes-membership-",
+      "aurotrone-release-notes-membership-",
       "release",
     );
     const commitAt = (message: string, day: number) => {
@@ -2836,11 +2836,11 @@ const data = {};
 const nodeFor = (number) => ({ number, mergedAt: number === 21 ? "2026-07-02T12:00:00Z" : "2026-07-03T12:00:00Z", mergeCommit: { oid: number === 21 ? source : future } });
 for (const [, alias, hash] of query.matchAll(/(c\\d+): repository[\\s\\S]*?object\\(expression: "([0-9a-f]+)"\\)/g)) {
  const numbers = hash === source ? (mode === "future-associated" ? [21, 22] : [21]) : hash === future && mode.endsWith("-carrier") ? [22] : [];
- data[alias] = { object: { associatedPullRequests: { nodes: numbers.map(nodeFor), pageInfo: { hasNextPage: false } }, author: { user: { login: "aarav" } } } };
+ data[alias] = { object: { associatedPullRequests: { nodes: numbers.map(nodeFor), pageInfo: { hasNextPage: false } }, author: { user: { login: "aurotrone" } } } };
 }
 for (const [, alias, rawNumber] of query.matchAll(/(n\\d+): repository[\\s\\S]*?issueOrPullRequest\\(number: (\\d+)\\)/g)) {
  const number = Number(rawNumber);
- data[alias] = { issueOrPullRequest: mode === "unresolved-body" && number === 22 ? null : { ...nodeFor(number), __typename: "PullRequest", title: number === 21 ? (mode === "body-only" ? "chore: supporting repair (Related #22)" : "chore: supporting repair") : "chore: performance work", baseRefName: "main", author: { __typename: "User", login: "aarav" }, closingIssuesReferences: { nodes: [], pageInfo: { hasNextPage: false } } } };
+ data[alias] = { issueOrPullRequest: mode === "unresolved-body" && number === 22 ? null : { ...nodeFor(number), __typename: "PullRequest", title: number === 21 ? (mode === "body-only" ? "chore: supporting repair (Related #22)" : "chore: supporting repair") : "chore: performance work", baseRefName: "main", author: { __typename: "User", login: "aurotrone" }, closingIssuesReferences: { nodes: [], pageInfo: { hasNextPage: false } } } };
 }
 console.log(JSON.stringify({ data }));
 `,
@@ -2888,7 +2888,7 @@ console.log(JSON.stringify({ data }));
   });
 
   it("collects canonical main history exceeding the old 16 MiB command buffer", () => {
-    const { cwd, base } = seedRepository("o-release-large-main-", "main");
+    const { cwd, base } = seedRepository("aurotrone-release-large-main-", "main");
     const message = join(cwd, ".git", "large-message");
     writeFileSync(
       message,
@@ -2907,7 +2907,7 @@ console.log(JSON.stringify({ data }));
   it.each(["missing", "mixed", "wrong-path", "non-null", "auth-diagnostic"])(
     "preserves optional missing-user semantics at the CLI boundary: %s",
     (mode) => {
-      const { cwd, base } = seedRepository("o-release-optional-user-", "main");
+      const { cwd, base } = seedRepository("aurotrone-release-optional-user-", "main");
       const target = commitAll(
         cwd,
         "chore: source\n\nCo-authored-by: Former <123+former-user@users.noreply.github.com>\nCo-authored-by: Former Again <234+former-again@users.noreply.github.com>\nCo-authored-by: Verified <456+verified-user@users.noreply.github.com>",
@@ -2918,7 +2918,7 @@ console.log(JSON.stringify({ data }));
 const query = process.argv.find(arg => arg.startsWith("query="))?.slice(6) ?? "";
 const mode = ${JSON.stringify(mode)};
 const data = {}, errors = [];
-for (const [, alias] of query.matchAll(/(c\\d+): repository/g)) data[alias] = { object: { associatedPullRequests: { nodes: [], pageInfo: { hasNextPage: false } }, author: { user: { login: "aarav" } } } };
+for (const [, alias] of query.matchAll(/(c\\d+): repository/g)) data[alias] = { object: { associatedPullRequests: { nodes: [], pageInfo: { hasNextPage: false } }, author: { user: { login: "aurotrone" } } } };
 for (const [, alias, login] of query.matchAll(/(u\\d+): user\\(login: "([^"]+)"\\)/g)) {
   const missing = login === "former-user" || login === "former-again";
   data[alias] = missing && mode !== "non-null" ? null : { __typename: "User", login };
@@ -2960,7 +2960,7 @@ if (errors.length) {
     { mode: "missing-data", attempts: 1, error: "did not include data", waits: [] },
     { mode: "schema", attempts: 1, error: "Field unknownField does not exist", waits: [] },
   ])("handles GraphQL transport failure at the CLI boundary: $mode", (scenario) => {
-    const { cwd, base, changelog } = seedRepository("o-release-notes-transport-", "main");
+    const { cwd, base, changelog } = seedRepository("aurotrone-release-notes-transport-", "main");
     const target = commitAll(cwd, "chore: source contribution");
     installGithubCli(
       cwd,
@@ -2994,7 +2994,7 @@ if (!state.settled) {
 const query = process.argv.find((arg) => arg.startsWith("query="))?.slice(6) ?? "";
 const data = {};
 for (const [, alias] of query.matchAll(/(c\\d+): repository/g)) {
-  data[alias] = { object: { associatedPullRequests: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } }, author: { user: { login: "aarav" } } } };
+  data[alias] = { object: { associatedPullRequests: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } }, author: { user: { login: "aurotrone" } } } };
 }
 console.log(JSON.stringify({ data }));
 `,
@@ -3034,7 +3034,7 @@ Atomics.wait = function (...args) {
   it.each(["symbolic target", "release-only base", "nonancestor base"])(
     "validates the release range at the CLI boundary: %s",
     (mode) => {
-      const { cwd, base: root } = seedRepository("o-release-notes-");
+      const { cwd, base: root } = seedRepository("aurotrone-release-notes-");
       if (mode === "release-only base") {
         writeFileSync(join(cwd, "main.txt"), "main\n");
         commitAll(cwd, "main");
@@ -3091,7 +3091,7 @@ Atomics.wait = function (...args) {
 
   it("leaves split artifacts untouched when the rendered ledger fails validation", () => {
     const { cwd, changelog } = seedRepository(
-      "o-release-notes-",
+      "aurotrone-release-notes-",
       undefined,
       createReleaseNotesFixtureLines()
         .filter((line) => !["- Two.", "- Three.", "- Four.", "- Five."].includes(line))

@@ -9,7 +9,7 @@ import type { ChannelsStatusResult } from "../../../packages/gateway-protocol/sr
 import type { ReplyDeliveryContext, ReplyPayload } from "../../auto-reply/reply-payload.js";
 import type { MsgContext } from "../../auto-reply/templating.js";
 import type { MarkdownTableMode, ReplyToMode } from "../../config/types.base.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type {
   ConversationRef,
   SessionBindingInspection,
@@ -40,10 +40,10 @@ export type ChannelOutboundTargetMode = "explicit" | "implicit" | "heartbeat";
 
 export type ChannelAgentTool = AgentTool;
 
-export type ChannelAgentToolFactory = (params: { cfg?: OConfig }) => ChannelAgentTool[];
+export type ChannelAgentToolFactory = (params: { cfg?: AurotroneConfig }) => ChannelAgentTool[];
 
 export type ChannelMessageActionDiscoveryContext = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   chatType?: ChatType | null;
   currentChannelId?: string | null;
   currentChannelProvider?: string | null;
@@ -147,7 +147,7 @@ export type ChannelLogSink = {
 };
 
 export type ChannelGroupContext = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   groupId?: string | null;
   /** Conversation the thread in `groupId` belongs to, when the channel reported one. */
   groupParentId?: string | null;
@@ -208,7 +208,7 @@ export type ChannelSecurityDmPolicy = {
 };
 
 export type ChannelSecurityContext<ResolvedAccount = unknown> = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   account: ResolvedAccount;
 };
@@ -224,7 +224,7 @@ export type ChannelMentionAdapter = {
   readDisplayMentions?: (text: string) => readonly ChannelDisplayMention[];
   stripRegexes?: (params: {
     ctx: MsgContext;
-    cfg: OConfig | undefined;
+    cfg: AurotroneConfig | undefined;
     agentId?: string;
   }) => RegExp[];
   stripPatterns?: (
@@ -266,7 +266,7 @@ export type ChannelThreadingAdapter = {
     toolContext: ChannelThreadingToolContext;
   }) => boolean;
   resolveReplyToMode?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     chatType?: string | null;
   }) => ReplyToMode;
@@ -279,13 +279,13 @@ export type ChannelThreadingAdapter = {
    */
   allowTagsWhenOff?: boolean;
   buildToolContext?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     context: ChannelThreadingContext;
     hasRepliedRef?: { value: boolean };
   }) => ChannelThreadingToolContext | undefined;
   resolveAutoThreadId?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     to: string;
     toolContext?: ChannelThreadingToolContext;
@@ -296,7 +296,7 @@ export type ChannelThreadingAdapter = {
     threadId?: string | number | null;
   }) => string | undefined;
   resolveReplyTransport?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     to?: string;
     sessionKey?: string;
@@ -312,7 +312,7 @@ export type ChannelThreadingAdapter = {
     threadId?: string | number | null;
   } | null;
   resolveFocusedBinding?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     context: ChannelThreadingContext;
   }) => {
@@ -367,19 +367,19 @@ type ChannelDirectTargetResolution =
 
 export type ChannelMessagingAdapter = {
   resolveDirectTarget?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     senderId: string;
   }) => ChannelDirectTargetResolution | undefined;
   describeDirectSendFailure?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     error: unknown;
   }) => string | undefined;
   targetPrefixes?: readonly string[];
   /** @deprecated Use prepareConversationRouteOwnersAsync for worker-backed route ownership. */
   resolveConversationRouteOwner?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId: string;
     conversation: {
       kind: ChatType;
@@ -409,7 +409,7 @@ export type ChannelMessagingAdapter = {
     ) => Promise<() => readonly SessionBindingInspection[]>,
   ) => Promise<readonly NonNullable<ChannelMessagingAdapter["resolveConversationRouteOwner"]>[]>;
   captureBoundConversationPermissions?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId: string;
     agentId: string;
     hasActivePluginClaimOwner: (pluginId: string) => boolean;
@@ -445,7 +445,7 @@ export type ChannelMessagingAdapter = {
     chatType: "group" | "channel";
   } | null;
   resolveInboundAttachmentRoots?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
   }) => string[];
   resolveRemoteInboundAttachmentRoots?: NonNullable<
@@ -493,12 +493,12 @@ export type ChannelMessagingAdapter = {
   buildCrossContextPresentation?: (params: {
     originLabel: string;
     message: string;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
   }) => MessagePresentation;
   transformReplyPayload?: (params: {
     payload: ReplyPayload;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
   }) => ReplyPayload | null;
   hasStructuredReplyPayload?: (params: { payload: ReplyPayload }) => boolean;
@@ -507,7 +507,7 @@ export type ChannelMessagingAdapter = {
     hint?: string;
     reservedLiterals?: readonly string[];
     resolveTarget?: (params: {
-      cfg: OConfig;
+      cfg: AurotroneConfig;
       accountId?: string | null;
       input: string;
       normalized: string;
@@ -526,7 +526,7 @@ export type ChannelMessagingAdapter = {
     kind?: ChannelDirectoryEntryKind;
   }) => string;
   resolveOutboundSessionRoute?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     agentId: string;
     accountId?: string | null;
     target: string;
@@ -547,11 +547,11 @@ export type ChannelMessagingAdapter = {
 export type ChannelAgentPromptAdapter = {
   questionInputMode?: "buttons";
   customInlineButtonHint?: boolean;
-  messageToolHints?: (params: { cfg: OConfig; accountId?: string | null }) => string[];
+  messageToolHints?: (params: { cfg: AurotroneConfig; accountId?: string | null }) => string[];
   messageToolCapabilities?: (
     params: Parameters<NonNullable<ChannelAgentPromptAdapter["messageToolHints"]>>[0],
   ) => string[] | undefined;
-  inboundFormattingHints?: (params: { cfg: OConfig; accountId?: string | null }) =>
+  inboundFormattingHints?: (params: { cfg: AurotroneConfig; accountId?: string | null }) =>
     | {
         text_markup: string;
         rules: string[];
@@ -577,7 +577,7 @@ export type ChannelDirectoryEntry = {
 export type ChannelMessageActionContext = {
   channel: ChannelId;
   action: ChannelMessageActionName;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   params: Record<string, unknown>;
   progressSnapshot?: ChannelProgressDraftCompositorSnapshot;
   reply?: OutboundReplyFacts;

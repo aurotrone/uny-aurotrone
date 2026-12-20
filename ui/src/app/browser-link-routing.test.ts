@@ -16,8 +16,8 @@ function click(options: ClickOptions = {}) {
   if (options.native) {
     vi.stubGlobal("webkit", {
       messageHandlers: {
-        oLink: { postMessage },
-        oBrowser: { postMessage: vi.fn() },
+        aurotroneLink: { postMessage },
+        aurotroneBrowser: { postMessage: vi.fn() },
       },
     });
   }

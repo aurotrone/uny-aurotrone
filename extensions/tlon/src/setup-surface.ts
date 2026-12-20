@@ -1,4 +1,4 @@
-import { createSetupTranslator, splitSetupEntries } from "o/plugin-sdk/setup-runtime";
+import { createSetupTranslator, splitSetupEntries } from "aurotrone/plugin-sdk/setup-runtime";
 import { applyTlonSetupConfig, createTlonSetupWizardBase } from "./setup-core.js";
 import { normalizeShip } from "./targets.js";
 import { resolveTlonAccount } from "./types.js";

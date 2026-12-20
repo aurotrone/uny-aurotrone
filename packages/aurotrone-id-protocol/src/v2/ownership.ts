@@ -41,7 +41,7 @@ export function digest(value: string) {
 }
 
 async function commitment(domain: string, value: JsonValue) {
-  return bytesToBase64url(await sha256(utf8(`o/${domain}/v2\0${canonicalize(value)}`)));
+  return bytesToBase64url(await sha256(utf8(`aurotrone/${domain}/v2\0${canonicalize(value)}`)));
 }
 
 export function validateSigningKey(publicKey: string) {
@@ -95,7 +95,7 @@ async function deriveOwner(
     profile: PROFILE,
     keyRevision: revision(keyRevision),
   });
-  const seed = await hkdfSha256(secret, "o/ownership/v2", info, 32);
+  const seed = await hkdfSha256(secret, "aurotrone/ownership/v2", info, 32);
   try {
     const signer = await provider.derive(seed);
     const publicKey = bytesToBase64url(signer.publicKey);
@@ -178,7 +178,7 @@ function ownershipStatement(expected: OwnershipChallenge) {
     throw new Error("Invalid ownership challenge fields");
   }
   const message = utf8(
-    `o/ownership-proof/v2\0${canonicalize({ v: 2, profile: PROFILE, ...statement })}`,
+    `aurotrone/ownership-proof/v2\0${canonicalize({ v: 2, profile: PROFILE, ...statement })}`,
   );
   return { context, keyRevision, ownerKeyId, message };
 }

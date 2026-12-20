@@ -5,7 +5,7 @@ import type { loadAgentRuntimePluginRegistryHandle } from "../../runtime-plugins
 vi.mock("../../../browser-lifecycle-cleanup.js", { spy: true });
 vi.mock("../../../context-engine/init.js", { spy: true });
 vi.mock("../../../context-engine/registry.js", { spy: true });
-vi.mock("../../../state/o-state-worker-store.js", { spy: true });
+vi.mock("../../../state/aurotrone-state-worker-store.js", { spy: true });
 // mock-isolation: Control tests supply registry handles without discovering installed plugins.
 vi.mock("../../runtime-plugins.js", async () => {
   const { getActivePluginRegistry } = await import("../../../plugins/runtime.js");

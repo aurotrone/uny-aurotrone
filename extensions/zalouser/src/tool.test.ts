@@ -1,4 +1,4 @@
-import { createChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
+import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
 import { beforeEach, expect, it, vi } from "vitest";
 import { createZalouserSendReceipt } from "./send-receipt.js";
 import { createZalouserTool } from "./tool.js";

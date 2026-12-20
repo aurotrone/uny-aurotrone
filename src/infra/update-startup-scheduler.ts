@@ -3,7 +3,7 @@ import type {
   UpdateAvailable,
   UpdateScheduleState,
 } from "../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { computeNextRunAtMs } from "../cron/schedule.js";
 import type { RemoteCatalogPublicationResult } from "../model-catalog/remote-overlay.js";
 import {
@@ -21,7 +21,7 @@ import { getUpdateSchedule } from "./update-status-state.js";
 
 export function createGatewayUpdateCheck(params: {
   lifecycle: UpdateCheckLifecycle;
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   applyRemoteCatalogUpdate: (signal: AbortSignal) => Promise<RemoteCatalogPublicationResult>;
   log: { info: (msg: string, meta?: Record<string, unknown>) => void };
   isNixMode: boolean;

@@ -6,7 +6,7 @@ import { loadDeclaredExtraBootstrapFiles } from "./declared-files.js";
 const log = createSubsystemLogger("bootstrap-extra-files");
 const MAX_WARNED_SKIPS = 256;
 const SKIPPED_FILES_WARNING =
-  "configured extra bootstrap files were not loaded. Use a supported bootstrap filename inside the workspace, or check file access: https://docs.o.ai/automation/hooks/bundled-hooks#bootstrap-extra-files";
+  "configured extra bootstrap files were not loaded. Use a supported bootstrap filename inside the workspace, or check file access: https://docs.aurotrone.ai/automation/hooks/bundled-hooks#bootstrap-extra-files";
 const warnedSkips = new Set<string>();
 
 const bootstrapExtraFilesHook: HookHandler = async (event) => {

@@ -1,5 +1,5 @@
 import { UI_APPEARANCE_PREFERENCE_KEYS } from "../../packages/gateway-protocol/src/schema/ui-appearance-preferences.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getCanonicalUserPreferences } from "../state/user-preferences.js";
 import { projectPublicConfig } from "./config-public-projection.js";
 import type { ControlUiBootstrapConfig } from "./control-ui-bootstrap-contract.js";
@@ -7,7 +7,7 @@ import type { AuthorizedControlUiReadRequest } from "./http-auth-utils.js";
 import { authorizeOperatorScopesForMethod } from "./method-scopes.js";
 
 export async function prepareControlUiBootstrapPreferences(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   viewer: Pick<AuthorizedControlUiReadRequest, "operatorScopes" | "authenticatedUserProfile">,
 ): Promise<ControlUiBootstrapConfig["preferences"]> {
   const profileId = viewer.authenticatedUserProfile?.profileId;

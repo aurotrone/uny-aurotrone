@@ -54,18 +54,18 @@ type TargetedProbe = {
   observed?: { key: string; gate: Gate };
 };
 
-const state = resolveGlobalSingleton(Symbol.for("o.providerRateLimit"), () => ({
+const state = resolveGlobalSingleton(Symbol.for("aurotrone.providerRateLimit"), () => ({
   gates: new Map<string, Gate>(),
   waiterOrder: 0,
 }));
 const { gates } = state;
-const admittedAccount = Symbol.for("o.providerRateLimit.admittedAccount");
+const admittedAccount = Symbol.for("aurotrone.providerRateLimit.admittedAccount");
 const admissionContext = new AsyncContext<{ pendingUntil?: number; probe?: TargetedProbe }>(
-  Symbol.for("o.providerRateLimit.retryDeadline"),
+  Symbol.for("aurotrone.providerRateLimit.retryDeadline"),
 );
 
 const admittedSendLimit = new AsyncContext<number>(
-  Symbol.for("o.providerRateLimit.sendLimit"),
+  Symbol.for("aurotrone.providerRateLimit.sendLimit"),
 );
 
 function sendWaitLimit(

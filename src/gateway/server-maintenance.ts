@@ -5,7 +5,7 @@ import { SqliteSessionMutationConflictError } from "../config/sessions/session-m
 import { reconcileSubagentArchivePage } from "../config/sessions/session-subagent-archive.js";
 import { resolveAllAgentSessionStoreTargetsAsync } from "../config/sessions/targets-runtime.js";
 import { pruneRegisteredAgentToolUsage } from "../config/sessions/tool-usage.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   hasAgentRunContextExecutionOwner,
   sweepStaleRunContexts,
@@ -128,7 +128,7 @@ export function startGatewayMaintenanceTimers(params: {
   agentRunSeq: Map<string, number>;
   nodeSendToSession: (sessionKey: string, event: string, payload: unknown) => void;
   isNixMode?: boolean;
-  getRuntimeConfig: () => OConfig;
+  getRuntimeConfig: () => AurotroneConfig;
   runDeliveryQueueMediaGc?: () => Promise<unknown>;
 }): {
   stopPeriodicTasks: () => Promise<void>;
@@ -156,7 +156,7 @@ export function startGatewayMaintenanceTimers(params: {
   let periodicTasksStopPromise: Promise<void> | undefined;
   let subagentArchiveSweep:
     | {
-        cfg: OConfig;
+        cfg: AurotroneConfig;
         stores: Awaited<ReturnType<typeof resolveAllAgentSessionStoreTargetsAsync>>;
         storeIndex: number;
         cursor?: string;

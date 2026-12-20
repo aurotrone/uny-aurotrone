@@ -52,7 +52,7 @@ test.each(["reset", "new", "delete"])(
   "delivers %s notices to message-only, list-only, and overlapping subscribers",
   async (reason) => {
     const method = reason === "delete" ? "sessions.delete" : "sessions.reset";
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-session-drain-"));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-session-drain-"));
     cleanupDirs.push(dir);
     const storePath = path.join(dir, "sessions.json");
     testState.sessionStorePath = storePath;

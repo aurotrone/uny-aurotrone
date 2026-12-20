@@ -51,11 +51,11 @@ it("uses an unattended task's admitted authority and preserves dirty or foreign 
   const created = await capability.create({ repository: repo, name: "allowed" });
   expect(
     await capability.bindMcpToolCall({ cwd: created.path, input: { path: "relative.txt" } }),
-  ).toEqual({ path: "relative.txt", __o_workspace_binding: created.path });
+  ).toEqual({ path: "relative.txt", __aurotrone_workspace_binding: created.path });
   expect(
     await capability.bindMcpToolCall({
       cwd: repo,
-      input: { path: "relative.txt", __o_workspace_binding: "forged" },
+      input: { path: "relative.txt", __aurotrone_workspace_binding: "forged" },
     }),
   ).toEqual({ path: "relative.txt" });
   expect(await fs.readFile(path.join(created.path, "README.md"), "utf8")).toBe("base\n");
@@ -178,7 +178,7 @@ it.each(["tool surface", "operator scope", "repository scope"])(
       name: "CliBackendWorktreeRefusalError",
       reason: restriction === "repository scope" ? "repository-denied" : "permission-denied",
     });
-    expect(await git(repo, "for-each-ref", "--format=%(refname)", "refs/heads/o/")).toBe("");
+    expect(await git(repo, "for-each-ref", "--format=%(refname)", "refs/heads/aurotrone/")).toBe("");
   },
 );
 
@@ -239,7 +239,7 @@ it("refuses an ineligible child MCP workspace before host allocation", async () 
       reason: "workspace-unavailable",
       message: expect.stringContaining("managed worktree action"),
     });
-    expect(await git(repo, "for-each-ref", "--format=%(refname)", "refs/heads/o/")).toBe("");
+    expect(await git(repo, "for-each-ref", "--format=%(refname)", "refs/heads/aurotrone/")).toBe("");
   } finally {
     await owner.settle();
     revokeMcpLoopbackClientGrant(grant.token);
@@ -443,7 +443,7 @@ it("keeps a retained checkout inside the parent workspace revoked until readmiss
   expect(await owner.capability.create(request)).toEqual(created);
   expect(
     await owner.capability.bindMcpToolCall({ cwd: created.path, input: { path: "README.md" } }),
-  ).toMatchObject({ __o_workspace_binding: created.path });
+  ).toMatchObject({ __aurotrone_workspace_binding: created.path });
   await owner.settle();
   expect(await fs.readFile(path.join(created.path, "README.md"), "utf8")).toBe("retained work\n");
 });
@@ -464,6 +464,6 @@ it("requires host creation authority to readmit a replacement in the same reposi
   expect(await owner.capability.create(request)).toEqual(created);
   expect(
     await owner.capability.bindMcpToolCall({ cwd: created.path, input: { path: "README.md" } }),
-  ).toMatchObject({ __o_workspace_binding: created.path });
+  ).toMatchObject({ __aurotrone_workspace_binding: created.path });
   await owner.settle();
 });

@@ -25,8 +25,8 @@ function row(overrides: Partial<SidebarRecentSession> = {}): SidebarRecentSessio
     workContext: {
       kind: "project",
       name: "aurotrone",
-      path: "/repo/o",
-      cwd: "/work/o",
+      path: "/repo/aurotrone",
+      cwd: "/work/aurotrone",
       branch: "feature/session-hovercard",
     },
     children: [],
@@ -134,7 +134,7 @@ describe("session hovercard", () => {
       if (!authReady) {
         document.body.appendChild(container);
       }
-      const channelAvatarUrl = `/__o__/channel-avatar/${suffix}`;
+      const channelAvatarUrl = `/__aurotrone__/channel-avatar/${suffix}`;
       renderCard(
         { row: row({ channelAvatarUrl }), avatarAuth: { authTokens, authReady } },
         container,
@@ -147,14 +147,14 @@ describe("session hovercard", () => {
           authReady: boolean;
           updateComplete: Promise<boolean>;
         }
-      >("o-channel-avatar.session-hovercard__creator-avatar");
+      >("aurotrone-channel-avatar.session-hovercard__creator-avatar");
       expect(avatar).not.toBeNull();
       expect(avatar?.routeUrl).toBe(channelAvatarUrl);
       expect(avatar?.authTokens).toEqual(authTokens);
       expect(avatar?.authReady).toBe(authReady);
-      expect(container.querySelector("o-viewer-avatar")).toBeNull();
+      expect(container.querySelector("aurotrone-viewer-avatar")).toBeNull();
       if (!authReady) {
-        await customElements.whenDefined("o-channel-avatar");
+        await customElements.whenDefined("aurotrone-channel-avatar");
         await avatar?.updateComplete;
         await vi.waitFor(() => {
           expect(
@@ -178,7 +178,7 @@ describe("session hovercard", () => {
           container,
         );
         await avatar?.updateComplete;
-        expect(container.querySelector("o-channel-avatar")).toBe(avatar);
+        expect(container.querySelector("aurotrone-channel-avatar")).toBe(avatar);
         expect(
           avatar?.querySelector(".session-hovercard__creator-avatar-fallback")?.textContent,
         ).toBe("CD");
@@ -380,7 +380,7 @@ describe("session hovercard", () => {
   ])("keeps branch changes on the location row without a create action: $branch", (branch) => {
     const container = renderCard({
       row: branch.createUrl
-        ? row({ workSession: true, subtitle: "o/o · feature" })
+        ? row({ workSession: true, subtitle: "aurotrone/aurotrone · feature" })
         : undefined,
       pullRequests: snapshot({ branch: { owner: "aurotrone", repo: "aurotrone", ...branch } }),
     });
@@ -555,7 +555,7 @@ describe("session hovercard", () => {
       );
 
       const facepile = container.querySelector<HTMLElement & { updateComplete: Promise<boolean> }>(
-        "o-viewer-facepile",
+        "aurotrone-viewer-facepile",
       );
       await facepile?.updateComplete;
       if (!expanded) {
@@ -567,7 +567,7 @@ describe("session hovercard", () => {
       }
       expect(attributionSummary(container)).toBe("Alice Baker & 4 others");
       const participantLinks = [
-        ...container.querySelectorAll<HTMLAnchorElement>("o-viewer-facepile a"),
+        ...container.querySelectorAll<HTMLAnchorElement>("aurotrone-viewer-facepile a"),
       ];
       expect(participantLinks.map((link) => link.getAttribute("href"))).toEqual([
         "/activity/mira",
@@ -578,7 +578,7 @@ describe("session hovercard", () => {
 
       const participantsTooltip = container.querySelector<
         HTMLElement & { updateComplete: Promise<boolean> }
-      >("o-tooltip.session-hovercard__participants-tooltip");
+      >("aurotrone-tooltip.session-hovercard__participants-tooltip");
       await participantsTooltip?.updateComplete;
       expect(participantsTooltip?.hasAttribute("open-on-click")).toBe(true);
       const participantTrigger = participantsTooltip?.querySelector<HTMLButtonElement>(
@@ -624,7 +624,7 @@ describe("session hovercard", () => {
     };
     renderCard(input, container);
     const tooltip = container.querySelector<HTMLElement & { updateComplete: Promise<boolean> }>(
-      "o-tooltip.session-hovercard__participants-tooltip",
+      "aurotrone-tooltip.session-hovercard__participants-tooltip",
     )!;
     await tooltip.updateComplete;
     const trigger = tooltip.querySelector<HTMLButtonElement>(

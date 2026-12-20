@@ -2,13 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import { autoMigrateLegacyState } from "../infra/state-migrations.doctor.js";
 import { refreshPersistedInstalledPluginIndex } from "../plugins/installed-plugin-index-store-write.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { writeManagedNpmPlugin } from "../plugins/test-helpers/managed-npm-plugin.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { beginDoctorMaintenance } from "./doctor-maintenance.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -16,11 +16,11 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
   vi.unstubAllEnvs();
   clearPluginMetadataLifecycleCaches();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 it("admits plugin-only repair before executing setup or doctor modules", async () => {
-  const root = tempDirs.make("o-doctor-plugin-maintenance-");
+  const root = tempDirs.make("aurotrone-doctor-plugin-maintenance-");
   const stateDir = path.join(root, "state");
   const configPath = path.join(root, "aurotrone.json");
   const bundledDir = path.join(root, "bundled-disabled");
@@ -50,7 +50,7 @@ it("admits plugin-only repair before executing setup or doctor modules", async (
       channel: { id: "fixture-chat" },
     },
   });
-  writeJson("o.plugin.json", {
+  writeJson("aurotrone.plugin.json", {
     id: pluginId,
     channels: ["fixture-chat"],
     doctorContract: { stateMigrations: true, resolveSessionStoreAgentIds: true },
@@ -84,7 +84,7 @@ module.exports = {
   }],
 };`,
   );
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: { main: { workspace: path.join(root, "workspace") } },
@@ -104,7 +104,7 @@ module.exports = {
   clearPluginMetadataLifecycleCaches();
   const markers = () =>
     ["setup", "doctor", "session-agent", "migrated"].map((name) => fs.existsSync(marker(name)));
-  const databasePath = path.join(stateDir, "state", "o.sqlite");
+  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
   const databaseBefore = fs.readFileSync(databasePath);
   const otherOwner = acquireGatewayStateOwner({ databasePath });
   const begin = () =>

@@ -168,7 +168,7 @@ describeLive("OpenAI tool projection live", () => {
       maxTokens: 128,
       reasoning: "low",
       toolChoice: { type: "function", name: "exec" },
-      oCodeModeToolSurface: true,
+      aurotroneCodeModeToolSurface: true,
       onPayload(payload: unknown) {
         const record = payload as Record<string, unknown>;
         const tools = record.tools;
@@ -190,7 +190,7 @@ describeLive("OpenAI tool projection live", () => {
     } satisfies Parameters<typeof streamFn>[2] & {
       reasoning: "low";
       toolChoice: { type: "function"; name: string };
-      oCodeModeToolSurface: true;
+      aurotroneCodeModeToolSurface: true;
     };
     const stream = await Promise.resolve(streamFn(model, codeModeContext, streamOptions));
 

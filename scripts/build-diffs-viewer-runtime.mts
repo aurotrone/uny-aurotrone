@@ -7,7 +7,7 @@ import { writeGeneratedTextAsset } from "./lib/generated-text-asset.mts";
 
 const modulePath = fileURLToPath(import.meta.url);
 const repoRoot = path.resolve(path.dirname(modulePath), "..");
-const pierreDiffsEmptySideEffectNamespace = "o-diffs-empty-side-effect";
+const pierreDiffsEmptySideEffectNamespace = "aurotrone-diffs-empty-side-effect";
 const pierreDiffsEmptySideEffectPath = "pierre-diffs-parse-decorations-side-effect";
 
 const targets = {
@@ -30,7 +30,7 @@ export function createPierreDiffsSideEffectImportPlugin(): {
 };
 export function createPierreDiffsSideEffectImportPlugin() {
   return {
-    name: "o-diffs-pierre-side-effect-imports",
+    name: "aurotrone-diffs-pierre-side-effect-imports",
     setup(buildContext) {
       buildContext.onResolve({ filter: /^diff$/ }, (args) => {
         const importer = args.importer.replaceAll("\\", "/");
@@ -86,7 +86,7 @@ async function buildDiffsViewerRuntime(targetName: string | undefined) {
       ...(shikiAlias
         ? [
             {
-              name: "o-diffs-curated-shiki",
+              name: "aurotrone-diffs-curated-shiki",
               setup(buildContext) {
                 buildContext.onResolve({ filter: /^shiki$/ }, () => ({
                   path: path.join(repoRoot, shikiAlias),

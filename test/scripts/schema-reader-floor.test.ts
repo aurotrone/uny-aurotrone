@@ -285,7 +285,7 @@ describe("an additive agent bump edits only content-checked files", () => {
     const [message, ...rest] = bump({
       postgresSteps: [
         ...current.agent.postgresSteps,
-        newStep("UPDATE o_schema_meta SET version = version WHERE store = 'agent';"),
+        newStep("UPDATE aurotrone_schema_meta SET version = version WHERE store = 'agent';"),
       ],
     });
     expect(rest).toEqual([]);

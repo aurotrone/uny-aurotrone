@@ -1,10 +1,10 @@
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 
 export function withFixturePlugin(
-  config: OConfig,
+  config: AurotroneConfig,
   pluginDir: string,
   pluginId: string,
-): OConfig {
+): AurotroneConfig {
   return {
     ...config,
     plugins: {

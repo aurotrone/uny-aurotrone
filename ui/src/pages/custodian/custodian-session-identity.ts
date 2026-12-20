@@ -1,7 +1,7 @@
 import { generateUUID } from "../../lib/uuid.ts";
 import { getSafeLocalStorage } from "../../local-storage.ts";
 
-const CUSTODIAN_SESSION_STORAGE_KEY = "o.custodian.session.v1";
+const CUSTODIAN_SESSION_STORAGE_KEY = "aurotrone.custodian.session.v1";
 
 export function createCustodianSessionId(): string {
   return `control-ui-onboarding-${generateUUID()}`;

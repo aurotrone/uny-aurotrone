@@ -1,6 +1,6 @@
 import path from "node:path";
-import { AgentHarnessPreflightError } from "o/plugin-sdk/agent-harness-runtime";
-import { isIncognitoSessionKey } from "o/plugin-sdk/session-key-runtime";
+import { AgentHarnessPreflightError } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
 import { readCodexSessionMeta } from "../session-catalog-provenance.js";
 import { CODEX_APP_SERVER_UNSUBSCRIBE_TIMEOUT_MS } from "./attempt-client-cleanup.js";
 import {
@@ -209,7 +209,7 @@ async function preparePendingCodexThreadResume(
     binding.connectionScope === "supervision" ||
     binding.preserveNativeModel === true
   ) {
-    throw fail("configuration adoption requires an O-owned local Codex home");
+    throw fail("configuration adoption requires an Aurotrone-owned local Codex home");
   }
   const assertCurrent = captureCodexThreadResumeAuthority(params, binding, "native-process");
   assertCurrent();

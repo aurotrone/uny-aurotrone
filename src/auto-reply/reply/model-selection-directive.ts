@@ -13,7 +13,7 @@ import {
   type ModelVisibilityPolicy,
 } from "../../agents/model-visibility-policy.js";
 import type { PreparedOperatorModelPolicy } from "../../agents/operator-model-policy.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { levenshteinDistance } from "../../shared/levenshtein-distance.js";
 import { resolveRuntimeNormalization } from "./model-runtime-normalization.js";
 export { modelKey };
@@ -47,7 +47,7 @@ export function resolveModelDirectiveSelection(params: {
   allowedModelKeys: Set<string>;
   modelPolicy?: ModelVisibilityPolicy;
   operatorModelPolicy?: PreparedOperatorModelPolicy;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentId?: string;
   rawRuntime?: string | undefined;
   requireKnownModel?: boolean;
@@ -290,7 +290,7 @@ export function resolveModelDirectiveSelection(params: {
 }
 
 export async function prepareInlineModelDirectiveMatcher(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   defaultProvider: string;
   defaultModel: string | undefined;

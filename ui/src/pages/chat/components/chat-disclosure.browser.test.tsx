@@ -103,9 +103,9 @@ describe("chat disclosure activation", () => {
             ) : kind === "tool-output" ? (
               <MessageGroup group={output} options={options()} />
             ) : (
-              <o-chat-tool-raw>
+              <aurotrone-chat-tool-raw>
                 <RawOutputToggle text="Copyable output" />
-              </o-chat-tool-raw>
+              </aurotrone-chat-tool-raw>
             )}
           </>
         );
@@ -236,9 +236,9 @@ describe("chat disclosure activation", () => {
             )}
             options={{ showReasoning: false }}
           />
-          <o-chat-tool-raw>
+          <aurotrone-chat-tool-raw>
             <RawOutputToggle text="Copyable output" />
-          </o-chat-tool-raw>
+          </aurotrone-chat-tool-raw>
         </>
       ),
       { container },

@@ -1,9 +1,9 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resetCommandQueueStateForTest } from "../../process/command-queue.test-support.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { SystemAgentChatEngine } from "../../system-agent/chat-engine.js";
 import { SystemAgentInferenceUnavailableError } from "../../system-agent/inference-error.js";
 import { createSystemAgentVerifiedInferenceTestFixture } from "../../system-agent/system-agent.test-helpers.js";
@@ -42,7 +42,7 @@ const PRE_RESET_TURNS = [
   { role: "assistant" as const, text: "pre-reset answer", at: 2 },
 ];
 
-const verifiedConfig: OConfig = {
+const verifiedConfig: AurotroneConfig = {
   agents: { defaults: { model: "openai/gpt-5.5@openai:verified" } },
   auth: { profiles: { "openai:verified": { provider: "openai", mode: "api_key" } } },
 };
@@ -53,7 +53,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
     vi.restoreAllMocks();
     inferenceFallbackMocks.verifySystemAgentInferenceWithFallback.mockReset();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     vi.unstubAllEnvs();
     resetCommandQueueStateForTest();
     cleanup();
@@ -68,7 +68,7 @@ beforeEach(async () => {
     latencyMs: 10,
     binding: fixture.binding,
   });
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-reset-boundary-"));
+  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-reset-boundary-"));
   for (const turn of PRE_RESET_TURNS) {
     await createSystemAgentTranscriptStore().appendTurn(turn);
   }
@@ -95,10 +95,10 @@ async function resetSession(params: {
   const respond = vi.fn();
   const requestParams = { sessionId: "s1", reset: true };
   await expectDefined(
-    systemAgentHandlers["o.chat"],
-    'systemAgentHandlers["o.chat"] test invariant',
+    systemAgentHandlers["aurotrone.chat"],
+    'systemAgentHandlers["aurotrone.chat"] test invariant',
   )({
-    req: gatewayRequest("reset", "o.chat", requestParams),
+    req: gatewayRequest("reset", "aurotrone.chat", requestParams),
     params: requestParams,
     client,
     respond,
@@ -112,11 +112,11 @@ async function resetSession(params: {
 }
 
 async function nextSessionSeed() {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   return readTranscriptTailAsync(30, { afterLastReset: true });
 }
 
-describe("o.chat reset boundary", () => {
+describe("aurotrone.chat reset boundary", () => {
   it.each([
     [
       "inference verification fails",

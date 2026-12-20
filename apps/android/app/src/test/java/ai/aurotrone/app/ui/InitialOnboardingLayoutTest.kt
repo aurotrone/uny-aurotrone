@@ -1,22 +1,22 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.GatewayNodeCapabilityApproval
-import ai.o.app.MainViewModel
-import ai.o.app.NodeApp
-import ai.o.app.NodeRuntime
-import ai.o.app.NodeRuntimeMode
-import ai.o.app.R
-import ai.o.app.SecurePrefs
-import ai.o.app.SensitiveFeatureConfig
-import ai.o.app.bindNodeRuntimeTestFixture
-import ai.o.app.closeNodeRuntimeTestFixture
-import ai.o.app.drainWithMainLooper
-import ai.o.app.gateway.DeviceIdentityStore
-import ai.o.app.gateway.GatewayEndpoint
-import ai.o.app.gateway.GatewayTlsProbeFailure
-import ai.o.app.node.readAndroidPermissionSnapshot
-import ai.o.app.ui.design.AuroDesignTheme
-import ai.o.app.ui.design.MascotMood
+import ai.aurotrone.app.GatewayNodeCapabilityApproval
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.NodeApp
+import ai.aurotrone.app.NodeRuntime
+import ai.aurotrone.app.NodeRuntimeMode
+import ai.aurotrone.app.R
+import ai.aurotrone.app.SecurePrefs
+import ai.aurotrone.app.SensitiveFeatureConfig
+import ai.aurotrone.app.bindNodeRuntimeTestFixture
+import ai.aurotrone.app.closeNodeRuntimeTestFixture
+import ai.aurotrone.app.drainWithMainLooper
+import ai.aurotrone.app.gateway.DeviceIdentityStore
+import ai.aurotrone.app.gateway.GatewayEndpoint
+import ai.aurotrone.app.gateway.GatewayTlsProbeFailure
+import ai.aurotrone.app.node.readAndroidPermissionSnapshot
+import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.MascotMood
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -248,7 +248,7 @@ class InitialOnboardingLayoutTest {
       composeRule.runOnIdle {
         assertTrue(model.onboardingCompleted.value)
         assertFalse(model.cameraEnabled.value)
-        assertEquals(ai.o.app.LocationMode.Off, model.locationMode.value)
+        assertEquals(ai.aurotrone.app.LocationMode.Off, model.locationMode.value)
       }
     }
   }
@@ -345,7 +345,7 @@ class InitialOnboardingLayoutTest {
           composeRule.onNode(hasText(title) and hasText(status)).assertIsDisplayed()
           composeRule.runOnIdle {
             assertFalse(model.cameraEnabled.value)
-            assertEquals(ai.o.app.LocationMode.Off, model.locationMode.value)
+            assertEquals(ai.aurotrone.app.LocationMode.Off, model.locationMode.value)
           }
         }
       } finally {
@@ -479,7 +479,7 @@ class InitialOnboardingLayoutTest {
         composeRule.runOnIdle {
           assertTrue(shadowOf(activity).nextStartedActivity == null)
           assertFalse(model.cameraEnabled.value)
-          assertEquals(ai.o.app.LocationMode.Off, model.locationMode.value)
+          assertEquals(ai.aurotrone.app.LocationMode.Off, model.locationMode.value)
         }
       } finally {
         requester.detach(activity)
@@ -521,13 +521,13 @@ class InitialOnboardingLayoutTest {
           assertFalse(permissions.contains(Manifest.permission.ACCESS_BACKGROUND_LOCATION))
           assertEquals(android.os.Build.VERSION.SDK_INT >= 33, permissions.contains(Manifest.permission.POST_NOTIFICATIONS))
           assertEquals(SensitiveFeatureConfig.callLogEnabled, permissions.contains(Manifest.permission.READ_CALL_LOG))
-          assertEquals(SensitiveFeatureConfig.photosEnabled, permissions.any { it in ai.o.app.photoReadPermissionsForRequest() })
+          assertEquals(SensitiveFeatureConfig.photosEnabled, permissions.any { it in ai.aurotrone.app.photoReadPermissionsForRequest() })
           assertEquals(
             SensitiveFeatureConfig.smsEnabled && app.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY),
             permissions.contains(Manifest.permission.SEND_SMS),
           )
           assertFalse(model.cameraEnabled.value)
-          assertEquals(ai.o.app.LocationMode.Off, model.locationMode.value)
+          assertEquals(ai.aurotrone.app.LocationMode.Off, model.locationMode.value)
 
           val granted =
             when (outcome) {
@@ -612,7 +612,7 @@ class InitialOnboardingLayoutTest {
         composeRule.runOnIdle {
           assertTrue(model.onboardingCompleted.value)
           assertFalse(model.cameraEnabled.value)
-          assertEquals(ai.o.app.LocationMode.Off, model.locationMode.value)
+          assertEquals(ai.aurotrone.app.LocationMode.Off, model.locationMode.value)
           assertFalse(model.notificationForwardingEnabled.value)
         }
       } finally {

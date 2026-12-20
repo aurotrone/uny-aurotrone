@@ -1,7 +1,7 @@
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
 export function resolveGatewayPublicOrigin(
-  config: Pick<OConfig, "gateway"> | null | undefined,
+  config: Pick<AurotroneConfig, "gateway"> | null | undefined,
 ): string | undefined {
   const raw = config?.gateway?.publicOrigin?.trim();
   if (!raw) {

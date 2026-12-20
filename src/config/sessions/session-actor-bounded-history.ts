@@ -46,7 +46,7 @@ export function readSessionActorBoundedHistory(
         prompt_checkpoint: Number(
           isRecord(event) &&
             event.type === "custom" &&
-            event.customType === "o.system-prompt" &&
+            event.customType === "aurotrone.system-prompt" &&
             !(isRecord(event.data) && event.data.restart === true),
         ),
       };

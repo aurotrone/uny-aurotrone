@@ -1,5 +1,5 @@
 import { deliveryContextFromConversation } from "../../../channels/route-projection.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { DeliveryContext } from "../../../utils/delivery-context.types.js";
 import { summarizeSpawnError } from "../../spawn-pipeline.js";
 import { prepareSpawnThreadBinding } from "../../spawn-plan.js";
@@ -12,7 +12,7 @@ import type { SpawnSubagentMode } from "./subagent-spawn.types.js";
 
 export async function bindThreadForSubagentSpawn(params: {
   assertActive?: () => void;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   childSessionKey: string;
   agentId: string;
   label?: string;

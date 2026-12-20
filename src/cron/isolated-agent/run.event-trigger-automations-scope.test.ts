@@ -140,7 +140,7 @@ async function runAndTouchSibling(params: {
         }
         return { payloads: [{ text: "done" }], meta: { agentMeta: {} } };
       },
-      { includeOTools: true, trigger: runParams.trigger, jobId: runParams.jobId },
+      { includeAurotroneTools: true, trigger: runParams.trigger, jobId: runParams.jobId },
     ),
   );
   const job = hookShapedJob(params.toolsAllow);

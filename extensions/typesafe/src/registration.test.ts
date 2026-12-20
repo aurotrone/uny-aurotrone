@@ -1,10 +1,10 @@
-import { getPreparedPluginSecretInput } from "o/plugin-sdk/secret-input-runtime";
+import { getPreparedPluginSecretInput } from "aurotrone/plugin-sdk/secret-input-runtime";
 import { Check } from "typebox/value";
 import { expect, it, vi } from "vitest";
 import { ConfigSchema } from "./config.js";
 import { resolveRuntimeConfig } from "./credentials.js";
 
-vi.mock("o/plugin-sdk/secret-input-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/secret-input-runtime", () => ({
   getPreparedPluginSecretInput: vi.fn(),
 }));
 

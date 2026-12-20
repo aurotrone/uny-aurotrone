@@ -7,8 +7,8 @@ import { assertUpdateRecoveryDirectoryAdmission } from "../../infra/update-run-r
 import { captureCompletedUpdateRun } from "../../infra/update-run-terminal-record.js";
 import { isUpdateRunVerificationConfirmed } from "../../infra/update-run-verification.js";
 import type { UpdateRunResult } from "../../infra/update-runner-types.js";
-import { AurotroneStateDatabaseCache } from "../../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { openAuroStateDatabaseCache } from "../../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import type { FinishUpdateParams } from "./update-command-finish-types.js";
 
 type Params = Pick<FinishUpdateParams, "opts" | "ownedManagedUpdateEnv">;
@@ -58,8 +58,8 @@ export async function captureUpdateCommandTerminalRecord(
   if (!run || !executor || result.status !== "ok") {
     return undefined;
   }
-  const pathname = resolveOStateSqlitePath(run.env);
-  if (resolveOStateSqlitePath(params.ownedManagedUpdateEnv ?? run.env) !== pathname) {
+  const pathname = resolveAurotroneStateSqlitePath(run.env);
+  if (resolveAurotroneStateSqlitePath(params.ownedManagedUpdateEnv ?? run.env) !== pathname) {
     return undefined;
   }
   assertCurrent();
@@ -91,14 +91,14 @@ export function readUpdateCommandTerminalRecord(
     run !== captured.run ||
     run.executorFence !== captured.executor ||
     run.runId !== captured.record.runId ||
-    resolveOStateSqlitePath(run.env) !== captured.path ||
-    resolveOStateSqlitePath(params.ownedManagedUpdateEnv ?? run.env) !== captured.path ||
+    resolveAurotroneStateSqlitePath(run.env) !== captured.path ||
+    resolveAurotroneStateSqlitePath(params.ownedManagedUpdateEnv ?? run.env) !== captured.path ||
     !matchesResult(captured.record, result)
   ) {
     throw new Error("Update terminal publication lost its captured outcome.");
   }
   assertExistingDatabaseIdentity(captured.path, captured.identity);
-  AurotroneStateDatabaseCache.assertOStateDatabaseFreshOpenAllowedAtPath(
+  openAuroStateDatabaseCache.assertAurotroneStateDatabaseFreshOpenAllowedAtPath(
     captured.path,
     run.env,
   );

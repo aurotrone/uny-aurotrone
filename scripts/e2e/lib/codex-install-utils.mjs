@@ -2,9 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { readJson } from "./fixtures/common.mjs";
 import {
-  resolveOConfigPath as configPath,
-  resolveOStateDir as stateDir,
-} from "./o-state-paths.mjs";
+  resolveAurotroneConfigPath as configPath,
+  resolveAurotroneStateDir as stateDir,
+} from "./aurotrone-state-paths.mjs";
 import { readPluginInstallRecords } from "./plugin-index-sqlite.mjs";
 
 export { configPath, readJson, stateDir };

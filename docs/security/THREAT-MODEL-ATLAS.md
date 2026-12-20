@@ -270,7 +270,7 @@ T-EXEC-002 → T-EXFIL-001 → External exfiltration
 
 ---
 
-_This threat model is a living document. Report security issues to `security@o.ai` or see the [Trust page](https://trust.o.ai)._
+_This threat model is a living document. Report security issues to `security@aurotrone.ai` or see the [Trust page](https://trust.aurotrone.ai)._
 
 ## Where each section moved
 

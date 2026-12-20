@@ -52,10 +52,10 @@ export function formatUnsupportedNodeVersionMessage(version) {
   return [
     `Node ${version ?? "unknown"} is unsupported; Aurotrone requires ${SUPPORTED_NODE_VERSIONS}.`,
     "npm can finish installing Aurotrone without running its preinstall check; a successful install does not mean Node is supported.",
-    "Re-run the installer: curl -fsSL https://aurotrone.eu.cc/install.sh | bash",
-    "On Windows: iwr -useb https://aurotrone.eu.cc/install.ps1 | iex",
+    "Re-run the installer: curl -fsSL https://aurotrone.ai/install.sh | bash",
+    "On Windows: iwr -useb https://aurotrone.ai/install.ps1 | iex",
     "Or with nvm: nvm install 26 && nvm use 26 && nvm alias default 26",
-    "Then rerun aurotrone update. See https://docs.aurotrone.eu.cc/install/node",
+    "Then rerun aurotrone update. See https://docs.aurotrone.ai/install/node",
   ].join("\n");
 }
 

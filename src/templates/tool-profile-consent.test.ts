@@ -17,7 +17,7 @@ describe("Template tool profile consent", () => {
   it("materializes a built-in profile into the consented agent config", async () => {
     const minimal = resolveToolProfilePolicy("minimal");
     assert(minimal?.allow, "expected minimal profile allowlist");
-    const packageRoot = tempDirs.make("o-template-tool-profile-");
+    const packageRoot = tempDirs.make("aurotrone-template-tool-profile-");
     await mkdir(packageRoot, { recursive: true });
     const parsed = parseTemplateManifest({ schemaVersion: 1, agent: { id: "profile-worker" } });
     assert(parsed.ok, JSON.stringify(parsed.diagnostics));
@@ -39,7 +39,7 @@ describe("Template tool profile consent", () => {
         name: "@acme/profile-worker",
         version: "1.0.0",
         packageRoot,
-        manifestPath: join(packageRoot, "o.template.json"),
+        manifestPath: join(packageRoot, "aurotrone.template.json"),
         integrityKind: "development-snapshot",
         integrity: "sha256:test",
         byteLength: 0,

@@ -166,7 +166,7 @@ async function proveWorkerCreation(): Promise<void> {
 }
 
 async function proveRealGatewayContracts(): Promise<void> {
-  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-sdk-a2-gateway-"));
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-sdk-a2-gateway-"));
   const sessionKey = "agent:main:sdk-real-gateway";
   const sessionId = "sdk-real-gateway-session";
   const previousSessionStorePath = testState.sessionStorePath;

@@ -4,7 +4,7 @@ import {
   resolveGatewayPort,
   resolveStateDir,
 } from "../../config/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { mergeGatewayServiceEnv } from "../../daemon/service-env-merge.js";
 import type { GatewayServiceCommandConfig } from "../../daemon/service-types.js";
 import { resolveGatewayService } from "../../daemon/service.js";
@@ -21,7 +21,7 @@ import { DEFAULT_RESTART_HEALTH_TIMEOUT_MS } from "./restart-health.constants.js
 import { waitForGatewayHealthyRestart, type GatewayRestartSnapshot } from "./restart-health.js";
 
 export async function waitForGatewayDiagnosticReadiness(opts: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   timeoutMs?: number;
   deadlineMs?: number;
   url?: string;

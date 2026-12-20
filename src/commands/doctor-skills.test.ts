@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createEmptyInstallChecks } from "../cli/requirements-test-fixtures.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SkillStatusEntry, SkillStatusReport } from "../skills/discovery/status.js";
 import { createDoctorPrompter } from "./doctor-prompter.js";
 import { maybeRepairSkillReadiness } from "./doctor-skills.js";
@@ -94,7 +94,7 @@ describe("doctor skills", () => {
       mocks.buildWorkspaceSkillStatus.mockReturnValue(
         createReport([unavailable("node-tool", { [requirement]: ["node-tool-bin"] })]),
       );
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         skills: { entries: { "node-tool": { enabled: true } } },
       };
 
@@ -116,7 +116,7 @@ describe("doctor skills", () => {
     mocks.buildWorkspaceSkillStatus.mockReturnValue(
       createReport([unavailable("optional-tool", { env: ["MISSING_TOOL_KEY"] })]),
     );
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       skills: { entries: { "optional-tool": { enabled: true, env: { EXISTING: "1" } } } },
     };
 
@@ -153,7 +153,7 @@ describe("doctor skills", () => {
   });
 
   const processHome = "/agent/home";
-  const serviceHome = "/var/lib/o/agent";
+  const serviceHome = "/var/lib/aurotrone/agent";
   const windowsHome = "C:\\Users\\agent";
   const appData = `${windowsHome}\\AppData\\Roaming`;
   const windowsHosts = `${appData}\\GitHub CLI\\hosts.yml`;
@@ -205,7 +205,7 @@ describe("doctor skills", () => {
   );
 
   it.each<NoHintCase>([
-    ["explicit config directory", { HOME: processHome, GH_CONFIG_DIR: "/etc/o/gh" }],
+    ["explicit config directory", { HOME: processHome, GH_CONFIG_DIR: "/etc/aurotrone/gh" }],
     ["missing home", {}],
     ["no known auth", { HOME: processHome }, undefined, "linux", "/root/.config/gh/hosts.yml"],
     ["XDG precedence", { HOME: processHome, XDG_CONFIG_HOME: "/agent/xdg" }, xdgHosts],
@@ -236,7 +236,7 @@ describe("doctor skills", () => {
       mocks.buildWorkspaceSkillStatus.mockImplementation((_workspaceDir, { agentId }) =>
         createReport(agentId === "secondary" ? [missing] : [otherAgentSkill], agentId),
       );
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           entries: {
             main: { workspace: "/tmp/main" },

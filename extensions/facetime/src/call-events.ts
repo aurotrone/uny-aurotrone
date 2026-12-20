@@ -3,7 +3,7 @@ import {
   asFiniteNumber,
   asRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export type FaceTimeCallStatusEvent = {
   event: "ft-call-status-changed";

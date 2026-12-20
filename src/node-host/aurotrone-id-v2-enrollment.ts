@@ -6,15 +6,15 @@ import {
   proveJoin,
   type JoinProof,
   type NodeDescription,
-} from "../../packages/o-id-protocol/src/index.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
 import { readResponseWithLimit } from "../infra/http-body.js";
 import { fetchWithSsrFGuard } from "../infra/net/fetch-guard.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
-import { NodeDiscoveryError, OIdNodeRemovedError } from "./o-id-discovery.js";
-import { parseNodeDiscoveryOrigin } from "./o-id-target.js";
-import { loadNodeV2Identity } from "./o-id-v2-identity.js";
-import { verifyNodeV2Route } from "./o-id-v2-route.js";
-import { isNodeRequestId, type NodeV2Link, type NodeV2Target } from "./o-id-v2-target.js";
+import { NodeDiscoveryError, AurotroneIdNodeRemovedError } from "./aurotrone-id-discovery.js";
+import { parseNodeDiscoveryOrigin } from "./aurotrone-id-target.js";
+import { loadNodeV2Identity } from "./aurotrone-id-v2-identity.js";
+import { verifyNodeV2Route } from "./aurotrone-id-v2-route.js";
+import { isNodeRequestId, type NodeV2Link, type NodeV2Target } from "./aurotrone-id-v2-target.js";
 
 async function request(
   origin: string,
@@ -27,7 +27,7 @@ async function request(
   try {
     const { response, release } = await fetchWithSsrFGuard({
       url: new URL(path, origin).href,
-      auditContext: "node-o-id-v2",
+      auditContext: "node-aurotrone-id-v2",
       signal,
       timeoutMs: 15_000,
       maxRedirects: 0,
@@ -45,7 +45,7 @@ async function request(
     try {
       if (!response.ok) {
         if ([403, 404, 410].includes(response.status)) {
-          throw new OIdNodeRemovedError();
+          throw new AurotroneIdNodeRemovedError();
         }
         if (response.status === 429 || response.status >= 500) {
           const retry = Number(response.headers.get("retry-after"));
@@ -63,7 +63,7 @@ async function request(
     }
   } catch (error) {
     signal.throwIfAborted();
-    if (error instanceof NodeDiscoveryError || error instanceof OIdNodeRemovedError) {
+    if (error instanceof NodeDiscoveryError || error instanceof AurotroneIdNodeRemovedError) {
       throw error;
     }
     throw new NodeDiscoveryError("unavailable");
@@ -187,7 +187,7 @@ export async function enrollNodeV2(params: {
     if (params.signal?.aborted) {
       throw new Error("Node enrollment cancelled.", { cause: error });
     }
-    if (deadline.aborted || error instanceof OIdNodeRemovedError) {
+    if (deadline.aborted || error instanceof AurotroneIdNodeRemovedError) {
       throw new Error(
         "Node invitation expired, was denied, or was already used; request a new link from the owner.",
         { cause: error },

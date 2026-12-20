@@ -12,7 +12,7 @@ it("refuses Knowledge recovery before opening a store owned by a live Gateway", 
   const env = {
     ...process.env,
     AUROTRONE_STATE_DIR: root,
-    AUROTRONE_CONFIG_PATH: path.join(root, "o.json"),
+    AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
   };
   try {
     const lock = await acquireGatewayLock({ env, allowInTests: true, timeoutMs: 0 });

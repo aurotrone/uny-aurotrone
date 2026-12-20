@@ -2,9 +2,9 @@ import { channel } from "node:diagnostics_channel";
 import { once } from "node:events";
 import { MessagePort, parentPort, workerData } from "node:worker_threads";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { ensureUserBackgroundSchema } from "../../state/user-background.store.js";
 import { ensureUserProfilesSchema } from "../../state/user-profiles-schema.js";
 import { withSqliteDatabaseAdmissionExchange } from "../sqlite-database-admission-context.js";
@@ -48,7 +48,7 @@ let committed = false;
 let publication = 0;
 let held = -1;
 let physicalPublished = false;
-const statements = channel("o.database.statement");
+const statements = channel("aurotrone.database.statement");
 const listener = (message: unknown) => {
   const event = message as { engine?: string; sql?: string; outcome?: string };
   if (event.engine === "postgres" && event.sql === "COMMIT" && event.outcome === "ok") {
@@ -86,7 +86,7 @@ try {
     () =>
       withEngineStoreAdmission(() =>
         runWithSqliteWorkerStateContext({ environment: input.environment }, () => {
-          openOStateDatabase({ env: input.environment });
+          openAurotroneStateDatabase({ env: input.environment });
           port.postMessage({ phase: "publisher-ready" });
           wait(0);
           statements.subscribe(listener);
@@ -103,7 +103,7 @@ try {
             ensureUserBackgroundSchema({ env: input.environment });
           }
           port.postMessage({ phase: "published" });
-          closeOStateDatabaseForTest();
+          closeAurotroneStateDatabaseForTest();
         }),
       ),
   );

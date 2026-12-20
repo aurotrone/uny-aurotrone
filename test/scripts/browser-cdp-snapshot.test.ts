@@ -10,7 +10,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const testNodeExecPath = resolveTestNodeExecPath();
 
 function runAssertSnapshot(contents: string, env: Record<string, string | undefined> = {}) {
-  const snapshotPath = path.join(tempDirs.make("o-browser-cdp-snapshot-"), "snapshot.txt");
+  const snapshotPath = path.join(tempDirs.make("aurotrone-browser-cdp-snapshot-"), "snapshot.txt");
   fs.writeFileSync(snapshotPath, contents, "utf8");
   return spawnSync(testNodeExecPath, [SCRIPT_PATH, snapshotPath], {
     encoding: "utf8",
@@ -37,7 +37,7 @@ function runQuarantine(distDir: string, quarantineDir: string) {
 }
 
 it("moves optional js/mjs chunks while preserving the loader, state, and other entries", () => {
-  const root = tempDirs.make("o-browser-cdp-quarantine-");
+  const root = tempDirs.make("aurotrone-browser-cdp-quarantine-");
   const distDir = path.join(root, "dist with spaces");
   const quarantineDir = path.join(root, "quarantine");
   const optional = ["pw-ai-optional.js", "pw-ai-optional.mjs"];

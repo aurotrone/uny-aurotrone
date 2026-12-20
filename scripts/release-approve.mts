@@ -66,7 +66,7 @@ export async function runReleaseApproval(argv: string[] = process.argv.slice(2))
       release: { type: "string" },
       workflow: { type: "string" },
       ref: { type: "string" },
-      repo: { type: "string", default: "o/o" },
+      repo: { type: "string", default: "aurotrone/aurotrone" },
       "dry-run": { type: "boolean", default: false },
     },
   });

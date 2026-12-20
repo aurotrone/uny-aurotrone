@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createResolverContext } from "o/plugin-sdk/secret-ref-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createResolverContext } from "aurotrone/plugin-sdk/secret-ref-runtime";
 import { describe, expect, it } from "vitest";
 import { collectRuntimeConfigAssignments, secretTargetRegistryEntries } from "./secret-contract.js";
 
@@ -26,7 +26,7 @@ describe("ClickClack secret contract", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const context = createResolverContext({ sourceConfig, env: {} });
 
     collectRuntimeConfigAssignments({

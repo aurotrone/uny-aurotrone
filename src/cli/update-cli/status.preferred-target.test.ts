@@ -33,8 +33,8 @@ afterEach(cleanupUpdateCommandTest);
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("reports fresh native release preferences without changing the source checkout", async () => {
-  const base = tempDirs.make("o-status-channel-target-");
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-status-state-"));
+  const base = tempDirs.make("aurotrone-status-channel-target-");
+  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-status-state-"));
   const root = path.join(base, "installed");
   const source = path.join(base, "source");
   const git = async (cwd: string, ...args: string[]) => {
@@ -44,7 +44,7 @@ it("reports fresh native release preferences without changing the source checkou
   };
   await git(base, "init", "--initial-branch=main", source);
   await git(source, "config", "user.name", "Aurotrone Test");
-  await git(source, "config", "user.email", "test@o.invalid");
+  await git(source, "config", "user.email", "test@aurotrone.invalid");
   await git(source, "commit", "--allow-empty", "-m", "original release");
   await git(source, "tag", "v2026.9.1");
   await git(source, "commit", "--allow-empty", "-m", "corrected release");
@@ -117,7 +117,7 @@ it("reports fresh native release preferences without changing the source checkou
   await expectNoTarget();
   await git(root, "remote", "remove", "upstream");
   await expectNoTarget();
-  const packageRoot = tempDirs.make("o-status-package-");
+  const packageRoot = tempDirs.make("aurotrone-status-package-");
   await fs.writeFile(path.join(packageRoot, "package.json"), '{"name":"aurotrone"}');
   vi.mocked(shared.resolveUpdateRoot).mockResolvedValue(packageRoot);
   const packaged = await read({ update: { channel: "stable" } });

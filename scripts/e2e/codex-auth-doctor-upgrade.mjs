@@ -20,7 +20,7 @@ try {
   const prefix = path.join(root, "prefix");
   const state = path.join(root, "state");
   const config = path.join(state, "aurotrone.json");
-  const cli = path.join(prefix, "bin/o");
+  const cli = path.join(prefix, "bin/aurotrone");
   const env = {
     HOME: root,
     PATH: path.dirname(cli) + path.delimiter + process.env.PATH,
@@ -31,15 +31,15 @@ try {
   };
   const run = (bin, args, commandEnv = env) =>
     execFileSync(bin, args, { cwd: root, env: commandEnv, stdio: "inherit" });
-  run("npm", ["install", "-g", "--no-audit", "--no-fund", "o@" + baseline]);
+  run("npm", ["install", "-g", "--no-audit", "--no-fund", "aurotrone@" + baseline]);
   run(cli, ["config", "set", "gateway.mode", "local"]);
-  const packageRoot = path.join(prefix, "lib/node_modules/o");
+  const packageRoot = path.join(prefix, "lib/node_modules/aurotrone");
   execFileSync(
     process.execPath,
     [
       "--input-type=module",
       "-e",
-      `import { upsertAuthProfile } from "o/plugin-sdk/provider-auth";
+      `import { upsertAuthProfile } from "aurotrone/plugin-sdk/provider-auth";
      upsertAuthProfile({ profileId: "openai-codex:test", credential: {
        type: "oauth", provider: "openai-codex", access: "test-access", refresh: "test-refresh",
        expires: Date.UTC(2036, 0, 1), accountId: "test-account"

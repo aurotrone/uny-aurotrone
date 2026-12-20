@@ -1,21 +1,21 @@
-import OChatUI
+import AurotroneChatUI
 import SwiftUI
 
-/// Onboarding hero mascot with the o.ai hero treatment: the animated
+/// Onboarding hero mascot with the aurotrone.ai hero treatment: the animated
 /// mascot plus its coral silhouette glow (drop-shadow at ~10% of size).
 /// Interactive: it reacts to clicks and its eyes follow the pointer.
-struct GlowingOIcon: View {
+struct GlowingAurotroneIcon: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var size: CGFloat = 148
-    var mood: OMascotMood = .idle
-    var accessory: OMascotAccessory = .none
+    var mood: AurotroneMascotMood = .idle
+    var accessory: AurotroneMascotAccessory = .none
     var eyeGlow = true
     var animates = true
 
     var body: some View {
         // The large vector hero is decorative; 30 fps burns a core while setup sits idle.
-        OMascotView(
+        AurotroneMascotView(
             mood: self.mood,
             accessory: self.accessory,
             interactive: true,
@@ -24,7 +24,7 @@ struct GlowingOIcon: View {
             animates: self.animates)
             .frame(width: self.size, height: self.size)
             .shadow(
-                color: OMascotView.heroGlowColor(for: self.colorScheme),
+                color: AurotroneMascotView.heroGlowColor(for: self.colorScheme),
                 radius: self.size * 0.1)
     }
 }
@@ -54,7 +54,7 @@ extension OnboardingView {
     /// The hero mascot mirrors what setup is doing: curious while choosing,
     /// hard-hat working while setup is in flight, sad on failures,
     /// celebrating once the AI answers and on the final page.
-    var mascotMood: OMascotMood {
+    var mascotMood: AurotroneMascotMood {
         Self.mascotMood(for: MascotMoodSnapshot(
             page: self.mascotPage,
             installingCLI: self.installingCLI,
@@ -66,7 +66,7 @@ extension OnboardingView {
             remoteProbeState: self.remoteProbeState))
     }
 
-    var mascotAccessory: OMascotAccessory {
+    var mascotAccessory: AurotroneMascotAccessory {
         Self.mascotAccessory(for: self.mascotPage)
     }
 
@@ -92,7 +92,7 @@ extension OnboardingView {
             candidateFailed
     }
 
-    static func mascotMood(for snapshot: MascotMoodSnapshot) -> OMascotMood {
+    static func mascotMood(for snapshot: MascotMoodSnapshot) -> AurotroneMascotMood {
         switch snapshot.page {
         case .welcome:
             .idle
@@ -127,7 +127,7 @@ extension OnboardingView {
         }
     }
 
-    static func mascotAccessory(for page: MascotPage) -> OMascotAccessory {
+    static func mascotAccessory(for page: MascotPage) -> AurotroneMascotAccessory {
         switch page {
         case .ready: .gradCap
         case .welcome, .connection, .cli, .ai: .none

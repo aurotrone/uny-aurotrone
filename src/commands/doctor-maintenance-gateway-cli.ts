@@ -9,7 +9,7 @@ import {
 import { mergeGatewayServiceEnv } from "../daemon/service-env-merge.js";
 import { resolveServiceEntrypointIndex } from "../daemon/service-layout.js";
 import { resolveIdentityPathViaExistingAncestor } from "../infra/path-existence.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 
 export async function describeCompatibleGatewayCli(
   env: NodeJS.ProcessEnv,
@@ -32,8 +32,8 @@ export async function describeCompatibleGatewayCli(
     return undefined;
   }
   const [databasePath, serviceDatabasePath, configPath, serviceConfigPath] = await Promise.all([
-    realpath(resolveOStateSqlitePath(env)),
-    realpath(resolveOStateSqlitePath(serviceEnv)),
+    realpath(resolveAurotroneStateSqlitePath(env)),
+    realpath(resolveAurotroneStateSqlitePath(serviceEnv)),
     resolveIdentityPathViaExistingAncestor(resolveConfigPath(env)),
     resolveIdentityPathViaExistingAncestor(resolveConfigPath(serviceEnv)),
   ]);

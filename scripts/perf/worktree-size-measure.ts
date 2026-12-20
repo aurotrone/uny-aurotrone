@@ -64,7 +64,7 @@ const state = {
 const syntheticRoot = repo
   ? undefined
   : await fs.mkdtemp(path.join(tmpdir(), "worktree-size-measure-"));
-const stateKey = Symbol.for("o.perf.worktree-size-measure");
+const stateKey = Symbol.for("aurotrone.perf.worktree-size-measure");
 Object.defineProperty(globalThis, stateKey, { value: state, configurable: true });
 const ownerUrl = new URL("../../src/agents/worktrees/capacity.runtime.ts", import.meta.url).href;
 const gitUrl = new URL("../../src/agents/worktrees/git.ts", import.meta.url).href;
@@ -87,7 +87,7 @@ const hooks = registerHooks({
         format: "module",
         shortCircuit: true,
         source: `
-const state = globalThis[Symbol.for("o.perf.worktree-size-measure")];
+const state = globalThis[Symbol.for("aurotrone.perf.worktree-size-measure")];
 export const WORKTREE_CHECKOUT_TIMEOUT_MS = 300000;
 const blobIds = ["b".repeat(40), "c".repeat(40)];
 function output(args, options) {

@@ -6,8 +6,8 @@ import { signalCheck, signalRpcRequest, streamSignalEvents } from "./client.js";
 import { expectPreparedHandoff, useSignalHttpServer } from "./client.test-support.js";
 import { runSignalSseLoop, type SignalStatusSink } from "./sse-reconnect.js";
 
-vi.mock("o/plugin-sdk/core", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/core")>()),
+vi.mock("aurotrone/plugin-sdk/core", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/core")>()),
   generateSecureUuid: () => "test-id",
 }));
 

@@ -142,7 +142,7 @@ function expectRuntimeFailure(
 it.each([false, true])("requires tool-call evidence in both runtimes: %s", (hasTools) => {
   const { scenario, captured } = runtimeScenario();
   if (!hasTools) {
-    captured.cells.o.toolCalls = [];
+    captured.cells.aurotrone.toolCalls = [];
     captured.cells.codex.toolCalls = [];
   }
   expect(computeQaAgenticParityMetrics({ scenarios: [scenario] })).toMatchObject({
@@ -328,7 +328,7 @@ it.each([
   "reports %s without invalid speedup",
   (_name, zeroCodex, fasterRuntime, speedupPercent, codex) => {
     const summary = makeRuntimeParitySummary((cells) => {
-      cells.o.wallClockMs = 0;
+      cells.aurotrone.wallClockMs = 0;
       if (zeroCodex) {
         cells.codex.wallClockMs = 0;
       }
@@ -457,7 +457,7 @@ it.each([
 
 it("reports measured zero-input cache hits as unavailable rather than infinity", () => {
   const summary = makeMeasuredRuntimeParitySummary((cells) => {
-    cells.o.usage = {
+    cells.aurotrone.usage = {
       inputTokens: 0,
       outputTokens: 0,
       totalTokens: 0,
@@ -488,23 +488,23 @@ it("keeps minimum turn timing without inventing negative bootstrap", () => {
 
 it("reports gateway bootstrap separately without changing runtime comparisons", () => {
   const summary = makeRuntimeParitySummary((cells) => {
-    cells.o.bootstrapWallClockMs = 4_000;
+    cells.aurotrone.bootstrapWallClockMs = 4_000;
     cells.codex.bootstrapWallClockMs = 12_000;
   });
 
   const report = buildQaRuntimeParityReport({ summary });
 
   expect(report.pass).toBe(true);
-  expect(report.timing.o.totalWallClockMs).toBe(40);
+  expect(report.timing.aurotrone.totalWallClockMs).toBe(40);
   expect(report.timing.codex.totalWallClockMs).toBe(37);
   expect(report.timing.bootstrap).toEqual({
     aurotrone: { totalWallClockMs: 8_000, p50WallClockMs: 4_000, p90WallClockMs: 4_000 },
     codex: { totalWallClockMs: 24_000, p50WallClockMs: 12_000, p90WallClockMs: 12_000 },
   });
   expect(report.scenarios[0]).toMatchObject({
-    oWallClockMs: 20,
+    aurotroneWallClockMs: 20,
     codexWallClockMs: 18,
-    oBootstrapWallClockMs: 4_000,
+    aurotroneBootstrapWallClockMs: 4_000,
     codexBootstrapWallClockMs: 12_000,
     fasterRuntime: "codex",
   });
@@ -517,11 +517,11 @@ it("reports gateway bootstrap separately without changing runtime comparisons", 
 
 it("compares only paired captures while retaining independently measured totals", () => {
   const timing = summarizeRuntimeParityTiming([
-    { oWallClockMs: 20, codexWallClockMs: 30 },
-    { oWallClockMs: 1_000, codexWallClockMs: null },
+    { aurotroneWallClockMs: 20, codexWallClockMs: 30 },
+    { aurotroneWallClockMs: 1_000, codexWallClockMs: null },
   ]);
 
-  expect(timing.o.totalWallClockMs).toBe(1_020);
+  expect(timing.aurotrone.totalWallClockMs).toBe(1_020);
   expect(timing.codex.totalWallClockMs).toBe(30);
   expect(timing.fasterRuntime).toBe("aurotrone");
   expect(timing.speedupPercent).toBeCloseTo(50);

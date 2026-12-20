@@ -12,7 +12,7 @@ import {
   type AgentRunTerminalOutcome,
 } from "../agents/agent-run-terminal-outcome.js";
 import { isAllowedToolCallName } from "../agents/tool-call-shared.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { AgentEventPayload } from "../infra/agent-events.js";
 import type { TrustedToolExecutionEvent } from "../infra/diagnostic-events.js";
 import { isAuditLedgerEnabled } from "./audit-config.js";
@@ -251,7 +251,7 @@ function projectToolExecutionEventToAudit(
 
 export function createAgentEventAuditRecorder(options: {
   writer: AuditEventWriter;
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   terminalSettleMs?: number;
 }): AgentEventAuditRecorder {
   const { writer } = options;

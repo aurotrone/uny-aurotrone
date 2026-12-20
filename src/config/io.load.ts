@@ -3,7 +3,7 @@ import JSON5 from "json5";
 import { loadDotEnvAsync } from "../infra/dotenv.js";
 import { ignoreMissingPath } from "../infra/errno.js";
 import { formatErrorMessage } from "../infra/errors.js";
-import { withSynchronousArtifactPreservingStateSnapshot } from "../state/o-state-db-readonly.js";
+import { withSynchronousArtifactPreservingStateSnapshot } from "../state/aurotrone-state-db-readonly.js";
 import { DuplicateAgentDirError, findDuplicateAgentDirs } from "./agent-dirs.js";
 import { applyImplicitAgentRosterDefaults } from "./implicit-agent-roster.js";
 import type { ConfigIoContext } from "./io.context.js";
@@ -37,26 +37,26 @@ import { createConfigFileSnapshot } from "./io.snapshot-shared.js";
 import { loggedConfigWarningFingerprints, loggedInvalidConfigs } from "./io.state.js";
 import { logConfigWarningsOnce, warnIfConfigFromFuture } from "./io.warnings.js";
 import { materializeRuntimeConfig } from "./materialize.js";
-import type { ConfigFileSnapshot, OConfig } from "./types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
 import { validateConfigObjectWithPlugins } from "./validation.js";
 
 type ConfigLoadOptions = {
   skipSuspiciousRecovery?: boolean;
   assertCurrent?: () => void;
-  projectInvalidConfig?: (snapshot: ConfigFileSnapshot) => OConfig | undefined;
+  projectInvalidConfig?: (snapshot: ConfigFileSnapshot) => AurotroneConfig | undefined;
 };
 
 export function loadConfigFromContext(
   context: ConfigIoContext,
   options: ConfigLoadOptions = {},
-): OConfig {
+): AurotroneConfig {
   return runConfigIoSync(loadConfigWithEffects(context, options), options.assertCurrent);
 }
 
 export async function loadConfigFromContextAsync(
   context: ConfigIoContext,
   options: ConfigLoadOptions = {},
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   if (!isMainThread) {
     return loadConfigFromContext(context, options);
   }
@@ -66,7 +66,7 @@ export async function loadConfigFromContextAsync(
 function* loadConfigWithEffects(
   context: ConfigIoContext,
   options: ConfigLoadOptions,
-): ConfigIoOperation<OConfig> {
+): ConfigIoOperation<AurotroneConfig> {
   const { deps, configPath, pathResolution } = context;
   let envBeforeRead: Record<string, string | undefined> | undefined;
   try {
@@ -121,7 +121,7 @@ function* loadConfigWithEffects(
     }
     if (typeof effectiveConfigRaw === "object" && effectiveConfigRaw !== null) {
       const duplicates = findDuplicateAgentDirs(
-        effectiveConfigRaw as OConfig,
+        effectiveConfigRaw as AurotroneConfig,
         pathResolution,
       );
       if (duplicates.length > 0) {

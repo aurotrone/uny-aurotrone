@@ -1,11 +1,11 @@
 import type { AllMiddlewareArgs, SlackEventMiddlewareArgs } from "@slack/bolt";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { danger, logVerbose, shouldLogVerbose } from "o/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { danger, logVerbose, shouldLogVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import {
   asOptionalRecord as asRecord,
   normalizeOptionalString as asString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { enqueueRoutedSystemEvent } from "o/plugin-sdk/system-event-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { enqueueRoutedSystemEvent } from "aurotrone/plugin-sdk/system-event-runtime";
 import { noteSlackDraftConversationMessage } from "../../draft-message-boundaries.js";
 import type { SlackAppMentionEvent, SlackMessageEvent } from "../../types.js";
 import { normalizeSlackChannelType } from "../channel-type.js";

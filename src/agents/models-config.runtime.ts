@@ -1,1 +1,1 @@
-export { ensureOModelsJson } from "./models-config.js";
+export { ensureAurotroneModelsJson } from "./models-config.js";

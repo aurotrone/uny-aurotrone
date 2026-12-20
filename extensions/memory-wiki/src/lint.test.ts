@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { replaceFileAtomic } from "o/plugin-sdk/security-runtime";
+import { replaceFileAtomic } from "aurotrone/plugin-sdk/security-runtime";
 import { describe, expect, it, vi } from "vitest";
 import * as compiler from "./compile.js";
 import { lintMemoryWikiVault } from "./lint.js";
@@ -13,8 +13,8 @@ import {
 import { writeMemoryWikiSourceSyncState } from "./source-sync-state.js";
 import { createMemoryWikiTestHarness } from "./test-helpers.js";
 
-vi.mock("o/plugin-sdk/security-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/security-runtime")>();
+vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/security-runtime")>();
   return {
     ...actual,
     replaceFileAtomic: vi.fn(actual.replaceFileAtomic),
@@ -413,8 +413,8 @@ describe("lintMemoryWikiVault", () => {
     const reportsDir = path.dirname(reportPath);
     await fs.chmod(reportPath, 0o640);
     const previousBytes = await fs.readFile(reportPath);
-    const actual = await vi.importActual<typeof import("o/plugin-sdk/security-runtime")>(
-      "o/plugin-sdk/security-runtime",
+    const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/security-runtime")>(
+      "aurotrone/plugin-sdk/security-runtime",
     );
     const publicationError = Object.assign(new Error("injected lint report publication failure"), {
       code: "EIO",

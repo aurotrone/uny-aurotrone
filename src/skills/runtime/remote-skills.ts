@@ -227,9 +227,9 @@ export function mergeRemoteNodeSkillEntries(
         contentHash: skill.contentHash,
         filePath,
         baseDir: filePath.slice(0, -"/SKILL.md".length),
-        source: "o-node",
+        source: "aurotrone-node",
         sourceInfo: createSyntheticSourceInfo(filePath, {
-          source: "o-node",
+          source: "aurotrone-node",
           scope: "temporary",
           origin: "top-level",
           baseDir: filePath.slice(0, -"/SKILL.md".length),
@@ -276,7 +276,7 @@ function resetRemoteNodeSkillsForTests(): void {
 }
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
-  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("o.remoteNodeSkillsTestApi")] = {
+  (globalThis as Record<PropertyKey, unknown>)[Symbol.for("aurotrone.remoteNodeSkillsTestApi")] = {
     resetRemoteNodeSkillsForTests,
   };
 }

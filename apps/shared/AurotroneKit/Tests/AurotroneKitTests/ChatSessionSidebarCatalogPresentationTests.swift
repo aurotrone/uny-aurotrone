@@ -1,15 +1,15 @@
 #if os(macOS)
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
-private struct CatalogPresentationTransport: OChatSidebarTransport, CancellingChatTransportStub {
+private struct CatalogPresentationTransport: AurotroneChatSidebarTransport, CancellingChatTransportStub {
     func loadSidebarAgentAvatar(_: String) async -> Data? {
         nil
     }
 
-    func acquireSidebarRequest() async throws -> @Sendable (OChatGatewayRequest) async throws -> Data {
+    func acquireSidebarRequest() async throws -> @Sendable (AurotroneChatGatewayRequest) async throws -> Data {
         throw CancellationError()
     }
 
@@ -41,8 +41,8 @@ struct ChatSessionSidebarCatalogPresentationTests {
         try JSONDecoder().decode(SessionsCatalogListResult.self, from: Data(self.sourceJSON.utf8)).catalogs
     }
 
-    private func rows(_ json: String) throws -> [OChatSessionEntry] {
-        try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(json.utf8)).sessions
+    private func rows(_ json: String) throws -> [AurotroneChatSessionEntry] {
+        try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(json.utf8)).sessions
     }
 
     @Test func `catalog exclusion happens after ordinary projection and promotes retained children`() throws {
@@ -134,8 +134,8 @@ struct ChatSessionSidebarCatalogPresentationTests {
     }
 
     @Test func `catalog ownership uses canonical facts outside filtered roster membership`() throws {
-        let owner = OChatSessionSidebarData()
-        let query = OChatSidebarQuery(agentID: "main", ownerId: "alice")
+        let owner = AurotroneChatSessionSidebarData()
+        let query = AurotroneChatSidebarQuery(agentID: "main", ownerId: "alice")
         owner.configureQueries(transport: CatalogPresentationTransport(), query: query)
         let rows = try self.rows(#"""
         {"sessions":[
@@ -163,7 +163,7 @@ struct ChatSessionSidebarCatalogPresentationTests {
         let suite = "ChatSessionSidebarCatalogPresentationTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let ready = AsyncStream<Void>.makeStream(), events = AsyncStream<OSidebarCatalogEvent>.makeStream()
+        let ready = AsyncStream<Void>.makeStream(), events = AsyncStream<AurotroneSidebarCatalogEvent>.makeStream()
         let owner = ChatSessionSidebarCatalogs(defaults: defaults, sleep: { _ in
             ready.continuation.yield(())
             throw CancellationError()
@@ -185,7 +185,7 @@ struct ChatSessionSidebarCatalogPresentationTests {
             break
         }
         func present(
-            status: OChatSidebarStatus = .active,
+            status: AurotroneChatSidebarStatus = .active,
             allAgents: Bool = false) -> ChatSidebarCatalogPresentation
         {
             .init(
@@ -205,7 +205,7 @@ struct ChatSessionSidebarCatalogPresentationTests {
     }
 
     @Test func `catalog rows follow retained archive and snooze facts after leaving the active roster`() throws {
-        let owner = OChatSessionSidebarData()
+        let owner = AurotroneChatSessionSidebarData()
         owner.configureQueries(transport: CatalogPresentationTransport(), query: .init(agentID: "main"))
         let rows = try self.rows(#"""
         {"sessions":[
@@ -221,7 +221,7 @@ struct ChatSessionSidebarCatalogPresentationTests {
 
         let sources = try self.sources()
         for (status, clock, expected) in [
-            (OChatSidebarStatus.active, 2000.0, ["native"]),
+            (AurotroneChatSidebarStatus.active, 2000.0, ["native"]),
             (.snoozed, 2000, ["unset", "native"]),
             (.active, 4000, ["unset", "native"]),
             (.all, 2000, ["other", "unset", "native"]),
@@ -310,8 +310,8 @@ struct ChatSessionSidebarCatalogPresentationTests {
     }
 
     @Test func `deleting a source leaves adopted conversations and later selections open`() throws {
-        let raw = OChatSessionTarget(sessionKey: "agent:main:catalog:source:host:thread", agentID: "main")
-        let adopted = OChatSessionTarget(sessionKey: "agent:main:gateway-copy", agentID: "main")
+        let raw = AurotroneChatSessionTarget(sessionKey: "agent:main:catalog:source:host:thread", agentID: "main")
+        let adopted = AurotroneChatSessionTarget(sessionKey: "agent:main:gateway-copy", agentID: "main")
         let row = try JSONDecoder().decode(SessionCatalogSession.self, from: Data(#"""
         {"threadId":"thread","sessionKey":"agent:main:gateway-copy","status":"stored", "archived":false,
          "canContinue":true,"canArchive":true}

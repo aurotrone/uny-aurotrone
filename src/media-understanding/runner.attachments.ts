@@ -1,7 +1,7 @@
 import path from "node:path";
 import { mergeInboundPathRoots } from "@aurotrone/media-core/inbound-path-policy";
 import type { MsgContext } from "../auto-reply/templating.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { resolveChannelInboundAttachmentRoots } from "../media/channel-inbound-roots.js";
 import { getSessionSafeDefaultMediaLocalRoots } from "../media/local-roots.js";
 import { normalizeMediaFacts } from "../media/media-facts.js";
@@ -36,7 +36,7 @@ export function createScopedMediaAttachmentCache(
 }
 
 export function resolveMediaAttachmentLocalRoots(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   ctx: MsgContext;
   workspaceDir?: string;
 }): readonly string[] {

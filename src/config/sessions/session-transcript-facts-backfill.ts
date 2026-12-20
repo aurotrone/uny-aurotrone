@@ -4,12 +4,12 @@ import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import { createPermitPool } from "../../shared/permit-pool.js";
 import {
   AGENT_DATABASE_PREPARATION_CONCURRENCY,
-  type OAgentDatabaseOptions,
-} from "../../state/o-agent-db-contract.js";
+  type AurotroneAgentDatabaseOptions,
+} from "../../state/aurotrone-agent-db-contract.js";
 import {
-  openOAgentSqliteWorkerStoreV2,
-  type OAgentSqliteWorkerStoreV2,
-} from "../../state/o-agent-worker-store.js";
+  openAurotroneAgentSqliteWorkerStoreV2,
+  type AurotroneAgentSqliteWorkerStoreV2,
+} from "../../state/aurotrone-agent-worker-store.js";
 import type { SessionStoreReadCustody } from "./session-store-read-candidates.js";
 import type {
   TranscriptActiveFactsBackfillOperations,
@@ -33,7 +33,7 @@ export type SessionTranscriptFactsBackfill = {
 };
 
 export function createSessionTranscriptFactsBackfill(params: {
-  database: OAgentDatabaseOptions;
+  database: AurotroneAgentDatabaseOptions;
   assertCurrent: () => void;
   readCustody?: readonly SessionStoreReadCustody[];
   signal: AbortSignal;
@@ -59,7 +59,7 @@ export function createSessionTranscriptFactsBackfill(params: {
   let closed = false;
   let releaseWriter: (() => void) | null = null;
   let client:
-    | Promise<OAgentSqliteWorkerStoreV2<TranscriptActiveFactsBackfillOperations>>
+    | Promise<AurotroneAgentSqliteWorkerStoreV2<TranscriptActiveFactsBackfillOperations>>
     | undefined;
   const assertCurrent = () => {
     params.signal.throwIfAborted();
@@ -192,7 +192,7 @@ export function createSessionTranscriptFactsBackfill(params: {
         contentionDelayMs = nextContentionDelay();
         return { complete: false, delayMs: contentionDelayMs };
       }
-      client ??= openOAgentSqliteWorkerStoreV2<TranscriptActiveFactsBackfillOperations>(
+      client ??= openAurotroneAgentSqliteWorkerStoreV2<TranscriptActiveFactsBackfillOperations>(
         params.database,
         { version: 2, assertCurrent },
         {

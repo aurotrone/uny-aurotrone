@@ -22,7 +22,7 @@ import {
 import { collectChangedConfigPaths } from "../../config/include-write-boundary.js";
 import type { ConfigWriteOptions } from "../../config/io.js";
 import { ConfigMutationConflictError } from "../../config/mutation-conflict.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../../config/types.plugins.js";
 import { readPackageVersion } from "../../infra/package-json.js";
 import { comparePackageUpdateVersions } from "../../infra/package-update-utils.js";
@@ -95,7 +95,7 @@ export async function updatePluginsAfterCoreUpdate(params: {
   assertCurrent?: () => void;
   channel: UpdateChannel;
   configSnapshot: Awaited<ReturnType<typeof readConfigFileSnapshot>>;
-  configBaseline?: OConfig;
+  configBaseline?: AurotroneConfig;
   configWriteOptions: ConfigWriteOptions;
   configChanged?: boolean;
   restoredAuthoredChannels?: unknown;
@@ -490,7 +490,7 @@ async function updatePluginsAfterCoreUpdateWithLease(
     if (params.restoredAuthoredChannels !== undefined) {
       nextConfig = {
         ...nextConfig,
-        channels: structuredClone(params.restoredAuthoredChannels) as OConfig["channels"],
+        channels: structuredClone(params.restoredAuthoredChannels) as AurotroneConfig["channels"],
       };
     }
     setDeferredPluginMigrationConfigFacts(

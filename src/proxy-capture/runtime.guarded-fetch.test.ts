@@ -6,16 +6,16 @@ import { registerSecretValueForRedaction } from "../logging/secret-redaction-reg
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseByPathAsync,
-} from "../state/o-state-db-cache.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseByPathAsync,
+} from "../state/aurotrone-state-db-cache.js";
 import { resolveDebugProxySettings } from "./env.js";
 import { finalizeDebugProxyCaptureAsync, initializeDebugProxyCaptureAsync } from "./runtime.js";
 import { createDebugProxyCaptureReaderAsync } from "./store-readonly.async.js";
 import { acquireDebugProxyCaptureStoreAsync } from "./store.async.js";
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
@@ -61,7 +61,7 @@ async function captureRoots() {
         for (const [index, lease] of leases.entries()) {
           await finalizeDebugProxyCaptureAsync(settings[index]);
           await lease.release();
-          await closeOStateDatabaseByPathAsync(lease.store.dbPath);
+          await closeAurotroneStateDatabaseByPathAsync(lease.store.dbPath);
         }
       })();
       return closing;

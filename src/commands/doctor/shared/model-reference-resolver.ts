@@ -5,8 +5,8 @@ import {
   resolveConfiguredModelRef,
   resolveModelRefFromString,
 } from "../../../agents/model-selection-shared.js";
-import type { OConfig } from "../../../config/types.o.js";
-export function createDoctorModelRefResolver(cfg: OConfig) {
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+export function createDoctorModelRefResolver(cfg: AurotroneConfig) {
   const resolvers = new Map<string | undefined, (raw: string) => string | undefined>();
   return (raw: string, agentId?: string): string | undefined => {
     let resolve = resolvers.get(agentId);

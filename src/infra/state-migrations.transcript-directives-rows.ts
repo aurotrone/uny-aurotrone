@@ -1,6 +1,6 @@
 import { expressionBuilder, sql } from "kysely";
 import { transcriptEventJsonSql } from "../config/sessions/transcript-payload.js";
-import type { DB as OAgentKyselyDatabase } from "../state/o-agent-db.generated.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
 import { getNodeSqliteKysely, iterateSqliteQuerySync } from "./kysely-sync.js";
 import { isPostgresSqlConnection, type EngineConnection } from "./sql-connection.js";
 import type { MaskedProviderResolver } from "./state-migrations.transcript-directives-providers.js";
@@ -14,7 +14,7 @@ import {
 const TRANSCRIPT_REPAIR_BATCH_BYTES = 4 * 1024 * 1024;
 const TRANSCRIPT_REPAIR_BATCH_ROWS = 64;
 type TranscriptDirectiveMigrationDatabase = Pick<
-  OAgentKyselyDatabase,
+  AurotroneAgentKyselyDatabase,
   "transcript_events" | "session_transcript_cold_archives"
 >;
 

@@ -106,7 +106,7 @@ function resolveSettledTurnFinalizationContext(params: {
     return undefined;
   }
   return {
-    source: "o-transcript",
+    source: "aurotrone-transcript",
     messages: Object.freeze([...params.messagesSnapshot]),
   };
 }

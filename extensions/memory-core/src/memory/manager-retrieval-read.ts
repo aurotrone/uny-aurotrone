@@ -1,17 +1,17 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { EngineConnection } from "o/plugin-sdk/database-engine-worker-runtime";
+import type { EngineConnection } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
 import {
   readMemoryRecallMetadata,
   isPostgresSqlConnection,
   type MemorySource,
   MEMORY_INDEX_FTS_TABLE,
   MEMORY_INDEX_VECTOR_TABLE,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
   executeSqliteQueryTakeFirstSync,
   getNodeSqliteKysely,
   tableExists,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import {
   EMBEDDING_REFUSAL_META_KEY,
   parseMemoryEmbeddingRefusal,

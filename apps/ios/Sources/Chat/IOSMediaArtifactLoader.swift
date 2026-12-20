@@ -1,8 +1,8 @@
 import Foundation
 import ImageIO
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 import UniformTypeIdentifiers
 
 struct IOSMediaArtifactLoader: Sendable {
@@ -12,7 +12,7 @@ struct IOSMediaArtifactLoader: Sendable {
         let customHeaders: [String: String]
     }
 
-    typealias LoadError = OChatMediaArtifactLoader.LoadError
+    typealias LoadError = AurotroneChatMediaArtifactLoader.LoadError
 
     typealias Request = @Sendable (URLRequest) async throws -> (Data, URLResponse)
     typealias RequestFactory = @Sendable (GatewayTLSParams, Int) -> Request
@@ -42,7 +42,7 @@ struct IOSMediaArtifactLoader: Sendable {
     func tileThumbnail(
         from response: ArtifactsDownloadResult,
         expectedGatewayID: String,
-        ifNoneMatch: String? = nil) async throws -> OChatMediaData
+        ifNoneMatch: String? = nil) async throws -> AurotroneChatMediaData
     {
         guard response.artifact.type == "image" else { throw LoadError.unsupportedMediaType }
         let preview: ArtifactsDownloadResult
@@ -89,7 +89,7 @@ struct IOSMediaArtifactLoader: Sendable {
     /// A single transcript picture spans about 300 pt on iPhone; the 480 px gallery tile is too small at 3×.
     func transcriptImage(
         from response: ArtifactsDownloadResult,
-        expectedGatewayID: String) async throws -> OChatLoadedMedia
+        expectedGatewayID: String) async throws -> AurotroneChatLoadedMedia
     {
         let (media, _) = try await self.imageRepresentation(
             response,
@@ -102,10 +102,10 @@ struct IOSMediaArtifactLoader: Sendable {
 
     func imageRepresentation(
         _ response: ArtifactsDownloadResult,
-        variant: OChatImageVariant,
-        cachedVariant: OChatImageVariant,
+        variant: AurotroneChatImageVariant,
+        cachedVariant: AurotroneChatImageVariant,
         etag: String?,
-        gatewayID: String) async throws -> (OChatMediaData, OChatImageVariant)
+        gatewayID: String) async throws -> (AurotroneChatMediaData, AurotroneChatImageVariant)
     {
         if variant == .thumbnail {
             do {
@@ -144,14 +144,14 @@ struct IOSMediaArtifactLoader: Sendable {
 
     func load(
         response: ArtifactsDownloadResult,
-        kind: OChatMediaKind,
-        playback: OChatPlaybackMode? = nil,
+        kind: AurotroneChatMediaKind,
+        playback: AurotroneChatPlaybackMode? = nil,
         expectedGatewayID: String,
         maximumBytes: Int? = nil,
         ifNoneMatch: String? = nil,
-        identifyBufferedMedia: (@Sendable (Data) -> String?)? = nil) async throws -> OChatLoadedMedia
+        identifyBufferedMedia: (@Sendable (Data) -> String?)? = nil) async throws -> AurotroneChatLoadedMedia
     {
-        try await OChatMediaArtifactLoader.load(
+        try await AurotroneChatMediaArtifactLoader.load(
             response: response,
             kind: kind,
             playback: playback,
@@ -160,7 +160,7 @@ struct IOSMediaArtifactLoader: Sendable {
         { path in
             guard let connection = await self.connectionProvider(),
                   connection.gatewayID == expectedGatewayID,
-                  let url = OChatMediaURL.resolve(
+                  let url = AurotroneChatMediaURL.resolve(
                       gatewayURL: connection.config.url,
                       ticketedPath: path,
                       playback: playback)

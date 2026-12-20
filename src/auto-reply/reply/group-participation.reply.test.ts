@@ -147,7 +147,7 @@ it.each([
 });
 
 it("delivers the ordinary group reply after a chat-only profile rejection", async () => {
-  fixture.config.agents!.entries!.main!.modelProfile = "o/gpt-5";
+  fixture.config.agents!.entries!.main!.modelProfile = "aurotrone/gpt-5";
   await fixture.syncConfig();
   const channels = requireActivePluginChannelRegistry();
   const { registered } = await import("../../decisions/runtime.test-support.js");
@@ -182,7 +182,7 @@ it("delivers the ordinary group reply after a chat-only profile rejection", asyn
     type: "throw",
     value: expect.objectContaining({
       name: "AgentProfilesError",
-      issues: ["o/gpt-5:mismatch:task"],
+      issues: ["aurotrone/gpt-5:mismatch:task"],
     }),
   });
   expect(dispatch).not.toHaveBeenCalled();

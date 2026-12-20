@@ -7,11 +7,11 @@ import { setImmediate } from "node:timers/promises";
 import type {
   CliBackendLiveSessionCapability,
   CliBackendLiveSessionHandle,
-} from "o/plugin-sdk/cli-backend";
-import { registerBundledLinuxProcessOwnerFixture } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/cli-backend";
+import { registerBundledLinuxProcessOwnerFixture } from "aurotrone/plugin-sdk/test-env";
 import { executeClaudeCli, type ClaudeCliExecuteContext } from "./cli.runtime.js";
 
-const cwd = await mkdtemp(path.join(tmpdir(), "o-claude-retention-"));
+const cwd = await mkdtemp(path.join(tmpdir(), "aurotrone-claude-retention-"));
 const peer = path.join(cwd, "peer.mjs");
 const asyncContext = new AsyncLocalStorage<object>();
 let handle: CliBackendLiveSessionHandle | undefined;

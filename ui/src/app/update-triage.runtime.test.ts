@@ -43,7 +43,7 @@ function stubStorage() {
 
 function mountSurface(context: ApplicationContext) {
   const provider = createApplicationContextProvider(context);
-  const surface = document.createElement("o-custodian-surface");
+  const surface = document.createElement("aurotrone-custodian-surface");
   surface.store = new CustodianSessionStore();
   provider.append(surface);
   document.body.append(provider);
@@ -210,7 +210,7 @@ describe("update triage presentation", () => {
         if (method === "update.status") {
           return { activeRun: run.status === "running" ? run : null, lastRun: run };
         }
-        return method === "o.chat"
+        return method === "aurotrone.chat"
           ? {
               sessionId: params?.sessionId,
               reply: "Review the current access policy.",
@@ -228,7 +228,7 @@ describe("update triage presentation", () => {
     const surface = mountSurface(context);
     const diagnosticMessages = () =>
       request.mock.calls.flatMap(([method, params]) =>
-        method === "o.chat" && params?.message ? [params.message] : [],
+        method === "aurotrone.chat" && params?.message ? [params.message] : [],
       );
     try {
       await vi.waitFor(() =>
@@ -327,7 +327,7 @@ describe("update triage presentation", () => {
       const request = vi.fn();
       const { context, setGatewaySnapshot } = createContext(
         request,
-        boundary === "missing capability" ? [] : ["o.chat"],
+        boundary === "missing capability" ? [] : ["aurotrone.chat"],
       );
       if (boundary === "offline") {
         setGatewaySnapshot({ phase: "reconnecting" });
@@ -369,7 +369,7 @@ describe("update triage presentation", () => {
           },
         };
       }
-      return method === "o.chat"
+      return method === "aurotrone.chat"
         ? { sessionId: params?.sessionId, reply: "Ready to inspect the installation." }
         : {};
     });
@@ -404,7 +404,7 @@ describe("update triage presentation", () => {
 
       expect(
         request.mock.calls.filter(
-          ([method, params]) => method === "o.chat" && params && "message" in params,
+          ([method, params]) => method === "aurotrone.chat" && params && "message" in params,
         ),
       ).toHaveLength(0);
       expect(custodianAlertStore.alert).toBeNull();
@@ -424,7 +424,7 @@ describe("update triage presentation", () => {
 
   it("shows bounded, redacted diagnostic facts without a configured model", async () => {
     const request = vi.fn();
-    const { context } = createContext(request, ["o.chat"], {
+    const { context } = createContext(request, ["aurotrone.chat"], {
       agentsList: { defaultId: "main", mainKey: "main", scope: "global", agents: [{ id: "main" }] },
     });
     const surface = mountSurface(context);

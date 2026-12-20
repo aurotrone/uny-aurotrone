@@ -1,17 +1,17 @@
 import { once } from "node:events";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { sendLengthFramedJson as writeJson } from "o/plugin-sdk/http-response-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { sendLengthFramedJson as writeJson } from "aurotrone/plugin-sdk/http-response-runtime";
 import type {
   QaBusPollInput,
   QaBusSearchMessagesInput,
-} from "o/plugin-sdk/qa-channel-protocol";
+} from "aurotrone/plugin-sdk/qa-channel-protocol";
 import {
   isRequestBodyLimitError,
   readRequestBodyWithLimit,
   requestBodyErrorToText,
-} from "o/plugin-sdk/webhook-ingress";
-import { sendHttpRequestRejection } from "o/plugin-sdk/webhook-request-guards";
+} from "aurotrone/plugin-sdk/webhook-ingress";
+import { sendHttpRequestRejection } from "aurotrone/plugin-sdk/webhook-request-guards";
 import { z } from "zod";
 import type { QaBusState } from "./bus-state.js";
 

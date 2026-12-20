@@ -1,17 +1,17 @@
 import type { IncomingHttpHeaders, RequestListener, ServerResponse } from "node:http";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { capturePluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
-import { withServer } from "o/plugin-sdk/test-env";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createModelProviderConfig } from "../../test-support/model-provider-config.test-support.js";
 import plugin from "../index.js";
 import { createLmstudioEmbeddingProvider } from "./embedding-provider.js";
 
 const warn = vi.hoisted(() => vi.fn());
-vi.mock("o/plugin-sdk/logging-core", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/logging-core")>();
+vi.mock("aurotrone/plugin-sdk/logging-core", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/logging-core")>();
   return {
     ...actual,
     createSubsystemLogger: (...args: Parameters<typeof actual.createSubsystemLogger>) => ({

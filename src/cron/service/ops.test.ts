@@ -2,10 +2,10 @@ import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createCronRegressionState } from "../../../test/helpers/cron/service-regression-fixtures.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { findCronRunForTests, readCronRunRecordsForTests } from "../run-history.test-support.js";
@@ -50,12 +50,12 @@ async function withStateDirForStorePath<T>(
   runWithStateDir: () => Promise<T>,
 ): Promise<T> {
   const stateRoot = path.dirname(path.dirname(targetStorePath));
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   return await withEnvAsync({ AUROTRONE_STATE_DIR: stateRoot }, async () => {
     try {
       return await runWithStateDir();
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   });
 }
@@ -88,7 +88,7 @@ function createDueIsolatedJob(now: number): CronJob {
 
 function insertCronJobRow(targetStorePath: string, job: CronJob) {
   const { state, ...config } = job;
-  runOStateWriteTransaction(({ db }) => {
+  runAurotroneStateWriteTransaction(({ db }) => {
     requireNativeSqliteDatabase(db)
       .prepare(`
       INSERT INTO cron_jobs (
@@ -150,7 +150,7 @@ describe("cron service operations", () => {
 
     await expect(removeStaleJobFamily(state, family)).resolves.toBe(1);
 
-    const remaining = runOStateWriteTransaction(({ db }) =>
+    const remaining = runAurotroneStateWriteTransaction(({ db }) =>
       db
         .prepare("SELECT store_key, job_id FROM cron_jobs WHERE name = ? ORDER BY job_id")
         .all(family.name),
@@ -166,7 +166,7 @@ describe("cron service operations", () => {
     const now = Date.parse("2026-05-20T08:30:00.000Z");
     const job = createFutureEveryJob(now, "pre-receipt-upgrade");
     await writeCronStoreSnapshot({ storePath, jobs: [job] });
-    openOStateDatabase().db.exec("DROP TABLE cron_run_receipts");
+    openAurotroneStateDatabase().db.exec("DROP TABLE cron_run_receipts");
     const state = createOkIsolatedCronState({ storePath, now });
 
     try {
@@ -176,7 +176,7 @@ describe("cron service operations", () => {
         expect.objectContaining({ id: job.id, enabled: true }),
       ]);
       expect(
-        openOStateDatabase()
+        openAurotroneStateDatabase()
           .db.prepare(
             "SELECT name FROM sqlite_schema WHERE type = 'table' AND name = 'cron_run_receipts'",
           )
@@ -200,7 +200,7 @@ describe("cron service operations", () => {
       state: { nextRunAtMs: now + 3_600_000 },
     } as CronJob & { notify: true };
     insertCronJobRow(storePath, legacyJob);
-    const database = openOStateDatabase().db;
+    const database = openAurotroneStateDatabase().db;
     const readDefinition = () =>
       database
         .prepare("SELECT job_json FROM cron_jobs WHERE store_key = ? AND job_id = ?")
@@ -296,7 +296,7 @@ describe("cron service operations", () => {
         });
         const restored = (await loadCronStore(storePath)).jobs[0];
         const receiptRow = receipt
-          ? runOStateWriteTransaction(({ db }) =>
+          ? runAurotroneStateWriteTransaction(({ db }) =>
               db
                 .prepare(
                   "SELECT status, finished_at_ms AS finishedAtMs, error_text AS error FROM cron_run_receipts WHERE receipt_id = ?",
@@ -449,7 +449,7 @@ describe("cron service operations", () => {
         ran: true,
       });
 
-      const receipt = openOStateDatabase()
+      const receipt = openAurotroneStateDatabase()
         .db.prepare(
           "SELECT receipt_id AS receiptId FROM cron_run_receipts WHERE store_key = ? AND job_id = ? ORDER BY started_at_ms DESC, receipt_id DESC LIMIT 1",
         )

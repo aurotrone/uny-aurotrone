@@ -28,8 +28,8 @@ describe("state-dir-env helpers", () => {
     const snapshot = snapshotStateDirEnv();
 
     try {
-      setStateDirEnv("/tmp/o-state-dir-test");
-      expect(process.env.AUROTRONE_STATE_DIR).toBe("/tmp/o-state-dir-test");
+      setStateDirEnv("/tmp/aurotrone-state-dir-test");
+      expect(process.env.AUROTRONE_STATE_DIR).toBe("/tmp/aurotrone-state-dir-test");
 
       restoreStateDirEnv(snapshot);
       expect(process.env.AUROTRONE_STATE_DIR).toBe(prev);
@@ -43,7 +43,7 @@ describe("state-dir-env helpers", () => {
     async (aliased) => {
       const prev = process.env.AUROTRONE_STATE_DIR;
 
-      const parent = tempDirs.make("o-state-dir-parent-");
+      const parent = tempDirs.make("aurotrone-state-dir-parent-");
       const actualParent = path.join(parent, "actual");
       await fs.mkdir(actualParent);
       const tempParent = aliased ? path.join(parent, "alias") : actualParent;
@@ -55,7 +55,7 @@ describe("state-dir-env helpers", () => {
 
       let captured = { tempRoot: "", stateDir: "" };
       try {
-        await withStateDirEnv("o-state-dir-env-", async (dirs) => {
+        await withStateDirEnv("aurotrone-state-dir-env-", async (dirs) => {
           captured = dirs;
           const { stateDir } = dirs;
           expect(stateDir).toBe(await fs.realpath(stateDir));
@@ -75,7 +75,7 @@ describe("state-dir-env helpers", () => {
 
     let captured = { tempRoot: "", stateDir: "" };
     await expect(
-      withStateDirEnv("o-state-dir-env-", async (dirs) => {
+      withStateDirEnv("aurotrone-state-dir-env-", async (dirs) => {
         captured = dirs;
         throw new Error("boom");
       }),

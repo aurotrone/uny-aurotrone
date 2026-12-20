@@ -239,7 +239,7 @@ function AttachmentPreview(props: SidebarAttachmentProps) {
         />
       </Match>
       <Match when={model().kind === "video" && (model().src || model().pending)}>
-        <o-chat-video-player
+        <aurotrone-chat-video-player
           prop:src={model().src ?? ""}
           prop:preview={true}
           {...mediaProps()}
@@ -271,7 +271,7 @@ function AttachmentPreview(props: SidebarAttachmentProps) {
         </AttachmentStateCard>
       </Match>
       <Match when={model().kind === "audio"}>
-        <o-chat-audio-player
+        <aurotrone-chat-audio-player
           prop:src={model().src ?? ""}
           {...mediaProps()}
           prop:serverDurationMs={model().source?.durationMs ?? props.content.durationMs}

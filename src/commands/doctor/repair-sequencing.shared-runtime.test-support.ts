@@ -19,24 +19,24 @@ export function registerSharedRuntimeReaderDoctorTests(): void {
   ])(
     "preserves a live shared runtime reader through Doctor ($selector, same install: $sameInstall)",
     async ({ selector, sameInstall }) => {
-      const tempDir = tempDirs.make("o-doctor-shared-runtime-");
+      const tempDir = tempDirs.make("aurotrone-doctor-shared-runtime-");
       const inTemp = (...parts: string[]) => path.join(tempDir, ...parts);
       const stateA = inTemp(".aurotrone");
       const stateB = inTemp(".aurotrone-peer");
-      const packageRoot = inTemp("prefix-a/node_modules/o");
-      const readerRoot = sameInstall ? packageRoot : inTemp("prefix-b/node_modules/o");
+      const packageRoot = inTemp("prefix-a/node_modules/aurotrone");
+      const readerRoot = sameInstall ? packageRoot : inTemp("prefix-b/node_modules/aurotrone");
       const sharedBase = inTemp(
         selector === "STATE_DIRECTORY"
           ? "shared/plugin-runtime-deps"
           : ".aurotrone-install-stage-shared",
       );
       const packageHash = createHash("sha256").update(readerRoot).digest("hex").slice(0, 12);
-      const bucket = path.join(sharedBase, `o-2026.4.29-${packageHash}`);
+      const bucket = path.join(sharedBase, `aurotrone-2026.4.29-${packageHash}`);
       const dependency = path.join(bucket, "node_modules", "fixture-runtime-dependency");
       const mirror = path.join(bucket, "dist", "extensions", "fixture-reader");
       const alias = path.join(path.dirname(readerRoot), "fixture-runtime-dependency");
       const unknownFile = path.join(sharedBase, "unknown-consumer", "keep.txt");
-      const databasePath = (stateDir: string) => path.join(stateDir, "state", "o.sqlite");
+      const databasePath = (stateDir: string) => path.join(stateDir, "state", "aurotrone.sqlite");
       const runtimeEnv = (stateDir: string) => ({
         HOME: tempDir,
         USERPROFILE: tempDir,

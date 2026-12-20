@@ -25,7 +25,7 @@ function requireMcpResult<T>(schema: StandardSchemaV1Sync<unknown, T>, value: un
   return result.value;
 }
 
-export class OAppBridge extends AppBridge {
+export class AurotroneAppBridge extends AppBridge {
   setMessageHandler(
     handler: (
       params: Parameters<NonNullable<AppBridge["onmessage"]>>[0] & {
@@ -64,7 +64,7 @@ export class OAppBridge extends AppBridge {
 }
 
 export function bindMcpAppResourceHandlers(owner: {
-  bridge: OAppBridge;
+  bridge: AurotroneAppBridge;
   request: (method: string, params: Record<string, unknown>) => Promise<unknown>;
   releaseResourceSubscription: (uri: string) => Promise<unknown>;
   sessionKey: string;

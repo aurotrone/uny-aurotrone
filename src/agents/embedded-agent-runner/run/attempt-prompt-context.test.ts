@@ -1,5 +1,5 @@
 import { supportsNativeOpenAIResponsesEndpoint } from "@aurotrone/ai/internal/openai-responses-payload-policy";
-import { QUEUED_USER_MESSAGE_MARKER } from "o/plugin-sdk/agent-runtime-test-contracts";
+import { QUEUED_USER_MESSAGE_MARKER } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   captureAnthropicRequest,
@@ -726,7 +726,7 @@ describe("prepareEmbeddedAttemptPromptContext", () => {
         role: "user",
         content: "Visible request",
         timestamp: 123,
-        __o: { senderId: "alice-id", senderName: "Alice" },
+        __aurotrone: { senderId: "alice-id", senderName: "Alice" },
       } as AgentMessage,
     });
 

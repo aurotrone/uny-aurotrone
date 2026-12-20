@@ -23,7 +23,7 @@ afterEach(async () => {
 });
 async function mountMenu(withTrigger = false) {
   const trigger = withTrigger ? Object.assign(append("a"), { href: "https://example.com" }) : null;
-  const menu = document.createElement("o-native-link-menu");
+  const menu = document.createElement("aurotrone-native-link-menu");
   const calls: string[] = [];
   const onClose = vi.fn(() => calls.push("close"));
   Object.assign(menu, {
@@ -47,7 +47,7 @@ it.each([
 ])("reports clipboard success=%s after the menu closes", async (copied, message) => {
   const pending = Promise.withResolvers<boolean>();
   const copy = vi.spyOn(clipboard, "copyToClipboard").mockReturnValue(pending.promise);
-  const host = append("o-toast-host");
+  const host = append("aurotrone-toast-host");
   const anchor = Object.assign(append("a"), { href: "https://example.com/report" });
   const menu = mountNativeLinkMenu({
     path: [anchor, document, window],
@@ -97,7 +97,7 @@ it.each([
 
 it("dismisses the tooltip before its menu and restores focus", async () => {
   const { menu, trigger, onClose, item } = await mountMenu(true);
-  const tooltip = document.createElement("o-tooltip");
+  const tooltip = document.createElement("aurotrone-tooltip");
   Object.assign(tooltip, { content: "Link action details", anchor: item });
   menu.append(tooltip);
   await tooltip.updateComplete;

@@ -1,7 +1,7 @@
 import type {
   RealtimeVoiceBridgeSession,
   RealtimeVoiceSessionHarness,
-} from "o/plugin-sdk/realtime-voice";
+} from "aurotrone/plugin-sdk/realtime-voice";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import type { CallRecord } from "../types.js";
 import { RealtimeAudioPacer } from "./realtime-audio-pacer.js";

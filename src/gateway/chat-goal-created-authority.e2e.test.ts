@@ -14,13 +14,13 @@ import { subscribeSubagentRunChanges } from "../agents/subagents/registry/subage
 import { getSubagentRunByRunId } from "../agents/subagents/registry/subagent-registry.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
 import type { GatewayAuthConfig } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { waitForGatewayActiveWork } from "../infra/gateway-active-work.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   closeProvider,
   listenProvider,
@@ -77,7 +77,7 @@ function transcriptContent(messages: unknown[] | undefined) {
   return messages?.map((value) => {
     const message = asOptionalRecord(value);
     return {
-      id: asOptionalRecord(message?.["__o"])?.id,
+      id: asOptionalRecord(message?.["__aurotrone"])?.id,
       role: message?.role,
       content: message?.content,
     };
@@ -88,7 +88,7 @@ it(
   "finishes started Goal returns after role loss, refuses the next start, and honors Stop",
   { timeout: 120_000 },
   async ({ signal }) => {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "goal-created-authority",
       prepareProfileCatalog: true,
       env: {
@@ -253,7 +253,7 @@ it(
     };
     const certPath = await state.writeText("tls/cert.pem", TEST_TLS_CERT_PEM);
     const keyPath = await state.writeText("tls/key.pem", TEST_TLS_KEY_PEM);
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { main: {}, sibling: {} }, defaults },
       models,
       plugins: { enabled: false, slots: { memory: "none" } },
@@ -294,7 +294,7 @@ it(
       "x-forwarded-for": "203.0.113.50",
     });
     const connection = {
-      clientName: "o-control-ui" as const,
+      clientName: "aurotrone-control-ui" as const,
       mode: "webchat" as const,
       origin,
       tlsFingerprint: new X509Certificate(TEST_TLS_CERT_PEM).fingerprint256,

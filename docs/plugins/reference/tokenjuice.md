@@ -7,8 +7,8 @@ title: "Tokenjuice plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the o-plugin-reference:manual-start and
-o-plugin-reference:manual-end comment markers. -->
+between the aurotrone-plugin-reference:manual-start and
+aurotrone-plugin-reference:manual-end comment markers. -->
 
 Compacts exec and bash tool results with tokenjuice reducers.
 
@@ -21,7 +21,7 @@ Compacts exec and bash tool results with tokenjuice reducers.
 
 - Contracts: `agentToolResultMiddleware`
 
-<!-- o-plugin-reference:manual-start -->
+<!-- aurotrone-plugin-reference:manual-start -->
 
 ## Compaction scope
 
@@ -29,7 +29,7 @@ Tokenjuice compacts Aurotrone `exec` and `bash` results in embedded runs and
 Aurotrone dynamic tools in the Codex app-server harness. Native codex-rs shell
 results returned to the model stay unchanged.
 
-<!-- o-plugin-reference:manual-end -->
+<!-- aurotrone-plugin-reference:manual-end -->
 
 ## Related docs
 

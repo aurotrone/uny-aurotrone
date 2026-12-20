@@ -7,7 +7,7 @@ import { normalizeToolPolicyName } from "../agents/tool-policy.js";
 import type { AnyAgentTool } from "../agents/tools/common.js";
 import { getRuntimeConfig } from "../config/io.js";
 import type { SessionToolOverrides } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { logWarn } from "../logger.js";
 import { getPluginToolMeta } from "../plugins/tool-metadata.js";
 import { sessionMutationForbiddenError } from "./session-mutation-authorization-error.js";
@@ -44,7 +44,7 @@ type InvocationMcpTools = {
 type AcquireInvocationMcpToolsParams = {
   toolName: string;
   listReservedToolNames: () => Promise<readonly string[]>;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   workspaceDir: string;
   agentId: string;
   session: { key: string; entry: { toolOverrides?: SessionMcpOverrides } | undefined };

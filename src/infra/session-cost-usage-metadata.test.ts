@@ -3,15 +3,15 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { makeConfiguredModel } from "../agents/test-helpers/provider-model-fixture.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getCurrentPluginMetadataSnapshotState } from "../plugins/current-plugin-metadata-state.js";
 import { createPluginCache, retirePluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { resolvePluginMetadataSnapshotAsync as resolveSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db.js";
-import { captureOStateReadWorkerContext } from "../state/o-state-worker-context.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateReadWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
 import { loadSessionLogs } from "./session-cost-usage.js";
 
@@ -23,7 +23,7 @@ afterEach(async () => {
 });
 
 it("keeps an async forced fresh inventory outside the adopted process snapshot", async () => {
-  const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-async-usage-metadata-") };
+  const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-async-usage-metadata-") };
   const config = { plugins: { enabled: false } };
   const first = await resolveSnapshot({ config, env });
   expect(await resolveSnapshot({ config, env, index: first.index, allowCurrent: false })).not.toBe(
@@ -60,10 +60,10 @@ it.each(["database admission", "plugin cache"] as const)(
     );
     const started = createDeferredCore<string>();
     const reading = createDeferredCore();
-    const executeRead = stateReads.executeExistingOStateRead;
-    vi.spyOn(stateReads, "executeExistingOStateRead").mockImplementationOnce(
+    const executeRead = stateReads.executeExistingAurotroneStateRead;
+    vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockImplementationOnce(
       async (options, command, readOptions) => {
-        const context = readOptions?.context ?? captureOStateReadWorkerContext(options);
+        const context = readOptions?.context ?? captureAurotroneStateReadWorkerContext(options);
         started.resolve(context.admission.databasePath);
         await reading.promise;
         return executeRead(options, command, { ...readOptions, context });
@@ -77,7 +77,7 @@ it.each(["database admission", "plugin cache"] as const)(
       contextWindow: 8192,
       maxTokens: 1024,
     });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { enabled: false },
       models: {
         catalogRefresh: { enabled: false },
@@ -106,7 +106,7 @@ it.each(["database admission", "plugin cache"] as const)(
       expect(first).toBe("reading");
       retirement = owner === "plugin cache" ? retirePluginCache(cache) : undefined;
       if (owner === "database admission") {
-        await closeOStateDatabaseByPathAsync(await started.promise);
+        await closeAurotroneStateDatabaseByPathAsync(await started.promise);
       }
       reading.resolve();
       if (owner === "database admission") {

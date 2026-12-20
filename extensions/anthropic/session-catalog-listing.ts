@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
-import { readFileWindowFully } from "o/plugin-sdk/file-access-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { withTimeout } from "o/plugin-sdk/security-runtime";
+import { readFileWindowFully } from "aurotrone/plugin-sdk/file-access-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { withTimeout } from "aurotrone/plugin-sdk/security-runtime";
 import {
   publishSessionCatalogHost,
   type SessionCatalogListProviderParams,
-} from "o/plugin-sdk/session-catalog";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-catalog";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { CLAUDE_LOCAL_SESSION_HOST_ID } from "./session-catalog-adoption.js";
 import { listClaudeSessions } from "./session-catalog-discovery.js";
 import { resolveClaudeCatalogHomeDir } from "./session-catalog-home.js";

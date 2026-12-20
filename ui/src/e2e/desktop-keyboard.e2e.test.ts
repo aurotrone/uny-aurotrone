@@ -29,7 +29,7 @@ async function openKeyboard(page: Page, beforeReady?: (panel: Locator) => Promis
   await gateway.resolveDeferred("environments.list", {
     environments: [{ id: "gateway", type: "local", status: "available", desktop: true }],
   });
-  const panel = page.locator("o-desktop-panel");
+  const panel = page.locator("aurotrone-desktop-panel");
   await gateway.waitForRequest("desktop.observe");
   await beforeReady?.(panel);
   await gateway.resolveDeferred("desktop.observe");

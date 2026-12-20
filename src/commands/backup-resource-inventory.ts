@@ -11,7 +11,7 @@ import { walkDirectory } from "../infra/fs-safe.js";
 import { isUpdateCapturePath } from "../infra/update-capture-paths.js";
 import type { ResolvedPluginBackupResource } from "../plugins/manifest-backup-resources.js";
 import { dedupeByKey } from "../shared/dedupe-by-key.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 
 export type BackupAgentRoot = Readonly<{
   agentId: string;
@@ -182,7 +182,7 @@ export async function createBackupResourcePlan(params: {
   }));
   const protectedPathSet = new Set<string>([
     ...configPaths,
-    resolveOStateSqlitePath({ ...process.env, AUROTRONE_STATE_DIR: stateDir }),
+    resolveAurotroneStateSqlitePath({ ...process.env, AUROTRONE_STATE_DIR: stateDir }),
   ]);
   const regenerableRoots: BackupRegenerableRoot[] = [];
   const exclude = (kind: BackupRegenerableKind, sourcePath: string): void => {
@@ -320,7 +320,7 @@ function createBackupPathPolicy({
         (segments[2] === "agent" &&
           (segments.length === 3 ||
             (segments.length === 4 &&
-              /^o-agent\.sqlite(?:-wal|-shm|-journal)?$/u.test(segments[3] ?? "")))))
+              /^aurotrone-agent\.sqlite(?:-wal|-shm|-journal)?$/u.test(segments[3] ?? "")))))
     ) {
       return false;
     }

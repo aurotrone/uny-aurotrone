@@ -1,7 +1,7 @@
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion";
 import { asPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withPluginMetadataSnapshotScope } from "../plugins/current-plugin-metadata-snapshot.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
@@ -68,14 +68,14 @@ import {
   type PersistedPluginModelCatalog,
 } from "./plugin-model-catalog.js";
 
-type ModelsConfig = NonNullable<OConfig["models"]>;
+type ModelsConfig = NonNullable<AurotroneConfig["models"]>;
 
 async function normalizeProviders(params: {
   providers: ModelsConfig["providers"];
   agentDir: string;
   env?: NodeJS.ProcessEnv;
   secretDefaults?: SecretDefaults;
-  sourceConfigForSecrets?: OConfig;
+  sourceConfigForSecrets?: AurotroneConfig;
   secretRefManagedProviders?: Set<string>;
   manifestRegistry?: Pick<PluginManifestRegistry, "plugins">;
 }): Promise<ModelsConfig["providers"]> {
@@ -206,10 +206,10 @@ async function normalizeProviders(params: {
 }
 
 export type PreparedModelsConfigContext = Readonly<{
-  cfg: OConfig;
-  discoveryAuthConfig: OConfig;
+  cfg: AurotroneConfig;
+  discoveryAuthConfig: AurotroneConfig;
   discoveryAuthEnv?: NodeJS.ProcessEnv;
-  sourceConfigForSecrets: OConfig;
+  sourceConfigForSecrets: AurotroneConfig;
   agentDir: string;
   env: NodeJS.ProcessEnv;
   envFingerprint: NodeJS.ProcessEnv | string;
@@ -419,7 +419,7 @@ function reconcilePluginModels(
   );
 }
 
-export async function planOModelsJson(params: {
+export async function planAurotroneModelsJson(params: {
   context: PreparedModelsConfigContext;
   authStore?: AuthProfileStore;
   existingRaw: string;

@@ -8,12 +8,12 @@ import {
 } from "../config/model-provider-rows.js";
 import { projectOmlxModelDefaults } from "../config/omlx-model-defaults.js";
 import type { ModelProviderConfig as ProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeModelCostForCatalog } from "./model-cost-normalization.js";
 import type { ModelManifestNormalizationContext } from "./model-ref-shared.js";
 import { createConfiguredProviderCatalogModelIdNormalizer } from "./model-selection-normalize.js";
 
-type ModelsConfig = NonNullable<OConfig["models"]>;
+type ModelsConfig = NonNullable<AurotroneConfig["models"]>;
 type ProviderModelConfig = NonNullable<
   NonNullable<ModelsConfig["providers"]>[string]["models"]
 >[number];

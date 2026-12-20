@@ -8,7 +8,7 @@ import type {
   PluginsListResult,
 } from "../../packages/gateway-protocol/src/schema/plugins.js";
 import { comparePluginCatalogEntries } from "../../packages/plugin-package-contract/src/catalog-order.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   AuroHubPluginCatalogEntry,
   AuroHubPluginDetail,
@@ -382,7 +382,7 @@ export function joinAuroHubPluginDetail(params: {
 export function projectAuroHubPluginInspection(params: {
   remote: AuroHubPluginDetail;
   local: PluginsListResult;
-  config: OConfig;
+  config: AurotroneConfig;
 }): PluginsInspectResult {
   const { remote, local, config } = params;
   const localPlugin = findLocalPluginByIdentity(local, remote.packageName);

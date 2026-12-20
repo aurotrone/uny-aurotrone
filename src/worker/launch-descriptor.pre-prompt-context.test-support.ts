@@ -261,7 +261,7 @@ export function buildWorkerConnectParams(
     maxProtocol: PROTOCOL_VERSION,
     client: {
       id: GATEWAY_CLIENT_IDS.WORKER,
-      version: descriptor.admission.handshake.oVersion,
+      version: descriptor.admission.handshake.aurotroneVersion,
       platform: process.platform,
       mode: GATEWAY_CLIENT_MODES.WORKER,
     },

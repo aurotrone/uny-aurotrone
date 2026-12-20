@@ -1,7 +1,7 @@
 import { listen } from "../../lib/reactive/listener.ts";
 import { getSafeLocalStorage } from "../../local-storage.ts";
 
-const POSITION_KEY = "o.debug-overlay.position";
+const POSITION_KEY = "aurotrone.debug-overlay.position";
 const MARGIN = 8;
 type Position = { x: number; y: number };
 type Mode = "expanded" | "minimized";

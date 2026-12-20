@@ -13,10 +13,10 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
-import { readActiveOAgentDatabaseLeasesReadOnly } from "../state/o-agent-db-lease-inspection.js";
-import { createODatabaseMaintenanceScope as createMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { withOTestState as withState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { readActiveAurotroneAgentDatabaseLeasesReadOnly } from "../state/aurotrone-agent-db-lease-inspection.js";
+import { createAurotroneDatabaseMaintenanceScope as createMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { withAurotroneTestState as withState } from "../test-utils/aurotrone-test-state.js";
 import { resolveManagedUpdateLeaseDatabasePath } from "./update-managed-service-handoff-lease.js";
 import { runUpdateRepairTurn as runTurn } from "./update-repair-agent.runtime.js";
 import {
@@ -32,8 +32,8 @@ const fixture = vi.hoisted(() => ({
 vi.mock("../agents/provider-stream.js", () => ({
   registerProviderStreamForModel: () => fixture.stream,
 }));
-vi.mock("./tmp-o-dir.js", () => ({
-  resolvePreferredOTmpDir: () => {
+vi.mock("./tmp-aurotrone-dir.js", () => ({
+  resolvePreferredAurotroneTmpDir: () => {
     if (!fixture.handoff) {
       throw new Error("Private handoff binding required");
     }
@@ -61,7 +61,7 @@ it("settles the real repair turn without closing a parent lease before Doctor ad
     const auth = await createRepairAuthRuntime();
     const save = (profiles: AuthProfileStore["profiles"], dir = agentDir) =>
       auth.saveAuthProfileStore({ version: 1, profiles }, dir);
-    const leases = () => readActiveOAgentDatabaseLeasesReadOnly({ env: state.env });
+    const leases = () => readActiveAurotroneAgentDatabaseLeasesReadOnly({ env: state.env });
     const load = () =>
       auth.loadAuthProfileStoreForRuntime(agentDir, {
         readOnly: true,
@@ -78,7 +78,7 @@ it("settles the real repair turn without closing a parent lease before Doctor ad
       await seed.close();
     }
     expect(await leases()).toEqual([]);
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { enabled: false },
       agents: { defaults: { skipBootstrap: true }, entries: { owner: { agentDir } } },
       tools: { toolSearch: { enabled: false } },

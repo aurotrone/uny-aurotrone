@@ -204,7 +204,7 @@ suite.define(() => {
         expect(submittedConfig(firstSave)).toMatchObject({
           session: { maintenance: { coldStorage: { afterDays: 14 } } },
         });
-        const indicator = page.locator("o-settings-save-indicator");
+        const indicator = page.locator("aurotrone-settings-save-indicator");
         await expect
           .poll(() => page.clock.runFor(1_000).then(() => indicator.textContent()))
           .toContain("Apply changes");
@@ -294,11 +294,11 @@ suite.define(() => {
       });
       await run.click();
       const toast = page
-        .locator("o-toast-host")
+        .locator("aurotrone-toast-host")
         .getByRole("alert")
         .filter({ hasText: "Not enough disk space" });
       await toast.waitFor();
-      const settings = page.locator("o-session-storage-settings");
+      const settings = page.locator("aurotrone-session-storage-settings");
       expect(await settings.getByText("Not enough disk space").count()).toBe(0);
       expect(await toast.getByRole("button", { name: /details|retry/i }).count()).toBe(0);
       await page.clock.runFor(10_400);
@@ -345,7 +345,7 @@ suite.define(() => {
         maintenanceStatus({ running: true }),
       );
       await page.clock.runFor(DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS);
-      const toast = page.locator("o-toast-host").getByRole("alert");
+      const toast = page.locator("aurotrone-toast-host").getByRole("alert");
       await toast.filter({ hasText: "Refresh to check the current maintenance state." }).waitFor();
       await expectRow(page, "Background maintenance", "Running");
       expect(await button(page, "Running").isDisabled()).toBe(true);

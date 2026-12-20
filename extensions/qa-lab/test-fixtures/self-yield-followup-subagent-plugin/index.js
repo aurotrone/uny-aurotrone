@@ -4,7 +4,7 @@ const TRIGGER = "qa self yield follow-up";
 const FOLLOW_UP_MESSAGE =
   "Subagent self yield qa remote job finished. Reply with only the exact marker.";
 const QA_SPAWNED_REPLY = "QA-SELF-YIELD-SPAWNED";
-const stateKey = Symbol.for("o.qaSelfYieldFollowupState");
+const stateKey = Symbol.for("aurotrone.qaSelfYieldFollowupState");
 
 function getState() {
   if (globalThis[stateKey]) {

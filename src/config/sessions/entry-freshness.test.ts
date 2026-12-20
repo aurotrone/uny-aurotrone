@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   resolveSessionEntryResetFreshness as resolve,
   resolveSessionEntryResetFreshnessAsync as resolveAsync,
@@ -45,7 +45,7 @@ it.each([
   ["header", resolve],
   ["header", resolveAsync],
 ] as const)("%s freshness through %s", (kind, lookup) =>
-  withOTestState({ label: "entry-freshness" }, async (state) => {
+  withAurotroneTestState({ label: "entry-freshness" }, async (state) => {
     const storePath = state.statePath("sessions.json");
     const sessionKey = kind === "defaultAgent" ? "global" : "agent:main:main:thread:test";
     const target = {

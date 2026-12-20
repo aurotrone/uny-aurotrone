@@ -1,4 +1,4 @@
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 
 export function createModelProviderConfig<T extends Record<string, ModelProviderConfig>>(
   providers: T,

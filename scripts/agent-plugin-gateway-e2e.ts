@@ -356,7 +356,7 @@ async function main() {
   const devRunnerPath = path.join(repoRoot, "scripts", "run-node.mjs");
   const entryPath = path.join(repoRoot, "dist", "index.js");
   const result = await (async () => {
-    rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-agent-plugin-gateway-"));
+    rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-agent-plugin-gateway-"));
     rootDir = await fs.realpath(rootDir);
     const stateDir = path.join(rootDir, "state");
     const configPath = path.join(stateDir, "aurotrone.json");
@@ -437,12 +437,12 @@ async function main() {
       headers: {
         authorization: `Bearer ${GATEWAY_TOKEN}`,
         "content-type": "application/json",
-        "x-o-agent": "main",
-        "x-o-scopes": "operator.write",
-        "x-o-session-key": "agent:main:openresponses:agent-plugin-gateway-e2e",
+        "x-aurotrone-agent": "main",
+        "x-aurotrone-scopes": "operator.write",
+        "x-aurotrone-session-key": "agent:main:openresponses:agent-plugin-gateway-e2e",
       },
       body: JSON.stringify({
-        model: "o/main",
+        model: "aurotrone/main",
         input: "agent plugin bundle qa check",
         max_output_tokens: 256,
         stream: false,

@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it, vi } from "vitest";
 import { createUsageFixture } from "../test-helpers/usage-fixtures.js";
 import { makeAttemptResult } from "./run.overflow-compaction.fixture.js";
@@ -45,7 +45,7 @@ function makeInput(
       } as FailureInput["runInput"]["runParams"],
       fallbackConfigured: false,
       suspendForFailure: vi.fn(),
-      agentDir: "/tmp/o-empty-error-test",
+      agentDir: "/tmp/aurotrone-empty-error-test",
       isProbeSession: false,
     },
     normalizedAttempt: {

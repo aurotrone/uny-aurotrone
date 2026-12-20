@@ -199,7 +199,7 @@ it("keeps synchronous and asynchronous token cleanup in separate snapshot flight
     expect(syncSnapshot.cleanupRoot).not.toBe(asyncSnapshot.cleanupRoot);
     const nestedLocation = path.join(
       asyncSnapshot.cleanupRoot!,
-      "o-state/state/o.sqlite",
+      "aurotrone-state/state/aurotrone.sqlite",
     );
     fs.mkdirSync(path.dirname(nestedLocation), { recursive: true });
     createDatabase(nestedLocation, "CREATE TABLE probe(value TEXT)");

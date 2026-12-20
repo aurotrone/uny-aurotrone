@@ -19,10 +19,10 @@ import {
 } from "../../src/shared/control-ui-locale.ts";
 import { CONTROL_UI_CHAT_LOCALE_PRELOAD_NAMESPACES } from "./control-ui-chat-locale-preloads.ts";
 
-const localeModulePrefix = "virtual:o-control-ui-locale/";
-const localeConfigHintsModulePrefix = "virtual:o-control-ui-locale-config-hints/";
+const localeModulePrefix = "virtual:aurotrone-control-ui-locale/";
+const localeConfigHintsModulePrefix = "virtual:aurotrone-control-ui-locale-config-hints/";
 const localeConfigHintKeysModule = `${localeConfigHintsModulePrefix}keys`;
-const localeNamespaceModulePrefix = "virtual:o-control-ui-locale-namespace/";
+const localeNamespaceModulePrefix = "virtual:aurotrone-control-ui-locale-namespace/";
 const resolvedLocaleModulePrefix = `\0${localeModulePrefix}`;
 export const resolvedLocaleConfigHintsModulePrefix = `\0${localeConfigHintsModulePrefix}`;
 export const resolvedLocaleNamespaceModulePrefix = `\0${localeNamespaceModulePrefix}`;
@@ -215,14 +215,14 @@ export function controlUiLocaleModulesPlugin(buildInputs?: Set<string>): Plugin 
         const keys = files.find((file) => /^assets\/locale-keys-chat-[\w-]{8}\.js$/.test(file));
         const hints =
           helper && keys && Object.keys(hashes).length
-            ? `const base=document.documentElement.getAttribute("data-o-control-ui-base-path")||"";if(locale!==fallback&&(location.pathname===base+"/chat"||location.pathname.startsWith(base+"/chat/"))){const hashes=(${JSON.stringify(hashes)})[locale];if(hashes){for(const file of ["assets/"+locale+"-"+hashes.slice(0,8)+".js",${JSON.stringify(helper)},${JSON.stringify(keys)},...${JSON.stringify(namespaces)}.map(name=>"assets/"+(name==="runtimeErrors"?"locale-errors-"+locale:"locale-namespace-"+locale+"-"+name)+"-"+hashes.slice(8)+".js")]){const link=document.createElement("link");link.rel="modulepreload";link.crossOrigin="";link.href=base+"/"+file;document.head.append(link)}}}`
+            ? `const base=document.documentElement.getAttribute("data-aurotrone-control-ui-base-path")||"";if(locale!==fallback&&(location.pathname===base+"/chat"||location.pathname.startsWith(base+"/chat/"))){const hashes=(${JSON.stringify(hashes)})[locale];if(hashes){for(const file of ["assets/"+locale+"-"+hashes.slice(0,8)+".js",${JSON.stringify(helper)},${JSON.stringify(keys)},...${JSON.stringify(namespaces)}.map(name=>"assets/"+(name==="runtimeErrors"?"locale-errors-"+locale:"locale-namespace-"+locale+"-"+name)+"-"+hashes.slice(8)+".js")]){const link=document.createElement("link");link.rel="modulepreload";link.crossOrigin="";link.href=base+"/"+file;document.head.append(link)}}}`
             : "";
         return [
           {
             tag: "script",
             attrs: { "data-cfasync": "false" },
             injectTo: "head-prepend",
-            children: `(()=>{const [supported,rules,rtl,fallback]=${policy};let saved;try{saved=localStorage.getItem("o.i18n.locale")}catch{}const language=(navigator.language||"").toLowerCase();const locale=supported.includes(saved)?saved:(rules.find(([pattern])=>new RegExp(pattern).test(language))?.[1]||fallback);document.documentElement.dir=rtl.includes(locale)?"rtl":"ltr";${hints ? `document.addEventListener("readystatechange",()=>{${hints}},{once:true});` : ""}})();`,
+            children: `(()=>{const [supported,rules,rtl,fallback]=${policy};let saved;try{saved=localStorage.getItem("aurotrone.i18n.locale")}catch{}const language=(navigator.language||"").toLowerCase();const locale=supported.includes(saved)?saved:(rules.find(([pattern])=>new RegExp(pattern).test(language))?.[1]||fallback);document.documentElement.dir=rtl.includes(locale)?"rtl":"ltr";${hints ? `document.addEventListener("readystatechange",()=>{${hints}},{once:true});` : ""}})();`,
           },
         ];
       },
@@ -238,7 +238,7 @@ export function controlUiLocaleModulesPlugin(buildInputs?: Set<string>): Plugin 
       invalidateCatalogs();
     },
     resolveId: {
-      filter: { id: /^virtual:o-control-ui-locale(?:-config-hints|-namespace)?\// },
+      filter: { id: /^virtual:aurotrone-control-ui-locale(?:-config-hints|-namespace)?\// },
       handler(id) {
         if (id === localeConfigHintKeysModule || parseResolvedLocaleModuleId(`\0${id}`)) {
           return `\0${id}`;
@@ -247,7 +247,7 @@ export function controlUiLocaleModulesPlugin(buildInputs?: Set<string>): Plugin 
       },
     },
     load: {
-      filter: { id: /^\0virtual:o-control-ui-locale(?:-config-hints|-namespace)?\// },
+      filter: { id: /^\0virtual:aurotrone-control-ui-locale(?:-config-hints|-namespace)?\// },
       async handler(id) {
         const request = parseResolvedLocaleModuleId(id);
         const sharedKeys = id === `\0${localeConfigHintKeysModule}`;

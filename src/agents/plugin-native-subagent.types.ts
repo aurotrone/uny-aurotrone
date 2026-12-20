@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { AdmittedRunContext, AdmittedRunOperatorAuthority } from "./admitted-run-context.js";
 import type { InternalCodingToolsOptions } from "./agent-tools.options.js";
 
@@ -10,7 +10,7 @@ export type NativeSubagentRequestSource = {
     runId: string;
   };
   prepareCurrentCapabilityProfile?: (
-    config: OConfig,
+    config: AurotroneConfig,
   ) => Promise<NonNullable<InternalCodingToolsOptions["conversationCapabilityProfile"]>>;
   lifecycleRevision?: string;
   operatorAuthority: AdmittedRunOperatorAuthority;

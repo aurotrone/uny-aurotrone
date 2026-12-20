@@ -37,7 +37,7 @@ const { HOOK_INSTALL_ERROR_CODE, installHooksFromNpmSpec, installHooksFromPath }
 const hookInstallRuntime = await import("./install.runtime.js");
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const makeTempDir = () => tempDirs.make("o-hook-install-");
+const makeTempDir = () => tempDirs.make("aurotrone-hook-install-");
 
 const fixturesDir = path.resolve(process.cwd(), "test", "fixtures", "hooks-install");
 const zipHooksBuffer = await createZipHookPackBuffer({
@@ -221,10 +221,10 @@ it("keeps a hook pack archive stored inside the pack it updates", async () => {
 
 describe("installHooksFromPath", () => {
   it.each([
-    [{}, "package.json missing o.hooks", HOOK_INSTALL_ERROR_CODE.MISSING_AUROTRONE_HOOKS],
+    [{}, "package.json missing aurotrone.hooks", HOOK_INSTALL_ERROR_CODE.MISSING_AUROTRONE_HOOKS],
     [
       { hooks: [] },
-      "package.json o.hooks is empty",
+      "package.json aurotrone.hooks is empty",
       HOOK_INSTALL_ERROR_CODE.EMPTY_AUROTRONE_HOOKS,
     ],
   ])("returns a stable code for %j", async (aurotrone, error, code) => {
@@ -439,7 +439,7 @@ describe("installHooksFromPath", () => {
       }
     }
     writeHookPackManifest({ pkgDir, hooks: [entry] });
-    expectFailure(await install(), `o.hooks entry ${boundary} package directory`);
+    expectFailure(await install(), `aurotrone.hooks entry ${boundary} package directory`);
   });
 });
 

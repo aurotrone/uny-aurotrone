@@ -1,4 +1,4 @@
-import { runSetupWizardFinalize } from "o/plugin-sdk/plugin-test-runtime";
+import { runSetupWizardFinalize } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import type { ChannelSetupInput } from "./channel-setup.js";
 import { createOptionalChannelSetupSurface } from "./channel-setup.js";
@@ -47,11 +47,11 @@ describe("createOptionalChannelSetupSurface", () => {
         input: {},
       }),
     ).toBe(
-      "Example setup requires @aurotrone/example to be installed. Docs: https://docs.o.ai/channels/example",
+      "Example setup requires @aurotrone/example to be installed. Docs: https://docs.aurotrone.ai/channels/example",
     );
     expect(setup.setupWizard.channel).toBe("example");
     expect(setup.setupWizard.status.unconfiguredHint).toBe(
-      "Example setup requires @aurotrone/example to be installed. Docs: https://docs.o.ai/channels/example",
+      "Example setup requires @aurotrone/example to be installed. Docs: https://docs.aurotrone.ai/channels/example",
     );
     await expect(
       runSetupWizardFinalize({

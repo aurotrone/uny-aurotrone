@@ -1,5 +1,5 @@
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { WorkerProvider } from "o/plugin-sdk/plugin-entry";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { WorkerProvider } from "aurotrone/plugin-sdk/plugin-entry";
 import { stopCrabboxLease, type LeaseCommandContext } from "./crabbox-worker-command.js";
 import type { createCrabboxHeartbeatManager } from "./crabbox-worker-heartbeat.js";
 import {

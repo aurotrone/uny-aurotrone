@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as processRuntime from "o/plugin-sdk/process-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as processRuntime from "aurotrone/plugin-sdk/process-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CodexAppServerClient } from "./client.js";
 import { ensureCodexComputerUseSharedPluginCache } from "./computer-use-cache.js";
@@ -51,7 +51,7 @@ const expectNoDebris = async (parent: string) =>
 
 describe("Codex Computer Use native service", () => {
   async function setupService(owned = false) {
-    const root = tempDirs.make("o-computer-use-service-");
+    const root = tempDirs.make("aurotrone-computer-use-service-");
     const sourcePath = serviceAppPath(path.join(root, "source"));
     const ownershipRoot = path.join(root, "agent");
     const codexHome = path.join(owned ? ownershipRoot : root, "codex-home");
@@ -321,7 +321,7 @@ const cacheConfig = resolveCodexComputerUseConfig({
 });
 
 function cacheFixture() {
-  const root = tempDirs.make("o-computer-use-cache-");
+  const root = tempDirs.make("aurotrone-computer-use-cache-");
   const codexHome = path.join(root, "agent", "codex-home");
   const reconcile = (options: Partial<CacheInput>) =>
     ensureCodexComputerUseSharedPluginCache({ codexHome, config: cacheConfig, ...options });
@@ -428,7 +428,7 @@ function computerUseCachePath(codexHome: string, version = ""): string {
 
 describe("managed Codex bundled marketplace", () => {
   async function fixture() {
-    const root = tempDirs.make("o-codex-marketplace-");
+    const root = tempDirs.make("aurotrone-codex-marketplace-");
     const candidate = await writeMarketplaceCandidate(root);
     const agentDir = path.join(root, "agent");
     const codexHome = path.join(agentDir, "codex-home");
@@ -499,7 +499,7 @@ describe("createIsolatedCodexAppServerClient artifact refresh", () => {
 
   it.each(["service", "cache"])("refreshes the managed %s before startup", async (artifact) => {
     const inspection = { platform: "darwin" as const, inspectServiceApp: inspectServiceFixture };
-    const root = tempDirs.make("o-computer-use-startup-");
+    const root = tempDirs.make("aurotrone-computer-use-startup-");
     const agentDir = path.join(root, "agent");
     const codexHome = path.join(agentDir, "codex-home");
     const candidate = await writeMarketplaceCandidate(root, "1.0.857", "plugins/openai-bundled");

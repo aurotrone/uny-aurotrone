@@ -1,5 +1,5 @@
 /// <reference lib="es2024.arraybuffer" />
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
 import type { PluginMetricFamily } from "../api.js";
 import {
   MAX_PROMETHEUS_FAMILY_SERIES,
@@ -66,9 +66,9 @@ const DURATION_BUCKETS_SECONDS = [
   0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60, 120, 300, 600,
 ];
 export const AGENT_DURATION_BUCKETS_SECONDS = [...DURATION_BUCKETS_SECONDS, 900, 1800, 3600];
-const DROPPED_SERIES_COUNTER_NAME = "o_prometheus_series_dropped_total";
+const DROPPED_SERIES_COUNTER_NAME = "aurotrone_prometheus_series_dropped_total";
 
-const DROPPED_FAMILY_COUNTER_NAME = "o_prometheus_family_series_dropped_total";
+const DROPPED_FAMILY_COUNTER_NAME = "aurotrone_prometheus_family_series_dropped_total";
 const RESPONSE_BLOCK_BYTES = 4096;
 const SERIES_GROWTH_BYTES = 64;
 const EMPTY_BLOCK = Buffer.alloc(0);

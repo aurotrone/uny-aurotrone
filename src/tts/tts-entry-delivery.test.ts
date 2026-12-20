@@ -3,22 +3,22 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { detectMime } from "@aurotrone/media-core/mime";
 import { asRecord } from "@aurotrone/normalization-core/record-coerce";
-import { testApi } from "o/plugin-sdk/tts-runtime";
+import { testApi } from "aurotrone/plugin-sdk/tts-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTtsTool } from "../agents/tools/tts-tool.js";
 import { handleTtsCommands } from "../auto-reply/reply/commands-tts.js";
 import { buildCommandTestParams } from "../auto-reply/reply/commands.test-harness.js";
 import { resolveChannelTtsVoiceDelivery } from "../channels/plugins/tts-capabilities.js";
 import type { ChannelTtsVoiceDeliveryCapabilities } from "../channels/plugins/types.core.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import type { SpeechProviderPlugin } from "../plugins/types.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { listSpeechProviders } from "./provider-registry.js";
 import { maybeApplyTtsToPayload, textToSpeech } from "./tts.js";
 
@@ -55,8 +55,8 @@ const PROVIDER = "synthetic-tts-metadata";
 const CHANNEL = "imessage";
 const SPOKEN = "This synthetic audio should keep its channel delivery decision.";
 const requests: string[] = [];
-let state: OTestState;
-let cfg: OConfig;
+let state: AurotroneTestState;
+let cfg: AurotroneConfig;
 
 function installFixture(voice: ChannelTtsVoiceDeliveryCapabilities, compatible = true): void {
   const provider: SpeechProviderPlugin = {
@@ -148,9 +148,9 @@ async function observeEntries(expectedVoice: boolean): Promise<void> {
 
 describe("TTS real synthesis owner to public output entries", () => {
   beforeEach(async () => {
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       layout: "home",
-      prefix: "o-tts-entry-proof-",
+      prefix: "aurotrone-tts-entry-proof-",
     });
     vi.stubEnv("AUROTRONE_TTS_PREFS", state.path("tts-prefs.json"));
     vi.stubGlobal(

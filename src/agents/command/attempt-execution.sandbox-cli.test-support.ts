@@ -1,6 +1,6 @@
 import { expect, it, type Mock } from "vitest";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { AgentHarnessPreflightError } from "../harness/errors.js";
 import {
   makeCliResult,
@@ -23,7 +23,7 @@ const CLI_MODEL_REF = "anthropic/claude-opus-4-7";
 const childKey = "agent:main:subagent:child";
 const parent = "agent:main:main";
 
-function sandboxedCliConfig(params: { sandboxMode?: "all"; cliModel?: boolean }): OConfig {
+function sandboxedCliConfig(params: { sandboxMode?: "all"; cliModel?: boolean }): AurotroneConfig {
   const models: Record<string, { agentRuntime: { id: string } }> = {};
   if (params.cliModel) {
     models[CLI_MODEL_REF] = { agentRuntime: { id: "claude-cli" } };
@@ -38,7 +38,7 @@ export function registerSandboxedDelegatedCliTests(harness: SandboxedCliHarness)
   async function attempt(params: {
     sessionKey?: string;
     entry?: Partial<SessionEntry>;
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     overrides?: Partial<Omit<RunAgentAttemptOverrides, "agentDir" | "storePath" | "workspaceDir">>;
   }) {
     const sessionKey = params.sessionKey ?? childKey;

@@ -166,7 +166,7 @@ it.skipIf(Boolean(process.versions.bun))(
     const monitor = createMainThreadStallMonitor(() => now);
     const asyncResources = createHook({
       init(_id, type) {
-        if (type === "OAsyncStore") {
+        if (type === "AurotroneAsyncStore") {
           storeEntries++;
         }
       },

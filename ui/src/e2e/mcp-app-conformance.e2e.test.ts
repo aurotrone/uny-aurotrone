@@ -14,11 +14,11 @@ import { getMcpAppModelContext } from "../../../src/agents/mcp-app-model-context
 import { getMcpAppViewLease } from "../../../src/agents/mcp-ui-resource.js";
 import { readConfigFileSnapshotWithPluginMetadata } from "../../../src/config/config.js";
 import { setRuntimeConfigSnapshot } from "../../../src/config/runtime-snapshot.js";
-import type { OConfig } from "../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
 import { startGatewayServer } from "../../../src/gateway/server.js";
 import { acquireGatewayE2ePortBlock } from "../../../src/gateway/test-helpers.listener.js";
 import { createTestGatewayScheduler } from "../../../src/test-utils/gateway-scheduler-clock.js";
-import * as testStateFixture from "../../../src/test-utils/o-test-state.ts";
+import * as testStateFixture from "../../../src/test-utils/aurotrone-test-state.ts";
 import type { TestPortClaim } from "../../../src/test-utils/port-claims.js";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
 import { startControlUiE2eServer } from "../test-helpers/control-ui-e2e.ts";
@@ -49,7 +49,7 @@ const sessionKey = "agent:main:mcp-app-conformance";
 const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
 let proofDir: string;
 
-let state: testStateFixture.OTestState | undefined;
+let state: testStateFixture.AurotroneTestState | undefined;
 let gatewayStartup: ReturnType<typeof startGatewayServer> | undefined;
 let runtimeStartup: ReturnType<typeof getOrCreateSessionMcpRuntime> | undefined;
 let mcpScheduler: ReturnType<typeof createTestGatewayScheduler> | undefined;
@@ -174,8 +174,8 @@ const suite = createControlUiE2eSuite({
     run: async (signal) => {
       proofDir = createControlUiE2eArtifactDir("mcp-app-request-lifetime");
       signal.throwIfAborted();
-      state = await testStateFixture.createOTestState({
-        prefix: "o-mcp-app-conformance-",
+      state = await testStateFixture.createAurotroneTestState({
+        prefix: "aurotrone-mcp-app-conformance-",
         applyEnv: false,
         env: {
           AUROTRONE_GATEWAY_TOKEN: authValue,
@@ -244,7 +244,7 @@ const suite = createControlUiE2eSuite({
       signal.throwIfAborted();
       portClaims.sandbox = await acquireGatewayE2ePortBlock();
       sandboxPort = portClaims.sandbox.port;
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         gateway: {
           auth: { mode: "token", token: authValue },
           controlUi: { allowedOrigins: [controlUiOrigin] },
@@ -631,7 +631,7 @@ suite.define(() => {
                 expect(response?.status()).toBe(200);
                 expect(timeOrigin).not.toBe(previousTimeOrigin);
                 app = await findAppFrame(standalonePage);
-                for (const pathname of ["/__o__/mcp-app", "/__o__/mcp-app/view"]) {
+                for (const pathname of ["/__aurotrone__/mcp-app", "/__aurotrone__/mcp-app/view"]) {
                   expect(
                     requests
                       .slice(reopenNetworkStart)
@@ -698,7 +698,7 @@ suite.define(() => {
               expect(
                 historyEvents.filter((event) => event.event === "response-written"),
               ).toMatchObject([{ id: historyCallId, isError: false }]);
-              for (const pathname of ["/__o__/mcp-app", "/__o__/mcp-app/view"]) {
+              for (const pathname of ["/__aurotrone__/mcp-app", "/__aurotrone__/mcp-app/view"]) {
                 expect(responses.filter((response) => response.pathname === pathname)).toEqual(
                   expect.arrayContaining([
                     expect.objectContaining({ status: 200, cacheControl: "no-store" }),

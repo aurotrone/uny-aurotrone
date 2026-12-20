@@ -214,9 +214,9 @@ type Original = typeof BUILD_FLAG;
   it("uses the canonical schema load hook instead of evaluating the source loader", async () => {
     const { sourceRoot, runtimeRoot, write } = fixture();
     const sql = "CREATE TABLE example (value TEXT);\n-- process.env.NODE_ENV\n";
-    write("src/state/o-state-schema.sql", sql);
+    write("src/state/aurotrone-state-schema.sql", sql);
     const filename = write(
-      "src/state/o-state-schema.ts",
+      "src/state/aurotrone-state-schema.ts",
       'throw new Error("must be replaced");',
     );
     const config = {
@@ -234,7 +234,7 @@ type Original = typeof BUILD_FLAG;
     );
     expect(transformed.moduleType).toBe("js");
     expect(transformed.watchFiles).toContain(
-      path.join(sourceRoot, "src/state/o-state-schema.sql"),
+      path.join(sourceRoot, "src/state/aurotrone-state-schema.sql"),
     );
     expect(await adapter.load({ filename, config })).toEqual(transformed);
   });
@@ -295,7 +295,7 @@ const outside: boolean = BUILD_FLAG;
     expect(result.contents).toContain("const size: number = 3");
     expect(result.contents).not.toContain("ROLLUP_FILE_URL");
     expect(result.contents).toContain(
-      'new URL("dist/assets/session-card/Lato-Regular.ttf", globalThis.__oStandaloneRootUrl).href',
+      'new URL("dist/assets/session-card/Lato-Regular.ttf", globalThis.__aurotroneStandaloneRootUrl).href',
     );
     for (const name of [...fonts, ...licenses]) {
       expect(
@@ -310,7 +310,7 @@ const outside: boolean = BUILD_FLAG;
     const root = path.join(sourceRoot, "extensions/demo");
     const target = write("extensions/demo/runtime.ts", "export const value: number = 1;");
     const filename = write("extensions/demo/setup.ts", "");
-    const source = `import { defineBundledChannelSetupEntry } from "o/plugin-sdk/channel-entry-contract";
+    const source = `import { defineBundledChannelSetupEntry } from "aurotrone/plugin-sdk/channel-entry-contract";
 export default defineBundledChannelSetupEntry({ plugin: { specifier: "./runtime.js" } });`;
     const requested: unknown[] = [];
     const config = { plugins: [createPluginInventoryModuleRefsPlugin(root)] };
@@ -329,7 +329,7 @@ export default defineBundledChannelSetupEntry({ plugin: { specifier: "./runtime.
       expect.objectContaining({ type: "chunk", id: target, importer: filename, config }),
     ]);
     expect(result.contents).toContain(
-      'new URL("dist/extensions/demo/runtime.js", globalThis.__oStandaloneRootUrl).href',
+      'new URL("dist/extensions/demo/runtime.js", globalThis.__aurotroneStandaloneRootUrl).href',
     );
     expect(result.contents).not.toContain('import "./runtime');
     expect(result.contents).not.toContain('from "./runtime');

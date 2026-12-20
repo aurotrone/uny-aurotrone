@@ -1,11 +1,11 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
-import ai.o.wear.shared.WearDecodeResult
-import ai.o.wear.shared.WearEventType
-import ai.o.wear.shared.WearMessage
-import ai.o.wear.shared.WearProtocol
-import ai.o.wear.shared.WearProtocolCodec
-import ai.o.wear.shared.WearRpcMethod
+import ai.aurotrone.wear.shared.WearDecodeResult
+import ai.aurotrone.wear.shared.WearEventType
+import ai.aurotrone.wear.shared.WearMessage
+import ai.aurotrone.wear.shared.WearProtocol
+import ai.aurotrone.wear.shared.WearProtocolCodec
+import ai.aurotrone.wear.shared.WearRpcMethod
 import android.content.Context
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.wearable.CapabilityClient

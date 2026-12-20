@@ -33,14 +33,14 @@ suite.define(() => {
       historyMessages: [
         ...Array.from({ length: 60 }, (_, index) =>
           chatMessage(index % 2 ? "assistant" : "user", `Earlier checkpoint ${index}`, {
-            __o: { id: `earlier-${index}`, seq: index + 1 },
+            __aurotrone: { id: `earlier-${index}`, seq: index + 1 },
           }),
         ),
         chatMessage("user", "Give me the complete final answer.", {
-          __o: { id: "final-question", seq: 61 },
+          __aurotrone: { id: "final-question", seq: 61 },
         }),
         chatMessage("assistant", "Synthetic final paragraph.\n\n".repeat(60), {
-          __o: { id: "final-answer", seq: 62 },
+          __aurotrone: { id: "final-answer", seq: 62 },
         }),
       ],
     });
@@ -146,9 +146,9 @@ suite.define(() => {
     const gateway = await installMockGateway(page, {
       historyMessages: [
         chatMessage("user", "Keep short chats distraction-free?", {
-          __o: { id: "short-question", seq: 1 },
+          __aurotrone: { id: "short-question", seq: 1 },
         }),
-        chatMessage("assistant", answerText, { __o: { id: "short-answer", seq: 2 } }),
+        chatMessage("assistant", answerText, { __aurotrone: { id: "short-answer", seq: 2 } }),
       ],
     });
     await page.addInitScript(createControlUiMockSameOriginGatewayScript());

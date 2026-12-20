@@ -98,7 +98,7 @@ async function writePlugin(home: string, plugin: Plugin, counts: string, events:
     JSON.stringify({ name: id, version: "1.0.0", aurotrone: { extensions: ["./index.cjs"] } }),
   );
   await fs.writeFile(
-    path.join(root, "o.plugin.json"),
+    path.join(root, "aurotrone.plugin.json"),
     JSON.stringify({
       id,
       contracts: { tools: [tool] },
@@ -151,13 +151,13 @@ it.for(scenarios)(
   "plugin reload during a running turn: $name",
   { timeout: 180_000 },
   async ({ name, plugins, handsOver, bundled }, { signal, onTestFinished }) => {
-    const home = tempDirs.make("o-turn-handover-");
-    const stateDir = path.join(home, ".o");
+    const home = tempDirs.make("aurotrone-turn-handover-");
+    const stateDir = path.join(home, ".aurotrone");
     const workspaceDir = path.join(home, "workspace");
     const bundledPluginsDir = bundled
       ? path.resolve("extensions")
       : path.join(home, "empty-bundled");
-    const configPath = path.join(stateDir, "o.json");
+    const configPath = path.join(stateDir, "aurotrone.json");
     const counts = path.join(home, "hooks.log");
     const events = path.join(home, "engine.log");
     const engineId = plugins.find((plugin) => plugin.contextEngine)?.id;

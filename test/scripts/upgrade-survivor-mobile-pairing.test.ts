@@ -166,7 +166,7 @@ it("uses shipped protocol ranges, challenge time, instance id, and auth.token", 
     }).params;
   const nodeParams = request("node") as { device: { signature: string } };
   const operatorParams = request("operator");
-  const payload = `v2|${identity.deviceId}|o-ios|node|node||1700000000001|node-token|nonce-1`;
+  const payload = `v2|${identity.deviceId}|aurotrone-ios|node|node||1700000000001|node-token|nonce-1`;
   expect(nodeParams).toMatchObject({
     minProtocol: 3,
     maxProtocol: 4,
@@ -358,9 +358,9 @@ it("keeps secrets out of CLI failures", () => {
       "scripts/e2e/lib/upgrade-survivor/mobile-pairing-client.mts",
       "unknown",
       ...Object.entries({
-        "package-root": "/tmp/o-package",
-        credentials: "/tmp/o-credentials.json",
-        evidence: "/tmp/o-evidence.json",
+        "package-root": "/tmp/aurotrone-package",
+        credentials: "/tmp/aurotrone-credentials.json",
+        evidence: "/tmp/aurotrone-evidence.json",
       }).flatMap(([key, value]) => [`--${key}`, value]),
     ],
     { ...process.env, GATEWAY_AUTH_PASSWORD_REF: password },

@@ -10,20 +10,20 @@ import {
   AGENT_ACTIVE_EVENT_FACTS_SCHEMA_VERSION,
   agentActiveEventFactsPostgresMigration,
   withoutAgentPostgresActiveEventFacts,
-} from "./o-agent-active-event-facts-schema.js";
+} from "./aurotrone-agent-active-event-facts-schema.js";
 import {
   agentColdArchiveChunksPostgresMigration,
   withoutAgentPostgresColdArchiveChunks,
-} from "./o-agent-cold-archive-chunks-schema.js";
+} from "./aurotrone-agent-cold-archive-chunks-schema.js";
 import {
   agentColdNavigationPostgresMigration,
   withoutAgentPostgresColdNavigation,
-} from "./o-agent-cold-navigation-schema.js";
+} from "./aurotrone-agent-cold-navigation-schema.js";
 import {
   AGENT_CREATION_OPERATIONS_SCHEMA_VERSION,
   withoutAgentPostgresCreationOperations,
   agentCreationOperationsPostgresMigration,
-} from "./o-agent-creation-operations-schema.js";
+} from "./aurotrone-agent-creation-operations-schema.js";
 import {
   AGENT_COLD_ARCHIVE_CHUNKS_SCHEMA_VERSION,
   AGENT_COLD_NAVIGATION_SCHEMA_VERSION,
@@ -34,56 +34,56 @@ import {
   AGENT_VECTOR_SEARCH_SCHEMA_VERSION,
   AGENT_WRITE_LAYOUT_SCHEMA_VERSION,
   AGENT_TRAJECTORY_STORAGE_SCHEMA_VERSION,
-} from "./o-agent-db-contract.js";
+} from "./aurotrone-agent-db-contract.js";
 import {
   AGENT_INDEX_RETIREMENT_SQL,
   withLegacyAgentPostgresIndexes,
-} from "./o-agent-index-retirement-migration.js";
+} from "./aurotrone-agent-index-retirement-migration.js";
 import {
   AGENT_MEMBER_ACCESS_SCHEMA_VERSION,
   AGENT_MEMBER_ACCESS_POSTGRES_MIGRATION_SQL,
   withoutAgentPostgresMemberAccess,
-} from "./o-agent-member-access-schema.js";
-import { withLegacyAgentPostgresMemoryPaths } from "./o-agent-memory-path-migration.js";
+} from "./aurotrone-agent-member-access-schema.js";
+import { withLegacyAgentPostgresMemoryPaths } from "./aurotrone-agent-memory-path-migration.js";
 import {
   AGENT_MEMORY_REVISION_POSTGRES_SQL,
   withLegacyAgentPostgresMemoryRevisionTriggers,
-} from "./o-agent-memory-revision-migration.js";
+} from "./aurotrone-agent-memory-revision-migration.js";
 import {
   AGENT_PENDING_INPUT_ENDINGS_SCHEMA_VERSION,
   AGENT_PENDING_INPUT_ENDINGS_POSTGRES_MIGRATION_SQL,
   withoutAgentPostgresPendingInputEndings,
-} from "./o-agent-pending-input-endings-schema.js";
+} from "./aurotrone-agent-pending-input-endings-schema.js";
 import {
   AGENT_SEARCH_CASE_POSTGRES_SQL,
   AGENT_TEXT_SEARCH_POSTGRES_SQL,
-} from "./o-agent-text-search-migration.js";
+} from "./aurotrone-agent-text-search-migration.js";
 import {
   AGENT_TOOL_USAGE_SCHEMA_VERSION,
   agentToolUsagePostgresMigration,
   withoutAgentPostgresToolUsage,
-} from "./o-agent-tool-usage-schema.js";
+} from "./aurotrone-agent-tool-usage-schema.js";
 import {
   agentTrajectoryArchivePostgresMigration,
   withoutAgentPostgresTrajectoryArchive,
-} from "./o-agent-trajectory-archive-schema.js";
+} from "./aurotrone-agent-trajectory-archive-schema.js";
 import {
   AGENT_TRAJECTORY_STORAGE_POSTGRES_MIGRATION_SQL,
   withLegacyAgentPostgresTrajectoryStorage,
-} from "./o-agent-trajectory-storage-migration.js";
-import { AGENT_VECTOR_DECODER_POSTGRES_SQL } from "./o-agent-vector-decoder-migration.js";
-import { AGENT_VECTOR_SEARCH_POSTGRES_SQL } from "./o-agent-vector-search-migration.js";
+} from "./aurotrone-agent-trajectory-storage-migration.js";
+import { AGENT_VECTOR_DECODER_POSTGRES_SQL } from "./aurotrone-agent-vector-decoder-migration.js";
+import { AGENT_VECTOR_SEARCH_POSTGRES_SQL } from "./aurotrone-agent-vector-search-migration.js";
 import {
   AGENT_WRITE_LAYOUT_POSTGRES_MIGRATION_SQL,
   withLegacyAgentPostgresWriteLayout,
-} from "./o-agent-write-layout-migration.js";
+} from "./aurotrone-agent-write-layout-migration.js";
 import {
   AGENT_ARCHIVE_UNDO_SCHEMA_VERSION,
   AGENT_SEARCH_CASE_SCHEMA_VERSION,
   AGENT_STRICT_READER_FLOOR,
   AGENT_TRAJECTORY_ARCHIVE_SCHEMA_VERSION,
   AGENT_TRANSCRIPT_SEARCH_OVERFLOW_SCHEMA_VERSION,
-} from "./o-schema-versions.js";
+} from "./aurotrone-schema-versions.js";
 
 export function withoutAgentPostgresArchiveUndo(schema: string): string {
   return schema.replace('  "archive_undo_marker" text COLLATE "C",\n', "");
@@ -133,7 +133,7 @@ export function createAgentPostgresMigrations(
       fromSchema: { postgres: agentPostgresV28Sql },
       schema: { postgres: agentPostgresV29Sql },
       sql: `${AGENT_INDEX_RETIREMENT_SQL}
-        ALTER FUNCTION o_transcript_navigation_check(text)
+        ALTER FUNCTION aurotrone_transcript_navigation_check(text)
           STRICT SET search_path = pg_catalog;
         UPDATE schema_meta
         SET schema_version = ${AGENT_INDEX_RETIREMENT_SCHEMA_VERSION},

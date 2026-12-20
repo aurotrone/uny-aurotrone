@@ -5,9 +5,9 @@ import {
   markGatewayIngressTransport,
   prepareGatewayIngressAttribution,
 } from "../ingress-attribution.js";
-import { oIdHandlers } from "../server-methods/o-id.js";
+import { aurotroneIdHandlers } from "../server-methods/aurotrone-id.js";
 import type { GatewayRequestHandlerOptions } from "../server-methods/types.js";
-import { linkedAuro, serviceFor } from "./o-id.test-support.js";
+import { linkedAuro, serviceFor } from "./aurotrone-id.test-support.js";
 
 const proxy = { userHeader: "custom-user", requiredHeaders: ["custom-proof"], allowLoopback: true };
 
@@ -60,12 +60,12 @@ describe("Aurotrone ID coexistence", () => {
         }),
       ).toMatchObject({ ok: true });
       const requests: Array<[string, Record<string, unknown>]> = [
-        ["oId.people", {}],
+        ["aurotroneId.people", {}],
         ...["account_begin", "check_name", "prepare"].map(
-          (action): [string, Record<string, unknown>] => ["oId.authority", { action }],
+          (action): [string, Record<string, unknown>] => ["aurotroneId.authority", { action }],
         ),
         [
-          "oId.authority",
+          "aurotroneId.authority",
           {
             action: "commit",
             rootPub,
@@ -73,19 +73,19 @@ describe("Aurotrone ID coexistence", () => {
             binding: signedChange,
           },
         ],
-        ["oId.authority", { action: "submit", statement: signedChange }],
+        ["aurotroneId.authority", { action: "submit", statement: signedChange }],
       ];
       for (const [method, params] of requests) {
         let accepted: boolean | undefined;
-        await oIdHandlers[method]!({
+        await aurotroneIdHandlers[method]!({
           params,
           client,
           respond: (ok: boolean) => {
             accepted = ok;
           },
           context: {
-            oIdService: service,
-            getRuntimeConfig: () => ({ gateway: { oId: { enabled: true } } }),
+            aurotroneIdService: service,
+            getRuntimeConfig: () => ({ gateway: { aurotroneId: { enabled: true } } }),
             logGateway: { info: () => {}, warn: () => {} },
           },
         } as unknown as GatewayRequestHandlerOptions);

@@ -5,24 +5,24 @@ import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import * as integrity from "../infra/sqlite-integrity-worker.js";
-import * as agentLeases from "./o-agent-db-lease.js";
-import { registerOAgentDatabaseAsyncResource } from "./o-agent-db-lifecycle.js";
-import { useAgentDatabaseDirectories } from "./o-agent-db-lifecycle.test-support.js";
+import * as agentLeases from "./aurotrone-agent-db-lease.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "./aurotrone-agent-db-lifecycle.js";
+import { useAgentDatabaseDirectories } from "./aurotrone-agent-db-lifecycle.test-support.js";
 import {
-  closeOAgentDatabaseByPath,
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  getOAgentDatabaseIfOpen,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-  withOAgentDatabaseAsync,
-} from "./o-agent-db.js";
-import { createODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
-import { openOStateDatabase } from "./o-state-db.js";
+  closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  getAurotroneAgentDatabaseIfOpen,
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+  withAurotroneAgentDatabaseAsync,
+} from "./aurotrone-agent-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 
 const pending: Promise<unknown>[] = [];
 const releases: Array<() => void> = [];
-const maintenanceScopes: ReturnType<typeof createODatabaseMaintenanceScope>[] = [];
+const maintenanceScopes: ReturnType<typeof createAurotroneDatabaseMaintenanceScope>[] = [];
 const realIntegrity = integrity.assertSqliteIntegrityInWorker;
 const wrongIndex = "CREATE INDEX idx_agent_cache_expiry ON cache_entries(key)";
 
@@ -44,21 +44,21 @@ function own<T>(work: Promise<T>): Promise<T> {
 function fixture(repair = false) {
   const root = roots.make("agent-open-authority-");
   const options = { agentId: "synthetic", env: { AUROTRONE_STATE_DIR: root } };
-  const database = openOAgentDatabase(options);
+  const database = openAurotroneAgentDatabase(options);
   if (repair) {
     database.db.exec(`DROP INDEX idx_agent_cache_expiry; ${wrongIndex};`);
   }
   const pathname = database.path;
-  closeOAgentDatabasesForTest(root);
-  agentLeases.invalidateOAgentDatabaseIntegrityBeforeMutation(pathname);
-  const state = openOStateDatabase({ env: options.env });
+  closeAurotroneAgentDatabasesForTest(root);
+  agentLeases.invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
+  const state = openAurotroneStateDatabase({ env: options.env });
   const leases = () => state.db.prepare("SELECT lease_id FROM agent_database_leases").all();
-  const scope = createODatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" });
+  const scope = createAurotroneDatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" });
   maintenanceScopes.push(scope);
   const run = <T>(
-    operation: Parameters<typeof withOAgentDatabaseAsync<T>>[1],
+    operation: Parameters<typeof withAurotroneAgentDatabaseAsync<T>>[1],
     guard?: () => void,
-  ) => own(scope.run(() => withOAgentDatabaseAsync(options, operation, guard)));
+  ) => own(scope.run(() => withAurotroneAgentDatabaseAsync(options, operation, guard)));
   return { options, pathname, state, leases, run, gate: holdIntegrity(pathname) };
 }
 
@@ -133,13 +133,13 @@ it("rejects already-retired authority without creating database state", async ()
   const refused = new Error("authority already retired");
   const operation = vi.fn();
   const work = own(
-    withOAgentDatabaseAsync(options, operation, () => {
+    withAurotroneAgentDatabaseAsync(options, operation, () => {
       throw refused;
     }),
   );
   await expect(work).rejects.toBe(refused);
   expect(operation).not.toHaveBeenCalled();
-  expect(fs.existsSync(resolveOAgentSqlitePath(options))).toBe(false);
+  expect(fs.existsSync(resolveAurotroneAgentSqlitePath(options))).toBe(false);
   expect(fs.readdirSync(root)).toEqual([]);
 });
 
@@ -177,7 +177,7 @@ it.each(["integrity-shaped", "falsy", "native-failure"] as const)(
     expect(operation).not.toHaveBeenCalled();
     expect(indexSql(f.pathname)).toBe(wrongIndex);
     expect(f.leases()).toEqual([]);
-    expect(getOAgentDatabaseIfOpen(f.options)).toBeUndefined();
+    expect(getAurotroneAgentDatabaseIfOpen(f.options)).toBeUndefined();
     if (kind === "native-failure") {
       withNative(f.pathname, (db) =>
         db.exec("DELETE FROM memory_index_chunk_recall_metadata WHERE chunk_id='missing'"),
@@ -225,7 +225,7 @@ it("keeps a coalesced peer's authority and async context separate", async () => 
   expect(gate.calls()).toBe(1);
   expect(observations.some((row) => row.caller === "peer")).toBe(true);
   expect(observations.every((row) => row.caller === row.context)).toBe(true);
-  expect(getOAgentDatabaseIfOpen(f.options)?.db.isOpen).toBe(true);
+  expect(getAurotroneAgentDatabaseIfOpen(f.options)?.db.isOpen).toBe(true);
 });
 
 it("denies an initiating operation after publication without retiring its valid peer or handle", async () => {
@@ -233,7 +233,7 @@ it("denies an initiating operation after publication without retiring its valid 
   const refused = new Error("caller retired at publication");
   const firstOperation = vi.fn();
   const first = f.run(firstOperation, () => {
-    if (getOAgentDatabaseIfOpen(f.options)) {
+    if (getAurotroneAgentDatabaseIfOpen(f.options)) {
       throw refused;
     }
   });
@@ -246,7 +246,7 @@ it("denies an initiating operation after publication without retiring its valid 
   await expect(first).rejects.toBe(refused);
   const database = await peer;
   expect(firstOperation).not.toHaveBeenCalled();
-  expect(database).toBe(getOAgentDatabaseIfOpen(f.options));
+  expect(database).toBe(getAurotroneAgentDatabaseIfOpen(f.options));
   expect(database.db.isOpen).toBe(true);
   expect(gate.calls()).toBe(1);
 });
@@ -255,7 +255,7 @@ it("keeps the joining caller's guard across an aborted predecessor retry", async
   const { gate, ...f } = fixture();
   const first = f.run(() => "old");
   await gate.entered.promise;
-  closeOAgentDatabaseByPath(f.pathname);
+  closeAurotroneAgentDatabaseByPath(f.pathname);
   const context = new AsyncLocalStorage<string>();
   const seen: Array<string | undefined> = [];
   const { guard, retire, refused } = authority("joining caller retired", () => {
@@ -297,7 +297,7 @@ it("retains both authority refusal and recoverable lease cleanup failure", async
   } finally {
     f.state.db.exec("DROP TRIGGER fail_authority_release");
   }
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   expect(f.leases()).toEqual([]);
 });
 
@@ -323,9 +323,9 @@ it.each(["revoked", "integrity-shaped failure"] as const)(
     await gate.entered.promise;
     ownerRetired = true;
     if (kind === "revoked") {
-      closeOAgentDatabaseByPath(f.pathname);
+      closeAurotroneAgentDatabaseByPath(f.pathname);
     } else {
-      vi.spyOn(agentLeases, "assertOAgentDatabaseLease").mockImplementation(() => {
+      vi.spyOn(agentLeases, "assertAurotroneAgentDatabaseLease").mockImplementation(() => {
         throw failedOwner;
       });
     }
@@ -346,7 +346,7 @@ it("revokes pending native writes before draining retained resources in its root
   const { gate: native, ...f } = fixture();
   const resourceDrain = createDeferred();
   releases.push(() => resourceDrain.resolve());
-  registerOAgentDatabaseAsyncResource({
+  registerAurotroneAgentDatabaseAsyncResource({
     agentId: f.options.agentId,
     path: f.pathname,
     revoke: () => {},
@@ -361,7 +361,7 @@ it("revokes pending native writes before draining retained resources in its root
   await native.entered.promise;
   let closed = false;
   const closing = own(
-    closeOAgentDatabasesAsync(f.options.env.AUROTRONE_STATE_DIR).then(() => {
+    closeAurotroneAgentDatabasesAsync(f.options.env.AUROTRONE_STATE_DIR).then(() => {
       closed = true;
     }),
   );

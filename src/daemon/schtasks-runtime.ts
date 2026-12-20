@@ -22,8 +22,8 @@ import {
   buildWindowsCmdExeCommandLine,
   isWindowsBatchCommand,
 } from "../process/windows-command.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-maintenance-context.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-maintenance-context.js";
 import { sleep } from "../utils.js";
 import { ABSOLUTE_DEADLINE_EXPIRED, awaitWithinDeadline } from "../utils/absolute-deadline.js";
 import { resolveGatewayServiceProbeHosts } from "./gateway-service-probe-hosts.js";
@@ -661,9 +661,9 @@ async function resolveListenerBackedScheduledTaskRuntime(
     owner?.pid === process.pid &&
     owner.port === undefined &&
     owner.ownerId &&
-    getODatabaseMaintenanceScope()?.ownsSchemaMaintenance
+    getAurotroneDatabaseMaintenanceScope()?.ownsSchemaMaintenance
   ) {
-    const held = captureGatewayStateOwner(resolveOStateSqlitePath(serviceEnv));
+    const held = captureGatewayStateOwner(resolveAurotroneStateSqlitePath(serviceEnv));
     if (held?.role === "sqlite-maintenance" && held.ownerId === owner.ownerId) {
       return null;
     }

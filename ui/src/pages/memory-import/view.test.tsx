@@ -25,7 +25,7 @@ const summary = {
 function createPlan(): NonNullable<MemoryImportProps["plan"]> {
   return {
     agentId: "research",
-    workspace: "/tmp/o-research",
+    workspace: "/tmp/aurotrone-research",
     providers: [
       {
         providerId: "codex",
@@ -33,7 +33,7 @@ function createPlan(): NonNullable<MemoryImportProps["plan"]> {
         description: "Import Codex memory.",
         found: true,
         source: "/tmp/codex",
-        target: "/tmp/o-research",
+        target: "/tmp/aurotrone-research",
         summary: { ...summary, planned: 2 },
         items: ["MEMORY.md", "memory_summary.md"].map((name) => ({
           id: `memory:codex:${name}`,
@@ -167,10 +167,10 @@ describe("renderMemoryImport", () => {
     const container = renderView({ onToggleCollection });
     expect(container.textContent).toContain("MEMORY.md");
     expect(container.textContent).toContain("memory_summary.md");
-    expect(container.textContent).toContain("/tmp/o-research/memory/imports/");
+    expect(container.textContent).toContain("/tmp/aurotrone-research/memory/imports/");
     expect(container.textContent).toContain("Consolidated Codex memory files.");
     expect(container.textContent).not.toContain("Import Codex memory.");
-    expect(container.querySelector('o-agent-select[name="memory-import-agent"]')).toBeNull();
+    expect(container.querySelector('aurotrone-agent-select[name="memory-import-agent"]')).toBeNull();
     expect(container.textContent).not.toContain("Destination agent");
     const checkbox = expectDefined(
       container.querySelector<HTMLInputElement>(".memory-import__collection-choice input"),
@@ -193,7 +193,7 @@ describe("renderMemoryImport", () => {
     });
 
     const picker = container.querySelector<AgentSelectElement>(
-      'o-agent-select[name="memory-import-agent"]',
+      'aurotrone-agent-select[name="memory-import-agent"]',
     );
     await picker?.updateComplete;
     expect(picker?.options.map((option) => option.value)).toEqual(["research", "writer"]);
@@ -300,13 +300,13 @@ describe("renderMemoryImport", () => {
     });
 
     const buttons = [
-      ...container.querySelectorAll<HTMLButtonElement>("o-modal-actions button"),
+      ...container.querySelectorAll<HTMLButtonElement>("aurotrone-modal-actions button"),
     ];
     expect(buttons).toMatchObject([{ disabled: true }, { disabled: true }]);
     buttons[0]?.click();
     expect(onConfirmImport).not.toHaveBeenCalled();
     container
-      .querySelector("o-modal-dialog")
+      .querySelector("aurotrone-modal-dialog")
       ?.dispatchEvent(new CustomEvent("modal-cancel", { bubbles: true }));
     expect(onCancelImport).not.toHaveBeenCalled();
 
@@ -315,7 +315,7 @@ describe("renderMemoryImport", () => {
     );
     expect(refresh?.disabled).toBe(true);
     for (const selector of [
-      'o-agent-select[name="memory-import-agent"]',
+      'aurotrone-agent-select[name="memory-import-agent"]',
       "[data-test-id='memory-import-provider-button']",
       ".memory-import__collection-choice input",
     ]) {

@@ -129,7 +129,7 @@ async function spawnDockerProcess(commandAndArgs: string[]) {
               Id: "c".repeat(64),
               State: { Running: spawnState.inspectRunning, Paused: false },
               ReadonlyRootfs: spawnState.readOnlyRoot,
-              Labels: { "o.configHash": spawnState.labelHash },
+              Labels: { "aurotrone.configHash": spawnState.labelHash },
               Mounts: JSON.parse(spawnState.mounts),
               Tmpfs: spawnState.tmpfs,
             }),
@@ -173,8 +173,8 @@ async function spawnDockerProcess(commandAndArgs: string[]) {
     }
     spawnState.containerExists = true;
     spawnState.inspectRunning = false;
-    const label = args.find((arg) => arg.startsWith("o.configHash="));
-    spawnState.labelHash = label?.slice("o.configHash=".length) ?? "";
+    const label = args.find((arg) => arg.startsWith("aurotrone.configHash="));
+    spawnState.labelHash = label?.slice("aurotrone.configHash=".length) ?? "";
     return result(0, "c".repeat(64));
   } else if (args[0] === "start") {
     spawnState.inspectRunning = true;
@@ -197,7 +197,7 @@ function createSandboxConfig(
     workspaceAccess,
     docker: {
       ...defaults.docker,
-      image: "o-sandbox:test",
+      image: "aurotrone-sandbox:test",
       containerPrefix: "oc-test-",
       env,
       dns,

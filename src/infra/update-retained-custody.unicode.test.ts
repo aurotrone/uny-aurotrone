@@ -40,7 +40,7 @@ vi.mock("../shared/pid-alive.js", async (original) => ({
   getFileLockProcessStartTime: () => 123,
 }));
 vi.mock("../process/child-process-tree.js", () => ({ isChildProcessTreeAlive: () => false }));
-vi.mock("./tmp-o-dir.js", () => ({ resolvePreferredOTmpDir: () => fixture.root }));
+vi.mock("./tmp-aurotrone-dir.js", () => ({ resolvePreferredAurotroneTmpDir: () => fixture.root }));
 
 let dir: string;
 let install: string;

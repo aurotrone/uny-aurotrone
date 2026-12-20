@@ -13,7 +13,7 @@ const session = {
   kind: "direct",
   label: "Garden layout",
   updatedAt: 1,
-  worktree: { id: "garden-workspace", branch: "o/garden", repoRoot: "/synthetic/garden" },
+  worktree: { id: "garden-workspace", branch: "aurotrone/garden", repoRoot: "/synthetic/garden" },
 };
 suite.define(() => {
   it("offers explicit restore before unarchiving a removed workspace", () =>

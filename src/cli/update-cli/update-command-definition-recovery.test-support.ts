@@ -470,7 +470,7 @@ export function registerUnverifiedDefinitionRecoveryTests({
       };
       if (producer !== "finalization") {
         const inspect = vi.spyOn(stateSchemas, "readUpdateStateSchemaVersions");
-        const database = path.join(env!.AUROTRONE_STATE_DIR!, "state/o.sqlite");
+        const database = path.join(env!.AUROTRONE_STATE_DIR!, "state/aurotrone.sqlite");
         inspect.mockResolvedValue([{ path: database, userVersion: 2 }]);
         if (producer === "inspection") {
           inspect.mockRejectedValue(new Error("Cannot inspect migrated state"));

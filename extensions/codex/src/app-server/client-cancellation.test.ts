@@ -1,6 +1,6 @@
-import { createAgentHarnessAttemptDeadlineController } from "o/plugin-sdk/agent-harness-attempt-runtime";
-import { formatErrorMessage } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createAgentHarnessAttemptDeadlineController } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, expect, it, vi } from "vitest";
 import { TURN_TERMINAL_SETTLEMENT_TIMEOUT_MS } from "./attempt-timeouts.js";
 import { createWebSocketPeer } from "./client-websocket.test-support.js";
@@ -71,7 +71,7 @@ it("projects an elapsed receiver deadline through a real WebSocket request", asy
   const turnReceived = createDeferred<void>();
   const peer = await createWebSocketPeer((request, reply) => {
     if (request.method === "initialize") {
-      reply({ userAgent: `o/${CODEX_APP_SERVER_VERSION}` });
+      reply({ userAgent: `aurotrone/${CODEX_APP_SERVER_VERSION}` });
     } else if (request.method === "turn/start") {
       releaseLateReply = () => reply({ turn: { id: "late-turn" } });
       turnReceived.resolve();

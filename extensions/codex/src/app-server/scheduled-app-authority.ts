@@ -3,15 +3,15 @@ import {
   AgentHarnessPreflightError,
   toolPolicy,
   type EmbeddedRunAttemptParams,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   createExactToolMatcher,
   type ToolGrantOptions,
-} from "o/plugin-sdk/agent-harness-tool-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexAppInventorySnapshot } from "./app-inventory-cache.js";
 import { readCodexAppRuntimeTools, type CodexAppRuntimeTool } from "./app-runtime-tools.js";
 import { isCodexAppServerRequestTimeoutError, type CodexAppServerClient } from "./client.js";

@@ -20,7 +20,7 @@ const SHA512_INTEGRITY_PATTERN = /^sha512-[A-Za-z0-9+/]{86}==$/u;
 const COMMIT_PATTERN = /^[a-f0-9]{40}$/u;
 const POSITIVE_INTEGER_PATTERN = /^[1-9][0-9]*$/u;
 const REPOSITORY_PATTERN = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/u;
-const PACKAGE_NAME_PATTERN = /^@o\/[a-z0-9][a-z0-9._-]*$/u;
+const PACKAGE_NAME_PATTERN = /^@aurotrone\/[a-z0-9][a-z0-9._-]*$/u;
 const PACKAGE_DIR_PATTERN = /^extensions\/[a-z0-9][a-z0-9._-]*$/u;
 const TAG_PATTERN = /^[a-z0-9][a-z0-9._-]*$/u;
 const PACKAGE_FAMILIES = new Set(["", "bundle-plugin", "code-plugin"]);

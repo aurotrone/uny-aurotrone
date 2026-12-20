@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   copyPackageDirInstallTransactionRequest,
   installPackageDir,
@@ -13,11 +13,11 @@ import {
   type PluginInstallTransaction,
 } from "../plugins/install-transaction.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 import type { installHooksFromNpmSpec } from "./install.js";
 import { readHookInstalls, recordHookInstall } from "./installs.js";
@@ -60,7 +60,7 @@ function configFor(
     integrity?: string;
     installPath?: string;
   } = {},
-): OConfig {
+): AurotroneConfig {
   recordHookInstall({
     hookId: "demo-hooks",
     source: "npm",
@@ -78,7 +78,7 @@ function installedPack(version: string, targetDir = "/tmp/hooks/demo-hooks") {
 const tempDirs = createTrackedTempDirs();
 
 async function packDir(version: string): Promise<string> {
-  const dir = await tempDirs.make("o-hook-pack-");
+  const dir = await tempDirs.make("aurotrone-hook-pack-");
   await fs.writeFile(
     path.join(dir, "package.json"),
     JSON.stringify({ name: "@aurotrone/demo-hooks", version }),
@@ -87,15 +87,15 @@ async function packDir(version: string): Promise<string> {
 }
 
 describe("updateNpmInstalledHookPacks", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
 
   beforeEach(async () => {
     installNpm.mockReset();
-    state = await createOTestState({ label: "hook-update" });
+    state = await createAurotroneTestState({ label: "hook-update" });
   });
 
   afterEach(async () => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     await state.cleanup();
     await tempDirs.cleanup();
   });

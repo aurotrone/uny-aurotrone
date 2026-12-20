@@ -1,10 +1,10 @@
 import {
   createAccountListHelpers,
   resolveMergedAccountConfig,
-} from "o/plugin-sdk/account-helpers";
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "o/plugin-sdk/account-id";
-import { tryReadSecretFileSync } from "o/plugin-sdk/secret-file-runtime";
-import type { MSTeamsConfig, OConfig } from "../runtime-api.js";
+} from "aurotrone/plugin-sdk/account-helpers";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { tryReadSecretFileSync } from "aurotrone/plugin-sdk/secret-file-runtime";
+import type { MSTeamsConfig, AurotroneConfig } from "../runtime-api.js";
 import { resolveMSTeamsWebhookPath } from "./accounts-webhook.js";
 import {
   hasConfiguredMSTeamsCredentials,
@@ -33,10 +33,10 @@ export const listMSTeamsAccountIds = listAccountIds;
 export const resolveDefaultMSTeamsAccountId = resolveDefaultAccountId;
 
 export function withAccountScopedMSTeamsConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   accountConfig: MSTeamsConfig;
-}): OConfig {
+}): AurotroneConfig {
   return {
     ...params.cfg,
     channels: {
@@ -76,7 +76,7 @@ export function resolveMSTeamsAccountEntryKey(
   return undefined;
 }
 
-export function resolveMSTeamsAccountConfigPath(cfg: OConfig, accountId: string): string {
+export function resolveMSTeamsAccountConfigPath(cfg: AurotroneConfig, accountId: string): string {
   const normalized = normalizeAccountId(accountId);
   const rawAccountKey = resolveMSTeamsAccountEntryKey(cfg.channels?.msteams?.accounts, normalized);
   if (rawAccountKey) {
@@ -120,7 +120,7 @@ function clearNamedAccountInheritedIdentity(
 }
 
 export function resolveMSTeamsAccountConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId?: string | null,
 ): MSTeamsConfig {
   const resolvedAccountId = normalizeAccountId(accountId ?? resolveDefaultMSTeamsAccountId(cfg));
@@ -163,7 +163,7 @@ export function resolveMSTeamsAccountConfig(
 }
 
 export function resolveMSTeamsRuntimeAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   msteamsCfg?: MSTeamsConfig;
 }) {
@@ -179,7 +179,7 @@ export function resolveMSTeamsRuntimeAccount(params: {
 }
 
 function resolveMSTeamsAccountWithMode(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   mode: "runtime" | "inspect";
 }): ResolvedMSTeamsAccount {
@@ -245,14 +245,14 @@ function resolveMSTeamsAccountWithMode(params: {
 }
 
 export function resolveMSTeamsAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): ResolvedMSTeamsAccount {
   return resolveMSTeamsAccountWithMode({ ...params, mode: "runtime" });
 }
 
 export function inspectMSTeamsAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): Record<string, unknown> {
   const account = resolveMSTeamsAccountWithMode({ ...params, mode: "inspect" });

@@ -63,7 +63,7 @@ it.each([
     });
     const oldPort = occupied.claim.port;
     const lane = makeReleaseLane(rootDir, { gatewayPort: oldPort });
-    const configPath = join(rootDir, "o.json");
+    const configPath = join(rootDir, "aurotrone.json");
     const env = { AUROTRONE_CONFIG_PATH: configPath };
     const readConfig = (): { gateway: { port: number } } =>
       JSON.parse(readFileSync(configPath, "utf8"));
@@ -219,7 +219,7 @@ it.each([0, 1, null])(
     try {
       const result = exerciseManagedGatewayLifecycle({
         lane,
-        cliPath: "C:\\fixture\\o.exe",
+        cliPath: "C:\\fixture\\aurotrone.exe",
         env: {},
         logPrefix,
       }).catch((error: unknown) => error);

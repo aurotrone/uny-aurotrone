@@ -6,7 +6,7 @@ import type { ModelsListParams } from "../../../packages/gateway-protocol/src/sc
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js";
 import * as preparedModelCatalog from "../../agents/prepared-model-catalog.js";
-import * as tmpDirOwner from "../../infra/tmp-o-dir.js";
+import * as tmpDirOwner from "../../infra/tmp-aurotrone-dir.js";
 import { createSuiteTempRootTracker } from "../../test-helpers/temp-dir.js";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
 import { waitForCatalogPublication } from "./models-auth-catalog.test-support.js";
@@ -28,13 +28,13 @@ const coordinatorRoots = createSuiteTempRootTracker({ prefix: "native-catalog-co
 beforeAll(() => coordinatorRoots.setup());
 beforeEach(async () => {
   vi.spyOn(preparedModelCatalog, "prewarmDefaultNativeModelCatalog").mockResolvedValue(undefined);
-  vi.spyOn(tmpDirOwner, "resolvePreferredOTmpDir").mockReturnValue(
+  vi.spyOn(tmpDirOwner, "resolvePreferredAurotroneTmpDir").mockReturnValue(
     await coordinatorRoots.make("coordinator"),
   );
 });
 afterAll(async () => {
   vi.mocked(preparedModelCatalog.prewarmDefaultNativeModelCatalog).mockRestore();
-  vi.mocked(tmpDirOwner.resolvePreferredOTmpDir).mockRestore();
+  vi.mocked(tmpDirOwner.resolvePreferredAurotroneTmpDir).mockRestore();
   await coordinatorRoots.cleanup();
 });
 
@@ -124,7 +124,7 @@ it.for([false, true])(
     const { baseUrl } = listening;
     try {
       const pluginRoot = withProviderCredentials ? "native-plugin" : "bundled/native-plugin";
-      await state.writeJson(`${pluginRoot}/o.plugin.json`, {
+      await state.writeJson(`${pluginRoot}/aurotrone.plugin.json`, {
         id: provider,
         providers: [provider, otherProvider],
         cliBackends: [harness],
@@ -162,7 +162,7 @@ it.for([false, true])(
           formatApiKey: credential => credential.access,
           staticCatalog: ${withProviderCredentials ? "false" : "true"} && providerId === ${JSON.stringify(provider)} ? {
             order: "simple", async run() {
-              return { provider: require("./o.plugin.json").modelCatalog.providers[${JSON.stringify(provider)}] };
+              return { provider: require("./aurotrone.plugin.json").modelCatalog.providers[${JSON.stringify(provider)}] };
             },
           } : undefined,
           catalog: { order: "profile", async run(ctx) {

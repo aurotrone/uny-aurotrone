@@ -24,7 +24,7 @@ before sending it. Conversation text is preserved,
 including any secrets it contains. Snapshots provide conversation context
 without access to the source computer or its tools.
 
-See the [Beam guide](https://docs.o.ai/plugins/beam) for sender setup,
+See the [Beam guide](https://docs.aurotrone.ai/plugins/beam) for sender setup,
 authentication, visibility, and optional mirroring.
 
 ## Package the native cleaner

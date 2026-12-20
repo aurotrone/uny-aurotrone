@@ -1,4 +1,4 @@
-import type { SessionEntryCurrentPreparation } from "o/plugin-sdk/plugin-state-runtime";
+import type { SessionEntryCurrentPreparation } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import type { BrowserSessionTabAuthority } from "../browser-runtime-state.js";
 import type { BrowserTabOwnership } from "./client.types.js";
 import type { ResolvedBrowserConfig } from "./config.js";

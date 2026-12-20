@@ -1,4 +1,4 @@
-import { runCommandWithTimeout } from "o/plugin-sdk/process-runtime";
+import { runCommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
 import { resolveVoiceCallStreamExposurePaths, type VoiceCallConfig } from "../config.js";
 
 type TailscaleSelfInfo = {

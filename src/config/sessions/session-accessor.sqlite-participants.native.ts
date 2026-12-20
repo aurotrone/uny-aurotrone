@@ -6,11 +6,11 @@ import { withSqliteDatabaseWriteScope } from "../../infra/sqlite-database-admiss
 import { assertTransactionUsable } from "../../infra/sqlite-transaction.js";
 import { emitSessionLifecycleEvent } from "../../sessions/session-lifecycle-events.js";
 import {
-  deferOAgentPostCommitPublication,
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { ensureSessionParticipantsSchema } from "../../state/o-agent-session-participants-schema.js";
+  deferAurotroneAgentPostCommitPublication,
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { ensureSessionParticipantsSchema } from "../../state/aurotrone-agent-session-participants-schema.js";
 import { readUserProfileAliases } from "../../state/user-profile-list.js";
 import { readUserProfileAliasesNative } from "../../state/user-profile-list.native.js";
 import type { SessionAccessScope } from "./session-accessor.sqlite-contract.js";
@@ -54,7 +54,7 @@ export function recordSessionParticipant(
 }
 
 export function recordSessionParticipantFromWorker(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   scope: SessionAccessScope,
   params: SessionParticipantRecordInput,
 ): SessionParticipantWriteResult {
@@ -70,7 +70,7 @@ function recordSessionParticipantWithAliasRead(
   scope: SessionAccessScope,
   params: SessionParticipantRecordInput,
   readAliases: () => ReadonlySet<string> | undefined,
-  transaction?: OAgentDatabase,
+  transaction?: AurotroneAgentDatabase,
 ): SessionParticipantWriteResult {
   const actorId = params.identity.id;
   if (!actorId || (params.identity.type === "agent" && actorId === params.sessionAgentId)) {
@@ -80,7 +80,7 @@ function recordSessionParticipantWithAliasRead(
   const options = toDatabaseOptions(resolved);
   const promptedAt = params.promptedAt ?? Date.now();
   const namespace = participantIdentityNamespace(params.identity);
-  const write = (database: OAgentDatabase): SessionParticipantWriteResult => {
+  const write = (database: AurotroneAgentDatabase): SessionParticipantWriteResult => {
     ensureSessionParticipantsSchema(database.db);
     const kysely = getSessionKysely(database.db);
     const participants = readSessionActorParticipants(database, resolved.sessionKey);
@@ -204,7 +204,7 @@ function recordSessionParticipantWithAliasRead(
       projectionChanged,
     });
     if (projectionChanged) {
-      deferOAgentPostCommitPublication(database, () =>
+      deferAurotroneAgentPostCommitPublication(database, () =>
         emitSessionLifecycleEvent({
           agentId: resolved.agentId,
           sessionKey: resolved.sessionKey,
@@ -219,7 +219,7 @@ function recordSessionParticipantWithAliasRead(
     assertTransactionUsable(transaction.db);
     return write(transaction);
   }
-  return runOAgentWriteTransaction(write, options, {
+  return runAurotroneAgentWriteTransaction(write, options, {
     operationLabel: "sessions.record-participant",
   });
 }

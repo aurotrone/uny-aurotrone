@@ -97,18 +97,18 @@ if (!values.subject) {
     module("cli/update-cli/update-command-database-receipts.ts")
   );
   const { beginDoctorMaintenance } = await import(module("commands/doctor-maintenance.ts"));
-  const { closeOStateDatabaseAsync, prepareOStateDatabaseSchema } = await import(
-    module("state/o-state-db.ts")
+  const { closeAurotroneStateDatabaseAsync, prepareAurotroneStateDatabaseSchema } = await import(
+    module("state/aurotrone-state-db.ts")
   );
   const { createUpdateRun, getUpdateRun } = await import(module("infra/update-run-ledger.ts"));
   const { openNodeSqliteDatabase } = await import(module("infra/node-sqlite.ts"));
   const { AUROTRONE_STATE_SCHEMA_VERSION } = await import(
-    module("state/o-state-db-contract.ts")
+    module("state/aurotrone-state-db-contract.ts")
   );
   const { runClientCredentialOperation } = await import(module("infra/client-credential-store.ts"));
   const run = createUpdateRun({ trigger: "cli" }, { env });
   assert.equal(run.phase, "requested");
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const unexpected = () => {
     throw new Error("Unrelated update orchestration");
   };
@@ -205,7 +205,7 @@ if (!values.subject) {
       assert(maintenance);
       try {
         const outcome = await maintenance.run(() =>
-          prepareOStateDatabaseSchema({ env }, "doctor"),
+          prepareAurotroneStateDatabaseSchema({ env }, "doctor"),
         );
         assert.deepEqual(outcome.warnings, []);
         await maintenance.releaseState();
@@ -218,7 +218,7 @@ if (!values.subject) {
         assert.equal(captured.backup.restoreRefusal, undefined);
       } finally {
         await maintenance.release();
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
     });
     const identity = () =>
@@ -248,7 +248,7 @@ if (!values.subject) {
         true,
         JSON.stringify(result),
       );
-      using db = openNodeSqliteDatabase(path.join(stateDir, "state", "o.sqlite"), {
+      using db = openNodeSqliteDatabase(path.join(stateDir, "state", "aurotrone.sqlite"), {
         readOnly: true,
       });
       assert.equal(
@@ -269,7 +269,7 @@ if (!values.subject) {
         }),
     );
   } finally {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const { cleanupSnapshotOperations } = await import(
       module("infra/sqlite-readonly-location-cleanup.ts")
     );

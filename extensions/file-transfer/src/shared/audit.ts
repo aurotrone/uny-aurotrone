@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { appendRegularFile } from "o/plugin-sdk/security-runtime";
+import { appendRegularFile } from "aurotrone/plugin-sdk/security-runtime";
 import type { FileTransferNodeInvokeCommand } from "./node-invoke-policy-commands.js";
 
 export type FileTransferAuditOp = FileTransferNodeInvokeCommand;

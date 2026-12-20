@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import CLIENT_TOOL_DISPLAY from "../../apps/shared/OKit/Sources/OKit/Resources/tool-display.json" with { type: "json" };
+import CLIENT_TOOL_DISPLAY from "../../apps/shared/AurotroneKit/Sources/AurotroneKit/Resources/tool-display.json" with { type: "json" };
 import { TOOL_DISPLAY_CONFIG } from "./tool-display-detail-config.js";
 import {
   hasShellCompoundCommand,
@@ -264,8 +264,8 @@ describe("tool display details", () => {
 
   it("uses compact workspace markers for common workspace paths", () => {
     for (const [command, workdir, expected] of [
-      ["git fetch", "/Users/peter/mantis-workspace/o", "fetch git changes (agent)"],
-      ["git status", "/Users/peter/Projects/o", "check git status (repo)"],
+      ["git fetch", "/Users/peter/mantis-workspace/aurotrone", "fetch git changes (agent)"],
+      ["git status", "/Users/peter/Projects/aurotrone", "check git status (repo)"],
       [
         "command -v discrawl",
         "/root/.aurotrone/sandboxes/agent-aurosweeper-sandbox-discor-766423d0",
@@ -282,7 +282,7 @@ describe("tool display details", () => {
     expect(
       summary({
         name: "Bash",
-        args: { command: "git fetch", workdir: "/Users/peter/mantis-workspace/o" },
+        args: { command: "git fetch", workdir: "/Users/peter/mantis-workspace/aurotrone" },
         detailMode: "explain",
       }),
     ).toBe("fetch git changes (agent)");

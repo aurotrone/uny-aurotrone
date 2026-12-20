@@ -52,7 +52,7 @@ if (process.env.AUROTRONE_EXIT_LISTENER_TRACE_DIR) {
       stack: warning.stack,
     }),
   );
-  const channel = new BroadcastChannel("o-exit-listeners-proof");
+  const channel = new BroadcastChannel("aurotrone-exit-listeners-proof");
   const checkpoint = (phase) =>
     record("checkpoint", {
       phase,

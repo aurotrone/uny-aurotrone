@@ -13,7 +13,7 @@ import {
   installedPackagePath,
   validateBundledPackageName,
 } from "./package-installed-dependencies.mts";
-import { DEFAULT_PACKAGE_PACK_TIMEOUT_MS } from "./packed-o-tarballs.mts";
+import { DEFAULT_PACKAGE_PACK_TIMEOUT_MS } from "./packed-aurotrone-tarballs.mts";
 import { isRecord } from "./record-shared.mjs";
 
 const PNPM_STORE = "node_modules/.pnpm";
@@ -42,7 +42,7 @@ export async function withNpmPackSource<T>(
   const packlist: (tree: unknown) => Promise<string[]> = npmRequire("npm-packlist");
   const files = await packlist(await new Arborist({ path: sourceDir }).loadActual());
 
-  const stage = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "o-npm-pack-"));
+  const stage = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "aurotrone-npm-pack-"));
   try {
     for (const file of files) {
       if (path.isAbsolute(file) || file.split(/[\\/]/u).includes("..")) {

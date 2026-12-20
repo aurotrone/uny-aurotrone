@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createCrabboxMacosDesktopEndpoint,
@@ -26,10 +26,10 @@ function desktopFixture(readiness: Readiness) {
   const bin = path.join(root, "bin");
   const home = path.join(root, "home");
   const provider = path.join(root, "provider");
-  const desktop = path.join(provider, "o-workers", leaseId);
+  const desktop = path.join(provider, "aurotrone-workers", leaseId);
   const profile = path.join(desktop, "browser-profile");
   const workingDirectory = path.join(root, "runtime directory");
-  const app = path.join(root, "OCloudWorker.app");
+  const app = path.join(root, "AurotroneCloudWorker.app");
   const browser = path.join(root, "Google Chrome.app/Contents/MacOS/Google Chrome");
   const executable = (target: string, body: string) => {
     fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -39,7 +39,7 @@ function desktopFixture(readiness: Readiness) {
     fs.mkdirSync(directory, { recursive: true });
   }
   fs.writeFileSync(path.join(provider, "vnc.password"), "synthetic-vnc-password\n");
-  for (const suffix of ["Contents/MacOS/O", "Contents/Resources/cua-driver"]) {
+  for (const suffix of ["Contents/MacOS/Aurotrone", "Contents/Resources/cua-driver"]) {
     executable(path.join(app, suffix), "#!/bin/sh\nexit 99\n");
   }
   executable(
@@ -63,8 +63,8 @@ case "$FIXTURE_READINESS" in
 esac`,
     PlistBuddy: `case "$2" in
   'Print :CFBundleExecutable') echo Aurotrone ;;
-  'Print :CFBundleIdentifier') echo ai.o.cloud-worker ;;
-  'Print :OCloudWorkerHostVersion') echo 1 ;;
+  'Print :CFBundleIdentifier') echo ai.aurotrone.cloud-worker ;;
+  'Print :AurotroneCloudWorkerHostVersion') echo 1 ;;
   *) exit 1 ;;
 esac`,
     id: `case "$1" in -u) echo "\${FIXTURE_EFFECTIVE_UID-501}" ;; -un) echo fixture ;; -gn) echo staff ;; *) exit 1 ;; esac`,
@@ -115,7 +115,7 @@ printf '%s --user-data-dir=%s --remote-debugging-port=9222 about:blank\\n' "$FIX
       wallpaper.toString("base64"),
       readiness === "wrong-account" ? "another-account" : "fixture",
     )
-      .replaceAll("/Applications/OCloudWorker.app", app)
+      .replaceAll("/Applications/AurotroneCloudWorker.app", app)
       .replaceAll("/var/db/crabbox", provider)
       .replaceAll("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", browser),
   );
@@ -168,7 +168,7 @@ printf '%s --user-data-dir=%s --remote-debugging-port=9222 about:blank\\n' "$FIX
       run("/bin/bash", [
         "-c",
         remapCommands(createCrabboxMacosGuiLaunchScript()),
-        "o-gui",
+        "aurotrone-gui",
         path.join(bin, "open"),
         "--cloud-worker-host",
         "--display-name",
@@ -194,14 +194,14 @@ describe("Crabbox macOS desktop descriptor", () => {
       port: 5900,
       allowsResize: false,
       username: "ec2-user",
-      passwordFilePath: `/var/db/crabbox/o-workers/${leaseId}/vnc.password`,
+      passwordFilePath: `/var/db/crabbox/aurotrone-workers/${leaseId}/vnc.password`,
       apps: [
         {
           id: "browser",
-          executablePath: `/var/db/crabbox/o-workers/${leaseId}/browser`,
+          executablePath: `/var/db/crabbox/aurotrone-workers/${leaseId}/browser`,
           cdpPort: 9222,
         },
-        { id: "terminal", executablePath: `/var/db/crabbox/o-workers/${leaseId}/terminal` },
+        { id: "terminal", executablePath: `/var/db/crabbox/aurotrone-workers/${leaseId}/terminal` },
       ],
     });
   });

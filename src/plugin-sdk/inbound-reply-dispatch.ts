@@ -12,7 +12,7 @@ import {
   throwIfDurableInboundReplyDeliveryFailed,
   type DurableInboundReplyDeliveryOptions,
 } from "../channels/turn/durable-delivery.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   normalizeOutboundReplyPayloadCore,
   type OutboundReplyPayload,
@@ -51,7 +51,7 @@ function withLegacyDispatchCounts(
 }
 
 function buildInboundReplyDispatchBase(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   accountId?: string;
   route: { agentId: string; sessionKey: string };
@@ -83,7 +83,7 @@ function buildInboundReplyDispatchBase(params: {
 
 type BuildInboundReplyDispatchBaseParams = Parameters<typeof buildInboundReplyDispatchBase>[0];
 type RecordInboundSessionAndDispatchReplyParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   accountId?: string;
   agentId: string;

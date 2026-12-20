@@ -102,8 +102,8 @@ onboarding.
         tracking without touching your normal sessions:
 
         ```bash
-        AUROTRONE_CONFIG_PATH=/tmp/o-kimi/aurotrone.json \
-        AUROTRONE_STATE_DIR=/tmp/o-kimi \
+        AUROTRONE_CONFIG_PATH=/tmp/aurotrone-kimi/aurotrone.json \
+        AUROTRONE_STATE_DIR=/tmp/aurotrone-kimi \
         aurotrone agent --local \
           --session-id live-kimi-cost \
           --message 'Reply exactly: KIMI_LIVE_OK' \

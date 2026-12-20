@@ -10,7 +10,7 @@ it(
   "gives plugins the persisted completed turn on embedded and CLI backends",
   { timeout: 150_000 },
   async () => {
-    await withTempDir("o-completed-turn-", async (pluginDir) => {
+    await withTempDir("aurotrone-completed-turn-", async (pluginDir) => {
       await fs.writeFile(
         path.join(pluginDir, "package.json"),
         JSON.stringify({
@@ -20,7 +20,7 @@ it(
         }),
       );
       await fs.writeFile(
-        path.join(pluginDir, "o.plugin.json"),
+        path.join(pluginDir, "aurotrone.plugin.json"),
         JSON.stringify({
           id: "completed-turn-cli",
           cliBackends: ["completed-turn-cli"],

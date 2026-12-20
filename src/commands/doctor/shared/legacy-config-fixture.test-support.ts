@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import * as pluginMetadata from "../../../plugins/plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../../../plugins/plugin-metadata.test-support.js";
 import { resetPluginRuntimeStateForTest } from "../../../plugins/runtime.js";
@@ -17,7 +17,7 @@ vi.mock("../../../plugins/setup-registry.js", async (importOriginal) => ({
     autoEnableProbes: [],
     diagnostics: [],
   }),
-  runPluginSetupConfigMigrations: async ({ config }: { config: OConfig }) => ({
+  runPluginSetupConfigMigrations: async ({ config }: { config: AurotroneConfig }) => ({
     config,
     changes: [],
   }),
@@ -37,7 +37,7 @@ vi.mock("../../../plugins/manifest-registry.js", () => {
       contracts: { webSearchProviders: [webSearchProvider] },
       rootDir,
       source: `${rootDir}/index.ts`,
-      manifestPath: `${rootDir}/o.plugin.json`,
+      manifestPath: `${rootDir}/aurotrone.plugin.json`,
     };
   };
   return {
@@ -60,7 +60,7 @@ vi.mock("../../../plugins/manifest-registry.js", () => {
 
 vi.mock("./channel-legacy-config-migrate.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./channel-legacy-config-migrate.js")>()),
-  applyChannelDoctorCompatibilityMigrations: (cfg: OConfig) => ({
+  applyChannelDoctorCompatibilityMigrations: (cfg: AurotroneConfig) => ({
     next: cfg,
     changes: [],
   }),
@@ -89,7 +89,7 @@ export function useDoctorLegacyConfigFixture() {
 
   beforeAll(() => {
     previousOauthDir = process.env.AUROTRONE_OAUTH_DIR;
-    tempOauthDir = tempDirs.make("o-oauth-");
+    tempOauthDir = tempDirs.make("aurotrone-oauth-");
     process.env.AUROTRONE_OAUTH_DIR = tempOauthDir;
   });
 

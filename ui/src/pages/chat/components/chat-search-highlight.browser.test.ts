@@ -9,7 +9,7 @@ import { registerChatSearchTextBlock, watchChatSearchHighlight } from "./chat-se
 import { publishTranscriptScroll } from "./chat-transcript-scroll-events.ts";
 import { TranscriptSearchState } from "./chat-transcript-search-state.ts";
 
-const CHAT_SEARCH_HIGHLIGHT = "o-chat-search";
+const CHAT_SEARCH_HIGHLIGHT = "aurotrone-chat-search";
 
 function watchSearch(root: HTMLElement): TranscriptSearchState {
   const search = new TranscriptSearchState();

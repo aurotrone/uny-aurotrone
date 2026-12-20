@@ -1,5 +1,5 @@
 import { beforeEach, vi } from "vitest";
-import type { OConfig } from "../../../config/config.js";
+import type { AurotroneConfig } from "../../../config/config.js";
 import type { RealtimeVoiceProviderPlugin } from "../../../plugins/types.js";
 import { setActiveDegradedSecretOwners } from "../../../secrets/runtime-degraded-state.js";
 import { rpcSourceTesting } from "../../../sessions/session-lifecycle-admission.test-support.js";
@@ -28,7 +28,7 @@ const mocks = vi.hoisted(() => ({
   getCanonicalUserPreferences: vi.fn<
     () => Promise<{ profileId: string; entries: Record<string, unknown> } | undefined>
   >(async () => undefined),
-  projectConfigOntoRuntimeSourceSnapshot: vi.fn<(config: OConfig) => OConfig>(),
+  projectConfigOntoRuntimeSourceSnapshot: vi.fn<(config: AurotroneConfig) => AurotroneConfig>(),
   canonicalizeSpeechProviderId: vi.fn((providerId: string | undefined) => providerId),
   getSpeechProvider: vi.fn(),
   listSpeechProviders: vi.fn(() => []),
@@ -135,16 +135,16 @@ export async function invokeTalkHandler(
 }
 
 export function realtimeConfig(
-  realtime: NonNullable<OConfig["talk"]>["realtime"],
-): OConfig {
+  realtime: NonNullable<AurotroneConfig["talk"]>["realtime"],
+): AurotroneConfig {
   return { talk: { realtime } };
 }
 
-export function voiceCallConfig(config: Record<string, unknown>): OConfig {
+export function voiceCallConfig(config: Record<string, unknown>): AurotroneConfig {
   return { plugins: { entries: { "voice-call": { config } } } };
 }
 
-export function voiceModelConfig(primary: string): OConfig {
+export function voiceModelConfig(primary: string): AurotroneConfig {
   return { agents: { defaults: { voiceModel: { primary } } } };
 }
 

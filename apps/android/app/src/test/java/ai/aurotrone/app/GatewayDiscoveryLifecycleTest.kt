@@ -1,11 +1,11 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.gateway.GatewayHelloSummary
-import ai.o.app.gateway.GatewayRegistryEntry
-import ai.o.app.gateway.GatewayRegistryEntryKind
-import ai.o.app.gateway.GatewaySession
-import ai.o.app.gateway.GatewayTlsProbeResult
-import ai.o.app.gateway.ServiceInfoNsdShadow
+import ai.aurotrone.app.gateway.GatewayHelloSummary
+import ai.aurotrone.app.gateway.GatewayRegistryEntry
+import ai.aurotrone.app.gateway.GatewayRegistryEntryKind
+import ai.aurotrone.app.gateway.GatewaySession
+import ai.aurotrone.app.gateway.GatewayTlsProbeResult
+import ai.aurotrone.app.gateway.ServiceInfoNsdShadow
 import android.content.Context
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
@@ -45,7 +45,7 @@ class GatewayDiscoveryLifecycleTest {
       val app = RuntimeEnvironment.getApplication()
       val storage = app.getSharedPreferences("discovery-reconnect-$stopBeforeRediscovery", Context.MODE_PRIVATE)
       val prefs = SecurePrefs(app, securePrefsOverride = storage)
-      val primaryId = "_o-gw._tcp.|local.|Primary"
+      val primaryId = "_aurotrone-gw._tcp.|local.|Primary"
       prefs.gatewayRegistry.upsert(GatewayRegistryEntry(primaryId, GatewayRegistryEntryKind.DISCOVERED, "Primary"))
       prefs.gatewayRegistry.setActive(primaryId)
       prefs.saveGatewayTlsFingerprint(primaryId, "aa".repeat(32))
@@ -67,13 +67,13 @@ class GatewayDiscoveryLifecycleTest {
           },
         )
 
-      fun listeners() = nsd.getDiscoveryListeners("_o-gw._tcp.").orEmpty()
+      fun listeners() = nsd.getDiscoveryListeners("_aurotrone-gw._tcp.").orEmpty()
 
       fun advertise(host: String) {
         val service =
           NsdServiceInfo().apply {
             serviceName = "Primary"
-            serviceType = "_o-gw._tcp."
+            serviceType = "_aurotrone-gw._tcp."
             port = 18789
             hostAddresses = listOf(InetAddress.getByName(host))
             setAttribute("gatewayTls", "1")
@@ -123,7 +123,7 @@ class GatewayDiscoveryLifecycleTest {
     runBlocking {
       val app = RuntimeEnvironment.getApplication()
       val prefs = SecurePrefs(app, securePrefsOverride = app.getSharedPreferences("discovery-lifecycle", Context.MODE_PRIVATE))
-      val primaryId = "_o-gw._tcp.|local.|Primary"
+      val primaryId = "_aurotrone-gw._tcp.|local.|Primary"
       prefs.gatewayRegistry.upsert(GatewayRegistryEntry(primaryId, GatewayRegistryEntryKind.DISCOVERED, "Primary"))
       prefs.gatewayRegistry.setActive(primaryId)
       prefs.saveGatewayTlsFingerprint(primaryId, "aa".repeat(32))
@@ -138,14 +138,14 @@ class GatewayDiscoveryLifecycleTest {
         )
       var browser: Job? = null
 
-      fun listeners() = nsd.getDiscoveryListeners("_o-gw._tcp.").orEmpty()
+      fun listeners() = nsd.getDiscoveryListeners("_aurotrone-gw._tcp.").orEmpty()
 
       fun advertise(
         name: String,
         host: String = "127.0.0.1",
       ) = NsdServiceInfo().apply {
         serviceName = name
-        serviceType = "_o-gw._tcp."
+        serviceType = "_aurotrone-gw._tcp."
         port = 18789
         hostAddresses = listOf(InetAddress.getByName(host))
         setAttribute("gatewayTls", "1")
@@ -195,7 +195,7 @@ class GatewayDiscoveryLifecycleTest {
         assertEquals(listOf("127.0.0.2"), runtime.gateways.value.map { it.host })
 
         // An enabled secondary appearing later still needs discovery after the browser closes.
-        val secondaryId = "_o-gw._tcp.|local.|Secondary"
+        val secondaryId = "_aurotrone-gw._tcp.|local.|Secondary"
         prefs.gatewayRegistry.upsert(GatewayRegistryEntry(secondaryId, GatewayRegistryEntryKind.DISCOVERED, "Secondary"))
         runtime.setGatewayConnectionEnabled(secondaryId, true)
         browser.cancelAndJoin()

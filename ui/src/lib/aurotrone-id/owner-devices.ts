@@ -5,9 +5,9 @@ import {
   signStatement,
   type Ed25519PublicKey,
   type SignedStatement,
-} from "../../../../packages/o-id-protocol/src/index.ts";
+} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import { loadOwnerDeviceSigner } from "./device-key.ts";
-import type { OIdOwnerDevice, OIdPeopleLink } from "./types.ts";
+import type { AurotroneIdOwnerDevice, AurotroneIdPeopleLink } from "./types.ts";
 
 class NotAnOwnerDeviceError extends Error {
   constructor() {
@@ -16,17 +16,17 @@ class NotAnOwnerDeviceError extends Error {
 }
 
 export async function thisOwnerDevice(
-  link: OIdPeopleLink,
-): Promise<OIdOwnerDevice | undefined> {
+  link: AurotroneIdPeopleLink,
+): Promise<AurotroneIdOwnerDevice | undefined> {
   const signer = link.auroId ? await loadOwnerDeviceSigner(link.auroId) : undefined;
   const devicePub = signer ? formatEd25519PublicKey(signer.publicKey) : undefined;
   return link.ownerDevices?.find((device) => device.devicePub === devicePub);
 }
 
 export function devicesApprovedBy(
-  devices: readonly OIdOwnerDevice[],
-  device: OIdOwnerDevice,
-): OIdOwnerDevice[] {
+  devices: readonly AurotroneIdOwnerDevice[],
+  device: AurotroneIdOwnerDevice,
+): AurotroneIdOwnerDevice[] {
   const removed = new Set([device.deviceFp]);
   let grew = true;
   while (grew) {
@@ -44,8 +44,8 @@ export function devicesApprovedBy(
 }
 
 export function approverOf(
-  devices: readonly OIdOwnerDevice[],
-  device: OIdOwnerDevice,
+  devices: readonly AurotroneIdOwnerDevice[],
+  device: AurotroneIdOwnerDevice,
 ): { kind: "kit" } | { kind: "device"; label: string } | { kind: "removed" } {
   if (device.approvedBy === "root") {
     return { kind: "kit" };
@@ -55,8 +55,8 @@ export function approverOf(
 }
 
 export async function signOwnerDeviceRevocation(
-  link: OIdPeopleLink,
-  target: OIdOwnerDevice,
+  link: AurotroneIdPeopleLink,
+  target: AurotroneIdOwnerDevice,
 ): Promise<SignedStatement<"Revocation">> {
   const signer = link.auroId ? await loadOwnerDeviceSigner(link.auroId) : undefined;
   const ownPub = signer ? formatEd25519PublicKey(signer.publicKey) : undefined;

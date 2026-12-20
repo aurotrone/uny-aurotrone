@@ -1,7 +1,7 @@
 import { note } from "../../packages/terminal-core/src/note.js";
 import { noteBackupDoctorHint } from "../commands/backup-health.js";
 import { resolveUpdateRehearsalRoot } from "../infra/update-rehearsal-paths.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
   checkGatewayAuthRepairPending,
   runGatewayAuthHealth,
@@ -669,7 +669,7 @@ export function resolveInitialDoctorHealthContributions(params: {
           maybeRepairSandboxRegistryFiles,
           noteSandboxScopeWarnings,
         } = await import("../commands/doctor-sandbox.js");
-        const maintenance = getODatabaseMaintenanceScope();
+        const maintenance = getAurotroneDatabaseMaintenanceScope();
         await maybeRepairSandboxRegistryFiles(ctx.prompter, () => {
           if (!maintenance) {
             throw new Error(

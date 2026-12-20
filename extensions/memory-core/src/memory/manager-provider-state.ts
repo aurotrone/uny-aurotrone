@@ -1,8 +1,8 @@
-import type { MemoryEmbeddingProvider } from "o/plugin-sdk/memory-core-host-engine-embeddings";
+import type { MemoryEmbeddingProvider } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
 import type {
-  OConfig,
+  AurotroneConfig,
   ResolvedMemorySearchConfig,
-} from "o/plugin-sdk/memory-core-host-engine-foundation";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
 import {
   resolveEmbeddingProviderFallbackModel,
   resolveEmbeddingProviderFallbackRemote,
@@ -87,7 +87,7 @@ export function resolveMemoryPrimaryProviderRequest(params: {
 }
 
 export function resolveMemoryFallbackProviderRequest(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   settings: ResolvedMemorySearchConfig;
   currentProviderId: string | null;
 }) {

@@ -1,5 +1,5 @@
 import { readDeferredPluginSessionArtifactPaths } from "../../infra/deferred-plugin-session-source-read.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import { readSessionCleanupSnapshotInDatabase } from "./cleanup-service-read.kernel.js";
 import type {
   SessionCleanupReadInput,
@@ -10,7 +10,7 @@ import { captureSessionEntryReadSource } from "./session-entry-read-source.js";
 export function readSessionCleanupSnapshot(
   request: SessionCleanupReadInput,
 ): SessionCleanupReadResult {
-  const result = withOAgentDatabaseReadOnly(
+  const result = withAurotroneAgentDatabaseReadOnly(
     (database) => {
       const source = captureSessionEntryReadSource(database, request.expectedIdentity);
       return { ...readSessionCleanupSnapshotInDatabase(database, request), source };

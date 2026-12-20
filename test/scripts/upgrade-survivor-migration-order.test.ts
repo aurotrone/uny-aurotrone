@@ -86,11 +86,11 @@ trap 'case "$BASH_COMMAND" in "phase "*) install_fixture_phases ;; esac' DEBUG
       USERPROFILE: home,
       AUROTRONE_HOME: home,
       AUROTRONE_STATE_DIR: state,
-      AUROTRONE_CONFIG_PATH: join(state, "o.json"),
+      AUROTRONE_CONFIG_PATH: join(state, "aurotrone.json"),
       AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: join(home, "runtime"),
       AUROTRONE_UPGRADE_SURVIVOR_SUMMARY_JSON: summary,
       AUROTRONE_UPGRADE_SURVIVOR_BASELINE:
-        scenario === "workshop-doctor-recovery" ? "o@2026.9.4" : "o@2026.7.1-2",
+        scenario === "workshop-doctor-recovery" ? "aurotrone@2026.9.4" : "aurotrone@2026.7.1-2",
       AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: scenario,
       BASH_ENV: prelude,
       FIXTURE_AUTOMATIC: automatic ? "1" : "0",
@@ -231,7 +231,7 @@ async function workshopFixture(): Promise<WorkshopFixture> {
   const tarball = join(root, "candidate.tgz");
   await packToArchive({ pkgDir: candidateRoot, outDir: root, outName: "candidate.tgz" });
   const candidate = captureWorkshopCandidate(tarball, artifacts, "2026.9.4");
-  const filename = join(state, "state", "o.sqlite");
+  const filename = join(state, "state", "aurotrone.sqlite");
   const initial = new DatabaseSync(filename);
   initial.exec(`${publishedWorkshopSchema}
     CREATE TABLE unrelated_records (value TEXT); INSERT INTO unrelated_records VALUES ('preserved');`);

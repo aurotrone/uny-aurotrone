@@ -1,5 +1,5 @@
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { executeOStateWorker } from "../../state/o-state-worker-store.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { executeAurotroneStateWorker } from "../../state/aurotrone-state-worker-store.js";
 import { getCronJobsStoreRevision } from "../store.js";
 import { listLiveCronRunReceiptIds } from "./run-queue.js";
 import { emitInterruptedCronRun } from "./run-recovery-events.js";
@@ -10,7 +10,7 @@ import { noteLoadedCronStoreCommit, runPostPersistCronNotifications } from "./st
 export async function recoverCronRuns(state: CronServiceState): Promise<Set<string>> {
   const storeKey = state.deps.storeKey;
   const observedRevision = getCronJobsStoreRevision(storeKey);
-  const outcome = await executeOStateWorker(captureOStateWorkerContext(), {
+  const outcome = await executeAurotroneStateWorker(captureAurotroneStateWorkerContext(), {
     type: "cron.recoverRuns",
     input: {
       storeKey,

@@ -56,7 +56,7 @@ describe("prefix changes", () => {
     const system = (listed: boolean, suffix = "unchanged instructions", docsListed = listed) =>
       JSON.stringify([
         {
-          text: `rules\nDeferred tools: read${listed ? ", web_fetch" : ""}, write\nA missing tool is this session's limit, not Aurotrone's. Before saying Aurotrone cannot do something, check \`session_status\` with \`capabilities=true\`, then ${docsListed ? "the docs index https://docs.o.ai/llms.txt" : "the local docs"}.\n${suffix}`,
+          text: `rules\nDeferred tools: read${listed ? ", web_fetch" : ""}, write\nA missing tool is this session's limit, not Aurotrone's. Before saying Aurotrone cannot do something, check \`session_status\` with \`capabilities=true\`, then ${docsListed ? "the docs index https://docs.aurotrone.ai/llms.txt" : "the local docs"}.\n${suffix}`,
         },
       ]);
     const previous = { ...request(["u1", "a1"]), system: system(remove) };

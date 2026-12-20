@@ -70,7 +70,7 @@ const surface = (
 ) => ({ id, messages, side, selector });
 const peer = (content: unknown) =>
   message("user", content, {
-    __o: { senderId: "Colin", senderIdentity: users[1]!.identity, senderName: "Colin" },
+    __aurotrone: { senderId: "Colin", senderIdentity: users[1]!.identity, senderName: "Colin" },
   });
 
 const caseFor = (id: string, role: string, content: unknown, selector = ".chat-bubble") =>

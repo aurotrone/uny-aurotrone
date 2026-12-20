@@ -13,7 +13,7 @@ const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(restoreTimersAndMocks);
 
 it("joins admitted recovery despite caller cancellation and the checkout removal deadline", async () => {
-  const directory = dirs.make("o-settled-git-");
+  const directory = dirs.make("aurotrone-settled-git-");
   const release = path.join(directory, "release");
   const ready = createDeferredCore();
   const controller = new AbortController();
@@ -50,7 +50,7 @@ it("joins admitted recovery despite caller cancellation and the checkout removal
         repoRoot: directory,
         repoFingerprint: "fixture",
         path: path.join(directory, "fixture"),
-        branch: "o/fixture",
+        branch: "aurotrone/fixture",
         baseRef: "HEAD",
         ownerKind: "manual",
         createdAt: 1,

@@ -4,8 +4,8 @@ import { isIncognitoSessionKey } from "../routing/session-key.js";
 import { getOrCreateWeakOwnerMap } from "../shared/weak-owner-map.js";
 import { githubPublicationReceipts } from "../state/github-publication-receipts.js";
 import type { TaskPublicationRead } from "../state/github-publication-task-reads.worker.js";
-import { registerOStateDatabaseLifecycleListener } from "../state/o-state-db-cache.js";
-import { captureOStateReadContext } from "../state/o-state-worker-context.js";
+import { registerAurotroneStateDatabaseLifecycleListener } from "../state/aurotrone-state-db-cache.js";
+import { captureAurotroneStateReadContext } from "../state/aurotrone-state-worker-context.js";
 import type { ControlUiSessionTaskPullRequest } from "./control-ui-contract.js";
 import { SessionRowFactsPending } from "./session-row-prepared-read.js";
 import { hasEntry, type EntryRow, type Lookup, type Row } from "./session-row-projection-record.js";
@@ -197,7 +197,7 @@ githubPublicationReceipts.subscribeFacts((change) => {
     cache.clear();
   }
 });
-registerOStateDatabaseLifecycleListener((event) => {
+registerAurotroneStateDatabaseLifecycleListener((event) => {
   if (event.kind !== "opened") {
     cache.clear();
   }
@@ -209,7 +209,7 @@ export async function readTaskPullRequestReceipts(
   signal?: AbortSignal,
 ): Promise<ReceiptResult> {
   assertCurrent();
-  const source = captureOStateReadContext();
+  const source = captureAurotroneStateReadContext();
   source.admission.assertCurrent();
   const key = JSON.stringify([source.admission.identity.key, input]);
   let pending = cache.get(key, signal);

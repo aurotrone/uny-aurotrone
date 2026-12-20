@@ -61,7 +61,7 @@ function installGateway(page: Page, agents = roster, jobs: CronJob[] = [retired]
   });
 }
 
-const agentPicker = (page: Page) => page.locator(".cron-editor-placement o-agent-select");
+const agentPicker = (page: Page) => page.locator(".cron-editor-placement aurotrone-agent-select");
 
 async function chooseAgent(page: Page, name: string) {
   await agentPicker(page).locator(".agent-select__trigger").click();

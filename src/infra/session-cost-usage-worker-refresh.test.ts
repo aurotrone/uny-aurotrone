@@ -15,7 +15,7 @@ import {
   planSessionMessageCut,
 } from "../config/sessions/session-message-cut-plan.js";
 import { createSessionTranscriptHeader } from "../config/sessions/transcript-header.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/o-agent-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/aurotrone-agent-schema.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
 import { liveForkHeadersQuery } from "./session-cost-usage-fork-recount.worker.js";
 import { selectBilledTranscriptEvents } from "./session-cost-usage-inherited.js";

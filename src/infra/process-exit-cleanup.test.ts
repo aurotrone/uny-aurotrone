@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { registerProcessExitLeaseCleanup } from "../state/o-state-lease-process-exit.js";
+import { registerProcessExitLeaseCleanup } from "../state/aurotrone-state-lease-process-exit.js";
 import { registerProcessExitCleanup } from "./process-exit-cleanup.js";
 
 let exits: EventEmitter;

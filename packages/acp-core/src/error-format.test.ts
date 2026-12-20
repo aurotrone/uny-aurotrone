@@ -140,8 +140,8 @@ describe("redactSensitiveText", () => {
 
   it("preserves marker-shaped input while redacting structured auth", () => {
     expectRedactedLines([
-      ";__o_structured_auth_redacted_0;",
-      ";__o_structured_auth_redacted_1;",
+      ";__aurotrone_structured_auth_redacted_0;",
+      ";__aurotrone_structured_auth_redacted_1;",
       'Authorization: Digest <secret>response="collision-response-1234567890abcdef"</secret>; status=401',
     ]);
   });

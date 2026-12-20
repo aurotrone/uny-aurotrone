@@ -3,7 +3,7 @@ import { mergeDeep } from "../infra/deep-merge.js";
 import { resolveChannelAccountKey } from "../routing/account-lookup.js";
 import { asObjectRecord, type RetiredChannelKeyRemoval } from "./channel-compat-normalization.js";
 import { normalizeChannelConfigEntries } from "./channel-config-normalization.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 export {
   normalizeChannelAccounts,
@@ -58,12 +58,12 @@ function stripRetiredKeys(params: {
 }
 
 export function stripRetiredChannelKeys(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channelId: string;
   keys: ReadonlySet<string>;
   scope: "recursive" | "root-and-accounts";
   onRemove?: (removed: RetiredChannelKeyRemoval) => void;
-}): { config: OConfig; changed: boolean } {
+}): { config: AurotroneConfig; changed: boolean } {
   const channels = params.cfg.channels as Record<string, unknown> | undefined;
   const entry = asObjectRecord(channels?.[params.channelId]);
   if (!entry) {
@@ -83,7 +83,7 @@ export function stripRetiredChannelKeys(params: {
           config: {
             ...params.cfg,
             channels: { ...channels, [params.channelId]: stripped.value },
-          } as OConfig,
+          } as AurotroneConfig,
           changed: true,
         }
       : { config: params.cfg, changed: false };
@@ -106,11 +106,11 @@ export function stripRetiredChannelKeys(params: {
 }
 
 export function materializeInheritedAccountStreaming(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channelId: string;
   accountsBefore: Record<string, unknown> | null;
   changes: string[];
-}): OConfig {
+}): AurotroneConfig {
   const channels = params.cfg.channels as Record<string, unknown> | undefined;
   const entry = asObjectRecord(channels?.[params.channelId]);
   const accounts = asObjectRecord(entry?.accounts);
@@ -164,6 +164,6 @@ export function materializeInheritedAccountStreaming(params: {
           ...channels,
           [params.channelId]: { ...entry, accounts: nextAccounts },
         },
-      } as OConfig)
+      } as AurotroneConfig)
     : params.cfg;
 }

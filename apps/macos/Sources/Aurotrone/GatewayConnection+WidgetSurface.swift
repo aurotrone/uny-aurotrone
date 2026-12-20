@@ -1,6 +1,6 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import OSLog
 
 private let gatewayWidgetSurfaceLogger = Logger(subsystem: "ai.aurotrone", category: "gateway.widget-surface")

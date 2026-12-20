@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveGatewayAuthForConfig, resolveGatewayAuthFromCredentials } from "./auth-resolve.js";
 import { trimToUndefined, type ExplicitGatewayAuth } from "./credentials.js";
 
@@ -12,7 +12,7 @@ function targetMayRequireConfiguredEdgeAuth(url: string): boolean {
 }
 
 export function isExplicitGatewayConnection(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   urlOverride?: string;
   explicitAuth?: ExplicitGatewayAuth;
 }): boolean {
@@ -24,7 +24,7 @@ export function isExplicitGatewayConnection(params: {
 }
 
 export function canSkipGatewayConfigLoad(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   urlOverride?: string;
   explicitAuth?: ExplicitGatewayAuth;
 }): boolean {
@@ -36,7 +36,7 @@ export function canSkipGatewayConfigLoad(params: {
 }
 
 export function resolveGatewayConnectionAuth(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   configSkipped: boolean;
   auth: ExplicitGatewayAuth;
 }) {

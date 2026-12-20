@@ -15,7 +15,7 @@ export function mountPanel() {
   });
   const view = mountSolid(() => <SessionDiffPanel {...props()} />);
   return {
-    panel: view.container.querySelector<HTMLElement>("o-session-diff")!,
+    panel: view.container.querySelector<HTMLElement>("aurotrone-session-diff")!,
     unmount: view.unmount,
     update: (patch: Partial<SessionDiffProps>) => setProps((current) => ({ ...current, ...patch })),
   };

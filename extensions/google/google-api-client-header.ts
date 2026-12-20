@@ -2,8 +2,8 @@ import {
   resolveProviderRequestHeaders,
   type ProviderRequestCapability,
   type ProviderRequestTransport,
-} from "o/plugin-sdk/provider-http";
-import { omitNullRequestHeaders } from "o/plugin-sdk/provider-request-headers";
+} from "aurotrone/plugin-sdk/provider-http";
+import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";
 import { DEFAULT_GOOGLE_API_BASE_URL } from "./provider-policy.js";
 
 export function resolveGoogleApiClientHeaders(params?: {

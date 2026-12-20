@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { vi } from "vitest";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 
 export function prepareUpdateCleanupTestState(homePath: string) {
@@ -23,7 +23,7 @@ export function prepareUpdateCleanupTestState(homePath: string) {
 
 export async function cleanupUpdateCleanupTestState() {
   await cleanupSessionStateForTest();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 }

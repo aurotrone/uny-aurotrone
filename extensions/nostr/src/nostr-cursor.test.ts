@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { withTimeout } from "o/plugin-sdk/text-utility-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { withTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createNostrCursorStateWriter } from "./nostr-cursor.js";
 

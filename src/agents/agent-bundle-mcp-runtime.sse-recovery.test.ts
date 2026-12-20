@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { snapshotMcpTools } from "./agent-bundle-mcp-recovery.test-support.js";
 import { createSessionMcpRuntime } from "./agent-bundle-mcp-runtime.js";
-import { OSSEClientTransport } from "./mcp-http-transport.js";
+import { AurotroneSSEClientTransport } from "./mcp-http-transport.js";
 
 const { resolveTransport } = vi.hoisted(() => ({ resolveTransport: vi.fn() }));
 
@@ -101,7 +101,7 @@ it.each([
       return new Response(null, { status: 202 });
     };
     resolveTransport.mockImplementation(() => ({
-      transport: new OSSEClientTransport(new URL("http://mcp.invalid/sse"), {
+      transport: new AurotroneSSEClientTransport(new URL("http://mcp.invalid/sse"), {
         fetch: fetchFixture,
         eventSourceInit: { fetch: fetchFixture },
       }),

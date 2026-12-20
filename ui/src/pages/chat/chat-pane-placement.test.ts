@@ -421,7 +421,7 @@ describe("local session placement actions", () => {
     await waitForOption("gateway");
     selectOption("gateway");
     expect(
-      document.body.querySelector<HTMLButtonElement>('o-modal-dialog button[type="submit"]')!
+      document.body.querySelector<HTMLButtonElement>('aurotrone-modal-dialog button[type="submit"]')!
         .disabled,
     ).toBe(false);
     session.placement.generation = 2;

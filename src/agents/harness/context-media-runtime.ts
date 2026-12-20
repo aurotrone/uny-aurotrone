@@ -1,12 +1,12 @@
 import { MAX_IMAGE_BYTES } from "@aurotrone/media-core/constants";
 import { buildInboundMediaNoteProjection } from "../../auto-reply/media-note.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ImageContent } from "../../llm/types.js";
 import { prepareFileContextFromMedia } from "../../media-understanding/file-context.js";
 import { isImageMediaFact, readPersistedMediaFacts } from "../../media/media-facts.js";
 import { sessionMediaLocalRoots } from "../../media/session-media-local-roots.js";
 import { readAssistantDisplayContent } from "../../shared/assistant-display-content.js";
-import { isTranscriptOnlyOAssistantMessage } from "../../shared/transcript-only-o-assistant.js";
+import { isTranscriptOnlyAurotroneAssistantMessage } from "../../shared/transcript-only-aurotrone-assistant.js";
 import { detectAndLoadPromptImages } from "../embedded-agent-runner/run/images.js";
 import {
   readPersistedImageBlockFactIndexes,
@@ -23,7 +23,7 @@ import type { AgentHarnessContextMedia } from "./host-capability-types.js";
 export async function prepareHarnessContextMedia(params: {
   message: AgentMessage;
   maxChars: number;
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir: string;
   agentWorkspaceDir?: string;
   modelInput: string[];
@@ -41,7 +41,7 @@ export async function prepareHarnessContextMedia(params: {
   params.assertCurrent();
   if (
     (params.message.role !== "user" && params.message.role !== "assistant") ||
-    isTranscriptOnlyOAssistantMessage(params.message) ||
+    isTranscriptOnlyAurotroneAssistantMessage(params.message) ||
     params.maxChars < 0
   ) {
     return { images: [] };

@@ -19,7 +19,7 @@ import { clearRuntimeConfigSnapshot, getRuntimeConfig } from "../config/config.j
 import { resetConfigOverrides } from "../config/runtime-overrides.js";
 import { clearSessionStoreCacheForTest } from "../config/sessions/store-writer-state.js";
 import type { QueueConfig } from "../config/types.messages.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resetAgentEventsForTest } from "../infra/agent-events.js";
 import { waitForGatewayActiveWork } from "../infra/gateway-active-work.js";
 import {
@@ -406,7 +406,7 @@ export async function visibleAnswers(sessionKey: string) {
 
 beforeAll(async () => {
   resetGatewayState();
-  const home = tempDirs.make("o-sessions-provenance-");
+  const home = tempDirs.make("aurotrone-sessions-provenance-");
   const stateDir = path.join(home, ".aurotrone");
   workspace = path.join(home, "workspace");
   const emptyBundled = path.join(home, "empty-bundled-plugins");
@@ -446,7 +446,7 @@ beforeAll(async () => {
   const endpoint = await startProviderAndSink();
   const sinkPlugin = await writeSinkPlugin(workspace, `${endpoint}/sink`);
   const provider = buildMockOpenAiResponsesProvider(`${endpoint}/v1`, "proof-model");
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       defaults: {

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
@@ -26,13 +26,13 @@ function bundledArtifact(
   basename = "api.js",
   trust = true,
 ) {
-  const bundledPluginsDir = path.join(tempDirs.make("o-public-surface-loader-"), "dist");
+  const bundledPluginsDir = path.join(tempDirs.make("aurotrone-public-surface-loader-"), "dist");
   const modulePath = writeArtifact(path.join(bundledPluginsDir, "demo", basename), contents);
   setBundledDir(bundledPluginsDir, trust);
   return { modulePath };
 }
 function pluginFixture(type = "commonjs") {
-  const root = tempDirs.make("o-public-surface-loader-");
+  const root = tempDirs.make("aurotrone-public-surface-loader-");
   const bundledPluginsDir = path.join(root, "extensions");
   const pluginRoot = path.join(bundledPluginsDir, "demo");
   writeArtifact(path.join(pluginRoot, "package.json"), JSON.stringify({ type }));
@@ -73,11 +73,11 @@ afterEach(() => {
 
 describe("bundled plugin public surface loader", () => {
   it("loads retained admission checks only from the candidate despite runtime bundle policy", async () => {
-    const candidateRoot = tempDirs.make("o-retained-admission-");
+    const candidateRoot = tempDirs.make("aurotrone-retained-admission-");
     const source = path.join(candidateRoot, "dist", "state-retention", "demo.js");
     writeArtifact(path.join(candidateRoot, "package.json"), '{"type":"commonjs"}\n');
     writeArtifact(source, 'module.exports = { marker: "candidate" };\n');
-    const foreign = tempDirs.make("o-foreign-retention-");
+    const foreign = tempDirs.make("aurotrone-foreign-retention-");
     writeArtifact(
       path.join(foreign, "demo", "state-retention-api.js"),
       'throw new Error("foreign artifact executed");\n',
@@ -203,7 +203,7 @@ describe("bundled plugin public surface loader", () => {
   );
 
   it("loads import-only dependencies under tsx and retains bundled code across cache generations", () => {
-    const tempRoot = tempDirs.make("o-public-surface-source-");
+    const tempRoot = tempDirs.make("aurotrone-public-surface-source-");
     const bundledPluginsDir = path.join(tempRoot, "extensions");
     const pluginRoot = path.join(bundledPluginsDir, "demo");
     const dependencyRoot = path.join(pluginRoot, "node_modules", "import-only-fixture");
@@ -302,7 +302,7 @@ describe("bundled plugin public surface loader", () => {
     const loader = await freshLoader("installed-artifact-replacement");
     const { loadFacadeModuleAtLocationSync } = await import("../plugin-sdk/facade-loader.js");
     const { clearPluginMetadataLifecycleCaches } = await import("./plugin-metadata-lifecycle.js");
-    const tempRoot = fs.realpathSync(tempDirs.make("o-public-surface-replacement-"));
+    const tempRoot = fs.realpathSync(tempDirs.make("aurotrone-public-surface-replacement-"));
     const pluginRoot = path.join(tempRoot, "installed-plugin");
     const modulePath = path.join(pluginRoot, "api.js");
     const dependencyPath = path.join(pluginRoot, "dependency.js");
@@ -343,7 +343,7 @@ describe("bundled plugin public surface loader", () => {
     async () => {
       mockNativeMarker();
       const loader = await freshLoader("bundled-hardlink-public-artifacts");
-      const tempRoot = tempDirs.make("o-public-surface-loader-");
+      const tempRoot = tempDirs.make("aurotrone-public-surface-loader-");
       const bundledPluginsDir = path.join(tempRoot, "dist");
       const sourcePath = path.join(tempRoot, "api-source.js");
       const modulePath = path.join(bundledPluginsDir, "demo", "api.js");
@@ -362,7 +362,7 @@ describe("bundled plugin public surface loader", () => {
 
   it("retains missing public artifacts until the plugin cache generation changes", async () => {
     mockNativeMarker();
-    const tempRoot = tempDirs.make("o-public-surface-loader-");
+    const tempRoot = tempDirs.make("aurotrone-public-surface-loader-");
     const bundledPluginsDir = path.join(tempRoot, "dist");
     fs.mkdirSync(bundledPluginsDir, { recursive: true });
     setBundledDir(bundledPluginsDir);
@@ -408,7 +408,7 @@ describe("bundled plugin public surface loader", () => {
       import.meta.url,
       "./public-surface-loader.js?scope=candidate-catcher-instanceof",
     );
-    const tempRoot = tempDirs.make("o-public-surface-loader-");
+    const tempRoot = tempDirs.make("aurotrone-public-surface-loader-");
     const bundledPluginsDir = path.join(tempRoot, "dist");
     fs.mkdirSync(bundledPluginsDir, { recursive: true });
     process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledPluginsDir;

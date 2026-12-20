@@ -12,10 +12,10 @@ import {
   runWithSessionActorStorage,
   type SessionActorStorageBinding,
 } from "../config/sessions/session-actor-storage-binding.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { capturePluginStateReadDependencies } from "../plugin-state/plugin-state-publication.js";
 import { isIncognitoSessionKey, parseAgentSessionKey } from "../routing/session-key.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { findSessionRepositoryWorkspaces } from "../state/session-repository-workspaces.js";
 import { selectSessionTerminalFallbackModel } from "../status/session-fallback-model.js";
 import {
@@ -27,7 +27,7 @@ import { withGatewaySessionStoreTarget } from "./session-utils-store-lookup.js";
 
 export async function withMemorySessionRows<T>(
   binding: SessionActorStorageBinding | undefined,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   queries: readonly { key: string; agentId: string; storePath?: string }[],
   consume: (rows: ReadonlyMap<string, Row | undefined>) => T,
   env: NodeJS.ProcessEnv,
@@ -105,7 +105,7 @@ export async function withMemorySessionRows<T>(
         const workspaces = entry.repositoryWorkspaceId
           ? await findSessionRepositoryWorkspaces(
               [{ agentId: selected.agentId, sessionKey: query.key }],
-              { env, path: resolveOStateSqlitePath(env) },
+              { env, path: resolveAurotroneStateSqlitePath(env) },
             )
           : [];
         const title = actor.storage!.readCurrent(
@@ -302,7 +302,7 @@ export async function withMemorySessionRows<T>(
 
 export function readIncognitoSessionRow(params: {
   assertCurrent: () => void;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   key: string;
   agentId: string;
   storePath?: string;

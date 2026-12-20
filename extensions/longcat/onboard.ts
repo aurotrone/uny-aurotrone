@@ -1,7 +1,7 @@
 import {
   createModelCatalogPresetAppliers,
   createProviderConnectionPresetAppliers,
-} from "o/plugin-sdk/provider-onboard";
+} from "aurotrone/plugin-sdk/provider-onboard";
 import { LONGCAT_BASE_URL, LONGCAT_DEFAULT_MODEL_REF, LONGCAT_MODEL_CATALOG } from "./models.js";
 
 const longCatPreset = {

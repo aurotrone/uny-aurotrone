@@ -1,18 +1,18 @@
 import { realpathSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
-import { resolveUserPath } from "o/plugin-sdk/account-resolution";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
+import { resolveUserPath } from "aurotrone/plugin-sdk/account-resolution";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
 import {
   assertNoSymlinkParentsSync,
   readRegularFileSync,
   root,
-} from "o/plugin-sdk/file-access-runtime";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import * as migrationSdk from "o/plugin-sdk/runtime-doctor-migrations";
-import type { PluginDoctorStateMigration } from "o/plugin-sdk/runtime-doctor-migrations";
-import { resolveOAuthDir } from "o/plugin-sdk/state-paths";
+} from "aurotrone/plugin-sdk/file-access-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import * as migrationSdk from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { resolveOAuthDir } from "aurotrone/plugin-sdk/state-paths";
 import { isWhatsAppBaileysAuthFileName } from "./creds-files.js";
 
 type MigrationInput = Parameters<PluginDoctorStateMigration["detectLegacyState"]>[0];
@@ -85,7 +85,7 @@ export const whatsappLegacyStateMigration: PluginDoctorStateMigration = {
   label: "WhatsApp legacy state",
   collectBackupResources: ({ env, stateDir }) => [
     { path: resolveOAuthDir(env, stateDir), kind: "directory" },
-    { path: path.join(stateDir, "state", "o.sqlite"), kind: "sqlite" },
+    { path: path.join(stateDir, "state", "aurotrone.sqlite"), kind: "sqlite" },
   ],
   async detectLegacyState(params) {
     const sources = await listSources(params);

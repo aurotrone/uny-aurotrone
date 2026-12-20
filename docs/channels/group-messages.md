@@ -71,14 +71,14 @@ The group mention gate recognizes owner numbers from the account's `allowFrom`, 
 ## How to use
 
 1. Add your WhatsApp account (the one running Aurotrone) to the group.
-2. Mention the bot through WhatsApp, say `@o ...` when configured, or use `@15555550123` with the bot's number. Only allowlisted senders can trigger it unless you set `groupPolicy: "open"`.
+2. Mention the bot through WhatsApp, say `@aurotrone ...` when configured, or use `@15555550123` with the bot's number. Only allowlisted senders can trigger it unless you set `groupPolicy: "open"`.
 3. The agent prompt includes the pending group context plus sender-labeled lines so it can address the right person.
 4. Session directives (`/verbose on`, `/trace on`, `/think high`, `/new` or `/reset`, `/compact`) apply only to that group's session; send them as standalone messages so they register. Your personal DM session stays independent.
 
 ## Testing / verification
 
 - Manual smoke:
-  - Send an `@o` ping in the group and confirm a reply that references the sender name.
+  - Send an `@aurotrone` ping in the group and confirm a reply that references the sender name.
   - Send a second ping and verify the history block is included, then cleared on the next turn.
 - Check gateway logs (run with `--verbose`) for `inbound web message` entries showing `from: <groupJid>` and the sender-labeled body.
 

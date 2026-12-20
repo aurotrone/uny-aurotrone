@@ -4,13 +4,13 @@ import path from "node:path";
 
 export const podmanEntrypoints = {
   seed: "scripts/podman/setup.sh",
-  sync: "scripts/run-o-podman.sh",
+  sync: "scripts/run-aurotrone-podman.sh",
 } as const;
 
 export function podmanFixture(root: string, tools: string[] = []) {
   const bin = path.join(root, "bin");
   const home = path.join(root, "home");
-  const config = path.join(home, ".o");
+  const config = path.join(home, ".aurotrone");
   [bin, home].forEach((dir) => fs.mkdirSync(dir));
   for (const relative of [
     ...Object.values(podmanEntrypoints),

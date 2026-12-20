@@ -9,16 +9,16 @@ import {
   upsertSessionEntryCore,
   type SessionTranscriptRuntimeTarget,
 } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { AgentBootstrapHookContext } from "../hooks/internal-hook-types.js";
 import { clearInternalHooks, registerInternalHook } from "../hooks/internal-hooks.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { makeTempWorkspace } from "../test-helpers/workspace.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { resolveBootstrapContextForDiagnostics } from "./bootstrap-files-diagnostics.js";
 import {
@@ -47,7 +47,7 @@ import {
   type WorkspaceBootstrapFile,
 } from "./workspace.js";
 
-let testState: OTestState | undefined;
+let testState: AurotroneTestState | undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function registerFilesHook(
@@ -108,7 +108,7 @@ async function writeFiles(workspaceDir: string, files: Record<string, string>) {
 }
 
 async function workspace(files: Record<string, string> = {}) {
-  const workspaceDir = await makeTempWorkspace("o-bootstrap-");
+  const workspaceDir = await makeTempWorkspace("aurotrone-bootstrap-");
   await writeFiles(workspaceDir, files);
   return workspaceDir;
 }
@@ -116,7 +116,7 @@ async function workspace(files: Record<string, string> = {}) {
 async function memoryAliases(remote: boolean) {
   const workspaceDir = await workspace();
   const sourceDir = remote
-    ? await fs.realpath(tempDirs.make("o-bootstrap-harness-"))
+    ? await fs.realpath(tempDirs.make("aurotrone-bootstrap-harness-"))
     : workspaceDir;
   const content = remote ? "same memory bytes" : "nested memory";
   await writeFiles(sourceDir, {
@@ -164,15 +164,15 @@ describe("resolveBootstrapFilesForRun", () => {
   beforeEach(async () => {
     clearInternalHooks();
     resetLegacyWorkspaceStateCheckForTest();
-    testState = await createOTestState({
+    testState = await createAurotroneTestState({
       layout: "state-only",
-      prefix: "o-bootstrap-state-",
+      prefix: "aurotrone-bootstrap-state-",
     });
   });
 
   afterEach(async () => {
     clearInternalHooks();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     resetLegacyWorkspaceStateCheckForTest();
     await testState?.cleanup();
     testState = undefined;
@@ -191,7 +191,7 @@ describe("resolveBootstrapFilesForRun", () => {
         ] as unknown as WorkspaceBootstrapFile[],
     );
 
-    const workspaceDir = await makeTempWorkspace("o-bootstrap-");
+    const workspaceDir = await makeTempWorkspace("aurotrone-bootstrap-");
     const warnings: string[] = [];
     const files = await resolveBootstrapFilesForRun({
       workspaceDir,
@@ -252,7 +252,7 @@ describe("resolveBootstrapFilesForRun", () => {
   });
 
   it("refreshes USER.md on every turn for long-lived sessions", async () => {
-    const workspaceDir = await makeTempWorkspace("o-bootstrap-");
+    const workspaceDir = await makeTempWorkspace("aurotrone-bootstrap-");
     const userPath = path.join(workspaceDir, "USER.md");
     const sessionKey = `agent:main:webchat:direct:${randomUUID()}`;
     await fs.writeFile(userPath, "Prefer concise answers.", "utf8");
@@ -270,7 +270,7 @@ describe("resolveBootstrapFilesForRun", () => {
   it("filters completed root BOOTSTRAP.md but keeps nested hooks in a home-relative workspace", async () => {
     registerNamedBootstrapFileHook("BOOTSTRAP.md", "BOOTSTRAP.md", "stale ritual");
     registerNamedBootstrapFileHook("packages/core/BOOTSTRAP.md", "BOOTSTRAP.md", "package ritual");
-    const parentDir = await makeTempWorkspace("o-bootstrap-home-");
+    const parentDir = await makeTempWorkspace("aurotrone-bootstrap-home-");
     const workspaceDir = path.join(parentDir, "workspace");
     await writeFiles(workspaceDir, {
       "AGENTS.md": "rules",
@@ -438,12 +438,12 @@ describe("resolveBootstrapContextForDiagnostics", () => {
       throw new Error("diagnostics must not execute hook code");
     });
     registerInternalHook("agent:bootstrap", handler);
-    const internal: NonNullable<NonNullable<OConfig["hooks"]>["internal"]> = {
+    const internal: NonNullable<NonNullable<AurotroneConfig["hooks"]>["internal"]> = {
       enabled: mode === "disabled" ? false : undefined,
       entries: { "bootstrap-extra-files": { enabled: true, paths: ["packages/*/AGENTS.md"] } },
     };
     if (mode.startsWith("managed")) {
-      const managedHooksDir = await makeTempWorkspace("o-managed-hooks-");
+      const managedHooksDir = await makeTempWorkspace("aurotrone-managed-hooks-");
       await writeFiles(managedHooksDir, {
         "bootstrap-extra-files/HOOK.md": [
           "---",
@@ -473,7 +473,7 @@ describe("resolveBootstrapContextForDiagnostics", () => {
 });
 
 describe("hasCompletedBootstrapTurn", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-bootstrap-turn-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-bootstrap-turn-");
   let tmpDir: string;
   let sessionTarget: SessionTranscriptRuntimeTarget;
   let sessionManager: SessionManager;
@@ -580,7 +580,7 @@ describe("makeBootstrapWarn", () => {
 });
 
 describe("resolveContextInjectionMode", () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       defaults: { contextInjection: "never" },
       entries: { strict: { contextInjection: "always" }, worker: {} },

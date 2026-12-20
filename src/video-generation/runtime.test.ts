@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { AgentToolModelConfig } from "../config/types.agents-shared.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { VideoGenerationProvider, VideoGenerationRequest } from "./provider-types.js";
 import { generateVideo, type GenerateVideoParams } from "./runtime.js";
 import type {
@@ -36,7 +36,7 @@ function runGenerateVideo(params: Partial<GenerateVideoParams> = {}) {
   );
 }
 
-function videoConfig(video: AgentToolModelConfig): OConfig {
+function videoConfig(video: AgentToolModelConfig): AurotroneConfig {
   return { agents: { defaults: { mediaModels: { video } } } };
 }
 
@@ -161,7 +161,7 @@ it("reports an ignored size when the model accepts the requested ratio directly"
 it.each([undefined, 7])(
   "resolves %s seconds and duration hints independently on fallback",
   async (durationSeconds) => {
-    const hint = Symbol.for("o.videoGeneration.supportedDurations");
+    const hint = Symbol.for("aurotrone.videoGeneration.supportedDurations");
     const requests: VideoGenerationRequest[] = [];
     providers = [
       {

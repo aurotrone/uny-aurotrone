@@ -13,7 +13,7 @@ const runCommandMock = vi.mocked(runCommandWithTimeout);
 const resolveSshClientMock = vi.mocked(resolveSshClient);
 const ssh = "/usr/bin/ssh";
 const host = "peters-mac-studio-1.sheep-coho.ts.net";
-const sshOutput = `user aarav\nhostname ${host}\nport 2222\nidentityfile none\nidentityfile /tmp/id_ed25519\n`;
+const sshOutput = `user aurotrone\nhostname ${host}\nport 2222\nidentityfile none\nidentityfile /tmp/id_ed25519\n`;
 const target = { user: "me", host: "alias", port: 22 };
 const command = () => runCommandMock.mock.calls[0]?.[0];
 
@@ -40,7 +40,7 @@ describe("ssh-config", () => {
       "alias",
       sshOutput,
       [],
-      { user: "aarav", host, port: 2222, identityFiles: ["/tmp/id_ed25519"] },
+      { user: "aurotrone", host, port: 2222, identityFiles: ["/tmp/id_ed25519"] },
     ],
   ] as const)(
     "resolves explicit or inherited port for %s",
@@ -82,7 +82,7 @@ describe("ssh-config", () => {
     await expect(
       resolveSshConfig({ ...target, port: 2022 }, { identity: "  /tmp/custom_id  " }),
     ).resolves.toEqual({
-      user: "aarav",
+      user: "aurotrone",
       host,
       port: 2222,
       identityFiles: ["/tmp/id_ed25519"],

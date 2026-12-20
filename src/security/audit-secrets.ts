@@ -3,10 +3,10 @@ import {
   getResolvedConfigEnvSecretRef,
   hasUnresolvedConfigPath,
 } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SecurityAuditFinding } from "./audit.types.js";
 
-export function collectSecretsInConfigFindings(cfg: OConfig): SecurityAuditFinding[] {
+export function collectSecretsInConfigFindings(cfg: AurotroneConfig): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
   const password = normalizeOptionalString(cfg.gateway?.auth?.password) ?? "";
   if (

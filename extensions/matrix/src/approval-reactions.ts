@@ -1,12 +1,12 @@
-import type { ChannelApprovalKind } from "o/plugin-sdk/approval-handler-runtime";
+import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
 import {
   createApprovalReactionTargetStore,
   type ApprovalReactionDecisionBinding,
-} from "o/plugin-sdk/approval-reaction-runtime";
-import type { ExecApprovalReplyDecision } from "o/plugin-sdk/approval-runtime";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import { createPluginStateErrorReporter } from "o/plugin-sdk/plugin-state-runtime";
-import { normalizeAccountId, normalizeOptionalAccountId } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/approval-reaction-runtime";
+import type { ExecApprovalReplyDecision } from "aurotrone/plugin-sdk/approval-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import { createPluginStateErrorReporter } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { normalizeAccountId, normalizeOptionalAccountId } from "aurotrone/plugin-sdk/routing";
 import { getOptionalMatrixRuntime } from "./runtime.js";
 
 const MATRIX_APPROVAL_REACTION_BINDINGS: readonly ApprovalReactionDecisionBinding[] = [

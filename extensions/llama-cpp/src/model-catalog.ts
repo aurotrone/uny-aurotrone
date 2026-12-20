@@ -1,4 +1,4 @@
-import type { ModelDefinitionConfig } from "o/plugin-sdk/provider-model-shared";
+import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   DEFAULT_LLAMA_CPP_EMBEDDING_MODEL_SIZE_BYTES,
   DEFAULT_LLAMA_CPP_MODEL_CACHE_FILE,

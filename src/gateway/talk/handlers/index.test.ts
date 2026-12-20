@@ -5,7 +5,7 @@ import { createAdmittedRunOperatorAuthority } from "../../../agents/admitted-run
 import { prepareOperatorModelPolicy } from "../../../agents/operator-model-policy.js";
 import { REALTIME_VOICE_AGENT_CONTEXT_INSTRUCTIONS } from "../../../agents/realtime-bootstrap-context.test-support.js";
 import { resolveCommandAuthorization } from "../../../auto-reply/command-auth.js";
-import type { OConfig } from "../../../config/config.js";
+import type { AurotroneConfig } from "../../../config/config.js";
 import { captureRuntimeConfigWithSource } from "../../../config/runtime-config-capture-state.js";
 import { projectConfigOntoRuntimeSourceSnapshot } from "../../../config/runtime-source-projection.js";
 import {
@@ -19,7 +19,7 @@ import { prepareUserProfileCatalog } from "../../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../../state/user-profiles.js";
 import { resolveRealtimeVoiceAgentConsultToolsAllow } from "../../../talk/agent-consult-tool.js";
 import { REALTIME_VOICE_DESCRIBE_VIEW_TOOL_NAME } from "../../../talk/describe-view-tool.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { decideTurnGrant } from "../../operator-admission.js";
 import { resolveChatSendCallerContext } from "../../server-methods/gateway-client-identity.js";
 import { fixedStoreOwnershipConfig } from "../../server-methods/sessions-fixed-store.test-support.js";
@@ -59,7 +59,7 @@ import {
 } from "./responses.test-support.js";
 
 const mocks = vi.hoisted(() => ({
-  getRuntimeConfig: vi.fn<() => OConfig>(),
+  getRuntimeConfig: vi.fn<() => AurotroneConfig>(),
   createTalkRealtimeRelaySession: vi.fn(),
   sendTalkRealtimeRelayAudio: vi.fn(),
   acknowledgeTalkRealtimeRelayMark: vi.fn(),
@@ -99,7 +99,7 @@ const mocks = vi.hoisted(() => ({
   controlTalkAgentRun: vi.fn(),
   steerTalkRealtimeRelayAgentRun: vi.fn(),
   resolveRealtimeVoiceAgentContextInstructions: vi.fn(async (): Promise<string> => ""),
-  resolveAgentWorkspaceDir: vi.fn(() => "/tmp/o-agent-workspace"),
+  resolveAgentWorkspaceDir: vi.fn(() => "/tmp/aurotrone-agent-workspace"),
   readSessionPreviewItemsFromTranscriptAsync: vi.fn(() => [
     { role: "user", text: "Earlier question" },
     { role: "assistant", text: "Earlier answer" },
@@ -258,7 +258,7 @@ vi.mock("../transcription-relay.js", async (importOriginal) => {
   };
 });
 
-function setSourceConfig(config: OConfig) {
+function setSourceConfig(config: AurotroneConfig) {
   providerMocks.projectConfigOntoRuntimeSourceSnapshot.mockReturnValue(config);
 }
 
@@ -398,7 +398,7 @@ describe("talk.speak handler", () => {
         },
       });
       providerMocks.synthesizeSpeech.mockImplementation(
-        async ({ cfg }: { cfg: OConfig; text: string; disableFallback: boolean }) => {
+        async ({ cfg }: { cfg: AurotroneConfig; text: string; disableFallback: boolean }) => {
           expect(cfg.tts?.provider).toBe("acme");
           expect(cfg.tts?.providers?.acme?.apiKey).toBe("env-acme-key");
           return {
@@ -445,7 +445,7 @@ describe("talk.config handler", () => {
   });
 
   it("projects the matching applied source and canonical runtime fields", async () => {
-    const source: OConfig = {
+    const source: AurotroneConfig = {
       ...createTalkConfig({ source: "env", provider: "default", id: "SYNTHETIC_TALK_KEY" }),
       session: { mainKey: "ignored-legacy-key" },
       ui: { seamColor: "${SYNTHETIC_ACCENT}" },
@@ -596,7 +596,7 @@ describe("talk.config handler", () => {
           providerConfig.apiKey === "runtime-azure-secret",
       },
     ] as never);
-    const configWithKey = (apiKey: SecretInput): OConfig => ({
+    const configWithKey = (apiKey: SecretInput): AurotroneConfig => ({
       ...voiceModelConfig("openai/gpt-realtime"),
       ...realtimeConfig({
         speakerVoice: "marin",
@@ -645,7 +645,7 @@ describe("talk.config handler", () => {
   });
 
   it("passes the runtime voice model and resolved TTS secrets to provider resolvers", async () => {
-    const configWithTts = (apiKey: SecretInput, timeoutMs: number): OConfig => ({
+    const configWithTts = (apiKey: SecretInput, timeoutMs: number): AurotroneConfig => ({
       talk: {
         provider: "acme",
         providers: {
@@ -756,7 +756,7 @@ describe("talk.config handler", () => {
     const secretRef = (id: string) => ({ source: "env" as const, provider: "default", id });
     const fixtureKey = (runtime: boolean, label: string, id: string) =>
       runtime ? `runtime-${label}` : raw ? `source-${label}` : secretRef(id);
-    const configWithKeys = (runtime: boolean): OConfig => ({
+    const configWithKeys = (runtime: boolean): AurotroneConfig => ({
       talk: {
         provider: "acme",
         providers: {
@@ -911,7 +911,7 @@ describe("talk.session unified handlers", () => {
         transcriptionSessionId: "model-transcription",
       });
       mocks.createTalkRealtimeRelaySession.mockReturnValue({ relaySessionId: "model-realtime" });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         ...voiceModelConfig("acme/voice-default"),
         ...realtimeConfig({ providers: { acme: { model: "retired-model" } } }),
         ...voiceCallConfig({
@@ -946,7 +946,7 @@ describe("talk.session unified handlers", () => {
   );
 
   function createModelPolicyClientFactory(
-    config: OConfig,
+    config: AurotroneConfig,
     policy: { allow?: string[]; deny?: string[] },
   ) {
     const operatorRunAuthority = createAdmittedRunOperatorAuthority({
@@ -998,7 +998,7 @@ describe("talk.session unified handlers", () => {
       };
       providerMocks.listRealtimeVoiceProviders.mockReturnValue([provider] as never);
       mocks.createTalkRealtimeRelaySession.mockReturnValue({ relaySessionId: "role-realtime" });
-      const config: OConfig = {};
+      const config: AurotroneConfig = {};
       const makeClient = createModelPolicyClientFactory(config, policy);
       const create = (model?: string) => {
         resolveRealtimeProvider(provider, model ? { model } : {});
@@ -1138,7 +1138,7 @@ describe("talk.session unified handlers", () => {
           instructions: "Speak warmly.",
           consultRouting: "force-agent-consult",
         }),
-      } as OConfig,
+      } as AurotroneConfig,
     });
 
     expectRecordFields(mockCallArg(providerMocks.resolveConfiguredRealtimeVoiceProviderAsync), {
@@ -1361,7 +1361,7 @@ describe("talk.session unified handlers", () => {
       label: "OpenAI Realtime",
       isConfigured: () => true,
       createBridge: vi.fn(),
-      [Symbol.for("o.internal.realtime-voice-provider.v1")]: {
+      [Symbol.for("aurotrone.internal.realtime-voice-provider.v1")]: {
         isBrowserSessionConfigured: () => true,
         projectPublicProjection: ({ config }: { config: Record<string, unknown> }) => {
           const { model: _model, ...publicConfig } = config;
@@ -1373,7 +1373,7 @@ describe("talk.session unified handlers", () => {
     mocks.createTalkRealtimeRelaySession.mockReturnValue(
       relaySession("relay-talk-owner", model, "alloy"),
     );
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         entries: { ops: {}, research: {} },
@@ -1479,7 +1479,7 @@ describe("talk.session unified handlers", () => {
               model: testCase.configuredModel,
               providers: { openai: {} },
             }),
-          }) as OConfig,
+          }) as AurotroneConfig,
         logGateway: { warn: vi.fn() },
       },
     });
@@ -1527,7 +1527,7 @@ describe("talk.session unified handlers", () => {
         provider: "openai",
         providers: { openai: { model: "gpt-live-test-canary" } },
         consultRouting: "force-agent-consult",
-      }) as OConfig,
+      }) as AurotroneConfig,
     });
 
     expect(providerMocks.resolveInternalRealtimeVoiceGatewayRelayLaunchError).toHaveBeenCalledWith({
@@ -1564,7 +1564,7 @@ describe("talk.session unified handlers", () => {
       config: realtimeConfig({
         provider: "openai",
         providers: { openai: { apiKey: "bad-key" } },
-      }) as OConfig,
+      }) as AurotroneConfig,
     });
 
     const error = expectRespondError(respond, {
@@ -1616,7 +1616,7 @@ describe("talk.session unified handlers", () => {
               providers: { openai: { apiKey: "stt-key", model: configuredModel } },
             },
           }),
-        } as OConfig,
+        } as AurotroneConfig,
       });
 
       expectRespondOk(createRespond, {
@@ -1715,7 +1715,7 @@ describe("talk.session unified handlers", () => {
           provider: "openai-realtime",
           providers: { openai: { apiKey: "openai-key" } },
         },
-      }) as OConfig,
+      }) as AurotroneConfig,
     });
 
     expectRespondOk(respond, {
@@ -1730,7 +1730,7 @@ describe("talk.session unified handlers", () => {
 
   it.each<{
     name: string;
-    config: OConfig;
+    config: AurotroneConfig;
     sessionKey: string;
     spawnedBy?: string;
     scope: string;
@@ -1884,7 +1884,7 @@ describe("talk.client.toolCall handler", () => {
       connect: {
         minProtocol: 1,
         maxProtocol: 1,
-        client: { id: "o-control-ui", version: "test", platform: "test", mode: "webchat" },
+        client: { id: "aurotrone-control-ui", version: "test", platform: "test", mode: "webchat" },
         scopes: ["operator.write"],
         caps: ["tool-events", "task-suggestions"],
       },
@@ -1898,7 +1898,7 @@ describe("talk.client.toolCall handler", () => {
       params: {
         sessionKey: "main",
         callId: "call-owned",
-        name: "o_agent_consult",
+        name: "aurotrone_agent_consult",
         args: { question: "Check status" },
       },
       client,
@@ -1935,7 +1935,7 @@ describe("talk.client.toolCall handler", () => {
             sessionKey: "main",
             voiceSessionId,
             callId: `call-${voiceSessionId ?? "legacy"}`,
-            name: "o_agent_consult",
+            name: "aurotrone_agent_consult",
             args: { question: "Continue the call" },
           },
           client: { connId, connect: { scopes: ["operator.talk"] } },
@@ -1977,7 +1977,7 @@ describe("talk.client.toolCall handler", () => {
           sessionKey: "main",
           voiceSessionId: "voice-test",
           callId: "call-1",
-          name: "o_agent_consult",
+          name: "aurotrone_agent_consult",
           args: configured
             ? { question: "Are the basement lights off?" }
             : { question: "What is in this repo?", responseStyle: "one sentence" },
@@ -2030,11 +2030,11 @@ describe("talk.client.toolCall handler", () => {
         sessionKey: "main",
         voiceSessionId: "voice-test",
         callId: "call-active",
-        name: "o_agent_consult",
+        name: "aurotrone_agent_consult",
         args: { question: "What is running?" },
       },
       context: {
-        getRuntimeConfig: () => ({}) as OConfig,
+        getRuntimeConfig: () => ({}) as AurotroneConfig,
         logGateway: { warn: vi.fn() },
       },
     });
@@ -2066,7 +2066,7 @@ describe("talk.client.toolCall handler", () => {
           voiceSessionId: "relay-1",
           relaySessionId: "relay-1",
           callId: "call-1",
-          name: "o_agent_consult",
+          name: "aurotrone_agent_consult",
           args: { question: "What now?" },
         },
       });
@@ -2210,7 +2210,7 @@ describe("talk.client.create handler", () => {
                 : {}),
             },
           },
-        } as OConfig,
+        } as AurotroneConfig,
       });
 
       expectRecordFields(mockCallArg(providerMocks.resolveConfiguredRealtimeVoiceProviderAsync), {
@@ -2223,7 +2223,7 @@ describe("talk.client.create handler", () => {
       const createInput = mockCallArg(createBrowserSession) as Record<string, unknown>;
       expectRecordFields(createInput, {
         agentId: "main",
-        workspaceDir: "/tmp/o-agent-workspace",
+        workspaceDir: "/tmp/aurotrone-agent-workspace",
         model: "gpt-realtime",
         voice: "alloy",
         vadThreshold: 0.45,
@@ -2367,7 +2367,7 @@ describe("talk.client.create handler", () => {
           `Speak warmly.\n\n${REALTIME_VOICE_AGENT_CONTEXT_INSTRUCTIONS}\n\nBounded profile context.`,
         );
         expect(createInput.initialItems).toEqual([]);
-        expect(createInput.instructions).not.toContain("o_agent_consult");
+        expect(createInput.instructions).not.toContain("aurotrone_agent_consult");
       } else {
         expect(providerMocks.resolveConfiguredRealtimeVoiceProviderAsync).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -2408,7 +2408,7 @@ describe("talk.client.create handler", () => {
 
     const respond = await invokeTalkHandler("talk.client.create", {
       params: { sessionKey: "main", capabilities: ["gateway-control-v1"] },
-      config: realtimeConfig({ provider: "openai" }) as OConfig,
+      config: realtimeConfig({ provider: "openai" }) as AurotroneConfig,
     });
 
     expect(createBrowserSession).not.toHaveBeenCalled();
@@ -2584,7 +2584,7 @@ describe("talk.client.create handler", () => {
 
   it.each<{
     name: string;
-    config: OConfig;
+    config: AurotroneConfig;
     providerId: string;
     registeredModel?: string;
     expectedProvider?: string;
@@ -2753,7 +2753,7 @@ describe("talk.client.create handler", () => {
         defaultModel: "gpt-realtime",
         models: publicModel ? ["gpt-realtime", model] : ["gpt-realtime"],
       };
-      Object.defineProperty(provider, Symbol.for("o.internal.realtime-voice-provider.v1"), {
+      Object.defineProperty(provider, Symbol.for("aurotrone.internal.realtime-voice-provider.v1"), {
         value: {
           isBrowserSessionConfigured: () => true,
           projectPublicProjection: ({ config }: { config: Record<string, unknown> }) => {
@@ -2788,7 +2788,7 @@ describe("talk.client.create handler", () => {
   it.each<{
     name: string;
     params: Record<string, unknown>;
-    config: OConfig;
+    config: AurotroneConfig;
     message: string;
   }>([
     {
@@ -2885,7 +2885,7 @@ describe("role-required Talk session creation", () => {
       },
     },
   ])("passes authenticated creator isolation through $method", async ({ method, params }) => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       vi.clearAllMocks();
       const profile = ensureProfileForEmail("talk-required@example.test");
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
@@ -2912,7 +2912,7 @@ describe("role-required Talk session creation", () => {
         transport: "gateway-relay",
         relaySessionId: "relay-required",
       });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         gateway: {
           roles: {
             default: "guest",

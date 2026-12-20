@@ -149,7 +149,7 @@
 .session-hovercard__attribution-avatars .viewer-facepile,
 .session-hovercard__attribution-avatars
   .viewer-facepile
-  > o-tooltip:not(:first-child)
+  > aurotrone-tooltip:not(:first-child)
   .viewer-avatar {
   margin-left: var(--session-hovercard-face-gap);
   transition: margin-left 120ms ease;

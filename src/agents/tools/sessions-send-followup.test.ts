@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { GatewayClient } from "../../gateway/server-methods/types.js";
 import type { PreparedSessionMutationFacts } from "../../gateway/session-sharing-policy.js";
 import { rolePolicyConfig, sharingPolicyClient } from "../../gateway/session-sharing.test-utils.js";
@@ -20,7 +20,7 @@ import { startSessionsSendReplyFlow } from "./sessions-send-reply-flow.js";
 import * as sendDelivery from "./sessions-send-tool.delivery.js";
 vi.mock("./sessions-send-reply-flow.js", () => ({ startSessionsSendReplyFlow: vi.fn() }));
 const mocks = vi.hoisted(() => ({
-  config: vi.fn<() => OConfig>(),
+  config: vi.fn<() => AurotroneConfig>(),
   client: vi.fn<() => GatewayClient | null>(),
   capture: vi.fn(),
   prepare: vi.fn(),

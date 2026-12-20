@@ -16,7 +16,7 @@ export function resetGatewayState(): void {
 }
 
 export async function prepareRecoveryHome(home: string, token: string, channels = false) {
-  const stateDir = path.join(home, ".o");
+  const stateDir = path.join(home, ".aurotrone");
   const workspaceDir = path.join(home, "workspace");
   const bundledPluginsDir = path.join(home, "empty-bundled-plugins");
   const directories = [stateDir, bundledPluginsDir, ...(channels ? [workspaceDir] : [])];
@@ -49,5 +49,5 @@ export async function prepareRecoveryHome(home: string, token: string, channels 
       setTestEnvValue(key, value);
     }
   }
-  return { stateDir, workspaceDir, configPath: path.join(stateDir, "o.json"), envSnapshot };
+  return { stateDir, workspaceDir, configPath: path.join(stateDir, "aurotrone.json"), envSnapshot };
 }

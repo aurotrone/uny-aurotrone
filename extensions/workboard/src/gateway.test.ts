@@ -1,6 +1,6 @@
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
 import { describe, expect, it, vi } from "vitest";
-import type { OPluginApi } from "../api.js";
+import type { AurotronePluginApi } from "../api.js";
 import { registerWorkboardGatewayMethods } from "./gateway.js";
 import { facts } from "./sessions-board.test-support.js";
 import { workboardSqliteBackendEntrypoint } from "./sqlite-backend-entrypoint.test-support.js";
@@ -15,7 +15,7 @@ import {
 } from "./test/sqlite-store.js";
 import { createWorkboardTools } from "./tools.js";
 
-type SubagentRun = OPluginApi["runtime"]["subagent"]["run"];
+type SubagentRun = AurotronePluginApi["runtime"]["subagent"]["run"];
 
 function createGateway({
   store = createWorkboardSqliteTestStore(),
@@ -30,7 +30,7 @@ function createGateway({
   sessionsBoard?: Parameters<typeof registerWorkboardGatewayMethods>[0]["sessionsBoard"];
   run?: SubagentRun;
   workspace?: boolean;
-  worktrees?: OPluginApi["runtime"]["worktrees"];
+  worktrees?: AurotronePluginApi["runtime"]["worktrees"];
 } = {}) {
   const { methods, registerGatewayMethod } = createGatewayMethodCapture();
   const api = {
@@ -48,7 +48,7 @@ function createGateway({
       ...(run ? { subagent: { run } } : {}),
       ...(worktrees ? { sandbox: createSandboxRuntime(true), worktrees } : {}),
     },
-  } as unknown as OPluginApi;
+  } as unknown as AurotronePluginApi;
   registerWorkboardGatewayMethods({ api, store, sessionsBoard });
   const invoke = async (
     name: string,
@@ -184,8 +184,8 @@ describe("workboard gateway methods", () => {
 
   it("rejects new client attachment bytes after disabling uploads without blocking agent output or reads", async () => {
     const { api, invoke, store } = createGateway();
-    let config: OPluginApi["config"] = {};
-    api.runtime.config = { current: () => config } as OPluginApi["runtime"]["config"];
+    let config: AurotronePluginApi["config"] = {};
+    api.runtime.config = { current: () => config } as AurotronePluginApi["runtime"]["config"];
     const card = await store.create({ title: "Upload policy" });
     const input = { id: card.id, fileName: "proof.txt", contentBase64: "cHJvb2Y=" };
 
@@ -735,7 +735,7 @@ describe("workboard gateway methods", () => {
     const createWorktree = vi.fn().mockResolvedValue({
       id: "managed-id",
       path: "/state/worktrees/fingerprint/wb-card",
-      branch: "o/wb-card",
+      branch: "aurotrone/wb-card",
     });
     const { api, invoke, store } = createGateway({
       run,

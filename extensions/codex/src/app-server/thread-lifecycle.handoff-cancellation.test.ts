@@ -1,6 +1,6 @@
 import { setImmediate } from "node:timers/promises";
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { expect, it, vi } from "vitest";
 import {
   ensureCodexAppServerClientRuntime,

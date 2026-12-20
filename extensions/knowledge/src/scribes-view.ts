@@ -1,4 +1,4 @@
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { t } from "./i18n/index.js";
 import type { Page } from "./page-context.js";
 import { button, chip, el } from "./page-dom.js";

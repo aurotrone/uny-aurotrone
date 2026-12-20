@@ -5,7 +5,7 @@ import {
   getChannelPlugin,
   resolveChannelApprovalCapability,
 } from "../../channels/plugins/index.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { logVerbose } from "../../globals.js";
 import { canChannelEnforcePluginReviewerPolicy } from "../../infra/approval-channel-policy-support.js";
 import { isApprovalNotFoundError } from "../../infra/approval-errors.js";
@@ -33,7 +33,7 @@ type ApprovalCommandAuthorization = {
 };
 
 async function resolveApprovalCommandAuthorization(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel?: string | null;
   accountId?: string | null;
   senderId?: string | null;

@@ -25,8 +25,8 @@ import {
 import { isPostgresSqlConnection, type EngineConnection } from "../../infra/sql-connection.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import type { UserTurnTranscriptAdmissionReceipt } from "../../sessions/user-turn-transcript.types.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { chunkItems } from "../../utils/chunk-items.js";
 import type {
   SessionTranscriptContextVersion,
@@ -116,7 +116,7 @@ const MAX_FAST_PREFIX_SUFFIX_ROWS = 64;
 const PREFIX_DISQUALIFYING_TYPES = new Set(["compaction", "reset", "leaf", "branch_summary"]);
 
 function tryValidateLinearActiveSuffix(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   iterateRows: <Row>(query: Compilable<Row>) => IterableIterator<Row>,
   sessionId: string,
   headSeq: number,
@@ -250,7 +250,7 @@ function tryValidateLinearActiveSuffix(
 }
 
 function validateContextVersion(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
   version: SessionTranscriptContextVersion | undefined,
   consistency: "exact" | "prefix",
@@ -340,7 +340,7 @@ function validateDetachedSessionTranscriptContext(
   validation: Pick<TranscriptContextValidation, "version" | "admission">,
 ): void {
   const resolved = resolveSqliteTranscriptReadScope(scope);
-  const result = withOAgentDatabaseReadOnly((database) => {
+  const result = withAurotroneAgentDatabaseReadOnly((database) => {
     const validate = () => {
       validateSessionTranscriptContextInDatabase(database, resolved, validation, "prefix");
     };
@@ -356,7 +356,7 @@ function validateDetachedSessionTranscriptContext(
 }
 
 export function validateSessionTranscriptContextInDatabase(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   resolved: ReturnType<typeof resolveSqliteTranscriptReadScope>,
   validation: TranscriptContextValidation,
   consistency: "exact" | "prefix" = "exact",
@@ -472,7 +472,7 @@ export function readSessionTranscriptContextSeed(
 }
 
 function withTranscriptNavigationSnapshot<T>(
-  db: OAgentDatabase["db"],
+  db: AurotroneAgentDatabase["db"],
   sessionId: string | undefined,
   read: (navigationWriteRevision: ReturnType<typeof readModelContextNavigationRevision>) => T,
 ): T {
@@ -497,7 +497,7 @@ function withTranscriptContextSnapshot<T>(
   const seed = selection.kind === "messages" ? selection.seed : undefined;
   const compactedReader = !isMainThread && (selection.kind === "messages" || limits !== undefined);
   const resolved = resolveSqliteTranscriptReadScope(scope);
-  return withOAgentDatabaseReadOnly(
+  return withAurotroneAgentDatabaseReadOnly(
     (database) =>
       withTranscriptNavigationSnapshot(
         database.db,

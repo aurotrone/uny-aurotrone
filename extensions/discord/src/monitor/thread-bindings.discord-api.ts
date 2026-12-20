@@ -1,10 +1,10 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import { createSubsystemLogger, logVerbose } from "o/plugin-sdk/runtime-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { createSubsystemLogger, logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import {
   asNonArrayRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { isDiscordThreadChannelType } from "../channel-type.js";
 import { createDiscordRestClient } from "../client.js";
 import { getChannel, Routes } from "../internal/discord.js";
@@ -75,7 +75,7 @@ export function isDiscordThreadGoneError(err: unknown): boolean {
 }
 
 export async function maybeSendBindingMessage(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   record: ThreadBindingRecord;
   text: string;
   preferWebhook?: boolean;
@@ -129,7 +129,7 @@ export async function maybeSendBindingMessage(params: {
 }
 
 export async function createWebhookForChannel(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   token?: string;
   channelId: string;
@@ -173,7 +173,7 @@ export function findReusableWebhook(params: { accountId: string; channelId: stri
 }
 
 export async function resolveChannelIdForBinding(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   token?: string;
   threadId: string;
@@ -211,7 +211,7 @@ export async function resolveChannelIdForBinding(params: {
 }
 
 export async function createThreadForBinding(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   token?: string;
   channelId: string;

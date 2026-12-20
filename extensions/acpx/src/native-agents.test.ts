@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { createAcpxAgentRegistry, listAcpxNativeAgents } from "./native-agents.js";
 
@@ -22,7 +22,7 @@ function writeExecutable(dir: string, name: string, body: string) {
 const agyBody = `process.exit(1);`;
 
 function hostPath(files: Record<string, string>) {
-  const dir = fs.realpathSync(tempDirs.make("o-acpx-native-cli-"));
+  const dir = fs.realpathSync(tempDirs.make("aurotrone-acpx-native-cli-"));
   for (const [name, body] of Object.entries(files)) {
     writeExecutable(dir, name, body);
   }

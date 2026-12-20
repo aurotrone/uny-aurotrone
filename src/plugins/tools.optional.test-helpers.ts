@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { runPluginRegisterSyncInRegistry } from "./loader-module-runtime.js";
 import { createPluginRecord as createLoaderPluginRecord } from "./loader-records.js";
 import { getPluginInstance } from "./plugin-instance-scope.js";
@@ -8,7 +8,7 @@ import { bindPluginRuntimeArtifactSelection } from "./plugin-runtime-artifact-bi
 import { resolvePluginRuntimeArtifactSelection } from "./plugin-runtime-artifact-selection.js";
 import { createTestPluginRegistry } from "./registry-runtime.test-helpers.js";
 import { createPluginRuntime } from "./runtime/index.js";
-import type { OPluginToolContext } from "./tool-types.js";
+import type { AurotronePluginToolContext } from "./tool-types.js";
 
 export type MockRegistryToolEntry = {
   pluginId: string;
@@ -17,7 +17,7 @@ export type MockRegistryToolEntry = {
   source: string;
   names: string[];
   declaredNames?: string[];
-  factory: (ctx: OPluginToolContext) => unknown;
+  factory: (ctx: AurotronePluginToolContext) => unknown;
 };
 
 export function createOptionalToolManifest(
@@ -36,7 +36,7 @@ export function createOptionalToolManifest(
   };
 }
 
-export function createOptionalToolContext(): { config: OConfig; workspaceDir: string } {
+export function createOptionalToolContext(): { config: AurotroneConfig; workspaceDir: string } {
   return {
     config: {
       plugins: {

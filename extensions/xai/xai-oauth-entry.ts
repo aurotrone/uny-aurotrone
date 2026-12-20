@@ -1,6 +1,6 @@
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { ProviderAuthMethod } from "o/plugin-sdk/plugin-entry";
-import type { OAuthCredential } from "o/plugin-sdk/provider-auth";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { ProviderAuthMethod } from "aurotrone/plugin-sdk/plugin-entry";
+import type { OAuthCredential } from "aurotrone/plugin-sdk/provider-auth";
 
 const PROVIDER_ID = "xai";
 const XAI_OAUTH_METHOD_ID = "oauth";

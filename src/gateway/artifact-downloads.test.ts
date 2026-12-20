@@ -9,7 +9,7 @@ import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { fetchWithSsrFGuard } from "../infra/net/fetch-guard.js";
 import { createImageProcessor } from "../media/image-processor.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import {
   createArtifactDownload,
@@ -403,7 +403,7 @@ it("serves bounded image renditions over HTTP with alpha, orientation, and exact
 });
 
 it("releases retained sharing facts on unused expiry, eviction, and disconnect", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     using clock = vi.spyOn(Date, "now");
     clock.mockReturnValue(1_000);
     const cfg = {};

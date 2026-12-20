@@ -80,7 +80,7 @@ it.each([
   const assign = vi.fn();
   vi.stubGlobal("location", { assign });
   pluginButton("/ui", notion.plugin!, readiness).click();
-  expect(assign.mock.calls).toEqual([["/ui/plugins/o/notion"]]);
+  expect(assign.mock.calls).toEqual([["/ui/plugins/aurotrone/notion"]]);
 });
 
 it("starts from the saved coverage and start date", () => {

@@ -1,7 +1,7 @@
 import type { Agent as HttpAgent } from "node:http";
 import type { Agent as HttpsAgent, AgentOptions as HttpsAgentOptions } from "node:https";
-import type { DiagnosticEventPayload } from "o/plugin-sdk/diagnostic-runtime";
-import type { OPluginServiceContext } from "o/plugin-sdk/plugin-entry";
+import type { DiagnosticEventPayload } from "aurotrone/plugin-sdk/diagnostic-runtime";
+import type { AurotronePluginServiceContext } from "aurotrone/plugin-sdk/plugin-entry";
 
 export type OtelLogsExporter = "otlp" | "stdout" | "both";
 type OtelHttpAgent = HttpAgent | HttpsAgent;
@@ -10,7 +10,7 @@ export type OtelSignalIdentifier = "TRACES" | "METRICS" | "LOGS";
 export type OtelHttpAgentOptions = HttpsAgentOptions & {
   keepAlive: true;
 };
-export type OtelLogger = OPluginServiceContext["logger"];
+export type OtelLogger = AurotronePluginServiceContext["logger"];
 
 export type MessageDeliveryDiagnosticEvent = Extract<
   DiagnosticEventPayload,

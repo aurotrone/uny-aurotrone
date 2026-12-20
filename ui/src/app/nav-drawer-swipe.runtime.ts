@@ -18,7 +18,7 @@ function ownsHorizontalDrag(target: Element, extendedEdge: boolean): boolean {
   }
   if (
     extendedEdge &&
-    target.matches("a[href], canvas, video, audio, pre, table, o-canvas-widget-view")
+    target.matches("a[href], canvas, video, audio, pre, table, aurotrone-canvas-widget-view")
   ) {
     return true;
   }
@@ -67,7 +67,7 @@ export class NavDrawerSwipeOwner {
       !this.host.navDrawerOpen &&
       !this.host.onboardingMode &&
       !this.host.initialConnectionPending &&
-      !document.AurotroneModalLayers?.size
+      !document.openAuroModalLayers?.size
     );
   }
 

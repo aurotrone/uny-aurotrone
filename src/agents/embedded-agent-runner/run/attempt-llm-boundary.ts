@@ -51,7 +51,7 @@ import {
 } from "./runtime-context-prompt.js";
 
 const runtimeContextDetailsSchema = z.object({
-  source: z.literal("o-runtime-context"),
+  source: z.literal("aurotrone-runtime-context"),
   runtimeContextCarrier: z.literal(true),
   fragments: z.array(
     z.object({
@@ -600,8 +600,8 @@ export function installModelPromptProjection(params: {
           if (targetProjection !== text) {
             const projectedTarget = {
               ...target,
-              __o: {
-                ...asOptionalObjectRecord(Reflect.get(target, "__o")),
+              __aurotrone: {
+                ...asOptionalObjectRecord(Reflect.get(target, "__aurotrone")),
                 modelPromptProjection: { version: 1, text },
               },
             };
@@ -714,7 +714,7 @@ function projectUserContent(
 function stripUnsafeBlockedRunMetadata(messages: AgentMessage[]): AgentMessage[] {
   let changed = false;
   const nextMessages = messages.map((message) => {
-    const aurotrone = asOptionalObjectRecord(Reflect.get(message, "__o"));
+    const aurotrone = asOptionalObjectRecord(Reflect.get(message, "__aurotrone"));
     const blocked = asOptionalObjectRecord(aurotrone?.beforeAgentRunBlocked);
     if (!blocked) {
       return message;
@@ -726,13 +726,13 @@ function stripUnsafeBlockedRunMetadata(messages: AgentMessage[]): AgentMessage[]
     if (typeof blocked.blockedAt === "number") {
       safeBlocked.blockedAt = blocked.blockedAt;
     }
-    const nextO = {
+    const nextAurotrone = {
       ...aurotrone,
       beforeAgentRunBlocked: safeBlocked,
     };
     changed = true;
     return Object.assign({}, message, {
-      __o: nextO,
+      __aurotrone: nextAurotrone,
     });
   });
   return changed ? nextMessages : messages;

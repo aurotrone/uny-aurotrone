@@ -54,7 +54,7 @@ const mocks = getAgentTestMocks();
 
 export function registerSuccessfulAgentSettlementCase() {
   it("completes successful async gateway agent runs", async () => {
-    await withTestDir({ prefix: "o-gateway-agent-task-" }, async (root) => {
+    await withTestDir({ prefix: "aurotrone-gateway-agent-task-" }, async (root) => {
       useTestStateDir(root);
       mocks.userTurnStorePath = path.join(root, "agents", "main", "sessions", "sessions.json");
       const executionWork = new AsyncWorkScope();
@@ -217,7 +217,7 @@ export function registerYieldedRequesterSettlementCase(
     signal,
   }) => {
     await withPluginSubagentTestState(
-      "o-gateway-yield-settlement-race-",
+      "aurotrone-gateway-yield-settlement-race-",
       async ({ stateDir: root }) => {
         await resetSubagentRegistryForTests({ persist: false });
         const requesterSessionKey = "agent:main:main";
@@ -355,7 +355,7 @@ export function registerYieldedRequesterSettlementCase(
                 display: true,
                 content: result,
                 stopReason: "stop",
-                __o: { runId: nextRunId },
+                __aurotrone: { runId: nextRunId },
               },
             },
           );

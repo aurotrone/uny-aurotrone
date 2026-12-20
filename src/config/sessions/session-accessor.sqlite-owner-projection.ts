@@ -12,9 +12,9 @@ import {
   runSqliteReadOperationSync,
   type SqliteSchemaFacts,
 } from "../../infra/sqlite-schema-facts.js";
-import { SESSION_OWNER_COLUMN_DEFINITIONS } from "../../state/o-agent-db-additive-columns.js";
-import type { DB as OAgentKyselyDatabase } from "../../state/o-agent-db.generated.js";
-import { readTableColumns } from "../../state/o-state-db-schema-helpers.js";
+import { SESSION_OWNER_COLUMN_DEFINITIONS } from "../../state/aurotrone-agent-db-additive-columns.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
+import { readTableColumns } from "../../state/aurotrone-state-db-schema-helpers.js";
 import type { SessionActor } from "./session-entry-provenance.js";
 import type { SqliteSessionOwnerRow } from "./session-entry-storage.types.js";
 import type { SessionEntry } from "./types.js";
@@ -24,7 +24,7 @@ export type { SqliteSessionOwnerRow } from "./session-entry-storage.types.js";
 const ownerColumnAvailability = new WeakMap<SqliteSchemaFacts, boolean>();
 const rawOwnerColumnRead = createSqliteQueryCache((database) =>
   prepareSqliteQuerySync(database, () =>
-    getNodeSqliteKysely<OAgentKyselyDatabase>(database)
+    getNodeSqliteKysely<AurotroneAgentKyselyDatabase>(database)
       .selectFrom(sql`pragma_table_info('session_nodes')`.as("pragma_columns"))
       .select(sql`name`.as("name")),
   ),

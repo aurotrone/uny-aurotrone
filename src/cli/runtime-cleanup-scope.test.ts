@@ -10,8 +10,8 @@ import * as workers from "../infra/worker-native-lifecycle.js";
 import { NATIVE_WORKER_LIFETIMES_KEY } from "../infra/worker-native-lifecycle.types.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import * as singletons from "../shared/global-singleton.js";
-import * as database from "../state/o-state-db-cache.js";
-import { STATE_DATABASE_LIFECYCLE_KEY } from "../state/o-state-db-contract.js";
+import * as database from "../state/aurotrone-state-db-cache.js";
+import { STATE_DATABASE_LIFECYCLE_KEY } from "../state/aurotrone-state-db-contract.js";
 import * as lifecycle from "./gateway-cli/run-loop.test-support.js";
 import {
   retainCliRegistryHarnesses,
@@ -25,9 +25,9 @@ import {
 } from "./runtime-cleanup.js";
 
 const { resolveGlobalSingleton } = singletons;
-const resetDatabase = database.closeOStateDatabaseAsync;
+const resetDatabase = database.closeAurotroneStateDatabaseAsync;
 const resetWorkers = workers.closeDefaultRetainedNativeWorkerSource;
-const closeDatabase = vi.spyOn(database, "closeOStateDatabaseAsync");
+const closeDatabase = vi.spyOn(database, "closeAurotroneStateDatabaseAsync");
 const closeWorkers = vi.spyOn(workers, "closeDefaultRetainedNativeWorkerSource");
 const closePostgres = vi.spyOn(postgres, "closePostgresPool");
 const events: string[] = [];

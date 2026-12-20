@@ -12,9 +12,9 @@ import {
   type FixtureReceiptChannel,
 } from "../../test/helpers/fixture-receipts.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../test/helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../test/helpers/aurotrone-test-instance.js";
 import { isProcessAlive, waitForDead } from "../../test/helpers/process-wait.js";
 import { withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
@@ -27,7 +27,7 @@ import { listKnownProviderAuthEnvVarNamesCore } from "../secrets/provider-env-va
 const describeLive = isLiveTestEnabled() ? describe : describe.skip;
 
 async function cliJson<T>(
-  instance: OTestInstance,
+  instance: AurotroneTestInstance,
   args: string[],
   expectedCode = 0,
 ): Promise<T> {
@@ -42,7 +42,7 @@ async function cliJson<T>(
 }
 
 async function waitForJob(
-  instance: OTestInstance,
+  instance: AurotroneTestInstance,
   id: string,
   ready: (job: CronJob) => boolean,
 ): Promise<CronJob> {
@@ -93,7 +93,7 @@ describeLive("cron scheduling through an isolated Gateway", () => {
   it("preserves trigger intervals, stream matches, timeout output, on-exit rearming, and declaration recovery", async ({
     signal,
   }) => {
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "cron-scheduler",
       env: {
         ...Object.fromEntries(

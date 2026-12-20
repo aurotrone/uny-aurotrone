@@ -2,9 +2,9 @@ import fs from "node:fs";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "o/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "o/plugin-sdk/plugin-test-runtime";
-import { castAgentMessage } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { castAgentMessage } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentMessage } from "../../packages/agent-core/src/types.js";
 import { createDeferred } from "../../test/helpers/promise.js";
@@ -23,11 +23,11 @@ import { maintenanceConfig } from "../config/sessions/session-cold-storage.test-
 import { withSessionTranscriptSourcePublication } from "../config/sessions/transcript-write-context.js";
 import { stripEnvelopeFromMessages } from "../gateway/chat-sanitize.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-import type { DB } from "../state/o-agent-db.generated.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import type { PersistedUserTurnMessage, UserTurnInput } from "./user-turn-input.types.js";
 import { createUserTurnTranscriptRecorder } from "./user-turn-transcript.js";
@@ -73,7 +73,7 @@ describe("persistUserTurnTranscript", () => {
         await cleanup();
         clearRuntimeConfigSnapshot();
       }),
-    "o-user-turn-append-",
+    "aurotrone-user-turn-append-",
   );
   let target: ReturnType<typeof createSqliteTranscriptTarget>;
   const readMessages = () => readTranscriptMessages(target);
@@ -101,7 +101,7 @@ describe("persistUserTurnTranscript", () => {
   it("does not resume a cold transcript when its archive is missing", async () => {
     await replaceSessionEntry(target, { sessionId: target.sessionId, updatedAt: 1 });
     await writeInput({ text: "Original history", timestamp: 1 }, { updateMode: "none" });
-    const database = openOAgentDatabase({
+    const database = openAurotroneAgentDatabase({
       agentId: "main",
       path: resolveSessionTranscriptDatabasePath(target),
     });
@@ -112,7 +112,7 @@ describe("persistUserTurnTranscript", () => {
       lastActivityAt: 1,
       lastInteractionAt: 1,
     });
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       ({ db }) => {
         executeSqliteQuerySync(
           db,
@@ -161,7 +161,7 @@ describe("persistUserTurnTranscript", () => {
     );
     const displayed = stripEnvelopeFromMessages([await readMessage()])[0];
     expect(displayed).toHaveProperty("content", "Describe this shell.");
-    expect(displayed).toHaveProperty("__o.appContext", appContext);
+    expect(displayed).toHaveProperty("__aurotrone.appContext", appContext);
   });
 
   it("does not undo hook redaction when round-tripping captured context", async () => {
@@ -184,9 +184,9 @@ describe("persistUserTurnTranscript", () => {
     const displayed = stripEnvelopeFromMessages([stored])[0];
     expect(stored).toHaveProperty("content", "[redacted]");
     expect(displayed).toHaveProperty("content", "[redacted]");
-    expect(stored).not.toHaveProperty("__o.appContext");
-    expect(stored).not.toHaveProperty("__o.workContext");
-    expect(displayed).not.toHaveProperty("__o.workContext.text");
+    expect(stored).not.toHaveProperty("__aurotrone.appContext");
+    expect(stored).not.toHaveProperty("__aurotrone.workContext");
+    expect(displayed).not.toHaveProperty("__aurotrone.workContext.text");
   });
 
   it("does not restore original display text after a runtime hook or continuation rewrites it", async () => {
@@ -197,43 +197,43 @@ describe("persistUserTurnTranscript", () => {
     };
     const recorder = makeRecorder({ input, updateMode: "none" });
     const prepared = recorder.message!;
-    prepared["__o"] = { ...prepared["__o"], chatRequestIdentity: "original-request" };
+    prepared["__aurotrone"] = { ...prepared["__aurotrone"], chatRequestIdentity: "original-request" };
     const runtime = restorePreparedUserTurnOperationalMetaForRuntime({
       preparedMessage: prepared,
       runtimeMessage: {
         ...prepared,
         content: "[redacted]",
-        __o: {
-          ...prepared["__o"],
+        __aurotrone: {
+          ...prepared["__aurotrone"],
           chatRequestIdentity: "forged-request",
           requesterOrigin: { sessionKey: "agent:main:forged", operatorProfileId: "forged" },
         },
       },
     });
     expect(stripEnvelopeFromMessages([runtime])[0]).toMatchObject({ content: "[redacted]" });
-    expect(runtime).not.toHaveProperty("__o.workContext");
+    expect(runtime).not.toHaveProperty("__aurotrone.workContext");
     const operational = {
       chatRequestIdentity: "original-request",
       requesterOrigin: input.requesterOrigin,
     };
-    expect(runtime["__o"]).toMatchObject(operational);
+    expect(runtime["__aurotrone"]).toMatchObject(operational);
     const written = preparePersistedUserTurnMessageForTranscriptWrite(runtime, {
-      beforeMessageWrite: ({ message }) => ({ ...message, __o: {} }),
+      beforeMessageWrite: ({ message }) => ({ ...message, __aurotrone: {} }),
     });
-    expect(written).toMatchObject({ content: "[redacted]", __o: operational });
+    expect(written).toMatchObject({ content: "[redacted]", __aurotrone: operational });
     const unprepared = restorePreparedUserTurnOperationalMetaForRuntime({
       runtimeMessage: runtime,
-      preparedMessage: { ...prepared, __o: {} },
+      preparedMessage: { ...prepared, __aurotrone: {} },
     });
-    expect(unprepared).not.toHaveProperty("__o.requesterOrigin");
-    expect(unprepared).not.toHaveProperty("__o.chatRequestIdentity");
+    expect(unprepared).not.toHaveProperty("__aurotrone.requesterOrigin");
+    expect(unprepared).not.toHaveProperty("__aurotrone.chatRequestIdentity");
     recorder.replaceTextBeforePersistence?.("approved continuation");
     await recorder.persistApproved();
     const persisted = await readMessage();
     expect(stripEnvelopeFromMessages([persisted])[0]).toMatchObject({
       content: "approved continuation",
     });
-    expect(persisted).not.toHaveProperty("__o.workContext");
+    expect(persisted).not.toHaveProperty("__aurotrone.workContext");
   });
 
   it("keeps the human-addressed marker when a write hook replaces metadata", async () => {
@@ -248,30 +248,30 @@ describe("persistUserTurnTranscript", () => {
       beforeMessageWrite: ({ message }) => ({
         ...message,
         content: "[redacted]",
-        __o: {},
+        __aurotrone: {},
       }),
     });
     await recorder.persistApproved();
     const persisted = await readMessage();
     expect(persisted).toMatchObject({
       content: "[redacted]",
-      __o: { humanAddressed: true },
+      __aurotrone: { humanAddressed: true },
     });
-    expect(persisted).not.toHaveProperty("__o.humanMentions");
+    expect(persisted).not.toHaveProperty("__aurotrone.humanMentions");
   });
 
   it("resolves committed hook metadata and redacted content for runtime replay", async () => {
     const expected = userMessage("[redacted]", {
       timestamp: 123,
       idempotencyKey: "prepared:user",
-      __o: { chatRequestIdentity: "admitted-request" },
+      __aurotrone: { chatRequestIdentity: "admitted-request" },
     });
     const recorder = makeRecorder({
       input: { text: "original input", timestamp: 123, idempotencyKey: "prepared:user" },
       beforeMessageWrite: ({ message }) => ({
         ...message,
         content: expected.content,
-        __o: structuredClone(expected["__o"]),
+        __aurotrone: structuredClone(expected["__aurotrone"]),
       }),
     });
     await recorder.persistApproved();
@@ -340,7 +340,7 @@ describe("persistUserTurnTranscript", () => {
       forbidden: [],
     },
   ])("round-trips $name", async ({ input, metadata, config, forbidden }) => {
-    const expected = userMessage(input.text, { timestamp: input.timestamp, __o: metadata });
+    const expected = userMessage(input.text, { timestamp: input.timestamp, __aurotrone: metadata });
     const appended = await writeInput(structuredClone(input), { config, updateMode: "none" });
     const messages = await readMessages();
     const durable = [appended?.message, messages[0]];
@@ -363,7 +363,7 @@ describe("persistUserTurnTranscript", () => {
     });
     await writeInput({ text: "hello", sender });
     const message = await readMessage();
-    expect(message?.["__o"]).toMatchObject({
+    expect(message?.["__aurotrone"]).toMatchObject({
       senderId: "shared-id",
       senderName: "Same label",
       senderIdentity: {
@@ -389,7 +389,7 @@ describe("persistUserTurnTranscript", () => {
       input: { text: "I moved to Austin", sender },
     });
     const [message] = await readTranscriptMessages(forwardedTarget);
-    expect(message?.["__o"]).toMatchObject({
+    expect(message?.["__aurotrone"]).toMatchObject({
       senderId: "4242",
       senderIdentity: { type: "observation", id: "4242", pluginId: "telegram" },
       forwarded: true,
@@ -420,7 +420,7 @@ describe("persistUserTurnTranscript", () => {
     });
     for (const transcript of [plain, relayed]) {
       const [message] = await readTranscriptMessages(transcript);
-      expect(message?.["__o"]).not.toHaveProperty("forwarded");
+      expect(message?.["__aurotrone"]).not.toHaveProperty("forwarded");
     }
   });
 
@@ -437,7 +437,7 @@ describe("persistUserTurnTranscript", () => {
       const stored = await writeAndRead({
         input: { requesterOrigin: mode === "forge" ? undefined : requesterOrigin },
         message: userMessage("hello", {
-          __o: {
+          __aurotrone: {
             senderId: "original",
             senderName: "Original",
             senderIsOwner: true,
@@ -450,7 +450,7 @@ describe("persistUserTurnTranscript", () => {
         }),
         beforeMessageWrite: ({ message }) => {
           const metadata =
-            mode === "in-place" ? message["__o"]! : { ...message["__o"] };
+            mode === "in-place" ? message["__aurotrone"]! : { ...message["__aurotrone"] };
           if (mode === "forge") {
             metadata.senderIdentity = { type: "profile", id: "forged" };
           }
@@ -464,7 +464,7 @@ describe("persistUserTurnTranscript", () => {
           }
           return {
             ...message,
-            __o: {
+            __aurotrone: {
               ...metadata,
               senderName: "Edited display",
               senderIsOwner: false,
@@ -473,7 +473,7 @@ describe("persistUserTurnTranscript", () => {
           };
         },
       });
-      expect(stored?.["__o"]).toEqual({
+      expect(stored?.["__aurotrone"]).toEqual({
         ...(mode === "raw-redact" ? {} : { senderId: "original" }),
         senderName: "Edited display",
         senderIsOwner: true,
@@ -572,7 +572,7 @@ describe("persistUserTurnTranscript", () => {
       expect(
         commits.map((commit) => ({
           text: commit.message.content,
-          sender: commit.message["__o"]?.senderId,
+          sender: commit.message["__aurotrone"]?.senderId,
           entryId: commit.anchor.entryId,
         })),
       ).toEqual(
@@ -671,16 +671,16 @@ describe("persistUserTurnTranscript", () => {
         input: { text: "Hello @Ada", ...(mode === "forge" ? {} : { mentions }) },
         beforeMessageWrite: ({ message }) => {
           if (mode === "mutate-spans") {
-            message["__o"]!.humanMentions![0]!.profileId = "forged";
+            message["__aurotrone"]!.humanMentions![0]!.profileId = "forged";
           }
           return {
             ...message,
             content: mode === "replace-text" ? "[redacted]" : message.content,
-            __o: { humanMentions: [{ profileId: "forged", start: 0, end: 6 }] },
+            __aurotrone: { humanMentions: [{ profileId: "forged", start: 0, end: 6 }] },
           };
         },
       });
-      const metadata = stored?.["__o"] as { humanMentions?: unknown } | undefined;
+      const metadata = stored?.["__aurotrone"] as { humanMentions?: unknown } | undefined;
       expect({ content: stored?.content, mentions: metadata?.humanMentions }).toEqual({
         content: mode === "replace-text" ? "[redacted]" : "Hello @Ada",
         mentions: mode === "replace-text" || mode === "forge" ? undefined : mentions,
@@ -728,14 +728,14 @@ describe("persistUserTurnTranscript", () => {
     } satisfies Pick<UserTurnInput, "replyToId" | "replyToPreview" | "transport">;
     installWriteHook((message) => {
       hookCalls += 1;
-      const transport = message["__o"]!.transport as typeof metadata.transport;
+      const transport = message["__aurotrone"]!.transport as typeof metadata.transport;
       transport.conversationRef = "conv_tampered";
       transport.messageId = "tampered-message";
       transport.clients![0]!.displayName = "Forged app";
       return castAgentMessage({
         role: "user",
         content: "[redacted by hook]",
-        __o: { hookOwned: true },
+        __aurotrone: { hookOwned: true },
       });
     });
     const persist = () =>
@@ -761,7 +761,7 @@ describe("persistUserTurnTranscript", () => {
         content: "[redacted by hook]",
         idempotencyKey: "chat-run-1:user",
         provenance,
-        __o: {
+        __aurotrone: {
           hookOwned: true,
           ...metadata,
           senderIsOwner: false,
@@ -787,7 +787,7 @@ describe("persistUserTurnTranscript", () => {
             ? {
                 display: false as const,
                 provenance: { kind: "internal_system" as const },
-                __o: { intent },
+                __aurotrone: { intent },
               }
             : {}),
         }),
@@ -798,10 +798,10 @@ describe("persistUserTurnTranscript", () => {
             timestamp: 123,
             display: true,
             provenance: { kind: "external_user" },
-            __o: { intent: { kind: "forged" } },
+            __aurotrone: { intent: { kind: "forged" } },
           }),
       });
-      expect((message?.["__o"] as Record<string, unknown> | undefined)?.intent).toEqual(
+      expect((message?.["__aurotrone"] as Record<string, unknown> | undefined)?.intent).toEqual(
         isGoal ? intent : undefined,
       );
       if (isGoal) {
@@ -815,7 +815,7 @@ describe("persistUserTurnTranscript", () => {
     async (producerTarget) => {
       installWriteHook((message) => ({
         ...message,
-        __o: { ...message["__o"], steerTargetRunId: "forged-run" },
+        __aurotrone: { ...message["__aurotrone"], steerTargetRunId: "forged-run" },
       }));
       const recorder = makeRecorder({
         input: {
@@ -830,7 +830,7 @@ describe("persistUserTurnTranscript", () => {
       await recorder.persistApproved();
 
       const message = await readMessage();
-      const metadata = message?.["__o"] as Record<string, unknown> | undefined;
+      const metadata = message?.["__aurotrone"] as Record<string, unknown> | undefined;
       expect(metadata?.steerTargetRunId).toBe(producerTarget);
     },
   );

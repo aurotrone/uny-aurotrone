@@ -2,14 +2,14 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import { afterAll, describe, expect, it } from "vitest";
 import { REDACTED_SENTINEL } from "../src/config/redact-snapshot.js";
-import type { OConfig } from "../src/config/types.js";
+import type { AurotroneConfig } from "../src/config/types.js";
 import { extractFirstTextBlock } from "../src/shared/chat-message-content.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../src/utils/message-channel.js";
 import { connectProofClient } from "./helpers/gateway-integration-fixtures.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "./helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "./helpers/aurotrone-test-instance.js";
 
 const HEADER_SECRET = "Bearer e2e-live-mcp-header-secret-value";
 const ENV_SECRET = "e2e-live-mcp-env-secret-value";
@@ -33,8 +33,8 @@ const serverArgs = (redacted = false) => [
   "us-east-1",
 ];
 
-async function readServer(instance: OTestInstance) {
-  const config = JSON.parse(await fs.readFile(instance.configPath, "utf8")) as OConfig;
+async function readServer(instance: AurotroneTestInstance) {
+  const config = JSON.parse(await fs.readFile(instance.configPath, "utf8")) as AurotroneConfig;
   return config.mcp?.servers?.[SERVER_NAME];
 }
 
@@ -92,7 +92,7 @@ async function waitForChatFinal(
 }
 
 describe("mcp show redaction e2e", () => {
-  const instances: OTestInstance[] = [];
+  const instances: AurotroneTestInstance[] = [];
 
   afterAll(async () => {
     for (const instance of instances) {
@@ -104,7 +104,7 @@ describe("mcp show redaction e2e", () => {
     "starts an ephemeral gateway and redacts MCP secrets from /mcp show chat replies",
     { timeout: 180_000 },
     async () => {
-      const instance = await createOTestInstance({
+      const instance = await createAurotroneTestInstance({
         name: "mcp-show-redact",
         env: { AUROTRONE_TEST_FAST: "1" },
         config: {

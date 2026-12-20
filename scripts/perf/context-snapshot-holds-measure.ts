@@ -54,8 +54,8 @@ const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snap
 setRuntimeConfigSnapshot({
   logging: { level: "silent", consoleLevel: "silent", file: path.join(root, "run.log") },
 });
-const agent = await import("../../src/state/o-agent-db.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+const agent = await import("../../src/state/aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
 const { replaceSessionEntryInDatabase } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-mutation.js");
 const { replaceSqliteTranscriptEventsInTransaction } =
@@ -101,14 +101,14 @@ const digest = (value: unknown) =>
 try {
   await runWithSqliteWorkerStateContext({ environment: env }, async () => {
     const options = { agentId: "main", env, path: path.join(root, "agent.sqlite") };
-    const database = agent.openOAgentDatabase(options);
+    const database = agent.openAurotroneAgentDatabase(options);
     const scope = {
       ...options,
       storePath: database.path,
       sessionId: "synthetic",
       sessionKey: "agent:main:synthetic",
     };
-    agent.runOAgentWriteTransaction(() => {
+    agent.runAurotroneAgentWriteTransaction(() => {
       replaceSessionEntryInDatabase(database, scope.sessionKey, {
         sessionId: scope.sessionId,
         updatedAt: 1,
@@ -129,7 +129,7 @@ try {
             type: "custom",
             id: "store",
             parentId: leaf,
-            customType: "o.code-mode-store",
+            customType: "aurotrone.code-mode-store",
             data: { set: { key: "kept" }, delete: [], networkContent: { key: false } },
           },
         ],
@@ -239,7 +239,7 @@ try {
           previous.sqlMs += event.durationMs;
           statements.set(id, previous);
         };
-        const channelOwner = channel("o.database.statement");
+        const channelOwner = channel("aurotrone.database.statement");
         channelOwner.subscribe(observe);
         const started = performance.now();
         let actual: unknown;
@@ -306,7 +306,7 @@ try {
     }
   });
 } finally {
-  await agent.closeOAgentDatabasesAsync(root);
-  await closeOStateDatabaseAsync();
+  await agent.closeAurotroneAgentDatabasesAsync(root);
+  await closeAurotroneStateDatabaseAsync();
   await rm(root, { recursive: true, force: true });
 }

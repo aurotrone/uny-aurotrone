@@ -1,7 +1,7 @@
 import type { Context } from "grammy";
 import type { BotFullInfo, ChatFullInfo, Message, Update } from "grammy/types";
 
-export type { StreamingMode as TelegramStreamMode } from "o/plugin-sdk/channel-outbound";
+export type { StreamingMode as TelegramStreamMode } from "aurotrone/plugin-sdk/channel-outbound";
 
 export type TelegramChatDetails = {
   id?: number | string;

@@ -1,8 +1,8 @@
 import {
   emitTrustedDiagnosticEventWithPrivateData,
   type DiagnosticModelCallContent,
-} from "o/plugin-sdk/diagnostic-runtime";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
 import type { CodexUsageProjection } from "./event-projector-usage.js";
 
 type TrustedDiagnosticEventInput = Parameters<typeof emitTrustedDiagnosticEventWithPrivateData>[0];

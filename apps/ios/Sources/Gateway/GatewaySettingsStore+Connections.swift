@@ -1,6 +1,6 @@
 import Foundation
 import Network
-import OKit
+import AurotroneKit
 
 extension GatewaySettingsStore {
     struct GatewayRegistry: Codable, Equatable {

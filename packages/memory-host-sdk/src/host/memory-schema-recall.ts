@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { runSqliteImmediateTransactionSync } from "./o-runtime-sqlite.js";
+import { runSqliteImmediateTransactionSync } from "./aurotrone-runtime-sqlite.js";
 
 const MEMORY_INDEX_CHUNKS_TABLE = "memory_index_chunks";
 export const MEMORY_INDEX_CHUNK_RECALL_METADATA_TABLE = "memory_index_chunk_recall_metadata";

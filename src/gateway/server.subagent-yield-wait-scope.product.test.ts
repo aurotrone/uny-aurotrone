@@ -15,7 +15,7 @@ import {
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { onSessionLifecycleEvent } from "../sessions/session-lifecycle-events.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { GatewayClient } from "./client.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import {
@@ -288,7 +288,7 @@ afterEach(() => resetSubagentRegistryForTests({ persist: false }));
 
 it("treats a subagent's waitFor yield for its own children as a child wait, not a pause", async () => {
   const model = await startModelServer();
-  const state = await createOTestState({ label: "subagent-yield-wait-scope" });
+  const state = await createAurotroneTestState({ label: "subagent-yield-wait-scope" });
   const base = createSubagentModelConfig(state.workspaceDir, {
     baseUrl: model.url,
     modelId: "yield-wait-scope",
@@ -354,7 +354,7 @@ it.each([
   "settles only claimed message waits when requester finishes %s parking (later turn: %s, claimed: %s)",
   async (order, laterTurn, claimed) => {
     const model = await startModelServer(claimed ? "claimed" : "unclaimed");
-    const state = await createOTestState({ label: "subagent-message-wait-requester-done" });
+    const state = await createAurotroneTestState({ label: "subagent-message-wait-requester-done" });
     const gateway = await startGatewayWithClient({
       cfg: {
         ...createSubagentModelConfig(state.workspaceDir, {
@@ -516,7 +516,7 @@ it.each([
 
 it("closes a claimed child's message wait when its requester task finishes through an adopted run", async () => {
   const model = await startModelServer("successor");
-  const state = await createOTestState({ label: "subagent-message-wait-successor" });
+  const state = await createAurotroneTestState({ label: "subagent-message-wait-successor" });
   let requester: SpawnReceipt | undefined;
   const requesterWaitPublished = createDeferred();
   const requesterWaitCleared = createDeferred();

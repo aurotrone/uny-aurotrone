@@ -39,7 +39,7 @@ const canonicalOwner = new URL(
 ).href;
 const cjkUrl = new URL("../../packages/normalization-core/src/cjk-chars.ts", import.meta.url).href;
 const scans = { calls: 0, chars: 0 };
-Reflect.set(globalThis, Symbol.for("o.perf.assembly-scans"), (chars: number) => {
+Reflect.set(globalThis, Symbol.for("aurotrone.perf.assembly-scans"), (chars: number) => {
   scans.calls++;
   scans.chars += chars;
 });
@@ -56,7 +56,7 @@ const loader = registerHooks({
       const source = readFileSync(new URL(url), "utf8").replace(
         /export function estimateStringCharsWithMinimumRawWeight\([\s\S]*?\): number \{/,
         (signature) =>
-          `${signature}\n globalThis[Symbol.for("o.perf.assembly-scans")](text.length);`,
+          `${signature}\n globalThis[Symbol.for("aurotrone.perf.assembly-scans")](text.length);`,
       );
       return { format: "module", source: stripTypeScriptTypes(source), shortCircuit: true };
     }

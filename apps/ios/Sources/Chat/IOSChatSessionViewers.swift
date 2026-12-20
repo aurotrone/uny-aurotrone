@@ -1,7 +1,7 @@
 import Foundation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 
 /// The Gateway keeps one viewed-chats declaration per socket (`sessions.viewers.set` replaces it), while
 /// several chat presentations may share that socket. Their chats are merged into the one declaration.
@@ -10,11 +10,11 @@ actor IOSChatSessionViewers {
     /// packages/gateway-protocol/src/session-limits.ts: SESSION_VIEWER_PRESENCE_MAX_KEYS.
     static let maxKeys = 32
 
-    private var owners: [UUID: OChatSessionTarget] = [:]
+    private var owners: [UUID: AurotroneChatSessionTarget] = [:]
     private var declared: (route: GatewayNodeSessionRoute, params: [String: AnyCodable])?
     private var tail: Task<Void, Never>?
 
-    func update(owner: UUID, target: OChatSessionTarget?, gateway: GatewayNodeSession) async {
+    func update(owner: UUID, target: AurotroneChatSessionTarget?, gateway: GatewayNodeSession) async {
         let previous = self.tail
         let task = Task {
             _ = await previous?.value
@@ -44,7 +44,7 @@ actor IOSChatSessionViewers {
     }
 
     /// ui/src/lib/session-viewer-presence.ts: sorted unique keys; the agent only scopes bare keys.
-    static func params(for targets: [OChatSessionTarget]) -> [String: AnyCodable] {
+    static func params(for targets: [AurotroneChatSessionTarget]) -> [String: AnyCodable] {
         let keys = Array(Set(targets.map { $0.sessionKey.trimmingCharacters(in: .whitespacesAndNewlines) }
                 .filter { !$0.isEmpty })).sorted().prefix(Self.maxKeys)
         var params: [String: AnyCodable] = ["sessionKeys": AnyCodable(Array(keys))]

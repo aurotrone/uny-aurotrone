@@ -13,7 +13,7 @@ const recallQuery = (
 ) => buildQuery({ latestUserMessage, recentTurns, config: normalizePluginConfig({ queryMode }) });
 
 // mock-isolation: Keep unrelated model discovery and its runtime graph out of query assembly tests.
-vi.mock("o/plugin-sdk/agent-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/agent-runtime", () => ({
   DEFAULT_PROVIDER: "anthropic",
   parseModelRef: vi.fn(),
   resolveAgentEffectiveModelPrimary: vi.fn(),

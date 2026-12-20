@@ -79,7 +79,7 @@ let copiedOutputBytes = 0;
 const phases: Record<string, number[]> = {};
 let childCpuMs = 0;
 let inventoryCounts = { tracked: paths.length, untracked: 0 };
-const phaseKey = Symbol.for("o.perf.snapshot-phases");
+const phaseKey = Symbol.for("aurotrone.perf.snapshot-phases");
 Object.defineProperty(globalThis, phaseKey, {
   configurable: true,
   value: (name: string) => {
@@ -180,8 +180,8 @@ async function respond(request: unknown): Promise<unknown> {
       const publication = Buffer.from(input.options.input).toString();
       assert(publication.includes(`verify HEAD\0${head}\0`));
       assert(
-        publication.includes(`update refs/o/snapshots/fixture\0${commit}\0`) ||
-          publication.includes(`update refs/o/snapshots/clean-v1/fixture\0${head}\0`),
+        publication.includes(`update refs/aurotrone/snapshots/fixture\0${commit}\0`) ||
+          publication.includes(`update refs/aurotrone/snapshots/clean-v1/fixture\0${head}\0`),
       );
     }
     const stdout = Buffer.from(output);
@@ -220,7 +220,7 @@ const hooks = registerHooks({
         "prepareSnapshotIndex",
       ]) {
         source = source.replace(`async function ${name}(`, `async function ${name}Measured(`);
-        source += `\nasync function ${name}(...args: Parameters<typeof ${name}Measured>) { const finish = globalThis[Symbol.for("o.perf.snapshot-phases")](${JSON.stringify(name)}); try { return await ${name}Measured(...args); } finally { finish(); } }\n`;
+        source += `\nasync function ${name}(...args: Parameters<typeof ${name}Measured>) { const finish = globalThis[Symbol.for("aurotrone.perf.snapshot-phases")](${JSON.stringify(name)}); try { return await ${name}Measured(...args); } finally { finish(); } }\n`;
       }
       return { format: "module-typescript", shortCircuit: true, source };
     }
@@ -263,7 +263,7 @@ try {
         });
         snapshotRef = result.snapshotRef;
         assert(
-          ["refs/o/snapshots/fixture", "refs/o/snapshots/clean-v1/fixture"].includes(
+          ["refs/aurotrone/snapshots/fixture", "refs/aurotrone/snapshots/clean-v1/fixture"].includes(
             snapshotRef,
           ),
         );

@@ -14,7 +14,7 @@ import {
 import { materializeRuntimeConfig } from "../../config/materialize.js";
 import { cloneConfigWithResolutionFacts } from "../../config/resolution-facts.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../../config/types.models.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ModelCompatConfig } from "../../config/zod-schema.model-compat.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { extractModelCompat } from "../../plugins/provider-model-compat.js";
@@ -57,11 +57,11 @@ function providerConfig(
   route: Pick<ModelProviderConfig, "api" | "baseUrl">,
   models: ModelDefinitionConfig[],
   providerId = provider,
-): OConfig {
+): AurotroneConfig {
   return { models: { providers: { [providerId]: { ...route, models } } } };
 }
 
-function configVariants(source: OConfig, fixture: ReturnType<typeof createCatalogFixture>) {
+function configVariants(source: AurotroneConfig, fixture: ReturnType<typeof createCatalogFixture>) {
   return [
     source,
     materializeRuntimeConfig(source, {
@@ -102,7 +102,7 @@ function createCatalogFixture(
 }
 
 function createResolutionOptions(
-  config: OConfig,
+  config: AurotroneConfig,
   { route, catalogModel, metadataSnapshot }: ReturnType<typeof createCatalogFixture>,
   providerId = provider,
 ) {
@@ -144,7 +144,7 @@ describe("model route compatibility", () => {
           shouldPreferProviderRuntimeResolvedModel: () => true,
           prepareProviderDynamicModel: async () => ({
             ...fixture.catalogModel,
-            [Symbol.for("o.internal.endpoint-input.v1")]: {
+            [Symbol.for("aurotrone.internal.endpoint-input.v1")]: {
               ...catalogRoute,
               modalities: audio ? ["text", "audio"] : ["text"],
             },
@@ -984,7 +984,7 @@ describe("model route compatibility", () => {
     let previous: ReturnType<typeof prepareCandidateModelProfile> | undefined;
     for (const baseUrl of [undefined, endpoint, undefined]) {
       const aliasConfig = baseUrl ? { baseUrl, models: [] } : undefined;
-      const cfg: OConfig = aliasConfig
+      const cfg: AurotroneConfig = aliasConfig
         ? { models: { providers: { [alias]: aliasConfig } } }
         : {};
       const manifestAlias = resolveManifestModelCatalogProviderAliasMetadata({
@@ -1026,7 +1026,7 @@ describe("model route compatibility", () => {
       expect(selected).not.toBe(previous);
       previous = selected;
       const { profileId, common } = selected.modelProfile.resolved;
-      expect(profileId).toBe(baseUrl ? "o/gpt-5" : "o/openai-gpt-5");
+      expect(profileId).toBe(baseUrl ? "aurotrone/gpt-5" : "aurotrone/openai-gpt-5");
       const defaults = common?.behavior?.chat?.defaults;
       expect([defaults?.tools?.parallelCalls, defaults?.generation?.verbosity]).toStrictEqual(
         baseUrl ? [undefined, undefined] : [true, "low"],

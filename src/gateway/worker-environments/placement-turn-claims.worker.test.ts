@@ -12,14 +12,14 @@ import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import {
-  acquireOStateLeaseInTransaction,
-  releaseOStateLeaseInTransaction,
-} from "../../state/o-state-lease-store.js";
+  acquireAurotroneStateLeaseInTransaction,
+  releaseAurotroneStateLeaseInTransaction,
+} from "../../state/aurotrone-state-lease-store.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import type { WorkerTurnClaimInput } from "./placement-record.js";
 import { placementTurnOwner } from "./placement-record.js";
@@ -37,7 +37,7 @@ import { PERSONAL_SCOPE } from "./placement-workspace-reservation.kernel.js";
 import { createWorkerEnvironmentStore } from "./store.js";
 import { executeLocalTurn } from "./worker-turn-admission.js";
 
-let database: OStateDatabase;
+let database: AurotroneStateDatabase;
 let placements: WorkerSessionPlacementStore;
 let stateDir: string;
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
@@ -59,8 +59,8 @@ function input(name: string) {
 }
 
 beforeAll(async () => {
-  stateDir = tempDirs.make("o-placement-turn-worker-");
-  database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } });
+  stateDir = tempDirs.make("aurotrone-placement-turn-worker-");
+  database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } });
   placements = createWorkerSessionPlacementStore({ database, now: () => 1_000 });
   const warm = await placements.claimTurn(input("warm"));
   await placements.releaseTurn(warm);
@@ -602,26 +602,26 @@ it.each(["new local", "existing local", "worker"] as const)(
       return;
     }
     const lease = { scope: PERSONAL_SCOPE, key: requested.sessionId, owner: "publisher" };
-    runOStateWriteTransaction(
-      ({ db }) => acquireOStateLeaseInTransaction(db, lease, 60_000),
+    runAurotroneStateWriteTransaction(
+      ({ db }) => acquireAurotroneStateLeaseInTransaction(db, lease, 60_000),
       { database },
     );
     await expect(placements.claimTurn(requested)).rejects.toThrow(
       "The session workspace is being published",
     );
     expect((await placements.getAsync(requested.sessionId))?.turnClaim ?? null).toBeNull();
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
-        releaseOStateLeaseInTransaction(db, lease);
-        acquireOStateLeaseInTransaction(db, lease, 60_000, null, Date.now() - 120_000);
+        releaseAurotroneStateLeaseInTransaction(db, lease);
+        acquireAurotroneStateLeaseInTransaction(db, lease, 60_000, null, Date.now() - 120_000);
       },
       { database },
     );
     const claimed = await placements.claimTurn(requested);
     expect(claimed.claimId).toBe(requested.claimId);
     await placements.releaseTurn(claimed);
-    runOStateWriteTransaction(
-      ({ db }) => releaseOStateLeaseInTransaction(db, lease),
+    runAurotroneStateWriteTransaction(
+      ({ db }) => releaseAurotroneStateLeaseInTransaction(db, lease),
       { database },
     );
   },
@@ -663,7 +663,7 @@ it.each(["claim", "staged result", "workspace manifest"] as const)(
       `lost-reply-${operation.replaceAll(" ", "-")}`,
       "remote-exec",
     );
-    const ref = `refs/o/worker-results/${requested.claimId}`;
+    const ref = `refs/aurotrone/worker-results/${requested.claimId}`;
     let stagedClaim: Awaited<ReturnType<typeof placements.claimTurn>> | undefined;
     if (operation !== "claim") {
       stagedClaim = await placements.claimTurn(requested);
@@ -746,7 +746,7 @@ it("keeps a later same-byte native claim authoritative when the old release repl
       now: () => 1_001,
       read: () => database.db,
       write: (operation) =>
-        runOStateWriteTransaction(({ db }) => operation(db), { database }),
+        runAurotroneStateWriteTransaction(({ db }) => operation(db), { database }),
     });
     const replacement = native.claimTurn(requested).claim;
     next = await placements.prepareTurnClaimAuthority(replacement);
@@ -807,7 +807,7 @@ it.each(["reclaim", "mutation"] as const)(
         : await placements.claimWorkspaceMutationResult(requested);
     expect(placements.validateWorkspaceResultClaim(claim)).toBe(true);
     await placements.markWorkspaceResultPending(claim);
-    const stagedResultRef = `refs/o/worker-results/${claimId}`;
+    const stagedResultRef = `refs/aurotrone/worker-results/${claimId}`;
     await placements.recordStagedWorkspaceResult(claim, stagedResultRef);
     placements.recordWorkspaceResultConflict(claim, { paths: ["conflict.txt"], stagedResultRef });
     expect(await placements.startWorkspaceResultDrain(claim)).toMatchObject({

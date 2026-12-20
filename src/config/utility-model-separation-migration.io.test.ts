@@ -6,22 +6,22 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveConfiguredModelRef } from "../agents/model-selection-resolve.js";
 import { migrateLegacyConfig } from "../commands/doctor/shared/legacy-config-migrate.js";
 import { createPluginDoctorConfigContractsFixture } from "../plugins/doctor-contract-registry.test-fixtures.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { createConfigIO } from "./io.js";
 import { findLegacyConfigIssues } from "./legacy.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 import { materializeUtilityModelSeparation } from "./utility-model-separation-migration.js";
 import { localProvider as providerFixture } from "./utility-model-separation.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 
 const localProvider = (...ids: string[]) => ({
   ...providerFixture(...ids),
   api: "openai-completions" as const,
 });
 
-function legacyConfig(workspace: string): OConfig {
+function legacyConfig(workspace: string): AurotroneConfig {
   return {
     agents: {
       defaults: { utilityModel: "local-fixture/small" },
@@ -49,7 +49,7 @@ function configIO(home: string, env: NodeJS.ProcessEnv = {}) {
 }
 
 function fixture() {
-  const home = tempDirs.make("o-utility-separation-");
+  const home = tempDirs.make("aurotrone-utility-separation-");
   return {
     home,
     configPath: path.join(home, "aurotrone.json"),
@@ -122,7 +122,7 @@ describe("utility model separation persistence", () => {
         config.meta = { migrations: { utilityModelSeparation: true } };
       }
       await fs.writeFile(configPath, JSON.stringify(config));
-      const resolve = (cfg: OConfig) =>
+      const resolve = (cfg: AurotroneConfig) =>
         resolveConfiguredModelRef({
           cfg,
           agentId: "main",
@@ -163,7 +163,7 @@ describe("utility model separation persistence", () => {
       providers.openai = localProvider("gpt-6-astra");
     }
     await fs.writeFile(configPath, JSON.stringify(previous));
-    const candidate: OConfig = {
+    const candidate: AurotroneConfig = {
       ...previous,
       models: {
         providers:

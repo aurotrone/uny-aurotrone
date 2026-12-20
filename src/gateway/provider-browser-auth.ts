@@ -14,7 +14,7 @@ import { renderOAuthPage } from "../shared/oauth-page.js";
 import { isGatewayAuthPolicyCurrent } from "./auth-policy.js";
 import type { GatewayAuthPolicy } from "./auth-policy.types.js";
 import { isLoopbackHost } from "./net.js";
-import { isOIdAuroOrigin } from "./o-id/auro-origin.js";
+import { isAurotroneIdAuroOrigin } from "./aurotrone-id/auro-origin.js";
 import { isGatewayHostBrowserOrigin } from "./origin-check.js";
 import type { GatewayWsBrowserOrigin } from "./server/ws-types.js";
 import { getTailscalePublishedOrigin } from "./tailscale-published-origin.js";
@@ -33,7 +33,7 @@ type PendingAuthorization = {
 };
 
 const pendingAuthorizations = resolveGlobalMap<string, PendingAuthorization>(
-  Symbol.for("o.providerBrowserAuthorizations"),
+  Symbol.for("aurotrone.providerBrowserAuthorizations"),
   (pending) => {
     for (const authorization of pending.values()) {
       authorization.reject(new ProviderAuthFailure("timed_out"));
@@ -59,10 +59,10 @@ function resolveBrowserAuthOrigin(
     return published;
   }
   if (
-    browser.oIdTunnel &&
+    browser.aurotroneIdTunnel &&
     !cookieBound &&
     browser.origin &&
-    isOIdAuroOrigin(browser.origin)
+    isAurotroneIdAuroOrigin(browser.origin)
   ) {
     return { origin: new URL(browser.origin).origin, signal };
   }

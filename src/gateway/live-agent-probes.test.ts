@@ -9,8 +9,8 @@ import {
   assertLiveImageProbeReply,
   buildLiveCronProbeMessage,
   createLiveCronProbeSpec,
-  resolveOCliProcessArgs,
-  runOCliJson,
+  resolveAurotroneCliProcessArgs,
+  runAurotroneCliJson,
   shouldRunLiveImageProbe,
 } from "./live-agent-probes.js";
 
@@ -20,10 +20,10 @@ afterEach(() => {
 });
 
 it("runs CLI probes through standalone identity without a loose entry", async () => {
-  vi.stubGlobal("__oStandaloneRootUrl", "file:///standalone/runtime/");
+  vi.stubGlobal("__aurotroneStandaloneRootUrl", "file:///standalone/runtime/");
   runExecMock.mockResolvedValueOnce({ stdout: '{"ok":true}', stderr: "" });
 
-  await expect(runOCliJson(["cron", "list"], {})).resolves.toEqual({ ok: true });
+  await expect(runAurotroneCliJson(["cron", "list"], {})).resolves.toEqual({ ok: true });
   expect(runExecMock).toHaveBeenCalledExactlyOnceWith(
     process.execPath,
     ["cron", "list", "--timeout", "30000"],
@@ -33,9 +33,9 @@ it("runs CLI probes through standalone identity without a loose entry", async ()
 
 it.each([
   [false, "scripts/run-node.mjs"],
-  [true, "o.mjs"],
+  [true, "aurotrone.mjs"],
 ] as const)("selects CLI entry for built=%s", (built, entry) => {
-  expect(resolveOCliProcessArgs(["cron", "list"], built)).toEqual([
+  expect(resolveAurotroneCliProcessArgs(["cron", "list"], built)).toEqual([
     path.resolve(entry),
     "cron",
     "list",
@@ -70,7 +70,7 @@ it("preserves target and model in live cron probe calls", () => {
       exactReply: spec.name,
     });
   const claudeRetryPrompt = retryPrompt("claude-cli");
-  expect(claudeRetryPrompt).toContain("mcp__o__automations");
+  expect(claudeRetryPrompt).toContain("mcp__aurotrone__automations");
   expect(claudeRetryPrompt).toContain("CronCreate");
   const args: { job?: unknown } = JSON.parse(spec.argsJson);
   expect(args.job).toEqual(

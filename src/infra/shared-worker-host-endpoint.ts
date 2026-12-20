@@ -16,7 +16,7 @@ export type HostedWorkerEndpoint = {
 export type HostedWorkerStart = (endpoint: HostedWorkerEndpoint) => void;
 
 const endpointScope = resolveGlobalSingleton(
-  Symbol.for("o.sharedWorkerHostEndpoint"),
+  Symbol.for("aurotrone.sharedWorkerHostEndpoint"),
   () => new AsyncLocalStorage<HostedWorkerEndpoint>(),
 );
 

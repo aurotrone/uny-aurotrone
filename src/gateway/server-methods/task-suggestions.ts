@@ -13,7 +13,7 @@ import {
   validateTaskSuggestionsListParams,
 } from "../../../packages/gateway-protocol/src/index.js";
 import { resolveSessionWorkStartError } from "../../config/sessions.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { resolveProjectCheckout } from "../../projects/project-checkout.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
@@ -79,7 +79,7 @@ type SuggestedTaskContext = {
 const activeAcceptances = new Map<string, Promise<TaskSuggestionAcceptanceResult>>();
 
 async function authorizeSuggestedTaskSource(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   client: GatewayClient | null;
   taskId: string;
 }): Promise<{ ok: true; agentId: string } | { ok: false; error: ErrorShape }> {

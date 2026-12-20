@@ -17,7 +17,7 @@ const workerGuard = vi.hoisted(() => {
 
 vi.mock("../infra/runtime-process-entrypoints.js", () => {
   const unusedWorker = {
-    currentModuleUrl: "file:///o-worker-free-test/entry.js",
+    currentModuleUrl: "file:///aurotrone-worker-free-test/entry.js",
     sourceWorkerName: "unused-worker",
     distWorkerPath: "unused-worker.js",
   };

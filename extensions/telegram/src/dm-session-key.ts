@@ -1,9 +1,9 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   buildAgentSessionKey,
   normalizeAccountId,
   type ResolvedAgentRoute,
-} from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/routing";
 
 export function resolveTelegramDirectPeerId(params: {
   chatId: number | string;
@@ -16,7 +16,7 @@ export function resolveTelegramDirectPeerId(params: {
 export function resolveTelegramNamedAccountBaseSessionKey(
   defaultAccountId: string,
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     route: Pick<ResolvedAgentRoute, "agentId" | "accountId" | "matchedBy" | "sessionKey">;
     chatId: number | string;
     isGroup: boolean;
@@ -46,7 +46,7 @@ export function resolveTelegramNamedAccountBaseSessionKey(
 export function resolveTelegramSecurityDmRoute(
   defaultAccountId: string,
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId: string;
     route: ResolvedAgentRoute;
     principalId?: string;

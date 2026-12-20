@@ -10,8 +10,8 @@ import { isPostgresSqlConnection } from "../infra/sql-connection.js";
 import { refreshSqlitePlannerStatistics } from "../infra/sqlite-planner-statistics.js";
 import type { SqliteWalPeriodicRequest } from "../infra/sqlite-wal-write-admission.js";
 import { deferSqliteWorkerCommitReceipt } from "../infra/sqlite-worker-operation-admission.js";
-import type { OAgentDatabase } from "./o-agent-db-contract.js";
-import { runOAgentWriteTransaction } from "./o-agent-db.js";
+import type { AurotroneAgentDatabase } from "./aurotrone-agent-db-contract.js";
+import { runAurotroneAgentWriteTransaction } from "./aurotrone-agent-db.js";
 
 type PreparationInput = Omit<
   Extract<SessionMaintenanceMetadataCommand, { kind: "maintenance-plan" }>,
@@ -26,7 +26,7 @@ type MetadataInput =
 
 export function createAgentDatabaseMaintenanceOwner(context: {
   databaseOptions: ReclamationDatabaseOptions;
-  openWriter(): OAgentDatabase;
+  openWriter(): AurotroneAgentDatabase;
   admit: (stage: "transaction" | "commit", publication?: unknown) => void;
 }) {
   let preparation:
@@ -146,7 +146,7 @@ export function createAgentDatabaseMaintenanceOwner(context: {
     maintainPeriodic(input: SqliteWalPeriodicRequest) {
       return (
         context.openWriter().walMaintenance.maintainPeriodic?.(input, context.admit, () =>
-          runOAgentWriteTransaction(
+          runAurotroneAgentWriteTransaction(
             ({ db }) => {
               context.admit("transaction");
               if (!isPostgresSqlConnection(db)) {

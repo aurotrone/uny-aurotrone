@@ -22,9 +22,9 @@ import {
   createTestGatewayScheduler,
 } from "../../../src/test-utils/gateway-scheduler-clock.ts";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../src/test-utils/o-test-state.ts";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../src/test-utils/aurotrone-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
@@ -62,7 +62,7 @@ function expectedDelivery({ number, repo, branch, additions }: Repository): Deli
 }
 
 async function createRepository(
-  state: OTestState,
+  state: AurotroneTestState,
   repo: string,
   number: number,
 ): Promise<Repository> {
@@ -150,7 +150,7 @@ async function refreshFromBrowser(page: Page) {
 
 suite.define(() => {
   it("keeps session PR and CI results with the current workspace and reader", async (test) => {
-    let state: OTestState | undefined;
+    let state: AurotroneTestState | undefined;
     let gateway: GatewayServer | undefined;
     let proxy: ViteDevServer | undefined;
     let retiringReader: GatewayClient | undefined;
@@ -171,7 +171,7 @@ suite.define(() => {
       async run(signal) {
         const waitFor = <T>(deferred: { promise: Promise<T> }) =>
           racePromiseWithAbortSignal(deferred.promise, signal);
-        state = await createOTestState({
+        state = await createAurotroneTestState({
           label: "session-pr-reader-lifetime",
           layout: "home",
           env: {
@@ -340,7 +340,7 @@ suite.define(() => {
         retiringReader = new GatewayClient({
           url: new URL("retiring", browserGatewayUrl).href,
           origin,
-          clientName: "o-control-ui",
+          clientName: "aurotrone-control-ui",
           mode: "webchat",
           role: "operator",
           scopes: ["operator.read"],
@@ -434,11 +434,11 @@ suite.define(() => {
             url.hash = new URLSearchParams({ gatewayUrl: browserGatewayUrl.href }).toString();
             await page.goto(url.href);
             await page
-              .locator("o-gateway-url-confirmation")
+              .locator("aurotrone-gateway-url-confirmation")
               .getByRole("button", { name: `Switch to ${browserGatewayUrl.host}`, exact: true })
               .click();
             expect(await waitFor(initialDelivery)).toEqual(expectedDelivery(original));
-            const pane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+            const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
             await openDetailsPullRequests(pane);
             const chip = pane.locator(".chat-pr").first();
             const prLink = (repository: Repository) =>

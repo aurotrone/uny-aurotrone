@@ -85,7 +85,7 @@ export function StartControl(props: {
     !busy() &&
     props.options.submitDisabledReason == null;
   return (
-    <o-tooltip
+    <aurotrone-tooltip
       prop:content={
         props.options.hideStartTooltip || showShortcuts()
           ? ""
@@ -145,6 +145,6 @@ export function StartControl(props: {
           <Icon name="loader" />
         </Show>
       </button>
-    </o-tooltip>
+    </aurotrone-tooltip>
   );
 }

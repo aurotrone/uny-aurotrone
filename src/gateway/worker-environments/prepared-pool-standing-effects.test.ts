@@ -456,7 +456,7 @@ it("keeps stable v1 project rows, active ownership, settings, and finite deadlin
           enabledPluginIds: [],
           workerBundleHash: "c".repeat(64),
           workerArchiveSha256: "f".repeat(64),
-          oVersion: "2026.8.1",
+          aurotroneVersion: "2026.8.1",
           protocolFeatures: [],
         },
       },

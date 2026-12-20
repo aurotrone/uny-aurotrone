@@ -2,16 +2,16 @@ import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { corruptSqliteIndexKey } from "../infra/sqlite-index-corruption.test-support.js";
 import { normalizeSqlWhitespace } from "../infra/sqlite-schema-sql.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   AGENT_WRITE_LAYOUT_SCHEMA_VERSION as TARGET_VERSION,
   AUROTRONE_AGENT_SCHEMA_VERSION as CURRENT_VERSION,
-} from "./o-agent-db-contract.js";
-import { withAgentDatabaseMaintenanceLease as withLease } from "./o-agent-db-maintenance-lease.js";
-import { getOAgentMigrationSchema } from "./o-agent-db-schema-helpers.js";
-import { ensureOAgentDatabaseSchema as ensureSchema } from "./o-agent-db-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_V27_SQL } from "./o-agent-schema-v25.test-support.js";
-import { assertOMigrationWitnessPreserved as assertWitnessPreserved } from "./o-migration-witness.js";
+} from "./aurotrone-agent-db-contract.js";
+import { withAgentDatabaseMaintenanceLease as withLease } from "./aurotrone-agent-db-maintenance-lease.js";
+import { getAurotroneAgentMigrationSchema } from "./aurotrone-agent-db-schema-helpers.js";
+import { ensureAurotroneAgentDatabaseSchema as ensureSchema } from "./aurotrone-agent-db-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_V27_SQL } from "./aurotrone-agent-schema-v25.test-support.js";
+import { assertAurotroneMigrationWitnessPreserved as assertWitnessPreserved } from "./aurotrone-migration-witness.js";
 import {
   agentWitness,
   migrationFixture,
@@ -92,7 +92,7 @@ function expectWitnessRejects(
 }
 
 it("retains the exact schema-27 admission contract", () => {
-  expect(normalizeSqlWhitespace(getOAgentMigrationSchema(27))).toBe(
+  expect(normalizeSqlWhitespace(getAurotroneAgentMigrationSchema(27))).toBe(
     normalizeSqlWhitespace(schemaV27),
   );
 });
@@ -100,7 +100,7 @@ it("retains the exact schema-27 admission contract", () => {
 it.each([undefined, "full"] as const)(
   "applies %s integrity policy to indexes outside the migration scope",
   async (integrityCheck) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const pathname = state.path("write-layout-integrity.sqlite");
       const source = new DatabaseSync(pathname);
       seed(source);

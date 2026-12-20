@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vite
 import * as configRuntime from "../config/config.js";
 import { loadSessionEntry, upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createRequestGatewayMethodRegistry } from "../gateway/server-methods.js";
 import { flushPendingSessionsChangedEvents } from "../gateway/server-methods/session-change-event.js";
 import {
@@ -28,9 +28,9 @@ import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { registerAgentHarness } from "./harness/registry.js";
 import type { AgentHarness } from "./harness/types.js";
 import { configFor, modelDefinition } from "./model-auth.fixtures.test-support.js";
@@ -72,11 +72,11 @@ const nativeHarness: AgentHarness = {
 };
 const originalRegistry = getActivePluginRegistry();
 const onPatch = vi.fn();
-let state: OTestState;
-let cfg: OConfig;
+let state: AurotroneTestState;
+let cfg: AurotroneConfig;
 let nextSession = 0;
 
-function modelConfig(policy = false): OConfig {
+function modelConfig(policy = false): AurotroneConfig {
   const primary = policy ? "blocked" : "default";
   const fallback = policy ? "allowed" : "chosen";
   const entries = policy ? [primary, fallback].map(modelEntry) : catalog;
@@ -105,7 +105,7 @@ function modelConfig(policy = false): OConfig {
 }
 
 beforeAll(async () => {
-  state = await createOTestState({ scenario: "minimal" });
+  state = await createAurotroneTestState({ scenario: "minimal" });
 });
 beforeEach(() => {
   cfg = modelConfig();

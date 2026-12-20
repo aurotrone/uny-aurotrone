@@ -26,7 +26,7 @@ import {
 import { getPluginInstance } from "./plugin-instance-scope.js";
 import { getCachedPluginModuleLoader } from "./plugin-module-loader-cache.js";
 import {
-  installOPluginSdkNativeResolver,
+  installAurotronePluginSdkNativeResolver,
   resolvePluginNativeAliasForParent,
 } from "./plugin-sdk-native-resolver.js";
 import { writeArtifact as writeFile } from "./public-surface.test-support.js";
@@ -44,7 +44,7 @@ function writeJson(root: string, name: string, value: unknown) {
 }
 
 function installResolver(f: ReturnType<typeof fixture>, pluginModulePath = f.entry) {
-  installOPluginSdkNativeResolver({
+  installAurotronePluginSdkNativeResolver({
     pluginModulePath,
     devSourceRoot: f.root,
     pluginSdkResolution: "dist",
@@ -52,13 +52,13 @@ function installResolver(f: ReturnType<typeof fixture>, pluginModulePath = f.ent
 }
 
 function fixture() {
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-lazy-alias-")));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-lazy-alias-")));
   roots.push(root);
   fs.mkdirSync(path.join(root, "extensions"));
   writeJson(root, "package.json", {
     name: "aurotrone",
     type: "module",
-    bin: { aurotrone: "./o.mjs" },
+    bin: { aurotrone: "./aurotrone.mjs" },
     exports: {
       "./plugin-sdk/used": "./dist/plugin-sdk/used.js",
       "./plugin-sdk/unused": "./dist/plugin-sdk/unused.js",
@@ -120,7 +120,7 @@ afterEach(() => {
 describe("native plugin alias preparation", () => {
   it("returns native SDK filenames without changing Jiti alias targets", () => {
     const f = fixture();
-    const specifier = "o/plugin-sdk/used";
+    const specifier = "aurotrone/plugin-sdk/used";
     const aliases = preparePluginLoaderAliases({
       modulePath: f.entry,
       moduleUrl: import.meta.url,
@@ -171,7 +171,7 @@ describe("native plugin alias preparation", () => {
       const f = fixture();
       const source = f.write(
         "external/index.ts",
-        'export { value } from "o/plugin-sdk/used";',
+        'export { value } from "aurotrone/plugin-sdk/used";',
       );
       vi.stubEnv("NODE_ENV", environment);
       const owner = externalOwner(source);
@@ -191,13 +191,13 @@ describe("native plugin alias preparation", () => {
       f.write("dist/plugin-sdk/used.js", 'export { value } from "./leaf.js";');
       const bundledEntry = f.write(
         sdkImport === "host" ? "dist/catalog.cjs" : "dist/extensions/bundled/index.cjs",
-        `module.exports = { start: () => import("${sdkImport === "alias" ? "o/plugin-sdk/used" : sdkImport === "host" ? "./plugin-sdk/used.js" : "../../plugin-sdk/used.js"}") };`,
+        `module.exports = { start: () => import("${sdkImport === "alias" ? "aurotrone/plugin-sdk/used" : sdkImport === "host" ? "./plugin-sdk/used.js" : "../../plugin-sdk/used.js"}") };`,
       );
       const pluginDir = path.join(f.root, "external");
       writeJson(pluginDir, "package.json", { name: "external-fixture" });
       writeFile(
         path.join(pluginDir, "lazy.cjs"),
-        'module.exports = require("o/plugin-sdk/used");',
+        'module.exports = require("aurotrone/plugin-sdk/used");',
       );
       const entry = writeFile(
         path.join(pluginDir, "index.cjs"),
@@ -295,7 +295,7 @@ describe("native plugin alias preparation", () => {
       if (kind === "query" || kind === "host-query") {
         url.search = "?generation=1";
       }
-      expect(resolvePluginNativeAliasForParent("o/plugin-sdk/used", parent)).toBe(
+      expect(resolvePluginNativeAliasForParent("aurotrone/plugin-sdk/used", parent)).toBe(
         parent === f.entry ? f.used : undefined,
       );
       await expect(metadata.loadEsm(url.href)).resolves.toMatchObject({ url: url.href });
@@ -309,7 +309,7 @@ describe("native plugin alias preparation", () => {
     vi.stubEnv("AUROTRONE_ENABLE_PRIVATE_QA_CLI", "1");
     expect(() => metadata.load("@aurotrone/plugin-sdk/qa-runtime")).toThrow();
     await expect(metadata.loadEsm("@aurotrone/plugin-sdk/qa-runtime")).rejects.toThrow();
-    installOPluginSdkNativeResolver({ pluginModulePath: f.entry, devSourceRoot: f.root });
+    installAurotronePluginSdkNativeResolver({ pluginModulePath: f.entry, devSourceRoot: f.root });
     expect(metadata.load("@aurotrone/plugin-sdk/qa-runtime")).toMatchObject({ privateValue: true });
     await expect(metadata.loadEsm("@aurotrone/plugin-sdk/qa-runtime")).resolves.toMatchObject({
       privateValue: true,
@@ -321,11 +321,11 @@ describe("native plugin alias preparation", () => {
     f.privateSdk("demoted-helper");
     const external = f.write("external/index.cjs", "module.exports = {};");
     f.json("external/package.json", { name: "external-fixture" });
-    installOPluginSdkNativeResolver({ pluginModulePath: f.entry, devSourceRoot: f.root });
+    installAurotronePluginSdkNativeResolver({ pluginModulePath: f.entry, devSourceRoot: f.root });
     expect(createRequire(f.entry)("@aurotrone/plugin-sdk/demoted-helper")).toMatchObject({
       privateValue: true,
     });
-    installOPluginSdkNativeResolver({ pluginModulePath: external, devSourceRoot: f.root });
+    installAurotronePluginSdkNativeResolver({ pluginModulePath: external, devSourceRoot: f.root });
     expect(() => createRequire(external).resolve("@aurotrone/plugin-sdk/demoted-helper")).toThrow();
   });
 
@@ -337,7 +337,7 @@ describe("native plugin alias preparation", () => {
     const manifest = writeJson(packageRoot, "package.json", { name: "external-fixture" });
     const entry = writeFile(path.join(packageRoot, "index.cjs"), "module.exports = {};");
     f.write("dist/plugin-sdk/ssrf-runtime-internal.js", "export const privateValue = true;");
-    installOPluginSdkNativeResolver({ pluginModulePath: entry, devSourceRoot: f.root });
+    installAurotronePluginSdkNativeResolver({ pluginModulePath: entry, devSourceRoot: f.root });
     fs.writeFileSync(manifest, JSON.stringify({ name: packageName }));
     const resolve = () =>
       createRequire(entry).resolve("@aurotrone/plugin-sdk/ssrf-runtime-internal");
@@ -389,7 +389,7 @@ describe("native plugin alias preparation", () => {
         `module.exports = { id: "demo", register(api) {
       api.registerCli(({ program }) => program.command("late").action(async () => {
         const results = await Promise.allSettled([
-          Promise.resolve().then(() => require("o/plugin-sdk/used")),
+          Promise.resolve().then(() => require("aurotrone/plugin-sdk/used")),
           import("@aurotrone/plugin-sdk/unused.js"),
         ]);
         require("node:fs").writeFileSync(${JSON.stringify(observed)}, JSON.stringify(results.map(result =>
@@ -402,7 +402,7 @@ describe("native plugin alias preparation", () => {
         name: "demo",
         aurotrone: { extensions: ["./index.cjs"] },
       });
-      writeJson(pluginDir, "o.plugin.json", {
+      writeJson(pluginDir, "aurotrone.plugin.json", {
         id: "demo",
         configSchema: { type: "object", properties: {} },
         cliCommands: nested

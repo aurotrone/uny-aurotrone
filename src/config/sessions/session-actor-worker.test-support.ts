@@ -15,15 +15,15 @@ import {
   withSqliteWorkerOperationAdmission,
 } from "../../infra/sqlite-worker-operation-admission.js";
 import { createSqliteWorkerTransferCollector } from "../../infra/sqlite-worker-transfer.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import type { AgentWorkerOperationContext } from "../../state/o-agent-operation-context.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   readExactSessionEntryRow,
   writeSessionEntry,
@@ -62,10 +62,10 @@ export function participantRecord(
 }
 
 export function sessionActorFileTarget(
-  database: ReturnType<typeof openOAgentDatabase>,
+  database: ReturnType<typeof openAurotroneAgentDatabase>,
   sessionKey: string,
 ): SessionActorTarget & { database: Extract<SessionActorTarget["database"], { kind: "file" }> } {
-  const identity = readOAgentDatabaseIdentity(database);
+  const identity = readAurotroneAgentDatabaseIdentity(database);
   return {
     sessionKey,
     database: {
@@ -90,7 +90,7 @@ export function seedSessionActorOutcomeTransferEntry(
   );
 }
 
-export function createSessionActorWorkerFixture<Database extends OAgentDatabase>(
+export function createSessionActorWorkerFixture<Database extends AurotroneAgentDatabase>(
   seed: {
     database: Database;
     scope: ReturnType<typeof createSessionCompoundWorkerFixture>["scope"];
@@ -248,7 +248,7 @@ export function createSessionActorWorkerFixture<Database extends OAgentDatabase>
       actor = createSessionActorWorker(context, () => target.database);
     },
     async reopenDatabase() {
-      await closeOAgentDatabaseByPathAsync(database.path);
+      await closeAurotroneAgentDatabaseByPathAsync(database.path);
       database = reopen(context.options);
     },
     closeActor: () => actor.close(),
@@ -264,7 +264,7 @@ export function createSessionActorWorkerFixture<Database extends OAgentDatabase>
 
 function createFixture() {
   return createSessionActorWorkerFixture(createSessionCompoundWorkerFixture(), (options) => {
-    const reopened = openOAgentDatabase(options);
+    const reopened = openAurotroneAgentDatabase(options);
     return Object.assign(reopened, { db: requireNativeSqliteDatabase(reopened.db) });
   });
 }
@@ -272,7 +272,7 @@ function createFixture() {
 export type Fixture = ReturnType<typeof createFixture>;
 
 export async function withActor(run: (fixture: Fixture) => void | Promise<void>) {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const fixture = createFixture();
     try {
       await run(fixture);

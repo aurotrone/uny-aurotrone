@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: o-config
+  name: aurotrone-config
   labels:
     app: aurotrone
 data:

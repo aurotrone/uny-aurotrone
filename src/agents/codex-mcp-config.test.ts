@@ -63,7 +63,7 @@ afterEach(async () => {
 
 describe("loadCodexBundleMcpThreadConfigCore", () => {
   it("prepares Agent Plugins data dirs before projecting Codex thread config", async () => {
-    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-codex-agent-mcp-"));
+    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-agent-mcp-"));
     tempDirs.push(tempDir);
     const dataDir = path.join(tempDir, "plugin-data");
     const collisionPath = path.join(tempDir, "plugin-data-collision");
@@ -304,7 +304,7 @@ describe("loadCodexBundleMcpThreadConfigCore", () => {
         oauthProjection: { allowLiteralOAuthProjection: true },
       });
       expect(shadowed.configPatch).toBeUndefined();
-    }, "o-codex-bundle-oauth-");
+    }, "aurotrone-codex-bundle-oauth-");
   });
 
   it("applies the declared agent restriction before cold App OAuth projection", async () => {
@@ -338,7 +338,7 @@ describe("loadCodexBundleMcpThreadConfigCore", () => {
         http_headers: { Authorization: "Bearer restricted-token" },
       });
       expect(owner.configPatch?.mcp_servers.local).toEqual({ command: "mcp" });
-    }, "o-codex-bundle-agent-oauth-");
+    }, "aurotrone-codex-bundle-agent-oauth-");
   });
 
   it("keeps a plugin OAuth server literally named __proto__", async () => {
@@ -360,7 +360,7 @@ describe("loadCodexBundleMcpThreadConfigCore", () => {
       expect(
         Object.getOwnPropertyDescriptor(loaded.configPatch?.mcp_servers, "__proto__")?.value,
       ).toEqual({ url, http_headers: { Authorization: "Bearer proto-token" } });
-    }, "o-codex-bundle-oauth-proto-");
+    }, "aurotrone-codex-bundle-oauth-proto-");
   });
 
   it("excludes requester-scoped servers from projection and fingerprint", async () => {

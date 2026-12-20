@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { openRootFile } from "o/plugin-sdk/file-access-runtime";
+import { openRootFile } from "aurotrone/plugin-sdk/file-access-runtime";
 import { fileIdentity, matchesFileIdentity, readPathBinding } from "../shared/path-binding.js";
 import {
   createReadErrorClassifier,

@@ -41,7 +41,7 @@ function comparison(activeSteer: unknown, withIdentity = true): ChatSendRetryCom
       role: "user",
       timestamp: 1,
       content: "hook-transformed text",
-      __o: {
+      __aurotrone: {
         ...(withIdentity ? { chatRequestIdentity: "same-hmac" } : {}),
         ...(activeSteer === undefined ? {} : { activeSteer }),
       },

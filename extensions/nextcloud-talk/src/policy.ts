@@ -1,15 +1,15 @@
-import { resolveAllowlistMatchByCandidates } from "o/plugin-sdk/allow-from";
-import type { StableChannelIngressIdentityParams } from "o/plugin-sdk/channel-ingress-runtime";
+import { resolveAllowlistMatchByCandidates } from "aurotrone/plugin-sdk/allow-from";
+import type { StableChannelIngressIdentityParams } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 import {
   resolveScopeRequireMention,
   resolveScopeToolsPolicy,
   type ScopeTree,
-} from "o/plugin-sdk/channel-policy";
+} from "aurotrone/plugin-sdk/channel-policy";
 import {
   buildChannelKeyCandidates,
   normalizeChannelSlug,
   resolveChannelEntryMatchWithFallback,
-} from "o/plugin-sdk/channel-targets";
+} from "aurotrone/plugin-sdk/channel-targets";
 import type { AllowlistMatch, ChannelGroupContext, GroupToolPolicyConfig } from "../runtime-api.js";
 import { resolveNextcloudTalkAccount } from "./accounts.js";
 import type { CoreConfig, NextcloudTalkRoomConfig } from "./types.js";

@@ -45,7 +45,7 @@ const workerMethods = new Set<string>([
   WORKER_MODEL_OBSERVATION_METHOD,
   WORKER_TURN_STEER_RECEIPT_METHOD,
 ]);
-const rpcDiagnostics = channel("o.gateway.rpc");
+const rpcDiagnostics = channel("aurotrone.gateway.rpc");
 let activeHandlers = 0;
 let exclusiveHandler: GatewayRpcDiagnostics | undefined;
 const sharedResponseFields = new WeakMap<
@@ -394,23 +394,23 @@ function rpcClientKind(
   id: NonNullable<ModelsListAttribution>["clientKind"] | undefined,
 ): NonNullable<Extract<RpcEvent, { phase: "received" }>["clientKind"]> {
   switch (id) {
-    case "o-control-ui":
+    case "aurotrone-control-ui":
     case "webchat-ui":
     case "webchat":
-    case "o-browser-copilot":
+    case "aurotrone-browser-copilot":
       return "control-ui";
-    case "o-macos":
+    case "aurotrone-macos":
       return "macos";
-    case "o-ios":
-    case "o-watchos":
+    case "aurotrone-ios":
+    case "aurotrone-watchos":
       return "ios";
-    case "o-android":
+    case "aurotrone-android":
       return "android";
     case "cli":
-    case "o-tui":
+    case "aurotrone-tui":
       return "cli";
     case "node-host":
-    case "o-worker":
+    case "aurotrone-worker":
       return "node";
     default:
       return "other";

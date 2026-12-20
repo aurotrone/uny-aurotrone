@@ -6,14 +6,14 @@ export const SUBAGENT_EXEC_ENV_VAR = "AUROTRONE_SUBAGENT_EXEC";
 
 const CLI_ENV_VALUE = "1";
 
-export function markOExecEnv<T extends Record<string, string | undefined>>(env: T): T {
+export function markAurotroneExecEnv<T extends Record<string, string | undefined>>(env: T): T {
   return {
     ...env,
     [AUROTRONE_CLI_ENV_VAR]: CLI_ENV_VALUE,
   };
 }
 
-export function ensureOExecMarkerOnProcess(
+export function ensureAurotroneExecMarkerOnProcess(
   env: NodeJS.ProcessEnv = process.env,
 ): NodeJS.ProcessEnv {
   env[AUROTRONE_CLI_ENV_VAR] = CLI_ENV_VALUE;

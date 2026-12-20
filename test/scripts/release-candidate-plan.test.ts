@@ -9,7 +9,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const workflow = parse(
-  readFileSync(".github/workflows/o-live-and-e2e-checks-reusable.yml", "utf8"),
+  readFileSync(".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml", "utf8"),
 ) as { jobs: Record<string, { steps: { name?: string; run?: string }[] }> };
 const step = workflow.jobs.prepare_docker_e2e_image?.steps.find(
   (entry) => entry.name === "Plan Docker E2E images",
@@ -26,7 +26,7 @@ function runPlanningStep(
   mode: "prepare" | "release" | "targeted" | "build-only",
   upgradeSurvivorScenarios = mode === "targeted" ? "" : "reported-issues",
 ) {
-  const root = tempDirs.make("o-candidate-plan-");
+  const root = tempDirs.make("aurotrone-candidate-plan-");
   const output = join(root, "github-output");
   symlinkSync(resolve("."), join(root, ".release-harness"), "dir");
   execFileSync("bash", ["--noprofile", "--norc", "-c", planningScript], {

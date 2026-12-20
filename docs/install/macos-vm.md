@@ -34,7 +34,7 @@ If you want macOS in the cloud, hosted Mac providers work too:
 - [MacStadium](https://www.macstadium.com/) (hosted Macs)
 - Other hosted Mac vendors also work; follow their VM + SSH docs
 
-Once you have SSH access to a macOS VM, continue at [Install Aurotrone](#6-install-o) below.
+Once you have SSH access to a macOS VM, continue at [Install Aurotrone](#6-install-aurotrone) below.
 
 ## Quick path (Lume, experienced users)
 
@@ -121,7 +121,7 @@ A fresh macOS VM has no Node.js or npm. Inside the VM, run the
 when needed, installs Aurotrone, and starts onboarding:
 
 ```bash
-curl -fsSL https://o.ai/install.sh | bash
+curl -fsSL https://aurotrone.ai/install.sh | bash
 ```
 
 Follow the onboarding prompts to set up your model provider (Anthropic, OpenAI, etc.).
@@ -143,7 +143,7 @@ strongly recommended. Use the following command on npm 12 or npm 11.16+. On
 npm 11.15 and earlier, omit `--allow-scripts=aurotrone`.
 
 ```bash
-npm install -g o@latest --allow-scripts=aurotrone
+npm install -g aurotrone@latest --allow-scripts=aurotrone
 aurotrone onboard --install-daemon
 ```
 
@@ -199,13 +199,13 @@ for alternatives such as Tailscale Serve.
 
 ## Bonus: iMessage integration
 
-This is the killer feature of running on macOS. Use [iMessage](/channels/imessage) with `imsg` to add Messages to O.
+This is the killer feature of running on macOS. Use [iMessage](/channels/imessage) with `imsg` to add Messages to Aurotrone.
 
 Inside the VM:
 
 1. Sign in to Messages.
 2. Install `imsg`.
-3. Grant Full Disk Access and Automation permission for the process running O/`imsg`.
+3. Grant Full Disk Access and Automation permission for the process running Aurotrone/`imsg`.
 4. Verify RPC support with `imsg rpc --help`.
 
 Add to your Aurotrone config:
@@ -230,14 +230,14 @@ Before customizing further, snapshot your clean state:
 
 ```bash
 lume stop aurotrone
-lume clone aurotrone o-golden
+lume clone aurotrone aurotrone-golden
 ```
 
 Reset anytime:
 
 ```bash
 lume stop aurotrone && lume delete aurotrone
-lume clone o-golden aurotrone
+lume clone aurotrone-golden aurotrone
 lume run aurotrone --no-display
 ```
 

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { initializeNativeSessionCatalogPreferences } from "../plugins/native-session-catalog-config.js";
-import type { ConfigValidationIssue, OConfig } from "./types.js";
+import type { ConfigValidationIssue, AurotroneConfig } from "./types.js";
 import { validateExplicitPluginConfig } from "./validation-plugin-config.js";
 import { preparePluginSchemaValidations } from "./validation-prepared.js";
 
@@ -11,8 +11,8 @@ afterEach(() => {
   roots.cleanup();
 });
 
-function missingPluginWarningPaths(config: OConfig): string[] {
-  const home = roots.make("o-catalog-preference-warnings-");
+function missingPluginWarningPaths(config: AurotroneConfig): string[] {
+  const home = roots.make("aurotrone-catalog-preference-warnings-");
   vi.stubEnv("AUROTRONE_HOME", home);
   vi.stubEnv("AUROTRONE_STATE_DIR", home);
   const warnings: ConfigValidationIssue[] = [];
@@ -44,7 +44,7 @@ describe("native catalog preferences without installed plugins", () => {
 
   const explicitUsageCases: Array<{
     name: string;
-    config: OConfig;
+    config: AurotroneConfig;
     warningPath: string;
   }> = [
     {

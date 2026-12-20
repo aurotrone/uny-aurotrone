@@ -15,7 +15,7 @@ describe("disk-space helpers", () => {
   });
 
   it("reads disk space from the nearest existing ancestor", () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-disk-space-"));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-disk-space-"));
     try {
       const statfs = vi.spyOn(fs, "statfsSync").mockReturnValue(
         statfsFixture({
@@ -40,7 +40,7 @@ describe("disk-space helpers", () => {
   });
 
   it("refuses package staging sized from the target's unpacked size", () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-disk-space-"));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-disk-space-"));
     try {
       const statfs = vi.spyOn(fs, "statfsSync");
       const unpacked = 100 * 1024 * 1024;

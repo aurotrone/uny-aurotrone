@@ -75,7 +75,7 @@ Claude CLI recovers an expired native checkpoint from saved chat history.
 Eligible Codex side questions can use the same Aurotrone Gateway shell tools as
 the main thread. Canceling a side question or reaching its timeout stops native
 background terminals owned by the side thread before releasing it. Main-thread
-terminals and O-managed background jobs keep their existing lifetime.
+terminals and Aurotrone-managed background jobs keep their existing lifetime.
 
 ## What it does not do
 

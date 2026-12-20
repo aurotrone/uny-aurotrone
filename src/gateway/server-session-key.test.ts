@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { resetAgentEventsForTest } from "../infra/agent-events.js";
 import { registerAgentRunContext } from "../infra/agent-run-registry.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
@@ -7,7 +7,7 @@ import { create as createSessionRow } from "./session-row-projection-record.js";
 import type { SessionRowProjection } from "./session-row-projection.js";
 
 const hoisted = vi.hoisted(() => ({
-  loadConfigMock: vi.fn<() => OConfig>(),
+  loadConfigMock: vi.fn<() => AurotroneConfig>(),
 }));
 vi.mock("../config/io.js", () => ({ getRuntimeConfig: () => hoisted.loadConfigMock() }));
 const { resolveSessionForRun } = await import("./server-session-key.js");

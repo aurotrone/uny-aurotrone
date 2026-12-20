@@ -1,6 +1,6 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { materializeRuntimeConfig } from "./materialize.js";
 
@@ -11,7 +11,7 @@ describe("materializeRuntimeConfig path normalization", () => {
         worktreeRoot: "~/worktrees",
         tools: { exec: { pathPrepend: ["~/bin"] } },
         plugins: { load: { paths: ["~/plugins/a"] } },
-        logging: { file: "~/.aurotrone/logs/o.log" },
+        logging: { file: "~/.aurotrone/logs/aurotrone.log" },
         hooks: {
           path: "~/.aurotrone/hooks.json5",
           transformsDir: "~/hooks-xform",
@@ -52,7 +52,7 @@ describe("materializeRuntimeConfig path normalization", () => {
 
       expect(cfg.worktreeRoot).toBe(path.join(home, "worktrees"));
       expect(cfg.plugins?.load?.paths?.[0]).toBe(path.join(home, "plugins", "a"));
-      expect(cfg.logging?.file).toBe(path.join(home, ".aurotrone", "logs", "o.log"));
+      expect(cfg.logging?.file).toBe(path.join(home, ".aurotrone", "logs", "aurotrone.log"));
       expect(cfg.hooks?.path).toBe(path.join(home, ".aurotrone", "hooks.json5"));
       expect(cfg.hooks?.transformsDir).toBe(path.join(home, "hooks-xform"));
       expect(cfg.tools?.exec?.pathPrepend?.[0]).toBe(path.join(home, "bin"));

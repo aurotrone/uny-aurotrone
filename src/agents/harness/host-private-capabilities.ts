@@ -3,7 +3,7 @@ import type {
   PreparedSessionEntryWorkerRead,
   SessionEntryWorkerRead,
 } from "../../config/sessions/session-entry-read-runtime.types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { throwSqliteLifecycleErrors } from "../../infra/sqlite-lifecycle-errors.js";
 import { warnPluginSdkDeprecation } from "../../plugins/sdk-deprecation.js";
 import type {
@@ -26,7 +26,7 @@ export type ReplyQueueInputAdapter = "human-and-question-permission" | "legacy-q
 
 const replyQueueInputAdapters = new WeakMap<object, ReplyQueueInputAdapter>();
 
-const replyInputChannel = resolveGlobalSingleton(Symbol.for("o.replyInputChannel"), () =>
+const replyInputChannel = resolveGlobalSingleton(Symbol.for("aurotrone.replyInputChannel"), () =>
   Symbol("replyInputChannel"),
 );
 
@@ -40,7 +40,7 @@ export function readReplyInputChannel(input: object): string | undefined {
 }
 
 const sharedGatewayOwnerSources = resolveGlobalSingleton(
-  Symbol.for("o.sharedGatewayOwnerSources"),
+  Symbol.for("aurotrone.sharedGatewayOwnerSources"),
   () => new WeakSet<object>(),
 );
 
@@ -197,7 +197,7 @@ export function prepareQuestionGatewayDispatch(
 export type ReplyToolAuthorityContinuation = Readonly<{
   kind: "continuation";
   caller: Omit<ReplyToolAuthorityOverlay, "traceAuthorized" | "allowCollaborativeSteering">;
-  config: OConfig;
+  config: AurotroneConfig;
   executionSelection: ReplyIncomingExecutionSelection;
 }>;
 

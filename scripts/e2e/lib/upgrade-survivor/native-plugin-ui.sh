@@ -16,7 +16,7 @@ pack_native_plugin_ui_fixture() {
 
 prepare_native_plugin_ui_upgrade() {
   native_plugin_ui_upgrade_enabled || return 0
-  o_e2e_fixture_plugin_command aurotrone -- plugins install o-survivor-native-ui@1.0.0 --force
+  aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install aurotrone-survivor-native-ui@1.0.0 --force
   node scripts/e2e/lib/upgrade-survivor/native-plugin-ui.mjs configure omitted
   native_plugin_ui_opt_out capture
 }
@@ -49,7 +49,7 @@ native_plugin_ui_opt_out() (
   export npm_config_prefix="$probe/npm-prefix" NPM_CONFIG_PREFIX="$probe/npm-prefix"
   export PATH="$npm_config_prefix/bin:$PATH"
   export AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT="$ARTIFACT_ROOT"
-  BASELINE_PACKAGE_ROOT="$npm_config_prefix/lib/node_modules/o"
+  BASELINE_PACKAGE_ROOT="$npm_config_prefix/lib/node_modules/aurotrone"
   UPDATE_JSON="$ARTIFACT_ROOT/update.json"
   UPDATE_ERR="$ARTIFACT_ROOT/update.err"
   POST_UPDATE_VALIDATE_JSON="$ARTIFACT_ROOT/post-update-validate.json"
@@ -64,7 +64,7 @@ native_plugin_ui_opt_out() (
   if [ "$mode" = capture ]; then
     cp "$source_artifacts/native-ui-fixture.tgz" "$ARTIFACT_ROOT/native-ui-fixture.tgz"
     [ "$(read_installed_version)" = "$baseline_version" ] || return 1
-    o_e2e_fixture_plugin_command aurotrone -- plugins install o-survivor-native-ui@1.0.0 --force
+    aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install aurotrone-survivor-native-ui@1.0.0 --force
     node scripts/e2e/lib/upgrade-survivor/native-plugin-ui.mjs configure false
     start_gateway
     node scripts/e2e/lib/upgrade-survivor/native-plugin-ui.mjs probe baseline false "$baseline_version"

@@ -38,7 +38,7 @@ import { cronTestJob } from "./service.fixture-builders.test-support.js";
 import type { CronJob } from "./types.js";
 
 const SCHEDULED_BACKUP_COMMAND = ["aurotrone", "backup", "git", "create"];
-const SCHEDULED_BACKUP_DECLARATION_KEY = "o-backup-scheduled";
+const SCHEDULED_BACKUP_DECLARATION_KEY = "aurotrone-backup-scheduled";
 
 type CommandPayload = Extract<CronJob["payload"], { kind: "command" }>;
 function makeCommandJob(payload: Omit<CommandPayload, "kind">): CronJob {
@@ -239,7 +239,7 @@ linuxTest("requires a whole-tree owner before starting a declared backup", async
       diagnostics: { summary: result.error },
     });
     expect(result.error).toContain(
-      "https://docs.o.ai/platforms/linux#cli-and-ssh-alternative",
+      "https://docs.aurotrone.ai/platforms/linux#cli-and-ssh-alternative",
     );
     expect(readLifecycleWriteCustody()).toEqual([]);
   });
@@ -307,7 +307,7 @@ it.each([
   [
     "offsite",
     ["aurotrone", "backup", "create", "--to", "archive"],
-    "o-backup-offsite-scheduled",
+    "aurotrone-backup-offsite-scheduled",
     true,
   ],
   ["display-only", SCHEDULED_BACKUP_COMMAND, undefined, false],
@@ -599,7 +599,7 @@ it.each(["missing", "transient"])("classifies %s command start failures", async 
   try {
     const result = await runCronCommandJob({
       job: makeCommandJob({
-        argv: [mode === "missing" ? "o-command-that-does-not-exist" : process.execPath],
+        argv: [mode === "missing" ? "aurotrone-command-that-does-not-exist" : process.execPath],
         timeoutSeconds: 5,
       }),
     });

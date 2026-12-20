@@ -49,7 +49,7 @@ type LocalUserMessage = {
   role: "user";
   content: UserChatMessageContentBlock[];
   timestamp: number;
-  __o: Record<string, unknown> & {
+  __aurotrone: Record<string, unknown> & {
     idempotencyKey?: string;
   };
 };
@@ -127,7 +127,7 @@ export function buildLocalUserMessage(
     role: "user",
     content,
     timestamp: input.createdAt,
-    __o: {
+    __aurotrone: {
       ...(input.appContext ? { appContext: input.appContext } : {}),
       ...(input.workContext
         ? { workContext: { snapshot: input.workContext, text: input.text } }

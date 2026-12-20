@@ -3,32 +3,32 @@ import { StartupMaintenanceRequiredError } from "../infra/startup-maintenance-re
 export const LEGACY_SKILL_WORKSHOP_COLLECTION_REVIEWS_INDEX =
   "idx_skill_workshop_collection_reviews_workspace_time";
 
-type OStateDatabaseSchemaMigrationRequiredKind =
+type AurotroneStateDatabaseSchemaMigrationRequiredKind =
   | "audit-events-v2"
   | "legacy-cron-run-logs"
   | "legacy-workshop-review-index";
 
-export class OStateDatabaseSchemaMigrationRequiredError extends StartupMaintenanceRequiredError {
+export class AurotroneStateDatabaseSchemaMigrationRequiredError extends StartupMaintenanceRequiredError {
   constructor(
-    override readonly kind: OStateDatabaseSchemaMigrationRequiredKind,
+    override readonly kind: AurotroneStateDatabaseSchemaMigrationRequiredKind,
     readonly pathname: string,
   ) {
     super(
       kind,
       `Aurotrone state database schema migration required (${kind}) at ${pathname}; run aurotrone doctor --fix to migrate it.`,
     );
-    this.name = "OStateDatabaseSchemaMigrationRequiredError";
+    this.name = "AurotroneStateDatabaseSchemaMigrationRequiredError";
   }
 }
 
-export function normalizeOStateSchemaReadError(error: unknown, pathname: string): unknown {
+export function normalizeAurotroneStateSchemaReadError(error: unknown, pathname: string): unknown {
   if (
     error instanceof Error &&
     error.message.startsWith(
       `malformed database schema (${LEGACY_SKILL_WORKSHOP_COLLECTION_REVIEWS_INDEX})`,
     )
   ) {
-    const required = new OStateDatabaseSchemaMigrationRequiredError(
+    const required = new AurotroneStateDatabaseSchemaMigrationRequiredError(
       "legacy-workshop-review-index",
       pathname,
     );

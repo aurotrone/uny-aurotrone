@@ -8,9 +8,9 @@ import { expect, it } from "vitest";
 import { setDisplayName } from "../../../src/state/user-profile-writes.worker.ts";
 import { ensureProfileForEmail } from "../../../src/state/user-profiles.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { selectChatLayoutAction } from "../test-helpers/chat-layout-menu.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
@@ -26,7 +26,7 @@ const people = [
   { name: "Alice Example", email: "alice@example.test" },
   { name: "Bob Example", email: "bob@example.test" },
 ];
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 let provider: Awaited<ReturnType<typeof startEchoInference>>;
 const proxies: ViteDevServer[] = [];
 const urls: string[] = [];
@@ -137,7 +137,7 @@ const suite = createControlUiE2eSuite({
       );
     };
     try {
-      instance = await createOTestInstance({
+      instance = await createAurotroneTestInstance({
         name: "private-side-chat-real-gateway",
         entrypoint: ["dist/index.js"],
         env: { VITEST: undefined, AUROTRONE_TEST_MINIMAL_GATEWAY: undefined },
@@ -242,7 +242,7 @@ async function openSession(page: Page, index: number) {
   await page.goto(controlUiSessionUrl(urls[index]!, sessionKey));
   await waitForControlUiGatewayReady(page);
   await expect
-    .poll(() => page.locator("o-app-sidebar").textContent())
+    .poll(() => page.locator("aurotrone-app-sidebar").textContent())
     .toContain(people[index]!.name);
   await openChatSidePanelType(page, "Side chat");
   await expect.poll(() => chatInputs(page).count()).toBe(2);

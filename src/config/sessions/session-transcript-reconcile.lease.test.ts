@@ -4,15 +4,15 @@ import { expect, it, vi } from "vitest";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
@@ -38,7 +38,7 @@ const scope = { ...options, sessionId: "lease-failure", sessionKey: "agent:main:
 it.each(["startup", "claim-before", "claim-after", "planner-ack"] as const)(
   "reports %s failure after joining failed workers and exact lease cleanup",
   async (fault) => {
-    const stateDir = tempDirs.make("o-reconcile-lease-");
+    const stateDir = tempDirs.make("aurotrone-reconcile-lease-");
     await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
       setRuntimeConfigSnapshot({});
       const workers: Worker[] = [];
@@ -59,11 +59,11 @@ it.each(["startup", "claim-before", "claim-after", "planner-ack"] as const)(
       try {
         await seedTranscript(scope, "seed", "lease fixture");
         await waitForSessionTranscriptIndexReconcile(options);
-        const seeded = openOAgentDatabase(options);
-        await closeOAgentDatabaseByPathAsync(seeded.path);
-        const database = openOAgentDatabase(options);
+        const seeded = openAurotroneAgentDatabase(options);
+        await closeAurotroneAgentDatabaseByPathAsync(seeded.path);
+        const database = openAurotroneAgentDatabase(options);
         markRebuild(database.db);
-        const state = openOStateDatabase();
+        const state = openAurotroneStateDatabase();
         const readLeases = () =>
           rows(state.db, "SELECT lease_id FROM agent_database_leases ORDER BY lease_id");
         const baseline = readLeases();
@@ -166,7 +166,7 @@ it.each(["startup", "claim-before", "claim-after", "planner-ack"] as const)(
         }
         expect(String(failure)).not.toContain("cleanup incomplete");
         expect(readLeases()).toEqual(writerLeases);
-        await closeOAgentDatabaseByPathAsync(database.path);
+        await closeAurotroneAgentDatabaseByPathAsync(database.path);
       } finally {
         admissionSpy.mockRestore();
         await Promise.all(workers.map((worker) => worker.terminate()));
@@ -175,9 +175,9 @@ it.each(["startup", "claim-before", "claim-after", "planner-ack"] as const)(
         }
         observer.beforeCreate = undefined;
         observer.onTask = undefined;
-        await closeOAgentDatabasesAsync(stateDir);
-        await closeOStateDatabaseAsync();
-        closeOStateDatabaseForTest();
+        await closeAurotroneAgentDatabasesAsync(stateDir);
+        await closeAurotroneStateDatabaseAsync();
+        closeAurotroneStateDatabaseForTest();
         clearRuntimeConfigSnapshot();
       }
     });
@@ -186,18 +186,18 @@ it.each(["startup", "claim-before", "claim-after", "planner-ack"] as const)(
 );
 
 it("releases the planner lease when the planner itself fails before its read-only open", async () => {
-  const stateDir = tempDirs.make("o-reconcile-lease-");
+  const stateDir = tempDirs.make("aurotrone-reconcile-lease-");
   await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
     setRuntimeConfigSnapshot({});
     const modes: SessionTranscriptReconcileWorkerInput["mode"][] = [];
     try {
       await seedTranscript(scope, "seed", "lease fixture");
       await waitForSessionTranscriptIndexReconcile(options);
-      const seeded = openOAgentDatabase(options);
-      await closeOAgentDatabaseByPathAsync(seeded.path);
-      const database = openOAgentDatabase(options);
+      const seeded = openAurotroneAgentDatabase(options);
+      await closeAurotroneAgentDatabaseByPathAsync(seeded.path);
+      const database = openAurotroneAgentDatabase(options);
       markRebuild(database.db);
-      const state = openOStateDatabase();
+      const state = openAurotroneStateDatabase();
       let plannerLeaseId: string | undefined;
       let creations = 0;
       observer.beforeCreate = (filename, workerOptions) => {
@@ -209,7 +209,7 @@ it("releases the planner lease when the planner itself fails before its read-onl
              const {syncBuiltinESMExports}=require('node:module');
              const Native=sqlite.DatabaseSync;
              sqlite.DatabaseSync=class extends Native{constructor(path,opts){
-               if(opts&&opts.readOnly&&String(path).includes('o-agent'))throw new Error('planner open fixture');
+               if(opts&&opts.readOnly&&String(path).includes('aurotrone-agent'))throw new Error('planner open fixture');
                super(path,opts);
              }};
              syncBuiltinESMExports();
@@ -235,13 +235,13 @@ it("releases the planner lease when the planner itself fails before its read-onl
           String(plannerLeaseId),
         ),
       ).toEqual([]);
-      await closeOAgentDatabaseByPathAsync(database.path);
+      await closeAurotroneAgentDatabaseByPathAsync(database.path);
     } finally {
       observer.beforeCreate = undefined;
       observer.onTask = undefined;
-      await closeOAgentDatabasesAsync(stateDir);
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneAgentDatabasesAsync(stateDir);
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       clearRuntimeConfigSnapshot();
     }
   });

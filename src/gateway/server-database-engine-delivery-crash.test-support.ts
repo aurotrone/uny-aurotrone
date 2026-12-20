@@ -4,14 +4,14 @@ import { expect } from "vitest";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { OUTBOUND_DELIVERY_QUEUE_NAME } from "../infra/outbound/delivery-queue-namespaces.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
 type Anchor = { storeId: string; namespace: string };
 
 export async function readPostgresAnchor(
-  state: OTestState,
-  pathname = resolveOStateSqlitePath(state.env),
+  state: AurotroneTestState,
+  pathname = resolveAurotroneStateSqlitePath(state.env),
 ): Promise<Anchor | undefined> {
   try {
     await fs.stat(pathname);
@@ -26,10 +26,10 @@ export async function readPostgresAnchor(
     "SELECT name FROM sqlite_master WHERE name IN ('schema_meta', 'config_machine_state')",
   );
   expect(sqliteState.all()).toEqual([]);
-  if (!db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'o_engine_anchor'").get()) {
+  if (!db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'aurotrone_engine_anchor'").get()) {
     return undefined;
   }
-  const rows = db.prepare("SELECT store_id, engine, schema FROM o_engine_anchor").all();
+  const rows = db.prepare("SELECT store_id, engine, schema FROM aurotrone_engine_anchor").all();
   expect(rows).toHaveLength(1);
   const row = rows[0];
   expect(row?.engine).toBe("postgres");

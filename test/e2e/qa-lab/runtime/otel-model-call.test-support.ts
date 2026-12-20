@@ -1,6 +1,6 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import type { DiagnosticTraceContext } from "o/plugin-sdk/diagnostic-runtime";
-import { createAssistantMessageEventStream } from "o/plugin-sdk/llm";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { DiagnosticTraceContext } from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
 import { wrapStreamFnWithDiagnosticModelCallEvents } from "../../../../src/agents/embedded-agent-runner/run/attempt.model-diagnostic-events.js";
 import { makeAgentAssistantMessage } from "../../../../src/agents/test-helpers/agent-message-fixtures.js";
 

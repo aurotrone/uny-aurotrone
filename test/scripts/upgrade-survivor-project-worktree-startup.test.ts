@@ -106,10 +106,10 @@ const schemaForwarder = `import { t as ${schemaSymbol} } from "./doctor-owner-re
 export { ${schemaSymbol} };
 `;
 function doctorOwnerFixture(chunks: string[], definition = schemaDefinition) {
-  const root = tempDirs.make("o-doctor-owner-binding-");
+  const root = tempDirs.make("aurotrone-doctor-owner-binding-");
   mkdirSync(path.join(root, "dist"));
   writeJson(path.join(root, "package.json"), { name: "aurotrone", version: "0.0.0-test" });
-  writeFileSync(path.join(root, "o.mjs"), "// synthetic package identity\n");
+  writeFileSync(path.join(root, "aurotrone.mjs"), "// synthetic package identity\n");
   writeJson(path.join(root, "dist/build-info.json"), {
     version: "0.0.0-test",
     commit: "1".repeat(40),
@@ -154,12 +154,12 @@ it.each<[string, string[], RegExp?, string?, boolean?]>([
 );
 
 it("prepares the independent schema before startup and repairs workspace metadata between runs", () => {
-  const root = tempDirs.make("o-project-worktree-doctor-order-");
+  const root = tempDirs.make("aurotrone-project-worktree-doctor-order-");
   for (const dir of ["bin", "artifacts", "runtime"]) {
     mkdirSync(path.join(root, dir));
   }
   writeExecutable(
-    path.join(root, "bin/o"),
+    path.join(root, "bin/aurotrone"),
     `#!/bin/bash
 set -eu
 if [ "$*" = 'doctor --fix --non-interactive' ]; then
@@ -186,7 +186,7 @@ fi
   const result = runProcess("/bin/bash", [
     "-c",
     `set -eu
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 SCENARIO=projects-startup-migration WORKER_CELL=1 COMMAND_TIMEOUT=5s
 ARTIFACT_ROOT="$1/artifacts" RUNTIME_ROOT="$1/runtime"
 export UNIT_EVENTS="$1/events" PATH="$1/bin:$PATH"
@@ -196,13 +196,13 @@ for marker in IN_PROGRESS POST_CORE_CONVERGENCE PARENT_SUPPORTS_DOCTOR_CONFIG_WR
 done
 baseline_spec=unit-baseline candidate_version=unit-candidate
 package_root() { printf '%s\\n' "$RUNTIME_ROOT/unit-package"; }
-o_test_state_create() {
-  export HOME="$1" AUROTRONE_HOME="$1" AUROTRONE_STATE_DIR="$1/.o"
-  export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/o.json"
+aurotrone_test_state_create() {
+  export HOME="$1" AUROTRONE_HOME="$1" AUROTRONE_STATE_DIR="$1/.aurotrone"
+  export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/aurotrone.json"
   unset AUROTRONE_AGENT_DIR
   mkdir -p "$AUROTRONE_STATE_DIR"
 }
-o_test_state_create "$RUNTIME_ROOT/state-home"
+aurotrone_test_state_create "$RUNTIME_ROOT/state-home"
 workspace() { cat "$AUROTRONE_STATE_DIR/workspace-state"; }
 event() { printf '%s %s%s\\n' "$1" "$AUROTRONE_STATE_DIR" "\${2:+ $2}" >> "$UNIT_EVENTS"; }
 set_state() {
@@ -257,8 +257,8 @@ ${scenario}
     root,
   ]);
   expect(result.status, result.stdout + result.stderr).toBe(0);
-  const first = path.join(root, "runtime/state-home/.o");
-  const second = path.join(root, "runtime/worktree-startup-state/.o");
+  const first = path.join(root, "runtime/state-home/.aurotrone");
+  const second = path.join(root, "runtime/worktree-startup-state/.aurotrone");
   expect(readFileSync(path.join(root, "events"), "utf8").trim().split("\n")).toEqual([
     `seed ${first}`,
     `snapshot published-import ${first} legacy`,

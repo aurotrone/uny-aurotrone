@@ -19,54 +19,54 @@ import {
   AgentDatabaseSchemaAdmissionInvalidError,
 } from "./agent-database-admission-error.js";
 import {
-  clearPersistedOAgentCanonicalValidation,
-  hasPersistedOAgentCanonicalValidation,
-  loadOAgentCanonicalValidationReceipt,
-} from "./o-agent-canonical-validation-receipt.js";
-import { assertCanonicalSessionValidationSchema } from "./o-agent-canonical-validation-schema.js";
-import { CANONICAL_SESSION_VALIDATION_SCHEMA_VERSION } from "./o-agent-db-contract.js";
+  clearPersistedAurotroneAgentCanonicalValidation,
+  hasPersistedAurotroneAgentCanonicalValidation,
+  loadAurotroneAgentCanonicalValidationReceipt,
+} from "./aurotrone-agent-canonical-validation-receipt.js";
+import { assertCanonicalSessionValidationSchema } from "./aurotrone-agent-canonical-validation-schema.js";
+import { CANONICAL_SESSION_VALIDATION_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
 import {
-  findOAgentDatabaseIdentity,
-  readOAgentDatabaseIdentity,
-} from "./o-agent-db-identity.js";
+  findAurotroneAgentDatabaseIdentity,
+  readAurotroneAgentDatabaseIdentity,
+} from "./aurotrone-agent-db-identity.js";
 import {
   matchesAgentDatabaseReadCandidatePath,
-  type OAgentDatabaseReadCandidateResource,
-} from "./o-agent-db-resources.js";
-import { readAgentDatabaseSchemaVersion } from "./o-agent-db-schema-read.js";
+  type AurotroneAgentDatabaseReadCandidateResource,
+} from "./aurotrone-agent-db-resources.js";
+import { readAgentDatabaseSchemaVersion } from "./aurotrone-agent-db-schema-read.js";
 import {
   agentDatabaseValidationKey,
   type AgentValidationRevoker,
-  createOAgentDatabaseValidationReceipt,
+  createAurotroneAgentDatabaseValidationReceipt,
   matchesAgentDatabaseValidation as matchesValidation,
-  type OAgentDatabaseValidation,
+  type AurotroneAgentDatabaseValidation,
   revokeAgentDatabaseValidation,
-} from "./o-agent-db-validation-facts.js";
-import { createAgentValidationObservation } from "./o-agent-db-validation-observation.js";
+} from "./aurotrone-agent-db-validation-facts.js";
+import { createAgentValidationObservation } from "./aurotrone-agent-db-validation-observation.js";
 import {
   adoptAgentValidationSchema,
   matchesValidationSchema,
   publishAgentValidationSchema,
-} from "./o-agent-db-validation-schema.js";
+} from "./aurotrone-agent-db-validation-schema.js";
 
-export type { OAgentDatabaseValidation } from "./o-agent-db-validation-facts.js";
+export type { AurotroneAgentDatabaseValidation } from "./aurotrone-agent-db-validation-facts.js";
 
-export type OAgentDatabaseReadValidation = Omit<OAgentDatabaseValidation, "schema">;
+export type AurotroneAgentDatabaseReadValidation = Omit<AurotroneAgentDatabaseValidation, "schema">;
 type ValidationDatabase = { db: EngineConnection; path: string; agentId: string };
 type ValidationSource = Pick<ValidationDatabase, "agentId" | "path"> & { canonicalPath?: string };
 type ValidationPath = string | { canonicalPath: string };
 type CanonicalValidationDatabase = { db: EngineConnection; path?: string; agentId: string };
 type ValidationEntry = {
   agentId?: string;
-  validation?: OAgentDatabaseValidation;
+  validation?: AurotroneAgentDatabaseValidation;
   integrityVerified: boolean;
   revoked?: true;
 };
 
 const validatedPaths = resolveGlobalSingleton<Map<string, ValidationEntry>>(
-  Symbol.for("o.agentDatabaseValidatedPaths"),
+  Symbol.for("aurotrone.agentDatabaseValidatedPaths"),
   () => new Map(),
-  () => clearOAgentDatabaseValidationCache(),
+  () => clearAurotroneAgentDatabaseValidationCache(),
 );
 const validationObservation = createAgentValidationObservation(
   (pathname) => validatedPaths.get(pathname)?.validation,
@@ -75,27 +75,27 @@ const validationObservation = createAgentValidationObservation(
 );
 
 const validationBindings = resolveGlobalSingleton(
-  Symbol.for("o.agentDatabaseValidationBindings"),
+  Symbol.for("aurotrone.agentDatabaseValidationBindings"),
   () =>
     new WeakMap<
       EngineConnection,
-      { validation: OAgentDatabaseValidation; unregister: () => void }
+      { validation: AurotroneAgentDatabaseValidation; unregister: () => void }
     >(),
 );
 
 function bindValidationLifetime(
   database: ValidationDatabase,
-  validation: OAgentDatabaseValidation,
+  validation: AurotroneAgentDatabaseValidation,
 ): void {
   const current = validationBindings.get(database.db);
   if (!database.db.isOpen || current?.validation === validation) {
     return;
   }
   current?.unregister();
-  const key = readOAgentDatabaseIdentity(database).canonicalPath;
+  const key = readAurotroneAgentDatabaseIdentity(database).canonicalPath;
   const anchor = sqlPublicationAnchor(database.db);
   const unobserve = registerSqliteSchemaMutationListener(anchor, (observed) => {
-    const revoke = (schema: OAgentDatabaseValidation["schema"]) => {
+    const revoke = (schema: AurotroneAgentDatabaseValidation["schema"]) => {
       if (
         schema &&
         (!observed ||
@@ -133,29 +133,29 @@ function bindValidationLifetime(
   });
 }
 
-export function invalidateOAgentDatabaseSchema(database: ValidationDatabase): void {
-  const schema = getOAgentDatabaseValidation(database)?.schema;
+export function invalidateAurotroneAgentDatabaseSchema(database: ValidationDatabase): void {
+  const schema = getAurotroneAgentDatabaseValidation(database)?.schema;
   if (schema) {
     Atomics.store(new Int32Array(schema.valid), 0, 0);
   }
 }
 
-export function adoptOAgentDatabaseSchema(
+export function adoptAurotroneAgentDatabaseSchema(
   database: ValidationDatabase,
   reuseIntegrity = true,
   required = false,
 ): boolean {
   return adoptAgentValidationSchema(
     database,
-    getOAgentDatabaseValidation(database),
+    getAurotroneAgentDatabaseValidation(database),
     reuseIntegrity,
     required,
   );
 }
 
-export function hasRevokedOAgentDatabaseValidation(
+export function hasRevokedAurotroneAgentDatabaseValidation(
   pathname: ValidationPath,
-  received?: OAgentDatabaseValidation,
+  received?: AurotroneAgentDatabaseValidation,
 ): boolean {
   const previous = validatedPaths.get(
     typeof pathname === "string" ? resolveDatabasePathKey(pathname) : pathname.canonicalPath,
@@ -168,10 +168,10 @@ export function hasRevokedOAgentDatabaseValidation(
   );
 }
 
-export function getOAgentDatabaseValidation(
+export function getAurotroneAgentDatabaseValidation(
   database: ValidationDatabase,
-): OAgentDatabaseValidation | undefined {
-  const pathname = readOAgentDatabaseIdentity(database).canonicalPath;
+): AurotroneAgentDatabaseValidation | undefined {
+  const pathname = readAurotroneAgentDatabaseIdentity(database).canonicalPath;
   let entry = validatedPaths.get(pathname);
   if (entry?.revoked) {
     return undefined;
@@ -214,9 +214,9 @@ export function getOAgentDatabaseValidation(
   return entry.validation;
 }
 
-export function getOAgentDatabaseValidationForTransfer(
+export function getAurotroneAgentDatabaseValidationForTransfer(
   database: ValidationSource,
-): OAgentDatabaseValidation | undefined {
+): AurotroneAgentDatabaseValidation | undefined {
   const pathname =
     database.canonicalPath ??
     (validatedPaths.has(database.path) ? database.path : resolveDatabasePathKey(database.path));
@@ -235,7 +235,7 @@ function readPathValidation(pathname: string, agentId: string) {
   return entry.validation;
 }
 
-export async function captureOAgentDatabaseReadValidation(
+export async function captureAurotroneAgentDatabaseReadValidation(
   database: Pick<ValidationDatabase, "agentId" | "path">,
   mode: "retained" | "admission" = "retained",
 ) {
@@ -265,7 +265,7 @@ export async function captureOAgentDatabaseReadValidation(
     return undefined;
   }
   const { agentId, identity, birthtime, receiptId, valid, revokedBy, canonicalReady } = current;
-  const validation: OAgentDatabaseReadValidation = {
+  const validation: AurotroneAgentDatabaseReadValidation = {
     agentId,
     identity,
     birthtime,
@@ -286,7 +286,7 @@ export async function captureOAgentDatabaseReadValidation(
       const retained =
         canonicalPath === database.path
           ? readPathValidation(canonicalPath, database.agentId)
-          : getOAgentDatabaseValidationForTransfer(database);
+          : getAurotroneAgentDatabaseValidationForTransfer(database);
       if (retained !== current) {
         throw new Error("Session reader validation is no longer current");
       }
@@ -302,7 +302,7 @@ export function retireReplacedAgentValidation(
   if (!expectedIdentity) {
     return;
   }
-  const retainedValidation = getOAgentDatabaseValidationForTransfer({
+  const retainedValidation = getAurotroneAgentDatabaseValidationForTransfer({
     agentId,
     path: pathname,
     canonicalPath: pathname,
@@ -316,7 +316,7 @@ export function retireReplacedAgentValidation(
   }
 }
 
-export function captureOAgentDatabaseValidationTransfer(
+export function captureAurotroneAgentDatabaseValidationTransfer(
   database: Pick<ValidationDatabase, "agentId" | "path">,
 ): (identity: string, received: unknown) => boolean {
   const receive = captureValidationTransfer(database, false);
@@ -404,7 +404,7 @@ function captureValidationTransfer(
       captured.validation.schema = schema;
       return "accepted";
     }
-    if (hasRevokedOAgentDatabaseValidation({ canonicalPath: pathname })) {
+    if (hasRevokedAurotroneAgentDatabaseValidation({ canonicalPath: pathname })) {
       Atomics.store(new Int32Array(received.canonicalReady), 0, 0);
     }
     const aliases =
@@ -436,7 +436,7 @@ function captureValidationTransfer(
   };
 }
 
-export function captureOAgentDatabaseAdmissionPublication(
+export function captureAurotroneAgentDatabaseAdmissionPublication(
   database: ValidationSource,
 ): (identity: string, received: unknown) => void {
   const receive = captureValidationTransfer(database, true);
@@ -445,19 +445,19 @@ export function captureOAgentDatabaseAdmissionPublication(
     if (result === "invalid") {
       throw new AgentDatabaseSchemaAdmissionInvalidError();
     }
-    const schema = getOAgentDatabaseValidationForTransfer(database)?.schema;
+    const schema = getAurotroneAgentDatabaseValidationForTransfer(database)?.schema;
     if (result === "stale" || !schema || Atomics.load(new Int32Array(schema.valid), 0) !== 1) {
       throw new AgentDatabaseSchemaAdmissionChangedError();
     }
   };
 }
 
-export function captureOAgentDatabaseAliasPublication(
+export function captureAurotroneAgentDatabaseAliasPublication(
   database: ValidationSource,
 ): (identity: string, received: unknown) => void {
-  const publish = captureOAgentDatabaseAdmissionPublication(database);
+  const publish = captureAurotroneAgentDatabaseAdmissionPublication(database);
   return (identity, received) => {
-    const current = getOAgentDatabaseValidationForTransfer(database);
+    const current = getAurotroneAgentDatabaseValidationForTransfer(database);
     if (
       isRecord(received) &&
       received.agentId === database.agentId &&
@@ -480,8 +480,8 @@ export function captureOAgentDatabaseAliasPublication(
 
 function canonicalValidationReceipt(
   database: CanonicalValidationDatabase,
-): OAgentDatabaseValidation | undefined {
-  const pathname = findOAgentDatabaseIdentity(database)?.canonicalPath;
+): AurotroneAgentDatabaseValidation | undefined {
+  const pathname = findAurotroneAgentDatabaseIdentity(database)?.canonicalPath;
   if (!database.db.isOpen || !pathname) {
     return undefined;
   }
@@ -493,7 +493,7 @@ function canonicalValidationReceipt(
   return validation;
 }
 
-export function hasOAgentCanonicalValidation(
+export function hasAurotroneAgentCanonicalValidation(
   database: CanonicalValidationDatabase,
 ): boolean {
   const validation = canonicalValidationReceipt(database);
@@ -503,17 +503,17 @@ export function hasOAgentCanonicalValidation(
       Atomics.load(new Int32Array(validation.valid), 0) === 1
     );
   }
-  const pathname = findOAgentDatabaseIdentity(database)?.canonicalPath;
+  const pathname = findAurotroneAgentDatabaseIdentity(database)?.canonicalPath;
   if (
     !pathname ||
     database.db.isTransaction ||
     validatedPaths.get(pathname)?.validation !== undefined ||
-    hasRevokedOAgentDatabaseValidation(pathname) ||
-    !hasPersistedOAgentCanonicalValidation(database)
+    hasRevokedAurotroneAgentDatabaseValidation(pathname) ||
+    !hasPersistedAurotroneAgentCanonicalValidation(database)
   ) {
     return false;
   }
-  const canonical = createOAgentDatabaseValidationReceipt(database, true);
+  const canonical = createAurotroneAgentDatabaseValidationReceipt(database, true);
   const entry: ValidationEntry = validatedPaths.get(pathname) ?? {
     integrityVerified: false,
   };
@@ -523,21 +523,21 @@ export function hasOAgentCanonicalValidation(
   return true;
 }
 
-export function invalidateOAgentCanonicalValidation(
+export function invalidateAurotroneAgentCanonicalValidation(
   database: CanonicalValidationDatabase,
 ): void {
   const validation = canonicalValidationReceipt(database);
   if (validation) {
     Atomics.store(new Int32Array(validation.canonicalReady), 0, 0);
-    const pathname = findOAgentDatabaseIdentity(database)?.canonicalPath;
+    const pathname = findAurotroneAgentDatabaseIdentity(database)?.canonicalPath;
     if (pathname && validatedPaths.get(pathname)?.integrityVerified) {
       publishSqliteDatabaseAdmission(database.db, agentDatabaseValidationKey, validation);
     }
   }
-  clearPersistedOAgentCanonicalValidation(database);
+  clearPersistedAurotroneAgentCanonicalValidation(database);
 }
 
-export function markOAgentCanonicalValidation(
+export function markAurotroneAgentCanonicalValidation(
   database: CanonicalValidationDatabase,
 ): boolean {
   const validation = canonicalValidationReceipt(database);
@@ -560,27 +560,27 @@ export function markOAgentCanonicalValidation(
   return Atomics.load(new Int32Array(validation.valid), 0) === 1;
 }
 
-export function adoptOAgentDatabaseValidation(
+export function adoptAurotroneAgentDatabaseValidation(
   database: ValidationDatabase,
-  validation: OAgentDatabaseValidation,
+  validation: AurotroneAgentDatabaseValidation,
 ): boolean {
   if (!matchesValidation(database, validation)) {
     return false;
   }
-  if (getOAgentDatabaseValidation(database)) {
+  if (getAurotroneAgentDatabaseValidation(database)) {
     return true;
   }
-  const pathname = readOAgentDatabaseIdentity(database).canonicalPath;
-  if (hasRevokedOAgentDatabaseValidation(pathname)) {
+  const pathname = readAurotroneAgentDatabaseIdentity(database).canonicalPath;
+  if (hasRevokedAurotroneAgentDatabaseValidation(pathname)) {
     Atomics.store(new Int32Array(validation.canonicalReady), 0, 0);
   }
-  invalidateOAgentDatabaseValidation(pathname, "a successor receipt");
+  invalidateAurotroneAgentDatabaseValidation(pathname, "a successor receipt");
   validatedPaths.set(pathname, { validation, integrityVerified: true });
   bindValidationLifetime(database, validation);
   return true;
 }
 
-function isOAgentCanonicalStoreEmpty(database: { db: EngineConnection }): boolean {
+function isAurotroneAgentCanonicalStoreEmpty(database: { db: EngineConnection }): boolean {
   if (
     database.db.isTransaction ||
     readAgentDatabaseSchemaVersion(database.db) < CANONICAL_SESSION_VALIDATION_SCHEMA_VERSION
@@ -598,17 +598,17 @@ function isOAgentCanonicalStoreEmpty(database: { db: EngineConnection }): boolea
   );
 }
 
-export function setOAgentDatabaseValidation(
+export function setAurotroneAgentDatabaseValidation(
   database: ValidationDatabase,
-): OAgentDatabaseValidation {
-  const pathname = readOAgentDatabaseIdentity(database).canonicalPath;
-  const revoked = hasRevokedOAgentDatabaseValidation(pathname);
-  let validation = createOAgentDatabaseValidationReceipt(
+): AurotroneAgentDatabaseValidation {
+  const pathname = readAurotroneAgentDatabaseIdentity(database).canonicalPath;
+  const revoked = hasRevokedAurotroneAgentDatabaseValidation(pathname);
+  let validation = createAurotroneAgentDatabaseValidationReceipt(
     database,
-    isOAgentCanonicalStoreEmpty(database) ||
+    isAurotroneAgentCanonicalStoreEmpty(database) ||
       (!revoked &&
         !database.db.isTransaction &&
-        loadOAgentCanonicalValidationReceipt(database)),
+        loadAurotroneAgentCanonicalValidationReceipt(database)),
   );
   const entry = validatedPaths.get(pathname);
   if (
@@ -631,19 +631,19 @@ export function setOAgentDatabaseValidation(
     entry.validation = validation;
     entry.integrityVerified = true;
   } else {
-    invalidateOAgentDatabaseValidation(pathname, "a successor receipt");
+    invalidateAurotroneAgentDatabaseValidation(pathname, "a successor receipt");
     validatedPaths.set(pathname, { validation, integrityVerified: true });
   }
   bindValidationLifetime(database, validation);
-  publishOAgentDatabaseSchema(database);
+  publishAurotroneAgentDatabaseSchema(database);
   return validation;
 }
 
-export function publishOAgentDatabaseSchema(database: ValidationDatabase): void {
-  publishAgentValidationSchema(database, getOAgentDatabaseValidation(database));
+export function publishAurotroneAgentDatabaseSchema(database: ValidationDatabase): void {
+  publishAgentValidationSchema(database, getAurotroneAgentDatabaseValidation(database));
 }
 
-export function invalidateOAgentDatabaseValidation(
+export function invalidateAurotroneAgentDatabaseValidation(
   pathname: ValidationPath,
   revoker: AgentValidationRevoker,
   identity?: string,
@@ -684,32 +684,32 @@ function invalidatePathValidation(
   }
 }
 
-export function invalidateOAgentDatabaseValidationsForAgent(
+export function invalidateAurotroneAgentDatabaseValidationsForAgent(
   agentId: string,
   removedPaths: readonly string[],
 ): void {
   for (const pathname of removedPaths) {
-    invalidateOAgentDatabaseValidation(pathname, "agent removal");
+    invalidateAurotroneAgentDatabaseValidation(pathname, "agent removal");
   }
   for (const [pathname, entry] of validatedPaths) {
     if (entry.validation?.agentId === agentId || entry.agentId === agentId) {
-      invalidateOAgentDatabaseValidation(pathname, "agent removal");
+      invalidateAurotroneAgentDatabaseValidation(pathname, "agent removal");
     }
   }
 }
 
-export function clearOAgentDatabaseValidationCache(rootPath?: string): void {
+export function clearAurotroneAgentDatabaseValidationCache(rootPath?: string): void {
   const rootKey = rootPath === undefined ? undefined : resolveDatabasePathKey(rootPath);
   for (const pathname of validatedPaths.keys()) {
     if (rootKey === undefined || isPathInside(rootKey, pathname)) {
-      invalidateOAgentDatabaseValidation(pathname, "a validation cache reset");
+      invalidateAurotroneAgentDatabaseValidation(pathname, "a validation cache reset");
       validatedPaths.delete(pathname);
     }
   }
 }
 
-export function releaseOAgentDatabaseReadValidation(
-  candidates: readonly Pick<OAgentDatabaseReadCandidateResource, "path" | "scope">[],
+export function releaseAurotroneAgentDatabaseReadValidation(
+  candidates: readonly Pick<AurotroneAgentDatabaseReadCandidateResource, "path" | "scope">[],
   retainedPaths: readonly string[] = [],
 ): void {
   for (const pathname of validatedPaths.keys()) {

@@ -2,21 +2,21 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { resolvePreferredOTmpDir, withTempWorkspace } from "o/plugin-sdk/temp-path";
-import { resolveTestNodeExecPath } from "o/plugin-sdk/test-fixtures";
+import { resolvePreferredAurotroneTmpDir, withTempWorkspace } from "aurotrone/plugin-sdk/temp-path";
+import { resolveTestNodeExecPath } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const runExecMock = vi.hoisted(() => vi.fn());
 const sleepMock = vi.hoisted(() => vi.fn());
 const TEST_ENV_VALUE = "qa-fixture-value";
 
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/process-runtime")>();
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>();
   return { ...actual, runExec: runExecMock };
 });
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/runtime-env")>();
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>();
   return { ...actual, sleep: sleepMock };
 });
 
@@ -37,7 +37,7 @@ function outputPath(name: string) {
 }
 
 function tempRoot() {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "o-multipass-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-multipass-"));
   generatedPaths.push(dir);
   return dir;
 }
@@ -109,7 +109,7 @@ describe("qa multipass runtime", () => {
     vi.stubEnv("AUROTRONE_QA_LIVE_PROVIDER_CONFIG_PATH", configPath);
     const outputDir = outputPath(`mount-${mount}-${failures}`);
     const destination =
-      mount === "repo" ? "/workspace/o-host" : "/workspace/o-codex-home";
+      mount === "repo" ? "/workspace/aurotrone-host" : "/workspace/aurotrone-codex-home";
     const source = mount === "repo" ? process.cwd() : root;
     const label = mount === "repo" ? "mount" : "codex-home mount";
     const commands: string[][] = [];
@@ -160,8 +160,8 @@ describe("qa multipass runtime", () => {
     }
     const mountIndex = (suffix: string) =>
       commands.findIndex((args) => args[0] === "mount" && args[2]?.endsWith(suffix));
-    const repoMountIndex = mountIndex(":/workspace/o-host");
-    const homeMountIndex = mountIndex(":/workspace/o-codex-home");
+    const repoMountIndex = mountIndex(":/workspace/aurotrone-host");
+    const homeMountIndex = mountIndex(":/workspace/aurotrone-codex-home");
     const configTransferIndex = commands.findIndex(
       (args) => args[0] === "transfer" && args[1] === configPath,
     );
@@ -230,7 +230,7 @@ describe("qa multipass runtime", () => {
     const vmName = runExecMock.mock.calls.find(([, args]) => args[0] === "launch")?.[1][2];
     generatedPaths.push("/tmp/" + vmName + "-bootstrap.log");
     await withTempWorkspace(
-      { rootDir: resolvePreferredOTmpDir(), prefix: "qa-multipass-bootstrap-" },
+      { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "qa-multipass-bootstrap-" },
       async (workspace) => {
         const versionPath = await workspace.writeText("version", version);
         const scriptPath = await workspace.writeText("guest.sh", executableScript);
@@ -242,7 +242,7 @@ describe("qa multipass runtime", () => {
             'import { pathToFileURL } from "node:url";',
             'Object.defineProperty(process.versions, "node", { value: fs.readFileSync(process.env.QA_TEST_NODE_VERSION, "utf8").trim() });',
             "registerHooks({ resolve(specifier, context, next) {",
-            '  return next(specifier === "file:///workspace/o-host/node-version.mjs"',
+            '  return next(specifier === "file:///workspace/aurotrone-host/node-version.mjs"',
             '    ? pathToFileURL(process.env.QA_TEST_REPO_ROOT + "/node-version.mjs").href : specifier, context);',
             "} });",
           ].join("\n"),
@@ -284,8 +284,8 @@ describe("qa multipass runtime", () => {
             "sha256sum() { cat >/dev/null; }",
             "rsync() { return 0; }",
             'mkdir() { [[ "$1" == -p && "$2" == /workspace* ]] || builtin command mkdir "$@"; }',
-            'rm() { [[ "$*" == *"/workspace/o"* ]] || builtin command rm "$@"; }',
-            'cd() { if [[ "$1" == /workspace/o ]]; then builtin cd "$QA_TEST_REPO_ROOT"; else builtin cd "$@"; fi; }',
+            'rm() { [[ "$*" == *"/workspace/aurotrone"* ]] || builtin command rm "$@"; }',
+            'cd() { if [[ "$1" == /workspace/aurotrone ]]; then builtin cd "$QA_TEST_REPO_ROOT"; else builtin cd "$@"; fi; }',
             "pnpm() {",
             '  if [[ "$1" == aurotrone ]]; then printf "%s\\0" "$@" > "$QA_TEST_SUITE_ARGS"; fi',
             '  [[ -f "$QA_TEST_PNPM_SPEC" ]] || return 1',
@@ -337,8 +337,8 @@ describe("qa multipass runtime", () => {
         const outputFlagIndex = suiteArgs.indexOf("--output-dir");
         expect(outputFlagIndex).toBeGreaterThan(-1);
         expect(
-          resolveRepoRelativeOutputDir("/workspace/o", suiteArgs[outputFlagIndex + 1]),
-        ).toBe(`/workspace/o/.artifacts/qa-e2e/multipass-node-${version}`);
+          resolveRepoRelativeOutputDir("/workspace/aurotrone", suiteArgs[outputFlagIndex + 1]),
+        ).toBe(`/workspace/aurotrone/.artifacts/qa-e2e/multipass-node-${version}`);
         const pkg = JSON.parse(readText("package.json")) as {
           packageManager: string;
         };
@@ -413,7 +413,7 @@ describe("qa multipass runtime", () => {
       outputDirName: "multipass-home-test",
       providerMode: "live-frontier",
     });
-    expect(script).toContain("CODEX_HOME='/workspace/o-codex-home'");
+    expect(script).toContain("CODEX_HOME='/workspace/aurotrone-codex-home'");
     expect(script).not.toContain(fakeHome);
   });
 

@@ -9,7 +9,7 @@ import {
   sessionCreatorProfileId,
   sessionIsolationProfileId,
 } from "../config/sessions/session-entry-provenance.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   prepareSessionCreateParent,
   resolveSessionCreateInheritance,
@@ -38,7 +38,7 @@ it("keeps autonomous spawn creator separate from the inherited human sandbox", (
 });
 
 it("inherits an in-process parent update after warming discovery", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const sessionKey = "agent:main:parent";
     const scope = { agentId: "main", sessionKey };

@@ -12,7 +12,7 @@ import { withSqlitePostCommitPublications } from "../../infra/sqlite-post-commit
 import { admitSqliteSchema } from "../../infra/sqlite-schema-facts.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
 import { SqliteWorkerBroker } from "../../infra/sqlite-worker-broker.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../../state/o-agent-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "../../state/aurotrone-agent-schema.js";
 import { drainTranscriptIndexStatus } from "./session-transcript-index-maintenance.js";
 import { maintainSessionTranscriptIndexStatus } from "./session-transcript-index-status.worker.js";
 import { sessionTranscriptIndexNeedsReconcile } from "./session-transcript-index.js";
@@ -277,7 +277,7 @@ it("bounds admission and detects writes behind its cursor without starving later
     admit() {},
   });
   const reads = trackSqliteStatementExecutions(db, ["pending"], (sql) =>
-    sql.includes('"o_transcript_index_pending"') ? "pending" : null,
+    sql.includes('"aurotrone_transcript_index_pending"') ? "pending" : null,
   );
   try {
     const readiness = backend.execute({ type: "preflight", input: undefined });
@@ -356,7 +356,7 @@ it("classifies a pending batch with bounded SQL and preserves later projection c
     db.exec("UPDATE session_transcript_index_state SET needs_rebuild = 1");
   });
   const statements = trackSqliteStatementExecutions(db, ["all", "status"], (sql) =>
-    /^update "temp"\."o_transcript_index_status"\s+set\b/iu.test(sql) ? "status" : "all",
+    /^update "temp"\."aurotrone_transcript_index_status"\s+set\b/iu.test(sql) ? "status" : "all",
   );
   try {
     expectStatus(maintain(db), sessionIds);

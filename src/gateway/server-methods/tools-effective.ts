@@ -20,7 +20,7 @@ import { resolveConversationToolPolicies } from "../../agents/conversation-tool-
 import { applyFinalEffectiveToolPolicy } from "../../agents/embedded-agent-runner/effective-tool-policy.js";
 import { readGitHubPublicationConfiguration } from "../../agents/github-tool-identity-config.js";
 import { getRegisteredAgentHarness } from "../../agents/harness/registry.js";
-import { agentHarnessExposesOTools } from "../../agents/harness/tool-surface.js";
+import { agentHarnessExposesAurotroneTools } from "../../agents/harness/tool-surface.js";
 import { isSessionProjectMoveEligible } from "../../agents/session-project-guidance.js";
 import { resolveEffectiveAgentRuntime } from "../../agents/thinking-runtime.js";
 import { readToolAllowlistIntersection } from "../../agents/tool-policy-shared.js";
@@ -516,7 +516,7 @@ async function resolveTrustedToolsEffectiveContext(
   const githubPublicationAvailable =
     !params.localEmbedded &&
     agentRuntime !== undefined &&
-    agentHarnessExposesOTools(agentRuntime) &&
+    agentHarnessExposesAurotroneTools(agentRuntime) &&
     !(await readAcpSessionMetaForEntryAsync({
       cfg: loaded.cfg,
       sessionKey: canonicalKey,

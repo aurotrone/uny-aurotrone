@@ -1,7 +1,7 @@
 import {
   createTalkSessionController,
   type TalkEventInput,
-} from "o/plugin-sdk/realtime-voice";
+} from "aurotrone/plugin-sdk/realtime-voice";
 import { describe, expect, it } from "vitest";
 import { summarizeRecentTalkEvents } from "../src/talk-events-summary.js";
 

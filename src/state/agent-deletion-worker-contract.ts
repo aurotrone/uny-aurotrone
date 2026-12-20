@@ -1,5 +1,5 @@
 import type { PersistedTemplateInstall } from "../templates/provenance-types.js";
-import type { OStateLeaseIdentity } from "./o-state-lease.types.js";
+import type { AurotroneStateLeaseIdentity } from "./aurotrone-state-lease.types.js";
 
 export type AgentDeletionWorkerPredicate = {
   agentId: string;
@@ -8,6 +8,6 @@ export type AgentDeletionWorkerPredicate = {
 };
 
 export type AgentDeletionWorkerGuard = {
-  lease: OStateLeaseIdentity;
+  lease: AurotroneStateLeaseIdentity;
   predicate: AgentDeletionWorkerPredicate;
 };

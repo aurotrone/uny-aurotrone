@@ -37,7 +37,7 @@ it("reveals identity and following settings before preferences finish, then enab
   harness.emitSnapshot({ selfUser: undefined });
   const page = mountProfilePage(harness.context);
   const input = () => page.querySelector<HTMLInputElement>(".identity-name-control input");
-  const personalInstructions = page.querySelector("o-personal-instructions");
+  const personalInstructions = page.querySelector("aurotrone-personal-instructions");
   try {
     await waitForSolid(() => {
       expect(request).not.toHaveBeenCalledWith("users.self", {});
@@ -45,7 +45,7 @@ it("reveals identity and following settings before preferences finish, then enab
       expect(page.querySelector("#settings-profile-access")).not.toBeNull();
       expect(page.querySelector(".settings-loading-skeleton")).not.toBeNull();
       expect(personalInstructions).not.toBeNull();
-      expect(page.querySelector("o-model-accounts")).toBeNull();
+      expect(page.querySelector("aurotrone-model-accounts")).toBeNull();
       expect(page.querySelector('[id="profile.usageStatistics"]')).toBeNull();
     });
     harness.emitSnapshot({ selfUser: { id: modelAccountProfile.id, name: "Ada" } });
@@ -53,7 +53,7 @@ it("reveals identity and following settings before preferences finish, then enab
       expect(request).toHaveBeenCalledWith("users.self", {});
       expect(page.querySelector(".profile-hero__name")?.textContent).toBe("Ada");
       expect(page.querySelector("#settings-profile-access")).toBeNull();
-      expect(page.querySelector("o-model-accounts")).toBeNull();
+      expect(page.querySelector("aurotrone-model-accounts")).toBeNull();
       expect(page.querySelector('[id="profile.usageStatistics"]')).toBeNull();
     });
     identity.resolve({ profile: modelAccountProfile });
@@ -67,7 +67,7 @@ it("reveals identity and following settings before preferences finish, then enab
       });
       expect(page.textContent).toContain("ada@example.test");
       expect(page.querySelector("#settings-profile-access")).not.toBeNull();
-      expect(page.querySelector("o-model-accounts")).not.toBeNull();
+      expect(page.querySelector("aurotrone-model-accounts")).not.toBeNull();
       expect(page.querySelector('a[id="profile.usageStatistics"]')?.textContent).toContain(
         "Usage statistics",
       );
@@ -100,7 +100,7 @@ it("reveals identity and following settings before preferences finish, then enab
     harness.emitSnapshot({ phase: "stopped", client: null, selfUser: undefined });
     await waitForSolid(() => {
       expect(page.querySelector(".identity-name-control")).toBeNull();
-      expect(page.querySelector("o-personal-instructions")).toBe(personalInstructions);
+      expect(page.querySelector("aurotrone-personal-instructions")).toBe(personalInstructions);
     });
   } finally {
     page.unmount();

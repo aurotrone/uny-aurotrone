@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { Model } from "../../llm/types.js";
 import type { DeclaredProviderOwnerIndex } from "../provider-owner-index.js";
 
@@ -7,15 +7,15 @@ export type PluginRuntimeLoadContextState = {
   activationInputFingerprint: string;
   controlPlaneFingerprint: string;
   registrationConfigKey: string;
-  fallbackRateLimitModels?: WeakMap<OConfig, Map<string, Model | undefined>>;
+  fallbackRateLimitModels?: WeakMap<AurotroneConfig, Map<string, Model | undefined>>;
   loaderCacheIdentity?: Readonly<{ requestKey: string; resolvedKey: string }>;
   preferBuiltPluginArtifacts?: boolean;
   declaredProviderOwners: DeclaredProviderOwnerIndex;
-  rawConfig: OConfig;
+  rawConfig: AurotroneConfig;
   selectedContextEngine?: Readonly<{ engineId: string; owner: string | null }>;
 };
 
-const pluginRuntimeLoadContext = Symbol.for("o.pluginRuntimeLoadContext");
+const pluginRuntimeLoadContext = Symbol.for("aurotrone.pluginRuntimeLoadContext");
 type ContextCarrier = { [pluginRuntimeLoadContext]?: () => PluginRuntimeLoadContextState };
 
 export function bindPluginRuntimeLoadContextState(

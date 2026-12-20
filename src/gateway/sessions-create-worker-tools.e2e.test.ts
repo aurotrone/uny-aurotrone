@@ -8,7 +8,7 @@ import { prepareConversationCapabilityProfile } from "../agents/conversation-cap
 import { projectConversationToolNames } from "../agents/conversation-tool-policy-pipeline.js";
 import { getRuntimeConfig } from "../config/config.js";
 import { loadSessionEntryReadOnly } from "../config/sessions/session-accessor.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createChatFixture, sendChatAndWait } from "./gateway-chat-fixture.test-support.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import {
@@ -22,7 +22,7 @@ it.each(["default off", "independent profile", "named", "ordinary", "helper comp
   "enforces independent worker tool limits with %s",
   { timeout: 90_000 },
   async (mode) =>
-    withOTestState(
+    withAurotroneTestState(
       kernelGatewayTestStateOptions("independent-worker-tools"),
       async ({ workspaceDir }) => {
         const note = randomUUID();

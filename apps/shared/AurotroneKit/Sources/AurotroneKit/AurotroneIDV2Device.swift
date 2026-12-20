@@ -2,31 +2,31 @@ import CryptoKit
 import Foundation
 
 @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-struct OIDV2Device: Sendable {
+struct AurotroneIDV2Device: Sendable {
     private static let profile = "Ed25519+ML-DSA-87"
     private let ed25519: Curve25519.Signing.PrivateKey
     private let mlDsa87: MLDSA87.PrivateKey
-    let keys: OIDCanonicalJSON
+    let keys: AurotroneIDCanonicalJSON
 
     init(edSeed: Data, mlSeed: Data) throws {
-        guard edSeed.count == 32, mlSeed.count == 32 else { throw OIDNodeEnrollmentError.malformed }
+        guard edSeed.count == 32, mlSeed.count == 32 else { throw AurotroneIDNodeEnrollmentError.malformed }
         self.ed25519 = try Curve25519.Signing.PrivateKey(rawRepresentation: edSeed)
         self.mlDsa87 = try MLDSA87.PrivateKey(seedRepresentation: mlSeed, publicKey: nil)
         self.keys = .object([
-            "ed25519": .string(OIDNodeIdentity.base64URL(self.ed25519.publicKey.rawRepresentation)),
-            "mlDsa87": .string(OIDNodeIdentity.base64URL(self.mlDsa87.publicKey.rawRepresentation)),
+            "ed25519": .string(AurotroneIDNodeIdentity.base64URL(self.ed25519.publicKey.rawRepresentation)),
+            "mlDsa87": .string(AurotroneIDNodeIdentity.base64URL(self.mlDsa87.publicKey.rawRepresentation)),
         ])
     }
 
-    func sign(context: OIDClientRecoveryContext, purpose: String, payload: Data) throws -> Data {
+    func sign(context: AurotroneIDClientRecoveryContext, purpose: String, payload: Data) throws -> Data {
         let message = try self.message(context: context, purpose: purpose, payload: payload)
         let signatures = try self.signatures(for: message)
         return signatures.ed25519 + signatures.mlDsa87
     }
 
-    static func recoveryKey(kit: String, context: OIDClientRecoveryContext) throws -> String {
+    static func recoveryKey(kit: String, context: AurotroneIDClientRecoveryContext) throws -> String {
         let key = try self.recoverySigner(kit: kit, context: context)
-        return OIDNodeIdentity.base64URL(key.publicKey.rawRepresentation)
+        return AurotroneIDNodeIdentity.base64URL(key.publicKey.rawRepresentation)
     }
 
     struct Enrollment: Sendable {
@@ -36,24 +36,24 @@ struct OIDV2Device: Sendable {
 
     func proof(
         kit: String?,
-        context: OIDClientRecoveryContext,
-        enrollment: Enrollment) throws -> OIDCanonicalJSON
+        context: AurotroneIDClientRecoveryContext,
+        enrollment: Enrollment) throws -> AurotroneIDCanonicalJSON
     {
-        var proof: [String: OIDCanonicalJSON] = try [
+        var proof: [String: AurotroneIDCanonicalJSON] = try [
             "device": self.signaturePair(for: enrollment.message),
         ]
         if let kit {
             let signer = try Self.recoverySigner(kit: kit, context: context)
-            let message = Data("o/client-recovery/enroll/v2\0".utf8) + enrollment.message
+            let message = Data("aurotrone/client-recovery/enroll/v2\0".utf8) + enrollment.message
             let recovery = try signer.signature(for: message)
-            proof["recovery"] = .string(OIDNodeIdentity.base64URL(recovery))
+            proof["recovery"] = .string(AurotroneIDNodeIdentity.base64URL(recovery))
         }
         return .object(proof)
     }
 
     private static func recoverySigner(
         kit: String,
-        context: OIDClientRecoveryContext) throws -> MLDSA87.PrivateKey
+        context: AurotroneIDClientRecoveryContext) throws -> MLDSA87.PrivateKey
     {
         try context.withRecoverySeed(from: kit) { try MLDSA87.PrivateKey(seedRepresentation: $0, publicKey: nil) }
     }
@@ -62,7 +62,7 @@ struct OIDV2Device: Sendable {
         try (self.ed25519.signature(for: message), self.mlDsa87.signature(for: message))
     }
 
-    private func message(context: OIDClientRecoveryContext, purpose: String, payload: Data) throws -> Data {
+    private func message(context: AurotroneIDClientRecoveryContext, purpose: String, payload: Data) throws -> Data {
         try self.message(
             role: context.role,
             auroID: context.auroID,
@@ -72,35 +72,35 @@ struct OIDV2Device: Sendable {
     }
 
     func joinProof(
-        role: OIDClientRecoveryContext.Role,
+        role: AurotroneIDClientRecoveryContext.Role,
         auroID: String,
         generation: String,
-        payload: Data) throws -> OIDCanonicalJSON
+        payload: Data) throws -> AurotroneIDCanonicalJSON
     {
-        guard role != .owner else { throw OIDNodeEnrollmentError.notAdmitted }
+        guard role != .owner else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
         let message = try self.message(
             role: role, auroID: auroID, generation: generation, purpose: "enroll", payload: payload)
         return try self.signaturePair(for: message)
     }
 
-    func membershipProof(context: OIDClientRecoveryContext, statement: OIDCanonicalJSON) throws
-        -> OIDCanonicalJSON
+    func membershipProof(context: AurotroneIDClientRecoveryContext, statement: AurotroneIDCanonicalJSON) throws
+        -> AurotroneIDCanonicalJSON
     {
-        guard context.role != .node else { throw OIDNodeEnrollmentError.notAdmitted }
-        let payload = Data("o/membership-mutation/v2\0".utf8) + statement.encoded
+        guard context.role != .node else { throw AurotroneIDNodeEnrollmentError.notAdmitted }
+        let payload = Data("aurotrone/membership-mutation/v2\0".utf8) + statement.encoded
         return try self.signaturePair(for: self.message(context: context, purpose: "statement", payload: payload))
     }
 
-    private func signaturePair(for message: Data) throws -> OIDCanonicalJSON {
+    private func signaturePair(for message: Data) throws -> AurotroneIDCanonicalJSON {
         let proof = try self.signatures(for: message)
         return .object([
-            "ed25519": .string(OIDNodeIdentity.base64URL(proof.ed25519)),
-            "mlDsa87": .string(OIDNodeIdentity.base64URL(proof.mlDsa87)),
+            "ed25519": .string(AurotroneIDNodeIdentity.base64URL(proof.ed25519)),
+            "mlDsa87": .string(AurotroneIDNodeIdentity.base64URL(proof.mlDsa87)),
         ])
     }
 
     private func message(
-        role: OIDClientRecoveryContext.Role,
+        role: AurotroneIDClientRecoveryContext.Role,
         auroID: String,
         generation: String,
         purpose: String,
@@ -108,18 +108,18 @@ struct OIDV2Device: Sendable {
     {
         guard !auroID.isEmpty, !generation.isEmpty, !payload.isEmpty,
               ["enroll", "channel", "statement"].contains(purpose)
-        else { throw OIDNodeEnrollmentError.malformed }
-        let statement = OIDCanonicalJSON.object([
+        else { throw AurotroneIDNodeEnrollmentError.malformed }
+        let statement = AurotroneIDCanonicalJSON.object([
             "v": .integer(2), "profile": .string(Self.profile), "keys": self.keys,
             "auroId": .string(auroID), "generation": .string(generation),
             "role": .string(role.rawValue), "purpose": .string(purpose),
-            "payload": .string(OIDNodeIdentity.base64URL(payload)),
+            "payload": .string(AurotroneIDNodeIdentity.base64URL(payload)),
         ])
-        let domain = role == .node ? "o/node-device/v2\0" : "o/browser-device/v2\0"
+        let domain = role == .node ? "aurotrone/node-device/v2\0" : "aurotrone/browser-device/v2\0"
         return Data(domain.utf8) + statement.encoded
     }
 
-    static func enrollmentFields(_ request: OIDCanonicalJSON) throws -> [String: OIDCanonicalJSON] {
+    static func enrollmentFields(_ request: AurotroneIDCanonicalJSON) throws -> [String: AurotroneIDCanonicalJSON] {
         try request.fields([
             "auroId", "generation", "role", "rootPin", "accountId", "recoveryKey", "bindingDigest", "grantId",
             "scopeDigest", "predecessorRevision", "predecessorDigest", "operationId", "keys", "challenge",
@@ -128,8 +128,8 @@ struct OIDV2Device: Sendable {
     }
 
     func enrollment(
-        context: OIDClientRecoveryContext,
-        request: OIDCanonicalJSON,
+        context: AurotroneIDClientRecoveryContext,
+        request: AurotroneIDCanonicalJSON,
         recoveryKey: String,
         peerKey: String,
         method: String,
@@ -138,22 +138,22 @@ struct OIDV2Device: Sendable {
         let fields = try Self.enrollmentFields(request)
         let expires = try fields["expiresAtMs"]!.number(minimum: 1)
         _ = try fields["predecessorRevision"]!.number()
-        _ = try OIDNodeIdentity.unhex(peerKey, prefix: "iroh:")
+        _ = try AurotroneIDNodeIdentity.unhex(peerKey, prefix: "iroh:")
         if !recoveryKey.isEmpty || context.role != .member || method != "approval" {
-            let recovery = try OIDNodeIdentity.decodeBase64URL(recoveryKey, count: 2592)
+            let recovery = try AurotroneIDNodeIdentity.decodeBase64URL(recoveryKey, count: 2592)
             guard recovery != self.mlDsa87.publicKey.rawRepresentation else {
-                throw OIDNodeEnrollmentError.malformed
+                throw AurotroneIDNodeEnrollmentError.malformed
             }
         }
         guard context.role != .node, ["kit", "approval"].contains(method),
               nowMs >= 0, expires > nowMs, expires - nowMs <= 120_000,
-              try OIDClientRecoveryContext.validField(fields["grantId"]!.text()),
-              try OIDClientRecoveryContext.validField(fields["operationId"]!.text())
-        else { throw OIDNodeEnrollmentError.malformed }
+              try AurotroneIDClientRecoveryContext.validField(fields["grantId"]!.text()),
+              try AurotroneIDClientRecoveryContext.validField(fields["operationId"]!.text())
+        else { throw AurotroneIDNodeEnrollmentError.malformed }
         for name in ["rootPin", "bindingDigest", "scopeDigest", "predecessorDigest", "challenge"] {
             let text = try fields[name]!.text()
-            guard text.utf8.count == 43 else { throw OIDNodeEnrollmentError.malformed }
-            _ = try OIDNodeIdentity.decodeBase64URL(text, count: 32)
+            guard text.utf8.count == 43 else { throw AurotroneIDNodeEnrollmentError.malformed }
+            _ = try AurotroneIDNodeIdentity.decodeBase64URL(text, count: 32)
         }
         var expected = context.subject
         expected["role"] = .string(context.role.rawValue)
@@ -162,28 +162,28 @@ struct OIDV2Device: Sendable {
         expected["keys"] = self.keys
         expected["peerKey"] = .string(peerKey)
         expected["method"] = .string(method)
-        let supplied = OIDCanonicalJSON.object(fields.filter { expected[$0.key] != nil })
-        guard supplied.encoded == OIDCanonicalJSON.object(expected).encoded else {
-            throw OIDNodeEnrollmentError.malformed
+        let supplied = AurotroneIDCanonicalJSON.object(fields.filter { expected[$0.key] != nil })
+        guard supplied.encoded == AurotroneIDCanonicalJSON.object(expected).encoded else {
+            throw AurotroneIDNodeEnrollmentError.malformed
         }
         let digest = Self.enrollmentDigest(fields)
-        let payload = OIDCanonicalJSON.object([
+        let payload = AurotroneIDCanonicalJSON.object([
             "kind": .string("client-recovery-enrollment"), "profile": .string("ML-DSA-87"),
             "accountId": .string(context.accountID), "rootPin": .string(context.rootPin),
             "recoveryKey": .string(recoveryKey), "challenge": fields["challenge"]!,
-            "requestDigest": .string(OIDNodeIdentity.base64URL(digest)),
+            "requestDigest": .string(AurotroneIDNodeIdentity.base64URL(digest)),
         ]).encoded
         let message = try self.message(context: context, purpose: "enroll", payload: payload)
         return Enrollment(digest: digest, message: message)
     }
 
-    static func enrollmentDigest(_ request: [String: OIDCanonicalJSON]) -> Data {
+    static func enrollmentDigest(_ request: [String: AurotroneIDCanonicalJSON]) -> Data {
         var fields = request
         fields["v"] = .integer(2)
         fields["kind"] = .string("client-recovery-request")
         fields["profile"] = .string(Self.profile)
-        let body = OIDCanonicalJSON.object(fields).encoded
-        let statement = Data("o/client-recovery/request/v2\0".utf8) + body
+        let body = AurotroneIDCanonicalJSON.object(fields).encoded
+        let statement = Data("aurotrone/client-recovery/request/v2\0".utf8) + body
         return Data(SHA256.hash(data: statement))
     }
 }

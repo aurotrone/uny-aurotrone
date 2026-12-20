@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import SwiftUI
 import Testing
 @testable import Aurotrone
@@ -17,7 +17,7 @@ struct AgentEventStoreTests {
             seq: 1,
             stream: "test",
             ts: 0,
-            data: [:] as [String: OProtocol.AnyCodable],
+            data: [:] as [String: AurotroneProtocol.AnyCodable],
             summary: nil))
         #expect(store.events.count == 1)
 
@@ -34,7 +34,7 @@ struct AgentEventStoreTests {
                 seq: i,
                 stream: "test",
                 ts: Double(i),
-                data: [:] as [String: OProtocol.AnyCodable],
+                data: [:] as [String: AurotroneProtocol.AnyCodable],
                 summary: nil))
         }
 
@@ -94,7 +94,7 @@ struct AgentEventsWindowRowIdentityTests {
             seq: seq,
             stream: stream,
             ts: Double(seq),
-            data: [:] as [String: OProtocol.AnyCodable],
+            data: [:] as [String: AurotroneProtocol.AnyCodable],
             summary: nil)
     }
 

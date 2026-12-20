@@ -128,7 +128,7 @@ describe("queued WebChat follow-up delivery", () => {
               message: {
                 role: "assistant",
                 content: [{ type: "text", text: ANSWER }],
-                oDelivery: { replyToId: sourceRunId },
+                aurotroneDelivery: { replyToId: sourceRunId },
               },
             },
           ]);
@@ -262,8 +262,8 @@ describe("queued WebChat follow-up delivery", () => {
                 expect.objectContaining({
                   role: "assistant",
                   content: [{ type: "text", text: ANSWER }],
-                  oDelivery: { replyToId: sourceRunId },
-                  __o: expect.objectContaining({
+                  aurotroneDelivery: { replyToId: sourceRunId },
+                  __aurotrone: expect.objectContaining({
                     replyToMessage: expect.objectContaining({ ok: true }),
                   }),
                 }),

@@ -6,12 +6,12 @@ import { loadPersistedAuthProfileStore } from "../../agents/auth-profiles/persis
 import { loadPersistedPluginModelCatalogsReadOnly } from "../../agents/plugin-model-catalog.js";
 import { usePreparedCatalogWorkerFixtures } from "../../agents/test-helpers/prepared-model-catalog-worker-fixture.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../../config/types.models.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as gateway from "../../gateway/call.js";
 import { clearSecretsRuntimeSnapshot } from "../../secrets/runtime.js";
 import { writeSecretStoreEntry } from "../../secrets/store/secret-store.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createNonExitingRuntimeEnv } from "../../test-utils/plugin-runtime-env.js";
 import { reserveTestPortListener } from "../../test-utils/port-claims.js";
 import { createTestModelDefinition } from "../test-runtime-config-helpers.js";
@@ -20,7 +20,7 @@ import { buildProbeTargets, runAuthProbes } from "./list.probe.js";
 
 const provider = "offline-secret-fixture";
 const credential = "synthetic-offline-catalog-key";
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 let server: Awaited<ReturnType<typeof reserveTestPortListener<Server>>>;
 let requests: boolean[];
 let release: ReturnType<typeof createDeferredCore<void>>;
@@ -28,7 +28,7 @@ let baseUrl: string;
 let listingStatus: number;
 
 beforeEach(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "model-secrets",
     layout: "split",
     env: {
@@ -86,7 +86,7 @@ const { retireAfterTest } = usePreparedCatalogWorkerFixtures();
 function config(
   models: ModelDefinitionConfig[] = [],
   apiKey?: ModelProviderConfig["apiKey"],
-): OConfig {
+): AurotroneConfig {
   return {
     gateway: { mode: "local" },
     agents: {
@@ -97,7 +97,7 @@ function config(
   };
 }
 
-async function installCatalogPlugin(): Promise<OConfig["plugins"]> {
+async function installCatalogPlugin(): Promise<AurotroneConfig["plugins"]> {
   const pluginFile = await state.writeText(
     "catalog-plugin/index.cjs",
     `module.exports = {
@@ -123,7 +123,7 @@ async function installCatalogPlugin(): Promise<OConfig["plugins"]> {
 };
 `,
   );
-  await state.writeJson("catalog-plugin/o.plugin.json", {
+  await state.writeJson("catalog-plugin/aurotrone.plugin.json", {
     id: provider,
     activation: { onStartup: false },
     providers: [provider],

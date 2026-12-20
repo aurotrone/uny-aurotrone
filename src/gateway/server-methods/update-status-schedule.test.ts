@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { UpdateCheckLifecycle } from "../../infra/update-check-lifecycle.js";
 import type { UpdateCheckResult } from "../../infra/update-check.js";
 import {
@@ -100,13 +100,13 @@ function trackNotifications() {
 }
 
 const baseImmutable = {
-  root: "/opt/o",
+  root: "/opt/aurotrone",
   currentSha: "a".repeat(40),
-  currentPath: `/opt/o/releases/${"a".repeat(40)}`,
+  currentPath: `/opt/aurotrone/releases/${"a".repeat(40)}`,
 };
 const prepared = {
   sha: "b".repeat(40),
-  path: `/opt/o/releases/${"b".repeat(40)}`,
+  path: `/opt/aurotrone/releases/${"b".repeat(40)}`,
   buildDigest: "c".repeat(64),
   preparedAtMs: 123,
 };
@@ -115,7 +115,7 @@ function discovered(installStatus: UpdateCheckResult) {
 }
 function installAt(
   installKind: UpdateCheckResult["installKind"],
-  root: string | null = "/o",
+  root: string | null = "/aurotrone",
   extra: Partial<UpdateCheckResult> = {},
 ) {
   return discovered({ root, installKind, packageManager: "unknown", ...extra });
@@ -124,7 +124,7 @@ function makeConfig(
   channel: "dev" | "stable" | "beta" | null = "dev",
   enabled = false,
   checkOnStart?: boolean,
-): OConfig {
+): AurotroneConfig {
   return { update: { channel: channel ?? undefined, auto: { enabled }, checkOnStart } };
 }
 function cache(next: Parameters<typeof setUpdateScheduleCache>[0]["next"]) {
@@ -142,7 +142,7 @@ function immutableInstall(immutable: NonNullable<UpdateCheckResult["immutable"]>
   return installAt("immutable", immutable.currentPath, { immutable });
 }
 async function requestStatus(
-  getRuntimeConfig: () => OConfig,
+  getRuntimeConfig: () => AurotroneConfig,
   params: { refreshCheckout?: boolean } = {},
   logGateway?: { warn: ReturnType<typeof vi.fn> },
   caps?: string[],
@@ -156,7 +156,7 @@ async function requestStatus(
   } as never);
   return respond;
 }
-async function status(config: OConfig, params: { refreshCheckout?: boolean } = {}) {
+async function status(config: AurotroneConfig, params: { refreshCheckout?: boolean } = {}) {
   const respond = await requestStatus(() => config, params);
   expect(respond).toHaveBeenCalledWith(true, expect.any(Object));
   return respond.mock.calls[0]![1];
@@ -185,7 +185,7 @@ it.each([
 ] as const)(
   "checks $channel npm only on demand when background checks are off",
   async ({ channel, tags, version, tag }) => {
-    install.mockResolvedValue(installAt("package", "/o", { packageManager: "npm" }));
+    install.mockResolvedValue(installAt("package", "/aurotrone", { packageManager: "npm" }));
     registry.mockImplementation(async ({ target }: { target: string }) => ({
       version: target === "beta" ? "2026.9.9-beta.2" : "2026.9.8",
     }));
@@ -216,7 +216,7 @@ it.each([
 );
 
 it.each(["held", "applying"])("does not replace a %s package campaign on demand", async (state) => {
-  install.mockResolvedValue(installAt("package", "/o", { packageManager: "npm" }));
+  install.mockResolvedValue(installAt("package", "/aurotrone", { packageManager: "npm" }));
   const target = announcePackageCampaign();
   if (state === "held") {
     expect(campaignOwner.hold()).toBe(true);
@@ -297,7 +297,7 @@ it("uses local identity for a configless cold start without fetching", async () 
 
 it("reports exhausted Git discovery without retrying from status reads and clears it on refresh", async () => {
   install.mockResolvedValueOnce(
-    installAt("unknown", "/o", {
+    installAt("unknown", "/aurotrone", {
       error: { status: "failed", message: "Git discovery timed out", timeoutMs: 120_000 },
     }),
   );
@@ -315,7 +315,7 @@ it("reports exhausted Git discovery without retrying from status reads and clear
     });
   }
   expect(install).toHaveBeenCalledOnce();
-  install.mockResolvedValueOnce(installAt("package", "/o", { packageManager: "npm" }));
+  install.mockResolvedValueOnce(installAt("package", "/aurotrone", { packageManager: "npm" }));
   expect((await status(config, { refreshCheckout: true })).schedule.install).toEqual({
     kind: "package",
   });
@@ -466,7 +466,7 @@ it("rediscovers an initialized host install on a default-channel refresh", async
 
 it("preserves host-managed policy when authored automatic updates are enabled", async () => {
   install.mockResolvedValue(
-    installAt("host", "/opt/O.app/o", { installOwner: createMacosAppInstallOwner() }),
+    installAt("host", "/opt/Aurotrone.app/aurotrone", { installOwner: createMacosAppInstallOwner() }),
   );
   await lifecycle.initialize();
   stalePackageSchedule("stable");
@@ -479,7 +479,7 @@ it("preserves host-managed policy when authored automatic updates are enabled", 
 it("omits app-owned install and stale package targets from the protocol schedule", async () => {
   stalePackageSchedule("dev", false);
   install.mockResolvedValue(
-    installAt("host", "/opt/O.app/o", {
+    installAt("host", "/opt/Aurotrone.app/aurotrone", {
       installOwner: createMacosAppInstallOwner(),
     }),
   );

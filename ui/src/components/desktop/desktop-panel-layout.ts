@@ -1,7 +1,7 @@
 import { createDockPanelLayout } from "../dock-panel-layout.ts";
 
 export const desktopPanelLayout = createDockPanelLayout({
-  storageKey: "o.desktopPanel",
+  storageKey: "aurotrone.desktopPanel",
   minHeight: 240,
   minWidth: 380,
   defaultDock: "right",

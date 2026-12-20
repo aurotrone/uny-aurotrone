@@ -6,7 +6,7 @@ import type {
 import type { PluginOrigin } from "../plugin-origin.types.js";
 import type { DeclaredProviderOwnerIndex } from "../provider-owner-index.js";
 import type { PluginRegistry } from "../registry-types.js";
-import type { OPluginNodeWorkspace } from "../types.node-host.js";
+import type { AurotronePluginNodeWorkspace } from "../types.node-host.js";
 
 export type GatewayRequestAuthorityV1 = Readonly<{
   scopes: readonly string[];
@@ -40,7 +40,7 @@ export type PluginRuntimeGatewayRequestScope = {
     runId: string;
     agentId: string;
     nodeId: string;
-    workspace: OPluginNodeWorkspace;
+    workspace: AurotronePluginNodeWorkspace;
   }) => void;
   invokeWithSessionNodeAuthority?: <T>(
     request: {
@@ -48,7 +48,7 @@ export type PluginRuntimeGatewayRequestScope = {
       command: string;
       source: "session-full" | "human-approved";
       nodeId: string;
-      workspace: OPluginNodeWorkspace;
+      workspace: AurotronePluginNodeWorkspace;
     },
     invoke: (assertCurrent: () => void, signal: AbortSignal) => Promise<T>,
   ) => Promise<T | undefined>;
@@ -71,7 +71,7 @@ export type PluginRuntimeGatewayRequestScope = {
       pluginId: string;
       command: string;
       nodeId: string;
-      workspace: OPluginNodeWorkspace;
+      workspace: AurotronePluginNodeWorkspace;
     }) => void;
   };
   context?: GatewayRequestContext;

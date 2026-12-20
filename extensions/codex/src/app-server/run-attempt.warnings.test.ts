@@ -1,5 +1,5 @@
 import path from "node:path";
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { expect, it, vi } from "vitest";
 import { createNativeCommandItem } from "./event-projector-command.test-support.js";
 import { CodexEventProjection } from "./event-projector-events.js";

@@ -1,7 +1,7 @@
 import Foundation
-import OKit
+import AurotroneKit
 import XCTest
-@testable import OWatchApp
+@testable import AurotroneWatchApp
 
 @MainActor
 final class WatchSpeechPlaybackTests: XCTestCase {

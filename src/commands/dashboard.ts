@@ -388,7 +388,7 @@ export async function dashboardCommand(
 
   if (opened) {
     runtime.log(
-      "Opened the one-time browser pairing URL in your browser. Keep that tab to control O.",
+      "Opened the one-time browser pairing URL in your browser. Keep that tab to control Aurotrone.",
     );
   } else if (hint) {
     runtime.log(hint);

@@ -1,6 +1,6 @@
 import { readSqliteDatabaseWriteTokenForPath } from "../../infra/sqlite-database-admission.js";
 import { getOrCreatePromise } from "../../shared/lazy-promise.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import {
   cacheSessionBranchSummaries,
   cloneSessionBranchSummaries,
@@ -57,7 +57,7 @@ export async function listSessionBranches(
       params.signal,
     );
     const options = toDatabaseOptions(resolved);
-    const database = { agentId: options.agentId, path: resolveOAgentSqlitePath(options) };
+    const database = { agentId: options.agentId, path: resolveAurotroneAgentSqlitePath(options) };
     const writeToken = readSqliteDatabaseWriteTokenForPath(database.path);
     const cached = readCachedSessionBranchSummaries(database.path, sourceKey, writeToken);
     if (writeToken !== undefined && cached?.writeToken === writeToken) {

@@ -1,4 +1,4 @@
-import type { ChannelMessageActionContext } from "o/plugin-sdk/channel-contract";
+import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
 import { vi } from "vitest";
 import { handleSlackAction } from "./action-runtime.runtime.js";
 import { createSlackActions } from "./channel-actions.js";

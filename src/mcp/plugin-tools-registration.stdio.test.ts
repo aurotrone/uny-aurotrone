@@ -26,7 +26,7 @@ describe("standalone MCP registration lifetime", () => {
     "%s: joins native tool work and physical registration disposal before terminal return",
     (mode) =>
       lifetime.run(async () => {
-        const root = lifetime.createTempDir("o-mcp-registration-");
+        const root = lifetime.createTempDir("aurotrone-mcp-registration-");
         const result = await runNodeScript(
           [runner, repository, mode, root, ...(sdkHost ? [sdkHost] : [])],
           { PATH: process.env.PATH },

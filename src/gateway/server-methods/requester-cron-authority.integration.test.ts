@@ -26,13 +26,13 @@ import { AUTOMATIONS_TOOL_NAME } from "../../agents/tools/automations-tool-name.
 import { withoutGatewayToolCallerIdentity } from "../../agents/tools/gateway-caller-context.js";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveExecApprovalsPath } from "../../infra/exec-approvals-config.js";
 import {
   bindGatewayContextResolver,
   clearGatewayContextResolver,
 } from "../../plugins/runtime/gateway-request-scope.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { ensureCanonicalGatewayOwnerProfile } from "../../state/user-profile-writes.js";
 import type { AgentRuntimeIdentity } from "../agent-runtime-identity-token.js";
 import { captureAgentTurnPrincipal } from "../agent-turn/principal.js";
@@ -158,7 +158,7 @@ async function withSuccessor<T>(
           }),
           {
             runs,
-            context: captureOStateWorkerContext(),
+            context: captureAurotroneStateWorkerContext(),
             assertCurrent: resolveAdmittedRunActiveAssertion(admittedRun),
           },
         );
@@ -171,7 +171,7 @@ async function withSuccessor<T>(
 
 async function withTransport(
   transport: "cli" | "embedded",
-  config: OConfig,
+  config: AurotroneConfig,
   context: ReturnType<typeof createCronFixture>["context"],
   run: (tools: CreatorTransportTools) => Promise<void>,
 ) {
@@ -208,7 +208,7 @@ async function withTransport(
 
 async function createStoredJob(
   listConfiguredChannels: () => Promise<string[]> = async () => [],
-  config: OConfig = cfg,
+  config: AurotroneConfig = cfg,
 ) {
   const { context, read } = createCronFixture(listConfiguredChannels, config);
   const job = await cron.add(
@@ -277,7 +277,7 @@ async function createStoredJob(
 
 describe("requester continuation persisted automation management", () => {
   it("keeps scheduler notice reads scoped to the current conversation", async () => {
-    const config: OConfig = { ...cfg, tools: { allow: [AUTOMATIONS_TOOL_NAME] } };
+    const config: AurotroneConfig = { ...cfg, tools: { allow: [AUTOMATIONS_TOOL_NAME] } };
     setRuntimeConfigSnapshot(config);
     const fixture = createCronFixture(undefined, config);
     const addOwnedJob = (sessionKey: string, name: string) =>
@@ -385,7 +385,7 @@ describe("requester continuation persisted automation management", () => {
   it.each([false, true])(
     "creates a personal automation after a verified requester handoff (admin=%s)",
     async (admin) => {
-      const config: OConfig = { ...cfg, tools: { allow: [AUTOMATIONS_TOOL_NAME] } };
+      const config: AurotroneConfig = { ...cfg, tools: { allow: [AUTOMATIONS_TOOL_NAME] } };
       setRuntimeConfigSnapshot(config);
       const fixture = createCronFixture(undefined, config);
       await withSuccessor(
@@ -430,7 +430,7 @@ describe("requester continuation persisted automation management", () => {
   );
 
   it("blocks creation after requester handoff", async () => {
-    const config: OConfig = { ...cfg, tools: { allow: [AUTOMATIONS_TOOL_NAME] } };
+    const config: AurotroneConfig = { ...cfg, tools: { allow: [AUTOMATIONS_TOOL_NAME] } };
     setRuntimeConfigSnapshot(config);
     const fixture = createCronFixture(undefined, config);
     await withTransport("embedded", config, fixture.context, async (tools) => {
@@ -453,7 +453,7 @@ describe("requester continuation persisted automation management", () => {
     "keeps %s file writes admitted after Cron revocation",
     { timeout: 30_000 },
     async (transport) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         ...cfg,
         agents: { ...cfg.agents, defaults: { workspace: stateDir } },
         tools: { allow: [AUTOMATIONS_TOOL_NAME, "write"], fs: { workspaceOnly: false } },
@@ -581,7 +581,7 @@ describe("automation stream exec policy at persistence", () => {
   ] as const)(
     "rechecks host policy for $action with explicit full session=$fullSession and pending legacy approvals=$pendingLegacyApprovals",
     async ({ action, fullSession, pendingLegacyApprovals }) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         ...cfg,
         agents: {
           ...cfg.agents,

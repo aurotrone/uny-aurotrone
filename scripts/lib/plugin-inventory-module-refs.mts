@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { TsdownPlugin } from "tsdown";
 
-const SDK = "o/plugin-sdk/channel-entry-contract";
+const SDK = "aurotrone/plugin-sdk/channel-entry-contract";
 const HELPER = "defineBundledChannelSetupEntry";
 const REFERENCE_SLOTS = [
   "plugin",
@@ -98,7 +98,7 @@ export function createPluginInventoryModuleRefsPlugin(pluginRoot: string): Tsdow
           }
         };
         visit(program);
-        let fileURLToPathBinding = "__oFileURLToPath";
+        let fileURLToPathBinding = "__aurotroneFileURLToPath";
         while (identifiers.has(fileURLToPathBinding)) {
           fileURLToPathBinding += "_";
         }

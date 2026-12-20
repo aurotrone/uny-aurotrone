@@ -1,4 +1,4 @@
-import OIPC
+import AurotroneIPC
 
 extension Capability {
     var permissionDisplayName: String {

@@ -41,7 +41,7 @@ describe("failed publication account discovery", () => {
     expect(row?.querySelector(".chat-pr__publication-outcome")).toBeNull();
     expect(row?.querySelector(".chat-pr__create")).toBeNull();
     expect(row?.textContent).not.toContain("Couldn’t load publication status");
-    expect(row?.querySelector("o-tooltip")?.getAttribute("content")).toBe(
+    expect(row?.querySelector("aurotrone-tooltip")?.getAttribute("content")).toBe(
       "Couldn’t load publication status: GitHub publication options timed out after 5 seconds; retry the request.",
     );
     row?.querySelector<HTMLButtonElement>(".chat-pr__publication-refresh")?.click();

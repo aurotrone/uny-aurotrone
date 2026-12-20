@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { readBundledDiscoveryModeMemoized } from "./bundled-discovery-state.js";
 import { listPluginCompatRecords } from "./compat/registry.js";
 import { normalizePluginsConfig } from "./config-state.js";
@@ -19,7 +19,7 @@ export function resolveCompatRegistryVersion(): string {
 }
 
 export function resolveInstalledPluginIndexPolicyHash(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   env?: NodeJS.ProcessEnv,
   behavior: { artifactPreservingReadOnly?: boolean } = {},
 ): string {

@@ -37,7 +37,7 @@ export {
   normalizeDiscordMessagingTarget,
   normalizeDiscordOutboundTarget,
 } from "./src/normalize.js";
-export { resolveOpenProviderRuntimeGroupPolicy as resolveDiscordRuntimeGroupPolicy } from "o/plugin-sdk/runtime-group-policy";
+export { resolveOpenProviderRuntimeGroupPolicy as resolveDiscordRuntimeGroupPolicy } from "aurotrone/plugin-sdk/runtime-group-policy";
 export { collectDiscordStatusIssues } from "./src/status-issues.js";
 
 export {

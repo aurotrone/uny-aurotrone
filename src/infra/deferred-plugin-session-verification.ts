@@ -14,7 +14,7 @@ import {
   shouldFilterLegacySessionRecordsByTarget,
   type LegacySessionStoreTarget,
 } from "../config/sessions/legacy-store-inspection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { sha256Hex } from "./crypto-digest.js";
 import { recoverEmptyRetainedTranscript } from "./deferred-plugin-session-empty.js";
 import {
@@ -76,7 +76,7 @@ export function deferredSessionDatabaseIntegrityOk(
 }
 
 export async function verifyDeferredSessionDatabase(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   target: LegacySessionStoreTarget;
   sqlitePath: string;
   env: NodeJS.ProcessEnv;

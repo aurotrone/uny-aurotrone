@@ -1,8 +1,8 @@
-import type { AcquireConfiguredProviderLocalService } from "o/plugin-sdk/embedding-providers";
+import type { AcquireConfiguredProviderLocalService } from "aurotrone/plugin-sdk/embedding-providers";
 import {
   normalizeExtraMemoryPathEntries,
   type MemoryExtraPath,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
   defaultRuntime,
   formatCliJsonFailure,
@@ -11,14 +11,14 @@ import {
   theme,
   withManager,
   withProgressTotals,
-} from "o/plugin-sdk/memory-core-host-runtime-cli";
+} from "aurotrone/plugin-sdk/memory-core-host-runtime-cli";
 import {
   listAgentIds,
   resolveConfiguredAgentId,
   resolveDefaultAgentId,
-  type OConfig,
-} from "o/plugin-sdk/memory-core-host-runtime-core";
-import { terminalText } from "o/plugin-sdk/terminal-safe-text";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+import { terminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
 import {
   formatMemoryCoreSidecarNotice,
   loadMemoryCommandConfig,
@@ -109,17 +109,17 @@ function emitMemoryCommandWarning(message: string, toStderr: boolean): void {
 export function emitMemoryCoreSidecarNotice(owner: string, params?: { json?: boolean }): void {
   emitMemoryCommandWarning(formatMemoryCoreSidecarNotice(owner), Boolean(params?.json));
 }
-function resolveExplicitMemoryAgent(cfg: OConfig, agent?: string): string | undefined {
+function resolveExplicitMemoryAgent(cfg: AurotroneConfig, agent?: string): string | undefined {
   const trimmed = agent?.trim();
   if (agent !== undefined && !trimmed) {
     throw new Error("--agent must not be blank");
   }
   return trimmed ? resolveConfiguredAgentId(cfg, trimmed) : undefined;
 }
-export function resolveMemoryAgent(cfg: OConfig, agent?: string) {
+export function resolveMemoryAgent(cfg: AurotroneConfig, agent?: string) {
   return resolveExplicitMemoryAgent(cfg, agent) ?? resolveDefaultAgentId(cfg);
 }
-export function resolveMemoryAgentIds(cfg: OConfig, agent?: string): string[] {
+export function resolveMemoryAgentIds(cfg: AurotroneConfig, agent?: string): string[] {
   const explicit = resolveExplicitMemoryAgent(cfg, agent);
   return explicit === undefined ? listAgentIds(cfg) : [explicit];
 }
@@ -143,8 +143,8 @@ export async function withMemoryCommand(params: {
   acquireLocalService?: AcquireConfiguredProviderLocalService;
   runInBackgroundContext?: MemoryCoreRuntimeHost["runInBackgroundContext"];
   requiresMemorySlot?: boolean;
-  run: (context: { manager: MemoryManager; cfg: OConfig; agentId: string }) => Promise<void>;
-}): Promise<OConfig> {
+  run: (context: { manager: MemoryManager; cfg: AurotroneConfig; agentId: string }) => Promise<void>;
+}): Promise<AurotroneConfig> {
   const { agent, json } = params.options;
   const onUnavailable = json && !params.allAgents ? defaultRuntime.writeJson : undefined;
   const { config: cfg, diagnostics } = await loadMemoryCommandConfig(

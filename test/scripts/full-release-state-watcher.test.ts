@@ -6,7 +6,7 @@ const watcher = workflow.readWorkflow(".github/workflows/full-release-state-watc
 const { provision, watch, startup, cleanup } = watcher.jobs;
 const context = {
   eventName: "workflow_dispatch" as const,
-  workflowRef: "o/o/.github/workflows/full-release-validation.yml@refs/heads/main",
+  workflowRef: "aurotrone/aurotrone/.github/workflows/full-release-validation.yml@refs/heads/main",
   inputs: { mode: "decision", source_admitted: true },
   boatReleaseRunnerGroup: "boat-watchers",
   additionalNeeds: {
@@ -46,9 +46,9 @@ it.each(["decision", "drain"])("preserves %s admission and cleanup after failure
   expect(admits(cleanup, { ...failedProvision, cancelled: true })).toBe(true);
   expect(admits(provision, { cancelled: true })).toBe(false);
   for (const overrides of [
-    { repository: "fork/o" },
+    { repository: "fork/aurotrone" },
     { eventName: "pull_request" },
-    { workflowRef: "o/o/.github/workflows/other.yml@refs/heads/main" },
+    { workflowRef: "aurotrone/aurotrone/.github/workflows/other.yml@refs/heads/main" },
     { inputs: { mode: "unknown", source_admitted: true } },
   ]) {
     expect(admits(provision, overrides)).toBe(false);
@@ -110,7 +110,7 @@ it("passes matching role and same-run receipts to the existing lifecycle owner",
     expect(environment.with["install-deps"]).toBe("false");
     const install = workflow.requiredWorkflowStep(job.steps, "Install runner tooling");
     expect(install.run).toContain(
-      "--filter o... --frozen-lockfile --prefer-offline --ignore-scripts",
+      "--filter aurotrone... --frozen-lockfile --prefer-offline --ignore-scripts",
     );
   }
   const recovery = workflow.requiredWorkflowStep(

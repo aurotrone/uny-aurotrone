@@ -16,9 +16,9 @@ import {
 import { createTestPluginApi } from "../../src/plugin-sdk/plugin-test-api.js";
 import * as processRuntime from "../../src/plugin-sdk/process-runtime.js";
 import { createPluginRuntimeMock } from "../../src/plugin-sdk/test-helpers/plugin-runtime-mock.js";
-import type { OPluginApi, WorkerProvider } from "../../src/plugins/types.js";
+import type { AurotronePluginApi, WorkerProvider } from "../../src/plugins/types.js";
 import { createDeferredCore } from "../../src/shared/deferred.js";
-import { closeOAgentDatabases } from "../../src/state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabases } from "../../src/state/aurotrone-agent-db-lifecycle.js";
 
 support.setupWorkerEnvironmentServiceSuite();
 const identity = {
@@ -39,7 +39,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
-  closeOAgentDatabases();
+  closeAurotroneAgentDatabases();
   resetPluginStateStoreForTests();
 });
 
@@ -165,7 +165,7 @@ it.each([
         return result();
       });
     const providers: WorkerProvider[] = [];
-    const lifecycles: Parameters<OPluginApi["lifecycle"]["registerRuntimeLifecycle"]>[0][] =
+    const lifecycles: Parameters<AurotronePluginApi["lifecycle"]["registerRuntimeLifecycle"]>[0][] =
       [];
     const api = createTestPluginApi({
       id: "crabbox",
@@ -197,7 +197,7 @@ it.each([
           mode: "connect",
           setupCode: "synthetic-setup",
           setupId: enrolled.nodeSetupId,
-          oVersion: support.NODE_BOOTSTRAP.oVersion,
+          aurotroneVersion: support.NODE_BOOTSTRAP.aurotroneVersion,
           displayName: "Synthetic worker",
           nodeBootstrap: support.NODE_BOOTSTRAP,
           waitForDeviceId: async () => "node-authority",

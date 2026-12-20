@@ -1,6 +1,6 @@
 import "./test/dom.setup.ts";
 import assert from "node:assert/strict";
-import type { ControlUiPage } from "o/plugin-sdk/control-ui";
+import type { ControlUiPage } from "aurotrone/plugin-sdk/control-ui";
 import { expect, it, vi } from "vitest";
 import workboardPlugin from "./index.ts";
 import { workboardTestHost } from "./test/host.setup.ts";

@@ -1,4 +1,4 @@
-package ai.o.app.ui.design
+package ai.aurotrone.app.ui.design
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview

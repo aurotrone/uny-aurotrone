@@ -11,13 +11,13 @@ import {
   tryBeginGatewaySuspendAdmission,
 } from "../../process/gateway-work-admission.js";
 import { chatRef } from "../../sessions/chat-ref.js";
-import { claimOStateOwnership } from "../../state/o-state-ownership-operations.js";
+import { claimAurotroneStateOwnership } from "../../state/aurotrone-state-ownership-operations.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../../test-utils/channel-plugins.js";
 import { withEnv, withEnvAsync } from "../../test-utils/env.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { createInitialDeliveryProducerClaim } from "../delivery-queue-sqlite-claim.kernel.js";
 import { captureDeliveryQueueStateContext } from "../delivery-queue-sqlite.js";
-import { OStateExternalOwnershipError } from "../sqlite-lifecycle-errors.js";
+import { AurotroneStateExternalOwnershipError } from "../sqlite-lifecycle-errors.js";
 import { deliverOutboundPayloads } from "./deliver.js";
 import { ackDelivery, retireUnsentDelivery } from "./delivery-queue-ack.js";
 import {
@@ -84,7 +84,7 @@ describe("delivery queue entry state", () => {
   };
   function claimRoot(stateDir: string) {
     ambient(stateDir, "external");
-    claimOStateOwnership("queue-fixture", { env: process.env });
+    claimAurotroneStateOwnership("queue-fixture", { env: process.env });
     return captureDeliveryQueueStateContext(stateDir);
   }
   const enqueue = (stateDir: string, queuePolicy?: "required") =>
@@ -291,7 +291,7 @@ describe("delivery queue entry state", () => {
     const custom = customDelivery();
     await expect(
       resumeDrain({ deliver: custom }, () => vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "external")),
-    ).rejects.toBeInstanceOf(OStateExternalOwnershipError);
+    ).rejects.toBeInstanceOf(AurotroneStateExternalOwnershipError);
     expect(custom).not.toHaveBeenCalled();
     expect(sendText).not.toHaveBeenCalled();
     expect(await loadPendingDelivery(queueId, originalRoot, context)).not.toBeNull();
@@ -375,7 +375,7 @@ describe("delivery queue entry state", () => {
             : operation === "owners"
               ? findDeliveryIntentOwner(id, undefined, captured)
               : ackDelivery(id, undefined, undefined, captured);
-        await expect(result).rejects.toBeInstanceOf(OStateExternalOwnershipError);
+        await expect(result).rejects.toBeInstanceOf(AurotroneStateExternalOwnershipError);
         expect(await loadPendingDelivery(id, undefined, external)).not.toBeNull();
       });
     },

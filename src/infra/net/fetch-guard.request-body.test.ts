@@ -39,6 +39,6 @@ it("dispatches fresh bytes from an immutable Blob across redirects and retries",
   }
   expect(fetchImpl).toHaveBeenCalledTimes(4);
 
-  // nosemgrep: security.opengrep.ghsa-p536-vvpp-9mc8.o.web-fetch-or-media-unbounded-response-read
+  // nosemgrep: security.opengrep.ghsa-p536-vvpp-9mc8.aurotrone.web-fetch-or-media-unbounded-response-read
   expect(await body.text()).toBe(payload);
 });

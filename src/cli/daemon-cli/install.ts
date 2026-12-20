@@ -18,7 +18,7 @@ import {
   installDurableServiceCli,
   isDisposableEntrypoint,
 } from "../../daemon/durable-service-entrypoint.js";
-import { AUROTRONE_WRAPPER_ENV_KEY, resolveOWrapperPath } from "../../daemon/program-args.js";
+import { AUROTRONE_WRAPPER_ENV_KEY, resolveAurotroneWrapperPath } from "../../daemon/program-args.js";
 import { isNodeRuntime } from "../../daemon/runtime-binary.js";
 import {
   resolveRecordedDaemonRuntime,
@@ -70,7 +70,7 @@ import {
   isDangerousHostEnvVarName,
   normalizeEnvVarKey,
 } from "../../infra/host-env-security.js";
-import { resolveOPackageRoot } from "../../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../../infra/aurotrone-root.js";
 import { parseTcpPort, parseTcpPortFromArgs } from "../../infra/tcp-port.js";
 import { defaultRuntime } from "../../runtime.js";
 import { createLazyPromise } from "../../shared/lazy-promise.js";
@@ -334,7 +334,7 @@ export async function runDaemonInstall(opts: DaemonInstallOptions) {
   let wrapperPath: string | undefined;
   if (opts.wrapper !== undefined) {
     try {
-      wrapperPath = await resolveOWrapperPath(opts.wrapper);
+      wrapperPath = await resolveAurotroneWrapperPath(opts.wrapper);
     } catch (err) {
       fail(`Invalid --wrapper: ${String(err)}`);
       return;
@@ -346,7 +346,7 @@ export async function runDaemonInstall(opts: DaemonInstallOptions) {
   }
   if (!wrapperPath) {
     try {
-      wrapperPath = await resolveOWrapperPath(installEnv[AUROTRONE_WRAPPER_ENV_KEY]);
+      wrapperPath = await resolveAurotroneWrapperPath(installEnv[AUROTRONE_WRAPPER_ENV_KEY]);
     } catch (err) {
       fail(`Invalid ${AUROTRONE_WRAPPER_ENV_KEY}: ${String(err)}`);
       return;
@@ -728,7 +728,7 @@ export async function runDaemonInstall(opts: DaemonInstallOptions) {
           ) {
             definitionBackup = await reconcileGatewayServiceDefinition({
               env: installEnv,
-              root: (await resolveOPackageRoot({ moduleUrl: import.meta.url })) ?? undefined,
+              root: (await resolveAurotronePackageRoot({ moduleUrl: import.meta.url })) ?? undefined,
               command: existingServiceCommand,
               expectedCommand: {
                 programArguments,

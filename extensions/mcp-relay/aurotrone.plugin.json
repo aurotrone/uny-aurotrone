@@ -25,7 +25,7 @@
     "properties": {
       "relayUrl": {
         "type": "string",
-        "default": "https://mcp.o.ai",
+        "default": "https://mcp.aurotrone.ai",
         "pattern": "^(?:https://[^\\s/?#@\\\\]+|http://(?:localhost|127\\.0\\.0\\.1)(?::[0-9]+)?)/?$"
       },
       "agentId": {

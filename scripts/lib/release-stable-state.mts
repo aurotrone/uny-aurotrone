@@ -252,10 +252,10 @@ export function resumeCommand(
     args.push("--from", phase);
   }
   const retained: [string, string | undefined][] = [
-    ["repo", options.repo !== "o/o" ? options.repo : undefined],
+    ["repo", options.repo !== "aurotrone/aurotrone" ? options.repo : undefined],
     [
       "releases-repo",
-      options.releasesRepo !== "o/releases" ? options.releasesRepo : undefined,
+      options.releasesRepo !== "aurotrone/releases" ? options.releasesRepo : undefined,
     ],
     ["state-dir", options.stateDir],
     ["operator", options.operator],
@@ -566,7 +566,7 @@ export async function probeCapabilities(ctx: ReleaseContext, toolingSha: string)
   }
   const publisher = await ctx.run(
     "git",
-    ["show", `${toolingSha}:.github/workflows/o-release-publish.yml`],
+    ["show", `${toolingSha}:.github/workflows/aurotrone-release-publish.yml`],
     { allowFailure: true },
   );
   const children = await ctx.run(
@@ -576,7 +576,7 @@ export async function probeCapabilities(ctx: ReleaseContext, toolingSha: string)
   );
   const npmPublisher = await ctx.run(
     "git",
-    ["show", `${toolingSha}:.github/workflows/o-npm-release.yml`],
+    ["show", `${toolingSha}:.github/workflows/aurotrone-npm-release.yml`],
     { allowFailure: true },
   );
   ctx.state.capabilities = {

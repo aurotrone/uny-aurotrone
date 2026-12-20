@@ -1,4 +1,4 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection

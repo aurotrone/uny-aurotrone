@@ -1,10 +1,10 @@
 import AppKit
 import Foundation
-import OKit
+import AurotroneKit
 
 /// Accountless node enrollment. Account/owner signing and operator grants remain separate.
 @MainActor
-final class OnboardingNodeInvitationService: OnboardingOIDService {
+final class OnboardingNodeInvitationService: OnboardingAurotroneIDService {
     let unavailableReason: String?
     var accountUnavailableReason: String? {
         self.unavailableReason ?? """
@@ -14,60 +14,60 @@ final class OnboardingNodeInvitationService: OnboardingOIDService {
     }
 
     private let databaseURL: URL
-    private let pendingStore: MacOIDDeviceStore?
+    private let pendingStore: MacAurotroneIDDeviceStore?
     private let readInvitation: () throws -> String
     private let requiresV2: (String, String) -> Bool
-    private let describeNode: () async throws -> OIDNodeEnrollmentDescription
-    private let identityStore: (UUID) -> any OIDNodeIdentityStore
-    private let http: any OIDNodeEnrollmentHTTP
+    private let describeNode: () async throws -> AurotroneIDNodeEnrollmentDescription
+    private let identityStore: (UUID) -> any AurotroneIDNodeIdentityStore
+    private let http: any AurotroneIDNodeEnrollmentHTTP
     private let now: @Sendable () -> Int64
-    private let install: (MacNodeOIDTarget) -> Void
-    private let isConnected: (MacNodeOIDTarget) -> Bool
+    private let install: (MacNodeAurotroneIDTarget) -> Void
+    private let isConnected: (MacNodeAurotroneIDTarget) -> Bool
     private var invitation: String?
-    private var invitationV2: OIDV2Invitation?
-    private var pendingV2: (id: UUID, join: OIDV2Join)?
+    private var invitationV2: AurotroneIDV2Invitation?
+    private var pendingV2: (id: UUID, join: AurotroneIDV2Join)?
     private var origin: String?
     private var hostname: String?
-    private var description: OIDNodeEnrollmentDescription?
-    private var authority: MacNodeOIDRouteAuthority?
-    private var enrollment: Task<MacNodeOIDTarget, Error>?
-    private var installedTarget: MacNodeOIDTarget?
+    private var description: AurotroneIDNodeEnrollmentDescription?
+    private var authority: MacNodeAurotroneIDRouteAuthority?
+    private var enrollment: Task<MacNodeAurotroneIDTarget, Error>?
+    private var installedTarget: MacNodeAurotroneIDTarget?
 
     convenience init() {
         self.init(
-            databaseURL: MacNodeOIDSelectionStore.shared.databaseURL,
+            databaseURL: MacNodeAurotroneIDSelectionStore.shared.databaseURL,
             pendingStore: .shared,
-            unavailableReason: OIDNodeNativeEndpoint.isPackaged ? nil :
+            unavailableReason: AurotroneIDNodeNativeEndpoint.isPackaged ? nil :
                 "Node invitations are not available in this build because the native transport is not packaged.",
             readInvitation: {
                 guard let link = NSPasteboard.general.string(forType: .string) else {
-                    throw OIDNodeEnrollmentError.invalidLink
+                    throw AurotroneIDNodeEnrollmentError.invalidLink
                 }
                 return link
             },
-            requiresV2: { MacOIDDeviceStore.shared.requiresV2(hostname: $0, auroID: $1) },
-            describeNode: { try await MacNodeModeCoordinator.shared.AurotroneIDEnrollmentDescription() },
+            requiresV2: { MacAurotroneIDDeviceStore.shared.requiresV2(hostname: $0, auroID: $1) },
+            describeNode: { try await MacNodeModeCoordinator.shared.openAuroIDEnrollmentDescription() },
             install: {
-                MacNodeModeCoordinator.shared.selectOIDTarget($0)
+                MacNodeModeCoordinator.shared.selectAurotroneIDTarget($0)
                 MacNodeModeCoordinator.shared.start()
             },
-            isConnected: { MacNodeModeCoordinator.shared.isOIDTargetConnected($0) })
+            isConnected: { MacNodeModeCoordinator.shared.isAurotroneIDTargetConnected($0) })
     }
 
     init(
         databaseURL: URL,
-        pendingStore: MacOIDDeviceStore? = nil,
+        pendingStore: MacAurotroneIDDeviceStore? = nil,
         unavailableReason: String? = nil,
         readInvitation: @escaping () throws -> String,
         requiresV2: @escaping (String, String) -> Bool = { _, _ in false },
-        describeNode: @escaping () async throws -> OIDNodeEnrollmentDescription,
-        identityStore: @escaping (UUID) -> any OIDNodeIdentityStore = {
-            OIDNodeIdentityKeychainStore(enrollmentID: $0)
+        describeNode: @escaping () async throws -> AurotroneIDNodeEnrollmentDescription,
+        identityStore: @escaping (UUID) -> any AurotroneIDNodeIdentityStore = {
+            AurotroneIDNodeIdentityKeychainStore(enrollmentID: $0)
         },
-        http: any OIDNodeEnrollmentHTTP = OIDNodeEnrollmentURLSession(),
+        http: any AurotroneIDNodeEnrollmentHTTP = AurotroneIDNodeEnrollmentURLSession(),
         now: @escaping @Sendable () -> Int64 = { Int64(Date().timeIntervalSince1970) },
-        install: @escaping (MacNodeOIDTarget) -> Void,
-        isConnected: @escaping (MacNodeOIDTarget) -> Bool)
+        install: @escaping (MacNodeAurotroneIDTarget) -> Void,
+        isConnected: @escaping (MacNodeAurotroneIDTarget) -> Bool)
     {
         self.databaseURL = databaseURL
         self.pendingStore = pendingStore
@@ -82,13 +82,13 @@ final class OnboardingNodeInvitationService: OnboardingOIDService {
         self.isConnected = isConnected
     }
 
-    func start(_ intent: OnboardingOIDIntent) async throws -> OnboardingOIDStep {
+    func start(_ intent: OnboardingAurotroneIDIntent) async throws -> OnboardingAurotroneIDStep {
         self.cancel()
         switch intent {
         case .joinNode:
             guard let pending = try self.pendingStore?.pendingNode() else { return .nodeInvitation }
             let description = try pending.join.nodeDescription()
-            self.authority = MacNodeOIDRouteAuthority()
+            self.authority = MacNodeAurotroneIDRouteAuthority()
             self.pendingV2 = (pending.id, pending.join)
             self.origin = pending.origin.absoluteString
             self.description = description
@@ -100,7 +100,7 @@ final class OnboardingNodeInvitationService: OnboardingOIDService {
         }
     }
 
-    func perform(_ action: OnboardingOIDAction) async throws -> OnboardingOIDStep {
+    func perform(_ action: OnboardingAurotroneIDAction) async throws -> OnboardingAurotroneIDStep {
         switch action {
         case .cancelNode:
             if let pendingV2, self.installedTarget == nil { self.pendingStore?.clearPendingNode(pendingV2.id) }
@@ -108,15 +108,15 @@ final class OnboardingNodeInvitationService: OnboardingOIDService {
             return .nodeInvitation
         case let .pasteNodeInvitation(discoveryOrigin):
             self.cancel()
-            let authority = MacNodeOIDRouteAuthority()
+            let authority = MacNodeAurotroneIDRouteAuthority()
             self.authority = authority
             // An entered origin wins over the one the owner's invitation carries.
             let entered = discoveryOrigin.isEmpty
-                ? nil : try OIDNodeEnrollmentLink.discoveryOrigin(discoveryOrigin)
+                ? nil : try AurotroneIDNodeEnrollmentLink.discoveryOrigin(discoveryOrigin)
             let invitation = try self.readInvitation()
-            if let link = try? OIDV2Invitation(invitation, kind: .node) {
-                guard let origin = entered ?? MacOIDConfiguration.current()?.discoveryOrigin else {
-                    throw OIDNodeEnrollmentError.discoveryOriginRequired
+            if let link = try? AurotroneIDV2Invitation(invitation, kind: .node) {
+                guard let origin = entered ?? MacAurotroneIDConfiguration.current()?.discoveryOrigin else {
+                    throw AurotroneIDNodeEnrollmentError.discoveryOriginRequired
                 }
                 let description = try await self.describeNode()
                 try authority.check()
@@ -129,12 +129,12 @@ final class OnboardingNodeInvitationService: OnboardingOIDService {
                     device: description.displayName,
                     capabilities: description.commands.joined(separator: ", "))
             }
-            let link = try OIDNodeEnrollmentLink(invitation)
+            let link = try AurotroneIDNodeEnrollmentLink(invitation)
             guard !self.requiresV2(link.hostname, link.auroID) else {
-                throw OIDNodeEnrollmentError.unsupportedVersion
+                throw AurotroneIDNodeEnrollmentError.unsupportedVersion
             }
             guard let origin = entered ?? link.discoveryOrigin else {
-                throw OIDNodeEnrollmentError.discoveryOriginRequired
+                throw AurotroneIDNodeEnrollmentError.discoveryOriginRequired
             }
             let description = try await self.describeNode()
             try authority.check()
@@ -151,7 +151,7 @@ final class OnboardingNodeInvitationService: OnboardingOIDService {
         case .requestNode:
             guard self.enrollment == nil, let invitation = self.invitation, let origin = self.origin,
                   let hostname = self.hostname, let description = self.description,
-                  let authority = self.authority else { throw OIDNodeEnrollmentError.invalidLink }
+                  let authority = self.authority else { throw AurotroneIDNodeEnrollmentError.invalidLink }
             try authority.check()
             self.invitation = nil
             let id = UUID()
@@ -161,13 +161,13 @@ final class OnboardingNodeInvitationService: OnboardingOIDService {
             let now = self.now
             let codes = AsyncThrowingStream<String, Error>.makeStream()
             self.enrollment = Task {
-                let store = OIDNodeNativeTrustStore(
+                let store = AurotroneIDNodeNativeTrustStore(
                     databaseURL: databaseURL, enrollmentID: id, assertCurrent: { try authority.check() })
                 do {
                     try authority.check()
-                    let identity = try await OIDNodeIdentity.loadOrCreate(store: identityStore)
+                    let identity = try await AurotroneIDNodeIdentity.loadOrCreate(store: identityStore)
                     try authority.check()
-                    let client = OIDNodeEnrollmentClient(http: http, trustStore: store, now: now)
+                    let client = AurotroneIDNodeEnrollmentClient(http: http, trustStore: store, now: now)
                     _ = try await client.enroll(
                         joinLink: invitation,
                         discoveryOrigin: origin,
@@ -179,7 +179,7 @@ final class OnboardingNodeInvitationService: OnboardingOIDService {
                         })
                     try authority.check()
                     await store.close()
-                    return MacNodeOIDTarget(
+                    return MacNodeAurotroneIDTarget(
                         hostname: hostname, enrollmentID: id, databaseURL: databaseURL, identityStore: identityStore)
                 } catch {
                     codes.continuation.finish(throwing: error)
@@ -195,7 +195,7 @@ final class OnboardingNodeInvitationService: OnboardingOIDService {
             return try await self.checkV2()
         case .checkApproval:
             guard let enrollment = self.enrollment, let authority = self.authority else {
-                throw OIDNodeEnrollmentError.notAdmitted
+                throw AurotroneIDNodeEnrollmentError.notAdmitted
             }
             let target = try await enrollment.value
             // No await between current-attempt validation and the coordinator's installation.
@@ -210,16 +210,16 @@ final class OnboardingNodeInvitationService: OnboardingOIDService {
         }
     }
 
-    private func requestV2() async throws -> OnboardingOIDStep {
-        guard let authority, let origin, let description else { throw OIDNodeEnrollmentError.invalidLink }
+    private func requestV2() async throws -> OnboardingAurotroneIDStep {
+        guard let authority, let origin, let description else { throw AurotroneIDNodeEnrollmentError.invalidLink }
         try authority.check()
         if let invitationV2 {
-            self.pendingV2 = try (UUID(), OIDV2Join(invitation: invitationV2, node: description))
+            self.pendingV2 = try (UUID(), AurotroneIDV2Join(invitation: invitationV2, node: description))
             self.invitationV2 = nil
         }
-        guard let pending = self.pendingV2 else { throw OIDNodeEnrollmentError.invalidLink }
-        let discoveryOrigin = try OIDNodeEnrollmentLink.discoveryOrigin(origin)
-        let discovery = OIDDiscoveryAccount(origin: discoveryOrigin, http: self.http, now: self.now)
+        guard let pending = self.pendingV2 else { throw AurotroneIDNodeEnrollmentError.invalidLink }
+        let discoveryOrigin = try AurotroneIDNodeEnrollmentLink.discoveryOrigin(origin)
+        let discovery = AurotroneIDDiscoveryAccount(origin: discoveryOrigin, http: self.http, now: self.now)
         var request = pending.join
         if !request.submitted {
             try self.pendingStore?.stageNode(.init(id: pending.id, origin: discoveryOrigin, join: request))
@@ -235,17 +235,17 @@ final class OnboardingNodeInvitationService: OnboardingOIDService {
             approvalURL: nil)
     }
 
-    private func checkV2() async throws -> OnboardingOIDStep {
+    private func checkV2() async throws -> OnboardingAurotroneIDStep {
         guard let authority, let pending = self.pendingV2, let origin, let description else {
-            throw OIDNodeEnrollmentError.notAdmitted
+            throw AurotroneIDNodeEnrollmentError.notAdmitted
         }
         try authority.check()
         if let target = self.installedTarget {
             return .nodeConnection(auro: target.hostname, connected: self.isConnected(target))
         }
-        let discoveryOrigin = try OIDNodeEnrollmentLink.discoveryOrigin(origin)
-        guard let relay = MacOIDConfiguration.current()?.relayURL else {
-            throw OIDNodeEnrollmentError.unavailable
+        let discoveryOrigin = try AurotroneIDNodeEnrollmentLink.discoveryOrigin(origin)
+        guard let relay = MacAurotroneIDConfiguration.current()?.relayURL else {
+            throw AurotroneIDNodeEnrollmentError.unavailable
         }
         let request = pending.join
         guard request.submitted else { return try await self.requestV2() }
@@ -258,14 +258,14 @@ final class OnboardingNodeInvitationService: OnboardingOIDService {
         do {
             try authority.check()
         } catch {
-            if approved != nil { OIDV2Credential.forget(enrollmentID: pending.id) }
+            if approved != nil { AurotroneIDV2Credential.forget(enrollmentID: pending.id) }
             throw error
         }
         guard let approved else {
             return .compareCode(
                 auro: request.hostname, device: description.displayName, code: request.code, approvalURL: nil)
         }
-        let target = MacNodeOIDTarget(
+        let target = MacNodeAurotroneIDTarget(
             hostname: approved.hostname,
             enrollmentID: pending.id,
             databaseURL: self.databaseURL,

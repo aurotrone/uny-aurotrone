@@ -11,7 +11,7 @@ import { getHeapStatistics } from "node:v8";
 const { values } = parseArgs({
   options: {
     root: { type: "string" },
-    source: { type: "string", default: "src/state/o-agent-db-validation-cache.ts" },
+    source: { type: "string", default: "src/state/aurotrone-agent-db-validation-cache.ts" },
     iterations: { type: "string", default: "1000" },
   },
 });
@@ -32,7 +32,7 @@ registerHooks({
   load(url, context, nextLoad) {
     if (
       url.startsWith("file:") &&
-      new URL(url).pathname.endsWith("/o-agent-db-validation-cache.ts")
+      new URL(url).pathname.endsWith("/aurotrone-agent-db-validation-cache.ts")
     ) {
       loaded = true;
       return { format: "module", source: stripTypeScriptTypes(source), shortCircuit: true };
@@ -47,21 +47,21 @@ applyLoggingConfig({
   consoleLevel: "silent",
 });
 const {
-  openOAgentDatabase,
-  closeOAgentDatabasesAsync,
-  runOAgentWriteTransaction,
-} = await import("../../src/state/o-agent-db.ts");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.ts");
+  openAurotroneAgentDatabase,
+  closeAurotroneAgentDatabasesAsync,
+  runAurotroneAgentWriteTransaction,
+} = await import("../../src/state/aurotrone-agent-db.ts");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.ts");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.ts");
 const {
-  captureOAgentDatabaseReadValidation: capture,
-  releaseOAgentDatabaseReadValidation: releaseValidation,
-} = await import("../../src/state/o-agent-db-validation-cache.ts");
+  captureAurotroneAgentDatabaseReadValidation: capture,
+  releaseAurotroneAgentDatabaseReadValidation: releaseValidation,
+} = await import("../../src/state/aurotrone-agent-db-validation-cache.ts");
 assert(loaded, "Requested validation owner was not loaded");
 const options = { agentId: "synthetic", env: { AUROTRONE_STATE_DIR: root } };
-const database = openOAgentDatabase(options);
-runOAgentWriteTransaction((owner) => {
+const database = openAurotroneAgentDatabase(options);
+runAurotroneAgentWriteTransaction((owner) => {
   for (let i = 0; i < 5000; i++) {
     writeSessionEntry(owner, `agent:synthetic:session-${i}`, {
       sessionId: `synthetic-${i}`,
@@ -150,8 +150,8 @@ try {
   }
   commands.close();
 } finally {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   await flushLogger();
   fs.rmSync(root, { recursive: true, force: true });
 }

@@ -145,7 +145,7 @@ it.for(cases)(
     const instruction = path.join(root, "instructions.txt");
     await fs.writeFile(instruction, "INITIAL_POLICY");
     await fs.writeFile(
-      path.join(plugin, "o.plugin.json"),
+      path.join(plugin, "aurotrone.plugin.json"),
       JSON.stringify({
         id: "recovery-instructions",
         activation: { onStartup: true },
@@ -771,12 +771,12 @@ module.exports = {
         const failureNotices = failedHistory.messages.filter(
           (message) =>
             isRecord(message) &&
-            isRecord(message.oRunError) &&
-            message.oRunError.runId === continued.runId,
+            isRecord(message.aurotroneRunError) &&
+            message.aurotroneRunError.runId === continued.runId,
         );
         expect(failureNotices).toMatchObject([
           {
-            oRunError: {
+            aurotroneRunError: {
               runId: continued.runId,
               summary: SHUTDOWN_FAILURE_DETAIL,
               summaryAsTitle: true,

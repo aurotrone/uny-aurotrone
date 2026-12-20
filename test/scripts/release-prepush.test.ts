@@ -72,7 +72,7 @@ describe("release:prepush", () => {
 
   it.each([false, true])("pushes an audited first cut (shallow: %s)", (shallow) => {
     const root = process.cwd();
-    const repo = mkdtempSync(join(tmpdir(), "o-release-baseline-"));
+    const repo = mkdtempSync(join(tmpdir(), "aurotrone-release-baseline-"));
     const remote = join(repo, "remote.git");
     let checkout = join(repo, "checkout");
     mkdirSync(checkout);

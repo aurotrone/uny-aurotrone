@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   applyLocalSetupWorkspaceConfig,
   applySkipBootstrapConfig,
@@ -14,11 +14,11 @@ import {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const current = "/tmp/current-workspace";
 const requested = "/tmp/requested-workspace";
-const workspaceConfig: OConfig = { agents: { defaults: { workspace: current } } };
+const workspaceConfig: AurotroneConfig = { agents: { defaults: { workspace: current } } };
 afterEach(() => vi.restoreAllMocks());
 
 it("sets skipBootstrap without mutating the existing agent defaults or other config", () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       defaults: { workspace: "/tmp/workspace" },
       entries: { ops: { name: "Operations" } },
@@ -35,7 +35,7 @@ it("sets skipBootstrap without mutating the existing agent defaults or other con
 });
 
 it("defaults to full tools and preserves independent policies on rerun", () => {
-  const baseConfig: OConfig = {
+  const baseConfig: AurotroneConfig = {
     tools: {
       allow: ["group:aurotrone"],
       deny: ["exec"],
@@ -74,7 +74,7 @@ it.each([
     { tools: { profile: "messaging", alsoAllow: ["exec"] } },
     'Tool profile: messaging (tools.profile). This profile allows chat, messages and sessions, but not files, commands or the web. These settings also change which tools the agent gets: tools.alsoAllow. To widen it, set tools.profile to "full".',
   ],
-] satisfies Array<[string, OConfig, string]>)(
+] satisfies Array<[string, AurotroneConfig, string]>)(
   "names the tool profile setup leaves when %s",
   (_case, base, line) => {
     const config = applyLocalSetupWorkspaceConfig(base, "/tmp/workspace");
@@ -83,7 +83,7 @@ it.each([
 );
 
 it.each([false, true])("moves a roster workspace only with confirmation (%s)", (confirmed) => {
-  const baseConfig: OConfig = {
+  const baseConfig: AurotroneConfig = {
     agents: {
       ...workspaceConfig.agents,
       entries: { main: {}, ops: {} },
@@ -102,7 +102,7 @@ it.each([false, true])("moves a roster workspace only with confirmation (%s)", (
 });
 
 it("keeps fresh-install workspace writes when only inference state exists on disk", async () => {
-  const stateDir = tempDirs.make("o-onboard-state-");
+  const stateDir = tempDirs.make("aurotrone-onboard-state-");
   await fs.mkdir(path.join(stateDir, "agents", "main", "sessions"), { recursive: true });
   const env = { HOME: stateDir, AUROTRONE_STATE_DIR: stateDir };
 

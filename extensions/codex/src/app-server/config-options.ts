@@ -1,10 +1,10 @@
-import type { PluginRuntime } from "o/plugin-sdk/core";
-import { resolvePositiveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { resolvePositiveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
 import {
   normalizeTrimmedStringList,
   parseBooleanValue,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { parse as parseToml } from "smol-toml";
 import type {
   CodexAppServerCommandSource,
@@ -14,16 +14,16 @@ import type {
   CodexManagedCommandOrder,
   CodexComputerUseConfig,
   CodexPluginConfig,
-  OExecMode,
-  OExecPolicyForCodexAppServer,
+  AurotroneExecMode,
+  AurotroneExecPolicyForCodexAppServer,
   ProviderAuthAliasConfig,
   ResolvedCodexComputerUseConfig,
 } from "./config-contracts.js";
 import {
-  assertCodexAppServerAllowedForOExecMode,
+  assertCodexAppServerAllowedForAurotroneExecMode,
   resolveApprovalPolicy,
-  resolveCodexPolicyModeForOExecMode,
-  resolveEffectiveOExecModeForCodexAppServer,
+  resolveCodexPolicyModeForAurotroneExecMode,
+  resolveEffectiveAurotroneExecModeForCodexAppServer,
   resolveSandbox,
   selectForcedDangerFullAccessSandbox,
   selectForcedPromptingSandbox,
@@ -82,8 +82,8 @@ export function createCodexAppServerConfig({
   function resolveRuntimeOptions(
     params: {
       pluginConfig?: CodexPluginConfig;
-      execMode?: OExecMode;
-      execPolicy?: OExecPolicyForCodexAppServer;
+      execMode?: AurotroneExecMode;
+      execPolicy?: AurotroneExecPolicyForCodexAppServer;
       sessionPermissionMode?: "read-only" | "guarded" | "workspace" | "full";
       modelProvider?: string;
       model?: string;
@@ -94,7 +94,7 @@ export function createCodexAppServerConfig({
       requirementsToml?: string | null;
       platform?: NodeJS.Platform;
       hostName?: string;
-      AurotroneSandboxActive?: boolean;
+      openAuroSandboxActive?: boolean;
       managedCommandOrder?: CodexManagedCommandOrder;
     },
     connectionScope: "harness" | "supervision",
@@ -130,15 +130,15 @@ export function createCodexAppServerConfig({
     const url = readNonEmptyString(config.url) ?? (transport === "unix" ? "unix://" : undefined);
     const connectionClass = inferCodexAppServerConnectionClass({ transport, url });
     const remoteWorkspaceRoot = readNonEmptyString(config.remoteWorkspaceRoot);
-    const execMode = resolveEffectiveOExecModeForCodexAppServer(params);
+    const execMode = resolveEffectiveAurotroneExecModeForCodexAppServer(params);
     if (!params.sessionPermissionMode) {
-      assertCodexAppServerAllowedForOExecMode(execMode);
+      assertCodexAppServerAllowedForAurotroneExecMode(execMode);
     }
     const explicitPolicyMode = config.mode ?? resolvePolicyMode(env.AUROTRONE_CODEX_APP_SERVER_MODE);
     const configuredSandbox =
       config.sandbox ?? resolveSandbox(env.AUROTRONE_CODEX_APP_SERVER_SANDBOX);
     const explicitApprovalsReviewer = config.approvalsReviewer;
-    const normalizedPolicyMode = resolveCodexPolicyModeForOExecMode(execMode);
+    const normalizedPolicyMode = resolveCodexPolicyModeForAurotroneExecMode(execMode);
     const ignoreLegacyYoloPolicyMode =
       normalizedPolicyMode === "guardian" && explicitPolicyMode === "yolo";
     const canUseModelBackedReviewer = canUseCodexModelBackedApprovalsReviewerForModel(
@@ -167,7 +167,7 @@ export function createCodexAppServerConfig({
     const forceUserReviewer = forceUserReviewerForUnknownModel || forceUserReviewerForExecMode;
     const forceGuardianReviewer = execMode === "auto" && canUseModelBackedReviewer;
     const execModeRequiringPromptingApprovals:
-      | Extract<OExecMode, "auto" | "ask">
+      | Extract<AurotroneExecMode, "auto" | "ask">
       | undefined =
       execMode === "auto" || execMode === "ask" ? execMode : forceUserReviewer ? "ask" : undefined;
     const forceDangerFullAccessSandbox =
@@ -213,7 +213,7 @@ export function createCodexAppServerConfig({
               ? selectForcedDangerFullAccessSandbox({
                   configuredSandbox,
                   defaultPolicy,
-                  AurotroneSandboxActive: Boolean(params.AurotroneSandboxActive),
+                  openAuroSandboxActive: Boolean(params.openAuroSandboxActive),
                 })
               : selectForcedPromptingSandbox({
                   configuredSandbox,

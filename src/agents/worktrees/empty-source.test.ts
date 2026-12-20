@@ -9,7 +9,7 @@ import {
 import { gitNullConfigPath } from "../../infra/git-exec.js";
 import { createWarnLogCapture } from "../../logging/test-helpers/warn-log-capture.js";
 import * as commandExec from "../../process/exec.js";
-import * as stateLease from "../../state/o-state-lease.js";
+import * as stateLease from "../../state/aurotrone-state-lease.js";
 import { withWorktreeAllocationLease as withAllocation } from "./allocation.js";
 import { isEmptyWorktreeSource } from "./empty-source.js";
 import { requireGit, runGit } from "./git.js";
@@ -21,9 +21,9 @@ import { useWorktreeStateRoots } from "./state-fixture.test-support.js";
 
 const identity = {
   GIT_AUTHOR_NAME: "Aurotrone Test",
-  GIT_AUTHOR_EMAIL: "o-test@example.invalid",
+  GIT_AUTHOR_EMAIL: "aurotrone-test@example.invalid",
   GIT_COMMITTER_NAME: "Aurotrone Test",
-  GIT_COMMITTER_EMAIL: "o-test@example.invalid",
+  GIT_COMMITTER_EMAIL: "aurotrone-test@example.invalid",
 };
 
 describe("empty managed workspaces", () => {
@@ -41,7 +41,7 @@ describe("empty managed workspaces", () => {
     updateRegistryWorktree(env, id, { removedAt: Date.now() - SNAPSHOT_RETENTION_MS - 1 });
 
   beforeEach(() => {
-    root = tempDirs.make("o-empty-workspace-");
+    root = tempDirs.make("aurotrone-empty-workspace-");
     vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
     vi.stubEnv("GIT_CONFIG_GLOBAL", gitNullConfigPath());
     env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
@@ -107,7 +107,7 @@ describe("empty managed workspaces", () => {
     await requireGit(first.path, ["add", "notes.md"]);
     await requireGit(first.path, ["commit", "-m", "Task progress"], { env: identity });
     await requireGit(first.path, ["remote", "add", "origin", "https://example.invalid/first.git"]);
-    await requireGit(first.path, ["config", "o.taskMarker", "first"]);
+    await requireGit(first.path, ["config", "aurotrone.taskMarker", "first"]);
     const attachment = Buffer.from([0, 1, 128, 255]);
     await fs.writeFile(path.join(first.path, "attachment.bin"), attachment);
     const removed = await service.remove({ id: first.id, reason: "archive" });
@@ -121,7 +121,7 @@ describe("empty managed workspaces", () => {
     expect(second.repoRoot).not.toBe(first.repoRoot);
     expect(await fs.readdir(second.path)).toEqual([".git"]);
     expect(await requireGit(second.path, ["remote"])).toBe("");
-    expect((await runGit(second.path, ["config", "o.taskMarker"])).code).toBe(1);
+    expect((await runGit(second.path, ["config", "aurotrone.taskMarker"])).code).toBe(1);
     expect(await requireGit(second.path, ["rev-list", "--all", "--count"])).toBe("1");
     expect(await requireGit(first.repoRoot, ["rev-list", "--count", "main"])).toBe("1");
     expect(await create("first")).toMatchObject({ id: first.id, path: first.path });
@@ -204,7 +204,7 @@ describe("empty managed workspaces", () => {
     await service.remove({ id: created.id, reason: "archive-again" });
     await expire(created.id);
     const unavailableLease = vi
-      .spyOn(stateLease, "withOStateLeaseAsync")
+      .spyOn(stateLease, "withAurotroneStateLeaseAsync")
       .mockRejectedValue(new Error("allocation lease unavailable"));
     expect((await service.gc()).snapshotsPruned).toBe(0);
     expect(fsSync.existsSync(created.repoRoot)).toBe(true);

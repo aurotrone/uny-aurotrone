@@ -58,7 +58,7 @@ describe("engine store opening", () => {
   it("refuses an existing PostgreSQL anchor instead of creating SQLite tables", () => {
     using anchor = new DatabaseSync(":memory:");
     anchor.exec(
-      "CREATE TABLE o_engine_anchor (schema TEXT); INSERT INTO o_engine_anchor VALUES ('remote')",
+      "CREATE TABLE aurotrone_engine_anchor (schema TEXT); INSERT INTO aurotrone_engine_anchor VALUES ('remote')",
     );
     expect(() =>
       openEngineStore({

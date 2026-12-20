@@ -58,14 +58,14 @@ printf 'prepare-container\n' > "$ARTIFACT_DIR/phase.txt"
 
 chmod a+rwx "$ARTIFACT_DIR"
 chmod a+rw "$ARTIFACT_DIR/phase.txt"
-IMAGE_NAME="$(docker_e2e_resolve_image o-published-driver-update-e2e)"
+IMAGE_NAME="$(docker_e2e_resolve_image aurotrone-published-driver-update-e2e)"
 docker_e2e_build_or_reuse "$IMAGE_NAME" published-driver-update \
   "$ROOT_DIR/scripts/e2e/Dockerfile" "$ROOT_DIR" bare
 docker_e2e_package_mount_args "$PACKAGE_TGZ"
 DRIVER_ARGS=(-e GITHUB_EVENT_NAME -e AUROTRONE_PUBLISHED_DRIVER_CRASH_GATEWAY -e AUROTRONE_PUBLISHED_DRIVER_LEGACY_SQLITE -e AUROTRONE_PUBLISHED_DRIVER_LINKED_ROOT -e AUROTRONE_PUBLISHED_DRIVER_OWNED_PREFIX -e AUROTRONE_PUBLISHED_DRIVER_FOLLOW_UP -e AUROTRONE_PUBLISHED_DRIVER_SCOPED_RESTORE -e AUROTRONE_PUBLISHED_DRIVER_PLUGIN_FAULT)
 if [ "${AUROTRONE_PUBLISHED_DRIVER_SCOPED_RESTORE:-0}" = "1" ]; then
   fixture_root="${DOCKER_E2E_HARNESS_ROOT_DIR:-$ROOT_DIR}"
-  DRIVER_ARGS+=(-v "$fixture_root/test/fixtures/sqlite/o-agent-schema-v26.sql:/app/test/fixtures/sqlite/o-agent-schema-v26.sql:ro")
+  DRIVER_ARGS+=(-v "$fixture_root/test/fixtures/sqlite/aurotrone-agent-schema-v26.sql:/app/test/fixtures/sqlite/aurotrone-agent-schema-v26.sql:ro")
 fi
 if [[ "$DRIVER_TAG" != */* && "$DRIVER_TAG" != . && "$DRIVER_TAG" != .. ]]; then
   driver_seed="$ROOT_DIR/.cache/published-driver-install/$DRIVER_TAG/driver.tar"
@@ -85,4 +85,4 @@ docker_e2e_run_with_harness \
   "${DOCKER_E2E_PACKAGE_ARGS[@]}" \
   "$IMAGE_NAME" \
   node "scripts/e2e/lib/upgrade-survivor/$CELL_ENTRY" \
-    /tmp/o-current.tgz /tmp/published-driver-artifacts "$DRIVER_TAG" "${4:-}"
+    /tmp/aurotrone-current.tgz /tmp/published-driver-artifacts "$DRIVER_TAG" "${4:-}"

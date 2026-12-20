@@ -6,7 +6,7 @@ import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import type { CliDeps } from "../cli/deps.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isCronJobActive } from "../cron/active-jobs.js";
 import { CronService } from "../cron/service.js";
 import { waitForActiveCronTaskRuns } from "../cron/service/active-run-cancellation.js";
@@ -65,7 +65,7 @@ import { sessionHasAutomation } from "./session-automation-index.js";
 type StartedGatewayCron = ReturnType<typeof buildGatewayCronService> & {
   clock: ReturnType<typeof createGatewaySchedulerClock>;
   scheduler: ReturnType<typeof createTestGatewayScheduler>;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   stateDir: string;
   cleanupError?: Error;
 };
@@ -82,8 +82,8 @@ async function startGatewayCron(
   enabled = true,
   broadcast: Parameters<typeof buildGatewayCronService>[0]["broadcast"] = () => {},
 ): Promise<StartedGatewayCron> {
-  const stateDir = await mkdtemp(path.join(os.tmpdir(), `o-cron-drain-${label}-`));
-  const cfg: OConfig = {
+  const stateDir = await mkdtemp(path.join(os.tmpdir(), `aurotrone-cron-drain-${label}-`));
+  const cfg: AurotroneConfig = {
     session: { mainKey: "main" },
     cron: { enabled, triggers: { enabled: true } },
   };

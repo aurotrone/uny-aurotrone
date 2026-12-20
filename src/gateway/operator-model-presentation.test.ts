@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { ModelChoice } from "../../packages/gateway-protocol/src/index.js";
 import { modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
 import { listConfiguredOwnerInputs } from "../agents/prepared-model-runtime.configured.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
@@ -11,7 +11,7 @@ import {
   restoreActivePluginRegistrySnapshot,
   setActivePluginRegistry,
 } from "../plugins/runtime.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   modelSelectionPoliciesMatch,
   prepareOperatorModelPolicyPresentation,
@@ -165,7 +165,7 @@ vi.mock("../plugins/manifest-contract-eligibility.js", async (importOriginal) =>
   return { ...actual, loadManifestMetadataSnapshot };
 });
 
-const configWithPrimary = (primary: string): OConfig => ({
+const configWithPrimary = (primary: string): AurotroneConfig => ({
   agents: { defaults: { model: { primary } } },
   models: {
     providers: {
@@ -203,7 +203,7 @@ describe("post-commit readers use the published plugin inventory", () => {
   });
 
   it("collects prepared runtime inputs without loading plugin metadata", async () => {
-    await withOTestState({ label: "published-metadata-inputs" }, async () => {
+    await withAurotroneTestState({ label: "published-metadata-inputs" }, async () => {
       const published = createPluginMetadataSnapshotFixture();
 
       const inputs = inLifecycleOperation(() =>

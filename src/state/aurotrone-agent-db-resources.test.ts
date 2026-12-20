@@ -5,22 +5,22 @@ import { afterEach, expect, it, vi } from "vitest";
 import { settleSqliteTestAgentCloses } from "../../test/sqlite-test-lifecycle.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOAgentDatabaseByPath as closePath,
-  closeOAgentDatabaseByPathAsync as closePathAsync,
-  closeOAgentDatabasesAsync as closeDatabases,
-  registerOAgentDatabaseAsyncResource as registerKnown,
-} from "./o-agent-db-lifecycle.js";
+  closeAurotroneAgentDatabaseByPath as closePath,
+  closeAurotroneAgentDatabaseByPathAsync as closePathAsync,
+  closeAurotroneAgentDatabasesAsync as closeDatabases,
+  registerAurotroneAgentDatabaseAsyncResource as registerKnown,
+} from "./aurotrone-agent-db-lifecycle.js";
 import {
   isAgentDatabaseClosing as isClosing,
   drainAgentDatabaseResources as drainResources,
-  hasOAgentDatabaseAsyncResources as hasResources,
-  registerOAgentDatabaseReadCandidateResource as registerCandidate,
+  hasAurotroneAgentDatabaseAsyncResources as hasResources,
+  registerAurotroneAgentDatabaseReadCandidateResource as registerCandidate,
   revokeAgentDatabaseResources as revokeResources,
-} from "./o-agent-db-resources.js";
+} from "./aurotrone-agent-db-resources.js";
 import {
-  createODatabaseMaintenanceScope as createScope,
-  observeODatabaseMaintenanceResource as observeResource,
-} from "./o-state-db-async-lifecycle.js";
+  createAurotroneDatabaseMaintenanceScope as createScope,
+  observeAurotroneDatabaseMaintenanceResource as observeResource,
+} from "./aurotrone-state-db-async-lifecycle.js";
 
 const root = path.join(os.tmpdir(), `agent-resource-lifecycle-${process.pid}`);
 

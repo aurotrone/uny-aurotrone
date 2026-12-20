@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { FileLockHandle, FileLockOptions } from "o/plugin-sdk/file-lock";
+import type { FileLockHandle, FileLockOptions } from "aurotrone/plugin-sdk/file-lock";
 
 const lockOptions: FileLockOptions = {
   retries: { retries: 0, factor: 1, minTimeout: 0, maxTimeout: 0 },
@@ -30,7 +30,7 @@ export async function acquireMemoryTableUsage(dbPath: string): Promise<FileLockH
   if (directory === null) {
     return null;
   }
-  const { acquireFileLock, withFileLock } = await import("o/plugin-sdk/file-lock");
+  const { acquireFileLock, withFileLock } = await import("aurotrone/plugin-sdk/file-lock");
   return await withFileLock(
     path.join(directory, "admission"),
     {
@@ -51,7 +51,7 @@ export async function withExclusiveMemoryTable<T>(
       "ltm optimize requires a local filesystem path or file URL; remote table custody is not supported.",
     );
   }
-  const { acquireFileLock } = await import("o/plugin-sdk/file-lock");
+  const { acquireFileLock } = await import("aurotrone/plugin-sdk/file-lock");
   let admission: FileLockHandle;
   try {
     admission = await acquireFileLock(path.join(directory, "admission"), lockOptions);

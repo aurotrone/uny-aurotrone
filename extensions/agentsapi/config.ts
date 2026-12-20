@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
 import type { AgentToolParam, EnvironmentParam } from "openai/resources/beta/agents/agents";
-import type { AgentHarnessAttemptParamsV2 } from "o/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { z } from "zod";
 
 const DEFAULT_NATIVE_TOOLS = [

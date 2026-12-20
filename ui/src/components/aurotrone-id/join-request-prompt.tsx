@@ -1,16 +1,16 @@
 import { gatewayCredentialScope } from "@aurotrone/gateway-client/browser";
 import { createSignal, Show } from "solid-js";
 import type { ApplicationContext } from "../../app/context.ts";
-import { registerOIdEnglish } from "../../i18n/locales/en-o-id.ts";
-import { AurotroneIdFeatureSignal } from "../../lib/o-id/feature-lifetime.ts";
+import { registerAurotroneIdEnglish } from "../../i18n/locales/en-aurotrone-id.ts";
+import { openAuroIdFeatureSignal } from "../../lib/aurotrone-id/feature-lifetime.ts";
 import { registerEnglishCatalog, t } from "../../lib/reactive/i18n.ts";
 import { getSafeLocalStorage } from "../../local-storage.ts";
 import { withPromiseModalHost } from "../promise-modal-host.ts";
 import type { SidebarInboxEntry, SidebarAttentionItem } from "../sidebar-attention-entries.ts";
 
-registerEnglishCatalog(registerOIdEnglish);
+registerEnglishCatalog(registerAurotroneIdEnglish);
 
-type JoinRequest = SidebarAttentionItem & { kind: "AurotroneIdRequest" };
+type JoinRequest = SidebarAttentionItem & { kind: "openAuroIdRequest" };
 type PromptOutcome =
   | "closed"
   | { requests: readonly JoinRequest[]; review?: JoinRequest["action"] };
@@ -18,7 +18,7 @@ type PromptOutcome =
 function joinRequests(entries: readonly SidebarInboxEntry[]): JoinRequest[] {
   return entries.filter(
     (entry): entry is JoinRequest =>
-      entry.type === "attention" && entry.kind === "AurotroneIdRequest",
+      entry.type === "attention" && entry.kind === "openAuroIdRequest",
   );
 }
 
@@ -26,7 +26,7 @@ function promptedKey(gateway: ApplicationContext["gateway"]): string | null {
   const { phase, selfUser } = gateway.snapshot;
   const url = gateway.connection.gatewayUrl;
   return phase === "connected" && url && selfUser !== undefined
-    ? `o.control.oIdJoinPrompts.v1:${JSON.stringify([gatewayCredentialScope(url), selfUser?.id ?? null])}`
+    ? `aurotrone.control.aurotroneIdJoinPrompts.v1:${JSON.stringify([gatewayCredentialScope(url), selfUser?.id ?? null])}`
     : null;
 }
 
@@ -57,13 +57,13 @@ function showJoinRequestPrompt(initial: readonly JoinRequest[]): {
   const [requests, setRequests] = createSignal<readonly JoinRequest[]>(initial);
   let finish: ((outcome: PromptOutcome) => void) | undefined;
   const outcome = withPromiseModalHost<PromptOutcome>(
-    { signal: AurotroneIdFeatureSignal(), value: "closed" },
+    { signal: openAuroIdFeatureSignal(), value: "closed" },
     (modal) => {
       finish = modal.finish;
       const newest = () => requests()[0]!;
       const later = () => modal.finish({ requests: requests() });
       modal.render(() => (
-        <o-modal-dialog
+        <aurotrone-modal-dialog
           label={newest().label}
           description={newest().meta?.status ?? ""}
           onModal-cancel={later}
@@ -80,27 +80,27 @@ function showJoinRequestPrompt(initial: readonly JoinRequest[]): {
                   </div>
                   <Show when={requests().length > 1}>
                     <div class="exec-approval-queue">
-                      {t("oId.joinRequestMore", { count: String(requests().length - 1) })}
+                      {t("aurotroneId.joinRequestMore", { count: String(requests().length - 1) })}
                     </div>
                   </Show>
                 </div>
                 <p class="exec-approval-sub">{newest().detail}</p>
               </div>
-              <o-modal-actions class="exec-approval-actions">
+              <aurotrone-modal-actions class="exec-approval-actions">
                 <button type="button" class="btn" onClick={later}>
-                  {t("oId.joinRequestLater")}
+                  {t("aurotroneId.joinRequestLater")}
                 </button>
                 <button
                   type="button"
                   class="btn primary"
                   onClick={() => modal.finish({ requests: requests(), review: newest().action })}
                 >
-                  {t("oId.joinRequestReview")}
+                  {t("aurotroneId.joinRequestReview")}
                 </button>
-              </o-modal-actions>
+              </aurotrone-modal-actions>
             </div>
           </div>
-        </o-modal-dialog>
+        </aurotrone-modal-dialog>
       ));
     },
   );

@@ -1,13 +1,13 @@
 import {
   embeddedAgentLog,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { createContractToolTerminalObserver } from "o/plugin-sdk/agent-runtime-test-contracts";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createContractToolTerminalObserver } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "o/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   handleDynamicToolCallWithTimeout,

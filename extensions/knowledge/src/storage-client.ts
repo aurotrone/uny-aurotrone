@@ -6,7 +6,7 @@ import {
   createCpuTrackedWorker,
   createPluginRuntimeProcessEntrypoint,
   resolveRuntimeWorkerUrl,
-} from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
 import type { VaultAccess } from "./access.js";
 import type { LiveState } from "./live-state.js";
 import { pluginFilesLocation } from "./plugin-files.js";
@@ -27,11 +27,11 @@ type Call = {
 };
 
 const SDK_MODULES = [
-  "o/plugin-sdk/feature-contract",
-  "o/plugin-sdk/file-access-runtime",
-  "o/plugin-sdk/routing",
-  "o/plugin-sdk/sqlite-worker-runtime",
-  "o/plugin-sdk/text-utility-runtime",
+  "aurotrone/plugin-sdk/feature-contract",
+  "aurotrone/plugin-sdk/file-access-runtime",
+  "aurotrone/plugin-sdk/routing",
+  "aurotrone/plugin-sdk/sqlite-worker-runtime",
+  "aurotrone/plugin-sdk/text-utility-runtime",
 ];
 export function sdkUrls(): Record<string, string> {
   const urls: Record<string, string> = {},

@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { MemoryEmbeddingProvider } from "o/plugin-sdk/memory-core-host-engine-embeddings";
-import { DatabaseSearchCapabilityUnavailableError } from "o/plugin-sdk/memory-core-host-engine-storage";
-import { resolveRuntimeWorkerUrl, WorkerTaskPool } from "o/plugin-sdk/process-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { MemoryEmbeddingProvider } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+import { DatabaseSearchCapabilityUnavailableError } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { resolveRuntimeWorkerUrl, WorkerTaskPool } from "aurotrone/plugin-sdk/process-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { forgetMemoryEntries } from "../memory-forget.js";
 import { seedMemoryEntryOriginsForTest } from "../test-helpers.js";
@@ -16,9 +16,9 @@ import {
 } from "./manager-index.test-support.js";
 
 const memoryWarnings = vi.hoisted(() => vi.fn());
-vi.mock("o/plugin-sdk/memory-core-host-engine-foundation", async (original) => {
+vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-foundation", async (original) => {
   const actual =
-    await original<typeof import("o/plugin-sdk/memory-core-host-engine-foundation")>();
+    await original<typeof import("aurotrone/plugin-sdk/memory-core-host-engine-foundation")>();
   return {
     ...actual,
     createSubsystemLogger: (...args: Parameters<typeof actual.createSubsystemLogger>) => {
@@ -555,7 +555,7 @@ describe("memory index", () => {
     const memoryPath = path.join(fixture.paths.workspace, "MEMORY.md");
     await fs.writeFile(
       memoryPath,
-      "# Memory\n<!-- o-memory-promotion:private-entry -->\n- Private violet alpha fragment.\n",
+      "# Memory\n<!-- aurotrone-memory-promotion:private-entry -->\n- Private violet alpha fragment.\n",
     );
     await seedMemoryEntryOriginsForTest({
       agentId: "main",

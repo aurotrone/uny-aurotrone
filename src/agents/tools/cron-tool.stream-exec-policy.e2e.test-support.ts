@@ -7,7 +7,7 @@ import { expect } from "vitest";
 import { acquireGatewayTestClient } from "../../../test/helpers/gateway-client.js";
 import { readRequestText } from "../../../test/helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.js";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.js";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.js";
 import type { CronJob } from "../../cron/types.js";
 import { writeToolCall } from "../../gateway/gateway-provider-fixture.test-support.js";
@@ -63,7 +63,7 @@ export async function createHostStreamApprovalProvider() {
 }
 
 export async function proveHostStreamApprovalEffects(params: {
-  instance: OTestInstance;
+  instance: AurotroneTestInstance;
   provider: Awaited<ReturnType<typeof createHostStreamApprovalProvider>>;
   waitForPid: (pathname: string) => Promise<number>;
   waitForDead: (pid: number) => Promise<void>;
@@ -76,7 +76,7 @@ export async function proveHostStreamApprovalEffects(params: {
     {
       url: instance.url,
       token: instance.gatewayToken,
-      clientName: "o-control-ui",
+      clientName: "aurotrone-control-ui",
       mode: "webchat",
       origin: "http://localhost",
       scopes: ["operator.admin", "operator.read", "operator.write", "operator.approvals"],

@@ -12,13 +12,13 @@ describe.skipIf(process.platform === "win32")("CI Xcode diagnostics", () => {
     { buildExit: 0, diagnosticExit: 0 },
     { buildExit: 65, diagnosticExit: 1 },
   ])("preserves build exit $buildExit with diagnostic exit $diagnosticExit", (fixture) => {
-    const root = tempDirs.make("o-ci-xcodebuild-");
+    const root = tempDirs.make("aurotrone-ci-xcodebuild-");
     const bin = path.join(root, "bin");
     mkdirSync(bin);
     const trace = path.join(root, "build.json");
     const args = [
       "-project",
-      "project with spaces/O.xcodeproj",
+      "project with spaces/Aurotrone.xcodeproj",
       "-scheme",
       "Aurotrone",
       "-destination",

@@ -18,7 +18,7 @@
 }
 
 .oc-dialog.channels-detail {
-  max-height: min(680px, var(--o-modal-height-limit));
+  max-height: min(680px, var(--aurotrone-modal-height-limit));
   grid-template-rows: auto minmax(0, 1fr) auto auto;
 }
 
@@ -28,7 +28,7 @@
   }
 
   .oc-dialog.channels-detail {
-    max-height: var(--o-modal-height-limit);
+    max-height: var(--aurotrone-modal-height-limit);
   }
 }
 

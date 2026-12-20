@@ -40,7 +40,7 @@ import type { WorkerTurnPromptCacheContext } from "./worker-turn-prompt.types.js
 const workerTurnClaimClosedHandlers = resolveGlobalMap<
   string,
   Set<(claim: WorkerSessionTurnClaim) => void>
->(Symbol.for("o.workerTurnClaimClosedHandlers"), (handlersByPath) => {
+>(Symbol.for("aurotrone.workerTurnClaimClosedHandlers"), (handlersByPath) => {
   handlersByPath.clear();
 });
 
@@ -110,7 +110,7 @@ type WorkerTurnAdmission = (
 ) => Promise<WorkerTurnAdmissionResult>;
 
 const workerTurnOwners = resolveGlobalMap<string, Map<string, BoundWorkerTurnOwner>>(
-  Symbol.for("o.workerTurnExecutionIdentities"),
+  Symbol.for("aurotrone.workerTurnExecutionIdentities"),
   (ownersByPath) => {
     for (const owners of ownersByPath.values()) {
       for (const owner of owners.values()) {

@@ -5,7 +5,7 @@ import Foundation
 ///
 /// One activity covers the whole app. It says what the agent is doing in words: the avatar, one
 /// status mark and one line. No timer, no step count, no tool names.
-struct OActivityAttributes: ActivityAttributes {
+struct AurotroneActivityAttributes: ActivityAttributes {
     var agentName: String
     var sessionKey: String
 
@@ -180,7 +180,7 @@ struct OActivityAttributes: ActivityAttributes {
     }
 }
 
-extension OActivityAttributes.ContentState {
+extension AurotroneActivityAttributes.ContentState {
     /// Lock Screen and StandBy copy: never a command or a file name.
     var lockScreenLine: String? {
         self.lockLine ?? self.line
@@ -194,13 +194,13 @@ extension OActivityAttributes.ContentState {
     var offersDirectApproval: Bool {
         guard self.phase == .approval, self.approvalID != nil else { return false }
         let decisions = Set(self.allowedDecisions ?? [])
-        return decisions.contains(OActivityDecision.allowOnce.rawValue) &&
-            decisions.contains(OActivityDecision.deny.rawValue)
+        return decisions.contains(AurotroneActivityDecision.allowOnce.rawValue) &&
+            decisions.contains(AurotroneActivityDecision.deny.rawValue)
     }
 }
 
 /// The two answers an activity can give. "Always allow" stays in the app.
-enum OActivityDecision: String, Codable, Hashable, CaseIterable {
+enum AurotroneActivityDecision: String, Codable, Hashable, CaseIterable {
     case allowOnce = "allow-once"
     case deny
 }

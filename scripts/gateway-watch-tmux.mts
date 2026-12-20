@@ -30,7 +30,7 @@ const GATEWAY_WATCH_TMUX_SCRIPT = "scripts/gateway-watch-tmux.mts";
 const SERVICE_HANDOFF_ARG = "--handoff-managed-service";
 const DEFAULT_GATEWAY_PORT = "18789";
 const TMUX_CWD_ENV_KEY = "AUROTRONE_GATEWAY_WATCH_CWD";
-const TMUX_CWD_OPTION_KEY = "@o.gateway_watch.cwd";
+const TMUX_CWD_OPTION_KEY = "@aurotrone.gateway_watch.cwd";
 const TMUX_CHILD_ENV_KEYS = [
   "NODE_OPTIONS",
   "AUROTRONE_CONFIG_PATH",

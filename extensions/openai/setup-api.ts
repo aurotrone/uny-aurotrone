@@ -1,6 +1,6 @@
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
-import type { ProviderAuthContext, ProviderAuthResult } from "o/plugin-sdk/plugin-entry";
-import type { ProviderPlugin } from "o/plugin-sdk/provider-model-shared";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import type { ProviderAuthContext, ProviderAuthResult } from "aurotrone/plugin-sdk/plugin-entry";
+import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
 import { createOpenAIProvider } from "./provider-contract-api.js";
 
 async function runOpenAIProviderAuthMethod(

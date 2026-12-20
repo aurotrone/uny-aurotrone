@@ -17,8 +17,8 @@ import { withPluginRuntimePluginScope } from "../../plugins/runtime/gateway-requ
 import { createRuntimeBase } from "../../plugins/runtime/runtime-base.js";
 import { resetGatewayWorkAdmission } from "../../process/gateway-work-admission.js";
 import { drainGlobalSingletonLifecycleState } from "../../shared/global-singleton.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { enqueueSessionEventForHost } from "./session-event-handoff.js";
 
 // mock-isolation: Only inference is synthetic; public adapter, admission, transcript and settlement stay real.
@@ -34,13 +34,13 @@ await Promise.all([
 it("does not dispatch a committed plugin notice again after runtime restart", async ({
   signal,
 }) => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "plugin-notice-retry", env: { AUROTRONE_TEST_FAST: "0" } },
     async (state) => {
       const config = completionConfig(state.workspaceDir);
       setRuntimeConfigSnapshot(config);
       await state.writeConfig(config);
-      openOStateDatabase();
+      openAurotroneStateDatabase();
       const scope = { agentId: "main", sessionKey: "agent:main:plugin-notice" };
       const sessionId = "plugin-notice-session";
       await replaceSessionEntry(scope, {

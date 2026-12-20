@@ -33,7 +33,7 @@ function fixture(options: {
   standalonePrices?: number;
   withoutV2?: boolean;
 }) {
-  const rootDir = tempDirs.make("o-catalog-guards-");
+  const rootDir = tempDirs.make("aurotrone-catalog-guards-");
   const providers = {
     anthropic: { models: [{ id: "chat-a" }] },
     openai: {
@@ -43,7 +43,7 @@ function fixture(options: {
     },
     ...options.extra,
   };
-  writeJsonFile(path.join(rootDir, "extensions/fixture/o.plugin.json"), {
+  writeJsonFile(path.join(rootDir, "extensions/fixture/aurotrone.plugin.json"), {
     providers: Object.keys(providers),
     ...(options.authChoices ? { providerAuthChoices: options.authChoices } : {}),
     modelCatalog: { providers },

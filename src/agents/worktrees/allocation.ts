@@ -2,11 +2,11 @@ import {
   composeSessionSourceAssertion,
   prepareSessionSourceEffect,
 } from "../../config/sessions/session-source-authority.js";
-import { withOStateLeasesWorkerAdmission } from "../../state/o-state-lease-worker-owner.js";
+import { withAurotroneStateLeasesWorkerAdmission } from "../../state/aurotrone-state-lease-worker-owner.js";
 import {
-  OStateLeaseError,
-  withOStateLeaseAsync,
-} from "../../state/o-state-lease.js";
+  AurotroneStateLeaseError,
+  withAurotroneStateLeaseAsync,
+} from "../../state/aurotrone-state-lease.js";
 import { WORKTREE_CREATE_LEASE_SCOPE, WORKTREE_MUTATION_LEASE_SCOPE } from "./capacity-contract.js";
 import {
   createWorktreeDiskAdmission,
@@ -82,7 +82,7 @@ export async function waitForWorktreeCapacity(
   const waiting = startWorktreeWait(params.waitBudget);
   const finishWait = startWorktreePreparationPhase("capacityWait");
   try {
-    await withOStateLeaseAsync(
+    await withAurotroneStateLeaseAsync(
       {
         scope: WORKTREE_CAPACITY_RESERVATION_SCOPE,
         key: error.reservationKey,
@@ -123,7 +123,7 @@ export function startWorktreeWait(budget?: WorktreeWaitBudget) {
       }
       if (
         budget &&
-        error instanceof OStateLeaseError &&
+        error instanceof AurotroneStateLeaseError &&
         error.code === "AUROTRONE_STATE_LEASE_HELD"
       ) {
         throw new Error(
@@ -190,7 +190,7 @@ async function withWorktreeLease<T>(
     if (context.admission.coordinationKey !== captured.admission.coordinationKey) {
       throw new Error("Managed worktree lease set belongs to another database");
     }
-    return await withOStateLeaseAsync(
+    return await withAurotroneStateLeaseAsync(
       {
         scope,
         key,
@@ -212,7 +212,7 @@ async function withWorktreeLease<T>(
             ...(scope === WORKTREE_MUTATION_LEASE_SCOPE ? [key] : []),
           ],
         };
-        return withOStateLeasesWorkerAdmission(
+        return withAurotroneStateLeasesWorkerAdmission(
           leaseSet.leases,
           context,
           async (authority) => {
@@ -280,7 +280,7 @@ async function withWorktreeLease<T>(
               }
               if (params.signal?.aborted) {
                 assertOwned();
-                throw new OStateLeaseError(
+                throw new AurotroneStateLeaseError(
                   "managed worktree allocation lease operation was aborted",
                   { code: "AUROTRONE_STATE_LEASE_ABORTED", cause: params.signal.reason },
                 );

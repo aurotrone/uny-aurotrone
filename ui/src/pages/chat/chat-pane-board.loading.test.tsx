@@ -165,9 +165,9 @@ it("hydrates the transcript without mounting an invalid persisted board", async 
   expect(pane.state.chatMessages).toEqual(transcript.messages);
   expect(provider.hasLoadedSnapshot).toBe(false);
   draw();
-  await container.querySelector("o-board-view")?.updateComplete;
+  await container.querySelector("aurotrone-board-view")?.updateComplete;
   expect(container.querySelector("iframe")).toBeNull();
-  expect(container.querySelector("o-panel-loading-skeleton")).not.toBeNull();
+  expect(container.querySelector("aurotrone-panel-loading-skeleton")).not.toBeNull();
 });
 
 it("persists a board acquired before pane state exists after transcript hydration", async () => {
@@ -247,10 +247,10 @@ it("shows a board skeleton until the snapshot arrives", async () => {
   request.mockReturnValueOnce(response.promise);
   const provider = pane.resolveBoardProvider();
   draw();
-  await waitForSolid(() => expect(container.querySelector("o-board-view")).not.toBeNull());
-  const view = container.querySelector("o-board-view")!;
+  await waitForSolid(() => expect(container.querySelector("aurotrone-board-view")).not.toBeNull());
+  const view = container.querySelector("aurotrone-board-view")!;
   await view.updateComplete;
-  const skeleton = container.querySelector("o-panel-loading-skeleton");
+  const skeleton = container.querySelector("aurotrone-panel-loading-skeleton");
   expect(skeleton?.getAttribute("data-panel-skeleton")).toBe("board");
   expect(skeleton?.getAttribute("role")).toBe("status");
   expect(container.textContent?.trim()).toBe("");
@@ -259,8 +259,8 @@ it("shows a board skeleton until the snapshot arrives", async () => {
   draw();
   await view.updateComplete;
   await view.updateComplete;
-  expect(container.querySelector("o-panel-loading-skeleton")).toBeNull();
-  expect(container.querySelector("o-board-view")).toBe(view);
+  expect(container.querySelector("aurotrone-panel-loading-skeleton")).toBeNull();
+  expect(container.querySelector("aurotrone-board-view")).toBe(view);
 });
 
 it("replaces the skeleton with a styled alert when the snapshot fails to load", async () => {
@@ -270,7 +270,7 @@ it("replaces the skeleton with a styled alert when the snapshot fails to load", 
   await vi.waitFor(() => expect(provider.loadError$.value).toBeTruthy());
   draw();
   const alert = container.querySelector('[role="alert"]');
-  expect(container.querySelector("o-panel-loading-skeleton")).toBeNull();
+  expect(container.querySelector("aurotrone-panel-loading-skeleton")).toBeNull();
   expect(alert?.classList.contains("board-session-surface__state--error")).toBe(true);
   expect(alert?.textContent).toContain("gateway offline");
 });

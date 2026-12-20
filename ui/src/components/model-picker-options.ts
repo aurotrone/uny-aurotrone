@@ -36,7 +36,7 @@ export type ModelPickerParams = {
 export function modelPickerOptions(
   params: Pick<ModelPickerParams, "value" | "options" | "custom">,
 ) {
-  let customValue = "__o_custom_model__";
+  let customValue = "__aurotrone_custom_model__";
   if (params.custom) {
     const values = new Set([params.value, ...params.options.map((option) => option.value)]);
     while (values.has(customValue)) {
@@ -67,7 +67,7 @@ export type DecisionModelPickerParams = {
   onChange: (model: string | null) => void;
 };
 
-const INHERIT_VALUE = "__o_inherit_decision__";
+const INHERIT_VALUE = "__aurotrone_inherit_decision__";
 
 export function decisionModelPickerParams(
   params: DecisionModelPickerParams,

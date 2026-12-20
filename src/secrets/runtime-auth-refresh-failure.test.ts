@@ -54,7 +54,7 @@ async function withRuntime(
   run: (fixture: Awaited<ReturnType<typeof runtimeFixture>>) => Promise<void>,
 ) {
   if (os.platform() !== "win32") {
-    await withTempHome("o-secrets-runtime-refresh-", async (home) =>
+    await withTempHome("aurotrone-secrets-runtime-refresh-", async (home) =>
       run(await runtimeFixture(home)),
     );
   }

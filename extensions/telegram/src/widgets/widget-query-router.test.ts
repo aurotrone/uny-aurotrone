@@ -10,7 +10,7 @@ vi.mock("./widget-store.js", () => ({
 }));
 const runtimeConfig = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
 // mock-isolation: each test swaps in its own Gateway config snapshot.
-vi.mock("o/plugin-sdk/runtime-config-snapshot", () => ({
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", () => ({
   readRuntimeConfig: () => runtimeConfig.current,
 }));
 vi.mock("../bot-processing-outcome.js", async (importOriginal) => ({

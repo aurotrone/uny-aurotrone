@@ -14,7 +14,7 @@ import { webKitHostWindow, type WebKitHostMessages } from "./native-webkit-bridg
 import type { ApplicationOverlays } from "./overlays-types.ts";
 import { retryControlUiImport } from "./stale-chunk-reload.ts";
 
-type NativeLinkPoster = (message: WebKitHostMessages["oLink"]) => void;
+type NativeLinkPoster = (message: WebKitHostMessages["aurotroneLink"]) => void;
 
 const NATIVE_UPDATE_DECLINED_EVENT = "aurotrone:native-update-declined";
 export const NATIVE_UPDATE_AVAILABILITY_CHANGED_EVENT =
@@ -49,12 +49,12 @@ export function prepareNativeUpdateFallback(
 }
 
 function getNativeLinkPoster(): NativeLinkPoster | undefined {
-  const handler = webKitHostWindow()?.webkit?.messageHandlers?.oLink;
+  const handler = webKitHostWindow()?.webkit?.messageHandlers?.aurotroneLink;
   return handler?.postMessage.bind(handler);
 }
 
 function getNativeUpdateHandler() {
-  return webKitHostWindow()?.webkit?.messageHandlers?.oUpdate;
+  return webKitHostWindow()?.webkit?.messageHandlers?.aurotroneUpdate;
 }
 
 export function hasNativeUpdateBridge(): boolean {

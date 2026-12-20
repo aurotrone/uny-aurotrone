@@ -1,5 +1,5 @@
 #if os(iOS)
-import OKit
+import AurotroneKit
 import SwiftUI
 
 /// A paired Mac refused a call for a missing permission. The iPhone can't grant it, so the notice names the
@@ -9,7 +9,7 @@ struct ChatPermissionNotice: View {
     enum Recovery: Equatable {
         /// Settings › This Mac › Permissions: request access, or open System Settings for a denied grant.
         case permissions
-        /// Settings › This Mac › Capabilities: a capability that is off in O.
+        /// Settings › This Mac › Capabilities: a capability that is off in Aurotrone.
         case capabilities
         /// macOS applies the grant after Aurotrone relaunches.
         case relaunch
@@ -21,7 +21,7 @@ struct ChatPermissionNotice: View {
         switch request.state {
         case .restartRequired: .relaunch
         // Location's switch lives with its grant on the Permissions page.
-        case .disabledInO: request.capabilities.allSatisfy { $0 == "location" } ? .permissions : .capabilities
+        case .disabledInAurotrone: request.capabilities.allSatisfy { $0 == "location" } ? .permissions : .capabilities
         case .notDetermined, .denied, .staleGrant: .permissions
         }
     }
@@ -29,22 +29,22 @@ struct ChatPermissionNotice: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: "hand.raised")
-                .font(OChatTypography.display(size: 15, weight: .medium, relativeTo: .subheadline))
-                .foregroundStyle(Color(uiColor: OIOSBrand.tertiaryText))
+                .font(AurotroneChatTypography.display(size: 15, weight: .medium, relativeTo: .subheadline))
+                .foregroundStyle(Color(uiColor: AurotroneIOSBrand.tertiaryText))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: self.title)
-                    .font(OChatTypography.display(
-                        size: ODecisionCardMetrics.textSize,
+                    .font(AurotroneChatTypography.display(
+                        size: AurotroneDecisionCardMetrics.textSize,
                         weight: .semibold,
                         relativeTo: .subheadline))
-                    .foregroundStyle(Color(uiColor: OIOSBrand.strongText))
+                    .foregroundStyle(Color(uiColor: AurotroneIOSBrand.strongText))
                 self.instruction
-                    .font(OChatTypography.body(
-                        size: ODecisionCardMetrics.textSize,
+                    .font(AurotroneChatTypography.body(
+                        size: AurotroneDecisionCardMetrics.textSize,
                         weight: .regular,
                         relativeTo: .subheadline))
-                    .foregroundStyle(Color(uiColor: OIOSBrand.secondaryText))
+                    .foregroundStyle(Color(uiColor: AurotroneIOSBrand.secondaryText))
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -52,11 +52,11 @@ struct ChatPermissionNotice: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .background(
-            Color(uiColor: OIOSBrand.raisedSurface),
-            in: RoundedRectangle(cornerRadius: ODecisionCardMetrics.cornerRadius, style: .continuous))
+            Color(uiColor: AurotroneIOSBrand.raisedSurface),
+            in: RoundedRectangle(cornerRadius: AurotroneDecisionCardMetrics.cornerRadius, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: ODecisionCardMetrics.cornerRadius, style: .continuous)
-                .strokeBorder(Color(uiColor: OIOSBrand.border), lineWidth: 1)
+            RoundedRectangle(cornerRadius: AurotroneDecisionCardMetrics.cornerRadius, style: .continuous)
+                .strokeBorder(Color(uiColor: AurotroneIOSBrand.border), lineWidth: 1)
                 .allowsHitTesting(false)
         }
         .padding(.vertical, 4)
@@ -91,11 +91,11 @@ struct ChatPermissionNotice: View {
     private func path(to section: String) -> Text {
         let steps = [String(localized: "Settings"), String(localized: "This Mac"), section]
         let separator = Text(Image(systemName: "chevron.right"))
-            .font(OChatTypography.body(size: 10, weight: .semibold, relativeTo: .caption2))
-            .foregroundStyle(Color(uiColor: OIOSBrand.tertiaryText))
+            .font(AurotroneChatTypography.body(size: 10, weight: .semibold, relativeTo: .caption2))
+            .foregroundStyle(Color(uiColor: AurotroneIOSBrand.tertiaryText))
             .accessibilityLabel(Text(verbatim: ","))
         return steps.enumerated().reduce(Text(verbatim: "")) { path, step in
-            let label = Text(verbatim: step.element).foregroundStyle(Color(uiColor: OIOSBrand.text))
+            let label = Text(verbatim: step.element).foregroundStyle(Color(uiColor: AurotroneIOSBrand.text))
             return step.offset == 0 ? label : path + Text(verbatim: " ") + separator + Text(verbatim: " ") + label
         }
     }

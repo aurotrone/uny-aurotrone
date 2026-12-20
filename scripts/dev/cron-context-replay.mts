@@ -7,7 +7,7 @@ import JSON5 from "json5";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/schema/user-profile-constants.js";
 import { tryResolveAmbientOwnerAgentId } from "../../src/agents/agent-scope-config.js";
 import { isRuntimeToolAllowed } from "../../src/agents/tool-policy-match.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import {
   CRON_AGENT_SELECTION_REQUIRED_MESSAGE,
   tryResolveCronJobEffectiveAgentId,
@@ -102,7 +102,7 @@ function runSessionKeyFor(job: CronStoredJob, agentId: string) {
 type ParentRow = NonNullable<ScheduledAdmissionFacts["parentRow"]>;
 
 type RecoveryPrincipal = NonNullable<
-  ReturnType<typeof decodeGatewayOperatorRecoverySource>["snapshot"]["oIdPrincipal"]
+  ReturnType<typeof decodeGatewayOperatorRecoverySource>["snapshot"]["aurotroneIdPrincipal"]
 >;
 
 function anonymizePrincipal(principal: RecoveryPrincipal): RecoveryPrincipal {
@@ -137,10 +137,10 @@ function anonymizeOperatorSource(
     return { source: { version: 1 }, executionRevision: "execution-1" } as never;
   }
   const { snapshot } = source;
-  const principal = snapshot.oIdPrincipal;
+  const principal = snapshot.aurotroneIdPrincipal;
   const fixtureBase = {
     profileId: "profile-1",
-    ...(principal ? { oIdPrincipal: anonymizePrincipal(principal) } : {}),
+    ...(principal ? { aurotroneIdPrincipal: anonymizePrincipal(principal) } : {}),
     scopes: [...snapshot.scopes],
     assignedRole: snapshot.assignedRole === null ? null : "role",
     githubLogin: null,
@@ -358,10 +358,10 @@ export function anonymize(job: CronStoredJob, agentId: string, index: number): C
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const stateDb = path.join(args.stateDir, "state", "o.sqlite");
+  const stateDb = path.join(args.stateDir, "state", "aurotrone.sqlite");
   const configPath = args.configPath ?? path.join(args.stateDir, "aurotrone.json");
-  const cfg: OConfig = (await exists(configPath))
-    ? (JSON5.parse(await readFile(configPath, "utf8")) as OConfig)
+  const cfg: AurotroneConfig = (await exists(configPath))
+    ? (JSON5.parse(await readFile(configPath, "utf8")) as AurotroneConfig)
     : {};
   const workDir = await mkdtemp(path.join(tmpdir(), "cron-context-replay-"));
   await chmod(workDir, 0o700);
@@ -372,7 +372,7 @@ async function main() {
     const agentsDir = path.join(args.stateDir, "agents");
     const agentDbs = new Map<string, DatabaseSync>();
     for (const agentId of await readdir(agentsDir).catch(() => [])) {
-      const source = path.join(agentsDir, agentId, "agent", "o-agent.sqlite");
+      const source = path.join(agentsDir, agentId, "agent", "aurotrone-agent.sqlite");
       if (await exists(source)) {
         const db = await copyDatabase(source, path.join(workDir, `agent-${agentId}.sqlite`));
         opened.push(db);

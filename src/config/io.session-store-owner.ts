@@ -6,19 +6,19 @@ import {
   isPerAgentSessionStoreConfig,
   isSameSessionStoreConfig,
 } from "./sessions/session-store-config.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
 const SESSION_STORE_OWNER_PATH = ["agents", "defaults", "sessionStore", "agentId"] as const;
 const SESSION_STORE_CONFIG_PATH = SESSION_STORE_OWNER_PATH.slice(0, -1);
 
 export function prepareSessionStoreOwnershipForWrite(params: {
-  currentConfig: OConfig;
+  currentConfig: AurotroneConfig;
   currentStore: string | undefined;
-  targetConfig: OConfig;
+  targetConfig: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   explicitSetPaths?: readonly (readonly string[])[];
-  explicitSetValueSource?: OConfig;
-}): { config: OConfig; sameFixedSessionStore: boolean; ownershipPaths: string[][] } {
+  explicitSetValueSource?: AurotroneConfig;
+}): { config: AurotroneConfig; sameFixedSessionStore: boolean; ownershipPaths: string[][] } {
   const sameSessionStore = isSameSessionStoreConfig(
     params.currentStore,
     params.targetConfig.session?.store,

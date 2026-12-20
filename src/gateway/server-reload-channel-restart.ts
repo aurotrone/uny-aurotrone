@@ -1,6 +1,6 @@
 import { resolveChannelAccount } from "../channels/account-resolution.js";
 import { getLoadedChannelPluginEntryById } from "../channels/plugins/registry-loaded.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { ChannelKind } from "./config-reload-plan.js";
 import type { GatewayReloadHandlerParams } from "./server-reload-contracts.js";
@@ -14,7 +14,7 @@ export async function restartGatewayChannels(options: {
     | "getPluginRegistry"
     | "releaseChannelRouteHandoffs"
   >;
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   channelsToRestart: Set<ChannelKind>;
   restartChannelAccounts: ReadonlyMap<ChannelKind, Set<string>>;
   activePluginChannelsAfterReload: ReadonlySet<ChannelKind> | null;

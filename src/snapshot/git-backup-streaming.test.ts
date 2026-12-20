@@ -49,7 +49,7 @@ it("creates, restores, and verifies a 256 MiB Git backup with a 256 MiB heap", a
       verified: true,
       gitFailureCleaned: true,
     });
-    expect((await fs.readdir(tmp)).filter((name) => name.startsWith("o-git-"))).toEqual([]);
+    expect((await fs.readdir(tmp)).filter((name) => name.startsWith("aurotrone-git-"))).toEqual([]);
   } finally {
     await fs.rm(root, { recursive: true, force: true });
   }

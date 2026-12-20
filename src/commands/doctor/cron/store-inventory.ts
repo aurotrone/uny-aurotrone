@@ -4,7 +4,7 @@ import { getCronStoreKysely } from "../../../cron/store/schema.js";
 import { executeSqliteQuerySync } from "../../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../../infra/sql-connection.js";
 import type { PluginDoctorCronJob } from "../../../plugins/doctor-contract-module.js";
-import { tableExists } from "../../../state/o-state-db-schema-helpers.js";
+import { tableExists } from "../../../state/aurotrone-state-db-schema-helpers.js";
 
 export function inspectCronOwnerRowsForDoctor(db: EngineConnection, storeKey: string) {
   if (!tableExists(db, "cron_jobs")) {

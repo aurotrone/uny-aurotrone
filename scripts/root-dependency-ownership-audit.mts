@@ -149,7 +149,7 @@ function collectExtensionDependencyDeclarations(repoRoot: string, rootPackageJso
     const packageJson = readJson(packageJsonPath);
     const isBundled =
       !excluded.has(entry.name) &&
-      fs.existsSync(path.join(extensionsRoot, entry.name, "o.plugin.json"));
+      fs.existsSync(path.join(extensionsRoot, entry.name, "aurotrone.plugin.json"));
     for (const section of [
       "dependencies",
       "optionalDependencies",

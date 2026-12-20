@@ -64,8 +64,8 @@ vi.mock("node:timers/promises", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/process-runtime")>();
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>();
   return {
     ...actual,
     runExec: async (...args: Parameters<typeof actual.runExec>) => {

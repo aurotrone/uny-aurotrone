@@ -9,14 +9,14 @@ import { saveAuthProfileStore } from "../agents/auth-profiles/store-runtime.js";
 import { saveModelProviderApiKey } from "../commands/models/auth-api-key.js";
 import { updateAgentConfigEntry } from "../gateway/server-methods/agents-config-mutations.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
-import type { OConfig } from "./types.o.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 const billingLog = vi.hoisted(() => ({ warn: vi.fn() }));
 const comparisons = vi.hoisted(() => vi.fn());
@@ -52,7 +52,7 @@ vi.mock("../logging/subsystem.js", async (importOriginal) => {
 
 const tempDirs = createTempDirTracker();
 let stateDir: string;
-const writeConfig = (config: OConfig) =>
+const writeConfig = (config: AurotroneConfig) =>
   fs.writeFileSync(path.join(stateDir, "aurotrone.json"), JSON.stringify(config));
 const billingWarnings = () =>
   billingLog.warn.mock.calls
@@ -60,7 +60,7 @@ const billingWarnings = () =>
     .filter((message) => message.startsWith("Billing route changed"));
 
 beforeEach(() => {
-  stateDir = tempDirs.make("o-billing-route-");
+  stateDir = tempDirs.make("aurotrone-billing-route-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
   vi.stubEnv("AUROTRONE_AGENT_DIR", undefined);
@@ -71,17 +71,17 @@ beforeEach(() => {
 afterEach(async () => {
   try {
     clearRuntimeAuthProfileStoreSnapshots();
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     tempDirs.cleanup();
   } finally {
     vi.unstubAllEnvs();
   }
 });
 
-const planAndKeyConfig = (model: string): OConfig => ({
+const planAndKeyConfig = (model: string): AurotroneConfig => ({
   plugins: { allow: [] },
   auth: {
     profiles: {

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { CONTROL_UI_BOOTSTRAP_CONFIG_PATH } from "../../../src/gateway/control-ui-bootstrap-contract.ts";
-import type { ResetStatus } from "../../../src/shared/o-id-reset.ts";
+import type { ResetStatus } from "../../../src/shared/aurotrone-id-reset.ts";
 import {
   createControlUiMockBootstrapConfig,
   defaultControlUiFeatureMethods,
@@ -33,12 +33,12 @@ suite.define(() => {
         const scenario = {
           featureMethods: [
             ...defaultControlUiFeatureMethods,
-            "oId.status",
-            "oId.authority",
-            "oId.reset",
+            "aurotroneId.status",
+            "aurotroneId.authority",
+            "aurotroneId.reset",
           ],
           methodResponses: {
-            "oId.status": {
+            "aurotroneId.status": {
               status: { state: "on" },
               channel: "local_operator",
               remoteAccessSetup: "local",
@@ -52,7 +52,7 @@ suite.define(() => {
                 loaderDomain: "auros.example.test",
               },
             },
-            "oId.people": { link },
+            "aurotroneId.people": { link },
           },
         };
         let status: ResetStatus = { state: "idle" };
@@ -60,7 +60,7 @@ suite.define(() => {
         const preview = Promise.withResolvers<void>();
         const gateway = await installMockGateway(page, scenario, {
           requestHandlers: {
-            "oId.reset": async (input) => {
+            "aurotroneId.reset": async (input) => {
               switch (requireRecord(input).action) {
                 case "status":
                   return status;
@@ -101,17 +101,17 @@ suite.define(() => {
             contentType: "application/json",
             body: JSON.stringify({
               ...createControlUiMockBootstrapConfig(scenario),
-              oIdEnabled: true,
+              aurotroneIdEnabled: true,
             }),
           }),
         );
         await page.goto(new URL("new", suite.server.baseUrl).href);
-        await page.waitForFunction(() => window.oControlUi?.snapshot().ready);
+        await page.waitForFunction(() => window.aurotroneControlUi?.snapshot().ready);
         if (width === 400) {
           await navigationDrawerToggle(page).click();
         }
-        await page.locator("o-app-sidebar:visible .sidebar-identity-card").click();
-        const entry = page.locator('[data-value="o-id:reset"]');
+        await page.locator("aurotrone-app-sidebar:visible .sidebar-identity-card").click();
+        const entry = page.locator('[data-value="aurotrone-id:reset"]');
         await entry.waitFor();
         const capture = async (name: string) => {
           if (process.env.AUROTRONE_UI_E2E_ARTIFACT_DIR) {
@@ -166,7 +166,7 @@ suite.define(() => {
             await begin();
           }
           status = { state };
-          await gateway.emitGatewayEvent("oId.people.changed", {});
+          await gateway.emitGatewayEvent("aurotroneId.people.changed", {});
           await check(state, text);
         }
         await dialog.getByRole("button", { name: "Close" }).click();

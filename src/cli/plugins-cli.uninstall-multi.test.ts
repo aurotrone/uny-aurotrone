@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { installedPluginRoot } from "../plugin-sdk/test-helpers/bundled-plugin-paths.js";
 import { recordInstalledPluginIndexInstallOwner } from "../plugins/installed-plugin-index-install-owner.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import {
   applyPluginUninstallDirectoryRemovalMock,
   buildPluginSnapshotReportMock,
@@ -45,15 +45,15 @@ describe("plugins cli multi-package uninstall", () => {
       actual.planPluginUninstall(params as Parameters<typeof actual.planPluginUninstall>[0]),
     );
     configWriteMock.mockImplementation(async (config) => {
-      pluginCliConfigMock.mockReturnValue(config as OConfig);
+      pluginCliConfigMock.mockReturnValue(config as AurotroneConfig);
     });
   });
 
-  afterEach(() => closeOStateDatabaseForTest());
+  afterEach(() => closeAurotroneStateDatabaseForTest());
 
   it("deduplicates selected children and aliases by package owner", async () => {
     const packageInstallPath = installedPluginRoot(
-      tempDirs.make("o-cli-uninstall-multi-"),
+      tempDirs.make("aurotrone-cli-uninstall-multi-"),
       "pack",
     );
     await fs.mkdir(packageInstallPath, { recursive: true });
@@ -68,7 +68,7 @@ describe("plugins cli multi-package uninstall", () => {
     pluginCliConfigMock.mockReturnValue({
       plugins: { entries: { "pack/one": { enabled: true }, "pack/two": { enabled: true } } },
       channels: { first: { enabled: true }, second: { enabled: true }, unrelated: {} },
-    } as OConfig);
+    } as AurotroneConfig);
     setInstalledPluginIndexInstallRecords(installRecords);
     buildPluginSnapshotReportMock.mockReturnValue({
       plugins: [

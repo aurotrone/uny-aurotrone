@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { expectNoMainThreadSql as withoutMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { assertAgentHarnessExecutionEnvironment } from "./execution-environment.js";
 import type { AgentHarness } from "./types.js";
 
@@ -22,7 +22,7 @@ const check = (params: Parameters<typeof assertAgentHarnessExecutionEnvironment>
 
 async function createSession(
   sessionId: string,
-  config: OConfig,
+  config: AurotroneConfig,
   entry: Parameters<typeof upsertSessionEntryCore>[1] = {},
 ) {
   const scope = { agentId: "main", sessionKey: `agent:main:${sessionId}` };
@@ -33,7 +33,7 @@ async function createSession(
 }
 
 it("reads native consent in the worker and observes a committed revocation", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const { params, update } = await createSession(
       "native-consent",
@@ -50,7 +50,7 @@ it("reads native consent in the worker and observes a committed revocation", asy
 });
 
 it("evaluates agent-scoped remembered consent each turn without copying it into the session", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const config = {
       agents: {
         defaults: { sandbox },
@@ -73,7 +73,7 @@ it("evaluates agent-scoped remembered consent each turn without copying it into 
 });
 
 it("applies remembered consent to a scheduled owner run with no tool cap", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const config = { agents: { entries: { main: { nativeRuntimeConsent: ["fixture"] } } } };
     setRuntimeConfigSnapshot(config);
     const { params } = await createSession("scheduled-native", config, {
@@ -105,7 +105,7 @@ it("applies remembered consent to a scheduled owner run with no tool cap", async
 });
 
 it("offers native consent only to a live owner turn that consent would admit", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const config = { agents: { entries: { main: {} as { nativeRuntimeConsent?: string[] } } } };
     setRuntimeConfigSnapshot(config);
     const { params } = await createSession("offer-native", config, {

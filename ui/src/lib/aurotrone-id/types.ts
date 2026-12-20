@@ -2,15 +2,15 @@ import type {
   MemberDeviceApprover,
   MemberRole,
   SignedStatement,
-} from "../../../../packages/o-id-protocol/src/index.ts";
-import type { OIdLinkPreparation } from "./link.ts";
+} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
+import type { AurotroneIdLinkPreparation } from "./link.ts";
 
-export type OIdPublication =
+export type AurotroneIdPublication =
   | { state: "published"; ownerAccountId: string | null; snapshotSeq: number }
   | { state: "needs_enrollment_code" }
   | { state: "failed"; code: string; message: string; retryable?: boolean; retryAt?: number };
 
-export type OIdStatusResult = {
+export type AurotroneIdStatusResult = {
   status: {
     state: "off" | "unconfigured" | "on" | "keys_refused" | "failed" | "standby";
     tunnel?: { state: string; relayOnline?: boolean };
@@ -34,11 +34,11 @@ export type OIdStatusResult = {
   };
   channel: "local_operator" | "tunnel" | null;
   remoteAccessSetup: "local" | "personal_admin" | null;
-  publication?: OIdPublication;
+  publication?: AurotroneIdPublication;
   accountSignIn: "popup" | "device" | null;
   owner?: boolean;
   ownerDeviceCount?: number;
-  connection?: OIdConnection;
+  connection?: AurotroneIdConnection;
   services: {
     issuerUrl: string | null;
     discoveryUrl: string | null;
@@ -47,7 +47,7 @@ export type OIdStatusResult = {
   };
 };
 
-type OIdConnection =
+type AurotroneIdConnection =
   | { kind: "local"; accountEmail?: string | null; accountName?: string | null }
   | { kind: "none" }
   | {
@@ -66,7 +66,7 @@ type OIdConnection =
       invitedBy?: { name: string | null; email: string | null } | null;
     };
 
-export type OIdPeopleLink = OIdStatusResult["link"] & {
+export type AurotroneIdPeopleLink = AurotroneIdStatusResult["link"] & {
   seq?: number;
   members?: Array<{
     accountId: string;
@@ -74,13 +74,13 @@ export type OIdPeopleLink = OIdStatusResult["link"] & {
     email: string | null;
     devices?: Array<{ peerKey: string; approvedBy: MemberDeviceApprover | null }>;
   }>;
-  recoveryUses?: OIdRecoveryUse[];
-  ownerDevices?: OIdOwnerDevice[];
-  publication?: OIdPublication;
-  invites?: OIdPendingInvite<{
+  recoveryUses?: AurotroneIdRecoveryUse[];
+  ownerDevices?: AurotroneIdOwnerDevice[];
+  publication?: AurotroneIdPublication;
+  invites?: AurotroneIdPendingInvite<{
     reported: { email: string | null; displayName: string | null };
   }>[];
-  nodeInvites?: OIdPendingInvite[];
+  nodeInvites?: AurotroneIdPendingInvite[];
   browserRequests?: {
     requestId: string;
     accountId: string;
@@ -93,7 +93,7 @@ export type OIdPeopleLink = OIdStatusResult["link"] & {
   }[];
 };
 
-export type OIdRecoveryUse = {
+export type AurotroneIdRecoveryUse = {
   seq: number;
   accountId: string;
   memberName: string;
@@ -103,14 +103,14 @@ export type OIdRecoveryUse = {
   usedAt: number;
 };
 
-type OIdPendingInvite<Pending = unknown> = {
+type AurotroneIdPendingInvite<Pending = unknown> = {
   inviteId: string;
   label: string;
   status: "open" | "pending" | "approved" | "denied" | "expired";
   pending?: Pending & { requestedAt: number; decideBy: number };
 };
 
-export type OIdOwnerDevice = {
+export type AurotroneIdOwnerDevice = {
   devicePub: string;
   deviceFp: string;
   label: string;
@@ -121,7 +121,7 @@ export type OIdOwnerDevice = {
   cert: SignedStatement<"OwnerDeviceCert">;
 };
 
-export type OIdSignedIn = {
+export type AurotroneIdSignedIn = {
   sub: string;
   email: string | null;
   name: string | null;
@@ -129,4 +129,4 @@ export type OIdSignedIn = {
   idToken: string;
 };
 
-export type { OIdLinkPreparation };
+export type { AurotroneIdLinkPreparation };

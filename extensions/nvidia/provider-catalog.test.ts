@@ -1,5 +1,5 @@
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { buildLiveNvidiaProvider, buildNvidiaProvider } from "./provider-catalog.js";
@@ -12,8 +12,8 @@ const ssrfRuntimeMocks = vi.hoisted(() => ({
   fetchWithSsrFGuard: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   ...ssrfRuntimeMocks,
 }));
 

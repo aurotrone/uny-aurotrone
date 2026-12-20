@@ -1,5 +1,5 @@
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -15,7 +15,7 @@ struct WatchReplyCoordinatorRecoveryTests {
             let now = WatchMessagingPayloadCodec.nowMs()
             _ = try await fixture.journal.admit(queuedPhone, nowMs: now, destination: .phone)
             for (command, destination) in [
-                (terminalPhone, OWatchMessageReceiptDestination.phone),
+                (terminalPhone, AurotroneWatchMessageReceiptDestination.phone),
                 (terminalWatch, .watch),
                 (acknowledgedWatch, .watch),
             ] {

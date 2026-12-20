@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createAgentHarnessHostCapabilitiesForTest } from "o/plugin-sdk/plugin-test-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createAgentHarnessHostCapabilitiesForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import type { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { withStateDirEnv } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import type { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   ensureCodexAppServerClientRuntime,
@@ -30,8 +30,8 @@ import {
 } from "./test-support.js";
 
 const transport = vi.hoisted(() => ({ fetch: vi.fn<typeof fetchWithSsrFGuard>() }));
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return { ...actual, fetchWithSsrFGuard: transport.fetch };
 });
 
@@ -55,7 +55,7 @@ it.each([
   const selectedModel = allowed ? "catalog-model" : "shared-model";
   const nativeProvider = allowed ? "allowed-provider" : "other-provider";
   const nativeModel = allowed ? "wire-model" : "shared-model";
-  await withStateDirEnv("o-compact-model-policy-", async ({ tempRoot }) => {
+  await withStateDirEnv("aurotrone-compact-model-policy-", async ({ tempRoot }) => {
     const provider = "allowed-provider";
     const threadId = "compaction-policy-thread";
     const turnId = "compaction-policy-turn";

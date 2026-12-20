@@ -49,7 +49,7 @@ import {
 const bundleHash = "a".repeat(64);
 const handshake: WorkerAdmissionHandshake = {
   bundleHash,
-  oVersion: "2026.7.11",
+  aurotroneVersion: "2026.7.11",
   protocolFeatures: [],
 };
 const credential = ["worker", "credential", "fixture"].join("-");

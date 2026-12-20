@@ -1,7 +1,7 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setPluginEnabledInConfig } from "./toggle-config.js";
 
-const PLUGIN_PACKAGE_UNINSTALL_PLAN = Symbol.for("o.pluginPackageUninstallPlan");
+const PLUGIN_PACKAGE_UNINSTALL_PLAN = Symbol.for("aurotrone.pluginPackageUninstallPlan");
 
 type PluginPackageUninstallPlanMetadata = {
   runtimePluginIds: readonly string[];
@@ -29,10 +29,10 @@ export function resolvePluginPackageUninstallPlan(
 }
 
 export function prepareConfigForDisabledPluginSet(
-  config: OConfig,
+  config: AurotroneConfig,
   pluginIds: readonly string[],
-  plannedUninstall?: OConfig,
-): OConfig {
+  plannedUninstall?: AurotroneConfig,
+): AurotroneConfig {
   let disabled = config;
   for (const entryId of new Set(pluginIds)) {
     disabled = setPluginEnabledInConfig(disabled, entryId, false, { updateChannelConfig: false });

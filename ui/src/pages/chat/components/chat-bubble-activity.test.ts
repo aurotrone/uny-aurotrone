@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 import { expect, it, onTestFinished, vi } from "vitest";
-import type { OCanvasWidgetView } from "../../../components/canvas-widget-view.tsx";
+import type { AurotroneCanvasWidgetView } from "../../../components/canvas-widget-view.tsx";
 import { createApplicationContextProvider } from "../../../test-helpers/application-context.ts";
 import { mountSolid } from "../../../test-helpers/solid-render.tsx";
 import { waitForSolid } from "../../../test-helpers/solid-settle.ts";
@@ -100,7 +100,7 @@ it("renders unfinished widget input through the transcript with tool details hid
     toolMessages: host.chatToolMessages,
   });
   const widget = () =>
-    container.querySelector<OCanvasWidgetView>("o-canvas-widget-view");
+    container.querySelector<AurotroneCanvasWidgetView>("aurotrone-canvas-widget-view");
   await waitForSolid(() => expect(widget()?.inputPreview).toEqual(first));
   const original = widget();
   const next = { title: "Survey", html: "<h2>Survey</h2><p>24 sites</p>" };

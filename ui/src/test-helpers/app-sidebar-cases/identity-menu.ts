@@ -106,7 +106,7 @@ describe("AppSidebar footer identity menu", () => {
     const card = domProbe(identity!);
     expect(identity).toMatchObject({ ariaHasPopup: "menu", ariaExpanded: "false" });
     expect(identity?.getAttribute("aria-label")).toContain(fullName);
-    expect(card.query("[title], [data-tooltip], o-tooltip")).toBeNull();
+    expect(card.query("[title], [data-tooltip], aurotrone-tooltip")).toBeNull();
     await open();
 
     const menu = dom.query<HTMLElement>(".sidebar-identity-menu");
@@ -141,7 +141,7 @@ describe("AppSidebar footer identity menu", () => {
     expect(helpRow?.getAttribute("aria-haspopup")).toBe("menu");
     const links = domProbe(helpRow!.parentElement!).all('[role="menu"] a[href]');
     const support = [...links].find((link) => link.textContent?.includes("Get support"));
-    expect(support?.getAttribute("href")).toBe("https://community.o.ai/");
+    expect(support?.getAttribute("href")).toBe("https://community.aurotrone.ai/");
   });
 
   it("keeps one account avatar and photo while the open menu rebuilds", async () => {

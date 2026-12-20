@@ -14,13 +14,13 @@ import {
   updateSessionProfileInvolvementAsync,
 } from "../config/sessions/session-accessor.js";
 import type { InternalSessionEntry as SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { registerOAgentDatabase } from "../state/o-agent-db-registry.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.js";
+import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createSessionConversationTestRegistry } from "../test-utils/session-conversation-registry.js";
 import { registerRpcSourceForTest } from "./server-methods/rpc-source-fixtures.test-support.js";
 import { requestContext } from "./server-methods/sessions-read-cache.test-support.js";
@@ -144,8 +144,8 @@ it("selects canonical participant involvement without reading display fields", (
 });
 
 it("updates empty involvement and creator indexes across row changes and topology resets", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
-    let cfg: OConfig = { agents: { entries: { main: {} } } };
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    let cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const ada = ensureProfileForEmail("selection-ada@example.test");
     const bob = ensureProfileForEmail("selection-bob@example.test");
@@ -223,7 +223,7 @@ it("updates empty involvement and creator indexes across row changes and topolog
 });
 
 it("maintains list order across metadata changes and archived-row rematerialization", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {} } } };
     const first = "agent:main:first";
     const second = "agent:main:second";
@@ -356,8 +356,8 @@ it("maintains list order across metadata changes and archived-row rematerializat
 });
 
 it("refreshes agent owner facets when the sidebar roster changes", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
-    let cfg: OConfig = {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    let cfg: AurotroneConfig = {
       agents: { entries: { main: {}, owner: {} } },
       acp: { allowedAgents: ["transport"] },
     };
@@ -420,7 +420,7 @@ it("refreshes agent owner facets when the sidebar roster changes", async () => {
 });
 
 it("selects an exact row before pagination while retaining discovery filters", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {} } } };
     const key = "agent:main:target";
     for (let index = 0; index < 7; index++) {
@@ -443,7 +443,7 @@ it("selects an exact row before pagination while retaining discovery filters", a
 });
 
 it("filters active sentinels only after selecting their physical store winner", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {}, ops: {} } } };
     const projection = createSessionRowProjectionFixture({ cfg, store: {} });
     const samples = [
@@ -530,9 +530,9 @@ it("filters active sentinels only after selecting their physical store winner", 
 });
 
 it("rejects duplicate ordinary keys introduced after store admission before filtering or pagination", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const cfg = { agents: { entries: { main: {} } } };
-    const primary = resolveOAgentSqlitePath({ agentId: "main" });
+    const primary = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     const secondary = state.statePath("secondary.sqlite");
     const key = "agent:main:original";
     const parent = "agent:main:parent";
@@ -548,7 +548,7 @@ it("rejects duplicate ordinary keys introduced after store admission before filt
           ...(sessionKey === key ? { parentSessionKey: parent } : {}),
         },
       );
-      registerOAgentDatabase({ agentId: "main", path: storePath });
+      registerAurotroneAgentDatabase({ agentId: "main", path: storePath });
     }
     const projection = await createSessionRowProjection({ cfg });
     try {
@@ -578,7 +578,7 @@ it("rejects duplicate ordinary keys introduced after store admission before filt
 });
 
 it("pages children by their current controller and retains persistent children", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
     async () => {
       const cfg = { agents: { entries: { main: {}, other: {} } } };
@@ -665,7 +665,7 @@ it("pages children by their current controller and retains persistent children",
 });
 
 it("keeps promoted off-page chats out of the sidebar disclosure without dropping their original link", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const parent = "agent:main:dashboard:original",

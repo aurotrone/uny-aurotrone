@@ -12,7 +12,7 @@ Every plugin exports a default entry object. The SDK provides a helper for each 
 
 All plugin APIs are [experimental](/plugins/sdk-overview#api-stability), including these helpers. Pin and test the Aurotrone host versions your plugin supports.
 
-`o/plugin-sdk/plugin-entry` also exports these types:
+`aurotrone/plugin-sdk/plugin-entry` also exports these types:
 
 | Types                                                                                        | For                                                                                 |
 | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -48,7 +48,7 @@ Managed agent-database schema extension belongs to private worker backends, not 
 
 ## Offline worker runtime artifacts
 
-Image-preparation tools can import `o/runtime-artifacts` to export the node runtime and worker archives from a built Aurotrone installation:
+Image-preparation tools can import `aurotrone/runtime-artifacts` to export the node runtime and worker archives from a built Aurotrone installation:
 
 ```ts
 import {
@@ -56,7 +56,7 @@ import {
   qualifyWorkerRuntimePlugins,
   resolveNodeBootstrapPlugins,
   workerBundleArchiveRelativePath,
-} from "o/runtime-artifacts";
+} from "aurotrone/runtime-artifacts";
 
 const selection = await qualifyWorkerRuntimePlugins({ packageRoot, config });
 const artifacts = await prepareWorkerRuntimeArtifacts({
@@ -78,13 +78,13 @@ The Crabbox plugin's lazy `cli-runtime-api` artifact installs and checks transfe
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `createCrabboxOfflineRuntimeSetup`                                  | Takes absolute archive paths, sizes, digests, build and manifest identity, and `workerPath` as the worker archive's `packageRelativePath`. Returns a credential-free command. Run it as the intended runtime user on a matching platform with Node and archive extraction tools installed. |
 | `createCrabboxRuntimeCacheVerification`                             | Takes the same identity without local paths. Returns a command that rejects missing or corrupt caches without installing. It does not hash every installed file.                                                                                                                           |
-| `readCrabboxRuntimeInstallation`, `parseCrabboxRuntimeInstallation` | Validate the command's stdout, or a decoded result, against the expected identity. Stdout must have exactly one `o.runtime-installed:` line of at most 16 KiB. The receipt records `installed` or `existing-verified`.                                                              |
+| `readCrabboxRuntimeInstallation`, `parseCrabboxRuntimeInstallation` | Validate the command's stdout, or a decoded result, against the expected identity. Stdout must have exactly one `aurotrone.runtime-installed:` line of at most 16 KiB. The receipt records `installed` or `existing-verified`.                                                              |
 
 These commands do not allocate a machine, enroll a node, or grant execution authority. Verify again before later use.
 
 ## Code Mode executor runtime
 
-Use `o/plugin-sdk/code-mode-executor-runtime` to implement the `quickjs` executor. Code Mode has two selectable IDs: `node`, owned by core, and `quickjs`, supplied by a plugin. Declare `quickjs` in `contracts.codeModeExecutors` and export `codeModeExecutor` from the plugin's top-level `code-mode-executor-api` artifact. The host loads it only when QuickJS is selected.
+Use `aurotrone/plugin-sdk/code-mode-executor-runtime` to implement the `quickjs` executor. Code Mode has two selectable IDs: `node`, owned by core, and `quickjs`, supplied by a plugin. Declare `quickjs` in `contracts.codeModeExecutors` and export `codeModeExecutor` from the plugin's top-level `code-mode-executor-api` artifact. The host loads it only when QuickJS is selected.
 
 Selected bundled executors work despite global plugin disablement or a restrictive allowlist, but explicit denies and disabled entries still apply. External executors follow the full plugin policy. A missing or disabled executor fails; the host never substitutes a less isolated one.
 
@@ -96,7 +96,7 @@ Selected bundled executors work despite global plugin disablement or a restricti
 
 Executors own their engine and suspended state. Core owns permissions, approvals, tool dispatch, delivery, expiry, and cancellation.
 
-The controller's `__o*` hook protocol is experimental. Before you evaluate `CODE_MODE_CONTROLLER_SOURCE`, register `__oHostTakeBridgeReply` next to `__oHostRequest`. To settle, stage replies host-side and call `__oSettleBridge()` with no arguments; the controller pulls replies until the callback returns `undefined`. Return each reply as an object with own data properties `id`, `ok`, and `json`, never through property assignment on a guest object. Executors that called `__oSettleBridge(id, ok, payload)` must move to this form.
+The controller's `__aurotrone*` hook protocol is experimental. Before you evaluate `CODE_MODE_CONTROLLER_SOURCE`, register `__aurotroneHostTakeBridgeReply` next to `__aurotroneHostRequest`. To settle, stage replies host-side and call `__aurotroneSettleBridge()` with no arguments; the controller pulls replies until the callback returns `undefined`. Return each reply as an object with own data properties `id`, `ok`, and `json`, never through property assignment on a guest object. Executors that called `__aurotroneSettleBridge(id, ok, payload)` must move to this form.
 
 ## Native MCP App adapters
 
@@ -116,7 +116,7 @@ Bundled adapters also use the private `codex-mcp-projection` facade and `createH
 Load `mcpStdioRuntime` with a dynamic `import()` when you open a connection, not during plugin registration:
 
 ```ts
-const { mcpStdioRuntime } = await import("o/plugin-sdk/agent-harness-runtime");
+const { mcpStdioRuntime } = await import("aurotrone/plugin-sdk/agent-harness-runtime");
 const { createMcpStdioClient } = await mcpStdioRuntime.load();
 ```
 
@@ -141,7 +141,7 @@ After a successful `stop()`, optional `cleanupResult` describes a forced shutdow
 
 ## Workspace access
 
-Use `o/plugin-sdk/agent-workspace-runtime` to declare, register, and acquire `AgentWorkspaceAccess`. Declare a remote workspace during registration so callers cannot fall back to local files, register its bridge when ready, and release it when the service stops. Provide the optional version-1 `memoryResource` identity to find retained write history. See [workspace files on the harness host](/plugins/sdk-agent-harness/core-ownership#workspace-files-on-the-harness-host) and [memory SDK migration](/concepts/memory-provenance#memory-sdk-migration).
+Use `aurotrone/plugin-sdk/agent-workspace-runtime` to declare, register, and acquire `AgentWorkspaceAccess`. Declare a remote workspace during registration so callers cannot fall back to local files, register its bridge when ready, and release it when the service stops. Provide the optional version-1 `memoryResource` identity to find retained write history. See [workspace files on the harness host](/plugins/sdk-agent-harness/core-ownership#workspace-files-on-the-harness-host) and [memory SDK migration](/concepts/memory-provenance#memory-sdk-migration).
 
 Access that has not started or has stopped throws `WorkspaceAccessUnavailableError` with code `WORKSPACE_ACCESS_UNAVAILABLE`. Check it with `isWorkspaceAccessUnavailableError(error)`, not by message text.
 
@@ -185,7 +185,7 @@ A listed tool can keep its definition while its executor refuses a call, and som
 
 ## Agent workspace context
 
-`prepareAgentWorkspaceContext` from `o/plugin-sdk/agent-harness-runtime` prepares bounded workspace context with the bootstrap hooks, privacy filters, and character budgets.
+`prepareAgentWorkspaceContext` from `aurotrone/plugin-sdk/agent-harness-runtime` prepares bounded workspace context with the bootstrap hooks, privacy filters, and character budgets.
 
 - `scope: "full"` separates the agent instruction snapshot, persona, remaining project context, and tool-routed memory references.
 - `scope: "instructions-only"` selects the workspace's root `AGENTS.md` without persona or memory guidance.
@@ -197,19 +197,19 @@ Provider adapters own native project-document discovery, memory tools, path proj
 
 ## Subagent progress references
 
-`formatSubagentProgressReference(id)` from `o/plugin-sdk/agent-harness-runtime` returns a display-only four-character UUID suffix, or `undefined`. References can collide. Never use them for routing, authorization, deduplication, or lifecycle keys. Pass the actual worker or thread ID.
+`formatSubagentProgressReference(id)` from `aurotrone/plugin-sdk/agent-harness-runtime` returns a display-only four-character UUID suffix, or `undefined`. References can collide. Never use them for routing, authorization, deduplication, or lifecycle keys. Pass the actual worker or thread ID.
 
 ## Subagent depth policy
 
-`resolveSubagentCapabilities({ depth, maxSpawnDepth })` from `o/plugin-sdk/agent-harness-runtime` returns the normalized depth, role (`main`, `orchestrator`, or `leaf`), and control scope (`children` or `none`). Pass the session's spawn depth and the current `agents.defaults.subagents.maxSpawnDepth`, or omit it for the host default. Do not substitute a stored role or scope.
+`resolveSubagentCapabilities({ depth, maxSpawnDepth })` from `aurotrone/plugin-sdk/agent-harness-runtime` returns the normalized depth, role (`main`, `orchestrator`, or `leaf`), and control scope (`children` or `none`). Pass the session's spawn depth and the current `agents.defaults.subagents.maxSpawnDepth`, or omit it for the host default. Do not substitute a stored role or scope.
 
 ## Tool failure diagnostics
 
-`readToolOperatorHint(error)` from `o/plugin-sdk/agent-harness-runtime` reads optional operator advice from a tool failure, or returns `undefined`. Write it only to the operator log, never to model responses, tool-result callbacks, or transcripts, and keep the original error message.
+`readToolOperatorHint(error)` from `aurotrone/plugin-sdk/agent-harness-runtime` reads optional operator advice from a tool failure, or returns `undefined`. Write it only to the operator log, never to model responses, tool-result callbacks, or transcripts, and keep the original error message.
 
 ## ACP harness turns
 
-Pass optional `currentInboundContext` to `resolveAgentHarnessBeforePromptBuildResult` from `o/plugin-sdk/agent-harness-runtime` to combine the prompt with its inbound context before prompt hooks run. Frame ordinary chat with prose section labels so a leading file path cannot become a native slash command.
+Pass optional `currentInboundContext` to `resolveAgentHarnessBeforePromptBuildResult` from `aurotrone/plugin-sdk/agent-harness-runtime` to combine the prompt with its inbound context before prompt hooks run. Frame ordinary chat with prose section labels so a leading file path cannot become a native slash command.
 
 | Result field                  | Contains                                                                                        |
 | ----------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -274,7 +274,7 @@ Refusals throw `SkillAuthoringError` with a message that says what to change and
 
 ## Stateful CLI commands
 
-`runWithLocalStateOwner` from `o/plugin-sdk/cli-state-owner` routes a command to the local Gateway, or takes exclusive offline ownership. It never replays an uncertain Gateway mutation locally.
+`runWithLocalStateOwner` from `aurotrone/plugin-sdk/cli-state-owner` routes a command to the local Gateway, or takes exclusive offline ownership. It never replays an uncertain Gateway mutation locally.
 
 | Option                         | Use                                                                                                                                                                                       |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -286,11 +286,11 @@ Refusals throw `SkillAuthoringError` with a message that says what to change and
 
 After a multi-request operation has started on the Gateway, reject `runLocal` before any local work if a later request loses its owner.
 
-From `o/plugin-sdk/gateway-runtime`: `captureLocalStateMutationGuard` binds the expected owner and request authority in a Gateway handler, `runWithLocalStateMutationOwner` adds channel authority scope for transport effects, and `isImplicitLocalGatewayTargetFromCli` keeps explicit and configured remote targets. Pass the returned assertion to your writer and publication boundaries. Use versioned RPC names, because an updated Gateway does not mean an updated plugin.
+From `aurotrone/plugin-sdk/gateway-runtime`: `captureLocalStateMutationGuard` binds the expected owner and request authority in a Gateway handler, `runWithLocalStateMutationOwner` adds channel authority scope for transport effects, and `isImplicitLocalGatewayTargetFromCli` keeps explicit and configured remote targets. Pass the returned assertion to your writer and publication boundaries. Use versioned RPC names, because an updated Gateway does not mean an updated plugin.
 
 ## Prepared Decision HTTP runtime
 
-`o/plugin-sdk/decisions-http-runtime` executes provider-owned JSON Decision protocols. Import it lazily. `evaluateDecisionHttp(context, route)` takes the prepared V2 context; `executeDecisionHttp(execution)` takes the same facts explicitly.
+`aurotrone/plugin-sdk/decisions-http-runtime` executes provider-owned JSON Decision protocols. Import it lazily. `evaluateDecisionHttp(context, route)` takes the prepared V2 context; `executeDecisionHttp(execution)` takes the same facts explicitly.
 
 The route supplies the base URL, relative endpoint path, serialized body (omit it for a GET), and a decoder. Optional fields: `authHeaders` replaces the default `Authorization: Bearer` header, `statusReason` maps a provider status, and `maxResponseBytes` changes the 1 MiB read bound.
 
@@ -307,7 +307,7 @@ A decoder that throws returns an invalid response. Cancellation and admission er
 
 ## OpenAI-compatible Decisions runtime
 
-`o/plugin-sdk/decisions-openai-runtime` supplies the native Decisions codec used by OpenAI, Celeris, Nace, and AuroRouter. Import it only from a lazy decision runtime.
+`aurotrone/plugin-sdk/decisions-openai-runtime` supplies the native Decisions codec used by OpenAI, Celeris, Nace, and AuroRouter. Import it only from a lazy decision runtime.
 
 - `evaluateOpenAICompatibleDecision(batch, context, route)` takes a prepared V2 context and a `{ provider, baseUrl, modelId? }` route. `baseUrl` is the API prefix before `/decisions`; `modelId` changes only the wire model. It never discovers credentials or builds conversation history. Check endpoint eligibility first.
 - `supportsOpenAIDecisionBatch(batch, reasoning)` checks protocol kinds, image and question bounds, and automatic reasoning. Malformed contracts throw; valid but unsupported requests return `false`.
@@ -316,11 +316,11 @@ Results keep Boolean, choice, and score distributions, token usage, and per-ques
 
 ## Resource profile
 
-`o/plugin-sdk/resource-profile` exports `getResourceProfile`, `onResourceProfileChange`, and the `ResourceProfile` type. See [Resource profile](/plugins/sdk-runtime#resource-profile).
+`aurotrone/plugin-sdk/resource-profile` exports `getResourceProfile`, `onResourceProfileChange`, and the `ResourceProfile` type. See [Resource profile](/plugins/sdk-runtime#resource-profile).
 
 ## Runtime request headers
 
-`o/plugin-sdk/provider-request-headers` exports the `ModelRequestHeaders` type and `omitNullRequestHeaders`. Runtime headers can contain `null` deletion markers. Preserve them through merges and OpenAI SDK calls, and use the helper after the final merge when an HTTP client needs a string-only map.
+`aurotrone/plugin-sdk/provider-request-headers` exports the `ModelRequestHeaders` type and `omitNullRequestHeaders`. Runtime headers can contain `null` deletion markers. Preserve them through merges and OpenAI SDK calls, and use the helper after the final merge when an HTTP client needs a string-only map.
 
 ### Node workspace process environment
 
@@ -340,15 +340,15 @@ Node duplex calls may supply `assertCurrent` to add caller-owned liveness.
 
 | Command                                                                                | Accepts                                                     |
 | -------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `o.sessions.catalog.list.v1` (node)                                             | `profileRelation`, `includeOriginalPath`                    |
-| `o.sessions.catalog.read.v1` (node)                                             | `profileRelation`                                           |
+| `aurotrone.sessions.catalog.list.v1` (node)                                             | `profileRelation`, `includeOriginalPath`                    |
+| `aurotrone.sessions.catalog.read.v1` (node)                                             | `profileRelation`                                           |
 | `session-share.catalog.list/read` (outbound Gateway, advertised in `features.methods`) | List accepts `profileRelation`, never `includeOriginalPath` |
 
 Allow node commands on the receiver, and advertise and approve them on the source. The only source target is `{ type: "github-account", id: "123" }`, with `owned` or `involving`. Receivers use the legacy list/read pair only when the catalog pair is absent. These selectors narrow publication, not reader authority. See [Session Share](/plugins/session-share).
 
 ## Native embedding wire codecs
 
-`o/plugin-sdk/embedding-native-runtime` supplies native wire builders and vector readers for Google, Bedrock, and Voyage. It does not resolve credentials, fetch URLs, retry, or set billing rates. Validate the selected offer, enforce request and response limits, and reject unsupported input before dispatch. Stage native synchronous batch results until every vector is validated.
+`aurotrone/plugin-sdk/embedding-native-runtime` supplies native wire builders and vector readers for Google, Bedrock, and Voyage. It does not resolve credentials, fetch URLs, retry, or set billing rates. Validate the selected offer, enforce request and response limits, and reject unsupported input before dispatch. Stage native synchronous batch results until every vector is validated.
 
 ## Related
 
@@ -357,4 +357,4 @@ Allow node commands on the receiver, and advertise and approve them on the sourc
 - [Plugin setup and config](/plugins/sdk-setup) - manifest and setup entry loading
 - [Building channel plugins](/plugins/sdk-channel-plugins) - building the `ChannelPlugin` object
 - [Building provider plugins](/plugins/sdk-provider-plugins) - provider registration and hooks
-- [Decision models](/plugins/sdk-overview/capabilities#decision-models-contract-version-1) - `o/plugin-sdk/decisions` and the typed decision provider contract
+- [Decision models](/plugins/sdk-overview/capabilities#decision-models-contract-version-1) - `aurotrone/plugin-sdk/decisions` and the typed decision provider contract

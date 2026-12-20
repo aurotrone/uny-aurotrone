@@ -24,12 +24,12 @@ export type IOSReleaseNativeBuildIdentity = {
 };
 
 const REQUIRED_PRODUCTS = [
-  "Debug-iphonesimulator/O.app/Info.plist",
-  "Debug-iphonesimulator/O.app/O",
-  "Debug-iphonesimulator/OUITests-Runner.app/Info.plist",
-  "Debug-iphonesimulator/OUITests-Runner.app/OUITests-Runner",
-  "Debug-iphonesimulator/OUITests-Runner.app/PlugIns/OUITests.xctest/Info.plist",
-  "Debug-iphonesimulator/OUITests-Runner.app/PlugIns/OUITests.xctest/OUITests",
+  "Debug-iphonesimulator/Aurotrone.app/Info.plist",
+  "Debug-iphonesimulator/Aurotrone.app/Aurotrone",
+  "Debug-iphonesimulator/AurotroneUITests-Runner.app/Info.plist",
+  "Debug-iphonesimulator/AurotroneUITests-Runner.app/AurotroneUITests-Runner",
+  "Debug-iphonesimulator/AurotroneUITests-Runner.app/PlugIns/AurotroneUITests.xctest/Info.plist",
+  "Debug-iphonesimulator/AurotroneUITests-Runner.app/PlugIns/AurotroneUITests.xctest/AurotroneUITests",
 ];
 
 function productInventory(derivedDataPath: string) {

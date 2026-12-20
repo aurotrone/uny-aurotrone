@@ -8,9 +8,9 @@ import { transcriptEventJsonSql } from "../config/sessions/transcript-payload.js
 import { getNodeSqliteKysely, prepareSqliteQueryIterator } from "../infra/kysely-sync.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { resolveTargetSqlitePath } from "../infra/session-sqlite-migration-readers.js";
-import type { DB } from "../state/o-agent-db.generated.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { runDoctorSessionSqlite } from "./doctor-session-sqlite.js";
 import { noteSessionTranscriptHealth } from "./doctor-session-transcripts.js";
 
@@ -118,8 +118,8 @@ async function main() {
   }
   const rerun = await importSessions();
   assert.equal(rerun.totals.importedEntries, 0);
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   process.stdout.write(JSON.stringify({ scenario }));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {

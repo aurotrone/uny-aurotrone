@@ -10,9 +10,9 @@ import {
 } from "./inference-proxy.capacity-test-support.js";
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { WebSocket } from "o/plugin-sdk/websocket-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import { afterAll, beforeEach, expect, it, vi } from "vitest";
 import { CODEX_INFERENCE_GENERATION_KEY } from "./inference-context.js";
 import { CodexInferenceAuthorizationError } from "./inference-dispatch.js";

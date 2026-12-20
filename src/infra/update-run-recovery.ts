@@ -1,7 +1,7 @@
 import { captureUpdateCommandExecutorAuthority } from "../cli/update-cli/update-command-executor-capabilities.js";
 import { resolveConfigPath, resolveStateDir } from "../config/paths.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db-contract.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db-contract.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { resolveIdentityPathViaExistingAncestorSync } from "./path-existence.js";
 import type { PluginCohortRecoveryPair } from "./update-plugin-cohort-schema.js";
 import { withUpdateRunRead } from "./update-run-read-admission.js";
@@ -17,19 +17,19 @@ export type { UpdateRecoveryFence, UpdateRecoveryHandoff } from "./update-run-re
 export { UpdateRecoveryRequiredError } from "./update-run-recovery-schema.js";
 export type { UpdateRecoveryRecord } from "./update-run-recovery-schema.js";
 export { inspectUpdateRecoveries } from "./update-run-recovery-store.js";
-export type UpdateRecoveryAdmissionOptions = OStateDatabaseOptions & {
+export type UpdateRecoveryAdmissionOptions = AurotroneStateDatabaseOptions & {
   pluginCohort?: PluginCohortRecoveryContinuation;
   allowNativeRead?: true;
 };
 export function loadUpdateRecovery(
   runId: string,
-  options: OStateDatabaseOptions & { allowNativeRead?: true } = {},
+  options: AurotroneStateDatabaseOptions & { allowNativeRead?: true } = {},
 ): UpdateRecoveryRecord | undefined {
   return withUpdateRunRead(({ db }) => readRecovery(db, runId), options);
 }
 export function pluginCohortRecoveryMatchesSource(
   pair: PluginCohortRecoveryPair,
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
 ): boolean {
   const source = pair.reservation.source;
   if (!source) {
@@ -41,15 +41,15 @@ export function pluginCohortRecoveryMatchesSource(
   return (
     identity(source.stateDir) === identity(stateDir) &&
     identity(source.configPath) === identity(resolveConfigPath(env, stateDir)) &&
-    identity(options.path ?? resolveOStateSqlitePath(env)) ===
-      identity(resolveOStateSqlitePath({ ...env, AUROTRONE_STATE_DIR: source.stateDir }))
+    identity(options.path ?? resolveAurotroneStateSqlitePath(env)) ===
+      identity(resolveAurotroneStateSqlitePath({ ...env, AUROTRONE_STATE_DIR: source.stateDir }))
   );
 }
 
 export function assertPluginCohortRecoveryContinuation(
   pair: PluginCohortRecoveryPair,
   continuation: PluginCohortRecoveryContinuation,
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
 ): void {
   const authority = captureUpdateCommandExecutorAuthority(continuation.fence, continuation.runId);
   if (

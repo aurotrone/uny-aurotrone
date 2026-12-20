@@ -202,7 +202,7 @@ export function readModelCatalogManifests(
     .filter((entry) => entry.isDirectory())
     .map((entry) => ({
       pluginId: entry.name,
-      manifestPath: path.join(extensionsDir, entry.name, "o.plugin.json"),
+      manifestPath: path.join(extensionsDir, entry.name, "aurotrone.plugin.json"),
     }))
     .filter((entry) => fs.existsSync(entry.manifestPath))
     .map((entry) => ({

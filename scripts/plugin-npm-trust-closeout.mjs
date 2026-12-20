@@ -49,7 +49,7 @@ export function planPluginNpmTrustCloseout(input) {
     run.head_sha === toolingSha &&
     run.head_branch === toolingRef;
   requireValue(
-    matchesRun(parentRun, ".github/workflows/o-release-publish.yml") &&
+    matchesRun(parentRun, ".github/workflows/aurotrone-release-publish.yml") &&
       parentRun.id === parentRunId &&
       parentRun.run_attempt === parentRunAttempt,
     "Original release parent does not match the closeout request.",
@@ -57,7 +57,7 @@ export function planPluginNpmTrustCloseout(input) {
   requireValue(
     dispatch?.schemaVersion === 1 &&
       dispatch.repository === repository &&
-      dispatch.parentWorkflow === ".github/workflows/o-release-publish.yml" &&
+      dispatch.parentWorkflow === ".github/workflows/aurotrone-release-publish.yml" &&
       String(dispatch.parentRunId) === String(parentRunId) &&
       String(dispatch.parentRunAttempt) === String(parentRunAttempt) &&
       dispatch.candidateSha === sourceSha &&

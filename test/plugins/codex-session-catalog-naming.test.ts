@@ -19,16 +19,16 @@ import {
 } from "../../src/plugins/registry-lifecycle.js";
 import { createPluginRegistry } from "../../src/plugins/registry.js";
 import { createPluginRuntime } from "../../src/plugins/runtime/index.js";
-import { resolveOStateSqlitePath } from "../../src/state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../src/state/aurotrone-state-db.paths.js";
 import { withEnvAsync } from "../../src/test-utils/env.js";
-import { withOTestState } from "../../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
 
 it("adopts duplicate native titles without claiming labels or replacing local naming", async () => {
-  await withOTestState({ label: "native-adoption-naming" }, async (state) => {
+  await withAurotroneTestState({ label: "native-adoption-naming" }, async (state) => {
     const nativeHome = state.path("native-home");
     await fs.mkdir(nativeHome);
     const lease = acquireGatewayStateOwner({
-      databasePath: resolveOStateSqlitePath(state.env),
+      databasePath: resolveAurotroneStateSqlitePath(state.env),
       payload: {
         pid: process.pid,
         processNamespace: readGatewayLockProcessNamespace(),
@@ -71,7 +71,7 @@ it("adopts duplicate native titles without claiming labels or replacing local na
             logger: { info() {}, warn() {}, error() {}, debug() {} },
           });
           const rootDir = fileURLToPath(new URL("../../extensions/codex/", import.meta.url));
-          const manifest = JSON.parse(await fs.readFile(`${rootDir}/o.plugin.json`, "utf8"));
+          const manifest = JSON.parse(await fs.readFile(`${rootDir}/aurotrone.plugin.json`, "utf8"));
           const record = createPluginRecord({
             id: "codex",
             source: `${rootDir}/index.ts`,
@@ -132,7 +132,7 @@ it("adopts duplicate native titles without claiming labels or replacing local na
               }
               const thread = threads.find((entry) => entry.id === request.params?.threadId);
               const replies: Record<string, unknown> = {
-                initialize: { userAgent: "o/0.150.1 (test)" },
+                initialize: { userAgent: "aurotrone/0.150.1 (test)" },
                 "thread/list": {
                   data: threads.map((entry) => ({ ...entry, turns: [] })),
                   nextCursor: null,

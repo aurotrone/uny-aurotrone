@@ -1,7 +1,7 @@
 import { AbortController as TelegramAbortController } from "abort-controller";
 import type { Bot } from "grammy";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { resolveTelegramMediaRuntimeOptions } from "./accounts.js";
 import { resolveMedia } from "./bot/delivery.resolve-media.js";
 import type { TelegramContext } from "./bot/types.js";
@@ -22,7 +22,7 @@ export function createTelegramDirectAvatarResolver(params: {
   const pending = new Set<number>();
   return (
     ctx: Pick<TelegramContext, "message" | "me">,
-    cfg: OConfig,
+    cfg: AurotroneConfig,
   ): string | undefined => {
     const message = ctx.message;
     const senderId = message.from?.id;

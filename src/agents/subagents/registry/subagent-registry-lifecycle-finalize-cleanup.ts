@@ -1,7 +1,7 @@
 import { isGatewayRestartDraining } from "../../../process/gateway-work-admission.js";
 import { isCronRunSessionKey } from "../../../sessions/session-key-utils.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../../state/o-state-worker-context.types.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
 import {
   planAnnounceCleanup,
   resolveAnnounceCleanupOutcome,
@@ -60,7 +60,7 @@ export function resumeSubagentAfterDrain(
   context: SubagentLifecycleAnnounceCleanupContext,
   runId: string,
   entry: SubagentRunRecord,
-  stateContext: OStateWorkerContext,
+  stateContext: AurotroneStateWorkerContext,
 ): void {
   if (retainsSubagentRetryAfterDrain(context, runId, entry)) {
     scheduleResumeSubagentRun(
@@ -96,7 +96,7 @@ export const finalizeSubagentCleanup = async (
   cleanup: "delete" | "keep",
   announceOutcome: SubagentAnnounceFlowOutcome,
   cleanupGeneration: number,
-  stateContext: OStateWorkerContext,
+  stateContext: AurotroneStateWorkerContext,
   options?: {
     skipAnnounce?: boolean;
     skipRequesterDelivery?: boolean;
@@ -291,14 +291,14 @@ export const finalizeResumedAnnounceGiveUp = async (
     cleanup?: "delete" | "keep";
     cleanupGeneration?: number;
     completedAt?: number;
-    stateContext?: OStateWorkerContext;
+    stateContext?: AurotroneStateWorkerContext;
     historyRetry?: boolean;
   },
 ) => {
   const params = context.options;
   const { cleanup, cleanupGeneration, completedAt } = giveUpParams;
   let entry = giveUpParams.entry;
-  const stateContext = giveUpParams.stateContext ?? captureOStateWorkerContext();
+  const stateContext = giveUpParams.stateContext ?? captureAurotroneStateWorkerContext();
   const isCurrent = () => {
     assertSubagentRegistryWriteSourceCurrent(stateContext);
     const current = getCurrentSubagentRunOwner(params.runs, entry);
@@ -406,7 +406,7 @@ async function finishSubagentCleanup(
     cleanup: "delete" | "keep";
     cleanupGeneration?: number;
     completedAt?: number;
-    stateContext: OStateWorkerContext;
+    stateContext: AurotroneStateWorkerContext;
     isCurrent: () => boolean;
     skipRequesterSettleWake?: boolean;
     completionReason?: SubagentLifecycleEndedReason;

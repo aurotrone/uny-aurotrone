@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { throwSettledAggregate } from "../infra/error-graph-internal.js";
 import type { ActiveTranscriptsSession } from "./capture-types.js";
 import type { TranscriptSessionDescriptor } from "./types.js";
@@ -67,7 +67,7 @@ export const startingSessions = new Map<string, ActiveTranscriptsSession>();
 
 const capturePolicyTransitions = new Map<string, symbol>();
 
-export function assertTranscriptCaptureEnabled(ctx: { config?: OConfig; stateDir: string }) {
+export function assertTranscriptCaptureEnabled(ctx: { config?: AurotroneConfig; stateDir: string }) {
   if (ctx.config?.transcripts?.enabled === false || capturePolicyTransitions.has(ctx.stateDir)) {
     throw new Error("transcripts are disabled");
   }

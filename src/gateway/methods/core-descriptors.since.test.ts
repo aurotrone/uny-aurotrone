@@ -17,7 +17,7 @@ const TRAIN_2026_7_METHODS = `
   sessions.dispatch sessions.reclaim sessions.viewers.set
   sessions.catalog.list sessions.catalog.read sessions.catalog.continue sessions.catalog.archive
   approval.get approval.resolve approval.history
-  migrations.memory.plan migrations.memory.apply o.chat.history
+  migrations.memory.plan migrations.memory.apply aurotrone.chat.history
   gateway.suspend.prepare gateway.suspend.status gateway.suspend.resume
   ui.command device.pair.rename sessions.observer.visibility
   sessions.companion.ask sessions.companion.state sessions.companion.reset
@@ -30,7 +30,7 @@ const TRAIN_2026_7_METHODS = `
   .split(/\s+/);
 
 const TRAIN_2026_8_METHODS = `
-  diagnostics.lanes plugins.inspect device.pair.setupStatus o.setup.activate.start
+  diagnostics.lanes plugins.inspect device.pair.setupStatus aurotrone.setup.activate.start
   exec.approval.grants.list exec.approval.grants.revoke models.authOrderSet
   sessions.patchMany sessions.goal.update sessions.goal.clear
   sessions.groups.update sessions.groups.defaults

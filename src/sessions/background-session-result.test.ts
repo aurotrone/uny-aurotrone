@@ -45,10 +45,10 @@ import {
   resetGatewayWorkAdmission,
 } from "../process/gateway-work-admission.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import { commitBackgroundResultToSession } from "./background-session-result.js";
 import { withSessionTurn } from "./session-controller.admission.js";
 import { getSessionMutationCount, runSessionMutation } from "./session-controller.lifecycle.js";
@@ -59,15 +59,15 @@ registerAgentSessionLoopTestLifecycle();
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     for (const root of tempDirs.dirs) {
-      await closeOAgentDatabasesAsync(root);
-      closeOAgentDatabasesForTest(root);
+      await closeAurotroneAgentDatabasesAsync(root);
+      closeAurotroneAgentDatabasesForTest(root);
     }
     cleanup();
   }),
 );
 
 async function createTarget() {
-  const dir = tempDirs.make("o-background-result-");
+  const dir = tempDirs.make("aurotrone-background-result-");
   const storePath = path.join(dir, "agents", "main", "sessions", "sessions.json");
   const sessionKey = "agent:main:webchat:direct:owner";
   const sessionId = "source-session";
@@ -181,10 +181,10 @@ it("deduplicates background output without breaking live or replayed tool result
     ]);
     expect(stored[3]).toEqual(
       expect.objectContaining({
-        api: "o-transcript",
+        api: "aurotrone-transcript",
         idempotencyKey: "cron-current-completion:cron:job-1:1000",
         model: "automation-result",
-        oAutomation: { kind: "cron", jobId: "job-1", runId: "cron:job-1:1000" },
+        aurotroneAutomation: { kind: "cron", jobId: "job-1", runId: "cron:job-1:1000" },
         provider: "aurotrone",
         role: "assistant",
         stopReason: "stop",
@@ -468,7 +468,7 @@ it.each(["live", "full", "bounded", "model", "bounded-model"] as const)(
     stop();
     const accepted = await loadTranscriptEvents(target.scope);
     expect(accepted).not.toContainEqual(
-      expect.objectContaining({ customType: "o.background-result-placement" }),
+      expect.objectContaining({ customType: "aurotrone.background-result-placement" }),
     );
     if (reopen !== "live") {
       session.dispose();
@@ -614,7 +614,7 @@ it.each([false, true])(
   async (paused) => {
     const target = await createTarget();
     if (paused) {
-      const database = openOAgentDatabase(
+      const database = openAurotroneAgentDatabase(
         toDatabaseOptions(resolveSqliteScope(target.scope)),
       );
       writeSessionEntry(
@@ -654,7 +654,7 @@ it.each([false, true])(
     const message = events
       .map(readTranscriptEventMessage)
       .find((entry) => entry?.idempotencyKey === "cron-current-completion:cron:job-1:1000");
-    expect({ content: message?.content, display: message?.oDisplayContent }).toEqual({
+    expect({ content: message?.content, display: message?.aurotroneDisplayContent }).toEqual({
       content: [{ type: "text", text: "Example report\nreport.png" }],
       display: content,
     });
@@ -734,7 +734,7 @@ it("writes a display-only row while the producing turn holds the session", async
     return {
       key: message?.idempotencyKey,
       excludeFromContext: message?.excludeFromContext,
-      placement: message?.oModelPlacement,
+      placement: message?.aurotroneModelPlacement,
     };
   });
   expect(rows).toEqual([

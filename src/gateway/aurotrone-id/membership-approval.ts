@@ -6,14 +6,14 @@ import {
   nativeMlDsa87,
   verifyBrowserDeviceProof,
   type JsonValue,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { isEnrollmentApprover } from "./client-recovery.js";
 import type { ClientTrust } from "./client-trust.js";
 import type { MembershipActor } from "./live-membership.js";
 
 const prepare = z.strictObject({
   action: z.literal("prepare"),
-  method: z.enum(["oId.membership", "oId.enrollment.approve"]),
+  method: z.enum(["aurotroneId.membership", "aurotroneId.enrollment.approve"]),
   params: z.record(z.string(), z.json()),
 });
 const proof = z.strictObject({
@@ -38,7 +38,7 @@ function plan(trust: ClientTrust, actor: MembershipActor, input: unknown) {
   );
   const { role, accountId, grantId } = subject.registration;
   let target: JsonValue = null;
-  if (method === "oId.enrollment.approve") {
+  if (method === "aurotroneId.enrollment.approve") {
     const request = trust.subjects.find(
       (s) => s.pending?.operationId === params.operationId,
     )?.pending;
@@ -144,7 +144,7 @@ export function createMembershipApprovals(read: () => ClientTrust | undefined) {
             generation,
             role,
             purpose: "statement",
-            payload: utf8("o/membership-mutation/v2\0" + canonicalize(statement)),
+            payload: utf8("aurotrone/membership-mutation/v2\0" + canonicalize(statement)),
           },
           signed.device,
           nativeMlDsa87,

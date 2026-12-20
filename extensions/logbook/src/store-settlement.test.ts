@@ -6,8 +6,8 @@ import { createSqliteWorkerBackend } from "./store.worker.js";
 import { DAY, batchInput, useLogbookFixture } from "./test-fixtures.test-support.js";
 
 const captured = vi.hoisted(() => ({ databases: [] as DatabaseSync[] }));
-vi.mock("o/plugin-sdk/sqlite-worker-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/sqlite-worker-runtime")>();
+vi.mock("aurotrone/plugin-sdk/sqlite-worker-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/sqlite-worker-runtime")>();
   return {
     ...actual,
     openNodeSqliteDatabase: (...args: Parameters<typeof actual.openNodeSqliteDatabase>) => {

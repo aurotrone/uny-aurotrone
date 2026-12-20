@@ -44,7 +44,7 @@ beforeEach(() => {
   vi.stubGlobal("localStorage", createStorageMock());
   vi.stubGlobal("sessionStorage", createStorageMock());
   wsInstances.length = 0;
-  document.documentElement.removeAttribute("data-o-remote-ingress");
+  document.documentElement.removeAttribute("data-aurotrone-remote-ingress");
   window.history.replaceState({}, "", "/new");
   const gatewayUrl = "ws://127.0.0.1:18789";
   saveSettings({ ...loadSettings(), gatewayUrl });
@@ -171,13 +171,13 @@ it.each([
   window.history.replaceState({}, "", pathname);
   const initial = prepareApplicationStartup();
   if (boundary === "native") {
-    initial.startup.nativeClient = { clientName: "o-control-ui", mode: "webchat" };
+    initial.startup.nativeClient = { clientName: "aurotrone-control-ui", mode: "webchat" };
   } else if (boundary === "confirmation") {
     initial.hasPendingGateway = true;
   } else if (boundary === "document") {
     initial.ownsWarmBoot = false;
   } else {
-    document.documentElement.setAttribute("data-o-remote-ingress", "true");
+    document.documentElement.setAttribute("data-aurotrone-remote-ingress", "true");
   }
   expect(startEarlyApplicationGateway(initial)).toBeUndefined();
   expect(wsInstances).toHaveLength(0);
@@ -232,7 +232,7 @@ function prepareWarmSnapshot(pathname = "/chat/main/warm", savedKey = "agent:mai
   const record = makeBootRecord(gatewayCredentialScope(gatewayUrl), {
     recoveryScope: "account-a",
   });
-  localStorage.setItem("o.control.bootRecord.v1:" + record.scope, JSON.stringify(record));
+  localStorage.setItem("aurotrone.control.bootRecord.v1:" + record.scope, JSON.stringify(record));
   const read = Promise.withResolvers<unknown>();
   vi.spyOn(snapshotDatabase, "readStoredChatSnapshotRecord").mockReturnValue(read.promise);
   const initial = prepareApplicationStartup();

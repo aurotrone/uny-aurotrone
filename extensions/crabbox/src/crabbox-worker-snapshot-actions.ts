@@ -1,4 +1,4 @@
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import { parseCrabboxCleanupProfile } from "./crabbox-worker-profile.js";
 import type { createCrabboxWarmImageManager } from "./crabbox-worker-warm-image.js";
 

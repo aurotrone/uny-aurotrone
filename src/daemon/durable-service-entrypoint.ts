@@ -32,7 +32,7 @@ function formatNpxCliCommand(
   env: NodeJS.ProcessEnv = process.env,
 ): string {
   const command = formatCliCommand(args ? `aurotrone ${args}` : "aurotrone", env);
-  return `npx ${command.replace(/^aurotrone\b/u, `o@${version}`)}`;
+  return `npx ${command.replace(/^aurotrone\b/u, `aurotrone@${version}`)}`;
 }
 
 export async function formatUserCliCommand(args = ""): Promise<string> {
@@ -58,7 +58,7 @@ export function resolveDurableServiceBinDir(
   options: { planned?: boolean } = {},
 ): string | undefined {
   const { binDir } = resolveDurableLayout(env).layout;
-  const launcher = path.join(binDir, platform === "win32" ? "o.cmd" : "aurotrone");
+  const launcher = path.join(binDir, platform === "win32" ? "aurotrone.cmd" : "aurotrone");
   return options.planned || fsSync.existsSync(launcher) ? binDir : undefined;
 }
 
@@ -70,7 +70,7 @@ export type DurableServiceCliReplacement = {
 };
 
 async function collectDurableCopyErrors(packageRoot: string, version: string): Promise<string[]> {
-  const exists = await fs.access(path.join(packageRoot, "o.mjs")).then(
+  const exists = await fs.access(path.join(packageRoot, "aurotrone.mjs")).then(
     () => true,
     () => false,
   );
@@ -105,11 +105,11 @@ export async function resolveDurableServiceCli(
     return undefined;
   }
   const { layout, packageRoot } = resolveDurableLayout(env);
-  const [{ resolveOPackageRoot }, { readPackageVersion }] = await Promise.all([
-    import("../infra/o-root.js"),
+  const [{ resolveAurotronePackageRoot }, { readPackageVersion }] = await Promise.all([
+    import("../infra/aurotrone-root.js"),
     import("../infra/package-json.js"),
   ]);
-  const sourceRoot = await resolveOPackageRoot({
+  const sourceRoot = await resolveAurotronePackageRoot({
     argv1: await realpathOrResolve(entrypoint),
   });
   const version = sourceRoot ? await readPackageVersion(sourceRoot) : null;
@@ -298,7 +298,7 @@ async function stageDurableCopy(env: NodeJS.ProcessEnv, replacement: DurableServ
       globalRoot: replacement.globalRoot,
       packageRoot: replacement.packageRoot,
     },
-    installSpec: `o@${replacement.version}`,
+    installSpec: `aurotrone@${replacement.version}`,
     requirePackageReplacement: true,
     packageName: "aurotrone",
     packageRoot: replacement.packageRoot,

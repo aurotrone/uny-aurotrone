@@ -1,7 +1,7 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { captureHttpExchange, type CaptureEventRecord } from "o/plugin-sdk/proxy-capture";
-import { fetchWithRuntimeDispatcher } from "o/plugin-sdk/runtime-fetch";
-import { withServer } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { captureHttpExchange, type CaptureEventRecord } from "aurotrone/plugin-sdk/proxy-capture";
+import { fetchWithRuntimeDispatcher } from "aurotrone/plugin-sdk/runtime-fetch";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, beforeEach, expect, it, vi } from "vitest";
 
 const fixture = vi.hoisted(() => ({
@@ -11,8 +11,8 @@ const fixture = vi.hoisted(() => ({
   captured: undefined as ((event: CaptureEventRecord) => void) | undefined,
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     fetchWithSsrFGuard: async (...[params]: Parameters<typeof actual.fetchWithSsrFGuard>) => {
@@ -62,7 +62,7 @@ const { getGoogleAuthTransport, loadGoogleAuthRuntime } = await import("./google
 const { verifyGoogleChatRequest } = await import("./auth.js");
 
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/ssrf-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
   vi.resetModules();
 });
 

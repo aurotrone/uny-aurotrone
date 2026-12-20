@@ -1,7 +1,7 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 /// The Control UI's row wording, case for case (ported from ui/src/pages/chat/components/chat-tool-purpose.test.ts
 /// at aurotrone main 1b06bd7b898e). Each case is a call as the web test mounts it and the title it expects.
@@ -60,7 +60,7 @@ struct ChatToolOperationCopyTests {
             nil,
             nil,
             "Asked you a question"),
-        ("ToolSearch", #"{"query":"select:mcp__o__exec"}"#, .succeeded, nil, nil, nil, "Selected tools"),
+        ("ToolSearch", #"{"query":"select:mcp__aurotrone__exec"}"#, .succeeded, nil, nil, nil, "Selected tools"),
         ("ToolSearch", #"{"query":"find session tools"}"#, .succeeded, nil, nil, nil, "Searched tools"),
         ("tool_search", #"{"query":"session tools"}"#, .succeeded, nil, nil, nil, "Searched tools"),
         ("sessions_list", #"{"limit":200}"#, .succeeded, nil, nil, nil, "Listed chats"),
@@ -235,12 +235,12 @@ struct ChatToolOperationCopyTests {
             "Searched memory for “release checklist”"),
         (
             "wiki_get",
-            #"{"lookup":"projects/o"}"#,
+            #"{"lookup":"projects/aurotrone"}"#,
             .succeeded,
             nil,
             nil,
             nil,
-            "Read wiki page “projects/o”"),
+            "Read wiki page “projects/aurotrone”"),
         (
             "conversations_send",
             #"{"message":"Hello"}"#,
@@ -403,7 +403,7 @@ struct ChatToolOperationCopyTests {
         ("read", #"{"path":"Sources/Header.swift"}"#, .succeeded, nil, nil, nil, "Read Header.swift"),
         ("read", #"{"path":"Sources/Header.swift"}"#, .failed, nil, nil, nil, "Couldn't read Header.swift"),
         ("grep", #"{"pattern":"ChatTheme"}"#, .running, nil, nil, nil, "Searching ChatTheme"),
-        ("web_fetch", #"{"url":"https://o.ai"}"#, .succeeded, nil, nil, nil, "Fetched https://o.ai"),
+        ("web_fetch", #"{"url":"https://aurotrone.ai"}"#, .succeeded, nil, nil, nil, "Fetched https://aurotrone.ai"),
         ("apply_patch", #"{"input":"*** Begin Patch"}"#, .succeeded, nil, nil, nil, "Changed files"),
         ("view_image", #"{"path":"/tmp/a.png"}"#, .running, nil, nil, nil, "Viewing image"),
     ]
@@ -419,7 +419,7 @@ struct ChatToolOperationCopyTests {
         case .failed: .failed
         case .other: .unavailable
         }
-        for (field, prefix) in [("arguments", ""), ("input", "mcp__o__"), ("args", "mcp_o_")] {
+        for (field, prefix) in [("arguments", ""), ("input", "mcp__aurotrone__"), ("args", "mcp_aurotrone_")] {
             let name = prefix + item.name
             let input = field == "args" ? AnyCodable(item.args) : args
             let payload = AnyCodable([
@@ -428,7 +428,7 @@ struct ChatToolOperationCopyTests {
                 "name": AnyCodable(name),
                 field: input,
             ])
-            let block = try JSONDecoder().decode(OChatMessageContent.self, from: JSONEncoder().encode(payload))
+            let block = try JSONDecoder().decode(AurotroneChatMessageContent.self, from: JSONEncoder().encode(payload))
             let history = ChatToolActivityItem(
                 id: "id",
                 name: block.name,
@@ -442,7 +442,7 @@ struct ChatToolOperationCopyTests {
                 .finished: "completed",
                 .failed: "failed",
             ][state]
-            var live = OChatPendingToolCall(
+            var live = AurotroneChatPendingToolCall(
                 toolCallId: "id",
                 name: name,
                 args: input,

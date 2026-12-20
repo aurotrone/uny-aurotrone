@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { FeatureInvocationContext } from "o/plugin-sdk/feature-plugin";
-import type { OPluginToolContext } from "o/plugin-sdk/plugin-entry";
+import type { FeatureInvocationContext } from "aurotrone/plugin-sdk/feature-plugin";
+import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
 import type { RememberInput } from "./remember-contract.js";
 import { digest } from "./scan-primitives.js";
 import { canonical } from "./storage-types.js";
@@ -60,7 +60,7 @@ export function rememberRequest(
 
 export function toolRequestId(
   operation: "remember" | "create-claim",
-  tool: OPluginToolContext,
+  tool: AurotronePluginToolContext,
   toolCallId: string,
 ): string {
   const binding = tool.toolBindings?.knowledge_remember;

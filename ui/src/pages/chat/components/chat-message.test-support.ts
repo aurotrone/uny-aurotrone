@@ -153,7 +153,7 @@ export const createCanvasPreview = (params: {
   render: "url",
   viewId: params.viewId,
   title: params.title ?? "Inline demo",
-  url: params.url ?? `/__o__/canvas/documents/${params.viewId}/index.html`,
+  url: params.url ?? `/__aurotrone__/canvas/documents/${params.viewId}/index.html`,
   preferredHeight: params.preferredHeight ?? 360,
 });
 

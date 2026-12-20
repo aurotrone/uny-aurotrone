@@ -1,6 +1,6 @@
 import type { Selectable, Updateable } from "kysely";
 import type { ManagedWorktreeRecord } from "../../agents/worktrees/types.js";
-import type { DB } from "../../state/o-state-db.generated.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
 import type { LocalWorkspaceManifestRecord } from "./local-workspace-manifest-tree.js";
 import type { WorkerWorkspaceManifestEntry } from "./workspace-manifest.js";
 

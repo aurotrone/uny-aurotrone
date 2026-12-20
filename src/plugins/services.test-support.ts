@@ -3,7 +3,7 @@ import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { createPluginRuntimeCapabilityLease } from "./capability-lease.js";
 import { createPluginServiceGatewayEvents } from "./gateway-events.js";
-import type { OPluginSessionsChangedEvent } from "./gateway-events.js";
+import type { AurotronePluginSessionsChangedEvent } from "./gateway-events.js";
 import type { PluginOrigin } from "./plugin-origin.types.js";
 import type { PluginServiceRegistration } from "./registry-types.js";
 import { createEmptyPluginRegistry } from "./registry.js";
@@ -34,9 +34,9 @@ export const createServiceCronHost = (): PluginServiceCronHost => ({
   status: vi.fn<PluginServiceCronHost["status"]>(async () => ({
     enabled: true,
     triggersEnabled: true,
-    storePath: "/synthetic/o.sqlite",
+    storePath: "/synthetic/aurotrone.sqlite",
     storage: "sqlite",
-    sqlitePath: "/synthetic/o.sqlite",
+    sqlitePath: "/synthetic/aurotrone.sqlite",
     jobs: 0,
     reauthorizationRequired: 0,
     nextWakeAtMs: null,
@@ -79,7 +79,7 @@ export function createRegistry(
 }
 
 export function subscribePluginSessionsChanged(
-  handler: (event: OPluginSessionsChangedEvent) => void,
+  handler: (event: AurotronePluginSessionsChangedEvent) => void,
 ): () => void {
   const events = createPluginServiceGatewayEvents({
     pluginId: "test",

@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prepareSystemAgentRunAdmission } from "../agents/admitted-run-context.js";
-import type { createOCodingToolsInternalAsync } from "../agents/agent-tools.async.js";
+import type { createAurotroneCodingToolsInternalAsync } from "../agents/agent-tools.async.js";
 import { prepareCliMcpGrant } from "../agents/cli-runner/prepare-mcp.js";
 import type { createLazyExecTool } from "../agents/lazy-exec-tool.js";
-import type { createOTools } from "../agents/o-tools.js";
-import type { OConfig } from "../config/types.o.js";
+import type { createAurotroneTools } from "../agents/aurotrone-tools.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
-type CreateOToolsArg = Parameters<typeof createOTools>[0];
-type CreateOCodingToolsArg = Parameters<typeof createOCodingToolsInternalAsync>[0];
+type CreateAurotroneToolsArg = Parameters<typeof createAurotroneTools>[0];
+type CreateAurotroneCodingToolsArg = Parameters<typeof createAurotroneCodingToolsInternalAsync>[0];
 type LazyExecToolDefaults = Parameters<typeof createLazyExecTool>[0];
 type LazyExecToolPresentation = Parameters<typeof createLazyExecTool>[1];
 
@@ -31,21 +31,21 @@ const { makeTool, createTools, codingTools, createExec, getChannelPlugin } = vi.
     makeTool: buildTool,
     createExec: execTool,
     getChannelPlugin: vi.fn(),
-    codingTools: vi.fn((_args: CreateOCodingToolsArg): ReturnType<typeof buildTool>[] => []),
-    createTools: vi.fn((_args: CreateOToolsArg) =>
+    codingTools: vi.fn((_args: CreateAurotroneCodingToolsArg): ReturnType<typeof buildTool>[] => []),
+    createTools: vi.fn((_args: CreateAurotroneToolsArg) =>
       ["read", "sessions_spawn", "automations", "gateway", "nodes"].map(buildTool),
     ),
   };
 });
 
 // mock-isolation: Scope fixture Gateway tools without constructing plugin or channel integrations.
-vi.mock("../agents/o-tools.js", () => ({
-  createOToolsAsync: async (...args: Parameters<typeof createTools>) => createTools(...args),
+vi.mock("../agents/aurotrone-tools.js", () => ({
+  createAurotroneToolsAsync: async (...args: Parameters<typeof createTools>) => createTools(...args),
 }));
 
 // mock-isolation: Filter synthetic mediated tools without filesystem or exec initialization.
 vi.mock("../agents/agent-tools.async.js", () => ({
-  createOCodingToolsInternalAsync: async (...args: Parameters<typeof codingTools>) =>
+  createAurotroneCodingToolsInternalAsync: async (...args: Parameters<typeof codingTools>) =>
     codingTools(...args),
 }));
 
@@ -89,7 +89,7 @@ describe("resolveGatewayScopedTools excludeToolNames", () => {
   function readCreateToolsArgs(index = 0) {
     const args = createTools.mock.calls[index]?.[0];
     if (!args) {
-      throw new Error("expected createOTools args");
+      throw new Error("expected createAurotroneTools args");
     }
     return args;
   }
@@ -124,7 +124,7 @@ describe("resolveGatewayScopedTools excludeToolNames", () => {
     const resolveToolPolicy = vi.fn(() => ({ allow: ["read"] }));
     getChannelPlugin.mockReturnValue({
       config: {
-        listAccountIds: (cfg: OConfig) => Object.keys(cfg.channels?.discord?.accounts ?? {}),
+        listAccountIds: (cfg: AurotroneConfig) => Object.keys(cfg.channels?.discord?.accounts ?? {}),
       },
       groups: { resolveToolPolicy },
     });

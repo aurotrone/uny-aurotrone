@@ -44,10 +44,10 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
-import type { OConfig as Config } from "../config/types.o.js";
+import type { AurotroneConfig as Config } from "../config/types.aurotrone.js";
 import type { SecretRef as Ref } from "../config/types.secrets.js";
 import { isDeeplyFrozenPlainData } from "../shared/immutable-data.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import { captureEnv } from "../test-utils/env.js";
 import {
   listActiveDegradedSecretOwners,
@@ -173,7 +173,7 @@ function publishAuthStore(agentDir: string, snapshot: Snapshot) {
 function evictAuthLineage(agentDir: string, scope: "owner" | "profile" = "profile") {
   for (let index = 0; index < 300; index += 1) {
     noteCredentialMutation(
-      scope === "owner" ? `/tmp/o-auth-unrelated-owner-${index}` : agentDir,
+      scope === "owner" ? `/tmp/aurotrone-auth-unrelated-owner-${index}` : agentDir,
       `openai:unrelated-${index}`,
     );
   }
@@ -311,7 +311,7 @@ describe("secrets runtime state", () => {
   );
 
   it("preserves credential provenance and independent owners through rollback and teardown", async () => {
-    const agentDir = "/tmp/o-auth-observation-clones";
+    const agentDir = "/tmp/aurotrone-auth-observation-clones";
     const databasePath = resolveAuthProfileDatabasePath(agentDir);
     const ref = { source: "env", provider: "default", id: "OBSERVATION_TEST_KEY" } as const;
     const canonical = authStore({
@@ -432,7 +432,7 @@ describe("secrets runtime state", () => {
   });
 
   it.each(["save", "clear"])("preserves live auth bookkeeping after order %s", (action) => {
-    const agentDir = "/tmp/o-auth-bookkeeping-merge";
+    const agentDir = "/tmp/aurotrone-auth-bookkeeping-merge";
     const order = { openai: ["openai:default"] };
     const saved = action === "save";
     const credential = apiKeyProfile("openai", "sk-current");
@@ -467,7 +467,7 @@ describe("secrets runtime state", () => {
   });
 
   it("rolls back candidate credentials against the activation-time auth baseline", () => {
-    const agentDir = "/tmp/o-auth-activation-baseline";
+    const agentDir = "/tmp/aurotrone-auth-activation-baseline";
     const snapshot = (
       profiles: AuthStore["profiles"],
       port: number,
@@ -522,7 +522,7 @@ describe("secrets runtime state", () => {
   ])(
     "resolves per-profile ownership for %s while preserving post-activation profile B",
     (label, currentAKey, currentAExternal) => {
-      const agentDir = `/tmp/o-auth-post-activation-${label}`;
+      const agentDir = `/tmp/aurotrone-auth-post-activation-${label}`;
       const snapshot = (aKey: string | null, bKey: string, port: number, aExternal = false) =>
         authSnapshot(agentDir, port, {
           version: 1,
@@ -633,7 +633,7 @@ describe("secrets runtime state", () => {
   `(
     "rollback: $name",
     ({ name, before, next, current, mutation, expected, metadata }: RollbackRow) => {
-      const agentDir = `/tmp/o-auth-matrix-${name}`;
+      const agentDir = `/tmp/aurotrone-auth-matrix-${name}`;
       const previous = activateBaseline(authSnapshot(agentDir, 19_001, before));
       const candidate = authSnapshot(agentDir, 19_002, next);
       expectActivation(candidate);
@@ -677,7 +677,7 @@ describe("secrets runtime state", () => {
   it.each(["owner", "profile"] as const)(
     "drops a changed-ref descendant after %s lineage eviction",
     (eviction) => {
-      const root = autoCleanupTempDirs.make("o-auth-evicted-ref-");
+      const root = autoCleanupTempDirs.make("aurotrone-auth-evicted-ref-");
       const agentDir = path.join(root, eviction);
       fs.mkdirSync(agentDir, { recursive: true });
       const previousRef = { source: "env" as const, provider: "default", id: "OPENAI_API_KEY" };
@@ -708,7 +708,7 @@ describe("secrets runtime state", () => {
         ).toMatchObject({ keyRef: previousRef });
       } finally {
         clearSecretsRuntimeSnapshotState();
-        closeOAgentDatabasesForTest();
+        closeAurotroneAgentDatabasesForTest();
         fs.rmSync(root, { recursive: true, force: true });
       }
     },
@@ -720,7 +720,7 @@ describe("secrets runtime state", () => {
     ["provider config", false],
     ["provider config", true],
   ] as const)("rolls back %s with changed ref=%s", (surface, changedRef) => {
-    const agentDir = "/tmp/o-auth-ref-rollback";
+    const agentDir = "/tmp/aurotrone-auth-ref-rollback";
     const previousRef = {
       source: "env",
       provider: "default",
@@ -769,7 +769,7 @@ describe("secrets runtime state", () => {
     "ref-stable",
     "external-upsert",
   ] as const)("rejects changed provider dependencies: %s", (mode) => {
-    const agentDir = `/tmp/o-auth-dependency-${mode}`;
+    const agentDir = `/tmp/aurotrone-auth-dependency-${mode}`;
     const refresh = mode.endsWith("refresh");
     const plugin = mode === "plugin-refresh";
     const upsert = mode === "external-upsert";

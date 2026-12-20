@@ -81,7 +81,7 @@ describe("headless Code Mode cancellation", () => {
         published.resolve();
       }
     });
-    const environmentKey = "o.codeModeTimeoutOutputTest";
+    const environmentKey = "aurotrone.codeModeTimeoutOutputTest";
     const previousEnvironment = getEnvironmentData(environmentKey);
     setEnvironmentData(environmentKey, notifications.name);
     const worker = new URL(

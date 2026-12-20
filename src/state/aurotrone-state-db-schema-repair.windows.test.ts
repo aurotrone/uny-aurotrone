@@ -5,8 +5,8 @@ import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import * as pathExistence from "../infra/path-existence.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
-import { migrateAgentDatabaseRelativePaths as migrate } from "./o-state-db-schema-repair.js";
-import type { AgentDatabases, DB } from "./o-state-db.generated.js";
+import { migrateAgentDatabaseRelativePaths as migrate } from "./aurotrone-state-db-schema-repair.js";
+import type { AgentDatabases, DB } from "./aurotrone-state-db.generated.js";
 
 vi.hoisted(() => {
   vi.resetModules();
@@ -56,7 +56,7 @@ describe.each([String.raw`C:\Aurotrone`, String.raw`\\Server\Share\Aurotrone`])(
           PRAGMA user_version = 8;
           PRAGMA reverse_unordered_selects = ${reverse ? 1 : 0};
         `);
-        const relative = String.raw`agents\main\agent\o-agent.sqlite`;
+        const relative = String.raw`agents\main\agent\aurotrone-agent.sqlite`;
         const ordinary = nodePath.join(stateDir, relative);
         const namespaced = nodePath.toNamespacedPath(ordinary);
         const external = String.raw`D:\External\custom.sqlite`;
@@ -76,7 +76,7 @@ describe.each([String.raw`C:\Aurotrone`, String.raw`\\Server\Share\Aurotrone`])(
         query(db, queries.insertInto("agent_databases").values(input));
 
         runSqliteImmediateTransactionSync(db, () =>
-          migrate(db, 8, nodePath.join(stateDir, "state", "o.sqlite")),
+          migrate(db, 8, nodePath.join(stateDir, "state", "aurotrone.sqlite")),
         );
 
         const rows = query(db, queries.selectFrom("agent_databases").selectAll()).rows;

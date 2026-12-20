@@ -1,6 +1,6 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import Testing
 
 private func setupCode(from payload: String) -> String {
@@ -51,7 +51,7 @@ private func agentAction(
         #expect(DeepLinkParser.parse(url) == agentAction(message: "Hello"))
     }
 
-    @Test func parseRejectsNonOScheme() {
+    @Test func parseRejectsNonAurotroneScheme() {
         let url = URL(string: "https://example.com/agent?message=hi")!
         #expect(DeepLinkParser.parse(url) == nil)
     }
@@ -91,11 +91,11 @@ private func agentAction(
 
     @Test func parseGatewayLinkParsesCommonFields() {
         let url = URL(
-            string: "aurotrone://gateway?host=o.local&port=18789&tls=1&token=abc&password=def")!
+            string: "aurotrone://gateway?host=aurotrone.local&port=18789&tls=1&token=abc&password=def")!
         #expect(
             DeepLinkParser.parse(url) == .gateway(
                 .init(
-                    host: "o.local",
+                    host: "aurotrone.local",
                     port: 18789,
                     tls: true,
                     bootstrapToken: nil,
@@ -105,11 +105,11 @@ private func agentAction(
 
     @Test func parseGatewayLinkAllowsPrivateLanWs() {
         let url = URL(
-            string: "aurotrone://gateway?host=o.local&port=18789&tls=0&token=abc")!
+            string: "aurotrone://gateway?host=aurotrone.local&port=18789&tls=0&token=abc")!
         #expect(
             DeepLinkParser.parse(url) == .gateway(
                 .init(
-                    host: "o.local",
+                    host: "aurotrone.local",
                     port: 18789,
                     tls: false,
                     bootstrapToken: nil,
@@ -223,15 +223,15 @@ private func agentAction(
     }
 
     @Test func debugDashboardDeepLinkParses() {
-        let url = URL(string: "o-debug://dashboard")!
+        let url = URL(string: "aurotrone-debug://dashboard")!
         #expect(DeepLinkParser.parse(url) == .dashboard)
     }
 
-    @Test(arguments: ["aurotrone", "o-debug"])
+    @Test(arguments: ["aurotrone", "aurotrone-debug"])
     func gatewayAddDeepLinkPreservesAddressAndLabel(scheme: String) throws {
         var components = URLComponents(string: "\(scheme)://gateway/add")!
         components.queryItems = [
-            URLQueryItem(name: "url", value: "HTTPS://Gateway.Example:8443/o%20gateway/"),
+            URLQueryItem(name: "url", value: "HTTPS://Gateway.Example:8443/aurotrone%20gateway/"),
             URLQueryItem(name: "name", value: " Research & Design "),
         ]
         let route = DeepLinkParser.parse(try #require(components.url))
@@ -239,7 +239,7 @@ private func agentAction(
             Issue.record("Expected a gateway-add intent")
             return
         }
-        #expect(link.url.absoluteString == "https://gateway.example:8443/o%20gateway/")
+        #expect(link.url.absoluteString == "https://gateway.example:8443/aurotrone%20gateway/")
         #expect(link.name == "Research & Design")
         #expect(GatewayConnectDeepLink.fromSetupInput(components.url!.absoluteString) == nil)
     }
@@ -247,7 +247,7 @@ private func agentAction(
     @Test(arguments: [
         "https://gateway.example/",
         "https://127.0.0.1:8443/",
-        "https://o.local/gateway",
+        "https://aurotrone.local/gateway",
         "https://gateway.example/operator%2Fteam",
     ])
     func gatewayAddDeepLinkDoesNotRequireADeploymentHostname(address: String) throws {
@@ -402,35 +402,35 @@ private func agentAction(
     }
 
     @Test func setupCodePreservesPrimaryGatewayContextPath() {
-        let payload = #"{"url":"wss://gateway.example/o-gw","bootstrapToken":"tok"}"#
+        let payload = #"{"url":"wss://gateway.example/aurotrone-gw","bootstrapToken":"tok"}"#
         let link = GatewayConnectDeepLink.fromSetupCode(setupCode(from: payload))
 
-        #expect(link?.contextPath == "/o-gw")
-        #expect(link?.websocketURL?.absoluteString == "wss://gateway.example/o-gw")
+        #expect(link?.contextPath == "/aurotrone-gw")
+        #expect(link?.websocketURL?.absoluteString == "wss://gateway.example/aurotrone-gw")
     }
 
     @Test func setupCodeDecodesGatewayContextPathExactlyOnce() {
-        let payload = #"{"url":"wss://gateway.example/o%20gateway","bootstrapToken":"tok"}"#
+        let payload = #"{"url":"wss://gateway.example/aurotrone%20gateway","bootstrapToken":"tok"}"#
         let link = GatewayConnectDeepLink.fromSetupCode(setupCode(from: payload))
 
-        #expect(link?.contextPath == "/o%20gateway")
-        #expect(link?.websocketURL?.absoluteString == "wss://gateway.example/o%20gateway")
+        #expect(link?.contextPath == "/aurotrone%20gateway")
+        #expect(link?.websocketURL?.absoluteString == "wss://gateway.example/aurotrone%20gateway")
     }
 
     @Test func setupCodePreservesEscapedGatewayPathDelimiter() {
-        let payload = #"{"url":"wss://gateway.example/o%2Fgateway","bootstrapToken":"tok"}"#
+        let payload = #"{"url":"wss://gateway.example/aurotrone%2Fgateway","bootstrapToken":"tok"}"#
         let link = GatewayConnectDeepLink.fromSetupCode(setupCode(from: payload))
 
-        #expect(link?.contextPath == "/o%2Fgateway")
-        #expect(link?.websocketURL?.absoluteString == "wss://gateway.example/o%2Fgateway")
+        #expect(link?.contextPath == "/aurotrone%2Fgateway")
+        #expect(link?.websocketURL?.absoluteString == "wss://gateway.example/aurotrone%2Fgateway")
     }
 
     @Test func setupCodePreservesNonUTF8GatewayPathOctet() {
-        let payload = #"{"url":"wss://gateway.example/o%FFgateway","bootstrapToken":"tok"}"#
+        let payload = #"{"url":"wss://gateway.example/aurotrone%FFgateway","bootstrapToken":"tok"}"#
         let link = GatewayConnectDeepLink.fromSetupCode(setupCode(from: payload))
 
-        #expect(link?.contextPath == "/o%FFgateway")
-        #expect(link?.websocketURL?.absoluteString == "wss://gateway.example/o%FFgateway")
+        #expect(link?.contextPath == "/aurotrone%FFgateway")
+        #expect(link?.websocketURL?.absoluteString == "wss://gateway.example/aurotrone%FFgateway")
     }
 
     @Test func setupCodeAllowsPrivateLanWs() {
@@ -446,10 +446,10 @@ private func agentAction(
     }
 
     @Test func setupCodeAllowsMDNSWs() {
-        let payload = #"{"url":"ws://o.local:18789","bootstrapToken":"tok"}"#
+        let payload = #"{"url":"ws://aurotrone.local:18789","bootstrapToken":"tok"}"#
         #expect(
             GatewayConnectDeepLink.fromSetupCode(setupCode(from: payload)) == .init(
-                host: "o.local",
+                host: "aurotrone.local",
                 port: 18789,
                 tls: false,
                 bootstrapToken: "tok",
@@ -563,9 +563,9 @@ private func agentAction(
 
     @Test func setupCodeRejectsGatewayURLMetadata() {
         let urls = [
-            "wss://user@gateway.example/o-gw",
-            "wss://gateway.example/o-gw?mode=setup",
-            "wss://gateway.example/o-gw#fragment",
+            "wss://user@gateway.example/aurotrone-gw",
+            "wss://gateway.example/aurotrone-gw?mode=setup",
+            "wss://gateway.example/aurotrone-gw#fragment",
         ]
 
         for url in urls {
@@ -658,10 +658,10 @@ private func agentAction(
     }
 
     @Test func setupCodeAllowsPrivateLanHostPayload() {
-        let payload = #"{"host":"o.local","port":18789,"tls":false,"bootstrapToken":"tok"}"#
+        let payload = #"{"host":"aurotrone.local","port":18789,"tls":false,"bootstrapToken":"tok"}"#
         #expect(
             GatewayConnectDeepLink.fromSetupCode(setupCode(from: payload)) == .init(
-                host: "o.local",
+                host: "aurotrone.local",
                 port: 18789,
                 tls: false,
                 bootstrapToken: "tok",

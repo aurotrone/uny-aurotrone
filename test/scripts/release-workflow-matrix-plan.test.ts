@@ -22,7 +22,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function workflow(): WorkflowDocument {
   return readWorkflow(
-    ".github/workflows/o-live-and-e2e-checks-reusable.yml",
+    ".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml",
   ) as WorkflowDocument;
 }
 
@@ -301,7 +301,7 @@ describe("scripts/plan-release-workflow-matrix.mjs", () => {
     const job = requiredJob(workflow(), "validate_release_live_cache");
     const step = requiredStep(job.steps, stepName);
     for (const code of [0, 23]) {
-      const cwd = tempDirs.make("o-live-cache-shell-replay-");
+      const cwd = tempDirs.make("aurotrone-live-cache-shell-replay-");
       const result = bashRun(
         `timeout() { while [[ "$1" == --* ]]; do shift; done; shift; "$@"; }
 node() { printf '%s\\n' "$*"; return "$HARNESS_EXIT"; }
@@ -417,7 +417,7 @@ ${expectDefined(step.run, "prompt-prefix command")}`,
   it("builds provider owners used by every direct and Gateway Docker live lane", () => {
     const definition = workflow();
     const bash = process.platform === "darwin" ? resolveWorkflowBash() : "bash";
-    const outputDir = tempDirs.make("o-live-image-selection-");
+    const outputDir = tempDirs.make("aurotrone-live-image-selection-");
     const outputPath = path.join(outputDir, "outputs");
     symlinkSync(path.resolve("scripts"), path.join(outputDir, "scripts"), "dir");
     mkdirSync(path.join(outputDir, ".release-target"));
@@ -428,7 +428,7 @@ ${expectDefined(step.run, "prompt-prefix command")}`,
     );
     const env = {
       PATH: process.env.PATH,
-      GITHUB_REPOSITORY: "o/o",
+      GITHUB_REPOSITORY: "aurotrone/aurotrone",
       GITHUB_OUTPUT: outputPath,
       GITHUB_STEP_SUMMARY: path.join(outputDir, "summary"),
       SELECTED_SHA: "a".repeat(40),
@@ -440,7 +440,7 @@ ${expectDefined(step.run, "prompt-prefix command")}`,
     expect(setup.if).toBeUndefined();
     expect(setup.env).toMatchObject({ REQUESTED_NODE_VERSION: "24.24.0" });
     expect(setup.run).toContain("source .github/actions/setup-pnpm-store-cache/ensure-node.sh");
-    expect(setup.run).toContain('o_ensure_node "$REQUESTED_NODE_VERSION"');
+    expect(setup.run).toContain('aurotrone_ensure_node "$REQUESTED_NODE_VERSION"');
     const planner = requiredStep(plannerJob.steps, "Plan shared live image plugins");
     expect(steps.indexOf(setup)).toBeLessThan(steps.indexOf(planner));
     runFixture(bash, ["-c", expectDefined(planner.run, "planner command")], env, outputDir);
@@ -477,7 +477,7 @@ ${expectDefined(step.run, "prompt-prefix command")}`,
       }
     }
     const manifests = readdirSync("extensions").flatMap((id) => {
-      const manifestPath = path.join("extensions", id, "o.plugin.json");
+      const manifestPath = path.join("extensions", id, "aurotrone.plugin.json");
       return existsSync(manifestPath)
         ? [{ id, manifest: JSON.parse(readFileSync(manifestPath, "utf8")) }]
         : [];
@@ -617,7 +617,7 @@ ${expectDefined(step.run, "prompt-prefix command")}`,
     const releaseProfile = "stable";
     const definition = workflow();
     const job = requiredJob(definition, "validate_docker_e2e");
-    const directory = tempDirs.make("o-release-core-cache-");
+    const directory = tempDirs.make("aurotrone-release-core-cache-");
     symlinkSync(process.cwd(), path.join(directory, ".release-harness"), "dir");
     const expressions: Record<string, string> = {
       "inputs.release_test_profile": releaseProfile,

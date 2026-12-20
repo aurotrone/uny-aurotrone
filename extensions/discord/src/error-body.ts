@@ -1,5 +1,5 @@
-import { redactToolPayloadText } from "o/plugin-sdk/logging-core";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 
 const DISCORD_RESPONSE_BODY_SUMMARY_MAX_CHARS = 240;
 

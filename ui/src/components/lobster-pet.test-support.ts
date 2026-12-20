@@ -24,7 +24,7 @@ export type LobsterPetElement = HTMLElement & {
 };
 
 export function createPet(seed: number, mode: LobsterPetMode = "idle"): LobsterPetElement {
-  const element = document.createElement("o-lobster-pet") as LobsterPetElement;
+  const element = document.createElement("aurotrone-lobster-pet") as LobsterPetElement;
   element.seed = seed;
   element.mode = mode;
   const wrapper = document.createElement("div");

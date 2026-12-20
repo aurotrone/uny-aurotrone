@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { listDirectoryTreeStrict } from "o/plugin-sdk/file-access-runtime";
+import { listDirectoryTreeStrict } from "aurotrone/plugin-sdk/file-access-runtime";
 import { expect, it } from "vitest";
 import { parse } from "yaml";
 import { contract } from "./contract.js";
@@ -23,7 +23,7 @@ const names = [
 
 it("packaged skills have discoverable metadata and self-contained readable references", async () => {
   execFileSync(process.execPath, ["scripts/sync-skill-references.mjs", "--check"], { cwd: root });
-  const manifest = JSON.parse(await readFile(path.join(root, "o.plugin.json"), "utf8"));
+  const manifest = JSON.parse(await readFile(path.join(root, "aurotrone.plugin.json"), "utf8"));
   expect(manifest.skills).toStrictEqual(["./skills"]);
   const skills = (await readdir(path.join(root, "skills")))
     .filter((n) => n.startsWith("knowledge-"))

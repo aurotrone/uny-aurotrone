@@ -11,9 +11,9 @@ import {
   addSessionMember,
   removeSessionMember,
 } from "../../config/sessions/session-sharing-store.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { chatHistoryHandlers } from "./chat-history-handler.js";
 import { createHistoryReadContext } from "./chat-history.test-helpers.js";
 import { identifiedClient } from "./sessions-read-cache.test-support.js";
@@ -28,14 +28,14 @@ describe("retained transcript sharing", () => {
   ] as const)(
     "rechecks invited $method readers after membership and draft changes (session-only: $narrow)",
     async ({ method, narrow }) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { scenario: "minimal", prepareProfileCatalog: true },
         async (state) => {
           const viewer = ensureProfileForEmail("history-guest@example.test").id;
           const scopes = narrow
             ? ["operator.sessions.write" as const]
             : ["operator.read" as const, "operator.write" as const];
-          const cfg: OConfig = {
+          const cfg: AurotroneConfig = {
             agents: { entries: { main: {} }, defaults: { model: "openai/gpt-5.6-sol" } },
             plugins: { enabled: false },
             gateway: {
@@ -115,11 +115,11 @@ describe("retained transcript sharing", () => {
   it.each(["chat.history", "chat.startup"] as const)(
     "%s requires current sharing authority for a retained transcript",
     async (method) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const cfg = {
           agents: { defaults: { model: "openai/gpt-5.6-sol" } },
           plugins: { enabled: false },
-        } satisfies OConfig;
+        } satisfies AurotroneConfig;
         await state.writeConfig(cfg);
         setRuntimeConfigSnapshot(cfg);
         const scope = {

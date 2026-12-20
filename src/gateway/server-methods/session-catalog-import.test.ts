@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import type { ErrorShape } from "../../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { preserveSessionCatalogHistory } from "../../plugins/session-catalog-history-import.js";
 import type { SessionCatalogProvider } from "../../plugins/session-catalog.js";
 import type { prepareGatewayOperatorRunAuthority } from "../operator-run-authority.js";
@@ -66,7 +66,7 @@ const source = { hostId: "node:fixture", threadId: "thread-one" };
 const page = { ...source, items: [{ id: "first", type: "userMessage" as const, text: "source" }] };
 
 function fixture(
-  config: OConfig = {},
+  config: AurotroneConfig = {},
   profileRelation?: import("../../../packages/gateway-protocol/src/index.js").SessionCatalogProfileRelation,
 ) {
   const read = vi.fn<SessionCatalogProvider["read"]>(async () => page);
@@ -103,7 +103,7 @@ beforeEach(() => {
 });
 
 it.each(["completed", "failed"] as const)("handles %s post-commit import", async (status) => {
-  const config: OConfig = { session: { sharing: { drafts: false } } };
+  const config: AurotroneConfig = { session: { sharing: { drafts: false } } };
   const failure = new Error("Transcript write failed");
   mocks.visibilityAllowed.mockReturnValue(status === "failed");
   mocks.create.mockResolvedValue({

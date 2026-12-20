@@ -7,7 +7,7 @@ import { t } from "../../lib/reactive/i18n.ts";
 import { observeIntersection } from "../../lib/reactive/observers.ts";
 
 const BoardDocument = lazy(() => import("../../components/board/board-document.tsx"), {
-  export: "OBoardDocument",
+  export: "AurotroneBoardDocument",
 });
 
 export function DashboardPreview(props: {
@@ -23,7 +23,7 @@ export function DashboardPreview(props: {
     }),
   );
   return (
-    <o-dashboard-preview
+    <aurotrone-dashboard-preview
       ref={(element) => {
         host = element;
       }}
@@ -50,14 +50,14 @@ export function DashboardPreview(props: {
           )}
         </>
       </Show>
-    </o-dashboard-preview>
+    </aurotrone-dashboard-preview>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-dashboard-preview": HTMLAttributes<HTMLElement>;
+      "aurotrone-dashboard-preview": HTMLAttributes<HTMLElement>;
     }
   }
 }

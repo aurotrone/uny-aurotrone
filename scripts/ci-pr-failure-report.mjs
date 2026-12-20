@@ -9,14 +9,14 @@ import {
 
 const CONTROL_JOBS = new Set([
   "pr-failure-report",
-  "o/ci-gate",
+  "aurotrone/ci-gate",
   "Seal full release child evidence",
 ]);
 
 export async function reportPrFailures(options) {
   const { repository, headRepository, runId, runAttempt, headSha, token } = options;
   if (
-    repository !== "o/o" ||
+    repository !== "aurotrone/aurotrone" ||
     !/^[\w.-]+\/[\w.-]+$/u.test(headRepository) ||
     !/^[a-f0-9]{40}$/u.test(headSha) ||
     ![runId, runAttempt, options.pullRequestNumber].every(

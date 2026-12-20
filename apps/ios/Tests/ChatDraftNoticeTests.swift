@@ -1,14 +1,14 @@
-import OKit
+import AurotroneKit
 import SwiftUI
 import XCTest
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 final class ChatDraftNoticeTests: XCTestCase {
     func testHistoryFailureReplacesDraftIdentityUntilRecovery() async throws {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "draft", transport: LocalFixtureChatTransport(fixture: .appleReviewDemo))
         let arrived = self.expectation(description: "Draft identity appeared")
         let left = self.expectation(description: "Draft identity yielded to the error card")
@@ -20,8 +20,8 @@ final class ChatDraftNoticeTests: XCTestCase {
             (first ? arrived : returned).fulfill()
             first = false
         }.onDisappear { (tearingDown ? removed : left).fulfill() }
-        let chat = OChatView(viewModel: model, loadsOnAppear: false, showsComposer: false)
-            .environment(\.AurotroneChatDraftIdentity, AnyView(identity))
+        let chat = AurotroneChatView(viewModel: model, loadsOnAppear: false, showsComposer: false)
+            .environment(\.openAuroChatDraftIdentity, AnyView(identity))
         let window = UIWindow(windowScene: scene)
         window.rootViewController = UIHostingController(rootView: chat)
         window.isHidden = false
@@ -39,7 +39,7 @@ final class ChatDraftNoticeTests: XCTestCase {
     }
 
     func testInterruptedHistoryUsesDisconnectNoticeButServerFailureDoesNot() {
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "draft", transport: LocalFixtureChatTransport(fixture: .appleReviewDemo))
         defer { model.detachTransport() }
         for loss in [NSError(domain: NSPOSIXErrorDomain, code: Int(POSIXErrorCode.ECONNRESET.rawValue)),

@@ -3,7 +3,7 @@ import {
   createLiveTransportQaCliRegistration,
   runLiveTransportQaSuiteCommand,
   type LiveTransportQaCliRegistration,
-} from "o/plugin-sdk/qa-runner-runtime";
+} from "aurotrone/plugin-sdk/qa-runner-runtime";
 
 const DEFAULT_MSTEAMS_QA_SCENARIOS = ["channel-canary"] as const;
 

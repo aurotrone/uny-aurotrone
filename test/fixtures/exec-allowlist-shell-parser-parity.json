@@ -8,7 +8,7 @@
     },
     {
       "id": "chained-commands",
-      "command": "ls && rm -rf /tmp/o-allowlist",
+      "command": "ls && rm -rf /tmp/aurotrone-allowlist",
       "ok": true,
       "executables": ["ls", "rm"]
     },

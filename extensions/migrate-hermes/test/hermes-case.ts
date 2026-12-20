@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { MigrationPlan } from "o/plugin-sdk/plugin-entry";
+import type { MigrationPlan } from "aurotrone/plugin-sdk/plugin-entry";
 import { buildHermesMigrationProvider } from "../provider.js";
 import { readAuthProfileStore } from "./auth-helpers.js";
 import { writeJson } from "./migration-fixture.js";

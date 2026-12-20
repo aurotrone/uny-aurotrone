@@ -10,7 +10,7 @@ import {
   resolveConfiguredToolAccess,
   type ToolAccessDiagnostics,
 } from "../agents/tool-access-diagnostics.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { sanitizeExecApprovalDisplayText } from "../infra/exec-approval-text-sanitize.js";
 import { SESSION_EXEC_OVERRIDES_NOTE } from "../infra/exec-approvals-effective.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../routing/session-key.js";
@@ -35,7 +35,7 @@ export type ExecPolicyToolAccess = {
 };
 
 export async function buildExecPolicyToolAccess(
-  config: OConfig,
+  config: AurotroneConfig,
   options: ExecPolicyShowOptions,
   signal?: AbortSignal,
 ): Promise<ExecPolicyToolAccess> {

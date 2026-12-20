@@ -20,7 +20,7 @@ const historyMessages = Array.from({ length: 78 }, (_, index) => {
     seq % 2 ? "user" : "assistant",
     `Folio ${seq} · ${seq % 3 ? "meadow" : "orchard"}`,
     {
-      __o: { id: `folio-${seq}`, seq },
+      __aurotrone: { id: `folio-${seq}`, seq },
       timestamp: 1_800_000_000_000 + seq * 1000,
     },
   );
@@ -161,7 +161,7 @@ suite.define(() => {
                     agentId: "main",
                     label: "Verification session",
                   },
-                  __o: {
+                  __aurotrone: {
                     id: `folio-${seq}`,
                     seq,
                     turnBoundary: true,
@@ -275,7 +275,7 @@ suite.define(() => {
         .poll(() =>
           thread.evaluate((element) => {
             const viewport = element.getBoundingClientRect();
-            return Array.from(CSS.highlights.get("o-chat-search") ?? [], (range) => {
+            return Array.from(CSS.highlights.get("aurotrone-chat-search") ?? [], (range) => {
               const rect = (range as Range).getBoundingClientRect();
               const code = element.querySelector(".code-block-viewport")!;
               const clip = code.getBoundingClientRect();

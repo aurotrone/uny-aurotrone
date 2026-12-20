@@ -1,13 +1,13 @@
 import type { Worker } from "node:worker_threads";
-import { toErrorObject, toStringifiedError } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { toErrorObject, toStringifiedError } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createCpuTrackedWorker,
   createPluginRuntimeProcessEntrypoint,
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
-} from "o/plugin-sdk/process-runtime";
-import type { RealtimeVoiceAudioOutputPort } from "o/plugin-sdk/realtime-voice-provider";
+} from "aurotrone/plugin-sdk/process-runtime";
+import type { RealtimeVoiceAudioOutputPort } from "aurotrone/plugin-sdk/realtime-voice-provider";
 import { OpenAIQuicksilverPendingAudio } from "./realtime-quicksilver-audio-buffer.js";
 import type {
   OpenAIQuicksilverAudioPeerCallbacks,

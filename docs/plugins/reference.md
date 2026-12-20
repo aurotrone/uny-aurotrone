@@ -20,7 +20,7 @@ and description.
 ## How this page is built
 
 Aurotrone generates this page from the top-level
-`extensions/*/o.plugin.json` manifests. Package metadata enriches
+`extensions/*/aurotrone.plugin.json` manifests. Package metadata enriches
 entries when `package.json` is present. Regenerate the page with:
 
 ```bash

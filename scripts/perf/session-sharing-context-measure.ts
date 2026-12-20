@@ -6,7 +6,7 @@ import { loadavg } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import type { AgentMessage } from "../../src/agents/runtime/index.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { GatewayRequestContext } from "../../src/gateway/server-methods/shared-types.js";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -48,7 +48,7 @@ await mkdir(workspaceDir);
 process.env.AUROTRONE_STATE_DIR = root;
 process.env.AUROTRONE_HOME = root;
 process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
-const config: OConfig = {
+const config: AurotroneConfig = {
   plugins: { enabled: false },
   agents: { entries: { main: { workspace: workspaceDir } } },
   gateway: {
@@ -78,10 +78,10 @@ const { prepareSessionPrincipalRunAuthority } =
   await import("../../src/gateway/session-sharing-authorization-async.js");
 const { ensureProfileForEmail } = await import("../../src/state/user-profiles.js");
 const { setUserProfileRole } = await import("../../src/state/user-profile-writes.worker.js");
-const { runOStateWriteTransaction } = await import("../../src/state/o-state-db.js");
-const { runOAgentWriteTransaction } = await import("../../src/state/o-agent-db.js");
-const { resolveOAgentSqlitePath } =
-  await import("../../src/state/o-agent-db.paths.js");
+const { runAurotroneStateWriteTransaction } = await import("../../src/state/aurotrone-state-db.js");
+const { runAurotroneAgentWriteTransaction } = await import("../../src/state/aurotrone-agent-db.js");
+const { resolveAurotroneAgentSqlitePath } =
+  await import("../../src/state/aurotrone-agent-db.paths.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
 const { captureSessionEntryCurrentCheckAsyncInternal } =
@@ -133,13 +133,13 @@ function allocationSummary(head: HeapProfiler.SamplingHeapProfileNode) {
 }
 try {
   setRuntimeConfigSnapshot(config);
-  const profiles = runOStateWriteTransaction(() =>
+  const profiles = runAurotroneStateWriteTransaction(() =>
     Array.from({ length: profileCount }, (_, index) =>
       ensureProfileForEmail(`context-${index}@example.test`),
     ),
   );
   const person = profiles[0]!;
-  runOAgentWriteTransaction((database) => {
+  runAurotroneAgentWriteTransaction((database) => {
     for (let index = 0; index < sessionCount; index++) {
       writeSessionEntry(database, index === 0 ? scope.sessionKey : `agent:main:other-${index}`, {
         sessionId: index === 0 ? sessionId : `synthetic-session-${index}`,
@@ -159,7 +159,7 @@ try {
       role: "user" as const,
       timestamp: index,
       content: `Read synthetic document ${index}`,
-      __o: { media: [{ path: file, contentType: "text/plain" }] },
+      __aurotrone: { media: [{ path: file, contentType: "text/plain" }] },
     };
     messages.push(message);
   }
@@ -178,7 +178,7 @@ try {
     getRuntimeConfig: () => config,
     getCommittedRuntimeConfig: () => config,
   } as GatewayRequestContext;
-  const storePath = resolveOAgentSqlitePath(scope);
+  const storePath = resolveAurotroneAgentSqlitePath(scope);
   sessionSource = await captureSessionEntryCurrentCheckAsyncInternal({ ...scope, storePath });
   admitted = await prepareSessionPrincipalRunAuthority({
     ...scope,

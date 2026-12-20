@@ -11,14 +11,14 @@ import {
 import { isStateDatabaseMaintenanceContention } from "../infra/gateway-state-owner-record.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { captureRetainedNativeWorkerSource } from "../infra/worker-native-lifecycle.js";
-import { closeOStateDatabaseAsync } from "./o-state-db-cache.js";
-import { openOStateDatabase } from "./o-state-db.js";
-import { captureOStateReadSource } from "./o-state-read-worker.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
+import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { captureAurotroneStateReadSource } from "./aurotrone-state-read-worker.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
 
 const directories = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -30,21 +30,21 @@ it.each([
   "preserves %s maintenance contention from the real read worker",
   async (kind, ErrorType) => {
     const root = path.join(directories.make("state-read-"), "long-state-").padEnd(180, "x");
-    const databasePath = path.join(root, "state", "o.sqlite");
+    const databasePath = path.join(root, "state", "aurotrone.sqlite");
     const options = { path: databasePath, env: { ...process.env, AUROTRONE_STATE_DIR: root } };
-    openOStateDatabase(options);
-    await closeOStateDatabaseAsync();
-    const context = captureOStateWorkerContext(options);
+    openAurotroneStateDatabase(options);
+    await closeAurotroneStateDatabaseAsync();
+    const context = captureAurotroneStateWorkerContext(options);
     const source = captureRetainedNativeWorkerSource({ runtimeGeneration: undefined });
     const owner = await source.captureIndependentResource(
       resolveRuntimeWorkerUrl({
         currentModuleUrl: import.meta.url,
-        sourceWorkerName: "o-state-read-maintenance.test-support",
-        distWorkerPath: "state/o-state-read-maintenance.test-support.js",
+        sourceWorkerName: "aurotrone-state-read-maintenance.test-support",
+        distWorkerPath: "state/aurotrone-state-read-maintenance.test-support.js",
       }),
       { databasePath, kind },
     );
-    const transport = captureOStateReadSource().createTransport({ type: "nodeHost.config" });
+    const transport = captureAurotroneStateReadSource().createTransport({ type: "nodeHost.config" });
     try {
       const holder = once(owner.port, "message");
       owner.port.postMessage("pid", []);

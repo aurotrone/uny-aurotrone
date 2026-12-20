@@ -91,7 +91,7 @@ export async function writeConsolidatedPack(
       [
         "-c",
         `alias.aurotrone-consolidate=${alias}`,
-        "o-consolidate",
+        "aurotrone-consolidate",
         staging,
         objects,
         index,

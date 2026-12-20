@@ -8,8 +8,8 @@ import { providerResponse } from "../../agents/embedded-agent-runner.wire.test-s
 import { runEmbeddedAgent } from "../../agents/embedded-agent-runner/run.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../../agents/prepared-model-runtime.test-support.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../../test-utils/port-claims.js";
 import type { GetReplyOptions } from "../types.js";
 import { createAgentLifecycleTerminalBackstop } from "./agent-lifecycle-terminal.js";
@@ -24,7 +24,7 @@ afterEach(async () => {
 });
 
 it("shows a fixed retry headline when the model connection drops mid-request", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "socket-retry", env: { OPENAI_API_KEY: undefined } },
     async (state) => {
       installPrivateUpdateHandoffStore(state.root);
@@ -56,7 +56,7 @@ it("shows a fixed retry headline when the model connection drops mid-request", a
           }),
       });
       try {
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: {
             entries: { main: { agentDir: state.agentDir(), workspace: state.workspaceDir } },
             defaults: {

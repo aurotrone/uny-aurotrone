@@ -8,7 +8,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("rejects inherited graph names before creating artifacts or starting a compiler", () => {
-  const root = tempDirs.make("o-profile-tsgo-");
+  const root = tempDirs.make("aurotrone-profile-tsgo-");
   const outDir = path.join(root, "profile");
   const compilerStarted = path.join(root, "compiler-started");
   const preload = path.join(root, "block-compiler.mjs");

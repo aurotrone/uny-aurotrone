@@ -11,7 +11,7 @@ enum ChatComposerAddFollowUp {
     case focusDraft
 }
 
-extension OChatComposer {
+extension AurotroneChatComposer {
     /// The sheet's own close. A choice that focuses the draft asks for the keyboard as the sheet starts to leave,
     /// not from `onDismiss`; iOS raises it as soon as the sheet is gone. Asking before the sheet leaves lifts the
     /// sheet with the keyboard first. Anything else runs once the sheet is gone.
@@ -47,7 +47,7 @@ extension OChatComposer {
 /// The composer takes focus as soon as a picker that picked something starts to leave. Its tiles keep
 /// preparing above the keyboard, at their final size.
 struct ChatPickerAttachmentFocus: ViewModifier {
-    let composer: OChatComposer
+    let composer: AurotroneChatComposer
     let pickerPresented: Bool
 
     func body(content: Content) -> some View {
@@ -64,7 +64,7 @@ struct ChatPickerAttachmentFocus: ViewModifier {
 /// The composer's "+": a system sheet that adds things to the next message. Recent photos with the camera first,
 /// the photo library and files, then the skills to use and the connectors this chat can reach.
 struct ChatComposerAddSheet: View {
-    @Bindable var viewModel: OChatViewModel
+    @Bindable var viewModel: AurotroneChatViewModel
     let isAttachmentInputEnabled: Bool
     let onCloseButton: () -> Void
     let onAttachPhotos: ([PHAsset]) -> Void
@@ -151,7 +151,7 @@ struct ChatComposerAddSheet: View {
                                 LabeledContent {
                                     if let count = caps.allowedConnectorCount {
                                         Text(verbatim: String(format: String(localized: "%lld allowed"), count))
-                                            .font(OChatTypography.settingsBody)
+                                            .font(AurotroneChatTypography.settingsBody)
                                     }
                                 } label: {
                                     self.rowLabel("Connectors", systemImage: "powerplug")
@@ -167,7 +167,7 @@ struct ChatComposerAddSheet: View {
                             Task { await self.viewModel.loadComposerCapabilities(force: true) }
                         } label: {
                             HStack {
-                                Text(verbatim: error).font(OChatTypography.settingsBody)
+                                Text(verbatim: error).font(AurotroneChatTypography.settingsBody)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 if live.loading {
                                     ProgressView().controlSize(.small)
@@ -194,7 +194,7 @@ struct ChatComposerAddSheet: View {
                         Button {
                             self.viewModel.clearComposerToolOverrides()
                         } label: {
-                            Text("Reset tools for this chat").font(OChatTypography.settingsBody)
+                            Text("Reset tools for this chat").font(AurotroneChatTypography.settingsBody)
                         }
                         .disabled(live.resetDisabled)
                         .accessibilityHint(live.resetHint ?? "")
@@ -231,7 +231,7 @@ struct ChatComposerAddSheet: View {
                             self.attach(self.selection.marked)
                         } label: {
                             Text("Add")
-                                .font(OChatTypography.settingsBody)
+                                .font(AurotroneChatTypography.settingsBody)
                                 .fontWeight(.semibold)
                         }
                         .modifier(ChatComposerProminentToolbarButton())
@@ -240,7 +240,7 @@ struct ChatComposerAddSheet: View {
                     }
                 }
                 if Self.showsCloseButton(for: self.path) {
-                    OSheetCloseItem(identifier: "chat-composer-add-close", action: self.onCloseButton)
+                    AurotroneSheetCloseItem(identifier: "chat-composer-add-close", action: self.onCloseButton)
                 }
             }
             .navigationDestination(for: Route.self) { route in
@@ -272,7 +272,7 @@ struct ChatComposerAddSheet: View {
                 }
             }
         }
-        .AurotroneSheetHeaderEdge()
+        .openAuroSheetHeaderEdge()
         .tint(.primary)
         .accessibilityIdentifier("chat-composer-add-sheet")
         .presentationDetents([.height(self.restingHeight), .large], selection: Binding(
@@ -289,9 +289,9 @@ struct ChatComposerAddSheet: View {
         .onAppear {
             self.viewModel.loadSlashCommandsIfNeeded()
             // Its pages' footers show a failed change; the toast doesn't repeat it.
-            self.viewModel.statusStrip.surfaceDidOpen(OChatViewModel.addSheetSurface)
+            self.viewModel.statusStrip.surfaceDidOpen(AurotroneChatViewModel.addSheetSurface)
         }
-        .onDisappear { self.viewModel.statusStrip.surfaceDidClose(OChatViewModel.addSheetSurface) }
+        .onDisappear { self.viewModel.statusStrip.surfaceDidClose(AurotroneChatViewModel.addSheetSurface) }
         .onChange(of: busy) { _, busy in
             if !busy { self.pending = [:] }
         }
@@ -362,7 +362,7 @@ struct ChatComposerAddSheet: View {
 
     private func rowLabel(_ title: LocalizedStringKey, systemImage: String) -> some View {
         Label {
-            Text(title).font(OChatTypography.settingsBody)
+            Text(title).font(AurotroneChatTypography.settingsBody)
         } icon: {
             Image(systemName: systemImage).foregroundStyle(.secondary)
         }
@@ -482,7 +482,7 @@ private struct ChatComposerPhotoRow: View {
             VStack(spacing: 4) {
                 Image(systemName: "camera").font(.title3)
                 Text("Camera")
-                    .font(OChatTypography.footnote)
+                    .font(AurotroneChatTypography.footnote)
                     .lineLimit(1)
                     .fixedSize()
             }
@@ -501,7 +501,7 @@ private struct ChatComposerPhotoRow: View {
             VStack(spacing: 4) {
                 Image(systemName: "plus").font(.title3)
                 Text(self.library.assets.isEmpty ? "Choose photos" : "More photos")
-                    .font(OChatTypography.footnote)
+                    .font(AurotroneChatTypography.footnote)
                     .multilineTextAlignment(.center)
             }
             .padding(6)
@@ -589,11 +589,11 @@ private struct ChatComposerPhotoRow: View {
                 Image(systemName: systemImage).foregroundStyle(.secondary).accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 2) {
-                title.font(OChatTypography.settingsBody)
+                title.font(AurotroneChatTypography.settingsBody)
                     // A card that only informs stays quiet; one that acts reads like a row.
                         .foregroundStyle(action == nil ? Color.secondary : Color.primary)
                 if let detail {
-                    detail.font(OChatTypography.settingsFootnote).foregroundStyle(.secondary)
+                    detail.font(AurotroneChatTypography.settingsFootnote).foregroundStyle(.secondary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: action == nil ? .center : .leading)
@@ -686,7 +686,7 @@ private struct ChatRecentPhotoMark: View {
             if let number {
                 Circle().fill(Color.primary)
                 Text(verbatim: "\(number)")
-                    .font(OChatTypography.captionSemiBold)
+                    .font(AurotroneChatTypography.captionSemiBold)
                     .foregroundStyle(Color(uiColor: .systemBackground))
             } else {
                 Circle().fill(Color.black.opacity(0.18))
@@ -703,7 +703,7 @@ private struct ChatRecentPhotoMark: View {
 // MARK: - Use a skill
 
 /// A skill the person can use in a chat: on for the Gateway, not blocked, nothing missing.
-extension OChatComposerSkill {
+extension AurotroneChatComposerSkill {
     fileprivate func matches(_ query: String) -> Bool {
         query.isEmpty || self.name.localizedCaseInsensitiveContains(query) ||
             self.key.localizedCaseInsensitiveContains(query) ||
@@ -714,7 +714,7 @@ extension OChatComposerSkill {
 /// The skills to use: a tap puts the skill's command in front of the draft. An off skill is dimmed and offers
 /// to turn itself on first.
 private struct ChatComposerSkillsPage: View {
-    @Bindable var viewModel: OChatViewModel
+    @Bindable var viewModel: AurotroneChatViewModel
     let caps: ChatComposerCapabilityDisplay
     let onSwitches: () -> Void
     let onSearch: () -> Void
@@ -738,11 +738,11 @@ private struct ChatComposerSkillsPage: View {
                 if !catalog.skillsAvailable, self.viewModel.composerCapabilitiesLoading {
                     ProgressView().frame(maxWidth: .infinity)
                 } else if !catalog.skillsAvailable {
-                    Text("Skills unavailable").font(OChatTypography.settingsBody).foregroundStyle(.secondary)
+                    Text("Skills unavailable").font(AurotroneChatTypography.settingsBody).foregroundStyle(.secondary)
                 } else if skills.isEmpty, !query.isEmpty {
                     ChatComposerNoResults(query: query)
                 } else if skills.isEmpty {
-                    Text("No skills available").font(OChatTypography.settingsBody).foregroundStyle(.secondary)
+                    Text("No skills available").font(AurotroneChatTypography.settingsBody).foregroundStyle(.secondary)
                 } else {
                     ForEach(skills) { skill in
                         self.skillRow(skill, blocked: blocked)
@@ -750,9 +750,9 @@ private struct ChatComposerSkillsPage: View {
                 }
             } footer: {
                 if blocked {
-                    Text("Remove attachments to use a skill.").font(OChatTypography.settingsFootnote)
+                    Text("Remove attachments to use a skill.").font(AurotroneChatTypography.settingsFootnote)
                 } else if let error = self.viewModel.composerCapabilityErrorMessage {
-                    Text(error).font(OChatTypography.settingsFootnote).foregroundStyle(OChatTheme.danger)
+                    Text(error).font(AurotroneChatTypography.settingsFootnote).foregroundStyle(AurotroneChatTheme.danger)
                 }
             }
         }
@@ -771,7 +771,7 @@ private struct ChatComposerSkillsPage: View {
     }
 
     @ViewBuilder
-    private func skillRow(_ skill: OChatComposerSkill, blocked: Bool) -> some View {
+    private func skillRow(_ skill: AurotroneChatComposerSkill, blocked: Bool) -> some View {
         let isOn = self.caps.isOn(ChatComposerCapabilityFacts.skill(skill.key))
         let invocation = self.viewModel.composerSkillInvocation(skill)
         let expanded = !isOn && self.expandedOffSkill == skill.key
@@ -786,12 +786,12 @@ private struct ChatComposerSkillsPage: View {
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: invocation)
-                        .font(OChatTypography.settingsBody)
+                        .font(AurotroneChatTypography.settingsBody)
                         .foregroundStyle(isOn ? Color.primary : Color.secondary)
                     let detail = expanded ? String(localized: "Off for this chat") : skill.description
                     if !detail.isEmpty {
                         Text(verbatim: detail)
-                            .font(OChatTypography.settingsFootnote)
+                            .font(AurotroneChatTypography.settingsFootnote)
                             .foregroundStyle(.secondary)
                             .lineLimit(expanded ? nil : 2)
                     }
@@ -808,7 +808,7 @@ private struct ChatComposerSkillsPage: View {
                 let reason = self.caps.facts.catalog.toolOverrideMutationAvailable
                     ? nil : self.viewModel.composerToolOverrideMutationDisabledReason
                 if let reason {
-                    Text(verbatim: reason).font(OChatTypography.settingsFootnote).foregroundStyle(.secondary)
+                    Text(verbatim: reason).font(AurotroneChatTypography.settingsFootnote).foregroundStyle(.secondary)
                 } else {
                     let busy = self.turningOn == skill.key
                     Button {
@@ -821,7 +821,7 @@ private struct ChatComposerSkillsPage: View {
                         }
                     } label: {
                         Text("Turn on and use")
-                            .font(OChatTypography.settingsBody)
+                            .font(AurotroneChatTypography.settingsBody)
                             .fontWeight(.semibold)
                             .opacity(busy ? 0 : 1)
                             .overlay { if busy { ProgressView() } }
@@ -870,7 +870,7 @@ private struct ChatComposerSkillSwitchesButton: ViewModifier {
 
 /// Every usable skill with its switch for this chat.
 private struct ChatComposerSkillSwitchesPage: View {
-    @Bindable var viewModel: OChatViewModel
+    @Bindable var viewModel: AurotroneChatViewModel
     let caps: ChatComposerCapabilityDisplay
     let onSearch: () -> Void
     @State private var query = ""
@@ -886,27 +886,27 @@ private struct ChatComposerSkillSwitchesPage: View {
                 if !catalog.skillsAvailable, self.viewModel.composerCapabilitiesLoading {
                     ProgressView().frame(maxWidth: .infinity)
                 } else if !catalog.skillsAvailable {
-                    Text("Skills unavailable").font(OChatTypography.settingsBody).foregroundStyle(.secondary)
+                    Text("Skills unavailable").font(AurotroneChatTypography.settingsBody).foregroundStyle(.secondary)
                 } else if skills.isEmpty, !query.isEmpty {
                     ChatComposerNoResults(query: query)
                 } else if skills.isEmpty {
-                    Text("No skills available").font(OChatTypography.settingsBody).foregroundStyle(.secondary)
+                    Text("No skills available").font(AurotroneChatTypography.settingsBody).foregroundStyle(.secondary)
                 }
                 ForEach(skills) { skill in
                     Toggle(isOn: self.caps.binding(ChatComposerCapabilityFacts.skill(skill.key)) {
                         self.viewModel.toggleComposerSkill(skill)
                     }) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: skill.name).font(OChatTypography.settingsBody)
+                            Text(verbatim: skill.name).font(AurotroneChatTypography.settingsBody)
                             if !skill.description.isEmpty {
                                 Text(verbatim: skill.description)
-                                    .font(OChatTypography.settingsFootnote)
+                                    .font(AurotroneChatTypography.settingsFootnote)
                                     .foregroundStyle(.secondary)
                                     .lineLimit(2)
                             }
                         }
                     }
-                    .tint(OChatTheme.switchOn)
+                    .tint(AurotroneChatTheme.switchOn)
                     .disabled(
                         !catalog.toolOverrideMutationAvailable || self.viewModel.composerCapabilityMutationDisabled)
                     .accessibilityHint(self.viewModel.composerSkillStatusMessage(skill) ?? "")
@@ -935,7 +935,7 @@ private struct ChatComposerSkillSwitchesPage: View {
 // MARK: - Connectors
 
 private struct ChatComposerConnectorsPage: View {
-    @Bindable var viewModel: OChatViewModel
+    @Bindable var viewModel: AurotroneChatViewModel
     let caps: ChatComposerCapabilityDisplay
 
     var body: some View {
@@ -945,10 +945,10 @@ private struct ChatComposerConnectorsPage: View {
                 if !catalog.connectorsAvailable, self.viewModel.composerCapabilitiesLoading {
                     ProgressView().frame(maxWidth: .infinity)
                 } else if !catalog.connectorsAvailable {
-                    Text("Connectors unavailable").font(OChatTypography.settingsBody)
+                    Text("Connectors unavailable").font(AurotroneChatTypography.settingsBody)
                         .foregroundStyle(.secondary)
                 } else if catalog.connectors.isEmpty {
-                    Text("No connectors set up").font(OChatTypography.settingsBody)
+                    Text("No connectors set up").font(AurotroneChatTypography.settingsBody)
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(catalog.connectors) { connector in
@@ -956,9 +956,9 @@ private struct ChatComposerConnectorsPage: View {
                         NavigationLink(value: ChatComposerAddSheet.Route.connector(connector.name)) {
                             LabeledContent {
                                 Text(verbatim: connector.listLabel(allowed: isOn))
-                                    .font(OChatTypography.settingsBody)
+                                    .font(AurotroneChatTypography.settingsBody)
                             } label: {
-                                Text(verbatim: connector.title).font(OChatTypography.settingsBody)
+                                Text(verbatim: connector.title).font(AurotroneChatTypography.settingsBody)
                             }
                         }
                         .accessibilityIdentifier("chat-composer-connector-\(connector.name)")
@@ -978,7 +978,7 @@ private struct ChatComposerConnectorsPage: View {
 /// One connector's page, built like a plugin's detail page in Settings: the name as the title, its switch for
 /// this chat with what it says about itself, then each of its tools with a switch.
 private struct ChatComposerConnectorPage: View {
-    @Bindable var viewModel: OChatViewModel
+    @Bindable var viewModel: AurotroneChatViewModel
     let caps: ChatComposerCapabilityDisplay
     let name: String
 
@@ -993,23 +993,23 @@ private struct ChatComposerConnectorPage: View {
                     Toggle(isOn: self.caps.binding(ChatComposerCapabilityFacts.connector(connector.name)) {
                         self.viewModel.toggleComposerConnector(connector)
                     }) {
-                        Text("Allow in this chat").font(OChatTypography.settingsBody)
+                        Text("Allow in this chat").font(AurotroneChatTypography.settingsBody)
                     }
-                    .tint(OChatTheme.switchOn)
+                    .tint(AurotroneChatTheme.switchOn)
                     .disabled(!canChange)
                     .accessibilityHint(self.viewModel.composerToolOverrideMutationDisabledReason ?? "")
                     .accessibilityIdentifier("chat-composer-connector-switch")
                     if isOn, let status = connector.status {
                         LabeledContent {
-                            Text(verbatim: status.label).font(OChatTypography.settingsBody)
+                            Text(verbatim: status.label).font(AurotroneChatTypography.settingsBody)
                         } label: {
-                            Text("Status").font(OChatTypography.settingsBody)
+                            Text("Status").font(AurotroneChatTypography.settingsBody)
                         }
                         if case let .error(detail) = status, !detail.isEmpty {
                             DisclosureGroup {
-                                Text(verbatim: detail).font(OChatTypography.settingsFootnote)
+                                Text(verbatim: detail).font(AurotroneChatTypography.settingsFootnote)
                             } label: {
-                                Text("Error details").font(OChatTypography.settingsBody)
+                                Text("Error details").font(AurotroneChatTypography.settingsBody)
                             }
                         }
                     }
@@ -1024,16 +1024,16 @@ private struct ChatComposerConnectorPage: View {
                                 self.viewModel.toggleComposerTool(server: connector.name, tool: tool.name)
                             }) {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(verbatim: tool.label).font(OChatTypography.settingsBody)
+                                    Text(verbatim: tool.label).font(AurotroneChatTypography.settingsBody)
                                     let description = tool.summary
                                     if !description.isEmpty {
                                         Text(verbatim: description)
-                                            .font(OChatTypography.settingsFootnote)
+                                            .font(AurotroneChatTypography.settingsFootnote)
                                             .foregroundStyle(.secondary)
                                     }
                                 }
                             }
-                            .tint(OChatTheme.switchOn)
+                            .tint(AurotroneChatTheme.switchOn)
                             .disabled(!canChange || !catalog.toolAccessAvailable || !isOn)
                             .accessibilityHint(
                                 !isOn ? Text("To change these tools, allow the connector.")
@@ -1041,7 +1041,7 @@ private struct ChatComposerConnectorPage: View {
                             .accessibilityIdentifier("chat-composer-tool-\(tool.name)")
                         }
                     } header: {
-                        Text("Tools").font(OChatTypography.settingsSectionHeader)
+                        Text("Tools").font(AurotroneChatTypography.settingsSectionHeader)
                     } footer: {
                         ChatComposerCapabilityFooter(viewModel: self.viewModel, text: nil)
                     }
@@ -1058,7 +1058,7 @@ private struct ChatComposerConnectorPage: View {
 // MARK: - Branches
 
 private struct ChatComposerBranchesPage: View {
-    @Bindable var viewModel: OChatViewModel
+    @Bindable var viewModel: AurotroneChatViewModel
     let onClose: () -> Void
     let onBranchSwitch: () -> Void
 
@@ -1076,11 +1076,11 @@ private struct ChatComposerBranchesPage: View {
                     } label: {
                         HStack(spacing: 12) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(verbatim: OChatComposer.branchTitle(branch))
-                                    .font(OChatTypography.settingsBody)
+                                Text(verbatim: AurotroneChatComposer.branchTitle(branch))
+                                    .font(AurotroneChatTypography.settingsBody)
                                     .foregroundStyle(Color.primary)
-                                Text(verbatim: OChatComposer.branchMetadata(branch))
-                                    .font(OChatTypography.settingsFootnote)
+                                Text(verbatim: AurotroneChatComposer.branchMetadata(branch))
+                                    .font(AurotroneChatTypography.settingsFootnote)
                                     .foregroundStyle(.secondary)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1106,7 +1106,7 @@ private struct ChatComposerBranchesPage: View {
 
 /// What the capability pages draw: skills, connectors and tools, and whether each is on for this chat.
 struct ChatComposerCapabilityFacts: Equatable {
-    let catalog: OChatComposerCapabilityCatalog
+    let catalog: AurotroneChatComposerCapabilityCatalog
     let ownerID: String
     let rows: ChatComposerAddRows?
     let busy: Bool
@@ -1118,8 +1118,8 @@ struct ChatComposerCapabilityFacts: Equatable {
 
     @MainActor
     init(
-        _ viewModel: OChatViewModel,
-        resolveSession: (OChatViewModel) -> OChatSessionEntry? = { $0.currentSessionEntry() })
+        _ viewModel: AurotroneChatViewModel,
+        resolveSession: (AurotroneChatViewModel) -> AurotroneChatSessionEntry? = { $0.currentSessionEntry() })
     {
         // The session lookup is independent of the number of skills, connectors and tools.
         let snapshot = viewModel.composerAddCapabilities(entry: resolveSession(viewModel))
@@ -1184,15 +1184,15 @@ struct ChatComposerCapabilityDisplay {
 
 /// A page's footer: its own line, or the error from the last change, which replaces it.
 private struct ChatComposerCapabilityFooter: View {
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     let text: Text?
 
     var body: some View {
         if let error = self.viewModel.composerCapabilityErrorMessage {
-            Text(verbatim: error).font(OChatTypography.settingsFootnote)
-                .foregroundStyle(OChatTheme.danger)
+            Text(verbatim: error).font(AurotroneChatTypography.settingsFootnote)
+                .foregroundStyle(AurotroneChatTheme.danger)
         } else if let text {
-            text.font(OChatTypography.settingsFootnote)
+            text.font(AurotroneChatTypography.settingsFootnote)
         }
     }
 }
@@ -1204,7 +1204,7 @@ private struct ChatComposerNoResults: View {
         ContentUnavailableView {
             Label {
                 Text(verbatim: String(format: String(localized: "No results for “%@”"), self.query))
-                    .font(OChatTypography.settingsBody)
+                    .font(AurotroneChatTypography.settingsBody)
             } icon: {
                 Image(systemName: "magnifyingglass")
             }
@@ -1218,12 +1218,12 @@ private struct ChatComposerProminentToolbarButton: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
             content.buttonStyle(.glassProminent)
-                .tint(OChatTheme.prominentFill)
-                .foregroundStyle(OChatTheme.prominentForeground)
+                .tint(AurotroneChatTheme.prominentFill)
+                .foregroundStyle(AurotroneChatTheme.prominentForeground)
         } else {
             content.buttonStyle(.borderedProminent)
-                .tint(OChatTheme.prominentFill)
-                .foregroundStyle(OChatTheme.prominentForeground)
+                .tint(AurotroneChatTheme.prominentFill)
+                .foregroundStyle(AurotroneChatTheme.prominentForeground)
         }
     }
 }

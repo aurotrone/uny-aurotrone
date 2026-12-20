@@ -40,8 +40,8 @@ suite.define(() => {
             const body =
               documentRequests === 1
                 ? documentHtml.replace(
-                    'data-o-mount-timeout-ms="12000"',
-                    'data-o-mount-timeout-ms="250"',
+                    'data-aurotrone-mount-timeout-ms="12000"',
+                    'data-aurotrone-mount-timeout-ms="250"',
                   )
                 : documentHtml;
             await route.fulfill({ response, body });
@@ -61,12 +61,12 @@ suite.define(() => {
             await page.goto(`${suite.server.baseUrl}chat`, { waitUntil: "domcontentloaded" })
           )?.status(),
         ).toBe(200);
-        await page.locator("o-app-shell").waitFor();
+        await page.locator("aurotrone-app-shell").waitFor();
         await page.locator(".agent-chat__empty").waitFor();
 
         expect(documentRequests).toBe(2);
         expect(failedModuleRequests).toBe(1);
-        await expect.poll(() => page.url()).not.toContain("o_mount_recovery");
+        await expect.poll(() => page.url()).not.toContain("aurotrone_mount_recovery");
         if (artifactDir) {
           await page.screenshot({ path: path.join(artifactDir, "recovered-control-ui.png") });
         }

@@ -1,9 +1,9 @@
-import { createActionGate } from "o/plugin-sdk/channel-actions";
+import { createActionGate } from "aurotrone/plugin-sdk/channel-actions";
 import type {
   ChannelMessageActionAdapter,
   ChannelMessageActionName,
   ChannelMessageToolDiscovery,
-} from "o/plugin-sdk/channel-contract";
+} from "aurotrone/plugin-sdk/channel-contract";
 import {
   inspectFeishuCredentials,
   listEnabledFeishuAccounts,

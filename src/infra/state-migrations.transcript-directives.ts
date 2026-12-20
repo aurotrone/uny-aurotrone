@@ -2,21 +2,21 @@ import fs from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { updateSqliteTranscriptEventJsonInTransaction } from "../config/sessions/session-accessor.sqlite-transcript-store.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import type { OAgentDatabase } from "../state/o-agent-db-contract.js";
-import { agentEngineInput } from "../state/o-agent-db-engine.js";
-import { assertNoOAgentDatabaseLeasesReadOnly } from "../state/o-agent-db-lease-inspection.js";
-import { OAgentDatabaseLeaseActiveError } from "../state/o-agent-db-lease.js";
-import { assertAgentDatabaseMaintenanceAuthority } from "../state/o-agent-db-maintenance-authority.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/o-agent-db-maintenance-lease.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import type { AurotroneAgentDatabase } from "../state/aurotrone-agent-db-contract.js";
+import { agentEngineInput } from "../state/aurotrone-agent-db-engine.js";
+import { assertNoAurotroneAgentDatabaseLeasesReadOnly } from "../state/aurotrone-agent-db-lease-inspection.js";
+import { AurotroneAgentDatabaseLeaseActiveError } from "../state/aurotrone-agent-db-lease.js";
+import { assertAgentDatabaseMaintenanceAuthority } from "../state/aurotrone-agent-db-maintenance-authority.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
 import {
-  assertOAgentDatabaseForMaintenance,
-  migrateOAgentDatabaseForMaintenance,
-} from "../state/o-agent-db-maintenance.js";
-import { retainOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
-import type { DB as OAgentKyselyDatabase } from "../state/o-agent-db.generated.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/o-state-db.js";
-import type { OStateLeaseContext } from "../state/o-state-lease.js";
+  assertAurotroneAgentDatabaseForMaintenance,
+  migrateAurotroneAgentDatabaseForMaintenance,
+} from "../state/aurotrone-agent-db-maintenance.js";
+import { retainAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db.js";
+import type { AurotroneStateLeaseContext } from "../state/aurotrone-state-lease.js";
 import { requireNativeDatabaseFile } from "./database-engine/physical-facts.js";
 import {
   clearNodeSqliteKyselyCacheForDatabase,
@@ -65,7 +65,7 @@ const MIGRATION_META_KEY = "historical-transcript-directives-v1";
 const MIGRATION_CURSOR_VERSION = 2;
 
 type TranscriptDirectiveMigrationDatabase = Pick<
-  OAgentKyselyDatabase,
+  AurotroneAgentKyselyDatabase,
   "schema_meta" | "transcript_events" | "session_transcript_cold_archives"
 >;
 
@@ -231,10 +231,10 @@ function createArchiveLineTransform(
 
 async function hasActiveAgentDatabaseLease(env: NodeJS.ProcessEnv): Promise<boolean> {
   try {
-    await assertNoOAgentDatabaseLeasesReadOnly({ env });
+    await assertNoAurotroneAgentDatabaseLeasesReadOnly({ env });
     return false;
   } catch (error) {
-    if (error instanceof OAgentDatabaseLeaseActiveError) {
+    if (error instanceof AurotroneAgentDatabaseLeaseActiveError) {
       return true;
     }
     throw error;
@@ -245,7 +245,7 @@ async function migrateTranscriptSessions(params: {
   agentId: string;
   database: DatabaseSync;
   maskedProviders: MaskedProviderCounts;
-  owner: OAgentDatabase;
+  owner: AurotroneAgentDatabase;
   pathname: string;
   resolveMaskedProvider: MaskedProviderResolver;
   start: Extract<MigrationCursor, { phase: "transcripts" }>;
@@ -349,16 +349,16 @@ async function migrateTranscriptSessions(params: {
 
 async function migrateAgentDatabase(
   params: { agentId: string; pathname: string; changes: string[] },
-  maintenance: OStateLeaseContext,
+  maintenance: AurotroneStateLeaseContext,
 ): Promise<DatabaseMigrationResult> {
   if (!readAgentDatabaseSchemaCurrent(params)) {
-    await migrateOAgentDatabaseForMaintenance(params, maintenance);
+    await migrateAurotroneAgentDatabaseForMaintenance(params, maintenance);
   }
   maintenance.assertOwned();
   const database = openNodeSqliteDatabase(params.pathname);
   try {
     database.exec(`PRAGMA busy_timeout = ${AUROTRONE_SQLITE_BUSY_TIMEOUT_MS};`);
-    assertOAgentDatabaseForMaintenance(database, params);
+    assertAurotroneAgentDatabaseForMaintenance(database, params);
     admitSqliteSchema(database);
     const cursor = readMigrationCursor(database, params.pathname);
     if (cursor.phase === "complete") {
@@ -463,7 +463,7 @@ function readAgentDatabaseSchemaCurrent(params: { agentId: string; pathname: str
     if (userVersion !== AUROTRONE_AGENT_SCHEMA_VERSION) {
       return false;
     }
-    assertOAgentDatabaseForMaintenance(database, params);
+    assertAurotroneAgentDatabaseForMaintenance(database, params);
     return true;
   } catch {
     return false;
@@ -484,7 +484,7 @@ async function agentDatabaseNeedsTranscriptDirectiveMigration(params: {
     return true;
   }
   const retained = postgres
-    ? retainOAgentDatabaseReadOnly({
+    ? retainAurotroneAgentDatabaseReadOnly({
         agentId: params.agentId,
         path: params.pathname,
         env: params.env,

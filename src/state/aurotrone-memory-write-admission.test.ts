@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as configSnapshot from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
@@ -13,11 +13,11 @@ import * as state from "../plugin-sdk/plugin-state-test-runtime.js";
 import type { MemoryPluginRuntime } from "../plugins/registry-contribution-types.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { recordAgentDatabaseAdmissions } from "./agent-database-admission.js";
-import { closeOAgentDatabasesAsync } from "./o-agent-db-lifecycle.js";
-import * as agentDb from "./o-agent-db.js";
-import { SQLITE_SESSION_WRITER_QUEUES as writerQueues } from "./o-agent-write-admission-state.js";
-import { runOAgentWriteAdmission } from "./o-agent-write-admission.js";
-import { closeOStateDatabaseAsync } from "./o-state-db-cache.js";
+import { closeAurotroneAgentDatabasesAsync } from "./aurotrone-agent-db-lifecycle.js";
+import * as agentDb from "./aurotrone-agent-db.js";
+import { SQLITE_SESSION_WRITER_QUEUES as writerQueues } from "./aurotrone-agent-write-admission-state.js";
+import { runAurotroneAgentWriteAdmission } from "./aurotrone-agent-write-admission.js";
+import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db-cache.js";
 
 const { configureMemoryCoreState, createMemoryRuntime } = await vi.importActual<{
   configureMemoryCoreState: (
@@ -32,7 +32,7 @@ const memoryRuntime = createMemoryRuntime({ runInBackgroundContext: (run) => run
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let root: string;
 let workspace: string;
-let config: OConfig;
+let config: AurotroneConfig;
 let originalEnv: NodeJS.ProcessEnv;
 let originalCwd: string;
 const refusal = "fixture state owner refuses this agent";
@@ -52,12 +52,12 @@ const acquire = async (cfg = config, purpose?: "status" | "cli") => {
   assert(result.manager, "Expected a memory manager");
   return result.manager;
 };
-const openDatabase = () => agentDb.openOAgentDatabase({ agentId: "main", env: originalEnv });
+const openDatabase = () => agentDb.openAurotroneAgentDatabase({ agentId: "main", env: originalEnv });
 const otherEnv = () => ({ AUROTRONE_STATE_DIR: path.join(root, "other", "state") });
 
 beforeEach(async () => {
   originalCwd = process.cwd();
-  root = await fs.realpath(tempDirs.make("o-memory-write-owner-"));
+  root = await fs.realpath(tempDirs.make("aurotrone-memory-write-owner-"));
   workspace = path.join(root, "workspace");
   await fs.mkdir(workspace);
   await fs.mkdir(path.join(root, "other"));
@@ -84,9 +84,9 @@ afterEach(async () => {
     recordAgentDatabaseAdmissions([], { env: originalEnv });
     recordAgentDatabaseAdmissions([], { env: otherEnv() });
     await memoryRuntime.closeAllMemorySearchManagers?.();
-    await closeOAgentDatabasesAsync();
-    agentDb.closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    agentDb.closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
     state.resetPluginStateStoreForTests();
     configSnapshot.clearRuntimeConfigSnapshot();
     vi.restoreAllMocks();
@@ -111,7 +111,7 @@ it.each(["creation", "replacement"] as const)(
     let nextConfig = config;
     refuse(otherEnv());
     if (mode === "creation") {
-      blocker = runOAgentWriteAdmission(
+      blocker = runAurotroneAgentWriteAdmission(
         { agentId: "main", path: database.path, env: originalEnv },
         wait,
       );

@@ -5,12 +5,12 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { beforeEach, describe, expect, it } from "vitest";
 import "./test-helpers/fast-bash-tools.js";
 import "./test-helpers/fast-coding-tools.js";
-import "./test-helpers/fast-o-tools.js";
-import type { OConfig } from "../config/config.js";
+import "./test-helpers/fast-aurotrone-tools.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { createSessionConversationTestRegistry } from "../test-utils/session-conversation-registry.js";
 import { isAgentToolExecutionAvailable } from "./agent-tool-availability.js";
-import { createOCodingTools } from "./agent-tools.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
 import { expectOwnerGated } from "./agent-tools.turn-authority.test-support.js";
 import type { SandboxFsBridge } from "./sandbox/fs-bridge.js";
 import { createSandboxTestContext } from "./sandbox/test-fixtures.js";
@@ -44,7 +44,7 @@ describe("Agent-specific tool filtering", () => {
   }
 
   function expectConfiguredTools(
-    config: OConfig,
+    config: AurotroneConfig,
     allowed: string[],
     denied: string[],
     options: Parameters<typeof createMainSessionTools>[1] = {},
@@ -64,7 +64,7 @@ describe("Agent-specific tool filtering", () => {
       patch: string;
     }) => Promise<void>,
   ) {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-agent-tools-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-agent-tools-"));
     const workspaceDir = path.join(root, "workspace");
     await fs.mkdir(workspaceDir);
     const escapedPath = path.join(root, "escaped.txt");
@@ -104,10 +104,10 @@ describe("Agent-specific tool filtering", () => {
   }
 
   function createMainSessionTools(
-    cfg: OConfig,
-    options: Partial<Parameters<typeof createOCodingTools>[0]> = {},
+    cfg: AurotroneConfig,
+    options: Partial<Parameters<typeof createAurotroneCodingTools>[0]> = {},
   ) {
-    return createOCodingTools({
+    return createAurotroneCodingTools({
       config: cfg,
       sessionKey: "agent:main:main",
       workspaceDir: "/tmp/test",
@@ -117,17 +117,17 @@ describe("Agent-specific tool filtering", () => {
   }
 
   const agentConfig = (
-    entries: NonNullable<OConfig["agents"]>["entries"],
-  ): OConfig => ({ agents: { entries } });
+    entries: NonNullable<AurotroneConfig["agents"]>["entries"],
+  ): AurotroneConfig => ({ agents: { entries } });
   const groupConfig = (
-    groups: NonNullable<NonNullable<OConfig["channels"]>["whatsapp"]>["groups"],
+    groups: NonNullable<NonNullable<AurotroneConfig["channels"]>["whatsapp"]>["groups"],
     channel = "whatsapp",
-  ): OConfig => ({ channels: { [channel]: { groups } } });
+  ): AurotroneConfig => ({ channels: { [channel]: { groups } } });
 
   it("should apply global tool policy when no agent-specific policy exists", () => {
     const tools = createMainSessionTools({
       tools: { allow: ["read", "write"], deny: ["bash"] },
-      agents: { entries: { main: { workspace: "~/o" } } },
+      agents: { entries: { main: { workspace: "~/aurotrone" } } },
     });
 
     const toolNames = tools.map((t) => t.name);
@@ -139,7 +139,7 @@ describe("Agent-specific tool filtering", () => {
       tools: { deny: ["write"] },
       ...agentConfig({
         main: {
-          workspace: "~/o",
+          workspace: "~/aurotrone",
           tools: {
             elevated: { enabled: true, allowFrom: { whatsapp: ["+15555550123"] } },
           },
@@ -198,7 +198,7 @@ describe("Agent-specific tool filtering", () => {
         ...agentConfig({
           main: {},
           restricted: {
-            workspace: "~/o-restricted",
+            workspace: "~/aurotrone-restricted",
             tools: { allow: ["read"], deny: ["exec", "write", "edit"] },
           },
         }),
@@ -233,7 +233,7 @@ describe("Agent-specific tool filtering", () => {
   });
 
   it("should apply provider-specific tool profile overrides", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       tools: { profile: "coding", byProvider: { "google-antigravity": { profile: "minimal" } } },
     };
 
@@ -256,7 +256,7 @@ describe("Agent-specific tool filtering", () => {
   });
 
   it("keeps core tools for owner WebChat while restricting non-owners", async () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       tools: { toolsBySender: { "*": { deny: ["exec", "process"] } } },
     };
     const createWebChatTools = (senderIsOwner: boolean) =>
@@ -292,7 +292,7 @@ describe("Agent-specific tool filtering", () => {
         tools: { toolsBySender: { "*": { deny: ["exec"] } } },
         ...agentConfig({
           trusted: {
-            workspace: "~/o-trusted",
+            workspace: "~/aurotrone-trusted",
             tools: { toolsBySender: { "id:alice": {} } },
           },
         }),
@@ -308,7 +308,7 @@ describe("Agent-specific tool filtering", () => {
   });
 
   it("should not apply forged caller group tool policy for non-group sessions", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...groupConfig({ "trusted-group": { tools: { allow: ["exec", "read", "write", "edit"] } } }),
       tools: { allow: ["read"] },
     };
@@ -369,7 +369,7 @@ describe("Agent-specific tool filtering", () => {
       {
         tools: { deny: ["browser"] },
         ...agentConfig({
-          work: { workspace: "~/o-work", tools: { deny: ["exec", "process"] } },
+          work: { workspace: "~/aurotrone-work", tools: { deny: ["exec", "process"] } },
         }),
       },
       ["apply_patch"],
@@ -392,7 +392,7 @@ describe("Agent-specific tool filtering", () => {
       },
     });
 
-    const tools = createOCodingTools({
+    const tools = createAurotroneCodingTools({
       config: cfg,
       sessionKey: "agent:restricted:main",
       workspaceDir: "/tmp/test-restricted",

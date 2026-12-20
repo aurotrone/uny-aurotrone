@@ -17,7 +17,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const temp = useAutoCleanupTempDirTracker(afterEach);
 const requireHost = createRequire(import.meta.url);
-const sdk = "o/plugin-sdk/channel-entry-contract";
+const sdk = "aurotrone/plugin-sdk/channel-entry-contract";
 
 it.each([
   { binding: "alias", origin: "bundled", evaluations: 1 },
@@ -66,9 +66,9 @@ it.each([
       "setup.ts",
       `#!/usr/bin/env node
     'use strict';
-    const __oFileURLToPath = 'first';
-    const \\u005f_oFileURLToPath_ = 'escaped';
-    export const retained = [__oFileURLToPath, __oFileURLToPath_];
+    const __aurotroneFileURLToPath = 'first';
+    const \\u005f_aurotroneFileURLToPath_ = 'escaped';
+    export const retained = [__aurotroneFileURLToPath, __aurotroneFileURLToPath_];
     ${binding === "namespace" ? `import * as sdk from '${sdk}';` : `import { defineBundledChannelSetupEntry as ${binding === "unrelated" ? "imported" : "declare"} } from '${sdk}';`}
     ${binding === "unrelated" ? "function declare(value) { return value; }" : ""}
     export const label = '🦞';
@@ -84,7 +84,7 @@ it.each([
     const nativeBytes = fs.readFileSync(publicApi);
     const template = configs.find(
       (config) =>
-        config.name === "o-unified" &&
+        config.name === "aurotrone-unified" &&
         typeof config.entry === "object" &&
         !Array.isArray(config.entry) &&
         config.entry?.[entryName],

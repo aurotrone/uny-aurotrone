@@ -11,9 +11,9 @@ import { reserveTestPortListener } from "../../../src/test-utils/port-claims.ts"
 import { renderBitmapTextPngBase64 } from "../../../test/helpers/live-image-probe.ts";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { createDeferred } from "../../../test/helpers/promise.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import type { ChatState } from "../pages/chat/chat-state-contract.ts";
@@ -125,7 +125,7 @@ async function startProvider() {
   };
 }
 
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 const { resources, getClient } = createChatGatewayFixture(() => instance);
 let provider: Awaited<ReturnType<typeof startProvider>>;
 const suite = createControlUiE2eSuite({
@@ -141,7 +141,7 @@ const suite = createControlUiE2eSuite({
         () => provider.close(),
       );
     try {
-      instance = await createOTestInstance({
+      instance = await createAurotroneTestInstance({
         name: "managed-media-order",
         entrypoint: ["dist/index.js"],
         env: {
@@ -369,7 +369,7 @@ async function runManagedMediaScenario() {
       await page.getByRole("button", { name: "Send message", exact: true }).click();
       await page.waitForFunction((expectedSessionKey) => {
         const pane = document.querySelector<HTMLElement & { state?: ChatState }>(
-          'o-chat-pane[aria-hidden="false"]',
+          'aurotrone-chat-pane[aria-hidden="false"]',
         );
         const state = pane?.state;
         if (!pane || state?.sessionKey !== expectedSessionKey || !state.chatRunId) {
@@ -399,7 +399,7 @@ async function runManagedMediaScenario() {
       const assertDecoded = async () => {
         await page.waitForFunction((expectedSessionKey) => {
           const state = document.querySelector<HTMLElement & { state?: ChatState }>(
-            'o-chat-pane[aria-hidden="false"]',
+            'aurotrone-chat-pane[aria-hidden="false"]',
           )?.state;
           return (
             state?.sessionKey === expectedSessionKey &&
@@ -507,10 +507,10 @@ async function runManagedMediaScenario() {
             .evaluate((element, expectedAssistantId) => {
               const state = (element as HTMLElement & { state: ChatPageHost }).state;
               const message = state.chatMessages.find((value) => {
-                if (!value || typeof value !== "object" || !("__o" in value)) {
+                if (!value || typeof value !== "object" || !("__aurotrone" in value)) {
                   return false;
                 }
-                const identity = value["__o"];
+                const identity = value["__aurotrone"];
                 return (
                   identity &&
                   typeof identity === "object" &&

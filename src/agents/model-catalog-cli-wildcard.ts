@@ -1,6 +1,6 @@
 import { buildModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveAgentConfig } from "./agent-scope-config.js";
 import { resolveConfiguredModelEntries } from "./configured-model-entries.js";
 import type { ModelCatalogEntry, ModelCatalogSnapshot } from "./model-catalog.types.js";
@@ -67,7 +67,7 @@ export function projectClaudeCliNativeCatalog(
 }
 
 export function createUnlistedClaudeCliWildcardCheck(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   outcomes: () => ModelCatalogSnapshot["providerOutcomes"];
 }): (provider: string, modelId: string) => boolean {

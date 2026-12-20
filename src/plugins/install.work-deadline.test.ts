@@ -4,7 +4,7 @@ import JSZip from "jszip";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { CommandOptions } from "../process/exec.js";
 import { npmCommandArgs } from "../test-utils/npm-command.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { installPluginFromArchive } from "./install-package.js";
 import { installPluginFromNpmSpec } from "./install.js";
 import { writeArtifacts } from "./public-surface.test-support.js";
@@ -19,7 +19,7 @@ const packageFiles = (name: string, dependencies?: Record<string, string>) => ({
     aurotrone: { extensions: ["./index.js"] },
     dependencies,
   }),
-  "o.plugin.json": JSON.stringify({ id: name, configSchema: { type: "object" } }),
+  "aurotrone.plugin.json": JSON.stringify({ id: name, configSchema: { type: "object" } }),
   "index.js": source,
 });
 const commandTimeouts = (command: "view" | "install" | "plan") =>
@@ -37,9 +37,9 @@ vi.mock("../process/exec.js", async (importOriginal) => ({
   runCommandWithTimeout: (...args: unknown[]) => runCommand(...args),
 }));
 
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 beforeEach(async () => {
-  state = await createOTestState({ label: "plugin-work-deadline" });
+  state = await createAurotroneTestState({ label: "plugin-work-deadline" });
   vi.stubEnv("NPM_CONFIG_GLOBALCONFIG", await state.writeText("global-npmrc", ""));
   runCommand.mockReset();
   runCommand.mockImplementation(async (argv: string[], options: CommandOptions) => {

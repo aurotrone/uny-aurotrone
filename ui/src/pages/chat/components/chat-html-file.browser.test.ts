@@ -52,7 +52,7 @@ async function mount(
   if (retained) {
     setFileDraft(file, { content: retained, expectedHash: retainedHash });
   }
-  const panel = document.createElement("o-chat-detail-panel") as Panel;
+  const panel = document.createElement("aurotrone-chat-detail-panel") as Panel;
   const request = vi.fn(async (_method: string, params?: unknown) => ({
     html: params && typeof params === "object" && "html" in params ? params.html : "",
     sandboxUrl: "/mcp-app-sandbox",
@@ -70,9 +70,9 @@ async function mount(
   container.append(panel);
   document.body.append(container);
   await panel.updateComplete;
-  await customElements.whenDefined("o-chat-html-preview");
-  await expect.poll(() => panel.querySelector("o-chat-html-preview")).not.toBeNull();
-  const preview = panel.querySelector("o-chat-html-preview")!;
+  await customElements.whenDefined("aurotrone-chat-html-preview");
+  await expect.poll(() => panel.querySelector("aurotrone-chat-html-preview")).not.toBeNull();
+  const preview = panel.querySelector("aurotrone-chat-html-preview")!;
   preview.embedSandboxMode = "strict";
   await expect.poll(() => panel.querySelector("iframe")).not.toBeNull();
   return { panel, file, request };
@@ -80,7 +80,7 @@ async function mount(
 
 afterEach(() => {
   document.body.replaceChildren();
-  localStorage.removeItem("o.control.fileView.wrap.v1");
+  localStorage.removeItem("aurotrone.control.fileView.wrap.v1");
   for (const file of opened.splice(0)) {
     setFileDraft(file, null);
   }
@@ -94,7 +94,7 @@ describe("HTML file presentation", () => {
   });
 
   it("opens rendered HTML before loading CodeMirror, then retains editor and undo through draft preview", async () => {
-    localStorage.removeItem("o.control.fileView.wrap.v1");
+    localStorage.removeItem("aurotrone.control.fileView.wrap.v1");
     const { panel, file, request } = await mount("report", undefined, "Text/HTML; charset=utf-8");
     expect(request.mock.lastCall?.[1]).toMatchObject({ html: source });
     expect(panel.querySelector(".cm-editor")).toBeNull();

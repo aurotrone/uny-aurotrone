@@ -1,7 +1,7 @@
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { OPluginNodeHostCommand } from "o/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { AurotronePluginNodeHostCommand } from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexAppServerBindingStore } from "./app-server/session-binding.js";
 import type { CodexCatalogHome } from "./session-catalog-homes.js";
 import {
@@ -47,7 +47,7 @@ const loadNodeContinue = createLazyRuntimeModule(
 export function createCodexSessionCatalogNodeHostCommands(
   controlFactory: CodexSessionCatalogControlFactory,
   bindingStore?: CodexAppServerBindingStore,
-): OPluginNodeHostCommand[] {
+): AurotronePluginNodeHostCommand[] {
   const bindRequest = async (paramsJSON?: string | null) => {
     const parsed = parseJsonParams(paramsJSON);
     if (!isRecord(parsed)) {
@@ -76,7 +76,7 @@ export function createCodexSessionCatalogNodeHostCommands(
       control: CodexSessionCatalogControl,
       action: CodexNodeSessionTranscriptParams,
     ) => Promise<object>,
-  ): OPluginNodeHostCommand => ({
+  ): AurotronePluginNodeHostCommand => ({
     command,
     cap: CODEX_APP_SERVER_THREADS_CAPABILITY,
     dangerous: false,
@@ -95,7 +95,7 @@ export function createCodexSessionCatalogNodeHostCommands(
       }
     },
   });
-  const commands: OPluginNodeHostCommand[] = [
+  const commands: AurotronePluginNodeHostCommand[] = [
     {
       command: CODEX_APP_SERVER_THREADS_LIST_COMMAND,
       cap: CODEX_APP_SERVER_THREADS_CAPABILITY,

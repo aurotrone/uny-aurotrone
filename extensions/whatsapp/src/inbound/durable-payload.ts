@@ -1,5 +1,5 @@
 import type { WAMessage } from "baileys";
-import type { PluginJsonValue } from "o/plugin-sdk/plugin-entry";
+import type { PluginJsonValue } from "aurotrone/plugin-sdk/plugin-entry";
 import { BufferJSON } from "../session.runtime.js";
 
 export type SerializedWhatsAppDurableInboundMessage = PluginJsonValue;

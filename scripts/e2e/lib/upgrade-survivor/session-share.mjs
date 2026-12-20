@@ -18,11 +18,11 @@ const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 assert.equal(manifest.name, "aurotrone");
 const installedRequire = createRequire(manifestPath);
 const sdk = (name) =>
-  import(pathToFileURL(installedRequire.resolve(`o/plugin-sdk/${name}`)).href);
+  import(pathToFileURL(installedRequire.resolve(`aurotrone/plugin-sdk/${name}`)).href);
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const beforePath = path.join(artifacts, "session-share-before.json");
 const shareConfig = { groups: ["Team"] };
-const commands = ["o.sessions.list.v1", "o.sessions.read.v1"];
+const commands = ["aurotrone.sessions.list.v1", "aurotrone.sessions.read.v1"];
 const fixtures = [
   { key: "agent:main:upgrade-shared", category: "Team", text: "Preserved Team transcript" },
   { key: "agent:main:upgrade-private", category: "Private", text: "Excluded private transcript" },
@@ -114,7 +114,7 @@ async function withReceiver(run) {
         node = spawn(
           process.execPath,
           [
-            path.join(packageRoot, "o.mjs"),
+            path.join(packageRoot, "aurotrone.mjs"),
             "node",
             "run",
             "--host",

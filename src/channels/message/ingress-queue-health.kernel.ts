@@ -1,6 +1,6 @@
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import type { DB as OStateKyselyDatabase } from "../../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
 import { INGRESS_CLAIM_LEASE_MS } from "./ingress-claim-owner.js";
 import { INGRESS_QUEUE_CAP_DROP_REASONS } from "./ingress-queue-cap-drop.js";
 import type {
@@ -13,7 +13,7 @@ export function countFailedChannelIngressQueueEntriesInDatabase(
   db: EngineConnection,
 ): ChannelIngressFailedHealth[] {
   const queueDb =
-    getNodeSqliteKysely<Pick<OStateKyselyDatabase, "channel_ingress_events">>(db);
+    getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "channel_ingress_events">>(db);
   const rows = executeSqliteQuerySync(
     db,
     queueDb
@@ -45,7 +45,7 @@ export function countChannelIngressQueuePressureInDatabase(
   now: number,
 ): ChannelIngressPressureSnapshot {
   const queueDb =
-    getNodeSqliteKysely<Pick<OStateKyselyDatabase, "channel_ingress_events">>(db);
+    getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "channel_ingress_events">>(db);
   const staleClaimCutoff = now - INGRESS_CLAIM_LEASE_MS;
   const laneTotals = queueDb
     .selectFrom("channel_ingress_events")

@@ -1,9 +1,9 @@
-import type { AgentToolResult } from "o/plugin-sdk/agent-core";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
 import {
   captureToolAuthoredSourceReply,
   resolveMessageToolSourceReplyFinal,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexDynamicToolRuntimeResponse } from "./dynamic-tool-response-state.js";
 import { CODEX_AUROTRONE_DIRECT_DYNAMIC_TOOL_NAMESPACE } from "./protocol.js";
 

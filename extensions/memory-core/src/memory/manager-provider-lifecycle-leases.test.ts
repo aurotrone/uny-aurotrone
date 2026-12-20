@@ -3,12 +3,12 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { setTimeout as delay, setImmediate as yieldToEventLoop } from "node:timers/promises";
-import type { EmbeddingProvider } from "o/plugin-sdk/embedding-providers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { EmbeddingProvider } from "aurotrone/plugin-sdk/embedding-providers";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   hashText,
   type MemoryFileEntry,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { describe, expect, it, vi } from "vitest";
 import * as generationLease from "./manager-index-generation-lease.js";
 import {

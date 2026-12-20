@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { uniqueStrings, uniqueValues } from "o/plugin-sdk/string-coerce-runtime";
+import { uniqueStrings, uniqueValues } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { z } from "zod";
 import type {
   QaLabResolvedRunPlan,

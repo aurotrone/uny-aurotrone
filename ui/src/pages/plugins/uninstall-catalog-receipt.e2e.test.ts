@@ -148,7 +148,7 @@ describeControlUiE2e("catalog-backed plugin removal", () => {
     await gateway.deferNext("plugins.uninstall");
     await uninstall.click();
     await page
-      .locator("o-modal-dialog")
+      .locator("aurotrone-modal-dialog")
       .getByRole("button", { name: "Remove", exact: true })
       .click();
     expect((await gateway.waitForRequest("plugins.uninstall")).params).toEqual({

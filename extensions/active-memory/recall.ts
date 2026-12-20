@@ -1,10 +1,10 @@
-import { resolveAgentConfig } from "o/plugin-sdk/agent-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import { resolveAgentConfig } from "aurotrone/plugin-sdk/agent-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   rethrowIncognitoSessionError,
   type SessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
 import { normalizeActiveMemoryFastMode } from "./config.js";
 import { getModelRef } from "./query.js";
 import { runRecallSubagent } from "./recall-run.js";
@@ -71,8 +71,8 @@ function formatActiveMemoryFastMode(fastMode: ActiveMemoryFastMode | undefined):
 }
 
 type ActiveRecallParams = {
-  api: OPluginApi;
-  runtimeConfig: OConfig;
+  api: AurotronePluginApi;
+  runtimeConfig: AurotroneConfig;
   config: ResolvedActiveRecallPluginConfig;
   agentId: string;
   sessionKey?: string;
@@ -94,7 +94,7 @@ type ActiveRecallParams = {
   memorySlot?: string;
   activeProjectKeys?: string[];
   memoryAudience?: Parameters<
-    OPluginApi["runtime"]["agent"]["runEmbeddedAgent"]
+    AurotronePluginApi["runtime"]["agent"]["runEmbeddedAgent"]
   >[0]["memoryAudience"];
   assertMemoryAudienceCurrent?: () => void;
 };

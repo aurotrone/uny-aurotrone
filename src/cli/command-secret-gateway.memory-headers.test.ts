@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { coerceConfig, resolveConfigForRead } from "../config/io.read-helpers.js";
 import { setConfigResolutionFacts } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getPath } from "../secrets/path-utils.js";
 import { resolveCommandSecretRefsViaGateway } from "./command-secret-gateway.js";
 import { getMemoryEmbeddingCommandSecretTargetIds } from "./command-secret-targets.js";
@@ -92,7 +92,7 @@ it.each(["llama-cpp", "llmman"])(
     callGateway.mockRejectedValue(new Error("Gateway unavailable"));
     const apiKey = { source: "env", provider: "default", id: "MISSING_LOCAL_MEMORY_KEY" } as const;
     vi.stubEnv(apiKey.id, undefined);
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       memory: { search: { provider: "local" } },
       models: {
         providers: {

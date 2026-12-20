@@ -24,7 +24,7 @@ import { resolveEmbeddedAttemptMemoryAudience } from "./attempt-memory-audience.
 
 const ROOT_KEY = "agent:main:root";
 const CHILD_KEY = "agent:main:subagent:child";
-const STORE_PATH = "/tmp/o-attempt-memory-audience/main.sqlite";
+const STORE_PATH = "/tmp/aurotrone-attempt-memory-audience/main.sqlite";
 const entry = () => ({ sessionId: randomUUID(), lifecycleRevision: randomUUID(), updatedAt: 1 });
 
 const attempt = {

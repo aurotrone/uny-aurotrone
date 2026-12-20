@@ -4,8 +4,8 @@ import {
   type WorkerRetentionObservation,
   type WorkerRetentionOperation,
   type WorkerRetentionPolicy,
-} from "o/plugin-sdk/plugin-entry";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { runCrabboxProcess } from "./crabbox-process.js";
 import { parseCrabboxJson } from "./crabbox-worker-command.js";
 import type { parseCrabboxProfile } from "./crabbox-worker-profile.js";

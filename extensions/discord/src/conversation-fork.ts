@@ -1,9 +1,9 @@
 import { isDeepStrictEqual } from "node:util";
 import { ChannelFlags, ChannelType, Routes, type APIThreadChannel } from "discord-api-types/v10";
-import type { ChannelPlugin } from "o/plugin-sdk/channel-core";
-import { getSessionBindingService } from "o/plugin-sdk/conversation-binding-runtime";
-import { createRuntimeConfigReader } from "o/plugin-sdk/runtime-config-snapshot";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+import { getSessionBindingService } from "aurotrone/plugin-sdk/conversation-binding-runtime";
+import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   isDiscordAccountEnabledForRuntime,
   listDiscordAccountIds,

@@ -1,7 +1,7 @@
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import {
   readChannelPairingSnapshotFromDatabase,
   writeChannelPairingStateToDatabase,
@@ -14,7 +14,7 @@ export function readChannelPairingStateSnapshot(
   channel: PairingChannel,
   env: NodeJS.ProcessEnv = process.env,
 ): ChannelPairingState {
-  return readChannelPairingSnapshotFromDatabase(openOStateDatabase({ env }), channel).state;
+  return readChannelPairingSnapshotFromDatabase(openAurotroneStateDatabase({ env }), channel).state;
 }
 
 export function writeChannelPairingStateSnapshot(
@@ -22,7 +22,7 @@ export function writeChannelPairingStateSnapshot(
   state: ChannelPairingState,
   env: NodeJS.ProcessEnv = process.env,
 ): void {
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     (database) => writeChannelPairingStateToDatabase(database, channel, state),
     { env },
   );

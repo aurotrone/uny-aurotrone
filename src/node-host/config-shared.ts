@@ -5,13 +5,13 @@ import {
   type NodeHostCloudflareAccessConfig,
 } from "./gateway-cloudflare-access.js";
 import {
-  parseSavedNodeHostOIdTarget,
-  type SavedNodeHostOIdTarget,
-} from "./o-id-target.js";
+  parseSavedNodeHostAurotroneIdTarget,
+  type SavedNodeHostAurotroneIdTarget,
+} from "./aurotrone-id-target.js";
 
 export type NodeHostGatewayConfig = {
-  kind?: "o-id";
-  oId?: SavedNodeHostOIdTarget;
+  kind?: "aurotrone-id";
+  aurotroneId?: SavedNodeHostAurotroneIdTarget;
   host?: string;
   port?: number;
   tls?: boolean;
@@ -77,10 +77,10 @@ export function normalizeStoredNodeHostConfig(value: unknown): NodeHostConfig {
   }
   const gateway = storedGateway
     ? normalizeGatewayConfig({
-        ...(storedGateway.kind === "o-id"
+        ...(storedGateway.kind === "aurotrone-id"
           ? {
-              kind: "o-id" as const,
-              oId: parseSavedNodeHostOIdTarget(storedGateway.oId),
+              kind: "aurotrone-id" as const,
+              aurotroneId: parseSavedNodeHostAurotroneIdTarget(storedGateway.aurotroneId),
             }
           : {}),
         host: optionalNonEmptyString(storedGateway.host, "gateway_host"),
@@ -124,10 +124,10 @@ function cloudflareAccessEntry(cloudflareAccess: NodeHostCloudflareAccessConfig 
 export function normalizeGatewayConfig(
   gateway: NodeHostGatewayConfig,
 ): NodeHostGatewayConfig | undefined {
-  if (gateway.kind === "o-id") {
+  if (gateway.kind === "aurotrone-id") {
     return {
-      kind: "o-id",
-      oId: parseSavedNodeHostOIdTarget(gateway.oId),
+      kind: "aurotrone-id",
+      aurotroneId: parseSavedNodeHostAurotroneIdTarget(gateway.aurotroneId),
     };
   }
   const normalized: NodeHostGatewayConfig = {

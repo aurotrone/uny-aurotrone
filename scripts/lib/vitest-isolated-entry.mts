@@ -21,7 +21,7 @@ if (process.version !== nodeVersion) {
 }
 prepareIsolatedVitestScratch("/workspace");
 fs.mkdirSync("/tmp/home", { recursive: true });
-const pnpm = spawnSync("/opt/o-vitest/pnpm", ["--version"], {
+const pnpm = spawnSync("/opt/aurotrone-vitest/pnpm", ["--version"], {
   encoding: "utf8",
   timeout: 30_000,
 });

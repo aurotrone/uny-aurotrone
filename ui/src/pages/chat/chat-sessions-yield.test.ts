@@ -39,7 +39,7 @@ const separateHistory = [
 const nestedHistory = [
   {
     role: "custom",
-    customType: "o.nested-tool.v1",
+    customType: "aurotrone.nested-tool.v1",
     runId: "parent-run",
     timestamp: 2_000,
     content: [
@@ -54,11 +54,11 @@ const claudeImportedHistory = [
     runId: "parent-run",
     timestamp: 2_000,
     content: [
-      { type: "toolcall", id: "yield-call", name: "mcp__o__sessions_yield", arguments: {} },
+      { type: "toolcall", id: "yield-call", name: "mcp__aurotrone__sessions_yield", arguments: {} },
       {
         type: "tool_result",
         tool_use_id: "yield-call",
-        name: "mcp__o__sessions_yield",
+        name: "mcp__aurotrone__sessions_yield",
         is_error: false,
         content: result.content,
       },

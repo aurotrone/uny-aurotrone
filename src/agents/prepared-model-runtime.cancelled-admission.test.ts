@@ -8,7 +8,7 @@ import {
   createPluginMetadataSnapshot,
   makeRegistry,
 } from "../config/plugin-auto-enable.test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { PluginRegistryInspectionResources } from "../plugins/registry-inspection-resources.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
@@ -86,7 +86,7 @@ function holdModelBuild() {
   const entered = createDeferred();
   const release = createDeferred();
   pendingBuildReleases.push(release);
-  mocks.ensureOModelsJson.mockImplementationOnce(async (_config, _agentDir) => {
+  mocks.ensureAurotroneModelsJson.mockImplementationOnce(async (_config, _agentDir) => {
     entered.resolve();
     await release.promise;
     return {};
@@ -175,11 +175,11 @@ describe("prepared model runtime cancelled admission ownership", () => {
     const prepared = readSnapshot(configuredInput());
     expect(prepared).toBeDefined();
     await drainGlobalSingletonLifecycleState("restart");
-    const builds = mocks.ensureOModelsJson.mock.calls.length;
+    const builds = mocks.ensureAurotroneModelsJson.mock.calls.length;
     mocks.mutationListener?.({ affectsInheritedStores: true, profileSetChanged: true });
     await nextTurn();
     expect(readSnapshot(configuredInput())).toBeUndefined();
-    expect(mocks.ensureOModelsJson).toHaveBeenCalledTimes(builds);
+    expect(mocks.ensureAurotroneModelsJson).toHaveBeenCalledTimes(builds);
     expect(prepared?.isCurrent()).toBe(false);
     await expect(loadPublishedDispatch({ agentId: "default" })).resolves.toBeUndefined();
   });
@@ -259,7 +259,7 @@ describe("prepared model runtime cancelled admission ownership", () => {
       await expect(first).rejects.toThrow(/closed|superseded/);
       await expect(second).rejects.toThrow(/closed|superseded/);
       expect(readSnapshot(input)).toBeUndefined();
-      expect(mocks.ensureOModelsJson).toHaveBeenCalledOnce();
+      expect(mocks.ensureAurotroneModelsJson).toHaveBeenCalledOnce();
     } finally {
       release.resolve();
       await Promise.allSettled([first, second, closing]);
@@ -270,7 +270,7 @@ describe("prepared model runtime cancelled admission ownership", () => {
 describe("prepared model runtime automatic selections", () => {
   it("acquires nested auto leases without switching to the default agent's runtime policy", async () => {
     fixture.mocks.configuredAgentIds = ["default", "worker"];
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         defaults: { model: "xai/grok-4.6", systemAgent: { agentId: "default" } },
@@ -411,7 +411,7 @@ describe("prepared model runtime automatic selections", () => {
 });
 
 describe("auth admission publication boundaries", () => {
-  const refreshBatch = (config: OConfig = {}, startup = false) =>
+  const refreshBatch = (config: AurotroneConfig = {}, startup = false) =>
     refresh(config, {
       gatewayLifecycle: true,
       catalogMode: "static",
@@ -511,11 +511,11 @@ describe("borrowed preparation cancellation", () => {
     });
     return () => ready.promise.finally(unregister);
   }
-  const metadata = (config: OConfig, plugins: Parameters<typeof makeRegistry>[0] = []) =>
+  const metadata = (config: AurotroneConfig, plugins: Parameters<typeof makeRegistry>[0] = []) =>
     createPluginMetadataSnapshot({ config, manifestRegistry: makeRegistry(plugins) });
 
   const publishGateway = (
-    config: OConfig = {},
+    config: AurotroneConfig = {},
     options: Parameters<typeof refresh>[1] = {},
   ) =>
     refresh(config, {
@@ -613,7 +613,7 @@ describe("borrowed preparation cancellation", () => {
     expect(admissionTestApi.getPreparedModelRuntimeOwnerCountForTest()).toBe(1);
     const finishAuthRefreshGate = createDeferred();
     let finishAuthRefresh: (() => void) | undefined;
-    mocks.ensureOModelsJson.mockImplementationOnce(async (_config, _agentDir) => {
+    mocks.ensureAurotroneModelsJson.mockImplementationOnce(async (_config, _agentDir) => {
       finishAuthRefresh = () => finishAuthRefreshGate.resolve();
       await finishAuthRefreshGate.promise;
       return {};

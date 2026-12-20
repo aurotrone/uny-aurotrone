@@ -17,7 +17,7 @@ export function beginNativeWindowDrag(event: MouseEvent): void {
       return;
     }
   }
-  const handler = webKitHostWindow()?.webkit?.messageHandlers?.oWindowDrag;
+  const handler = webKitHostWindow()?.webkit?.messageHandlers?.aurotroneWindowDrag;
   const post = handler?.postMessage.bind(handler);
   if (!post) {
     return;
@@ -40,7 +40,7 @@ export function beginNativeWindowDragFromTitlebar(event: MouseEvent): void {
     return;
   }
   const height = Number.parseFloat(
-    getComputedStyle(shell).getPropertyValue("--o-native-titlebar-height"),
+    getComputedStyle(shell).getPropertyValue("--aurotrone-native-titlebar-height"),
   );
   const y = event.clientY - shell.getBoundingClientRect().top;
   if (y >= 0 && y < height) {

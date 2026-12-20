@@ -1,4 +1,4 @@
-import type { EmbeddedRunAttemptParamsV2 } from "o/plugin-sdk/agent-harness-runtime";
+import type { EmbeddedRunAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import type { CodexProjectedContextRange } from "./context-engine-projection.js";
 
 export function bindCodexFrozenPrompt(
@@ -9,7 +9,7 @@ export function bindCodexFrozenPrompt(
 ) {
   const projection = params.skipPreparedUserTurnMessage
     ? undefined
-    : params.userTurnTranscriptRecorder?.getPersistedMessage?.()?.["__o"]
+    : params.userTurnTranscriptRecorder?.getPersistedMessage?.()?.["__aurotrone"]
         ?.modelPromptProjection;
   const frozen =
     projection && typeof projection === "object" && "text" in projection

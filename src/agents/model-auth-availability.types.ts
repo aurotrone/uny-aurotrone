@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   ProviderModelRouteAuthRequirement,
   ProviderModelRouteCandidate,
@@ -62,7 +62,7 @@ export type CreateModelAuthAvailabilityResolverParams = {
     provider: string,
     ref: ModelAuthAvailabilityRef,
   ) => ModelAuthAvailabilityEvaluation;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   preparedCliRuntimeAuthDirectories?: CliRuntimeAuthDirectories;
   agentId?: string;
   authStore: AuthProfileStore;

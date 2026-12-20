@@ -14,7 +14,7 @@ function write(filename: string, content: string) {
 }
 
 function createPluginFixture() {
-  const rootDir = temp.make("o-plugin-artifact-");
+  const rootDir = temp.make("aurotrone-plugin-artifact-");
   const source = path.join(rootDir, "dist", "index.js");
   write(source, 'export { run } from "./runtime.js";\n');
   write(path.join(rootDir, "dist", "runtime.js"), "export const run = () => 1;\n");
@@ -53,7 +53,7 @@ describe("fingerprintPluginRuntimeArtifact", () => {
     const record = { ...createPluginFixture(), origin: "bundled" as const };
     fs.rmSync(path.join(record.rootDir, "dist"), { recursive: true });
     vi.stubGlobal(
-      "__oStandaloneIsEmbeddedModule",
+      "__aurotroneStandaloneIsEmbeddedModule",
       (source: string) => source === record.source,
     );
     const build = {
@@ -67,7 +67,7 @@ describe("fingerprintPluginRuntimeArtifact", () => {
         moduleGraphSha256: "b".repeat(64),
       },
     } satisfies StandaloneBuildInfo;
-    vi.stubGlobal("__oStandaloneBuildInfo", build);
+    vi.stubGlobal("__aurotroneStandaloneBuildInfo", build);
     const first = fingerprintPluginRuntimeArtifact(record);
     expect(fingerprintPluginRuntimeArtifact(record)).toBe(first);
 
@@ -76,11 +76,11 @@ describe("fingerprintPluginRuntimeArtifact", () => {
       { ...build, build: { ...build.build, flavor: "support" } },
       { ...build, mode: "jit" },
     ]) {
-      vi.stubGlobal("__oStandaloneBuildInfo", changed);
+      vi.stubGlobal("__aurotroneStandaloneBuildInfo", changed);
       expect(fingerprintPluginRuntimeArtifact(record)).not.toBe(first);
     }
 
-    vi.stubGlobal("__oStandaloneBuildInfo", build);
+    vi.stubGlobal("__aurotroneStandaloneBuildInfo", build);
     write(path.join(record.rootDir, "package.json"), '{"name":"fixture","revision":2}\n');
     expect(fingerprintPluginRuntimeArtifact(record)).not.toBe(first);
   });
@@ -90,7 +90,7 @@ describe("fingerprintPluginRuntimeArtifact", () => {
     (origin) => {
       const record = { ...createPluginFixture(), origin };
       fs.rmSync(record.source);
-      vi.stubGlobal("__oStandaloneIsEmbeddedModule", () => origin === "global");
+      vi.stubGlobal("__aurotroneStandaloneIsEmbeddedModule", () => origin === "global");
       expect(() => fingerprintPluginRuntimeArtifact(record)).toThrow(
         "plugin runtime entry is unavailable: fixture",
       );
@@ -101,10 +101,10 @@ describe("fingerprintPluginRuntimeArtifact", () => {
     const record = { ...createPluginFixture(), origin: "bundled" as const };
     fs.rmSync(record.source);
     vi.stubGlobal(
-      "__oStandaloneIsEmbeddedModule",
+      "__aurotroneStandaloneIsEmbeddedModule",
       (source: string) => source === record.source,
     );
-    vi.stubGlobal("__oStandaloneBuildInfo", {
+    vi.stubGlobal("__aurotroneStandaloneBuildInfo", {
       mode: "aot",
       aurotrone: { version: "2026.10.25" },
       bun: { version: "1.3.0" },
@@ -191,7 +191,7 @@ describe("fingerprintPluginRuntimeArtifact", () => {
   );
 
   it("hashes canonical dist content when the registry points at dist-runtime", () => {
-    const packageRoot = temp.make("o-plugin-artifact-");
+    const packageRoot = temp.make("aurotrone-plugin-artifact-");
     const stagingRoot = path.join(packageRoot, "dist-runtime", "extensions", "fixture");
     const canonicalRoot = path.join(packageRoot, "dist", "extensions", "fixture");
     const stagingSource = path.join(stagingRoot, "index.js");
@@ -214,7 +214,7 @@ describe("fingerprintPluginRuntimeArtifact", () => {
   });
 
   it("hashes source entries and package-local output within the plugin root", () => {
-    const rootDir = temp.make("o-plugin-artifact-");
+    const rootDir = temp.make("aurotrone-plugin-artifact-");
     const source = path.join(rootDir, "index.ts");
     const staleDistSource = path.join(rootDir, "dist", "index.js");
     write(source, "export const revision = 'source-1';\n");

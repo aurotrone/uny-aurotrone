@@ -1,4 +1,4 @@
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 
 export type ImapCursor = { uidValidity: string; lastSeenUid: number; updatedAt: number };
 export type ImapClaim = { accountId: string; uid: number; recordedAt: number };
@@ -15,7 +15,7 @@ function isCursorUid(value: unknown): value is number {
   return value === 0 || isImapUid(value);
 }
 
-export function createImapState(runtime: OPluginApi["runtime"]) {
+export function createImapState(runtime: AurotronePluginApi["runtime"]) {
   return {
     cursors: runtime.state.openKeyedStore<ImapCursor>({
       namespace: "cursor",

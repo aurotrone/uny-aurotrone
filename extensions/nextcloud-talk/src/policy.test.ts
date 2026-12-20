@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import {
   resolveNextcloudTalkAllowlistMatch,
@@ -20,7 +20,7 @@ describe("nextcloud-talk group policy", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     const params = { cfg, groupId: "Team Room" };
 
     expect(resolveNextcloudTalkGroupRequireMention(params)).toBe(true);
@@ -39,7 +39,7 @@ describe("nextcloud-talk group policy", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     const params = { cfg, groupId: "team-room" };
 
     expect(resolveNextcloudTalkGroupRequireMention(params)).toBe(false);

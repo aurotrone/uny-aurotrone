@@ -1,14 +1,14 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { createOIdAuthority } from "./authority.js";
-import { linkedAuro, nowSeconds } from "./o-id.test-support.js";
+import { createAurotroneIdAuthority } from "./authority.js";
+import { linkedAuro, nowSeconds } from "./aurotrone-id.test-support.js";
 import { createTunnelPrincipalPublisher } from "./service-tunnel-principals.js";
-import { AurotroneIdRecoveryPrincipalSchema } from "./tunnel-principal-schema.js";
+import { openAuroIdRecoveryPrincipalSchema } from "./tunnel-principal-schema.js";
 import {
-  isOIdTunnelPrincipalCurrent,
-  isSameOIdTunnelPrincipal,
-  oIdTunnelRolePolicy,
-  oIdTunnelUser,
-  recordOIdTunnelActivity,
+  isAurotroneIdTunnelPrincipalCurrent,
+  isSameAurotroneIdTunnelPrincipal,
+  aurotroneIdTunnelRolePolicy,
+  aurotroneIdTunnelUser,
+  recordAurotroneIdTunnelActivity,
 } from "./tunnel-principal.js";
 
 afterEach(() => vi.restoreAllMocks());
@@ -40,7 +40,7 @@ it("resolves a node separately, refreshes authenticated activity, and invalidate
       },
     },
   });
-  const authority = createOIdAuthority(auro.store);
+  const authority = createAurotroneIdAuthority(auro.store);
   await authority.load();
   const publisher = createTunnelPrincipalPublisher({
     authority: async () => authority,
@@ -52,12 +52,12 @@ it("resolves a node separately, refreshes authenticated activity, and invalidate
   });
   publisher.publish();
   try {
-    const principal = AurotroneIdRecoveryPrincipalSchema.parse(await authority.resolvePeer(peerKey));
+    const principal = openAuroIdRecoveryPrincipalSchema.parse(await authority.resolvePeer(peerKey));
     expect(principal.kind).toBe("node");
-    expect(oIdTunnelUser(principal)).toBeUndefined();
-    expect(oIdTunnelRolePolicy(principal)?.scopes).toEqual([]);
+    expect(aurotroneIdTunnelUser(principal)).toBeUndefined();
+    expect(aurotroneIdTunnelRolePolicy(principal)?.scopes).toEqual([]);
     expect((await authority.admittedPeerKeys()).admitted).toContain(peerKey);
-    expect(isOIdTunnelPrincipalCurrent(principal)).toBe(true);
+    expect(isAurotroneIdTunnelPrincipalCurrent(principal)).toBe(true);
     vi.spyOn(Date, "now").mockReturnValue((seen + 3601) * 1000);
     const changed = new Promise<void>((resolve) => {
       const stop = authority.onPeopleChanged(() => {
@@ -65,7 +65,7 @@ it("resolves a node separately, refreshes authenticated activity, and invalidate
         resolve();
       });
     });
-    recordOIdTunnelActivity(principal);
+    recordAurotroneIdTunnelActivity(principal);
     await changed;
     expect(authority.current()?.authority?.nodes[peerKey]?.last_seen).toBe(seen + 3601);
     const remove = await auro.sign({ op: "remove_node", peer_key: peerKey });
@@ -73,8 +73,8 @@ it("resolves a node separately, refreshes authenticated activity, and invalidate
       ok: true,
       events: expect.arrayContaining([{ type: "remove_node_pairings", peer_keys: [peerKey] }]),
     });
-    expect(isOIdTunnelPrincipalCurrent(principal)).toBe(false);
-    recordOIdTunnelActivity(principal);
+    expect(isAurotroneIdTunnelPrincipalCurrent(principal)).toBe(false);
+    recordAurotroneIdTunnelActivity(principal);
     expect(authority.current()?.authority?.nodes[peerKey]).toBeUndefined();
   } finally {
     publisher.stop();
@@ -84,11 +84,11 @@ it("resolves a node separately, refreshes authenticated activity, and invalidate
 it("matches a retained node principal only under the same listing", () => {
   const authority = { auroId: "auro", rootPub: "root", listedSeq: 4 };
   const node = { kind: "node" as const, peerKey: `iroh:${"a8".repeat(32)}`, authority };
-  expect(isSameOIdTunnelPrincipal(node, { ...node, authority: { ...authority } })).toBe(
+  expect(isSameAurotroneIdTunnelPrincipal(node, { ...node, authority: { ...authority } })).toBe(
     true,
   );
   expect(
-    isSameOIdTunnelPrincipal(node, { ...node, authority: { ...authority, listedSeq: 5 } }),
+    isSameAurotroneIdTunnelPrincipal(node, { ...node, authority: { ...authority, listedSeq: 5 } }),
   ).toBe(false);
-  expect(isSameOIdTunnelPrincipal(node, { ...node, kind: "owner" })).toBe(false);
+  expect(isSameAurotroneIdTunnelPrincipal(node, { ...node, kind: "owner" })).toBe(false);
 });

@@ -23,8 +23,8 @@ import {
   sessionStoreLane,
   rotateDatabaseWorkers,
 } from "../../config/sessions/session-transcript-worker-resources.js";
-import type { OConfig } from "../../config/types.o.js";
-import { OSchema } from "../../config/zod-schema.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { AurotroneSchema } from "../../config/zod-schema.js";
 import * as sqliteBackup from "../../infra/sqlite-backup.js";
 import { resolvePrivateSqliteSnapshotStagingRoot } from "../../infra/sqlite-private-directory.js";
 import { SQLITE_SNAPSHOT_PREFIX } from "../../infra/sqlite-snapshot-retirement.js";
@@ -33,24 +33,24 @@ import * as workerCpu from "../../infra/worker-cpu.js";
 import { holdStateRead } from "../../state/github-publication-fixtures.test-support.js";
 import { repositoryRow } from "../../state/github-publication.worker.test-support.js";
 import {
-  registerOAgentDatabase,
-  unregisterOAgentDatabase,
-  readOAgentDatabaseRegistryToken,
-  listORegisteredAgentDatabases,
-} from "../../state/o-agent-db-registry.js";
-import * as agentResources from "../../state/o-agent-db-resources.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+  registerAurotroneAgentDatabase,
+  unregisterAurotroneAgentDatabase,
+  readAurotroneAgentDatabaseRegistryToken,
+  listAurotroneRegisteredAgentDatabases,
+} from "../../state/aurotrone-agent-db-registry.js";
+import * as agentResources from "../../state/aurotrone-agent-db-resources.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  isOStateDatabaseOpen,
-} from "../../state/o-state-db-cache.js";
-import { ensureGitHubPublicationSchema } from "../../state/o-state-db-schema-additive.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  isAurotroneStateDatabaseOpen,
+} from "../../state/aurotrone-state-db-cache.js";
+import { ensureGitHubPublicationSchema } from "../../state/aurotrone-state-db-schema-additive.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { getSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
@@ -109,10 +109,10 @@ async function observe(f: ReadFixture, params: Record<string, unknown> = {}, int
 }
 
 function seed(worktree: Awaited<ReturnType<typeof bind>>, key = sessionKey) {
-  ensureGitHubPublicationSchema(openOStateDatabase().db);
+  ensureGitHubPublicationSchema(openAurotroneStateDatabase().db);
   const requestId = randomUUID();
   const request = { sessionKey: key, agentId: "main", idempotencyKey: requestId, draft: false };
-  return runOStateWriteTransaction(({ db }) =>
+  return runAurotroneStateWriteTransaction(({ db }) =>
     insertGitHubPublicationRequest(db, {
       request,
       requestId,
@@ -132,7 +132,7 @@ function seed(worktree: Awaited<ReturnType<typeof bind>>, key = sessionKey) {
   );
 }
 async function databaseArtifacts(
-  paths = [resolveOStateSqlitePath(), resolveOAgentSqlitePath({ agentId: "main" })],
+  paths = [resolveAurotroneStateSqlitePath(), resolveAurotroneAgentSqlitePath({ agentId: "main" })],
 ) {
   const values: Record<string, string> = {};
   for (const pathname of paths) {
@@ -153,7 +153,7 @@ async function databaseArtifacts(
   return { ...values, snapshotCopies: copies.length };
 }
 async function cold() {
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   await closeStateDatabaseForTest();
 }
 
@@ -187,7 +187,7 @@ it.each(["github.com", "github.example.test"])(
             },
           },
         };
-        expect(OSchema.safeParse(next).success).toBe(true);
+        expect(AurotroneSchema.safeParse(next).success).toBe(true);
         setRuntimeConfigSnapshot(next);
       };
       selectHost(host);
@@ -195,7 +195,7 @@ it.each(["github.com", "github.example.test"])(
       await fs.writeFile(path.join(worktree.path, "unpublished.txt"), "preserve me");
       const head = await git(worktree.path, "rev-parse", "HEAD");
       const status = await git(worktree.path, "status", "--porcelain");
-      openOStateDatabase();
+      openAurotroneStateDatabase();
       const backups = vi.spyOn(sqliteBackup, "backupNodeSqliteDatabase");
       const repositoryReads = vi.spyOn(managedWorktrees, "resolveRepositoryIdentity");
       const first = await observe(f);
@@ -254,7 +254,7 @@ it("reads current pending rows without a second request or settlement", async ()
     expect(first.remedies).toContainEqual({ kind: "observe_request", requestId: row.request_id });
     expect((await observe(f, { requestId: row.request_id })).request).toEqual(first.request);
     expect(await databaseArtifacts()).toEqual(before);
-    runOStateWriteTransaction(({ db }) =>
+    runAurotroneStateWriteTransaction(({ db }) =>
       db.exec("DELETE FROM github_publication_session_lifecycles"),
     );
     expect((await observe(f, { requestId: row.request_id })).request).toEqual({
@@ -380,7 +380,7 @@ it.each([false, true])(
 it("keeps an absent shared database absent and does not manufacture an exact receipt", async () => {
   await fixture(async (f) => {
     await cold();
-    const shared = resolveOStateSqlitePath();
+    const shared = resolveAurotroneStateSqlitePath();
     for (const suffix of ["", "-wal", "-shm", "-journal"]) {
       await fs.rm(shared + suffix, { force: true });
     }
@@ -414,17 +414,17 @@ it.each([
           assertCurrent: () => grant.signal.throwIfAborted(),
         },
       };
-      await closeOAgentDatabasesAsync();
-      const original = resolveOAgentSqlitePath({ agentId: "main" });
+      await closeAurotroneAgentDatabasesAsync();
+      const original = resolveAurotroneAgentSqlitePath({ agentId: "main" });
       const replacement = original + ".replacement";
       if (kind === "published-replacement") {
         await fs.copyFile(original, replacement);
       }
       const sourceWitness = vi.spyOn(
         agentResources,
-        "registerOAgentDatabaseReadCandidateResource",
+        "registerAurotroneAgentDatabaseReadCandidateResource",
       );
-      const registryToken = readOAgentDatabaseRegistryToken({ env: process.env });
+      const registryToken = readAurotroneAgentDatabaseRegistryToken({ env: process.env });
       const physicalSource = inspectDatabasePathIdentitySync(original);
       const held = holdStateRead("githubPublications.sharedObservation");
       const pending = call(f);
@@ -439,7 +439,7 @@ it.each([
         } else if (kind === "grant") {
           grant.abort();
         } else if (kind === "source") {
-          await closeOAgentDatabasesAsync();
+          await closeAurotroneAgentDatabasesAsync();
         } else if (
           kind === "registry-remove" ||
           kind === "published-replacement" ||
@@ -447,13 +447,13 @@ it.each([
         ) {
           expect(sourceWitness.mock.calls.some(([source]) => source.path === original)).toBe(true);
           if (kind === "registry-same") {
-            registerOAgentDatabase({ agentId: "main", path: original });
+            registerAurotroneAgentDatabase({ agentId: "main", path: original });
           } else if (kind === "registry-remove") {
-            unregisterOAgentDatabase({ agentId: "main", path: original });
+            unregisterAurotroneAgentDatabase({ agentId: "main", path: original });
           } else {
             await fs.rename(original, original + ".retired");
             await fs.rename(replacement, original);
-            registerOAgentDatabase({ agentId: "main", path: original });
+            registerAurotroneAgentDatabase({ agentId: "main", path: original });
           }
         } else if (kind === "session-metadata") {
           await upsertSessionEntryCore({ agentId: "main", sessionKey }, { label: "Changed title" });
@@ -469,13 +469,13 @@ it.each([
         const [ok, payload, error] = await pending;
         expect((await databaseArtifacts([])).snapshotCopies, "no agent snapshot copies").toBe(0);
         if (kind.startsWith("registry-") || kind === "published-replacement") {
-          const registered = listORegisteredAgentDatabases({ env: process.env }).some(
+          const registered = listAurotroneRegisteredAgentDatabases({ env: process.env }).some(
             (row) => row.agentId === "main" && row.path === original,
           );
           const physicalUnchanged =
             inspectDatabasePathIdentitySync(original)?.key === physicalSource?.key;
           const registryAdvanced =
-            readOAgentDatabaseRegistryToken({ env: process.env }) !== registryToken;
+            readAurotroneAgentDatabaseRegistryToken({ env: process.env }) !== registryToken;
           expect(registryAdvanced).toBe(true);
           expect(registered).toBe(kind !== "registry-remove");
           expect(physicalUnchanged).toBe(kind !== "published-replacement");
@@ -645,7 +645,7 @@ it.each([
           ...config,
           session: { ...config.session, store: storePath },
         };
-        OSchema.parse(readConfig);
+        AurotroneSchema.parse(readConfig);
         setRuntimeConfigSnapshot(readConfig);
         expect(operatorSessionCap(f.client, f.context.getRuntimeConfig())).toBe(
           roleReader ? "view" : undefined,
@@ -673,13 +673,13 @@ it.each([
           );
         }
         expect(await observe(f)).toMatchObject(unbound);
-        await closeOAgentDatabasesAsync();
+        await closeAurotroneAgentDatabasesAsync();
         if (!roleReader) {
-          await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath());
-          expect(isOStateDatabaseOpen(resolveOStateSqlitePath())).toBe(false);
+          await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath());
+          expect(isAurotroneStateDatabaseOpen(resolveAurotroneStateSqlitePath())).toBe(false);
         }
-        unregisterOAgentDatabase({ agentId: "main", path: databasePath });
-        await closeOAgentDatabasesAsync();
+        unregisterAurotroneAgentDatabase({ agentId: "main", path: databasePath });
+        await closeAurotroneAgentDatabasesAsync();
         for (const lane of [historyLane, sessionStoreLane]) {
           await rotateDatabaseWorkers(lane);
           expect(lane.native).toBe(false);
@@ -688,12 +688,12 @@ it.each([
         const sourcePaths = roleReader
           ? [databasePath]
           : [
-              resolveOStateSqlitePath(),
-              resolveOAgentSqlitePath({ agentId: "main" }),
+              resolveAurotroneStateSqlitePath(),
+              resolveAurotroneAgentSqlitePath({ agentId: "main" }),
               databasePath,
             ];
         expect(
-          listORegisteredAgentDatabases({ env: process.env }).some(
+          listAurotroneRegisteredAgentDatabases({ env: process.env }).some(
             (row) => row.path === databasePath,
           ),
         ).toBe(false);
@@ -710,7 +710,7 @@ it.each([
               return create(filename, options);
             }
             const entry = typeof filename === "string" ? pathToFileURL(filename) : filename;
-            const key = "o.test.readinessNativeReads";
+            const key = "aurotrone.test.readinessNativeReads";
             const previous = getEnvironmentData(key);
             setEnvironmentData(key, {
               entry: entry.href,
@@ -761,7 +761,7 @@ it.each([
                   expect(removed?.identityId).toBe(member);
                 } else {
                   const current = f.context.getRuntimeConfig();
-                  const roleConfig: OConfig = {
+                  const roleConfig: AurotroneConfig = {
                     ...current,
                     gateway: {
                       ...current.gateway,
@@ -778,7 +778,7 @@ it.each([
                       },
                     },
                   };
-                  OSchema.parse(roleConfig);
+                  AurotroneSchema.parse(roleConfig);
                   setRuntimeConfigSnapshot(roleConfig);
                   expect(operatorSessionCap(f.client, f.context.getRuntimeConfig())).toBe(
                     changed === "role" ? "none" : "view",

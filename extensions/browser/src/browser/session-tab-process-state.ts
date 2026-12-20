@@ -1,4 +1,4 @@
-import { resolveGlobalMap, resolveGlobalSingleton } from "o/plugin-sdk/global-singleton";
+import { resolveGlobalMap, resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
 import type { BrowserTabOwnership } from "./client.types.js";
 import { clearVolatileTabAliases } from "./session-tab-ephemeral-aliases.js";
 import { browserSessionTabRouteKey, type BrowserSessionTabRoute } from "./session-tab-route.js";
@@ -36,11 +36,11 @@ export function sameVolatileSessionTab(
   );
 }
 
-const volatileStateSymbol = Symbol.for("o.browser.session-tabs.volatile");
-const volatileCleanupStateSymbol = Symbol.for("o.browser.session-tabs.volatile-cleanup");
-const activeDurableStateSymbol = Symbol.for("o.browser.session-tabs.active-durable-keys");
+const volatileStateSymbol = Symbol.for("aurotrone.browser.session-tabs.volatile");
+const volatileCleanupStateSymbol = Symbol.for("aurotrone.browser.session-tabs.volatile-cleanup");
+const activeDurableStateSymbol = Symbol.for("aurotrone.browser.session-tabs.active-durable-keys");
 const coldNativeActivityStateSymbol = Symbol.for(
-  "o.browser.session-tabs.cold-native-activity",
+  "aurotrone.browser.session-tabs.cold-native-activity",
 );
 
 export function activeDurableStorageKeys(): Set<string> {

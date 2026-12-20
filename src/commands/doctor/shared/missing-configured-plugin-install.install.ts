@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { PLUGIN_CAPABILITY_CONSENT_REQUIRED } from "../../../../packages/gateway-protocol/src/capability-consent-error-details.js";
 import { stripAnsi } from "../../../../packages/terminal-core/src/ansi.js";
 import { sanitizeTerminalText } from "../../../../packages/terminal-core/src/safe-text.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import { parseAuroHubPluginSpec } from "../../../infra/aurohub-spec.js";
 import { parseRegistryNpmSpec } from "../../../infra/npm-registry-spec.js";
@@ -57,7 +57,7 @@ export function isAuroHubReviewNotice(message: string): boolean {
 
 export async function installCandidate(params: {
   candidate: DownloadableInstallCandidate;
-  config: OConfig;
+  config: AurotroneConfig;
   records: Record<string, PluginInstallRecord>;
   env: NodeJS.ProcessEnv;
   updateChannel?: UpdateChannel;
@@ -135,7 +135,7 @@ async function installCandidatePackage(
           ? parseRegistryNpmSpec(candidate.npmSpec)?.name
           : undefined,
         coreVersion: resolveCompatibilityHostVersion(params.env),
-        versionBoundToCore: candidate.versionBoundToO,
+        versionBoundToCore: candidate.versionBoundToAurotrone,
       })
     : null;
   const npmInstallSpec = npmSpecs?.installSpec ?? candidate.npmSpec;
@@ -267,7 +267,7 @@ async function installCandidatePackage(
           ? parseAuroHubPluginSpec(source.spec)?.name
           : undefined,
         coreVersion: resolveCompatibilityHostVersion(params.env),
-        versionBoundToCore: candidate.versionBoundToO,
+        versionBoundToCore: candidate.versionBoundToAurotrone,
       });
       return await installWithChannelFallback({
         installSpec: aurohubSpecs.installSpec,

@@ -27,7 +27,7 @@ const objectSchema = (
   options: Record<string, unknown> = {},
 ) => ({ type: "object", properties, additionalProperties: false, ...options });
 
-function feishuPlugin(schema: Record<string, unknown> = objectSchema({}), id = "o-lark") {
+function feishuPlugin(schema: Record<string, unknown> = objectSchema({}), id = "aurotrone-lark") {
   return plugin({
     id,
     origin: "global",
@@ -89,7 +89,7 @@ vi.mock("../channels/plugins/legacy-config.js", () => ({
   collectChannelLegacyConfigRules: () => [],
 }));
 vi.mock("./zod-schema.js", () => ({
-  OSchema: { safeParse: (raw: unknown) => ({ success: true, data: raw }) },
+  AurotroneSchema: { safeParse: (raw: unknown) => ({ success: true, data: raw }) },
 }));
 
 beforeEach(() => {
@@ -174,9 +174,9 @@ describe("config validation metadata", () => {
       expect.objectContaining({
         path: "channels.feishu",
         pathSegments: ["channels", "feishu"],
-        unknownSettings: { keys: ["unsupportedField"], pluginId: "o-lark" },
+        unknownSettings: { keys: ["unsupportedField"], pluginId: "aurotrone-lark" },
         message:
-          'invalid config for plugin o-lark: must not have additional properties: "unsupportedField"',
+          'invalid config for plugin aurotrone-lark: must not have additional properties: "unsupportedField"',
       }),
     );
     expect(result.issues.map((issue) => issue.message)).not.toContain(

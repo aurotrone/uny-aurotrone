@@ -6,9 +6,9 @@ import {
 } from "../../infra/sqlite-worker-identity.js";
 import { preparePersonalGitHubSessionReceiptDeletion } from "../../state/github-personal-publication-lifecycle.js";
 import type { GitHubSessionReceiptGeneration } from "../../state/github-publication-read.types.js";
-import type { OAgentDatabaseOptions } from "../../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { supportsOAgentDatabaseExecution } from "../../state/o-agent-execution.js";
+import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { supportsAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
 import type { memorySessionActorOwners } from "./session-actor-memory-owner.js";
 
 export type MemorySessionDeletionSource = Pick<
@@ -19,25 +19,25 @@ export type MemorySessionDeletionSource = Pick<
 type ReceiptDeletionSource =
   | { memory: MemorySessionDeletionSource }
   | {
-      databaseOptions: OAgentDatabaseOptions & { agentId: string };
+      databaseOptions: AurotroneAgentDatabaseOptions & { agentId: string };
       database: DatabasePathIdentity;
     };
 
 export type SessionReceiptDeletionGeneration = GitHubSessionReceiptGeneration & { agentId: string };
 
 export function pinSqliteSessionReceiptDeletionDatabase(
-  databaseOptions: OAgentDatabaseOptions & { agentId: string },
+  databaseOptions: AurotroneAgentDatabaseOptions & { agentId: string },
   memory?: MemorySessionDeletionSource,
 ): ReceiptDeletionSource | undefined {
   if (memory) {
     return { memory };
   }
-  if (!supportsOAgentDatabaseExecution(databaseOptions)) {
+  if (!supportsAurotroneAgentDatabaseExecution(databaseOptions)) {
     return undefined;
   }
   return {
     databaseOptions,
-    database: readDatabasePathIdentitySync(resolveOAgentSqlitePath(databaseOptions)),
+    database: readDatabasePathIdentitySync(resolveAurotroneAgentSqlitePath(databaseOptions)),
   };
 }
 

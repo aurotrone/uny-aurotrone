@@ -11,7 +11,7 @@ import {
   runSqliteReadSnapshotSync as runReadSnapshot,
   runSqliteSingleStatementSync as runSingleStatement,
 } from "../infra/sqlite-transaction.js";
-import { ensureOAgentStandingIntentsSchema as ensureStandingIntentsSchema } from "../state/o-agent-standing-intents-schema.js";
+import { ensureAurotroneAgentStandingIntentsSchema as ensureStandingIntentsSchema } from "../state/aurotrone-agent-standing-intents-schema.js";
 
 export type {
   SqliteWorkerTransactionOptions,
@@ -37,7 +37,7 @@ export const runSqliteSingleStatementSync: <Result>(
   statement: SynchronousSqliteCallback<Result>,
 ) => Result = runSingleStatement;
 
-export const ensureOAgentStandingIntentsSchema =
+export const ensureAurotroneAgentStandingIntentsSchema =
   // SAFETY: Narrow only that private producer; its released generic signature stays intact.
   ensureStandingIntentsSchema as WorkerSchemaEnsure;
 
@@ -81,7 +81,7 @@ export type {
 export { requestSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
 export { bindSqliteWorkerDatabase } from "../infra/sqlite-worker-binding.js";
 export { withSqlitePostCommitPublications } from "../infra/sqlite-post-commit.js";
-export { tableExists, tableHasColumn } from "../state/o-state-db-schema-helpers.js";
-export { stageOAgentDatabaseSchemaExtension } from "../state/o-agent-db-schema-extension.worker.js";
+export { tableExists, tableHasColumn } from "../state/aurotrone-state-db-schema-helpers.js";
+export { stageAurotroneAgentDatabaseSchemaExtension } from "../state/aurotrone-agent-db-schema-extension.worker.js";
 
 export { observeConnection as observeSqliteConnection } from "../infra/database-engine/observation.js";

@@ -47,7 +47,7 @@ function mockImage(decode: () => Promise<void> = async () => {}) {
 function shipBranding(version = 1) {
   return resolveThemeBranding({
     brandIcon: "ship",
-    artwork: { icons: { ship: { url: `/__o__/theme-art/ship?v=${version}` } } },
+    artwork: { icons: { ship: { url: `/__aurotrone__/theme-art/ship?v=${version}` } } },
   });
 }
 function setup(preference?: TabIconPreference) {
@@ -134,10 +134,10 @@ it("uses theme artwork as fallback, respects personal artwork, and follows theme
   const fixture = setup();
   fixture.theme.branding = shipBranding();
   await settle(fixture, null);
-  await settle(fixture, "blob:/__o__/theme-art/ship?v=1");
+  await settle(fixture, "blob:/__aurotrone__/theme-art/ship?v=1");
 
   fixture.theme.branding.artwork = shipBranding(2).artwork;
-  await settle(fixture, "blob:/__o__/theme-art/ship?v=2");
+  await settle(fixture, "blob:/__aurotrone__/theme-art/ship?v=2");
 
   vi.mocked(resolveAvatarImageUrl).mockReturnValue("blob:personal-avatar");
   fixture.theme.settings.tabIcon = "agent";
@@ -148,18 +148,18 @@ it("uses theme artwork as fallback, respects personal artwork, and follows theme
   expect(vi.mocked(applyControlUiFaviconImage).mock.lastCall?.[0]).toBe(loaded);
   expect(resolveAvatarImageUrl).toHaveBeenCalledOnce();
   fixture.selection.state.selectedId = "other";
-  await settle(fixture, "blob:/__o__/theme-art/ship?v=2");
+  await settle(fixture, "blob:/__aurotrone__/theme-art/ship?v=2");
 
   const lobster = document.createElement("img");
   vi.mocked(loadUnlockedLobsterFavicon).mockResolvedValue(lobster);
   fixture.theme.settings.tabIcon = "lobster:crimson";
   await settle(fixture, lobster);
   fixture.theme.branding.lobsterdex = false;
-  await settle(fixture, "blob:/__o__/theme-art/ship?v=2");
+  await settle(fixture, "blob:/__aurotrone__/theme-art/ship?v=2");
   expect(fixture.theme.settings.tabIcon).toBe("lobster:crimson");
   vi.mocked(loadUnlockedLobsterFavicon).mockResolvedValue(null);
   fixture.theme.branding.lobsterdex = true;
-  await settle(fixture, "blob:/__o__/theme-art/ship?v=2");
+  await settle(fixture, "blob:/__aurotrone__/theme-art/ship?v=2");
 });
 
 it.each(["theme", "gateway", "disconnect"] as const)(

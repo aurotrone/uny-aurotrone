@@ -1,5 +1,5 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import memoryPlugin from "./index.js";
 import { MemoryDB } from "./lancedb-store.js";

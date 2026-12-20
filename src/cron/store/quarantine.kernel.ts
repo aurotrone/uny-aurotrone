@@ -6,10 +6,10 @@ import {
   prepareSqliteAuditRecord,
   type PreparedSqliteAuditRecord,
 } from "../../infra/sqlite-audit-record.kernel.js";
-import type { DB as OStateKyselyDatabase } from "../../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
 import type { CronQuarantinedJob, QuarantinedCronConfigJob } from "../types-shared.js";
 
-type CronQuarantineDatabase = Pick<OStateKyselyDatabase, "diagnostic_events">;
+type CronQuarantineDatabase = Pick<AurotroneStateKyselyDatabase, "diagnostic_events">;
 
 export type CronQuarantineRegistration = {
   storeKey: string;

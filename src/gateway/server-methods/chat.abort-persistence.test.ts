@@ -217,7 +217,7 @@ function persistPartial(snapshot: Awaited<ReturnType<typeof partialSnapshot>>, w
   return persistAbortedPartials({ context: { logGateway: { warn } }, snapshots: [snapshot] });
 }
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-chat-abort-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-chat-abort-");
 
 function setMockSessionEntry(params: {
   sessionId: string;
@@ -286,7 +286,7 @@ function seedCommittedReply(params: { sessionId: string; storePath: string; runI
     content: [{ type: "text", text: "Completed reply" }],
     timestamp: Date.now(),
     stopReason: "stop",
-    ...(params.runId ? { __o: { runId: params.runId } } : {}),
+    ...(params.runId ? { __aurotrone: { runId: params.runId } } : {}),
   });
 }
 
@@ -453,7 +453,7 @@ describe("chat abort transcript persistence", () => {
       const rows = collectAssistantRowsWithText(await readTranscript(), "Completed reply");
       expect(rows).toHaveLength(count);
       if (sameRun) {
-        expect(rows[0]?.oAbort).toBeUndefined();
+        expect(rows[0]?.aurotroneAbort).toBeUndefined();
       } else {
         expectPartial(rows[1], runId);
       }

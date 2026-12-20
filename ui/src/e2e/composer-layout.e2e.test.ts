@@ -187,18 +187,18 @@ suite.define(() => {
                 worktree: {
                   id: "composer-width",
                   branch: "feature/composer-width",
-                  repoRoot: "/workspace/o",
+                  repoRoot: "/workspace/aurotrone",
                 },
               },
             ],
             historyMessages: [{ role: "assistant", content: "Panels keep their space." }],
-            workspace: "/workspace/o",
+            workspace: "/workspace/aurotrone",
             workspaceGit: true,
             methodResponses: {
               "sessions.files.list": {
                 browser: { path: "", entries: [] },
                 files: [],
-                root: "/workspace/o",
+                root: "/workspace/aurotrone",
                 sessionKey,
               },
             },

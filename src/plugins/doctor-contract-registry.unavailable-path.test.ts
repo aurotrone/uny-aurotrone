@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readPluginDoctorContracts } from "./doctor-contract-registry.js";
 import { clearPluginDoctorContractRegistryCache } from "./doctor-contract-registry.test-fixtures.js";
 
@@ -13,11 +13,11 @@ afterEach(clearPluginDoctorContractRegistryCache);
 it.each([false, true])(
   "preserves uninspected config before a known plugin migration when another path is unavailable=%s",
   async (unavailable) => {
-    const stateDir = tempDirs.make("o-doctor-unavailable-path-");
+    const stateDir = tempDirs.make("aurotrone-doctor-unavailable-path-");
     const pluginRoot = path.join(stateDir, "known-plugin");
     fs.mkdirSync(pluginRoot);
     fs.writeFileSync(
-      path.join(pluginRoot, "o.plugin.json"),
+      path.join(pluginRoot, "aurotrone.plugin.json"),
       JSON.stringify({
         id: "known-plugin",
         configSchema: {},
@@ -35,7 +35,7 @@ it.each([false, true])(
   },
 };\n`,
     );
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: {
         load: {
           paths: [...(unavailable ? [path.join(stateDir, "missing-override")] : []), pluginRoot],

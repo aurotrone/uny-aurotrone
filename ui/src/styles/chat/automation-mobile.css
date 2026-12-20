@@ -125,6 +125,6 @@
   justify-content: normal;
 }
 
-.session-automation-mobile:has(> o-panel-empty-state) {
+.session-automation-mobile:has(> aurotrone-panel-empty-state) {
   padding: 0;
 }

@@ -1,4 +1,4 @@
-import { AssistantMessageEventStream, type Message } from "o/plugin-sdk/llm";
+import { AssistantMessageEventStream, type Message } from "aurotrone/plugin-sdk/llm";
 import { processCompletionsStream } from "../../packages/ai/src/transports/openai-completions-stream.js";
 import { onAgentEventForRun } from "../infra/agent-events.js";
 import { runAgentLoop } from "../plugin-sdk/agent-core.js";

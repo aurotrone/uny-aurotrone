@@ -30,7 +30,7 @@ vi.mock("./connection-controller-runtime-context.js", () => ({
   getWhatsAppConnectionController: (accountId: string) => controllerContexts.get(accountId) ?? null,
 }));
 
-vi.mock(import("o/plugin-sdk/media-runtime"), async (importOriginal) => ({
+vi.mock(import("aurotrone/plugin-sdk/media-runtime"), async (importOriginal) => ({
   ...(await importOriginal()),
   getImageMetadata: imageOps.getImageMetadata,
   resizeToJpeg: imageOps.resizeToJpeg,

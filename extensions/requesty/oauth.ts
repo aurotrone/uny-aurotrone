@@ -1,37 +1,37 @@
 import { hostname } from "node:os";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { ProviderAuthContext, ProviderAuthMethod } from "o/plugin-sdk/plugin-entry";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { ProviderAuthContext, ProviderAuthMethod } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   buildApiKeyCredential,
   generatePkceVerifierChallenge,
   ProviderAuthFailure,
   providerAuthFailureFromOAuthError,
   type ProviderAuthResult,
-} from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/provider-auth";
 import {
   startProviderOAuthLoopbackCallbackServer,
   waitForOAuthRedirect,
-} from "o/plugin-sdk/provider-auth-runtime";
+} from "aurotrone/plugin-sdk/provider-auth-runtime";
 import {
   assertOkOrThrowProviderError,
   ProviderHttpError,
   readProviderJsonResponse,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import {
   buildOAuthRequestSignal,
   generateOAuthState,
   parseOAuthAuthorizationInput,
-} from "o/plugin-sdk/provider-oauth-runtime";
-import { isTransientNetworkError } from "o/plugin-sdk/retry-runtime";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-oauth-runtime";
+import { isTransientNetworkError } from "aurotrone/plugin-sdk/retry-runtime";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { applyRequestyConfig, REQUESTY_DEFAULT_MODEL_REF } from "./onboard.js";
 import { REQUESTY_PROVIDER_ID } from "./provider-models.js";
 
 const REQUESTY_OAUTH_METHOD_ID = "oauth";
 const REQUESTY_OAUTH_CHOICE_ID = "requesty-oauth";
-const REQUESTY_OAUTH_CLIENT_ID = "requesty-o";
+const REQUESTY_OAUTH_CLIENT_ID = "requesty-aurotrone";
 const REQUESTY_OAUTH_SCOPE = "manage:group:r manage:apikey:w";
 const REQUESTY_API_BASE_URL = "https://api-v2.requesty.ai";
 const REQUESTY_OAUTH_AUTHORIZE_URL = `${REQUESTY_API_BASE_URL}/v1/oauth/authorize`;

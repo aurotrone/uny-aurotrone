@@ -1,19 +1,19 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createRuntimeEnv,
   createTestWizardPrompter,
   registerSingleProviderPlugin,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { resolveAgentModelPrimaryValue as primary } from "o/plugin-sdk/provider-onboard";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolveAgentModelPrimaryValue as primary } from "aurotrone/plugin-sdk/provider-onboard";
 import { assert, expect, it } from "vitest";
 import { createNoBrowserAuth } from "../test-support/no-browser-auth.test-support.js";
 import plugin from "./index.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 const COHERE_BASE_URL = "https://api.cohere.ai/compatibility/v1";
 const COHERE_DEFAULT_MODEL_REF = `cohere/${manifest.modelCatalog.providers.cohere.defaultModel}`;
 
-async function configureCohere(config: OConfig) {
+async function configureCohere(config: AurotroneConfig) {
   const provider = await registerSingleProviderPlugin(plugin);
   const auth = provider.auth.find((method) => method.id === "api-key");
   assert(auth, "Cohere API-key auth was not registered");

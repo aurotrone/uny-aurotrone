@@ -13,7 +13,7 @@ metadata:
             {
               "id": "brew",
               "kind": "brew",
-              "formula": "aarav/tap/camsnap",
+              "formula": "aurotrone/tap/camsnap",
               "bins": ["camsnap"],
               "label": "Install camsnap (brew)",
             },

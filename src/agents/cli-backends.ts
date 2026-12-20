@@ -1,5 +1,5 @@
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveRuntimeCliBackends } from "../plugins/cli-backends.runtime.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import {
@@ -62,7 +62,7 @@ type CliRuntimeModelBackendBinding = {
 };
 
 export function resolveCliRuntimeProfileAlias(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   metadataSnapshot?: ProviderAuthAliasLookupParams["metadataSnapshot"];
   provider: string;
   profileProvider: string | undefined;
@@ -125,7 +125,7 @@ function addCliRuntimeModelBinding(
 
 export function listCliRuntimeModelBackendBindings(
   params: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     env?: NodeJS.ProcessEnv;
     includeSetupRegistry?: boolean;
   } = {},
@@ -151,7 +151,7 @@ export function listCliRuntimeModelBackendBindings(
 
 export function listCliRuntimeProviderIds(
   params: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     env?: NodeJS.ProcessEnv;
     includeSetupRegistry?: boolean;
   } = {},
@@ -190,7 +190,7 @@ function resolveCliRuntimeBinding(
 
 export function resolveCliRuntimeCanonicalProvider(params: {
   runtime: string | undefined;
-  config?: OConfig;
+  config?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   includeSetupRegistry?: boolean;
   metadataSnapshot?: PluginMetadataSnapshot | null;
@@ -211,7 +211,7 @@ export function resolveCliRuntimeCanonicalProvider(params: {
 export function resolveCliRuntimeModelBackendBinding(params: {
   provider: string | undefined;
   runtime: string | undefined;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): CliRuntimeModelBackendBinding | undefined {
   const provider = normalizeProviderId(params.provider ?? "");
   const runtime = normalizeProviderId(params.runtime ?? "");
@@ -228,7 +228,7 @@ export function resolveCliRuntimeModelBackendBinding(params: {
 export function isCliRuntimeModelBackendForProvider(params: {
   provider: string | undefined;
   runtime: string | undefined;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): boolean {
   return resolveCliRuntimeModelBackendBinding(params) !== undefined;
 }
@@ -251,14 +251,14 @@ export function resolveCliBackendLiveTest(provider: string): ResolvedCliBackendL
   };
 }
 
-export function cliBackendSupportsSessionFork(provider: string, cfg?: OConfig): boolean {
+export function cliBackendSupportsSessionFork(provider: string, cfg?: AurotroneConfig): boolean {
   const config = resolveCliBackendConfig(provider, cfg)?.config;
   return Boolean(config?.forkArg && config.resumeAtArg);
 }
 
 export function resolveCliBackendConfig(
   provider: string,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   options: { agentId?: string } = {},
 ): ResolvedCliBackend | null {
   const normalized = normalizeProviderId(provider);

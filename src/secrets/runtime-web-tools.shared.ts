@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { ensureRecord as ensureConfigObject } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { coerceSecretRef, type SecretRef } from "../config/types.secrets.js";
 import type {
   PluginWebFetchProviderEntry,
@@ -26,7 +26,7 @@ type RuntimeWebProvider = PluginWebSearchProviderEntry | PluginWebFetchProviderE
 
 export function readConfiguredProviderCredential(params: {
   provider: RuntimeWebProvider;
-  config: OConfig;
+  config: AurotroneConfig;
   toolConfig: Record<string, unknown> | undefined;
 }): unknown {
   return (
@@ -43,8 +43,8 @@ type RuntimeWebProviderSelectionParams = {
   configuredProvider?: string;
   metadata: RuntimeWebSearchMetadata;
   diagnostics: RuntimeWebDiagnostic[];
-  sourceConfig: OConfig;
-  resolvedConfig: OConfig;
+  sourceConfig: AurotroneConfig;
+  resolvedConfig: AurotroneConfig;
   context: ResolverContext;
   defaults: SecretDefaults | undefined;
   allowUnavailableProviders?: boolean;
@@ -99,7 +99,7 @@ function getProviderEnvVars(provider: object): string[] {
 }
 
 function setResolvedCredentialPath(params: {
-  resolvedConfig: OConfig;
+  resolvedConfig: AurotroneConfig;
   path: string;
   value: string;
 }): void {

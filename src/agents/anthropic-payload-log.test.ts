@@ -1,5 +1,5 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
 import { createAnthropicPayloadLogger } from "./anthropic-payload-log.js";

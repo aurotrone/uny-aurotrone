@@ -25,13 +25,13 @@ import { SessionOwnerAvatar } from "./solid/session-owner-chip.tsx";
 import { ViewerAvatar, type ViewerFacepileProps } from "./solid/viewer-facepile.tsx";
 
 function mountAvatar(user: PresenceViewer, variant?: "session" | "profile") {
-  const avatar = document.createElement("o-viewer-avatar");
+  const avatar = document.createElement("aurotrone-viewer-avatar");
   Object.assign(avatar, { user, variant });
   mountSolid(() => avatar);
   return avatar;
 }
 function mountFacepile(props: ViewerFacepileProps) {
-  const facepile = document.createElement("o-viewer-facepile");
+  const facepile = document.createElement("aurotrone-viewer-facepile");
   Object.assign(facepile, props);
   mountSolid(() => facepile);
   return facepile;
@@ -144,7 +144,7 @@ it("keeps qualified and unqualified prepared presence faces distinct", async () 
     expect(attrs(facepile, "a", "href")).toEqual(["/activity/ada-lovelace-c3e324520467"]);
     expect(attr(facepile, ".viewer-facepile", "data-viewer-count")).toBe("2");
     expect(attr(facepile, ".viewer-avatar", "aria-label")).toBe("Ada Lovelace");
-    expect(facepile.querySelectorAll("o-viewer-avatar")).toHaveLength(2);
+    expect(facepile.querySelectorAll("aurotrone-viewer-avatar")).toHaveLength(2);
   });
 });
 
@@ -238,7 +238,7 @@ it("shares cached self avatars and resolves teammate metadata only when missing"
       identity,
     })),
   ]);
-  const avatars = [...view.container.querySelectorAll("o-viewer-avatar")];
+  const avatars = [...view.container.querySelectorAll("aurotrone-viewer-avatar")];
   await waitForSolid(() =>
     expect(images(avatars).slice(0, 2)).toEqual(["blob:self-7", "blob:self-7"]),
   );
@@ -265,7 +265,7 @@ it("shares cached self avatars and resolves teammate metadata only when missing"
     avatarUrl: avatarUrl("peer", 8),
   };
   const peerView = peerContext.mount([{ user: peer }]);
-  const peers = [...peerView.container.querySelectorAll("o-viewer-avatar")];
+  const peers = [...peerView.container.querySelectorAll("aurotrone-viewer-avatar")];
   await settle(peers);
   peerContext.publish({
     ...peerContext.gateway.snapshot,
@@ -336,7 +336,7 @@ it("renders ordered static participant actors without presence filtering", async
     ]);
     expect(facepile.querySelector(".identity-avatar__agent-face")).not.toBeNull();
   });
-  expect(facepile.querySelectorAll("o-viewer-avatar")).toHaveLength(1);
+  expect(facepile.querySelectorAll("aurotrone-viewer-avatar")).toHaveLength(1);
   expect(facepile.querySelector("[data-viewer-id]")).toBeNull();
   expect(facepile.querySelector(".viewer-avatar--overflow")?.textContent?.trim()).toBe("+1");
   facepile.staticParticipants = [];
@@ -410,8 +410,8 @@ it.each([false, true])(
     expect(attrs(facepile, "a", "href")).toEqual(
       linked ? ["/activity/profile-ada", "/activity/profile-mira"] : [],
     );
-    expect(facepile.querySelectorAll("o-viewer-avatar")).toHaveLength(2);
-    const tooltips = [...facepile.querySelectorAll("o-tooltip")];
+    expect(facepile.querySelectorAll("aurotrone-viewer-avatar")).toHaveLength(2);
+    const tooltips = [...facepile.querySelectorAll("aurotrone-tooltip")];
     await settle(tooltips);
     for (const [index, tooltip] of tooltips.entries()) {
       const anchor = tooltip.querySelector(linked ? "a" : ".viewer-facepile__tooltip-anchor");
@@ -422,13 +422,13 @@ it.each([false, true])(
         tooltip.querySelector(".viewer-facepile__tooltip-anchor")?.hasAttribute("aria-describedby"),
       ).toBe(!linked);
     }
-    const avatar = facepile.querySelector("o-viewer-avatar")!;
+    const avatar = facepile.querySelector("aurotrone-viewer-avatar")!;
     const initials = avatar.querySelector(".viewer-avatar__initials")!;
     const link = facepile.querySelector<HTMLAnchorElement>("a");
     link?.focus();
     facepile.staticParticipants = [participant("profile-ada", "Ada Byron"), users[1]!];
     await facepile.updateComplete;
-    expect(facepile.querySelector("o-viewer-avatar")).toBe(avatar);
+    expect(facepile.querySelector("aurotrone-viewer-avatar")).toBe(avatar);
     expect(avatar.querySelector(".viewer-avatar__initials")).toBe(initials);
     expect(attr(avatar, ".viewer-avatar", "aria-label")).toBe("Ada Byron");
     if (link) {

@@ -1,5 +1,5 @@
 import "../../test/dom.setup.ts";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createWorkboardCard } from "../../lib/workboard/test/index-helpers.ts";
 import { afterWorkboardUpdate as settle } from "../../test/settle.ts";

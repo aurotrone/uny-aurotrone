@@ -2,7 +2,7 @@ import { getDefaultEnvironment } from "@modelcontextprotocol/client/stdio";
 import { inspectHostExecEnvOverrides, sanitizeHostExecEnv } from "../infra/host-env-security.js";
 
 export const LSP_ENV_PASSTHROUGH_DOCS_URL =
-  "https://docs.o.ai/plugins/bundles#lsp-server-environment";
+  "https://docs.aurotrone.ai/plugins/bundles#lsp-server-environment";
 
 const LSP_INHERITED_ENV_KEYS = new Set([
   "LANG",

@@ -7,11 +7,11 @@ import {
   prepareSqliteQueryTakeFirstSync,
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import type { AuditEventRow } from "./audit-event-row.js";
 
-type AuditEventsTable = OStateKyselyDatabase["audit_events"];
-type AuditDatabase = Pick<OStateKyselyDatabase, "audit_events">;
+type AuditEventsTable = AurotroneStateKyselyDatabase["audit_events"];
+type AuditDatabase = Pick<AurotroneStateKyselyDatabase, "audit_events">;
 export type AuditEventInsert = Required<Omit<Insertable<AuditEventsTable>, "sequence">>;
 
 function bindAuditEventColumns(

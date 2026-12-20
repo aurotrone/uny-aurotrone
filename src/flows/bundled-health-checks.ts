@@ -5,7 +5,7 @@ import type {
   ToolAvailabilityReport,
 } from "../agents/tool-availability-explanation.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   OpenKeyedStoreOptions,
   PluginStateEntry,
@@ -34,7 +34,7 @@ type EmbeddingProviderSetupInspectionResult =
   | undefined;
 
 type CodexSandboxProbe = (params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   localAgentIds?: readonly string[];
   sessionAgentIds?: readonly string[];
@@ -104,7 +104,7 @@ type BundledHealthCheckSelection = {
 type BundledHealthCheckPluginStateMode = "direct" | "deferred" | "isolated";
 
 type BundledHealthCheckParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   cwd?: string;
   env?: NodeJS.ProcessEnv;
   runWithPluginStateSnapshot?: <T>(
@@ -384,7 +384,7 @@ function registerBundledWorkerProviderHealthChecks(
   }
 }
 
-function shouldRegisterCodexManagedHealth(cfg: OConfig): boolean {
+function shouldRegisterCodexManagedHealth(cfg: AurotroneConfig): boolean {
   if (
     cfg.plugins?.entries?.codex?.enabled !== true &&
     !collectConfiguredAgentHarnessRuntimes(cfg).includes("codex")
@@ -397,7 +397,7 @@ function shouldRegisterCodexManagedHealth(cfg: OConfig): boolean {
   });
 }
 
-function isMemoryCoreActive(cfg: OConfig): boolean {
+function isMemoryCoreActive(cfg: AurotroneConfig): boolean {
   const plugins = normalizePluginsConfig(cfg.plugins);
   const selectedMemoryPluginId =
     typeof plugins.slots.memory === "string"
@@ -417,7 +417,7 @@ function isMemoryCoreActive(cfg: OConfig): boolean {
   );
 }
 
-function shouldRegisterPluginHealth(cfg: OConfig, pluginId: string): boolean {
+function shouldRegisterPluginHealth(cfg: AurotroneConfig, pluginId: string): boolean {
   const entry = cfg.plugins?.entries?.[pluginId];
   if (entry?.enabled !== true) {
     return false;
@@ -428,7 +428,7 @@ function shouldRegisterPluginHealth(cfg: OConfig, pluginId: string): boolean {
   });
 }
 
-function shouldRegisterPolicyHealth(cfg: OConfig): boolean {
+function shouldRegisterPolicyHealth(cfg: AurotroneConfig): boolean {
   const entry = cfg.plugins?.entries?.policy;
   const config = readRecord(entry?.config) ?? {};
   if (entry === undefined || entry.enabled === false || config.enabled === false) {

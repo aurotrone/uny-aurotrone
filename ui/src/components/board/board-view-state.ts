@@ -528,7 +528,7 @@ export function createBoardViewState(
       (tabTarget || !grid || pointer?.closest(".board-grid") !== grid)
     ) {
       const tabId =
-        tabTarget?.closest("o-board-view") === host ? tabTarget.dataset.boardTabId : "";
+        tabTarget?.closest("aurotrone-board-view") === host ? tabTarget.dataset.boardTabId : "";
       const hoverTabId =
         tabId && tabId !== activeTab()?.tabId && tabs().some((tab) => tab.tabId === tabId)
           ? tabId
@@ -558,8 +558,8 @@ export function createBoardViewState(
     if (!bounds) {
       return undefined;
     }
-    const targetName = pointer?.closest<HTMLElementTagNameMap["o-board-widget-cell"]>(
-      "o-board-widget-cell",
+    const targetName = pointer?.closest<HTMLElementTagNameMap["aurotrone-board-widget-cell"]>(
+      "aurotrone-board-widget-cell",
     )?.widget?.name;
     return {
       hoverTabId: "",

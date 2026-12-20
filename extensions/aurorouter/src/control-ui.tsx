@@ -1,6 +1,6 @@
 /** @jsxImportSource @solidjs/web */
 import { render } from "@solidjs/web";
-import { defineControlUiPlugin, type ControlUiView } from "o/plugin-sdk/control-ui";
+import { defineControlUiPlugin, type ControlUiView } from "aurotrone/plugin-sdk/control-ui";
 import { createMemo, createSignal, createStore, Errored, For, Loading } from "solid-js";
 import type { AuroRouterPool, AuroRouterPoolResult } from "../pool.js";
 import "./control-ui.css";

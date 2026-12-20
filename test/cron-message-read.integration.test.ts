@@ -23,7 +23,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../src/config/config.js";
 import { replaceSessionEntry } from "../src/config/sessions/session-accessor.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import {
   getSuspensionVisibleCronTaskRunCount,
   waitForActiveCronTaskRuns,
@@ -41,9 +41,9 @@ import { acquireGatewayE2ePortBlock } from "../src/gateway/test-helpers.listener
 import { buildMockOpenAiResponsesProvider } from "../src/gateway/test-openai-responses-model.js";
 import { buildAgentPeerSessionKey } from "../src/routing/session-key.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../src/state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../src/state/aurotrone-state-db.js";
 import { withEnvAsync } from "../src/test-utils/env.js";
 import { createAccountOwnedScheduledJob } from "./helpers/cron/account-owned-scheduled-job.js";
 import { installScheduledMessageReadRuntime } from "./helpers/cron/message-read-runtime.js";
@@ -133,7 +133,7 @@ const configPath = argument("--mcp-config");
 if (!process.argv.includes("--mcp-config") || !configPath) {
   throw new Error("The real CLI runner did not generate an MCP config.");
 }
-const server = JSON.parse(readFileSync(configPath, "utf8")).mcpServers.o;
+const server = JSON.parse(readFileSync(configPath, "utf8")).mcpServers.aurotrone;
 const url = new URL(server.url);
 if (url.hostname !== "127.0.0.1" || url.protocol !== "http:" || url.pathname !== "/mcp") {
   throw new Error("Expected the task-owned loopback MCP endpoint.");
@@ -163,7 +163,7 @@ const callTool = async (name, args) => {
   const response = once(input, "line");
   send({ type: "control_request", request_id: id, request: {
     subtype: "hook_callback", callback_id: preToolUse, tool_use_id: "tool-" + sequence,
-    input: { hook_event_name: "PreToolUse", cwd: process.cwd(), tool_name: "mcp__o__" + name, tool_input: args },
+    input: { hook_event_name: "PreToolUse", cwd: process.cwd(), tool_name: "mcp__aurotrone__" + name, tool_input: args },
   } });
   const [line] = await response;
   const frame = JSON.parse(line);
@@ -324,7 +324,7 @@ describe("scheduled message actions", () => {
     const root = tempDirs.make("scheduled-message-read-", isolatedHome);
     const workspaceDir = path.join(root, "workspace");
     const stateDir = path.join(root, "state");
-    const configPath = path.join(root, "o.json");
+    const configPath = path.join(root, "aurotrone.json");
     const childPath = path.join(root, "claude.mjs");
     const teardown =
       <T>(phase: string, run: () => T) =>
@@ -408,8 +408,8 @@ describe("scheduled message actions", () => {
           vi.stubEnv(key, undefined);
         }
         cleanup.push(() => clearRuntimeConfigSnapshot());
-        cleanup.push(() => closeOStateDatabaseForTest());
-        cleanup.push(teardown("database close", () => closeOStateDatabaseAsync()));
+        cleanup.push(() => closeAurotroneStateDatabaseForTest());
+        cleanup.push(teardown("database close", () => closeAurotroneStateDatabaseAsync()));
 
         const provider = createServer((req, res) => {
           const work = (async () => {
@@ -502,7 +502,7 @@ describe("scheduled message actions", () => {
         const inferenceProvider = runtime === "aurotrone" ? embedded.providerId : "anthropic";
         const inferenceProfileId = `${inferenceProvider}:scheduled-message-read`;
         const inferenceKey = runtime === "aurotrone" ? modelToken : "synthetic-unused-model-key";
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           gateway: {
             mode: "local",
             port: gatewayPort,

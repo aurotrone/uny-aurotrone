@@ -1,4 +1,4 @@
-import type { ChannelPlugin } from "o/plugin-sdk/channel-core";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
 import { telegramMessageToolHints } from "./channel-actions.js";
 import { resolveTelegramInlineButtonsScope } from "./inline-buttons.js";
 import { resolveTelegramReactionLevel } from "./reaction-level.js";

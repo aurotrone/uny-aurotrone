@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   emptyMetadataSnapshot,
   metadataSnapshot,
@@ -57,7 +57,7 @@ const selectRuntimes = (options: Partial<SelectionOptions> = {}) =>
   ensureModelSelectionRuntimePlugins(selectionOptions(options));
 function installerResult(
   status: "failed" | "installed" | "skipped" | "timed_out",
-  cfg: OConfig = {},
+  cfg: AurotroneConfig = {},
   extra: { error?: string; pluginId?: string } = {},
 ) {
   return { cfg, installed: status === "installed", pluginId: "codex", status, ...extra };
@@ -66,7 +66,7 @@ function mockInstall(...args: Parameters<typeof installerResult>) {
   mocks.ensureOnboardingPluginInstalled.mockResolvedValueOnce(installerResult(...args));
 }
 
-function providerRuntime(provider: string, id: string, baseUrl: string): OConfig {
+function providerRuntime(provider: string, id: string, baseUrl: string): AurotroneConfig {
   return { models: { providers: { [provider]: { baseUrl, models: [], agentRuntime: { id } } } } };
 }
 
@@ -82,7 +82,7 @@ describe("Codex runtime plugin install repair", () => {
   it.each([false, true, new WizardCancelledError()])(
     "requires consent for runtime capabilities: %s",
     async (answer) => {
-      await withTestDir({ prefix: "o-runtime-consent-" }, async (artifactDir) => {
+      await withTestDir({ prefix: "aurotrone-runtime-consent-" }, async (artifactDir) => {
         createColdPluginFixture({
           rootDir: artifactDir,
           pluginId: "codex",
@@ -107,7 +107,7 @@ describe("Codex runtime plugin install repair", () => {
         metadata.byPluginId.get("codex")!.rootDir = artifactDir;
         metadata.index.plugins[0]!.rootDir = artifactDir;
         mocks.metadata.mockReturnValue(metadata);
-        const cfg: OConfig = { plugins: { entries: { codex: { enabled: false } } } };
+        const cfg: AurotroneConfig = { plugins: { entries: { codex: { enabled: false } } } };
         const beforePersistentEffect = vi.fn();
         const confirm = vi.fn(async () => {
           expect(beforePersistentEffect).not.toHaveBeenCalled();
@@ -272,8 +272,8 @@ describe("Codex runtime plugin install repair", () => {
     expect(result).toMatchObject({ ok: true, required: true });
   });
 
-  const builtInConfig: OConfig = { agents: { entries: { main: {} } } };
-  const copilotModelOverrideConfig: OConfig = {
+  const builtInConfig: AurotroneConfig = { agents: { entries: { main: {} } } };
+  const copilotModelOverrideConfig: AurotroneConfig = {
     ...builtInConfig,
     models: {
       providers: {
@@ -292,13 +292,13 @@ describe("Codex runtime plugin install repair", () => {
       },
     },
   };
-  const explicitPiConfig: OConfig = {
+  const explicitPiConfig: AurotroneConfig = {
     agents: {
       entries: { main: {} },
       defaults: { models: { "openai/gpt-4o": { agentRuntime: { id: "pi" } } } },
     },
   };
-  it.each<[string, string | undefined, OConfig, boolean]>([
+  it.each<[string, string | undefined, AurotroneConfig, boolean]>([
     ["built-in Copilot", "github-copilot/gpt-4o", builtInConfig, false],
     ["model opt-out", "github-copilot/gpt-4o", copilotModelOverrideConfig, false],
     ["provider opt-in", "github-copilot/claude-sonnet-4", copilotModelOverrideConfig, true],

@@ -59,7 +59,7 @@ mod platform {
                             .map_err(|error| error.to_string())?;
                         return Ok(Request::Gnome { proxy, cookie });
                     }
-                    let token = format!("o_{}", uuid::Uuid::new_v4().simple());
+                    let token = format!("aurotrone_{}", uuid::Uuid::new_v4().simple());
                     let sender = connection
                         .unique_name()
                         .ok_or("The desktop session has no bus identity.")?

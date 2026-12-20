@@ -16,7 +16,7 @@ import { z } from "zod";
 import { isRecord as isJsonRecord } from "../../packages/normalization-core/src/record-coerce.ts";
 import { normalizeOptionalString } from "../../packages/normalization-core/src/string-coerce.ts";
 import { retryAuroHubRead } from "../../src/infra/aurohub-retry.ts";
-import { isRecoverableONpmRegistryReadbackFailure } from "../o-npm-resume-run.mts";
+import { isRecoverableAurotroneNpmRegistryReadbackFailure } from "../aurotrone-npm-resume-run.mts";
 import { authenticateFullReleaseValidationEvidence } from "../validate-full-release-validation-evidence.mjs";
 import {
   compareCodeUnits,
@@ -69,7 +69,7 @@ type ReleaseVerifyBetaArgs = {
   rerunFailedAuroHub: boolean;
   workflowRuns: {
     fullReleaseValidation?: string;
-    oNpm?: string;
+    aurotroneNpm?: string;
     pluginNpm?: string;
     pluginAuroHub?: string;
     pluginAuroHubBootstrap?: string;
@@ -81,7 +81,7 @@ type WorkflowRunSummary = ReturnType<typeof verifyWorkflowRun> & { conclusion?: 
     Pick<ReturnType<typeof validateAuroHubBootstrapEvidence>, "bootstrapEvidence">
   >;
 
-const DEFAULT_REPO = "o/o";
+const DEFAULT_REPO = "aurotrone/aurotrone";
 const DEFAULT_AUROHUB_REGISTRY = "https://aurohub.ai";
 const AUROHUB_BOOTSTRAP_WORKFLOW_PATH = ".github/workflows/plugin-aurohub-new.yml";
 const AUROHUB_BOOTSTRAP_READBACK_FILE = "aurohub-bootstrap-readback.json";
@@ -469,7 +469,7 @@ function recordReleasePublishDiagnostics(event: string): void {
     args.workflowRef = env.CHILD_WORKFLOW_REF;
     args.skipAuroHub = true;
     args.workflowRuns = {
-      oNpm: env.CHILD_AUROTRONE_NPM_RUN_ID,
+      aurotroneNpm: env.CHILD_AUROTRONE_NPM_RUN_ID,
       pluginNpm: env.CHILD_PLUGIN_NPM_RUN_ID,
       pluginAuroHub: env.CHILD_PLUGIN_AUROHUB_RUN_ID,
       pluginAuroHubBootstrap: env.CHILD_PLUGIN_AUROHUB_BOOTSTRAP_RUN_ID,
@@ -669,7 +669,7 @@ export function parseReleaseVerifyBetaArgs(argv: string[]): ReleaseVerifyBetaArg
   const version = values.shift();
   if (!version || version.startsWith("-")) {
     throw new Error(
-      "Usage: pnpm release:verify-beta -- <version> [--release-sha SHA] [--workflow-ref REF] [--aurohub-workflow-ref REF] [--full-release-validation-run ID] [--o-npm-run ID] [--plugin-npm-run ID] [--plugin-aurohub-run ID] [--plugin-aurohub-bootstrap-run ID --aurohub-bootstrap-plugins NAMES] [--npm-telegram-run ID] [--skip-github-release] [--skip-aurohub]",
+      "Usage: pnpm release:verify-beta -- <version> [--release-sha SHA] [--workflow-ref REF] [--aurohub-workflow-ref REF] [--full-release-validation-run ID] [--aurotrone-npm-run ID] [--plugin-npm-run ID] [--plugin-aurohub-run ID] [--plugin-aurohub-bootstrap-run ID --aurohub-bootstrap-plugins NAMES] [--npm-telegram-run ID] [--skip-github-release] [--skip-aurohub]",
     );
   }
 
@@ -721,7 +721,7 @@ export function parseReleaseVerifyBetaArgs(argv: string[]): ReleaseVerifyBetaArg
       ...(
         [
           ["--full-release-validation-run", "fullReleaseValidation"],
-          ["--o-npm-run", "oNpm"],
+          ["--aurotrone-npm-run", "aurotroneNpm"],
           ["--plugin-npm-run", "pluginNpm"],
           ["--plugin-aurohub-run", "pluginAuroHub"],
           ["--plugin-aurohub-bootstrap-run", "pluginAuroHubBootstrap"],
@@ -785,12 +785,12 @@ export function parseReleaseVerifyBetaArgs(argv: string[]): ReleaseVerifyBetaArg
   return parsed;
 }
 
-export function resolveONpmPostpublishVerifier(rootDir: string, override?: string): string {
+export function resolveAurotroneNpmPostpublishVerifier(rootDir: string, override?: string): string {
   if (override === undefined) {
-    return resolve(rootDir, "scripts/o-npm-postpublish-verify.ts");
+    return resolve(rootDir, "scripts/aurotrone-npm-postpublish-verify.ts");
   }
   const verifier = resolve(override);
-  if (verifier !== resolve(TRUSTED_TOOLING_ROOT, "scripts/o-npm-postpublish-verify.ts")) {
+  if (verifier !== resolve(TRUSTED_TOOLING_ROOT, "scripts/aurotrone-npm-postpublish-verify.ts")) {
     throw new Error("--postpublish-verifier must select the trusted tooling verifier.");
   }
   return verifier;
@@ -1761,7 +1761,7 @@ export async function verifyBetaRelease(
     }
 
     diagnostic.start("coreNpm");
-    const oNpm = await verifyNpmPackage("aurotrone", args.version, args.distTag);
+    const aurotroneNpm = await verifyNpmPackage("aurotrone", args.version, args.distTag);
     diagnostic.observeNpmPublication({ stage: "coreNpm" });
     const corePackages = collectPublishableCorePackages(rootDir);
     for (const name of ["aurotrone", ...corePackages.map((pkg) => pkg.name)]) {
@@ -1780,7 +1780,7 @@ export async function verifyBetaRelease(
 
     if (!args.skipPostpublish && !coreBetaFloorFailed) {
       diagnostic.start("postpublish");
-      const postpublishVerifier = resolveONpmPostpublishVerifier(
+      const postpublishVerifier = resolveAurotroneNpmPostpublishVerifier(
         rootDir,
         args.postpublishVerifier,
       );
@@ -1994,7 +1994,7 @@ export async function verifyBetaRelease(
       });
       diagnostic.success("pluginAuroHubBootstrap");
     }
-    verifyChild("oNpm", "Aurotrone NPM Release", () => {
+    verifyChild("aurotroneNpm", "Aurotrone NPM Release", () => {
       const originalAttempt = normalizeOptionalString(
         process.env.AUROTRONE_NPM_EXPECTED_RUN_ATTEMPT,
       );
@@ -2007,7 +2007,7 @@ export async function verifyBetaRelease(
         acceptFailedRun:
           originalAttempt === undefined
             ? undefined
-            : (_run, jobs) => isRecoverableONpmRegistryReadbackFailure(jobs),
+            : (_run, jobs) => isRecoverableAurotroneNpmRegistryReadbackFailure(jobs),
         expectedHeadBranch:
           process.env.AUROTRONE_NPM_EXPECTED_WORKFLOW_REF?.replace(/^refs\/(?:tags|heads)\//u, "") ??
           args.workflowRef,
@@ -2041,8 +2041,8 @@ export async function verifyBetaRelease(
             releaseTag: args.tag,
             npmDistTag: args.distTag,
             pluginSelection: args.pluginSelection,
-            oNpmIntegrity: oNpm.integrity,
-            oNpmTarball: oNpm.tarball,
+            aurotroneNpmIntegrity: aurotroneNpm.integrity,
+            aurotroneNpmTarball: aurotroneNpm.tarball,
             npmRegistrySignaturesVerified: args.skipPostpublish ? null : true,
             npmProvenanceAttestationMatched: args.skipPostpublish ? null : true,
             githubReleaseUrl: releaseUrl ?? null,

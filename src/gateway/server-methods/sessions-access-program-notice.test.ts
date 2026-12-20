@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import type { ModelsListResult } from "../../../packages/gateway-protocol/src/schema/model-catalog.js";
 import type { CyberAccessProgram } from "../../../packages/gateway-protocol/src/schema/sessions-row.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { publishSessionPatchAccessProgramNotice } from "./sessions-access-program-notice.js";
 
 const mocks = vi.hoisted(() => ({
@@ -21,7 +21,7 @@ vi.mock("../../config/sessions/transcript-lease.js", () => ({
   acquireTranscriptLease: mocks.acquireLease,
 }));
 
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: {
     defaults: {
       model: "openai/fixture",

@@ -1,7 +1,7 @@
 import type { FileContents, FileDiffMetadata } from "@pierre/diffs";
 import { parsePatchFiles } from "@pierre/diffs";
 import { preloadDiffHTML, type PreloadDiffOptions } from "@pierre/diffs/ssr";
-import { escapeHtml } from "o/plugin-sdk/text-utility-runtime";
+import { escapeHtml } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   collectDiffPayloadLanguageHints,
   isBaseDiffViewerLanguage,
@@ -167,10 +167,10 @@ function buildRenderVariants(options: DiffRenderOptions, target: DiffRenderTarge
 
 function renderDiffCard(payload: DiffViewerPayload, anchorId?: string): string {
   return `<section class="oc-diff-card"${anchorId ? ` id="${anchorId}"` : ""}>
-    <diffs-container class="oc-diff-host" data-o-diff-host>
+    <diffs-container class="oc-diff-host" data-aurotrone-diff-host>
       <template shadowrootmode="open">${payload.prerenderedHTML}</template>
     </diffs-container>
-    <script type="application/json" data-o-diff-payload>${escapeJsonScript(payload)}</script>
+    <script type="application/json" data-aurotrone-diff-payload>${escapeJsonScript(payload)}</script>
   </section>`;
 }
 
@@ -416,7 +416,7 @@ export async function renderDiffDocument(
       }
 ${imageTypographyCss}
 
-      [data-o-diff-root] {
+      [data-aurotrone-diff-root] {
         display: grid;
         gap: 18px;
       }
@@ -532,7 +532,7 @@ ${imageTypographyCss}
           padding: 12px;
         }
 
-        [data-o-diff-root] {
+        [data-aurotrone-diff-root] {
           gap: 12px;
         }
       }
@@ -540,7 +540,7 @@ ${imageTypographyCss}
   </head>
   <body data-theme="${theme}">
     <main class="oc-frame" data-render-mode="${runtimeMode}">
-      <div data-o-diff-root>
+      <div data-aurotrone-diff-root>
         ${bodyHtml}
       </div>
     </main>

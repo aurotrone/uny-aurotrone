@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { normalizePluginsConfig } from "./config-state.js";
 import { shouldRejectHardlinkedPluginFiles } from "./hardlink-policy.js";
@@ -18,7 +18,7 @@ import type {
 const log = createSubsystemLogger("plugins");
 
 export async function resolveSuggestedWorkerProfile(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   refresh?: boolean;
 }): Promise<SuggestedWorkerProfile | undefined> {
   if (Object.keys(params.config.cloudWorkers?.profiles ?? {}).length > 0) {

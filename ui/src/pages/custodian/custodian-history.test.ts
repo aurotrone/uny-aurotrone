@@ -24,11 +24,11 @@ describe("custodian change history", () => {
       .mockReturnValueOnce(more.promise)
       .mockReturnValueOnce(retry.promise);
     const request = vi.fn((method: string) =>
-      method === "o.changes.list"
+      method === "aurotrone.changes.list"
         ? historyRequests()
         : Promise.resolve({ sessionId: "custodian-session", reply: "Ready.", action: "none" }),
     );
-    const harness = createContext(request, ["o.chat", "o.changes.list"]);
+    const harness = createContext(request, ["aurotrone.chat", "aurotrone.changes.list"]);
     const { page } = await mountPage(harness.context, { onboarding: false });
     button(page, ".custodian__history-toggle").click();
     await waitForFast(() => expect(historyRequests).toHaveBeenCalledOnce());
@@ -61,7 +61,7 @@ describe("custodian change history", () => {
     expect(details.open).toBe(true);
     button(page, ".custodian__history-error button").click();
     await waitForFast(() => expect(historyRequests).toHaveBeenCalledTimes(3));
-    expect(request).toHaveBeenLastCalledWith("o.changes.list", { limit: 50 });
+    expect(request).toHaveBeenLastCalledWith("aurotrone.changes.list", { limit: 50 });
     await waitForFast(() => expect(page.querySelector(".custodian__history-error")).toBeNull());
     retry.resolve({
       entries: [{ ...entry, id: "config-audit:retry", summary: "Retried successfully" }],
@@ -83,11 +83,11 @@ describe("custodian change history", () => {
       summary: "Old connection history",
     };
     const request = vi.fn(async (method: string) =>
-      method === "o.changes.list"
+      method === "aurotrone.changes.list"
         ? { entries: [entry] }
         : { sessionId: "custodian-session", reply: "Ready.", action: "none" },
     );
-    const harness = createContext(request, ["o.chat", "o.changes.list"]);
+    const harness = createContext(request, ["aurotrone.chat", "aurotrone.changes.list"]);
     const { page } = await mountPage(harness.context, { onboarding: false });
     button(page, ".custodian__history-toggle").click();
     await waitForFast(() => expect(page.textContent).toContain(entry.summary));
@@ -95,11 +95,11 @@ describe("custodian change history", () => {
     const pending = createDeferred<SystemChangesListResult>();
     const replacement = createContext(
       vi.fn((method: string) =>
-        method === "o.changes.list"
+        method === "aurotrone.changes.list"
           ? pending.promise
           : Promise.resolve({ sessionId: "replacement-session", reply: "Ready.", action: "none" }),
       ),
-      ["o.chat", "o.changes.list"],
+      ["aurotrone.chat", "aurotrone.changes.list"],
     );
     harness.setGatewaySnapshot({ client: replacement.context.gateway.snapshot.client });
     await waitForFast(() => expect(page.querySelector(".custodian__history")).toBeNull());

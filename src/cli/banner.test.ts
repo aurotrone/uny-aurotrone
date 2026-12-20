@@ -50,7 +50,7 @@ async function captureBanner() {
 describe("formatCliBannerLine", () => {
   it.each([
     ["off", "🦞 Aurotrone 2026.3.7 (abc1234)"],
-    ["default", "🦞 Aurotrone 2026.3.7 (abc1234) — All your chats, one O."],
+    ["default", "🦞 Aurotrone 2026.3.7 (abc1234) — All your chats, one Aurotrone."],
   ] as const)("formats %s tagline mode", (mode, expected) => {
     expect(formatBanner({ mode })).toBe(expected);
   });
@@ -61,7 +61,7 @@ describe("formatCliBannerLine", () => {
       env: { ...bannerOptions.env, AUROTRONE_TAGLINE_INDEX: index },
     });
     expect(line).toContain(firstTagline);
-    expect(line).not.toContain("All your chats, one O.");
+    expect(line).not.toContain("All your chats, one Aurotrone.");
   });
 
   it("drops decorative emoji for generic Linux terminals", () => {

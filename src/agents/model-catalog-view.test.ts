@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import * as providerModelRoutes from "../plugins/provider-model-routes.js";
 import * as providerPolicySurface from "../plugins/provider-policy-surface.js";
@@ -43,7 +43,7 @@ vi.mock("../plugins/plugin-metadata-snapshot.js", async (importOriginal) => {
   };
 });
 
-const facts = (cfg: OConfig = {}) => ({
+const facts = (cfg: AurotroneConfig = {}) => ({
   cfg,
   agentId: "main",
   agentDir: "/tmp/catalog-view-agent",
@@ -202,7 +202,7 @@ describe("prepared model catalog view", () => {
     "preserves explicit choices and committed metadata with accepted provider %s",
     (provider) => {
       const committed = { ...row("custom", "live"), name: "Committed" };
-      const cfg: OConfig = { agents: { defaults: { models: { "custom/pinned": {} } } } };
+      const cfg: AurotroneConfig = { agents: { defaults: { models: { "custom/pinned": {} } } } };
       const captured = snapshot([committed], {
         acceptedDiscoveryOrigins: provider ? [{ provider }] : [],
         staticEntries: ["live", "retired", "pinned"].map((id) => row("custom", id)),
@@ -223,7 +223,7 @@ describe("prepared model catalog view", () => {
   );
 
   it("sorts authored inventory independently of picker allowlists, using canonical route metadata", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { models: { "custom/allowlisted": {} } } },
       ...providerConfig("custom", {
         baseUrl: "https://authored.example/v1",
@@ -244,7 +244,7 @@ describe("prepared model catalog view", () => {
     "distinguishes omitted from empty %s inventory",
     (discovery) => {
       const provider = { baseUrl: "https://catalog.example/v1", models: [] };
-      const cfg: OConfig = { models: { providers: { custom: provider } } };
+      const cfg: AurotroneConfig = { models: { providers: { custom: provider } } };
       const view = prepare({
         cfg,
         metadataSnapshot: createPluginMetadataSnapshotFixture({

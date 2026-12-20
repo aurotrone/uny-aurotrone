@@ -64,12 +64,12 @@ function hasPackagePluginMetadata(manifest: Record<string, unknown>): boolean {
   if (!isRecord(aurotrone)) {
     return false;
   }
-  const extensions = o.extensions;
+  const extensions = aurotrone.extensions;
   return Array.isArray(extensions) && extensions.some((entry) => typeof entry === "string");
 }
 
 function readManifestPluginId(packageDir: string): string | undefined {
-  const manifest = readJsonObjectFileSync(path.join(packageDir, "o.plugin.json"));
+  const manifest = readJsonObjectFileSync(path.join(packageDir, "aurotrone.plugin.json"));
   const id = typeof manifest?.id === "string" ? manifest.id.trim() : "";
   return id || undefined;
 }
@@ -227,7 +227,7 @@ function emitManagedNpmRecoveryFallbackWarning(params: {
     `Managed npm recovery found ${params.candidates.length} installs for plugin "${params.pluginId}" without an authoritative active path; selected the most recently installed candidate. Run \`aurotrone doctor --fix\` to persist and retire stale generations.`,
     {
       code: "AUROTRONE_PLUGIN_INSTALL_RECOVERY_FALLBACK",
-      type: "OPluginRecoveryWarning",
+      type: "AurotronePluginRecoveryWarning",
       detail: JSON.stringify({
         pluginId: params.pluginId,
         selectedInstallPath: params.selected.installRecord.installPath,

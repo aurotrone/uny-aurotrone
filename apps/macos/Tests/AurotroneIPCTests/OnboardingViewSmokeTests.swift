@@ -1,8 +1,8 @@
 import AppKit
 import Foundation
-@testable import ODiscovery
-import OIPC
-import OKit
+@testable import AurotroneDiscovery
+import AurotroneIPC
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -66,7 +66,7 @@ struct OnboardingViewSmokeTests {
                 gatewayPort: 19999,
                 gatewayTls: true,
                 gatewayDirectReachable: true,
-                cliPath: "/untrusted/o",
+                cliPath: "/untrusted/aurotrone",
                 stableID: advertisesSavedID ? "saved-id" : "unknown-id",
                 debugID: UUID().uuidString,
                 isLocal: false)
@@ -140,9 +140,9 @@ struct OnboardingViewSmokeTests {
                 let command = managedAttachment
                     ? [
                         managedNode.appendingPathComponent("bin/node").path,
-                        managedNode.appendingPathComponent("lib/node_modules/o/o.mjs").path,
+                        managedNode.appendingPathComponent("lib/node_modules/aurotrone/aurotrone.mjs").path,
                     ]
-                    : ["/opt/o/bin/o"]
+                    : ["/opt/aurotrone/bin/aurotrone"]
                 let data = scenario == "unreadable" ? Data("not a plist".utf8) : try PropertyListSerialization.data(
                     fromPropertyList: ["ProgramArguments": command + ["gateway"]], format: .xml, options: 0)
                 try data.write(to: plist)
@@ -168,7 +168,7 @@ struct OnboardingViewSmokeTests {
             let requiresSetup = managedAttachment || ["unreadable", "fresh", "fresh-recommended"].contains(scenario)
 
             #expect(!view.cliInstalled)
-            let reachability = MacOIDFeature.isEnabled ? [5] : []
+            let reachability = MacAurotroneIDFeature.isEnabled ? [5] : []
             let expectedOrder = scenario == "remote"
                 ? [0, 4, 3]
                 : (requiresSetup ? [0, 2, 3] : [0, 3]) + reachability
@@ -311,22 +311,22 @@ struct OnboardingViewSmokeTests {
         #expect(OnboardingView.pageOrder(
             for: .local,
             requiresCLIInstall: true,
-            AurotroneIDEnabled: true) == [0, 2, 3, 5])
+            openAuroIDEnabled: true) == [0, 2, 3, 5])
         #expect(OnboardingView.pageOrder(
             for: .local,
             requiresCLIInstall: false,
-            AurotroneIDEnabled: true) == [0, 3, 5])
+            openAuroIDEnabled: true) == [0, 3, 5])
     }
 
     @Test func `builds without Aurotrone ID skip the reachability page`() {
         #expect(OnboardingView.pageOrder(
             for: .local,
             requiresCLIInstall: true,
-            AurotroneIDEnabled: false) == [0, 2, 3])
+            openAuroIDEnabled: false) == [0, 2, 3])
         #expect(OnboardingView.pageOrder(
             for: .local,
             requiresCLIInstall: false,
-            AurotroneIDEnabled: false) == [0, 3])
+            openAuroIDEnabled: false) == [0, 3])
     }
 
     @Test func `reopened onboarding preserves configure later selection`() {
@@ -407,7 +407,7 @@ struct OnboardingViewSmokeTests {
             #expect(OnboardingView.pageOrder(
                 for: .local,
                 requiresCLIInstall: !outcome.ready,
-                AurotroneIDEnabled: true) == [0, 2, 3, 5])
+                openAuroIDEnabled: true) == [0, 2, 3, 5])
             #expect(outcome.status == "Aurotrone is paused. Resume it, then retry setup to start the Gateway.")
         }
     }
@@ -598,7 +598,7 @@ struct OnboardingViewSmokeTests {
 
     @Test func `unresolved nearby gateway preserves the saved SSH target`() async {
         let override = FileManager().temporaryDirectory
-            .appendingPathComponent("o-config-\(UUID().uuidString)")
+            .appendingPathComponent("aurotrone-config-\(UUID().uuidString)")
             .appendingPathComponent("aurotrone.json")
             .path
 
@@ -617,7 +617,7 @@ struct OnboardingViewSmokeTests {
                 tailnetDns: "txt-host.ts.net",
                 sshPort: 22,
                 gatewayPort: 18789,
-                cliPath: "/tmp/o",
+                cliPath: "/tmp/aurotrone",
                 stableID: UUID().uuidString,
                 debugID: UUID().uuidString,
                 isLocal: false)
@@ -629,7 +629,7 @@ struct OnboardingViewSmokeTests {
 
     @Test func `nearby selection preserves current setup and its activation lease`() async throws {
         let override = FileManager().temporaryDirectory
-            .appendingPathComponent("o-config-\(UUID().uuidString)")
+            .appendingPathComponent("aurotrone-config-\(UUID().uuidString)")
             .appendingPathComponent("aurotrone.json")
             .path
         let (defaults, suiteName) = try makeOnboardingResumeDefaults()
@@ -659,7 +659,7 @@ struct OnboardingViewSmokeTests {
                 tailnetDns: "gateway-b.ts.net",
                 sshPort: 22,
                 gatewayPort: 18789,
-                cliPath: "/tmp/o",
+                cliPath: "/tmp/aurotrone",
                 stableID: "gateway-b",
                 debugID: "gateway-b",
                 isLocal: false)
@@ -679,7 +679,7 @@ struct OnboardingViewSmokeTests {
 
     @Test func `same persisted remote selection preserves pending gateway setup state`() async throws {
         let override = FileManager().temporaryDirectory
-            .appendingPathComponent("o-config-\(UUID().uuidString)")
+            .appendingPathComponent("aurotrone-config-\(UUID().uuidString)")
             .appendingPathComponent("aurotrone.json")
             .path
         let (defaults, suiteName) = try makeOnboardingResumeDefaults()
@@ -709,7 +709,7 @@ struct OnboardingViewSmokeTests {
                 tailnetDns: "gateway-a.ts.net",
                 sshPort: 22,
                 gatewayPort: 18789,
-                cliPath: "/tmp/o",
+                cliPath: "/tmp/aurotrone",
                 stableID: "gateway-a",
                 debugID: "gateway-a",
                 isLocal: false)

@@ -4,7 +4,7 @@ import { getChannelPlugin } from "../../channels/plugins/index.js";
 import { normalizeAnyChannelId } from "../../channels/registry.js";
 import { getLoadedChannelThreadingAdapter } from "../../channels/thread-addressing.js";
 import type { ReplyToMode } from "../../config/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "../../routing/account-id.js";
 import { resolveChannelAccountEntry } from "../../routing/account-lookup.js";
 import {
@@ -24,7 +24,7 @@ type ReplyToModeChannelConfig = {
 };
 
 function resolveConfiguredReplyToMode(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   provider?: string,
   chatType?: string | null,
   accountId?: string,
@@ -56,7 +56,7 @@ function resolveConfiguredReplyToMode(
 }
 
 export function resolveReplyToMode(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   channel?: OriginatingChannelType,
   accountId?: string | null,
   chatType?: string | null,
@@ -72,7 +72,7 @@ export function resolveReplyToMode(
 }
 
 export function resolveReplyDeliveryAccountId(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   channel?: OriginatingChannelType,
   accountId?: string | null,
 ): string | undefined {

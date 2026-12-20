@@ -46,7 +46,7 @@ function sessionHovercardMenuOpen(owner: HTMLElement): boolean {
     (overlay) =>
       overlay.open &&
       owner.contains(overlay.surface) &&
-      overlay.surface.closest("o-session-menu, o-catalog-session-menu") !== null,
+      overlay.surface.closest("aurotrone-session-menu, aurotrone-catalog-session-menu") !== null,
   );
 }
 
@@ -193,7 +193,7 @@ function createSessionProgressHovercard(
     }
     const agentId =
       parseAgentSessionKey(sessionKey)?.agentId ??
-      target.closest<AppSidebarElement>("o-app-sidebar")?.expandedAgentId();
+      target.closest<AppSidebarElement>("aurotrone-app-sidebar")?.expandedAgentId();
     if (!agentId) {
       return;
     }
@@ -407,7 +407,7 @@ function createSessionProgressHovercard(
     const target = activeTarget;
     const animateEntry = animateNextOpen;
     const card = createPortaledHovercard(
-      `o-session-progress-hovercard-${++nextHovercardId}`,
+      `aurotrone-session-progress-hovercard-${++nextHovercardId}`,
       "session-progress-hovercard",
     );
     const isCurrentCard = () => hovercard.card === card;
@@ -598,7 +598,7 @@ export const SessionProgressHovercard = defineSolidBridge<
   SessionProgressHovercardProps,
   SessionProgressHovercardMethods
 >(
-  "o-session-progress-hovercard-provider",
+  "aurotrone-session-progress-hovercard-provider",
   (props, host) => {
     const bindings = createSessionProgressHovercard(props, host);
     return (

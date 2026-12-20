@@ -4,12 +4,12 @@ import { DatabaseSync } from "node:sqlite";
 import { expect, it as baseIt, vi } from "vitest";
 import { createCliTtyMock } from "../cli/test-runtime-capture.js";
 import { readConfigFileSnapshot } from "../config/config.js";
-import { writeOConfig } from "../config/test-helpers.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
 import { runInitialConfigWriteHealth } from "../flows/doctor-health-contribution-runners.config.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { runSetupWizard } from "../wizard/setup.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
@@ -35,21 +35,21 @@ const repairOptions = {
 } as const;
 
 async function damageState(databasePath: string, sql: string) {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   using database = new DatabaseSync(databasePath);
   database.exec(`PRAGMA foreign_keys=OFF; ${sql}`);
 }
 
 it("preserves plugin obligations after damage at state-schema", async ({ home }) => {
   const workspace = path.join(home, ".aurotrone", "workspace");
-  await writeOConfig(home, {
+  await writeAurotroneConfig(home, {
     gateway: { mode: "local" },
     agents: { ownership: "explicit", defaults: { workspace }, entries: { main: {} } },
     plugins: { entries: { "missing-preparation-fixture": { enabled: true } } },
   });
   await fs.mkdir(workspace, { recursive: true });
-  const databasePath = openOStateDatabase().path;
-  await closeOStateDatabaseAsync();
+  const databasePath = openAurotroneStateDatabase().path;
+  await closeAurotroneStateDatabaseAsync();
 
   let injected = false;
   await runDoctorConfigPreflight({
@@ -65,7 +65,7 @@ it("preserves plugin obligations after damage at state-schema", async ({ home })
       return await run();
     },
   });
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   expect(db.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
   expect(injected).toBe(true);
   using inspected = new DatabaseSync(databasePath, { readOnly: true });
@@ -85,7 +85,7 @@ it("points failed setup to a repair that works without a terminal", async ({ hom
   ttyMock.set(false);
   try {
     const workspace = path.join(home, "workspace");
-    const configPath = await writeOConfig(home, {
+    const configPath = await writeAurotroneConfig(home, {
       agents: {
         defaults: { skipBootstrap: true, systemAgent: { agentId: "main" } },
         entries: { main: { workspace } },

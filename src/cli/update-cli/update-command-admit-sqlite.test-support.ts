@@ -5,8 +5,8 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect } from "vitest";
 import { stopChildProcess } from "../../../test/helpers/stop-child-process.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/o-state-schema.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/aurotrone-state-schema.js";
 
 export function seedAdmissionStateDatabase(db: DatabaseSync, supervisorVersion: string) {
   db.exec(AUROTRONE_STATE_SCHEMA_SQL);
@@ -32,7 +32,7 @@ export async function withMacWorkerReadingState(
     [
       "-e",
       `const { DatabaseSync } = require("node:sqlite");
-     process.title = "o-node-worker";
+     process.title = "aurotrone-node-worker";
      const db = new DatabaseSync(process.argv[1], { readOnly: true });
      db.prepare("PRAGMA schema_version").get();
      process.on("message", () => { db.close(); process.send("closed"); });

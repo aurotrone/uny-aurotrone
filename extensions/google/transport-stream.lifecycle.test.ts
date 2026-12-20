@@ -1,10 +1,10 @@
-import "o/plugin-sdk/provider-transport-runtime";
+import "aurotrone/plugin-sdk/provider-transport-runtime";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeProviderModel } from "../../packages/ai/src/providers/provider-model.test-support.js";
 import { buildGoogleProvider } from "./provider-registration.js";
 
 const { guardedFetch } = vi.hoisted(() => ({ guardedFetch: vi.fn() }));
-vi.mock("o/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
   ...(await importOriginal()),
   buildGuardedModelFetch: () => guardedFetch,
 }));

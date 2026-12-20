@@ -1,4 +1,4 @@
-export function ensureOExtensionAlias(params: {
+export function ensureAurotroneExtensionAlias(params: {
   distExtensionsRoot: string;
   repoRoot: string;
   aliasDir?: string;

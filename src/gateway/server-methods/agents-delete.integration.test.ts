@@ -33,7 +33,7 @@ import type {
   NativeBindingTestApi,
   NativeBindingClientTestApi,
 } from "../../config/sessions/session-native-binding.test-support.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { DEFAULT_WORKER_PENDING_TASKS } from "../../infra/worker-task-capacity.js";
 import { WorkerTaskError } from "../../infra/worker-task-pool.js";
 import { appendSessionTranscriptMessageByIdentity } from "../../plugin-sdk/session-transcript-runtime.js";
@@ -46,16 +46,16 @@ import { withPluginRuntimeGatewayContextResolver } from "../../plugins/runtime/g
 import { createPluginRecord } from "../../plugins/status.test-helpers.js";
 import { closeAgentWorkAdmissions } from "../../sessions/session-controller.lifecycle.js";
 import { isSessionRunActive } from "../../sessions/session-controller.queries.js";
-import * as agentDatabases from "../../state/o-agent-db.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
-import * as agentExecutions from "../../state/o-agent-execution.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import * as agentDatabases from "../../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
+import * as agentExecutions from "../../state/aurotrone-agent-execution.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { readAgentDeletionJournal } from "../../test-utils/agent-deletion-journal.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { acquireTestPortBlock } from "../../test-utils/port-claims.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import * as deletionRecovery from "../server-agent-deletion-recovery.js";
@@ -117,7 +117,7 @@ function expectDeletionResult(result: unknown, workspace: string) {
 }
 
 async function exerciseLateSessionWritesDuringDeletion(params: {
-  state: OTestState;
+  state: AurotroneTestState;
   client: ReturnType<typeof deletionClient>;
   agentId: string;
   workspace: string;
@@ -125,7 +125,7 @@ async function exerciseLateSessionWritesDuringDeletion(params: {
   resolveGatewayContext: GatewayContextResolver;
 }): Promise<void> {
   const { state, client, agentId, workspace, signal, resolveGatewayContext } = params;
-  const databasePath = path.join(state.agentDir(agentId), "o-agent.sqlite");
+  const databasePath = path.join(state.agentDir(agentId), "aurotrone-agent.sqlite");
   const storePath = path.join(state.sessionsDir(agentId), "sessions.json");
   let session = await client.session("late-write-0");
   for (let iteration = 0; iteration < 2; iteration += 1) {
@@ -139,10 +139,10 @@ async function exerciseLateSessionWritesDuringDeletion(params: {
       runId: `deletion-late-write-${iteration}`,
       abort: () => aborted.resolve(),
     });
-    const realCloseDatabase = agentDatabases.closeOAgentDatabaseByPathAsync;
+    const realCloseDatabase = agentDatabases.closeAurotroneAgentDatabaseByPathAsync;
     let closeHeld = false;
     const closeDatabase = vi
-      .spyOn(agentDatabases, "closeOAgentDatabaseByPathAsync")
+      .spyOn(agentDatabases, "closeAurotroneAgentDatabaseByPathAsync")
       .mockImplementation(async (...args) => {
         const result = await realCloseDatabase(...args);
         if (!closeHeld && args[0] === databasePath) {
@@ -244,13 +244,13 @@ async function exerciseLateSessionWritesDuringDeletion(params: {
 it.for(["active", "restart-draining"] as const)(
   "deletes real agent storage and permits recreation after %s",
   async (scenario, { signal }) => {
-    await (scenarioWork = withOTestState(
+    await (scenarioWork = withAurotroneTestState(
       {
         label: `agent-delete-${scenario}`,
         env: deletionGatewayEnv,
       },
       async (state) => {
-        const sharedDatabasePath = resolveOStateSqlitePath(state.env);
+        const sharedDatabasePath = resolveAurotroneStateSqlitePath(state.env);
         await state.writeConfig({
           gateway: { mode: "local", auth: { mode: "token", token: "agent-delete-test-token" } },
           agents: {
@@ -271,13 +271,13 @@ it.for(["active", "restart-draining"] as const)(
         const agentId = "doomed";
         const sessionId = "deletion-active-session";
         const sessionKey = `agent:${agentId}:${scenario === "active" ? "active" : "subagent:interrupted"}`;
-        const databasePath = path.join(state.agentDir(agentId), "o-agent.sqlite");
+        const databasePath = path.join(state.agentDir(agentId), "aurotrone-agent.sqlite");
         const writeEntry = (
           key: string,
           entry: SessionEntry,
           previousEntry: SessionEntry | null = null,
         ) =>
-          runOAgentWriteTransaction(
+          runAurotroneAgentWriteTransaction(
             (database) => writeSessionEntry(database, key, entry, { previousEntry }),
             { agentId, path: databasePath, env: state.env },
           );
@@ -530,7 +530,7 @@ it.for(["active", "restart-draining"] as const)(
                     message,
                   });
                 }
-                const memoryConfig: OConfig = {
+                const memoryConfig: AurotroneConfig = {
                   ...getRuntimeConfig(),
                   memory: {
                     search: {
@@ -548,9 +548,9 @@ it.for(["active", "restart-draining"] as const)(
                 const releaseScan = createDeferred();
                 const memoryCloseStarted = createDeferred();
                 const databaseRetirementStarted = createDeferred();
-                const realCloseDatabase = agentDatabases.closeOAgentDatabaseByPathAsync;
+                const realCloseDatabase = agentDatabases.closeAurotroneAgentDatabaseByPathAsync;
                 const closeDatabase = vi
-                  .spyOn(agentDatabases, "closeOAgentDatabaseByPathAsync")
+                  .spyOn(agentDatabases, "closeAurotroneAgentDatabaseByPathAsync")
                   .mockImplementation(async (...args) => {
                     if (args[0] === databasePath) {
                       databaseRetirementStarted.resolve();

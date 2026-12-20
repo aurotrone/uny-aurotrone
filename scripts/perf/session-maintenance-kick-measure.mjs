@@ -97,10 +97,10 @@ globalThis.maintenanceMeasureDelivered = async (result) => {
   await delivered?.();
 };
 globalThis.maintenanceMeasureScheduled = (at) => scheduled?.(at);
-const agent = await import("../../src/state/o-agent-db.ts");
-const { readOAgentDatabaseIdentity } =
-  await import("../../src/state/o-agent-db-identity.ts");
-const state = await import("../../src/state/o-state-db.ts");
+const agent = await import("../../src/state/aurotrone-agent-db.ts");
+const { readAurotroneAgentDatabaseIdentity } =
+  await import("../../src/state/aurotrone-agent-db-identity.ts");
+const state = await import("../../src/state/aurotrone-state-db.ts");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.ts");
 const { kickSessionEntryMaintenanceAfterWrite: kick } =
@@ -115,12 +115,12 @@ const scope = {
   path: path.join(output, "state", "agent.sqlite"),
 };
 console.error("maintenance measure: opening fixture");
-const database = agent.openOAgentDatabase(scope);
-const identity = readOAgentDatabaseIdentity(database);
+const database = agent.openAurotroneAgentDatabase(scope);
+const identity = readAurotroneAgentDatabaseIdentity(database);
 const initialTime = Date.now();
 const liveRows = 100;
 const sessionKey = "agent:main:maintenance-0";
-agent.runOAgentWriteTransaction((current) => {
+agent.runAurotroneAgentWriteTransaction((current) => {
   for (let index = 0; index < rows; index++) {
     writeSessionEntry(current, `agent:main:maintenance-${index}`, {
       sessionId: `maintenance-${index}`,
@@ -167,7 +167,7 @@ const runRound = async () => {
       return;
     }
     wrote = true;
-    agent.runOAgentWriteTransaction((current) => {
+    agent.runAurotroneAgentWriteTransaction((current) => {
       assert.equal(current.db, database.db);
       writeSessionEntry(current, sessionKey, {
         sessionId: "maintenance-0",
@@ -276,7 +276,7 @@ try {
   console.log(JSON.stringify(report));
 } finally {
   stopDiagnostics();
-  await agent.closeOAgentDatabasesAsync();
-  await state.closeOStateDatabaseAsync();
+  await agent.closeAurotroneAgentDatabasesAsync();
+  await state.closeAurotroneStateDatabaseAsync();
   await (await import("../../src/shared/global-singleton.ts")).drainGlobalSingletonLifecycleState();
 }

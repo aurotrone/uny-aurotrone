@@ -19,7 +19,7 @@ export type ContextEngineAssemblySnapshot = AssemblyTarget & {
 
 type AssemblyAttempt = { snapshot?: ContextEngineAssemblySnapshot };
 const assemblyAttempt = new AsyncContext<AssemblyAttempt>(
-  Symbol.for("o.contextEngineAssemblyAttempt"),
+  Symbol.for("aurotrone.contextEngineAssemblyAttempt"),
 );
 
 export async function runWithContextEngineAssemblyAttempt<T>(run: () => Promise<T>) {

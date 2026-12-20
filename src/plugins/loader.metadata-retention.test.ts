@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { loadInstalledPluginIndexInstallRecordsSync } from "./installed-plugin-index-records.js";
@@ -16,7 +16,7 @@ import {
   disposeLoaderFixtures,
   writeFixtureJson,
 } from "./loader-fixture-builders.test-support.js";
-import { loadOPlugins } from "./loader.js";
+import { loadAurotronePlugins } from "./loader.js";
 import { resetPluginLoaderTestStateForTest } from "./loader.test-fixtures.js";
 import { createPluginCache, withPluginCache } from "./plugin-cache.js";
 import { clearPluginMetadataLifecycleCaches } from "./plugin-metadata-lifecycle.js";
@@ -41,7 +41,7 @@ it.each(["global", "bundled", "bundled without package.json"] as const)(
     const method = `${id}.probe`;
     const origin = kind === "global" ? "global" : "bundled";
     const hasPackage = kind !== "bundled without package.json";
-    const root = makeTrackedTempDir("o-loader-metadata-retention", tempDirs);
+    const root = makeTrackedTempDir("aurotrone-loader-metadata-retention", tempDirs);
     const stateDir = path.join(root, "state");
     const workspaceDir = path.join(root, "workspace");
     const bundledDir = path.join(root, "bundled");
@@ -58,7 +58,7 @@ it.each(["global", "bundled", "bundled without package.json"] as const)(
       ? path.join(packageDir, "dist", "index.js")
       : path.join(packageDir, "index.js");
     fs.mkdirSync(path.dirname(entryPath), { recursive: true });
-    writeFixtureJson(packageDir, "o.plugin.json", { id, configSchema: { type: "object" } });
+    writeFixtureJson(packageDir, "aurotrone.plugin.json", { id, configSchema: { type: "object" } });
     const writeDescription = (description: string) =>
       writeFixtureJson(packageDir, "package.json", {
         name: id,
@@ -86,7 +86,7 @@ it.each(["global", "bundled", "bundled without package.json"] as const)(
       });
     } };`,
     );
-    const configFor = (workspace: string): OConfig => ({
+    const configFor = (workspace: string): AurotroneConfig => ({
       agents: { entries: { main: { workspace } } },
       plugins: {
         allow: [id],
@@ -135,7 +135,7 @@ it.each(["global", "bundled", "bundled without package.json"] as const)(
               snapshot.index,
             );
             expect(snapshotInstallRecords).toEqual(installRecords);
-            const registry = loadOPlugins({
+            const registry = loadAurotronePlugins({
               ...context,
               installRecords: snapshotInstallRecords,
               manifestRegistry: snapshot.manifestRegistry,

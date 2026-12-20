@@ -53,7 +53,7 @@ const reply = (value: unknown) => ({
   stdout: JSON.stringify(value),
   stderr: "",
 });
-function mockO(handle: (args: string[]) => ReturnType<typeof reply>) {
+function mockAurotrone(handle: (args: string[]) => ReturnType<typeof reply>) {
   vi.mocked(spawnSync).mockImplementation((command, args, options) => {
     if (command !== "aurotrone") {
       return originalChildProcess.spawnSync(command, args, options);
@@ -77,13 +77,13 @@ it.each(["2026.9.4", "2026.9.6", "2026.12.1"])(
     const root = dirs.make("survivor-cron-reader-seed-");
     const baselinePath = path.join(root, "legacy-operator-baseline.json");
     writeJson(baselinePath, {});
-    const config = path.join(root, "o.json");
+    const config = path.join(root, "aurotrone.json");
     writeJson(config, { agents: { ownership: "explicit", entries: { main: {}, ops: {} } } });
     if (version === "2026.12.1") {
       const defaultJob = jobs.find((job) => job.name === "survivor-default-owner");
       assert(defaultJob, "default-owner fixture missing");
       fs.mkdirSync(path.join(root, "state"));
-      const db = new DatabaseSync(path.join(root, "state/o.sqlite"));
+      const db = new DatabaseSync(path.join(root, "state/aurotrone.sqlite"));
       db.exec(
         "CREATE TABLE cron_jobs (job_id TEXT, agent_id TEXT, job_json TEXT, grant_definition_revision TEXT)",
       );
@@ -95,7 +95,7 @@ it.each(["2026.9.4", "2026.9.6", "2026.12.1"])(
       db.close();
     }
     const ran = new Set<string>();
-    mockO((args) => {
+    mockAurotrone((args) => {
       if (args[1] === "add") {
         expect(args.includes("--no-deliver")).toBe(version === "2026.9.6");
         const job = jobs.find((candidate) => candidate.name === args[args.indexOf("--name") + 1])!;
@@ -199,7 +199,7 @@ it.each([
     });
   }
   const transcriptRequests: unknown[] = [];
-  mockO((args) => {
+  mockAurotrone((args) => {
     if (args[1] === "list") {
       return reply({ jobs });
     }
@@ -232,7 +232,7 @@ it.each([
           : damage === "transcript-other-run"
             ? "another run"
             : marker(job.effectiveAgentId),
-        __o: {
+        __aurotrone: {
           id: `${request.cursor && damage !== "transcript-duplicate" ? "prompt" : "answer"}-${index}`,
           seq: request.cursor ? 1 : 2,
           ...(request.cursor ? { turnBoundary: true } : {}),

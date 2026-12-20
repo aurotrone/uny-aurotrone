@@ -38,8 +38,8 @@ function expectPartial(events: unknown[], text: string, runId: string) {
     expect.objectContaining({
       message: expect.objectContaining({
         role: "assistant",
-        oDisplayContent: [expect.objectContaining({ type: "text", text })],
-        oAbort: { aborted: true, origin: "rpc", runId },
+        aurotroneDisplayContent: [expect.objectContaining({ type: "text", text })],
+        aurotroneAbort: { aborted: true, origin: "rpc", runId },
       }),
     }),
   ]);

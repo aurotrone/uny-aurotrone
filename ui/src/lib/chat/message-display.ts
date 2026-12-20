@@ -11,7 +11,7 @@ export function resolveMessageDisplayMarkdown(
   message: unknown,
   normalizedMessage: NormalizedMessage,
 ): string {
-  const metadata = asNullableRecord(asNullableRecord(message)?.["__o"]);
+  const metadata = asNullableRecord(asNullableRecord(message)?.["__aurotrone"]);
   if (metadata?.truncated === true && metadata.reason === "oversized") {
     return t("chat.messages.tooLargeToDisplay");
   }
@@ -32,7 +32,7 @@ export function prepareChatMessageRender(message: unknown) {
   const normalizedMessage = normalizeMessage(message);
   const displayMarkdown = resolveMessageDisplayMarkdown(message, normalizedMessage);
   const record = asNullableRecord(message);
-  const metadata = asNullableRecord(record?.["__o"]);
+  const metadata = asNullableRecord(record?.["__aurotrone"]);
   let humanMentions: ReturnType<typeof readHumanMentions>;
   if ((record?.role === "user" || record?.role === "assistant") && metadata?.humanMentions) {
     const source =

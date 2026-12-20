@@ -7,16 +7,16 @@ import { expect, it, vi } from "vitest";
 import type { GatewayServer } from "./server-public.js";
 
 const installed = vi.hoisted(() => ({ root: "", buildId: "legacy-automatic-completion" }));
-vi.mock("../infra/o-root.js", async (original) => {
-  const actual = await original<typeof import("../infra/o-root.js")>();
+vi.mock("../infra/aurotrone-root.js", async (original) => {
+  const actual = await original<typeof import("../infra/aurotrone-root.js")>();
   return {
     ...actual,
-    resolveOPackageRootSync: (
-      options: Parameters<typeof actual.resolveOPackageRootSync>[0],
+    resolveAurotronePackageRootSync: (
+      options: Parameters<typeof actual.resolveAurotronePackageRootSync>[0],
     ) =>
       options?.moduleUrl?.includes("stale-install.")
         ? installed.root
-        : actual.resolveOPackageRootSync(options),
+        : actual.resolveAurotronePackageRootSync(options),
   };
 });
 vi.mock("./server-channels.js", async (original) => {
@@ -85,8 +85,8 @@ it("automatically completes the original Git update when its healthy schema-40 v
     JSON.stringify({ version: VERSION, buildId: installed.buildId }),
   );
   const receipt = {
-    target: "releases/candidate/o",
-    previous: "releases/previous/o",
+    target: "releases/candidate/aurotrone",
+    previous: "releases/previous/aurotrone",
     version: VERSION,
     buildId: installed.buildId,
     createdAt: Date.now(),
@@ -120,14 +120,14 @@ it("automatically completes the original Git update when its healthy schema-40 v
     const identity = readUpdateRunDriver(driver.pid);
     expect(identity).toBeDefined();
     expect(inspectUpdateRunDriver(identity!)).toBe("alive");
-    const { openOStateDatabase, closeOStateDatabaseAsync } =
-      await import("../state/o-state-db.js");
-    const { resolveOStateSqlitePath } = await import("../state/o-state-db.paths.js");
+    const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
+      await import("../state/aurotrone-state-db.js");
+    const { resolveAurotroneStateSqlitePath } = await import("../state/aurotrone-state-db.paths.js");
     const { createUpdateRunAsync, recordUpdateRunPhaseAsync } =
       await import("../infra/update-run-write.async.js");
     const { getUpdateRunAsync, listUpdateRunsAsync } =
       await import("../infra/update-run-reader.js");
-    openOStateDatabase();
+    openAurotroneStateDatabase();
     const run = await createUpdateRunAsync({
       trigger: "cli",
       target: { kind: "git" },
@@ -136,7 +136,7 @@ it("automatically completes the original Git update when its healthy schema-40 v
     await recordUpdateRunPhaseAsync(run.runId, "restarting");
     const { prepareLegacyTrialRun } = await import("../update/legacy-trial.js");
     await prepareLegacyTrialRun(run.runId, installed.root, () => {});
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const { createGatewaySchedulerClock } =
       await import("../test-utils/gateway-scheduler-clock.js");
     const clock = createGatewaySchedulerClock();
@@ -181,7 +181,7 @@ it("automatically completes the original Git update when its healthy schema-40 v
     expect(inspectUpdateRunDriver(identity!)).toBe("alive");
     expect(await fs.readFile(trialPath, "utf8")).toBe(JSON.stringify({ ...receipt, attempts: 1 }));
     driver.send({
-      databasePath: resolveOStateSqlitePath(),
+      databasePath: resolveAurotroneStateSqlitePath(),
       runningRoot: path.join(prefix, "aurotrone"),
     });
     expect((await exited)[0]).toBe(1);

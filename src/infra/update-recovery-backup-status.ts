@@ -1,6 +1,6 @@
 import { collectUpdateCaptureInventory } from "../commands/update-capture-cleanup.js";
 import { resolveStateDir } from "../config/paths.js";
-import { withOStateDatabaseReadSnapshot } from "../state/o-state-db-readonly.js";
+import { withAurotroneStateDatabaseReadSnapshot } from "../state/aurotrone-state-db-readonly.js";
 import { StateDatabaseOfflineMaintenanceError } from "./gateway-state-owner-errors.js";
 import {
   UpdateRecoveryForeignCaptureError,
@@ -50,7 +50,7 @@ function unreadableCapture(directory: string, error: unknown, isCapture = true) 
 }
 
 export async function inspectUpdateRecoveryBackups(readRun = getUpdateRunAsync) {
-  const { captures, evidence } = await withOStateDatabaseReadSnapshot(
+  const { captures, evidence } = await withAurotroneStateDatabaseReadSnapshot(
     async () => {
       const inventory = collectUpdateCaptureInventory({
         stateDir: resolveStateDir(process.env),
@@ -202,7 +202,7 @@ export async function inspectUpdateRecoveryBackups(readRun = getUpdateRunAsync) 
       terminalOutcome || unchanged ? "stale" : ambiguity ? "ambiguous" : "unresolved";
     const nextAction =
       status === "unresolved"
-        ? `Preserve current state and inspect ${ref.manifestPath} before manual recovery. See https://docs.o.ai/cli/update/repair-and-recovery#original-state-captures`
+        ? `Preserve current state and inspect ${ref.manifestPath} before manual recovery. See https://docs.aurotrone.ai/cli/update/repair-and-recovery#original-state-captures`
         : unchanged
           ? "aurotrone update cleanup"
           : "aurotrone update cleanup --dry-run";

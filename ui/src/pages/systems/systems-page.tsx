@@ -25,7 +25,7 @@ registerEnglishCatalog(registerSystemsEnglish);
 const REFRESH_MS = 15_000;
 
 export function SystemsPage(props: { controller: Systems; presented: boolean }) {
-  let desktopPanel: HTMLElementTagNameMap["o-desktop-panel"] | undefined;
+  let desktopPanel: HTMLElementTagNameMap["aurotrone-desktop-panel"] | undefined;
   const source = createMemo(() => props.controller);
   const isPresented = createMemo(() => props.presented);
   const projection = createMemo(() => projectOwner(source(), (value) => value));
@@ -98,7 +98,7 @@ export function SystemsPage(props: { controller: Systems; presented: boolean }) 
     };
   });
   return (
-    <o-systems-page>
+    <aurotrone-systems-page>
       <Show
         when={controller().current()}
         fallback={
@@ -116,7 +116,7 @@ export function SystemsPage(props: { controller: Systems; presented: boolean }) 
           }}
         />
       </Show>
-    </o-systems-page>
+    </aurotrone-systems-page>
   );
 }
 
@@ -150,7 +150,7 @@ function SystemsWorkspace(props: {
   controller: Systems;
   inventoryRead: ReturnType<typeof createSystemsRead>;
   presented: boolean;
-  onDesktopPanel: (panel: HTMLElementTagNameMap["o-desktop-panel"] | undefined) => void;
+  onDesktopPanel: (panel: HTMLElementTagNameMap["aurotrone-desktop-panel"] | undefined) => void;
 }) {
   const controller = () => props.controller;
   const row = () => controller().selected();

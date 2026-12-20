@@ -31,7 +31,7 @@ vi.mock("../logging/subsystem.js", async (importOriginal) => {
 });
 
 const suiteRootTracker = createSuiteTempRootTracker({
-  prefix: "o-pairing-local-credentials-",
+  prefix: "aurotrone-pairing-local-credentials-",
 });
 
 function requireToken(token: string | undefined): string {

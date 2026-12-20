@@ -97,7 +97,7 @@ describe("Git operation host lifecycle", () => {
         },
       ],
     ] as const;
-    const root = tempDirs.make("o-git-read-partial-clone-");
+    const root = tempDirs.make("aurotrone-git-read-partial-clone-");
     const { clone, commit } = await partialClone(root);
     const packDirectory = path.join(clone, ".git", "objects", "pack");
     const before = (await fs.readdir(packDirectory)).toSorted();
@@ -128,7 +128,7 @@ describe("Git operation host lifecycle", () => {
   });
 
   it("uses local PR statistics when Git supports disabling lazy fetches", async () => {
-    const root = tempDirs.make("o-pr-facts-partial-clone-");
+    const root = tempDirs.make("aurotrone-pr-facts-partial-clone-");
     const localOnly = (await gitResult(root, ["--no-lazy-fetch", "version"])).code === 0;
     const { clone, commit } = await partialClone(root);
     const blob = await git(clone, "rev-parse", `${commit}:README.md`);
@@ -177,7 +177,7 @@ describe("Git operation host lifecycle", () => {
   });
 
   it("bounds ignored dependency output during snapshot without losing private staged inputs", async () => {
-    const repo = await repository(tempDirs.make("o-ignored-inventory-"));
+    const repo = await repository(tempDirs.make("aurotrone-ignored-inventory-"));
     await fs.writeFile(path.join(repo, ".gitignore"), "dependencies/\nmedia/\nprivate.txt\n");
     await git(repo, "add", ".gitignore");
     await git(repo, "commit", "-m", "ignore generated and private files");
@@ -214,7 +214,7 @@ describe("Git operation host lifecycle", () => {
   });
 
   it("reuses snapshot status for an add/add directory replacement without losing nested repository protection", async () => {
-    const repo = await repository(tempDirs.make("o-snapshot-add-add-"));
+    const repo = await repository(tempDirs.make("aurotrone-snapshot-add-add-"));
     const blob = await git(repo, "rev-parse", "HEAD:README.md");
     await worktreeGit.requireGit(repo, ["update-index", "--index-info"], {
       input: Buffer.from(`100644 ${blob} 2\tentry\n100644 ${blob} 3\tentry\n`),
@@ -241,7 +241,7 @@ describe("Git operation host lifecycle", () => {
   it.skipIf(!supportsRawPathBytes)(
     "inspects ignored raw-byte directories without following symlinks",
     async () => {
-      const root = tempDirs.make("o-ignored-directory-bytes-");
+      const root = tempDirs.make("aurotrone-ignored-directory-bytes-");
       const repo = await repository(root);
       await fs.writeFile(path.join(repo, ".gitignore"), "dependencies/\n");
       const dependencies = path.join(repo, "dependencies");
@@ -266,7 +266,7 @@ describe("Git operation host lifecycle", () => {
   it.skipIf(process.platform === "win32")(
     "resolves unknown dirent types through runtime fixtures during cleanup inspection",
     async () => {
-      const repo = await repository(tempDirs.make("o-unknown-dirent-"));
+      const repo = await repository(tempDirs.make("aurotrone-unknown-dirent-"));
       await fs.writeFile(path.join(repo, ".gitignore"), "dependencies/\n");
       const rawDirectory = Buffer.concat([
         Buffer.from(`${repo}/dependencies/`),
@@ -289,7 +289,7 @@ describe("Git operation host lifecycle", () => {
   );
 
   it("still refuses an ignored inventory exceeding the cap after directory collapsing", async () => {
-    const repo = await repository(tempDirs.make("o-ignored-inventory-limit-"));
+    const repo = await repository(tempDirs.make("aurotrone-ignored-inventory-limit-"));
     await fs.writeFile(path.join(repo, ".gitignore"), "*.ignored\n");
     for (let index = 0; index < 64; index++) {
       await fs.writeFile(path.join(repo, `private-file-${index}.ignored`), "");
@@ -311,7 +311,7 @@ describe("Git operation host lifecycle", () => {
   });
 
   it("serves branch metadata while two independent diffs wait for Git", async () => {
-    const root = tempDirs.make("o-git-worker-read-priority-");
+    const root = tempDirs.make("aurotrone-git-worker-read-priority-");
     const repo = await repository(root);
     const peerRoot = path.join(root, "peer");
     await fs.mkdir(peerRoot);
@@ -369,7 +369,7 @@ describe("Git operation host lifecycle", () => {
   it.each(["cleanup-inspection", "snapshot"] as const)(
     "serves worktree preparation while %s waits for Git, without overlapping maintenance",
     async (maintenance) => {
-      const root = tempDirs.make("o-git-worker-worktree-priority-");
+      const root = tempDirs.make("aurotrone-git-worker-worktree-priority-");
       const repo = await repository(root);
       const peerRoot = path.join(root, "peer");
       await fs.mkdir(peerRoot);
@@ -465,7 +465,7 @@ describe("Git operation host lifecycle", () => {
   ] as const)(
     "joins the real Git fetch before $ending settles with $transport transport and $cleanup cleanup",
     async ({ ending, transport, cleanup }) => {
-      const root = tempDirs.make("o-git-worker-child-");
+      const root = tempDirs.make("aurotrone-git-worker-child-");
       const { clone, commit } = await partialClone(root);
       const connected = createDeferredCore();
       const sockets = new Set<Socket>();
@@ -595,7 +595,7 @@ describe("Git operation host lifecycle", () => {
   it.each(["canonical", "metadata"] as const)(
     "preserves late buffered %s cleanup errors after cancellation",
     async (kind) => {
-      const repo = await repository(tempDirs.make("o-git-worker-buffered-cleanup-"));
+      const repo = await repository(tempDirs.make("aurotrone-git-worker-buffered-cleanup-"));
       const held = createEnteredGate();
       const abort = new AbortController();
       const failure =
@@ -643,7 +643,7 @@ describe("Git operation host lifecycle", () => {
   );
 
   it("captures caller Git policy before a queued sizing request can be changed", async () => {
-    const repo = await repository(tempDirs.make("o-caller-git-admission-"));
+    const repo = await repository(tempDirs.make("aurotrone-caller-git-admission-"));
     const entered = createDeferredCore();
     const release = createDeferredCore();
     let held = false;
@@ -708,7 +708,7 @@ describe("Git operation host lifecycle", () => {
   it.each(["text", "buffered"] as const)(
     "revalidates authority before caller %s execution and preserves the host error",
     async (transport) => {
-      const root = tempDirs.make("o-caller-git-authority-");
+      const root = tempDirs.make("aurotrone-caller-git-authority-");
       const repo = await repository(root);
       const revocationGate = createEnteredGate();
       const revoked = new Error("caller Git authority revoked");
@@ -766,7 +766,7 @@ describe("Git operation host lifecycle", () => {
   it.each(["worker-error", "cancel", "uncertain"] as const)(
     "settles its snapshot temporary directory after %s",
     async (ending) => {
-      const root = tempDirs.make("o-git-worker-temporary-");
+      const root = tempDirs.make("aurotrone-git-worker-temporary-");
       const repo = await repository(root);
       await fs.writeFile(path.join(repo, "dirty.txt"), "pending recovery\n");
       const neighbor = path.join(root, "neighbor.txt");
@@ -836,7 +836,7 @@ describe("Git operation host lifecycle", () => {
             await gitResult(repo, [
               "show-ref",
               "--verify",
-              "refs/o/snapshots/temporary-lifecycle",
+              "refs/aurotrone/snapshots/temporary-lifecycle",
             ])
           ).code,
         ).not.toBe(0);
@@ -854,7 +854,7 @@ describe("Git operation host lifecycle", () => {
   it.each(["authority", "HEAD", "abort", "restart"] as const)(
     "preserves the checkout when snapshot publication is interrupted by %s",
     async (changed) => {
-      const root = tempDirs.make("o-git-worker-authority-");
+      const root = tempDirs.make("aurotrone-git-worker-authority-");
       const repo = await repository(root);
       const checkout = path.join(root, "worktree");
       await git(repo, "worktree", "add", "-b", "snapshot-source", checkout);
@@ -947,7 +947,7 @@ describe("Git operation host lifecycle", () => {
             await gitResult(repo, [
               "show-ref",
               "--verify",
-              "refs/o/snapshots/revoked-snapshot",
+              "refs/aurotrone/snapshots/revoked-snapshot",
             ])
           ).code,
         ).not.toBe(0);

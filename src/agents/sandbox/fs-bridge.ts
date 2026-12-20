@@ -6,7 +6,7 @@ import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/
 import { readFileDescriptorBounded } from "../../infra/boundary-file-read.js";
 import { parseDirectoryEntries, type DirectoryEntry } from "../../infra/directory-entries.js";
 import { isMissingPathError } from "../../infra/errors.js";
-import { assertNotOIdKey, omitOIdKeys } from "../o-id-key-path.js";
+import { assertNotAurotroneIdKey, omitAurotroneIdKeys } from "../aurotrone-id-key-path.js";
 import type {
   SandboxBackendCommandResult,
   SandboxFsBridgeContext,
@@ -156,7 +156,7 @@ class SandboxFsBridgeImpl implements SandboxFsBridge {
       }),
       signal: params.signal,
     });
-    return omitOIdKeys(
+    return omitAurotroneIdKeys(
       canonicalHostPath,
       parseDirectoryEntries(result.stdout.toString("utf8")),
     );
@@ -435,7 +435,7 @@ class SandboxFsBridgeImpl implements SandboxFsBridge {
 
   private resolveResolvedPath(params: { filePath: string; cwd?: string }): SandboxResolvedFsPath {
     const target = resolveSandboxFsPathWithMounts(this.pathInput(params));
-    assertNotOIdKey(target.hostPath);
+    assertNotAurotroneIdKey(target.hostPath);
     return target;
   }
 

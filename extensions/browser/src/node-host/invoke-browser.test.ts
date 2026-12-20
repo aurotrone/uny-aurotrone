@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import nodePath from "node:path";
-import "o/plugin-sdk/compiled-subprocess-testing";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   BROWSER_PROXY_ERROR_ENVELOPE,
@@ -58,8 +58,8 @@ const routes = vi.hoisted(() => ({
 }));
 
 const config = vi.hoisted(() => ({
-  current: {} as OConfig,
-  loadConfig: (): OConfig => config.current,
+  current: {} as AurotroneConfig,
+  loadConfig: (): AurotroneConfig => config.current,
 }));
 
 const uploads = vi.hoisted(() => ({
@@ -69,15 +69,15 @@ const uploads = vi.hoisted(() => ({
   ensureBrowserProxyUploadCleanup: vi.fn(async () => {}),
 }));
 
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: config.loadConfig,
   getRuntimeConfigSourceSnapshot: () => null,
   loadConfig: config.loadConfig,
 }));
 
-vi.mock("o/plugin-sdk/media-mime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/media-mime")>()),
+vi.mock("aurotrone/plugin-sdk/media-mime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-mime")>()),
   detectMime: vi.fn(async () => "image/png"),
 }));
 
@@ -354,7 +354,7 @@ describe("runBrowserProxyCommand", () => {
   });
 
   it("serializes plural action downloads without reading nested page paths", async () => {
-    await withTempDir("o-browser-proxy-action-", async (tempDir) => {
+    await withTempDir("aurotrone-browser-proxy-action-", async (tempDir) => {
       const firstPath = nodePath.join(tempDir, " first.txt ");
       const secondPath = nodePath.join(tempDir, "second.txt");
       const nestedPagePath = nodePath.join(tempDir, "page-controlled.txt");
@@ -396,7 +396,7 @@ describe("runBrowserProxyCommand", () => {
   });
 
   it("rejects an aggregate above the proxy transport budget", async () => {
-    await withTempDir("o-browser-proxy-limit-", async (tempDir) => {
+    await withTempDir("aurotrone-browser-proxy-limit-", async (tempDir) => {
       const firstPath = nodePath.join(tempDir, "first.bin");
       const secondPath = nodePath.join(tempDir, "second.bin");
       await Promise.all([fs.writeFile(firstPath, ""), fs.writeFile(secondPath, "")]);

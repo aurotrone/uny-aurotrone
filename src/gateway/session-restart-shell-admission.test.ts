@@ -17,13 +17,13 @@ import {
   shellCallReceipt,
   shellCallResultKey,
 } from "../config/sessions/transcript-shell-receipt.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
 const shellWriteOptions = { preserveActivity: true, skipMaintenance: true };
 
 function seedShellSession(runId: string) {
-  const db = openOAgentDatabase({ agentId: "main" });
+  const db = openAurotroneAgentDatabase({ agentId: "main" });
   const target = {
     agentId: "main",
     sessionId: `${runId}-window`,
@@ -74,7 +74,7 @@ it.each([
   { label: "short", callId: "actual-call" },
   { label: "long", callId: `call_123__thought__${"YWJj".repeat(7_500)}` },
 ])("launches and reconciles only the saved result for a $label call ID", async ({ callId }) =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const runId = "original";
     const { db, target, seed, attempt, admit, pendingShellCalls } = seedShellSession(runId);
     const options = { host: "gateway", ask: "off", admitShellCall: admit } as const;
@@ -181,7 +181,7 @@ it.each([
 );
 
 it("keeps pending approvals uncertain and records a deferred outcome only for its original call", async () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { db, target, seed, admit, pendingShellCalls } = seedShellSession("approval-owner");
     const pending = await admit("waiting");
     const denied = await admit("denied");

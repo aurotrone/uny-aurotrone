@@ -4,24 +4,24 @@ import { describe, expect, it, vi } from "vitest";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { SQLITE_IDLE_HANDLE_TTL_MS } from "../infra/sqlite-handle-lifecycle.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   AGENT_MEDIA_SCHEMA_VERSION,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "./o-agent-db-contract.js";
-import { withOAgentDatabaseReadOnly } from "./o-agent-db-readonly.js";
+} from "./aurotrone-agent-db-contract.js";
+import { withAurotroneAgentDatabaseReadOnly } from "./aurotrone-agent-db-readonly.js";
 import {
-  closeOAgentDatabaseByPath,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-  type OAgentDatabaseOptions,
-} from "./o-agent-db.js";
-import { stampAgentSchemaForTest } from "./o-agent-db.test-support.js";
+  closeAurotroneAgentDatabaseByPath,
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+  type AurotroneAgentDatabaseOptions,
+} from "./aurotrone-agent-db.js";
+import { stampAgentSchemaForTest } from "./aurotrone-agent-db.test-support.js";
 
 const stampQuery = "SELECT updated_at FROM schema_meta WHERE meta_key = 'primary'";
 
-function readStamp(options: OAgentDatabaseOptions, behavior?: { allowExtension?: boolean }) {
-  const result = withOAgentDatabaseReadOnly(
+function readStamp(options: AurotroneAgentDatabaseOptions, behavior?: { allowExtension?: boolean }) {
+  const result = withAurotroneAgentDatabaseReadOnly(
     ({ db }) => ({ db, stamp: db.prepare(stampQuery).get()?.updated_at }),
     options,
     behavior,
@@ -46,9 +46,9 @@ function inWriterTransaction<T>(connection: EngineConnection, operation: () => T
 
 describe("committed agent database reads", () => {
   it("reuses a separate reader while observing committed changes between writer transactions", async () => {
-    await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
       const options = { agentId: "main", env };
-      const owner = openOAgentDatabase(options);
+      const owner = openAurotroneAgentDatabase(options);
       owner.db.exec("UPDATE schema_meta SET updated_at = 101 WHERE meta_key = 'primary'");
       const reader = inWriterTransaction(owner.db, () => {
         owner.db.exec("UPDATE schema_meta SET updated_at = 202 WHERE meta_key = 'primary'");
@@ -79,7 +79,7 @@ describe("committed agent database reads", () => {
     {
       version: AGENT_MEDIA_SCHEMA_VERSION - 1,
       expectedError: {
-        name: "OAgentDatabaseMediaMigrationRequiredError",
+        name: "AurotroneAgentDatabaseMediaMigrationRequiredError",
         message: expect.stringContaining("run aurotrone doctor --fix to migrate persisted media"),
       },
     },
@@ -96,19 +96,19 @@ describe("committed agent database reads", () => {
   ])(
     "rejects a replacement at version $version before invoking a committed reader",
     async ({ version, expectedError }) => {
-      await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
         const options = { agentId: "main", env };
-        closeOAgentDatabaseByPath(resolveOAgentSqlitePath(options));
-        const { path: databasePath } = openOAgentDatabase(options);
+        closeAurotroneAgentDatabaseByPath(resolveAurotroneAgentSqlitePath(options));
+        const { path: databasePath } = openAurotroneAgentDatabase(options);
         let admitted: boolean;
         const read = () =>
-          withOAgentDatabaseReadOnly(({ db }) => {
+          withAurotroneAgentDatabaseReadOnly(({ db }) => {
             admitted = true;
             return db.prepare("SELECT agent_id FROM schema_meta WHERE meta_key = 'primary'").get();
           }, options);
         expect(read()).toEqual({ found: true, value: { agent_id: "main" } });
         admitted = false;
-        expect(closeOAgentDatabaseByPath(databasePath)).toBe(true);
+        expect(closeAurotroneAgentDatabaseByPath(databasePath)).toBe(true);
         fs.copyFileSync(databasePath, `${databasePath}.replacement`);
         fs.renameSync(`${databasePath}.replacement`, databasePath);
         {
@@ -124,9 +124,9 @@ describe("committed agent database reads", () => {
   );
 
   it("retires the committed reader before closing its owner's WAL", async () => {
-    await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
       const options = { agentId: "main", env };
-      const owner = openOAgentDatabase(options);
+      const owner = openAurotroneAgentDatabase(options);
       const reader = inWriterTransaction(owner.db, () => readStamp(options).db);
       expect(reader.isOpen).toBe(true);
       const originalWalClose = owner.walMaintenance.close.bind(owner.walMaintenance);
@@ -137,7 +137,7 @@ describe("committed agent database reads", () => {
           return originalWalClose(closeOptions);
         });
       try {
-        closeOAgentDatabaseByPath(owner.path);
+        closeAurotroneAgentDatabaseByPath(owner.path);
         expect(reader.isOpen).toBe(false);
         expect(walClose).toHaveBeenCalled();
       } finally {
@@ -149,9 +149,9 @@ describe("committed agent database reads", () => {
   it.runIf(typeof DatabaseSync.prototype.deserialize === "function")(
     "retires the reader before a failed native deserialize attempt without closing its writer",
     async () => {
-      await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
         const options = { agentId: "main", env };
-        const owner = openOAgentDatabase(options);
+        const owner = openAurotroneAgentDatabase(options);
         owner.db.exec("UPDATE schema_meta SET updated_at = 101 WHERE meta_key = 'primary'");
         const db = requireNativeSqliteDatabase(owner.db);
         const bytes = db.serialize();
@@ -172,13 +172,13 @@ describe("committed agent database reads", () => {
   );
 
   it("keeps committed reads available through nested callbacks", async () => {
-    await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
       const options = { agentId: "main", env };
-      const owner = openOAgentDatabase(options);
+      const owner = openAurotroneAgentDatabase(options);
       owner.db.exec("UPDATE schema_meta SET updated_at = 101 WHERE meta_key = 'primary'");
       inWriterTransaction(owner.db, () => {
         const retained = readStamp(options).db;
-        const result = withOAgentDatabaseReadOnly(({ db }) => {
+        const result = withAurotroneAgentDatabaseReadOnly(({ db }) => {
           expect(db === retained).toBe(true);
           const nested = readStamp(options);
           expect(nested.db === owner.db).toBe(false);
@@ -195,14 +195,14 @@ describe("committed agent database reads", () => {
   it.each([false, true])(
     "closes a leaked reader transaction when the callback throws=%s",
     async (throws) => {
-      await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
         const options = { agentId: "main", env };
-        const owner = openOAgentDatabase(options);
+        const owner = openAurotroneAgentDatabase(options);
         inWriterTransaction(owner.db, () => {
           const reader = readStamp(options).db;
           expect(reader.isOpen).toBe(true);
           const leak = () =>
-            withOAgentDatabaseReadOnly(({ db }) => {
+            withAurotroneAgentDatabaseReadOnly(({ db }) => {
               expect(db === reader).toBe(true);
               db.exec("BEGIN");
               db.prepare(stampQuery).get();
@@ -226,9 +226,9 @@ describe("committed agent database reads", () => {
   );
 
   it("keeps extension-capable reads isolated and one-shot", async () => {
-    await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
       const options = { agentId: "main", env };
-      const owner = openOAgentDatabase(options);
+      const owner = openAurotroneAgentDatabase(options);
       inWriterTransaction(owner.db, () => {
         const first = readStamp(options, { allowExtension: true });
         const second = readStamp(options, { allowExtension: true });
@@ -243,10 +243,10 @@ describe("committed agent database reads", () => {
   it.runIf(process.platform !== "win32")(
     "retires an old companion after its pathname is retargeted to another same-agent database",
     async () => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
-        const original = openOAgentDatabase({ agentId: "main", env: state.env });
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+        const original = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
         original.db.exec("UPDATE schema_meta SET updated_at = 101 WHERE meta_key = 'primary'");
-        const replacement = openOAgentDatabase({
+        const replacement = openAurotroneAgentDatabase({
           agentId: "main",
           env: state.env,
           path: state.path("replacement.sqlite"),
@@ -255,7 +255,7 @@ describe("committed agent database reads", () => {
         const alias = state.path("alias.sqlite");
         fs.symlinkSync(original.path, alias);
         const options = { agentId: "main", env: state.env, path: alias };
-        const owner = openOAgentDatabase(options);
+        const owner = openAurotroneAgentDatabase(options);
         const previousReader = inWriterTransaction(owner.db, () => readStamp(options).db);
         expect(previousReader.isOpen).toBe(true);
         fs.unlinkSync(alias);
@@ -273,9 +273,9 @@ describe("committed agent database reads", () => {
 });
 
 it("retries idle committed-reader close without losing its retained native handle", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
     const options = { agentId: "main", env };
-    const owner = openOAgentDatabase(options);
+    const owner = openAurotroneAgentDatabase(options);
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
       const reader = inWriterTransaction(owner.db, () => readStamp(options).db);

@@ -5,8 +5,8 @@ import {
   describePluginRegistrationContract,
   pluginRegistrationContractCases,
   registerVirtualTestPlugin,
-} from "o/plugin-sdk/plugin-test-contracts";
-import { withTempHome } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-test-contracts";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 
 function echoTool(prefix: string, home: string) {

@@ -5,9 +5,9 @@ import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import * as backoff from "../../infra/backoff.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
-import type { DB } from "../../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
-import * as leaseStore from "../../state/o-state-lease-store.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import * as leaseStore from "../../state/aurotrone-state-lease-store.js";
 import { createEnteredGate, createTestCheckpoint } from "../entered-gate.test-support.js";
 import {
   withWorktreeAllocationLease,
@@ -119,7 +119,7 @@ it("retains disk debt until native settlement after lease loss", async ({ signal
   const admitCreation = () => allocate(async (guard) => reserve(guard));
   try {
     await entered.waitBefore(operation, "snapshot was not admitted", signal);
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) =>
         executeSqliteQuerySync(
           db,
@@ -144,10 +144,10 @@ it("retains disk debt until native settlement after lease loss", async ({ signal
 
 it("retries failed reservation cleanup before admitting later disk writes", async () => {
   mockDiskSpace();
-  const release = leaseStore.releaseOStateLeaseInTransaction;
+  const release = leaseStore.releaseAurotroneStateLeaseInTransaction;
   const failure = new Error("injected reservation release failure");
   const fault = vi
-    .spyOn(leaseStore, "releaseOStateLeaseInTransaction")
+    .spyOn(leaseStore, "releaseAurotroneStateLeaseInTransaction")
     .mockImplementation((database, identity) => {
       if (identity.scope === WORKTREE_CAPACITY_RESERVATION_SCOPE) {
         throw failure;

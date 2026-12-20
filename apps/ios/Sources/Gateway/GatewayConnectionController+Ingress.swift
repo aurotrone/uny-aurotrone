@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 extension GatewayConnectionController {
     func prepareGatewayIngress(

@@ -5,8 +5,8 @@ import { withWorktreeAllocationLease } from "../agents/worktrees/allocation.js";
 import { reservePendingWorktree } from "../agents/worktrees/pending-slots.js";
 import { insertRegistryWorktree } from "../agents/worktrees/registry.js";
 import { makeWorktreeRecord } from "../agents/worktrees/service.test-support.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { buildBackupArchivePath } from "./backup-archive-path-policy.js";
 import {
@@ -33,7 +33,7 @@ describe("backup managed workspaces", () => {
   it.each([1, 17])(
     "backs up pre-Doctor state without rewriting schema %s",
     backupCase({ prefix: "backup-worktree-upgrade-" })(async (state, schemaVersion) => {
-      const databasePath = resolveOStateSqlitePath(state.env);
+      const databasePath = resolveAurotroneStateSqlitePath(state.env);
       const live = state.statePath("checkouts", "live");
       const removed = state.statePath("checkouts", "removed");
       await mkdirs(path.dirname(databasePath), live, removed);
@@ -105,8 +105,8 @@ describe("backup managed workspaces", () => {
         },
         worktreeRoot: state.statePath("custom-checkouts"),
       });
-      const agentPath = path.join(protectedAgent, "o-agent.sqlite");
-      openOAgentDatabase({ agentId: "main", path: agentPath, env: state.env });
+      const agentPath = path.join(protectedAgent, "aurotrone-agent.sqlite");
+      openAurotroneAgentDatabase({ agentId: "main", path: agentPath, env: state.env });
       for (const [id, root] of [
         ["old", oldRoot],
         ["custom", customRoot],

@@ -15,7 +15,7 @@ import {
   attachModelProviderRuntimePluginHandle,
   type ProviderRuntimePluginHandle,
 } from "../../../plugins/provider-hook-runtime.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { toToolDefinitions } from "../../agent-tool-definition-adapter.js";
 import type { StreamFn } from "../../runtime/index.js";
 import {
@@ -45,7 +45,7 @@ it.each([
   { surface: "retired tool", visible: ["read"], deferred: ["other"], native: false },
 ])("pairs the active cold checkpoint against the effective tool catalog: $surface", async (row) => {
   const { visible, deferred, native } = row;
-  await withOTestState({ label: "deferred-checkpoint" }, async (state) => {
+  await withAurotroneTestState({ label: "deferred-checkpoint" }, async (state) => {
     let request: ReturnType<typeof buildOpenAICompletionsParams> | undefined;
     // Capture serialization, then stop at the final request hook.
     const capture = new AbortController();

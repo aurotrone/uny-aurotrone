@@ -14,9 +14,9 @@ import {
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { encodePngRgb } from "../media/png-encode.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { loadPublicSessionShareTokenCodec } from "./control-ui-public-session-token.js";
 import { AUTH_TOKEN, createTestGatewayServer } from "./server-http.test-harness.js";
@@ -54,10 +54,10 @@ const FALLBACK = Buffer.from(
 );
 
 it.for([false, true])("serves and revokes cards (custom: %s)", async (custom, { signal }) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const artwork = `data:image/png;base64,${encodePngRgb(Buffer.from([19, 110, 166]), 1, 1).toString("base64")}`;
     const publicCard = custom ? { artwork } : undefined;
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         entries: { main: { identity: { name: "Scout", avatar: "private.png" }, publicCard } },
       },

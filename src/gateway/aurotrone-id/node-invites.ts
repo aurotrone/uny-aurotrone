@@ -6,7 +6,7 @@ import {
   type IrohEndpointKey,
   type NodeDescription,
   type Channel,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { AuthorityAccepted, AuthorityRefusal } from "./authority-result.js";
 import type { StoredAuro } from "./auro-store.js";
 import { isPendingExpired } from "./invite-expiry.js";

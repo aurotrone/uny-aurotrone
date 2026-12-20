@@ -42,7 +42,7 @@ const options = {
 };
 Object.assign(process.env, options.env);
 if (values.arm === "baseline") {
-  const target = new URL("../../src/state/o-state-db-existing-write.ts", import.meta.url)
+  const target = new URL("../../src/state/aurotrone-state-db-existing-write.ts", import.meta.url)
     .href;
   registerHooks({
     load(url, context, next) {
@@ -111,9 +111,9 @@ if (values.mode === "run" || values.mode === "resume") {
   writeFileSync(path.join(root, "results.json"), JSON.stringify(output, null, 2));
 } else if (values.mode === "seed") {
   const { createUpdateRun } = await import("../../src/infra/update-run-ledger.js");
-  const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+  const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
   const run = createUpdateRun({ trigger: "cli" }, options);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   using db = new DatabaseSync(databasePath);
   db.exec("PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0");
   const blob = db.prepare(

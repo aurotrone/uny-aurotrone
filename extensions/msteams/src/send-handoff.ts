@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { Interceptor, Middleware } from "@microsoft/teams.common";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { captureEffectAuthority } from "o/plugin-sdk/fetch-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { captureEffectAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
 
 export type MSTeamsSendHandoff = {
   assertDirectAdapterHandoff?: () => void;

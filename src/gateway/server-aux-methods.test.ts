@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { listCoreGatewayMethodNames } from "./methods/core-method-policy.js";
 import { createGatewayAuxHandlers } from "./server-aux-handlers.js";
 import { createGatewayAuxHandlerTestParams } from "./server-aux-handlers.test-support.js";
@@ -8,7 +8,7 @@ import type { GatewayRequestHandlers } from "./server-methods/types.js";
 
 describe("core and auxiliary method handler parity", () => {
   it("wires a dispatchable core or auxiliary handler for every core descriptor", async () => {
-    const fixture = await createOTestState({ label: "gateway-aux-methods" });
+    const fixture = await createAurotroneTestState({ label: "gateway-aux-methods" });
     const aux = createGatewayAuxHandlers(
       createGatewayAuxHandlerTestParams({ logChannels: { info: vi.fn() } }),
     );

@@ -290,7 +290,7 @@ sidebarTitle: "Voice and speech"
     cancellation. Discord `requireWakeName: true` and `consultPolicy: "always"`,
     and Voice Call `realtime.consultPolicy: "always"`, are rejected for
     GPT-Live. Each Discord speaker's delegated work keeps their identity and
-    permissions. In Voice Call, `o_end_call` and custom `realtime.tools`
+    permissions. In Voice Call, `aurotrone_end_call` and custom `realtime.tools`
     are unavailable on GPT-Live. See
     [GPT-Live in Discord](/channels/discord/voice-channels#gpt-live-in-discord)
     and [GPT-Live in Voice Call](/plugins/voice-call/realtime-and-streaming#gpt-live).

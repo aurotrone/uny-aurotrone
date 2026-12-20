@@ -1,4 +1,4 @@
-import { withEnv } from "o/plugin-sdk/test-env";
+import { withEnv } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import {
   FeishuSecretRefUnavailableError,

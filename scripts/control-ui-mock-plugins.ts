@@ -88,9 +88,9 @@ export function buildPluginDiscoveryMock(): PluginsCatalogBrowseResult {
         icon: "book-open",
       }),
       entry({
-        packageName: "@gendigital/sage-o",
+        packageName: "@gendigital/sage-aurotrone",
         name: "Gen Sage",
-        summary: "Safety for Agents — ADR layer for O.",
+        summary: "Safety for Agents — ADR layer for Aurotrone.",
         author: "gendigital",
         official: false,
         downloads: 19_609,
@@ -404,8 +404,8 @@ export function buildPluginInspectMock(options: PluginCatalogMockOptions = {}) {
       {
         source: {
           kind: "official-catalog",
-          spec: "aurohub:o/browser@1.4.0",
-          packageName: "o/browser",
+          spec: "aurohub:aurotrone/browser@1.4.0",
+          packageName: "aurotrone/browser",
           integrity: "2f7c1a9be03d5c44a8a14a4e9d0d5375f4f3f0f5f7f1b9f2c3d4e5f60718293a",
           integrityKind: "sha256",
         },
@@ -420,7 +420,7 @@ export function buildPluginInspectMock(options: PluginCatalogMockOptions = {}) {
     [
       "canvas",
       {
-        source: { kind: "official-catalog", packageName: "o/canvas" },
+        source: { kind: "official-catalog", packageName: "aurotrone/canvas" },
         declared: { tools: ["canvas_render"] },
       },
     ],
@@ -472,8 +472,8 @@ function installPluginLifecycleMock(
   catalog: ReturnType<typeof buildPluginCatalogMock>,
   inspections: ReturnType<typeof buildPluginInspectMock>,
 ): void {
-  const gateway = (window as Window & { oControlUiE2eGateway?: ControlUiMockGateway })
-    .oControlUiE2eGateway;
+  const gateway = (window as Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway })
+    .aurotroneControlUiE2eGateway;
   if (!gateway) {
     return;
   }
@@ -488,7 +488,7 @@ function installPluginLifecycleMock(
         .map((plugin) => ({
           score: 1,
           package: {
-            name: `o/${plugin.id}`,
+            name: `aurotrone/${plugin.id}`,
             displayName: plugin.name,
             family: "code-plugin",
             channel: "official",
@@ -519,7 +519,7 @@ function installPluginLifecycleMock(
       const plugin =
         params.source === "aurohub"
           ? [...plugins.values()].find(
-              (entry) => entry.install && `o/${entry.id}` === params.packageName,
+              (entry) => entry.install && `aurotrone/${entry.id}` === params.packageName,
             )
           : params.pluginId
             ? plugins.get(params.pluginId)

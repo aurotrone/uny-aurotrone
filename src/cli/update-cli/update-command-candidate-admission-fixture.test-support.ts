@@ -9,9 +9,9 @@ import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoin
 import { runtimeProcessScriptEntrypoints } from "../../infra/runtime-process-manifest.js";
 import type { UpdateAdmissionContext } from "../../infra/update-admission-contract.js";
 import type { UpdateAdmissionVerdict } from "../../infra/update-run-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/o-agent-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { createCommandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import { writeJsonFixture, writeNpmPackageInstall } from "./update-cli-package.test-support.js";
 import { isLegacyUpdateDoctorCommand } from "./update-command-transport.test-support.js";
@@ -96,7 +96,7 @@ export function createCandidateAdmissionFixtures(f: CandidateAdmissionFixture) {
       contexts.push(JSON.parse(fsSync.readFileSync(contextPath, "utf8")) as UpdateAdmissionContext);
       events.push("admission");
       databaseExistsAtAdmission.push(
-        fsSync.existsSync(resolveOStateSqlitePath(options.env)),
+        fsSync.existsSync(resolveAurotroneStateSqlitePath(options.env)),
       );
       const child = Object.assign(new EventEmitter(), {
         stdout: new PassThrough(),

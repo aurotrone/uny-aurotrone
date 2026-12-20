@@ -1,13 +1,13 @@
-import { withSqliteReadOnlyInspection } from "o/plugin-sdk/sqlite-runtime";
+import { withSqliteReadOnlyInspection } from "aurotrone/plugin-sdk/sqlite-runtime";
 import {
   executeSqliteQueryTakeFirstSync,
   getNodeSqliteKysely,
 } from "../../../../../src/infra/kysely-sync.js";
-import type { DB } from "../../../../../src/state/o-state-db.generated.js";
-import { resolveOStateSqlitePath } from "../../../../../src/state/o-state-db.paths.js";
+import type { DB } from "../../../../../src/state/aurotrone-state-db.generated.js";
+import { resolveAurotroneStateSqlitePath } from "../../../../../src/state/aurotrone-state-db.paths.js";
 
 export function publicationProcessReceipt(env: NodeJS.ProcessEnv, requestId: string) {
-  return withSqliteReadOnlyInspection(resolveOStateSqlitePath(env), (database) =>
+  return withSqliteReadOnlyInspection(resolveAurotroneStateSqlitePath(env), (database) =>
     executeSqliteQueryTakeFirstSync(
       database,
       getNodeSqliteKysely<DB>(database)

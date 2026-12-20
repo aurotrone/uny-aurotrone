@@ -6,8 +6,8 @@ import {
   markGatewayRestartDraining,
   resetGatewayWorkAdmission,
 } from "../../../process/gateway-work-admission.js";
-import { closeOStateDatabaseAsync } from "../../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
+import { closeAurotroneStateDatabaseAsync } from "../../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
 import * as persistence from "./subagent-registry-persistence.js";
 import { withQueuedRegistrationFixture } from "./subagent-registry-queued-registration.test-support.js";
 
@@ -97,8 +97,8 @@ it.each(["live", "closing"] as const)(
           "Recovery did not reserve its mutation",
         );
         if (lifecycle === "closing") {
-          closing = closeOStateDatabaseAsync();
-          expect(() => captureOStateWorkerContext()).toThrow("read admission is closed");
+          closing = closeAurotroneStateDatabaseAsync();
+          expect(() => captureAurotroneStateWorkerContext()).toThrow("read admission is closed");
         }
         write.release();
         await expect(waiting).resolves.toBeUndefined();
@@ -154,7 +154,7 @@ it.each([false, true])(
           waiting,
           "Wait did not reach reconciliation",
         );
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         release.resolve();
         if (unknown) {
           await expect(waiting).rejects.toBe(fault);

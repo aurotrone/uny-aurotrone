@@ -3,11 +3,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import type { ISyncData, IRooms, IStoredClientOpts } from "matrix-js-sdk/lib/matrix.js";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
-import { sha256Hex as digestText } from "o/plugin-sdk/node-crypto-runtime";
-import { asSafeIntegerInRange } from "o/plugin-sdk/number-runtime";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { sha256Hex as digestText } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { asSafeIntegerInRange } from "aurotrone/plugin-sdk/number-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { chunkMatrixStateJson, readMatrixStateChunks } from "../chunked-state.js";
 import { resolveMatrixSqliteStateEnv } from "../sqlite-state.js";
 
@@ -174,7 +174,7 @@ export async function readLegacyMatrixSyncCacheState(
   storageRootDir: string,
 ): Promise<PersistedMatrixSyncStore | null> {
   const { decodeUtf8Input, Utf8InputError } =
-    await import("o/plugin-sdk/runtime-doctor-migrations");
+    await import("aurotrone/plugin-sdk/runtime-doctor-migrations");
   try {
     const raw = decodeUtf8Input(
       await fs.readFile(resolveLegacySyncCachePath(storageRootDir)),

@@ -106,8 +106,8 @@ vi.mock("./worker-task-pool.js", async (importOriginal) => {
   };
 });
 
-const selectionKey = Symbol.for("o.bunSqliteLibrarySelection");
-const inheritedKeys = ["o.bunSqliteLibrarySelection", "o.sqliteRuntimeCapabilities"];
+const selectionKey = Symbol.for("aurotrone.bunSqliteLibrarySelection");
+const inheritedKeys = ["aurotrone.bunSqliteLibrarySelection", "aurotrone.sqliteRuntimeCapabilities"];
 const storeUrl = new URL("./sqlite-worker-store.test-support.ts", import.meta.url);
 type Store = SqliteWorkerStore<FixtureOperations>;
 const stores = new Set<Store>();
@@ -320,7 +320,7 @@ describe("Bun SQLite process selection and worker inheritance", () => {
       setCloseCapability(capable);
       const parent = await import("./bun-sqlite-library.js");
       const decision = await parent.initializeSqliteRuntimeCapabilities();
-      expect(runtime.environment.get("o.sqliteRuntimeCapabilities")).toBe(decision);
+      expect(runtime.environment.get("aurotrone.sqliteRuntimeCapabilities")).toBe(decision);
       expect(Object.isFrozen(decision)).toBe(true);
       const worker = await enterWorkerHeap();
       expect(worker.getSqliteRuntimeCapabilities()).toEqual(decision);
@@ -354,8 +354,8 @@ describe("Bun SQLite process selection and worker inheritance", () => {
         `
         const { parentPort, getEnvironmentData } = require("node:worker_threads");
         parentPort.on("message", () => parentPort.postMessage({
-          library: getEnvironmentData("o.bunSqliteLibrarySelection"),
-          capabilities: getEnvironmentData("o.sqliteRuntimeCapabilities"),
+          library: getEnvironmentData("aurotrone.bunSqliteLibrarySelection"),
+          capabilities: getEnvironmentData("aurotrone.sqliteRuntimeCapabilities"),
         }));
       `,
         { eval: true, execArgv: [] },

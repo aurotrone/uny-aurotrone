@@ -3,7 +3,7 @@ import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { expect, it, vi } from "vitest";
 import { buildQaGatewayConfig } from "../../../../extensions/qa-lab/test-api.js";
 import type {
@@ -128,7 +128,7 @@ it("pins skill bundles through worker authoring and lifecycle changes", async (c
       published = await createPublishedWireWorkspace(instance.state.root);
       const authConfig = JSON.parse(
         await fs.readFile(instance.configPath, "utf8"),
-      ) as OConfig;
+      ) as AurotroneConfig;
       const config = buildQaGatewayConfig({
         bind: "loopback",
         gatewayPort: instance.port,
@@ -358,7 +358,7 @@ it("pins skill bundles through worker authoring and lifecycle changes", async (c
       expect(outside(workerSkillDir, await fs.realpath(instance.stateDir))).toBe(true);
       const turnResourceDir = (directory: string) => {
         const [first] = path.relative(remoteCwd, directory).split(path.sep);
-        expect(first).toMatch(/^o-inbound-[0-9a-f-]{36}$/u);
+        expect(first).toMatch(/^aurotrone-inbound-[0-9a-f-]{36}$/u);
         return path.join(remoteCwd, first!);
       };
       const materializationDir = turnResourceDir(workerSkillDir);

@@ -1,4 +1,4 @@
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import {
   resolveDisplaySessionKey,
   resolveInternalSessionKey,
@@ -6,7 +6,7 @@ import {
 } from "../../tools/sessions-helpers.js";
 
 export function resolveSubagentSpawnOwnership(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentSessionKey?: string;
   completionOwnerKey?: string;
 }) {

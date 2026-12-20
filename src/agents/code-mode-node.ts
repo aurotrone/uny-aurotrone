@@ -80,8 +80,8 @@ const idlePools = new Map<NodePool, { job: GatewayScheduledJob; expired: boolean
 const poolLifetimes = new WeakMap<LegacyPluginSdkResourceHost, NodePoolLifetime>();
 let nextPoolId = 0;
 const MAX_IDLE_POOLS = 8;
-const memoryPressure = channel("o.memory.critical");
-const gcStorm = channel("o.code-mode.gc-storm");
+const memoryPressure = channel("aurotrone.memory.critical");
+const gcStorm = channel("aurotrone.code-mode.gc-storm");
 let nextGcStormRetirementAt = 0;
 
 function removeIdlePool(owner: NodePool): void {

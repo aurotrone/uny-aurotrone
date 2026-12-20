@@ -16,7 +16,7 @@ import {
   persistAbortedPartials,
 } from "./chat-transcript-persistence.runtime.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-node-loss-transcript-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-node-loss-transcript-");
 
 it.each(["", "Partial reply"])(
   "saves outcome-unknown results for each unfinished tool with partial text %j",

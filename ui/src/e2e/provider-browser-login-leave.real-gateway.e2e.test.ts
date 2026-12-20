@@ -45,7 +45,7 @@ async function beginSignIn(page: Page, context: BrowserContext): Promise<Page> {
   await page.locator("[data-models-catalog-search]").fill(loginProvider);
   await page.locator(`[data-models-catalog-provider="${loginProvider}"] button`).click();
   const method = page
-    .locator("o-modal-dialog")
+    .locator("aurotrone-modal-dialog")
     .getByRole("button", { name: loginLabel, exact: true });
   const link = page.locator(".wizard-step__external-link");
   await method.or(link).first().waitFor();
@@ -61,14 +61,14 @@ async function beginSignIn(page: Page, context: BrowserContext): Promise<Page> {
 }
 
 async function finishSignIn(page: Page, providerPage: Page): Promise<void> {
-  await page.locator("o-modal-dialog").getByText(loginLabel).first().waitFor();
+  await page.locator("aurotrone-modal-dialog").getByText(loginLabel).first().waitFor();
   const callback = providerPage.waitForResponse(
     (response) => new URL(response.url()).pathname === "/oauth/provider/callback",
   );
   await providerPage.getByRole("button", { name: "Approve sign-in" }).click();
   expect((await callback).status()).toBe(200);
   await page
-    .locator("o-modal-dialog")
+    .locator("aurotrone-modal-dialog")
     .getByRole("heading", { name: `${loginLabel} connected`, exact: true })
     .waitFor();
 }

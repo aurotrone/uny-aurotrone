@@ -3,7 +3,7 @@ import type { DOMWindow } from "jsdom";
 import type { Environment } from "vitest/runtime";
 
 const require = process.getBuiltinModule("module").createRequire(import.meta.url);
-const adapterInstalled = Symbol.for("o.vitest.jsdom-adapter");
+const adapterInstalled = Symbol.for("aurotrone.vitest.jsdom-adapter");
 export type JsdomCustomElementDefinition = { name: string };
 
 const VITEST_SPY_FRAME = /[\\/]node_modules[\\/]vitest[\\/]dist[\\/]chunks[\\/]spy\.[^\\/]+\.js:/u;

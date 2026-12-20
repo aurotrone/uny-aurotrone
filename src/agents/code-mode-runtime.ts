@@ -1,7 +1,7 @@
 import { asPositiveInteger } from "@aurotrone/normalization-core/number-coercion";
 import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
 import { normalizeAgentModelRefForConfig } from "../config/model-input.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { CodeModeConfig as AuthoredCodeModeConfig } from "../config/types.tools.js";
 import { clampNumber } from "../utils.js";
 import { resolveAgentConfig } from "./agent-scope-config.js";
@@ -68,7 +68,7 @@ function normalizeCodeModeRawConfig(
 }
 
 export function resolveCodeModeConfig(
-  config?: OConfig,
+  config?: AurotroneConfig,
   agentId?: string,
   model?: { provider: string; modelId: string },
   profileDefaults?: Readonly<Partial<CodeModeConfig>>,

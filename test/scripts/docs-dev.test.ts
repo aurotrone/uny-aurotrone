@@ -11,7 +11,7 @@ const wrapper = path.resolve("scripts/docs-dev.mjs");
 const run = (...args: string[]) =>
   spawnSync(process.execPath, [wrapper, ...args], { encoding: "utf8" });
 function makeSite(installed = false) {
-  const site = createTempDir("o-docs-site-");
+  const site = createTempDir("aurotrone-docs-site-");
   const { write } = files(site);
   write("package.json", JSON.stringify({ scripts: { "docs:build:preview": "node preview.cjs" } }));
   if (installed) {

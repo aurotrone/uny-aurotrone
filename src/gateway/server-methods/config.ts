@@ -31,7 +31,7 @@ import {
 } from "../../config/runtime-schema.js";
 import { lookupConfigSchema } from "../../config/schema.js";
 import { projectRuntimeChangesOntoSource } from "../../config/source-value-projection.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { redactToolDetail } from "../../logging/redact.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
@@ -226,7 +226,7 @@ async function prepareConfigReplacementOrRespond(
   };
 }
 
-function listExplicitAgentRosterIds(config: OConfig): string[] {
+function listExplicitAgentRosterIds(config: AurotroneConfig): string[] {
   const roster = readAgentRosterProperty(config);
   if (roster?.kind === "entries" && isRecord(roster.value)) {
     return Object.keys(roster.value);
@@ -240,8 +240,8 @@ function listExplicitAgentRosterIds(config: OConfig): string[] {
 }
 
 function rejectDroppedAgentRosterEntries(params: {
-  currentConfig: OConfig;
-  submittedConfig: OConfig;
+  currentConfig: AurotroneConfig;
+  submittedConfig: AurotroneConfig;
   respond: RespondFn;
 }): boolean {
   const submittedIds = new Set(
@@ -263,7 +263,7 @@ function rejectDroppedAgentRosterEntries(params: {
 }
 
 async function ensureResolvableSecretRefsOrRespond(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   respond: RespondFn;
 }): Promise<PreparedSecretsRuntimeSnapshot | null> {
   try {
@@ -308,8 +308,8 @@ async function commitConfigRestartWrite(params: {
   requestParams: unknown;
   mode: ConfigRestartWriteMode;
   writeSnapshot: Awaited<ReturnType<typeof readConfigFileSnapshotForWrite>>;
-  writeConfig: OConfig;
-  nextConfig: OConfig;
+  writeConfig: AurotroneConfig;
+  nextConfig: AurotroneConfig;
   client: Parameters<typeof resolveControlPlaneActor>[0];
   context: GatewayRequestContext;
   respond: RespondFn;
@@ -638,7 +638,7 @@ export const configHandlers: GatewayRequestHandlers = {
       return;
     }
     const normalizedPatch = normalizeSubmittedConfigModelRefs(
-      parsedRes.parsed as OConfig,
+      parsedRes.parsed as AurotroneConfig,
       modelIdNormalizationPolicies,
     );
     if (hashlessPatch && !hasHashlessPatchLwwStructure(normalizedPatch)) {

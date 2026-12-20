@@ -1,4 +1,4 @@
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { zaloPlugin } from "./channel.js";
 import {

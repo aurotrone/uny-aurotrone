@@ -1,11 +1,11 @@
 import { once } from "node:events";
 import net from "node:net";
 import { createInterface } from "node:readline";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { incomingCall, pendingDial } from "./fixtures.test-support.js";
 import { HelperClient, type Payload } from "./helper-wire.test-support.js";

@@ -1,6 +1,6 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 
-const LEGACY_OAUTH_REF_SOURCE = "o-credentials";
+const LEGACY_OAUTH_REF_SOURCE = "aurotrone-credentials";
 export const LEGACY_OAUTH_REF_PROVIDER = "openai-codex";
 
 export type LegacyOAuthRef = {

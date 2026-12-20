@@ -9,17 +9,17 @@ import { readCurrentConfigForPolicyCheck } from "../config/io.js";
 import { listConfiguredMcpServers } from "../config/mcp-config.js";
 import { resolveConfigPath } from "../config/paths.js";
 import { redactSensitiveArgv } from "../config/redact-argv.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { assertCliInspectionSnapshotSize } from "../infra/sqlite-snapshot-policy.js";
 import { redactSensitiveText } from "../logging/redact.js";
 import { defaultRuntime as runtime, writeRuntimeJson } from "../runtime.js";
-import { isStatePostgres } from "../state/o-state-db-engine.js";
+import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
 import {
   withArtifactPreservingStateReads,
-  withOStateDatabaseReadSnapshot,
-} from "../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { withOStateLease } from "../state/o-state-lease.js";
+  withAurotroneStateDatabaseReadSnapshot,
+} from "../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { withAurotroneStateLease } from "../state/aurotrone-state-lease.js";
 import { applyTemplateAddPlanStateless } from "../templates/add-stateless.js";
 import { TEMPLATE_ADD_RESULT_SCHEMA_VERSION, TemplateAddMutationError } from "../templates/add.js";
 import {
@@ -254,7 +254,7 @@ export async function runTemplatesAddCommand(
     if (!isStatePostgres()) {
       try {
         assertCliInspectionSnapshotSize(
-          resolveOStateSqlitePath(),
+          resolveAurotroneStateSqlitePath(),
           "Template preview",
           "Preview the template in an isolated Aurotrone profile with comparable configuration.",
         );
@@ -272,7 +272,7 @@ export async function runTemplatesAddCommand(
       }
     }
     return await withArtifactPreservingStateReads(() =>
-      withOStateDatabaseReadSnapshot(() => run({ mode: "preview" })),
+      withAurotroneStateDatabaseReadSnapshot(() => run({ mode: "preview" })),
     );
   }
   return await runWithLocalStateOwner({
@@ -290,7 +290,7 @@ export async function runTemplatesAddCommand(
 async function runTemplatesAddFromSource(
   result: TemplateReadResult,
   opts: TemplatesAddOptions,
-  config: OConfig,
+  config: AurotroneConfig,
   request: TemplateAddLocalRequest,
   trust?: AuroHubTemplateTrust,
   persistSource?: () => Promise<TemplateReadResult>,
@@ -465,7 +465,7 @@ async function runTemplatesAddFromSource(
     const assertCurrentAvailability = () =>
       assertTemplatesEnabled(readCurrentConfigForPolicyCheck({ configPath, env: configEnv }));
     assertCurrentAvailability();
-    addResult = await withOStateLease(
+    addResult = await withAurotroneStateLease(
       {
         scope: "core:agent-deletion",
         key: plan.agent.finalId,

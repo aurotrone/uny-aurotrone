@@ -88,7 +88,7 @@ const memoryAction: AgentToolActionDescriptor = Object.freeze({
   family: "data",
   operation: "memory",
 });
-const oAction: AgentToolActionDescriptor = Object.freeze({
+const aurotroneAction: AgentToolActionDescriptor = Object.freeze({
   family: "tool",
   operation: "aurotrone",
 });
@@ -155,7 +155,7 @@ export function bindAssembledAgentToolActionDescriptor(tool: AnyAgentTool): void
   }
   const kind = getPluginToolMeta(tool)?.kind;
   const memory = kind === "memory" || (Array.isArray(kind) && kind.includes("memory"));
-  bindAgentToolActionDescriptor(tool, memory ? memoryAction : oAction);
+  bindAgentToolActionDescriptor(tool, memory ? memoryAction : aurotroneAction);
 }
 
 export function copyAgentToolMetadata<T extends AnyAgentTool>(

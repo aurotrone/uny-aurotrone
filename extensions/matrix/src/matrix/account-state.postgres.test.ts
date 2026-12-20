@@ -4,8 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { getEnvironmentData } from "node:worker_threads";
-import * as state from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+import * as state from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getMatrixRuntime } from "../runtime.js";
@@ -18,9 +18,9 @@ import { persistIdbToDisk, restoreIdbFromDisk } from "./sdk/idb-persistence.js";
 import * as idb from "./sdk/idb-persistence.test-helpers.js";
 import type { MatrixStoredRecoveryKey } from "./sdk/types.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
-const databasePrefix = "o-matrix-postgres-conformance";
+const databasePrefix = "aurotrone-matrix-postgres-conformance";
 const cryptoDatabase = `${databasePrefix}::matrix-sdk-crypto`;
 const auth = {
   homeserver: "https://matrix.example.org",
@@ -76,15 +76,15 @@ describe.skipIf(!connection)("Matrix account-root PostgreSQL persistence", () =>
     );
 
   function readAnchor(root: string): Anchor | undefined {
-    using anchor = new DatabaseSync(path.join(root, "state", "o.sqlite"), {
+    using anchor = new DatabaseSync(path.join(root, "state", "aurotrone.sqlite"), {
       readOnly: true,
     });
     if (
-      !anchor.prepare("SELECT 1 FROM sqlite_master WHERE name = ?").get("o_engine_anchor")
+      !anchor.prepare("SELECT 1 FROM sqlite_master WHERE name = ?").get("aurotrone_engine_anchor")
     ) {
       return undefined;
     }
-    return anchor.prepare("SELECT engine, schema FROM o_engine_anchor").get() as
+    return anchor.prepare("SELECT engine, schema FROM aurotrone_engine_anchor").get() as
       | Anchor
       | undefined;
   }
@@ -105,7 +105,7 @@ describe.skipIf(!connection)("Matrix account-root PostgreSQL persistence", () =>
     await idb.clearAllIndexedDbState({ databasePrefix });
     try {
       for (const root of roots) {
-        if (!fs.existsSync(path.join(root, "state", "o.sqlite"))) {
+        if (!fs.existsSync(path.join(root, "state", "aurotrone.sqlite"))) {
           continue;
         }
         const anchor = readAnchor(root);
@@ -149,7 +149,7 @@ describe.skipIf(!connection)("Matrix account-root PostgreSQL persistence", () =>
       await expect(readKey(secondary)).resolves.toBeNull();
       expect(fs.existsSync(primary.idbSnapshotPath)).toBe(false);
 
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const primaryAnchor = readAnchor(primary.rootDir);
       const secondaryAnchor = readAnchor(secondary.rootDir);
       expect(primaryAnchor?.engine).toBe("postgres");
@@ -172,7 +172,7 @@ describe.skipIf(!connection)("Matrix account-root PostgreSQL persistence", () =>
       const rotated = await accountPaths("rotated", "synthetic-new-token");
       expect(rotated.rootDir).toBe(original.rootDir);
       await expect(readKey(rotated)).resolves.toEqual(recoveryKey);
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       expect(readAnchor(rotated.rootDir)).toEqual(originalAnchor);
     });
   });
@@ -184,7 +184,7 @@ describe.skipIf(!connection)("Matrix account-root PostgreSQL persistence", () =>
       await writeKey(native);
       await restartStores();
       await expect(readKey(native)).resolves.toEqual(recoveryKey);
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       expect(readAnchor(native.rootDir)).toBeUndefined();
     });
   });

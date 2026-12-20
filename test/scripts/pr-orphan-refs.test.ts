@@ -73,8 +73,8 @@ function fixture(command: CommandFixture) {
   git("remote", "add", "origin", "https://github.com/fixture/repo.git");
   git("update-ref", "refs/remotes/origin/main", landed);
   git("branch", "pr-43", head);
-  const outcomeRef = "refs/o/pr-merge-outcomes/42";
-  const bindingRef = "refs/o/pr-workflow-bindings/42";
+  const outcomeRef = "refs/aurotrone/pr-merge-outcomes/42";
+  const bindingRef = "refs/aurotrone/pr-workflow-bindings/42";
   git("update-ref", bindingRef, base);
   const record = {
     version: 1,
@@ -370,7 +370,7 @@ fs.writeFileSync(file,fs.readFileSync(file,"utf8").replace(/^pick /m,"edit "));
               : fault === "linked-configuration"
                 ? `git("-C", ${JSON.stringify(other)}, "config", "--worktree", "branch.temp/pr-42.description", "new owner");`
                 : fault === "operation"
-                  ? `git("update-ref", "refs/o/pr-operation-locks/42", ${JSON.stringify(f.base)});`
+                  ? `git("update-ref", "refs/aurotrone/pr-operation-locks/42", ${JSON.stringify(f.base)});`
                   : `fs.mkdirSync(${JSON.stringify(join(f.repo, ".worktrees/pr-42"))}, {recursive:true});`;
     writeFileSync(
       join(hooks, "reference-transaction"),
@@ -522,7 +522,7 @@ if(process.argv[2] === "prepared" && input.includes(" refs/heads/pr-42\\n")) {
           nativeHead: f.head,
           nativeTree: f.git("rev-parse", `${f.head}^{tree}`),
           nativeIdentity: "1:2",
-          binding: { ref: "refs/o/pr-workflow-bindings/42", oid: f.base },
+          binding: { ref: "refs/aurotrone/pr-workflow-bindings/42", oid: f.base },
           localRefs: { "pr-42": f.head, "pr-42-prep": f.head, "temp/pr-42": f.base },
           remote: {
             head: f.head,
@@ -566,7 +566,7 @@ if(process.argv[2] === "prepared" && input.includes(" refs/heads/pr-42\\n")) {
   it("refuses an indeterminate operation lock without changing it, even in dry-run", async ({
     f,
   }) => {
-    const lock = "refs/o/pr-operation-locks/42";
+    const lock = "refs/aurotrone/pr-operation-locks/42";
     f.git("update-ref", lock, f.base);
     const before = f.refs();
     for (const extra of [["--dry-run"], []]) {
@@ -590,7 +590,7 @@ if(process.argv[2] === "prepared" && input.includes(" refs/heads/pr-42\\n")) {
       file,
       `version=3\nstate=active\npgid=${ps("pgid=")}\nsupervisor_pid=${process.pid}\nsupervisor_birth=${ps("lstart=")}\ntoken=11111111-1111-4111-8111-111111111111\n`,
     );
-    f.git("update-ref", "refs/o/pr-operation-locks/42", f.git("hash-object", "-w", file));
+    f.git("update-ref", "refs/aurotrone/pr-operation-locks/42", f.git("hash-object", "-w", file));
     const before = f.refs();
     const result = await f.run();
     expect(result.status, result.output).not.toBe(0);
@@ -598,13 +598,13 @@ if(process.argv[2] === "prepared" && input.includes(" refs/heads/pr-42\\n")) {
   });
 
   it("refuses a dangling symbolic operation lock in dry-run", async ({ f }) => {
-    const ref = "refs/o/pr-operation-locks/42";
-    f.git("symbolic-ref", ref, "refs/o/missing-lock");
+    const ref = "refs/aurotrone/pr-operation-locks/42";
+    f.git("symbolic-ref", ref, "refs/aurotrone/missing-lock");
     const before = f.refs();
     const result = await f.run(["--dry-run"]);
     expect(result.status, result.output).not.toBe(0);
     expect(result.output).toContain("symbolic or unreadable ref");
-    expect(f.git("symbolic-ref", ref)).toBe("refs/o/missing-lock");
+    expect(f.git("symbolic-ref", ref)).toBe("refs/aurotrone/missing-lock");
     expect(f.refs()).toBe(before);
   });
 

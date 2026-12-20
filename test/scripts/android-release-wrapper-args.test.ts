@@ -9,7 +9,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 describe("Android release shell wrapper arguments", () => {
   it("overrides an inherited Gemfile and survives caller directory changes", () => {
-    const binDir = tempDirs.make("o-android-fastlane-test-");
+    const binDir = tempDirs.make("aurotrone-android-fastlane-test-");
     const tracePath = path.join(binDir, "trace.log");
     const bundle = path.join(binDir, "bundle");
     const fastlane = path.join(binDir, "fastlane");

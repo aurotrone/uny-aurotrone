@@ -1,9 +1,9 @@
 ---
-summary: "Run Aurotrone as a multiplayer assistant: one shared Gateway for a trusted team, from first setup to an always-on production deployment"
+summary: "Run Aurotrone as a multiplayer auro: one shared Gateway for a trusted team, from first setup to an always-on production deployment"
 read_when:
   - Setting up Aurotrone for a team or shared workspace
   - Adding teammates to an existing gateway
-  - Deciding between a personal assistant, one multiplayer assistant, or separate gateways
+  - Deciding between a personal auro, one multiplayer auro, or separate gateways
   - Deploying an always-on Aurotrone server for a trusted team
   - Connecting Cloudflare sign-in to Gateway profiles and GitHub identities
   - Operating separate collaboration and release Gateways
@@ -11,13 +11,13 @@ title: "Multiplayer"
 doc-schema-version: 1
 ---
 
-Aurotrone runs in one of two shapes. A **personal assistant** is one person's assistant on their own machine - see [Personal assistant setup](/start/o). A **multiplayer assistant** is one Gateway that a whole team shares: a bot in the workspace chat you already have, shared sessions everyone can open and steer in the Control UI, and roles that bound what each person can do. Both are the same product - multiplayer is configuration, not a separate edition.
+Aurotrone runs in one of two shapes. A **personal auro** is one person's assistant on their own machine - see [Personal assistant setup](/start/aurotrone). A **multiplayer auro** is one Gateway that a whole team shares: a bot in the workspace chat you already have, shared sessions everyone can open and steer in the Control UI, and roles that bound what each person can do. Both are the same product - multiplayer is configuration, not a separate edition.
 
-This page covers both halves of running a multiplayer assistant. [Quick setup](#quick-setup) gets a team working together on any always-on host. [Production deployment](#production-deployment) adds the always-on Linux pieces: Cloudflare Tunnel and Access, individual sign-in, verified GitHub identity, role bootstrap, read-only sharing from another Gateway, and recoverable operations.
+This page covers both halves of running a multiplayer auro. [Quick setup](#quick-setup) gets a team working together on any always-on host. [Production deployment](#production-deployment) adds the always-on Linux pieces: Cloudflare Tunnel and Access, individual sign-in, verified GitHub identity, role bootstrap, read-only sharing from another Gateway, and recoverable operations.
 
 ## How we build Aurotrone with Aurotrone
 
-We use [team.o.ai](https://team.o.ai) as a multiplayer assistant and shared development
+We use [team.aurotrone.ai](https://team.aurotrone.ai) as a multiplayer auro and shared development
 workspace for Aurotrone itself. Maintainers and agents work through repository
 changes in the same conversations:
 
@@ -33,7 +33,7 @@ changes in the same conversations:
    [GitHub publication account](/concepts/user-model#github-connections).
    The linked pull request and its CI details stay available in the conversation.
 
-![An Aurotrone development task on our multiplayer assistant, with analysis, test results, and a published pull request](https://github.com/user-attachments/assets/b64f4d3a-3988-4f59-ac73-27552b6bdd30)
+![An Aurotrone development task on our multiplayer auro, with analysis, test results, and a published pull request](https://github.com/user-attachments/assets/b64f4d3a-3988-4f59-ac73-27552b6bdd30)
 
 The screenshot shows a live repository task, cropped to its conversation.
 See [Chat and code review](/web/control-ui/chat) for the diff, file, and PR controls.
@@ -486,7 +486,7 @@ own hostnames; each Gateway needs its own configuration and state.
 
 ### Optimal setup
 
-A busy multiplayer assistant runs many agents, managed worktrees, and SQLite databases on
+A busy multiplayer auro runs many agents, managed worktrees, and SQLite databases on
 one host. Its storage layout decides how responsive it stays under that load.
 
 **Keep Aurotrone state off the worktree filesystem.** Put the state directory
@@ -766,7 +766,7 @@ changes to the guest's own sessions, not to sessions they were invited to read.
 
 Guests can create sandboxed sessions on the listed agents and publish open or
 explicitly requested draft pull requests from their own sessions through the
-shared GitHub account. They cannot merge through O. Before inviting anyone, review the paths a
+shared GitHub account. They cannot merge through Aurotrone. Before inviting anyone, review the paths a
 required sandbox does not contain, listed under
 [Named operator roles](/gateway/operator-scopes#named-operator-roles), and
 [Workflow and CI changes](/gateway/config-tools/github-identity#workflow-and-ci-changes)
@@ -960,7 +960,7 @@ and configuration, with exactly the two read-only session commands:
 
 ```bash
 aurotrone connect <join-url> --service \
-  --commands o.sessions.list.v1,o.sessions.read.v1
+  --commands aurotrone.sessions.list.v1,aurotrone.sessions.read.v1
 ```
 
 Approve the intended device on the receiver and confirm the two-command
@@ -1032,7 +1032,7 @@ environment, not only an SSH shell. On Btrfs, inspect metadata allocation and
 retained snapshots as well as `df`: snapshots can pin space after files are
 deleted. Retire only known disposable data and completed recovery points.
 
-For rootless Podman sandboxes, budget one kernel session keyring per running container under the Gateway service user's per-user quota. On a busy host, set `kernel.keys.maxkeys=2000` and `kernel.keys.maxbytes=200000` with `sudo sysctl -w kernel.keys.maxkeys=2000 kernel.keys.maxbytes=200000`, and persist both values in `/etc/sysctl.d/61-o-keyring-quota.conf`. A `create keyring: Disk quota exceeded` error can mean this quota is exhausted even when the filesystem has space; inspect `sysctl kernel.keys.maxkeys kernel.keys.maxbytes` on the container engine host.
+For rootless Podman sandboxes, budget one kernel session keyring per running container under the Gateway service user's per-user quota. On a busy host, set `kernel.keys.maxkeys=2000` and `kernel.keys.maxbytes=200000` with `sudo sysctl -w kernel.keys.maxkeys=2000 kernel.keys.maxbytes=200000`, and persist both values in `/etc/sysctl.d/61-aurotrone-keyring-quota.conf`. A `create keyring: Disk quota exceeded` error can mean this quota is exhausted even when the filesystem has space; inspect `sysctl kernel.keys.maxkeys kernel.keys.maxbytes` on the container engine host.
 
 Monitor process restarts, readiness, channel connectivity, storage, and real
 session/model failures. Keep incident alerts outside the Gateway that might be
@@ -1060,7 +1060,7 @@ to establish that the service can complete work.
 
 ## Related
 
-- [Why Aurotrone: working together](/start/why-o#working-together) - the team collaboration surfaces in one place
+- [Why Aurotrone: working together](/start/why-aurotrone#working-together) - the team collaboration surfaces in one place
 - [Multi-user mode](/concepts/multi-user) - ownership, participants, and owner filtering in depth
 - [Operator scopes](/gateway/operator-scopes) - connection roles, scopes, and role assignment
 - [Groups](/channels/groups) - group behavior, mention gating, and context visibility

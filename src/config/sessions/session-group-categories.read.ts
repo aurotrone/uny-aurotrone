@@ -1,12 +1,12 @@
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { isInternalSessionEffectsKey } from "./internal-session-key.js";
 import { validateDeliveryCanonicalSessionEntry } from "./session-accessor.sqlite-entry-read.js";
 import { parseSessionEntryJson, selectSessionEntryRows } from "./session-accessor.sqlite-status.js";
 import { assertCanonicalSqliteSessionKeysCurrent } from "./session-canonical-key.js";
 
 export function readSessionGroupCategoryKeys(
-  database: Pick<OAgentDatabase, "agentId" | "db">,
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db">,
   name: string,
 ): string[] {
   assertCanonicalSqliteSessionKeysCurrent(database);

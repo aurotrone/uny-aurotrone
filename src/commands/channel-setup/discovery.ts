@@ -6,7 +6,7 @@ import { normalizeChannelMeta } from "../../channels/plugins/meta-normalization.
 import type { AnyChannelPlugin as ChannelPlugin } from "../../channels/plugins/types.plugin.js";
 import type { ChannelMeta } from "../../channels/plugins/types.public.js";
 import { isStaticallyChannelConfigured } from "../../config/channel-configured-shared.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ChannelChoice } from "../onboard-types.js";
 import {
   listManifestInstalledChannelIds,
@@ -18,12 +18,12 @@ export function shouldShowChannelInSetup(meta: Pick<ChannelMeta, "exposure">): b
   return isChannelVisibleInSetup(meta);
 }
 
-function resolveWorkspaceDir(cfg: OConfig, workspaceDir?: string): string | undefined {
+function resolveWorkspaceDir(cfg: AurotroneConfig, workspaceDir?: string): string | undefined {
   return workspaceDir ?? resolveAgentWorkspaceDir(cfg, resolveDefaultAgentId(cfg));
 }
 
 export function isCatalogChannelInstalled(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   entry: ChannelPluginCatalogEntry;
   workspaceDir?: string;
 }): boolean {
@@ -31,7 +31,7 @@ export function isCatalogChannelInstalled(params: {
 }
 
 export function resolveChannelSetupEntries(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   installedPlugins: ChannelPlugin[];
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;

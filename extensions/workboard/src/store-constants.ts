@@ -9,7 +9,7 @@ import {
   isFutureDateTimestampMs,
   MAX_DATE_TIMESTAMP_MS,
   resolveExpiresAtMsFromDurationMs,
-} from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
 
 export const POSITION_STEP = 1000;
 export const MAX_CARDS = 2000;

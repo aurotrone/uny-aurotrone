@@ -12,7 +12,7 @@ import {
   startMinimalRealGateway,
 } from "../../gateway/minimal-gateway.test-helpers.js";
 import { listDirectoryTreeStrict } from "../../infra/directory-walk.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { probeGatewayStatus } from "./probe.js";
 import type { DaemonStatus } from "./status.gather.js";
 
@@ -104,8 +104,8 @@ function serveStatus(ws: WebSocket, auth: unknown[], error?: string) {
   });
 }
 
-async function createState(options?: Parameters<typeof createOTestState>[0]) {
-  const state = await createOTestState(options);
+async function createState(options?: Parameters<typeof createAurotroneTestState>[0]) {
+  const state = await createAurotroneTestState(options);
   cleanups.push(() => state.cleanup());
   return state;
 }

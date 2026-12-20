@@ -1,6 +1,6 @@
 import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type { SessionEntryReplacementSnapshot } from "./session-accessor.sqlite-contract.js";
 import { iterateSessionEntryKeys } from "./session-accessor.sqlite-entry-inventory.js";
 import {
@@ -30,7 +30,7 @@ export type SessionEntryReplacementState = {
 };
 
 export function readSessionEntryReplacementLabelOwnerKeys(
-  database: Pick<OAgentDatabase, "agentId" | "db">,
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db">,
   label: string | undefined,
 ): string[] {
   return label === undefined
@@ -46,7 +46,7 @@ export function readSessionEntryReplacementLabelOwnerKeys(
 }
 
 export function readSessionEntryReplacementState(
-  database: Pick<OAgentDatabase, "agentId" | "db">,
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db">,
   params: SessionEntryReplacementSelection,
 ): SessionEntryReplacementState {
   const windowOwner = params.includeSessionWindowOwner

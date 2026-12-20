@@ -12,7 +12,7 @@ import {
   loadSessionEntry,
   replaceSessionEntrySync,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   resolveMcpLoopbackPolicyTools,
   resolveMcpLoopbackScopedTools,
@@ -113,7 +113,7 @@ beforeEach(() => {
     revokeMintedMcpLoopbackClientGrant: () => true,
     resolveMcpLoopbackPolicyTools,
     resolveMcpLoopbackScopedTools,
-    resolveOReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+    resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
     prepareClaudeCliSkillsPlugin: async () => ({
       args: ["--plugin-dir", "/synthetic/native-skills"],
       cleanup: async () => {},
@@ -247,7 +247,7 @@ async function assertStoredConversationSurvivesUpgrade(toolSearch: boolean | und
     session: { store: sessionTarget.storePath },
     plugins: { enabled: false },
     tools: { allow: ["read"], ...(toolSearch === undefined ? {} : { toolSearch }) },
-  } satisfies OConfig);
+  } satisfies AurotroneConfig);
   fs.writeFileSync(configPath, storedConfig);
   const io = createConfigIO({
     configPath,
@@ -380,7 +380,7 @@ async function assertStoredConversationSurvivesUpgrade(toolSearch: boolean | und
     expect(turn.args).not.toContain("--no-session-persistence");
     expect(turn.toolAvailability).toEqual({
       native: [],
-      Aurotrone: ["read"],
+      openAuro: ["read"],
       ...(toolSearch === false && index < 2 ? {} : { discovery: ["ToolSearch"] }),
     });
     expect(turn.systemPrompt).toContain("AUROTRONE_CONTEXT_SURVIVES_UPGRADE");

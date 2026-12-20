@@ -1,11 +1,11 @@
 import path from "node:path";
 import { expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { loadPluginManifest } from "../../plugins/manifest.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { resolveModelProviderCapabilities } from "./model-provider-capabilities.js";
 
-function bundledCapabilities(pluginIds: string[], config: OConfig) {
+function bundledCapabilities(pluginIds: string[], config: AurotroneConfig) {
   const metadataSnapshot = createPluginMetadataSnapshotFixture({
     plugins: pluginIds.map((pluginId) => {
       const rootDir = path.resolve("extensions", pluginId);

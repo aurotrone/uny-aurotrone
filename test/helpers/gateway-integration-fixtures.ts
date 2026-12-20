@@ -1,7 +1,7 @@
 import type { IncomingMessage, Server, ServerResponse } from "node:http";
 import type { Server as HttpsServer } from "node:https";
 import type { connectGatewayClient as connect } from "../../src/gateway/test-helpers.e2e.js";
-import type { OTestInstance } from "./o-test-instance.js";
+import type { AurotroneTestInstance } from "./aurotrone-test-instance.js";
 
 export async function readRequestText(request: IncomingMessage): Promise<string> {
   const chunks: Buffer[] = [];
@@ -36,7 +36,7 @@ export async function closeHttpServer(server: Server | HttpsServer) {
 }
 
 export async function connectProofClient(
-  instance: Pick<OTestInstance, "url" | "gatewayToken">,
+  instance: Pick<AurotroneTestInstance, "url" | "gatewayToken">,
   options: Omit<Parameters<typeof connect>[0], "url" | "token"> = {},
 ) {
   const { connectGatewayClient } = await import("../../src/gateway/test-helpers.e2e.js");

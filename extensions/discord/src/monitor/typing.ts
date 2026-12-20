@@ -1,5 +1,5 @@
 import { Routes } from "discord-api-types/v10";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import type { RequestClient } from "../internal/discord.js";
 
 const DISCORD_TYPING_START_TIMEOUT_MS = 5_000;

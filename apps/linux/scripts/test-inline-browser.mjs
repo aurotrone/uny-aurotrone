@@ -144,7 +144,7 @@ const targets = async () => {
 };
 const state = () => dashboard.evaluate('window.__AUROTRONE_NATIVE_BROWSER__');
 async function post(message) {
-  const reply = await dashboard.evaluate(`window.webkit.messageHandlers.oBrowser.postMessage(${JSON.stringify(message)})`);
+  const reply = await dashboard.evaluate(`window.webkit.messageHandlers.aurotroneBrowser.postMessage(${JSON.stringify(message)})`);
   assert.equal(reply?.ok, true, `${message.type}: ${reply?.error ?? JSON.stringify(reply)}`);
   if (message.type === 'open' && reply.tabId === message.tabId) ownedTabs.add(reply.tabId);
   return reply;
@@ -201,7 +201,7 @@ try {
         }
         const candidate = await CDP.connect(target.webSocketDebuggerUrl);
         try {
-          if (await candidate.evaluate('typeof window.webkit?.messageHandlers?.oBrowser?.postMessage === "function" && !!window.__AUROTRONE_NATIVE_BROWSER__')) return candidate;
+          if (await candidate.evaluate('typeof window.webkit?.messageHandlers?.aurotroneBrowser?.postMessage === "function" && !!window.__AUROTRONE_NATIVE_BROWSER__')) return candidate;
         } catch {}
         candidate.close();
       }
@@ -382,7 +382,7 @@ try {
     const ids = (await state()).tabs.filter(tab => [sessionA, sessionB].includes(tab.sessionKey)).map(tab => tab.id).sort();
     await dashboard.evaluate(`window.__INLINE_LIVE_DOCUMENT_MARKER__=${JSON.stringify(run)}`);
     await dashboard.send('Page.reload');
-    await until(async () => await dashboard.evaluate('!window.__INLINE_LIVE_DOCUMENT_MARKER__ && typeof window.webkit?.messageHandlers?.oBrowser?.postMessage === "function" && !!window.__AUROTRONE_NATIVE_BROWSER__'), 'ready bridge after dashboard reload', 30000);
+    await until(async () => await dashboard.evaluate('!window.__INLINE_LIVE_DOCUMENT_MARKER__ && typeof window.webkit?.messageHandlers?.aurotroneBrowser?.postMessage === "function" && !!window.__AUROTRONE_NATIVE_BROWSER__'), 'ready bridge after dashboard reload', 30000);
     const retained = (await state()).tabs.filter(tab => [sessionA, sessionB].includes(tab.sessionKey));
     assert.deepEqual(retained.map(tab => tab.id).sort(), ids);
     assert(retained.some(tab => tab.sessionKey === sessionA) && retained.some(tab => tab.sessionKey === sessionB));

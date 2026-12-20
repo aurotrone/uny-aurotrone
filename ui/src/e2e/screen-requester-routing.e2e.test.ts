@@ -50,9 +50,9 @@ suite.define(() => {
               title: "Preview",
               port: 3000,
               listenPort: 43210,
-              tokenQuery: "o_portal=synthetic",
+              tokenQuery: "aurotrone_portal=synthetic",
               publicUrl: "http://127.0.0.1:43210/",
-              url: "http://127.0.0.1:43210/?o_portal=synthetic",
+              url: "http://127.0.0.1:43210/?aurotrone_portal=synthetic",
               createdAtMs: 1,
             },
           ],
@@ -82,12 +82,12 @@ suite.define(() => {
         caret: element.selectionStart,
       })),
     ).toEqual({ focused: true, caret: 4 });
-    expect(await page.locator("o-portals-page[embedded]").count()).toBe(0);
+    expect(await page.locator("aurotrone-portals-page[embedded]").count()).toBe(0);
     expect(await gateway.getRequests("portal.list")).toHaveLength(0);
 
     await gateway.emitGatewayEvent("ui.command", { command, sessionKey: source });
     await page
-      .frameLocator("o-portals-page[embedded] iframe")
+      .frameLocator("aurotrone-portals-page[embedded] iframe")
       .getByRole("heading", { name: "Preview app" })
       .waitFor();
     expect(new URL(page.url()).pathname).toBe(controlUiSessionPath(source));
@@ -133,9 +133,9 @@ suite.define(() => {
                   title: "Crabbox web app",
                   port: 3000,
                   listenPort: 43210,
-                  tokenQuery: "o_portal=synthetic",
+                  tokenQuery: "aurotrone_portal=synthetic",
                   publicUrl: "http://127.0.0.1:43210/",
-                  url: "http://127.0.0.1:43210/?o_portal=synthetic",
+                  url: "http://127.0.0.1:43210/?aurotrone_portal=synthetic",
                   createdAtMs: 1,
                 },
               ],
@@ -291,7 +291,7 @@ suite.define(() => {
       sessionKey: destination,
     });
     await Promise.all(deliveries);
-    const desktop = requester.page.locator("o-desktop-panel[embedded]");
+    const desktop = requester.page.locator("aurotrone-desktop-panel[embedded]");
     await requester.gateway.waitForRequest("environments.status");
     await desktop.locator(".desktop-status-surface[role='status']").waitFor();
     await desktop.getByText("Starting your device…", { exact: true }).waitFor();
@@ -342,7 +342,7 @@ suite.define(() => {
         .poll(() =>
           desktop.evaluate(
             (element) =>
-              (element as HTMLElementTagNameMap["o-desktop-panel"]).refreshOnPresentation,
+              (element as HTMLElementTagNameMap["aurotrone-desktop-panel"]).refreshOnPresentation,
           ),
         )
         .toBe(true);
@@ -378,7 +378,7 @@ suite.define(() => {
       sessionKey: destination,
     });
     await Promise.all(deliveries);
-    const portal = requester.page.locator("o-portals-page[embedded]");
+    const portal = requester.page.locator("aurotrone-portals-page[embedded]");
     await portal.getByText("Device ready. Waiting for your app…", { exact: true }).waitFor();
     expect(await requester.gateway.getRequests("portal.list")).toHaveLength(0);
     await captureUiProof(suite, requester.page, "screen-requester-routing", "pending-portal.png");
@@ -394,11 +394,11 @@ suite.define(() => {
     await Promise.all(deliveries);
     await portal.locator("iframe").waitFor();
     await requester.page
-      .frameLocator("o-portals-page[embedded] iframe")
+      .frameLocator("aurotrone-portals-page[embedded] iframe")
       .getByRole("button", { name: "Click me" })
       .click();
     await requester.page
-      .frameLocator("o-portals-page[embedded] iframe")
+      .frameLocator("aurotrone-portals-page[embedded] iframe")
       .getByRole("button", { name: "Clicked" })
       .waitFor();
     expect(await other.gateway.getRequests("portal.list")).toHaveLength(0);
@@ -419,18 +419,18 @@ suite.define(() => {
     });
     await Promise.all(deliveries);
     await requester.page
-      .frameLocator("o-portals-page[embedded] iframe")
+      .frameLocator("aurotrone-portals-page[embedded] iframe")
       .getByRole("button", { name: "Clicked" })
       .waitFor();
 
     await requester.page.reload();
     await requester.page
-      .frameLocator("o-portals-page[embedded] iframe")
+      .frameLocator("aurotrone-portals-page[embedded] iframe")
       .getByRole("heading", { name: "Crabbox web app" })
       .waitFor();
     expect(
       await desktop.evaluate(
-        (element) => (element as HTMLElementTagNameMap["o-desktop-panel"]).requestedSource,
+        (element) => (element as HTMLElementTagNameMap["aurotrone-desktop-panel"]).requestedSource,
       ),
     ).toBe("preview-desktop");
 

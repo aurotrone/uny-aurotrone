@@ -6,7 +6,7 @@ import type { ExecApprovalsFile } from "../../infra/exec-approvals.js";
 import { acquireGatewayLock, readLockPayloadSync } from "../../infra/gateway-lock.js";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { withTempDir } from "../../test-utils/temp-dir.js";
 import * as localStateOwner from "./local-state-owner.js";
@@ -114,7 +114,7 @@ describe("exec approvals gateway methods", () => {
           ).toBe("echo native");
         } finally {
           admission.mockRestore();
-          await closeOStateDatabaseAsync();
+          await closeAurotroneStateDatabaseAsync();
           await owner?.release();
         }
       });
@@ -175,7 +175,7 @@ describe("exec approvals gateway methods", () => {
             read.mockRestore();
             ensure.mockRestore();
             readExecApprovalsSnapshotMock.mockReset();
-            await closeOStateDatabaseAsync();
+            await closeAurotroneStateDatabaseAsync();
           }
         });
       });
@@ -333,7 +333,7 @@ describe("exec approvals gateway methods", () => {
             ensureExecApprovalsSnapshotMock.mockReset();
             readExecApprovalsSnapshotMock.mockReset();
             updateExecApprovalsMock.mockReset();
-            await closeOStateDatabaseAsync();
+            await closeAurotroneStateDatabaseAsync();
           }
         });
       });
@@ -451,7 +451,7 @@ describe("exec approvals gateway methods", () => {
           nodeId: "node-1",
           connId: "conn-1",
           pairingGeneration: "generation-1",
-          clientId: "o-macos",
+          clientId: "aurotrone-macos",
           clientMode: "node",
           platform: "macOS 26.5.2",
           deviceFamily: "Mac",
@@ -483,14 +483,14 @@ describe("exec approvals gateway methods", () => {
     },
     {
       label: "non-macOS app identity",
-      clientId: "o-macos",
+      clientId: "aurotrone-macos",
       clientMode: "node",
       platform: "linux",
       deviceFamily: "Linux",
     },
     {
       label: "non-node Mac App identity",
-      clientId: "o-macos",
+      clientId: "aurotrone-macos",
       clientMode: "ui",
       platform: "macOS 26.5.2",
       deviceFamily: "Mac",

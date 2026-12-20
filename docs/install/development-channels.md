@@ -65,8 +65,8 @@ For managed Gateways, successful switches refresh the service to the verified
 installation before checking readiness. A refused switch or verified rollback
 recovers the previous service; unverified recovery leaves it stopped for inspection.
 
-For `dev` git installs, the default checkout is `~/o` (or
-`$AUROTRONE_HOME/o` when `AUROTRONE_HOME` is set); override with
+For `dev` git installs, the default checkout is `~/aurotrone` (or
+`$AUROTRONE_HOME/aurotrone` when `AUROTRONE_HOME` is set); override with
 `AUROTRONE_GIT_DIR`.
 Automatic update campaigns pin the upstream commit they announce, so the
 displayed list previews up to five commits from the exact target installed even
@@ -114,7 +114,7 @@ aurotrone update --tag beta
 aurotrone update --channel dev
 
 # Install a specific npm package spec
-aurotrone update --tag o@2026.4.1-beta.1
+aurotrone update --tag aurotrone@2026.4.1-beta.1
 
 ```
 
@@ -130,7 +130,7 @@ Notes:
   workspace checkout is not a self-contained package artifact. Use
   `aurotrone update --channel dev` (package installs switch to a git checkout)
   or reinstall with the installer's git method:
-  `curl -fsSL https://o.ai/install.sh | bash -s -- --install-method git --version main`.
+  `curl -fsSL https://aurotrone.ai/install.sh | bash -s -- --install-method git --version main`.
 - Downgrade protection: if the target version is older than the current
   version, Aurotrone prompts for confirmation (skip with `--yes`).
 - Extended-stable uses its verified exact package target by default. An explicit

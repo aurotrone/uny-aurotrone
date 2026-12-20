@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { isMainThread } from "node:worker_threads";
 
 if (isMainThread) {
-  const key = "o.benchmark.session-actor-receipt-retention";
+  const key = "aurotrone.benchmark.session-actor-receipt-retention";
   const state = {
     enabled: 0,
     committed: 0,
@@ -22,7 +22,7 @@ if (isMainThread) {
   const committedAnchor = "result = committed;";
   const restoreAnchor = "receipt.postimage.entry = reference.entry;";
   const restoreOwner = "restoreSessionActorCommittedOutcome";
-  const counterName = "__oReceiptRetentionCommit";
+  const counterName = "__aurotroneReceiptRetentionCommit";
   const countCommit = `
 function ${counterName}(phase, hasPreimage, hasAppend, hasInitialEntry) {
   const counts = ${access};

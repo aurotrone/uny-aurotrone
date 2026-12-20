@@ -103,7 +103,7 @@ ${moveTo ? `*** Move to: ${moveTo}\n` : ""}@@
 installFsBridgeTestHarness();
 
 it.each([false, true])("retains exact-session attachment reads with state alias=%s", (aliased) =>
-  withTempDir("o-participant-attachments-", async (root) => {
+  withTempDir("aurotrone-participant-attachments-", async (root) => {
     const workspaceDir = path.join(root, "workspace");
     const attachments = path.join(root, "attachments");
     const outside = path.join(root, "outside");
@@ -121,7 +121,7 @@ it.each([false, true])("retains exact-session attachment reads with state alias=
       agentWorkspaceDir: workspaceDir,
       workspaceAccess: "rw",
       readOnlyResourceMounts: [
-        { hostPath: await fs.realpath(attachments), containerPath: "/o/attachments" },
+        { hostPath: await fs.realpath(attachments), containerPath: "/aurotrone/attachments" },
         { hostPath: outside, containerPath: "/private-resource" },
       ],
     });
@@ -135,13 +135,13 @@ it.each([false, true])("retains exact-session attachment reads with state alias=
       applyPatchEnabled: true,
     });
     expect(await text("read", "/workspace/marker")).toContain("WORKSPACE");
-    expect(await text("read", "/o/attachments/marker")).toContain("ATTACHED");
+    expect(await text("read", "/aurotrone/attachments/marker")).toContain("ATTACHED");
     await expect(text("read", "/private-resource/marker")).rejects.toThrow(/escapes .*root/);
     for (const attempt of [
-      () => execute("ls", { path: "/o/attachments" }),
-      () => execute("write", { path: "/o/attachments/marker", content: "denied" }),
-      () => edit("/o/attachments/marker", "ATTACHED", "denied"),
-      () => patch(updatePatch("/o/attachments/marker", "ATTACHED", "denied")),
+      () => execute("ls", { path: "/aurotrone/attachments" }),
+      () => execute("write", { path: "/aurotrone/attachments/marker", content: "denied" }),
+      () => edit("/aurotrone/attachments/marker", "ATTACHED", "denied"),
+      () => patch(updatePatch("/aurotrone/attachments/marker", "ATTACHED", "denied")),
     ]) {
       await expect(attempt()).rejects.toThrow(/escapes .*root/);
     }
@@ -150,7 +150,7 @@ it.each([false, true])("retains exact-session attachment reads with state alias=
       strictWorkspaceRoot: true,
       attachmentReadRoot: outside,
     });
-    await expect(otherSession.text("read", "/o/attachments/marker")).rejects.toThrow(
+    await expect(otherSession.text("read", "/aurotrone/attachments/marker")).rejects.toThrow(
       /escapes .*root/,
     );
   }),
@@ -159,7 +159,7 @@ it.each([false, true])("retains exact-session attachment reads with state alias=
 it.runIf(process.platform !== "win32").each([true, false])(
   "keeps literal backslash read/write/edit/patch targets distinct with workspaceOnly=%s",
   (workspaceOnly) =>
-    withTempDir("o-coding-mounts-", async (workspaceDir) => {
+    withTempDir("aurotrone-coding-mounts-", async (workspaceDir) => {
       await writeFiles(workspaceDir, { "a\\b": "LITERAL_ORIGINAL\n", "a/b": "SLASH_DECOY\n" });
       const { sandbox, bridge } = mountSandbox(workspaceDir);
       installLocalTransport(bridge);
@@ -185,7 +185,7 @@ it.runIf(process.platform !== "win32").each([true, false])(
 it.runIf(process.platform !== "win32").each([true, false])(
   "reads mapped aliases through real access and queue checks with workspaceOnly=%s",
   (workspaceOnly) =>
-    withTempDir("o-coding-mounts-", async (root) => {
+    withTempDir("aurotrone-coding-mounts-", async (root) => {
       const workspaceDir = path.join(root, "workspace");
       const replacement = path.join(root, "replacement");
       const hiddenContent = "HIDDEN_ORIGINAL_SYMLINK_BYTES";
@@ -231,7 +231,7 @@ it.runIf(process.platform !== "win32").each([true, false])(
 it.each([true, false])(
   "preserves container execution paths with workspaceOnly=%s",
   (workspaceOnly) =>
-    withTempDir("o-coding-mounts-", async (root) => {
+    withTempDir("aurotrone-coding-mounts-", async (root) => {
       const workspaceDir = path.join(root, "workspace");
       const replacement = path.join(root, "replacement");
       const outside = path.join(root, "outside");
@@ -323,7 +323,7 @@ it.each([true, false])(
 );
 
 it("prepares patch-only workspace admission and preserves the admitted container alias", () =>
-  withTempDir("o-patch-mounts-", async (root) => {
+  withTempDir("aurotrone-patch-mounts-", async (root) => {
     const workspaceDir = path.join(root, "workspace");
     const replacement = path.join(root, "replacement");
     const nested = path.join(root, "nested");

@@ -24,12 +24,12 @@ import { GatewayScheduler } from "../src/infra/gateway-scheduler.js";
 import { writeConfigMachineStateAsync } from "../src/state/config-machine-state-async.js";
 import { writeConfigMachineStateInDatabase } from "../src/state/config-machine-state-write.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "../src/state/o-state-db.js";
-import { resolveDatabasePath } from "../src/state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "../src/state/aurotrone-state-db.js";
+import { resolveDatabasePath } from "../src/state/aurotrone-state-db.paths.js";
 import { parseBenchmarkInteger } from "./lib/benchmark-harness.mts";
 
 const FIXTURE_KEY = "benchmark.channel-ingress-writer.fixture";
@@ -93,20 +93,20 @@ function decision(id: string, occurredAt: number): DecisionReceiptV1 {
 }
 
 async function seed(
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
   contexts: number,
   decisions: number,
   fixtureTime: number,
 ) {
   assert(!existsSync(resolveDatabasePath(options)), "Seed requires a new state database");
-  const database = openOStateDatabase(options);
+  const database = openAurotroneStateDatabase(options);
   const owner = { ...options, database };
   const template = processExecutionIdentityAdmissionWorkInDatabase(
     identityWork(ANCHOR, fixtureTime),
     owner,
   );
   recordExecutionDecisionFactInDatabase(decision("seed-decision-0", fixtureTime), owner);
-  runOStateWriteTransaction(({ db }) => {
+  runAurotroneStateWriteTransaction(({ db }) => {
     const insertContext = db.prepare(`
       INSERT INTO execution_identity_contexts
         (context_id, execution_id, run_id, created_at, coverage_state, context_bytes, context_json)
@@ -163,7 +163,7 @@ async function seed(
     }
     writeConfigMachineStateInDatabase(db, FIXTURE_KEY, FIXTURE_VERSION);
   }, owner);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   return { mode: "seed", contexts, decisions, fixtureTime };
 }
 
@@ -205,7 +205,7 @@ type Workload = {
 
 async function measure(
   stateDir: string,
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
   workload: Workload,
 ) {
   const databasePath = resolveDatabasePath(options);
@@ -349,7 +349,7 @@ async function measure(
     await writer.stop();
     unsubscribe();
     await scheduler.stop();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
   assert.equal(errors.length, 0, `Workload did not settle successfully: ${errors.join("\n")}`);
   assert.equal(diagnosticDrops, 0, "Worker diagnostic samples were dropped");
@@ -484,7 +484,7 @@ This is an owner-boundary workload, not a Gateway/channel/model end-to-end bench
     console.log(report);
   } finally {
     clearInterval(keepAlive);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
 }
 

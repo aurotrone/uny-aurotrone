@@ -5,8 +5,8 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { NODE_RUNNER_UPDATE_REQUIRED_ISSUE } from "../../infra/node-runner-inventory.js";
-import type { OStateDatabase } from "../../state/o-state-db.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import { VERSION } from "../../version.js";
 import type { NodeWorkerSupervisorNodeProof } from "../node-registry-private.js";
@@ -116,14 +116,14 @@ function prepareCloudNodeDispatch(
 
 describe("device worker placement dispatch", () => {
   let root: string;
-  let database: OStateDatabase;
+  let database: AurotroneStateDatabase;
   let placementStore: PlacementStore;
 
   beforeEach(() => {
     runtimeNodeCommandPolicy.commands = { allow: [CODEX_COMMAND] };
     setRuntimeConfigSnapshot({});
-    root = tempDirs.make("o-device-dispatch-");
-    database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    root = tempDirs.make("aurotrone-device-dispatch-");
+    database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
     placementStore = createWorkerSessionPlacementStore({ database, now: () => 1_000 });
   });
 
@@ -673,7 +673,7 @@ describe("device worker placement dispatch", () => {
       sshEndpoint: null,
       bootstrapReceipt: {
         bundleHash: "a".repeat(64),
-        oVersion: VERSION,
+        aurotroneVersion: VERSION,
         protocolFeatures: [WORKER_EXECUTION_CONTEXT_PROTOCOL_FEATURE],
         installKind: "local",
       },

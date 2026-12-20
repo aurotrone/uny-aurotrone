@@ -142,16 +142,16 @@ describe("chat transcript invalidation", () => {
       const self = { identity: { type: "profile" as const, id: "viewer" }, label: "Alex" };
       const peer = { identity: { type: "profile" as const, id: "peer" }, label: "Riley" };
       const ownMessage = msg("user", "Review my draft.", 1_000, {
-        __o: {
+        __aurotrone: {
           id: "own-message",
           senderId: self.identity.id,
           senderIdentity: self.identity,
           senderName: self.label,
-          transport: { clients: [{ id: "o-control-ui", mode: "webchat" }] },
+          transport: { clients: [{ id: "aurotrone-control-ui", mode: "webchat" }] },
         },
       });
       const peerMessage = msg("user", "Check the example too.", 3_000, {
-        __o: {
+        __aurotrone: {
           id: "peer-message",
           senderId: peer.identity.id,
           senderIdentity: peer.identity,
@@ -269,10 +269,10 @@ describe("chat transcript invalidation", () => {
       const gallery = bubble?.querySelector(":scope > .chat-message-images");
       expect(gallery?.querySelectorAll(".chat-image-frame")).toHaveLength(2);
       expect(gallery?.nextElementSibling?.textContent).toContain("Check this recording.");
-      expect(find(container, "video, o-chat-video-player")).toBeNull();
+      expect(find(container, "video, aurotrone-chat-video-player")).toBeNull();
       gallery?.querySelector<HTMLButtonElement>(".chat-video-preview button")?.click();
       await waitForSolid(() =>
-        expect(find(container, "o-chat-video-player")).not.toBeNull(),
+        expect(find(container, "aurotrone-chat-video-player")).not.toBeNull(),
       );
       expect(find(container, ".chat-video-preview--active")).not.toBeNull();
       expect(onOpenSidebar).not.toHaveBeenCalled();
@@ -296,10 +296,10 @@ describe("chat transcript invalidation", () => {
         const download = required(frame, 'a[aria-label="Download Recording.mp4"]');
         expect(download.getAttribute("href")).toBe(videoUrl);
         expect(download.getAttribute("download")).toBe("Recording.mp4");
-        expect(find(container, "o-chat-video-player")).toBeNull();
+        expect(find(container, "aurotrone-chat-video-player")).toBeNull();
         play.click();
         await waitForSolid(() =>
-          expect(find(container, "o-chat-video-player")).not.toBeNull(),
+          expect(find(container, "aurotrone-chat-video-player")).not.toBeNull(),
         );
         expect(onOpenSidebar).not.toHaveBeenCalled();
       },
@@ -387,7 +387,7 @@ describe("chat transcript invalidation", () => {
       role: index % 2 === 0 ? "user" : "assistant",
       content: `Historical message ${index}`,
       timestamp: index + 1,
-      __o: { id: `message-${index}` },
+      __aurotrone: { id: `message-${index}` },
     }));
     const transcript = createTestTranscript();
     const props = threadProps("pane-offscreen-history", sessionKey, messages);
@@ -414,7 +414,7 @@ describe("chat transcript invalidation", () => {
     const props = {
       ...threadProps("pane-settled-stream-only", "agent:main:dashboard:settled", [
         msg("user", "Inspect the workspace", 1_000, {
-          __o: { id: "settled-user", idempotencyKey: `${completedRunId}:user` },
+          __aurotrone: { id: "settled-user", idempotencyKey: `${completedRunId}:user` },
         }),
         msg("toolResult", "Read complete", 2_000, {
           toolCallId: "settled-read",
@@ -425,10 +425,10 @@ describe("chat transcript invalidation", () => {
           phase: "final_answer",
           stopReason: "stop",
           runId: completedRunId,
-          __o: { id: "settled-final" },
+          __aurotrone: { id: "settled-final" },
         }),
         msg("user", "Continue with the next task", 4_000, {
-          __o: { id: "active-user", idempotencyKey: `${activeRunId}:user` },
+          __aurotrone: { id: "active-user", idempotencyKey: `${activeRunId}:user` },
         }),
       ]),
       showToolCalls: true,
@@ -476,7 +476,7 @@ describe("chat transcript invalidation", () => {
         msg("user", "Keep this question", 1_000),
         msg("assistant", "Keep this answer", 2_000),
         msg("custom", "The service is unavailable.", 3_000, {
-          oRunError: { runId: "run-a", summary: "The service is unavailable." },
+          aurotroneRunError: { runId: "run-a", summary: "The service is unavailable." },
         }),
       ]),
       transcriptVisible: { owner, isPresented: () => visible },
@@ -536,7 +536,7 @@ describe("chat transcript invalidation", () => {
       const props = threadProps("pane-retained-question", "agent:main:retained-question", [
         msg("assistant", "Which audience?", 1_000, {
           runId: "question-run",
-          oAsyncDelivery: {
+          aurotroneAsyncDelivery: {
             itemId: "audience-question",
             questions: [{ title: "Which audience?", options: ["Engineers", "Everyone"] }],
           },
@@ -545,13 +545,13 @@ describe("chat transcript invalidation", () => {
           runId: "question-run",
           phase: "final_answer",
           stopReason: "stop",
-          __o: { id: "question-completed", runId: "question-run", runTerminal: true },
+          __aurotrone: { id: "question-completed", runId: "question-run", runTerminal: true },
         }),
         msg("assistant", "Finished the requested work.", 2_000, {
           runId: "completed-run",
           phase: "final_answer",
           stopReason: "stop",
-          __o: { id: "completed", runId: "completed-run", runTerminal: true },
+          __aurotrone: { id: "completed", runId: "completed-run", runTerminal: true },
         }),
       ]);
       const state = getTranscriptState(props.paneId);

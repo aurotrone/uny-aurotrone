@@ -4,7 +4,7 @@ import { assert, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { CommandProcessCleanupError } from "../../process/exec-result.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import * as allocation from "./allocation.js";
 import { nativeWorktreeFilesystem } from "./filesystem-native.js";
@@ -60,7 +60,7 @@ function observeReaderAttempt() {
 }
 
 beforeEach(() => {
-  const root = directories.make("o-template-custody-");
+  const root = directories.make("aurotrone-template-custody-");
   env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
   params = {
     env,
@@ -85,7 +85,7 @@ it("loads, selects, and refreshes a v2026.11.2 template without staging fields",
   const legacyPath = path.join(params.worktreeRoot, ".templates", id);
   await fs.mkdir(legacyPath, { recursive: true });
   await fs.writeFile(path.join(legacyPath, "source"), "source");
-  const { path: databasePath } = openOStateDatabase({ env });
+  const { path: databasePath } = openAurotroneStateDatabase({ env });
   await closeStateDatabaseForTest();
   await fs.rename(databasePath, `${databasePath}.template`);
   await fs.copyFile(`${databasePath}.template`, databasePath, fs.constants.COPYFILE_EXCL);

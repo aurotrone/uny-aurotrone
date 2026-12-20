@@ -8,7 +8,7 @@ import { registerAgentRunContext, clearAgentRunContext } from "../infra/agent-ru
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { collectForRetentionCheck } from "../test-utils/retention.js";
 import { prepareGatewayRecipientProfile } from "./expected-profile.js";
 import { createGatewayConnectionState } from "./server-connection-state.js";
@@ -45,7 +45,7 @@ vi.mock("node:crypto", async (importOriginal) => {
 it("prepares one display clock per event and reuses unchanged rows across streaming audiences", async () => {
   using clock = vi.spyOn(Date, "now");
   clock.mockReturnValue(1_800_000_000_000);
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = rolePolicyConfig();
     cfg.agents = { entries: { main: {} }, defaults: { utilityModel: "" } };
     const keys = ["root", "parent", "child"].map((key) => `agent:main:display-${key}`);
@@ -123,7 +123,7 @@ it("prepares one display clock per event and reuses unchanged rows across stream
 });
 
 it("releases event-only row JSON after reconnects while keeping the resident row", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = rolePolicyConfig();
     const profile = ensureProfileForEmail("event-retention@publication.test");
     const query = { agentId: "main", key: "agent:main:event-retention" };
@@ -190,7 +190,7 @@ it("releases event-only row JSON after reconnects while keeping the resident row
 
 it("retains nested publication facts across real transcript writes without hiding replacements", async () => {
   using clock = vi.spyOn(Date, "now").mockReturnValue(1_800_000_000_000);
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const profiles = ["owner", "writer", "viewer"].map((role) => {
       const profile = ensureProfileForEmail(`${role}@fingerprints.test`);
       setUserProfileRole(profile.id, role === "writer" ? "write" : "view");
@@ -411,7 +411,7 @@ it.each([
 });
 
 it("bounds retained sidebar rows across distinct authorized child views", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = rolePolicyConfig();
     cfg.agents = { entries: { main: {} }, defaults: { utilityModel: "" } };
     const now = Date.now();
@@ -473,7 +473,7 @@ it.each(["keyed", "alias"])(
   async (mode) => {
     using clock = vi.spyOn(Date, "now");
     clock.mockReturnValue(1_800_000_000_000);
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const cfg = rolePolicyConfig();
       cfg.agents = { entries: { main: {} }, defaults: { utilityModel: "" } };
       const profiles = ["owner", "viewer"].map((name) =>

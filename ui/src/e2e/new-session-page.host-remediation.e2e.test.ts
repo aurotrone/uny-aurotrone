@@ -14,7 +14,7 @@ const availableDevices = (prefix: string, label: string, length: number, withSlo
     ...device(`${prefix}-${index}`, `${label} ${index + 1}`),
     ...(withSlots ? { workerSlots: { total: 1, available: 1 } } : {}),
   }));
-const tooltip = (row: Locator) => row.locator("xpath=ancestor::o-tooltip[1]");
+const tooltip = (row: Locator) => row.locator("xpath=ancestor::aurotrone-tooltip[1]");
 
 suite.define(() => {
   it.each([1280, 390])("explains unavailable computers in both selectors at %ipx", async (width) =>
@@ -90,7 +90,7 @@ suite.define(() => {
         await page.keyboard.press("Escape");
         await page.locator("#new-session-where-trigger").click();
         await page.keyboard.press("ControlOrMeta+K");
-        const palette = page.locator("o-command-palette");
+        const palette = page.locator("aurotrone-command-palette");
         await palette.locator(".cmd-palette__input").waitFor({ state: "visible" });
         await palette.locator(".cmd-palette__input").press("Tab");
         await palette.locator(".palette-session-settings__workspace").click();

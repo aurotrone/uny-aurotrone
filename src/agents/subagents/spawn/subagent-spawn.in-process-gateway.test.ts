@@ -8,7 +8,7 @@ import { createExecutionIdentityAdmissionToken } from "../../../audit/execution-
 import {
   captureRuntimeConfigAsyncReader,
   clearRuntimeConfigSnapshot,
-  type OConfig,
+  type AurotroneConfig,
 } from "../../../config/config.js";
 import { captureSessionTranscriptTargetBinding } from "../../../config/sessions/transcript-target-binding.js";
 import { readAgentRuntimeExecutionLineage } from "../../../gateway/agent-runtime-execution-lineage.js";
@@ -118,13 +118,13 @@ function parentAuthority() {
   return { parentToken, operationalRunInstance, authority };
 }
 
-async function configure(cfg: OConfig) {
+async function configure(cfg: AurotroneConfig) {
   await writeFile(path.join(stateDir, "aurotrone.json"), JSON.stringify(cfg));
   clearRuntimeConfigSnapshot();
   await captureRuntimeConfigAsyncReader()();
 }
 
-function workspaceAgents(...ids: string[]): NonNullable<OConfig["agents"]> {
+function workspaceAgents(...ids: string[]): NonNullable<AurotroneConfig["agents"]> {
   return {
     defaults: { workspace: stateDir, model: { primary: "openai/gpt-6-astra" } },
     entries: Object.fromEntries(ids.map((id) => [id, { workspace: stateDir }])),
@@ -145,7 +145,7 @@ describe("spawnSubagentDirect in-process Gateway collector launch", () => {
     await configureMockSubagentRegistryPersistence({ persistRegistryRows });
     vi.mocked(restoreSubagentRunsFromDisk).mockResolvedValue(0);
 
-    stateDir = await mkdtemp(path.join(os.tmpdir(), "o-swarm-gateway-"));
+    stateDir = await mkdtemp(path.join(os.tmpdir(), "aurotrone-swarm-gateway-"));
     setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
     setTestEnvValue("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
     await configure({

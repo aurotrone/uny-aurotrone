@@ -5,7 +5,7 @@ import { formatCliJsonFailure } from "../../cli/failure-output.js";
 import { resolveGatewayPort } from "../../config/config.js";
 import { logConfigUpdated } from "../../config/logging.js";
 import { isDefaultStateDir, resolveStateDir } from "../../config/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { GatewayServiceLoadState } from "../../daemon/service-types.js";
 import { resolveGatewayAuthToken } from "../../gateway/auth-token-resolution.js";
 import { resolveCanonicalConfiguredSecretInputWithFallback } from "../../gateway/resolve-configured-secret-input-string.js";
@@ -281,7 +281,7 @@ async function collectGatewayHealthFailureDiagnostics(): Promise<
 }
 
 async function resolveGatewayHealthProbeAuth(
-  nextConfig: OConfig,
+  nextConfig: AurotroneConfig,
 ): Promise<{ token?: string; password?: string; unresolvedRefReason?: string }> {
   if (
     nextConfig.gateway?.auth?.mode === "password" ||
@@ -319,8 +319,8 @@ async function resolveGatewayHealthProbeAuth(
 export async function runNonInteractiveLocalSetup(params: {
   opts: OnboardOptions;
   runtime: RuntimeEnv;
-  baseConfig: OConfig;
-  sourceConfigBeforeMigrations: OConfig;
+  baseConfig: AurotroneConfig;
+  sourceConfigBeforeMigrations: AurotroneConfig;
   baseHash?: string;
 }) {
   const { opts, runtime, baseConfig, sourceConfigBeforeMigrations, baseHash } = params;
@@ -363,7 +363,7 @@ export async function runNonInteractiveLocalSetup(params: {
     );
   }
 
-  let nextConfig: OConfig = applyLocalSetupWorkspaceConfig(
+  let nextConfig: AurotroneConfig = applyLocalSetupWorkspaceConfig(
     baseConfig,
     requestedWorkspaceDir,
     { allowWorkspaceChange: !hasAuthoredRoster && !workspaceConflict },
@@ -670,7 +670,7 @@ export async function runNonInteractiveLocalSetup(params: {
       runtime.log(toolProfileLine);
     }
     runtime.log(
-      `Tip: run \`${formatCliCommand("aurotrone configure --section web")}\` to store your Brave API key for web_search. Docs: https://docs.o.ai/tools/web`,
+      `Tip: run \`${formatCliCommand("aurotrone configure --section web")}\` to store your Brave API key for web_search. Docs: https://docs.aurotrone.ai/tools/web`,
     );
   }
 }

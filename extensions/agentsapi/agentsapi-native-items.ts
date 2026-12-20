@@ -1,13 +1,13 @@
 import {
   TOOL_TRANSCRIPT_OUTPUT_MAX_CHARS,
   truncateNativeToolTranscriptText,
-} from "o/plugin-sdk/agent-harness-attempt-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
 import {
   inferToolMetaFromArgs,
   sanitizeToolResult,
   type AgentHarnessAttemptParamsV2,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { AgentsApiItem } from "./agentsapi-client.js";
 
 export type AgentsApiNativeTool = NonNullable<ReturnType<typeof agentsApiNativeTool>>;

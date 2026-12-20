@@ -3,12 +3,12 @@ import type { ModelCatalogProvider } from "@aurotrone/model-catalog-core/model-c
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { resolveDefaultModelMaxTokens } from "../agents/defaults.js";
 import { applyUnsetPathsForWrite } from "../config/config-path-mutation.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { DoctorPrompter } from "./doctor-prompter.js";
 
 export async function offerOllamaCloudOutputCapRepair(params: {
-  config: OConfig;
-  authored: OConfig;
+  config: AurotroneConfig;
+  authored: AurotroneConfig;
   cloudCatalog?: ModelCatalogProvider;
   prompter?: DoctorPrompter;
 }) {

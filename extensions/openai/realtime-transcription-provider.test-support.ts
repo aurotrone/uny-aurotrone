@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { RealtimeTranscriptionSessionCreateRequest } from "o/plugin-sdk/realtime-transcription-session";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { RealtimeTranscriptionSessionCreateRequest } from "aurotrone/plugin-sdk/realtime-transcription-session";
 import { vi } from "vitest";
 import { buildOpenAIRealtimeTranscriptionProvider } from "./realtime-transcription-provider.js";
 import type { createTranscriptionMockWebSocket } from "./realtime-transcription-socket.test-support.js";

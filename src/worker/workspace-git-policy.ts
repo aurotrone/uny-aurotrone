@@ -62,7 +62,7 @@ try {
   process.exitCode = result.status ?? 1;
 } finally { view.close(); }`;
 
-export const NODE_WORKSPACE_GIT_INSPECTION_COMMAND = "o-internal-workspace-git-inspect";
+export const NODE_WORKSPACE_GIT_INSPECTION_COMMAND = "aurotrone-internal-workspace-git-inspect";
 
 export function parseNodeWorkerGitInspectionCommand(
   argv: readonly string[],

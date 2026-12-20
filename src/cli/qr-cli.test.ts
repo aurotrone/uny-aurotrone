@@ -237,7 +237,7 @@ describe("registerQrCli", () => {
   });
 
   it("does not issue a setup code pinned to a certificate the listener does not serve", async () => {
-    await withTestDir({ prefix: "o-qr-tls-" }, async (dir) => {
+    await withTestDir({ prefix: "aurotrone-qr-tls-" }, async (dir) => {
       const server = createServer({ cert: TEST_TLS_CERT_PEM, key: TEST_TLS_KEY_PEM }, (_, res) =>
         res.end(),
       );

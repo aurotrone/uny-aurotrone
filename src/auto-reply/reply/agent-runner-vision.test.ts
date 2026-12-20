@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ModelCatalogEntry } from "../../agents/model-catalog.types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { buildEmbeddedRunExecutionParams } from "./agent-runner-utils.js";
 import type { FollowupRun } from "./queue.js";
 
@@ -29,7 +29,7 @@ describe("ordinary reply model capability", () => {
     "%s preserves selected input in run parameters",
     async (_name, input, selected, expected, thinkOff, configured) => {
       const root = "/tmp/reply-vision";
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { main: { workspace: root } } },
         models: configured
           ? {

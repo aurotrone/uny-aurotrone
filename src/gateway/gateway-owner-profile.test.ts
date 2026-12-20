@@ -6,15 +6,15 @@ describe("shouldUseGatewayOwnerProfile with named roles", () => {
 
   it("keeps an Aurotrone ID owner device on the owner profile, but not a plain trusted proxy", () => {
     expect(
-      shouldUseGatewayOwnerProfile({ ...base, authMethod: "trusted-proxy", oIdOwner: true }),
+      shouldUseGatewayOwnerProfile({ ...base, authMethod: "trusted-proxy", aurotroneIdOwner: true }),
     ).toBe(true);
     expect(shouldUseGatewayOwnerProfile({ ...base, authMethod: "trusted-proxy" })).toBe(false);
     expect(
       shouldUseGatewayOwnerProfile({
         ...base,
         authMethod: "trusted-proxy",
-        oIdOwner: true,
-        authenticatedUserId: "o-id:member",
+        aurotroneIdOwner: true,
+        authenticatedUserId: "aurotrone-id:member",
       }),
     ).toBe(false);
   });

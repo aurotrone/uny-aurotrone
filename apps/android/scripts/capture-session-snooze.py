@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 adb, serial, phase, destination = sys.argv[1:]
 output = pathlib.Path(destination)
-package = "ai.o.app.debug"
+package = "ai.aurotrone.app.debug"
 
 
 def run(*args):
@@ -68,8 +68,8 @@ def capture(name, required=(), absent=()):
 
 
 run("shell", "am", "force-stop", package)
-run("shell", "am", "start", "-W", "-n", f"{package}/ai.o.app.MainActivity",
-    "--ez", "o.screenshotMode", "true", "--es", "o.screenshotScene", "snooze")
+run("shell", "am", "start", "-W", "-n", f"{package}/ai.aurotrone.app.MainActivity",
+    "--ez", "aurotrone.screenshotMode", "true", "--es", "aurotrone.screenshotScene", "snooze")
 tap("Show Sidebar")
 tap("Threads")
 wait_for("Recent")

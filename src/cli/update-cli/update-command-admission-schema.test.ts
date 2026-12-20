@@ -9,10 +9,10 @@ import {
 } from "../../infra/state-database-maintenance.js";
 import * as ledger from "../../infra/update-run-ledger.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { createUnregisteredStateOwner } from "./unregistered-state-owner.test-support.js";
 import { admitUpdateCommandRun, completeUpdateCommandRun } from "./update-command-run.js";
 
@@ -26,7 +26,7 @@ vi.mock("../../infra/update-run-driver.js", async (importOriginal) => ({
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 
@@ -39,7 +39,7 @@ function previousVersionState(hasLedger: boolean) {
   vi.stubEnv("AUROTRONE_UPDATE_RUN_HANDOFF", undefined);
   vi.stubEnv("AUROTRONE_POST_CORE_UPDATE", undefined);
   const env = { ...process.env };
-  const filename = resolveOStateSqlitePath(env);
+  const filename = resolveAurotroneStateSqlitePath(env);
   fs.mkdirSync(path.dirname(filename), { recursive: true });
   const db = new DatabaseSync(filename);
   db.exec(fs.readFileSync(new URL("./fixtures/admission-state-fac4.sql", import.meta.url), "utf8"));
@@ -73,7 +73,7 @@ it.each([true, false])("admits old state (dryRun/existing ledger: %s)", async (d
   using f = previousVersionState(dryRun);
   const before = f.snapshot();
   const assertMigrationBlocked = () => {
-    expect(() => openOStateDatabase({ env: f.env })).toThrow(
+    expect(() => openAurotroneStateDatabase({ env: f.env })).toThrow(
       StateSchemaMutationConflictError,
     );
     expect(f.snapshot()).toEqual(before);
@@ -97,7 +97,7 @@ it.each([true, false])("admits old state (dryRun/existing ledger: %s)", async (d
 it("refuses a supplied handle before ledger admission", () => {
   const root = dirs.make("update-admission-supplied-");
   const env = { ...process.env, AUROTRONE_STATE_DIR: root };
-  const database = openOStateDatabase({ env });
+  const database = openAurotroneStateDatabase({ env });
   const before = database.db.prepare("SELECT * FROM sqlite_schema ORDER BY name").all();
   expect(() => ledger.createUpdateRun({ trigger: "cli" }, { env, database })).toThrow(
     "Update run admission requires its own writable connection",

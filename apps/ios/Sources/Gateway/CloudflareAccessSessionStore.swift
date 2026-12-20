@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 
 /// One ingress session per authority; matching Access applications share a browser attempt.
 @MainActor
@@ -24,7 +24,7 @@ final class CloudflareAccessSessionStore {
         var delete: (CloudflareAccessOrigin) -> Bool
 
         static var keychain: Self {
-            let service = "\(Bundle.main.bundleIdentifier ?? "ai.o.ios").cloudflare-access"
+            let service = "\(Bundle.main.bundleIdentifier ?? "ai.aurotrone.ios").cloudflare-access"
             return Self(
                 load: { GenericPasswordKeychainStore.loadString(service: service, account: $0.url.absoluteString) },
                 save: { GenericPasswordKeychainStore.saveString($1, service: service, account: $0.url.absoluteString) },

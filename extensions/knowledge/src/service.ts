@@ -4,10 +4,10 @@ import type {
   FeatureHandlers,
   FeatureEventEmitter,
   FeatureInvocationContext,
-} from "o/plugin-sdk/feature-plugin";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { getResourceProfile } from "o/plugin-sdk/resource-profile";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/feature-plugin";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { getResourceProfile } from "aurotrone/plugin-sdk/resource-profile";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { Check } from "typebox/value";
 import { attachmentWorkspace, featurePrincipal, toolGrant, type VaultAccess } from "./access.js";
 import { chronicle, chronicleDay, chronicleSince, chronicleLastSeen } from "./chronicle.js";
@@ -103,7 +103,7 @@ const operatorOnly = () =>
   );
 
 export function createKnowledgeService(
-  api: OPluginApi,
+  api: AurotronePluginApi,
   events?: FeatureEventEmitter<typeof contract>,
 ): Handlers {
   if (api.runtimeSource) {

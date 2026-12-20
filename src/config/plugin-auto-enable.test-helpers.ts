@@ -8,7 +8,7 @@ import { buildPluginMetadataProviderFacts } from "../plugins/plugin-metadata-pro
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { buildDeclaredProviderOwnerIndex } from "../plugins/provider-owner-index.js";
 import { cleanupTrackedTempDirs, makeTrackedTempDir } from "../plugins/test-helpers/fs-fixtures.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 const tempDirs: string[] = [];
 
@@ -34,7 +34,7 @@ export function resetPluginAutoEnableTestState(): void {
 }
 
 export function makeTempDir(): string {
-  return makeTrackedTempDir("o-plugin-auto-enable", tempDirs);
+  return makeTrackedTempDir("aurotrone-plugin-auto-enable", tempDirs);
 }
 
 export function makeIsolatedEnv(overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
@@ -79,7 +79,7 @@ export function makeRegistry(plugins: RegistryPlugin[]): PluginManifestRegistry 
       origin: plugin.origin ?? "config",
       rootDir: `/fake/${plugin.id}`,
       source: `/fake/${plugin.id}/index.js`,
-      manifestPath: `/fake/${plugin.id}/o.plugin.json`,
+      manifestPath: `/fake/${plugin.id}/aurotrone.plugin.json`,
     })),
     diagnostics: [],
   };
@@ -90,7 +90,7 @@ export function createPluginMetadataSnapshot({
   manifestRegistry,
   workspaceDir,
 }: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   manifestRegistry: PluginManifestRegistry;
   workspaceDir?: string;
 }): PluginMetadataSnapshot {

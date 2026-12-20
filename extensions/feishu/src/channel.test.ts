@@ -1,8 +1,8 @@
-import type { ChannelMessageActionContext } from "o/plugin-sdk/channel-contract";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { feishuPlugin } from "../channel-plugin-api.js";
-import type { OConfig } from "../runtime-api.js";
+import type { AurotroneConfig } from "../runtime-api.js";
 import { FEISHU_PROPAGATE_MEDIA_UPLOAD_FAILURE_MARKER } from "./outbound.js";
 import { looksLikeFeishuId } from "./targets.js";
 
@@ -77,13 +77,13 @@ const cfg = {
       groupPolicy: "open",
     },
   },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 const actionContext = { cfg, accountId: undefined };
 type Action = ChannelMessageActionContext["action"];
 type Context = Partial<Omit<ChannelMessageActionContext, "action" | "params">>;
 const directOperatorContext: Context = { conversationReadOrigin: "direct-operator" };
-type FeishuConfig = NonNullable<NonNullable<OConfig["channels"]>["feishu"]>;
-const config = (feishu: Partial<FeishuConfig>): OConfig => ({
+type FeishuConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["feishu"]>;
+const config = (feishu: Partial<FeishuConfig>): AurotroneConfig => ({
   channels: { feishu: { appId: "cli_main", appSecret: "secret_main", ...feishu } },
 });
 const run = (action: Action, params: Record<string, unknown>, context: Context = {}) =>
@@ -134,7 +134,7 @@ const blockedCfg = config({
   groups: { oc_allowed: {} },
   actions: { reactions: true },
 });
-const getActions = (localCfg: OConfig, accountId?: string) =>
+const getActions = (localCfg: AurotroneConfig, accountId?: string) =>
   feishuPlugin.actions!.describeMessageTool({ cfg: localCfg, accountId });
 
 beforeEach(() => {
@@ -255,7 +255,7 @@ describe("Feishu discovery", () => {
       allowed: true,
     },
   ] satisfies Array<{
-    provider: NonNullable<NonNullable<OConfig["secrets"]>["providers"]>[string];
+    provider: NonNullable<NonNullable<AurotroneConfig["secrets"]>["providers"]>[string];
     defaultEnv: string;
     allowed: boolean;
   }>)("enforces SecretRef provider policy: %j", ({ provider, defaultEnv, allowed }) => {

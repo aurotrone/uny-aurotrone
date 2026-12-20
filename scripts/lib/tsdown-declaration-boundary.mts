@@ -77,7 +77,7 @@ function prepareDeclarationBoundary({ options }: BuildContext) {
     resolved.plugins = [
       resolved.plugins,
       {
-        name: "o-declaration-build-outputs",
+        name: "aurotrone-declaration-build-outputs",
         generateBundle: {
           order: "post",
           handler(output, bundle, isWrite) {
@@ -118,7 +118,7 @@ function createNativeDeclarationPlugin(
   const selected = new Set<string>();
   const emitOnly = cjsDts || dts.emitDtsOnly;
   return {
-    name: "o-native-declarations",
+    name: "aurotrone-native-declarations",
     outputOptions: upstream.outputOptions,
     buildStart: {
       order: "pre",

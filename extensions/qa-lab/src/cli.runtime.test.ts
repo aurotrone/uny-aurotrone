@@ -35,8 +35,8 @@ const {
   readQaScenarioPack: vi.fn<() => QaScenarioPack>(),
 }));
 
-vi.mock("o/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/qa-runner-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/qa-runner-runtime")>()),
   listQaRunnerCliContributions: () => [],
 }));
 
@@ -107,7 +107,7 @@ import type { QaTransportAdapterFactory } from "./qa-transport-registry.js";
 import { expandQaScenarioExecutionCells } from "./scenario-lane.js";
 import type { QaSuiteRunParams } from "./suite.js";
 
-const LEGACY_TEST_REPO_ROOT = path.resolve("/tmp/o-repo");
+const LEGACY_TEST_REPO_ROOT = path.resolve("/tmp/aurotrone-repo");
 const nativeRealpath = fs.realpath.bind(fs);
 const tempDirs = createTempDirHarness();
 
@@ -150,7 +150,7 @@ async function writeJson(filePath: string, value: unknown) {
 
 function makeQaEvidence(entries: unknown[] = []) {
   return {
-    kind: "o.qa.evidence-summary",
+    kind: "aurotrone.qa.evidence-summary",
     schemaVersion: 2,
     generatedAt: "2026-06-14T00:00:00.000Z",
     evidenceMode: "full",
@@ -233,9 +233,9 @@ describe("qa cli", () => {
   let priorExitCode: typeof process.exitCode;
 
   const runSuite = (options: Parameters<typeof runQaSuiteCommand>[0]) =>
-    runQaSuiteCommand({ repoRoot: "/tmp/o-repo", ...options });
+    runQaSuiteCommand({ repoRoot: "/tmp/aurotrone-repo", ...options });
   const runProfile = (options: Parameters<typeof runQaProfileCommand>[0]) =>
-    runQaProfileCommand({ repoRoot: "/tmp/o-repo", ...options });
+    runQaProfileCommand({ repoRoot: "/tmp/aurotrone-repo", ...options });
   const readArtifact = (file: string) => fs.readFile(file, "utf8");
   const parseAtRepo = (command: string, flags: Parameters<typeof parseQa>[1] = {}) =>
     parseQa([command], { "repo-root": LEGACY_TEST_REPO_ROOT, ...flags });
@@ -275,10 +275,10 @@ describe("qa cli", () => {
   async function prepareTelegramLauncher() {
     const candidateRoot = path.join(telegramArtifactsDir, "candidate");
     const boundaryDir = path.join(telegramArtifactsDir, "boundary");
-    const launcherPath = path.join(telegramArtifactsDir, "o-telegram-sut-launcher");
+    const launcherPath = path.join(telegramArtifactsDir, "aurotrone-telegram-sut-launcher");
     const runtimeRoot = path.join(telegramArtifactsDir, "runtime");
     const runtimeTempParent = path.join(runtimeRoot, "tmp");
-    const preloadPath = path.join(runtimeRoot, "o-telegram-preentry.mjs");
+    const preloadPath = path.join(runtimeRoot, "aurotrone-telegram-preentry.mjs");
     const runtimeEntryPath = path.join(candidateRoot, "dist", "index.js");
     await fs.mkdir(path.dirname(runtimeEntryPath), { recursive: true });
     await fs.mkdir(boundaryDir);
@@ -371,7 +371,7 @@ describe("qa cli", () => {
       hostLogPath: path.join(suiteArtifactsDir, "multipass-host.log"),
       bootstrapLogPath: path.join(suiteArtifactsDir, "multipass-guest-bootstrap.log"),
       guestScriptPath: path.join(suiteArtifactsDir, "multipass-guest-run.sh"),
-      vmName: "o-qa-test",
+      vmName: "aurotrone-qa-test",
       scenarioIds: ["channel-chat-baseline"],
     });
     listLiveTransportQaAdapterFactories.mockReturnValue([
@@ -382,10 +382,10 @@ describe("qa cli", () => {
       },
     ]);
     writeQaDockerHarnessFiles.mockResolvedValue({
-      outputDir: "/tmp/o-repo/.artifacts/qa-docker",
+      outputDir: "/tmp/aurotrone-repo/.artifacts/qa-docker",
     });
     runQaDockerUp.mockResolvedValue({
-      outputDir: "/tmp/o-repo/.artifacts/qa-docker",
+      outputDir: "/tmp/aurotrone-repo/.artifacts/qa-docker",
       qaLabUrl: "http://127.0.0.1:43124",
       gatewayUrl: "http://127.0.0.1:18789/",
       stopCommand: "docker compose down",
@@ -425,7 +425,7 @@ describe("qa cli", () => {
       expect.objectContaining({
         repoRoot: candidate.repoRoot,
         ...(!preflight ? { runtimePair: ["codex", "aurotrone"] } : {}),
-        sutOCommand: {
+        sutAurotroneCommand: {
           executablePath: process.execPath,
           argsPrefix: [candidate.entryPath],
           cwd: candidate.repoRoot,
@@ -477,7 +477,7 @@ describe("qa cli", () => {
       });
 
       await parseQa(["run"], {
-        "repo-root": "/tmp/o-repo",
+        "repo-root": "/tmp/aurotrone-repo",
         "output-dir": ".artifacts/qa-e2e/smoke-ci",
         "qa-profile": "smoke-ci",
         "evidence-mode": evidenceMode === "full" ? "full" : "compact",
@@ -620,7 +620,7 @@ describe("qa cli", () => {
         concurrency: expected,
         adapterOptions: expect.objectContaining({
           explicitScenarioSelection: true,
-          repoRoot: path.resolve("/tmp/o-repo"),
+          repoRoot: path.resolve("/tmp/aurotrone-repo"),
         }),
         scenarioIds: ["channel-chat-baseline"],
       });
@@ -679,16 +679,16 @@ describe("qa cli", () => {
   );
 
   it("rejects output dirs that escape the repo root", () => {
-    expect(() => resolveRepoRelativeOutputDir("/tmp/o-repo", "../outside")).toThrow(
+    expect(() => resolveRepoRelativeOutputDir("/tmp/aurotrone-repo", "../outside")).toThrow(
       "--output-dir must stay within the repo root.",
     );
-    expect(() => resolveRepoRelativeOutputDir("/tmp/o-repo", "/tmp/outside")).toThrow(
+    expect(() => resolveRepoRelativeOutputDir("/tmp/aurotrone-repo", "/tmp/outside")).toThrow(
       "--output-dir must be a relative path inside the repo root.",
     );
   });
 
   it("resolves the Telegram release profile when Commander supplies an empty scenario list", async () => {
-    await parseQa(["telegram"], { "repo-root": "/tmp/o-repo" });
+    await parseQa(["telegram"], { "repo-root": "/tmp/aurotrone-repo" });
 
     expectFields(mockFirstObjectArg(runQaFlowSuiteFromRuntime), {
       scenarioIds: expect.arrayContaining([
@@ -713,7 +713,7 @@ describe("qa cli", () => {
       scenarioIds: ["telegram-help-command", "telegram-commands-command"],
     });
 
-    const sutOCommand = {
+    const sutAurotroneCommand = {
       executablePath: launcherPath,
       tempParentDir: runtimeTempParent,
       usePackagedPlugins: true,
@@ -729,7 +729,7 @@ describe("qa cli", () => {
       },
     };
     expect(runQaFlowSuiteFromRuntime).toHaveBeenCalledWith(
-      expect.objectContaining({ sutOCommand }),
+      expect.objectContaining({ sutAurotroneCommand }),
     );
   });
 
@@ -777,7 +777,7 @@ describe("qa cli", () => {
   it("prints telegram scenario catalog without resolving the SUT launcher", async () => {
     vi.stubEnv("AUROTRONE_QA_TELEGRAM_SUT_AUROTRONE_COMMAND", "relative-launcher");
     await runQaTelegramCommand({
-      repoRoot: "/tmp/o-repo",
+      repoRoot: "/tmp/aurotrone-repo",
       providerMode: "mock-openai",
       listScenarios: true,
     });
@@ -785,7 +785,7 @@ describe("qa cli", () => {
     expect(runQaFlowSuiteFromRuntime).not.toHaveBeenCalled();
     expectWriteContains(
       stdoutWrite,
-      "telegram-status-command\tdefault\tTelegram status command reply\tVerify Telegram status returns model, session, and activation details. refs=o/o#74698",
+      "telegram-status-command\tdefault\tTelegram status command reply\tVerify Telegram status returns model, session, and activation details. refs=aurotrone/aurotrone#74698",
     );
   });
 
@@ -1190,15 +1190,15 @@ describe("qa cli", () => {
     });
 
     await parseQa(["run"], {
-      "repo-root": "/tmp/o-repo",
+      "repo-root": "/tmp/aurotrone-repo",
       output: ".artifacts/qa/self-check.md",
     });
     expectWriteContains(stderrWrite, "QA self-check failed. See /tmp/failed-report.md.");
     expect(process.exitCode).toBe(1);
 
     expect(startQaLabServer).toHaveBeenCalledWith({
-      repoRoot: path.resolve("/tmp/o-repo"),
-      outputPath: path.resolve("/tmp/o-repo", ".artifacts/qa/self-check.md"),
+      repoRoot: path.resolve("/tmp/aurotrone-repo"),
+      outputPath: path.resolve("/tmp/aurotrone-repo", ".artifacts/qa/self-check.md"),
     });
     expect(stop).toHaveBeenCalledOnce();
     expectWriteContains(stdoutWrite, "QA self-check report: /tmp/failed-report.md");

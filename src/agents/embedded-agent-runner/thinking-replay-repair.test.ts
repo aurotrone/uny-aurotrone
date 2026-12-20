@@ -1,4 +1,4 @@
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
 import { expect, it } from "vitest";
 import { timestampedTextAssistant } from "../test-helpers/sparse-transcript.test-support.js";
 import { asAppendMessage } from "./transcript-rewrite.test-support.js";

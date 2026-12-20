@@ -2,8 +2,8 @@ import type {
   ProviderFetchUsageSnapshotContext,
   ProviderResolveUsageAuthContext,
   ProviderResolvedUsageAuth,
-} from "o/plugin-sdk/plugin-entry";
-import { resolveOpenAICodexAuthIdentity } from "o/plugin-sdk/provider-oauth-runtime";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { resolveOpenAICodexAuthIdentity } from "aurotrone/plugin-sdk/provider-oauth-runtime";
 import {
   addProviderUsageModel,
   asProviderUsageObject,
@@ -21,7 +21,7 @@ import {
   resolveProviderUsageDailyPeriod,
   resolveProviderUsageDisplayName,
   type ProviderUsageSnapshot,
-} from "o/plugin-sdk/provider-usage";
+} from "aurotrone/plugin-sdk/provider-usage";
 import { isSIWCAuthFlow } from "./token-sharing.js";
 
 const OPENAI_COSTS_URL = "https://api.openai.com/v1/organization/costs";

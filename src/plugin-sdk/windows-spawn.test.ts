@@ -21,7 +21,7 @@ const resolve = (command: string, options: Partial<ResolveWindowsSpawnProgramPar
   });
 
 async function fixture(files: Record<string, string>) {
-  const dir = await realpath(await createTempDir("o-windows-spawn-test-"));
+  const dir = await realpath(await createTempDir("aurotrone-windows-spawn-test-"));
   for (const [name, content] of Object.entries(files)) {
     const file = path.join(dir, name);
     await mkdir(path.dirname(file), { recursive: true });
@@ -50,7 +50,7 @@ describe("resolveWindowsSpawnProgram", () => {
   it.runIf(process.platform === "win32")(
     "resolves mixed-case PATH and PATHEXT keys for a native Windows spawn",
     async () => {
-      const dir = await createTempDir("o-windows-spawn-env-case-");
+      const dir = await createTempDir("aurotrone-windows-spawn-env-case-");
       const executable = path.join(dir, "mixed-env-tool.MiXeD");
       await copyFile(process.execPath, executable);
       const env = { pAtH: dir, pAtHeXt: ".MiXeD" };

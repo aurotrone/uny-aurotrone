@@ -1,4 +1,4 @@
-import { asRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { expect } from "vitest";
 
 function asArray(value: unknown): unknown[] {

@@ -8,7 +8,7 @@ import {
   type SessionSourceAssertion,
 } from "../config/sessions/session-source-authority.js";
 import { runWithoutOwnedSessionTranscriptWrites } from "../config/sessions/transcript-write-context-store.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createAbortError } from "../infra/abort-signal.js";
 import {
   assertAgentRunLifecycleGenerationCurrent,
@@ -52,7 +52,7 @@ export type SessionPlacementTurnParams = RunEmbeddedAgentInternalParams & { sess
 
 export type SessionPlacementSandboxParams = {
   agentId: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   sessionId: string;
   sessionKey?: string;
   workspaceDir: string;
@@ -102,7 +102,7 @@ type SessionPlacementAdmissionState = {
 };
 
 const state = resolveGlobalSingleton(
-  Symbol.for("o.sessionPlacementAdmissionState"),
+  Symbol.for("aurotrone.sessionPlacementAdmissionState"),
   (): SessionPlacementAdmissionState => ({}),
 );
 export function installSessionPlacementAdmissionProvider(
@@ -122,7 +122,7 @@ export async function resolveSessionPlacementRuntimeOverride(
 }
 
 const requiredPlacementScope = resolveGlobalSingleton(
-  Symbol.for("o.requiredSessionPlacementScope"),
+  Symbol.for("aurotrone.requiredSessionPlacementScope"),
   () =>
     new AsyncLocalStorage<{
       identity: Omit<LocalTurnPlacementClaim, "runId">;
@@ -160,7 +160,7 @@ export function assertRequiredPlacementSandbox(sessionId: string, placed: boolea
 export async function withRequiredSessionPlacement<T>(
   identity: Omit<LocalTurnPlacementClaim, "runId">,
   options: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     assertCurrent?: SessionSourceAssertion;
     signal?: AbortSignal;
   },

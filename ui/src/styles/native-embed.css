@@ -8,16 +8,16 @@ html.aurotrone-native-embed .shell--embed {
   grid-template-areas: "notice" "content";
 }
 
-.shell--embed.shell--chat o-chat-page[data-native-conversation] {
+.shell--embed.shell--chat aurotrone-chat-page[data-native-conversation] {
   --shell-titlebar-inset: 12px;
 
-  o-app[data-native-titlebar] & {
-    --rail-header-height: var(--o-native-titlebar-height, 52px);
+  aurotrone-app[data-native-titlebar] & {
+    --rail-header-height: var(--aurotrone-native-titlebar-height, 52px);
     --chat-mobile-pane-header-height: var(--rail-header-height);
   }
 }
 
-o-app[data-native-titlebar] .shell--embed > .content {
+aurotrone-app[data-native-titlebar] .shell--embed > .content {
   padding: 0;
 }
 
@@ -62,12 +62,12 @@ o-app[data-native-titlebar] .shell--embed > .content {
   height: 20px;
 }
 
-.native-embed-header > o-settings-save-indicator {
+.native-embed-header > aurotrone-settings-save-indicator {
   margin-inline-start: auto;
 }
 
 .shell--embed-settings .content-header .page-title,
-.shell--embed o-plugin-page .plugin-page-title,
+.shell--embed aurotrone-plugin-page .plugin-page-title,
 .shell--embed .ocid-access .plugin-page-title {
   display: none;
 }

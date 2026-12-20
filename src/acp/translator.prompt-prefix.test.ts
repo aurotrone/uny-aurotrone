@@ -18,7 +18,7 @@ function fixture(provenanceMode?: "meta+receipt") {
   sessionStore.createSession({
     sessionId,
     sessionKey,
-    cwd: path.join(os.homedir(), "o-test"),
+    cwd: path.join(os.homedir(), "aurotrone-test"),
   });
   const request = vi.fn(async (method: string, _params?: unknown): Promise<unknown> => {
     if (method === "commands.list") {
@@ -55,7 +55,7 @@ describe("acp prompt metadata", () => {
       await expect(agent.prompt(createPromptRequest(sessionId, "hello"))).rejects.toThrow(
         "stop-after-send",
       );
-      expect(payload(request).message).toMatch(/\[Working directory: ~[\\/]o-test\]/);
+      expect(payload(request).message).toMatch(/\[Working directory: ~[\\/]aurotrone-test\]/);
     });
   });
 
@@ -111,12 +111,12 @@ describe("acp prompt metadata", () => {
       kind: "external_user",
       originSessionId: sessionId,
       sourceChannel: "acp",
-      sourceTool: "o_acp",
+      sourceTool: "aurotrone_acp",
     });
     expect(first.systemProvenanceReceipt).toBeTypeOf("string");
     for (const field of [
       "[Source Receipt]",
-      "bridge=o-acp",
+      "bridge=aurotrone-acp",
       `originSessionId=${sessionId}`,
       `targetSession=${sessionKey}`,
     ]) {

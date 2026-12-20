@@ -10,7 +10,7 @@ import {
 import { resolveAllAgentSessionStoreTargetsSync } from "../config/sessions/targets.js";
 import * as sqliteOwner from "../infra/node-sqlite.js";
 import { projectExistingAgentDatabaseTargets } from "../infra/session-sqlite-migration-readers.js";
-import * as tempRoot from "../infra/tmp-o-dir.js";
+import * as tempRoot from "../infra/tmp-aurotrone-dir.js";
 import type { UpdateDatabaseBackup } from "../infra/update-database-backup.js";
 import {
   consumeUpdatePostInstallDoctorResult,
@@ -23,11 +23,11 @@ import {
   type UpdateDoctorHistoricalScans,
 } from "../infra/update-doctor-scan-receipts.js";
 import { readUpdatePhysicalDatabaseGenerations } from "../infra/update-physical-database-generations.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import {
-  openOStateDatabase,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { ReadOnlySqliteTranscriptReader } from "./doctor-session-sqlite-transcript-readers.js";
 import { noteSessionTranscriptLabelHealth } from "./doctor-session-transcript-labels.js";
 
@@ -45,13 +45,13 @@ describe("update Doctor retained transcript scan reuse", () => {
   beforeEach(() => {
     root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "doctor-history-reuse-")));
     env = { HOME: root, AUROTRONE_STATE_DIR: path.join(root, "state") };
-    databasePath = resolveOAgentSqlitePath({ agentId: "main", env });
+    databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env });
     fs.mkdirSync(path.dirname(databasePath), { recursive: true });
     const sessions = path.join(env.AUROTRONE_STATE_DIR!, "agents", "main", "sessions");
     fs.mkdirSync(sessions, { recursive: true });
     fs.writeFileSync(path.join(sessions, "sessions.json"), "{}");
-    openOStateDatabase({ env });
-    closeOStateDatabaseForTest();
+    openAurotroneStateDatabase({ env });
+    closeAurotroneStateDatabaseForTest();
     using db = sqliteOwner.openNodeSqliteDatabase(databasePath);
     db.exec("CREATE TABLE transcript_events (session_id TEXT, seq INTEGER, event_json TEXT)");
     const insert = db.prepare("INSERT INTO transcript_events VALUES (?, ?, ?)");
@@ -141,7 +141,7 @@ describe("update Doctor retained transcript scan reuse", () => {
     }
     fs.symlinkSync(admittedState, alias, "dir");
     env.AUROTRONE_STATE_DIR = alias;
-    databasePath = resolveOAgentSqlitePath({ agentId: "main", env });
+    databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env });
     return {
       admittedState,
       retarget(target = replacement) {
@@ -154,7 +154,7 @@ describe("update Doctor retained transcript scan reuse", () => {
     const reads = vi.spyOn(ReadOnlySqliteTranscriptReader.prototype, "labelRepairSnapshot");
     const first = await pass();
     expect(first.receipts).toHaveLength(1);
-    vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(root);
+    vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(root);
     const resultPath = createUpdatePostInstallDoctorResultPath();
     expect(path.dirname(resultPath)).toBe(root);
     const generations = await readUpdatePhysicalDatabaseGenerations([databasePath]);
@@ -218,7 +218,7 @@ describe("update Doctor retained transcript scan reuse", () => {
     const result = await pass(undefined, () => {
       const original = sqliteOwner.openNodeSqliteDatabase;
       vi.spyOn(sqliteOwner, "openNodeSqliteDatabase").mockImplementation((...args) => {
-        if (path.basename(args[0]) !== "o-agent.sqlite") {
+        if (path.basename(args[0]) !== "aurotrone-agent.sqlite") {
           return original(...args);
         }
         retargetedOpens++;

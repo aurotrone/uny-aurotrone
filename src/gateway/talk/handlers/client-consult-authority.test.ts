@@ -20,15 +20,15 @@ import {
   replaceSessionEntrySync,
 } from "../../../config/sessions/session-accessor.js";
 import { composeSessionSourceAssertion } from "../../../config/sessions/session-source-authority.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { readDatabasePathIdentitySync } from "../../../infra/sqlite-worker-identity.js";
 import * as operationAdmission from "../../../infra/sqlite-worker-operation-admission.js";
 import { captureSessionTarget } from "../../../sessions/session-controller.lifecycle.js";
-import { closeOAgentDatabasesForTest } from "../../../state/o-agent-db-lifecycle.js";
-import { getOAgentDatabaseIfOpen } from "../../../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../../../state/o-agent-db.paths.js";
-import * as agentExecutionOwner from "../../../state/o-agent-execution-owner.js";
-import { runOAgentWriteAdmission } from "../../../state/o-agent-write-admission.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../../state/aurotrone-agent-db-lifecycle.js";
+import { getAurotroneAgentDatabaseIfOpen } from "../../../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
+import * as agentExecutionOwner from "../../../state/aurotrone-agent-execution-owner.js";
+import { runAurotroneAgentWriteAdmission } from "../../../state/aurotrone-agent-write-admission.js";
 import * as voiceSessionReaders from "../../../talk/client-voice-session-read.js";
 import { readVoiceSessionRecord } from "../../../talk/client-voice-session-store.js";
 import * as voiceSessions from "../../../talk/client-voice-session.js";
@@ -101,7 +101,7 @@ let sqlReads: ReturnType<typeof observeSqliteReadSql> | undefined;
 const authorizations: SessionMutationAuthorization[] = [];
 
 function consultContext(
-  config: OConfig = {
+  config: AurotroneConfig = {
     agents: { defaults: { workspace: path.join(tempDir, "workspace") } },
   },
 ) {
@@ -134,7 +134,7 @@ function consultParams(callId: string) {
     sessionKey: scope.sessionKey,
     voiceSessionId,
     callId,
-    name: "o_agent_consult",
+    name: "aurotrone_agent_consult",
     args: { question: "Report the fixture status" },
   };
 }
@@ -206,7 +206,7 @@ describe("voice consult registration authority", () => {
     chat.beforeRegistration.mockReset();
     inWorkerGrant = false;
     workerGrantReads = [];
-    tempDir = tempDirs.make("o-consult-authority-");
+    tempDir = tempDirs.make("aurotrone-consult-authority-");
     setTestEnvValue("AUROTRONE_STATE_DIR", tempDir);
     await captureRuntimeConfigAsyncReader()();
     await replaceSessionEntry(scope, { sessionId: "original-consult-session", updatedAt: 1 });
@@ -245,7 +245,7 @@ describe("voice consult registration authority", () => {
       const successor = path.join(tempDir, "successor");
       const config = {
         agents: { defaults: { workspace: path.join(tempDir, "workspace") } },
-        session: { store: resolveOAgentSqlitePath({ agentId: scope.agentId }) },
+        session: { store: resolveAurotroneAgentSqlitePath({ agentId: scope.agentId }) },
       };
       const context = consultContext(config);
       const client = {
@@ -285,7 +285,7 @@ describe("voice consult registration authority", () => {
           ...(relay ? { relaySessionId: relay.id } : {}),
           ...(wait === "chat" ? { voiceSessionId: selectedVoiceSessionId } : {}),
           callId: "delegated-source-call",
-          name: "o_agent_consult",
+          name: "aurotrone_agent_consult",
           args: { question: "Report fixture status" },
         };
         const authorized = await authorizeConsult(params, context, client as never);
@@ -367,7 +367,7 @@ describe("voice consult registration authority", () => {
         relaySessionId: relay.id,
         voiceSessionId: relay.id,
         callId: "replacement-registration-call",
-        name: "o_agent_consult",
+        name: "aurotrone_agent_consult",
         args: { question: "Report fixture status" },
       };
       const authorized = await authorizeConsult(params, context, client as never);
@@ -428,12 +428,12 @@ describe("voice consult registration authority", () => {
     "reopens a cold tool-call target with its SDK guard classified (sdk=%s)",
     async (sdk) => {
       await cleanupSessionStateForTest({ stateDir: tempDir });
-      closeOAgentDatabasesForTest(tempDir);
+      closeAurotroneAgentDatabasesForTest(tempDir);
       workerGrantReads = [];
       const context = consultContext();
       const params = consultParams("cold-consult-call");
       const authorized = await authorizeConsult(params, context);
-      expect(getOAgentDatabaseIfOpen(scope)).toBeUndefined();
+      expect(getAurotroneAgentDatabaseIfOpen(scope)).toBeUndefined();
       const requestSignal = new AbortController().signal;
       const followRegistration = vi.fn();
       const change = { previous: Symbol("previous"), current: Symbol("current") };
@@ -450,7 +450,7 @@ describe("voice consult registration authority", () => {
           return execution;
         },
       );
-      const targetPath = resolveOAgentSqlitePath(scope);
+      const targetPath = resolveAurotroneAgentSqlitePath(scope);
       const targetPaths = new Set([
         targetPath,
         readDatabasePathIdentitySync(targetPath).canonicalPath,
@@ -459,7 +459,7 @@ describe("voice consult registration authority", () => {
       const observeColdSchemaSql = (database: DatabaseSync, sql: string) => {
         if (
           targetPaths.has(database.location() ?? "") &&
-          !getOAgentDatabaseIfOpen(scope) &&
+          !getAurotroneAgentDatabaseIfOpen(scope) &&
           /\b(?:sqlite_master|sqlite_schema|(?:pragma_)?(?:table_(?:xinfo|info)|index_(?:list|xinfo|info)|foreign_key_(?:list|check)|quick_check|integrity_check)|create\s+(?:(?:unique|virtual)\s+)?(?:table|index|trigger|view)|alter\s+table|drop\s+(?:table|index|trigger|view))\b/i.test(
             sql,
           )
@@ -486,9 +486,9 @@ describe("voice consult registration authority", () => {
         return execute.call(this, sql);
       });
       let checkedWhileCold = false;
-      let hostHandleAtDispatch: ReturnType<typeof getOAgentDatabaseIfOpen>;
+      let hostHandleAtDispatch: ReturnType<typeof getAurotroneAgentDatabaseIfOpen>;
       chat.beforeRegistration.mockImplementationOnce(() => {
-        hostHandleAtDispatch = getOAgentDatabaseIfOpen(scope);
+        hostHandleAtDispatch = getAurotroneAgentDatabaseIfOpen(scope);
       });
       const { respond, pending } = toolCall(
         params,
@@ -498,7 +498,7 @@ describe("voice consult registration authority", () => {
         sdk
           ? () => {
               expect(inWorkerGrant).toBe(false);
-              checkedWhileCold ||= getOAgentDatabaseIfOpen(scope) === undefined;
+              checkedWhileCold ||= getAurotroneAgentDatabaseIfOpen(scope) === undefined;
             }
           : undefined,
         requestSignal,
@@ -527,7 +527,7 @@ describe("voice consult registration authority", () => {
       let blocker: Promise<void> | undefined;
       const register = voiceSessions.registerClientVoiceConsultRun;
       vi.spyOn(voiceSessions, "registerClientVoiceConsultRun").mockImplementation(async (input) => {
-        blocker = runOAgentWriteAdmission(scope, async () => {
+        blocker = runAurotroneAgentWriteAdmission(scope, async () => {
           await queueGate.hold();
         });
         await queueGate.entered;
@@ -545,7 +545,7 @@ describe("voice consult registration authority", () => {
               expect(inWorkerGrant).toBe(false);
               expect(loadSessionEntry(scope)?.sessionId).toBe("original-consult-session");
               nativeSdkCommitObserved ||=
-                getOAgentDatabaseIfOpen(scope)?.db.isTransaction === true;
+                getAurotroneAgentDatabaseIfOpen(scope)?.db.isTransaction === true;
               if (!sdkCurrent) {
                 throw new Error("SDK consult authority was revoked");
               }
@@ -615,7 +615,7 @@ describe("voice consult registration authority", () => {
       const target = memorySource
         ? { agentId: "main", sessionKey: sourceKey }
         : { agentId: `cold-native-${kind}`, sessionKey: `agent:cold-native-${kind}:main` };
-      const targetPath = resolveOAgentSqlitePath(target);
+      const targetPath = resolveAurotroneAgentSqlitePath(target);
       const targetPaths = new Set([
         targetPath,
         readDatabasePathIdentitySync(targetPath).canonicalPath,
@@ -646,7 +646,7 @@ describe("voice consult registration authority", () => {
             assertSource();
             workerAuthorityObserved ||= inWorkerGrant;
             nativeAuthorityObserved ||=
-              getOAgentDatabaseIfOpen(target)?.db.isTransaction === true;
+              getAurotroneAgentDatabaseIfOpen(target)?.db.isTransaction === true;
           },
           memorySource ? undefined : { preparedCheck: (assertSource) => assertSource() },
         );

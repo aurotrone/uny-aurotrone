@@ -1,5 +1,5 @@
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
 
 export const AGENT_COLD_ARCHIVE_CHUNKS_SQL = extractSqliteTableSchema(
   AUROTRONE_AGENT_SCHEMA_SQL,

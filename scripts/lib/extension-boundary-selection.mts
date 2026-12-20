@@ -62,7 +62,7 @@ export function selectAffectedBoundaryPackages(
     }
     const entry = /^src\/plugin-sdk\/([^/]+)\.ts$/u.exec(file)?.[1];
     if (entry && entries.has(entry)) {
-      changedEntries.add(`o/plugin-sdk/${entry}`);
+      changedEntries.add(`aurotrone/plugin-sdk/${entry}`);
     }
     if (
       ((/^(?:src|packages)\//u.test(file) ||

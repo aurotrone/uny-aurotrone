@@ -5,7 +5,7 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { listAgentIds, resolveAgentWorkspaceDir } from "../agents/agent-scope-config.js";
 import { resolveCanonicalWorkspacePath } from "../agents/workspace-state-identity.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { sha256Hex } from "../infra/crypto-digest.js";
 import { requireNativeDatabaseFile } from "../infra/database-engine/physical-facts.js";
 import { listDirectoryTreeStrict } from "../infra/directory-walk.js";
@@ -27,18 +27,18 @@ import {
   restoreWorkspaceSkillMutation,
 } from "../skills/lifecycle/workspace-skill-write.js";
 import { resolveAgentSkillsRoot } from "../skills/loading/skill-paths.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { isStatePostgres } from "../state/o-state-db-engine.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import { dropRetiredSkillWorkshopProposalTables } from "../state/o-state-db-table-retirements.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import { dropRetiredSkillWorkshopProposalTables } from "../state/aurotrone-state-db-table-retirements.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 
 function resolveWorkshopSkillsDir(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   env: NodeJS.ProcessEnv = process.env,
 ): string {
@@ -46,7 +46,7 @@ function resolveWorkshopSkillsDir(
 }
 
 function resolveWorkshopDraftsDir(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   env?: NodeJS.ProcessEnv,
 ): string {
@@ -162,8 +162,8 @@ const RETIRED_PROPOSAL_TABLES = [
   "skill_workshop_collection_reviews",
 ] as const;
 
-function readDatabaseProposals(config: OConfig, env: NodeJS.ProcessEnv) {
-  const { db } = openOStateDatabase({ env });
+function readDatabaseProposals(config: AurotroneConfig, env: NodeJS.ProcessEnv) {
+  const { db } = openAurotroneStateDatabase({ env });
   const hasTables = RETIRED_PROPOSAL_TABLES.some((table) => tableExists(db, table));
   const proposals: RetiredProposal[] = [];
   const unfinishedApplies: UnfinishedApply[] = [];
@@ -236,7 +236,7 @@ function readDatabaseProposals(config: OConfig, env: NodeJS.ProcessEnv) {
 
 function inferOwnerAgentId(
   record: Record<string, unknown>,
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): string | undefined {
   const agentIds = listAgentIds(config);
@@ -280,7 +280,7 @@ function inferOwnerAgentId(
 async function appendLegacyJsonProposals(params: {
   stateDir: string;
   inventory: ReturnType<typeof readDatabaseProposals>;
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 }) {
   const { proposals, unfinishedApplies, failures, recordedIds } = params.inventory;
@@ -433,14 +433,14 @@ async function exportProposal(
   return "exported";
 }
 
-function earlierExportDirs(config: OConfig, env: NodeJS.ProcessEnv): string[] {
+function earlierExportDirs(config: AurotroneConfig, env: NodeJS.ProcessEnv): string[] {
   return listAgentIds(config)
     .map((agentId) => path.join(resolveWorkshopSkillsDir(config, agentId, env), EARLIER_EXPORT_DIR))
     .filter((from) => !isUpdateRehearsalReadOnlyPath(from, env));
 }
 
 export function hasSkillWorkshopProposalRetirementWork(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 }): boolean {
   const { config, env } = params;
@@ -453,7 +453,7 @@ export function hasSkillWorkshopProposalRetirementWork(params: {
   ) {
     return true;
   }
-  const databasePath = resolveOStateSqlitePath(env);
+  const databasePath = resolveAurotroneStateSqlitePath(env);
   if (!existsSync(databasePath)) {
     return false;
   }
@@ -463,7 +463,7 @@ export function hasSkillWorkshopProposalRetirementWork(params: {
 }
 
 async function moveEarlierExports(
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   assertCurrent: () => void,
 ): Promise<MigrationMessages> {
@@ -508,7 +508,7 @@ async function moveEarlierExports(
 }
 
 async function retireProposals(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   assertCurrent: () => void;
 }): Promise<MigrationMessages> {
@@ -610,7 +610,7 @@ async function retireProposals(params: {
     return migrationResult();
   }
   assertCurrent();
-  const dropped = runOStateWriteTransaction(
+  const dropped = runAurotroneStateWriteTransaction(
     ({ db }) => {
       if (isPostgresSqlConnection(db)) {
         requireNativeDatabaseFile("postgres", "repair");
@@ -653,7 +653,7 @@ async function retireProposals(params: {
 }
 
 export async function retireSkillWorkshopProposals(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<MigrationMessages> {
   const env = params.env ?? process.env;
@@ -663,7 +663,7 @@ export async function retireSkillWorkshopProposals(params: {
   ) {
     return { changes: [], warnings: [] };
   }
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   if (maintenance?.ownsSchemaMaintenance) {
     return await maintenance.run(() =>
       retireProposals({

@@ -15,7 +15,7 @@ import type {
   ChannelMessageActionName,
 } from "../channels/plugins/types.public.js";
 import { normalizeAnyChannelId } from "../channels/registry.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isAccountEnabled } from "../shared/account-enabled.js";
 import { setChannelAgentToolMeta } from "./channel-tool-metadata.js";
 
@@ -38,7 +38,7 @@ export function* listChannelSupportedActionsSteps(
   return discovered?.actions ?? [];
 }
 
-export function listChannelAgentTools(params: { cfg?: OConfig }): ChannelAgentTool[] {
+export function listChannelAgentTools(params: { cfg?: AurotroneConfig }): ChannelAgentTool[] {
   const tools: ChannelAgentTool[] = [];
   for (const plugin of listChannelPlugins()) {
     if (!isAccountEnabled(params.cfg?.channels?.[plugin.id])) {
@@ -60,7 +60,7 @@ export function listChannelAgentTools(params: { cfg?: OConfig }): ChannelAgentTo
 }
 
 type ChannelPromptParams = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   channel?: string | null;
   accountId?: string | null;
 };

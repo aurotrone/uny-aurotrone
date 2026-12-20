@@ -1,7 +1,7 @@
 import type { AgentSession, AgentSessionMessage } from "openai/resources/beta/agents/agents";
 import type { Turn } from "openai/resources/beta/agents/sessions/turns";
-import type { AgentHarnessAttemptParamsV2 } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred as deferred } from "o/plugin-sdk/extension-shared";
+import type { AgentHarnessAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred as deferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { createAttemptParams } from "./agentsapi-attempt.test-helpers.js";
@@ -12,15 +12,15 @@ import { createHostedSession, createModel, createTurn } from "./agentsapi.test-s
 
 const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({
   fetchWithSsrFGuardMock:
-    vi.fn<typeof import("o/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>(),
+    vi.fn<typeof import("aurotrone/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>(),
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: fetchWithSsrFGuardMock,
 }));
 
 type GuardedRequest = Parameters<
-  typeof import("o/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard
+  typeof import("aurotrone/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard
 >[0];
 let controller: AbortController;
 let stream: ReturnType<typeof createEventStream>;

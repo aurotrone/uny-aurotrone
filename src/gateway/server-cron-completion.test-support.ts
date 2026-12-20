@@ -1,5 +1,5 @@
 import { expect, it, type Mock } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { sendCronAnnouncePayloadStrict } from "../cron/delivery.js";
 import type { CronEvent } from "../cron/service.js";
 import type { CronServiceState } from "../cron/service/state.js";
@@ -8,8 +8,8 @@ import type { GatewayCronServiceContract } from "./server-cron-contract.js";
 export function registerGatewayCronCompletionTests<
   T extends { cron: GatewayCronServiceContract },
 >(h: {
-  createCronConfig: (name: string) => OConfig;
-  createCronService: (cfg: OConfig) => T;
+  createCronConfig: (name: string) => AurotroneConfig;
+  createCronService: (cfg: AurotroneConfig) => T;
   getCronDeps: (service: T) => Pick<CronServiceState["deps"], "onEvent">;
   loadConfigMock: Mock;
   sendCronAnnouncePayloadStrictMock: Mock<typeof sendCronAnnouncePayloadStrict>;

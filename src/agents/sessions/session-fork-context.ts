@@ -13,7 +13,7 @@ export function measureSessionForkTokenPressure(
   branch: readonly SessionEntry[],
 ): SessionModelContextTokenPressure {
   if (
-    branch.some((entry) => entry.type === "custom" && entry.customType === "o.cache-ttl")
+    branch.some((entry) => entry.type === "custom" && entry.customType === "aurotrone.cache-ttl")
   ) {
     return { tokens: 0, nonToolMessages: 0 };
   }

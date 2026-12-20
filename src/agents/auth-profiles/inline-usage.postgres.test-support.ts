@@ -11,9 +11,9 @@ import {
 import { installDatabaseEngineSelection } from "../../infra/database-engine/context.js";
 import { resolveDatabaseFamilyEngines } from "../../infra/database-engine/registry.js";
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { createRetryController } from "../embedded-agent-runner/run/failover-retry-controller.test-support.js";
 import { loadPersistedAuthProfileStore } from "./persisted.js";
@@ -51,10 +51,10 @@ const config = {
 };
 setRuntimeConfigSnapshot(config);
 const agentDir = path.join(stateDir, "agents", "voice", "agent");
-const agentPath = resolveOAgentSqlitePath({ agentId: "voice" });
+const agentPath = resolveAurotroneAgentSqlitePath({ agentId: "voice" });
 try {
   admit(() => {
-    openOStateDatabase();
+    openAurotroneStateDatabase();
     saveAuthProfileStore({ version: 1, profiles: {} }, undefined, {
       filterExternalAuthProfiles: false,
       syncExternalCli: false,
@@ -64,7 +64,7 @@ try {
       syncExternalCli: false,
     });
   });
-  const database = admit(() => openOAgentDatabase({ agentId: "voice" }));
+  const database = admit(() => openAurotroneAgentDatabase({ agentId: "voice" }));
   const assertGuard = () => {
     if (engine === "postgres") {
       assert.throws(
@@ -104,7 +104,7 @@ try {
   await cleanupSessionStateForTest({ stateDir });
   if (engine === "postgres" && existsSync(agentPath)) {
     using anchor = openNodeSqliteDatabase(agentPath, { readOnly: true });
-    const row = anchor.prepare("SELECT schema FROM o_engine_anchor").get();
+    const row = anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get();
     const client = new pg.Client({ connectionString: connection });
     await client.connect();
     try {

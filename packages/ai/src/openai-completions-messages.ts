@@ -342,7 +342,7 @@ export function convertMessages(
           const missing =
             options.strictMessageKeys &&
             toolMsg.isError &&
-            asOptionalObjectRecord(toolMsg.details)?.oSyntheticMissingToolResult === true;
+            asOptionalObjectRecord(toolMsg.details)?.aurotroneSyntheticMissingToolResult === true;
           textResults.push(
             formatReplayToolResult(toolMsg.toolCallId, toolMsg.toolName, content, missing),
           );

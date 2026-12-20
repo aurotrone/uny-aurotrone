@@ -4,14 +4,14 @@ import { sqliteReaderDatabasePathKey } from "../infra/sqlite-reader-lifecycle.js
 import { onSqliteWalCheckpoint } from "../infra/sqlite-wal-checkpoint.js";
 import { observeSqliteWalPeriodicWork } from "../infra/sqlite-wal-scheduler.test-support.js";
 import type { SqliteWorkerPreparedBackend } from "../infra/sqlite-worker-contract.js";
-import { AurotroneStateDatabaseCache } from "./o-state-db-cache.js";
-import type { OStateWorkerOperations } from "./o-state-worker-contract.js";
-import { createSqliteWorkerBackend as createSharedStateBackend } from "./o-state.worker.js";
+import { openAuroStateDatabaseCache } from "./aurotrone-state-db-cache.js";
+import type { AurotroneStateWorkerOperations } from "./aurotrone-state-worker-contract.js";
+import { createSqliteWorkerBackend as createSharedStateBackend } from "./aurotrone-state.worker.js";
 
 type Snapshot = { actor: string; digest: string; checkpoints: number };
 export type SharedStateWalFixtureOperations = {
   "database.walMaintenance": {
-    input: OStateWorkerOperations["database.walMaintenance"]["input"];
+    input: AurotroneStateWorkerOperations["database.walMaintenance"]["input"];
     output: undefined;
   };
   "fixture.seed": { input: undefined; output: Snapshot };
@@ -30,7 +30,7 @@ export function createSqliteWorkerBackend(
   } finally {
     scheduled.restore();
   }
-  const database = AurotroneStateDatabaseCache.getCachedOStateDatabase(context.databasePath);
+  const database = openAuroStateDatabaseCache.getCachedAurotroneStateDatabase(context.databasePath);
   if (!database) {
     throw new Error("Shared-state fixture did not retain its native database");
   }

@@ -14,7 +14,7 @@ import {
   requestWorkspaceGit,
   usesWorkspaceGitBroker,
 } from "../../infra/git-worker-context.js";
-import { resolvePreferredOTmpDir } from "../../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
 import { ownedWorkerBytes } from "../../infra/worker-transfer-bytes.js";
 import {
   createStagedInputPathMatcher,
@@ -69,8 +69,8 @@ async function withWorkspaceGitDirectory<T>(
     });
     return await run(directory);
   }
-  const prefix = workspace === "apply" ? "o-no-git-" : `o-workspace-${workspace}-`;
-  const directory = await fs.mkdtemp(path.join(resolvePreferredOTmpDir(), prefix));
+  const prefix = workspace === "apply" ? "aurotrone-no-git-" : `aurotrone-workspace-${workspace}-`;
+  const directory = await fs.mkdtemp(path.join(resolvePreferredAurotroneTmpDir(), prefix));
   try {
     return await run(directory);
   } finally {
@@ -181,7 +181,7 @@ async function writeRawWorkspaceTree(params: {
   source: WorkspaceManifestValueInputs["workspace.manifest.tree-input"]["source"];
 }): Promise<string> {
   const root = params.repositoryRoot;
-  const ref = `refs/heads/o-snapshot-${randomBytes(16).toString("hex")}`;
+  const ref = `refs/heads/aurotrone-snapshot-${randomBytes(16).toString("hex")}`;
   const inputPath = path.join(root, ".git", "snapshot-input");
   let imported = false;
   try {
@@ -606,7 +606,7 @@ export async function recoverWorkerWorkspaceReconciliation(params: {
   }
   if (!hasGitWorkerContext()) {
     const temporary = await prepareWorkspaceTemporaryDirectory(
-      "o-workspace-recovery-input-",
+      "aurotrone-workspace-recovery-input-",
     );
     try {
       const basePackPath = path.join(temporary, "base.pack");

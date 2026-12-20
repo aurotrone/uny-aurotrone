@@ -193,11 +193,11 @@ describe("chat session sharing menu", () => {
     expect(readAvatar).toHaveBeenCalled();
     expect(root.querySelectorAll(".chat-pane__sharing-person")).toHaveLength(101);
     const member = root.querySelector<HTMLElement>('[data-value="member:person-100"]');
-    const avatar = member?.querySelector("o-session-owner-chip");
+    const avatar = member?.querySelector("aurotrone-session-owner-chip");
     expect(avatar).not.toBeNull();
     render({ ...sharing(102, true), memberRemoveDisabledReason: "Requires write" }, root);
     expect(root.querySelector('[data-value="member:person-100"]')).toBe(member);
-    expect(member?.querySelector("o-session-owner-chip")).toBe(avatar);
+    expect(member?.querySelector("aurotrone-session-owner-chip")).toBe(avatar);
     expect(item(root, "permission:person-100")).toMatchObject({ title: "Requires write" });
     expect(member && part(member, "sharing-member-label")?.textContent).toBe("É 100 (102)");
     expect(item(root, "permission:person-100")?.getAttribute("aria-label")).toContain("Can send");
@@ -282,7 +282,7 @@ describe("chat session sharing menu", () => {
     expect(editable.textContent).toBe("Can read");
     expect(editable.querySelector(".picker-select__chevron svg")).not.toBeNull();
     expect(
-      root.querySelector('[data-value="member:channel:chn_design"] o-session-owner-chip'),
+      root.querySelector('[data-value="member:channel:chn_design"] aurotrone-session-owner-chip'),
     ).not.toBeNull();
     expect(onMemberChange).not.toHaveBeenCalled();
     editable.click();
@@ -620,7 +620,7 @@ describe("chat session sharing menu", () => {
     expect(item(root, "member:owner")).toBeNull();
     const ownerRow = part(root, "sharing-person--creator")!;
     expect(ownerRow.textContent).toContain("Owner");
-    expect(ownerRow.querySelector("o-session-owner-chip")).not.toBeNull();
+    expect(ownerRow.querySelector("aurotrone-session-owner-chip")).not.toBeNull();
     const ownerLink = ownerRow.querySelector<HTMLAnchorElement>("a.person-activity-link");
     expect(ownerLink?.getAttribute("href")).toBe("/activity/owner");
     const ownerAvatarLink = ownerRow.querySelector("a.person-activity-avatar-link");
@@ -663,7 +663,7 @@ describe("chat session sharing menu", () => {
     expect(indicator?.querySelector("svg")).not.toBeNull();
     expect(indicator?.textContent?.trim()).toBe("");
     const ownerLink = root.querySelector<HTMLAnchorElement>(
-      "a.person-activity-avatar-link:has(o-session-owner-chip)",
+      "a.person-activity-avatar-link:has(aurotrone-session-owner-chip)",
     );
     expect(ownerLink?.getAttribute("href")).toBe("/activity/owner");
     expect(ownerLink).toMatchObject({ tabIndex: 0 });

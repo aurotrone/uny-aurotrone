@@ -6,9 +6,9 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { activatePluginRegistry } from "../plugins/loader-shared.js";
-import { acquirePluginRegistryForInspection, loadOPlugins } from "../plugins/loader.js";
+import { acquirePluginRegistryForInspection, loadAurotronePlugins } from "../plugins/loader.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   resetPluginLoaderTestStateForTest,
@@ -42,7 +42,7 @@ afterAll(cleanupPluginLoaderFixturesForTest);
 it.each(["direct-loader-successor", "prepared"] as const)(
   "revokes borrowed channel methods and read grants through %s without retiring the lender",
   async (producer) => {
-    const root = tempDirs.make("o-channel-borrowing-");
+    const root = tempDirs.make("aurotrone-channel-borrowing-");
     const bundledDir = path.join(root, "bundled");
     const workspaceDir = path.join(root, "workspace");
     const channel = writePlugin({
@@ -71,7 +71,7 @@ it.each(["direct-loader-successor", "prepared"] as const)(
     vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
     vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledDir);
     vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", undefined);
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { model: "fixture/gateway" } },
       plugins: {
         allow: [channelId, freshId],
@@ -89,7 +89,7 @@ it.each(["direct-loader-successor", "prepared"] as const)(
       preferBuiltPluginArtifacts: true,
       runtimeOptions: { allowGatewaySubagentBinding: true },
     };
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       ...options,
       onlyPluginIds: [channelId],
       activate: false,

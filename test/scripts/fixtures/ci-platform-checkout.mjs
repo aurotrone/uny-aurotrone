@@ -81,7 +81,7 @@ function prepareDocsPublisher() {
     "tsx.mjs",
     "docs-mdx-repair.md",
   ]) {
-    const output = path.join(target, ".o-sync", name);
+    const output = path.join(target, ".aurotrone-sync", name);
     fs.mkdirSync(path.dirname(output), { recursive: true });
     fs.copyFileSync(
       path.join(source, name === "docs-mdx-repair.md" ? ".github/codex/prompts" : "scripts", name),
@@ -92,7 +92,7 @@ function prepareDocsPublisher() {
   fs.writeFileSync(path.join(target, "docs", "page.mdx"), "# Valid page\n");
   fs.symlinkSync(
     path.join(source, "node_modules"),
-    path.join(target, ".o-sync", "node_modules"),
+    path.join(target, ".aurotrone-sync", "node_modules"),
     "junction",
   );
 }
@@ -638,7 +638,7 @@ async function command() {
       );
       process.exit(0);
     }
-    if (mode === "node" && options.docsPublish && args[0] === ".o-sync/check-docs-mdx.mts") {
+    if (mode === "node" && options.docsPublish && args[0] === ".aurotrone-sync/check-docs-mdx.mts") {
       const result = spawnSync(process.execPath, args, { stdio: "inherit" });
       process.exit(result.status ?? 1);
     }
@@ -1164,7 +1164,7 @@ async function command() {
   } else if (
     operation === "diff" &&
     ((options.docsPublish &&
-      args.join(" ") === "--quiet -- docs .o-sync package.json package-lock.json") ||
+      args.join(" ") === "--quiet -- docs .aurotrone-sync package.json package-lock.json") ||
       (options.docsAgent && args.join(" ") === "HEAD --quiet") ||
       options.maturity)
   ) {

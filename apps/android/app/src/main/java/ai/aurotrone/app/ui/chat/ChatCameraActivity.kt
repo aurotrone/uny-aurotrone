@@ -1,11 +1,11 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.OUTBOX_MAX_VIDEO_COMMAND_ATTACHMENT_BYTES
-import ai.o.app.i18n.nativeString
-import ai.o.app.node.CameraCaptureManager
-import ai.o.app.ui.OTheme
-import ai.o.app.ui.design.AuroDesignTheme
-import ai.o.app.ui.design.AuroTheme
+import ai.aurotrone.app.chat.OUTBOX_MAX_VIDEO_COMMAND_ATTACHMENT_BYTES
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.node.CameraCaptureManager
+import ai.aurotrone.app.ui.AurotroneTheme
+import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
@@ -124,7 +124,7 @@ class ChatCameraActivity : ComponentActivity() {
     directory = requestedDirectory
     WindowCompat.setDecorFitsSystemWindows(window, false)
     setContent {
-      OTheme {
+      AurotroneTheme {
         AuroDesignTheme {
           CameraScreen()
         }

@@ -32,7 +32,7 @@ afterEach(async () => {
 });
 
 async function createBundle() {
-  const rootDir = await tempHarness.createTempDir("o-bundle-metadata-cache-");
+  const rootDir = await tempHarness.createTempDir("aurotrone-bundle-metadata-cache-");
   const write = (file: string, data: object) =>
     writeBundleTextFiles(rootDir, { [file]: JSON.stringify(data) });
   await write(".claude-plugin/plugin.json", { name: "cache-bundle" });

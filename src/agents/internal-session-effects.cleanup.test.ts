@@ -29,7 +29,7 @@ vi.mock("../config/sessions/session-entry-read-runtime.js", () => ({
 const target = {
   agentId: "main",
   ...resolveInternalSessionEffectsIdentity({ agentId: "main", runId: "companion-session" }),
-  storePath: "/synthetic/companion/o-agent.sqlite",
+  storePath: "/synthetic/companion/aurotrone-agent.sqlite",
 };
 const owner = { lifecycleRevision: "life", activeWriterRunId: "writer" };
 const ownedEntry = { sessionId: target.sessionId, ...owner, updatedAt: 1 };

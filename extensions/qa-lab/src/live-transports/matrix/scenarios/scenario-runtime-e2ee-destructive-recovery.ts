@@ -1,5 +1,5 @@
 import {
-  createMatrixQaOCliRuntime,
+  createMatrixQaAurotroneCliRuntime,
   type MatrixQaCliRunResult,
 } from "./scenario-runtime-cli.js";
 import { buildMatrixQaCliE2eeAccountConfig } from "./scenario-runtime-e2ee-cli-config.js";
@@ -12,7 +12,7 @@ import {
 } from "./scenario-runtime-e2ee-cli-shared.js";
 import type { MatrixQaScenarioContext } from "./scenario-runtime-shared.js";
 
-export type MatrixQaCliRuntime = Awaited<ReturnType<typeof createMatrixQaOCliRuntime>>;
+export type MatrixQaCliRuntime = Awaited<ReturnType<typeof createMatrixQaAurotroneCliRuntime>>;
 
 function requireMatrixQaCliRuntimeEnv(context: MatrixQaScenarioContext) {
   if (!context.gatewayRuntimeEnv) {
@@ -39,7 +39,7 @@ export async function createMatrixQaRecoveryCliRuntime(params: {
   label: string;
   userId: string;
 }) {
-  return await createMatrixQaOCliRuntime({
+  return await createMatrixQaAurotroneCliRuntime({
     artifactLabel: params.label,
     initialConfig: buildMatrixQaCliE2eeAccountConfig({
       accountId: params.accountId,

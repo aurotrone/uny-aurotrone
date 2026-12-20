@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, assert, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { clearBundledDiscoveryModeMemo } from "../../plugins/bundled-discovery-state.js";
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
 import { loadPluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.js";
@@ -15,7 +15,7 @@ import {
   mkdirSafeDir,
 } from "../../plugins/test-helpers/fs-fixtures.js";
 import { writeConfigMachineState } from "../../state/config-machine-state-write.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { withEnv } from "../../test-utils/env.js";
 import { loadStaticManifestCatalogRowsForList } from "./list.manifest-catalog.js";
 
@@ -31,7 +31,7 @@ const expectedRow = (provider: string, alias: boolean) => ({
 afterEach(() => {
   vi.restoreAllMocks();
   clearPluginMetadataLifecycleCaches();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   tempRoots.cleanup();
 });
 
@@ -74,7 +74,7 @@ function prepareFixture() {
       },
     });
   });
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     models: { catalogRefresh: { enabled: false } },
     plugins: {
       entries: Object.fromEntries(
@@ -99,7 +99,7 @@ function prepareFixture() {
     allowCurrent: false,
     preferPersisted: false,
   });
-  const manifests = new Set(fixtures.map((f) => path.join(f.rootDir, "o.plugin.json")));
+  const manifests = new Set(fixtures.map((f) => path.join(f.rootDir, "aurotrone.plugin.json")));
   function readRows(providerFilter?: string, config = cfg) {
     const opens = vi.spyOn(fs, "openSync");
     const reads = vi.spyOn(fs, "readFileSync");
@@ -125,7 +125,7 @@ it("uses the explicit profile's allowlist instead of process compatibility polic
   writeConfigMachineState("plugins.bundledDiscovery", "allowlist", { env });
   writeConfigMachineState("plugins.bundledDiscovery", "compat", { env: processEnv });
   clearBundledDiscoveryModeMemo();
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     ...baseConfig,
     plugins: { ...baseConfig.plugins, allow: ["unrelated-owner"] },
   };

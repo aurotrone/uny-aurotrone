@@ -3,7 +3,7 @@ import {
   reduceSessionProjection,
 } from "@aurotrone/gateway-client/browser";
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import { AUROTRONE_TRANSCRIPT_ARTIFACT_PROVIDER } from "../../../../src/shared/transcript-only-o-assistant.js";
+import { AUROTRONE_TRANSCRIPT_ARTIFACT_PROVIDER } from "../../../../src/shared/transcript-only-aurotrone-assistant.js";
 import { t } from "../../i18n/index.ts";
 import {
   nativeHistoryMessageSourceIdentity,

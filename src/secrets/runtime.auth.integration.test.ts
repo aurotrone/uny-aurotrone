@@ -100,7 +100,7 @@ describe("secrets runtime snapshot auth integration", () => {
   });
 
   it("recomputes config-derived agent dirs when refreshing active secrets runtime snapshots", async () => {
-    await withTempHome("o-secrets-runtime-agent-dirs-", async (home) => {
+    await withTempHome("aurotrone-secrets-runtime-agent-dirs-", async (home) => {
       const mainAgentDir = path.join(home, ".aurotrone", "agents", "main", "agent");
       const opsAgentDir = path.join(home, ".aurotrone", "agents", "ops", "agent");
       const opsKeyRef = { source: "env", provider: "default", id: "ANTHROPIC_API_KEY" } as const;

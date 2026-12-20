@@ -1,5 +1,5 @@
 import { assertDoctorServiceSelection } from "../../commands/doctor-service-repair-policy.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withGatewayServiceOperationLock } from "../../daemon/service-operation-lock.js";
 import { resolveGatewayService } from "../../daemon/service.js";
 import { formatErrorMessage } from "../../infra/errors.js";
@@ -57,7 +57,7 @@ function stoppedGatewayGuidance(reason: string, env: NodeJS.ProcessEnv): string 
 export async function verifyRecordedDataAtRisk(params: {
   marks: readonly RecordedDataAtRisk[];
   repairRunId: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   json: boolean;
   phase: UpdateFinalizationPhase;
@@ -150,7 +150,7 @@ export async function restoreRepairGateway(params: {
   originalRunId: string;
   repairRunId: string;
   root: string;
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   json: boolean;
   phase: UpdateFinalizationPhase;

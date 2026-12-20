@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { renderPublicSessionDocument } from "./control-ui-public-session-render.js";
 
-const message = (id: string) => ({ role: "assistant", __o: { id }, content: id });
+const message = (id: string) => ({ role: "assistant", __aurotrone: { id }, content: id });
 const widgetUrls = new Map([
   ["cv_first", "/share/session/media?widget=first"],
   ["cv_second", "/share/session/media?widget=second"],
@@ -26,7 +26,7 @@ function render(overrides: Partial<Parameters<typeof renderPublicSessionDocument
     latestUrl: "/chat/main/topic",
     cardUrl: "https://example.test/card.png",
     assetBasePath: "/control",
-    entryUrl: "/__o__/session-entry?path=topic",
+    entryUrl: "/__aurotrone__/session-entry?path=topic",
     ...overrides,
   });
 }

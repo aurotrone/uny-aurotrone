@@ -4,13 +4,13 @@ import type {
   MediaUnderstandingProvider,
   VideoDescriptionRequest,
   VideoDescriptionResult,
-} from "o/plugin-sdk/media-understanding";
+} from "aurotrone/plugin-sdk/media-understanding";
 import {
   assertOkOrThrowProviderError,
   postJsonRequest,
   readProviderJsonResponse,
   type ProviderRequestTransportOverrides,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import type { GoogleGenerateContentResponse } from "./generate-content-response.js";
 import {
   createGoogleMediaUnderstandingProviderMetadata,

@@ -55,8 +55,8 @@ The receiver matches you to the source through your verified numeric GitHub acco
 
 Node sources need both optional catalog commands, approved on the receiver. Complete the steps in [Open original on a paired node](#open-original-on-a-paired-node) (only the filters can skip step 2):
 
-- `o.sessions.catalog.list.v1`
-- `o.sessions.catalog.read.v1`
+- `aurotrone.sessions.catalog.list.v1`
+- `aurotrone.sessions.catalog.read.v1`
 
 Outbound Gateway sources must advertise `session-share.catalog.list` and `session-share.catalog.read`.
 
@@ -121,7 +121,7 @@ Keep the join URL private. On the source machine, use it with the two read-only 
 
 ```bash
 aurotrone connect <join-url> --service \
-  --commands o.sessions.list.v1,o.sessions.read.v1
+  --commands aurotrone.sessions.list.v1,aurotrone.sessions.read.v1
 ```
 
 Always pass `--commands`: without an allowlist, a node host can advertise other capabilities. The saved allowlist stays in effect when the service restarts. Omit `--service` to run in the foreground.
@@ -134,7 +134,7 @@ aurotrone devices approve <requestId>
 aurotrone nodes list
 ```
 
-Check that the pairing request and connected node declare only `o.sessions.list.v1` and `o.sessions.read.v1`, with the `o-sessions` capability. See [Connect](/cli/connect) for join-code expiry and [Nodes](/nodes#restrict-the-node-command-surface) for the command allowlist.
+Check that the pairing request and connected node declare only `aurotrone.sessions.list.v1` and `aurotrone.sessions.read.v1`, with the `aurotrone-sessions` capability. See [Connect](/cli/connect) for join-code expiry and [Nodes](/nodes#restrict-the-node-command-surface) for the command allowlist.
 
 ## Read shared sessions
 
@@ -195,7 +195,7 @@ Follow the steps in order: the Gateway withholds a command that is not allowed w
      gateway: {
        nodes: {
          commands: {
-           allow: ["o.sessions.catalog.list.v1", "o.sessions.catalog.read.v1"],
+           allow: ["aurotrone.sessions.catalog.list.v1", "aurotrone.sessions.catalog.read.v1"],
          },
        },
      },
@@ -213,7 +213,7 @@ Follow the steps in order: the Gateway withholds a command that is not allowed w
              nodes: {
                "<nodeId>": {
                  controlUiOrigin: "https://team.example.com",
-                 controlUiBasePath: "/o",
+                 controlUiBasePath: "/aurotrone",
                },
              },
            },
@@ -229,7 +229,7 @@ Follow the steps in order: the Gateway withholds a command that is not allowed w
 
    ```bash
    aurotrone node install --force \
-     --commands o.sessions.list.v1,o.sessions.read.v1,o.sessions.catalog.list.v1,o.sessions.catalog.read.v1
+     --commands aurotrone.sessions.list.v1,aurotrone.sessions.read.v1,aurotrone.sessions.catalog.list.v1,aurotrone.sessions.catalog.read.v1
    ```
 
    For a foreground node, pass the same list to `aurotrone node run`.
@@ -286,7 +286,7 @@ With receiver diagnostics and warning logs enabled, `gateway/session-catalog` lo
 
 **Open original is disabled**
 
-Check each step in [Open original on a paired node](#open-original-on-a-paired-node). `aurotrone nodes describe --node <nodeId>` must list `o.sessions.catalog.list.v1`, and the node needs a valid `controlUiOrigin`. If you allowed the command after the source connected, run `aurotrone node restart` on the source, then approve the request in `aurotrone nodes pending`.
+Check each step in [Open original on a paired node](#open-original-on-a-paired-node). `aurotrone nodes describe --node <nodeId>` must list `aurotrone.sessions.catalog.list.v1`, and the node needs a valid `controlUiOrigin`. If you allowed the command after the source connected, run `aurotrone node restart` on the source, then approve the request in `aurotrone nodes pending`.
 
 **Names do not link to local profiles**
 

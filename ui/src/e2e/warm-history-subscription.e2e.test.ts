@@ -38,7 +38,7 @@ const sessions = inventory.sidebarListInput.rows.map((row) =>
 const message = (seq: number, text: string, id = `entry-${seq}`) => ({
   role: seq % 2 ? "user" : "assistant",
   content: text,
-  __o: { id, seq },
+  __aurotrone: { id, seq },
 });
 const cached = [message(1, "Saved question"), message(2, "Saved answer")];
 const added = [message(3, "Next question"), message(4, "Next answer")];
@@ -138,7 +138,7 @@ suite.define(() => {
         await waitForControlUiInitialRoster(page);
         await page.waitForFunction(() =>
           Object.keys(localStorage).some((key) =>
-            key.startsWith("o.control.bootRecord.v1:"),
+            key.startsWith("aurotrone.control.bootRecord.v1:"),
           ),
         );
         await page
@@ -193,8 +193,8 @@ suite.define(() => {
                     ? []
                     : added.map((entry) => ({
                         message: entry,
-                        messageId: entry["__o"].id,
-                        messageSeq: entry["__o"].seq,
+                        messageId: entry["__aurotrone"].id,
+                        messageSeq: entry["__aurotrone"].seq,
                       })),
               },
         );
@@ -277,8 +277,8 @@ suite.define(() => {
                   deltaCursor: "retired-owner-cursor",
                   messages: added.map((entry) => ({
                     message: entry,
-                    messageId: entry["__o"].id,
-                    messageSeq: entry["__o"].seq,
+                    messageId: entry["__aurotrone"].id,
+                    messageSeq: entry["__aurotrone"].seq,
                   })),
                 },
               },

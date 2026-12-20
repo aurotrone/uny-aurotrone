@@ -3,7 +3,7 @@ import { assert, expect, it, type Mock } from "vitest";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { expectRpcError } from "./rpc-response.test-support.js";
 import type { GatewayRequestContext, GatewayRequestHandlerOptions, RespondFn } from "./types.js";
 
@@ -28,7 +28,7 @@ function registerCases(
   run: (fixture: PersonalMetadataFixture, kind: string) => Promise<Mock<RespondFn>>,
 ) {
   it.each(cases)(name, async (kind) => {
-    await withOTestState({ layout: "state-only" }, async () => {
+    await withAurotroneTestState({ layout: "state-only" }, async () => {
       const fixture = create();
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
       expectRpcError(await run(fixture, kind), { code: "FORBIDDEN" });

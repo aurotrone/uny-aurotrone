@@ -99,7 +99,7 @@ const expectSaveStatus = (page: Page, status: string) =>
       if (status === "Apply changes") {
         await page.clock.runFor(1_000);
       }
-      return page.locator("o-settings-save-indicator").textContent();
+      return page.locator("aurotrone-settings-save-indicator").textContent();
     })
     .toContain(status);
 const requestCount = async (gateway: Awaited<ReturnType<typeof installConfig>>, method: string) =>
@@ -198,7 +198,7 @@ suite.define(() => {
         );
       }
 
-      const indicator = page.locator(".settings-save-status o-settings-save-indicator");
+      const indicator = page.locator(".settings-save-status aurotrone-settings-save-indicator");
       for (const viewport of [
         { width: 1440, height: 900 },
         { width: 1366, height: 768 },
@@ -240,7 +240,7 @@ suite.define(() => {
     await withPage(async ({ page }) => {
       const gateway = await installConfig(page, laboratoryConfig("before-failure"), "failure-1");
       const endpoint = await openLaboratory(page, "before-failure");
-      const indicator = page.locator(".settings-save-status o-settings-save-indicator");
+      const indicator = page.locator(".settings-save-status aurotrone-settings-save-indicator");
       await gateway.deferNext("config.set");
       await endpoint.fill("kept-after-failure");
       await gateway.waitForRequest("config.set");
@@ -457,7 +457,7 @@ suite.define(() => {
         code: "UNAVAILABLE",
         message: "QA configuration save failed",
       });
-      const saveIndicator = page.locator("o-settings-save-indicator");
+      const saveIndicator = page.locator("aurotrone-settings-save-indicator");
       await expect
         .poll(() => saveIndicator.textContent())
         .toContain("Settings save needs attention");
@@ -545,7 +545,7 @@ suite.define(() => {
         message: "config changed since last load; re-run config.get and retry",
       });
 
-      const saveIndicator = page.locator("o-settings-save-indicator");
+      const saveIndicator = page.locator("aurotrone-settings-save-indicator");
       await expect.poll(() => saveIndicator.textContent()).toContain("Settings changed elsewhere");
       await expect
         .poll(() => saveIndicator.getByRole("button", { name: "Reload" }).count())
@@ -716,7 +716,7 @@ suite.define(() => {
       await reconnect(gateway, getsBeforeReconnect);
       await expect.poll(() => endpoint.inputValue()).toBe("retained-draft");
 
-      const saveIndicator = page.locator("o-settings-save-indicator");
+      const saveIndicator = page.locator("aurotrone-settings-save-indicator");
       await expect
         .poll(() => saveIndicator.textContent())
         .toContain("Autosave paused after reconnect");

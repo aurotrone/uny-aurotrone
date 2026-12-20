@@ -184,7 +184,7 @@ type CaptureOptions = Parameters<typeof nativeWorktreeFilesystem.remove>[1] & {
   env?: NodeJS.ProcessEnv;
 };
 const pendingCaptureRemovals = resolveGlobalSingleton(
-  Symbol.for("o.localWorkspaceCaptureRemovals"),
+  Symbol.for("aurotrone.localWorkspaceCaptureRemovals"),
   () => new Map<string, Promise<void>>(),
 );
 const log = createSubsystemLogger("agents/worktrees");

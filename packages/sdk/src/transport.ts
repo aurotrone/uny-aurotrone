@@ -6,10 +6,10 @@ import {
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { EventHub } from "./event-hub.js";
 import type {
-  ConnectableOTransport,
+  ConnectableAurotroneTransport,
   GatewayEvent,
   GatewayRequestOptions,
-  OTransport,
+  AurotroneTransport,
 } from "./types.js";
 
 const RAW_EVENT_REPLAY_LIMIT = 1000;
@@ -26,12 +26,12 @@ type GatewayResponseReceipt = GatewayEventReceipt & { event?: GatewayEvent };
 const eventReceipts = new WeakMap<GatewayEvent, GatewayEventReceipt>();
 const responseReceipts = new WeakMap<object, GatewayResponseReceipt>();
 const reconnectObservers = new WeakMap<
-  OTransport,
+  AurotroneTransport,
   Set<(context: GatewayReconnectContext) => void>
 >();
 
 export function observeGatewayReconnects(
-  transport: OTransport,
+  transport: AurotroneTransport,
   listener: (context: GatewayReconnectContext) => void,
 ): () => void {
   const listeners =
@@ -96,7 +96,7 @@ type GatewayClientTransportOptions = Pick<
   onClose?: (code: number, reason: string) => void;
 };
 
-export class GatewayClientTransport implements ConnectableOTransport {
+export class GatewayClientTransport implements ConnectableAurotroneTransport {
   private readonly eventsHub = new EventHub<GatewayEvent>({
     replayLimit: RAW_EVENT_REPLAY_LIMIT,
   });
@@ -262,7 +262,7 @@ export class GatewayClientTransport implements ConnectableOTransport {
 }
 
 export function isConnectableTransport(
-  transport: OTransport,
-): transport is ConnectableOTransport {
+  transport: AurotroneTransport,
+): transport is ConnectableAurotroneTransport {
   return typeof (transport as { connect?: unknown }).connect === "function";
 }

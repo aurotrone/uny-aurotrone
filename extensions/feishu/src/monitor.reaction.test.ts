@@ -2,11 +2,11 @@ import { EventDispatcher } from "@larksuiteoapi/node-sdk";
 import {
   createInboundDebouncer,
   resolveInboundDebounceMs,
-} from "o/plugin-sdk/channel-inbound-debounce";
-import { hasControlCommand, isControlCommandMessage } from "o/plugin-sdk/command-detection";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createNonExitingRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/channel-inbound-debounce";
+import { hasControlCommand, isControlCommandMessage } from "aurotrone/plugin-sdk/command-detection";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createNonExitingRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AurotroneConfig, PluginRuntime } from "../runtime-api.js";
 import { createFeishuTestEvent, withFeishuRuntimeDefaults } from "./bot.test-support.js";
@@ -57,7 +57,7 @@ vi.mock("./thread-bindings.js", () => ({
 afterEach(async () => {
   try {
     const results = await Promise.allSettled([stopDebounceMonitor?.()]);
-    results.push(...(await Promise.allSettled([closeOStateDatabaseAsync()])));
+    results.push(...(await Promise.allSettled([closeAurotroneStateDatabaseAsync()])));
     const errors = results.flatMap((result) =>
       result.status === "rejected" ? [result.reason] : [],
     );

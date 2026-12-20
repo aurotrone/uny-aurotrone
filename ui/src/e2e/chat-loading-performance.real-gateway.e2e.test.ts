@@ -7,14 +7,14 @@ import type { Locator } from "playwright";
 import { expect, it } from "vitest";
 import { persistColdLoadWarmState } from "../../../scripts/lib/control-ui-bench-warm-state.ts";
 import { appendTranscriptMessages } from "../../../src/config/sessions/session-accessor.js";
-import type { OConfig } from "../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
 import type { GatewayClient } from "../../../src/gateway/client.ts";
 import { ensureGatewayOwnerProfile } from "../../../src/state/user-profiles.js";
 import { acquireGatewayTestClient } from "../../../test/helpers/gateway-client.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import { recordControlUiE2eFailureFacts } from "../test-helpers/control-ui-e2e-diagnostics.ts";
@@ -28,8 +28,8 @@ const selectedKey = "agent:main:loading-proof-12345678-0000-4000-8000-0000000000
 const homeKey = "agent:main:main";
 const transcriptLength = 900;
 const viewport = { width: 1440, height: 900 };
-let instance: OTestInstance | undefined;
-let config: OConfig;
+let instance: AurotroneTestInstance | undefined;
+let config: AurotroneConfig;
 
 type RpcMetric = {
   requestId: string;
@@ -77,7 +77,7 @@ const selectStartupHistory = (metrics: readonly RpcMetric[], sessionKey: string)
       (metric.method === "chat.startup" || metric.initialHistory) &&
       metric.sessionKey === sessionKey,
   );
-const redactFixtureTokens = (text: string, owner: OTestInstance) =>
+const redactFixtureTokens = (text: string, owner: AurotroneTestInstance) =>
   [owner.gatewayToken, owner.hookToken].reduce(
     (redacted, token) => redacted.replaceAll(token, "[redacted fixture token]"),
     text,
@@ -87,7 +87,7 @@ const suite = createControlUiE2eSuite({
   name: "Control UI chat loading performance with a real Gateway",
   startServerBeforeBrowser: true,
   async startServer() {
-    const owner = await createOTestInstance({
+    const owner = await createAurotroneTestInstance({
       name: "chat-loading-performance",
       env: { AUROTRONE_TEST_MINIMAL_GATEWAY: "0" },
     });
@@ -265,7 +265,7 @@ suite.define(() => {
         await page.addInitScript(() => {
           if (sessionStorage.getItem("loading-proof-warm-reload") !== "true") {
             for (const key of Object.keys(localStorage)) {
-              if (key.startsWith("o.control.bootRecord.v1:")) {
+              if (key.startsWith("aurotrone.control.bootRecord.v1:")) {
                 localStorage.removeItem(key);
               }
             }
@@ -400,7 +400,7 @@ suite.define(() => {
         await enterControlUiSession(page);
         await waitForControlUiGatewayReady(page);
         const selectedPane = page.locator(
-          "o-chat-pane.chat-pane-cache__pane--active:not([inert])",
+          "aurotrone-chat-pane.chat-pane-cache__pane--active:not([inert])",
         );
         await expect
           .poll(() => selectedPane.evaluate((element) => (element as LoadingPane).sessionKey))
@@ -412,7 +412,7 @@ suite.define(() => {
             })
             .waitFor();
         const composer = selectedPane.locator(".agent-chat__composer-combobox textarea");
-        const home = page.locator("o-assistant-panel");
+        const home = page.locator("aurotrone-assistant-panel");
         const waitForHome = () =>
           home
             .locator(".chat-thread")
@@ -420,7 +420,7 @@ suite.define(() => {
             .waitFor();
         const measureLoad = async () => {
           const selectedCommitted = waitForStartupCommit(selectedKey, selectedPane);
-          const homeCommitted = waitForStartupCommit(homeKey, home.locator("o-chat-pane"));
+          const homeCommitted = waitForStartupCommit(homeKey, home.locator("aurotrone-chat-pane"));
           await waitForTail();
           await composer.waitFor();
           await waitForHome();
@@ -594,7 +594,7 @@ suite.define(() => {
         await waitForTail();
         await page.waitForFunction(() =>
           Object.keys(localStorage).some((key) =>
-            key.startsWith("o.control.bootRecord.v1:"),
+            key.startsWith("aurotrone.control.bootRecord.v1:"),
           ),
         );
         const warmInput: Parameters<typeof persistColdLoadWarmState>[0] = {
@@ -619,12 +619,12 @@ suite.define(() => {
         const originScope = gatewayOriginScope(currentOwner.gatewayUrl);
         const bootRecord: unknown = JSON.parse(
           warmState.storage.local.find(
-            ([key]) => key === `o.control.bootRecord.v1:${gatewayScope}`,
+            ([key]) => key === `aurotrone.control.bootRecord.v1:${gatewayScope}`,
           )?.[1] ?? "null",
         );
         const savedSettings: unknown = JSON.parse(
           warmState.storage.local.find(
-            ([key]) => key === `o.control.settings.v1:${originScope}`,
+            ([key]) => key === `aurotrone.control.settings.v1:${originScope}`,
           )?.[1] ?? "null",
         );
         const savedSelection =
@@ -650,7 +650,7 @@ suite.define(() => {
           messages: warmState.messages,
           cursorPresent: isRecord(storedSnapshot) && typeof storedSnapshot.deltaCursor === "string",
           bootRecordPresent: warmState.storage.local.some(([key]) =>
-            key.startsWith("o.control.bootRecord.v1:"),
+            key.startsWith("aurotrone.control.bootRecord.v1:"),
           ),
         };
         await page.evaluate(() => sessionStorage.setItem("loading-proof-warm-reload", "true"));

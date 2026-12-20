@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 import * as hostMemory from "../infra/host-memory.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import type { MockFn } from "../test-utils/vitest-mock-fn.js";
 import type { CronEvent } from "./service.js";
@@ -71,7 +71,7 @@ export function createCronStoreHarness(options?: { prefix?: string }) {
   const stores = new Map<string, string>();
 
   beforeAll(async () => {
-    fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), options?.prefix ?? "o-cron-"));
+    fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), options?.prefix ?? "aurotrone-cron-"));
     fixtureRoot = await fs.realpath(fixtureRoot);
   });
 
@@ -80,7 +80,7 @@ export function createCronStoreHarness(options?: { prefix?: string }) {
       return;
     }
     await saveCronStore(storePath, { version: 1, jobs: [] });
-    await closeOAgentDatabasesAsync(dir);
+    await closeAurotroneAgentDatabasesAsync(dir);
     await fs.rm(dir, { recursive: true, force: true });
     stores.delete(storePath);
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadCronJobsStore } from "../cron/store.js";
 import { runWriteConfigHealth } from "../flows/doctor-health-contribution-runners.config.js";
 import { runCodexSessionRouteHealth } from "../flows/doctor-health-contribution-runners.state.js";
@@ -369,7 +369,7 @@ describe("doctor retirement owner scope", () => {
       [retiredModel]: { alias: "retired-alias", params: { temperature: 0.25 } },
     };
     cfg.agents!.defaults!.modelPolicy = { allow: [retiredModel] };
-    const repair = (config: OConfig) => repairConfig(config, state.env);
+    const repair = (config: AurotroneConfig) => repairConfig(config, state.env);
     const result = repair(cfg);
     const updated = result.config.agents?.defaults;
 

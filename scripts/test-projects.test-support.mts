@@ -646,7 +646,7 @@ const VITEST_CONFIG_BY_KIND: Record<string, string> = {
 const BROAD_CHANGED_FALLBACK_PATTERNS = [
   /^package\.json$/u,
   /^pnpm-lock\.yaml$/u,
-  /^test\/setup(?:\.shared|\.extensions|-o-runtime)?\.ts$/u,
+  /^test\/setup(?:\.shared|\.extensions|-aurotrone-runtime)?\.ts$/u,
   /^vitest(?:\..+)?\.(?:config\.ts|paths\.mjs)$/u,
   /^test\/vitest\/vitest\.(?:config|shared\.config|scoped-config|performance-config)\.ts$/u,
   /^test\/helpers\//u,
@@ -722,7 +722,7 @@ const RUNTIME_SIDECAR_PATH_CONSUMER_TEST_TARGETS = [
   ...RUNTIME_SIDECAR_BASELINE_OWNER_TEST_TARGETS,
   "src/infra/update-global.test.ts",
   "src/infra/update-runner.test.ts",
-  "test/o-npm-postpublish-verify.test.ts",
+  "test/aurotrone-npm-postpublish-verify.test.ts",
 ];
 const GITHUB_YAML_PINNING_GUARD_TEST_TARGETS = ["test/scripts/ci-workflow-guards.test.ts"];
 const GROUP_VISIBLE_REPLY_TEST_TARGETS = [
@@ -864,14 +864,14 @@ const SOURCE_TEST_TARGETS = new Map([
     ],
   ]),
   [
-    "extensions/copilot/o.plugin.json",
+    "extensions/copilot/aurotrone.plugin.json",
     [
-      "extensions/copilot/o.plugin.json",
+      "extensions/copilot/aurotrone.plugin.json",
       DOCS_CONFIG_EXAMPLES_TEST_TARGET,
       "src/agents/prepared-model-runtime.copilot.integration.test.ts",
     ],
   ],
-  ["src/test-utils/o-test-state.ts", ["src/test-utils/o-test-state.test.ts"]],
+  ["src/test-utils/aurotrone-test-state.ts", ["src/test-utils/aurotrone-test-state.test.ts"]],
   [
     "src/channels/plugins/contracts/test-helpers/manifest.ts",
     [
@@ -3335,7 +3335,7 @@ function resolveToolingTestTargets(
   options: ChangedTestTargetOptions = {},
 ) {
   if (
-    /^test\/scripts\/(?:ci-(?:checkout|git-owner|linux-git|platform-checkout|windows-process-census)\.test(?:-support)?\.ts|generated-publisher\.test-support\.ts|o-performance-(?:workflow\.test(?:-support)?|git-lifecycle\.test)\.ts|plugin-release-git-lifecycle\.test\.ts|release-workflow-git-lifecycle\.test\.ts|fixtures\/(?:ci-platform-checkout\.mjs|ci-checkout-auth\.py|ci-windows-process-census\.(?:mjs|py)))$/u.test(
+    /^test\/scripts\/(?:ci-(?:checkout|git-owner|linux-git|platform-checkout|windows-process-census)\.test(?:-support)?\.ts|generated-publisher\.test-support\.ts|aurotrone-performance-(?:workflow\.test(?:-support)?|git-lifecycle\.test)\.ts|plugin-release-git-lifecycle\.test\.ts|release-workflow-git-lifecycle\.test\.ts|fixtures\/(?:ci-platform-checkout\.mjs|ci-checkout-auth\.py|ci-windows-process-census\.(?:mjs|py)))$/u.test(
       changedPath,
     )
   ) {
@@ -3343,8 +3343,8 @@ function resolveToolingTestTargets(
       "ci-git-owner",
       "ci-linux-git",
       "ci-platform-checkout",
-      "o-performance-workflow",
-      "o-performance-git-lifecycle",
+      "aurotrone-performance-workflow",
+      "aurotrone-performance-git-lifecycle",
       "plugin-release-git-lifecycle",
       "release-workflow-git-lifecycle",
       workflowGuards,
@@ -3388,9 +3388,9 @@ function resolveToolingTestTargets(
     return null;
   }
   const crossOsReleaseTargets =
-    implementationPath === "scripts/o-cross-os-release-checks.ts" ||
+    implementationPath === "scripts/aurotrone-cross-os-release-checks.ts" ||
     implementationPath.startsWith("scripts/lib/cross-os-release-checks/")
-      ? ["test/scripts/o-cross-os-release-checks.test.ts"]
+      ? ["test/scripts/aurotrone-cross-os-release-checks.test.ts"]
       : null;
   const explicitTargets =
     (changedPath === "Dockerfile"
@@ -3541,7 +3541,7 @@ function resolvePreciseChangedTestTargets(
     (pluginSdkInclude
       ? pluginSdkLightTestFiles.filter((file) => path.matchesGlob(file, pluginSdkInclude))
       : null) ??
-    (/^extensions\/[^/]+\/o\.plugin\.json$/u.test(changedPath)
+    (/^extensions\/[^/]+\/aurotrone\.plugin\.json$/u.test(changedPath)
       ? [changedPath, DOCS_CONFIG_EXAMPLES_TEST_TARGET]
       : null) ??
     resolveToolingTestTargets(changedPath, cwd, options) ??
@@ -5298,7 +5298,7 @@ export function createVitestRunSpecs(
   });
   return boundedPlans.map((plan, index) => {
     const includeFilePath = plan.includePatterns
-      ? path.join(os.tmpdir(), `o-vitest-include-${randomUUID()}-${index}.json`)
+      ? path.join(os.tmpdir(), `aurotrone-vitest-include-${randomUUID()}-${index}.json`)
       : null;
     return {
       config: plan.config,

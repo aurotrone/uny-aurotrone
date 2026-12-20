@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
-import type { OConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
 import { collectCodexNativeAssetInfoNotes } from "./codex-native-assets.js";
 import { scanCodexNativeAssets } from "./codex-native-assets.test-support.js";
 
@@ -13,7 +13,7 @@ async function writeFile(filePath: string, content = ""): Promise<void> {
   await fs.writeFile(filePath, content, "utf8");
 }
 
-function codexConfig(): OConfigWithLegacyRoster {
+function codexConfig(): AurotroneConfigWithLegacyRoster {
   return {
     plugins: { entries: { codex: { enabled: true } } },
     agents: { defaults: { agentRuntime: { id: "codex" } } },
@@ -24,7 +24,7 @@ let root: string;
 let codexHome: string;
 let env: NodeJS.ProcessEnv;
 beforeEach(() => {
-  root = tempDirs.make("o-doctor-codex-assets-");
+  root = tempDirs.make("aurotrone-doctor-codex-assets-");
   codexHome = path.join(root, ".codex");
   env = { CODEX_HOME: codexHome, HOME: root };
 });

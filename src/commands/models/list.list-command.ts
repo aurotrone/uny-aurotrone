@@ -96,15 +96,15 @@ async function runModelsListCommand(
       });
       if (refreshOwner) {
         const [
-          { prepareOAgentDatabaseExecution },
+          { prepareAurotroneAgentDatabaseExecution },
           { resolveAuthProfileDatabasePath },
           { prepareLocalCapabilityAccountSecrets },
         ] = await Promise.all([
-          import("../../state/o-agent-execution.js"),
+          import("../../state/aurotrone-agent-execution.js"),
           import("../../agents/auth-profiles/sqlite.js"),
           import("../../cli/capability-cli/local-account-secrets.js"),
         ]);
-        await prepareOAgentDatabaseExecution(
+        await prepareAurotroneAgentDatabaseExecution(
           { agentId, path: resolveAuthProfileDatabasePath(agentDir), env: refreshOwner.env },
           refreshOwner.assertCurrent,
           refreshOwner.signal,

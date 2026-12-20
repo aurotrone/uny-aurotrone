@@ -1,6 +1,6 @@
 import os from "node:os";
 import { resolveOptionalIntegerOption } from "@aurotrone/normalization-core/number-coercion";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
 const MIN_AGENT_MAX_CONCURRENT = 8;
 const AGENT_RUNS_PER_CPU = 4;
@@ -27,14 +27,14 @@ export function isSubagentSpawnDepthAllowed(
   return depth < maxSpawnDepth;
 }
 
-export function resolveAgentMaxConcurrent(cfg?: OConfig): number {
+export function resolveAgentMaxConcurrent(cfg?: AurotroneConfig): number {
   return (
     resolveOptionalIntegerOption(cfg?.agents?.defaults?.maxConcurrent, { min: 1 }) ??
     resolveDefaultAgentMaxConcurrent()
   );
 }
 
-export function resolveSubagentMaxConcurrent(cfg?: OConfig): number {
+export function resolveSubagentMaxConcurrent(cfg?: AurotroneConfig): number {
   return (
     resolveOptionalIntegerOption(cfg?.agents?.defaults?.subagents?.maxConcurrent, { min: 1 }) ??
     DEFAULT_SUBAGENT_MAX_CONCURRENT

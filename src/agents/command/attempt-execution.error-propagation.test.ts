@@ -274,7 +274,7 @@ it("preserves manager-owned ACP timeout attribution without an aborted caller si
   });
 });
 
-it("preserves and sanitizes nested ACP failure details (o-4a8)", () => {
+it("preserves and sanitizes nested ACP failure details (aurotrone-4a8)", () => {
   const root = new Error(`RequestError: "Method not found": nes/close (-32601) token=${token}`);
   const cause = new Error("Agent does not support session/close (oneshot:abc)", { cause: root });
   fail(new AcpRuntimeError("ACP_TURN_FAILED", "Internal error", { cause }));

@@ -3,12 +3,12 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import {
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
-} from "o/plugin-sdk/channel-inbound";
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
-import { chunkMarkdownText as chunkMarkdownTextForLine } from "o/plugin-sdk/reply-runtime";
-import { resolveRequestUrl } from "o/plugin-sdk/request-url";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
+import { chunkMarkdownText as chunkMarkdownTextForLine } from "aurotrone/plugin-sdk/reply-runtime";
+import { resolveRequestUrl } from "aurotrone/plugin-sdk/request-url";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../api.js";
+import type { AurotroneConfig } from "../api.js";
 import { createQuickReply } from "./auto-reply-delivery.test-helpers.js";
 import { linePlugin } from "./channel.js";
 import { createRuntime, lineResult } from "./channel.sendPayload.test-support.js";
@@ -22,11 +22,11 @@ import { setLineRuntime } from "./runtime.js";
 import type { LineChannelData, LineConfig } from "./types.js";
 
 const ssrfMocks = vi.hoisted(() => ({ resolvePinnedHostnameWithPolicy: vi.fn() }));
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   resolvePinnedHostnameWithPolicy: ssrfMocks.resolvePinnedHostnameWithPolicy,
 }));
 
-function lineConfig(line: LineConfig): OConfig {
+function lineConfig(line: LineConfig): AurotroneConfig {
   return { channels: { line } };
 }
 const cfg = lineConfig({});
@@ -129,7 +129,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/ssrf-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
   vi.resetModules();
 });
 

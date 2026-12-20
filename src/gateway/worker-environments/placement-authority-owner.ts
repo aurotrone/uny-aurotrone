@@ -1,7 +1,7 @@
 import type { DatabasePathIdentity } from "../../infra/sqlite-worker-identity.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import { notifyListeners, registerListener } from "../../shared/listeners.js";
-import { registerOStateDatabaseLifecycleListener } from "../../state/o-state-db-cache.js";
+import { registerAurotroneStateDatabaseLifecycleListener } from "../../state/aurotrone-state-db-cache.js";
 import {
   isCurrentPlacementTurnClaim,
   type WorkerSessionPlacementIdentity,
@@ -60,7 +60,7 @@ export function closePlacementAuthorityOwner(owner: PlacementAuthorityOwner): vo
 }
 
 export const placementAuthorityOwners = resolveGlobalSingleton(
-  Symbol.for("o.placementTurnAuthorities"),
+  Symbol.for("aurotrone.placementTurnAuthorities"),
   () => new Map<string, PlacementAuthorityOwner>(),
   (registered) => {
     for (const owner of registered.values()) {
@@ -236,7 +236,7 @@ export function preparePlacementChangeNotification(
   };
 }
 
-registerOStateDatabaseLifecycleListener((event) => {
+registerAurotroneStateDatabaseLifecycleListener((event) => {
   if (event.kind === "opened") {
     return;
   }

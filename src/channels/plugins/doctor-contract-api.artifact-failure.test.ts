@@ -9,7 +9,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.unstubAllEnvs());
 
 it("propagates a bundled channel doctor artifact's own initialization failure", async () => {
-  const bundledPluginsDir = tempDirs.make("o-channel-doctor-artifact-");
+  const bundledPluginsDir = tempDirs.make("aurotrone-channel-doctor-artifact-");
   const pluginId = "fixture-doctor-contract-failure";
   const pluginDir = path.join(bundledPluginsDir, pluginId);
   const message = "Unable to resolve bundled plugin public surface synthetic dependency failure";

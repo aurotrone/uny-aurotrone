@@ -11,7 +11,7 @@ vi.mock("../../state/user-profile-list.js", async (importOriginal) => ({
   readResidentUserProfileId: () => undefined,
 }));
 
-const fixture = useTempSessionsFixture("o-participant-tool-grants-");
+const fixture = useTempSessionsFixture("aurotrone-participant-tool-grants-");
 
 it("keeps participant tool grants only for the transcript they were written under", async () => {
   const scope = { sessionKey: "agent:main:grants", storePath: fixture.storePath() };

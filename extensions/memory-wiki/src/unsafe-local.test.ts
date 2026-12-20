@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { __setFsSafeTestHooksForTest } from "@aurotrone/fs-safe/test-hooks";
-import { root as fsRoot } from "o/plugin-sdk/security-runtime";
+import { root as fsRoot } from "aurotrone/plugin-sdk/security-runtime";
 import { afterEach, describe, expect, it } from "vitest";
 import { createMemoryWikiTestHarness } from "./test-helpers.js";
 import { syncMemoryWikiUnsafeLocalSources as sync } from "./unsafe-local.js";

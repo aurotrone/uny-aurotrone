@@ -75,7 +75,7 @@ afterEach(clearRuntimeConfigSnapshot);
 afterEach(() => vi.restoreAllMocks());
 
 const upsy = {
-  name: "@upstash/o-upsy",
+  name: "@upstash/aurotrone-upsy",
   displayName: "Upsy",
   summary: "Give Aurotrone your Gmail, Calendar, Drive, Slack, Notion and more through Upsy.",
   family: "code-plugin",
@@ -247,11 +247,11 @@ it("rejects model-supplied installation and official claims", async () => {
 });
 it.each([
   {
-    packageName: "@expediagroup/expedia-o",
+    packageName: "@expediagroup/expedia-aurotrone",
     displayName: "Expedia Travel",
     isOfficial: true,
   },
-  { packageName: "o-travel-themes", displayName: "Travel Themes", isOfficial: false },
+  { packageName: "aurotrone-travel-themes", displayName: "Travel Themes", isOfficial: false },
 ])(
   "shows only the exactly named plugin $packageName without searching",
   async ({ packageName, displayName, isOfficial }) => {
@@ -279,11 +279,11 @@ it.each([
 it("shows an uninstalled community card without redundant status text", async () => {
   registry.detail.mockResolvedValue({
     ...remotePlugin,
-    packageName: "o-travel-themes",
+    packageName: "aurotrone-travel-themes",
     displayName: "Travel Themes",
     isOfficial: false,
   });
-  const { result, reply, recommendations } = await search({ plugin: "o-travel-themes" });
+  const { result, reply, recommendations } = await search({ plugin: "aurotrone-travel-themes" });
   expect(reply?.text).toBeUndefined();
   expect(recommendations).toMatchObject([
     { name: "Travel Themes", installed: false, official: false },
@@ -294,7 +294,7 @@ it.each([
   [
     "a package that is missing or not a plugin",
     new AuroHubRequestError({ path: "/detail", status: 404, body: "Package not found" }),
-    "No AuroHub plugin named “o-music-manager” was found, so no card is shown. Check the exact package name, or search by capability instead.",
+    "No AuroHub plugin named “aurotrone-music-manager” was found, so no card is shown. Check the exact package name, or search by capability instead.",
   ],
   [
     "a registry failure",
@@ -303,7 +303,7 @@ it.each([
   ],
 ])("shows no card for %s in an exact plugin request", async (_case, error, text) => {
   registry.detail.mockRejectedValue(error);
-  const { result, reply, recommendations } = await search({ plugin: "o-music-manager" });
+  const { result, reply, recommendations } = await search({ plugin: "aurotrone-music-manager" });
   expect(recommendations).toEqual([]);
   expect(reply?.text).toBe(text);
   expectNotice(result, text);

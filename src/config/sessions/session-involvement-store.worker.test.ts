@@ -11,15 +11,15 @@ import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { onSessionLifecycleEvent } from "../../sessions/session-lifecycle-events.js";
 import { sessionChanges, type SessionRowChange } from "../../sessions/session-row-changes.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import * as agentWorkers from "../../state/o-agent-worker-store.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import * as agentWorkers from "../../state/aurotrone-agent-worker-store.js";
 import { linkEmail } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { loadSessionEntry, replaceSessionEntrySync } from "./session-accessor.js";
 import { retainPreparedSessionEntryPredicate } from "./session-accessor.sqlite-entry-cache-publication-state.js";
 import { updateSessionProfileInvolvementAsync } from "./session-involvement-store.js";
@@ -69,7 +69,7 @@ function createFixture(canonicalGeneration?: string) {
 }
 
 it("keeps revoked mention invitations revoked after reopen and old-source replay", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const f = createFixture();
     const source = { ...f.source, sequence: 2 };
     const mention = (committedSource: typeof source) =>
@@ -99,7 +99,7 @@ it("keeps revoked mention invitations revoked after reopen and old-source replay
         }),
       );
       removeSessionMember(f.scope, f.profile.id, undefined, f.params.expectedSessionId);
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
       expect(await mention(source)).toBe(true);
       expect(await mention(f.source)).toBe(true);
       expect((await readSessionMembersInWorker(f.scope)).members).toEqual([]);
@@ -112,7 +112,7 @@ it("keeps revoked mention invitations revoked after reopen and old-source replay
 });
 
 it("commits merged-profile invitations with canonical membership and involvement", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const f = createFixture();
     linkEmail(f.previousEmail, f.profile.id);
     const source = { ...f.source, sequence: 2 };
@@ -138,7 +138,7 @@ it("commits merged-profile invitations with canonical membership and involvement
 });
 
 it("serializes merged-profile mention and visibility writes without caller-thread entry or alias SQL", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const f = createFixture("canonical-generation");
     const canonicalSource = { ...f.source, generation: "canonical-generation" };
     expect(f.read()?.[f.profile.id]?.lastMention).toEqual(canonicalSource);
@@ -184,7 +184,7 @@ it.each([
 ] as const)(
   "rolls back involvement when host authority is revoked at $stage and preserves the error identity (invitation: $invitation)",
   async ({ stage, invitation }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const f = createFixture();
       const before = f.read();
       const failure = new SessionMutationAuthorizationChangedError({
@@ -229,10 +229,10 @@ it.each([
 );
 
 it("publishes a committed involvement receipt when the ordinary reply is lost without replay", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const f = createFixture();
     expect(f.read()).not.toHaveProperty(f.profile.id);
-    const identity = readOAgentDatabaseIdentity(openOAgentDatabase(f.scope)).identity;
+    const identity = readAurotroneAgentDatabaseIdentity(openAurotroneAgentDatabase(f.scope)).identity;
     if (typeof identity !== "string") {
       throw new Error("Expected a durable involvement fixture");
     }
@@ -260,10 +260,10 @@ it("publishes a committed involvement receipt when the ordinary reply is lost wi
       }
     });
     const failure = new SqliteWorkerError("Involvement commit reply lost", "outcome-unknown");
-    const original = agentWorkers.openOAgentSqliteWorkerStore;
+    const original = agentWorkers.openAurotroneAgentSqliteWorkerStore;
     let dispatches = 0;
     const open = vi
-      .spyOn(agentWorkers, "openOAgentSqliteWorkerStore")
+      .spyOn(agentWorkers, "openAurotroneAgentSqliteWorkerStore")
       .mockImplementation(
         async <Operations extends SqliteWorkerOperations>(...args: Parameters<typeof original>) => {
           const worker = await original<Operations>(...args);

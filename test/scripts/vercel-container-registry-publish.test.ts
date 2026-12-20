@@ -8,8 +8,8 @@ import {
   publishVercelContainerRegistryImages,
 } from "../../scripts/vercel-container-registry-publish.mjs";
 
-const sourceImage = "ghcr.io/o/o";
-const targetImage = "vcr.vercel.com/o-foundation/o/o";
+const sourceImage = "ghcr.io/aurotrone/aurotrone";
+const targetImage = "vcr.vercel.com/aurotrone-foundation/aurotrone/aurotrone";
 const amd64Digest = `sha256:${"1".repeat(64)}`;
 const arm64Digest = `sha256:${"2".repeat(64)}`;
 const attestationDigest = `sha256:${"3".repeat(64)}`;
@@ -529,7 +529,7 @@ describe("Vercel Container Registry publishing", () => {
 
   it("transports only secret-safe digests across the VCR workflow boundary", () => {
     const dockerRelease = readWorkflow(".github/workflows/docker-release.yml");
-    const releaseWorkflow = readWorkflow(".github/workflows/o-release-publish.yml");
+    const releaseWorkflow = readWorkflow(".github/workflows/aurotrone-release-publish.yml");
     const reusable = readWorkflow(".github/workflows/vercel-container-registry-publish.yml");
     const dockerPublish = requireJob(dockerRelease, "publish");
     const releasePublish = requireJob(releaseWorkflow, "publish_vcr");
@@ -561,7 +561,7 @@ describe("Vercel Container Registry publishing", () => {
 
   it("keeps direct VCR recovery blocking without exposing an advisory dispatch input", () => {
     const reusable = readWorkflow(".github/workflows/vercel-container-registry-publish.yml");
-    const releaseWorkflow = readWorkflow(".github/workflows/o-release-publish.yml");
+    const releaseWorkflow = readWorkflow(".github/workflows/aurotrone-release-publish.yml");
 
     expect(reusable.on?.workflow_dispatch?.inputs).not.toHaveProperty("advisory");
     expect(requireJob(reusable, "publish")["continue-on-error"]).toBe(
@@ -573,7 +573,7 @@ describe("Vercel Container Registry publishing", () => {
   it("isolates best-effort VCR publication from Docker and GitHub release finalization", () => {
     const reusable = readWorkflow(".github/workflows/vercel-container-registry-publish.yml");
     const dockerRelease = readWorkflow(".github/workflows/docker-release.yml");
-    const releaseWorkflow = readWorkflow(".github/workflows/o-release-publish.yml");
+    const releaseWorkflow = readWorkflow(".github/workflows/aurotrone-release-publish.yml");
     const manualPromotion = readWorkflow(".github/workflows/docker-channel-promote.yml");
     const recoveryValidation = requireJob(reusable, "validate_recovery");
     const recoveryApproval = requireJob(reusable, "approve_recovery");
@@ -653,7 +653,7 @@ describe("Vercel Container Registry publishing", () => {
           "uses: ./.github/workflows/vercel-container-registry-publish.yml",
         ),
       );
-    expect(reusableCallers).toEqual(["o-release-publish.yml"]);
+    expect(reusableCallers).toEqual(["aurotrone-release-publish.yml"]);
     expect(reusable.on?.workflow_call?.inputs?.advisory).toEqual({
       description: "Keep automated release mirroring non-blocking",
       required: true,
@@ -701,7 +701,7 @@ describe("Vercel Container Registry publishing", () => {
     const readbackStep = reusablePublish.steps?.[readbackIndex ?? -1];
     expect(readbackStep?.run).toContain("scripts/container-registry-readback.mjs");
     expect(readbackStep?.run).toContain('--docker-image "ghcr.io/${GITHUB_REPOSITORY}"');
-    expect(readbackStep?.run).toContain('--docker-image "docker.io/o/o"');
+    expect(readbackStep?.run).toContain('--docker-image "docker.io/aurotrone/aurotrone"');
     expect(readbackStep?.run).toContain('--vercel-image "${TARGET_IMAGE}"');
     const smokeStep = reusablePublish.steps?.[smokeIndex ?? -1];
     expect(smokeStep?.env?.SANDBOX_CLI).toBe("${{ steps.vercel_cli.outputs.sandbox_cli }}");

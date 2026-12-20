@@ -21,11 +21,11 @@ import {
   removeSessionWorktree,
   restoreSessionWorktree,
 } from "../../sessions/session-worktree-lifecycle.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import { waitForGate, createTestCheckpoint } from "../entered-gate.test-support.js";
 import { createWorktreeGitMaintenance } from "./git-maintenance.js";
 import { requireGit } from "./git.js";
@@ -63,9 +63,9 @@ vi.mock("../../gateway/session-worker-placement-context.js", () => ({
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
     cleanup();
   });
@@ -73,7 +73,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
 const initializeRepository = useManagedWorktreeTestRepository();
 
 async function archivedSession(name: string) {
-  const root = tempDirs.make("o-worktree-cleanup-lifecycle-");
+  const root = tempDirs.make("aurotrone-worktree-cleanup-lifecycle-");
   const repoRoot = await initializeRepository(root);
   const stateDir = path.join(root, "state");
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
@@ -192,7 +192,7 @@ it("releases session mutation admission during Git while the registry claim fenc
 
 it("refuses unarchive after an interrupted removal releases its process claim", async () => {
   const { repoRoot, env, record, entry, scope } = await archivedSession("partial");
-  await requireGit(repoRoot, ["update-ref", `refs/o/removals/${record.id}`, "HEAD"]);
+  await requireGit(repoRoot, ["update-ref", `refs/aurotrone/removals/${record.id}`, "HEAD"]);
   await expect(restoreSessionWorktree({ entry, scope })).rejects.toThrow(/removal is incomplete/i);
   expect(entry.archivedAt).toBe(1);
   expect(getRegistryWorktree(env, record.id)?.removedAt).toBeUndefined();
@@ -218,8 +218,8 @@ it("records failed deleted-session cleanup and replaces it only after preserving
   expect(await fs.readFile(path.join(record.path, "draft.txt"), "utf8")).toBe(
     "recoverable deleted-session work\n",
   );
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   const retained = (await service.listRegistryRecords()).find((entry) => entry.id === record.id);
   expect(retained).toMatchObject({
     runEndCleanup: {
@@ -318,7 +318,7 @@ it(
     });
     await requireGit(repoRoot, ["repack", "-d"]);
     const head = await requireGit(repoRoot, ["rev-parse", "HEAD"]);
-    const refs = ["refs/o/test-publication/one", "refs/o/test-publication/two"];
+    const refs = ["refs/aurotrone/test-publication/one", "refs/aurotrone/test-publication/two"];
     const abort = new AbortController();
     const occupied = createDeferred();
     const publish = createDeferred();

@@ -4,20 +4,20 @@ import { repairReservedIncognitoSessionKeys } from "../commands/doctor-session-i
 import { writeSessionEntry } from "../config/sessions/session-accessor.sqlite-entry-store.js";
 import * as entryReaders from "../config/sessions/session-accessor.sqlite-entry.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createSessionRowProjection } from "./session-row-projection.js";
 
 afterEach(() => vi.restoreAllMocks());
 
 it("keeps an unscoped repair publication distinct from session-entry writes", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const cfg = { agents: { entries: { main: {} } } };
     const key = "agent:main:repaired";
     const options = { agentId: "main", env: state.env };
-    runOAgentWriteTransaction((database) => {
+    runAurotroneAgentWriteTransaction((database) => {
       writeSessionEntry(database, key, { sessionId: "repaired", updatedAt: 1 });
     }, options);
     const projection = await createSessionRowProjection({ cfg });
@@ -25,7 +25,7 @@ it("keeps an unscoped repair publication distinct from session-entry writes", as
       await projection.ensureMaterialized();
       const changes: unknown[] = [];
       projection.onSelectionChange((change) => changes.push(change));
-      runOAgentWriteTransaction((database) => {
+      runAurotroneAgentWriteTransaction((database) => {
         writeSessionEntry(
           database,
           key,
@@ -50,13 +50,13 @@ it("keeps an unscoped repair publication distinct from session-entry writes", as
 });
 
 it("admits a Doctor-renamed legacy key into an already resident store without reloading it", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const cfg = { agents: { entries: { main: {} } } };
     const oldKey = "agent:main:dashboard:incognito-legacy";
     const newKey = "agent:main:dashboard:legacy-incognito-legacy";
     const existingKey = "agent:main:existing";
     const options = { agentId: "main", env: state.env };
-    runOAgentWriteTransaction((database) => {
+    runAurotroneAgentWriteTransaction((database) => {
       writeSessionEntry(database, existingKey, { sessionId: "existing", updatedAt: 1 });
       writeSessionEntry(
         database,
@@ -65,7 +65,7 @@ it("admits a Doctor-renamed legacy key into an already resident store without re
         { allowStoredAliases: true, previousEntry: null },
       );
     }, options);
-    const database = openOAgentDatabase(options);
+    const database = openAurotroneAgentDatabase(options);
     const storedEntry = database.db.prepare(
       "SELECT entry_json FROM session_nodes WHERE session_key = ?",
     );

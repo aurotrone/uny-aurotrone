@@ -1,7 +1,7 @@
 import { resolveAgentWorkspaceDir, resolveSessionAgentId } from "../agents/agent-scope.js";
 import { parseSqliteSessionFileMarker } from "../config/sessions/legacy-sqlite-marker.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { logVerbose } from "../globals.js";
 import type { PluginHookSessionEndReason } from "../plugins/hook-types.js";
 import { runWithGatewayDetachedWorkContinuation } from "../process/gateway-work-admission.js";
@@ -24,7 +24,7 @@ export function hasSessionAutoResetListeners(): boolean {
 }
 
 export function emitSessionAutoResetHook(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionId: string;
   sessionKey: string;
   reason: PluginHookSessionEndReason | undefined;

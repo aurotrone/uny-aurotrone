@@ -18,7 +18,7 @@ read_when:
   attach to a remote Chromium-based browser. In this case, Aurotrone will not launch a local browser.
 - For externally managed CDP services on loopback (for example Browserless in
   Docker published to `127.0.0.1`), also set `attachOnly: true`. Loopback CDP
-  without `attachOnly` is treated as a local O-managed browser profile.
+  without `attachOnly` is treated as a local Aurotrone-managed browser profile.
 - `headless` only affects local managed profiles that Aurotrone launches. It does not restart or change existing-session or remote CDP browsers.
 - `executablePath` follows the same local managed profile rule. Changing it on a
   running local managed profile marks that profile for restart/reconcile so the
@@ -134,7 +134,7 @@ Browserless as an externally managed CDP service:
 
 The address in `browser.profiles.browserless.cdpUrl` must be reachable from the
 Aurotrone process. Browserless must also advertise a matching reachable endpoint;
-set Browserless `EXTERNAL` to that same public-to-O WebSocket base, such
+set Browserless `EXTERNAL` to that same public-to-Aurotrone WebSocket base, such
 as `ws://127.0.0.1:3000`, `ws://browserless:3000`, or a stable private Docker
 network address. If `/json/version` returns `webSocketDebuggerUrl` pointing at
 an address Aurotrone cannot reach, CDP HTTP can look healthy while the WebSocket
@@ -142,7 +142,7 @@ attach still fails.
 
 Do not leave `attachOnly` unset for a loopback Browserless profile. Without
 `attachOnly`, Aurotrone treats the loopback port as a local managed browser
-profile and may report that the port is in use but not owned by O.
+profile and may report that the port is in use but not owned by Aurotrone.
 
 ## Direct WebSocket CDP providers
 
@@ -232,7 +232,7 @@ Notes:
 - Optional query parameters include `profileId` for a persistent browser
   profile, `proxyCountryCode` for country-specific routing, and `timeout` for
   the session duration in minutes (maximum 240).
-- See the [Browser Use Aurotrone guide](https://docs.browser-use.com/cloud/tutorials/integrations/o)
+- See the [Browser Use Aurotrone guide](https://docs.browser-use.com/cloud/tutorials/integrations/aurotrone)
   for additional examples and provider options.
 
 ### Notte

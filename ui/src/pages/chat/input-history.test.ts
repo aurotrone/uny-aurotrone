@@ -96,7 +96,7 @@ it("passes uncached prompts offline without losing the draft or connected recall
       role: "user",
       timestamp: 2,
       content: [{ type: "text", text: full.slice(0, 8_000) }],
-      __o: { id: "long-prompt", truncated: true },
+      __aurotrone: { id: "long-prompt", truncated: true },
     },
     { role: "user", timestamp: 3, content: [{ type: "text", text: "Recent prompt" }] },
   ];
@@ -300,7 +300,7 @@ it("recalls distinct loaded prompts before reading past their window", () => {
 it("consumes a boundary probe without recalling probe rows or mutating rendered history", async () => {
   const anchor = {
     ...nativeHistoryMessage(203),
-    __o: { seq: 203, id: "recall-203" },
+    __aurotrone: { seq: 203, id: "recall-203" },
   };
   const request = vi
     .fn()
@@ -360,7 +360,7 @@ it.each(["missing", "repeated", "reset"] as const)(
     state.currentSessionId = "session-id";
     state.chatMessage = "Current draft";
     state.chatHistoryPagination = { hasMore: true, olderCursor: "older-2" };
-    const anchor = { ...nativeHistoryMessage(203), __o: { seq: 203, id: "anchor" } };
+    const anchor = { ...nativeHistoryMessage(203), __aurotrone: { seq: 203, id: "anchor" } };
     state.chatMessages = [anchor, nativeHistoryMessage(204)];
     const rendered = state.chatMessages;
     const originalMessages = [...rendered];
@@ -404,7 +404,7 @@ it("guides recall retry only while its boundary selector survives", async () => 
   const { state } = createNativeShowEarlierPane(request, 203);
   state.currentSessionId = "session-id";
   state.chatMessages = [
-    { ...nativeHistoryMessage(203), __o: { id: "anchor", seq: 203 } },
+    { ...nativeHistoryMessage(203), __aurotrone: { id: "anchor", seq: 203 } },
     nativeHistoryMessage(204),
   ];
   state.handleChatDraftChange("Unsent draft");
@@ -430,7 +430,7 @@ it("does not consume another Up when the rejected boundary has no replacement", 
   const { state } = createNativeShowEarlierPane(request, 203);
   state.currentSessionId = "session-id";
   state.chatHistoryPagination = { hasMore: true, needsBoundary: true };
-  state.chatMessages = [{ ...nativeHistoryMessage(203), __o: { seq: 203, id: "anchor" } }];
+  state.chatMessages = [{ ...nativeHistoryMessage(203), __aurotrone: { seq: 203, id: "anchor" } }];
   const up = () => state.handleChatInputHistoryKey(recallKey("ArrowUp"));
   expect(up()).toBe(true);
   expect(await up()).toBe(false);
@@ -690,7 +690,7 @@ it.each(["down", "down in text", "modified down", "edit", "replace edge"] as con
 it("recovers the complete selected prompt from loaded and unloaded history", async () => {
   const response = Promise.withResolvers<{ ok: boolean; message: unknown }>();
   const excerpt = untimedMessage("user", "Excerpt", { id: "older-id", truncated: true });
-  const prompt = { ...excerpt, __o: { id: "loaded-id", truncated: true } };
+  const prompt = { ...excerpt, __aurotrone: { id: "loaded-id", truncated: true } };
   const full = "Complete prompt with final instruction.";
   const request = vi.fn(async (method: string, params: { messageId?: string }) => {
     if (method === "chat.history") {
@@ -746,7 +746,7 @@ it("returns to the mentioned draft after reconnecting past a prompt skipped offl
       role: "user",
       timestamp: 2,
       content: "Excerpt",
-      __o: { id: "newer", truncated: true },
+      __aurotrone: { id: "newer", truncated: true },
     },
   ];
   await state.handleChatInputHistoryKey(recallKey("ArrowUp"));

@@ -25,7 +25,7 @@ import {
   resolveUsableCustomProviderApiKey,
   shouldPreferExplicitConfigApiKeyAuth,
 } from "../../agents/model-auth.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { NON_ENV_SECRETREF_MARKER } from "../../secrets/provider-credential-values.js";
 import type { ProviderAuthEvidence } from "../../secrets/provider-env-vars.js";
 import { maskApiKey } from "../../security/secret-mask.js";
@@ -108,7 +108,7 @@ function formatMarkerOrSecret(value: string): string {
 
 export async function resolveProviderAuthOverview(params: {
   provider: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   store: AuthProfileStore;
   modelsPath: string;
   agentDir?: string;

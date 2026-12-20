@@ -1,17 +1,17 @@
 import { createRequire } from "node:module";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CodexPluginConfig } from "./config-contracts.js";
 import { probeCodexNativeAuth } from "./native-auth.js";
 
 const run = vi.hoisted(() => vi.fn());
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/process-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
   runUtf8CommandWithTimeout: run,
 }));
 
 const appServer = { command: "native-codex-fixture", homeScope: "user" as const };
-const configFor = (options: CodexPluginConfig["appServer"]): OConfig => ({
+const configFor = (options: CodexPluginConfig["appServer"]): AurotroneConfig => ({
   plugins: { entries: { codex: { config: { appServer: options } } } },
 });
 const config = configFor(appServer);

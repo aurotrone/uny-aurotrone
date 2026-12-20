@@ -12,7 +12,7 @@ import { prepareSessionTranscriptHydration } from "../config/sessions/session-tr
 import { formatErrorMessageForDisplay } from "../infra/error-diagnostics.js";
 import { redactSensitiveText } from "../logging/redact.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import { isStoppedPartialMessage } from "../shared/transcript-only-o-assistant.js";
+import { isStoppedPartialMessage } from "../shared/transcript-only-aurotrone-assistant.js";
 import { appendAgentRunFailure, hasCommittedCliFinalReply } from "./agent-run-result.js";
 import { forgetLiveCliForkRequester } from "./cli-fork-requester.js";
 import {

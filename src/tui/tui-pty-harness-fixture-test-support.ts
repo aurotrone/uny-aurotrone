@@ -48,7 +48,7 @@ export async function startTuiFixture(
     holdReconnect?: boolean;
   } = {},
 ) {
-  const tempDir = await mkdtemp(path.join(tmpdir(), "o-tui-pty-"));
+  const tempDir = await mkdtemp(path.join(tmpdir(), "aurotrone-tui-pty-"));
   const configPath = path.join(tempDir, "aurotrone.json");
   await writeFile(configPath, "{}\n");
   const scriptPath = await writeTuiPtyFixtureScript(tempDir, opts);
@@ -243,7 +243,7 @@ export async function writeTuiPtyFixtureScript(dir: string, opts: TuiStartupFixt
             const userMessage = {
               role: "user",
               content: [{ type: "text", text: opts.message }],
-              __o: {
+              __aurotrone: {
                 id: "live-user-" + userSequence,
                 idempotencyKey: runId + ":user",
                 seq: userSequence,
@@ -252,7 +252,7 @@ export async function writeTuiPtyFixtureScript(dir: string, opts: TuiStartupFixt
             const assistantMessage = {
               role: "assistant",
               content: [{ type: "text", text: reply }],
-              __o: { id: "live-assistant-" + assistantSequence, seq: assistantSequence },
+              __aurotrone: { id: "live-assistant-" + assistantSequence, seq: assistantSequence },
             };
             liveReplyHistory.push(userMessage, assistantMessage);
             queueMicrotask(() => {
@@ -261,7 +261,7 @@ export async function writeTuiPtyFixtureScript(dir: string, opts: TuiStartupFixt
                 payload: {
                   sessionKey: opts.sessionKey,
                   message: userMessage,
-                  messageId: userMessage.__o.id,
+                  messageId: userMessage.__aurotrone.id,
                   messageSeq: userSequence,
                 },
               });
@@ -290,7 +290,7 @@ export async function writeTuiPtyFixtureScript(dir: string, opts: TuiStartupFixt
                 payload: {
                   sessionKey: opts.sessionKey,
                   message: assistantMessage,
-                  messageId: assistantMessage.__o.id,
+                  messageId: assistantMessage.__aurotrone.id,
                   messageSeq: assistantSequence,
                 },
               });

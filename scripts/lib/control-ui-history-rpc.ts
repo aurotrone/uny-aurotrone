@@ -146,7 +146,7 @@ export function trackHistoryRpc(
           receivedAt: Date.now(),
           sessionKey,
         };
-        const metadata = asNullableRecord(asNullableRecord(body.message)?.["__o"]);
+        const metadata = asNullableRecord(asNullableRecord(body.message)?.["__aurotrone"]);
         for (const key of [
           "reason",
           "eventPhase",

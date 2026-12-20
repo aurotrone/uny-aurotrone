@@ -57,7 +57,7 @@ it.each([false, true])(
   "previews but does not activate a converted immutable installation, dryRun=%s",
   async (dryRun) => {
     const prefix = resolvePrefix();
-    const root = path.join(prefix, "releases/selected/o");
+    const root = path.join(prefix, "releases/selected/aurotrone");
     await fs.mkdir(root, { recursive: true });
     await fs.symlink(root, path.join(prefix, "aurotrone"), "junction");
     vi.spyOn(shared, "resolveUpdateRoot").mockResolvedValue(root);
@@ -78,7 +78,7 @@ it.each([false, true])(
       await expect(tryRunImmutableUpdateCommand({ dryRun })).rejects.toThrow("exit 1");
       expect(prepare).not.toHaveBeenCalled();
       expect(error).toHaveBeenCalledWith(expect.stringContaining("resident launcher"));
-      expect(error).toHaveBeenCalledWith(expect.stringContaining("o-launcher.mjs"));
+      expect(error).toHaveBeenCalledWith(expect.stringContaining("aurotrone-launcher.mjs"));
     }
   },
 );

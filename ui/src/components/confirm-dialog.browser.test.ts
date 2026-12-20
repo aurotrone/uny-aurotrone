@@ -23,7 +23,7 @@ beforeEach(async () => {
   trigger.focus();
 });
 function button(label: string) {
-  return [...document.querySelectorAll<HTMLButtonElement>("o-modal-dialog button")].find(
+  return [...document.querySelectorAll<HTMLButtonElement>("aurotrone-modal-dialog button")].find(
     (candidate) => candidate.textContent?.trim() === label,
   )!;
 }
@@ -102,7 +102,7 @@ describe("promise dialog native focus and dismissal", () => {
     });
     await getRenderedModalDialog(document.body);
     const order = () =>
-      [...document.querySelectorAll("o-modal-actions button")].map((control) =>
+      [...document.querySelectorAll("aurotrone-modal-actions button")].map((control) =>
         control.textContent?.trim(),
       );
     await expect.poll(order).toEqual([secondary, primary, "Cancel"]);

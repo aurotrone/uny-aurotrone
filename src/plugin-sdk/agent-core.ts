@@ -12,7 +12,7 @@ import { runPluginStreamConsumer } from "../plugins/plugin-instance-scope.js";
 import { PluginCapabilityRemovedError } from "../plugins/removed-capability-error.js";
 import { completeSimple, streamSimple } from "./llm.js";
 
-export const AurotroneAgentCoreRuntime = {
+export const openAuroAgentCoreRuntime = {
   isLocalError: (error: unknown) => {
     if (isLocalStorageOutcomeError(error)) {
       return true;
@@ -32,7 +32,7 @@ export const AurotroneAgentCoreRuntime = {
 
 export class Agent extends CoreAgent {
   constructor(options: CoreAgentOptions = {}) {
-    super({ runtime: AurotroneAgentCoreRuntime, ...options });
+    super({ runtime: openAuroAgentCoreRuntime, ...options });
   }
 }
 

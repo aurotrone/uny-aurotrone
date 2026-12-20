@@ -61,7 +61,7 @@ it("loads capability dialogs only when opened and retains their live native cont
     expect(view.container.querySelector("textarea")?.value).toBe(read.content),
   );
   expect(imports).toEqual({ server: 1, library: 1 });
-  const modal = view.container.querySelector("o-modal-dialog");
+  const modal = view.container.querySelector("aurotrone-modal-dialog");
   const select = view.container.querySelector("select");
   const details = view.container.querySelector("details")!;
   details.open = true;
@@ -72,12 +72,12 @@ it("loads capability dialogs only when opened and retains their live native cont
       file.content.replaceAll("\r\n", "\n"),
     ),
   );
-  expect(view.container.querySelector("o-modal-dialog")).toBe(modal);
+  expect(view.container.querySelector("aurotrone-modal-dialog")).toBe(modal);
   expect(view.container.querySelector("select")).toBe(select);
   expect(view.container.querySelector("details")).toBe(details);
   expect(details.open).toBe(true);
   view.container
-    .querySelector<HTMLButtonElement>("o-modal-dialog .oc-dialog__close")!
+    .querySelector<HTMLButtonElement>("aurotrone-modal-dialog .oc-dialog__close")!
     .click();
   expect(library.onClose).toHaveBeenCalledOnce();
 });

@@ -9,7 +9,7 @@ import type {
 } from "../../packages/gateway-protocol/src/index.js";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { computeNextRunAtMs } from "../cron/schedule.js";
 import {
   readConfigMachineStateAsync,
@@ -91,7 +91,7 @@ const ONE_HOUR_MS = 60 * 60 * 1000;
 const AUTO_STABLE_DELAY_HOURS = 6;
 const AUTO_STABLE_JITTER_HOURS = 12;
 
-function autoScheduleWindow(cfg: OConfig, nowMs: number): number | undefined {
+function autoScheduleWindow(cfg: AurotroneConfig, nowMs: number): number | undefined {
   const expr = cfg.update?.auto?.schedule;
   if (!expr) {
     return undefined;
@@ -103,7 +103,7 @@ function autoScheduleWindow(cfg: OConfig, nowMs: number): number | undefined {
     : undefined;
 }
 
-function hasRecentAutoAttempt(cfg: OConfig, lastAttemptAt: number | null, nowMs: number) {
+function hasRecentAutoAttempt(cfg: AurotroneConfig, lastAttemptAt: number | null, nowMs: number) {
   if (lastAttemptAt === null || !Number.isFinite(lastAttemptAt)) {
     return false;
   }
@@ -115,7 +115,7 @@ function hasRecentAutoAttempt(cfg: OConfig, lastAttemptAt: number | null, nowMs:
 }
 
 export function resolveCheckIntervalMs(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   installKind?: UpdateCheckResult["installKind"],
 ): number {
   const channel = normalizeUpdateChannel(cfg.update?.channel) ?? DEFAULT_PACKAGE_CHANNEL;
@@ -233,7 +233,7 @@ async function recordAutoUpdateAttempt(version: string): Promise<void> {
 
 export async function runGatewayUpdateCheck(
   params: {
-    getConfig: () => OConfig;
+    getConfig: () => AurotroneConfig;
     log: { info: (msg: string, meta?: Record<string, unknown>) => void };
     isNixMode: boolean;
     allowInTests?: boolean;
@@ -732,7 +732,7 @@ async function runGatewayUpdateCheckOwned(
       retryChannel !== undefined &&
       Boolean(
         detectRespawnSupervisor(process.env, process.platform, {
-          includeLinuxOGatewayServiceMarker: true,
+          includeLinuxAurotroneGatewayServiceMarker: true,
         }),
       ) &&
       (await readOwedPluginRetry());

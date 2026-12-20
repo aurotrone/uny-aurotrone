@@ -79,9 +79,9 @@ it("owns the model endpoint before authoring legacy operator configuration", asy
       [
         "-c",
         `set -euo pipefail
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 mock_openai_pid=""
-trap 'o_e2e_stop_process "$mock_openai_pid"' EXIT
+trap 'aurotrone_e2e_stop_process "$mock_openai_pid"' EXIT
 ${setup}
 phase() { shift; "$@"; }
 node() {
@@ -159,7 +159,7 @@ plugin_registry_pid=synthetic
 NPM_CONFIG_REGISTRY=initial-registry
 manager_registry="$NPM_CONFIG_REGISTRY"
 ${routing}
-o_e2e_stop_process() { :; }
+aurotrone_e2e_stop_process() { :; }
 configure_plugin_registry() {
   NPM_CONFIG_REGISTRY="\${1:-candidate}-registry"
   printf 'registry=%s\\n' "$NPM_CONFIG_REGISTRY"
@@ -223,7 +223,7 @@ it.each([
   { scenario: "sqlite-volume", mode: "manual" },
   { scenario: "sqlite-volume", mode: "auto-auth" },
 ])("preserves all $scenario migration rows after $mode baseline setup", ({ scenario, mode }) => {
-  const root = tempDirs.make("o-survivor-baseline-order-");
+  const root = tempDirs.make("aurotrone-survivor-baseline-order-");
   const paths = readUpgradeSurvivorPaths(root, {
     AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: scenario,
   });
@@ -340,10 +340,10 @@ if (process.argv[2] === "startup") {
   const phases = source.slice(boundary);
   const script = `${setup}
 trap - EXIT ERR INT TERM
-o_e2e_eval_test_state_from_b64() { :; }
-o_test_state_create() {
-  export AUROTRONE_STATE_DIR="$FIXTURE_HOME/.o"
-  export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/o.json"
+aurotrone_e2e_eval_test_state_from_b64() { :; }
+aurotrone_test_state_create() {
+  export AUROTRONE_STATE_DIR="$FIXTURE_HOME/.aurotrone"
+  export AUROTRONE_CONFIG_PATH="$AUROTRONE_STATE_DIR/aurotrone.json"
   export AUROTRONE_TEST_WORKSPACE_DIR="$FIXTURE_HOME/workspace"
   mkdir -p "$AUROTRONE_STATE_DIR" "$AUROTRONE_TEST_WORKSPACE_DIR"
   cp "$AUTHORED_CONFIG" "$AUROTRONE_CONFIG_PATH"
@@ -353,7 +353,7 @@ install_update_restart_systemctl_shim() { :; }
 
 assert_baseline_state() { :; }
 check_gateway_status() { :; }
-o_e2e_probe_tcp() { [ -f "$PROBE_LIVE" ]; }
+aurotrone_e2e_probe_tcp() { [ -f "$PROBE_LIVE" ]; }
 run_update_restart_probe_gateway() {
   node --import "$TSX_IMPORT" "$PROBE_SCRIPT" startup
 }
@@ -388,7 +388,7 @@ ${phases}
       PROBE_LIVE: path.join(root, "live"),
       TSX_IMPORT: path.resolve("node_modules/tsx/dist/loader.mjs"),
       AUROTRONE_TEST_STATE_FUNCTION_B64: "Og==",
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE: "o@2026.8.1",
+      AUROTRONE_UPGRADE_SURVIVOR_BASELINE: "aurotrone@2026.8.1",
       AUROTRONE_UPGRADE_SURVIVOR_UPDATE_RESTART_MODE: mode,
       ...paths.env,
       AUROTRONE_UPGRADE_SURVIVOR_VOLUME_SESSIONS: "12",
@@ -412,7 +412,7 @@ it.each(["2026.9.2", "2026.9.4"])("preserves Cron ownership on %s", (version) =>
   const artifacts = join(root, "artifacts");
   const workspace = join(root, "workspace");
   const state = join(root, "state");
-  const configPath = join(root, "o.json");
+  const configPath = join(root, "aurotrone.json");
   const ledgerPath = join(artifacts, "legacy-operator-baseline.json");
   mkdirSync(bin);
   mkdirSync(artifacts);

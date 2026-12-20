@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { text as consumeText } from "node:stream/consumers";
-import type { RealtimeVoiceTool } from "o/plugin-sdk/realtime-voice";
-import { WebSocketServer } from "o/plugin-sdk/websocket-runtime";
+import type { RealtimeVoiceTool } from "aurotrone/plugin-sdk/realtime-voice";
+import { WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
 import { afterEach, assert, describe, expect, it, onTestFinished, vi } from "vitest";
 import { listenOnLoopback } from "../test-support/hanging-loopback-server.js";
 import { buildGoogleRealtimeVoiceProvider } from "./realtime-voice-provider.js";

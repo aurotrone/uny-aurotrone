@@ -227,7 +227,7 @@ function PluginPageContent(props: PluginPageProps, host: HTMLElement) {
 }
 
 export const PluginPage = defineSolidBridge<PluginPageProps>(
-  "o-plugin-page",
+  "aurotrone-plugin-page",
   PluginPageContent,
   {
     properties: {
@@ -241,6 +241,6 @@ export const PluginPage = defineSolidBridge<PluginPageProps>(
 export type PluginPageElement = SolidBridgeElement<PluginPageProps>;
 declare global {
   interface HTMLElementTagNameMap {
-    "o-plugin-page": PluginPageElement;
+    "aurotrone-plugin-page": PluginPageElement;
   }
 }

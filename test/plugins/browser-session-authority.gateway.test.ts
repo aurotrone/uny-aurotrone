@@ -12,7 +12,7 @@ import {
   addSessionMember,
   removeSessionMember,
 } from "../../src/config/sessions/session-sharing-store.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import {
   connectReq,
   CONTROL_UI_CLIENT,
@@ -60,7 +60,7 @@ it.runIf(process.env.AUROTRONE_BROWSER_SNAPSHOT_E2E === "1")(
         args: [`--remote-debugging-port=${port}`, "--no-sandbox"],
       });
       const browserOrigin = "https://control.example.test";
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { main: {} } },
         tools: { allow: ["group:plugins"] },
         gateway: {

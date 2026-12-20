@@ -1,5 +1,5 @@
-import type { HealthFinding } from "o/plugin-sdk/health";
-import { normalizeAgentId } from "o/plugin-sdk/routing";
+import type { HealthFinding } from "aurotrone/plugin-sdk/health";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
 import type { PolicyRoutingRules } from "../policy-routing.js";
 import type { PolicyEvidence } from "../policy-state.js";
 import { CHECK_IDS } from "./check-ids.js";
@@ -23,7 +23,7 @@ export function routingFindings(
         "Routing policy requires at least one channel route binding, but none are configured.",
       source: "policy",
       path: policyPath,
-      target: "oc://o.config/bindings",
+      target: "oc://aurotrone.config/bindings",
       requirement: `oc://${policyDocName}/routing/requireBindings`,
       fixHint: "Add an intentional route binding or update the policy after review.",
     });
@@ -40,7 +40,7 @@ export function routingFindings(
         message: `Route binding ${binding.index} names unconfigured channel ${binding.channel}.`,
         source: "policy",
         path: policyPath,
-        target: `oc://o.config/bindings/#${binding.index}`,
+        target: `oc://aurotrone.config/bindings/#${binding.index}`,
         requirement: `oc://${policyDocName}/routing/requireConfiguredChannels`,
         fixHint: `Configure channels.${binding.channel}, correct the binding channel, or update the policy after review.`,
       });

@@ -11,19 +11,19 @@ import {
 import { resolveAllAgentSessionStoreTargetsSync } from "../config/sessions/targets.js";
 import { canonicalTelegramGeneralTopicAddress } from "../config/sessions/telegram-general-topic-identity.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { executeSqliteQuerySync } from "../infra/kysely-sync.js";
 import { projectExistingAgentDatabaseTargets } from "../infra/session-sqlite-migration-readers.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { resolveSqliteInspectionSignal } from "../infra/sqlite-readonly-worker-context.js";
 import { prepareArtifactPreservingSqliteRead } from "../infra/sqlite-snapshot-source.js";
 import { buildConversationRef } from "../routing/conversation-ref.js";
-import { withOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
-import type { Conversations } from "../state/o-agent-db.generated.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
+import type { Conversations } from "../state/aurotrone-agent-db.generated.js";
 import {
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-} from "../state/o-agent-db.js";
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import { runDoctorAgentDatabaseOperationAsync } from "./doctor-agent-database-operation.js";
 
 const GENERAL_TOPIC_ID = "1";
@@ -69,7 +69,7 @@ function listLegacyRows(database: EngineConnection): Conversations[] {
   });
 }
 
-function resolveRepairScopes(cfg: OConfig, env: NodeJS.ProcessEnv) {
+function resolveRepairScopes(cfg: AurotroneConfig, env: NodeJS.ProcessEnv) {
   return projectExistingAgentDatabaseTargets(
     resolveAllAgentSessionStoreTargetsSync(cfg, { env }),
     env,
@@ -85,7 +85,7 @@ function resolveRepairScopes(cfg: OConfig, env: NodeJS.ProcessEnv) {
 }
 
 export function listTelegramGeneralTopicConversationDatabasePaths(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): string[] {
   return resolveRepairScopes(cfg, env).map(
@@ -94,7 +94,7 @@ export function listTelegramGeneralTopicConversationDatabasePaths(
 }
 
 export async function detectTelegramGeneralTopicConversationRepairs(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }) {
   const env = params.env ?? process.env;
@@ -108,7 +108,7 @@ export async function detectTelegramGeneralTopicConversationRepairs(params: {
       path: databaseOptions.path ?? storePath,
       run: async () => {
         await prepareArtifactPreservingSqliteRead(databaseOptions.path ?? storePath, signal);
-        return withOAgentDatabaseReadOnly(
+        return withAurotroneAgentDatabaseReadOnly(
           (database) => listLegacyRows(database.db).map(() => ({ agentId: scope.agentId })),
           databaseOptions,
         );
@@ -159,7 +159,7 @@ function canonicalizeLegacySessionEntry(
   };
 }
 
-function repairLegacyRow(database: OAgentDatabase, legacyConversationId: string): boolean {
+function repairLegacyRow(database: AurotroneAgentDatabase, legacyConversationId: string): boolean {
   const db = getSessionKysely(database.db);
   const legacy = executeSqliteQuerySync(
     database.db,
@@ -291,7 +291,7 @@ function repairLegacyRow(database: OAgentDatabase, legacyConversationId: string)
 }
 
 export async function repairTelegramGeneralTopicConversations(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<number> {
   const env = params.env ?? process.env;
@@ -300,7 +300,7 @@ export async function repairTelegramGeneralTopicConversations(params: {
     await runExclusiveSqliteSessionWrite(
       scope,
       async () => {
-        repaired += runOAgentWriteTransaction(
+        repaired += runAurotroneAgentWriteTransaction(
           (database) => {
             let databaseRepairs = 0;
             for (const row of listLegacyRows(database.db)) {

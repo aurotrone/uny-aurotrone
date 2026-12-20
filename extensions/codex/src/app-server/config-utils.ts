@@ -1,19 +1,19 @@
 import { createHmac, randomBytes } from "node:crypto";
-import { resolveGlobalSingleton } from "o/plugin-sdk/global-singleton";
-import { splitCommandArgs } from "o/plugin-sdk/process-runtime";
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
+import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import { splitCommandArgs } from "aurotrone/plugin-sdk/process-runtime";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
 import {
   asOptionalRecord as readRecord,
   normalizeOptionalString as readNonEmptyString,
   normalizeTrimmedStringList,
-} from "o/plugin-sdk/string-coerce-runtime";
-import type { OExecAsk, OExecSecurity } from "./config-contracts.shared.js";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { AurotroneExecAsk, AurotroneExecSecurity } from "./config-contracts.shared.js";
 import { normalizeCodexServiceTier } from "./service-tier-normalization.js";
 
 export { normalizeCodexServiceTier } from "./service-tier-normalization.js";
 
 const START_OPTIONS_KEY_SECRET = resolveGlobalSingleton(
-  Symbol.for("o.codexAppServerStartOptionsKeySecret"),
+  Symbol.for("aurotrone.codexAppServerStartOptionsKeySecret"),
   () => randomBytes(32),
 );
 const PLAIN_DECIMAL_NUMBER_RE = /^[+-]?(?:(?:\d+\.?\d*)|(?:\.\d+))$/;
@@ -47,11 +47,11 @@ export function normalizeHeaders(
   );
 }
 
-export function readExecSecurity(value: unknown): OExecSecurity | undefined {
+export function readExecSecurity(value: unknown): AurotroneExecSecurity | undefined {
   return value === "deny" || value === "allowlist" || value === "full" ? value : undefined;
 }
 
-export function readExecAsk(value: unknown): OExecAsk | undefined {
+export function readExecAsk(value: unknown): AurotroneExecAsk | undefined {
   return value === "off" || value === "on-miss" || value === "always" ? value : undefined;
 }
 

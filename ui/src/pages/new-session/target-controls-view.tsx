@@ -46,7 +46,7 @@ export function AgentSelect(props: {
 }) {
   return (
     <span class="new-session-page__select new-session-page__select--agent" ref={props.ref}>
-      <o-agent-select
+      <aurotrone-agent-select
         ref={(element) => {
           element.focusTargetsRef = props.focusTargetsRef;
           element.interactionRef = props.interactionRef;
@@ -99,7 +99,7 @@ export function RequiredSessionPlacement(props: {
           ? t("newSession.requiredWorkerUnavailable")
           : t(
               profile()?.inference === "worker"
-                ? "newSession.AurotroneWorker"
+                ? "newSession.openAuroWorker"
                 : "newSession.requiredWorker",
             )}
       <Loading on={completion()}>

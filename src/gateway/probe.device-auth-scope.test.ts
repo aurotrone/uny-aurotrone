@@ -10,7 +10,7 @@ import {
   storeOriginDeviceToken as seedOriginDeviceToken,
 } from "../infra/device-auth-store.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withTempDir } from "../test-utils/temp-dir.js";
 
 let onSocketCreated: ((socket: ProbeWebSocket) => void) | undefined;
@@ -83,7 +83,7 @@ type AuthFixture = { stateDir: string; env: NodeJS.ProcessEnv; deviceId: string 
 type StoredTokens = { legacy?: string; origin: string; scope?: string };
 
 function withAuth(tokens: StoredTokens, run: (fixture: AuthFixture) => Promise<void>) {
-  return withTempDir("o-probe-scope-", async (stateDir) => {
+  return withTempDir("aurotrone-probe-scope-", async (stateDir) => {
     const env = { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_TEST_FAST: "1" };
     const { deviceId } = loadOrCreateDeviceIdentity({ env });
     const lookup = { deviceId, role: "operator", env };
@@ -157,7 +157,7 @@ async function captureConnectFrame(startProbe: () => Promise<unknown>): Promise<
 }
 
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 

@@ -1,5 +1,5 @@
-import { truncateUtf16Safe } from "o/plugin-sdk/memory-core-host-engine-knn";
-import type { MemorySource } from "o/plugin-sdk/memory-core-host-engine-storage";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/memory-core-host-engine-knn";
+import type { MemorySource } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 
 export type MemorySearchRow = {
   id: string;

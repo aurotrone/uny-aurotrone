@@ -7,8 +7,8 @@ import { quoteSqliteIdentifier as quote } from "../infra/sqlite-schema-sql.js";
 import {
   AURO_STARTUP_ADDITIVE_STATE_COLUMN_DEFINITIONS,
   ORDERED_STARTUP_ADDITIVE_STATE_COLUMNS,
-} from "./o-state-db-additive-columns.js";
-import type { DB } from "./o-state-db.generated.js";
+} from "./aurotrone-state-db-additive-columns.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 
 export const TEMPLATE_STATE_TABLE_RENAMES = [
   ["auro_installs", "template_installs"],
@@ -45,19 +45,19 @@ const TEMPLATE_RECORD_VERSIONS: readonly (readonly [
   [
     "template_installs",
     [1, 2, 3].map((version): [string, string] => [
-      `o.auroInstallRecord.v${version}`,
-      `o.templateInstallRecord.v${version}`,
+      `aurotrone.auroInstallRecord.v${version}`,
+      `aurotrone.templateInstallRecord.v${version}`,
     ]),
   ],
   [
     "template_workspace_files",
-    [["o.auroWorkspaceFileRecord.v1", "o.templateWorkspaceFileRecord.v1"]],
+    [["aurotrone.auroWorkspaceFileRecord.v1", "aurotrone.templateWorkspaceFileRecord.v1"]],
   ],
-  ["template_package_refs", [["o.auroPackageRef.v1", "o.templatePackageRef.v1"]]],
-  ["template_cron_refs", [["o.auroCronRef.v1", "o.templateCronRef.v1"]]],
+  ["template_package_refs", [["aurotrone.auroPackageRef.v1", "aurotrone.templatePackageRef.v1"]]],
+  ["template_cron_refs", [["aurotrone.auroCronRef.v1", "aurotrone.templateCronRef.v1"]]],
   [
     "template_mcp_server_refs",
-    [["o.auroMcpServerRef.v1", "o.templateMcpServerRef.v1"]],
+    [["aurotrone.auroMcpServerRef.v1", "aurotrone.templateMcpServerRef.v1"]],
   ],
 ];
 const literal = (value: string) => `'${value.replaceAll("'", "''")}'`;

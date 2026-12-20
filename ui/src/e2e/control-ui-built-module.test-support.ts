@@ -20,7 +20,7 @@ export async function failControlUiModuleForDocuments(
   });
   await page.route("**/index.html", async (route) => {
     if (
-      route.request().headers()["x-o-reachability-probe"] !== "1" ||
+      route.request().headers()["x-aurotrone-reachability-probe"] !== "1" ||
       requestedDocuments.size === 0
     ) {
       await route.fallback();

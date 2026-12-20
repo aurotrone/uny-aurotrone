@@ -3,7 +3,7 @@ import { modelDefinition, providerEntry } from "../agents/model-auth.fixtures.te
 import { pruneAgentConfig } from "../commands/agents.config.js";
 import type { AgentModelEntryConfig } from "../config/types.agent-defaults.js";
 import type { AgentEntryConfig } from "../config/types.agents.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata.test-support.js";
 import { resolveInstalledPluginIndexPolicyHash } from "../plugins/installed-plugin-index-policy.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
@@ -13,7 +13,7 @@ import { doesReloadAffectProviderAuth } from "./config-reload-recovery.js";
 import { createHotTailPlan } from "./server-reload-handlers.config.test-support.js";
 import { createGatewayModelRuntimeReload } from "./server-reload-model-runtime-scope.js";
 
-const agentConfig = (model?: string): OConfig => ({
+const agentConfig = (model?: string): AurotroneConfig => ({
   agents: { entries: { main: {}, other: model ? { model } : {} } },
 });
 
@@ -32,10 +32,10 @@ it.each<[paths: string[], agentIds: string[] | undefined]>([
 
 it("distinguishes alias creation and removal from other edits under collapsed model paths", () => {
   const ref = "acp-antigravity/model.with.dots";
-  const named: OConfig = { agents: { defaults: { models: { [ref]: { alias: "after" } } } } };
+  const named: AurotroneConfig = { agents: { defaults: { models: { [ref]: { alias: "after" } } } } };
   const retains = (
-    before: OConfig,
-    after: OConfig,
+    before: AurotroneConfig,
+    after: AurotroneConfig,
     paths = diffConfigPaths(before, after),
   ) =>
     createGatewayModelRuntimeReload().prepare(
@@ -65,7 +65,7 @@ it("distinguishes alias creation and removal from other edits under collapsed mo
   expect(retains({}, named, ["<root>"])).toBe(false);
 });
 
-function prepareReload(before: OConfig, after: OConfig) {
+function prepareReload(before: AurotroneConfig, after: AurotroneConfig) {
   return createGatewayModelRuntimeReload().prepare(
     buildGatewayReloadPlan(diffConfigPaths(before, after)),
     before,
@@ -97,7 +97,7 @@ it("keeps context windows across agent preference edits but not roster or catalo
 });
 
 it("refreshes context windows when a display edit also switches the system agent", () => {
-  const roster = (agentId: string, description: string): OConfig => ({
+  const roster = (agentId: string, description: string): AurotroneConfig => ({
     agents: {
       ownership: "explicit",
       defaults: { systemAgent: { agentId } },
@@ -110,7 +110,7 @@ it("refreshes context windows when a display edit also switches the system agent
 });
 
 it.each(["native", "acp"] as const)("uses normalized agent IDs for %s alias changes", (runtime) => {
-  const config = (alias: string): OConfig => ({
+  const config = (alias: string): AurotroneConfig => ({
     agents: {
       entries: {
         Worker: {
@@ -128,7 +128,7 @@ it.each(["native", "acp"] as const)("uses normalized agent IDs for %s alias chan
 });
 
 it("refreshes all prepared owners when the shared inheritance owner changes", () => {
-  const config = (agentId: string, model = "audit/one"): OConfig => ({
+  const config = (agentId: string, model = "audit/one"): AurotroneConfig => ({
     agents: {
       ownership: "explicit",
       defaults: { authInheritance: { agentId } },
@@ -146,7 +146,7 @@ it("refreshes all prepared owners when the shared inheritance owner changes", ()
 });
 
 it("invalidates the catalog when a worker loses a profile-qualified alias", () => {
-  const worker = (alias: string): OConfig => ({
+  const worker = (alias: string): AurotroneConfig => ({
     agents: {
       entries: {
         worker: {
@@ -165,7 +165,7 @@ it.each([
   ["fixture/reasoner", "fixture/backup", "reasoner"],
   ["fixture/friendly", "other/backup", "friendly"],
 ])("keeps the catalog when a losing alias for %s changes", (model, target, previous) => {
-  const config = (alias: string): OConfig => ({
+  const config = (alias: string): AurotroneConfig => ({
     agents: { defaults: { model, models: { [target]: { alias } } } },
     models: {
       providers: {
@@ -185,7 +185,7 @@ it.each(["explicit", "inherited", "cleared", "image"] as const)(
   "uses the executing provider and scope for %s fallback aliases",
   (mode) => {
     const model = { primary: "audit/main", fallbacks: ["audit/quick"] };
-    const config = (alias: string): OConfig => {
+    const config = (alias: string): AurotroneConfig => {
       const models = { backup: { alias } };
       if (mode === "image") {
         return { agents: { defaults: { imageModel: model, models } } };
@@ -205,7 +205,7 @@ it.each(["explicit", "inherited", "cleared", "image"] as const)(
 it.each(["utility", "subagent"] as const)(
   "tracks effective %s routes across an alias rename and recovery",
   (route) => {
-    const config = (alias: string, cleared: boolean): OConfig => ({
+    const config = (alias: string, cleared: boolean): AurotroneConfig => ({
       agents: {
         defaults: {
           model: "audit/one",
@@ -240,7 +240,7 @@ it.each(["utility", "subagent"] as const)(
 it.each(["model", "imageModel", "pdfModel"] as const)(
   "compares the deduplicated %s fallback chain",
   (key) => {
-    const config = (target: string): OConfig => ({
+    const config = (target: string): AurotroneConfig => ({
       agents: {
         defaults: {
           [key]: { primary: "audit/main", fallbacks: ["audit/one", "audit/two", "audit/quick"] },
@@ -262,7 +262,7 @@ it.each(["model", "imageModel", "pdfModel"] as const)(
 );
 
 it.each(["explicit", "auto"] as const)("compares distinct %s utility retries", (mode) => {
-  const config = (target: string): OConfig => ({
+  const config = (target: string): AurotroneConfig => ({
     agents: {
       defaults: {
         model: "audit/main",
@@ -290,7 +290,7 @@ it.each(["explicit", "auto"] as const)("compares distinct %s utility retries", (
 it("bounds mutable roster reads on a timeout-only save", () => {
   const size = 100;
   let reads = 0;
-  const config = (timeoutSeconds: number): OConfig => {
+  const config = (timeoutSeconds: number): AurotroneConfig => {
     const entries: Record<string, AgentEntryConfig> = {};
     for (let i = 0; i < size; i++) {
       const entry = { name: `worker-${i}` };
@@ -312,7 +312,7 @@ it("bounds mutable roster reads on a timeout-only save", () => {
 it.each(["inherited", "direct chat", "cleared"] as const)(
   "checks ordinary retries independently of the starting model for %s",
   (mode) => {
-    const config = (first: boolean): OConfig => ({
+    const config = (first: boolean): AurotroneConfig => ({
       agents: {
         entries: {
           worker: {
@@ -341,7 +341,7 @@ it.each(["inherited", "direct chat", "cleared"] as const)(
 it.each(["overridden", "providerless"] as const)(
   "refreshes changed retries with a %s image primary",
   (mode) => {
-    const config = (changed: boolean): OConfig =>
+    const config = (changed: boolean): AurotroneConfig =>
       mode === "overridden"
         ? {
             agents: {
@@ -379,7 +379,7 @@ it.each(["overridden", "providerless"] as const)(
 );
 
 it("checks a child retry separately from the combined prepared model list", () => {
-  const config = (aliasOnOne: boolean, active = true): OConfig => ({
+  const config = (aliasOnOne: boolean, active = true): AurotroneConfig => ({
     agents: {
       entries: {
         worker: {
@@ -407,7 +407,7 @@ it("checks a child retry separately from the combined prepared model list", () =
 });
 
 it("checks prepared fallbacks when an active provider declaration hides an alias", () => {
-  const config = (alias: string): OConfig => ({
+  const config = (alias: string): AurotroneConfig => ({
     agents: {
       entries: {
         worker: {
@@ -437,7 +437,7 @@ it("checks prepared fallbacks when an active provider declaration hides an alias
 });
 
 it("refreshes a utility fallback whose provider is known only to the session", () => {
-  const config = (alias: string, fallbacks = ["fixture/quick"]): OConfig => ({
+  const config = (alias: string, fallbacks = ["fixture/quick"]): AurotroneConfig => ({
     agents: { entries: { worker: { utilityModel: { fallbacks }, models: { backup: { alias } } } } },
   });
   const before = config("quick");
@@ -454,7 +454,7 @@ it("refreshes a utility fallback whose provider is known only to the session", (
 it.each(["native", "explicit", "automatic"] as const)(
   "refreshes the %s route when a profile-qualified retry still selects the same model",
   (mode) => {
-    const config = (alias: string): OConfig => ({
+    const config = (alias: string): AurotroneConfig => ({
       agents: {
         defaults: { model: "audit/one" },
         entries: {
@@ -484,7 +484,7 @@ it.each(["native", "explicit", "automatic"] as const)(
 it("replaces prepared runtimes for provider reordering alone or with a preference edit", () => {
   const first = providerEntry("https://first.example/v1", { models: [modelDefinition("one")] });
   const second = providerEntry("https://second.example/v1", { models: [modelDefinition("two")] });
-  const config = (reverse: boolean, timeoutSeconds: number): OConfig => ({
+  const config = (reverse: boolean, timeoutSeconds: number): AurotroneConfig => ({
     models: { providers: reverse ? { second, first } : { first, second } },
     agents: { defaults: { timeoutSeconds } },
   });
@@ -502,7 +502,7 @@ it("replaces prepared runtimes for provider reordering alone or with a preferenc
 });
 
 it("checks the expanded default spawn when the main agent is implicit", () => {
-  const config = (alias: string): OConfig => ({
+  const config = (alias: string): AurotroneConfig => ({
     agents: {
       defaults: {
         model: "quick",
@@ -521,7 +521,7 @@ it("checks the expanded default spawn when the main agent is implicit", () => {
 it.each(["configured", "inherited"] as const)(
   "refreshes the expanded model for a %s subagent spawn",
   (mode) => {
-    const config = (alias: string): OConfig => ({
+    const config = (alias: string): AurotroneConfig => ({
       agents: {
         defaults: { model: mode === "inherited" ? "quick" : "audit/one" },
         entries: {
@@ -544,7 +544,7 @@ it.each(["configured", "inherited"] as const)(
 it.each(["fixture/main", "another/main"])(
   "checks provider-declared session routes with primary %s",
   (primary) => {
-    const config = (alias: string, disabled = false): OConfig => ({
+    const config = (alias: string, disabled = false): AurotroneConfig => ({
       models: {
         providers: {
           fixture: providerEntry("https://fixture.example/v1", {
@@ -603,7 +603,7 @@ it.each(["fixture/main", "another/main"])(
 it.each(["imageModel", "pdfModel"] as const)(
   "retains inventory unless an alias selects a different %s",
   (key) => {
-    const config = (model: string, move: boolean): OConfig => ({
+    const config = (model: string, move: boolean): AurotroneConfig => ({
       agents: {
         defaults: {
           [key]: model,
@@ -624,7 +624,7 @@ it.each(["imageModel", "pdfModel"] as const)(
 );
 
 it("retains native inventory when a worker shadows the renamed default alias", () => {
-  const config = (alias: string): OConfig => ({
+  const config = (alias: string): AurotroneConfig => ({
     agents: {
       defaults: { models: { "audit/one": { alias } } },
       entries: { worker: { model: "quick", models: { "audit/one": { alias: "quick" } } } },
@@ -636,7 +636,7 @@ it("retains native inventory when a worker shadows the renamed default alias", (
 });
 
 it("does not retain native inventory when a selected alias moves to another model", () => {
-  const withAlias = (target: string): OConfig => ({
+  const withAlias = (target: string): AurotroneConfig => ({
     agents: {
       defaults: {
         model: "quick",
@@ -680,7 +680,7 @@ it.each([
 ] satisfies [string, AgentEntryConfig, AgentEntryConfig][])(
   "invalidates a worker catalog after a %s change",
   (_, previous, next) => {
-    const config = (worker: AgentEntryConfig): OConfig => ({
+    const config = (worker: AgentEntryConfig): AurotroneConfig => ({
       agents: {
         defaults: {
           model: { primary: "provider/one", fallbacks: ["provider/two"] },
@@ -696,7 +696,7 @@ it.each([
 );
 
 it("keeps worker model presentation edits scoped without rebuilding context or plugins", () => {
-  const worker = (options: AgentModelEntryConfig): OConfig => ({
+  const worker = (options: AgentModelEntryConfig): AurotroneConfig => ({
     agents: { entries: { main: {}, worker: { models: { "provider/model.with.dots": options } } } },
   });
   const before = worker({ alias: "old" });
@@ -713,7 +713,7 @@ it("keeps worker model presentation edits scoped without rebuilding context or p
       preservePluginGenerations: true,
     });
   }
-  const byAlias = (alias: string): OConfig => ({
+  const byAlias = (alias: string): AurotroneConfig => ({
     agents: { entries: { worker: { model: "old", models: { "provider/model": { alias } } } } },
   });
   const retargeted = prepareReload(byAlias("old"), byAlias("new"));
@@ -726,17 +726,17 @@ it("keeps worker model presentation edits scoped without rebuilding context or p
 
 it("reuses plugins for model presentation edits without overlooking changes to the same model or its owners", () => {
   const ref = "provider/model.with.dots";
-  const before: OConfig = {
+  const before: AurotroneConfig = {
     agents: { defaults: { models: { [ref]: { alias: "old" } } }, entries: { main: {} } },
   };
-  const after: OConfig = {
+  const after: AurotroneConfig = {
     agents: {
       defaults: { models: { [ref]: { alias: "new", streaming: true } }, typingIntervalSeconds: 4 },
       entries: { main: { description: "New", fastModeDefault: true } },
     },
     ui: { prefs: { chatShowToolCalls: true } },
   };
-  const reload = (changed: OConfig) => prepareReload(before, { ...after, ...changed });
+  const reload = (changed: AurotroneConfig) => prepareReload(before, { ...after, ...changed });
   expect(reload({})).toMatchObject({ required: true, refreshContextWindows: false });
   expect(reload({}).scope).toEqual({ preservePluginGenerations: true });
   const models = (options: Record<string, AgentModelEntryConfig>, model?: string) =>
@@ -764,11 +764,11 @@ it("reuses plugins for model presentation edits without overlooking changes to t
   }
 });
 
-it.each<[string, Pick<OConfig, "bindings" | "hooks">]>([
+it.each<[string, Pick<AurotroneConfig, "bindings" | "hooks">]>([
   ["binding", { bindings: [{ agentId: "other", match: { channel: "slack" } }] }],
   ["hook", { hooks: { allowedAgentIds: ["main", "other"] } }],
 ])("keeps deletion of another agent scoped while pruning its %s", (_name, references) => {
-  const previous: OConfig = {
+  const previous: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: {
@@ -800,7 +800,7 @@ it("keeps pending recovery scoped when a successor reverts the agent edit", () =
 it.each(["installedAt", "resolvedAt", "acceptedSurfaceAt"] as const)(
   "does not refresh model runtime for verboseDefault and an install %s update",
   (timestamp) => {
-    const previous: OConfig = {
+    const previous: AurotroneConfig = {
       agents: { defaults: { verboseDefault: "off" } },
       plugins: {
         installs: { "example.plugin": { source: "npm", [timestamp]: "2026-12-10T00:00:00Z" } },
@@ -821,7 +821,7 @@ it.each(["installedAt", "resolvedAt", "acceptedSurfaceAt"] as const)(
 );
 
 it("keeps a model edit scoped when plugin install timestamps change alongside it", () => {
-  const previous: OConfig = {
+  const previous: AurotroneConfig = {
     ...agentConfig(),
     plugins: { installs: { example: { source: "npm", resolvedAt: "2026-12-10T00:00:00Z" } } },
   };
@@ -837,8 +837,8 @@ it("keeps a model edit scoped when plugin install timestamps change alongside it
 });
 
 it("still refreshes model runtime for auth changes classified as reload no-ops", () => {
-  const previous: OConfig = { auth: { order: { openai: ["openai:first"] } } };
-  const next: OConfig = { auth: { order: { openai: ["openai:second"] } } };
+  const previous: AurotroneConfig = { auth: { order: { openai: ["openai:first"] } } };
+  const next: AurotroneConfig = { auth: { order: { openai: ["openai:second"] } } };
   const plan = buildGatewayReloadPlan(diffConfigPaths(previous, next));
   plan.noopPaths.push(...plan.changedPaths);
 
@@ -849,7 +849,7 @@ it.each(["plugin replacement", "channel activation"] as const)(
   "retains a full scope for %s alongside an agent edit",
   (change) => {
     const previous = agentConfig();
-    const next: OConfig = {
+    const next: AurotroneConfig = {
       ...agentConfig("openai/gpt-5.5"),
       ...(change === "channel activation" ? { channels: { slack: { enabled: true } } } : {}),
     };

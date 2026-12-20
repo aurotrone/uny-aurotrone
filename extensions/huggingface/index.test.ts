@@ -1,8 +1,8 @@
-import { createTestPluginApi, type TestPluginApiInput } from "o/plugin-sdk/plugin-test-api";
-import type { ProviderCatalogContext } from "o/plugin-sdk/provider-catalog-shared";
+import { createTestPluginApi, type TestPluginApiInput } from "aurotrone/plugin-sdk/plugin-test-api";
+import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/provider-catalog-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 const bundledProvider = {
   baseUrl: "https://router.huggingface.co/v1",

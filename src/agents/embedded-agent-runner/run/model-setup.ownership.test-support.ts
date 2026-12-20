@@ -1,11 +1,11 @@
 import { afterEach, vi } from "vitest";
 import { resolveSessionStorePathCore, type SessionEntry } from "../../../config/sessions.js";
 import { replaceSessionEntry } from "../../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../../admitted-run-context.js";
 import { registerAgentHarness } from "../../harness/registry.js";
 import type { AgentHarness } from "../../harness/types.js";
@@ -20,7 +20,7 @@ import type { RunEmbeddedAgentParams } from "./params.js";
 import { prepareEmbeddedRunRuntime } from "./runtime.js";
 import { assertAgentHarnessRunAdmission } from "./session-bootstrap.js";
 
-const states: OTestState[] = [];
+const states: AurotroneTestState[] = [];
 afterEach(async () => {
   resetModelGenerationFixtureState();
   for (const state of states.splice(0).toReversed()) {
@@ -29,11 +29,11 @@ afterEach(async () => {
 });
 
 export async function createModelOwnershipFixture(
-  config: OConfig = {},
+  config: AurotroneConfig = {},
   nativeOwner?: AgentHarness["resolveSessionRuntimeOwnership"],
   asyncNativeOwner?: AgentHarness["resolveSessionRuntimeOwnershipAsync"],
 ) {
-  const state = await createOTestState({ label: "model-ownership" });
+  const state = await createAurotroneTestState({ label: "model-ownership" });
   states.push(state);
   const generation = createModelGenerationFixture({
     label: "ownership",

@@ -16,7 +16,7 @@ export async function readSecretFileInWorker(
   const state = resolveGlobalSingleton<{
     pool?: WorkerTaskPool<SecretFileReadRequest, SecretFileReadReply>;
   }>(
-    Symbol.for("o.secretFileReads"),
+    Symbol.for("aurotrone.secretFileReads"),
     () => ({}),
     async (owned) => {
       await owned.pool?.close();

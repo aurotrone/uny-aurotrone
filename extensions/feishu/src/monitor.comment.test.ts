@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createNonExitingRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createNonExitingRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AurotroneConfig } from "../runtime-api.js";
 import type { FeishuDriveCommentReply as Reply } from "./comment-shared.js";

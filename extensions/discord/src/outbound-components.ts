@@ -1,6 +1,6 @@
-import type { ChannelOutboundAdapter } from "o/plugin-sdk/channel-send-result";
-import { createLazyRuntimeMethod, createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { resolveAskUserQuestionOptionIndices } from "o/plugin-sdk/reply-payload";
+import type { ChannelOutboundAdapter } from "aurotrone/plugin-sdk/channel-send-result";
+import { createLazyRuntimeMethod, createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { resolveAskUserQuestionOptionIndices } from "aurotrone/plugin-sdk/reply-payload";
 import { readDiscordComponentSpec, type DiscordComponentMessageSpec } from "./components.js";
 
 type OutboundPayload = Parameters<NonNullable<ChannelOutboundAdapter["sendPayload"]>>[0]["payload"];

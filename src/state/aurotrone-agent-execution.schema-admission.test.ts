@@ -6,28 +6,28 @@ import { readDatabasePathIdentitySync } from "../infra/sqlite-worker-identity.js
 import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe } from "../infra/sqlite-worker-owner-probe.test-support.js";
 import { AgentDatabaseSchemaAdmissionInvalidError } from "./agent-database-admission-error.js";
-import { invalidateOAgentDatabaseValidation } from "./o-agent-db-validation-cache.js";
+import { invalidateAurotroneAgentDatabaseValidation } from "./aurotrone-agent-db-validation-cache.js";
 import {
-  closeOAgentDatabaseByPath,
-  openOAgentDatabase,
-} from "./o-agent-db.js";
-import { AgentDatabaseExecutionLifetime } from "./o-agent-execution-authority.js";
-import type { AgentDatabaseExecutionFileIdentity } from "./o-agent-execution-contract.js";
-import { createAgentDatabaseNativeGeneration as createNative } from "./o-agent-execution-native.js";
+  closeAurotroneAgentDatabaseByPath,
+  openAurotroneAgentDatabase,
+} from "./aurotrone-agent-db.js";
+import { AgentDatabaseExecutionLifetime } from "./aurotrone-agent-execution-authority.js";
+import type { AgentDatabaseExecutionFileIdentity } from "./aurotrone-agent-execution-contract.js";
+import { createAgentDatabaseNativeGeneration as createNative } from "./aurotrone-agent-execution-native.js";
 import {
   createAgentCreationWitnessFixture,
   createAgentCreationWitnessSource as createSource,
-} from "./o-agent-execution.creation-fixture.test-support.js";
-import { captureOAgentDatabaseExecution } from "./o-agent-execution.js";
-import { openOStateDatabase } from "./o-state-db.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
+} from "./aurotrone-agent-execution.creation-fixture.test-support.js";
+import { captureAurotroneAgentDatabaseExecution } from "./aurotrone-agent-execution.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
 
 function fixture() {
   const options = createAgentCreationWitnessFixture();
   const { env } = options;
-  const { path } = openOAgentDatabase(options);
+  const { path } = openAurotroneAgentDatabase(options);
   const generation = (identity?: AgentDatabaseExecutionFileIdentity) => {
-    const context = captureOStateWorkerContext({ env });
+    const context = captureAurotroneStateWorkerContext({ env });
     const lifetime = new AgentDatabaseExecutionLifetime().state;
     const noop = () => {};
     const native = createNative(
@@ -51,7 +51,7 @@ it.each([false, true])(
   "leaves the closed database untouched on refused worker admission (prepared: %s)",
   async (prepared) => {
     const { env, path, generation: createGeneration } = fixture();
-    closeOAgentDatabaseByPath(path);
+    closeAurotroneAgentDatabaseByPath(path);
     const bytes = fs.readFileSync(path);
     const identity = readDatabasePathIdentitySync(path);
     await using generation = createGeneration(
@@ -83,7 +83,7 @@ it.each([false, true])(
     refusal.mockRestore();
     expect(refused).toBe(true);
     expect(operation).not.toHaveBeenCalled();
-    const state = openOStateDatabase({ env }).db;
+    const state = openAurotroneStateDatabase({ env }).db;
     expect(state.prepare("SELECT lease_id FROM agent_database_leases").all()).toEqual([]);
     expect(fs.readFileSync(path).equals(bytes)).toBe(true);
   },
@@ -91,8 +91,8 @@ it.each([false, true])(
 
 it("rejects malformed native schema receipts without replaying caller work", async () => {
   const { options, path } = fixture();
-  closeOAgentDatabaseByPath(path);
-  const execution = captureOAgentDatabaseExecution(options);
+  closeAurotroneAgentDatabaseByPath(path);
+  const execution = captureAurotroneAgentDatabaseExecution(options);
   let publications = 0;
   const malformed = sqliteWorkerOwnerProbe.admission(workerAdmission, (request, grant, admit) => {
     const facts = request.facts;
@@ -124,7 +124,7 @@ it("rejects malformed native schema receipts without replaying caller work", asy
 
 it("admits schema and integrity once, then warm turns request only their writes", async () => {
   const { path, generation: createGeneration } = fixture();
-  invalidateOAgentDatabaseValidation(path, "a maintenance write");
+  invalidateAurotroneAgentDatabaseValidation(path, "a maintenance write");
   await using generation = createGeneration();
   const requests: string[] = [];
   const source = createSource((request) => {

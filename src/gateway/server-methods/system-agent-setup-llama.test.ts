@@ -38,7 +38,7 @@ async function runLlamaPrepare(scenario: "download" | "network" | "denied") {
         ? Response.json({ status: "ok" })
         : Response.json({ object: "list", data }),
     }));
-    await invoke("o.setup.prepare.start", context, { sessionId, authChoice: "llama-app" });
+    await invoke("aurotrone.setup.prepare.start", context, { sessionId, authChoice: "llama-app" });
     let frame = await callWizardNext(context, { sessionId });
     expect(frame).toMatchObject({ step: { type: "note", title: "Connect Llama" } });
     frame = await answerWizard(context, sessionId, frame);

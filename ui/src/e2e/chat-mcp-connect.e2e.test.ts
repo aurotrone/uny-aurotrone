@@ -21,7 +21,7 @@ suite.define(() => {
       historyMessages: [
         chatMessage("user", "Check the launch checklist.", {
           timestamp,
-          __o: { id: "prompt", seq: 1, idempotencyKey: `${runId}:user` },
+          __aurotrone: { id: "prompt", seq: 1, idempotencyKey: `${runId}:user` },
         }),
         chatMessage("toolResult", "Sign-in required.", {
           timestamp: timestamp + 1_000,
@@ -29,12 +29,12 @@ suite.define(() => {
           toolCallId: "checklist",
           isError: true,
           details: { mcpConnect: { serverName: "Fieldnotes", authorizationUrl: destination } },
-          __o: { id: "tool", seq: 2, runId },
+          __aurotrone: { id: "tool", seq: 2, runId },
         }),
         chatMessage("assistant", answer, {
           timestamp: timestamp + 2_000,
           stopReason: "stop",
-          __o: { id: "answer", seq: 3, runId },
+          __aurotrone: { id: "answer", seq: 3, runId },
         }),
       ],
       methodResponses: {

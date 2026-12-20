@@ -358,7 +358,7 @@ try {
   }
   await census("after-work");
   const pressureAt = performance.now();
-  channel("o.memory.critical").publish({});
+  channel("aurotrone.memory.critical").publish({});
   await waitForNoWorkers();
   report.events.push({
     label: "pressure-eviction",

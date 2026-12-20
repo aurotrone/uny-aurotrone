@@ -1,5 +1,5 @@
 import { InputFile } from "grammy";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createTelegramBot } from "./bot.js";
 import { recordTelegramUploadBytes } from "./request-timeouts.js";
@@ -11,8 +11,8 @@ const { loadWebMedia, resolveTelegramTransport } = vi.hoisted(() => ({
   resolveTelegramTransport: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/web-media", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/web-media")>()),
+vi.mock("aurotrone/plugin-sdk/web-media", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/web-media")>()),
   loadWebMedia,
 }));
 

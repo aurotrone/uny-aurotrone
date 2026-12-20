@@ -31,14 +31,14 @@ async function waitFor<T>(
   throw new Error(`timed out waiting for QA runtime evidence: ${JSON.stringify(timeoutContext())}`);
 }
 
-const levels = ["o.harness.run", "o.run", "o.model.call"];
+const levels = ["aurotrone.harness.run", "aurotrone.run", "aurotrone.model.call"];
 const failedReadSpanCounts = [1, 1, 2];
 function traceLayers(spans: CapturedSpan[]) {
   const terminal = spans.find(
     (span) =>
-      span.name === "o.message.processed" &&
-      span.attributes["o.channel"] === "qa-channel" &&
-      span.attributes["o.outcome"] === "completed",
+      span.name === "aurotrone.message.processed" &&
+      span.attributes["aurotrone.channel"] === "qa-channel" &&
+      span.attributes["aurotrone.outcome"] === "completed",
   );
   return { terminal, layers: levels.map((name) => spans.filter((span) => span.name === name)) };
 }
@@ -71,7 +71,7 @@ function expectTraceParents(spans: CapturedSpan[], tool: CapturedSpan, counts?: 
       }
     }
   }
-  expect(parentOf(tool).name).toBe("o.run");
+  expect(parentOf(tool).name).toBe("aurotrone.run");
 }
 
 test("exports linked success and failed-read recovery spans from a real qa-channel run", async () => {
@@ -137,10 +137,10 @@ test("exports linked success and failed-read recovery spans from a real qa-chann
         () => {
           const tool = activeReceiver.capturedSpans.find(
             (span) =>
-              span.name === "o.tool.execution" &&
-              span.attributes["o.toolName"] === "read" &&
+              span.name === "aurotrone.tool.execution" &&
+              span.attributes["aurotrone.toolName"] === "read" &&
               (failed
-                ? span.statusCode === 2 && Boolean(span.attributes["o.errorCategory"])
+                ? span.statusCode === 2 && Boolean(span.attributes["aurotrone.errorCategory"])
                 : span.statusCode !== 2),
           );
           if (!tool?.traceId) {
@@ -182,8 +182,8 @@ test("exports linked success and failed-read recovery spans from a real qa-chann
     expect(
       failure.spans.filter(
         (span) =>
-          span.name === "o.tool.execution" &&
-          span.attributes["o.toolName"] === "read",
+          span.name === "aurotrone.tool.execution" &&
+          span.attributes["aurotrone.toolName"] === "read",
       ),
     ).toHaveLength(1);
 
@@ -240,35 +240,35 @@ test("exports linked success and failed-read recovery spans from a real qa-chann
       () =>
         activeReceiver.capturedSpans.find(
           (span) =>
-            span.name === "o.model.usage" &&
-            span.attributes["o.plugin"] === "llm-task",
+            span.name === "aurotrone.model.usage" &&
+            span.attributes["aurotrone.plugin"] === "llm-task",
         ),
       45_000,
       () => activeReceiver.capturedSpans,
     );
     expect(llmTaskUsage.attributes).toMatchObject({
-      "o.tokens.input": 64,
-      "o.tokens.output": 24,
-      "o.tokens.total": 88,
+      "aurotrone.tokens.input": 64,
+      "aurotrone.tokens.output": 24,
+      "aurotrone.tokens.total": 88,
     });
     expect(
       activeReceiver.capturedSpans
         .slice(llmTaskSpanCursor)
         .filter(
           (span) =>
-            span.name === "o.model.usage" &&
-            span.attributes["o.channel"] === "unknown" &&
-            span.attributes["o.tokens.input"] === 64 &&
-            span.attributes["o.tokens.output"] === 24 &&
-            span.attributes["o.tokens.total"] === 88,
+            span.name === "aurotrone.model.usage" &&
+            span.attributes["aurotrone.channel"] === "unknown" &&
+            span.attributes["aurotrone.tokens.input"] === 64 &&
+            span.attributes["aurotrone.tokens.output"] === 24 &&
+            span.attributes["aurotrone.tokens.total"] === 88,
         )
-        .map((span) => span.attributes["o.plugin"]),
+        .map((span) => span.attributes["aurotrone.plugin"]),
     ).toEqual(["llm-task"]);
     const attributedUsageSpans = activeReceiver.capturedSpans.filter(
-      (span) => span.attributes["o.plugin"] !== undefined,
+      (span) => span.attributes["aurotrone.plugin"] !== undefined,
     );
     expect(attributedUsageSpans).toMatchObject([
-      { name: "o.model.usage", attributes: { "o.plugin": "llm-task" } },
+      { name: "aurotrone.model.usage", attributes: { "aurotrone.plugin": "llm-task" } },
     ]);
 
     const exportedBodies = Object.values(activeReceiver.capturedBodyText).flat().join("\n");

@@ -5,7 +5,7 @@ type BashProcessRegistryTestApi = {
 };
 
 const testApi = (globalThis as Record<PropertyKey, unknown>)[
-  Symbol.for("o.bashProcessRegistryTestApi")
+  Symbol.for("aurotrone.bashProcessRegistryTestApi")
 ] as BashProcessRegistryTestApi;
 
 export function resetProcessRegistryForTests(): void {

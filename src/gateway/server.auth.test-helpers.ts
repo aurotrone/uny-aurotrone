@@ -257,7 +257,7 @@ export async function startRateLimitedTokenServerWithPairedDeviceToken() {
   const { server, ws, port, prevToken } = await startServerWithClient(undefined, {
     controlUiEnabled: true,
   });
-  const deviceIdentityPath = nextAuthIdentityPath("o-auth-rate-limit");
+  const deviceIdentityPath = nextAuthIdentityPath("aurotrone-auth-rate-limit");
   try {
     const { deviceToken } = await ensurePairedDeviceTokenForCurrentIdentity(ws, deviceIdentityPath);
 
@@ -273,7 +273,7 @@ export async function startRateLimitedTokenServerWithPairedDeviceToken() {
 
 export async function ensurePairedDeviceTokenForCurrentIdentity(
   ws: WebSocket,
-  deviceIdentityPath = nextAuthIdentityPath("o-auth-device"),
+  deviceIdentityPath = nextAuthIdentityPath("aurotrone-auth-device"),
 ) {
   if (!(await connectReq(ws, { token: "secret", deviceIdentityPath })).ok) {
     await approvePendingPairingIfNeeded();

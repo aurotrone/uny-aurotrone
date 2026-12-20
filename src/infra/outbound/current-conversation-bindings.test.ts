@@ -1,13 +1,13 @@
 import { aroundEach, assert, expect, it, vi } from "vitest";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
-import type { DB as OStateKyselyDatabase } from "../../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../kysely-sync.js";
 import * as admission from "../sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../sqlite-worker-owner-probe.test-support.js";
@@ -25,7 +25,7 @@ import { inspectSessionBindingByConversation } from "./session-binding-service.j
 import type { SessionBindingRecord } from "./session-binding.types.js";
 
 type CurrentConversationBindingDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "current_conversation_bindings"
 >;
 
@@ -56,7 +56,7 @@ function buildConversationKey(ref: SessionBindingRecord["conversation"]): string
 }
 
 function seedPersisted(record: SessionBindingRecord): void {
-  runOStateWriteTransaction(({ db }) => {
+  runAurotroneStateWriteTransaction(({ db }) => {
     const bindingDb = getNodeSqliteKysely<CurrentConversationBindingDatabase>(db);
     executeSqliteQuerySync(
       db,
@@ -75,7 +75,7 @@ function seedPersisted(record: SessionBindingRecord): void {
 }
 
 function replacePersisted(record: SessionBindingRecord): void {
-  runOStateWriteTransaction(({ db }) => {
+  runAurotroneStateWriteTransaction(({ db }) => {
     const bindingDb = getNodeSqliteKysely<CurrentConversationBindingDatabase>(db);
     executeSqliteQuerySync(
       db,
@@ -91,7 +91,7 @@ function replacePersisted(record: SessionBindingRecord): void {
 }
 
 function readPersisted(conversationId: string): SessionBindingRecord | null {
-  const json = openOStateDatabase()
+  const json = openAurotroneStateDatabase()
     .db.prepare("SELECT record_json FROM current_conversation_bindings WHERE binding_key = ?")
     .get(buildConversationKey(workspaceConversation(conversationId)))?.record_json;
   return typeof json === "string" ? (JSON.parse(json) as SessionBindingRecord) : null;
@@ -117,7 +117,7 @@ function setBindingRegistry(ids = ["workspace", "forum"], policy?: () => boolean
 }
 
 async function withReadOnlyStateDatabase<T>(run: () => T | Promise<T>): Promise<T> {
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   db.exec("PRAGMA query_only = ON");
   try {
     return await run();
@@ -187,7 +187,7 @@ async function bindWorkspace(
 const resolveWorkspace = (id: string) => resolveGeneric(workspaceConversation(id));
 
 aroundEach(async (runTest) => {
-  await withOTestState({ label: "current-bindings", layout: "state-only" }, async () => {
+  await withAurotroneTestState({ label: "current-bindings", layout: "state-only" }, async () => {
     setBindingRegistry();
     testing.clearPersistedCurrentConversationBindingsForTests();
     try {
@@ -323,7 +323,7 @@ it("touches the latest committed target and complete opaque metadata", async () 
 it("does not persist or publish a rejected synchronous generic touch", async () => {
   const conversation = workspaceConversation("user:held");
   seedPersisted(persistedRecord(conversation, { bindingId: "default:user:held" }));
-  const rows = openOStateDatabase().db.prepare(
+  const rows = openAurotroneStateDatabase().db.prepare(
     "SELECT * FROM current_conversation_bindings ORDER BY binding_key",
   );
   const before = rows.all();
@@ -374,7 +374,7 @@ it.each(["rebind", "delete"] as const)(
         if (mutation === "rebind") {
           replacePersisted(latest);
         } else {
-          runOStateWriteTransaction(({ db }) => {
+          runAurotroneStateWriteTransaction(({ db }) => {
             const bindingDb = getNodeSqliteKysely<CurrentConversationBindingDatabase>(db);
             executeSqliteQuerySync(
               db,
@@ -471,7 +471,7 @@ it("unbinds durable generic rows without invoking reentrant plugin policy in a w
   const targetSessionKey = "agent:main:bound";
   const bound = await bindWorkspace("user:policy-owner");
   const policy = vi.fn(() => {
-    runOStateWriteTransaction(() => undefined);
+    runAurotroneStateWriteTransaction(() => undefined);
     return true;
   });
   setBindingRegistry(["workspace"], policy);

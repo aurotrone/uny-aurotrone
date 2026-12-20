@@ -1,8 +1,8 @@
-import { sanitizeForPlainText } from "o/plugin-sdk/channel-outbound";
+import { sanitizeForPlainText } from "aurotrone/plugin-sdk/channel-outbound";
 import {
   chunkTextForOutbound,
   sanitizeAssistantVisibleText,
-} from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/text-chunking";
 
 export function sanitizeIrcAssistantText(text: string): string {
   return sanitizeForPlainText(sanitizeAssistantVisibleText(text));

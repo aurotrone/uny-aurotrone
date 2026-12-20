@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import * as packageRoot from "../../infra/o-root.js";
+import * as packageRoot from "../../infra/aurotrone-root.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { triageGatewayStartupFailure } from "./startup-triage.js";
 
@@ -63,7 +63,7 @@ it("saves startup diagnostics and an opt-in command without admitting a repair a
     fs.writeFileSync(${JSON.stringify(path.join(root, "receipt.json"))}, JSON.stringify({ args, failure: JSON.parse(fs.readFileSync(input, "utf8")) }));
   `,
   );
-  vi.spyOn(packageRoot, "resolveOPackageRoot").mockResolvedValue(root);
+  vi.spyOn(packageRoot, "resolveAurotronePackageRoot").mockResolvedValue(root);
   const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
   await withEnvAsync(
     {

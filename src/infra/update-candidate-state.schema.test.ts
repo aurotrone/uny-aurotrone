@@ -30,7 +30,7 @@ function createDatabase(file: string, sql: string, registered?: string) {
 }
 
 function agentFile(stateDir: string, agent = "main") {
-  return path.join(stateDir, "agents", agent, "agent", "o-agent.sqlite");
+  return path.join(stateDir, "agents", agent, "agent", "aurotrone-agent.sqlite");
 }
 
 it.each(["inspection", "snapshot"] as const)(
@@ -38,8 +38,8 @@ it.each(["inspection", "snapshot"] as const)(
   async (mode) => {
     const home = fs.realpathSync(dirs.make("update-schema-profile-"));
     const stateDir = path.join(home, "selected");
-    const shared = path.join(stateDir, "state", "o.sqlite");
-    const unrelated = path.join(home, ".aurotrone", "state", "o.sqlite");
+    const shared = path.join(stateDir, "state", "aurotrone.sqlite");
+    const unrelated = path.join(home, ".aurotrone", "state", "aurotrone.sqlite");
     createDatabase(shared, "PRAGMA user_version=7;");
     createDatabase(unrelated, "PRAGMA user_version=999;");
     const before = fs.readFileSync(unrelated);
@@ -100,7 +100,7 @@ it.each(["malformed", "nonregular-wal", "empty-worker"])(
     expect(message).toContain("State schema inspection failed");
     expect
       .soft(message)
-      .toContain(kind === "empty-worker" ? path.join(stateDir, "state", "o.sqlite") : file);
+      .toContain(kind === "empty-worker" ? path.join(stateDir, "state", "aurotrone.sqlite") : file);
     expect
       .soft(message)
       .toContain(kind === "empty-worker" ? "shared database discovery" : "agent schema inspection");
@@ -203,7 +203,7 @@ it.skipIf(process.platform === "win32")(
 
 it("discovers an agent registered after directory enumeration in the shared snapshot", async () => {
   const stateDir = fs.realpathSync(dirs.make("update-schema-new-agent-"));
-  const sharedPath = path.join(stateDir, "state", "o.sqlite");
+  const sharedPath = path.join(stateDir, "state", "aurotrone.sqlite");
   const agentPath = agentFile(stateDir, "late");
   createDatabase(sharedPath, "PRAGMA user_version=7; CREATE TABLE agent_databases(path TEXT);");
   fs.mkdirSync(path.join(stateDir, "agents"));
@@ -245,7 +245,7 @@ it("discovers an agent registered after directory enumeration in the shared snap
 it("fences WAL schema migration without copying a large registered agent payload", async () => {
   const root = fs.realpathSync(dirs.make("update-schema-payload-"));
   const stateDir = path.join(root, "state-owner");
-  const sharedPath = path.join(stateDir, "state", "o.sqlite");
+  const sharedPath = path.join(stateDir, "state", "aurotrone.sqlite");
   const agentPath = path.join(root, "external-agent.sqlite");
   const preload = path.join(root, "bounded-source-reads.cjs");
   const copiedShared = path.join(root, "shared-copied");
@@ -321,7 +321,7 @@ async function writeInstalledCandidateWorkers(packageRoot: string, legacy: boole
   const stagingProbe = `
     const staging = process.env.XDG_CACHE_HOME;
     const marker = process.env.CANDIDATE_EXPECT_LEGACY_STAGING === "1"
-      ? /^o-sqlite-readonly-[1-9][0-9]*-/ : /^o-sqlite-readonly-v2-/;
+      ? /^aurotrone-sqlite-readonly-[1-9][0-9]*-/ : /^aurotrone-sqlite-readonly-v2-/;
     if (!marker.test(path.basename(staging)) || !fs.existsSync(path.join(staging, "owner.sqlite"))) {
       throw new Error("Candidate staging lifetime is unprotected before worker entry");
     }
@@ -345,7 +345,7 @@ async function writeInstalledCandidateWorkers(packageRoot: string, legacy: boole
         throw new Error("Discovery snapshot overlaps legacy versions inspection");
       }
     }
-    const file = path.join(parsed.stateDir, "state", "o.sqlite");
+    const file = path.join(parsed.stateDir, "state", "aurotrone.sqlite");
     const db = new DatabaseSync(file, { readOnly: true });
     let files;
     let sharedVersion;
@@ -369,7 +369,7 @@ async function writeInstalledCandidateWorkers(packageRoot: string, legacy: boole
     import fs from "node:fs";
     import path from "node:path";
     ${stagingProbe}
-    if (process.argv[2] !== "--o-sqlite-readonly-child" || process.argv[3] !== "sync") {
+    if (process.argv[2] !== "--aurotrone-sqlite-readonly-child" || process.argv[3] !== "sync") {
       throw new Error("Unexpected SQLite snapshot worker protocol");
     }
     const directory = fs.mkdtempSync(path.join(process.argv[5], "legacy-copy-"));
@@ -389,7 +389,7 @@ it.each([
   async ({ protocol, activation }) => {
     const root = fs.realpathSync(dirs.make("candidate-installed-"));
     const stateDir = path.join(root, "state-owner");
-    const shared = path.join(stateDir, "state", "o.sqlite");
+    const shared = path.join(stateDir, "state", "aurotrone.sqlite");
     const external = path.join(root, "registered.sqlite");
     createDatabase(external, "PRAGMA user_version = 7;");
     createDatabase(

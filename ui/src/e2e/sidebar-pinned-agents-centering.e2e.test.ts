@@ -48,7 +48,7 @@ suite.define(() => {
             await navigationDrawerToggle(page).click();
             await waitForMobileSidebarDrawerOpen(page);
           }
-          const sidebar = page.locator("o-app-sidebar:visible");
+          const sidebar = page.locator("aurotrone-app-sidebar:visible");
           const pins = sidebar.locator(".sidebar-pinned-agents");
           const cards = pins.locator("[data-pinned-agent]");
           await expect.poll(() => cards.count()).toBe(count);

@@ -1,5 +1,5 @@
 {
-  "source": "packages/o-id-protocol (aurotrone main at 2c8ffdcfd7af): invites.ts buildInviteLink, parseInviteFragment, deriveInviteProofKey, computeRedemptionProof; envelope.ts signStatement; verified with verifyInviteRedemption",
+  "source": "packages/aurotrone-id-protocol (aurotrone main at 2c8ffdcfd7af): invites.ts buildInviteLink, parseInviteFragment, deriveInviteProofKey, computeRedemptionProof; envelope.ts signStatement; verified with verifyInviteRedemption",
   "now": 1793318400,
   "auro_id": "0123456789abcdef0123456789abcdef",
   "hostname": "team-k7x2q.crabd.me",

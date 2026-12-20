@@ -2,11 +2,11 @@ import { randomBytes } from "node:crypto";
 import { mkdtempSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { ContainerConfig } from "@microsoft/mxc-sdk";
-import { isPathInside, resolvePathPrefixSync } from "o/plugin-sdk/file-access-runtime";
-import { isNotFoundPathError as isMissingPathError } from "o/plugin-sdk/path-existence-runtime";
-import { runCommandBuffered } from "o/plugin-sdk/process-runtime";
+import { isPathInside, resolvePathPrefixSync } from "aurotrone/plugin-sdk/file-access-runtime";
+import { isNotFoundPathError as isMissingPathError } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { runCommandBuffered } from "aurotrone/plugin-sdk/process-runtime";
 import {
-  resolvePreferredOTmpDir,
+  resolvePreferredAurotroneTmpDir,
   type SandboxBackendHandle,
   type SandboxBackendExecSpec,
   type SandboxBackendCommandParams,
@@ -14,7 +14,7 @@ import {
   type SandboxBackendManager,
   type SandboxContext,
   resolveReadOnlyWorkspaceSkillMounts,
-} from "o/plugin-sdk/sandbox";
+} from "aurotrone/plugin-sdk/sandbox";
 import { resolveMxcBinaryPath } from "./binary-resolver.js";
 import type { MxcConfig } from "./config.js";
 import { MxcFsBridge } from "./fs-bridge.js";
@@ -358,7 +358,7 @@ function cleanupLauncherPayloadFile(token: unknown): void {
 }
 
 function createSandboxTempDir(hostEnv: BaselineHostEnv): string {
-  return mkdtempSync(path.join(resolveSandboxTempDir(hostEnv), "o-mxc-sandbox-"));
+  return mkdtempSync(path.join(resolveSandboxTempDir(hostEnv), "aurotrone-mxc-sandbox-"));
 }
 
 function resolveWorkdirInsideWorkspace(workspaceDir: string, workdir: string): string {
@@ -410,7 +410,7 @@ function createMxcLauncherPayload(
     },
   });
   const payloadDir = mkdtempSync(
-    path.join(resolvePreferredOTmpDir(), "o-mxc-payload-"),
+    path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-mxc-payload-"),
   );
   const payloadFile = path.join(payloadDir, "payload.json");
   try {

@@ -29,7 +29,7 @@ import { renderUpdateRunNotice } from "../infra/update-run-conversation-notice.j
 import { recordUpdateRunVerificationAsync as recordUpdateRunVerification } from "../infra/update-run-write.async.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { runWithGatewayIndependentRootWorkAdmission } from "../process/gateway-work-admission.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { deliverQueuedGeneratedMediaCompletion } from "./server-restart-sentinel-agent-delivery.js";
 import {
   deliverRestartSentinelNotice,
@@ -71,7 +71,7 @@ export const settleQueuedSessionDelivery: SettleSessionDeliveryFn = async (
 export async function deliverQueuedSessionDelivery(params: {
   deps: CliDeps;
   entry: QueuedSessionDelivery;
-  queueContext: OStateWorkerContext;
+  queueContext: AurotroneStateWorkerContext;
   resolveGatewayContext?: import("./server-methods/types.js").GatewayContextResolver;
 }) {
   params.queueContext.admission.assertCurrent();
@@ -112,7 +112,7 @@ export async function deliverQueuedSessionDelivery(params: {
 
 export async function recoverPendingProducedSessionDeliveries(params: {
   deps: CliDeps;
-  queueContext: OStateWorkerContext;
+  queueContext: AurotroneStateWorkerContext;
   log?: SessionDeliveryRecoveryLogger;
   maxEnqueuedAt?: number;
   resolveGatewayContext?: import("./server-methods/types.js").GatewayContextResolver;

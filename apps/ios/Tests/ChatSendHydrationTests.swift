@@ -2,8 +2,8 @@ import Foundation
 import Observation
 import XCTest
 @testable import Aurotrone
-@testable import OChatUI
-@testable import OKit
+@testable import AurotroneChatUI
+@testable import AurotroneKit
 
 private actor ChatSendHydrationGateway {
     private struct SentMessage {
@@ -311,7 +311,7 @@ private actor ChatSendHydrationGateway {
         if self.reportsHistoryIdentity {
             payload["sessionInfo"] = [
                 "key": Self.sessionKey(params),
-                "agentId": OChatSessionKey.agentID(from: Self.sessionKey(params)) ?? "main",
+                "agentId": AurotroneChatSessionKey.agentID(from: Self.sessionKey(params)) ?? "main",
             ]
         }
         if self.openingHistory == .active {
@@ -348,7 +348,7 @@ private actor ChatSendHydrationGateway {
         var message: [String: Any] = [
             "role": "assistant", "content": [["type": "text", "text": "Recent reply"]],
         ]
-        if oversized { message["__o"] = ["truncated": true, "reason": "oversized"] }
+        if oversized { message["__aurotrone"] = ["truncated": true, "reason": "oversized"] }
         var payload: [String: Any] = ["sessionKey": sessionKey, "hasMore": !oversized, "messages": [message]]
         if !oversized { payload["nextOffset"] = 32 }
         return payload
@@ -417,7 +417,7 @@ final class ChatSendHydrationTests: XCTestCase {
         try await transport.setActiveSessionKey("agent:main:previous")
         let release = expectation(description: "Previous chat is being released")
         await fixture.holdNextRelease(release)
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         model.load()
         let opened = expectation(description: "New chat uses the supplied history while release is pending")
         let observer = Task {
@@ -439,11 +439,11 @@ final class ChatSendHydrationTests: XCTestCase {
         let gatewayID = "chat-receipt-\(UUID().uuidString)"
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(gatewayID, isDirectory: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? databases.close() }
         let store = databases.store(gatewayID: gatewayID)
         let gateway = try await self.connectOpeningChat(fixture, approvals: false, outboxID: gatewayID)
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "main",
             transport: IOSGatewayChatTransport(gateway: gateway, globalAgentId: "main", outboxGatewayID: gatewayID),
             activeAgentId: "main",
@@ -525,7 +525,7 @@ final class ChatSendHydrationTests: XCTestCase {
             }
         }
         defer { observer.cancel() }
-        let model = OChatViewModel(sessionKey: "main", transport: IOSGatewayChatTransport(gateway: gateway))
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: IOSGatewayChatTransport(gateway: gateway))
         if outcome == .active { model.pendingRunRefreshDelaysMs = [60000] }
         model.load()
         await model.bootstrapTask?.value
@@ -583,7 +583,7 @@ final class ChatSendHydrationTests: XCTestCase {
         app.talkMode.updateGatewayConnected(true)
         let route = await gateway.currentRoute()
         XCTAssertNotNil(route)
-        let model = OChatViewModel(sessionKey: "main", transport: IOSGatewayChatTransport(gateway: gateway))
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: IOSGatewayChatTransport(gateway: gateway))
         defer {
             model.detachTransport()
             app.suspendGatewayForTargetReview()
@@ -619,7 +619,7 @@ final class ChatSendHydrationTests: XCTestCase {
             onConnected: {},
             onDisconnected: { _ in },
             onInvoke: { BridgeInvokeResponse(id: $0.id, ok: true) })
-        let model = OChatViewModel(sessionKey: "main", transport: IOSGatewayChatTransport(gateway: gateway))
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: IOSGatewayChatTransport(gateway: gateway))
         await fixture.refuseHistoryReads(1)
         model.load()
         await model.bootstrapTask?.value
@@ -695,7 +695,7 @@ final class ChatSendHydrationTests: XCTestCase {
                 }
             }
             await original.bootstrapTask?.value
-            let store = try XCTUnwrap(original.transcriptCache as? OChatSQLiteTranscriptCache)
+            let store = try XCTUnwrap(original.transcriptCache as? AurotroneChatSQLiteTranscriptCache)
             let cached = await store.loadTranscript(sessionKey: "main")
             XCTAssertTrue(cached.isEmpty)
             XCTAssertEqual(original.messages.flatMap { $0.content.compactMap(\.text) }, ["Previously accepted answer"])

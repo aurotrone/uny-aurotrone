@@ -3,7 +3,7 @@ import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import type { PluginServiceSchedulerV1 } from "./service-scheduler.types.js";
 
 const current = resolveGlobalSingleton(
-  Symbol.for("o.pluginServiceSchedulerBinding"),
+  Symbol.for("aurotrone.pluginServiceSchedulerBinding"),
   () => new AsyncLocalStorage<(() => PluginServiceSchedulerV1) | undefined>(),
 );
 

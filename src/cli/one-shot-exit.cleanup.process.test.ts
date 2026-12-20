@@ -23,7 +23,7 @@ it("retires a real retained SQLite snapshot before a one-shot command exits", as
   const fixture = createFixtureLifetime();
   onTestFinished(() => fixture.cleanup());
   await fixture.run(async () => {
-    const directory = fixture.createTempDir("o-cli-snapshot-exit-");
+    const directory = fixture.createTempDir("aurotrone-cli-snapshot-exit-");
     const databasePath = path.join(directory, "source.sqlite");
     const source = new DatabaseSync(databasePath);
     source.exec("CREATE TABLE observations(value INTEGER); INSERT INTO observations VALUES (42)");
@@ -90,7 +90,7 @@ it.concurrent.for([
     const fixture = createFixtureLifetime();
     onTestFinished(() => fixture.cleanup());
     await fixture.run(async () => {
-      const directory = fixture.createTempDir("o-cli-cleanup-exit-");
+      const directory = fixture.createTempDir("aurotrone-cli-cleanup-exit-");
       const databasePath = path.join(directory, "observations.sqlite");
       const exitPath = path.join(directory, "exit.json");
       const script = `

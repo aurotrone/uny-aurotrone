@@ -7,7 +7,7 @@ import { isOfficialExternalPluginCatalogFeed } from "./official-external-plugin-
 import type { OfficialExternalPluginCatalogFeedSigningKey } from "./official-external-plugin-catalog.types.js";
 
 const OFFICIAL_EXTERNAL_PLUGIN_CATALOG_FEED_PAYLOAD_TYPE =
-  "o.official-external-plugin-catalog-feed.v1";
+  "aurotrone.official-external-plugin-catalog-feed.v1";
 const OFFICIAL_EXTERNAL_PLUGIN_CATALOG_MAX_SIGNATURES = 16;
 
 type OfficialExternalPluginCatalogEnvelopeSignature = {

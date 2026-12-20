@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as bundledHealthChecks from "../flows/bundled-health-checks.js";
 import { CORE_HEALTH_CHECKS } from "../flows/doctor-core-checks.js";
 import { clearHealthChecksForTest, registerHealthCheck } from "../flows/health-check-registry.js";
@@ -14,8 +14,8 @@ import { resolveExistingSqliteFileUri } from "../infra/node-sqlite.js";
 import * as snapshotSource from "../infra/sqlite-snapshot-source.js";
 import { clearLoadInstalledPluginIndexInstallRecordsCache } from "../plugins/installed-plugin-index-record-cache.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { captureEnv } from "../test-utils/env.js";
 import type { DoctorLintCliOptions } from "./doctor-lint-options.js";
 import { runDoctorLintCli } from "./doctor-lint.js";
@@ -94,12 +94,12 @@ const MEMORY_CHECK_ID = "memory-core/managed-local-embedding-setup";
 const semanticConfig = {
   gateway: { mode: "local" },
   memory: { search: { provider: "local", fallback: "none" } },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let stdout: MockInstance<typeof process.stdout.write>;
 const outputText = () => stdout.mock.calls.map(([line]) => String(line)).join("");
 const outputReport = () => JSON.parse(String(stdout.mock.calls.at(-1)?.[0]));
-const mockConfig = (config: OConfig = {}) =>
+const mockConfig = (config: AurotroneConfig = {}) =>
   mocks.readConfigFileSnapshot.mockResolvedValue(createTestConfigSnapshot(config));
 
 async function expectFailedCheck(
@@ -124,8 +124,8 @@ const originalEnv = captureEnv([
   "AUROTRONE_UPDATE_POST_CORE_CONVERGENCE",
 ]);
 
-async function seedSemanticState(config: OConfig, sourceConfig = config) {
-  const rootDir = tempDirs.make("o-doctor-lint-");
+async function seedSemanticState(config: AurotroneConfig, sourceConfig = config) {
+  const rootDir = tempDirs.make("aurotrone-doctor-lint-");
   const stateDir = path.join(rootDir, "operator-state");
   const configPath = path.join(stateDir, "aurotrone.json");
   fs.mkdirSync(stateDir, { recursive: true });
@@ -137,8 +137,8 @@ async function seedSemanticState(config: OConfig, sourceConfig = config) {
     AUROTRONE_STATE_DIR: stateDir,
   };
   await seedInstalledPluginIndex({}, { config, env, stateDir, workspaceDir: rootDir });
-  const databasePath = resolveOStateSqlitePath(env);
-  await closeOStateDatabaseByPathAsync(databasePath);
+  const databasePath = resolveAurotroneStateSqlitePath(env);
+  await closeAurotroneStateDatabaseByPathAsync(databasePath);
   createDoctorLintSemanticIndex(stateDir);
   Object.assign(process.env, {
     HOME: stateDir,
@@ -451,7 +451,7 @@ describe("runDoctorLintCli", () => {
       const config = {
         ...semanticConfig,
         agents: { defaults: { model: { primary: "openai/gpt-5.5" } } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const sourceConfig = { ...config, legacyPluginState: { directory: "retained-input" } };
       const { env, databasePath, configPath } = await seedSemanticState(config, sourceConfig);
       await recordDeferredPluginMigrations({
@@ -466,7 +466,7 @@ describe("runDoctorLintCli", () => {
           },
         ],
       });
-      await closeOStateDatabaseByPathAsync(databasePath);
+      await closeAurotroneStateDatabaseByPathAsync(databasePath);
       clearLoadInstalledPluginIndexInstallRecordsCache();
       const before = snapshotDoctorLintSqliteFamily(databasePath);
       const fork = vi.spyOn(snapshotSource, "forkSqlitePrivateSnapshot");

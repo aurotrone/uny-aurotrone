@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { bundledDistPluginFile } from "o/plugin-sdk/test-fixtures";
+import { bundledDistPluginFile } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { stageBundledPluginRuntime } from "../../scripts/stage-bundled-plugin-runtime.mts";
 import { withMockedWindowsPlatform, withRestoredMocks } from "../test-utils/vitest-spies.js";
-import { discoverOPlugins } from "./discovery.js";
+import { discoverAurotronePlugins } from "./discovery.js";
 import { loadPluginManifestRegistryCore } from "./manifest-registry.js";
 import { cleanupTrackedTempDirs, makeTrackedTempDir } from "./test-helpers/fs-fixtures.js";
 
@@ -38,7 +38,7 @@ afterEach(() => {
 
 describe("stageBundledPluginRuntime", () => {
   it("stages bundled dist plugins as runtime wrappers without linking plugin node_modules", async () => {
-    const repoRoot = makeRepoRoot("o-stage-bundled-runtime-");
+    const repoRoot = makeRepoRoot("aurotrone-stage-bundled-runtime-");
     const distPluginDir = path.join(repoRoot, "dist/extensions/diffs");
     setupRepoFiles(repoRoot, {
       "dist/plugin-sdk/core.js": "export const sdk = true;\n",
@@ -59,7 +59,7 @@ describe("stageBundledPluginRuntime", () => {
     expect(runtimeModule.default).toBe(canonicalModule.default);
     expect(fs.existsSync(path.join(runtimePluginDir, "node_modules"))).toBe(false);
     expect(fs.existsSync(path.join(distPluginDir, "node_modules"))).toBe(true);
-    const aliasRoot = path.join(repoRoot, "dist/extensions/node_modules/o");
+    const aliasRoot = path.join(repoRoot, "dist/extensions/node_modules/aurotrone");
     const packageText = fs.readFileSync(path.join(aliasRoot, "package.json"), "utf8");
     expect(fs.lstatSync(path.join(aliasRoot, "plugin-sdk")).isSymbolicLink()).toBe(false);
     expect(JSON.parse(packageText).exports).toMatchObject({
@@ -79,7 +79,7 @@ describe("stageBundledPluginRuntime", () => {
   });
 
   it("stages only public plugin-sdk package exports for bundled runtime aliases", () => {
-    const repoRoot = makeRepoRoot("o-stage-bundled-runtime-sdk-public-");
+    const repoRoot = makeRepoRoot("aurotrone-stage-bundled-runtime-sdk-public-");
     setupRepoFiles(repoRoot, {
       "package.json": JSON.stringify({
         name: "aurotrone",
@@ -117,7 +117,7 @@ describe("stageBundledPluginRuntime", () => {
   });
 
   it("writes wrappers that forward plugin entry imports into canonical dist files", async () => {
-    const repoRoot = makeRepoRoot("o-stage-bundled-runtime-chunks-");
+    const repoRoot = makeRepoRoot("aurotrone-stage-bundled-runtime-chunks-");
     setupRepoFiles(repoRoot, {
       "dist/chunk-abc.js": "export const value = 1;\n",
       [bundledDistPluginFile("diffs", "index.js")]: "export { value } from '../../chunk-abc.js';\n",
@@ -133,7 +133,7 @@ describe("stageBundledPluginRuntime", () => {
   });
 
   it("stages root runtime sidecars that bundled plugin boundaries resolve directly", async () => {
-    const repoRoot = makeRepoRoot("o-stage-bundled-runtime-sidecars-");
+    const repoRoot = makeRepoRoot("aurotrone-stage-bundled-runtime-sidecars-");
     setupRepoFiles(repoRoot, {
       [bundledDistPluginFile("whatsapp", "index.js")]: "export default {};\n",
       [bundledDistPluginFile("whatsapp", "light-runtime-api.js")]: "export const light = true;\n",
@@ -150,7 +150,7 @@ describe("stageBundledPluginRuntime", () => {
   });
 
   it("keeps plugin command registration on the canonical dist graph when loaded from dist-runtime", async () => {
-    const repoRoot = makeRepoRoot("o-stage-bundled-runtime-commands-");
+    const repoRoot = makeRepoRoot("aurotrone-stage-bundled-runtime-commands-");
     setupRepoFiles(repoRoot, {
       "package.json": '{ "type": "module" }\n',
       "dist/plugins/commands.js": `
@@ -181,21 +181,21 @@ export function registerDemoCommand() {
   });
 
   it("copies package metadata files but symlinks other non-js plugin artifacts into the runtime overlay", () => {
-    const repoRoot = makeRepoRoot("o-stage-bundled-runtime-assets-");
+    const repoRoot = makeRepoRoot("aurotrone-stage-bundled-runtime-assets-");
     setupRepoFiles(repoRoot, {
       [bundledDistPluginFile("diffs", "package.json")]: JSON.stringify(
         { name: "@aurotrone/diffs", aurotrone: { extensions: ["./index.js"] } },
         null,
         2,
       ),
-      [bundledDistPluginFile("diffs", "o.plugin.json")]: "{}\n",
+      [bundledDistPluginFile("diffs", "aurotrone.plugin.json")]: "{}\n",
       [bundledDistPluginFile("diffs", "assets/info.txt")]: "ok\n",
     });
 
     stageBundledPluginRuntime({ repoRoot });
 
     const runtimeDir = path.join(repoRoot, "dist-runtime/extensions/diffs");
-    expectArtifact(path.join(runtimeDir, "o.plugin.json"), "{}\n", false);
+    expectArtifact(path.join(runtimeDir, "aurotrone.plugin.json"), "{}\n", false);
     expectArtifact(path.join(runtimeDir, "assets/info.txt"), "ok\n", true);
     const runtimePackagePath = path.join(runtimeDir, "package.json");
     expect(fs.lstatSync(runtimePackagePath).isSymbolicLink()).toBe(false);
@@ -203,7 +203,7 @@ export function registerDemoCommand() {
   });
 
   it("copies unpacked Chrome extension payloads without wrapping their JavaScript", () => {
-    const repoRoot = makeRepoRoot("o-stage-bundled-runtime-chrome-extension-");
+    const repoRoot = makeRepoRoot("aurotrone-stage-bundled-runtime-chrome-extension-");
     const background = "chrome.runtime.onInstalled.addListener(() => {});\n";
     const popup = "document.body.dataset.ready = 'true';\n";
     setupRepoFiles(repoRoot, {
@@ -223,7 +223,7 @@ export function registerDemoCommand() {
   });
 
   it("copies bundled plugin skill trees into the runtime overlay", () => {
-    const repoRoot = makeRepoRoot("o-stage-bundled-runtime-skills-");
+    const repoRoot = makeRepoRoot("aurotrone-stage-bundled-runtime-skills-");
     setupRepoFiles(repoRoot, {
       [bundledDistPluginFile("feishu", "index.js")]: "export default {}\n",
       [bundledDistPluginFile("feishu", "skills/feishu-doc/SKILL.md")]:
@@ -245,7 +245,7 @@ export function registerDemoCommand() {
   });
 
   it("preserves package metadata needed for bundled plugin discovery from dist-runtime", () => {
-    const repoRoot = makeRepoRoot("o-stage-bundled-runtime-discovery-");
+    const repoRoot = makeRepoRoot("aurotrone-stage-bundled-runtime-discovery-");
     const runtimeExtensionsDir = path.join(repoRoot, "dist-runtime", "extensions");
     setupRepoFiles(repoRoot, {
       [bundledDistPluginFile("demo", "package.json")]: JSON.stringify(
@@ -259,7 +259,7 @@ export function registerDemoCommand() {
         null,
         2,
       ),
-      [bundledDistPluginFile("demo", "o.plugin.json")]: JSON.stringify(
+      [bundledDistPluginFile("demo", "aurotrone.plugin.json")]: JSON.stringify(
         {
           id: "demo",
           channels: ["demo"],
@@ -279,7 +279,7 @@ export function registerDemoCommand() {
       AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
       AUROTRONE_BUNDLED_PLUGINS_DIR: runtimeExtensionsDir,
     };
-    const discovery = discoverOPlugins({ env });
+    const discovery = discoverAurotronePlugins({ env });
     const manifestRegistry = loadPluginManifestRegistryCore({
       env,
       candidates: discovery.candidates,
@@ -303,7 +303,7 @@ export function registerDemoCommand() {
   });
 
   it("removes stale runtime plugin directories that are no longer in dist", () => {
-    const repoRoot = makeRepoRoot("o-stage-bundled-runtime-stale-");
+    const repoRoot = makeRepoRoot("aurotrone-stage-bundled-runtime-stale-");
     const staleRuntimeDir = path.join(repoRoot, "dist-runtime", "extensions", "stale");
     fs.mkdirSync(staleRuntimeDir, { recursive: true });
     fs.writeFileSync(path.join(staleRuntimeDir, "index.js"), "stale\n", "utf8");
@@ -315,7 +315,7 @@ export function registerDemoCommand() {
   });
 
   it("removes dist-runtime when the built bundled plugin tree is absent", () => {
-    const repoRoot = makeRepoRoot("o-stage-bundled-runtime-missing-");
+    const repoRoot = makeRepoRoot("aurotrone-stage-bundled-runtime-missing-");
     const runtimeRoot = path.join(repoRoot, "dist-runtime", "extensions", "diffs");
     fs.mkdirSync(runtimeRoot, { recursive: true });
 
@@ -325,7 +325,7 @@ export function registerDemoCommand() {
   });
 
   it("tolerates EEXIST when an identical runtime symlink is materialized concurrently", () => {
-    const repoRoot = makeRepoRoot("o-stage-bundled-runtime-eexist-");
+    const repoRoot = makeRepoRoot("aurotrone-stage-bundled-runtime-eexist-");
     setupRepoFiles(repoRoot, {
       [bundledDistPluginFile("feishu", "index.js")]: "export default {}\n",
       [bundledDistPluginFile("feishu", "assets/fixture.txt")]: "# Feishu Doc\n",
@@ -356,7 +356,7 @@ export function registerDemoCommand() {
   it.each(["EACCES", "ENOSYS"] as const)(
     "falls back to copying runtime assets when Windows symlink creation fails with %s",
     (code) => {
-      const repoRoot = makeRepoRoot("o-stage-bundled-runtime-win-copy-");
+      const repoRoot = makeRepoRoot("aurotrone-stage-bundled-runtime-win-copy-");
       setupRepoFiles(repoRoot, {
         [bundledDistPluginFile("feishu", "index.js")]: "export default {}\n",
         [bundledDistPluginFile("feishu", "assets/fixture.txt")]: "# Feishu Doc\n",

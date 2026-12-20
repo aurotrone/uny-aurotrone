@@ -1,12 +1,12 @@
-import { createAccountListHelpers } from "o/plugin-sdk/account-helpers";
+import { createAccountListHelpers } from "aurotrone/plugin-sdk/account-helpers";
 import {
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
   resolveNormalizedAccountEntry,
-} from "o/plugin-sdk/account-resolution";
-import type { ChannelPlugin } from "o/plugin-sdk/channel-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { normalizeStringEntries } from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/account-resolution";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import { resolveTwitchToken } from "./token.js";
 import type { TwitchAccountConfig } from "./types.js";
 import { isAccountConfigured } from "./utils/twitch.js";
@@ -64,7 +64,7 @@ export function getAccountConfig(
     return null;
   }
 
-  const cfg = coreConfig as OConfig;
+  const cfg = coreConfig as AurotroneConfig;
   const normalizedAccountId = normalizeAccountId(accountId);
   const twitch = cfg.channels?.twitch;
   const twitchRaw = twitch as Record<string, unknown> | undefined;
@@ -113,7 +113,7 @@ export function getAccountConfig(
   return resolveNormalizedAccountEntry(accounts, normalizedAccountId, normalizeAccountId) || null;
 }
 
-export function resolveTwitchAccountContext(cfg: OConfig, accountId?: string | null) {
+export function resolveTwitchAccountContext(cfg: AurotroneConfig, accountId?: string | null) {
   const resolvedAccountId = accountId?.trim()
     ? normalizeAccountId(accountId)
     : resolveDefaultTwitchAccountId(cfg);
@@ -128,7 +128,7 @@ export function resolveTwitchAccountContext(cfg: OConfig, accountId?: string | n
 }
 
 function resolveTwitchAccount(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId?: string | null,
 ): ResolvedTwitchAccount {
   const resolvedAccountId = normalizeAccountId(accountId ?? resolveDefaultTwitchAccountId(cfg));
@@ -149,9 +149,9 @@ export const twitchConfigAdapter = {
   listAccountIds,
   resolveAccount: resolveTwitchAccount,
   defaultAccountId: resolveDefaultTwitchAccountId,
-  resolveDefaultTo: ({ cfg, accountId }: { cfg: OConfig; accountId?: string | null }) =>
+  resolveDefaultTo: ({ cfg, accountId }: { cfg: AurotroneConfig; accountId?: string | null }) =>
     resolveTwitchAccountContext(cfg, accountId).account?.channel,
-  isConfigured: (account: ResolvedTwitchAccount, cfg: OConfig) =>
+  isConfigured: (account: ResolvedTwitchAccount, cfg: AurotroneConfig) =>
     resolveTwitchAccountContext(cfg, account.accountId).configured,
   isEnabled: (account: ResolvedTwitchAccount | undefined) => account?.enabled !== false,
 };

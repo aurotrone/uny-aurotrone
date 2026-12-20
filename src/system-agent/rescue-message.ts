@@ -7,7 +7,7 @@ import { hasNonEmptyString as isNonEmptyString } from "@aurotrone/normalization-
 import { listAgentRoles } from "../agents/agent-roles.js";
 import { resolveAgentEntry } from "../agents/agent-scope-config.js";
 import type { CommandContext } from "../auto-reply/reply/commands-types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveExecModePolicy } from "../infra/exec-approvals.js";
 import {
   createCorePluginStateKeyedStore,
@@ -31,7 +31,7 @@ type RescuePendingOperation = {
 };
 
 type SystemAgentRescueMessageInput = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   command: CommandContext;
   commandBody: string;
   agentId?: string;
@@ -41,7 +41,7 @@ type SystemAgentRescueMessageInput = {
   assertCurrent?: () => void;
 };
 
-const SYSTEM_AGENT_COMMAND = "/o";
+const SYSTEM_AGENT_COMMAND = "/aurotrone";
 const RESCUE_PENDING_NAMESPACE = "rescue-pending";
 const RESCUE_PENDING_MAX_ENTRIES = 1_024;
 const RESCUE_PENDING_TTL_MS = 15 * 60_000;
@@ -336,7 +336,7 @@ export async function runSystemAgentRescueMessage(
     assertCurrent();
     return formatSystemAgentPersistentPlan(operation).replace(
       "Say yes to apply.",
-      "Reply /o yes to apply.",
+      "Reply /aurotrone yes to apply.",
     );
   }
 

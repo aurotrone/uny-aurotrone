@@ -1,7 +1,7 @@
 import { GetPromptResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { fixtureCatalog, staticRuntime } from "./agent-bundle-mcp-fixture.test-support.js";
 import {
   createBundleMcpToolRuntime,
@@ -45,7 +45,7 @@ function makeConfiguredRuntime(
 }
 
 async function buildConfiguredMcpToolNamesAtRequestBoundary(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): Promise<string[]> {
   const runtimeModule = await import("./agent-bundle-mcp-runtime.js");
   const createRuntime = vi
@@ -77,7 +77,7 @@ describe("configured MCP tools reach the request boundary (#76063)", () => {
     { name: "messaging", tools: { profile: "messaging" }, allowed: true },
     { name: "minimal", tools: { profile: "minimal" }, allowed: false },
     { name: "explicit deny", tools: { profile: "coding", deny: ["bundle-mcp"] }, allowed: false },
-  ] satisfies Array<{ name: string; tools: OConfig["tools"]; allowed: boolean }>)(
+  ] satisfies Array<{ name: string; tools: AurotroneConfig["tools"]; allowed: boolean }>)(
     "applies $name policy to configured server__* tools at the request boundary",
     async ({ tools, allowed }) => {
       const names = await buildConfiguredMcpToolNamesAtRequestBoundary({
@@ -96,7 +96,7 @@ describe("configured MCP tools reach the request boundary (#76063)", () => {
         toolNames: ["zeta_tool", "alpha_tool", "mu_tool"],
       }),
     });
-    const cfg: OConfig = { tools: { profile: "coding" } };
+    const cfg: AurotroneConfig = { tools: { profile: "coding" } };
     const filtered = applyFinalEffectiveToolPolicy({
       bundledTools: runtime.tools,
       config: cfg,

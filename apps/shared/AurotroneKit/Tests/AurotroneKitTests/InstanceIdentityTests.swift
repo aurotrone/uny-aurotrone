@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 struct InstanceIdentityTests {
     private let version = OperatingSystemVersion(majorVersion: 26, minorVersion: 5, patchVersion: 0)

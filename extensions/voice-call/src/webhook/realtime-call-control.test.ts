@@ -1,11 +1,11 @@
 import { once } from "node:events";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type {
   RealtimeVoiceBridge,
   RealtimeVoiceBridgeCreateRequest as BridgeRequest,
-} from "o/plugin-sdk/realtime-voice";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { WebSocket } from "ws";
 import type { CallRecord } from "../types.js";
@@ -158,7 +158,7 @@ it("keeps a native consult running when far-side speech arrives during silent mo
     nativeConsult: true,
     bridge: { handleBargeIn, sendAudio: sendAudioToModel },
   });
-  handler.registerToolHandler("o_agent_consult", (_args, _callId, context) => {
+  handler.registerToolHandler("aurotrone_agent_consult", (_args, _callId, context) => {
     consultStarted.resolve(context?.abortSignal);
     return consultResult.promise;
   });
@@ -211,12 +211,12 @@ it("pauses speech-idle hang-up while an agent consult is in flight", async () =>
   const call = await connectCall("CA-idle", { idleHangupMs: 1_000 });
   const { handler, endCall, request } = call;
   const consulted = createDeferred<{ text: string }>();
-  handler.registerToolHandler("o_agent_consult", () => consulted.promise);
+  handler.registerToolHandler("aurotrone_agent_consult", () => consulted.promise);
   request.onEvent?.({ direction: "server", type: "input_audio_buffer.speech_started" });
   request.onToolCall?.({
     itemId: "consult-idle",
     callId: "consult-idle",
-    name: "o_agent_consult",
+    name: "aurotrone_agent_consult",
     args: { question: "Check it" },
   });
   await vi.advanceTimersByTimeAsync(2_000);
@@ -231,7 +231,7 @@ it.each(["expires", "is interrupted"])(
   async (mode) => {
     const { handler, ws, endCall, request, triggerGreeting } = await startCheckIn();
     const consulted = createDeferred<{ text: string }>();
-    handler.registerToolHandler("o_agent_consult", () => consulted.promise);
+    handler.registerToolHandler("aurotrone_agent_consult", () => consulted.promise);
     if (mode === "is interrupted") {
       request.onAudio(modelAudio(100));
       request.onClearAudio("barge-in");
@@ -239,7 +239,7 @@ it.each(["expires", "is interrupted"])(
     request.onToolCall?.({
       itemId: "consult-pending",
       callId: "consult-pending",
-      name: "o_agent_consult",
+      name: "aurotrone_agent_consult",
       args: { question: "Check it" },
     });
     if (mode === "is interrupted") {

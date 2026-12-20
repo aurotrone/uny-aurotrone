@@ -56,7 +56,7 @@ suite.define(() => {
           },
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, child.key));
-        const pane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+        const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
         const shell = pane.locator(".agent-chat__composer-shell");
         const notice = shell.locator(".agent-chat__disabled-banner--replacement");
         await notice.getByText("View-only subagent", { exact: true }).waitFor();
@@ -73,7 +73,7 @@ suite.define(() => {
         }
         await waitForLayoutSettled(
           page,
-          "o-chat-pane.chat-pane-cache__pane--active :is(.chat-details, .agent-chat__disabled-banner--replacement)",
+          "aurotrone-chat-pane.chat-pane-cache__pane--active :is(.chat-details, .agent-chat__disabled-banner--replacement)",
         );
         let footerTop = 0;
         await expect
@@ -81,7 +81,7 @@ suite.define(() => {
             const top = await details.evaluate((element) => {
               const bounds = element.getBoundingClientRect();
               const footer = element
-                .closest("o-chat-pane")!
+                .closest("aurotrone-chat-pane")!
                 .querySelector(".agent-chat__disabled-banner--replacement")!
                 .getBoundingClientRect();
               return bounds.height > 0 &&
@@ -144,7 +144,7 @@ suite.define(() => {
             input.evaluate((element) => {
               const inputBounds = element.getBoundingClientRect();
               const detailsBounds = element
-                .closest("o-chat-pane")!
+                .closest("aurotrone-chat-pane")!
                 .querySelector(
                   ".sidebar-region--mobile-host > .chat-mobile-host:not([hidden]), .chat-details[data-open]:not(.chat-mobile-host .chat-details)",
                 )

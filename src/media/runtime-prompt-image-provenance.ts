@@ -1,4 +1,4 @@
-const RUNTIME_PROMPT_IMAGE_FACT_INDEXES = Symbol.for("o.runtimePromptImageFactIndexes");
+const RUNTIME_PROMPT_IMAGE_FACT_INDEXES = Symbol.for("aurotrone.runtimePromptImageFactIndexes");
 
 type RuntimePromptImageFactIndex = number | null;
 

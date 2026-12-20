@@ -114,7 +114,7 @@ describe("buildQaGatewayConfig", () => {
     expect(cfg.plugins?.allow).toContain("acpx");
     expect(cfg.plugins?.entries?.acpx).toEqual({
       enabled: true,
-      config: { pluginToolsMcpBridge: true, AurotroneToolsMcpBridge: true },
+      config: { pluginToolsMcpBridge: true, openAuroToolsMcpBridge: true },
     });
   });
 
@@ -261,7 +261,7 @@ describe("buildQaGatewayConfig", () => {
 
   it("merges dynamic qa-lab origins without dropping the built control ui root", () => {
     const cfg = buildConfig({
-      controlUiRoot: "/tmp/o/dist/control-ui",
+      controlUiRoot: "/tmp/aurotrone/dist/control-ui",
       controlUiAllowedOrigins: [
         " http://127.0.0.1:60196 ",
         "  ",
@@ -273,7 +273,7 @@ describe("buildQaGatewayConfig", () => {
 
     expect(cfg.gateway?.controlUi).toMatchObject({
       enabled: true,
-      root: "/tmp/o/dist/control-ui",
+      root: "/tmp/aurotrone/dist/control-ui",
       allowedOrigins: [
         "http://127.0.0.1:18789",
         "http://localhost:18789",

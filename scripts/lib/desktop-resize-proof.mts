@@ -49,7 +49,7 @@ const failureSourceFiles = [
   "test/e2e/qa-lab/runtime/skill-library-node-process.ts",
   "test/e2e/qa-lab/runtime/skill-library-wire-fixture.ts",
   "test/e2e/qa-lab/runtime/cloud-worker-midturn-loss-fixture.ts",
-  "test/helpers/o-test-instance.ts",
+  "test/helpers/aurotrone-test-instance.ts",
 ];
 
 function reportInteger(value: unknown, maximum: number) {

@@ -17,7 +17,7 @@ import type { resolveReplyFailoverFacts } from "../../agents/failover/request-er
 import type { ReplyFallbackAttempt } from "../../agents/failover/user-copy.js";
 import { AgentHarnessModelRequestPolicyError } from "../../agents/harness/errors.js";
 import { isProviderAuthError } from "../../agents/model-auth-runtime-shared.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { collectErrorGraphCandidates, readErrorCauses } from "../../infra/errors.js";
 import {
   isProviderErrorDetailsEnabled,
@@ -42,7 +42,7 @@ export function appendAudienceFailureDetail(
   text: string,
   error: unknown,
   ctx: ExternalFailureConversationContext,
-  config?: OConfig,
+  config?: AurotroneConfig,
 ): string {
   const shared = isNonDirectConversationContext(ctx);
   if (!isProviderErrorDetailsEnabled(config, shared ? "group" : "direct")) {
@@ -53,7 +53,7 @@ export function appendAudienceFailureDetail(
 
 function formatSharedRetryTime(
   resetAt: number | undefined,
-  config?: OConfig,
+  config?: AurotroneConfig,
 ): string | undefined {
   if (
     resetAt === undefined ||
@@ -85,7 +85,7 @@ export function resolveSharedProviderFailureText(params: {
   sessionCtx: ExternalFailureConversationContext;
   audience?: ReplyFailureAudience;
   toolExecutionStarted?: boolean;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): string | undefined {
   const { error, facts, attempts, audience } = params;
   if (

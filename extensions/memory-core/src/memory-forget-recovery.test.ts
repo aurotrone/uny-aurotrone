@@ -7,14 +7,14 @@ import {
   encodeMemoryEmbedding,
   ensureMemoryIndexSchema,
   loadSqliteVecExtension,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
-import { openOAgentDatabase } from "o/plugin-sdk/sqlite-runtime";
-import * as sqliteRuntime from "o/plugin-sdk/sqlite-runtime";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
+import { openAurotroneAgentDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
+import * as sqliteRuntime from "aurotrone/plugin-sdk/sqlite-runtime";
 import {
   requireNativeSqliteDatabase,
-  openOStateDatabase,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  openAurotroneStateDatabase,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { describe, expect, it, vi } from "vitest";
 import type { ShortTermRecallEntry } from "./legacy-memory-types.js";
 import {
@@ -83,12 +83,12 @@ describe("memory forget", () => {
       const memoryContent = [
         "# Long-Term Memory",
         "Curated operator fact.",
-        "<!-- o-memory-lineage:old-lineage -->",
-        "<!-- o-memory-promotion:mixed-entry -->",
+        "<!-- aurotrone-memory-lineage:old-lineage -->",
+        "<!-- aurotrone-memory-promotion:mixed-entry -->",
         "- Erase the mixed secret.",
-        "<!-- o-memory-promotion:clean-entry -->",
+        "<!-- aurotrone-memory-promotion:clean-entry -->",
         "- Keep the clean fact.",
-        "<!-- o-memory-promotion:legacy-entry -->",
+        "<!-- aurotrone-memory-promotion:legacy-entry -->",
         "- Preserve an untargetable legacy fact.",
         "",
       ].join("\n");
@@ -150,7 +150,7 @@ describe("memory forget", () => {
         memoryBackup(`${memoryContent}- Candidate: ${sourceSnippet}\n`),
       ]);
 
-      const agentDatabase = openOAgentDatabase({ agentId: "main" });
+      const agentDatabase = openAurotroneAgentDatabase({ agentId: "main" });
       const db = requireNativeSqliteDatabase(agentDatabase.db);
       await loadSqliteVecExtension({ db });
       ensureMemoryIndexSchema({ db, cacheEnabled: true, ftsEnabled: true });
@@ -281,7 +281,7 @@ describe("memory forget", () => {
           const restore =
             failure === "backup"
               ? (() => {
-                  const faultDb = openOStateDatabase().db;
+                  const faultDb = openAurotroneStateDatabase().db;
                   faultDb.exec(
                     `CREATE TRIGGER abort_forget ${trigger} BEGIN SELECT RAISE(ABORT, '${failureMessage}'); END`,
                   );
@@ -386,7 +386,7 @@ describe("memory forget phase-signal failures", () => {
   const readRecalls = () => h.readEntries<RecallFixture>(SHORT_TERM_RECALL_NAMESPACE);
 
   function abortWrite(event: string, namespace: string, key: string, message: string) {
-    const db = openOStateDatabase().db;
+    const db = openAurotroneStateDatabase().db;
     db.exec(`CREATE TRIGGER abort_write ${event} ON plugin_state_entries
       WHEN OLD.plugin_id = 'memory-core' AND OLD.namespace = '${namespace}'
         AND json_extract(OLD.value_json, '$.workspaceKey') = '${memoryCoreWorkspaceStateKey(h.workspaceDir)}'
@@ -471,7 +471,7 @@ describe("memory forget worker settlement", () => {
   async function seedSelectedMemory(withOrigins: boolean) {
     await seedMemoryForgetSession("target");
     const db = requireNativeSqliteDatabase(
-      sqliteRuntime.openOAgentDatabase({ agentId: "main" }).db,
+      sqliteRuntime.openAurotroneAgentDatabase({ agentId: "main" }).db,
     );
     if (withOrigins) {
       await h.recordOrigins([memoryOrigin("selected-entry", "target")]);
@@ -481,7 +481,7 @@ describe("memory forget worker settlement", () => {
     db.exec("DROP TABLE IF EXISTS memory_session_tombstones");
     const retained = "# Memory\nKeep the unrelated amber fact.\n";
     const selected = withOrigins
-      ? "<!-- o-memory-promotion:selected-entry -->\n- Private violet fact.\n"
+      ? "<!-- aurotrone-memory-promotion:selected-entry -->\n- Private violet fact.\n"
       : "## Session ID: target\n- Private violet fact.\n";
     await h.write("MEMORY.md", retained + selected);
     const index = memoryIndexFixture(db);
@@ -559,9 +559,9 @@ describe("memory forget worker settlement", () => {
       const originalError = new Error("injected " + refusal + " refusal");
       let transactions = 0;
       let refused = false;
-      const open = sqliteRuntime.openOAgentSqliteWorkerStoreV2;
+      const open = sqliteRuntime.openAurotroneAgentSqliteWorkerStoreV2;
       const observer = vi
-        .spyOn(sqliteRuntime, "openOAgentSqliteWorkerStoreV2")
+        .spyOn(sqliteRuntime, "openAurotroneAgentSqliteWorkerStoreV2")
         .mockImplementation((options, source, worker) => {
           if (
             options.path !== state.db.location() ||

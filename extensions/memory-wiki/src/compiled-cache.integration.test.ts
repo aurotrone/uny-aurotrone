@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { OpenBlobStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { OpenBlobStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginBlobStoreForTests,
   resetPluginBlobStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { compileMemoryWikiVault } from "./compile.js";
 import {
@@ -159,7 +159,7 @@ async function createSourceVault(options: Parameters<typeof createPersistentVaul
 
 describe("Memory Wiki compiled cache lifecycle", () => {
   beforeEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginBlobStoreForTests();
     configureMemoryWikiCompiledCacheStore(undefined);
     blobStateDir = await createTempDir("memory-wiki-compiled-cache-state-");
@@ -169,7 +169,7 @@ describe("Memory Wiki compiled cache lifecycle", () => {
 
   afterEach(async () => {
     configureMemoryWikiCompiledCacheStore(undefined);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginBlobStoreForTests();
     blobStateDir = "";
     blobStoreEnv = {};

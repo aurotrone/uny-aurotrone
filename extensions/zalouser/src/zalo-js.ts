@@ -2,27 +2,27 @@ import { randomUUID } from "node:crypto";
 import {
   createChannelCommandSource,
   projectChannelCommandText,
-} from "o/plugin-sdk/channel-inbound";
-import type { ChannelMessageSendResult } from "o/plugin-sdk/channel-outbound";
-import { normalizeCommandBody } from "o/plugin-sdk/command-surface";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import type { ChannelMessageSendResult } from "aurotrone/plugin-sdk/channel-outbound";
+import { normalizeCommandBody } from "aurotrone/plugin-sdk/command-surface";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
 import {
   asDateTimestampMs,
   asFiniteNumberInRange,
   parseStrictFiniteNumber,
   parseStrictNonNegativeInteger,
   resolveTimerTimeoutMs,
-} from "o/plugin-sdk/number-runtime";
-import { withTimeout } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { withTimeout } from "aurotrone/plugin-sdk/security-runtime";
 import {
   asOptionalRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
   normalizeOptionalStringifiedId,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { sleep } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { sleep } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { snapshotApiCredentials, type ZaloCredentialPayload } from "./credential-persistence.js";
 import { buildZaloNameIndex } from "./directory-index.js";
 import { normalizeZaloReactionIcon } from "./reaction.js";

@@ -1,7 +1,7 @@
 import { throwExpectedCliError } from "../cli/expected-cli-error.js";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { resolveConfigPath, resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { prepareClientCredentialStoreAsync } from "../infra/client-credential-async.js";
 import {
   ClientCredentialMigrationRequiredError,
@@ -29,8 +29,8 @@ async function prepareRequiredLegacyClientCredentials(env: NodeJS.ProcessEnv) {
     { readStateSchemaContentVersion },
     { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION },
     {
-      withExistingOStateDatabaseArtifactPreservingReadOnly,
-      withExistingOStateDatabaseArtifactPreservingReadOnlyAsync,
+      withExistingAurotroneStateDatabaseArtifactPreservingReadOnly,
+      withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync,
     },
     { isStatePostgres },
     { resolveExecApprovalsPath },
@@ -40,11 +40,11 @@ async function prepareRequiredLegacyClientCredentials(env: NodeJS.ProcessEnv) {
     import("../infra/state-migrations.exec-approvals.js"),
     import("../infra/client-credential-migration-data.js"),
     import("../infra/kysely-sync.js"),
-    import("../state/o-state-db-schema-helpers.js"),
-    import("../state/o-state-db-schema-version.js"),
-    import("../state/o-state-db-contract.js"),
-    import("../state/o-state-db-readonly.js"),
-    import("../state/o-state-db-engine.js"),
+    import("../state/aurotrone-state-db-schema-helpers.js"),
+    import("../state/aurotrone-state-db-schema-version.js"),
+    import("../state/aurotrone-state-db-contract.js"),
+    import("../state/aurotrone-state-db-readonly.js"),
+    import("../state/aurotrone-state-db-engine.js"),
     import("../infra/exec-approvals-config.js"),
   ]);
   type CredentialDatabase = import("../infra/client-credential-schema.js").ClientCredentialDatabase;
@@ -87,9 +87,9 @@ async function prepareRequiredLegacyClientCredentials(env: NodeJS.ProcessEnv) {
   };
   const source = isStatePostgres()
     ? withEngineStoreAdmission(() =>
-        withExistingOStateDatabaseArtifactPreservingReadOnly(readSource, { env }),
+        withExistingAurotroneStateDatabaseArtifactPreservingReadOnly(readSource, { env }),
       )
-    : await withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(readSource, { env });
+    : await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(readSource, { env });
   identities = source?.identities ?? identities;
   legacyImports = { ...source?.legacyImports, ...legacyImports };
   const stateDir = resolveStateDir(env);
@@ -180,14 +180,14 @@ export async function prepareLegacyMacIdentityCredentials(
 ) {
   const [
     { withDatabaseEngineSelection },
-    { withExistingOStateDatabaseArtifactPreservingReadOnlyAsync },
-    { assertOStateDatabaseOwner },
+    { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync },
+    { assertAurotroneStateDatabaseOwner },
     { assertSupportedStateSchemaVersion },
   ] = await Promise.all([
     import("../infra/database-engine/context.js"),
-    import("../state/o-state-db-readonly.js"),
-    import("../state/o-state-db-maintenance.js"),
-    import("../state/o-state-db-schema-version.js"),
+    import("../state/aurotrone-state-db-readonly.js"),
+    import("../state/aurotrone-state-db-maintenance.js"),
+    import("../state/aurotrone-state-db-schema-version.js"),
   ]);
   const rootConfig = await readCredentialConfig(cloneEnvWithPlatformSemantics(env));
   if (resolveDatabaseFamilyEngines(rootConfig).state !== "sqlite") {
@@ -197,12 +197,12 @@ export async function prepareLegacyMacIdentityCredentials(
   await withDatabaseEngineSelection(
     { effectiveEngines: resolveDatabaseFamilyEngines(config) },
     async () => {
-      const shared = await withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(
+      const shared = await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
         ({ db, path }) => {
           const version = assertSupportedStateSchemaVersion(db, path);
           return (
             version > 0 &&
-            assertOStateDatabaseOwner(db, { pathname: path }).schema_version === version
+            assertAurotroneStateDatabaseOwner(db, { pathname: path }).schema_version === version
           );
         },
         { env },
@@ -221,7 +221,7 @@ export async function prepareStartupClientCredentials(
   params: {
     env?: NodeJS.ProcessEnv;
     runtime?: RuntimeEnv;
-    config?: OConfig;
+    config?: AurotroneConfig;
     prepareRuntimePins?: boolean;
   } = {},
 ): Promise<void> {
@@ -253,9 +253,9 @@ export async function prepareStartupClientCredentials(
         return;
       }
     }
-    const { getExistingOStateSchemaPath } =
-      await import("../state/o-state-db-schema-policy.js");
-    const managedStatePath = getExistingOStateSchemaPath();
+    const { getExistingAurotroneStateSchemaPath } =
+      await import("../state/aurotrone-state-db-schema-policy.js");
+    const managedStatePath = getExistingAurotroneStateSchemaPath();
     if (managedStatePath) {
       if (preparation === "upgrade") {
         runtime.error(
@@ -325,13 +325,13 @@ export async function prepareStartupClientCredentials(
             ? await prepareRequiredLegacyClientCredentials(env)
             : undefined;
         retainedApprovals = Boolean(prepared?.retainedApprovals) || retainedApprovals;
-        const { prepareOStateDatabaseSchema } =
-          await import("../state/o-state-db.js");
-        const { isStatePostgres } = await import("../state/o-state-db-engine.js");
+        const { prepareAurotroneStateDatabaseSchema } =
+          await import("../state/aurotrone-state-db.js");
+        const { isStatePostgres } = await import("../state/aurotrone-state-db-engine.js");
         if (isStatePostgres()) {
           await preparePostgresClientCredentials(env, runtime);
         } else {
-          const result = await prepareOStateDatabaseSchema({ env }, "doctor");
+          const result = await prepareAurotroneStateDatabaseSchema({ env }, "doctor");
           for (const warning of result.warnings) {
             runtime.error(warning);
           }
@@ -394,14 +394,14 @@ export async function preparePostgresClientCredentials(
     state,
     { prepareClientCredentialRecoveryCustody, recoverClientCredentialStore },
   ] = await Promise.all([
-    import("../state/o-database-preflight.js"),
+    import("../state/aurotrone-database-preflight.js"),
     import("./doctor-schema-migrations.js"),
-    import("../state/o-state-db.js"),
+    import("../state/aurotrone-state-db.js"),
     import("../infra/client-credential-migration.js"),
   ]);
-  const schemas = await preflight.preflightODatabaseSchemas({ env, scope: "state" });
+  const schemas = await preflight.preflightAurotroneDatabaseSchemas({ env, scope: "state" });
   if (schemas.incompatible.length) {
-    throw new preflight.ODatabaseSchemaPreflightError(schemas.incompatible, {
+    throw new preflight.AurotroneDatabaseSchemaPreflightError(schemas.incompatible, {
       operation: "doctor",
     });
   }
@@ -422,7 +422,7 @@ export async function preparePostgresClientCredentials(
       runtime.error(warning);
     }
   }
-  const source = withEngineStoreAdmission(() => state.openOStateDatabase({ env }));
+  const source = withEngineStoreAdmission(() => state.openAurotroneStateDatabase({ env }));
   const prepared = await prepareClientCredentialRecoveryCustody({
     env,
     path: source.path,

@@ -12,7 +12,7 @@ import {
 } from "../../agents/test-helpers/embedded-agent-runner-e2e-fixtures.js";
 import { configureRuntimeActionDecisionSink } from "../../audit/runtime-action-decision.js";
 import { setReplyPayloadMetadata } from "../../auto-reply/reply-payload.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { enqueueCommandInLane } from "../../process/command-queue.js";
 import {
   getActiveGatewayRootWorkCount,
@@ -36,7 +36,7 @@ const mocks = vi.hoisted(() => ({
     instanceId: `instance:${runId}`,
     runId,
   })),
-  getRuntimeConfig: vi.fn(() => ({}) as OConfig),
+  getRuntimeConfig: vi.fn(() => ({}) as AurotroneConfig),
   prepareAgentRunAdmission: vi.fn(),
   runEmbeddedAgentCore: vi.fn(),
 }));
@@ -87,7 +87,7 @@ async function parentAudience(agentId: string) {
 
 import { runPluginEmbeddedAgent } from "./runtime-embedded-agent.runtime.js";
 
-const config = {} as OConfig;
+const config = {} as AurotroneConfig;
 const params = {
   config,
   prompt: "check",
@@ -379,7 +379,7 @@ describe("plugin embedded-agent runtime admission", () => {
           { text: "Thinking", isReasoning: true },
           { text: "Working", isCommentary: true },
           { text: "Compacting", isCompactionNotice: true },
-          { text: "Progress", channelData: { oProgressKind: "fast-mode-auto" } },
+          { text: "Progress", channelData: { aurotroneProgressKind: "fast-mode-auto" } },
           { text: " " },
         ]) {
           await input.onBlockReply?.(payload, { assistantMessageIndex: 1 });

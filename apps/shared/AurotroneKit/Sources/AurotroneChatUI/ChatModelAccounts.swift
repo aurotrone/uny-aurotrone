@@ -153,7 +153,7 @@ struct ChatModelAccountGroups: Equatable {
 extension ChatModelProviderSection {
     /// Set when none of this provider's models can be used until someone signs in: every model is unavailable
     /// for a missing or failed sign-in. Any other reason, or one usable model, leaves it nil.
-    var signInNeed: OChatModelUnavailableReason? {
+    var signInNeed: AurotroneChatModelUnavailableReason? {
         guard !self.models.isEmpty else { return nil }
         let reasons = self.models.map { $0.available == false ? $0.availabilityReason : nil }
         guard reasons.allSatisfy({ $0 == .missingAuth || $0 == .authFailed }) else { return nil }

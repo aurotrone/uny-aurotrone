@@ -2,7 +2,7 @@ import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
 } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { PluginSlotsConfig } from "../config/types.plugins.js";
 import type { PluginKind } from "./plugin-kind.types.js";
 
@@ -88,7 +88,7 @@ export function resolveSlotSelection(slotKey: PluginSlotKey, value: unknown): Sl
 }
 
 export function resolveRetainedContextEngineIds(
-  config: OConfig,
+  config: AurotroneConfig,
   pluginId: string,
   removedPluginIds: readonly string[] = [pluginId],
 ): string[] {
@@ -125,13 +125,13 @@ export function resetPluginSlotsToDefaults(
 }
 
 export function applyExclusiveSlotSelection(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   selectedId: string;
   selectedKind?: PluginKind | PluginKind[];
   contextEngineIds?: readonly string[];
   legacyContextEngineOwnerId?: string;
   warn?: (message: string) => void;
-}): OConfig {
+}): AurotroneConfig {
   const slotKeys = slotKeysForPluginKind(params.selectedKind);
   if (slotKeys.length === 0) {
     return params.config;

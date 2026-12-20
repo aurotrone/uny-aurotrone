@@ -54,7 +54,7 @@ export type { SqliteTransactionOptions } from "./sqlite-transaction-types.js";
 
 const DEFAULT_SLOW_TRANSACTION_HOLD_MS = 1_000;
 
-const abortedTransactionSymbol = Symbol.for("o.sqliteAbortedTransaction");
+const abortedTransactionSymbol = Symbol.for("aurotrone.sqliteAbortedTransaction");
 type TransactionDatabase = DatabaseSync & {
   [abortedTransactionSymbol]?: { error: unknown };
 };
@@ -70,7 +70,7 @@ export function assertTransactionUsable(db: TransactionDatabase | PostgresSqlCon
 }
 
 const writeAdmissionServices = resolveGlobalSingleton(
-  Symbol.for("o.sqliteWriteAdmissionServices"),
+  Symbol.for("aurotrone.sqliteWriteAdmissionServices"),
   () => new Map<string, Set<() => void>>(),
 );
 const writeAdmissionLocations = new WeakMap<DatabaseSync, string | null>();
@@ -288,12 +288,12 @@ function runSqliteTransactionSync<T>(
   options?: SqliteTransactionOptions,
 ): T {
   if (db.isTransaction) {
-    db.exec("SAVEPOINT o_tx_nested");
+    db.exec("SAVEPOINT aurotrone_tx_nested");
     try {
       const result = runSqliteReadOperationSync(db, operation);
       assertSyncTransactionResult(result);
       assertTransactionUsable(db);
-      db.exec("RELEASE SAVEPOINT o_tx_nested");
+      db.exec("RELEASE SAVEPOINT aurotrone_tx_nested");
       return result;
     } catch (error) {
       const failure = db[abortedTransactionSymbol];
@@ -301,8 +301,8 @@ function runSqliteTransactionSync<T>(
         throw failure.error;
       }
       try {
-        db.exec("ROLLBACK TO SAVEPOINT o_tx_nested");
-        db.exec("RELEASE SAVEPOINT o_tx_nested");
+        db.exec("ROLLBACK TO SAVEPOINT aurotrone_tx_nested");
+        db.exec("RELEASE SAVEPOINT aurotrone_tx_nested");
       } catch {
         discardUnsafeConnection(db, error);
       }

@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vite
 import { createSuiteLogPathTracker } from "./log-test-helpers.js";
 import { flushLogger, getLogger, resetLogger, setLoggerOverride } from "./logger.js";
 
-const logPathTracker = createSuiteLogPathTracker("o-log-cap-");
+const logPathTracker = createSuiteLogPathTracker("aurotrone-log-cap-");
 
 let logPath = "";
 const configure = (settings: Parameters<typeof setLoggerOverride>[0] = {}) =>
@@ -68,7 +68,7 @@ it("structures rotation failure diagnostics for JSON console output", async () =
 
 it.each([
   { name: "default rolling", prefix: "aurotrone", rolls: true },
-  { name: "explicit profile-shaped", prefix: "o-dev", rolls: false },
+  { name: "explicit profile-shaped", prefix: "aurotrone-dev", rolls: false },
 ])("$name loggers respect date changes", async ({ prefix, rolls }) => {
   const logDir = path.dirname(logPath);
   const firstDay = path.join(logDir, `${prefix}-2026-01-01.log`);

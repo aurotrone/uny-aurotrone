@@ -82,14 +82,14 @@ suite.define(() => {
       await preview.waitFor({ state: "hidden" });
       await palette.getByRole("button", { name: "Remove image-0.png", exact: true }).click();
       await expect.poll(() => images.count()).toBe(1);
-      expect(await page.locator("o-image-lightbox").count()).toBe(0);
+      expect(await page.locator("aurotrone-image-lightbox").count()).toBe(0);
       await input.press("Escape");
       await input.waitFor({ state: "hidden" });
       await page.keyboard.press("ControlOrMeta+K");
       await input.waitFor({ state: "visible" });
       expect(await input.inputValue()).toBe("Compare these images");
       expect(await images.count()).toBe(1);
-      expect(await page.locator("o-image-lightbox").count()).toBe(0);
+      expect(await page.locator("aurotrone-image-lightbox").count()).toBe(0);
       expect(page.url()).toBe(url);
       expect(await composer.inputValue()).toBe(foregroundDraft);
       expect(await gateway.getRequests("sessions.create")).toEqual([]);

@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { StickerFormatType } from "discord-api-types/v10";
-import type { LookupFn } from "o/plugin-sdk/ssrf-runtime";
+import type { LookupFn } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveMediaList } from "./message-media.js";
 

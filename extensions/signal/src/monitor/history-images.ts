@@ -1,15 +1,15 @@
 import {
   formatInboundEnvelope,
   type ChannelInboundMediaInput,
-} from "o/plugin-sdk/channel-inbound";
-import { resolveChannelGroups } from "o/plugin-sdk/channel-policy";
-import { isControlCommandMessage } from "o/plugin-sdk/command-detection";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { resolveChannelGroups } from "aurotrone/plugin-sdk/channel-policy";
+import { isControlCommandMessage } from "aurotrone/plugin-sdk/command-detection";
 import {
   resolveChannelContextVisibilityMode,
   shouldIncludeSupplementalContext,
-} from "o/plugin-sdk/context-visibility-runtime";
-import { kindFromMime } from "o/plugin-sdk/media-runtime";
-import { createChannelHistoryWindow } from "o/plugin-sdk/reply-history";
+} from "aurotrone/plugin-sdk/context-visibility-runtime";
+import { kindFromMime } from "aurotrone/plugin-sdk/media-runtime";
+import { createChannelHistoryWindow } from "aurotrone/plugin-sdk/reply-history";
 import type { SignalAccountConfig } from "../account-types.js";
 import { isSignalSenderAllowed, type SignalSender } from "../identity.js";
 import { formatSignalMediaText } from "../media-text.js";

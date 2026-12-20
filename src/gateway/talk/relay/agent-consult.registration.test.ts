@@ -18,9 +18,9 @@ import {
   updateRpcSourceSessionId,
 } from "../../../sessions/session-controller.rpc-sources.js";
 import { rpcSourceTesting } from "../../../sessions/session-lifecycle-admission.test-support.js";
-import { closeOAgentDatabasesAsync } from "../../../state/o-agent-db-lifecycle.js";
-import { resolveOAgentSqlitePath } from "../../../state/o-agent-db.paths.js";
-import { runOAgentWriteAdmission } from "../../../state/o-agent-write-admission.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../../state/aurotrone-agent-db-lifecycle.js";
+import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
+import { runAurotroneAgentWriteAdmission } from "../../../state/aurotrone-agent-write-admission.js";
 import {
   captureClientVoiceSessionSettlement,
   prepareClientVoiceSessionClose,
@@ -32,7 +32,7 @@ import * as voiceSessions from "../../../talk/client-voice-session.js";
 import { clientVoiceSessionTesting } from "../../../talk/client-voice-session.test-support.js";
 import type { RealtimeVoiceBridgeCreateRequest } from "../../../talk/provider-contexts.js";
 import { captureEnv, setTestEnvValue } from "../../../test-utils/env.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { cleanupSessionStateForTest } from "../../../test-utils/session-state-cleanup.js";
 import { claimRpcSourceForTest, createRpcSourceForTest } from "../../test-helpers.rpc-source.js";
 import type { GatewayControlOwner } from "../client-agent-consult.types.js";
@@ -478,7 +478,7 @@ it("retries a known refused voice write in the database admitted by its creator"
     key: "agent:fresh:main",
   });
   const agentId = relay.sessionTarget.agentId;
-  const originalPath = resolveOAgentSqlitePath({ agentId });
+  const originalPath = resolveAurotroneAgentSqlitePath({ agentId });
   expect(existsSync(originalPath)).toBe(false);
   let writer: ClientVoiceSessionWriter | undefined;
   const create = voiceSessions.createOrResumeClientVoiceSession;
@@ -509,7 +509,7 @@ it("retries a known refused voice write in the database admitted by its creator"
     setTestEnvValue("AUROTRONE_STATE_DIR", successor);
     expect(await ensureRelayVoiceSession(relay)).toBe(true);
     expect(readVoiceSessionRecord(agentId, relay.id, { env: originalEnv })?.status).toBe("open");
-    expect(existsSync(resolveOAgentSqlitePath({ agentId }))).toBe(false);
+    expect(existsSync(resolveAurotroneAgentSqlitePath({ agentId }))).toBe(false);
   } finally {
     admission.mockRestore();
     creation.mockRestore();
@@ -522,9 +522,9 @@ it("retries a known refused voice write in the database admitted by its creator"
 it("refuses a replaced physical source on the already-created fast path", async () => {
   const { relay } = await createRelay({ connId: "conn-replaced-source" });
   expect(await ensureRelayVoiceSession(relay)).toBe(true);
-  const sourcePath = resolveOAgentSqlitePath({ agentId: "main" });
+  const sourcePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
   const displaced = `${sourcePath}.original`;
-  await closeOAgentDatabasesAsync(process.env.AUROTRONE_STATE_DIR!);
+  await closeAurotroneAgentDatabasesAsync(process.env.AUROTRONE_STATE_DIR!);
   renameSync(sourcePath, displaced);
   copyFileSync(displaced, sourcePath);
   const replacement = readFileSync(sourcePath);
@@ -532,7 +532,7 @@ it("refuses a replaced physical source on the already-created fast path", async 
     expect(await ensureRelayVoiceSession(relay)).toBe(false);
     expect(readFileSync(sourcePath)).toEqual(replacement);
   } finally {
-    await closeOAgentDatabasesAsync(process.env.AUROTRONE_STATE_DIR!);
+    await closeAurotroneAgentDatabasesAsync(process.env.AUROTRONE_STATE_DIR!);
     unlinkSync(sourcePath);
     renameSync(displaced, sourcePath);
     await closeRelaySession(relay, "completed");
@@ -542,7 +542,7 @@ it("refuses a replaced physical source on the already-created fast path", async 
 it.each([false, true])(
   "keeps accepted registration and close on the creating source after a state switch (coalesced=%s)",
   (coalesced) =>
-    withOTestState({ label: "relay-source-switch", scenario: "minimal" }, async () => {
+    withAurotroneTestState({ label: "relay-source-switch", scenario: "minimal" }, async () => {
       await ensureClientVoiceAgentSessionEntry({
         agentId: "main",
         sessionKey: "agent:main:main",
@@ -562,7 +562,7 @@ it.each([false, true])(
       const persistence = prepareClientVoiceSessionClose();
       const acceptedClose = captureClientVoiceSessionSettlement();
       const gate = createEnteredGate();
-      const blocker = runOAgentWriteAdmission({ agentId: binding.agentId }, gate.wait);
+      const blocker = runAurotroneAgentWriteAdmission({ agentId: binding.agentId }, gate.wait);
       await gate.entered;
       const creating = coalesced ? ensureRelayVoiceSession(relay) : undefined;
       let release: (() => void) | undefined;
@@ -639,7 +639,7 @@ it.for(["current", "caller", "relay", "controller"] as const)(
     let release: (() => void) | undefined;
     const registerVoice = vi.fn<NonNullable<Parameters<typeof registerRun>[0]["registerVoice"]>>(
       async (assertCurrent, physicalSource, onRegistered) => {
-        blocker = runOAgentWriteAdmission({ agentId: "main" }, async () => {
+        blocker = runAurotroneAgentWriteAdmission({ agentId: "main" }, async () => {
           await queueGate.hold();
         });
         await queueGate.entered;

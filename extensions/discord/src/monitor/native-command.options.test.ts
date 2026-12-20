@@ -4,14 +4,14 @@ import {
   ChannelType,
   InteractionContextType,
 } from "discord-api-types/v10";
-import type { ChatCommandDefinition } from "o/plugin-sdk/command-auth-native";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { useBundledProviderPolicyArtifactsForTest } from "o/plugin-sdk/plugin-test-runtime";
+import type { ChatCommandDefinition } from "aurotrone/plugin-sdk/command-auth-native";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { useBundledProviderPolicyArtifactsForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { installDiscordIngressTestRuntime } from "../test-support/ingress-runtime.js";
 import { createDiscordLivePolicyReader } from "./live-policy.js";
@@ -19,9 +19,9 @@ import type { DiscordLivePolicy, DiscordLivePolicyReader } from "./live-policy.j
 
 const { loadModelCatalogMock } = vi.hoisted(() => ({ loadModelCatalogMock: vi.fn() }));
 
-vi.mock("o/plugin-sdk/runtime-env", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/runtime-env")>(
-    "o/plugin-sdk/runtime-env",
+vi.mock("aurotrone/plugin-sdk/runtime-env", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/runtime-env")>(
+    "aurotrone/plugin-sdk/runtime-env",
   );
   return {
     ...actual,
@@ -36,14 +36,14 @@ vi.mock("o/plugin-sdk/runtime-env", async () => {
   };
 });
 
-vi.mock("o/plugin-sdk/agent-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/agent-runtime", () => ({
   getPreparedModelCatalogSnapshot: loadModelCatalogMock,
-  resolveAgentDir: (_cfg: OConfig, agentId: string) => `/tmp/agents/${agentId}/agent`,
-  resolveAgentWorkspaceDir: (_cfg: OConfig, agentId: string) => `/tmp/workspaces/${agentId}`,
+  resolveAgentDir: (_cfg: AurotroneConfig, agentId: string) => `/tmp/agents/${agentId}/agent`,
+  resolveAgentWorkspaceDir: (_cfg: AurotroneConfig, agentId: string) => `/tmp/workspaces/${agentId}`,
   resolveHumanDelayConfig: () => undefined,
 }));
 
-let listNativeCommandSpecs: typeof import("o/plugin-sdk/command-auth-native").listNativeCommandSpecs;
+let listNativeCommandSpecs: typeof import("aurotrone/plugin-sdk/command-auth-native").listNativeCommandSpecs;
 type CreateCommand = typeof import("./native-command.js").createDiscordNativeCommand;
 let createDiscordNativeCommand: CreateCommand;
 let buildDiscordCommandOptions: typeof import("./native-command.options.js").buildDiscordCommandOptions;
@@ -51,7 +51,7 @@ let nativeCommandContext: typeof import("./native-command.dispatch.test-support.
 
 function createNativeCommand(
   spec: string | Parameters<CreateCommand>[0]["command"],
-  { cfg = {}, readPolicy }: { readPolicy?: DiscordLivePolicyReader; cfg?: OConfig } = {},
+  { cfg = {}, readPolicy }: { readPolicy?: DiscordLivePolicyReader; cfg?: AurotroneConfig } = {},
 ): ReturnType<CreateCommand> {
   const command =
     typeof spec === "string"
@@ -79,7 +79,7 @@ function autocompleteFor(command: Pick<ReturnType<CreateCommand>, "options">, na
 
 type CommandArg = NonNullable<ChatCommandDefinition["args"]>[number];
 
-function pluginCommand(name: string, arg: Partial<CommandArg>, cfg: OConfig) {
+function pluginCommand(name: string, arg: Partial<CommandArg>, cfg: AurotroneConfig) {
   return createNativeCommand(
     {
       name,
@@ -99,8 +99,8 @@ function pluginCommand(name: string, arg: Partial<CommandArg>, cfg: OConfig) {
 }
 
 function createAllowedGuildAutocompleteConfig(
-  commands: NonNullable<OConfig["commands"]>,
-): OConfig {
+  commands: NonNullable<AurotroneConfig["commands"]>,
+): AurotroneConfig {
   return {
     commands,
     channels: {
@@ -139,7 +139,7 @@ function autocompleteInteraction({
 }
 
 const expectedChoices = (...values: string[]) => values.map((value) => ({ name: value, value }));
-const dmConfig = (dmPolicy: "pairing" | "disabled"): OConfig => ({
+const dmConfig = (dmPolicy: "pairing" | "disabled"): AurotroneConfig => ({
   channels: { discord: { dmPolicy, allowFrom: [] } },
 });
 
@@ -160,7 +160,7 @@ const blockedGuildMember = {
 };
 
 beforeAll(async () => {
-  ({ listNativeCommandSpecs } = await import("o/plugin-sdk/command-auth-native"));
+  ({ listNativeCommandSpecs } = await import("aurotrone/plugin-sdk/command-auth-native"));
   ({ createDiscordNativeCommand } = await import("./native-command.js"));
   ({ buildDiscordCommandOptions } = await import("./native-command.options.js"));
   ({ nativeCommandContext } = await import("./native-command.dispatch.test-support.js"));
@@ -208,7 +208,7 @@ it("uses autocomplete for /acp action so inline action values are accepted", asy
 });
 
 it("uses the routed agent cutoff in fast mode autocomplete", async () => {
-  const { findCommandByNativeName } = await import("o/plugin-sdk/native-command-registry");
+  const { findCommandByNativeName } = await import("aurotrone/plugin-sdk/native-command-registry");
   const command = findCommandByNativeName("fast", "discord");
   if (!command) {
     throw new Error("missing fast command");
@@ -270,8 +270,8 @@ it("passes the effective agent runtime into dynamic /think choices", async () =>
   });
 
   agentRuntime = "aurotrone";
-  const oRespond = await runAutocomplete(autocomplete);
-  expect(oRespond).toHaveBeenCalledWith(expectedChoices("max", "ultra"));
+  const aurotroneRespond = await runAutocomplete(autocomplete);
+  expect(aurotroneRespond).toHaveBeenCalledWith(expectedChoices("max", "ultra"));
 });
 
 it("returns empty autocomplete before its deadline when policy later rejects", async () => {
@@ -355,18 +355,18 @@ it("keeps plugin command autocomplete aligned with dispatch owner checks", async
 });
 
 it("refreshes autocomplete authorization and dynamic choices between invocations", async () => {
-  const sourceCfg: OConfig = {
+  const sourceCfg: AurotroneConfig = {
     session: { dmScope: "main" },
     channels: { discord: { dm: { enabled: true }, dmPolicy: "disabled" } },
   };
-  const runtimeCfg: OConfig = {
+  const runtimeCfg: AurotroneConfig = {
     session: { dmScope: "per-channel-peer" },
     channels: { discord: { dm: { enabled: true }, dmPolicy: "open", allowFrom: ["*"] } },
   };
   const command = pluginCommand(
     "scope",
     {
-      choices: ({ cfg }: { cfg?: OConfig }) => {
+      choices: ({ cfg }: { cfg?: AurotroneConfig }) => {
         const dmScope = cfg?.session?.dmScope ?? "missing";
         return [{ label: dmScope, value: dmScope }];
       },

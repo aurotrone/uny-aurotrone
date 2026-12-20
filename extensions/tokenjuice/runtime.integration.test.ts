@@ -3,13 +3,13 @@ import path from "node:path";
 import {
   createAgentToolResultMiddlewareRunner,
   type AgentToolResultMiddlewareEvent,
-} from "o/plugin-sdk/agent-harness";
-import { capturePluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/agent-harness";
+import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { clearRuleCache, loadRules } from "tokenjuice";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import plugin from "./index.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { createTokenjuiceAgentToolResultMiddleware } from "./tool-result-middleware.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);

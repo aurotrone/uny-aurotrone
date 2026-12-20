@@ -9,13 +9,13 @@ import {
   type DatabasePathIdentity,
 } from "../../infra/sqlite-worker-identity.js";
 import { resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
-import type { AgentDatabaseRegistryChange } from "../../state/o-agent-db-contract.js";
-import type { OAgentDatabaseExecution } from "../../state/o-agent-execution-contract.js";
-import { toAgentExecutionConstraints } from "../../state/o-agent-execution-scope.js";
+import type { AgentDatabaseRegistryChange } from "../../state/aurotrone-agent-db-contract.js";
+import type { AurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution-contract.js";
+import { toAgentExecutionConstraints } from "../../state/aurotrone-agent-execution-scope.js";
 import {
-  captureOAgentDatabaseExecution,
-  supportsOAgentDatabaseExecution,
-} from "../../state/o-agent-execution.js";
+  captureAurotroneAgentDatabaseExecution,
+  supportsAurotroneAgentDatabaseExecution,
+} from "../../state/aurotrone-agent-execution.js";
 import { patchSessionEntryCore } from "./session-accessor.entry.js";
 import { captureMemoryExactSessionReader } from "./session-accessor.memory-exact-read.js";
 import { createSessionEntryWithTranscriptInScope } from "./session-accessor.sqlite-creation.js";
@@ -138,7 +138,7 @@ function captureSessionEntryDatabasePreparation(
     }
   }
   const registrationObservers = new Set<(change: AgentDatabaseRegistryChange) => void>();
-  let execution: OAgentDatabaseExecution | undefined;
+  let execution: AurotroneAgentDatabaseExecution | undefined;
   const assertSourceCurrent = () => {
     memory?.assertCurrent();
     execution?.assertCurrent();
@@ -194,7 +194,7 @@ function captureSessionEntryDatabasePreparation(
       }
       if (
         !isMainThread ||
-        !supportsOAgentDatabaseExecution(options) ||
+        !supportsAurotroneAgentDatabaseExecution(options) ||
         hasPreparedNativeSessionDeletion()
       ) {
         return undefined;
@@ -225,7 +225,7 @@ function captureSessionEntryDatabasePreparation(
         ]),
       };
     },
-    begin(retained: OAgentDatabaseExecution) {
+    begin(retained: AurotroneAgentDatabaseExecution) {
       execution = retained;
     },
   };
@@ -303,7 +303,7 @@ export function prepareSessionEntryMutationDatabases(
           };
           assertCurrent();
           const identity = target.identity;
-          const execution = captureOAgentDatabaseExecution(
+          const execution = captureAurotroneAgentDatabaseExecution(
             target.options,
             toAgentExecutionConstraints(identity),
           );

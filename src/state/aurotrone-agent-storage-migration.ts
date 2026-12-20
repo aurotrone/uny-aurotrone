@@ -1,12 +1,12 @@
 import type { DatabaseSync } from "node:sqlite";
 import { migrateMemoryIndexStorage } from "../../packages/memory-host-sdk/src/host/memory-schema.js";
 import { migrateSessionCostUsageRollupStorage } from "../infra/session-cost-usage-cache-migration.js";
-import { TRANSCRIPT_FTS_ROW_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import * as maintenanceAuthority from "./o-agent-db-lease.js";
-import { withoutAgentColdCleanupMarks } from "./o-agent-session-transcript-archive-schema.js";
-import { withoutAgentOptionalReferencesIndex } from "./o-agent-storage-schema.js";
-import { migrateDeployedTranscriptFtsRowsInTransaction } from "./o-agent-transcript-fts-schema.js";
-import { migrateTranscriptPayloadStorageInTransaction } from "./o-agent-transcript-payload-migration.js";
+import { TRANSCRIPT_FTS_ROW_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import * as maintenanceAuthority from "./aurotrone-agent-db-lease.js";
+import { withoutAgentColdCleanupMarks } from "./aurotrone-agent-session-transcript-archive-schema.js";
+import { withoutAgentOptionalReferencesIndex } from "./aurotrone-agent-storage-schema.js";
+import { migrateDeployedTranscriptFtsRowsInTransaction } from "./aurotrone-agent-transcript-fts-schema.js";
+import { migrateTranscriptPayloadStorageInTransaction } from "./aurotrone-agent-transcript-payload-migration.js";
 
 export function migrateAgentStorageInTransaction(
   db: DatabaseSync,

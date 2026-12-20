@@ -12,7 +12,7 @@ import { prepareThinkingProfileFixture } from "../../src/agents/model-profile-th
 import { resolveThinkingSelectionForModel } from "../../src/auto-reply/thinking.js";
 import { registerSingleProviderPlugin } from "../../src/plugin-sdk/plugin-test-runtime.js";
 import { buildOpenAICompatibleLiveModels } from "../../src/plugin-sdk/provider-catalog-live-runtime.js";
-import { discoverOPlugins } from "../../src/plugins/discovery.js";
+import { discoverAurotronePlugins } from "../../src/plugins/discovery.js";
 import { loadPluginManifestRegistryCore } from "../../src/plugins/manifest-registry.js";
 import { loadPluginManifest } from "../../src/plugins/manifest.js";
 import { createPluginCache, withPluginCache } from "../../src/plugins/plugin-cache.js";
@@ -30,10 +30,10 @@ const pluginRoot = path.join(repoRoot, "extensions/deepseek");
 const flashId = "deepseek-v4-flash";
 const ids = [flashId, "deepseek-v4-pro", "deepseek-v4-flash-vision-exp", "deepseek-flash"];
 const expectedProfiles = new Map([
-  [flashId, "o/deepseek-v4-flash"],
-  ["deepseek-v4-pro", "o/deepseek-v4-pro"],
-  ["deepseek-v4-flash-vision-exp", "o/deepseek-v4-flash-vision-exp"],
-  ["deepseek-flash", "o/deepseek-flash"],
+  [flashId, "aurotrone/deepseek-v4-flash"],
+  ["deepseek-v4-pro", "aurotrone/deepseek-v4-pro"],
+  ["deepseek-v4-flash-vision-exp", "aurotrone/deepseek-v4-flash-vision-exp"],
+  ["deepseek-flash", "aurotrone/deepseek-flash"],
 ]);
 
 it("publishes the actual YAML default as unmarked catalog values", async () => {
@@ -53,7 +53,7 @@ it("publishes the actual YAML default as unmarked catalog values", async () => {
     );
     expect(yaml.spec.common?.behavior?.chat?.defaults?.reasoning?.level).toBe("high");
     expect(PROVIDER_MANIFEST_MODEL_DEFAULTS).toContainEqual({
-      profileId: "o/deepseek-v4-flash",
+      profileId: "aurotrone/deepseek-v4-flash",
       pluginId: "deepseek",
       providerCatalogEntry: "./provider-discovery.ts",
       packagedProviderCatalogEntry: "./dist/provider-discovery.js",
@@ -78,7 +78,7 @@ it("publishes the actual YAML default as unmarked catalog values", async () => {
         },
         {
           pluginId: "seeds",
-          manifestPath: "seeds/o.plugin.json",
+          manifestPath: "seeds/aurotrone.plugin.json",
           manifest: {
             modelCatalog: {
               providers: { anthropic: { models: seeds }, openai: { models: seeds } },
@@ -129,7 +129,7 @@ it("publishes the actual YAML default as unmarked catalog values", async () => {
 it("carries the admitted source through the registered catalog to generic thinking", async () => {
   await using cache = createPluginCache();
   await withPluginCache(cache, async () => {
-    const discovery = discoverOPlugins({
+    const discovery = discoverAurotronePlugins({
       rootScope: "bundled",
       bundledRoot: path.join(repoRoot, "extensions"),
       installRecords: {},

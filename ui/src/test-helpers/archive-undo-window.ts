@@ -3,10 +3,10 @@ import "../lib/toast-host.tsx";
 import { waitForFast } from "./wait-for.ts";
 
 export async function closeArchiveUndoToast(): Promise<void> {
-  let host = document.querySelector("o-toast-host");
+  let host = document.querySelector("aurotrone-toast-host");
   const mounted = !host;
   if (!host) {
-    host = document.createElement("o-toast-host");
+    host = document.createElement("aurotrone-toast-host");
     document.body.append(host);
   }
   const findUndo = () =>

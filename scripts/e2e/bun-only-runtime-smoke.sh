@@ -8,7 +8,7 @@ set -Eeuo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/e2e/lib/bun-global-install/ai-candidate.sh"
 PACKAGE_TGZ="${AUROTRONE_BUN_ONLY_SMOKE_PACKAGE_TGZ:?set AUROTRONE_BUN_ONLY_SMOKE_PACKAGE_TGZ}"
-ARTIFACT_DIR="${AUROTRONE_BUN_ONLY_SMOKE_ARTIFACT_DIR:-$(mktemp -d "${TMPDIR:-/tmp}/o-bun-only.XXXXXX")}"
+ARTIFACT_DIR="${AUROTRONE_BUN_ONLY_SMOKE_ARTIFACT_DIR:-$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-bun-only.XXXXXX")}"
 mkdir -p "$ARTIFACT_DIR"
 ARTIFACT_DIR="$(cd "$ARTIFACT_DIR" && pwd)"
 echo "Bun-only smoke artifacts: $ARTIFACT_DIR"

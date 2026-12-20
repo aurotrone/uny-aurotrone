@@ -57,7 +57,7 @@ suite.define(() => {
         });
         await page.goto(`${suite.server.baseUrl}chat`);
         await page.getByText("Ready. A plain link:", { exact: false }).waitFor();
-        const cards = page.locator("o-browser-tab-card");
+        const cards = page.locator("aurotrone-browser-tab-card");
         expect(await cards.count()).toBe(0);
         for (const selector of [".chat-activity-group__summary", ".chat-tool-msg-summary"]) {
           for (const summary of await page.locator(selector).all()) {

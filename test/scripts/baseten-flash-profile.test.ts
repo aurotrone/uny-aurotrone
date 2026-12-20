@@ -9,7 +9,7 @@ import { loadBundledProviderPlugin } from "../helpers/media-generation/bundled-p
 
 const provider = "baseten";
 const modelId = "deepseek-ai/DeepSeek-V4.1-Flash";
-const profileId = "o/baseten-deepseek-v4-1-flash";
+const profileId = "aurotrone/baseten-deepseek-v4-1-flash";
 const identity = { provider, modelId, wireModelId: modelId };
 const route = { ...identity, runtime: "aurotrone" };
 const high = { requestedLevel: "high", level: "high", supported: true };
@@ -59,11 +59,11 @@ it("attributes Baseten Flash through the source policy and the registered runtim
     expect(resolved.context.classes).toContain("aurotrone:baseten-deepseek-v4-1-flash");
     expect(resolved.selection.source).toBe("class");
     expect(resolved.profileId).toBe(profileId);
-    expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["o/base", profileId]);
+    expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["aurotrone/base", profileId]);
     expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "high" });
     expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
       profileId,
-      packIdentity: "o/built-in",
+      packIdentity: "aurotrone/built-in",
       inherited: false,
     });
   }
@@ -120,7 +120,7 @@ it("rejects unrelated routes and ignores stale or incompatible Flash defaults", 
     { modelParams: { canonicalModelId: "other" } },
   ]) {
     const prepared = prepareCandidateModelProfile({ ...route, ...change, policy: plugin });
-    expect(prepared.modelProfile.resolved.profileId).toBe("o/base");
+    expect(prepared.modelProfile.resolved.profileId).toBe("aurotrone/base");
   }
   for (const change of [
     { id: "other" },
@@ -137,7 +137,7 @@ it("keeps Pro on its own native default", () => {
   const model = "deepseek-ai/DeepSeek-V4-Pro-0813";
   const sibling = { ...route, modelId: model, wireModelId: model, policy: plugin };
   const preparedModelProfile = prepareCandidateModelProfile(sibling);
-  expect(preparedModelProfile.modelProfile.resolved.profileId).toBe("o/base");
+  expect(preparedModelProfile.modelProfile.resolved.profileId).toBe("aurotrone/base");
   expect(resolveThinkingSelection({ ...query, model, preparedModelProfile })).toStrictEqual({
     requestedLevel: "low",
     level: "low",
@@ -157,7 +157,7 @@ it.each(["zai-org/GLM-5.2", "zai-org/GLM-5.2-Fast"])(
     });
     for (const prepared of [cold, preparedModelProfile]) {
       const { resolved } = prepared.modelProfile;
-      expect(resolved.profileId).toBe("o/baseten-glm-5-2");
+      expect(resolved.profileId).toBe("aurotrone/baseten-glm-5-2");
       expect(resolved.selection.source).toBe("class");
       expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
         profileId: resolved.profileId,
@@ -213,7 +213,7 @@ it("attributes the binary default only to the bundled Nemotron route", () => {
   });
   for (const prepared of [cold, preparedModelProfile]) {
     const { resolved } = prepared.modelProfile;
-    expect(resolved.profileId).toBe("o/baseten-binary-template");
+    expect(resolved.profileId).toBe("aurotrone/baseten-binary-template");
     expect(resolved.selection.source).toBe("class");
     expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
       profileId: resolved.profileId,
@@ -230,7 +230,7 @@ it("attributes the binary default only to the bundled Nemotron route", () => {
   ]) {
     expect(
       prepareCandidateModelProfile({ ...candidate, ...other }).modelProfile.resolved.profileId,
-    ).toBe("o/base");
+    ).toBe("aurotrone/base");
   }
   const params = { ...query, model, preparedModelProfile };
   const off = { requestedLevel: "off", level: "off", supported: true };

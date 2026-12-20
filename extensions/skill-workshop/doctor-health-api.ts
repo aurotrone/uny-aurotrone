@@ -1,6 +1,6 @@
-import { listAgentIds } from "o/plugin-sdk/agent-scope-runtime";
-import type { HealthCheck, HealthFinding } from "o/plugin-sdk/health";
-import { resolveEffectiveEnableState } from "o/plugin-sdk/plugin-config-runtime";
+import { listAgentIds } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { HealthCheck, HealthFinding } from "aurotrone/plugin-sdk/health";
+import { resolveEffectiveEnableState } from "aurotrone/plugin-sdk/plugin-config-runtime";
 import { resolveSkillWorkshopConfig } from "./src/config.js";
 import {
   detectSkillWorkshopToolPolicyDiagnostic,
@@ -43,7 +43,7 @@ function createSkillWorkshopToolPolicyCheck(
         const warning = severity === "warning";
         return {
           checkId: SKILL_WORKSHOP_TOOL_POLICY_CHECK_ID,
-          docsUrl: "https://docs.o.ai/tools/skill-workshop",
+          docsUrl: "https://docs.aurotrone.ai/tools/skill-workshop",
           severity,
           message: detail,
           path: source,

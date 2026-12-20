@@ -1,8 +1,8 @@
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/o-state-db-contract.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db-contract.js";
 import {
-  openExistingOStateWriter,
-  type ExistingOStateWriter,
-} from "../state/o-state-db-existing-write.js";
+  openExistingAurotroneStateWriter,
+  type ExistingAurotroneStateWriter,
+} from "../state/aurotrone-state-db-existing-write.js";
 import { isPostgresSqlConnection } from "./sql-connection.js";
 import { setSqliteBusyTimeout } from "./sqlite-busy-timeout.js";
 import { isSqliteLockError } from "./sqlite-error-diagnostics.js";
@@ -36,8 +36,8 @@ import {
   updateRunLedgerSchema,
 } from "./update-run-write.js";
 
-export function openUpdateRunWriter(options: UpdateRunLedgerOptions): ExistingOStateWriter {
-  return openExistingOStateWriter(options, {
+export function openUpdateRunWriter(options: UpdateRunLedgerOptions): ExistingAurotroneStateWriter {
+  return openExistingAurotroneStateWriter(options, {
     schemaSql: updateRunLedgerSchema,
     operationLabel: "update.run",
   });
@@ -59,7 +59,7 @@ export function recordUpdateRunMutationInWorker(
   command: UpdateRunWriteCommand,
   stateOptions: UpdateRunLedgerOptions,
   assertCurrent: (stage: "transaction" | "commit") => void,
-  writer: () => ExistingOStateWriter,
+  writer: () => ExistingAurotroneStateWriter,
 ): UpdateRunWriteOperations["updateRuns.recordStep"]["output"] {
   const { input } = command;
   const bookkeeping =

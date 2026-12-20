@@ -213,7 +213,7 @@ export function buildContractReplyPayloads(
   });
 }
 
-export function installOOwnedToolHooks(params?: {
+export function installAurotroneOwnedToolHooks(params?: {
   adjustedParams?: Record<string, unknown>;
   blockReason?: string;
 }) {
@@ -252,7 +252,7 @@ export function installCodexToolResultMiddleware(
   return { middleware };
 }
 
-export function resetOOwnedToolHooks(): void {
+export function resetAurotroneOwnedToolHooks(): void {
   resetGlobalHookRunner();
   resetPluginRuntimeStateForTest();
   resetAdjustedParamsByToolCallIdForTests();

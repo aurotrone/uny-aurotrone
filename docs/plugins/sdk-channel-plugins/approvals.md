@@ -73,11 +73,11 @@ should use the nested request payload.
   the common case.
 - If a channel can infer stable owner-like DM identities from existing config,
   use `createResolvedApproverActionAuthAdapter` from
-  `o/plugin-sdk/approval-runtime` to restrict same-chat `/approve`
+  `aurotrone/plugin-sdk/approval-runtime` to restrict same-chat `/approve`
   without adding approval-specific core logic.
 - If custom approval auth intentionally allows only same-chat fallback, return
   `markImplicitSameChatApprovalAuthorization({ authorized: true })` from
-  `o/plugin-sdk/approval-auth-runtime`; otherwise core treats the
+  `aurotrone/plugin-sdk/approval-auth-runtime`; otherwise core treats the
   result as explicit approver authorization.
 - If a channel-owned native callback resolves approvals directly, use
   `isImplicitSameChatApprovalAuthorization(...)` before resolving so implicit
@@ -106,12 +106,12 @@ should use the nested request payload.
 If a channel needs native approval delivery, keep channel code focused on
 target normalization plus transport/presentation facts. Use
 `createChannelExecApprovalProfileAsync` from
-`o/plugin-sdk/approval-client-runtime`,
+`aurotrone/plugin-sdk/approval-client-runtime`,
 `createChannelNativeOriginTargetResolverAsync` and
 `createChannelApproverDmTargetResolverAsync` from
-`o/plugin-sdk/approval-native-runtime`, and
+`aurotrone/plugin-sdk/approval-native-runtime`, and
 `createApproverRestrictedNativeApprovalCapabilityAsync` from
-`o/plugin-sdk/approval-delivery-runtime`.
+`aurotrone/plugin-sdk/approval-delivery-runtime`.
 
 The capability factory returns its object synchronously. Core awaits the
 returned `authorizeActorActionAsync`, `getExecInitiatingSurfaceStateAsync`,
@@ -122,9 +122,9 @@ delivery capabilities and targets from `nativeAsync` and await them; see the
 
 Put the channel-specific facts behind `approvalCapability.nativeRuntimeAsync`,
 ideally via `createChannelApprovalNativeRuntimeAdapterAsync(...)` from
-`o/plugin-sdk/approval-handler-runtime` or
+`aurotrone/plugin-sdk/approval-handler-runtime` or
 `createLazyChannelApprovalNativeRuntimeAdapterAsync(...)` from
-`o/plugin-sdk/approval-handler-adapter-runtime`, so core can assemble the
+`aurotrone/plugin-sdk/approval-handler-adapter-runtime`, so core can assemble the
 handler and own request filtering, routing, dedupe, expiry, gateway
 subscription, and routed-elsewhere notices.
 
@@ -168,7 +168,7 @@ iMessage native poll and reaction indexes follow the same rule after a restart.
 Other approval helpers:
 
 - Use `truncateExecApprovalCommand` from
-  `o/plugin-sdk/approval-reply-runtime` for shorter previews of already-sanitized
+  `aurotrone/plugin-sdk/approval-reply-runtime` for shorter previews of already-sanitized
   exec command text. It keeps both ends at grapheme boundaries and counts hidden
   UTF-16 units within the supplied display budget; short text is unchanged.
   `resolveExecApprovalReviewUrl` from the same subpath returns a full-review link
@@ -176,7 +176,7 @@ Other approval helpers:
   no public origin is available or the Control UI is disabled.
 
 - Use `settleApprovalReaction` from
-  `o/plugin-sdk/approval-reaction-runtime` for explicitly authorized
+  `aurotrone/plugin-sdk/approval-reaction-runtime` for explicitly authorized
   reaction decisions. It checks the supplied approvers and actor authorization,
   loads the Gateway resolver lazily, and awaits `clearTarget` for every terminal
   result (including a losing click) or approval-not-found error. Keep transport
@@ -193,7 +193,7 @@ Other approval helpers:
   propagate without being reported as Gateway resolution failures.
 - Use `formatChannelApprovalResolvedLabel` and
   `buildSystemAgentApprovalResolvedText` from
-  `o/plugin-sdk/approval-runtime` for terminal presentation.
+  `aurotrone/plugin-sdk/approval-runtime` for terminal presentation.
   Rich labels preserve application-status precedence; prose preserves denial
   precedence, because a denied system change can also report `not-applied`.
   Both prioritize cancellation. Pass a decision formatter for transport-specific
@@ -206,7 +206,7 @@ Other approval helpers:
   `matchesApprovalRequestSessionFilter` export have been retired. The core
   implementations are unchanged.
 - Use `createNativeApprovalControlRegistry` from
-  `o/plugin-sdk/approval-runtime` for process-local native card
+  `aurotrone/plugin-sdk/approval-runtime` for process-local native card
   tokens. Each instance owns a 1,024-binding FIFO registry and holds its claim
   through Gateway resolution and the terminal card update. Missing approvals
   retire their tokens; other failures release the claim for retry. Plugins
@@ -214,7 +214,7 @@ Other approval helpers:
   retain their lookup-expiry policy through `releaseClaimOnLookupExpiry`, and
   use `onComplete` for transport-owned cleanup such as manual-prompt suppression.
 - Use `createNativeApprovalChannelRouteGates` from
-  `o/plugin-sdk/approval-native-runtime` when a channel supports both
+  `aurotrone/plugin-sdk/approval-native-runtime` when a channel supports both
   session-origin native delivery and explicit approval forwarding targets. The
   helper centralizes approval config selection, `mode` handling, agent/session
   filters, account binding, session-target matching, and target-list matching
@@ -239,7 +239,7 @@ Other approval helpers:
   delivery target itself should be normalized.
 - If the channel needs runtime-owned objects such as a client, token, Bolt
   app, or webhook receiver, register them through
-  `o/plugin-sdk/channel-runtime-context`. The generic runtime-context
+  `aurotrone/plugin-sdk/channel-runtime-context`. The generic runtime-context
   registry lets core bootstrap capability-driven handlers from channel
   startup state without adding approval-specific wrapper glue.
 - Reach for the lower-level `createChannelApprovalHandler` or
@@ -278,19 +278,19 @@ Other approval helpers:
 For hot channel entrypoints, prefer these narrower subpaths over the broader
 `approval-runtime` barrel when you only need one part of that family:
 
-- `o/plugin-sdk/approval-auth-runtime`
-- `o/plugin-sdk/approval-client-runtime`
-- `o/plugin-sdk/approval-delivery-runtime`
-- `o/plugin-sdk/approval-gateway-runtime`
-- `o/plugin-sdk/approval-reference-runtime`
-- `o/plugin-sdk/approval-handler-adapter-runtime`
-- `o/plugin-sdk/approval-handler-runtime`
-- `o/plugin-sdk/approval-native-runtime`
-- `o/plugin-sdk/approval-reply-runtime`
-- `o/plugin-sdk/channel-runtime-context`
+- `aurotrone/plugin-sdk/approval-auth-runtime`
+- `aurotrone/plugin-sdk/approval-client-runtime`
+- `aurotrone/plugin-sdk/approval-delivery-runtime`
+- `aurotrone/plugin-sdk/approval-gateway-runtime`
+- `aurotrone/plugin-sdk/approval-reference-runtime`
+- `aurotrone/plugin-sdk/approval-handler-adapter-runtime`
+- `aurotrone/plugin-sdk/approval-handler-runtime`
+- `aurotrone/plugin-sdk/approval-native-runtime`
+- `aurotrone/plugin-sdk/approval-reply-runtime`
+- `aurotrone/plugin-sdk/channel-runtime-context`
 
-Likewise, prefer `o/plugin-sdk/reply-runtime`,
-`o/plugin-sdk/reply-dispatch-runtime`,
-`o/plugin-sdk/reply-reference`, and
-`o/plugin-sdk/reply-chunking` over broader umbrella surfaces when you
+Likewise, prefer `aurotrone/plugin-sdk/reply-runtime`,
+`aurotrone/plugin-sdk/reply-dispatch-runtime`,
+`aurotrone/plugin-sdk/reply-reference`, and
+`aurotrone/plugin-sdk/reply-chunking` over broader umbrella surfaces when you
 do not need them all.

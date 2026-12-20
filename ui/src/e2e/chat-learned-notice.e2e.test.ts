@@ -22,7 +22,7 @@ suite.define(() => {
               { type: "toolCall", id: "check", name: "read", arguments: { path: "checks.txt" } },
             ],
             timestamp: 2000,
-            __o: { runId: "check-run" },
+            __aurotrone: { runId: "check-run" },
           },
           {
             role: "toolResult",
@@ -30,7 +30,7 @@ suite.define(() => {
             toolName: "read",
             content: "12 passed, 0 failed.",
             timestamp: 3000,
-            __o: { runId: "check-run" },
+            __aurotrone: { runId: "check-run" },
           },
           {
             role: "assistant",
@@ -38,7 +38,7 @@ suite.define(() => {
             content: answerText,
             stopReason: "stop",
             timestamp: 4000,
-            __o: { id: "answer", runId: "check-run" },
+            __aurotrone: { id: "answer", runId: "check-run" },
           },
         ];
         const text =
@@ -47,15 +47,15 @@ suite.define(() => {
           role: "assistant",
           provider: "aurotrone",
           model: "delivery-mirror",
-          api: "o-transcript",
+          api: "aurotrone-transcript",
           stopReason: "stop",
           timestamp: 5000,
           content: [{ type: "text", text }],
           idempotencyKey: "skill-workshop-notice:review-run",
-          __o: { id: "learned", idempotencyKey: "skill-workshop-notice:review-run" },
+          __aurotrone: { id: "learned", idempotencyKey: "skill-workshop-notice:review-run" },
           ...(format === "marked"
             ? {
-                oDeliveryMirror: {
+                aurotroneDeliveryMirror: {
                   kind: "plugin-notice",
                   pluginId: "skill-workshop",
                   type: "skills-changed",
@@ -73,7 +73,7 @@ suite.define(() => {
         };
         const gateway = await installMockGateway(page, { sessionKey, historyMessages: history });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
-        const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+        const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
         const answer = pane.getByText(answerText, { exact: true });
         const worked = pane.locator(".chat-work-group > .chat-activity-group__summary");
         const noticeText = (name: string) =>

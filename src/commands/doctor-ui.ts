@@ -13,7 +13,7 @@ import {
   readInstallOwner,
   type InstallOwner,
 } from "../infra/install-owner.js";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import { runCommandWithTimeout } from "../process/exec.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { resolveRuntimeServiceBuildId } from "../version.js";
@@ -34,7 +34,7 @@ type UiProtocolFreshnessIssue = {
 export async function detectUiProtocolFreshnessIssues(): Promise<
   readonly UiProtocolFreshnessIssue[]
 > {
-  const root = await resolveOPackageRoot({
+  const root = await resolveAurotronePackageRoot({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
     cwd: process.cwd(),
@@ -98,7 +98,7 @@ export function uiProtocolFreshnessIssueToHealthFinding(
     checkId: "core/doctor/ui-protocol-freshness",
     severity: "warning",
     category: "fix-now",
-    docsUrl: "https://docs.o.ai/web/control-ui",
+    docsUrl: "https://docs.aurotrone.ai/web/control-ui",
     message: formatUiProtocolFreshnessIssue(issue),
     path: issue.uiIndexPath,
     fixHint: issue.installOwner

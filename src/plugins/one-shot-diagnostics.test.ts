@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { createEmptyPluginRegistry } from "./registry-empty.js";
-import type { OPluginService, OPluginServiceContext } from "./types.js";
+import type { AurotronePluginService, AurotronePluginServiceContext } from "./types.js";
 
 const acquirePluginRegistryForInspection = vi.hoisted(() => vi.fn());
 const startPluginServices = vi.hoisted(() => vi.fn());
@@ -29,14 +29,14 @@ let cleanups: (() => unknown)[];
 const start = (config = otelEnabledConfig, suppressStdoutDiagnosticLogs = false) =>
   host.start({ config, suppressStdoutDiagnosticLogs });
 
-const otelEnabledConfig: OConfig = { diagnostics: { otel: { enabled: true } } };
+const otelEnabledConfig: AurotroneConfig = { diagnostics: { otel: { enabled: true } } };
 
 async function mockExporter(
-  overrides: Partial<OPluginService> = {},
+  overrides: Partial<AurotronePluginService> = {},
   origin: "bundled" | "workspace" = "bundled",
   real = false,
 ) {
-  const service: OPluginService = { id: exporterId, start() {}, ...overrides };
+  const service: AurotronePluginService = { id: exporterId, start() {}, ...overrides };
   const registry = createEmptyPluginRegistry();
   registry.services.push({
     pluginId: service.id,
@@ -103,7 +103,7 @@ it.each([
   ["diagnostics disabled", { diagnostics: { enabled: false, otel: { enabled: true } } }],
   ["otel disabled", { diagnostics: { otel: { enabled: false } } }],
 ])("skips plugin loading when otel export is not configured (%s)", async (_label, config) => {
-  const handle = await startWithoutHost({ config: config as OConfig });
+  const handle = await startWithoutHost({ config: config as AurotroneConfig });
 
   expect(handle).toBeNull();
   expect(acquirePluginRegistryForInspection).not.toHaveBeenCalled();
@@ -116,13 +116,13 @@ it.each([
 ] as const)(
   "suppresses $logsExporter stdout logs without changing caller config",
   async ({ logsExporter, logs }) => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       diagnostics: { otel: { enabled: true, logs: true, logsExporter } },
     };
     await mockExporter();
     const handle = await start(config, true);
     expect(handle).not.toBeNull();
-    const startParams = startPluginServices.mock.calls[0]?.[0] as { config: OConfig };
+    const startParams = startPluginServices.mock.calls[0]?.[0] as { config: AurotroneConfig };
     expect(startParams.config.diagnostics?.otel).toMatchObject({ logs, logsExporter: "otlp" });
     expect(config.diagnostics?.otel?.logsExporter).toBe(logsExporter);
   },
@@ -156,7 +156,7 @@ it.each([
     const drain = createDeferredCore();
     const flush = createDeferredCore();
     const exporterStop = vi.fn(() => flush.promise);
-    let internalDiagnostics: OPluginServiceContext["internalDiagnostics"];
+    let internalDiagnostics: AurotronePluginServiceContext["internalDiagnostics"];
     await mockExporter(
       {
         start: (context) => {

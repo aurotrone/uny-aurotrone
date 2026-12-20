@@ -1,5 +1,5 @@
 import { stageSqliteTransactionState } from "../../infra/sqlite-post-commit.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
 import type {
   SessionTranscriptContextVersion,
   SessionTranscriptWriteScope,
@@ -35,7 +35,7 @@ export function replaceTranscriptSuffixEventsSync(
   const fencedScope = withOwnedSessionTranscriptWriterFence(scope);
   const resolved = resolveSqliteTranscriptScope(fencedScope);
   let replaced = false;
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (database) => {
       admit?.("transaction");
       assertOwnedTranscriptWriteCommit(fencedScope);

@@ -16,9 +16,9 @@ final class CommandSessionsMutationUITests: XCTestCase {
         let app = XCUIApplication()
         defer { app.terminate() }
         app.launchArguments = [
-            "--o-reset-onboarding", "--o-initial-destination", "chat",
-            "--o-ui-test-readiness",
-            "--o-appearance", "light", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            "--aurotrone-reset-onboarding", "--aurotrone-initial-destination", "chat",
+            "--aurotrone-ui-test-readiness",
+            "--aurotrone-appearance", "light", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
         ]
         app.launch()
         submitGatewaySetupLink(in: app) { $0.typeText(setupCode) }

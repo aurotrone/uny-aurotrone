@@ -1,7 +1,7 @@
 import Foundation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 import SwiftUI
 
 struct NativeToolSettingsFeedback: View {
@@ -9,7 +9,7 @@ struct NativeToolSettingsFeedback: View {
 
     var body: some View {
         if let failure = self.inventory.failure {
-            Text(verbatim: failure).font(SettingsType.description).foregroundStyle(OBrand.danger)
+            Text(verbatim: failure).font(SettingsType.description).foregroundStyle(AurotroneBrand.danger)
         }
         if let notice = self.inventory.notice {
             Text(verbatim: notice).font(SettingsType.description).foregroundStyle(SettingsInk.secondary)
@@ -35,9 +35,9 @@ struct NativeToolStatusLabel: View {
     private var dot: Color {
         switch self.status.tone {
         case .ready: Color(uiColor: .systemGreen)
-        case .off: OBrand.textTertiary
-        case .warning: OBrand.warn
-        case .failure: OBrand.danger
+        case .off: AurotroneBrand.textTertiary
+        case .warning: AurotroneBrand.warn
+        case .failure: AurotroneBrand.danger
         }
     }
 }
@@ -117,11 +117,11 @@ struct NativeToolSettingsDetail: View {
             isPresented: self.$confirmingDisable,
             titleVisibility: .visible)
         {
-            Button(role: .destructive) { self.apply(false) } label: { Text("Disable").font(OType.body) }
-            Button(role: .cancel) {} label: { Text("Cancel").font(OType.body) }
+            Button(role: .destructive) { self.apply(false) } label: { Text("Disable").font(AurotroneType.body) }
+            Button(role: .cancel) {} label: { Text("Cancel").font(AurotroneType.body) }
         } message: {
             Text("Everything it provides stops working until you enable it again.")
-                .font(OType.footnote)
+                .font(AurotroneType.footnote)
         }
     }
 
@@ -148,14 +148,14 @@ struct NativeToolSettingsDetail: View {
                     Section {
                         Link(destination: homepage) {
                             HStack(spacing: 12) {
-                                Image(systemName: "safari").font(OType.body)
+                                Image(systemName: "safari").font(AurotroneType.body)
                                     .foregroundStyle(SettingsInk.secondary).frame(width: 24)
                                 Text("Website").font(SettingsType.label).foregroundStyle(Color.primary)
                                 Spacer(minLength: 12)
                                 Text(verbatim: homepage.host() ?? homepage.absoluteString)
                                     .font(SettingsType.value).foregroundStyle(SettingsInk.secondary)
                                     .lineLimit(1).truncationMode(.middle)
-                                Image(systemName: "arrow.up.right").font(OType.footnote)
+                                Image(systemName: "arrow.up.right").font(AurotroneType.footnote)
                                     .foregroundStyle(SettingsInk.secondary)
                             }
                         }
@@ -170,10 +170,10 @@ struct NativeToolSettingsDetail: View {
                 Button {
                     onTrySkill(String.localizedStringWithFormat(String(localized: "Use the %@ skill."), skill.name))
                 } label: {
-                    OFloatingActionLabel("Try in chat", systemImage: "bubble.left")
+                    AurotroneFloatingActionLabel("Try in chat", systemImage: "bubble.left")
                         .frame(maxWidth: .infinity)
                 }
-                .AurotroneFloatingAction()
+                .openAuroFloatingAction()
                 .disabled(self.inventory.pendingID != nil || self.inventory.isLoading)
                 .padding(.horizontal, 16).padding(.bottom, 6)
             }
@@ -189,11 +189,11 @@ struct NativeToolSettingsDetail: View {
 
     private static func sourceLabel(_ source: String) -> String? {
         switch source {
-        case "o-workspace", "workspace": String(localized: "Agent workspace")
-        case "o-bundled": String(localized: "Built-in")
-        case "o-managed": String(localized: "Installed")
-        case "o-workshop": String(localized: "Skill Workshop")
-        case "o-library": String(localized: "Skill library")
+        case "aurotrone-workspace", "workspace": String(localized: "Agent workspace")
+        case "aurotrone-bundled": String(localized: "Built-in")
+        case "aurotrone-managed": String(localized: "Installed")
+        case "aurotrone-workshop": String(localized: "Skill Workshop")
+        case "aurotrone-library": String(localized: "Skill library")
         default: nil
         }
     }
@@ -222,7 +222,7 @@ struct NativeToolSettingsDetail: View {
         .toolbar {
             // The name is large in the page; the bar shows it once that scrolls away.
             ToolbarItem(placement: .principal) {
-                Text(verbatim: title ?? self.kind.detailTitle).font(OType.headline).lineLimit(1)
+                Text(verbatim: title ?? self.kind.detailTitle).font(AurotroneType.headline).lineLimit(1)
                     .opacity(self.titleScrolledAway ? 1 : 0)
                     .animation(.easeOut(duration: 0.15), value: self.titleScrolledAway)
                     .accessibilityHidden(!self.titleScrolledAway)
@@ -241,15 +241,15 @@ struct NativeToolSettingsDetail: View {
                 NativeToolArtwork(subject: artwork, size: 76, store: self.artwork)
                 VStack(spacing: 4) {
                     Text(verbatim: name)
-                        .font(OType.title2SemiBold)
+                        .font(AurotroneType.title2SemiBold)
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
                         .accessibilityAddTraits(.isHeader)
                     if let byline {
                         HStack(spacing: 4) {
-                            Text(verbatim: byline).font(OType.subhead)
+                            Text(verbatim: byline).font(AurotroneType.subhead)
                             if verified {
-                                Image(systemName: "checkmark.seal.fill").font(OType.footnote)
+                                Image(systemName: "checkmark.seal.fill").font(AurotroneType.footnote)
                                     .accessibilityLabel(Text("Official"))
                             }
                         }
@@ -270,7 +270,7 @@ struct NativeToolSettingsDetail: View {
                 Text(verbatim: text).font(SettingsType.label)
             } icon: {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundStyle(tone == .failure ? OBrand.danger : OBrand.warn)
+                    .foregroundStyle(tone == .failure ? AurotroneBrand.danger : AurotroneBrand.warn)
             }
         }
     }
@@ -316,7 +316,7 @@ struct NativeToolSettingsDetail: View {
                     }
                 }
             }
-            .tint(OBrand.switchOn)
+            .tint(AurotroneBrand.switchOn)
                 .disabled(!self.inventory.canEdit || self.inventory.pendingID != nil || self.inventory.isLoading)
     }
 
@@ -325,7 +325,7 @@ struct NativeToolSettingsDetail: View {
         if let description = description?.trimmedNonEmpty {
             Section {
                 Text(verbatim: description)
-                    .font(OType.body)
+                    .font(AurotroneType.body)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 4)
             } header: {
@@ -368,7 +368,7 @@ private struct NativeToolInfoRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: self.symbol).font(OType.body).foregroundStyle(SettingsInk.secondary)
+            Image(systemName: self.symbol).font(AurotroneType.body).foregroundStyle(SettingsInk.secondary)
                 .frame(width: 24).accessibilityHidden(true)
             self.label.font(SettingsType.label).fixedSize()
             Spacer(minLength: 12)
@@ -384,7 +384,7 @@ private struct NativeToolCapabilityRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Image(systemName: self.capability.symbol).font(OType.body).foregroundStyle(SettingsInk.secondary)
+            Image(systemName: self.capability.symbol).font(AurotroneType.body).foregroundStyle(SettingsInk.secondary)
                 .frame(width: 24).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: self.capability.title).font(SettingsType.label)

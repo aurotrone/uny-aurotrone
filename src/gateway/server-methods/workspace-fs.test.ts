@@ -11,7 +11,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(vi.restoreAllMocks);
 
 it("preserves the workspace file when editor authority expires during write preparation", async () => {
-  const tempDir = tempDirs.make("o-workspace-fs-authority-");
+  const tempDir = tempDirs.make("aurotrone-workspace-fs-authority-");
   const filePath = path.join(tempDir, "notes.txt");
   const original = "authored notes";
   await writeFile(filePath, original);
@@ -62,7 +62,7 @@ it.each([
   async (mode, expected, maxBytes, chunkSize, eofRead) => {
     const content =
       mode === "explicit EOF" ? "prefix" : mode === "maxBytes" ? "bounded-prefix" : expected;
-    const tempDir = tempDirs.make("o-workspace-fs-prefix-");
+    const tempDir = tempDirs.make("aurotrone-workspace-fs-prefix-");
     const filePath = path.join(tempDir, "notes.txt");
     await writeFile(filePath, content);
     let readCount = 0;

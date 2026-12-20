@@ -15,8 +15,8 @@ type PromptParams = Parameters<typeof buildAgentSystemPrompt>[0];
 const SKILLS =
   "<available_skills>\n  <skill>\n    <name>demo</name>\n    <location>/skills/demo/SKILL.md</location>\n  </skill>\n</available_skills>";
 
-function renderPrompt(params: Partial<PromptParams> = {}) {
-  return buildAgentSystemPrompt({ workspaceDir: "/tmp/o", ...params });
+function renderPrompt(params: Partial<PromptParams>) {
+  return buildAgentSystemPrompt({ workspaceDir: "/tmp/aurotrone", ...params });
 }
 
 type PromptCase = [
@@ -89,8 +89,8 @@ describe("buildAgentSystemPrompt", () => {
   it("resolves helper session keys to scoped prompt surfaces", () => {
     expect(resolveAgentPromptSurfaceForSessionKey("agent:main:subagent:child")).toBe("subagent");
     expect(resolveAgentPromptSurfaceForSessionKey("agent:codex:acp:child")).toBe("acp_backend");
-    expect(resolveAgentPromptSurfaceForSessionKey("agent:main")).toBe("o_main");
-    expect(resolveAgentPromptSurfaceForSessionKey(undefined)).toBe("o_main");
+    expect(resolveAgentPromptSurfaceForSessionKey("agent:main")).toBe("aurotrone_main");
+    expect(resolveAgentPromptSurfaceForSessionKey(undefined)).toBe("aurotrone_main");
   });
 
   it("keeps a verified current owner visible when other long owners exhaust the byte budget", () => {
@@ -152,7 +152,7 @@ describe("buildAgentSystemPrompt", () => {
         ownerNumbers: ["+123"],
         skillsPrompt: SKILLS,
         toolNames: ["message", "memory_search", "read", "exec", "process"],
-        docsPath: "/tmp/o/docs",
+        docsPath: "/tmp/aurotrone/docs",
         extraSystemPrompt: "Subagent details",
         ttsHint: "Voice (TTS) is enabled.",
       },
@@ -175,11 +175,11 @@ describe("buildAgentSystemPrompt", () => {
     [
       "includes docs guidance when docsPath is provided",
       {
-        docsPath: "/tmp/o/docs",
-        sourcePath: "/tmp/o",
+        docsPath: "/tmp/aurotrone/docs",
+        sourcePath: "/tmp/aurotrone",
         toolNames: ["read"],
       },
-      ["## Documentation", "Docs: /tmp/o/docs", "Source: /tmp/o"],
+      ["## Documentation", "Docs: /tmp/aurotrone/docs", "Source: /tmp/aurotrone"],
     ],
     [
       "points can't-do claims at session capabilities and the docs index",
@@ -187,7 +187,7 @@ describe("buildAgentSystemPrompt", () => {
       [
         "this session's limit, not Aurotrone's",
         "`session_status` with `capabilities=true`",
-        "https://docs.o.ai/llms.txt",
+        "https://docs.aurotrone.ai/llms.txt",
       ],
     ],
     [
@@ -206,7 +206,7 @@ describe("buildAgentSystemPrompt", () => {
       [
         "this session's limit, not Aurotrone's",
         "what could not be checked",
-        "Docs: https://docs.o.ai",
+        "Docs: https://docs.aurotrone.ai",
         "say the docs could not be checked and mark recall as unverified",
       ],
       [
@@ -223,7 +223,7 @@ describe("buildAgentSystemPrompt", () => {
         capabilityToolNames: ["web_fetch"],
         sandboxInfo: { enabled: true },
       },
-      ["Docs: https://docs.o.ai", "read the docs mirror first when a web tool exists"],
+      ["Docs: https://docs.aurotrone.ai", "read the docs mirror first when a web tool exists"],
       ["mark recalled behavior as unverified"],
     ],
     [
@@ -366,7 +366,7 @@ describe("buildAgentSystemPrompt", () => {
     [
       "keeps guidance for callable tools with deferred schemas",
       {
-        docsPath: "/tmp/o/docs",
+        docsPath: "/tmp/aurotrone/docs",
         toolNames: ["tool_search"],
         capabilityToolNames: ["exec", "process", "gateway"],
       },
@@ -503,13 +503,13 @@ describe("buildAgentSystemPrompt", () => {
   it("includes bootstrap instructions in system prompt when bootstrap is pending", () => {
     const prompt = renderPrompt({
       bootstrapMode: "full",
-      contextFiles: [{ path: "/tmp/o/BOOTSTRAP.md", content: "Ask who I am." }],
+      contextFiles: [{ path: "/tmp/aurotrone/BOOTSTRAP.md", content: "Ask who I am." }],
     });
 
     expect(prompt).toContain("## Bootstrap Pending");
     expect(prompt).toContain("sourceTool=template_add_setup");
     expect(prompt).toContain("BOOTSTRAP.md last in that same turn");
-    expect(prompt.match(/## \/tmp\/o\/BOOTSTRAP\.md/g)).toHaveLength(1);
+    expect(prompt.match(/## \/tmp\/aurotrone\/BOOTSTRAP\.md/g)).toHaveLength(1);
     expect(prompt.match(/Ask who I am\./g)).toHaveLength(1);
   });
 
@@ -599,9 +599,9 @@ describe("buildAgentSystemPrompt", () => {
         { path: "dir\\SOUL.md", content: "Windows persona" },
         { path: "./SOUL.md", content: "Persona" },
         { path: "AGENTS.md", content: "Alpha" },
-        { path: "/tmp/o/USER.md", content: "Shared preferences" },
+        { path: "/tmp/aurotrone/USER.md", content: "Shared preferences" },
         {
-          path: "/tmp/o/users/person/USER.md",
+          path: "/tmp/aurotrone/users/person/USER.md",
           content: "Personal preferences",
           personalUser: true,
         },
@@ -738,14 +738,14 @@ describe("buildAgentSystemPrompt", () => {
   });
 
   it("keys the stable directory roles by runtime cwd without moving agent files", () => {
-    const params = { workspaceDir: "/tmp/o", fsWorkspaceOnly: true };
+    const params = { workspaceDir: "/tmp/aurotrone", fsWorkspaceOnly: true };
     const prompts = ["/tmp/repo-a", "/tmp/repo-b", "/tmp/repo-a"].map((runtimeCwd) =>
       renderPrompt({ ...params, runtimeCwd }),
     );
     for (const [index, cwd] of ["/tmp/repo-a", "/tmp/repo-b"].entries()) {
       const prefix = prompts[index]!.split(SYSTEM_PROMPT_CACHE_BOUNDARY)[0];
       expect(prefix).toContain(`## Directory Roles\nWorking directory: ${cwd} (`);
-      expect(prefix).toContain("Agent workspace: /tmp/o");
+      expect(prefix).toContain("Agent workspace: /tmp/aurotrone");
       expect(prefix).not.toContain("## Workspace\n");
     }
     expect(prompts[2]).toBe(prompts[0]);

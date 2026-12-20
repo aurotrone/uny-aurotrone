@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { normalizeCompatibilityConfig } from "./doctor-contract-api.js";
 import { resolveRuntimeForTest } from "./src/app-server/config.test-support.js";
@@ -12,7 +12,7 @@ vi.mock("node:fs", async (importOriginal) => {
 });
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const generation = "o-codex-8902d781d4__o-generation__g-0123456789abcdef";
+const generation = "aurotrone-codex-8902d781d4__aurotrone-generation__g-0123456789abcdef";
 let root: string;
 let project: string;
 
@@ -28,7 +28,7 @@ afterEach(() => {
   vi.mocked(fs.statSync).mockReset();
 });
 
-function config(command: unknown): OConfig {
+function config(command: unknown): AurotroneConfig {
   return {
     plugins: {
       entries: {
@@ -111,7 +111,7 @@ it.each([
   17,
   null,
   "/operator/codex",
-  "npm/projects/o-codex-8902d781d4/bin/codex",
+  "npm/projects/aurotrone-codex-8902d781d4/bin/codex",
   `other/projects/${generation}/bin/codex`,
   `npm/projects/${generation}`,
   `npm/projects/${generation}-extra/bin/codex`,

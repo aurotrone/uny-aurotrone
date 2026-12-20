@@ -57,7 +57,7 @@ suite.define(() => {
     try {
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, parentKey));
       const row = page.locator(
-        'o-app-sidebar .sidebar-recent-session[data-session-key="' + parentKey + '"]',
+        'aurotrone-app-sidebar .sidebar-recent-session[data-session-key="' + parentKey + '"]',
       );
       await row.waitFor({ state: "visible" });
       await gateway.waitForRequest("sessions.list", { match: { spawnedBy: parentKey } });

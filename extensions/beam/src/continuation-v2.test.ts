@@ -1,17 +1,17 @@
 import { createHash } from "node:crypto";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type {
   dispatchGatewayMethod,
   sendToResolvedSession,
-} from "o/plugin-sdk/gateway-method-runtime";
-import type { GatewayRequestAuthorityV1 } from "o/plugin-sdk/gateway-request-authority";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+} from "aurotrone/plugin-sdk/gateway-method-runtime";
+import type { GatewayRequestAuthorityV1 } from "aurotrone/plugin-sdk/gateway-request-authority";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { createOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it } from "vitest";
 import {
   BEAM_MAX_SENDS_PER_PUBLICATION,
@@ -67,7 +67,7 @@ const hash = (...parts: string[]) =>
 
 async function fixture() {
   resetPluginStateStoreForTests();
-  const state = await createOTestState({ label: "beam-continue" });
+  const state = await createAurotroneTestState({ label: "beam-continue" });
   const make = <T>(namespace: string, retained: boolean) =>
     createPluginStateKeyedStoreV2ForTests<T>(
       "beam",
@@ -186,7 +186,7 @@ async function fixture() {
       lostAck = true;
     },
     async [Symbol.asyncDispose]() {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       resetPluginStateStoreForTests();
       await state.cleanup();
     },

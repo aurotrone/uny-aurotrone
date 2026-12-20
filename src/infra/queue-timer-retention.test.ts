@@ -10,7 +10,7 @@ afterEach(() => fixture.cleanup());
 it.for(["bounded-drain", "store-drain", "command-drain", "terminal"])(
   "releases completed caller context while the real %s owner remains reusable",
   async (resource, { signal }) => {
-    const root = fixture.createTempDir("o-queue-timer-retention-");
+    const root = fixture.createTempDir("aurotrone-queue-timer-retention-");
     const result = await fixture.track(
       runNodeScript(
         (workerArgv) => [

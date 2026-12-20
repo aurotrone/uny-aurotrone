@@ -28,7 +28,7 @@ pnpm exec esbuild src/agents/sandbox/config-contract.ts --bundle --platform=node
 node scripts/perf/projection-write-cost/owner-config.mjs "$TOOL_DIR/config-contract.mjs"
 ```
 
-The preflight prints `/tmp/o-deps/data/pnpm/store` for both
+The preflight prints `/tmp/aurotrone-deps/data/pnpm/store` for both
 `PNPM_CONFIG_STORE_DIR` and `npm_config_store_dir`. Copy `config-contract.mjs` to
 the measurement host and pass its absolute path as `--owner`. Record the source
 commit alongside the module hash that the campaign writes to its report.

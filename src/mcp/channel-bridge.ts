@@ -5,7 +5,7 @@ import {
   normalizeOptionalLowercaseString,
 } from "@aurotrone/normalization-core/string-coerce";
 import type { EventFrame } from "../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayClient } from "../gateway/client.js";
 import type { ChannelApprovalKind } from "../infra/approval-types.js";
 import { extractFirstTextBlock } from "../shared/chat-message-content.js";
@@ -51,7 +51,7 @@ const PENDING_CLAUDE_PERMISSION_TTL_MS = 60 * 60 * 1_000;
 const PENDING_APPROVAL_DEFAULT_TTL_MS = 30 * 60 * 1_000;
 const PENDING_SWEEP_INTERVAL_MS = 5 * 60 * 1_000;
 
-export class OChannelBridge {
+export class AurotroneChannelBridge {
   private gateway: GatewayClient | null = null;
   private readonly verbose: boolean;
   private readonly claudeChannelMode: ClaudeChannelMode;
@@ -69,7 +69,7 @@ export class OChannelBridge {
   private readonly readiness = createDeferredCore();
 
   constructor(
-    private readonly cfg: OConfig,
+    private readonly cfg: AurotroneConfig,
     private readonly params: {
       gatewayUrl?: string;
       gatewayToken?: string;

@@ -37,7 +37,7 @@ import { getGatewayConfigModule, directSessionReq } from "./test/server-sessions
 
 let gitWorkspaceTemplate: string;
 const { createSessionStoreDir, openClient } = setupSessionCreateTestHarness(async (makeTempDir) => {
-  gitWorkspaceTemplate = await createGitWorkspace(makeTempDir("o-session-git-template-"));
+  gitWorkspaceTemplate = await createGitWorkspace(makeTempDir("aurotrone-session-git-template-"));
 });
 const execFileAsync = promisify(execFile);
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -62,7 +62,7 @@ async function removeLiveWorktree(id?: string) {
 }
 
 test("sessions.create fences the first workspace write behind its diff baseline", async () => {
-  const workspace = await createWorkspace("o-session-diff-first-write-");
+  const workspace = await createWorkspace("aurotrone-session-diff-first-write-");
   await fs.appendFile(path.join(workspace, "README.md"), "dirty before session\n");
   const { storePath } = await createSessionStoreDir();
   const sessionKey = "agent:main:dashboard:diff-first-write";
@@ -141,7 +141,7 @@ test("sessions.create fences the first workspace write behind its diff baseline"
 });
 
 test("sessions.create rolls back failed provisioning before a same-key creator proceeds", async () => {
-  const workspace = await createWorkspace("o-session-worktree-rollback-");
+  const workspace = await createWorkspace("aurotrone-session-worktree-rollback-");
   testState.agentConfig = { workspace };
   testState.sessionConfig = { sharing: { drafts: true } };
   const { storePath } = await createSessionStoreDir();
@@ -245,7 +245,7 @@ test.each([
 ] as const)(
   "sessions.create rolls back only its own allocation after concurrent $source worktree $change",
   async ({ source, change }) => {
-    const root = tempDirs.make("o-session-worktree-allocation-outcome-");
+    const root = tempDirs.make("aurotrone-session-worktree-allocation-outcome-");
     const workspace = await copyGitWorkspace(gitWorkspaceTemplate, root);
     const disk = fsSync.statfsSync(root);
     const diskSpace = vi.spyOn(fsSync, "statfsSync").mockReturnValue({
@@ -357,7 +357,7 @@ test.each([
 );
 
 test("sessions.create runs an existing managed worktree cwd for initial and follow-up turns", async () => {
-  const root = tempDirs.make("o-session-existing-worktree-cwd-");
+  const root = tempDirs.make("aurotrone-session-existing-worktree-cwd-");
   const workspace = await copyGitWorkspace(gitWorkspaceTemplate, root);
   testState.agentsConfig = {
     entries: { main: {}, roboauro: { workspace } },
@@ -539,7 +539,7 @@ test("sessions.create runs an existing managed worktree cwd for initial and foll
 });
 
 test("sessions.create preserves pending worktree intent when initial-turn admission fails", async () => {
-  const workspace = await createWorkspace("o-session-worktree-post-commit-failure-");
+  const workspace = await createWorkspace("aurotrone-session-worktree-post-commit-failure-");
   testState.agentConfig = { workspace };
   const { storePath } = await createSessionStoreDir();
   const key = "agent:main:dashboard:post-commit-worktree";

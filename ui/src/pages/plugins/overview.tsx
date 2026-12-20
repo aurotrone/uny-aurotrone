@@ -51,7 +51,7 @@ function renderPluginSecurityAudit(status: string, auditUrl: string | null | und
           {t("pluginsPage.detailSecurity")}
         </h2>
         {}
-        <o-tooltip
+        <aurotrone-tooltip
           prop:content={t("pluginsPage.detailSecurityInfo")}
           prop:describe={false}
           open-on-click
@@ -63,7 +63,7 @@ function renderPluginSecurityAudit(status: string, auditUrl: string | null | und
           >
             <Icon name="info" />
           </button>
-        </o-tooltip>
+        </aurotrone-tooltip>
       </div>
       <a
         class="plugin-catalog-detail__security-score"
@@ -255,7 +255,7 @@ function renderPackageRail(
           >
             <dt>
               {t("pluginsPage.detailSecurity")}
-              <o-tooltip
+              <aurotrone-tooltip
                 prop:content={t("pluginsPage.detailSecurityInfo")}
                 prop:describe={false}
                 open-on-click
@@ -267,7 +267,7 @@ function renderPackageRail(
                 >
                   <Icon name="info" />
                 </button>
-              </o-tooltip>
+              </aurotrone-tooltip>
             </dt>
             <dd>
               <span class="plugin-catalog-detail__security-score">

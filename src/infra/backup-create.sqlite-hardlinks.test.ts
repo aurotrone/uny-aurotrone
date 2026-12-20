@@ -6,13 +6,13 @@ import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { verifyBackupArchive } from "../commands/backup-verify.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import * as stateReadWorker from "../state/o-state-read-worker.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import * as stateReadWorker from "../state/aurotrone-state-read-worker.js";
 import { deleteTestEnvValue, resolveTestTempRoot, setTestEnvValue } from "../test-utils/env.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import { buildBackupArchivePath } from "./backup-archive-path-policy.js";
 import {
@@ -42,7 +42,7 @@ it("preserves fixture inputs after a retained backup reader cannot close", async
   const environment = { ...process.env };
   const restores: Array<() => void> = [];
   const failure = new Error("retained backup reader close incomplete");
-  let fixture: OTestState | undefined;
+  let fixture: AurotroneTestState | undefined;
   let input = "";
   let snapshotPath = "";
   let snapshotBytes: Buffer | undefined;
@@ -78,9 +78,9 @@ it("preserves fixture inputs after a retained backup reader cannot close", async
     }
   });
 
-  const captureSource = stateReadWorker.captureOStateReadSource;
+  const captureSource = stateReadWorker.captureAurotroneStateReadSource;
   const capture = vi
-    .spyOn(stateReadWorker, "captureOStateReadSource")
+    .spyOn(stateReadWorker, "captureAurotroneStateReadSource")
     .mockImplementation(() => {
       const source = captureSource();
       const createTransport = source.createTransport.bind(source);
@@ -124,8 +124,8 @@ it("preserves fixture inputs after a retained backup reader cannot close", async
       state.envVars.XDG_CACHE_HOME = cacheRoot;
       state.applyEnv();
       input = await state.writeText("retained-input.txt", "retained fixture input\n");
-      const owner = openOStateDatabase({ env: state.env });
-      await closeOStateDatabaseByPathAsync(owner.path);
+      const owner = openAurotroneStateDatabase({ env: state.env });
+      await closeAurotroneStateDatabaseByPathAsync(owner.path);
       const output = state.path("backup.tar.gz");
       await expect(createArchive(state)).rejects.toThrow();
       expect(snapshotPath).not.toBe(owner.path);
@@ -149,7 +149,7 @@ function mutateAfterSnapshot(paths: string[], mutate: () => void | Promise<void>
 }
 
 type HardlinkedDatabase = {
-  state: OTestState;
+  state: AurotroneTestState;
   database: DatabaseSync;
   ownerPath: string;
   aliasPath: string;
@@ -185,11 +185,11 @@ function hardlinkCase<Args extends unknown[]>(
     });
 }
 
-function createArchive(state: OTestState) {
+function createArchive(state: AurotroneTestState) {
   return createBackupArchive({ output: state.path("backup.tar.gz"), includeWorkspace: false });
 }
 
-async function expectArchivedRecords(state: OTestState, archive: BackupCreateResult) {
+async function expectArchivedRecords(state: AurotroneTestState, archive: BackupCreateResult) {
   const entries = (await listArchiveEntryDetails(archive.archivePath))
     .filter(
       (entry) => entry.path.includes("/state/plugins/hardlinks/") && entry.type !== "Directory",
@@ -212,7 +212,7 @@ async function expectArchivedRecords(state: OTestState, archive: BackupCreateRes
   }
 }
 
-async function expectBackupRefused(state: OTestState, message: RegExp): Promise<void> {
+async function expectBackupRefused(state: AurotroneTestState, message: RegExp): Promise<void> {
   const output = state.path("rejected.tar.gz");
   await expect(createBackupArchive({ output, includeWorkspace: false })).rejects.toThrow(message);
   await expectAbsent(output);
@@ -298,7 +298,7 @@ describe.skipIf(process.platform === "win32")("backup SQLite hardlinks", () => {
       async ({ state, database, ownerPath, aliasPath }, change: string, error: RegExp) => {
         const canonical = change.startsWith("canonical");
         const firstWal = change === "first WAL";
-        const canonicalPath = resolveOStateSqlitePath(state.env);
+        const canonicalPath = resolveAurotroneStateSqlitePath(state.env);
         const firstPath = state.statePath("state", "first-global.sqlite");
         const secondPath = state.statePath("state", "second-global.sqlite");
         const canonicalAlias = state.statePath("state", "zeta-global-alias.sqlite");

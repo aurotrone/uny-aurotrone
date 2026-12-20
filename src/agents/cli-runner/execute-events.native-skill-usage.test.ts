@@ -75,7 +75,7 @@ function readToolResult(id: string, isError = false) {
 }
 
 async function prepareRun(runId: string) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-native-skill-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-native-skill-"));
   onTestFinished(() => fs.rm(root, { recursive: true, force: true }));
   const skillDir = path.join(root, "workspace", "skills", "deploy-notes");
   await fs.mkdir(skillDir, { recursive: true });
@@ -86,7 +86,7 @@ async function prepareRun(runId: string) {
     description: "Deploys.",
     filePath: skillFile,
     baseDir: skillDir,
-    source: "o-workspace",
+    source: "aurotrone-workspace",
   });
   const plugin = await prepareClaudeCliSkillsPlugin({
     backendId: "claude-cli",
@@ -123,8 +123,8 @@ describe("Claude CLI native Skill tool usage", () => {
     const runId = "native-skill-usage";
     const { parser, events, skillFile } = await prepareRun(runId);
 
-    parser.push(skillToolUse("toolu_1", "o-skills:deploy-notes"));
-    parser.push(skillToolResult("toolu_1", "o-skills:deploy-notes"));
+    parser.push(skillToolUse("toolu_1", "aurotrone-skills:deploy-notes"));
+    parser.push(skillToolResult("toolu_1", "aurotrone-skills:deploy-notes"));
     await waitForDiagnosticEventsDrained();
 
     expect(consumeRunSkillUsage(runId)).toEqual([
@@ -148,8 +148,8 @@ describe("Claude CLI native Skill tool usage", () => {
     const runId = "native-skill-usage-ignored";
     const { parser, events } = await prepareRun(runId);
 
-    parser.push(skillToolUse("toolu_err", "o-skills:deploy-notes"));
-    parser.push(skillToolResult("toolu_err", "o-skills:deploy-notes", true));
+    parser.push(skillToolUse("toolu_err", "aurotrone-skills:deploy-notes"));
+    parser.push(skillToolResult("toolu_err", "aurotrone-skills:deploy-notes", true));
     parser.push(skillToolUse("toolu_user", "user-skill"));
     parser.push(skillToolResult("toolu_user", "user-skill"));
     await waitForDiagnosticEventsDrained();
@@ -160,7 +160,7 @@ describe("Claude CLI native Skill tool usage", () => {
 });
 
 async function prepareNativeReadRun(runId: string) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-native-read-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-native-read-"));
   onTestFinished(() => fs.rm(root, { recursive: true, force: true }));
   const skillDir = path.join(root, "workspace", "skills", "deploy-notes");
   await fs.mkdir(skillDir, { recursive: true });
@@ -173,7 +173,7 @@ async function prepareNativeReadRun(runId: string) {
     description: "Deploys.",
     filePath: skillFile,
     baseDir: skillDir,
-    source: "o-workspace",
+    source: "aurotrone-workspace",
   });
   const context = buildContext(runId);
   context.params.skillsSnapshot = {

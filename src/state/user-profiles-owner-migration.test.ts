@@ -1,10 +1,10 @@
 import { existsSync } from "node:fs";
 import { expect, it } from "vitest";
 import {
-  closeOStateDatabaseForTest as closeDatabase,
-  openOStateDatabase as openDatabase,
-  runOStateWriteTransaction as transaction,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseForTest as closeDatabase,
+  openAurotroneStateDatabase as openDatabase,
+  runAurotroneStateWriteTransaction as transaction,
+} from "./aurotrone-state-db.js";
 import { readUserProfileAliasRevision as readRevision } from "./user-profile-events.js";
 import { readUserProfileSnapshotSync as readSnapshot } from "./user-profile-list-item.test-support.js";
 import { readUserProfileAliases as readAliases } from "./user-profile-list.js";
@@ -16,7 +16,7 @@ import {
   ensureProfileForTailscaleIdentity as ensureProvider,
 } from "./user-profiles.js";
 
-const { options, hydrate, github } = useProfileDatabase("o-owner-migration-");
+const { options, hydrate, github } = useProfileDatabase("aurotrone-owner-migration-");
 
 const repair = (shouldRepair: boolean) =>
   repairMergedGatewayOwnerProfile({ ...options, shouldRepair });

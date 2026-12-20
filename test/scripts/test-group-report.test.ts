@@ -93,7 +93,7 @@ const readPid = (file: string) =>
   fs.existsSync(file) ? Number.parseInt(fs.readFileSync(file, "utf8"), 10) : undefined;
 
 function processFixture() {
-  const root = makeTempDir(tempDirs, "o-test-group-report-");
+  const root = makeTempDir(tempDirs, "aurotrone-test-group-report-");
   const pidPath = path.join(root, "child.pid");
   return {
     pidPath,
@@ -137,7 +137,7 @@ function writeJson(file: string, value: unknown) {
 }
 
 function reportPaths() {
-  const root = makeTempDir(tempDirs, "o-test-group-report-");
+  const root = makeTempDir(tempDirs, "aurotrone-test-group-report-");
   const file = (name: string) => path.join(root, `${name}.json`);
   return {
     before: file("before"),
@@ -248,7 +248,7 @@ describe("scripts/test-group-report", () => {
     expect(resolveGroupKey("src/commands/agent.test.ts", "folder")).toBe("src/commands");
   });
   it.each([false, true])("reports measured duration limits in Actions mode %s", (actions) => {
-    const root = makeTempDir(tempDirs, "o-test-duration-limit-");
+    const root = makeTempDir(tempDirs, "aurotrone-test-duration-limit-");
     const input = path.join(root, "input.json");
     const output = path.join(root, "output.json");
     const summary = path.join(root, "summary.md");
@@ -271,7 +271,7 @@ describe("scripts/test-group-report", () => {
   });
 
   it("profiles a selected test through the real Node wrapper", async () => {
-    const root = makeTempDir(tempDirs, "o-test-group-report-cli-");
+    const root = makeTempDir(tempDirs, "aurotrone-test-group-report-cli-");
     const output = path.join(root, "group-report.json");
     const target = "src/shared/human-list.test.ts";
     const result = await spawnText(
@@ -311,7 +311,7 @@ describe("scripts/test-group-report", () => {
     { configs: ["a/b.config.ts", "a-b.config.ts"] },
     { configs: [`${"a".repeat(180)}-first.config.ts`, `${"a".repeat(180)}-second.config.ts`] },
   ])("retains independent reports for colliding config names $configs", async ({ configs }) => {
-    const root = makeTempDir(tempDirs, "o-test-group-report-");
+    const root = makeTempDir(tempDirs, "aurotrone-test-group-report-");
     const args = parseTestGroupReportArgs([
       ...configs.flatMap((config) => ["--config", config]),
       "--no-rss",
@@ -357,7 +357,7 @@ describe("scripts/test-group-report", () => {
   it.each(["unit.json", "unit.config.ts.json"])(
     "retains colliding imported report %s in grouped comparisons",
     (secondName) => {
-      const root = makeTempDir(tempDirs, "o-test-group-report-");
+      const root = makeTempDir(tempDirs, "aurotrone-test-group-report-");
       const inputs = ["first", "second"].map((directory, index) => {
         const file = path.join(root, directory, index === 0 ? "unit.json" : secondName);
         writeJson(file, {
@@ -467,7 +467,7 @@ describe("scripts/test-group-report", () => {
   it.each(["missing", "empty", "partial"])(
     "continues allow-failures profiling after a %s report",
     async (failedReport) => {
-      const tempDir = makeTempDir(tempDirs, "o-test-group-report-");
+      const tempDir = makeTempDir(tempDirs, "aurotrone-test-group-report-");
       const calls: string[] = [];
       const result = await runPlans(
         tempDir,
@@ -497,7 +497,7 @@ describe("scripts/test-group-report", () => {
   );
 
   it("stops admitting report plans after a parallel failure", async () => {
-    const tempDir = makeTempDir(tempDirs, "o-test-group-report-");
+    const tempDir = makeTempDir(tempDirs, "aurotrone-test-group-report-");
     const labels = ["first", "second", "third"];
     const started: string[] = [];
     const resolvers = new Map<string, (status: number) => void>();
@@ -525,7 +525,7 @@ describe("scripts/test-group-report", () => {
   });
 
   it("prints slow tests as soon as each config report completes", async () => {
-    const tempDir = makeTempDir(tempDirs, "o-test-group-report-");
+    const tempDir = makeTempDir(tempDirs, "aurotrone-test-group-report-");
     const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     try {
       await runPlans(tempDir, ["slow"], ["--max-test-ms", "1000"], async (params) => {
@@ -683,7 +683,7 @@ describe("scripts/test-group-report", () => {
       return;
     }
 
-    const tempDir = makeTempDir(tempDirs, "o-test-group-report-");
+    const tempDir = makeTempDir(tempDirs, "aurotrone-test-group-report-");
     const childPidPath = path.join(tempDir, "child.pid");
     const markerPath = path.join(tempDir, "marker.txt");
     let childPid: number | undefined;
@@ -847,7 +847,7 @@ describe("scripts/test-group-report", () => {
     { mode: "bounded tail", status: 1, message: "output exceeded 1048576 bytes" },
     { mode: "log cap", status: 1, message: "output log exceeded 1048576 bytes" },
   ])("bounds child output: $mode", async ({ mode, status, message }) => {
-    const tempDir = makeTempDir(tempDirs, "o-test-group-report-log-");
+    const tempDir = makeTempDir(tempDirs, "aurotrone-test-group-report-log-");
     const logPath = path.join(tempDir, "child.log");
     const capped = mode === "log cap";
     const logged = mode !== "bounded tail";

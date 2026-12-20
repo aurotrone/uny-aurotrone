@@ -95,7 +95,7 @@ describe("Control UI refresh nudge", () => {
     if (devProxy) {
       vi.stubGlobal("AUROTRONE_UI_DEV_GATEWAY", {
         gatewayUrl,
-        proxyPath: "/__o_dev_gateway__/fixture",
+        proxyPath: "/__aurotrone_dev_gateway__/fixture",
       });
     }
     const store = createGatewayStoreTestStore();

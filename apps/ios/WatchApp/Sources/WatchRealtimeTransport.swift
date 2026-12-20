@@ -1,7 +1,7 @@
 import Darwin
 import Foundation
 import Network
-import OWatchRTC
+import AurotroneWatchRTC
 
 enum WatchRealtimeMediaEvent: Sendable {
     case connected
@@ -73,7 +73,7 @@ final class WatchRealtimeTransport: @unchecked Sendable {
     // is 0.11.0 retains at most 100 candidate pairs. Reject a larger discovery
     // plan instead of silently choosing the first interface or remote endpoint.
     private static let pairBudget = 100
-    private let queue = DispatchQueue(label: "ai.o.watch.realtime.media", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "ai.aurotrone.watch.realtime.media", qos: .userInitiated)
     private let onEvent: @Sendable (WatchRealtimeMediaEvent) -> Void
     private let cancellationLock = NSLock()
     private var cancelled = false
@@ -94,7 +94,7 @@ final class WatchRealtimeTransport: @unchecked Sendable {
     deinit {
         self.timer?.cancel()
         self.flows.values.forEach { $0.connection.cancel() }
-        if let rtc { o_rtc_free(rtc) }
+        if let rtc { aurotrone_rtc_free(rtc) }
     }
 
     func makeOffer() async throws -> String {
@@ -126,7 +126,7 @@ final class WatchRealtimeTransport: @unchecked Sendable {
                     do {
                         let data = Data(answer.utf8)
                         try data.withUnsafeBytes { bytes in
-                            try self.mutate { o_rtc_answer(
+                            try self.mutate { aurotrone_rtc_answer(
                                 $0,
                                 bytes.baseAddress?.assumingMemoryBound(to: UInt8.self),
                                 bytes.count) }
@@ -169,7 +169,7 @@ final class WatchRealtimeTransport: @unchecked Sendable {
             guard self.rtc != nil else { return }
             do {
                 try data.withUnsafeBytes { bytes in
-                    try self.mutate { o_rtc_send_opus(
+                    try self.mutate { aurotrone_rtc_send_opus(
                         $0,
                         bytes.baseAddress?.assumingMemoryBound(to: UInt8.self),
                         bytes.count,
@@ -198,7 +198,7 @@ final class WatchRealtimeTransport: @unchecked Sendable {
         try self.cancellationLock.withLock {
             guard !self.cancelled else { throw CancellationError() }
             self.started = true
-            guard let rtc = o_rtc_create() else {
+            guard let rtc = aurotrone_rtc_create() else {
                 throw WatchRealtimeMediaError.unavailable(String(localized: "Unable to initialize secure voice."))
             }
             self.rtc = rtc
@@ -206,11 +206,11 @@ final class WatchRealtimeTransport: @unchecked Sendable {
         try self.drain()
         // No invented port is advertised. The answer must be ICE-lite, so our
         // authenticated checks let it discover the candidates gathered afterward.
-        try self.mutate { o_rtc_offer($0) }
+        try self.mutate { aurotrone_rtc_offer($0) }
         return try self.cancellationLock.withLock {
             guard !self.cancelled else { throw CancellationError() }
             var length = 0
-            guard let rtc, let bytes = o_rtc_description(rtc, &length),
+            guard let rtc, let bytes = aurotrone_rtc_description(rtc, &length),
                   let offer = String(data: Data(bytes: bytes, count: length), encoding: .utf8)
             else {
                 throw WatchRealtimeMediaError.unavailable(String(localized: "Voice negotiation could not be created."))
@@ -222,10 +222,10 @@ final class WatchRealtimeTransport: @unchecked Sendable {
     private func remoteAddresses() throws -> [NWEndpoint] {
         var remotes: [NWEndpoint] = []
         for index in 0...Self.pairBudget {
-            var address = ORTCAddress()
+            var address = AurotroneRTCAddress()
             let result = try self.cancellationLock.withLock {
                 guard !self.cancelled, let rtc else { throw CancellationError() }
-                return o_rtc_remote_address(rtc, index, &address)
+                return aurotrone_rtc_remote_address(rtc, index, &address)
             }
             if result == 1 { break }
             guard result == 0 else {
@@ -282,7 +282,7 @@ final class WatchRealtimeTransport: @unchecked Sendable {
         self.remoteDestinations = plan.destinations
         for alias in plan.aliases {
             let address = try Self.nativeAddress(alias.address)
-            try self.mutate { o_rtc_resolve_remote_address($0, alias.index, address) }
+            try self.mutate { aurotrone_rtc_resolve_remote_address($0, alias.index, address) }
         }
         for pair in plan.pairs {
             try self.openFlow(.discover(source: pair.source, destination: pair.destination))
@@ -307,10 +307,10 @@ final class WatchRealtimeTransport: @unchecked Sendable {
 
     private func drain() throws {
         while true {
-            var output = ORTCOutput()
+            var output = AurotroneRTCOutput()
             try self.cancellationLock.withLock {
                 guard !self.cancelled, let rtc else { throw CancellationError() }
-                guard o_rtc_poll(rtc, &output) == 0 else {
+                guard aurotrone_rtc_poll(rtc, &output) == 0 else {
                     throw WatchRealtimeMediaError.unavailable(String(localized: "The secure voice connection failed."))
                 }
             }
@@ -347,7 +347,7 @@ final class WatchRealtimeTransport: @unchecked Sendable {
         timer.setEventHandler { [weak self] in
             guard let self else { return }
             do {
-                try self.mutate { o_rtc_timeout($0) }
+                try self.mutate { aurotrone_rtc_timeout($0) }
             } catch { self.fail(error) }
         }
         self.timer = timer
@@ -420,7 +420,7 @@ final class WatchRealtimeTransport: @unchecked Sendable {
             try self.receive(id)
             if case .discover = flow.binding, self.localCandidates.insert(route.source).inserted {
                 let native = try Self.nativeAddress(route.source)
-                try self.mutate { o_rtc_add_candidate($0, native) }
+                try self.mutate { aurotrone_rtc_add_candidate($0, native) }
             }
             if let pending { try self.send(pending, id: id) }
         } catch { self.fail(error) }
@@ -537,7 +537,7 @@ final class WatchRealtimeTransport: @unchecked Sendable {
                             let source = try Self.nativeAddress(route.destination)
                             let destination = try Self.nativeAddress(route.source)
                             try data.withUnsafeBytes { bytes in
-                                try self.mutate { o_rtc_receive(
+                                try self.mutate { aurotrone_rtc_receive(
                                     $0,
                                     source,
                                     destination,
@@ -568,7 +568,7 @@ final class WatchRealtimeTransport: @unchecked Sendable {
                       self.localCandidates.remove(route.source) != nil else { return }
                 do {
                     let native = try Self.nativeAddress(route.source)
-                    try self.mutate { o_rtc_remove_candidate($0, native) }
+                    try self.mutate { aurotrone_rtc_remove_candidate($0, native) }
                 } catch { self.fail(error) }
             }
         }
@@ -598,7 +598,7 @@ final class WatchRealtimeTransport: @unchecked Sendable {
         self.remoteDestinations.removeAll()
         self.failedRoutes.removeAll()
         self.activeRoute = nil
-        if let rtc { o_rtc_free(rtc) }
+        if let rtc { aurotrone_rtc_free(rtc) }
         self.rtc = nil
         pendingAnswer?.resume(throwing: error)
     }
@@ -616,12 +616,12 @@ final class WatchRealtimeTransport: @unchecked Sendable {
         }
     }
 
-    private static func nativeAddress(_ endpoint: NWEndpoint) throws -> ORTCAddress {
+    private static func nativeAddress(_ endpoint: NWEndpoint) throws -> AurotroneRTCAddress {
         guard case let .hostPort(host, port) = endpoint else {
             throw WatchRealtimeMediaError.unavailable(String(localized: "Voice received an invalid network address."))
         }
         let bytes: Data
-        var result = ORTCAddress()
+        var result = AurotroneRTCAddress()
         switch host {
         case let .ipv4(address): bytes = address.rawValue
             result.family = 4
@@ -635,7 +635,7 @@ final class WatchRealtimeTransport: @unchecked Sendable {
         return result
     }
 
-    private static func endpoint(_ address: ORTCAddress) throws -> NWEndpoint {
+    private static func endpoint(_ address: AurotroneRTCAddress) throws -> NWEndpoint {
         var address = address
         let data = withUnsafeBytes(of: &address.address) { Data($0.prefix(address.family == 4 ? 4 : 16)) }
         let host: NWEndpoint.Host

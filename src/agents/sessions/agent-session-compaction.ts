@@ -114,11 +114,11 @@ type CompactionWorkOptions = {
 
 /** @internal */
 export const agentSessionAutomaticCompaction: unique symbol = Symbol.for(
-  "o.agent-session.automatic-compaction",
+  "aurotrone.agent-session.automatic-compaction",
 );
 
 export const agentSessionSetContextReplacementHook: unique symbol = Symbol.for(
-  "o.agent-session.set-context-replacement-hook",
+  "aurotrone.agent-session.set-context-replacement-hook",
 );
 
 export abstract class AgentSessionCompaction extends AgentSessionInspection {

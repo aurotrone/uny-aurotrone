@@ -1,8 +1,8 @@
 import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
 import type { PluginApprovalRequestPayload } from "../infra/plugin-approvals.js";
 import { readSqliteDatabaseRowTokenForPath } from "../infra/sqlite-database-admission.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
-import { resolveDatabasePath } from "../state/o-state-db.paths.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import { resolveDatabasePath } from "../state/aurotrone-state-db.paths.js";
 import type {
   PlacementGrantReadInput,
   PlacementGrantRows,
@@ -175,7 +175,7 @@ function prepareRetainedGrant(
 
 export function createPlacementStandingGrantRuntime(params: {
   runtimeEpoch: string;
-  databaseOptions?: OStateDatabaseOptions;
+  databaseOptions?: AurotroneStateDatabaseOptions;
 }): Required<PlacementStandingGrantRuntime> {
   const grants = new Map<string, PlacementStandingGrantRecord>();
   const databasePath = resolveDatabasePath(params.databaseOptions);

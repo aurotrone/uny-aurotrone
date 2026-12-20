@@ -1,11 +1,11 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { readProviderJsonResponse } from "o/plugin-sdk/provider-http";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
 import {
   fetchWithSsrFGuard,
   ssrfPolicyFromPrivateNetworkOptIn,
-} from "o/plugin-sdk/ssrf-runtime";
-import { runChannelProbe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
+import { runChannelProbe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { normalizeMattermostBaseUrl, readMattermostError, type MattermostUser } from "./client.js";
 import type { BaseProbeResult } from "./runtime-api.js";
 

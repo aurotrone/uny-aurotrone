@@ -1,12 +1,12 @@
-import { isNonSecretApiKeyMarker } from "o/plugin-sdk/provider-auth";
-import { runLiveProviderCatalog } from "o/plugin-sdk/provider-catalog-live-runtime";
+import { isNonSecretApiKeyMarker } from "aurotrone/plugin-sdk/provider-auth";
+import { runLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import type {
   ProviderCatalogContext,
   ProviderCatalogOutcome,
   ProviderCatalogResult,
-} from "o/plugin-sdk/provider-catalog-shared";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
-import { normalizeUniqueTrimmedStringList } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-catalog-shared";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import { normalizeUniqueTrimmedStringList } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   LMSTUDIO_DEFAULT_API_KEY_ENV_VAR,
   LMSTUDIO_PROVIDER_ID as PROVIDER_ID,

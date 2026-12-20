@@ -1,4 +1,4 @@
-import { questionGatewayRuntime } from "o/plugin-sdk/question-gateway-runtime";
+import { questionGatewayRuntime } from "aurotrone/plugin-sdk/question-gateway-runtime";
 import { SLACK_BUTTON_VALUE_MAX } from "./presentation.js";
 
 const SLACK_QUESTION_VALUE_PREFIX = "slq1:";

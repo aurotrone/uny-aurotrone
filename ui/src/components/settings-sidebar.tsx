@@ -294,7 +294,7 @@ function SettingsAgentSelector(props: SettingsSidebarProps & { inHeader?: boolea
   const options = createMemo(() => buildAgentRosterOptions(agents()));
   return (
     <div class={["settings-sidebar__agent", { "settings-sidebar__agent--header": props.inHeader }]}>
-      <o-agent-select
+      <aurotrone-agent-select
         class="agent-select--workspace-target"
         prop:options={options()}
         prop:triggerAttrs={triggerAttrs}

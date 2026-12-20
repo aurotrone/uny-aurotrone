@@ -3,7 +3,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { isBlockedObjectKey } from "../infra/prototype-keys.js";
 import { parseConfigPathArrayIndex } from "../shared/path-array-index.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
 const MANAGED_CONFIG_UNSET_PATHS = [["plugins", "installs"]] as const;
 const WRITE_PRUNED_OBJECT = Symbol("write-pruned-object");
@@ -54,9 +54,9 @@ function unsetPathForWriteAt(value: unknown, pathSegments: string[], depth: numb
 }
 
 export function applyUnsetPathsForWrite(
-  root: OConfig,
+  root: AurotroneConfig,
   unsetPaths: readonly string[][] | undefined,
-): OConfig;
+): AurotroneConfig;
 export function applyUnsetPathsForWrite(
   root: unknown,
   unsetPaths: readonly string[][] | undefined,

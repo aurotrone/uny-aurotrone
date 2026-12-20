@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { checkGatewayWsBrowserOrigin } from "./origin-check.js";
 import {
   applyRuntimeControlUiOrigins,
@@ -26,7 +26,7 @@ describe("maybeSeedControlUiAllowedOriginsAtStartup", () => {
     expect(log.warn).not.toHaveBeenCalled();
   });
 
-  it.each<OConfig>([
+  it.each<AurotroneConfig>([
     { gateway: { controlUi: { allowedOrigins: [] } } },
     { gateway: { controlUi: { allowedOrigins: ["https://control.example.com"] } } },
     { gateway: { publicOrigin: "https://control.example.com" } },
@@ -50,7 +50,7 @@ describe("maybeSeedControlUiAllowedOriginsAtStartup", () => {
     "admits the published port and reloads publicOrigin=%s",
     (publicOrigin) => {
       const mapped = "http://localhost:29683";
-      const accepts = (config: OConfig, origin: string) =>
+      const accepts = (config: AurotroneConfig, origin: string) =>
         checkGatewayWsBrowserOrigin(
           { origin, requestHost: new URL(origin).host, isLocalClient: false },
           config,
@@ -84,7 +84,7 @@ describe("maybeSeedControlUiAllowedOriginsAtStartup", () => {
   );
 
   it("keeps the published port out of trusted-proxy defaults", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       gateway: { publicOrigin: "https://proxy.example.test", auth: { mode: "trusted-proxy" } },
     };
     const startup = maybeSeedControlUiAllowedOriginsAtStartup({

@@ -23,7 +23,7 @@ import {
   captureManifest,
   runWorkspaceCommand,
 } from "../../node-host/node-worker-workspace-commands.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { requireGit } from "./git.js";
 import { ManagedWorktreeService } from "./service.js";
 import { initializeManagedWorktreeTestRepository } from "./service.test-support.js";
@@ -38,7 +38,7 @@ vi.mock("../sandbox/context.js", () => ({
 
 afterEach(() => {
   resetConfigRuntimeState();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
@@ -50,9 +50,9 @@ it("retains private staged inputs through reconciliation and restore without pub
     await fs.writeFile(path.join(repo, "media/inbound/project.png"), png);
     await fs.writeFile(
       path.join(repo, ".gitignore"),
-      "unrelated-private.txt\nmedia/inbound/o-staged-*/\n",
+      "unrelated-private.txt\nmedia/inbound/aurotrone-staged-*/\n",
     );
-    const explicitInput = `media/inbound/o-staged-${"d".repeat(64)}/input-secret.txt`;
+    const explicitInput = `media/inbound/aurotrone-staged-${"d".repeat(64)}/input-secret.txt`;
     await fs.mkdir(path.dirname(path.join(repo, explicitInput)), { recursive: true });
     await fs.writeFile(path.join(repo, explicitInput), `fixture bytes: ${explicitInput}\n`);
     await fs.writeFile(path.join(repo, ".worktreeinclude"), `${explicitInput}\n`);
@@ -214,12 +214,12 @@ it("retains private staged inputs through reconciliation and restore without pub
     );
     await expect(fs.readFile(path.join(cwd, "media/inbound/project.png"))).resolves.toEqual(png);
     await expect(fs.readFile(path.join(cwd, ".gitignore"), "utf8")).resolves.toBe(
-      "unrelated-private.txt\nmedia/inbound/o-staged-*/\n",
+      "unrelated-private.txt\nmedia/inbound/aurotrone-staged-*/\n",
     );
     await expect(fs.readFile(path.join(cwd, ".worktreeinclude"), "utf8")).resolves.toBe(
       `${explicitInput}\n`,
     );
     await assertPublication(cwd);
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
   });
 });

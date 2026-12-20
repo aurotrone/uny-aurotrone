@@ -3,8 +3,8 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as pluginState from "o/plugin-sdk/plugin-state-store-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as pluginState from "aurotrone/plugin-sdk/plugin-state-store-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { terminateCodexAppServerOrphan } from "./transport-process-containment.js";
 import {

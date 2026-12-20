@@ -10,4 +10,4 @@ aurotrone plugins install @aurotrone/fireworks-provider
 
 ## Docs
 
-See `docs/providers/fireworks.md` in the Aurotrone repository, or the published docs at `https://docs.o.ai/providers/fireworks`.
+See `docs/providers/fireworks.md` in the Aurotrone repository, or the published docs at `https://docs.aurotrone.ai/providers/fireworks`.

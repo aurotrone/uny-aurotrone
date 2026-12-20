@@ -6,10 +6,10 @@ import {
   parseScreenSnapshotParamsJSON,
   type ComputerActParams,
   type ComputerUseProvider,
-} from "o/plugin-sdk/computer-use";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
-import { canonicalizeBase64 } from "o/plugin-sdk/media-runtime";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+} from "aurotrone/plugin-sdk/computer-use";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { canonicalizeBase64 } from "aurotrone/plugin-sdk/media-runtime";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import { createRastermill } from "rastermill";
 import { z } from "zod";
 import type { CuaComputerActParams } from "./action-targets.js";
@@ -180,7 +180,7 @@ function createImageProcessor(env: NodeJS.ProcessEnv) {
   return createRastermill({
     execution: "auto",
     limits: { inputPixels: MAX_IMAGE_PIXELS, outputPixels: MAX_IMAGE_PIXELS },
-    temp: { rootDir: resolvePreferredOTmpDir(), prefix: "o-cua-computer-" },
+    temp: { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "aurotrone-cua-computer-" },
     commandResolver: (command) => resolveImageCommand(command, env),
   });
 }

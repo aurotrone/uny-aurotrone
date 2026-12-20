@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @Suite(.testWaitLimit)
 struct RemoteTunnelManagerTests {

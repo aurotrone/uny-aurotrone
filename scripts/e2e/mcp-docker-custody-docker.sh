@@ -6,20 +6,20 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
-FUNCTIONAL_IMAGE="$(docker_e2e_resolve_image "o-mcp-docker-custody-functional:local" AUROTRONE_MCP_DOCKER_CUSTODY_IMAGE)"
-RUNNER_IMAGE="o-mcp-docker-custody-runner:${AUROTRONE_DOCKER_ALL_LANE_NAME:-local}"
+FUNCTIONAL_IMAGE="$(docker_e2e_resolve_image "aurotrone-mcp-docker-custody-functional:local" AUROTRONE_MCP_DOCKER_CUSTODY_IMAGE)"
+RUNNER_IMAGE="aurotrone-mcp-docker-custody-runner:${AUROTRONE_DOCKER_ALL_LANE_NAME:-local}"
 FIXTURE_IMAGE="node:24.24.0-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f"
 DOCKER_SOCKET="${AUROTRONE_DOCKER_SOCKET:-/var/run/docker.sock}"
-SCENARIO_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/o-mcp-docker-custody.XXXXXX")"
+SCENARIO_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-mcp-docker-custody.XXXXXX")"
 RUN_ID="$(node -e 'process.stdout.write(require("node:crypto").randomUUID())')"
-CONTAINER_NAME="o-mcp-docker-custody-$RUN_ID"
+CONTAINER_NAME="aurotrone-mcp-docker-custody-$RUN_ID"
 
 cleanup() {
   local container_id
   docker_e2e_docker_cmd rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true
   while IFS= read -r container_id; do
     [ -z "$container_id" ] || docker_e2e_docker_cmd rm -f "$container_id" >/dev/null 2>&1 || true
-  done < <(docker_e2e_docker_cmd ps -aq --no-trunc --filter "label=o.test.mcp-custody=$RUN_ID")
+  done < <(docker_e2e_docker_cmd ps -aq --no-trunc --filter "label=aurotrone.test.mcp-custody=$RUN_ID")
   docker_e2e_docker_cmd run --rm --user 0:0 -v "$SCENARIO_ROOT:/target" "$FIXTURE_IMAGE" \
     sh -c 'rm -rf /target/* /target/.[!.]* /target/..?*' >/dev/null 2>&1 || true
   rm -rf "$SCENARIO_ROOT"
@@ -32,7 +32,7 @@ docker_e2e_docker_cmd pull "$FIXTURE_IMAGE"
 docker_e2e_docker_cmd run --rm "$FIXTURE_IMAGE" true
 
 SOCKET_GID="$(docker_e2e_docker_cmd run --rm \
-  --label "o.test.mcp-custody=$RUN_ID" \
+  --label "aurotrone.test.mcp-custody=$RUN_ID" \
   -v "$DOCKER_SOCKET:/var/run/docker.sock" "$FIXTURE_IMAGE" \
   stat -c '%g' /var/run/docker.sock)"
 

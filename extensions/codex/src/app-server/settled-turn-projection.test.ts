@@ -1,5 +1,5 @@
-import type { AgentMessage } from "o/plugin-sdk/agent-harness-runtime";
-import { MEDIA_ONLY_USER_TEXT } from "o/plugin-sdk/codex-session-transcript-runtime";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { MEDIA_ONLY_USER_TEXT } from "aurotrone/plugin-sdk/codex-session-transcript-runtime";
 import { describe, expect, it } from "vitest";
 import { CodexHistoryRejection } from "./history-rejection.js";
 import { projectSettledCodexMessages } from "./settled-turn-projection.js";
@@ -243,7 +243,7 @@ describe("projectSettledCodexMessages", () => {
   it("projects a caption-less media turn like the model boundary, not as invalid content", () => {
     const project = (media: unknown[]) =>
       projectSettledCodexMessages([
-        message({ role: "user", content: "", __o: { media } }),
+        message({ role: "user", content: "", __aurotrone: { media } }),
         toolCall(),
         toolResult(),
       ])[0];
@@ -292,7 +292,7 @@ describe("projectSettledCodexMessages", () => {
             { type: "text", text: "Send the notice." },
             { type: "image", data: "aGVsbG8=", mimeType: "image/png" },
           ],
-          __o: { upstreamUserText: "Send the notice." },
+          __aurotrone: { upstreamUserText: "Send the notice." },
         }),
         toolCall(),
         toolResult(),
@@ -333,7 +333,7 @@ describe("projectSettledCodexMessages", () => {
         customType: "plugin.note",
         display: false,
         content: [{ type: "image", data: "aGVsbG8=", mimeType: "image/png" }],
-        __o: { upstreamUserText: "Cannot replace image evidence." },
+        __aurotrone: { upstreamUserText: "Cannot replace image evidence." },
       },
       reason: "unsupported_user_image",
     },

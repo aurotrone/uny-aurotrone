@@ -34,14 +34,14 @@ import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js"
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
 import { getProcessSupervisor } from "../process/supervisor/index.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseByPathAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseByPathAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { captureEnv } from "../test-utils/env.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
@@ -109,7 +109,7 @@ vi.mock("./tools/gateway.js", () => ({
   readGatewayCallOptions: () => ({}),
 }));
 
-const CRON_STORE_KEY = "/tmp/o-exec-host-cron-store";
+const CRON_STORE_KEY = "/tmp/aurotrone-exec-host-cron-store";
 const grantCommand =
   process.platform === "win32"
     ? "Add-Content -Encoding utf8 -Path cron-native-effects.txt -Value cron-native-launch"
@@ -122,16 +122,16 @@ let controller: AbortController;
 const releases: Array<() => void> = [];
 
 afterAll(async () => {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 beforeEach(() => {
   environment = captureEnv(["AUROTRONE_STATE_DIR"]);
   process.env.AUROTRONE_STATE_DIR = fs.realpathSync(
-    grantTempDirs.make("o-cron-grant-state-"),
+    grantTempDirs.make("aurotrone-cron-grant-state-"),
   );
-  workdir = fs.realpathSync(grantTempDirs.make("o-cron-grant-cwd-"));
+  workdir = fs.realpathSync(grantTempDirs.make("aurotrone-cron-grant-cwd-"));
   if (process.platform !== "win32") {
     vi.stubEnv("SHELL", "/bin/sh");
   }
@@ -155,11 +155,11 @@ const grantTempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     resetCronActiveJobs();
     resetProcessRegistryForTests();
     for (const dir of grantTempDirs.dirs) {
-      await closeOStateDatabaseByPathAsync(
-        resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: dir }),
+      await closeAurotroneStateDatabaseByPathAsync(
+        resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: dir }),
       );
     }
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     environment.restore();
     resetGatewayWorkAdmission();
     vi.unstubAllEnvs();
@@ -179,7 +179,7 @@ const replacePolicy = (defaults: { security?: "deny"; ask?: "always" }, mergeDef
 };
 
 function seedCronJobRow() {
-  const database = openOStateDatabase(databaseOptions());
+  const database = openAurotroneStateDatabase(databaseOptions());
   const job = makeCronJob({
     agentId: "main",
     name: "Nightly backup",

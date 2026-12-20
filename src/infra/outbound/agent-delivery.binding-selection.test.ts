@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import type { AgentBinding, AgentRouteBinding } from "../../config/types.agents.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 const mocks = vi.hoisted(() => ({
   resolveOutboundChannelPlugin: vi.fn<() => unknown>(),
@@ -75,7 +75,7 @@ beforeEach(() => {
   mocks.resolveSessionDeliveryTarget.mockClear();
 });
 
-function resolveRecipient(cfg: OConfig) {
+function resolveRecipient(cfg: AurotroneConfig) {
   return resolveAgentExplicitRecipientSession({
     cfg,
     agentId: "ops",
@@ -113,7 +113,7 @@ describe("agent delivery binding selection", () => {
     { stage: "session", change: "add" },
   ] as const)("observes binding $change during the $stage await", async ({ stage, change }) => {
     const bindings: AgentBinding[] = change === "add" ? [] : [isolatingBinding];
-    const cfg: OConfig = { bindings };
+    const cfg: AurotroneConfig = { bindings };
     const entered = createDeferred();
     const resume = createDeferred();
     const resolver =

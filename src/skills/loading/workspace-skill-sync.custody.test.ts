@@ -9,7 +9,7 @@ import { acquireSandboxGatewayOwner } from "../../agents/sandbox/registry.test-s
 import { captureSandboxStateOwner } from "../../agents/sandbox/state-owner.js";
 import { readGatewayLockProcessNamespace } from "../../infra/gateway-lock-payload.js";
 import { acquireGatewayStateOwner } from "../../infra/gateway-state-owner.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import * as skillsRuntime from "../runtime/refresh.js";
 import { syncWorkspaceSkills } from "./workspace-skill-sync.runtime.js";
@@ -68,7 +68,7 @@ it.each(["target", "copy"])(
     }
     await withEnvAsync({ AUROTRONE_STATE_DIR: sourceWorkspace }, async () => {
       const owner = acquireGatewayStateOwner({
-        databasePath: resolveOStateSqlitePath(),
+        databasePath: resolveAurotroneStateSqlitePath(),
         payload: {
           pid: process.pid,
           processNamespace: readGatewayLockProcessNamespace(),
@@ -153,7 +153,7 @@ it.skipIf(process.platform === "win32")(
     await fs.symlink(first, alias, "dir");
     await withEnvAsync({ AUROTRONE_STATE_DIR: alias }, async () => {
       const owner = acquireGatewayStateOwner({
-        databasePath: resolveOStateSqlitePath(),
+        databasePath: resolveAurotroneStateSqlitePath(),
         payload: {
           pid: process.pid,
           processNamespace: readGatewayLockProcessNamespace(),

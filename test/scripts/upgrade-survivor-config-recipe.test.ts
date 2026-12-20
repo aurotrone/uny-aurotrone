@@ -7,8 +7,8 @@ import {
   CONFIG_COMMAND_TIMEOUT_MS,
   resolveUpgradeSurvivorConfigSteps as recipeSteps,
   resolveUpgradeSurvivorConfigStepsForBaseline as baselineSteps,
-  resolveUpgradeSurvivorOCommand,
-  runUpgradeSurvivorOStep,
+  resolveUpgradeSurvivorAurotroneCommand,
+  runUpgradeSurvivorAurotroneStep,
 } from "../../scripts/e2e/lib/upgrade-survivor/config-recipe.mts";
 import { ModelsConfigSchema } from "../../src/config/zod-schema.core.js";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
@@ -35,9 +35,9 @@ function runRecipeFixture(params: {
   skillLibraryToolSplit?: true;
   updateRestartMode?: "auto-auth";
 }) {
-  const root = tempDirs.make("o-upgrade-recipe-");
+  const root = tempDirs.make("aurotrone-upgrade-recipe-");
   const binDir = join(root, "bin");
-  const logPath = join(root, "o-argv.jsonl");
+  const logPath = join(root, "aurotrone-argv.jsonl");
   const summaryPath = join(root, "summary.json");
   mkdirSync(binDir);
   const configPath = join(root, "config.json");
@@ -45,7 +45,7 @@ function runRecipeFixture(params: {
     meta: { migrations: { skillLibraryToolSplit: params.skillLibraryToolSplit } },
   });
   writeFileSync(
-    join(binDir, "o-log.js"),
+    join(binDir, "aurotrone-log.js"),
     `
 const fs = require("node:fs");
 const args = process.argv.slice(2);
@@ -57,10 +57,10 @@ const failed = failPath && args[0] === "config" && args[1] === "set" &&
 process.exit(failed ? 17 : 0);
 `,
   );
-  writeExecutable(join(binDir, "aurotrone"), `#!/usr/bin/env node\nrequire("./o-log.js");\n`);
+  writeExecutable(join(binDir, "aurotrone"), `#!/usr/bin/env node\nrequire("./aurotrone-log.js");\n`);
   writeFileSync(
-    join(binDir, "o.cmd"),
-    `@echo off\r\n"${process.execPath}" "%~dp0o-log.js" %*\r\n`,
+    join(binDir, "aurotrone.cmd"),
+    `@echo off\r\n"${process.execPath}" "%~dp0aurotrone-log.js" %*\r\n`,
   );
   const args = [
     "--import",
@@ -109,12 +109,12 @@ describe("upgrade survivor config recipe command resolution", () => {
   ])(
     "launches the published baseline with trusted sources and only selected keys: $expectedKeys",
     ({ liveEnv, expectedKeys }) => {
-      const root = realpathSync(tempDirs.make("o-upgrade-docker-boundary-"));
+      const root = realpathSync(tempDirs.make("aurotrone-upgrade-docker-boundary-"));
       const harnessRoot = realpathSync(process.cwd());
       const candidateRoot = join(root, "candidate");
       const binDir = join(root, "bin");
       const candidate = join(candidateRoot, "candidate.tgz");
-      const stateScript = "scripts/lib/o-test-state.mts";
+      const stateScript = "scripts/lib/aurotrone-test-state.mts";
       mkdirSync(join(candidateRoot, dirname(stateScript)), { recursive: true });
       cpSync(stateScript, join(candidateRoot, stateScript));
       writeFileSync(candidate, "unused by the Docker boundary stub");
@@ -142,7 +142,7 @@ esac
           AUROTRONE_DOCKER_E2E_REPO_ROOT: candidateRoot,
           AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_DIR: join(root, "artifacts"),
           AUROTRONE_UPGRADE_SURVIVOR_PUBLISHED_BASELINE: "1",
-          AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "o@2026.7.1-2",
+          AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "aurotrone@2026.7.1-2",
           AUROTRONE_UPGRADE_SURVIVOR_CANDIDATE: candidate,
           OPENAI_API_KEY: "fixture-openai-key",
           ANTHROPIC_API_KEY: "fixture-anthropic-key",
@@ -168,15 +168,15 @@ esac
         `${harnessRoot}/scripts/e2e/lib/upgrade-survivor/run.sh:${args.at(-1)}:ro`,
       );
       expect(mounts.filter((mount) => mount.startsWith(`${candidateRoot}/`))).toEqual([
-        `${candidate}:/tmp/o-current.tgz:ro`,
+        `${candidate}:/tmp/aurotrone-current.tgz:ro`,
       ]);
-      expect(args).toContain("AUROTRONE_UPGRADE_SURVIVOR_CANDIDATE_SPEC=/tmp/o-current.tgz");
+      expect(args).toContain("AUROTRONE_UPGRADE_SURVIVOR_CANDIDATE_SPEC=/tmp/aurotrone-current.tgz");
     },
   );
 
   it("wraps Windows aurotrone npm shims through cmd.exe", () => {
     expect(
-      resolveUpgradeSurvivorOCommand(
+      resolveUpgradeSurvivorAurotroneCommand(
         ["config", "set", "x", '{"apiKey":"sk test"}', "--strict-json"],
         {
           comSpec: String.raw`C:\Windows\System32\cmd.exe`,
@@ -188,7 +188,7 @@ esac
         "/d",
         "/s",
         "/c",
-        'o.cmd config set x "{""apiKey"":""sk test""}" --strict-json',
+        'aurotrone.cmd config set x "{""apiKey"":""sk test""}" --strict-json',
       ],
       command: String.raw`C:\Windows\System32\cmd.exe`,
       commandLabel: 'aurotrone config set x {"apiKey":"sk test"} --strict-json',
@@ -222,7 +222,7 @@ esac
     });
     expectSuccess(result);
     expect(summary.acceptedIntents).toContain("logging");
-    const root = tempDirs.make("o-upgrade-logging-");
+    const root = tempDirs.make("aurotrone-upgrade-logging-");
     const config = join(root, "config.json");
     const coverage = join(root, "coverage.json");
     writeJson(config, {
@@ -255,7 +255,7 @@ esac
       ),
     );
     expect(loggedArgs.slice(-3)).toEqual([
-      ["config", "set", "logging.file", "~/o-upgrade-survivor/gateway.jsonl"],
+      ["config", "set", "logging.file", "~/aurotrone-upgrade-survivor/gateway.jsonl"],
       ["config", "set", "logging.level", "debug"],
       ["config", "validate"],
     ]);
@@ -265,7 +265,7 @@ esac
       recipeSteps("tilde-log-path")
         .filter((step) => step.intent === "logging")
         .map((step) => step.argv),
-    ).toEqual([["config", "set", "logging.file", "~/o-upgrade-survivor/gateway.jsonl"]]);
+    ).toEqual([["config", "set", "logging.file", "~/aurotrone-upgrade-survivor/gateway.jsonl"]]);
     expect(recipeSteps("feishu-channel").some((step) => step.intent === "logging")).toBe(false);
   });
 
@@ -402,7 +402,7 @@ esac
       code: "ETIMEDOUT",
     });
     const spawnSyncCommand = vi.fn(() => ({ ...output, error: timeoutError }));
-    const outcome = runUpgradeSurvivorOStep(
+    const outcome = runUpgradeSurvivorAurotroneStep(
       { argv: ["config", "validate"], id: "validate", intent: "validate" },
       { spawnSyncCommand },
     );

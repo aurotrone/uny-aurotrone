@@ -34,7 +34,7 @@ async function openAccount(page: Page, name: string) {
     },
   });
   await page.goto(`${suite.server.baseUrl}chat`);
-  const sidebar = page.locator("o-app-sidebar");
+  const sidebar = page.locator("aurotrone-app-sidebar");
   const account = sidebar.locator(".sidebar-identity-card");
   await expect.poll(() => account.getAttribute("aria-label")).toContain(name);
   await expect.poll(() => sidebar.locator(".sidebar-identity-card__name").textContent()).toBe(name);

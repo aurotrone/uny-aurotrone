@@ -16,8 +16,8 @@ const features = {
   qa: { bit: 4, label: "QA expression code" },
 } satisfies Record<RuntimeDynamicExecutionFeature, { bit: number; label: string }>;
 
-const notices = resolveGlobalSingleton(Symbol.for("o.runtimeExecutionNotices"), () => {
-  const key = "o.runtimeExecutionNotices";
+const notices = resolveGlobalSingleton(Symbol.for("aurotrone.runtimeExecutionNotices"), () => {
+  const key = "aurotrone.runtimeExecutionNotices";
   const inherited: unknown = getEnvironmentData(key);
   const buffer = inherited instanceof SharedArrayBuffer ? inherited : new SharedArrayBuffer(4);
   setEnvironmentData(key, buffer);

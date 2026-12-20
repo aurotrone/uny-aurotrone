@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   isDiscordAccountEnabledForRuntime,
   listDiscordAccountIds,
@@ -22,11 +22,11 @@ export class DiscordActivitiesRuntime {
 
   constructor(
     readonly store: DiscordActivityStore,
-    private readonly getCurrentConfig: () => OConfig,
+    private readonly getCurrentConfig: () => AurotroneConfig,
     private readonly env: NodeJS.ProcessEnv = process.env,
   ) {}
 
-  currentConfig(): OConfig {
+  currentConfig(): AurotroneConfig {
     return selectDiscordActivitiesRuntimeConfig(this.getCurrentConfig());
   }
 

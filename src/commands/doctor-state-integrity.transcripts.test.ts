@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as terminalNote from "../../packages/terminal-core/src/note.js";
 import { INTERNAL_WAKE_TRANSCRIPT_PROMPTS } from "../auto-reply/heartbeat.js";
 import type * as BundledIds from "../channels/plugins/bundled-ids.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   resolveSessionStorePathCore,
   resolveSessionTranscriptsDirForAgent,
@@ -18,13 +18,13 @@ import {
 import type { SessionEntry } from "../config/sessions/types.js";
 import type * as DoctorContractRegistry from "../plugins/doctor-contract-registry.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 import { readTuiLastSessionKey, writeTuiLastSessionKey } from "../tui/tui-last-session.js";
 import {
@@ -83,7 +83,7 @@ describe("doctor transcript and heartbeat session repairs", () => {
   const approveMove = vi.fn(async ({ message }: { message: string }) =>
     message.startsWith("Move heartbeat-owned main session"),
   );
-  const run = (cfg: OConfig = {}) =>
+  const run = (cfg: AurotroneConfig = {}) =>
     noteStateIntegrity(cfg, { confirmRuntimeRepair: approveMove });
   const readLegacy = () =>
     JSON.parse(
@@ -109,7 +109,7 @@ describe("doctor transcript and heartbeat session repairs", () => {
   }
   async function sqliteMain(
     entry: Partial<SessionEntry> = {},
-    cfg: OConfig = { agents: { entries: { main: {}, ops: {} } } },
+    cfg: AurotroneConfig = { agents: { entries: { main: {}, ops: {} } } },
   ) {
     setupSessionState(cfg, process.env, tempHome, "ops");
     const storePath = resolveSessionStorePathCore(cfg.session?.store, { agentId: "ops" });
@@ -134,7 +134,7 @@ describe("doctor transcript and heartbeat session repairs", () => {
       "AUROTRONE_OAUTH_DIR",
       "AUROTRONE_AGENT_DIR",
     ]);
-    tempHome = fs.mkdtempSync(path.join(os.tmpdir(), "o-doctor-state-integrity-"));
+    tempHome = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-doctor-state-integrity-"));
     stateDir = path.join(tempHome, ".aurotrone");
     setTestEnvValue("HOME", tempHome);
     setTestEnvValue("AUROTRONE_HOME", tempHome);
@@ -149,16 +149,16 @@ describe("doctor transcript and heartbeat session repairs", () => {
   });
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
     envSnapshot.restore();
     fs.rmSync(tempHome, { recursive: true, force: true });
   });
 
   it("does not require JSONL files for an explicit SQLite store", async () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       session: { store: path.join(fs.realpathSync(tempHome), "sessions.sqlite") },
     };
     setupSessionState(cfg, process.env, tempHome);

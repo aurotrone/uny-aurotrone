@@ -2,8 +2,8 @@ import "./external-auth.test-support.js";
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import { AUTH_STORE_VERSION } from "./constants.js";
 import { createApiKeyCredential as apiKey, oauthCred } from "./credential-fixtures.test-support.js";
@@ -687,8 +687,8 @@ describe("auth profile store updates", () => {
           resetFailureState: true,
           allowOAuthGenerationReplacement: true,
         });
-        closeOAgentDatabasesForTest();
-        closeOStateDatabaseForTest();
+        closeAurotroneAgentDatabasesForTest();
+        closeAurotroneStateDatabaseForTest();
         clearRuntimeAuthProfileStoreSnapshots();
         expect(loadRuntime(selectedDir).profiles[profileId]).toEqual(fresh);
       });

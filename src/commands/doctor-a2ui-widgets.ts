@@ -5,7 +5,7 @@ import {
   parseManifest,
   serializeManifest,
 } from "../boards/sqlite-board-codec.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import {
@@ -15,14 +15,14 @@ import {
 import type { EngineConnection } from "../infra/sql-connection.js";
 import type { MigrationMessages } from "../infra/state-migrations.types.js";
 import { escapeHtml } from "../shared/html-escape.js";
-import { withOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
-import type { DB } from "../state/o-agent-db.generated.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  isOAgentDatabaseOpen,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  isAurotroneAgentDatabaseOpen,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import type { DoctorMaintenancePending } from "./doctor-maintenance-pending.js";
 import { backupDoctorMigrationDatabases } from "./doctor-migration-backup.js";
 
@@ -73,12 +73,12 @@ function createRetiredWidgetPreview(row: ReturnType<typeof listLegacyWidgets>[nu
 </details></article>`;
 }
 
-function inspectLegacyWidgetTargets(cfg: OConfig, env: NodeJS.ProcessEnv) {
+function inspectLegacyWidgetTargets(cfg: AurotroneConfig, env: NodeJS.ProcessEnv) {
   const warnings: string[] = [];
   const targets = listExistingAgentDatabaseTargets(cfg, env);
   const pending = targets.filter((target) => {
     try {
-      const inspected = withOAgentDatabaseReadOnly(
+      const inspected = withAurotroneAgentDatabaseReadOnly(
         (database) => listLegacyWidgets(database.db).length,
         resolveTargetSqliteOptions(target, env),
       );
@@ -94,7 +94,7 @@ function inspectLegacyWidgetTargets(cfg: OConfig, env: NodeJS.ProcessEnv) {
 }
 
 export function checkDoctorA2uiWidgetsPending(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 }): DoctorMaintenancePending {
   const { pending, warnings } = inspectLegacyWidgetTargets(params.cfg, params.env);
@@ -102,7 +102,7 @@ export function checkDoctorA2uiWidgetsPending(params: {
 }
 
 export async function retireDoctorA2uiWidgets(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   integrityCheck?: "quick" | "full";
 }): Promise<MigrationMessages> {
@@ -115,7 +115,7 @@ export async function retireDoctorA2uiWidgets(params: {
   if (pending.length === 0) {
     return result;
   }
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   if (!maintenance?.ownsSchemaMaintenance) {
     throw new Error("A2UI widget retirement requires Doctor maintenance ownership.");
   }
@@ -133,9 +133,9 @@ export async function retireDoctorA2uiWidgets(params: {
   let removed = 0;
   let converted = 0;
   for (const target of pending) {
-    const wasOpen = isOAgentDatabaseOpen(target.sqlitePath);
+    const wasOpen = isAurotroneAgentDatabaseOpen(target.sqlitePath);
     try {
-      const migrated = runOAgentWriteTransaction(
+      const migrated = runAurotroneAgentWriteTransaction(
         (database) => {
           maintenance.assertAdmission();
           const rows = listLegacyWidgets(database.db);
@@ -200,7 +200,7 @@ export async function retireDoctorA2uiWidgets(params: {
       converted += migrated.converted;
     } finally {
       if (!wasOpen) {
-        await closeOAgentDatabaseByPathAsync(target.sqlitePath);
+        await closeAurotroneAgentDatabaseByPathAsync(target.sqlitePath);
       }
     }
     maintenance.assertAdmission();

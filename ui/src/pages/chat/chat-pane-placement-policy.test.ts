@@ -87,7 +87,7 @@ it("waits for workspace settlement before offering a move", async () => {
   const { run, request, state } = fixture(row);
   const blocked = run();
   await blocked;
-  expect(document.querySelector("o-modal-dialog")).toBeNull();
+  expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
   expect(state.lastError).toContain("Saving workspace changes");
   expect(request).not.toHaveBeenCalled();
 
@@ -151,7 +151,7 @@ async function chooseProfile() {
   flush();
 }
 function submit() {
-  document.querySelector<HTMLButtonElement>('o-modal-dialog button[type="submit"]')!.click();
+  document.querySelector<HTMLButtonElement>('aurotrone-modal-dialog button[type="submit"]')!.click();
 }
 
 it("explains why moving a local session without a workspace is unavailable", async () => {
@@ -160,7 +160,7 @@ it("explains why moving a local session without a workspace is unavailable", asy
   expect(state.lastError).toBe(
     "To move to a device, this session needs its own Git worktree or a repository workspace.",
   );
-  expect(document.querySelector("o-modal-dialog")).toBeNull();
+  expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
   expect(request).not.toHaveBeenCalled();
 });
 
@@ -214,7 +214,7 @@ it("revalidates a same-profile machine override when required policy appears dur
   await chooseProfile();
   expect(document.querySelector(".session-move__fixed-value")?.textContent).toContain("Fast");
   expect(
-    document.querySelector<HTMLButtonElement>('o-modal-dialog button[type="submit"]')!
+    document.querySelector<HTMLButtonElement>('aurotrone-modal-dialog button[type="submit"]')!
       .disabled,
   ).toBe(false);
   requireProfile();

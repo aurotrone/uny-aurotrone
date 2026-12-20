@@ -72,5 +72,5 @@ Aurotrone's adapter keeps its existing CDP page. Upstream experimental Python
 `page.judge()` uses MCP `classify`, which owns a different browser session.
 The released Lightpanda 1.0.2 has no native classification operation. Do not
 probe guessed CDP methods or reopen an authenticated URL through MCP. See the
-[Lightpanda guide](https://docs.o.ai/tools/browser/lightweight#page-classification-and-judge)
+[Lightpanda guide](https://docs.aurotrone.ai/tools/browser/lightweight#page-classification-and-judge)
 for pinned source evidence and the native-integration prerequisite.

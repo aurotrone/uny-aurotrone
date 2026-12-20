@@ -2,7 +2,7 @@ import ConcurrencyExtras
 import Foundation
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 final class CronSourceFixture: @unchecked Sendable {
     struct Request: Sendable {
@@ -231,7 +231,7 @@ struct CronGatewayOwnershipTests {
             #expect(GatewayDiscoveryPreferences.deviceAuthGatewayID(root: root) != nil)
             let expected = MacChatTranscriptCache.gatewayID(
                 mode: transport == "local" ? .local : .remote,
-                localStateDir: OPaths.stateDirURL,
+                localStateDir: AurotronePaths.stateDirURL,
                 remoteTransport: transport == "direct" ? .direct : .ssh,
                 directURL: URL(string: "ws://127.0.0.1:49301"),
                 sshTarget: "user@gateway.test",

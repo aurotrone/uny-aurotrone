@@ -12,30 +12,30 @@ import {
   getStateRuntimeSchemaAdmission,
   getStateSchemaVersionAdmission,
   publishStateRuntimeSchemaAdmission,
-} from "./o-state-db-admission.js";
-import type { OStateIntegrityAdmission } from "./o-state-db-async-lifecycle.js";
+} from "./aurotrone-state-db-admission.js";
+import type { AurotroneStateIntegrityAdmission } from "./aurotrone-state-db-async-lifecycle.js";
 import {
   AUROTRONE_STATE_SCHEMA_VERSION,
-  type OStateDatabase,
-} from "./o-state-db-contract.js";
+  type AurotroneStateDatabase,
+} from "./aurotrone-state-db-contract.js";
 import {
   assertCurrentStateRuntimeSchema,
   assertNoLegacyStateRuntimeRepair,
-} from "./o-state-db-fast-path.js";
-import { readTrackedStateDatabaseIdentity } from "./o-state-db-handle.js";
+} from "./aurotrone-state-db-fast-path.js";
+import { readTrackedStateDatabaseIdentity } from "./aurotrone-state-db-handle.js";
 import {
-  assertOStateRuntimeIntegrity,
-  type OStateIntegrityPolicy,
-} from "./o-state-db-integrity-admission.js";
-import { classifySqliteTableReadError } from "./o-state-db-schema-helpers.js";
-import { isExistingOStateSchema } from "./o-state-db-schema-policy.js";
+  assertAurotroneStateRuntimeIntegrity,
+  type AurotroneStateIntegrityPolicy,
+} from "./aurotrone-state-db-integrity-admission.js";
+import { classifySqliteTableReadError } from "./aurotrone-state-db-schema-helpers.js";
+import { isExistingAurotroneStateSchema } from "./aurotrone-state-db-schema-policy.js";
 import {
   assertSupportedStateSchemaVersion,
   readStateSchemaContentVersion,
-} from "./o-state-db-schema-version.js";
-import type { DB } from "./o-state-db.generated.js";
+} from "./aurotrone-state-db-schema-version.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 
-function assertExistingOStateRuntimeMetadata(
+function assertExistingAurotroneStateRuntimeMetadata(
   database: DatabaseSync,
   pathname: string,
   context: SqliteSchemaErrorContext,
@@ -84,32 +84,32 @@ function assertExistingOStateRuntimeMetadata(
   return version;
 }
 
-export function assertExistingOStateRuntimeSchema(
+export function assertExistingAurotroneStateRuntimeSchema(
   database: DatabaseSync,
   pathname: string,
-  integrity?: OStateIntegrityAdmission,
-  integrityPolicy?: OStateIntegrityPolicy,
+  integrity?: AurotroneStateIntegrityAdmission,
+  integrityPolicy?: AurotroneStateIntegrityPolicy,
   context: SqliteSchemaErrorContext = "runtime",
 ): void {
   const admitted = getStateRuntimeSchemaAdmission(database)
     ? getAdmittedSqliteSchemaFacts(database)
     : undefined;
   if (admitted) {
-    assertOStateRuntimeIntegrity(database, admitted, integrity, integrityPolicy)?.();
+    assertAurotroneStateRuntimeIntegrity(database, admitted, integrity, integrityPolicy)?.();
     return;
   }
   let publishIntegrity: (() => void) | undefined;
   runSqliteReadSnapshotSync(
     database,
     () => {
-      const userVersion = assertExistingOStateRuntimeMetadata(database, pathname, context);
+      const userVersion = assertExistingAurotroneStateRuntimeMetadata(database, pathname, context);
       const currentCookie = readSqliteSchemaCookie(database);
       if (typeof currentCookie !== "number") {
         throw new Error(
           `Existing shared-state database ${pathname} schema version is unavailable.`,
         );
       }
-      publishIntegrity = assertOStateRuntimeIntegrity(
+      publishIntegrity = assertAurotroneStateRuntimeIntegrity(
         database,
         { schemaVersion: currentCookie, userVersion },
         integrity,
@@ -125,15 +125,15 @@ export function assertExistingOStateRuntimeSchema(
   publishStateRuntimeSchemaAdmission(database, true);
 }
 
-export function assertStateDatabaseSchemaAdmission(database: OStateDatabase): void {
-  if (isExistingOStateSchema(database.path, database.db)) {
+export function assertStateDatabaseSchemaAdmission(database: AurotroneStateDatabase): void {
+  if (isExistingAurotroneStateSchema(database.path, database.db)) {
     const location = readTrackedStateDatabaseIdentity(database.db)?.canonicalPath;
     if (!location) {
       throw new Error(
         "Existing shared-state schema admission requires a filesystem-backed database.",
       );
     }
-    if (!isExistingOStateSchema(location, database.db)) {
+    if (!isExistingAurotroneStateSchema(location, database.db)) {
       throw new Error(
         "Existing shared-state schema admission requires its selected physical database.",
       );
@@ -142,6 +142,6 @@ export function assertStateDatabaseSchemaAdmission(database: OStateDatabase): vo
       assertSupportedStateSchemaVersion(database.db, database.path);
       return;
     }
-    assertExistingOStateRuntimeSchema(database.db, database.path);
+    assertExistingAurotroneStateRuntimeSchema(database.db, database.path);
   }
 }

@@ -1,8 +1,8 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.i18n.nativeString
-import ai.o.app.ui.AppDropdownMenu
-import ai.o.app.ui.design.AuroTheme
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.ui.AppDropdownMenu
+import ai.aurotrone.app.ui.design.AuroTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable

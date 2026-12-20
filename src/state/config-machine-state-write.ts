@@ -10,9 +10,9 @@ import {
   type ConfigMachineStateDatabase,
 } from "./config-machine-state-row.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "./o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "./aurotrone-state-db.js";
 import { withAuthProfileCredentialWrite } from "./user-model-account-authority.js";
 
 function serializeStateValue(value: unknown): string {
@@ -63,12 +63,12 @@ function upsertConfigMachineState(
 export function writeConfigMachineState(
   key: string,
   value: unknown,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): void {
   const stateKey = normalizeConfigMachineStateKey(key);
   const valueJson = serializeStateValue(value);
   const now = Date.now();
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => upsertConfigMachineState(db, stateKey, valueJson, now),
     options,
     { operationLabel: "config-machine-state.write" },
@@ -88,21 +88,21 @@ export function writeConfigMachineStateInDatabase(
 export function updateConfigMachineState<T>(
   key: string,
   update: (current: T | undefined) => T,
-  options?: OStateDatabaseOptions,
+  options?: AurotroneStateDatabaseOptions,
 ): T;
 export function updateConfigMachineState<T>(
   key: string,
   update: (current: T | undefined) => T | undefined,
-  options?: OStateDatabaseOptions,
+  options?: AurotroneStateDatabaseOptions,
 ): T | undefined;
 export function updateConfigMachineState<T>(
   key: string,
   update: (current: T | undefined) => T | undefined,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): T | undefined {
   const stateKey = normalizeConfigMachineStateKey(key);
   const now = Date.now();
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => updateConfigMachineStateInDatabase(db, stateKey, update, now),
     options,
     { operationLabel: "config-machine-state.update" },
@@ -152,10 +152,10 @@ export function updateConfigMachineStateInDatabase<T>(
 
 export function deleteConfigMachineState(
   key: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): boolean {
   const stateKey = normalizeConfigMachineStateKey(key);
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     (database) => {
       const db = getNodeSqliteKysely<ConfigMachineStateDatabase>(database.db);
       const result = publishMachineStateWrite(database.db, stateKey, undefined, () =>
@@ -174,7 +174,7 @@ export function deleteConfigMachineState(
 
 export function importConfigMachineState(
   entries: ReadonlyArray<readonly [key: string, value: unknown]>,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): { imported: string[]; kept: string[] } {
   if (entries.length === 0) {
     return { imported: [], kept: [] };
@@ -184,7 +184,7 @@ export function importConfigMachineState(
     valueJson: serializeStateValue(value),
   }));
   const now = Date.now();
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     (database) => {
       const db = getNodeSqliteKysely<ConfigMachineStateDatabase>(database.db);
       const imported: string[] = [];

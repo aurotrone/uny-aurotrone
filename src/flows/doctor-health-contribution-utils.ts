@@ -6,7 +6,7 @@ import {
   isLegacyParentWritableUpdateDoctorPass,
   isUpdateDoctorInspectionReportMode,
 } from "../commands/doctor/shared/update-phase.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveUpdateRehearsalRoot } from "../infra/update-rehearsal-paths.js";
 import type {
   DoctorHealthContribution,
@@ -28,10 +28,10 @@ export function shouldDeferPostActivationInspections(env: NodeJS.ProcessEnv): bo
   );
 }
 
-export function resolveDoctorMode(cfg: OConfig): "local" | "remote" {
+export function resolveDoctorMode(cfg: AurotroneConfig): "local" | "remote" {
   return cfg.gateway?.mode === "remote" ? "remote" : "local";
 }
-export function resolveDoctorWorkspaceDir(cfg: OConfig, env = process.env) {
+export function resolveDoctorWorkspaceDir(cfg: AurotroneConfig, env = process.env) {
   const agentId = tryResolveSoleAgentId(cfg);
   return agentId ? resolveAgentWorkspaceDir(cfg, agentId, env) : undefined;
 }

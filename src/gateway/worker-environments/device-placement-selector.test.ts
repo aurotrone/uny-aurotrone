@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { EnvironmentSummary } from "../../../packages/gateway-protocol/src/index.js";
 import type { DevicePlacementRequirement } from "../../agents/harness/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { NODE_RUNNER_UPDATE_REQUIRED_ISSUE } from "../../infra/node-runner-inventory.js";
 import type { NodeWorkerSupervisorNodeProof } from "../node-registry-private.js";
 import { selectDevicePlacementCandidates } from "./device-placement-selector.js";
@@ -22,7 +22,7 @@ const REMOTE_REQUIREMENT: DevicePlacementRequirement = {
   requiredNodeCommands: ["runtime.exec"],
   consumesWorkerSlot: false,
 };
-const CONFIG: OConfig = {
+const CONFIG: AurotroneConfig = {
   gateway: { nodes: { commands: { allow: ["runtime.exec"] } } },
 };
 

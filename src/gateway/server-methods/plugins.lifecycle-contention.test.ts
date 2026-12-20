@@ -8,7 +8,7 @@ import {
   resetGatewayWorkAdmission,
   runWithGatewayIndependentRootWorkAdmission,
 } from "../../process/gateway-work-admission.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createCoreGatewayMethodDescriptors } from "../methods/core-method-policy.js";
 import { createGatewayMethodRegistry } from "../methods/registry.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
@@ -22,7 +22,7 @@ import { expectRpcError, expectRpcResult } from "./rpc-response.test-support.js"
 it.each(["direct", "nested"] as const)(
   "rejects %s lifecycle contention before writes so the owning channel reload can finish",
   (invocation) =>
-    withOTestState({ label: "plugin-lifecycle-contention" }, async (state) => {
+    withAurotroneTestState({ label: "plugin-lifecycle-contention" }, async (state) => {
       resetGatewayWorkAdmission();
       const pluginId = "lifecycle-contention";
       const { plugins } = await coldPlugin(state, pluginId);

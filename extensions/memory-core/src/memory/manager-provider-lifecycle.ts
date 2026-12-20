@@ -1,28 +1,28 @@
-import { resolveAgentConfig } from "o/plugin-sdk/agent-scope-runtime";
-import { getAsyncWorkSignal } from "o/plugin-sdk/concurrency-runtime";
+import { resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import { getAsyncWorkSignal } from "aurotrone/plugin-sdk/concurrency-runtime";
 import {
   formatErrorMessage,
   readErrorName,
   toErrorObject,
-} from "o/plugin-sdk/error-runtime";
-import { listRegisteredMemoryEmbeddingProviderAdapters } from "o/plugin-sdk/memory-core-host-embedding-registry";
+} from "aurotrone/plugin-sdk/error-runtime";
+import { listRegisteredMemoryEmbeddingProviderAdapters } from "aurotrone/plugin-sdk/memory-core-host-embedding-registry";
 import type {
   MemoryEmbeddingProvider,
   MemoryEmbeddingProviderAdapter,
-} from "o/plugin-sdk/memory-core-host-engine-embeddings";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
 import {
   createSubsystemLogger,
   resolveUserPath,
-  type OConfig,
+  type AurotroneConfig,
   type ResolvedMemorySearchConfig,
-} from "o/plugin-sdk/memory-core-host-engine-foundation";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
 import type {
   MemoryEmbeddingProbeResult,
   MemorySearchRuntimeDebug,
   MemorySyncParams,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
-import { normalizeAgentId } from "o/plugin-sdk/routing";
-import { redactSensitiveText } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
 import { resolveEmbeddingProviderAdapterTransport } from "./embeddings.js";
 import { MemoryManagerReloadError } from "./lifecycle.js";
 import { runMemoryIndexState } from "./manager-cpu-worker-runtime.js";
@@ -68,7 +68,7 @@ export function resolveEffectiveMemorySearchSettings(
 }
 
 export function resolveMemoryEmbeddingProviderRequirement(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   settings: ResolvedMemorySearchConfig;
 }): MemoryEmbeddingProviderRequirement {

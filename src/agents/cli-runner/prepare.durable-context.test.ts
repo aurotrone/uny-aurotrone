@@ -78,7 +78,7 @@ describe("CLI durable session context", () => {
     setCliRunnerPrepareTestDeps({
       isWorkspaceBootstrapPending: async () => false,
       resolveBootstrapContextForRun: async () => ({ bootstrapFiles: [], contextFiles: [] }),
-      resolveOReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+      resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
       prepareClaudeCliSkillsPlugin: async () => ({ args: [], cleanup: async () => {} }),
       loadManifestModelCatalog: () => [],
     });
@@ -362,9 +362,9 @@ describe("CLI durable session context", () => {
       /\n\nCurrent active computer .*active_node=unknown active_node_identity=unknown$/,
     );
     expect(context.params.transcriptPrompt).toBe("current ask");
-    expect(context.AurotroneHistoryPrompt).toContain("Compaction summary: compacted earlier ask");
-    expect(context.AurotroneHistoryPrompt).toContain("hook context");
-    expect(context.AurotroneHistoryPrompt).toContain("current ask");
+    expect(context.openAuroHistoryPrompt).toContain("Compaction summary: compacted earlier ask");
+    expect(context.openAuroHistoryPrompt).toContain("hook context");
+    expect(context.openAuroHistoryPrompt).toContain("current ask");
   });
 
   it("does not reattach historical images on a later text-only CLI turn", async () => {
@@ -463,7 +463,7 @@ describe("CLI durable session context", () => {
         timestamp: new Date(1).toISOString(),
         message: {
           role: "custom",
-          customType: "o.system-note",
+          customType: "aurotrone.system-note",
           content: "FACT_AFTER_MAINTENANCE",
           display: false,
           timestamp: 1,
@@ -523,7 +523,7 @@ describe("CLI durable session context", () => {
         timestamp: new Date(1).toISOString(),
         message: {
           role: "custom",
-          customType: "o.system-note",
+          customType: "aurotrone.system-note",
           content: "The saved audit checksum is RESULT-1234.",
           display: false,
           timestamp: 1,
@@ -567,7 +567,7 @@ describe("CLI durable session context", () => {
           expect(sent).toHaveLength(1);
           expect(JSON.stringify(sent).includes("RESULT-1234")).toBe(!denied);
         }
-        expect(context.AurotroneHistoryPrompt).toBeUndefined();
+        expect(context.openAuroHistoryPrompt).toBeUndefined();
       } finally {
         await context.preparedBackend.cleanup?.();
       }
@@ -609,12 +609,12 @@ describe("CLI durable session context", () => {
 
       expect(context.reusableCliSession).toEqual({ mode: "none" });
       if (changeAccount) {
-        expect(context.AurotroneHistoryPrompt).toBeUndefined();
+        expect(context.openAuroHistoryPrompt).toBeUndefined();
       } else {
-        expect(context.AurotroneHistoryPrompt).toEqual(
+        expect(context.openAuroHistoryPrompt).toEqual(
           expect.stringContaining("User: the invoice is in the blue folder"),
         );
-        expect(context.AurotroneHistoryPrompt?.split("latest ask")).toHaveLength(2);
+        expect(context.openAuroHistoryPrompt?.split("latest ask")).toHaveLength(2);
       }
     },
   );

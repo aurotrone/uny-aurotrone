@@ -3,8 +3,8 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
-import { readSessionTranscriptEvents } from "o/plugin-sdk/session-transcript-runtime";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import { readSessionTranscriptEvents } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import {
   buildRuntimeContextCustomMessage,
   resolveRuntimeContextPromptParts,
@@ -115,7 +115,7 @@ async function verifyRuntimeContextTranscriptShape() {
   const customEntry = entries.find((entry) => entry.type === "custom_message");
   assert(!customEntry, "runtime custom message should not be persisted without its user turn");
   assert(
-    runtimeContextMessage.customType === "o.runtime-context",
+    runtimeContextMessage.customType === "aurotrone.runtime-context",
     "unexpected custom message type",
   );
   assert(!runtimeContextMessage.display, "runtime custom message should be hidden");
@@ -242,7 +242,7 @@ async function verifyDoctorRepair(root: string) {
   if (legacyJsonlRepair) {
     entries = await readJsonl(sessionFile);
   } else {
-    const databasePath = path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+    const databasePath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
     const database = new DatabaseSync(databasePath, { readOnly: true });
     let migratedSessionId: string | undefined;
     try {
@@ -322,7 +322,7 @@ async function verifyDoctorRepair(root: string) {
 }
 
 async function main() {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-session-runtime-context-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-session-runtime-context-"));
   const stateDir = path.join(root, ".aurotrone");
   setEnvValue("HOME", root);
   setEnvValue("AUROTRONE_STATE_DIR", stateDir);

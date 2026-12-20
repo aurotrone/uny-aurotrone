@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { withTempHome } from "../config/home-env.test-harness.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import {
   cleanupMcpCliTestState,
   createWorkspace,
@@ -22,7 +22,7 @@ describe.runIf(process.platform === "win32")("MCP doctor Windows PATH casing", (
   });
 
   it("finds a real stdio command through an arbitrarily cased configured PATH", async () => {
-    await withTempHome("o-cli-mcp-path-case-home-", async () => {
+    await withTempHome("aurotrone-cli-mcp-path-case-home-", async () => {
       try {
         const workspaceDir = await createWorkspace();
         const binDir = path.join(workspaceDir, "Mixed Case Bin");
@@ -45,7 +45,7 @@ describe.runIf(process.platform === "win32")("MCP doctor Windows PATH casing", (
           servers: [{ name: "docs", ok: true, issues: [] }],
         });
       } finally {
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
       }
     });
   });

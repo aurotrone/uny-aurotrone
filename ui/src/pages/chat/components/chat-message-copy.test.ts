@@ -60,7 +60,7 @@ it("keeps submitted-text copy on recovery cards but never on compact failure ale
     role: "user",
     content: text,
     idempotencyKey: "run-notes:user",
-    __o: {
+    __aurotrone: {
       id: "notes",
       seq: 2,
       senderId: "riley",
@@ -71,7 +71,7 @@ it("keeps submitted-text copy on recovery cards but never on compact failure ale
   const newer = {
     ...message,
     idempotencyKey: "run-later:user",
-    __o: { ...message["__o"], id: "later", seq: 3 },
+    __aurotrone: { ...message["__aurotrone"], id: "later", seq: 3 },
   };
   expect(resolveFailedInputText([message, newer], "run-notes", "riley")).toBeUndefined();
   expect(resolveFailedInputText([message, message], "run-notes", "riley")).toBeUndefined();
@@ -144,7 +144,7 @@ it.each([
     role: "user",
     content: "Visible transcript text",
     idempotencyKey: "run-notes:user",
-    __o: {
+    __aurotrone: {
       id: "notes",
       seq: 2,
       senderId: "riley",

@@ -1,4 +1,4 @@
-o-profile-page [id^="settings-profile-"] {
+aurotrone-profile-page [id^="settings-profile-"] {
   scroll-margin-block-start: var(--space-4);
 }
 

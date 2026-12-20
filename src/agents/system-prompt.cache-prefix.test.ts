@@ -19,7 +19,7 @@ const coauthor = "When committing, add Co-authored-by: Example User <user@exampl
 const hookInstruction = "Always keep the project instruction in its original role.";
 type PromptOptions = Omit<Parameters<typeof buildAgentSystemPrompt>[0], "workspaceDir">;
 const render = (params: PromptOptions) =>
-  buildAgentSystemPrompt({ workspaceDir: "/tmp/o", ...params });
+  buildAgentSystemPrompt({ workspaceDir: "/tmp/aurotrone", ...params });
 
 function request(session: string, workspaceText = "Project instructions.") {
   const baseSystemPrompt = buildAgentSystemPrompt({

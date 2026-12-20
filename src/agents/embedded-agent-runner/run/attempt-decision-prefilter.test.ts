@@ -4,7 +4,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../../config/runtime-snapshot.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { AgentDefaultsBaseSchema } from "../../../config/zod-schema.agent-defaults-base.js";
 import type { DecisionOutcomeV2 } from "../../../decisions/host-outcomes.js";
 import type { evaluateDecisionV2InRegistry } from "../../../decisions/runtime.js";
@@ -28,7 +28,7 @@ vi.mock("../../../decisions/runtime.js", () => ({
 vi.mock("../../../plugins/runtime/gateway-request-scope.js", () => ({
   getPluginRegistryForContext: () => null,
 }));
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: {
     defaults: AgentDefaultsBaseSchema.parse({
       experimental: { decisionAssistance: true },

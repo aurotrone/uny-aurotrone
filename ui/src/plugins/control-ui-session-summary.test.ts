@@ -49,7 +49,7 @@ function setup(
     }
     return Promise.reject(new Error(`Unexpected method: ${method}`));
   });
-  const element = document.createElement("o-plugin-session-summary");
+  const element = document.createElement("aurotrone-plugin-session-summary");
   element.gateway = gateway;
   element.agentIdentity = identity ? createAgentIdentityCapability(gateway) : null;
   element.session = { sessionKey: "agent:main:one", agentId: "main" };
@@ -120,7 +120,7 @@ it("refreshes visible message avatars from identity and stops hydrating while hi
   ];
   const avatarLoaded = () =>
     vi.waitFor(() =>
-      expect(element.querySelector("o-agent-avatar img")?.getAttribute("src")).toBe(avatar),
+      expect(element.querySelector("aurotrone-agent-avatar img")?.getAttribute("src")).toBe(avatar),
     );
   await reply(0, "Agent response");
   await avatarLoaded();
@@ -141,7 +141,7 @@ it("refreshes visible message avatars from identity and stops hydrating while hi
   element.agentIdentity!.invalidate(["main"]);
   await Promise.resolve();
   await element.updateComplete;
-  expect(element.querySelector("o-agent-avatar")).toBeNull();
+  expect(element.querySelector("aurotrone-agent-avatar")).toBeNull();
   expect(identityRequests()).toHaveLength(beforeHiddenInvalidation);
 });
 
@@ -291,7 +291,7 @@ it("catches up with cursors, retains a bounded tail, and replaces it after a res
   const message = (seq: number) => ({
     role: "assistant",
     content: [textBlock(`Reply ${seq}.`)],
-    __o: { id: `reply-${seq}`, seq },
+    __aurotrone: { id: `reply-${seq}`, seq },
   });
   const sessionInfo = { key: "agent:main:one", sessionId: "one", kind: "direct" as const };
   await reply(0, "Reply 20.", {

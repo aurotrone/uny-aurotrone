@@ -33,7 +33,7 @@ export { DesktopFileNavigation, FileAction } from "./chat-sidebar-file-chrome.ts
 registerCodeBlocksEnglish();
 registerFilePreviewEnglish();
 
-const FILE_WRAP_PREFERENCE_KEY = "o.control.fileView.wrap.v1";
+const FILE_WRAP_PREFERENCE_KEY = "aurotrone.control.fileView.wrap.v1";
 
 export function loadFileWrapPreference(): boolean {
   try {

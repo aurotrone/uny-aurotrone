@@ -52,7 +52,7 @@ function appendNodeOnlyPackageUpdateAdvice(
     return;
   }
   const env = params.opts.run?.env ?? process.env;
-  const entrypoint = path.join(result.root ?? params.root, "o.mjs");
+  const entrypoint = path.join(result.root ?? params.root, "aurotrone.mjs");
   const executable =
     process.platform === "win32"
       ? `& ${quotePowerShellArg(process.execPath)} ${quotePowerShellArg(entrypoint)}`

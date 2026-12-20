@@ -3,8 +3,8 @@ import path from "node:path";
 import { getEnvironmentData, threadId } from "node:worker_threads";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { readAgentDatabaseSchemaVersion } from "../../state/o-agent-db-schema-read.js";
-import { requireStatePostgresPhysicalFacts } from "../../state/o-state-db-schema-version.js";
+import { readAgentDatabaseSchemaVersion } from "../../state/aurotrone-agent-db-schema-read.js";
+import { requireStatePostgresPhysicalFacts } from "../../state/aurotrone-state-db-schema-version.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import {
   beginPostgresReadOnlyTransaction,
@@ -21,7 +21,7 @@ import {
 import { admitPostgresPhysicalFacts, requireNativeDatabaseFile } from "./physical-facts.js";
 import { assertPostgresCatalog, readPostgresCatalog } from "./postgres-catalog.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -43,7 +43,7 @@ it.each([
     let isTransaction = false;
     let changeSchema = false;
     const db: PostgresSqlConnection = {
-      [Symbol.for("o.postgres-sync-connection")]: true,
+      [Symbol.for("aurotrone.postgres-sync-connection")]: true,
       anchor,
       advisoryLockKey: 1n,
       mutationRevision: 0,

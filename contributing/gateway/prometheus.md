@@ -2,8 +2,8 @@
 
 Maintainer reference for the `diagnostics-prometheus` exporter. The public
 setup guide and the most-used metrics live at
-https://docs.aurotrone.eu.cc/gateway/prometheus, and the generated catalog of every
-core metric family lives at https://docs.aurotrone.eu.cc/gateway/prometheus-metrics
+https://docs.aurotrone.ai/gateway/prometheus, and the generated catalog of every
+core metric family lives at https://docs.aurotrone.ai/gateway/prometheus-metrics
 (regenerate with `pnpm docs:prometheus-metrics:gen`).
 
 This page keeps the per-family measurement details, label vocabularies, and
@@ -177,7 +177,7 @@ accepted by the sender; unavailable or suppressed sends have no duration sample.
 operator request start-queue wait, separately from command/session lane metrics.
 They measure elapsed time, not CPU time. Early acknowledgments and responses
 after handler return are distinct from completed agent work. See
-[Gateway RPC timing semantics](https://docs.aurotrone.eu.cc/gateway/opentelemetry#gateway-rpc).
+[Gateway RPC timing semantics](https://docs.aurotrone.ai/gateway/opentelemetry#gateway-rpc).
 
 `aurotrone_gateway_ws_events_total` counts outbound event frames accepted by the
 sender, once per socket, so a broadcast to ten sockets counts ten frames.
@@ -391,7 +391,7 @@ with 76 previously. Including request and exclusive-sample counters and both
 byte histograms gives 236 series per fully observed method (23,600 for 100
 methods), plus shared outcome totals. The response-size
 and signed heap-delta histograms expand into 20 and 38 series respectively; see
-[RPC response size and heap changes](https://docs.aurotrone.eu.cc/gateway/diagnostics#rpc-response-size-and-heap-changes). Existing samples keep
+[RPC response size and heap changes](https://docs.aurotrone.ai/gateway/diagnostics#rpc-response-size-and-heap-changes). Existing samples keep
 updating when a budget fills; unseen label sets for that family are refused
 and increment both `aurotrone_prometheus_series_dropped_total` and
 `aurotrone_prometheus_family_series_dropped_total{family="..."}`. Unused family
@@ -430,7 +430,7 @@ a provider failure count: a stopped request and a rejected request can both have
 `aurotrone_model_call_duration_seconds`.
 
 To count classified aborts in OpenTelemetry, filter the
-[`aurotrone.model_call.duration_ms` histogram](https://docs.aurotrone.eu.cc/gateway/opentelemetry/model-calls-and-metrics#model-usage)
+[`aurotrone.model_call.duration_ms` histogram](https://docs.aurotrone.ai/gateway/opentelemetry/model-calls-and-metrics#model-usage)
 by `aurotrone.model_call.observation_unit="request"` and
 `aurotrone.failureKind="aborted"` and use its sample count. The direct Prometheus
 exporter does not expose the failure kind. An abort identifies how the request
@@ -699,7 +699,7 @@ or establish complete diagnostic-loss coverage.
 `aurotrone_liveness_cpu_core_ratio` measures whole-process CPU usage in core
 equivalents, including worker and native threads, and can exceed `1`. Interpret
 it alongside main-thread delay and utilization; see
-[CPU pressure and event-loop delay](https://docs.aurotrone.eu.cc/gateway/health#cpu-pressure-and-event-loop-delay).
+[CPU pressure and event-loop delay](https://docs.aurotrone.ai/gateway/health#cpu-pressure-and-event-loop-delay).
 
 The event-loop histogram records the maximum delay from each completed Gateway
 health-monitor window. The counter sums the seconds represented by those
@@ -1077,7 +1077,7 @@ are `idle_timeout`, `memory_pressure`, `closed`, `rotation`, `cancelled`,
 `failure`, `eviction`, `idle-expiry`, `dispose`, `shutdown`, `crash`, `gc-thrash`,
 or `exit` when an owner did not specify a reason. Code Mode distinguishes warm-cache
 eviction, idle expiry, explicit disposal, host shutdown, native crash, and GC-watchdog
-retirement; see [Code Mode executors](https://docs.aurotrone.eu.cc/tools/code-mode/executors).
+retirement; see [Code Mode executors](https://docs.aurotrone.ai/tools/code-mode/executors).
 A retirement request
 does not count until the Worker exits; failed termination and retries do not
 double-count. Counters survive exporter restarts and reset with the process.

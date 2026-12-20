@@ -1,16 +1,16 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { resolveOpenAIRequestReasoning, type Model } from "o/plugin-sdk/llm";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { resolveOpenAIRequestReasoning, type Model } from "aurotrone/plugin-sdk/llm";
 import type {
   ProviderNormalizeResolvedModelContext,
   ProviderWrapStreamFnContext,
-} from "o/plugin-sdk/plugin-entry";
-import { normalizeProviderId } from "o/plugin-sdk/provider-model-metadata";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { normalizeProviderId } from "aurotrone/plugin-sdk/provider-model-metadata";
 import {
   composeProviderStreamWrappers,
   createPayloadPatchStreamWrapper,
   setQwenChatTemplateThinking,
-} from "o/plugin-sdk/provider-stream-shared";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-stream-shared";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { wrapVllmPriorityStream } from "./priority.js";
 import {
   isVllmNemotronThinkingModel,

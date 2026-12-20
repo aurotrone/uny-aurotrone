@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { GatewayClient } from "o/plugin-sdk/gateway-runtime";
+import type { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createQaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import { collectRuntimeImportClosure } from "../../../../scripts/lib/runtime-import-closure.mts";
@@ -27,7 +27,7 @@ const RESULT_BYTES = "Completed worker result must survive the Gateway update.\n
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const runtimeFiles = collectRuntimeImportClosure(process.cwd(), [
   "package.json",
-  "o.mjs",
+  "aurotrone.mjs",
   "cli-invocation.mjs",
   "node-version.mjs",
   "node-sqlite.mjs",
@@ -62,7 +62,7 @@ describe("paired node worker Gateway upgrade wire", () => {
     "keeps a completed workspace across a same-version build update and continues the same session",
     { timeout: PROOF_TIMEOUT_MS + 180_000 },
     async () => {
-      const root = tempDirs.make("o-paired-node-upgrade-");
+      const root = tempDirs.make("aurotrone-paired-node-upgrade-");
       const runtimeRoot = path.join(root, "runtime");
       await fs.mkdir(runtimeRoot);
       await fs.cp(path.join(process.cwd(), "dist"), path.join(runtimeRoot, "dist"), {

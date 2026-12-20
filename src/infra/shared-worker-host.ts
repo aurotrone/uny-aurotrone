@@ -60,7 +60,7 @@ const logicalStopReasons = new Set<WorkerRetirementReason>([
 ]);
 
 const state = resolveGlobalSingleton(
-  Symbol.for("o.sharedWorkerHost"),
+  Symbol.for("aurotrone.sharedWorkerHost"),
   (): { host?: SharedWorkerHost; nextEndpointId: number } => ({ nextEndpointId: 0 }),
 );
 

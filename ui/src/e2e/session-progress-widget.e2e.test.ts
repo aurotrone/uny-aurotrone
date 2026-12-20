@@ -131,16 +131,16 @@ suite.define(() => {
         await expect
           .poll(() =>
             surface
-              .locator("o-chat-pane")
+              .locator("aurotrone-chat-pane")
               .evaluate((element) => (element as HTMLElement & { sessionKey: string }).sessionKey),
           )
           .toBe(viewport.routeKey);
         await gateway.waitForRequest("board.get", { match: { sessionKey: viewport.routeKey } });
-        await surface.locator("o-session-progress-widget").waitFor();
+        await surface.locator("aurotrone-session-progress-widget").waitFor();
         await expect
           .poll(() =>
             surface
-              .locator("o-board-view")
+              .locator("aurotrone-board-view")
               .evaluate((element) => (element as HTMLElement & { session: unknown }).session),
           )
           .toEqual({ sessionKey: viewport.routeKey, agentId: "main" });
@@ -171,7 +171,7 @@ suite.define(() => {
         });
       expect(visibility).toBe(true);
       await page.waitForURL((url) => url.pathname.startsWith("/dashboard/"));
-      await surface.locator("o-board-view").waitFor({ state: "visible" });
+      await surface.locator("aurotrone-board-view").waitFor({ state: "visible" });
       expect(await gateway.getRequests("sessions.patch")).toHaveLength(0);
       if (viewport.name === "expanded-side") {
         const mainChat = surface.locator('.sidebar-region__primary[data-region="main"]');

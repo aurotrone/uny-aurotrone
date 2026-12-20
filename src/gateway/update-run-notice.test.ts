@@ -17,15 +17,15 @@ import {
   recordUpdateRunVerification,
 } from "../infra/update-run-ledger.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { createUpdateRunNotifier } from "./update-run-notice.runtime.js";
 
 describe("host-owned update notices", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   beforeEach(async () => {
-    state = await createOTestState({ prefix: "o-update-notice-" });
+    state = await createAurotroneTestState({ prefix: "aurotrone-update-notice-" });
     await captureRuntimeConfigAsyncReader()();
   });
   afterEach(() => state.cleanup());

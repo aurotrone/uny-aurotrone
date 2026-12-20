@@ -7,7 +7,7 @@ import type { HeapSpaceInfo } from "node:v8";
 import * as v8 from "node:v8";
 import { isMainThread } from "node:worker_threads";
 import { parseNodeOptionsEnvVar } from "../../node-runtime-env.mjs";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 
 export const DIAGNOSTIC_PROFILE_MAX_BYTES = 1024 * 1024;
 const ENGINE_NAMES = new Set([
@@ -284,7 +284,7 @@ export async function captureDiagnosticProfile<Profile, Result>(options: {
         throw new ProfileFailure("tracing-active");
       }
     };
-    packageRoot = await resolveOPackageRoot({ moduleUrl: import.meta.url });
+    packageRoot = await resolveAurotronePackageRoot({ moduleUrl: import.meta.url });
     assertActive();
     if (inspector.url() || hasProfilerConflict()) {
       throw new ProfileFailure("conflict");

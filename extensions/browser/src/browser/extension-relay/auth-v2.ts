@@ -13,9 +13,9 @@ import {
   type BrowserRelayProofFields,
 } from "./auth-v2-crypto.js";
 
-export const BROWSER_RELAY_EXTENSION_SUBPROTOCOL = "o-extension-relay.v2";
-export const BROWSER_RELAY_AUTH_CHALLENGE_PATH = "/_o/relay/auth/v2/challenge";
-export const BROWSER_RELAY_AUTH_COMPLETE_PATH = "/_o/relay/auth/v2/complete";
+export const BROWSER_RELAY_EXTENSION_SUBPROTOCOL = "aurotrone-extension-relay.v2";
+export const BROWSER_RELAY_AUTH_CHALLENGE_PATH = "/_aurotrone/relay/auth/v2/challenge";
+export const BROWSER_RELAY_AUTH_COMPLETE_PATH = "/_aurotrone/relay/auth/v2/complete";
 export const BROWSER_RELAY_CHALLENGE_TTL_MS = 10_000;
 
 const MAX_PENDING_AUTH_CONNECTIONS = 128;

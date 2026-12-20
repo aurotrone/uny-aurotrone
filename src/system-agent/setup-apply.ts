@@ -13,7 +13,7 @@ import {
   resolveConfigSnapshotHash,
   validateConfigObjectWithPlugins,
 } from "../config/config.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { formatExternalSupervisorActionRequired } from "../infra/gateway-supervision.js";
 import { normalizeAgentId } from "../routing/session-key.js";
@@ -37,8 +37,8 @@ export type SystemAgentSetupApplyParams = {
   allowWorkspaceChange?: boolean;
   expectedInferenceRoute?: DefaultInferenceRouteProjection;
   expectedConfigHash?: string | null;
-  finalizeConfig?: (config: OConfig, sourceConfig: OConfig) => OConfig;
-  assertCommitPreconditions?: (sourceConfig: OConfig) => void;
+  finalizeConfig?: (config: AurotroneConfig, sourceConfig: AurotroneConfig) => AurotroneConfig;
+  assertCommitPreconditions?: (sourceConfig: AurotroneConfig) => void;
   resume?: boolean;
   installDaemon?: boolean;
   surface: "cli" | "gateway";
@@ -156,7 +156,7 @@ export async function applySystemAgentSetup(
   let guardedExpectedAgentDir: string | undefined;
   let sessionMigrationWarnings: string[] = [];
   let coordinatorId: string | undefined;
-  const resolveSetupTarget = (config: OConfig) =>
+  const resolveSetupTarget = (config: AurotroneConfig) =>
     coordinatorId
       ? resolveOnboardingAgentTarget(config, coordinatorId)
       : resolveSystemAgentOnboardingTarget(config);
@@ -166,7 +166,7 @@ export async function applySystemAgentSetup(
   }
 
   let agentScope: typeof import("../agents/agent-scope.js") | undefined;
-  const assertExpectedTarget = (config: OConfig): void => {
+  const assertExpectedTarget = (config: AurotroneConfig): void => {
     if (!agentScope) {
       return;
     }
@@ -275,7 +275,7 @@ export async function applySystemAgentSetup(
   const prompter = createQuickstartNotePrompter(runtime);
   const { configureGatewayForSetup } = await import("../wizard/setup.gateway-config.js");
   const buildSetupCandidate = async (
-    currentBaseConfig: OConfig,
+    currentBaseConfig: AurotroneConfig,
     hasAuthoredRosterEntries: boolean,
   ) => {
     const roster = listAgentEntries(currentBaseConfig);

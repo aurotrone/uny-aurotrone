@@ -182,7 +182,7 @@ export function BoardMcpAppContent(props: {
                 fillContainer={true}
                 surface="board"
                 title={props.widget.title || props.widget.name}
-                onAurotrone-mcp-app-view-expired={() => props.expired()}
+                onOpenauro-mcp-app-view-expired={() => props.expired()}
               />
             </Loading>
           </Errored>

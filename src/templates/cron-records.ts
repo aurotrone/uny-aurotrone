@@ -3,11 +3,11 @@ import type { CronJobCreate } from "../cron/types.js";
 import { getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { coerceRequiredSqliteNumber as sqliteNumber } from "../infra/sqlite-number.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import type { TemplateCronJob } from "./manifest-contract.js";
 
-export const TEMPLATE_CRON_REF_SCHEMA_VERSION = "o.templateCronRef.v1" as const;
+export const TEMPLATE_CRON_REF_SCHEMA_VERSION = "aurotrone.templateCronRef.v1" as const;
 
 export type PersistedTemplateCronRef = {
   schemaVersion: string;

@@ -12,26 +12,26 @@ import {
   runSqliteReadOperationSync,
 } from "../infra/sqlite-schema-facts.js";
 import { AgentDatabaseSchemaAdmissionChangedError } from "./agent-database-admission-error.js";
-import { assertCanonicalSessionValidationSchema } from "./o-agent-canonical-validation-schema.js";
-import type { OAgentDatabase } from "./o-agent-db-contract.js";
-import { agentDatabaseIntegrityBeforeMutationSteps } from "./o-agent-db-schema-admission.js";
+import { assertCanonicalSessionValidationSchema } from "./aurotrone-agent-canonical-validation-schema.js";
+import type { AurotroneAgentDatabase } from "./aurotrone-agent-db-contract.js";
+import { agentDatabaseIntegrityBeforeMutationSteps } from "./aurotrone-agent-db-schema-admission.js";
 import {
   assertSupportedAgentSchemaVersion,
   assertCurrentAgentSchemaMetadata,
   assertCanonicalAgentPersistenceVersion,
   readExistingAgentSchemaMeta,
-} from "./o-agent-db-schema-read.js";
-import { ensureOAgentSchema } from "./o-agent-db-schema.js";
+} from "./aurotrone-agent-db-schema-read.js";
+import { ensureAurotroneAgentSchema } from "./aurotrone-agent-db-schema.js";
 import {
-  adoptOAgentDatabaseSchema,
-  getOAgentDatabaseValidation,
-  invalidateOAgentDatabaseSchema,
-  invalidateOAgentDatabaseValidation,
-  setOAgentDatabaseValidation,
-} from "./o-agent-db-validation-cache.js";
+  adoptAurotroneAgentDatabaseSchema,
+  getAurotroneAgentDatabaseValidation,
+  invalidateAurotroneAgentDatabaseSchema,
+  invalidateAurotroneAgentDatabaseValidation,
+  setAurotroneAgentDatabaseValidation,
+} from "./aurotrone-agent-db-validation-cache.js";
 
-export function refreshOAgentDatabaseSchema(
-  database: OAgentDatabase,
+export function refreshAurotroneAgentDatabaseSchema(
+  database: AurotroneAgentDatabase,
   assertCurrent: () => void,
 ) {
   const { db, agentId, path: pathname } = database;
@@ -40,8 +40,8 @@ export function refreshOAgentDatabaseSchema(
     throw new Error("Agent schema admission requires a settled writer");
   }
   if (isPostgresSqlConnection(db)) {
-    const validation = getOAgentDatabaseValidation(database);
-    if (!validation || !adoptOAgentDatabaseSchema(database)) {
+    const validation = getAurotroneAgentDatabaseValidation(database);
+    if (!validation || !adoptAurotroneAgentDatabaseSchema(database)) {
       throw new Error("Agent PostgreSQL schema admission changed; reopen the database");
     }
     return validation;
@@ -50,15 +50,15 @@ export function refreshOAgentDatabaseSchema(
     const reused = runSqliteReadOperationSync(db, () => {
       assertSupportedAgentSchemaVersion(db, pathname);
       assertCurrentAgentSchemaMetadata(readExistingAgentSchemaMeta(db), agentId, pathname);
-      const validation = getOAgentDatabaseValidation(database);
-      return validation && adoptOAgentDatabaseSchema(database) ? validation : undefined;
+      const validation = getAurotroneAgentDatabaseValidation(database);
+      return validation && adoptAurotroneAgentDatabaseSchema(database) ? validation : undefined;
     });
     if (reused) {
       return reused;
     }
     const verification = readSqliteDatabaseIntegrityVerification(db);
-    const validation = getOAgentDatabaseValidation(database);
-    invalidateOAgentDatabaseSchema(database);
+    const validation = getAurotroneAgentDatabaseValidation(database);
+    invalidateAurotroneAgentDatabaseSchema(database);
     const convergence = runSqliteIntegrityOperationSync(
       agentDatabaseIntegrityBeforeMutationSteps(db, agentId, pathname, {
         runtimeAdmission: true,
@@ -69,7 +69,7 @@ export function refreshOAgentDatabaseSchema(
     );
     assertCanonicalAgentPersistenceVersion(db, pathname);
     if (convergence) {
-      ensureOAgentSchema(db, agentId, pathname);
+      ensureAurotroneAgentSchema(db, agentId, pathname);
     }
     const checkedSchema = runSqliteSchemaReadSnapshotSync(db, () => {
       admitSqliteSchema(db);
@@ -81,13 +81,13 @@ export function refreshOAgentDatabaseSchema(
       throw new AgentDatabaseSchemaAdmissionChangedError();
     }
     assertCurrent();
-    const refreshed = setOAgentDatabaseValidation(database);
+    const refreshed = setAurotroneAgentDatabaseValidation(database);
     if (!settleSqliteDatabaseAdmissionPublication(db)) {
       throw new Error("Agent schema publication requires a settled connection");
     }
     return refreshed;
   } catch (error) {
-    invalidateOAgentDatabaseValidation(pathname, "a failed schema refresh");
+    invalidateAurotroneAgentDatabaseValidation(pathname, "a failed schema refresh");
     throw error;
   }
 }

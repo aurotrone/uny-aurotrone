@@ -1,12 +1,12 @@
 #if os(iOS)
-import OKit
+import AurotroneKit
 import SafariServices
 import SwiftUI
 import UIKit
 
 struct ChatMCPConnectCards: View {
     let actions: [ChatMCPConnectAction]
-    let transport: any OChatTransport
+    let transport: any AurotroneChatTransport
 
     @State private var logos: [String: UIImage] = [:]
     @State private var signingIn: ChatMCPConnectAction?
@@ -67,7 +67,7 @@ private struct ChatMCPConnectCard: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .AurotroneDecisionSurface()
+        .openAuroDecisionSurface()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("chat-mcp-connect-\(self.action.serverName)")
     }
@@ -77,13 +77,13 @@ private struct ChatMCPConnectCard: View {
             ChatMCPPluginLogo(image: self.logo)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: self.action.serverName)
-                    .font(OChatTypography.display(size: 17, weight: .semibold, relativeTo: .headline))
-                    .foregroundStyle(Color(uiColor: OIOSBrand.strongText))
+                    .font(AurotroneChatTypography.display(size: 17, weight: .semibold, relativeTo: .headline))
+                    .foregroundStyle(Color(uiColor: AurotroneIOSBrand.strongText))
                     .lineLimit(1)
                     .truncationMode(.tail)
                 Text(verbatim: self.action.domain)
-                    .font(OChatTypography.body(size: 15, weight: .regular, relativeTo: .subheadline))
-                    .foregroundStyle(Color(uiColor: OIOSBrand.tertiaryText))
+                    .font(AurotroneChatTypography.body(size: 15, weight: .regular, relativeTo: .subheadline))
+                    .foregroundStyle(Color(uiColor: AurotroneIOSBrand.tertiaryText))
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
@@ -96,7 +96,7 @@ private struct ChatMCPConnectCard: View {
         Button(action: self.signIn) {
             Text("Sign in")
         }
-        .buttonStyle(ODecisionButtonStyle.prominent)
+        .buttonStyle(AurotroneDecisionButtonStyle.prominent)
         .fixedSize()
         .accessibilityLabel(Text(String(format: String(localized: "Sign in to %@"), self.action.serverName)))
         .accessibilityIdentifier("chat-mcp-connect-sign-in")
@@ -109,7 +109,7 @@ private struct ChatMCPPluginLogo: View {
     @ScaledMetric(relativeTo: .headline) private var size: CGFloat = 40
 
     private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: ODecisionCardMetrics.wellRadius, style: .continuous)
+        RoundedRectangle(cornerRadius: AurotroneDecisionCardMetrics.wellRadius, style: .continuous)
     }
 
     var body: some View {
@@ -121,12 +121,12 @@ private struct ChatMCPPluginLogo: View {
                     .scaledToFill()
                     .transition(.opacity)
             } else {
-                Color(uiColor: OIOSBrand.mutedSurface)
+                Color(uiColor: AurotroneIOSBrand.mutedSurface)
                 Image(systemName: "puzzlepiece.extension")
                     .resizable()
                     .scaledToFit()
                     .fontWeight(.medium)
-                    .foregroundStyle(Color(uiColor: OIOSBrand.tertiaryText))
+                    .foregroundStyle(Color(uiColor: AurotroneIOSBrand.tertiaryText))
                     .padding(self.size * 0.27)
             }
         }

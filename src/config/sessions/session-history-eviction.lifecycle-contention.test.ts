@@ -10,8 +10,8 @@ import {
   resolveRuntimeWorkerUrl,
 } from "../../infra/runtime-worker-url.js";
 import { stateNativeProcessEntrypoints } from "../../state/native-process-runtime.test-support.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { measureSessionPhysicalDiskUsage } from "./disk-budget.js";
 import { createSessionHistoryBudgetFixture } from "./session-history-budget.test-support.js";
 import { enforceSqliteSessionHistoryDiskBudget } from "./session-history-eviction.js";
@@ -19,7 +19,7 @@ import { enforceSqliteSessionHistoryDiskBudget } from "./session-history-evictio
 it("resumes history eviction after foreign state maintenance refuses admission", async ({
   signal,
 }) => {
-  await withOTestState(
+  await withAurotroneTestState(
     { prefix: "history-lifecycle-", layout: "state-only" },
     async (state) => {
       const tempDir = state.sessionsDir();
@@ -34,7 +34,7 @@ it("resumes history eviction after foreign state maintenance refuses admission",
         updatedAt: 1,
       });
       fixture.settlePhysicalUsage();
-      const shared = openOStateDatabase({ env: state.env });
+      const shared = openAurotroneStateDatabase({ env: state.env });
       const before = await measureSessionPhysicalDiskUsage(storePath);
       const enforce = () =>
         enforceSqliteSessionHistoryDiskBudget({

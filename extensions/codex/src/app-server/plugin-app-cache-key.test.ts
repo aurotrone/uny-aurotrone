@@ -64,8 +64,8 @@ describe("resolveCodexPluginAppCacheEndpoint", () => {
       appServer: {
         start: stdioStart("/Applications/ChatGPT.app/Contents/Resources/codex"),
       },
-      agentDir: "/tmp/o-agent",
-      runtimeIdentity: { ...runtimeIdentity, codexHome: "/tmp/o-agent/codex-home" },
+      agentDir: "/tmp/aurotrone-agent",
+      runtimeIdentity: { ...runtimeIdentity, codexHome: "/tmp/aurotrone-agent/codex-home" },
     };
 
     const generationX = appCacheKey({
@@ -81,7 +81,7 @@ describe("resolveCodexPluginAppCacheEndpoint", () => {
   });
 
   it("fingerprints the remote app-server runtime used by thread bindings", () => {
-    const first = runtimeFingerprint("/home/oai/o-workspaces");
+    const first = runtimeFingerprint("/home/oai/aurotrone-workspaces");
     const second = runtimeFingerprint();
 
     expect(first).not.toEqual(second);

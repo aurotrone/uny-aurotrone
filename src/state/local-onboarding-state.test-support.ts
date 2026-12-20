@@ -9,9 +9,9 @@ import {
 } from "../config/config.js";
 import { completeLocalSetupRecovery } from "../system-agent/setup-recovery.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   beginLocalOnboarding,
   completeLocalOnboarding,
@@ -19,10 +19,10 @@ import {
   readLocalOnboardingStateForConfig,
   readLocalOnboardingStateForConfigAsync,
 } from "./local-onboarding-state.js";
-import { closeOStateDatabaseForTest } from "./o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "./aurotrone-state-db.js";
 
 assert.equal(isMainThread, true, "Onboarding completion requires the host writer broker");
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 
 const SECURITY_ACKNOWLEDGED_AT = "2026-08-02T00:00:00.000Z";
 const acknowledgedConfig = {
@@ -30,7 +30,7 @@ const acknowledgedConfig = {
 };
 const replacementAcknowledgement = "2026-08-03T00:00:00.000Z";
 
-function onboarding(state: OTestState) {
+function onboarding(state: AurotroneTestState) {
   const database = { env: state.env };
   const begin = (
     overrides: Partial<Parameters<typeof beginLocalOnboarding>[0]> & { runId: string },
@@ -67,10 +67,10 @@ function onboarding(state: OTestState) {
 
 function test(
   name: string,
-  run: (context: ReturnType<typeof onboarding> & { state: OTestState }) => Promise<void>,
+  run: (context: ReturnType<typeof onboarding> & { state: AurotroneTestState }) => Promise<void>,
 ) {
   void it(name, () =>
-    withOTestState({ label: "local-onboarding" }, (state) =>
+    withAurotroneTestState({ label: "local-onboarding" }, (state) =>
       run({ ...onboarding(state), state }),
     ),
   );
@@ -80,7 +80,7 @@ test("does not create persistent state when checking an unconfigured install", a
   const { read, complete, state } = context;
   assert.equal(read(), undefined);
   assert.equal(await complete("missing-run"), false);
-  assert.equal(fs.existsSync(state.statePath("state", "o.sqlite")), false);
+  assert.equal(fs.existsSync(state.statePath("state", "aurotrone.sqlite")), false);
 });
 
 test("isolates receipts by configuration path", async ({ database, begin, read, state }) => {
@@ -98,7 +98,7 @@ test("isolates receipts by configuration path", async ({ database, begin, read, 
 test("preserves the pending owner across repeated activation commits", async (context) => {
   const { database, begin, complete, read, state } = context;
   const first = begin({ runId: "first-run", teamCoordinatorId: " Project Lead " });
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   assert.partialDeepStrictEqual(read(), { teamCoordinatorId: "project-lead" });
   const second = begin({
     workspace: state.path("other-workspace"),

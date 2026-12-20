@@ -1,8 +1,8 @@
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
 import {
   WORKSHOP_CHANGES_MAX_LIMIT,
   type WorkshopChange,
-} from "o/plugin-sdk/skill-workshop-host-runtime";
+} from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
 import {
   archiveWorkshopSkill,
   listWorkshopArchive,

@@ -2,7 +2,7 @@ import path from "node:path";
 import { isMainThread } from "node:worker_threads";
 import { registerAgentDatabaseReaderCloser } from "../../infra/agent-database-readers.js";
 import { isArtifactPreservingStateRead } from "../../state/artifact-preserving-state-reads.js";
-import { getODatabaseMaintenanceScope } from "../../state/o-state-maintenance-context.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-maintenance-context.js";
 import { reportCommittedInlineAuthFailure } from "./constants.js";
 import {
   readAuthProfileDatabaseIdentity,
@@ -34,7 +34,7 @@ export function createRuntimeAuthProfileFileObservation({
     databasePath: string,
     store: AuthProfileStore | null,
   ): void {
-    if (isArtifactPreservingStateRead() || getODatabaseMaintenanceScope()) {
+    if (isArtifactPreservingStateRead() || getAurotroneDatabaseMaintenanceScope()) {
       return;
     }
     const identity = readAuthProfileDatabaseIdentity(databasePath);

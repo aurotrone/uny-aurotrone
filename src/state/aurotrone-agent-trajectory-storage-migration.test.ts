@@ -1,8 +1,8 @@
 import type { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
-import { AGENT_TRAJECTORY_STORAGE_SCHEMA_VERSION as version } from "./o-agent-db-contract.js";
-import { getOAgentMigrationSchema } from "./o-agent-db-schema-helpers.js";
-import { assertOMigrationWitnessPreserved as assertPreserved } from "./o-migration-witness.js";
+import { AGENT_TRAJECTORY_STORAGE_SCHEMA_VERSION as version } from "./aurotrone-agent-db-contract.js";
+import { getAurotroneAgentMigrationSchema } from "./aurotrone-agent-db-schema-helpers.js";
+import { assertAurotroneMigrationWitnessPreserved as assertPreserved } from "./aurotrone-migration-witness.js";
 import {
   agentWitness,
   expectVersion,
@@ -23,7 +23,7 @@ const withFixture = migrationFixture({
 });
 
 function seed(database: DatabaseSync): void {
-  database.exec(getOAgentMigrationSchema(predecessor));
+  database.exec(getAurotroneAgentMigrationSchema(predecessor));
   seedVersion(database, predecessor);
   database.exec(`
     PRAGMA foreign_keys = ON;

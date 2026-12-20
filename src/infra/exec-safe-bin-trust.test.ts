@@ -22,7 +22,7 @@ const trusts = (resolvedPath: string, trustedDirs: ReadonlySet<string>) =>
 
 describe("exec safe bin trust", () => {
   it("prepares and evaluates safe-bin trust without synchronous filesystem calls", async () => {
-    await withTestDir({ prefix: "o-safe-bin-async-" }, async (dir) => {
+    await withTestDir({ prefix: "aurotrone-safe-bin-async-" }, async (dir) => {
       await fs.writeFile(path.join(dir, "wc"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
       const calls = (["statSync", "accessSync", "realpathSync"] as const).map((name) =>
         vi.spyOn(syncFs, name),
@@ -69,7 +69,7 @@ describe("exec safe bin trust", () => {
   it("matches trusted dirs through path-local case folding on case-insensitive filesystems", async ({
     skip,
   }) => {
-    await withTestDir({ prefix: "O-Safe-Bin-" }, async (dir) => {
+    await withTestDir({ prefix: "Aurotrone-Safe-Bin-" }, async (dir) => {
       const swapped = swapAsciiCase(dir);
       if (swapped === dir) {
         skip("requires a path with case-distinct characters");
@@ -97,7 +97,7 @@ describe("exec safe bin trust", () => {
   it("keeps case-distinct trusted dirs separate on case-sensitive filesystems", async ({
     skip,
   }) => {
-    await withTestDir({ prefix: "o-safe-bin-case-" }, async (parent) => {
+    await withTestDir({ prefix: "aurotrone-safe-bin-case-" }, async (parent) => {
       const trustedDir = path.join(parent, "ToolBin");
       const untrustedDir = path.join(parent, "toolbin");
       await fs.mkdir(trustedDir);
@@ -120,7 +120,7 @@ describe("exec safe bin trust", () => {
   });
 
   it("does not trust PATH entries by default", async () => {
-    const injected = `/tmp/o-path-injected-${Date.now()}`;
+    const injected = `/tmp/aurotrone-path-injected-${Date.now()}`;
 
     await withEnv({ PATH: `${injected}${path.delimiter}${process.env.PATH ?? ""}` }, async () => {
       const refreshed = await getTrustedSafeBinDirs();
@@ -132,7 +132,7 @@ describe("exec safe bin trust", () => {
     if (process.platform === "win32") {
       return;
     }
-    await withTestDir({ prefix: "o-safe-bin-trust-" }, async (dir) => {
+    await withTestDir({ prefix: "aurotrone-safe-bin-trust-" }, async (dir) => {
       try {
         await fs.chmod(dir, 0o777);
         expect(await listWritableExplicitTrustedSafeBinDirs([dir])).toEqual([

@@ -3,7 +3,7 @@ import { resolveAgentConfig, resolveSessionAgentId } from "../agents/agent-scope
 import { resolveExecTarget } from "../agents/bash-tools.exec-target.js";
 import { SESSION_PERMISSION_BY_EXEC_MODE } from "../agents/session-permission-exec-mode.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   normalizeExecAsk,
   normalizeExecSecurity,
@@ -18,7 +18,7 @@ type LegacySessionEntry = SessionEntry & { execSecurity?: unknown; execAsk?: unk
 
 export async function repairLegacySessionExecPolicy(params: {
   apply: boolean;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   targets?: readonly ExistingAgentDatabaseTarget[];
   integrityCheck?: "quick" | "full";

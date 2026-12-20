@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { Client } from "pg";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getAdmittedSqliteSchemaFacts, admitSqliteSchema } from "../sqlite-schema-facts.js";
 import { agentPortProvider } from "./agent-port.js";
 import { getScopedDatabaseEngineSelection } from "./context.js";
@@ -48,7 +48,7 @@ export function sqliteDatabasePortProvider(db: DatabaseSync) {
 }
 
 export async function withDatabasePortConnection<T>(
-  config: OConfig,
+  config: AurotroneConfig,
   run: (client: Client) => Promise<T>,
   env: NodeJS.ProcessEnv = process.env,
   options?: Parameters<typeof withPostgresConnection>[2],
@@ -66,7 +66,7 @@ export async function withDatabasePortConnection<T>(
 }
 
 export function withDatabasePortPostgres<T>(
-  config: OConfig,
+  config: AurotroneConfig,
   anchor: { namespace: string; storeId: string },
   run: (client: Client, descriptor: PortDescriptor, sourceVersion: number) => Promise<T>,
   pluginOwners?: DatabasePortPluginOwners,

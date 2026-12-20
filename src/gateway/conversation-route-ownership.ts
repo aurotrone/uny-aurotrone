@@ -18,7 +18,7 @@ import {
   type ConversationRegistryScope,
 } from "../config/sessions/conversation-registry.js";
 import type { ConversationRouteContext } from "../config/sessions/conversation-route-context.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { PlatformMessageNotDispatchedError } from "../infra/outbound/deliver-types.js";
 import {
   type inspectSessionBindingByConversation,
@@ -50,7 +50,7 @@ type PluginRouteOwnerResolver = NonNullable<
   ChannelMessagingAdapter["resolveConversationRouteOwner"]
 >;
 function pluginRouteOwnerInput(
-  config: OConfig,
+  config: AurotroneConfig,
   conversation: ConversationRouteCandidate,
 ): Parameters<PluginRouteOwnerResolver>[0] {
   return {
@@ -68,7 +68,7 @@ function pluginRouteOwnerInput(
 }
 
 function resolvePluginRouteOwner(
-  config: OConfig,
+  config: AurotroneConfig,
   conversation: ConversationRouteCandidate,
   preparedResolver?: PluginRouteOwnerResolver,
 ): RouteOwnerResolution | undefined {
@@ -114,7 +114,7 @@ function resolvePluginRouteOwner(
 }
 
 function resolveConfiguredRouteOwner(
-  config: OConfig,
+  config: AurotroneConfig,
   conversation: ConversationRouteCandidate,
   context?: ConversationRouteContext,
 ): ResolvedAgentRoute | undefined {
@@ -140,7 +140,7 @@ function resolveConfiguredRouteOwner(
 }
 
 function prepareGenericRoute(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   conversation: ConversationRouteCandidate;
   route: ResolvedAgentRoute;
   context?: ConversationRouteContext;
@@ -190,7 +190,7 @@ function bindingPeerCouldMatchConversation(
 }
 
 function hasUnrecordedContextualBinding(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   conversation: ConversationRouteCandidate;
   resolvedAgentId: string;
 }): boolean {
@@ -221,7 +221,7 @@ function hasUnrecordedContextualBinding(params: {
 }
 
 type RouteEligibilityInput = {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   conversation: ConversationRouteCandidate;
 };
@@ -248,7 +248,7 @@ function finishRouteEligibility(
 }
 
 export async function prepareConversationRouteEligibilitiesForAgent(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   conversations: readonly ConversationRouteCandidate[];
 }) {
@@ -400,7 +400,7 @@ export async function resolveConversationRouteEligibilitiesForAgent(
 
 function assertConversationDeliveryRouteAuthorized(
   params: {
-    config: OConfig;
+    config: AurotroneConfig;
     agentId: string;
     conversation: ConversationRecord | undefined;
   } & ConversationAuthority,
@@ -428,8 +428,8 @@ function assertConversationDeliveryRouteAuthorized(
 
 export async function prepareConversationDeliveryRouteAuthorization(
   params: {
-    config: OConfig;
-    readCurrentConfig?: () => OConfig;
+    config: AurotroneConfig;
+    readCurrentConfig?: () => AurotroneConfig;
     agentId: string;
     conversation: ConversationRecord;
   } & ConversationAuthority,
@@ -477,8 +477,8 @@ export async function prepareConversationDeliveryRouteAuthorization(
 
 export async function withAuthorizedConversationDelivery<T>(
   params: {
-    config: OConfig;
-    readCurrentConfig?: () => OConfig;
+    config: AurotroneConfig;
+    readCurrentConfig?: () => AurotroneConfig;
     agentId: string;
     scope: ConversationRegistryScope;
     routeAuthority?: Awaited<ReturnType<typeof prepareConversationDeliveryRouteAuthorization>>;
@@ -518,7 +518,7 @@ export async function withAuthorizedConversationDelivery<T>(
 
 export async function withAuthorizedQueuedConversationDelivery<T>(
   params: {
-    readCurrentConfig: () => OConfig;
+    readCurrentConfig: () => AurotroneConfig;
     operationId: string;
     routeFingerprint: string;
   },

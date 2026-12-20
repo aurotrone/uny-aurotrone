@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { tryResolveConfiguredAgentWorkspaceDir } from "../agents/agent-scope-config.js";
 import { resolveDefaultAgentWorkspaceDir } from "../agents/workspace-default.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { listDatabaseEngineStores } from "../infra/database-engine/registry.js";
 import { ignoreMissingPath } from "../infra/errno.js";
@@ -46,7 +46,7 @@ function listPluginInstallRoots(env: NodeJS.ProcessEnv | undefined): string[] {
 }
 
 type PluginResourceInventoryParams = {
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   stateDir?: string;
   workspaceDirs?: readonly string[];

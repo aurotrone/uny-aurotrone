@@ -11,7 +11,7 @@ afterEach(() => {
 
 async function appearanceForm() {
   const form = document.createElement("form");
-  const picker = document.createElement("o-appearance-picker");
+  const picker = document.createElement("aurotrone-appearance-picker");
   const onChange = vi.fn();
   const onSubmit = vi.fn((event: SubmitEvent) => event.preventDefault());
   picker.props = { icon: "rocket", color: "blue", onChange };

@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const self = fileURLToPath(import.meta.url);
 const defaultOwner = fileURLToPath(new URL("./pr-lib/cache-lifetime.mjs", import.meta.url));
-const cachePath = (root) => join(root, ".cache/o/pr-dependencies/v3");
+const cachePath = (root) => join(root, ".cache/aurotrone/pr-dependencies/v3");
 const key = (kind, index) => createHash("sha256").update(`${kind}-${index}`).digest("hex");
 const old = new Date(Date.now() - 25 * 60 * 60 * 1000);
 
@@ -69,7 +69,7 @@ function census(root) {
       installations: count("SELECT count(*) AS count FROM installations"),
       unsettled: count("SELECT count(*) AS count FROM installations WHERE settled = 0"),
       holds: count("SELECT count(*) AS count FROM holds"),
-      anchors: readdirSync(root).filter((name) => name.startsWith("o-pr-anchor-v3.")).length,
+      anchors: readdirSync(root).filter((name) => name.startsWith("aurotrone-pr-anchor-v3.")).length,
       transitions: transitions ? count("SELECT count(*) AS count FROM dependency_transitions") : 0,
       namespace: names,
     };
@@ -108,7 +108,7 @@ async function setup(directory, ownerPath, files, bytes) {
   const count = (index) => Math.floor(files / 46) + (index < files % 46 ? 1 : 0);
   const worker = (mode, index, fileCount) => {
     const shell =
-      'anchor="$1/o-pr-anchor-v3.$$.fixture"; mkdir -m 700 "$anchor" || exit; exec 9<"$anchor"; shift; exec "$@" "$anchor" "$$"';
+      'anchor="$1/aurotrone-pr-anchor-v3.$$.fixture"; mkdir -m 700 "$anchor" || exit; exec 9<"$anchor"; shift; exec "$@" "$anchor" "$$"';
     const result = spawnSync(
       "/bin/sh",
       [

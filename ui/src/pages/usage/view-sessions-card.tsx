@@ -88,7 +88,7 @@ export function SessionsCard(props: {
               }}
             />
           </label>
-          <o-tooltip prop:content={sortDirectionLabel()}>
+          <aurotrone-tooltip prop:content={sortDirectionLabel()}>
             <button
               class="btn btn--sm"
               aria-label={sortDirectionLabel()}
@@ -100,7 +100,7 @@ export function SessionsCard(props: {
             >
               {props.usage.display.sessionSortDir === "desc" ? "↓" : "↑"}
             </button>
-          </o-tooltip>
+          </aurotrone-tooltip>
           {props.usage.filters.selectedSessions.length > 0 ? (
             <button
               class="btn btn--sm"

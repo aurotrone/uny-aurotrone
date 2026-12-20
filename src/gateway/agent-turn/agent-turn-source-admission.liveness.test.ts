@@ -7,10 +7,10 @@ import { createSubagentRunRecord } from "../../agents/subagent-test-fixtures.tes
 import { isClaimedByLiveRequesterTurn } from "../../agents/subagents/registry/subagent-requester-turn-liveness.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.sqlite-entry.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getAgentRunLifecycleGeneration } from "../../infra/agent-run-registry.js";
 import { withSessionTurn } from "../../sessions/session-controller.admission.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { registerChatAbortController } from "../chat-abort.js";
 import { prepareAgentSession } from "../server-methods/agent-session-prepare.js";
 import { prepareAgentRequestPreflight } from "./agent-request-preflight.js";
@@ -27,7 +27,7 @@ it.each([
 ] as const)(
   "keeps requester custody through $layout storage and $admission admission",
   ({ layout, admission }) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const agentId = "beta";
       const sessionKey = "agent:beta:requester";
       const sessionId = "native-requester-session";
@@ -38,9 +38,9 @@ it.each([
           : path.join(state.sessionsDir(agentId), "sessions.json");
       const physicalStore =
         layout === "custom"
-          ? state.path("custom", "o-agent.beta.sqlite")
-          : state.statePath("agents", agentId, "agent", "o-agent.sqlite");
-      const cfg: OConfig = {
+          ? state.path("custom", "aurotrone-agent.beta.sqlite")
+          : state.statePath("agents", agentId, "agent", "aurotrone-agent.sqlite");
+      const cfg: AurotroneConfig = {
         agents: { entries: { alpha: {}, beta: {} } },
         ...(layout === "custom" && { session: { store: logicalStore } }),
       };

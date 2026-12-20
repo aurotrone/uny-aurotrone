@@ -260,7 +260,7 @@ export async function verifyPriorCiSecurity({
   const [statuses, pullRequest] = await readTogether([latestStatuses(statusPath), read(pullPath)]);
   const snapshot = statusSnapshot(statuses);
   const combined = statuses.find(
-    (status) => status.id === statusId && status.context === "o/ci-gate",
+    (status) => status.id === statusId && status.context === "aurotrone/ci-gate",
   );
   const runPrefix = `https://github.com/${repository}/actions/runs/`;
   const runId =
@@ -375,7 +375,7 @@ export async function verifyPriorCiSecurity({
   const membershipApi = {
     request: async (path) => {
       requireEvidence(
-        path.startsWith(`/orgs/${owner}/teams/o-secops/memberships/`),
+        path.startsWith(`/orgs/${owner}/teams/aurotrone-secops/memberships/`),
         "security admission only reads this repository’s SecOps membership",
       );
       return read(path);

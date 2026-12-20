@@ -2,7 +2,7 @@ import {
   resolveAgentModelFallbackValues,
   resolveAgentModelPrimaryValue,
 } from "../config/model-input.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveAgentConfig } from "./agent-scope.js";
 import { resolveConfiguredModelFallbacks } from "./model-selection-resolve.js";
 import {
@@ -17,7 +17,7 @@ export const RUNTIME_MODEL_VISIBILITY_NORMALIZATION = {
 } as const;
 
 export function resolveAdditionalConfiguredModelRefs(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
 }): string[] {
   const defaults = params.cfg.agents?.defaults;

@@ -107,10 +107,10 @@ function setup(member = false, review?: string) {
   const mutate = vi.fn(async (_params: unknown): Promise<unknown> => ({ ok: true }));
   const list = vi.fn(async () => structuredClone(inventory));
   request.mockImplementation(async (method: string, params?: { action?: string }) => {
-    if (method === "oId.status") {
+    if (method === "aurotroneId.status") {
       return summary;
     }
-    if (method !== "oId.membership") {
+    if (method !== "aurotroneId.membership") {
       throw new Error("Unexpected request");
     }
     return params?.action === "list" ? list() : mutate(params);
@@ -133,12 +133,12 @@ it("approves the displayed member, code and revision without re-reading or signi
     inviteId: "inv-a",
     code: "ABCD-2345",
   });
-  expect(request.mock.calls.map(([method]) => method)).not.toContain("oId.authority");
+  expect(request.mock.calls.map(([method]) => method)).not.toContain("aurotroneId.authority");
 });
 
 it("directs a native member to an approved browser instead of opening a local kit popup", async () => {
   vi.stubGlobal("webkit", {
-    messageHandlers: { oIdSignMembership: { postMessage: vi.fn() } },
+    messageHandlers: { aurotroneIdSignMembership: { postMessage: vi.fn() } },
   });
   const { container } = setup(true);
   await waitForSolid(() =>
@@ -152,7 +152,7 @@ it("directs a native member to an approved browser instead of opening a local ki
 
 it("offers both service commands for a v2 node invitation", async () => {
   const { container, mutate, inventory } = setup();
-  const url = "o-node://auro.example.test/join#v=2&inviteId=node";
+  const url = "aurotrone-node://auro.example.test/join#v=2&inviteId=node";
   mutate.mockResolvedValue({
     inviteId: "node",
     url,
@@ -177,14 +177,14 @@ it("offers both service commands for a v2 node invitation", async () => {
   button(document.body, "Create invite")!.click();
   const suffix = `node join '${url}' --discovery-url 'https://discovery.example.test' --service`;
   await waitForSolid(() =>
-    expect(document.body.textContent).toContain(`npx -y 'o@1.2.3' ${suffix}`),
+    expect(document.body.textContent).toContain(`npx -y 'aurotrone@1.2.3' ${suffix}`),
   );
   expect(document.body.textContent).toContain(`aurotrone ${suffix}`);
 });
 
 it("keeps a created node invitation's link when the refresh after creation fails", async () => {
   const { container, mutate, list } = setup();
-  const url = "o-node://auro.example.test/join#v=2&inviteId=node";
+  const url = "aurotrone-node://auro.example.test/join#v=2&inviteId=node";
   await waitForSolid(() => expect(button(container, "Add node")).toBeDefined());
   button(container, "Add node")!.click();
   await waitForSolid(() =>

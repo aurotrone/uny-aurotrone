@@ -85,7 +85,7 @@ function prepareFixture() {
       packageManager: "pnpm@12.15.0",
       layoutVersion: 5,
       prunedAt: "2026-12-15T00:00:00Z",
-      storeDir: path.join(root, ".cache/o-pnpm-store/v11"),
+      storeDir: path.join(root, ".cache/aurotrone-pnpm-store/v11"),
       virtualStoreDir: ".pnpm",
       hoistedDependencies: { "example@1.0.0": { example: "private" } },
     }),
@@ -110,9 +110,9 @@ function prepareFixture() {
   write("dist/entry.js", "export const value = 1;\n");
   write("dist/plugin-sdk/qa-lab.js", "export {};\n");
   write("dist/plugin-sdk/qa-runtime.js", "export {};\n");
-  write("dist/extensions/node_modules/o/package.json", "{}");
-  write("dist/extensions/node_modules/o/plugin-sdk/qa-lab.js", "export {};\n");
-  write("dist/extensions/node_modules/o/plugin-sdk/qa-runtime.js", "export {};\n");
+  write("dist/extensions/node_modules/aurotrone/package.json", "{}");
+  write("dist/extensions/node_modules/aurotrone/plugin-sdk/qa-lab.js", "export {};\n");
+  write("dist/extensions/node_modules/aurotrone/plugin-sdk/qa-runtime.js", "export {};\n");
   for (const output of TSDOWN_PACKAGE_OUTPUT_ROOTS) {
     write(`${output}/index.mjs`, 'export { value } from "./chunk.mjs";\n');
     write(`${output}/alias.mjs`, 'export * from "./index.mjs";\n');
@@ -178,7 +178,7 @@ function createConsumerFixture() {
   const modules = JSON.parse(
     fs.readFileSync(path.join(preparedRoot, "node_modules/.modules.yaml"), "utf8"),
   );
-  modules.storeDir = path.join(root, ".cache/o-pnpm-store/v11");
+  modules.storeDir = path.join(root, ".cache/aurotrone-pnpm-store/v11");
   modules.prunedAt = "2026-12-15T01:00:00Z";
   write("node_modules/.modules.yaml", JSON.stringify(modules));
   return { root, write };
@@ -203,7 +203,7 @@ it("restores private outputs, executable modes and relative links without touchi
   expect(fs.statSync(path.join(root, "dist/entry.js")).mode & 0o777).toBe(0o755);
   expect(fs.readlinkSync(path.join(root, "dist-runtime/entry.js"))).toBe("../dist/entry.js");
   expect(
-    fs.existsSync(path.join(root, "dist/extensions/node_modules/o/plugin-sdk/qa-lab.js")),
+    fs.existsSync(path.join(root, "dist/extensions/node_modules/aurotrone/plugin-sdk/qa-lab.js")),
   ).toBe(true);
   expect(fs.readFileSync(path.join(root, "node_modules/keep"), "utf8")).toBe("consumer dependency");
 });
@@ -433,7 +433,7 @@ it("keeps every smoke profile runnable after producer failure or skip and retain
   ).toBe(false);
   expect(
     evaluateWorkflow(workflow.jobs["qa-smoke-runtime"].if, {
-      repository: "contributor/o",
+      repository: "contributor/aurotrone",
       preflightOutputs: {
         run_qa_smoke_ci: "true",
         frozen_target: "false",

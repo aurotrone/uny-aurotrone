@@ -11,7 +11,7 @@ import {
 import { getRecord, type LegacyConfigRule } from "../../../config/legacy.shared.js";
 import { isModelThinkingFormat } from "../../../config/types.models.js";
 import { planManifestModelCatalogRows } from "../../../model-catalog/manifest-planner.js";
-import { listOPluginManifestMetadata } from "../../../plugins/manifest-metadata-scan.js";
+import { listAurotronePluginManifestMetadata } from "../../../plugins/manifest-metadata-scan.js";
 import { resolveProviderModelRoutes } from "../../../plugins/provider-model-routes.js";
 
 const STALE_CONTEXT_WINDOW_FIXES: Record<string, { stale: number; correct: number }> = {
@@ -61,7 +61,7 @@ let modelCompatCatalogPlugins:
   | undefined;
 
 function getModelCompatCatalogPlugins() {
-  modelCompatCatalogPlugins ??= listOPluginManifestMetadata().flatMap(({ manifest }) => {
+  modelCompatCatalogPlugins ??= listAurotronePluginManifestMetadata().flatMap(({ manifest }) => {
     const id = typeof manifest.id === "string" ? manifest.id.trim() : "";
     const modelCatalog = getRecord(manifest.modelCatalog);
     if (!id || !modelCatalog) {

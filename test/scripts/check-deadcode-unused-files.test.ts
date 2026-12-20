@@ -108,7 +108,7 @@ async function waitForDescendantExit(pid: number, signal: AbortSignal): Promise<
 it("rejects every compact Knip unused-file finding without an allowlist", () => {
   expect(
     checkUnusedFiles(`
-> o@2026.4.27 deadcode:knip /repo
+> aurotrone@2026.4.27 deadcode:knip /repo
 > pnpm dlx knip --reporter compact --files
 
 Unused files (2)
@@ -187,7 +187,7 @@ it.each([
 it.skipIf(process.platform === "win32").for(["timeout", "parent SIGTERM"])(
   "cleans Knip descendants after %s",
   async (mode, { signal }) => {
-    const root = mkdtempSync(path.join(os.tmpdir(), "o-knip-group-"));
+    const root = mkdtempSync(path.join(os.tmpdir(), "aurotrone-knip-group-"));
     const childPidPath = path.join(root, "child.pid");
     const scriptUrl = pathToFileURL(path.resolve("scripts/deadcode-knip-runner.mts")).href;
     let childPid = 0;

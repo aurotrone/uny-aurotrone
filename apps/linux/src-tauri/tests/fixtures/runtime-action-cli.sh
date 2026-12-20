@@ -1,9 +1,9 @@
 #!/bin/sh
 case "$0" in
   */tools/node/bin/node) root=${0%/tools/node/bin/node} ;;
-  */bin/o) root=${0%/bin/o} ;;
+  */bin/aurotrone) root=${0%/bin/aurotrone} ;;
   */operator-cli) root=${0%/operator-cli} ;;
-  */bun|*/second-bun|*/third-bun|*/aot-o|*/aot-next-o) root=${0%/*} ;;
+  */bun|*/second-bun|*/third-bun|*/aot-aurotrone|*/aot-next-aurotrone) root=${0%/*} ;;
   *) printf 'unexpected fixture launcher\n' >&2; exit 8 ;;
 esac
 printf '%s\n' "$0" >> "$root/executables"
@@ -29,7 +29,7 @@ case "$*" in
     if test -f "$root/replacement-launcher"; then
       replacement=$(mktemp "$root/launcher.XXXXXX") || exit 1
       if ! /bin/cp "$root/replacement-launcher" "$replacement" ||
-        ! chmod 700 "$replacement" || ! /bin/mv -f "$replacement" "$root/bin/o"; then
+        ! chmod 700 "$replacement" || ! /bin/mv -f "$replacement" "$root/bin/aurotrone"; then
         /bin/rm -f "$replacement"
         exit 1
       fi

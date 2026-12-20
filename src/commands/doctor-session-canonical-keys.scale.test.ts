@@ -3,16 +3,16 @@ import { afterEach, expect, it } from "vitest";
 import { createTranscriptEventInserter } from "../config/sessions/transcript-payload.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { runSqliteDeferredTransactionSync } from "../infra/sqlite-transaction.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import { withStateDirEnv } from "../test-helpers/state-dir-env.js";
 import { doctorConfigRuntimeEntrypoints } from "./doctor-config-runtime.test-support.js";
 import { runDoctorChild } from "./doctor-session-child.test-support.js";
 import { createCanonicalRepairFixture } from "./doctor-session-repair-fixture.test-support.js";
 
-afterEach(() => closeOAgentDatabasesForTest());
+afterEach(() => closeAurotroneAgentDatabasesForTest());
 
 it("repairs deep owner aliases without losing a large healthy transcript", async () => {
-  await withStateDirEnv("o-doctor-canonical-scale-", async ({ stateDir }) => {
+  await withStateDirEnv("aurotrone-doctor-canonical-scale-", async ({ stateDir }) => {
     const { env, database } = createCanonicalRepairFixture(stateDir);
     const storeTemplate = path.join(stateDir, "agents", "{agentId}", "sessions.json");
     const { db } = database();
@@ -49,7 +49,7 @@ it("repairs deep owner aliases without losing a large healthy transcript", async
     });
     expect(db.prepare("PRAGMA integrity_check").get()).toEqual({ integrity_check: "ok" });
     expect(db.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     const child = resolveRuntimeWorkerUrl(doctorConfigRuntimeEntrypoints.canonicalSessionRepair);
     const report = await runDoctorChild(
       [...resolveRuntimeWorkerArgv(child), stateDir, storeTemplate, "apply"],

@@ -3,8 +3,8 @@ import { applySessionEntryLifecycleMutation } from "../../../config/sessions/ses
 import { readExactSessionEntryRow } from "../../../config/sessions/session-accessor.sqlite-entry-store.js";
 import { replaceSessionEntrySync } from "../../../config/sessions/session-accessor.sqlite-entry.js";
 import { captureSessionEntryCurrentCheckAsyncInternal } from "../../../config/sessions/session-entry-current-check.js";
-import { openOAgentDatabase } from "../../../state/o-agent-db.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { subagentRuns } from "./subagent-registry-memory.js";
 import { saveSubagentRegistryToSqlite } from "./subagent-registry-state.fixture.test-support.js";
 import { clearSubagentRunsReadCacheForTest } from "./subagent-registry-state.js";
@@ -29,10 +29,10 @@ vi.mock("../../../config/sessions/session-history-eviction.js", async (importOri
 }));
 
 it("retains completion policy through maintenance until requester settlement", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const child = "agent:main:subagent:completion-source";
     const parent = "agent:main:main";
-    const database = openOAgentDatabase({ agentId: "main" });
+    const database = openAurotroneAgentDatabase({ agentId: "main" });
     const scope = { agentId: "main", sessionKey: child, storePath: database.path };
     replaceSessionEntrySync(
       { ...scope, sessionKey: parent },

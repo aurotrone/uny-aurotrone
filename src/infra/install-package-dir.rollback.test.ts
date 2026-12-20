@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createEnteredGate, createTestCheckpoint } from "../agents/entered-gate.test-support.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
 import {
@@ -140,14 +140,14 @@ async function replaceDirectory(directory: string, retained: string, text: strin
 describe("installPackageDir rollback", () => {
   const fixtureDatabasePaths = new Set<string>();
   const fixtureRootTracker = createSuiteTempRootTracker({
-    prefix: "o-install-package-dir-rollback-",
+    prefix: "aurotrone-install-package-dir-rollback-",
   });
 
   afterEach(async () => {
     __setFsSafeTestHooksForTest(undefined);
     vi.restoreAllMocks();
     for (const pathname of fixtureDatabasePaths) {
-      await closeOStateDatabaseByPathAsync(pathname);
+      await closeAurotroneStateDatabaseByPathAsync(pathname);
     }
     fixtureDatabasePaths.clear();
     await fixtureRootTracker.cleanup();
@@ -160,13 +160,13 @@ describe("installPackageDir rollback", () => {
       const nested = path.join(targetDir, "nested");
       await fs.mkdir(nested);
       await writeText(nested, "keep nested", "index.js");
-      await writeText(targetDir, "keep config", "o.plugin.json");
+      await writeText(targetDir, "keep config", "aurotrone.plugin.json");
       let recovering = false;
       holdMarker(
         targetDir,
         async () => {
           await fs.rm(nested, { recursive: true, force: true });
-          await fs.rm(path.join(targetDir, "o.plugin.json"), { force: true });
+          await fs.rm(path.join(targetDir, "aurotrone.plugin.json"), { force: true });
           recovering = true;
         },
         failure === "retry" ? "EBUSY" : "EPERM",
@@ -197,7 +197,7 @@ describe("installPackageDir rollback", () => {
         expectFailure(result, "stop the Gateway and retry");
         expect(result).not.toHaveProperty("recoveryIncomplete");
         expect(backups).toEqual([]);
-        await expectText(targetDir, "keep config", "o.plugin.json");
+        await expectText(targetDir, "keep config", "aurotrone.plugin.json");
         await expectText(nested, "keep nested", "index.js");
         vi.restoreAllMocks();
         expect(await installPackageDir(options)).toEqual({ ok: true });
@@ -212,8 +212,8 @@ describe("installPackageDir rollback", () => {
           failure === "I/O failure" ? "recovery disk full" : "recovery owner closed",
         );
         await expectText(backup, "old");
-        await expectText(backup, "keep config", "o.plugin.json");
-        await expectMissing(path.join(targetDir, "o.plugin.json"));
+        await expectText(backup, "keep config", "aurotrone.plugin.json");
+        await expectMissing(path.join(targetDir, "aurotrone.plugin.json"));
       }
     },
   );

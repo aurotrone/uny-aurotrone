@@ -7,7 +7,7 @@ import path from "node:path";
 import { configureFsSafeNative, getFsSafeNativeConfig } from "@aurotrone/fs-safe/config";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeStallingStream } from "../infra/http-body.test-support.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
   createMarketplaceInstallInput,
@@ -42,10 +42,10 @@ beforeAll(async () => {
 
 describe("marketplace archive downloads", () => {
   async function listMarketplaceDownloadTempDirs(): Promise<string[]> {
-    const entries = await fs.readdir(resolvePreferredOTmpDir(), { withFileTypes: true });
+    const entries = await fs.readdir(resolvePreferredAurotroneTmpDir(), { withFileTypes: true });
     return entries
       .filter(
-        (entry) => entry.isDirectory() && entry.name.startsWith("o-marketplace-download-"),
+        (entry) => entry.isDirectory() && entry.name.startsWith("aurotrone-marketplace-download-"),
       )
       .map((entry) => entry.name)
       .toSorted();
@@ -84,7 +84,7 @@ describe("marketplace archive downloads", () => {
 
   beforeEach(async () => {
     nativeMode = getFsSafeNativeConfig().mode;
-    rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-marketplace-test-"));
+    rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-marketplace-test-"));
   });
   afterEach(async () => {
     fetchWithSsrFGuardMock.mockClear();
@@ -230,7 +230,7 @@ describe("marketplace archive downloads", () => {
     const downloads: Awaited<ReturnType<typeof fs.open>>[] = [];
     vi.spyOn(fs, "open").mockImplementation(async (pathname, flags, mode) => {
       const isDownload =
-        String(pathname).includes("o-marketplace-download-") &&
+        String(pathname).includes("aurotrone-marketplace-download-") &&
         (flags === "wx" || (typeof flags === "number" && (flags & constants.O_WRONLY) !== 0));
       if (!isDownload) {
         return open(pathname, flags, mode);

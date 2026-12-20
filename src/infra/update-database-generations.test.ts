@@ -476,8 +476,8 @@ it("refuses a malformed engine anchor from the captured image and cleans up", as
   const { file, staging } = generationFixture();
   const database = new DatabaseSync(file);
   database.exec(
-    "CREATE TABLE o_engine_anchor (store_id TEXT, engine TEXT, schema TEXT);" +
-      "INSERT INTO o_engine_anchor VALUES ('test-store', 'postgres', 'invalid.schema');",
+    "CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT);" +
+      "INSERT INTO aurotrone_engine_anchor VALUES ('test-store', 'postgres', 'invalid.schema');",
   );
   database.close();
   const before = fs.readFileSync(file);

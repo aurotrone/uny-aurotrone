@@ -14,7 +14,7 @@ const TEST_MAX_IDENTITY_FILE_BYTES = 4 * 1024 * 1024;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 async function parseIdentityFromContent(content: string) {
-  const tempDir = tempDirs.make("o-identity-parse-");
+  const tempDir = tempDirs.make("aurotrone-identity-parse-");
   const filePath = path.join(tempDir, "IDENTITY.md");
   fs.writeFileSync(filePath, content, "utf-8");
   return await loadAgentIdentityFromFile(filePath);
@@ -40,8 +40,8 @@ describe("parseIdentityMarkdown", () => {
     ],
     ["- **Vibe:** Warm", { vibe: "Warm" }],
     [
-      "- **Name:** `Samantha`\n- `Creature`: Robot\n- **`Avatar`**: `avatars/o.png`",
-      { name: "Samantha", creature: "Robot", avatar: "avatars/o.png" },
+      "- **Name:** `Samantha`\n- `Creature`: Robot\n- **`Avatar`**: `avatars/aurotrone.png`",
+      { name: "Samantha", creature: "Robot", avatar: "avatars/aurotrone.png" },
     ],
     ["- **Avatar:** `(workspace-relative path, http(s) URL, or data URI)`", null],
     ["- **Avatar:** *(not set yet)*", null],
@@ -74,7 +74,7 @@ describe("loadAgentIdentityFromWorkspace", () => {
   const load = () => loadAgentIdentityFromWorkspaceAsync(tempDir);
 
   beforeEach(() => {
-    tempDir = tempDirs.make("o-identity-");
+    tempDir = tempDirs.make("aurotrone-identity-");
   });
 
   afterEach(() => {

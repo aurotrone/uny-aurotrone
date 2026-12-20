@@ -67,13 +67,13 @@ Run a persistent Aurotrone Gateway on Oracle Cloud's **Always Free** ARM tier (u
     sudo tailscale up --ssh --hostname=aurotrone
     ```
 
-    From now on, connect via Tailscale: `ssh ubuntu@o`.
+    From now on, connect via Tailscale: `ssh ubuntu@aurotrone`.
 
   </Step>
 
   <Step title="Install Aurotrone">
     ```bash
-    curl -fsSL https://o.ai/install.sh | bash
+    curl -fsSL https://aurotrone.ai/install.sh | bash
     source ~/.bashrc
     ```
 
@@ -93,7 +93,7 @@ Run a persistent Aurotrone Gateway on Oracle Cloud's **Always Free** ARM tier (u
     aurotrone config set gateway.trustedProxies '["127.0.0.1"]'
 
     aurotrone gateway install
-    systemctl --user restart o-gateway.service
+    systemctl --user restart aurotrone-gateway.service
     ```
 
     `gateway.trustedProxies=["127.0.0.1"]` here is only for the local Tailscale Serve proxy's forwarded-IP/local-client handling. It is **not** `gateway.auth.mode: "trusted-proxy"`. Diff viewer routes still reject requests they cannot verify in this setup: raw `127.0.0.1` viewer requests without forwarded proxy headers return `Diff not found`. Use `mode=file` / `mode=both` for attachments, or intentionally enable remote viewers and set `plugins.entries.diffs.config.viewerBaseUrl` (or pass a proxy `baseUrl`) if you need shareable viewer links.
@@ -115,7 +115,7 @@ Run a persistent Aurotrone Gateway on Oracle Cloud's **Always Free** ARM tier (u
   <Step title="Verify">
     ```bash
     aurotrone --version
-    systemctl --user status o-gateway.service
+    systemctl --user status aurotrone-gateway.service
     tailscale serve status
     curl http://localhost:18789
     ```
@@ -123,7 +123,7 @@ Run a persistent Aurotrone Gateway on Oracle Cloud's **Always Free** ARM tier (u
     Access the Control UI from any device on your tailnet:
 
     ```
-    https://o.<tailnet-name>.ts.net/
+    https://aurotrone.<tailnet-name>.ts.net/
     ```
 
     Replace `<tailnet-name>` with your tailnet name (visible in `tailscale status`).
@@ -147,7 +147,7 @@ With the VCN locked down (only UDP 41641 open) and the Gateway bound to loopback
 Still recommended:
 
 - `chmod 700 ~/.aurotrone` to restrict credential file permissions.
-- `aurotrone security audit` for an O-specific posture check.
+- `aurotrone security audit` for an Aurotrone-specific posture check.
 - Regular `sudo apt update && sudo apt upgrade` for OS patches.
 - Review devices in the [Tailscale admin console](https://login.tailscale.com/admin) periodically.
 
@@ -201,7 +201,7 @@ for the rollback warnings and activation sequence.
 If Tailscale Serve is not working, use an SSH tunnel from your local machine:
 
 ```bash
-ssh -L 18789:127.0.0.1:18789 ubuntu@o
+ssh -L 18789:127.0.0.1:18789 ubuntu@aurotrone
 ```
 
 Then open `http://localhost:18789`.
@@ -212,7 +212,7 @@ Then open `http://localhost:18789`.
 
 **Tailscale will not connect** -- Run `sudo tailscale up --ssh --hostname=aurotrone --reset` to re-authenticate.
 
-**Gateway will not start** -- Run `aurotrone doctor --non-interactive` and check logs with `journalctl --user -u o-gateway.service -n 50`.
+**Gateway will not start** -- Run `aurotrone doctor --non-interactive` and check logs with `journalctl --user -u aurotrone-gateway.service -n 50`.
 
 **ARM binary issues** -- Most npm packages work on ARM64. For native binaries, look for `linux-arm64` or `aarch64` releases. Verify architecture with `uname -m`.
 

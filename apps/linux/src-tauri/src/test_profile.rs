@@ -1,5 +1,5 @@
 //! The hand-test app owns one fixed profile and an in-process Gateway supervisor.
-use crate::cli::OCli;
+use crate::cli::AurotroneCli;
 use crate::gateway::{GatewayAction, GatewaySnapshot};
 use std::fs;
 use std::net::{SocketAddr, TcpStream};
@@ -10,10 +10,10 @@ use std::time::{Duration, Instant};
 use tauri::AppHandle;
 
 const PROFILE: &str = "aot-test";
-const IDENTIFIER: &str = "ai.o.tauri.aot";
+const IDENTIFIER: &str = "ai.aurotrone.tauri.aot";
 const PORT: u16 = 19876;
 static ROOT: OnceLock<PathBuf> = OnceLock::new();
-static CLI: OnceLock<OCli> = OnceLock::new();
+static CLI: OnceLock<AurotroneCli> = OnceLock::new();
 static GATEWAY: Mutex<Option<Child>> = Mutex::new(None);
 
 pub(crate) fn enabled() -> bool {
@@ -99,10 +99,10 @@ fn profile_environment(root: &Path) -> Vec<(&'static str, std::ffi::OsString)> {
             root.join("credentials").into_os_string(),
         ),
         ("AUROTRONE_GATEWAY_PORT", PORT.to_string().into()),
-        ("AUROTRONE_LAUNCHD_LABEL", "ai.o.aot-test".into()),
+        ("AUROTRONE_LAUNCHD_LABEL", "ai.aurotrone.aot-test".into()),
         (
             "AUROTRONE_SYSTEMD_UNIT",
-            "o-gateway-aot-test.service".into(),
+            "aurotrone-gateway-aot-test.service".into(),
         ),
         (
             "AUROTRONE_WINDOWS_TASK_NAME",
@@ -136,18 +136,18 @@ pub(crate) fn prepare(app: &AppHandle) -> Result<(), String> {
     let root = state_root()?;
     let (runtime, entry) =
         crate::bundled_runtime::seed_cli(app, &root)?.ok_or("AOT test app has no bundled CLI.")?;
-    let cli = OCli::from_bundled(&runtime, entry, root);
+    let cli = AurotroneCli::from_bundled(&runtime, entry, root);
     CLI.set(cli)
         .map_err(|_| "AOT test CLI was prepared twice.".into())
 }
 
-pub(crate) fn cli() -> Result<OCli, String> {
+pub(crate) fn cli() -> Result<AurotroneCli, String> {
     CLI.get()
         .cloned()
         .ok_or_else(|| "The AOT test CLI is not ready.".into())
 }
 
-pub(crate) fn status(cli: &OCli) -> Result<GatewaySnapshot, String> {
+pub(crate) fn status(cli: &AurotroneCli) -> Result<GatewaySnapshot, String> {
     let (running, path) = {
         let mut child = GATEWAY
             .lock()
@@ -179,7 +179,7 @@ pub(crate) fn status(cli: &OCli) -> Result<GatewaySnapshot, String> {
     })
 }
 
-pub(crate) fn start(cli: &OCli) -> Result<(), String> {
+pub(crate) fn start(cli: &AurotroneCli) -> Result<(), String> {
     {
         let mut current = GATEWAY
             .lock()
@@ -310,7 +310,7 @@ pub(crate) fn handle_run_event(event: &tauri::RunEvent) -> Result<(), String> {
     }
 }
 
-pub(crate) fn action(cli: &OCli, action: GatewayAction) -> Result<GatewaySnapshot, String> {
+pub(crate) fn action(cli: &AurotroneCli, action: GatewayAction) -> Result<GatewaySnapshot, String> {
     if matches!(action, GatewayAction::Stop | GatewayAction::Restart) {
         stop()?;
     }
@@ -460,7 +460,7 @@ mod tests {
         );
         assert_eq!(env["AUROTRONE_PROFILE"], "aot-test");
         assert_eq!(env["AUROTRONE_GATEWAY_PORT"], "19876");
-        assert_eq!(env["AUROTRONE_LAUNCHD_LABEL"], "ai.o.aot-test");
+        assert_eq!(env["AUROTRONE_LAUNCHD_LABEL"], "ai.aurotrone.aot-test");
         assert_eq!(env["AUROTRONE_SUPERVISOR_MODE"], "external");
         assert_eq!(env["AUROTRONE_SERVICE_REPAIR_POLICY"], "external");
         assert_eq!(

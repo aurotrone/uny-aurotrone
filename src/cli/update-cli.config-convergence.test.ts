@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as checks from "./update-cli-assertions.test-support.js";
 import { createUpdateCliFixture } from "./update-cli-fixture.test-support.js";
 import * as cli from "./update-cli-modules.test-support.js";
@@ -20,11 +20,11 @@ it("restores pre-update channel model overrides when post-core resume restores a
   const preUpdateConfig = {
     ...channelConfig,
     channels: { ...channelConfig.channels, telegram, modelByChannel },
-  } as OConfig;
+  } as AurotroneConfig;
   const postDoctorConfig = {
     update: { channel: "stable" },
     channels: { telegram, modelByChannel: { openai: { telegram: "openai/gpt-5.4" } } },
-  } as OConfig;
+  } as AurotroneConfig;
   await f.setupPostCoreConfigFixture({ preUpdateConfig, postDoctorConfig });
 
   await f.runPostCoreUpdate({ AUROTRONE_UPDATE_POST_CORE_STARTED_AT_MS: String(updateStartedAtMs) });
@@ -37,7 +37,7 @@ it("restores pre-update channel model overrides when post-core resume restores a
 it.each(["payload", "included-backup"] as const)(
   "restores authored channel values from %s",
   async (source) => {
-    const tempDir = f.createCaseDir("o-update");
+    const tempDir = f.createCaseDir("aurotrone-update");
     const sourceConfigPath = path.join(tempDir, "source-config.json");
     const configPath = path.join(tempDir, "aurotrone.json");
     const updateStartedAtMs = Date.now();
@@ -54,7 +54,7 @@ it.each(["payload", "included-backup"] as const)(
       const postDoctorConfig = {
         update: { channel: "stable" },
         meta: { lastTouchedVersion: "2026.5.14" },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       vi.mocked(cli.readConfigFileSnapshot).mockResolvedValue({
         ...f.baseSnapshot,
         sourceConfig: postDoctorConfig,
@@ -66,7 +66,7 @@ it.each(["payload", "included-backup"] as const)(
       const postDoctorConfig = {
         update: { channel: "stable" },
         channels: {},
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       await writeJsonFixture(path.join(tempDir, "channels.json5"), authoredChannels);
       await writeJsonFixture(`${configPath}.bak`, {
         update: { channel: "stable" },

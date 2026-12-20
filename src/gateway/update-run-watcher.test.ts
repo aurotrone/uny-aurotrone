@@ -10,7 +10,7 @@ import {
 import type { UpdateRunRecord } from "../infra/update-run-record.js";
 import { createUpdateRunRecordFixture } from "../infra/update-run-record.test-support.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import type { StateSchemaPublicationBlocker } from "../state/o-state-schema-publication.js";
+import type { StateSchemaPublicationBlocker } from "../state/aurotrone-state-schema-publication.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -29,9 +29,9 @@ const ledger = vi.hoisted(() => ({
       (options: { signal?: AbortSignal }) => Promise<StateSchemaPublicationBlocker | undefined>
     >(),
 }));
-vi.mock("../state/o-state-schema-publication.async.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-state-schema-publication.async.js")>()),
-  reconcileOStateSchemaPublicationAsync: ledger.publication,
+vi.mock("../state/aurotrone-state-schema-publication.async.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-state-schema-publication.async.js")>()),
+  reconcileAurotroneStateSchemaPublicationAsync: ledger.publication,
 }));
 vi.mock("../infra/update-run-interruption.js", () => ({
   reconcileInterruptedUpdateRuns: ledger.reconcile,

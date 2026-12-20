@@ -111,7 +111,7 @@ export function createSessionActorTranscriptReader(
     for (const [runId, messageSeq] of requested.runMessages) {
       const inputKey = buildRunUserTurnIdempotencyKey(runId);
       const anchor = inputs.find(({ message }) => {
-        const metadata = message["__o"];
+        const metadata = message["__aurotrone"];
         return (
           (message.idempotencyKey ?? metadata.idempotencyKey) === inputKey &&
           !metadata.steerTargetRunId
@@ -125,7 +125,7 @@ export function createSessionActorTranscriptReader(
           subagentCoordination.isSubagentSession,
         ) &&
         !inputs.some(({ seq, message }) => {
-          const metadata = message["__o"];
+          const metadata = message["__aurotrone"];
           return (
             seq > anchor.seq &&
             seq <= messageSeq &&

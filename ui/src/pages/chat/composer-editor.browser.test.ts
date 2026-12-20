@@ -98,7 +98,7 @@ function bobClipboard() {
   const clipboard = new DataTransfer();
   clipboard.setData("text/plain", "@Bob");
   clipboard.setData(
-    "application/x-o-mentions",
+    "application/x-aurotrone-mentions",
     JSON.stringify([{ profileId: "bob", start: 0, end: 4 }]),
   );
   return clipboard;
@@ -522,7 +522,7 @@ describe.each(["chat", "new-session"] as const)("%s document-aware composer", (k
     expect(f.inputEvents.at(-1)?.data).toBeNull();
     expect(f.view.state.doc.length).toBe(f.raw().length);
     expect(f.mentions()).toEqual([]);
-    expect(JSON.parse(cut.getData("application/x-o-mentions"))).toEqual([
+    expect(JSON.parse(cut.getData("application/x-aurotrone-mentions"))).toEqual([
       { profileId: "alex-one", start: 0, end: 5 },
     ]);
     selectComposerInput(f.input, 4, 9);

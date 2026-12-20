@@ -1,1 +1,1 @@
-export { transcribeFirstAudio } from "o/plugin-sdk/media-runtime";
+export { transcribeFirstAudio } from "aurotrone/plugin-sdk/media-runtime";

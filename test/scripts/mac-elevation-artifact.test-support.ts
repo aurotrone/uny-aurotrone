@@ -20,7 +20,7 @@ export const buildInfo = {
 const authority = "Developer ID Application: Aurotrone Foundation (FWJYW4S8P8)";
 const entitlements = "<plist><dict/></plist>\n";
 export const runtimeRoot = "Contents/Resources/runtime";
-export const runtimeDist = "lib/node_modules/o/dist";
+export const runtimeDist = "lib/node_modules/aurotrone/dist";
 export const addon = "lib/node_modules/native [fixture]/addon.node";
 export const library = "lib/node_modules/native [fixture]/library ERROR COFF.dylib";
 const systemPath = "/usr/bin:/bin:/usr/sbin:/sbin";
@@ -67,11 +67,11 @@ export async function write(file: string, contents: string | Buffer, mode = 0o64
 }
 
 export async function artifactFixture(mac: MacScriptFixture) {
-  const root = mac.createTempDir("o-elevation-native-");
+  const root = mac.createTempDir("aurotrone-elevation-native-");
   const binaries = await compiledMacNativeFixtures(root, mac);
   const home = path.join(root, "home [portable]");
   const payload = path.join(root, "payload [archive]");
-  const app = path.join(payload, "O.app");
+  const app = path.join(payload, "Aurotrone.app");
   const bin = path.join(home, "bin");
   const installer = path.join(home, "elevation-installer.sh");
   const archive = path.join(home, "elevation.zip");
@@ -87,18 +87,18 @@ export async function artifactFixture(mac: MacScriptFixture) {
   await write(
     app + "/Contents/Info.plist",
     `<?xml version="1.0"?><plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>ai.o.mac</string>
+<key>CFBundleIdentifier</key><string>ai.aurotrone.mac</string>
 <key>CFBundleShortVersionString</key><string>${buildInfo.version}</string>
 <key>CFBundleVersion</key><string>420</string>
-<key>OGitCommit</key><string>${sourceCommit}</string>
+<key>AurotroneGitCommit</key><string>${sourceCommit}</string>
 <key>PeekabooSourceCommit</key><string>${peekabooCommit}</string>
-<key>OBuildTimestamp</key><string>${buildInfo.builtAt}</string>
-<key>ORuntimeBuildID</key><string>${buildInfo.buildId}</string>
+<key>AurotroneBuildTimestamp</key><string>${buildInfo.builtAt}</string>
+<key>AurotroneRuntimeBuildID</key><string>${buildInfo.buildId}</string>
 </dict></plist>`,
   );
   for (const [name, bytes] of [
-    ["MacOS/O", binaries.universal],
-    ["MacOS/o-mlx-tts", binaries.universal],
+    ["MacOS/Aurotrone", binaries.universal],
+    ["MacOS/aurotrone-mlx-tts", binaries.universal],
     ["Frameworks/shared [fixture].dylib", binaries.universalLibrary],
   ] as const) {
     await write(path.join(app, "Contents", name), bytes, 0o755);
@@ -107,7 +107,7 @@ export async function artifactFixture(mac: MacScriptFixture) {
   await write(path.join(runtime, "bin/bun"), binaries.universal, 0o755);
   for (const [name, bytes] of [
     ["lib/libsqlite3.dylib", binaries.universalLibrary],
-    ["lib/node_modules/o/o.mjs", "// inert CLI entry\n"],
+    ["lib/node_modules/aurotrone/aurotrone.mjs", "// inert CLI entry\n"],
     [`${runtimeDist}/mac-node-worker.js`, "// inert worker entry\n"],
     [`${runtimeDist}/extensions/browser/setup-entry.js`, "// inert browser entry\n"],
     [`${runtimeDist}/control-ui/index.html`, "<!doctype html>\n"],
@@ -136,7 +136,7 @@ deny() { printf '%s\\n' "$*" >>"$TEST_FORBIDDEN"; exit 97; }
 shasum() {
   [[ "$1 $2" == '-a 256' && "$#" -le 3 ]] || deny unexpected-shasum
   shift 2
-  if [[ -n "\${WORK_ROOT:-}" && "\${1:-}" == "$WORK_ROOT/O.app/Contents/MacOS/O" ]]; then record candidate-helper-hash; fi
+  if [[ -n "\${WORK_ROOT:-}" && "\${1:-}" == "$WORK_ROOT/Aurotrone.app/Contents/MacOS/Aurotrone" ]]; then record candidate-helper-hash; fi
   /usr/bin/openssl dgst -sha256 -r "$@"
 }
 for tool in launchctl open kill pkill killall pgrep lsof defaults diskutil sqlite3 security osascript aurotrone node bun python python3 curl ssh; do
@@ -149,7 +149,7 @@ codesign() (
     if [[ "$TEST_FAULT" == apple-events && "$target" == *'/${addon}' ||
           "$TEST_FAULT" == bundle-events && "$target" == *'/fixture.xpc' ]]; then
       printf '%s\\n' '<plist><dict><key>com.apple.security.automation.apple-events</key><true/></dict></plist>'
-    elif [[ "$TEST_FAULT" == mlx && "$target" == */o-mlx-tts ]]; then
+    elif [[ "$TEST_FAULT" == mlx && "$target" == */aurotrone-mlx-tts ]]; then
       printf '%s\\n' '<plist><dict><key>com.apple.security.cs.allow-jit</key><true/></dict></plist>'
     else
       printf '%s\\n' '${entitlements.trim()}'
@@ -276,7 +276,7 @@ plutil() {
       `verify must not invoke apps, services, secrets, or live tools: ${existsSync(forbidden) ? readFileSync(forbidden, "utf8") : ""}`,
     ).toBe(false);
     expect(result.error, `file classifier invocations: ${fileCallCount()}`).toBeUndefined();
-    expect(readdirSync(home).filter((name) => name.startsWith("o-elevation-code."))).toEqual(
+    expect(readdirSync(home).filter((name) => name.startsWith("aurotrone-elevation-code."))).toEqual(
       [],
     );
     return result;
@@ -285,7 +285,7 @@ plutil() {
     runMacFixtureTool("/usr/bin/lipo", ["-archs", `${app}/Contents/MacOS/${name}`], root, mac);
   const receipt = {
     schemaVersion: 1,
-    kind: "o-elevation-artifact",
+    kind: "aurotrone-elevation-artifact",
     archive: path.basename(archive),
     archiveChecksum: `${path.basename(archive)}.sha256`,
     archiveSha256: "",
@@ -301,7 +301,7 @@ plutil() {
     cdhashes: { arm64: "FIXTUREARM64", x86_64: "FIXTUREX8664" },
     architectures: {
       main: await architectures("Aurotrone"),
-      helper: await architectures("o-mlx-tts"),
+      helper: await architectures("aurotrone-mlx-tts"),
     },
     entitlementsSha256: { main: digest(entitlements), helper: digest(entitlements) },
     notarizationId: "12345678-1234-1234-1234-123456789abc",
@@ -396,7 +396,7 @@ ${sections(
   ["recover_host() {", "\nuninstall_host() {"],
 )}
 APP_PATH="$1"
-EXPECTED_BUNDLE_ID=ai.o.mac
+EXPECTED_BUNDLE_ID=ai.aurotrone.mac
 EXPECTED_TEAM_ID=FWJYW4S8P8
 EXPECTED_AUTHORITY='${authority}'
 durable_path_identity() { [[ "$1" == "$APP_PATH" ]] || deny unexpected-identity; printf 'fixture-identity'; }

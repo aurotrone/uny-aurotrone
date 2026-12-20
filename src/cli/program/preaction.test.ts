@@ -264,11 +264,11 @@ describe("registerPreActionHooks", () => {
       expect(configReadyMock).toHaveBeenCalledOnce();
       expect(installConfigLoaded).not.toHaveBeenCalled();
 
-      const dir = tempDirs.make("o-install-recovery-");
+      const dir = tempDirs.make("aurotrone-install-recovery-");
       writeFixtureJsonSync(path.join(dir, "package.json"), {
         aurotrone: { install: { allowInvalidConfigRecovery: true } },
       });
-      writeFixtureJsonSync(path.join(dir, "o.plugin.json"), {
+      writeFixtureJsonSync(path.join(dir, "aurotrone.plugin.json"), {
         id: "recovery",
         configSchema: { type: "object" },
       });

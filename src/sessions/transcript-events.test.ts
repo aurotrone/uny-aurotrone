@@ -32,11 +32,11 @@ afterEach(() => {
 });
 
 it.each(["assistant", "toolResult"])("persists normalized run ownership on %s rows", (role) => {
-  const message = { role, content: [], __o: { seq: 2 } };
+  const message = { role, content: [], __aurotrone: { seq: 2 } };
 
   expect(attachSessionTranscriptRunId(message, "  run-owned  ")).toEqual({
     ...message,
-    __o: { seq: 2, runId: "run-owned" },
+    __aurotrone: { seq: 2, runId: "run-owned" },
   });
   expect(attachSessionTranscriptRunId(message, "  ")).toBe(message);
   expect(readSessionTranscriptRunId(attachSessionTranscriptRunId(message, "  run-owned  "))).toBe(

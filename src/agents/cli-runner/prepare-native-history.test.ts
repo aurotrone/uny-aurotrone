@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockClaudeManagedSettings } from "../../../test/helpers/claude-managed-settings.js";
 import { patchSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { testing as cliBackendsTesting } from "../cli-backends.test-support.js";
 import {
@@ -30,7 +30,7 @@ vi.mock("../sandbox.js", () => ({ ensureSandboxWorkspaceForSession: vi.fn(async 
 // mock-isolation: no global hook runner may observe or alter the prepared run.
 vi.mock("../../plugins/hook-runner-global.js", () => ({ getGlobalHookRunner: vi.fn(() => null) }));
 
-const attestNativeLogin: OConfig = {
+const attestNativeLogin: AurotroneConfig = {
   plugins: { entries: { anthropic: { config: { historyRecovery: { attestNativeLogin: true } } } } },
 };
 
@@ -92,9 +92,9 @@ describe("native Claude login history on preparation", () => {
   });
 
   async function prepareAfterTurn(
-    nextConfig: OConfig = attestNativeLogin,
+    nextConfig: AurotroneConfig = attestNativeLogin,
     expiresAt?: number,
-    firstConfig: OConfig = attestNativeLogin,
+    firstConfig: AurotroneConfig = attestNativeLogin,
   ) {
     const { dir, sessionTarget } = fixture.session;
     const runId = "native-history-run";
@@ -147,20 +147,20 @@ describe("native Claude login history on preparation", () => {
   it("seeds saved history for the same native login with no auth profile", async () => {
     const context = await prepareAfterTurn();
     expect(context.cliHistoryAdmission?.replaysHistory).toBe(true);
-    expect(context.AurotroneHistoryPrompt).toContain("native canary");
+    expect(context.openAuroHistoryPrompt).toContain("native canary");
   });
 
   it("seeds saved history for a native login that was never identified", async () => {
     const context = await prepareAfterTurn({}, undefined, {});
     expect(context.cliHistoryAdmission?.replaysHistory).toBe(true);
-    expect(context.AurotroneHistoryPrompt).toContain("native canary");
+    expect(context.openAuroHistoryPrompt).toContain("native canary");
     expect(profile).not.toHaveBeenCalled();
   });
 
   it("never sends the native token to Anthropic unless the operator opted in", async () => {
     const context = await prepareAfterTurn({}, Date.parse("2031-01-01T00:00:00Z"));
     expect(context.cliHistoryAdmission?.replaysHistory).toBe(false);
-    expect(context.AurotroneHistoryPrompt).toBeUndefined();
+    expect(context.openAuroHistoryPrompt).toBeUndefined();
     expect(profile).not.toHaveBeenCalled();
   });
 });

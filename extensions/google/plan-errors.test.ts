@@ -115,7 +115,7 @@ describe("Google AI Ultra plan errors", () => {
     expect(classifyGooglePlanError(ctx)).toBe("rate_limit");
     const copy = formatGooglePlanError(ctx);
     expect(copy).toBe(
-      "You've used your Google AI Ultra plan allowance for Gemini in O. It refreshes in 12 days, 4 hours.\nUntil then, use a Gemini API key and claim the monthly Gemini API credits included with Ultra. Antigravity's limits are separate: https://ai.dev/connect",
+      "You've used your Google AI Ultra plan allowance for Gemini in Aurotrone. It refreshes in 12 days, 4 hours.\nUntil then, use a Gemini API key and claim the monthly Gemini API credits included with Ultra. Antigravity's limits are separate: https://ai.dev/connect",
     );
   });
 
@@ -126,7 +126,7 @@ describe("Google AI Ultra plan errors", () => {
     "does not present an absent reset or short default retry as an allowance reset: %s",
     (errorMessage) => {
       expect(formatGooglePlanError({ ...allowance, errorMessage })).toBe(
-        "You've used your Google AI Ultra plan allowance for Gemini in O.\nUntil then, use a Gemini API key and claim the monthly Gemini API credits included with Ultra. Antigravity's limits are separate: https://ai.dev/connect",
+        "You've used your Google AI Ultra plan allowance for Gemini in Aurotrone.\nUntil then, use a Gemini API key and claim the monthly Gemini API credits included with Ultra. Antigravity's limits are separate: https://ai.dev/connect",
       );
     },
   );

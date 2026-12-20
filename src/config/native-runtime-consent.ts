@@ -1,7 +1,7 @@
 import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
-function resolveConsentAgentKey(config: OConfig | undefined, agentId: string): string {
+function resolveConsentAgentKey(config: AurotroneConfig | undefined, agentId: string): string {
   const entries = config?.agents?.entries;
   if (!entries || Object.hasOwn(entries, agentId)) {
     return agentId;
@@ -11,7 +11,7 @@ function resolveConsentAgentKey(config: OConfig | undefined, agentId: string): s
 }
 
 export function hasRememberedNativeRuntimeConsent(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   agentId: string,
   harnessId: string,
 ): boolean {
@@ -20,10 +20,10 @@ export function hasRememberedNativeRuntimeConsent(
 }
 
 export function rememberNativeRuntimeConsent(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   harnessId: string,
-): OConfig {
+): AurotroneConfig {
   if (hasRememberedNativeRuntimeConsent(config, agentId, harnessId)) {
     return config;
   }

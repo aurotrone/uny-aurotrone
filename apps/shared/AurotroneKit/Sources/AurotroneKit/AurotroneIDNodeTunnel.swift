@@ -2,21 +2,21 @@ import Foundation
 import Observation
 import Synchronization
 
-struct OIDNodeClock: Sendable {
+struct AurotroneIDNodeClock: Sendable {
     var now: @Sendable () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
     var sleep: @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
 }
 
-func AurotroneIDNodeDeadline<T: Sendable>(
+func openAuroIDNodeDeadline<T: Sendable>(
     _ duration: Duration,
-    clock: OIDNodeClock,
+    clock: AurotroneIDNodeClock,
     operation: @escaping @Sendable () async throws -> T) async throws -> T
 {
     try await withThrowingTaskGroup(of: T.self) { group in
         group.addTask { try await operation() }
         group.addTask {
             try await clock.sleep(duration)
-            throw OIDNodeTransportError.deadline
+            throw AurotroneIDNodeTransportError.deadline
         }
         defer { group.cancelAll() }
         guard let result = try await group.next() else { throw CancellationError() }
@@ -24,22 +24,22 @@ func AurotroneIDNodeDeadline<T: Sendable>(
     }
 }
 
-public actor OIDNodeTunnel: Observable {
-    private let endpoint: any OIDNodeEndpoint
+public actor AurotroneIDNodeTunnel: Observable {
+    private let endpoint: any AurotroneIDNodeEndpoint
     struct DialTarget: Sendable {
         let serverKey: String
-        let admission: (@Sendable (any OIDNodeConnection) async throws -> Void)?
+        let admission: (@Sendable (any AurotroneIDNodeConnection) async throws -> Void)?
     }
 
     private let resolveTarget: @Sendable () async throws -> DialTarget
     private let relayURL: URL
-    private let clock: OIDNodeClock
+    private let clock: AurotroneIDNodeClock
     private let requiresProof: Bool
     private var dialWaiters: Set<UUID> = []
     private var pending: Task<Void, Error>?
     private nonisolated let observation = ObservationRegistrar()
     private nonisolated let connected = Mutex(false)
-    private var active: (id: UUID, connection: any OIDNodeConnection, key: String)? {
+    private var active: (id: UUID, connection: any AurotroneIDNodeConnection, key: String)? {
         didSet {
             let connected = self.active != nil
             self.observation.withMutation(of: self, keyPath: \.isConnected) {
@@ -67,7 +67,7 @@ public actor OIDNodeTunnel: Observable {
     private var denialBackoff: TimeInterval = 10
 
     public init(
-        endpoint: any OIDNodeEndpoint,
+        endpoint: any AurotroneIDNodeEndpoint,
         verifiedServerKey: @escaping @Sendable () async throws -> String,
         relayURL: URL)
     {
@@ -75,24 +75,24 @@ public actor OIDNodeTunnel: Observable {
     }
 
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-    public init(endpoint: any OIDNodeEndpoint, channel: OIDV2Channel, relayURL: URL) {
+    public init(endpoint: any AurotroneIDNodeEndpoint, channel: AurotroneIDV2Channel, relayURL: URL) {
         self.init(endpoint: endpoint, channel: channel, relayURL: relayURL, clock: .init())
     }
 
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
     init(
-        endpoint: any OIDNodeEndpoint,
-        channel: OIDV2Channel,
+        endpoint: any AurotroneIDNodeEndpoint,
+        channel: AurotroneIDV2Channel,
         relayURL: URL,
-        clock: OIDNodeClock)
+        clock: AurotroneIDNodeClock)
     {
         self.init(endpoint: endpoint, verifiedChannel: { channel }, relayURL: relayURL, clock: clock)
     }
 
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
     public init(
-        endpoint: any OIDNodeEndpoint,
-        verifiedChannel: @escaping @Sendable () async throws -> OIDV2Channel,
+        endpoint: any AurotroneIDNodeEndpoint,
+        verifiedChannel: @escaping @Sendable () async throws -> AurotroneIDV2Channel,
         relayURL: URL)
     {
         self.init(endpoint: endpoint, verifiedChannel: verifiedChannel, relayURL: relayURL, clock: .init())
@@ -100,10 +100,10 @@ public actor OIDNodeTunnel: Observable {
 
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
     private init(
-        endpoint: any OIDNodeEndpoint,
-        verifiedChannel: @escaping @Sendable () async throws -> OIDV2Channel,
+        endpoint: any AurotroneIDNodeEndpoint,
+        verifiedChannel: @escaping @Sendable () async throws -> AurotroneIDV2Channel,
         relayURL: URL,
-        clock: OIDNodeClock)
+        clock: AurotroneIDNodeClock)
     {
         self.init(endpoint: endpoint, relayURL: relayURL, clock: clock, requiresProof: true) {
             let channel = try await verifiedChannel()
@@ -114,10 +114,10 @@ public actor OIDNodeTunnel: Observable {
     }
 
     init(
-        endpoint: any OIDNodeEndpoint,
+        endpoint: any AurotroneIDNodeEndpoint,
         verifiedServerKey: @escaping @Sendable () async throws -> String,
         relayURL: URL,
-        clock: OIDNodeClock)
+        clock: AurotroneIDNodeClock)
     {
         self.init(endpoint: endpoint, relayURL: relayURL, clock: clock, requiresProof: false) {
             try await DialTarget(serverKey: verifiedServerKey(), admission: nil)
@@ -125,9 +125,9 @@ public actor OIDNodeTunnel: Observable {
     }
 
     init(
-        endpoint: any OIDNodeEndpoint,
+        endpoint: any AurotroneIDNodeEndpoint,
         relayURL: URL,
-        clock: OIDNodeClock,
+        clock: AurotroneIDNodeClock,
         requiresProof: Bool,
         resolveTarget: @escaping @Sendable () async throws -> DialTarget)
     {
@@ -148,9 +148,9 @@ public actor OIDNodeTunnel: Observable {
     }
 
     private func checkActive(connectionID: UUID? = nil) throws {
-        if self.removed { throw OIDNodeTransportError.removed }
-        if self.stopped { throw OIDNodeTransportError.closed }
-        if let connectionID, self.active?.id != connectionID { throw OIDNodeTransportError.closed }
+        if self.removed { throw AurotroneIDNodeTransportError.removed }
+        if self.stopped { throw AurotroneIDNodeTransportError.closed }
+        if let connectionID, self.active?.id != connectionID { throw AurotroneIDNodeTransportError.closed }
         try Task.checkCancellation()
     }
 
@@ -185,7 +185,7 @@ public actor OIDNodeTunnel: Observable {
         }
     }
 
-    private func dial() async throws -> (connection: any OIDNodeConnection, key: String) {
+    private func dial() async throws -> (connection: any AurotroneIDNodeConnection, key: String) {
         try self.checkActive()
         let delay = max(0, self.nextDial - self.clock.now())
         if delay > 0 { try await self.clock.sleep(.seconds(delay)) }
@@ -198,10 +198,10 @@ public actor OIDNodeTunnel: Observable {
         let clock = self.clock
         let admission = target.admission
         let alpn = admission == nil
-            ? OIDNodeTunnelProtocol.alpn
-            : Data(OIDNodeTunnelProtocol.channelALPN.utf8)
+            ? AurotroneIDNodeTunnelProtocol.alpn
+            : Data(AurotroneIDNodeTunnelProtocol.channelALPN.utf8)
         do {
-            let connection = try await AurotroneIDNodeDeadline(.seconds(admission == nil ? 5 : 10), clock: clock) {
+            let connection = try await openAuroIDNodeDeadline(.seconds(admission == nil ? 5 : 10), clock: clock) {
                 let connection = try await endpoint.connect(serverKey: key, relayURL: relay, alpn: alpn)
                 if Task.isCancelled {
                     await connection.close(code: 10)
@@ -213,9 +213,9 @@ public actor OIDNodeTunnel: Observable {
                 let close = try await Self.awaitAdmission(connection, admission: admission, clock: clock)
                 if let close {
                     if close.requiresReenrollment, key == self.latestKey, await self.verifyRemoval() {
-                        throw OIDNodeTransportError.removed
+                        throw AurotroneIDNodeTransportError.removed
                     }
-                    throw OIDNodeTransportError.closed
+                    throw AurotroneIDNodeTransportError.closed
                 }
                 try self.checkActive()
                 self.denialBackoff = 10
@@ -237,22 +237,22 @@ public actor OIDNodeTunnel: Observable {
     }
 
     private static func awaitAdmission(
-        _ connection: any OIDNodeConnection,
-        admission: (@Sendable (any OIDNodeConnection) async throws -> Void)?,
-        clock: OIDNodeClock) async throws -> OIDNodeClose?
+        _ connection: any AurotroneIDNodeConnection,
+        admission: (@Sendable (any AurotroneIDNodeConnection) async throws -> Void)?,
+        clock: AurotroneIDNodeClock) async throws -> AurotroneIDNodeClose?
     {
-        try await withThrowingTaskGroup(of: OIDNodeClose?.self) { group in
+        try await withThrowingTaskGroup(of: AurotroneIDNodeClose?.self) { group in
             group.addTask { try await connection.closed() }
             if let admission {
                 let deadline = clock.now() + 10
                 group.addTask {
                     try await admission(connection)
-                    guard clock.now() < deadline else { throw OIDNodeTransportError.deadline }
+                    guard clock.now() < deadline else { throw AurotroneIDNodeTransportError.deadline }
                     return nil
                 }
                 group.addTask {
                     try await clock.sleep(.seconds(10))
-                    throw OIDNodeTransportError.deadline
+                    throw AurotroneIDNodeTransportError.deadline
                 }
             } else {
                 group.addTask {
@@ -266,7 +266,7 @@ public actor OIDNodeTunnel: Observable {
         }
     }
 
-    private func connection() async throws -> (id: UUID, connection: any OIDNodeConnection, key: String) {
+    private func connection() async throws -> (id: UUID, connection: any AurotroneIDNodeConnection, key: String) {
         try self.checkActive()
         if let active = self.active { return active }
         let task: Task<Void, Error>
@@ -289,7 +289,7 @@ public actor OIDNodeTunnel: Observable {
             try await task.value
         }
         try self.checkActive()
-        guard let active = self.active else { throw OIDNodeTransportError.closed }
+        guard let active = self.active else { throw AurotroneIDNodeTransportError.closed }
         return active
     }
 
@@ -313,7 +313,7 @@ public actor OIDNodeTunnel: Observable {
         }
         guard key == self.latestKey else {
             await connection.close(code: 0)
-            throw OIDNodeTransportError.closed
+            throw AurotroneIDNodeTransportError.closed
         }
         let id = UUID()
         self.active = (id, connection, key)
@@ -337,7 +337,7 @@ public actor OIDNodeTunnel: Observable {
         }
     }
 
-    private func didClose(id: UUID, close: OIDNodeClose) async {
+    private func didClose(id: UUID, close: AurotroneIDNodeClose) async {
         guard self.active?.id == id else { return }
         self.active = nil
         if close.requiresReenrollment { _ = await self.verifyRemoval() }
@@ -346,7 +346,7 @@ public actor OIDNodeTunnel: Observable {
     private func verifyRemoval() async -> Bool {
         do {
             _ = try await self.verifiedTarget()
-        } catch let error as OIDNodeEnrollmentError where error == .notAdmitted || error == .ownerReset {
+        } catch let error as AurotroneIDNodeEnrollmentError where error == .notAdmitted || error == .ownerReset {
             self.removed = true
             await self.shutdown()
             return true
@@ -354,7 +354,7 @@ public actor OIDNodeTunnel: Observable {
         return false
     }
 
-    public func openStream() async throws -> any OIDNodeStream {
+    public func openStream() async throws -> any AurotroneIDNodeStream {
         let active = try await self.connection()
         try self.checkActive(connectionID: active.id)
         let stream = try await active.connection.openBi()

@@ -36,7 +36,7 @@ function fixture() {
   const plugin = (id: string, requiresPlugins: string[] = [], dirName = id) => {
     for (const parent of ["dist/extensions", "extensions"]) {
       write(
-        `${parent}/${dirName}/o.plugin.json`,
+        `${parent}/${dirName}/aurotrone.plugin.json`,
         JSON.stringify({ id, configSchema: {}, requiresPlugins }),
       );
       write(

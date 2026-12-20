@@ -6,7 +6,7 @@ import {
   copyConfigResolutionFactsExcept,
   resolveConfigSecretRef,
 } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveSecretInputRef } from "../config/types.secrets.js";
 import { gatewaySecretInputPathCanWin } from "../gateway/credentials-secret-inputs.js";
 import {
@@ -31,7 +31,7 @@ import { discoverConfigSecretTargetsByIds } from "../secrets/target-registry.js"
 import { formatConcreteConfigPath } from "../shared/dot-path.js";
 
 type ResolveCommandSecretsResult = {
-  resolvedConfig: OConfig;
+  resolvedConfig: AurotroneConfig;
   diagnostics: string[];
   targetStatesByPath: Record<string, CommandSecretTargetState>;
   hadUnresolvedTargets: boolean;
@@ -60,7 +60,7 @@ type CommandSecretResolutionPolicy = {
 };
 
 type CommandSecretScope = {
-  config: OConfig;
+  config: AurotroneConfig;
   commandName: string;
   targetIds: Set<string>;
   agentId?: string;
@@ -74,7 +74,7 @@ type CommandSecretResolution = CommandSecretScope & {
   resolutionPolicy: CommandSecretResolutionPolicy;
 };
 
-function classifyRuntimeWebTarget(params: { config: OConfig; path: string }): {
+function classifyRuntimeWebTarget(params: { config: AurotroneConfig; path: string }): {
   state: "active" | "inactive" | "unknown";
   detail?: string;
 } {
@@ -117,7 +117,7 @@ function inactiveSurfaceDiagnosticPath(diagnostic: string): string | undefined {
 }
 
 function collectActiveGatewayExecSecretRefCredentialPaths(
-  config: OConfig,
+  config: AurotroneConfig,
 ): SupportedGatewaySecretInputPath[] {
   const defaults = config.secrets?.defaults;
   return ALL_GATEWAY_SECRET_INPUT_PATHS.filter((path) => {
@@ -349,7 +349,7 @@ function recordCommandSecretTargetStates(params: {
 
 function handleUnresolvedAssignments(
   params: CommandSecretResolution,
-  config: OConfig,
+  config: AurotroneConfig,
   unresolved: UnresolvedCommandSecretAssignment[],
 ): string[] {
   if (unresolved.length > 0 && params.enforceResolved) {

@@ -551,7 +551,7 @@ describe("gateway server chat lifecycle", () => {
           expect(notices).toHaveLength(1);
           expect(notices).toMatchObject([
             {
-              oRunError: {
+              aurotroneRunError: {
                 runId,
                 ...(replayConflict ? { summary: copy, summaryAsTitle: true } : {}),
               },
@@ -663,7 +663,7 @@ describe("gateway server chat lifecycle", () => {
   });
 
   test("agent events include sessionKey and agent.wait preserves lifecycle metadata", async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-gw-"));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-gw-"));
     testState.sessionStorePath = path.join(dir, "sessions.json");
     await writeSessionStore({
       entries: {

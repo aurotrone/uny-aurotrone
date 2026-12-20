@@ -74,7 +74,7 @@ export function parseAuroHubPluginCompatibility(
   }
   const compatibility = readAuroHubNonEmptyStringFields(
     value,
-    ["pluginApiRange", "builtWithOVersion", "pluginSdkVersion", "minGatewayVersion"],
+    ["pluginApiRange", "builtWithAurotroneVersion", "pluginSdkVersion", "minGatewayVersion"],
     context,
   );
   return Object.keys(compatibility).length > 0 ? compatibility : undefined;

@@ -6,8 +6,8 @@ import { bindSqliteWorkerDatabase } from "../infra/sqlite-worker-binding.js";
 import type { SqliteWorkerBackend } from "../infra/sqlite-worker-contract.js";
 import type { SqliteWorkerDatabaseContext } from "../infra/sqlite-worker-database-context.js";
 import { normalizePluginProviderBaseUrl } from "../plugins/plugin-metadata-provider-facts.js";
-import type { DB as OAgentKyselyDatabase } from "../state/o-agent-db.generated.js";
-import { withExistingOStateDatabaseCurrentReadOnly } from "../state/o-state-db-readonly.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
+import { withExistingAurotroneStateDatabaseCurrentReadOnly } from "../state/aurotrone-state-db-readonly.js";
 import { loadPersistedAuthProfileStoreAtDatabasePath } from "./auth-profiles/persisted.js";
 import { readAuthProfileRows } from "./auth-profiles/sqlite-json.js";
 import { loadPersistedAuthProfileStoreFromRows } from "./auth-profiles/sqlite-read.js";
@@ -53,7 +53,7 @@ function pruneRemovedProviderCatalogEntriesInDatabase(params: {
       return normalized ? [[providerId, normalized] as const] : [];
     },
   );
-  const kysely = getNodeSqliteKysely<Pick<OAgentKyselyDatabase, "cache_entries">>(
+  const kysely = getNodeSqliteKysely<Pick<AurotroneAgentKyselyDatabase, "cache_entries">>(
     params.database,
   );
   const rows = executeSqliteQuerySync(
@@ -120,7 +120,7 @@ function findRemovedPluginModelCatalogCredentials(
       );
     const current =
       owner.kind === "shared-state"
-        ? withExistingOStateDatabaseCurrentReadOnly(({ db }) => read(db), {
+        ? withExistingAurotroneStateDatabaseCurrentReadOnly(({ db }) => read(db), {
             path: owner.databasePath,
             env,
           })
@@ -174,7 +174,7 @@ export function bindSqliteWorkerBackend(
           });
         }
         const credentials = new Set(command.input.credentials);
-        const kysely = getNodeSqliteKysely<Pick<OAgentKyselyDatabase, "cache_entries">>(
+        const kysely = getNodeSqliteKysely<Pick<AurotroneAgentKyselyDatabase, "cache_entries">>(
           context.database,
         );
         const rows = executeSqliteQuerySync(

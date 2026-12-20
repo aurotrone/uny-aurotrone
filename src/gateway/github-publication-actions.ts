@@ -99,7 +99,7 @@ function sourceCommitCredit(
 
 function assertPreservedPublicationFooter(before: string, after: string) {
   const start = before.search(
-    /\n\n(?:Requested by [^\r\n]* via Aurotrone(?:\n|$)|## Worked on by\n\n|<!-- o-publication:)/u,
+    /\n\n(?:Requested by [^\r\n]* via Aurotrone(?:\n|$)|## Worked on by\n\n|<!-- aurotrone-publication:)/u,
   );
   if (start >= 0 && !after.includes(before.slice(start))) {
     throw new Error("Keep the existing PR attribution, publication marker and footer unchanged.");

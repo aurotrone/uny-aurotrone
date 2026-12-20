@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 const loadManifestMetadataSnapshot = vi.hoisted(() => vi.fn());
 vi.mock("./manifest-contract-eligibility.js", async (importOriginal) => ({
@@ -29,7 +29,7 @@ function setOrigin(origin: "bundled" | "global") {
 }
 
 beforeEach(() => {
-  root = tempDirs.make("o-code-mode-executor-");
+  root = tempDirs.make("aurotrone-code-mode-executor-");
   writeArtifact("package.json", JSON.stringify({ type: "module" }));
   writeArtifact("index.js", "export default {};\n");
   writeArtifact(
@@ -50,7 +50,7 @@ it.each([
   ["bundled", { allow: ["openai"] }, true],
   ["bundled", { enabled: false, deny: [pluginId] }, false],
   ["bundled", { allow: ["openai"], entries: { [pluginId]: { enabled: false } } }, false],
-] satisfies Array<["global" | "bundled", OConfig["plugins"], boolean]>)(
+] satisfies Array<["global" | "bundled", AurotroneConfig["plugins"], boolean]>)(
   "enforces %s executor policy %j (allowed=%s)",
   (origin, plugins, allowed) => {
     setOrigin(origin);

@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, test, vi } from "vitest";
-import type { OPluginApi } from "../runtime-api.js";
+import type { AurotronePluginApi } from "../runtime-api.js";
 import { registerFeishuDocTools } from "./docx.js";
 import { createToolFactoryHarness } from "./tool-factory-test-harness.js";
 
@@ -40,7 +40,7 @@ describe("feishu_doc account selection", () => {
           },
         },
       },
-    } as OPluginApi["config"];
+    } as AurotronePluginApi["config"];
     const { api, resolveTool } = createToolFactoryHarness(cfg);
     registerFeishuDocTools(api);
     return resolveTool;

@@ -1,11 +1,11 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import {
-  closeOAgentDatabasesForTest,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabasesForTest,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   appendTranscriptEventInTransaction,
   appendTranscriptEventsInTransaction,
@@ -16,8 +16,8 @@ import { timedMessageEvent } from "./transcript-message.test-support.js";
 
 afterEach(() => {
   vi.restoreAllMocks();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 function message(id: string, parentId: string | null, timestamp: number) {
@@ -47,7 +47,7 @@ function fixture() {
   return {
     ...original,
     write: (run: () => void) =>
-      runOAgentWriteTransaction(run, { agentId: "main", path: database.path }),
+      runAurotroneAgentWriteTransaction(run, { agentId: "main", path: database.path }),
     append: (
       rows: Parameters<typeof appendTranscriptEventsInTransaction>[2],
       options?: Parameters<typeof appendTranscriptEventsInTransaction>[3],
@@ -73,7 +73,7 @@ function fixture() {
 }
 
 function withFixture(run: (context: ReturnType<typeof fixture>) => void) {
-  return withOTestState({ scenario: "minimal" }, async () => run(fixture()));
+  return withAurotroneTestState({ scenario: "minimal" }, async () => run(fixture()));
 }
 
 function withCounts<T>(counter: { counts: T; restore: () => void }, run: () => void) {

@@ -1,6 +1,6 @@
 import path from "node:path";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   hasActivePluginInstallRoots,
   resolveActivePluginInstallRoots,
@@ -32,12 +32,12 @@ export function resolveInstalledPluginIndexStorePath(
   if (options.filePath) {
     return options.filePath;
   }
-  return resolveOStateSqlitePath(resolveStoreEnv(options));
+  return resolveAurotroneStateSqlitePath(resolveStoreEnv(options));
 }
 
 export function resolveInstalledPluginIndexStateDatabaseOptions(
   options: InstalledPluginIndexStoreOptions = {},
-): OStateDatabaseOptions {
+): AurotroneStateDatabaseOptions {
   if (options.filePath) {
     return {
       ...(options.env ? { env: options.env } : {}),

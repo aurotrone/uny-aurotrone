@@ -42,7 +42,7 @@ export const pendingGates = (f: Local & Pick<Fixture, "head">, head = f.head) =>
 export function retainIntent(f: Fixture, code = 1, auto = false) {
   expectExit(f.run(auto), code);
   return {
-    previous: f.git(["rev-parse", "refs/o/pr-merge-outcomes/123"]),
+    previous: f.git(["rev-parse", "refs/aurotrone/pr-merge-outcomes/123"]),
     previousRecord: f.record(),
     captures: f.captures(),
   };
@@ -82,7 +82,7 @@ export function observeMerged(f: Fixture, landed: string, changes: Changes = {})
 }
 
 export function expectRetained(f: Fixture, previous: string, captures: RetainedCaptures) {
-  expect(f.git(["rev-parse", "refs/o/pr-merge-outcomes/123"])).toBe(previous);
+  expect(f.git(["rev-parse", "refs/aurotrone/pr-merge-outcomes/123"])).toBe(previous);
   expect(f.captures()).toEqual(captures);
 }
 

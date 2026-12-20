@@ -1,14 +1,14 @@
 import { resolveGitHubHost } from "../../agents/github-host-runtime.js";
 import { createSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import type { PreparedPoolPresenceDemand } from "./prepared-pool-presence.types.js";
 
 export async function readPreparedPoolPresenceDemand(): Promise<
   PreparedPoolPresenceDemand | undefined
 > {
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     {},
     { type: "preparedPoolPresence.read", input: undefined },
   );
@@ -29,8 +29,8 @@ export function writePreparedPoolPresenceDemand(
       throw new Error("Prepared-pool presence demand is invalid");
     }
   };
-  const context = captureOStateWorkerContext();
-  return runOStateWorkerOperation(
+  const context = captureAurotroneStateWorkerContext();
+  return runAurotroneStateWorkerOperation(
     context,
     (scope) =>
       scope.execute({

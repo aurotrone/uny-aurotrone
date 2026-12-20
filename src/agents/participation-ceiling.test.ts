@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SessionPermissionMode } from "../../packages/gateway-protocol/src/schema/sessions-row.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ExecMode } from "../infra/exec-approvals-core.js";
 import { getPluginToolMeta, setPluginToolMeta } from "../plugins/tool-metadata.js";
 import {
@@ -29,7 +29,7 @@ import {
 import { resolveExecDefaults } from "./exec-defaults.js";
 import { gateBoundTool } from "./harness/host-bound-tool.js";
 import { resolveExecToolConfig } from "./lazy-exec-tool.js";
-import { createRequesterYieldCallback } from "./o-tools.requester-yield.js";
+import { createRequesterYieldCallback } from "./aurotrone-tools.requester-yield.js";
 import { holdParticipationTool, rebindHeldParticipationTool } from "./participation-access-hold.js";
 import {
   createParticipationToolGate,
@@ -285,7 +285,7 @@ describe("participation permission intersection", () => {
   ])(
     "intersects session=$permissionMode with layered default=$mode without replacing it",
     ({ permissionMode, mode }) => {
-      const cfg: OConfig = { agents: { entries: { main: { tools: { exec: { mode } } } } } };
+      const cfg: AurotroneConfig = { agents: { entries: { main: { tools: { exec: { mode } } } } } };
       const policy = resolveExecDefaults({
         cfg,
         agentId: "main",
@@ -328,7 +328,7 @@ describe("participation permission intersection", () => {
         execApprovals: { version: 1, defaults: { security: "deny", ask: "always" } },
       }),
     ).toMatchObject({ security: "deny", ask: "always" });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       tools: { exec: { mode: "full" }, byProvider: { example: { exec: { mode: "deny" } } } },
     };
     expect(
@@ -374,7 +374,7 @@ describe("participation permission intersection", () => {
         expect(
           params.preparedRunAdmission.readOperatorAuthority?.()?.participationCeiling,
         ).toMatchObject(ceiling);
-        const cfg: OConfig = { tools: { exec: { mode: "deny" } } };
+        const cfg: AurotroneConfig = { tools: { exec: { mode: "deny" } } };
         expect(
           projectAgentToolsExecPolicy({
             options: {

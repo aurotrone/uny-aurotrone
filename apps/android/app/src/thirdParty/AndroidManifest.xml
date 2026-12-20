@@ -16,7 +16,7 @@
 
     <application>
         <service
-            android:name=".accessibility.OAccessibilityService"
+            android:name=".accessibility.AurotroneAccessibilityService"
             android:enabled="false"
             android:exported="true"
             android:label="@string/accessibility_service_label"

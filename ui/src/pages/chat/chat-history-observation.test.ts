@@ -571,7 +571,7 @@ function observeSnapshotBroadcasts(cache: ChatMessageCache) {
 
   const writes = vi.spyOn(localStorage, "setItem");
   function replayInvalidation() {
-    const storageKey = "o.control.chatSnapshots.invalidate.v1";
+    const storageKey = "aurotrone.control.chatSnapshots.invalidate.v1";
     const newValue = expectDefined(
       writes.mock.calls.findLast(([name]) => name === storageKey)?.[1],
       "Snapshot invalidation broadcast",

@@ -1,5 +1,5 @@
-import { AsyncWorkScope } from "o/plugin-sdk/concurrency-runtime";
-import * as gatewayRuntime from "o/plugin-sdk/gateway-runtime";
+import { AsyncWorkScope } from "aurotrone/plugin-sdk/concurrency-runtime";
+import * as gatewayRuntime from "aurotrone/plugin-sdk/gateway-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { callGoogleMeetGateway } from "./cli-shared.js";
 

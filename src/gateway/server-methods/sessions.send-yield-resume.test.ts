@@ -11,7 +11,7 @@ import {
   observeParentSqlite,
 } from "../../../test/helpers/sqlite-parent-observer.js";
 import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js";
-import { createRequesterYieldCallback } from "../../agents/o-tools.requester-yield.js";
+import { createRequesterYieldCallback } from "../../agents/aurotrone-tools.requester-yield.js";
 import { withLocalSessionPlacementTurnSettlement } from "../../agents/session-placement-admission.js";
 import { setSubagentAnnounceDeliveryDepsForTest } from "../../agents/subagents/announce/subagent-announce-overrides.test-support.js";
 import { dispatchGatewayMethodInProcess } from "../../agents/subagents/announce/subagent-announce.runtime.js";
@@ -29,8 +29,8 @@ import { loadSessionEntry } from "../../config/sessions/session-accessor.js";
 import * as transcriptArchive from "../../config/sessions/session-accessor.sqlite-archive.js";
 import { emitAgentEvent } from "../../infra/agent-events.js";
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db-cache.js";
-import * as stateWorker from "../../state/o-state-worker-store.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
+import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
 import { reactivateCompletedSubagentSession } from "../session-subagent-reactivation.js";
 import { withRequesterTestAuthority } from "./sessions-initial-transfer.test-support.js";
 import { sessionSharingTestContext } from "./sessions-sharing.test-support.js";
@@ -44,7 +44,7 @@ afterEach(() => {
 
 function interceptRegistryWrites(afterWrite: () => Promise<void>) {
   return vi
-    .spyOn(stateWorker, "runOStateWorkerOperation")
+    .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
     .mockImplementation((context, operation, options) =>
       runSubagentStateWorkerOperation(
         context,
@@ -333,7 +333,7 @@ it.each(["runtime owner", "state source"] as const)(
         if (retirement === "runtime owner") {
           retireRequester();
         } else {
-          closing = closeOStateDatabaseAsync();
+          closing = closeAurotroneStateDatabaseAsync();
         }
         acknowledged.resolve();
         await releaseAcknowledgement.promise;
@@ -389,7 +389,7 @@ it("retains an unknown initial intent until canonical worker restore reconciles 
   >("../../agents/subagents/registry/subagent-registry-persistence.js");
   let writes = 0;
   const worker = vi
-    .spyOn(stateWorker, "runOStateWorkerOperation")
+    .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
     .mockImplementationOnce(async () => {
       writes += 1;
       throw new SqliteWorkerError("Initial write outcome unavailable", "outcome-unknown");
@@ -404,7 +404,7 @@ it("retains an unknown initial intent until canonical worker restore reconciles 
     expect(writes).toBe(1);
   } finally {
     worker.mockRestore();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
   const restoredSql = observeParentSqlite();
   try {

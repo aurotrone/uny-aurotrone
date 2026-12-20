@@ -1,10 +1,10 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.ui.SettingsRoute
+import ai.aurotrone.app.ui.SettingsRoute
 import android.content.Intent
 
-const val extraAndroidScreenshotMode = "o.screenshotMode"
-const val extraAndroidScreenshotScene = "o.screenshotScene"
+const val extraAndroidScreenshotMode = "aurotrone.screenshotMode"
+const val extraAndroidScreenshotScene = "aurotrone.screenshotScene"
 
 enum class AndroidScreenshotScene(
   val rawValue: String,

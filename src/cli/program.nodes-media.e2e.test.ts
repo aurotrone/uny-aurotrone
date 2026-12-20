@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import type { Command } from "commander";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import * as tmpDirOwner from "../infra/tmp-o-dir.js";
+import * as tmpDirOwner from "../infra/tmp-aurotrone-dir.js";
 import {
   createNodesProgram,
   gatewayRequests,
@@ -71,7 +71,7 @@ describe("cli program (nodes media)", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.spyOn(tmpDirOwner, "resolvePreferredOTmpDir").mockReturnValue(
+    vi.spyOn(tmpDirOwner, "resolvePreferredAurotroneTmpDir").mockReturnValue(
       tempDirs.make("nodes-media-cli-"),
     );
   });
@@ -151,7 +151,7 @@ describe("cli program (nodes media)", () => {
     expect(nodeInvokeCalls()).toMatchObject([
       { params: { command: "camera.snap" }, commandParams: { facing: "front" } },
     ]);
-    await expectMediaFile(getFirstRuntimeLogLine().trim(), /o-camera-snap-front-.*\.jpg$/);
+    await expectMediaFile(getFirstRuntimeLogLine().trim(), /aurotrone-camera-snap-front-.*\.jpg$/);
   });
 
   it("makes one facing-less request and forwards deviceId when --facing is omitted", async () => {
@@ -167,7 +167,7 @@ describe("cli program (nodes media)", () => {
       },
     ]);
     expect(invokes[0]?.commandParams).not.toHaveProperty("facing");
-    await expectMediaFile(getFirstRuntimeLogLine().trim(), /o-camera-snap-unknown-.*\.jpg$/);
+    await expectMediaFile(getFirstRuntimeLogLine().trim(), /aurotrone-camera-snap-unknown-.*\.jpg$/);
   });
 
   it("forwards numeric --quality and --delay-ms values", async () => {
@@ -286,8 +286,8 @@ describe("cli program (nodes media)", () => {
       expect(facings).toEqual(["front", "back"]);
     }
     const pattern = snap
-      ? /o-camera-snap-(front|back)-.*\.jpg$/
-      : /o-camera-clip-front-.*\.mp4$/;
+      ? /aurotrone-camera-snap-(front|back)-.*\.jpg$/
+      : /aurotrone-camera-clip-front-.*\.mp4$/;
     await Promise.all(paths.map((file) => expectMediaFile(file, pattern, "url-content")));
   });
 });

@@ -32,7 +32,7 @@ import {
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 let queryEnv: { HOME: string; XDG_RUNTIME_DIR: string; DBUS_SESSION_BUS_ADDRESS: string };
-const unitName = "o-gateway.service";
+const unitName = "aurotrone-gateway.service";
 const callArgs = ["call", "org.test", "/unitName", "org.test.Manager", "LoadUnit", "s", unitName];
 const unavailable = () => new Error("inspection unavailable");
 const reader = (options?: Parameters<typeof createQuery>[2]) =>
@@ -45,7 +45,7 @@ const unsupported = failure("busctl: unrecognized option '--json=short'");
 
 beforeEach(() => {
   busctl.mockReset();
-  const home = dirs.make("o-command-query-");
+  const home = dirs.make("aurotrone-command-query-");
   queryEnv = {
     HOME: home,
     XDG_RUNTIME_DIR: path.join(home, "runtime"),
@@ -92,11 +92,11 @@ it("does not infer ownership from expanded specifiers or normalized working dire
     unit,
     [
       "[Service]",
-      "ExecStart=%h/bin/o gateway --unit %n",
+      "ExecStart=%h/bin/aurotrone gateway --unit %n",
       "WorkingDirectory=-%h/Open Auro",
-      "Environment=AUROTRONE_HOME=%h/o UNIT_NAME=%n",
+      "Environment=AUROTRONE_HOME=%h/aurotrone UNIT_NAME=%n",
       "[X-Backup]",
-      "ExecStart=/old/o gateway",
+      "ExecStart=/old/aurotrone gateway",
     ].join("\n"),
   );
   busctl.mockImplementation(async (_env, args: string[]) =>
@@ -106,17 +106,17 @@ it("does not infer ownership from expanded specifiers or normalized working dire
         : args.includes("org.freedesktop.systemd1.Unit")
           ? buildSystemdUnitPropertyOutput({ fragmentPath: unit })
           : buildSystemdManagerPropertyOutput({
-              programArguments: [`${home}/bin/o`, "gateway", "--unit", unitName],
+              programArguments: [`${home}/bin/aurotrone`, "gateway", "--unit", unitName],
               workingDirectory: `!${workingDirectory}`,
-              environment: [`AUROTRONE_HOME=${home}/o`, `UNIT_NAME=${unitName}`],
+              environment: [`AUROTRONE_HOME=${home}/aurotrone`, `UNIT_NAME=${unitName}`],
             }),
     ),
   );
 
   const definition = (name: string) => ({
-    programArguments: [`${home}/bin/o`, "gateway", "--unit", name],
+    programArguments: [`${home}/bin/aurotrone`, "gateway", "--unit", name],
     workingDirectory,
-    environment: { AUROTRONE_HOME: `${home}/o`, UNIT_NAME: name },
+    environment: { AUROTRONE_HOME: `${home}/aurotrone`, UNIT_NAME: name },
     environmentValueSources: { AUROTRONE_HOME: "inline", UNIT_NAME: "inline" },
   });
   const command = await readSystemdServiceExecStart(queryEnv);
@@ -271,9 +271,9 @@ it("matches a legacy runtime pin with default user cwd and resource-only drop-in
   const env = {
     ...queryEnv,
     HOME: await fs.realpath(queryEnv.HOME),
-    AUROTRONE_SYSTEMD_UNIT: "o-legacy",
+    AUROTRONE_SYSTEMD_UNIT: "aurotrone-legacy",
   };
-  const unit = path.join(env.HOME, ".config/systemd/user/o-legacy.service");
+  const unit = path.join(env.HOME, ".config/systemd/user/aurotrone-legacy.service");
   const dropIn = unit + ".d/override.conf";
   const planned = { programArguments: ["/usr/bin/node", "gateway"] };
   await fs.mkdir(path.dirname(dropIn), { recursive: true });
@@ -284,7 +284,7 @@ it("matches a legacy runtime pin with default user cwd and resource-only drop-in
       return unsupported;
     }
     if (args.includes("LoadUnit")) {
-      return success('o "/org/freedesktop/systemd1/unit/o_2dlegacy_2eservice"\n');
+      return success('o "/org/freedesktop/systemd1/unit/aurotrone_2dlegacy_2eservice"\n');
     }
     if (args.includes("org.freedesktop.systemd1.Unit")) {
       return success(

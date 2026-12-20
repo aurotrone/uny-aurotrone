@@ -2,7 +2,7 @@ div.shell--nav-collapsed.shell--floating-attention {
   --shell-attention-width: 40px;
 }
 
-o-sidebar-attention.sidebar-attention--floating {
+aurotrone-sidebar-attention.sidebar-attention--floating {
   --sidebar-bg: var(--bg-content, var(--bg));
   --sidebar-issues-border: 1px solid color-mix(in srgb, var(--border) 88%, transparent);
   --sidebar-issues-background: color-mix(in srgb, var(--panel) 92%, transparent);
@@ -16,11 +16,11 @@ o-sidebar-attention.sidebar-attention--floating {
   gap: var(--shell-chrome-controls-gap);
 }
 
-html.aurotrone-native-nav o-sidebar-attention.sidebar-attention--floating {
+html.aurotrone-native-nav aurotrone-sidebar-attention.sidebar-attention--floating {
   left: calc(var(--shell-chrome-controls-inset) + 6px);
 }
 
-html.aurotrone-native-macos o-sidebar-attention.sidebar-attention--floating {
+html.aurotrone-native-macos aurotrone-sidebar-attention.sidebar-attention--floating {
   top: 52px;
 }
 
@@ -28,11 +28,11 @@ html.aurotrone-native-web-chrome div.shell--nav-collapsed.shell--floating-attent
   --shell-attention-width: 41px;
 }
 
-html.aurotrone-native-web-chrome o-sidebar-attention.sidebar-attention--floating {
+html.aurotrone-native-web-chrome aurotrone-sidebar-attention.sidebar-attention--floating {
   --sidebar-issues-border: 0;
   --sidebar-issues-background: transparent;
 
-  top: calc((var(--o-native-titlebar-height, 50px) - var(--shell-chrome-control-size)) / 2);
+  top: calc((var(--aurotrone-native-titlebar-height, 50px) - var(--shell-chrome-control-size)) / 2);
   left: calc(var(--shell-chrome-controls-left) + var(--shell-controls-width) + 8px);
 }
 
@@ -40,7 +40,7 @@ html.aurotrone-native-web-chrome o-sidebar-attention.sidebar-attention--floating
   margin-top: 50px;
 }
 
-:where(html:not(.aurotrone-native-web-chrome) o-sidebar-attention.sidebar-attention--floating)
+:where(html:not(.aurotrone-native-web-chrome) aurotrone-sidebar-attention.sidebar-attention--floating)
   .sidebar-issues-button {
   box-shadow: var(--shadow-sm);
   backdrop-filter: blur(10px);

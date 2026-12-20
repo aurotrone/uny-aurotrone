@@ -1,8 +1,8 @@
 import type { DatabaseSync } from "node:sqlite";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/o-agent-schema.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/o-state-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/aurotrone-agent-schema.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
 import { withDatabase } from "./local-repository.test-support.js";
 export { createUnsafeIndexDrift } from "../state/sqlite-index-drift.test-support.js";
 

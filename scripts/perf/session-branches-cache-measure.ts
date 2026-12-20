@@ -31,7 +31,7 @@ const { values } = parseArgs({
 assert(values.root, "--root must name an offline synthetic fixture");
 const root = path.resolve(values.root);
 const fixture = JSON.parse(readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
-assert.equal(fixture.format, "o-team-shape-v1");
+assert.equal(fixture.format, "aurotrone-team-shape-v1");
 assert(fixture.sessionCount >= 10000);
 const cold = Boolean(values.cold || values["cold-summary"]);
 assert(!cold || !values.steady, "--cold and --steady select different workloads");
@@ -93,8 +93,8 @@ const observeWorker = (message: unknown) => {
 workerChannel.subscribe(observeWorker);
 const { listSessionBranches, upsertSessionEntryCore } =
   await import("../../src/config/sessions/session-accessor.js");
-const agentDb = await import("../../src/state/o-agent-db.js");
-const stateDb = await import("../../src/state/o-state-db.js");
+const agentDb = await import("../../src/state/aurotrone-agent-db.js");
+const stateDb = await import("../../src/state/aurotrone-state-db.js");
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
 setRuntimeConfigSnapshot(JSON.parse(readFileSync(process.env.AUROTRONE_CONFIG_PATH, "utf8")));
 assert(!values["base-file"] || wasOwnerReplaced(), "Baseline owner was not substituted");
@@ -106,7 +106,7 @@ const coldSummary = values["cold-summary"]
   ? JSON.parse(readFileSync(path.join(root, "worker-cold-summary.json"), "utf8"))
   : undefined;
 if (coldSummary) {
-  assert.equal(coldSummary.format, "o-worker-cold-fixture-v1");
+  assert.equal(coldSummary.format, "aurotrone-worker-cold-fixture-v1");
   assert(offset + iterations <= coldSummary.sessionKeys.length, "cold cohort exceeds archive keys");
 }
 assert(offset + (cold ? iterations : 32) < fixture.sessionCount, "cohort exceeds fixture sessions");
@@ -234,6 +234,6 @@ try {
   for (const worker of workers) {
     worker.off("message", observeReply);
   }
-  await agentDb.closeOAgentDatabasesAsync();
-  await stateDb.closeOStateDatabaseAsync();
+  await agentDb.closeAurotroneAgentDatabasesAsync();
+  await stateDb.closeAurotroneStateDatabaseAsync();
 }

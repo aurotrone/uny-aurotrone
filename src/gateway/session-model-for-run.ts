@@ -1,13 +1,13 @@
 import type { ModelManifestNormalizationContext } from "../agents/model-ref-shared.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-state.js";
 import { resolveSessionSelectedModelRefAsync } from "./session-utils-model-selection.js";
 import { prepareGatewaySessionEntryReader } from "./session-utils-store-lineage.js";
 
 export async function resolveGatewaySessionModelForRun(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     agentId: string;
     sessionKey: string;
     entry?: SessionEntry;

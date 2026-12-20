@@ -15,7 +15,7 @@ CANDIDATE_ROOT="$(cd "$CANDIDATE_ROOT" && pwd)"
 ROOT_DIR="$TRUSTED_HARNESS_DIR"
 source "$TRUSTED_HARNESS_DIR/scripts/lib/docker-e2e-image.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "o-codex-npm-plugin-live-e2e" AUROTRONE_CODEX_NPM_PLUGIN_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-codex-npm-plugin-live-e2e" AUROTRONE_CODEX_NPM_PLUGIN_E2E_IMAGE)"
 DOCKER_TARGET="${AUROTRONE_CODEX_NPM_PLUGIN_DOCKER_TARGET:-bare}"
 HOST_BUILD="${AUROTRONE_CODEX_NPM_PLUGIN_HOST_BUILD:-1}"
 PACKAGE_TGZ="${AUROTRONE_CURRENT_PACKAGE_TGZ:-}"
@@ -152,20 +152,20 @@ prepare_codex_plugin_spec() {
   local pack_output
 
   if [ -z "$CODEX_PLUGIN_SPEC" ]; then
-    CODEX_PLUGIN_PACK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/o-codex-plugin-pack.XXXXXX")"
+    CODEX_PLUGIN_PACK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-codex-plugin-pack.XXXXXX")"
     (
       cd "$CANDIDATE_ROOT"
       node scripts/lib/plugin-npm-runtime-build.mjs extensions/codex
       node scripts/lib/plugin-npm-package-manifest.mjs --run extensions/codex -- \
         npm pack --json --ignore-scripts --pack-destination "$CODEX_PLUGIN_PACK_DIR"
-    ) >/tmp/o-codex-plugin-pack.log 2>&1
+    ) >/tmp/aurotrone-codex-plugin-pack.log 2>&1
     pack_output=()
     while IFS= read -r packed_file; do
       pack_output+=("$packed_file")
     done < <(find "$CODEX_PLUGIN_PACK_DIR" -maxdepth 1 -type f -name '*.tgz' | sort)
     if [ "${#pack_output[@]}" -ne 1 ]; then
       echo "Expected one packed Codex plugin tarball; found ${#pack_output[@]}." >&2
-      docker_e2e_print_log /tmp/o-codex-plugin-pack.log >&2
+      docker_e2e_print_log /tmp/aurotrone-codex-plugin-pack.log >&2
       exit 1
     fi
     source_path="${pack_output[0]}"
@@ -211,7 +211,7 @@ echo "Running Codex npm plugin live Docker E2E..."
 echo "Profile file: $PROFILE_STATUS"
 echo "Codex plugin spec: $CODEX_PLUGIN_SPEC"
 if ! docker_e2e_run_with_harness \
-  -v "$CANDIDATE_ROOT/extensions/codex/package.json:/tmp/o-candidate-codex-package.json:ro" \
+  -v "$CANDIDATE_ROOT/extensions/codex/package.json:/tmp/aurotrone-candidate-codex-package.json:ro" \
   -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
   -e AUROTRONE_CODEX_NPM_PLUGIN_ALLOW_BETA_COMPAT_DIAGNOSTICS="${AUROTRONE_CODEX_NPM_PLUGIN_ALLOW_BETA_COMPAT_DIAGNOSTICS:-0}" \
   -e AUROTRONE_CODEX_NPM_PLUGIN_FORCE_UNSAFE_INSTALL="${AUROTRONE_CODEX_NPM_PLUGIN_FORCE_UNSAFE_INSTALL:-1}" \
@@ -240,8 +240,8 @@ if ! docker_e2e_run_with_harness \
   -i "$IMAGE_NAME" bash -s >"$run_log" 2>&1 <<'EOF'; then
 set -Eeuo pipefail
 
-source scripts/lib/o-e2e-instance.sh
-o_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
+source scripts/lib/aurotrone-e2e-instance.sh
+aurotrone_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
 export NPM_CONFIG_PREFIX="$HOME/.npm-global"
 export npm_config_prefix="$NPM_CONFIG_PREFIX"
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
@@ -285,28 +285,28 @@ dump_debug_logs() {
   local status="$1"
   debug_logs_dumped=1
   echo "Codex npm plugin live scenario failed with exit code $status" >&2
-  o_e2e_dump_logs \
-    /tmp/o-install.log \
-    /tmp/o-codex-plugin-registry.log \
-    /tmp/o-codex-plugin-install.log \
-    /tmp/o-codex-plugin-enable.log \
-    /tmp/o-codex-plugins-list.json \
-    /tmp/o-codex-plugin-inspect.json \
-    /tmp/o-codex-preflight.log \
-    /tmp/o-codex-agent.json \
-    /tmp/o-codex-agent.err \
-    /tmp/o-codex-agent-turn1.json \
-    /tmp/o-codex-agent-turn1.err \
-    /tmp/o-codex-agent-turn2.json \
-    /tmp/o-codex-agent-turn2.err \
-    /tmp/o-codex-audit-gateway.log \
-    /tmp/o-codex-followthrough.json \
-    /tmp/o-codex-followthrough.log \
-    /tmp/o-codex-followthrough.err \
-    /tmp/o-codex-plugin-uninstall.log \
-    /tmp/o-codex-plugins-list-after-uninstall.json \
-    /tmp/o-codex-agent-after-uninstall.json \
-    /tmp/o-codex-agent-after-uninstall.err
+  aurotrone_e2e_dump_logs \
+    /tmp/aurotrone-install.log \
+    /tmp/aurotrone-codex-plugin-registry.log \
+    /tmp/aurotrone-codex-plugin-install.log \
+    /tmp/aurotrone-codex-plugin-enable.log \
+    /tmp/aurotrone-codex-plugins-list.json \
+    /tmp/aurotrone-codex-plugin-inspect.json \
+    /tmp/aurotrone-codex-preflight.log \
+    /tmp/aurotrone-codex-agent.json \
+    /tmp/aurotrone-codex-agent.err \
+    /tmp/aurotrone-codex-agent-turn1.json \
+    /tmp/aurotrone-codex-agent-turn1.err \
+    /tmp/aurotrone-codex-agent-turn2.json \
+    /tmp/aurotrone-codex-agent-turn2.err \
+    /tmp/aurotrone-codex-audit-gateway.log \
+    /tmp/aurotrone-codex-followthrough.json \
+    /tmp/aurotrone-codex-followthrough.log \
+    /tmp/aurotrone-codex-followthrough.err \
+    /tmp/aurotrone-codex-plugin-uninstall.log \
+    /tmp/aurotrone-codex-plugins-list-after-uninstall.json \
+    /tmp/aurotrone-codex-agent-after-uninstall.json \
+    /tmp/aurotrone-codex-agent-after-uninstall.err
 }
 
 registry_pid=""
@@ -316,8 +316,8 @@ cleanup_scenario() {
   local status=$?
   trap - EXIT
   set +e
-  o_e2e_stop_process "${registry_pid:-}"
-  o_e2e_stop_process "${audit_gateway_pid:-}"
+  aurotrone_e2e_stop_process "${registry_pid:-}"
+  aurotrone_e2e_stop_process "${audit_gateway_pid:-}"
   if [ "$status" -ne 0 ] && [ "$debug_logs_dumped" -eq 0 ]; then
     dump_debug_logs "$status"
   fi
@@ -328,12 +328,12 @@ trap cleanup_scenario EXIT
 mkdir -p "$NPM_CONFIG_PREFIX" "$XDG_CACHE_HOME" "$NPM_CONFIG_CACHE"
 chmod 700 "$XDG_CACHE_HOME" "$NPM_CONFIG_CACHE" || true
 
-o_e2e_install_package /tmp/o-install.log
+aurotrone_e2e_install_package /tmp/aurotrone-install.log
 command -v aurotrone >/dev/null
-o_e2e_enable_o_cli_timeout
+aurotrone_e2e_enable_aurotrone_cli_timeout
 
 if [ -n "$CODEX_PLUGIN_REGISTRY_TARBALL" ]; then
-  registry_port_file=/tmp/o-codex-plugin-registry.port
+  registry_port_file=/tmp/aurotrone-codex-plugin-registry.port
   rm -f "$registry_port_file"
   AUROTRONE_NPM_REGISTRY_UPSTREAM="${AUROTRONE_CODEX_NPM_PLUGIN_REGISTRY_UPSTREAM:-${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_URL:-https://registry.npmjs.org}}" \
     node scripts/e2e/lib/plugins/npm-registry-server.mjs \
@@ -341,20 +341,20 @@ if [ -n "$CODEX_PLUGIN_REGISTRY_TARBALL" ]; then
       "$CODEX_PLUGIN_REGISTRY_PACKAGE" \
       "$CODEX_PLUGIN_REGISTRY_VERSION" \
       "$CODEX_PLUGIN_REGISTRY_TARBALL" \
-      >/tmp/o-codex-plugin-registry.log 2>&1 &
+      >/tmp/aurotrone-codex-plugin-registry.log 2>&1 &
   registry_pid=$!
   for _ in $(seq 1 100); do
     if [ -s "$registry_port_file" ]; then
       break
     fi
     if ! kill -0 "$registry_pid" 2>/dev/null; then
-      o_e2e_print_log /tmp/o-codex-plugin-registry.log >&2
+      aurotrone_e2e_print_log /tmp/aurotrone-codex-plugin-registry.log >&2
       exit 1
     fi
     sleep 0.1
   done
   if [ ! -s "$registry_port_file" ]; then
-    o_e2e_print_log /tmp/o-codex-plugin-registry.log >&2
+    aurotrone_e2e_print_log /tmp/aurotrone-codex-plugin-registry.log >&2
     echo "Timed out waiting for Codex plugin npm fixture registry." >&2
     exit 1
   fi
@@ -363,15 +363,15 @@ if [ -n "$CODEX_PLUGIN_REGISTRY_TARBALL" ]; then
 fi
 
 echo "Installing Codex plugin: $CODEX_PLUGIN_SPEC"
-o_e2e_fixture_plugin_command aurotrone -- plugins install "$CODEX_PLUGIN_SPEC" "${PLUGIN_INSTALL_FLAGS[@]}" >/tmp/o-codex-plugin-install.log 2>&1
+aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install "$CODEX_PLUGIN_SPEC" "${PLUGIN_INSTALL_FLAGS[@]}" >/tmp/aurotrone-codex-plugin-install.log 2>&1
 
 node scripts/e2e/lib/codex-npm-plugin-live/assertions.mjs configure "$MODEL_REF"
 
 echo "Enabling Codex plugin..."
-aurotrone plugins enable codex >/tmp/o-codex-plugin-enable.log 2>&1
+aurotrone plugins enable codex >/tmp/aurotrone-codex-plugin-enable.log 2>&1
 
-aurotrone plugins list --json >/tmp/o-codex-plugins-list.json
-aurotrone plugins inspect codex --runtime --json >/tmp/o-codex-plugin-inspect.json
+aurotrone plugins list --json >/tmp/aurotrone-codex-plugins-list.json
+aurotrone plugins inspect codex --runtime --json >/tmp/aurotrone-codex-plugin-inspect.json
 node scripts/e2e/lib/codex-npm-plugin-live/assertions.mjs assert-plugin "$CODEX_PLUGIN_SPEC"
 node scripts/e2e/lib/codex-npm-plugin-live/assertions.mjs assert-npm-deps
 
@@ -437,7 +437,7 @@ echo "codex_cli_prompt: Reply exactly: ${SUCCESS_MARKER}-PREFLIGHT"
   --json \
   --color never \
   --skip-git-repo-check \
-  "Reply exactly: ${SUCCESS_MARKER}-PREFLIGHT" >/tmp/o-codex-preflight.log 2>&1 </dev/null
+  "Reply exactly: ${SUCCESS_MARKER}-PREFLIGHT" >/tmp/aurotrone-codex-preflight.log 2>&1 </dev/null
 node scripts/e2e/lib/codex-npm-plugin-live/assertions.mjs assert-preflight "${SUCCESS_MARKER}-PREFLIGHT"
 echo "codex_cli_reply: ${SUCCESS_MARKER}-PREFLIGHT"
 
@@ -446,31 +446,31 @@ run_agent_turn \
   "turn1" \
   "${SUCCESS_MARKER}-TURN-1" \
   "Reply in one short sentence. Include token ${SUCCESS_MARKER}-TURN-1 and say hello from the Aurotrone Codex plugin." \
-  /tmp/o-codex-agent-turn1.json \
-  /tmp/o-codex-agent-turn1.err
+  /tmp/aurotrone-codex-agent-turn1.json \
+  /tmp/aurotrone-codex-agent-turn1.err
 run_agent_turn \
   "turn2" \
   "${SUCCESS_MARKER}-TURN-2" \
   "Using this same conversation, name the exact token from your previous reply, then include token ${SUCCESS_MARKER}-TURN-2." \
-  /tmp/o-codex-agent-turn2.json \
-  /tmp/o-codex-agent-turn2.err
+  /tmp/aurotrone-codex-agent-turn2.json \
+  /tmp/aurotrone-codex-agent-turn2.err
 run_agent_turn \
   "turn3" \
   "$SUCCESS_MARKER" \
   "Answer 7 plus 8, include token $SUCCESS_MARKER, and mention whether you saw ${SUCCESS_MARKER}-TURN-2 earlier." \
-  /tmp/o-codex-agent.json \
-  /tmp/o-codex-agent.err
+  /tmp/aurotrone-codex-agent.json \
+  /tmp/aurotrone-codex-agent.err
 
 node scripts/e2e/lib/codex-npm-plugin-live/assertions.mjs assert-agent-turn "$SUCCESS_MARKER" "$SESSION_ID" "$MODEL_REF"
 
 if [ "${AUROTRONE_CODEX_NPM_PLUGIN_AUDIT_IDENTITY:-0}" = "1" ]; then
   echo "Inspecting persisted Codex execution identity through the installed package Gateway..."
-  audit_package_root="$(o_e2e_package_root "$NPM_CONFIG_PREFIX")"
-  audit_package_entry="$(o_e2e_package_entrypoint "$audit_package_root")"
-  audit_gateway_pid="$(o_e2e_start_gateway "$audit_package_entry" 18789 /tmp/o-codex-audit-gateway.log)"
-  o_e2e_wait_gateway_ready "$audit_gateway_pid" /tmp/o-codex-audit-gateway.log
+  audit_package_root="$(aurotrone_e2e_package_root "$NPM_CONFIG_PREFIX")"
+  audit_package_entry="$(aurotrone_e2e_package_entrypoint "$audit_package_root")"
+  audit_gateway_pid="$(aurotrone_e2e_start_gateway "$audit_package_entry" 18789 /tmp/aurotrone-codex-audit-gateway.log)"
+  aurotrone_e2e_wait_gateway_ready "$audit_gateway_pid" /tmp/aurotrone-codex-audit-gateway.log
   node scripts/e2e/lib/codex-npm-plugin-live/assertions.mjs assert-audit "$SUCCESS_MARKER"
-  o_e2e_stop_process "$audit_gateway_pid"
+  aurotrone_e2e_stop_process "$audit_gateway_pid"
   audit_gateway_pid=""
 fi
 
@@ -527,22 +527,22 @@ PROMPT
 )"
 
 echo "Running Codex progress follow-through regression turn..."
-AUROTRONE_PACKAGE_ROOT="$(o_e2e_package_root "$NPM_CONFIG_PREFIX")"
-if o_e2e_run_command node scripts/e2e/lib/codex-npm-plugin-live/followthrough-turn.mjs \
+AUROTRONE_PACKAGE_ROOT="$(aurotrone_e2e_package_root "$NPM_CONFIG_PREFIX")"
+if aurotrone_e2e_run_command node scripts/e2e/lib/codex-npm-plugin-live/followthrough-turn.mjs \
   "$AUROTRONE_PACKAGE_ROOT" \
   "$FOLLOWTHROUGH_SESSION_ID" \
   "$MODEL_REF" \
   "$AGENT_TURN_TIMEOUT_SECONDS" \
-  /tmp/o-codex-followthrough.json \
+  /tmp/aurotrone-codex-followthrough.json \
   "$FOLLOWTHROUGH_PROMPT" \
-  >/tmp/o-codex-followthrough.log \
-  2>/tmp/o-codex-followthrough.err </dev/null; then
+  >/tmp/aurotrone-codex-followthrough.log \
+  2>/tmp/aurotrone-codex-followthrough.err </dev/null; then
   followthrough_status=0
 else
   followthrough_status=$?
 fi
-echo "followthrough_agent_status: $followthrough_status stdout_bytes=$(wc -c </tmp/o-codex-followthrough.json 2>/dev/null || printf 0) stderr_bytes=$(wc -c </tmp/o-codex-followthrough.err 2>/dev/null || printf 0)"
-o_e2e_print_log /tmp/o-codex-followthrough.log
+echo "followthrough_agent_status: $followthrough_status stdout_bytes=$(wc -c </tmp/aurotrone-codex-followthrough.json 2>/dev/null || printf 0) stderr_bytes=$(wc -c </tmp/aurotrone-codex-followthrough.err 2>/dev/null || printf 0)"
+aurotrone_e2e_print_log /tmp/aurotrone-codex-followthrough.log
 node scripts/e2e/lib/codex-npm-plugin-live/assertions.mjs \
   diagnose-followthrough "$FOLLOWTHROUGH_SESSION_ID"
 if [ "$followthrough_status" -ne 0 ]; then
@@ -563,8 +563,8 @@ echo "followthrough_reply: ${FOLLOWTHROUGH_PROGRESS_MARKER} -> ${FOLLOWTHROUGH_C
 echo "TRANSCRIPT_END"
 
 echo "Uninstalling Codex plugin and verifying the configured harness now fails..."
-aurotrone plugins uninstall codex --force >/tmp/o-codex-plugin-uninstall.log 2>&1
-aurotrone plugins list --json >/tmp/o-codex-plugins-list-after-uninstall.json
+aurotrone plugins uninstall codex --force >/tmp/aurotrone-codex-plugin-uninstall.log 2>&1
+aurotrone plugins list --json >/tmp/aurotrone-codex-plugins-list-after-uninstall.json
 node scripts/e2e/lib/codex-npm-plugin-live/assertions.mjs assert-uninstalled
 
 if aurotrone agent --local \
@@ -574,7 +574,7 @@ if aurotrone agent --local \
   --message "Reply exactly: ${SUCCESS_MARKER}-AFTER-UNINSTALL" \
   --thinking low \
   --timeout 120 \
-  --json >/tmp/o-codex-agent-after-uninstall.json 2>/tmp/o-codex-agent-after-uninstall.err; then
+  --json >/tmp/aurotrone-codex-agent-after-uninstall.json 2>/tmp/aurotrone-codex-agent-after-uninstall.err; then
   post_uninstall_status=0
 else
   post_uninstall_status=$?

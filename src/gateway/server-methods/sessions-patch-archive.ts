@@ -16,7 +16,7 @@ import {
   captureSessionEntryMetadataRead,
   captureSessionEntrySourceAssertion,
 } from "../../config/sessions/session-entry-source-authority.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { resolveMissingAgentHarnessSessionError } from "../../sessions/agent-harness-session-key.js";
 import { restoreSessionWorktree } from "../../sessions/session-worktree-lifecycle.js";
@@ -137,7 +137,7 @@ function archiveTargetChanged(params: {
 type SessionPatchArchiveParams = {
   assertDrainStartAllowed?: () => void;
   commitGuard: () => ErrorShape | undefined;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   context: GatewayRequestContext;
   loadGatewayModelCatalogSnapshot: () => Promise<ModelCatalogSnapshot>;
   personalModelSelection?: UserModelAccountSelection;
@@ -464,7 +464,7 @@ async function prepareSessionPatchArchiveFromSource(
 }
 
 export function validateSessionPatchArchiveProjection(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   existingEntry: SessionEntry | undefined;
   fullPatch: SessionsPatchParams;
   key: string;

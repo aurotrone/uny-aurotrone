@@ -122,7 +122,7 @@ export function ChatTimestamp(props: { timestamp: number; metadata?: JSX.Element
   );
   const hasMetadata = () => Boolean(props.metadata?.length);
   return (
-    <o-tooltip
+    <aurotrone-tooltip
       class="msg-meta"
       prop:openOnClick={hasMetadata()}
       prop:content={hasMetadata() ? "" : view().label}
@@ -138,7 +138,7 @@ export function ChatTimestamp(props: { timestamp: number; metadata?: JSX.Element
           {props.metadata}
         </span>
       </Show>
-    </o-tooltip>
+    </aurotrone-tooltip>
   );
 }
 

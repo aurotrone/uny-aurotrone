@@ -7,7 +7,7 @@ import { cronStoreKey } from "../../../src/cron/store/key.js";
 import type { CronStateWorkerOperations } from "../../../src/cron/store/worker-contract.js";
 import type { CronJobState } from "../../../src/cron/types.js";
 import type { SqliteWorkerRequest } from "../../../src/infra/sqlite-worker-contract.js";
-import { openOStateDatabase } from "../../../src/state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../../src/state/aurotrone-state-db.js";
 
 export function observeCronStoreCommits(storePath: string, observer: () => void): () => void {
   const storeKey = cronStoreKey(storePath);
@@ -101,7 +101,7 @@ export function observeCronJobCommits(
   jobId: string,
   observer: (state: CronJobState) => void,
 ): () => void {
-  const database = openOStateDatabase().db;
+  const database = openAurotroneStateDatabase().db;
   const read = (storeKey: string) =>
     database
       .prepare(

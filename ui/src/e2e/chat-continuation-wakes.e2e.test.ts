@@ -52,7 +52,7 @@ function history() {
         ...recordedToolCall(id, "exec", { command }),
         stopReason: "toolUse",
         timestamp: at,
-        __o: meta(runId),
+        __aurotrone: meta(runId),
       },
       {
         role: "toolResult",
@@ -61,7 +61,7 @@ function history() {
         content: textContent("ok"),
         timestamp: at + 1_000,
         activity: [activity(id, "exec", command)],
-        __o: meta(runId),
+        __aurotrone: meta(runId),
       },
     );
   };
@@ -72,7 +72,7 @@ function history() {
         ...recordedToolCall(id, name, args),
         stopReason: "toolUse",
         timestamp: at,
-        __o: meta(runId),
+        __aurotrone: meta(runId),
       },
       {
         role: "toolResult",
@@ -83,7 +83,7 @@ function history() {
         ),
         timestamp: at + 1_000,
         activity: [activity(id, name, name === "sessions_spawn" ? "Link check" : name)],
-        __o: meta(runId),
+        __aurotrone: meta(runId),
       },
     );
   };
@@ -93,7 +93,7 @@ function history() {
       content: text,
       stopReason: "stop",
       timestamp: at,
-      __o: meta(runId),
+      __aurotrone: meta(runId),
     });
   const wake = (source: "exec" | "subagent", runId: string, at: number) =>
     rows.push({
@@ -108,7 +108,7 @@ function history() {
               sourceTool: "subagent_settle",
               sourceSessionKey: "agent:main:subagent:link-check",
             },
-      __o: meta(
+      __aurotrone: meta(
         runId,
         source === "subagent"
           ? {
@@ -123,7 +123,7 @@ function history() {
     role: "user",
     content: FIRST,
     timestamp: now,
-    __o: meta("ask", { idempotencyKey: "ask:user" }),
+    __aurotrone: meta("ask", { idempotencyKey: "ask:user" }),
   });
   exec("ask", now + 10_000, "pnpm docs:build &");
   say(
@@ -153,7 +153,7 @@ function history() {
     role: "user",
     content: SECOND,
     timestamp: now + 18 * minute,
-    __o: meta("next", { idempotencyKey: "next:user" }),
+    __aurotrone: meta("next", { idempotencyKey: "next:user" }),
   });
   say("next", now + 18 * minute + 10_000, "Opened the PR with the build and link-check results.");
   return projectChatDisplayMessages(rows);

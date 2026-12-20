@@ -1,5 +1,5 @@
-import { normalizePollInput, type PollInput } from "o/plugin-sdk/media-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+import { normalizePollInput, type PollInput } from "aurotrone/plugin-sdk/media-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import { resolveTelegramMessageThreadSpec, type TelegramThreadSpec } from "./bot/helpers.js";
 import { resolveTelegramEffectiveGroupPolicy } from "./group-access.js";
 import { resolveTelegramScopedGroupConfig } from "./group-config-helpers.js";

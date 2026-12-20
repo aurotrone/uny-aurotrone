@@ -42,7 +42,7 @@ export async function writeReadScopeMediaBuffer(params: {
   });
 }
 
-const exitCleanups = resolveGlobalSingleton(Symbol.for("o.readMediaExitCleanup"), () => {
+const exitCleanups = resolveGlobalSingleton(Symbol.for("aurotrone.readMediaExitCleanup"), () => {
   const callbacks = new Set<() => void>();
   registerProcessExitCleanup(() => {
     for (const cleanup of callbacks) {

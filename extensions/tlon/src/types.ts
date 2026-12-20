@@ -1,10 +1,10 @@
 import {
   createAccountListHelpers,
   resolveChannelMediaMaxBytes,
-} from "o/plugin-sdk/account-helpers";
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "o/plugin-sdk/account-resolution";
-import type { ResolvedChannelImplicitMentions } from "o/plugin-sdk/channel-ingress-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/account-helpers";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-resolution";
+import type { ResolvedChannelImplicitMentions } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type { z } from "zod";
 import type { TlonConfigSchema, TlonClubPolicy, TlonClubRules } from "./config-schema.js";
 
@@ -37,7 +37,7 @@ export type TlonResolvedAccount = {
   ownerShip: string | null;
 };
 
-function resolveTlonChannelConfig(cfg: OConfig): TlonAccountConfig | undefined {
+function resolveTlonChannelConfig(cfg: AurotroneConfig): TlonAccountConfig | undefined {
   return cfg.channels?.tlon as TlonAccountConfig | undefined;
 }
 
@@ -52,7 +52,7 @@ const {
 
 export { listTlonAccountIds };
 
-function resolveMergedTlonAccountConfig(cfg: OConfig, accountId: string): TlonAccountConfig {
+function resolveMergedTlonAccountConfig(cfg: AurotroneConfig, accountId: string): TlonAccountConfig {
   const channel = resolveTlonChannelConfig(cfg);
   if (accountId === DEFAULT_ACCOUNT_ID) {
     return channel ?? {};
@@ -61,7 +61,7 @@ function resolveMergedTlonAccountConfig(cfg: OConfig, accountId: string): TlonAc
 }
 
 export function resolveTlonAccount(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId?: string | null,
 ): TlonResolvedAccount {
   const resolvedAccountId = normalizeAccountId(accountId);

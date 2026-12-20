@@ -1,5 +1,5 @@
 import { onTestFinished, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   ProviderModelRouteCandidate,
   ProviderModelRouteResolution,
@@ -59,7 +59,7 @@ export function authStore(
 }
 
 export function evaluate(params: {
-  cfg?: OConfig | Record<string, unknown>;
+  cfg?: AurotroneConfig | Record<string, unknown>;
   env?: NodeJS.ProcessEnv;
   ref?: ModelAuthAvailabilityRef;
   resolution?: ProviderModelRouteResolution | null;
@@ -71,7 +71,7 @@ export function evaluate(params: {
 }) {
   mockRouteResolverFactory(routeResolverFactory(params.resolution ?? dualRoutes));
   return createModelAuthAvailabilityResolver({
-    cfg: (params.cfg ?? {}) as OConfig,
+    cfg: (params.cfg ?? {}) as AurotroneConfig,
     authStore: params.store ?? authStore(),
     env: params.env ?? {},
     syntheticAuthProviderRefs: params.syntheticAuthProviderRefs,

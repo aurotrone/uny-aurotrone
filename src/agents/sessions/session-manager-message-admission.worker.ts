@@ -5,7 +5,7 @@ import {
 import type { SessionMetadataMessageControl } from "../../config/sessions/session-manager-write-contract.js";
 import { readSessionPendingInputAuthorityFacts } from "../../config/sessions/session-pending-input-authority.kernel.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import type { AgentDatabaseAdmissionRestriction } from "../../state/o-agent-execution-domain.js";
+import type { AgentDatabaseAdmissionRestriction } from "../../state/aurotrone-agent-execution-domain.js";
 
 export type MetadataWorkerAdmission = (
   stage: "transaction" | "commit",

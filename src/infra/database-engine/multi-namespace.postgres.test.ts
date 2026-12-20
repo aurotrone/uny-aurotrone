@@ -13,7 +13,7 @@ import {
 import { pgSearchName } from "./postgres-search-schema.js";
 import { withPostgresConnection } from "./postgres-store-metadata.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const dirs = useAutoCleanupTempDirTracker(afterAll);
 
@@ -190,7 +190,7 @@ describe.skipIf(!connection)("independent PostgreSQL installation namespaces", (
     );
     await expect(workers[0]!.run({ op: "reopen" })).rejects.toThrow("schema drift");
     await admin.query(
-      `UPDATE ${pgSearchName(identities[1]!.namespace)}.o_schema_meta SET server_major = 0`,
+      `UPDATE ${pgSearchName(identities[1]!.namespace)}.aurotrone_schema_meta SET server_major = 0`,
     );
     await expect(workers[1]!.run({ op: "reopen" })).resolves.toBeUndefined();
     expect(await workers[1]!.run({ op: "search", text: "beta" })).toEqual([

@@ -80,7 +80,7 @@ it("blocks starting until the Slack account runs, and connects it on the Channel
   vi.stubGlobal("location", { assign });
   pluginButton("/ui", slack.plugin!, "needs-sign-in").click();
   pluginButton("/ui", slack.plugin!, "missing").click();
-  expect(assign.mock.calls).toEqual([["/ui/settings/channels"], ["/ui/plugins/o/slack"]]);
+  expect(assign.mock.calls).toEqual([["/ui/settings/channels"], ["/ui/plugins/aurotrone/slack"]]);
 });
 
 it("lets a saved user-token opt-in be turned off after the user token is gone", () => {

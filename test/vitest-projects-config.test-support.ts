@@ -32,7 +32,7 @@ export async function listVitestConfigTestFiles(
           process.argv = [previousArgv[0] ?? "node", previousArgv[1] ?? "vitest"];
           try {
             const configUrl = pathToFileURL(path.resolve(process.cwd(), configPath));
-            configUrl.searchParams.set("o-vitest-ownership-audit", String(configImportId++));
+            configUrl.searchParams.set("aurotrone-vitest-ownership-audit", String(configImportId++));
             const mod = (await import(configUrl.href)) as Record<string, unknown>;
             const defaultConfig = (mod.default ?? {}) as VitestConfig;
             const factory = Object.entries(mod).find(
@@ -84,7 +84,7 @@ export async function auditFullSuiteTestFileOwnership(): Promise<{
         !file.includes(".e2e.test.") &&
         !file.startsWith("test/fixtures/") &&
         !file.startsWith("scripts/control-ui-retention/") &&
-        !file.startsWith("crates/o-iroh-node/") &&
+        !file.startsWith("crates/aurotrone-iroh-node/") &&
         file !== "src/gateway/gateway.test.ts",
     )
     .toSorted((left, right) => left.localeCompare(right));

@@ -1,13 +1,13 @@
-import OKit
+import AurotroneKit
 import SwiftUI
 import UserNotifications
 
 extension SettingsProTab {
     /// A status row (label, description, current value) heading a detail page.
     func detailStatusCard(
-        title: OTextValue,
-        detail: OTextValue,
-        value: OTextValue,
+        title: AurotroneTextValue,
+        detail: AurotroneTextValue,
+        value: AurotroneTextValue,
         header: LocalizedStringKey) -> some View
     {
         Section {
@@ -830,7 +830,7 @@ extension SettingsProTab {
         }
         return self.gatewayConnected
             ? String(localized: "Approval requests will appear here.")
-            : String(localized: "Connect to O.")
+            : String(localized: "Connect to Aurotrone.")
     }
 
     var gatewayTalkConfigPresentation: (detail: String, value: String) {
@@ -862,8 +862,8 @@ extension SettingsProTab {
 
     var approvalItems: [SettingsApprovalItem] {
         guard let pendingApproval = self.appModel.pendingExecApprovalPrompt else { return [] }
-        let pendingTitle = pendingApproval.commandPreview.map(OTextValue.verbatim)
-            ?? OTextValue.localized("Review action")
+        let pendingTitle = pendingApproval.commandPreview.map(AurotroneTextValue.verbatim)
+            ?? AurotroneTextValue.localized("Review action")
         let agentDetail = String(
             format: String(localized: "Agent: %@"),
             self.appModel.activeAgentName)
@@ -876,7 +876,7 @@ extension SettingsProTab {
                 priority: self.appModel.pendingExecApprovalPromptResolving
                     ? .localized("Resolving")
                     : .localized("High"),
-                color: OBrand.danger),
+                color: AurotroneBrand.danger),
             SettingsApprovalItem(
                 id: "pending-context",
                 icon: "doc.text.fill",
@@ -887,7 +887,7 @@ extension SettingsProTab {
                 priority: pendingApproval.allowsAllowAlways
                     ? .localized("Medium")
                     : .localized("Review"),
-                color: OBrand.warn),
+                color: AurotroneBrand.warn),
         ]
     }
 
@@ -901,7 +901,7 @@ extension SettingsProTab {
     }
 
     var notificationDisclosureAccepted: Bool {
-        !PushBuildConfig.current.usesOHostedRelay
+        !PushBuildConfig.current.usesAurotroneHostedRelay
             || PushEnrollmentConsent.disclosureAccepted
     }
 

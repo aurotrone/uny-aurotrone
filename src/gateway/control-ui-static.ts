@@ -321,7 +321,7 @@ export async function sendControlUiHtmlBody(
     res.removeHeader("Content-Encoding");
     res.setHeader("Cache-Control", "no-store");
     res.removeHeader("Content-Security-Policy");
-    res.removeHeader("X-O-Session-Entry");
+    res.removeHeader("X-Aurotrone-Session-Entry");
     respondPlainText(res, 403, "Session access changed. Reload the conversation or log in again.");
     return;
   }

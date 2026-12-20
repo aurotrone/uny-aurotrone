@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveMSTeamsAccount, resolveMSTeamsAccountConfig } from "./accounts.js";
 import { msteamsConfigAdapter } from "./channel-config.js";
@@ -24,7 +24,7 @@ describe("msteams account selection", () => {
         },
       },
     });
-    const resolvedConfig: OConfig = structuredClone(sourceConfig);
+    const resolvedConfig: AurotroneConfig = structuredClone(sourceConfig);
     resolvedConfig.channels!.msteams!.accounts!.support!.appPassword = "resolved-secret";
 
     expect(msteamsConfigAdapter.inspectAccount?.(sourceConfig, "support")).toMatchObject({
@@ -42,7 +42,7 @@ describe("msteams account selection", () => {
   });
 
   it("does not resolve legacy root credentials for arbitrary named accounts", () => {
-    const cfg: OConfig = createMSTeamsTestConfig({
+    const cfg: AurotroneConfig = createMSTeamsTestConfig({
       appId: "app-id",
       appPassword: "secret",
       tenantId: "tenant-id",

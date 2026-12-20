@@ -3,13 +3,13 @@ import type { Message } from "grammy/types";
 import {
   isAbortRequestText,
   isBtwRequestText,
-} from "o/plugin-sdk/command-primitives-runtime";
-import type { TelegramGroupConfig } from "o/plugin-sdk/config-contracts";
-import { formatChannelMediaLimitExceeded } from "o/plugin-sdk/media-store";
-import { formatByteSize } from "o/plugin-sdk/number-runtime";
-import type { ChannelReplayClaimHandle } from "o/plugin-sdk/persistent-dedupe";
-import { createSubsystemLogger, danger } from "o/plugin-sdk/runtime-env";
-import { asFiniteNumber } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/command-primitives-runtime";
+import type { TelegramGroupConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatChannelMediaLimitExceeded } from "aurotrone/plugin-sdk/media-store";
+import { formatByteSize } from "aurotrone/plugin-sdk/number-runtime";
+import type { ChannelReplayClaimHandle } from "aurotrone/plugin-sdk/persistent-dedupe";
+import { createSubsystemLogger, danger } from "aurotrone/plugin-sdk/runtime-env";
+import { asFiniteNumber } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { withTelegramApiErrorLogging } from "./api-logging.js";
 import { buildTelegramInboundDebounceKey } from "./bot-handlers.debounce-key.js";
 import type { TelegramHandlerAuthorization } from "./bot-handlers.inbound-authorization.js";

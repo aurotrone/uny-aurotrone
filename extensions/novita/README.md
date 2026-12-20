@@ -15,4 +15,4 @@ aurotrone gateway restart
 ## Docs
 
 See `docs/providers/novita.md` in the Aurotrone repository, or the published
-docs at `https://docs.o.ai/providers/novita`.
+docs at `https://docs.aurotrone.ai/providers/novita`.

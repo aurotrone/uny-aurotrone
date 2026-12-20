@@ -7,11 +7,11 @@ import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-syn
 import { openNodeSqliteDatabase, requireNodeSqlite } from "../infra/node-sqlite.js";
 import { admitSqliteSchema, getAdmittedSqliteSchemaFacts } from "../infra/sqlite-schema-facts.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import { assertCanonicalSessionValidationSchema } from "./o-agent-canonical-validation-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import { ensureOAgentSchema } from "./o-agent-db-schema.js";
-import type { DB } from "./o-agent-db.generated.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
+import { assertCanonicalSessionValidationSchema } from "./aurotrone-agent-canonical-validation-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import { ensureAurotroneAgentSchema } from "./aurotrone-agent-db-schema.js";
+import type { DB } from "./aurotrone-agent-db.generated.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
 import { hashSqliteSchema } from "./sqlite-schema-shape.test-support.js";
 
 const freshSchemaSql = `${AUROTRONE_AGENT_SCHEMA_SQL}
@@ -23,7 +23,7 @@ describe("fresh agent schema admission", () => {
     using database = new DatabaseSync(":memory:");
     using canonical = openNodeSqliteDatabase(":memory:");
     canonical.exec(freshSchemaSql);
-    ensureOAgentSchema(database, "fresh", ":memory:");
+    ensureAurotroneAgentSchema(database, "fresh", ":memory:");
     expect(hashSqliteSchema(database)).toBe(hashSqliteSchema(canonical));
     expect(() => assertCanonicalSessionValidationSchema(database)).not.toThrow();
   });
@@ -36,7 +36,7 @@ describe("fresh agent schema admission", () => {
     try {
       const admissionReads = observeSqliteReadSql(requireNodeSqlite().StatementSync.prototype);
       try {
-        ensureOAgentSchema(database, "fresh", ":memory:");
+        ensureAurotroneAgentSchema(database, "fresh", ":memory:");
         expect(
           admissionReads.queries.filter((sql) => /^PRAGMA user_version$/iu.test(sql)).length,
         ).toBeLessThanOrEqual(2);
@@ -81,7 +81,7 @@ describe("fresh agent schema admission", () => {
     admitSqliteSchema(database);
     expect(() =>
       runSqliteImmediateTransactionSync(database, () => {
-        ensureOAgentSchema(database, "fresh", ":memory:");
+        ensureAurotroneAgentSchema(database, "fresh", ":memory:");
         throw new Error("cancel creation");
       }),
     ).toThrow("cancel creation");
@@ -92,7 +92,7 @@ describe("fresh agent schema admission", () => {
       /Session metadata unavailable \(table-missing:/u,
     );
 
-    ensureOAgentSchema(database, "fresh", ":memory:");
+    ensureAurotroneAgentSchema(database, "fresh", ":memory:");
     expect(getAdmittedSqliteSchemaFacts(database)?.userVersion).toBe(AUROTRONE_AGENT_SCHEMA_VERSION);
     expect(() => assertCanonicalSessionValidationSchema(database)).not.toThrow();
   });
@@ -100,7 +100,7 @@ describe("fresh agent schema admission", () => {
 
 it("creates a nullable marker on fresh nodes without changing their entry JSON", () => {
   using db = openNodeSqliteDatabase(":memory:");
-  ensureOAgentSchema(db, "main", ":memory:");
+  ensureAurotroneAgentSchema(db, "main", ":memory:");
   db.exec(`INSERT INTO session_nodes (session_key, current_session_id, updated_at, entry_json, archived_at)
     VALUES ('archived', 'two', 2, '{ "sessionId": "two", "archivedAt": 2 }', 2)`);
   expect(

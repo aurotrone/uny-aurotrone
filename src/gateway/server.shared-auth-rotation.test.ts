@@ -5,7 +5,7 @@ import type { HelloOk } from "../../packages/gateway-protocol/src/index.js";
 import { withinTest, withTestTimeout } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import type { GatewayAuthConfig } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   loadOrCreateDeviceIdentity,
   publicKeyRawBase64UrlFromPem,
@@ -23,7 +23,7 @@ import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-l
 import { createDeferredCore } from "../shared/deferred.js";
 import { ensureCanonicalUserProfileForEmail } from "../state/user-profile-writes.js";
 import { setTestEnvValue } from "../test-utils/env.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { captureGatewayAuthPolicy, captureGatewayCredentialAuthPolicy } from "./auth-policy.js";
 import { GatewayClient, type GatewayClientOptions } from "./client.js";
@@ -34,17 +34,17 @@ import { resolveSharedGatewaySessionGeneration } from "./server/ws-shared-genera
 const OLD_TOKEN = "shared-token-old";
 const NEW_TOKEN = "shared-token-new";
 const SECRET_REF_TOKEN_ID = "AUROTRONE_SHARED_AUTH_ROTATION_SECRET_REF";
-type ConfigSnapshot = { hash: string; config: OConfig };
+type ConfigSnapshot = { hash: string; config: AurotroneConfig };
 type ConfigAck = { hash: string; sentinel: { payload: { stats: { requiresRestart: boolean } } } };
 
 describe("gateway shared auth rotation", () => {
-  let state: Awaited<ReturnType<typeof createOTestState>>;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
   let server: Awaited<ReturnType<typeof startGatewayServerCore>> | undefined;
   let port: number;
   const clients: GatewayClient[] = [];
 
   beforeEach(async () => {
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       label: "shared-auth-rotation",
       env: {
         AUROTRONE_GATEWAY_TOKEN: undefined,
@@ -80,7 +80,7 @@ describe("gateway shared auth rotation", () => {
   async function startGateway(
     token: GatewayAuthConfig["token"] = OLD_TOKEN,
     readerEnabled = false,
-    overrides?: OConfig["gateway"],
+    overrides?: AurotroneConfig["gateway"],
   ) {
     await state.writeConfig({
       gateway: {
@@ -150,7 +150,7 @@ describe("gateway shared auth rotation", () => {
     const identity = loadOrCreateDeviceIdentity({
       path: state.path("device-identity", "client", "credentials.sqlite"),
     });
-    const clientName = params.browserClient ? "o-control-ui" : "test";
+    const clientName = params.browserClient ? "aurotrone-control-ui" : "test";
     const mode = params.browserClient ? "webchat" : "test";
     const pending = await requestDevicePairing({
       deviceId: identity.deviceId,
@@ -255,7 +255,7 @@ describe("gateway shared auth rotation", () => {
     await fs.writeFile(source, marker);
     const media = async (query: Record<string, string>, token?: string) => {
       const response = await fetch(
-        `http://127.0.0.1:${port}/__o__/assistant-media?` +
+        `http://127.0.0.1:${port}/__aurotrone__/assistant-media?` +
           new URLSearchParams({ source, ...query }).toString(),
         { headers: token ? { authorization: "Bearer " + token } : {} },
       );
@@ -348,7 +348,7 @@ describe("gateway shared auth rotation", () => {
       const pending = await requestDevicePairing({
         deviceId: identity.deviceId,
         publicKey: publicKeyRawBase64UrlFromPem(identity.publicKeyPem),
-        clientId: "o-control-ui",
+        clientId: "aurotrone-control-ui",
         clientMode: "webchat",
         role: "operator",
         scopes,
@@ -380,7 +380,7 @@ describe("gateway shared auth rotation", () => {
         throw new Error("expected personal device credential");
       }
       const replay = await connect({
-        clientName: "o-control-ui",
+        clientName: "aurotrone-control-ui",
         mode: "webchat",
         deviceIdentity: identity,
         deviceToken: deviceAuthTokenForWire(credential),
@@ -404,7 +404,7 @@ describe("gateway shared auth rotation", () => {
       await replay.client.stopAndWait();
       if (removed === "replay") {
         const remaining = await connect({
-          clientName: "o-control-ui",
+          clientName: "aurotrone-control-ui",
           mode: "webchat",
           deviceIdentity: identity,
           deviceToken: deviceAuthTokenForWire(credential),

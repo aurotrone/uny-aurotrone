@@ -26,7 +26,7 @@ enum ClaudeCodeSignIn {
     @MainActor
     static func openInTerminal() {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-claude-sign-in", isDirectory: true)
+            .appendingPathComponent("aurotrone-claude-sign-in", isDirectory: true)
         let file = directory.appendingPathComponent("Sign in to Claude Code.command")
         guard let terminal = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Terminal")
         else { return }
@@ -775,7 +775,7 @@ struct OnboardingAISetupView: View {
                     .padding(.top, 6)
             }
         }
-        .AurotroneSelectableRowChrome(
+        .openAuroSelectableRowChrome(
             selected: selected && !Self.isFailed(status),
             enabled: self.model.canSelectCandidate(kind: candidate.kind))
     }
@@ -886,7 +886,7 @@ struct OnboardingAISetupView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Color.accentColor)
             }
-            .AurotroneSelectableRowChrome(selected: false)
+            .openAuroSelectableRowChrome(selected: false)
         }
         .buttonStyle(.plain)
         .disabled(self.model.isBusy)
@@ -948,7 +948,7 @@ struct OnboardingAISetupView: View {
 }
 
 /// Friendly error presentation with a consistent docs escape hatch.
-/// Every onboarding failure points at a docs.o.ai page so people are
+/// Every onboarding failure points at a docs.aurotrone.ai page so people are
 /// never stuck staring at a raw error string.
 struct OnboardingErrorCard: View {
     let title: String
@@ -1009,7 +1009,7 @@ struct OnboardingErrorCard: View {
                             .buttonStyle(.bordered)
                             .controlSize(.small)
                     }
-                    if let url = URL(string: "https://docs.o.ai/\(docsSlug)") {
+                    if let url = URL(string: "https://docs.aurotrone.ai/\(docsSlug)") {
                         StatusHelpLink(title: Text("Open help…"), destination: url)
                             .font(.caption)
                     }

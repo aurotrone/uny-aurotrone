@@ -75,10 +75,10 @@ const { replaceSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry.ts");
 const { resolveSessionStorePathCore } = await import("../../src/config/sessions/paths.ts");
 const { seedTeamShapeSessions } = await import("./team-shape-sessions.ts");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.ts");
-const { closeOAgentDatabasesAsync } = await import("../../src/state/o-agent-db.ts");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.ts");
+const { closeAurotroneAgentDatabasesAsync } = await import("../../src/state/aurotrone-agent-db.ts");
 await import("../../src/agents/sandbox/local-workspace-quiescence.ts");
-const databasePath = path.join(root, "state", "o.sqlite");
+const databasePath = path.join(root, "state", "aurotrone.sqlite");
 const owner = acquireGatewayStateOwner({
   databasePath,
   payload: {
@@ -306,8 +306,8 @@ try {
 } finally {
   inspector.disconnect();
   unregister();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   owner.release();
   hooks.deregister();
   fs.rmSync(root, { recursive: true, force: true });

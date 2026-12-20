@@ -91,7 +91,7 @@ function backgroundSession(sessionId: string) {
   };
 }
 
-const inState = (run: () => Promise<void>) => () => withStateDirEnv("o-maintenance-", run);
+const inState = (run: () => Promise<void>) => () => withStateDirEnv("aurotrone-maintenance-", run);
 
 function sessionParams(sessionId: string) {
   return {
@@ -255,7 +255,7 @@ describe("runContextEngineMaintenance", () => {
   ])(
     "settles abort-waiting deferred maintenance during $name without rerun",
     async ({ trigger }, { signal: testSignal }) => {
-      await withStateDirEnv("o-turn-maintenance-abort-waiting-", async () => {
+      await withStateDirEnv("aurotrone-turn-maintenance-abort-waiting-", async () => {
         const f = backgroundSession("session-abort-waiting");
         const { sessionKey } = f;
         const lane = `context-engine-turn-maintenance:${sessionKey}`;
@@ -346,7 +346,7 @@ describe("runContextEngineMaintenance", () => {
     { name: "SIGTERM", trigger: () => process.emit("SIGTERM", "SIGTERM") },
     { name: "accepted restart drain", trigger: () => markGatewayDraining() },
   ])("does not start queued deferred maintenance after $name", async ({ trigger }) => {
-    await withStateDirEnv("o-turn-maintenance-queued-abort-", async () => {
+    await withStateDirEnv("aurotrone-turn-maintenance-queued-abort-", async () => {
       const f = backgroundSession("session-queued-abort");
       const { sessionKey } = f;
       const lane = `context-engine-turn-maintenance:${sessionKey}`;

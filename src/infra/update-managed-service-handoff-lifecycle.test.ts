@@ -34,7 +34,7 @@ import type { ManagedServiceUpdateHandoffParams } from "./update-managed-service
 import { pathExists } from "./update-managed-service-native.test-support.js";
 import { recordUpdateRunStep } from "./update-run-ledger.js";
 
-const MOCK_INSTALL_ROOT = path.join(os.tmpdir(), `o-handoff-lifecycle-${process.pid}`);
+const MOCK_INSTALL_ROOT = path.join(os.tmpdir(), `aurotrone-handoff-lifecycle-${process.pid}`);
 const {
   forceKillChildProcessTreeMock,
   spawnMock,
@@ -42,7 +42,7 @@ const {
   runManagedServiceManagerBoundary: runBoundary,
 } = useManagedServiceHandoffLifecycleFixture();
 const nodeTempDirs = useAutoCleanupTempDirTracker(afterEach);
-const entrypoint = "/opt/o/o.mjs";
+const entrypoint = "/opt/aurotrone/aurotrone.mjs";
 const nodeExec = "/usr/local/bin/node";
 const sessionKey = "agent:test:webchat:dm:user-123";
 const success = { updaterExitCode: 0, updaterResult: { status: "ok", mode: "npm" } };
@@ -87,15 +87,15 @@ beforeAll(() => {
 afterAll(resetDatabaseEngineSelectionForTest);
 
 async function createUserSystemdFixture() {
-  const home = tempDirs.make("o-systemd-run-");
-  const unitPath = path.join(home, ".config", "systemd", "user", "o-gateway.service");
+  const home = tempDirs.make("aurotrone-systemd-run-");
+  const unitPath = path.join(home, ".config", "systemd", "user", "aurotrone-gateway.service");
   await fs.mkdir(path.dirname(unitPath), { recursive: true });
   await fs.writeFile(unitPath, "[Service]\nExecStart=/usr/bin/true\n");
   const systemdRunPath = path.join(home, "systemd-run");
   await fs.writeFile(systemdRunPath, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
   return {
     systemdRunPath,
-    env: { HOME: home, PATH: home, AUROTRONE_SYSTEMD_UNIT: "o-gateway.service" },
+    env: { HOME: home, PATH: home, AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway.service" },
   };
 }
 
@@ -105,7 +105,7 @@ describe("managed service update handoff", () => {
   itUnix.each(["setup", "operational"] as const)(
     "retains aggregate branches, causes and codes after a %s failure",
     async (phase) => {
-      const root = tempDirs.make("o-handoff-error-log-");
+      const root = tempDirs.make("aurotrone-handoff-error-log-");
       const preload = path.join(root, "failure.cjs");
       const runtime = path.join(root, "dist", "cli", "daemon-cli.js");
       await fs.mkdir(path.dirname(runtime), { recursive: true });
@@ -215,11 +215,11 @@ describe("managed service update handoff", () => {
   });
 
   itUnix("tracks the real handoff artifacts with Bun runtime arguments", async () => {
-    const root = tempDirs.make("o-handoff-bun-args-");
+    const root = tempDirs.make("aurotrone-handoff-bun-args-");
     const result = await startHandoff({
       root,
       execPath: path.join(root, "bun"),
-      argv1: path.join(root, "o.mjs"),
+      argv1: path.join(root, "aurotrone.mjs"),
     });
     const { command, args, scriptPath, paramsPath } = handoffArtifacts(0, result.logPath);
     expect(command).toBe(path.join(root, "bun"));
@@ -358,7 +358,7 @@ describe("managed service update handoff", () => {
         }
       } else {
         expect(
-          result.commands.some((command) => command.includes("stop o-gateway.service")),
+          result.commands.some((command) => command.includes("stop aurotrone-gateway.service")),
         ).toBe(true);
         expectTrueFields(result.state, "parked", "stopCompleted");
         expect(result.parkAdmitted).toBe(false);
@@ -662,7 +662,7 @@ describe("managed service update handoff", () => {
     });
     const resultPromise = startHandoff({
       timeoutMs: 30_000,
-      execPath: failure === "spawn error" ? "/definitely/missing/o-node" : nodeExec,
+      execPath: failure === "spawn error" ? "/definitely/missing/aurotrone-node" : nodeExec,
       argv1: entrypoint,
       supervisor: failure === "launcher exit" ? "systemd" : undefined,
       env: failure === "launcher exit" ? (await createUserSystemdFixture()).env : undefined,
@@ -691,7 +691,7 @@ describe("managed service update handoff", () => {
       "wrapper-missing",
       "wrapper-present",
     ] as const)("selects or refuses the saved Gateway runtime: %s", async (scenario) => {
-    const home = nodeTempDirs.make("o-handoff-node-");
+    const home = nodeTempDirs.make("aurotrone-handoff-node-");
     const originalExecPath = process.execPath;
     const wrapperScenario = scenario === "wrapper-missing" || scenario === "wrapper-present";
     const replacement = path.join(home, wrapperScenario ? "node" : "node24.20.0");
@@ -706,7 +706,7 @@ describe("managed service update handoff", () => {
     if (wrapperScenario) {
       await fs.writeFile(
         wrapper,
-        `#!/bin/sh\nexec '${replacement}' /opt/o/o.mjs "$@"\n`,
+        `#!/bin/sh\nexec '${replacement}' /opt/aurotrone/aurotrone.mjs "$@"\n`,
         { mode: 0o755 },
       );
     }
@@ -729,7 +729,7 @@ describe("managed service update handoff", () => {
         ? [wrapper, "gateway", "--port", "18789"]
         : [
             scenario === "versioned-service" ? replacement : removed,
-            "/opt/o/o.mjs",
+            "/opt/aurotrone/aurotrone.mjs",
             "gateway",
           ],
     });
@@ -796,7 +796,7 @@ describe("managed service update handoff", () => {
     const originalExecPath = process.execPath;
     const runtimePaths = await import("../daemon/runtime-paths.js");
     const probe = vi.spyOn(runtimePaths, "resolveSystemNodeInfo").mockResolvedValue(null);
-    process.execPath = path.join(os.tmpdir(), `missing-o-node-${process.pid}`);
+    process.execPath = path.join(os.tmpdir(), `missing-aurotrone-node-${process.pid}`);
     try {
       await expect(
         startHandoff({
@@ -820,8 +820,8 @@ describe("managed service update handoff", () => {
     "preserves launch metadata for $supervisors (timeout=$timeoutMs)",
     async ({ supervisors, timeoutMs }) => {
       const serviceIdentityEnv = {
-        AUROTRONE_LAUNCHD_LABEL: "com.example.o.test",
-        AUROTRONE_SYSTEMD_UNIT: "o-test.service",
+        AUROTRONE_LAUNCHD_LABEL: "com.example.aurotrone.test",
+        AUROTRONE_SYSTEMD_UNIT: "aurotrone-test.service",
         AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Test Gateway",
       } satisfies NodeJS.ProcessEnv;
       const supervisorEnv = Object.fromEntries(
@@ -886,13 +886,13 @@ describe("managed service update handoff", () => {
             "--pipe",
             "--wait",
             "--service-type=exec",
-            "--slice=app-o-update.slice",
+            "--slice=app-aurotrone-update.slice",
             "--property=KillMode=control-group",
             "--property=OOMPolicy=stop",
             `--property=EnvironmentFile=${escapeGlob(environmentPath)}`,
             `--working-directory=${path.dirname(result.logPath)}`,
             "--collect",
-            "--unit=o-update-handoff-123.service",
+            "--unit=aurotrone-update-handoff-123.service",
           ]);
           expect(await fs.readFile(environmentPath, "utf8")).toContain("KEEP_ME=1");
           if (process.platform !== "win32") {
@@ -901,11 +901,11 @@ describe("managed service update handoff", () => {
           expect(args.at(-3)).toBe(nodeExec);
           expect(helperParams.serviceRecovery).toEqual({
             kind: "systemd",
-            unit: "o-gateway.service",
+            unit: "aurotrone-gateway.service",
           });
           expect(options).toMatchObject({
             detached: true,
-            env: { AUROTRONE_SYSTEMD_UNIT: "o-gateway.service" },
+            env: { AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway.service" },
           });
           expect(options.env.INVOCATION_ID).toBeUndefined();
         } else if (!supervisor) {
@@ -939,7 +939,7 @@ describe("managed service update handoff", () => {
     expect(commands[0]).toContain(
       "--property=Id,LoadState,ActiveState,MainPID,ExecMainStartTimestampMonotonic,InvocationID",
     );
-    expect(commands[1]).toContain("stop o-gateway.service");
+    expect(commands[1]).toContain("stop aurotrone-gateway.service");
     expectTrueFields(state, "parked", "restored");
     expect(state.guardedRestart).toBeUndefined();
     expect(sentinel).toMatchObject({

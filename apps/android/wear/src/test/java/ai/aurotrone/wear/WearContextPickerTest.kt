@@ -1,4 +1,4 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
 import android.app.Application
 import android.graphics.Bitmap
@@ -212,9 +212,9 @@ class WearContextPickerTest {
     val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().visible()
     controller = activity
     activity.get().setContent {
-      OWearTheme(theme) {
+      AurotroneWearTheme(theme) {
         AppScaffold {
-          OWearScreens(
+          AurotroneWearScreens(
             snapshot = snapshot,
             failure = null,
             loading = false,

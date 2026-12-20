@@ -13,8 +13,8 @@ import {
 import { redactMcpDiagnosticError } from "./mcp-error.js";
 import {
   McpSseSessionExpiredError,
-  OSSEClientTransport,
-  OStreamableHTTPClientTransport,
+  AurotroneSSEClientTransport,
+  AurotroneStreamableHTTPClientTransport,
 } from "./mcp-http-transport.js";
 import { initializedFetch, jsonResponse } from "./mcp-http-transport.test-support.js";
 
@@ -66,7 +66,7 @@ function createSseReconnectFixture(buildGetResponse: (getCount: number) => Respo
     getCount += 1;
     return buildGetResponse(getCount);
   });
-  const transport = new OSSEClientTransport(new URL("http://mcp.invalid/sse"), {
+  const transport = new AurotroneSSEClientTransport(new URL("http://mcp.invalid/sse"), {
     fetch: fetchMock,
     eventSourceInit: { fetch: fetchMock },
   });
@@ -122,11 +122,11 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
       const url = new URL("https://mcp.invalid/mcp");
       const transport =
         kind === "sse"
-          ? new OSSEClientTransport(url, {
+          ? new AurotroneSSEClientTransport(url, {
               fetch: fetchFixture,
               eventSourceInit: { fetch: fetchFixture },
             })
-          : new OStreamableHTTPClientTransport(url, { fetch: fetchFixture });
+          : new AurotroneStreamableHTTPClientTransport(url, { fetch: fetchFixture });
       try {
         await transport.start();
         const before = performance.now();
@@ -184,7 +184,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
                 })
               : new Response(null, { status: 202 }),
         });
-        const transport = new OStreamableHTTPClientTransport(
+        const transport = new AurotroneStreamableHTTPClientTransport(
           new URL("http://mcp.invalid/mcp"),
           { fetch: fetchMock },
         );
@@ -216,7 +216,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
           return new Response("rate limited", { status: 429 });
         },
       });
-      const transport = new OStreamableHTTPClientTransport(
+      const transport = new AurotroneStreamableHTTPClientTransport(
         new URL("http://mcp.invalid/mcp"),
         { fetch: fetchMock },
       );
@@ -241,7 +241,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
 
     it("preserves the last initialize deadline without replaying the handshake or retaining the response", async () => {
       let attempts = 0;
-      const transport = new OStreamableHTTPClientTransport(
+      const transport = new AurotroneStreamableHTTPClientTransport(
         new URL("http://mcp.invalid/mcp"),
         {
           fetch: initializedFetch({
@@ -276,7 +276,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
       "records POST refusal when initialization retry fails with %s",
       async (failure) => {
         let attempts = 0;
-        const transport = new OStreamableHTTPClientTransport(
+        const transport = new AurotroneStreamableHTTPClientTransport(
           new URL("http://mcp.invalid/mcp"),
           {
             fetch: initializedFetch({
@@ -317,7 +317,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
         const onInitialize = vi.fn(
           () => new Response("rate limited", { status: 429, headers: { "retry-after": "10" } }),
         );
-        const transport = new OStreamableHTTPClientTransport(
+        const transport = new AurotroneStreamableHTTPClientTransport(
           new URL("http://mcp.invalid/mcp"),
           {
             fetch: initializedFetch({
@@ -354,7 +354,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
 
     it("does not replay a stateless tool call that returns HTTP 429", async () => {
       let toolCalls = 0;
-      const transport = new OStreamableHTTPClientTransport(
+      const transport = new AurotroneStreamableHTTPClientTransport(
         new URL("http://mcp.invalid/mcp"),
         {
           fetch: initializedFetch({
@@ -401,7 +401,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
   });
 
   it("keeps the HTTP status but redacts the body of a failed MCP connection", async () => {
-    const transport = new OStreamableHTTPClientTransport(new URL("http://mcp.invalid/mcp"), {
+    const transport = new AurotroneStreamableHTTPClientTransport(new URL("http://mcp.invalid/mcp"), {
       fetch: async () => new Response("upstream maintenance details", { status: 503 }),
     });
     const client = new Client({ name: "test", version: "1" });
@@ -428,7 +428,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
         );
       },
     });
-    const transport = new OStreamableHTTPClientTransport(new URL("http://mcp.invalid/mcp"), {
+    const transport = new AurotroneStreamableHTTPClientTransport(new URL("http://mcp.invalid/mcp"), {
       fetch: fetchMock,
     });
     const client = new Client({ name: "test", version: "1" });
@@ -478,7 +478,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
           });
         },
       });
-      const transport = new OStreamableHTTPClientTransport(
+      const transport = new AurotroneStreamableHTTPClientTransport(
         new URL("http://mcp.invalid/mcp"),
         {
           fetch: fetchMock,
@@ -523,7 +523,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
               )
             : new Response(null, { status: 202 }),
       });
-      const transport = new OStreamableHTTPClientTransport(
+      const transport = new AurotroneStreamableHTTPClientTransport(
         new URL("http://mcp.invalid/mcp"),
         {
           fetch: fetchMock,
@@ -558,7 +558,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
         { headers: { "content-type": "text/event-stream" } },
       );
     });
-    const transport = new OSSEClientTransport(new URL("http://mcp.invalid/sse"), {
+    const transport = new AurotroneSSEClientTransport(new URL("http://mcp.invalid/sse"), {
       fetch: fetchMock,
       eventSourceInit: { fetch: fetchMock },
     });
@@ -612,7 +612,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
         { headers: { "content-type": "text/event-stream" } },
       );
     });
-    const transport = new OSSEClientTransport(new URL("http://mcp.invalid/sse"), {
+    const transport = new AurotroneSSEClientTransport(new URL("http://mcp.invalid/sse"), {
       fetch: fetchMock,
       eventSourceInit: { fetch: fetchMock },
     });
@@ -641,7 +641,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
   });
 
   it("turns legacy SSE HTTP 204 into owner-visible closure", async () => {
-    const transport = new OSSEClientTransport(new URL("http://mcp.invalid/sse"), {
+    const transport = new AurotroneSSEClientTransport(new URL("http://mcp.invalid/sse"), {
       eventSourceInit: {
         fetch: async () => new Response(null, { status: 204, statusText: "No Content" }),
       },
@@ -677,7 +677,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
       }
       return new Response(null, { status: 503, statusText: "Unavailable" });
     });
-    const transport = new OSSEClientTransport(new URL("http://mcp.invalid/sse"), {
+    const transport = new AurotroneSSEClientTransport(new URL("http://mcp.invalid/sse"), {
       fetch: fetchMock,
       eventSourceInit: { fetch: fetchMock },
     });
@@ -864,7 +864,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
           : new Response(null, { status: 503, statusText: "Unavailable" });
       },
     });
-    const transport = new OStreamableHTTPClientTransport(new URL("http://mcp.invalid/mcp"), {
+    const transport = new AurotroneStreamableHTTPClientTransport(new URL("http://mcp.invalid/mcp"), {
       fetch: fetchMock,
       reconnectionOptions: {
         initialReconnectionDelay: 1,
@@ -887,7 +887,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
     const fetchMock = initializedFetch({
       onGet: () => new Response("Session not found", { status: 404, statusText: "Not Found" }),
     });
-    const transport = new OStreamableHTTPClientTransport(new URL("http://mcp.invalid/mcp"), {
+    const transport = new AurotroneStreamableHTTPClientTransport(new URL("http://mcp.invalid/mcp"), {
       fetch: fetchMock,
     });
     const client = new Client({ name: "test", version: "1" });
@@ -969,7 +969,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
           );
         };
 
-        const transport = new OStreamableHTTPClientTransport(baseUrl, {
+        const transport = new AurotroneStreamableHTTPClientTransport(baseUrl, {
           fetch: cleanupFetch,
         });
         const client = new Client({ name: "test", version: "1" });
@@ -1049,7 +1049,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
       if (!address || typeof address === "string") {
         throw new Error("expected loopback TCP address");
       }
-      const transport = new OStreamableHTTPClientTransport(
+      const transport = new AurotroneStreamableHTTPClientTransport(
         new URL(`http://127.0.0.1:${address.port}/mcp`),
       );
       const client = new Client({ name: "test", version: "1" });
@@ -1075,7 +1075,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
       onGet: () => new Response(null, { status: 405 }),
       onDelete,
     });
-    const transport = new OStreamableHTTPClientTransport(new URL("http://mcp.invalid/mcp"), {
+    const transport = new AurotroneStreamableHTTPClientTransport(new URL("http://mcp.invalid/mcp"), {
       fetch: fetchMock,
     });
     const client = new Client({ name: "test", version: "1" });
@@ -1108,7 +1108,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
         });
       },
     });
-    const transport = new OStreamableHTTPClientTransport(new URL("http://mcp.invalid/mcp"), {
+    const transport = new AurotroneStreamableHTTPClientTransport(new URL("http://mcp.invalid/mcp"), {
       fetch: fetchMock,
       reconnectionOptions: {
         initialReconnectionDelay: 20,
@@ -1152,7 +1152,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
             ? jsonResponse({ jsonrpc: "2.0", id: message.id, result: {} })
             : new Response(null, { status: 202 }),
       });
-      const transport = new OStreamableHTTPClientTransport(
+      const transport = new AurotroneStreamableHTTPClientTransport(
         new URL("http://mcp.invalid/mcp"),
         { fetch: fetchMock },
       );
@@ -1192,7 +1192,7 @@ describe("Aurotrone MCP HTTP lifecycle adapters", () => {
         return new Response(null, { status: 202 });
       },
     });
-    const transport = new OStreamableHTTPClientTransport(new URL("http://mcp.invalid/mcp"), {
+    const transport = new AurotroneStreamableHTTPClientTransport(new URL("http://mcp.invalid/mcp"), {
       fetch: fetchMock,
     });
     const client = new Client({ name: "test", version: "1" });

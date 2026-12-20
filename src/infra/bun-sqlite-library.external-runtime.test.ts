@@ -12,11 +12,11 @@ const directories = useAutoCleanupTempDirTracker(afterEach);
 
 it("selects bundled SQLite from a renamed standalone executable in generic mode", () => {
   const root = directories.make("sqlite-generic-sidecar-");
-  const executable = path.join(root, "renamed-o");
+  const executable = path.join(root, "renamed-aurotrone");
   const bundled = path.join(root, "runtime", "lib", "libsqlite3.dylib");
   fs.writeFileSync(
     path.join(root, "manifest.json"),
-    JSON.stringify(standaloneManifestFixture("aot", "renamed-o", "1", "1")),
+    JSON.stringify(standaloneManifestFixture("aot", "renamed-aurotrone", "1", "1")),
   );
   const native = mockBunSqliteNativeBoundary();
   const originalExecutable = process.execPath;

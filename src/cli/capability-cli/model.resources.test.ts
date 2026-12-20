@@ -32,9 +32,9 @@ import { clearSecretsRuntimeSnapshotState } from "../../secrets/runtime-state.js
 import { looksLikeSecretSentinel, resolveSecretSentinel } from "../../secrets/sentinel.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import * as cliUtils from "../cli-utils.js";
 import * as commandConfig from "../command-config-resolution.js";
 import { registerModelCapabilityCommands } from "./model.js";
@@ -48,11 +48,11 @@ const CONFIG_KEY = "customcfg:decoy"; // pragma: allowlist secret
 const ACCOUNT_KEY = "synthetic-account-key"; // pragma: allowlist secret
 const output = vi.fn();
 const errors = vi.fn();
-let state: OTestState;
+let state: AurotroneTestState;
 let parent: AsyncWorkScope;
 
 beforeEach(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     env: {
       [CONFIG_ENV]: CONFIG_KEY,
       [ACCOUNT_ENV]: ACCOUNT_KEY,

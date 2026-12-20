@@ -9,14 +9,14 @@ import {
   readDatabasePathIdentitySync,
 } from "../../infra/sqlite-worker-identity.js";
 import type {
-  OAgentDatabase,
-  OAgentDatabaseOptions,
-} from "../../state/o-agent-db-contract.js";
-import { assertOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+  AurotroneAgentDatabase,
+  AurotroneAgentDatabaseOptions,
+} from "../../state/aurotrone-agent-db-contract.js";
+import { assertAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import {
-  openOAgentDatabaseReadOnly,
-  type OAgentReadOnlyDatabaseHandle,
-} from "../../state/o-agent-db-readonly-open.js";
+  openAurotroneAgentDatabaseReadOnly,
+  type AurotroneAgentReadOnlyDatabaseHandle,
+} from "../../state/aurotrone-agent-db-readonly-open.js";
 import { readSessionEntryRow } from "./session-accessor.sqlite-entry-read.js";
 import type { resolveTranscriptAppendRefusal } from "./session-accessor.sqlite-transcript-write-guard.js";
 import type { SessionColdLockedGuard } from "./session-cold-storage-guard.types.js";
@@ -39,7 +39,7 @@ export class SessionColdSourceRefusedError extends Error {
 }
 
 export function prepareSessionColdSourceGuard(
-  target: OAgentDatabaseOptions & { path: string },
+  target: AurotroneAgentDatabaseOptions & { path: string },
   sources: readonly SessionSourcePredicate[] = [],
   acceptedMatches?: SessionColdSourceMatches,
 ) {
@@ -48,7 +48,7 @@ export function prepareSessionColdSourceGuard(
     : undefined;
   const isForeign = ({ source }: SessionSourcePredicate) =>
     source.path !== target.path && `file:${source.databaseIdentity}` !== targetIdentity;
-  const readers = new Map<string, OAgentReadOnlyDatabaseHandle | undefined>();
+  const readers = new Map<string, AurotroneAgentReadOnlyDatabaseHandle | undefined>();
   const close = () => {
     const errors: unknown[] = [];
     for (const reader of readers.values()) {
@@ -65,7 +65,7 @@ export function prepareSessionColdSourceGuard(
       const { source } = predicate;
       const key = source.databaseIdentity;
       if (!readers.has(key)) {
-        const opened = openOAgentDatabaseReadOnly({
+        const opened = openAurotroneAgentDatabaseReadOnly({
           agentId: source.agentId,
           path: source.path,
           env: target.env,
@@ -100,7 +100,7 @@ export function prepareSessionColdSourceGuard(
       try {
         assertExistingDatabaseIdentity(predicate.source.path, expected.key, expected.birthtime);
         if (foreign && foreignReader) {
-          assertOAgentDatabaseIdentity(foreignReader, expected);
+          assertAurotroneAgentDatabaseIdentity(foreignReader, expected);
         }
       } catch {
         return { ...validation, refusedSource: { index, facts: { entry: undefined } } };
@@ -154,7 +154,7 @@ export function prepareSessionColdSourceGuard(
 
 export function readSessionColdLockedValidation(
   params: {
-    database: OAgentDatabase;
+    database: AurotroneAgentDatabase;
     sessionId: string;
     guard: SessionColdLockedGuard;
     sourceGuard: ReturnType<typeof prepareSessionColdSourceGuard> | undefined;

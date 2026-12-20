@@ -7,7 +7,7 @@ import {
 } from "./path-utils.js";
 
 const BLOCKED_PATH_SEGMENTS = ["__proto__", "constructor", "prototype"];
-const POLLUTION_PROBE = "oPathPollutionProbe";
+const POLLUTION_PROBE = "aurotronePathPollutionProbe";
 const createArrayConfig = () => ({ accounts: [{ id: "a" }] });
 
 describe("secrets path utils", () => {

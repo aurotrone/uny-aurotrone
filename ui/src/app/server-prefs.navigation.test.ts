@@ -23,7 +23,7 @@ const usage = "route:usage",
   cron = "route:cron",
   plugins = "route:plugins",
   systems = "route:systems";
-const pendingKey = "o.control.serverPrefs.pending.v1:" + scope + ":profile:a";
+const pendingKey = "aurotrone.control.serverPrefs.pending.v1:" + scope + ":profile:a";
 const authority = { profileId: "a", canWrite: true };
 const config = { ui: { prefs: { sidebarEntries: [usage, "plugin:workboard/workboard"] } } };
 const pins = (sidebarEntries: string[], sidebarEntriesBase: string[]) => ({
@@ -281,7 +281,7 @@ it("restores only the selected profile's pending pins while its read is unavaila
   const a = server({ a: { [pinsKey]: [usage] } }).connect("a");
   await a.refresh();
   localStorage.setItem(
-    "o.control.serverPrefs.pending.v1:" + scope + ":profile:b",
+    "aurotrone.control.serverPrefs.pending.v1:" + scope + ":profile:b",
     JSON.stringify({ railShortcuts: [cron] }),
   );
   applyServerUiPrefs(config, { scope, profileId: "b", onApplied: vi.fn() });
@@ -398,7 +398,7 @@ it("serializes rapid reorders and retries CAS conflicts without losing newest in
 
 it("localizes device-only retained preference status", () => {
   const localScope = "device-only-copy";
-  const key = "o.control.serverPrefs.retained-local.v1:" + localScope;
+  const key = "aurotrone.control.serverPrefs.retained-local.v1:" + localScope;
   localStorage.setItem(key, JSON.stringify({ themeMode: "dark" }));
   expect(i18n.t("quickSettings.personal.deviceOnly")).not.toBe("quickSettings.personal.deviceOnly");
   const translate = vi.spyOn(i18n, "t").mockReturnValue("localized device-only preference");

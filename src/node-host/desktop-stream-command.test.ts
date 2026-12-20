@@ -198,7 +198,7 @@ describe("node desktop stream command", () => {
   });
 
   it.each([
-    ...["", "/o-gw", "/o-gw/"].flatMap((contextPath) =>
+    ...["", "/aurotrone-gw", "/aurotrone-gw/"].flatMap((contextPath) =>
       [
         { securityTypes: [2], auth: "vnc-password", username: undefined },
         { securityTypes: [30], auth: "ard-account", username: "worker" },

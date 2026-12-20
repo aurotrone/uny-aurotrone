@@ -13,17 +13,17 @@ import { loadDeviceIdentityIfPresentAsync } from "../../infra/device-identity-as
 import { defaultRuntime } from "../../runtime.js";
 import { readBackupRuns } from "../../state/backup-run-records.js";
 import {
-  openOStateDatabase,
-  closeOStateDatabaseAsync,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  openAurotroneStateDatabase,
+  closeAurotroneStateDatabaseAsync,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { filesystemStorageProvider } from "../../storage/filesystem.js";
 import { openStorageLocation } from "../../storage/locations.js";
 import type { StorageBackend } from "../../storage/types.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { formatCliFailureLines, isExpectedCliError } from "../failure-output.js";
 import { registerBackupCommand } from "./register.backup.js";
 import { registerStorageCommand } from "./register.storage.js";
@@ -31,7 +31,7 @@ import { registerStorageCommand } from "./register.storage.js";
 afterEach(() => vi.restoreAllMocks());
 
 async function scratchDirectories(root: string) {
-  return (await fs.readdir(root)).filter((name) => name.startsWith("o-backup-"));
+  return (await fs.readdir(root)).filter((name) => name.startsWith("aurotrone-backup-"));
 }
 
 async function expectRun(status: "ok" | "failed", fields: object = {}) {
@@ -50,7 +50,7 @@ async function expectFile(file: string, content: string) {
   await expect(fs.readFile(file, "utf8")).resolves.toBe(content);
 }
 
-async function prepareStorage(state: OTestState, scratchRoot: string) {
+async function prepareStorage(state: AurotroneTestState, scratchRoot: string) {
   const destination = state.path("offsite");
   await fs.mkdir(destination);
   await fs.mkdir(scratchRoot, { recursive: true });
@@ -130,7 +130,7 @@ describe("offsite backup CLI", () => {
       intercept: (configure: (backend: StorageBackend) => void) => void;
     }) => Promise<void>,
   ) {
-    await withOTestState({ layout: "state-only" }, async (state) => {
+    await withAurotroneTestState({ layout: "state-only" }, async (state) => {
       const scratchRoot = state.path("scratch");
       const { destination, create, errors } = await prepareStorage(state, scratchRoot);
       const identity = await deviceIdentity.loadOrCreateProcessDeviceIdentityAsync();
@@ -249,7 +249,7 @@ describe("offsite backup CLI", () => {
   });
 
   it("refuses uninitialized storage, then uploads, lists, verifies and stages an encrypted archive", async () => {
-    await withOTestState({ layout: "state-only" }, async (state) => {
+    await withAurotroneTestState({ layout: "state-only" }, async (state) => {
       const destination = state.path("offsite");
       const scratchRoot = state.path("scratch");
       await fs.mkdir(scratchRoot);
@@ -265,9 +265,9 @@ describe("offsite backup CLI", () => {
         "excluded workspace\n",
       );
       const { run, create, from, reject, errors } = createCliHarness();
-      openOStateDatabase();
-      await closeOStateDatabaseAsync();
-      expect((await fs.stat(resolveOStateSqlitePath())).isFile()).toBe(true);
+      openAurotroneStateDatabase();
+      await closeAurotroneStateDatabaseAsync();
+      expect((await fs.stat(resolveAurotroneStateSqlitePath())).isFile()).toBe(true);
       const localCopy = state.path("retained.tar.gz");
       const unavailableMessage =
         "Storage directory is unavailable. Reconnect the disk and check the configured path; storage init requires an existing directory.";
@@ -421,7 +421,7 @@ describe("offsite backup CLI", () => {
   });
 
   it("creates nested-TMPDIR backups, reclaims abandoned scratch, preserves active scratch and reports strays", async () => {
-    await withOTestState({ layout: "state-only" }, async (state) => {
+    await withAurotroneTestState({ layout: "state-only" }, async (state) => {
       const nestedTmp = state.statePath("tmp");
       vi.spyOn(os, "hostname").mockReturnValue("nested-tmp-host");
       const { destination, create } = await prepareStorage(state, nestedTmp);
@@ -430,7 +430,7 @@ describe("offsite backup CLI", () => {
 
       const abandoned = await createBackupScratchDirectory(fallbackRoot);
       const active = await createBackupScratchDirectory(fallbackRoot);
-      const stray = path.join(fallbackRoot, "o-backup-strayf");
+      const stray = path.join(fallbackRoot, "aurotrone-backup-strayf");
       await fs.writeFile(stray, "not a scratch directory");
       for (const scratch of [abandoned, active]) {
         await fs.writeFile(path.join(scratch.directory, "archive.tar.gz"), "synthetic archive");

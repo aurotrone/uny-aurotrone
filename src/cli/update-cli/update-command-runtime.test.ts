@@ -17,9 +17,9 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../../infra/postgres-sync/pool.js", () => ({
   preparePostgresPoolForUpdate: mocks.preparePostgres,
 }));
-vi.mock("../../state/o-state-ownership-preflight.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../state/o-state-ownership-preflight.js")>()),
-  assertOStateWriteAllowedAtPath: mocks.stateAdmission,
+vi.mock("../../state/aurotrone-state-ownership-preflight.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../state/aurotrone-state-ownership-preflight.js")>()),
+  assertAurotroneStateWriteAllowedAtPath: mocks.stateAdmission,
 }));
 vi.mock("../../runtime.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../runtime.js")>()),

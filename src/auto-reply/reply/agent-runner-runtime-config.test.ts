@@ -3,12 +3,12 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { buildEmbeddedRunExecutionParams } from "./agent-runner-utils.js";
 import type { FollowupRun } from "./queue.js";
 import { createQueueTestRun } from "./queue.test-helpers.js";
 
-function makeRun(config: OConfig): FollowupRun["run"] {
+function makeRun(config: AurotroneConfig): FollowupRun["run"] {
   return createQueueTestRun(
     { prompt: "test" },
     {
@@ -39,8 +39,8 @@ function resolveRun(run: FollowupRun["run"]) {
 }
 
 function providerConfig(
-  apiKey: NonNullable<NonNullable<OConfig["models"]>["providers"]>[string]["apiKey"],
-): OConfig {
+  apiKey: NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>[string]["apiKey"],
+): AurotroneConfig {
   return {
     models: { providers: { openai: { baseUrl: "https://api.openai.com/v1", apiKey, models: [] } } },
   };

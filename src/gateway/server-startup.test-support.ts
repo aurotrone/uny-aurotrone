@@ -1,4 +1,4 @@
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { GatewayServerOptions } from "./server-public.js";
 
 export async function createStartupTestState(
@@ -8,7 +8,7 @@ export async function createStartupTestState(
     AUROTRONE_GATEWAY_TOKEN: undefined,
   },
 ) {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label,
     layout: "home",
     env: {

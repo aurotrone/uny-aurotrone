@@ -1,15 +1,15 @@
 import { createHash } from "node:crypto";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { recordInboundSession } from "o/plugin-sdk/conversation-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { resolveInboundLastRouteSessionKey } from "o/plugin-sdk/routing";
-import { resolvePinnedMainDmOwnerFromAllowlist } from "o/plugin-sdk/security-runtime";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { recordInboundSession } from "aurotrone/plugin-sdk/conversation-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { resolveInboundLastRouteSessionKey } from "aurotrone/plugin-sdk/routing";
+import { resolvePinnedMainDmOwnerFromAllowlist } from "aurotrone/plugin-sdk/security-runtime";
 import {
   readAmbientTranscriptWatermarkAsync,
   readSessionUpdatedAtAsync,
   resolveAmbientTranscriptWatermarkKey,
   resolveStorePath,
-} from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
 import type {
   BuildTelegramMessageContextParams,
   TelegramMediaRef,
@@ -19,7 +19,7 @@ import { setTelegramPluginStateRuntimeForTests } from "./runtime-state.test-supp
 import { getOptionalTelegramRuntime } from "./runtime.js";
 
 const baseTelegramMessageContextConfig = {
-  agents: { defaults: { model: "anthropic/claude-opus-4-5", workspace: "/tmp/o" } },
+  agents: { defaults: { model: "anthropic/claude-opus-4-5", workspace: "/tmp/aurotrone" } },
   channels: { telegram: { dmPolicy: "open", allowFrom: ["*"] } },
   messages: { groupChat: { mentionPatterns: [] } },
 } as never;
@@ -48,7 +48,7 @@ function resolveSessionStorePathForTest(testName: string | undefined): string {
     .update(`${process.pid}:${testName ?? "unknown"}`)
     .digest("hex")
     .slice(0, 16);
-  return `/tmp/o/session-store-${hash}.json`;
+  return `/tmp/aurotrone/session-store-${hash}.json`;
 }
 
 function createTelegramMessageContextSessionRuntimeForTest(

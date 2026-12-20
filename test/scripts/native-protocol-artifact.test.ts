@@ -112,11 +112,11 @@ export const RequiredNullableScalarsFixtureSchema = closedObject({
       );
     const swiftPath = path.join(
       fixture,
-      "apps/shared/OKit/.build/protocol/GatewayModels.swift",
+      "apps/shared/AurotroneKit/.build/protocol/GatewayModels.swift",
     );
     const kotlinPath = path.join(
       fixture,
-      "apps/android/app/build/generated/o-protocol/ai/o/app/gateway/GatewayProtocol.kt",
+      "apps/android/app/build/generated/aurotrone-protocol/ai/aurotrone/app/gateway/GatewayProtocol.kt",
     );
     expect(generate(true)).toContain("contract and determinism checked");
     const swift = fs.readFileSync(swiftPath, "utf8");
@@ -162,7 +162,7 @@ export const RequiredNullableScalarsFixtureSchema = closedObject({
     ).toThrow("Missing Swift model for ProtocolSchemas.RequestFrame");
     expect(() =>
       assertNativeProtocolContract("kotlin", {
-        "ai/o/app/gateway/GatewayProtocol.kt": kotlin.replace(
+        "ai/aurotrone/app/gateway/GatewayProtocol.kt": kotlin.replace(
           /GATEWAY_PROTOCOL_VERSION = \d+/,
           "GATEWAY_PROTOCOL_VERSION = 999",
         ),

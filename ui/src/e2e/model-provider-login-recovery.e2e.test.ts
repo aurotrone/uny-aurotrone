@@ -97,7 +97,7 @@ async function startSignIn(
   const login = await gateway.waitForRequest("models.authLogin");
   const params = login.params;
   assert(params && typeof params === "object" && "sessionId" in params);
-  const paste = page.locator('o-modal-dialog input[name="wizard-text"]');
+  const paste = page.locator('aurotrone-modal-dialog input[name="wizard-text"]');
   await paste.fill("http://127.0.0.1:1455/callback?code=typed");
   return { gateway, paste, sessionId: params.sessionId, params };
 }
@@ -125,7 +125,7 @@ suite.define(() => {
       await page.reload();
       await paste.waitFor();
       await page
-        .locator("o-modal-dialog")
+        .locator("aurotrone-modal-dialog")
         .getByText("Example browser sign-in", { exact: false })
         .first()
         .waitFor();
@@ -165,7 +165,7 @@ suite.define(() => {
       finished = true;
       await page.getByText("Example connected", { exact: true }).waitFor({ timeout: 5000 });
       const account = page.locator(
-        "o-modal-dialog .model-setup-wizard__success-description",
+        "aurotrone-modal-dialog .model-setup-wizard__success-description",
       );
       await account.waitFor({ timeout: 5000 });
       expect(await account.textContent()).toBe("user@example.com");
@@ -201,7 +201,7 @@ suite.define(() => {
       await startSignIn(page, { next: () => next });
       next = wizardNotFound;
       await page.reload();
-      const dialog = page.locator("o-modal-dialog");
+      const dialog = page.locator("aurotrone-modal-dialog");
       await dialog.getByText("This sign-in session ended.", { exact: false }).waitFor();
       await dialog.getByRole("button", { name: "Close", exact: true }).click();
       await page.reload();

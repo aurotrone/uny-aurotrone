@@ -11,19 +11,19 @@ it("prints Windows removal commands with the extended-length prefix PowerShell 5
   Object.defineProperty(process, "platform", { configurable: true, value: "win32" });
   expect(
     formatUpdateCleanupCommand(
-      "C:\\Users\\o'neil\\AppData\\Local\\Temp\\o-update-runtime-ab12CD",
+      "C:\\Users\\o'neil\\AppData\\Local\\Temp\\aurotrone-update-runtime-ab12CD",
     ),
   ).toBe(
-    "Remove-Item -LiteralPath '\\\\?\\C:\\Users\\o''neil\\AppData\\Local\\Temp\\o-update-runtime-ab12CD' -Recurse -Force",
+    "Remove-Item -LiteralPath '\\\\?\\C:\\Users\\o''neil\\AppData\\Local\\Temp\\aurotrone-update-runtime-ab12CD' -Recurse -Force",
   );
-  expect(formatUpdateCleanupCommand("\\\\server\\share\\o-update-runtime-ab12CD")).toBe(
-    "Remove-Item -LiteralPath '\\\\?\\UNC\\server\\share\\o-update-runtime-ab12CD' -Recurse -Force",
+  expect(formatUpdateCleanupCommand("\\\\server\\share\\aurotrone-update-runtime-ab12CD")).toBe(
+    "Remove-Item -LiteralPath '\\\\?\\UNC\\server\\share\\aurotrone-update-runtime-ab12CD' -Recurse -Force",
   );
 });
 
 it("keeps POSIX removal commands unprefixed", () => {
   Object.defineProperty(process, "platform", { configurable: true, value: "linux" });
-  expect(formatUpdateCleanupCommand("/tmp/o update")).toBe(
-    "rm -rf -- '/tmp/o update'",
+  expect(formatUpdateCleanupCommand("/tmp/aurotrone update")).toBe(
+    "rm -rf -- '/tmp/aurotrone update'",
   );
 });

@@ -8,7 +8,7 @@ import { withPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gate
 import { resetGatewayWorkAdmission } from "../../process/gateway-work-admission.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { createRequestGatewayMethodRegistry } from "../server-methods.js";
 import { dispatchGatewayMethodInProcessRaw } from "../server-plugin-in-process-dispatch.js";
@@ -44,9 +44,9 @@ vi.mock("../session-sharing.js", async () => ({
   ).SessionMutationAuthorizationChangedError,
 }));
 
-let state: Awaited<ReturnType<typeof createOTestState>> | undefined;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
 beforeEach(async () => {
-  state = await createOTestState({ scenario: "minimal" });
+  state = await createAurotroneTestState({ scenario: "minimal" });
   setRuntimeConfigSnapshot({});
   vi.clearAllMocks();
   resetGatewayWorkAdmission();
@@ -96,7 +96,7 @@ describe("Web Push opaque in-process authority", () => {
         connect: {
           minProtocol: PROTOCOL_VERSION,
           maxProtocol: PROTOCOL_VERSION,
-          client: { id: "o-control-ui", version: "test", platform: "web", mode: "webchat" },
+          client: { id: "aurotrone-control-ui", version: "test", platform: "web", mode: "webchat" },
           role: "operator",
           scopes: ["operator.write"],
           device: {

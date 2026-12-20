@@ -6,7 +6,7 @@ import {
   registerSessionBindingAdapter,
   resolveAgentRoute,
   setActivePluginRegistry,
-  type OConfig,
+  type AurotroneConfig,
 } from "../../test-support/monitor-route-test-support.js";
 import { resolveMatrixInboundRouteAsync } from "./route.js";
 
@@ -15,9 +15,9 @@ const baseCfg = {
   agents: {
     entries: { main: {}, "sender-agent": {}, "room-agent": {}, "acp-agent": {} },
   },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
-type RouteBinding = NonNullable<OConfig["bindings"]>[number];
+type RouteBinding = NonNullable<AurotroneConfig["bindings"]>[number];
 const roomPeer = { kind: "channel", id: "!dm:example.org" } as const;
 const senderPeer = { kind: "direct", id: "@alice:example.org" } as const;
 
@@ -33,7 +33,7 @@ function matrixBinding(
   } as RouteBinding;
 }
 
-function config(...bindings: RouteBinding[]): OConfig {
+function config(...bindings: RouteBinding[]): AurotroneConfig {
   return { ...baseCfg, bindings };
 }
 type BindingAdapter = Parameters<typeof registerSessionBindingAdapter>[0];
@@ -64,7 +64,7 @@ function runtimeBinding(
   });
 }
 
-function resolveDmRoute(cfg: OConfig, dmSessionScope?: "per-user" | "per-room") {
+function resolveDmRoute(cfg: AurotroneConfig, dmSessionScope?: "per-user" | "per-room") {
   return resolveMatrixInboundRouteAsync({
     cfg,
     accountId: "ops",

@@ -2,9 +2,9 @@ import Foundation
 import Synchronization
 
 @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-struct OIDV2NodeRoute: Sendable {
-    private typealias JSON = OIDCanonicalJSON
-    private static let service = "ai.o.aurotrone-id-v2.node-route"
+struct AurotroneIDV2NodeRoute: Sendable {
+    private typealias JSON = AurotroneIDCanonicalJSON
+    private static let service = "ai.aurotrone.aurotrone-id-v2.node-route"
     private static let lock = Mutex(())
 
     let requestID: String
@@ -31,7 +31,7 @@ struct OIDV2NodeRoute: Sendable {
 
     static func retain(_ requestID: String, enrollmentID: UUID) throws {
         try self.lock.withLock { _ in
-            try self.save(OIDV2Relay.segment(requestID), enrollmentID: enrollmentID)
+            try self.save(AurotroneIDV2Relay.segment(requestID), enrollmentID: enrollmentID)
         }
     }
 
@@ -41,34 +41,34 @@ struct OIDV2NodeRoute: Sendable {
     }
 
     private static func decode(_ value: String?) throws -> (requestID: String, checkpoint: JSON?) {
-        guard let value else { throw OIDNodeEnrollmentError.invalidIdentity }
-        guard value.hasPrefix("{") else { return try (OIDV2Relay.segment(value), nil) }
+        guard let value else { throw AurotroneIDNodeEnrollmentError.invalidIdentity }
+        guard value.hasPrefix("{") else { return try (AurotroneIDV2Relay.segment(value), nil) }
         let fields = try JSON.parse(Data(value.utf8)).fields(["requestId", "checkpoint"])
-        return try (OIDV2Relay.segment(fields["requestId"]!.text()), fields["checkpoint"])
+        return try (AurotroneIDV2Relay.segment(fields["requestId"]!.text()), fields["checkpoint"])
     }
 
     func accept(
-        _ route: OIDV2Route,
-        enrolled: OIDV2Route,
+        _ route: AurotroneIDV2Route,
+        enrolled: AurotroneIDV2Route,
         assertCurrent: () throws -> Void,
         replacingWith replacement: UUID? = nil) throws
     {
         try Self.lock.withLock { _ in
             try Task.checkCancellation()
             let saved = try Self.decode(self.read())
-            guard saved.requestID == self.requestID else { throw OIDNodeEnrollmentError.invalidIdentity }
+            guard saved.requestID == self.requestID else { throw AurotroneIDNodeEnrollmentError.invalidIdentity }
             let checkpoint = saved.checkpoint ?? enrolled.checkpoint
             let fields = try checkpoint.fields(["bindingDigest", "routeDigest", "revision"])
             let revision = try fields["revision"]!.number()
-            _ = try OIDNodeIdentity.decodeBase64URL(fields["routeDigest"]!.text(), count: 32)
+            _ = try AurotroneIDNodeIdentity.decodeBase64URL(fields["routeDigest"]!.text(), count: 32)
             guard fields["bindingDigest"] == .string(enrolled.bindingDigest),
                   route.bindingDigest == enrolled.bindingDigest,
                   revision > enrolled.revision || checkpoint == enrolled.checkpoint,
                   route.revision > revision || route.checkpoint == checkpoint
-            else { throw OIDNodeEnrollmentError.rollback }
+            else { throw AurotroneIDNodeEnrollmentError.rollback }
             if route.revision == revision + 1 {
-                let prior = try OIDV2Route.predecessor(text: route.text, bindingDigest: route.bindingDigest)
-                guard prior == checkpoint else { throw OIDNodeEnrollmentError.rollback }
+                let prior = try AurotroneIDV2Route.predecessor(text: route.text, bindingDigest: route.bindingDigest)
+                guard prior == checkpoint else { throw AurotroneIDNodeEnrollmentError.rollback }
             }
             try assertCurrent()
             if let replacement {

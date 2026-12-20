@@ -1,12 +1,12 @@
 import { createServer, type ServerResponse } from "node:http";
 import { readRequestText } from "../../test/helpers/gateway-integration-fixtures.js";
-import type { OConfig } from "../config/types.o.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { KERNEL_TEST_ENV } from "./test-helpers.env.js";
 import { buildMockOpenAiResponsesProvider } from "./test-openai-responses-model.js";
 
 export const createProductState = (label: string) =>
-  createOTestState({
+  createAurotroneTestState({
     label,
     env: {
       ...KERNEL_TEST_ENV,
@@ -39,8 +39,8 @@ export function productModelConfig(
       },
     },
   } satisfies {
-    defaults: NonNullable<OConfig["agents"]>["defaults"];
-    models: OConfig["models"];
+    defaults: NonNullable<AurotroneConfig["agents"]>["defaults"];
+    models: AurotroneConfig["models"];
   };
 }
 

@@ -6,8 +6,8 @@ import {
   resolveClaudeOpus5ModelIdentity,
   resolveClaudeSonnet55ModelIdentity,
   resolveClaudeSonnet5ModelIdentity,
-} from "o/plugin-sdk/claude-model-runtime";
-import type { ProviderModelProfileClassesContext } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/claude-model-runtime";
+import type { ProviderModelProfileClassesContext } from "aurotrone/plugin-sdk/plugin-entry";
 
 type ClaudeModelRef = Parameters<typeof resolveClaudeOpus5ModelIdentity>[0];
 

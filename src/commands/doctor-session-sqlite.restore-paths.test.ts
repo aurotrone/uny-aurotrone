@@ -3,7 +3,7 @@ import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { expect, it } from "vitest";
 import type { SessionSqliteMigrationMoveKind } from "../infra/session-sqlite-migration-manifest.js";
-import { closeOAgentDatabasesForTest as closeDatabases } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest as closeDatabases } from "../state/aurotrone-agent-db.js";
 import { inspectSessionSqliteRecovery } from "./doctor-session-sqlite-recovery-inventory.js";
 import { restoreSessionSqliteMigrationRun as restoreRun } from "./doctor-session-sqlite-restore.js";
 import {

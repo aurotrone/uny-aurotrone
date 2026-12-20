@@ -55,7 +55,7 @@ suite.define(() => {
         {
           role: "system",
           timestamp: Date.now() - 1_000,
-          __o: {
+          __aurotrone: {
             kind: "compaction",
             id: "mantis-compaction-entry",
             tokensBefore: 900_000,

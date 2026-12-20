@@ -34,9 +34,9 @@ import { captureSessionControllerSettlement } from "../sessions/session-controll
 import { rpcSourceTesting } from "../sessions/session-lifecycle-admission.test-support.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { resolveLeastPrivilegeOperatorScopesForMethod } from "./method-scopes.js";
@@ -109,8 +109,8 @@ afterEach(async () => {
   ]) {
     mock.mockReset();
   }
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   testState.agentConfig = undefined;
 });
 
@@ -207,7 +207,7 @@ test.for([
       vi.stubEnv("GITHUB_TOKEN", "");
     }
     const { storePath, projectRoot, project, materialization, materializationStarted } =
-      await remoteProjectFixture(`o-remote-${mode}-`, {
+      await remoteProjectFixture(`aurotrone-remote-${mode}-`, {
         sandboxed,
         alias: ready,
         recordInput: ready,
@@ -243,7 +243,7 @@ test.for([
         ready
           ? {
               ...(attachments ? { attachments } : {}),
-              projectGitUrl: "git@github.com:O/O.git",
+              projectGitUrl: "git@github.com:Aurotrone/Aurotrone.git",
               ...(worktree
                 ? { worktree: true, worktreeName: "remote-startup", worktreeBaseRef: baseRef }
                 : {}),
@@ -510,7 +510,7 @@ test.for([
 test.for([false, true])(
   "concurrent sends retain one bound worktree after deferred setup (abort first=%s)",
   async (abortFirst, { signal }) => {
-    const root = tempDirs.make("o-session-worktree-concurrent-");
+    const root = tempDirs.make("aurotrone-session-worktree-concurrent-");
     const workspace = await initializeRepository(root, "workspace");
     testState.agentConfig = { workspace };
     const { storePath } = await createSessionStoreDir();
@@ -619,7 +619,7 @@ test.for([false, true])(
 );
 
 test("sessions.create rejects conflicting, unsupported, and invalid remote project preparation before admission", async () => {
-  const root = tempDirs.make("o-session-remote-project-invalid-");
+  const root = tempDirs.make("aurotrone-session-remote-project-invalid-");
   const workspace = await initializeRepository(root, "workspace");
   testState.agentConfig = { workspace };
   await createSessionStoreDir();
@@ -649,7 +649,7 @@ test("sessions.create rejects conflicting, unsupported, and invalid remote proje
 });
 
 test("chat.send visibly rejects corrupt persisted project intent without default-workspace dispatch", async () => {
-  const root = tempDirs.make("o-session-remote-project-corrupt-");
+  const root = tempDirs.make("aurotrone-session-remote-project-corrupt-");
   testState.agentConfig = { workspace: await initializeRepository(root, "workspace") };
   const { storePath } = await createSessionStoreDir();
   const created = await createSession({ key: "agent:main:corrupt-project-session" });
@@ -685,7 +685,7 @@ test("chat.send visibly rejects corrupt persisted project intent without default
 });
 
 test("sessions.create isolates a remote project outside a sandboxed agent workspace", async () => {
-  const root = tempDirs.make("o-session-remote-project-sandbox-");
+  const root = tempDirs.make("aurotrone-session-remote-project-sandbox-");
   const workspace = await initializeRepository(root, "workspace");
   const outside = await initializeRepository(root, "outside");
   testState.agentConfig = { workspace, sandbox: { mode: "all" } };
@@ -727,7 +727,7 @@ test("sessions.create isolates a remote project outside a sandboxed agent worksp
 test.each(["workspace", "registered"])(
   "sessions.create starts in a sandboxed %s project through a workspace alias",
   async (kind) => {
-    const root = tempDirs.make("o-session-workspace-project-");
+    const root = tempDirs.make("aurotrone-session-workspace-project-");
     const workspace = path.join(root, "workspace");
     const alias = path.join(root, "workspace-alias");
     await fs.mkdir(workspace);
@@ -758,7 +758,7 @@ test.each(["workspace", "registered"])(
 
 test("sessions.create with an empty message preserves its owned checkout above the 100 cleanup target", async () => {
   await withSessionTestState(
-    { layout: "state-only", prefix: "o-session-worktree-target-" },
+    { layout: "state-only", prefix: "aurotrone-session-worktree-target-" },
     async (state) => {
       const workspace = await initializeRepository(state.root, "workspace");
       const projectRoot = await initializeRepository(state.root, "project");
@@ -865,7 +865,7 @@ test.each([
 });
 
 test("sessions.create reports an unavailable registered project with truthful recovery guidance", async () => {
-  const root = tempDirs.make("o-session-stale-project-");
+  const root = tempDirs.make("aurotrone-session-stale-project-");
   const repo = await initializeRepository(root, "project");
   const project = await registerProjectRegistry({ path: repo });
   await fs.rm(repo, { recursive: true, force: true });
@@ -938,7 +938,7 @@ test.each([
   "repository setup requires creation and worker dispatch authority ($sourceIngress, $scope, sandboxed: $sandboxed, remote: $remote)",
   async ({ sourceIngress, scope, sandboxed, remote }) => {
     await withSessionTestState(
-      { layout: "state-only", prefix: "o-repository-setup-" },
+      { layout: "state-only", prefix: "aurotrone-repository-setup-" },
       async ({ stateDir, workspaceDir }) => {
         testState.agentConfig = {
           workspace: workspaceDir,
@@ -1160,7 +1160,7 @@ test.each(
   async ({ source, scope, allowed, explicit }) => {
     const initialized = source === "checkpoint";
     await withSessionTestState(
-      { layout: "state-only", prefix: "o-repository-child-" },
+      { layout: "state-only", prefix: "aurotrone-repository-child-" },
       async (state) => {
         const workspace = path.join(state.root, "non-git");
         await fs.mkdir(workspace);

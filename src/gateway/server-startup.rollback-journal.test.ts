@@ -9,9 +9,9 @@ import {
 import { retireSqliteDatabaseAdmissionForPath } from "../infra/sqlite-database-admission.js";
 import { sqliteWorkerPreloadEnv } from "../infra/sqlite-worker-preload.test-support.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.js";
-import { assertODatabasesReady } from "../state/o-database-preflight.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
+import { assertAurotroneDatabasesReady } from "../state/aurotrone-database-preflight.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { createStartupTestState, gatewayStartupOptions } from "./server-startup.test-support.js";
 
@@ -53,8 +53,8 @@ it.skipIf(process.platform !== "linux").for([
       await first.close();
     }
     const paths = [
-      resolveOStateSqlitePath(state.env),
-      resolveOAgentSqlitePath({ agentId: "main", env: state.env }),
+      resolveAurotroneStateSqlitePath(state.env),
+      resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
     ];
     for (const pathname of paths) {
       expect([...fs.readFileSync(pathname).subarray(18, 20)]).toEqual([2, 2]);
@@ -94,7 +94,7 @@ require("node:module").syncBuiltinESMExports();
       vi.stubEnv(name, value);
     }
     await withAgentDatabaseStartupAdmission(async (admission) => {
-      await assertODatabasesReady({ env: state.env, operation: "gateway-startup", config });
+      await assertAurotroneDatabasesReady({ env: state.env, operation: "gateway-startup", config });
       const second = await startGatewayServer(port, options);
       try {
         await admission.waitForAgentPreparation("main", { env: state.env });

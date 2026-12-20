@@ -672,7 +672,7 @@ export function parseTemplateManifest(
   if (isRecord(value)) {
     const retired = ["packages", "profiles", "cronJobs"].filter((key) => Object.hasOwn(value, key));
     const profilePointer =
-      isRecord(value.metadata) && Object.hasOwn(value.metadata, "o.config");
+      isRecord(value.metadata) && Object.hasOwn(value.metadata, "aurotrone.config");
     if (retired.length || profilePointer) {
       return {
         ok: false,
@@ -681,9 +681,9 @@ export function parseTemplateManifest(
             level: "error",
             code: "retired_template_configuration",
             phase: "schema",
-            path: profilePointer ? "$.metadata.o.config" : `$.${retired[0]}`,
+            path: profilePointer ? "$.metadata.aurotrone.config" : `$.${retired[0]}`,
             message:
-              "Move native settings into AURO.md agent and exact AuroHub references into skills/plugins. Use automations for scheduled work; remove packages, profiles, cronJobs, and metadata.o.config; keep schemaVersion: 1.",
+              "Move native settings into AURO.md agent and exact AuroHub references into skills/plugins. Use automations for scheduled work; remove packages, profiles, cronJobs, and metadata.aurotrone.config; keep schemaVersion: 1.",
           },
         ],
       };

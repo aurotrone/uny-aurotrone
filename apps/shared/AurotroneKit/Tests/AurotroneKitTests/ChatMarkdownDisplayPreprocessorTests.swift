@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatMarkdownDisplayPreprocessorTests {
     @Test func `converts plain chat soft breaks to markdown hard breaks`() throws {

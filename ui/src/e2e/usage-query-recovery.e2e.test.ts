@@ -56,7 +56,7 @@ suite.define(() => {
           .filter({ hasText: "Cost" })
           .locator("strong");
         const refresh = page
-          .locator("o-usage-page")
+          .locator("aurotrone-usage-page")
           .getByRole("button", { name: "Refresh", exact: true });
         await expect.poll(() => value.textContent()).toMatch(/\$1\.00/);
         const originalRange = (await range.textContent())!.trim();

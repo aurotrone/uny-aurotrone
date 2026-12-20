@@ -1,5 +1,5 @@
 import type { Block, KnownBlock, WebClient } from "@slack/web-api";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import { editSlackRenderedMessage } from "../../actions.js";
 import { buildSlackBlocksFallbackText, hasSlackNativeDataBlock } from "../../blocks-fallback.js";
 import { buildSlackEditTextPayload } from "../../edit-text.js";

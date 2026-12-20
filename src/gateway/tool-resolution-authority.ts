@@ -11,7 +11,7 @@ import { pickSandboxToolPolicy } from "../agents/sandbox-tool-policy.js";
 import { withPreparedSessionCapabilityRead } from "../agents/subagents/spawn/subagent-session-store.js";
 import { normalizeToolPolicyName } from "../agents/tool-policy.js";
 import { AUTOMATIONS_TOOL_NAME } from "../agents/tools/automations-tool-name.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   readScheduledAutomationsSelfJobId,
   readScheduledOccurrenceAutomationsScope,
@@ -50,7 +50,7 @@ export async function resolveGatewayRequesterToolPolicies(
     | "modelId"
     | "scheduledToolPolicy"
   > & {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     senderIsOwner?: boolean;
   },
   options: {

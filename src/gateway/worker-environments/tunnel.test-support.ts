@@ -144,7 +144,7 @@ export function workspaceSetup(
   return {
     remoteWorkspaceDir,
     stdout: `${JSON.stringify({
-      tag: "o-workspace-setup-v1",
+      tag: "aurotrone-workspace-setup-v1",
       canonicalHome,
       canonicalWorkspace: remoteWorkspaceDir,
     })}\n`,

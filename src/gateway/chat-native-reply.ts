@@ -24,7 +24,7 @@ export function nativeReplyPrefix(
   const rows = page instanceof SerializedJsonArray ? page.materialize() : page;
   for (const [index, message] of rows.entries()) {
     const row = asOptionalRecord(message);
-    const meta = asOptionalRecord(row?.["__o"]);
+    const meta = asOptionalRecord(row?.["__aurotrone"]);
     if (
       row?.role !== "assistant" ||
       meta?.importedFrom !== "claude-cli" ||

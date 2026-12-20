@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata.test-support.js";
 import { resolveInstalledPluginIndexPolicyHash } from "../plugins/installed-plugin-index-policy.js";
 import type { PluginManifestRecord } from "../plugins/manifest-registry.js";
@@ -13,11 +13,11 @@ import { clearSecretsRuntimeSnapshot } from "../secrets/runtime.js";
 import type { AuthProfileStore } from "./auth-profiles/types.js";
 import { createEmptyPreparedModelRuntimeFixture } from "./embedded-agent-runner/model.fixture.test-support.js";
 import { configFor } from "./model-auth.fixtures.test-support.js";
-import { createOTools } from "./o-tools.js";
+import { createAurotroneTools } from "./aurotrone-tools.js";
 import {
   resolveImageToolFactoryAvailable,
   resolveOptionalMediaToolFactoryPlan,
-} from "./o-tools.media-factory-plan.js";
+} from "./aurotrone-tools.media-factory-plan.js";
 import { createHostSandboxFsBridge } from "./test-helpers/host-sandbox-fs-bridge.js";
 import { DEFAULT_PLUGIN_TOOLS_ALLOWLIST_ENTRY } from "./tool-policy.js";
 import * as pdfModelConfigModule from "./tools/pdf-tool.model-config.js";
@@ -52,7 +52,7 @@ function createPlugin(params: {
     origin: params.origin ?? "bundled",
     rootDir: `/plugins/${params.id}`,
     source: `/plugins/${params.id}/index.js`,
-    manifestPath: `/plugins/${params.id}/o.plugin.json`,
+    manifestPath: `/plugins/${params.id}/aurotrone.plugin.json`,
     channels: [],
     providers: [],
     cliBackends: [],
@@ -66,7 +66,7 @@ function createPlugin(params: {
   };
 }
 
-function createExplicitMediaModelConfig(): OConfig {
+function createExplicitMediaModelConfig(): AurotroneConfig {
   return {
     agents: {
       defaults: {
@@ -100,7 +100,7 @@ function createStandardMediaPlugins(mediaProvider = "media-owner"): PluginManife
 }
 
 function installSnapshot(
-  config: OConfig,
+  config: AurotroneConfig,
   plugins: PluginManifestRecord[],
   workspaceDir?: string,
 ) {
@@ -120,7 +120,7 @@ function installSnapshot(
 
 describe("optional media tool factory planning", () => {
   it("registers view_image when the run's catalog lists a usable vision default", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { model: { primary: "deepseek/deepseek-vl" } } },
     };
     installSnapshot(config, []);
@@ -209,7 +209,7 @@ describe("optional media tool factory planning", () => {
   ])(
     "requires image capability and auth on the same prepared provider: $expected",
     ({ providers, auth, expected }) => {
-      const config: OConfig = {};
+      const config: AurotroneConfig = {};
       const snapshot = installSnapshot(config, [
         createPlugin({
           id: "media-owner",
@@ -247,7 +247,7 @@ describe("optional media tool factory planning", () => {
           },
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     const snapshot = installSnapshot(config, []);
     const preparedModelRuntime = {
       metadataSnapshot: snapshot,
@@ -296,7 +296,7 @@ describe("optional media tool factory planning", () => {
   });
 
   it("does not plan media factories from workspace-scoped metadata without workspace context", () => {
-    const config: OConfig = {};
+    const config: AurotroneConfig = {};
     vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
     installSnapshot(
       config,
@@ -342,9 +342,9 @@ describe("optional media tool factory planning", () => {
       pdf: true,
     });
 
-    const toolNames = createOTools({
+    const toolNames = createAurotroneTools({
       config,
-      agentDir: "/tmp/o-agent-main",
+      agentDir: "/tmp/aurotrone-agent-main",
       authProfileStore: createAuthStore(),
       pluginToolAllowlist: allowlistFromAlsoAllowOnlyPolicy,
     }).map((tool) => tool.name);
@@ -374,7 +374,7 @@ describe("optional media tool factory planning", () => {
   });
 
   it("keeps auth-backed providers on the factory path", () => {
-    const config: OConfig = {};
+    const config: AurotroneConfig = {};
     installSnapshot(config, createStandardMediaPlugins());
     vi.stubEnv("VIDEO_OWNER_API_KEY", "video-key");
 
@@ -423,7 +423,7 @@ describe("optional media tool factory planning", () => {
   ])(
     "keeps generation auth aliases in the prepared metadata snapshot: $label",
     ({ bound, selectedTarget, credentialProvider, expected }) => {
-      const config: OConfig = bound
+      const config: AurotroneConfig = bound
         ? {
             models: {
               providers: {
@@ -464,7 +464,7 @@ describe("optional media tool factory planning", () => {
   it("does not plan generation tools from a stored key excluded by auth order", () => {
     vi.stubEnv("GEMINI_API_KEY", "");
     vi.stubEnv("GOOGLE_API_KEY", "");
-    const config: OConfig = { auth: { order: { google: ["google:plan"] } } };
+    const config: AurotroneConfig = { auth: { order: { google: ["google:plan"] } } };
     installSnapshot(config, [
       createPlugin({
         id: "google",
@@ -484,9 +484,9 @@ describe("optional media tool factory planning", () => {
       refresh: "synthetic-refresh",
       expires: Date.now() + 60_000,
     };
-    const toolNames = createOTools({
+    const toolNames = createAurotroneTools({
       config,
-      agentDir: "/tmp/o-agent-main",
+      agentDir: "/tmp/aurotrone-agent-main",
       authProfileStore: authStore,
     }).map((tool) => tool.name);
     expect(toolNames).not.toContain("image_generate");
@@ -502,7 +502,7 @@ describe("optional media tool factory planning", () => {
   it("does not plan Google generation tools for a Google AI Ultra plan sign-in alone", () => {
     vi.stubEnv("GEMINI_API_KEY", "");
     vi.stubEnv("GOOGLE_API_KEY", "");
-    const config: OConfig = {};
+    const config: AurotroneConfig = {};
     installSnapshot(config, [
       createPlugin({
         id: "google",
@@ -544,7 +544,7 @@ describe("optional media tool factory planning", () => {
     const providers: Record<string, ModelProviderConfig> = Object.fromEntries(
       owners.map((id) => [id, { baseUrl: "https://media.example/v1", models: [] }]),
     );
-    const config: OConfig = { models: { providers } };
+    const config: AurotroneConfig = { models: { providers } };
     installSnapshot(config, createStandardMediaPlugins());
     const plan = (authStore = createAuthStore()) =>
       resolveOptionalMediaToolFactoryPlan({ config, authStore });
@@ -576,7 +576,7 @@ describe("optional media tool factory planning", () => {
   });
 
   it("defers PDF resolution and passes the active model at execution", async () => {
-    const config: OConfig = {};
+    const config: AurotroneConfig = {};
     const workspaceDir = process.cwd();
     vi.stubEnv("ANTHROPIC_API_KEY", "unrelated-fixture-key");
     installSnapshot(config, createStandardMediaPlugins("openrouter"), workspaceDir);
@@ -584,9 +584,9 @@ describe("optional media tool factory planning", () => {
 
     for (const modelHasVision of [true, false]) {
       const callCountBeforePrep = resolveSpy.mock.calls.length;
-      const tools = createOTools({
+      const tools = createAurotroneTools({
         config,
-        agentDir: "/tmp/o-agent-main",
+        agentDir: "/tmp/aurotrone-agent-main",
         workspaceDir,
         authProfileStore: createAuthStore(["openrouter"]),
         modelProvider: "openrouter",
@@ -612,7 +612,7 @@ describe("optional media tool factory planning", () => {
   });
 
   it("rechecks workspace capability activation after the selected slot changes", () => {
-    const config: OConfig = {};
+    const config: AurotroneConfig = {};
     installSnapshot(config, [
       {
         ...createPlugin({
@@ -635,7 +635,7 @@ describe("optional media tool factory planning", () => {
   });
 
   it("honors manifest-declared image provider auth alias base-url guards", () => {
-    const config: OConfig = configFor("openai", "http://localhost:11434/v1");
+    const config: AurotroneConfig = configFor("openai", "http://localhost:11434/v1");
     installSnapshot(config, [
       createPlugin({
         id: "openai",

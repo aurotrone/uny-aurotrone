@@ -53,7 +53,7 @@ async function runProof(repoRoot: string, appendLog: (text: string) => void) {
         "1",
         "Tab cleanup proof requires a disposable Testbox",
       );
-      temporaryRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-tab-cleanup-reload-"));
+      temporaryRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-tab-cleanup-reload-"));
       const mock = (mockOwner = await startQaMockOpenAiServer());
       const fixture = (fixtureOwner = await startHotReloadUpstreams(mock.baseUrl));
       externalOwner = createHotReloadExternalBrowser(temporaryRoot);

@@ -1,10 +1,10 @@
 import type { DatabaseSync } from "node:sqlite";
 import { readSqliteUserVersion } from "../infra/sqlite-user-version.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import { readSqliteTableColumns } from "./o-agent-db-session-migrations.js";
-import { backfillTranscriptMutationWatermarks } from "./o-agent-db-session-provenance.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import { readSqliteTableColumns } from "./aurotrone-agent-db-session-migrations.js";
+import { backfillTranscriptMutationWatermarks } from "./aurotrone-agent-db-session-provenance.js";
 
-export function migrateOAgentSchema(db: DatabaseSync): void {
+export function migrateAurotroneAgentSchema(db: DatabaseSync): void {
   if (readSqliteUserVersion(db) >= AUROTRONE_AGENT_SCHEMA_VERSION) {
     return;
   }

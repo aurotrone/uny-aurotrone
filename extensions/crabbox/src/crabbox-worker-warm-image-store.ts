@@ -1,10 +1,10 @@
 import { isDeepStrictEqual } from "node:util";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   PluginStateCompareIntent,
   PluginStateKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CrabboxOperatingSystem } from "./crabbox-worker-profile.js";
 import {
   normalizeRecipePreparation,
@@ -25,7 +25,7 @@ import {
   type WarmProfileRecord,
 } from "./crabbox-worker-warm-image-records.js";
 
-export type CrabboxState = Pick<OPluginApi["runtime"]["state"], "openKeyedStoreV2">;
+export type CrabboxState = Pick<AurotronePluginApi["runtime"]["state"], "openKeyedStoreV2">;
 
 export class CrabboxWarmImageRequestError extends Error {}
 const WARM_IMAGE_MAX_ALLOCATIONS = 256;

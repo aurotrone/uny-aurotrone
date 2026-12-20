@@ -1,12 +1,12 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct NativeConversationDraftTests {
     @Test func `startup navigation cannot move an initial draft into another conversation`() {
         let origin = NativeConversationContext(agentId: "research", sessionKey: "agent:research:thread-a")
-        let draft = OWebConversation.InitialDraft(context: origin, text: "Only for A")
+        let draft = AurotroneWebConversation.InitialDraft(context: origin, text: "Only for A")
         let otherThread = NativeConversationContext(agentId: "research", sessionKey: "agent:research:thread-b")
         #expect(draft.text(for: otherThread) == nil)
         #expect(draft.text(for: origin) == "Only for A")
@@ -14,7 +14,7 @@ struct NativeConversationDraftTests {
 
     @Test func `equal unqualified keys on different agents do not share a startup draft`() {
         let origin = NativeConversationContext(agentId: "research", sessionKey: "global")
-        let draft = OWebConversation.InitialDraft(context: origin, text: "Research draft")
+        let draft = AurotroneWebConversation.InitialDraft(context: origin, text: "Research draft")
         #expect(draft.text(for: .init(agentId: "main", sessionKey: "global")) == nil)
         #expect(draft.text(for: origin) == "Research draft")
     }
@@ -28,9 +28,9 @@ struct NativeConversationDraftTests {
         let queued = outboxTestCommand(
             id: "queued-a", text: "Earlier message", createdAt: 1, sessionKey: "thread-a")
         #expect(await store.enqueueCommand(queued))
-        let owner = OWebConversation()
+        let owner = AurotroneWebConversation()
         owner.mode = .native
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "agent:main:thread-a", transport: OutboxTestTransport(healthy: false),
             webConversation: owner, activeAgentId: "main", sessionRoutingContract: "per-sender|main|main",
             transcriptCache: store, outbox: store, modelPickerStore: ChatModelPickerStore(defaults: defaults))
@@ -64,9 +64,9 @@ struct NativeConversationDraftTests {
         let suite = "NativeConversationDraftTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let owner = OWebConversation()
+        let owner = AurotroneWebConversation()
         owner.mode = .native
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "agent:main:thread-a", transport: OutboxTestTransport(healthy: false),
             webConversation: owner, activeAgentId: "main", transcriptCache: store, outbox: store,
             modelPickerStore: ChatModelPickerStore(defaults: defaults))
@@ -96,9 +96,9 @@ struct NativeConversationDraftTests {
         let suite = "NativeConversationDraftTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        let owner = OWebConversation()
+        let owner = AurotroneWebConversation()
         owner.mode = .web
-        let model = OChatViewModel(
+        let model = AurotroneChatViewModel(
             sessionKey: "agent:main:thread-a", transport: OutboxTestTransport(healthy: false),
             webConversation: owner, activeAgentId: "main", modelPickerStore: ChatModelPickerStore(defaults: defaults))
         defer { model.detachTransport() }

@@ -25,7 +25,7 @@ const buildB = "stale-reload-build-b";
 type BundledRoot = Extract<ControlUiRootState, { kind: "bundled" }>;
 
 it("reloads a stale document onto the current build when an unvisited lazy route is missing", async () => {
-  const fixture = tempDirs.make("o-stale-build-reload-");
+  const fixture = tempDirs.make("aurotrone-stale-build-reload-");
   const rootA = path.join(fixture, "build-a");
   const rootB = path.join(fixture, "build-b");
   await buildProductionControlUiE2e(rootA, buildA, { includeBootGroups: false });
@@ -114,7 +114,7 @@ it("reloads a stale document onto the current build when an unvisited lazy route
         pathname: "/activity",
         search: "?view=live",
       });
-      await page.locator("o-activity-page .activity-feed__toolbar").waitFor();
+      await page.locator("aurotrone-activity-page .activity-feed__toolbar").waitFor();
       await expectBuild(buildB);
       expect(requests.slice(requestStart)).toContainEqual({
         method: "GET",
@@ -125,7 +125,7 @@ it("reloads a stale document onto the current build when an unvisited lazy route
       const reloadUrl = new URL(documents[1]!);
       expect(reloadUrl.pathname).toBe("/activity");
       expect(reloadUrl.searchParams.get("view")).toBe("live");
-      expect(reloadUrl.searchParams.get("o_mount_recovery")).toMatch(/^\d+$/u);
+      expect(reloadUrl.searchParams.get("aurotrone_mount_recovery")).toMatch(/^\d+$/u);
       expect(await page.locator(".lazy-view-error").count()).toBe(0);
       expect(pageErrors.slice(postReloadErrors)).toEqual([]);
     } catch (error) {

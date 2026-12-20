@@ -1,6 +1,6 @@
 import Foundation
 
-enum OEnv {
+enum AurotroneEnv {
     static func path(_ key: String) -> String? {
         // Normalize env overrides once so UI + file IO stay consistent.
         guard let raw = getenv(key) else { return nil }
@@ -8,7 +8,7 @@ enum OEnv {
     }
 }
 
-struct OPaths {
+struct AurotronePaths {
     let stateDirectory: URL
     let config: URL
 
@@ -31,8 +31,8 @@ struct OPaths {
     static var current: Self {
         Self(
             profile: .current,
-            statePath: OEnv.path("AUROTRONE_STATE_DIR"),
-            configPath: OEnv.path("AUROTRONE_CONFIG_PATH"))
+            statePath: AurotroneEnv.path("AUROTRONE_STATE_DIR"),
+            configPath: AurotroneEnv.path("AUROTRONE_CONFIG_PATH"))
     }
 
     static var stateDirURL: URL {

@@ -15,7 +15,7 @@ const suite = createControlUiE2eSuite({
 
 function waitForPhase(page: Page, phase: string) {
   return page.waitForFunction(
-    (expected) => window.oControlUi?.snapshot().gatewayPhase === expected,
+    (expected) => window.aurotroneControlUi?.snapshot().gatewayPhase === expected,
     phase,
   );
 }
@@ -56,7 +56,7 @@ suite.define(() => {
         await row.locator(":scope > summary").tap();
         for (const action of ["Edit alias", "Remove…"]) {
           await row.getByRole("button", { name: action, exact: true }).tap();
-          const dialog = page.locator("o-modal-dialog").last();
+          const dialog = page.locator("aurotrone-modal-dialog").last();
           const heading = dialog.getByRole("heading").filter({ hasText: id });
           await heading.waitFor();
           const close = dialog.getByRole("button", { name: "Close", exact: true });
@@ -107,7 +107,7 @@ suite.define(() => {
       await row.waitFor();
 
       await openAlias();
-      const dialog = page.locator("o-modal-dialog").last();
+      const dialog = page.locator("aurotrone-modal-dialog").last();
       const input = dialog.locator('input[name="value"]');
       const save = dialog.getByRole("button", { name: "Save" });
       const submit = async (after: number) => {

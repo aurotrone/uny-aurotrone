@@ -1,4 +1,4 @@
-import type { AgentWorkerOperationContext } from "./o-agent-operation-context.js";
+import type { AgentWorkerOperationContext } from "./aurotrone-agent-operation-context.js";
 import type { WorkerOperationHandlers } from "./worker-operation-registry.js";
 
 type Handlers = WorkerOperationHandlers<AgentWorkerOperationContext>;
@@ -17,7 +17,7 @@ export async function loadUsageCacheOperations() {
     import("../infra/session-cost-usage-cache.kernel.js"),
     import("../infra/sqlite-database-admission.js"),
     import("../infra/session-cost-usage-quarters.worker.js"),
-    import("./o-agent-session-usage-schema.js"),
+    import("./aurotrone-agent-session-usage-schema.js"),
   ]);
   return {
     "usageCache.retireLegacy": (_input: undefined, { writeTransaction, admit }) =>

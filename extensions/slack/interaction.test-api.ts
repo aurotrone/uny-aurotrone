@@ -1,7 +1,7 @@
 import { WebAPIHTTPError } from "@slack/web-api";
-import { createChannelIngressQueueForTests } from "o/plugin-sdk/channel-ingress-test-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import { vi } from "vitest";
 import { registerSlackInstallationState } from "./src/installation-identity-state.js";
 import { registerSlackInteractionEvents } from "./src/monitor/events/interactions.js";
@@ -13,7 +13,7 @@ export { resolveSlackGroupToolPolicy } from "./src/group-policy.js";
 
 export function createSlackShortcut(params: {
   runtime: PluginRuntime;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   stateDir: string;
   actionTs: string;
   senderId: string;

@@ -1,16 +1,16 @@
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.sqlite-entry.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { sessionStoreMocks } from "./dispatch-from-config.shared.test-harness.js";
 
 export async function createDispatchVerboseSession(
   sessionKey: string,
   initialLevel: SessionEntry["verboseLevel"],
 ) {
-  const state = await createOTestState({ label: "dispatch-verbose" });
+  const state = await createAurotroneTestState({ label: "dispatch-verbose" });
   try {
-    const database = openOAgentDatabase({ agentId: "main", env: state.env });
+    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
     const scope = { agentId: "main", sessionKey, storePath: database.path, env: state.env };
     let updatedAt = 0;
     const writeLevel = (verboseLevel: SessionEntry["verboseLevel"]) => {

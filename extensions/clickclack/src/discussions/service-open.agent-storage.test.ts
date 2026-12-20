@@ -1,23 +1,23 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import "./service-http-mock.test-support.js";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { getEnvironmentData } from "node:worker_threads";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import * as state from "o/plugin-sdk/plugin-state-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import * as state from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   deleteSessionEntry,
   getSessionEntry,
   getSessionEntryAsync,
   resolveStorePath,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
 import {
-  closeOAgentDatabasesAsync,
-  closeOStateDatabaseAsync,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker, withEnvAsync } from "o/plugin-sdk/test-env";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneStateDatabaseAsync,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker, withEnvAsync } from "aurotrone/plugin-sdk/test-env";
 import pg from "pg";
 import { afterAll, expect, it } from "vitest";
 import { ClickClackHttpError } from "../http-client.js";
@@ -26,7 +26,7 @@ import { getClickClackDiscussionBindingStore } from "./binding-store.js";
 import { registerDiscussionTestTransport } from "./service-http-transport.test-support.js";
 import { ClickClackDiscussionService } from "./service.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 
@@ -197,11 +197,11 @@ it("opens discussions through real agent storage, follows HTTP resets, and refus
     );
   } finally {
     await service.cleanup();
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     if (connection && existsSync(storePath)) {
       using anchor = new DatabaseSync(storePath, { readOnly: true });
-      const row = anchor.prepare("SELECT schema FROM o_engine_anchor").get();
+      const row = anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get();
       if (typeof row?.schema === "string") {
         const client = new pg.Client({ connectionString: connection });
         await client.connect();

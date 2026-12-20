@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
 import { runManagedCommand } from "../lib/managed-child-process.mts";
 
@@ -46,7 +46,7 @@ if (generated !== 0) {
   throw new Error("Synthetic team fixture failed");
 }
 const configPath = path.join(stateDir, "aurotrone.json");
-const config = JSON.parse(readFileSync(configPath, "utf8")) as OConfig;
+const config = JSON.parse(readFileSync(configPath, "utf8")) as AurotroneConfig;
 config.agents = {
   ...config.agents,
   ownership: "explicit",
@@ -68,7 +68,7 @@ const [{ createDefaultProactiveJob }, receipts, store, state] = await Promise.al
   import("../../src/cron/default-proactive-job.js"),
   import("../../src/cron/proactive-job-receipt.kernel.js"),
   import("../../src/cron/store.js"),
-  import("../../src/state/o-state-db.js"),
+  import("../../src/state/aurotrone-state-db.js"),
 ]);
 const storePath = path.join(stateDir, "cron", "jobs.json");
 const primary = { ...createDefaultProactiveJob(config, "main", 1), enabled: false };
@@ -80,13 +80,13 @@ try {
     version: 1,
     jobs: [primary, peer, converted, ordinary],
   });
-  state.runOStateWriteTransaction(({ db }) => {
+  state.runAurotroneStateWriteTransaction(({ db }) => {
     receipts.recordDefaultProactiveJobInDatabase(db, storePath, "main", primary.id, 1);
     receipts.recordConvertedProactiveJobInDatabase(db, storePath, "main", converted.id);
     receipts.recordDefaultProactiveJobInDatabase(db, storePath, "peer", peer.id, 1);
     receipts.recordDefaultProactiveJobInDatabase(db, storePath, "removed", "absent-job", 1);
   });
 } finally {
-  await state.closeOStateDatabaseAsync();
+  await state.closeAurotroneStateDatabaseAsync();
 }
 console.log(JSON.stringify({ fixture: "health-cron", sessions: 3, agents: 3, jobs: 4 }));

@@ -1,9 +1,9 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { StaticAuthProvider, type AuthProvider } from "@twurple/auth";
 import { LogLevel, type ChatClientOptions } from "@twurple/chat";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as fetchRuntime from "o/plugin-sdk/fetch-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as fetchRuntime from "aurotrone/plugin-sdk/fetch-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getClientManager,
@@ -289,7 +289,7 @@ describe("TwitchClientManager", () => {
     ["stream-team", "channels.twitch.accounts.stream-team.accessToken"],
   ] as const)("reports missing-token config path for %s", async (accountId, path) => {
     const emptyAccount = { ...account, accessToken: "" };
-    const cfg: OConfig = makeTwitchChannelTestConfig(
+    const cfg: AurotroneConfig = makeTwitchChannelTestConfig(
       accountId ? { accounts: { [accountId]: emptyAccount } } : emptyAccount,
     );
     token.mockReturnValue({ token: "" });

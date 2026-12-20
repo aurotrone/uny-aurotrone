@@ -69,7 +69,7 @@ it.skipIf(process.platform === "win32").each([
   async ({ mode, failures, succeeds, backoffs }) => {
     const report = await runAuthFixture(
       mode,
-      workflowScript("o-performance.yml", "qa_lab", "Prepare trusted QA harness"),
+      workflowScript("aurotrone-performance.yml", "qa_lab", "Prepare trusted QA harness"),
     );
     expect(report.exitCode === 0, report.stderr).toBe(succeeds);
     expect(report).toMatchObject({

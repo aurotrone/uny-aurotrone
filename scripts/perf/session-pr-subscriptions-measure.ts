@@ -289,7 +289,7 @@ if (values.child) {
   const output = path.resolve(values.output);
   mkdirSync(output, { recursive: true });
   const fixture = JSON.parse(readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
-  assert.equal(fixture.format, "o-team-shape-v1");
+  assert.equal(fixture.format, "aurotrone-team-shape-v1");
   assert.equal(fixture.sessionCount, 5000);
   const clients = integer(values.clients, "--clients");
   const keyCount = integer(values.keys, "--keys");

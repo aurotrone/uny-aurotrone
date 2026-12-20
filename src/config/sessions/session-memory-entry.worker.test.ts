@@ -4,8 +4,8 @@ import { assert, expect, it } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import { observeSqliteReadSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { readActiveTranscriptEntryAnchor } from "./session-accessor.sqlite-transcript-admitted-read.js";
 import { appendTranscriptMessageSync } from "./session-accessor.sqlite-transcript-write.kernel.js";
@@ -31,7 +31,7 @@ function observeReads() {
 }
 
 it("batches export metadata while observing committed appends, rewrites and cold transitions", async () => {
-  await withOTestState({ label: "session-memory-entry-batch" }, async (state) => {
+  await withAurotroneTestState({ label: "session-memory-entry-batch" }, async (state) => {
     const storePath = path.join(state.sessionsDir(), "sessions.json");
     const scopes = Array.from({ length: 12 }, (_, index) =>
       scopeFor(storePath, `session-${index}`),
@@ -60,7 +60,7 @@ it("batches export metadata while observing committed appends, rewrites and cold
       scopes.map((_, index) => contentEntry(`User: Preference ${index}.`)),
     );
     expect(await readBatch(0)).toEqual(initial);
-    channel("o.memory.critical").publish(undefined);
+    channel("aurotrone.memory.critical").publish(undefined);
     expect(await readBatch()).toEqual(initial);
     expect(await readBatch(0)).toEqual(initial);
 
@@ -71,7 +71,7 @@ it("batches export metadata while observing committed appends, rewrites and cold
       }),
     ).toMatchObject({ ok: true });
     replace(scopes[1]!, [userEvent("replacement", "The rewritten preference.")]);
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) => {
         const db = database.db;
         db.prepare(
@@ -95,7 +95,7 @@ it("batches export metadata while observing committed appends, rewrites and cold
 });
 
 it("keeps repeated sessions isolated by their admitted input bounds", async () => {
-  await withOTestState({ label: "session-memory-entry-fences" }, async (state) => {
+  await withAurotroneTestState({ label: "session-memory-entry-fences" }, async (state) => {
     const scope = scopeFor(path.join(state.sessionsDir(), "sessions.json"), "shared");
     replaceSessionEntrySync(scope, { sessionId: scope.sessionId, updatedAt: 1 });
     replace(scope, [
@@ -136,7 +136,7 @@ it("keeps repeated sessions isolated by their admitted input bounds", async () =
 });
 
 it("waits for delivery before reading later export batches and retries a failed delivery", async () => {
-  await withOTestState({ label: "session-memory-entry-delivery" }, async (state) => {
+  await withAurotroneTestState({ label: "session-memory-entry-delivery" }, async (state) => {
     const requests = Array.from({ length: 3 }, (_, index) => {
       const options = scopeFor(path.join(state.sessionsDir(), "sessions.json"), `d-${index}`);
       return { absPath: options.sessionKey, options };
@@ -189,7 +189,7 @@ it("waits for delivery before reading later export batches and retries a failed 
 });
 
 it.each([true, false])("resets a changed sliced export (rendered pages: %s)", async (pages) => {
-  await withOTestState({ label: "session-memory-entry-restart" }, async (state) => {
+  await withAurotroneTestState({ label: "session-memory-entry-restart" }, async (state) => {
     const scope = scopeFor(path.join(state.sessionsDir(), "sessions.json"), "restart");
     replaceSessionEntrySync(scope, { sessionId: scope.sessionId, updatedAt: 1 });
     const rows = Array.from({ length: 6 }, (_, index) =>

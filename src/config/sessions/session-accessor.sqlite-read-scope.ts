@@ -6,8 +6,8 @@ import {
 } from "../../routing/session-key.js";
 import {
   resolveExplicitIncognitoAgentSqliteTarget,
-  resolveIncognitoOAgentSqlitePath,
-} from "../../state/o-agent-db.paths.js";
+  resolveIncognitoAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.paths.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { resolveStateDir } from "../paths.js";
 import type { SessionTranscriptReadScope } from "./session-accessor.sqlite-contract.js";
@@ -54,7 +54,7 @@ export function resolveSqliteDatabaseScopeIdentity(scope: SqliteScopeInput) {
     };
   }
   const effectiveStorePath = incognitoAgentId
-    ? resolveIncognitoOAgentSqlitePath({ agentId: incognitoAgentId, env: scope.env })
+    ? resolveIncognitoAurotroneAgentSqlitePath({ agentId: incognitoAgentId, env: scope.env })
     : scope.storePath;
   const effectiveAgentId = incognitoAgentId ?? scopedAgentId;
   return { effectiveAgentId, effectiveStorePath, effectiveEnv: scope.env };

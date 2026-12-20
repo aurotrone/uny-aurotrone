@@ -8,7 +8,7 @@ import {
 } from "../../plugins/hook-runner-global.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { FailoverError } from "../failover-error.js";
 import { resetFallbackSkipCacheForTest } from "../fallback-skip-cache.test-support.js";
@@ -33,7 +33,7 @@ afterEach(() => {
 });
 
 it("stops a late routing result when the logical run closes before admission", async () => {
-  await withOTestState({ label: "hook-closed-preparation" }, async (state) => {
+  await withAurotroneTestState({ label: "hook-closed-preparation" }, async (state) => {
     const cfg = createModelFallbackConfig("fixture/primary", ["fixture/backup"]);
     setRuntimeConfigSnapshot(cfg);
     const runId = "hook-closed-preparation";
@@ -90,7 +90,7 @@ it.each<[string, string[] | undefined, string[], boolean, boolean]>([
 ])(
   "uses the %s hook fallback chain at the logical run boundary",
   async (name, fallbacksOverride, expected, succeeds, locked) => {
-    await withOTestState({ label: "hook-fallback-chain" }, async (state) => {
+    await withAurotroneTestState({ label: "hook-fallback-chain" }, async (state) => {
       const cfg = createModelFallbackConfig("fixture/primary", ["fixture/configured-backup"]);
       setRuntimeConfigSnapshot(cfg);
       const dispatchOrder: string[] = [];
@@ -178,7 +178,7 @@ it.each<[string, string[] | undefined, string[], boolean, boolean]>([
 it.each([undefined, [] as string[]])(
   "retries the hook-resolved model with Blue Access without changing models (%j)",
   async (fallbacksOverride) => {
-    await withOTestState({ label: "hook-cyber-access" }, async (state) => {
+    await withAurotroneTestState({ label: "hook-cyber-access" }, async (state) => {
       const cfg = createModelFallbackConfig("openai/primary", []);
       setRuntimeConfigSnapshot(cfg);
       const hook = vi.fn(() => ({
@@ -234,11 +234,11 @@ it.each([undefined, [] as string[]])(
 it.each([false, true])(
   "validates the profile after a route hook (override=%s)",
   async (override) => {
-    await withOTestState({ label: "hook-profile-selection" }, async (state) => {
+    await withAurotroneTestState({ label: "hook-profile-selection" }, async (state) => {
       const cfg = createModelFallbackConfig("anthropic/claude-opus-4-1", []);
       cfg.agents = {
         ...cfg.agents,
-        defaults: { ...cfg.agents?.defaults, modelProfile: "o/openai-gpt-5" },
+        defaults: { ...cfg.agents?.defaults, modelProfile: "aurotrone/openai-gpt-5" },
       };
       setRuntimeConfigSnapshot(cfg);
       const selection = { provider: "anthropic", modelId: "claude-opus-4-1", runtime: "aurotrone" };
@@ -279,7 +279,7 @@ it.each([false, true])(
             modelId: resolved.modelId,
             runtime: "aurotrone",
           });
-          expect(profile.modelProfile.resolved.profileId).toBe("o/openai-gpt-5");
+          expect(profile.modelProfile.resolved.profileId).toBe("aurotrone/openai-gpt-5");
           return makeResult({ provider: resolved.provider, model: resolved.modelId });
         },
       });
@@ -296,7 +296,7 @@ it.each([false, true])(
 );
 
 it("keeps the session's refusal fallback when a hook-rerouted turn fails", async () => {
-  await withOTestState({ label: "hook-sticky-refusal" }, async (state) => {
+  await withAurotroneTestState({ label: "hook-sticky-refusal" }, async (state) => {
     const cfg = createModelFallbackConfig("fixture/primary", ["fixture/backup"]);
     setRuntimeConfigSnapshot(cfg);
     let reroute = false;

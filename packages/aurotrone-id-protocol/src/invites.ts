@@ -28,7 +28,7 @@ export const INVITE_SECRET_BYTES = 32;
 export const PENDING_REDEMPTION_TTL_SECONDS = 7 * 86400;
 export const MAX_INVITE_LIFETIME_SECONDS = 7 * 86400;
 
-const PROOF_DOMAIN = "o/invite-proof/v1\0";
+const PROOF_DOMAIN = "aurotrone/invite-proof/v1\0";
 
 export type InviteLink = { invite_id: string; secret: Bytes; root_fp: KeyFingerprint };
 
@@ -37,7 +37,7 @@ export function generateInviteSecret(): { invite_id: string; secret: Bytes } {
 }
 
 export async function deriveInviteProofKey(secret: Uint8Array): Promise<Bytes> {
-  return hkdfSha256(secret, "o/invite/v1", "proof-key", 32);
+  return hkdfSha256(secret, "aurotrone/invite/v1", "proof-key", 32);
 }
 
 export async function inviteSecretHash(proofKey: Uint8Array): Promise<string> {

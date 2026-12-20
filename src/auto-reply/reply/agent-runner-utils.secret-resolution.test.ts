@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 
 const { resolveSecrets, scopedTargets } = vi.hoisted(() => ({
   resolveSecrets: vi.fn(),
@@ -23,11 +23,11 @@ const { resolveQueuedReplyExecutionConfig } = await import("./agent-runner-utils
 const { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } =
   await import("../../config/config.js");
 
-const secretResult = (resolvedConfig: OConfig) => ({
+const secretResult = (resolvedConfig: AurotroneConfig) => ({
   resolvedConfig,
 });
-const sourceConfig: OConfig = {};
-function expectScope(config: OConfig, accountId?: string) {
+const sourceConfig: AurotroneConfig = {};
+function expectScope(config: AurotroneConfig, accountId?: string) {
   expect(scopedTargets).toHaveBeenCalledWith({ config, channel: "discord", accountId });
 }
 
@@ -43,8 +43,8 @@ beforeEach(() => {
 afterEach(clearRuntimeConfigSnapshot);
 
 it("resolves base runtime targets, then active channel/account targets from originating context", async () => {
-  const baseResolved: OConfig = { tools: { profile: "coding" } };
-  const scopedResolved: OConfig = { tools: { profile: "full" } };
+  const baseResolved: AurotroneConfig = { tools: { profile: "coding" } };
+  const scopedResolved: AurotroneConfig = { tools: { profile: "full" } };
   resolveSecrets
     .mockResolvedValueOnce(secretResult(baseResolved))
     .mockResolvedValueOnce(secretResult(scopedResolved));
@@ -91,7 +91,7 @@ it("skips scoped channel resolution when no active channel can be resolved", asy
 });
 
 it("prefers the runtime snapshot as the base config for secret resolution", async () => {
-  const runtimeConfig: OConfig = { tools: { profile: "coding" } };
+  const runtimeConfig: AurotroneConfig = { tools: { profile: "coding" } };
   setRuntimeConfigSnapshot(runtimeConfig, sourceConfig);
   scopedTargets.mockReturnValue({
     targetIds: new Set<string>(),

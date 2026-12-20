@@ -1,5 +1,5 @@
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { tableHasColumn } from "../state/o-state-db-schema-helpers.js";
+import { tableHasColumn } from "../state/aurotrone-state-db-schema-helpers.js";
 
 export function selectTemplateBootstrapProvenanceColumns(db: EngineConnection): string {
   const sourcePath = tableHasColumn(db, "template_installs", "bootstrap_source_path")

@@ -1,13 +1,13 @@
 import { listAgentEntries } from "../agents/agent-roster.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
 /**
  * @deprecated Untyped, non-enumerable SDK compatibility for third-party plugins built
  * against releases through 2026.9.x; internal code must not read this projection.
  * Remove after 2027-01-02. Use canonical cfg.agents.entries, or listAgentIds /
- * resolveAgentConfig from o/plugin-sdk/agent-runtime instead.
+ * resolveAgentConfig from aurotrone/plugin-sdk/agent-runtime instead.
  */
-export function attachAgentListProjection(config: OConfig): OConfig {
+export function attachAgentListProjection(config: AurotroneConfig): AurotroneConfig {
   const agents = config.agents;
   if (!agents || typeof agents !== "object" || Array.isArray(agents)) {
     return config;

@@ -5,9 +5,9 @@ import {
 } from "../../../infra/device-pairing-worker.js";
 import { getPairedDevice } from "../../../infra/device-pairing.js";
 import { prepareUserProfileRoleAuthority } from "../../../state/user-channel-identity-operations.js";
-import { ensureCanonicalUserProfileForOIdIdentity } from "../../../state/user-profile-writes.js";
+import { ensureCanonicalUserProfileForAurotroneIdIdentity } from "../../../state/user-profile-writes.js";
 import { retireSupersededDeviceTokenClients } from "../../device-token-client-lifecycle.js";
-import { oIdSubjectRolePolicy } from "../../o-id/tunnel-principal.js";
+import { aurotroneIdSubjectRolePolicy } from "../../aurotrone-id/tunnel-principal.js";
 import { GatewayOperatorAccessDeniedError } from "../../operator-access-policy.js";
 import { operatorRoleSubject } from "../../operator-role-enforcement.js";
 import { resolveOperatorRolePolicyForAssignment } from "../../operator-role-policy.js";
@@ -19,13 +19,13 @@ import type {
   GatewayConnectPhaseContext,
 } from "./message-handler-types.js";
 
-export async function prepareOIdMemberConnect(
+export async function prepareAurotroneIdMemberConnect(
   context: GatewayConnectPhaseContext,
   state: AuthenticatedGatewayConnect,
   isConnectAuthorizationCurrent: () => boolean,
 ): Promise<string[] | null | undefined> {
   const { role, authMethod, authResult, device, devicePublicKey } = state;
-  const principal = authResult.oId;
+  const principal = authResult.aurotroneId;
   if (
     role !== "operator" ||
     authMethod !== "trusted-proxy" ||
@@ -39,12 +39,12 @@ export async function prepareOIdMemberConnect(
     return null;
   }
   try {
-    const profile = await ensureCanonicalUserProfileForOIdIdentity({
+    const profile = await ensureCanonicalUserProfileForAurotroneIdIdentity({
       accountId: principal.accountId,
     });
     const authority = await prepareUserProfileRoleAuthority(profile.id);
     const roleScopes =
-      oIdSubjectRolePolicy(principal, () =>
+      aurotroneIdSubjectRolePolicy(principal, () =>
         resolveOperatorRolePolicyForAssignment(
           profile.id,
           authority?.role ?? null,
@@ -79,7 +79,7 @@ export async function prepareOIdMemberConnect(
     if (change && device && devicePublicKey) {
       await executeDevicePairingMutation(
         {
-          type: "devicePairing.setOIdMemberGrant",
+          type: "devicePairing.setAurotroneIdMemberGrant",
           input: {
             deviceId: device.id,
             publicKey: devicePublicKey,

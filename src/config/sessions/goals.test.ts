@@ -26,7 +26,7 @@ const goalState = (overrides: Partial<SessionGoal>): SessionGoal => ({
 });
 
 describe("session goals", () => {
-  const fixture = useTempSessionsFixture("o-session-goals-");
+  const fixture = useTempSessionsFixture("aurotrone-session-goals-");
   const sessionKey = "agent:main:telegram:direct:123";
 
   const scope = () => ({ storePath: fixture.storePath(), sessionKey });

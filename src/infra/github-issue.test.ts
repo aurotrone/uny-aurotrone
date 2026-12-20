@@ -112,7 +112,7 @@ it("reconciles a persisted attempt without creating another issue", async () => 
 const rejected = "HTTP/1.1 200 Connection established\r\n\r\nHTTP/2.0 403 Forbidden\r\n\r\n{}";
 const malformedUrls = [
   "javascript:alert(1)",
-  "https://github.com.evil.example/o/o/issues/123",
+  "https://github.com.evil.example/aurotrone/aurotrone/issues/123",
   "https://github.com/aurotrone/aurotrone/issues/123?token=secret",
 ];
 it.each([

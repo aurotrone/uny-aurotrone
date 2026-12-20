@@ -7,10 +7,10 @@ import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import { bindSqliteWorkerDatabase } from "../../infra/sqlite-worker-binding.js";
 import type { SqliteWorkerBackend } from "../../infra/sqlite-worker-contract.js";
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { getOAgentDatabaseIfOpen } from "../../state/o-agent-db.js";
-import type { AgentWorkerOperationContext } from "../../state/o-agent-operation-context.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { getAurotroneAgentDatabaseIfOpen } from "../../state/aurotrone-agent-db.js";
+import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
 import type { SessionEntryLifecycleUpsert } from "./session-accessor.lifecycle-types.js";
 import { hasPendingSessionTranscriptArchives } from "./session-accessor.sqlite-archive-store-kernel.js";
 import { collectLifecycleIdentityChanges } from "./session-accessor.sqlite-identity.js";
@@ -39,7 +39,7 @@ export function commitSessionLifecycleProjection(
   input: SessionLifecycleProjectionCommit,
   { open, writeTransaction, admit, options }: AgentWorkerOperationContext,
 ) {
-  const commit = (database: OAgentDatabase) => {
+  const commit = (database: AurotroneAgentDatabase) => {
     const progressCardResetKeys: string[] = [];
     const projectionReconcileSessionIds: string[] = [];
     const postimages: SessionEntryWritePostimages = new Map();
@@ -161,7 +161,7 @@ export function bindSqliteWorkerBackend(
   binding: { agentId: string },
   context: { database: EngineConnection; databasePath: string },
 ): SqliteWorkerBackend<SessionLifecyclePlanningOperations> {
-  const database = getOAgentDatabaseIfOpen({
+  const database = getAurotroneAgentDatabaseIfOpen({
     agentId: binding.agentId,
     path: context.databasePath,
     env: getSqliteWorkerStateContext().environment,
@@ -194,7 +194,7 @@ export function bindSqliteWorkerBackend(
                 (upsert?.relatedSessionKeys === undefined || !retained.entry.parentSessionKey)
               ? { [retained.sessionKey]: retained.entry }
               : readProjectedLifecycleStore(database, input);
-          const identity = readOAgentDatabaseIdentity(database).identity;
+          const identity = readAurotroneAgentDatabaseIdentity(database).identity;
           return {
             store,
             ...(reuseEntry ? { reuseEntry: true } : {}),

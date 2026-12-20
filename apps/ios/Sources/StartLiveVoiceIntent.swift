@@ -9,12 +9,12 @@ struct StartLiveVoiceIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        OAppModelRegistry.requestLiveVoiceStart()
+        AurotroneAppModelRegistry.requestLiveVoiceStart()
         return .result()
     }
 }
 
-struct OShortcuts: AppShortcutsProvider {
+struct AurotroneShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: StartLiveVoiceIntent(),

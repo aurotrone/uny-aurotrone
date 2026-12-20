@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { ensureContextEnginesInitialized } from "../context-engine/init.js";
 import { disposeContextEngineSources } from "../context-engine/registry.resources.js";
 import { resetContextEngineRuntimeQuarantineForTests } from "../context-engine/registry.test-support.js";
 import { writeFixtureJson } from "./loader-fixture-builders.test-support.js";
-import { loadOPlugins } from "./loader.js";
+import { loadAurotronePlugins } from "./loader.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   EMPTY_PLUGIN_SCHEMA,
@@ -55,7 +55,7 @@ module.exports = { id: ${JSON.stringify(params.id)}, register(api) {
   }
 } };`,
   });
-  writeFixtureJson(plugin.dir, "o.plugin.json", {
+  writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
     id: params.id,
     kind: params.kind,
     contextEngineIds: params.declaredEngineIds,
@@ -78,14 +78,14 @@ it.each([
     kind: "context-engine",
     declaredEngineIds: [engineId],
   });
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: {
       load: { paths: [plugin.file] },
       allow,
       slots: { memory: "none", contextEngine: engineId },
     },
   };
-  const registry = loadOPlugins({
+  const registry = loadAurotronePlugins({
     config,
     workspaceDir,
     cache: false,
@@ -127,7 +127,7 @@ it("keeps canonical denial ahead of mixed-case equal-ID selection", async () => 
     kind: "context-engine",
     declaredEngineIds: ["MiXeD-demo"],
   });
-  const registry = loadOPlugins({
+  const registry = loadAurotronePlugins({
     config: {
       plugins: {
         load: { paths: [plugin.file] },
@@ -168,7 +168,7 @@ it("rebuilds declared factories when switching engines on the same owner", async
     }),
     writeEnginePlugin({ workspaceDir, id: "ordinary", engineIds: [] }),
   ];
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: {
       load: { paths: plugins.map((plugin) => plugin.file) },
       entries: {
@@ -179,13 +179,13 @@ it("rebuilds declared factories when switching engines on the same owner", async
       slots: { memory: "none", contextEngine: "first" },
     },
   };
-  const initial = loadOPlugins({
+  const initial = loadAurotronePlugins({
     config,
     workspaceDir,
     cache: false,
     runtimeSideEffects: true,
   });
-  let replacement: ReturnType<typeof loadOPlugins> | undefined;
+  let replacement: ReturnType<typeof loadAurotronePlugins> | undefined;
   try {
     expect(fs.readFileSync(path.join(workspaceDir, "registrations"), "utf8")).toBe(
       "secondary-capability\nvendor\nordinary\n",
@@ -196,11 +196,11 @@ it("rebuilds declared factories when switching engines on the same owner", async
       engineId: "first",
       owner: "plugin:vendor",
     });
-    const nextConfig: OConfig = {
+    const nextConfig: AurotroneConfig = {
       ...config,
       plugins: { ...config.plugins, slots: { memory: "none", contextEngine: "second" } },
     };
-    replacement = loadOPlugins({
+    replacement = loadAurotronePlugins({
       config: nextConfig,
       workspaceDir,
       cache: false,
@@ -224,7 +224,7 @@ it("rebuilds declared factories when switching engines on the same owner", async
       "vendor-service",
     ]);
 
-    const unchanged = loadOPlugins({
+    const unchanged = loadAurotronePlugins({
       config: nextConfig,
       workspaceDir,
       cache: false,
@@ -300,14 +300,14 @@ it.each(["standalone", "logical-turn"] as const)(
         declaredEngineIds: ["existing-engine"],
       }),
     ];
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: {
         load: { paths: plugins.map((plugin) => plugin.file) },
         allow: ["unrelated-plugin"],
         slots: { memory: "existing-engine", contextEngine: "existing-engine" },
       },
     };
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       config,
       workspaceDir,
       cache: false,

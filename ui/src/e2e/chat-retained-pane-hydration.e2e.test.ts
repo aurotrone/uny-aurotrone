@@ -73,7 +73,7 @@ suite.define(() => {
       });
       const link = (key: string) =>
         page.locator(`.sidebar-recent-session[data-session-key="${key}"] a`);
-      const visible = page.locator('o-chat-pane[aria-hidden="false"]');
+      const visible = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
       await page.goto(new URL(controlUiSessionPath(source), suite.server.baseUrl).href);
       await visible.getByText(question, { exact: true }).waitFor();
       expect(await gateway.getRequests("sessions.branches.list")).toHaveLength(0);
@@ -145,21 +145,21 @@ suite.define(() => {
       const expectRoute = (key: string) =>
         expect.poll(() => new URL(page.url()).pathname).toBe(controlUiSessionPath(key));
       await page.goto(new URL(controlUiSessionPath(sessionKeys[0]), suite.server.baseUrl).href);
-      await expect.poll(() => page.locator("o-chat-pane").count()).toBe(1);
+      await expect.poll(() => page.locator("aurotrone-chat-pane").count()).toBe(1);
       for (const [index, key] of sessionKeys.slice(1).entries()) {
         if (key === sessionKeys[2]) {
           await gateway.deferNext("chat.startup", { sessionKey: key });
         }
         await link(key).click();
         await expectRoute(key);
-        await expect.poll(() => page.locator("o-chat-pane").count()).toBe(index + 2);
+        await expect.poll(() => page.locator("aurotrone-chat-pane").count()).toBe(index + 2);
       }
       const startupScope = { match: { sessionKey: sessionKeys[2] } };
       await gateway.waitForRequest("chat.startup", startupScope);
       await gateway.resolveDeferred("chat.startup", undefined, startupScope);
       await expect.poll(() => hydrationSince(sessionKeys[2])).toEqual(hydrationMethods);
       expect(await gateway.getRequests("sessions.branches.list")).toHaveLength(0);
-      const visiblePane = page.locator('o-chat-pane[aria-hidden="false"]');
+      const visiblePane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
       await visiblePane.getByText("Retained session transcript.", { exact: true }).waitFor();
       const connectBefore = await count("connect");
       await gateway.closeLatest(1012, "retained pane reconnect proof");
@@ -206,7 +206,7 @@ suite.define(() => {
         message: { role: "assistant", content: [{ type: "text", text: "Done." }] },
       });
       await page.waitForFunction((sessionKey) => {
-        const pane = [...document.querySelectorAll("o-chat-pane")].find(
+        const pane = [...document.querySelectorAll("aurotrone-chat-pane")].find(
           (element) => (element as HTMLElement & { sessionKey?: string }).sessionKey === sessionKey,
         ) as (HTMLElement & { state?: { chatMessages?: unknown[] } }) | undefined;
         return JSON.stringify(pane?.state?.chatMessages ?? []).includes("Done.");

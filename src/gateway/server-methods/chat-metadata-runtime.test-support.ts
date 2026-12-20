@@ -15,7 +15,7 @@ import * as catalogRuntime from "../../agents/prepared-model-catalog.js";
 import { bindPreparedModelRuntimeAuth } from "../../agents/prepared-model-runtime-auth.js";
 import { isPreparedModelCatalogFull } from "../../agents/prepared-model-runtime.full-catalog.js";
 import type { PreparedModelRuntimeSnapshot } from "../../agents/prepared-model-runtime.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import * as pluginRuntime from "../../plugins/runtime.js";
@@ -106,7 +106,7 @@ export function createDraftChatMetadataScope(
   };
 }
 
-export function createOpenAIChatMetadataConfig(modelIds = ["gpt-5.6-luna"]): OConfig {
+export function createOpenAIChatMetadataConfig(modelIds = ["gpt-5.6-luna"]): AurotroneConfig {
   return {
     agents: {
       defaults: {
@@ -119,7 +119,7 @@ export function createOpenAIChatMetadataConfig(modelIds = ["gpt-5.6-luna"]): OCo
 }
 
 export function createChatMetadataOwner(
-  config: OConfig,
+  config: AurotroneConfig,
   id: string,
   credentials: AgentCredentialMap = {},
   provider = "test",
@@ -161,7 +161,7 @@ export function createChatMetadataOwner(
 }
 
 export function createChatMetadataHarness(
-  initialConfig: OConfig = { agents: { entries: { main: {} } } },
+  initialConfig: AurotroneConfig = { agents: { entries: { main: {} } } },
   runtimeOptions: {
     useDefaultProjection?: boolean;
     onChanged?: () => void;
@@ -256,7 +256,7 @@ export function createChatMetadataHarness(
     startup: (params: Partial<Parameters<typeof runtime.readStartup>[0]> = {}) =>
       runtime.readStartup({ agentId: "main", ...params }),
     refresh: runtime.refresh,
-    setConfig(next: OConfig) {
+    setConfig(next: AurotroneConfig) {
       config = next;
     },
     setAuthStore(next: AuthProfileStore | undefined) {

@@ -9,7 +9,7 @@ const TEST_UNDICI_RUNTIME_DEPS_KEY = "__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__";
 const lookupMock = vi.hoisted(() => vi.fn());
 const redirectRefusal = "Refusing to follow cross-origin redirect for POST request body";
 const homeOptions = {
-  prefix: "o-mcp-oauth-redirect-",
+  prefix: "aurotrone-mcp-oauth-redirect-",
   skipSessionCleanup: true,
   env: { AUROTRONE_CONFIG_PATH: undefined, AUROTRONE_STATE_DIR: undefined },
 };

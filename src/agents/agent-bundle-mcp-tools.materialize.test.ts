@@ -1,7 +1,7 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import "../test-utils/prepare-compiled-subprocesses.js";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { validateToolArguments } from "o/plugin-sdk/llm";
+import { validateToolArguments } from "aurotrone/plugin-sdk/llm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { getPluginToolMeta } from "../plugins/tool-metadata.js";

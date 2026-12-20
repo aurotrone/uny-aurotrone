@@ -46,7 +46,7 @@ type AcknowledgmentState = {
 };
 
 const acknowledgments = resolveGlobalSingleton(
-  Symbol.for("o.providerReviewAcknowledgments"),
+  Symbol.for("aurotrone.providerReviewAcknowledgments"),
   () => new WeakMap<object, AcknowledgmentState>(),
 );
 

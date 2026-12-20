@@ -1,13 +1,13 @@
 import {
-  type OConfig as AurotroneConfig,
+  type AurotroneConfig as AurotroneConfig,
   createAccountListHelpers,
   hasConfiguredAccountValue,
   normalizeAccountId,
   normalizeOptionalAccountId,
-} from "o/plugin-sdk/account-resolution";
-import { coerceSecretRef } from "o/plugin-sdk/secret-input";
-import { canResolveEnvSecretRefInReadOnlyPath } from "o/plugin-sdk/secret-ref-readonly";
-import { normalizeOptionalString as normalizeString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/account-resolution";
+import { coerceSecretRef } from "aurotrone/plugin-sdk/secret-input";
+import { canResolveEnvSecretRefInReadOnlyPath } from "aurotrone/plugin-sdk/secret-ref-readonly";
+import { normalizeOptionalString as normalizeString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type {
   FeishuAccountConfig,
   FeishuConfig,

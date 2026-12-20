@@ -1,14 +1,14 @@
-import { AsyncWorkScope } from "o/plugin-sdk/concurrency-runtime";
-import type { callGatewayFromCli } from "o/plugin-sdk/gateway-runtime";
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
-import { createNonExitingRuntime, defaultRuntime } from "o/plugin-sdk/runtime-env";
+import { AsyncWorkScope } from "aurotrone/plugin-sdk/concurrency-runtime";
+import type { callGatewayFromCli } from "aurotrone/plugin-sdk/gateway-runtime";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import { createNonExitingRuntime, defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const gatewayMocks = vi.hoisted(() => ({
   callGatewayFromCli: vi.fn<typeof callGatewayFromCli>(async () => ({ ok: true })),
 }));
 // mock-isolation: Exercise request policy without opening a real Gateway transport.
-vi.mock("o/plugin-sdk/gateway-runtime", () => gatewayMocks);
+vi.mock("aurotrone/plugin-sdk/gateway-runtime", () => gatewayMocks);
 const { callBrowserRequest, runBrowserCliRequest } = await import("./browser-cli-shared.js");
 const gateway = gatewayMocks.callGatewayFromCli;
 const request = (timeout?: string) =>

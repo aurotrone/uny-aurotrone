@@ -14,7 +14,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("keeps Parallel publication metadata on its single web category", () => {
   const metadata = JSON.parse(
-    readFileSync(new URL("../extensions/parallel/o.plugin.json", import.meta.url), "utf8"),
+    readFileSync(new URL("../extensions/parallel/aurotrone.plugin.json", import.meta.url), "utf8"),
   );
   expect(metadata.id).toBe("parallel");
   expect(metadata.categories).toEqual(["web"]);
@@ -25,7 +25,7 @@ function fixture({
   categories = ["tools", "web"],
   metadataCategories = ["web"],
 } = {}) {
-  const repoRoot = tempDirs.make("o-aurohub-metadata-");
+  const repoRoot = tempDirs.make("aurotrone-aurohub-metadata-");
   const packageDir = join(repoRoot, "extensions", "demo");
   const aurohubMetadataDir = join(repoRoot, "tooling", "extensions", "demo");
   const manifest = {
@@ -37,21 +37,21 @@ function fixture({
   const packageJson = {
     name: "@aurotrone/demo",
     version,
-    files: ["index.js", "o.plugin.json"],
+    files: ["index.js", "aurotrone.plugin.json"],
   };
-  writeJsonFile(join(packageDir, "o.plugin.json"), manifest);
+  writeJsonFile(join(packageDir, "aurotrone.plugin.json"), manifest);
   writeJsonFile(join(packageDir, "package.json"), packageJson);
   writeFileSync(join(packageDir, "index.js"), "module.exports = 'frozen runtime';\n");
   const setMetadata = (value: Record<string, unknown>, name = "@aurotrone/demo") => {
     writeJsonFile(join(aurohubMetadataDir, "package.json"), { name, version: "2026.9.3" });
-    writeJsonFile(join(aurohubMetadataDir, "o.plugin.json"), { id: "demo", ...value });
+    writeJsonFile(join(aurohubMetadataDir, "aurotrone.plugin.json"), { id: "demo", ...value });
   };
   setMetadata({
     ...manifest,
     categories: metadataCategories,
     description: "Tooling description must not ship",
   });
-  const manifestPath = join(packageDir, "o.plugin.json");
+  const manifestPath = join(packageDir, "aurotrone.plugin.json");
   const original = readFileSync(manifestPath, "utf8");
   const expectUnchanged = () => expect(readFileSync(manifestPath, "utf8")).toBe(original);
   const expectCleaned = (staged: string) => {
@@ -115,7 +115,7 @@ it.each([
     });
     expect(npm.pluginManifest).toEqual(input.manifest);
     expect(aurohub.packageManifest).toEqual(npm.packageManifest);
-    const nonManifest = (entry: { path: string }) => entry.path !== "package/o.plugin.json";
+    const nonManifest = (entry: { path: string }) => entry.path !== "package/aurotrone.plugin.json";
     expect(aurohub.inventory.filter(nonManifest)).toEqual(npm.inventory.filter(nonManifest));
     input.expectCleaned(staged);
   },

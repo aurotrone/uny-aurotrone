@@ -6,7 +6,7 @@ import {
 import { ErrorCodes } from "../../../packages/gateway-protocol/src/index.js";
 import { resolveRealtimeVoiceAgentContextInstructions } from "../../agents/realtime-bootstrap-context.js";
 import type { TalkRealtimeConfig } from "../../config/types.gateway.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import {
   getRealtimeTranscriptionProvider,
   listRealtimeTranscriptionProviders,
@@ -28,7 +28,7 @@ import {
 import { resolveTalkFileTranscriptionConfig } from "./file-transcription.js";
 
 export async function resolveTalkRealtimeProviderInstructions(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   configuredInstructions?: string;
   sessionKey: string;
@@ -39,7 +39,7 @@ export async function resolveTalkRealtimeProviderInstructions(params: {
     .join("\n\n");
 }
 
-function getVoiceCallStreamingConfig(config: OConfig): {
+function getVoiceCallStreamingConfig(config: AurotroneConfig): {
   provider?: string;
   providers?: Record<string, Record<string, unknown>>;
 } {
@@ -65,7 +65,7 @@ function getVoiceCallStreamingConfig(config: OConfig): {
 }
 
 export function listTalkTranscriptionProviders(
-  config: OConfig,
+  config: AurotroneConfig,
   configuredProviderIds: Iterable<string | undefined>,
 ) {
   const providers = listRealtimeTranscriptionProviders(config);
@@ -86,14 +86,14 @@ export function listTalkTranscriptionProviders(
 }
 
 type RealtimeProviderWithConfig<TConfig extends Record<string, unknown>> = VoiceModelProvider & {
-  resolveConfig?: (ctx: { cfg: OConfig; rawConfig: TConfig }) => TConfig;
-  isConfigured?: (ctx: { cfg: OConfig; providerConfig: TConfig }) => boolean;
-  isConfiguredAsync?: (ctx: { cfg: OConfig; providerConfig: TConfig }) => Promise<boolean>;
-  resolveConfigAsync?: (ctx: { cfg: OConfig; rawConfig: TConfig }) => Promise<TConfig>;
+  resolveConfig?: (ctx: { cfg: AurotroneConfig; rawConfig: TConfig }) => TConfig;
+  isConfigured?: (ctx: { cfg: AurotroneConfig; providerConfig: TConfig }) => boolean;
+  isConfiguredAsync?: (ctx: { cfg: AurotroneConfig; providerConfig: TConfig }) => Promise<boolean>;
+  resolveConfigAsync?: (ctx: { cfg: AurotroneConfig; rawConfig: TConfig }) => Promise<TConfig>;
 };
 
 function voiceProviderConfigContext<T extends Record<string, unknown>>(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   rawConfig: T,
   requestedModel?: string,
   defaultModel?: string,
@@ -111,7 +111,7 @@ function voiceProviderConfigContext<T extends Record<string, unknown>>(
 async function resolveConfiguredVoiceModelDefaultRef<
   TConfig extends Record<string, unknown>,
 >(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   provider: string | undefined;
   providerConfigs: Record<string, TConfig>;
   providers: readonly RealtimeProviderWithConfig<TConfig>[];
@@ -159,7 +159,7 @@ async function resolveConfiguredVoiceModelDefaultRef<
 }
 
 export async function buildTalkRealtimeConfig(
-  config: OConfig,
+  config: AurotroneConfig,
   requestedProvider?: string,
   requestedModel?: string,
 ) {
@@ -203,7 +203,7 @@ export async function buildTalkRealtimeConfig(
 }
 
 export async function buildTalkTranscriptionConfig(
-  config: OConfig,
+  config: AurotroneConfig,
   requestedProvider?: string,
   requestedModel?: string,
   agentId?: string,
@@ -276,7 +276,7 @@ async function configuredOrFalseAsync(
 }
 
 export async function resolveConfiguredRealtimeTranscriptionProvider(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   configuredProviderId?: string;
   providerConfigs: Record<string, RealtimeTranscriptionProviderConfig>;
   requestedModel?: string;
@@ -326,7 +326,7 @@ export async function resolveConfiguredRealtimeTranscriptionProvider(params: {
   throw new Error("No realtime transcription provider registered");
 }
 
-export async function resolveLocalRecordingCaptionModel(config: OConfig, agentId: string) {
+export async function resolveLocalRecordingCaptionModel(config: AurotroneConfig, agentId: string) {
   const selection = await buildTalkTranscriptionConfig(config, undefined, undefined, agentId);
   if (selection.source === "media-understanding") {
     return undefined;

@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createModelVisibilityPolicy } from "../../agents/model-visibility-policy.js";
-import type { OConfig, TransformConfigFileParams } from "../../config/config.js";
+import type { AurotroneConfig, TransformConfigFileParams } from "../../config/config.js";
 import { applyModelDefaults } from "../../config/defaults.js";
 import { stampConfigWriteMetadata } from "../../config/io.meta.js";
 import type { RuntimeEnv } from "../../runtime.js";
@@ -53,7 +53,7 @@ function makeRuntime(): RuntimeEnv & { logs: string[] } {
   };
 }
 
-function snapshot(sourceConfig: OConfig) {
+function snapshot(sourceConfig: AurotroneConfig) {
   return {
     valid: true,
     hash: "snapshot-hash",
@@ -64,12 +64,12 @@ function snapshot(sourceConfig: OConfig) {
 }
 
 function modelConfig(
-  models: NonNullable<NonNullable<OConfig["agents"]>["defaults"]>["models"],
-): OConfig {
+  models: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["models"],
+): AurotroneConfig {
   return { agents: { defaults: { models } } };
 }
 
-function configure(cfg: OConfig) {
+function configure(cfg: AurotroneConfig) {
   mocks.readRuntimeConfig.mockResolvedValue(cfg);
   mocks.readConfigFileSnapshot.mockResolvedValue(snapshot(cfg));
 }
@@ -78,7 +78,7 @@ function configureModels(models: Parameters<typeof modelConfig>[0]) {
   configure(modelConfig(models));
 }
 
-function writtenConfig(): OConfig {
+function writtenConfig(): AurotroneConfig {
   return mocks.replaceConfigFile.mock.calls[0]?.[0].sourceConfig;
 }
 
@@ -180,7 +180,7 @@ it.each([
 });
 
 it("does not make an unlisted model override invalid on a fresh config", async () => {
-  const cfg: OConfig = {};
+  const cfg: AurotroneConfig = {};
   configure(cfg);
   await modelsAliasesAddCommand("zippy", "aurorouter/deepseek/deepseek-v4-flash", runtime);
   const written = writtenConfig();

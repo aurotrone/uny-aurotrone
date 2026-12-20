@@ -1,8 +1,8 @@
 import type {
   AudioTranscriptionRequest,
   AudioTranscriptionResult,
-} from "o/plugin-sdk/media-understanding";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/media-understanding";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { setDeepgramQueryParam } from "./audio-query.js";
 
 export const DEFAULT_DEEPGRAM_AUDIO_BASE_URL = "https://api.deepgram.com/v1";
@@ -46,7 +46,7 @@ export async function transcribeDeepgramAudio(
     readProviderJsonObjectResponse,
     resolveProviderHttpRequestConfigWithOriginTrust,
     requireTranscriptionText,
-  } = await import("o/plugin-sdk/provider-http");
+  } = await import("aurotrone/plugin-sdk/provider-http");
   const { isDeepgramFluxModel, transcribeDeepgramFluxAudio } = await import("./audio-flux.js");
   const model = params.model?.trim() || DEFAULT_DEEPGRAM_AUDIO_MODEL;
   const flux = isDeepgramFluxModel(model);

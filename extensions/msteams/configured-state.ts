@@ -1,11 +1,11 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   hasConfiguredSecretInput,
   normalizeSecretInputString,
-} from "o/plugin-sdk/secret-input";
+} from "aurotrone/plugin-sdk/secret-input";
 
 export function hasConfiguredMSTeamsChannelState(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): boolean {
   const config = params.cfg.channels?.msteams;

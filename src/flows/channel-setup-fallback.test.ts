@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { setupChannels } from "./channel-setup.js";
 import {
@@ -35,7 +35,7 @@ vi.mock("./channel-setup.prompts.js", factories.prompts);
 vi.mock("./channel-setup.status.js", factories.status);
 
 function runChannelSetup(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   prompter: Record<string, unknown>,
   options?: Parameters<typeof setupChannels>[3],
 ) {
@@ -77,7 +77,7 @@ it.each(["loaded", "unrestricted", "owner-only", "disabled"] as const)(
     const custom = policy === "unrestricted" || policy === "owner-only";
     const channel = custom ? "custom-chat" : "external-chat";
     const label = custom ? "Custom Chat" : "External Chat";
-    const configure = vi.fn(async ({ cfg }: { cfg: OConfig }) => ({
+    const configure = vi.fn(async ({ cfg }: { cfg: AurotroneConfig }) => ({
       cfg: { ...cfg, channels: { [channel]: { token: "fixture-token" } } },
     }));
     activePlugins.mockReturnValue([
@@ -103,7 +103,7 @@ it.each(["loaded", "unrestricted", "owner-only", "disabled"] as const)(
       );
     }
     channelConfigured.mockReturnValue(false);
-    const cfg: OConfig = custom
+    const cfg: AurotroneConfig = custom
       ? {
           plugins: {
             ...(policy === "owner-only" ? { allow: ["workspace-chat"] } : {}),

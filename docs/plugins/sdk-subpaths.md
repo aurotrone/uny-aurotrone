@@ -7,7 +7,7 @@ read_when:
 title: "Plugin SDK subpaths"
 ---
 
-Catalog of the subpaths under `o/plugin-sdk/`. For the authoring guide, see [Plugin SDK overview](/plugins/sdk-overview).
+Catalog of the subpaths under `aurotrone/plugin-sdk/`. For the authoring guide, see [Plugin SDK overview](/plugins/sdk-overview).
 
 Subpaths listed under **Private-local** are excluded from the typed public SDK.
 They serve bundled and separately published official plugins, some as
@@ -38,7 +38,7 @@ host and view types). The contract and Control UI subpaths are browser safe;
 
 ### Control UI conversation dock
 
-`ControlUiHost` from `o/plugin-sdk/control-ui` has this optional member:
+`ControlUiHost` from `aurotrone/plugin-sdk/control-ui` has this optional member:
 
 ```typescript
 dock?: {
@@ -72,10 +72,10 @@ until the operator removes it.
 ### Capability catalog entry
 
 A manifest's `capabilityCatalogEntry` default export satisfies
-`PluginCapabilityCatalogEntry` from `o/plugin-sdk/plugin-entry`:
+`PluginCapabilityCatalogEntry` from `aurotrone/plugin-sdk/plugin-entry`:
 
 ```ts
-import type { PluginCapabilityCatalogEntry } from "o/plugin-sdk/plugin-entry";
+import type { PluginCapabilityCatalogEntry } from "aurotrone/plugin-sdk/plugin-entry";
 import { buildSpeechProvider } from "./speech-provider.js";
 
 export default {
@@ -194,7 +194,7 @@ classification and transcript filename parsing) and `node-crypto-runtime`
   <Accordion title="Provider subpaths">
     | Subpath | Key exports |
     | --- | --- |
-    | `plugin-sdk/provider-auth` | `createProviderApiKeyAuthMethod`, `ensureApiKeyFromOptionEnvOrPrompt`, `upsertAuthProfile`, `upsertApiKeyProfile`, `writeOAuthCredentials`, OpenAI Codex auth-import helpers; `resolveOAgentDir` is deprecated |
+    | `plugin-sdk/provider-auth` | `createProviderApiKeyAuthMethod`, `ensureApiKeyFromOptionEnvOrPrompt`, `upsertAuthProfile`, `upsertApiKeyProfile`, `writeOAuthCredentials`, OpenAI Codex auth-import helpers; `resolveAurotroneAgentDir` is deprecated |
     | `plugin-sdk/vendor-model-row-runtime` | `resolveVendorModelRow`, `VendorModelRow`: the vendor's bundled row for a model a provider serves under its own id |
     | `plugin-sdk/provider-catalog-runtime` | Provider catalog augmentation runtime hook and plugin-provider registry interfaces for contract tests |
     | `plugin-sdk/provider-binary-stream` | Bounded binary streams; see [Provider streams and OAuth helpers](#provider-streams-and-oauth-helpers) |
@@ -296,7 +296,7 @@ classification and transcript filename parsing) and `node-crypto-runtime`
     | `plugin-sdk/gateway-request-authority` | [Caller scopes, identity, attribution, and live guards](/plugins/sdk-runtime/gateway-and-nodes#request-authority) |
     | `plugin-sdk/gateway-runtime` | Gateway client, client start helper, CLI RPC, protocol errors, advertised LAN host resolution, and channel-status patches |
     | `plugin-sdk/websocket-runtime` | Node-compatible `WebSocket`, `WebSocketServer`, and `createWebSocketStream` from the `ws` package, plus observer tickets, keepalive, and upgrade rejection |
-    | `plugin-sdk/config-contracts` | Config types such as `OConfig`, and `resolveGatewayPublicOrigin(cfg)`, which returns the normalized `gateway.publicOrigin` or `undefined` |
+    | `plugin-sdk/config-contracts` | Config types such as `AurotroneConfig`, and `resolveGatewayPublicOrigin(cfg)`, which returns the normalized `gateway.publicOrigin` or `undefined` |
     | `plugin-sdk/plugin-config-runtime` | Deprecated facade; new plugins use `api.pluginConfig` plus the config contract, snapshot, and mutation subpaths |
     | `plugin-sdk/config-mutation` | Transactional config mutation helpers such as `mutateConfigFile`, `replaceConfigFile`, and `logConfigUpdated` |
     | `plugin-sdk/runtime-config-snapshot` | `getRuntimeConfig`, `getRuntimeConfigSnapshot`, and test snapshot setters |
@@ -340,7 +340,7 @@ classification and transcript filename parsing) and `node-crypto-runtime`
     | `plugin-sdk/proxy-capture` | Debug proxy configuration, [async capture](/plugins/sdk-subpaths#asynchronous-proxy-capture), lifecycle helpers, and deprecated synchronous APIs |
     | `plugin-sdk/string-coerce-runtime` | Browser-safe coercion, normalization, timestamps, UTF-16 slicing/truncation, and `safeParseJsonRecord` |
     | `plugin-sdk/widget-html` | Widget CDN origins, complete-document detection, size validation, and tool input errors |
-    | `plugin-sdk/agent-runtime` | Deprecated broad barrel, including `resolveAgentDir`, `resolveDefaultAgentDir`, and the deprecated `resolveOAgentDir`; prefer focused subpaths |
+    | `plugin-sdk/agent-runtime` | Deprecated broad barrel, including `resolveAgentDir`, `resolveDefaultAgentDir`, and the deprecated `resolveAurotroneAgentDir`; prefer focused subpaths |
     | `plugin-sdk/directory-runtime` | Config-backed directory query/dedup |
 
     **Private-local**
@@ -364,7 +364,7 @@ classification and transcript filename parsing) and `node-crypto-runtime`
     | `plugin-sdk/text-autolink-runtime` | File-reference autolink detection |
     | `plugin-sdk/reply-reference` | `createReplyReferencePlanner` |
     | `plugin-sdk/session-transcript-runtime` | [Transcript identity, reads, writes, and catalog pages](/plugins/sdk-runtime/agent#agent-and-session-namespaces) |
-    | `plugin-sdk/sqlite-runtime` | Agent storage through `openOAgentSqliteWorkerStoreV2`. Writable native handles and host SQL/callback helpers are deprecated through 2026-12-31 and removed in the first January 2027 stable release. Also `Generated` and `Selectable` types, `compileSqliteQueryBindings`, `iterateSqliteQuerySync` (consume before closing the database), `sqliteStringSet`, `borrowOAgentDatabase` (returns `{ db, release }`), and `withOAgentDatabaseAsync` |
+    | `plugin-sdk/sqlite-runtime` | Agent storage through `openAurotroneAgentSqliteWorkerStoreV2`. Writable native handles and host SQL/callback helpers are deprecated through 2026-12-31 and removed in the first January 2027 stable release. Also `Generated` and `Selectable` types, `compileSqliteQueryBindings`, `iterateSqliteQuerySync` (consume before closing the database), `sqliteStringSet`, `borrowAurotroneAgentDatabase` (returns `{ db, release }`), and `withAurotroneAgentDatabaseAsync` |
     | `plugin-sdk/sqlite-worker-runtime` | Primitives for worker backends only: `runSqliteDeferredTransactionSync` (its callback must not return a Promise), `admitSqliteSchema`, `tableExists`, `getSqliteDatabaseAdmission`, `publishSqliteDatabaseAdmission` (mark schema-dependent facts with `schemaDependent: true`), `SqliteDatabaseAdmissionKey`, and `hasSqliteWorkerOutcomeUnknown` |
     | `plugin-sdk/cron-store-runtime` | Cron store path/load/save helpers |
     | `plugin-sdk/plugin-state-runtime` | Keyed-state and BLOB contracts, connection pragma, WAL maintenance, and STRICT-schema migration helpers. Plugin-state leases were removed; use SQLite transactions and keyed stores |
@@ -408,7 +408,7 @@ classification and transcript filename parsing) and `node-crypto-runtime`
     | `plugin-sdk/text-grapheme` | `findGraphemeChunkEnd` |
     | `plugin-sdk/text-utility-runtime` | Text and path helpers, grapheme chunk selection, UTF-8 truncation, HTML escaping, and `formatInternationalPhoneNumber` |
     | `plugin-sdk/simple-completion-runtime` | Prepared simple-completion model helpers and assistant text extraction |
-    | `plugin-sdk/status-page` | `renderOMascot`, `AurotroneMascotStyles`, `AurotroneWordmarkTextSvg`, `escapeHtml`. Use fixed, plugin-owned gradient IDs and CSS selectors |
+    | `plugin-sdk/status-page` | `renderAurotroneMascot`, `openAuroMascotStyles`, `openAuroWordmarkTextSvg`, `escapeHtml`. Use fixed, plugin-owned gradient IDs and CSS selectors |
     | `plugin-sdk/host-runtime` | Hostname and SCP host normalization helpers |
     | `plugin-sdk/retry-runtime` | Retry config and retry runner helpers |
     | `plugin-sdk/keyed-async-queue` | `KeyedAsyncQueue` |
@@ -506,8 +506,8 @@ classification and transcript filename parsing) and `node-crypto-runtime`
 ### Provider streams and OAuth helpers
 
 Official plugins using the JavaScript-only provider helpers should import
-`generateOAuthState` from `o/plugin-sdk/provider-oauth-runtime`, not
-`o/plugin-sdk/provider-auth-runtime`. Replace `parseOAuthCallbackInput` with
+`generateOAuthState` from `aurotrone/plugin-sdk/provider-oauth-runtime`, not
+`aurotrone/plugin-sdk/provider-auth-runtime`. Replace `parseOAuthCallbackInput` with
 `parseOAuthAuthorizationInput(input, { state })` from the same module. It also
 accepts a bare code, and throws where the old helper returned `{ error }`. If your
 flow requires the full redirect URL and a returned state, keep both checks. The
@@ -529,7 +529,7 @@ data.
 
 ### Sensitive text redaction
 
-The `o/plugin-sdk/security-runtime` export and its
+The `aurotrone/plugin-sdk/security-runtime` export and its
 `@aurotrone/plugin-sdk/security-runtime` package facade expose
 `redactSensitiveText(text, options?)`, which returns the redacted string. Without
 `options`, it uses logging configuration.
@@ -601,7 +601,7 @@ tables returned by `markdownToIRWithMeta(text, { tableMode: "block" })`. It retu
 
 Use `initializeDebugProxyCaptureAsync`, `captureHttpExchangeAsync`,
 `captureWsEventAsync`, and `finalizeDebugProxyCaptureAsync` from
-`o/plugin-sdk/proxy-capture` for runtime capture.
+`aurotrone/plugin-sdk/proxy-capture` for runtime capture.
 
 - Await initialization, store operations, and capture calls where the flow permits. HTTP capture reads a cloned response body; do not delay handing the original response to its caller.
 - The 2026.9.6 host does not expose these operations. Plugins supporting it must check availability on the module namespace before calling them, and must not fall back to synchronous writes. Features that need capture storage or readback must report it as unavailable.

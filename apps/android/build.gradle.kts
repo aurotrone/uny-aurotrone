@@ -11,7 +11,7 @@ plugins {
 
 // Resolve local defaults once; release callers supply all three Gradle properties.
 extra.set(
-  "AurotroneAndroidVersionDefaults",
+  "openAuroAndroidVersionDefaults",
   providers.exec {
     workingDir(rootDir.resolve("../.."))
     commandLine("node", "--import", "./scripts/tsx.mjs", "scripts/android-version.ts", "--for-build", "--shell")

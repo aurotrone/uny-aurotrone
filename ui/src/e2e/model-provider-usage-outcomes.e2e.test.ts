@@ -173,7 +173,7 @@ suite.define(() => {
       await openaiCard.getByRole("button", { name: "Replace API key" }).click();
       await openaiCard.getByLabel("API key", { exact: true }).fill("synthetic-main-provider-key");
 
-      const agentPicker = page.locator(".settings-sidebar__agent o-agent-select");
+      const agentPicker = page.locator(".settings-sidebar__agent aurotrone-agent-select");
       await agentPicker.locator(".agent-select__trigger").click();
       await agentPicker.getByRole("option", { name: "Writer", exact: true }).click();
       await expect.poll(scope).toContain("Accounts for Writer");

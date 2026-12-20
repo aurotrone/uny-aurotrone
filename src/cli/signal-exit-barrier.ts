@@ -7,7 +7,7 @@ type CliExitSignal = keyof typeof cliSignalExitCodes;
 
 type SignalExitOwner = (code: number | string, reason?: string) => void;
 const processExitOwner = resolveGlobalSingleton<{ current?: SignalExitOwner }>(
-  Symbol.for("o.signalExitOwner"),
+  Symbol.for("aurotrone.signalExitOwner"),
   () => ({}),
 );
 
@@ -29,19 +29,19 @@ export function registerSignalExitOwner(owner: SignalExitOwner): () => void {
 }
 
 const activeBarriers = resolveGlobalSet<SignalExitBarrier>(
-  Symbol.for("o.signalExitBarriers"),
+  Symbol.for("aurotrone.signalExitBarriers"),
   "close-and-restart",
 );
 const activeGates = resolveGlobalSet<{
   finished: Promise<void>;
   interrupt?: (signal?: CliExitSignal, reason?: string) => void;
-}>(Symbol.for("o.signalExitGates"), "close-and-restart");
+}>(Symbol.for("aurotrone.signalExitGates"), "close-and-restart");
 const activeFinalizers = resolveGlobalSet<SignalExitBarrier>(
-  Symbol.for("o.signalExitFinalizers"),
+  Symbol.for("aurotrone.signalExitFinalizers"),
   "close-and-restart",
 );
 const signalObservers = resolveGlobalSet<unknown>(
-  Symbol.for("o.signalExitObservers"),
+  Symbol.for("aurotrone.signalExitObservers"),
   "close-and-restart",
 );
 
@@ -251,7 +251,7 @@ export function installCliSignalExitHandlers(): () => void {
 const gatewayStartupSignals = resolveGlobalSingleton<{
   stop?: CliExitSignal;
   handOff?: () => void;
-}>(Symbol.for("o.gatewayStartupSignals"), () => ({}));
+}>(Symbol.for("aurotrone.gatewayStartupSignals"), () => ({}));
 
 export async function withGatewayStartupSignalOwner<T>(run: () => T | Promise<T>): Promise<T> {
   const finished = createDeferredCore();

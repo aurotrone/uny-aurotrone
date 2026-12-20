@@ -31,7 +31,7 @@ const props = {
   sessionKey: "agent:main:one",
   connectionEpoch: 1,
   asyncQuestionStorage: owner,
-  messages: [{ role: "assistant", oAsyncDelivery: question }],
+  messages: [{ role: "assistant", aurotroneAsyncDelivery: question }],
   onAsyncQuestionSubmit: vi.fn(async () => true),
 };
 
@@ -135,7 +135,7 @@ it.each([saved, { ...saved, edited: false, reopenedAfterBoundary: "earlier-compl
       messages: [
         {
           role: "assistant",
-          oAsyncDelivery: { ...question, questions: [{ title: "Different question?" }] },
+          aurotroneAsyncDelivery: { ...question, questions: [{ title: "Different question?" }] },
         },
       ],
     });
@@ -233,7 +233,7 @@ it("keeps a dismissed answer out of pending questions after reload and later com
     ...props,
     messages: [
       ...props.messages,
-      { role: "user", content: "Continue with the default", __o: { id: "next", seq: 2 } },
+      { role: "user", content: "Continue with the default", __aurotrone: { id: "next", seq: 2 } },
       { role: "assistant", content: "Done", phase: "final_answer", stopReason: "stop" },
     ],
   };
@@ -338,7 +338,7 @@ it("reopens from Undo against the latest completion boundary, not the dismissed 
         phase: "final_answer",
         stopReason: "stop",
         content: "Finished the requested work.",
-        __o: { id: `final-${runId}`, seq: index + 2, runTerminal: true },
+        __aurotrone: { id: `final-${runId}`, seq: index + 2, runTerminal: true },
       })),
     ],
   };
@@ -574,7 +574,7 @@ it.each(["mounted", "reloaded"] as const)(
     const activeProps = {
       ...props,
       onAsyncQuestionSubmit: submit,
-      messages: [{ role: "assistant", oAsyncDelivery: multiQuestion }],
+      messages: [{ role: "assistant", aurotroneAsyncDelivery: multiQuestion }],
     };
     const initial = createAsyncQuestionPresentation(current, activeProps);
     const panel = createAsyncQuestionPanelProps(multiQuestion, initial, {});

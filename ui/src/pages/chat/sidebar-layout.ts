@@ -37,7 +37,7 @@ export {
 
 const SIDEBAR_DEFAULT_WIDTH_PX = 480;
 const SIDEBAR_DEFAULT_HEIGHT_PX = 360;
-export const SIDEBAR_GEOMETRY_COMMIT_EVENT = "o-sidebar-geometry-commit";
+export const SIDEBAR_GEOMETRY_COMMIT_EVENT = "aurotrone-sidebar-geometry-commit";
 
 function createSidebarColumn(): SidebarColumn {
   return {

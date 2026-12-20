@@ -24,7 +24,7 @@ afterEach(() => {
 });
 
 function createFixture(enabled: boolean) {
-  const root = tempDirs.make("o-cli-cold-inspect-");
+  const root = tempDirs.make("aurotrone-cli-cold-inspect-");
   const pluginRoot = tempDirs.make("plugin-", root);
   const bundledRoot = tempDirs.make("bundled-", root);
   const fixture = createColdPluginFixture({

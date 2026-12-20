@@ -1,5 +1,5 @@
-import { uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
-import { escapeHtml } from "o/plugin-sdk/text-utility-runtime";
+import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { escapeHtml } from "aurotrone/plugin-sdk/text-utility-runtime";
 
 type MatrixQaMediaMessageType = "m.audio" | "m.file" | "m.image" | "m.video";
 

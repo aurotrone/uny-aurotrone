@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveSlackEnterpriseUserTeamId } from "./enterprise-user-route.js";
 import { registerSlackInstallationState } from "./installation-identity-state.js";
@@ -11,7 +11,7 @@ const { createClient, usersInfo, teamsList } = vi.hoisted(() => ({
 
 vi.mock("./client.js", () => ({ createSlackLookupClient: createClient }));
 
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   channels: { slack: { botToken: "sending-fixture", userToken: "read-only-fixture" } },
 };
 const userId = "U12345678";

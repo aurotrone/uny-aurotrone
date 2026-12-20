@@ -2,9 +2,9 @@ import type { SqliteWorkerCommand } from "../../infra/sqlite-worker-contract.js"
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
 import { createLazyRuntimeModule } from "../../shared/lazy-runtime.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { loadMutableCronStoreInWorker } from "./load.worker.js";
 import { registerCronQuarantineInDatabase } from "./quarantine.kernel.js";
 import { recordCronRunInDatabase } from "./run-history.kernel.js";
@@ -169,7 +169,7 @@ export function isCronStateWorkerCommand(command: {
 
 export function executeCronStateCommand(
   command: SqliteWorkerCommand<CronStateWorkerOperations>,
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
 ): CronStateWorkerOperations[keyof CronStateWorkerOperations]["output"] {
   switch (command.type) {
     case "cron.importLegacyMemberSources":
@@ -211,7 +211,7 @@ export function executeCronStateCommand(
       }
       return proactive.provisionDefaultProactiveJobInWorker(database, command.input);
     case "cron.registerQuarantine":
-      return runOStateWriteTransaction(
+      return runAurotroneStateWriteTransaction(
         ({ db }) => registerCronQuarantineInDatabase(db, command.input),
         { database, path: database.path, env: getSqliteWorkerStateContext().environment },
         { operationLabel: command.type },
@@ -237,7 +237,7 @@ export function executeCronStateCommand(
       }
       return mutation.mutateCronJobsInWorker(database, command.input);
     case "cron.recordRun":
-      return runOStateWriteTransaction(
+      return runAurotroneStateWriteTransaction(
         ({ db }) => recordCronRunInDatabase(db, command.input),
         { database, path: database.path, env: getSqliteWorkerStateContext().environment },
         { operationLabel: command.type },
@@ -286,7 +286,7 @@ export function executeCronStateCommand(
         ? maintenance.scheduleUnownedCronJobsInWorker(database, command.input)
         : maintenance.recordCronFailureAlertOutcomeInWorker(database, command.input);
     case "cron.initializeRunReceipts":
-      return runOStateWriteTransaction(
+      return runAurotroneStateWriteTransaction(
         ({ db }) => ensureCronRunReceiptSchema(db),
         { database, path: database.path, env: getSqliteWorkerStateContext().environment },
         { operationLabel: "cron.run-receipt.initialize" },

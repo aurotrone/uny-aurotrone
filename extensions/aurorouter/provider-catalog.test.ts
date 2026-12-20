@@ -1,6 +1,6 @@
-import type { ProviderRuntimeModel } from "o/plugin-sdk/plugin-entry";
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
-import * as ssrfRuntime from "o/plugin-sdk/ssrf-runtime";
+import type { ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AuroRouterCapabilityOffer } from "./capability-offers.js";
 import { selectOpenCodeProxyOffer } from "./opencode-offer.js";

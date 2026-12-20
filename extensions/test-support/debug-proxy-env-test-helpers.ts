@@ -33,15 +33,15 @@ export function installDebugProxyTestResetHooks() {
 
   afterEach(async () => {
     const { closeDebugProxyCaptureStore, finalizeDebugProxyCaptureAsync } =
-      await import("o/plugin-sdk/proxy-capture");
-    const { closeOStateDatabaseAsync, closeOStateDatabaseForTest } =
-      await import("o/plugin-sdk/sqlite-runtime-testing");
+      await import("aurotrone/plugin-sdk/proxy-capture");
+    const { closeAurotroneStateDatabaseAsync, closeAurotroneStateDatabaseForTest } =
+      await import("aurotrone/plugin-sdk/sqlite-runtime-testing");
     const errors: unknown[] = [];
     for (const cleanup of [
       finalizeDebugProxyCaptureAsync,
       closeDebugProxyCaptureStore,
-      closeOStateDatabaseAsync,
-      closeOStateDatabaseForTest,
+      closeAurotroneStateDatabaseAsync,
+      closeAurotroneStateDatabaseForTest,
     ]) {
       try {
         await cleanup();

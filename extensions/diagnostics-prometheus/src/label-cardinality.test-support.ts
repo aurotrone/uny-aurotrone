@@ -18,11 +18,11 @@ export function cardinalityEvents(sessions = 10_800): DiagnosticEventPayload[] {
     }
   }
   for (const clientKind of [
-    "o-control-ui",
-    "o-macos",
-    "o-ios",
+    "aurotrone-control-ui",
+    "aurotrone-macos",
+    "aurotrone-ios",
     "cli",
-    "o-worker",
+    "aurotrone-worker",
     "gateway-client",
   ] as const) {
     for (const source of ["wire", "internal"] as const) {

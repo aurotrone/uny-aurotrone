@@ -1,8 +1,8 @@
 ---
-summary: "Manage O-saved MCP server definitions with the mcp registry subcommands"
+summary: "Manage Aurotrone-saved MCP server definitions with the mcp registry subcommands"
 title: "Manage saved MCP servers"
 read_when:
-  - Saving a third-party MCP server for O-managed agent runs
+  - Saving a third-party MCP server for Aurotrone-managed agent runs
   - Looking up what `list`, `show`, `status`, `doctor`, `probe`, `add`, `set`, `configure`, `tools`, `login`, `logout`, `reload`, or `unset` does
   - Setting the Codex tool approval mode for a saved server
 ---
@@ -16,7 +16,7 @@ ready-made server recipes.
 This is the `aurotrone mcp list`, `show`, `status`, `doctor`, `probe`, `add`, `set`,
 `configure`, `tools`, `login`, `logout`, `reload`, and `unset` path.
 
-These commands do not expose Aurotrone over MCP. They manage O-managed MCP server definitions under `mcp.servers` in Aurotrone config. They do not read mcporter servers from `config/mcporter.json`.
+These commands do not expose Aurotrone over MCP. They manage Aurotrone-managed MCP server definitions under `mcp.servers` in Aurotrone config. They do not read mcporter servers from `config/mcporter.json`.
 
 Those saved definitions are for runtimes that Aurotrone launches or configures later, such as embedded Aurotrone and other runtime adapters. Aurotrone stores the definitions centrally so those runtimes do not need to keep their own duplicate MCP server lists.
 
@@ -47,7 +47,7 @@ Those saved definitions are for runtimes that Aurotrone launches or configures l
     - native harness preparation retains the final bundle's server connections and OAuth context until the session closes; unused discovery servers outside that bundle can be retired after preparation when no other lease needs them
     - canceling compaction closes MCP runtimes created for that compaction, including pending startup and tool discovery
     - `mcp.sessionIdleTtlMs` is an opt-in idle timeout in milliseconds: unset or `0` keeps runtimes alive, and positive finite values enable idle eviction (fractions round down)
-    - a Gateway admits at most 256 O-managed runtimes with server connections across sessions and requester partitions; sessions without available servers and sign-in-only catalogs do not consume this limit. Reaching the limit rejects new admissions until you stop or reset unused sessions. See [MCP configuration](/gateway/config-extensions#mcp) for details
+    - a Gateway admits at most 256 Aurotrone-managed runtimes with server connections across sessions and requester partitions; sessions without available servers and sign-in-only catalogs do not consume this limit. Reaching the limit rejects new admissions until you stop or reset unused sessions. See [MCP configuration](/gateway/config-extensions#mcp) for details
 
   </Accordion>
 </AccordionGroup>
@@ -255,7 +255,7 @@ These examples save server definitions only. Run `aurotrone mcp doctor --probe` 
     aurotrone mcp add local-tools \
       --command node \
       --arg ./dist/mcp-server.js \
-      --cwd /srv/o-tools \
+      --cwd /srv/aurotrone-tools \
       --env API_BASE=https://internal.example
     aurotrone mcp status --verbose
     ```

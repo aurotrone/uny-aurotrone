@@ -1,10 +1,10 @@
-import { getAsyncWorkSignal } from "o/plugin-sdk/concurrency-runtime";
+import { getAsyncWorkSignal } from "aurotrone/plugin-sdk/concurrency-runtime";
 import {
   formatMemoryIndexRebuildGuidance,
   readMemorySearchManagerStatus,
   resolveMemoryIndexIdentityDiagnostic,
   type MemoryEmbeddingProbeResult,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
   defaultRuntime,
   formatCliJsonFailure,
@@ -13,20 +13,20 @@ import {
   shortenHomePath,
   theme,
   withProgress,
-} from "o/plugin-sdk/memory-core-host-runtime-cli";
+} from "aurotrone/plugin-sdk/memory-core-host-runtime-cli";
 import {
   resolveMemorySearchConfig,
   resolveMemorySearchIndexConfig,
-  type OConfig,
-} from "o/plugin-sdk/memory-core-host-runtime-core";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
 import {
   resolveMemoryFtsState,
   resolveMemoryVectorState,
-} from "o/plugin-sdk/memory-core-host-status";
-import { formatByteSize } from "o/plugin-sdk/number-runtime";
-import { captureRuntimeConfigAsyncReader } from "o/plugin-sdk/runtime-config-snapshot";
-import { asNullableRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { terminalText } from "o/plugin-sdk/terminal-safe-text";
+} from "aurotrone/plugin-sdk/memory-core-host-status";
+import { formatByteSize } from "aurotrone/plugin-sdk/number-runtime";
+import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { terminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
 import {
   readSelectedMemoryProviderStatus,
   resolveForeignMemorySlotOwner,
@@ -82,7 +82,7 @@ function formatMemoryIndexIdentityWarning(
 }
 async function runSelectedMemoryProviderStatus(
   opts: MemoryCommandOptions,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   owner: string,
 ) {
   if (opts.deep || opts.index) {

@@ -9,8 +9,8 @@ import { readGatewayLoginParams } from "../../commands/models/auth-login-gateway
 import { acquireGatewayLock } from "../../infra/gateway-lock.js";
 import { captureGatewayStateOwner } from "../../infra/gateway-state-owner.js";
 import * as providerPersistence from "../../plugins/provider-auth-persistence.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { writeCatalogPlugin } from "./models-catalog-fixture.test-support.js";
 import {
   connectModelsReader,
@@ -25,7 +25,7 @@ const provider = "owner-login-fixture";
 const profileId = `${provider}:owner`;
 const token = "owner-login-synthetic-gateway-token";
 
-async function withGatewayOwner<T>(state: OTestState, operation: () => Promise<T>) {
+async function withGatewayOwner<T>(state: AurotroneTestState, operation: () => Promise<T>) {
   const lock = await acquireGatewayLock({ env: state.env, allowInTests: true, role: "gateway" });
   if (!lock) {
     throw new Error("Could not acquire real Gateway ownership");
@@ -57,7 +57,7 @@ async function finishLogin(client: Awaited<ReturnType<typeof startModelsGateway>
   return result;
 }
 
-async function writePlugin(state: OTestState, baseUrl: string) {
+async function writePlugin(state: AurotroneTestState, baseUrl: string) {
   const pluginPath = await writeCatalogPlugin(
     state,
     provider,
@@ -117,7 +117,7 @@ it("discovers plugins.load.paths using the selected read-only config and honors 
     authChoice: `${provider}/fixture-key`,
     agentId: undefined,
   });
-  expect(existsSync(resolveOStateSqlitePath(state.env))).toBe(false);
+  expect(existsSync(resolveAurotroneStateSqlitePath(state.env))).toBe(false);
 
   for (const policy of [
     { entries: { [provider]: { enabled: false } } },
@@ -128,7 +128,7 @@ it("discovers plugins.load.paths using the selected read-only config and honors 
       readGatewayLoginParams({ provider }, "login", new AbortController().signal),
     ).rejects.toThrow("No Gateway-compatible login");
   }
-  expect(existsSync(resolveOStateSqlitePath(state.env))).toBe(false);
+  expect(existsSync(resolveAurotroneStateSqlitePath(state.env))).toBe(false);
 });
 
 it.for(["allowed", "non-admin", "shared"] as const)(
@@ -192,7 +192,7 @@ it.for(["allowed", "non-admin", "shared"] as const)(
         const { client, port } = gateway;
         try {
           await gateway.server.startupSettled;
-          const owner = captureGatewayStateOwner(resolveOStateSqlitePath(state.env));
+          const owner = captureGatewayStateOwner(resolveAurotroneStateSqlitePath(state.env));
           expect(owner?.role).toBe("gateway");
           if (!owner?.ownerId) {
             throw new Error("The real Gateway did not acquire state ownership");

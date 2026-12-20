@@ -13,7 +13,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => setActivePluginRegistry(createEmptyPluginRegistry()));
 
 function createHookRegistry() {
-  const workspaceDir = tempDirs.make("o-hooks-status-");
+  const workspaceDir = tempDirs.make("aurotrone-hooks-status-");
   const registry = createEmptyPluginRegistry();
   registry.hooks.push(
     createCustomHook({ pluginId: "live-hooks", name: "live-plugin-hook", events: ["command:new"] }),

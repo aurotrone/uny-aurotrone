@@ -1,4 +1,4 @@
-import { runUtf8CommandWithTimeout } from "o/plugin-sdk/process-runtime";
+import { runUtf8CommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
 import {
   resolveQaConvexBrokerConnection,
   runQaConvexLookup,

@@ -100,7 +100,7 @@ function scheduler(stateDir: string, pending: Promise<void>[]) {
 async function withResources(
   run: (db: DatabaseSync, schedule: ReturnType<typeof scheduler>) => Promise<void>,
 ) {
-  await withStateDirEnv("o-maintenance-resources-", async ({ stateDir }) => {
+  await withStateDirEnv("aurotrone-maintenance-resources-", async ({ stateDir }) => {
     resetCommandQueueStateForTest();
     const db = new DatabaseSync(path.join(stateDir, "registration.sqlite"));
     db.exec("CREATE TABLE probe(value INTEGER); INSERT INTO probe VALUES (42)");

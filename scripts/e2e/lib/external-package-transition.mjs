@@ -8,7 +8,7 @@ let result;
 if (command === "schema") {
   const stateDir = process.env.AUROTRONE_STATE_DIR;
   assert(stateDir, "explicit isolated state directory required");
-  const databasePath = path.join(stateDir, "state", "o.sqlite");
+  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
   const database = new DatabaseSync(databasePath, { readOnly: true });
   try {
     const publishedVersion = Number(database.prepare("PRAGMA user_version").get().user_version);

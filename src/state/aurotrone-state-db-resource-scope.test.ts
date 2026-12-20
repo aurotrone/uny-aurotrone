@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { expect, it, vi } from "vitest";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  createODatabaseMaintenanceScope as createScope,
-  getODatabaseMaintenanceScope as currentScope,
-  observeODatabaseMaintenanceResource as observeResource,
-} from "./o-state-db-async-lifecycle.js";
+  createAurotroneDatabaseMaintenanceScope as createScope,
+  getAurotroneDatabaseMaintenanceScope as currentScope,
+  observeAurotroneDatabaseMaintenanceResource as observeResource,
+} from "./aurotrone-state-db-async-lifecycle.js";
 
 it("keeps resource custody unprivileged and preserves inherited owner validity", async () => {
   const runtime = createScope();

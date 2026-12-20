@@ -9,8 +9,8 @@ import * as sqliteQueries from "../../infra/kysely-sync.js";
 import * as auditReaders from "../../infra/sqlite-audit-record-store.async.js";
 import { createSqliteAuditRecordStore } from "../../infra/sqlite-audit-record-store.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import * as stateReader from "../../state/o-state-db-readonly.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import * as stateReader from "../../state/aurotrone-state-db-readonly.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import {
   SYSTEM_AGENT_AUDIT_MAX_ENTRIES,
   SYSTEM_AGENT_AUDIT_SCOPE,
@@ -28,8 +28,8 @@ import type { GatewayRequestHandlerOptions } from "./types.js";
 
 function requestChanges(overrides: Partial<GatewayRequestHandlerOptions> = {}) {
   const respond = vi.fn();
-  const pending = systemChangesHandlers["o.changes.list"]!({
-    req: { type: "req", id: "changes", method: "o.changes.list" },
+  const pending = systemChangesHandlers["aurotrone.changes.list"]!({
+    req: { type: "req", id: "changes", method: "aurotrone.changes.list" },
     params: {},
     respond,
     client: null,
@@ -78,7 +78,7 @@ function createAuditStores(env: NodeJS.ProcessEnv) {
 function withAuditStores(
   run: (fixture: ReturnType<typeof createAuditStores> & { stateDir: string }) => Promise<void>,
 ) {
-  return withTestDir({ prefix: "o-system-changes-" }, (stateDir) => {
+  return withTestDir({ prefix: "aurotrone-system-changes-" }, (stateDir) => {
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     return run({ ...createAuditStores(process.env), stateDir });
   });
@@ -132,21 +132,21 @@ function seedOperation(
   );
 }
 
-describe("o.changes.list", () => {
+describe("aurotrone.changes.list", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   });
 
   it("does not disclose a delayed rejected read", async () => {
-    await withTestDir({ prefix: "o-system-changes-delayed-" }, async (stateDir) => {
+    await withTestDir({ prefix: "aurotrone-system-changes-delayed-" }, async (stateDir) => {
       vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
       const read =
         createDeferredCore<
-          Awaited<ReturnType<typeof stateReader.executeExistingOStateRead>>
+          Awaited<ReturnType<typeof stateReader.executeExistingAurotroneStateRead>>
         >();
-      vi.spyOn(stateReader, "executeExistingOStateRead")
+      vi.spyOn(stateReader, "executeExistingAurotroneStateRead")
         .mockReturnValueOnce(read.promise)
         .mockResolvedValue({
           ok: true,

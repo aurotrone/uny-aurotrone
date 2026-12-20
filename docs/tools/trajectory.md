@@ -35,7 +35,7 @@ Send in the active session (alias `/trajectory`):
 Aurotrone writes the bundle under the workspace:
 
 ```text
-.aurotrone/trajectory-exports/o-trajectory-<session>-<timestamp>/
+.aurotrone/trajectory-exports/aurotrone-trajectory-<session>-<timestamp>/
 ```
 
 Pass a relative output directory name to override it:
@@ -134,7 +134,7 @@ Events are written as JSON Lines with this schema marker:
 
 ```json
 {
-  "traceSchema": "o-trajectory",
+  "traceSchema": "aurotrone-trajectory",
   "schemaVersion": 1
 }
 ```
@@ -158,7 +158,7 @@ omitted when the session did not capture the corresponding runtime data.
 ## Capture storage
 
 With SQLite, Aurotrone writes a private log for each session next to the agent
-database, under `o-agent.sqlite.trajectories/` for the default store.
+database, under `aurotrone-agent.sqlite.trajectories/` for the default store.
 The directory follows the database name for custom and shared stores. File names
 use a hash of the session ID. Aurotrone uses its shared file writer but keeps
 trajectory events out of the Gateway log and its OpenTelemetry log export.
@@ -209,7 +209,7 @@ can be removed after retaining any needed diagnostic data.
 export AUROTRONE_TRAJECTORY=0
 ```
 
-This disables runtime trajectory capture before starting O.
+This disables runtime trajectory capture before starting Aurotrone.
 `/export-trajectory` can still export the transcript branch, but runtime-only
 data such as compiled context, provider artifacts, and prompt metadata may be
 missing.
@@ -224,7 +224,7 @@ default cleanup timeout is 10,000 ms. On slow disks or large stores, set
 export AUROTRONE_TRAJECTORY_FLUSH_TIMEOUT_MS=30000
 ```
 
-This controls when Aurotrone logs an `o-trajectory-flush` timeout and
+This controls when Aurotrone logs an `aurotrone-trajectory-flush` timeout and
 continues; it does not change the trajectory size caps. To tune all agent
 cleanup steps that do not pass an explicit timeout, set
 `AUROTRONE_AGENT_CLEANUP_TIMEOUT_MS`.

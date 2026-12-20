@@ -2,9 +2,9 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { testing as sessionBindingTesting } from "../../infra/outbound/session-binding-service.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import {
   initSessionState,
   writeSessionStore as writeSessionStoreFast,
@@ -19,7 +19,7 @@ async function createStorePath(prefix: string) {
 }
 afterEach(async () => {
   sessionBindingTesting.resetSessionBindingAdaptersForTests();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await Promise.all(roots.splice(0).map((root) => fs.rm(root, { recursive: true, force: true })));
 });
 describe("bound ACP reset routing", () => {
@@ -44,7 +44,7 @@ describe("bound ACP reset routing", () => {
       expectedRotation: true,
     },
   ])("$name", async (scenario) => {
-    const storePath = await createStorePath("o-rawbody-acp-reset-");
+    const storePath = await createStorePath("aurotrone-rawbody-acp-reset-");
     const sessionKey = "agent:codex:acp:binding:discord:default:feedface";
     const existingSessionId = "session-existing";
     await writeSessionStoreFast(storePath, {
@@ -82,7 +82,7 @@ describe("bound ACP reset routing", () => {
         },
         ...(bindings ? { bindings } : {}),
         channels: { discord: { allowFrom: ["*"] } },
-      } as OConfig,
+      } as AurotroneConfig,
     });
 
     expect(result.resetTriggered).toBe(scenario.expectedRotation);

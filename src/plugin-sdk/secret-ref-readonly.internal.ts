@@ -1,8 +1,8 @@
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { isBuiltInDefaultSecretProviderRef } from "../secrets/ref-contract.js";
 
 export function canResolveEnvSecretRefInReadOnlyPath(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   provider: string;
   id: string;
 }): boolean {

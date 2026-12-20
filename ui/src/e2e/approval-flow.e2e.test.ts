@@ -25,11 +25,11 @@ function approval(id: string, command: string, createdAtMs: number, sessionKey =
 }
 
 function approvalInboxButton(page: Page) {
-  return page.locator("o-sidebar-attention .sidebar-issues-button");
+  return page.locator("aurotrone-sidebar-attention .sidebar-issues-button");
 }
 
 function approvalInboxPanel(page: Page) {
-  return page.locator("o-sidebar-attention #sidebar-issues-panel");
+  return page.locator("aurotrone-sidebar-attention #sidebar-issues-panel");
 }
 const inlineApproval = (page: Page, id: string) =>
   page.locator(`.chat-inline-approval [data-approval-id="${id}"]`);
@@ -135,7 +135,7 @@ suite.define(() => {
       exact: true,
     });
     await opener.press("Enter");
-    const dialog = page.locator("o-exec-approval").getByRole("dialog");
+    const dialog = page.locator("aurotrone-exec-approval").getByRole("dialog");
     await dialog.getByRole("button", { name: /: Preview second report$/ }).press("Enter");
     await dialog.locator('[data-approval-id="second"]').waitFor();
     await page.clock.fastForward(31_000);
@@ -179,7 +179,7 @@ suite.define(() => {
         .locator(".exec-approval-prompt .exec-approval-host")
         .count(),
     ).toBe(0);
-    expect(await page.locator("o-modal-dialog").count()).toBe(0);
+    expect(await page.locator("aurotrone-modal-dialog").count()).toBe(0);
     await inlineApproval(page, initial.id)
       .getByRole("button", { name: "Request details", exact: true })
       .click();
@@ -192,7 +192,7 @@ suite.define(() => {
     await request("approval-other", "echo other", 2_000, "agent:main:other");
 
     await approvalInboxButton(page).waitFor();
-    expect(await page.locator("o-modal-dialog").count()).toBe(0);
+    expect(await page.locator("aurotrone-modal-dialog").count()).toBe(0);
     expect(await page.getByText("echo other", { exact: true }).count()).toBe(0);
 
     await approvalInboxButton(page).click();
@@ -205,7 +205,7 @@ suite.define(() => {
     await inlineApproval(page, "approval-inline")
       .getByRole("button", { name: "1 more pending" })
       .click();
-    const modal = page.locator("o-exec-approval .exec-approval-card");
+    const modal = page.locator("aurotrone-exec-approval .exec-approval-card");
     await modal.locator(".exec-approval-list__item", { hasText: "echo other" }).click();
     await expect.poll(() => modal.getAttribute("data-approval-id")).toBe("approval-other");
     expect(await modal.locator(".exec-approval-title").textContent()).toContain(
@@ -218,7 +218,7 @@ suite.define(() => {
       .poll(() => modal.locator(".exec-approval-title").textContent(), { timeout: 15_000 })
       .toContain("Review navigation updated");
     await page.keyboard.press("Escape");
-    await page.locator("o-modal-dialog").waitFor({ state: "hidden" });
+    await page.locator("aurotrone-modal-dialog").waitFor({ state: "hidden" });
     await inlineApproval(page, "approval-inline")
       .getByRole("button", { name: "1 more pending" })
       .click();
@@ -264,7 +264,7 @@ suite.define(() => {
       } else {
         await opener.press("Enter");
       }
-      const dialog = page.locator("o-exec-approval").getByRole("dialog");
+      const dialog = page.locator("aurotrone-exec-approval").getByRole("dialog");
       const pending = dialog.getByRole("button", { name: /: Preview violet survey notes$/ });
       if (mobile) {
         await pending.tap();
@@ -302,7 +302,7 @@ suite.define(() => {
       .locator('.agent-chat__mobile-approval [data-approval-id="dense-active"]')
       .getByRole("button", { name: "22 more pending", exact: true })
       .tap();
-    const card = page.locator("o-exec-approval .exec-approval-card");
+    const card = page.locator("aurotrone-exec-approval .exec-approval-card");
     const selected = card.locator(".exec-approval-command");
     const insideScrollViewport = await selected.evaluate((element) => {
       const scrollRegion = element.closest(".exec-approval-modal-content")!;
@@ -363,7 +363,7 @@ suite.define(() => {
       });
     }
     await inlineApproval(page, "command").getByRole("button", { name: "2 more pending" }).click();
-    const modal = page.locator("o-exec-approval .exec-approval-card");
+    const modal = page.locator("aurotrone-exec-approval .exec-approval-card");
     for (const [id, agentId] of requesters) {
       const name = `Triage (${agentId})`;
       const row = modal.getByRole("button", {

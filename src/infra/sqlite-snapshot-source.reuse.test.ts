@@ -161,9 +161,9 @@ async function inFreshIsolate<T>(
   }) => T,
 ): Promise<Awaited<T>> {
   const slots = [
-    "o.sqliteReusableSnapshots",
-    "o.sqliteReusableSnapshotScopes",
-    "o.sqliteLentSnapshots",
+    "aurotrone.sqliteReusableSnapshots",
+    "aurotrone.sqliteReusableSnapshotScopes",
+    "aurotrone.sqliteLentSnapshots",
   ].map((name) => Symbol.for(name));
   const store = globalThis as Record<PropertyKey, unknown>;
   const saved = slots.map((slot) => [slot, store[slot]] as const);

@@ -1,5 +1,5 @@
 import { createDeferred } from "../../test/helpers/promise.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
 export function createStartupGate(afterRelease: () => void = () => {}) {
   const entered = createDeferred();
@@ -19,7 +19,7 @@ export function createGatewayStartupTestState(
   label: string,
   env: Record<string, string | undefined> = {},
 ) {
-  return createOTestState({
+  return createAurotroneTestState({
     label,
     layout: "home",
     env: {

@@ -32,9 +32,9 @@ vi.mock("../infra/update-repair-agent.runtime.js", () => ({
   prepareUpdateRepairInference: mocks.selected,
   runUpdateRepairTurn: mocks.turn,
 }));
-vi.mock("../infra/tmp-o-dir.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/tmp-o-dir.js")>()),
-  resolvePreferredOTmpDir: () => {
+vi.mock("../infra/tmp-aurotrone-dir.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/tmp-aurotrone-dir.js")>()),
+  resolvePreferredAurotroneTmpDir: () => {
     if (!mocks.handoff) {
       throw new Error("Private handoff binding required");
     }

@@ -1,4 +1,4 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
 internal const val SIDEBAR_SESSION_ROSTER_LIMIT = 200
 internal const val SIDEBAR_SESSION_PAGE_SIZE = 10

@@ -28,7 +28,7 @@ vi.mock("../logging/subsystem.js", async (importOriginal) => {
 });
 
 function createWalFixture(): { header: Buffer; withFrames: Buffer } {
-  const fixtureDir = fs.realpathSync(tempStateDirs.make("o-wal-header-"));
+  const fixtureDir = fs.realpathSync(tempStateDirs.make("aurotrone-wal-header-"));
   const databasePath = path.join(fixtureDir, "header.sqlite");
   using database = openRawDatabase(databasePath);
   database.exec("PRAGMA journal_mode = WAL; PRAGMA wal_autocheckpoint = 0;");
@@ -49,7 +49,7 @@ afterEach(() => {
 });
 
 function prepareCase(kind: (typeof databaseKinds)[number] = "state") {
-  const fixture = databaseFixture(fs.realpathSync(tempStateDirs.make("o-orphan-sidecar-")));
+  const fixture = databaseFixture(fs.realpathSync(tempStateDirs.make("aurotrone-orphan-sidecar-")));
   const databasePath = kind === "state" ? fixture.statePath : fixture.agentPath();
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   return { databasePath, open: kind === "state" ? fixture.state : () => fixture.agent() };

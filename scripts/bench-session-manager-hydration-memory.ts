@@ -8,7 +8,7 @@ import {
   persistSessionTranscriptTurn,
   upsertSessionEntryCore,
 } from "../src/config/sessions/session-accessor.js";
-import { withOTestState } from "../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
 
 const scriptPath = fileURLToPath(import.meta.url);
 const readerSentinel = "AUROTRONE_SESSION_HYDRATION_MEMORY:";
@@ -177,7 +177,7 @@ async function main(): Promise<void> {
     throw new Error("AUROTRONE_BENCH_EVENT_BYTES must be between 1024 and 1048576");
   }
 
-  await withOTestState({ label: "session-hydration-memory" }, async (state) => {
+  await withAurotroneTestState({ label: "session-hydration-memory" }, async (state) => {
     const sessionId = "hydration-memory";
     const sessionKey = "agent:main:hydration-memory";
     const storePath = path.join(state.sessionsDir("main"), "sessions.json");

@@ -32,7 +32,7 @@ mod compact_content {
 
     #[glib::object_subclass]
     impl ObjectSubclass for Content {
-        const NAME: &'static str = "OQuickChatContent";
+        const NAME: &'static str = "AurotroneQuickChatContent";
         type Type = super::QuickChatContent;
         type ParentType = gtk::Box;
     }
@@ -609,7 +609,7 @@ fn widget_belongs_to_surface(url: &Url, surface: &str) -> bool {
         && surface.fragment().is_none()
         && url.origin() == surface.origin()
         && url.path().starts_with(&format!(
-            "{}/__o__/canvas/documents/",
+            "{}/__aurotrone__/canvas/documents/",
             surface.path().trim_end_matches('/')
         ))
 }
@@ -688,7 +688,7 @@ fn validate_widget_url(raw: &str) -> Result<Url, String> {
         .collect::<Result<Vec<_>, String>>()?;
     let Some(capability_index) = segments
         .windows(2)
-        .rposition(|pair| pair == ["__o__", "cap"])
+        .rposition(|pair| pair == ["__aurotrone__", "cap"])
     else {
         return Err("Quick Chat widget URL is missing its capability scope.".to_string());
     };
@@ -696,7 +696,7 @@ fn validate_widget_url(raw: &str) -> Result<Url, String> {
     if segments
         .get(capability_index + 2)
         .is_none_or(String::is_empty)
-        || segments.get(document_index).map(String::as_str) != Some("__o__")
+        || segments.get(document_index).map(String::as_str) != Some("__aurotrone__")
         || segments.get(document_index + 1).map(String::as_str) != Some("canvas")
         || segments.get(document_index + 2).map(String::as_str) != Some("documents")
         || segments.len() < document_index + 5
@@ -819,30 +819,30 @@ mod tests {
     fn layout_requires_a_scoped_canvas_document() {
         let valid = test_widget(
             "status",
-            "https://gateway.example/base/__o__/cap/fixture-capability/__o__/canvas/documents/status/index.html",
+            "https://gateway.example/base/__aurotrone__/cap/fixture-capability/__aurotrone__/canvas/documents/status/index.html",
             "scripts",
         );
         assert!(validate_widget_layout(&valid).is_ok());
         assert!(validate_widget_layout(&test_widget(
             "local",
-            "http://127.0.0.1:18789/__o__/cap/fixture-capability/__o__/canvas/documents/local/index.html",
+            "http://127.0.0.1:18789/__aurotrone__/cap/fixture-capability/__aurotrone__/canvas/documents/local/index.html",
             "scripts",
         ))
         .is_ok());
         assert!(validate_widget_layout(&test_widget(
             "local-v6",
-            "http://[::1]:18789/__o__/cap/fixture-capability/__o__/canvas/documents/local-v6/index.html",
+            "http://[::1]:18789/__aurotrone__/cap/fixture-capability/__aurotrone__/canvas/documents/local-v6/index.html",
             "scripts",
         ))
         .is_ok());
 
         for url in [
             "https://evil.example/widget.html",
-            "http://gateway.example/__o__/cap/fixture-capability/__o__/canvas/documents/status/index.html",
-            "https://gateway.example/__o__/canvas/documents/status/index.html",
-            "https://gateway.example/__o__/cap/fixture-capability/__o__/canvas/documents/%252e%252e/private-file",
-            "https://gateway.example/__o__/cap/fixture-capability/__o__/canvas/documents/%25a%C3%A9/index.html",
-            "https://gateway.example/__o__/cap/fixture-capability/__o__/canvas/documents/%25%E2%82%AC/index.html",
+            "http://gateway.example/__aurotrone__/cap/fixture-capability/__aurotrone__/canvas/documents/status/index.html",
+            "https://gateway.example/__aurotrone__/canvas/documents/status/index.html",
+            "https://gateway.example/__aurotrone__/cap/fixture-capability/__aurotrone__/canvas/documents/%252e%252e/private-file",
+            "https://gateway.example/__aurotrone__/cap/fixture-capability/__aurotrone__/canvas/documents/%25a%C3%A9/index.html",
+            "https://gateway.example/__aurotrone__/cap/fixture-capability/__aurotrone__/canvas/documents/%25%E2%82%AC/index.html",
         ] {
             assert!(validate_widget_layout(&test_widget("status", url, "scripts")).is_err());
         }
@@ -855,7 +855,7 @@ mod tests {
     fn document_revision_changes_widget_identity() {
         let first = test_widget(
             "first",
-            "https://gateway.example/__o__/cap/fixture-capability/__o__/canvas/documents/first/index.html",
+            "https://gateway.example/__aurotrone__/cap/fixture-capability/__aurotrone__/canvas/documents/first/index.html",
             "scripts",
         );
         let generation = GatewayClient::new().generation();
@@ -868,15 +868,15 @@ mod tests {
     #[test]
     fn navigation_stays_on_the_original_document() {
         let allowed = Url::parse(
-            "https://gateway.example/__o__/cap/fixture-capability/__o__/canvas/documents/status/index.html?mode=compact",
+            "https://gateway.example/__aurotrone__/cap/fixture-capability/__aurotrone__/canvas/documents/status/index.html?mode=compact",
         )
         .expect("allowed URL");
         let fragment = Url::parse(
-            "https://gateway.example/__o__/cap/fixture-capability/__o__/canvas/documents/status/index.html?mode=compact#details",
+            "https://gateway.example/__aurotrone__/cap/fixture-capability/__aurotrone__/canvas/documents/status/index.html?mode=compact#details",
         )
         .expect("fragment URL");
         let other = Url::parse(
-            "https://gateway.example/__o__/cap/fixture-capability/__o__/canvas/documents/other/index.html",
+            "https://gateway.example/__aurotrone__/cap/fixture-capability/__aurotrone__/canvas/documents/other/index.html",
         )
         .expect("other URL");
         let mut userinfo_url = allowed.clone();
@@ -932,7 +932,7 @@ mod tests {
         async fn exercise(app: AppHandle) {
             let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
             let root = format!(
-                "http://{}/__o__/cap/fixture",
+                "http://{}/__aurotrone__/cap/fixture",
                 listener.local_addr().unwrap()
             );
             let http = tokio::spawn(async move {
@@ -961,7 +961,7 @@ mod tests {
                     .unwrap();
                 let widget = test_widget(
                     phase,
-                    &format!("{root}/__o__/canvas/documents/{phase}/index.html"),
+                    &format!("{root}/__aurotrone__/canvas/documents/{phase}/index.html"),
                     "strict",
                 );
                 let label = widget_view_label(&widget, owner);

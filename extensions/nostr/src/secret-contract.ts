@@ -1,11 +1,11 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
 import {
   collectSecretInputAssignment,
   createChannelSecretTargetRegistryEntries,
   getChannelRecord,
   type ResolverContext,
   type SecretDefaults,
-} from "o/plugin-sdk/channel-secret-basic-runtime";
+} from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
 
 export const secretTargetRegistryEntries = createChannelSecretTargetRegistryEntries({
   channelKey: "nostr",

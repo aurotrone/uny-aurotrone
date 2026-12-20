@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import net from "node:net";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { resolveBrowserConfig, resolveProfile } from "./config.js";
 import type { BrowserNativeRelayEnsureStatus } from "./extension-native-protocol.js";
 import { readExtensionRelayToken } from "./extension-relay/relay-auth.js";
@@ -22,7 +22,7 @@ async function isRelayPortServed(port: number): Promise<boolean> {
 
 export async function ensureExtensionRelayDaemonProcess(params: {
   port: number;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   entryPath: string;
 }): Promise<BrowserNativeRelayEnsureStatus> {
   const resolved = resolveBrowserConfig(params.cfg.browser, params.cfg);

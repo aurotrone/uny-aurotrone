@@ -1,7 +1,7 @@
 import { resolveAgentConfig } from "../../agents/agent-scope.js";
 import type { PreparedReplyDispatchRuntime } from "../../agents/prepared-model-runtime.types.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   resolveCronModelSelection,
   resolveCronModelSelectionOwner,
@@ -13,7 +13,7 @@ import type { ScheduledSessionAutomation } from "./session-event-contract.js";
 
 export async function resolveScheduledSessionModelSelection(params: {
   automation: ScheduledSessionAutomation;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   agentDir: string;
   workspaceDir: string;

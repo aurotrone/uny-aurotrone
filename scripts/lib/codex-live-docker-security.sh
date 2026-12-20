@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 
-o_codex_live_prepare_security() {
+aurotrone_codex_live_prepare_security() {
   local policy_dir="${1:?policy directory required}"
   local security_options
   local parser
-  CODEX_LIVE_SECURITY_DIR="$(mktemp -d "${RUNNER_TEMP:-/tmp}/o-codex-live.XXXXXX")"
+  CODEX_LIVE_SECURITY_DIR="$(mktemp -d "${RUNNER_TEMP:-/tmp}/aurotrone-codex-live.XXXXXX")"
   CODEX_LIVE_CONTAINER_NAME="${CODEX_LIVE_SECURITY_DIR##*/}"
   CODEX_LIVE_CONTAINER_NAME="${CODEX_LIVE_CONTAINER_NAME//./-}"
   CODEX_LIVE_APPARMOR_ATTEMPTED=0
   CODEX_LIVE_SECURITY_ARGS=(
     --name "$CODEX_LIVE_CONTAINER_NAME"
-    --label "org.o.codex-live-owner=$CODEX_LIVE_CONTAINER_NAME"
+    --label "org.aurotrone.codex-live-owner=$CODEX_LIVE_CONTAINER_NAME"
     --security-opt no-new-privileges
     --security-opt "seccomp=$policy_dir/seccomp.json"
   )
@@ -19,7 +19,7 @@ o_codex_live_prepare_security() {
   if ! printf '%s\n' "$security_options" | grep -q 'name=apparmor'; then
     return 0
   fi
-  if ! o_live_is_ci; then
+  if ! aurotrone_live_is_ci; then
     echo "ERROR: the Codex Docker sandbox needs a temporary AppArmor policy; run this lane on a disposable CI/Testbox runner." >&2
     return 1
   fi
@@ -41,7 +41,7 @@ o_codex_live_prepare_security() {
   CODEX_LIVE_SECURITY_ARGS+=(--security-opt "apparmor=$CODEX_LIVE_CONTAINER_NAME")
 }
 
-o_codex_live_cleanup_security() {
+aurotrone_codex_live_cleanup_security() {
   local container_id
   local owner
   if [[ -z "${CODEX_LIVE_SECURITY_DIR:-}" ]]; then
@@ -49,7 +49,7 @@ o_codex_live_cleanup_security() {
   fi
   container_id="$(docker_e2e_docker_cmd container ls -aq --filter "name=^/$CODEX_LIVE_CONTAINER_NAME$")" || return $?
   if [[ -n "$container_id" ]]; then
-    owner="$(docker_e2e_docker_cmd inspect --format '{{index .Config.Labels "org.o.codex-live-owner"}}' "$container_id")" || return $?
+    owner="$(docker_e2e_docker_cmd inspect --format '{{index .Config.Labels "org.aurotrone.codex-live-owner"}}' "$container_id")" || return $?
     if [[ "$owner" != "$CODEX_LIVE_CONTAINER_NAME" ]]; then
       echo "ERROR: refusing cleanup of a Codex live container owned by another run." >&2
       return 1

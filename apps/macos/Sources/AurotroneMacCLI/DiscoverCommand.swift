@@ -1,5 +1,5 @@
 import Foundation
-import ODiscovery
+import AurotroneDiscovery
 
 struct DiscoveryOptions {
     var timeoutMs: Int = 2000
@@ -46,10 +46,10 @@ func runDiscover(_ args: [String]) async {
     let opts = DiscoveryOptions.parse(args)
     if opts.help {
         print("""
-        o-mac discover
+        aurotrone-mac discover
 
         Usage:
-          o-mac discover [--timeout <ms>] [--json] [--include-local]
+          aurotrone-mac discover [--timeout <ms>] [--json] [--include-local]
 
         Options:
           --timeout <ms>     Discovery window in milliseconds (default: 2000)

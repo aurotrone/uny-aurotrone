@@ -11,7 +11,7 @@ import {
   emitTrustedDiagnosticEventWithPrivateData,
   parseDiagnosticTraceparent,
   waitForDiagnosticEventsDrained,
-} from "o/plugin-sdk/diagnostic-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { runModelCallAndCaptureTraceparent } from "../../../test/e2e/qa-lab/runtime/otel-model-call.test-support.js";
 import { startLocalOtlpReceiver } from "../../../test/e2e/qa-lab/runtime/otel-test-support.js";
@@ -66,7 +66,7 @@ const runBase = { runId: "run-otlp", provider: "openai", model: "gpt-5.6-luna" }
 
 test("bounds tool metric series across collections while preserving span parameter lengths", async () => {
   const { reader } = installTestMeter();
-  const paramsKey = "o.tool.params";
+  const paramsKey = "aurotrone.tool.params";
   await startOtelService({ traces: true, metrics: true });
   for (const iteration of [1, 2]) {
     for (const paramsSummary of [
@@ -78,7 +78,7 @@ test("bounds tool metric series across collections while preserving span paramet
       emit({ type: "tool.execution.blocked", ...tool, deniedReason: "policy", reason: "Blocked" });
     }
     await waitForDiagnosticEventsDrained();
-    const exported = await collectTestMetrics(reader, "o.tool.execution.");
+    const exported = await collectTestMetrics(reader, "aurotrone.tool.execution.");
     if (iteration !== 2) {
       continue;
     }
@@ -193,7 +193,7 @@ test.each(["completed", "error"] as const)(
         }),
       ],
     });
-    const peerTracer = peerProvider.getTracer("o-otel-peer");
+    const peerTracer = peerProvider.getTracer("aurotrone-otel-peer");
     const peerRoot = peerTracer.startSpan("peer.request");
     const peerRootContext = peerRoot.spanContext();
     const inboundParent = createDiagnosticTraceContext({
@@ -284,7 +284,7 @@ test.each(["completed", "error"] as const)(
       const spans = receiver.capturedSpans;
       const spanIds = new Set(spans.map((span) => span.spanId));
       const roots = spans.filter((span) => !span.parentSpanId);
-      const modelSpan = spans.find((span) => span.name === "o.model.call");
+      const modelSpan = spans.find((span) => span.name === "aurotrone.model.call");
 
       expect(spans).toHaveLength(9);
       expect(new Set(spans.map((span) => span.traceId)).size).toBe(1);
@@ -295,14 +295,14 @@ test.each(["completed", "error"] as const)(
       const { traceId, spanId } = modelSpan ?? {};
       expect(outboundContext).toMatchObject({ traceId, spanId });
       expect(spans.find((span) => span.name === "peer.callback")?.parentSpanId).toBe(spanId);
-      const id = (name: string) => spans.find((span) => span.name === `o.${name}`)?.spanId;
+      const id = (name: string) => spans.find((span) => span.name === `aurotrone.${name}`)?.spanId;
       expect(Object.fromEntries(spans.map((span) => [span.name, span.parentSpanId]))).toMatchObject(
         {
-          "o.harness.run": id("message.processed"),
-          "o.run": id("harness.run"),
-          "o.tool.execution": id(outcome === "completed" ? "run" : "harness.run"),
-          "o.context.assembled": id("harness.run"),
-          "o.model.usage": id("message.processed"),
+          "aurotrone.harness.run": id("message.processed"),
+          "aurotrone.run": id("harness.run"),
+          "aurotrone.tool.execution": id(outcome === "completed" ? "run" : "harness.run"),
+          "aurotrone.context.assembled": id("harness.run"),
+          "aurotrone.model.usage": id("message.processed"),
         },
       );
     } finally {
@@ -333,7 +333,7 @@ test("exports cache-write TTL facts without duplicate generic usage", async () =
   await waitForDiagnosticEventsDrained();
   const attrs = sdk.exporter.getFinishedSpans().map((span) => span.attributes);
   const generic = "gen_ai.usage.cache_creation.input_tokens";
-  const local = "o.model_call.usage.cache_creation_input_tokens";
+  const local = "aurotrone.model_call.usage.cache_creation_input_tokens";
   expect(attrs.map((a) => [a[generic], a[local], a[`${local}_1h`], a[`${local}_5m`]])).toEqual([
     [1_000_000, 1_000_000, 400_000, 600_000],
     [0, 0, 0, 0],
@@ -355,7 +355,7 @@ test("leaves message and exec spans parentless when no ancestor was exported", a
   const requestScope = createDiagnosticTraceContext();
   emit({ type: "message.processed", channel: "web", ...completed, trace: requestScope });
   const { emitDiagnosticEventWithTrustedTraceContext } =
-    await import("o/plugin-sdk/plugin-test-runtime");
+    await import("aurotrone/plugin-sdk/plugin-test-runtime");
   emitDiagnosticEventWithTrustedTraceContext({
     type: "exec.process.completed",
     target: "host",
@@ -369,7 +369,7 @@ test("leaves message and exec spans parentless when no ancestor was exported", a
   await service.stop?.(ctx);
 
   const spans = sdk.exporter.getFinishedSpans();
-  expect(spans.map((span) => span.name)).toEqual(["o.message.processed", "o.exec"]);
+  expect(spans.map((span) => span.name)).toEqual(["aurotrone.message.processed", "aurotrone.exec"]);
   for (const span of spans) {
     expect(span.parentSpanContext).toBeUndefined();
     expect(span.spanContext().traceId).not.toBe(requestScope.traceId);
@@ -447,7 +447,7 @@ test.each(["missing", "default-endpoint", "untrimmed", "empty", "mTLS"] as const
   async (kind) => {
     process.env[PRELOAD_ENV] = "0";
     const sentinel = "qa-otel-certificate-path";
-    const certDir = mkdtempSync(path.join(tmpdir(), "o-otel-tls-"));
+    const certDir = mkdtempSync(path.join(tmpdir(), "aurotrone-otel-tls-"));
     onTestFinished(() => rmSync(certDir, { force: true, recursive: true }));
     const certificate = {
       missing: path.join(certDir, `${sentinel}-missing.pem`),
@@ -509,11 +509,11 @@ test("flushes each private generation on restart and leaves global providers unt
         new Set(["traces", "metrics", "logs"]),
       );
       expect(receiver.capturedMetrics.length).toBeGreaterThan(0);
-      const run = receiver.capturedSpans.find((span) => span.name === "o.run");
+      const run = receiver.capturedSpans.find((span) => span.name === "aurotrone.run");
       expect(run?.traceId).toBeTruthy();
       expect(run?.spanId).toBeTruthy();
       expect(
-        receiver.capturedSpans.find((span) => span.name === "o.model.call"),
+        receiver.capturedSpans.find((span) => span.name === "aurotrone.model.call"),
       ).toMatchObject({ traceId: run?.traceId, parentSpanId: run?.spanId });
       expect(
         receiver.capturedLogRecords.find(

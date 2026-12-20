@@ -34,7 +34,7 @@ const gatewayConfig = {
     controlUi: { allowedOrigins: ["*"] },
   },
 };
-const client = { id: "o-control-ui", version: "2026.8.1", platform: "web", mode: "webchat" };
+const client = { id: "aurotrone-control-ui", version: "2026.8.1", platform: "web", mode: "webchat" };
 const deviceContext = {
   clientId: client.id,
   clientMode: client.mode,
@@ -72,7 +72,7 @@ async function prepareSignedControlUiDevice(nonce: string) {
   const { loadOrCreateDeviceIdentity, publicKeyRawBase64UrlFromPem, signDevicePayload } =
     await import("../../../infra/device-identity.js");
   const identityPath = path.join(
-    temporaryIdentityDirs.make("o-build-admission-"),
+    temporaryIdentityDirs.make("aurotrone-build-admission-"),
     "client",
     "credentials.sqlite",
   );

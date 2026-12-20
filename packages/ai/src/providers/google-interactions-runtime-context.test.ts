@@ -74,7 +74,7 @@ describe("Google Interactions turn instructions", () => {
     const messages = convertToLlm([
       {
         role: "custom",
-        customType: "o.system-update",
+        customType: "aurotrone.system-update",
         content: "Saved project facts.",
         display: false,
         details: { kind: "runtime-context", turnScoped: true, replay: "append" },

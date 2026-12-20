@@ -7,7 +7,7 @@ import { MessageChannel, Worker } from "node:worker_threads";
 import {
   rawDataToString,
   REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ,
-} from "o/plugin-sdk/realtime-voice-provider";
+} from "aurotrone/plugin-sdk/realtime-voice-provider";
 import { describe, expect, it, vi } from "vitest";
 import { WebSocketServer } from "ws";
 import { closeOpenAILiveSocket } from "./realtime-quicksilver-protocol.js";

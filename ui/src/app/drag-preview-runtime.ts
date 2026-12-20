@@ -8,9 +8,9 @@ type Thread = NonNullable<DragPreview["thread"]>;
 const SHELL_RESERVE_PREFIXES = ["terminal", "browser", "link-reader", "assistant"];
 const PANEL_RESERVES: ReadonlyArray<readonly [string, readonly string[]]> = [
   [".assistant-panel", ["terminal", "browser", "link-reader"]],
-  ["o-browser-panel", ["terminal"]],
-  ["o-desktop-panel", ["terminal", "browser"]],
-  ["o-link-reader-panel", ["terminal", "browser", "desktop"]],
+  ["aurotrone-browser-panel", ["terminal"]],
+  ["aurotrone-desktop-panel", ["terminal", "browser"]],
+  ["aurotrone-link-reader-panel", ["terminal", "browser", "desktop"]],
 ];
 const THREAD_ROOT = "data-drag-preview-root";
 const THREAD_WIDTH_READERS =
@@ -43,11 +43,11 @@ function navRules(nav: number) {
     rule(".shell > .shell-nav", { width: px }),
     rule(".shell > .content", { "border-inline-start-width": px }),
     rule(
-      "o-toast-host, .refresh-notice, .assistant-panel, o-browser-panel, o-desktop-panel, o-terminal-panel",
+      "aurotrone-toast-host, .refresh-notice, .assistant-panel, aurotrone-browser-panel, aurotrone-desktop-panel, aurotrone-terminal-panel",
       { "--shell-nav-width": px },
     ),
     rule(
-      "o-macos-titlebar-controls",
+      "aurotrone-macos-titlebar-controls",
       isNativeMacWebChromeHost()
         ? undefined
         : {
@@ -72,7 +72,7 @@ function dockRules(dock: Dock) {
     ),
     rule(".shell-config-read-only", right === undefined ? undefined : { "margin-right": right }),
     rule(
-      "o-toast-host, .refresh-notice",
+      "aurotrone-toast-host, .refresh-notice",
       right === undefined ? undefined : { "--shell-dock-reserve-right": right },
     ),
     ...PANEL_RESERVES.map(([selector, reads]) =>

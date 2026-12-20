@@ -3,13 +3,13 @@ import {
   readDatabasePathIdentity,
   type DatabasePathIdentity,
 } from "../../infra/sqlite-worker-identity.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
 import {
-  assertOAgentDatabaseIdentity,
-  isOAgentDatabasePathCurrent,
-  readOAgentDatabaseIdentity,
-} from "../../state/o-agent-db-identity.js";
-import { captureOAgentDatabaseReadValidation } from "../../state/o-agent-db-validation-cache.js";
+  assertAurotroneAgentDatabaseIdentity,
+  isAurotroneAgentDatabasePathCurrent,
+  readAurotroneAgentDatabaseIdentity,
+} from "../../state/aurotrone-agent-db-identity.js";
+import { captureAurotroneAgentDatabaseReadValidation } from "../../state/aurotrone-agent-db-validation-cache.js";
 import type {
   PreparedSessionEntryWorkerRead,
   SessionEntryReadSourcePreparation,
@@ -29,7 +29,7 @@ export async function prepareSessionEntryReadSource(
   const capture = options.prepareSource || options.capturePhysicalSource;
   let validation =
     !options.inspection && capture
-      ? await captureOAgentDatabaseReadValidation(database)
+      ? await captureAurotroneAgentDatabaseReadValidation(database)
       : undefined;
   const validationIdentity = (current: NonNullable<typeof validation>): DatabasePathIdentity => ({
     key: `file:${current.validation.identity}`,
@@ -84,15 +84,15 @@ export async function prepareSessionEntryReadSource(
 }
 
 export function captureSessionEntryReadSource(
-  database: Pick<OAgentDatabase, "agentId" | "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">,
   expectedIdentity: DatabasePathIdentity | undefined,
   unavailableMessage = "Session entry read requires its current durable owner",
 ) {
   if (expectedIdentity) {
-    assertOAgentDatabaseIdentity(database, expectedIdentity);
+    assertAurotroneAgentDatabaseIdentity(database, expectedIdentity);
   }
-  const identity = readOAgentDatabaseIdentity(database);
-  if (typeof identity.identity !== "string" || !isOAgentDatabasePathCurrent(database)) {
+  const identity = readAurotroneAgentDatabaseIdentity(database);
+  if (typeof identity.identity !== "string" || !isAurotroneAgentDatabasePathCurrent(database)) {
     throw new Error(unavailableMessage);
   }
   return {
@@ -105,7 +105,7 @@ export function captureSessionEntryReadSource(
 
 export function assertCapturedSessionEntryReadSource(
   source: CapturedSessionEntryReadSource,
-  database?: Pick<OAgentDatabase, "agentId" | "path" | "db">,
+  database?: Pick<AurotroneAgentDatabase, "agentId" | "path" | "db">,
 ): void {
   if (typeof source.databaseIdentity === "string" && (!database || database.path !== source.path)) {
     assertExistingDatabaseIdentity(
@@ -120,12 +120,12 @@ export function assertCapturedSessionEntryReadSource(
     }
     return;
   }
-  const physical = readOAgentDatabaseIdentity(database);
+  const physical = readAurotroneAgentDatabaseIdentity(database);
   if (
     database.agentId !== source.agentId ||
     physical.identity !== source.databaseIdentity ||
     physical.birthtime !== source.databaseBirthtime ||
-    !isOAgentDatabasePathCurrent(database)
+    !isAurotroneAgentDatabasePathCurrent(database)
   ) {
     throw new Error("Captured session database changed before read");
   }

@@ -4,23 +4,23 @@ import { once } from "node:events";
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { Socket } from "node:net";
 import process from "node:process";
-import type { ChannelGatewayContext } from "o/plugin-sdk/channel-contract";
-import { keepHttpServerTaskAlive, waitUntilAbort } from "o/plugin-sdk/channel-outbound";
-import { channelReadyPatch } from "o/plugin-sdk/gateway-runtime";
-import { sendJsonNoStore as sendJson } from "o/plugin-sdk/http-response-runtime";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
-import { createChannelReplayGuard } from "o/plugin-sdk/persistent-dedupe";
+import type { ChannelGatewayContext } from "aurotrone/plugin-sdk/channel-contract";
+import { keepHttpServerTaskAlive, waitUntilAbort } from "aurotrone/plugin-sdk/channel-outbound";
+import { channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
+import { sendJsonNoStore as sendJson } from "aurotrone/plugin-sdk/http-response-runtime";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { createChannelReplayGuard } from "aurotrone/plugin-sdk/persistent-dedupe";
 import {
   killProcessTree,
   spawnOomScoreAdjusted as spawn,
-} from "o/plugin-sdk/process-runtime";
-import { safeEqualSecret } from "o/plugin-sdk/security-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
+import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   readJsonBodyWithLimit,
   sendHttpRequestRejection,
   WEBHOOK_BODY_READ_DEFAULTS,
-} from "o/plugin-sdk/webhook-request-guards";
+} from "aurotrone/plugin-sdk/webhook-request-guards";
 import { RAFT_CHANNEL_ID, type ResolvedRaftAccount } from "./accounts.js";
 import { dispatchRaftWake } from "./inbound.js";
 

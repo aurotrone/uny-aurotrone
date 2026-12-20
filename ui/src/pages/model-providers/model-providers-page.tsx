@@ -201,8 +201,8 @@ function ModelProvidersPageBody(props: ModelProvidersPageProps) {
 
 export function ModelProvidersPage(props: ModelProvidersPageProps) {
   return (
-    <o-model-providers-page>
+    <aurotrone-model-providers-page>
       <ModelProvidersPageBody {...props} />
-    </o-model-providers-page>
+    </aurotrone-model-providers-page>
   );
 }

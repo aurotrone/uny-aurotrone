@@ -110,7 +110,7 @@ it("adds a configured plugin to participant defaults and denies aurotrone exact-
       expect(JSON.parse(outputs[1]!)).toMatchObject({ owner: false });
       expect(outputs[2]).toMatch(/not found|unknown|unavailable/i);
       expect(outputs[3]).toBe(
-        "aurotrone is outside the tools this run allows. Do not retry o.",
+        "aurotrone is outside the tools this run allows. Do not retry aurotrone.",
       );
       expect(listings[0]).toContain("read");
       expect(listings.every((tools) => tools.includes("aurotrone"))).toBe(true);
@@ -145,7 +145,7 @@ it("adds a configured plugin to participant defaults and denies aurotrone exact-
           version: "1.0.0",
           aurotrone: { extensions: ["./index.cjs"] },
         });
-        await state.writeJson("participant-plugin/o.plugin.json", {
+        await state.writeJson("participant-plugin/aurotrone.plugin.json", {
           id: "participant-proof",
           activation: { onStartup: true },
           contracts: { tools: ["participant_probe"] },

@@ -4,11 +4,11 @@ import fs from "node:fs/promises";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { SUPERVISOR_HINT_ENV_VARS } from "o/plugin-sdk/process-runtime";
-import { closeQaRuntimeStores } from "o/plugin-sdk/qa-runtime";
-import { uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { SUPERVISOR_HINT_ENV_VARS } from "aurotrone/plugin-sdk/process-runtime";
+import { closeQaRuntimeStores } from "aurotrone/plugin-sdk/qa-runtime";
+import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import {
   createQaBundledPluginsDir,
   resolveQaOwnerPluginIdsForProviderIds,
@@ -93,7 +93,7 @@ export type QaGatewayChildParams = {
   forwardHostHome?: boolean;
   mockAuthAgentIds?: readonly string[];
   onListening?: (context: QaGatewayChildListeningContext) => Promise<void> | void;
-  mutateConfig?: (cfg: OConfig) => OConfig;
+  mutateConfig?: (cfg: AurotroneConfig) => AurotroneConfig;
   runtimeEnvPatch?: NodeJS.ProcessEnv;
   rpcPassword?: string;
   onProcessSpawn?: (process: { kind: "gateway" | "cli"; pid: number }) => void;
@@ -165,8 +165,8 @@ export async function prepareQaGatewayChild(
   params: QaGatewayChildParams,
   lifetime: QaGatewayChildLifecycle,
 ) {
-  const tempParentDir = params.command?.tempParentDir ?? resolvePreferredOTmpDir();
-  lifetime.tempRoot = await fs.mkdtemp(path.join(tempParentDir, "o-qa-suite-"));
+  const tempParentDir = params.command?.tempParentDir ?? resolvePreferredAurotroneTmpDir();
+  lifetime.tempRoot = await fs.mkdtemp(path.join(tempParentDir, "aurotrone-qa-suite-"));
   const tempRoot = await fs.realpath(lifetime.tempRoot);
   lifetime.tempRoot = tempRoot;
   const runtimeCwd = tempRoot;
@@ -182,7 +182,7 @@ export async function prepareQaGatewayChild(
     ? path.resolve(gatewayCommand?.cwd ?? runtimeCwd, runtimeEntry)
     : undefined;
   const usesCurrentRuntime = [
-    "o.mjs",
+    "aurotrone.mjs",
     "scripts/run-node.mjs",
     "src/entry.ts",
     "dist/index.mjs",
@@ -329,7 +329,7 @@ export async function prepareQaGatewayChild(
   let gatewayPort = 0;
   let baseUrl = "";
   let wsUrl = "";
-  let cfg!: OConfig;
+  let cfg!: AurotroneConfig;
   let env: NodeJS.ProcessEnv | null = null;
 
   const nodeExecPath = gatewayExecutablePath ?? process.execPath;

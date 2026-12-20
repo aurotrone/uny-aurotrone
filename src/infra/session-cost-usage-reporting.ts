@@ -20,10 +20,10 @@ import { resolveSessionTranscriptReadFence } from "../config/sessions/session-tr
 import { withSessionTranscriptReadSource } from "../config/sessions/session-transcript-read-source.js";
 import { selectVisibleTranscriptEvents } from "../config/sessions/transcript-visible-events.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { canAccess } from "./path-existence.js";
 import {
   loadCapturedSessionCostSummariesFromCache,
@@ -60,7 +60,7 @@ import type {
 type SessionUsageDiagnosticParams = {
   sessionId?: string;
   sessionFile?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId: string;
 };
 
@@ -116,7 +116,7 @@ export async function loadSessionCostSummary(params: {
   reportSignal?: AbortSignal;
   sessionId?: string;
   sessionFile?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId: string;
   sessionTarget?: {
     agentId: string;
@@ -161,7 +161,7 @@ async function readUsageDetail(
   if (!marker) {
     const prepared = prepareUsageCostWorker({
       ...scoped,
-      storePath: resolveOAgentSqlitePath({ agentId: scoped.agentId }),
+      storePath: resolveAurotroneAgentSqlitePath({ agentId: scoped.agentId }),
     });
     return runUsageCostWorker(prepared, operation);
   }

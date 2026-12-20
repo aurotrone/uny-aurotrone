@@ -14,13 +14,13 @@ import { runLegacyStateMigrationSteps } from "../infra/state-migrations.steps.js
 import type { LegacyStateMigrationInvocationPurpose } from "../infra/state-migrations.types.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   hasWorkerPlacementExecutionModeWork,
   migrateWorkerPlacementExecutionMode,
@@ -54,19 +54,19 @@ const STATES: readonly State[] = [
   "failed",
 ];
 
-let state: OTestState;
+let state: AurotroneTestState;
 
 beforeEach(async () => {
-  state = await createOTestState({ scenario: "minimal" });
+  state = await createAurotroneTestState({ scenario: "minimal" });
 });
 
 afterEach(async () => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   await state?.cleanup();
 });
 
 function db() {
-  return openOStateDatabase({ env: state.env }).db;
+  return openAurotroneStateDatabase({ env: state.env }).db;
 }
 
 function seed(

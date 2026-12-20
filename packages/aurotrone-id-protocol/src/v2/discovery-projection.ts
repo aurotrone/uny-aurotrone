@@ -88,7 +88,7 @@ function rows(value: unknown, owner: string) {
 }
 
 function message(domain: string, body: JsonValue) {
-  return utf8(`o/${domain}/v2\0${canonicalize(body)}`);
+  return utf8(`aurotrone/${domain}/v2\0${canonicalize(body)}`);
 }
 
 async function signed(body: Evidence, sign: Sign) {

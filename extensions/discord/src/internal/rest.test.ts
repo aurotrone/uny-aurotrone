@@ -1,5 +1,5 @@
 import { gzipSync } from "node:zlib";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDiscordClient } from "../client.js";
 import { serializeRequestBody } from "./rest-body.js";

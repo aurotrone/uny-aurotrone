@@ -1,21 +1,21 @@
 import {
   execPolicy,
   type EmbeddedRunAttemptParamsV2,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { resolveAgentConfig } from "o/plugin-sdk/agent-scope-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   resolveExecApprovalsFromFile,
   type ExecApprovalsFile,
-} from "o/plugin-sdk/exec-approvals-runtime";
+} from "aurotrone/plugin-sdk/exec-approvals-runtime";
 import type {
-  OExecApprovalFloorsForCodexAppServer,
-  OExecMode,
-  OExecPolicyForCodexAppServer,
+  AurotroneExecApprovalFloorsForCodexAppServer,
+  AurotroneExecMode,
+  AurotroneExecPolicyForCodexAppServer,
 } from "./config-contracts.js";
 import { readExecAsk, readExecSecurity, readRecord } from "./config-utils.js";
 
-export function resolveOExecPolicyForCodexAppServer(params: {
+export function resolveAurotroneExecPolicyForCodexAppServer(params: {
   permissionMode?: EmbeddedRunAttemptParamsV2["permissionMode"];
   execOverrides?: {
     mode?: unknown;
@@ -23,23 +23,23 @@ export function resolveOExecPolicyForCodexAppServer(params: {
     ask?: unknown;
   };
   approvals?: ExecApprovalsFile;
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
-}): OExecPolicyForCodexAppServer {
+}): AurotroneExecPolicyForCodexAppServer {
   if (params.permissionMode === "full") {
-    return resolveOExecPolicy({ mode: "full" });
+    return resolveAurotroneExecPolicy({ mode: "full" });
   }
   const globalExec = readRecord(params.config?.tools?.exec);
-  const globalPolicy = applyOExecPolicyLayer(
-    resolveOExecPolicy({ mode: "full" }, false),
+  const globalPolicy = applyAurotroneExecPolicyLayer(
+    resolveAurotroneExecPolicy({ mode: "full" }, false),
     globalExec,
   );
   const agentId = params.agentId?.trim();
   const agentExec = agentId
     ? readRecord(resolveAgentConfig(params.config ?? {}, agentId)?.tools?.exec)
     : undefined;
-  const basePolicy = applyOExecPolicyLayer(globalPolicy, agentExec);
-  const overridePolicy = applyOExecPolicyLayer(basePolicy, params.execOverrides);
+  const basePolicy = applyAurotroneExecPolicyLayer(globalPolicy, agentExec);
+  const overridePolicy = applyAurotroneExecPolicyLayer(basePolicy, params.execOverrides);
   const approvalFloors = params.approvals
     ? resolveExecApprovalsFromFile({
         file: params.approvals,
@@ -59,32 +59,32 @@ export function resolveOExecPolicyForCodexAppServer(params: {
   if (nextSecurity === overridePolicy.security && nextAsk === overridePolicy.ask) {
     return overridePolicy;
   }
-  return resolveOExecPolicy({ security: nextSecurity, ask: nextAsk });
+  return resolveAurotroneExecPolicy({ security: nextSecurity, ask: nextAsk });
 }
 
-function applyOExecPolicyLayer(
-  base: OExecPolicyForCodexAppServer,
+function applyAurotroneExecPolicyLayer(
+  base: AurotroneExecPolicyForCodexAppServer,
   exec?: { mode?: unknown; security?: unknown; ask?: unknown },
-): OExecPolicyForCodexAppServer {
+): AurotroneExecPolicyForCodexAppServer {
   if (!exec) {
     return base;
   }
   const mode = readExecMode(exec.mode);
   if (mode !== undefined) {
-    return resolveOExecPolicy({ mode });
+    return resolveAurotroneExecPolicy({ mode });
   }
   const security = readExecSecurity(exec.security);
   const ask = readExecAsk(exec.ask);
   if (security === undefined && ask === undefined) {
     return base;
   }
-  return resolveOExecPolicy({ security: security ?? base.security, ask: ask ?? base.ask });
+  return resolveAurotroneExecPolicy({ security: security ?? base.security, ask: ask ?? base.ask });
 }
 
-function resolveOExecPolicy(
-  policy: OExecApprovalFloorsForCodexAppServer & { mode?: OExecMode },
+function resolveAurotroneExecPolicy(
+  policy: AurotroneExecApprovalFloorsForCodexAppServer & { mode?: AurotroneExecMode },
   touched = true,
-): OExecPolicyForCodexAppServer {
+): AurotroneExecPolicyForCodexAppServer {
   const { mode, security, ask } = execPolicy.resolveExecModePolicy({
     mode: policy.mode,
     security: policy.security ?? "full",
@@ -93,7 +93,7 @@ function resolveOExecPolicy(
   return { mode, security, ask, touched };
 }
 
-function readExecMode(value: unknown): OExecMode | undefined {
+function readExecMode(value: unknown): AurotroneExecMode | undefined {
   return value === "deny" ||
     value === "allowlist" ||
     value === "ask" ||

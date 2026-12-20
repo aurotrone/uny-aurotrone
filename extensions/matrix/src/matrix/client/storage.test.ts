@@ -1,15 +1,15 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createPluginStateSyncKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
-  closeOStateDatabaseAsync,
+  closeAurotroneStateDatabaseAsync,
   observeHostDataSql,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { getMatrixRuntime } from "../../runtime.js";
 import { resolveMatrixAccountStorageRoot } from "../../storage-paths.js";
@@ -62,7 +62,7 @@ const leases: SharedMatrixClientLease[] = [];
 beforeEach(() => {
   resetPluginStateStoreForTests();
   logger = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
-  homeDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-matrix-storage-"));
+  homeDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-matrix-storage-"));
   stateDir = path.join(homeDir, ".aurotrone");
   fs.mkdirSync(stateDir, { recursive: true });
   installMatrixTestRuntime({
@@ -75,7 +75,7 @@ afterEach(async () => {
   await Promise.allSettled(leases.splice(0).map((lease) => lease.release({ mode: "discard" })));
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
   fs.rmSync(homeDir, { recursive: true, force: true });
 });
@@ -283,7 +283,7 @@ it("preserves completed imports and retries a later archive failure with an unre
     "synthetic migration archive denied",
   );
   rename.mockRestore();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
   const expectPreservedState = () => {
     expect(recoveryStore().lookup("current")).toEqual(recoveryKey);
@@ -299,7 +299,7 @@ it("preserves completed imports and retries a later archive failure with an unre
   ).resolves.toBe("retry-token");
   resetPluginStateStoreForTests();
   await maybeMigrateLegacyStorage({ storagePaths: paths });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
   expectPreservedState();
   expect(fs.existsSync(migrationPath)).toBe(false);
@@ -364,7 +364,7 @@ it("refuses retired storage metadata without selecting or rewriting its root", a
   const source = fs.readFileSync(sourcePath, "utf8");
   await expect(resolveRotatedDevice()).rejects.toThrow("Install Aurotrone 2026.9.5");
   expect(fs.readFileSync(sourcePath, "utf8")).toBe(source);
-  expect(fs.existsSync(path.join(old.rootDir, "state", "o.sqlite"))).toBe(false);
+  expect(fs.existsSync(path.join(old.rootDir, "state", "aurotrone.sqlite"))).toBe(false);
 });
 it.each(["recovery-key", "idb-snapshot"])(
   "reuses July SQLite %s on rotation",
@@ -493,11 +493,11 @@ it.each(["fresh", "rotated", "sqlite-crypto"])("persists %s without host SQL", a
     stateStore(openMatrixRecoveryKeyStoreOptions(seeded.rootDir)).register("current", recoveryKey);
     stateStore(julyLegacyCryptoStoreOptions(seeded.rootDir)).register("current", migration);
   }
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const observation = observeHostDataSql();
   try {
     if (rootKind === "fresh") {
-      expect(fs.existsSync(path.join(seeded.rootDir, "state", "o.sqlite"))).toBe(false);
+      expect(fs.existsSync(path.join(seeded.rootDir, "state", "aurotrone.sqlite"))).toBe(false);
     }
     const client = await createMatrixClient({
       ...clientAuth,
@@ -535,11 +535,11 @@ it.each(["fresh", "rotated", "sqlite-crypto"])("persists %s without host SQL", a
     });
     await store.deleteAllData();
     await store.freezeSyncCursorPersistence();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const deleted = await SqliteBackedMatrixSyncStore.create(seeded.rootDir);
     expect(deleted.hasSavedSync()).toBe(false);
     expect(deleted.getSyncToken()).toBeNull();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     for (const method of observation.calls) {
       expect(method).not.toHaveBeenCalled();
     }
@@ -555,7 +555,7 @@ it.each([
 ] as const)("admits %s storage generation", async (_name, overrides, sharesStore) => {
   const auth = authFor("default");
   seedMetadata(auth);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const changed = { ...auth, ...overrides };
   const monitor = await acquire(auth, "monitor");
   const compatible = await acquire(auth);

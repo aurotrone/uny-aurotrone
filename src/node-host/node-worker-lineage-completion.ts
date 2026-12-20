@@ -1,7 +1,7 @@
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-import { runExistingOStateWriteTransaction } from "../state/o-state-db-existing-write.js";
-import type { DB as OStateDatabase } from "../state/o-state-db.generated.js";
-import { getOStateFeatureSchemaSql } from "../state/o-state-feature-schema.js";
+import { runExistingAurotroneStateWriteTransaction } from "../state/aurotrone-state-db-existing-write.js";
+import type { DB as AurotroneStateDatabase } from "../state/aurotrone-state-db.generated.js";
+import { getAurotroneStateFeatureSchemaSql } from "../state/aurotrone-state-feature-schema.js";
 import type { NodeWorkerCleanupBinding } from "./node-worker-launch-receipt.js";
 import { readNodeWorkerLaunchReceipt } from "./node-worker-launch-store.kernel.js";
 import {
@@ -10,7 +10,7 @@ import {
 } from "./node-worker-process-identity.js";
 
 const COMPLETION_SCHEMA = ["node_worker_launches", "node_worker_launch_cleanup"]
-  .map((table) => getOStateFeatureSchemaSql(table))
+  .map((table) => getAurotroneStateFeatureSchemaSql(table))
   .join("\n");
 
 export function recordNodeWorkerLineageSettled(binding: NodeWorkerCleanupBinding): boolean {
@@ -26,7 +26,7 @@ function recordCompletion(
   completion: "lineage" | "descendants",
 ): boolean {
   const worker = requireNodeWorkerProcessIdentity(process.pid);
-  return runExistingOStateWriteTransaction(
+  return runExistingAurotroneStateWriteTransaction(
     ({ db }) => {
       const current = readNodeWorkerLaunchReceipt(db, binding.launchId);
       if (
@@ -47,7 +47,7 @@ function recordCompletion(
       const query =
         getNodeSqliteKysely<
           Pick<
-            OStateDatabase,
+            AurotroneStateDatabase,
             "node_worker_launch_cleanup" | "node_worker_launch_process_scopes"
           >
         >(db);
@@ -82,7 +82,7 @@ function recordCompletion(
       schemaSql:
         COMPLETION_SCHEMA +
         (completion === "descendants"
-          ? "\n" + getOStateFeatureSchemaSql("node_worker_launch_process_scopes")
+          ? "\n" + getAurotroneStateFeatureSchemaSql("node_worker_launch_process_scopes")
           : ""),
       operationLabel: "node-worker-launch." + completion + "-settled",
     },

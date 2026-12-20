@@ -2,13 +2,13 @@ import { EventEmitter } from "node:events";
 import { createRequire } from "node:module";
 import type { Socket } from "node:net";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { WebSocketServer } from "ws";
 import { withZalouserIngressTestQueue } from "./ingress.test-support.js";
@@ -33,7 +33,7 @@ class TestListener extends EventEmitter {
 function sessionApi(listener: API["listener"]) {
   return {
     listener,
-    getContext: () => ({ imei: "fixture", userAgent: "o-test" }),
+    getContext: () => ({ imei: "fixture", userAgent: "aurotrone-test" }),
     getCookie: () => ({ toJSON: () => ({ cookies: [] }) }),
     getOwnId: () => "fixture-owner",
   };
@@ -42,7 +42,7 @@ function sessionApi(listener: API["listener"]) {
 async function seedSession() {
   await saveStoredZaloCredentials("default", {
     imei: "fixture",
-    userAgent: "o-test",
+    userAgent: "aurotrone-test",
     cookie: [],
     createdAt: new Date().toISOString(),
   });
@@ -123,7 +123,7 @@ it.each(["connected", "throw", "abort", "error", "message rejection"] as const)(
           }
           handle.stop();
         }
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         expect(vi.getTimerCount()).toBe(0);
         expect(listener.eventNames()).toEqual([]);
         const next = new TestListener();
@@ -190,7 +190,7 @@ it("settles a real zca-js handshake timeout and reconnects the same monitor prof
             {
               ...createContext(),
               cookie: { getCookieStringSync: () => "" },
-              userAgent: "o-test",
+              userAgent: "aurotrone-test",
               options: { logging: false, selfListen: false },
               settings: { features: { socket: { retries: {}, close_and_retry_codes: [] } } },
             },

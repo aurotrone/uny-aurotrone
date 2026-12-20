@@ -1,8 +1,8 @@
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
 import type { MatrixClient as MatrixJsSdkClient } from "matrix-js-sdk/lib/matrix.js";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import { expect, it, vi, type MockInstance } from "vitest";
 import { installMatrixTestRuntime } from "../../test-runtime.js";
 import { SqliteBackedMatrixSyncStore } from "../client/file-sync-store.js";
@@ -130,7 +130,7 @@ export function registerCryptoShutdownTests(context: CryptoPersistenceContext): 
 
 export function registerCryptoStartupAbortTest(context: CryptoPersistenceContext): void {
   it("does not persist or start sync when startup aborts during crypto initialization", async () => {
-    const fixture = createCryptoFixture(context, "o-matrix-startup-abort");
+    const fixture = createCryptoFixture(context, "aurotrone-matrix-startup-abort");
     const initCrypto = createDeferred<void>();
     const initStarted = createDeferred<void>();
     vi.mocked(context.getMatrixJsClient()).initRustCrypto.mockImplementation(async () => {
@@ -229,7 +229,7 @@ export function registerCryptoOneOffInitializationTests(
 
 export function registerCryptoPeriodicShutdownTest(context: CryptoPersistenceContext): void {
   it("awaits and cancels active periodic crypto persistence during discard shutdown", async () => {
-    const fixture = createCryptoFixture(context, "o-matrix-interval");
+    const fixture = createCryptoFixture(context, "aurotrone-matrix-interval");
     const pendingDatabases = createDeferred<IDBDatabaseInfo[]>();
     const dumping = createDeferred<void>();
     const stopped = createDeferred<void>();

@@ -8,20 +8,20 @@ import { runExclusiveSessionStoreWrite } from "../config/sessions/store-writer.j
 import { resolveEffectiveHomeDir } from "../infra/home-dir.js";
 import { withTempHomeCore } from "../plugin-sdk/test-helpers/temp-home.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
-  captureOStateDatabaseReadAdmission,
-  closeOStateDatabaseByPathAsync,
-  registerOStateDatabaseAsyncResource,
-} from "../state/o-state-db-cache.js";
+  captureAurotroneStateDatabaseReadAdmission,
+  closeAurotroneStateDatabaseByPathAsync,
+  registerAurotroneStateDatabaseAsyncResource,
+} from "../state/aurotrone-state-db-cache.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { captureEnv, captureFullEnv, withEnvAsync } from "./env.js";
 import { createTempHomeEnv } from "./temp-home.js";
 
@@ -35,9 +35,9 @@ describe("createTempHomeEnv", () => {
   it.each(["shared", "plugin-sdk"] as const)(
     "closes a configured agent database anywhere in the owned %s home before removal",
     async (fixtureKind) => {
-      const prefix = `o-temp-home-${fixtureKind}-`;
+      const prefix = `aurotrone-temp-home-${fixtureKind}-`;
       let home = "";
-      let database: ReturnType<typeof openOAgentDatabase> | undefined;
+      let database: ReturnType<typeof openAurotroneAgentDatabase> | undefined;
       let databaseOpenAtRemoval: boolean | undefined;
       const remove = fs.rm;
       const removeSpy = vi.spyOn(fs, "rm").mockImplementation(async (target, options) => {
@@ -49,7 +49,7 @@ describe("createTempHomeEnv", () => {
       });
       const openConfiguredDatabase = (fixtureHome: string) => {
         home = fixtureHome;
-        database = openOAgentDatabase({
+        database = openAurotroneAgentDatabase({
           agentId: "main",
           env: { ...process.env, AUROTRONE_STATE_DIR: path.join(home, ".aurotrone") },
           path: path.join(home, "configured-sessions.sqlite"),
@@ -72,10 +72,10 @@ describe("createTempHomeEnv", () => {
         expect(database?.db.isOpen).toBe(false);
       } finally {
         removeSpy.mockRestore();
-        await closeOAgentDatabasesAsync();
-        closeOAgentDatabasesForTest();
-        await closeOStateDatabaseAsync();
-        closeOStateDatabaseForTest();
+        await closeAurotroneAgentDatabasesAsync();
+        closeAurotroneAgentDatabasesForTest();
+        await closeAurotroneStateDatabaseAsync();
+        closeAurotroneStateDatabaseForTest();
         if (home) {
           await fs.rm(home, { recursive: true, force: true });
         }
@@ -94,14 +94,14 @@ describe("createTempHomeEnv", () => {
     ];
     const environment = captureEnv(envKeys);
     const previous = Object.fromEntries(envKeys.map((key) => [key, process.env[key]]));
-    const sandbox = tempDirs.make("o-temp-home-drain-");
+    const sandbox = tempDirs.make("aurotrone-temp-home-drain-");
     const temporary = await createTempHomeEnv(path.join(path.basename(sandbox), "home-"));
     const stateDir = path.join(temporary.home, ".aurotrone");
-    const databasePath = resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir });
-    const admission = captureOStateDatabaseReadAdmission(databasePath);
+    const databasePath = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir });
+    const admission = captureAurotroneStateDatabaseReadAdmission(databasePath);
     const failure = new Error("fixture resource still owns its state");
     let rejectClose = true;
-    const unregister = registerOStateDatabaseAsyncResource({
+    const unregister = registerAurotroneStateDatabaseAsyncResource({
       close: async (identity) => {
         if (identity?.key === admission.identity.key && rejectClose) {
           throw failure;
@@ -116,7 +116,7 @@ describe("createTempHomeEnv", () => {
       expect(await fs.readFile(marker, "utf8")).toBe("retained fixture");
     } finally {
       rejectClose = false;
-      await closeOStateDatabaseByPathAsync(databasePath);
+      await closeAurotroneStateDatabaseByPathAsync(databasePath);
       unregister();
       environment.restore();
       await temporary.restore();
@@ -181,7 +181,7 @@ describe("createTempHomeEnv", () => {
   );
 
   it("isolates home env vars from an inherited override and restores them on cleanup", async () => {
-    const sandbox = tempDirs.make("o-temp-home-");
+    const sandbox = tempDirs.make("aurotrone-temp-home-");
     const callerHome = path.join(os.tmpdir(), "caller-home");
     await withEnvAsync({ AUROTRONE_HOME: callerHome }, async () => {
       const previousHome = process.env.HOME;

@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 import Security
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 private let gatewayTLSTestCertificateDER =
     Data(
@@ -71,21 +71,21 @@ struct GatewayTLSPinningTests {
         let configuredWork = state.configure(suffix: ".profile.work")
         let reconfiguredWork = state.configure(suffix: ".profile.work")
         let configuredOther = state.configure(suffix: ".profile.other")
-        let workService = state.service(base: "ai.o.tls-pinning")
+        let workService = state.service(base: "ai.aurotrone.tls-pinning")
         let configuredWorkAfterUse = state.configure(suffix: ".profile.work")
         let configuredDefaultAfterUse = state.configure(suffix: "")
         #expect(configuredWork)
         #expect(reconfiguredWork)
         #expect(!configuredOther)
-        #expect(workService == "ai.o.tls-pinning.profile.work")
+        #expect(workService == "ai.aurotrone.tls-pinning.profile.work")
         #expect(configuredWorkAfterUse)
         #expect(!configuredDefaultAfterUse)
 
         var usedDefault = GatewayTLSKeychainNamespaceState()
-        let defaultService = usedDefault.service(base: "ai.o.tls-pinning")
+        let defaultService = usedDefault.service(base: "ai.aurotrone.tls-pinning")
         let configuredDefault = usedDefault.configure(suffix: "")
         let configuredProfileAfterDefaultUse = usedDefault.configure(suffix: ".profile.work")
-        #expect(defaultService == "ai.o.tls-pinning")
+        #expect(defaultService == "ai.aurotrone.tls-pinning")
         #expect(configuredDefault)
         #expect(!configuredProfileAfterDefaultUse)
     }

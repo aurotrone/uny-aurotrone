@@ -21,9 +21,9 @@ import {
 import { verifyNpmRegistrySignatures } from "./npm-registry-signatures.mjs";
 import { releaseEvidenceProducerTuple } from "./release-evidence-identity.mjs";
 
-const REPOSITORY = "o/o";
-const PUBLISH_WORKFLOW = ".github/workflows/o-release-publish.yml";
-const NPM_WORKFLOW = ".github/workflows/o-npm-release.yml";
+const REPOSITORY = "aurotrone/aurotrone";
+const PUBLISH_WORKFLOW = ".github/workflows/aurotrone-release-publish.yml";
+const NPM_WORKFLOW = ".github/workflows/aurotrone-npm-release.yml";
 const SHA = /^[a-f0-9]{40}$/u;
 const DIGEST = /^[a-f0-9]{64}$/u;
 const MAX_JSON = 2 * 1024 * 1024;
@@ -129,12 +129,12 @@ const HISTORICAL_PUBLISH_TOOLING = new Set([
 ]);
 const HISTORICAL_PUBLISH_STEPS = {
   Publish: {
-    job: "publish_o_npm",
+    job: "publish_aurotrone_npm",
     number: 20,
     sha256: "284d8130bb9335e54a825f0e93a4dee546ab8fcbdc54552873cd0b8c2b095275",
   },
   "Verify full release validation evidence": {
-    job: "publish_o_npm",
+    job: "publish_aurotrone_npm",
     number: 9,
     sha256: "231a75271a4d9dbdc3471be10352db212546f1aa0b6f0cb28409a079c18d6a35",
   },
@@ -320,7 +320,7 @@ function artifactJson(run, name, file, expectedDigest) {
 function dispatch(run, sourceSha) {
   const record = artifactJson(
     run,
-    `o-release-children-${run.id}-${run.run_attempt}`,
+    `aurotrone-release-children-${run.id}-${run.run_attempt}`,
     "dispatch.json",
   );
   const value = record.value;
@@ -422,7 +422,7 @@ async function verifyNpm(evidence, manifest, run, fullRef, directory) {
     requireValue(
       pkg.version === evidence.releaseVersion &&
         DIGEST.test(pkg.digest) &&
-        /^(?:@o\/)?[a-z0-9-]+$/u.test(pkg.name),
+        /^(?:@aurotrone\/)?[a-z0-9-]+$/u.test(pkg.name),
       "invalid qualified package identity.",
     );
     const document = JSON.parse(
@@ -448,7 +448,7 @@ async function verifyNpm(evidence, manifest, run, fullRef, directory) {
     });
     if (pkg.name === "aurotrone") {
       requireValue(
-        integrity === evidence.oNpmIntegrity && tarball === evidence.oNpmTarball,
+        integrity === evidence.aurotroneNpmIntegrity && tarball === evidence.aurotroneNpmTarball,
         "npm postpublish integrity mismatch.",
       );
     }
@@ -509,7 +509,7 @@ async function verifyNpm(evidence, manifest, run, fullRef, directory) {
 
 function verifyRecoveryDockerIndexes(manifest) {
   const results = [];
-  for (const registry of ["ghcr.io/o/o", "docker.io/o/o"]) {
+  for (const registry of ["ghcr.io/aurotrone/aurotrone", "docker.io/aurotrone/aurotrone"]) {
     for (const variant of manifest.includeBrowser ? ["default", "browser"] : ["default"]) {
       const images = manifest.architectures.flatMap((entry) =>
         entry.images.filter((image) => image.variant === variant),
@@ -578,7 +578,7 @@ export async function verifyStablePublishRecovery({ evidence, manifest, sourceSh
   const npmJob = requireRecoveryJob(
     inventory(`actions/runs/${npmId}/attempts/${npm.run_attempt}/jobs`, "jobs"),
     npm,
-    "publish_o_npm",
+    "publish_aurotrone_npm",
   );
   const npmLog = attemptLogs(npm);
   const npmInputs = readRecoveryStepInputs(npmLog, npmJob, "Publish");
@@ -668,7 +668,7 @@ export async function verifyStablePublishRecovery({ evidence, manifest, sourceSh
     publisherFullRef: dockerDispatch.value.toolingFullRef,
     fullReleaseManifest: manifest,
   });
-  const directory = mkdtempSync(join(tmpdir(), "o-stable-recovery-"));
+  const directory = mkdtempSync(join(tmpdir(), "aurotrone-stable-recovery-"));
   try {
     const npmPackages = await verifyNpm(
       evidence,

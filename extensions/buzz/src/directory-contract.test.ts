@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { buzzDirectoryContractPlugin } from "../directory-contract-api.js";
 
@@ -20,7 +20,7 @@ describe("Buzz directory contract", () => {
           },
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
 
     const all = [ROOM_A, ROOM_C, ROOM_D];
     for (const [query, limit, rooms] of [

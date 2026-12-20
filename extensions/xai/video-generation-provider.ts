@@ -1,10 +1,10 @@
-import { resolveImageSourceUrl } from "o/plugin-sdk/image-generation";
+import { resolveImageSourceUrl } from "aurotrone/plugin-sdk/image-generation";
 import {
   downloadGeneratedVideoAsset,
   resolveGeneratedMediaMaxBytes,
-} from "o/plugin-sdk/media-generation-runtime";
-import { resolvePositiveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { isProviderApiKeyConfiguredAsync } from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/media-generation-runtime";
+import { resolvePositiveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
 import {
   assertOkOrThrowHttpError,
   executeProviderOperationWithRetry,
@@ -19,14 +19,14 @@ import {
   resolveProviderApiKeyHttpRequestConfig,
   sanitizeConfiguredModelProviderRequest,
   waitProviderOperationPollInterval,
-} from "o/plugin-sdk/provider-http";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   normalizeVideoGenerationDuration,
   type VideoGenerationProvider,
   type VideoGenerationRequest,
   type VideoGenerationSourceAsset,
-} from "o/plugin-sdk/video-generation";
+} from "aurotrone/plugin-sdk/video-generation";
 import {
   DEFAULT_XAI_VIDEO_BASE_URL,
   DEFAULT_XAI_VIDEO_MODEL,

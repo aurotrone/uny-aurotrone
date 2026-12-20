@@ -114,7 +114,7 @@ suite.define(() => {
           const dialog = page.getByRole("dialog", { name: "Rename session", exact: true });
           const inline = header.locator(".chat-pane__session-title-input");
           await page
-            .locator("o-modal-dialog input, .chat-pane__session-title-input")
+            .locator("aurotrone-modal-dialog input, .chat-pane__session-title-input")
             .waitFor();
           expect(await dialog.isVisible()).toBe(mobile);
           const input = mobile ? dialog.getByRole("textbox", { name: "Rename session" }) : inline;
@@ -194,7 +194,7 @@ suite.define(() => {
         }
         await row.click({ button: "right" });
         await page.getByRole("menuitem", { name: "Rename…" }).click();
-        const dialog = page.locator('o-modal-dialog[label="Rename session"]');
+        const dialog = page.locator('aurotrone-modal-dialog[label="Rename session"]');
         const field = dialog.getByRole("textbox", { name: "Rename session" });
         const save = dialog.getByRole("button", { name: "Save" });
         await field.fill("Rejected rename");
@@ -206,7 +206,7 @@ suite.define(() => {
         if (pendingArchive) {
           await page.evaluate(
             ({ renameId, archiveId }) => {
-              const mock = (window as MockGatewayWindow).oControlUiE2eGateway;
+              const mock = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
               if (!mock) {
                 throw new Error("Mock Gateway is not installed");
               }

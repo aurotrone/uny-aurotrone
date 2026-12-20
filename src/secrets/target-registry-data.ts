@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizePluginsConfig } from "../plugins/config-state.js";
 import { createInstalledPluginEnabledPredicate } from "../plugins/installed-plugin-index.js";
 import { isManifestOwnerTrustedForInspection } from "../plugins/manifest-owner-policy.js";
@@ -29,7 +29,7 @@ const WEB_PROVIDER_SECRET_CONFIGS = [
   { contract: "webFetchProviders", configPath: "webFetch.apiKey" },
 ] as const;
 
-function createOConfigSecretTargetEntry(
+function createAurotroneConfigSecretTargetEntry(
   pathPattern: string,
   options: Partial<
     Pick<
@@ -57,14 +57,14 @@ function createOConfigSecretTargetEntry(
   };
 }
 
-function createPluginOConfigSecretTargetEntry(
+function createPluginAurotroneConfigSecretTargetEntry(
   pluginId: string,
   configPath: string,
 ): SecretTargetRegistryEntry {
   const pluginConfigPath = ["plugins", "entries", pluginId, "config"];
   const pathPatternSegments = [...pluginConfigPath, ...parseDotPath(configPath)];
   const pathPattern = `${formatConcreteConfigPath(pluginConfigPath)}.${configPath}`;
-  return createOConfigSecretTargetEntry(pathPattern, { pathPatternSegments });
+  return createAurotroneConfigSecretTargetEntry(pathPattern, { pathPatternSegments });
 }
 
 function listPluginWebProviderSecretTargetRegistryEntries(
@@ -77,7 +77,7 @@ function listPluginWebProviderSecretTargetRegistryEntries(
         (record.contracts?.[config.contract]?.length ?? 0) > 0 &&
         record.configUiHints?.[config.configPath]?.sensitive === true
       ) {
-        entries.push(createPluginOConfigSecretTargetEntry(record.id, config.configPath));
+        entries.push(createPluginAurotroneConfigSecretTargetEntry(record.id, config.configPath));
       }
     }
   }
@@ -91,7 +91,7 @@ function listPluginConfigSecretTargetRegistryEntries(
   for (const record of plugins) {
     const secretInputs = record.configContracts?.secretInputs?.paths ?? [];
     for (const secretInput of secretInputs) {
-      const entry = createPluginOConfigSecretTargetEntry(record.id, secretInput.path);
+      const entry = createPluginAurotroneConfigSecretTargetEntry(record.id, secretInput.path);
       entries.push(entry);
     }
   }
@@ -153,7 +153,7 @@ const CORE_SECRET_TARGET_REGISTRY: SecretTargetRegistryEntry[] = [
     "gateway.remote.password",
     "gateway.remote.token",
     "storage.locations.*.encryption.passphrase",
-  ].map((pathPattern) => createOConfigSecretTargetEntry(pathPattern)),
+  ].map((pathPattern) => createAurotroneConfigSecretTargetEntry(pathPattern)),
   ...[
     "memory.search.remote.headers.*",
     "agents.entries.*.memory.search.remote.headers.*",
@@ -169,7 +169,7 @@ const CORE_SECRET_TARGET_REGISTRY: SecretTargetRegistryEntry[] = [
     "tools.media.video.request.auth.token",
     "tools.media.video.request.auth.value",
   ].map((pathPattern): SecretTargetRegistryEntry =>
-    Object.assign(createOConfigSecretTargetEntry(pathPattern), {
+    Object.assign(createAurotroneConfigSecretTargetEntry(pathPattern), {
       includeInPlan: false,
       includeInConfigure: false,
       includeInAudit: false,
@@ -178,7 +178,7 @@ const CORE_SECRET_TARGET_REGISTRY: SecretTargetRegistryEntry[] = [
   ...["tts", "agents.entries.*.tts"].flatMap((prefix) =>
     ["providers.*", "personas.*.providers.*"].map((providerPath): SecretTargetRegistryEntry => {
       const path = `${prefix}.${providerPath}.apiKey`;
-      return createOConfigSecretTargetEntry(path, {
+      return createAurotroneConfigSecretTargetEntry(path, {
         includeInConfigure: prefix === "tts",
         providerIdPathSegmentIndex: path.split(".").length - 2,
       });
@@ -194,7 +194,7 @@ const CORE_SECRET_TARGET_REGISTRY: SecretTargetRegistryEntry[] = [
     ),
   ].map((suffix): SecretTargetRegistryEntry => {
     const pathPattern = `models.providers.*.${suffix}`;
-    return createOConfigSecretTargetEntry(pathPattern, {
+    return createAurotroneConfigSecretTargetEntry(pathPattern, {
       targetType: pathPattern
         .split(".")
         .filter((segment) => segment !== "*")
@@ -204,14 +204,14 @@ const CORE_SECRET_TARGET_REGISTRY: SecretTargetRegistryEntry[] = [
       ...(suffix === "apiKey" ? { trackProviderShadowing: true } : {}),
     });
   }),
-  createOConfigSecretTargetEntry("skills.entries.*.apiKey", {
+  createAurotroneConfigSecretTargetEntry("skills.entries.*.apiKey", {
     targetType: "skills.entries.apiKey",
     targetTypeAliases: ["skills.entries.*.apiKey"],
   }),
-  createOConfigSecretTargetEntry("talk.providers.*.apiKey", {
+  createAurotroneConfigSecretTargetEntry("talk.providers.*.apiKey", {
     providerIdPathSegmentIndex: 2,
   }),
-  createOConfigSecretTargetEntry("talk.realtime.providers.*.apiKey", {
+  createAurotroneConfigSecretTargetEntry("talk.realtime.providers.*.apiKey", {
     providerIdPathSegmentIndex: 3,
   }),
 ];
@@ -219,7 +219,7 @@ const CORE_SECRET_TARGET_REGISTRY: SecretTargetRegistryEntry[] = [
 let cachedSecretTargetRegistry: SecretTargetRegistryEntry[] | null = null;
 
 function loadSecretTargetRegistryFromPluginMetadata(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   pluginConfig?: PluginConfigTargetScope;
   configuredOnly?: boolean;
@@ -244,7 +244,7 @@ export function buildSecretTargetRegistryFromPlugins(
   options?: {
     throwOnLoadError?: boolean;
     pluginConfig?: PluginConfigTargetScope;
-    config?: OConfig;
+    config?: AurotroneConfig;
     isInstalledPluginEnabled?: (pluginId: string) => boolean;
   },
 ): SecretTargetRegistryEntry[] {
@@ -312,7 +312,7 @@ export function getCoreSecretTargetRegistry(): SecretTargetRegistryEntry[] {
 }
 
 export function getSecretTargetRegistry(params?: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   pluginConfig?: PluginConfigTargetScope;
   configuredOnly?: boolean;

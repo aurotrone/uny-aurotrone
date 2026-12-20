@@ -16,7 +16,7 @@ it.each([
 ] as const)(
   "runs the package bin in %s (isolated=%s), ignoring stale shims",
   (directory, isolated) => {
-    const root = fs.realpathSync(createTempDir("o-package-bin-"));
+    const root = fs.realpathSync(createTempDir("aurotrone-package-bin-"));
     const cwd = path.resolve(root, directory);
     const capture = path.join(root, "capture.json");
     const write = (base: string, relative: string, text: string, mode?: number) => {

@@ -1,5 +1,5 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createMockServerResponse } from "o/plugin-sdk/test-env";
+import { createMockServerResponse } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
 import type { DiagnosticEventPayload } from "../api.js";
 import { createDiagnosticsPrometheusExporter } from "./service.js";
@@ -18,12 +18,12 @@ import {
 } from "./service.test-helpers.js";
 
 // mock-isolation: scrape metrics with read authority outside a Gateway request.
-vi.mock("o/plugin-sdk/gateway-request-authority", () => ({
+vi.mock("aurotrone/plugin-sdk/gateway-request-authority", () => ({
   getGatewayRequestAuthorityV1: () => ({ scopes: ["operator.read"] }),
 }));
 
 const sessionList = {
-  clientKind: "o-control-ui",
+  clientKind: "aurotrone-control-ui",
   source: "wire",
   callerSource: "sidebar",
   rowMode: "sidebar",
@@ -38,7 +38,7 @@ describe("diagnostics-prometheus service", () => {
         {
           method: "models.list",
           modelsList: {
-            clientKind: "o-control-ui",
+            clientKind: "aurotrone-control-ui",
             source,
             view: "configured",
             scope: "agent",
@@ -50,7 +50,7 @@ describe("diagnostics-prometheus service", () => {
         {
           method: "cron.list",
           cronList: {
-            clientKind: "o-control-ui",
+            clientKind: "aurotrone-control-ui",
             source,
             scope: "session",
             compact: true,
@@ -67,14 +67,14 @@ describe("diagnostics-prometheus service", () => {
       }
     }
     const rendered = metrics.render();
-    expectMetrics(rendered)(`o_gateway_rpc_requests_total{method="sessions.list"} 3
-o_gateway_rpc_requests_total{method="cron.list"} 3
-o_cron_list_requests_total{compact="true",page="first",scope="session",source="wire"} 2
-o_cron_list_requests_total{compact="true",page="first",scope="session",source="internal"} 1
-o_sessions_list_requests_total{caller_source="sidebar",client_kind="o-control-ui",filter="general",row_mode="sidebar",source="wire"} 2
-o_sessions_list_requests_total{caller_source="sidebar",client_kind="o-control-ui",filter="general",row_mode="sidebar",source="internal"} 1
-o_models_list_requests_total{scope="agent",source="wire",view="configured"} 2
-o_models_list_requests_total{scope="agent",source="internal",view="configured"} 1`);
+    expectMetrics(rendered)(`aurotrone_gateway_rpc_requests_total{method="sessions.list"} 3
+aurotrone_gateway_rpc_requests_total{method="cron.list"} 3
+aurotrone_cron_list_requests_total{compact="true",page="first",scope="session",source="wire"} 2
+aurotrone_cron_list_requests_total{compact="true",page="first",scope="session",source="internal"} 1
+aurotrone_sessions_list_requests_total{caller_source="sidebar",client_kind="aurotrone-control-ui",filter="general",row_mode="sidebar",source="wire"} 2
+aurotrone_sessions_list_requests_total{caller_source="sidebar",client_kind="aurotrone-control-ui",filter="general",row_mode="sidebar",source="internal"} 1
+aurotrone_models_list_requests_total{scope="agent",source="wire",view="configured"} 2
+aurotrone_models_list_requests_total{scope="agent",source="internal",view="configured"} 1`);
   });
 
   it("counts egress outcomes and catalog preparation independently of log records", () => {
@@ -84,7 +84,7 @@ o_models_list_requests_total{scope="agent",source="internal",view="configured"} 
         metrics.record({ type: "secret.egress", outcome, substituted });
         metrics.record({ type: "secret.egress", outcome, substituted }, untrusted);
         expect(metrics.render()).toContain(
-          `o_secret_egress_requests_total{outcome="${outcome}",substituted="${substituted}"} 1\n`,
+          `aurotrone_secret_egress_requests_total{outcome="${outcome}",substituted="${substituted}"} 1\n`,
         );
       }
     }
@@ -92,8 +92,8 @@ o_models_list_requests_total{scope="agent",source="internal",view="configured"} 
     metrics.record({ ...catalog, toolCount: 10 });
     metrics.record({ ...catalog, toolCount: 12 });
     metrics.record({ ...catalog, toolCount: 99 }, untrusted);
-    expectMetrics(metrics.render())(`o_tool_catalog_total{mode="code-mode",source="client"} 2
-o_tool_catalog_tools_total{mode="code-mode",source="client"} 22`);
+    expectMetrics(metrics.render())(`aurotrone_tool_catalog_total{mode="code-mode",source="client"} 2
+aurotrone_tool_catalog_tools_total{mode="code-mode",source="client"} 22`);
   });
 
   it("distinguishes failed harness results from thrown errors and successful runs", () => {
@@ -113,8 +113,8 @@ o_tool_catalog_tools_total{mode="code-mode",source="client"} 22`);
     metrics.record({ ...run, type: "harness.run.error", phase: "send", errorCategory: "Error" });
     const rendered = metrics.render();
     for (const metric of [
-      "o_harness_run_total",
-      "o_harness_run_duration_seconds_count",
+      "aurotrone_harness_run_total",
+      "aurotrone_harness_run_duration_seconds_count",
     ]) {
       const sample = (category: string, outcome: string, phase: string, count: number) =>
         `${metric}{channel="unknown",error_category="${category}",harness="test",model="test-model",outcome="${outcome}",phase="${phase}",plugin="unknown",provider="test"} ${count}`;
@@ -155,7 +155,7 @@ o_tool_catalog_tools_total{mode="code-mode",source="client"} 22`);
     for (const name of ["run", "harness_run", "model_call", "message_dispatch"]) {
       const buckets = rendered
         .split("\n")
-        .filter((line) => line.startsWith(`o_${name}_duration_seconds_bucket{`))
+        .filter((line) => line.startsWith(`aurotrone_${name}_duration_seconds_bucket{`))
         .map((line) => [line.match(/le="([^"]+)"/)?.[1], Number(line.split(" ").at(-1))]);
       expect(buckets).toEqual([
         ...["0.005", "0.01", "0.025", "0.05", "0.1", "0.25", "0.5", "1", "2.5", "5", "10"].map(
@@ -173,10 +173,10 @@ o_tool_catalog_tools_total{mode="code-mode",source="client"} 22`);
       ]);
     }
     expect(rendered).toContain(
-      'o_webhook_duration_seconds_bucket{channel="telegram",le="600",webhook="unknown"} 2\n',
+      'aurotrone_webhook_duration_seconds_bucket{channel="telegram",le="600",webhook="unknown"} 2\n',
     );
     expect(rendered).not.toMatch(
-      /o_webhook_duration_seconds_bucket\{[^}]*le="(?:900|1800|3600)"/,
+      /aurotrone_webhook_duration_seconds_bucket\{[^}]*le="(?:900|1800|3600)"/,
     );
   });
 
@@ -203,7 +203,7 @@ o_tool_catalog_tools_total{mode="code-mode",source="client"} 22`);
     }
     const rendered = metrics.render();
     for (const timing of ["first_response", "handler", "admission", "queue_wait"]) {
-      const name = `o_gateway_rpc_${timing}_seconds`;
+      const name = `aurotrone_gateway_rpc_${timing}_seconds`;
       const lines = rendered.split("\n").filter((line) => line.startsWith(`${name}_`));
       expect(lines).toHaveLength(44);
       for (const [bound, count] of [
@@ -244,9 +244,9 @@ o_tool_catalog_tools_total{mode="code-mode",source="client"} 22`);
     metrics.record({ type: "gateway.http.cancelled", source: "client" }, untrusted);
 
     const rendered = metrics.render();
-    expectMetrics(rendered)(`# TYPE o_gateway_http_cancelled_total counter
-o_gateway_http_cancelled_total{source="client"} 2
-o_gateway_http_cancelled_total{source="shutdown"} 1`);
+    expectMetrics(rendered)(`# TYPE aurotrone_gateway_http_cancelled_total counter
+aurotrone_gateway_http_cancelled_total{source="client"} 2
+aurotrone_gateway_http_cancelled_total{source="shutdown"} 1`);
   });
 
   it("exports bounded byte histograms, including late frames and negative heap changes", () => {
@@ -288,24 +288,24 @@ o_gateway_http_cancelled_total{source="shutdown"} 1`);
       untrusted,
     );
     const rendered = metrics.render();
-    expectMetrics(rendered)(`# TYPE o_gateway_rpc_response_bytes histogram
-o_gateway_rpc_response_bytes_sum{method="sessions.history"} 67109888
-o_gateway_rpc_response_bytes_count{method="sessions.history"} 2
-o_gateway_rpc_response_bytes_bucket{le="1024",method="sessions.history"} 1
-o_gateway_rpc_response_bytes_bucket{le="67108864",method="sessions.history"} 2
-o_gateway_rpc_response_bytes_bucket{le="+Inf",method="sessions.history"} 2
-# TYPE o_gateway_rpc_handler_heap_delta_bytes histogram
-o_gateway_rpc_handler_heap_delta_bytes_sum{method="sessions.history"} 2048
-o_gateway_rpc_handler_heap_delta_bytes_count{method="sessions.history"} 2
-o_gateway_rpc_handler_heap_delta_bytes_bucket{le="-1024",method="sessions.history"} 1
-o_gateway_rpc_handler_heap_delta_bytes_bucket{le="0",method="sessions.history"} 1
-o_gateway_rpc_handler_heap_delta_bytes_bucket{le="4096",method="sessions.history"} 2
-o_gateway_rpc_handler_heap_delta_bytes_bucket{le="67108864",method="sessions.history"} 2
-o_gateway_rpc_handler_heap_delta_bytes_bucket{le="+Inf",method="sessions.history"} 2
-o_gateway_rpc_handler_heap_delta_exclusive_total{method="sessions.history"} 2
-o_gateway_rpc_handler_seconds_count{method="sessions.history"} 3
-o_gateway_rpc_first_response_seconds_count{method="sessions.history"} 1
-o_gateway_rpc_outcomes_total{outcome="ok",phase="response"} 1`);
+    expectMetrics(rendered)(`# TYPE aurotrone_gateway_rpc_response_bytes histogram
+aurotrone_gateway_rpc_response_bytes_sum{method="sessions.history"} 67109888
+aurotrone_gateway_rpc_response_bytes_count{method="sessions.history"} 2
+aurotrone_gateway_rpc_response_bytes_bucket{le="1024",method="sessions.history"} 1
+aurotrone_gateway_rpc_response_bytes_bucket{le="67108864",method="sessions.history"} 2
+aurotrone_gateway_rpc_response_bytes_bucket{le="+Inf",method="sessions.history"} 2
+# TYPE aurotrone_gateway_rpc_handler_heap_delta_bytes histogram
+aurotrone_gateway_rpc_handler_heap_delta_bytes_sum{method="sessions.history"} 2048
+aurotrone_gateway_rpc_handler_heap_delta_bytes_count{method="sessions.history"} 2
+aurotrone_gateway_rpc_handler_heap_delta_bytes_bucket{le="-1024",method="sessions.history"} 1
+aurotrone_gateway_rpc_handler_heap_delta_bytes_bucket{le="0",method="sessions.history"} 1
+aurotrone_gateway_rpc_handler_heap_delta_bytes_bucket{le="4096",method="sessions.history"} 2
+aurotrone_gateway_rpc_handler_heap_delta_bytes_bucket{le="67108864",method="sessions.history"} 2
+aurotrone_gateway_rpc_handler_heap_delta_bytes_bucket{le="+Inf",method="sessions.history"} 2
+aurotrone_gateway_rpc_handler_heap_delta_exclusive_total{method="sessions.history"} 2
+aurotrone_gateway_rpc_handler_seconds_count{method="sessions.history"} 3
+aurotrone_gateway_rpc_first_response_seconds_count{method="sessions.history"} 1
+aurotrone_gateway_rpc_outcomes_total{outcome="ok",phase="response"} 1`);
     expect(rendered).not.toContain("private-untrusted");
   });
 
@@ -325,7 +325,7 @@ o_gateway_rpc_outcomes_total{outcome="ok",phase="response"} 1`);
           blockedBy: "policy-plugin",
         },
       ],
-      `o_run_completed_total{blocked_by="policy-plugin",channel="slack",model="gpt-5.4",outcome="blocked",provider="openai",trigger="message"} 1`,
+      `aurotrone_run_completed_total{blocked_by="policy-plugin",channel="slack",model="gpt-5.4",outcome="blocked",provider="openai",trigger="message"} 1`,
       ["run-should-not-export", "session-should-not-export", "matched secret prompt"],
     ));
 
@@ -342,10 +342,10 @@ o_gateway_rpc_outcomes_total{outcome="ok",phase="response"} 1`);
           drainBatchSize: 100,
         },
       ],
-      `o_diagnostic_async_queue_dropped_total{drop_class="total"} 3
-o_diagnostic_async_queue_dropped_total{drop_class="trusted"} 1
-o_diagnostic_async_queue_dropped_total{drop_class="untrusted"} 2
-o_diagnostic_async_queue_length 0`,
+      `aurotrone_diagnostic_async_queue_dropped_total{drop_class="total"} 3
+aurotrone_diagnostic_async_queue_dropped_total{drop_class="trusted"} 1
+aurotrone_diagnostic_async_queue_dropped_total{drop_class="untrusted"} 2
+aurotrone_diagnostic_async_queue_length 0`,
       [],
     ));
 
@@ -359,7 +359,7 @@ o_diagnostic_async_queue_length 0`,
           errorCategory: "Bearer sk-secret-token-value",
         },
       ],
-      `o_tool_execution_total{error_category="other",outcome="error",params_kind="unknown",tool="tool",tool_owner="none",tool_source="core"} 1`,
+      `aurotrone_tool_execution_total{error_category="other",outcome="error",params_kind="unknown",tool="tool",tool_owner="none",tool_source="core"} 1`,
       ["Bearer", "sk-secret"],
     ));
 
@@ -419,12 +419,12 @@ o_diagnostic_async_queue_length 0`,
     const rendered = metrics.render();
     expectMetrics(
       rendered,
-    )(`o_tool_execution_blocked_total{denied_reason="tools.deny",params_kind="object",tool="browser",tool_owner="browser-tools",tool_source="mcp"} 1
-o_model_failover_total{from_model="claude-opus-4-6",from_provider="anthropic",lane="session",reason="overloaded",suspended="true",to_model="gpt-5.4",to_provider="openai"} 1
-o_session_stuck_total{reason="startup-sweep",state="processing"} 1
-o_session_stuck_age_seconds_sum{reason="startup-sweep",state="processing"} 12
-o_payload_large_total{action="rejected",channel="web",plugin="none",reason="body-too-large",surface="gateway.frame"} 1
-o_payload_large_bytes_sum{action="rejected",channel="web",plugin="none",reason="body-too-large",surface="gateway.frame"} 2048`);
+    )(`aurotrone_tool_execution_blocked_total{denied_reason="tools.deny",params_kind="object",tool="browser",tool_owner="browser-tools",tool_source="mcp"} 1
+aurotrone_model_failover_total{from_model="claude-opus-4-6",from_provider="anthropic",lane="session",reason="overloaded",suspended="true",to_model="gpt-5.4",to_provider="openai"} 1
+aurotrone_session_stuck_total{reason="startup-sweep",state="processing"} 1
+aurotrone_session_stuck_age_seconds_sum{reason="startup-sweep",state="processing"} 12
+aurotrone_payload_large_total{action="rejected",channel="web",plugin="none",reason="body-too-large",surface="gateway.frame"} 1
+aurotrone_payload_large_bytes_sum{action="rejected",channel="web",plugin="none",reason="body-too-large",surface="gateway.frame"} 2048`);
     expectExcludes(
       rendered,
       "session-should-not-export",
@@ -469,13 +469,13 @@ o_payload_large_bytes_sum{action="rejected",channel="web",plugin="none",reason="
           queued: 4,
         },
       ],
-      `o_webhook_received_total{channel="telegram",webhook="message"} 1
-o_webhook_error_total{channel="telegram",webhook="message"} 1
-o_webhook_duration_seconds_sum{channel="telegram",webhook="message"} 0.25
-o_liveness_warning_total{reason="event_loop_delay:cpu"} 1
-o_liveness_sessions{state="active"} 2
-o_liveness_event_loop_delay_p99_seconds_sum{reason="event_loop_delay:cpu"} 0.25
-o_liveness_cpu_core_ratio_sum{reason="event_loop_delay:cpu"} 1.4`,
+      `aurotrone_webhook_received_total{channel="telegram",webhook="message"} 1
+aurotrone_webhook_error_total{channel="telegram",webhook="message"} 1
+aurotrone_webhook_duration_seconds_sum{channel="telegram",webhook="message"} 0.25
+aurotrone_liveness_warning_total{reason="event_loop_delay:cpu"} 1
+aurotrone_liveness_sessions{state="active"} 2
+aurotrone_liveness_event_loop_delay_p99_seconds_sum{reason="event_loop_delay:cpu"} 0.25
+aurotrone_liveness_cpu_core_ratio_sum{reason="event_loop_delay:cpu"} 1.4`,
       ["chat-should-not-export", "sk-secret"],
     ));
 
@@ -493,8 +493,8 @@ o_liveness_cpu_core_ratio_sum{reason="event_loop_delay:cpu"} 1.4`,
           toolName: "read",
         },
       ],
-      `# TYPE o_skill_used_total counter
-o_skill_used_total{activation="read",agent="main",skill="tiny-llm-brainstorm",source="workspace"} 1`,
+      `# TYPE aurotrone_skill_used_total counter
+aurotrone_skill_used_total{activation="read",agent="main",skill="tiny-llm-brainstorm",source="workspace"} 1`,
       ["run-should-not-export", "session-should-not-export", "SKILL.md"],
     ));
 
@@ -524,9 +524,9 @@ o_skill_used_total{activation="read",agent="main",skill="tiny-llm-brainstorm",so
           errorCategory: "TimeoutError",
         },
       ],
-      `o_message_delivery_started_total{channel="matrix",delivery_kind="text"} 1
-o_message_processed_total{channel="unknown",outcome="completed",reason="none"} 1
-o_message_delivery_total{channel="unknown",delivery_kind="other",error_category="TimeoutError",outcome="error"} 1`,
+      `aurotrone_message_delivery_started_total{channel="matrix",delivery_kind="text"} 1
+aurotrone_message_processed_total{channel="unknown",outcome="completed",reason="none"} 1
+aurotrone_message_delivery_total{channel="unknown",delivery_kind="other",error_category="TimeoutError",outcome="error"} 1`,
       [
         "chat-should-not-export",
         "message-should-not-export",
@@ -554,9 +554,9 @@ o_message_delivery_total{channel="unknown",delivery_kind="other",error_category=
           trigger: "user",
         },
       ],
-      `o_message_dispatch_completed_total{channel="unknown",outcome="completed",reason="none",source="unknown"} 1
-o_message_dispatch_duration_seconds_sum{channel="unknown",outcome="completed",reason="none",source="unknown"} 0.3
-o_session_turn_created_total{agent="agent.default",channel="telegram",trigger="user"} 1`,
+      `aurotrone_message_dispatch_completed_total{channel="unknown",outcome="completed",reason="none",source="unknown"} 1
+aurotrone_message_dispatch_duration_seconds_sum{channel="unknown",outcome="completed",reason="none",source="unknown"} 0.3
+aurotrone_session_turn_created_total{agent="agent.default",channel="telegram",trigger="user"} 1`,
       ["run-should-not-export"],
     ));
 
@@ -589,10 +589,10 @@ o_session_turn_created_total{agent="agent.default",channel="telegram",trigger="u
           byteLength: 320,
         },
       ],
-      `o_session_recovery_total{action="abort-active-run",active_work_kind="tool_call",state="processing",status="released"} 1
-o_session_recovery_age_seconds_sum{action="abort-active-run",active_work_kind="tool_call",state="processing",status="released"} 12
-o_talk_event_total{brain="agent-consult",event_type="input.audio.delta",mode="realtime",provider="openai",transport="gateway-relay"} 1
-o_talk_audio_bytes_sum{brain="agent-consult",event_type="input.audio.delta",mode="realtime",provider="openai",transport="gateway-relay"} 320`,
+      `aurotrone_session_recovery_total{action="abort-active-run",active_work_kind="tool_call",state="processing",status="released"} 1
+aurotrone_session_recovery_age_seconds_sum{action="abort-active-run",active_work_kind="tool_call",state="processing",status="released"} 12
+aurotrone_talk_event_total{brain="agent-consult",event_type="input.audio.delta",mode="realtime",provider="openai",transport="gateway-relay"} 1
+aurotrone_talk_audio_bytes_sum{brain="agent-consult",event_type="input.audio.delta",mode="realtime",provider="openai",transport="gateway-relay"} 320`,
       [
         "session-should-not-export",
         "key-should-not-export",
@@ -625,7 +625,7 @@ o_talk_audio_bytes_sum{brain="agent-consult",event_type="input.audio.delta",mode
 
     exporter.service.start({
       config: { diagnostics: { enabled: true } },
-      stateDir: "/tmp/o-prometheus-test",
+      stateDir: "/tmp/aurotrone-prometheus-test",
       logger: {
         info: vi.fn(),
         warn: vi.fn(),
@@ -650,10 +650,10 @@ o_talk_audio_bytes_sum{brain="agent-consult",event_type="input.audio.delta",mode
     expect(listeners).toHaveLength(1);
     expect(readTurnObjectCensus).not.toHaveBeenCalled();
     expectMetrics(scrapeMetrics(exporter.handler))(
-      `o_turn_objects_created{harness="codex",kind="attempt_context",outcome="ok",trigger="announce"} 18
-o_turn_objects_finalized{harness="codex",kind="attempt_context",outcome="ok",trigger="announce"} 15
-o_turn_objects_live{harness="codex",kind="attempt_context",outcome="ok",trigger="announce"} 3
-o_turn_objects_live_settled{harness="codex",kind="attempt_context",outcome="ok",trigger="announce"} 2`,
+      `aurotrone_turn_objects_created{harness="codex",kind="attempt_context",outcome="ok",trigger="announce"} 18
+aurotrone_turn_objects_finalized{harness="codex",kind="attempt_context",outcome="ok",trigger="announce"} 15
+aurotrone_turn_objects_live{harness="codex",kind="attempt_context",outcome="ok",trigger="announce"} 3
+aurotrone_turn_objects_live_settled{harness="codex",kind="attempt_context",outcome="ok",trigger="announce"} 2`,
     );
     expect(readTurnObjectCensus).toHaveBeenCalledOnce();
     expectDefined(listeners[0], "Prometheus diagnostics listener")(
@@ -687,15 +687,15 @@ o_turn_objects_live_settled{harness="codex",kind="attempt_context",outcome="ok",
       },
     ]);
     expect(scrapeMetrics(exporter.handler)).toContain(
-      'o_model_tokens_total{agent="unknown",channel="unknown",model="gpt-5.4",provider="openai",token_type="input"} 12',
+      'aurotrone_model_tokens_total{agent="unknown",channel="unknown",model="gpt-5.4",provider="openai",token_type="input"} 12',
     );
     expect(scrapeMetrics(exporter.handler)).not.toContain("Agent:qa:otel-trace-smoke");
     for (let scrape = 0; scrape < 2; scrape++) {
       expectMetrics(
         scrapeMetrics(exporter.handler),
-      )(`o_outbound_http_requests_total{family="provider"} 1
-o_outbound_http_body_bytes_total{family="provider"} 9
-o_outbound_http_body_chunks_total{family="provider"} 2`);
+      )(`aurotrone_outbound_http_requests_total{family="provider"} 1
+aurotrone_outbound_http_body_bytes_total{family="provider"} 9
+aurotrone_outbound_http_body_chunks_total{family="provider"} 2`);
     }
 
     const prefix = "x".repeat(499);
@@ -757,11 +757,11 @@ describe("metrics HTTP handler", () => {
       throw new Error("expected an owned byte response and completion callback");
     }
     const before = body.toString();
-    expect(before).toContain('o_queue_lane_size{lane="main"} 2\n');
+    expect(before).toContain('aurotrone_queue_lane_size{lane="main"} 2\n');
     complete(error);
     expect(body.toString()).toBe(error ? before : "");
     metrics.record({ type: "queue.lane.enqueue", lane: "main", queueSize: 3 });
-    expect(metrics.render()).toContain('o_queue_lane_size{lane="main"} 3\n');
+    expect(metrics.render()).toContain('aurotrone_queue_lane_size{lane="main"} 3\n');
   });
   it("sends byte-accurate representation metadata on HEAD", async () => {
     using metrics = createMetricsHarness();
@@ -794,9 +794,9 @@ describe("metrics HTTP handler", () => {
       metrics.record({ type: "queue.lane.dequeue", lane: "main", queueSize: 0, waitMs: 10 });
       const updated = await fetch(base);
       const updatedBody = await updated.text();
-      expect(updatedBody).toContain('o_queue_lane_size{lane="main"} 0\n');
+      expect(updatedBody).toContain('aurotrone_queue_lane_size{lane="main"} 0\n');
       expect(updatedBody).toContain(
-        'o_queue_lane_wait_seconds_bucket{lane="main",le="0.005"} 0\n',
+        'aurotrone_queue_lane_wait_seconds_bucket{lane="main",le="0.005"} 0\n',
       );
       expect(updated.headers.get("content-length")).toBe(String(Buffer.byteLength(updatedBody)));
 
@@ -806,9 +806,9 @@ describe("metrics HTTP handler", () => {
       const restarted = await fetch(base);
       const restartedBody = await restarted.text();
       expect(restartedBody).toBe(
-        "# HELP o_webhook_received_total Webhook requests received by channel and update type.\n" +
-          "# TYPE o_webhook_received_total counter\n" +
-          'o_webhook_received_total{channel="test",webhook="message"} 1\n',
+        "# HELP aurotrone_webhook_received_total Webhook requests received by channel and update type.\n" +
+          "# TYPE aurotrone_webhook_received_total counter\n" +
+          'aurotrone_webhook_received_total{channel="test",webhook="message"} 1\n',
       );
       expect(restarted.headers.get("content-length")).toBe(
         String(Buffer.byteLength(restartedBody)),
@@ -825,7 +825,7 @@ describe("RPC attribution", () => {
       metrics.record(event);
       metrics.record(event, untrusted);
       expect(metrics.render()).toContain(
-        `o_sessions_list_baseline_retirements_total{cause="${cause}"} 1\n`,
+        `aurotrone_sessions_list_baseline_retirements_total{cause="${cause}"} 1\n`,
       );
     }
     for (const reason of ["unknown-base", "all-rows-changed"] as const) {
@@ -846,7 +846,7 @@ describe("RPC attribution", () => {
       metrics.record({ ...event, firstResponse: false });
       metrics.record({ ...event, outcome: "unavailable" });
       expect(metrics.render()).toContain(
-        `o_sessions_list_base_misses_total{reason="${reason}"} 1\n`,
+        `aurotrone_sessions_list_base_misses_total{reason="${reason}"} 1\n`,
       );
     }
   });
@@ -871,7 +871,7 @@ describe("RPC attribution", () => {
       metrics.record(event, untrusted);
       metrics.record({ ...event, firstResponse: false, responseBytes: 42 });
       expect(metrics.render()).toContain(
-        `o_sessions_list_response_bytes_total{caller_source="sidebar",client_kind="o-control-ui",filter="general",row_mode="${event.sessionsList.rowMode}",rows_outcome="${rowsOutcome}",source="wire"} 1276\n`,
+        `aurotrone_sessions_list_response_bytes_total{caller_source="sidebar",client_kind="aurotrone-control-ui",filter="general",row_mode="${event.sessionsList.rowMode}",rows_outcome="${rowsOutcome}",source="wire"} 1276\n`,
       );
     }
   });
@@ -888,19 +888,19 @@ describe("RPC attribution", () => {
         outcome: "ok",
         durationMs: 1,
         responseBytes: 1234,
-        chatHistory: { clientKind: "o-control-ui", ...query },
+        chatHistory: { clientKind: "aurotrone-control-ui", ...query },
       } as const;
       metrics.record(event);
       metrics.record(event, untrusted);
       metrics.record({ ...event, firstResponse: false, responseBytes: 42 });
-      const labels = `client_kind="o-control-ui",limit_bucket="${query.limitBucket}",outcome="${query.outcome}",shape="${query.shape}",source="${query.source}"`;
-      expect(metrics.render()).toContain(`o_chat_history_requests_total{${labels}} 1\n`);
+      const labels = `client_kind="aurotrone-control-ui",limit_bucket="${query.limitBucket}",outcome="${query.outcome}",shape="${query.shape}",source="${query.source}"`;
+      expect(metrics.render()).toContain(`aurotrone_chat_history_requests_total{${labels}} 1\n`);
       expect(metrics.render()).toContain(
-        `o_chat_history_response_bytes_total{${labels}} 1276\n`,
+        `aurotrone_chat_history_response_bytes_total{${labels}} 1276\n`,
       );
     }
     expect(metrics.render()).toContain(
-      'o_gateway_rpc_response_bytes_sum{method="chat.history"} 1276\n',
+      'aurotrone_gateway_rpc_response_bytes_sum{method="chat.history"} 1276\n',
     );
   });
 });

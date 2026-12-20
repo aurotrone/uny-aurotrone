@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { describe, it } from "vitest";
 import { MODEL_DATA_THINKING_LEVELS } from "../../packages/llm-core/src/model-data.js";
 import { isLiveTestEnabled } from "../agents/live-test-helpers.js";
-import type { OConfig } from "../config/config.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/config.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import type { GatewayClient } from "./client.js";
 import {
@@ -118,7 +118,7 @@ describeLive("live thinking probe", () => {
 
       const port = await getFreePort();
       const token = randomUUID();
-      const state = await createOTestState({
+      const state = await createAurotroneTestState({
         label: "thinking-probe",
         applyEnv: true,
         env: {
@@ -136,7 +136,7 @@ describeLive("live thinking probe", () => {
       await import("../agents/ai-transport-runtime-host.js");
       const capture = startThinkingProbeWireCapture();
       const agentId = "probe";
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         gateway: {
           mode: "local",
           port,

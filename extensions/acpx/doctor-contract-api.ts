@@ -1,8 +1,8 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   asObjectRecord,
   type PluginDoctorStateMigration,
-} from "o/plugin-sdk/runtime-doctor-migrations";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 
 const ACPX_CONFIG_PATH = ["plugins", "entries", "acpx", "config"] as const;
 const RETIRED_ACPX_CONFIG_KEYS = ["strictWindowsCmdWrapper", "queueOwnerTtlSeconds"] as const;
@@ -12,8 +12,8 @@ export const legacyConfigRules = RETIRED_ACPX_CONFIG_KEYS.map((key) => ({
   message: `${[...ACPX_CONFIG_PATH, key].join(".")} is retired and ignored by the embedded ACPX runtime. Run "aurotrone doctor --fix".`,
 }));
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: OConfig }): {
-  config: OConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
+  config: AurotroneConfig;
   changes: string[];
 } {
   const entry = asObjectRecord(cfg.plugins?.entries?.acpx);

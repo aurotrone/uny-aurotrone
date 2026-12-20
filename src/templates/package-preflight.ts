@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { preflightPluginInstall } from "../plugins/plugin-install-preflight.js";
 import { preflightSkillFromAuroHub } from "../skills/lifecycle/aurohub.js";
 import { preflightBundledTemplatePlugin } from "./bundled-plugin.js";
@@ -16,7 +16,7 @@ export async function preflightTemplatePackage(
     env?: NodeJS.ProcessEnv;
     packageRoot?: string;
     snapshot?: import("./dependency-directory.js").TemplateDirectorySnapshot;
-    config?: OConfig;
+    config?: AurotroneConfig;
     prepareDependencies?: boolean;
     deps?: { preflightPlugin?: typeof preflightPluginInstall } & TemplatePluginProbeDeps;
   } = {},

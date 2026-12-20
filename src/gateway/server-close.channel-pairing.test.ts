@@ -3,8 +3,8 @@ import { expect, it, vi } from "vitest";
 import { withinTest } from "../../test/helpers/promise.js";
 import { createTestCheckpoint, createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { readChannelAllowFromStore } from "../pairing/pairing-store.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import * as stateReader from "../state/o-state-read-worker.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import * as stateReader from "../state/aurotrone-state-read-worker.js";
 import { createGatewayMetadataCloseFixture } from "./server-close.metadata.test-support.js";
 
 it("joins an accepted pairing reader through the real Gateway close prelude", async ({
@@ -21,9 +21,9 @@ it("joins an accepted pairing reader through the real Gateway close prelude", as
     const server = await fixture.start(port);
     const kernel = fixture.kernels.get(port);
     assert(kernel);
-    const shared = openOStateDatabase({ env: fixture.state.env }).db;
-    const capture = stateReader.captureOStateReadSource;
-    vi.spyOn(stateReader, "captureOStateReadSource").mockImplementation(() => {
+    const shared = openAurotroneStateDatabase({ env: fixture.state.env }).db;
+    const capture = stateReader.captureAurotroneStateReadSource;
+    vi.spyOn(stateReader, "captureAurotroneStateReadSource").mockImplementation(() => {
       const source = capture();
       return {
         own: (close) => source.own(close),

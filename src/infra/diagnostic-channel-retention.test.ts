@@ -8,7 +8,7 @@ afterEach(() => fixture.cleanup());
 it("delivers critical memory pressure to a subscriber that joins after collection", async ({
   signal,
 }) => {
-  const root = fixture.createTempDir("o-diagnostic-channel-retention-");
+  const root = fixture.createTempDir("aurotrone-diagnostic-channel-retention-");
   const result = await fixture.track(
     runNodeScript(
       (workerArgv) => [

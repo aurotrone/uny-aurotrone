@@ -27,7 +27,7 @@ services:
     name: aurotrone
     runtime: docker
     plan: starter
-    dockerCommand: node o.mjs gateway --allow-unconfigured
+    dockerCommand: node aurotrone.mjs gateway --allow-unconfigured
     healthCheckPath: /startupz
     envVars:
       - key: AUROTRONE_GATEWAY_PORT
@@ -39,7 +39,7 @@ services:
       - key: AUROTRONE_GATEWAY_TOKEN
         generateValue: true # auto-generates a secure token
     disk:
-      name: o-data
+      name: aurotrone-data
       mountPath: /data
       sizeGB: 1
 ```
@@ -81,7 +81,7 @@ Edit variables in **Dashboard → your service → Environment**. Changes trigge
 
 ### Auto-deploy
 
-Render redeploys automatically when the connected repo's branch gets a new commit. If you deployed straight from `o/o` instead of your own fork, you have no push access to trigger that, so update by running a manual Blueprint sync from the Dashboard, or point the service at your own fork.
+Render redeploys automatically when the connected repo's branch gets a new commit. If you deployed straight from `aurotrone/aurotrone` instead of your own fork, you have no push access to trigger that, so update by running a manual Blueprint sync from the Dashboard, or point the service at your own fork.
 
 ## Custom domain
 
@@ -92,7 +92,7 @@ Render redeploys automatically when the connected repo's branch gets a new commi
 
 ## Scaling
 
-- **Vertical**: change the plan for more CPU/RAM. Usually sufficient for O.
+- **Vertical**: change the plan for more CPU/RAM. Usually sufficient for Aurotrone.
 - **Horizontal**: increase instance count (Standard plan and above). Requires sticky sessions or external state management since Aurotrone keeps runtime state on the local disk.
 
 ## Backups and migration
@@ -139,7 +139,7 @@ docker build -t aurotrone:local -f Dockerfile .
 docker run --rm -p 8080:8080 \
   -e AUROTRONE_GATEWAY_PORT=8080 \
   -e AUROTRONE_GATEWAY_TOKEN="$(openssl rand -hex 32)" \
-  aurotrone:local node o.mjs gateway --allow-unconfigured
+  aurotrone:local node aurotrone.mjs gateway --allow-unconfigured
 ```
 
 The token is required, not optional: in a container the Gateway selects the

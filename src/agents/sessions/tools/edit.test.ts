@@ -31,7 +31,7 @@ describe("edit tool", () => {
   });
 
   async function createTempFile(content: string | Buffer) {
-    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-edit-tool-"));
+    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-edit-tool-"));
     tool = createEditTool(tmpDir);
     const filePath = path.join(tmpDir, "demo.txt");
     await fs.writeFile(filePath, content, "utf-8");

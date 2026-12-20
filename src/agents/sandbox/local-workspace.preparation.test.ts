@@ -2,10 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { projectionOperations } from "../../gateway/worker-environments/local-workspace-state.js";
 import type { LocalWorkspaceOwner } from "../../gateway/worker-environments/local-workspace-types.js";
-import { withOStateLeaseAsync } from "../../state/o-state-lease.js";
+import { withAurotroneStateLeaseAsync } from "../../state/aurotrone-state-lease.js";
 import { createTestCheckpoint } from "../entered-gate.test-support.js";
 import * as allocation from "../worktrees/allocation.js";
 import { WORKTREE_MUTATION_LEASE_SCOPE } from "../worktrees/capacity-contract.js";
@@ -38,7 +38,7 @@ const fixture = vi.hoisted(() => {
       repoFingerprint: "fixture-repository",
       repoRoot: "/repository",
       path: "/managed/fixture",
-      branch: "o/fixture",
+      branch: "aurotrone/fixture",
       baseRef: "HEAD",
       ownerKind: "session",
       ownerId: "agent:main:fixture",
@@ -119,7 +119,7 @@ it.each([
   const mutate = vi.spyOn(allocation, "withWorktreeMutationLease");
   fixture.reuse.mockResolvedValue(existing);
   fixture.prepare.mockResolvedValue("/projection/fixture");
-  const cfg: OConfig = { worktreeAcceleration: acceleration };
+  const cfg: AurotroneConfig = { worktreeAcceleration: acceleration };
   using workspace = await prepareLocalSandboxWorkspace({
     cfg,
     agentId: fixture.owner.agentId,
@@ -186,7 +186,7 @@ it.for([false, true])(
         },
       });
       await waiting.waitBefore(preparing, "Disk contention did not wait", signal);
-      await withOStateLeaseAsync(
+      await withAurotroneStateLeaseAsync(
         {
           scope: WORKTREE_MUTATION_LEASE_SCOPE,
           key: fixture.owner.worktree.id,

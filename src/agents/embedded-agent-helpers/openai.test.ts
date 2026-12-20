@@ -1,4 +1,4 @@
-import type { AssistantMessage, ToolResultMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage, ToolResultMessage } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it } from "vitest";
 import type { AgentMessage } from "../runtime/index.js";
 import { createZeroUsageFixture } from "../test-helpers/usage-fixtures.js";

@@ -2,7 +2,7 @@ import {
   type AnyAgentTool,
   defineBundledChannelEntry,
   loadBundledEntryExportSync,
-} from "o/plugin-sdk/channel-entry-contract";
+} from "aurotrone/plugin-sdk/channel-entry-contract";
 import { registerZalouserRuntimeLifecycle } from "./src/session-runtime.js";
 
 function createZalouserTool(context?: unknown): AnyAgentTool {

@@ -8,7 +8,7 @@ import { loadVoiceWakeRoutingConfig } from "./voicewake-routing.js";
 import { defaultVoiceWakeTriggers, setVoiceWakeTriggers } from "./voicewake.js";
 
 it.each([true, false])("reads JSON5, preserving bytes (valid UTF-8: %s)", async (valid) => {
-  await withTempDir("o-session-store-", async (dir) => {
+  await withTempDir("aurotrone-session-store-", async (dir) => {
     const storePath = path.join(dir, "sessions.json");
     const bytes = Buffer.from("// JSON5 comment\n{main:{sessionId:'s1', updatedAt:123},}");
     if (!valid) {
@@ -24,7 +24,7 @@ it.each([true, false])("reads JSON5, preserving bytes (valid UTF-8: %s)", async 
 });
 
 it("returns voicewake routing defaults when its store is missing", async () => {
-  await withTempDir("o-voicewake-routing-", async (baseDir) => {
+  await withTempDir("aurotrone-voicewake-routing-", async (baseDir) => {
     expect(await loadVoiceWakeRoutingConfig(baseDir)).toStrictEqual({
       version: 1,
       defaultTarget: { mode: "current" },
@@ -35,7 +35,7 @@ it("returns voicewake routing defaults when its store is missing", async () => {
 });
 
 it("falls back to defaults when triggers empty", async () => {
-  await withTempDir("o-voicewake-", async (baseDir) => {
+  await withTempDir("aurotrone-voicewake-", async (baseDir) => {
     const saved = await setVoiceWakeTriggers(["", "   "], baseDir);
     expect(saved.triggers).toEqual(defaultVoiceWakeTriggers());
   });

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { gunzipSync } from "node:zlib";
-import type { PluginBlobEntry } from "o/plugin-sdk/plugin-state-runtime";
+import type { PluginBlobEntry } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   activateMemoryWikiCompiledCacheOwner as activateOwner,

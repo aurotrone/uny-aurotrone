@@ -14,7 +14,7 @@ vi.mock("./accounts.js", () => ({
 vi.mock("./channel-access-token.js", () => ({
   resolveLineChannelAccessToken: () => "line-card-wire-test-token",
 }));
-vi.mock("o/plugin-sdk/channel-activity-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/channel-activity-runtime", () => ({
   recordChannelActivity: () => {},
 }));
 
@@ -526,7 +526,7 @@ describe("LINE card shape on the actual push and reply wire", () => {
     });
     vi.doUnmock("./accounts.js");
     vi.doUnmock("./channel-access-token.js");
-    vi.doUnmock("o/plugin-sdk/channel-activity-runtime");
+    vi.doUnmock("aurotrone/plugin-sdk/channel-activity-runtime");
     vi.resetModules();
   });
 

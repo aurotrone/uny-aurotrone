@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { awaitGateBeforeSettlement } from "o/plugin-sdk/test-fixtures";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { maybeControlDiscordVoiceAgentRun } from "./agent-control.js";
 
@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
   getSessionEntryAsync: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/realtime-voice", () => ({
+vi.mock("aurotrone/plugin-sdk/realtime-voice", () => ({
   controlRealtimeVoiceAgentRun: mocks.controlRealtimeVoiceAgentRun,
   shouldAutoControlRealtimeVoiceAgentText: mocks.shouldAutoControlRealtimeVoiceAgentText,
 }));

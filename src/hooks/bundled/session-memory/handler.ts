@@ -18,7 +18,7 @@ import { resolveUserTimezone } from "../../../agents/date-time.js";
 import { resolveAgentTimeoutMs } from "../../../agents/timeout.js";
 import { resolveStateDir } from "../../../config/paths.js";
 import { resolveSessionStorePathCore } from "../../../config/sessions/paths.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { isVitestRuntimeEnv } from "../../../infra/env.js";
 import { publishSessionMemoryNote } from "../../../infra/fs-safe-filesystem-worker.js";
 import { createSubsystemLogger } from "../../../logging/subsystem.js";
@@ -110,7 +110,7 @@ function formatLocalSessionTimestamp(
 }
 
 function resolveDisplaySessionKey(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   workspaceDir?: string;
   sessionKey: string;
 }): string {
@@ -149,7 +149,7 @@ async function saveSessionMemoryNow(
 ): Promise<void> {
   try {
     const context = event.context || {};
-    const cfg = context.cfg as OConfig | undefined;
+    const cfg = context.cfg as AurotroneConfig | undefined;
     const contextWorkspaceDir = readNonBlankString(context.workspaceDir);
     const workspaceDir =
       contextWorkspaceDir ||
@@ -342,7 +342,7 @@ const saveSessionToMemory: HookHandler = async (event) => {
     return undefined;
   }
   const agentId = requireSessionMemoryAgentId(event);
-  const cfg = context.cfg as OConfig | undefined;
+  const cfg = context.cfg as AurotroneConfig | undefined;
   const captureComplete = createDeferredCore();
   const captureAndSave = async () => {
     const transcript =

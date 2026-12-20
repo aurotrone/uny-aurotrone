@@ -1,6 +1,6 @@
 import Observation
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import SwiftUI
 import UIKit
 
@@ -108,7 +108,7 @@ struct NativeToolArtwork: View {
             case let .skill(emoji):
                 if let emoji = emoji?.trimmedNonEmpty {
                     Text(verbatim: emoji)
-                        .font(OType.avatar(size: self.size * 0.54))
+                        .font(AurotroneType.avatar(size: self.size * 0.54))
                         .minimumScaleFactor(0.5)
                         .lineLimit(1)
                 } else {

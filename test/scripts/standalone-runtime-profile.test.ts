@@ -11,15 +11,15 @@ it.each([
   [{ mode: "bytecode" as const }, "dynamic-execution"],
   [{ mode: "aot" as const }, "embedded-aot"],
 ] as const)("selects the execution profile from image build facts %j", async (build, expected) => {
-  vi.stubGlobal("__oStandaloneBuildInfo", build);
+  vi.stubGlobal("__aurotroneStandaloneBuildInfo", build);
   const { getRuntimeExecutionProfile } = await import("../../standalone-runtime-profile.mjs");
   expect(getRuntimeExecutionProfile()).toBe(expected);
 });
 
 it("keeps the selected image profile if later metadata changes", async () => {
-  vi.stubGlobal("__oStandaloneBuildInfo", { mode: "aot" });
+  vi.stubGlobal("__aurotroneStandaloneBuildInfo", { mode: "aot" });
   const { getRuntimeExecutionProfile } = await import("../../standalone-runtime-profile.mjs");
   expect(getRuntimeExecutionProfile()).toBe("embedded-aot");
-  vi.stubGlobal("__oStandaloneBuildInfo", { mode: "jit" });
+  vi.stubGlobal("__aurotroneStandaloneBuildInfo", { mode: "jit" });
   expect(getRuntimeExecutionProfile()).toBe("embedded-aot");
 });

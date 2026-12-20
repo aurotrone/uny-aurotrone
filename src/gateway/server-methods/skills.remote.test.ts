@@ -21,7 +21,7 @@ import { closeSkillsWatchers } from "../../skills/runtime/refresh.js";
 import { writeSkill } from "../../skills/test-support/e2e-test-helpers.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { bindSessionRowProjection } from "../session-row-projection-access.js";
 import { createSessionRowProjection } from "../session-row-projection.js";
 import { skillsHandlers } from "./skills.js";
@@ -128,7 +128,7 @@ it("reads remote skill status, cards and binary requirements through the workspa
 it.each(["unchanged", "revoked", "replaced"] as const)(
   "checks session access after remote discovery: %s",
   async (change) => {
-    await withOTestState({ label: "remote-skill-session-access" }, async (state) => {
+    await withAurotroneTestState({ label: "remote-skill-session-access" }, async (state) => {
       const cfg = {
         plugins: { enabled: false },
         skills: { load: { watch: false } },
@@ -211,7 +211,7 @@ it.each(["unchanged", "revoked", "replaced"] as const)(
               skills: expect.arrayContaining([
                 expect.objectContaining({
                   description: "Private procedure",
-                  source: "o-library",
+                  source: "aurotrone-library",
                 }),
               ]),
             },

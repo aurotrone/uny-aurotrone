@@ -34,7 +34,7 @@ import {
   readSessionToolReservations,
 } from "./embedded-agent-runner/session-prompt-state.js";
 import { consumeMcpCodeModeGuestResult } from "./mcp-content.js";
-import { resolveOPluginToolsForOptions } from "./o-plugin-tools.js";
+import { resolveAurotronePluginToolsForOptions } from "./aurotrone-plugin-tools.js";
 import { SessionManager } from "./sessions/session-manager.js";
 import { makeAssistantMessageFixture } from "./test-helpers/assistant-message-fixtures.js";
 import { applyToolPolicyPipeline } from "./tool-policy-pipeline.js";
@@ -82,7 +82,7 @@ function materializeNodeTools(
   } = {},
 ) {
   const config = { plugins: { enabled: false }, mcp: { apps: { enabled: params.mcpAppsEnabled } } };
-  return resolveOPluginToolsForOptions({
+  return resolveAurotronePluginToolsForOptions({
     resolvedConfig: config,
     existingToolNames: params.existingToolNames,
     options: {
@@ -891,7 +891,7 @@ it.each([false, true])(
     const manager = SessionManager.inMemory();
     const { routeKey, toolPolicy } = nodePin(manager);
     const tools = [{ name, description, parameters }];
-    await manager.appendCustomEntryAsync("o.system-prompt", {
+    await manager.appendCustomEntryAsync("aurotrone.system-prompt", {
       routeKey,
       toolPolicy,
       historyId: null,

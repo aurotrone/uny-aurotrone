@@ -15,9 +15,9 @@ import {
 } from "../agents/subagents/registry/subagent-run-generation.js";
 import { withGatewayToolCallerIdentity } from "../agents/tools/gateway-caller-context.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveAgentIdFromSessionKey } from "../routing/session-key.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import type { GatewayContextResolver } from "./server-methods/types.js";
 
 export async function reactivateCompletedSubagentSession(params: {
@@ -28,7 +28,7 @@ export async function reactivateCompletedSubagentSession(params: {
   gatewayContextResolver?: GatewayContextResolver;
   assertCurrent?: () => void;
   session?: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     activeSessionAgentId: string;
     sessionEntry?: SessionEntry;
   };
@@ -72,7 +72,7 @@ export async function reactivateCompletedSubagentSession(params: {
       return false;
     }
   }
-  const stateContext = captureOStateWorkerContext();
+  const stateContext = captureAurotroneStateWorkerContext();
   const liveSource = () =>
     getLatestLiveSubagentRunByChildSessionKey(
       params.sessionKey,

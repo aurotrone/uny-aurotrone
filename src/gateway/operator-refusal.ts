@@ -143,7 +143,7 @@ const refusalCauses = {
   "automation-create-agent-scope": {
     why: "This chat can only create automations for the agent you’re talking to.",
     nextStep:
-      "Create it on the Automations page and choose the other agent. [Learn more](https://docs.o.ai/automation/cron-jobs/troubleshooting#creating-an-automation-for-another-agent).",
+      "Create it on the Automations page and choose the other agent. [Learn more](https://docs.aurotrone.ai/automation/cron-jobs/troubleshooting#creating-an-automation-for-another-agent).",
   },
   "automation-account-missing": {
     why: "Its pinned inference account no longer exists.",
@@ -158,7 +158,7 @@ const refusalCauses = {
   "automation-edit-chat-unrecorded": {
     why: "This automation isn’t linked to a chat for editing.",
     nextStep:
-      "To change its instructions or tools, open it on the Automations page and choose Edit. You can still pause, resume, reschedule or remove it here, or create a new automation in this chat. [Learn more](https://docs.o.ai/automation/cron-jobs/troubleshooting#editing-an-automation-from-chat).",
+      "To change its instructions or tools, open it on the Automations page and choose Edit. You can still pause, resume, reschedule or remove it here, or create a new automation in this chat. [Learn more](https://docs.aurotrone.ai/automation/cron-jobs/troubleshooting#editing-an-automation-from-chat).",
   },
   "automation-owner-catalog-unavailable": {
     why: "The automation's human owner could not be checked because the profile catalog is not ready.",

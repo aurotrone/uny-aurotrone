@@ -3,9 +3,9 @@ import {
   createSqliteWorkerOperationAdmission,
   type SqliteWorkerAdmissionRequest,
 } from "../infra/sqlite-worker-operation-admission.js";
-import type { AgentDatabaseRequestExecutionSource } from "./o-agent-execution-admission-contract.js";
-import { AgentDatabaseExecutionLifetime } from "./o-agent-execution-authority.js";
-import { createAgentDatabaseNativeGeneration } from "./o-agent-execution-native.js";
+import type { AgentDatabaseRequestExecutionSource } from "./aurotrone-agent-execution-admission-contract.js";
+import { AgentDatabaseExecutionLifetime } from "./aurotrone-agent-execution-authority.js";
+import { createAgentDatabaseNativeGeneration } from "./aurotrone-agent-execution-native.js";
 
 export function createNativeIntegrityGeneration(
   database: { agentId: string; path: string },

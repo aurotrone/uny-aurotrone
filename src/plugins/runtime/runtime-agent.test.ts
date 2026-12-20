@@ -19,13 +19,13 @@ import {
   isSessionMutationActive,
   runSessionMutation,
 } from "../../sessions/session-controller.lifecycle.js";
-import { withExistingOStateDatabaseCurrentReadOnly } from "../../state/o-state-db-readonly.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
-import * as stateWorker from "../../state/o-state-worker-store.js";
+import { withExistingAurotroneStateDatabaseCurrentReadOnly } from "../../state/aurotrone-state-db-readonly.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
 import {
-  createOTestState,
-  withOTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  withAurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { createRuntimeAgent } from "./runtime-agent.js";
 import type { PluginRuntime } from "./types.js";
@@ -127,9 +127,9 @@ it("skips routed catalog targets denied by agent model policy", () => {
 });
 
 describe("plugin runtime session creation", () => {
-  let state: Awaited<ReturnType<typeof createOTestState>>;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
   aroundEach((runTest) =>
-    withOTestState({ label: "plugin-runtime-session" }, async (current) => {
+    withAurotroneTestState({ label: "plugin-runtime-session" }, async (current) => {
       state = current;
       setRuntimeConfigSnapshot({});
       await runTest();
@@ -281,7 +281,7 @@ describe("plugin runtime session creation", () => {
 
   it("does not run initialization when the durable initial row cannot be written", async () => {
     const { create } = sessionFixture();
-    fs.mkdirSync(path.join(state.agentDir(), "o-agent.sqlite"), { recursive: true });
+    fs.mkdirSync(path.join(state.agentDir(), "aurotrone-agent.sqlite"), { recursive: true });
     let initializerRan = false;
 
     await expect(
@@ -505,7 +505,7 @@ describe("plugin runtime session creation", () => {
 });
 
 describe("plugin runtime session work admission", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-plugin-session-admission-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-plugin-session-admission-");
   let storePath: string;
   const sessionKey = "agent:main:voice:caller";
   const sessionId = "voice-session-id";
@@ -644,7 +644,7 @@ describe("plugin runtime session work admission", () => {
 });
 
 it("allows legacy SQL checks before dispatch and honors live commit revocation", async () => {
-  const state = await createOTestState({ layout: "state-only" });
+  const state = await createAurotroneTestState({ layout: "state-only" });
   const warning = vi.spyOn(process, "emitWarning").mockImplementation(() => {});
   let phase: string | undefined;
   let workspace: string;
@@ -665,7 +665,7 @@ it("allows legacy SQL checks before dispatch and honors live commit revocation",
     return result;
   });
   try {
-    runOStateWriteTransaction(() => undefined);
+    runAurotroneStateWriteTransaction(() => undefined);
     for (const mode of [
       "initial-refusal",
       "allowed-sql",
@@ -696,7 +696,7 @@ it("allows legacy SQL checks before dispatch and honors live commit revocation",
             throw refusal;
           }
           expect(
-            withExistingOStateDatabaseCurrentReadOnly(({ db }) =>
+            withExistingAurotroneStateDatabaseCurrentReadOnly(({ db }) =>
               db.prepare("SELECT 1 AS value").get(),
             ),
           ).toEqual({ value: 1 });

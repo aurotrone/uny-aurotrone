@@ -13,7 +13,7 @@ import type {
 import type { TerminalUploadPathStyle } from "../../packages/gateway-protocol/src/schema/terminal.js";
 import { listAgentIds, resolveSessionAgentIds } from "../agents/agent-scope.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getOrCreatePromise } from "../shared/lazy-promise.js";
 import type { PluginRuntime } from "./runtime/types.js";
 import type {
@@ -230,7 +230,7 @@ export type SessionCatalogProvider = {
 
 export function listSessionCatalogEntries(params: {
   agentId?: string;
-  config: OConfig;
+  config: AurotroneConfig;
   runtime: PluginRuntime;
   sessionEntries?: SessionCatalogEntrySnapshot;
 }): SessionCatalogAgentEntry[] {
@@ -262,7 +262,7 @@ export function listSessionCatalogEntries(params: {
   });
 }
 
-function resolveCatalogAgentId(params: { agentId?: string; config: OConfig }) {
+function resolveCatalogAgentId(params: { agentId?: string; config: AurotroneConfig }) {
   return params.agentId || params.config.agents?.ownership === "explicit"
     ? resolveSessionAgentIds({ config: params.config, agentId: params.agentId }).sessionAgentId
     : undefined;
@@ -278,7 +278,7 @@ export function sessionCatalogAdoptedSessionKey(prefix: string, source: string):
 
 export function listAdoptedSessionCatalogSessions(params: {
   agentId?: string;
-  config: OConfig;
+  config: AurotroneConfig;
   pluginId: string;
   runtime: PluginRuntime;
   sessionEntries?: SessionCatalogEntrySnapshot;

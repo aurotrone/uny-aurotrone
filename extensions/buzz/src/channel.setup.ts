@@ -1,5 +1,5 @@
-import { describeAccountSnapshot } from "o/plugin-sdk/account-helpers";
-import type { ChannelPlugin } from "o/plugin-sdk/channel-core";
+import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
 import { listBuzzAccountIds, resolveDefaultBuzzAccountId } from "./account-config.js";
 import { BuzzConfigSchema } from "./config-schema.js";
 import { buzzSetupContract } from "./setup-core.js";

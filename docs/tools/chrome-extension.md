@@ -19,7 +19,7 @@ current tab, and a Settings link.
 - Google Chrome, Chrome for Testing, or Chromium
 - Aurotrone, or an Aurotrone browser node, on the same machine as Chrome
 - For browsers other than Google Chrome on macOS, launch the browser at least once first
-- On Windows, the native bootstrap executable `O.BrowserBootstrap.exe`. Setup finds
+- On Windows, the native bootstrap executable `Aurotrone.BrowserBootstrap.exe`. Setup finds
   the packaged helper or the Windows companion installation; for a portable installation,
   pass its absolute path with `--native-host-executable`
 
@@ -40,7 +40,7 @@ aurotrone browser extension install
 - **Google Chrome on macOS:** the command asks Chrome to install the Store extension. Fully
   quit and reopen Chrome, then approve or enable **Aurotrone** in each profile.
 - **Linux, Windows, and other Chromium browsers:** after the command reports success, add
-  [Aurotrone from the Chrome Web Store](https://chromewebstore.google.com/detail/o/kcdjddhmeafeomebliikmbpblkmkfoig).
+  [Aurotrone from the Chrome Web Store](https://chromewebstore.google.com/detail/aurotrone/kcdjddhmeafeomebliikmbpblkmkfoig).
 
 Use the Store link too if Chrome does not offer the install or you removed the extension
 before. Aurotrone never restarts Chrome or approves its permission prompt. Once enabled, the
@@ -215,7 +215,7 @@ A failed repair leaves the prior registration usable.
 | Command                                      | Removes                                                                                                                            |
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `aurotrone browser extension uninstall-store` | macOS only: Aurotrone's Chrome Store request. Chrome may remove the extension on next start. Native registration and dev copy stay. |
-| `aurotrone browser extension uninstall-host`  | O-owned native-host manifests and launchers. Not the extension in Chrome, the dev copy, or the relay key.                   |
+| `aurotrone browser extension uninstall-host`  | Aurotrone-owned native-host manifests and launchers. Not the extension in Chrome, the dev copy, or the relay key.                   |
 | `extension uninstall-host --remove-store`    | Windows: owned Store requests, then owned native registration.                                                                     |
 
 Remove the extension itself in `chrome://extensions`. `aurotrone browser extension path` prints
@@ -287,13 +287,13 @@ It does not request `activeTab`, `contextMenus`, `scripting`, or `sidePanel`.
 
 ## Native bootstrap security
 
-The native host is `ai.o.browser_bootstrap`. It answers one request, then exits.
+The native host is `ai.aurotrone.browser_bootstrap`. It answers one request, then exits.
 
 - It accepts two requests: `{v:1, op:"bootstrap", nonce}` and
   `{v:1, op:"ensure_relay", nonce, relayPort}`, up to 4 KiB each. A request cannot supply a host,
   executable path, or credential.
 - It checks the caller against the installed manifest, which allows the official Store extension
-  and approved O-owned development paths.
+  and approved Aurotrone-owned development paths.
 - Pairing keys never appear in launcher arguments, manifests, status JSON, or diagnostics. The
   per-host key is never sent during v2 authentication, which uses connection-bound HMAC proofs.
 - On POSIX, the launcher and manifest directory has mode `0700`, and manifests and the key file

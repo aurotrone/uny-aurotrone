@@ -211,7 +211,7 @@ async function fetchManagedImageBlob(
   const headers = buildChatMediaFetchHeaders(artifactDownload ? undefined : opts?.authToken);
   headers.set("Accept", "image/*");
   if (!artifactDownload && requesterSessionKey) {
-    headers.set("x-o-requester-session-key", requesterSessionKey);
+    headers.set("x-aurotrone-requester-session-key", requesterSessionKey);
   }
   const timeout = globalThis.setTimeout(() => {
     controller.abort(new DOMException("managed outgoing image fetch timed out", "TimeoutError"));

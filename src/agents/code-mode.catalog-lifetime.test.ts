@@ -1,6 +1,6 @@
 import { afterEach, assert, expect, it, vi } from "vitest";
 import { getProcessSupervisor } from "../process/supervisor/index.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { getFinishedSession, getSession, waitForExecSession } from "./bash-process-registry.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
 import { createExecTool } from "./bash-tools.exec-run.js";
@@ -21,7 +21,7 @@ afterEach(resetCodeModeTestState);
 it("keeps the suspension limit while required observers collect existing process results", async ({
   onTestFinished,
 }) => {
-  const state = await createOTestState({ label: "capacity-observer" });
+  const state = await createAurotroneTestState({ label: "capacity-observer" });
   const scopeKey = "capacity-observer";
   const closeScope = getProcessSupervisor().acquireScopeCleanup(scopeKey, {
     processTree: "required-all",

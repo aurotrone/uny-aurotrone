@@ -37,13 +37,13 @@ extension Logger.Level {
     }
 }
 
-enum OLogging {
+enum AurotroneLogging {
     private static let labelSeparator = "::"
 
     private static let didBootstrap: Void = {
         LoggingSystem.bootstrap { label in
             let (subsystem, category) = Self.parseLabel(label)
-            return OLogHandler(subsystem: subsystem, category: category)
+            return AurotroneLogHandler(subsystem: subsystem, category: category)
         }
     }()
 
@@ -67,8 +67,8 @@ enum OLogging {
 
 extension Logging.Logger {
     init(subsystem: String, category: String) {
-        OLogging.bootstrapIfNeeded()
-        let label = OLogging.makeLabel(subsystem: subsystem, category: category)
+        AurotroneLogging.bootstrapIfNeeded()
+        let label = AurotroneLogging.makeLabel(subsystem: subsystem, category: category)
         self.init(label: label)
     }
 }
@@ -122,7 +122,7 @@ private func stringifyLogMetadataValue(_ value: Logger.Metadata.Value) -> String
     }
 }
 
-struct OLogHandler: LogHandler {
+struct AurotroneLogHandler: LogHandler {
     private let osLogger: os.Logger
     private let subsystem: String
     private let category: String

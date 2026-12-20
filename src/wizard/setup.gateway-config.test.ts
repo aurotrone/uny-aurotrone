@@ -6,7 +6,7 @@ import {
   withSecureTestNodeCommand,
   withSecureTestNodeExecPath,
 } from "../secrets/test-node-command.test-support.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import type { WizardPrompter, WizardSelectParams } from "./prompts.js";
 
@@ -32,7 +32,7 @@ import { configureGatewayForSetup } from "./setup.gateway-config.js";
 import { resolveQuickstartGatewayDefaults } from "./setup.shared.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeOStateDatabaseAsync());
+afterEach(() => closeAurotroneStateDatabaseAsync());
 
 describe("configureGatewayForSetup", () => {
   function createPrompter(params: { selectQueue: string[]; textQueue: Array<string | undefined> }) {

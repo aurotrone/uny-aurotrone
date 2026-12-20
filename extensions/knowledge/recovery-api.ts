@@ -10,7 +10,7 @@ import {
   resolveExistingSqliteFileUri,
   runSqliteImmediateTransactionSync,
   tableExists,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { Check } from "typebox/value";
 import { annotationEvidence } from "./src/annotations.js";
 import { EvidenceInspector } from "./src/evidence-files.js";

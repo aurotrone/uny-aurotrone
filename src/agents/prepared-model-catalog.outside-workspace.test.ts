@@ -1,7 +1,7 @@
 // oxfmt-ignore
 import { usePreparedModelRuntimeHarness } from "./prepared-model-runtime.test-harness.js";
 import { expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ModelCatalogSnapshot } from "./model-catalog.types.js";
 import { withPreparedModelCatalogOwner } from "./prepared-model-catalog.js";
 import { setPreparedModelFullCatalogAuth } from "./prepared-model-runtime-auth.js";
@@ -30,7 +30,7 @@ it.each([true, false])(
   async (gatewayLifecycle) => {
     mocks.configuredAgentIds = ["pro"];
     mocks.preparedAuthStore = { version: 1, profiles: {} };
-    const publish = async (config: OConfig, ids: readonly string[]) => {
+    const publish = async (config: AurotroneConfig, ids: readonly string[]) => {
       mocks.runPreparedModelCatalogWorker.mockResolvedValue(discoveredCatalog(ids));
       await refreshPreparedModelRuntimeSnapshots(config, {
         gatewayLifecycle,
@@ -39,12 +39,12 @@ it.each([true, false])(
       const input = { config, agentId: "pro", agentDir: fixture.state.agentDir("pro") };
       await getPreparedModelRuntimeSnapshot(input)!.loadFullModelCatalog!({ refresh: true });
     };
-    const readProjectCatalog = (config: OConfig) =>
+    const readProjectCatalog = (config: AurotroneConfig) =>
       withPreparedModelCatalogOwner(
         { config, agentId: "pro", workspaceDir: "/tmp/project-checkout", readOnly: true },
         (owner) => owner.modelCatalog.entries.map(({ provider, id }) => `${provider}/${id}`),
       );
-    const config: OConfig = { agents: { entries: { pro: {} } } };
+    const config: AurotroneConfig = { agents: { entries: { pro: {} } } };
     await publish(config, ["shipped-row", "discovered-row"]);
     const discoveries = mocks.runPreparedModelCatalogWorker.mock.calls.length;
     const rows = await readProjectCatalog(config);

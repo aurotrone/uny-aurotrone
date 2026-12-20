@@ -11,16 +11,16 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sqlite-entry.js";
-import { hasOAgentDatabaseAsyncResources } from "../state/o-agent-db-resources.js";
+import { hasAurotroneAgentDatabaseAsyncResources } from "../state/aurotrone-agent-db-resources.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import {
   captureSessionEntryCurrentCheckAsync as captureCurrent,
   composeSessionEntryCommitGuards,
@@ -96,19 +96,19 @@ async function withoutEntrySql(run: () => Promise<void>, conversations = false) 
 }
 
 beforeEach(() => {
-  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-sdk-conversation-"));
+  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-sdk-conversation-"));
   storePath = path.join(tempDir, "sessions.sqlite");
   setRuntimeConfigSnapshot({});
 });
 
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   clearRuntimeConfigSnapshot();
   fs.rmSync(tempDir, { recursive: true, force: true });
-  expect(hasOAgentDatabaseAsyncResources()).toBe(false);
+  expect(hasAurotroneAgentDatabaseAsyncResources()).toBe(false);
 });
 
 it.each(["policy", "conversation"] as const)(
@@ -150,7 +150,7 @@ it("reads conversation changes inside their owning transaction and respects roll
   const { scope, replacementScope, address, replacement } = await seedConversation(databaseOptions);
   const rollback = new Error("Roll back the conversation reassignment");
   expect(() =>
-    runOAgentWriteTransaction(() => {
+    runAurotroneAgentWriteTransaction(() => {
       replaceSessionEntrySync(replacementScope, replacement);
       expect(getConversationSession(address)).toEqual(binding(replacementScope, "replacement"));
       throw rollback;

@@ -1,6 +1,6 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 
-type AgentDefaults = NonNullable<NonNullable<OConfig["agents"]>["defaults"]>;
+type AgentDefaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
 export type WorkspaceFileMode = AgentDefaults["workspaceFileMode"];
 
 export function resolveWorkspaceCreationMode(configured: WorkspaceFileMode): number {

@@ -1,4 +1,4 @@
-import { runExistingOStateWriteTransaction } from "../state/o-state-db-existing-write.js";
+import { runExistingAurotroneStateWriteTransaction } from "../state/aurotrone-state-db-existing-write.js";
 import type { UpdateRunLedgerOptions as LedgerOptions } from "./update-run-codec.js";
 import {
   hasStoredUpdateRecovery,
@@ -13,7 +13,7 @@ export function captureCompletedUpdateRun(
   options: LedgerOptions,
 ): UpdateRunRecord | undefined {
   assertCurrent();
-  return runExistingOStateWriteTransaction(
+  return runExistingAurotroneStateWriteTransaction(
     ({ db }) => {
       assertCurrent();
       if (hasStoredUpdateRecovery(db, runId)) {

@@ -331,7 +331,7 @@ suite.define(() => {
           await changePicker(settings, "overlay-after-show", () =>
             palette.getByRole("button", { name: "New session settings", exact: true }).click(),
           );
-          const agent = palette.locator("o-agent-select");
+          const agent = palette.locator("aurotrone-agent-select");
           await changePicker(agent.locator(".agent-select__menu"), "overlay-after-show", () =>
             agent.getByRole("button", { name: /^Agent:/ }).click(),
           );
@@ -468,7 +468,7 @@ suite.define(() => {
       await expectForegroundUnchanged(page, composer, url);
       await page.keyboard.press("ControlOrMeta+K");
       await input.waitFor({ state: "visible" });
-      await palette.locator("o-modal-dialog dialog:modal").waitFor();
+      await palette.locator("aurotrone-modal-dialog dialog:modal").waitFor();
       await gateway.resolveDeferred("sessions.create");
       await expect
         .poll(() => palette.locator(".app-toast").textContent())

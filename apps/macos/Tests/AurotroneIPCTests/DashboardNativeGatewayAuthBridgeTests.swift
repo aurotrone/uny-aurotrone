@@ -4,7 +4,7 @@ import Foundation
 import Testing
 import WebKit
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @MainActor
 func waitForNativeDashboardDocument(_ controller: DashboardWindowController) async throws {
@@ -78,13 +78,13 @@ struct DashboardNativeGatewayAuthBridgeTests {
             _ = try await controller.webView.evaluateJavaScript("history.pushState({}, '', '/outside')")
         }
         let value = try await controller.webView.callAsyncJavaScript("""
-        const request = `window.webkit.messageHandlers.ONativeGatewayAuth.postMessage({
+        const request = `window.webkit.messageHandlers.AurotroneNativeGatewayAuth.postMessage({
           id:'request', nonce:'challenge', signedAt:123
         }).then(value => { parent.finishNativeReply(value); },
                 error => { parent.finishNativeReply({rejected:true}); });`;
         if (!subframe) {
           try {
-            return await window.webkit.messageHandlers.ONativeGatewayAuth.postMessage({
+            return await window.webkit.messageHandlers.AurotroneNativeGatewayAuth.postMessage({
               id:'request', nonce:'challenge', signedAt:123
             });
           } catch (error) { return {rejected:true}; }
@@ -183,7 +183,7 @@ struct DashboardNativeGatewayAuthBridgeTests {
         let pending = Task {
             try await controller.webView.callAsyncJavaScript("""
             try {
-              return JSON.stringify(await window.webkit.messageHandlers.ONativeGatewayAuth.postMessage({
+              return JSON.stringify(await window.webkit.messageHandlers.AurotroneNativeGatewayAuth.postMessage({
                 id: 'request', nonce: 'challenge', signedAt:123
               }));
             } catch (error) { return JSON.stringify({error:String(error)}); }
@@ -251,7 +251,7 @@ struct DashboardNativeGatewayAuthBridgeTests {
                 return document != sourceDocument
             }
             let fresh = try #require(try await currentController.webView.callAsyncJavaScript("""
-            return await window.webkit.messageHandlers.ONativeGatewayAuth.postMessage({
+            return await window.webkit.messageHandlers.AurotroneNativeGatewayAuth.postMessage({
               id:'request-current', nonce:'challenge', signedAt:123
             });
             """, in: nil, contentWorld: .page) as? [String: Any])
@@ -274,7 +274,7 @@ extension DashboardNativeGatewayAuthBridgeTests {
             html: """
             <!doctype html><html><body><script>
             window.fixtureDocument = crypto.randomUUID();
-            if (location.pathname === '/control/__o__/session-entry') {
+            if (location.pathname === '/control/__aurotrone__/session-entry') {
               history.replaceState({}, '', new URLSearchParams(location.search).get('path') + location.hash);
             }
             </script></body></html>
@@ -322,7 +322,7 @@ extension DashboardNativeGatewayAuthBridgeTests {
         """)
         let route = try #require(webView.url)
         let grantScript = """
-        return await window.webkit.messageHandlers.ONativeGatewayAuth.postMessage({
+        return await window.webkit.messageHandlers.AurotroneNativeGatewayAuth.postMessage({
           id:'lifecycle-request', nonce:'lifecycle-challenge', signedAt:123
         });
         """
@@ -358,7 +358,7 @@ extension DashboardNativeGatewayAuthBridgeTests {
         // A direct /chat document load is the Gateway's public reader; the private route re-enters the app shell.
         #expect(documentRequests.count == 1)
         let reopened = try #require(documentRequests.first.flatMap { URLComponents(string: $0) })
-        #expect(reopened.path == "/control/__o__/session-entry")
+        #expect(reopened.path == "/control/__aurotrone__/session-entry")
         #expect(reopened.queryItems == [.init(name: "path", value: "/control/chat/main/main?dashboard=expanded")])
         #expect(webView.url == route)
         #expect(try await webView.evaluateJavaScript("window.fixtureDocument") as? String != original)

@@ -94,7 +94,7 @@ it.each([
     await archiveImport.started;
   } else {
     await waitForConfirmDialogActions();
-    expect(document.body.querySelector("o-modal-dialog")).not.toBeNull();
+    expect(document.body.querySelector("aurotrone-modal-dialog")).not.toBeNull();
     expect(fixture.writes()).toEqual([]);
   }
   if (retire === "navigate") {
@@ -108,7 +108,7 @@ it.each([
     await vi.dynamicImportSettled();
     expect(confirm).not.toHaveBeenCalled();
   }
-  expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+  expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
   await Promise.all(operations);
   expect(fixture.writes()).toEqual([]);
   if (!importing) {

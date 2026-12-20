@@ -101,8 +101,8 @@ Treat this plugin as a full Gateway operator surface.
 
 - Enabling the plugin intentionally offers access to the allowlisted admin RPC methods at `/api/v1/admin/rpc`.
 - The plugin declares the reserved `contracts.gatewayMethodDispatch: ["authenticated-request"]` manifest contract, which is what lets its Gateway-authenticated HTTP route dispatch control-plane methods in process. This is not a sandbox: the contract prevents accidental use of reserved SDK helpers, but trusted plugins still run in the Gateway process.
-- Shared-secret bearer auth (`token`/`password` modes) proves possession of the gateway operator secret; narrower `x-o-scopes` headers are ignored on that path and normal full operator defaults are restored.
-- Trusted identity-bearing HTTP auth (`trusted-proxy` mode) honors `x-o-scopes` when present.
+- Shared-secret bearer auth (`token`/`password` modes) proves possession of the gateway operator secret; narrower `x-aurotrone-scopes` headers are ignored on that path and normal full operator defaults are restored.
+- Trusted identity-bearing HTTP auth (`trusted-proxy` mode) honors `x-aurotrone-scopes` when present.
 - `gateway.auth.mode="none"` means this route is unauthenticated if the plugin is enabled. Use that only behind a private ingress you fully trust.
 - Requests dispatch through the same Gateway method handlers and scope checks as WebSocket RPC, after the plugin route auth passes.
 - The route remains reachable during a prepared suspension lease. Bounded request validation and the local `commands.list` discovery response remain available. Of the methods dispatched into the Gateway, `gateway.suspend.prepare`, `gateway.suspend.status`, `gateway.suspend.resume`, and an exact targeted non-safe `gateway.restart.request` may run while admission is closed; safe, untargeted, and other allowlisted methods return the normal retryable Gateway `UNAVAILABLE` response.

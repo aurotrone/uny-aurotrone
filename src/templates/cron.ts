@@ -16,7 +16,7 @@ import {
   type AutomationSavedDefinition,
 } from "../shared/automation-saved-definition.js";
 import type { TemplateInstallOutcome } from "../shared/template-install-notice.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { TEMPLATE_CRON_REF_SCHEMA_VERSION, type PersistedTemplateCronRef } from "./cron-records.js";
 import { digestTemplateBytes } from "./digest.js";
 import type { TemplateMutationStateOptions } from "./state-mutation-options.js";
@@ -186,7 +186,7 @@ async function templateSchedulesNeedSetup(
   }
   const statuses = await readMcpOAuthStoreStatuses(
     identities,
-    captureOStateWorkerContext(options),
+    captureAurotroneStateWorkerContext(options),
   );
   options.assertCurrent?.();
   return statuses.some((status) => status.state !== "authorized");

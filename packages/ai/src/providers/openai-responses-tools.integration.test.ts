@@ -67,7 +67,7 @@ it.each([
   ),
   {
     entrypoint: "transport",
-    api: "o-openai-chatgpt-responses-transport",
+    api: "aurotrone-openai-chatgpt-responses-transport",
     endpointClass: "custom",
     supportsStrictMode: undefined,
     strict: undefined,

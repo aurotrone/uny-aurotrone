@@ -6,7 +6,7 @@ import {
 } from "../../agents/admitted-run-context.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { captureGatewayAuthPolicy } from "../../gateway/auth-policy.js";
 import { resolveGatewayAuthForConfig } from "../../gateway/auth-resolve.js";
 import * as cronSourceRuntime from "../../gateway/cron-operator-source.js";
@@ -98,7 +98,7 @@ export async function prepareRestartBeforeScheduling(params: {
 
 export async function captureRealIngressOperator(params: {
   context: GatewayRequestContext;
-  config: OConfig;
+  config: AurotroneConfig;
   profileId: string;
   scopes: string[];
 }) {
@@ -233,7 +233,7 @@ export function expectRetryableOriginalOneShot(
 
 export function principalGatewayPolicy(
   allowlisted = false,
-): NonNullable<OConfig["gateway"]> {
+): NonNullable<AurotroneConfig["gateway"]> {
   return {
     roles: {
       default: "writer",
@@ -259,7 +259,7 @@ export function principalGatewayPolicy(
 
 function bindPersonPolicyRevocation(
   context: GatewayRequestContext,
-  config: OConfig,
+  config: AurotroneConfig,
   profileId: string,
   scopes: string[],
   scenario: string,
@@ -329,7 +329,7 @@ function revokeAfterNextPrincipalRestore(revoke: () => void | Promise<void>) {
 }
 
 export function prepareContinuationClient(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   context: GatewayRequestContext;
   profileId: string;
   scenario: string;
@@ -347,7 +347,7 @@ export function prepareContinuationClient(params: {
             ? ["operator.sessions.write", "operator.cron"]
             : ["operator.admin"],
   });
-  client.connect.client.id = "o-control-ui";
+  client.connect.client.id = "aurotrone-control-ui";
   client.connect.client.mode = "webchat";
   client.internal = {
     authenticatedOperator: true,

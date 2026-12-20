@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildSessionContext } from "../../../packages/agent-core/src/harness/session/session.js";
 import { SYSTEM_PROMPT_UPDATE_HEADER } from "../../../packages/agent-core/src/operator-messages.js";
 import { readRecentSessionConversationTextAsync } from "../../gateway/session-transcript-readers.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { contextBudgetStatusFixture } from "./context-budget.test-support.js";
 import {
   bindSessionTranscriptStoreScope,
@@ -82,7 +82,7 @@ const ids = (events: readonly unknown[]) =>
   events.flatMap((event) => (isRecord(event) ? [event.id] : []));
 
 async function fixture(sessionId = "one", agentId = "main", messages?: TranscriptEvent[]) {
-  const storePath = resolveIncognitoOAgentSqlitePath({ agentId, env });
+  const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId, env });
   const owner = memorySessionActorOwners.get({ agentId, path: storePath });
   const sessionKey = `agent:${agentId}:dashboard:incognito-${sessionId}`;
   const actor = await owner.acquire({ database: owner.identity, sessionKey }, lifetime);
@@ -126,13 +126,13 @@ describe("memory transcript read adapters", () => {
     const { scope, actor, binding } = await fixture("branched-admission", "main", [
       message("root", null, "user", "Root"),
       control("custom_message", "root-carrier", "root", {
-        customType: "o.runtime-context",
+        customType: "aurotrone.runtime-context",
         content: "Root facts",
         display: false,
       }),
       message("abandoned", "root-carrier", "user", "Wrong branch"),
       control("custom_message", "abandoned-carrier", "abandoned", {
-        customType: "o.runtime-context",
+        customType: "aurotrone.runtime-context",
         content: "Wrong context",
         display: false,
       }),
@@ -165,7 +165,7 @@ describe("memory transcript read adapters", () => {
       message("root", null, "user", "Root"),
       message("abandoned", "root", "user", "Wrong branch"),
       control("custom_message", "abandoned-carrier", "abandoned", {
-        customType: "o.runtime-context",
+        customType: "aurotrone.runtime-context",
         content: "Wrong context",
         display: false,
       }),
@@ -176,19 +176,19 @@ describe("memory transcript read adapters", () => {
         data: { padding: "x".repeat(20_000) },
       }),
       control("custom_message", "runtime", "snapshot", {
-        customType: "o.runtime-context",
+        customType: "aurotrone.runtime-context",
         content: "Runtime facts",
         display: false,
       }),
       control("session_info", "info", "runtime", { name: "Canonical replay" }),
       control("custom_message", "update", "info", {
-        customType: "o.system-update",
+        customType: "aurotrone.system-update",
         content: "Operator facts",
         display: false,
       }),
       message("assistant", "update", "assistant", "x".repeat(20_000)),
       control("custom_message", "later-carrier", "assistant", {
-        customType: "o.runtime-context",
+        customType: "aurotrone.runtime-context",
         content: "Later context",
         display: false,
       }),
@@ -200,16 +200,16 @@ describe("memory transcript read adapters", () => {
           model: "automation-result",
           content: "Background result",
           excludeFromContext: true,
-          oModelPlacement: "pending",
+          aurotroneModelPlacement: "pending",
         },
       },
       message("placed-user", "pending", "user", "Before placement"),
       control("custom", "placement", "placed-user", {
-        customType: "o.background-result-placement",
+        customType: "aurotrone.background-result-placement",
         data: { afterEntryId: "placed-user", resultEntryIds: ["pending"] },
       }),
       control("custom_message", "placed-carrier", "placement", {
-        customType: "o.runtime-context",
+        customType: "aurotrone.runtime-context",
         content: "After placement",
         display: false,
       }),
@@ -252,22 +252,22 @@ describe("memory transcript read adapters", () => {
       const { scope } = await fixture("retired-update", "main", [
         message("user", null, "user", "Retained input"),
         control("custom_message", "update", "user", {
-          customType: "o.system-update",
+          customType: "aurotrone.system-update",
           content: "Retired override",
           details: { kind: "prompt-update", turnScoped: false },
           display: false,
         }),
         control("custom_message", "runtime", "update", {
-          customType: "o.system-update",
+          customType: "aurotrone.system-update",
           content: "Retained facts",
           details: { kind: "runtime-context", turnScoped: true },
           display: false,
         }),
         control("custom_message", "carrier", "runtime", {
-          customType: "o.runtime-context",
+          customType: "aurotrone.runtime-context",
           content: `Carrier facts\n\n${carriedUpdate}`,
           details: {
-            source: "o-runtime-context",
+            source: "aurotrone-runtime-context",
             runtimeContextCarrier: true,
             fragments: [
               { kind: "conversation-data", text: "Carrier facts" },
@@ -282,7 +282,7 @@ describe("memory transcript read adapters", () => {
           "carrier",
           boundary === "restart"
             ? {
-                customType: "o.system-prompt",
+                customType: "aurotrone.system-prompt",
                 data: { restart: true },
               }
             : { reason: "reset", firstKeptEntryId: "user", summary: "Summary", tokensBefore: 10 },

@@ -8,17 +8,17 @@ import {
 } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { loadTranscriptEventsSync as readEvents } from "../config/sessions/session-accessor.sqlite-read.js";
 import { assertSessionStoreMigrationComplete as assertMigrated } from "../config/sessions/startup-migration.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveTargetSqlitePath } from "../infra/session-sqlite-migration-readers.js";
 import { completeAgentDeletionJournalInDatabase } from "../state/agent-deletion-journal.js";
 import {
-  closeOAgentDatabasesForTest as closeDatabases,
-  openOAgentDatabase,
+  closeAurotroneAgentDatabasesForTest as closeDatabases,
+  openAurotroneAgentDatabase,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
-import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "../state/o-agent-schema-v25.test-support.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
+import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "../state/aurotrone-agent-schema-v25.test-support.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
 import { inspectSessionSqliteRecovery } from "./doctor-session-sqlite-recovery-inventory.js";
 import { retireSessionSqliteRecovery } from "./doctor-session-sqlite-retirement.js";
@@ -63,7 +63,7 @@ function seedDeletedAgent(store: TestStore, agentId: string, malformed = false) 
     },
     { env: store.env },
   );
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     (database) => {
       completeAgentDeletionJournalInDatabase(database, agentId, operationId);
       if (malformed) {
@@ -76,7 +76,7 @@ function seedDeletedAgent(store: TestStore, agentId: string, malformed = false) 
 }
 
 function importOptions(store: TestStore, custom = false) {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { ownership: "explicit", entries: { main: {} } },
     ...(custom ? { session: { store: store.storePath } } : {}),
   };
@@ -111,8 +111,8 @@ describe("runDoctorSessionSqlite", () => {
     "all-agent import defers schema 25 but refuses newer schema (version %s)",
     async (version) => {
       const store = createLegacyStore();
-      runOStateWriteTransaction(() => undefined, { env: store.env });
-      const deferredPath = resolveOAgentSqlitePath({
+      runAurotroneStateWriteTransaction(() => undefined, { env: store.env });
+      const deferredPath = resolveAurotroneAgentSqlitePath({
         agentId: "deferred",
         env: store.env,
       });
@@ -159,7 +159,7 @@ describe("runDoctorSessionSqlite", () => {
       const store = createLegacyStore();
       const sqlitePath = databasePath(store);
       const originals = sourceSnapshot(store);
-      const sharedPath = path.join(store.stateDir, "state", "o.sqlite");
+      const sharedPath = path.join(store.stateDir, "state", "aurotrone.sqlite");
       const walPath = owner === "destination" ? `${sqlitePath}-wal` : `${sharedPath}-wal`;
       const wal = Buffer.from("unverified orphaned WAL bytes");
       fs.mkdirSync(path.dirname(walPath), { recursive: true });
@@ -229,7 +229,7 @@ describe("runDoctorSessionSqlite", () => {
   ])(
     "imports shared stores with selected owners (internal=$internal, allAgents=$allAgents)",
     async ({ internal, allAgents }) => {
-      const tempDir = autoCleanupTempDirs.make("o-doctor-session-sqlite-");
+      const tempDir = autoCleanupTempDirs.make("aurotrone-doctor-session-sqlite-");
       const stateDir = path.join(tempDir, "state");
       const sessionDir = path.join(internal ? stateDir : tempDir, "shared-session-store");
       const storePath = path.join(sessionDir, "sessions.json");
@@ -249,7 +249,7 @@ describe("runDoctorSessionSqlite", () => {
         writePrivateFile(file("orphan"), '{"type":"event","id":"orphan"}\n');
       }
 
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           ownership: "explicit",
           defaults: { sessionStore: { agentId: "main" } },
@@ -343,7 +343,7 @@ describe("runDoctorSessionSqlite", () => {
             },
           );
         }
-        const database = openOAgentDatabase({
+        const database = openAurotroneAgentDatabase({
           agentId: "main",
           env: store.env,
           path: databasePath(store),

@@ -41,7 +41,7 @@ describe("matrix logical model accounting", () => {
     ].map<TimelineRow>((row, index) =>
       Object.assign(
         {
-          schemaVersion: "o.diagnostics.v1",
+          schemaVersion: "aurotrone.diagnostics.v1",
           pid: 123,
           provider: "fixture",
           type: "mark",
@@ -297,7 +297,7 @@ function database(
 
 function writeStore(root: string, agent: string, sessionKey: string, parentSessionKey?: string) {
   return database(
-    path.join(root, "agents", agent, "agent", "o-agent.sqlite"),
+    path.join(root, "agents", agent, "agent", "aurotrone-agent.sqlite"),
     `
       CREATE TABLE session_nodes(session_key TEXT PRIMARY KEY, entry_json TEXT);
       CREATE TABLE session_windows(session_id TEXT PRIMARY KEY, session_key TEXT, reason TEXT);
@@ -331,7 +331,7 @@ describe("matrix task billing", () => {
     const parentFile = writeStore(root, "qa", ROOT);
     writeStore(root, "worker", CHILD, ROOT);
     database(
-      path.join(root, "state", "o.sqlite"),
+      path.join(root, "state", "aurotrone.sqlite"),
       "CREATE TABLE subagent_runs(run_id TEXT, child_session_key TEXT, requester_session_key TEXT, requester_store_path TEXT, payload_json TEXT)",
       ["subagent_runs", "child-run", CHILD, ROOT, parentFile, terminalRunJson],
     );

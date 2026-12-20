@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import { awaitGateBeforeSettlement, withinTest } from "o/plugin-sdk/test-fixtures";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback as listenLoopbackServer } from "../test-support/hanging-loopback-server.js";
 import { cancelTrackedTextResponse } from "../test-support/streaming-error-response.js";

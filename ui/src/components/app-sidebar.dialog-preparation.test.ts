@@ -32,18 +32,18 @@ import {
 import "../test-helpers/app-sidebar-suite.ts";
 import "../lib/toast-host.tsx";
 
-beforeEach(() => document.body.append(document.createElement("o-toast-host")));
+beforeEach(() => document.body.append(document.createElement("aurotrone-toast-host")));
 
 function failModalPreparation(error: Error, pending?: Promise<void>) {
   const get = customElements.get.bind(customElements);
   const lookup = vi
     .spyOn(customElements, "get")
-    .mockImplementation((name) => (name === "o-modal-dialog" ? undefined : get(name)));
+    .mockImplementation((name) => (name === "aurotrone-modal-dialog" ? undefined : get(name)));
   const ensure = lazyElements.ensureCustomElementDefined;
   const prepare = vi
     .spyOn(lazyElements, "ensureCustomElementDefined")
     .mockImplementation((name, load) =>
-      name === "o-modal-dialog" ? (pending ?? Promise.reject(error)) : ensure(name, load),
+      name === "aurotrone-modal-dialog" ? (pending ?? Promise.reject(error)) : ensure(name, load),
     );
   return () => {
     prepare.mockRestore();
@@ -106,7 +106,7 @@ it.each<[string, DialogAction]>([
       document.querySelector(".app-toast-lane--top-right [role=alert]")?.textContent,
     ).toContain(failure.message),
   );
-  expect(document.querySelector("o-modal-dialog")).toBeNull();
+  expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
   expect(sessions.deleteSession).not.toHaveBeenCalled();
   expect(sessions.deleteMany).not.toHaveBeenCalled();
   expect(sessions.patch).not.toHaveBeenCalled();
@@ -160,7 +160,7 @@ it("does not publish a retired group dialog preparation error to a replacement c
   const pending = createSessionGroup(sidebar.sessionOrganizer);
   await vi.waitFor(() =>
     expect(lazyElements.ensureCustomElementDefined).toHaveBeenCalledWith(
-      "o-modal-dialog",
+      "aurotrone-modal-dialog",
       expect.any(Function),
     ),
   );

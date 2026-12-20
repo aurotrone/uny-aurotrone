@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { resetFileLockStateForTest } from "../../plugin-sdk/file-lock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { getOAuthProviderRuntimeMocks } from "./oauth-common-mocks.test-support.js";
 import { isOAuthRefreshFence, isPendingOAuthRefreshFence } from "./oauth-refresh-marker.js";
 import {
@@ -36,7 +36,7 @@ afterEach(reset);
 it.each(["peer fence", "owner commit"] as const)(
   "does not replay an uncertain %s after the provider consumes the generation",
   (stage) =>
-    withOTestState(
+    withAurotroneTestState(
       { scenario: "minimal", label: "oauth-uncertain-settlement" },
       async (state) => {
         const [candidates, oauthStore, { SqliteWorkerError }, { resolveApiKeyForProfile }] =

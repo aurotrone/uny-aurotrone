@@ -3,7 +3,7 @@ import {
   MAX_DATE_TIMESTAMP_MS,
 } from "@aurotrone/normalization-core/number-coercion";
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveChannelAccountEntry } from "../routing/account-lookup.js";
 import { normalizeAccountId } from "../routing/session-key.js";
 import {
@@ -87,7 +87,7 @@ export function resolveThreadBindingsEnabled(params: {
 }
 
 function resolveChannelThreadBindings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   accountId?: string;
 }): {
@@ -113,7 +113,7 @@ function normalizeSpawnContext(value: unknown): ThreadBindingSpawnContext | unde
 }
 
 export function resolveThreadBindingSpawnPolicy(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   accountId?: string;
   kind: ThreadBindingSpawnKind;
@@ -146,7 +146,7 @@ export function resolveThreadBindingSpawnPolicy(params: {
 }
 
 export function resolveThreadBindingIdleTimeoutMsForChannel(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   accountId?: string;
 }): number {
@@ -158,7 +158,7 @@ export function resolveThreadBindingIdleTimeoutMsForChannel(params: {
 }
 
 export function resolveThreadBindingMaxAgeMsForChannel(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   accountId?: string;
 }): number {

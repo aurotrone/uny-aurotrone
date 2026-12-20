@@ -66,7 +66,7 @@ type ConversationBindingRouteFacts = Readonly<{
     | (BindingIdentity & Readonly<{ kind: "plugin"; pluginId: string; pluginRoot: string }>)
   );
 
-const BINDING_ROUTE_FACTS = Symbol.for("o.conversationBindingRouteFacts");
+const BINDING_ROUTE_FACTS = Symbol.for("aurotrone.conversationBindingRouteFacts");
 type Carrier = {
   SessionKey?: string;
   sessionKey?: string;

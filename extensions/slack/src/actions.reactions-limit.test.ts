@@ -1,5 +1,5 @@
 import { WebClient } from "@slack/web-api";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { slackActionRuntime } from "./action-runtime.js";
 import {
@@ -18,7 +18,7 @@ vi.mock("./client.js", async () => ({
   getSlackWriteClient: getSlackWriteClientMock,
 }));
 type SlackReaction = NonNullable<SlackMessageSummary["reactions"]>[number];
-const slackConfig: OConfig = {
+const slackConfig: AurotroneConfig = {
   channels: { slack: { botToken: "xoxb-local-proof", groupPolicy: "open" } },
 };
 function createClient(
@@ -63,7 +63,7 @@ function lookupSpies(client: WebClient) {
   );
   return vi.spyOn(slackActionRuntime, "readSlackMessages");
 }
-function action(kind: "reactions" | "read", cfg: OConfig, params: Record<string, unknown>) {
+function action(kind: "reactions" | "read", cfg: AurotroneConfig, params: Record<string, unknown>) {
   return createSlackActions("slack").handleAction?.({
     action: kind,
     cfg,

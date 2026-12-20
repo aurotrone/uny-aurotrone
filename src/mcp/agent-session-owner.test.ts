@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { getGatewayToolCallerIdentity } from "../agents/tools/gateway-caller-context.js";
 import { resolveToolsMcpAgentId, resolveToolsMcpSessionContext } from "./agent-session-env.js";
-import { resolveOToolsForMcp } from "./o-tools-serve.js";
+import { resolveAurotroneToolsForMcp } from "./aurotrone-tools-serve.js";
 const { callGatewayTool } = vi.hoisted(() => ({ callGatewayTool: vi.fn() }));
 vi.mock("../config/config.js", async (original) => ({
   ...(await original<typeof import("../config/config.js")>()),
@@ -17,13 +17,13 @@ afterEach(() => {
 });
 
 it("carries the private argv owner and exact logical key into the real automations tool", async () => {
-  const agentId = resolveToolsMcpAgentId(["--o-agent-id", "work"]);
+  const agentId = resolveToolsMcpAgentId(["--aurotrone-agent-id", "work"]);
   expect(resolveToolsMcpSessionContext({ agentId, agentSessionKey: "global" })).toEqual({
     agentId: "work",
     sessionKey: "global",
   });
   vi.stubEnv("AUROTRONE_TOOLS_MCP_AGENT_SESSION_KEY", "global");
-  const [tool] = await resolveOToolsForMcp({ agentId });
+  const [tool] = await resolveAurotroneToolsForMcp({ agentId });
   callGatewayTool.mockImplementationOnce(async () => {
     expect(getGatewayToolCallerIdentity()).toMatchObject({
       agentId: "work",
@@ -34,14 +34,14 @@ it("carries the private argv owner and exact logical key into the real automatio
   await tool!.execute("owner-proof", { action: "status" });
   expect(callGatewayTool).toHaveBeenCalledOnce();
   vi.stubEnv("AUROTRONE_TOOLS_MCP_AGENT_SESSION_KEY", "agent:work:main");
-  await expect(resolveOToolsForMcp({ agentId: "main" })).rejects.toThrow(
+  await expect(resolveAurotroneToolsForMcp({ agentId: "main" })).rejects.toThrow(
     "matching explicit",
   );
 });
 
 it("rejects missing or duplicate private argv owners", () => {
-  expect(() => resolveToolsMcpAgentId(["--o-agent-id"])).toThrow("requires one");
+  expect(() => resolveToolsMcpAgentId(["--aurotrone-agent-id"])).toThrow("requires one");
   expect(() =>
-    resolveToolsMcpAgentId(["--o-agent-id", "work", "--o-agent-id", "main"]),
+    resolveToolsMcpAgentId(["--aurotrone-agent-id", "work", "--aurotrone-agent-id", "main"]),
   ).toThrow("requires one");
 });

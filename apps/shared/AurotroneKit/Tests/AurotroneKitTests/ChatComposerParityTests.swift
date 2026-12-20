@@ -4,9 +4,9 @@ import SwiftUI
 import Synchronization
 import Testing
 import UniformTypeIdentifiers
-@testable import OChatUI
+@testable import AurotroneChatUI
 
-private final class ComposerParityTransport: @unchecked Sendable, OChatTransport {
+private final class ComposerParityTransport: @unchecked Sendable, AurotroneChatTransport {
     private let lock = NSLock()
     private var sentMessagesStorage: [String] = []
 
@@ -14,8 +14,8 @@ private final class ComposerParityTransport: @unchecked Sendable, OChatTransport
         self.lock.withLock { self.sentMessagesStorage }
     }
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
-        OChatHistoryPayload(
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+        AurotroneChatHistoryPayload(
             sessionKey: sessionKey,
             sessionId: nil,
             messages: [],
@@ -27,24 +27,24 @@ private final class ComposerParityTransport: @unchecked Sendable, OChatTransport
         message: String,
         thinking _: String,
         idempotencyKey: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         self.lock.withLock { self.sentMessagesStorage.append(message) }
-        return OChatSendResponse(runId: idempotencyKey, status: "started")
+        return AurotroneChatSendResponse(runId: idempotencyKey, status: "started")
     }
 
     func requestHealth(timeoutMs _: Int) async throws -> Bool {
         true
     }
 
-    func events() -> AsyncStream<OChatTransportEvent> {
+    func events() -> AsyncStream<AurotroneChatTransportEvent> {
         AsyncStream { $0.finish() }
     }
 }
 
 struct ChatReplyQuoteTests {
     @Test func `single line quote matches web fixture and escapes attribution`() {
-        let target = OChatReplyTarget(
+        let target = AurotroneChatReplyTarget(
             messageID: UUID(),
             text: "quoted body",
             senderLabel: "A *B* [C]")
@@ -54,7 +54,7 @@ struct ChatReplyQuoteTests {
     }
 
     @Test func `multiline quote prefixes every line including blanks`() {
-        let target = OChatReplyTarget(
+        let target = AurotroneChatReplyTarget(
             messageID: UUID(),
             text: "first\n\nthird",
             senderLabel: "Assistant")
@@ -72,7 +72,7 @@ struct ChatReplyQuoteTests {
     }
 
     @Test func `attachment only reply matches web empty prompt suffix`() {
-        let target = OChatReplyTarget(
+        let target = AurotroneChatReplyTarget(
             messageID: UUID(),
             text: "quoted body",
             senderLabel: "User")
@@ -95,17 +95,17 @@ struct ChatComposerStateTests {
 
     @Test(arguments: [false, true])
     func `closed model pickers defer catalog projection`(clean: Bool) {
-        let vm = OChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
         defer { vm.detachTransport() }
         vm.modelChoices = (0..<2000).map { index in
-            OChatModelChoice(
+            AurotroneChatModelChoice(
                 modelID: "model-\(index)",
                 name: "Model \(index)",
                 provider: "provider-\(index % 20)",
                 contextWindow: 200_000)
         }
         vm.input = "A draft being typed"
-        let composer = OChatComposer(
+        let composer = AurotroneChatComposer(
             viewModel: vm,
             style: .standard,
             showsSessionSwitcher: false,
@@ -145,10 +145,10 @@ struct ChatComposerStateTests {
     }
 
     @Test func `slash panel owns draft observation rather than its construction caller`() throws {
-        let vm = OChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
         defer { vm.detachTransport() }
         vm.input = "/"
-        let composer = OChatComposer(
+        let composer = AurotroneChatComposer(
             viewModel: vm,
             style: .standard,
             showsSessionSwitcher: false,
@@ -189,7 +189,7 @@ struct ChatComposerStateTests {
 
     @Test(arguments: ComposerRouteTransition.allCases)
     func `captured composer input follows only its admitted route`(_ transition: ComposerRouteTransition) {
-        let vm = OChatViewModel(
+        let vm = AurotroneChatViewModel(
             sessionKey: transition == .canonicalContract ? "agent:main:thread" : "main",
             transport: ComposerParityTransport(),
             activeAgentId: "main",
@@ -233,7 +233,7 @@ struct ChatComposerStateTests {
     }
 
     @Test func `model selection target describes only gateway owned values`() {
-        let viewModel = OChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
         let expectations: [(String?, String?)] = [
             // A session-scoped pick needs no note.
             ("session", nil),
@@ -244,7 +244,7 @@ struct ChatComposerStateTests {
         ]
 
         for (target, expected) in expectations {
-            viewModel.sessionDefaults = OChatSessionsDefaults(
+            viewModel.sessionDefaults = AurotroneChatSessionsDefaults(
                 model: nil,
                 contextTokens: nil,
                 modelSelectionTarget: target)
@@ -253,8 +253,8 @@ struct ChatComposerStateTests {
     }
 
     @Test func `model selection matches qualified choices after gateway readback`() {
-        let model = OChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
-        var session = OChatSessionEntry(key: "main")
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
+        var session = AurotroneChatSessionEntry(key: "main")
         session.model = "claude-opus-4-1"
         model.sessions = [session]
         model.syncSelectedModel()
@@ -265,7 +265,7 @@ struct ChatComposerStateTests {
     }
 
     @Test func `tagless movie metadata stages as video`() async throws {
-        let metadata = OChatPickerAttachmentMetadata.resolve(contentType: .movie)
+        let metadata = AurotroneChatPickerAttachmentMetadata.resolve(contentType: .movie)
         #expect(metadata.fileExtension == "mov")
         #expect(metadata.mimeType == "video/quicktime")
 
@@ -274,7 +274,7 @@ struct ChatComposerStateTests {
             .appendingPathExtension(metadata.fileExtension)
         try Data("tagless-movie".utf8).write(to: fileURL)
         defer { try? FileManager.default.removeItem(at: fileURL) }
-        let vm = OChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
 
         await vm.addVideoAttachment(
             url: fileURL,
@@ -287,7 +287,7 @@ struct ChatComposerStateTests {
     }
 
     @Test func `late send consumes only its captured reply selection`() {
-        let vm = OChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
         let messageID = UUID()
         vm.setReplyTarget(messageID: messageID, text: "first", senderLabel: "Assistant")
         let firstSelection = vm.replyTarget
@@ -305,7 +305,7 @@ struct ChatComposerStateTests {
     }
 
     @Test func `session switch stashes and restores drafts`() {
-        let vm = OChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
         vm.input = "main draft"
 
         vm.switchSession(to: "other")
@@ -319,7 +319,7 @@ struct ChatComposerStateTests {
     }
 
     @Test func `session switch preserves draft beneath recall and resets recall mode`() {
-        let vm = OChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
         vm.recordSuccessfulInput("older input", sessionKey: "main")
         vm.input = "working draft"
         #expect(vm.recallPreviousInput(caretOnFirstLine: true))
@@ -333,7 +333,7 @@ struct ChatComposerStateTests {
     }
 
     @Test func `active recall walks past multiline item regardless of caret line`() {
-        let vm = OChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
         vm.recordSuccessfulInput("older", sessionKey: "main")
         vm.recordSuccessfulInput("newer\nmultiline", sessionKey: "main")
 
@@ -344,7 +344,7 @@ struct ChatComposerStateTests {
     }
 
     @Test func `user recall advances composer revision`() {
-        let vm = OChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
         vm.recordSuccessfulInput("sent", sessionKey: "main")
         vm.input = "draft"
         let revision = vm.composerRevision(for: "main")
@@ -355,7 +355,7 @@ struct ChatComposerStateTests {
     }
 
     @Test func `reply drafts and input history stay with their session`() {
-        let vm = OChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
         vm.recordSuccessfulInput("main history", sessionKey: "main")
         vm.setReplyTarget(messageID: UUID(), text: "reply", senderLabel: "Assistant", sourceMessageID: "original")
         vm.input = "my reply"
@@ -373,7 +373,7 @@ struct ChatComposerStateTests {
 
     @Test func `accepted normal send quotes and clears reply and stored draft`() async throws {
         let transport = ComposerParityTransport()
-        let vm = OChatViewModel(sessionKey: "main", transport: transport)
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         vm.healthOK = true
         vm.input = "continue"
         vm.setReplyTarget(messageID: UUID(), text: "quoted body", senderLabel: "Assistant")
@@ -389,7 +389,7 @@ struct ChatComposerStateTests {
 
     @Test func `attachment staging blocks UI and programmatic sends`() async throws {
         let transport = ComposerParityTransport()
-        let vm = OChatViewModel(sessionKey: "main", transport: transport)
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         vm.healthOK = true
         vm.input = "send with selected image"
         vm.beginAttachmentStaging()
@@ -406,7 +406,7 @@ struct ChatComposerStateTests {
 
     @Test func `slash send ignores and preserves reply target`() async throws {
         let transport = ComposerParityTransport()
-        let vm = OChatViewModel(sessionKey: "main", transport: transport)
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         vm.healthOK = true
         let targetID = UUID()
         vm.input = "/remote-command"
@@ -420,9 +420,9 @@ struct ChatComposerStateTests {
 
     @Test func `accepted attachment only send quotes and clears reply`() async throws {
         let transport = ComposerParityTransport()
-        let vm = OChatViewModel(sessionKey: "main", transport: transport)
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         vm.healthOK = true
-        vm.attachments = [OPendingAttachment(
+        vm.attachments = [AurotronePendingAttachment(
             url: nil,
             data: Data([1, 2, 3]),
             fileName: "image.png",
@@ -441,8 +441,8 @@ struct ChatComposerStateTests {
 struct ChatInputResponsivenessTests {
     @Test
     func `draft observation stays in the deferred composer sections`() throws {
-        let viewModel = OChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
-        let composer = OChatComposer(
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: ComposerParityTransport())
+        let composer = AurotroneChatComposer(
             viewModel: viewModel,
             style: .standard,
             showsSessionSwitcher: false,

@@ -1,5 +1,5 @@
 import { expect, vi } from "vitest";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import type { ReplyToolAuthorityOverlay } from "../../sessions/session-controller.contracts.js";
 import { createReplyOperation } from "../../sessions/session-controller.js";
 import {
@@ -65,7 +65,7 @@ export async function admitted<T>(
   run: (context: { admittedRunContext: AdmittedRunContext; close: () => void }) => Promise<T>,
   operatorAuthority?: AdmittedRunOperatorAuthority,
   options: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     runId?: string;
     boundary?: string;
   } = {},

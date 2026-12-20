@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
-import { assertOStateDatabaseForMaintenance } from "../../state/o-state-db-maintenance.js";
-import { readStateSchemaContentVersion } from "../../state/o-state-db-schema-version.js";
+import { assertAurotroneStateDatabaseForMaintenance } from "../../state/aurotrone-state-db-maintenance.js";
+import { readStateSchemaContentVersion } from "../../state/aurotrone-state-db-schema-version.js";
 import { readGatewayOwnerLeaseFromDatabase } from "../gateway-owner-lease.read.js";
 import type { GatewayOwnerLeaseIdentity } from "../gateway-owner-lease.types.js";
 import { admitSqliteSchema, getAdmittedSqliteSchemaFacts } from "../sqlite-schema-facts.js";
@@ -56,7 +56,7 @@ function inspectSqlite(
   try {
     if (result.family === "state") {
       version = readStateSchemaContentVersion(db);
-      assertOStateDatabaseForMaintenance(db, {
+      assertAurotroneStateDatabaseForMaintenance(db, {
         pathname: "shared-state diagnostic snapshot",
       });
       observeVersion(result, version);

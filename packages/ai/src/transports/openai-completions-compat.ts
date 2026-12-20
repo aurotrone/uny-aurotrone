@@ -119,7 +119,7 @@ export function isOpenAICodexResponsesModel(model: {
   return (
     model.provider === "openai" &&
     (model.api === "openai-chatgpt-responses" ||
-      model.api === "o-openai-chatgpt-responses-transport")
+      model.api === "aurotrone-openai-chatgpt-responses-transport")
   );
 }
 

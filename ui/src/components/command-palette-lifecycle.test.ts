@@ -30,23 +30,23 @@ describe("CommandPalette lifecycle", () => {
     "clears a disconnected palette and honors early %s",
     async (method) => {
       vi.stubGlobal("webkit", {
-        messageHandlers: { oBrowser: { postMessage: vi.fn() } },
+        messageHandlers: { aurotroneBrowser: { postMessage: vi.fn() } },
       });
       const list = vi.fn(async () => createSessionResult("agent:main:old", "Old chat"));
       const { palette, provider, query } = await mountSearch({}, list);
       const changes = vi.fn();
       onTestFinished(subscribeNativeOverlayOcclusion(changes, () => null));
       await openPalette(palette);
-      await query("o-modal-dialog")?.updateComplete;
+      await query("aurotrone-modal-dialog")?.updateComplete;
       expect(changes.mock.calls).toEqual([["live"], ["backdrop"]]);
       pressKey(paletteInput(palette), "Escape", { cancelable: true });
       await palette.updateComplete;
       expect(changes).toHaveBeenLastCalledWith("live");
       await searchPalette(palette, "old");
-      await query("o-modal-dialog")?.updateComplete;
+      await query("aurotrone-modal-dialog")?.updateComplete;
       expect(changes).toHaveBeenLastCalledWith("backdrop");
       expect(palette.textContent).toContain("Old chat");
-      const dialog = query("o-modal-dialog")?.querySelector("dialog");
+      const dialog = query("aurotrone-modal-dialog")?.querySelector("dialog");
       palette.remove();
       expect(changes).toHaveBeenLastCalledWith("live");
       expect([palette.isOpen, dialog?.open]).toEqual([false, false]);

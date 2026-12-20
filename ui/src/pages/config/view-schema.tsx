@@ -18,10 +18,10 @@ export function asConfigSchema(value: unknown): JsonSchema | null {
 
 export function visibleConfigSchema(
   value: unknown,
-  oIdEnabled: boolean | undefined,
+  aurotroneIdEnabled: boolean | undefined,
 ): unknown {
   const schema = asConfigSchema(value);
-  return schema ? omitCuratedOwnedConfigLeaves(schema, "", oIdEnabled) : value;
+  return schema ? omitCuratedOwnedConfigLeaves(schema, "", aurotroneIdEnabled) : value;
 }
 
 export function getConfigSchemaAnalysis(

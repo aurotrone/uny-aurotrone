@@ -15,7 +15,7 @@ const temps = useAutoCleanupTempDirTracker(afterEach);
 const templates = useAutoCleanupTempDirTracker(afterAll);
 const copyOptions = { recursive: true, mode: fsConstants.COPYFILE_FICLONE };
 let seed: { root: string; source: string } | undefined;
-const ref = "refs/o/pr-workflow-bindings/123";
+const ref = "refs/aurotrone/pr-workflow-bindings/123";
 const wrapper = readFileSync("scripts/pr", "utf8");
 const inline = wrapper.split("<<'EOF_WRAPPER_GIT'\n")[1]?.split("\nEOF_WRAPPER_GIT")[0];
 if (!inline) {
@@ -397,12 +397,12 @@ finally:
       f.write(f.record, [f.source], `100644 blob ${blob}\textra\n`);
     } else if (fault === "symbolic ref") {
       const commit = f.write(f.record);
-      f.git(["update-ref", "refs/o/other-binding", commit]);
-      f.git(["symbolic-ref", ref, "refs/o/other-binding"]);
+      f.git(["update-ref", "refs/aurotrone/other-binding", commit]);
+      f.git(["symbolic-ref", ref, "refs/aurotrone/other-binding"]);
     } else if (fault === "dangling symbolic ref") {
-      f.git(["symbolic-ref", ref, "refs/o/missing-binding"]);
+      f.git(["symbolic-ref", ref, "refs/aurotrone/missing-binding"]);
       expect(f.run("workflow-admit", f.source, "").status).toBe(1);
-      expect(f.git(["symbolic-ref", ref])).toBe("refs/o/missing-binding");
+      expect(f.git(["symbolic-ref", ref])).toBe("refs/aurotrone/missing-binding");
     } else if (fault === "blob ref") {
       f.git(["update-ref", ref, f.git(["hash-object", "-w", "--stdin"], "not a commit")]);
     } else if (fault === "source commit") {

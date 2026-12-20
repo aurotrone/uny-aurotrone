@@ -27,18 +27,18 @@ export function measureRuntimeParityCellTiming(params: {
 }
 
 export function compareRuntimeWallClockMs(
-  oWallClockMs: number | null,
+  aurotroneWallClockMs: number | null,
   codexWallClockMs: number | null,
 ): QaRuntimeSpeedComparison {
-  if (oWallClockMs === null || codexWallClockMs === null) {
+  if (aurotroneWallClockMs === null || codexWallClockMs === null) {
     return { fasterRuntime: null, speedupPercent: null };
   }
-  if (oWallClockMs === codexWallClockMs) {
+  if (aurotroneWallClockMs === codexWallClockMs) {
     return { fasterRuntime: "tie", speedupPercent: 0 };
   }
-  const fasterRuntime = oWallClockMs < codexWallClockMs ? "aurotrone" : "codex";
-  const fasterWallClockMs = Math.min(oWallClockMs, codexWallClockMs);
-  const slowerWallClockMs = Math.max(oWallClockMs, codexWallClockMs);
+  const fasterRuntime = aurotroneWallClockMs < codexWallClockMs ? "aurotrone" : "codex";
+  const fasterWallClockMs = Math.min(aurotroneWallClockMs, codexWallClockMs);
+  const slowerWallClockMs = Math.max(aurotroneWallClockMs, codexWallClockMs);
   return {
     fasterRuntime,
     speedupPercent:
@@ -64,15 +64,15 @@ function summarizeRuntimeWallClock(values: number[]) {
 
 export function summarizeRuntimeParityTiming(
   scenarios: readonly {
-    oWallClockMs: number | null;
+    aurotroneWallClockMs: number | null;
     codexWallClockMs: number | null;
-    oBootstrapWallClockMs?: number | null;
+    aurotroneBootstrapWallClockMs?: number | null;
     codexBootstrapWallClockMs?: number | null;
   }[],
 ) {
   const aurotrone = summarizeRuntimeWallClock(
-    scenarios.flatMap(({ oWallClockMs }) =>
-      oWallClockMs === null ? [] : [oWallClockMs],
+    scenarios.flatMap(({ aurotroneWallClockMs }) =>
+      aurotroneWallClockMs === null ? [] : [aurotroneWallClockMs],
     ),
   );
   const codex = summarizeRuntimeWallClock(
@@ -80,13 +80,13 @@ export function summarizeRuntimeParityTiming(
       codexWallClockMs === null ? [] : [codexWallClockMs],
     ),
   );
-  const pairedTimingCaptures = scenarios.flatMap(({ oWallClockMs, codexWallClockMs }) =>
-    oWallClockMs === null || codexWallClockMs === null
+  const pairedTimingCaptures = scenarios.flatMap(({ aurotroneWallClockMs, codexWallClockMs }) =>
+    aurotroneWallClockMs === null || codexWallClockMs === null
       ? []
-      : [{ oWallClockMs, codexWallClockMs }],
+      : [{ aurotroneWallClockMs, codexWallClockMs }],
   );
-  const oBootstrapValues = scenarios.flatMap(({ oBootstrapWallClockMs }) =>
-    oBootstrapWallClockMs == null ? [] : [oBootstrapWallClockMs],
+  const aurotroneBootstrapValues = scenarios.flatMap(({ aurotroneBootstrapWallClockMs }) =>
+    aurotroneBootstrapWallClockMs == null ? [] : [aurotroneBootstrapWallClockMs],
   );
   const codexBootstrapValues = scenarios.flatMap(({ codexBootstrapWallClockMs }) =>
     codexBootstrapWallClockMs == null ? [] : [codexBootstrapWallClockMs],
@@ -94,17 +94,17 @@ export function summarizeRuntimeParityTiming(
   return {
     aurotrone,
     codex,
-    ...(oBootstrapValues.length > 0 || codexBootstrapValues.length > 0
+    ...(aurotroneBootstrapValues.length > 0 || codexBootstrapValues.length > 0
       ? {
           bootstrap: {
-            aurotrone: summarizeRuntimeWallClock(oBootstrapValues),
+            aurotrone: summarizeRuntimeWallClock(aurotroneBootstrapValues),
             codex: summarizeRuntimeWallClock(codexBootstrapValues),
           },
         }
       : {}),
     ...compareRuntimeWallClockMs(
       pairedTimingCaptures.length > 0
-        ? pairedTimingCaptures.reduce((total, capture) => total + capture.oWallClockMs, 0)
+        ? pairedTimingCaptures.reduce((total, capture) => total + capture.aurotroneWallClockMs, 0)
         : null,
       pairedTimingCaptures.length > 0
         ? pairedTimingCaptures.reduce((total, capture) => total + capture.codexWallClockMs, 0)

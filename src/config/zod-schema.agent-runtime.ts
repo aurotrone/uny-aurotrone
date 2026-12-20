@@ -85,7 +85,7 @@ const CodexUserLocationSchema = z
   })
   .optional();
 
-const BLOCKED_WEB_SEARCH_KEYS_ISSUE_FIELD = "__oBlockedWebSearchKeys";
+const BLOCKED_WEB_SEARCH_KEYS_ISSUE_FIELD = "__aurotroneBlockedWebSearchKeys";
 
 const ToolsWebSearchSchema = z
   .preprocess(
@@ -405,7 +405,7 @@ const ElevatedToolsSchema = z
   })
   .optional();
 
-const OToolConfigSchema = z
+const AurotroneToolConfigSchema = z
   .strictObject({
     autoApproveChanges: z.boolean().optional(),
   })
@@ -448,7 +448,7 @@ const AgentToolsSchema = z
     exec: ToolExecSchema.safeExtend({
       allowMachines: z.array(ExecMachineNameSchema).optional(),
     }).optional(),
-    aurotrone: OToolConfigSchema,
+    aurotrone: AurotroneToolConfigSchema,
     github: AgentGitHubToolIdentitySchema,
     fs: ToolFsSchema,
     loopDetection: ToolLoopDetectionSchema,
@@ -568,7 +568,7 @@ const ToolsObjectSchema = z
       .optional(),
     elevated: ElevatedToolsSchema,
     exec: ToolExecSchema.optional(),
-    aurotrone: OToolConfigSchema,
+    aurotrone: AurotroneToolConfigSchema,
     fs: ToolFsSchema,
     subagents: NestedToolPolicySchema,
     sandbox: NestedToolPolicySchema,

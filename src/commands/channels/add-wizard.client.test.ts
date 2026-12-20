@@ -1,13 +1,13 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { createWizardPrompter } from "../../../test/helpers/wizard-prompter.js";
 import { getRuntimeConfigWriteApplication } from "../../config/runtime-write-application.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { createNonExitingRuntime } from "../../runtime.js";
 import { createTestConfigSnapshot } from "../test-runtime-config-helpers.js";
 import { runChannelsAddWizardFlow } from "./add-wizard.js";
 
 const hoisted = vi.hoisted(() => ({
-  persisted: [] as OConfig[],
+  persisted: [] as AurotroneConfig[],
   observeWrite: vi.fn<(options?: object) => void>(),
   agents: [
     { id: "main", isDefault: true },
@@ -20,7 +20,7 @@ vi.mock("../../flows/channel-setup.js", async (importOriginal) => ({
   createChannelSetupHooks: () => ({ onPostWriteHook: vi.fn(), runPostWriteHooks: vi.fn() }),
   setupChannels: vi.fn(
     async (
-      cfg: OConfig,
+      cfg: AurotroneConfig,
       _runtime: unknown,
       _prompter: unknown,
       options: {
@@ -41,7 +41,7 @@ vi.mock("../agents.config.js", async (importOriginal) => ({
 vi.mock("./plugin-config-persistence.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./plugin-config-persistence.js")>()),
   persistChannelPluginConfig: vi.fn(
-    async ({ cfg, writeOptions }: { cfg: OConfig; writeOptions?: object }) => {
+    async ({ cfg, writeOptions }: { cfg: AurotroneConfig; writeOptions?: object }) => {
       hoisted.observeWrite(writeOptions);
       hoisted.persisted.push(cfg);
       return { path: "/tmp/aurotrone.json" };
@@ -60,7 +60,7 @@ it.each([
   { name: "a Gateway client", clientHosted: true },
   { name: "the terminal", clientHosted: false },
 ])("routes a targeted channel to the setup agent from $name", async ({ clientHosted }) => {
-  const config: OConfig = {};
+  const config: AurotroneConfig = {};
   const prompter = createWizardPrompter(
     { confirm: vi.fn(async () => true) },
     { selectValues: ["helper"] },

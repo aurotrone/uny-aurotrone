@@ -1,15 +1,15 @@
 import type {
   ChannelAccountSnapshot,
   ChannelStatusIssue,
-} from "o/plugin-sdk/channel-contract";
-import { formatCliCommand } from "o/plugin-sdk/cli-runtime";
+} from "aurotrone/plugin-sdk/channel-contract";
+import { formatCliCommand } from "aurotrone/plugin-sdk/cli-runtime";
 import {
   appendMatchMetadata,
   isRecord,
   readAccountStatusSnapshot,
   collectIssuesForEnabledAccounts,
-} from "o/plugin-sdk/status-helpers";
-import { asFiniteNumber, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/status-helpers";
+import { asFiniteNumber, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const TELEGRAM_CONNECT_GRACE_MS = 120_000;
 const TELEGRAM_POLLING_STALE_TRANSPORT_MS = 30 * 60_000;

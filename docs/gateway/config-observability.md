@@ -56,7 +56,7 @@ and coverage limits.
   available. These are correlation aids rather than anonymization; the state
   database stores the derivation key, but RPC and CLI exports do not.
 - `profileChanges`: record committed Gateway display-name changes in
-  [admin-only change history](/cli/o#change-history) (default: `false`).
+  [admin-only change history](/cli/aurotrone#change-history) (default: `false`).
   Requires `enabled: true`. Records contain the affected profile ID and the
   authenticated requester profile ID when known, never the old or new name.
 
@@ -81,7 +81,7 @@ writer is best-effort, not a lossless compliance archive.
 {
   logging: {
     level: "info",
-    file: "~/.aurotrone/logs/o.log",
+    file: "~/.aurotrone/logs/aurotrone.log",
     consoleLevel: "info",
     consoleStyle: "pretty", // pretty | json
     redactPatterns: ["\\bTOKEN\\b\\s*[=:]\\s*([\"']?)([^\\s\"']+)\\1"],
@@ -89,7 +89,7 @@ writer is best-effort, not a lossless compliance archive.
 }
 ```
 
-- Default log file: `<stateDir>/logs/o-YYYY-MM-DD.log`; named profiles use their own state directory and `o-<profile>-YYYY-MM-DD.log`. When `logs/` is unsafe or unavailable (and always on Windows), Aurotrone uses `tmp/o-<uid>` under the same state directory, or `tmp/o` without a numeric user ID. Dated log files are pruned after 24 hours. See [log locations](/gateway/logging#where-logs-live).
+- Default log file: `<stateDir>/logs/aurotrone-YYYY-MM-DD.log`; named profiles use their own state directory and `aurotrone-<profile>-YYYY-MM-DD.log`. When `logs/` is unsafe or unavailable (and always on Windows), Aurotrone uses `tmp/aurotrone-<uid>` under the same state directory, or `tmp/aurotrone` without a numeric user ID. Dated log files are pruned after 24 hours. See [log locations](/gateway/logging#where-logs-live).
 - Set `logging.file` for a stable path.
 - `consoleLevel` bumps to `debug` when `--verbose`.
 - `consoleStyle`: `"pretty"` or `"json"`. The earlier `"compact"` value is retired; [`aurotrone doctor --fix`](/cli/doctor) maps it to `"pretty"`.
@@ -116,7 +116,7 @@ writer is best-effort, not a lossless compliance archive.
       logsEndpoint: "https://logs.example.com/v1/logs",
       protocol: "http/protobuf",
       headers: { "x-tenant-id": "my-org" },
-      serviceName: "o-gateway",
+      serviceName: "aurotrone-gateway",
       traces: true,
       metrics: true,
       logs: false,
@@ -146,7 +146,7 @@ writer is best-effort, not a lossless compliance archive.
 - `otel.sampleRate`: trace sampling rate `0`-`1`.
 - `otel.flushIntervalMs`: periodic telemetry flush interval in ms.
 - `otel.captureContent`: opt-in content capture for OTEL span attributes. Defaults to off. `true` captures non-system visible message, tool, and tool-definition content plus OTLP log bodies; provider-internal thinking payloads remain excluded.
-- `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental`: environment toggle for latest experimental GenAI inference span shape, including `{gen_ai.operation.name} {gen_ai.request.model}` span names, `CLIENT` span kind, and `gen_ai.provider.name` instead of legacy `gen_ai.system`. By default spans keep `o.model.call` and `gen_ai.system` for compatibility; GenAI metrics use bounded semantic attributes.
+- `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental`: environment toggle for latest experimental GenAI inference span shape, including `{gen_ai.operation.name} {gen_ai.request.model}` span names, `CLIENT` span kind, and `gen_ai.provider.name` instead of legacy `gen_ai.system`. By default spans keep `aurotrone.model.call` and `gen_ai.system` for compatibility; GenAI metrics use bounded semantic attributes.
 - `AUROTRONE_OTEL_PRELOADED=1`: environment toggle for hosts that already registered a global OpenTelemetry SDK. Aurotrone then skips plugin-owned SDK startup/shutdown while keeping diagnostic listeners active.
 - `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`, `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT`, and `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`: signal-specific endpoint env vars used when the matching config key is unset.
 - `OTEL_EXPORTER_OTLP_TRACES_PROTOCOL`, `OTEL_EXPORTER_OTLP_METRICS_PROTOCOL`, and `OTEL_EXPORTER_OTLP_LOGS_PROTOCOL`: signal-specific protocol fallbacks used when `otel.protocol` is unset. Each overrides `OTEL_EXPORTER_OTLP_PROTOCOL` for its signal.
@@ -170,7 +170,7 @@ writer is best-effort, not a lossless compliance archive.
 - Update outcomes are on by default under `update.checkOnStart` and the automatic update-request controls, independently of `telemetry.enabled` and `DO_NOT_TRACK`. Set `update.checkOnStart: false` or `AUROTRONE_NO_AUTO_UPDATE=1` to stop both daily checks and outcome reports. See [update outcomes](/gateway/telemetry#update-outcomes) for fields, local limits, CI/Nix suppression, and coverage gaps.
 - `consentedAt`: ISO timestamp recording when the operator accepted or declined feature statistics. Prevents interactive setup from asking again.
 - `aurotrone telemetry show` previews the request using the CLI process's current context, which can differ from the running Gateway; `aurotrone telemetry on` and `aurotrone telemetry off` update the preference and consent timestamp.
-- `AUROTRONE_TELEMETRY_ENDPOINT`: optional full endpoint URL for testing or a self-hosted service. Defaults to `https://telemetry.o.ai/api/latest-version`.
+- `AUROTRONE_TELEMETRY_ENDPOINT`: optional full endpoint URL for testing or a self-hosted service. Defaults to `https://telemetry.aurotrone.ai/api/latest-version`.
 
 See [Usage telemetry and update checks](/gateway/telemetry) for the complete payload, privacy guarantees, and all opt-out controls.
 

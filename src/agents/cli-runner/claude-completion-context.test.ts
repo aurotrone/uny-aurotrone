@@ -3,10 +3,10 @@ import os from "node:os";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { CliBackendPlugin } from "../../plugins/cli-backend.types.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { buildPreparedCliRunContext } from "../cli-runner.test-helpers.js";
 import { makeRunAgentAttemptParams } from "../command/attempt-execution.cli.test-support.js";
 import { buildCommonCommandRunParams } from "../command/attempt-run-params.js";
@@ -60,7 +60,7 @@ async function captureClaudeTurn(
   root: string,
   turn: Awaited<ReturnType<typeof prepareCliTurnPromptContext>>,
   modelId: string,
-  Aurotrone: string[],
+  openAuro: string[],
   live?: {
     session: ReturnType<typeof createCliLiveSessionCapability>;
     resume?: boolean;
@@ -87,7 +87,7 @@ async function captureClaudeTurn(
       modelId,
       ...(live ? { liveSession: live.session, sessionId: "fixture-session" } : {}),
       useResume: live?.resume ?? false,
-      toolAvailability: { native: [], Aurotrone },
+      toolAvailability: { native: [], openAuro },
       timeoutMs: 10_000,
       worktrees: {
         bindMcpToolCall: async ({ input }) => input,
@@ -144,7 +144,7 @@ it.each([
   });
   const expected = turn.promptContext?.appendContext;
   expect(expected?.length).toBeGreaterThan(200_000);
-  const root = await mkdtemp(path.join(os.tmpdir(), "o-claude-completion-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "aurotrone-claude-completion-"));
   try {
     const records = await captureClaudeTurn(root, turn, "fixture-model", ["message"]);
     const delivered = records.findLast((record) => record.type === "result")?.result;
@@ -180,10 +180,10 @@ it.each([
 it.each([false, true])(
   "delivers the selected common profile to Claude initialize (main auto=%s)",
   async (automatic) => {
-    await withOTestState({ label: "claude-profile-prompt" }, async (state) => {
-      const config: OConfig = {
+    await withAurotroneTestState({ label: "claude-profile-prompt" }, async (state) => {
+      const config: AurotroneConfig = {
         agents: {
-          defaults: { modelProfile: "o/gpt-5" },
+          defaults: { modelProfile: "aurotrone/gpt-5" },
           entries: { main: { modelProfile: automatic ? "auto" : undefined } },
         },
       };
@@ -206,7 +206,7 @@ it.each([false, true])(
         runtime: "claude-cli",
       });
       expect(params.preparedModelProfile.modelProfile.resolved.profileId).toBe(
-        automatic ? "o/base" : "o/gpt-5",
+        automatic ? "aurotrone/base" : "aurotrone/gpt-5",
       );
       const common = buildCommonCommandRunParams(params, {
         disableTools: false,
@@ -269,7 +269,7 @@ it.each([false, true])(
 );
 
 it("restarts a warm Claude process on model change and retires a failed replacement", async () => {
-  await withOTestState({ label: "claude-profile-restart" }, async ({ root }) => {
+  await withAurotroneTestState({ label: "claude-profile-restart" }, async ({ root }) => {
     const first = "claude-sonnet-4-6",
       second = "claude-opus-4-6";
     const backend = buildAnthropicCliBackend();
@@ -277,7 +277,7 @@ it("restarts a warm Claude process on model change and retires a failed replacem
     const instructions = (modelId: string) =>
       formatNativeModelProfilePrompt(
         resolveCliModelProfilePrompt({
-          config: { agents: { defaults: { modelProfile: "o/gpt-5" } } },
+          config: { agents: { defaults: { modelProfile: "aurotrone/gpt-5" } } },
           provider: "anthropic",
           modelId,
           wireModelId: modelId,

@@ -2,17 +2,17 @@ import {
   formatErrorMessage,
   getMemoryEmbeddingCommandSecretTargetIds,
   resolveCommandSecretRefsViaGateway,
-} from "o/plugin-sdk/memory-core-host-runtime-cli";
-import type { OConfig } from "o/plugin-sdk/memory-core-host-runtime-core";
-import { getActiveMemoryProvider, type MemoryHealth } from "o/plugin-sdk/memory-host-search";
-import { normalizePluginsConfig } from "o/plugin-sdk/plugin-config-runtime";
-import { captureRuntimeConfigAsyncReader } from "o/plugin-sdk/runtime-config-snapshot";
-import { asNullableRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/memory-core-host-runtime-cli";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+import { getActiveMemoryProvider, type MemoryHealth } from "aurotrone/plugin-sdk/memory-host-search";
+import { normalizePluginsConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export async function loadMemoryCommandConfig(
   commandName: string,
   mode?: "enforce_resolved" | "read_only_status",
-  providedConfig?: OConfig,
+  providedConfig?: AurotroneConfig,
 ) {
   const targetIds = getMemoryEmbeddingCommandSecretTargetIds(providedConfig);
   const config =
@@ -63,7 +63,7 @@ export type SelectedMemoryProviderStatus = {
   memoryCore: "consolidation-sidecar";
 };
 
-export function resolveForeignMemorySlotOwner(cfg: OConfig): string | undefined {
+export function resolveForeignMemorySlotOwner(cfg: AurotroneConfig): string | undefined {
   const owner = normalizePluginsConfig(cfg.plugins).slots.memory;
   return typeof owner === "string" && owner !== "memory-core" ? owner : undefined;
 }
@@ -73,7 +73,7 @@ export function formatMemoryCoreSidecarNotice(owner: string): string {
 }
 
 export async function readSelectedMemoryProviderStatus(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   owner: string;
 }): Promise<SelectedMemoryProviderStatus> {

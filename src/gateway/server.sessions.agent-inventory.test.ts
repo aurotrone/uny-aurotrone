@@ -6,7 +6,7 @@ import type { AgentToolGatewayRequestCaller } from "../agents/tools/in-process-g
 import { createSessionsListTool } from "../agents/tools/sessions-list-tool.js";
 import * as sessionAccessor from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { boardStore } from "./board-store.js";
 import { observeSessionRowBackfill } from "./session-row-backfill.test-support.js";
@@ -66,7 +66,7 @@ test.each(inventorySizes)(
     ]);
     const { getRuntimeConfig } = await getGatewayConfigModule();
     const current = getRuntimeConfig();
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...current,
       tools: { ...current.tools, sessions: { ...current.tools?.sessions, visibility: "all" } },
     };

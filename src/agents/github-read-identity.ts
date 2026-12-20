@@ -3,7 +3,7 @@ import path from "node:path";
 import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { readNonBlankString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { resolveExecutablePathAsync } from "../infra/executable-path.js";
 import { mergeProcessEnv, resolveEnvironmentValue } from "../infra/process-env.js";
@@ -290,8 +290,8 @@ export async function readNativeGitHubToken(
 }
 
 export type GitHubIdentityPreparation = {
-  config: OConfig;
-  sourceConfig?: OConfig;
+  config: AurotroneConfig;
+  sourceConfig?: AurotroneConfig;
   readNativeCredential?: GitHubCredentialReader;
   agentId: string;
   env?: NodeJS.ProcessEnv;
@@ -303,7 +303,7 @@ export type GitHubReadIdentityPreparation = GitHubIdentityPreparation & {
   allowAppInstallation?: boolean;
   requestedRepository?: string;
   allowStale?: boolean;
-  getCurrentConfig: () => OConfig;
+  getCurrentConfig: () => AurotroneConfig;
   assertActive: () => void;
   startActive?: GitHubReadIdentityStarter;
   refresh: () => Promise<void>;

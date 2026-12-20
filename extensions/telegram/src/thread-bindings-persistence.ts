@@ -1,5 +1,5 @@
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import type { TelegramRuntime } from "./runtime.types.js";
 import {
   resolveStoredBindingKey,

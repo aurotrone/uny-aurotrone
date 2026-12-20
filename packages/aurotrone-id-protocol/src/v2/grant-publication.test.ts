@@ -94,7 +94,7 @@ describe("v2 grant publication", () => {
         ...values,
       };
       const signature = bytesToBase64url(
-        await sign(utf8("o/grant-publication/v2\0" + canonicalize(body))),
+        await sign(utf8("aurotrone/grant-publication/v2\0" + canonicalize(body))),
       );
       expect(
         await verifyGrantPublication(current, canonicalize({ ...body, signature }), nativeMlDsa87),

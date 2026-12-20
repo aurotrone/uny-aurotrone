@@ -371,7 +371,7 @@ export function packageRoot(installRoot: string) {
   return path.join(installRoot, "node_modules", "aurotrone");
 }
 export function entry(installRoot: string) {
-  return path.join(packageRoot(installRoot), "o.mjs");
+  return path.join(packageRoot(installRoot), "aurotrone.mjs");
 }
 export function samePath(actual: string, expected: string) {
   assert.equal(path.resolve(actual).toLowerCase(), path.resolve(expected).toLowerCase());
@@ -422,7 +422,7 @@ export async function readInput(inputPath: string) {
     assert.equal(metadata.version, pinned.version);
     assert.equal(
       metadata.dist.tarball,
-      `https://registry.npmjs.org/o/-/o-${pinned.version}.tgz`,
+      `https://registry.npmjs.org/aurotrone/-/aurotrone-${pinned.version}.tgz`,
     );
     assert.equal(metadata.dist.integrity, pinned.integrity);
     assert.equal(await hashFile(receipt.tarball), pinned.sha256);

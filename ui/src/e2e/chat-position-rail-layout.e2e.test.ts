@@ -25,7 +25,7 @@ const railPage = (
 
 function railMessages(count: number, prefix: string, text: (index: number) => string) {
   return Array.from({ length: count }, (_, index) => ({
-    __o: { id: `${prefix}-${index}`, seq: index + 1 },
+    __aurotrone: { id: `${prefix}-${index}`, seq: index + 1 },
     role: index % 2 === 0 ? "user" : "assistant",
     content: [{ type: "text", text: text(index) }],
   }));
@@ -73,7 +73,7 @@ async function keepRailAnchored(page: Page, count: number, direction: string) {
   });
   await page.addInitScript(createControlUiMockSameOriginGatewayScript());
   if (direction === "rtl") {
-    await page.addInitScript(() => localStorage.setItem("o.i18n.locale", "ar"));
+    await page.addInitScript(() => localStorage.setItem("aurotrone.i18n.locale", "ar"));
   }
   await page.goto(`${suite.server.baseUrl}chat`);
   await page.locator(`.chat-text[dir="${direction}"]`).first().waitFor();

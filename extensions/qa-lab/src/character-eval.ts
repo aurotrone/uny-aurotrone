@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { runTasksWithConcurrency } from "o/plugin-sdk/concurrency-runtime";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { resolveIntegerOption } from "o/plugin-sdk/number-runtime";
+import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { resolveIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
 import {
   filterStringEntries,
   normalizeUniqueStringEntries,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { formatDurationCompact } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { formatDurationCompact } from "aurotrone/plugin-sdk/time-runtime";
 import { createQaArtifactRunId } from "./artifact-run-id.js";
 import { isQaFastModeModelRef } from "./model-selection.js";
 import {

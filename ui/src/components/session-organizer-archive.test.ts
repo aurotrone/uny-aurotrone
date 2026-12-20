@@ -89,7 +89,7 @@ it("explains how to retry incomplete group enumeration before confirming or arch
     ["sessions.list", expect.objectContaining({ group, offset: 0 })],
     ["sessions.list", expect.objectContaining({ group, offset: 1 })],
   ]);
-  expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+  expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
   expect(h.patch).not.toHaveBeenCalled();
 });
 
@@ -125,7 +125,7 @@ describe("session organizer nested archive choice", () => {
       expect(reads.refreshList).toHaveBeenCalledTimes(
         cause === "child without a stable ID" ? 1 : 0,
       );
-      expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+      expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
       expect(h.beginArchive).not.toHaveBeenCalled();
       expect(h.patch).not.toHaveBeenCalled();
       expect(h.request).not.toHaveBeenCalled();
@@ -225,7 +225,7 @@ describe("session organizer nested archive choice", () => {
     expect(reads.describeSession).toHaveBeenCalledOnce();
     reads.refreshList.mockImplementation(async () => harness.retireScope());
     expect(await confirmSessionArchive(root, harness.scope, isCurrent)).toBeNull();
-    expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
     expect(harness.patch).not.toHaveBeenCalled();
     expect(harness.request).not.toHaveBeenCalled();
   });
@@ -317,7 +317,7 @@ describe("session organizer nested archive choice", () => {
           patch: { archived: true },
         });
       }
-      expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+      expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
       if (choice === "cancel") {
         expect(harness.beginArchive).not.toHaveBeenCalled();
       }
@@ -336,7 +336,7 @@ describe("session organizer nested archive choice", () => {
       expect(harness.request).not.toHaveBeenCalled();
       expect(reads.describeSession).toHaveBeenCalledTimes(hint ? 1 : 0);
       expect(reads.refreshList).not.toHaveBeenCalled();
-      expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+      expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
     },
   );
 });
@@ -486,7 +486,7 @@ describe("archive confirmation for bound automations", () => {
     await endArchiveUndoWindow(harness);
     expect(cronList).not.toHaveBeenCalled();
     expect(harness.patch).toHaveBeenCalledOnce();
-    expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
   });
 
   it("still warns when automation names cannot be read", async () => {

@@ -10,7 +10,7 @@ describe("fixed session store identity", () => {
   it.runIf(process.platform !== "win32")(
     "canonicalizes dangling leaf and ancestor aliases for a missing owned store",
     async () => {
-      await withTestDir({ prefix: "o-fixed-store-alias-" }, async (root) => {
+      await withTestDir({ prefix: "aurotrone-fixed-store-alias-" }, async (root) => {
         const ownedStore = path.join(root, "future", "sessions.sqlite");
         const leafAlias = path.join(root, "leaf-alias.sqlite");
         const ancestorAlias = path.join(root, "ancestor-alias");
@@ -39,7 +39,7 @@ describe("fixed session store identity", () => {
   it.runIf(process.platform !== "win32").each(["file/../other.sqlite", "file/."])(
     "retains the retired owner for an unresolvable symlink target %s",
     async (linkTarget) => {
-      await withTestDir({ prefix: "o-fixed-store-invalid-" }, async (root) => {
+      await withTestDir({ prefix: "aurotrone-fixed-store-invalid-" }, async (root) => {
         const ownedStore = path.join(root, "future", "sessions.sqlite");
         const alias = path.join(root, "alias.sqlite");
         await fs.writeFile(path.join(root, "file"), "not a directory");
@@ -63,7 +63,7 @@ describe("fixed session store identity", () => {
   );
 
   it("treats pre-creation case variants as owned on case-insensitive filesystems", async () => {
-    await withTestDir({ prefix: "o-fixed-store-case-" }, async (root) => {
+    await withTestDir({ prefix: "aurotrone-fixed-store-case-" }, async (root) => {
       const ownedStore = path.join(root, "Future", "Sessions.sqlite");
       const caseVariantStore = path.join(root, "future", "sessions.sqlite");
       await expect(fs.stat(ownedStore)).rejects.toMatchObject({ code: "ENOENT" });

@@ -6,7 +6,7 @@ import { telegramOutbound } from "../extensions/telegram/api.js";
 import { whatsappPlugin } from "../extensions/whatsapp/api.js";
 import { createDirectTextMediaOutbound } from "../src/channels/plugins/outbound/direct-text-media.js";
 import type { ChannelOutboundAdapter } from "../src/channels/plugins/types.adapters.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { deliverOutboundPayloadsCore } from "../src/infra/outbound/deliver-core.js";
 import { prepareOutboundPayloadBatch } from "../src/infra/outbound/deliver-prepare.js";
 import { createEmptyPluginRegistry } from "../src/plugins/registry.js";
@@ -64,7 +64,7 @@ function createTextDelivery(mode: "default Telegram" | "rich Telegram" | "direct
     chatId: "12345",
   }));
   const channel = mode === "direct text/media" ? "imessage" : "telegram";
-  const cfg: OConfig =
+  const cfg: AurotroneConfig =
     mode === "rich Telegram" ? { channels: { telegram: { richMessages: true } } } : {};
   const outbound =
     channel === "telegram"
@@ -107,7 +107,7 @@ it.each(sharedPlainTextSiblings)(
     register(channel, outbound);
     expect(
       await deliver({
-        cfg: {} satisfies OConfig,
+        cfg: {} satisfies AurotroneConfig,
         channel,
         to: "12345",
         payloads: [{ text: angleText }],

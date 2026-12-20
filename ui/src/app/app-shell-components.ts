@@ -19,14 +19,14 @@ import type { DebugOverlayElement } from "../pages/debug/debug-overlay-state.ts"
 import { SHELL_APPROVALS_OPEN_EVENT, type LazyShellEvent } from "./lazy-shell-action.ts";
 
 export const SHELL_COMPONENT_TAGS = {
-  palette: "o-command-palette",
-  debug: "o-debug-overlay",
-  terminal: "o-terminal-panel",
-  browser: "o-browser-panel",
-  desktop: "o-desktop-panel",
-  "link-reader": "o-link-reader-panel",
-  shortcuts: "o-keyboard-shortcuts-dialog",
-  approvals: "o-exec-approval",
+  palette: "aurotrone-command-palette",
+  debug: "aurotrone-debug-overlay",
+  terminal: "aurotrone-terminal-panel",
+  browser: "aurotrone-browser-panel",
+  desktop: "aurotrone-desktop-panel",
+  "link-reader": "aurotrone-link-reader-panel",
+  shortcuts: "aurotrone-keyboard-shortcuts-dialog",
+  approvals: "aurotrone-exec-approval",
 } as const;
 export type ShellComponent = keyof typeof SHELL_COMPONENT_TAGS;
 

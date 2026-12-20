@@ -1,11 +1,11 @@
 import { SQLITE_IDLE_HANDLE_TTL_MS } from "../infra/sqlite-handle-lifecycle.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
-import type { StateDatabaseLifecycle } from "./o-state-db-cache.types.js";
+import type { StateDatabaseLifecycle } from "./aurotrone-state-db-cache.types.js";
 import type {
-  OStateDatabase,
-  OStateDatabaseCloseOptions,
-} from "./o-state-db-contract.js";
+  AurotroneStateDatabase,
+  AurotroneStateDatabaseCloseOptions,
+} from "./aurotrone-state-db-contract.js";
 
 const log = createSubsystemLogger("state/db");
 
@@ -18,12 +18,12 @@ export function createStateDatabaseIdleRetirement(
     borrowers,
   }: StateDatabaseLifecycle,
   retire: (
-    database: OStateDatabase,
+    database: AurotroneStateDatabase,
     retireAdmission: boolean,
-    options: OStateDatabaseCloseOptions,
+    options: AurotroneStateDatabaseCloseOptions,
   ) => void,
 ) {
-  const touch = (database: OStateDatabase): void => {
+  const touch = (database: AurotroneStateDatabase): void => {
     if (
       !(cachedDatabases.get(database.path) === database && database.db.isOpen) &&
       retainedDatabaseHandles.get(database.db) !== database
@@ -58,7 +58,7 @@ export function createStateDatabaseIdleRetirement(
   };
   return {
     touch,
-    retain(this: void, database: OStateDatabase): () => void {
+    retain(this: void, database: AurotroneStateDatabase): () => void {
       if (
         cachedDatabases.get(database.path) !== database ||
         !database.db.isOpen ||

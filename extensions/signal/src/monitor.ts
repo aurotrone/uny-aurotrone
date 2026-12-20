@@ -1,42 +1,42 @@
-import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "o/plugin-sdk/approval-handler-adapter-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/channel-core";
-import { resolveChannelStreamingBlockEnabled } from "o/plugin-sdk/channel-outbound";
-import { registerChannelRuntimeContext } from "o/plugin-sdk/channel-runtime-context";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { CHANNEL_APPROVAL_NATIVE_RUNTIME_CONTEXT_CAPABILITY } from "aurotrone/plugin-sdk/approval-handler-adapter-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
+import { resolveChannelStreamingBlockEnabled } from "aurotrone/plugin-sdk/channel-outbound";
+import { registerChannelRuntimeContext } from "aurotrone/plugin-sdk/channel-runtime-context";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   canonicalizeBase64,
   detectMime,
   estimateBase64DecodedBytes,
   saveMediaBuffer,
-} from "o/plugin-sdk/media-runtime";
-import { resolvePromptHistoryLimit } from "o/plugin-sdk/number-runtime";
-import { resolveOutboundMediaAccessForConfig } from "o/plugin-sdk/outbound-media";
-import type { HistoryEntry } from "o/plugin-sdk/reply-history";
+} from "aurotrone/plugin-sdk/media-runtime";
+import { resolvePromptHistoryLimit } from "aurotrone/plugin-sdk/number-runtime";
+import { resolveOutboundMediaAccessForConfig } from "aurotrone/plugin-sdk/outbound-media";
+import type { HistoryEntry } from "aurotrone/plugin-sdk/reply-history";
 import {
   deliverTextOrMediaReply,
   resolveSendableOutboundReplyParts,
-} from "o/plugin-sdk/reply-payload";
+} from "aurotrone/plugin-sdk/reply-payload";
 import {
   chunkTextWithMode,
   resolveChunkMode,
   resolveTextChunkLimit,
-} from "o/plugin-sdk/reply-runtime";
-import { captureRuntimeConfigAsyncReader } from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/reply-runtime";
+import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import {
   createNonExitingRuntime,
   type BackoffPolicy,
   type RuntimeEnv,
-} from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/runtime-env";
 import {
   resolveAllowlistProviderRuntimeGroupPolicy,
   resolveDefaultGroupPolicy,
   warnMissingProviderGroupPolicyFallbackOnce,
-} from "o/plugin-sdk/runtime-group-policy";
+} from "aurotrone/plugin-sdk/runtime-group-policy";
 import {
   normalizeOptionalString,
   normalizeStringEntries,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { waitForTransportReady } from "o/plugin-sdk/transport-ready-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { waitForTransportReady } from "aurotrone/plugin-sdk/transport-ready-runtime";
 import { resolveSignalAccount, resolveSignalReplyToMode } from "./accounts.js";
 import { isSignalNativeApprovalHandlerConfigured } from "./approval-native.js";
 import {
@@ -69,7 +69,7 @@ export type MonitorSignalOpts = {
   abortSignal?: AbortSignal;
   account?: string;
   accountId?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   baseUrl?: string;
   channelRuntime?: PluginRuntime["channel"];
   autoStart?: boolean;

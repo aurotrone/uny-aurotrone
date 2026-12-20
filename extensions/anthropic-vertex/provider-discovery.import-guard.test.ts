@@ -1,4 +1,4 @@
-import type { ProviderCatalogContext } from "o/plugin-sdk/provider-catalog-shared";
+import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/provider-catalog-shared";
 import { describe, expect, it, vi } from "vitest";
 
 const runtime = vi.hoisted(() => ({ loaded: false, run: vi.fn() }));
@@ -6,7 +6,7 @@ vi.mock("./provider-catalog-runtime.js", () => {
   runtime.loaded = true;
   return { runAnthropicVertexCatalog: runtime.run };
 });
-vi.mock("o/plugin-sdk/provider-http", () => {
+vi.mock("aurotrone/plugin-sdk/provider-http", () => {
   throw new Error("Discovery metadata must not load HTTP runtime");
 });
 

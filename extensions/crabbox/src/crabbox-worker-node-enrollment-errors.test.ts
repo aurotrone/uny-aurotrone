@@ -59,7 +59,7 @@ it.each([
         throw Object.assign(new Error("missing fixture path"), { code: "ENOENT" });
       },
       readFileSync: () =>
-        JSON.stringify({ name: "aurotrone", version: nodeBootstrap.oVersion }),
+        JSON.stringify({ name: "aurotrone", version: nodeBootstrap.aurotroneVersion }),
     },
     "node:child_process": {
       spawnSync: () => ({

@@ -6,7 +6,7 @@ import {
 } from "../config/runtime-snapshot.js";
 import { loadSessionEntry, replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { withPluginCommandExecution } from "./command-execution-lock.js";
 import { createPluginHostRegistryRetirement } from "./host-hook-cleanup.js";
 import { createPluginCache, retirePluginCache } from "./plugin-cache.js";
@@ -26,7 +26,7 @@ const extensions = (value: string) => ({ fixture: { value }, other: { value: "pr
 
 describe("plugin retirement session-store ownership", () => {
   it("retires in-memory resources without preparing persistent config", () =>
-    withOTestState({ label: "plugin-retirement-no-persistent-state" }, async () => {
+    withAurotroneTestState({ label: "plugin-retirement-no-persistent-state" }, async () => {
       const registry = createEmptyPluginRegistry();
       const cleanup = vi.fn();
       registry.runtimeLifecycles.push({
@@ -47,7 +47,7 @@ describe("plugin retirement session-store ownership", () => {
   it.each(["replace", "direct", "clear-command", "explicit", "registry-context"] as const)(
     "keeps the retiring configuration across admitted work (%s)",
     (mode) =>
-      withOTestState({ label: "plugin-retirement-config" }, async (state) => {
+      withAurotroneTestState({ label: "plugin-retirement-config" }, async (state) => {
         const oldPath = state.path("old-custom", "sessions.json");
         const newPath = state.path("new-custom", "sessions.json");
         const cfg = { agents: { entries: { main: {} } }, session: { store: oldPath } };
@@ -124,7 +124,7 @@ describe("plugin retirement session-store ownership", () => {
 it.each(["registry", "cache"] as const)(
   "returns best-effort cleanup rows from the %s owner without reviving callbacks",
   (kind) =>
-    withOTestState({ label: "plugin-cleanup-outcome" }, async () => {
+    withAurotroneTestState({ label: "plugin-cleanup-outcome" }, async () => {
       const { registry, record, instance } = createOwnedInstance("cleanup-outcome");
       const hostFailure = new Error("synthetic cleanup failure");
       const disposeFailure = new Error("synthetic cleanup failure");

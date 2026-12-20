@@ -57,7 +57,7 @@ it.each([
     id: "sessionId",
   },
 ])("excludes $kind while checking adjacent runtime code", ({ excludedFile, adjacentFile, id }) => {
-  const root = tempDirs.make("o-session-evidence-");
+  const root = tempDirs.make("aurotrone-session-evidence-");
   const { write } = fixtureFiles(root);
   const comparison = `export const matches = event.${id} === target.${id};\n`;
   write(excludedFile, "export {};\n");
@@ -88,7 +88,7 @@ it("distinguishes the updater rollback trial from chat session identity", () => 
 });
 
 it("exempts only the Claude SDK task receipt comparisons in their parser", () => {
-  const root = tempDirs.make("o-sdk-task-identity-");
+  const root = tempDirs.make("aurotrone-sdk-task-identity-");
   const { write } = fixtureFiles(root);
   const parser = "src/agents/cli-output-records.ts";
   const adjacent = "src/agents/cli-output-stream.ts";
@@ -127,7 +127,7 @@ it("exempts only the Claude SDK task receipt comparisons in their parser", () =>
 });
 
 it("accepts a presence guard without allowing additional identity comparisons", () => {
-  const root = tempDirs.make("o-session-identity-");
+  const root = tempDirs.make("aurotrone-session-identity-");
   const { write } = fixtureFiles(root);
   const sourcePath = "src/feature/example.ts";
   const comparison = "previous.sessionId === target.sessionId";
@@ -160,7 +160,7 @@ it("accepts a presence guard without allowing additional identity comparisons", 
 });
 
 it.each([30, 10])("funds the capped custody transfer from %s actual base pins", (baseCount) => {
-  const root = tempDirs.make("o-session-transfer-");
+  const root = tempDirs.make("aurotrone-session-transfer-");
   const { write } = fixtureFiles(root);
   const caller = "src/agents/subagents/registry/subagent-registry-requester-yield.ts";
   const owner = "src/agents/subagents/registry/subagent-requester-turn-custody.ts";
@@ -224,7 +224,7 @@ it.each([30, 10])("funds the capped custody transfer from %s actual base pins", 
 });
 
 it("funds transfers only from pins removed at verified rename destinations", () => {
-  const root = tempDirs.make("o-session-transfer-rename-");
+  const root = tempDirs.make("aurotrone-session-transfer-rename-");
   const { write } = fixtureFiles(root);
   const caller = "src/feature/old-reader.ts";
   const renamed = "src/feature/new-reader.ts";

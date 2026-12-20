@@ -1,5 +1,5 @@
 import { Api, HttpError } from "grammy";
-import { createTypingCallbacks } from "o/plugin-sdk/channel-outbound";
+import { createTypingCallbacks } from "aurotrone/plugin-sdk/channel-outbound";
 import { afterEach, assert, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import {
   getOrCreateAccountThrottler,
@@ -26,8 +26,8 @@ const transportError = () =>
     }),
   });
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/runtime-env")>();
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>();
   return {
     ...actual,
     createSubsystemLogger: (subsystem: string) => {

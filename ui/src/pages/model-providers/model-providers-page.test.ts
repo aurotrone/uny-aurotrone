@@ -405,7 +405,7 @@ describe("ModelProvidersPage agent scope", () => {
       runtimeConfig.patch.mockClear();
 
       await updatePickers(page.renderRoot);
-      const fallback = [...page.querySelectorAll<SelectPicker>("o-select-picker")].find(
+      const fallback = [...page.querySelectorAll<SelectPicker>("aurotrone-select-picker")].find(
         (select) =>
           select.querySelector('[role="listbox"]')?.getAttribute("aria-label") === "Fallback model",
       );
@@ -673,7 +673,7 @@ describe("ModelProvidersPage agent scope", () => {
   it("removes saved provider access only after confirmation and reports the Gateway warning", async () => {
     const shell = document.body.appendChild(document.createElement("div"));
     shell.className = "shell";
-    const toast = shell.appendChild(document.createElement("o-toast-host"));
+    const toast = shell.appendChild(document.createElement("aurotrone-toast-host"));
     const { context, request, runtimeConfig } = createHarness("main");
     const page = appendPage(context);
     await waitForProviders(page);
@@ -704,10 +704,10 @@ describe("ModelProvidersPage agent scope", () => {
     const { context, request } = createProviderAddHarness();
     const originalRequest = request.getMockImplementation()!;
     request.mockImplementation(async (method) => {
-      if (method === "o.setup.activate") {
+      if (method === "aurotrone.setup.activate") {
         return { ok: true, modelRef: "anthropic/activated" };
       }
-      if (method === "o.setup.welcome") {
+      if (method === "aurotrone.setup.welcome") {
         return { sessionKey: "agent:main:dashboard:welcome", agentId: "main" };
       }
       return originalRequest(method);
@@ -728,10 +728,10 @@ describe("ModelProvidersPage agent scope", () => {
     await waitForSolid(() =>
       expect(context.navigate).toHaveBeenCalledWith("chat", {
         pathname: "/chat/main/dashboard/welcome",
-        search: "?__oComposerFocus=1",
+        search: "?__aurotroneComposerFocus=1",
       }),
     );
-    expect(requestCount(request, "o.setup.welcome")).toBe(1);
+    expect(requestCount(request, "aurotrone.setup.welcome")).toBe(1);
     expect(create).not.toHaveBeenCalled();
     expect(patch).toHaveBeenCalledExactlyOnceWith(
       "agent:main:dashboard:welcome",
@@ -951,7 +951,7 @@ describe("ModelProvidersPage agent scope", () => {
       profileId: connectProfile,
       apiKey: "synthetic-replacement",
     });
-    expect(requestCount(request, "o.setup.activate")).toBe(0);
+    expect(requestCount(request, "aurotrone.setup.activate")).toBe(0);
   });
 
   it("keeps a replacement agent's matching add-provider draft after a saved key response", async () => {
@@ -1039,7 +1039,7 @@ describe("ModelProvidersPage agent scope", () => {
       ...snapshot.hello,
       auth: { role: "operator", scopes: ["operator.admin"] },
     } as typeof snapshot.hello;
-    const toast = document.body.appendChild(document.createElement("o-toast-host"));
+    const toast = document.body.appendChild(document.createElement("aurotrone-toast-host"));
     const page = appendPage(context);
     await waitForProviders(page);
     publishRouteData(page, {
@@ -1154,7 +1154,7 @@ describe("ModelProvidersPage agent scope", () => {
   });
 
   it("replaces a successful check when the next check request fails", async () => {
-    const toast = document.body.appendChild(document.createElement("o-toast-host"));
+    const toast = document.body.appendChild(document.createElement("aurotrone-toast-host"));
     const { context, request } = createHarness("main");
     const originalRequest = request.getMockImplementation()!;
     let failProbe = false;

@@ -13,7 +13,7 @@ import {
   writeGatewayRestartIntentSync,
   writeGatewayServiceRestartIntentSync,
 } from "../../infra/restart-intent.js";
-import { releaseOStateDatabaseCustody } from "../../state/o-state-db-cache.js";
+import { releaseAurotroneStateDatabaseCustody } from "../../state/aurotrone-state-db-cache.js";
 
 export function createServiceRestartIntent(params: {
   serviceNoun: string;
@@ -74,7 +74,7 @@ export function createServiceRestartIntent(params: {
             assertCurrent: assertGatewayServiceUpdateCurrent,
           })
         : writeGatewayRestartIntentSync({ ...options, targetPid: runtime?.pid });
-      await releaseOStateDatabaseCustody();
+      await releaseAurotroneStateDatabaseCustody();
     },
     clear: () => {
       if (recorded) {

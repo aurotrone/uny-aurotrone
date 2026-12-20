@@ -5,7 +5,7 @@ import { tryReadJson, writeJson } from "./json-files.js";
 
 export async function sanitizeManifestForNpmInstall(
   targetDir: string,
-  omitOHostDependency: boolean,
+  omitAurotroneHostDependency: boolean,
 ): Promise<() => Promise<void>> {
   const manifestPath = path.join(targetDir, "package.json");
   const parsed = await tryReadJson<unknown>(manifestPath);
@@ -21,7 +21,7 @@ export async function sanitizeManifestForNpmInstall(
     changed = true;
   }
 
-  if (omitOHostDependency) {
+  if (omitAurotroneHostDependency) {
     for (const key of [
       "dependencies",
       "optionalDependencies",

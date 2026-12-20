@@ -92,7 +92,7 @@ GPT Image 2.5 and 2.6 subscription access is not established by this API-key set
 
 All four models accept `low`, `medium`, `high`, `xhigh`, `max`, or `auto` quality.
 Use PNG or WebP for transparent backgrounds. Edits accept up to 5 reference
-images through O.
+images through Aurotrone.
 
 ```bash
 aurotrone infer image generate \

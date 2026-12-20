@@ -15,7 +15,7 @@ const step = action.runs.steps.find(
 
 describe.skipIf(process.platform === "win32")("CI Git capability setup", () => {
   function fixture(options: { capable?: boolean; codename?: string; root?: boolean } = {}) {
-    const root = tempDirs.make("o-git-capability-");
+    const root = tempDirs.make("aurotrone-git-capability-");
     const bin = path.join(root, "bin");
     const actionPath = path.join(root, path.dirname(helper));
     const githubPath = path.join(root, "github-path");
@@ -161,7 +161,7 @@ printf '%s\\n' "$version"`,
     const setup = fixture();
     const result = setup.run();
     expect(result.status, result.stderr).toBe(0);
-    const gitOnly = tempDirs.make("o-git-only-");
+    const gitOnly = tempDirs.make("aurotrone-git-only-");
     symlinkSync(path.join(setup.nextPath(), "git"), path.join(gitOnly, "git"));
     const next = setup.runNextStep(gitOnly);
     expect(next.status, next.stderr).toBe(0);

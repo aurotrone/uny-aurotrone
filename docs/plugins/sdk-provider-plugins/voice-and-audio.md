@@ -24,7 +24,7 @@ Register each capability inside `register(api)` alongside your existing
     import {
       assertOkOrThrowProviderError,
       postJsonRequest,
-    } from "o/plugin-sdk/provider-http";
+    } from "aurotrone/plugin-sdk/provider-http";
 
     api.registerSpeechProvider({
       id: "acme-ai",
@@ -60,7 +60,7 @@ Register each capability inside `register(api)` alongside your existing
     `readProviderJsonResponse(...)`. For provider-specific error payloads, use
     `redactProviderResponseErrorText(text, headers)` or
     `readProviderResponseErrorText(response, limitBytes, headers)`. All come from
-    `o/plugin-sdk/provider-http`.
+    `aurotrone/plugin-sdk/provider-http`.
 
   </Tab>
   <Tab title="Realtime transcription">
@@ -121,7 +121,7 @@ Register each capability inside `register(api)` alongside your existing
 
     Batch STT helpers:
 
-    - `buildAudioTranscriptionFormData(...)` from `o/plugin-sdk/provider-http` builds multipart uploads and fixes
+    - `buildAudioTranscriptionFormData(...)` from `aurotrone/plugin-sdk/provider-http` builds multipart uploads and fixes
       filenames, such as AAC uploads that need an M4A-style name.
     - `requireTranscriptionText(value, message)` trims the transcript. An empty string means no speech; missing or
       non-string values throw.
@@ -251,7 +251,7 @@ Register each capability inside `register(api)` alongside your existing
 
     #### Private helpers for bundled providers
 
-    The private `o/plugin-sdk/realtime-voice-provider` surface exports
+    The private `aurotrone/plugin-sdk/realtime-voice-provider` surface exports
     `createLazyRealtimeVoiceBridgeLifecycle` (loading, callback fencing, disposal), `RealtimeVoiceWebSocketTransport` (socket
     startup, sends, reconnects, and cleanup over a `RealtimeVoiceSessionLifecycle`), and browser-session types.
 
@@ -296,7 +296,7 @@ Register each capability inside `register(api)` alongside your existing
     });
     ```
 
-    Bundled media providers can use `openProviderWebSocket(...)` from the private `o/plugin-sdk/provider-http`
+    Bundled media providers can use `openProviderWebSocket(...)` from the private `aurotrone/plugin-sdk/provider-http`
     entrypoint. First call `resolveProviderHttpRequestConfigWithOriginTrust(...)`, then pass its `baseUrl`, `headers`,
     `dispatcherPolicy`, `allowPrivateNetwork`, and `trustConfiguredBaseUrlOrigin` with the WebSocket `url`. Target-address
     checks still apply with configured proxies, `NO_PROXY` bypasses, and `ALL_PROXY` alone.

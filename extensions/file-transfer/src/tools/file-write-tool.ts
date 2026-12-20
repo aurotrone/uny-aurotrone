@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
-import type { AnyAgentTool } from "o/plugin-sdk/agent-harness-runtime";
-import { readMediaBuffer } from "o/plugin-sdk/media-store";
-import { asBoolean, asNonArrayRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { textResult } from "o/plugin-sdk/tool-results";
+import type { AnyAgentTool } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { readMediaBuffer } from "aurotrone/plugin-sdk/media-store";
+import { asBoolean, asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { textResult } from "aurotrone/plugin-sdk/tool-results";
 import { inspectStrictBase64, normalizeBase64ForCompare } from "../shared/base64.js";
 import { humanSize } from "../shared/params.js";
 import {

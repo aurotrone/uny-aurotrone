@@ -16,7 +16,7 @@ describe.each(["npm", "git"])("%s Node provisioning", (installMethod) => {
   ])(
     "settles Homebrew bootstrap before Node provisioning (verbose=$verbose, exit=$bootstrapExit)",
     ({ verbose, bootstrapExit }) => {
-      const home = tempDirs.make("o-install-provisioning-");
+      const home = tempDirs.make("aurotrone-install-provisioning-");
       const installer = join(home, "install.sh");
       writeFileSync(installer, readStandaloneInstaller(process.cwd(), "install.sh"));
       mkdirSync(join(home, "state"));
@@ -31,9 +31,9 @@ describe.each(["npm", "git"])("%s Node provisioning", (installMethod) => {
         INSTALL_METHOD=${installMethod}; NO_ONBOARD=1; NO_PROMPT=1; VERBOSE=${verbose}; GUM=""
         GIT_DIR="$HOME/checkout"; GIT_DIR_EXPLICIT=1
         bootstrap_gum_temp() { :; }; print_installer_banner() { :; }; print_gum_status() { :; }
-        detect_os_or_die() { OS=macos; }; detect_o_checkout() { return 1; }
-        show_install_plan() { :; }; check_existing_o() { return 1; }
-        validate_git_checkout() { return 0; }; resolve_git_o_ref() { printf 'main\\n'; }
+        detect_os_or_die() { OS=macos; }; detect_aurotrone_checkout() { return 1; }
+        show_install_plan() { :; }; check_existing_aurotrone() { return 1; }
+        validate_git_checkout() { return 0; }; resolve_git_aurotrone_ref() { printf 'main\\n'; }
         git() { if [[ "$*" == *status* ]]; then printf ' M package.json\\n'; else return 0; fi; }
         load_nvm_for_node_detection() { NVM_DETECTED=0; }
         resolve_node_package_engine() { :; }

@@ -1,5 +1,5 @@
 import type { GroupMetadata, proto } from "baileys";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
 
 const WHATSAPP_BAILEYS_CACHE_MAX_ENTRIES = 500;
 

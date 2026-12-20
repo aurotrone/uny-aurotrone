@@ -25,7 +25,7 @@ function run(args: string[], env: NodeJS.ProcessEnv = {}) {
 type ApkSignerFormat = "legacy" | "V1" | "V2" | "V3.0";
 
 function verifyApk(certificateSha256: string, signerCount = 1, format: ApkSignerFormat = "legacy") {
-  const tempRoot = tempRoots.make("o-apksigner-");
+  const tempRoot = tempRoots.make("aurotrone-apksigner-");
   const buildToolsDir = path.join(tempRoot, "build-tools", "36.0.0");
   fs.mkdirSync(buildToolsDir, { recursive: true });
   const apkSignerPath = path.join(buildToolsDir, "apksigner");
@@ -41,7 +41,7 @@ function verifyApk(certificateSha256: string, signerCount = 1, format: ApkSigner
     `#!/bin/sh\nprintf '%s\\n' ${signerLines.map((line) => `'${line}'`).join(" ")}\n`,
   );
   fs.chmodSync(apkSignerPath, 0o755);
-  const apkPath = path.join(tempRoot, "O-Android.apk");
+  const apkPath = path.join(tempRoot, "Aurotrone-Android.apk");
   fs.writeFileSync(apkPath, "fake apk bytes");
   return run(["--verify-apk", apkPath], { ANDROID_HOME: tempRoot, ANDROID_SDK_ROOT: tempRoot });
 }
@@ -89,16 +89,16 @@ it.each(["third-party", "all", "store"])("plans the signed archive outputs for %
   const outputs = Array.from(result.stdout.matchAll(/^Output: (.+)$/gmu), (match) => match[1]);
   expect(outputs).toEqual([
     ...(artifact !== "third-party"
-      ? [`o-${version}-wear-release.aab`, `o-${version}-play-release.aab`]
+      ? [`aurotrone-${version}-wear-release.aab`, `aurotrone-${version}-play-release.aab`]
       : []),
     ...(artifact === "store"
       ? []
       : [
-          `o-${version}-third-party-release.apk`,
-          `o-${version}-third-party-release-armeabi-v7a.apk`,
-          `o-${version}-third-party-release-arm64-v8a.apk`,
-          `o-${version}-third-party-release-x86.apk`,
-          `o-${version}-third-party-release-x86_64.apk`,
+          `aurotrone-${version}-third-party-release.apk`,
+          `aurotrone-${version}-third-party-release-armeabi-v7a.apk`,
+          `aurotrone-${version}-third-party-release-arm64-v8a.apk`,
+          `aurotrone-${version}-third-party-release-x86.apk`,
+          `aurotrone-${version}-third-party-release-x86_64.apk`,
         ]),
   ]);
   expect(result.stdout.includes("Gradle task: :app:assembleThirdPartyRelease")).toBe(

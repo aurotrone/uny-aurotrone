@@ -16,7 +16,7 @@ import {
   sessionChangeScopeAffectsStoredRows,
   type SessionRowChange,
 } from "../sessions/session-row-changes.js";
-import { isOAgentDatabaseRegistryChange } from "../state/o-agent-db-registry-listing.js";
+import { isAurotroneAgentDatabaseRegistryChange } from "../state/aurotrone-agent-db-registry-listing.js";
 import * as profiles from "../state/user-profile-list.js";
 import { ensureSessionGroupCatalog } from "./session-group-catalog.js";
 import { createSessionMembershipProjection } from "./session-membership-projection.js";
@@ -52,7 +52,7 @@ import * as rowScope from "./session-row-scope.js";
 import { presentSessionRowTranscriptFields } from "./session-row-transcript-backfill.js";
 import { resolveSessionStoreIdentity } from "./session-store-key.js";
 
-const projectionWork = channel("o.session.projection");
+const projectionWork = channel("aurotrone.session.projection");
 
 export async function createSessionRowProjection(params: records.ProjectionOptions) {
   const inOwnerContext = AsyncLocalStorage.snapshot();
@@ -355,7 +355,7 @@ export async function createSessionRowProjection(params: records.ProjectionOptio
   ) {
     if (
       isSessionStoreTopologyChange(original) &&
-      isOAgentDatabaseRegistryChange(original) &&
+      isAurotroneAgentDatabaseRegistryChange(original) &&
       registryRead.isCurrent()
     ) {
       return;
@@ -903,7 +903,7 @@ export async function createSessionRowProjection(params: records.ProjectionOptio
   };
   stop.push(observeSessionRowProjectionRetention(rows, projection));
   if (projectionWork.hasSubscribers) {
-    const sample = channel("o.session.projection.sample");
+    const sample = channel("aurotrone.session.projection.sample");
     const report = () =>
       projectionWork.publish({
         pending: projection.needsMaterialization,

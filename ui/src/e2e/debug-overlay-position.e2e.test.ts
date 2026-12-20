@@ -81,7 +81,7 @@ suite.define(() => {
         expect(moved.x).toBeCloseTo(original.x - 200, 0);
         expect(moved.y).toBeLessThan(original.y - 80);
         const saved = await page.evaluate(() =>
-          localStorage.getItem("o.debug-overlay.position"),
+          localStorage.getItem("aurotrone.debug-overlay.position"),
         );
         expect(JSON.parse(saved!)).toEqual({ x: moved.x, y: moved.y });
 
@@ -126,7 +126,7 @@ suite.define(() => {
         await settle(panel);
         expect((await panel.boundingBox())!.x).toBeCloseTo(moved.x, 0);
         expect(
-          await page.evaluate(() => localStorage.getItem("o.debug-overlay.position")),
+          await page.evaluate(() => localStorage.getItem("aurotrone.debug-overlay.position")),
         ).toBe(saved);
 
         await page.mouse.move(moved.x + 20, moved.y + 12);
@@ -202,7 +202,7 @@ suite.define(() => {
         await cdp.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
         expect(await panel.boundingBox()).toEqual(before);
         expect(
-          await page.evaluate(() => localStorage.getItem("o.debug-overlay.position")),
+          await page.evaluate(() => localStorage.getItem("aurotrone.debug-overlay.position")),
         ).toBeNull();
         await drag();
         await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });

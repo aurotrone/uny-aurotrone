@@ -24,8 +24,8 @@ function click(selector: string) {
 }
 
 const defaults = createApplicationConfigCapability({ resourceBasePath: "" }).current;
-const oIdEnabled = {
-  current: { ...defaults, oIdEnabled: true },
+const aurotroneIdEnabled = {
+  current: { ...defaults, aurotroneIdEnabled: true },
   subscribe: () => () => undefined,
 };
 const restore = '[data-test-id="automation-reset-restore"]';
@@ -57,7 +57,7 @@ it("shares the owner review with attention, confirms the exact revisions and rep
     },
   });
   const { page, gateway } = mountCronPage(request);
-  const attention = createStore(gateway, undefined, undefined, oIdEnabled);
+  const attention = createStore(gateway, undefined, undefined, aurotroneIdEnabled);
   attention.activate(SidebarAttentionStoreOwner);
   try {
     await shown(review);
@@ -266,7 +266,7 @@ it.each(["reply finishes", "explicit review", "access lost"])(
       gateway.emitSnapshot({ phase: "connected", hello: operatorHello(["operator.cron"]) });
       expect(list).toHaveBeenCalledOnce();
       emitEvent(gateway);
-      emitEvent(gateway, "oId.people.changed");
+      emitEvent(gateway, "aurotroneId.people.changed");
       expect(list).toHaveBeenCalledOnce();
       if (outcome === "explicit review") {
         page.routeSearch = "?paused";
@@ -282,7 +282,7 @@ it.each(["reply finishes", "explicit review", "access lost"])(
       }
       await vi.waitFor(() => expect(owner.state.jobs).toEqual(jobs));
       expect(list).toHaveBeenCalledTimes(2);
-      emitEvent(gateway, "oId.people.changed", { activityOnly: true });
+      emitEvent(gateway, "aurotroneId.people.changed", { activityOnly: true });
       expect(list).toHaveBeenCalledTimes(2);
     } finally {
       stop();
@@ -301,7 +301,7 @@ it("ignores a delayed list from a previous owner on the same client", async () =
   });
   const { gateway, page } = mountCronPage(request, { render: false });
   gateway.emitSnapshot({ selfUser: { id: "alice", name: "Alice" } });
-  const attention = createStore(gateway, undefined, undefined, oIdEnabled);
+  const attention = createStore(gateway, undefined, undefined, aurotroneIdEnabled);
   try {
     attention.activate(SidebarAttentionStoreOwner);
     await vi.waitFor(() => expect(list).toHaveBeenCalledOnce());

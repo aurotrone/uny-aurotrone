@@ -1,15 +1,15 @@
 import type { ServerResponse } from "node:http";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
 import {
   streamSimple,
   type AssistantMessageEvent,
   type Context,
   type Model,
   type SimpleStreamOptions,
-} from "o/plugin-sdk/llm";
-import { capturePluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import { asRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { withServer } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/llm";
+import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { asRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { Type } from "typebox";
 import { afterEach, expect, it, vi } from "vitest";
 import { createModelProviderConfig } from "../../test-support/model-provider-config.test-support.js";

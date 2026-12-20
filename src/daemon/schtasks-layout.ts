@@ -602,7 +602,7 @@ export function buildTaskScript({
   let commandArguments = programArguments;
   if (environment?.AUROTRONE_SERVICE_KIND === "gateway") {
     if (
-      !programArguments.some((argument) => /(?:^|[\\/])o-launcher\.mjs$/iu.test(argument))
+      !programArguments.some((argument) => /(?:^|[\\/])aurotrone-launcher\.mjs$/iu.test(argument))
     ) {
       commandArguments = [...programArguments, WINDOWS_TASK_SUPERVISOR_FLAG];
     }

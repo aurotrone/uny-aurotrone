@@ -3,10 +3,10 @@ import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/pr
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveRequestUrl } from "../plugin-sdk/request-url.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
-import * as leaseAcquisition from "../state/o-state-lease-acquisition.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
+import * as leaseAcquisition from "../state/aurotrone-state-lease-acquisition.js";
 import { operatorMcpOAuthIdentity } from "./mcp-oauth-identity.js";
 import { readMcpOAuthStore } from "./mcp-oauth-store.js";
 import * as oauthStore from "./mcp-oauth-store.js";
@@ -57,8 +57,8 @@ const refresh = (
   options: { signal?: AbortSignal; rejectedAccessToken?: string } = {},
 ) => resolveMcpOAuthAccessToken({ identity, fetchFn, ...options });
 async function reopen() {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 }
 async function expectFenced(fetchFn: typeof fetch) {
   await expect(refresh(fetchFn)).rejects.toThrow(/uncertain/);
@@ -296,9 +296,9 @@ describe("real MCP SDK token HTTP and durable owner", () => {
     const { fetchFn, first: holder, entered, release } = held;
     await entered();
     const waiting = createDeferred();
-    const acquire = leaseAcquisition.acquireOStateLease;
+    const acquire = leaseAcquisition.acquireAurotroneStateLease;
     using acquisition = vi
-      .spyOn(leaseAcquisition, "acquireOStateLease")
+      .spyOn(leaseAcquisition, "acquireAurotroneStateLease")
       .mockImplementation((params) => {
         waiting.resolve();
         return acquire(params);

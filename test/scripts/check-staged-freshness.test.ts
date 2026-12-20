@@ -22,7 +22,7 @@ describe("selectStagedFreshnessChecks", () => {
     },
     {
       name: "config docs baseline",
-      trigger: "extensions/example/o.plugin.json",
+      trigger: "extensions/example/aurotrone.plugin.json",
       entrypoint: "scripts/generate-config-doc-baseline.ts",
       script: "config:docs:check",
       args: ["--check", "--staged"],
@@ -31,7 +31,7 @@ describe("selectStagedFreshnessChecks", () => {
   ])(
     "qualifies $name tooling without using the package-script loader or linking it",
     ({ name, trigger, entrypoint, script: packageScript, args, fix }) => {
-      const root = createTempDir("o-hook-qualified-check-");
+      const root = createTempDir("aurotrone-hook-qualified-check-");
       const fixture = createToolingDependencyFixture(root);
       mkdirSync(path.dirname(path.join(fixture.checkout, trigger)), { recursive: true });
       writeFileSync(
@@ -118,7 +118,7 @@ writeFileSync("checker-args", JSON.stringify(process.argv.slice(2)));
     [7, "docs/proof with spaces.md"],
     [0, "docs/proof & metadata.md"],
   ] as const)("executes package-script checks (status=%s, path=%s)", (exitCode, docPath) => {
-    const root = createTempDir("o-hook-pnpm-");
+    const root = createTempDir("aurotrone-hook-pnpm-");
     mkdirSync(path.join(root, "docs"));
     writeFileSync(path.join(root, docPath), "# Proof\n");
     writeFileSync(
@@ -160,10 +160,10 @@ writeFileSync("checker-args", JSON.stringify(process.argv.slice(2)));
     [["docs/install/docker.md"], "lint:docs"],
     [["packages/gateway-protocol/src/schema/logs-chat.ts"], "protocol:check"],
     [
-      ["apps/android/app/src/main/java/ai/o/app/voice/TalkModeManager.kt"],
+      ["apps/android/app/src/main/java/ai/aurotrone/app/voice/TalkModeManager.kt"],
       "native:i18n:verify",
     ],
-    [["extensions/x/o.plugin.json"], "config:docs:check"],
+    [["extensions/x/aurotrone.plugin.json"], "config:docs:check"],
     [["src/gateway/AGENTS.md"], "check:agents-md-size"],
   ])("selects the CI-owned check for %j", (paths, script) => {
     expect(scripts(paths)).toContain(script);

@@ -7,7 +7,7 @@ import {
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { coerceRequiredSqliteNumber as sqliteNumber } from "../infra/sqlite-number.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
   HostedCatalogSignedFeedMonotonicityError,
   isOfficialExternalPluginCatalogRollback,
@@ -24,7 +24,7 @@ import type {
 type HostedCatalogSnapshotRow = NonNullable<ReturnType<typeof readHostedCatalogSnapshotRow>>;
 
 type HostedCatalogSnapshotDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "official_external_plugin_catalog_snapshots"
 >;
 

@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   captureSessionTarget,
   runSessionMutation,
@@ -98,7 +98,7 @@ export async function runManagerCancelSession(
 
 async function cancelManagerProducers(params: {
   assertActive?: () => void;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   agentId: string;
   reason?: string;

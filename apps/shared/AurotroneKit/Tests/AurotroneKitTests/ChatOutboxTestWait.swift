@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 /// Outbox waits are canceled by the suite limit instead of retaining a stuck test.
 @MainActor
@@ -17,7 +17,7 @@ func waitForOutboxState(_ condition: @escaping @MainActor () -> Bool) async thro
 }
 
 @MainActor
-func finishOutboxFlush(_ vm: OChatViewModel, at gate: OutboxTestGate) async throws {
+func finishOutboxFlush(_ vm: AurotroneChatViewModel, at gate: OutboxTestGate) async throws {
     await gate.waitUntilStarted()
     try Task.checkCancellation()
     let flush = try #require(vm.outboxFlushTask)

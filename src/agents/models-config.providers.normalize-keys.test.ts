@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { createConfigIoContext } from "../config/io.context.js";
 import { readConfigFileSnapshotFromContext } from "../config/io.snapshot.js";
 import { ModelsConfigSchema } from "../config/zod-schema.core.js";
 import { NON_ENV_SECRETREF_MARKER } from "../secrets/provider-credential-values.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { configForProviders, modelDefinition } from "./model-auth.fixtures.test-support.js";
 import { planModelsJsonForTest } from "./models-config.plan.test-support.js";
 import { enforceSourceManagedProviderSecrets } from "./models-config.providers.source-managed.js";
@@ -23,7 +23,7 @@ vi.mock("./models-config.providers.implicit.js", () => ({
 
 describe("provider normalization through catalog planning", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-  type Providers = NonNullable<NonNullable<OConfig["models"]>["providers"]>;
+  type Providers = NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>;
   const provider = (overrides: Partial<Providers[string]> = {}): Providers[string] => ({
     baseUrl: "https://api.openai.com/v1",
     api: "openai-completions",
@@ -160,7 +160,7 @@ describe("provider normalization through catalog planning", () => {
   ] satisfies Array<[string, string, NodeJS.ProcessEnv, string]>)(
     "preserves loader %s headers through normalization and source enforcement",
     async (_label, authored, env, expected) => {
-      await withOTestState(
+      await withAurotroneTestState(
         {
           label: "catalog-header-facts",
           env: { HEADER_LITERAL: undefined, HEADER_PENDING: undefined, ...env },

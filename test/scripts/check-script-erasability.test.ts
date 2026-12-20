@@ -10,7 +10,7 @@ const { createTempDir } = createScriptTestHarness();
 const quietNode = "--disable-warning=ExperimentalWarning";
 
 function runScripts(files: Record<string, string>, symlink: boolean) {
-  const fixtureRoot = fs.realpathSync(createTempDir("o-script-erasability-"));
+  const fixtureRoot = fs.realpathSync(createTempDir("aurotrone-script-erasability-"));
   const scriptsRoot = path.join(fixtureRoot, "scripts");
   writeFixtureFiles(scriptsRoot, files);
   fs.copyFileSync("scripts/check-script-erasability.mjs", path.join(scriptsRoot, "check.mjs"));

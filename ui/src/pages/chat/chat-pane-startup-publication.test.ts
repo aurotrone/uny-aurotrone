@@ -57,7 +57,7 @@ it("retires a replayed first prompt already collected into loaded history after 
   const aggregate = {
     role: "user",
     content: [{ type: "text", text: "Collected initial task and follow-up" }],
-    __o: {
+    __aurotrone: {
       id: "aggregate-input",
       seq: 1,
       idempotencyKey: "followup-collect:session:batch",

@@ -12,16 +12,16 @@ import { coerceRequiredSqliteNumber as sqliteNumber } from "../../infra/sqlite-n
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import type { DatabaseFileIdentity } from "../../infra/sqlite-worker-identity.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
-import { assertOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import { assertAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import {
-  withOAgentDatabaseReadOnly,
-  type OAgentReadOnlyDatabase,
-} from "../../state/o-agent-db-readonly.js";
+  withAurotroneAgentDatabaseReadOnly,
+  type AurotroneAgentReadOnlyDatabase,
+} from "../../state/aurotrone-agent-db-readonly.js";
 import {
-  getOAgentDatabaseIfOpen,
-  type OAgentDatabase,
-  type OAgentDatabaseOptions,
-} from "../../state/o-agent-db.js";
+  getAurotroneAgentDatabaseIfOpen,
+  type AurotroneAgentDatabase,
+  type AurotroneAgentDatabaseOptions,
+} from "../../state/aurotrone-agent-db.js";
 import type { SessionStateDeletePlan } from "./session-accessor.sqlite-archive-types.js";
 import type { SqliteSessionArtifactPreparationDiagnostics } from "./session-accessor.sqlite-contract.js";
 import { planSessionStateDeleteIfUnreferenced } from "./session-accessor.sqlite-delete-snapshot.js";
@@ -60,7 +60,7 @@ function sessionKeyBelongsToAgent(sessionKey: string, agentId: string | undefine
 }
 
 function sqliteTranscriptStateIsReclaimable(params: {
-  database: Pick<OAgentDatabase, "db">;
+  database: Pick<AurotroneAgentDatabase, "db">;
   sessionUpdatedAt?: number;
   sessionId: string;
   nowMs: number;
@@ -92,7 +92,7 @@ function sqliteTranscriptStateIsReclaimable(params: {
 }
 
 function readOrphanTranscriptMarkerSessionIds(params: {
-  database: Pick<OAgentDatabase, "db">;
+  database: Pick<AurotroneAgentDatabase, "db">;
   sessionIds: string[];
   updatedBefore: number;
   transcriptContentMarker: string;
@@ -188,7 +188,7 @@ function readOrphanTranscriptMarkerSessionIds(params: {
 
 const ORPHAN_WINDOW_PAGE_SIZE = 128;
 
-function readOrphanWindowPage(database: OAgentReadOnlyDatabase, afterSessionId?: string) {
+function readOrphanWindowPage(database: AurotroneAgentReadOnlyDatabase, afterSessionId?: string) {
   const db = getSessionKysely(database.db);
   return executeSqliteQuerySync(
     database.db,
@@ -211,7 +211,7 @@ function* planSqliteOrphanLifecycleTranscriptStateDeletes(params: {
   agentId?: string;
   archiveRemovedEntryTranscripts: boolean;
   archiveDirectory: string;
-  database: OAgentReadOnlyDatabase;
+  database: AurotroneAgentReadOnlyDatabase;
   firstPage: ReturnType<typeof readOrphanWindowPage>;
   excludedSessionIds?: ReadonlySet<string>;
   pluginOwnerId?: string;
@@ -271,12 +271,12 @@ function* planSqliteOrphanLifecycleTranscriptStateDeletes(params: {
 }
 
 export async function prepareSessionLifecycleArtifactCleanupForMaintenance(
-  databaseOptions: OAgentDatabaseOptions,
+  databaseOptions: AurotroneAgentDatabaseOptions,
   params: Parameters<typeof planSessionLifecycleArtifactCleanup>[1],
 ): Promise<LifecycleArtifactCleanupPlan> {
-  if (!getOAgentDatabaseIfOpen(databaseOptions)) {
+  if (!getAurotroneAgentDatabaseIfOpen(databaseOptions)) {
     try {
-      const plan = withOAgentDatabaseReadOnly(
+      const plan = withAurotroneAgentDatabaseReadOnly(
         (database) => planSessionLifecycleArtifactCleanup(database, params),
         databaseOptions,
       );
@@ -292,16 +292,16 @@ export async function prepareSessionLifecycleArtifactCleanupForMaintenance(
 }
 
 export function readSessionLifecycleArtifactCleanup(
-  database: OAgentReadOnlyDatabase,
+  database: AurotroneAgentReadOnlyDatabase,
   params: LifecycleArtifactCleanupInput,
   expectedSource: DatabaseFileIdentity,
 ): LifecycleArtifactCleanupPlan {
-  assertOAgentDatabaseIdentity(database, expectedSource);
+  assertAurotroneAgentDatabaseIdentity(database, expectedSource);
   return planSessionLifecycleArtifactCleanup(database, params);
 }
 
 export function planSessionLifecycleArtifactCleanup(
-  database: OAgentReadOnlyDatabase,
+  database: AurotroneAgentReadOnlyDatabase,
   params: LifecycleArtifactCleanupInput,
 ): LifecycleArtifactCleanupPlan {
   const pages = planSessionLifecycleArtifactCleanupPages(database, params);
@@ -319,7 +319,7 @@ export function planSessionLifecycleArtifactCleanup(
 }
 
 function readScopedLifecycleNodes(
-  database: OAgentReadOnlyDatabase,
+  database: AurotroneAgentReadOnlyDatabase,
   params: LifecycleArtifactCleanupInput,
 ) {
   const db = getSessionKysely(database.db);
@@ -366,7 +366,7 @@ function readScopedLifecycleNodes(
 }
 
 function* planSessionLifecycleArtifactCleanupPages(
-  database: OAgentReadOnlyDatabase,
+  database: AurotroneAgentReadOnlyDatabase,
   params: LifecycleArtifactCleanupInput,
 ): Generator<void, LifecycleArtifactCleanupPlan> {
   const diagnostics = params.diagnostics;

@@ -1,4 +1,4 @@
-import type { HealthCheckContext, HealthFinding } from "o/plugin-sdk/health";
+import type { HealthCheckContext, HealthFinding } from "aurotrone/plugin-sdk/health";
 import { describe, expect, it, vi } from "vitest";
 import { CHECK_IDS } from "./check-ids.js";
 import { createPolicyDoctorChecks } from "./checks.js";

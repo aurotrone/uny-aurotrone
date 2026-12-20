@@ -1,15 +1,15 @@
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { isStatePostgres } from "../state/o-state-db-engine.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
 import {
-  executeExistingOStateRead,
+  executeExistingAurotroneStateRead,
   withArtifactPreservingStateReads,
-} from "../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import type { OStateReadCommand } from "../state/o-state-read.types.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+} from "../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import type { AurotroneStateReadCommand } from "../state/aurotrone-state-read.types.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import { formatErrorMessage } from "./errors.js";
 import { acquireStateDatabaseSchemaLease } from "./gateway-state-owner.js";
 import { createSqliteWorkerWriteAdmission } from "./sqlite-worker-store.js";
@@ -37,7 +37,7 @@ function prepareReconciliation(options: ReconciliationOptions) {
     env: cloneEnvWithPlatformSemantics(options.env ?? process.env),
     ...(options.redactPaths ? { redactPaths: [...options.redactPaths] } : {}),
   };
-  const context = captureOStateWorkerContext(captured);
+  const context = captureAurotroneStateWorkerContext(captured);
   captured.path = context.admission.databasePath;
   const assertCurrent = () => {
     context.admission.assertCurrent();
@@ -49,9 +49,9 @@ function prepareReconciliation(options: ReconciliationOptions) {
     options: captured,
     context,
     assertCurrent,
-    async read<Command extends OStateReadCommand>(command: Command) {
+    async read<Command extends AurotroneStateReadCommand>(command: Command) {
       const reply = await withArtifactPreservingStateReads(() =>
-        executeExistingOStateRead(captured, command, {
+        executeExistingAurotroneStateRead(captured, command, {
           context,
           signal: captured.signal,
           preferIndependentWarmRead: captured.snapshot ? undefined : true,
@@ -81,7 +81,7 @@ async function reconcileCandidates(
   if (options.database || options.readOnly) {
     throw new Error("Existing-state writes require their own tracked writable connection.");
   }
-  const result = await runOStateWorkerOperation(
+  const result = await runAurotroneStateWorkerOperation(
     context,
     (scope) =>
       scope.execute({
@@ -124,10 +124,10 @@ export async function reconcileAbandonedUpdateRunsAsync(
       );
     }
     const lease = acquireStateDatabaseSchemaLease(
-      options.path ?? resolveOStateSqlitePath(options.env ?? process.env),
+      options.path ?? resolveAurotroneStateSqlitePath(options.env ?? process.env),
       { busyTimeoutMs: options.busyTimeoutMs },
     );
-    const scope = createODatabaseMaintenanceScope({
+    const scope = createAurotroneDatabaseMaintenanceScope({
       schemaMaintenance: true,
       assertOwnerCurrent: () => {
         repairOwnership.assertCurrent();

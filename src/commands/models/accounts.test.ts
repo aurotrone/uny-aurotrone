@@ -10,7 +10,7 @@ import type {
   UsersListModelAccountsResult,
   UsersSelfResult,
 } from "../../../packages/gateway-protocol/src/schema/users.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   buildMinimalGatewayHelloOkPayload,
   closeMinimalGatewayServer,
@@ -20,7 +20,7 @@ import {
 } from "../../gateway/minimal-gateway.test-helpers.js";
 import { ExitError } from "../../runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { DEVICE_CODE_PHISHING_WARNING } from "../../wizard/prompts.js";
 import { sanitizeWizardStepForClient, WizardSession } from "../../wizard/session.js";
 import {
@@ -110,9 +110,9 @@ async function withGateway(
     upgradeHeaders: IncomingHttpHeaders[];
     close: () => Promise<void>;
   }) => Promise<void>,
-  options: { config?: OConfig; env?: NodeJS.ProcessEnv } = {},
+  options: { config?: AurotroneConfig; env?: NodeJS.ProcessEnv } = {},
 ): Promise<void> {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "personal-account-cli", scenario: "minimal", env: options.env },
     async (state) => {
       const server = new WebSocketServer({ port: 0, host: "127.0.0.1" });

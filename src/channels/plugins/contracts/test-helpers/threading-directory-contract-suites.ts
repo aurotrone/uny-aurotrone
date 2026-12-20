@@ -1,5 +1,5 @@
 import { expect } from "vitest";
-import type { OConfig } from "../../../../config/config.js";
+import type { AurotroneConfig } from "../../../../config/config.js";
 import type { RuntimeEnv } from "../../../../runtime.js";
 import type { ChannelDirectoryEntry } from "../../types.core.js";
 import type { AnyChannelPlugin, ChannelPlugin } from "../../types.plugin.js";
@@ -117,7 +117,7 @@ export function expectChannelThreadingReturnValuesNormalized(
 export async function expectChannelDirectoryBaseContract(params: {
   plugin: Pick<ChannelPlugin, "id" | "directory">;
   coverage?: "lookups" | "presence";
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   accountId?: string;
 }) {
   const directory = params.plugin.directory;

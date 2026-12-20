@@ -4,7 +4,7 @@ import type { ProviderPresentation } from "../../packages/gateway-protocol/src/s
 import { resolveProviderDisplayName } from "../agents/provider-display-name.js";
 import { resolveMergedModelProviderConfig } from "../config/model-provider-config.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginRegistry } from "../plugins/registry-types.js";
 import { buildControlUiResourcePath } from "./control-ui-resource-routes.js";
 
@@ -26,7 +26,7 @@ export function readDeclaredProviderNames(
 }
 
 export function resolveProviderPresentation(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   providerId: string,
 ): ProviderPresentation {
   const provider = resolveMergedModelProviderConfig(cfg, providerId);

@@ -1,13 +1,13 @@
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
-import type { ProviderCatalogContext } from "o/plugin-sdk/plugin-entry";
-import { capturePluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   SELF_HOSTED_DEFAULT_CONTEXT_WINDOW,
   SELF_HOSTED_DEFAULT_COST,
   SELF_HOSTED_DEFAULT_MAX_TOKENS,
-} from "o/plugin-sdk/provider-setup";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/provider-setup";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { afterAll, afterEach, assert, describe, expect, it, vi } from "vitest";
 import { createModelProviderConfig } from "../../test-support/model-provider-config.test-support.js";
 import {
@@ -37,13 +37,13 @@ function expectRequest(mock: ReturnType<typeof vi.fn>, headers: Record<string, s
   });
 }
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return { ...actual, fetchWithSsrFGuard: (...args: unknown[]) => guardedFetch(...args) };
 });
 
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/ssrf-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
   vi.resetModules();
 });
 

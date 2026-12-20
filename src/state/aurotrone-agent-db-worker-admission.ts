@@ -12,28 +12,28 @@ import {
   assertAgentCreationClaimCurrent,
   captureAgentCreationClaim,
 } from "./agent-creation-claim.js";
-import type { OAgentDatabaseOptions } from "./o-agent-db-contract.js";
-import { registerOAgentDatabaseAsyncResource } from "./o-agent-db-resources.js";
+import type { AurotroneAgentDatabaseOptions } from "./aurotrone-agent-db-contract.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "./aurotrone-agent-db-resources.js";
 import {
-  captureOAgentDatabaseAliasPublication,
-  getOAgentDatabaseValidationForTransfer,
-} from "./o-agent-db-validation-cache.js";
-import { resolveOAgentSqlitePath } from "./o-agent-db.paths.js";
+  captureAurotroneAgentDatabaseAliasPublication,
+  getAurotroneAgentDatabaseValidationForTransfer,
+} from "./aurotrone-agent-db-validation-cache.js";
+import { resolveAurotroneAgentSqlitePath } from "./aurotrone-agent-db.paths.js";
 import type {
   AgentDatabaseRequestExecutionSource,
-  OAgentDatabaseAdmissionExecution,
-} from "./o-agent-execution-admission-contract.js";
-import { runOAgentWorkerWrite } from "./o-agent-write-admission.js";
+  AurotroneAgentDatabaseAdmissionExecution,
+} from "./aurotrone-agent-execution-admission-contract.js";
+import { runAurotroneAgentWorkerWrite } from "./aurotrone-agent-write-admission.js";
 
 export async function withWorkerAdmission<T>(
-  options: OAgentDatabaseOptions,
+  options: AurotroneAgentDatabaseOptions,
   assertCurrent: (() => void) | undefined,
   signal: AbortSignal | undefined,
   run: (preparation: "native" | "worker") => Promise<T>,
-  borrowedExecution?: OAgentDatabaseAdmissionExecution,
+  borrowedExecution?: AurotroneAgentDatabaseAdmissionExecution,
   onRegistryChange?: AgentDatabaseRequestExecutionSource["onRegistryChange"],
 ): Promise<T> {
-  const pathname = resolveOAgentSqlitePath(options);
+  const pathname = resolveAurotroneAgentSqlitePath(options);
   assertAgentCreationClaimCurrent(options);
   assertAgentCreationClaimAliases(options);
   const creationClaim = captureAgentCreationClaim(options);
@@ -58,7 +58,7 @@ export async function withWorkerAdmission<T>(
     },
     close: () => completion.promise,
   };
-  const unregister = registerOAgentDatabaseAsyncResource(resource, options);
+  const unregister = registerAurotroneAgentDatabaseAsyncResource(resource, options);
   try {
     const admittedIdentity = borrowedExecution
       ? getSqliteDatabaseAdmissionIdentityForPath(pathname)
@@ -75,22 +75,22 @@ export async function withWorkerAdmission<T>(
     assertAdmission();
     let publishAlias =
       identity.canonicalPath !== pathname
-        ? captureOAgentDatabaseAliasPublication({
+        ? captureAurotroneAgentDatabaseAliasPublication({
             agentId,
             path: pathname,
             canonicalPath: identity.canonicalPath,
           })
         : undefined;
-    const owner = await import("./o-agent-execution.js");
+    const owner = await import("./aurotrone-agent-execution.js");
     assertAdmission();
-    if (!owner.supportsOAgentDatabaseExecution(options)) {
+    if (!owner.supportsAurotroneAgentDatabaseExecution(options)) {
       return await run("native");
     }
-    let execution: OAgentDatabaseAdmissionExecution;
+    let execution: AurotroneAgentDatabaseAdmissionExecution;
     if (borrowedExecution) {
       execution = borrowedExecution;
     } else {
-      const captured = await owner.captureOAgentDatabaseExecutionAsync(
+      const captured = await owner.captureAurotroneAgentDatabaseExecutionAsync(
         options,
         identity.key.startsWith("file:")
           ? {
@@ -120,7 +120,7 @@ export async function withWorkerAdmission<T>(
             isRecord(request.facts) &&
             request.facts.kind === "agent-validation-start"
           ) {
-            publishAlias = captureOAgentDatabaseAliasPublication({
+            publishAlias = captureAurotroneAgentDatabaseAliasPublication({
               agentId,
               path: pathname,
               canonicalPath: identity.canonicalPath,
@@ -132,11 +132,11 @@ export async function withWorkerAdmission<T>(
         }, binding.attachment),
       }),
     };
-    await runOAgentWorkerWrite(options, () => execution.prepare(source, signal));
+    await runAurotroneAgentWorkerWrite(options, () => execution.prepare(source, signal));
     assertAdmission();
     publishAlias?.(
       execution.captureGenerationClaim().identity,
-      getOAgentDatabaseValidationForTransfer({
+      getAurotroneAgentDatabaseValidationForTransfer({
         agentId,
         path: identity.canonicalPath,
         canonicalPath: identity.canonicalPath,

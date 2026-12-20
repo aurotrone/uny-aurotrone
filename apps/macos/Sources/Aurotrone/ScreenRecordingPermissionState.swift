@@ -1,4 +1,4 @@
-import OKit
+import AurotroneKit
 
 @MainActor
 final class ScreenRecordingPermissionState {
@@ -25,7 +25,7 @@ final class ScreenRecordingPermissionState {
         return await check(true)
     }
 
-    func missingState(granted: Bool) -> OPermissionState? {
+    func missingState(granted: Bool) -> AurotronePermissionState? {
         if self.needsRestart { return .restartRequired }
         return granted ? nil : self.requestAttempted ? .denied : .notDetermined
     }

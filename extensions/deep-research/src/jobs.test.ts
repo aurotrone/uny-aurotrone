@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ResearchJobs, type ResearchJob } from "./jobs.js";
 import { createResearchJobsFixture, descriptor, handle, completed } from "./jobs.test-support.js";

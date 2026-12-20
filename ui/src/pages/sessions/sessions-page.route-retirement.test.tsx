@@ -64,15 +64,15 @@ it("retires a held delete before rendering the destination route and ignores its
     let trigger: HTMLButtonElement | null = null;
     await waitForSolid(() => {
       trigger = container.querySelector(
-        'o-sessions-page .session-row__actions button[aria-haspopup="menu"]',
+        'aurotrone-sessions-page .session-row__actions button[aria-haspopup="menu"]',
       );
       expect(trigger).not.toBeNull();
       expect(container.textContent).toContain(row.label);
     });
     trigger!.click();
-    let menu: HTMLElementTagNameMap["o-session-menu"] | null = null;
+    let menu: HTMLElementTagNameMap["aurotrone-session-menu"] | null = null;
     await waitForSolid(() => {
-      menu = container.querySelector("o-session-menu");
+      menu = container.querySelector("aurotrone-session-menu");
       expect(menu).not.toBeNull();
     });
     await openSubmenu(menu!, "Advanced");
@@ -86,9 +86,9 @@ it("retires a held delete before rendering the destination route and ignores its
     await context.navigateAndWait("about");
     await waitForSolid(() => {
       expect(
-        container.querySelector("o-about-page .about-identity__name")?.textContent,
+        container.querySelector("aurotrone-about-page .about-identity__name")?.textContent,
       ).toBe("Aurotrone");
-      expect(container.querySelector("o-sessions-page")).toBeNull();
+      expect(container.querySelector("aurotrone-sessions-page")).toBeNull();
       expect(container.textContent).not.toContain(row.label);
       expect(container.textContent).not.toContain("Working");
     });
@@ -97,9 +97,9 @@ it("retires a held delete before rendering the destination route and ignores its
     await Promise.allSettled([deletion.mock.results[0]!.value]);
     await waitForSolid(() => {
       expect(
-        container.querySelector("o-about-page .about-identity__name")?.textContent,
+        container.querySelector("aurotrone-about-page .about-identity__name")?.textContent,
       ).toBe("Aurotrone");
-      expect(container.querySelector("o-sessions-page")).toBeNull();
+      expect(container.querySelector("aurotrone-sessions-page")).toBeNull();
       expect(document.body.textContent).not.toContain("Late deleted-session failure");
     });
   } finally {

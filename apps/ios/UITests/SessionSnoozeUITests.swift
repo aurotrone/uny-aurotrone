@@ -17,8 +17,8 @@ final class SessionSnoozeUITests: XCTestCase {
         let app = XCUIApplication()
         defer { app.terminate() }
         app.launchArguments = [
-            "--o-reset-onboarding", "--o-initial-tab", "chat",
-            "--o-initial-destination", "chat", "-AppleLanguages", "(en)",
+            "--aurotrone-reset-onboarding", "--aurotrone-initial-tab", "chat",
+            "--aurotrone-initial-destination", "chat", "-AppleLanguages", "(en)",
         ]
         app.launch()
         submitGatewaySetupLink(in: app) { $0.typeText(setupCode) }

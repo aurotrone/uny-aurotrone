@@ -1,4 +1,4 @@
-import type { CliBackendMessageInjection } from "o/plugin-sdk/cli-backend";
+import type { CliBackendMessageInjection } from "aurotrone/plugin-sdk/cli-backend";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   collectClaudeCli as collect,
@@ -38,11 +38,11 @@ for await (const line of createInterface({input:process.stdin})) {
   const records = await collect(context);
   const results = records.filter((record) => record.type === "result");
   expect(results.map((result) => result.result)).toEqual(["foreign-run", "owned-run"]);
-  expect(results[0]).toMatchObject({ o_interim_result: true });
+  expect(results[0]).toMatchObject({ aurotrone_interim_result: true });
   expect(results[0]?.usage).toBeUndefined();
-  expect(results[0]?.o_current_input_task).not.toBe(true);
+  expect(results[0]?.aurotrone_current_input_task).not.toBe(true);
   expect(results[1]).toMatchObject({
-    o_current_input_task: true,
+    aurotrone_current_input_task: true,
     usage: { input_tokens: 10, output_tokens: 2 },
   });
 });
@@ -124,9 +124,9 @@ for await (const line of createInterface({ input: process.stdin })) {
   }
   const results = records.filter((record) => record.type === "result");
   expect(results).toHaveLength(2);
-  expect(results[0]).toMatchObject({ o_interim_result: true });
-  expect(results[1]).not.toHaveProperty("o_interim_result");
-  expect(results[0]?.o_current_input_task).toBe(false);
+  expect(results[0]).toMatchObject({ aurotrone_interim_result: true });
+  expect(results[1]).not.toHaveProperty("aurotrone_interim_result");
+  expect(results[0]?.aurotrone_current_input_task).toBe(false);
   expect(results.map((record) => record.usage)).toEqual([undefined, { output_tokens: 3 }]);
   expect(resultDetail(records)).toMatchObject({ answer: "current" });
   expect(liveSession.current()?.isIdle()).toBe(true);
@@ -206,9 +206,9 @@ for await (const line of createInterface({ input: process.stdin })) {
           continue;
         }
         const detail = JSON.parse(String(record.result)) as Record<string, unknown>;
-        expect(record.o_interim_result).toBe(detail.answer === "final" ? undefined : true);
+        expect(record.aurotrone_interim_result).toBe(detail.answer === "final" ? undefined : true);
         if (record.origin) {
-          expect(record.o_current_input_task).toBe(true);
+          expect(record.aurotrone_current_input_task).toBe(true);
         }
         answers.push(detail);
       }
@@ -295,10 +295,10 @@ for await (const line of createInterface({input:process.stdin})) {
     expect(results).toHaveLength(1);
     expect(results[0]).toMatchObject({
       result: "folded answer",
-      o_current_input_task: true,
+      aurotrone_current_input_task: true,
       usage: { input_tokens: 10, output_tokens: 2 },
     });
-    expect(results[0]).not.toHaveProperty("o_interim_result");
+    expect(results[0]).not.toHaveProperty("aurotrone_interim_result");
   },
 );
 
@@ -330,15 +330,15 @@ for await (const line of createInterface({input:process.stdin})) {
     const results = (await collect(context)).filter((record) => record.type === "result");
     expect(results).toHaveLength(2);
     expect(results[0]).toMatchObject({
-      o_interim_result: true,
-      o_current_input_task: false,
+      aurotrone_interim_result: true,
+      aurotrone_current_input_task: false,
     });
     expect(results[0]?.usage).toBeUndefined();
     expect(results[1]).toMatchObject({
       result: "parent answer",
       usage: { input_tokens: 10, output_tokens: 2 },
     });
-    expect(results[1]).not.toHaveProperty("o_interim_result");
+    expect(results[1]).not.toHaveProperty("aurotrone_interim_result");
   },
 );
 
@@ -370,7 +370,7 @@ for await (const line of createInterface({input:process.stdin})) {
     const records = await collect(context);
     expect(
       records.find((record) => record.type === "user" && record.isReplay === true),
-    ).toMatchObject({ o_current_input_task: true });
+    ).toMatchObject({ aurotrone_current_input_task: true });
     expect(records.find((record) => record.type === "result")).toMatchObject({
       result: "parent answer",
       usage: { input_tokens: 10, output_tokens: 2 },
@@ -404,13 +404,13 @@ for await (const line of createInterface({input:process.stdin})) {
   expect(results).toHaveLength(2);
   expect(results[0]).toMatchObject({
     result: "foreign",
-    o_interim_result: true,
-    o_current_input_task: false,
+    aurotrone_interim_result: true,
+    aurotrone_current_input_task: false,
   });
   expect(results[0]?.usage).toBeUndefined();
   expect(results[1]).toMatchObject({
     result: "owned",
-    o_current_input_task: true,
+    aurotrone_current_input_task: true,
     usage: { input_tokens: 10, output_tokens: 2 },
   });
 });

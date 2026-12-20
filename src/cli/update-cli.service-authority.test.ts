@@ -110,7 +110,7 @@ describe("update-cli", () => {
           : { status: "stopped", state: "stopped" },
       );
       if (inspection === "changed") {
-        mockRunningManagedGateway(["foreign-o", "gateway", "run"]);
+        mockRunningManagedGateway(["foreign-aurotrone", "gateway", "run"]);
       }
 
       await maybeRestartServiceAfterFailedMutableUpdate({

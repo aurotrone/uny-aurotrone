@@ -16,7 +16,7 @@ import { seedMcpOAuthStoreForTest } from "../agents/mcp-oauth.test-support.js";
 import { clearRuntimeConfigSnapshot } from "../config/config.js";
 import { resetConfigOverrides } from "../config/runtime-overrides.js";
 import { clearSessionStoreCacheForTest } from "../config/sessions/store-writer-state.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resetAgentEventsForTest } from "../infra/agent-events.js";
 import {
   loadOrCreateDeviceIdentity,
@@ -360,8 +360,8 @@ function proofConfig(params: {
   workspaceDir: string;
   accountsUrl: string;
   modelBaseUrl: string;
-  gateway: NonNullable<OConfig["gateway"]>;
-  tools?: OConfig["tools"];
+  gateway: NonNullable<AurotroneConfig["gateway"]>;
+  tools?: AurotroneConfig["tools"];
 }) {
   return {
     agents: {
@@ -401,7 +401,7 @@ function proofConfig(params: {
     },
     plugins: { slots: { memory: "none" } },
     tools: params.tools ?? { profile: "full", codeMode: false, toolSearch: false },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 }
 
 async function startProof(execution?: AccountExecution) {
@@ -410,7 +410,7 @@ async function startProof(execution?: AccountExecution) {
   const model = await startModel(execution);
   cleanups.push(model.close);
   const { tempHome, workspaceDir, envSnapshot } = await setupGatewayTempHome({
-    prefix: "o-requester-mcp-",
+    prefix: "aurotrone-requester-mcp-",
   });
   cleanups.push(async () => {
     envSnapshot.restore();

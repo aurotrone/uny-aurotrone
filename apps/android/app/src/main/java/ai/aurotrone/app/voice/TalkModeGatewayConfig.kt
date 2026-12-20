@@ -1,8 +1,8 @@
-package ai.o.app.voice
+package ai.aurotrone.app.voice
 
-import ai.o.app.asObjectOrNull
-import ai.o.app.asStringOrNull
-import ai.o.app.normalizeMainKey
+import ai.aurotrone.app.asObjectOrNull
+import ai.aurotrone.app.asStringOrNull
+import ai.aurotrone.app.normalizeMainKey
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive

@@ -1,12 +1,12 @@
 import { createServer } from "node:http";
 import { setImmediate } from "node:timers/promises";
-import { getMeetingVoiceCallGatewayCall } from "o/plugin-sdk/meeting-runtime";
+import { getMeetingVoiceCallGatewayCall } from "aurotrone/plugin-sdk/meeting-runtime";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { resolveGoogleMeetConfig } from "./config.js";
 import { createVoiceCallGateway, joinMeetViaVoiceCallGateway } from "./voice-call-gateway.js";
 
-type GatewayRuntime = typeof import("o/plugin-sdk/gateway-runtime");
+type GatewayRuntime = typeof import("aurotrone/plugin-sdk/gateway-runtime");
 type GatewayClientOptions = ConstructorParameters<GatewayRuntime["GatewayClient"]>[0];
 type GatewayClientInstance = InstanceType<GatewayRuntime["GatewayClient"]>;
 const ready = { ready: true, aborted: false, elapsedMs: 0, maxDriftMs: 0, checks: 1 };
@@ -22,7 +22,7 @@ const mocks = vi.hoisted(() => ({
   actualClients: [] as GatewayClientInstance[],
 }));
 
-vi.mock("o/plugin-sdk/gateway-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/gateway-runtime", async (importOriginal) => ({
   ...(await importOriginal<GatewayRuntime>()),
   GatewayClient: vi.fn(function MockGatewayClient(params: GatewayClientOptions) {
     mocks.clientOptions = params;
@@ -87,12 +87,12 @@ afterEach(() => {
 });
 
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/gateway-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/gateway-runtime");
   vi.resetModules();
 });
 
 it("stops the real gateway client's referenced reconnect after a localhost connection fails", async () => {
-  const actual = await vi.importActual<GatewayRuntime>("o/plugin-sdk/gateway-runtime");
+  const actual = await vi.importActual<GatewayRuntime>("aurotrone/plugin-sdk/gateway-runtime");
   mocks.actualGatewayClient = actual.GatewayClient;
   mocks.startClient.mockImplementation((client, options) =>
     actual.startGatewayClientWhenEventLoopReady(

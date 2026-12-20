@@ -10,13 +10,13 @@ import { beginDoctorMaintenance } from "../commands/doctor-maintenance.js";
 import { preserveDoctorOriginalState } from "../commands/doctor-original-capture.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import * as declarations from "../plugins/doctor-contract-preparation.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { retireIdleOStateReadWorkers } from "../state/o-state-read-worker.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { retireIdleAurotroneStateReadWorkers } from "../state/aurotrone-state-read-worker.js";
 import { trajectoryLogPath } from "../trajectory/runtime-log.js";
 import * as trajectoryRetention from "../trajectory/runtime-retention.js";
 import {
@@ -37,10 +37,10 @@ import { captureRetainedNativeWorkerSource } from "./worker-native-lifecycle.js"
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     const source = captureRetainedNativeWorkerSource({ runtimeGeneration: undefined });
-    expect(await retireIdleOStateReadWorkers(source)).toBe(true);
+    expect(await retireIdleAurotroneStateReadWorkers(source)).toBe(true);
     expect(await source.retireIdleBroker()).toBe(true);
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
@@ -104,7 +104,7 @@ async function fixture() {
         root,
         env,
         signal,
-        assertCurrent: getODatabaseMaintenanceScope()!.assertAdmission,
+        assertCurrent: getAurotroneDatabaseMaintenanceScope()!.assertAdmission,
       });
     });
     if (!result) {
@@ -192,9 +192,9 @@ it("preserves file-backed trajectories and invalidates reuse for log and directo
   recorder.recordEvent("context.compiled", { text: "before" });
   await recorder.flush();
   await sweep.mock.results.at(-1)?.value;
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
-  const database = path.join(f.stateDir, "agents/main/agent/o-agent.sqlite");
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
+  const database = path.join(f.stateDir, "agents/main/agent/aurotrone-agent.sqlite");
   {
     using db = new DatabaseSync(database, { readOnly: true });
     expect(db.prepare("SELECT count(*) AS n FROM trajectory_runtime_events").get()?.n).toBe(0);
@@ -388,7 +388,7 @@ it("rediscovers files, declared paths, config includes, links, permissions, and 
   expect(await f.reuse(), "new configured include").toBeUndefined();
   await fs.writeFile(f.config, "{}");
   await fs.rm(include);
-  const agent = path.join(f.stateDir, "agents/new-agent/agent/o-agent.sqlite");
+  const agent = path.join(f.stateDir, "agents/new-agent/agent/aurotrone-agent.sqlite");
   await fs.mkdir(path.dirname(agent), { recursive: true });
   {
     using db = new DatabaseSync(agent);
@@ -485,8 +485,8 @@ it.each(["selection", "discovery", "comparison"] as const)(
   "cancels large shared-database reuse during %s and settles private work before cleanup",
   async (phase) => {
     const f = await fixture();
-    const shared = openOStateDatabase().path;
-    await closeOStateDatabaseAsync();
+    const shared = openAurotroneStateDatabase().path;
+    await closeAurotroneStateDatabaseAsync();
     {
       using database = new DatabaseSync(shared);
       if (phase === "comparison") {
@@ -532,7 +532,7 @@ it.each(["selection", "discovery", "comparison"] as const)(
            import path from "node:path";
            const allocated = (directory) => {
              if (path.dirname(directory) !== process.env.XDG_CACHE_HOME ||
-                 !path.basename(directory).startsWith("o-sqlite-readonly-v2-")) return;
+                 !path.basename(directory).startsWith("aurotrone-sqlite-readonly-v2-")) return;
              fs.writeSync(2, ${JSON.stringify(UPDATE_STATE_INSPECTION_PROGRESS_PREFIX)} +
                JSON.stringify({phase: "snapshot directory allocated", path: ${JSON.stringify(shared)}}) + "\\n");
              Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0);
@@ -581,7 +581,7 @@ it.each(["selection", "discovery", "comparison"] as const)(
           installRoot: f.root,
           env,
           signal: controller.signal,
-          assertCurrent: getODatabaseMaintenanceScope()!.assertAdmission,
+          assertCurrent: getAurotroneDatabaseMaintenanceScope()!.assertAdmission,
         });
       }),
     ).rejects.toThrow(cancellation.message);

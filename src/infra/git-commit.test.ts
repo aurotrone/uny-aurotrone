@@ -11,7 +11,7 @@ const tempDirs = createTrackedTempDirs();
 const SHA = "abcdef0123456789abcdef0123456789abcdef01";
 const OTHER_SHA = "b".repeat(40);
 const MAIN = "refs/heads/main";
-const tempDir = () => tempDirs.make("o-git-commit-");
+const tempDir = () => tempDirs.make("aurotrone-git-commit-");
 
 it("normalizes whitespace and case when matching commit prefixes", () => {
   expect(gitCommitPrefixesMatch("  ABCDEF0  ", SHA)).toBe(true);
@@ -44,7 +44,7 @@ async function makeFakeGitRepo(
   return root;
 }
 
-async function makeFakeOPackage(root: string) {
+async function makeFakeAurotronePackage(root: string) {
   await fs.mkdir(path.join(root, "src"), { recursive: true });
   await fs.writeFile(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone" }));
 }
@@ -91,7 +91,7 @@ describe("git commit resolution", () => {
     const temp = await tempDir();
     const repoRoot = path.join(temp, "aurotrone");
     await makeFakeGitRepo({}, repoRoot);
-    await makeFakeOPackage(repoRoot);
+    await makeFakeAurotronePackage(repoRoot);
 
     const otherRepo = path.join(temp, "other");
     const otherCommit = "1234567890abcdef1234567890abcdef12345678";

@@ -64,7 +64,7 @@ suite.define(() => {
           };
           const gateway = await installEmptyBoard(page, suite.server.baseUrl, board, columns);
           await page.addInitScript((initialLocale) => {
-            localStorage.setItem("o.i18n.locale", initialLocale);
+            localStorage.setItem("aurotrone.i18n.locale", initialLocale);
           }, locale);
           await page.goto(`${suite.server.baseUrl}new`);
           await page

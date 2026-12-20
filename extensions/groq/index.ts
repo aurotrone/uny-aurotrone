@@ -1,8 +1,8 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
-import { transcribeOpenAiCompatibleAudio } from "o/plugin-sdk/provider-http";
-import { createPayloadPatchStreamWrapper } from "o/plugin-sdk/provider-stream-shared";
-import manifest from "./o.plugin.json" with { type: "json" };
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+import { transcribeOpenAiCompatibleAudio } from "aurotrone/plugin-sdk/provider-http";
+import { createPayloadPatchStreamWrapper } from "aurotrone/plugin-sdk/provider-stream-shared";
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 const DEFAULT_GROQ_AUDIO_BASE_URL = "https://api.groq.com/openai/v1";
 const DEFAULT_GROQ_AUDIO_MODEL = "whisper-large-v3-turbo";

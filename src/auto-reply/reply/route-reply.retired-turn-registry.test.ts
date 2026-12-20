@@ -9,11 +9,11 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isPlatformMessageNotDispatchedError } from "../../infra/outbound/deliver-types.js";
 import { installDeliveryQueueTmpDirHooks } from "../../infra/outbound/delivery-queue.test-helpers.js";
 import { activatePluginRegistry } from "../../plugins/loader-shared.js";
-import { loadOPlugins } from "../../plugins/loader.js";
+import { loadAurotronePlugins } from "../../plugins/loader.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   resetPluginLoaderTestStateForTest,
@@ -44,11 +44,11 @@ afterEach(() => {
 afterAll(cleanupPluginLoaderFixturesForTest);
 
 async function setupRetiredTurnRegistry(cleanup: AsyncDisposableStack) {
-  const root = tempDirs.make("o-route-reply-retired-turn-");
+  const root = tempDirs.make("aurotrone-route-reply-retired-turn-");
   const bundledDir = path.join(root, "bundled");
   const workspaceDir = path.join(root, "workspace");
   const sent: string[] = [];
-  Reflect.set(globalThis, Symbol.for("o.test.routeReplySent"), sent);
+  Reflect.set(globalThis, Symbol.for("aurotrone.test.routeReplySent"), sent);
   const channel = writePlugin({
     id: channelId,
     dir: path.join(bundledDir, channelId),
@@ -61,7 +61,7 @@ async function setupRetiredTurnRegistry(cleanup: AsyncDisposableStack) {
         config: { listAccountIds: () => ["default"], resolveAccount: () => ({}) },
         outbound: { deliveryMode: "direct",
           async sendText({ text }) {
-            globalThis[Symbol.for("o.test.routeReplySent")].push(text);
+            globalThis[Symbol.for("aurotrone.test.routeReplySent")].push(text);
             return { channel: "borrowed-channel", messageId: "fixture-message" };
           } },
       } });`,
@@ -77,7 +77,7 @@ async function setupRetiredTurnRegistry(cleanup: AsyncDisposableStack) {
   vi.stubEnv("AUROTRONE_STATE_DIR", queueState.tmpDir());
   vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", bundledDir);
   vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", undefined);
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { defaults: { model: "fixture/gateway" } },
     plugins: {
       allow: [channelId, freshId],
@@ -87,7 +87,7 @@ async function setupRetiredTurnRegistry(cleanup: AsyncDisposableStack) {
   };
   setRuntimeConfigSnapshot(config);
   const metadata = loadPluginMetadataSnapshot({ config, workspaceDir });
-  const gatewayRegistry = loadOPlugins({
+  const gatewayRegistry = loadAurotronePlugins({
     config,
     workspaceDir,
     manifestRegistry: metadata.manifestRegistry,

@@ -8,11 +8,11 @@ import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixt
 import { parseReplyDirectives } from "../auto-reply/reply/reply-directives.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import { createManagedOutgoingMediaBlocks } from "./managed-image-attachments.js";
 import type { OperatorScope } from "./operator-scopes.js";
@@ -29,7 +29,7 @@ it(
     timeout: 90_000,
   },
   () =>
-    withOTestState(
+    withAurotroneTestState(
       {
         label: "guest-linked-zip",
         env: createAuthorityGatewayTestEnv(),
@@ -45,7 +45,7 @@ it(
         for (const user of ["first", "second"]) {
           setUserProfileRole(ensureProfileForEmail(user + "@attachment.example.test").id, "guest");
         }
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: {
             ownership: "explicit",
             entries: { main: {} },
@@ -161,7 +161,7 @@ it(
                     message: {
                       role: "assistant",
                       content: blocks,
-                      __o: { id: messageId, runId },
+                      __aurotrone: { id: messageId, runId },
                     },
                   },
                 ],

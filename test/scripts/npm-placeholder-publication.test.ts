@@ -328,7 +328,7 @@ describe("npm placeholder publication", () => {
         consumerRunAttempt: 1,
         outputDir: "/tmp/unused",
         producerRunAttempt: 1,
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         runId: 123,
         targetRoot: "/tmp/unused",
         ...binding,

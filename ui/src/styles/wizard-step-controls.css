@@ -81,13 +81,13 @@
   color: var(--muted);
 }
 
-.wizard-step__actions:not(o-modal-actions) {
+.wizard-step__actions:not(aurotrone-modal-actions) {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.wizard-step__actions--split:not(o-modal-actions) {
+.wizard-step__actions--split:not(aurotrone-modal-actions) {
   align-items: center;
   justify-content: flex-end;
 }

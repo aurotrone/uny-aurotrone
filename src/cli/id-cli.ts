@@ -8,9 +8,9 @@ import {
   type IrohEndpointKey,
   type RebindPreparation,
   type RebindSignRefusal,
-} from "../../packages/o-id-protocol/src/index.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
 import { sanitizeTerminalText } from "../../packages/terminal-core/src/safe-text.js";
-import type { RebindCommitResult } from "../gateway/o-id/service-rebind.js";
+import type { RebindCommitResult } from "../gateway/aurotrone-id/service-rebind.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { throwExpectedCliError } from "./expected-cli-error.js";
 import { callGatewayFromCli, type GatewayRpcOpts } from "./gateway-rpc.js";
@@ -42,7 +42,7 @@ function addIdGatewayOptions(command: Command) {
 }
 
 const authority = (opts: IdCliOpts, params: Record<string, unknown>) =>
-  callGatewayFromCli("oId.authority", opts, params, { scopes: ["operator.admin"] });
+  callGatewayFromCli("aurotroneId.authority", opts, params, { scopes: ["operator.admin"] });
 
 type KeysStatus = {
   status?: {
@@ -81,12 +81,12 @@ async function readPeopleLink(
   signal?: AbortSignal,
 ): Promise<PeopleLink | undefined> {
   const raw = await callGatewayFromCli(
-    "oId.people",
+    "aurotroneId.people",
     opts,
     {},
     { scopes: ["operator.admin"], signal },
   );
-  // SAFETY: oId.people answers { link } with the owner link view (owner-link-view.ts).
+  // SAFETY: aurotroneId.people answers { link } with the owner link view (owner-link-view.ts).
   const result = raw as { link?: PeopleLink };
   return result.link;
 }
@@ -176,12 +176,12 @@ function write(opts: IdCliOpts, json: unknown, text: string) {
 
 async function runStatus(opts: IdCliOpts, signal?: AbortSignal) {
   const raw = await callGatewayFromCli(
-    "oId.status",
+    "aurotroneId.status",
     opts,
     {},
     { scopes: ["operator.read"], signal },
   );
-  // SAFETY: oId.status answers the status shape KeysStatus reads a subset of.
+  // SAFETY: aurotroneId.status answers the status shape KeysStatus reads a subset of.
   const status = raw as KeysStatus;
   const link = status.link?.linked ? await readPeopleLink(opts, signal) : undefined;
   const lines = [describeKeysState(status.status)];

@@ -20,7 +20,7 @@ const snapshotUITestPath = path.join(
   "apps",
   "ios",
   "UITests",
-  "OSnapshotUITests.swift",
+  "AurotroneSnapshotUITests.swift",
 );
 const rootTabsPath = path.join(process.cwd(), "apps", "ios", "Sources", "RootTabs.swift");
 const ciWorkflowPath = path.join(process.cwd(), ".github", "workflows", "ci.yml");
@@ -384,8 +384,8 @@ states = {
   "rejected" => "BETA_REJECTED", "compliance" => "MISSING_EXPORT_COMPLIANCE"
 }
 scenarios = states.keys + %w[source-mismatch group-change internal-group ambiguous-group missing-description missing-contact missing-demo pending-other processing expired submission-failure delayed-readback notes-readback notify-readback group-readback adopt adopt-retry adopt-wrong-id adopt-changed-notes adopt-other-locale]
-rows = Tempfile.create(["o-beta-plan", ".json"]) do |plan|
-  Tempfile.create(["o-beta-result", ".json"]) do |result|
+rows = Tempfile.create(["aurotrone-beta-plan", ".json"]) do |plan|
+  Tempfile.create(["aurotrone-beta-result", ".json"]) do |result|
     ENV["AUROTRONE_IOS_RELEASE_WRAPPER"] = "1"
     ENV["AUROTRONE_IOS_RELEASE_PLAN"] = plan.path
     ENV["AUROTRONE_TESTFLIGHT_RESULT_FILE"] = result.path
@@ -778,7 +778,7 @@ puts JSON.generate(rows)
   });
 
   it("fails closed when the repository Gemfile is absent", () => {
-    const fixture = mkdtempSync(path.join(tmpdir(), "o-ios-fastlane-missing-gemfile-"));
+    const fixture = mkdtempSync(path.join(tmpdir(), "aurotrone-ios-fastlane-missing-gemfile-"));
     const wrapperPath = path.join(fixture, "scripts", "lib", "ios-fastlane.sh");
     const binDir = path.join(fixture, "bin");
     const tracePath = path.join(fixture, "trace.log");
@@ -886,7 +886,7 @@ def verify_snapshot_test_result!(*)
   raise "synthetic result failure" if @scenario == "result" && @checks == 1
 end
 rows = %w[capture result missing success].map do |scenario|
-  Dir.mktmpdir("o-capture-") do |root|
+  Dir.mktmpdir("aurotrone-capture-") do |root|
     @scenario, @calls, @checks = scenario, 0, 0
     @result_path = File.join(root, "current.xcresult")
     archive = File.join(root, "archive")
@@ -905,7 +905,7 @@ rows = %w[capture result missing success].map do |scenario|
     error = nil
     begin
       capture_release_ios_screenshots!(
-        xctestrun_path: "fixture products/OUITests.xctestrun", device: "fixture-device",
+        xctestrun_path: "fixture products/AurotroneUITests.xctestrun", device: "fixture-device",
         output_directory: root, result_bundle_path: @result_path,
         result_bundle_archive_directory: archive, capture_attempts: [],
         log_directory: logs,
@@ -953,7 +953,7 @@ puts JSON.generate(rows)
     for (const row of rows) {
       expect(row.xcodeArguments.slice(0, 2)).toEqual([
         "-xctestrun",
-        "fixture products/OUITests.xctestrun",
+        "fixture products/AurotroneUITests.xctestrun",
       ]);
       const diagnosticsIndex = row.xcodeArguments.indexOf("-collect-test-diagnostics");
       expect(row.xcodeArguments.slice(diagnosticsIndex, diagnosticsIndex + 2)).toEqual([
@@ -963,10 +963,10 @@ puts JSON.generate(rows)
       expect(
         row.xcodeArguments.filter((argument) => argument.startsWith("-only-testing:")),
       ).toEqual([
-        "-only-testing:OUITests/OSnapshotUITests/testReleaseControlScreenshot",
-        "-only-testing:OUITests/OSnapshotUITests/testReleaseChatScreenshot",
-        "-only-testing:OUITests/OSnapshotUITests/testReleaseAgentScreenshot",
-        "-only-testing:OUITests/OSnapshotUITests/testReleaseSettingsScreenshot",
+        "-only-testing:AurotroneUITests/AurotroneSnapshotUITests/testReleaseControlScreenshot",
+        "-only-testing:AurotroneUITests/AurotroneSnapshotUITests/testReleaseChatScreenshot",
+        "-only-testing:AurotroneUITests/AurotroneSnapshotUITests/testReleaseAgentScreenshot",
+        "-only-testing:AurotroneUITests/AurotroneSnapshotUITests/testReleaseSettingsScreenshot",
       ]);
       expect(row.output).not.toContain("stale output");
       expect(row.output).not.toContain("stale cache");
@@ -1006,8 +1006,8 @@ puts JSON.generate(rows)
   it("captures each release screen from an independent direct launch", () => {
     const snapshotUITest = [
       snapshotUITestPath,
-      path.join(path.dirname(snapshotUITestPath), "OSnapshotUITests+Chat.swift"),
-      path.join(path.dirname(snapshotUITestPath), "OSnapshotUITests+Helpers.swift"),
+      path.join(path.dirname(snapshotUITestPath), "AurotroneSnapshotUITests+Chat.swift"),
+      path.join(path.dirname(snapshotUITestPath), "AurotroneSnapshotUITests+Helpers.swift"),
     ]
       .map((file) => readFileSync(file, "utf8"))
       .join("\n");
@@ -1189,7 +1189,7 @@ def sleep(seconds)
 end
 
 def make_product(derived_data_path)
-  app = File.join(derived_data_path, "Build", "Products", "Debug-watchsimulator", "OWatchApp.app")
+  app = File.join(derived_data_path, "Build", "Products", "Debug-watchsimulator", "AurotroneWatchApp.app")
   raise "stale product survived clean build" if File.exist?(File.join(app, "stale"))
   return if @scenario == "missing"
   FileUtils.mkdir_p(app)
@@ -1277,12 +1277,12 @@ def run_screenshot_xcodebuild!(arguments, log_path:)
   make_product(derived_data_path)
   products = File.join(derived_data_path, "Build", "Products")
   FileUtils.mkdir_p(products)
-  File.write(File.join(products, "OUITests.xctestrun"), "fresh test specification") unless @scenario == "missing-spec"
+  File.write(File.join(products, "AurotroneUITests.xctestrun"), "fresh test specification") unless @scenario == "missing-spec"
   File.write(File.join(products, "Other.xctestrun"), "ambiguous test specification") if @scenario == "ambiguous-spec"
 end
 def capture_release_ios_screenshots!(**options)
   raise "capture before successful build" unless @builds == ["snapshot"]
-  spec = File.join(ios_root, "build", "SnapshotDerivedData", "Build", "Products", "OUITests.xctestrun")
+  spec = File.join(ios_root, "build", "SnapshotDerivedData", "Build", "Products", "AurotroneUITests.xctestrun")
   raise "capture did not reuse fresh specification" unless options.fetch(:xctestrun_path) == spec && File.read(spec) == "fresh test specification"
   active = @owned.fetch(options.fetch(:device_udid))
   raise "selected older runtime" unless active.fetch("runtime").end_with?("27-0")
@@ -1458,7 +1458,7 @@ def sh(command, *arguments, **options)
 end
 
 results = %w[combined missing-spec ambiguous-spec watch-unrelated-runtime watch-staging watch-staging-empty watch-staging-retained watch-staging-rejected watch-staging-unverified watch-staging-ambiguous unavailable-staged unavailable-staged-rescan-timeout unavailable-package-missing watch-maintenance watch-runtime-missing diagnostics startup-probe startup-probe-ended iphone standalone standalone-build-failure missing invalid-plist invalid-install build-failure busy boot-failure boot-ended watch-headroom-timeout capture-failure capture-cleanup-failure cleanup-failure ipad-already-shutdown ipad-shutdown-after-capture ipad-shutdown-busy runtime-recovered runtime-delete-recovered runtime-delete-repeated runtime-delete-unrelated runtime-scan-failure runtime-download-failure runtime-path-missing runtime-retry-failure runtime-unrelated runtime-local unavailable-recovered unavailable-empty unavailable-deleting unavailable-deletion-natural unavailable-deletion-reregistered unavailable-deletion-stuck unavailable-deletion-retained unavailable-deletion-delayed unavailable-ambiguous unavailable-download-failure unavailable-still-missing unavailable-create-failure unavailable-local inventory-failure inventory-invalid watch-boot-failure watch-cleanup-failure].map do |scenario|
-  Dir.mktmpdir("o-watch-build-") do |root|
+  Dir.mktmpdir("aurotrone-watch-build-") do |root|
     @root, @scenario, @builds, @commands, @installed = root, scenario, [], [], nil
     @owned, @created = {}, 0
     @admissions = []
@@ -1496,7 +1496,7 @@ results = %w[combined missing-spec ambiguous-spec watch-unrelated-runtime watch-
     end
     %w[SnapshotDerivedData WatchScreenshotDerivedData].each do |directory|
       next if scenario == "iphone" && directory == "SnapshotDerivedData"
-      app = File.join(ios_root, "build", directory, "Build", "Products", "Debug-watchsimulator", "OWatchApp.app")
+      app = File.join(ios_root, "build", directory, "Build", "Products", "Debug-watchsimulator", "AurotroneWatchApp.app")
       FileUtils.mkdir_p(app)
       File.write(File.join(app, "stale"), "previous invocation")
     end
@@ -1599,7 +1599,7 @@ puts JSON.generate(results)
       builds: ["snapshot"],
       error: null,
       installed:
-        "/apps/ios/build/SnapshotDerivedData/Build/Products/Debug-watchsimulator/OWatchApp.app",
+        "/apps/ios/build/SnapshotDerivedData/Build/Products/Debug-watchsimulator/AurotroneWatchApp.app",
       pngs: 9,
       xcresults: 2,
       attempts: true,
@@ -1693,7 +1693,7 @@ puts JSON.generate(results)
       builds: ["watch"],
       error: null,
       installed:
-        "/apps/ios/build/WatchScreenshotDerivedData/Build/Products/Debug-watchsimulator/OWatchApp.app",
+        "/apps/ios/build/WatchScreenshotDerivedData/Build/Products/Debug-watchsimulator/AurotroneWatchApp.app",
       pngs: 1,
       versions: [versionArgs],
     });
@@ -1922,7 +1922,7 @@ class << Dir
     patterns.first.start_with?(ENV.fetch("HOME")) ? fixture_glob(*patterns) : []
   end
 end
-Dir.mktmpdir("o-screenshot-diagnostics-") do |root|
+Dir.mktmpdir("aurotrone-screenshot-diagnostics-") do |root|
   ENV["HOME"] = root
   timestamp = Time.utc(2026, 1, 1)
   Time.define_singleton_method(:now) { timestamp }
@@ -1937,7 +1937,7 @@ Dir.mktmpdir("o-screenshot-diagnostics-") do |root|
     diagnostics.measure("capture", device: "iPad Pro 13-inch", log_path: log) do
       report = File.join(directory, "runner.ips")
       File.write(report, JSON.generate({
-        "procName" => "OUITests-Runner", "procPath" => "PRIVATE-PATH",
+        "procName" => "AurotroneUITests-Runner", "procPath" => "PRIVATE-PATH",
         "exception" => { "type" => "EXC_CRASH", "signal" => "SIGABRT", "codes" => "PRIVATE-CODES" },
         "termination" => { "namespace" => "SIGNAL", "code" => 6, "reason" => "PRIVATE-REASON" },
         "threads" => [{ "triggered" => true, "frames" => [
@@ -2000,7 +2000,7 @@ end
           },
           crashes: [
             {
-              process: "OUITests-Runner",
+              process: "AurotroneUITests-Runner",
               exception: { type: "EXC_CRASH", signal: "SIGABRT" },
               termination: { namespace: "SIGNAL", code: 6 },
               triggeredThreadFrames: [{ symbol: "-[XCTWaiter(StallHandling) handleStalledWait:]" }],
@@ -2103,7 +2103,7 @@ def validate_app_store_ipa!(*, **); end
 def sh(command)
   $commands << Shellwords.split(command)
   if $commands.length == 2
-    File.write(File.join(ios_root, "build/app-store/O-2026.7.2.ipa"), "signed export")
+    File.write(File.join(ios_root, "build/app-store/Aurotrone-2026.7.2.ipa"), "signed export")
   end
 end
 Dir.mktmpdir("ios-archive-cache-") do |root|

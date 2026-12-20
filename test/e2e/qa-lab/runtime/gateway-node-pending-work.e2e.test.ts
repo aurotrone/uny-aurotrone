@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import type { GatewayClient } from "o/plugin-sdk/gateway-runtime";
+import type { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
 import { expect, it, vi } from "vitest";
 import { createQaGatewayChild, type QaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import {

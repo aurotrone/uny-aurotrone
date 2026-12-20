@@ -8,7 +8,7 @@ import {
 } from "../../../talk/client-voice-session-lifecycle.js";
 import { createClientVoiceTranscriptReadiness } from "../../../talk/client-voice-transcript-readiness.js";
 import { VOICE_TRANSCRIPT_QUEUE_POLICY } from "../../../talk/voice-transcript.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import type { RelaySession } from "./state.js";
 import {
   closeRelayVoiceSession as closeVoice,
@@ -181,7 +181,7 @@ it("joins its accepted prefix after close settlement admission is lost", async (
   vi.mocked(withClientVoiceSessionSettlement).mockImplementation(
     lifecycle.withClientVoiceSessionSettlement,
   );
-  await withOTestState({ scenario: "minimal", label: "relay-close-refusal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", label: "relay-close-refusal" }, async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const blocked = blockFirstAppend();
     const { session } = createRelaySession();

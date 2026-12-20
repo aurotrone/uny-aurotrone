@@ -1,6 +1,6 @@
 import Foundation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 import Testing
 @testable import Aurotrone
 
@@ -32,7 +32,7 @@ struct RootSidebarModelSessionEventsTests {
         var maximumActive = 0
         var row = RootSidebarModelSessionEventsTests.row()
         var includeRow = true
-        var extraRows: [OChatSessionEntry] = []
+        var extraRows: [AurotroneChatSessionEntry] = []
         var hold = false
         var release: CheckedContinuation<Void, Never>?
 
@@ -52,7 +52,7 @@ struct RootSidebarModelSessionEventsTests {
     @Test func `recent rows follow conversation activity`() async throws {
         let appModel = NodeAppModel()
         let model = RootSidebarModel()
-        func working(_ name: String, _ time: Double) -> OChatSessionEntry {
+        func working(_ name: String, _ time: Double) -> AurotroneChatSessionEntry {
             var row = Self.row(label: name)
             row.key = "agent:main:\(name.lowercased())"
             row.sessionId = name
@@ -290,7 +290,7 @@ struct RootSidebarModelSessionEventsTests {
         let appModel = NodeAppModel()
         appModel.gatewayDefaultAgentId = "main"
         let model = RootSidebarModel()
-        var row = OChatSessionEntry(
+        var row = AurotroneChatSessionEntry(
             key: "global", kind: "global", agentId: "main", updatedAt: 100, sessionId: "local", label: "Original")
         let snapshot = ChatSessionRosterSnapshot(sessions: [row], isCached: false)
         model.applyRoster(snapshot, activeAgentID: "main")
@@ -447,13 +447,13 @@ struct RootSidebarModelSessionEventsTests {
         Issue.record("Scheduled session refresh did not settle")
     }
 
-    private static func row(label: String = "Original") -> OChatSessionEntry {
-        OChatSessionEntry(
+    private static func row(label: String = "Original") -> AurotroneChatSessionEntry {
+        AurotroneChatSessionEntry(
             key: "agent:main:work", kind: "direct", updatedAt: 100, sessionId: "work-id", label: label)
     }
 
     private static func event(
-        reason: String = "patch", row: OChatSessionEntry? = nil) throws -> EventFrame
+        reason: String = "patch", row: AurotroneChatSessionEntry? = nil) throws -> EventFrame
     {
         var payload: [String: Any] = ["sessionKey": row?.key ?? "agent:main:work", "reason": reason]
         if let row {

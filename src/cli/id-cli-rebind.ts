@@ -5,7 +5,7 @@ import {
   type IrohEndpointKey,
   type RebindPreparation,
   type SignedStatement,
-} from "../../packages/o-id-protocol/src/index.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
 
 export async function displayKey(key: Ed25519PublicKey | IrohEndpointKey): Promise<string> {
   return displayFingerprint(await fingerprint(key));

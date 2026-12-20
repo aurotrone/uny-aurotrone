@@ -1,13 +1,13 @@
-import { detectMime, extensionForMime, normalizeMimeType } from "o/plugin-sdk/media-mime";
+import { detectMime, extensionForMime, normalizeMimeType } from "aurotrone/plugin-sdk/media-mime";
 import type {
   GeneratedMusicAsset,
   MusicGenerationProvider,
-} from "o/plugin-sdk/music-generation";
+} from "aurotrone/plugin-sdk/music-generation";
 import {
   createProviderOperationDeadline,
   resolveProviderOperationTimeoutMs,
-} from "o/plugin-sdk/provider-http";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { canonicalizeGoogleProviderBase64 } from "./base64.js";
 import type { GoogleGenerateContentResponse } from "./generate-content-response.js";
 import { resolveGoogleGenerationApiKey } from "./generation-auth.js";

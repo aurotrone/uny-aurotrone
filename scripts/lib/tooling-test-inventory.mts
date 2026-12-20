@@ -26,8 +26,8 @@ const changedScopeTests = [
 const dockerCache = "src/docker-build-cache.test.ts";
 const dockerDigests = "src/docker-image-digests.test.ts";
 const openaiChatToolsE2e = "test/e2e/qa-lab/runtime/openai-compatible-chat-tools.e2e.test.ts";
-const npmPostpublish = "test/o-npm-postpublish-verify.test.ts";
-const crossOsReleaseChecks = "o-cross-os-release-checks";
+const npmPostpublish = "test/aurotrone-npm-postpublish-verify.test.ts";
+const crossOsReleaseChecks = "aurotrone-cross-os-release-checks";
 const runNode = "src/infra/run-node.test.ts";
 const pluginSdkEntryOwners = [
   "src/plugins/contracts/plugin-sdk-index.bundle.test.ts",
@@ -75,7 +75,7 @@ export const EXACT_TOOLING_TARGETS = new Map<string, string[]>([
   [".github/workflows/docs-agent.yml", ["docs-agent-workflow"]],
   ["scripts/generate-ci-git-owner.mts", ["ci-git-owner"]],
   [
-    ".github/workflows/o-live-and-e2e-checks-reusable.yml",
+    ".github/workflows/aurotrone-live-and-e2e-checks-reusable.yml",
     [packageAcceptance, workflowGuards, "release-workflow-matrix-plan", installDocker],
   ],
   [
@@ -117,7 +117,7 @@ export const EXACT_TOOLING_TARGETS = new Map<string, string[]>([
     "scripts/lib/release-version.mjs",
     [
       "test/npm-publish-plan.test.ts",
-      "test/o-npm-release-check.test.ts",
+      "test/aurotrone-npm-release-check.test.ts",
       npmPostpublish,
       "test/plugin-npm-release.test.ts",
       "test/plugin-aurohub-release.test.ts",
@@ -126,8 +126,8 @@ export const EXACT_TOOLING_TARGETS = new Map<string, string[]>([
       "docker-release-artifacts",
       "full-release-validation-at-sha",
       "ios-version",
-      "o-npm-extended-stable-release",
-      "o-npm-publish",
+      "aurotrone-npm-extended-stable-release",
+      "aurotrone-npm-publish",
       "npm-prepared-bundle",
       "release-preflight",
       "release-prepare",
@@ -176,9 +176,9 @@ export const EXACT_TOOLING_TARGETS = new Map<string, string[]>([
   ["scripts/lib/dist-artifact-ownership.mts", ["dist-artifact-ownership", "lint-status"]],
   ["scripts/lib/dist-artifact-lock.mts", ["dist-artifact-ownership", "lint-status"]],
   ["scripts/docker-e2e-rerun.mts", ["docker-e2e-helper-cli"]],
-  ["scripts/o-postpack.mjs", [TOOLING_VITEST_CONFIG]],
-  ["scripts/package-manifest.mjs", ["test/o-prepack.test.ts"]],
-  ["scripts/o-npm-prepublish-verify.ts", ["test/o-npm-prepublish-verify.test.ts"]],
+  ["scripts/aurotrone-postpack.mjs", [TOOLING_VITEST_CONFIG]],
+  ["scripts/package-manifest.mjs", ["test/aurotrone-prepack.test.ts"]],
+  ["scripts/aurotrone-npm-prepublish-verify.ts", ["test/aurotrone-npm-prepublish-verify.test.ts"]],
   ["scripts/lib/docker-e2e-scenarios.mts", [dockerE2e, pluginPrerelease]],
   ["scripts/lib/upgrade-survivor-policy.mjs", [dockerE2e]],
   ["scripts/lib/upgrade-survivor-scenarios.json", [dockerE2e]],
@@ -216,7 +216,7 @@ export const EXACT_TOOLING_TARGETS = new Map<string, string[]>([
       "upgrade-survivor-assertions",
       "upgrade-survivor-mobile-pairing",
       "upgrade-survivor-recovery-cleanup",
-      "o-test-state",
+      "aurotrone-test-state",
     ],
   ],
   [
@@ -348,7 +348,7 @@ export const SEMANTIC_TOOLING_TARGET_PATTERNS: Array<[RegExp, string[]]> = [
       "full-release-validation-at-sha",
       "full-release-candidate-reuse",
       "find-reusable-release-validation",
-      "o-npm-extended-stable-full-validation-workflow",
+      "aurotrone-npm-extended-stable-full-validation-workflow",
       "release-no-push-workflow",
       "release-ci-summary",
       packageAcceptance,
@@ -361,7 +361,7 @@ export const SEMANTIC_TOOLING_TARGET_PATTERNS: Array<[RegExp, string[]]> = [
     ["full-release-candidate-reuse", packageAcceptance, "check-workflows", workflowGuards],
   ],
   [
-    /^\.github\/workflows\/o-release-checks\.yml$/u,
+    /^\.github\/workflows\/aurotrone-release-checks\.yml$/u,
     [packageAcceptance, crossOsReleaseChecks, pluginPrerelease, installDocker, workflowEvidence],
   ],
   [
@@ -375,8 +375,8 @@ export const SEMANTIC_TOOLING_TARGET_PATTERNS: Array<[RegExp, string[]]> = [
   ],
   [/^\.github\/workflows\/install-smoke\.yml$/u, ["install-smoke-no-push-workflow", installDocker]],
   [
-    /^\.github\/workflows\/o-performance\.yml$/u,
-    ["o-performance-workflow", "o-performance-git-lifecycle"],
+    /^\.github\/workflows\/aurotrone-performance\.yml$/u,
+    ["aurotrone-performance-workflow", "aurotrone-performance-git-lifecycle"],
   ],
   [/^\.github\/workflows\/linux-app-release\.yml$/u, ["release-workflow-git-lifecycle"]],
   [
@@ -390,11 +390,11 @@ export const SEMANTIC_TOOLING_TARGET_PATTERNS: Array<[RegExp, string[]]> = [
   [/^\.github\/workflows\/plugin-prerelease\.yml$/u, [pluginPrerelease]],
   [/^\.github\/workflows\/tui-pty\.yml$/u, [packageAcceptance]],
   [
-    /^\.github\/workflows\/o-cross-os-release-checks-reusable\.yml$/u,
-    [crossOsReleaseChecks, "o-cross-os-release-workflow", packageAcceptance],
+    /^\.github\/workflows\/aurotrone-cross-os-release-checks-reusable\.yml$/u,
+    [crossOsReleaseChecks, "aurotrone-cross-os-release-workflow", packageAcceptance],
   ],
   [
-    /^\.github\/workflows\/o-release-publish\.yml$/u,
+    /^\.github\/workflows\/aurotrone-release-publish\.yml$/u,
     [packageAcceptance, "docker-release-artifacts", "vercel-container-registry-publish"],
   ],
   [/^\.github\/workflows\/package-acceptance\.yml$/u, [packageAcceptance]],
@@ -412,8 +412,8 @@ export const SEMANTIC_TOOLING_TARGET_PATTERNS: Array<[RegExp, string[]]> = [
     [packageAcceptance, "plugin-aurohub-new-workflow"],
   ],
   [
-    /^\.github\/workflows\/o-npm-release\.yml$/u,
-    [npmPostpublish, "o-npm-extended-stable-workflow", packageAcceptance],
+    /^\.github\/workflows\/aurotrone-npm-release\.yml$/u,
+    [npmPostpublish, "aurotrone-npm-extended-stable-workflow", packageAcceptance],
   ],
   [
     new RegExp(
@@ -445,7 +445,7 @@ export const SEMANTIC_TOOLING_TARGET_PATTERNS: Array<[RegExp, string[]]> = [
     [workflowEvidence],
   ],
   [
-    /^\.github\/(?:actions\/(?:ensure-base-commit|git-owner|publish-generated-pr|mantis-validate-trusted-ref)\/|workflows\/(?:workflow-sanity|qa-profile-evidence|maturity-scorecard|docs-agent|docs-sync-publish|o-performance|linux-app-release|macos-release|npm-placeholder-bootstrap|plugin-aurohub-release|plugin-npm-release|mantis-(?:discord-(?:smoke|status-reactions|thread-attachment)|slack-desktop-smoke|web-ui-chat-proof))\.yml$)/u,
+    /^\.github\/(?:actions\/(?:ensure-base-commit|git-owner|publish-generated-pr|mantis-validate-trusted-ref)\/|workflows\/(?:workflow-sanity|qa-profile-evidence|maturity-scorecard|docs-agent|docs-sync-publish|aurotrone-performance|linux-app-release|macos-release|npm-placeholder-bootstrap|plugin-aurohub-release|plugin-npm-release|mantis-(?:discord-(?:smoke|status-reactions|thread-attachment)|slack-desktop-smoke|web-ui-chat-proof))\.yml$)/u,
     [
       "ci-git-owner",
       "ci-linux-git",
@@ -466,8 +466,8 @@ export const SEMANTIC_TOOLING_TARGET_PATTERNS: Array<[RegExp, string[]]> = [
   [/^scripts\/(?:generate-prompt-snapshots|prompt-snapshot-files)\.ts$/u, ["prompt-snapshots"]],
   [/^scripts\/e2e\/npm-telegram-live-docker\.sh$/u, ["npm-telegram-live"]],
   [
-    /^scripts\/package-o-for-docker\.m[jt]s$/u,
-    ["test/e2e/qa-lab/runtime/package-o-for-docker.e2e.test.ts"],
+    /^scripts\/package-aurotrone-for-docker\.m[jt]s$/u,
+    ["test/e2e/qa-lab/runtime/package-aurotrone-for-docker.e2e.test.ts"],
   ],
   [/^scripts\/run-node\.(?:mjs|mts)$/u, [runNode]],
   [/^scripts\/ios-write-swift-filelist\.m[jt]s$/u, ["ios-run"]],
@@ -476,7 +476,7 @@ export const SEMANTIC_TOOLING_TARGET_PATTERNS: Array<[RegExp, string[]]> = [
     ["pr-merge", "pr-merge-outcome", "pr-merge-pre-dispatch-refusal", "pr-merge-qualified-refusal"],
   ],
   [/^scripts\/plugin-aurohub-publish\.sh$/u, ["test/plugin-aurohub-release.test.ts"]],
-  [/^scripts\/o-npm-postpublish-verify\.ts$/u, [npmPostpublish]],
+  [/^scripts\/aurotrone-npm-postpublish-verify\.ts$/u, [npmPostpublish]],
   [
     /^scripts\/install\.ps1$/u,
     ["install-ps1", "website-installer-sync-workflow", crossOsReleaseChecks, changedScope],
@@ -491,8 +491,8 @@ export const SEMANTIC_TOOLING_TARGET_PATTERNS: Array<[RegExp, string[]]> = [
     ["src/plugins/copy-bundled-plugin-metadata.test.ts", runNode],
   ],
   [
-    /^scripts\/github\/run-o-cross-os-release-checks\.sh$/u,
-    ["o-cross-os-release-workflow"],
+    /^scripts\/github\/run-aurotrone-cross-os-release-checks\.sh$/u,
+    ["aurotrone-cross-os-release-workflow"],
   ],
   [
     /^scripts\/(?:write-plugin-sdk-entry-dts\.ts|lib\/local-check-runtime\.mts)$/u,
@@ -513,7 +513,7 @@ export const SEMANTIC_TOOLING_TARGET_PATTERNS: Array<[RegExp, string[]]> = [
       [
         "^scripts\\/(?:auth-monitor|mobile-reauth|setup-auth-system|",
         "termux-(?:auth-widget|quick-auth|sync-widget))\\.sh$|",
-        "^scripts\\/systemd\\/o-auth-monitor\\.(?:service|timer)$",
+        "^scripts\\/systemd\\/aurotrone-auth-monitor\\.(?:service|timer)$",
       ].join(""),
       "u",
     ),
@@ -624,7 +624,7 @@ export const SEMANTIC_TOOLING_TARGET_PATTERNS: Array<[RegExp, string[]]> = [
   ],
   [
     /^scripts\/lib\/workspace-bootstrap-smoke\.mts$/u,
-    [releaseCheck, "test/o-npm-release-check.test.ts"],
+    [releaseCheck, "test/aurotrone-npm-release-check.test.ts"],
   ],
   [/^scripts\/lib\/extension-test-plan\.(?:mjs|mts)$/u, ["test-extension"]],
   [
@@ -640,9 +640,9 @@ export const SEMANTIC_TOOLING_TARGET_PATTERNS: Array<[RegExp, string[]]> = [
       runNode,
       "src/infra/package-dist-inventory.test.ts",
       releaseCheck,
-      "test/o-npm-release-check.test.ts",
+      "test/aurotrone-npm-release-check.test.ts",
       "check-gateway-watch-regression",
-      "check-o-package-tarball",
+      "check-aurotrone-package-tarball",
       crossOsReleaseChecks,
     ],
   ],
@@ -650,7 +650,7 @@ export const SEMANTIC_TOOLING_TARGET_PATTERNS: Array<[RegExp, string[]]> = [
     /^scripts\/lib\/package-dist-imports\.mjs$/u,
     [
       "check-package-dist-imports",
-      "check-o-package-tarball",
+      "check-aurotrone-package-tarball",
       "postinstall-bundled-plugins",
       releaseCheck,
     ],
@@ -679,7 +679,7 @@ export const SEMANTIC_TOOLING_TARGET_PATTERNS: Array<[RegExp, string[]]> = [
     /^scripts\/lib\/npm-publish-plan\.mjs$/u,
     [
       "test/npm-publish-plan.test.ts",
-      "test/o-npm-release-check.test.ts",
+      "test/aurotrone-npm-release-check.test.ts",
       npmPostpublish,
       "test/plugin-npm-release.test.ts",
       "test/plugin-aurohub-release.test.ts",
@@ -709,7 +709,7 @@ export const SEMANTIC_TOOLING_TARGET_PATTERNS: Array<[RegExp, string[]]> = [
   ],
   [/^scripts\/lib\/run-node\.(?:mjs|mts)$/u, [runNode]],
   [
-    /^\.agents\/skills\/o-changelog-update\/scripts\/verify-release-notes\.mjs$/u,
+    /^\.agents\/skills\/aurotrone-changelog-update\/scripts\/verify-release-notes\.mjs$/u,
     ["release-notes-ledger", "verify-release-notes"],
   ],
   [
@@ -819,7 +819,7 @@ export const SEMANTIC_TOOLING_TARGET_PATTERNS: Array<[RegExp, string[]]> = [
   ],
   [/^scripts\/e2e\/codex-media-path-docker\.sh$/u, ["codex-media-path-client"]],
   [/^scripts\/e2e\/live-plugin-tool-docker\.sh$/u, ["live-plugin-tool-assertions"]],
-  [/^scripts\/e2e\/onboard-docker\.sh$/u, [dockerBuild, "o-test-state"]],
+  [/^scripts\/e2e\/onboard-docker\.sh$/u, [dockerBuild, "aurotrone-test-state"]],
   [
     new RegExp(
       [

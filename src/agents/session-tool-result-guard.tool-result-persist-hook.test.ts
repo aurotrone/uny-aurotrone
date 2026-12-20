@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { closeOAgentDatabasesForTest } from "o/plugin-sdk/sqlite-runtime-testing";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { closeAurotroneAgentDatabasesForTest } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { makeTextToolResult } from "../../test/helpers/text-tool-result.js";
@@ -398,15 +398,15 @@ afterEach(() => {
   for (const unsubscribe of listeners.splice(0)) {
     unsubscribe();
   }
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
 });
 async function openPersistedSessionManager() {
-  const root = tempDirs.make("o-transcript-visibility-");
+  const root = tempDirs.make("aurotrone-transcript-visibility-");
   const target = {
     agentId: "main",
     sessionId: "visibility-session",
     sessionKey: "agent:main:visibility-session",
-    storePath: path.join(root, "o-agent.sqlite"),
+    storePath: path.join(root, "aurotrone-agent.sqlite"),
   };
   await upsertSessionEntry({ ...target, entry: { sessionId: target.sessionId, updatedAt: 1 } });
   return { target, sessionManager: SessionManager.open(target, root) };

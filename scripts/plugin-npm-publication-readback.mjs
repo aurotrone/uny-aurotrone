@@ -303,7 +303,7 @@ export async function createPluginNpmPublicationReadback(options) {
     requireValue(
       isRecord(checkpoint) &&
         checkpoint.schemaVersion === 1 &&
-        checkpoint.kind === "o-plugin-npm-deferred-auth" &&
+        checkpoint.kind === "aurotrone-plugin-npm-deferred-auth" &&
         checkpoint.reason === "npm-oidc-eneedauth" &&
         checkpoint.repository === repository &&
         isRecord(checkpoint.workflow) &&
@@ -571,7 +571,7 @@ export async function createPluginNpmPublicationReadback(options) {
         publishTag: receipt.publishTag,
         publicationReason: receipt.publicationReason,
         publisherPolicy: {
-          schema: "o.plugin-npm-publisher-policy/v1",
+          schema: "aurotrone.plugin-npm-publisher-policy/v1",
           policyId: "plugin-npm-release-workflow",
           sha256: publisherPolicies.get(receipt.workflowSha),
         },

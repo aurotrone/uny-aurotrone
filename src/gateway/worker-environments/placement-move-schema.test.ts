@@ -1,9 +1,9 @@
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { assertSqliteSchemaContains } from "../../infra/sqlite-schema-contract.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { getOStateRuntimeSchema } from "../../state/o-state-schema-compatibility.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/o-state-schema.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { getAurotroneStateRuntimeSchema } from "../../state/aurotrone-state-schema-compatibility.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/aurotrone-state-schema.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import { createWorkerSessionPlacementStore } from "./placement-store.js";
@@ -13,7 +13,7 @@ const tempDirs = useStateDatabaseTempDirs();
 
 it("worker placement move schema survives a same-version previous reader and candidate reopen", async () => {
   const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("placement-move-schema-") } };
-  const database = openOStateDatabase(options);
+  const database = openAurotroneStateDatabase(options);
   const schemaMetadata = (db: typeof database.db) => ({
     version: db.prepare("PRAGMA user_version").get(),
     metadata: db
@@ -75,7 +75,7 @@ it("worker placement move schema survives a same-version previous reader and can
   assertSqliteSchemaContains(
     previousReader,
     "previous state schema",
-    getOStateRuntimeSchema({ includeVersionLazyAdditiveTables: false }),
+    getAurotroneStateRuntimeSchema({ includeVersionLazyAdditiveTables: false }),
   );
   expect(
     previousReader
@@ -84,7 +84,7 @@ it("worker placement move schema survives a same-version previous reader and can
   ).toEqual({ state: "draining", transition_generation: 5 });
   previousReader.close();
 
-  const reopened = openOStateDatabase(options);
+  const reopened = openAurotroneStateDatabase(options);
   const reopenedStore = createWorkerSessionPlacementStore({ database: reopened });
   expect(await reopenedStore.getPlacementMoveAsync("session-move")).toEqual(begun.intent);
   expect((await reopenedStore.readProjection(["session-move"])).moves.get("session-move")).toEqual(

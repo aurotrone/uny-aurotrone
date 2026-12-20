@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { ResolvedAgentRoute } from "o/plugin-sdk/routing";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ResolvedAgentRoute } from "aurotrone/plugin-sdk/routing";
 import { describe, expect, it } from "vitest";
 import {
   buildDiscordRoutePeer,
@@ -11,7 +11,7 @@ import {
 function buildWorkerBindingConfig(peer: {
   kind: "channel" | "direct";
   id: string;
-}): OConfig {
+}): AurotroneConfig {
   return {
     agents: {
       entries: { worker: {} },

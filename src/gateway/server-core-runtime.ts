@@ -102,7 +102,7 @@ export async function startGatewayCoreRuntime(input: {
     methodServices,
     desktopSessionRegistry,
     gatewayComputerService,
-    oIdService,
+    aurotroneIdService,
     listActiveGatewayMethods,
     workerEnvironmentStartup,
     activateRuntimeSecrets,
@@ -116,8 +116,8 @@ export async function startGatewayCoreRuntime(input: {
     },
   });
   runtime.registerGatewayLifetimeSidecars({
-    name: "o-id",
-    stop: () => oIdService.stop(),
+    name: "aurotrone-id",
+    stop: () => aurotroneIdService.stop(),
   });
   const secretEgressProxy =
     cfgAtStart.secrets?.egressProxy?.enabled === true

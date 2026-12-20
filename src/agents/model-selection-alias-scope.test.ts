@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { modelDefinition, providerEntry } from "./model-auth.fixtures.test-support.js";
 import {
   buildModelAliasIndex,
@@ -13,13 +13,13 @@ const context = {
   defaultProvider: "openai",
 };
 const ref = (provider: string, model: string) => ({ provider, model });
-function config(aliases: Record<string, string>, model?: string): OConfig {
+function config(aliases: Record<string, string>, model?: string): AurotroneConfig {
   const models = Object.fromEntries(
     Object.entries(aliases).map(([key, alias]) => [key, { alias }]),
   );
   return { agents: { defaults: { models, model } } };
 }
-function resolver(cfg: OConfig, manifestPlugins = context.manifestPlugins) {
+function resolver(cfg: AurotroneConfig, manifestPlugins = context.manifestPlugins) {
   const aliasIndex = buildModelAliasIndex({ ...context, cfg, manifestPlugins });
   return (raw: string, includeConfig = false) =>
     resolveModelRefFromString({
@@ -30,7 +30,7 @@ function resolver(cfg: OConfig, manifestPlugins = context.manifestPlugins) {
     });
 }
 function checkPrimary(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   raw: string,
   expected: ReturnType<typeof ref>,
   includeConfig = false,

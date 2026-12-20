@@ -96,7 +96,7 @@ function assertOnboardState() {
   assertOpenAiEnvAuthProfileStore(authStoreText, {
     envRefMessage: "auth profile did not persist OPENAI_API_KEY env ref",
     rawKeyMessage: "auth profile persisted the raw OpenAI test key",
-    rawKeyNeedle: "sk-o-npm-onboard-e2e",
+    rawKeyNeedle: "sk-aurotrone-npm-onboard-e2e",
   });
 }
 
@@ -144,7 +144,7 @@ function assertMockModelConfig() {
 }
 
 function readTeamSecretStoreValue(stateDir, name) {
-  const db = new DatabaseSync(path.join(stateDir, "state", "o.sqlite"), { readOnly: true });
+  const db = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), { readOnly: true });
   try {
     return db
       .prepare(
@@ -243,7 +243,7 @@ function assertStatusSurfaces() {
 function assertAgentTurn() {
   const marker = process.argv[3];
   const logPath = process.argv[4];
-  assertAgentReplyContainsMarker(marker, "/tmp/o-agent.combined");
+  assertAgentReplyContainsMarker(marker, "/tmp/aurotrone-agent.combined");
   assertOpenAiRequestLogUsed(logPath);
 }
 

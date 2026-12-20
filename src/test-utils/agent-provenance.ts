@@ -6,19 +6,19 @@ import {
 } from "../state/agent-provenance.kernel.js";
 import { ensureAgentProvenanceSchema } from "../state/agent-provenance.schema.js";
 import type { AgentCreatedVia, AgentProvenance } from "../state/agent-provenance.types.js";
-import { withExistingOStateDatabaseCurrentReadOnly } from "../state/o-state-db-readonly.js";
+import { withExistingAurotroneStateDatabaseCurrentReadOnly } from "../state/aurotrone-state-db-readonly.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "../state/o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db.js";
 
 export function seedAgentProvenance(
   agentId: string,
   provenance: { createdVia: AgentCreatedVia; creatorAgentId?: string },
-  options: OStateDatabaseOptions & { nowMs?: number } = {},
+  options: AurotroneStateDatabaseOptions & { nowMs?: number } = {},
 ): void {
   ensureAgentProvenanceSchema(options);
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) =>
       recordAgentProvenanceInDatabase(db, {
         agentId: normalizeAgentId(agentId),
@@ -34,9 +34,9 @@ export function seedAgentProvenance(
 
 export function readAgentProvenance(
   agentId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): AgentProvenance | undefined {
-  return withExistingOStateDatabaseCurrentReadOnly(({ db }) => {
+  return withExistingAurotroneStateDatabaseCurrentReadOnly(({ db }) => {
     try {
       return readAgentProvenanceBatchInDatabase(db, [agentId])[0];
     } catch (error) {

@@ -14,7 +14,7 @@ import { SessionsCatalogHostEventSchema } from "../../../packages/gateway-protoc
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
 import { writeSessionEntry } from "../../config/sessions/session-accessor.sqlite-entry-store.js";
 import { observeSessionMaintenanceCompletion } from "../../config/sessions/session-accessor.sqlite-maintenance-completion.test-support.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { readGatewayLockProcessNamespace } from "../../infra/gateway-lock-payload.js";
 import { gatewayOwnerPayload } from "../../infra/gateway-owner-payload.test-support.js";
 import { acquireGatewayStateOwner } from "../../infra/gateway-state-owner.js";
@@ -29,17 +29,17 @@ import {
 } from "../../plugins/runtime.js";
 import { createPluginRuntime } from "../../plugins/runtime/index.js";
 import { createPluginServiceScheduler } from "../../plugins/service-scheduler.js";
-import type { OPluginDefinition } from "../../plugins/types.js";
+import type { AurotronePluginDefinition } from "../../plugins/types.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import {
   loadBundledPluginFacade,
   resolveBundledPluginPublicModulePath,
 } from "../../test-utils/bundled-plugin-public-surface.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import { bindSessionRowProjection } from "../session-row-projection-access.js";
@@ -54,7 +54,7 @@ const logger = { info() {}, warn() {}, error() {}, debug() {} };
 const SETUP_LIST_MAX_ATTEMPTS = 3;
 
 export async function createComposedCatalogFixture(
-  state: OTestState,
+  state: AurotroneTestState,
   counters: ReturnType<typeof createCatalogIoCounters>,
 ) {
   const agentDir = state.agentDir("main");
@@ -195,7 +195,7 @@ export async function createComposedCatalogFixture(
       computerUse: { enabled: false },
       supervision: { enabled: true },
     };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { entries: { main: { agentDir, workspace: state.workspaceDir } } },
       plugins: {
         slots: { memory: "none" },
@@ -205,12 +205,12 @@ export async function createComposedCatalogFixture(
     await state.writeConfig(config);
     setRuntimeConfigSnapshot(config);
     stateOwner = acquireGatewayStateOwner({
-      databasePath: resolveOStateSqlitePath(),
+      databasePath: resolveAurotroneStateSqlitePath(),
       payload: gatewayOwnerPayload(state, readGatewayLockProcessNamespace),
     });
     counters.observeOwnershipFile(stateOwner.path);
     const localUpdatedAt = Date.now();
-    const databasePath = runOAgentWriteTransaction(
+    const databasePath = runAurotroneAgentWriteTransaction(
       (database) => {
         for (let index = 0; index < 3_000; index++) {
           writeSessionEntry(database, `agent:main:local-${index}`, {
@@ -236,7 +236,7 @@ export async function createComposedCatalogFixture(
     });
     const api = builder.createApi(record, { config, pluginConfig });
     const { default: codexPlugin } = await loadBundledPluginFacade<{
-      default: OPluginDefinition;
+      default: AurotronePluginDefinition;
     }>({ pluginId: "codex", artifactBasename: "index.js" });
     if (!codexPlugin.register) {
       throw new Error("Codex public entry has no registration function");

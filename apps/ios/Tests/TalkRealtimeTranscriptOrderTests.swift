@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 @preconcurrency import WebRTC
 import XCTest
 @testable import Aurotrone

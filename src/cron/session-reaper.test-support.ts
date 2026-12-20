@@ -8,7 +8,7 @@ type CronSessionReaperTestApi = {
 
 function getTestApi(): CronSessionReaperTestApi {
   return (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.cronSessionReaperTestApi")
+    Symbol.for("aurotrone.cronSessionReaperTestApi")
   ] as CronSessionReaperTestApi;
 }
 

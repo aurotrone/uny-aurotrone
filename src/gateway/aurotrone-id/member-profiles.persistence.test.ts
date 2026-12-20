@@ -7,7 +7,7 @@ import {
   randomBytes,
   signStatement,
   type MembershipTarget,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import {
   getRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -17,24 +17,24 @@ import { sqliteWorkerOwnerProbe } from "../../infra/sqlite-worker-owner-probe.te
 import { stateTest } from "../../plugin-state/plugin-state-fixtures.test-support.js";
 import { createCorePluginStateKeyedStore } from "../../plugin-state/plugin-state-store.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseByPathAsync,
-} from "../../state/o-state-db-cache.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseByPathAsync,
+} from "../../state/aurotrone-state-db-cache.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import * as stateWriter from "../../state/o-state-worker-store.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import * as stateWriter from "../../state/aurotrone-state-worker-store.js";
 import {
   changeCanonicalUserChannelIdentity,
   prepareUserProfileRoleAuthority,
 } from "../../state/user-channel-identity-operations.js";
 import {
-  readOIdLinkedProfile,
-  readOIdLinksOfProfile,
-  linkCanonicalOIdUserProfile,
-} from "../../state/user-profile-o-id.js";
+  readAurotroneIdLinkedProfile,
+  readAurotroneIdLinksOfProfile,
+  linkCanonicalAurotroneIdUserProfile,
+} from "../../state/user-profile-aurotrone-id.js";
 import {
   ensureCanonicalGatewayOwnerProfile,
   ensureCanonicalUserProfileForEmail,
@@ -42,14 +42,14 @@ import {
   mergeCanonicalUserProfiles,
   setCanonicalUserProfileDisplayName,
   setCanonicalUserProfileRole,
-  ensureCanonicalUserProfileForOIdIdentity,
+  ensureCanonicalUserProfileForAurotroneIdIdentity,
   type UserProfileRoleChange,
 } from "../../state/user-profile-writes.js";
 import { onOperatorRolePolicyChanged } from "../operator-role-policy.js";
-import { oIdHandlers } from "../server-methods/o-id.js";
+import { aurotroneIdHandlers } from "../server-methods/aurotrone-id.js";
 import type { GatewayRequestHandlerOptions } from "../server-methods/types.js";
 import { usersHandlers } from "../server-methods/users.js";
-import { createOIdAuthority } from "./authority.js";
+import { createAurotroneIdAuthority } from "./authority.js";
 import { auroStoreRows, readStoredAuro, writeStoredAuro } from "./auro-store.js";
 import { fullAuro } from "./auro-store.test-support.js";
 import { createDiscoveryClient } from "./discovery-client.js";
@@ -60,10 +60,10 @@ import {
   ownerInvite,
   redemptionMail,
   serviceFor,
-} from "./o-id.test-support.js";
+} from "./aurotrone-id.test-support.js";
 import { publishAuro } from "./publisher.js";
 
-const it = stateTest("o-id-member-profile-persistence");
+const it = stateTest("aurotrone-id-member-profile-persistence");
 
 type Invite = Awaited<ReturnType<typeof ownerInvite>>;
 
@@ -96,7 +96,7 @@ async function registerInviteRpc(
   selection: { existingProfileId: unknown } | { placeholder: unknown },
 ) {
   const respond = vi.fn();
-  await oIdHandlers["oId.authority"]!({
+  await aurotroneIdHandlers["aurotroneId.authority"]!({
     params: {
       action: "register_invite",
       cap: invite.cap,
@@ -105,8 +105,8 @@ async function registerInviteRpc(
     },
     client: { internal: { isLocalClient: true } },
     context: {
-      oIdService: service,
-      getRuntimeConfig: () => ({ gateway: { oId: { enabled: true } } }),
+      aurotroneIdService: service,
+      getRuntimeConfig: () => ({ gateway: { aurotroneId: { enabled: true } } }),
     },
     respond,
   } as unknown as GatewayRequestHandlerOptions);
@@ -176,8 +176,8 @@ it("retains approved member display in canonical profiles after invite sweep and
   } finally {
     vi.useRealTimers();
   }
-  await closeOStateDatabaseAsync();
-  const restored = createOIdAuthority(store);
+  await closeAurotroneStateDatabaseAsync();
+  const restored = createAurotroneIdAuthority(store);
   await restored.load();
   expect(await restored.memberProfiles(["acct-bob"])).toMatchObject({
     "acct-bob": { email: "bob@example.test", displayName: "Bob" },
@@ -207,19 +207,19 @@ it("migrates prior approved reports into OCID profiles before dropping their sou
   delete record.member_approved_at;
   delete record.member_browser_requests;
   const legacy = createCorePluginStateKeyedStore<unknown>({
-    ownerId: "core:o-id",
+    ownerId: "core:aurotrone-id",
     namespace: "auro",
     retention: "retained",
   });
   await legacy.register("current", record);
-  const authority = createOIdAuthority();
+  const authority = createAurotroneIdAuthority();
   await authority.load();
   expect(await authority.memberProfiles(["acct-existing"])).toMatchObject({
     "acct-existing": { email: "existing@example.test", displayName: "Existing Member" },
   });
   expect(authority.current()?.member_approved_at).toEqual({ "acct-existing": 1234 });
   expect(authority.current()?.invite_reports).toEqual({});
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect((await readStoredAuro())?.member_approved_at).toEqual({ "acct-existing": 1234 });
 });
 
@@ -289,8 +289,8 @@ it("registers only eligible local profiles through RPC, retains selection across
   } finally {
     await service.stop();
   }
-  await closeOStateDatabaseAsync();
-  const restored = createOIdAuthority();
+  await closeAurotroneStateDatabaseAsync();
+  const restored = createAurotroneIdAuthority();
   await restored.load();
   const { service: restarted } = serviceFor(restored);
   const mail = await bobMail(auro, invite);
@@ -302,7 +302,7 @@ it("registers only eligible local profiles through RPC, retains selection across
     expect(await restored.redeem(mail.message.payload.redemption, mail.message.from)).toMatchObject(
       { ok: true },
     );
-    expect(await readOIdLinkedProfile("acct-bob")).toBeNull();
+    expect(await readAurotroneIdLinkedProfile("acct-bob")).toBeNull();
     expect(await restored.resolvePeer(mail.peerKey)).toBeUndefined();
     const approval = await auro.sign(bobOperator(mail, invite.inviteId));
     expect(
@@ -311,9 +311,9 @@ it("registers only eligible local profiles through RPC, retains selection across
       ok: false,
       code: "bad_signature",
     });
-    expect(await readOIdLinkedProfile("acct-bob")).toBeNull();
+    expect(await readAurotroneIdLinkedProfile("acct-bob")).toBeNull();
     expect(await restored.submit(approval, "tunnel")).toMatchObject({ ok: true });
-    expect(await readOIdLinkedProfile("acct-bob")).toMatchObject({ profileId: person.id });
+    expect(await readAurotroneIdLinkedProfile("acct-bob")).toMatchObject({ profileId: person.id });
     expect((await prepareUserProfileRoleAuthority(person.id))?.role).toBe("operator");
     await setCanonicalUserProfileRole(person.id, "viewer");
     expect(await restored.resolvePeer(mail.peerKey)).toMatchObject({
@@ -358,8 +358,8 @@ it("registers only eligible local profiles through RPC, retains selection across
     vi.useRealTimers();
     await restarted.stop();
   }
-  await closeOStateDatabaseAsync();
-  expect(await readOIdLinkedProfile("acct-bob")).toMatchObject({ profileId: person.id });
+  await closeAurotroneStateDatabaseAsync();
+  expect(await readAurotroneIdLinkedProfile("acct-bob")).toMatchObject({ profileId: person.id });
 });
 
 for (const change of ["merged", "deleted", "taken", "account-linked", "same-account"] as const) {
@@ -384,14 +384,14 @@ for (const change of ["merged", "deleted", "taken", "account-linked", "same-acco
     if (change === "merged") {
       await mergeCanonicalUserProfiles(person.id, other.id);
     } else if (change === "deleted") {
-      await closeOStateDatabaseAsync();
-      const { db } = openOStateDatabase();
+      await closeAurotroneStateDatabaseAsync();
+      const { db } = openAurotroneStateDatabase();
       withEngineStoreAdmission(() =>
         db.prepare("DELETE FROM user_profiles WHERE id = ?").run(person.id),
       );
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     } else {
-      await linkCanonicalOIdUserProfile({
+      await linkCanonicalAurotroneIdUserProfile({
         profileId: change === "account-linked" ? other.id : person.id,
         accountId: change === "taken" ? "acct-other" : "acct-bob",
         email: null,
@@ -402,7 +402,7 @@ for (const change of ["merged", "deleted", "taken", "account-linked", "same-acco
       await auro.authority.submit(await auro.sign(bobOperator(mail, invite.inviteId)), "tunnel"),
     ).toMatchObject({ ok: true });
     expect(await auro.authority.resolvePeer(mail.peerKey)).toMatchObject({ kind: "member" });
-    const linked = await readOIdLinkedProfile("acct-bob");
+    const linked = await readAurotroneIdLinkedProfile("acct-bob");
     const outcome = auro.authority.current()?.invite_reports?.[invite.inviteId]?.existingProfile;
     if (change === "same-account") {
       expect(linked?.profileId).toBe(person.id);
@@ -417,12 +417,12 @@ for (const change of ["merged", "deleted", "taken", "account-linked", "same-acco
         expect(linked?.profileId).not.toBe(other.id);
       }
       if (change === "taken") {
-        expect(await readOIdLinkedProfile("acct-other")).toMatchObject({
+        expect(await readAurotroneIdLinkedProfile("acct-other")).toMatchObject({
           profileId: person.id,
         });
       }
     }
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect((await readStoredAuro())?.invite_reports?.[invite.inviteId]?.existingProfile).toEqual(
       outcome,
     );
@@ -483,11 +483,11 @@ it("creates a role-holding placeholder for an email invite, reuses it, and links
     expect(
       await auro.authority.redeem(mail.message.payload.redemption, mail.message.from),
     ).toMatchObject({ ok: true });
-    expect(await readOIdLinkedProfile("acct-bob")).toBeNull();
+    expect(await readAurotroneIdLinkedProfile("acct-bob")).toBeNull();
     expect(
       await auro.authority.submit(await auro.sign(bobOperator(mail, first.inviteId)), "tunnel"),
     ).toMatchObject({ ok: true });
-    expect(await readOIdLinkedProfile("acct-bob")).toMatchObject({ profileId });
+    expect(await readAurotroneIdLinkedProfile("acct-bob")).toMatchObject({ profileId });
   } finally {
     await service.stop();
   }
@@ -501,12 +501,12 @@ it("folds an invite placeholder into its existing holder and settles reduced acc
   setRuntimeConfigSnapshot({ gateway: { roles: { definitions: MEMBER_ROLE_PRESETS } } });
   let release: (() => void) | undefined;
   try {
-    const holder = await ensureCanonicalUserProfileForOIdIdentity({ accountId: "acct-bob" });
+    const holder = await ensureCanonicalUserProfileForAurotroneIdIdentity({ accountId: "acct-bob" });
     await setCanonicalUserProfileRole(holder.id, "viewer");
     const store = { read: readStoredAuro, write: writeStoredAuro };
     const auro = await linkedAuro(store);
     const stopped: string[] = [];
-    const authority = createOIdAuthority(
+    const authority = createAurotroneIdAuthority(
       store,
       () => true,
       async (id) => {
@@ -550,7 +550,7 @@ it("folds an invite placeholder into its existing holder and settles reduced acc
     ).toMatchObject({ ok: true });
     expect(stopped).toEqual([holder.id]);
     expect(invalidated).toEqual([holder.id]);
-    expect(await readOIdLinkedProfile("acct-bob")).toMatchObject({ profileId: holder.id });
+    expect(await readAurotroneIdLinkedProfile("acct-bob")).toMatchObject({ profileId: holder.id });
     expect((await prepareUserProfileRoleAuthority(profileId!))?.profileId).toBe(holder.id);
     await linkCanonicalUserProfileEmail("bob@example.test", holder.id);
     const other = await ensureCanonicalUserProfileForEmail("other@example.test");
@@ -621,10 +621,10 @@ it("cleans up a swept placeholder when a committed membership's Stop fails", asy
     const placeholderId = registered.ok ? registered.profileId : undefined;
     expect(placeholderId).toEqual(expect.any(String));
     const accountId = "stop-failed-member";
-    const holder = await ensureCanonicalUserProfileForOIdIdentity({ accountId });
+    const holder = await ensureCanonicalUserProfileForAurotroneIdIdentity({ accountId });
     await setCanonicalUserProfileRole(holder.id, "viewer");
     const stopped: string[] = [];
-    const authority = createOIdAuthority(
+    const authority = createAurotroneIdAuthority(
       store,
       () => true,
       async (id) => {
@@ -653,17 +653,17 @@ it("never binds an unlinked profile to an account that reports its email", async
   const email = "person@example.test";
   const profile = await ensureCanonicalUserProfileForEmail(email);
   const staysUnlinked = async (accountId: string) => {
-    expect(await readOIdLinksOfProfile(profile.id)).toEqual([]);
-    expect((await readOIdLinkedProfile(accountId))?.profileId).not.toBe(profile.id);
+    expect(await readAurotroneIdLinksOfProfile(profile.id)).toEqual([]);
+    expect((await readAurotroneIdLinkedProfile(accountId))?.profileId).not.toBe(profile.id);
     expect((await ensureCanonicalUserProfileForEmail(email)).id).toBe(profile.id);
   };
-  await ensureCanonicalUserProfileForOIdIdentity({
+  await ensureCanonicalUserProfileForAurotroneIdIdentity({
     accountId: "acct-direct",
     email: "PERSON@example.test",
   });
   await staysUnlinked("acct-direct");
   const caller = await ensureCanonicalUserProfileForEmail("caller@example.test");
-  await linkCanonicalOIdUserProfile({
+  await linkCanonicalAurotroneIdUserProfile({
     profileId: caller.id,
     accountId: "acct-linked",
     email,
@@ -684,8 +684,8 @@ it("never binds an unlinked profile to an account that reports its email", async
   };
   expect(await auro.authority.submit(await auro.sign(add), "tunnel")).toMatchObject({ ok: true });
   expect(await auro.authority.resolvePeer(mail.peerKey)).toMatchObject({ kind: "member" });
-  await ensureCanonicalUserProfileForOIdIdentity({ accountId: "ocid-other" });
-  await closeOStateDatabaseAsync();
+  await ensureCanonicalUserProfileForAurotroneIdIdentity({ accountId: "ocid-other" });
+  await closeAurotroneStateDatabaseAsync();
   await staysUnlinked("ocid-other");
 });
 
@@ -702,18 +702,18 @@ it("imports legacy member roles once, preserves assignments, and does not undo s
   record.authority!.invites = {};
   record.invite_reports = {};
   record.member_approved_at = { legacy: 1, assigned: 1 };
-  const explicit = await ensureCanonicalUserProfileForOIdIdentity({ accountId: "assigned" });
+  const explicit = await ensureCanonicalUserProfileForAurotroneIdIdentity({ accountId: "assigned" });
   await setCanonicalUserProfileRole(explicit.id, "guest");
   await writeStoredAuro(record);
-  const owner = createOIdAuthority();
+  const owner = createAurotroneIdAuthority();
   await owner.load();
-  const linked = await readOIdLinkedProfile("legacy");
+  const linked = await readAurotroneIdLinkedProfile("legacy");
   expect((await prepareUserProfileRoleAuthority(linked!.profileId))?.role).toBe("operator");
   expect((await prepareUserProfileRoleAuthority(explicit.id))?.role).toBe("guest");
   expect(owner.current()?.member_profile_roles).toEqual({ legacy: true, assigned: true });
   await setCanonicalUserProfileRole(linked!.profileId, null);
-  await closeOStateDatabaseAsync();
-  const restarted = createOIdAuthority();
+  await closeAurotroneStateDatabaseAsync();
+  const restarted = createAurotroneIdAuthority();
   await restarted.load();
   expect((await prepareUserProfileRoleAuthority(linked!.profileId))?.role).toBeNull();
   expect((await prepareUserProfileRoleAuthority(explicit.id))?.role).toBe("guest");
@@ -721,7 +721,7 @@ it("imports legacy member roles once, preserves assignments, and does not undo s
 
 it("does not overwrite an intervening assignment during legacy migration", async ({ state }) => {
   state.applyEnv();
-  const profile = await ensureCanonicalUserProfileForOIdIdentity({
+  const profile = await ensureCanonicalUserProfileForAurotroneIdIdentity({
     accountId: "migration-race",
   });
   const profileWrites = await import("../../state/user-profile-writes.js");
@@ -741,7 +741,7 @@ it("does not overwrite an intervening assignment during legacy migration", async
       await profileWrites.setCanonicalUserProfileRole(profile.id, "viewer");
       return commit(...args);
     });
-  const owner = createOIdAuthority();
+  const owner = createAurotroneIdAuthority();
   await expect(owner.load()).rejects.toThrow("Member profile changed");
   expect(write).toHaveBeenCalledTimes(1);
   expect((await prepareUserProfileRoleAuthority(profile.id))?.role).toBe("viewer");
@@ -754,7 +754,7 @@ it("assigns a new invitation's role when an existing member approves another dev
 }) => {
   state.applyEnv();
   const auro = await linkedAuro({ read: readStoredAuro, write: writeStoredAuro });
-  const profile = await ensureCanonicalUserProfileForOIdIdentity({
+  const profile = await ensureCanonicalUserProfileForAurotroneIdIdentity({
     accountId: "repeat-member",
   });
   for (const role of ["operator", "viewer"] as const) {
@@ -811,7 +811,7 @@ it("settles named-person work after a signed member role reduction", async ({ st
     const store = { read: readStoredAuro, write: writeStoredAuro };
     const auro = await linkedAuro(store);
     const stopped: string[] = [];
-    const authority = createOIdAuthority(
+    const authority = createAurotroneIdAuthority(
       store,
       () => true,
       async (id) => {
@@ -849,7 +849,7 @@ it("settles first-membership reductions even when the existing role name is unch
   const store = { read: readStoredAuro, write: writeStoredAuro };
   const auro = await linkedAuro(store);
   const stopped: string[] = [];
-  const authority = createOIdAuthority(
+  const authority = createAurotroneIdAuthority(
     store,
     () => true,
     async (id) => {
@@ -877,7 +877,7 @@ it("settles first-membership reductions even when the existing role name is unch
         await setCanonicalUserProfileRole(profile.id, initialRole);
       }
       expect(
-        await linkCanonicalOIdUserProfile({ profileId: profile.id, accountId, email: null }),
+        await linkCanonicalAurotroneIdUserProfile({ profileId: profile.id, accountId, email: null }),
       ).toMatchObject({ ok: true });
       approvingAccount = accountId;
       const statement = await signCurrent(auro, authority, directMember(accountId, assignedRole));
@@ -887,7 +887,7 @@ it("settles first-membership reductions even when the existing role name is unch
       expect(invalidated.filter((id) => id === profile.id)).toHaveLength(1);
     }
     const existing = (await authority.memberProfiles(["same-reader"]))["same-reader"]!;
-    const secondAccount = await ensureCanonicalUserProfileForOIdIdentity({
+    const secondAccount = await ensureCanonicalUserProfileForAurotroneIdIdentity({
       accountId: "second-reader-account",
     });
     await mergeCanonicalUserProfiles(secondAccount.id, existing.id);
@@ -913,13 +913,13 @@ it("settles a first-membership reduction after durable store publication is lost
   const previous = getRuntimeConfigSnapshot();
   setRuntimeConfigSnapshot({ gateway: { roles: { definitions: MEMBER_ROLE_PRESETS } } });
   const accountId = "receiptless-first-member";
-  const databasePath = resolveOStateSqlitePath(state.env);
+  const databasePath = resolveAurotroneStateSqlitePath(state.env);
   let armed = false;
   let nativeCommits = 0;
   const roleCommits: UserProfileRoleChange[] = [];
   let reconciledPostimage = false;
   let expectedPostimage: Parameters<typeof writeStoredAuro>[0] | undefined;
-  let authority: ReturnType<typeof createOIdAuthority> | undefined;
+  let authority: ReturnType<typeof createAurotroneIdAuthority> | undefined;
   let releaseInvalidations: (() => void) | undefined;
   const store = {
     read: async () => {
@@ -962,14 +962,14 @@ it("settles a first-membership reduction after durable store publication is lost
     const profile = await ensureCanonicalUserProfileForEmail(`${accountId}@example.test`);
     await setCanonicalUserProfileRole(profile.id, "viewer");
     expect(
-      await linkCanonicalOIdUserProfile({
+      await linkCanonicalAurotroneIdUserProfile({
         profileId: profile.id,
         accountId,
         email: null,
       }),
     ).toMatchObject({ ok: true });
     const stopped: string[] = [];
-    authority = createOIdAuthority(
+    authority = createAurotroneIdAuthority(
       store,
       () => true,
       async (id) => {
@@ -1006,8 +1006,8 @@ it("settles a first-membership reduction after durable store publication is lost
     expect((await readStoredAuro())?.authority?.members[accountId]?.role).toBe("viewer");
     armed = false;
     expectedPostimage = undefined;
-    await closeOStateDatabaseByPathAsync(databasePath);
-    const reopened = createOIdAuthority(
+    await closeAurotroneStateDatabaseByPathAsync(databasePath);
+    const reopened = createAurotroneIdAuthority(
       store,
       () => true,
       async (id) => {
@@ -1033,7 +1033,7 @@ it("commits signed roles and membership together across rejection, restart, and 
   const store = { read: readStoredAuro, write: writeStoredAuro };
   const stopped: string[] = [];
   const auro = await linkedAuro(store);
-  let authority = createOIdAuthority(
+  let authority = createAurotroneIdAuthority(
     store,
     () => true,
     async (id) => {
@@ -1054,7 +1054,7 @@ it("commits signed roles and membership together across rejection, restart, and 
       auro.device,
     );
   const roles = async () => {
-    const linked = await readOIdLinkedProfile("member");
+    const linked = await readAurotroneIdLinkedProfile("member");
     return {
       profile: (await prepareUserProfileRoleAuthority(linked!.profileId))?.role,
       stored: (await readStoredAuro())?.authority?.members.member?.role,
@@ -1080,21 +1080,21 @@ it("commits signed roles and membership together across rejection, restart, and 
       ["viewer", "operator"],
     ] as const) {
       const statement = await sign({ op: "set_role", account_id: "member", role: after });
-      runOStateWriteTransaction(({ db }) =>
+      runAurotroneStateWriteTransaction(({ db }) =>
         db.exec(`CREATE TRIGGER refuse_auro_members BEFORE INSERT ON plugin_state_entries
-        WHEN NEW.plugin_id = 'core:o-id' AND NEW.entry_key = 'members'
+        WHEN NEW.plugin_id = 'core:aurotrone-id' AND NEW.entry_key = 'members'
         BEGIN SELECT RAISE(ABORT, 'auro partition write refused'); END;`),
       );
       try {
         await expect(service.submitStatement("tunnel", statement)).rejects.toThrow();
       } finally {
-        runOStateWriteTransaction(({ db }) => db.exec("DROP TRIGGER refuse_auro_members"));
+        runAurotroneStateWriteTransaction(({ db }) => db.exec("DROP TRIGGER refuse_auro_members"));
       }
       expect(await roles()).toEqual({ profile: before, stored: before, resident: before });
       expect(stopped).toHaveLength(before === "operator" ? 0 : 1);
       await service.stop();
-      await closeOStateDatabaseAsync();
-      authority = createOIdAuthority(
+      await closeAurotroneStateDatabaseAsync();
+      authority = createAurotroneIdAuthority(
         store,
         () => true,
         async (id) => {
@@ -1107,7 +1107,7 @@ it("commits signed roles and membership together across rejection, restart, and 
       service = serviceFor(authority, { enabled: true }, auro.stateDir).service;
       const dispatch = sqliteWorkerOwnerProbe.command(stateWriter, async (command, args, scope) => {
         const result = await scope.execute(command, args);
-        if (command.type === "userProfiles.setOIdRolesAndReplaceCoreState") {
+        if (command.type === "userProfiles.setAurotroneIdRolesAndReplaceCoreState") {
           throw new Error("acknowledgement lost after durable commit");
         }
         return result;
@@ -1126,7 +1126,7 @@ it("commits signed roles and membership together across rejection, restart, and 
         dispatch.mockRestore();
       }
       expect(await roles()).toEqual({ profile: after, stored: after, resident: after });
-      expect(stopped).toEqual([(await readOIdLinkedProfile("member"))!.profileId]);
+      expect(stopped).toEqual([(await readAurotroneIdLinkedProfile("member"))!.profileId]);
     }
   } finally {
     await service.stop();

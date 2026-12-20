@@ -87,7 +87,7 @@ async function mountCopy(surface: "code" | "table" | "mermaid" | "message") {
     );
     button = owner.querySelector(selectors[surface]);
   } else if (surface === "mermaid") {
-    const diagram = document.createElement("o-mermaid");
+    const diagram = document.createElement("aurotrone-mermaid");
     diagram.source = "flowchart LR\nA --> B";
     owner.append(diagram);
     await diagram.updateComplete;
@@ -296,7 +296,7 @@ describe("Markdown clipboard operation lifetime", () => {
   it("retires a Mermaid copy when its source changes on the connected element", async () => {
     const pending = delayFirstWrite();
     const { owner, button } = await mountCopy("mermaid");
-    const diagram = owner.querySelector("o-mermaid")!;
+    const diagram = owner.querySelector("aurotrone-mermaid")!;
     button.click();
     diagram.source = "flowchart LR\nC --> D";
     await diagram.updateComplete;

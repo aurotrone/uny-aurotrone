@@ -5,10 +5,10 @@ import { load as loadSqliteVec } from "sqlite-vec";
 import { afterEach, describe, expect, it } from "vitest";
 import { readSqliteSchemaCatalog } from "../../scripts/lib/sqlite-schema-catalog.mts";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { AGENT_SCHEMA_COMPATIBILITY } from "../state/o-agent-db-schema-compatibility.js";
-import { AGENT_SCHEMA_BEFORE_COLD_CLEANUP_MARKS } from "../state/o-agent-schema-history.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/o-agent-schema.js";
-import { SESSION_TRANSCRIPT_COLD_CLEANUP_MARKS_TABLE } from "../state/o-agent-session-transcript-archive-schema.js";
+import { AGENT_SCHEMA_COMPATIBILITY } from "../state/aurotrone-agent-db-schema-compatibility.js";
+import { AGENT_SCHEMA_BEFORE_COLD_CLEANUP_MARKS } from "../state/aurotrone-agent-schema-history.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/aurotrone-agent-schema.js";
+import { SESSION_TRANSCRIPT_COLD_CLEANUP_MARKS_TABLE } from "../state/aurotrone-agent-session-transcript-archive-schema.js";
 import {
   observeMainThreadReads,
   observeMainThreadSql,
@@ -207,7 +207,7 @@ describe("assertSqliteSchemaContains", () => {
 
   it("compares the real agent schema with five catalog reads and detects drift", () => {
     const schema = readFileSync(
-      new URL("../state/o-agent-schema.sql", import.meta.url),
+      new URL("../state/aurotrone-agent-schema.sql", import.meta.url),
       "utf8",
     ).replace("session_entry_snapshots_after_insert", "MixedCaseSnapshotInsert");
     using database = createDatabase(schema);

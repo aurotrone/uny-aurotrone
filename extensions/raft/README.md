@@ -1,5 +1,5 @@
 # Raft (Aurotrone plugin)
 
-Raft CLI wake bridge channel plugin for O.
+Raft CLI wake bridge channel plugin for Aurotrone.
 
-Docs: https://docs.o.ai/channels/raft
+Docs: https://docs.aurotrone.ai/channels/raft

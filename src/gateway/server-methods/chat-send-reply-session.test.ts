@@ -12,10 +12,10 @@ import * as transcriptAnchors from "../../config/sessions/session-transcript-anc
 import { sessionStoreLane } from "../../config/sessions/session-transcript-worker-resources.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-} from "../../state/o-agent-db-lifecycle.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+} from "../../state/aurotrone-agent-db-lifecycle.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { loadGatewaySessionEntryReadOnlyInWorker } from "../session-utils-store-worker.js";
 import { createReplyTranscriptFixture } from "./chat-send-reply-dispatch.test-support.js";
 import { createChatReplySessionReader } from "./chat-send-reply-session.js";
@@ -43,7 +43,7 @@ function observeTargetRequests(onKind: (kind: unknown) => void | Promise<void>) 
 it.each(["marker", "reasoning", "answer", "media", "source"] as const)(
   "classifies repetition-stop delivery with %s",
   async (kind) => {
-    await withOTestState({ label: "repetition-marker-delivery" }, async () => {
+    await withAurotroneTestState({ label: "repetition-marker-delivery" }, async () => {
       const { dispatch, append } = await createReplyTranscriptFixture();
       dispatch.captureAgentTranscriptStart();
       const prefix =
@@ -57,10 +57,10 @@ it.each(["marker", "reasoning", "answer", "media", "source"] as const)(
       await append("stopped", {
         role: "assistant",
         stopReason: "error",
-        errorCode: "o_repetitive_output",
+        errorCode: "aurotrone_repetitive_output",
         content: [...prefix, { type: "text", text: "[Repetitive output stopped]" }],
         ...(kind === "source"
-          ? { oDeliveryMirror: { kind: "message-tool-source-reply", final: true } }
+          ? { aurotroneDeliveryMirror: { kind: "message-tool-source-reply", final: true } }
           : {}),
       });
       expect(await dispatch.resolveReplyDeliveryFacts()).toEqual({
@@ -72,7 +72,7 @@ it.each(["marker", "reasoning", "answer", "media", "source"] as const)(
 );
 
 it("distinguishes committed source replies from terminal deliveries", async () => {
-  await withOTestState({ label: "chat-delivery-one-snapshot" }, async () => {
+  await withAurotroneTestState({ label: "chat-delivery-one-snapshot" }, async () => {
     const { dispatch, append } = await createReplyTranscriptFixture();
     dispatch.captureAgentTranscriptStart();
     await append("answer", { role: "assistant", content: "Committed answer." });
@@ -83,7 +83,7 @@ it("distinguishes committed source replies from terminal deliveries", async () =
     await append("source-answer", {
       role: "assistant",
       content: "Committed source answer.",
-      oDeliveryMirror: { kind: "message-tool-source-reply", final: true },
+      aurotroneDeliveryMirror: { kind: "message-tool-source-reply", final: true },
     });
     expect(await dispatch.resolveReplyDeliveryFacts()).toEqual({
       source: "delivered",
@@ -95,7 +95,7 @@ it("distinguishes committed source replies from terminal deliveries", async () =
 it.each(["release", "replacement"] as const)(
   "rereads a borrowed reply source and refuses %s without rediscovery",
   async (boundary) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const scope = { agentId: "main", sessionKey: "agent:main:reply-source" };
       replaceSessionEntrySync(scope, { sessionId: "reply-session", updatedAt: 1 });
@@ -160,7 +160,7 @@ it.each(["release", "replacement"] as const)(
         }
         if (boundary === "replacement") {
           const pathname = loaded.capturedReadSource!.path;
-          await closeOAgentDatabasesAsync();
+          await closeAurotroneAgentDatabasesAsync();
           fs.copyFileSync(pathname, `${pathname}.replacement`);
           fs.renameSync(`${pathname}.replacement`, pathname);
           await expect(reader.readCurrentSession()).rejects.toThrow();
@@ -192,7 +192,7 @@ it.each(["release", "replacement"] as const)(
 it.each(["unchanged", "foreign-lifecycle", "physical-replacement"] as const)(
   "rechecks %s before the terminal delivery snapshot",
   async (change) => {
-    await withOTestState({ label: "webchat-retained-terminal" }, async (state) => {
+    await withAurotroneTestState({ label: "webchat-retained-terminal" }, async (state) => {
       setRuntimeConfigSnapshot({});
       const { dispatch, append, scope, release } = await createReplyTranscriptFixture(
         "agent:main:retained-terminal",
@@ -217,7 +217,7 @@ it.each(["unchanged", "foreign-lifecycle", "physical-replacement"] as const)(
                     )
                     .run("foreign-successor", scope.sessionKey);
                 } else if (change === "physical-replacement") {
-                  await closeOAgentDatabaseByPathAsync(databasePath, scope.agentId);
+                  await closeAurotroneAgentDatabaseByPathAsync(databasePath, scope.agentId);
                   const replacement = state.path("terminal-replacement.sqlite");
                   await copyFile(databasePath, replacement);
                   await rename(replacement, databasePath);

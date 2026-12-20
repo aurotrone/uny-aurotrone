@@ -6,7 +6,7 @@ import { createManagedHandoffTestBinding } from "../../test/helpers/managed-hand
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { writeFixtureJson } from "../cli/cli-fixtures.test-support.js";
 import { createCliTtyMock } from "../cli/test-runtime-capture.js";
-import { writeOConfig } from "../config/test-helpers.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
 import { recordLaunchAgentOperatorDisable } from "../daemon/launchd-operator-disable.js";
 import { resolveGatewayTaskScriptPath } from "../daemon/paths.js";
 import { withDaemonRuntimePinStore } from "../daemon/runtime-pin-store.js";
@@ -33,13 +33,13 @@ import { createUpdateRun } from "../infra/update-run-ledger.js";
 import * as updateRunReader from "../infra/update-run-reader.js";
 import { WorkerTaskPool } from "../infra/worker-task-pool.js";
 import { readSecretStoreValue } from "../secrets/store/secret-store.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { maybeRepairGatewayServiceConfig } from "./doctor-gateway-services.js";
 import { prepareWriterContext } from "./doctor-gateway-services.writer-order.test-support.js";
@@ -154,7 +154,7 @@ vi.mock("../../packages/terminal-core/src/note.js", () => ({ note: mocks.note })
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let handoffBinding: ReturnType<typeof createManagedHandoffTestBinding>;
 useDoctorMaintenanceRuntimeDirectory(() => {
-  const runtimeDirectory = realpathSync(tempDirs.make("o-doctor-installation-runtime-"));
+  const runtimeDirectory = realpathSync(tempDirs.make("aurotrone-doctor-installation-runtime-"));
   handoffBinding = createManagedHandoffTestBinding(runtimeDirectory);
   vi.stubEnv(
     "NODE_OPTIONS",
@@ -177,7 +177,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   ttyMock.restore();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
@@ -230,15 +230,15 @@ async function runInstallationCase(params: {
     ttyMock.set(params.tokenRecovery !== "no-consent");
     mocks.confirm.mockResolvedValue(true);
   }
-  const home = await fs.realpath(tempDirs.make("o-doctor-installation-"));
+  const home = await fs.realpath(tempDirs.make("aurotrone-doctor-installation-"));
   mocks.runtimePath =
     params.consent?.mixed === "version-managed-runtime"
       ? path.join(home, ".nvm", "versions", "node", "v26.8.1", "bin", "node")
       : path.join(home, "runtime", params.bun ? "bun" : "node");
-  const oldRoot = path.join(home, "prefix-a/lib/node_modules/o");
+  const oldRoot = path.join(home, "prefix-a/lib/node_modules/aurotrone");
   mocks.activeRoot = params.definitionRepair
     ? oldRoot
-    : path.join(home, "prefix-b/lib/node_modules/o");
+    : path.join(home, "prefix-b/lib/node_modules/aurotrone");
   for (const [root, version] of [
     [oldRoot, "2026.9.4"],
     [mocks.activeRoot, "2026.9.17"],
@@ -275,8 +275,8 @@ async function runInstallationCase(params: {
         await fs.writeFile(sourcePath, "@echo off\nrem Synthetic service launcher\n");
       }
       if (params.inspectionScenario) {
-        openOStateDatabase();
-        closeOStateDatabaseForTest();
+        openAurotroneStateDatabase();
+        closeAurotroneStateDatabaseForTest();
       }
       let command: GatewayServiceCommandConfig = {
         ...(sourcePath ? { sourcePath } : {}),
@@ -339,7 +339,7 @@ async function runInstallationCase(params: {
             return () => {
               if (stopping) {
                 throw new StateDatabaseOfflineMaintenanceError(
-                  resolveOStateSqlitePath(process.env),
+                  resolveAurotroneStateSqlitePath(process.env),
                   "Gateway startup holds offline maintenance during native stop",
                 );
               }
@@ -478,7 +478,7 @@ async function runInstallationCase(params: {
               }),
             () => plan.assertCurrent?.(),
             async () => {
-              expect(getODatabaseMaintenanceScope()).toBeUndefined();
+              expect(getAurotroneDatabaseMaintenanceScope()).toBeUndefined();
               if (params.pendingRuntimePinMigration) {
                 expect(
                   withDaemonRuntimePinStore(process.env, false, (db) =>
@@ -487,7 +487,7 @@ async function runInstallationCase(params: {
                       .get(),
                   ),
                 ).toEqual({
-                  source_state: resolveOStateSqlitePath(process.env),
+                  source_state: resolveAurotroneStateSqlitePath(process.env),
                   phase: "complete",
                 });
               }
@@ -562,7 +562,7 @@ async function runInstallationCase(params: {
         expect(notes.match(/differs from the Gateway service's/g)).toHaveLength(1);
         if (params.launcherOverride) {
           expectOriginal([], true);
-          expect(notes).toContain("systemctl --user cat o-gateway.service");
+          expect(notes).toContain("systemctl --user cat aurotrone-gateway.service");
           expect(notes).not.toContain("controlled by another owner");
           expect(notes).not.toContain("aurotrone doctor --fix");
           expect(notes).not.toContain("aurotrone gateway install --force");
@@ -606,7 +606,7 @@ async function runInstallationCase(params: {
         return;
       }
       if (params.tokenRecovery) {
-        configPath = await writeOConfig(home, {
+        configPath = await writeAurotroneConfig(home, {
           gateway: { mode: "local", port: 19989 },
           plugins: { enabled: false },
         });
@@ -617,7 +617,7 @@ async function runInstallationCase(params: {
       let pairedDeviceCredentialPath: string | undefined;
       if (params.stopFailsWithPairedDevice) {
         const identity = loadOrCreateDeviceIdentity();
-        pairedDeviceDatabasePath = openOStateDatabase().path;
+        pairedDeviceDatabasePath = openAurotroneStateDatabase().path;
         pairedDeviceCredentialPath = resolveClientCredentialStorePath(process.env);
         await storeDeviceAuthToken({
           deviceId: identity.deviceId,
@@ -625,7 +625,7 @@ async function runInstallationCase(params: {
           token: "synthetic-maintenance-device-token",
           scopes: ["operator.admin"],
         });
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
       const authWorkerRun = pairedDeviceDatabasePath
         ? vi.spyOn(WorkerTaskPool.prototype, "run")
@@ -698,7 +698,7 @@ async function runInstallationCase(params: {
           try {
             await Promise.all(usedAuthPools().map((pool) => pool.close()));
           } finally {
-            await closeOStateDatabaseAsync();
+            await closeAurotroneStateDatabaseAsync();
           }
         }
         return;

@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { OPluginCommandDefinition } from "o/plugin-sdk/core";
+import type { AurotronePluginCommandDefinition } from "aurotrone/plugin-sdk/core";
 import { describe, expect, it, vi } from "vitest";
-import type { OPluginApi } from "../api.js";
+import type { AurotronePluginApi } from "../api.js";
 import { registerWorkboardCommand } from "./command.js";
 import {
   createAmbiguousPrefix,
@@ -46,7 +46,7 @@ function createCommandFixture(
   options: Parameters<typeof createWorkboardSqliteTestStore>[0] = {},
 ) {
   const store = createWorkboardSqliteTestStore(options);
-  const registerCommand = vi.fn<(definition: OPluginCommandDefinition) => void>();
+  const registerCommand = vi.fn<(definition: AurotronePluginCommandDefinition) => void>();
   const api = {
     registerCommand,
     runtime: {
@@ -54,7 +54,7 @@ function createCommandFixture(
       worktrees: createWorktreeRuntime(),
       sandbox: createSandboxRuntime(false),
     },
-  } as unknown as OPluginApi;
+  } as unknown as AurotronePluginApi;
   registerWorkboardCommand({ api, store });
   const command = (args: string, context?: CommandContext) =>
     expectDefined(registerCommand.mock.calls[0]?.[0], "registered Workboard command").handler({
@@ -314,7 +314,7 @@ describe("handleWorkboardCommand", () => {
       const createWorktree = vi.mocked(api.runtime.worktrees.create).mockResolvedValue({
         id: "managed-id",
         path: "/state/worktrees/fingerprint/wb-card",
-        branch: "o/wb-card",
+        branch: "aurotrone/wb-card",
       });
       const card = await ready("Checkout", {
         agentId,

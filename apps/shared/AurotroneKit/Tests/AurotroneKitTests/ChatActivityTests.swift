@@ -1,27 +1,27 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatActivityTests {
     @MainActor @Test(arguments: [false, true])
     func childStaysWorkingAcrossSessionWindows(loaded: Bool) async throws {
         let parentKey = "agent:main:dashboard:parent"
-        let child = OChatSessionEntry(
+        let child = AurotroneChatSessionEntry(
             key: "agent:main:subagent:paused", parentSessionKey: parentKey,
             status: "done", hasActiveRun: false, hasActiveSubagentRun: false, subagentRunState: "paused")
-        let linkedChat = OChatSessionEntry(
+        let linkedChat = AurotroneChatSessionEntry(
             key: "agent:main:dashboard:notes", parentSessionKey: parentKey, hasActiveRun: false)
         let children = [child, linkedChat]
-        let parent = OChatSessionEntry(key: parentKey, childSessions: children.map(\.key))
-        let rows = [parent] + (1...100).map { OChatSessionEntry(key: "other-" + String($0)) } + children
+        let parent = AurotroneChatSessionEntry(key: parentKey, childSessions: children.map(\.key))
+        let rows = [parent] + (1...100).map { AurotroneChatSessionEntry(key: "other-" + String($0)) } + children
         let transport = TestChatTransport(historyResponses: [], listSessionsHook: { query in
             let page = Array(rows.prefix(query.limit ?? rows.count))
             return .init(ts: nil, path: nil, count: page.count, totalCount: rows.count,
                          hasMore: page.count < rows.count, defaults: nil, sessions: page)
         }, listChildSessionsHook: { _ in .init(rows: children, isComplete: true) })
-        let model = OChatViewModel(sessionKey: parentKey, transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: parentKey, transport: transport)
         func workingKeys() -> [String] {
             let input = model.activityInput(approvalPending: false, showsProgress: false)
             return ChatActivityRules.pills(input).first { $0.kind == .subagents }?.avatarKeys ?? []
@@ -45,16 +45,16 @@ struct ChatActivityTests {
     @MainActor @Test func scopedChildListPopulatesAndRetiresOffWindowChildren() async {
         actor Replies {
             var calls = 0
-            func next(parent: String) throws -> OChatChildSessionsResult {
+            func next(parent: String) throws -> AurotroneChatChildSessionsResult {
                 self.calls += 1
                 if self.calls == 2 { throw URLError(.timedOut) }
-                let child = OChatSessionEntry(
+                let child = AurotroneChatSessionEntry(
                     key: "child", parentSessionKey: parent, status: "done", subagentRunState: "paused")
                 return .init(rows: self.calls == 1 ? [child] : [], isComplete: true)
             }
         }
         let replies = Replies()
-        let model = OChatViewModel(sessionKey: "parent", transport: TestChatTransport(
+        let model = AurotroneChatViewModel(sessionKey: "parent", transport: TestChatTransport(
             historyResponses: [], listChildSessionsHook: { try await replies.next(parent: $0) }))
         let request = model.activityChildrenRequest
         await model.loadActivityChildren(request)
@@ -71,16 +71,16 @@ struct ChatActivityTests {
         ChatActivityChild(key: key, name: key, state: state, startedAt: nil, endedAt: nil, runtimeMs: nil, order: 0)
     }
 
-    private func goal(_ status: OChatSessionGoal.Status = .active) -> OChatSessionGoal {
-        OChatSessionGoal(id: "g1", objective: "Ship the trip plan", status: status, createdAt: 0, updatedAt: 0)
+    private func goal(_ status: AurotroneChatSessionGoal.Status = .active) -> AurotroneChatSessionGoal {
+        AurotroneChatSessionGoal(id: "g1", objective: "Ship the trip plan", status: status, createdAt: 0, updatedAt: 0)
     }
 
     #if os(iOS)
     @MainActor @Test func `child change suspends direct wait link until roster refreshes`() async {
-        let parent = OChatSessionEntry(key: "parent", hasActiveSubagentRun: true)
-        let child = OChatSessionEntry(
+        let parent = AurotroneChatSessionEntry(key: "parent", hasActiveSubagentRun: true)
+        let child = AurotroneChatSessionEntry(
             key: "child", parentSessionKey: parent.key, status: "running", subagentRunState: "active")
-        let model = OChatViewModel(sessionKey: parent.key, transport: TestChatTransport(
+        let model = AurotroneChatViewModel(sessionKey: parent.key, transport: TestChatTransport(
             historyResponses: [], listChildSessionsHook: { _ in .init(rows: [child], isComplete: true) }))
         model.sessions = [parent]
         let initial = model.activityChildrenRequest
@@ -96,8 +96,8 @@ struct ChatActivityTests {
     }
 
     @Test func goalSheetOnlyShowsProgressForABudget() throws {
-        func goal(budget: Double?, used: Double = 12000) -> OChatSessionGoal {
-            OChatSessionGoal(
+        func goal(budget: Double?, used: Double = 12000) -> AurotroneChatSessionGoal {
+            AurotroneChatSessionGoal(
                 id: "g1",
                 objective: "Write the plan",
                 status: .active,
@@ -125,7 +125,7 @@ struct ChatActivityTests {
 
     private func pullRequests(
         _ states: [String],
-        status: String = "ready") throws -> OSessionPullRequestSnapshot
+        status: String = "ready") throws -> AurotroneSessionPullRequestSnapshot
     {
         let rows = states.enumerated().map { index, state in
             let number = 100 + index
@@ -134,7 +134,7 @@ struct ChatActivityTests {
                 + #""url":"https://github.com/o/r/pull/\#(number)","state":"\#(state)",\#(checks)}"#
         }
         let json = #"{"pullRequests":[\#(rows.joined(separator: ","))],"rateLimited":false,"status":"\#(status)"}"#
-        return try JSONDecoder().decode(OSessionPullRequestSnapshot.self, from: Data(json.utf8))
+        return try JSONDecoder().decode(AurotroneSessionPullRequestSnapshot.self, from: Data(json.utf8))
     }
 
     @Test func `no activity shows no row at all`() {
@@ -190,8 +190,8 @@ struct ChatActivityTests {
     }
 
     @Test func `goal requests retain the target and send only fields the method accepts`() {
-        for action: OChatGoalMutation.Action in [.pause, .resume, .edit("New plan"), .clear] {
-            let mutation = OChatGoalMutation(
+        for action: AurotroneChatGoalMutation.Action in [.pause, .resume, .edit("New plan"), .clear] {
+            let mutation = AurotroneChatGoalMutation(
                 action: action,
                 sessionKey: "agent:main:test",
                 agentID: "main",
@@ -212,7 +212,7 @@ struct ChatActivityTests {
     }
 
     @Test func `a Goal the app cannot read stays out of the row`() throws {
-        let row = try JSONDecoder().decode(OChatSessionEntry.self, from: Data(#"""
+        let row = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(#"""
         {"key":"agent:main:a","goal":{"id":"g","objective":"x","status":"someday","tokensUsed":"many"}}
         """#.utf8))
         // The unknown state decodes without dropping the row, and shows no pill.
@@ -264,16 +264,16 @@ struct ChatActivityTests {
 
     private func pill(
         _ state: String,
-        checks: OSessionPullRequestSnapshot.Checks?,
+        checks: AurotroneSessionPullRequestSnapshot.Checks?,
         status: String = "ready") -> ChatActivityPill
     {
-        let pr = OSessionPullRequestSnapshot.PullRequest(
+        let pr = AurotroneSessionPullRequestSnapshot.PullRequest(
             number: 7, owner: "o", repo: "r", branch: "b", title: "T", url: "u7", state: state, checks: checks)
         return ChatActivityRules.pullRequestPills(.init(pullRequests: [pr], status: status))[0]
     }
 
     private func checks(_ state: String, failed: Int = 0, running: Int = 0, passed: Int = 0)
-        -> OSessionPullRequestSnapshot.Checks
+        -> AurotroneSessionPullRequestSnapshot.Checks
     {
         .init(state: state, passed: passed, failed: failed, skipped: 0, running: running)
     }
@@ -301,9 +301,9 @@ struct ChatActivityTests {
     }
 
     @Test func `a published PR without verified details is listed once and claims no state`() throws {
-        let verified = OSessionPullRequestSnapshot.PullRequest(
+        let verified = AurotroneSessionPullRequestSnapshot.PullRequest(
             number: 2, owner: "o", repo: "r", branch: "b", title: "Two", url: "u2", state: "open")
-        let snapshot = OSessionPullRequestSnapshot(
+        let snapshot = AurotroneSessionPullRequestSnapshot(
             pullRequests: [verified],
             taskPullRequests: [
                 .init(url: "u1", owner: "o", repo: "notes", number: 1, branch: "x"),
@@ -319,7 +319,7 @@ struct ChatActivityTests {
         #expect(list[1].title == nil)
         #expect(list[1].branch == "x")
         // The Gateway's JSON decodes the publication without its details.
-        let decoded = try JSONDecoder().decode(OSessionPullRequestSnapshot.self, from: Data(#"""
+        let decoded = try JSONDecoder().decode(AurotroneSessionPullRequestSnapshot.self, from: Data(#"""
         {"pullRequests":[],"rateLimited":false,"status":"unavailable","taskPullRequests":[{"url":"u1","owner":"o",
         "repo":"notes","number":1,"branch":"x","sourceSessionKey":"agent:main:c","sourceAgentId":"main"}]}
         """#.utf8))
@@ -333,7 +333,7 @@ struct ChatActivityTests {
         #expect(all.map(\.kind) == [.failed, .running, .passed])
         #expect(all.map(\.label).joined(separator: ", ") == "2 failed, 3 running, 4 passed")
         #expect(ChatActivityCheckRow.rows(self.checks("pending")).isEmpty)
-        let skipped = OSessionPullRequestSnapshot.Checks(
+        let skipped = AurotroneSessionPullRequestSnapshot.Checks(
             state: "passing",
             passed: 0,
             failed: 0,
@@ -343,14 +343,14 @@ struct ChatActivityTests {
     }
 
     @Test func `children keep launch order and read their state from the row`() {
-        let parent = OChatSessionEntry(key: "agent:main:p")
-        var late = OChatSessionEntry(
+        let parent = AurotroneChatSessionEntry(key: "agent:main:p")
+        var late = AurotroneChatSessionEntry(
             key: "agent:main:late", classification: "subagent", parentSessionKey: parent.key, status: "running")
         late.createdAt = 20
-        var early = OChatSessionEntry(key: "subagent:early", spawnedBy: parent.key, status: "failed")
+        var early = AurotroneChatSessionEntry(key: "subagent:early", spawnedBy: parent.key, status: "failed")
         early.createdAt = 10
-        let other = OChatSessionEntry(key: "subagent:x", parentSessionKey: "agent:main:q", status: "running")
-        let swarm = OChatSessionEntry(
+        let other = AurotroneChatSessionEntry(key: "subagent:x", parentSessionKey: "agent:main:q", status: "running")
+        let swarm = AurotroneChatSessionEntry(
             key: "subagent:s", parentSessionKey: parent.key, status: "running", swarmGroupId: "swarm:p:research")
         var activity = ChatActivityChildren()
         activity.observe(page: [late, other, early, parent, swarm], parentKey: parent.key, advertised: [])
@@ -360,9 +360,9 @@ struct ChatActivityTests {
     }
 
     @Test func `a cleared Goal in a change removes it from the row`() {
-        var row = OChatSessionEntry(key: "agent:main:a")
+        var row = AurotroneChatSessionEntry(key: "agent:main:a")
         row.goal = self.goal()
-        let cleared = OChatSessionEntry(key: "agent:main:a")
+        let cleared = AurotroneChatSessionEntry(key: "agent:main:a")
         let merged = ChatSessionSidebarModel.mergingSessionFields(cleared, fields: ["goal"], into: row)
         #expect(merged.goal == nil)
         let untouched = ChatSessionSidebarModel.mergingSessionFields(cleared, fields: ["label"], into: row)
@@ -370,8 +370,8 @@ struct ChatActivityTests {
     }
 
     @Test func `chat message text never shows Aurotrone's internal context`() {
-        func user(_ text: String) -> OChatMessage {
-            OChatMessage(role: "user", content: [.init(type: "text", text: text)], timestamp: 1)
+        func user(_ text: String) -> AurotroneChatMessage {
+            AurotroneChatMessage(role: "user", content: [.init(type: "text", text: text)], timestamp: 1)
         }
         let wrapped = """
         [Wed 2026-11-25 19:06 PST] <<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>
@@ -401,7 +401,7 @@ struct ChatActivityTests {
 
     @Test func `a literal context marker keeps blank lines in displayed and copied code`() {
         let markdown = "~~~swift\nlet marker = \"<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>\"\n\n\nprint(marker)\n~~~"
-        let message = OChatMessage(
+        let message = AurotroneChatMessage(
             role: "assistant",
             content: [.init(type: "text", text: markdown)],
             timestamp: 1)
@@ -410,8 +410,8 @@ struct ChatActivityTests {
     }
 
     @Test func `truncated internal context stays out of chat message text`() {
-        func user(_ text: String) -> OChatMessage {
-            OChatMessage(role: "user", content: [.init(type: "text", text: text)], timestamp: 1)
+        func user(_ text: String) -> AurotroneChatMessage {
+            AurotroneChatMessage(role: "user", content: [.init(type: "text", text: text)], timestamp: 1)
         }
         let openingLine = "<<<BEGIN_AUROTRONE_INTERNAL_CONTEXT>>>"
         for fragment in [openingLine, openingLine + "\nPrivate task setup"] {
@@ -440,7 +440,7 @@ struct ChatActivityTests {
             "Aurotrone runtime context:",
             "Unfinished current context.",
         ].joined(separator: lineEnding)
-        let message = OChatMessage(role: "user", content: [.init(type: "text", text: text)], timestamp: 1)
+        let message = AurotroneChatMessage(role: "user", content: [.init(type: "text", text: text)], timestamp: 1)
 
         #expect(ChatMessageVisibleText.visibleText(in: message) == "Before.\nBetween.\nAfter.")
 
@@ -453,7 +453,7 @@ struct ChatActivityTests {
             "End Aurotrone runtime context.",
             "Visible.",
         ].joined(separator: lineEnding)
-        let currentMessage = OChatMessage(
+        let currentMessage = AurotroneChatMessage(
             role: "user", content: [.init(type: "text", text: current)], timestamp: 1)
         #expect(ChatMessageVisibleText.visibleText(in: currentMessage) == "\(quotation)\nVisible.")
     }

@@ -5,9 +5,9 @@ import {
   type Context,
   type Model,
   type ModelThinkingLevel,
-} from "o/plugin-sdk/llm";
-import { ensureGlobalUndiciEnvProxyDispatcher } from "o/plugin-sdk/runtime-env";
-import { extractNonEmptyAssistantText, isLiveTestEnabled } from "o/plugin-sdk/test-live";
+} from "aurotrone/plugin-sdk/llm";
+import { ensureGlobalUndiciEnvProxyDispatcher } from "aurotrone/plugin-sdk/runtime-env";
+import { extractNonEmptyAssistantText, isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import {

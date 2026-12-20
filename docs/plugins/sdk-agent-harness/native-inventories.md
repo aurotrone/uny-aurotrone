@@ -63,7 +63,7 @@ the harness runtime:
 
 ```ts
 filterModelServiceTiers(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId?: string;
   provider: string;
   modelId: string;
@@ -88,7 +88,7 @@ A harness that owns MCP connections outside Aurotrone's in-process MCP runtime
 can implement `loadMcpToolCatalog(params)`. The callback is used by read-only
 control surfaces such as the composer Tool access view. It receives the
 authoritative session identity, runtime config, workspace, and sparse session
-MCP overrides. `mcpServerNames` is the bounded set of O-configured
+MCP overrides. `mcpServerNames` is the bounded set of Aurotrone-configured
 servers whose session policy the harness may represent. Return Aurotrone's
 `McpToolCatalog` shape for only that set.
 

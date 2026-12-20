@@ -6,9 +6,9 @@ import type {
   AgentDatabaseDeletionWorkerSnapshot,
   AgentDeletionJournalPurpose,
 } from "./agent-deletion-journal.types.js";
-import { readRegisteredAgentDatabaseRows } from "./o-agent-db-registry.read.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import type { DB } from "./o-state-db.generated.js";
+import { readRegisteredAgentDatabaseRows } from "./aurotrone-agent-db-registry.read.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 
 export function readRetainedAgentDeletionIds(database: EngineConnection): string[] {
   if (!tableExists(database, "agent_deletion_journal")) {

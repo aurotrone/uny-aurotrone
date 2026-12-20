@@ -1,7 +1,7 @@
 import type { LanguageCode } from "grammy/types";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { getOptionalTelegramRuntime } from "./runtime.js";
 import {
   fingerprintTelegramBotToken,

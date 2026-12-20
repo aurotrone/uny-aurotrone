@@ -49,7 +49,7 @@ export function MultiSelect(initial: Partial<MultiSelectProps> & { class?: strin
     onOpen: () => {},
   };
   const props = merge(defaults, initial);
-  const id = `o-multi-select-${++instanceCounter}`;
+  const id = `aurotrone-multi-select-${++instanceCounter}`;
   let field!: HTMLDivElement;
   let input!: HTMLInputElement;
   let surface!: HTMLDivElement;
@@ -198,7 +198,7 @@ export function MultiSelect(initial: Partial<MultiSelectProps> & { class?: strin
     }
   };
   return (
-    <o-multi-select class={props.class}>
+    <aurotrone-multi-select class={props.class}>
       <div
         ref={(node) => (field = node)}
         class={["multi-select", { "multi-select--open": open() }]}
@@ -321,14 +321,14 @@ export function MultiSelect(initial: Partial<MultiSelectProps> & { class?: strin
           <div class="multi-select__empty">{t("common.multiSelect.noMatches")}</div>
         </Show>
       </div>
-    </o-multi-select>
+    </aurotrone-multi-select>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-multi-select": HTMLAttributes<HTMLElement>;
+      "aurotrone-multi-select": HTMLAttributes<HTMLElement>;
     }
   }
 }

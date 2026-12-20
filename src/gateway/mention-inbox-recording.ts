@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import type { createHumanMentionPolicy, MentionSharingTarget } from "./human-mention-policy.js";
@@ -36,7 +36,7 @@ export function prepareCommittedMentionInput(input: MentionCommittedInput): bool
 }
 
 export function createMentionInputRecorder(params: {
-  getRuntimeConfig: () => OConfig;
+  getRuntimeConfig: () => AurotroneConfig;
   now: () => number;
   policy: ReturnType<typeof createHumanMentionPolicy>;
   onCapacityReached: () => void;

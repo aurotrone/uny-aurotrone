@@ -5,7 +5,7 @@ import {
   type LiveTransportQaCommandOptions as QaRunnerCommandOptions,
   type LiveTransportQaCliRegistrationOptions as QaRunnerCliRegistrationOptions,
   type QaRunnerCliRegistration,
-} from "o/plugin-sdk/qa-runner-runtime";
+} from "aurotrone/plugin-sdk/qa-runner-runtime";
 import { collectString, parseQaCliPositiveIntegerOption } from "../../cli-options.js";
 import { DEFAULT_QA_LIVE_PROVIDER_MODE, formatQaProviderModeHelp } from "../../providers/index.js";
 import type { QaTransportAdapterFactory } from "../../qa-transport-registry.js";

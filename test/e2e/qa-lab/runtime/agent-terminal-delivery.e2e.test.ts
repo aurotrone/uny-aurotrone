@@ -2,7 +2,7 @@ import { createServer, type ServerResponse } from "node:http";
 import { text as readBody } from "node:stream/consumers";
 import { setTimeout as delay } from "node:timers/promises";
 import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import { GatewayClient } from "o/plugin-sdk/gateway-runtime";
+import { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
 import { expect, it } from "vitest";
 import {
   createQaBusState,
@@ -124,7 +124,7 @@ function assistantText(message: unknown): string | undefined {
 }
 
 const isFallback = (message: unknown) =>
-  asOptionalObjectRecord(asOptionalObjectRecord(message)?.oDeliveryMirror)?.kind ===
+  asOptionalObjectRecord(asOptionalObjectRecord(message)?.aurotroneDeliveryMirror)?.kind ===
   "model-fallback";
 
 it(

@@ -55,17 +55,17 @@ function fixture(credentials = true) {
     runClientCredentialOperation(env, { kind: "identity.create", identity });
     runClientCredentialOperation(env, { kind: "token.replace", key: token, token });
   }
-  const sourcePath = path.join(root, "state", "o.sqlite");
+  const sourcePath = path.join(root, "state", "aurotrone.sqlite");
   fs.mkdirSync(path.dirname(sourcePath), { recursive: true });
   return { env, identity, token, sourcePath };
 }
 
 function createAnchor(source: DatabaseSync) {
   source.exec(
-    "CREATE TABLE o_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL CHECK (engine = 'postgres'), schema TEXT NOT NULL)",
+    "CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL CHECK (engine = 'postgres'), schema TEXT NOT NULL)",
   );
   source
-    .prepare("INSERT INTO o_engine_anchor VALUES (?, 'postgres', ?)")
+    .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
     .run(storeId, namespace);
 }
 
@@ -92,7 +92,7 @@ it("preserves prepared credential absence during fresh bootstrap", async () => {
   ).toThrow("Cannot acquire local credentials during shared bootstrap.");
   expect(fs.existsSync(resolveClientCredentialStorePath(f.env))).toBe(false);
   expect(
-    source.prepare("SELECT name FROM sqlite_schema WHERE name = 'o_engine_anchor'").get(),
+    source.prepare("SELECT name FROM sqlite_schema WHERE name = 'aurotrone_engine_anchor'").get(),
   ).toBeUndefined();
   runSqliteImmediateTransactionSync(source, () => {
     createAnchor(source);
@@ -237,10 +237,10 @@ describe("fresh PostgreSQL client credential binding", () => {
       },
     });
     using resumed = openNodeSqliteDatabase(f.sourcePath);
-    const anchor = resumed.prepare("SELECT * FROM o_engine_anchor").all();
+    const anchor = resumed.prepare("SELECT * FROM aurotrone_engine_anchor").all();
     expect(anchor).toEqual([{ store_id: storeId, engine: "postgres", schema: namespace }]);
     bind(resumed, f);
-    expect(resumed.prepare("SELECT * FROM o_engine_anchor").all()).toEqual(anchor);
+    expect(resumed.prepare("SELECT * FROM aurotrone_engine_anchor").all()).toEqual(anchor);
     expect(localSnapshot(f.env)).toMatchObject({
       receipt: {
         phase: "complete",
@@ -293,7 +293,7 @@ describe("fresh PostgreSQL client credential binding", () => {
       }),
     ).toThrow("fixture first anchor rollback");
     expect(
-      source.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'o_engine_anchor'").get(),
+      source.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'aurotrone_engine_anchor'").get(),
     ).toBeUndefined();
     expect(localSnapshot(f.env)).toEqual(previous);
     runSqliteImmediateTransactionSync(source, () => {
@@ -339,7 +339,7 @@ describe("fresh PostgreSQL client credential binding", () => {
     createAnchor(source);
     bind(source, f);
     const previous = localSnapshot(f.env);
-    source.prepare("UPDATE o_engine_anchor SET store_id = ?").run("another-store");
+    source.prepare("UPDATE aurotrone_engine_anchor SET store_id = ?").run("another-store");
     expect(() => bind(source, f)).toThrow(/previous shared database/);
     expect(localSnapshot(f.env)).toEqual(previous);
   });
@@ -399,9 +399,9 @@ describe("fresh PostgreSQL client credential binding", () => {
   ])("rejects $label before changing the local receipt", ({ rows }) => {
     const f = fixture();
     using source = openNodeSqliteDatabase(f.sourcePath);
-    source.exec("CREATE TABLE o_engine_anchor (store_id, engine, schema)");
+    source.exec("CREATE TABLE aurotrone_engine_anchor (store_id, engine, schema)");
     for (const row of rows) {
-      source.prepare("INSERT INTO o_engine_anchor VALUES (?, ?, ?)").run(...row);
+      source.prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, ?, ?)").run(...row);
     }
     const previous = localSnapshot(f.env);
     expect(() => bind(source, f)).toThrow(/Invalid PostgreSQL anchor identity/);
@@ -411,7 +411,7 @@ describe("fresh PostgreSQL client credential binding", () => {
   it("rejects missing anchor identity columns before changing the local receipt", () => {
     const f = fixture();
     using source = openNodeSqliteDatabase(f.sourcePath);
-    source.exec("CREATE TABLE o_engine_anchor (store_id TEXT)");
+    source.exec("CREATE TABLE aurotrone_engine_anchor (store_id TEXT)");
     const previous = localSnapshot(f.env);
     expect(() => bind(source, f)).toThrow(/no such column/);
     expect(localSnapshot(f.env)).toEqual(previous);

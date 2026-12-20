@@ -7,15 +7,15 @@ import {
   createConfigWriteAuditRecordBase,
   finalizeConfigWriteAuditRecord,
 } from "../config/io.audit.js";
-import { writeOConfig } from "../config/test-helpers.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
 import { runInitialConfigWriteHealth } from "../flows/doctor-health-contribution-runners.config.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
 import { createTestModelDefinition } from "./test-runtime-config-helpers.js";
 
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 
 it("strips an audit-proven generated fallback row and rematerializes catalog capabilities", async () => {
   await withDoctorConfigPreflightHome(async (home) => {
@@ -36,7 +36,7 @@ it("strips an audit-proven generated fallback row and rematerializes catalog cap
           baseUrl: "https://chatgpt.com/backend-api/codex",
           models: [model],
         };
-        const configPath = await writeOConfig(home, {
+        const configPath = await writeAurotroneConfig(home, {
           gateway: { mode: "local" },
           models: { providers: { openai: provider } },
         });

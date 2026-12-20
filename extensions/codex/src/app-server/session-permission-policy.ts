@@ -1,12 +1,12 @@
 import { hostname as readHostName } from "node:os";
-import type { EmbeddedRunAttemptParamsV2 } from "o/plugin-sdk/agent-harness-runtime";
-import { isPathInside } from "o/plugin-sdk/file-access-runtime";
-import { readNonBlankString } from "o/plugin-sdk/string-coerce-runtime";
+import type { EmbeddedRunAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
+import { readNonBlankString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type {
   CodexAppServerManagedApprovalPolicy,
   CodexAppServerRuntimeOptions,
   CodexPluginConfig,
-  OExecMode,
+  AurotroneExecMode,
 } from "./config-contracts.js";
 import { selectGuardianSandbox } from "./config-exec-policy.js";
 import {
@@ -23,7 +23,7 @@ type SessionPermissionMode = NonNullable<EmbeddedRunAttemptParamsV2["permissionM
 export type CodexEffectiveSessionPermissionPolicy = {
   mode: SessionPermissionMode;
   root: string;
-  execMode: OExecMode;
+  execMode: AurotroneExecMode;
 };
 
 export const CODEX_SESSION_PERMISSION_EXEC_MODES = {
@@ -31,7 +31,7 @@ export const CODEX_SESSION_PERMISSION_EXEC_MODES = {
   guarded: "ask",
   workspace: "auto",
   full: "full",
-} satisfies Record<SessionPermissionMode, OExecMode>;
+} satisfies Record<SessionPermissionMode, AurotroneExecMode>;
 
 type CodexSessionPermissionTuple = {
   approvalPolicy: CodexAppServerManagedApprovalPolicy;
@@ -72,7 +72,7 @@ function requirementsAllowTuple(
 
 function tightenTupleForExecMode(
   tuple: CodexSessionPermissionTuple,
-  execMode: OExecMode | undefined,
+  execMode: AurotroneExecMode | undefined,
   requiresPerCommandApproval: boolean,
 ): CodexSessionPermissionTuple {
   switch (execMode) {
@@ -158,7 +158,7 @@ export function applyCodexSessionPermissionPolicy(params: {
   canUseAutoReview: boolean;
   requirementsToml?: string;
   policyLocked?: boolean;
-  execMode?: OExecMode;
+  execMode?: AurotroneExecMode;
 }): CodexAppServerRuntimeOptions {
   if (!params.permissionMode) {
     return params.appServer;

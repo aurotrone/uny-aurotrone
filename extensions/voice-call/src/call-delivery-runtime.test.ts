@@ -1,21 +1,21 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import path from "node:path";
-import type { ChannelOutboundAdapter } from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { ChannelOutboundAdapter } from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createOutboundTestPlugin,
   createTestPluginGatewayRuntime,
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
-import { deleteSessionEntry, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { readVisibleSessionTranscriptMessageEntries } from "o/plugin-sdk/session-transcript-runtime";
-import { closeOAgentDatabasesAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+import { deleteSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { readVisibleSessionTranscriptMessageEntries } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { closeAurotroneAgentDatabasesAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createCallDeliveryRuntime } from "./call-delivery-runtime.js";
 import { normalizeVoiceCallConfig } from "./config.js";
@@ -30,10 +30,10 @@ import {
 } from "./manager.test-harness.js";
 
 describe("call delivery runtime", () => {
-  let testState: OTestState;
+  let testState: AurotroneTestState;
 
   beforeEach(async () => {
-    testState = await createOTestState({
+    testState = await createAurotroneTestState({
       label: "voice-call-delivery",
       applyEnv: true,
     });
@@ -91,7 +91,7 @@ describe("call delivery runtime", () => {
         ...requester,
         entry: requesterEntry(requester.sessionId),
       });
-      onTestFinished(() => closeOAgentDatabasesAsync());
+      onTestFinished(() => closeAurotroneAgentDatabasesAsync());
     }
     const coreConfig = {
       agents: {
@@ -99,7 +99,7 @@ describe("call delivery runtime", () => {
         entries: { owner: {} },
       },
       session: { store: requester.storePath },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const config = normalizeVoiceCallConfig({
       reports: { enabled: true, summaryModel: "provider/summary" },
       ...(options.webchat ? { live: { transcript: true } } : {}),

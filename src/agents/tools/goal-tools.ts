@@ -12,7 +12,7 @@ import {
 } from "../../config/sessions/goals.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import type { SessionGoal } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
 import {
   GOAL_CONTINUATION_SOURCE_TOOL,
@@ -34,7 +34,7 @@ type GoalToolOptions = {
   agentSessionKey?: string;
   runSessionKey?: string;
   sessionAgentId?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   pluginExecutionAuthority?: AdmittedRunOperatorAuthority;
 };
 

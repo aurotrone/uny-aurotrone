@@ -67,16 +67,16 @@ suite.define(() => {
     await page.locator(".new-session-page__message").fill("Explain the project architecture");
     await page.locator(".new-session-page__message").press("Enter");
     await page.waitForURL(`${suite.server.baseUrl}terminal/native-cli`);
-    const terminalPage = page.locator("o-terminal-page");
+    const terminalPage = page.locator("aurotrone-terminal-page");
     await terminalPage.locator(".tp-host canvas").waitFor();
     await terminalPage.locator(".tabstrip-tab.is-live").waitFor();
     expect(await page.locator(".new-session-page__message").count()).toBe(0);
-    expect(await page.locator("o-app-sidebar").isVisible()).toBe(true);
+    expect(await page.locator("aurotrone-app-sidebar").isVisible()).toBe(true);
     expect(await page.evaluate(() => history.length)).toBe(historyLength);
-    const dock = page.locator("o-terminal-panel").filter({
+    const dock = page.locator("aurotrone-terminal-panel").filter({
       has: page.locator(".tp-host"),
     });
-    expect(await page.locator("o-terminal-panel .tp-header:visible").count()).toBe(1);
+    expect(await page.locator("aurotrone-terminal-panel .tp-header:visible").count()).toBe(1);
     expect((await gateway.waitForRequest("sessions.catalog.startTerminal")).params).toMatchObject({
       catalogId: "codex",
       initialMessage: "Explain the project architecture",
@@ -154,16 +154,16 @@ suite.define(() => {
     } else {
       await row.click({ button: "right" });
       await page
-        .locator("o-catalog-session-menu")
+        .locator("aurotrone-catalog-session-menu")
         .getByRole("menuitem", { name: "Open in terminal", exact: true })
         .click();
     }
     await page.waitForURL(
       `${suite.server.baseUrl}terminal?catalog=codex&host=gateway%3Alocal&thread=resume-thread`,
     );
-    await page.locator("o-terminal-page .tp-host canvas").waitFor();
+    await page.locator("aurotrone-terminal-page .tp-host canvas").waitFor();
     await pollAttribute(row.getByRole("link"), "aria-current").toBe("page");
-    expect(await page.locator("o-terminal-panel .tp-header:visible").count()).toBe(1);
+    expect(await page.locator("aurotrone-terminal-panel .tp-header:visible").count()).toBe(1);
     expect((await gateway.waitForRequest("terminal.open")).params).toMatchObject({
       catalog: { catalogId: "codex", hostId: "gateway:local", threadId: "resume-thread" },
     });

@@ -111,7 +111,7 @@ export function createGatewayChatUserTurnController(params: {
     : params.client?.authenticatedUserProfile?.profileId;
   const suggestedBy = readSuggestedBy(
     recoveredInput
-      ? recoveredInput.target.message["__o"]?.suggestedBy
+      ? recoveredInput.target.message["__aurotrone"]?.suggestedBy
       : params.client?.internal?.suggestedBy,
   );
   const toolCaller = params.client?.internal?.agentToolCaller;
@@ -133,13 +133,13 @@ export function createGatewayChatUserTurnController(params: {
       ? { ...params.client, internal: { ...params.client.internal, syntheticClient: undefined } }
       : params.client;
   const selectedMentions =
-    recoveredInput?.target.message["__o"]?.humanMentions ?? request.mentions;
+    recoveredInput?.target.message["__aurotrone"]?.humanMentions ?? request.mentions;
   const humanInput =
     !mentionClient?.internal?.syntheticClient &&
     (!request.systemInputProvenance || request.systemInputProvenance.kind === "external_user");
   const sourceClients = humanInput ? normalizeMessageClientSources([request.clientInfo]) : [];
   const recordedZone = asOptionalRecord(
-    recoveredInput?.target.message["__o"]?.transport,
+    recoveredInput?.target.message["__aurotrone"]?.transport,
   )?.senderTimeZone;
   const senderTimeZone = recoveredInput
     ? recordedZone === null
@@ -198,7 +198,7 @@ export function createGatewayChatUserTurnController(params: {
   const onPersistenceError = (error: unknown) =>
     params.warn(`gateway user transcript persistence failed: ${formatForLog(error)}`);
   const selectedCommittedMentions = (message: UserTurnOriginalInputCommit["message"]) => {
-    const stored = message["__o"]?.humanMentions;
+    const stored = message["__aurotrone"]?.humanMentions;
     const text =
       extractTextFromChatContent(message.content, {
         joinWith: "\n",
@@ -288,7 +288,7 @@ export function createGatewayChatUserTurnController(params: {
           return null;
         }
         const userMessage: PersistedUserTurnMessage = next;
-        const metadata = { ...asOptionalRecord(Reflect.get(next, "__o")) };
+        const metadata = { ...asOptionalRecord(Reflect.get(next, "__aurotrone")) };
         delete metadata.activeSteer;
         delete metadata.chatRequestIdentity;
         delete metadata.suppressCommandInterpretation;
@@ -317,7 +317,7 @@ export function createGatewayChatUserTurnController(params: {
               }
             : {}),
           ...(contextFreeCommand ? { excludeFromContext: true } : {}),
-          __o: {
+          __aurotrone: {
             ...metadata,
             ...(request.activeSteer
               ? {

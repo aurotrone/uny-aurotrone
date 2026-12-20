@@ -125,7 +125,7 @@ def sample(label, kind):
                 [NODE, HERE / "owner-config.mjs", OPTIONS.owner], env=ENV, text=True,
             ))
             for key in ["PNPM_CONFIG_STORE_DIR", "npm_config_store_dir"]:
-                assert config["env"][key] == "/tmp/o-deps/data/pnpm/store"
+                assert config["env"][key] == "/tmp/aurotrone-deps/data/pnpm/store"
                 env[key] = str(ROOT / "store/builder")
             owner = {
                 "sha256": hashlib.sha256(OPTIONS.owner.read_bytes()).hexdigest(),

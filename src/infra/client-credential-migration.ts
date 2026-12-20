@@ -1,8 +1,8 @@
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-maintenance-context.js";
+import { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-maintenance-context.js";
 import { chunkItems } from "../utils/chunk-items.js";
 import {
   sourceRows,
@@ -442,7 +442,7 @@ export function prepareClientCredentialMigration(
     return;
   }
   const env = resolveStateClientCredentialEnvironment(options);
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   const capture =
     options.capture ??
     getUpdateDoctorMigrationSource(options.path) ??

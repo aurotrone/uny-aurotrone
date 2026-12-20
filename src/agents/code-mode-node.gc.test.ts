@@ -63,7 +63,7 @@ it("warns through the memory port with parked-cell attribution, bounded cadence,
   const now = vi.spyOn(performance, "now").mockReturnValue(0);
   const retirements: unknown[] = [];
   const onRetirement = (workerId: unknown) => retirements.push(workerId);
-  const storm = channel("o.code-mode.gc-storm");
+  const storm = channel("aurotrone.code-mode.gc-storm");
   storm.subscribe(onRetirement);
   const rejectionEvents = ["unhandledRejection", "rejectionHandled"] as const;
   const listenerSnapshots = rejectionEvents.map(

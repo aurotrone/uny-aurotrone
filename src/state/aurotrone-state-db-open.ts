@@ -52,37 +52,37 @@ import {
 } from "../infra/update-doctor-migration-context.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { AurotroneStateDatabaseCache } from "./o-state-db-cache.js";
+import { openAuroStateDatabaseCache } from "./aurotrone-state-db-cache.js";
 import {
   AUROTRONE_STATE_SCHEMA_VERSION,
   CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION,
-  type OStateDatabase,
-} from "./o-state-db-contract.js";
+  type AurotroneStateDatabase,
+} from "./aurotrone-state-db-contract.js";
 import {
   CRON_DEFAULT_STORE_IDENTITY_SCHEMA_VERSION,
   migrateCronDefaultStoreIdentity,
   resolveCronIdentityMigrationDefaultStoreKey,
-} from "./o-state-db-cron-identity-migration.js";
-import { stateEngineInput } from "./o-state-db-engine-input.js";
+} from "./aurotrone-state-db-cron-identity-migration.js";
+import { stateEngineInput } from "./aurotrone-state-db-engine-input.js";
 import {
   admitStatePostgres,
   inspectStateSqlite,
   stateEngineSchema,
-} from "./o-state-db-engine.js";
-import { openTrackedStateDatabase } from "./o-state-db-handle.js";
+} from "./aurotrone-state-db-engine.js";
+import { openTrackedStateDatabase } from "./aurotrone-state-db-handle.js";
 import {
   prepareStateDatabaseInitialization,
   type StateDatabaseInitialization,
-} from "./o-state-db-initialization.js";
-import { ensureOStatePermissions } from "./o-state-db-permissions.js";
-import { executeExistingOStateRead } from "./o-state-db-readonly.js";
+} from "./aurotrone-state-db-initialization.js";
+import { ensureAurotroneStatePermissions } from "./aurotrone-state-db-permissions.js";
+import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
 import {
   admitStateSchemaFacts,
   assertSupportedStateSchemaVersion,
   readStateSchemaContentVersion,
-} from "./o-state-db-schema-version.js";
-import { assertOStateWriteAllowed } from "./o-state-ownership.js";
-import { advanceStateSchemaContentVersion } from "./o-state-schema-publication.js";
+} from "./aurotrone-state-db-schema-version.js";
+import { assertAurotroneStateWriteAllowed } from "./aurotrone-state-ownership.js";
+import { advanceStateSchemaContentVersion } from "./aurotrone-state-schema-publication.js";
 
 const stateDbLog = createSubsystemLogger("state/db");
 
@@ -104,16 +104,16 @@ type UnpublishedStateDatabaseOptions = {
 
 export function openUnpublishedStateDatabase(
   params: UnpublishedStateDatabaseOptions,
-): OStateDatabase {
+): AurotroneStateDatabase {
   return runStateOpenSteps(openUnpublishedStateDatabaseSteps(params));
 }
 
 type StateOpenStep = { run(): void; runAsync(): Promise<void> };
-type StateOpenSteps = Generator<StateOpenStep, OStateDatabase, void>;
+type StateOpenSteps = Generator<StateOpenStep, AurotroneStateDatabase, void>;
 
 export function runStateOpenSteps<Input>(
-  operation: Generator<{ run(): Input }, OStateDatabase, Input>,
-): OStateDatabase {
+  operation: Generator<{ run(): Input }, AurotroneStateDatabase, Input>,
+): AurotroneStateDatabase {
   let step = operation.next();
   while (!step.done) {
     try {
@@ -127,13 +127,13 @@ export function runStateOpenSteps<Input>(
 
 export async function openUnpublishedStateDatabaseAsync(
   params: UnpublishedStateDatabaseOptions,
-): Promise<OStateDatabase> {
+): Promise<AurotroneStateDatabase> {
   return runStateOpenStepsAsync(openUnpublishedStateDatabaseSteps(params));
 }
 
 export async function runStateOpenStepsAsync<Input>(
-  operation: Generator<{ runAsync(): Promise<Input> }, OStateDatabase, Input>,
-): Promise<OStateDatabase> {
+  operation: Generator<{ runAsync(): Promise<Input> }, AurotroneStateDatabase, Input>,
+): Promise<AurotroneStateDatabase> {
   resolveSqliteInspectionSignal(getAsyncWorkSignal())?.throwIfAborted();
   let step = withEngineStoreAdmission(() => operation.next());
   while (!step.done) {
@@ -163,7 +163,7 @@ function* openUnpublishedStateDatabaseSteps(
     throw new Error("SQLite database file identity changed before existing-only open");
   }
   if (!original && !schemaOwned) {
-    let opened: OStateDatabase | undefined;
+    let opened: AurotroneStateDatabase | undefined;
     const options = { databasePath: params.pathname, busyTimeoutMs: params.busyTimeoutMs };
     try {
       yield {
@@ -184,7 +184,7 @@ function* openUnpublishedStateDatabaseSteps(
       return opened;
     } catch (error) {
       const errors = opened
-        ? AurotroneStateDatabaseCache.closeUnpublishedOStateDatabaseHandle(opened)
+        ? openAuroStateDatabaseCache.closeUnpublishedAurotroneStateDatabaseHandle(opened)
         : [];
       if (errors.length > 0) {
         throw createSqliteLifecycleAggregateError(
@@ -206,7 +206,7 @@ function* openUnpublishedStateDatabaseSteps(
   );
   if (!original) {
     quarantineOrphanedSqliteSidecars(params.pathname);
-    ensureOStatePermissions(params.pathname, params.env, { createDirectory: true });
+    ensureAurotroneStatePermissions(params.pathname, params.env, { createDirectory: true });
     prepareSqliteDatabaseDirectory(params.pathname);
   }
   return yield* openNativeStateDatabase(params, initialization, original);
@@ -237,7 +237,7 @@ function* openNativeStateDatabase(
   });
   let walMaintenance: SqliteWalMaintenance | undefined;
   let selected: EngineConnection = db;
-  let sqlite: OStateDatabase | undefined;
+  let sqlite: AurotroneStateDatabase | undefined;
   try {
     assertSameFile();
     enableNodeSqliteKyselyStatementCache(db);
@@ -246,7 +246,7 @@ function* openNativeStateDatabase(
     let credentialCustody: ClientCredentialCustody | null | undefined;
     const initializeSqliteSchema = () => {
       params.ensureSchema(db, initialization, credentialCustody);
-      ensureOStatePermissions(params.pathname, params.env);
+      ensureAurotroneStatePermissions(params.pathname, params.env);
       assertSameFile();
     };
     const openSelected = (prepareJournalOnly = false) => {
@@ -316,7 +316,7 @@ function* openNativeStateDatabase(
           throw error;
         },
         openSqlite: () => {
-          assertOStateWriteAllowed({
+          assertAurotroneStateWriteAllowed({
             database: db,
             databasePath: params.pathname,
             env: params.env,
@@ -337,7 +337,7 @@ function* openNativeStateDatabase(
             };
             return;
           }
-          ensureOStatePermissions(params.pathname, params.env);
+          ensureAurotroneStatePermissions(params.pathname, params.env);
           const maintenance = runWithSqliteBusyTimeout(
             db,
             busyTimeoutMs,
@@ -346,7 +346,7 @@ function* openNativeStateDatabase(
               configureSqlitePreSchemaPragmas(db, { busyTimeoutMs });
               walMaintenance = configureSqliteConnectionPragmas(db, {
                 busyTimeoutMs,
-                databaseLabel: "o-state",
+                databaseLabel: "aurotrone-state",
                 databasePath: params.pathname,
                 onCheckpointError: (error) =>
                   stateDbLog.warn("Shared-state WAL maintenance failed", {
@@ -408,7 +408,7 @@ function* openNativeStateDatabase(
         let fromVersion = params.clientCredentialMigrationFromVersion;
         if (fromVersion === undefined) {
           if (engine && inspectStateSqlite(db).hasEngineAnchor) {
-            const read = await executeExistingOStateRead(
+            const read = await executeExistingAurotroneStateRead(
               { path: params.pathname, env: params.env },
               {
                 type: "stateBootstrap.inspect",
@@ -482,7 +482,7 @@ function* openNativeStateDatabase(
       installSqliteRowWatch(db, requireNodeSqlite(), getAdmittedSqliteSchemaFacts);
       return sqlite;
     }
-    assertOStateWriteAllowed({
+    assertAurotroneStateWriteAllowed({
       database: selected,
       databasePath: params.pathname,
       env: params.env,
@@ -498,7 +498,7 @@ function* openNativeStateDatabase(
       },
     };
   } catch (error) {
-    const errors = AurotroneStateDatabaseCache.closeUnpublishedOStateDatabaseHandle({
+    const errors = openAuroStateDatabaseCache.closeUnpublishedAurotroneStateDatabaseHandle({
       db: selected,
       path: params.pathname,
       walMaintenance,

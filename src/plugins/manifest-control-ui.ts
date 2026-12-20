@@ -8,13 +8,13 @@ import type {
 
 export function controlUiSource(packageManifest: Record<string, unknown>): string | undefined {
   const source = isRecord(packageManifest.aurotrone)
-    ? packageManifest.o.controlUi
+    ? packageManifest.aurotrone.controlUi
     : undefined;
   if (source === undefined) {
     return undefined;
   }
   if (typeof source !== "string" || !source.trim()) {
-    throw new Error("package.json o.controlUi must name a browser source entrypoint.");
+    throw new Error("package.json aurotrone.controlUi must name a browser source entrypoint.");
   }
   return source;
 }

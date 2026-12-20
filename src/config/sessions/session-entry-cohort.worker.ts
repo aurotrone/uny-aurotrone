@@ -8,14 +8,14 @@ import type { EngineConnection } from "../../infra/sql-connection.js";
 import { runSqliteReadOperationSync } from "../../infra/sqlite-schema-facts.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import {
-  assertOAgentDatabaseIdentity,
-  readOAgentDatabaseIdentity,
-} from "../../state/o-agent-db-identity.js";
+  assertAurotroneAgentDatabaseIdentity,
+  readAurotroneAgentDatabaseIdentity,
+} from "../../state/aurotrone-agent-db-identity.js";
 import {
-  withOAgentDatabaseReadOnly,
-  type OAgentReadOnlyDatabase,
-} from "../../state/o-agent-db-readonly.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
+  withAurotroneAgentDatabaseReadOnly,
+  type AurotroneAgentReadOnlyDatabase,
+} from "../../state/aurotrone-agent-db-readonly.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 import { resolveSessionLifecycleTimestampsWithHeader } from "./lifecycle-timestamps.js";
 import type { SessionColdArchive } from "./session-accessor.sqlite-archive-types.js";
 import { readExactSessionEntryFactsInDatabase } from "./session-accessor.sqlite-entry-facts.worker.js";
@@ -48,27 +48,27 @@ function readSessionColdTranscripts(
   ).rows;
 }
 
-export function createSessionEntryReadScope(capturedDatabase?: OAgentReadOnlyDatabase) {
+export function createSessionEntryReadScope(capturedDatabase?: AurotroneAgentReadOnlyDatabase) {
   return {
     assertCanonicalRead: (
-      database: OAgentReadOnlyDatabase,
+      database: AurotroneAgentReadOnlyDatabase,
       expectedIdentity: SessionExactEntriesWorkerInput["expectedIdentity"],
     ) => {
       if (expectedIdentity) {
-        assertOAgentDatabaseIdentity(database, expectedIdentity);
+        assertAurotroneAgentDatabaseIdentity(database, expectedIdentity);
       }
       if (!capturedDatabase) {
         assertCanonicalSqliteSessionKeysCurrent(database);
       }
     },
     readDatabase: <T>(
-      read: (database: OAgentReadOnlyDatabase) => T,
-      options: Parameters<typeof withOAgentDatabaseReadOnly>[1],
+      read: (database: AurotroneAgentReadOnlyDatabase) => T,
+      options: Parameters<typeof withAurotroneAgentDatabaseReadOnly>[1],
     ) =>
       capturedDatabase
         ? { found: true as const, value: read(capturedDatabase) }
-        : withOAgentDatabaseReadOnly(read, options),
-    snapshot: <T>(database: OAgentReadOnlyDatabase, read: () => T) =>
+        : withAurotroneAgentDatabaseReadOnly(read, options),
+    snapshot: <T>(database: AurotroneAgentReadOnlyDatabase, read: () => T) =>
       capturedDatabase?.db === database.db && database.db.isTransaction
         ? read()
         : runSqliteReadSnapshotSync(database.db, read),
@@ -76,7 +76,7 @@ export function createSessionEntryReadScope(capturedDatabase?: OAgentReadOnlyDat
 }
 
 export function readSessionEntryCohort(
-  database: OAgentReadOnlyDatabase,
+  database: AurotroneAgentReadOnlyDatabase,
   input: SessionEntryCohortRequest,
   readEntries: (request: SessionExactEntriesWorkerInput) => SessionExactEntriesWorkerResult,
 ): SessionEntryCohortResult {
@@ -104,7 +104,7 @@ export function readSessionEntryCohort(
   if (runtimeTarget && !input.sessionKeys.includes(runtimeTarget.sessionKey)) {
     throw new Error("Session runtime target must belong to its entry cohort");
   }
-  const source = readOAgentDatabaseIdentity(database);
+  const source = readAurotroneAgentDatabaseIdentity(database);
   if (typeof source.identity !== "string") {
     throw new Error("Session entry cohort requires its admitted durable owner");
   }
@@ -223,10 +223,10 @@ export function readSessionEntryCohort(
 }
 
 export function readSessionEntryDataInDatabase(
-  database: OAgentReadOnlyDatabase,
+  database: AurotroneAgentReadOnlyDatabase,
   sessionKey: string,
 ): SessionEntryCohortResult {
-  const source = readOAgentDatabaseIdentity(database);
+  const source = readAurotroneAgentDatabaseIdentity(database);
   const identity = source.identity;
   if (typeof identity !== "string") {
     throw new Error("Session entry read requires its admitted durable owner");

@@ -21,7 +21,7 @@ export function writeFeaturePluginScaffold(params: {
   const files: Record<string, string> = {
     "package.json": JSON.stringify(
       {
-        name: `o-plugin-${params.id}`,
+        name: `aurotrone-plugin-${params.id}`,
         version: "0.1.0",
         type: "module",
         private: true,
@@ -30,7 +30,7 @@ export function writeFeaturePluginScaffold(params: {
           validate: "aurotrone plugins validate --json",
           pack: "aurotrone plugins pack --json",
         },
-        files: ["dist", "o.plugin.json", "README.md"],
+        files: ["dist", "aurotrone.plugin.json", "README.md"],
         peerDependencies: { aurotrone: `>=${VERSION}` },
         dependencies: { typebox: "^1.3.17" },
         devDependencies: { aurotrone: "latest", esbuild: "0.28.2", typescript: "7.0.2" },
@@ -38,14 +38,14 @@ export function writeFeaturePluginScaffold(params: {
           extensions: ["./dist/index.js"],
           controlUi: "./src/control-ui.ts",
           compat: { pluginApi: `>=${VERSION}` },
-          build: { oVersion: VERSION },
+          build: { aurotroneVersion: VERSION },
         },
       },
       null,
       2,
     ),
     "src/contract.ts": `import { Type } from "typebox";
-import { defineFeatureContract } from "o/plugin-sdk/feature-contract";
+import { defineFeatureContract } from "aurotrone/plugin-sdk/feature-contract";
 
 export const contract = defineFeatureContract({
   pluginId: ${literal(params.id)},
@@ -61,7 +61,7 @@ export const contract = defineFeatureContract({
   events: {},
 });
 `,
-    "src/index.ts": `import { defineFeaturePlugin } from "o/plugin-sdk/feature-plugin";
+    "src/index.ts": `import { defineFeaturePlugin } from "aurotrone/plugin-sdk/feature-plugin";
 import { contract } from "./contract.js";
 
 export default defineFeaturePlugin({
@@ -79,8 +79,8 @@ export default defineFeaturePlugin({
   },
 });
 `,
-    "src/control-ui.ts": `import { defineControlUiPlugin } from "o/plugin-sdk/control-ui";
-import { createFeatureClient } from "o/plugin-sdk/feature-contract";
+    "src/control-ui.ts": `import { defineControlUiPlugin } from "aurotrone/plugin-sdk/control-ui";
+import { createFeatureClient } from "aurotrone/plugin-sdk/feature-contract";
 import { contract } from "./contract.js";
 import "./control-ui.css";
 
@@ -164,7 +164,7 @@ export default defineControlUiPlugin({
 .feature-draft-page button, .feature-draft-composer button { justify-self: start; padding: 8px 14px; border-radius: 6px; color: var(--accent-foreground, var(--text)); background: var(--accent); border: 0; font: inherit; }
 .feature-draft-page output { white-space: pre-wrap; }
 `,
-    "o.plugin.json": JSON.stringify(
+    "aurotrone.plugin.json": JSON.stringify(
       {
         id: params.id,
         name: params.name,
@@ -195,7 +195,7 @@ aurotrone plugins install .
 
 Installation applies the plugin in the running local Gateway. If the Gateway is stopped, start it to load the saved installation.
 
-Native UI is available by default once the plugin is enabled, with no Labs opt-in. An existing advanced native UI opt-out remains honored; see https://docs.o.ai/plugins/feature-plugins#enable-custom-plugin-ui.
+Native UI is available by default once the plugin is enabled, with no Labs opt-in. An existing advanced native UI opt-out remains honored; see https://docs.aurotrone.ai/plugins/feature-plugins#enable-custom-plugin-ui.
 
 Select ${params.name} in the Control UI sidebar. Open **Plugins > Customize UI** and choose Draft composer to try the replacement; choose Built-in to restore it.
 

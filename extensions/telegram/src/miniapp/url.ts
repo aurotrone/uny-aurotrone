@@ -1,20 +1,20 @@
 import {
-  type OConfig,
+  type AurotroneConfig,
   resolveGatewayPublicOrigin,
-} from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/config-contracts";
 import {
   resolveTailnetHostWithRunner,
   type TailscaleStatusCommandRunner,
-} from "o/plugin-sdk/core";
-import { runCommandWithTimeout } from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/core";
+import { runCommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
 import { normalizeControlUiBasePath } from "../control-ui-base-path.js";
 
-export const TELEGRAM_MINIAPP_PATH_PREFIX = "/__o_tg_miniapp/";
+export const TELEGRAM_MINIAPP_PATH_PREFIX = "/__aurotrone_tg_miniapp/";
 export const TELEGRAM_MINIAPP_URL_ERROR =
   "Mini App needs an HTTPS gateway URL. Configure an allowed HTTPS `gateway.publicOrigin` or Tailscale Serve/Funnel, then retry /controlui.";
 
 export async function resolveTelegramMiniAppUrls(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   runCommand?: TailscaleStatusCommandRunner;
 }) {
   const publicOrigin = resolveGatewayPublicOrigin(params.cfg);

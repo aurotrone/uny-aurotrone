@@ -1,14 +1,14 @@
 import Foundation
 import SQLite3
 
-extension OClientCredentialStore {
+extension AurotroneClientCredentialStore {
     private static let tokenTrimCharacters = CharacterSet(charactersIn:
         "\u{0009}\u{000A}\u{000B}\u{000C}\u{000D}\u{0020}\u{00A0}\u{1680}" +
             "\u{2000}\u{2001}\u{2002}\u{2003}\u{2004}\u{2005}\u{2006}\u{2007}\u{2008}\u{2009}\u{200A}" +
             "\u{2028}\u{2029}\u{202F}\u{205F}\u{3000}\u{FEFF}")
 
     public func execute(_ operation: ClientCredentialOperation) throws -> ClientCredentialResult {
-        func missing() -> ONativeStateError {
+        func missing() -> AurotroneNativeStateError {
             .init("Invalid local credential operation")
         }
         switch operation.kind {
@@ -23,7 +23,7 @@ extension OClientCredentialStore {
             result.identity = try createIdentity(identity)
             return result
         case .identityRepair:
-            throw ONativeStateError("Identity repair requires the local migration owner")
+            throw AurotroneNativeStateError("Identity repair requires the local migration owner")
         case .tokenRead, .tokenReplace, .tokenRemove, .tokenList:
             return try self.tokenOperation(operation)
         case .socketRead:
@@ -83,7 +83,7 @@ extension OClientCredentialStore {
     }
 
     private func tokenOperation(_ operation: ClientCredentialOperation) throws -> ClientCredentialResult {
-        func missing() -> ONativeStateError {
+        func missing() -> AurotroneNativeStateError {
             .init("Invalid local token operation")
         }
         switch operation.kind {
@@ -163,7 +163,7 @@ extension OClientCredentialStore {
                         let step = sqlite3_step(statement)
                         if step == SQLITE_DONE { break }
                         guard step == SQLITE_ROW
-                        else { throw ONativeStateError("Could not read local credential rows") }
+                        else { throw AurotroneNativeStateError("Could not read local credential rows") }
                         try rows.append(Token(
                             deviceID: deviceID,
                             role: Self.text(statement, 0),
@@ -215,7 +215,7 @@ extension OClientCredentialStore {
                         let step = sqlite3_step(statement)
                         if step == SQLITE_DONE { break }
                         guard step == SQLITE_ROW
-                        else { throw ONativeStateError("Could not read local credential rows") }
+                        else { throw AurotroneNativeStateError("Could not read local credential rows") }
                         let key = try Self.text(statement, 0)
                         let decoded = NativeCredentialTokenKey.decode(key)
                         let matches: Bool = switch selector.kind {

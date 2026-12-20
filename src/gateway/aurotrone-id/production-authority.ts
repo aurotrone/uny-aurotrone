@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
-import type { IrohEndpointKey } from "../../../packages/o-id-protocol/src/index.js";
-import type { GatewayOIdConfig } from "../../config/types.gateway.js";
+import type { IrohEndpointKey } from "../../../packages/aurotrone-id-protocol/src/index.js";
+import type { GatewayAurotroneIdConfig } from "../../config/types.gateway.js";
 import { createCeremonyRelay } from "./ceremony-relay.js";
 import type { createLiveAuthority, LiveAuthorityInputs } from "./live-authority.js";
 import type { OwnerAttention } from "./owner-attention.js";
@@ -31,7 +31,7 @@ async function endpointKey(stateDir: string, bound?: IrohEndpointKey): Promise<I
 }
 
 export function createProductionAuthority(
-  config: GatewayOIdConfig | undefined,
+  config: GatewayAurotroneIdConfig | undefined,
   stateDir: string,
   onAttention?: (item: OwnerAttention, isCurrent: () => boolean) => void | Promise<boolean>,
 ) {
@@ -80,7 +80,7 @@ export function createProductionAuthority(
       headers: {
         ...(body ? { "content-type": "application/json" } : {}),
         ...(!code && registration?.state === "held"
-          ? { "x-o-registration-holder": registration.holder }
+          ? { "x-aurotrone-registration-holder": registration.holder }
           : {}),
       },
       body: body ? JSON.stringify(body) : undefined,

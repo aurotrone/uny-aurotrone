@@ -64,7 +64,7 @@ function linkDirectory(target: string, link: string) {
 }
 
 function makeRepo(prefix: string, metadata: object = {}) {
-  const root = fs.realpathSync(tempDirs.make(`o-${prefix}-`));
+  const root = fs.realpathSync(tempDirs.make(`aurotrone-${prefix}-`));
   writeFiles(root, {
     "package.json": { name: "aurotrone", version: "1.0.0", type: "module", ...metadata },
   });
@@ -88,11 +88,11 @@ function makePlugin(
         extensions: ["./index.ts"],
         build: { bundledDist: false },
         release: { publishToNpm: true },
-        ...o,
+        ...aurotrone,
       },
       ...metadata,
     },
-    "o.plugin.json": { id },
+    "aurotrone.plugin.json": { id },
     "index.ts": "export {};\n",
     ...files,
   });
@@ -193,7 +193,7 @@ fs.writeFileSync("assets/generated.txt", "generated asset");
       controlUi: "./browser.ts",
       assetScripts: {
         build: "node build-assets.mjs",
-        buildOutputs: ["dist/o.plugin.json"],
+        buildOutputs: ["dist/aurotrone.plugin.json"],
       },
     });
     const authored = JSON.stringify({
@@ -202,7 +202,7 @@ fs.writeFileSync("assets/generated.txt", "generated asset");
       controlUi: { entry: "dist/control-ui/authored/index.js" },
     });
     writeFiles(pluginRoot, {
-      "o.plugin.json": authored,
+      "aurotrone.plugin.json": authored,
       "index.ts": "export const backend = true;\n",
       "dist/stale-runtime.js": "throw new Error('stale backend');\n",
       "build-assets.mjs": `import fs from "node:fs";
@@ -210,7 +210,7 @@ const identity = fs.readFileSync("../../browser-identity.txt", "utf8");
 fs.appendFileSync("../../browser-builds.txt", identity + "\\n");
 const entry = "dist/control-ui/" + identity + "/index.js";
 fs.mkdirSync("dist/control-ui/" + identity, { recursive: true });
-fs.writeFileSync("dist/o.plugin.json", JSON.stringify({ id: "previous-name", controlUi: { entry } }));
+fs.writeFileSync("dist/aurotrone.plugin.json", JSON.stringify({ id: "previous-name", controlUi: { entry } }));
 fs.writeFileSync(entry, identity);
 `,
     });
@@ -254,7 +254,7 @@ fs.writeFileSync(entry, identity);
     expect(fs.existsSync(path.join(repoRoot, "dist/extensions/demo/stale-runtime.js"))).toBe(false);
     await build("second");
     expect(readText(repoRoot, "browser-builds.txt")).toBe("first\nsecond\n");
-    expect(readText(pluginRoot, "o.plugin.json")).toBe(authored);
+    expect(readText(pluginRoot, "aurotrone.plugin.json")).toBe(authored);
     const expected = {
       ...JSON.parse(authored),
       controlUi: { entry: "dist/control-ui/second/index.js" },
@@ -262,7 +262,7 @@ fs.writeFileSync(entry, identity);
     expect(
       withPluginCache(createPluginCache(), () => loadPluginManifest(pluginRoot)),
     ).toMatchObject({ ok: true, manifest: expected });
-    expect(readJson(repoRoot, "dist/extensions/demo/o.plugin.json")).toMatchObject(expected);
+    expect(readJson(repoRoot, "dist/extensions/demo/aurotrone.plugin.json")).toMatchObject(expected);
     const ownedAsset = path.join(pluginRoot, "dist/control-ui/second/owner.js");
     fs.writeFileSync(ownedAsset, "early owner output");
     await build("second");
@@ -286,18 +286,18 @@ fs.writeFileSync(entry, identity);
     ["dist/extensions/demo/skills", "example/SKILL.md", "junction"],
     ["dist/extensions/demo/assets", "icon.png", "junction"],
     ["dist/extensions/demo/package.json", "package.json", "file"],
-    ["dist/extensions/demo/o.plugin.json", "o.plugin.json", "file"],
+    ["dist/extensions/demo/aurotrone.plugin.json", "aurotrone.plugin.json", "file"],
   ] as const)(
     "preserves outside files behind a linked metadata output %s",
     (output, sentinel, type) => {
       const repoRoot = makeRepo("plugin-metadata-boundary");
-      const outside = tempDirs.make("o-plugin-metadata-outside-");
+      const outside = tempDirs.make("aurotrone-plugin-metadata-outside-");
       makePlugin(
         repoRoot,
         "demo",
         { build: undefined, release: undefined },
         {
-          "o.plugin.json": { id: "demo", skills: ["./skills/example"] },
+          "aurotrone.plugin.json": { id: "demo", skills: ["./skills/example"] },
           "skills/example/SKILL.md": "new skill\n",
         },
         { type: undefined },
@@ -346,13 +346,13 @@ fs.writeFileSync(entry, identity);
           release: { publishToNpm },
           controlUi: browserUi ? "./browser/index.ts" : undefined,
           assetScripts: browserUi
-            ? { build: "node build-browser.mjs", buildOutputs: ["dist/o.plugin.json"] }
+            ? { build: "node build-browser.mjs", buildOutputs: ["dist/aurotrone.plugin.json"] }
             : cjsAssets
               ? { build: "node scripts/build-assets.cjs", buildOutputs: ["assets/generated.txt"] }
               : undefined,
         },
         {
-          "o.plugin.json": {
+          "aurotrone.plugin.json": {
             id,
             controlUi: browserUi
               ? { entry: `dist/control-ui/${"b".repeat(64)}/index.js` }
@@ -373,12 +373,12 @@ fs.writeFileSync("assets/generated.txt", "generated asset");
         fs.writeFileSync(
           path.join(pluginRoot, "build-browser.mjs"),
           `import fs from "node:fs";
-           const before = fs.readFileSync("o.plugin.json", "utf8");
+           const before = fs.readFileSync("aurotrone.plugin.json", "utf8");
            const manifest = JSON.parse(before);
            manifest.controlUi = { entry: ${JSON.stringify(browserEntry)} };
            const after = JSON.stringify(manifest, null, 2) + "\\n";
            fs.mkdirSync(${JSON.stringify(path.posix.dirname(browserEntry))}, { recursive: true });
-           fs.writeFileSync("dist/o.plugin.json", after);
+           fs.writeFileSync("dist/aurotrone.plugin.json", after);
            fs.writeFileSync(${JSON.stringify(browserEntry)}, ${JSON.stringify(browserSource)});`,
         );
       }
@@ -405,7 +405,7 @@ fs.writeFileSync("assets/generated.txt", "generated asset");
               rootDir: repoRoot,
             });
             expect(
-              readJson(repoRoot, "extensions/external-only/dist/o.plugin.json").controlUi
+              readJson(repoRoot, "extensions/external-only/dist/aurotrone.plugin.json").controlUi
                 .entry,
             ).toBe(browserEntry);
           } else {
@@ -430,7 +430,7 @@ fs.writeFileSync("assets/generated.txt", "generated asset");
       const pluginRoot = path.join(repoRoot, "dist/extensions", id);
       const metadata = readJson(pluginRoot, "package.json");
       const extension = runtimeFormat === "cjs" ? ".cjs" : ".js";
-      const { extensions, setupEntry, channel: builtChannel } = metadata.o;
+      const { extensions, setupEntry, channel: builtChannel } = metadata.aurotrone;
       expect({ extensions, setupEntry, channel: builtChannel }).toEqual({
         extensions: [`./index${extension}`],
         setupEntry: `./setup-entry${extension}`,
@@ -441,7 +441,7 @@ fs.writeFileSync("assets/generated.txt", "generated asset");
         expect(readText(sourceRoot, browserEntry)).toBe(browserSource);
         expect(fs.readdirSync(path.join(sourceRoot, "dist")).toSorted()).toEqual([
           "control-ui",
-          "o.plugin.json",
+          "aurotrone.plugin.json",
         ]);
         expect(fs.existsSync(path.join(pluginRoot, "control-ui"))).toBe(false);
       } else {
@@ -471,11 +471,11 @@ fs.writeFileSync("assets/generated.txt", "generated asset");
         const root = pathToFileURL(process.cwd() + "/");
         const require = createRequire(new URL("package.json", root));
         const pkg = JSON.parse(readFileSync(new URL("package.json", root)));
-        for (const entry of [...pkg.o.extensions, pkg.o.setupEntry]) {
+        for (const entry of [...pkg.aurotrone.extensions, pkg.aurotrone.setupEntry]) {
           assert.equal((await import(new URL(entry, root))).identity, ${JSON.stringify(id)});
         }
         for (const key of ["configuredState", "persistedAuthState"]) {
-          const state = pkg.o.channel[key];
+          const state = pkg.aurotrone.channel[key];
           const checker = require(require.resolve(state.specifier))[state.exportName];
           assert.equal(checker({ cfg: {} }), false);
           assert.equal(checker({ cfg: { ready: true } }), true);
@@ -486,7 +486,7 @@ fs.writeFileSync("assets/generated.txt", "generated asset");
       expect(probe.status, probe.stdout + probe.stderr).toBe(0);
       const sourcePackagePath = path.join(repoRoot, "extensions", id, "package.json");
       const sourcePackage = readJson(sourcePackagePath);
-      expect(sourcePackage.o.channel).toEqual({ id, label: id, ...channelStateFixtures });
+      expect(sourcePackage.aurotrone.channel).toEqual({ id, label: id, ...channelStateFixtures });
     }
 
     const readiness = buildReadiness(repoRoot);
@@ -539,8 +539,8 @@ fs.writeFileSync("assets/generated.txt", "generated asset");
           pluginId,
           { build: { bundledDist: false, runtimeFormat } },
           {
-            "index.ts": `export { version } from "${dependency}";\nexport { shared } from "o/plugin-sdk/probe";\n`,
-            "o.plugin.json": { id: pluginId, skills: [`./node_modules/${dependency}`] },
+            "index.ts": `export { version } from "${dependency}";\nexport { shared } from "aurotrone/plugin-sdk/probe";\n`,
+            "aurotrone.plugin.json": { id: pluginId, skills: [`./node_modules/${dependency}`] },
           },
           {
             dependencies: { [dependency]: version },
@@ -578,7 +578,7 @@ fs.writeFileSync("assets/generated.txt", "generated asset");
         for (const [pluginId, version] of plugins) {
           const sourceModules = path.join(repoRoot, "extensions", pluginId, "node_modules");
           const outputRoot = path.join(repoRoot, "dist", "extensions", pluginId);
-          const manifest = readJson(outputRoot, "o.plugin.json");
+          const manifest = readJson(outputRoot, "aurotrone.plugin.json");
           expect(
             {
               sourceSkill: readText(sourceModules, dependency, "SKILL.md"),
@@ -599,7 +599,7 @@ fs.writeFileSync("assets/generated.txt", "generated asset");
       }
       let runtimeRoot = repoRoot;
       if (relocate) {
-        runtimeRoot = fs.realpathSync(tempDirs.make("o-external-plugin-relocated-"));
+        runtimeRoot = fs.realpathSync(tempDirs.make("aurotrone-external-plugin-relocated-"));
         await fs.promises.cp(repoRoot, runtimeRoot, { recursive: true, verbatimSymlinks: true });
         fs.rmSync(repoRoot, { recursive: true });
       }
@@ -731,7 +731,7 @@ fs.writeFileSync("assets/generated.txt", "generated asset");
         import { pathToFileURL } from "node:url";
         const { default: configs } = await import(pathToFileURL(process.argv[1]).href);
         const entries = configs
-          .filter((config) => config.name === "o-unified")
+          .filter((config) => config.name === "aurotrone-unified")
           .flatMap((config) => Object.keys(config.entry));
         const ids = new Set(JSON.parse(process.argv[2]));
         console.log(JSON.stringify(entries.filter((key) =>
@@ -758,7 +758,7 @@ fs.writeFileSync("assets/generated.txt", "generated asset");
     );
     copyMetadata(repoRoot, env);
     const builtPackage = readJson(distRoot, "extensions/demo/package.json");
-    const { extensions, setupEntry, channel } = builtPackage.o;
+    const { extensions, setupEntry, channel } = builtPackage.aurotrone;
     expect({ extensions, setupEntry, channel }).toEqual({
       extensions: ["./index.js"],
       setupEntry: "./setup-entry.js",

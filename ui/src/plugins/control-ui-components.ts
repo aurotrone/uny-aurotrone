@@ -128,7 +128,7 @@ export function createControlUiComponents(options: {
       return resolveAppearanceColor(value);
     },
     mountAgentAvatar: component(
-      "o-agent-avatar",
+      "aurotrone-agent-avatar",
       () => import("../components/solid/agent-avatar.tsx"),
       (next, current) => {
         const context = current();
@@ -156,7 +156,7 @@ export function createControlUiComponents(options: {
       },
     ),
     mountAppearancePicker: component(
-      "o-appearance-picker",
+      "aurotrone-appearance-picker",
       () => import("../components/appearance-picker.tsx"),
       (next, current) => ({
         "prop:props": {
@@ -169,7 +169,7 @@ export function createControlUiComponents(options: {
       }),
     ),
     mountAppearanceGlyph: component(
-      "o-appearance-glyph",
+      "aurotrone-appearance-glyph",
       () => import("../components/appearance-picker.tsx"),
       (next) => ({
         "prop:props": next,
@@ -179,7 +179,7 @@ export function createControlUiComponents(options: {
     mountDialog: (container, props) => {
       let content: HTMLElement | undefined;
       return component(
-        "o-modal-dialog",
+        "aurotrone-modal-dialog",
         () => import("../components/modal-dialog.tsx"),
         (next: ControlUiDialogProps) => ({
           "prop:label": next.label,
@@ -215,7 +215,7 @@ export function createControlUiComponents(options: {
       )(container, props);
     },
     mountAgentPicker: component(
-      "o-agent-select",
+      "aurotrone-agent-select",
       () => import("../components/agent-select-registration.ts"),
       (next, current) => {
         const agents = current().agents.state.agentsList?.agents ?? [];
@@ -254,7 +254,7 @@ export function createControlUiComponents(options: {
       (context) => [sharedAgentsProjection(context.agents)],
     ),
     mountSelectPicker: component(
-      "o-select-picker",
+      "aurotrone-select-picker",
       () => import("../components/select-picker.ts"),
       (next, current) => ({
         class: "settings-select picker-select",
@@ -272,7 +272,7 @@ export function createControlUiComponents(options: {
       }),
     ),
     mountSessionSummary: component(
-      "o-plugin-session-summary",
+      "aurotrone-plugin-session-summary",
       () => import("./control-ui-session-summary.tsx"),
       (next, current) => ({
         "prop:session": next.session,
@@ -285,7 +285,7 @@ export function createControlUiComponents(options: {
       (context) => [sharedAgentsProjection(context.agents)],
     ),
     mountDashboard: component(
-      "o-plugin-session-dashboard",
+      "aurotrone-plugin-session-dashboard",
       () => import("./control-ui-dashboard.tsx"),
       (next, current) => {
         const snapshot = current().gateway.snapshot;

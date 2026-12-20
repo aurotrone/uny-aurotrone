@@ -19,7 +19,7 @@ import { pinSurvivorWorkspaceForRosterCollapse } from "../config/agent-workspace
 import { listRouteBindings } from "../config/bindings.js";
 import type { AgentConfig } from "../config/types.agents.js";
 import type { IdentityConfig } from "../config/types.base.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeAgentId, normalizeAgentIdStrict } from "../routing/session-key.js";
 import {
   readAgentDatabaseAdmissionRefusal,
@@ -57,7 +57,7 @@ export function findAgentEntryIndex(list: AgentEntry[], agentId: string): number
   return list.findIndex((entry) => normalizeAgentId(entry.id) === id);
 }
 
-export async function buildAgentSummaries(cfg: OConfig): Promise<AgentSummary[]> {
+export async function buildAgentSummaries(cfg: AurotroneConfig): Promise<AgentSummary[]> {
   const defaultAgentId = tryResolveLegacyCompatibilityAgentId(cfg);
   const configuredAgents = listAgentEntries(cfg);
   const orderedIds =
@@ -120,7 +120,7 @@ export async function buildAgentSummaries(cfg: OConfig): Promise<AgentSummary[]>
 }
 
 export function applyAgentConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: {
     agentId: string;
     name?: string;
@@ -129,7 +129,7 @@ export function applyAgentConfig(
     model?: string | null;
     identity?: IdentityConfig;
   },
-): OConfig {
+): AurotroneConfig {
   const agentId = normalizeAgentId(params.agentId);
   const list = listAgentEntries(cfg);
   const index = findAgentEntryIndex(list, agentId);
@@ -160,7 +160,7 @@ export function applyAgentConfig(
     nextList.push(nextEntry);
   }
   const { ownership: _ownership, ...agentsConfig } = cfg.agents ?? {};
-  const nextConfig: OConfig = {
+  const nextConfig: AurotroneConfig = {
     ...cfg,
     agents: {
       ...agentsConfig,
@@ -190,10 +190,10 @@ export function applyAgentConfig(
 }
 
 export function pruneAgentConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
 ): {
-  config: OConfig;
+  config: AurotroneConfig;
   removedBindings: number;
   removedAllow: number;
   clearedOwnerRefs: string[];
@@ -314,7 +314,7 @@ export function pruneAgentConfig(
       }
     : cfg.tools;
 
-  const preliminaryConfig: OConfig = {
+  const preliminaryConfig: AurotroneConfig = {
     ...cfg,
     agents: nextAgentsConfig,
     bindings: filteredBindings.length > 0 ? filteredBindings : undefined,

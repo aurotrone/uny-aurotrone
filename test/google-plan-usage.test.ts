@@ -1,11 +1,11 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { loadProviderUsageSummary } from "../src/infra/provider-usage.load.js";
-import { withOTestState } from "../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
 
 afterEach(() => vi.restoreAllMocks());
 
 it("discovers Google plan allowance through the bundled manifest without an explicit provider list", async () => {
-  await withOTestState({ label: "google-plan-usage-discovery" }, async (state) => {
+  await withAurotroneTestState({ label: "google-plan-usage-discovery" }, async (state) => {
     const fetchFn = vi.spyOn(globalThis, "fetch").mockResolvedValue(
       Response.json({
         remainingPercentage: 73.5,

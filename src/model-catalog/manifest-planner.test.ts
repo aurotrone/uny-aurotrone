@@ -5,7 +5,7 @@ import type {
 import { describe, expect, it } from "vitest";
 import { modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { planEffectiveModelCatalogRows } from "./index.js";
 import {
   planManifestModelCatalogRows as planRows,
@@ -375,7 +375,7 @@ describe("provider endpoint catalog eligibility", () => {
       },
     },
   );
-  const config = (baseUrl: string, models: ModelDefinitionConfig[] = []): OConfig => ({
+  const config = (baseUrl: string, models: ModelDefinitionConfig[] = []): AurotroneConfig => ({
     models: { providers: { fixture: { baseUrl, models } } },
   });
   const plan = (

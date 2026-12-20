@@ -3,9 +3,9 @@ import { expect, it, vi } from "vitest";
 import { upsertAcpSessionMeta } from "../../acp/runtime/session-meta.js";
 import { resolveSessionStorePathCore } from "../../config/sessions.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createSyntheticPluginRuntimeClient } from "../server-plugin-runtime-client.js";
 import { prepareAgentRequestPreflight } from "./agent-request-preflight.js";
 import { createAgentTurnTestContext } from "./agent-run-dispatch.test-support.js";
@@ -19,8 +19,8 @@ it.each([
 ])(
   "admits $kind lineage from the $location canonical store",
   async ({ kind, location, expectedRole }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
-      const cfg: OConfig = {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      const cfg: AurotroneConfig = {
         agents: { ownership: "explicit", entries: { main: {}, worker: {} } },
         session: { store: path.join(state.root, "configured", "{agentId}", "sessions.json") },
       };
@@ -85,8 +85,8 @@ it.each([
 
 it("keeps parent assignment context only for an attested visible child's own spawner", async () => {
   const { annotateInterSessionPromptText } = await import("../../sessions/input-provenance.js");
-  await withOTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: OConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: AurotroneConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
     await state.writeConfig(cfg);
     const storePath = resolveSessionStorePathCore(undefined, { agentId: "main", env: state.env });
     const parent = "agent:main:dashboard:parent";

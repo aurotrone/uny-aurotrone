@@ -287,7 +287,7 @@ function fingerprint(session: SessionFixture) {
   return {
     wireHash: hash("sha256", wire),
     inputHash: hash("sha256", JSON.stringify(request.input)),
-    replay: Reflect.get(result, "oResponsesInputReplay"),
+    replay: Reflect.get(result, "aurotroneResponsesInputReplay"),
     inputItems: request.input.length,
     wireBytes: Buffer.byteLength(wire),
   };

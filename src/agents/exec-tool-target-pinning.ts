@@ -17,7 +17,7 @@ type CronScheduledToolProjection = Readonly<{
 }>;
 
 const scheduledToolProjections = new WeakMap<object, CronScheduledToolProjection>();
-const pinnedTargetArguments = Symbol("o.pinnedExecTargetArguments");
+const pinnedTargetArguments = Symbol("aurotrone.pinnedExecTargetArguments");
 
 const EXEC_POLICY_PARAMETER_NAMES = new Set(["host", "security", "ask"]);
 const NODE_EXEC_PARAMETER_NAMES = new Set(["command", "workdir", "env", "timeoutSeconds", "node"]);

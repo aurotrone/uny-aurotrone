@@ -1,6 +1,6 @@
-import { startOCrablineAdapter } from "@aurotrone/crabline";
-import type { QaBusInboundMessageInput } from "o/plugin-sdk/qa-channel-protocol";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { startAurotroneCrablineAdapter } from "@aurotrone/crabline";
+import type { QaBusInboundMessageInput } from "aurotrone/plugin-sdk/qa-channel-protocol";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { expect, it } from "vitest";
 import { createQaBusState } from "./bus-state.js";
 import { createCrablineProviderInboundInput } from "./crabline-provider-targets.js";
@@ -20,7 +20,7 @@ it("admits the native stop fixture's delayed, command, and recovery messages as 
       (action) => isRecord(action) && ("sendInbound" in action || "sendNativeCommand" in action),
     );
   const state = createQaBusState();
-  const adapter = await startOCrablineAdapter({ channel: "telegram" });
+  const adapter = await startAurotroneCrablineAdapter({ channel: "telegram" });
   const requests: ReturnType<typeof adapter.createInbound>[] = [];
   const sendInbound = async (input: QaBusInboundMessageInput) => {
     requests.push(

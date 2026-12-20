@@ -14,7 +14,7 @@ struct LiveActivityPreferenceTests {
         defaults.set(false, forKey: LiveActivityPreference.key)
         let manager = LiveActivityManager.shared
         manager.preferenceChanged()
-        let directory = try #require(OActivityAvatarStore.directory)
+        let directory = try #require(AurotroneActivityAvatarStore.directory)
         let agentID = UUID().uuidString
         defer {
             let files = (try? FileManager.default.contentsOfDirectory(
@@ -47,7 +47,7 @@ struct LiveActivityPreferenceTests {
     @Test func `disabled coordinator does not read chat or voice producers`() {
         let defaults = UserDefaults.standard
         let previous = defaults.object(forKey: LiveActivityPreference.key)
-        let previousHandler = OActivityIntentRouter.handler
+        let previousHandler = AurotroneActivityIntentRouter.handler
         let previousProducerHandler = LiveActivityManager.shared.onPreferenceChange
         defaults.set(false, forKey: LiveActivityPreference.key)
         let manager = LiveActivityManager.shared
@@ -56,7 +56,7 @@ struct LiveActivityPreferenceTests {
             defaults.set(previous, forKey: LiveActivityPreference.key)
             LiveActivityManager.shared.onPreferenceChange = previousProducerHandler
             manager.preferenceChanged()
-            OActivityIntentRouter.handler = previousHandler
+            AurotroneActivityIntentRouter.handler = previousHandler
         }
         let talk = TalkModeManager(allowSimulatorCapture: true)
         let app = NodeAppModel(talkMode: talk, audioAdmissionInitiallyAllowed: false)
@@ -67,7 +67,7 @@ struct LiveActivityPreferenceTests {
         } onChange: {
             disabledReads.withLock { $0 += 1 }
         }
-        #expect(OActivityIntentRouter.handler != nil)
+        #expect(AurotroneActivityIntentRouter.handler != nil)
         talk.isListening = true
         talk.micLevel = 0.4
         talk.isEnabled = true

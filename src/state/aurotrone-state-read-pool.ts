@@ -10,14 +10,14 @@ import {
   DEFAULT_WORKER_PENDING_TASKS,
 } from "../infra/worker-task-capacity.js";
 import { createOwnedWorkerTaskPool } from "../infra/worker-task-pool.js";
-import { assertOAgentWriterReleased } from "./o-agent-write-admission-state.js";
+import { assertAurotroneAgentWriterReleased } from "./aurotrone-agent-write-admission-state.js";
 import type {
-  OStateReadReply,
-  OStateReadRequest,
-} from "./o-state-read.types.js";
+  AurotroneStateReadReply,
+  AurotroneStateReadRequest,
+} from "./aurotrone-state-read.types.js";
 
 export type ReadPool = ReturnType<
-  typeof createOwnedWorkerTaskPool<OStateReadRequest, OStateReadReply>
+  typeof createOwnedWorkerTaskPool<AurotroneStateReadRequest, AurotroneStateReadReply>
 >;
 
 export function stateReadPools(state: { pool?: ReadPool; awaitedPool?: ReadPool }): ReadPool[] {
@@ -29,7 +29,7 @@ export function createStateReadPool(
   nativeSource?: RetainedNativeWorkerSource,
 ): ReadPool {
   ensureSqliteLibrarySelected();
-  const pool = createOwnedWorkerTaskPool<OStateReadRequest, OStateReadReply>(
+  const pool = createOwnedWorkerTaskPool<AurotroneStateReadRequest, AurotroneStateReadReply>(
     {
       workerUrl,
       workerOptions: { resourceLimits: { maxOldGenerationSizeMb: 512 } },
@@ -47,11 +47,11 @@ export function createStateReadPool(
     const closeResources = pool.closeResources;
     const rotate = pool.rotate;
     pool.closeResources = (key) => {
-      assertOAgentWriterReleased("close shared-state reader resources");
+      assertAurotroneAgentWriterReleased("close shared-state reader resources");
       return closeResources(key);
     };
     pool.rotate = () => {
-      assertOAgentWriterReleased("rotate shared-state readers");
+      assertAurotroneAgentWriterReleased("rotate shared-state readers");
       return rotate();
     };
   }

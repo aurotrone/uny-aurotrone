@@ -19,27 +19,27 @@ export {
   retireSqliteDatabaseAdmissionForPath,
 } from "../infra/sqlite-database-admission.js";
 export {
-  openOAgentSqliteWorkerStore,
-  openOAgentSqliteWorkerStoreV2,
-  type OAgentSqliteWorkerStore,
-  type OAgentSqliteWorkerAuthorityV2,
-  type OAgentSqliteWorkerStoreV2,
-} from "../state/o-agent-worker-store.js";
+  openAurotroneAgentSqliteWorkerStore,
+  openAurotroneAgentSqliteWorkerStoreV2,
+  type AurotroneAgentSqliteWorkerStore,
+  type AurotroneAgentSqliteWorkerAuthorityV2,
+  type AurotroneAgentSqliteWorkerStoreV2,
+} from "../state/aurotrone-agent-worker-store.js";
 
 export {
-  ensureOAgentDatabaseSchema,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
-export { withOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
-export { withFreshOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly-open.js";
-export { readOAgentDatabaseIdentity } from "../state/o-agent-db-identity.js";
+  ensureAurotroneAgentDatabaseSchema,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
+export { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
+export { withFreshAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly-open.js";
+export { readAurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
 export {
-  captureOAgentDatabaseExecution,
-  supportsOAgentDatabaseExecution,
-} from "../state/o-agent-execution.js";
-export type { OAgentDatabaseExecution } from "../state/o-agent-execution-contract.js";
-export { assertOAgentDatabaseForMaintenance } from "../state/o-agent-db-maintenance.js";
-export { ensureOAgentStandingIntentsSchema } from "../state/o-agent-standing-intents-schema.js";
+  captureAurotroneAgentDatabaseExecution,
+  supportsAurotroneAgentDatabaseExecution,
+} from "../state/aurotrone-agent-execution.js";
+export type { AurotroneAgentDatabaseExecution } from "../state/aurotrone-agent-execution-contract.js";
+export { assertAurotroneAgentDatabaseForMaintenance } from "../state/aurotrone-agent-db-maintenance.js";
+export { ensureAurotroneAgentStandingIntentsSchema } from "../state/aurotrone-agent-standing-intents-schema.js";
 export {
   compileSqliteQueryBindings,
   enableNodeSqliteKyselyStatementCache,
@@ -54,18 +54,18 @@ export {
 } from "../infra/sqlite-snapshot-source.js";
 export { assertTransactionUsable } from "../infra/sqlite-transaction.js";
 export {
-  borrowOAgentDatabase,
+  borrowAurotroneAgentDatabase,
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
   getNodeSqliteKysely,
   iterateSqliteQuerySync,
   openNodeSqliteDatabase,
-  openOAgentDatabase,
+  openAurotroneAgentDatabase,
   prepareSqliteQuerySync,
-  runOAgentWriteAdmission,
+  runAurotroneAgentWriteAdmission,
   runSqliteImmediateTransaction,
   runSqliteImmediateTransactionSync,
-  withOAgentDatabaseAsync,
-  withOAgentDatabaseWrite,
+  withAurotroneAgentDatabaseAsync,
+  withAurotroneAgentDatabaseWrite,
 } from "./sqlite-runtime-legacy.js";
-export { tableExists } from "../state/o-state-db-schema-helpers.js";
+export { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";

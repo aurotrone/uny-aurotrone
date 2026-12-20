@@ -84,9 +84,9 @@ suite.define(() => {
     withSession(false, async (page, _gateway, target) => {
       await target.hover();
       await target.click({ button: "right" });
-      await expectBrowser(page.locator('o-session-menu [value="rename"]')).toBeVisible();
+      await expectBrowser(page.locator('aurotrone-session-menu [value="rename"]')).toBeVisible();
       await expectBrowser(
-        page.locator('o-session-menu [value="toggle-involving-me"]'),
+        page.locator('aurotrone-session-menu [value="toggle-involving-me"]'),
       ).toHaveCount(0);
     }));
 

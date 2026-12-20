@@ -5,7 +5,7 @@ description: "iPhone, iPad, Android, macOS, and Wear OS bring voice, attachments
 
 This release makes the [native apps](/platforms) useful for more of the work around a conversation. iPhone, iPad, and Android bring voice, attachments, model choices, and conversation controls into Chat, macOS adds Quick Chat from the menu bar or a global shortcut, and Wear OS brings transcripts, replies, Talk, and session controls to a paired watch. Apple Watch retains wrist actions through relaunches and retries, while the Linux desktop companion work now covers a tray, an embedded Control UI, and Quick Chat.
 
-Progress cards and assistant-created widgets also bring more of the Aurotrone's active work into supported native conversations, with translations, profile accents, waveforms, and file diffs appearing on the specific clients covered below.
+Progress cards and assistant-created widgets also bring more of the Auro's active work into supported native conversations, with translations, profile accents, waveforms, and file diffs appearing on the specific clients covered below.
 
 <AccordionGroup>
 
@@ -139,7 +139,7 @@ The Wear OS companion uses its paired Android phone for the connection and store
 - Add the Android phone proxy for Wear OS [#109341](https://github.com/aurotrone/aurotrone/pull/109341)
 - Align Wear OS light and dark themes [#110314](https://github.com/aurotrone/aurotrone/pull/110314)
 - Add Android Talk camera and microphone controls [#111046](https://github.com/aurotrone/aurotrone/pull/111046)
-- Add rare working-assistant animations on Android [#112571](https://github.com/aurotrone/aurotrone/pull/112571)
+- Add rare working-auro animations on Android [#112571](https://github.com/aurotrone/aurotrone/pull/112571)
 - Collapse Android sidebar search behind a header action [#116956](https://github.com/aurotrone/aurotrone/pull/116956)
 - Show plan status and explanations in Android chat [#124958](https://github.com/aurotrone/aurotrone/pull/124958)
 - Let Android chat bubbles show who is speaking [#124985](https://github.com/aurotrone/aurotrone/pull/124985)
@@ -392,7 +392,7 @@ The build and publication path supports .deb and AppImage packages, although the
 
 <Accordion title="Progress and Presentation by Native App">
 
-On iOS, macOS, and Android, rich [progress cards](/tools/progress-card) can remain above the composer after a run and return through a relaunch or reconnect when the connected Gateway supports saved cards. Those clients also show a working Aurotrone, elapsed time, and long-wait status while a turn runs, then add a duration and token recap when it completes successfully and unambiguously. Older Gateways can still show live fallback cards, but they cannot restore those cards after relaunch, and Android's fallback can sometimes retain a stale completed status.
+On iOS, macOS, and Android, rich [progress cards](/tools/progress-card) can remain above the composer after a run and return through a relaunch or reconnect when the connected Gateway supports saved cards. Those clients also show a working Auro, elapsed time, and long-wait status while a turn runs, then add a duration and token recap when it completes successfully and unambiguously. Older Gateways can still show live fallback cards, but they cannot restore those cards after relaunch, and Android's fallback can sometimes retain a stale completed status.
 
 [Assistant-created widgets](/web/dashboards) can render inline on iOS, Android, macOS, and Linux Quick Chat when the client advertises support, and an eligible connected Mac can also present one in its native Canvas panel. Linux Quick Chat remains text-only when it uses a custom Gateway TLS leaf pin. Expandable file-edit diffs cover a narrower set of clients and appear on iPhone, iPad, and Mac.
 
@@ -413,7 +413,7 @@ Runtime translations now reach Android's main workflows and named iPhone, iPad, 
 - Show file-edit diffs in iOS and macOS chat [#111039](https://github.com/aurotrone/aurotrone/pull/111039)
 - Complete inline tool diffs in Apple chat [#111326](https://github.com/aurotrone/aurotrone/pull/111326)
 - Add session dashboards to iOS and Android [#112163](https://github.com/aurotrone/aurotrone/pull/112163)
-- Bring the working assistant and turn recap to iOS and macOS [#112188](https://github.com/aurotrone/aurotrone/pull/112188)
+- Bring the working auro and turn recap to iOS and macOS [#112188](https://github.com/aurotrone/aurotrone/pull/112188)
 - Bring live session observer summaries to native apps [#112597](https://github.com/aurotrone/aurotrone/pull/112597)
 - Show live Swarm worker progress in native chat apps [#113850](https://github.com/aurotrone/aurotrone/pull/113850)
 - Show live subagent activity in Apple chat [#121815](https://github.com/aurotrone/aurotrone/pull/121815)
@@ -423,17 +423,17 @@ Runtime translations now reach Android's main workflows and named iPhone, iPad, 
 - feat(apps): resolve the per-profile accent live on iOS, macOS, and Android [#130598](https://github.com/aurotrone/aurotrone/pull/130598)
 - Use thread wording across native chat apps [#111038](https://github.com/aurotrone/aurotrone/pull/111038)
 - Refresh generated native catalogs across all supported locales [#112441](https://github.com/aurotrone/aurotrone/pull/112441)
-- Add zen, drummer, and peekaboo working-assistant animations [#112570](https://github.com/aurotrone/aurotrone/pull/112570)
+- Add zen, drummer, and peekaboo working-auro animations [#112570](https://github.com/aurotrone/aurotrone/pull/112570)
 - Refresh generated native app translations [#112662](https://github.com/aurotrone/aurotrone/pull/112662)
 - Refresh native app translations [#114915](https://github.com/aurotrone/aurotrone/pull/114915)
 - Refresh translations across native apps [#115532](https://github.com/aurotrone/aurotrone/pull/115532)
-- Add four rare working-assistant animations [#120826](https://github.com/aurotrone/aurotrone/pull/120826)
+- Add four rare working-auro animations [#120826](https://github.com/aurotrone/aurotrone/pull/120826)
 - Refresh native translations for chat recovery and history messages [#122355](https://github.com/aurotrone/aurotrone/pull/122355)
 - chore(i18n): refresh native locales [#128759](https://github.com/aurotrone/aurotrone/pull/128759)
 - chore(i18n): refresh native locales [#133074](https://github.com/aurotrone/aurotrone/pull/133074)
 - Share Apple chat gateway payload mapping [#106154](https://github.com/aurotrone/aurotrone/pull/106154)
 - Replace the wide jump-to-latest pill with a compact button [#110651](https://github.com/aurotrone/aurotrone/pull/110651)
-- Sharpen the working-assistant icon across apps [#114939](https://github.com/aurotrone/aurotrone/pull/114939)
+- Sharpen the working-auro icon across apps [#114939](https://github.com/aurotrone/aurotrone/pull/114939)
 - Refresh current Android and iOS translations [#120352](https://github.com/aurotrone/aurotrone/pull/120352)
 - Refresh generated native app locales [#121000](https://github.com/aurotrone/aurotrone/pull/121000)
 - Refresh generated native app locales [#121561](https://github.com/aurotrone/aurotrone/pull/121561)

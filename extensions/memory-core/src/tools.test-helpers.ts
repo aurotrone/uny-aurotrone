@@ -1,29 +1,29 @@
-import type { OPluginToolContext } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
 import { expect } from "vitest";
-import type { OConfig } from "../api.js";
+import type { AurotroneConfig } from "../api.js";
 import { runInMemoryTestBackgroundContext } from "./memory/background-context.test-support.js";
 import { isolateMemoryManagerTestConfig } from "./memory/test-config-helpers.js";
 import { createMemoryGetTool, createMemorySearchTool } from "./tools.js";
 
-export function asOConfig(config: Partial<OConfig>): OConfig {
-  return isolateMemoryManagerTestConfig(config as OConfig);
+export function asAurotroneConfig(config: Partial<AurotroneConfig>): AurotroneConfig {
+  return isolateMemoryManagerTestConfig(config as AurotroneConfig);
 }
 
-function createDefaultMemoryToolConfig(): OConfig {
-  return asOConfig({ agents: { entries: { main: {} } } });
+function createDefaultMemoryToolConfig(): AurotroneConfig {
+  return asAurotroneConfig({ agents: { entries: { main: {} } } });
 }
 
 export function createMemorySearchToolOrThrow(params?: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   agentSessionKey?: string;
   oneShotCliRun?: boolean;
-  conversationRecall?: OPluginToolContext["conversationRecall"];
+  conversationRecall?: AurotronePluginToolContext["conversationRecall"];
   activeProjectKeys?: readonly string[];
 }) {
   const tool = createMemorySearchTool({
     runInBackgroundContext: runInMemoryTestBackgroundContext,
-    config: params?.config ? asOConfig(params.config) : createDefaultMemoryToolConfig(),
+    config: params?.config ? asAurotroneConfig(params.config) : createDefaultMemoryToolConfig(),
     ...(params?.agentId ? { agentId: params.agentId } : {}),
     ...(params?.agentSessionKey ? { agentSessionKey: params.agentSessionKey } : {}),
     ...(params?.oneShotCliRun ? { oneShotCliRun: params.oneShotCliRun } : {}),
@@ -37,7 +37,7 @@ export function createMemorySearchToolOrThrow(params?: {
 }
 
 export function createMemoryGetToolOrThrow(
-  config: OConfig = createDefaultMemoryToolConfig(),
+  config: AurotroneConfig = createDefaultMemoryToolConfig(),
 ) {
   const tool = createMemoryGetTool({ config });
   if (!tool) {

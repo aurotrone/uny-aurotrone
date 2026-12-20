@@ -7,7 +7,7 @@ import { sqliteWorkerOwnerProbe } from "../infra/sqlite-worker-owner-probe.test-
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
 import { CommandProcessCleanupError } from "../process/exec-result.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import {
   publicationPullRequestResponse,
   readPublicationCommit,
@@ -28,7 +28,7 @@ import { createWorkerSessionPlacementStore } from "./worker-environments/placeme
 const mocks = githubPublicationTestMocks();
 const url = "https://github.com/aurotrone/aurotrone/pull/125200";
 const human = "Co-authored-by: alice <7+alice@users.noreply.github.com>";
-const marker = "O-Publication: previous-writer";
+const marker = "Aurotrone-Publication: previous-writer";
 const publisher = "roboauro-bot <42+roboauro-bot@users.noreply.github.com>";
 let f: Awaited<ReturnType<typeof historyFixture>>;
 
@@ -81,7 +81,7 @@ async function historyFixture() {
       if (argv.some((arg) => arg.includes("pulls?head="))) {
         return commandResult(JSON.stringify(published ? [publicationPullRequestResponse(pr)] : []));
       }
-      const commit = argv.find((arg) => arg.startsWith("repos/o/o/git/commits/"));
+      const commit = argv.find((arg) => arg.startsWith("repos/aurotrone/aurotrone/git/commits/"));
       if (commit) {
         try {
           return commandResult(
@@ -91,7 +91,7 @@ async function historyFixture() {
           return commandResult("", 1);
         }
       }
-      if (argv.includes("GET") && argv.includes("repos/o/o/pulls/125200")) {
+      if (argv.includes("GET") && argv.includes("repos/aurotrone/aurotrone/pulls/125200")) {
         return commandResult(JSON.stringify(publicationPullRequestResponse(pr)));
       }
       if (argv.includes("POST")) {
@@ -104,7 +104,7 @@ async function historyFixture() {
     },
   );
   const coordinator = createTestGitHubPublicationCoordinator({
-    placements: createWorkerSessionPlacementStore({ database: openOStateDatabase() }),
+    placements: createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase() }),
   });
   const publish = (idempotencyKey: string, draft?: boolean) =>
     coordinator.requestForSessionV2({
@@ -293,7 +293,7 @@ describe("GitHub publication branch history", () => {
     );
     await f.git("-C", f.remote, "update-ref", "refs/heads/main", remoteBase);
     interceptCommand((args) =>
-      args.some((arg) => arg.startsWith("repos/o/o/git/ref/heads/"))
+      args.some((arg) => arg.startsWith("repos/aurotrone/aurotrone/git/ref/heads/"))
         ? commandResult(JSON.stringify({ ref: "refs/heads/main", sha: remoteBase }))
         : undefined,
     );
@@ -337,7 +337,7 @@ describe("GitHub publication branch history", () => {
       f.calls.length = 0;
       const repaired = await f.published(`repair-${index}`);
       expect(await f.parsed()).toBe(
-        `${human}\nSigned-off-by: ${publisher}\nO-Publication: ${repaired.requestId}`,
+        `${human}\nSigned-off-by: ${publisher}\nAurotrone-Publication: ${repaired.requestId}`,
       );
       expect(await f.commitFacts()).toEqual({ parent: previous, tree });
       expect(await f.message(previous)).toBe(message);
@@ -543,7 +543,7 @@ ${credit}`);
     const source = await f.head();
     const result = await f.published("unsigned-example");
     expect(await f.head("HEAD^")).toBe(source);
-    expect(await f.message()).toContain(`O-Publication: ${result.requestId}`);
+    expect(await f.message()).toContain(`Aurotrone-Publication: ${result.requestId}`);
   });
 
   it("signs off only the empty marker when publishing a signed-off contribution", async () => {
@@ -710,13 +710,13 @@ ${credit}`);
     const repository = await mocks.resolveRepository(f.cwd);
     mocks.resolveRepository.mockResolvedValue({
       ...repository,
-      originUrl: "git@github.com:O/O.git",
+      originUrl: "git@github.com:Aurotrone/Aurotrone.git",
     });
     const transport = mocks.runCommand.getMockImplementation()!;
     mocks.runCommand.mockImplementation((argv: string[], options: unknown) =>
       transport(
         argv.map((arg) =>
-          arg.replace(/^repos\/O\/O(?=\/|$)/u, "repos/o/o"),
+          arg.replace(/^repos\/Aurotrone\/Aurotrone(?=\/|$)/u, "repos/aurotrone/aurotrone"),
         ),
         options,
       ),

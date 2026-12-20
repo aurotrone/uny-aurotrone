@@ -1,7 +1,7 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { asOptionalObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: OConfig }) {
+export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }) {
   const config = structuredClone(cfg);
   const path = "channels.synology-chat";
   const channel = asOptionalObjectRecord(config.channels?.["synology-chat"]);

@@ -26,9 +26,9 @@ const windowsShells = {
   legacy: "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
 };
 
-const completionTest = (portable = false, statePrefix = "o-completion-state-") =>
+const completionTest = (portable = false, statePrefix = "aurotrone-completion-state-") =>
   baseIt.extend<{ homeDir: string; stateDir: string }>({
-    homeDir: async ({ task }, use) => use(tempDirs.make(`o-home-${task.id}-`)),
+    homeDir: async ({ task }, use) => use(tempDirs.make(`aurotrone-home-${task.id}-`)),
     stateDir: [
       async ({ homeDir }, use) => {
         const stateDir = portable ? path.join(homeDir, ".aurotrone") : tempDirs.make(statePrefix);
@@ -126,7 +126,7 @@ it.skipIf(process.platform === "win32").for([
 ] as const)(
   "preserves %s profile traversal through symlinked %s before parent components",
   async ([shell, variable, profileName], { homeDir }) => {
-    const profileParent = tempDirs.make(`o-${shell}-symlink-profiles-`);
+    const profileParent = tempDirs.make(`aurotrone-${shell}-symlink-profiles-`);
     const nestedProfiles = path.join(profileParent, "nested");
     const linkedProfiles = path.join(homeDir, "linked-profiles");
     await fs.mkdir(nestedProfiles, { recursive: true });
@@ -280,7 +280,7 @@ literalIt(
   async ({ stateDir }) => {
     const shell = "fish";
     const previousStateDir = tempDirs.make(
-      `o-completion-previous-${process.platform === "win32" ? "" : '"'}$state's ‘quoted’-`,
+      `aurotrone-completion-previous-${process.platform === "win32" ? "" : '"'}$state's ‘quoted’-`,
     );
     const profilePath = resolveCompletionProfilePath(shell);
     await withEnvAsync({ AUROTRONE_STATE_DIR: previousStateDir }, async () => {
@@ -310,17 +310,17 @@ it("preserves unrelated sources during installation and selected-state removal",
   const stateDir = path.join(root, process.platform === "win32" ? "state" : "literal\nstate");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   const cachePath = await writeCompletionCache("bash", "# current completion\n");
-  const unrelatedSource = 'source "/opt/tools/completions/o.zsh"';
-  const unmarkedPriorSource = 'source "/opt/tools/completions/o.bash"';
+  const unrelatedSource = 'source "/opt/tools/completions/aurotrone.zsh"';
+  const unmarkedPriorSource = 'source "/opt/tools/completions/aurotrone.bash"';
   const markedUserSources = [
-    "source '/opt/tools/not-completions/o.bash'",
-    "source '/opt/tools/completions/o.zsh'",
-    "[ -f '/other/completions/o.bash' ] && source '/opt/tools/completions/o.bash'",
-    '[ -f "/opt/tools/completions/o.bash" ] && source "/opt/tools/completions/o.bash"; export IMPORTANT=keep',
-    "source '/opt/tools/completions/o.bash'; export IMPORTANT=keep",
-    'source "/old/completions/o.bash"; printf "%s" "/other/completions/o.bash"',
-    "source '/opt/tools/completions/o.bash",
-    '. "/opt/tools/completions/o.bash"',
+    "source '/opt/tools/not-completions/aurotrone.bash'",
+    "source '/opt/tools/completions/aurotrone.zsh'",
+    "[ -f '/other/completions/aurotrone.bash' ] && source '/opt/tools/completions/aurotrone.bash'",
+    '[ -f "/opt/tools/completions/aurotrone.bash" ] && source "/opt/tools/completions/aurotrone.bash"; export IMPORTANT=keep',
+    "source '/opt/tools/completions/aurotrone.bash'; export IMPORTANT=keep",
+    'source "/old/completions/aurotrone.bash"; printf "%s" "/other/completions/aurotrone.bash"',
+    "source '/opt/tools/completions/aurotrone.bash",
+    '. "/opt/tools/completions/aurotrone.bash"',
   ];
   const profilePath = await writeProfile(
     "bash",
@@ -373,7 +373,7 @@ it.for([
   [
     "bash",
     'eval "$(aurotrone completion --shell bash)"',
-    "alias refresh_o='aurotrone completion --write-state'",
+    "alias refresh_aurotrone='aurotrone completion --write-state'",
   ],
   [
     "powershell",
@@ -451,17 +451,17 @@ it("rejects missing-cache installation and leaves an empty home untouched by rem
 portableIt.skipIf(process.platform === "win32").for([
   [
     "bash",
-    '# User text 合法 � 😀\n# Aurotrone Completion\n[[ -f "${HOME}/.aurotrone/completions/o.bash" ]] && source "${HOME}/.aurotrone/completions/o.bash"',
+    '# User text 合法 � 😀\n# Aurotrone Completion\n[[ -f "${HOME}/.aurotrone/completions/aurotrone.bash" ]] && source "${HOME}/.aurotrone/completions/aurotrone.bash"',
     true,
   ],
   [
     "fish",
-    'test -f "$HOME/.aurotrone/completions/o.fish"; and source "$HOME/.aurotrone/completions/o.fish"',
+    'test -f "$HOME/.aurotrone/completions/aurotrone.fish"; and source "$HOME/.aurotrone/completions/aurotrone.fish"',
     true,
   ],
   [
     "bash",
-    '# Aurotrone Completion\n[ -f "$HOME/.other/completions/o.bash" ] && source "$HOME/.other/completions/o.bash"',
+    '# Aurotrone Completion\n[ -f "$HOME/.other/completions/aurotrone.bash" ] && source "$HOME/.other/completions/aurotrone.bash"',
     false,
   ],
 ] as const)(
@@ -478,7 +478,7 @@ portableIt.skipIf(process.platform === "win32").for([
         : "# cached fish completion\n",
     );
     if (shell === "bash" && recognized) {
-      expect(cachePath).toBe(path.join(stateDir, "completions", "o.bash"));
+      expect(cachePath).toBe(path.join(stateDir, "completions", "aurotrone.bash"));
     }
     await writeText(profilePath, hook + "\n");
     await expect(isCompletionInstalled(shell, "aurotrone")).resolves.toBe(recognized);

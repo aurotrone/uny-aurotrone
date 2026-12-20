@@ -1,14 +1,14 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { Model } from "o/plugin-sdk/llm";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import {
   createRuntimeEnv,
   registerProviderPlugin,
   requireRegisteredProvider,
   resolveProviderPluginChoice,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
-import { buildOpenAICompletionsParams } from "o/plugin-sdk/provider-transport-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { buildOpenAICompletionsParams } from "aurotrone/plugin-sdk/provider-transport-runtime";
 import { assert, describe, expect, it, vi } from "vitest";
 import { runSingleProviderCatalog } from "../test-support/provider-model-test-helpers.js";
 import { buildTokenHubProvider, buildTokenPlanProvider } from "./api.js";
@@ -97,7 +97,7 @@ describe("tencent provider plugin", () => {
         source: "profile" as const,
       }));
       const toApiKeyCredential = vi.fn(() => null);
-      const apply = (config: OConfig, opts = {}) =>
+      const apply = (config: AurotroneConfig, opts = {}) =>
         run({
           authChoice: choiceId,
           config,

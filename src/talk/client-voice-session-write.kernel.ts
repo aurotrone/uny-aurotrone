@@ -1,5 +1,5 @@
 import type { TrustedToolExecutionEvent } from "../infra/diagnostic-events.js";
-import type { OAgentDatabase } from "../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import {
   assertVoiceSessionOwnership,
   readVoiceSessionRecordInTransaction,
@@ -36,7 +36,7 @@ export type VoiceSessionMutation = ClientVoiceRunBinding & { now: number } & (
   );
 
 export function mutateVoiceSessionInDatabase(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   input: VoiceSessionMutation,
 ): ClientVoiceSessionRecord | undefined {
   if (input.kind === "effect" && !input.event.runId) {

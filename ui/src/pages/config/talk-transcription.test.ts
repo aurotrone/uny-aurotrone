@@ -373,7 +373,7 @@ it("does not call an unavailable speech-to-text provider a missing key", async (
 it("rejects a malformed custom speech-to-text model without changing the preference", async () => {
   const { page, runtimeConfig } = createTalkMutationHarness();
   const picker = await waitForSolid(() => {
-    const found = [...page.querySelectorAll<SelectPicker>("o-select-picker")].find(
+    const found = [...page.querySelectorAll<SelectPicker>("aurotrone-select-picker")].find(
       (candidate) => candidate.params.label === t("talkPage.transcription.modelTitle"),
     );
     expect(found).toBeDefined();

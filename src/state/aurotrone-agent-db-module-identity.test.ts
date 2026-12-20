@@ -6,22 +6,22 @@ import { expect, it } from "vitest";
 import { runtimeProcessEntrypoints } from "../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { spawnNodeEvalSync } from "../test-utils/node-process.js";
-import { agentDatabaseModuleIdentityEntrypoints } from "./o-agent-db-module-identity-runtime.test-support.js";
-import { agentWorkerStoreFixtureEntrypoint } from "./o-agent-worker-store.runtime.test-support.js";
+import { agentDatabaseModuleIdentityEntrypoints } from "./aurotrone-agent-db-module-identity-runtime.test-support.js";
+import { agentWorkerStoreFixtureEntrypoint } from "./aurotrone-agent-worker-store.runtime.test-support.js";
 
 it("shares agent ownership, worker publication, reclamation queues, and commit observers across native SDK imports from transformed plugins", async () => {
   const repo = process.cwd();
   let hostUrl = resolveRuntimeWorkerUrl(agentDatabaseModuleIdentityEntrypoints.host);
   let sdkUrl = resolveRuntimeWorkerUrl(agentDatabaseModuleIdentityEntrypoints.sdk);
   let publicationUrl = resolveRuntimeWorkerUrl(agentWorkerStoreFixtureEntrypoint);
-  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-agent-module-")));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-agent-module-")));
   try {
     fs.symlinkSync(path.join(repo, "node_modules"), path.join(root, "node_modules"), "junction");
     fs.writeFileSync(path.join(root, "package.json"), '{"type":"module"}\n');
     fs.writeFileSync(path.join(root, "config.json"), "{}\n");
     fs.writeFileSync(
       path.join(root, "plugin.ts"),
-      'export * from "o/plugin-sdk/sqlite-runtime";\n',
+      'export * from "aurotrone/plugin-sdk/sqlite-runtime";\n',
     );
     if (hostUrl.pathname.endsWith(".ts")) {
       const { build } = await import("tsdown");
@@ -49,7 +49,7 @@ it("shares agent ownership, worker publication, reclamation queues, and commit o
         clean: false,
         deps: {
           alwaysBundle: (id) =>
-            (id.startsWith("@aurotrone/") || id.startsWith("o/")) &&
+            (id.startsWith("@aurotrone/") || id.startsWith("aurotrone/")) &&
             id !== "@aurotrone/fs-safe" &&
             !id.startsWith("@aurotrone/fs-safe/"),
         },
@@ -60,7 +60,7 @@ it("shares agent ownership, worker publication, reclamation queues, and commit o
         tsconfig: path.join(repo, "tsconfig.json"),
         logLevel: "silent",
       });
-      for (const schema of ["o-agent-schema.sql", "o-state-schema.sql"]) {
+      for (const schema of ["aurotrone-agent-schema.sql", "aurotrone-state-schema.sql"]) {
         fs.copyFileSync(path.join(repo, "src/state", schema), path.join(dist, schema));
       }
       hostUrl = pathToFileURL(path.join(dist, "host.js"));
@@ -74,7 +74,7 @@ it("shares agent ownership, worker publication, reclamation queues, and commit o
         import assert from "node:assert/strict";
         import path from "node:path";
         const root = ${JSON.stringify(root)};
-        const agentPath = path.join(process.env.AUROTRONE_STATE_DIR, "agents", "main", "agent", "o-agent.sqlite");
+        const agentPath = path.join(process.env.AUROTRONE_STATE_DIR, "agents", "main", "agent", "aurotrone-agent.sqlite");
         const options = { agentId: "main", path: agentPath };
         let host;
         let plugin;
@@ -83,17 +83,17 @@ it("shares agent ownership, worker publication, reclamation queues, and commit o
         try {
           host = await import(${JSON.stringify(hostUrl.href)});
           const nativeSdk = await import(${JSON.stringify(sdkUrl.href)});
-          const canonical = host.openOAgentDatabase(options);
-          const nativeBorrow = nativeSdk.borrowOAgentDatabase(options);
+          const canonical = host.openAurotroneAgentDatabase(options);
+          const nativeBorrow = nativeSdk.borrowAurotroneAgentDatabase(options);
           assert.equal(nativeBorrow.db, canonical.db);
           nativeBorrow.release();
           const modulePath = path.join(root, "plugin.ts");
           plugin = host.getCachedPluginModuleLoader({
             modulePath, rootDir: root, importerUrl: import.meta.url, tryNative: false,
-            aliasMap: { "o/plugin-sdk/sqlite-runtime": ${JSON.stringify(fileURLToPath(sdkUrl))} },
+            aliasMap: { "aurotrone/plugin-sdk/sqlite-runtime": ${JSON.stringify(fileURLToPath(sdkUrl))} },
           })(modulePath);
-          assert.equal(plugin.openOAgentDatabase, nativeSdk.openOAgentDatabase);
-          borrowed = plugin.borrowOAgentDatabase(options);
+          assert.equal(plugin.openAurotroneAgentDatabase, nativeSdk.openAurotroneAgentDatabase);
+          borrowed = plugin.borrowAurotroneAgentDatabase(options);
           assert.equal(borrowed.db, canonical.db);
           for (const name of ["runExclusiveSqliteTranscriptArchiveWorker", "runExclusiveSqliteSessionReclamation"]) {
             let release;
@@ -123,9 +123,9 @@ it("shares agent ownership, worker publication, reclamation queues, and commit o
             assert.deepEqual(rows(), ["committed", "outer"]);
             publications.push(id);
           };
-          const write = (writer, observer, id, run) => writer.runOAgentWriteTransaction(() => {
+          const write = (writer, observer, id, run) => writer.runAurotroneAgentWriteTransaction(() => {
             insert(id);
-            assert.equal(observer.deferOAgentPostCommitPublication(canonical, () => publish(id)), true);
+            assert.equal(observer.deferAurotroneAgentPostCommitPublication(canonical, () => publish(id)), true);
             run();
           }, options);
           write(host, plugin, "outer", () => {
@@ -137,42 +137,42 @@ it("shares agent ownership, worker publication, reclamation queues, and commit o
             assert.deepEqual(publications, [], "successful savepoints do not publish early");
           });
           assert.deepEqual([rows(), publications], [["committed", "outer"], ["outer", "committed"]]);
-          assert.throws(() => plugin.runOAgentWriteTransaction(() => {
+          assert.throws(() => plugin.runAurotroneAgentWriteTransaction(() => {
             write(host, host, "rolled-back-outer", () => {});
             throw new Error("outer rollback");
           }, options), /outer rollback/);
           assert.deepEqual([rows(), publications], [["committed", "outer"], ["outer", "committed"]]);
 
-          assert.deepEqual(host.listORegisteredAgentDatabases().map(entry => entry.agentId), ["main"]);
-          const registryToken = host.readOAgentDatabaseRegistryToken();
+          assert.deepEqual(host.listAurotroneRegisteredAgentDatabases().map(entry => entry.agentId), ["main"]);
+          const registryToken = host.readAurotroneAgentDatabaseRegistryToken();
           const hotOptions = {
             agentId: "hot-created",
-            path: path.join(process.env.AUROTRONE_STATE_DIR, "agents", "hot-created", "agent", "o-agent.sqlite"),
+            path: path.join(process.env.AUROTRONE_STATE_DIR, "agents", "hot-created", "agent", "aurotrone-agent.sqlite"),
           };
-          const hotBorrow = plugin.borrowOAgentDatabase(hotOptions);
-          assert.equal(host.openOAgentDatabase(hotOptions).db, hotBorrow.db);
+          const hotBorrow = plugin.borrowAurotroneAgentDatabase(hotOptions);
+          assert.equal(host.openAurotroneAgentDatabase(hotOptions).db, hotBorrow.db);
           hotBorrow.release();
-          assert.notEqual(host.readOAgentDatabaseRegistryToken(), registryToken);
-          assert.deepEqual(host.listORegisteredAgentDatabases().map(entry => entry.agentId), ["hot-created", "main"]);
+          assert.notEqual(host.readAurotroneAgentDatabaseRegistryToken(), registryToken);
+          assert.deepEqual(host.listAurotroneRegisteredAgentDatabases().map(entry => entry.agentId), ["hot-created", "main"]);
 
           borrowed.release();
           assert.equal(db.isOpen, true, "borrow release leaves disposal with the host");
-          borrowed = plugin.borrowOAgentDatabase(options);
-          assert.equal(host.closeOAgentDatabaseByPath(agentPath), true);
+          borrowed = plugin.borrowAurotroneAgentDatabase(options);
+          assert.equal(host.closeAurotroneAgentDatabaseByPath(agentPath), true);
           assert.equal(borrowed.db.isOpen, false, "explicit owner disposal revokes retained borrowers");
 
           borrowed.release();
-          borrowed = plugin.borrowOAgentDatabase(options);
-          const publicationDatabase = host.openOAgentDatabase(options);
+          borrowed = plugin.borrowAurotroneAgentDatabase(options);
+          const publicationDatabase = host.openAurotroneAgentDatabase(options);
           assert.equal(borrowed.db, publicationDatabase.db);
           publicationDatabase.db.exec("CREATE TABLE worker_proof (value TEXT NOT NULL)");
           const publicationModule = {
             moduleUrl: new URL(${JSON.stringify(publicationUrl.href)}),
             input: undefined,
           };
-          assert.equal(plugin.openOAgentSqliteWorkerStore, nativeSdk.openOAgentSqliteWorkerStore);
+          assert.equal(plugin.openAurotroneAgentSqliteWorkerStore, nativeSdk.openAurotroneAgentSqliteWorkerStore);
           for (const sdk of [nativeSdk, plugin]) {
-            publicationClients.push(await sdk.openOAgentSqliteWorkerStore(options, borrowed.db, publicationModule));
+            publicationClients.push(await sdk.openAurotroneAgentSqliteWorkerStore(options, borrowed.db, publicationModule));
           }
           const append = (client, value) => client.run(
             scope => scope.execute({ type: "append", input: { value } }),
@@ -190,10 +190,10 @@ it("shares agent ownership, worker publication, reclamation queues, and commit o
         } finally {
           await Promise.all(publicationClients.map(client => client.close()));
           borrowed?.release();
-          await plugin?.closeOAgentDatabasesAsync();
-          await host?.closeOAgentDatabasesAsync();
-          await plugin?.closeOStateDatabaseAsync();
-          await host?.closeOStateDatabaseAsync();
+          await plugin?.closeAurotroneAgentDatabasesAsync();
+          await host?.closeAurotroneAgentDatabasesAsync();
+          await plugin?.closeAurotroneStateDatabaseAsync();
+          await host?.closeAurotroneStateDatabaseAsync();
         }
       `,
       {

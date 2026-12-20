@@ -11,7 +11,7 @@ import type { PluginRecord, PluginRegistry } from "./registry.js";
 import type { PluginLogger } from "./types.js";
 
 const lastProvenanceWarning = resolveGlobalMap<string, string>(
-  Symbol.for("o.pluginProvenanceWarnings"),
+  Symbol.for("aurotrone.pluginProvenanceWarnings"),
   "close-and-restart",
 );
 

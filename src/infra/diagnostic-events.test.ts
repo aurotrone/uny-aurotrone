@@ -413,7 +413,7 @@ describe("diagnostic-events", () => {
   it("does not expose mutable diagnostic state on the obsolete global symbol", async () => {
     const globalStore = globalThis as Record<PropertyKey, unknown>;
     const events: boolean[] = [];
-    globalStore[Symbol.for("o.diagnosticEventsState")] = {
+    globalStore[Symbol.for("aurotrone.diagnosticEventsState")] = {
       listeners: new Set([() => events.push(true)]),
     };
     onInternal((eventValue, metadata) => {
@@ -424,7 +424,7 @@ describe("diagnostic-events", () => {
 
     await yieldToEventLoop();
     expect(events).toEqual([false]);
-    delete globalStore[Symbol.for("o.diagnosticEventsState")];
+    delete globalStore[Symbol.for("aurotrone.diagnosticEventsState")];
   });
 
   it.each([true, false])(

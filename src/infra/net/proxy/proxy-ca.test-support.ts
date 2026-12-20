@@ -6,7 +6,7 @@ import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.
 export function useProxyCaFiles() {
   const dirs = useAutoCleanupTempDirTracker(afterEach);
   return (contents?: string) => {
-    const dir = dirs.make("o-proxy-ca-");
+    const dir = dirs.make("aurotrone-proxy-ca-");
     const file = path.join(dir, "proxy-ca.pem");
     if (contents !== undefined) {
       writeFileSync(file, contents, "utf8");

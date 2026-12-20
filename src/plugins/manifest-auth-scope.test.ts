@@ -7,7 +7,7 @@ const roots = useAutoCleanupTempDirTracker(afterEach);
 it("rejects malformed credential ownership without throwing or echoing its value", () => {
   const root = roots.make("manifest-auth-scope-");
   fs.writeFileSync(
-    path.join(root, "o.plugin.json"),
+    path.join(root, "aurotrone.plugin.json"),
     JSON.stringify({
       id: "fixture",
       configSchema: { type: "object" },

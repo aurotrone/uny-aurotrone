@@ -91,8 +91,8 @@ vi.mock("../logging/console.js", async (original) => ({
   routeLogsToStderr: () => state.logs(),
 }));
 // mock-isolation: observe shutdown ownership without closing a real process-wide state database.
-vi.mock("../state/o-state-db.js", () => ({
-  closeOStateDatabaseAsync: () => state.closeDb(),
+vi.mock("../state/aurotrone-state-db.js", () => ({
+  closeAurotroneStateDatabaseAsync: () => state.closeDb(),
 }));
 // mock-isolation: startup wiring must not open a persistent SQLite event ledger.
 vi.mock("./event-ledger.js", () => ({ createSqliteAcpEventLedger: () => ({}) }));
@@ -338,11 +338,11 @@ it("shuts down when buffered pre-hello ACP input exceeds its limit", async () =>
 });
 
 it("closes the real SQLite handle only after SDK and Gateway transport teardown", async () => {
-  const db = await vi.importActual<typeof import("../state/o-state-db.js")>(
-    "../state/o-state-db.js",
+  const db = await vi.importActual<typeof import("../state/aurotrone-state-db.js")>(
+    "../state/aurotrone-state-db.js",
   );
-  const handle = db.openOStateDatabase();
-  state.closeDb.mockImplementation(() => db.closeOStateDatabaseAsync());
+  const handle = db.openAurotroneStateDatabase();
+  state.closeDb.mockImplementation(() => db.closeAurotroneStateDatabaseAsync());
   const gate = createDeferred();
   state.stop.mockImplementation(() => gate.promise);
   try {
@@ -361,11 +361,11 @@ it("closes the real SQLite handle only after SDK and Gateway transport teardown"
       await closed;
       expect(state.closeDb).toHaveBeenCalledOnce();
       expect(handle.db.isOpen).toBe(false);
-      expect(db.isOStateDatabaseOpen()).toBe(false);
+      expect(db.isAurotroneStateDatabaseOpen()).toBe(false);
     });
   } finally {
     gate.resolve();
-    await db.closeOStateDatabaseAsync();
+    await db.closeAurotroneStateDatabaseAsync();
   }
 });
 

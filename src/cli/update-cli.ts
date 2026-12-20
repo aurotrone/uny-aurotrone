@@ -158,7 +158,7 @@ function registerUpdateFinalizationCommand(update: Command, name: string, hidden
           "- Reconciles abandoned runs when the Gateway is healthy; otherwise repairs post-update state",
         )}\n${theme.muted("- Runs Doctor repair and plugin convergence; repair restores only a service it stops")}\n\n${theme.muted(
           "Docs:",
-        )} ${formatDocsLink("/cli/update", "docs.o.ai/cli/update")}`,
+        )} ${formatDocsLink("/cli/update", "docs.aurotrone.ai/cli/update")}`,
     )
     .action(
       createUpdateLeafAction(async (opts, actionCommand) => {
@@ -244,7 +244,7 @@ ${theme.heading("Notes:")}
   - Plugin problems are warnings and never roll back the core update
   - Downgrades require confirmation (can break configuration)
 
-${theme.muted("Docs:")} ${formatDocsLink("/cli/update", "docs.o.ai/cli/update")}`;
+${theme.muted("Docs:")} ${formatDocsLink("/cli/update", "docs.aurotrone.ai/cli/update")}`;
     })
     .action(async (opts: CommanderUpdateOptions) => {
       try {
@@ -329,7 +329,7 @@ ${theme.muted("Docs:")} ${formatDocsLink("/cli/update", "docs.o.ai/cli/update")}
   update
     .command("publish-app")
     .description(
-      "Publish this app-seeded release for the Gateway's next start (run by O.app)",
+      "Publish this app-seeded release for the Gateway's next start (run by Aurotrone.app)",
     )
     .option("--service-runtime <path>", "Stable Bun executable the converted service runs")
     .option("--json", "Output result as JSON", false)
@@ -558,7 +558,7 @@ ${theme.muted("Docs:")} ${formatDocsLink("/cli/update", "docs.o.ai/cli/update")}
     .option("--timeout <seconds>", "Set an overall update budget in seconds")
     .addHelpText(
       "after",
-      `\n${theme.muted("Docs:")} ${formatDocsLink("/cli/update", "docs.o.ai/cli/update")}\n`,
+      `\n${theme.muted("Docs:")} ${formatDocsLink("/cli/update", "docs.aurotrone.ai/cli/update")}\n`,
     )
     .action(
       createUpdateLeafAction(async (opts, command) => {
@@ -592,7 +592,7 @@ ${theme.muted("Docs:")} ${formatDocsLink("/cli/update", "docs.o.ai/cli/update")}
           "- Shows current update channel (stable/extended-stable/beta/dev) and source",
         )}\n${theme.muted("- Includes git tag/branch/SHA for source checkouts")}\n\n${theme.muted(
           "Docs:",
-        )} ${formatDocsLink("/cli/update", "docs.o.ai/cli/update")}`,
+        )} ${formatDocsLink("/cli/update", "docs.aurotrone.ai/cli/update")}`,
     )
     .action(
       createUpdateLeafAction(async (opts, command) => {

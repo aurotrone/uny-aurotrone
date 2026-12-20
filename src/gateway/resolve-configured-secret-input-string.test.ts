@@ -5,7 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { coerceConfig, resolveConfigForRead } from "../config/io.read-helpers.js";
 import { setConfigResolutionFacts } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { SqliteSchemaVersionError } from "../infra/sqlite-user-version.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
 import { withMockedWindowsAclVerificationUnavailable } from "../test-utils/vitest-spies.js";
@@ -18,14 +18,14 @@ import {
 let fixtureRoot = "";
 
 beforeAll(async () => {
-  fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-gateway-secret-input-"));
+  fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-gateway-secret-input-"));
 });
 
 afterAll(async () => {
   await fs.rm(fixtureRoot, { recursive: true, force: true });
 });
 
-function createConfig(value: unknown): OConfig {
+function createConfig(value: unknown): AurotroneConfig {
   return {
     gateway: {
       auth: {
@@ -37,7 +37,7 @@ function createConfig(value: unknown): OConfig {
         default: { source: "env" },
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 async function createWindowsAclUnavailableConfig() {
@@ -56,7 +56,7 @@ async function createWindowsAclUnavailableConfig() {
           filemain: { source: "file", path: filePath, mode: "singleValue" },
         },
       },
-    } as OConfig,
+    } as AurotroneConfig,
   };
 }
 
@@ -313,12 +313,12 @@ describe("resolveCanonicalConfiguredSecretInputString target identity", () => {
 describe("store refs in a state database written by a newer build", () => {
   const tempDirs = useStateDatabaseTempDirs();
   const ref = { source: "store", provider: "default", id: "GATEWAY_TOKEN" } as const;
-  const config = { gateway: { auth: { token: ref } } } as OConfig;
+  const config = { gateway: { auth: { token: ref } } } as AurotroneConfig;
 
   async function newerSchemaEnv(): Promise<NodeJS.ProcessEnv> {
-    const stateDir = tempDirs.make("o-gateway-secret-input-");
+    const stateDir = tempDirs.make("aurotrone-gateway-secret-input-");
     await fs.mkdir(path.join(stateDir, "state"));
-    using database = new DatabaseSync(path.join(stateDir, "state", "o.sqlite"));
+    using database = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"));
     database.exec(
       "CREATE TABLE schema_meta (meta_key TEXT PRIMARY KEY, app_version TEXT NOT NULL);" +
         "INSERT INTO schema_meta (meta_key, app_version) VALUES ('primary', '2099.1.1');" +
@@ -379,7 +379,7 @@ describe("store refs in a state database written by a newer build", () => {
   );
 
   it("rejects a required Gateway ref with the refusal in detailed mode and keeps generic mode unchanged", async () => {
-    const passwordConfig = { gateway: { auth: { password: ref } } } as OConfig;
+    const passwordConfig = { gateway: { auth: { password: ref } } } as AurotroneConfig;
     const env = await newerSchemaEnv();
 
     await expect(

@@ -42,7 +42,7 @@ async function submit(host: PaletteDraftHost, message: string) {
 }
 
 function agent(host: PaletteDraftHost) {
-  return expectDefined(host.querySelector<AgentSelectElement>("o-agent-select"), "agent");
+  return expectDefined(host.querySelector<AgentSelectElement>("aurotrone-agent-select"), "agent");
 }
 
 async function preservePrompt(host: PaletteDraftHost) {

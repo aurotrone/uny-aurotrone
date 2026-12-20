@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { streamAnthropic } from "@aurotrone/ai/internal/anthropic";
 import { streamOpenAIResponses } from "@aurotrone/ai/internal/openai";
-import type { AssistantMessage, Context, Model, ToolResultMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage, Context, Model, ToolResultMessage } from "aurotrone/plugin-sdk/llm";
 import { Type } from "typebox";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
@@ -17,7 +17,7 @@ import {
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../../config/sessions/session-sqlite-target.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { resetDiagnosticEventsForTest } from "../../infra/diagnostic-events.js";
 import { createDiagnosticTraceContext } from "../../infra/diagnostic-trace-context.js";
 import { resetDiagnosticRunActivityForTest } from "../../logging/diagnostic-run-activity.js";
@@ -31,15 +31,15 @@ import {
 import { createMockPluginRegistry } from "../../plugins/hooks.test-helpers.js";
 import { createNestedToolActivity } from "../../sessions/nested-tool-activity.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+} from "../../state/aurotrone-agent-db.js";
 import {
   cleanupSessionStateForTest,
   drainSessionStateForTest,
 } from "../../test-utils/session-state-cleanup.js";
 import { toToolDefinitions } from "../agent-tool-definition-adapter.js";
-import { createOReadTool } from "../agent-tools.read.js";
+import { createAurotroneReadTool } from "../agent-tools.read.js";
 import { createCodeModeHarness, resetCodeModeTestState } from "../code-mode.test-support.js";
 import { buildEmbeddedExtensionFactories } from "../embedded-agent-runner/extensions.js";
 import { normalizeMessagesForLlmBoundary } from "../embedded-agent-runner/run/attempt-llm-boundary.js";
@@ -75,8 +75,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 let fixtureDir: string;
 let sessionSequence = 0;
-async function createSessionFixture(label: string, config: OConfig = {}) {
-  fixtureDir ??= tempDirs.make("o-code-source-projection-");
+async function createSessionFixture(label: string, config: AurotroneConfig = {}) {
+  fixtureDir ??= tempDirs.make("aurotrone-code-source-projection-");
   setRuntimeConfigSnapshot(config);
   const sessionId = `${label}-${++sessionSequence}`;
   const scope = sessionTarget(path.join(fixtureDir, "sessions.json"), sessionId);
@@ -140,7 +140,7 @@ function toolCalls(messages: AgentMessage[], id?: string) {
 
 async function reopen(scope: Parameters<typeof SessionManager.open>[0], dir: string) {
   expect(
-    await closeOAgentDatabaseByPathAsync(
+    await closeAurotroneAgentDatabaseByPathAsync(
       resolveSqliteTargetFromSessionStorePath(scope.storePath).path!,
     ),
   ).toBe(true);
@@ -441,7 +441,7 @@ describe("provider source fidelity", () => {
   const providerDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterEach(async () => {
       for (const dir of providerDirs.dirs) {
-        await closeOAgentDatabasesAsync(dir);
+        await closeAurotroneAgentDatabasesAsync(dir);
       }
       cleanup();
     }),
@@ -457,7 +457,7 @@ describe("provider source fidelity", () => {
   ] as const)(
     "preserves file bytes for %s (%s/%s) after read returns %s",
     async (api, provider, id, filename) => {
-      const cwd = providerDirs.make("o-tool-source-fidelity-");
+      const cwd = providerDirs.make("aurotrone-tool-source-fidelity-");
       const fakeSecret = "fixture-registered-secret-0123456789";
       const vendorSecret = `sk-${"fixture".repeat(6)}`;
       const benignMarker = "VISIBLE_FILE_CONTENT";
@@ -465,7 +465,7 @@ describe("provider source fidelity", () => {
       registerSecretValueForRedaction(fakeSecret);
       const fileContent = `${benignMarker}\nVALUE=${fakeSecret}\n${vendorSecret}\n${sourceAssignment}\n`;
       await fs.writeFile(path.join(cwd, filename), fileContent);
-      const readTool = createOReadTool(createReadTool(cwd), { cwd });
+      const readTool = createAurotroneReadTool(createReadTool(cwd), { cwd });
       const readControlText = textContent(
         await readTool.execute("direct-read-control", { path: filename }),
       );
@@ -478,7 +478,7 @@ describe("provider source fidelity", () => {
         id,
         baseUrl: "https://router.invalid",
       };
-      const scope = sessionTarget(path.join(cwd, "o-agent.sqlite"), "tool-source-fidelity");
+      const scope = sessionTarget(path.join(cwd, "aurotrone-agent.sqlite"), "tool-source-fidelity");
       await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
       const sessionManager = guardSessionManager(await SessionManager.openAsync(scope, cwd), {
         config: {},

@@ -7,17 +7,17 @@ import { listAuditEvents, recordAuditEventInDatabase } from "../../audit/audit-e
 import { prepareExecutionIdentityContextAtAdmission } from "../../audit/execution-identity.test-support.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import {
-  closeOStateDatabaseForTest,
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { auditHandlers } from "./audit.js";
 
 const tempDirs: string[] = [];
 
 function createDatabaseOptions() {
-  const stateDir = makeTempDir(tempDirs, "o-audit-trim-");
+  const stateDir = makeTempDir(tempDirs, "aurotrone-audit-trim-");
   process.env.AUROTRONE_STATE_DIR = stateDir;
   return { env: { AUROTRONE_STATE_DIR: stateDir } };
 }
@@ -30,9 +30,9 @@ async function callAudit(method: keyof typeof auditHandlers, params: object) {
   return result;
 }
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.restoreAllMocks();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   delete process.env.AUROTRONE_STATE_DIR;
 });
 
@@ -52,7 +52,7 @@ describe("audit methods against a real audit store", () => {
         },
         { ...database, contextId: "inspection-context", executionId: "inspection-execution" },
       );
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       if (warmActor) {
         await listAuditEvents({ database, limit: 1 });
       }
@@ -82,7 +82,7 @@ describe("audit methods against a real audit store", () => {
         identity: { state: "unknown" },
         decisionDisplays: [],
       });
-      expect(existsSync(path.join(stateDir, "state", "o.sqlite"))).toBe(false);
+      expect(existsSync(path.join(stateDir, "state", "aurotrone.sqlite"))).toBe(false);
     },
   );
 
@@ -99,7 +99,7 @@ describe("audit methods against a real audit store", () => {
         sessionKey: "agent:main:main",
         runId: "run-trim-1",
       };
-      const store = { ...database, database: openOStateDatabase(database) };
+      const store = { ...database, database: openAurotroneStateDatabase(database) };
       const [, finished] = (
         [
           { action: "agent.run.started", status: "started" },
@@ -124,7 +124,7 @@ describe("audit methods against a real audit store", () => {
       });
       expect(untrimmed.events).toEqual([]);
 
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       requireNodeSqlite();
       const counters = observeMainThreadSql();
       const result = await callAudit(method, {

@@ -10,15 +10,15 @@ import {
 import type { GatewayServiceCommandConfig } from "../daemon/service-types.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import type { GatewayServiceInstallation } from "../infra/gateway-service-installation-context.js";
-import { compareOReleaseVersions } from "../infra/npm-registry-spec.js";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { compareAurotroneReleaseVersions } from "../infra/npm-registry-spec.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import {
   lstatIfExists,
   resolveIdentityPathViaExistingAncestorSync,
   statIfExists,
 } from "../infra/path-existence.js";
 import { withWorkspaceNeutralProcessExecution } from "../process/process-execution-witness.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { VERSION } from "../version.js";
 import { isGatewayRunInvocationArgv } from "./gateway-run-argv.js";
 import { applyCliProfileEnv, parseCliProfileArgs } from "./profile.js";
@@ -119,12 +119,12 @@ async function readCliGatewayServiceInstallation(
       ownCommand ?? (await readGatewayServiceCommand(env, { inspectStateIdentity: true }));
     const layout = await summarizeGatewayServiceLayout(command);
     const root = layout?.packageRootReal
-      ? await resolveOPackageRoot({ moduleUrl: import.meta.url })
+      ? await resolveAurotronePackageRoot({ moduleUrl: import.meta.url })
       : null;
     const drift = root ? await inspectGatewayServiceInstallationDrift(layout, root) : undefined;
     if (
       !drift?.serviceVersion ||
-      (compareOReleaseVersions(VERSION, drift.serviceVersion) ?? 0) <= 0
+      (compareAurotroneReleaseVersions(VERSION, drift.serviceVersion) ?? 0) <= 0
     ) {
       return undefined;
     }
@@ -146,7 +146,7 @@ async function readCliGatewayServiceInstallation(
       }
     }
     const callerDatabasePath = resolveIdentityPathViaExistingAncestorSync(
-      resolveOStateSqlitePath(env),
+      resolveAurotroneStateSqlitePath(env),
     );
     let databasePath = callerDatabasePath;
     const relativeServiceSelector = [
@@ -161,7 +161,7 @@ async function readCliGatewayServiceInstallation(
     if (!command?.stateIdentityUnverified && !relativeServiceSelector) {
       try {
         const serviceDatabasePath = await resolveInspectedServiceDatabasePath(
-          resolveOStateSqlitePath(serviceEnv),
+          resolveAurotroneStateSqlitePath(serviceEnv),
         );
         const [callerDatabase, serviceDatabase] = await Promise.all([
           statIfExists(callerDatabasePath),

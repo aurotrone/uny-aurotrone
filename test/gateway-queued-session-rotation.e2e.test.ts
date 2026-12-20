@@ -4,7 +4,7 @@ import path from "node:path";
 import { text } from "node:stream/consumers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ChatPendingInputsPage } from "../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { GatewayChatClient } from "../src/tui/gateway-chat.js";
 import { readRestartTrace, writeRestartPlugin } from "./gateway-restart.test-support.js";
 import {
@@ -13,15 +13,15 @@ import {
 } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "./helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "./helpers/aurotrone-test-instance.js";
 import { createDeferred } from "./helpers/promise.js";
 
 const TEST_TIMEOUT_MS = 150_000;
 const WAIT_OPTS = { timeout: 30_000, interval: 20 } as const;
 
-const instances: OTestInstance[] = [];
+const instances: AurotroneTestInstance[] = [];
 const cleanupDirs: string[] = [];
 const modelServers: Awaited<ReturnType<typeof startMockModelServer>>[] = [];
 
@@ -31,7 +31,7 @@ afterEach(async () => {
   await Promise.all(cleanupDirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
 });
 
-function createQueuedRotationConfig(fixtureDir: string, baseUrl: string): OConfig {
+function createQueuedRotationConfig(fixtureDir: string, baseUrl: string): AurotroneConfig {
   const modelRef = "queued-rotation/queued-rotation";
   return {
     agents: {
@@ -121,7 +121,7 @@ export default {
 const readTraceCount = async (tracePath: string) => (await readRestartTrace(tracePath)).length;
 
 async function startScenario(name: string, trace = false) {
-  const fixtureDir = await mkdtemp(path.join(tmpdir(), `o-${name}-`));
+  const fixtureDir = await mkdtemp(path.join(tmpdir(), `aurotrone-${name}-`));
   cleanupDirs.push(fixtureDir);
   const modelServer = await startMockModelServer();
   modelServers.push(modelServer);
@@ -140,7 +140,7 @@ async function startScenario(name: string, trace = false) {
       slots: { memory: "none" },
     };
   }
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name,
     gatewayToken: "secret-token",
     config,

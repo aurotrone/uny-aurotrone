@@ -2,13 +2,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import { runUtf8CommandWithTimeout } from "../process/exec.js";
 import {
-  getODatabaseMaintenanceScope,
+  getAurotroneDatabaseMaintenanceScope,
   maintenanceOwnerHasSourceCustody,
-} from "../state/o-state-maintenance-context.js";
+} from "../state/aurotrone-state-maintenance-context.js";
 import {
   runtimeProcessEntrypoints,
   SQLITE_READONLY_CHILD_ARG,
@@ -53,7 +53,7 @@ const WORKER_STARTUP_PHASES = new Map<unknown, string>([
 ]);
 
 export async function runUpdateStateInspectionWorker(params: {
-  input: { stateDir: string; config: OConfig; env?: NodeJS.ProcessEnv } & Record<
+  input: { stateDir: string; config: AurotroneConfig; env?: NodeJS.ProcessEnv } & Record<
     string,
     unknown
   >;
@@ -92,7 +92,7 @@ export async function runUpdateStateInspectionWorker(params: {
       ? [params.readOnlySource]
       : (params.sources ??
         (params.input.mode === "discover"
-          ? [path.resolve(params.input.stateDir, "state", "o.sqlite")]
+          ? [path.resolve(params.input.stateDir, "state", "aurotrone.sqlite")]
           : params.databases.map((database) => database.path))),
     retryAdvice: params.retryAdvice,
     onProgress: params.onProgress,
@@ -260,7 +260,7 @@ async function inspectUpdateDatabaseGenerations(
   paired: boolean,
   engine: "physical" | "sqlite" = "physical",
 ): Promise<import("./update-database-generations.js").UpdateDatabaseGenerationPair> {
-  const scope = getODatabaseMaintenanceScope();
+  const scope = getAurotroneDatabaseMaintenanceScope();
   const maintenanceOwner =
     options.acquisition?.mode === "maintenance-owner" &&
     paths.every((pathname) => maintenanceOwnerHasSourceCustody(scope, pathname));

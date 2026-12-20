@@ -9,7 +9,7 @@ import { makeBootRecord as bootRecord, makeBootRoster } from "./bootstrap.test-s
 import { bootstrapApplication } from "./bootstrap.ts";
 import { loadSettings, persistSessionToken, saveSettings } from "./settings.ts";
 
-const BOOT_RECORD_PREFIX = "o.control.bootRecord.v1:";
+const BOOT_RECORD_PREFIX = "aurotrone.control.bootRecord.v1:";
 
 beforeEach(() => {
   const previousUrl = window.location.href;
@@ -114,7 +114,7 @@ it.each([
     window.history.replaceState({}, "", "/chat");
     const settings = configure({ sessionKey: "agent:main:main" }, token);
     localStorage.setItem(
-      "o-device-identity-v1",
+      "aurotrone-device-identity-v1",
       JSON.stringify({
         version: 1,
         deviceId: "device-one",

@@ -7,7 +7,7 @@ import { KeybindingsManager } from "./keybindings.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("uses default bindings without creating a missing keybindings file", async () => {
-  const agentDir = tempDirs.make("o-keybindings-fresh-");
+  const agentDir = tempDirs.make("aurotrone-keybindings-fresh-");
 
   const manager = KeybindingsManager.create(agentDir);
 
@@ -78,7 +78,7 @@ it.each([
   ["deleteSession", "app.session.delete"],
   ["deleteSessionNoninvasive", "app.session.deleteNoninvasive"],
 ])("refuses retired %s with its current %s name and preserves bytes", async (retired, current) => {
-  const agentDir = tempDirs.make("o-keybindings-retired-");
+  const agentDir = tempDirs.make("aurotrone-keybindings-retired-");
   const configPath = join(agentDir, "keybindings.json");
   const original = `${JSON.stringify({ [retired]: "ctrl+x", "custom.action": "ctrl+k" }, null, 4)}\n`;
   await writeFile(configPath, original);
@@ -94,7 +94,7 @@ it.each([
 });
 
 it("keeps active bindings when reload refuses retired names beside their replacements", async () => {
-  const agentDir = tempDirs.make("o-keybindings-retired-reload-");
+  const agentDir = tempDirs.make("aurotrone-keybindings-retired-reload-");
   const configPath = join(agentDir, "keybindings.json");
   await writeFile(configPath, JSON.stringify({ "app.interrupt": "ctrl+i" }));
   const manager = KeybindingsManager.create(agentDir);
@@ -113,7 +113,7 @@ it("keeps active bindings when reload refuses retired names beside their replace
 });
 
 it("loads valid overrides in canonical order and replaces them on reload", async () => {
-  const agentDir = tempDirs.make("o-keybindings-");
+  const agentDir = tempDirs.make("aurotrone-keybindings-");
   const configPath = join(agentDir, "keybindings.json");
   await writeFile(
     configPath,

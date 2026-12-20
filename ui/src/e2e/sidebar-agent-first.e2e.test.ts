@@ -69,7 +69,7 @@ suite.define(() =>
         await page.goto(`${suite.server.baseUrl}chat`);
         await waitForControlUiRoute(page, { routeId: "chat" });
 
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         const main = sidebar.locator('[data-agent-group="main"]');
         const roster = (part: string) => main.locator(`.sidebar-agent-roster__${part}`);
         const row = roster("row");

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { ResolverContext } from "./runtime-shared.js";
 
 const getBootstrapChannelSecrets = vi.fn();
@@ -35,7 +35,7 @@ describe("runtime channel config collectors", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     await collectChannelConfigAssignments({
       config,
@@ -65,7 +65,7 @@ describe("runtime channel config collectors", () => {
       channels: {
         legacy: {},
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     await collectChannelConfigAssignments({
       config,

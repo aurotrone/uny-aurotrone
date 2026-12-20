@@ -1,6 +1,6 @@
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
 import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ToolAllowDenyPolicyConfig } from "../../config/types.tools.js";
 import { resolveAgentConfig } from "../agent-scope-config.js";
 import { compileGlobPatterns, matchesAnyGlobPattern } from "../glob-pattern.js";
@@ -148,7 +148,7 @@ export function isToolAllowed(policy: SandboxToolPolicy, name: string) {
 }
 
 export function resolveSandboxToolPolicyForAgent(
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   agentId?: string,
   options?: { containedToolNames?: readonly string[] },
 ): SandboxToolPolicyResolved {

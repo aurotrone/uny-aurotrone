@@ -1,4 +1,4 @@
-import { createQueuedWizardPrompter } from "o/plugin-sdk/plugin-test-runtime";
+import { createQueuedWizardPrompter } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { matrixOnboardingAdapter } from "./onboarding.js";
 import {

@@ -4,7 +4,7 @@ import type { CodexAppServerClient } from "./client.js";
 export const CODEX_THREAD_UNLOAD_CONFIRMATION_TIMEOUT_MS = 10_000;
 
 const MAX_CLOSED_THREAD_RECEIPTS = 256;
-const closureState = defineCodexBuildState("o.codexAppServerClosedThreads", () => ({
+const closureState = defineCodexBuildState("aurotrone.codexAppServerClosedThreads", () => ({
   closedThreadsByClient: new WeakMap<CodexAppServerClient, Set<string>>(),
   observedClients: new WeakSet<CodexAppServerClient>(),
 }))();

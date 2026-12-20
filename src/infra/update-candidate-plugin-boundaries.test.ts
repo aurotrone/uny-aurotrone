@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { listDirectoryTreeStrict } from "./directory-walk.js";
 import {
   copyUpdateCandidatePlugins,
@@ -25,7 +25,7 @@ async function link(target: string, alias: string) {
   await fs.mkdir(path.dirname(alias), { recursive: true });
   await fs.symlink(target, alias, "file");
 }
-const pluginConfig = (paths: string[]): OConfig => ({ plugins: { load: { paths } } });
+const pluginConfig = (paths: string[]): AurotroneConfig => ({ plugins: { load: { paths } } });
 
 it.skipIf(process.platform === "win32")(
   "bounds external file links inside a shared package scope",

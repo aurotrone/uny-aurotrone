@@ -21,7 +21,7 @@ import { createTestPluginRegistry } from "./registry-runtime.test-helpers.js";
 import { bindGatewayContextResolver } from "./runtime/gateway-request-scope.js";
 import type { PluginRuntime } from "./runtime/types.js";
 import { createPluginRecord } from "./status.test-fixtures.js";
-import type { OPluginApi } from "./types.js";
+import type { AurotronePluginApi } from "./types.js";
 
 type IngressParams = Parameters<PluginRuntime["channel"]["inbound"]["ingress"]["resolveStable"]>[0];
 const sessionKey = "agent:main:channel-owner:dm:dm-1";
@@ -32,7 +32,7 @@ export function createRuntimeBuilder(params: {
   trustedOfficialInstall?: boolean;
   gatewayContextResolver?: GatewayContextResolver;
   audit?: ChannelAdmissionAudit;
-  prepare?: (api: OPluginApi) => ChannelPlugin["gateway"];
+  prepare?: (api: AurotronePluginApi) => ChannelPlugin["gateway"];
 }) {
   const subagent = {} as PluginRuntime["subagent"];
   const context = {

@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
@@ -36,7 +36,7 @@ it.each([
   ["custom/model", "custom/model", "locked", collidingPolicy],
 ] as const)("selects %s to %s (%s)", (pin, expected, mode, allow) =>
   withStateDirEnv("command-resolved-pin-", async ({ stateDir }) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       plugins: { enabled: false },
       agents: {
         entries: { main: {} },

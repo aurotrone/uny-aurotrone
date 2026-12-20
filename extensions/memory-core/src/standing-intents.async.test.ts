@@ -1,14 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { getGlobalHookRunner } from "o/plugin-sdk/plugin-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { getGlobalHookRunner } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
   createTestPluginServiceScheduler,
-} from "o/plugin-sdk/plugin-test-api";
+} from "aurotrone/plugin-sdk/plugin-test-api";
 import {
   createPluginRecord,
   createPluginRegistry,
@@ -17,25 +17,25 @@ import {
   resetGlobalHookRunner,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { resolveStorePath } from "o/plugin-sdk/session-store-paths";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-paths";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import {
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-  runOAgentWriteAdmission,
-} from "o/plugin-sdk/sqlite-runtime";
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+  runAurotroneAgentWriteAdmission,
+} from "aurotrone/plugin-sdk/sqlite-runtime";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
   useSqliteWorkerFault,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "../index.js";
-import manifest from "../o.plugin.json" with { type: "json" };
+import manifest from "../aurotrone.plugin.json" with { type: "json" };
 import { createStandingIntentExecutor } from "./standing-intents-tool.js";
 import {
   createStandingIntent,
@@ -84,8 +84,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
         resetPluginRuntimeStateForTest();
       }
       await closeAgents();
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       cleanup();
     } finally {
       vi.unstubAllEnvs();
@@ -114,7 +114,7 @@ async function holdWriter(beforeRelease?: () => void, beforeLock?: () => Promise
   };
   const database = {
     agentId: target.agentId,
-    path: resolveOAgentSqlitePath({ agentId: target.agentId }),
+    path: resolveAurotroneAgentSqlitePath({ agentId: target.agentId }),
   };
   await upsertSessionEntry({
     ...target,
@@ -125,13 +125,13 @@ async function holdWriter(beforeRelease?: () => void, beforeLock?: () => Promise
   const finish = createDeferred<void>();
   releases.push(finish.resolve);
   const done = keep(
-    runOAgentWriteAdmission(database, async () => {
+    runAurotroneAgentWriteAdmission(database, async () => {
       entered.resolve();
       await finish.promise;
       beforeRelease?.();
     }),
   );
-  const drain = () => runOAgentWriteAdmission(database, () => undefined);
+  const drain = () => runAurotroneAgentWriteAdmission(database, () => undefined);
   writerDrains.push(drain);
   await Promise.race([entered.promise, done]);
   return { entered: entered.promise, release: finish.resolve, done, drain };
@@ -158,21 +158,21 @@ async function queue<T>(start: () => Promise<T>) {
 }
 
 async function closeAgents(directory?: string) {
-  await closeOAgentDatabasesAsync(directory);
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync(directory);
+  closeAurotroneAgentDatabasesForTest();
 }
 
 function withDatabase<T>(filename: string, read: (db: DatabaseSync) => T) {
   using db = new DatabaseSync(filename, { readOnly: true });
   return read(db);
 }
-type IntentDatabase = ReturnType<typeof openOAgentDatabase>["db"];
+type IntentDatabase = ReturnType<typeof openAurotroneAgentDatabase>["db"];
 const rowCount = (db: IntentDatabase) =>
   db.prepare("SELECT COUNT(*) AS count FROM standing_intents").get()?.count;
 const storedStatus = (db: IntentDatabase, id: string) =>
   db.prepare("SELECT status FROM standing_intents WHERE id = ?").get(id)?.status;
 async function readDurable<T>(read: (db: DatabaseSync) => T) {
-  const filename = resolveOAgentSqlitePath({ agentId: "main" });
+  const filename = resolveAurotroneAgentSqlitePath({ agentId: "main" });
   await closeAgents();
   return withDatabase(filename, read);
 }
@@ -212,13 +212,13 @@ async function seed(options: Partial<Parameters<typeof createStandingIntent>[0]>
 }
 
 function readStored(id: string) {
-  return openOAgentDatabase({ agentId: "main" })
+  return openAurotroneAgentDatabase({ agentId: "main" })
     .db.prepare("SELECT status, fire_count, expires_at FROM standing_intents WHERE id = ?")
     .get(id);
 }
 
 async function registerHooks(knowledge?: "full" | "memory-backend") {
-  const config: OConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
+  const config: AurotroneConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
   if (knowledge) {
     config.plugins = {
       slots: { memory: "knowledge" },
@@ -320,7 +320,7 @@ describe("standing-intent admitted operations", () => {
     expect(readStored(main.id)?.status).toBe("expired");
     expect(predecessor.gateway.nextWakeAtMs).toBe(6_000);
     await predecessor.clock.advanceTo(6_000);
-    expect(storedStatus(openOAgentDatabase({ agentId: "other" }).db, other.id)).toBe(
+    expect(storedStatus(openAurotroneAgentDatabase({ agentId: "other" }).db, other.id)).toBe(
       "expired",
     );
     expect(predecessor.gateway.nextWakeAtMs).toBeNull();
@@ -343,7 +343,7 @@ describe("standing-intent admitted operations", () => {
     await clock.wake();
     const match = () => matchStandingIntents({ agentId: "main", prompt: "launch", nowMs: 1_000 });
     await expect(match()).resolves.toEqual([]);
-    expect(fs.existsSync(resolveOAgentSqlitePath({ agentId: "main" }))).toBe(false);
+    expect(fs.existsSync(resolveAurotroneAgentSqlitePath({ agentId: "main" }))).toBe(false);
 
     const other = await seed({ agentId: "other" });
     await expect(
@@ -443,7 +443,7 @@ describe("standing-intent admitted operations", () => {
 
   it("restores first-use schema and creates once under the queued writer", async () => {
     const held = await holdWriter();
-    const db = openOAgentDatabase({ agentId: "main" }).db;
+    const db = openAurotroneAgentDatabase({ agentId: "main" }).db;
     db.exec("DROP TABLE standing_intents; DROP TABLE standing_intents_fts");
     const schemaExists = () =>
       db.prepare("SELECT name FROM sqlite_schema WHERE name = 'standing_intents'").get();
@@ -563,7 +563,7 @@ describe("standing-intent admitted operations", () => {
   it("preserves a queued live caller after an expired hook and a cold database reopen", async () => {
     const existing = await seed();
     const { runner } = await registerHooks();
-    const held = await holdWriter(undefined, () => closeOAgentDatabasesAsync(stateDir));
+    const held = await holdWriter(undefined, () => closeAurotroneAgentDatabasesAsync(stateDir));
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const hookWork = keep(promptHook(runner));
     await expectWaiting(hookWork, held.entered);
@@ -583,24 +583,24 @@ describe("standing-intent admitted operations", () => {
     const replacementState = tempDirs.make("standing-intent-replacement-");
     vi.stubEnv("AUROTRONE_STATE_DIR", replacementState);
     const replacement = await seed();
-    const replacementPath = resolveOAgentSqlitePath({ agentId: "main" });
+    const replacementPath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     await closeAgents();
 
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     const original = await seed();
-    const databasePath = resolveOAgentSqlitePath({ agentId: "main" });
+    const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     const retiredPath = `${databasePath}.retired`;
     await closeAgents();
     const { dev, ino } = fs.statSync(databasePath);
     expect(fs.statSync(replacementPath)).not.toMatchObject({ dev, ino });
 
     const held = await holdWriter(() => {
-      closeOAgentDatabasesForTest();
+      closeAurotroneAgentDatabasesForTest();
       expect(sourceDb.isOpen).toBe(false);
       fs.renameSync(databasePath, retiredPath);
       fs.renameSync(replacementPath, databasePath);
     });
-    const sourceDb = openOAgentDatabase({ agentId: "main" }).db;
+    const sourceDb = openAurotroneAgentDatabase({ agentId: "main" }).db;
     const work = keep(seed());
     await expectWaiting(work, held.entered);
     held.release();
@@ -652,11 +652,11 @@ describe("standing-intent admitted operations", () => {
   });
 
   it("retains the admitted database identity when the ambient state path changes", async () => {
-    const databasePath = resolveOAgentSqlitePath({ agentId: "main" });
+    const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     const { work, release } = await queue(() => seed());
     const replacementState = tempDirs.make("standing-intent-other-state-");
     vi.stubEnv("AUROTRONE_STATE_DIR", replacementState);
-    const otherPath = resolveOAgentSqlitePath({ agentId: "main" });
+    const otherPath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     release();
     const created = await work;
     expect(fs.existsSync(otherPath)).toBe(false);

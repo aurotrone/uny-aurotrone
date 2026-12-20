@@ -16,21 +16,21 @@ vi.mock("./launchd-exec.js", async (original) => ({
 }));
 
 const exec = vi.mocked(execLaunchctl);
-const label = "ai.o.update-validator.20260727.v2";
+const label = "ai.aurotrone.update-validator.20260727.v2";
 const uid = process.getuid?.() ?? 0;
 const domain = `gui/${uid}`;
 const target = `${domain}/${label}`;
-const cli = "/opt/bin/o";
-const entry = "/opt/o.mjs";
-const restartCommand = "/usr/local/bin/o gateway restart";
+const cli = "/opt/bin/aurotrone";
+const entry = "/opt/aurotrone.mjs";
+const restartCommand = "/usr/local/bin/aurotrone gateway restart";
 const shellScript = (...lines: string[]) => `#!/bin/sh\n${lines.join("\n")}\n`;
 const restartScript = shellScript(
-  "o_bin=/usr/local/bin/o",
-  '"$o_bin" gateway restart',
+  "aurotrone_bin=/usr/local/bin/aurotrone",
+  '"$aurotrone_bin" gateway restart',
 );
 const pollingScript = (shebang: string) =>
   restartScript.replace("#!/bin/sh", shebang) +
-  'for attempt in 1 2; do\n  "$o_bin" gateway status\n  sleep 1\ndone\n';
+  'for attempt in 1 2; do\n  "$aurotrone_bin" gateway status\n  sleep 1\ndone\n';
 const ok = (stdout = "") => ({ code: 0, stdout, stderr: "", termination: "exit" as const });
 const missing = { ...ok(), code: 113, stderr: "Could not find service" };
 const temporary = useAutoCleanupTempDirTracker(afterEach);
@@ -94,7 +94,7 @@ beforeEach(() => {
       getuid: { value: () => uid },
     }),
   );
-  dir = temporary.make("o-foreign-jobs-");
+  dir = temporary.make("aurotrone-foreign-jobs-");
   jobs = new Map();
   exec.mockReset();
   exec.mockImplementation(async (args) => {
@@ -127,7 +127,7 @@ describe("foreign launchd command classification", () => {
     ["inline-absolute", ["/bin/sh", "-c", restartCommand], ["restart"]],
     ["shell-syntax-check", ["/bin/sh", "-nc", "aurotrone gateway restart"], []],
     ["node-bare-runtime", ["node", entry, "gateway", "restart"], []],
-    ["bun-relative-entry", ["/opt/bin/bun", "./o.mjs", "gateway", "restart"], []],
+    ["bun-relative-entry", ["/opt/bin/bun", "./aurotrone.mjs", "gateway", "restart"], []],
     ["env-bare-node", ["/usr/bin/env", "node", entry, "gateway", "restart"], []],
     ["help-short", [cli, "gateway", "restart", "-h"], []],
   ])("classifies %s lifecycle arguments", async (suffix, args, actions) => {
@@ -137,11 +137,11 @@ describe("foreign launchd command classification", () => {
   });
 
   it.each<[string, string[], string[]?]>([
-    [restartScript.replace("/usr/local/bin/o", "aurotrone"), []],
+    [restartScript.replace("/usr/local/bin/aurotrone", "aurotrone"), []],
     [restartScript, ["restart"]],
     [restartScript.replace("aurotrone\n", "aurotrone\u2028\n"), []],
     [restartScript.replaceAll("\n", "\r\n"), []],
-    [shellScript("/opt/bin/o gateway stop", "/opt/bin/o gateway start"), ["stop"]],
+    [shellScript("/opt/bin/aurotrone gateway stop", "/opt/bin/aurotrone gateway start"), ["stop"]],
     [shellScript("cat <<EOF", "aurotrone gateway restart", "EOF"), []],
     [pollingScript("#!/usr/bin/env zsh"), ["restart"], ["$SCRIPT"]],
     [pollingScript(""), [], ["$SCRIPT"]],
@@ -163,7 +163,7 @@ describe("foreign launchd command classification", () => {
     for (const name of protectedLabels) {
       addJob(name, [cli, "gateway", "restart"]);
     }
-    const env = { AUROTRONE_PROFILE: "work", AUROTRONE_LAUNCHD_LABEL: "ai.o.custom" };
+    const env = { AUROTRONE_PROFILE: "work", AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.custom" };
     expect(await findForeignLaunchdJobs(env)).toEqual([]);
     for (const name of protectedLabels) {
       expect(
@@ -206,7 +206,7 @@ describe("foreign launchd command classification", () => {
     { name: "env", viaEnv: false },
   ])("guards shell scripts named $name (env: $viaEnv)", async ({ name, viaEnv }) => {
     const file = await addScript(`#!/bin/bash\n${restartCommand}\n`, name);
-    const prefix = name === "env" ? [file, "/usr/local/bin/o"] : [file, entry];
+    const prefix = name === "env" ? [file, "/usr/local/bin/aurotrone"] : [file, entry];
     addJob(
       label,
       [...(viaEnv ? ["/usr/bin/env"] : []), ...prefix, "gateway", "restart"],

@@ -22,7 +22,7 @@ function ClockRows(props: { running: boolean }) {
           <ElapsedTime startMs={NOW} endMs={props.running ? null : NOW} />
           <ElapsedTime startMs={NOW - 5_000} endMs={NOW} />
           <RelativeTime timestampMs={props.running ? NOW - 60_000 : undefined} />
-          <o-working-phrase
+          <aurotrone-working-phrase
             prop:startMs={props.running ? NOW - 30_000 : null}
             prop:seed={`clock-row-${index}`}
             prop:phrases={["First", "Second", "Third"]}
@@ -101,13 +101,13 @@ describe("shared visible presentation clocks", () => {
     const removeListener = vi.spyOn(document, "removeEventListener");
     const view = mount(ClockRows, { running: true });
     await settle();
-    expect(view.container.querySelectorAll("o-elapsed-time")).toHaveLength(200);
+    expect(view.container.querySelectorAll("aurotrone-elapsed-time")).toHaveLength(200);
     expect(view.container.querySelectorAll("time")).toHaveLength(100);
     expect(vi.getTimerCount()).toBe(2);
     expect(addListener.mock.calls.filter(([name]) => name === "visibilitychange")).toHaveLength(2);
 
     await vi.advanceTimersByTimeAsync(2_000);
-    expect(view.container.querySelector("o-elapsed-time")?.textContent).toBe("2s");
+    expect(view.container.querySelector("aurotrone-elapsed-time")?.textContent).toBe("2s");
     const beforeHidden = view.container.textContent;
     setVisibility("hidden");
     expect(vi.getTimerCount()).toBe(0);
@@ -117,7 +117,7 @@ describe("shared visible presentation clocks", () => {
     setVisibility("visible");
     await settle();
     expect(vi.getTimerCount()).toBe(2);
-    expect(view.container.querySelector("o-elapsed-time")?.textContent).toBe("1m 2s");
+    expect(view.container.querySelector("aurotrone-elapsed-time")?.textContent).toBe("1m 2s");
     expect(view.container.querySelector("time")?.textContent).toBe("2m ago");
     setVisibility("visible");
     expect(vi.getTimerCount()).toBe(2);
@@ -128,7 +128,7 @@ describe("shared visible presentation clocks", () => {
     expect(removeListener.mock.calls.filter(([name]) => name === "visibilitychange")).toHaveLength(
       2,
     );
-    expect(view.container.querySelector("o-elapsed-time")?.textContent).toBe("1s");
+    expect(view.container.querySelector("aurotrone-elapsed-time")?.textContent).toBe("1s");
     expect(view.container.querySelector("time")).toBeNull();
   });
 
@@ -152,9 +152,9 @@ describe("shared visible presentation clocks", () => {
     const view = mount(ApprovalProgressRows, { presented: true, approvals: true });
     await settle();
     const activity = view.container.querySelector("time")!;
-    const approval = view.container.querySelector("o-approval-countdown")!;
+    const approval = view.container.querySelector("aurotrone-approval-countdown")!;
     expect(view.container.querySelectorAll("time")).toHaveLength(100);
-    expect(view.container.querySelectorAll("o-approval-countdown")).toHaveLength(100);
+    expect(view.container.querySelectorAll("aurotrone-approval-countdown")).toHaveLength(100);
     expect(activity.textContent).toBe("Updated just now");
     expect(approval.textContent).toBe("expires in 1:31");
     expect(vi.getTimerCount()).toBe(2);
@@ -198,7 +198,7 @@ describe("shared visible presentation clocks", () => {
       { expiresAtMs: NOW - 1 },
     );
     const labels = () =>
-      [...view.container.querySelectorAll("o-approval-countdown")].map(
+      [...view.container.querySelectorAll("aurotrone-approval-countdown")].map(
         (element) => element.textContent,
       );
     await settle();

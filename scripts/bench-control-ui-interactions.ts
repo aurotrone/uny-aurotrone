@@ -899,7 +899,7 @@ try {
                 values["projection-counts"],
               );
               if (scenario.route !== "/instance-resource-fixture.html") {
-                await page.waitForFunction(() => window.oControlUi !== undefined);
+                await page.waitForFunction(() => window.aurotroneControlUi !== undefined);
                 await settleSidebarBackgroundWork(page);
               }
             }
@@ -910,7 +910,7 @@ try {
             await page.evaluate(() => document.fonts.ready.then(() => undefined));
             await settle(page);
             const activePet = await page.evaluate(
-              () => document.querySelector("o-lobster-pet .lobster-pet__body") !== null,
+              () => document.querySelector("aurotrone-lobster-pet .lobster-pet__body") !== null,
             );
             if (activePet) {
               throw new Error("Warm interaction fixture must disable unrelated pet visits");
@@ -1159,7 +1159,7 @@ try {
             await page.evaluate(() => performance.mark("interaction:start"));
             if (values["graph-counts"]) {
               await page.evaluate((label) => {
-                const graph = Reflect.get(window, "__oReactiveGraph");
+                const graph = Reflect.get(window, "__aurotroneReactiveGraph");
                 if (!graph) {
                   throw new Error("--graph-counts requires the explicit reactive graph build");
                 }
@@ -1175,7 +1175,7 @@ try {
             await page.evaluate(() => performance.mark("interaction:end"));
             if (values["graph-counts"]) {
               const graph = await page.evaluate(() =>
-                Reflect.get(window, "__oReactiveGraph").stop(),
+                Reflect.get(window, "__aurotroneReactiveGraph").stop(),
               );
               const artifact = `${artifactPrefix}.reactive-graph.json`;
               await writeFile(path.join(artifactDir, artifact), JSON.stringify(graph, null, 2));

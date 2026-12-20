@@ -1,10 +1,10 @@
-import { streamSimple, type Context, type Model } from "o/plugin-sdk/llm";
-import { createSolidPngBuffer, createZeroUsageFixture } from "o/plugin-sdk/test-fixtures";
+import { streamSimple, type Context, type Model } from "aurotrone/plugin-sdk/llm";
+import { createSolidPngBuffer, createZeroUsageFixture } from "aurotrone/plugin-sdk/test-fixtures";
 import {
   createSingleUserPromptMessage,
   extractNonEmptyAssistantText,
   isLiveTestEnabled,
-} from "o/plugin-sdk/test-live";
+} from "aurotrone/plugin-sdk/test-live";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import {

@@ -29,7 +29,7 @@ const mocks = getAgentTestMocks();
 export function registerPluginSubagentPersistenceFailureTest() {
   it("rejects plugin SDK subagent registration and adoption when persistence fails", async () => {
     await withPluginSubagentTestState(
-      "o-gateway-plugin-subagent-registry-fail-",
+      "aurotrone-gateway-plugin-subagent-registry-fail-",
       async ({ stateDir }) => {
         await resetSubagentRegistryForTests({ persist: false });
         const persistenceError = Object.assign(new Error("disk full"), { code: "SQLITE_FULL" });

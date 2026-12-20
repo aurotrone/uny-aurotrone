@@ -4,9 +4,9 @@ import { isEmbeddedStandaloneModule } from "../../cli-invocation.mjs";
 import { redactSupportString } from "../logging/diagnostic-support-redaction.js";
 import { runUtf8CommandWithTimeout } from "../process/exec.js";
 import {
-  parseOSchemaVersions,
-  type OSchemaVersions,
-} from "../state/o-schema-versions.js";
+  parseAurotroneSchemaVersions,
+  type AurotroneSchemaVersions,
+} from "../state/aurotrone-schema-versions.js";
 import { ignoreMissingPath } from "./errno.js";
 import { runtimeProcessEntrypoints } from "./runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "./runtime-worker-url.js";
@@ -16,7 +16,7 @@ import type { UpdateStepResult } from "./update-step-result.js";
 export type UpdateCandidateCheckResult = {
   status: "ok" | "error";
   steps: UpdateStepResult[];
-  candidateSchemaVersions?: OSchemaVersions;
+  candidateSchemaVersions?: AurotroneSchemaVersions;
   gatewayRestartCompletion?: boolean;
   doctorConfigWrites?: boolean;
 };
@@ -118,7 +118,7 @@ export async function checkUpdateCandidate(params: {
     );
   }
   const contract = safeParseJsonRecord(result.stdout);
-  const candidateSchemaVersions = parseOSchemaVersions(contract);
+  const candidateSchemaVersions = parseAurotroneSchemaVersions(contract);
   if (!candidateSchemaVersions) {
     return fail("The update did not report its supported database versions");
   }

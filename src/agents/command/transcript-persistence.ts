@@ -6,7 +6,7 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import type { PrepareAssistantTranscriptMessage } from "../../config/sessions/transcript-assistant-delivery.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { StopReason, Usage } from "../../llm/types.js";
 import { normalizeInputProvenance, type InputProvenance } from "../../sessions/input-provenance.js";
 import type {
@@ -47,7 +47,7 @@ type TextTurnTranscriptContext = {
   sessionAgentId: string;
   threadId?: string | number;
   sessionCwd: string;
-  config: OConfig;
+  config: AurotroneConfig;
   runId?: string;
 };
 

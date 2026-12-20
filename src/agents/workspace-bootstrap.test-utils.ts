@@ -14,7 +14,7 @@ import {
 } from "./workspace.js";
 
 async function agentsWorkspace(content: string) {
-  const dir = await makeTempWorkspace("o-workspace-");
+  const dir = await makeTempWorkspace("aurotrone-workspace-");
   await writeWorkspaceFile({ dir, name: DEFAULT_AGENTS_FILENAME, content });
   return dir;
 }
@@ -47,7 +47,7 @@ export function registerWorkspaceBootstrapTests() {
     it.each(["MEMORY.md", "memory.md", undefined])(
       "loads exact optional memory: %s",
       async (name) => {
-        const tempDir = await makeTempWorkspace("o-workspace-");
+        const tempDir = await makeTempWorkspace("aurotrone-workspace-");
         if (name) {
           await writeWorkspaceFile({ dir: tempDir, name, content: "memory" });
         }
@@ -62,7 +62,7 @@ export function registerWorkspaceBootstrapTests() {
       if (process.platform === "win32") {
         return;
       }
-      const rootDir = await makeTempWorkspace("o-workspace-hardlink-");
+      const rootDir = await makeTempWorkspace("aurotrone-workspace-hardlink-");
       try {
         const workspaceDir = path.join(rootDir, "workspace");
         const outsideDir = path.join(rootDir, "outside");

@@ -5,24 +5,24 @@ import {
   WebAPIRateLimitedError,
   WebAPIRequestError,
 } from "@slack/web-api";
-import { formatAllowlistMatchMeta } from "o/plugin-sdk/allow-from";
-import type { ChannelRuntimeSurface } from "o/plugin-sdk/channel-contract";
-import type { PluginRuntime } from "o/plugin-sdk/channel-core";
+import { formatAllowlistMatchMeta } from "aurotrone/plugin-sdk/allow-from";
+import type { ChannelRuntimeSurface } from "aurotrone/plugin-sdk/channel-contract";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
 import type {
-  OConfig,
+  AurotroneConfig,
   SlackSlashCommandConfig,
   GroupPolicy,
-} from "o/plugin-sdk/config-contracts";
-import { createDedupeCache } from "o/plugin-sdk/dedupe-runtime";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
-import { logVerbose, getChildLogger } from "o/plugin-sdk/runtime-env";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/config-contracts";
+import { createDedupeCache } from "aurotrone/plugin-sdk/dedupe-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { logVerbose, getChildLogger } from "aurotrone/plugin-sdk/runtime-env";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { normalizeStringEntriesLower } from "o/plugin-sdk/string-normalization-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeStringEntriesLower } from "aurotrone/plugin-sdk/string-normalization-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { formatSlackError } from "../errors.js";
 import { buildSlackChannelIdCandidates } from "../group-policy.js";
 import { getOptionalSlackRuntime } from "../runtime.js";
@@ -161,7 +161,7 @@ const SLACK_CHANNEL_DENIAL_WARNING_TTL_MS = 5 * 60_000;
 const SLACK_CHANNEL_DENIAL_WARNING_MAX_ENTRIES = 1024;
 
 export type CreateSlackMonitorContextParams = ReturnType<typeof resolveSlackMonitorPolicy> & {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   botToken: string;
   lookupToken?: string;

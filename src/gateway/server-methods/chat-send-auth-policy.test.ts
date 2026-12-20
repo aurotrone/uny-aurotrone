@@ -11,7 +11,7 @@ import { enqueueFollowupRun } from "../../auto-reply/reply/queue/enqueue.js";
 import { getExistingFollowupQueue } from "../../auto-reply/reply/queue/state.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { listSessionPendingInputs } from "../../config/sessions/session-accessor.pending-inputs.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { bindSessionControllerSource } from "../../sessions/session-controller.mailbox.js";
 import { isRpcSourceQueued } from "../../sessions/session-controller.rpc-sources.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
@@ -41,7 +41,7 @@ it.each([true, false])(
     const { sessionKey: key } = scope;
     const identity = "retained@example.test";
     const profile = ensureProfileForEmail(identity);
-    let current: OConfig = {
+    let current: AurotroneConfig = {
       ...context.getRuntimeConfig(),
       gateway: { auth: { identityScopes: { [identity]: ["operator.read", "operator.write"] } } },
     };

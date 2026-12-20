@@ -15,11 +15,11 @@ const entry = (role: string, content: string, id: string, seq: number) => ({
   role,
   content,
   timestamp: timestamp + seq - 1,
-  __o: { id, seq },
+  __aurotrone: { id, seq },
 });
 const replyEntry = (id: string, seq: number, sourceId: string, result: unknown) => ({
   ...entry("user", `Follow-up ${id}.`, id, seq),
-  __o: { id, seq, replyToId: sourceId, replyToMessage: result },
+  __aurotrone: { id, seq, replyToId: sourceId, replyToMessage: result },
 });
 
 suite.define(() => {

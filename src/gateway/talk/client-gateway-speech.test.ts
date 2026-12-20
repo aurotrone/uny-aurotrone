@@ -129,7 +129,7 @@ describe("Gateway-controlled client speech", () => {
       fixture.owner.control.onToolCall?.({
         itemId: "speech-item",
         callId: "speech-call",
-        name: "o_agent_consult",
+        name: "aurotrone_agent_consult",
         args: { question: message },
       });
     });

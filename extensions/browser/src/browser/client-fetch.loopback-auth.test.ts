@@ -1,4 +1,4 @@
-import type { BrowserProfileConfig, OConfig } from "o/plugin-sdk/config-contracts";
+import type { BrowserProfileConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import "../test-support/browser-security.mock.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BrowserControlAuth } from "./control-auth.js";
@@ -8,9 +8,9 @@ type BridgeAuth = NonNullable<
   ReturnType<typeof import("./bridge-auth-registry.js").getBridgeAuthForPort>
 >;
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/ssrf-runtime")>(
-    "o/plugin-sdk/ssrf-runtime",
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>(
+    "aurotrone/plugin-sdk/ssrf-runtime",
   );
   return {
     ...actual,
@@ -66,7 +66,7 @@ const externalProfile = [external, "Restarting the Aurotrone gateway will not la
 const okDispatchResponse: BrowserDispatchResponse = { status: 200, body: { ok: true } };
 
 const mocks = vi.hoisted(() => ({
-  loadConfig: vi.fn<() => OConfig>(() => ({
+  loadConfig: vi.fn<() => AurotroneConfig>(() => ({
     gateway: { auth: { token: "loopback-token" } },
   })),
   resolveBrowserControlAuth: vi.fn<() => BrowserControlAuth>(() => ({
@@ -77,10 +77,10 @@ const mocks = vi.hoisted(() => ({
   dispatch: vi.fn(async (): Promise<BrowserDispatchResponse> => okDispatchResponse),
 }));
 
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async () => {
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async () => {
   const actual = await vi.importActual<
-    typeof import("o/plugin-sdk/runtime-config-snapshot")
-  >("o/plugin-sdk/runtime-config-snapshot");
+    typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")
+  >("aurotrone/plugin-sdk/runtime-config-snapshot");
   return {
     ...actual,
     readRuntimeConfig: mocks.loadConfig,
@@ -210,7 +210,7 @@ describe("fetchBrowserJson loopback auth", () => {
     await expect(fetchBrowserJson("http://127.0.0.1:18888/")).resolves.toEqual({ ok: true });
     const headers = new Headers(requireFetchInit(fetchMock)?.headers);
     expect(headers.get("authorization")).toBeNull();
-    expect(headers.get("x-o-password")).toBeNull();
+    expect(headers.get("x-aurotrone-password")).toBeNull();
     expect(calls).toEqual(["registry", "config", "resolve"]);
     expect(mocks.getBridgeAuthForPort).toHaveBeenCalledWith(18888);
   });

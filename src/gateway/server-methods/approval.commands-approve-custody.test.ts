@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { handleApproveCommandFromContext } from "../../auto-reply/reply/commands-approve.js";
 import type { HandleCommandsParams } from "../../auto-reply/reply/commands-types.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withGatewayNativeApprovalRuntime } from "../../infra/approval-gateway-runtime-context.js";
 import { clearActivePluginRegistry, setActivePluginRegistry } from "../../plugins/runtime.js";
 import { linkUserChannelIdentity } from "../../state/user-channel-identities.js";
@@ -12,7 +12,7 @@ import {
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createAdminMemberRoleConfig } from "../operator-role.test-support.js";
 import { createTestNativeApprovalRuntime } from "../server-channels.test-support.js";
 import { createSyntheticPluginRuntimeClient } from "../server-plugin-runtime-client.js";
@@ -41,7 +41,7 @@ function createLinePluginWithoutApprovalCapability(): ChannelPlugin {
 }
 
 function buildLineApproveParams(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   commandBody: string;
   senderId: string;
   accountId?: string;
@@ -75,7 +75,7 @@ describe("handleApproveCommandFromContext command-to-Gateway custody", () => {
   });
 
   it("preserves linked admin and configured-owner custody while blocking non-owners and cross-route approvals", async (testContext) => {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "commands-approve-gateway-custody",
       applyEnv: true,
       prepareProfileCatalog: true,
@@ -96,7 +96,7 @@ describe("handleApproveCommandFromContext command-to-Gateway custody", () => {
       databaseOptions,
     );
 
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...createAdminMemberRoleConfig(),
       commands: { text: true, ownerAllowFrom: ["line:configured-owner-1"] },
     };
@@ -118,7 +118,7 @@ describe("handleApproveCommandFromContext command-to-Gateway custody", () => {
     const nativeRuntime = {
       ...createTestNativeApprovalRuntime(),
       request: async <T = unknown>(method: string, reqParams: Record<string, unknown>) => {
-        if (method === "o.approval.list") {
+        if (method === "aurotrone.approval.list") {
           return [] as T;
         }
         const handler = handlers[method];

@@ -11,7 +11,7 @@ export function createQaPreparedRepoCliCommand(repoRoot: string) {
       `AUROTRONE_DEV_SOURCE_ROOT=${repoRoot}`,
       "--",
       process.execPath,
-      path.join(repoRoot, "o.mjs"),
+      path.join(repoRoot, "aurotrone.mjs"),
     ],
     cwd: repoRoot,
     usePackagedPlugins: true,

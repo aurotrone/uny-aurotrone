@@ -3,7 +3,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import type { BindOptions, Endpoint } from "../../crates/o-iroh-node/index.js";
+import type { BindOptions, Endpoint } from "../../crates/aurotrone-iroh-node/index.js";
 import { parseUnixGatewayUrl } from "../../packages/gateway-client/src/unix-target.js";
 import {
   ed25519SignerFromSeed,
@@ -14,16 +14,16 @@ import {
   verifyDiscoveryRequest,
   type AuroDescriptor,
   type SignedStatement,
-} from "../../packages/o-id-protocol/src/index.js";
-import { buildWorld } from "../../packages/o-id-protocol/src/testing/world.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
+import { buildWorld } from "../../packages/aurotrone-id-protocol/src/testing/world.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
-import type { NodeHostOIdTarget, NodeV1Target } from "./o-id-target.js";
-import { startNodeTunnelTransport } from "./o-id-transport.js";
+import type { NodeHostAurotroneIdTarget, NodeV1Target } from "./aurotrone-id-target.js";
+import { startNodeTunnelTransport } from "./aurotrone-id-transport.js";
 
 const native = vi.hoisted(() => ({ bind: vi.fn<(options: BindOptions) => Promise<Endpoint>>() }));
-vi.mock("../gateway/o-id/tunnel-child/addon.js", async (original) => ({
-  ...(await original<typeof import("../gateway/o-id/tunnel-child/addon.js")>()),
+vi.mock("../gateway/aurotrone-id/tunnel-child/addon.js", async (original) => ({
+  ...(await original<typeof import("../gateway/aurotrone-id/tunnel-child/addon.js")>()),
   loadIrohBinding: () => ({ bind: native.bind }),
 }));
 
@@ -96,7 +96,7 @@ beforeAll(async () => {
           }
           const signature = await verifyDiscoveryRequest(
             { method: req.method!, path: req.url!, body: Buffer.concat(chunks) },
-            String(req.headers["o-signature"]),
+            String(req.headers["aurotrone-signature"]),
             Math.floor(Date.now() / 1000),
           );
           reads++;
@@ -133,8 +133,8 @@ beforeEach(async () => {
   signatureErrors = [];
   persistenceError = undefined;
   unlisted = false;
-  stateDir = tempDirs.make("o-node-tunnel-");
-  const keyDir = path.join(stateDir, "node-o-id");
+  stateDir = tempDirs.make("aurotrone-node-tunnel-");
+  const keyDir = path.join(stateDir, "node-aurotrone-id");
   await fs.mkdir(keyDir, { mode: 0o700 });
   await fs.writeFile(path.join(keyDir, "endpoint.key"), nodeSeed, { mode: 0o600 });
   served = await responseFor();
@@ -187,7 +187,7 @@ async function start() {
     target: saved,
     stateDir,
     readTarget: async () => structuredClone(saved),
-    persistTarget: async (next: NodeHostOIdTarget) => {
+    persistTarget: async (next: NodeHostAurotroneIdTarget) => {
       if (persistenceError) {
         throw persistenceError;
       }

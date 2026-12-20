@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginRegistry } from "../plugins/registry.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import type { GatewayAgentRuntime } from "../shared/session-types.js";
@@ -12,7 +12,7 @@ import type { AgentRuntimePolicyScope } from "./model-runtime-policy.js";
 
 export function resolveCatalogDecisionRuntime(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     entry: ModelCatalogEntry;
     evaluation: ModelAuthAvailabilityEvaluation;
     pluginRegistry?: PluginRegistry;

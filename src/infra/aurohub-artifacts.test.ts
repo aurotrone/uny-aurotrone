@@ -30,7 +30,7 @@ type ObservedTempWorkspace = Omit<TempWorkspace, "cleanup"> & {
 };
 
 async function observeTempWorkspace(params: { cleanupFailure?: Error } = {}) {
-  const root = await tempDirs.make("o-aurohub-archive-");
+  const root = await tempDirs.make("aurotrone-aurohub-archive-");
   const createWorkspace = privateTempWorkspace.tempWorkspace;
   let workspace: ObservedTempWorkspace | undefined;
   vi.spyOn(privateTempWorkspace, "tempWorkspace").mockImplementation(async (options) => {

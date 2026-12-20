@@ -4,7 +4,7 @@ import { createVoiceCallBaseConfig } from "../test-fixtures.js";
 
 const { runCommandMock } = vi.hoisted(() => ({ runCommandMock: vi.fn() }));
 
-vi.mock("o/plugin-sdk/process-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/process-runtime", () => ({
   runCommandWithTimeout: runCommandMock,
 }));
 

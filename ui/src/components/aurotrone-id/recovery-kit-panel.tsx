@@ -3,8 +3,8 @@ import {
   downloadRecoveryKit,
   printRecoveryKit,
   type RecoveryKitDetails,
-} from "../../lib/o-id/kit-export.ts";
-import { AurotroneIdUiError } from "../../lib/o-id/ui-error.ts";
+} from "../../lib/aurotrone-id/kit-export.ts";
+import { openAuroIdUiError } from "../../lib/aurotrone-id/ui-error.ts";
 import { t } from "../../lib/reactive/i18n.ts";
 import { showToast } from "../../lib/toast.ts";
 import { handleCopyButton } from "../copy-button-state.ts";
@@ -27,15 +27,15 @@ export function RecoveryKitPanel(props: {
         onSuccess?.();
         props.onSaved(true);
       } else {
-        showToast({ severity: "error", message: t("oId.kitActionUnavailable") });
+        showToast({ severity: "error", message: t("aurotroneId.kitActionUnavailable") });
       }
     } catch (error) {
-      showToast({ severity: "error", message: AurotroneIdUiError(error, "saveKit").message });
+      showToast({ severity: "error", message: openAuroIdUiError(error, "saveKit").message });
     }
   };
   return (
     <>
-      <div class="o-id-kit">
+      <div class="aurotrone-id-kit">
         <RecoveryCodeField code={props.details.kit.text} />
         <div class="oc-dialog__rows">
           <RecoveryAccountField
@@ -43,21 +43,21 @@ export function RecoveryKitPanel(props: {
             hostname={props.details.hostname}
           />
           <div class="oc-dialog__row">
-            <span class="oc-dialog__row-label">{t("oId.kitOwnerFingerprint")}</span>
+            <span class="oc-dialog__row-label">{t("aurotroneId.kitOwnerFingerprint")}</span>
             <span>{props.details.kit.rootFingerprint}</span>
           </div>
           <div class="oc-dialog__row">
-            <span class="oc-dialog__row-label">{t("oId.kitAuro")}</span>
+            <span class="oc-dialog__row-label">{t("aurotroneId.kitAuro")}</span>
             <span>https://{props.details.hostname}</span>
           </div>
           <div class="oc-dialog__row">
-            <span class="oc-dialog__row-label">{t("oId.kitCreated")}</span>
+            <span class="oc-dialog__row-label">{t("aurotroneId.kitCreated")}</span>
             <span>{props.details.createdAt.toLocaleDateString()}</span>
           </div>
         </div>
       </div>
-      <p class="o-id-kit__warning">{t("oId.kitWarning")}</p>
-      <div class="o-id-kit__actions">
+      <p class="aurotrone-id-kit__warning">{t("aurotroneId.kitWarning")}</p>
+      <div class="aurotrone-id-kit__actions">
         <button
           type="button"
           class="btn btn--sm"
@@ -72,11 +72,11 @@ export function RecoveryKitPanel(props: {
           }
         >
           <Show when={downloaded()}>
-            <span class="o-id-kit__exported">
+            <span class="aurotrone-id-kit__exported">
               <Icon name="check" />
             </span>
           </Show>
-          {t("oId.downloadKit")}
+          {t("aurotroneId.downloadKit")}
         </button>
         <button
           type="button"
@@ -89,11 +89,11 @@ export function RecoveryKitPanel(props: {
           }
         >
           <Show when={printed()}>
-            <span class="o-id-kit__exported">
+            <span class="aurotrone-id-kit__exported">
               <Icon name="check" />
             </span>
           </Show>
-          {t("oId.printKit")}
+          {t("aurotroneId.printKit")}
         </button>
         <button
           type="button"
@@ -109,12 +109,12 @@ export function RecoveryKitPanel(props: {
           <span ref={(element) => (copyLabel = element)}>{t("common.copy")}</span>
         </button>
       </div>
-      <label class="field checkbox o-id-kit__saved">
+      <label class="field checkbox aurotrone-id-kit__saved">
         <Checkbox
           checked={props.saved}
           onChange={(event) => props.onSaved(event.currentTarget.checked)}
         />
-        <span>{t("oId.kitSaved")}</span>
+        <span>{t("aurotroneId.kitSaved")}</span>
       </label>
     </>
   );

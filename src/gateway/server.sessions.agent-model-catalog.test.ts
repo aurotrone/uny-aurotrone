@@ -6,7 +6,7 @@ import { setRuntimeConfigSnapshot } from "../config/io.js";
 import type { SessionEntry } from "../config/sessions.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
 import * as coldPlugins from "../plugins/test-helpers/cold-plugin-fixtures.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import type { PrepareGatewaySessionLifecycle } from "./session-create-service.types.js";
 import { loadGatewayTestConfig } from "./test-helpers.config-runtime.js";
 import { writeSessionStore } from "./test-helpers.js";
@@ -23,7 +23,7 @@ vi.mock("../agents/model-runtime-choice.js", () => ({
   ),
 }));
 
-afterEach(closeOStateDatabaseForTest);
+afterEach(closeAurotroneStateDatabaseForTest);
 const { createSelectedGlobalSessionStore } = sessions.setupGatewaySessionsHandlerTestHarness();
 
 const mainModel = { id: "main-only", name: "Main Model", provider: "main-provider" };

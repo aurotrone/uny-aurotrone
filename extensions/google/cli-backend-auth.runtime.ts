@@ -5,14 +5,14 @@ import {
   CliBackendAuthProfilePreparationError,
   type CliBackendPreparedExecution,
   type CliBackendToolAvailability,
-} from "o/plugin-sdk/cli-backend";
-import { replaceFileAtomic } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/cli-backend";
+import { replaceFileAtomic } from "aurotrone/plugin-sdk/security-runtime";
 import {
   asOptionalRecord,
   isRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredOTmpDir, tempWorkspace } from "o/plugin-sdk/temp-path";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredAurotroneTmpDir, tempWorkspace } from "aurotrone/plugin-sdk/temp-path";
 import {
   assertGeminiCliLiteralIsolatedPrompt,
   GEMINI_CLI_EXACT_TOOL_ENV_BARRIERS,
@@ -142,7 +142,7 @@ function requireGeminiOAuthCredential(
     !Number.isFinite(credential.expires)
   ) {
     throw new CliBackendAuthProfilePreparationError(
-      `Gemini CLI OAuth profile is incomplete and cannot be repaired by O. ${GEMINI_CLI_SUPPORTED_AUTH_GUIDANCE}`,
+      `Gemini CLI OAuth profile is incomplete and cannot be repaired by Aurotrone. ${GEMINI_CLI_SUPPORTED_AUTH_GUIDANCE}`,
     );
   }
 
@@ -322,17 +322,17 @@ function applyGeminiCliToolAvailability(
     throw new Error("Gemini CLI cannot expose backend-native tools in an exact restricted run.");
   }
   const mcpServers = asOptionalRecord(base.mcpServers);
-  const exposesOTools = availability.Aurotrone.length > 0;
+  const exposesAurotroneTools = availability.openAuro.length > 0;
   let restrictedMcpServers: Record<string, unknown> = {};
-  if (exposesOTools) {
-    const AurotroneMcpServer = mcpServers?.aurotrone;
-    if (!isRecord(AurotroneMcpServer)) {
+  if (exposesAurotroneTools) {
+    const openAuroMcpServer = mcpServers?.aurotrone;
+    if (!isRecord(openAuroMcpServer)) {
       throw new Error("Gemini CLI exact tool availability requires the Aurotrone MCP server.");
     }
     restrictedMcpServers = {
       aurotrone: {
-        ...AurotroneMcpServer,
-        includeTools: [...availability.Aurotrone],
+        ...openAuroMcpServer,
+        includeTools: [...availability.openAuro],
       },
     };
   }
@@ -345,7 +345,7 @@ function applyGeminiCliToolAvailability(
   } = asOptionalRecord(base.tools) ?? {};
   const { serverCommand: _serverCommand, ...nonAuthorityMcpSettings } =
     asOptionalRecord(base.mcp) ?? {};
-  const allowedMcpServers = exposesOTools ? ["aurotrone"] : [crypto.randomUUID()];
+  const allowedMcpServers = exposesAurotroneTools ? ["aurotrone"] : [crypto.randomUUID()];
   const agents = asOptionalRecord(base.agents);
   const agentOverrides = asOptionalRecord(agents?.overrides);
   const security = asOptionalRecord(base.security);
@@ -357,7 +357,7 @@ function applyGeminiCliToolAvailability(
     },
     tools: {
       ...nonAuthorityToolSettings,
-      core: exposesOTools ? ["mcp_o_*"] : [],
+      core: exposesAurotroneTools ? ["mcp_aurotrone_*"] : [],
       discoveryCommand: "",
       callCommand: "",
     },
@@ -400,7 +400,7 @@ function withGeminiCliAdminPolicy(
 function formatGeminiCliAdminPolicy(availability: CliBackendToolAvailability): string {
   return [
     '[[rule]]\ntoolName = "*"\ndecision = "deny"\npriority = 100\n',
-    ...availability.Aurotrone.map(
+    ...availability.openAuro.map(
       (name) =>
         `[[rule]]\nmcpName = "aurotrone"\ntoolName = ${JSON.stringify(name)}\ndecision = "allow"\npriority = 200\n`,
     ),
@@ -473,8 +473,8 @@ async function prepareGeminiCliCredentialHome(
   const persistentProfileHome =
     isolated || profileExactToolAvailability ? undefined : resolveGeminiCliProfileHome(ctx);
   const workspace = await tempWorkspace({
-    rootDir: resolvePreferredOTmpDir(),
-    prefix: "o-gemini-cli-",
+    rootDir: resolvePreferredAurotroneTmpDir(),
+    prefix: "aurotrone-gemini-cli-",
   });
   const { home, geminiDir } = persistentProfileHome ?? {
     home: path.join(workspace.dir, "home"),
@@ -576,8 +576,8 @@ async function prepareGeminiCliRestrictedSystemSettings(
     ambientAuth.safeSettings,
   );
   const workspace = await tempWorkspace({
-    rootDir: resolvePreferredOTmpDir(),
-    prefix: "o-gemini-cli-policy-",
+    rootDir: resolvePreferredAurotroneTmpDir(),
+    prefix: "aurotrone-gemini-cli-policy-",
   });
   const systemSettingsPath = workspace.path("settings.json");
   const adminPolicyPath = workspace.path("admin-policy.toml");

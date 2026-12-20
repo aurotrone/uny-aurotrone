@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 
 export type FaceTimeDriverStatus = "current" | "invalid" | "missing" | "outdated";
 

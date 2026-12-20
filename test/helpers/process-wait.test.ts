@@ -9,7 +9,7 @@ import { createDeferred, withinTest } from "./promise.js";
 import { useAutoCleanupTempDirTracker } from "./temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const fixturePath = () => path.join(tempDirs.make("o-process-wait-"), "ready");
+const fixturePath = () => path.join(tempDirs.make("aurotrone-process-wait-"), "ready");
 function cancellation(signal: AbortSignal) {
   const controller = new AbortController();
   const reason = new Error("test cancelled");
@@ -142,7 +142,7 @@ it("stops waiting when a Linux process is a zombie", async ({ signal }) => {
 it.for(["borrower completion", "persistent file"] as const)(
   "observes readiness from %s without a file-watch event",
   async (observation, { signal }) => {
-    const filename = path.join(tempDirs.make("o-process-receipt-"), "ready");
+    const filename = path.join(tempDirs.make("aurotrone-process-receipt-"), "ready");
     const { promise: completion, resolve: finish } = createDeferred();
     const watchFile = fsSync.watchFile;
     const watcher = vi

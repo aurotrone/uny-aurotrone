@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ContextEngineRuntimeContext } from "../../context-engine/types.js";
 import {
   createAssistant,
@@ -49,9 +49,9 @@ export async function createDelegateCompactionFixture(
     agentId: "main",
     sessionId: "compaction-session",
     sessionKey: "agent:main:compaction-session",
-    storePath: join(workspaceDir, "alternate", "o-agent.sqlite"),
+    storePath: join(workspaceDir, "alternate", "aurotrone-agent.sqlite"),
   };
-  const configuredStore = join(workspaceDir, "configured", "o-agent.sqlite");
+  const configuredStore = join(workspaceDir, "configured", "aurotrone-agent.sqlite");
   accessor.replaceSessionEntrySync(target, { sessionId: target.sessionId, updatedAt: 1 });
   const decoy = { ...target, storePath: configuredStore };
   accessor.replaceSessionEntrySync(decoy, { sessionId: target.sessionId, updatedAt: 1 });
@@ -97,7 +97,7 @@ export async function createDelegateCompactionFixture(
       );
     }
     if (options.retainedCacheMetadata && content === "Keep the rollout notes.") {
-      await sessionManager.appendCustomEntryAsync("o.cache-ttl", {
+      await sessionManager.appendCustomEntryAsync("aurotrone.cache-ttl", {
         prunedToolResults: [],
         ambiguousToolResultBaseKeys: [],
         frozenToolResults: [
@@ -153,7 +153,7 @@ export async function createDelegateCompactionFixture(
         defaults: { compaction: { keepRecentTokens: 1, postIndexSync: "off" } },
       },
     },
-  } satisfies ContextEngineRuntimeContext & { config: OConfig };
+  } satisfies ContextEngineRuntimeContext & { config: AurotroneConfig };
   configRuntime.setRuntimeConfigSnapshot(runtimeContext.config);
   const recordUsage = vi.fn();
   const recordCompaction = vi.fn();

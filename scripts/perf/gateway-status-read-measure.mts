@@ -23,7 +23,7 @@ const staged = new Set<string>();
 const observeStaging = (root = stagingRoot) => {
   try {
     for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
-      if (entry.isDirectory() && entry.name.startsWith("o-sqlite-readonly-v2-")) {
+      if (entry.isDirectory() && entry.name.startsWith("aurotrone-sqlite-readonly-v2-")) {
         const directory = path.join(root, entry.name);
         staged.add(directory);
         observeStaging(directory);

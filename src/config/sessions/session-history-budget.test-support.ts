@@ -5,9 +5,9 @@ import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import * as storeWriterQueue from "../../shared/store-writer-queue.js";
 import type { runQueuedStoreWrite } from "../../shared/store-writer-queue.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import {
   getSessionKysely,
@@ -106,7 +106,7 @@ export function createSessionHistoryBudgetFixture(
       sessionKey: params.sessionKey,
       storePath: readScope().storePath,
     });
-    runOAgentWriteTransaction((owner) => {
+    runAurotroneAgentWriteTransaction((owner) => {
       writeSessionEntry(owner, resolved.sessionKey, {
         sessionId: params.sessionId,
         updatedAt: params.updatedAt,
@@ -134,7 +134,7 @@ export function createSessionHistoryBudgetFixture(
     if (!target.path) {
       throw new Error("expected SQLite database path");
     }
-    return openOAgentDatabase({ agentId: target.agentId ?? "main", path: target.path });
+    return openAurotroneAgentDatabase({ agentId: target.agentId ?? "main", path: target.path });
   }
 
   function settlePhysicalUsage(): void {

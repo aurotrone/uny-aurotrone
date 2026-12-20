@@ -48,7 +48,7 @@ export function registerCandidateAdmissionTests(f: CandidateAdmissionFixture) {
     const { stages } = await prepare();
     nodeOnlyInstallation.mockResolvedValue(true);
     nodeServiceCommand.mockResolvedValueOnce({
-      programArguments: ["node", "o.mjs", "node", "run"],
+      programArguments: ["node", "aurotrone.mjs", "node", "run"],
       environment: { AUROTRONE_SERVICE_KIND: "node" },
     });
     nodeServiceRuntime.mockResolvedValueOnce({ status: "running", pid: 5151 });

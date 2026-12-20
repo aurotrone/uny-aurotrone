@@ -16,9 +16,9 @@ import { markSessionTranscriptIndexDirtyInTransaction } from "../../config/sessi
 import { waitForSessionTranscriptProjection } from "../../config/sessions/session-transcript-reconcile.js";
 import { onSessionIdentityMutation } from "../../sessions/session-lifecycle-events.js";
 import {
-  closeOAgentDatabasesAsync,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { withRestoredMocks } from "../../test-utils/vitest-spies.js";
 import { isRecordedModelFallbackStop } from "../model-fallback-stop.js";
 import { customData, opaqueEntry, sessionScope } from "./session-manager-fixtures.test-support.js";
@@ -28,7 +28,7 @@ import { SessionManager } from "./session-manager.js";
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     for (const dir of tempDirs.dirs) {
-      await closeOAgentDatabasesAsync(dir);
+      await closeAurotroneAgentDatabasesAsync(dir);
     }
     cleanup();
   }),
@@ -150,7 +150,7 @@ it("settles queued suffix removals in order and rebuilds the pending branch proj
   const { scope, manager } = await openSession();
   const retained = await appendUser(manager, "keep");
   const removed = await manager.appendCustomEntryAsync("temporary", { bytes: "exact" });
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (database) => markSessionTranscriptIndexDirtyInTransaction(database.db, scope.sessionId),
     { agentId: scope.agentId, path: resolveSessionTranscriptDatabasePath(scope) },
   );
@@ -285,7 +285,7 @@ it("preserves a steer acknowledgment committed after rewrite preparation", async
   const { replacementId, ...rewrite } = await prepareUserRewrite(manager);
   const acknowledged = await rewritePreparedTranscriptMessageAtAnchor(source.anchor, () => ({
     ...source.message,
-    __o: { steerTargetRunId: "steered-run" },
+    __aurotrone: { steerTargetRunId: "steered-run" },
   }));
   expect(acknowledged?.generation).toBe(source.anchor.generation);
   await expect(rewrite.commit(new Map([[source.entryId, replacementId]]))).rejects.toThrow(
@@ -294,7 +294,7 @@ it("preserves a steer acknowledgment committed after rewrite preparation", async
   const reopened = await SessionManager.openAsync(scope);
   expect(reopened.getEntry(replacementId)).toBeUndefined();
   expect(reopened.getEntry(source.entryId)).toMatchObject({
-    message: { __o: { steerTargetRunId: "steered-run" } },
+    message: { __aurotrone: { steerTargetRunId: "steered-run" } },
   });
 });
 

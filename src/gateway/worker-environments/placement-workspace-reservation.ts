@@ -1,6 +1,6 @@
 import { getGatewayRestartDrainSignal } from "../../process/gateway-work-admission.js";
-import { withOStateLeaseAsync } from "../../state/o-state-lease.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { withAurotroneStateLeaseAsync } from "../../state/aurotrone-state-lease.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import {
   placementAuthorityOwnerFor,
   reserveLocalPlacementAdmission,
@@ -56,14 +56,14 @@ export function createPlacementWorkspaceReservationOps(
   read: (sessionId: string) => Promise<WorkerSessionPlacementProjection>,
 ) {
   const signal = getGatewayRestartDrainSignal();
-  const context = captureOStateWorkerContext({ path: runtime.path });
+  const context = captureAurotroneStateWorkerContext({ path: runtime.path });
   const owner = placementAuthorityOwnerFor(context.admission.identity);
   const withReservation = async <T>(
     scope: string,
     sessionId: string,
     run: (assertLeaseCurrent: () => void) => Promise<T>,
   ): Promise<T> =>
-    await withOStateLeaseAsync(
+    await withAurotroneStateLeaseAsync(
       {
         scope,
         key: sessionId,

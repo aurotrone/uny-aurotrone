@@ -12,7 +12,7 @@ import { workerWorkspaceResultRef } from "./workspace-result-staging.js";
 
 describe("worker tunnel manager hash memo", () => {
   it("persists the workspace hash memo across reconciliations for one placement", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-worker-memo-persist-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-worker-memo-persist-"));
     const localPath = path.join(root, "local");
     const remoteHome = path.join(root, "remote-home");
     await Promise.all([

@@ -53,7 +53,7 @@ function createSkillPageRoute(options: {
         search: agentSearch(listRoute()),
       });
     },
-    AurotroneHub(this: void, ref: string) {
+    openAuroHub(this: void, ref: string) {
       context.navigate("skills", {
         pathname: auroHubPath(ref),
         search: agentSearch("skills"),
@@ -81,7 +81,7 @@ function createSkillPageReads(options: {
   openInstalled: (skillKey: string | null) => void;
   loadCard: (skillKey: string) => void;
   aurohubRef: () => string | null;
-  AurotroneHub: (ref: string) => void;
+  openAuroHub: (ref: string) => void;
   closeAuroHub: () => void;
 }) {
   let cardScope = "";
@@ -128,7 +128,7 @@ function createSkillPageReads(options: {
     const detailRequest = `${ref}\u0000${scope}`;
     if (current.client && current.agentId && detailRequest !== aurohubScope) {
       aurohubScope = detailRequest;
-      options.AurotroneHub(ref);
+      options.openAuroHub(ref);
     }
   };
   return {
@@ -155,7 +155,7 @@ export function createSkillPages(options: {
   setOpenedKey: (skillKey: string | null) => void;
   loadCard: (skillKey: string) => void;
   aurohubRef: () => string | null;
-  AurotroneHub: (ref: string) => void;
+  openAuroHub: (ref: string) => void;
   closeAuroHub: () => void;
 }) {
   const route = createSkillPageRoute(options);

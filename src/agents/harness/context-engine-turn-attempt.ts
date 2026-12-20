@@ -2,7 +2,7 @@ import {
   resolveSessionTranscriptDatabasePath,
   type TranscriptTurnBoundary,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { supportsContextEngineDurableTurnAdvancement } from "../../context-engine/host-compat.js";
 import type { ContextEngine, ContextEngineSessionTarget } from "../../context-engine/types.js";
 import type { QueuedOperatorRecoverySource } from "../../gateway/operator-run-recovery-source.codec.js";
@@ -168,7 +168,7 @@ function assertAcceptedTranscriptTarget(facts: ContextEngineTurnAttemptFacts): v
 }
 
 export async function finalizeAcceptedContextEngineTurn(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   facts: ContextEngineTurnAttemptFacts;
   lease: ContextEngineLogicalTurnLease;
   warn?: (message: string) => void;

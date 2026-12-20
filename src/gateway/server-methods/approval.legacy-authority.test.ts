@@ -3,7 +3,7 @@ import type { ExecApprovalRequestPayload } from "../../infra/exec-approvals.js";
 import type { PluginApprovalRequestPayload } from "../../infra/plugin-approvals.js";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import type { OStateDatabaseOptions } from "../../state/o-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "../../state/aurotrone-state-db.js";
 import type { ExecApprovalManager } from "../exec-approval-manager.js";
 import { createPreparedTestApprovalManager } from "../exec-approval-manager.test-support.js";
 import * as recordLookup from "./approval-record-lookup.js";
@@ -25,7 +25,7 @@ type Payload = ExecApprovalRequestPayload | PluginApprovalRequestPayload;
 type Fixture<T> = {
   manager: ExecApprovalManager<T>;
   handlers: GatewayRequestHandlers;
-  databaseOptions: OStateDatabaseOptions;
+  databaseOptions: AurotroneStateDatabaseOptions;
 };
 const runtimeIdentity = { agentId: "main", sessionKey: "agent:main:legacy" };
 const legacyCommand = { command: "echo legacy" };

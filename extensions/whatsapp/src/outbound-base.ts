@@ -1,11 +1,11 @@
-import { normalizeOptionalAccountId } from "o/plugin-sdk/account-core";
-import { resolveOutboundSendDep } from "o/plugin-sdk/channel-outbound";
+import { normalizeOptionalAccountId } from "aurotrone/plugin-sdk/account-core";
+import { resolveOutboundSendDep } from "aurotrone/plugin-sdk/channel-outbound";
 import {
   attachChannelToResult,
   createAttachedChannelResultAdapter,
   type ChannelOutboundAdapter,
-} from "o/plugin-sdk/channel-send-result";
-import { sendTextMediaPayload } from "o/plugin-sdk/reply-payload";
+} from "aurotrone/plugin-sdk/channel-send-result";
+import { sendTextMediaPayload } from "aurotrone/plugin-sdk/reply-payload";
 import { resolveDefaultWhatsAppAccountId } from "./account-ids.js";
 import {
   normalizeWhatsAppOutboundPayload,

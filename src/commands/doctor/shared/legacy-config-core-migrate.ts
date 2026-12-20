@@ -2,9 +2,9 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { readAgentRosterProperty } from "../../../agents/agent-scope-config.js";
 import { getConfigValueAtPath } from "../../../config/config-paths.js";
 import { inheritLegacyDefaultAgentId } from "../../../config/legacy.default-agent-owner.js";
-import type { OConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
 import { copyConfigResolutionFactsThroughRewrite } from "../../../config/resolution-facts.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { readPluginDoctorContracts } from "../../../plugins/doctor-contract-registry.js";
 import { runPluginSetupConfigMigrations } from "../../../plugins/setup-registry.js";
 import { migrateLegacyCommandOwners } from "../../doctor-command-owner.js";
@@ -32,7 +32,7 @@ import {
 } from "./legacy-web-tools-migrate.js";
 import { migrateReservedMcpServerNames } from "./reserved-mcp-server-name-migrate.js";
 
-function reportInvalidHeartbeatActiveHours(cfg: OConfig, warnings: string[]): void {
+function reportInvalidHeartbeatActiveHours(cfg: AurotroneConfig, warnings: string[]): void {
   const reportHeartbeat = (heartbeat: unknown, path: string) => {
     if (!isRecord(heartbeat) || !Object.hasOwn(heartbeat, "activeHours")) {
       return;
@@ -53,7 +53,7 @@ function reportInvalidHeartbeatActiveHours(cfg: OConfig, warnings: string[]): vo
   visitAgentEntries(cfg, (agent, path) => reportHeartbeat(agent.heartbeat, `${path}.heartbeat`));
 }
 
-function repairNullAgentWorkspaces(cfg: OConfig, changes: string[]): void {
+function repairNullAgentWorkspaces(cfg: AurotroneConfig, changes: string[]): void {
   let repaired = 0;
   visitAgentEntries(cfg, (agent) => {
     if (agent.workspace === null) {
@@ -77,7 +77,7 @@ export async function normalizeCompatibilityConfigValues(
     sourceRaw?: unknown;
   } = {},
 ): Promise<{
-  config: OConfigWithLegacyRoster;
+  config: AurotroneConfigWithLegacyRoster;
   changes: string[];
   warnings?: string[];
 }> {

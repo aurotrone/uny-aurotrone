@@ -2,7 +2,7 @@ import type { ToolCall } from "./types.js";
 
 const MAX_REPLAY_ARGUMENT_CHARS = 1_048_576;
 const OMITTED_ARGUMENTS = {
-  _o_omitted_arguments:
+  _aurotrone_omitted_arguments:
     "[Saved tool arguments omitted because they exceed the replay size limit. " +
     "Use the paired tool result to determine what completed. Do not repeat completed actions.]",
 };

@@ -14,23 +14,23 @@ import {
   stageSessionPendingInput,
   type SessionPendingInputReceipt,
 } from "../config/sessions/session-accessor.pending-inputs.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { ensureLocal, getRequired } from "../gateway/worker-environments/placement-row-codec.js";
 import { resolvePlacementIdentity } from "../gateway/worker-environments/worker-turn-admission.js";
 import { rotateAgentEventLifecycleGeneration } from "../infra/agent-events.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/o-agent-db-maintenance-lease.js";
-import { migrateOAgentDatabaseForMaintenance } from "../state/o-agent-db-maintenance.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
+import { migrateAurotroneAgentDatabaseForMaintenance } from "../state/aurotrone-agent-db-maintenance.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-schema-versions.js";
-import { tableHasColumn } from "../state/o-state-db-schema-helpers.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-schema-versions.js";
+import { tableHasColumn } from "../state/aurotrone-state-db-schema-helpers.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { withStateDirEnv } from "../test-helpers/state-dir-env.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import {
@@ -44,8 +44,8 @@ afterEach(async () => {
   for (const receipt of receipts.splice(0)) {
     receipt.finish("interrupted", "failed");
   }
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
 });
 
 function fixture(stateDir: string, alias = false) {
@@ -58,7 +58,7 @@ function fixture(stateDir: string, alias = false) {
     : "agent:main:private-parent";
   const canonicalKey = alias ? "agent:main:matrix:channel:!Parent:example.org" : sourceKey;
   const sessionId = "private-parent-generation";
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { ownership: "explicit", entries: { main: {}, ops: {} } },
     session: {
       store: path.join(stateDir, "{agentId}.sqlite"),
@@ -66,7 +66,7 @@ function fixture(stateDir: string, alias = false) {
     },
   };
   const database = (destination = false) =>
-    openOAgentDatabase({
+    openAurotroneAgentDatabase({
       agentId: destination ? "main" : sourceAgent,
       env,
       path: destination ? destinationPath : sourcePath,
@@ -113,8 +113,8 @@ function fixture(stateDir: string, alias = false) {
     database(destination).db.prepare("SELECT * FROM session_input_completions").all();
   const repair = () => repairCanonicalSessionKeys({ apply: true, cfg, env });
   const close = async () => {
-    await closeOAgentDatabasesAsync(stateDir);
-    closeOAgentDatabasesForTest();
+    await closeAurotroneAgentDatabasesAsync(stateDir);
+    closeAurotroneAgentDatabasesForTest();
   };
   const restart = async () => {
     rotateAgentEventLifecycleGeneration();
@@ -190,7 +190,7 @@ describe("Doctor canonical completion receipt repair", () => {
             }),
           },
         });
-        runOStateWriteTransaction(({ db }) =>
+        runAurotroneStateWriteTransaction(({ db }) =>
           ensureLocal(db, { ...claim, sessionKey: foldedKey }, 1),
         );
         await f.restart();
@@ -204,7 +204,7 @@ describe("Doctor canonical completion receipt repair", () => {
         ).toBeUndefined();
         expect(f.rows()).toEqual(source);
         expect(f.rows(true)).toEqual(target);
-        const placement = getRequired(openOStateDatabase().db, sessionId);
+        const placement = getRequired(openAurotroneStateDatabase().db, sessionId);
         expect(resolvePlacementIdentity(claim, placement).sessionKey).toBe(sessionKey);
       });
     },
@@ -286,7 +286,7 @@ describe("Doctor canonical pending-input repair", () => {
       fs.renameSync(`${filename}.previous`, filename);
       const legacyMessage = JSON.stringify({
         ...first.message,
-        __o: { pendingInputCancelledByUser: true },
+        __aurotrone: { pendingInputCancelledByUser: true },
       });
       {
         using old = new DatabaseSync(filename);
@@ -306,7 +306,7 @@ describe("Doctor canonical pending-input repair", () => {
       }
       const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
       await withAgentDatabaseMaintenanceLease({ env }, (maintenance) =>
-        migrateOAgentDatabaseForMaintenance(
+        migrateAurotroneAgentDatabaseForMaintenance(
           { agentId: "ops", env, pathname: filename },
           maintenance,
         ),
@@ -383,7 +383,7 @@ describe("doctor transcript owner repair", () => {
   it.each([false, true])(
     "preserves required creation provenance during canonical repair: %o",
     async (requiredCanonical) => {
-      await withStateDirEnv("o-doctor-canonical-creation-stamp-", async ({ stateDir }) => {
+      await withStateDirEnv("aurotrone-doctor-canonical-creation-stamp-", async ({ stateDir }) => {
         const { insert, load, expectRepair } = createCanonicalRepairFixture(stateDir, "work", [
           "main",
           "ops",
@@ -432,7 +432,7 @@ describe("doctor transcript owner repair", () => {
   );
 
   it("replaces a stale same-store owner from the selected canonical-repair winner", async () => {
-    await withStateDirEnv("o-doctor-assigned-owner-", async ({ stateDir }) => {
+    await withStateDirEnv("aurotrone-doctor-assigned-owner-", async ({ stateDir }) => {
       const { insert, load, database, scope, expectRepair } = createCanonicalRepairFixture(
         stateDir,
         "work",
@@ -475,7 +475,7 @@ describe("doctor transcript owner repair", () => {
   });
 
   it("restores a valid node after an empty alias steals its transcript window", async () => {
-    await withStateDirEnv("o-doctor-transcript-owner-", async ({ stateDir }) => {
+    await withStateDirEnv("aurotrone-doctor-transcript-owner-", async ({ stateDir }) => {
       const { insert, load, database, transcript, expectRepair } =
         createCanonicalRepairFixture(stateDir);
       const canonicalKey = "agent:main:main";

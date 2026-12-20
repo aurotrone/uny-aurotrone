@@ -1,9 +1,9 @@
 import { expect, it, vi } from "vitest";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { readClosedDatabase } from "./server-close.lifecycle.test-support.js";
 import { createGatewayCloseRace } from "./server-close.race.test-support.js";
 import { createWorkerSessionPlacementStore } from "./worker-environments/placement-store.js";
@@ -18,7 +18,7 @@ it("settles accepted placement retirement across the close prelude before shared
     await Promise.allSettled([retiring]);
   });
   try {
-    const database = openOStateDatabase({ env: fixture.state.env });
+    const database = openAurotroneStateDatabase({ env: fixture.state.env });
     const placements = kernel.sdkResourceHost.run(() =>
       createWorkerSessionPlacementStore({ database }),
     );
@@ -70,7 +70,7 @@ it("settles accepted placement retirement across the close prelude before shared
     vi.useRealTimers();
     expect(
       readClosedDatabase(
-        resolveOStateSqlitePath(fixture.state.env),
+        resolveAurotroneStateSqlitePath(fixture.state.env),
         "SELECT session_id FROM worker_session_placements WHERE session_id = ?",
         requested.sessionId,
       ),

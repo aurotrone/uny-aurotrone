@@ -47,7 +47,7 @@ import {
   readSecretStoreValue,
   writeSecretStoreEntry,
 } from "../secrets/store/secret-store.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { acquireTestPortBlock, type TestPortClaim } from "../test-utils/port-claims.js";
 import { writeAdminStateOwnerObservationPreload } from "./admin-state-owner.observation.test-support.js";
 import { adminStateOwnerFixtureEntrypoint } from "./cli-entrypoint.test-support.js";
@@ -127,12 +127,12 @@ describe("administrative CLI state owner routing", () => {
       timeoutMs: 0,
     });
     stateOwner = lock
-      ? captureGatewayStateOwner(path.join(lock.stateDir, "state", "o.sqlite"))
+      ? captureGatewayStateOwner(path.join(lock.stateDir, "state", "aurotrone.sqlite"))
       : undefined;
     return lock;
   };
   const releaseOwner = async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await owner?.release();
     owner = null;
   };
@@ -177,7 +177,7 @@ describe("administrative CLI state owner routing", () => {
   };
 
   beforeAll(async () => {
-    root = roots.make("o-admin-owner-");
+    root = roots.make("aurotrone-admin-owner-");
     claim = await acquireTestPortBlock({ offsets: [0, 1] });
     env = stateOwnerEnv(root, {
       AUROTRONE_GATEWAY_TOKEN: token,
@@ -305,7 +305,7 @@ describe("administrative CLI state owner routing", () => {
     await new Promise<void>((resolve, reject) => {
       catalogServer.close((error) => (error ? reject(error) : resolve()));
     });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await owner?.release();
     await claim.release();
     vi.unstubAllEnvs();

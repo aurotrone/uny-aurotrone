@@ -214,7 +214,7 @@ describe("msteams adaptive card action invoke", () => {
     "does not dispatch a rejected approval submit from a $activity activity",
     async ({ activity, token }) => {
       const deps = createDeps();
-      const data = { oAction: "approval", ...(token !== undefined ? { token } : {}) };
+      const data = { aurotroneAction: "approval", ...(token !== undefined ? { token } : {}) };
       await createMSTeamsActivityHandler(deps)(
         messageContext(
           activity === "invoke" ? { action: { type: "Action.Submit", data } } : data,

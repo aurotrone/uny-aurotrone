@@ -1,4 +1,4 @@
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CODEX_CLI_SESSION_SOURCE_CAPABILITY } from "./node-cli-sessions.js";
 import { catalogRow } from "./session-catalog-index.test-support.js";
@@ -20,7 +20,7 @@ import {
   idleThread,
   fs,
   path,
-  type OConfig,
+  type AurotroneConfig,
   config,
   nodeHostMocks,
   resolveCodexAppServerLocalHomeDir,
@@ -188,7 +188,7 @@ describe("Codex node catalog sources", () => {
       source: "cli",
       path: path.join(codexHome, "sessions", "source.jsonl"),
     });
-    let runtimeConfig: OConfig = {
+    let runtimeConfig: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { nodeAlpha: {}, nodeBeta: {} } },
     };
     const factory = createCodexSessionCatalogControlFactory({
@@ -242,7 +242,7 @@ describe("Codex node catalog sources", () => {
     "preserves the shipped explicit node source $transport/$homeScope without falling back",
     async (appServer) => {
       const nativeHome = nodeTempDirs.make("codex-node-configured-");
-      let runtimeConfig: OConfig = {
+      let runtimeConfig: AurotroneConfig = {
         agents: { ownership: "explicit", entries: { alpha: {}, beta: {} } },
       };
       const factory = createCodexSessionCatalogControlFactory({

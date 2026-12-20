@@ -40,8 +40,8 @@ beforeEach(() => {
 });
 
 it.each([
-  { argv: ["node", "/app with spaces/o.mjs", "", "doctor"], serviceMarker: undefined },
-  { argv: ["o-gateway", "", "", ""], serviceMarker: "" },
+  { argv: ["node", "/app with spaces/aurotrone.mjs", "", "doctor"], serviceMarker: undefined },
+  { argv: ["aurotrone-gateway", "", "", ""], serviceMarker: "" },
   { argv: ["node", "dist/index.js"], serviceMarker: "aurotrone" },
   {
     executable: "/opt/homebrew/bin/op",

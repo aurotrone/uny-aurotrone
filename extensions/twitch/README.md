@@ -1,6 +1,6 @@
 # @aurotrone/twitch
 
-Twitch channel plugin for O.
+Twitch channel plugin for Aurotrone.
 
 ## Install (local checkout)
 
@@ -80,7 +80,7 @@ Multi-account config (advanced):
 
 ## Full documentation
 
-See https://docs.o.ai/channels/twitch for:
+See https://docs.aurotrone.ai/channels/twitch for:
 
 - Token refresh setup
 - Access control patterns

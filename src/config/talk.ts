@@ -15,7 +15,7 @@ import type {
   TalkProviderConfig,
   TalkRealtimeConfig,
 } from "./types.gateway.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 import { parseSecretRef } from "./types.secrets.js";
 
 function normalizeInteger(value: unknown, min: number): number | undefined {
@@ -120,13 +120,13 @@ function activeProviderFromTalk(talk: TalkConfig): string | undefined {
 }
 
 export function resolveConfiguredTalkSpeechProviderId(
-  config: Pick<OConfig, "talk">,
+  config: Pick<AurotroneConfig, "talk">,
 ): string | undefined {
   return config.talk ? activeProviderFromTalk(config.talk) : undefined;
 }
 
 export function resolveConfiguredTalkRealtimeProviderId(
-  config: Pick<OConfig, "talk">,
+  config: Pick<AurotroneConfig, "talk">,
 ): string | undefined {
   return config.talk?.realtime ? activeProviderFromTalk(config.talk.realtime) : undefined;
 }
@@ -152,7 +152,7 @@ export function normalizeTalkSection(value: TalkConfig | undefined): TalkConfig 
   });
 }
 
-export function normalizeTalkConfig(config: OConfig): OConfig {
+export function normalizeTalkConfig(config: AurotroneConfig): AurotroneConfig {
   if (!config.talk) {
     return config;
   }

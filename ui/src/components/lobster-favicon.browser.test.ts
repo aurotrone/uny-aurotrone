@@ -4,7 +4,7 @@ import { getLobsterdex, recordLobsterVisit, subscribeLobsterdex } from "./lobste
 import { loadUnlockedLobsterFavicon } from "./lobster-favicon.ts";
 import { loadLobsterImage } from "./lobster-image.ts";
 
-const dexKey = "o.control.lobsterdex.v1";
+const dexKey = "aurotrone.control.lobsterdex.v1";
 const cleanups: Array<() => void> = [];
 let bodyBefore: Element[];
 let themeBefore: string;

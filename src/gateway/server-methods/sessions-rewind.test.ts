@@ -15,15 +15,15 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { waitForSessionTranscriptIndexReconcile } from "../../config/sessions/session-transcript-reconcile.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
-import { linkOIdUserProfile } from "../../state/user-profile-o-id.worker.js";
+import { linkAurotroneIdUserProfile } from "../../state/user-profile-aurotrone-id.worker.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import {
-  setOIdMemberAccountLookup,
-  setOIdTunnelPrincipalLookup,
-} from "../o-id/tunnel-principal.js";
+  setAurotroneIdMemberAccountLookup,
+  setAurotroneIdTunnelPrincipalLookup,
+} from "../aurotrone-id/tunnel-principal.js";
 import {
   cfg,
   expectCutFailure,
@@ -174,7 +174,7 @@ async function appendEditorMessage(
           data: Buffer.from([index]).toString("base64"),
         })),
       ],
-      __o: { media },
+      __aurotrone: { media },
     },
   });
   await waitForSessionTranscriptIndexReconcile({ agentId: "main" });
@@ -230,7 +230,7 @@ beforeEach(async () => {
     };
   });
   setActivePluginRegistry(createEmptyPluginRegistry());
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-rewind-handler-"));
+  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-rewind-handler-"));
   setRuntimeConfigSnapshot(cfg);
   await upsertSessionEntryCore(sourceScope, { sessionId: sourceSessionId, updatedAt: Date.now() });
   await appendTranscriptEvent(transcriptScope, {
@@ -248,7 +248,7 @@ beforeEach(async () => {
           { type: "text", text: "edit me" },
           { type: "image", data: "aW1hZ2U=", mimeType: "image/png" },
         ],
-        __o: {
+        __aurotrone: {
           media: [
             { path: storedImagePath, contentType: "image/png" },
             { path: storedImagePath, contentType: "image/png" },
@@ -294,8 +294,8 @@ afterEach(async () => {
     }
     resetPluginRuntimeStateForTest();
     clearRuntimeConfigSnapshot();
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
     tempDirs.cleanup();
   } finally {
     vi.unstubAllEnvs();
@@ -418,7 +418,7 @@ describe("session message-cut methods", () => {
       if (member) {
         const config = options.context.getRuntimeConfig();
         delete config.gateway!.roles!.default;
-        config.gateway!.oId = { enabled: true };
+        config.gateway!.aurotroneId = { enabled: true };
         setRuntimeConfigSnapshot(config);
         const principal = {
           kind: "member" as const,
@@ -426,16 +426,16 @@ describe("session message-cut methods", () => {
           accountId: "guest",
           role: "guest",
         };
-        linkOIdUserProfile(
+        linkAurotroneIdUserProfile(
           { profileId: profile.id, accountId: principal.accountId, email: null },
           {},
         );
-        setOIdMemberAccountLookup((accountId) => accountId === principal.accountId);
-        options.client.internal = { oIdPrincipal: principal };
-        setOIdTunnelPrincipalLookup(() => principal);
+        setAurotroneIdMemberAccountLookup((accountId) => accountId === principal.accountId);
+        options.client.internal = { aurotroneIdPrincipal: principal };
+        setAurotroneIdTunnelPrincipalLookup(() => principal);
         onTestFinished(() => {
-          setOIdTunnelPrincipalLookup(undefined);
-          setOIdMemberAccountLookup(undefined);
+          setAurotroneIdTunnelPrincipalLookup(undefined);
+          setAurotroneIdMemberAccountLookup(undefined);
         });
       }
 
@@ -572,7 +572,7 @@ describe("session message-cut methods", () => {
     });
     await waitForSessionTranscriptIndexReconcile({ agentId: "main" });
     const native = await invoke("sessions.fork", "long-recording", {
-      client: editorWarningClient({ id: "o-ios", mode: "ui", platform: "iOS" }),
+      client: editorWarningClient({ id: "aurotrone-ios", mode: "ui", platform: "iOS" }),
     });
     expectReplyFields(native, { editorAttachmentsIncomplete: true });
     expect(native.mock.calls[0]?.[1]).not.toHaveProperty("editorAttachments");
@@ -745,8 +745,8 @@ describe("session message-cut methods", () => {
 
   it.each([
     ["sessions.fork", editorWarningClient()],
-    ["sessions.rewind", editorWarningClient({ id: "o-ios", mode: "ui", platform: "iOS" })],
-    ["sessions.fork", editorWarningClient({ id: "o-android", mode: "ui" })],
+    ["sessions.rewind", editorWarningClient({ id: "aurotrone-ios", mode: "ui", platform: "iOS" })],
+    ["sessions.fork", editorWarningClient({ id: "aurotrone-android", mode: "ui" })],
   ] as const)(
     "%s restores a historical PDF and ten inline images after upload limits change",
     async (method, client) => {
@@ -776,8 +776,8 @@ describe("session message-cut methods", () => {
   });
 
   it.each([
-    ["o-ios", 4],
-    ["o-android", 8],
+    ["aurotrone-ios", 4],
+    ["aurotrone-android", 8],
   ] as const)("returns the PDF the %s composer can restore", async (id, survivorMiB) => {
     await appendEditorMessage([
       { name: "archive.pdf", bytes: Buffer.alloc(9 * 1024 * 1024) },
@@ -797,7 +797,7 @@ describe("session message-cut methods", () => {
       { name: "lake.png", bytes },
       { name: "notes.pdf", bytes: document },
     ]);
-    const client = editorWarningClient({ id: "o-macos", mode: "ui", platform: "darwin" });
+    const client = editorWarningClient({ id: "aurotrone-macos", mode: "ui", platform: "darwin" });
     const native = await invoke("sessions.fork", "editor-entry", { client });
     expectReplyFields(native, { editorAttachmentsIncomplete: true });
     expect(native.mock.calls[0]![1]).not.toHaveProperty("editorAttachments");
@@ -856,7 +856,7 @@ describe("session message-cut methods", () => {
           ? editorWarningClient()
           : {
               connect: gatewayConnect(["operator.admin"], {
-                id: "o-ios",
+                id: "aurotrone-ios",
                 mode: "ui",
                 platform: "iPadOS 26.6",
               }),

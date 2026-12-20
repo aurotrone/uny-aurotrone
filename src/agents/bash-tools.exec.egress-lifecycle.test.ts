@@ -10,7 +10,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { drainSystemEvents, peekSystemEventEntries } from "../infra/system-events.js";
 import { getProcessSupervisor } from "../process/supervisor/index.js";
 import { generateLocalProxyLeaf } from "../proxy-capture/ca.js";
@@ -23,9 +23,9 @@ import {
   publishSecretEgressProxy,
 } from "../secrets/egress-proxy/registry.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   createOperationalRunInstanceRef,
   prepareAgentRunAdmission,
@@ -55,11 +55,11 @@ vi.mock("../auto-reply/dispatch.js", async () => {
 });
 
 const sessionKey = "agent:probe:egress-lifecycle";
-let state: OTestState;
+let state: AurotroneTestState;
 let proxy: SecretEgressProxyHandle;
 let origin: Server;
 let target: string;
-let config: OConfig;
+let config: AurotroneConfig;
 const admissions: PreparedAgentRunAdmission[] = [];
 const processIds: string[] = [];
 const completions: sessionEvents.SessionEventReceipt[] = [];
@@ -176,8 +176,8 @@ async function startWatcher(owner: Invocation, label: string, timeoutSeconds = 3
 }
 
 beforeEach(async () => {
-  state = await createOTestState({
-    prefix: "o-exec-egress-lifecycle-",
+  state = await createAurotroneTestState({
+    prefix: "aurotrone-exec-egress-lifecycle-",
     layout: "state-only",
     env: {
       AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",

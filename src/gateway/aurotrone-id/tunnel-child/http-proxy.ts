@@ -7,7 +7,7 @@ import {
   STREAM_RESET,
   TunnelProtocolError,
   type HttpRequestHead,
-} from "../../../../packages/o-id-protocol/src/index.js";
+} from "../../../../packages/aurotrone-id-protocol/src/index.js";
 import type { IrohSendStream } from "./addon.js";
 import { FrameReader, writeDataFrames, writeFrame } from "./frames.js";
 import { responseHeaders } from "./headers.js";

@@ -14,11 +14,11 @@ export function registerServiceInspectionHintTests(params: {
     {
       platform: "linux",
       scope: "user",
-      label: "o.service",
-      detail: "unit: /home/test/.config/systemd/user/o.service",
+      label: "aurotrone.service",
+      detail: "unit: /home/test/.config/systemd/user/aurotrone.service",
       hints: [
-        "systemctl --user status -- o.service",
-        "systemctl --user cat -- o.service",
+        "systemctl --user status -- aurotrone.service",
+        "systemctl --user cat -- aurotrone.service",
       ],
     },
     {
@@ -78,7 +78,7 @@ export function registerServiceInspectionHintTests(params: {
           platform: "win32",
           scope: "system",
           label,
-          detail: "missing recovery launcher: C:\\missing\\o-gateway-recovery.exe",
+          detail: "missing recovery launcher: C:\\missing\\aurotrone-gateway-recovery.exe",
         },
       ],
       extraServiceInspectionErrors: [

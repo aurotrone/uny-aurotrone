@@ -13,7 +13,7 @@ import { createInertViewHost } from "./control-ui-view.test-support.ts";
 import "./control-ui-dashboard.tsx";
 import "./control-ui-contributions.solid.tsx";
 
-type DashboardElement = HTMLElementTagNameMap["o-plugin-session-dashboard"];
+type DashboardElement = HTMLElementTagNameMap["aurotrone-plugin-session-dashboard"];
 const toggle = (element: DashboardElement) =>
   element.querySelector<HTMLButtonElement>(".plugin-session-dashboard__toggle")!;
 const expanded = (element: DashboardElement) => toggle(element).getAttribute("aria-expanded");
@@ -38,7 +38,7 @@ const snapshot = (
 
 async function settle(element: DashboardElement) {
   await element.updateComplete;
-  await element.querySelector("o-board-view")?.updateComplete;
+  await element.querySelector("aurotrone-board-view")?.updateComplete;
 }
 
 async function selectSession(element: DashboardElement, sessionKey: string | null) {
@@ -47,15 +47,15 @@ async function selectSession(element: DashboardElement, sessionKey: string | nul
 }
 
 async function boardView(element: DashboardElement) {
-  await vi.waitFor(() => expect(element.querySelector("o-board-view")).not.toBeNull());
-  return element.querySelector("o-board-view")!;
+  await vi.waitFor(() => expect(element.querySelector("aurotrone-board-view")).not.toBeNull());
+  return element.querySelector("aurotrone-board-view")!;
 }
 
 async function setPermissions(element: DashboardElement, value: boolean) {
   element.canMutate = element.canGrant = value;
   await settle(element);
-  const board = element.querySelector("o-board-view")!;
-  await board.querySelector("o-board-widget-cell")?.updateComplete;
+  const board = element.querySelector("aurotrone-board-view")!;
+  await board.querySelector("aurotrone-board-widget-cell")?.updateComplete;
   expect([board.canMutate, board.canGrant]).toEqual([value, value]);
 }
 
@@ -102,7 +102,7 @@ async function mountDashboard(
   capabilities: { canMutate?: boolean; canGrant?: boolean } = {},
   container: HTMLElement = document.body,
 ): Promise<DashboardElement> {
-  const element = document.createElement("o-plugin-session-dashboard");
+  const element = document.createElement("aurotrone-plugin-session-dashboard");
   element.session = session;
   element.client = client;
   element.connected = true;
@@ -171,7 +171,7 @@ it.each([
     const initial: BoardGetParams = hydrateOwner ? { sessionKey } : session;
     const element = await mountDashboard(initial, client, {}, provider);
 
-    await customElements.whenDefined("o-board-view");
+    await customElements.whenDefined("aurotrone-board-view");
     await vi.waitFor(() => expect(nativeOwner(element)).not.toBeNull());
     expect(request).toHaveBeenCalledWith("board.get", initial);
     expect(nativeOwner(element)?.textContent).toBe(`${initial.agentId}/${sessionKey}`);
@@ -206,7 +206,7 @@ it("waits for the initial gateway snapshot before choosing its expanded state", 
   pending.resolve(snapshot(sessionKey, [widget()]));
 
   await vi.waitFor(() => expect(expanded(element)).toBe("true"));
-  expect(element.querySelector("o-board-view")).not.toBeNull();
+  expect(element.querySelector("aurotrone-board-view")).not.toBeNull();
 });
 
 it("updates mounted dashboard controls immediately when gateway permissions or connectivity change", async () => {
@@ -236,8 +236,8 @@ it("updates mounted dashboard controls immediately when gateway permissions or c
   }
   element.connected = false;
   await settle(element);
-  await board.querySelector("o-board-widget-cell")?.updateComplete;
-  expect(element.querySelector("o-board-view")).toBe(board);
+  await board.querySelector("aurotrone-board-widget-cell")?.updateComplete;
+  expect(element.querySelector("aurotrone-board-view")).toBe(board);
   expect(board.canMutate).toBe(false);
   expect(board.canGrant).toBe(false);
   expect(allow.disabled).toBe(true);
@@ -273,7 +273,7 @@ it.each([
     dashboard.canMutate = false;
     await settle(dashboard);
 
-    expect(dashboard.querySelector("o-board-view")).toBe(board);
+    expect(dashboard.querySelector("aurotrone-board-view")).toBe(board);
     expect(board.canMutate).toBe(false);
     expect(chat.provider).toMatchObject(chatCapabilities);
     expect(request).toHaveBeenCalledOnce();
@@ -325,7 +325,7 @@ it("retains local choices across refreshes and initializes each replacement afte
   const hidden = (name: string) =>
     element
       .querySelector(`[data-widget-name="${name}"]`)
-      ?.closest<HTMLElement>("o-board-widget-cell")?.hidden;
+      ?.closest<HTMLElement>("aurotrone-board-widget-cell")?.hidden;
   expect([hidden("research"), hidden("status")]).toEqual([false, true]);
   toggle(element).click();
   await element.updateComplete;
@@ -333,7 +333,7 @@ it("retains local choices across refreshes and initializes each replacement afte
   current = { ...current, revision: 2 };
   changed(sessionKey, 2);
   await vi.waitFor(() =>
-    expect(element.querySelector("o-board-view")?.snapshot?.revision).toBe(2),
+    expect(element.querySelector("aurotrone-board-view")?.snapshot?.revision).toBe(2),
   );
   expect(expanded(element)).toBe("false");
   expect(tab(element, "research").getAttribute("aria-selected")).toBe("true");
@@ -348,7 +348,7 @@ it("retains local choices across refreshes and initializes each replacement afte
   await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(3));
   await element.updateComplete;
   expect(expanded(element)).toBe("true");
-  expect(element.querySelector("o-board-view")).toBeNull();
+  expect(element.querySelector("aurotrone-board-view")).toBeNull();
 
   await selectSession(element, `${sessionKey}-next`);
   expect(expanded(element)).toBe("true");

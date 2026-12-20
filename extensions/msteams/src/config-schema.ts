@@ -1,4 +1,4 @@
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "o/plugin-sdk/account-id";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
 import {
   buildChannelConfigSchema,
   buildChannelAccountSchemaParts,
@@ -8,15 +8,15 @@ import {
   ToolPolicySchema,
   requireAllowlistAllowFrom,
   requireOpenAllowFrom,
-} from "o/plugin-sdk/channel-config-schema";
-import { createChannelConfigUiHints } from "o/plugin-sdk/channel-config-ui-hints";
-import type { ChannelConfigUiHint } from "o/plugin-sdk/channel-core";
+} from "aurotrone/plugin-sdk/channel-config-schema";
+import { createChannelConfigUiHints } from "aurotrone/plugin-sdk/channel-config-ui-hints";
+import type { ChannelConfigUiHint } from "aurotrone/plugin-sdk/channel-core";
 import {
   buildSecretInputSchema,
   registerSensitiveConfigSchema,
-} from "o/plugin-sdk/secret-input";
-import { isHttpsUrlAllowedByHostnameSuffixAllowlist } from "o/plugin-sdk/ssrf-policy";
-import { canonicalizeWebhookRouteKey } from "o/plugin-sdk/webhook-targets";
+} from "aurotrone/plugin-sdk/secret-input";
+import { isHttpsUrlAllowedByHostnameSuffixAllowlist } from "aurotrone/plugin-sdk/ssrf-policy";
+import { canonicalizeWebhookRouteKey } from "aurotrone/plugin-sdk/webhook-targets";
 import { z } from "zod";
 import { resolveMSTeamsWebhookPath } from "./accounts-webhook.js";
 import { isAllowedBotFrameworkServiceUrl } from "./bot-framework-service-url.js";

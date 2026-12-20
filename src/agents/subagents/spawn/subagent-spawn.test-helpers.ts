@@ -1,7 +1,7 @@
 import os from "node:os";
 import { expect, vi } from "vitest";
 import "../../../test-utils/prepare-compiled-subprocesses.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { resolveLeastPrivilegeOperatorScopesForMethod } from "../../../gateway/method-scopes.js";
 import type { SubagentLifecycleHookRunner } from "../../../plugins/hooks.js";
 import type { RegisterSubagentRunParams } from "../registry/subagent-registry-run-launch-record.js";
@@ -173,7 +173,7 @@ export async function supportedSpawnModelChoice(
 export function createSpawnBoundaryConfig(
   workspace: string,
   maxChildrenPerAgent?: number,
-): OConfig {
+): AurotroneConfig {
   return {
     logging: { audit: { enabled: true, executionIdentity: true } },
     tools: { swarm: { enabled: true, maxConcurrent: 1 } },
@@ -224,8 +224,8 @@ export function throwBoundFailures(failures: unknown[]): void {
 export function createSubagentSpawnTestConfig(
   workspaceDir = os.tmpdir(),
   overrides?: Record<string, unknown>,
-): OConfig {
-  const config: OConfig = {
+): AurotroneConfig {
+  const config: AurotroneConfig = {
     session: { mainKey: "main", scope: "per-sender" },
     tools: {
       sessions_spawn: {
@@ -243,7 +243,7 @@ export function createSubagentSpawnTestConfig(
   return withSpawnTestModel(config);
 }
 
-export function withSpawnTestModel(config: OConfig = {}): OConfig {
+export function withSpawnTestModel(config: AurotroneConfig = {}): AurotroneConfig {
   const model = { primary: "openai/gpt-6-astra" };
   return {
     ...config,

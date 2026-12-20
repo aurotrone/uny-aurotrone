@@ -1,6 +1,6 @@
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import * as stateWorker from "../../state/o-state-worker-store.js";
+import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
 
 export function loseSessionSignalAcknowledgement() {
   let attempts = 0;

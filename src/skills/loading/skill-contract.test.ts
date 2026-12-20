@@ -1,4 +1,4 @@
-import { formatSkillsForPrompt as upstreamFormatSkillsForPrompt } from "o/plugin-sdk/agent-sessions";
+import { formatSkillsForPrompt as upstreamFormatSkillsForPrompt } from "aurotrone/plugin-sdk/agent-sessions";
 import { describe, expect, it } from "vitest";
 import { makeSkill } from "../test-support/test-helpers.js";
 import {

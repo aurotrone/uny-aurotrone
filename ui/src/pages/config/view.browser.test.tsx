@@ -524,7 +524,7 @@ describe("config form and navigation", () => {
       navRootLabel: "Communication",
       showRootTab: false,
       showSectionDocs: false,
-      uiHints: { messages: { docsUrl: "https://docs.o.ai/concepts/messages" } },
+      uiHints: { messages: { docsUrl: "https://docs.aurotrone.ai/concepts/messages" } },
       includeSections: ["channels", "messages"],
       schema: object({
         channels: object({}),

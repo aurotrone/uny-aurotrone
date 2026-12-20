@@ -179,7 +179,7 @@ Cross-cutting notes not obvious from the [rule tables](/cli/policy/rules):
   unobservable evidence, not a synthetic pass.
 - Secret and auth-profile evidence records provider/source posture and
   SecretRef metadata only, never raw values. Policy does not read or attest
-  per-agent credential stores such as `o-agent.sqlite`.
+  per-agent credential stores such as `aurotrone-agent.sqlite`.
 - Data-handling evidence is config-level posture (telemetry capture toggle,
   session maintenance mode, transcript-indexing setting) plus the always-on log
   redaction invariant. It does not inspect logs, telemetry exports,

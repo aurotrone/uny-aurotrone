@@ -1,12 +1,12 @@
 import { ImapFlow, type FetchMessageObject } from "imapflow";
 import { simpleParser, type ParsedMail } from "mailparser";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import type {
-  OPluginApi,
-  OPluginServiceContextV2,
+  AurotronePluginApi,
+  AurotronePluginServiceContextV2,
   PluginServiceSchedulerV1,
-} from "o/plugin-sdk/plugin-entry";
-import { truncateUtf8Prefix, truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { truncateUtf8Prefix, truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { ImapAccountConfig } from "./config.js";
 import { evaluateImapSender } from "./sender-gate.js";
 import {
@@ -25,9 +25,9 @@ const FETCH_BATCH_SIZE = 20;
 type ImapWatcherOptions = {
   accountId: string;
   account: ImapAccountConfig;
-  runtime: OPluginApi["runtime"];
+  runtime: AurotronePluginApi["runtime"];
   state: ImapWatcherState;
-  context: OPluginServiceContextV2;
+  context: AurotronePluginServiceContextV2;
   reconnectBaseMs?: number;
 };
 

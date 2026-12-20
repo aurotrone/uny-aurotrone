@@ -1,5 +1,5 @@
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import UIKit
 
 enum GatewayProblemPrimaryAction {
@@ -44,7 +44,7 @@ enum GatewayProblemPrimaryAction {
     @MainActor
     static func handleProtocolMismatchIfNeeded(
         _ problem: GatewayConnectionProblem,
-        toasts: OToastPresenter) -> Bool
+        toasts: AurotroneToastPresenter) -> Bool
     {
         guard problem.kind == .protocolMismatch else { return false }
         if let command = problem.actionCommand {

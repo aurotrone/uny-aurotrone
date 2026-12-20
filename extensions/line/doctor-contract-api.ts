@@ -2,7 +2,7 @@ import type {
   PluginDoctorChannelIngressQueueAccess,
   PluginDoctorStateMigration,
   PluginDoctorStateMigrationContext,
-} from "o/plugin-sdk/runtime-doctor-migrations";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import type { LineWebhookSpoolPayload } from "./src/webhook-spool-contract.js";
 import { countLegacySpoolRows, migrateLineLegacySpoolRows } from "./src/webhook-spool-migration.js";
 

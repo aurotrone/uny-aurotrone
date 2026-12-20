@@ -7,8 +7,8 @@ import type {
 } from "../config/sessions/session-transcript-execution-read.types.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { deferSqliteWorkerCommitReceipt } from "../infra/sqlite-worker-operation-admission.js";
-import type { OAgentDatabase } from "./o-agent-db-contract.js";
-import type { AgentWorkerOperationContext } from "./o-agent-operation-context.js";
+import type { AurotroneAgentDatabase } from "./aurotrone-agent-db-contract.js";
+import type { AgentWorkerOperationContext } from "./aurotrone-agent-operation-context.js";
 import type { WorkerOperationHandlers } from "./worker-operation-registry.js";
 
 type Handlers = WorkerOperationHandlers<AgentWorkerOperationContext>;
@@ -75,7 +75,7 @@ export async function loadAgentTranscriptOperations() {
 }
 
 export function initializeReplacementTranscript(
-  current: OAgentDatabase,
+  current: AurotroneAgentDatabase,
   options: Pick<AgentWorkerOperationContext["options"], "agentId" | "path">,
   initialization: TranscriptInitialization | undefined,
 ): void {
@@ -125,7 +125,7 @@ export async function loadAgentTranscriptReadOperations() {
     import("../config/sessions/session-cold-storage-state.js"),
     import("../config/sessions/session-transcript-read-fence.js"),
     import("../infra/sqlite-worker-identity.js"),
-    import("./o-agent-db-readonly-open.js"),
+    import("./aurotrone-agent-db-readonly-open.js"),
     import("../config/sessions/session-accessor.sqlite-scope-helpers.js"),
     import("@aurotrone/normalization-core/agent-id"),
     import("../config/sessions/session-history-worker-errors.js"),
@@ -198,7 +198,7 @@ export async function loadAgentTranscriptReadOperations() {
     read: (database: ReturnType<AgentWorkerOperationContext["open"]>) => T,
   ) => {
     const database = open(input, context);
-    return reader.readOAgentDatabaseSnapshot(database, () => read(database));
+    return reader.readAurotroneAgentDatabaseSnapshot(database, () => read(database));
   };
   return {
     "session.transcript.watermark.read": (

@@ -32,7 +32,7 @@ function fixtureGit(cwd: string, args: string[]) {
 }
 
 function initRepo() {
-  const repoDir = join(retryTemplates.make("o-pr-gates-"), "repo");
+  const repoDir = join(retryTemplates.make("aurotrone-pr-gates-"), "repo");
   mkdirSync(repoDir);
   const git = (...args: string[]) => fixtureGit(repoDir, args);
   git("init", "-q", "-b", "main");
@@ -68,7 +68,7 @@ function makeRetryRepo() {
     );
     retryTemplate = { repoDir, headSha: git("rev-parse", "HEAD") };
   }
-  const repoDir = join(tempDirs.make("o-pr-gates-"), "repo");
+  const repoDir = join(tempDirs.make("aurotrone-pr-gates-"), "repo");
   cpSync(retryTemplate.repoDir, repoDir, {
     recursive: true,
     mode: constants.COPYFILE_FICLONE,
@@ -94,7 +94,7 @@ function makeStaleGateRepo(docsOnly: boolean) {
     mkdirSync(join(repoDir, "docs"));
   }
   commitFile(repoDir, docsOnly ? "docs/proof.md" : "changed.ts", "change\n");
-  writeLocal(repoDir, "pr-meta.env", "PR_NUMBER=4242\nPR_AUTHOR=aarav\n");
+  writeLocal(repoDir, "pr-meta.env", "PR_NUMBER=4242\nPR_AUTHOR=aurotrone\n");
   writeLocal(
     repoDir,
     "prep-context.env",
@@ -114,7 +114,7 @@ REMOTE_GATES_RUN_URL=https://example.test/runs/1
 }
 
 it("keeps pending evidence when the protected publisher fails in a conditional caller", () => {
-  const workDir = join(tempDirs.make("o-pr-gates-aws-failure-"), "work");
+  const workDir = join(tempDirs.make("aurotrone-pr-gates-aws-failure-"), "work");
   mkdirSync(workDir, { recursive: true });
   mkdirSync(join(workDir, ".local"));
   writeFileSync(join(workDir, ".local/gates.env"), "GATES_MODE=remote_crabbox_aws_pending\n");
@@ -144,7 +144,7 @@ it("keeps pending evidence when the protected publisher fails in a conditional c
 });
 it("scans changed files without temporary input storage", () => {
   const { repoDir: workDir, headSha } = makeRetryRepo();
-  writeFileSync(join(workDir, ".local", "pr-meta.env"), "PR_AUTHOR=aarav\n");
+  writeFileSync(join(workDir, ".local", "pr-meta.env"), "PR_AUTHOR=aurotrone\n");
   const result = runGatesBash(
     [
       "enter_worktree() { :; }",
@@ -451,7 +451,7 @@ it.each([
 ] as const)(
   "declines hosted CI reuse for incorporated %s",
   (_name, mainPath, readable, diagnostic) => {
-    const dir = tempDirs.make("o-pr-reuse-context-");
+    const dir = tempDirs.make("aurotrone-pr-reuse-context-");
     mkdirSync(join(dir, ".local"));
     const currentHead = "1".repeat(40);
     const reusedHead = "2".repeat(40);
@@ -505,7 +505,7 @@ fi
 );
 
 it("does not stamp declined hosted proof in a conditional caller", () => {
-  const dir = tempDirs.make("o-pr-declined-proof-");
+  const dir = tempDirs.make("aurotrone-pr-declined-proof-");
   mkdirSync(join(dir, ".local"));
   const currentHead = "a".repeat(40);
   writeFileSync(join(dir, ".local", "pr-meta.env"), "PR_NUMBER=42\nPR_AUTHOR=fixture\n");
@@ -543,7 +543,7 @@ it("does not derive recent-parent evidence for a runtime commit", () => {
   writeLocal(repoDir, "gates-hosted-checks.json", JSON.stringify({ headSha: currentHead }));
   const result = runGatesBash(
     [
-      `pr_gh() { test "$1" = pr || return 99; printf '{"headRefName":"topic","headRefOid":"${currentHead}","isCrossRepository":false,"baseRepository":{"nameWithOwner":"o/o"}}\\n'; }`,
+      `pr_gh() { test "$1" = pr || return 99; printf '{"headRefName":"topic","headRefOid":"${currentHead}","isCrossRepository":false,"baseRepository":{"nameWithOwner":"aurotrone/aurotrone"}}\\n'; }`,
       "run_quiet_logged() { cat >/dev/null; printf 'ARG:%s\\n' \"$@\"; }",
       "PR_MAIN_SHA=$(git rev-parse HEAD)",
       `run_hosted_prepare_gates 100606 ${currentHead} false`,

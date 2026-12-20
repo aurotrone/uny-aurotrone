@@ -27,13 +27,13 @@ vi.mock("../logging/subsystem.js", async (importOriginal) => {
 });
 
 describe("prepareWorkerGitHubEnvironment", () => {
-  const remoteUrl = "https://github.com/o/worker-fixture.git";
+  const remoteUrl = "https://github.com/aurotrone/worker-fixture.git";
   const binding = {
     token: "worker-checkout-synthetic-token",
     login: "worker-fixture",
-    branch: "o/session-fixture",
+    branch: "aurotrone/session-fixture",
     remoteUrl,
-    gitAuthor: { name: "Worker Fixture", email: "worker@o.invalid" },
+    gitAuthor: { name: "Worker Fixture", email: "worker@aurotrone.invalid" },
   };
   const filename = " reconciled file.txt";
   const pushedContent = "earlier worker content\n";
@@ -57,7 +57,7 @@ describe("prepareWorkerGitHubEnvironment", () => {
       "-c",
       "user.name=Worker Fixture",
       "-c",
-      "user.email=worker@o.invalid",
+      "user.email=worker@aurotrone.invalid",
       "commit",
       "--quiet",
       "--no-gpg-sign",

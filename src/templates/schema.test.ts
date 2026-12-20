@@ -26,7 +26,7 @@ async function writePackage(root: string, template = "AURO.md") {
 }
 
 async function readFixture(content: string | Buffer, filename = "AURO.md") {
-  const root = tempDirs.make("o-template-reader-");
+  const root = tempDirs.make("aurotrone-template-reader-");
   const path = join(root, filename);
   await writeFile(path, content, "utf8");
   return { root, path, result: await readTemplateManifestFile(path) };
@@ -93,7 +93,7 @@ function requireManifest(value: unknown = baseManifest): TemplateManifest {
 }
 
 async function createPlanSource(): Promise<{ source: TemplateSourceIdentity; workspace: string }> {
-  const root = tempDirs.make("o-template-plan-");
+  const root = tempDirs.make("aurotrone-template-plan-");
   await mkdir(join(root, "workspace", "reference"), { recursive: true });
   await writeFile(join(root, "workspace", "AGENTS.md"), "# Agent\n", "utf8");
   await writeFile(join(root, "workspace", "reference", "policy.md"), "Policy\n", "utf8");
@@ -103,7 +103,7 @@ async function createPlanSource(): Promise<{ source: TemplateSourceIdentity; wor
       name: "@acme/github-triage",
       version: "1.0.0",
       packageRoot: root,
-      manifestPath: join(root, "o.template.json"),
+      manifestPath: join(root, "aurotrone.template.json"),
       integrityKind: "development-snapshot",
       integrity: "sha256:test",
       byteLength: 0,
@@ -193,7 +193,7 @@ describe("parseTemplateManifest", () => {
     for (const retired of [
       { packages: [] },
       { profiles: {} },
-      { metadata: { "o.config": "profile.yml" } },
+      { metadata: { "aurotrone.config": "profile.yml" } },
     ]) {
       expect(parseTemplateManifest({ ...baseManifest, ...retired })).toMatchObject({
         ok: false,
@@ -304,7 +304,7 @@ describe("parseTemplateManifest", () => {
 
 describe("readTemplateManifestFile", () => {
   it("takes published identity from package.json", async () => {
-    const root = tempDirs.make("o-template-package-");
+    const root = tempDirs.make("aurotrone-template-package-");
     await writePackage(root);
     await writeManifest(join(root, "AURO.md"), minimalManifest);
 
@@ -322,7 +322,7 @@ describe("readTemplateManifestFile", () => {
   });
 
   it("reads a human-authored AURO.md package through the same manifest schema", async () => {
-    const root = tempDirs.make("o-template-markdown-");
+    const root = tempDirs.make("aurotrone-template-markdown-");
     await writePackage(root);
     await writeFile(
       join(root, "AURO.md"),
@@ -360,7 +360,7 @@ describe("readTemplateManifestFile", () => {
   });
 
   it("accepts a UTF-8 BOM and includes its bytes in snapshot integrity", async () => {
-    const root = tempDirs.make("o-template-markdown-bom-");
+    const root = tempDirs.make("aurotrone-template-markdown-bom-");
     await writePackage(root);
     const raw = `\uFEFF${markdown("agent:\n  id: triage")}`;
     await writeFile(join(root, "AURO.md"), raw, "utf8");
@@ -428,7 +428,7 @@ describe("readTemplateManifestFile", () => {
   });
 
   it("rejects workspace sources through an intermediate symlink", async () => {
-    const root = tempDirs.make("o-template-reader-symlink-");
+    const root = tempDirs.make("aurotrone-template-reader-symlink-");
     await mkdir(join(root, "workspace"));
     await writeFile(join(root, "workspace", "AGENTS.md"), "# Agent\n", "utf8");
     await symlink(
@@ -449,7 +449,7 @@ describe("readTemplateManifestFile", () => {
   });
 
   it("rejects a workspace source over the per-file byte limit", async () => {
-    const root = tempDirs.make("o-template-reader-file-limit-");
+    const root = tempDirs.make("aurotrone-template-reader-file-limit-");
     await writeFile(join(root, "large.md"), Buffer.alloc(1024 * 1024 + 1));
     const manifestPath = join(root, "AURO.md");
     await writeManifest(manifestPath, {
@@ -464,7 +464,7 @@ describe("readTemplateManifestFile", () => {
   });
 
   it("rejects aggregate workspace bytes before reading source contents", async () => {
-    const root = tempDirs.make("o-template-reader-aggregate-limit-");
+    const root = tempDirs.make("aurotrone-template-reader-aggregate-limit-");
     const files = [];
     for (let index = 0; index < 5; index += 1) {
       const source = `large-${index}.md`;
@@ -486,7 +486,7 @@ describe("readTemplateManifestFile", () => {
   it.runIf(process.platform !== "win32")(
     "uses the declared AURO.md path when it is an in-package symlink",
     async () => {
-      const root = tempDirs.make("o-template-markdown-link-");
+      const root = tempDirs.make("aurotrone-template-markdown-link-");
       await writePackage(root);
       await writeFile(join(root, "manifest.json"), markdown("agent:\n  id: triage"), "utf8");
       await symlink("manifest.json", join(root, "AURO.md"));
@@ -502,7 +502,7 @@ describe("readTemplateManifestFile", () => {
   );
 
   it("rejects package manifests that escape the package root", async () => {
-    const parent = tempDirs.make("o-template-escape-");
+    const parent = tempDirs.make("aurotrone-template-escape-");
     const root = join(parent, "package");
     await mkdir(root);
     await writeManifest(join(parent, "outside.md"), { schemaVersion: 1, agent: { id: "outside" } });
@@ -520,7 +520,7 @@ describe("readTemplateManifestFile", () => {
   it.runIf(process.platform !== "win32")(
     "rejects a canonical AURO.md symlink outside the package",
     async () => {
-      const parent = tempDirs.make("o-template-canonical-escape-");
+      const parent = tempDirs.make("aurotrone-template-canonical-escape-");
       const root = join(parent, "package");
       await mkdir(root);
       await writePackage(root);
@@ -638,7 +638,7 @@ describe("buildTemplateAddPlan", () => {
     const plan = await buildPlan({ manifest: nativeManifest() });
 
     expect(plan).toMatchObject({
-      schemaVersion: "o.templateAddPlan.v1",
+      schemaVersion: "aurotrone.templateAddPlan.v1",
       manifestSchemaVersion: 1,
       stability: "experimental",
       dryRun: true,
@@ -708,7 +708,7 @@ describe("buildTemplateAddPlan", () => {
   });
 
   it("canonicalizes a missing workspace through an existing aliased parent", async () => {
-    const root = tempDirs.make("o-template-workspace-alias-");
+    const root = tempDirs.make("aurotrone-template-workspace-alias-");
     const canonicalParent = join(root, "canonical");
     const aliasParent = join(root, "alias");
     await mkdir(canonicalParent);

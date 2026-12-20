@@ -17,9 +17,9 @@ describe("gateway daemon runtime", () => {
   });
 
   it("detects Bun service commands without changing the Node fallback", () => {
-    expect(resolveGatewayDaemonRuntime(["/home/test/.bun/bin/bun", "o.mjs"])).toBe("bun");
+    expect(resolveGatewayDaemonRuntime(["/home/test/.bun/bin/bun", "aurotrone.mjs"])).toBe("bun");
     expect(resolveGatewayDaemonRuntime(["C:\\Users\\test\\.bun\\bin\\BUN.EXE"])).toBe("bun");
-    expect(resolveGatewayDaemonRuntime(["/usr/bin/node", "o.mjs"])).toBe("node");
+    expect(resolveGatewayDaemonRuntime(["/usr/bin/node", "aurotrone.mjs"])).toBe("node");
     expect(resolveGatewayDaemonRuntime(["/usr/local/bin/custom-wrapper"])).toBe("node");
   });
 });

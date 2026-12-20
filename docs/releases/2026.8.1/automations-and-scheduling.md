@@ -188,7 +188,7 @@ New or reauthorized Codex jobs can keep the app permissions and eligible connect
 
 **Improvements**
 
-- Let Aurotrone packages own scheduled jobs [#102383](https://github.com/aurotrone/aurotrone/pull/102383)
+- Let Auro packages own scheduled jobs [#102383](https://github.com/aurotrone/aurotrone/pull/102383)
 - Add supervised stream sources to cron schedules [#112387](https://github.com/aurotrone/aurotrone/pull/112387)
 - Preserve Codex app access for scheduled automations [#121859](https://github.com/aurotrone/aurotrone/pull/121859)
 - Enable automation triggers by default [#125025](https://github.com/aurotrone/aurotrone/pull/125025)
@@ -229,7 +229,7 @@ New or reauthorized Codex jobs can keep the app permissions and eligible connect
 - Preserve tool calls in isolated announce cron jobs [#106596](https://github.com/aurotrone/aurotrone/pull/106596)
 - Reload edited webhook transform modules without restarting [#107875](https://github.com/aurotrone/aurotrone/pull/107875)
 - Reject oversized cron trigger scripts during ingestion [#108130](https://github.com/aurotrone/aurotrone/pull/108130)
-- Remove unchanged Aurotrone cron jobs despite scheduler defaults [#113045](https://github.com/aurotrone/aurotrone/pull/113045)
+- Remove unchanged Auro cron jobs despite scheduler defaults [#113045](https://github.com/aurotrone/aurotrone/pull/113045)
 - Allow Automations to explicitly run without tools [#113403](https://github.com/aurotrone/aurotrone/pull/113403)
 - Align configured automation trigger status with the Advanced heading [#126784](https://github.com/aurotrone/aurotrone/pull/126784)
 - fix: stop cron exec approval spam [#128031](https://github.com/aurotrone/aurotrone/pull/128031)

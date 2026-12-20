@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { resolveAgentHarnessPolicy } from "../../../agents/harness/policy.js";
-import type { OConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
 import type { ModelDefinitionConfig } from "../../../config/types.models.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 
 // mock-isolation: Route warnings use synthetic profiles, never the operator's credential store.
 vi.mock("../../../agents/auth-profiles.js", () => ({
@@ -53,11 +53,11 @@ const MODEL_CATALOG_METADATA = {
   maxTokens: 4096,
 } satisfies Omit<ModelDefinitionConfig, "id">;
 
-function collectCodexRouteWarnings(cfg: OConfigWithLegacyRoster): string[] {
+function collectCodexRouteWarnings(cfg: AurotroneConfigWithLegacyRoster): string[] {
   return collectCodexRouteWarningsUnderTest({ cfg });
 }
 
-function maybeRepairCodexRoutes(cfg: OConfigWithLegacyRoster) {
+function maybeRepairCodexRoutes(cfg: AurotroneConfigWithLegacyRoster) {
   return maybeRepairCodexRoutesUnderTest({ cfg });
 }
 
@@ -65,12 +65,12 @@ function nativeParams(params: Record<string, unknown>) {
   return { params, agentRuntime: { id: "codex" } };
 }
 
-type Agents = NonNullable<OConfigWithLegacyRoster["agents"]>;
-type RouteFixture = Omit<OConfigWithLegacyRoster, "agents" | "models"> & {
+type Agents = NonNullable<AurotroneConfigWithLegacyRoster["agents"]>;
+type RouteFixture = Omit<AurotroneConfigWithLegacyRoster, "agents" | "models"> & {
   defaults?: Agents["defaults"];
   list?: Agents["list"];
   entries?: Agents["entries"];
-  providers?: NonNullable<OConfig["models"]>["providers"];
+  providers?: NonNullable<AurotroneConfig["models"]>["providers"];
 };
 function fixture({
   defaults,
@@ -78,7 +78,7 @@ function fixture({
   entries,
   providers,
   ...rest
-}: RouteFixture): OConfigWithLegacyRoster {
+}: RouteFixture): AurotroneConfigWithLegacyRoster {
   const agents = {
     ...(defaults !== undefined ? { defaults } : {}),
     ...(list ? { list } : {}),
@@ -94,12 +94,12 @@ function repairFixture(config: RouteFixture) {
   return maybeRepairCodexRoutes(fixture(config));
 }
 
-function computerUseConfig(computerUse: Record<string, unknown>): OConfig {
+function computerUseConfig(computerUse: Record<string, unknown>): AurotroneConfig {
   return { plugins: { entries: { codex: { enabled: true, config: { computerUse } } } } };
 }
 
 function openaiProvider(
-  overrides: Partial<NonNullable<NonNullable<OConfig["models"]>["providers"]>[string]>,
+  overrides: Partial<NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>[string]>,
 ) {
   return { baseUrl: "https://proxy.example.test/v1", models: [], ...overrides };
 }
@@ -115,7 +115,7 @@ function expectModelRuntime(model: { agentRuntime?: { id?: string } } | undefine
 type AgentRuntime = ReturnType<typeof resolveAgentHarnessPolicy>["runtime"];
 
 function expectAgentRuntime(
-  config: OConfig,
+  config: AurotroneConfig,
   expected: AgentRuntime,
   options: { provider?: string; modelId?: string; agentId?: string } = {},
 ) {
@@ -355,7 +355,7 @@ describe("collectCodexRouteWarnings", () => {
         },
       },
       list: [{ id: "worker", model: "openai-codex/gpt-5.4" }],
-    }) satisfies OConfigWithLegacyRoster;
+    }) satisfies AurotroneConfigWithLegacyRoster;
 
     expectAgentRuntime(cfg, "aurotrone", { provider: "openai-codex", agentId: "worker" });
 

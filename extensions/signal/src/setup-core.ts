@@ -1,8 +1,8 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-resolution";
-import { parseAllowFromEntries } from "o/plugin-sdk/allow-from";
-import { createChannelDmPolicy } from "o/plugin-sdk/channel-dm-policy";
-import { defineChannelSetupContract } from "o/plugin-sdk/channel-setup";
-import { patchTopLevelChannelConfigSection } from "o/plugin-sdk/setup";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-resolution";
+import { parseAllowFromEntries } from "aurotrone/plugin-sdk/allow-from";
+import { createChannelDmPolicy } from "aurotrone/plugin-sdk/channel-dm-policy";
+import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
+import { patchTopLevelChannelConfigSection } from "aurotrone/plugin-sdk/setup";
 import {
   createCliPathTextInput,
   createDelegatedSetupWizardProxy,
@@ -16,15 +16,15 @@ import {
   type ChannelSetupAdapter,
   type ChannelSetupWizard,
   type ChannelSetupWizardTextInput,
-  type OConfig,
+  type AurotroneConfig,
   createSetupTranslator,
-} from "o/plugin-sdk/setup-runtime";
-import { formatCliCommand, formatDocsLink } from "o/plugin-sdk/setup-tools";
+} from "aurotrone/plugin-sdk/setup-runtime";
+import { formatCliCommand, formatDocsLink } from "aurotrone/plugin-sdk/setup-tools";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { normalizeE164 } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeE164 } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { resolveSignalAccountEntry, resolveSignalAccountKey } from "./account-selection.js";
 import type { SignalTransportConfig } from "./account-types.js";
 import { resolveDefaultSignalAccountId, resolveSignalAccount } from "./accounts.js";
@@ -119,7 +119,7 @@ function managedTransportOverridesFromSetupInput(
 }
 
 function resolveSignalSetupAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string;
 }): string | undefined {
   const accountId = normalizeAccountId(
@@ -294,7 +294,7 @@ const signalSetupAdapterBase = createPatchedAccountSetupAdapter<SignalSetupInput
   },
 });
 
-function restorePromotedSignalDefaultAccount(cfg: OConfig): OConfig {
+function restorePromotedSignalDefaultAccount(cfg: AurotroneConfig): AurotroneConfig {
   const signal = cfg.channels?.signal;
   const promotedKey = resolveSignalAccountKey(signal?.accounts, DEFAULT_ACCOUNT_ID);
   const promoted = promotedKey === undefined ? undefined : signal?.accounts?.[promotedKey];
@@ -409,6 +409,6 @@ export function createSignalSetupWizardProxy(loadWizard: () => Promise<ChannelSe
     ],
     completionNote: signalCompletionNote,
     dmPolicy: signalDmPolicy,
-    disable: (cfg: OConfig) => setSetupChannelEnabled(cfg, channel, false),
+    disable: (cfg: AurotroneConfig) => setSetupChannelEnabled(cfg, channel, false),
   });
 }

@@ -2,9 +2,9 @@ import { expect, it, vi } from "vitest";
 import type { ProgressCardPutResult } from "../../packages/gateway-protocol/src/index.js";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import * as agentWriteAdmission from "../state/o-agent-write-admission.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import * as agentWriteAdmission from "../state/aurotrone-agent-write-admission.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { progressCardStore } from "./progress-card-store.js";
 import { createTestGate, readClosedDatabase } from "./server-close.lifecycle.test-support.js";
 import { createGatewayCloseRace } from "./server-close.race.test-support.js";
@@ -28,19 +28,19 @@ it("settles a queued progress card across the close prelude before retiring its 
       { sessionId: "progress-card-close-session", updatedAt: 1 },
     );
     const databaseOptions = { agentId: "main", env: fixture.state.env };
-    const databasePath = resolveOAgentSqlitePath(databaseOptions);
-    const shared = openOStateDatabase({ env: fixture.state.env }).db;
-    const writeAdmission = agentWriteAdmission.runOAgentWriteAdmission;
+    const databasePath = resolveAurotroneAgentSqlitePath(databaseOptions);
+    const shared = openAurotroneStateDatabase({ env: fixture.state.env }).db;
+    const writeAdmission = agentWriteAdmission.runAurotroneAgentWriteAdmission;
     const put = progressCardStore.put.bind(progressCardStore);
     vi.spyOn(progressCardStore, "put").mockImplementationOnce(async (...args) => {
       holding = writeAdmission(databaseOptions, () => race.block());
       await race.waitForEntry();
       return put(...args);
     });
-    vi.spyOn(agentWriteAdmission, "runOAgentWriteAdmission").mockImplementation(
+    vi.spyOn(agentWriteAdmission, "runAurotroneAgentWriteAdmission").mockImplementation(
       (options, run, reentrant, timing, cancellation) => {
         const pending = writeAdmission(options, run, reentrant, timing, cancellation);
-        if (holding && resolveOAgentSqlitePath(options) === databasePath) {
+        if (holding && resolveAurotroneAgentSqlitePath(options) === databasePath) {
           cardQueued.resolve();
         }
         return pending;

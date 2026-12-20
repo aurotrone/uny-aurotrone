@@ -1,9 +1,9 @@
 import path from "node:path";
 import { expect, it, vi } from "vitest";
 import {
-  withOTestState,
-  type OTestState as State,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState as State,
+} from "../../test-utils/aurotrone-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
   appendTranscriptMessageSync,
@@ -39,11 +39,11 @@ function withWriteTarget<A extends unknown[]>(
   run: (target: Target, state: State, ...args: A) => Promise<void>,
 ) {
   return (...args: A) =>
-    withOTestState(
+    withAurotroneTestState(
       { label: "owned-transcript-commit", scenario: "minimal" },
       async (state) => {
         setRuntimeConfigSnapshot({});
-        await run(makeTarget(path.join(state.agentDir(), "o-agent.sqlite")), state, ...args);
+        await run(makeTarget(path.join(state.agentDir(), "aurotrone-agent.sqlite")), state, ...args);
       },
     );
 }
@@ -231,7 +231,7 @@ it.each([false, true])(
 );
 
 const runningTarget = {
-  ...makeTarget("/state/agents/main/o-agent.sqlite", "running"),
+  ...makeTarget("/state/agents/main/aurotrone-agent.sqlite", "running"),
   expectedLifecycleRevision: "rev-3",
   expectedWriterRunId: "run-running",
 };

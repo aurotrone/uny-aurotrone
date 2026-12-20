@@ -103,7 +103,7 @@ it("keeps the catalog popup and row state live after provider replacement", asyn
   await vi.advanceTimersByTimeAsync(0);
   await sidebar.updateComplete;
   const trigger = () => find("[data-catalog-session-menu]")!;
-  const popup = () => find("o-catalog-session-menu");
+  const popup = () => find("aurotrone-catalog-session-menu");
   const expectOpen = () => {
     expect(trigger().getAttribute("aria-expanded")).toBe("true");
     expect(popup()!.querySelector('[data-value="viewer"]')).not.toBeNull();
@@ -173,8 +173,8 @@ it.each(["provider replacement", "client replacement", "native disconnect and re
         trigger().click();
         await waitForSolid(() => expect(worktrees).toHaveBeenCalledTimes(2));
       }
-      await waitForSolid(() => expect(find("o-session-menu")).not.toBeNull());
-      const menu = find("o-session-menu")!;
+      await waitForSolid(() => expect(find("aurotrone-session-menu")).not.toBeNull());
+      const menu = find("aurotrone-session-menu")!;
       const openIn = await openSubmenu(menu, "Open in");
       expect(openIn.querySelector('[data-value="open-in:vscode"]')).toBeNull();
 

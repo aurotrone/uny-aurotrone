@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resolveSubagentModelAndThinkingPlan } from "./subagents/spawn/subagent-spawn-plan.js";
 import { resolveSubagentThinkingOverride } from "./subagents/spawn/subagent-spawn-thinking.js";
 import { supportedSpawnModelChoice } from "./subagents/spawn/subagent-spawn.test-helpers.js";
@@ -14,7 +14,7 @@ beforeEach(() => {
 const acpAgent = {
   runtime: { type: "acp", acp: { agent: "cursor" } },
   model: "gpt-5.6-sol[context=272k,reasoning=medium,fast=false]",
-} satisfies NonNullable<NonNullable<OConfig["agents"]>["entries"]>[string];
+} satisfies NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>[string];
 const planFor = (options: Partial<Parameters<typeof resolveSubagentModelAndThinkingPlan>[0]>) =>
   resolveSubagentModelAndThinkingPlan({
     cfg: { agents: { defaults: { model: { primary: "openai/gpt-6-astra" } } } },
@@ -23,8 +23,8 @@ const planFor = (options: Partial<Parameters<typeof resolveSubagentModelAndThink
   });
 const nativeModel = "minimax/MiniMax-M2.7";
 const configFor = (
-  defaults: NonNullable<NonNullable<OConfig["agents"]>["defaults"]>,
-  research: NonNullable<NonNullable<OConfig["agents"]>["entries"]>[string] = acpAgent,
+  defaults: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>,
+  research: NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>[string] = acpAgent,
 ) => ({ agents: { defaults, entries: { research } } });
 function expectModelPlan(
   plan: Awaited<ReturnType<typeof planFor>>,

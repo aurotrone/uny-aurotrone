@@ -22,7 +22,7 @@ it("keeps the deprecated named-Service formatter for shipped plugin SDK callers"
       tailnetHost: "node.tailnet.ts.net",
       serviceName: "svc:aurotrone",
     }),
-  ).toBe("o.tailnet.ts.net");
+  ).toBe("aurotrone.tailnet.ts.net");
 });
 
 it.each([
@@ -59,14 +59,14 @@ it.each(["localhost:18789", "18789"])(
         ["mac.tail.ts.net:443", "http://127.0.0.1:8096"],
         ["mac.tail.ts.net:8443", proxy],
         ["plain.tail.ts.net:80", "http://127.0.0.1:18789"],
-        ["path.tail.ts.net:443", "http://127.0.0.1:18789", "/o"],
+        ["path.tail.ts.net:443", "http://127.0.0.1:18789", "/aurotrone"],
         ["remote.tail.ts.net:443", "http://192.168.1.20:18789"],
         ["public.tail.ts.net:443", "127.0.0.1:18789"],
       ]),
       TCP: { "80": { HTTP: true }, "443": { HTTPS: true }, "8443": { HTTPS: true } },
       AllowFunnel: { "public.tail.ts.net:443": true },
       Services: {
-        "svc:aurotrone": serve([["o.tail.ts.net:443", "127.0.0.1:18789"]]),
+        "svc:aurotrone": serve([["aurotrone.tail.ts.net:443", "127.0.0.1:18789"]]),
       },
     };
     await expect(resolveServe(18789, runner(config))).resolves.toEqual([

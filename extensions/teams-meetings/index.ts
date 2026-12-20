@@ -1,8 +1,8 @@
-import { MeetingPlatformAdapter } from "o/plugin-sdk/meeting-runtime";
-import { addTimerTimeoutGraceMs } from "o/plugin-sdk/number-runtime";
-import { REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME } from "o/plugin-sdk/realtime-voice";
-import { normalizeAgentId } from "o/plugin-sdk/routing";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { MeetingPlatformAdapter } from "aurotrone/plugin-sdk/meeting-runtime";
+import { addTimerTimeoutGraceMs } from "aurotrone/plugin-sdk/number-runtime";
+import { REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME } from "aurotrone/plugin-sdk/realtime-voice";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { TEAMS_MEETINGS_CLI_METADATA } from "./cli-metadata.js";
 import { TEAMS_MEETINGS_PLATFORM_ADAPTER } from "./src/transports/teams-meetings-platform-adapter.js";
 import type {

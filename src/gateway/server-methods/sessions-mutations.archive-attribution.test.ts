@@ -25,11 +25,11 @@ import { waitForSessionTranscriptIndexReconcile } from "../../config/sessions/se
 import { captureSessionTarget } from "../../sessions/session-controller.lifecycle.js";
 import { createReplyOperation } from "../../sessions/session-controller.operation.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { withReadySessionRows } from "../session-row-prepared-read.js";
 import { createSessionRowProjection } from "../session-row-projection.js";
 import * as lifecycleDrain from "./sessions-lifecycle-drain.js";
@@ -38,7 +38,7 @@ import { createSessionMutationTestClient } from "./sessions-mutations.owner.test
 import * as archivePreparation from "./sessions-patch-archive.js";
 import type { GatewayClient, GatewayRequestContext, RespondFn } from "./types.js";
 
-afterEach(() => closeOAgentDatabasesForTest());
+afterEach(() => closeAurotroneAgentDatabasesForTest());
 const scopeFor = (sessionKey: string) => ({ agentId: "main", sessionKey });
 const readSession = (key: string) => loadSessionEntry(scopeFor(key));
 const seedSession = (key: string, entry: Partial<SessionEntry> = {}) =>
@@ -112,7 +112,7 @@ async function invokePatchSession(
 }
 
 it.aroundEach((runTest) =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     await runTest();
   }),
@@ -193,7 +193,7 @@ it("drains an archive behind an unrelated writer, then commits after that writer
   const prepare = vi
     .spyOn(archivePreparation, "prepareSessionPatchArchives")
     .mockImplementationOnce(async (params) => {
-      writer = runOAgentWriteAdmission(
+      writer = runAurotroneAgentWriteAdmission(
         { agentId: "main", path: params.targets[0]!.initialTarget.readSource!.path },
         async () => {
           await gate.hold();
@@ -390,7 +390,7 @@ it("keeps an inactive transcript eligible for cold storage after a guarded batch
   );
   expect(responses[0]?.[1]).toMatchObject({ outcomes: [{ ok: true }, { ok: true }] });
   await runSessionColdStorageMaintenance({ config });
-  const { db } = openOAgentDatabase(options);
+  const { db } = openAurotroneAgentDatabase(options);
   expect(readSessionColdTranscript(db, inactive.sessionId)).toBeDefined();
   expect(readSessionColdTranscript(db, recent.sessionId)).toBeUndefined();
   await restoreSessionColdTranscript(inactive);

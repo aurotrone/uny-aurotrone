@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import {
   getCanonicalUserPreferences,
   setCanonicalUserPreferences,
@@ -19,14 +19,14 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
     it("acknowledges ordinary preference writes and reads them back after reopening", async () => {
       const { profile, databasePath } = admit(() => ({
         profile: ensureGatewayOwnerProfile("Receipt conformance operator"),
-        databasePath: openOStateDatabase().path,
+        databasePath: openAurotroneStateDatabase().path,
       }));
       const entries = { "notifications.enabled": true };
       const outcome = await setCanonicalUserPreferences(profile.id, entries).then(
         (value) => ({ value }),
         (error: unknown) => ({ error }),
       );
-      await closeOStateDatabaseByPathAsync(databasePath);
+      await closeAurotroneStateDatabaseByPathAsync(databasePath);
       const persisted = await getCanonicalUserPreferences(profile.id);
       expect({ outcome, persisted }).toEqual({
         outcome: { value: { ok: true, value: { profileId: profile.id } } },

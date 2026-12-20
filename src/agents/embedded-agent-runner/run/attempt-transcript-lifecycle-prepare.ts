@@ -16,7 +16,7 @@ import { captureAgentRunTerminalPersistence } from "../../../infra/agent-run-ter
 import { chatRef } from "../../../sessions/chat-ref.js";
 import { getReplyOperationSessionReader } from "../../../sessions/session-controller.session-reader.js";
 import { IncognitoSessionMissingError } from "../../../state/incognito-session-error.js";
-import { resolveOAgentSqlitePath } from "../../../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
 import { resolveAdmittedRunActiveAssertion } from "../../admitted-run-context.js";
 import { resolveAgentRunSessionTarget } from "../../run-session-target.js";
 import { isAgentRunRestartAbortReason } from "../../run-termination.js";
@@ -214,7 +214,7 @@ export async function prepareEmbeddedAttemptTranscriptLifecycle({
         const database = {
           ...options,
           env: Object.freeze({ ...(options.env ?? process.env) }),
-          path: resolveOAgentSqlitePath(options),
+          path: resolveAurotroneAgentSqlitePath(options),
         };
         const { createSessionActorFactory } =
           await import("../../../config/sessions/session-actor-durable.js");

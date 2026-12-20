@@ -2,7 +2,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred, awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import { getRuntimeConfigWriteApplication } from "../../config/runtime-write-application.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { RestartSentinelPayload } from "../../infra/restart-sentinel.js";
 import {
   createConfigHandlerHarness,
@@ -29,7 +29,7 @@ vi.mock("../../config/config.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../config/config.js")>()),
   createConfigIO: () => ({ configPath: "/tmp/aurotrone.json" }),
   writeConfigFile: writeConfigFileMock,
-  replaceConfigFile: async (params: { sourceConfig: OConfig; writeOptions?: object }) => {
+  replaceConfigFile: async (params: { sourceConfig: AurotroneConfig; writeOptions?: object }) => {
     await writeConfigFileMock(params.sourceConfig, params.writeOptions);
     if (params.writeOptions && runtimeApplication.claimed) {
       getRuntimeConfigWriteApplication(params.writeOptions)?.claim()?.settle("applied");
@@ -82,11 +82,11 @@ vi.mock("../../infra/restart-sentinel.js", async (importOriginal) => ({
 
 const { configHandlers } = await import("./config.js");
 
-function tokenAuthConfig(token: string): OConfig {
+function tokenAuthConfig(token: string): AurotroneConfig {
   return { gateway: { auth: { mode: "token", token } } };
 }
 
-function mockPreviousConfig(config: OConfig): void {
+function mockPreviousConfig(config: AurotroneConfig): void {
   readConfigFileSnapshotForWriteMock.mockResolvedValue(createConfigWriteSnapshot(config));
 }
 
@@ -116,7 +116,7 @@ async function runWrite(...args: Parameters<typeof prepareWrite>) {
   return harness;
 }
 
-const ttsConfig: OConfig = {
+const ttsConfig: AurotroneConfig = {
   tts: {
     providers: {
       elevenlabs: {
@@ -147,12 +147,12 @@ afterEach(() => vi.clearAllMocks());
 
 beforeEach(() => {
   runtimeApplication.claimed = true;
-  validateConfigObjectWithPluginsMock.mockImplementation((config: OConfig) => ({
+  validateConfigObjectWithPluginsMock.mockImplementation((config: AurotroneConfig) => ({
     ok: true,
     config,
   }));
   prepareSecretsRuntimeSnapshotMock.mockImplementation(
-    async ({ config }: { config: OConfig }) => ({ config }),
+    async ({ config }: { config: AurotroneConfig }) => ({ config }),
   );
 });
 

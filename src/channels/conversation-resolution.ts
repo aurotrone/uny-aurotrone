@@ -2,7 +2,7 @@ import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
 } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveTargetPrefixedChannel,
   stripOutboundTargetKindPrefix,
@@ -42,7 +42,7 @@ type ConversationResolution = {
 };
 
 export type ResolveCommandConversationResolutionInput = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   plugin?: ChannelPlugin;
   channel?: string | null;
   accountId?: string | null;
@@ -60,7 +60,7 @@ export type ResolveCommandConversationResolutionInput = {
 };
 
 type ResolveInboundConversationResolutionInput = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel?: string | null;
   accountId?: string | null;
   to?: string | null;

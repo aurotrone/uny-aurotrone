@@ -4,12 +4,12 @@ import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import { afterEach, describe, expect, it } from "vitest";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../test/helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../test/helpers/aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { isLiveTestEnabled, logLiveProgress } from "../agents/live-test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { writeToolCallResponse } from "./gateway-provider-fixture.test-support.js";
 import { connectGatewayClient, disconnectGatewayClient } from "./test-helpers.e2e.js";
@@ -17,7 +17,7 @@ import { buildOpenAiResponsesTestModel } from "./test-openai-responses-model.js"
 
 const describeLive = isLiveTestEnabled() ? describe : describe.skip;
 const MODEL_REF = "egress-proof/egress-proof";
-let instance: OTestInstance | undefined;
+let instance: AurotroneTestInstance | undefined;
 let fixture: Awaited<ReturnType<typeof startFixture>> | undefined;
 
 afterEach(async () => {
@@ -37,7 +37,7 @@ describeLive("Gateway exec loopback HTTP under the secret egress proxy", () => {
     async () => {
       const activeFixture = await startFixture();
       fixture = activeFixture;
-      const gateway = await createOTestInstance({
+      const gateway = await createAurotroneTestInstance({
         name: "egress-loopback",
         entrypoint: ["scripts/run-node.mjs"],
         config: createConfig(activeFixture.url),
@@ -85,7 +85,7 @@ describeLive("Gateway exec loopback HTTP under the secret egress proxy", () => {
   );
 });
 
-function createConfig(url: string): OConfig {
+function createConfig(url: string): AurotroneConfig {
   return {
     plugins: { enabled: false },
     secrets: { egressProxy: { enabled: true } },

@@ -35,7 +35,7 @@ export function IpLocation(props: { ip?: string }) {
   const label = () =>
     [location()?.city, location()?.region ?? location()?.country].filter(Boolean).join(", ");
   return (
-    <o-ip-location ref={(element) => (host = element)} style="display: contents">
+    <aurotrone-ip-location ref={(element) => (host = element)} style="display: contents">
       <Loading on={ip()} fallback={null}>
         <Show when={label()}>
           <span class="activity-feed__device-location">
@@ -57,6 +57,6 @@ export function IpLocation(props: { ip?: string }) {
           </span>
         </Show>
       </Loading>
-    </o-ip-location>
+    </aurotrone-ip-location>
   );
 }

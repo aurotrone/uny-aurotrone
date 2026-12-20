@@ -253,7 +253,7 @@ export function buildRemoteWorkdirValidationCommand(params: {
     "/bin/sh",
     "-c",
     VALIDATE_REMOTE_WORKDIR_SCRIPT,
-    "o-validate-workdir",
+    "aurotrone-validate-workdir",
     params.workdir,
     params.root,
   ]);

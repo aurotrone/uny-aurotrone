@@ -3,12 +3,12 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TemplateLifecyclePlanResult } from "../../packages/gateway-protocol/src/schema/templates.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { recordDeferredPluginMigrations } from "../infra/deferred-plugin-migrations.js";
 import { createInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import * as leaseAcquisition from "../state/o-state-lease-acquisition.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import * as leaseAcquisition from "../state/aurotrone-state-lease-acquisition.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import type { StatelessTemplateAddOptions } from "./add-stateless.js";
 import type { AuroHubTemplateTrust } from "./aurohub-source.js";
@@ -42,7 +42,7 @@ vi.mock("./add-stateless.js", () => ({ applyTemplateAddPlanStateless: mocks.appl
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -92,7 +92,7 @@ const projection = {
   configuredAccess,
   readiness: { ready: true, requirements: [] },
 } as unknown as TemplateLifecyclePlanResult;
-const config: OConfig = { gateway: { controlUi: { experimental: { templates: true } } } };
+const config: AurotroneConfig = { gateway: { controlUi: { experimental: { templates: true } } } };
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -132,9 +132,9 @@ describe("Gateway Template Add activation policy", () => {
     await withEnvAsync(env, async () => {
       let pluginLeaseAcquisitions = 0;
       let migrationCommitted = false;
-      const acquire = leaseAcquisition.acquireOStateLease;
+      const acquire = leaseAcquisition.acquireAurotroneStateLease;
       const acquireSpy = vi
-        .spyOn(leaseAcquisition, "acquireOStateLease")
+        .spyOn(leaseAcquisition, "acquireAurotroneStateLease")
         .mockImplementation(async (params) => {
           if (params.label.includes("plugin lifecycle lease") && ++pluginLeaseAcquisitions === 2) {
             await recordDeferredPluginMigrations({

@@ -1,8 +1,8 @@
 import { basename, isAbsolute, resolve } from "node:path";
 import JSON5 from "json5";
-import { readExecApprovalsSnapshotAsync } from "o/plugin-sdk/exec-approvals-runtime";
-import type { HealthCheckContext, HealthFinding } from "o/plugin-sdk/health";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { readExecApprovalsSnapshotAsync } from "aurotrone/plugin-sdk/exec-approvals-runtime";
+import type { HealthCheckContext, HealthFinding } from "aurotrone/plugin-sdk/health";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { EXEC_APPROVALS_POLICY_DOCUMENT_NAME } from "../exec-approvals-uri.js";
 import type { PolicyAuthProfileEvidence } from "../policy-state.js";
 import { CHECK_IDS } from "./check-ids.js";
@@ -106,7 +106,7 @@ export function channelIdsFromFindings(findings: readonly HealthFinding[]): read
     ...new Set(
       findings
         .filter((finding) => finding.checkId === CHECK_IDS.policyDeniedChannelProvider)
-        .map((finding) => finding.ocPath?.match(/^oc:\/\/o\.config\/channels\/(.+)$/)?.[1])
+        .map((finding) => finding.ocPath?.match(/^oc:\/\/aurotrone\.config\/channels\/(.+)$/)?.[1])
         .filter((id): id is string => id !== undefined && id !== ""),
     ),
   ];

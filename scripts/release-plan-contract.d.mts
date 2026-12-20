@@ -7,7 +7,7 @@ import type {
 export type ReleasePlanPurpose = ReleaseValidationPurpose;
 
 export type ReleasePlan = {
-  schema: "o.release-plan.v1";
+  schema: "aurotrone.release-plan.v1";
   release_id: string;
   version: string;
   tag: string | null;
@@ -15,7 +15,7 @@ export type ReleasePlan = {
   target_context_ref: string;
   purpose: ReleasePlanPurpose;
   tooling: {
-    repository: "o/o";
+    repository: "aurotrone/aurotrone";
     workflow_path: ".github/workflows/full-release-validation.yml";
     ref: string;
     sha: string;
@@ -33,12 +33,12 @@ export type ReleasePlan = {
 };
 
 export type ReleasePlanLock = {
-  schema: "o.release-plan-lock.v1";
+  schema: "aurotrone.release-plan-lock.v1";
   digest: string;
   plan: ReleasePlan;
 };
 
-export const RELEASE_PLAN_SCHEMA: "o.release-plan.v1";
+export const RELEASE_PLAN_SCHEMA: "aurotrone.release-plan.v1";
 export function validateReleasePlan(value: unknown): ReleasePlan;
 export function canonicalReleasePlanJson(value: unknown): string;
 export function createReleasePlanLock(value: unknown): ReleasePlanLock;

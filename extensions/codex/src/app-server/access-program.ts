@@ -1,4 +1,4 @@
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { defineCodexBuildState } from "../build-state.js";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import type { CodexAppServerClient } from "./client.js";
@@ -44,7 +44,7 @@ export type CodexAccessProgramCatalog = {
 };
 
 const accessProgramCatalogs = defineCodexBuildState(
-  "o.codexAccessProgramCatalogs",
+  "aurotrone.codexAccessProgramCatalogs",
   () => new WeakMap<CodexAppServerClient, CodexAccessProgramCatalog>(),
 )();
 

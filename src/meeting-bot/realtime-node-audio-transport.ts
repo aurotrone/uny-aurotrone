@@ -10,7 +10,7 @@ import type { MeetingRealtimeAudioFormat } from "./realtime-audio-format.js";
 import type { MeetingRealtimeAudioTransport } from "./realtime-audio-transport.js";
 
 const NODE_OUTPUT_GENERATION_CAPABILITY = Symbol.for(
-  "o.internal.meeting-node-output-generation.v1",
+  "aurotrone.internal.meeting-node-output-generation.v1",
 );
 
 export function createNodeMeetingRealtimeAudioTransport(params: {

@@ -1,10 +1,10 @@
 import Foundation
 import GRDB
-import OKit
+import AurotroneKit
 import os
 import SQLite3
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 private func makeDatabaseDirectory() throws -> URL {
     let directory = FileManager.default.temporaryDirectory
@@ -17,12 +17,12 @@ func cacheMessage(
     role: String,
     text: String,
     timestamp: Double,
-    idempotencyKey: String? = nil) -> OChatMessage
+    idempotencyKey: String? = nil) -> AurotroneChatMessage
 {
-    OChatMessage(
+    AurotroneChatMessage(
         role: role,
         content: [
-            OChatMessageContent(
+            AurotroneChatMessageContent(
                 type: "text",
                 text: text,
                 mimeType: nil,
@@ -36,9 +36,9 @@ func cacheMessage(
 func cacheSessionEntry(
     key: String,
     updatedAt: Double,
-    agentID: String? = nil) -> OChatSessionEntry
+    agentID: String? = nil) -> AurotroneChatSessionEntry
 {
-    OChatSessionEntry(
+    AurotroneChatSessionEntry(
         key: key,
         kind: nil,
         displayName: nil,
@@ -61,15 +61,15 @@ func cacheSessionEntry(
         contextTokens: nil)
 }
 
-private func messageTexts(_ messages: [OChatMessage]) -> [String] {
+private func messageTexts(_ messages: [AurotroneChatMessage]) -> [String] {
     messages.map { $0.content.compactMap(\.text).joined() }
 }
 
-extension OChatSQLiteTranscriptCache {
+extension AurotroneChatSQLiteTranscriptCache {
     fileprivate func storeTestTranscript(
         sessionKey: String,
         agentID: String? = nil,
-        messages: [OChatMessage]) async
+        messages: [AurotroneChatMessage]) async
     {
         await storeCanonicalTranscript(
             sessionKey: sessionKey,
@@ -120,13 +120,13 @@ func outboxCommand(
     id: String = UUID().uuidString,
     sessionKey: String = "main",
     text: String,
-    attachments: [OChatOutboxAttachment] = [],
+    attachments: [AurotroneChatOutboxAttachment] = [],
     thinking: String = "off",
     createdAt: Double = Date().timeIntervalSince1970,
-    status: OChatOutboxCommand.Status = .queued,
-    lastError: String? = nil) -> OChatOutboxCommand
+    status: AurotroneChatOutboxCommand.Status = .queued,
+    lastError: String? = nil) -> AurotroneChatOutboxCommand
 {
-    OChatOutboxCommand(
+    AurotroneChatOutboxCommand(
         id: id,
         sessionKey: sessionKey,
         deliverySessionKey: "agent:main:main",
@@ -197,14 +197,14 @@ class TemporaryDatabaseTestSuite {
 }
 
 class ClientDatabaseTestSuite: TemporaryDatabaseTestSuite {
-    let databases: OClientDatabases
-    let store: OChatSQLiteTranscriptCache
+    let databases: AurotroneClientDatabases
+    let store: AurotroneChatSQLiteTranscriptCache
 
     required init() throws {
         let directory = try makeDatabaseDirectory()
-        let databases: OClientDatabases
+        let databases: AurotroneClientDatabases
         do {
-            databases = try OClientDatabases(directoryURL: directory)
+            databases = try AurotroneClientDatabases(directoryURL: directory)
         } catch {
             try? FileManager.default.removeItem(at: directory)
             throw error
@@ -217,32 +217,32 @@ class ClientDatabaseTestSuite: TemporaryDatabaseTestSuite {
     deinit { try? self.databases.close() }
 }
 
-private func retryExpectation(_ command: OChatOutboxCommand) -> OChatOutboxRetryExpectation {
-    OChatOutboxRetryExpectation(
+private func retryExpectation(_ command: AurotroneChatOutboxCommand) -> AurotroneChatOutboxRetryExpectation {
+    AurotroneChatOutboxRetryExpectation(
         attemptVersion: command.attemptVersion,
         retryCount: command.retryCount,
         lastError: command.lastError)
 }
 
 private func forgottenGatewayProbe(
-    in databases: OClientDatabases,
+    in databases: AurotroneClientDatabases,
     identity: String) async throws -> (hash: String?, gatewayID: String?, cleanupPhase: Int?)
 {
     try await databases.stateQueue.read { db in
         let row = try Row.fetchOne(
             db,
             sql: "SELECT gateway_hash, gateway_id, cleanup_phase FROM forgotten_gateways WHERE gateway_hash = ?",
-            arguments: [OClientDatabases.gatewayIdentityHash(identity)])
+            arguments: [AurotroneClientDatabases.gatewayIdentityHash(identity)])
         return (row?["gateway_hash"], row?["gateway_id"], row?["cleanup_phase"])
     }
 }
 
-extension OChatSQLiteTranscriptCache {
+extension AurotroneChatSQLiteTranscriptCache {
     fileprivate func reconcileForTest(
-        _ scope: OChatOutboxScope,
-        previousState: OChatOutboxBranchState,
+        _ scope: AurotroneChatOutboxScope,
+        previousState: AurotroneChatOutboxBranchState,
         activeLeafEntryID: String? = "leaf-b",
-        branchLeafEntryIDs: Set<String> = ["leaf-b"]) async -> [OChatOutboxCommand]?
+        branchLeafEntryIDs: Set<String> = ["leaf-b"]) async -> [AurotroneChatOutboxCommand]?
     {
         await reconcileBranchScope(
             scope,
@@ -272,12 +272,12 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
         try Data("sidecar".utf8).write(to: URL(fileURLWithPath: legacyURL.path + "-wal"))
         try databases.close()
 
-        try OClientDatabases.removeDatabaseFiles(in: directory)
+        try AurotroneClientDatabases.removeDatabaseFiles(in: directory)
 
         for filename in [
-            OClientDatabases.gatewayCacheFilename,
-            OClientDatabases.historyPageCacheFilename,
-            OClientDatabases.clientStateFilename,
+            AurotroneClientDatabases.gatewayCacheFilename,
+            AurotroneClientDatabases.historyPageCacheFilename,
+            AurotroneClientDatabases.clientStateFilename,
             legacyURL.lastPathComponent,
         ] {
             for suffix in ["", "-wal", "-shm", "-journal"] {
@@ -290,9 +290,9 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
     @Test func `workspace conflict cache bounds`() {
         func cached(
             _ paths: [String],
-            ref: String = "refs/o/worker-results/calendar") -> ChatWorkspaceConflict?
+            ref: String = "refs/aurotrone/worker-results/calendar") -> ChatWorkspaceConflict?
         {
-            let message = OChatMessage(
+            let message = AurotroneChatMessage(
                 role: "custom",
                 content: [],
                 timestamp: nil,
@@ -301,7 +301,7 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
                     "stagedResultRef": AnyCodable(ref),
                 ]),
                 customType: ChatWorkspaceConflict.customType)
-            return ChatWorkspaceConflict(OChatSQLiteTranscriptCache.cacheableMessage(message))
+            return ChatWorkspaceConflict(AurotroneChatSQLiteTranscriptCache.cacheableMessage(message))
         }
 
         let paths = (0..<256).map { "src/\($0)" }
@@ -317,20 +317,20 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
         let json = """
         {"role":"custom","customType":"cloud-workspace-conflict","content":"Cloud result applied.",
          "details":{"paths":["a/index.ts","b/index.ts","c","d","e"],"totalCount":8,
-                    "stagedResultRef":"refs/o/worker-results/calendar","extra":"not cached"}}
+                    "stagedResultRef":"refs/aurotrone/worker-results/calendar","extra":"not cached"}}
         """
-        let message = try JSONDecoder().decode(OChatMessage.self, from: Data(json.utf8))
+        let message = try JSONDecoder().decode(AurotroneChatMessage.self, from: Data(json.utf8))
         await store.storeTestTranscript(sessionKey: "main", messages: [message])
         try databases.close()
 
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? reopened.close() }
         let messages = await reopened.store(gatewayID: "gw-a").loadTranscript(sessionKey: "main")
         let cached = try #require(messages.first)
         let conflict = try #require(ChatWorkspaceConflict(cached))
         #expect(conflict.paths == ["a/index.ts", "b/index.ts", "c", "d", "e"])
         #expect(conflict.totalCount == 8)
-        #expect(conflict.stagedResultRef == "refs/o/worker-results/calendar")
+        #expect(conflict.stagedResultRef == "refs/aurotrone/worker-results/calendar")
         #expect(cached.details?.dictionaryValue?["extra"] == nil)
     }
 
@@ -381,7 +381,7 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
             messages: [cacheMessage(role: "assistant", text: "cached reply", timestamp: 1000)])
         // Older readers ignored this optional metadata; it must not invalidate the cached row.
         let legacyPayload = """
-        {"role":"assistant","content":[{"type":"text","text":"cached reply"}],"timestamp":1000,"__o":{"runId":"old-run"\(optionalFields)}}
+        {"role":"assistant","content":[{"type":"text","text":"cached reply"}],"timestamp":1000,"__aurotrone":{"runId":"old-run"\(optionalFields)}}
         """
         try await databases.cacheQueue.write { db in
             try db.execute(
@@ -390,7 +390,7 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
         }
         try databases.close()
 
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? reopened.close() }
         let messages = await reopened.store(gatewayID: "gw-a").loadTranscript(sessionKey: "main")
         #expect(messageTexts(messages) == ["cached reply"])
@@ -419,7 +419,7 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
         #expect(await store.loadSessions(agentID: "agent-b").map(\.agentId) == ["agent-b"])
         try databases.close()
 
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         #expect(await reopened.store(gatewayID: "gw-a").loadSessions(agentID: "agent-a").map(\.agentId) == [
             "agent-a",
         ])
@@ -429,14 +429,14 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
     }
 
     @Test func `agent identity snapshot survives a relaunch and leaves with its gateway`() async throws {
-        let auro = OChatCachedAgentIdentity(
+        let auro = AurotroneChatCachedAgentIdentity(
             agentID: "main",
             rosterName: "main",
             identityName: "Auro",
             emoji: nil,
             isDefault: true,
             avatar: Data([0x89, 0x50, 0x4E, 0x47]))
-        let ops = OChatCachedAgentIdentity(
+        let ops = AurotroneChatCachedAgentIdentity(
             agentID: "ops",
             rosterName: "Operations",
             identityName: nil,
@@ -447,7 +447,7 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
         await databases.store(gatewayID: "gw-b").storeAgentIdentities([ops])
         try databases.close()
 
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? reopened.close() }
         #expect(reopened.store(gatewayID: "gw-a").loadAgentIdentities() == [auro, ops])
 
@@ -460,8 +460,8 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
     }
 
     @Test func `agent refresh writes only changed identities and rejects duplicates atomically`() async throws {
-        func agent(_ id: String, avatar: UInt8) -> OChatCachedAgentIdentity {
-            OChatCachedAgentIdentity(
+        func agent(_ id: String, avatar: UInt8) -> AurotroneChatCachedAgentIdentity {
+            AurotroneChatCachedAgentIdentity(
                 agentID: id, rosterName: id, identityName: nil, emoji: nil, isDefault: false, avatar: Data([avatar]))
         }
         let first = agent("a", avatar: 1)
@@ -494,7 +494,7 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
         }
 
         #expect(store.loadAgentIdentities() == [
-            OChatCachedAgentIdentity(
+            AurotroneChatCachedAgentIdentity(
                 agentID: "main",
                 rosterName: "main",
                 identityName: "Auro",
@@ -514,9 +514,9 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
         }
 
         #expect(store.loadAgentIdentities() == [
-            OChatCachedAgentIdentity(
+            AurotroneChatCachedAgentIdentity(
                 agentID: "ops", rosterName: "Operations", identityName: nil, emoji: nil, isDefault: false, avatar: nil),
-            OChatCachedAgentIdentity(
+            AurotroneChatCachedAgentIdentity(
                 agentID: "bare", rosterName: nil, identityName: nil, emoji: nil, isDefault: false, avatar: nil),
         ])
     }
@@ -543,7 +543,7 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
     }
 
     @Test func `agent session owner partitions remain bounded`() async throws {
-        for index in 0...OChatSQLiteTranscriptCache.maxCachedSessionOwners {
+        for index in 0...AurotroneChatSQLiteTranscriptCache.maxCachedSessionOwners {
             let agentID = "agent-\(index)"
             await store.storeSessions([
                 cacheSessionEntry(key: "global", updatedAt: Double(index), agentID: agentID),
@@ -555,8 +555,8 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
                 Int.fetchOne(db, sql: "SELECT COUNT(*) FROM cached_session_rosters WHERE gateway_id = 'gw-a'"),
                 Int.fetchOne(db, sql: "SELECT COUNT(*) FROM cached_agent_sessions WHERE gateway_id = 'gw-a'"))
         }
-        #expect(counts.0 == OChatSQLiteTranscriptCache.maxCachedSessionOwners)
-        #expect(counts.1 == OChatSQLiteTranscriptCache.maxCachedSessionOwners)
+        #expect(counts.0 == AurotroneChatSQLiteTranscriptCache.maxCachedSessionOwners)
+        #expect(counts.1 == AurotroneChatSQLiteTranscriptCache.maxCachedSessionOwners)
     }
 
     @Test func `agent snapshot discards legacy roster without touching transcripts`() async throws {
@@ -583,7 +583,7 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
     }
 
     @Test func `cache format mismatch rebuilds without touching client state`() async throws {
-        let stateIdentity = try #require(OChatSessionRoutingIdentity(
+        let stateIdentity = try #require(AurotroneChatSessionRoutingIdentity(
             scope: "per-sender",
             mainSessionKey: "main",
             defaultAgentID: "main"))
@@ -595,7 +595,7 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
             execute(raw, "CREATE TABLE disposable_old_shape(value TEXT)")
         }
 
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
 
         #expect(reopened.loadSessionRoutingIdentity(gatewayID: "gw-a") == stateIdentity)
         #expect(try await reopened.cacheQueue.read { db in try db.tableExists("disposable_old_shape") } == false)
@@ -609,7 +609,7 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
         defer { try? FileManager.default.removeItem(at: cacheDirectory) }
         let cacheURL = cacheDirectory.appendingPathComponent("gateway-cache.sqlite")
         try Data("not sqlite".utf8).write(to: cacheURL)
-        let repaired = try OClientDatabases(directoryURL: cacheDirectory)
+        let repaired = try AurotroneClientDatabases(directoryURL: cacheDirectory)
         #expect(try await repaired.cacheQueue.read { db in try db.tableExists("cached_messages") })
 
         let stateDirectory = try makeDatabaseDirectory()
@@ -618,13 +618,13 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
         let bytes = Data("durable bytes must survive".utf8)
         try bytes.write(to: stateURL)
         #expect(throws: (any Error).self) {
-            _ = try OClientDatabases(directoryURL: stateDirectory)
+            _ = try AurotroneClientDatabases(directoryURL: stateDirectory)
         }
         #expect(try Data(contentsOf: stateURL) == bytes)
     }
 
     @Test func `returning to a chat decodes only changed or evicted messages`() async throws {
-        let writer = try OClientDatabases(directoryURL: directory)
+        let writer = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? writer.close() }
         let other = writer.store(gatewayID: "gw-a")
         let work = TranscriptDecodeWork()
@@ -690,29 +690,29 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
     }
 
     @Test func `cache bounds sessions messages and transcript partitions`() async {
-        let sessions = (0..<(OChatSQLiteTranscriptCache.maxCachedSessions + 10)).map {
+        let sessions = (0..<(AurotroneChatSQLiteTranscriptCache.maxCachedSessions + 10)).map {
             cacheSessionEntry(key: "s\($0)", updatedAt: Double($0))
         }
         await store.storeSessions(sessions)
-        #expect(await store.loadSessions().count == OChatSQLiteTranscriptCache.maxCachedSessions)
+        #expect(await store.loadSessions().count == AurotroneChatSQLiteTranscriptCache.maxCachedSessions)
         #expect(await store.loadSessions().contains(where: { $0.key == "s0" }) == false)
 
-        let messages = (0..<(OChatSQLiteTranscriptCache.maxCachedMessagesPerSession + 20)).map {
+        let messages = (0..<(AurotroneChatSQLiteTranscriptCache.maxCachedMessagesPerSession + 20)).map {
             cacheMessage(role: "user", text: "m\($0)", timestamp: Double($0))
         }
         await store.storeTestTranscript(sessionKey: "bounded", messages: messages)
         #expect(await store.loadTranscript(sessionKey: "bounded").count ==
-            OChatSQLiteTranscriptCache.maxCachedMessagesPerSession)
+            AurotroneChatSQLiteTranscriptCache.maxCachedMessagesPerSession)
         #expect(await messageTexts(store.loadTranscript(sessionKey: "bounded")).first == "m20")
 
-        for index in 0...OChatSQLiteTranscriptCache.maxCachedTranscripts {
+        for index in 0...AurotroneChatSQLiteTranscriptCache.maxCachedTranscripts {
             await store.storeTestTranscript(
                 sessionKey: "partition-\(index)",
                 messages: [cacheMessage(role: "user", text: "p\(index)", timestamp: Double(index))])
         }
         #expect(await store.loadTranscript(sessionKey: "partition-0").isEmpty)
         #expect(await store.loadTranscript(
-            sessionKey: "partition-\(OChatSQLiteTranscriptCache.maxCachedTranscripts)").isEmpty == false)
+            sessionKey: "partition-\(AurotroneChatSQLiteTranscriptCache.maxCachedTranscripts)").isEmpty == false)
 
         let revisited = await store.loadTranscript(sessionKey: "partition-1")
         await store.storeTestTranscript(sessionKey: "partition-1", messages: revisited)
@@ -730,7 +730,7 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
                 return try #require(count)
             }
         }
-        let limit = OChatSQLiteTranscriptCache.maxCachedMessagesPerSession
+        let limit = AurotroneChatSQLiteTranscriptCache.maxCachedMessagesPerSession
         var messages = (0..<limit).map { cacheMessage(role: "assistant", text: "m\($0)", timestamp: Double($0)) }
         await store.storeTestTranscript(sessionKey: "main", messages: messages)
         if densePositions {
@@ -766,7 +766,7 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
         }
         #expect(storageTypes == ["text"])
         try databases.close()
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? reopened.close() }
         let stored = await reopened.store(gatewayID: "gw-a").loadTranscript(sessionKey: "main")
         var expected = Array(messages.dropFirst())
@@ -777,7 +777,7 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
 
     @Test(arguments: [true, false])
     func `rolling transcript only writes the correction and the new tail`(atStart: Bool) async throws {
-        let limit = OChatSQLiteTranscriptCache.maxCachedMessagesPerSession
+        let limit = AurotroneChatSQLiteTranscriptCache.maxCachedMessagesPerSession
         let rows = (0...limit).map { cacheMessage(role: "assistant", text: "m\($0)", timestamp: Double($0)) }
         await store.storeTestTranscript(sessionKey: "main", messages: Array(rows.dropLast()))
         let before = try await databases.cacheQueue.read { $0.totalChangesCount }
@@ -803,7 +803,7 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
     }
 
     @Test func `unconfirmed rows never displace the last full canonical window`() async {
-        let limit = OChatSQLiteTranscriptCache.maxCachedMessagesPerSession
+        let limit = AurotroneChatSQLiteTranscriptCache.maxCachedMessagesPerSession
         let accepted = (0..<limit).map { cacheMessage(role: "assistant", text: "m\($0)", timestamp: Double($0)) }
         let local = (0..<limit).map {
             cacheMessage(role: "user", text: "local", timestamp: Double(limit + $0), idempotencyKey: "\($0):user")
@@ -866,7 +866,7 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
 
         let read = Task {
             try await self.databases.cacheQueue.write { db in
-                try OChatSQLiteTranscriptCache.readCachedRows(
+                try AurotroneChatSQLiteTranscriptCache.readCachedRows(
                     CancelOnFirstRow.self,
                     in: db,
                     select: "SELECT 1 AS rowid, X'31' AS payload_json UNION ALL SELECT 2, X'32'",
@@ -904,7 +904,7 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
             cacheSessionEntry(key: "agent:agent-a:middle", updatedAt: 2),
             cacheSessionEntry(key: "agent:agent-a:last", updatedAt: 1),
         ]
-        let roster = OChatSQLiteTranscriptCache.SidebarRoster(
+        let roster = AurotroneChatSQLiteTranscriptCache.SidebarRoster(
             profileID: "profile", credentialBinding: "binding", pinKeys: [rows[0].key])
         if sidebar {
             await store.storeSidebarSessions(rows, agentID: "agent-a", roster: roster)
@@ -986,12 +986,12 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
 
     @Test func `cache projection strips payloads and keeps bounded diffs`() throws {
         let oversizedDiff = "+1 " + String(repeating: "x", count: 64100)
-        let activity = try JSONDecoder().decode([OAgentActivityItem].self, from: Data(
+        let activity = try JSONDecoder().decode([AurotroneAgentActivityItem].self, from: Data(
             #"[{"itemId":"live-tool","kind":"tool","phase":"start","title":"Editing"}]"#.utf8))
-        let message = OChatMessage(
+        let message = AurotroneChatMessage(
             role: "toolResult",
             content: [
-                OChatMessageContent(
+                AurotroneChatMessageContent(
                     type: "toolCall",
                     text: "done",
                     thinkingSignature: "transient-signature",
@@ -999,9 +999,9 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
                     fileName: "photo.jpg",
                     playback: .transcode,
                     content: AnyCodable(String(repeating: "payload", count: 1000)),
-                    preview: OChatCanvasPreview(
+                    preview: AurotroneChatCanvasPreview(
                         kind: "canvas", surface: "assistant_message", render: "url", title: "Live preview",
-                        preferredHeight: 320, url: "/__o__/canvas/live", viewId: "live", sandbox: "scripts"),
+                        preferredHeight: 320, url: "/__aurotrone__/canvas/live", viewId: "live", sandbox: "scripts"),
                     name: "apply_patch",
                     arguments: AnyCodable([
                         "input": AnyCodable(oversizedDiff),
@@ -1012,17 +1012,17 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
             ],
             timestamp: 1,
             details: AnyCodable(["diff": AnyCodable(oversizedDiff), "ignored": AnyCodable("drop")]),
-            provenance: OChatInputProvenance(
+            provenance: AurotroneChatInputProvenance(
                 kind: "internal_system",
                 sourceTool: "restart-sentinel"),
-            historyMarker: OChatHistoryMarker(
+            historyMarker: AurotroneChatHistoryMarker(
                 kind: "compaction",
                 id: "compact-cache",
                 tokensBefore: 12000,
                 tokensAfter: 7000),
             activity: activity)
 
-        let cached = try #require(OChatSQLiteTranscriptCache.cacheableMessages([message]).first)
+        let cached = try #require(AurotroneChatSQLiteTranscriptCache.cacheableMessages([message]).first)
         #expect(cached.content[0].content == nil)
         #expect(cached.content[0].thinkingSignature == nil)
         #expect(cached.content[0].playback == nil)
@@ -1038,46 +1038,46 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
 
     @Test
     func `cache projection keeps patch input for a tool bridged over MCP`() throws {
-        let message = OChatMessage(
+        let message = AurotroneChatMessage(
             role: "assistant",
             content: [
-                OChatMessageContent(
-                    type: "toolCall", id: "patch", name: "mcp__o__apply_patch",
+                AurotroneChatMessageContent(
+                    type: "toolCall", id: "patch", name: "mcp__aurotrone__apply_patch",
                     arguments: AnyCodable(["input": "*** Begin Patch\n*** End Patch", "ignored": "drop"])),
-                OChatMessageContent(
-                    type: "toolCall", id: "exec", name: "mcp__o__exec",
+                AurotroneChatMessageContent(
+                    type: "toolCall", id: "exec", name: "mcp__aurotrone__exec",
                     arguments: AnyCodable(["command": "drop"])),
             ],
             timestamp: 1)
 
-        let cached = try #require(OChatSQLiteTranscriptCache.cacheableMessages([message]).first)
-        #expect(cached.content[0].name == "mcp__o__apply_patch")
+        let cached = try #require(AurotroneChatSQLiteTranscriptCache.cacheableMessages([message]).first)
+        #expect(cached.content[0].name == "mcp__aurotrone__apply_patch")
         #expect(cached.content[0].arguments == AnyCodable(["input": "*** Begin Patch\n*** End Patch"]))
         #expect(cached.content[1].arguments == nil)
     }
 
     @Test(arguments: ["dispatch_action", "tool_call"])
     func `cache projection preserves dispatcher IDs and only inner patch input`(dispatcher: String) throws {
-        let message = OChatMessage(
+        let message = AurotroneChatMessage(
             role: "assistant",
             content: [
-                OChatMessageContent(
+                AurotroneChatMessageContent(
                     type: "toolCall", id: "search", name: dispatcher,
                     arguments: AnyCodable(["id": " web_search ", "args": ["query": "drop"]])),
-                OChatMessageContent(
+                AurotroneChatMessageContent(
                     type: "toolUse", id: "patch", name: dispatcher,
                     arguments: AnyCodable([
                         "id": "mcp:editor:apply_patch", "ignored": "drop",
                         "args": ["input": "*** Begin Patch\n*** End Patch", "ignored": "drop"],
                     ])),
-                OChatMessageContent(
+                AurotroneChatMessageContent(
                     type: "toolCall", name: "web_search", arguments: AnyCodable(["query": "drop"])),
-                OChatMessageContent(
+                AurotroneChatMessageContent(
                     type: "toolCall", name: dispatcher, arguments: AnyCodable(["id": " "])),
             ],
             timestamp: 1)
 
-        let cached = try #require(OChatSQLiteTranscriptCache.cacheableMessages([message]).first)
+        let cached = try #require(AurotroneChatSQLiteTranscriptCache.cacheableMessages([message]).first)
         #expect(cached.content[0].id == "search")
         #expect(cached.content[0].name == dispatcher)
         #expect(cached.content[0].arguments == AnyCodable(["id": "web_search"]))
@@ -1112,20 +1112,20 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
         #expect(await store.loadCommands().map(\.id) == ["keep"])
         try databases.close()
 
-        let registered = try OClientDatabases(
+        let registered = try AurotroneClientDatabases(
             directoryURL: directory,
             registeredGatewayIDs: ["gw-a"])
         #expect(await registered.store(gatewayID: "gw-a").loadCommands().map(\.id) == ["keep"])
         try registered.stageGatewayRemoval(gatewayID: "gw-a")
         try registered.close()
 
-        let forgotten = try OClientDatabases(
+        let forgotten = try AurotroneClientDatabases(
             directoryURL: directory,
             registeredGatewayIDs: [])
         #expect(await forgotten.store(gatewayID: "gw-a").loadSessions().isEmpty)
         #expect(await forgotten.store(gatewayID: "gw-a").loadCommands().isEmpty)
         let probe = try await forgottenGatewayProbe(in: forgotten, identity: "gw-a")
-        #expect(probe.hash == OClientDatabases.gatewayIdentityHash("gw-a") && probe.gatewayID == nil)
+        #expect(probe.hash == AurotroneClientDatabases.gatewayIdentityHash("gw-a") && probe.gatewayID == nil)
     }
 
     @Test func `staged gateway removal uses exact registry identifier bytes`() async throws {
@@ -1137,13 +1137,13 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
         try databases.stageGatewayRemoval(gatewayID: composedGatewayID)
         try databases.close()
 
-        let recovered = try OClientDatabases(
+        let recovered = try AurotroneClientDatabases(
             directoryURL: directory,
             registeredGatewayIDs: [decomposedGatewayID])
 
         #expect(await recovered.store(gatewayID: composedGatewayID).loadCommands().isEmpty)
         let probe = try await forgottenGatewayProbe(in: recovered, identity: composedGatewayID)
-        #expect(probe.hash == OClientDatabases.gatewayIdentityHash(composedGatewayID) && probe.gatewayID == nil)
+        #expect(probe.hash == AurotroneClientDatabases.gatewayIdentityHash(composedGatewayID) && probe.gatewayID == nil)
     }
 
     @Test func `commit started recovery finishes even while gateway remains registered`() async throws {
@@ -1161,7 +1161,7 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
         }
         try databases.close()
 
-        let recovered = try OClientDatabases(
+        let recovered = try AurotroneClientDatabases(
             directoryURL: directory,
             registeredGatewayIDs: ["gw-a"])
         #expect(await recovered.store(gatewayID: "gw-a").loadSessions().isEmpty)
@@ -1183,7 +1183,7 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
         }
         try databases.close()
 
-        let recovered = try OClientDatabases(directoryURL: directory)
+        let recovered = try AurotroneClientDatabases(directoryURL: directory)
         let probe = try await forgottenGatewayProbe(in: recovered, identity: "gw-a")
         #expect(probe.cleanupPhase == 0)
     }
@@ -1193,7 +1193,7 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
         try databases.stageGatewayRemoval(gatewayID: "gw-a")
         try databases.close()
 
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         #expect(await reopened.store(gatewayID: "gw-a").loadCommands().map(\.id) == ["keep"])
         let probe = try await forgottenGatewayProbe(in: reopened, identity: "gw-a")
         #expect(probe.cleanupPhase == 1)
@@ -1237,7 +1237,7 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
         }
         try databases.close()
 
-        let recovered = try OClientDatabases(
+        let recovered = try AurotroneClientDatabases(
             directoryURL: directory,
             registeredGatewayIDs: [])
         #expect(await recovered.store(gatewayID: "z-good").loadSessions().isEmpty)
@@ -1272,7 +1272,7 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
         let storeB = databases.store(gatewayID: "gw-b")
         let sensitiveText = "forgotten-sensitive-\(UUID().uuidString)"
         let sensitiveBytes = Data(sensitiveText.utf8)
-        let attachment = OChatOutboxAttachment(
+        let attachment = AurotroneChatOutboxAttachment(
             type: "file",
             mimeType: "application/octet-stream",
             fileName: "secret.bin",
@@ -1299,19 +1299,19 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
         for file in files where file.lastPathComponent.contains(".sqlite") {
             #expect(try Data(contentsOf: file).range(of: sensitiveBytes) == nil)
         }
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         #expect(await reopened.store(gatewayID: "gw-b").loadSessions().map(\.key) == ["keep"])
     }
 
     @Test func `routing identity survives a cold container reopen`() async throws {
-        let identity = try #require(OChatSessionRoutingIdentity(
+        let identity = try #require(AurotroneChatSessionRoutingIdentity(
             scope: " Per-Sender ",
             mainSessionKey: " Work ",
             defaultAgentID: " Main "))
         await databases.store(gatewayID: "gw-a").storeSessionRoutingIdentity(identity)
         try databases.close()
 
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         #expect(reopened.loadSessionRoutingIdentity(gatewayID: "gw-a") == identity)
         #expect(identity.contract == "per-sender|work|main")
         #expect(try await reopened.stateQueue.read { db in
@@ -1336,16 +1336,16 @@ final class ChatTranscriptCacheStoreTests: ClientDatabaseTestSuite, @unchecked S
 
 final class ClientDatabaseLegacyImportTests: TemporaryDatabaseTestSuite, @unchecked Sendable {
     @Test func `v9 outbox upgrade preserves drafts attachments routing and FIFO`() async throws {
-        let stateURL = directory.appendingPathComponent(OClientDatabases.clientStateFilename)
+        let stateURL = directory.appendingPathComponent(AurotroneClientDatabases.clientStateFilename)
         let legacy = try DatabaseQueue(path: stateURL.path)
         var migrator = DatabaseMigrator()
-        OClientDatabases.registerClientStateMigrationsV1ThroughV5(&migrator)
-        OClientDatabases.registerClientStateMigrationsV6ThroughV8(&migrator)
-        OClientDatabases.registerWatchMessageJournalMigration(&migrator)
+        AurotroneClientDatabases.registerClientStateMigrationsV1ThroughV5(&migrator)
+        AurotroneClientDatabases.registerClientStateMigrationsV6ThroughV8(&migrator)
+        AurotroneClientDatabases.registerWatchMessageJournalMigration(&migrator)
         try migrator.migrate(legacy)
         let now = Date().timeIntervalSince1970
         let bytes = Data("legacy image bytes".utf8)
-        let expectation = OChatSessionSettingsExpectation(permissionMode: .guarded, toolOverrides: nil)
+        let expectation = AurotroneChatSessionSettingsExpectation(permissionMode: .guarded, toolOverrides: nil)
         let encodedSettings = try JSONEncoder().encode(expectation)
         let settings = try #require(String(data: encodedSettings, encoding: .utf8))
         try await legacy.write { db in
@@ -1371,7 +1371,7 @@ final class ClientDatabaseLegacyImportTests: TemporaryDatabaseTestSuite, @unchec
         }
         try legacy.close()
 
-        let upgraded = try OClientDatabases(directoryURL: directory)
+        let upgraded = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? upgraded.close() }
         let store = upgraded.store(gatewayID: "gw-a")
         let commands = await store.loadCommands()
@@ -1388,13 +1388,13 @@ final class ClientDatabaseLegacyImportTests: TemporaryDatabaseTestSuite, @unchec
     }
 
     @Test func `v10 upgrade adds composer drafts and preserves queued commands`() async throws {
-        let stateURL = directory.appendingPathComponent(OClientDatabases.clientStateFilename)
+        let stateURL = directory.appendingPathComponent(AurotroneClientDatabases.clientStateFilename)
         let legacy = try DatabaseQueue(path: stateURL.path)
         var migrator = DatabaseMigrator()
-        OClientDatabases.registerClientStateMigrationsV1ThroughV5(&migrator)
-        OClientDatabases.registerClientStateMigrationsV6ThroughV8(&migrator)
-        OClientDatabases.registerWatchMessageJournalMigration(&migrator)
-        OClientDatabases.registerOutboxQueueModeMigration(&migrator)
+        AurotroneClientDatabases.registerClientStateMigrationsV1ThroughV5(&migrator)
+        AurotroneClientDatabases.registerClientStateMigrationsV6ThroughV8(&migrator)
+        AurotroneClientDatabases.registerWatchMessageJournalMigration(&migrator)
+        AurotroneClientDatabases.registerOutboxQueueModeMigration(&migrator)
         try migrator.migrate(legacy)
         let bytes = Data("v10 attachment".utf8)
         try await legacy.write { db in
@@ -1413,7 +1413,7 @@ final class ClientDatabaseLegacyImportTests: TemporaryDatabaseTestSuite, @unchec
         }
         try legacy.close()
 
-        let upgraded = try OClientDatabases(directoryURL: directory)
+        let upgraded = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? upgraded.close() }
         let command = try #require(await upgraded.store(gatewayID: "gw-a").loadCommands().first)
         #expect(command.id == "v10-steer" && command.text == "keep me" && command.queueMode == .steer)
@@ -1425,14 +1425,14 @@ final class ClientDatabaseLegacyImportTests: TemporaryDatabaseTestSuite, @unchec
     }
 
     @Test func `v11 upgrade keeps queued quoted replies and composer drafts`() async throws {
-        let stateURL = directory.appendingPathComponent(OClientDatabases.clientStateFilename)
+        let stateURL = directory.appendingPathComponent(AurotroneClientDatabases.clientStateFilename)
         let legacy = try DatabaseQueue(path: stateURL.path)
         var migrator = DatabaseMigrator()
-        OClientDatabases.registerClientStateMigrationsV1ThroughV5(&migrator)
-        OClientDatabases.registerClientStateMigrationsV6ThroughV8(&migrator)
-        OClientDatabases.registerWatchMessageJournalMigration(&migrator)
-        OClientDatabases.registerOutboxQueueModeMigration(&migrator)
-        OClientDatabases.registerComposerDraftsMigration(&migrator)
+        AurotroneClientDatabases.registerClientStateMigrationsV1ThroughV5(&migrator)
+        AurotroneClientDatabases.registerClientStateMigrationsV6ThroughV8(&migrator)
+        AurotroneClientDatabases.registerWatchMessageJournalMigration(&migrator)
+        AurotroneClientDatabases.registerOutboxQueueModeMigration(&migrator)
+        AurotroneClientDatabases.registerComposerDraftsMigration(&migrator)
         try migrator.migrate(legacy)
         let quoted = "> **main:** 1. Seed\n\nI will start today."
         try await legacy.write { db in
@@ -1450,7 +1450,7 @@ final class ClientDatabaseLegacyImportTests: TemporaryDatabaseTestSuite, @unchec
         }
         try legacy.close()
 
-        let upgraded = try OClientDatabases(directoryURL: directory)
+        let upgraded = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? upgraded.close() }
         let store = upgraded.store(gatewayID: "gw-a")
         let command = try #require(await store.loadCommands().first)
@@ -1469,7 +1469,7 @@ final class ClientDatabaseLegacyImportTests: TemporaryDatabaseTestSuite, @unchec
             """)
         }
 
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
 
         #expect(!FileManager.default.fileExists(atPath: legacyURL.path))
         #expect(try await databases.stateQueue.read { db in
@@ -1482,19 +1482,19 @@ final class ClientDatabaseLegacyImportTests: TemporaryDatabaseTestSuite, @unchec
             String(repeating: "a", count: 64) + ".sqlite")
         try createLegacyV2Database(at: legacyURL, gatewayID: "gw-a", commandID: "legacy-v2")
 
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         let commands = await databases.store(gatewayID: "gw-a").loadCommands()
 
         #expect(!FileManager.default.fileExists(atPath: legacyURL.path))
         #expect(commands.map(\.id) == ["legacy-v2"])
         #expect(commands.map(\.text) == ["preserve me"])
         #expect(commands.map(\.status) == [.failed])
-        #expect(commands.map(\.lastError) == [OChatSQLiteTranscriptCache.outboxUnknownTargetError])
+        #expect(commands.map(\.lastError) == [AurotroneChatSQLiteTranscriptCache.outboxUnknownTargetError])
         #expect(commands.map(\.routingContract) == [nil])
     }
 
     @Test func `foreground retry imports a legacy database discovered after startup`() async throws {
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         let legacyURL = directory.appendingPathComponent("chat-cache.sqlite")
         try createLegacyV2Database(at: legacyURL, gatewayID: "gw-a", commandID: "late-legacy")
 
@@ -1505,7 +1505,7 @@ final class ClientDatabaseLegacyImportTests: TemporaryDatabaseTestSuite, @unchec
     }
 
     @Test func `forgotten gateway is never resurrected by a late legacy import`() async throws {
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         try databases.removeGatewayData(gatewayID: "gw-forgotten")
         let legacyURL = directory.appendingPathComponent("chat-cache.sqlite")
         try createLegacyV2Database(
@@ -1531,7 +1531,7 @@ final class ClientDatabaseLegacyImportTests: TemporaryDatabaseTestSuite, @unchec
         let legacyDirectory = directory.appendingPathComponent("chat-cache", isDirectory: true)
         try FileManager.default.createDirectory(at: legacyDirectory, withIntermediateDirectories: true)
         let gatewayID = "manual|forgotten-secret.example|443"
-        let legacyURL = OClientDatabases.legacyPerGatewayDatabaseURL(
+        let legacyURL = AurotroneClientDatabases.legacyPerGatewayDatabaseURL(
             gatewayID: gatewayID,
             directoryURL: legacyDirectory)
         try withRawDatabase(at: legacyURL) { raw in
@@ -1540,7 +1540,7 @@ final class ClientDatabaseLegacyImportTests: TemporaryDatabaseTestSuite, @unchec
         for suffix in ["-wal", "-shm", "-journal"] {
             try Data("legacy-sensitive-bytes".utf8).write(to: URL(fileURLWithPath: legacyURL.path + suffix))
         }
-        let databases = try OClientDatabases(
+        let databases = try AurotroneClientDatabases(
             directoryURL: databaseDirectory,
             legacyDirectoryURLs: [legacyDirectory])
         #expect(FileManager.default.fileExists(atPath: legacyURL.path))
@@ -1554,11 +1554,11 @@ final class ClientDatabaseLegacyImportTests: TemporaryDatabaseTestSuite, @unchec
             try String.fetchOne(
                 db,
                 sql: "SELECT gateway_hash FROM forgotten_gateways WHERE gateway_id IS NULL")
-        } == OClientDatabases.gatewayIdentityHash(gatewayID))
+        } == AurotroneClientDatabases.gatewayIdentityHash(gatewayID))
         try databases.close()
         for suffix in ["", "-wal", "-shm"] {
             let url = URL(fileURLWithPath: databaseDirectory
-                .appendingPathComponent(OClientDatabases.clientStateFilename).path + suffix)
+                .appendingPathComponent(AurotroneClientDatabases.clientStateFilename).path + suffix)
             if FileManager.default.fileExists(atPath: url.path) {
                 #expect(try Data(contentsOf: url).range(of: Data(gatewayID.utf8)) == nil)
             }
@@ -1566,16 +1566,16 @@ final class ClientDatabaseLegacyImportTests: TemporaryDatabaseTestSuite, @unchec
     }
 
     @Test func `legacy import accepts only gateways in the pairing registry`() async throws {
-        let keptURL = OClientDatabases.legacyPerGatewayDatabaseURL(
+        let keptURL = AurotroneClientDatabases.legacyPerGatewayDatabaseURL(
             gatewayID: "gw-kept",
             directoryURL: directory)
-        let orphanedURL = OClientDatabases.legacyPerGatewayDatabaseURL(
+        let orphanedURL = AurotroneClientDatabases.legacyPerGatewayDatabaseURL(
             gatewayID: "gw-orphaned",
             directoryURL: directory)
         try createLegacyV2Database(at: keptURL, gatewayID: "gw-kept", commandID: "kept")
         try createLegacyV2Database(at: orphanedURL, gatewayID: "gw-orphaned", commandID: "orphaned")
 
-        let databases = try OClientDatabases(
+        let databases = try AurotroneClientDatabases(
             directoryURL: directory,
             registeredGatewayIDs: ["gw-kept"])
 
@@ -1589,7 +1589,7 @@ final class ClientDatabaseLegacyImportTests: TemporaryDatabaseTestSuite, @unchec
         let composedGatewayID = "gateway-\u{00E9}"
         let decomposedGatewayID = "gateway-e\u{0301}"
         #expect(composedGatewayID == decomposedGatewayID)
-        let legacyURL = OClientDatabases.legacyPerGatewayDatabaseURL(
+        let legacyURL = AurotroneClientDatabases.legacyPerGatewayDatabaseURL(
             gatewayID: composedGatewayID,
             directoryURL: directory)
         try createLegacyV2Database(
@@ -1597,7 +1597,7 @@ final class ClientDatabaseLegacyImportTests: TemporaryDatabaseTestSuite, @unchec
             gatewayID: composedGatewayID,
             commandID: "unowned")
 
-        let databases = try OClientDatabases(
+        let databases = try AurotroneClientDatabases(
             directoryURL: directory,
             registeredGatewayIDs: [decomposedGatewayID])
 
@@ -1613,7 +1613,7 @@ final class ClientDatabaseLegacyImportTests: TemporaryDatabaseTestSuite, @unchec
         try withRawDatabase(at: legacyURL) { raw in
             execute(raw, "PRAGMA user_version = 99;")
         }
-        let databases = try OClientDatabases(
+        let databases = try AurotroneClientDatabases(
             directoryURL: databaseDirectory,
             legacyDirectoryURLs: [legacyDirectory])
         let store = databases.store(gatewayID: "gw-a")
@@ -1629,7 +1629,7 @@ final class ClientDatabaseLegacyImportTests: TemporaryDatabaseTestSuite, @unchec
 
     @Test func `legacy v6 imports attachments and routing identity`() async throws {
         let legacyURL = directory.appendingPathComponent("chat-cache.sqlite")
-        let attachment = OChatOutboxAttachment(
+        let attachment = AurotroneChatOutboxAttachment(
             type: "image",
             mimeType: "image/jpeg",
             fileName: "photo.jpg",
@@ -1688,7 +1688,7 @@ final class ClientDatabaseLegacyImportTests: TemporaryDatabaseTestSuite, @unchec
             """)
         }
 
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         let command = try #require(await databases.store(gatewayID: "gw-a").loadCommands().first)
 
         #expect(command.id == "legacy-v6")
@@ -1702,7 +1702,7 @@ final class ClientDatabaseLegacyImportTests: TemporaryDatabaseTestSuite, @unchec
         try withRawDatabase(at: unknownURL) { raw in
             execute(raw, "PRAGMA user_version = 999")
         }
-        _ = try OClientDatabases(directoryURL: directory)
+        _ = try AurotroneClientDatabases(directoryURL: directory)
         #expect(FileManager.default.fileExists(atPath: unknownURL.path))
 
         let corruptDirectory = try makeDatabaseDirectory()
@@ -1710,16 +1710,16 @@ final class ClientDatabaseLegacyImportTests: TemporaryDatabaseTestSuite, @unchec
         let corruptURL = corruptDirectory.appendingPathComponent("chat-cache.sqlite")
         let bytes = Data("unknown durable format".utf8)
         try bytes.write(to: corruptURL)
-        let databases = try OClientDatabases(directoryURL: corruptDirectory)
+        let databases = try AurotroneClientDatabases(directoryURL: corruptDirectory)
         #expect(try Data(contentsOf: corruptURL) == bytes)
         #expect(try await databases.stateQueue.read { db in try db.tableExists("outbox_commands") })
     }
 }
 
 final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sendable {
-    @Test(arguments: [nil, .steer, .followup] as [OChatQueueMode?])
-    func `queue mode survives claim and retry`(mode: OChatQueueMode?) async throws {
-        #expect(await store.enqueueCommand(OChatOutboxCommand(
+    @Test(arguments: [nil, .steer, .followup] as [AurotroneChatQueueMode?])
+    func `queue mode survives claim and retry`(mode: AurotroneChatQueueMode?) async throws {
+        #expect(await store.enqueueCommand(AurotroneChatOutboxCommand(
             id: "mode-choice", sessionKey: "main", text: "Preserve the choice.",
             thinking: "off", queueMode: mode, createdAt: Date().timeIntervalSince1970,
             status: .queued, retryCount: 0, lastError: nil)))
@@ -1742,9 +1742,9 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
         #expect(retriedClaim.queueMode == mode)
     }
 
-    @Test(arguments: [OChatQueueMode.steer, .followup])
-    func `older clients cannot claim or retry an explicit queue mode`(mode: OChatQueueMode) async throws {
-        #expect(await store.enqueueCommand(OChatOutboxCommand(
+    @Test(arguments: [AurotroneChatQueueMode.steer, .followup])
+    func `older clients cannot claim or retry an explicit queue mode`(mode: AurotroneChatQueueMode) async throws {
+        #expect(await store.enqueueCommand(AurotroneChatOutboxCommand(
             id: "explicit-mode", sessionKey: "main", text: "Keep this choice.",
             thinking: "off", queueMode: mode, createdAt: Date().timeIntervalSince1970,
             status: .queued, retryCount: 0, lastError: nil)))
@@ -1763,20 +1763,20 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
             """, nil, nil, nil)
             #expect(result == SQLITE_CONSTRAINT)
         }
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? reopened.close() }
         let command = try #require(await reopened.store(gatewayID: "gw-a").loadCommands().first)
         #expect(command.status == .failed && command.queueMode == mode)
-        #expect(command.lastError == OChatSQLiteTranscriptCache.outboxQueueModeUpgradeRequiredError)
+        #expect(command.lastError == AurotroneChatSQLiteTranscriptCache.outboxQueueModeUpgradeRequiredError)
     }
 
     @Test func `session settings expectation survives a cold outbox reopen`() async throws {
-        let expectation = OChatSessionSettingsExpectation(
+        let expectation = AurotroneChatSessionSettingsExpectation(
             permissionMode: .guarded,
-            toolOverrides: OChatSessionToolOverrides(
+            toolOverrides: AurotroneChatSessionToolOverrides(
                 webSearch: false,
                 mcpToolsDeny: ["github": ["delete_issue"]]))
-        #expect(await store.enqueueCommand(OChatOutboxCommand(
+        #expect(await store.enqueueCommand(AurotroneChatOutboxCommand(
             id: "settings-bound",
             sessionKey: "main",
             deliverySessionKey: "agent:main:main",
@@ -1791,7 +1791,7 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
             lastError: nil)))
         try databases.close()
 
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         #expect(await reopened.store(gatewayID: "gw-a").loadCommands().first?.expectedSessionSettings == expectation)
     }
 
@@ -1813,10 +1813,10 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
             """)
         }
 
-        let claimed = try OClientDatabases(directoryURL: directory)
+        let claimed = try AurotroneClientDatabases(directoryURL: directory)
         let claimedCommand = try #require(await claimed.store(gatewayID: "gw-a").loadCommands().first)
         #expect(claimedCommand.status == .failed)
-        #expect(claimedCommand.lastError == OChatSQLiteTranscriptCache.outboxSettingsUpgradeRequiredError)
+        #expect(claimedCommand.lastError == AurotroneChatSQLiteTranscriptCache.outboxSettingsUpgradeRequiredError)
         #expect(claimedCommand.expectedSessionSettings == nil)
         try claimed.close()
 
@@ -1834,7 +1834,7 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
             #expect(result == SQLITE_CONSTRAINT)
         }
 
-        let retried = try OClientDatabases(directoryURL: directory)
+        let retried = try AurotroneClientDatabases(directoryURL: directory)
         let retriedCommand = try #require(await retried.store(gatewayID: "gw-a").loadCommands().first)
         #expect(retriedCommand.status == .failed)
         #expect(retriedCommand.expectedSessionSettings == nil)
@@ -1863,17 +1863,17 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
             """)
         }
 
-        let upgraded = try OClientDatabases(directoryURL: directory)
+        let upgraded = try AurotroneClientDatabases(directoryURL: directory)
         let upgradedStore = upgraded.store(gatewayID: "gw-a")
         let preserved = try #require(await upgradedStore.loadCommands().first(where: {
             $0.id == "pre-v7-preserved"
         }))
         #expect(preserved.text == "preserve across upgrade")
         #expect(preserved.expectedSessionSettings == nil)
-        let expectation = OChatSessionSettingsExpectation(
+        let expectation = AurotroneChatSessionSettingsExpectation(
             permissionMode: .readOnly,
-            toolOverrides: OChatSessionToolOverrides(webSearch: false))
-        #expect(await upgradedStore.enqueueCommand(OChatOutboxCommand(
+            toolOverrides: AurotroneChatSessionToolOverrides(webSearch: false))
+        #expect(await upgradedStore.enqueueCommand(AurotroneChatOutboxCommand(
             id: "legacy-writer-settings",
             sessionKey: "main",
             deliverySessionKey: "agent:main:main",
@@ -1896,13 +1896,13 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
             """)
         }
 
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         let reopenedStore = reopened.store(gatewayID: "gw-a")
         let failed = try #require(await reopenedStore.loadCommands().first(where: {
             $0.id == "legacy-writer-settings"
         }))
         #expect(failed.status == .failed)
-        #expect(failed.lastError == OChatSQLiteTranscriptCache.outboxSettingsUpgradeRequiredError)
+        #expect(failed.lastError == AurotroneChatSQLiteTranscriptCache.outboxSettingsUpgradeRequiredError)
         #expect(failed.expectedSessionSettings == expectation)
         #expect(await reopenedStore.markCommandRetriedIfPresent(
             id: failed.id,
@@ -1914,7 +1914,7 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
             replacementID: nil) == .updated)
         try reopened.close()
 
-        let retried = try OClientDatabases(directoryURL: directory)
+        let retried = try AurotroneClientDatabases(directoryURL: directory)
         let retriedCommand = try #require(await retried.store(gatewayID: "gw-a").loadCommands().first(where: {
             $0.id == "legacy-writer-settings"
         }))
@@ -1923,9 +1923,9 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
     }
 
     @Test func `nil agent rows use the canonical empty scope owner`() async throws {
-        let scope = OChatOutboxScope(sessionKey: "main", agentID: nil)
+        let scope = AurotroneChatOutboxScope(sessionKey: "main", agentID: nil)
         #expect(await store.updateLastActiveLeafEntryID("leaf-a", expectedEpoch: 0, for: scope))
-        #expect(await store.enqueueCommand(OChatOutboxCommand(
+        #expect(await store.enqueueCommand(AurotroneChatOutboxCommand(
             id: "nil-agent", sessionKey: "main", deliverySessionKey: "main",
             routingContract: "legacy-unbound", agentID: nil, text: "deliver", thinking: "off",
             createdAt: Date().timeIntervalSince1970, status: .queued, retryCount: 0, lastError: nil)))
@@ -1936,7 +1936,7 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
     }
 
     @Test func `parked accepted rows mint retry identity while queued rows keep it`() async throws {
-        let sendingScope = OChatOutboxScope(sessionKey: "sending", agentID: "main")
+        let sendingScope = AurotroneChatOutboxScope(sessionKey: "sending", agentID: "main")
         #expect(await store.updateLastActiveLeafEntryID("leaf-a", expectedEpoch: 0, for: sendingScope))
         let sendingState = try #require(await store.branchState(for: sendingScope))
         #expect(await store.enqueueCommand(outboxCommand(id: "sending", sessionKey: "sending", text: "maybe accepted")))
@@ -1947,12 +1947,12 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
             id: parkedSending.id,
             expectation: retryExpectation(parkedSending),
             agentID: "main", deliverySessionKey: "sending", routingContract: "per-sender|sending|main",
-            expectedSessionSettings: OChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
+            expectedSessionSettings: AurotroneChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
             replacementID: "sending-retry") == .updated)
         let retriedSending = try #require(await store.loadCommands().first(where: { $0.id == "sending-retry" }))
         #expect(retriedSending.attemptVersion == 1)
 
-        let queuedScope = OChatOutboxScope(sessionKey: "queued", agentID: "main")
+        let queuedScope = AurotroneChatOutboxScope(sessionKey: "queued", agentID: "main")
         #expect(await store.updateLastActiveLeafEntryID("leaf-a", expectedEpoch: 0, for: queuedScope))
         let queuedState = try #require(await store.branchState(for: queuedScope))
         #expect(await store.enqueueCommand(outboxCommand(id: "queued", sessionKey: "queued", text: "not sent")))
@@ -1962,13 +1962,13 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
             id: parkedQueued.id,
             expectation: retryExpectation(parkedQueued),
             agentID: "main", deliverySessionKey: "queued", routingContract: "per-sender|queued|main",
-            expectedSessionSettings: OChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
+            expectedSessionSettings: AurotroneChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
             replacementID: "unused") == .updated)
         #expect(await store.loadCommands().contains(where: { $0.id == "queued" && $0.attemptVersion == 2 }))
 
         let stickyFixture = try ClientDatabaseTestSuite()
         defer { withExtendedLifetime(stickyFixture) {} }
-        let requeuedScope = OChatOutboxScope(sessionKey: "requeued", agentID: "main")
+        let requeuedScope = AurotroneChatOutboxScope(sessionKey: "requeued", agentID: "main")
         #expect(await stickyFixture.store.updateLastActiveLeafEntryID("leaf-a", expectedEpoch: 0, for: requeuedScope))
         let requeuedState = try #require(await stickyFixture.store.branchState(for: requeuedScope))
         #expect(await stickyFixture.store.enqueueCommand(outboxCommand(
@@ -1988,15 +1988,15 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
             id: parkedRequeued.id,
             expectation: retryExpectation(parkedRequeued),
             agentID: "main", deliverySessionKey: "requeued", routingContract: "per-sender|requeued|main",
-            expectedSessionSettings: OChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
+            expectedSessionSettings: AurotroneChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
             replacementID: "requeued-retry") == .updated)
         #expect(await stickyFixture.store.loadCommands()
             .contains(where: { $0.id == "requeued-retry" && $0.attemptVersion == 1 }))
     }
 
     @Test func `parked accepted attachment follows the fresh retry identity`() async throws {
-        let scope = OChatOutboxScope(sessionKey: "main", agentID: "main")
-        let attachment = OChatOutboxAttachment(
+        let scope = AurotroneChatOutboxScope(sessionKey: "main", agentID: "main")
+        let attachment = AurotroneChatOutboxAttachment(
             type: "audio",
             mimeType: "audio/m4a",
             fileName: "note.m4a",
@@ -2018,7 +2018,7 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
             agentID: "main",
             deliverySessionKey: "main",
             routingContract: "per-sender|main|main",
-            expectedSessionSettings: OChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
+            expectedSessionSettings: AurotroneChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
             replacementID: "attached-retry") == .updated)
         let retried = try #require(await store.loadCommands().first)
         #expect(retried.id == "attached-retry")
@@ -2026,7 +2026,7 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
     }
 
     @Test func `empty root reconcile permits first row and parks a wiped scope`() async throws {
-        let root = OChatOutboxScope(sessionKey: "root", agentID: "main")
+        let root = AurotroneChatOutboxScope(sessionKey: "root", agentID: "main")
         let rootState = try #require(await store.branchState(for: root))
         _ = try #require(await store.reconcileForTest(
             root,
@@ -2037,7 +2037,7 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
         #expect(await store.enqueueCommand(outboxCommand(id: "first", sessionKey: "root", text: "first")))
         #expect(await store.claimNextCommand()?.id == "first")
 
-        let wiped = OChatOutboxScope(sessionKey: "wiped", agentID: "main")
+        let wiped = AurotroneChatOutboxScope(sessionKey: "wiped", agentID: "main")
         #expect(await store.updateLastActiveLeafEntryID("leaf-a", expectedEpoch: 0, for: wiped))
         let wipedState = try #require(await store.branchState(for: wiped))
         #expect(await store.enqueueCommand(outboxCommand(id: "wiped", sessionKey: "wiped", text: "park")))
@@ -2050,7 +2050,7 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
     }
 
     @Test func `nonancestral parking gives failed uncertain rows a fresh retry identity`() async throws {
-        let scope = OChatOutboxScope(sessionKey: "main", agentID: "main")
+        let scope = AurotroneChatOutboxScope(sessionKey: "main", agentID: "main")
         #expect(await store.updateLastActiveLeafEntryID("leaf-a", expectedEpoch: 0, for: scope))
         let state = try #require(await store.branchState(for: scope))
         var failed = outboxCommand(id: "failed", text: "retry")
@@ -2068,7 +2068,7 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
             id: parked.id,
             expectation: retryExpectation(parked),
             agentID: "main", deliverySessionKey: "main", routingContract: "per-sender|main|main",
-            expectedSessionSettings: OChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
+            expectedSessionSettings: AurotroneChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
             replacementID: "failed-retry") == .updated)
         #expect(await store.loadCommands().first?.id == "failed-retry")
     }
@@ -2076,7 +2076,7 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
     @Test func `bulk branch parking invalidates sibling subscribers`() async throws {
         let sibling = databases.store(gatewayID: "gw-a")
         let otherGateway = databases.store(gatewayID: "gw-b")
-        let scope = OChatOutboxScope(sessionKey: "main", agentID: "main")
+        let scope = AurotroneChatOutboxScope(sessionKey: "main", agentID: "main")
         #expect(await store.updateLastActiveLeafEntryID("leaf-a", expectedEpoch: 0, for: scope))
         #expect(await store.enqueueCommand(outboxCommand(id: "shared", text: "park me")))
         let changes = sibling.changes()
@@ -2111,7 +2111,7 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
         await retired.retire()
         #expect(await retiredIterator.next() == nil)
 
-        let scope = OChatOutboxScope(sessionKey: "main", agentID: "main")
+        let scope = AurotroneChatOutboxScope(sessionKey: "main", agentID: "main")
         #expect(await sibling.updateLastActiveLeafEntryID("leaf-a", expectedEpoch: 0, for: scope))
         #expect(await sibling.enqueueCommand(outboxCommand(id: "sibling", text: "park")))
         _ = try #require(await sibling.confirmBranchChange(
@@ -2120,13 +2120,13 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
     }
 
     @Test func `commands and attachment blobs round trip in order`() async throws {
-        let attachment = OChatOutboxAttachment(
+        let attachment = AurotroneChatOutboxAttachment(
             type: "audio",
             mimeType: "audio/m4a",
             fileName: "note.m4a",
             data: Data([4, 5, 6]),
             durationSeconds: 1.5)
-        let secondAttachment = OChatOutboxAttachment(
+        let secondAttachment = AurotroneChatOutboxAttachment(
             type: "file",
             mimeType: "application/octet-stream",
             fileName: "empty.bin",
@@ -2189,9 +2189,9 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
 
     @Test(arguments: [false, true])
     func `earlier command decode failure precedes later attachment corruption`(changeBranch: Bool) async throws {
-        let scope = OChatOutboxScope(sessionKey: "main", agentID: "main")
+        let scope = AurotroneChatOutboxScope(sessionKey: "main", agentID: "main")
         #expect(await store.updateLastActiveLeafEntryID("leaf-a", expectedEpoch: 0, for: scope))
-        let attachment = OChatOutboxAttachment(
+        let attachment = AurotroneChatOutboxAttachment(
             type: "file",
             mimeType: "application/octet-stream",
             fileName: "later.bin",
@@ -2207,7 +2207,7 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
             try db.execute(sql: "UPDATE outbox_attachments SET payload = 7 WHERE command_id = 'later'")
         }
         let before = try #require(await store.branchState(for: scope))
-        let result: [OChatOutboxCommand]? = if changeBranch {
+        let result: [AurotroneChatOutboxCommand]? = if changeBranch {
             await store.confirmBranchChange(
                 scope, activeLeafEntryID: "leaf-b", lastError: "branch changed")
         } else {
@@ -2266,7 +2266,7 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
         #expect(await store.recoverInterruptedSends())
         let recovered = try #require(await store.loadCommands().first)
         #expect(recovered.status == .failed)
-        #expect(recovered.lastError == OChatSQLiteTranscriptCache.outboxUnconfirmedError)
+        #expect(recovered.lastError == AurotroneChatSQLiteTranscriptCache.outboxUnconfirmedError)
         #expect(await store.recoverInterruptedSends())
     }
 
@@ -2292,7 +2292,7 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
             agentID: "Agent-B",
             deliverySessionKey: "agent:agent-b:main",
             routingContract: "per-sender|main|agent-b",
-            expectedSessionSettings: OChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
+            expectedSessionSettings: AurotroneChatSessionSettingsExpectation(permissionMode: nil, toolOverrides: nil),
             replacementID: nil) == .updated)
         let command = try #require(await store.loadCommands().first)
         #expect(command.status == .queued)
@@ -2302,7 +2302,7 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
     }
 
     @Test func `stale queued and acknowledged commands require user action`() async throws {
-        let old = Date().timeIntervalSince1970 - OChatSQLiteTranscriptCache.outboxCommandMaxAge - 1
+        let old = Date().timeIntervalSince1970 - AurotroneChatSQLiteTranscriptCache.outboxCommandMaxAge - 1
         #expect(await store.enqueueCommand(outboxCommand(id: "old-queued", text: "old", createdAt: old)))
         #expect(await store.enqueueCommand(outboxCommand(id: "old-ack", text: "old ack")))
         let acknowledged = try #require(await store.claimNextCommand())
@@ -2321,77 +2321,77 @@ final class ChatCommandOutboxStoreTests: ClientDatabaseTestSuite, @unchecked Sen
         let commands = await store.loadCommands()
         let commandsByID = Dictionary(uniqueKeysWithValues: commands.map { ($0.id, $0) })
         #expect(commandsByID["old-queued"]?.status == .failed)
-        #expect(commandsByID["old-queued"]?.lastError == OChatSQLiteTranscriptCache.outboxExpiredError)
+        #expect(commandsByID["old-queued"]?.lastError == AurotroneChatSQLiteTranscriptCache.outboxExpiredError)
         #expect(commandsByID["old-ack"]?.status == .failed)
-        #expect(commandsByID["old-ack"]?.lastError == OChatSQLiteTranscriptCache.outboxUnconfirmedError)
+        #expect(commandsByID["old-ack"]?.lastError == AurotroneChatSQLiteTranscriptCache.outboxUnconfirmedError)
     }
 
     @Test func `queue and attachment budgets are gateway scoped`() async {
         let storeA = databases.store(gatewayID: "gw-a")
         let storeB = databases.store(gatewayID: "gw-b")
-        for index in 0..<OChatSQLiteTranscriptCache.maxQueuedCommands {
+        for index in 0..<AurotroneChatSQLiteTranscriptCache.maxQueuedCommands {
             #expect(await storeA.enqueueCommand(outboxCommand(id: "a-\(index)", text: "x")))
         }
         #expect(await storeA.enqueueCommand(outboxCommand(id: "overflow", text: "x")) == false)
         #expect(await storeB.enqueueCommand(outboxCommand(id: "b-1", text: "other gateway")))
 
-        let oversized = OChatOutboxAttachment(
+        let oversized = AurotroneChatOutboxAttachment(
             type: "file",
             mimeType: "application/octet-stream",
             fileName: "large.bin",
-            data: Data(count: OChatSQLiteTranscriptCache.maxAttachmentBytesPerCommand + 1))
+            data: Data(count: AurotroneChatSQLiteTranscriptCache.maxAttachmentBytesPerCommand + 1))
         #expect(await storeB.enqueueCommand(outboxCommand(
             id: "too-large",
             text: "large",
             attachments: [oversized])) == false)
-        #expect(OChatSQLiteTranscriptCache.canEnqueueAttachmentBytes(
+        #expect(AurotroneChatSQLiteTranscriptCache.canEnqueueAttachmentBytes(
             commandBytes: 1,
-            queuedBytes: OChatSQLiteTranscriptCache.maxQueuedAttachmentBytes - 1))
-        #expect(!OChatSQLiteTranscriptCache.canEnqueueAttachmentBytes(
+            queuedBytes: AurotroneChatSQLiteTranscriptCache.maxQueuedAttachmentBytes - 1))
+        #expect(!AurotroneChatSQLiteTranscriptCache.canEnqueueAttachmentBytes(
             commandBytes: 2,
-            queuedBytes: OChatSQLiteTranscriptCache.maxQueuedAttachmentBytes - 1))
+            queuedBytes: AurotroneChatSQLiteTranscriptCache.maxQueuedAttachmentBytes - 1))
     }
 }
 
 final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked Sendable {
     private let now = Int64(Date().timeIntervalSince1970 * 1000)
-    private var journal: OWatchMessageJournal {
+    private var journal: AurotroneWatchMessageJournal {
         self.databases.watchMessages
     }
 
-    private func context(gatewayID: String = "gw-a") async throws -> OWatchChatDeliveryContext {
+    private func context(gatewayID: String = "gw-a") async throws -> AurotroneWatchChatDeliveryContext {
         try await self.journal.importLegacy(.init(messages: [], recentMessageIDs: []), nowMs: self.now)
-        let identity = try #require(OChatSessionRoutingIdentity(contract: "per-sender|main|main"))
+        let identity = try #require(AurotroneChatSessionRoutingIdentity(contract: "per-sender|main|main"))
         await databases.store(gatewayID: gatewayID).storeSessionRoutingIdentity(identity)
         let route = try #require(try await journal.route(gatewayStableID: gatewayID))
-        return try OWatchChatDeliveryContext(
+        return try AurotroneWatchChatDeliveryContext(
             gatewayStableID: gatewayID, routeGeneration: #require(route.owner.routeGeneration),
             agentId: "main", sessionKey: "main", deliverySessionKey: "agent:main:main",
             sessionRoutingContract: route.routingIdentity.contract)
     }
 
     private func command(id: String = "watch-command", text: String = "hello", gatewayID: String = "gw-a") async throws
-        -> OWatchChatDeliveryCommand
+        -> AurotroneWatchChatDeliveryCommand
     {
-        try await OWatchChatDeliveryCommand(
+        try await AurotroneWatchChatDeliveryCommand(
             context: self.context(gatewayID: gatewayID), commandId: id, submittedAtMs: self.now,
             body: .chat(text: text))
     }
 
-    private func claim(_ command: OWatchChatDeliveryCommand) async throws -> OWatchMessageEntry {
+    private func claim(_ command: AurotroneWatchChatDeliveryCommand) async throws -> AurotroneWatchMessageEntry {
         _ = try await self.journal.admit(command, nowMs: self.now)
         return try #require(try await self.journal.claim(
             command, nowMs: self.now))
     }
 
     @Test func `Watch admission waits for a prepared legacy import`() async throws {
-        await #expect(throws: OWatchChatDeliveryError.self) {
+        await #expect(throws: AurotroneWatchChatDeliveryError.self) {
             _ = try await self.journal.route(gatewayStableID: "gw-a")
         }
-        await #expect(throws: OWatchChatDeliveryError.self) {
+        await #expect(throws: AurotroneWatchChatDeliveryError.self) {
             try await self.journal.importLegacy(.init(messages: [], recentMessageIDs: []), nowMs: Int64.max)
         }
-        await #expect(throws: OWatchChatDeliveryError.self) {
+        await #expect(throws: AurotroneWatchChatDeliveryError.self) {
             _ = try await journal.route(gatewayStableID: "gw-a")
         }
         try await self.journal.importLegacy(.init(messages: [], recentMessageIDs: []), nowMs: self.now)
@@ -2404,17 +2404,17 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
         let duplicate = try await journal.admit(input, nowMs: self.now + 1000)
         #expect(duplicate == admitted)
         #expect(admitted.receipt?.state == .admitted(atMs: self.now))
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? reopened.close() }
         #expect(try await reopened.watchMessages.entries() == [admitted])
         #expect(try await reopened.watchMessages.route(gatewayStableID: "gw-a")?.owner == admitted.owner)
 
-        let changed = OWatchChatDeliveryCommand(
+        let changed = AurotroneWatchChatDeliveryCommand(
             context: input.context, commandId: input.commandId, submittedAtMs: self.now, body: .chat(text: "different"))
-        await #expect(throws: OWatchChatDeliveryError.self) {
+        await #expect(throws: AurotroneWatchChatDeliveryError.self) {
             _ = try await self.journal.admit(changed, nowMs: self.now)
         }
-        await #expect(throws: OWatchChatDeliveryError.self) {
+        await #expect(throws: AurotroneWatchChatDeliveryError.self) {
             _ = try await self.journal.admit(input, nowMs: self.now, destination: .phone)
         }
         #expect(try await self.journal.entries() == [admitted])
@@ -2429,7 +2429,7 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
             """)
         }
         await #expect(throws: DatabaseError.self) { _ = try await self.journal.admit(input, nowMs: self.now) }
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? reopened.close() }
         #expect(try await reopened.watchMessages.entries().isEmpty)
     }
@@ -2438,7 +2438,7 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
         let input = try await command()
         let claimed = try await claim(input)
         #expect(try await self.journal.recordAccepted(claimed, runID: "owned-run") == .applied)
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? reopened.close() }
         let recovered = reopened.watchMessages
         try await recovered.recoverInterruptedWork(nowMs: self.now)
@@ -2453,7 +2453,7 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
         let receipt = try #require(ready.receipt)
         #expect(receipt.terminal?.runId == "owned-run")
         #expect(try await recovered.admit(input, nowMs: self.now + 1).receipt == receipt)
-        let ack = try OWatchChatDeliveryReceiptAck(
+        let ack = try AurotroneWatchChatDeliveryReceiptAck(
             context: input.context, commandId: input.commandId, receiptId: #require(receipt.terminal?.receiptId))
         #expect(try await recovered.acknowledge(ack) == .applied)
         #expect(try await recovered.pendingReceipts().isEmpty)
@@ -2463,7 +2463,7 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
     @Test func `Watch process recovery marks an interrupted send uncertain only once`() async throws {
         let input = try await command()
         _ = try await self.claim(input)
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? reopened.close() }
         try await reopened.watchMessages.recoverInterruptedWork(nowMs: self.now)
         let result = try #require(try await reopened.watchMessages.pendingReceipts().first)
@@ -2498,7 +2498,7 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
         let input = try await command()
         let chat = try await claim(input)
         #expect(try await self.journal.recordAccepted(chat, runID: "chat-run") == .applied)
-        let reply = OWatchChatDeliveryCommand(
+        let reply = AurotroneWatchChatDeliveryCommand(
             context: input.context, commandId: "quick-reply", submittedAtMs: self.now,
             body: .quickReply(promptId: "prompt", actionId: "yes", actionLabel: "Yes", note: nil))
         let quick = try await claim(reply)
@@ -2540,45 +2540,45 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
         #expect(try await self.journal.entries() == [original])
     }
 
-    @Test(arguments: [false, true], [OWatchChatDeliveryKind.chat, .quickReply])
+    @Test(arguments: [false, true], [AurotroneWatchChatDeliveryKind.chat, .quickReply])
     func `dismiss preserves the committed Watch receipt and its original expiry`(
-        acknowledged: Bool, kind: OWatchChatDeliveryKind) async throws
+        acknowledged: Bool, kind: AurotroneWatchChatDeliveryKind) async throws
     {
         let original = try await self.command(text: "caf\u{E9}")
-        let body: OWatchChatDeliveryBody = kind == .chat ? original.body :
+        let body: AurotroneWatchChatDeliveryBody = kind == .chat ? original.body :
             .quickReply(promptId: "prompt", actionId: "approve", actionLabel: nil, note: nil)
-        let input = OWatchChatDeliveryCommand(
+        let input = AurotroneWatchChatDeliveryCommand(
             context: original.context, commandId: original.commandId,
             submittedAtMs: original.submittedAtMs, body: body)
-        let changedBody: OWatchChatDeliveryBody = kind == .chat ? .chat(text: "cafe\u{301}") :
+        let changedBody: AurotroneWatchChatDeliveryBody = kind == .chat ? .chat(text: "cafe\u{301}") :
             .quickReply(promptId: "prompt", actionId: "approve", actionLabel: nil, note: "")
         let conflicts = [
-            OWatchChatDeliveryCommand(
+            AurotroneWatchChatDeliveryCommand(
                 context: input.context, commandId: input.commandId,
                 submittedAtMs: input.submittedAtMs, body: changedBody),
-            OWatchChatDeliveryCommand(
+            AurotroneWatchChatDeliveryCommand(
                 context: input.context, commandId: input.commandId,
                 submittedAtMs: input.submittedAtMs + 1, body: input.body),
         ]
         let replayTime = self.now + 1000
-        func requireIdentityConflict(in journal: OWatchMessageJournal) async throws {
+        func requireIdentityConflict(in journal: AurotroneWatchMessageJournal) async throws {
             for command in conflicts {
                 do {
                     _ = try await journal.admit(command, nowMs: replayTime)
                     Issue.record("A conflicting command must not receive another command's saved result")
-                } catch let error as OWatchChatDeliveryError {
+                } catch let error as AurotroneWatchChatDeliveryError {
                     #expect(error.code == "identity_conflict")
                 }
             }
         }
-        let watch = OWatchChatDeliveryStore(
+        let watch = AurotroneWatchChatDeliveryStore(
             databaseURL: self.directory.appendingPathComponent("watch-receipts.sqlite"))
         try await watch.enqueue(input, nowMs: self.now)
         let claimed = try await self.claim(input)
         #expect(try await self.journal.recordAccepted(claimed, runID: input.commandId) == .applied)
-        let owner = OWatchMessageOwner(context: input.context)
+        let owner = AurotroneWatchMessageOwner(context: input.context)
         let accepted = try #require(try await self.journal.accepted(owner: owner).first)
-        let outcome: OWatchChatDeliveryOutcome = kind == .chat ?
+        let outcome: AurotroneWatchChatDeliveryOutcome = kind == .chat ?
             .reply(text: "Committed terminal reply") : .forwarded
         #expect(try await self.journal.recordTerminal(accepted, outcome: outcome, nowMs: self.now) == .applied)
         let ready = try #require(try await self.journal.pendingReceipts(owner: owner).first)
@@ -2596,7 +2596,7 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
         try await requireIdentityConflict(in: self.journal)
         #expect(try await self.journal.dismiss(id: ready.commandId, exactOwner: owner) == .applied)
 
-        let reopened = try OClientDatabases(directoryURL: self.directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: self.directory)
         defer { try? reopened.close() }
         let dismissed = try #require(try await reopened.watchMessages.entries(owner: owner).first)
         #expect(dismissed.displayText == nil)
@@ -2609,13 +2609,13 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
         let replay = try await reopened.watchMessages.admit(input, nowMs: self.now + 1000)
         #expect(replay == dismissed)
         try await requireIdentityConflict(in: reopened.watchMessages)
-        let differentContext = try await OWatchChatDeliveryCommand(
+        let differentContext = try await AurotroneWatchChatDeliveryCommand(
             context: self.context(gatewayID: "gw-b"), commandId: input.commandId,
             submittedAtMs: input.submittedAtMs, body: input.body)
         do {
             _ = try await reopened.watchMessages.admit(differentContext, nowMs: self.now + 1000)
             Issue.record("Dismissed IDs must not admit another delivery context")
-        } catch let error as OWatchChatDeliveryError {
+        } catch let error as AurotroneWatchChatDeliveryError {
             #expect(error.code == "identity_conflict")
         }
         #expect(try await reopened.watchMessages.claim(
@@ -2634,7 +2634,7 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
         let input = try await command()
         let original = try await claim(input)
         try databases.stageGatewayRemoval(gatewayID: "gw-a")
-        await #expect(throws: OWatchChatDeliveryError.self) {
+        await #expect(throws: AurotroneWatchChatDeliveryError.self) {
             _ = try await self.journal.admit(input, nowMs: self.now)
         }
         try databases.cancelGatewayRemoval(gatewayID: "gw-a")
@@ -2643,7 +2643,7 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
         #expect(try await self.journal.entries().isEmpty)
         let repaired = try await context()
         #expect(repaired.routeGeneration != input.context.routeGeneration)
-        await #expect(throws: OWatchChatDeliveryError.self) {
+        await #expect(throws: AurotroneWatchChatDeliveryError.self) {
             _ = try await self.journal.admit(input, nowMs: self.now)
         }
         #expect(try await self.journal.recordAccepted(original, runID: "late-run") == .missing)
@@ -2658,11 +2658,11 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
         _ = try await self.journal.admit(queued, nowMs: self.now)
         let owner = try #require(original.owner)
         try self.databases.stageGatewayRemoval(gatewayID: "gw-a")
-        await #expect(throws: OWatchChatDeliveryError.self) {
+        await #expect(throws: AurotroneWatchChatDeliveryError.self) {
             _ = try await self.journal.claim(queued, nowMs: self.now)
         }
 
-        let expectedPhase: OWatchMessagePhase
+        let expectedPhase: AurotroneWatchMessagePhase
         switch settlement {
         case "accepted":
             #expect(try await self.journal.recordAccepted(original, runID: input.commandId) == .applied)
@@ -2750,7 +2750,7 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
             // Phase one pauses dispatch, not settlement of the existing claim.
             try await self.journal.recoverInterruptedWork(nowMs: self.now)
             let settled = try #require(try await self.journal.entries(owner: owner).first)
-            let expectedPhase: OWatchMessagePhase = switch settlement {
+            let expectedPhase: AurotroneWatchMessagePhase = switch settlement {
             case "accepted": .accepted
             case "notDispatched": .queued
             default: .receiptReady
@@ -2783,7 +2783,7 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
             try await self.journal.recoverInterruptedWork(nowMs: input.expiresAtMs)
             #expect(try await self.journal.entries(owner: owner) == [original])
             #expect(try await self.journal.pruneExpired(nowMs: input.expiresAtMs) == 1)
-            let next = OWatchChatDeliveryCommand(
+            let next = AurotroneWatchChatDeliveryCommand(
                 context: input.context, commandId: input.commandId, submittedAtMs: input.expiresAtMs,
                 body: .chat(text: "replacement after expiry"))
             _ = try await self.journal.admit(next, nowMs: input.expiresAtMs)
@@ -2802,7 +2802,7 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
     }
 
     @Test func `legacy import marker survives discard Forget and delayed defaults cleanup`() async throws {
-        let snapshot = OWatchMessageLegacyImport(messages: [
+        let snapshot = AurotroneWatchMessageLegacyImport(messages: [
             .init(id: "legacy-a", gatewayStableID: "gw-a", text: "keep until discard", submittedAtMs: 1),
             .init(id: "legacy-b", gatewayStableID: "gw-b", text: "keep other gateway", submittedAtMs: nil),
             .init(id: "legacy-retired", gatewayStableID: "gw-a", text: "already retired text", submittedAtMs: 1),
@@ -2813,25 +2813,25 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
         #expect(imported.first { $0.commandId == "legacy-a" }?.expiresAtMs == nil)
         #expect(imported.first { $0.commandId == "legacy-retired" }?.displayText == nil)
         #expect(try await self.journal
-            .pruneExpired(nowMs: self.now + 2 * OWatchChatDeliveryCodec.lifetimeMs) == 2)
+            .pruneExpired(nowMs: self.now + 2 * AurotroneWatchChatDeliveryCodec.lifetimeMs) == 2)
         #expect(try await self.journal.discard(
             id: "legacy-a", exactOwner: .init(gatewayStableID: "gw-a", routeGeneration: nil)) == .applied)
         try databases.removeGatewayData(gatewayID: "gw-b")
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? reopened.close() }
         try await reopened.watchMessages.importLegacy(
             snapshot,
-            nowMs: self.now + 3 * OWatchChatDeliveryCodec.lifetimeMs)
+            nowMs: self.now + 3 * AurotroneWatchChatDeliveryCodec.lifetimeMs)
         #expect(try await reopened.watchMessages.entries().isEmpty)
         try await reopened.watchMessages.importLegacy(
             .init(messages: [snapshot.messages[2]], recentMessageIDs: []),
-            nowMs: self.now + 4 * OWatchChatDeliveryCodec.lifetimeMs)
+            nowMs: self.now + 4 * AurotroneWatchChatDeliveryCodec.lifetimeMs)
         #expect(try await reopened.watchMessages.entries().isEmpty)
 
-        let later = OWatchMessageLegacyImport(messages: [
+        let later = AurotroneWatchMessageLegacyImport(messages: [
             .init(id: "later-old-writer", gatewayStableID: "gw-a", text: "new unsent text", submittedAtMs: nil),
         ], recentMessageIDs: [])
-        let laterTime = self.now + 5 * OWatchChatDeliveryCodec.lifetimeMs
+        let laterTime = self.now + 5 * AurotroneWatchChatDeliveryCodec.lifetimeMs
         try await reopened.watchMessages.importLegacy(later, nowMs: laterTime)
         let recovered = try #require(try await reopened.watchMessages.entries().first)
         #expect(recovered.commandId == "later-old-writer")
@@ -2847,9 +2847,9 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
     func `discarding or forgetting the original leaves its disputed copy recoverable after reopen`(
         forget: Bool) async throws
     {
-        let original = OWatchMessageLegacyImport.Message(
+        let original = AurotroneWatchMessageLegacyImport.Message(
             id: "shared-id", gatewayStableID: "gw-a", text: "Original A", submittedAtMs: 1)
-        let changed = OWatchMessageLegacyImport.Message(
+        let changed = AurotroneWatchMessageLegacyImport.Message(
             id: original.id, gatewayStableID: "gw-b", text: "Changed B", submittedAtMs: 2)
         try await self.journal.importLegacy(.init(messages: [original], recentMessageIDs: []), nowMs: self.now)
         if forget {
@@ -2857,7 +2857,7 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
                 try db.execute(sql: "DELETE FROM watch_message_legacy_imports")
             }
         }
-        let snapshot = OWatchMessageLegacyImport(messages: [changed], recentMessageIDs: [])
+        let snapshot = AurotroneWatchMessageLegacyImport(messages: [changed], recentMessageIDs: [])
         try await self.journal.importLegacy(snapshot, nowMs: self.now)
         let saved = try #require(try await self.journal.entries().first { $0.displayText == original.text })
         if forget {
@@ -2871,9 +2871,9 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
                         command_id, admitted_at_ms, expires_at_ms, phase, receipt_destination)
                     VALUES (?, ?, ?, 'tombstone', 'phone')
                     """,
-                    arguments: [original.id, self.now, self.now + OWatchChatDeliveryCodec.lifetimeMs])
+                    arguments: [original.id, self.now, self.now + AurotroneWatchChatDeliveryCodec.lifetimeMs])
             }
-            _ = try await self.journal.pruneExpired(nowMs: self.now + OWatchChatDeliveryCodec.lifetimeMs)
+            _ = try await self.journal.pruneExpired(nowMs: self.now + AurotroneWatchChatDeliveryCodec.lifetimeMs)
             #expect(try await self.databases.stateQueue.read { db in
                 try Table("watch_message_journal").exists(db, key: original.id)
             })
@@ -2887,7 +2887,7 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
                     arguments: [saved.commandId])
             }
         }
-        let reopened = try OClientDatabases(directoryURL: self.directory, registeredGatewayIDs: [])
+        let reopened = try AurotroneClientDatabases(directoryURL: self.directory, registeredGatewayIDs: [])
         defer { try? reopened.close() }
         try await reopened.watchMessages.importLegacy(snapshot, nowMs: self.now)
         let remaining = try await reopened.watchMessages.entries()
@@ -2903,7 +2903,7 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
     func `a conflicting legacy copy leaves the saved message alone and allows the next send`(
         hasModernCommand: Bool) async throws
     {
-        let original = OWatchMessageLegacyImport.Message(
+        let original = AurotroneWatchMessageLegacyImport.Message(
             id: "conflicting", gatewayStableID: "gw-a", text: "original", submittedAtMs: 1)
         if hasModernCommand {
             let command = try await self.command(id: original.id, text: "modern command")
@@ -2911,11 +2911,11 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
         } else {
             try await self.journal.importLegacy(.init(messages: [original], recentMessageIDs: []), nowMs: self.now)
         }
-        let changed = OWatchMessageLegacyImport.Message(
+        let changed = AurotroneWatchMessageLegacyImport.Message(
             id: original.id, gatewayStableID: "gw-b", text: "changed", submittedAtMs: 1)
-        let fresh = OWatchMessageLegacyImport.Message(
+        let fresh = AurotroneWatchMessageLegacyImport.Message(
             id: "batch-new", gatewayStableID: "gw-a", text: "new text", submittedAtMs: nil)
-        let source = OWatchMessageLegacyImport(
+        let source = AurotroneWatchMessageLegacyImport(
             messages: hasModernCommand ? [original, changed, fresh] : [changed, fresh], recentMessageIDs: [original.id])
         let held = try await self.journal.importLegacy(source, nowMs: self.now)
         #expect(held.compactMap(\.displayText) == (hasModernCommand ? [original.text, changed.text] : [changed.text]))
@@ -2925,23 +2925,23 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
             #expect(try await self.databases.stateQueue.read { db in
                 try Table("watch_message_journal").exists(db, key: original.id)
             })
-            let staleOwner = OWatchMessageOwner(gatewayStableID: "gw-a", routeGeneration: nil)
+            let staleOwner = AurotroneWatchMessageOwner(gatewayStableID: "gw-a", routeGeneration: nil)
             #expect(try await self.journal.discard(id: original.id, exactOwner: staleOwner) == .superseded)
             let collision = try await self.command(id: original.id)
-            await #expect(throws: OWatchChatDeliveryError.self) {
+            await #expect(throws: AurotroneWatchChatDeliveryError.self) {
                 _ = try await self.journal.admit(collision, nowMs: self.now)
             }
         }
         #expect(after.first { $0.commandId == fresh.id }?.displayText == fresh.text)
         let next = try await self.command(id: "next-watch-send")
         #expect(try await self.journal.admit(next, nowMs: self.now).phase == .queued)
-        let bareID = OWatchMessageLegacyImport(messages: [], recentMessageIDs: [original.id])
+        let bareID = AurotroneWatchMessageLegacyImport(messages: [], recentMessageIDs: [original.id])
         try await self.journal.importLegacy(bareID, nowMs: self.now)
         #expect(try await self.journal.entries().contains {
             $0.displayText == (hasModernCommand ? "modern command" : original.text) &&
                 $0.phase == (hasModernCommand ? .queued : .needsReview)
         })
-        let retirement = OWatchMessageLegacyImport(messages: [original], recentMessageIDs: [original.id])
+        let retirement = AurotroneWatchMessageLegacyImport(messages: [original], recentMessageIDs: [original.id])
         #expect(try await self.journal.importLegacy(retirement, nowMs: self.now) == held)
         let remaining = try await self.journal.entries()
         #expect(remaining.contains { $0.displayText == original.text })
@@ -2951,9 +2951,9 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
 
     @Test(arguments: ["modern", "same batch", "ID-only receipt", "reused after expiry"])
     func `an ambiguous retirement preserves every disputed legacy body`(history: String) async throws {
-        let first = OWatchMessageLegacyImport.Message(
+        let first = AurotroneWatchMessageLegacyImport.Message(
             id: "shared", gatewayStableID: "gw-a", text: "First", submittedAtMs: 1)
-        let second = OWatchMessageLegacyImport.Message(
+        let second = AurotroneWatchMessageLegacyImport.Message(
             id: first.id, gatewayStableID: "gw-b", text: "Second", submittedAtMs: 2)
         if history == "ID-only receipt" || history == "reused after expiry" {
             try await self.journal.importLegacy(.init(messages: [], recentMessageIDs: [first.id]), nowMs: 0)
@@ -2968,7 +2968,7 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
             .init(messages: messages, recentMessageIDs: [first.id]), nowMs: self.now)
         #expect(held.compactMap(\.displayText) == messages.map(\.text))
         if history == "ID-only receipt" {
-            let later = OWatchMessageLegacyImport.Message(
+            let later = AurotroneWatchMessageLegacyImport.Message(
                 id: first.id, gatewayStableID: "gw-a", text: "Third", submittedAtMs: 3)
             let recovered = try await self.journal.importLegacy(
                 .init(messages: [later], recentMessageIDs: []), nowMs: self.now)
@@ -2979,9 +2979,9 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
     @Test func `an expired modern row cannot consume the only legacy body`() async throws {
         let command = try await self.command()
         _ = try await self.journal.admit(command, nowMs: self.now)
-        let note = OWatchMessageLegacyImport.Message(
+        let note = AurotroneWatchMessageLegacyImport.Message(
             id: command.commandId, gatewayStableID: "gw-a", text: "Only old text", submittedAtMs: nil)
-        let source = OWatchMessageLegacyImport(messages: [note], recentMessageIDs: [])
+        let source = AurotroneWatchMessageLegacyImport(messages: [note], recentMessageIDs: [])
         let held = try await self.journal.importLegacy(source, nowMs: command.expiresAtMs)
         #expect(try await self.journal.pruneExpired(nowMs: command.expiresAtMs) == 1)
         #expect(try await self.journal.importLegacy(source, nowMs: command.expiresAtMs) == held)
@@ -2999,11 +2999,11 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
         if repaired {
             _ = try await self.context(gatewayID: "gw-forgotten")
         }
-        let fresh = OWatchMessageLegacyImport.Message(
+        let fresh = AurotroneWatchMessageLegacyImport.Message(
             id: "other-gateway", gatewayStableID: "gw-a", text: "independent text", submittedAtMs: nil)
-        let ambiguous = OWatchMessageLegacyImport.Message(
+        let ambiguous = AurotroneWatchMessageLegacyImport.Message(
             id: "unseen-before-forget", gatewayStableID: "gw-forgotten", text: "preserve source", submittedAtMs: nil)
-        let source = OWatchMessageLegacyImport(messages: [fresh, ambiguous], recentMessageIDs: [])
+        let source = AurotroneWatchMessageLegacyImport(messages: [fresh, ambiguous], recentMessageIDs: [])
         let held = try await self.journal.importLegacy(source, nowMs: self.now)
         #expect(held.compactMap(\.displayText) == [ambiguous.text])
         #expect(try await self.journal.importLegacy(source, nowMs: self.now) == held)
@@ -3011,9 +3011,9 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
     }
 
     @Test func `legacy import identities preserve exact UTF8 bytes`() async throws {
-        let first = OWatchMessageLegacyImport.Message(
+        let first = AurotroneWatchMessageLegacyImport.Message(
             id: "legacy-\u{E9}", gatewayStableID: "gw-a", text: "first", submittedAtMs: nil)
-        let second = OWatchMessageLegacyImport.Message(
+        let second = AurotroneWatchMessageLegacyImport.Message(
             id: "legacy-e\u{301}", gatewayStableID: "gw-a", text: "second", submittedAtMs: nil)
         try await self.journal.importLegacy(.init(messages: [first], recentMessageIDs: []), nowMs: self.now)
         try await self.journal.importLegacy(.init(messages: [second], recentMessageIDs: []), nowMs: self.now)
@@ -3026,7 +3026,7 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
     }
 
     @Test func `failed legacy import commits neither partial rows nor its marker`() async throws {
-        let snapshot = OWatchMessageLegacyImport(messages: [
+        let snapshot = AurotroneWatchMessageLegacyImport(messages: [
             .init(id: "first", gatewayStableID: "gw-a", text: "first text", submittedAtMs: nil),
             .init(id: "reject", gatewayStableID: "gw-a", text: "second text", submittedAtMs: nil),
         ], recentMessageIDs: [])
@@ -3037,7 +3037,7 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
             """)
         }
         await #expect(throws: DatabaseError.self) { try await self.journal.importLegacy(snapshot, nowMs: self.now) }
-        await #expect(throws: OWatchChatDeliveryError.self) {
+        await #expect(throws: AurotroneWatchChatDeliveryError.self) {
             _ = try await self.journal.route(gatewayStableID: "gw-a")
         }
         #expect(try await self.journal.entries().isEmpty)
@@ -3050,14 +3050,14 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
         let input = try await command()
         _ = try await self.journal.admit(input, nowMs: self.now)
         #expect(try await self.journal.pruneExpired(nowMs: input.expiresAtMs) == 1)
-        await #expect(throws: OWatchChatDeliveryError.self) {
+        await #expect(throws: AurotroneWatchChatDeliveryError.self) {
             _ = try await self.journal.admit(input, nowMs: input.expiresAtMs)
         }
-        let future = OWatchChatDeliveryCommand(
+        let future = AurotroneWatchChatDeliveryCommand(
             context: input.context, commandId: "future",
-            submittedAtMs: self.now + OWatchChatDeliveryCodec.maxFutureSkewMs + 1,
+            submittedAtMs: self.now + AurotroneWatchChatDeliveryCodec.maxFutureSkewMs + 1,
             body: .chat(text: "future"))
-        await #expect(throws: OWatchChatDeliveryError.self) { _ = try await self.journal.admit(
+        await #expect(throws: AurotroneWatchChatDeliveryError.self) { _ = try await self.journal.admit(
             future,
             nowMs: self.now) }
         #expect(try await self.journal.entries().isEmpty)
@@ -3079,19 +3079,19 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
 
     @Test func `Watch pending capacity rejects before admission and accepted work frees a slot`() async throws {
         let target = try await context()
-        for index in 0..<OWatchChatDeliveryCodec.maxPendingCommands {
+        for index in 0..<AurotroneWatchChatDeliveryCodec.maxPendingCommands {
             _ = try await self.journal.admit(
                 .init(
                     context: target, commandId: "queued-\(index)", submittedAtMs: self.now, body: .chat(
                         text: "queued")),
                 nowMs: self.now)
         }
-        let extra = OWatchChatDeliveryCommand(
+        let extra = AurotroneWatchChatDeliveryCommand(
             context: target, commandId: "overflow", submittedAtMs: now, body: .chat(text: "overflow"))
-        await #expect(throws: OWatchChatDeliveryError.self) { _ = try await self.journal.admit(
+        await #expect(throws: AurotroneWatchChatDeliveryError.self) { _ = try await self.journal.admit(
             extra,
             nowMs: self.now) }
-        #expect(try await self.journal.entries().count == OWatchChatDeliveryCodec.maxPendingCommands)
+        #expect(try await self.journal.entries().count == AurotroneWatchChatDeliveryCodec.maxPendingCommands)
         let first = try #require(try await journal.entries().first?.command)
         let claimed = try #require(try await journal.claim(
             first,
@@ -3104,7 +3104,7 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
         let input = try await command()
         _ = try await self.journal.admit(input, nowMs: self.now)
         try await store
-            .storeSessionRoutingIdentity(#require(OChatSessionRoutingIdentity(contract: "global|main|other")))
+            .storeSessionRoutingIdentity(#require(AurotroneChatSessionRoutingIdentity(contract: "global|main|other")))
         #expect(try await self.journal.claim(
             input,
             nowMs: self.now) == nil)
@@ -3124,7 +3124,7 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
         _ = try await self.claim(first)
         _ = try await self.claim(second)
         try self.databases.stageGatewayRemoval(gatewayID: "gw-a")
-        let reopened = try OClientDatabases(directoryURL: self.directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: self.directory)
         defer { try? reopened.close() }
         try await reopened.watchMessages.recoverInterruptedWork(nowMs: self.now)
         let recovered = try await reopened.watchMessages.pendingReceipts()
@@ -3148,12 +3148,12 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
         true,
     ]) func `first Watch journal use prunes expired fresh copies`(subscription: Bool) async throws {
         let target = try await self.context()
-        let past = self.now - OWatchChatDeliveryCodec.lifetimeMs - 1000
-        let input = OWatchChatDeliveryCommand(
+        let past = self.now - AurotroneWatchChatDeliveryCodec.lifetimeMs - 1000
+        let input = AurotroneWatchChatDeliveryCommand(
             context: target, commandId: "expired-before-open", submittedAtMs: past,
             body: .chat(text: "expired fixture"))
         _ = try await self.journal.admit(input, nowMs: past)
-        let entries: [OWatchMessageEntry]
+        let entries: [AurotroneWatchMessageEntry]
         if subscription {
             let observation = try await self.journal.changes()
             var changes = observation.makeAsyncIterator()
@@ -3172,16 +3172,16 @@ final class WatchMessageJournalStoreTests: ClientDatabaseTestSuite, @unchecked S
         let input = try await command()
         _ = try await self.journal.admit(input, nowMs: self.now)
         let older = try DatabaseQueue(path: directory
-            .appendingPathComponent(OClientDatabases.clientStateFilename).path)
+            .appendingPathComponent(AurotroneClientDatabases.clientStateFilename).path)
         defer { try? older.close() }
         var migrator = DatabaseMigrator()
-        OClientDatabases.registerClientStateMigrationsV1ThroughV5(&migrator)
-        OClientDatabases.registerClientStateMigrationsV6ThroughV8(&migrator)
+        AurotroneClientDatabases.registerClientStateMigrationsV1ThroughV5(&migrator)
+        AurotroneClientDatabases.registerClientStateMigrationsV6ThroughV8(&migrator)
         try migrator.migrate(older)
         // The unchanged routing writer names its fields, so an older refresh
         // preserves the generation that only the new Watch flow understands.
         try await store
-            .storeSessionRoutingIdentity(#require(OChatSessionRoutingIdentity(contract: "per-sender|main|main")))
+            .storeSessionRoutingIdentity(#require(AurotroneChatSessionRoutingIdentity(contract: "per-sender|main|main")))
         let generation = try await older.read { db in
             try String.fetchOne(
                 db,

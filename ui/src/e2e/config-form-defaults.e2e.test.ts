@@ -33,7 +33,7 @@ async function expectApplyChanges(page: Page) {
   await expect
     .poll(async () => {
       await page.clock.runFor(1_000);
-      return page.locator("o-settings-save-indicator").textContent();
+      return page.locator("aurotrone-settings-save-indicator").textContent();
     })
     .toContain("Apply changes");
   await page.clock.resume();
@@ -289,7 +289,7 @@ suite.define(() => {
         },
       });
       await expect
-        .poll(() => page.locator("o-settings-save-indicator").textContent())
+        .poll(() => page.locator("aurotrone-settings-save-indicator").textContent())
         .toBe("Saving…");
 
       await expect.poll(() => modeRow.locator("select").inputValue()).toBe("__unset__");

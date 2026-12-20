@@ -1,6 +1,6 @@
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SqliteCommittedFact } from "../infra/sqlite-commit-receipt.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
@@ -9,11 +9,11 @@ import { agentDeletionJournalPublication } from "../state/agent-deletion-journal
 import type { AgentLifecycleStoreFacts } from "../state/agent-lifecycle-read.worker.js";
 import { agentProvenancePublication } from "../state/agent-provenance-publication.js";
 import type { AgentProvenance } from "../state/agent-provenance.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db-contract.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { captureOStateReadWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db-contract.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateReadWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import type { StateDomainChange } from "../state/state-domain-publication.js";
 import { resolveAgentConfig } from "./agent-scope-config.js";
 
@@ -24,12 +24,12 @@ export type AgentLifecycleBinding = Readonly<{
 
 type LifecycleFacts = Partial<AgentLifecycleStoreFacts>;
 type LifecycleStore = {
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
   agents: Map<string, LifecycleFacts>;
 };
 
 const lifecycleStores = resolveGlobalSingleton(
-  Symbol.for("o.agentLifecycleStores"),
+  Symbol.for("aurotrone.agentLifecycleStores"),
   () => {
     const stores = new Map<string, LifecycleStore>();
     function applyFacts<T>(
@@ -82,9 +82,9 @@ function knownLifecycleFacts(facts: LifecycleFacts | undefined): facts is AgentL
 
 async function readLifecycleFactsInWorker(
   agentId: string,
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
 ): Promise<AgentLifecycleStoreFacts> {
-  const context = captureOStateReadWorkerContext({
+  const context = captureAurotroneStateReadWorkerContext({
     path: options.database?.path ?? options.path,
     env: options.env,
   });
@@ -101,7 +101,7 @@ async function readLifecycleFactsInWorker(
   }
   const pending = prepared ?? {};
   store.agents.set(agentId, pending);
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "agentLifecycle.read", input: agentId },
     { context, current: true },
@@ -116,16 +116,16 @@ async function readLifecycleFactsInWorker(
   return knownLifecycleFacts(observed) ? observed : { deletionBlocked: true, provenance: null };
 }
 
-function bindLifecycleAdmission(agentId: string, options: OStateDatabaseOptions) {
+function bindLifecycleAdmission(agentId: string, options: AurotroneStateDatabaseOptions) {
   const readRefusal = bindAgentDatabaseAdmissionRefusalReader(options);
-  return (config: OConfig) =>
+  return (config: AurotroneConfig) =>
     Boolean(resolveAgentConfig(config, agentId)) && !readRefusal(agentId);
 }
 
 export async function captureAgentLifecycleBinding(
-  getConfig: () => OConfig,
+  getConfig: () => AurotroneConfig,
   agentId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<AgentLifecycleBinding | undefined> {
   const capturedOptions = {
     path: options.database?.path ?? options.path,
@@ -144,9 +144,9 @@ export async function captureAgentLifecycleBinding(
 }
 
 export async function matchesAgentLifecycleBindingAsync(
-  getConfig: () => OConfig,
+  getConfig: () => AurotroneConfig,
   binding: AgentLifecycleBinding,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<boolean> {
   const capturedBinding = structuredClone(binding);
   const capturedOptions = {
@@ -167,25 +167,25 @@ export async function matchesAgentLifecycleBindingAsync(
 }
 
 export function matchesAgentLifecycleBinding(
-  config: OConfig,
+  config: AurotroneConfig,
   binding: AgentLifecycleBinding,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): boolean {
   return bindAgentLifecycleMatcher(binding, options)(config);
 }
 
 export function bindAgentLifecycleMatcher(
   binding: AgentLifecycleBinding,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ) {
   const id = normalizeAgentId(binding.agentId);
   const admitted = bindLifecycleAdmission(id, options);
   const pathname = path.resolve(
     options.database?.path ??
       options.path ??
-      resolveOStateSqlitePath(options.env ?? process.env),
+      resolveAurotroneStateSqlitePath(options.env ?? process.env),
   );
-  return (config: OConfig) => {
+  return (config: AurotroneConfig) => {
     if (id !== binding.agentId || !admitted(config)) {
       return false;
     }

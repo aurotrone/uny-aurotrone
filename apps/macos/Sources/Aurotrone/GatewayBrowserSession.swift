@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-import OKit
+import AurotroneKit
 
 enum GatewayBrowserSessionError: LocalizedError, Equatable {
     case invalidSession

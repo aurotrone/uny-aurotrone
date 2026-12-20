@@ -1,5 +1,5 @@
 import { listAgentIds, resolveAgentDir, resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export type MemoryDoctorAgentScope = {
   agentId: string;
@@ -7,7 +7,7 @@ export type MemoryDoctorAgentScope = {
   workspaceDir: string;
 };
 
-export function resolveMemoryDoctorAgentScopes(cfg: OConfig): MemoryDoctorAgentScope[] {
+export function resolveMemoryDoctorAgentScopes(cfg: AurotroneConfig): MemoryDoctorAgentScope[] {
   return listAgentIds(cfg).map((agentId) => ({
     agentId,
     agentDir: resolveAgentDir(cfg, agentId),

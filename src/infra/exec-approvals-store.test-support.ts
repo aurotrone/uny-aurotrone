@@ -24,7 +24,7 @@ type ExecApprovalsStoreTestApi = {
 
 function getTesting(): ExecApprovalsStoreTestApi {
   return (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.execApprovalsStoreTestApi")
+    Symbol.for("aurotrone.execApprovalsStoreTestApi")
   ] as ExecApprovalsStoreTestApi;
 }
 

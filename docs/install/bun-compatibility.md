@@ -16,7 +16,7 @@ Node fallback and build processes accept Node **24.16.0+ on 24.x, or 26.1.0+**. 
 
 Aurotrone supports only the **latest stable Bun release (currently 1.4.4)** and the **pinned Aurotrone Bun fork**. Older stock releases are rejected before CLI or Gateway work, even if their SQLite checks pass. Both supported runtimes require an available **`node:sqlite`** API and the same [WAL-safe SQLite floor as Node](/install/node-compatibility#why-the-floors-exist).
 
-Stock Bun 1.4.4 adds the eMudhra compromised-key blocklist for full handshakes, but this is partial remediation: saved TLS sessions can retain earlier authorization, and QUIC early data can bypass changed trust policy. The pinned Aurotrone fork includes the current-trust session and early-data repair in [Bun #213](https://github.com/o/bun/pull/213), published as `o-v1.4.4-20261026-191755ec11-webkit-b82bc917e9`. Its detailed incident/session/product proof is native macOS ARM64; other release targets have build and smoke checks, with shared Windows compatibility checks on x64 and ARM64. See [the exact shared pin and qualification limits](https://github.com/aurotrone/aurotrone/blob/main/contributing/ci/pipeline.md#test-runtime-selection). Use a supported patched Node runtime or the qualified pinned fork for current compromised-key rejection. Publication and a source pin do not update an existing installation or establish fleet delivery.
+Stock Bun 1.4.4 adds the eMudhra compromised-key blocklist for full handshakes, but this is partial remediation: saved TLS sessions can retain earlier authorization, and QUIC early data can bypass changed trust policy. The pinned Aurotrone fork includes the current-trust session and early-data repair in [Bun #213](https://github.com/aurotrone/bun/pull/213), published as `aurotrone-v1.4.4-20261026-191755ec11-webkit-b82bc917e9`. Its detailed incident/session/product proof is native macOS ARM64; other release targets have build and smoke checks, with shared Windows compatibility checks on x64 and ARM64. See [the exact shared pin and qualification limits](https://github.com/aurotrone/aurotrone/blob/main/contributing/ci/pipeline.md#test-runtime-selection). Use a supported patched Node runtime or the qualified pinned fork for current compromised-key rejection. Publication and a source pin do not update an existing installation or establish fleet delivery.
 
 | Platform | SQLite library Bun uses                       | Extension loading              | What Aurotrone does                                 |
 | -------- | --------------------------------------------- | ------------------------------ | -------------------------------------------------- |
@@ -28,7 +28,7 @@ The platform defaults come from [Bun's SQLite build policy](https://github.com/o
 
 ## macOS app private runtime
 
-Both desktop apps and CI consume the single `scripts/lib/o-bun.json` pin.
+Both desktop apps and CI consume the single `scripts/lib/aurotrone-bun.json` pin.
 Every repin requires both CI's paired Bun replay and Bun-only smoke, and the
 native macOS app's checks and two-binary test set; a failure in either blocks the
 pin for all consumers. See [shared runtime pin](https://github.com/aurotrone/aurotrone/blob/main/contributing/platforms/mac/dev-setup.md#shared-bun-pin-and-repin-gate).
@@ -40,7 +40,7 @@ app. Windows Tauri uses the same shared runtime owner when its pin includes a si
 Windows fork build. Without that entry, local setup reports the missing runtime
 and remote connections remain available; an unsigned dry-run is not shippable.
 
-O.app bundles a pinned [Aurotrone Bun fork](https://github.com/o/bun),
+Aurotrone.app bundles a pinned [Aurotrone Bun fork](https://github.com/aurotrone/bun),
 the full matching Aurotrone package, and a signed SQLite library that meets the
 WAL safety floor and supports extension loading. Its private `node worker` and
 Chrome-extension setup run on that Bun executable with
@@ -100,7 +100,7 @@ Package-update recovery retains the library selected during Bun admission. On ma
 Set `AUROTRONE_SQLITE_LIBRARY` in the process environment before starting Aurotrone to override discovery:
 
 ```sh
-AUROTRONE_SQLITE_LIBRARY=/path/to/libsqlite3.dylib bun o.mjs gateway
+AUROTRONE_SQLITE_LIBRARY=/path/to/libsqlite3.dylib bun aurotrone.mjs gateway
 ```
 
 On macOS, `aurotrone gateway install --runtime bun`, `aurotrone node install --runtime bun`, and wrapper-based installs persist `AUROTRONE_SQLITE_LIBRARY` and `HOMEBREW_PREFIX` from the installing shell into the managed service definition, so the service selects the same library. To change these values for an already-installed service, reinstall with `aurotrone gateway install --runtime bun --force` (or `aurotrone node install --runtime bun --force` for a managed node host) from a shell with the desired values; a bare reinstall of an already-loaded service is a no-op. Direct Node-runtime services never persist them.
@@ -166,11 +166,11 @@ The existing service install/restart path retains the recorded Bun pin. Node spl
 Doctor and `aurotrone update repair` from another installation leave this Bun
 Gateway at its own root. Explicit repair reports the installation drift and
 refuses maintenance before stopping the service. Use
-`<bun> <service-root>/o.mjs update repair` or
-`<bun> <service-root>/o.mjs doctor --fix` for repair from the service's
+`<bun> <service-root>/aurotrone.mjs update repair` or
+`<bun> <service-root>/aurotrone.mjs doctor --fix` for repair from the service's
 installation.
 
-First installs and updater staging without a persistent Node require `AUROTRONE_PACKAGE_BUN_LAUNCHER` set to the absolute Bun executable that launches the CLI. The updater sets it automatically when running under Bun; an app must set it for its first `bun add -g --trust o@<version>`. Preinstall validates that launcher as Bun 1.4.4+ without spawning absent or nonexecutable Node candidates. Without the marker, preinstall still requires a persistent Node; a Node found on PATH must satisfy the package's Node requirements even when the marker is set.
+First installs and updater staging without a persistent Node require `AUROTRONE_PACKAGE_BUN_LAUNCHER` set to the absolute Bun executable that launches the CLI. The updater sets it automatically when running under Bun; an app must set it for its first `bun add -g --trust aurotrone@<version>`. Preinstall validates that launcher as Bun 1.4.4+ without spawning absent or nonexecutable Node candidates. Without the marker, preinstall still requires a persistent Node; a Node found on PATH must satisfy the package's Node requirements even when the marker is set.
 
 The trusted package lifecycle creates the launcher only when Bun's existing global
 bin points to that package and no persistent Node is present. Updates create it in
@@ -188,14 +188,14 @@ subprocess, or temporary file.
 The renderer requires absolute paths without NUL, newline, or carriage return.
 For unsupported paths, installation leaves Bun's original symlink unchanged and
 Doctor reports the reason without offering launcher repair. Invoke
-`<bun> <package-root>/o.mjs` directly, with shell quoting as needed, or use
+`<bun> <package-root>/aurotrone.mjs` directly, with shell quoting as needed, or use
 single-line paths. If a released updater introduces a newline into a final path,
 the split data is never executed: the launcher exits 127 with a target-not-found
 message. Carriage-return paths remain unsupported even if a released updater
 inserts one; the strict launcher parser does not adopt that modified launcher.
 
 If the launcher is missing, relinked, or still names a moved Bun executable, run
-`<bun> <package-root>/o.mjs doctor --fix` from that installation. Doctor
+`<bun> <package-root>/aurotrone.mjs doctor --fix` from that installation. Doctor
 reports the problem and uses its existing repair consent rules. It preserves
 commands belonging to another installation. Custom Bun global-bin settings must
 be available to the installing process and Doctor; a one-off `bun --config`
@@ -288,9 +288,9 @@ config or state. Gateway startup logs include the decision and its reason.
 - **Desktop WebSockets:** Aurotrone uses the installed `ws` transport for desktop observers and paired-node desktop/portal streams. Bun 1.4.3's built-in `ws` server adapter lacks pause/resume and the Duplex stream bridge; the installed transport preserves backpressure, payload limits, and cleanup when a desktop disconnects.
 - **Lifecycle scripts:** Bun blocks dependency lifecycle scripts unless explicitly trusted with `bun pm trust`.
 - **Package scripts:** Some scripts hardcode pnpm, so `bun run` still invokes pnpm internally.
-- **PTY terminals:** macOS and Linux use Bun's native PTY without a Node runtime only on builds providing `Bun.Terminal.pause()` and `Bun.Terminal.resume()`, such as the Aurotrone Bun fork builds that also carry the [macOS child-exit fix](https://github.com/o/bun/pull/11). Other Bun releases use the Node helper and require an installed Node runtime for terminal I/O. A [standalone build](/install/standalone) made with such a Bun runs the helper from its own executable instead, so it needs no Node. Aurotrone skips Bun's `node` shim when selecting that runtime, including under `bun --bun`. Windows keeps `node-pty`.
+- **PTY terminals:** macOS and Linux use Bun's native PTY without a Node runtime only on builds providing `Bun.Terminal.pause()` and `Bun.Terminal.resume()`, such as the Aurotrone Bun fork builds that also carry the [macOS child-exit fix](https://github.com/aurotrone/bun/pull/11). Other Bun releases use the Node helper and require an installed Node runtime for terminal I/O. A [standalone build](/install/standalone) made with such a Bun runs the helper from its own executable instead, so it needs no Node. Aurotrone skips Bun's `node` shim when selecting that runtime, including under `bun --bun`. Windows keeps `node-pty`.
 - **Windows browser extension:** native messaging registration accepts only `node.exe` as the host interpreter. Run `aurotrone browser extension install` with Node on Windows.
-- **Launched desktop apps:** Node marks inherited descriptors close-on-exec at startup and Bun 1.4.3 does not, so an app that Gateway computer control launches inherits the helper's standard streams. The Gateway's 30-second cleanup timeout then stops the app when its execution closes. Aurotrone's Bun fork adopts Node's behavior in [o/bun#12](https://github.com/o/bun/pull/12).
+- **Launched desktop apps:** Node marks inherited descriptors close-on-exec at startup and Bun 1.4.3 does not, so an app that Gateway computer control launches inherits the helper's standard streams. The Gateway's 30-second cleanup timeout then stops the app when its execution closes. Aurotrone's Bun fork adopts Node's behavior in [aurotrone/bun#12](https://github.com/aurotrone/bun/pull/12).
 - **SQLite handles:** Bun builds that fail the [native-close capability check](/install/bun-compatibility#sqlite-worker-lifecycle), including stock Bun 1.4.3, can retain statement handles and WAL/shared-memory files after close or disposal. Aurotrone cannot finalize them through Bun's public `node:sqlite` API and waits for worker exit. Builds with the [upstream close fix](https://github.com/oven-sh/bun/pull/40005) can use targeted cleanup after passing the check. Windows and processes without completed admission retain the conservative policy.
 - **Shared-state reads:** Successful reads reuse their worker and native reader on both lifecycle policies. With the native-close capability, idle readers close after 30 minutes and targeted cleanup can retain the worker. Without it, closing or replacing a reader waits for worker exit, including host-requested cleanup; idle readers retire with their worker, and transcript discovery retires its worker before releasing captured database aliases. Failed reads and uncertain cleanup retain their existing retirement rules on every runtime.
 - **SQLite storage workers:** A Bun broker created without the native-close capability uses one worker per distinct database, up to 64 dedicated workers within the host's 64-client cap. Clients of the same database share its worker, and closing the last client waits for worker exit. Capacity exhaustion rejects new work without interrupting existing stores. Node and Bun brokers created with the capability multiplex databases across two to eight shared workers based on available CPUs; a confirmed close releases only the closed actor, while failed or empty slots still retire.

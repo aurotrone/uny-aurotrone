@@ -1,5 +1,5 @@
-import { truncateUtf16Safe } from "o/plugin-sdk/string-coerce-runtime";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import {
   ControlUiGitHubError,
   fetchGitHubJsonPage,

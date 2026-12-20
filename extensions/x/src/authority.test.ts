@@ -1,8 +1,8 @@
-import { resolveStableChannelMessageIngress } from "o/plugin-sdk/channel-ingress-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { clearRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
+import { resolveStableChannelMessageIngress } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { clearRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { registerXAllowlistMethods } from "./admin.js";
 import { openXAllowlist } from "./allowlist.js";
@@ -35,7 +35,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const accountsConfig: OConfig = {
+const accountsConfig: AurotroneConfig = {
   ...config,
   channels: {
     x: {
@@ -56,7 +56,7 @@ async function administrator(test: ReturnType<typeof fixture>) {
       addedAt: 0,
     });
   }
-  type Handler = Parameters<OPluginApi["registerGatewayMethod"]>[1];
+  type Handler = Parameters<AurotronePluginApi["registerGatewayMethod"]>[1];
   const handlers = new Map<string, Handler>();
   registerXAllowlistMethods({
     runtime: test.runtime,
@@ -79,7 +79,7 @@ async function administrator(test: ReturnType<typeof fixture>) {
         connect: {
           minProtocol: 3,
           maxProtocol: 3,
-          client: { id: "o-control-ui", version: "test", platform: "test", mode: "ui" },
+          client: { id: "aurotrone-control-ui", version: "test", platform: "test", mode: "ui" },
           scopes: ["operator.admin"],
         },
         connId: "synthetic-admin",

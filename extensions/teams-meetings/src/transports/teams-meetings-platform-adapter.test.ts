@@ -53,7 +53,7 @@ it.each([true, false])("admits capture only for its session (owner=%s)", async (
     URL,
     location: { href: CONSUMER_URL },
     window: {
-      __oTeamsMeeting: { sessionId: owns ? "session-1" : "session-2", identity: owner },
+      __aurotroneTeamsMeeting: { sessionId: owns ? "session-1" : "session-2", identity: owner },
     },
     AudioContext: function AudioContext() {
       throw new Error("capture admitted");
@@ -151,7 +151,7 @@ it("does not stamp meeting identity onto unrelated Teams pages", async () => {
   const { result, window } = await runStatusScript({ currentUrl: appUrl, leave });
 
   expect(result.inCall).toBe(false);
-  expect(window).not.toHaveProperty("__oTeamsMeeting");
+  expect(window).not.toHaveProperty("__aurotroneTeamsMeeting");
 });
 
 it.each([

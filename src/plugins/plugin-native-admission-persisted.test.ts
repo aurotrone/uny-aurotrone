@@ -2,9 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, it } from "vitest";
 import { resolveConfigWidePluginMetadataSnapshotAsync } from "../config/io.plugin-metadata.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { freezeTrustedJsonSnapshot } from "../shared/immutable-data.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { readPersistedInstalledPluginIndex } from "./installed-plugin-index-store.js";
 import { loadInstalledPluginIndex } from "./installed-plugin-index.js";
@@ -23,7 +23,7 @@ import {
 import { writeManagedNpmPlugin } from "./test-helpers/managed-npm-plugin.js";
 
 it("shares dormant installed native members until an admitted plugin updates a companion", async () => {
-  await withOTestState({ label: "installed-native-members" }, async (state) => {
+  await withAurotroneTestState({ label: "installed-native-members" }, async (state) => {
     await using resources = captureResources();
     const env = { ...state.env, AUROTRONE_BUNDLED_PLUGINS_DIR: state.path("bundled") };
     fs.mkdirSync(env.AUROTRONE_BUNDLED_PLUGINS_DIR);
@@ -40,7 +40,7 @@ it("shares dormant installed native members until an admitted plugin updates a c
     const marker = path.join(root, "addon.bin");
     fs.writeFileSync(marker, "native fixture");
     fs.writeFileSync(path.join(root, "companion.txt"), "companion");
-    const config = (enabled: boolean): OConfig => ({
+    const config = (enabled: boolean): AurotroneConfig => ({
       agents: { ownership: "explicit", entries: { main: { workspace: state.workspaceDir } } },
       plugins: {
         allow: ["native-fixture", "active-peer", "never-active"],

@@ -4,8 +4,8 @@ import {
   type Context,
   type Model,
   type Tool,
-} from "o/plugin-sdk/llm";
-import { createZeroUsageFixture } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/llm";
+import { createZeroUsageFixture } from "aurotrone/plugin-sdk/test-fixtures";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import { resolveFirstGithubToken } from "./auth.js";

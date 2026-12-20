@@ -67,7 +67,7 @@ suite.define(() => {
               .toEqual(["Alice · cards"]);
             await openRowRename(page, row);
             field = page
-              .locator('o-modal-dialog[label="Rename session"]')
+              .locator('aurotrone-modal-dialog[label="Rename session"]')
               .getByRole("textbox", { name: "Rename session" });
           }
           await field.waitFor({ state: "visible" });
@@ -115,7 +115,7 @@ suite.define(() => {
         const field = page.locator(
           surface === "header"
             ? ".chat-pane__session-title-input"
-            : 'o-modal-dialog[label="Rename session"] input',
+            : 'aurotrone-modal-dialog[label="Rename session"] input',
         );
         await openRename();
         expect(await field.inputValue()).toBe(generatedTitle);
@@ -129,7 +129,7 @@ suite.define(() => {
         if (surface === "header") {
           await page.keyboard.press("Enter");
         } else {
-          await ui.button(page.locator("o-modal-dialog"), "Save", false).click();
+          await ui.button(page.locator("aurotrone-modal-dialog"), "Save", false).click();
         }
         const patchRequest = await gateway.waitForRequest("sessions.patch");
         expect(patchRequest.params).toMatchObject({

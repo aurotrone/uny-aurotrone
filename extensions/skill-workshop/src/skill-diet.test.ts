@@ -1,9 +1,9 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import { listWorkshopChanges } from "o/plugin-sdk/skill-workshop-host-runtime";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { listWorkshopChanges } from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as libraryModule from "./library.js";
 import { getWorkshopRuntime } from "./runtime.js";
@@ -20,7 +20,7 @@ const { restoreWorkshopSkill, viewWorkshopSkill } = scoped(libraryModule);
 const { runWorkshopSkillDiet } = scoped(dietModule);
 const { resolveWorkshopSkillsDir } = scoped(skillsRootModule);
 
-let state: OTestState;
+let state: AurotroneTestState;
 const DAY_MS = 24 * 60 * 60_000;
 const NOW_MS = Date.UTC(2026, 9, 29, 12);
 const FRONTMATTER = "---\nname: deploy\ndescription: Deploy staging builds\n---\n";
@@ -111,7 +111,7 @@ async function seed(content = LIVE, ageMs = 2 * DAY_MS, name = "deploy") {
 }
 
 beforeEach(async () => {
-  state = await createOTestState({ layout: "state-only" });
+  state = await createAurotroneTestState({ layout: "state-only" });
   setRuntimeConfigSnapshot({});
 });
 
@@ -326,7 +326,7 @@ it("rechecks Workshop's live config from the completion harness before sending e
   await seed();
   const inHarness = AsyncLocalStorage.snapshot();
   const { complete, calls } = scripted({ audits: [clean] });
-  const host = await import("o/plugin-sdk/skill-workshop-host-runtime");
+  const host = await import("aurotrone/plugin-sdk/skill-workshop-host-runtime");
   const utility = await host.loadUtilityCompletion();
   vi.spyOn(host, "loadUtilityCompletion").mockResolvedValue({
     ...utility,

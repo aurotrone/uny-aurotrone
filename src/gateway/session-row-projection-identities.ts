@@ -426,7 +426,7 @@ export function createRestoredCompletionIndex(isReady: () => boolean) {
       const message = asOptionalRecord(asOptionalRecord(event)?.message);
       if (
         message?.role === "user" &&
-        asOptionalRecord(message["__o"])?.steerTargetRunId == null
+        asOptionalRecord(message["__aurotrone"])?.steerTargetRunId == null
       ) {
         if (inputKey !== undefined || typeof message.idempotencyKey !== "string") {
           return undefined;

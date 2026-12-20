@@ -1,5 +1,5 @@
-import { normalizeOpenRouterModelFamilyId } from "o/plugin-sdk/model-ref-parse";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeOpenRouterModelFamilyId } from "aurotrone/plugin-sdk/model-ref-parse";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const OPENROUTER_MISTRAL_MODEL_PREFIXES = [
   "mistralai/",

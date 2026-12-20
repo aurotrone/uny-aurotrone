@@ -5,7 +5,7 @@ import {
   bundledDistPluginFile,
   bundledPluginFile,
   bundledPluginRoot,
-} from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { withEnv, withEnvAsync } from "../test-utils/env.js";
 import { createPluginCache, withPluginCache } from "./plugin-cache.js";
@@ -33,7 +33,7 @@ async function getCreateJiti() {
 }
 
 const fixtureTempDirs: string[] = [];
-const fixtureRoot = makeTrackedTempDir("o-sdk-alias-root", fixtureTempDirs);
+const fixtureRoot = makeTrackedTempDir("aurotrone-sdk-alias-root", fixtureTempDirs);
 let tempDirIndex = 0;
 
 function writeFile(file: string, content: string) {
@@ -46,16 +46,16 @@ function makeTempDir() {
   return dir;
 }
 
-function createTrustedOPackageFixture(version: string) {
+function createTrustedAurotronePackageFixture(version: string) {
   const root = makeTempDir();
-  writeFile(path.join(root, "o.mjs"), "export {};\n");
+  writeFile(path.join(root, "aurotrone.mjs"), "export {};\n");
   writeFile(
     path.join(root, "package.json"),
     JSON.stringify(
       {
         name: "aurotrone",
         version,
-        bin: { aurotrone: "o.mjs" },
+        bin: { aurotrone: "aurotrone.mjs" },
         exports: { "./plugin-sdk/core": { default: "./dist/plugin-sdk/core.js" } },
       },
       null,
@@ -95,8 +95,8 @@ function createCoreSdkFixture() {
 
 function sdkSubpaths(aliases: Record<string, string | undefined>) {
   return Object.keys(aliases)
-    .filter((key) => key.startsWith("o/plugin-sdk/"))
-    .map((key) => key.slice("o/plugin-sdk/".length))
+    .filter((key) => key.startsWith("aurotrone/plugin-sdk/"))
+    .map((key) => key.slice("aurotrone/plugin-sdk/".length))
     .toSorted();
 }
 
@@ -115,7 +115,7 @@ function aliasesForInstalledPlugin(
   return withCwd(plugin.packageRoot, () =>
     buildPluginLoaderAliasMap(
       plugin.pluginEntry,
-      path.join(hostRoot, "o.mjs"),
+      path.join(hostRoot, "aurotrone.mjs"),
       undefined,
       "dist",
     ),
@@ -314,7 +314,7 @@ function createUserInstalledPluginSdkAliasFixture() {
   writeFile(
     externalPluginEntry,
     [
-      'import { definePluginEntry } from "o/plugin-sdk/plugin-entry";',
+      'import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";',
       'export default definePluginEntry({ id: "demo", register() {} });',
       "",
     ].join("\n"),
@@ -355,7 +355,7 @@ function expectPluginSdkAliasTargets(
   if (params.channelRuntimePath) {
     expectAliasTarget(
       aliases,
-      "o/plugin-sdk/channel-runtime-context",
+      "aurotrone/plugin-sdk/channel-runtime-context",
       params.channelRuntimePath,
     );
     expectAliasTarget(
@@ -365,7 +365,7 @@ function expectPluginSdkAliasTargets(
     );
   }
   if (params.pluginEntryPath) {
-    expectAliasTarget(aliases, "o/plugin-sdk/plugin-entry", params.pluginEntryPath);
+    expectAliasTarget(aliases, "aurotrone/plugin-sdk/plugin-entry", params.pluginEntryPath);
     expectAliasTarget(aliases, "@aurotrone/plugin-sdk/plugin-entry", params.pluginEntryPath);
   }
 }
@@ -386,8 +386,8 @@ function listPluginSdkExportedSubpaths(params: {
       params.devSourceRoot,
     ),
   )
-    .filter((key) => key.startsWith("o/plugin-sdk/"))
-    .map((key) => key.slice("o/plugin-sdk/".length))
+    .filter((key) => key.startsWith("aurotrone/plugin-sdk/"))
+    .map((key) => key.slice("aurotrone/plugin-sdk/".length))
     .toSorted();
 }
 
@@ -447,8 +447,8 @@ describe("plugin sdk alias helpers", () => {
     );
 
     expect(subpaths).toEqual(["core", "qa-runner-runtime"]);
-    expectAliasTarget(aliases, "o/plugin-sdk/qa-runner-runtime", sourceQaRunnerPath);
-    expect(aliases["o/plugin-sdk/qa-runtime"]).toBeUndefined();
+    expectAliasTarget(aliases, "aurotrone/plugin-sdk/qa-runner-runtime", sourceQaRunnerPath);
+    expect(aliases["aurotrone/plugin-sdk/qa-runtime"]).toBeUndefined();
 
     const { pluginEntry: externalEntry } = writeInstalledPluginEntry({
       installRoot: makeTempDir(),
@@ -456,9 +456,9 @@ describe("plugin sdk alias helpers", () => {
     });
     const externalAliases = withEnv(
       { AUROTRONE_ENABLE_PRIVATE_QA_CLI: undefined, NODE_ENV: undefined },
-      () => buildPluginLoaderAliasMap(externalEntry, path.join(fixture.root, "o.mjs")),
+      () => buildPluginLoaderAliasMap(externalEntry, path.join(fixture.root, "aurotrone.mjs")),
     );
-    expect(externalAliases["o/plugin-sdk/qa-runner-runtime"]).toBeUndefined();
+    expect(externalAliases["aurotrone/plugin-sdk/qa-runner-runtime"]).toBeUndefined();
   });
 
   it("does not reuse a non-private cached subpath list after private qa gets enabled", () => {
@@ -533,7 +533,7 @@ describe("plugin sdk alias helpers", () => {
     expectExportedSubpaths({
       fixture,
       cwd: fixture.root,
-      modulePath: "/tmp/tsx-cache/o-loader.js",
+      modulePath: "/tmp/tsx-cache/aurotrone-loader.js",
       expected,
     });
   });
@@ -581,14 +581,14 @@ describe("plugin sdk alias helpers", () => {
       buildPluginLoaderAliasMap(sourcePluginEntry),
     );
 
-    expectAliasTarget(aliases, "o/plugin-sdk/qa-runtime", sourceQaRuntimePath);
-    expectAliasTarget(aliases, "o/plugin-sdk/qa-channel", sourceQaChannelPath);
+    expectAliasTarget(aliases, "aurotrone/plugin-sdk/qa-runtime", sourceQaRuntimePath);
+    expectAliasTarget(aliases, "aurotrone/plugin-sdk/qa-channel", sourceQaChannelPath);
     expectAliasTarget(
       aliases,
-      "o/plugin-sdk/qa-channel-protocol",
+      "aurotrone/plugin-sdk/qa-channel-protocol",
       sourceQaChannelProtocolPath,
     );
-    expectAliasTarget(aliases, "o/plugin-sdk/qa-lab", distQaLabPath);
+    expectAliasTarget(aliases, "aurotrone/plugin-sdk/qa-lab", distQaLabPath);
   });
 
   it("aliases non-QA private plugin-sdk subpaths for trusted Codex runtime loading", () => {
@@ -629,7 +629,7 @@ describe("plugin sdk alias helpers", () => {
         other: buildPluginLoaderAliasMap(other),
         dev: buildPluginLoaderAliasMap(
           dist,
-          path.join(fixture.root, "o.mjs"),
+          path.join(fixture.root, "aurotrone.mjs"),
           undefined,
           "dist",
           devFixture.root,
@@ -650,7 +650,7 @@ describe("plugin sdk alias helpers", () => {
       for (const name of privateNames) {
         expectAliasTarget(
           map,
-          "o/plugin-sdk/" + name,
+          "aurotrone/plugin-sdk/" + name,
           path.join(root, kind, "plugin-sdk", name + (kind === "src" ? ".ts" : ".js")),
         );
       }
@@ -663,7 +663,7 @@ describe("plugin sdk alias helpers", () => {
     for (const map of [aliases.other, aliases.installedOther, aliases.shadow]) {
       expect(sdkSubpaths(map)).toEqual(["core"]);
     }
-    expect(aliases.source["o/plugin-sdk/qa-runtime"]).toBeUndefined();
+    expect(aliases.source["aurotrone/plugin-sdk/qa-runtime"]).toBeUndefined();
   });
 
   it("aliases the SSRF internal helper only for bundled local IPC owner plugins", async () => {
@@ -680,7 +680,7 @@ describe("plugin sdk alias helpers", () => {
     fs.rmSync(path.join(fixture.root, "scripts"), { force: true, recursive: true });
     writeFile(sourceSsrFInternalPath, "export const ssrfInternal = true;\n");
     writeFile(distSsrFInternalPath, "export const ssrfInternal = true;\n");
-    const ssrfInternalSpecifier = "o/plugin-sdk/ssrf-runtime-internal";
+    const ssrfInternalSpecifier = "aurotrone/plugin-sdk/ssrf-runtime-internal";
     const entryBody = [
       `import { ssrfInternal } from "${ssrfInternalSpecifier}";`,
       "export const loadedSsrFInternal = ssrfInternal;",
@@ -1005,7 +1005,7 @@ describe("plugin sdk alias helpers", () => {
 
     const aliases = withCwd(externalPluginRoot, () =>
       withEnv({ NODE_ENV: undefined }, () =>
-        buildPluginLoaderAliasMap(externalPluginEntry, path.join(fixture.root, "o.mjs")),
+        buildPluginLoaderAliasMap(externalPluginEntry, path.join(fixture.root, "aurotrone.mjs")),
       ),
     );
 
@@ -1057,11 +1057,11 @@ describe("plugin sdk alias helpers", () => {
             ? undefined
             : mode === "missing-argv"
               ? path.join(makeTempDir(), "missing-launcher")
-              : path.join(noHost ? host.root : sibling.root, "o.mjs"),
+              : path.join(noHost ? host.root : sibling.root, "aurotrone.mjs"),
         devSourceRoot: mode === "development" ? sibling.root : null,
         pluginSdkResolution: preference,
       });
-      for (const prefix of ["o/plugin-sdk", "@aurotrone/plugin-sdk"]) {
+      for (const prefix of ["aurotrone/plugin-sdk", "@aurotrone/plugin-sdk"]) {
         const specifier = `${prefix}/plugin-state-store-runtime`;
         const target = prepared.resolveAlias(specifier);
         expect(fs.realpathSync(target ?? "")).toBe(
@@ -1081,7 +1081,7 @@ describe("plugin sdk alias helpers", () => {
       sourceChannelRuntimePath,
     } = createUserInstalledPluginSdkAliasFixture();
 
-    const loaderModuleUrl = pathToFileURL(path.join(fixture.root, "o.mjs")).href;
+    const loaderModuleUrl = pathToFileURL(path.join(fixture.root, "aurotrone.mjs")).href;
 
     const aliases = withCwd(externalPluginRoot, () =>
       withEnv({ NODE_ENV: undefined }, () =>
@@ -1110,8 +1110,8 @@ describe("plugin sdk alias helpers", () => {
       withEnv(
         { NODE_ENV: undefined },
         () =>
-          buildPluginLoaderAliasMap("/tmp/tsx-cache/o-loader.js", "")[
-            "o/plugin-sdk/channel-runtime-context"
+          buildPluginLoaderAliasMap("/tmp/tsx-cache/aurotrone-loader.js", "")[
+            "aurotrone/plugin-sdk/channel-runtime-context"
           ] ?? null,
       ),
     );
@@ -1177,7 +1177,7 @@ describe("plugin sdk alias helpers", () => {
           devSourceRoot: fixture.root,
           pluginSdkResolution: mode === "javascript-source" ? "src" : "dist",
         });
-        expect(prepared.resolveAlias("o/plugin-sdk/core")).toBe(
+        expect(prepared.resolveAlias("aurotrone/plugin-sdk/core")).toBe(
           mode === "missing"
             ? undefined
             : mode === "javascript-source"
@@ -1196,19 +1196,19 @@ describe("plugin sdk alias helpers", () => {
     const { auto, dist, distAgain } = withEnv({ NODE_ENV: undefined }, () => ({
       auto: preparePluginLoaderAliases({
         modulePath: sourcePluginEntry,
-        argv1: path.join(fixture.root, "o.mjs"),
+        argv1: path.join(fixture.root, "aurotrone.mjs"),
         moduleUrl: pathToFileURL(path.join(fixture.root, "src/plugins/loader.ts")).href,
         pluginSdkResolution: "auto",
       }),
       dist: preparePluginLoaderAliases({
         modulePath: sourcePluginEntry,
-        argv1: path.join(fixture.root, "o.mjs"),
+        argv1: path.join(fixture.root, "aurotrone.mjs"),
         moduleUrl: pathToFileURL(path.join(fixture.root, "src/plugins/loader.ts")).href,
         pluginSdkResolution: "dist",
       }),
       distAgain: preparePluginLoaderAliases({
         modulePath: sourcePluginEntry,
-        argv1: path.join(fixture.root, "o.mjs"),
+        argv1: path.join(fixture.root, "aurotrone.mjs"),
         moduleUrl: pathToFileURL(path.join(fixture.root, "src/plugins/loader.ts")).href,
         pluginSdkResolution: "dist",
       }),
@@ -1217,10 +1217,10 @@ describe("plugin sdk alias helpers", () => {
     expect(distAgain).toBe(dist);
     expect(auto).not.toBe(dist);
     expect(
-      fs.realpathSync(auto.getAliasMap()["o/plugin-sdk/channel-runtime-context"] ?? ""),
+      fs.realpathSync(auto.getAliasMap()["aurotrone/plugin-sdk/channel-runtime-context"] ?? ""),
     ).toBe(fs.realpathSync(sourceChannelRuntimePath));
     expect(
-      fs.realpathSync(dist.getAliasMap()["o/plugin-sdk/channel-runtime-context"] ?? ""),
+      fs.realpathSync(dist.getAliasMap()["aurotrone/plugin-sdk/channel-runtime-context"] ?? ""),
     ).toBe(fs.realpathSync(distChannelRuntimePath));
   });
 
@@ -1283,7 +1283,7 @@ export const syntheticRuntimeMarker = {
 
     const withAlias = createJiti(sourceLoaderBaseUrl, {
       ...buildPluginLoaderJitiOptions({
-        "o/plugin-sdk/channel-outbound": copiedChannelRuntimeShim,
+        "aurotrone/plugin-sdk/channel-outbound": copiedChannelRuntimeShim,
         "@aurotrone/plugin-sdk/channel-outbound": copiedChannelRuntimeShim,
       }),
       tryNative: false,
@@ -1308,8 +1308,8 @@ export const syntheticRuntimeMarker = {
     },
     {
       name: "resolves plugin runtime module from package root when loader runs from transpiler cache path",
-      modulePath: () => "/tmp/tsx-cache/o-loader.js",
-      argv1: (root: string) => path.join(root, "o.mjs"),
+      modulePath: () => "/tmp/tsx-cache/aurotrone-loader.js",
+      argv1: (root: string) => path.join(root, "aurotrone.mjs"),
       env: { NODE_ENV: undefined },
       expected: "src" as const,
     },
@@ -1347,7 +1347,7 @@ export const syntheticRuntimeMarker = {
   it("falls back to ancestor runtime candidates when package-root markers are unavailable", () => {
     const root = makeTempDir();
     const distFile = path.join(root, "dist/plugins/runtime/index.js");
-    const loaderCachePath = path.join(root, ".cache/tsx/o-loader.js");
+    const loaderCachePath = path.join(root, ".cache/tsx/aurotrone-loader.js");
     mkdirSafeDir(path.dirname(distFile));
     mkdirSafeDir(path.dirname(loaderCachePath));
     writeFile(distFile, "export const createPluginRuntime = () => ({});\n");
@@ -1356,7 +1356,7 @@ export const syntheticRuntimeMarker = {
     expect(
       resolvePluginRuntimeModule({
         modulePath: loaderCachePath,
-        argv1: path.join(root, "bin/o"),
+        argv1: path.join(root, "bin/aurotrone"),
         pluginSdkResolution: "dist",
       }),
     ).toBe(distFile);
@@ -1366,7 +1366,7 @@ export const syntheticRuntimeMarker = {
     const root = makeTempDir();
     const distFile = path.join(root, "dist/plugins/runtime/index.js");
     const loaderCacheRoot = makeTempDir();
-    const loaderCachePath = path.join(loaderCacheRoot, "tsx/o-loader.js");
+    const loaderCachePath = path.join(loaderCacheRoot, "tsx/aurotrone-loader.js");
     const originalArgv1 = process.argv[1];
     mkdirSafeDir(path.dirname(distFile));
     mkdirSafeDir(path.dirname(loaderCachePath));
@@ -1374,7 +1374,7 @@ export const syntheticRuntimeMarker = {
     writeFile(distFile, "export const createPluginRuntime = () => ({});\n");
     writeFile(loaderCachePath, "export {};\n");
 
-    process.argv[1] = path.join(root, "bin/o");
+    process.argv[1] = path.join(root, "bin/aurotrone");
     try {
       expect(
         resolvePluginRuntimeModule({
@@ -1396,7 +1396,7 @@ export const syntheticRuntimeMarker = {
     const distFile = path.join(root, "dist/plugins/runtime/index.js");
     const loaderCacheRoot = makeTempDir();
     const cacheDistFile = path.join(loaderCacheRoot, "dist/plugins/runtime/index.js");
-    const loaderCachePath = path.join(loaderCacheRoot, "tsx/o-loader.js");
+    const loaderCachePath = path.join(loaderCacheRoot, "tsx/aurotrone-loader.js");
     mkdirSafeDir(path.dirname(distFile));
     mkdirSafeDir(path.dirname(cacheDistFile));
     mkdirSafeDir(path.dirname(loaderCachePath));
@@ -1408,7 +1408,7 @@ export const syntheticRuntimeMarker = {
     expect(
       resolvePluginRuntimeModule({
         modulePath: loaderCachePath,
-        argv1: path.join(root, "bin/o"),
+        argv1: path.join(root, "bin/aurotrone"),
         pluginSdkResolution: "dist",
       }),
     ).toBe(distFile);
@@ -1417,10 +1417,10 @@ export const syntheticRuntimeMarker = {
   it("resolves runtime fallback through symlinked startup argv", () => {
     const root = makeTempDir();
     const distFile = path.join(root, "dist/plugins/runtime/index.js");
-    const binFile = path.join(root, "bin/o");
+    const binFile = path.join(root, "bin/aurotrone");
     const shimRoot = makeTempDir();
-    const shimFile = path.join(shimRoot, "bin/o");
-    const loaderCachePath = path.join(makeTempDir(), "tsx/o-loader.js");
+    const shimFile = path.join(shimRoot, "bin/aurotrone");
+    const loaderCachePath = path.join(makeTempDir(), "tsx/aurotrone-loader.js");
     mkdirSafeDir(path.dirname(distFile));
     mkdirSafeDir(path.dirname(binFile));
     mkdirSafeDir(path.dirname(shimFile));
@@ -1441,11 +1441,11 @@ export const syntheticRuntimeMarker = {
 
   it("resolves runtime fallback through npm .bin startup argv", () => {
     const root = makeTempDir();
-    const packageRoot = path.join(root, "node_modules/o");
+    const packageRoot = path.join(root, "node_modules/aurotrone");
     const distFile = path.join(packageRoot, "dist/plugins/runtime/index.js");
     const projectDistFile = path.join(root, "dist/plugins/runtime/index.js");
-    const binFile = path.join(root, "node_modules/.bin/o");
-    const loaderCachePath = path.join(makeTempDir(), "tsx/o-loader.js");
+    const binFile = path.join(root, "node_modules/.bin/aurotrone");
+    const loaderCachePath = path.join(makeTempDir(), "tsx/aurotrone-loader.js");
     mkdirSafeDir(path.dirname(distFile));
     mkdirSafeDir(path.dirname(projectDistFile));
     mkdirSafeDir(path.dirname(binFile));
@@ -1489,18 +1489,18 @@ export const syntheticRuntimeMarker = {
 
 describe("buildPluginLoaderJitiOptions", () => {
   it("scopes the jiti cache to the durable user cache and Aurotrone install", () => {
-    const root = createTrustedOPackageFixture("2.0.0");
+    const root = createTrustedAurotronePackageFixture("2.0.0");
     const tmpDir = path.join(root, "tmp");
     const cacheRoot = path.join(root, "cache");
 
     const options = withEnv({ TMPDIR: tmpDir, XDG_CACHE_HOME: `  ${cacheRoot}  ` }, () =>
       buildPluginLoaderJitiOptions(
-        { "o/plugin-sdk/core": path.join(root, "dist/plugin-sdk/core.js") },
+        { "aurotrone/plugin-sdk/core": path.join(root, "dist/plugin-sdk/core.js") },
         { modulePath: path.join(root, "dist/plugins/loader.js") },
       ),
     );
 
-    expect(options.fsCache).toContain(path.join(cacheRoot, "o/jiti/2.0.0"));
+    expect(options.fsCache).toContain(path.join(cacheRoot, "aurotrone/jiti/2.0.0"));
     expect(options.fsCache).not.toContain(tmpDir);
     const stat = vi.spyOn(fs, "statSync");
     try {
@@ -1522,7 +1522,7 @@ describe("buildPluginLoaderJitiOptions", () => {
   it.each(["   ", "relative/cache"])(
     "ignores non-absolute XDG cache roots (%j)",
     (xdgCacheHome) => {
-      const root = createTrustedOPackageFixture("2.0.0");
+      const root = createTrustedAurotronePackageFixture("2.0.0");
       const homeDir = path.join(root, "home");
       const options = withEnv(
         {
@@ -1539,14 +1539,14 @@ describe("buildPluginLoaderJitiOptions", () => {
             ? path.join(homeDir, "Library/Caches")
             : path.join(homeDir, ".cache");
 
-      expect(options.fsCache).toContain(path.join(platformCacheRoot, "o/jiti/2.0.0"));
+      expect(options.fsCache).toContain(path.join(platformCacheRoot, "aurotrone/jiti/2.0.0"));
     },
   );
 
   it.skipIf(process.platform !== "win32")(
     "uses an absolute Windows local application-data cache root",
     () => {
-      const root = createTrustedOPackageFixture("2.0.0");
+      const root = createTrustedAurotronePackageFixture("2.0.0");
       const localAppData = path.join(root, "local-app-data");
       const options = withEnv(
         {
@@ -1557,12 +1557,12 @@ describe("buildPluginLoaderJitiOptions", () => {
         () => buildPluginLoaderJitiOptions({}, { modulePath: path.join(root, "dist/plugins") }),
       );
 
-      expect(options.fsCache).toContain(path.join(localAppData, "o/jiti/2.0.0"));
+      expect(options.fsCache).toContain(path.join(localAppData, "aurotrone/jiti/2.0.0"));
     },
   );
 
   it.each(["JITI_FS_CACHE", "JITI_CACHE"])("honors the %s filesystem-cache opt-out", (envKey) => {
-    const root = createTrustedOPackageFixture("2.0.0");
+    const root = createTrustedAurotronePackageFixture("2.0.0");
     const options = withEnv(
       {
         JITI_FS_CACHE: envKey === "JITI_FS_CACHE" ? "false" : undefined,
@@ -1576,7 +1576,7 @@ describe("buildPluginLoaderJitiOptions", () => {
   });
 
   it("keeps deferred jiti imports working after the temporary directory is deleted", async () => {
-    const root = createTrustedOPackageFixture("2.0.0");
+    const root = createTrustedAurotronePackageFixture("2.0.0");
     const transientTmpRoot = path.join(root, "tmp");
     const durableCacheRoot = path.join(root, "cache");
     const sourceRoot = path.join(root, "source");
@@ -1608,7 +1608,7 @@ describe("buildPluginLoaderJitiOptions", () => {
         fs.rmSync(transientTmpRoot, { recursive: true, force: true });
 
         await expect(parent.loadChild()).resolves.toMatchObject({ marker: "still-delivered" });
-        expect(String(options.fsCache)).toContain(path.join(durableCacheRoot, "o/jiti"));
+        expect(String(options.fsCache)).toContain(path.join(durableCacheRoot, "aurotrone/jiti"));
         expect(fs.readdirSync(String(options.fsCache)).some((file) => file.includes("child"))).toBe(
           true,
         );

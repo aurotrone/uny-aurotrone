@@ -1,9 +1,9 @@
-import { resolveExecApprovalsDisplayPath } from "o/plugin-sdk/exec-approvals-runtime";
-import type { HealthCheckContext, HealthFinding } from "o/plugin-sdk/health";
+import { resolveExecApprovalsDisplayPath } from "aurotrone/plugin-sdk/exec-approvals-runtime";
+import type { HealthCheckContext, HealthFinding } from "aurotrone/plugin-sdk/health";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty as normalizePolicyChannelId,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { policyRoutingRules } from "../policy-routing.js";
 import {
   collectPolicyEvidence,
@@ -123,7 +123,7 @@ async function evaluatePolicyUncached(ctx: HealthCheckContext): Promise<PolicyEv
       source: "policy",
       path: policyFile.displayName,
       target: `oc://${policyFile.ocDocName}`,
-      requirement: "oc://o.config/plugins/entries/policy/config/expectedHash",
+      requirement: "oc://aurotrone.config/plugins/entries/policy/config/expectedHash",
       fixHint: `Restore the approved policy artifact or update plugins.entries.policy.config.expectedHash after review.`,
     });
     return {
@@ -397,7 +397,7 @@ async function evaluatePolicyUncached(ctx: HealthCheckContext): Promise<PolicyEv
         source: "policy",
         path: "policy attestation",
         target: "oc://policy/attestation/current",
-        requirement: "oc://o.config/plugins/entries/policy/config/expectedAttestationHash",
+        requirement: "oc://aurotrone.config/plugins/entries/policy/config/expectedAttestationHash",
         fixHint: `Run policy check, review attestation ${current.attestationHash}, then update plugins.entries.policy.config.expectedAttestationHash and the supervisor/gateway accepted attestation.`,
       });
     }
@@ -561,7 +561,7 @@ function isGroupIngressDisabled(
   groupPolicies: readonly PolicyIngressEvidence[],
 ): boolean {
   const entryParent = ocPathParent(entry.source);
-  const channelDefaultsParent = "oc://o.config/channels/defaults";
+  const channelDefaultsParent = "oc://aurotrone.config/channels/defaults";
   const matches = groupPolicies
     .filter((candidate) => {
       const candidateParent = ocPathParent(candidate.source);

@@ -27,8 +27,8 @@ import { createSqliteReadOnlyWorkerScope } from "../../infra/sqlite-readonly-wor
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
 import * as processIdentity from "../../shared/pid-alive.js";
 import { stateNativeProcessEntrypoints } from "../../state/native-process-runtime.test-support.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
 import { createCommandResult as commandResult } from "../../test-utils/npm-spec-install-test-helpers.js";
 import { mockProcessPlatform } from "../../test-utils/vitest-spies.js";
@@ -274,7 +274,7 @@ let configPath: string;
 let run: NonNullable<UpdateCommandOptions["run"]>;
 let envSnapshot: Awaited<ReturnType<typeof createServiceActivationFixture>>["envSnapshot"];
 let servingOwner: Awaited<ReturnType<typeof createServiceActivationFixture>>["servingOwner"];
-function fixtureSystemdTarget(unitName = "o-gateway.service") {
+function fixtureSystemdTarget(unitName = "aurotrone-gateway.service") {
   return {
     scope: mocks.systemScope ? ("system" as const) : ("user" as const),
     unitName,
@@ -292,7 +292,7 @@ const gatewayArgs = (port = "19305") => [
 const portUsage = (port: number, busy: boolean) => ({
   port,
   status: busy ? ("busy" as const) : ("free" as const),
-  listeners: busy ? [{ pid: 4242, command: "o-gateway" }] : [],
+  listeners: busy ? [{ pid: 4242, command: "aurotrone-gateway" }] : [],
   hints: [],
 });
 const stopForUpdate = (updateInstallKind: "package" | "git" = "package") =>
@@ -366,7 +366,7 @@ beforeEach(async () => {
   mocks.command.mockResolvedValue({
     programArguments: gatewayArgs(),
     environment: { HOME: root },
-    sourcePath: "/etc/systemd/system/o-gateway.service",
+    sourcePath: "/etc/systemd/system/aurotrone-gateway.service",
   });
   mocks.child.mockReset().mockImplementation(async (args) => {
     expect(args).toContain("restart");
@@ -383,7 +383,7 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   await servingOwner.release();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   envSnapshot.restore();
   clearRuntimeConfigSnapshot();
   vi.restoreAllMocks();
@@ -398,7 +398,7 @@ describe("preserved update activation with real version guards", () => {
     let exited: Promise<unknown> | undefined;
     let released = false;
     let startupReads = 0;
-    const serviceEnv = { ...run.env, AUROTRONE_SYSTEMD_UNIT: "o-selected.service" };
+    const serviceEnv = { ...run.env, AUROTRONE_SYSTEMD_UNIT: "aurotrone-selected.service" };
     const service = resolveGatewayService();
     vi.spyOn(gatewayService, "resolveGatewayService").mockReturnValue({
       ...service,
@@ -418,7 +418,7 @@ describe("preserved update activation with real version guards", () => {
       },
     });
     mocks.child.mockImplementation(async () => {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       holder = spawn(
         executable,
         [
@@ -427,7 +427,7 @@ describe("preserved update activation with real version guards", () => {
           "-e",
           `import { acquireGatewayStateOwner } from ${JSON.stringify(ownerUrl.href)};
            const owner = acquireGatewayStateOwner({
-             databasePath: ${JSON.stringify(resolveOStateSqlitePath(run.env))},
+             databasePath: ${JSON.stringify(resolveAurotroneStateSqlitePath(run.env))},
              payload: { pid: process.pid, role: "sqlite-maintenance", createdAt: new Date().toISOString() }
            });
            process.on("message", () => { owner.release(); process.send("released"); });
@@ -602,7 +602,7 @@ describe("preserved update activation with real version guards", () => {
             const command = await mocks.command(process.env);
             mocks.command.mockResolvedValue({
               ...command,
-              programArguments: ["/foreign/o", "gateway"],
+              programArguments: ["/foreign/aurotrone", "gateway"],
             });
           }
           return commandResult({
@@ -770,10 +770,10 @@ describe("preserved update activation with real version guards", () => {
       const stateDir = path.join(root, profile === "second" ? ".aurotrone-second" : ".aurotrone");
       const unit =
         change === "unit"
-          ? "o-gateway-custom.service"
+          ? "aurotrone-gateway-custom.service"
           : profile === "second"
-            ? "o-gateway-second.service"
-            : "o-gateway.service";
+            ? "aurotrone-gateway-second.service"
+            : "aurotrone-gateway.service";
       mocks.command.mockResolvedValue({
         ...(await mocks.command(process.env)),
         programArguments: gatewayArgs("19002"),
@@ -846,7 +846,7 @@ describe("preserved update activation with real version guards", () => {
     "preserves LaunchAgent artifacts during parent %s activation",
     async (scenario) => {
       mockProcessPlatform("darwin");
-      const label = "ai.o.gateway";
+      const label = "ai.aurotrone.gateway";
       const plistPath = resolveLaunchAgentPlistPath(process.env);
       const envPath = resolveLaunchAgentEnvironmentReadOptions(
         process.env,

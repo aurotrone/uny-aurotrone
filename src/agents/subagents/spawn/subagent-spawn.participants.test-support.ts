@@ -23,7 +23,7 @@ import {
   resolvePreparedRunAdmission,
   type AdmittedRunContext,
 } from "../../admitted-run-context.js";
-import { createOCodingToolsInternalAsync } from "../../agent-tools.js";
+import { createAurotroneCodingToolsInternalAsync } from "../../agent-tools.js";
 import type { EmbeddedAgentRunResult } from "../../embedded-agent.js";
 import { advancePreparedModelRuntimeConfig } from "../../prepared-model-runtime.js";
 import { requesterCreatorProfileId, type RequesterOrigin } from "../../requester-origin.js";
@@ -144,7 +144,7 @@ export function registerParticipantSpawnCases(
           if (visible) {
             expect(params.userTurnTranscriptRecorder?.hasPersisted()).toBe(true);
             expect(params.userTurnTranscriptRecorder?.getPersistedMessage?.()).toMatchObject({
-              __o: { senderId: "agent:main" },
+              __aurotrone: { senderId: "agent:main" },
               provenance: {
                 kind: "inter_session",
                 sourceSessionKey: parentSessionKey,
@@ -153,7 +153,7 @@ export function registerParticipantSpawnCases(
             });
           }
           const tools = queued
-            ? await createOCodingToolsInternalAsync({
+            ? await createAurotroneCodingToolsInternalAsync({
                 config: params.config,
                 agentId: params.agentId,
                 sessionKey: params.sessionKey,

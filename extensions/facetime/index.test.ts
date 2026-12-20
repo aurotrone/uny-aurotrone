@@ -1,4 +1,4 @@
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { beforeEach, expect, it, vi } from "vitest";
 
 type TestRuntime = ReturnType<typeof makeRuntime>;

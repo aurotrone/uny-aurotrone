@@ -1,11 +1,11 @@
-import type { EngineConnection } from "o/plugin-sdk/database-engine-worker-runtime";
+import type { EngineConnection } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
 import {
   executeSqliteQuerySync,
   getNodeSqliteKysely,
   runSqliteImmediateTransactionSync,
   sqliteStringSet,
   tableExists,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import type { MemoryOriginDeletion } from "./memory-entry-origins-task.js";
 
 type OriginDatabase = {

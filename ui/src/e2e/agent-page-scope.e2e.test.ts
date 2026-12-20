@@ -69,14 +69,14 @@ suite.define(() => {
           await gateway.resolveDeferred("connect");
         }
         await gateway.waitForRequest("agents.list");
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         await expectAgentName(sidebar, "Main");
         await page.keyboard.press("ControlOrMeta+k");
         await page.locator(".cmd-palette__input").fill("Reviewer");
         const result = page.getByRole("option", { name: "Reviewer reviewer", exact: true });
         await result.waitFor();
         await result.click();
-        const selectedAgent = page.locator(".settings-sidebar o-agent-select");
+        const selectedAgent = page.locator(".settings-sidebar aurotrone-agent-select");
         await selectedAgent.waitFor();
         await expect.poll(() => new URL(page.url()).pathname).toBe("/settings/agents/reviewer");
         await expectAgent(selectedAgent, "reviewer");
@@ -85,7 +85,7 @@ suite.define(() => {
             .poll(() =>
               page.evaluate(() =>
                 Object.keys(localStorage).some((key) =>
-                  key.startsWith("o.control.bootRecord.v1:"),
+                  key.startsWith("aurotrone.control.bootRecord.v1:"),
                 ),
               ),
             )

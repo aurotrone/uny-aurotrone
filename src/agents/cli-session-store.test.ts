@@ -9,7 +9,7 @@ import {
 } from "../config/sessions/session-accessor.js";
 import { captureSessionEntrySourceAssertion } from "../config/sessions/session-entry-source-authority.js";
 import type { InternalSessionEntry as SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildAgentRunTerminalOutcomeFromLifecycleEvent } from "./agent-run-terminal-outcome.js";
 import { rememberCliForkRequester, readLiveCliForkRequester } from "./cli-fork-requester.js";
 import {
@@ -30,7 +30,7 @@ import {
 import type { EmbeddedAgentRunResult } from "./embedded-agent-runner/types.js";
 
 vi.mock("./model-selection.js", () => ({
-  isCliProvider: (provider: string, _cfg?: OConfig) =>
+  isCliProvider: (provider: string, _cfg?: AurotroneConfig) =>
     ["claude-cli", "codex-cli", "google-gemini-cli"].includes(provider.trim().toLowerCase()),
   normalizeProviderId: (provider: string) => provider.trim().toLowerCase(),
 }));
@@ -72,7 +72,7 @@ const it = baseIt.extend<{ f: ReturnType<typeof createStoreFixture> }>({
     withTempSessionStore(({ storePath }) => use(createStoreFixture(storePath))),
 });
 function makeSessionEntry(overrides: Partial<SessionEntry> = {}): SessionEntry {
-  return { sessionId: "o-session-1", updatedAt: 1, ...overrides };
+  return { sessionId: "aurotrone-session-1", updatedAt: 1, ...overrides };
 }
 function nativeResult(sessionId: string, clearing = false) {
   return createRunResult({
@@ -99,7 +99,7 @@ it.for(["publish", "clear"] as const)(
   "settles a successful CLI binding %s without caller-thread entry SQL",
   async (operation, { f }) => {
     const { storePath, sessionKey } = f.target;
-    const sessionId = "test-o-session";
+    const sessionId = "test-aurotrone-session";
     const clearing = operation === "clear";
     const sessionStore = await f.seed(
       clearing ? boundEntry("stale-cli-session", { sessionId }) : makeSessionEntry({ sessionId }),
@@ -385,7 +385,7 @@ it.for([
     f.sessionStore[sessionKey] = cached;
     const beforeCache = structuredClone(f.sessionStore);
     const replacements: Partial<Record<typeof durableState, Partial<SessionEntry>>> = {
-      "session-replaced": { sessionId: "o-session-2" },
+      "session-replaced": { sessionId: "aurotrone-session-2" },
       "lifecycle-replaced": { lifecycleRevision: "replacement-lifecycle" },
       "writer-replaced": { activeWriterRunId: "replacement-writer" },
       rebound: {
@@ -461,7 +461,7 @@ it.for(["present", "missing-before-run", "missing-after-run", "missing-cache"] a
     expect(sessionStore[sessionKey]).toEqual(cleared);
     for (const value of [cleared, persisted]) {
       expect(value).toMatchObject({
-        sessionId: "o-session-1",
+        sessionId: "aurotrone-session-1",
         modelProvider: "anthropic",
         model: "claude-opus-4-6",
       });

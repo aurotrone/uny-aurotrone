@@ -11,7 +11,7 @@ import {
 import { requireNodeTool } from "../../test/helpers/node-toolchain.js";
 import { withinTest } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig, SecurityConfig } from "../config/types.o.js";
+import type { AurotroneConfig, SecurityConfig } from "../config/types.aurotrone.js";
 import { isPidAlive } from "../shared/pid-alive.js";
 import {
   killPidIfAlive,
@@ -81,7 +81,7 @@ function baseRequest(sourcePath: string): InstallPolicyRequest {
 function configWithExec(
   exec: Omit<PolicyExec, "source">,
   policy: Omit<NonNullable<SecurityConfig["installPolicy"]>, "exec"> = {},
-): OConfig {
+): AurotroneConfig {
   return {
     security: { installPolicy: { enabled: true, ...policy, exec: { source: "exec", ...exec } } },
   };
@@ -92,7 +92,7 @@ async function expectInvalidExec(exec: Omit<PolicyExec, "source">, message: stri
   expect(validation.issues.map((issue) => issue.message)).toContain(message);
 }
 
-function configWithPolicy(scriptPath: string, env: Record<string, string>): OConfig {
+function configWithPolicy(scriptPath: string, env: Record<string, string>): AurotroneConfig {
   return configWithExec({
     command: scriptPath,
     env,
@@ -117,7 +117,7 @@ describe("runInstallPolicy", () => {
   });
 
   beforeEach(async () => {
-    sourceDir = tempDirs.make("o-install-policy-", tempRoot);
+    sourceDir = tempDirs.make("aurotrone-install-policy-", tempRoot);
     scriptPath = await writePolicyScript(sourceDir);
   });
 
@@ -128,7 +128,7 @@ describe("runInstallPolicy", () => {
     return { writableDir, writableScriptPath: await writePolicyScript(writableDir) };
   }
 
-  function runPolicy(config: OConfig, options: PolicyOptions = {}) {
+  function runPolicy(config: AurotroneConfig, options: PolicyOptions = {}) {
     return runInstallPolicy({ config, request: baseRequest(sourceDir), ...options });
   }
 

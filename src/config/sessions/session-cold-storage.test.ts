@@ -15,32 +15,32 @@ import { makeAgentAssistantMessage } from "../../agents/test-helpers/agent-messa
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import { revokeSqliteDatabaseAdmissionsForPath } from "../../infra/sqlite-database-admission.js";
-import { OStateExternalOwnershipError } from "../../infra/sqlite-lifecycle-errors.js";
+import { AurotroneStateExternalOwnershipError } from "../../infra/sqlite-lifecycle-errors.js";
 import { getTrackedWorkerLifecycleSnapshot } from "../../infra/worker-cpu.js";
 import { flushLogger, setLoggerOverride } from "../../logging/logger.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { persistAgentSchemaMetadata } from "../../state/o-agent-db-metadata-write.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
+import { persistAgentSchemaMetadata } from "../../state/aurotrone-agent-db-metadata-write.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 import {
-  closeOAgentDatabaseByPath,
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  getOAgentDatabaseIfOpen,
-  openOAgentDatabase,
+  closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  getAurotroneAgentDatabaseIfOpen,
+  openAurotroneAgentDatabase,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import * as writeAdmission from "../../state/o-agent-write-admission.js";
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import * as writeAdmission from "../../state/aurotrone-agent-write-admission.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { claimOStateOwnership } from "../../state/o-state-ownership-operations.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { claimAurotroneStateOwnership } from "../../state/aurotrone-state-ownership-operations.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { formatSessionArchiveTimestamp } from "./artifacts.js";
 import {
   appendSessionTranscriptReport,
@@ -93,27 +93,27 @@ import { prepareTranscriptPayload, transcriptEventJsonSql } from "./transcript-p
 
 const tempDirs = createTempDirTracker();
 const databasePaths: string[] = [];
-const sharedDatabasePath = resolveOStateSqlitePath();
+const sharedDatabasePath = resolveAurotroneStateSqlitePath();
 
 afterEach(async () => {
   vi.restoreAllMocks();
   for (const databasePath of databasePaths.splice(0)) {
     await waitForSessionTranscriptIndexReconcile({ agentId: "main", path: databasePath });
   }
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseByPathAsync(sharedDatabasePath);
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseByPathAsync(sharedDatabasePath);
+  closeAurotroneAgentDatabasesForTest();
   tempDirs.cleanup();
 });
 
 afterAll(async () => {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 async function createFixture() {
-  const root = tempDirs.make("o-cold-roundtrip-");
-  const storePath = path.join(root, "agents", "main", "agent", "o-agent.sqlite");
+  const root = tempDirs.make("aurotrone-cold-roundtrip-");
+  const storePath = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
   databasePaths.push(storePath);
   return createSessionColdStorageFixture(storePath);
 }
@@ -146,8 +146,8 @@ function rows(fixture: Fixture, sql: string, ...params: string[]) {
 }
 
 async function retireOwner(fixture: Fixture) {
-  await closeOAgentDatabaseByPathAsync(fixture.options.path);
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabaseByPathAsync(fixture.options.path);
+  closeAurotroneAgentDatabasesForTest();
   revokeSqliteDatabaseAdmissionsForPath(fixture.options.path);
 }
 
@@ -222,7 +222,7 @@ async function createBatchFixture() {
 
 async function embedFixtureArchive(fixture: Fixture) {
   const archived = await archiveFixture(fixture);
-  runOAgentWriteTransaction(({ db: database }) => {
+  runAurotroneAgentWriteTransaction(({ db: database }) => {
     executeSqliteQuerySync(
       database,
       getNodeSqliteKysely<DB>(database)
@@ -386,7 +386,7 @@ describe("cold transcript storage workers", () => {
         ({ script }) => script === "session-accessor.sqlite-archive.worker.js",
       )?.started ?? 0;
     const leases = () =>
-      openOStateDatabase()
+      openAurotroneStateDatabase()
         .db.prepare("SELECT lease_id FROM agent_database_leases WHERE path = ? ORDER BY lease_id")
         .all(storePath);
     const baselineLeases = leases();
@@ -494,14 +494,14 @@ describe("cold transcript storage workers", () => {
   );
 
   it("bounds aggregate archive bytes per pass and continues with the remaining large transcript", async () => {
-    const root = tempDirs.make("o-cold-byte-budget-");
-    const storePath = path.join(root, "agents", "main", "agent", "o-agent.sqlite");
+    const root = tempDirs.make("aurotrone-cold-byte-budget-");
+    const storePath = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
     const options = { agentId: "main", path: storePath };
     databasePaths.push(storePath);
     const sessionIds = ["large-inactive-a", "large-inactive-b"];
     const originalHashes = new Map<string, string>();
     const transcriptHash = (sessionId: string) => {
-      const database = openOAgentDatabase(options).db;
+      const database = openAurotroneAgentDatabase(options).db;
       const hash = createHash("sha256");
       for (const row of executeSqliteQuerySync(
         database,
@@ -534,7 +534,7 @@ describe("cold transcript storage workers", () => {
     }
     const config = maintenanceConfig(storePath);
     await expectCounts(runSessionColdStorageMaintenance({ config }));
-    const database = openOAgentDatabase(options).db;
+    const database = openAurotroneAgentDatabase(options).db;
     const remaining = executeSqliteQuerySync(
       database,
       getNodeSqliteKysely<DB>(database)
@@ -579,7 +579,7 @@ describe("cold transcript storage workers", () => {
   async function createIdleFixture() {
     const fixture = await createFixture();
     await replaceSessionEntry(fixture.scope, { sessionId: currentId, updatedAt: Date.now() });
-    runOAgentWriteTransaction(({ db }) => {
+    runAurotroneAgentWriteTransaction(({ db }) => {
       executeSqliteQuerySync(
         db,
         getNodeSqliteKysely<DB>(db)
@@ -611,8 +611,8 @@ describe("cold transcript storage workers", () => {
     let unitMs = 0;
     let units = 0;
     vi.spyOn(performance, "now").mockImplementation(() => clock);
-    const write = writeAdmission.runOAgentWorkerWrite;
-    vi.spyOn(writeAdmission, "runOAgentWorkerWrite").mockImplementation(
+    const write = writeAdmission.runAurotroneAgentWorkerWrite;
+    vi.spyOn(writeAdmission, "runAurotroneAgentWorkerWrite").mockImplementation(
       <T>(...args: Parameters<typeof write<T>>) => {
         if (args[2]?.operationLabel === "session.history.free-pages") {
           units++;
@@ -662,8 +662,8 @@ describe("cold transcript storage workers", () => {
     expect(fixture.database().prepare("PRAGMA freelist_count").get()).toEqual({
       freelist_count: 0,
     });
-    await closeOAgentDatabaseByPathAsync(fixture.options.path);
-    closeOAgentDatabasesForTest();
+    await closeAurotroneAgentDatabaseByPathAsync(fixture.options.path);
+    closeAurotroneAgentDatabasesForTest();
     const pathname = fixture.scope.storePath;
     await fs.chmod(pathname, 0o400);
     const originalMode = (await fs.stat(pathname)).mode;
@@ -672,34 +672,34 @@ describe("cold transcript storage workers", () => {
       await expectCounts(maintain(fixture), 0);
       expect((await fs.stat(pathname)).mode).toBe(originalMode);
       expect(await fileHash(pathname)).toBe(originalHash);
-      expect(getOAgentDatabaseIfOpen(fixture.options)).toBeUndefined();
+      expect(getAurotroneAgentDatabaseIfOpen(fixture.options)).toBeUndefined();
     } finally {
       await fs.chmod(pathname, 0o600);
     }
   });
 
   it("archives and restores transcripts under external supervision", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "supervised-cold-storage", env: { AUROTRONE_SUPERVISOR_MODE: "external" } },
       async (state) => {
         const fixture = await createSessionColdStorageFixture(
-          path.join(state.agentDir(), "o-agent.sqlite"),
+          path.join(state.agentDir(), "aurotrone-agent.sqlite"),
         );
-        await closeOAgentDatabasesAsync();
-        await closeOStateDatabaseAsync();
-        claimOStateOwnership("fixture-supervisor", { env: state.env });
-        await closeOStateDatabaseAsync();
+        await closeAurotroneAgentDatabasesAsync();
+        await closeAurotroneStateDatabaseAsync();
+        claimAurotroneStateOwnership("fixture-supervisor", { env: state.env });
+        await closeAurotroneStateDatabaseAsync();
         await expectCounts(maintain(fixture));
         expect(readSessionColdTranscript(fixture.database(), historicalId)).toBeDefined();
-        await closeOAgentDatabasesAsync();
+        await closeAurotroneAgentDatabasesAsync();
         await expect(
           restoreSessionColdTranscript({
             ...fixture.scope,
             env: { AUROTRONE_STATE_DIR: state.stateDir },
           }),
-        ).rejects.toBeInstanceOf(OStateExternalOwnershipError);
+        ).rejects.toBeInstanceOf(AurotroneStateExternalOwnershipError);
         expect(readSessionColdTranscript(fixture.database(), historicalId)).toBeDefined();
-        await closeOAgentDatabasesAsync();
+        await closeAurotroneAgentDatabasesAsync();
         await restoreSessionColdTranscript(fixture.scope);
         expect(fixture.snapshot()).toEqual(fixture.original);
       },
@@ -708,7 +708,7 @@ describe("cold transcript storage workers", () => {
 
   it("archives several inactive sessions in one maintenance pass and restores both exactly", async () => {
     const fixture = await createBatchFixture();
-    await closeOAgentDatabaseByPathAsync(fixture.options.path);
+    await closeAurotroneAgentDatabaseByPathAsync(fixture.options.path);
     const file = path.join(path.dirname(fixture.scope.storePath), "cold-storage.log");
     await fs.writeFile(file, "");
     setLoggerOverride({ level: "info", consoleLevel: "silent", file });
@@ -741,12 +741,12 @@ describe("cold transcript storage workers", () => {
     const observeWorker = (worker: Worker) => workers.set(worker.threadId, worker);
     process.on("worker", observeWorker);
     try {
-      closeOAgentDatabasesForTest();
+      closeAurotroneAgentDatabasesForTest();
       revokeSqliteDatabaseAdmissionsForPath(fixture.options.path);
       await expectCounts(runSessionColdStorageMaintenance({ config: fixture.config }), 2);
       expect(() =>
         readTranscriptMessageByEventId(
-          openOAgentDatabase(fixture.options),
+          openAurotroneAgentDatabase(fixture.options),
           { ...fixture.scope, sessionId: historicalId },
           "history-user",
         ),
@@ -756,7 +756,7 @@ describe("cold transcript storage workers", () => {
       await retireOwner(fixture);
       await restoreSessionColdTranscript(fixture.secondScope);
       expect(fixture.snapshot()).toEqual(fixture.original);
-      await closeOAgentDatabaseByPathAsync(fixture.options.path);
+      await closeAurotroneAgentDatabaseByPathAsync(fixture.options.path);
       await flushLogger();
       const summaries = (await fs.readFile(file, "utf8"))
         .split("\n")
@@ -856,7 +856,7 @@ describe("cold transcript storage workers", () => {
     "rolls back every candidate when maintenance %s is revoked at commit",
     async (revocation) => {
       const fixture = await createBatchFixture();
-      await closeOAgentDatabaseByPathAsync(fixture.options.path);
+      await closeAurotroneAgentDatabaseByPathAsync(fixture.options.path);
       fixture.database();
       const originalWorker = archiveWorkers.runSqliteTranscriptArchiveWorkerOperation;
       const archiveDiagnostics: SqliteSessionReclamationDiagnostics[] = [];
@@ -883,7 +883,7 @@ describe("cold transcript storage workers", () => {
                 const started = performance.now();
                 revoked =
                   revocation === "database owner"
-                    ? closeOAgentDatabaseByPath(fixture.options.path)
+                    ? closeAurotroneAgentDatabaseByPath(fixture.options.path)
                     : true;
                 closeElapsedMs = performance.now() - started;
                 params.onCommitRequest();
@@ -920,7 +920,7 @@ describe("cold transcript storage workers", () => {
       expect(revoked).toBe(true);
       expect(closeElapsedMs).toBeLessThan(2_000);
       if (revocation === "database owner") {
-        await closeOAgentDatabaseByPathAsync(fixture.options.path);
+        await closeAurotroneAgentDatabaseByPathAsync(fixture.options.path);
       }
       expect(fixture.snapshot()).toEqual(fixture.original);
       expect(rows(fixture, "SELECT * FROM session_transcript_cold_archives")).toEqual([]);
@@ -931,7 +931,7 @@ describe("cold transcript storage workers", () => {
     const fixture = await createFixture();
     const protectedIds = Array.from({ length: 129 }, (_, index) => `protected-history-${index}`);
     const recentWindowAt = Date.now();
-    runOAgentWriteTransaction(({ db: database }) => {
+    runAurotroneAgentWriteTransaction(({ db: database }) => {
       const db = getNodeSqliteKysely<DB>(database);
       for (const sessionId of protectedIds) {
         executeSqliteQuerySync(
@@ -992,7 +992,7 @@ describe("cold transcript storage workers", () => {
     await appendTranscriptMessage(fixture.scope, {
       eventId: "result",
       parentId: "history-assistant",
-      message: { ...result, excludeFromContext: true, oModelPlacement: "pending" },
+      message: { ...result, excludeFromContext: true, aurotroneModelPlacement: "pending" },
     });
     await appendTranscriptMessage(fixture.scope, {
       eventId: "answer",
@@ -1014,7 +1014,7 @@ describe("cold transcript storage workers", () => {
       rows(
         fixture,
         `SELECT event_json, event_zstd,
-          json_extract(navigation_json, '$.model.message.oModelPlacement') AS placement,
+          json_extract(navigation_json, '$.model.message.aurotroneModelPlacement') AS placement,
           json_extract(navigation_json, '$.model.data.afterEntryId') AS after_id,
           json_extract(navigation_json, '$.model.data.resultEntryIds') AS result_ids
          FROM transcript_events WHERE session_id = ?
@@ -1062,7 +1062,7 @@ describe("cold transcript storage workers", () => {
       assertSessionTranscriptHot(fixture.database(), historicalId);
       const deletion = {
         archiveDirectory: path.dirname(fixture.scope.storePath),
-        database: openOAgentDatabase(fixture.options),
+        database: openAurotroneAgentDatabase(fixture.options),
         referencedSessionIds: new Set<string>(),
         sessionId: historicalId,
       };
@@ -1094,7 +1094,7 @@ describe("cold transcript storage workers", () => {
         await fs.writeFile(archived.archivePath, archived.bytes);
       }
       expect(
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (database) => deleteMaterializedSessionStatePlans(database, preparedDeletion),
           fixture.options,
         ),
@@ -1124,8 +1124,8 @@ describe("cold transcript storage workers", () => {
       }
       expect(readSessionColdTranscript(fixture.database(), historicalId)).toBeDefined();
       expect(transcriptRows(fixture, historicalId)).toEqual(navigation);
-      await closeOAgentDatabaseByPathAsync(fixture.options.path);
-      closeOAgentDatabasesForTest();
+      await closeAurotroneAgentDatabaseByPathAsync(fixture.options.path);
+      closeAurotroneAgentDatabasesForTest();
       let inspection: ReturnType<typeof openNodeSqliteDatabase> | undefined;
       const readOnly = () =>
         (inspection ??= openNodeSqliteDatabase(fixture.options.path, { readOnly: true }));
@@ -1225,14 +1225,14 @@ describe("cold transcript storage workers", () => {
         db.exec(`PRAGMA user_version = ${version}`);
         persistAgentSchemaMetadata(db, fixture.options.agentId, version);
       }
-      await closeOAgentDatabaseByPathAsync(fixture.options.path);
-      closeOAgentDatabasesForTest();
+      await closeAurotroneAgentDatabaseByPathAsync(fixture.options.path);
+      closeAurotroneAgentDatabasesForTest();
       const before = await fileHash(fixture.scope.storePath);
       await expect(
         getSessionColdStorageStatus(maintenanceConfig(fixture.scope.storePath)),
       ).rejects.toThrow(expected);
       expect(await fileHash(fixture.scope.storePath)).toBe(before);
-      expect(getOAgentDatabaseIfOpen(fixture.options)).toBeUndefined();
+      expect(getAurotroneAgentDatabaseIfOpen(fixture.options)).toBeUndefined();
     },
   );
 
@@ -1286,7 +1286,7 @@ describe("cold transcript storage workers", () => {
     await expectCounts(maintain(fixture), 2);
     expect(readSessionColdTranscript(fixture.database(), currentId)).toBeDefined();
     expect(() =>
-      runOAgentWriteTransaction((database) => {
+      runAurotroneAgentWriteTransaction((database) => {
         appendTranscriptEventsInTransaction(database, scope, [
           customEvent("cold-rejected", "rejected"),
         ]);

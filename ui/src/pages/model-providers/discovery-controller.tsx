@@ -93,7 +93,7 @@ export function createModelProviderDiscovery(options: DiscoveryOptions) {
             >
               <Loading
                 fallback={
-                  <o-modal-dialog
+                  <aurotrone-modal-dialog
                     label={t("modelSetup.discovery.title")}
                     onModal-cancel={() => close()}
                   >
@@ -113,7 +113,7 @@ export function createModelProviderDiscovery(options: DiscoveryOptions) {
                         {t("common.loading")}
                       </div>
                     </div>
-                  </o-modal-dialog>
+                  </aurotrone-modal-dialog>
                 }
               >
                 <ModelSetup

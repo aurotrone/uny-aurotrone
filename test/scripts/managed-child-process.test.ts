@@ -168,7 +168,7 @@ describe("managed-child-process", () => {
   it.runIf(process.platform === "linux")(
     "accepts exited descendants still awaiting reaping",
     async () => {
-      const dir = createTempDir("o-managed-zombie-");
+      const dir = createTempDir("aurotrone-managed-zombie-");
       const childPath = writeFixture(
         dir,
         "child.py",
@@ -294,7 +294,7 @@ assertFixtureProcessGroupStopped(pgid);
   posixIt(
     "keeps the bounded launcher alive until nested signal cleanup finishes",
     joinedTest(async ({ signal }) => {
-      const dir = createTempDir("o-bounded-launcher-cleanup-");
+      const dir = createTempDir("aurotrone-bounded-launcher-cleanup-");
       const leafPidPath = path.join(dir, "leaf.pid");
       const leafPath = writeFixture(
         dir,
@@ -705,7 +705,7 @@ sendReceipt(process.argv[2], "ready");
   ] as const)(
     "includes Linux snapshot work in the $mode deadline (drain: $cleanupDrainTimeoutMs)",
     ({ mode, cleanupDrainTimeoutMs }) => {
-      const dir = createTempDir("o-managed-probe-deadline-");
+      const dir = createTempDir("aurotrone-managed-probe-deadline-");
       createVitestResourceOwner(dir);
       runController(
         dir,
@@ -910,7 +910,7 @@ if (mode === "waiter") {
 
   it.each([
     { bin: "invalid\0command", code: "ERR_INVALID_ARG_VALUE" },
-    { bin: "/missing/o-test-command", code: "ENOENT" },
+    { bin: "/missing/aurotrone-test-command", code: "ENOENT" },
   ])("restores signal listeners after a $code spawn failure", async ({ bin, code }) => {
     const signals = ["SIGHUP", "SIGINT", "SIGTERM"] as const;
     const baseline = signals.map((signal) => process.listenerCount(signal));
@@ -921,7 +921,7 @@ if (mode === "waiter") {
   it(
     "times out and kills managed command descendants",
     joinedTest(async ({ signal }) => {
-      const dir = createTempDir("o-managed-timeout-");
+      const dir = createTempDir("aurotrone-managed-timeout-");
       const childPidPath = path.join(dir, "child.pid");
       const descendantPidPath = path.join(dir, "descendant.pid");
       const signalPath = path.join(dir, "signal.txt");
@@ -1010,7 +1010,7 @@ sendReceipt(process.argv[2], "ready");
   );
 
   posixIt("force-kills descendants after the timed-out leader exits during grace", async () => {
-    const dir = createTempDir("o-managed-timeout-leader-exit-");
+    const dir = createTempDir("aurotrone-managed-timeout-leader-exit-");
     const descendantPidPath = path.join(dir, "descendant.pid");
     const signalPath = path.join(dir, "signal.txt");
     const childPath = writeFixture(
@@ -1156,7 +1156,7 @@ setInterval(() => {}, 1_000);
   it.each(["normal exit", "early close", "abort", "setup failure", "missing close"] as const)(
     "joins actual output close events after %s",
     (mode) => {
-      const dir = createTempDir("o-managed-output-close-");
+      const dir = createTempDir("aurotrone-managed-output-close-");
       createVitestResourceOwner(dir);
       runController(
         dir,
@@ -1269,7 +1269,7 @@ try {
   );
 
   posixIt("fails bounded cleanup when a timed-out child omits close", async () => {
-    const root = createTempDir("o-managed-child-missing-close-");
+    const root = createTempDir("aurotrone-managed-child-missing-close-");
     const owner = createVitestResourceOwner(root);
     const startedAt = Date.now();
     let childPid = 0;
@@ -1441,7 +1441,7 @@ child.once('message', () => {});
   ])(
     "joins reentrant $first cancellation (setup failure: $setupFails, cleanup failure: $cleanupFails)",
     async ({ first, setupFails, cleanupFails }) => {
-      const dir = createTempDir("o-managed-reentrant-");
+      const dir = createTempDir("aurotrone-managed-reentrant-");
       createVitestResourceOwner(dir);
       runController(
         dir,
@@ -1519,7 +1519,7 @@ if (cleanupFails) {
   ] as const)(
     "joins descendants after $runner leader exits $exit ($output output)",
     joinedCase(async ({ runner, output, exit }, { signal }) => {
-      const dir = createTempDir("o-managed-lingering-");
+      const dir = createTempDir("aurotrone-managed-lingering-");
       const owner = createVitestResourceOwner(dir);
       const env = fixtureEnv(dir);
       const descendantPidPath = path.join(dir, "descendant.pid");
@@ -1624,7 +1624,7 @@ child.once("message", () => ${typeof exit === "string" ? `process.kill(process.p
   );
 
   posixIt("releases non-strict command claims after a child signal exit", async () => {
-    const dir = createTempDir("o-managed-signal-");
+    const dir = createTempDir("aurotrone-managed-signal-");
     const owner = createVitestResourceOwner(dir);
     const onSignal = vi.fn();
     let child: ReturnType<typeof spawn> | undefined;
@@ -1655,7 +1655,7 @@ child.once("message", () => ${typeof exit === "string" ? `process.kill(process.p
   posixIt(
     "kills managed child process group descendants when the runner is terminated",
     joinedTest(async ({ signal }) => {
-      const dir = createTempDir("o-managed-child-");
+      const dir = createTempDir("aurotrone-managed-child-");
       const childPidPath = path.join(dir, "child.pid");
       const descendantPidPath = path.join(dir, "descendant.pid");
       const helperUrl = managedModuleUrl;

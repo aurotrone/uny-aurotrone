@@ -33,9 +33,9 @@ async function git(root: string, args: string[]): Promise<string> {
     baseEnv: {
       ...process.env,
       GIT_AUTHOR_NAME: "Aurotrone Test",
-      GIT_AUTHOR_EMAIL: "test@o.invalid",
+      GIT_AUTHOR_EMAIL: "test@aurotrone.invalid",
       GIT_COMMITTER_NAME: "Aurotrone Test",
-      GIT_COMMITTER_EMAIL: "test@o.invalid",
+      GIT_COMMITTER_EMAIL: "test@aurotrone.invalid",
     },
     logOutput: false,
   });

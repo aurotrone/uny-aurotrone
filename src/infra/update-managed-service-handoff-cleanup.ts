@@ -34,7 +34,7 @@ export function canCleanupLegacyManagedHandoff(
   );
 }
 
-export const MANAGED_SERVICE_UPDATE_HANDOFF_TEMP_PREFIX = "o-update-run-handoff-";
+export const MANAGED_SERVICE_UPDATE_HANDOFF_TEMP_PREFIX = "aurotrone-update-run-handoff-";
 
 export async function inspectManagedHandoffRepairFacts(
   previous: ManagedHandoffLease,
@@ -59,12 +59,12 @@ export async function inspectManagedHandoffRepairFacts(
       `Handoff was last recorded at ${new Date(previous.updatedAt).toISOString()}; its recovery grace ends at ${new Date(previous.updatedAt + grace).toISOString()}. Retry aurotrone update repair then.`,
     );
   }
-  const { inspectOtherOProcesses } = await import("./o-process-census.js");
+  const { inspectOtherAurotroneProcesses } = await import("./aurotrone-process-census.js");
   const sharedRoots = [...new Set([previous.key, ...(discovered.installationRoots ?? [])])].filter(
     (key) => !key.includes("/.aurotrone-update-child-"),
   );
   for (const runId of facts.runIds) {
-    const census = inspectOtherOProcesses({
+    const census = inspectOtherAurotroneProcesses({
       runId,
       artifactPaths: facts.artifactPaths,
       sharedRoots,

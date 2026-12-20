@@ -3,7 +3,7 @@ import {
   getAgentWorkspaceAccess,
   WorkspaceAccessUnavailableError,
 } from "../../agents/workspace-access.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ArchiveLogger } from "../../infra/archive.js";
 import { resolvePathViaExistingAncestorSync } from "../../infra/boundary-path.js";
 import { formatErrorMessage } from "../../infra/errors.js";
@@ -40,7 +40,7 @@ const log = createSubsystemLogger("skills");
 export { AUROHUB_SKILL_ARCHIVE_ROOT_MARKERS } from "./aurohub-store.js";
 
 type SkillArchiveInstallPolicy = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   onInstallPolicyWarning?: InstallSafetyOverrides["onInstallPolicyWarning"];
   installId?: string;
   origin: InstallPolicyOrigin;
@@ -345,7 +345,7 @@ export async function installSkillArchiveFromPath(params: {
 }): Promise<SkillArchiveInstallResult> {
   const result = await withExtractedArchiveRoot({
     archivePath: params.archivePath,
-    tempDirPrefix: "o-skill-archive-",
+    tempDirPrefix: "aurotrone-skill-archive-",
     timeoutMs: params.timeoutMs ?? 120_000,
     logger: params.logger,
     rootMarkers: ["SKILL.md"],

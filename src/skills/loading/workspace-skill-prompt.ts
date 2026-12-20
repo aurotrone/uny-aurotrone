@@ -1,5 +1,5 @@
 import { resolveAgentEntry } from "../../agents/agent-scope-config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { projectSkillSnapshot } from "../runtime/refresh.js";
 import { resolveSkillKey } from "../skill-key.js";
@@ -62,7 +62,7 @@ type ResolveSkillsPromptParams = {
   contextTokenBudget?: number;
   skillsSnapshot?: SkillSnapshot;
   entries?: SkillEntry[];
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir: string;
   agentId?: string;
   eligibility?: SkillEligibilityContext;

@@ -9,7 +9,7 @@ import { resolvePluginConfigContractsById } from "./config-contracts.js";
 import { setGatewayPluginMetadataSnapshot } from "./current-plugin-metadata-snapshot.js";
 import { makePluginMetadataIndex } from "./current-plugin-metadata.test-support.js";
 import { writePersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
-import { listOPluginManifestMetadata } from "./manifest-metadata-scan.js";
+import { listAurotronePluginManifestMetadata } from "./manifest-metadata-scan.js";
 import { clearPluginMetadataLifecycleCaches } from "./plugin-metadata-lifecycle.js";
 import {
   completePluginMetadataSnapshot,
@@ -44,17 +44,17 @@ const tempRoots = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 function createPluginFixture(pluginName: string, contents?: string | object, bundled?: string) {
-  const root = tempRoots.make("o-manifest-metadata-");
+  const root = tempRoots.make("aurotrone-manifest-metadata-");
   const home = path.join(root, "home");
   const bundledRoot = path.join(root, bundled ?? "empty-bundled");
   const pluginDir = path.join(
     bundled ? bundledRoot : path.join(home, ".aurotrone", "extensions"),
     pluginName,
   );
-  const manifestPath = path.join(pluginDir, "o.plugin.json");
+  const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
   fs.mkdirSync(pluginDir, { recursive: true });
   if (contents !== undefined) {
-    writeFiles(pluginDir, { "o.plugin.json": contents });
+    writeFiles(pluginDir, { "aurotrone.plugin.json": contents });
   }
   return {
     root,
@@ -70,7 +70,7 @@ function createPluginFixture(pluginName: string, contents?: string | object, bun
 }
 
 function scanPlugin(env: NodeJS.ProcessEnv, id: string) {
-  return listOPluginManifestMetadata(env).find((record) => record.manifest.id === id);
+  return listAurotronePluginManifestMetadata(env).find((record) => record.manifest.id === id);
 }
 
 function warningMessagesForPath(manifestPath: string): string[] {
@@ -79,7 +79,7 @@ function warningMessagesForPath(manifestPath: string): string[] {
     .filter((message) => message.includes(manifestPath));
 }
 
-describe("listOPluginManifestMetadata", () => {
+describe("listAurotronePluginManifestMetadata", () => {
   beforeEach(() => {
     manifestScanWarn.mockClear();
   });
@@ -103,7 +103,7 @@ describe("listOPluginManifestMetadata", () => {
               channel: { id: "startup-channel", label: generation },
             },
           },
-          "o.plugin.json": {
+          "aurotrone.plugin.json": {
             id: pluginId,
             version: generation,
             configSchema: { type: "object" },
@@ -156,7 +156,7 @@ describe("listOPluginManifestMetadata", () => {
     const manifest = (id: string) => ({ id, configSchema: { type: "object" } });
     const { pluginDir, env } = createPluginFixture("installed", manifest("installed"));
     writeFiles(path.join(path.dirname(pluginDir), ".aurotrone-install-stage-AbC123"), {
-      "o.plugin.json": manifest("staged"),
+      "aurotrone.plugin.json": manifest("staged"),
     });
     expect(scanPlugin(env, "installed")).toBeDefined();
     expect(scanPlugin(env, "staged")).toBeUndefined();
@@ -166,17 +166,17 @@ describe("listOPluginManifestMetadata", () => {
     const { root, home, bundledRoot, env } = createPluginFixture("openai", undefined, "extensions");
     const staleBundledRoot = path.join(root, "stale", "extensions");
 
-    writeJson(path.join(bundledRoot, "openai", "o.plugin.json"), {
+    writeJson(path.join(bundledRoot, "openai", "aurotrone.plugin.json"), {
       id: "openai",
       providerEndpoints: [{ endpointClass: "openai-public", hosts: ["api.openai.com"] }],
     });
-    writeJson(path.join(staleBundledRoot, "openai", "o.plugin.json"), {
+    writeJson(path.join(staleBundledRoot, "openai", "aurotrone.plugin.json"), {
       id: "openai",
       providers: ["openai"],
     });
     const index = makePluginMetadataIndex("openai");
     Object.assign(index.plugins[0]!, {
-      manifestPath: path.join(staleBundledRoot, "openai", "o.plugin.json"),
+      manifestPath: path.join(staleBundledRoot, "openai", "aurotrone.plugin.json"),
       manifestHash: "stale-openai",
       rootDir: path.join(staleBundledRoot, "openai"),
       origin: "bundled",
@@ -215,12 +215,12 @@ describe("listOPluginManifestMetadata", () => {
     manifest.pad = "x".repeat(bytes - Buffer.byteLength(JSON.stringify(manifest), "utf8"));
     const { pluginDir, manifestPath, env } = createPluginFixture(manifest.id, manifest);
     const goodPluginDir = path.join(path.dirname(pluginDir), "good-plugin");
-    writeJson(path.join(goodPluginDir, "o.plugin.json"), { id: "good-plugin" });
+    writeJson(path.join(goodPluginDir, "aurotrone.plugin.json"), { id: "good-plugin" });
     expect(fs.statSync(manifestPath).size).toBe(bytes);
-    const records = listOPluginManifestMetadata(env);
+    const records = listAurotronePluginManifestMetadata(env);
     expect(records.find((record) => record.manifest.id === "good-plugin")).toBeTruthy();
     expect(records.some((record) => record.manifest.id === manifest.id)).toBe(!overflow);
-    expect(listOPluginManifestMetadata(env)).toEqual(records);
+    expect(listAurotronePluginManifestMetadata(env)).toEqual(records);
     expect(warningMessagesForPath(manifestPath)).toEqual(
       overflow
         ? [
@@ -247,7 +247,7 @@ describe("listOPluginManifestMetadata", () => {
       fs.mkdirSync(manifestPath);
     }
     for (let scan = 0; scan < 2; scan++) {
-      const record = listOPluginManifestMetadata(env).find(
+      const record = listAurotronePluginManifestMetadata(env).find(
         (entry) => entry.pluginDir === pluginDir,
       );
       expect(record).toEqual(

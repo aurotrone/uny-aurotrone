@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { loadavg } from "node:os";
 import { getHeapStatistics } from "node:v8";
-import type { OPluginApi } from "../../src/plugin-sdk/plugin-runtime.js";
+import type { AurotronePluginApi } from "../../src/plugin-sdk/plugin-runtime.js";
 import { createTestPluginApi } from "../../src/plugin-sdk/plugin-test-api.js";
 
 const [sourcePath, mode] = process.argv.slice(2);
@@ -45,7 +45,7 @@ plugin.register(
           return document;
         },
       },
-    } as OPluginApi["runtime"],
+    } as AurotronePluginApi["runtime"],
     registerTool(factory) {
       assert(typeof factory === "object" && "create" in factory);
       const tool = factory.create({ assertInvocationCurrent() {} });

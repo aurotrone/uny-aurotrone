@@ -1,5 +1,5 @@
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setPluginToolMeta } from "../plugins/tool-metadata.js";
 import { runWithAgentRingZeroTools } from "./agent-tools.ring-zero-context.js";
 import { createCodeModeHarness } from "./code-mode.test-support.js";
@@ -22,7 +22,7 @@ import { createProgressCardTool } from "./tools/progress-card-tool.js";
 
 type AgentToolSurfacePlanParams = Parameters<typeof resolveAgentToolSurfacePlan>[0];
 
-const controlsEnabledConfig: OConfig = {
+const controlsEnabledConfig: AurotroneConfig = {
   tools: { codeMode: true, toolSearch: true },
 };
 const basePlanParams: AgentToolSurfacePlanParams = {
@@ -55,7 +55,7 @@ describe("resolveAgentToolSurfacePlan", () => {
   });
 
   it("uses configured selection at standalone intake and preserves authoritative plans", () => {
-    const config: OConfig = { agents: { defaults: { modelProfile: "unknown/missing" } } };
+    const config: AurotroneConfig = { agents: { defaults: { modelProfile: "unknown/missing" } } };
     expect(() => resolveAgentToolSurfacePlan({ ...basePlanParams, config })).toThrow();
     expect(() =>
       resolveAgentToolSurfacePlan({
@@ -89,7 +89,7 @@ describe("resolveAgentToolSurfacePlan", () => {
         });
         expect(result.codeModeOrigins.enabled).toMatchObject({
           kind: "base",
-          profileId: "o/base",
+          profileId: "aurotrone/base",
         });
         expect(result.codeModeLimitAdjustments).toEqual([]);
       }
@@ -105,7 +105,7 @@ describe("resolveAgentToolSurfacePlan", () => {
   )(
     "keeps memory persistence direct in $mode with prepared presentation=$prepared",
     ({ mode, prepared }) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         tools: {
           codeMode: mode === "code",
           toolSearch: { enabled: true, mode: mode === "directory" ? "directory" : "tools" },
@@ -145,7 +145,7 @@ describe("resolveAgentToolSurfacePlan", () => {
   it.each(["tools", "directory"] as const)(
     "keeps invocation-restricted tools direct with configured %s search",
     (mode) => {
-      const config: OConfig = { tools: { toolSearch: { enabled: true, mode } } };
+      const config: AurotroneConfig = { tools: { toolSearch: { enabled: true, mode } } };
       const params = { ...basePlanParams, config, codeModeOverride: false as const };
       const plan = resolveAgentToolSurfacePlan({ ...params, disableToolSearch: true });
       const tools = ["read", "sessions_history", "sessions_search"].map(createStubTool);
@@ -174,7 +174,7 @@ describe("resolveAgentToolSurfacePlan", () => {
   ])(
     "honors explicit Tool Search $toolSearch over the model preference",
     ({ toolSearch, expected, expectedMode }) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         tools: { toolSearch },
         agents: {
           ownership: "explicit",
@@ -197,7 +197,7 @@ describe("resolveAgentToolSurfacePlan", () => {
   );
 
   it("keeps profile defaults below the compact model and authored Tool Search branches", () => {
-    const config: OConfig = {};
+    const config: AurotroneConfig = {};
     const params = {
       ...basePlanParams,
       config,
@@ -209,7 +209,7 @@ describe("resolveAgentToolSurfacePlan", () => {
     expect(baseline.toolSearchConfig).toMatchObject({ searchDefaultLimit: 8, maxSearchLimit: 20 });
     expect(baseline.toolSearchOrigins.searchDefaultLimit).toMatchObject({
       kind: "base",
-      profileId: "o/base",
+      profileId: "aurotrone/base",
     });
     expect(baseline.toolSearchRuntimeConfig).toBe(config);
     expect(baseline.toolSearchLimitAdjustments).toEqual([]);
@@ -240,7 +240,7 @@ describe("resolveAgentToolSurfacePlan", () => {
     expect(plan.toolSearchConfig).toMatchObject({ searchDefaultLimit: 2, maxSearchLimit: 2 });
     expect(plan.toolSearchOrigins.searchDefaultLimit).toMatchObject({
       kind: "base",
-      profileId: "o/base",
+      profileId: "aurotrone/base",
     });
     expect(plan.toolSearchOrigins.maxSearchLimit).toEqual({ kind: "configuration" });
     expect(plan.toolSearchLimitAdjustments).toEqual([
@@ -264,7 +264,7 @@ describe("resolveAgentToolSurfacePlan", () => {
   });
 
   it("keeps structured search across sibling agents and fallback models without changing config", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { local: {}, hosted: {} } },
     };
     const params = { ...basePlanParams, config, agentId: "local" };
@@ -287,7 +287,7 @@ describe("resolveAgentToolSurfacePlan", () => {
   it("keeps the inherited Code Mode origin and records a lower configured maximum locally", () => {
     const modelProfile = modelProfiles.resolveBuiltInModelProfile(
       { runtime: "embedded", task: "chat" },
-      { agent: "o/gpt-5" },
+      { agent: "aurotrone/gpt-5" },
     );
     const params = {
       ...basePlanParams,
@@ -297,8 +297,8 @@ describe("resolveAgentToolSurfacePlan", () => {
     const plan = resolveAgentToolSurfacePlan(params);
     expect(plan.codeModeOrigins.searchDefaultLimit).toMatchObject({
       kind: "base",
-      profileId: "o/base",
-      packIdentity: "o/built-in",
+      profileId: "aurotrone/base",
+      packIdentity: "aurotrone/built-in",
       inherited: true,
     });
     expect(plan.codeModeOrigins.maxSearchLimit).toEqual({ kind: "configuration", scope: "global" });
@@ -364,7 +364,7 @@ describe("resolveAgentToolSurfacePlan", () => {
   );
 
   it("keeps declared sibling Code Mode separate and preserves omitted activation", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       models: {
         providers: {
           custom: {
@@ -424,7 +424,7 @@ describe("resolveAgentToolSurfacePlan", () => {
   });
 
   it("uses automatic activation by default while honoring model policy and fallback capability", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { models: { "test/family": { codeMode: false } } } },
     };
     const model = { id: "family-current", provider: "test", compat: { codeMode: "preferred" } };
@@ -487,7 +487,7 @@ describe("resolveAgentToolSurfacePlan", () => {
     },
   ] satisfies Array<{
     name: string;
-    config: OConfig;
+    config: AurotroneConfig;
     toolsAllow?: string[];
     model?: { toolSearchMode: "tools" };
   }>)("does not add $name controls to a completion-private message-only run", (run) => {
@@ -541,7 +541,7 @@ describe("resolveAgentToolSurfacePlan", () => {
     },
   ] satisfies Array<{
     name: string;
-    config: OConfig;
+    config: AurotroneConfig;
     toolsAllow?: string[];
     expected: { codeMode: boolean; toolSearch: boolean };
   }>)("preserves $name for ordinary finite allowlists", (run) => {
@@ -562,7 +562,7 @@ describe("applyAgentToolSurfaceCatalog", () => {
   it.each(["code", "tools", "directory"] as const)(
     "keeps the %s provider tool prefix across source reply delivery modes",
     (mode) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         tools: {
           codeMode: mode === "code",
           toolSearch: { enabled: true, mode: mode === "directory" ? "directory" : "tools" },
@@ -602,7 +602,7 @@ describe("applyAgentToolSurfaceCatalog", () => {
   );
 
   it("compacts an unconfigured hosted run behind structured controls", () => {
-    const config: OConfig = {};
+    const config: AurotroneConfig = {};
     const plan = resolveAgentToolSurfacePlan({
       ...basePlanParams,
       config,
@@ -642,7 +642,7 @@ describe("applyAgentToolSurfaceCatalog", () => {
       setPluginToolMeta(tool, { pluginId, optional: false, alwaysLoadedRank: rank });
       return tool;
     };
-    const config: OConfig = {};
+    const config: AurotroneConfig = {};
     const plan = resolveAgentToolSurfacePlan({
       ...basePlanParams,
       config,
@@ -698,7 +698,7 @@ describe("applyAgentToolSurfaceCatalog", () => {
   });
 
   it("uses the schema-directory catalog in directory mode", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       tools: { codeMode: false, toolSearch: { enabled: true, mode: "directory" } },
     };
     const plan = resolveAgentToolSurfacePlan({ ...basePlanParams, config });

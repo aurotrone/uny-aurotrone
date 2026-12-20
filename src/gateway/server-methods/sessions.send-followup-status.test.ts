@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ErrorCodes } from "../../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { GatewayRequestContext, RespondFn } from "./types.js";
 
 const mocks = vi.hoisted(() => ({
@@ -54,7 +54,7 @@ function loadSession(
   canonicalKey: string,
   sessionId: string,
   storePath = "/tmp/sessions.json",
-  cfg: OConfig = {},
+  cfg: AurotroneConfig = {},
 ) {
   mocks.load.mockReturnValue({ cfg, canonicalKey, storePath, entry: { sessionId } });
 }

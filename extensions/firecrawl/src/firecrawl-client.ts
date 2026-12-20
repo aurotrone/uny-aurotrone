@@ -1,17 +1,17 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
 import {
   asNonNegativeFiniteNumber,
   asPositiveFiniteNumber,
   parseDateStringTimestampMs,
   parseFiniteNumber,
   resolveIntegerOption,
-} from "o/plugin-sdk/number-runtime";
-import { resolvePluginConfigObject } from "o/plugin-sdk/plugin-config-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { resolvePluginConfigObject } from "aurotrone/plugin-sdk/plugin-config-runtime";
 import {
   ProviderHttpError,
   readProviderJsonObjectResponse,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import {
   markdownToText,
   readResponseText,
@@ -19,28 +19,28 @@ import {
   truncateText,
   withSelfHostedWebToolsEndpoint,
   withStrictWebToolsEndpoint,
-} from "o/plugin-sdk/provider-web-fetch";
+} from "aurotrone/plugin-sdk/provider-web-fetch";
 import {
   externalContentStamp,
   readCachedSearchPayload,
   resolveSearchCacheTtlMs,
   resolveSiteName,
   writeCachedSearchPayload,
-} from "o/plugin-sdk/provider-web-search";
-import { resolveProviderWebSearchPluginConfig } from "o/plugin-sdk/provider-web-search-config-contract";
-import { normalizeSecretInput } from "o/plugin-sdk/secret-input";
-import { resolveReadOnlyEnvSecretRef } from "o/plugin-sdk/secret-ref-readonly";
+} from "aurotrone/plugin-sdk/provider-web-search";
+import { resolveProviderWebSearchPluginConfig } from "aurotrone/plugin-sdk/provider-web-search-config-contract";
+import { normalizeSecretInput } from "aurotrone/plugin-sdk/secret-input";
+import { resolveReadOnlyEnvSecretRef } from "aurotrone/plugin-sdk/secret-ref-readonly";
 import {
   truncateSanitizedExternalContent,
   wrapExternalContent,
   wrapWebContent,
-} from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/security-runtime";
 import {
   SsrFBlockedError,
   isBlockedHostnameOrIp,
   isPrivateIpAddress,
   resolvePinnedHostnameWithPolicy,
-} from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   asBoolean,
   asRecord,
@@ -48,7 +48,7 @@ import {
   asOptionalRecord,
   normalizeOptionalString,
   readStringField,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const DEFAULT_FIRECRAWL_BASE_URL = "https://api.firecrawl.dev";
 const DEFAULT_FIRECRAWL_SEARCH_TIMEOUT_SECONDS = 30;
@@ -91,12 +91,12 @@ type FirecrawlFetchConfig = {
   timeoutSeconds?: number;
 };
 
-function resolveFirecrawlFetchConfig(cfg?: OConfig): FirecrawlFetchConfig | undefined {
+function resolveFirecrawlFetchConfig(cfg?: AurotroneConfig): FirecrawlFetchConfig | undefined {
   return asOptionalRecord(resolvePluginConfigObject(cfg, "firecrawl")?.webFetch);
 }
 
 function resolveFirecrawlConnection(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   scope: "webSearch" | "webFetch",
 ) {
   const scopes = {
@@ -364,7 +364,7 @@ function resolveSearchItems(payload: Record<string, unknown>, count: number) {
 }
 
 export async function runFirecrawlSearch(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   query: string;
   count?: number;
   timeoutSeconds?: number;
@@ -501,7 +501,7 @@ export async function runFirecrawlSearch(params: {
 }
 
 export async function runFirecrawlScrape(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   url: string;
   extractMode: "markdown" | "text";
   access?: "credential" | "keyless";

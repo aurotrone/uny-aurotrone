@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import { afterEach, beforeEach } from "vitest";
 
 export function installTmpDirHarness(params: { prefix: string }) {
@@ -8,7 +8,7 @@ export function installTmpDirHarness(params: { prefix: string }) {
   let dbPath = "";
 
   beforeEach(async () => {
-    tmpDir = await fs.mkdtemp(path.join(resolvePreferredOTmpDir(), params.prefix));
+    tmpDir = await fs.mkdtemp(path.join(resolvePreferredAurotroneTmpDir(), params.prefix));
     dbPath = path.join(tmpDir, "lancedb");
   });
 

@@ -8,7 +8,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const webhook = "https://discord.com/api/webhooks/123/synthetic-webhook-token";
-const jobsPath = "/repos/o/o/actions/runs/123/attempts/1/jobs?per_page=100&page=1";
+const jobsPath = "/repos/aurotrone/aurotrone/actions/runs/123/attempts/1/jobs?per_page=100&page=1";
 const releaseName = "Prepare and upload iOS release";
 type Step = { name: string; conclusion: string };
 const makeStep = (conclusion = "success", name = releaseName): Step => ({ name, conclusion });
@@ -66,7 +66,7 @@ function evaluate(options: Options = {}) {
   writeFileSync(
     eventFile,
     JSON.stringify({
-      repository: { full_name: "o/o" },
+      repository: { full_name: "aurotrone/aurotrone" },
       schedule: "0 11 * * 1",
       ...options.event,
     }),
@@ -103,9 +103,9 @@ globalThis.fetch = async (url, options = {}) => {
       env: {
         PATH: process.env.PATH,
         GITHUB_EVENT_NAME: "schedule",
-        GITHUB_REPOSITORY: "o/o",
+        GITHUB_REPOSITORY: "aurotrone/aurotrone",
         GITHUB_REF: "refs/heads/main",
-        GITHUB_WORKFLOW_REF: `o/o/.github/workflows/${platform.toLowerCase()}-store-release.yml@refs/heads/main`,
+        GITHUB_WORKFLOW_REF: `aurotrone/aurotrone/.github/workflows/${platform.toLowerCase()}-store-release.yml@refs/heads/main`,
         GITHUB_RUN_ID: "123",
         GITHUB_RUN_ATTEMPT: "1",
         RELEASE_QUALIFICATION_RESULT: "success",
@@ -166,7 +166,7 @@ describe("scheduled mobile store release notifications", () => {
       expect(notify.permissions).toEqual({ contents: "read", actions: "read" });
       const github = {
         sha: "a".repeat(40),
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         ref: "refs/heads/main",
         event_name: "schedule",
         event: { schedule: "0 11 * * 1" },
@@ -194,7 +194,7 @@ describe("scheduled mobile store release notifications", () => {
       for (const overrides of [
         { event_name: "workflow_dispatch" },
         { event: { schedule: "0 7 * * *" } },
-        { repository: "contributor/o" },
+        { repository: "contributor/aurotrone" },
         { ref: "refs/heads/feature" },
       ]) {
         expect(
@@ -241,9 +241,9 @@ describe("scheduled mobile store release notifications", () => {
     { env: { GITHUB_EVENT_NAME: "workflow_run" } },
     { event: { schedule: "0 7 * * *" } },
     { env: { GITHUB_REF: "refs/heads/feature" } },
-    { env: { GITHUB_REPOSITORY: "contributor/o" } },
+    { env: { GITHUB_REPOSITORY: "contributor/aurotrone" } },
     {
-      env: { GITHUB_WORKFLOW_REF: "o/o/.github/workflows/other.yml@refs/heads/main" },
+      env: { GITHUB_WORKFLOW_REF: "aurotrone/aurotrone/.github/workflows/other.yml@refs/heads/main" },
     },
   ])("does not notify an ineligible run: %j", (options) => {
     const result = evaluate(options);

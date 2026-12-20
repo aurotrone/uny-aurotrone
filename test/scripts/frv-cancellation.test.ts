@@ -33,7 +33,7 @@ const telegramRun = (id: number, attempt = 1, nonce = "c") => ({
   ...runFor(child("releaseChecks", "303"), 1, null),
   id,
   display_title: `Aurotrone Release Telegram QA release-checks-303-${attempt}-${nonce.repeat(32)}`,
-  path: ".github/workflows/o-release-telegram-qa.yml",
+  path: ".github/workflows/aurotrone-release-telegram-qa.yml",
 });
 
 function cancellationFixture(

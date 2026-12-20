@@ -6,8 +6,8 @@ import {
   markGatewayRestartDraining,
   resetGatewayWorkAdmission,
 } from "../process/gateway-work-admission.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import * as database from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import * as database from "../state/aurotrone-state-db.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import { connectGatewayClient } from "./test-helpers.e2e.js";
 
@@ -59,16 +59,16 @@ export function registerGatewayUpdateHistoryTests(getPort: () => number, snapsho
         createRetainedUpdateRecovery({ runId, from, to: { ...from, version: "2026.9.3" } });
       }
       clock.mockRestore();
-      const path = database.openOStateDatabase().path;
+      const path = database.openAurotroneStateDatabase().path;
       const methods =
         shape === "fresh" ? ["update.runs.get", "update.runs.list"] : ["update.runs.get"];
       for (const method of methods) {
         for (const cache of ["closed", "warm"] as const) {
-          database.openOStateDatabase();
+          database.openAurotroneStateDatabase();
           if (cache === "closed") {
-            expect(await closeOStateDatabaseByPathAsync(path)).toBe(true);
+            expect(await closeAurotroneStateDatabaseByPathAsync(path)).toBe(true);
           }
-          expect(database.isOStateDatabaseOpen(path)).toBe(cache === "warm");
+          expect(database.isAurotroneStateDatabaseOpen(path)).toBe(cache === "warm");
           const before = snapshots.length;
           const get = method === "update.runs.get";
           const result = await client.request(method, get ? { runId } : { limit: 1 });

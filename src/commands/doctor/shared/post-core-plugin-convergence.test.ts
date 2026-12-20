@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
       typeof import("./missing-configured-plugin-install.js").repairMissingConfiguredPluginInstalls
     >(),
   repairHostLinks:
-    vi.fn<typeof import("../../../plugins/plugin-peer-link.js").repairInstalledOHostLinks>(),
+    vi.fn<typeof import("../../../plugins/plugin-peer-link.js").repairInstalledAurotroneHostLinks>(),
   smokeCheck: vi.fn(),
 }));
 
@@ -29,7 +29,7 @@ vi.mock("../../../plugins/plugin-peer-link.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../../plugins/plugin-peer-link.js")>();
   return {
     ...actual,
-    repairInstalledOHostLinks: mocks.repairHostLinks,
+    repairInstalledAurotroneHostLinks: mocks.repairHostLinks,
   };
 });
 vi.mock("../../../plugins/installed-plugin-npm-roots.js", async (importOriginal) => {
@@ -42,7 +42,7 @@ vi.mock("../../../plugins/payload-verification.js", () => ({
   runPluginPayloadSmokeCheck: mocks.smokeCheck,
 }));
 
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import { resolvePluginNpmGenerationProjectDir } from "../../../plugins/install-paths.js";
 import {
@@ -84,12 +84,12 @@ function writeJson(file: string, value: unknown) {
 
 const peerResult = { managedRepaired: 0, registeredRepaired: 0 };
 
-function configured(...ids: string[]): OConfig {
+function configured(...ids: string[]): AurotroneConfig {
   return { plugins: { entries: Object.fromEntries(ids.map((id) => [id, { enabled: true }])) } };
 }
 
 function converge(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: Partial<Omit<Parameters<typeof runPostCorePluginConvergence>[0], "cfg">> = {},
 ) {
   return runPostCorePluginConvergence({ cfg, env: {}, ...params });
@@ -119,7 +119,7 @@ function smokeResult(failure: PluginPayloadSmokeFailure) {
 
 describe("runPostCorePluginConvergence", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-  const makeTempDir = () => tempDirs.make("o-post-core-convergence-");
+  const makeTempDir = () => tempDirs.make("aurotrone-post-core-convergence-");
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -134,7 +134,7 @@ describe("runPostCorePluginConvergence", () => {
     const pluginId = path.basename(pluginDir);
     fs.mkdirSync(pluginDir, { recursive: true });
     fs.writeFileSync(path.join(pluginDir, "index.js"), "export default {};\n", "utf8");
-    writeJson(path.join(pluginDir, "o.plugin.json"), {
+    writeJson(path.join(pluginDir, "aurotrone.plugin.json"), {
       id: pluginId,
       name: pluginId,
       version,
@@ -255,7 +255,7 @@ describe("runPostCorePluginConvergence", () => {
       "../../../plugins/plugin-peer-link.js",
     );
     mocks.managedRoots.mockImplementation(roots.listManagedPluginNpmRootsForInstallRecords);
-    mocks.repairHostLinks.mockImplementation(peers.repairInstalledOHostLinks);
+    mocks.repairHostLinks.mockImplementation(peers.repairInstalledAurotroneHostLinks);
     const payload = await vi.importActual<
       typeof import("../../../plugins/payload-verification.js")
     >("../../../plugins/payload-verification.js");
@@ -396,7 +396,7 @@ describe("runPostCorePluginConvergence", () => {
         ? `EACCES: permission denied, open '${installPath}/package.json'`
         : "EACCES: permission denied";
       reportPackageReadFailure(installPath, new Error(detail));
-      const cfg: OConfig = tracked
+      const cfg: AurotroneConfig = tracked
         ? { plugins: { entries: { brave: { enabled: false } } } }
         : configured();
       const result = await converge(cfg, {
@@ -422,7 +422,7 @@ describe("runPostCorePluginConvergence", () => {
           pluginId,
           version: "1.0.0",
         });
-        writeJson(path.join(installPath, "o.plugin.json"), {
+        writeJson(path.join(installPath, "aurotrone.plugin.json"), {
           id: pluginId,
           configSchema: {
             type: "object",
@@ -442,7 +442,7 @@ describe("runPostCorePluginConvergence", () => {
         baselineInstallRecords: { existing: expectDefined(records.existing, "existing record") },
         env: {
           AUROTRONE_STATE_DIR: stateDir,
-          ...bundledEnv(tempDirs.make("o-post-core-bundled-")),
+          ...bundledEnv(tempDirs.make("aurotrone-post-core-bundled-")),
         },
       });
 
@@ -465,7 +465,7 @@ describe("runPostCorePluginConvergence", () => {
       pluginId: "inactive",
       version: "1.0.0",
     });
-    writeJson(path.join(installPath, "o.plugin.json"), {
+    writeJson(path.join(installPath, "aurotrone.plugin.json"), {
       id: "inactive",
       configSchema: {
         type: "object",
@@ -486,7 +486,7 @@ describe("runPostCorePluginConvergence", () => {
         baselineInstallRecords: {},
         env: {
           AUROTRONE_STATE_DIR: stateDir,
-          ...bundledEnv(tempDirs.make("o-post-core-bundled-")),
+          ...bundledEnv(tempDirs.make("aurotrone-post-core-bundled-")),
         },
       },
     );
@@ -497,7 +497,7 @@ describe("runPostCorePluginConvergence", () => {
 
   it("retires payload and record state before repair across two starts", async () => {
     const stateDir = makeTempDir();
-    const bundledRoot = tempDirs.make("o-post-core-bundled-");
+    const bundledRoot = tempDirs.make("aurotrone-post-core-bundled-");
     const cfg = {
       update: { channel: "beta" as const },
       plugins: { allow: ["bundleddemo"], entries: { bundleddemo: { enabled: true } } },
@@ -512,7 +512,7 @@ describe("runPostCorePluginConvergence", () => {
       packageName: "@aurotrone/bundleddemo",
       generationKey: "@aurotrone/bundleddemo@2026.7.2-beta.7",
     });
-    const packageDir = path.join(npmRoot, "node_modules", "@o", "bundleddemo");
+    const packageDir = path.join(npmRoot, "node_modules", "@aurotrone", "bundleddemo");
     writeBundledPlugin(packageDir, "2026.7.2-beta.7");
     writeJson(path.join(npmRoot, "package.json"), {
       dependencies: { "@aurotrone/bundleddemo": "2026.7.2-beta.7" },

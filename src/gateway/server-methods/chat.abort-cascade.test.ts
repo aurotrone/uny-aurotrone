@@ -23,7 +23,7 @@ import { getSubagentRunByChildSessionKey } from "../../agents/subagents/registry
 import { releaseSwarmRun } from "../../agents/subagents/swarm/swarm-scheduler.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { loadSessionEntry, loadTranscriptEvents } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   captureExecRequestCustody,
   captureExecRequestOwners,
@@ -917,7 +917,7 @@ describe("descendant cascade ownership", () => {
     const mixedOwner = kind === "mixed active" || kind === "mixed queued";
     const sessionKey = worker ? "global" : "agent:main:main";
     const orchestratorKey = "agent:main:subagent:orchestrator";
-    const cfg: OConfig = sessionKey === "global" ? { session: { scope: "global" } } : {};
+    const cfg: AurotroneConfig = sessionKey === "global" ? { session: { scope: "global" } } : {};
     const childKey = "agent:main:subagent:cascade-ownership";
     const storePath = await writeSession(sessionKey, "main-session");
     await writeSession(childKey, "cascade-queued");

@@ -13,7 +13,7 @@ function createFixture() {
   const script = doc.createElement("script");
   script.textContent = `
     const __name = fn => fn;
-    const pane = document.createElement("o-chat-pane");
+    const pane = document.createElement("aurotrone-chat-pane");
     pane.className = "chat-pane-cache__pane--active";
     pane.sessionKey = "synthetic-session";
     pane.transcriptLoading = false;
@@ -31,7 +31,7 @@ function createFixture() {
     window.injectionFixture = {
       pane, owner, resolveEarly, resolveCurrent, rejectCurrent,
       useCurrent() { commit = current; },
-      ready() { pane.state.chatMessages = [{__o: {id: "injected", seq: 7}}]; },
+      ready() { pane.state.chatMessages = [{__aurotrone: {id: "injected", seq: 7}}]; },
       get reads() { return reads; }
     };
   `;

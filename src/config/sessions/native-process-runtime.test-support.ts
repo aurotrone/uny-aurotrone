@@ -21,17 +21,17 @@ export const sessionNativeProcessEntrypoints = {
   },
   databaseReadOnly: {
     currentModuleUrl: import.meta.url,
-    sourceWorkerName: "../../state/o-agent-db-readonly-open",
-    distWorkerPath: "state/o-agent-db-readonly-open.js",
+    sourceWorkerName: "../../state/aurotrone-agent-db-readonly-open",
+    distWorkerPath: "state/aurotrone-agent-db-readonly-open.js",
   },
   databaseValidation: {
     currentModuleUrl: import.meta.url,
-    sourceWorkerName: "../../state/o-agent-db-validation-cache",
-    distWorkerPath: "state/o-agent-db-validation-cache.js",
+    sourceWorkerName: "../../state/aurotrone-agent-db-validation-cache",
+    distWorkerPath: "state/aurotrone-agent-db-validation-cache.js",
   },
   databaseRegistry: {
     currentModuleUrl: import.meta.url,
-    sourceWorkerName: "../../state/o-agent-db-registry",
-    distWorkerPath: "state/o-agent-db-registry.js",
+    sourceWorkerName: "../../state/aurotrone-agent-db-registry",
+    distWorkerPath: "state/aurotrone-agent-db-registry.js",
   },
 } as const;

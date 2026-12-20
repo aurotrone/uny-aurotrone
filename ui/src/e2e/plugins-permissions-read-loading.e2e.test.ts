@@ -25,7 +25,7 @@ suite.define(() => {
           methodResponses: pluginResponses(),
         });
         await page.goto(suite.server.baseUrl + "settings/plugins/workboard?view=settings");
-        const surface = page.locator("o-plugins-page");
+        const surface = page.locator("aurotrone-plugins-page");
         const field = surface.getByLabel("Workspace label", { exact: true });
         await field.waitFor();
         const old = await field.elementHandle();
@@ -98,7 +98,7 @@ suite.define(() => {
           },
         });
         await page.goto(suite.server.baseUrl + "settings/plugins/workboard?view=settings");
-        const surface = page.locator("o-plugins-page");
+        const surface = page.locator("aurotrone-plugins-page");
         const error = surface
           .getByRole("alert")
           .filter({ hasText: "Plugin inspection unavailable" });

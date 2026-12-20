@@ -242,8 +242,8 @@ export function LabsPage() {
                         ? "gateway.controlUi.experimental.audioRecordings"
                         : props.feature.id === "hostDesktop"
                           ? "desktop.host.enabled"
-                          : props.feature.id === "oId"
-                            ? "gateway.oId.enabled"
+                          : props.feature.id === "aurotroneId"
+                            ? "gateway.aurotroneId.enabled"
                             : "cloudWorkers.desktop"
             }
             title={props.feature.title()}
@@ -291,13 +291,13 @@ export function LabsPage() {
     return <>{complete() && null}</>;
   }
   return (
-    <o-labs-page>
+    <aurotrone-labs-page>
       <SettingsPageHeader
         title={t("tabs.labs")}
         subtitle={
           <>
             {t("subtitles.labs")}{" "}
-            <LearnMoreLink url="https://docs.o.ai/concepts/experimental-features" />
+            <LearnMoreLink url="https://docs.aurotrone.ai/concepts/experimental-features" />
           </>
         }
       />
@@ -322,6 +322,6 @@ export function LabsPage() {
           </SettingsSection>
         </SettingsPage>
       </SettingsWorkspace>
-    </o-labs-page>
+    </aurotrone-labs-page>
   );
 }

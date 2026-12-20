@@ -20,7 +20,7 @@ import {
   resolveInstallationTarget,
   type InstallationTarget,
 } from "../infra/installation-target-context.js";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import { createProcessSignalBridge } from "../infra/process-signal-bridge.js";
 import { acceptTriageContinuation } from "../infra/triage-continuation.js";
 import type { UpdateRepairValidation } from "../infra/update-repair-protocol.js";
@@ -301,7 +301,7 @@ async function runTriage(
     if (!isCurrent()) {
       return;
     }
-    const file = path.join(outputDir, `o-triage-prompt-${now}-${process.pid}.md`);
+    const file = path.join(outputDir, `aurotrone-triage-prompt-${now}-${process.pid}.md`);
     await fs.mkdir(outputDir, { recursive: true, mode: 0o700 });
     await fs.writeFile(file, prompt, { encoding: "utf8", mode: 0o600 });
     promptArtifact = { ok: true, value: file };
@@ -538,7 +538,7 @@ async function runTriage(
   }
 
   const { runUpdateRepairLoop } = await import("../infra/update-repair-agent.js");
-  const installRoot = await resolveOPackageRoot({
+  const installRoot = await resolveAurotronePackageRoot({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
   });

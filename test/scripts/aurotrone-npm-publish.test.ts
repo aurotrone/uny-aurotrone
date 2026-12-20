@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
-const scriptPath = "scripts/o-npm-publish.sh";
+const scriptPath = "scripts/aurotrone-npm-publish.sh";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function runPublishWrapper(args: string[], env: NodeJS.ProcessEnv = {}) {
@@ -16,7 +16,7 @@ function runPublishWrapper(args: string[], env: NodeJS.ProcessEnv = {}) {
 
 function makePackageTarball(root: string, packageJson?: string): string {
   const packageDir = path.join(root, "package");
-  const tarball = path.join(root, "o.tgz");
+  const tarball = path.join(root, "aurotrone.tgz");
   mkdirSync(packageDir);
   if (packageJson === undefined) {
     writeFileSync(path.join(packageDir, "README.md"), "missing package metadata", "utf8");
@@ -66,7 +66,7 @@ describe("aurotrone npm publish wrapper", () => {
     expect(result.status).toBe(2);
     expect(result.stdout).toBe("");
     expect(result.stderr.trim()).toBe(
-      "usage: bash scripts/o-npm-publish.sh --publish [package.tgz]",
+      "usage: bash scripts/aurotrone-npm-publish.sh --publish [package.tgz]",
     );
   });
 
@@ -79,8 +79,8 @@ describe("aurotrone npm publish wrapper", () => {
   });
 
   it("rejects extra publish arguments before npm publish", () => {
-    const tempRoot = tempDirs.make("o-npm-publish-");
-    const tarball = path.join(tempRoot, "o.tgz");
+    const tempRoot = tempDirs.make("aurotrone-npm-publish-");
+    const tarball = path.join(tempRoot, "aurotrone.tgz");
     writeFileSync(tarball, "placeholder", "utf8");
 
     const result = runPublishWrapper(["--publish", tarball, "extra"]);
@@ -91,7 +91,7 @@ describe("aurotrone npm publish wrapper", () => {
   });
 
   it("rejects a tarball whose package version differs from the checkout", () => {
-    const tempRoot = tempDirs.make("o-npm-publish-");
+    const tempRoot = tempDirs.make("aurotrone-npm-publish-");
     const packageVersion = JSON.parse(readFileSync("package.json", "utf8")).version as string;
     const tarballVersion = `${packageVersion}-mismatch`;
     const tarball = makePackageTarball(
@@ -114,7 +114,7 @@ describe("aurotrone npm publish wrapper", () => {
     ["missing version", JSON.stringify({ name: "aurotrone" }), "has no valid package identity"],
     ["missing name", JSON.stringify({ version: "2026.1.1" }), "has no valid package identity"],
   ])("rejects a tarball with %s", (_label, packageJson, expectedError) => {
-    const tempRoot = tempDirs.make("o-npm-publish-");
+    const tempRoot = tempDirs.make("aurotrone-npm-publish-");
     const tarball = makePackageTarball(tempRoot, packageJson);
     const result = runPublishWrapper(["--publish", tarball], {
       AUROTRONE_NPM_PUBLISH_TAG: "beta",
@@ -135,7 +135,7 @@ describe("aurotrone npm publish wrapper", () => {
   ] as const)(
     "explains a staged npm version that is %s without republishing",
     (_label, env, status, observation) => {
-      const tempRoot = tempDirs.make("o-npm-publish-");
+      const tempRoot = tempDirs.make("aurotrone-npm-publish-");
       const callsPath = makeStagedNpm(tempRoot);
       const packageVersion = JSON.parse(readFileSync("package.json", "utf8")).version as string;
       const result = runPublishWrapper(["--publish"], {
@@ -148,17 +148,17 @@ describe("aurotrone npm publish wrapper", () => {
 
       expect(result.status).toBe(status);
       expect(result.stderr).toContain("Cannot publish over previously staged version");
-      expect(result.stderr).toContain(`npm retained o@${packageVersion}`);
+      expect(result.stderr).toContain(`npm retained aurotrone@${packageVersion}`);
       expect(result.stderr).toContain(observation);
       expect(result.stderr).toContain("Do not rerun npm publish");
       expect(result.stderr).toContain(
-        `scripts/o-npm-postpublish-verify.ts ${packageVersion}`,
+        `scripts/aurotrone-npm-postpublish-verify.ts ${packageVersion}`,
       );
       expect(readNpmCalls(callsPath)).toEqual([
         ["publish", "--access", "public", "--tag", "beta", "--provenance"],
         [
           "view",
-          `o@${packageVersion}`,
+          `aurotrone@${packageVersion}`,
           "version",
           "dist.integrity",
           "--json",
@@ -169,7 +169,7 @@ describe("aurotrone npm publish wrapper", () => {
   );
 
   it("observes a staged companion tarball by its exact package identity", () => {
-    const tempRoot = tempDirs.make("o-npm-publish-");
+    const tempRoot = tempDirs.make("aurotrone-npm-publish-");
     const callsPath = makeStagedNpm(tempRoot);
     const packageVersion = JSON.parse(readFileSync("package.json", "utf8")).version as string;
     const packageName = "@aurotrone/gateway-client";
@@ -192,7 +192,7 @@ describe("aurotrone npm publish wrapper", () => {
       "Do not rerun npm publish or run the aurotrone postpublish verifier",
     );
     expect(result.stderr).toContain("resume the original release workflow");
-    expect(result.stderr).not.toContain("scripts/o-npm-postpublish-verify.ts");
+    expect(result.stderr).not.toContain("scripts/aurotrone-npm-postpublish-verify.ts");
     expect(readNpmCalls(callsPath)).toEqual([
       ["publish", tarball, "--access", "public", "--tag", "beta", "--provenance"],
       [

@@ -293,7 +293,7 @@ export function registerCancellationReconciliationTests({
       };
       if (source === "new completion") {
         attachmentsRootDir = await fs.mkdtemp(
-          path.join(os.tmpdir(), "o-old-tombstone-attachments-"),
+          path.join(os.tmpdir(), "aurotrone-old-tombstone-attachments-"),
         );
         attachmentsDir = path.join(attachmentsRootDir, "child");
         await fs.mkdir(attachmentsDir, { recursive: true });

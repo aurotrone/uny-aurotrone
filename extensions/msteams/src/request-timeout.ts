@@ -1,10 +1,10 @@
-import { resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
+import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
 import {
   createProviderOperationDeadline,
   resolveProviderOperationTimeoutMs,
   type ProviderOperationDeadline,
-} from "o/plugin-sdk/provider-http";
-import { withTimeout } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import { withTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
 
 export const MSTEAMS_REQUEST_TIMEOUT_MS = 30_000;
 const MSTEAMS_SHAREPOINT_UPLOAD_BASE_TIMEOUT_MS = 5 * 60_000;

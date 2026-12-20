@@ -5,7 +5,7 @@ import type { TsdownPluginOption, UserConfig } from "tsdown";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildPluginSdkPackageExports } from "../../scripts/lib/plugin-sdk-entries.mts";
 import { importFreshModule } from "../../src/plugin-sdk/test-helpers/import-fresh.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../src/state/o-state-schema.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../../src/state/aurotrone-state-schema.js";
 import tsdownConfig, {
   createStateSchemaInlinePlugin,
   STATE_SCHEMA_INLINE_PLUGIN_NAME,
@@ -115,8 +115,8 @@ describe("tsdown config", () => {
 
   it("inlines canonical schema bytes and invalidates the transform cache", () => {
     const rootDir = process.cwd();
-    const modulePath = path.resolve("src/state/o-state-schema.ts");
-    const schemaPath = path.resolve("src/state/o-state-schema.sql");
+    const modulePath = path.resolve("src/state/aurotrone-state-schema.ts");
+    const schemaPath = path.resolve("src/state/aurotrone-state-schema.sql");
     const watchedPaths: string[] = [];
     const plugin = createStateSchemaInlinePlugin(rootDir);
     let cacheKeyGenerator: ((context: { id: string }) => string | undefined) | undefined;
@@ -248,7 +248,7 @@ describe("tsdown config", () => {
     for (const [graph, bundleFsSafe, bundleHelpers] of [
       [runtimeGraph("plugins/runtime/index"), false, false],
       [runtimeGraph("plugins/plugin-capture-native-resource"), true, false],
-      [runtimeGraph("state/o-state-lease-heartbeat.worker"), true, false],
+      [runtimeGraph("state/aurotrone-state-lease-heartbeat.worker"), true, false],
       [runtimeGraph("process/supervisor/service-child-group-anchor"), true, true],
       [runtimeGraph("config/sessions/disk-budget.worker"), true, true],
       [runtimeGraph("infra/fs-safe-copy.worker"), true, true],
@@ -273,8 +273,8 @@ describe("tsdown config", () => {
         expect(alwaysBundle(specifier, undefined)).toBe(false);
         expect(external(specifier, undefined, false)).toBe(true);
       }
-      expect(alwaysBundle("o/plugin-sdk/ssrf-runtime-internal", undefined)).toBe(true);
-      expect(alwaysBundle("o/plugin-sdk/ssrf-runtime", undefined)).toBe(false);
+      expect(alwaysBundle("aurotrone/plugin-sdk/ssrf-runtime-internal", undefined)).toBe(true);
+      expect(alwaysBundle("aurotrone/plugin-sdk/ssrf-runtime", undefined)).toBe(false);
       expect(alwaysBundle("zod", undefined)).toBe(true);
       expect(alwaysBundle("zod/v4/core", undefined)).toBe(true);
       for (const id of ["typebox", "typebox/schema"]) {

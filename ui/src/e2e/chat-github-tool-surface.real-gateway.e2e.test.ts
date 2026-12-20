@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { buffer } from "node:stream/consumers";
 import { expect, it } from "vitest";
-import type { OConfig } from "../../../src/config/types.o.ts";
+import type { AurotroneConfig } from "../../../src/config/types.aurotrone.ts";
 import { ensureGatewayOwnerProfile } from "../../../src/state/user-profiles.ts";
 import {
   createOpenAiResponsesModelConfig,
@@ -10,9 +10,9 @@ import {
 } from "../../../test/helpers/openai-responses-model-fixture.ts";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
 import { controlUiSessionUrl } from "../test-helpers/control-ui-e2e.ts";
@@ -24,7 +24,7 @@ import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts"
 const buildRoot = path.resolve(process.env.AUROTRONE_GITHUB_TOOL_BUILD_ROOT ?? ".");
 const baseline = process.env.AUROTRONE_GITHUB_TOOL_STAGE === "base";
 const reply = "GitHub tool surface captured.";
-let owner: OTestInstance;
+let owner: AurotroneTestInstance;
 let artifactDir: string;
 let scenario = "empty";
 const captures: Array<{
@@ -71,7 +71,7 @@ const suite = createControlUiE2eSuite({
       reasoning: false,
       toolProfile: "full",
     });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...modelConfig,
       agents: { defaults: { ...modelConfig.agents?.defaults, utilityModel: "" } },
       gateway: { controlUi: { enabled: true } },
@@ -107,7 +107,7 @@ const suite = createControlUiE2eSuite({
         () => model.close(),
       );
     try {
-      owner = await createOTestInstance({
+      owner = await createAurotroneTestInstance({
         name: "github-tool-surface",
         cwd: buildRoot,
         entrypoint: [path.join(buildRoot, "dist/index.js")],
@@ -145,7 +145,7 @@ suite.define(() => {
         await pairFixture(page, owner);
         for (scenario of ["empty", "unfit"]) {
           if (scenario === "unfit") {
-            const config: OConfig = JSON.parse(await readFile(owner.configPath, "utf8"));
+            const config: AurotroneConfig = JSON.parse(await readFile(owner.configPath, "utf8"));
             config.tools = {
               ...config.tools,
               github: { profileId: "ghp_11111111111111111111111111111111", kind: "oauth" },

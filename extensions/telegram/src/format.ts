@@ -1,5 +1,5 @@
-import type { MarkdownTableMode } from "o/plugin-sdk/config-contracts";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import type { MarkdownTableMode } from "aurotrone/plugin-sdk/config-contracts";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   findCodeRegions,
   isAutoLinkedFileRef,
@@ -10,7 +10,7 @@ import {
   renderMarkdownIRChunksWithinLimit,
   renderMarkdownWithMarkers,
   tokenizeHtmlTags,
-} from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/text-chunking";
 import {
   protectTelegramAssistantTranscriptRoleHeaders,
   TELEGRAM_ASSISTANT_TRANSCRIPT_PREFIX,

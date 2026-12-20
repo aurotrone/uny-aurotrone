@@ -5,10 +5,10 @@ import {
   prepareSqliteQuerySync,
 } from "../../infra/kysely-sync.js";
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
-import { renewAgentDatabaseMaintenanceAuthorityIfPresent } from "../../state/o-agent-db-lease.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
-import { SESSION_TRANSCRIPT_COLD_CLEANUP_MARKS_TABLE } from "../../state/o-agent-session-transcript-archive-schema.js";
+import { renewAgentDatabaseMaintenanceAuthorityIfPresent } from "../../state/aurotrone-agent-db-lease.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { SESSION_TRANSCRIPT_COLD_CLEANUP_MARKS_TABLE } from "../../state/aurotrone-agent-session-transcript-archive-schema.js";
 import type { SessionColdRecord } from "./session-cold-storage-codec.js";
 import { createSessionTranscriptFtsInserter } from "./session-transcript-fts.js";
 import {
@@ -24,7 +24,7 @@ export type SessionColdWriteRecord = SessionColdRecord & {
 };
 
 function createColdEventInserter(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   sessionId: string,
   mode: "restore" | "navigation",
 ) {
@@ -91,7 +91,7 @@ function createColdEventInserter(
 }
 
 function invalidateSessionColdCleanupMarkInTransaction(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   session_id: string,
 ): void {
   if (isPostgresSqlConnection(database.db)) {
@@ -136,7 +136,7 @@ function invalidateSessionColdCleanupMarkInTransaction(
 }
 
 export function writeSessionColdRecordsInTransaction(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   session_id: string,
   records: Iterable<SessionColdWriteRecord>,
   mode: "restore" | "navigation",

@@ -8,7 +8,7 @@ import type {
   GatewayRequestHandlerOptions as Request,
 } from "../gateway/server-methods/types.js";
 import { acquireGatewayLock, type GatewayLockHandle } from "../infra/gateway-lock.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 
 const ownerTransport = vi.hoisted(() => ({
   gatewayContext: false,
@@ -90,7 +90,7 @@ export function useLocalStateOwnerFixture(initialHandlers: GatewayRequestHandler
     return result;
   }
   beforeEach(async () => {
-    const root = roots.make("o-cli-state-owner-");
+    const root = roots.make("aurotrone-cli-state-owner-");
     const stateDir = path.join(root, "state");
     await fs.mkdir(stateDir);
     const configPath = path.join(root, "aurotrone.json");
@@ -113,7 +113,7 @@ export function useLocalStateOwnerFixture(initialHandlers: GatewayRequestHandler
     for (const dispose of disposers.splice(0)) {
       await dispose();
     }
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await owner?.release();
     owner = null;
     resetConfigRuntimeState();

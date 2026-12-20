@@ -7,14 +7,14 @@ import { SnapshotSchema } from "../../packages/gateway-protocol/src/schema/snaps
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type { ChannelPlugin } from "../channels/plugins/types.plugin.js";
 import { createSessionStoreSummaryReaderStub } from "../config/sessions/session-store-summary.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginServicesHandle } from "../plugins/services.js";
 import { createPluginRecord } from "../plugins/status.test-fixtures.js";
 import { createChannelTestPluginBase } from "../test-utils/channel-plugins.js";
 import { formatHealthChannelLines } from "./health-format.js";
 import { channelRuntime, pluginHealthError, unavailablePlugin } from "./health.test-fixtures.js";
 
-const testConfig: OConfig = { session: { store: "/tmp/x" } };
+const testConfig: AurotroneConfig = { session: { store: "/tmp/x" } };
 const tempDirs = createTempDirTracker();
 let sessionStorePath: string;
 
@@ -83,7 +83,7 @@ describe("collectGatewayHealthSnapshot plugin state", () => {
 
   it("deduplicates canonical-root quarantine while retaining unrelated same-id errors", async () => {
     const importError = "unrelated import error";
-    const fixtureDir = tempDirs.make("o-health-plugin-");
+    const fixtureDir = tempDirs.make("aurotrone-health-plugin-");
     const pluginRoot = path.join(fixtureDir, "plugin");
     const pluginRootAlias = path.join(fixtureDir, "alias");
     fs.mkdirSync(pluginRoot);
@@ -119,7 +119,7 @@ describe("collectGatewayHealthSnapshot plugin state", () => {
 
     expect(Value.Check(SnapshotSchema.properties.health, snap)).toBe(true);
     expect(snap.sessions.path).toBe(
-      path.join(path.dirname(sessionStorePath), "o-agent.sqlite"),
+      path.join(path.dirname(sessionStorePath), "aurotrone-agent.sqlite"),
     );
     expect(snap.plugins?.unavailable).toEqual([
       unavailablePlugin(

@@ -7,7 +7,7 @@ import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { normalizeAttachments } from "../../media-understanding/attachments.normalize.js";
 import { selectAttachments } from "../../media-understanding/attachments.select.js";
 import { buildPersistedUserTurnMessage } from "../../sessions/user-turn-transcript.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { persistInboundImagesForTranscript } from "../chat-attachments.js";
 import { queuedChatInputAdmission } from "../queued-chat-input-admission.js";
 import {
@@ -82,7 +82,7 @@ it.each(["audio/wav", "", ";rate=24000"])(
 );
 
 it("rejects a new recording before offload when Labs is off", async () => {
-  await withOTestState({ label: "recording-disabled" }, async (state) => {
+  await withAurotroneTestState({ label: "recording-disabled" }, async (state) => {
     const params = attachmentParams("disabled-recording", "clip.wav", wav);
     assert(params.attachments[0]);
     Object.assign(params.attachments[0], { type: "native-audio", mimeType: "audio/wav" });
@@ -110,7 +110,7 @@ it.each([
 ])(
   "checks restored input before dispatch (enabled: $enabled, recorded: $recorded)",
   async ({ enabled, recorded }) => {
-    await withOTestState({ label: "restore-recording" }, async (state) => {
+    await withAurotroneTestState({ label: "restore-recording" }, async (state) => {
       const params = { ...attachmentParams("recovered-audio", "clip.wav", wav), attachments: [] };
       const message = buildPersistedUserTurnMessage({
         text: params.message,
@@ -166,7 +166,7 @@ it.each([
 ])(
   "routes a $type WAV ($prefix) to native input or ordinary file understanding, never both",
   async ({ type, prefix }) => {
-    await withOTestState({ label: "native-chat-audio" }, async (state) => {
+    await withAurotroneTestState({ label: "native-chat-audio" }, async (state) => {
       const params = attachmentParams("native-audio", "clip.wav", wav, { message: "" });
       assert(params.attachments[0]);
       Object.assign(params.attachments[0], { mimeType: "audio/wav", type });
@@ -256,7 +256,7 @@ it.each([
 ])(
   "rejects a recording before dispatch rather than substituting text: $message",
   async ({ message, reason }) => {
-    await withOTestState({ label: "unsupported-chat-audio" }, async (state) => {
+    await withAurotroneTestState({ label: "unsupported-chat-audio" }, async (state) => {
       const params = attachmentParams("unsupported-audio", "clip.wav", wav, { message });
       assert(params.attachments[0]);
       Object.assign(params.attachments[0], { type: "native-audio", mimeType: "audio/wav" });
@@ -290,7 +290,7 @@ it.each([
 it.each([true, false])(
   "uses the discovered Responses endpoint when refreshed audio support is %s",
   async (supported) => {
-    await withOTestState({ label: "refresh-recording" }, async (state) => {
+    await withAurotroneTestState({ label: "refresh-recording" }, async (state) => {
       const params = attachmentParams("discovery", "clip.wav", wav);
       assert(params.attachments[0]);
       Object.assign(params.attachments[0], { type: "native-audio", mimeType: "audio/wav" });
@@ -327,7 +327,7 @@ it.each([true, false])(
       const resolved = {
         ...row,
         input: ["text" as const],
-        [Symbol.for("o.internal.endpoint-input.v1")]: {
+        [Symbol.for("aurotrone.internal.endpoint-input.v1")]: {
           ...route,
           modalities: supported ? ["text", "audio"] : ["text"],
         },
@@ -359,7 +359,7 @@ it.each([true, false])(
 );
 
 it("rejects a recording identified only by its filename and MIME hint", async () => {
-  await withOTestState({ label: "invalid-recording" }, async (state) => {
+  await withAurotroneTestState({ label: "invalid-recording" }, async (state) => {
     const params = attachmentParams("invalid-recording", "clip.wav", Buffer.from("a"));
     assert(params.attachments[0]);
     Object.assign(params.attachments[0], { type: "native-audio", mimeType: "audio/wav" });
@@ -392,7 +392,7 @@ it("rejects a recording identified only by its filename and MIME hint", async ()
 it.each([[17], [9, 8]])(
   "rejects 17 MiB of recordings at admission (%s MiB first)",
   async (first, second = 0) => {
-    await withOTestState({ label: "oversized-native-audio" }, async (state) => {
+    await withAurotroneTestState({ label: "oversized-native-audio" }, async (state) => {
       const clip = Buffer.alloc(first * 1024 * 1024);
       wav.copy(clip);
       clip.writeUInt32LE(clip.length - 8, 4);

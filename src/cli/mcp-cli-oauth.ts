@@ -197,7 +197,7 @@ async function loginMcpServer(
     const interactive = process.stdin.isTTY;
     if (!interactive) {
       if (callbackServer) {
-        defaultRuntime.log("Waiting for the browser to return to O...");
+        defaultRuntime.log("Waiting for the browser to return to Aurotrone...");
         defaultRuntime.log(
           `If the callback cannot reach this terminal, cancel this attempt, then run ${manualCommand}.`,
         );

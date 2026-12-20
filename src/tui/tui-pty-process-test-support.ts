@@ -35,7 +35,7 @@ export async function buildTuiProcessArgs(
     process.env.AUROTRONE_TUI_PTY_USE_BUILT_CLI === "1" &&
     options.nativeProcessOwner === undefined
   ) {
-    return [path.join(process.cwd(), "o.mjs"), ...args];
+    return [path.join(process.cwd(), "aurotrone.mjs"), ...args];
   }
   const { tuiPtyRuntimeEntrypoints } = await import("./tui-pty-runtime-test-support.js");
   const tuiUrl = resolveRuntimeWorkerUrl(tuiPtyRuntimeEntrypoints.cli);

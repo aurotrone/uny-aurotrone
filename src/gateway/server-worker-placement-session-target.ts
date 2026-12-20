@@ -12,10 +12,10 @@ import { composeSessionSourceAssertion } from "../config/sessions/session-source
 import { captureSessionTranscriptTargetBinding } from "../config/sessions/transcript-target-binding.js";
 import { withSessionTranscriptWriteAssertion } from "../config/sessions/transcript-write-context.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { runSessionMutation } from "../sessions/session-controller.lifecycle.js";
 import { createLazyRuntimeModule } from "../shared/lazy-runtime.js";
-import { registerOAgentDatabaseAsyncResource } from "../state/o-agent-db-resources.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../state/aurotrone-agent-db-resources.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
 import { DEVICE_FOLDER_MANIFEST_REF } from "../worker/device-folder.js";
 import { captureSessionMutationRouting } from "./session-sharing-preparation.js";
@@ -51,7 +51,7 @@ export type WorkerPlacementSessionRuntime = {
 
 export async function resolveWorkerPlacementSessionStoreTarget(
   runtime: WorkerPlacementSessionRuntime,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   identity: Pick<WorkerSessionPlacementIdentity, "sessionKey" | "agentId">,
   onSelected?: Parameters<typeof resolveGatewaySessionStoreTargetInWorker>[0]["onSelected"],
 ): ReturnType<typeof resolveGatewaySessionStoreTargetInWorker> {
@@ -78,7 +78,7 @@ export async function resolveWorkerPlacementSessionStoreTarget(
 
 export function createWorkerWorkspaceRecoveryPreparer(options: {
   loadSessionRuntime: () => Promise<WorkerPlacementSessionRuntime>;
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
 }): WithPreparedWorkerWorkspaceRecovery {
   return async (identity, assertOwnerCurrent, run) => {
     assertOwnerCurrent();
@@ -199,7 +199,7 @@ export async function runWorkerPlacementSessionBarrier<T>(params: {
   sessionRuntime: WorkerPlacementSessionRuntime &
     Pick<typeof placementSessionRuntime, "resolveWorkerPlacementExecutionMode"> &
     Pick<typeof placementSessionRuntimePreparation, "prepareWorkerPlacementSessionRuntime">;
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   sessionId: string;
   sessionKey: string;
   agentId: string;
@@ -267,7 +267,7 @@ export async function runWorkerPlacementSessionBarrier<T>(params: {
 
 export async function resolveWorkerPlacementSessionTarget(params: {
   sessionRuntime: WorkerPlacementSessionRuntime;
-  config: OConfig;
+  config: AurotroneConfig;
   sessionId: string;
   sessionKey: string;
   agentId: string;
@@ -282,7 +282,7 @@ export async function resolveWorkerPlacementSessionTarget(params: {
   ) => boolean;
   errorMessage: string;
   readTarget?: (
-    cfg: OConfig,
+    cfg: AurotroneConfig,
   ) => Awaited<ReturnType<typeof resolveGatewaySessionStoreTargetInWorker>>;
 }) {
   const memory = captureSessionActorStorageOwner(params, { assertCurrent() {}, authorize() {} });
@@ -327,7 +327,7 @@ export async function resolveWorkerPlacementSessionTarget(params: {
         before?.deviceFolder?.path === after?.deviceFolder?.path &&
         (params.entryMatches?.(before, after) ?? true),
     });
-    unregister = registerOAgentDatabaseAsyncResource({
+    unregister = registerAurotroneAgentDatabaseAsyncResource({
       agentId: source.agentId,
       path: source.path,
       revoke: release,
@@ -335,7 +335,7 @@ export async function resolveWorkerPlacementSessionTarget(params: {
     });
   };
   try {
-    const resolveTarget = (cfg: OConfig) =>
+    const resolveTarget = (cfg: AurotroneConfig) =>
       params.readTarget?.(cfg) ??
       resolveWorkerPlacementSessionStoreTarget(params.sessionRuntime, cfg, params, retainTarget);
     const initialTarget = await resolveTarget(params.config);
@@ -501,10 +501,10 @@ export async function resolveWorkerPlacementSessionTarget(params: {
     };
     return {
       ...resolveCurrent(),
-      assertBindingCurrent: (config?: OConfig) => {
+      assertBindingCurrent: (config?: AurotroneConfig) => {
         resolveBinding(config);
       },
-      assertCurrent: (config?: OConfig) => {
+      assertCurrent: (config?: AurotroneConfig) => {
         resolveCurrent(config);
       },
       [Symbol.dispose]: release,

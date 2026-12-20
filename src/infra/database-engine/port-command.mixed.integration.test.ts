@@ -7,17 +7,17 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { readConfigSnapshotForEngineSelection } from "../../commands/config-preflight-snapshot.js";
 import { doctorDatabasePort as port } from "../../commands/doctor-database-port.js";
 import * as configIo from "../../config/io.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { capturePostgresBackup, readBackupEngine } from "../../snapshot/database-backup.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/o-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import {
   assertDatabasePortStartupAllowed,
   databasePortManifestPath,
@@ -31,13 +31,13 @@ import reports from "./team-reports-port.generated.json" with { type: "json" };
 import metadata from "./workboard-port.generated.json" with { type: "json" };
 
 describe.skipIf(!fixtures.connection)("family-scoped database port", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   let client: Client;
   let workboard: string;
   let shared: string;
   let agent: string;
   const hash = (file: string) => createHash("sha256").update(fs.readFileSync(file)).digest("hex");
-  const config = () => JSON.parse(fs.readFileSync(state.configPath, "utf8")) as OConfig;
+  const config = () => JSON.parse(fs.readFileSync(state.configPath, "utf8")) as AurotroneConfig;
   const interruptPublication = () => {
     const write = configIo.writeConfigFile;
     vi.spyOn(configIo, "writeConfigFile").mockImplementationOnce(async (...args) => {
@@ -47,15 +47,15 @@ describe.skipIf(!fixtures.connection)("family-scoped database port", () => {
   };
 
   beforeAll(async () => {
-    state = await createOTestState({ scenario: "minimal", prefix: "mixed-port-" });
+    state = await createAurotroneTestState({ scenario: "minimal", prefix: "mixed-port-" });
     await state.writeConfig({
       database: { engine: "sqlite", postgres: { connection: fixtures.connection! } },
       memory: { search: { enabled: false } },
       plugins: { entries: { workboard: { enabled: false } }, slots: { memory: "memory-core" } },
     });
     workboard = state.statePath("plugins", "workboard", "workboard.sqlite");
-    shared = state.statePath("state", "o.sqlite");
-    agent = path.join(state.agentDir("main"), "o-agent.sqlite");
+    shared = state.statePath("state", "aurotrone.sqlite");
+    agent = path.join(state.agentDir("main"), "aurotrone-agent.sqlite");
     fs.mkdirSync(path.dirname(agent), { recursive: true });
     const descriptor = await agentPortProvider.loadDescriptor();
     fixtures.seedPortSqlite(
@@ -75,8 +75,8 @@ describe.skipIf(!fixtures.connection)("family-scoped database port", () => {
     );
     client = new Client({ connectionString: fixtures.connection });
     await client.connect();
-    openOStateDatabase({ env: state.env });
-    await closeOStateDatabaseAsync();
+    openAurotroneStateDatabase({ env: state.env });
+    await closeAurotroneStateDatabaseAsync();
   }, 120_000);
 
   afterEach(() => vi.restoreAllMocks());

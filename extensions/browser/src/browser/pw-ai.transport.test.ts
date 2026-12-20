@@ -1,6 +1,6 @@
 import { EventEmitter, once } from "node:events";
 import { createServer } from "node:http";
-import { WebSocketServer } from "o/plugin-sdk/websocket-runtime";
+import { WebSocketServer } from "aurotrone/plugin-sdk/websocket-runtime";
 import type { Browser, ConnectOverCDPTransport } from "playwright-core";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { closePlaywrightBrowserConnection } from "./pw-session.js";

@@ -26,11 +26,11 @@ import type { WorkerConnectionIdentity } from "../src/gateway/worker-environment
 import { createWorkerTranscriptCommitStore } from "../src/gateway/worker-environments/transcript-commit-ledger.js";
 import { createWorkerTranscriptCommitter } from "../src/gateway/worker-environments/transcript-commit.js";
 import { onSessionTranscriptUpdate } from "../src/sessions/transcript-events.js";
-import { openOStateDatabase } from "../src/state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../src/state/aurotrone-state-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../src/test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../src/test-utils/aurotrone-test-state.js";
 
 const { values } = parseArgs({
   options: {
@@ -138,7 +138,7 @@ function percentile(samples: number[], fraction: number): number {
   return sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * fraction) - 1)] ?? 0;
 }
 
-async function seedFixture(state: OTestState, shape: typeof fixture) {
+async function seedFixture(state: AurotroneTestState, shape: typeof fixture) {
   const storePath = path.join(state.sessionsDir("main"), "sessions.json");
   for (let index = 0; index < shape.sessionCount; index += 1) {
     await upsertSessionEntryCore(
@@ -213,7 +213,7 @@ async function captureNativeProfile(label: string) {
 
 async function runSample(shape: typeof fixture, profilePath?: string, nativeProfile = false) {
   const sampleStart = performance.now();
-  const result = await withOTestState(
+  const result = await withAurotroneTestState(
     { label: "worker-commit-benchmark" },
     async (state) => {
       const { target, baseLeafId, initialDagEvents, sessionRows, seedSha256 } = await seedFixture(
@@ -221,7 +221,7 @@ async function runSample(shape: typeof fixture, profilePath?: string, nativeProf
         shape,
       );
       const committer = createWorkerTranscriptCommitter({
-        store: createWorkerTranscriptCommitStore({ database: openOStateDatabase() }),
+        store: createWorkerTranscriptCommitStore({ database: openAurotroneStateDatabase() }),
       });
       const updates: Array<{ messageId: string | undefined; messageSeq: number | undefined }> = [];
       const unsubscribe = onSessionTranscriptUpdate((update) => {

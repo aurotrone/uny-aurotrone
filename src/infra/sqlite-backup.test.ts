@@ -15,7 +15,7 @@ it("settles idle native backups and releases completion work after success or fa
   const root = dirs.make("sqlite-backup-completion-");
   const target = path.join(root, "backup.sqlite");
   const owner = path.join(root, "sqlite-backup.mjs");
-  for (const schema of ["o-agent-schema.sql", "o-state-schema.sql"]) {
+  for (const schema of ["aurotrone-agent-schema.sql", "aurotrone-state-schema.sql"]) {
     await fs.copyFile(new URL(`../state/${schema}`, import.meta.url), path.join(root, schema));
   }
   await build({

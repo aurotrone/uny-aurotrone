@@ -250,7 +250,7 @@ suite.define(() => {
             nodeId: "worker-desktop",
           });
           await gateway.waitForRequest("environments.status", { after: statusReads });
-          await pane(page).locator("o-desktop-panel").waitFor({ state: "detached" });
+          await pane(page).locator("aurotrone-desktop-panel").waitFor({ state: "detached" });
           if (process.env.AUROTRONE_CAPTURE_UI_PROOF === "1") {
             const frame = await takeControlUiScreenshotFrame(page, pane(page), [], {
               animations: "disabled",
@@ -258,7 +258,7 @@ suite.define(() => {
             await writeFile(path.join(suite.artifactDir, "desktop-unavailable.png"), frame.png);
           }
           expect(await desktopTab(page).count()).toBe(0);
-          expect(await pane(page).locator("o-desktop-panel").count()).toBe(0);
+          expect(await pane(page).locator("aurotrone-desktop-panel").count()).toBe(0);
           expect(
             await pane(page).locator(".agent-chat__composer-combobox textarea").isVisible(),
           ).toBe(true);
@@ -426,7 +426,7 @@ suite.define(() => {
         if (unfocused) {
           await page.setViewportSize({ width: 2200, height: 1000 });
           await selectChatLayoutAction(page, "Open split view");
-          const panes = page.locator("o-chat-pane.chat-split-view__pane");
+          const panes = page.locator("aurotrone-chat-pane.chat-split-view__pane");
           await expect.poll(() => panes.count()).toBe(2);
           await panes.last().locator(".agent-chat__composer-combobox textarea").click();
           await expect
@@ -438,7 +438,7 @@ suite.define(() => {
             .toBe(false);
         }
         const ownerPane = unfocused
-          ? page.locator("o-chat-pane.chat-split-view__pane").first()
+          ? page.locator("aurotrone-chat-pane.chat-split-view__pane").first()
           : pane(page);
         await gateway.setSessionsListResponse(list(true));
         await gateway.emitGatewayEvent("sessions.changed", { key, reason: "patch" });
@@ -476,7 +476,7 @@ suite.define(() => {
       await suite.withPage(
         { serviceWorkers: "block", viewport: { width, height: 900 } },
         async ({ page }) => {
-          await page.route("**/__o__/assistant-media**", (route) =>
+          await page.route("**/__aurotrone__/assistant-media**", (route) =>
             route.fulfill({
               contentType: "image/png",
               body: Buffer.from(
@@ -556,8 +556,8 @@ suite.define(() => {
           });
           await page.goto(`${suite.server.baseUrl}chat/main/resource-demo`);
           await ready(page);
-          const panel = pane(page).locator("o-browser-panel[embedded]");
-          expect(await pane(page).locator("o-browser-tab-card").count()).toBe(0);
+          const panel = pane(page).locator("aurotrone-browser-panel[embedded]");
+          expect(await pane(page).locator("aurotrone-browser-tab-card").count()).toBe(0);
           expect(await panel.count()).toBe(0);
           expect(await gateway.getRequests("browser.request")).toHaveLength(0);
           expect(
@@ -565,7 +565,7 @@ suite.define(() => {
           ).toBe(true);
           await page.reload();
           await ready(page);
-          expect(await pane(page).locator("o-browser-tab-card").count()).toBe(0);
+          expect(await pane(page).locator("aurotrone-browser-tab-card").count()).toBe(0);
           expect(await panel.count()).toBe(0);
           await openChatSidePanelType(pane(page), "Browser");
           await panel.locator(".bp-shot").waitFor();
@@ -591,8 +591,8 @@ suite.define(() => {
             await pane(page).locator(".agent-chat__header--mobile").waitFor();
             await openChatPanels(pane(page), "mobile");
           }
-          await pane(page).locator("o-browser-panel[embedded] .bp").waitFor();
-          await pane(page).locator("o-browser-panel .bp-shot").waitFor();
+          await pane(page).locator("aurotrone-browser-panel[embedded] .bp").waitFor();
+          await pane(page).locator("aurotrone-browser-panel .bp-shot").waitFor();
           expect(await panel.count()).toBe(1);
         },
       );

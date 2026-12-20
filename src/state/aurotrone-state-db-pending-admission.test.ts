@@ -3,12 +3,12 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { createOStateDatabaseAsyncLifecycle } from "./o-state-db-async-lifecycle.js";
+import { createAurotroneStateDatabaseAsyncLifecycle } from "./aurotrone-state-db-async-lifecycle.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("coalesces close custody while a sealed path is rebound to a replacement", async () => {
-  const owner = createOStateDatabaseAsyncLifecycle();
+  const owner = createAurotroneStateDatabaseAsyncLifecycle();
   const file = path.join(dirs.make("pending-state-replacement-"), "state.sqlite");
   writeFileSync(file, "original");
   const admission = owner.capture(file);
@@ -33,7 +33,7 @@ it("coalesces close custody while a sealed path is rebound to a replacement", as
 });
 
 it("joins a shared resource registered during a pending close before native retirement", async () => {
-  const owner = createOStateDatabaseAsyncLifecycle();
+  const owner = createAurotroneStateDatabaseAsyncLifecycle();
   const file = path.join(dirs.make("pending-state-owner-"), "state.sqlite");
   const admission = owner.capture(file);
   const firstClose = createDeferredCore();

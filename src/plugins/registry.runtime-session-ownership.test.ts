@@ -6,7 +6,7 @@ import {
 import { formatSqliteSessionFileMarker } from "../config/sessions/legacy-sqlite-marker.js";
 import * as sessionEntryReads from "../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import { revokePluginRecord } from "./registry-lifecycle.js";
@@ -26,12 +26,12 @@ const match = (pending: Promise<unknown>, expected: object) =>
   expect(pending).resolves.toMatchObject(expected);
 const admitted = (pending: Promise<unknown>) => expect(pending).resolves.toBe("admitted");
 
-function pluginFixture(runtime: PluginRuntime, id: string, config: OConfig = {}) {
+function pluginFixture(runtime: PluginRuntime, id: string, config: AurotroneConfig = {}) {
   const { builder: registry, createApi } = createOwnershipRegistry(runtime, config);
   return { registry, ...createApi(id) };
 }
 
-function createApis(runtime: PluginRuntime, config: OConfig = {}) {
+function createApis(runtime: PluginRuntime, config: AurotroneConfig = {}) {
   const { createApi } = createOwnershipRegistry(runtime, config);
   return (id: string) => createApi(id).api;
 }
@@ -249,7 +249,7 @@ describe("plugin registry runtime session ownership", () => {
       modelProvider: "anthropic",
       model: "previous-model",
     });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: { model: { primary: "anthropic/default-model" } },
         entries: { worker: { model: { primary: "openai/worker-model" } } },
@@ -311,7 +311,7 @@ describe("plugin registry runtime session ownership", () => {
   });
 
   it("limits locked harness session mutation and execution to the harness owner", async () => {
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
     setRuntimeConfigSnapshot(cfg);
     onTestFinished(clearRuntimeConfigSnapshot);
     const key = {

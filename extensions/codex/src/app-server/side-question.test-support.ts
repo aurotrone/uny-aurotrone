@@ -1,16 +1,16 @@
-import { nativeHookRelayTesting } from "o/plugin-sdk/agent-harness-runtime";
-import { setHostToolFactoryForTest } from "o/plugin-sdk/agent-runtime-test-contracts";
-import { resetDiagnosticEventsForTest } from "o/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { nativeHookRelayTesting } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { setHostToolFactoryForTest } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import { resetDiagnosticEventsForTest } from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "o/plugin-sdk/hook-runtime";
-import { createMockPluginRegistry } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/hook-runtime";
+import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import {
   codexTestTurnIds,
@@ -44,7 +44,7 @@ export const readCodexAppServerBindingMock = vi.fn();
 export const isCodexAppServerNativeAuthProfileMock = vi.fn();
 export const getSharedCodexAppServerClientMock = vi.fn();
 export const retireSharedCodexAppServerClientIfCurrentMock = vi.fn();
-export const createOCodingToolsMock = vi.fn();
+export const createAurotroneCodingToolsMock = vi.fn();
 export const toolExecuteMock = vi.fn();
 export const handleCodexAppServerApprovalRequestMock = vi.fn();
 export const resolveCodexProviderWebSearchSupportForClientMock = vi.fn();
@@ -116,7 +116,7 @@ export async function runCodexAppServerSideQuestion(
   const runId = params.opts?.runId;
   if (runId && !getCodexTestToolFactory(params)) {
     await setHostToolFactoryForTest({ runId }, (toolOptions) =>
-      createOCodingToolsMock(toolOptions),
+      createAurotroneCodingToolsMock(toolOptions),
     );
   }
   return runCodexAppServerSideQuestionImpl(params, { ...options, bindingStore });
@@ -283,7 +283,7 @@ export function sideParams(overrides: Partial<SideQuestionParams> = {}): SideQue
   let hostCapabilities = overrides.hostCapabilities ?? TEST_HOST_CAPABILITIES;
   if (!hostCapabilities.createToolSurfaceAsync) {
     hostCapabilities = createCodexTestHostCapabilities(hostCapabilities);
-    setCodexTestToolFactory({ hostCapabilities }, createOCodingToolsMock);
+    setCodexTestToolFactory({ hostCapabilities }, createAurotroneCodingToolsMock);
   }
   const authProfileId = Object.hasOwn(overrides, "authProfileId")
     ? overrides.authProfileId
@@ -362,7 +362,7 @@ export function useSideQuestionTestSetup() {
     toolExecuteMock.mockReset().mockResolvedValue({
       content: [{ type: "text", text: "tool output" }],
     });
-    createOCodingToolsMock
+    createAurotroneCodingToolsMock
       .mockReset()
       .mockReturnValue([
         fakeTool("wiki_status", "Check wiki status"),
@@ -411,7 +411,7 @@ export async function runSideQuestionWithManagedWebSearchCall(
   const client = createPendingClient();
   const turnStarted = createDeferred<void>();
   if (!options.preserveToolFactory) {
-    createOCodingToolsMock.mockReturnValue([fakeTool("web_search", "Search the web")]);
+    createAurotroneCodingToolsMock.mockReturnValue([fakeTool("web_search", "Search the web")]);
   }
   const baseRequest = client.request.getMockImplementation()!;
   client.request.mockImplementation(async (method: string) => {

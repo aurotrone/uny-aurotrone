@@ -1,4 +1,4 @@
-import type { MemoryCitationsMode, OConfig } from "./config-utils.js";
+import type { MemoryCitationsMode, AurotroneConfig } from "./config-utils.js";
 
 type ResolvedMemoryBackendConfig = {
   backend: "builtin";
@@ -8,7 +8,7 @@ type ResolvedMemoryBackendConfig = {
 const DEFAULT_CITATIONS: MemoryCitationsMode = "auto";
 
 export function resolveMemoryBackendConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
 }): ResolvedMemoryBackendConfig {
   return {

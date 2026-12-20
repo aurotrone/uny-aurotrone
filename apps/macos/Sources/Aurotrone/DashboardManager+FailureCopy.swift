@@ -2,8 +2,8 @@ import Foundation
 
 extension DashboardManager {
     func showRemovalIfNeeded(in controller: DashboardWindowController, present: Bool) -> Bool {
-        guard MacOIDFeature.isEnabled, AppStateStore.shared.connectionMode == .unconfigured,
-              let removal = MacOIDDeviceStore.shared.lastRemoval() else { return false }
+        guard MacAurotroneIDFeature.isEnabled, AppStateStore.shared.connectionMode == .unconfigured,
+              let removal = MacAurotroneIDDeviceStore.shared.lastRemoval() else { return false }
         controller.showRemoval(removal, present: present)
         return true
     }
@@ -12,9 +12,9 @@ extension DashboardManager {
         let state = AppStateStore.shared
         return Self.failureCopy(
             error: error,
-            joinedAuro: MacOIDJoinCompletion.primaryIsJoinedAuro(
+            joinedAuro: MacAurotroneIDJoinCompletion.primaryIsJoinedAuro(
                 mode: state.connectionMode, remoteUrl: state.remoteUrl),
-            issue: MacOIDConnectionIssue.current(error))
+            issue: MacAurotroneIDConnectionIssue.current(error))
     }
 
     /// A route or lease superseded while opening surfaces as CancellationError; the failure page
@@ -22,7 +22,7 @@ extension DashboardManager {
     /// tunnel reset does not apply to a auro reached over Aurotrone ID. An ended Aurotrone ID sign-in
     /// offers Sign In instead of Reload.
     nonisolated static func failureCopy(
-        error: Error, joinedAuro: Bool, issue: MacOIDConnectionIssue? = nil) -> DashboardFailureCopy
+        error: Error, joinedAuro: Bool, issue: MacAurotroneIDConnectionIssue? = nil) -> DashboardFailureCopy
     {
         if let issue {
             let detail: String? = switch issue {

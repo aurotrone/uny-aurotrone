@@ -1,4 +1,4 @@
-import type { ConfigFileSnapshot } from "../../config/types.o.js";
+import type { ConfigFileSnapshot } from "../../config/types.aurotrone.js";
 import { createUpdateConfigFailure } from "./update-command-config-failure.js";
 
 async function readUpdateDatabaseEngineConfig(env: NodeJS.ProcessEnv) {

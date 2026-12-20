@@ -46,7 +46,7 @@ describe("source-server updater bootstrap", () => {
       ).map((branch) => ({ scenario, branch })),
     ),
   )("keeps checkout and restart boundaries for $scenario on $branch", ({ scenario, branch }) => {
-    const root = mkdtempSync(join(tmpdir(), "o-server-bootstrap-"));
+    const root = mkdtempSync(join(tmpdir(), "aurotrone-server-bootstrap-"));
     const repo = join(root, "repo");
     const bin = join(root, "bin");
     const temp = join(root, "temp");

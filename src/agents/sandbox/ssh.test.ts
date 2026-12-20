@@ -48,7 +48,7 @@ const ensureDirectory = (target: string, root: string, script = "exit 0") =>
   runScript(`${ENSURE_REMOTE_REAL_DIRECTORY_SCRIPT}\n${script}`, "remote-dir", target, root);
 
 async function workspaceTree() {
-  const root = makeTempDir(tempDirs, "o-ssh-workdir-");
+  const root = makeTempDir(tempDirs, "aurotrone-ssh-workdir-");
   const workspace = path.join(root, "workspace");
   await fs.mkdir(workspace, { recursive: true });
   return { root, workspace };
@@ -63,7 +63,7 @@ describe("sandbox ssh helpers", () => {
     });
 
     const config = await fs.readFile(session.configPath, "utf8");
-    expect(config).toContain("Host o-sandbox");
+    expect(config).toContain("Host aurotrone-sandbox");
     expect(config).toContain("HostName example.com");
     expect(config).toContain("User peter");
     expect(config).toContain("Port 2222");
@@ -171,7 +171,7 @@ describe("sandbox ssh helpers", () => {
 
   describe.runIf(process.platform !== "win32")("filesystem", () => {
     it("preserves args after directory validation", async () => {
-      const realParent = makeTempDir(tempDirs, "o-ssh-real-");
+      const realParent = makeTempDir(tempDirs, "aurotrone-ssh-real-");
       const linkParent = `${realParent}-link`;
       tempDirs.push(linkParent);
       await fs.symlink(realParent, linkParent);
@@ -223,7 +223,7 @@ describe("sandbox ssh helpers", () => {
     });
 
     it("rejects upload symlinks escaping the workspace", async () => {
-      const localDir = makeTempDir(tempDirs, "o-ssh-upload-");
+      const localDir = makeTempDir(tempDirs, "aurotrone-ssh-upload-");
       await fs.symlink("/etc", path.join(localDir, "escape"));
 
       await expect(

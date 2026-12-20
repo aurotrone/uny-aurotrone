@@ -1,15 +1,15 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveProviderWebSearchPluginConfig } from "o/plugin-sdk/provider-web-search-config-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveProviderWebSearchPluginConfig } from "aurotrone/plugin-sdk/provider-web-search-config-contract";
 import {
   coerceSecretRef,
   normalizeSecretInputString,
   readProviderEnvValue,
   resolveNonEnvSecretRefApiKeyMarker,
-} from "o/plugin-sdk/secret-input";
+} from "aurotrone/plugin-sdk/secret-input";
 import {
   resolveReadOnlyEnvSecretRef,
   type ReadOnlyEnvSecretRefResolution,
-} from "o/plugin-sdk/secret-ref-readonly";
+} from "aurotrone/plugin-sdk/secret-ref-readonly";
 
 type XaiFallbackAuth = {
   apiKey: string;
@@ -51,7 +51,7 @@ function readConfiguredOrManagedApiKey(value: unknown): string | undefined {
   return ref ? resolveNonEnvSecretRefApiKeyMarker(ref.source) : undefined;
 }
 
-function readPluginXaiWebSearchApiKeyResult(cfg?: OConfig): ReadOnlyEnvSecretRefResolution {
+function readPluginXaiWebSearchApiKeyResult(cfg?: AurotroneConfig): ReadOnlyEnvSecretRefResolution {
   return resolveReadOnlyEnvSecretRef({
     value: resolveProviderWebSearchPluginConfig(cfg as Record<string, unknown> | undefined, "xai")
       ?.apiKey,
@@ -63,8 +63,8 @@ function readPluginXaiWebSearchApiKeyResult(cfg?: OConfig): ReadOnlyEnvSecretRef
 }
 
 function resolveConfiguredXaiToolApiKeyResult(params: {
-  runtimeConfig?: OConfig;
-  sourceConfig?: OConfig;
+  runtimeConfig?: AurotroneConfig;
+  sourceConfig?: AurotroneConfig;
 }): ReadOnlyEnvSecretRefResolution {
   const runtimePlugin = readPluginXaiWebSearchApiKeyResult(params.runtimeConfig);
   return runtimePlugin.status === "missing"
@@ -77,7 +77,7 @@ async function resolveXaiAuthProfileApiKey(auth?: XaiToolAuthContext): Promise<s
   return normalizeSecretInputString(value);
 }
 
-export function resolveFallbackXaiAuth(cfg?: OConfig): XaiFallbackAuth | undefined {
+export function resolveFallbackXaiAuth(cfg?: AurotroneConfig): XaiFallbackAuth | undefined {
   const pluginApiKey = readConfiguredOrManagedApiKey(
     resolveProviderWebSearchPluginConfig(cfg as Record<string, unknown> | undefined, "xai")?.apiKey,
   );
@@ -91,8 +91,8 @@ export function resolveFallbackXaiAuth(cfg?: OConfig): XaiFallbackAuth | undefin
 }
 
 export async function resolveXaiToolApiKeyWithAuth(params: {
-  runtimeConfig?: OConfig;
-  sourceConfig?: OConfig;
+  runtimeConfig?: AurotroneConfig;
+  sourceConfig?: AurotroneConfig;
   auth?: XaiToolAuthContext;
 }): Promise<string | undefined> {
   const configured = resolveConfiguredXaiToolApiKeyResult(params);
@@ -109,8 +109,8 @@ export async function resolveXaiToolApiKeyWithAuth(params: {
 
 export function isXaiToolEnabled(params: {
   enabled?: boolean;
-  runtimeConfig?: OConfig;
-  sourceConfig?: OConfig;
+  runtimeConfig?: AurotroneConfig;
+  sourceConfig?: AurotroneConfig;
   auth?: XaiToolAuthContext;
 }): boolean {
   if (params.enabled === false) {

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../channels/plugins/types.public.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { createChannelTestPluginBase, createTestRegistry } from "../test-utils/channel-plugins.js";
 import {
@@ -28,7 +28,7 @@ const PLUGIN_TARGETS_CFG = {
       targets: [{ channel: "slack", to: "U123" }],
     },
   },
-} as OConfig;
+} as AurotroneConfig;
 
 const PLUGIN_DISABLED_CFG = {
   approvals: {
@@ -36,7 +36,7 @@ const PLUGIN_DISABLED_CFG = {
       enabled: false,
     },
   },
-} as OConfig;
+} as AurotroneConfig;
 
 const allowOnceButton = {
   label: "Allow Once",
@@ -163,7 +163,7 @@ describe("plugin approval forwarding", () => {
       );
       const cfg = {
         approvals: { plugin: { enabled: true, mode: "session" } },
-      } as OConfig;
+      } as AurotroneConfig;
       const { deliver, forwarder } = createForwarder({ cfg, resolveSessionTarget });
 
       await expect(
@@ -238,7 +238,7 @@ describe("plugin approval forwarding", () => {
             slack: { approvers: ["team:T11111111:user:U11111111"] },
           },
         },
-      } as OConfig;
+      } as AurotroneConfig;
       const { deliver, forwarder } = createForwarder({ cfg });
 
       await expect(forwarder.handlePluginApprovalRequested!(makePluginRequest())).resolves.toBe(
@@ -291,7 +291,7 @@ describe("plugin approval forwarding", () => {
           exec: { enabled: true, mode: "targets", targets: [{ channel: "slack", to: "U123" }] },
           plugin: { enabled: false },
         },
-      } as OConfig;
+      } as AurotroneConfig;
       const { forwarder } = createForwarder({ cfg });
       const result = await forwarder.handlePluginApprovalRequested!(makePluginRequest());
       await flushPendingDelivery();
@@ -308,7 +308,7 @@ describe("plugin approval forwarding", () => {
             targets: [{ channel: "slack", to: "U123" }],
           },
         },
-      } as OConfig;
+      } as AurotroneConfig;
       const deliver = vi.fn().mockResolvedValue([]);
       const { forwarder } = createForwarder({ cfg, deliver });
       const result = await forwarder.handlePluginApprovalRequested!(makePluginRequest());
@@ -318,7 +318,7 @@ describe("plugin approval forwarding", () => {
     });
 
     it("returns false when no approvals config at all", async () => {
-      const cfg = {} as OConfig;
+      const cfg = {} as AurotroneConfig;
       const { forwarder } = createForwarder({ cfg });
       const result = await forwarder.handlePluginApprovalRequested!(makePluginRequest());
       await flushPendingDelivery();

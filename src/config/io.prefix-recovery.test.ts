@@ -12,7 +12,7 @@ describe("config prefix recovery publication", () => {
   it.each(["source", "owner"] as const)(
     "refuses prefix recovery when %s changes while preserving the original",
     async (changed) => {
-      const root = tempDirs.make("o-prefix-publication-");
+      const root = tempDirs.make("aurotrone-prefix-publication-");
       const configPath = path.join(root, "aurotrone.json");
       const original = 'synthetic warning\n{"gateway":{"mode":"local"}}\n';
       const replacement = '{"gateway":{"mode":"local","port":19876}}\n';

@@ -1,4 +1,4 @@
-import type { Context, Model } from "o/plugin-sdk/llm";
+import type { Context, Model } from "aurotrone/plugin-sdk/llm";
 import { afterEach, expect, it } from "vitest";
 import {
   initializeGlobalHookRunner,
@@ -30,7 +30,7 @@ it("dispatches final payload with detached provenance and the correct session", 
     role: "user" as const,
     content: "outside",
     timestamp: 0,
-    __o: { senderIsOwner: false },
+    __aurotrone: { senderIsOwner: false },
   };
   const context: Context = { messages: [source] };
   initializeGlobalHookRunner(
@@ -39,7 +39,7 @@ it("dispatches final payload with detached provenance and the correct session", 
         hookName: "before_model_request",
         handler: async (raw, ctx) => {
           const [copy] = (raw as { messages: [typeof source] }).messages;
-          expect(copy["__o"].senderIsOwner).toBe(false);
+          expect(copy["__aurotrone"].senderIsOwner).toBe(false);
           expect(ctx).toMatchObject({ sessionKey: "fixture-session" });
           copy.content = "modified copy";
           return { payload: { input: "withheld" } };

@@ -54,11 +54,11 @@ export type {
 } from "./client-credential-operations.js";
 
 const retainedPaths = resolveGlobalSingleton(
-  Symbol.for("o.clientCredentialCustody"),
+  Symbol.for("aurotrone.clientCredentialCustody"),
   () => new Set<string>(),
 );
 const admittedFiles = resolveGlobalSingleton(
-  Symbol.for("o.clientCredentialAdmittedFiles"),
+  Symbol.for("aurotrone.clientCredentialAdmittedFiles"),
   () => new Map<string, { identity: string; version: number }>(),
   (files) => files.clear(),
 );

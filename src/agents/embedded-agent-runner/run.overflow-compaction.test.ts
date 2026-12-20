@@ -94,7 +94,7 @@ function makeRecoveryInput(
           agentId: "main",
           sessionId: runParams.sessionId,
           sessionKey: runParams.sessionKey ?? baseRunParams.sessionKey,
-          storePath: path.join(runParams.workspaceDir, "o-agent.sqlite"),
+          storePath: path.join(runParams.workspaceDir, "aurotrone-agent.sqlite"),
         },
       },
       assertActive: composeSessionSourceAssertion([
@@ -362,8 +362,8 @@ describe("createEmbeddedRunCompactionRuntime", () => {
       sessionId: "session-1",
       sessionKey: "agent:main:session-1",
       storePath: path.join(
-        tempDirs.make("o-overflow-compaction-session-"),
-        "o-agent.sqlite",
+        tempDirs.make("aurotrone-overflow-compaction-session-"),
+        "aurotrone-agent.sqlite",
       ),
     };
     const admission = prepareSystemAgentRunAdmission(

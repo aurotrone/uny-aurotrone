@@ -28,7 +28,7 @@ type ResumeStepRecord = Partial<Record<"conclusion" | "name", unknown>>;
 type ResumeJobRecord = Partial<Record<"conclusion" | "name" | "steps", unknown>>;
 type NpmPublication = { version: string; tarballSha512: string; document: unknown };
 
-export interface ONpmResumeValidationInput {
+export interface AurotroneNpmResumeValidationInput {
   canonicalWorkflowId: unknown;
   compareStatus: unknown;
   jobs: ResumeJobRecord[];
@@ -41,7 +41,7 @@ export interface ONpmResumeValidationInput {
 
 const SHA_PATTERN = /^[a-f0-9]{40}$/u;
 const RELEASE_PUBLISH_REF_PATTERN = /^release-publish\/([a-f0-9]{12})-([1-9][0-9]*)$/u;
-const WORKFLOW_PATH = ".github/workflows/o-npm-release.yml";
+const WORKFLOW_PATH = ".github/workflows/aurotrone-npm-release.yml";
 const GH_COMMAND_TIMEOUT_MS = 60_000;
 const publicationDocumentSchema = z.object({
   attestations: z.array(
@@ -92,7 +92,7 @@ function resolvePublishedNpmRun(repo: string, publication: NpmPublication) {
     if (
       !statement.subject.some(
         (subject) =>
-          subject.name === `pkg:npm/o@${publication.version}` &&
+          subject.name === `pkg:npm/aurotrone@${publication.version}` &&
           subject.digest.sha512 === publication.tarballSha512,
       )
     ) {
@@ -170,9 +170,9 @@ function resumeJobRecords(value: unknown): ResumeJobRecord[] {
   return Array.isArray(value) ? value.filter(isRecord) : [];
 }
 
-export function isRecoverableONpmRegistryReadbackFailure(jobs: unknown): boolean {
+export function isRecoverableAurotroneNpmRegistryReadbackFailure(jobs: unknown): boolean {
   const records = resumeJobRecords(jobs);
-  const publishJobs = records.filter((job) => job.name === "publish_o_npm");
+  const publishJobs = records.filter((job) => job.name === "publish_aurotrone_npm");
   const [publishJob] = publishJobs;
   if (publishJob?.conclusion !== "failure" || !Array.isArray(publishJob.steps)) {
     return false;
@@ -190,11 +190,11 @@ export function isRecoverableONpmRegistryReadbackFailure(jobs: unknown): boolean
   );
 }
 
-function hasAcceptedONpmPublication(jobs: unknown): boolean {
+function hasAcceptedAurotroneNpmPublication(jobs: unknown): boolean {
   const records = resumeJobRecords(jobs);
   return (
-    records.some((job) => job.name === "publish_o_npm" && job.conclusion === "success") ||
-    isRecoverableONpmRegistryReadbackFailure(records)
+    records.some((job) => job.name === "publish_aurotrone_npm" && job.conclusion === "success") ||
+    isRecoverableAurotroneNpmRegistryReadbackFailure(records)
   );
 }
 
@@ -213,7 +213,7 @@ function requiredSha(value: unknown, label: string): string {
   return sha;
 }
 
-export function validateONpmResumeRun({
+export function validateAurotroneNpmResumeRun({
   canonicalWorkflowId,
   compareStatus,
   jobs,
@@ -222,7 +222,7 @@ export function validateONpmResumeRun({
   tagRef,
   trustedWorkflowFullRef,
   trustedWorkflowRef,
-}: ONpmResumeValidationInput) {
+}: AurotroneNpmResumeValidationInput) {
   const url = requiredString(run?.html_url, "html_url");
   const workflowRef = requiredString(trustedWorkflowRef, "trusted workflow ref");
   const workflowFullRef = requiredString(trustedWorkflowFullRef, "trusted workflow full ref");
@@ -236,7 +236,7 @@ export function validateONpmResumeRun({
   const path = requiredString(run?.path, "path");
   if (
     (run?.conclusion !== "success" &&
-      !(run?.conclusion === "failure" && isRecoverableONpmRegistryReadbackFailure(jobs))) ||
+      !(run?.conclusion === "failure" && isRecoverableAurotroneNpmRegistryReadbackFailure(jobs))) ||
     run?.event !== "workflow_dispatch" ||
     path !== WORKFLOW_PATH ||
     run?.workflow_id !== canonicalWorkflowId ||
@@ -282,7 +282,7 @@ export function validateONpmResumeRun({
   };
 }
 
-export function runONpmResumeGh(
+export function runAurotroneNpmResumeGh(
   args: string[],
   params: {
     execFileSyncImpl?: typeof runGhCommand;
@@ -310,11 +310,11 @@ function runGhCommand(
   return execFileSync(command, args, options);
 }
 
-export function resolveONpmResumeRun({
+export function resolveAurotroneNpmResumeRun({
   repo,
   runId: requestedRunId,
   publication,
-  runGh = runONpmResumeGh,
+  runGh = runAurotroneNpmResumeGh,
 }: {
   repo: string;
   runId: string;
@@ -376,7 +376,7 @@ export function resolveONpmResumeRun({
       "resume run jobs",
     ),
   );
-  if (!hasAcceptedONpmPublication(jobs)) {
+  if (!hasAcceptedAurotroneNpmPublication(jobs)) {
     fail(
       "Aurotrone npm resume run lacks a successful npm publish job or recoverable registry-readback receipt; preserve the original publication evidence.",
     );
@@ -385,7 +385,7 @@ export function resolveONpmResumeRun({
   return {
     runId,
     runAttempt: publisher.runAttempt,
-    ...validateONpmResumeRun({
+    ...validateAurotroneNpmResumeRun({
       canonicalWorkflowId: isRecord(canonicalWorkflow) ? canonicalWorkflow.id : undefined,
       compareStatus: isRecord(comparison) ? comparison.status : undefined,
       jobs,
@@ -432,11 +432,11 @@ function parseArgs(argv: string[]) {
   };
 }
 
-export async function verifyONpmResumeRun(
-  options: Parameters<typeof resolveONpmResumeRun>[0],
+export async function verifyAurotroneNpmResumeRun(
+  options: Parameters<typeof resolveAurotroneNpmResumeRun>[0],
 ) {
-  const result = resolveONpmResumeRun(options);
-  const { verifyNpmProvenanceAttestation } = await import("./o-npm-postpublish-verify.ts");
+  const result = resolveAurotroneNpmResumeRun(options);
+  const { verifyNpmProvenanceAttestation } = await import("./aurotrone-npm-postpublish-verify.ts");
   await verifyNpmProvenanceAttestation({
     packageName: "aurotrone",
     version: options.publication.version,
@@ -449,7 +449,7 @@ export async function verifyONpmResumeRun(
 }
 
 async function main(argv: string[] = process.argv.slice(2)): Promise<void> {
-  const result = await verifyONpmResumeRun(parseArgs(argv));
+  const result = await verifyAurotroneNpmResumeRun(parseArgs(argv));
   process.stdout.write(`${JSON.stringify(result)}\n`);
 }
 

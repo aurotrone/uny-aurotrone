@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { hasAvailableAuthForProvider } from "./model-auth.js";
 import { prepareUtilityCompletionForAgent } from "./utility-completion.js";
@@ -20,7 +20,7 @@ const manifestPlugins = [
   },
 ] as unknown as PluginMetadataSnapshot["plugins"];
 
-const cliPrimary: OConfig = {
+const cliPrimary: AurotroneConfig = {
   agents: {
     defaults: {
       model: "anthropic/claude-opus-5",

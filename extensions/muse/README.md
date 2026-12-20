@@ -19,7 +19,7 @@ API binding or host credential takes precedence. An API catalog row alone is
 not an API credential. Explicit runtime choices and required cloud workers keep
 their existing runtime policy.
 
-See [Muse Code agent runtime](https://docs.o.ai/plugins/muse) for auth,
+See [Muse Code agent runtime](https://docs.aurotrone.ai/plugins/muse) for auth,
 approvals, sessions, limitations, and live tests.
 
 Chat switches from preparation to waiting when Muse accepts the turn, then

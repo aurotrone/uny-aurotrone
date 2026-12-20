@@ -138,7 +138,7 @@ describe("config form map key ownership", () => {
       edit(input('[aria-label="Key: primary"]'), name);
     } else {
       add();
-      const host = container.querySelector<HTMLElement>("o-config-form-collection-draft")!;
+      const host = container.querySelector<HTMLElement>("aurotrone-config-form-collection-draft")!;
       flush();
       edit(input("[data-collection-draft-key]", host), name, "input");
       edit(input("[data-collection-draft-value]", host), "before", "input");

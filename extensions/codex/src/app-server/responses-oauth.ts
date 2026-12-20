@@ -6,12 +6,12 @@ import {
   resolveApiKeyForProfile,
   type AuthProfileCredential,
   type AuthProfileStore,
-} from "o/plugin-sdk/agent-runtime";
-import { decodeOpenAICodexJwtPayload } from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/agent-runtime";
+import { decodeOpenAICodexJwtPayload } from "aurotrone/plugin-sdk/provider-auth";
 import type { CodexAppServerPreparedAuth } from "./auth-types.js";
 import type { CodexAppServerHomeScope } from "./config-contracts.js";
 
-export const CODEX_RESPONSES_OAUTH_PROVIDER = "o_token_sharing";
+export const CODEX_RESPONSES_OAUTH_PROVIDER = "aurotrone_token_sharing";
 
 export function isCodexResponsesOAuthRun(params: {
   runtimePlan?: { auth: { selectedAuthMode?: string; selectedAuthFlow?: string } };

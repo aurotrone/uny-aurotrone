@@ -120,7 +120,7 @@ function findSites(file: string, source: ts.SourceFile): DialectSite[] {
           match.construct === "pragma" ||
           match.construct === "schema-version")) ||
       ((file === "src/infra/sqlite-migration-scoped-snapshot.ts" ||
-        file === "src/state/o-state-db-schema-v31-workspace-manifests.ts") &&
+        file === "src/state/aurotrone-state-db-schema-v31-workspace-manifests.ts") &&
         match.construct === "rowid") ||
       (file === "extensions/knowledge/src/retrieval.ts" &&
         (match.construct === "fts5" ||

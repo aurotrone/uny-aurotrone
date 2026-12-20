@@ -137,7 +137,7 @@ enum AppHostedGatewayAuth {
             files.insert(defaultState.appendingPathComponent(".env"), at: 0)
         }
         if environment["AUROTRONE_STATE_DIR"]?.nonEmpty == nil || state.path == defaultState.path {
-            files.append(homeURL.appendingPathComponent(".config/o/gateway.env"))
+            files.append(homeURL.appendingPathComponent(".config/aurotrone/gateway.env"))
         }
         return files
     }

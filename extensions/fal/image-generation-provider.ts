@@ -2,15 +2,15 @@ import type {
   GeneratedImageAsset,
   ImageGenerationProvider,
   ImageGenerationRequest,
-} from "o/plugin-sdk/image-generation";
+} from "aurotrone/plugin-sdk/image-generation";
 import {
   imageFileExtensionForMimeType,
   sniffImageMimeType,
   toImageDataUrl,
-} from "o/plugin-sdk/image-generation";
-import { resolveGeneratedImageDownloadMaxBytes } from "o/plugin-sdk/media-generation-runtime";
-import { normalizeMimeType } from "o/plugin-sdk/media-mime";
-import { isProviderApiKeyConfiguredAsync } from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/image-generation";
+import { resolveGeneratedImageDownloadMaxBytes } from "aurotrone/plugin-sdk/media-generation-runtime";
+import { normalizeMimeType } from "aurotrone/plugin-sdk/media-mime";
+import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
 import {
   assertOkOrThrowHttpError,
   assertOkOrThrowProviderError,
@@ -18,13 +18,13 @@ import {
   readProviderBinaryResponse,
   readProviderJsonResponse,
   resolveProviderOperationTimeoutMs,
-} from "o/plugin-sdk/provider-http";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveFalHttpRequestConfig } from "./http-config.js";
 
 const DEFAULT_FAL_IMAGE_MODEL = "fal-ai/flux/dev";

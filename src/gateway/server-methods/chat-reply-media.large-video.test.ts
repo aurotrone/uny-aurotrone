@@ -8,7 +8,7 @@ import * as mediaMime from "@aurotrone/media-core/mime";
 import { onTestFinished, expect, it, vi } from "vitest";
 import { parseReplyDirectives } from "../../auto-reply/reply/reply-directives.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getAgentScopedMediaLocalRoots } from "../../media/local-roots.js";
 import {
   attachManagedOutgoingMediaToMessage,
@@ -28,7 +28,7 @@ import {
 } from "./chat-reply-media.js";
 
 const { getRuntimeConfig, readMessages, runFfprobe, runFfmpeg } = vi.hoisted(() => ({
-  getRuntimeConfig: vi.fn<() => OConfig>(() => ({})),
+  getRuntimeConfig: vi.fn<() => AurotroneConfig>(() => ({})),
   readMessages: vi.fn<() => Promise<unknown[]>>(),
   runFfprobe: vi.fn(async () =>
     JSON.stringify({
@@ -55,7 +55,7 @@ const getState = useMediaState(true);
 
 it("streams a trusted owner webchat video over 16 MiB into managed storage and serves a seek range", async () => {
   const { stateDir, workspaceDir } = getState();
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     session: { store: await prepareManagedSessionStore(stateDir) },
     tools: { allow: ["read"] },
     agents: { entries: { main: { workspace: workspaceDir } } },
@@ -124,7 +124,7 @@ it("streams a trusted owner webchat video over 16 MiB into managed storage and s
   const messageId = "movie-reply";
   await attachManagedOutgoingMediaToMessage({ messageId, blocks: persisted, stateDir });
   readMessages.mockResolvedValue([
-    { role: "assistant", content: persisted, __o: { id: messageId } },
+    { role: "assistant", content: persisted, __aurotrone: { id: messageId } },
   ]);
 
   const req = new IncomingMessage(new Socket());

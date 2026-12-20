@@ -1,9 +1,9 @@
 import path from "node:path";
 import { expect, it } from "vitest";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { ensureOIdInvitePlaceholder } from "../state/user-profile-o-id.worker.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { ensureAurotroneIdInvitePlaceholder } from "../state/user-profile-aurotrone-id.worker.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { withEnv } from "../test-utils/env.js";
 import { createHumanMentionPolicy } from "./human-mention-policy.js";
@@ -65,7 +65,7 @@ it("validates per-recipient mention grants while preserving legacy recipient eli
         { profileId: f.bob.id, token: "@Bob", access: "suggest" },
       ]),
     ).toThrow("Conflicting");
-    const { databasePath } = captureOStateWorkerContext().admission;
+    const { databasePath } = captureAurotroneStateWorkerContext().admission;
     const policy = createHumanMentionPolicy({
       databasePath,
       getRuntimeConfig: () => cfg,
@@ -124,9 +124,9 @@ it("validates per-recipient mention grants while preserving legacy recipient eli
 });
 
 it("governs an invite placeholder by its role when Aurotrone ID roles have no default", () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     gateway: {
-      oId: { enabled: true },
+      aurotroneId: { enabled: true },
       roles: {
         definitions: {
           guest: {
@@ -139,7 +139,7 @@ it("governs an invite placeholder by its role when Aurotrone ID roles have no de
     },
   };
   return withMentionInbox(async (f) => {
-    const placeholder = ensureOIdInvitePlaceholder(
+    const placeholder = ensureAurotroneIdInvitePlaceholder(
       { name: "dana@example.test", role: "guest", reuseProfileIds: [] },
       {},
     );

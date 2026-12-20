@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-o_frozen_target_omissions_authorized() {
+aurotrone_frozen_target_omissions_authorized() {
   case "${AUROTRONE_ALLOW_FROZEN_TARGET_SCENARIO_OMISSIONS:-0}" in
     0 | "")
       return 1
@@ -26,28 +26,28 @@ o_frozen_target_omissions_authorized() {
   fi
 }
 
-o_prepare_frozen_target_context() {
+aurotrone_prepare_frozen_target_context() {
   local source_root="${1:?missing selected source root}" authorization_status=0
 
-  o_frozen_target_omissions_authorized || authorization_status=$?
+  aurotrone_frozen_target_omissions_authorized || authorization_status=$?
   [ "$authorization_status" -eq 1 ] && return 1
   [ "$authorization_status" -eq 0 ] || return "$authorization_status"
 
-  o_frozen_target_source validate "$source_root" || return 2
+  aurotrone_frozen_target_source validate "$source_root" || return 2
 }
 
-o_resolve_frozen_target_file() {
+aurotrone_resolve_frozen_target_file() {
   local source_root="${1:?missing selected source root}" \
     relative_path="${2:?missing selected relative path}" \
     fallback_path="${3:-}" context_status=0 source_status=0 source_operation=has
   local frozen_missing_path="${4-$fallback_path}"
 
-  o_frozen_target_omissions_authorized || context_status=$?
+  aurotrone_frozen_target_omissions_authorized || context_status=$?
   case "$context_status" in
     0)
 
       [ "$relative_path" != scripts/e2e/lib/upgrade-survivor ] || source_operation=directory
-      o_frozen_target_source "$source_operation" "$source_root" "$relative_path" || source_status=$?
+      aurotrone_frozen_target_source "$source_operation" "$source_root" "$relative_path" || source_status=$?
       case "$source_status" in
         0) printf '%s\n' "$source_root/$relative_path" ;;
         1) printf '%s\n' "$frozen_missing_path" ;;
@@ -62,25 +62,25 @@ o_resolve_frozen_target_file() {
 }
 
 
-o_frozen_target_source() {
+aurotrone_frozen_target_source() {
   local operation="${1:?missing source operation}" source_root="${2:?missing selected source root}" helper
   shift 2
   helper="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/frozen-target-source.mjs" || return 2
   node "$helper" "$operation" "$source_root" "${AUROTRONE_SELECTED_SHA:-}" "$@"
 }
 
-o_frozen_target_source_has_path() {
-  o_frozen_target_source has "$@"
+aurotrone_frozen_target_source_has_path() {
+  aurotrone_frozen_target_source has "$@"
 }
 
-o_frozen_target_source_contains() {
-  o_frozen_target_source contains "$@"
+aurotrone_frozen_target_source_contains() {
+  aurotrone_frozen_target_source contains "$@"
 }
 
 
-o_frozen_target_source_flag() {
+aurotrone_frozen_target_source_flag() {
   local status=0
-  o_frozen_target_source "$@" || status=$?
+  aurotrone_frozen_target_source "$@" || status=$?
   case "$status" in
     0) printf '1' ;;
     1) printf '0' ;;
@@ -88,12 +88,12 @@ o_frozen_target_source_flag() {
   esac
 }
 
-o_resolve_frozen_upgrade_skill_library_contract() {
+aurotrone_resolve_frozen_upgrade_skill_library_contract() {
   local source_root="${1:?missing selected source root}" has_migration has_doctor
   export AUROTRONE_FROZEN_UPGRADE_SURVIVOR_SKILL_LIBRARY_MODE=current
   [ -n "${AUROTRONE_SELECTED_SHA:-}" ] || return 0
-  has_migration="$(o_frozen_target_source_flag contains "$source_root" src/config/skill-library-tool-split-migration.ts 'export function materializeSkillLibraryToolSplit')" || return 2
-  has_doctor="$(o_frozen_target_source_flag contains "$source_root" src/commands/doctor/shared/legacy-config-migrations.runtime.tool-names.ts 'id: "tools.skill-library-split"')" || return 2
+  has_migration="$(aurotrone_frozen_target_source_flag contains "$source_root" src/config/skill-library-tool-split-migration.ts 'export function materializeSkillLibraryToolSplit')" || return 2
+  has_doctor="$(aurotrone_frozen_target_source_flag contains "$source_root" src/commands/doctor/shared/legacy-config-migrations.runtime.tool-names.ts 'id: "tools.skill-library-split"')" || return 2
 
   case "$has_migration:$has_doctor" in
     0:0) export AUROTRONE_FROZEN_UPGRADE_SURVIVOR_SKILL_LIBRARY_MODE=preserve ;;
@@ -102,15 +102,15 @@ o_resolve_frozen_upgrade_skill_library_contract() {
   esac
 }
 
-o_resolve_frozen_update_channel_switch_contract() {
+aurotrone_resolve_frozen_update_channel_switch_contract() {
   local source_root="${1:?missing selected source root}" legacy current normalized in_place detached first_switch_preflight release_route owner_guard
   export AUROTRONE_FROZEN_TARGET_UPDATE_MAIN_TAG=MAIN
   export AUROTRONE_FROZEN_TARGET_PACKAGE_TO_GIT_MODE=detached-preflight
   export AUROTRONE_FROZEN_TARGET_GIT_TO_PACKAGE_MODE=release
   [ -n "${AUROTRONE_SELECTED_SHA:-}" ] || return 0
-  legacy="$(o_frozen_target_source_flag contains "$source_root" src/cli/update-cli/update-command-target.ts 'updateInstallKind === "package" && explicitTag === "main"')" || return 2
-  current="$(o_frozen_target_source_flag contains "$source_root" src/cli/update-cli/update-command-target.ts 'updateInstallKind === "package" && isMainPackageTarget(explicitTag)')" || return 2
-  normalized="$(o_frozen_target_source_flag contains "$source_root" src/infra/update-global.ts $'export function isMainPackageTarget(value: string | null): boolean {\n  return normalizeLowercaseStringOrEmpty(value) === "main";\n}')" || return 2
+  legacy="$(aurotrone_frozen_target_source_flag contains "$source_root" src/cli/update-cli/update-command-target.ts 'updateInstallKind === "package" && explicitTag === "main"')" || return 2
+  current="$(aurotrone_frozen_target_source_flag contains "$source_root" src/cli/update-cli/update-command-target.ts 'updateInstallKind === "package" && isMainPackageTarget(explicitTag)')" || return 2
+  normalized="$(aurotrone_frozen_target_source_flag contains "$source_root" src/infra/update-global.ts $'export function isMainPackageTarget(value: string | null): boolean {\n  return normalizeLowercaseStringOrEmpty(value) === "main";\n}')" || return 2
 
   case "$legacy:$current:$normalized" in
     1:0:0) export AUROTRONE_FROZEN_TARGET_UPDATE_MAIN_TAG=main ;;
@@ -118,18 +118,18 @@ o_resolve_frozen_update_channel_switch_contract() {
     *) echo "unsupported selected update main-target contract" >&2; return 2 ;;
   esac
   local git_route=src/cli/update-cli/update-command-git.ts
-  in_place="$(o_frozen_target_source_flag contains "$source_root" "$git_route" 'updateGitCheckout({')" || return 2
-  detached="$(o_frozen_target_source_flag contains "$source_root" "$git_route" 'await updateGitRelease({')" || return 2
+  in_place="$(aurotrone_frozen_target_source_flag contains "$source_root" "$git_route" 'updateGitCheckout({')" || return 2
+  detached="$(aurotrone_frozen_target_source_flag contains "$source_root" "$git_route" 'await updateGitRelease({')" || return 2
   case "$in_place:$detached" in
     1:0) export AUROTRONE_FROZEN_TARGET_PACKAGE_TO_GIT_MODE=in-place ;;
     0:1)
-      first_switch_preflight="$(o_frozen_target_source_flag contains "$source_root" src/update/run.ts 'checkoutToCheck: firstSwitch && target.kind === "git" ? target.checkout : undefined,')" || return 2
+      first_switch_preflight="$(aurotrone_frozen_target_source_flag contains "$source_root" src/update/run.ts 'checkoutToCheck: firstSwitch && target.kind === "git" ? target.checkout : undefined,')" || return 2
       [ "$first_switch_preflight" = 1 ] || export AUROTRONE_FROZEN_TARGET_PACKAGE_TO_GIT_MODE=detached
       ;;
     *) echo "unsupported selected package-to-Git updater contract" >&2; return 2 ;;
   esac
-  owner_guard="$(o_frozen_target_source_flag contains "$source_root" src/cli/update-cli/update-command-admission-report.ts 'The resident launcher owns this installation.')" || return 2
-  release_route="$(o_frozen_target_source_flag contains "$source_root" src/cli/update-cli/update-command-admission-report.ts '(prepared.installKind === "git" && prepared.requestedChannel !== "extended-stable")')" || return 2
+  owner_guard="$(aurotrone_frozen_target_source_flag contains "$source_root" src/cli/update-cli/update-command-admission-report.ts 'The resident launcher owns this installation.')" || return 2
+  release_route="$(aurotrone_frozen_target_source_flag contains "$source_root" src/cli/update-cli/update-command-admission-report.ts '(prepared.installKind === "git" && prepared.requestedChannel !== "extended-stable")')" || return 2
   if [ "$release_route" = 1 ]; then
     export AUROTRONE_FROZEN_TARGET_GIT_TO_PACKAGE_MODE=release
   elif [ "$owner_guard" = 1 ]; then
@@ -139,19 +139,19 @@ o_resolve_frozen_update_channel_switch_contract() {
   fi
 }
 
-o_resolve_frozen_upgrade_survivor_capabilities() {
+aurotrone_resolve_frozen_upgrade_survivor_capabilities() {
   local source_root="${1:?missing selected source root}" authorization_status=0 has_tool_search_recipe
   local has_membership_warning has_absent_membership
 
   export AUROTRONE_FROZEN_UPGRADE_SURVIVOR_TOOL_SEARCH_RECIPE="current" \
     AUROTRONE_FROZEN_UPGRADE_SURVIVOR_MEMBERSHIP_MODE="absent"
-  o_frozen_target_omissions_authorized || authorization_status=$?
+  aurotrone_frozen_target_omissions_authorized || authorization_status=$?
   [ "$authorization_status" -eq 1 ] && return 0
   [ "$authorization_status" -eq 0 ] || return "$authorization_status"
 
 
 
-  has_tool_search_recipe="$(o_frozen_target_source_flag has "$source_root" \
+  has_tool_search_recipe="$(aurotrone_frozen_target_source_flag has "$source_root" \
     scripts/e2e/lib/upgrade-survivor/config-recipe/tools-tool-search.json)" || return 2
   if [ "$has_tool_search_recipe" = 0 ]; then
     export AUROTRONE_FROZEN_UPGRADE_SURVIVOR_TOOL_SEARCH_RECIPE="absent"
@@ -159,10 +159,10 @@ o_resolve_frozen_upgrade_survivor_capabilities() {
 
 
 
-  has_membership_warning="$(o_frozen_target_source_flag contains "$source_root" \
+  has_membership_warning="$(aurotrone_frozen_target_source_flag contains "$source_root" \
     src/cli/update-cli/update-command-terminal-publication.ts \
     'Service membership unverifiable on this host; using managed stop/update/start.')" || return 2
-  has_absent_membership="$(o_frozen_target_source_flag contains "$source_root" \
+  has_absent_membership="$(aurotrone_frozen_target_source_flag contains "$source_root" \
     src/cli/update-cli/update-command-terminal-publication.ts 'serviceMembershipSourceAbsent')" || return 2
   case "$has_membership_warning:$has_absent_membership" in
     1:1) ;;
@@ -174,39 +174,39 @@ o_resolve_frozen_upgrade_survivor_capabilities() {
   esac
 }
 
-o_resolve_frozen_plugin_harness_capabilities() {
+aurotrone_resolve_frozen_plugin_harness_capabilities() {
   local source_root="${1:?missing selected source root}" authorization_status=0 has_old has_new
 
   export AUROTRONE_FROZEN_TARGET_PLUGIN_UNINSTALL_MODE="current"
   export AUROTRONE_FROZEN_TARGET_PLUGIN_REINSTALL_MODE="direct"
 
-  o_frozen_target_omissions_authorized || authorization_status=$?
+  aurotrone_frozen_target_omissions_authorized || authorization_status=$?
   [ "$authorization_status" -eq 1 ] && return 0
   [ "$authorization_status" -eq 0 ] || return "$authorization_status"
 
   local excludes_update has_marker_policy expects_disabled=0
-  excludes_update="$(o_frozen_target_source_flag contains "$source_root" \
+  excludes_update="$(aurotrone_frozen_target_source_flag contains "$source_root" \
     src/plugins/management-mutations.ts 'replaceUninstallMarker: !params.templateManaged && params.request.mode !== "update"')" || return 2
-  has_marker_policy="$(o_frozen_target_source_flag contains "$source_root" \
+  has_marker_policy="$(aurotrone_frozen_target_source_flag contains "$source_root" \
     src/plugins/management-mutations.ts 'replaceUninstallMarker:')" || return 2
   if [[ "$has_marker_policy" == 0 ]]; then
-    expects_disabled="$(o_frozen_target_source_flag contains "$source_root" \
+    expects_disabled="$(aurotrone_frozen_target_source_flag contains "$source_root" \
       scripts/e2e/lib/plugins/assertions.mjs 'reinstalled npm plugin must remain disabled until explicitly enabled')" || return 2
   fi
   if [[ "$excludes_update" == 1 || "$expects_disabled" == 1 ]]; then
     export AUROTRONE_FROZEN_TARGET_PLUGIN_REINSTALL_MODE="explicit"
   fi
 
-  has_old="$(o_frozen_target_source_flag contains "$source_root" scripts/e2e/lib/plugins/assertions.mjs 'function assertPluginTgzRemoved()')" || return 2
+  has_old="$(aurotrone_frozen_target_source_flag contains "$source_root" scripts/e2e/lib/plugins/assertions.mjs 'function assertPluginTgzRemoved()')" || return 2
   if [ "$has_old" = 1 ]; then
-    has_new="$(o_frozen_target_source_flag contains "$source_root" scripts/e2e/lib/plugins/assertions.mjs 'function assertPluginUninstallConfigState(')" || return 2
+    has_new="$(aurotrone_frozen_target_source_flag contains "$source_root" scripts/e2e/lib/plugins/assertions.mjs 'function assertPluginUninstallConfigState(')" || return 2
     if [ "$has_new" = 0 ]; then
       export AUROTRONE_FROZEN_TARGET_PLUGIN_UNINSTALL_MODE="legacy"
     fi
   fi
 }
 
-o_append_frozen_plugin_harness_docker_env() {
+aurotrone_append_frozen_plugin_harness_docker_env() {
   if [[ "${AUROTRONE_FROZEN_TARGET_PLUGIN_REINSTALL_MODE:-direct}" == "explicit" ]]; then
     DOCKER_ENV_ARGS+=( -e "AUROTRONE_FROZEN_TARGET_PLUGIN_REINSTALL_MODE=explicit" )
   fi
@@ -215,12 +215,12 @@ o_append_frozen_plugin_harness_docker_env() {
   fi
 }
 
-o_resolve_frozen_agent_bundle_mcp_contract() {
+aurotrone_resolve_frozen_agent_bundle_mcp_contract() {
   local source_root="${1:?missing selected source root}" authorization_status=0 resolved trusted_helper
 
   export AUROTRONE_FROZEN_TARGET_AGENT_BUNDLE_MCP_MODE="" \
     AUROTRONE_FROZEN_TARGET_AGENT_BUNDLE_MCP_CLIENT_PATH=""
-  o_frozen_target_omissions_authorized || authorization_status=$?
+  aurotrone_frozen_target_omissions_authorized || authorization_status=$?
   if [ "$authorization_status" -eq 1 ]; then
     export AUROTRONE_FROZEN_TARGET_AGENT_BUNDLE_MCP_MODE="current" \
       AUROTRONE_FROZEN_TARGET_AGENT_BUNDLE_MCP_CLIENT_PATH="test/e2e/qa-lab/runtime/agent-bundle-mcp-tools-docker-client.ts"
@@ -333,7 +333,7 @@ try {
     AUROTRONE_FROZEN_TARGET_AGENT_BUNDLE_MCP_CLIENT_PATH="${resolved#*:}"
 }
 
-o_resolve_frozen_typed_onboarding_contract() {
+aurotrone_resolve_frozen_typed_onboarding_contract() {
   local source_root="${1:?missing selected source root}" harness_root="${2:?missing trusted harness root}" authorization_status=0
   local scenario assertions assertion_files mock_config
 
@@ -342,21 +342,21 @@ o_resolve_frozen_typed_onboarding_contract() {
     AUROTRONE_FROZEN_TARGET_TYPED_ONBOARDING_ASSERTION_FILES_PATH="$harness_root/scripts/e2e/lib/release-assertion-files.mjs" \
     AUROTRONE_FROZEN_TARGET_TYPED_ONBOARDING_MOCK_CONFIG_PATH="$harness_root/scripts/e2e/lib/fixtures/mock-openai-config.mjs"
 
-  o_frozen_target_omissions_authorized || authorization_status=$?
+  aurotrone_frozen_target_omissions_authorized || authorization_status=$?
   [ "$authorization_status" -eq 1 ] && return 0
   [ "$authorization_status" -eq 0 ] || return "$authorization_status"
 
 
-  scenario="$(o_resolve_frozen_target_file "$source_root" \
+  scenario="$(aurotrone_resolve_frozen_target_file "$source_root" \
     scripts/e2e/lib/release-typed-onboarding/scenario.sh \
     "$AUROTRONE_FROZEN_TARGET_TYPED_ONBOARDING_SCENARIO_PATH")" || return 2
-  assertions="$(o_resolve_frozen_target_file "$source_root" \
+  assertions="$(aurotrone_resolve_frozen_target_file "$source_root" \
     scripts/e2e/lib/release-scenarios/assertions.mjs \
     "$AUROTRONE_FROZEN_TARGET_TYPED_ONBOARDING_ASSERTIONS_PATH")" || return 2
-  assertion_files="$(o_resolve_frozen_target_file "$source_root" \
+  assertion_files="$(aurotrone_resolve_frozen_target_file "$source_root" \
     scripts/e2e/lib/release-assertion-files.mjs \
     "$AUROTRONE_FROZEN_TARGET_TYPED_ONBOARDING_ASSERTION_FILES_PATH")" || return 2
-  mock_config="$(o_resolve_frozen_target_file "$source_root" \
+  mock_config="$(aurotrone_resolve_frozen_target_file "$source_root" \
     scripts/e2e/lib/fixtures/mock-openai-config.mjs \
     "$AUROTRONE_FROZEN_TARGET_TYPED_ONBOARDING_MOCK_CONFIG_PATH")" || return 2
   export AUROTRONE_FROZEN_TARGET_TYPED_ONBOARDING_SCENARIO_PATH="$scenario" \
@@ -365,23 +365,23 @@ o_resolve_frozen_typed_onboarding_contract() {
     AUROTRONE_FROZEN_TARGET_TYPED_ONBOARDING_MOCK_CONFIG_PATH="$mock_config"
 }
 
-o_resolve_frozen_session_cold_storage_contract() {
+aurotrone_resolve_frozen_session_cold_storage_contract() {
   local source_root="${1:?missing selected source root}" authorization_status=0 has_current has_cold has_legacy
   local has_legacy_duration has_navigation has_legacy_archival
 
   export AUROTRONE_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE="required"
-  o_frozen_target_omissions_authorized || authorization_status=$?
+  aurotrone_frozen_target_omissions_authorized || authorization_status=$?
   [ "$authorization_status" -eq 1 ] && return 0
   [ "$authorization_status" -eq 0 ] || return "$authorization_status"
 
 
 
-  has_current="$(o_frozen_target_source_flag has "$source_root" src/config/zod-schema.session-config.ts)" || return 2
-  has_cold="$(o_frozen_target_source_flag contains "$source_root" src/config/zod-schema.session.ts 'coldStorage:')" || return 2
+  has_current="$(aurotrone_frozen_target_source_flag has "$source_root" src/config/zod-schema.session-config.ts)" || return 2
+  has_cold="$(aurotrone_frozen_target_source_flag contains "$source_root" src/config/zod-schema.session.ts 'coldStorage:')" || return 2
   if [ "$has_current:$has_cold" = 0:0 ]; then
-    has_legacy="$(o_frozen_target_source_flag contains "$source_root" src/config/zod-schema.session.ts 'export const SessionSchema = z')" || return 2
+    has_legacy="$(aurotrone_frozen_target_source_flag contains "$source_root" src/config/zod-schema.session.ts 'export const SessionSchema = z')" || return 2
     if [ "$has_legacy" = 1 ]; then
-      has_legacy_duration="$(o_frozen_target_source_flag contains "$source_root" src/config/zod-schema.session.ts 'pruneAfter: PositiveDurationSchema.optional()')" || return 2
+      has_legacy_duration="$(aurotrone_frozen_target_source_flag contains "$source_root" src/config/zod-schema.session.ts 'pruneAfter: PositiveDurationSchema.optional()')" || return 2
       if [ "$has_legacy_duration" = 1 ]; then
         export AUROTRONE_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE="unsupported"
         return 0
@@ -393,8 +393,8 @@ o_resolve_frozen_session_cold_storage_contract() {
 
 
 
-  has_navigation="$(o_frozen_target_source_flag contains "$source_root" src/config/sessions/session-cold-storage-worker.ts 'retainSessionColdNavigationInTransaction(')" || return 2
-  has_legacy_archival="$(o_frozen_target_source_flag contains "$source_root" src/config/sessions/session-cold-storage-worker.ts 'db.deleteFrom("transcript_events").where("session_id", "=", sessionId)')" || return 2
+  has_navigation="$(aurotrone_frozen_target_source_flag contains "$source_root" src/config/sessions/session-cold-storage-worker.ts 'retainSessionColdNavigationInTransaction(')" || return 2
+  has_legacy_archival="$(aurotrone_frozen_target_source_flag contains "$source_root" src/config/sessions/session-cold-storage-worker.ts 'db.deleteFrom("transcript_events").where("session_id", "=", sessionId)')" || return 2
   case "$has_navigation:$has_legacy_archival" in
     1:0) ;;
     0:1) export AUROTRONE_FROZEN_TARGET_SESSION_COLD_STORAGE_MODE="legacy" ;;
@@ -405,19 +405,19 @@ o_resolve_frozen_session_cold_storage_contract() {
   esac
 }
 
-o_resolve_frozen_runtime_context_contract() {
+aurotrone_resolve_frozen_runtime_context_contract() {
   local source_root="${1:?missing selected source root}" authorization_status=0
   local has_migrations has_repair has_extract has_model_prompt has_fragments has_filter
 
   export AUROTRONE_FROZEN_TARGET_RUNTIME_CONTEXT_INPUT_MODE="producer-fragments" \
     AUROTRONE_FROZEN_TARGET_SESSION_REPAIR_MODE="sqlite"
-  o_frozen_target_omissions_authorized || authorization_status=$?
+  aurotrone_frozen_target_omissions_authorized || authorization_status=$?
   [ "$authorization_status" -eq 1 ] && return 0
   [ "$authorization_status" -eq 0 ] || return "$authorization_status"
 
-  has_migrations="$(o_frozen_target_source_flag has "$source_root" src/state/o-agent-db-session-migrations.ts)" || return 2
+  has_migrations="$(aurotrone_frozen_target_source_flag has "$source_root" src/state/aurotrone-agent-db-session-migrations.ts)" || return 2
   if [ "$has_migrations" = 0 ]; then
-    has_repair="$(o_frozen_target_source_flag contains "$source_root" src/commands/doctor-session-transcripts.ts '.pre-doctor-branch-repair-')" || return 2
+    has_repair="$(aurotrone_frozen_target_source_flag contains "$source_root" src/commands/doctor-session-transcripts.ts '.pre-doctor-branch-repair-')" || return 2
     if [ "$has_repair" = 1 ]; then
       export AUROTRONE_FROZEN_TARGET_SESSION_REPAIR_MODE="jsonl"
     fi
@@ -425,14 +425,14 @@ o_resolve_frozen_runtime_context_contract() {
 
   local runtime_context_path="src/agents/embedded-agent-runner/run/runtime-context-prompt.ts"
   local has_legacy_runtime_context=0 has_producer_runtime_context=0
-  has_extract="$(o_frozen_target_source_flag contains "$source_root" "$runtime_context_path" 'extractInternalRuntimeContext')" || return 2
+  has_extract="$(aurotrone_frozen_target_source_flag contains "$source_root" "$runtime_context_path" 'extractInternalRuntimeContext')" || return 2
   if [ "$has_extract" = 1 ]; then
-    has_model_prompt="$(o_frozen_target_source_flag contains "$source_root" "$runtime_context_path" 'modelPrompt?: string;')" || return 2
+    has_model_prompt="$(aurotrone_frozen_target_source_flag contains "$source_root" "$runtime_context_path" 'modelPrompt?: string;')" || return 2
     has_legacy_runtime_context="$has_model_prompt"
   fi
-  has_fragments="$(o_frozen_target_source_flag contains "$source_root" "$runtime_context_path" 'fragments?: RuntimeContextFragment[];')" || return 2
+  has_fragments="$(aurotrone_frozen_target_source_flag contains "$source_root" "$runtime_context_path" 'fragments?: RuntimeContextFragment[];')" || return 2
   if [ "$has_fragments" = 1 ]; then
-    has_filter="$(o_frozen_target_source_flag contains "$source_root" "$runtime_context_path" 'const fragments = params.fragments?.filter')" || return 2
+    has_filter="$(aurotrone_frozen_target_source_flag contains "$source_root" "$runtime_context_path" 'const fragments = params.fragments?.filter')" || return 2
     has_producer_runtime_context="$has_filter"
   fi
   case "$has_producer_runtime_context:$has_legacy_runtime_context" in

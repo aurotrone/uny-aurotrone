@@ -9,13 +9,13 @@ import {
 } from "../../node-host/node-worker-workspace-commands.js";
 import { NodeWorkerWorkspaceRuntime } from "../../node-host/node-worker-workspace.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOStateDatabaseByPathAsync } from "../../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { getSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createNodeWorkerWorkspaceActions } from "./node-worker-workspace-actions.js";
 import { createNodeWorkspaceTransferService } from "./node-workspace-transfer-service.js";
 import { startNodeWorkspaceTransferTestServer } from "./node-workspace-transfer.test-support.js";
@@ -54,7 +54,7 @@ const session = {
 };
 const gitAuthor = { name: "Repository Test", email: "repository@example.invalid" };
 const token = "synthetic-repository-startup-token";
-let state: OTestState | undefined;
+let state: AurotroneTestState | undefined;
 let databasePath: string | undefined;
 let nodeDatabasePath: string | undefined;
 
@@ -63,7 +63,7 @@ afterEach(async () => {
   vi.unstubAllEnvs();
   for (const pathname of [nodeDatabasePath, databasePath]) {
     if (pathname) {
-      await closeOStateDatabaseByPathAsync(pathname);
+      await closeAurotroneStateDatabaseByPathAsync(pathname);
     }
   }
   await state?.cleanup();
@@ -73,7 +73,7 @@ afterEach(async () => {
 });
 
 async function fixture(runSetupScript = false, preparedNode = false) {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "repository-startup",
     layout: "state-only",
     env: { GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: "1" },
@@ -297,10 +297,10 @@ it("accepts the initial SQLite and bare Git checkpoint before sync can finish or
       runSetupScript: true,
     },
   });
-  await closeOStateDatabaseByPathAsync(f.store.path);
+  await closeAurotroneStateDatabaseByPathAsync(f.store.path);
   const accepted = await f.store.get(f.repository.workspaceId);
   expect(accepted).toMatchObject({ manifestHash: result.manifestRef });
-  expect(accepted?.checkpointRef).toMatch(/^refs\/o\/worker-results\//u);
+  expect(accepted?.checkpointRef).toMatch(/^refs\/aurotrone\/worker-results\//u);
   await withSessionRepositoryCheckpoint(
     { workspaceId: f.repository.workspaceId },
     async (snapshot) => {
@@ -384,7 +384,7 @@ it.each([false, true])(
       HOME: f.nodeHome,
       AUROTRONE_STATE_DIR: path.join(f.nodeHome, "state"),
     };
-    nodeDatabasePath = resolveOStateSqlitePath(env);
+    nodeDatabasePath = resolveAurotroneStateSqlitePath(env);
     const runtime = new NodeWorkerWorkspaceRuntime({ env, ephemeral: true });
     const identity = {
       gatewayNamespace: "gateway-prepared",
@@ -573,7 +573,7 @@ it.each(["reserve", "snapshot"] as const)(
       HOME: f.nodeHome,
       AUROTRONE_STATE_DIR: path.join(f.nodeHome, "state"),
     };
-    nodeDatabasePath = resolveOStateSqlitePath(env);
+    nodeDatabasePath = resolveAurotroneStateSqlitePath(env);
     let runtime = new NodeWorkerWorkspaceRuntime({ env, ephemeral: true });
     const identity = {
       gatewayNamespace: "gateway-prepared",
@@ -630,9 +630,9 @@ it.each(["reserve", "snapshot"] as const)(
     });
     if (snapshot) {
       await runtime.quiescence.close();
-      await closeOStateDatabaseByPathAsync(nodeDatabasePath!);
+      await closeAurotroneStateDatabaseByPathAsync(nodeDatabasePath!);
       env.AUROTRONE_STATE_DIR = path.join(f.nodeHome, "fork-state");
-      nodeDatabasePath = resolveOStateSqlitePath(env);
+      nodeDatabasePath = resolveAurotroneStateSqlitePath(env);
       runtime = new NodeWorkerWorkspaceRuntime({ env, ephemeral: true });
       await runtime.prepare(registration);
       await fs.rm(preparedRepositoryArtifactPath(captureEnvironmentId), {
@@ -797,7 +797,7 @@ it.each(["reserve", "snapshot"] as const)(
           sessionId: session.sessionId,
           sessionKey: session.sessionKey,
           generation: session.generation,
-          argv: ["o-internal-workspace-transfer"],
+          argv: ["aurotrone-internal-workspace-transfer"],
           transfer: {
             direction: "upload",
             token: uploadToken,
@@ -841,7 +841,7 @@ it.each(["reserve", "snapshot"] as const)(
       expect(await f.store.get(f.repository.workspaceId)).toEqual(accepted);
 
       await fs.writeFile(path.join(f.remote, "unsaved.txt"), "keep across restart\n");
-      await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(env));
+      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
       runtime = new NodeWorkerWorkspaceRuntime({ env, ephemeral: true });
       const restarted = createNodeWorkerWorkspaceActions({
         ...actionOptions,
@@ -872,7 +872,7 @@ it.each(["reserve", "snapshot"] as const)(
     } finally {
       await server.close();
       await workspaceTransfer.closeAll();
-      await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(env));
+      await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
     }
     expect(f.syncWorkspace.mock.calls[0]?.[0].source).toMatchObject({
       prepared: preparedRepository,

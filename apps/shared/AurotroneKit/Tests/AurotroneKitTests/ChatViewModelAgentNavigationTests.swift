@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 private actor AgentNavigationGate {
     private var continuation: CheckedContinuation<Void, Never>?
@@ -35,10 +35,10 @@ private actor AgentNavigationGate {
     }
 }
 
-private actor AgentNavigationTransport: OChatTransport {
+private actor AgentNavigationTransport: AurotroneChatTransport {
     enum Failure: Error { case offline }
 
-    let catalogs: [Result<OChatAgentsListResponse?, Failure>]
+    let catalogs: [Result<AurotroneChatAgentsListResponse?, Failure>]
     let catalogGate: AgentNavigationGate?
     let sendGate: AgentNavigationGate?
     let supportsAgentScopes: Bool
@@ -50,21 +50,21 @@ private actor AgentNavigationTransport: OChatTransport {
     private(set) var sentKeys: [String] = []
     private(set) var createdKeys: [String] = []
     private(set) var listedAgentIDs: [String?] = []
-    private(set) var historyTargets: [OChatSessionTarget] = []
-    private(set) var subscriptionTargets: [OChatSessionTarget] = []
-    private(set) var sentTargets: [OChatSessionTarget] = []
-    private(set) var mutationRequests: [OChatGatewayRequest] = []
-    private(set) var abortTargets: [OChatSessionTarget] = []
-    private(set) var fullMessageTargets: [OChatSessionTarget] = []
-    private var sessionsByAgentID: [String: [OChatSessionEntry]]
+    private(set) var historyTargets: [AurotroneChatSessionTarget] = []
+    private(set) var subscriptionTargets: [AurotroneChatSessionTarget] = []
+    private(set) var sentTargets: [AurotroneChatSessionTarget] = []
+    private(set) var mutationRequests: [AurotroneChatGatewayRequest] = []
+    private(set) var abortTargets: [AurotroneChatSessionTarget] = []
+    private(set) var fullMessageTargets: [AurotroneChatSessionTarget] = []
+    private var sessionsByAgentID: [String: [AurotroneChatSessionEntry]]
 
     init(
-        catalogs: [Result<OChatAgentsListResponse?, Failure>],
+        catalogs: [Result<AurotroneChatAgentsListResponse?, Failure>],
         catalogGate: AgentNavigationGate? = nil,
         sendGate: AgentNavigationGate? = nil,
         supportsAgentScopes: Bool = true,
         firstAbortGate: AgentNavigationGate? = nil,
-        sessionsByAgentID: [String: [OChatSessionEntry]] = [:])
+        sessionsByAgentID: [String: [AurotroneChatSessionEntry]] = [:])
     {
         self.catalogs = catalogs
         self.catalogGate = catalogGate
@@ -74,24 +74,24 @@ private actor AgentNavigationTransport: OChatTransport {
         self.sessionsByAgentID = sessionsByAgentID
     }
 
-    nonisolated func scoped(toAgentID agentID: String) -> (any OChatTransport)? {
+    nonisolated func scoped(toAgentID agentID: String) -> (any AurotroneChatTransport)? {
         self.supportsAgentScopes ? AgentScopedNavigationTransport(base: self, agentID: agentID) : nil
     }
 
-    func recordHistory(_ target: OChatSessionTarget) -> OChatHistoryPayload {
+    func recordHistory(_ target: AurotroneChatSessionTarget) -> AurotroneChatHistoryPayload {
         self.historyTargets.append(target)
-        return OChatHistoryPayload(
+        return AurotroneChatHistoryPayload(
             sessionKey: target.sessionKey,
             sessionId: nil,
             messages: [],
             thinkingLevel: "off")
     }
 
-    func recordSubscription(_ target: OChatSessionTarget) {
+    func recordSubscription(_ target: AurotroneChatSessionTarget) {
         self.subscriptionTargets.append(target)
     }
 
-    func recordSend(_ target: OChatSessionTarget) {
+    func recordSend(_ target: AurotroneChatSessionTarget) {
         self.sentTargets.append(target)
     }
 
@@ -99,22 +99,22 @@ private actor AgentNavigationTransport: OChatTransport {
         await self.recordAbort(.init(sessionKey: sessionKey, agentID: nil))
     }
 
-    func recordAbort(_ target: OChatSessionTarget) async {
+    func recordAbort(_ target: AurotroneChatSessionTarget) async {
         self.abortTargets.append(target)
         await self.abortRequestsGate.arrive()
         if self.abortTargets.count == 1 { await self.firstAbortGate?.wait() }
     }
 
-    func recordFullMessage(_ target: OChatSessionTarget) {
+    func recordFullMessage(_ target: AurotroneChatSessionTarget) {
         self.fullMessageTargets.append(target)
     }
 
-    func requestFullMessage(sessionKey: String, messageID _: String) async throws -> OChatMessage? {
+    func requestFullMessage(sessionKey: String, messageID _: String) async throws -> AurotroneChatMessage? {
         self.recordFullMessage(.init(sessionKey: sessionKey, agentID: nil))
         return nil
     }
 
-    func recordMutation(_ request: OChatGatewayRequest) async -> Data {
+    func recordMutation(_ request: AurotroneChatGatewayRequest) async -> Data {
         self.mutationRequests.append(request)
         if let owner = request.params["agentId"]?.value as? String,
            let key = request.params["key"]?.value as? String,
@@ -127,14 +127,14 @@ private actor AgentNavigationTransport: OChatTransport {
         return Data("{}".utf8)
     }
 
-    func acquireSessionMutationRouteLease() async -> OChatSessionMutationRouteLease? {
-        OChatSessionMutationRouteLease(
+    func acquireSessionMutationRouteLease() async -> AurotroneChatSessionMutationRouteLease? {
+        AurotroneChatSessionMutationRouteLease(
             sessionTarget: { .resolve($0, selectedAgentID: "main", policy: .preserveBareKeys) },
             unreadAckContract: true,
             request: { await self.recordMutation($0) })
     }
 
-    func loadAgents(onUpdate: @escaping OChatAgentCatalogUpdate) async throws {
+    func loadAgents(onUpdate: @escaping AurotroneChatAgentCatalogUpdate) async throws {
         let index = self.catalogRequests
         self.catalogRequests += 1
         let result = self.catalogs[min(index, self.catalogs.count - 1)]
@@ -143,19 +143,19 @@ private actor AgentNavigationTransport: OChatTransport {
         await self.catalogUpdatesGate.arrive()
     }
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
-        OChatHistoryPayload(sessionKey: sessionKey, sessionId: nil, messages: [], thinkingLevel: "off")
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+        AurotroneChatHistoryPayload(sessionKey: sessionKey, sessionId: nil, messages: [], thinkingLevel: "off")
     }
 
     func listSessions(
         limit _: Int?,
         search _: String?,
         archived _: Bool,
-        agentID: String?) async throws -> OChatSessionsListResponse
+        agentID: String?) async throws -> AurotroneChatSessionsListResponse
     {
         self.listedAgentIDs.append(agentID)
         let sessions = self.sessionsByAgentID[agentID ?? "main"] ?? []
-        return OChatSessionsListResponse(
+        return AurotroneChatSessionsListResponse(
             ts: nil, path: nil, count: sessions.count, defaults: nil, sessions: sessions)
     }
 
@@ -164,21 +164,21 @@ private actor AgentNavigationTransport: OChatTransport {
         message _: String,
         thinking _: String,
         idempotencyKey: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         self.sentKeys.append(sessionKey)
         await self.sendGate?.wait()
-        return OChatSendResponse(runId: idempotencyKey, status: "ok")
+        return AurotroneChatSendResponse(runId: idempotencyKey, status: "ok")
     }
 
     func createSession(
         key: String,
         label _: String?,
         parentSessionKey _: String?,
-        worktree _: Bool?) async throws -> OChatCreateSessionResponse
+        worktree _: Bool?) async throws -> AurotroneChatCreateSessionResponse
     {
         self.createdKeys.append(key)
-        return OChatCreateSessionResponse(ok: true, key: key, sessionId: nil)
+        return AurotroneChatCreateSessionResponse(ok: true, key: key, sessionId: nil)
     }
 
     func requestHealth(timeoutMs _: Int) async throws -> Bool {
@@ -187,36 +187,36 @@ private actor AgentNavigationTransport: OChatTransport {
 
     func deleteSession(key _: String) async throws {}
 
-    nonisolated func events() -> AsyncStream<OChatTransportEvent> {
+    nonisolated func events() -> AsyncStream<AurotroneChatTransportEvent> {
         AsyncStream { $0.finish() }
     }
 }
 
-private struct AgentScopedNavigationTransport: OChatTransport {
+private struct AgentScopedNavigationTransport: AurotroneChatTransport {
     let base: AgentNavigationTransport
     let agentID: String
 
-    func scoped(toAgentID agentID: String) -> (any OChatTransport)? {
+    func scoped(toAgentID agentID: String) -> (any AurotroneChatTransport)? {
         self.base.scoped(toAgentID: agentID)
     }
 
-    func requestFullMessage(sessionKey: String, messageID _: String) async throws -> OChatMessage? {
+    func requestFullMessage(sessionKey: String, messageID _: String) async throws -> AurotroneChatMessage? {
         await self.base.recordFullMessage(.init(sessionKey: sessionKey, agentID: self.agentID))
         return nil
     }
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
         await self.base.recordHistory(.init(sessionKey: sessionKey, agentID: self.agentID))
     }
 
     func listSessions(
-        limit: Int?, search: String?, archived: Bool, agentID: String?) async throws -> OChatSessionsListResponse
+        limit: Int?, search: String?, archived: Bool, agentID: String?) async throws -> AurotroneChatSessionsListResponse
     {
         try await self.base.listSessions(
             limit: limit, search: search, archived: archived, agentID: agentID ?? self.agentID)
     }
 
-    func acquireSessionMutationRouteLease() async -> OChatSessionMutationRouteLease? {
+    func acquireSessionMutationRouteLease() async -> AurotroneChatSessionMutationRouteLease? {
         await self.base.acquireSessionMutationRouteLease()
     }
 
@@ -233,7 +233,7 @@ private struct AgentScopedNavigationTransport: OChatTransport {
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         await self.base.recordSend(.init(sessionKey: sessionKey, agentID: self.agentID))
         return try await self.base.sendMessage(
@@ -248,16 +248,16 @@ private struct AgentScopedNavigationTransport: OChatTransport {
         true
     }
 
-    func events() -> AsyncStream<OChatTransportEvent> {
+    func events() -> AsyncStream<AurotroneChatTransportEvent> {
         self.base.events()
     }
 }
 
 @MainActor
 private final class AgentNavigationFixture {
-    let suite = "OAgentNavigationTests.\(UUID().uuidString)"
+    let suite = "AurotroneAgentNavigationTests.\(UUID().uuidString)"
     let defaults: UserDefaults
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
 
     init(
         transport: AgentNavigationTransport,
@@ -265,7 +265,7 @@ private final class AgentNavigationFixture {
         routingContract: String = "per-agent|main|main")
     {
         self.defaults = UserDefaults(suiteName: self.suite)!
-        self.viewModel = OChatViewModel(
+        self.viewModel = AurotroneChatViewModel(
             sessionKey: sessionKey,
             transport: transport,
             activeAgentId: "main",
@@ -285,7 +285,7 @@ struct ChatViewModelAgentNavigationTests {
     func `cross-agent batches protect the owning Home and mutate ordinary threads`(
         action: ChatSessionBatchAction) async throws
     {
-        let rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"agent:research:inbox","agentId":"research","sessionId":"home"},
           {"key":"agent:research:plan","agentId":"research","sessionId":"plan"}
@@ -311,15 +311,15 @@ struct ChatViewModelAgentNavigationTests {
     func `main and scoped management reads preserve pin order without navigating or replacing the draft`(
         legacy: Bool) async throws
     {
-        func roster(_ agent: String) -> [OChatSessionEntry] {
-            let alpha = OChatSessionEntry(
+        func roster(_ agent: String) -> [AurotroneChatSessionEntry] {
+            let alpha = AurotroneChatSessionEntry(
                 key: "alpha",
                 agentId: agent,
                 updatedAt: 10,
                 sessionId: "\(agent)-a",
                 pinned: true,
                 pinnedAt: legacy ? 9 : nil)
-            let beta = OChatSessionEntry(
+            let beta = AurotroneChatSessionEntry(
                 key: "beta",
                 agentId: agent,
                 updatedAt: 20,
@@ -366,8 +366,8 @@ struct ChatViewModelAgentNavigationTests {
         #expect(await transport.listedAgentIDs.last == "main")
     }
 
-    private func globalSession(owner: String) -> OChatSessionEntry {
-        var entry = OChatSessionEntry(key: "global")
+    private func globalSession(owner: String) -> AurotroneChatSessionEntry {
+        var entry = AurotroneChatSessionEntry(key: "global")
         entry.agentId = owner
         entry.label = "\(owner) notes"
         entry.pinned = true
@@ -376,8 +376,8 @@ struct ChatViewModelAgentNavigationTests {
         return entry
     }
 
-    private func catalog(contract: String = "per-agent|main|main") -> OChatAgentsListResponse {
-        OChatAgentsListResponse(
+    private func catalog(contract: String = "per-agent|main|main") -> AurotroneChatAgentsListResponse {
+        AurotroneChatAgentsListResponse(
             defaultId: "main",
             agents: [.init(id: "main", name: "Assistant"), .init(id: "research", name: "Research")],
             sessionRoutingContract: contract)
@@ -460,7 +460,7 @@ struct ChatViewModelAgentNavigationTests {
         defer { fixture.close() }
         let vm = fixture.viewModel
         vm.switchSession(to: "global", agentID: "research")
-        let research = OChatSessionTarget(sessionKey: "global", agentID: "research")
+        let research = AurotroneChatSessionTarget(sessionKey: "global", agentID: "research")
         await vm.bootstrapTask?.value
         #expect(await transport.historyTargets.contains(research))
         #expect(await transport.subscriptionTargets.contains(research))
@@ -474,7 +474,7 @@ struct ChatViewModelAgentNavigationTests {
         vm.input = "research draft"
 
         vm.switchSession(to: "global", agentID: "main")
-        let main = OChatSessionTarget(sessionKey: "global", agentID: "main")
+        let main = AurotroneChatSessionTarget(sessionKey: "global", agentID: "main")
         await vm.bootstrapTask?.value
         #expect(await transport.historyTargets.contains(main))
         #expect(vm.input.isEmpty)
@@ -558,7 +558,7 @@ struct ChatViewModelAgentNavigationTests {
         await transport.abortRequestsGate.waitUntilStarted(count: 2)
         #expect(await transport.abortTargets.count == 2)
         #expect(await transport.abortTargets.allSatisfy {
-            $0 == OChatSessionTarget(sessionKey: "global", agentID: "research")
+            $0 == AurotroneChatSessionTarget(sessionKey: "global", agentID: "research")
         })
     }
 
@@ -746,7 +746,7 @@ struct ChatViewModelAgentNavigationTests {
     @Test(arguments: [false, true])
     func `reconnect discards a previous route catalog response`(replacement: Bool) async {
         let gate = AgentNavigationGate()
-        let updated = OChatAgentsListResponse(defaultId: "new", agents: [.init(id: "new")])
+        let updated = AurotroneChatAgentsListResponse(defaultId: "new", agents: [.init(id: "new")])
         let transport = AgentNavigationTransport(
             catalogs: [.success(self.catalog()), .success(updated)],
             catalogGate: gate)

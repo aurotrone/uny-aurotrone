@@ -1,5 +1,5 @@
 import { formatCliCommand } from "../cli/command-format.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import {
   readMigrationConfigPatchDetails,
@@ -10,7 +10,7 @@ import type { RuntimeEnv } from "../runtime.js";
 import type { WizardPrompter } from "./prompts.js";
 
 type PostInstallMigrationOptions = {
-  config: OConfig;
+  config: AurotroneConfig;
   runtime: RuntimeEnv;
   prompter?: WizardPrompter;
   installedPluginIds: readonly string[];
@@ -32,9 +32,9 @@ function logMigrationHint(runtime: RuntimeEnv, candidate: ResolvedProviderCandid
 }
 
 function applyMigrationConfigPatches(
-  config: OConfig,
+  config: AurotroneConfig,
   result: MigrationPlan | undefined,
-): OConfig {
+): AurotroneConfig {
   let nextConfig = config;
   for (const item of result?.items ?? []) {
     if (item?.kind !== "config" || item.action !== "merge" || item.status !== "migrated") {
@@ -54,7 +54,7 @@ function applyMigrationConfigPatches(
 
 export async function offerPostInstallMigrations(
   params: PostInstallMigrationOptions,
-): Promise<{ config: OConfig }> {
+): Promise<{ config: AurotroneConfig }> {
   if (params.installedPluginIds.length === 0) {
     return { config: params.config };
   }

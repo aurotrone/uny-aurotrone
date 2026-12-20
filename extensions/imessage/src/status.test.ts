@@ -2,9 +2,9 @@ import {
   createPluginSetupWizardStatus,
   createTestWizardPrompter,
   runSetupWizardPrepare,
-} from "o/plugin-sdk/plugin-test-runtime";
-import * as processRuntime from "o/plugin-sdk/process-runtime";
-import * as setupRuntime from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import * as processRuntime from "aurotrone/plugin-sdk/process-runtime";
+import * as setupRuntime from "aurotrone/plugin-sdk/setup";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { commandResult } from "../../test-support/command-result.test-support.js";
 import { resolveIMessageAccount } from "./accounts.js";
@@ -71,8 +71,8 @@ async function getSetupStatus(accounts: Record<string, { cliPath?: string }>, cl
   });
 }
 
-vi.mock("o/plugin-sdk/setup-tools", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/setup-tools")>()),
+vi.mock("aurotrone/plugin-sdk/setup-tools", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/setup-tools")>()),
   ...setupToolsMocks,
 }));
 
@@ -269,7 +269,7 @@ describe("probeIMessage", () => {
   it.each([
     [
       undefined,
-      "imsg not found (imsg). Install imsg on the Messages Mac: brew install aarav/tap/imsg",
+      "imsg not found (imsg). Install imsg on the Messages Mac: brew install aurotrone/tap/imsg",
     ],
     ["imsg", "imsg command not found (imsg). Check the configured iMessage cliPath or wrapper."],
   ] as const)("explains how to fix missing imsg with cliPath %s", async (cliPath, error) => {

@@ -11,7 +11,7 @@ const stores = resolveGlobalSingleton<{
   prepare?: (sessionKey: string, agentId?: string) => Promise<string>;
   owners: Map<symbol, () => void>;
 }>(
-  Symbol.for("o.systemEventStores"),
+  Symbol.for("aurotrone.systemEventStores"),
   () => ({ owners: new Map() }),
   () => {
     stores.resolve = undefined;

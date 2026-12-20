@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { AgentModelEntryConfig } from "../config/types.agent-defaults.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../config/types.models.js";
 import {
@@ -35,10 +35,10 @@ const preset = {
   defaultModels: [makeModel("model-b")],
   defaultModelId: "model-b",
 };
-const withProviders = (providers: Record<string, ModelProviderConfig>): OConfig => ({
+const withProviders = (providers: Record<string, ModelProviderConfig>): AurotroneConfig => ({
   models: { providers },
 });
-const modelIds = (cfg: OConfig, provider: string) =>
+const modelIds = (cfg: AurotroneConfig, provider: string) =>
   cfg.models?.providers?.[provider]?.models.map((model) => model.id);
 
 function patchProviders(
@@ -121,7 +121,7 @@ describe("onboard auth provider config merges", () => {
   });
 
   it("normalizes retired Google agent model keys when adding provider models", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: {
           models: {

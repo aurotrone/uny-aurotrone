@@ -3,8 +3,8 @@ import { MessageChannel } from "node:worker_threads";
 import { expect, it } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { readSessionEntrySelectionSnapshot } from "./session-accessor.sqlite-entry-store.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { createSessionCompoundWorkerFixture as fixture } from "./session-compound-worker.test-support.js";
@@ -19,7 +19,7 @@ it.each([
 ] as const)(
   "leaves legacy trajectory rows untouched during a metadata patch ($route/$mode)",
   async ({ route, mode }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const f = fixture();
       const options = { agentId: f.database.agentId, path: f.database.path };
       replaceSessionEntrySync(
@@ -37,7 +37,7 @@ it.each([
         open: () => f.database,
         admit() {},
         writeTransaction: (operationLabel, _owner, write) =>
-          runOAgentWriteTransaction(write, options, { operationLabel }),
+          runAurotroneAgentWriteTransaction(write, options, { operationLabel }),
       };
       const counter = trackSqliteStatementExecutions(f.database.db, ["trajectory"], (sql) =>
         /^select\b/i.test(sql) && sql.includes('"trajectory_runtime_events"') ? "trajectory" : null,

@@ -2,14 +2,14 @@ import { extractDeliveryInfo } from "../config/sessions/delivery-info.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { withSessionEntriesFromStoresInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildOutboundSessionContext } from "../infra/outbound/session-context.js";
 import { resolveSystemEventQueueKey } from "../infra/system-event-ownership.js";
 import { enqueueSystemEvent } from "../infra/system-events.js";
 import type { MessagePresentation } from "../interactive/payload.js";
 import { isPluginInlineViewVersion } from "../shared/plugin-inline-view.js";
 import type { PluginNotice } from "../shared/plugin-notice.js";
-import { PLUGIN_NOTICE_KIND } from "../shared/transcript-only-o-assistant.js";
+import { PLUGIN_NOTICE_KIND } from "../shared/transcript-only-aurotrone-assistant.js";
 import { isDeliverableMessageChannel, normalizeMessageChannel } from "../utils/message-channel.js";
 import { chatRef, type ChatRef } from "./chat-ref.js";
 
@@ -48,7 +48,7 @@ export type PostSessionNoticeResult =
   | { status: "failed"; stage: "delivery" | "transcript"; error: string };
 
 export async function captureSessionGeneration(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   storePath?: string;
@@ -91,7 +91,7 @@ async function readCurrentEntry<T>(
 
 export async function postSessionNotice(
   params: PostSessionNoticeParams & {
-    config: OConfig;
+    config: AurotroneConfig;
     pluginId: string;
     pluginOwner?: { assertCurrent?: () => void };
   },

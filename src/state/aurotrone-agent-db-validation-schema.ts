@@ -10,16 +10,16 @@ import {
   adoptSqliteSchemaFacts,
   getAdmittedSqliteSchemaFacts,
 } from "../infra/sqlite-schema-facts.js";
-import { adoptCanonicalSessionValidationSchema } from "./o-agent-canonical-validation-schema.js";
+import { adoptCanonicalSessionValidationSchema } from "./aurotrone-agent-canonical-validation-schema.js";
 import {
   type AgentValidationSchemaFacts,
   agentDatabaseValidationKey,
-  type OAgentDatabaseValidation,
-} from "./o-agent-db-validation-facts.js";
+  type AurotroneAgentDatabaseValidation,
+} from "./aurotrone-agent-db-validation-facts.js";
 
 export function adoptAgentValidationSchema(
   database: { db: EngineConnection },
-  validation: OAgentDatabaseValidation | undefined,
+  validation: AurotroneAgentDatabaseValidation | undefined,
   reuseIntegrity: boolean,
   required: boolean,
 ): boolean {
@@ -87,7 +87,7 @@ export function matchesValidationSchema(
 
 export function publishAgentValidationSchema(
   database: { db: EngineConnection },
-  validation: OAgentDatabaseValidation | undefined,
+  validation: AurotroneAgentDatabaseValidation | undefined,
 ): void {
   const facts = getAdmittedSqliteSchemaFacts(database.db);
   const postgres = isPostgresSqlConnection(database.db)

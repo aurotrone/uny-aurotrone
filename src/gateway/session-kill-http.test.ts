@@ -4,24 +4,24 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import type { killSubagentRunAdmin } from "../agents/subagents/registry/subagent-control.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayAuthResult, ResolvedGatewayAuth } from "./auth.js";
 import { finishFailedGatewayHttpResponse } from "./http-common.js";
 
 const TEST_GATEWAY_TOKEN = "test-gateway-token-1234567890";
 const WORKER_SESSION_KEY = "agent:main:subagent:worker";
 const WORKER_KILL_PATH = "/sessions/agent%3Amain%3Asubagent%3Aworker/kill";
-const ADMIN_SCOPE_HEADERS = { "x-o-scopes": "operator.admin" };
+const ADMIN_SCOPE_HEADERS = { "x-aurotrone-scopes": "operator.admin" };
 const REQUESTER_WRITE_HEADERS = {
-  "x-o-scopes": "operator.write",
-  "x-o-requester-session-key": "agent:main:main",
+  "x-aurotrone-scopes": "operator.write",
+  "x-aurotrone-requester-session-key": "agent:main:main",
 };
 const REQUESTER_ADMIN_HEADERS = {
-  "x-o-scopes": "operator.admin",
-  "x-o-requester-session-key": "agent:other:main",
+  "x-aurotrone-scopes": "operator.admin",
+  "x-aurotrone-requester-session-key": "agent:other:main",
 };
 
-let cfg: OConfig = {};
+let cfg: AurotroneConfig = {};
 let resolvedAuth: ResolvedGatewayAuth;
 const authMock = vi.fn(async (): Promise<GatewayAuthResult> => ({ ok: true }));
 const loadSessionEntryMock = vi.fn();

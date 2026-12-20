@@ -4,7 +4,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { writeFixtureJson } from "../plugins/loader-fixture-builders.test-support.js";
 import { acquirePluginRegistryForInspection, loadPluginRegistryHandle } from "../plugins/loader.js";
 import {
@@ -123,12 +123,12 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
   });
 } };`,
   });
-  writeFixtureJson(dir, "o.plugin.json", {
+  writeFixtureJson(dir, "aurotrone.plugin.json", {
     id,
     contracts: { speechProviders: [id] },
     configSchema: { type: "object", additionalProperties: false, properties: {} },
   });
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     plugins: { allow: [id], load: { paths: [plugin.file] }, slots: { memory: "none" } },
     tts: { provider: id, providers: { [id]: {} } },
   };
@@ -174,7 +174,7 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
 
 type Fixture = ReturnType<typeof createFixture>;
 
-function fallbackConfig(primary: Fixture, fallback: Fixture): OConfig {
+function fallbackConfig(primary: Fixture, fallback: Fixture): AurotroneConfig {
   return {
     ...primary.cfg,
     plugins: {

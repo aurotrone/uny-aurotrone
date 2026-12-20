@@ -1,6 +1,6 @@
 import type { Bot } from "grammy";
 import type { Message, MessageEntity } from "grammy/types";
-import type { MarkdownTableMode } from "o/plugin-sdk/config-contracts";
+import type { MarkdownTableMode } from "aurotrone/plugin-sdk/config-contracts";
 import { withTelegramNativeQuoteFallback } from "./reply-parameters.js";
 import {
   removeTelegramRichNativeQuoteParam,

@@ -20,7 +20,7 @@ suite.define(() => {
               role: "assistant",
               content: [{ type: "text", text: "From the earliest river" }],
               stopReason: "stop",
-              oAbort: { aborted: true, origin: "rpc", runId: "stopped-run" },
+              aurotroneAbort: { aborted: true, origin: "rpc", runId: "stopped-run" },
             },
           ],
         });

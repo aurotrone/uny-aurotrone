@@ -114,12 +114,12 @@ providerHttpMocks.postMultipartRequestMock.mockImplementation(
   },
 );
 
-vi.mock("o/plugin-sdk/provider-auth-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => ({
   resolveApiKeyForProvider: providerHttpMocks.resolveApiKeyForProviderMock,
 }));
 
-vi.mock("o/plugin-sdk/provider-http", async (importActual) => {
-  const actual = await importActual<typeof import("o/plugin-sdk/provider-http")>();
+vi.mock("aurotrone/plugin-sdk/provider-http", async (importActual) => {
+  const actual = await importActual<typeof import("aurotrone/plugin-sdk/provider-http")>();
   providerHttpMocks.waitProviderOperationPollIntervalMock.mockImplementation(
     actual.waitProviderOperationPollInterval,
   );
@@ -205,7 +205,7 @@ vi.mock("o/plugin-sdk/provider-http", async (importActual) => {
       if (params.provider === "google") {
         return {
           ...params.defaultHeaders,
-          "x-goog-api-client": "o/test",
+          "x-goog-api-client": "aurotrone/test",
           ...params.callerHeaders,
         };
       }

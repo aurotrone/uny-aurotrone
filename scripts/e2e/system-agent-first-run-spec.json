@@ -1,18 +1,18 @@
 {
   "stateDirName": "system-agent-ring-zero-state",
-  "defaultWorkspaceName": "o-main-workspace",
-  "agentWorkspaceName": "o-reef-workspace",
+  "defaultWorkspaceName": "aurotrone-main-workspace",
+  "agentWorkspaceName": "aurotrone-reef-workspace",
   "dockerDefaultWorkspace": "/tmp/system-agent-first-run",
-  "dockerAgentWorkspace": "/tmp/o-reef",
+  "dockerAgentWorkspace": "/tmp/aurotrone-reef",
   "agentId": "reef",
   "model": "claude-cli/claude-opus-5",
   "telegramEnv": "TELEGRAM_BOT_TOKEN",
-  "telegramToken": "123456:o-o-telegram-e2e-token",
+  "telegramToken": "123456:aurotrone-aurotrone-telegram-e2e-token",
   "commands": [
     {
       "id": "setup",
       "message": "please finish basic setup with workspace {defaultWorkspace}",
-      "expectOutput": "[aurotrone] done: o.setup",
+      "expectOutput": "[aurotrone] done: aurotrone.setup",
       "approve": true,
       "planner": true
     },
@@ -48,7 +48,7 @@
     }
   ],
   "auditOperations": [
-    "o.setup",
+    "aurotrone.setup",
     "config.setDefaultModel",
     "agents.create",
     "config.setRef",

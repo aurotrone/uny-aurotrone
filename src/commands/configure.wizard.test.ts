@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { formatCliCommand } from "../cli/command-format.js";
 import { ConfigMutationConflictError } from "../config/mutate.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { committedConfigFiles } from "./committed-config.test-support.js";
 import {
   EMPTY_CONFIG_SNAPSHOT,
@@ -16,14 +16,14 @@ const { configureCommandFromSectionsArg } = await import("./configure.commands.j
 
 const written = () => mocks.writeConfigFile.mock.calls.at(-1)![0];
 const configureWeb = () => runConfigureWizard({ sections: ["web"] });
-const nativeSearchConfig: OConfig = {
+const nativeSearchConfig: AurotroneConfig = {
   auth: { profiles: { "openai:default": { provider: "openai", mode: "oauth" } } },
 };
-const copilotConfig = (config: Record<string, string>): OConfig => ({
+const copilotConfig = (config: Record<string, string>): AurotroneConfig => ({
   plugins: { entries: { "github-copilot": { enabled: false, config } } },
 });
 
-function agentConfig(config: OConfig) {
+function agentConfig(config: AurotroneConfig) {
   setupBaseWizardState(config);
   mocks.readConfigFileSnapshot.mockResolvedValue({
     ...EMPTY_CONFIG_SNAPSHOT,
@@ -74,7 +74,7 @@ describe("runConfigureWizard", () => {
   });
 
   it("dispatches the memory section and persists its verified choice without gateway setup", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       memory: { search: { cache: { enabled: false } } },
     };
     setupBaseWizardState(config);
@@ -148,7 +148,7 @@ describe("runConfigureWizard", () => {
     const config = copilotConfig({ region: "us-east-1" });
     const updated = copilotConfig({ region: "us-east-1", accessToken: "plugin-wrote-this" });
     queueWizardPrompts({ select: [], confirm: [] });
-    const snapshot = (source: OConfig, hash: string) => ({
+    const snapshot = (source: AurotroneConfig, hash: string) => ({
       ...EMPTY_CONFIG_SNAPSHOT,
       config: source,
       sourceConfig: source,
@@ -245,7 +245,7 @@ describe("runConfigureWizard", () => {
   });
 
   it("removes channel config without selecting an agent", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { alpha: {}, beta: {} } },
     };
     agentConfig(config);

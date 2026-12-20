@@ -28,7 +28,7 @@ describe("image lightbox lifecycle", () => {
       />
     ));
     const { container } = mounted;
-    const player = container.querySelector("o-chat-video-player")!;
+    const player = container.querySelector("aurotrone-chat-video-player")!;
     player.onExpand!(source);
     expect(state.imageLightbox?.src).toBe("data:video/mp4;base64,AAAA");
 
@@ -54,7 +54,7 @@ describe("image lightbox lifecycle", () => {
       <ImageLightboxItemView item={state.imageLightbox} onClose={state.handleCloseImage} />
     ));
     onTestFinished(mounted.unmount);
-    expect(mounted.container.querySelector("o-image-lightbox")).not.toBeNull();
+    expect(mounted.container.querySelector("aurotrone-image-lightbox")).not.toBeNull();
 
     const requestVersion = state.beginImageOpen();
 
@@ -62,7 +62,7 @@ describe("image lightbox lifecycle", () => {
     expect(state.imageLightbox).toBeNull();
     expect(release).toHaveBeenCalledOnce();
     flush();
-    expect(mounted.container.querySelector("o-image-lightbox")).toBeNull();
+    expect(mounted.container.querySelector("aurotrone-image-lightbox")).toBeNull();
     mounted.unmount();
     await vi.dynamicImportSettled();
   });

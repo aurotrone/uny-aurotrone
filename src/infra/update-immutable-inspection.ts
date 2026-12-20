@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import type { OSchemaVersions } from "../state/o-schema-versions.js";
+import type { AurotroneSchemaVersions } from "../state/aurotrone-schema-versions.js";
 import { ignoreMissingPath } from "./errno.js";
 import { formatErrorMessage } from "./errors.js";
 import { isPathInside } from "./path-guards.js";
@@ -28,9 +28,9 @@ export type ImmutableUpdateCoverage = {
   target: {
     sha?: string;
     preparation: "unknown" | "prepared";
-    schemaVersions?: OSchemaVersions;
+    schemaVersions?: AurotroneSchemaVersions;
   };
-  currentSchemaVersions?: OSchemaVersions;
+  currentSchemaVersions?: AurotroneSchemaVersions;
   databases?: DatabaseCoverage[];
   resources?: {
     path: string;
@@ -60,7 +60,7 @@ export async function inspectImmutableUpdateCoverage(params: {
   const currentBuild = await readBuiltRuntimeIsolation(record.descriptor.current.path);
   if (currentBuild) {
     result.warnings.push(
-      `Current generation was built by the operator${currentBuild.account ? ` ${currentBuild.account} (uid ${currentBuild.uid}, gid ${currentBuild.gid})` : ""} without an isolated build account (builtBy: operator; isolation: none). See https://docs.o.ai/cli/update for build-account provisioning.`,
+      `Current generation was built by the operator${currentBuild.account ? ` ${currentBuild.account} (uid ${currentBuild.uid}, gid ${currentBuild.gid})` : ""} without an isolated build account (builtBy: operator; isolation: none). See https://docs.aurotrone.ai/cli/update for build-account provisioning.`,
     );
   }
   const selected = record.prepared;
@@ -74,7 +74,7 @@ export async function inspectImmutableUpdateCoverage(params: {
       const preparedBuild = await readBuiltRuntimeIsolation(selected.path);
       if (preparedBuild) {
         result.warnings.push(
-          `Prepared generation was built by the operator${preparedBuild.account ? ` ${preparedBuild.account} (uid ${preparedBuild.uid}, gid ${preparedBuild.gid})` : ""} without an isolated build account (builtBy: operator; isolation: none). See https://docs.o.ai/cli/update for build-account provisioning.`,
+          `Prepared generation was built by the operator${preparedBuild.account ? ` ${preparedBuild.account} (uid ${preparedBuild.uid}, gid ${preparedBuild.gid})` : ""} without an isolated build account (builtBy: operator; isolation: none). See https://docs.aurotrone.ai/cli/update for build-account provisioning.`,
         );
       }
       const contracts = await readImmutableSchemaContracts(record);
@@ -101,8 +101,8 @@ export async function inspectImmutableUpdateCoverage(params: {
       "This installation is adopted for preparation only; activation is disabled.",
     );
   }
-  const { withArtifactPreservingStateReads, withOStateDatabaseReadSnapshot } =
-    await import("../state/o-state-db-readonly.js");
+  const { withArtifactPreservingStateReads, withAurotroneStateDatabaseReadSnapshot } =
+    await import("../state/aurotrone-state-db-readonly.js");
   await withArtifactPreservingStateReads(
     async () => {
       try {
@@ -148,7 +148,7 @@ export async function inspectImmutableUpdateCoverage(params: {
           },
         });
         const byPath = new Map(versions.map((entry) => [entry.path, entry]));
-        const shared = path.resolve(stateDir, "state", "o.sqlite");
+        const shared = path.resolve(stateDir, "state", "aurotrone.sqlite");
         result.databases = [...inventory.values()].map((discovery) => {
           const file = discovery.spellings[0];
           const version = byPath.get(file);
@@ -201,7 +201,7 @@ export async function inspectImmutableUpdateCoverage(params: {
         try {
           resources = await withPluginCache(cache, () =>
             withPluginSourceCaptureStorage({ stateDir, placement: "temporary" }, () =>
-              withOStateDatabaseReadSnapshot(
+              withAurotroneStateDatabaseReadSnapshot(
                 async () => {
                   const prepared = await preparePluginDoctorMigrationBackupResources({
                     config,

@@ -1,6 +1,6 @@
 import { WebClient } from "@slack/web-api";
 import { ChatStreamer } from "@slack/web-api/dist/chat-stream.js";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { describe, expect, it, vi } from "vitest";
 import { getSlackListenerWriteClient } from "./client.js";
 import {
@@ -265,7 +265,7 @@ describe("stopSlackStream finalize error handling", () => {
   it("does not resend committed text when finalization rejects after delivery", async () => {
     const { session, startStream, stopStream } = createBufferedSession(256);
     stopStream.mockRejectedValue(slackApiError("user_not_found"));
-    const metadata = { event_type: "o.reply", event_payload: { turn: "qa" } };
+    const metadata = { event_type: "aurotrone.reply", event_payload: { turn: "qa" } };
 
     await appendSlackStream({ session, text: "short committed reply", chunks: [] });
     await expect(stopSlackStream({ session, metadata })).resolves.toEqual({

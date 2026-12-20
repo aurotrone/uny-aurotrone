@@ -11,9 +11,9 @@ import {
   readSessionProgressCard,
   writeSessionProgressCard,
 } from "../session-cards/progress-card-store.js";
-import { withOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { withStateDirEnv } from "../test-helpers/state-dir-env.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import { repairCanonicalSessionKeys } from "./doctor-session-canonical-keys.test-support.js";
@@ -21,7 +21,7 @@ import { createCanonicalRepairFixture } from "./doctor-session-repair-fixture.te
 
 afterEach(() => {
   vi.restoreAllMocks();
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
 });
 
 function withFixture(
@@ -29,7 +29,7 @@ function withFixture(
   mainKey?: string,
   agentIds?: string[],
 ) {
-  return withStateDirEnv("o-doctor-canonical-", ({ stateDir }) =>
+  return withStateDirEnv("aurotrone-doctor-canonical-", ({ stateDir }) =>
     run(createCanonicalRepairFixture(stateDir, mainKey, agentIds)),
   );
 }
@@ -44,7 +44,7 @@ describe("doctor canonical session-key repair", () => {
       );
       const db = database();
       const options = { agentId: "main", env, path: db.path };
-      closeOAgentDatabasesForTest();
+      closeAurotroneAgentDatabasesForTest();
 
       await expectRepair({ foundGroups: 0, repairedGroups: 0 });
 
@@ -53,7 +53,7 @@ describe("doctor canonical session-key repair", () => {
         cfg: { ...cfg, session: { ...cfg.session, mainKey: "work" } },
         env,
       });
-      expect(withOAgentDatabaseReadOnly(readStoredCanonicalSessionMainKey, options)).toEqual(
+      expect(withAurotroneAgentDatabaseReadOnly(readStoredCanonicalSessionMainKey, options)).toEqual(
         { found: true, value: "work" },
       );
     });
@@ -99,7 +99,7 @@ describe("doctor canonical session-key repair", () => {
 
   it("admits the exact upgraded Matrix thread without taking over another placement", async () => {
     await withFixture(async ({ env, insert, load, repair }) => {
-      const db = openOStateDatabase({ env }).db;
+      const db = openAurotroneStateDatabase({ env }).db;
       const seed = db.prepare(
         "INSERT INTO worker_session_placements (agent_id, session_id, session_key, state, created_at_ms, updated_at_ms, state_changed_at_ms) VALUES ('main', ?, ?, ?, 1, 1, 1)",
       );
@@ -134,7 +134,7 @@ describe("doctor canonical session-key repair", () => {
         runId: "followup",
       };
       expect(load(claim.sessionKey)?.entry.sessionId).toBe(claim.sessionId);
-      const placements = openOStateDatabase({ env }).db;
+      const placements = openAurotroneStateDatabase({ env }).db;
       const placement = findPlacement(placements, claim.sessionId);
       expect(placement).toBeDefined();
       expect(resolvePlacementIdentity(claim, placement).sessionKey).toBe(claim.sessionKey);

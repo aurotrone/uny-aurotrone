@@ -13,7 +13,7 @@ struct LocalSocketServerProgressTests {
         let servers = (0..<ProcessInfo.processInfo.activeProcessorCount).map { index in
             LocalSocketServer(
                 socketPath: root.appendingPathComponent("\(index).sock").path,
-                logger: Logger(subsystem: "ai.o.tests", category: "LocalSocketServerProgress"))
+                logger: Logger(subsystem: "ai.aurotrone.tests", category: "LocalSocketServerProgress"))
         }
         // A cooperative timeout cannot run if idle listeners exhaust the executor.
         let releaseWatchdog = DispatchSemaphore(value: 0)

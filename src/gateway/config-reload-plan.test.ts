@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createTestPluginApi } from "../plugin-sdk/plugin-test-api.js";
-import type { OPluginDefinition } from "../plugins/plugin-definition.types.js";
+import type { AurotronePluginDefinition } from "../plugins/plugin-definition.types.js";
 import { createEmptyPluginRegistry } from "../plugins/registry.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
@@ -19,27 +19,27 @@ describe("Gateway core reload policy", () => {
   afterEach(() => resetPluginRuntimeStateForTest());
 
   it("restarts for v2 authority changes but keeps existing v1 settings hot", () => {
-    const v2 = { gateway: { oId: { protocol: "v2" as const, enabled: true } } };
-    const v1 = { gateway: { oId: { enabled: true } } };
+    const v2 = { gateway: { aurotroneId: { protocol: "v2" as const, enabled: true } } };
+    const v1 = { gateway: { aurotroneId: { enabled: true } } };
     for (const [previousConfig, candidateConfig] of [
       [v1, v2],
       [v2, v1],
       [v2, v2],
     ]) {
       expect(
-        buildGatewayReloadPlan(["gateway.oId.discoveryUrl"], {
+        buildGatewayReloadPlan(["gateway.aurotroneId.discoveryUrl"], {
           previousConfig,
           candidateConfig,
         }).restartGateway,
       ).toBe(true);
     }
-    expect(buildGatewayReloadPlan(["gateway.oId.protocol"]).restartGateway).toBe(true);
-    expect(buildGatewayReloadPlan(["gateway.oId.discoveryUrl"]).restartGateway).toBe(false);
+    expect(buildGatewayReloadPlan(["gateway.aurotroneId.protocol"]).restartGateway).toBe(true);
+    expect(buildGatewayReloadPlan(["gateway.aurotroneId.discoveryUrl"]).restartGateway).toBe(false);
   });
 
   it("hot-applies DeepSeek search credentials without replacing plugin resources", async () => {
     const { default: deepseek } = await loadBundledPluginFacade<{
-      default: OPluginDefinition;
+      default: AurotronePluginDefinition;
     }>({ pluginId: "deepseek", artifactBasename: "index.ts" });
     const registry = createEmptyPluginRegistry();
     deepseek.register?.(
@@ -52,7 +52,7 @@ describe("Gateway core reload policy", () => {
     );
     setActivePluginRegistry(registry);
     const keyPath = "plugins.entries.deepseek.config.webSearch.apiKey";
-    const config = (apiKey: unknown): OConfig => ({
+    const config = (apiKey: unknown): AurotroneConfig => ({
       plugins: { entries: { deepseek: { enabled: true, config: { webSearch: { apiKey } } } } },
     });
     const previous = config({ source: "env", provider: "default", id: "DEEPSEEK_API_KEY" });
@@ -94,7 +94,7 @@ describe("Gateway core reload policy", () => {
 
   it("hot-applies visitor limits while preserving replacement for resource changes", async () => {
     const { default: visitor } = await loadBundledPluginFacade<{
-      default: OPluginDefinition;
+      default: AurotronePluginDefinition;
     }>({ pluginId: "visitor-access", artifactBasename: "index.ts" });
     const registry = createEmptyPluginRegistry();
     if (visitor.reload) {
@@ -133,7 +133,7 @@ describe("Gateway core reload policy", () => {
     "reloads the selected memory index service for provider changes (memory slot: %s)",
     async (memorySlot) => {
       const { default: memory } = await loadBundledPluginFacade<{
-        default: OPluginDefinition;
+        default: AurotronePluginDefinition;
       }>({ pluginId: "memory-core", artifactBasename: "index.ts" });
       if (!memory.register) {
         throw new Error("Memory plugin must expose its registration entry point");
@@ -188,7 +188,7 @@ describe("Gateway core reload policy", () => {
     { change: "missing-authored", mode: "hot" },
   ])("preserves reload ownership for role change: $change", ({ change, mode }) => {
     const roleName = "reader.modelPolicy.allow";
-    const previous: OConfig = {
+    const previous: AurotroneConfig = {
       gateway: {
         roles: {
           default: roleName,
@@ -285,7 +285,7 @@ describe("Gateway core reload policy", () => {
       "secrets.egressProxy.enabled",
       "env.shellEnv.enabled",
       "env.vars.AUROTRONE_STATE_DIR",
-      "env.vars.o_state_dir",
+      "env.vars.aurotrone_state_dir",
       "env.vars.AUROTRONE_GATEWAY_PORT",
       "env.vars.AUROTRONE_GATEWAY_TOKEN",
       "env.vars.AUROTRONE_GATEWAY_PASSWORD",
@@ -327,7 +327,7 @@ describe("Gateway core reload policy", () => {
 
   it("refines newly added and removed env.vars entries down to individual keys", () => {
     const refinementPrefixes = listConfigReloadRefinementPrefixes();
-    const withProviderKey: OConfig = {
+    const withProviderKey: AurotroneConfig = {
       env: { vars: { OPENROUTER_API_KEY: "sk-or-test" } },
     };
     const addedHotPaths = diffGatewayReloadPaths({}, withProviderKey, refinementPrefixes);
@@ -344,7 +344,7 @@ describe("Gateway core reload policy", () => {
       hotReasons: ["env.vars.OPENROUTER_API_KEY"],
     });
 
-    const withSelectorKey: OConfig = {
+    const withSelectorKey: AurotroneConfig = {
       env: { vars: { OPENROUTER_API_KEY: "sk-or-test", AUROTRONE_STATE_DIR: "/tmp/other" } },
     };
     const addedRestartPaths = diffGatewayReloadPaths({}, withSelectorKey, refinementPrefixes);
@@ -427,7 +427,7 @@ describe("Gateway core reload policy", () => {
     const install = {
       source: "git",
       spec: "git:github.com/acme/telemetry@abc1234",
-      installPath: "/tmp/o/git/telemetry/repo",
+      installPath: "/tmp/aurotrone/git/telemetry/repo",
       gitCommit: "a".repeat(40),
       version: "1.0.0",
       acceptedSurfaceHash: "b".repeat(64),
@@ -576,13 +576,13 @@ it("hot-applies the publication-reader opt-in without restarting", () => {
   expect(plan.reloadPlugins).toBe(false);
 });
 
-it.each([{ mcp: { apps: {} } }, {}] satisfies OConfig[])(
+it.each([{ mcp: { apps: {} } }, {}] satisfies AurotroneConfig[])(
   "reconciles the managed sandbox route when the explicit origin changes without restarting (%j)",
   (after) => {
-    const before: OConfig = {
+    const before: AurotroneConfig = {
       mcp: { apps: { sandboxOrigin: "https://sandbox.example.test" } },
     };
-    const transitions: Array<[OConfig, OConfig]> = [
+    const transitions: Array<[AurotroneConfig, AurotroneConfig]> = [
       [before, after],
       [after, before],
     ];

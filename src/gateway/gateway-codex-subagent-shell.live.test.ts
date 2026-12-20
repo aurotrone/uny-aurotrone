@@ -12,7 +12,7 @@ import {
   createCodexHarnessWorkspace,
 } from "../../test/helpers/gateway-codex-harness.js";
 import { isLiveTestEnabled } from "../agents/live-test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import {
   connectTestGatewayClient,
@@ -43,7 +43,7 @@ describeLive("gateway live (Codex hidden subagent native shell)", () => {
       instance.state.applyEnv();
       const workspace = instance.state.workspaceDir;
       await createCodexHarnessWorkspace(workspace);
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         gateway: {
           mode: "local",
           port: instance.port,
@@ -88,7 +88,7 @@ describeLive("gateway live (Codex hidden subagent native shell)", () => {
               models: liveOpenAiApiKeyModels(),
             }
           : {}),
-      } as OConfig;
+      } as AurotroneConfig;
       await fs.writeFile(instance.configPath, `${JSON.stringify(cfg, null, 2)}\n`);
       const deviceIdentity = await ensurePairedTestGatewayClientIdentity({
         displayName: "vitest-codex-subagent-shell-live",

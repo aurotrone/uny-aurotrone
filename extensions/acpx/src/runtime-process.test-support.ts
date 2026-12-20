@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createAgentRegistry, createFileSessionStore } from "@aurotrone/acpx-cli/runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { withOTestState, type OTestState } from "o/plugin-sdk/test-state";
+import { createAgentRegistry, createFileSessionStore } from "acpx/runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { withAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import type { resolveAcpxPluginConfig } from "./config.js";
 import { AcpxRuntime } from "./runtime.js";
 
@@ -27,11 +27,11 @@ export async function prepareTestWrappers(
   return prepareAcpxCodexAuthConfig({ pluginConfig, stateDir: root });
 }
 
-export async function testProcessLeases(state: OTestState) {
+export async function testProcessLeases(state: AurotroneTestState) {
   const { createAcpxProcessLeaseStore, openAcpxProcessLeaseStateStore } =
     await import("./process-lease.js");
   const { createPluginStateKeyedStoreForTests } =
-    await import("o/plugin-sdk/plugin-state-test-runtime");
+    await import("aurotrone/plugin-sdk/plugin-state-test-runtime");
   return createAcpxProcessLeaseStore({
     store: openAcpxProcessLeaseStateStore((options) =>
       createPluginStateKeyedStoreForTests("acpx", { ...options, env: state.env }),
@@ -71,12 +71,12 @@ export function fixtureSession(sessionKey: string, mode: "persistent" | "oneshot
 }
 
 export function mcpServers(agentId?: string, sessionKey = "shared") {
-  return ["o-plugin-tools", "o-tools", "user-server"].map((name) => {
+  return ["aurotrone-plugin-tools", "aurotrone-tools", "user-server"].map((name) => {
     const scoped = agentId !== undefined && name !== "user-server";
     return {
       name,
       command: process.execPath,
-      args: scoped ? ["server.mjs", "--o-agent-id", agentId] : ["server.mjs"],
+      args: scoped ? ["server.mjs", "--aurotrone-agent-id", agentId] : ["server.mjs"],
       env: scoped ? [{ name: "AUROTRONE_TOOLS_MCP_AGENT_SESSION_KEY", value: sessionKey }] : [],
     };
   });
@@ -86,14 +86,14 @@ export async function withProcessRuntime(
   label: string,
   run: (fixture: {
     runtime: AcpxRuntime;
-    state: OTestState;
+    state: AurotroneTestState;
     store: RuntimeOptions["sessionStore"];
     directory: string;
     create: (overrides?: Partial<RuntimeOptions>) => AcpxRuntime;
   }) => Promise<void>,
-  options: OwnerRuntimeOptions | ((state: OTestState) => Promise<OwnerRuntimeOptions>) = {},
+  options: OwnerRuntimeOptions | ((state: AurotroneTestState) => Promise<OwnerRuntimeOptions>) = {},
 ) {
-  await withOTestState({ label }, async (state) => {
+  await withAurotroneTestState({ label }, async (state) => {
     const directory = path.join(state.root, "peer");
     await fs.mkdir(directory);
     const resolved = typeof options === "function" ? await options(state) : options;

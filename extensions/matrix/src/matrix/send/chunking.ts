@@ -1,10 +1,10 @@
 import {
   resolveMarkdownTableMode,
   type MarkdownTableMode,
-} from "o/plugin-sdk/markdown-table-runtime";
-import { requireRuntimeConfig } from "o/plugin-sdk/plugin-config-runtime";
-import { resolveTextChunkLimit } from "o/plugin-sdk/reply-chunking";
-import { isInsideCode } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/markdown-table-runtime";
+import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import { resolveTextChunkLimit } from "aurotrone/plugin-sdk/reply-chunking";
+import { isInsideCode } from "aurotrone/plugin-sdk/text-chunking";
 import { getMatrixRuntime } from "../../runtime.js";
 import type { CoreConfig } from "../../types.js";
 import {

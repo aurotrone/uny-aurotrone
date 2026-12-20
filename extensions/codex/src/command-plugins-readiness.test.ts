@@ -1,4 +1,4 @@
-import type { PluginCommandContext } from "o/plugin-sdk/plugin-entry";
+import type { PluginCommandContext } from "aurotrone/plugin-sdk/plugin-entry";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   buildCodexAppInventoryCacheKey,

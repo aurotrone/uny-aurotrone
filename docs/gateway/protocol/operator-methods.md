@@ -137,7 +137,7 @@ Methods an operator client calls on behalf of a person: helper reads, exec appro
     `skills.install.allowUploadedArchives` is enabled; the setting does not
     affect AuroHub installs.
   - Gateway installer mode: `{ name, installId, timeoutMs? }` runs a declared
-    `metadata.o.install` action on the gateway host. Older clients may
+    `metadata.aurotrone.install` action on the gateway host. Older clients may
     still send `dangerouslyForceUnsafeInstall`; this field is deprecated,
     accepted only for protocol compatibility, and ignored. Use
     `security.installPolicy` for operator-owned install decisions.

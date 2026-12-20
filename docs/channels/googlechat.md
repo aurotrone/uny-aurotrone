@@ -26,7 +26,7 @@ aurotrone plugins install ./path/to/local/googlechat-plugin
    - Enable the API if it is not already enabled.
 2. Create a **Service Account**:
    - Press **Create Credentials** > **Service Account**.
-   - Name it whatever you want (e.g., `o-chat`).
+   - Name it whatever you want (e.g., `aurotrone-chat`).
    - Leave permissions and principals blank (**Continue**, then **Done**).
 3. Create and download the **JSON key**:
    - Click the new service account > **Keys** tab > **Add Key** > **Create new key** > **JSON** > **Create**.
@@ -118,7 +118,7 @@ your-domain.com {
 }
 ```
 
-Requests to `your-domain.com/` are ignored or 404, while `your-domain.com/googlechat` routes to O.
+Requests to `your-domain.com/` are ignored or 404, while `your-domain.com/googlechat` routes to Aurotrone.
 
 ### Option C: Cloudflare Tunnel
 
@@ -148,7 +148,7 @@ Configure the tunnel ingress rules to route only the webhook path:
 
 ### Inbound durability
 
-After request authentication, Aurotrone removes the add-on authorization object from storage and durably queues Google Chat `MESSAGE` events before returning `200`. A persistence failure returns `503`, allowing Google Chat to retry instead of acknowledging an event that could be lost. A durably queued `200` carries `x-o-delivery-accepted: durable`. Non-message action acks and error responses omit the marker, so reverse proxies can require it to distinguish durable acceptance from a generic `200`.
+After request authentication, Aurotrone removes the add-on authorization object from storage and durably queues Google Chat `MESSAGE` events before returning `200`. A persistence failure returns `503`, allowing Google Chat to retry instead of acknowledging an event that could be lost. A durably queued `200` carries `x-aurotrone-delivery-accepted: durable`. Non-message action acks and error responses omit the marker, so reverse proxies can require it to distinguish durable acceptance from a generic `200`.
 
 Pending or retryable messages survive a Gateway restart, remain serialized per space, and use the Google Chat message resource name to suppress duplicate queue entries while the active or retained completion record exists. Non-message actions keep their existing detached webhook path and do not receive this durable-queue guarantee. Delivery remains at least once across the queue-to-agent boundary, so a crash during handoff can replay a turn.
 

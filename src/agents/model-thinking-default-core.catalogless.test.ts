@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { resolveThinkingProfile } from "../auto-reply/thinking.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { providerConfig } from "./model-catalog-fixtures.test-support.js";
 import { buildThinkingCatalog, resolveThinkingDefaultCore } from "./model-thinking-default-core.js";
 import { resolveThinkingDefaultWithRuntimeCatalogCore } from "./model-thinking-default.js";
@@ -17,7 +17,7 @@ function savedRow(id: string) {
   };
 }
 
-function configuredProfile(cfg: OConfig, provider: string, model: string) {
+function configuredProfile(cfg: AurotroneConfig, provider: string, model: string) {
   return resolveThinkingProfile({
     provider,
     model,
@@ -104,7 +104,7 @@ it.each([
 
 it("keeps an explicit DeepSeek default off when bundled efforts are available", () => {
   const model = "deepseek-v4-1-flash-1017";
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { defaults: { models: { [`mistral/${model}`]: { params: { thinking: "off" } } } } },
   };
   expect(resolveThinkingDefaultCore({ cfg, provider: "mistral", model })).toBe("off");

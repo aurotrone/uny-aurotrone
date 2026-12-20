@@ -12,7 +12,7 @@ import {
   writeSessionEntry,
 } from "../../src/config/sessions/session-accessor.sqlite-entry-store.js";
 import type { InternalSessionEntry } from "../../src/config/sessions/types.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { retainSessionListForegroundWork } from "../../src/gateway/session-projection-work.js";
 import { createSessionRowProjection } from "../../src/gateway/session-row-projection.js";
 import { listProjectedSessions } from "../../src/gateway/session-utils-list.js";
@@ -23,8 +23,8 @@ import {
 } from "../../src/infra/diagnostic-events.js";
 import { estimateRetainedDataSize } from "../../src/infra/retained-data-size.js";
 import { readGlobalSingleton } from "../../src/shared/global-singleton.js";
-import { runOAgentWriteTransaction } from "../../src/state/o-agent-db.js";
-import { withOTestState } from "../../src/test-utils/o-test-state.js";
+import { runAurotroneAgentWriteTransaction } from "../../src/state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
 import { collectForRetentionCheck, expectCollected } from "../../src/test-utils/retention.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
@@ -65,7 +65,7 @@ const diagnosticHeartbeats = parseStrictIntegerOption({
 });
 assert(!diagnosticHeartbeats || values.diagnostics, "Heartbeat measurement requires --diagnostics");
 const key = (index: number) => `agent:main:projection-fixture-${index}`;
-function config(revision: number): OConfig {
+function config(revision: number): AurotroneConfig {
   return {
     agents: { entries: { main: { identity: { name: `Synthetic revision ${revision}` } } } },
     plugins: { enabled: false },
@@ -141,10 +141,10 @@ const result: Record<string, unknown> = {
   configReferenceScope:
     "Track replaced reload configurations; creation params retain the initial config and fixture owns current config",
 };
-await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
   let cfg = config(0);
   setRuntimeConfigSnapshot(cfg);
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (db) => {
       for (let index = 0; index < sessions; index++) {
         writeSessionEntry(db, key(index), entry(index, 0));
@@ -153,7 +153,7 @@ await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async
     { agentId: "main" },
   );
   const countListeners = () => {
-    const listeners = readGlobalSingleton(Symbol.for("o.sessionRowProjectionChanges"));
+    const listeners = readGlobalSingleton(Symbol.for("aurotrone.sessionRowProjectionChanges"));
     assert(listeners instanceof Set);
     return listeners.size;
   };
@@ -336,7 +336,7 @@ await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async
         elapsedMs: performance.now() - started,
         cpuMs: (commitUsed.user + commitUsed.system) / 1000,
       };
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (db) => {
           for (const index of indices) {
             writeSessionEntry(db, key(index), entry(index, batch + 1));
@@ -352,7 +352,7 @@ await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async
       describeCurrent(values["read-all"] ? allIndices : indices);
       await readPage();
       retired.push(...captureRows((row) => Number(row.key.split("-").at(-1)) >= sessions));
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (db) => {
           for (let index = 0; index < churn; index++) {
             deleteSessionEntryRows(db, key(sessions + batch * churn + index), {

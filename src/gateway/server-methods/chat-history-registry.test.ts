@@ -9,9 +9,9 @@ import {
   replaceSessionEntrySync,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as sharingPreparation from "../session-sharing-preparation.js";
 import {
   expectHistoryError,
@@ -62,7 +62,7 @@ it.each(["global", "per-sender"] as const)(
       const cfg = {
         agents: { ownership: "explicit", entries: { main: {}, work: {} } },
         session: { scope: sessionScope, mainKey: "home" },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       await state.writeConfig(cfg);
       setRuntimeConfigSnapshot(cfg);
       for (const agentId of ["main", "work"]) {
@@ -101,7 +101,7 @@ it.each(["global", "per-sender"] as const)(
 it.each(["chat.history", "chat.startup"] as const)(
   "%s polls an unchanged cursor without hydrating retained subagent tasks",
   async (method) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "minimal", env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
       async () => {
         setRuntimeConfigSnapshot({});

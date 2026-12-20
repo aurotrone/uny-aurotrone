@@ -15,70 +15,70 @@ import { withStateDatabaseSchemaMaintenance } from "../infra/state-database-main
 import { migrateLegacyCronRunLogsToTaskRuns } from "../infra/state-migrations.cron-run-logs.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { hasPreJournalStateSchema } from "./agent-deletion-journal-history.js";
-import { publishStateRuntimeSchemaAdmission } from "./o-state-db-admission.js";
-import { captureOStateIntegrityAdmission } from "./o-state-db-cache.js";
+import { publishStateRuntimeSchemaAdmission } from "./aurotrone-state-db-admission.js";
+import { captureAurotroneStateIntegrityAdmission } from "./aurotrone-state-db-cache.js";
 import {
   AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
   AUROTRONE_STATE_SCHEMA_VERSION,
   AUROTRONE_STATE_STRICT_SCHEMA_VERSION,
-} from "./o-state-db-contract.js";
+} from "./aurotrone-state-db-contract.js";
 import {
   migrateCronDefaultStoreIdentity,
   resolveCronIdentityMigrationDefaultStoreKey,
-} from "./o-state-db-cron-identity-migration.js";
-import { assertExistingOStateRuntimeSchema } from "./o-state-db-existing-schema.js";
+} from "./aurotrone-state-db-cron-identity-migration.js";
+import { assertExistingAurotroneStateRuntimeSchema } from "./aurotrone-state-db-existing-schema.js";
 import {
   assertCurrentStateRuntimeSchema,
   assertNoLegacyStateRuntimeRepair,
-  isOStateSchemaFastPathEligible,
-} from "./o-state-db-fast-path.js";
-import { migrateHistoricalStateImports } from "./o-state-db-historical-imports.js";
-import type { StateDatabaseInitialization } from "./o-state-db-initialization.js";
+  isAurotroneStateSchemaFastPathEligible,
+} from "./aurotrone-state-db-fast-path.js";
+import { migrateHistoricalStateImports } from "./aurotrone-state-db-historical-imports.js";
+import type { StateDatabaseInitialization } from "./aurotrone-state-db-initialization.js";
 import {
-  assertOStateDatabaseForMaintenance,
+  assertAurotroneStateDatabaseForMaintenance,
   executeCanonicalStateSchema,
-  getOStateReplaySchema,
+  getAurotroneStateReplaySchema,
   migrateBoundedStateSchema,
-  resolveOStateCanonicalSchema,
-  AurotroneStateMigrationAssertions,
+  resolveAurotroneStateCanonicalSchema,
+  openAuroStateMigrationAssertions,
   runStateSchemaMigrationTransaction,
   versionedStateMigrations,
   writeCurrentStateSchemaMetadata,
-} from "./o-state-db-maintenance.js";
+} from "./aurotrone-state-db-maintenance.js";
 import {
   ensureAdditiveStateColumns,
   ensureFirstUseAdditiveStateColumnsForStrictMigration,
-} from "./o-state-db-schema-additive.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import { isExistingOStateSchema } from "./o-state-db-schema-policy.js";
+} from "./aurotrone-state-db-schema-additive.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import { isExistingAurotroneStateSchema } from "./aurotrone-state-db-schema-policy.js";
 import {
   assertCanonicalStateSchemaShape,
   dropLegacyStateTables,
   migrateAgentDatabaseRelativePaths,
   migrateWorkerPlacementExecutionModeSchema,
   repairLegacyGatewayRestartHandoffsForStrictMigration,
-} from "./o-state-db-schema-repair.js";
+} from "./aurotrone-state-db-schema-repair.js";
 import {
   createStateConfigMachineTable,
   migrateSingletonStateFoldInV12,
-} from "./o-state-db-schema-v12-foldin.js";
-import { migratePredicateColumnsV21 } from "./o-state-db-schema-v21-columns.js";
+} from "./aurotrone-state-db-schema-v12-foldin.js";
+import { migratePredicateColumnsV21 } from "./aurotrone-state-db-schema-v21-columns.js";
 import {
   assertSupportedStateSchemaVersion,
   readStateSchemaContentVersion,
-} from "./o-state-db-schema-version.js";
-import { migrateSessionWatchCursorProvenance } from "./o-state-db-session-watch-migration.js";
-import { isUninitializedNativeStartupDatabase } from "./o-state-db-startup-checkpoint.js";
-import * as retirements from "./o-state-db-table-retirements.js";
-import { describeAgentPathMigration, warnAgentPathMigration } from "./o-state-db.paths.js";
-import { getODatabaseMaintenanceScope } from "./o-state-maintenance-context.js";
-import { assertOStateWriteAllowed } from "./o-state-ownership.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
-import { assertGatewayServiceSchemaMigrationAllowed } from "./o-state-service-installation.js";
+} from "./aurotrone-state-db-schema-version.js";
+import { migrateSessionWatchCursorProvenance } from "./aurotrone-state-db-session-watch-migration.js";
+import { isUninitializedNativeStartupDatabase } from "./aurotrone-state-db-startup-checkpoint.js";
+import * as retirements from "./aurotrone-state-db-table-retirements.js";
+import { describeAgentPathMigration, warnAgentPathMigration } from "./aurotrone-state-db.paths.js";
+import { getAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-maintenance-context.js";
+import { assertAurotroneStateWriteAllowed } from "./aurotrone-state-ownership.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
+import { assertGatewayServiceSchemaMigrationAllowed } from "./aurotrone-state-service-installation.js";
 
 const stateDbLog = createSubsystemLogger("state/db");
 
-export function ensureOStateRuntimeSchema(
+export function ensureAurotroneStateRuntimeSchema(
   db: DatabaseSync,
   pathname: string,
   env: NodeJS.ProcessEnv,
@@ -90,15 +90,15 @@ export function ensureOStateRuntimeSchema(
 ): string[] {
   const integrity =
     getSqliteWorkerStateIntegrityAdmission() ??
-    (isMainThread ? captureOStateIntegrityAdmission(pathname) : undefined);
-  if (isExistingOStateSchema(pathname, db)) {
-    assertExistingOStateRuntimeSchema(db, pathname, integrity);
-    assertOStateWriteAllowed({ database: db, databasePath: pathname, env });
+    (isMainThread ? captureAurotroneStateIntegrityAdmission(pathname) : undefined);
+  if (isExistingAurotroneStateSchema(pathname, db)) {
+    assertExistingAurotroneStateRuntimeSchema(db, pathname, integrity);
+    assertAurotroneStateWriteAllowed({ database: db, databasePath: pathname, env });
     return [];
   }
   try {
-    if (isOStateSchemaFastPathEligible(db, pathname, integrity)) {
-      assertOStateWriteAllowed({ database: db, databasePath: pathname, env });
+    if (isAurotroneStateSchemaFastPathEligible(db, pathname, integrity)) {
+      assertAurotroneStateWriteAllowed({ database: db, databasePath: pathname, env });
       return [];
     }
   } catch (error) {
@@ -119,13 +119,13 @@ export function ensureOStateRuntimeSchema(
       db,
       pathname,
       () => {
-        assertOStateWriteAllowed({ database: db, databasePath: pathname, env });
+        assertAurotroneStateWriteAllowed({ database: db, databasePath: pathname, env });
         assertSupportedStateSchemaVersion(db, pathname);
         if (initializeNativeOnly && !isUninitializedNativeStartupDatabase(db)) {
           return [];
         }
         const previousVersion = readStateSchemaContentVersion(db);
-        if (!getODatabaseMaintenanceScope()?.ownsSchemaMaintenance) {
+        if (!getAurotroneDatabaseMaintenanceScope()?.ownsSchemaMaintenance) {
           assertGatewayServiceSchemaMigrationAllowed(
             pathname,
             previousVersion,
@@ -173,7 +173,7 @@ export function ensureOStateRuntimeSchema(
             allowMissingColumns: true,
             validateAfterRepair: () => {
               assertCanonicalStateSchemaShape(db, pathname);
-              assertOStateDatabaseForMaintenance(db, { pathname });
+              assertAurotroneStateDatabaseForMaintenance(db, { pathname });
             },
           });
           ensureAdditiveStateColumns(db, "runtime");
@@ -185,7 +185,7 @@ export function ensureOStateRuntimeSchema(
             : [];
         }
 
-        AurotroneStateMigrationAssertions.get(previousVersion)?.(db, { pathname });
+        openAuroStateMigrationAssertions.get(previousVersion)?.(db, { pathname });
         const boundedChanges = migrateBoundedStateSchema(db, previousVersion, {
           env,
           legacyCronDefaultStoreKey,
@@ -240,7 +240,7 @@ export function ensureOStateRuntimeSchema(
           ensureFirstUseAdditiveStateColumnsForStrictMigration(db);
           const strict = migrateSqliteSchemaToStrictInTransaction(
             db,
-            getOStateReplaySchema(db, {
+            getAurotroneStateReplaySchema(db, {
               includeVersionLazyAdditiveTables: true,
               includeAgentDeletionJournal,
             }),
@@ -252,9 +252,9 @@ export function ensureOStateRuntimeSchema(
             );
           }
         }
-        repairCanonicalSqliteIndexes(db, pathname, resolveOStateCanonicalSchema(db));
+        repairCanonicalSqliteIndexes(db, pathname, resolveAurotroneStateCanonicalSchema(db));
         writeCurrentStateSchemaMetadata(db, now);
-        assertOStateDatabaseForMaintenance(db, { pathname });
+        assertAurotroneStateDatabaseForMaintenance(db, { pathname });
         runtimeReady = true;
         warnAgentPathMigration(stateDbLog, pathMigration, pathname);
         return [...historicalChanges, ...changes];

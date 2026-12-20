@@ -4,7 +4,7 @@
   min-width: 0;
 }
 
-o-chat-question-panel {
+aurotrone-chat-question-panel {
   display: block;
   width: 100%;
   min-width: 0;
@@ -227,7 +227,7 @@ o-chat-question-panel {
   width: 100%;
   padding: 10px 11px;
   border: 1px solid var(--border);
-  border-radius: calc(11px * var(--o-corner-radius-scale));
+  border-radius: calc(11px * var(--aurotrone-corner-radius-scale));
   corner-shape: superellipse(1.5);
   background: color-mix(in srgb, var(--panel) 72%, transparent);
   color: var(--text);

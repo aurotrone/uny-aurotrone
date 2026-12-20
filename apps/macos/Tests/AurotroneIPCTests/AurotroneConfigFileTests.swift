@@ -3,14 +3,14 @@ import Testing
 @testable import Aurotrone
 
 @Suite(.serialized)
-struct OConfigFileTests {
+struct AurotroneConfigFileTests {
     private func makeConfigOverridePath() -> String {
         // Foundation otherwise uses the account's temp directory, outside the test launcher's sandbox root.
         let temporaryRoot = ProcessInfo.processInfo.environment["TMPDIR"]
             .flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0, isDirectory: true) }
             ?? FileManager().temporaryDirectory
         return temporaryRoot
-            .appendingPathComponent("o-config-\(UUID().uuidString)")
+            .appendingPathComponent("aurotrone-config-\(UUID().uuidString)")
             .appendingPathComponent("aurotrone.json")
             .path
     }
@@ -25,7 +25,7 @@ struct OConfigFileTests {
             "AUROTRONE_CONFIG_PATH": override,
             "AUROTRONE_STATE_DIR": directory.path,
         ]) {
-            #expect(OConfigFile.saveDict([
+            #expect(AurotroneConfigFile.saveDict([
                 "plugins": ["entries": ["codex": ["config": ["sessionCatalog": ["enabled": true]]]]],
             ]))
             let data = try Data(contentsOf: URL(fileURLWithPath: override))
@@ -52,7 +52,7 @@ struct OConfigFileTests {
             "AUROTRONE_CONFIG_PATH": override,
             "AUROTRONE_STATE_DIR": url.deletingLastPathComponent().path,
         ]) {
-            #expect(!OConfigFile.saveDict(["browser": ["enabled": false]]))
+            #expect(!AurotroneConfigFile.saveDict(["browser": ["enabled": false]]))
             let destination = try FileManager().destinationOfSymbolicLink(atPath: override)
             #expect(destination == target.path)
             #expect(!FileManager().fileExists(atPath: target.path))
@@ -71,8 +71,8 @@ struct OConfigFileTests {
             "AUROTRONE_CONFIG_PATH": override,
             "AUROTRONE_STATE_DIR": url.deletingLastPathComponent().path,
         ]) {
-            #expect(OConfigFile.saveDict(["browser": ["enabled": false]]))
-            #expect(OConfigFile.loadDict()["plugins"] == nil)
+            #expect(AurotroneConfigFile.saveDict(["browser": ["enabled": false]]))
+            #expect(AurotroneConfigFile.loadDict()["plugins"] == nil)
         }
     }
 
@@ -81,22 +81,22 @@ struct OConfigFileTests {
         let override = self.makeConfigOverridePath()
 
         await TestIsolation.withEnvValues(["AUROTRONE_CONFIG_PATH": override]) {
-            #expect(OPaths.configURL.path == override)
+            #expect(AurotronePaths.configURL.path == override)
         }
     }
 
     @Test
     func `state dir override sets config path`() async {
         let dir = FileManager().temporaryDirectory
-            .appendingPathComponent("o-state-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-state-\(UUID().uuidString)", isDirectory: true)
             .path
 
         await TestIsolation.withEnvValues([
             "AUROTRONE_CONFIG_PATH": nil,
             "AUROTRONE_STATE_DIR": dir,
         ]) {
-            #expect(OPaths.stateDirURL.path == dir)
-            #expect(OPaths.configURL.path == "\(dir)/aurotrone.json")
+            #expect(AurotronePaths.stateDirURL.path == dir)
+            #expect(AurotronePaths.configURL.path == "\(dir)/aurotrone.json")
         }
     }
 
@@ -104,7 +104,7 @@ struct OConfigFileTests {
     @Test
     func `save dict appends config audit log`() async throws {
         let stateDir = FileManager().temporaryDirectory
-            .appendingPathComponent("o-state-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-state-\(UUID().uuidString)", isDirectory: true)
         let configPath = stateDir.appendingPathComponent("aurotrone.json")
         let auditPath = stateDir.appendingPathComponent("logs/config-audit.jsonl")
 
@@ -114,7 +114,7 @@ struct OConfigFileTests {
             "AUROTRONE_STATE_DIR": stateDir.path,
             "AUROTRONE_CONFIG_PATH": configPath.path,
         ]) {
-            OConfigFile.saveDict([
+            AurotroneConfigFile.saveDict([
                 "gateway": ["mode": "local"],
             ])
 
@@ -132,7 +132,7 @@ struct OConfigFileTests {
                 return
             }
             let auditRoot = try JSONSerialization.jsonObject(with: Data(last.utf8)) as? [String: Any]
-            #expect(auditRoot?["source"] as? String == "macos-o-config-file")
+            #expect(auditRoot?["source"] as? String == "macos-aurotrone-config-file")
             #expect(auditRoot?["event"] as? String == "config.write")
             #expect(auditRoot?["result"] as? String == "success")
             #expect(auditRoot?["configPath"] as? String == configPath.path)
@@ -150,7 +150,7 @@ struct OConfigFileTests {
         defer { try? FileManager().removeItem(at: URL(fileURLWithPath: configPath).deletingLastPathComponent()) }
 
         try await TestIsolation.withEnvValues(["AUROTRONE_CONFIG_PATH": configPath]) {
-            #expect(OConfigFile.saveDict([
+            #expect(AurotroneConfigFile.saveDict([
                 "gateway": ["mode": "local"],
                 "meta": ["lastTouchedAt": "2026-08-05T22:45:14Z"],
             ]))
@@ -178,7 +178,7 @@ struct OConfigFileTests {
             .write(to: configURL)
 
         try await TestIsolation.withEnvValues(["AUROTRONE_CONFIG_PATH": configPath]) {
-            #expect(OConfigFile.migrateRetiredAppMetadataForGatewayStart())
+            #expect(AurotroneConfigFile.migrateRetiredAppMetadataForGatewayStart())
 
             let data = try Data(contentsOf: configURL)
             let root = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
@@ -194,7 +194,7 @@ struct OConfigFileTests {
     @Test
     func `save dict preserves gateway auth unless explicitly allowed`() async {
         let stateDir = FileManager().temporaryDirectory
-            .appendingPathComponent("o-state-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-state-\(UUID().uuidString)", isDirectory: true)
         let configPath = stateDir.appendingPathComponent("aurotrone.json")
 
         defer { try? FileManager().removeItem(at: stateDir) }
@@ -203,7 +203,7 @@ struct OConfigFileTests {
             "AUROTRONE_STATE_DIR": stateDir.path,
             "AUROTRONE_CONFIG_PATH": configPath.path,
         ]) {
-            OConfigFile.saveDict([
+            AurotroneConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "auth": [
@@ -213,26 +213,26 @@ struct OConfigFileTests {
                 ],
             ])
 
-            OConfigFile.saveDict([
+            AurotroneConfigFile.saveDict([
                 "gateway": [
                     "mode": "local",
                 ],
             ])
 
-            let root = OConfigFile.loadDict()
+            let root = AurotroneConfigFile.loadDict()
             let gateway = root["gateway"] as? [String: Any]
             let auth = gateway?["auth"] as? [String: Any]
             #expect(gateway?["mode"] as? String == "local")
             #expect(auth?["mode"] as? String == "token")
             #expect(auth?["token"] as? String == "existing-token") // pragma: allowlist secret
 
-            OConfigFile.saveDict([
+            AurotroneConfigFile.saveDict([
                 "gateway": [
                     "mode": "local",
                 ],
             ], allowGatewayAuthMutation: true)
 
-            let allowedRoot = OConfigFile.loadDict()
+            let allowedRoot = AurotroneConfigFile.loadDict()
             let allowedGateway = allowedRoot["gateway"] as? [String: Any]
             #expect(allowedGateway?["mode"] as? String == "local")
             #expect((allowedGateway?["auth"] as? [String: Any]) == nil)
@@ -243,7 +243,7 @@ struct OConfigFileTests {
     @Test
     func `save dict can merge local fallback writes with fresh config`() async {
         let stateDir = FileManager().temporaryDirectory
-            .appendingPathComponent("o-state-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-state-\(UUID().uuidString)", isDirectory: true)
         let configPath = stateDir.appendingPathComponent("aurotrone.json")
 
         defer { try? FileManager().removeItem(at: stateDir) }
@@ -252,7 +252,7 @@ struct OConfigFileTests {
             "AUROTRONE_STATE_DIR": stateDir.path,
             "AUROTRONE_CONFIG_PATH": configPath.path,
         ]) {
-            OConfigFile.saveDict([
+            AurotroneConfigFile.saveDict([
                 "gateway": [
                     "mode": "remote",
                     "auth": [
@@ -271,7 +271,7 @@ struct OConfigFileTests {
                 ],
             ])
 
-            OConfigFile.saveDict([
+            AurotroneConfigFile.saveDict([
                 "gateway": [
                     "mode": "local",
                 ],
@@ -280,7 +280,7 @@ struct OConfigFileTests {
                 ],
             ], preserveExistingKeys: true)
 
-            let root = OConfigFile.loadDict()
+            let root = AurotroneConfigFile.loadDict()
             let gateway = root["gateway"] as? [String: Any]
             let auth = gateway?["auth"] as? [String: Any]
             let browser = root["browser"] as? [String: Any]
@@ -298,7 +298,7 @@ struct OConfigFileTests {
     @Test
     func `load dict ignores legacy config health sidecar`() async throws {
         let stateDir = FileManager().temporaryDirectory
-            .appendingPathComponent("o-state-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-state-\(UUID().uuidString)", isDirectory: true)
         let configPath = stateDir.appendingPathComponent("aurotrone.json")
         let auditPath = stateDir.appendingPathComponent("logs/config-audit.jsonl")
         let configHealthPath = stateDir.appendingPathComponent("logs/config-health.json")
@@ -335,8 +335,8 @@ struct OConfigFileTests {
             "AUROTRONE_STATE_DIR": stateDir.path,
             "AUROTRONE_CONFIG_PATH": configPath.path,
         ]) {
-            try OConfigFile.withTestingFileLock {
-                let loaded = OConfigFile.loadDict()
+            try AurotroneConfigFile.withTestingFileLock {
+                let loaded = AurotroneConfigFile.loadDict()
                 let update = loaded["update"] as? [String: Any]
                 #expect(update?["channel"] as? String == "beta")
                 #expect(!FileManager().fileExists(atPath: auditPath.path))
@@ -350,7 +350,7 @@ struct OConfigFileTests {
     @Test
     func `load dict skips unchanged forensic fingerprints`() async throws {
         let stateDir = FileManager().temporaryDirectory
-            .appendingPathComponent("o-state-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-state-\(UUID().uuidString)", isDirectory: true)
         let configPath = stateDir.appendingPathComponent("aurotrone.json")
 
         defer { try? FileManager().removeItem(at: stateDir) }
@@ -368,12 +368,12 @@ struct OConfigFileTests {
             "AUROTRONE_STATE_DIR": stateDir.path,
             "AUROTRONE_CONFIG_PATH": configPath.path,
         ]) {
-            try OConfigFile.withTestingFileLock {
-                let before = OConfigFile.testingConfigObservationCount()
-                _ = OConfigFile.loadDict()
-                let afterFirstRead = OConfigFile.testingConfigObservationCount()
-                _ = OConfigFile.loadDict()
-                let afterUnchangedRead = OConfigFile.testingConfigObservationCount()
+            try AurotroneConfigFile.withTestingFileLock {
+                let before = AurotroneConfigFile.testingConfigObservationCount()
+                _ = AurotroneConfigFile.loadDict()
+                let afterFirstRead = AurotroneConfigFile.testingConfigObservationCount()
+                _ = AurotroneConfigFile.loadDict()
+                let afterUnchangedRead = AurotroneConfigFile.testingConfigObservationCount()
 
                 let attributes = try FileManager.default.attributesOfItem(atPath: configPath.path)
                 let currentMode = try #require(
@@ -381,8 +381,8 @@ struct OConfigFileTests {
                 try FileManager().setAttributes(
                     [.posixPermissions: currentMode ^ 0o100],
                     ofItemAtPath: configPath.path)
-                _ = OConfigFile.loadDict()
-                let afterMetadataChange = OConfigFile.testingConfigObservationCount()
+                _ = AurotroneConfigFile.loadDict()
+                let afterMetadataChange = AurotroneConfigFile.testingConfigObservationCount()
 
                 #expect(afterFirstRead == before + 1)
                 #expect(afterUnchangedRead == afterFirstRead)
@@ -395,7 +395,7 @@ struct OConfigFileTests {
     @Test
     func `load dict audits suspicious out-of-band clobbers`() async throws {
         let stateDir = FileManager().temporaryDirectory
-            .appendingPathComponent("o-state-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-state-\(UUID().uuidString)", isDirectory: true)
         let configPath = stateDir.appendingPathComponent("aurotrone.json")
         let auditPath = stateDir.appendingPathComponent("logs/config-audit.jsonl")
         let configHealthPath = stateDir.appendingPathComponent("logs/config-health.json")
@@ -406,8 +406,8 @@ struct OConfigFileTests {
             "AUROTRONE_STATE_DIR": stateDir.path,
             "AUROTRONE_CONFIG_PATH": configPath.path,
         ]) {
-            try OConfigFile.withTestingFileLock {
-                OConfigFile.saveDict([
+            try AurotroneConfigFile.withTestingFileLock {
+                AurotroneConfigFile.saveDict([
                     "update": ["channel": "beta"],
                     "browser": ["enabled": true],
                     "gateway": ["mode": "local"],
@@ -418,7 +418,7 @@ struct OConfigFileTests {
                         ],
                     ],
                 ])
-                _ = OConfigFile.loadDict()
+                _ = AurotroneConfigFile.loadDict()
                 #expect(!FileManager().fileExists(atPath: configHealthPath.path))
 
                 let clobbered = """
@@ -430,7 +430,7 @@ struct OConfigFileTests {
                 """
                 try clobbered.write(to: configPath, atomically: true, encoding: .utf8)
 
-                let loaded = OConfigFile.loadDict()
+                let loaded = AurotroneConfigFile.loadDict()
                 #expect((loaded["gateway"] as? [String: Any]) == nil)
                 #expect(!FileManager().fileExists(atPath: configHealthPath.path))
 
@@ -445,7 +445,7 @@ struct OConfigFileTests {
                     return
                 }
                 let auditRoot = try JSONSerialization.jsonObject(with: Data(observeLine.utf8)) as? [String: Any]
-                #expect(auditRoot?["source"] as? String == "macos-o-config-file")
+                #expect(auditRoot?["source"] as? String == "macos-aurotrone-config-file")
                 #expect(auditRoot?["configPath"] as? String == configPath.path)
                 #expect(auditRoot?["mode"] is NSNumber)
                 #expect(auditRoot?["ino"] as? String != nil)
@@ -469,7 +469,7 @@ struct OConfigFileTests {
     @Test
     func `save dict records preserved gateway auth in audit`() async throws {
         let stateDir = FileManager().temporaryDirectory
-            .appendingPathComponent("o-state-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-state-\(UUID().uuidString)", isDirectory: true)
         let configPath = stateDir.appendingPathComponent("aurotrone.json")
         let auditPath = stateDir.appendingPathComponent("logs/config-audit.jsonl")
 
@@ -479,7 +479,7 @@ struct OConfigFileTests {
             "AUROTRONE_STATE_DIR": stateDir.path,
             "AUROTRONE_CONFIG_PATH": configPath.path,
         ]) {
-            OConfigFile.saveDict([
+            AurotroneConfigFile.saveDict([
                 "gateway": [
                     "mode": "local",
                     "auth": [
@@ -489,7 +489,7 @@ struct OConfigFileTests {
                 ],
             ])
 
-            let saved = OConfigFile.saveDict([
+            let saved = AurotroneConfigFile.saveDict([
                 "gateway": [
                     "mode": "local",
                 ],
@@ -522,7 +522,7 @@ struct OConfigFileTests {
     @Test
     func `save dict requires explicit allowance for primary clear and keeps other writers guarded`() async throws {
         let stateDir = FileManager().temporaryDirectory
-            .appendingPathComponent("o-state-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-state-\(UUID().uuidString)", isDirectory: true)
         let configPath = stateDir.appendingPathComponent("aurotrone.json")
         let auditPath = stateDir.appendingPathComponent("logs/config-audit.jsonl")
 
@@ -532,7 +532,7 @@ struct OConfigFileTests {
             "AUROTRONE_STATE_DIR": stateDir.path,
             "AUROTRONE_CONFIG_PATH": configPath.path,
         ]) {
-            OConfigFile.saveDict([
+            AurotroneConfigFile.saveDict([
                 "gateway": [
                     "mode": "local",
                     "auth": [
@@ -546,7 +546,7 @@ struct OConfigFileTests {
             ])
             let before = try String(contentsOf: configPath, encoding: .utf8)
 
-            let saved = OConfigFile.saveDict([
+            let saved = AurotroneConfigFile.saveDict([
                 "browser": [
                     "enabled": false,
                 ],
@@ -578,11 +578,11 @@ struct OConfigFileTests {
             }
 
             let selection = PrimaryGatewayControlConfiguration.clear
-            let replacement = try selection.replacingRoot(OConfigFile.loadDict(), effectiveLocalPort: 18789)
-            #expect(OConfigFile.saveDict(
+            let replacement = try selection.replacingRoot(AurotroneConfigFile.loadDict(), effectiveLocalPort: 18789)
+            #expect(AurotroneConfigFile.saveDict(
                 replacement.root,
                 allowGatewayModeRemoval: replacement.removesGatewayMode))
-            let cleared = OConfigFile.loadDict()
+            let cleared = AurotroneConfigFile.loadDict()
             let gateway = try #require(cleared["gateway"] as? [String: Any])
             #expect(gateway["mode"] == nil)
             #expect(gateway["remote"] == nil)
@@ -592,10 +592,10 @@ struct OConfigFileTests {
                 url: #require(URL(string: "wss://gateway.example/")),
                 token: nil, password: nil, tlsFingerprint: nil)
                 .replacingRoot(cleared, effectiveLocalPort: 18789)
-            #expect(OConfigFile.saveDict(direct.root))
+            #expect(AurotroneConfigFile.saveDict(direct.root))
             #expect(GatewayRemoteConfig
-                .resolveUrlString(root: OConfigFile.loadDict()) == "wss://gateway.example/")
-            #expect(!OConfigFile.saveDict(replacement.root))
+                .resolveUrlString(root: AurotroneConfigFile.loadDict()) == "wss://gateway.example/")
+            #expect(!AurotroneConfigFile.saveDict(replacement.root))
         }
     }
 }

@@ -92,7 +92,7 @@ describe("Control UI performance budgets", () => {
   }
   const preload = (file: string) => `<link rel="modulepreload" href="./assets/${file}">`;
   const routeTemplate = (route: string, links: string[]) =>
-    `<template data-o-route-preloads="${route}">${links.join("")}</template>`;
+    `<template data-aurotrone-route-preloads="${route}">${links.join("")}</template>`;
   function expectReportText(report: string, ...parts: string[]) {
     for (const part of parts) {
       expect(report).toContain(part);
@@ -115,7 +115,7 @@ describe("Control UI performance budgets", () => {
     });
   }
 
-  function createDistFixture(distDir = tempDirs.make("o-control-ui-performance-")) {
+  function createDistFixture(distDir = tempDirs.make("aurotrone-control-ui-performance-")) {
     const assetsDir = path.join(distDir, "assets");
     fs.mkdirSync(assetsDir, { recursive: true });
     const writeAsset = (file: string, raw: number, gzip = raw, brotli = gzip) =>
@@ -134,7 +134,7 @@ describe("Control UI performance budgets", () => {
   }
 
   function createCliFixture(startupCssGzipBytes = 15, deferredCssGzipBytes = 15) {
-    const rootDir = tempDirs.make("o-control-ui-budget-cli-");
+    const rootDir = tempDirs.make("aurotrone-control-ui-budget-cli-");
     fs.mkdirSync(path.join(rootDir, "node_modules"));
     for (const dependency of [
       "node_modules/acorn",
@@ -333,7 +333,7 @@ describe("Control UI performance budgets", () => {
         `const p={pluginId:"example",revision:"${revision}",bundledDistribution:{packageName:"demo",packageVersion:"1"},entry:"${root}/index.mjs",styles:["${root}/style.css"],imports:[]};${extra}`,
       ).startup.js;
     };
-    for (const prefix of ["", "/assets/", "/o/assets/", "https://cdn.example/assets/"]) {
+    for (const prefix of ["", "/assets/", "/aurotrone/assets/", "https://cdn.example/assets/"]) {
       const original = plugin(prefix, "a".repeat(64));
       const revised = plugin(prefix, digest);
       expect(revised.gzipBytes).toBe(original.gzipBytes);
@@ -1052,7 +1052,7 @@ import path from "node:path";
 const output = path.join(process.argv[3], "dist/extensions/fixture");
 fs.mkdirSync(path.join(output, "dist/control-ui"), { recursive: true });
 fs.writeFileSync(path.join(output, "package.json"), '{"name":"fixture"}');
-fs.writeFileSync(path.join(output, "o.plugin.json"), '{"id":"fixture","controlUi":{"entry":"dist/control-ui/index.js"}}');
+fs.writeFileSync(path.join(output, "aurotrone.plugin.json"), '{"id":"fixture","controlUi":{"entry":"dist/control-ui/index.js"}}');
 fs.writeFileSync(path.join(output, "dist/control-ui/index.js"), "native presenter");
 `,
     })) {
@@ -1126,7 +1126,7 @@ fs.writeFileSync(path.join(output, "dist/control-ui/index.js"), "native presente
       const output = `${result.stdout}${result.stderr}`;
       expect(result, output).toMatchObject({ error: undefined, status });
       expect(
-        fs.readdirSync(scratch).filter((name) => name.startsWith("o-ui-performance-base-")),
+        fs.readdirSync(scratch).filter((name) => name.startsWith("aurotrone-ui-performance-base-")),
       ).toEqual([]);
       return { ...result, output };
     };

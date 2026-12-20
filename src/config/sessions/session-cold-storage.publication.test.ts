@@ -6,7 +6,7 @@ import {
 } from "../../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import type { OAgentDatabaseOptions } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db.js";
 import type { runSqliteTranscriptArchiveWorkerOperation as ArchiveWorker } from "./session-accessor.sqlite-archive.js";
 import type { runExclusiveSqliteSessionWrite as ExclusiveWrite } from "./session-accessor.sqlite-scope.js";
 import type { withSqliteMutationWorkerLifetime as WorkerLifetime } from "./session-accessor.sqlite-worker-request.js";
@@ -25,10 +25,10 @@ const observed = vi.hoisted(() => ({
   claimCurrent: true,
 }));
 
-vi.mock("../../state/o-agent-db-readonly.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../state/o-agent-db-readonly.js")>()),
-  withOAgentDatabaseReadOnly: observed.native,
-  retainOAgentDatabaseReadOnly: (options: OAgentDatabaseOptions) => ({
+vi.mock("../../state/aurotrone-agent-db-readonly.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../state/aurotrone-agent-db-readonly.js")>()),
+  withAurotroneAgentDatabaseReadOnly: observed.native,
+  retainAurotroneAgentDatabaseReadOnly: (options: AurotroneAgentDatabaseOptions) => ({
     found: true,
     database: {
       path: options.path,
@@ -73,16 +73,16 @@ vi.mock("./session-accessor.sqlite-worker-request.js", () => ({
 vi.mock("./session-accessor.sqlite-archive.js", () => ({
   runSqliteTranscriptArchiveWorkerOperation: observed.worker,
 }));
-vi.mock("../../state/o-agent-db.js", async () => ({
-  resolveOAgentSqlitePath: (await import("../../state/o-agent-db.paths.js"))
-    .resolveOAgentSqlitePath,
+vi.mock("../../state/aurotrone-agent-db.js", async () => ({
+  resolveAurotroneAgentSqlitePath: (await import("../../state/aurotrone-agent-db.paths.js"))
+    .resolveAurotroneAgentSqlitePath,
 }));
 
 vi.mock("./session-history-archive-pruning.js", () => ({ reclaimSqliteFreePages: vi.fn() }));
 // mock-isolation: This suite retains native maintenance publication; the conformance suite exercises runtime worker custody.
-vi.mock("../../state/o-agent-execution.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../state/o-agent-execution.js")>()),
-  supportsOAgentDatabaseExecution: () => false,
+vi.mock("../../state/aurotrone-agent-execution.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../state/aurotrone-agent-execution.js")>()),
+  supportsAurotroneAgentDatabaseExecution: () => false,
 }));
 
 const preparation: SessionColdReadPreparation = {

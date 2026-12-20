@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { MsgContext } from "../templating.js";
 import type { GetReplyOptions, ReplyPayload } from "../types.js";
 import { registerProgressPrivacyTests } from "./dispatch-from-config.progress-privacy.test-support.js";
@@ -563,7 +563,7 @@ describe("dispatchReplyFromConfig", () => {
           verboseDefault: "on",
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const dispatcher = createDispatcher();
     const ctx = buildTestCtx({
       Provider: "slack",
@@ -923,7 +923,7 @@ describe("dispatchReplyFromConfig", () => {
       await opts?.onToolResult?.({ text: "🔧 exec: ls" });
       await opts?.onToolResult?.({
         text: "💨Fast: auto-off(75s>=60s)",
-        channelData: { oProgressKind: "fast-mode-auto" },
+        channelData: { aurotroneProgressKind: "fast-mode-auto" },
       });
       await opts?.onToolResult?.({ text: "Command failed", isError: true });
       await opts?.onPlanUpdate?.({

@@ -31,7 +31,7 @@ const {
 const tempRoots = useAutoCleanupTempDirTracker(afterEach);
 
 function makeTempRoot(files: Record<string, string> = {}): string {
-  const root = tempRoots.make("o-cli-bootstrap-imports-");
+  const root = tempRoots.make("aurotrone-cli-bootstrap-imports-");
   mkdirSync(join(root, "dist", "cli"), { recursive: true });
   for (const [file, source] of Object.entries(files)) {
     fixtureFiles(root).write(file, source);

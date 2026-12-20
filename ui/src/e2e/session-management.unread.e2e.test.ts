@@ -100,7 +100,7 @@ suite.define(() => {
         expect(await gateway.getRequests("sessions.patch", match)).toHaveLength(0);
         await row.getByRole("link").click();
         await ui.expectSessionPath(page, unreadKey);
-        const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+        const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
         await ui.visible(pane);
         if (restricted) {
           await pane

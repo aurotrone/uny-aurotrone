@@ -24,7 +24,7 @@ export function posixCodexPlatformPackageRepairFunction(): string {
     return 1
   fi
   project_root="\${codex_manifest%/node_modules/@aurotrone/codex/package.json}"
-  cache_dir="$(mktemp -d "\${TMPDIR:-/tmp}/o-npm-cache.XXXXXX")"
+  cache_dir="$(mktemp -d "\${TMPDIR:-/tmp}/aurotrone-npm-cache.XXXXXX")"
   echo "codex-platform-repair: retrying managed npm install once with a fresh cache" >&2
   repair_rc=0
   (
@@ -49,14 +49,14 @@ export function windowsCodexPlatformPackageRepairFunction(): string {
   }
   $projectsRoot = Join-Path $env:USERPROFILE '.aurotrone\npm\projects'
   $codexManifest = Get-ChildItem -Path $projectsRoot -Filter package.json -File -Recurse -ErrorAction SilentlyContinue |
-    Where-Object { $_.FullName -match 'node_modules[\\/]@o[\\/]codex[\\/]package\.json$' } |
+    Where-Object { $_.FullName -match 'node_modules[\\/]@aurotrone[\\/]codex[\\/]package\.json$' } |
     Select-Object -First 1
   if (-not $codexManifest) {
     Write-Warning 'codex-platform-repair: managed Codex project not found'
     return $false
   }
   $projectRoot = $codexManifest.Directory.Parent.Parent.Parent.FullName
-  $cacheDir = Join-Path ([System.IO.Path]::GetTempPath()) ('o-npm-cache-' + [guid]::NewGuid().ToString('N'))
+  $cacheDir = Join-Path ([System.IO.Path]::GetTempPath()) ('aurotrone-npm-cache-' + [guid]::NewGuid().ToString('N'))
   $oldUpperCache = [Environment]::GetEnvironmentVariable('NPM_CONFIG_CACHE', 'Process')
   $oldLowerCache = [Environment]::GetEnvironmentVariable('npm_config_cache', 'Process')
   $pushedLocation = $false
@@ -108,7 +108,7 @@ export function windowsProviderOnlyPluginIsolationScript(options: PluginIsolatio
   return `$env:AUROTRONE_PARALLELS_PLUGIN_ISOLATION = @'
 ${payloadJson}
 '@
-$isolationScriptPath = Join-Path ([System.IO.Path]::GetTempPath()) ('o-parallels-plugin-isolation-' + [guid]::NewGuid().ToString('N') + '.cjs')
+$isolationScriptPath = Join-Path ([System.IO.Path]::GetTempPath()) ('aurotrone-parallels-plugin-isolation-' + [guid]::NewGuid().ToString('N') + '.cjs')
 try {
 @'
 ${providerOnlyPluginIsolationNodeSource()}
@@ -198,7 +198,7 @@ if (providerEntry && typeof providerEntry === "object" && !Array.isArray(provide
   }
 }
 
-fs.rmSync(path.join(stateDir, "npm", "node_modules", "@o", "codex"), {
+fs.rmSync(path.join(stateDir, "npm", "node_modules", "@aurotrone", "codex"), {
   recursive: true,
   force: true,
 });

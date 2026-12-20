@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
-import { ensureColumn } from "./o-state-db-schema-helpers.js";
+import { ensureColumn } from "./aurotrone-state-db-schema-helpers.js";
 
-export { AGENT_MEMBER_ACCESS_SCHEMA_VERSION } from "./o-schema-versions.js";
+export { AGENT_MEMBER_ACCESS_SCHEMA_VERSION } from "./aurotrone-schema-versions.js";
 const memberAccessColumn =
   "access TEXT CHECK (access IS NULL OR access IN ('read', 'suggest', 'send'))";
 

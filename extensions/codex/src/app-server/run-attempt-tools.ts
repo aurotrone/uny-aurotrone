@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { isSystemAgentOnlyCodexDynamicToolAllowlist } from "./dynamic-tool-profile.js";
 import type {

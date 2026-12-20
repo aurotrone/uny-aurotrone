@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyWizardMetadata } from "../commands/onboard-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { initializeNativeSessionCatalogPreferences } from "../plugins/native-session-catalog-config.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import {
@@ -52,7 +52,7 @@ describe("native conversation setup preferences", () => {
   });
 
   it("preserves missing and mixed legacy preferences without inferring consent from a new agent", () => {
-    const configs: OConfig[] = [
+    const configs: AurotroneConfig[] = [
       { agents: { entries: { research: {} } } },
       { plugins: { entries: { anthropic: { config: { sessionCatalog: { enabled: false } } } } } },
       {

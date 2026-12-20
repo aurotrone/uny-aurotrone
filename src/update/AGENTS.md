@@ -2,7 +2,7 @@
 
 Read the [update implementation contract](#update-implementation-contract) before behavior changes. `update.run` and `aurotrone update` use this owner for Git and global npm, pnpm and Bun installs on Linux, macOS and Windows.
 
-- Keep local fallback before dispatch only. A [lost Gateway acknowledgement](../../docs/install/updating.md#update-o) after dispatch must not start a second update.
+- Keep local fallback before dispatch only. A [lost Gateway acknowledgement](../../docs/install/updating.md#update-aurotrone) after dispatch must not start a second update.
 - Explain preflight refusals before mutation. Build separately while Gateway serves. Validate config and plugins from the target serving directory.
 - Attach serving release and service once via `attach-launcher.ts`. Convert shipped services on first update. Publish, record trial and request one restart. Seeded desktop `update publish-app` never opens state.
 - Keep `launcher.ts` frozen. Use Node built-ins only. It starts trials, commits on ready or rolls back. The switched Gateway records outcomes.
@@ -103,7 +103,7 @@ not required reading.
   A quick or schema-only check is not full verification, and held or
   plugin-owned stores must not be checked as active agent databases.
   Owners: `src/state/state-upgrade.ts`,
-  `src/state/o-agent-db-schema.ts`,
+  `src/state/aurotrone-agent-db-schema.ts`,
   `src/infra/sqlite-index-schema.ts`, `src/cli/update-cli/schema-preflight.ts`.
 - **Keep core and plugin results separate.** Settle the core run at core
   readiness through the launcher's acknowledgment and the serving Gateway;

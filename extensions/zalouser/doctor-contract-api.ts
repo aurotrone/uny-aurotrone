@@ -1,16 +1,16 @@
 import type { Dirent } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { buildAgentSessionKey, parseAgentSessionKey } from "o/plugin-sdk/routing";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { buildAgentSessionKey, parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
 import {
   archiveLegacyStateSource,
   decodeUtf8Input,
   Utf8InputError,
   type PluginDoctorStateMigration,
-} from "o/plugin-sdk/runtime-doctor-migrations";
-import type { getSessionEntryAsync } from "o/plugin-sdk/session-store-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import type { getSessionEntryAsync } from "aurotrone/plugin-sdk/session-store-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveZalouserDmSessionScope } from "./src/session-scope.js";
 import {
   isZaloCredentialRevocation,
@@ -78,16 +78,16 @@ async function collectLegacyZalouserCredentialSources(
 }
 
 async function collectLegacyZalouserDmEntries(
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): Promise<LegacyZalouserDmEntry[]> {
-  const { listAgentIds } = await import("o/plugin-sdk/agent-scope-runtime");
+  const { listAgentIds } = await import("aurotrone/plugin-sdk/agent-scope-runtime");
   const {
     deliveryContextFromSession,
     getSessionEntryAsync,
     listSessionEntriesByKeyAsync,
     resolveStorePath,
-  } = await import("o/plugin-sdk/session-store-runtime");
+  } = await import("aurotrone/plugin-sdk/session-store-runtime");
   const entries = new Map<string, LegacyZalouserDmEntry & { sourceKey: string }>();
   const fallbackAccountId = config.channels?.zalouser?.defaultAccount?.trim() || "default";
   const agentIds = new Set(["main", ...listAgentIds(config)]);
@@ -281,7 +281,7 @@ export const stateMigrations: PluginDoctorStateMigration[] = [
     },
     async migrateLegacyState({ config, env }) {
       const { deleteSessionEntry, upsertSessionEntry } =
-        await import("o/plugin-sdk/session-store-runtime");
+        await import("aurotrone/plugin-sdk/session-store-runtime");
       const pending = await collectLegacyZalouserDmEntries(config, env);
       const warnings: string[] = [];
       let migrated = 0;

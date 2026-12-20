@@ -1,4 +1,4 @@
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 
 export function createEmptyAcpxKeyedStore<T>(): PluginStateKeyedStore<T, 2> {
   return {

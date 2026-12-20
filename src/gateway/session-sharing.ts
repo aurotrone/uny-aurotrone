@@ -5,7 +5,7 @@ import {
   runWithSessionActorStorage,
 } from "../config/sessions/session-actor-storage-binding.js";
 import type { SessionPendingInputAuthorityFacts } from "../config/sessions/session-pending-input-authority.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createAuthorizationFactReporter } from "../logging/authorization-facts.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import { resolveSessionMethodScope } from "../shared/session-method-scopes-base.js";
@@ -125,8 +125,8 @@ export function resolveSessionMutationAuthorization(
   if (params.method === "sessions.describe") {
     return { error: sessionSharingDescribe.authorizeSessionDescribe(params) };
   }
-  let cachedCfg: OConfig | undefined;
-  const getCfg = (): OConfig => (cachedCfg ??= params.context.getRuntimeConfig());
+  let cachedCfg: AurotroneConfig | undefined;
+  const getCfg = (): AurotroneConfig => (cachedCfg ??= params.context.getRuntimeConfig());
   const getPolicyConfig = () => params.context.getCommittedRuntimeConfig?.() ?? getCfg();
   const consuming = createSessionSharingConsumption({
     client: params.client,
@@ -142,7 +142,7 @@ export function resolveSessionMutationAuthorization(
           isMember: (target, id) => resident.hasMembership(target.storePath, target.storeKey, id),
         })
       : consuming.policy(cfg, members, access);
-  const sessionCap = (cfg: OConfig) =>
+  const sessionCap = (cfg: AurotroneConfig) =>
     resident || consuming.sharing || consuming.profiles
       ? preparedPolicy(cfg)?.sessionCap
       : operatorSessionCap(params.client, cfg);
@@ -150,7 +150,7 @@ export function resolveSessionMutationAuthorization(
   const authorizeTargetPolicy = (
     targetRef: SessionMutationTarget,
     target: SessionSharingTarget | null,
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     policy: ReturnType<typeof preparedPolicy>,
     projection?: SessionRowProjection,
     members?: readonly string[],
@@ -413,7 +413,7 @@ export function resolveSessionMutationAuthorization(
   const assertTargetCurrent = (
     targetRef: SessionMutationTarget,
     expected: AuthorizedSessionMutationTarget | undefined,
-    currentCfg: OConfig,
+    currentCfg: AurotroneConfig,
     ensuredSessionId?: string,
     supplied?: typeof committingFacts,
     currentTalkTarget?: PreparedTalkSessionTarget,
@@ -581,7 +581,7 @@ export function resolveSessionMutationAuthorization(
     facts: SessionPendingInputAuthorityFacts,
     consume: () => T,
     assertSourceCurrent: () => void,
-    assertCurrent = (target: AuthorizedSessionMutationTarget, cfg: OConfig) =>
+    assertCurrent = (target: AuthorizedSessionMutationTarget, cfg: AurotroneConfig) =>
       assertTargetCurrent(target, target, cfg),
   ): T => {
     const expected = authorizedTargets[0]!;

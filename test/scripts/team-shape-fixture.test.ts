@@ -37,7 +37,7 @@ it("preserves existing sessions when seeding offline replay history", async ({ s
       `--sessions 3 --runs 0 --approvals 0 --cron 0 --projects 0 --transcript-mib 0 --now ${Date.now() - 40 * 86_400_000}`,
     ),
   );
-  const database = path.join(stateDir, "agents/main/agent/o-agent.sqlite");
+  const database = path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite");
   const inventory = () => {
     using db = openDb(database);
     const rows = db
@@ -88,7 +88,7 @@ it.for([
         "--sessions 3 --agents 1 --runs 0 --approvals 0 --cron 0 --projects 0 --transcript-mib 0",
       ),
     );
-    const configPath = path.join(stateDir, "o.json");
+    const configPath = path.join(stateDir, "aurotrone.json");
     const config = readJson(configPath);
     config.plugins = { ...config.plugins, allow: ["openai"] };
     fs.writeFileSync(configPath, JSON.stringify(config));
@@ -119,7 +119,7 @@ it.for([
       .readdirSync(stateDir)
       .filter((name) => name.startsWith("broadcast-measure-"));
     expect(directories).toHaveLength(1);
-    const measured = readJson(path.join(stateDir, directories[0]!, "o.json"));
+    const measured = readJson(path.join(stateDir, directories[0]!, "aurotrone.json"));
     expect(measured.plugins.enabled).toBe(true);
     expect(measured.plugins.allow).toEqual(expect.arrayContaining(["openai", "workboard"]));
     expect(measured.plugins.entries.workboard.enabled).toBe(true);
@@ -170,7 +170,7 @@ it("adds bounded long histories and an unchanged tracked inventory with a nested
     nestedRepository: true,
     githubOptionsConnected: true,
   });
-  using agent = openDb(path.join(stateDir, "agents/main/agent/o-agent.sqlite"));
+  using agent = openDb(path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite"));
   const rows = agent
     .prepare(
       "SELECT session_id, event_json, event_zstd FROM transcript_events ORDER BY session_id, seq",
@@ -205,11 +205,11 @@ it("adds bounded long histories and an unchanged tracked inventory with a nested
   const worktree = summary.projectWorktrees[0]!.path;
   const git = (...args: string[]) =>
     execFileSync("git", ["-C", worktree, ...args], { env, encoding: "utf8" }).trim();
-  expect(git("remote", "get-url", "origin")).toBe("https://github.com/o-fixture/soak.git");
+  expect(git("remote", "get-url", "origin")).toBe("https://github.com/aurotrone-fixture/soak.git");
   const { resolveRepositoryIdentity } =
     await import("../../src/agents/worktrees/repository-paths.js");
   const repository = await resolveRepositoryIdentity(worktree);
-  using state = openDb(path.join(stateDir, "state/o.sqlite"));
+  using state = openDb(path.join(stateDir, "state/aurotrone.sqlite"));
   expect(state.prepare("SELECT repo_fingerprint FROM worktrees").get()).toEqual({
     repo_fingerprint: repository.fingerprint,
   });
@@ -264,8 +264,8 @@ it("creates canonical sessions, retained lifecycle states and isolated supportin
     expect(process.env === originalEnv).toBe(true);
     expect(generated.env).toMatchObject({
       AUROTRONE_PROFILE: "team-shape-40967",
-      AUROTRONE_SYSTEMD_UNIT: "o-gateway-team-shape-40967",
-      AUROTRONE_LAUNCHD_LABEL: "ai.o.team-shape-40967",
+      AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway-team-shape-40967",
+      AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.team-shape-40967",
       AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Gateway (team-shape-40967)",
       ...Object.fromEntries(["TMPDIR", "TMP", "TEMP"].map((key) => [key, at("tmp")])),
       USERPROFILE: at("home"),
@@ -291,8 +291,8 @@ it("creates canonical sessions, retained lifecycle states and isolated supportin
   });
   expect(summary.agentDatabaseBytes).toBeGreaterThan(512 * 1024);
   {
-    using agent = openDb(at("agents/main/agent/o-agent.sqlite"));
-    using state = openDb(at("state/o.sqlite"));
+    using agent = openDb(at("agents/main/agent/aurotrone-agent.sqlite"));
+    using state = openDb(at("state/aurotrone.sqlite"));
     expectCounts(agent, {
       "session_nodes WHERE entry_valid = 1": 20,
       "session_nodes WHERE owner_actor_type = 'human'": 20,
@@ -327,7 +327,7 @@ it("creates canonical sessions, retained lifecycle states and isolated supportin
     ]);
   }
   expect(fs.existsSync(path.join(summary.projectWorktrees[0].path, ".git"))).toBe(true);
-  expect(readJson(at("o.json"))).toMatchObject({
+  expect(readJson(at("aurotrone.json"))).toMatchObject({
     gateway: { bind: "loopback", port: 40967 },
     cron: { enabled: false },
   });
@@ -349,11 +349,11 @@ it.each(["main", "reviewer"])(
       agentId,
       sessionKeys,
     });
-    expect(validateConfigObject(readJson(path.join(stateDir, "o.json")))).toMatchObject({
+    expect(validateConfigObject(readJson(path.join(stateDir, "aurotrone.json")))).toMatchObject({
       ok: true,
     });
-    using agent = openDb(path.join(stateDir, `agents/${agentId}/agent/o-agent.sqlite`));
-    using state = openDb(path.join(stateDir, "state/o.sqlite"));
+    using agent = openDb(path.join(stateDir, `agents/${agentId}/agent/aurotrone-agent.sqlite`));
+    using state = openDb(path.join(stateDir, "state/aurotrone.sqlite"));
     expect(
       agent
         .prepare("SELECT session_key FROM session_nodes WHERE entry_valid = 1 ORDER BY session_key")
@@ -397,7 +397,7 @@ it("retains settled history and seeds disabled announce/last jobs without delive
     cronAnnounceLast: true,
     retainedRunStates: { successful: 51, failed: 9, pending: 0, cancelled: 0 },
   });
-  using state = openDb(path.join(stateDir, "state/o.sqlite"));
+  using state = openDb(path.join(stateDir, "state/aurotrone.sqlite"));
   expectCounts(state, {
     subagent_runs: 60,
     "subagent_runs WHERE json_extract(payload_json, '$.execution.status') = 'terminal' AND json_extract(payload_json, '$.delivery.status') = 'delivered' AND json_extract(payload_json, '$.cleanupHandled') = 1": 60,
@@ -414,7 +414,7 @@ it("retains settled history and seeds disabled announce/last jobs without delive
       failureAlert: false,
     });
   }
-  using agent = openDb(path.join(stateDir, "agents/main/agent/o-agent.sqlite"));
+  using agent = openDb(path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite"));
   const target = agent
     .prepare("SELECT archived_at, entry_json FROM session_nodes WHERE session_key = ?")
     .get("agent:main:team-shape-session-1");
@@ -436,8 +436,8 @@ it("seeds the stress category mix with readable collector parents and settled un
     dashboard: 4,
     explicit: 2,
   });
-  using agent = openDb(path.join(stateDir, "agents/main/agent/o-agent.sqlite"));
-  using state = openDb(path.join(stateDir, "state/o.sqlite"));
+  using agent = openDb(path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite"));
+  using state = openDb(path.join(stateDir, "state/aurotrone.sqlite"));
   expectCounts(agent, {
     "session_nodes WHERE entry_valid = 1": 108,
     "session_nodes WHERE session_key LIKE 'agent:main:subagent:%' AND archived_at IS NULL": 43,
@@ -469,7 +469,7 @@ it("seeds the stress category mix with readable collector parents and settled un
       .get(String(row?.session_id));
     expect(Number(transcript?.n)).toBeGreaterThan(1);
   }
-  const agentConfig = readJson(path.join(stateDir, "o.json")).agents;
+  const agentConfig = readJson(path.join(stateDir, "aurotrone.json")).agents;
   expect(agentConfig.defaults.subagents.archiveAfterMinutes).toBeGreaterThanOrEqual(120);
   const agents = agentConfig.entries;
   expect(Object.keys(agents)).toHaveLength(8);

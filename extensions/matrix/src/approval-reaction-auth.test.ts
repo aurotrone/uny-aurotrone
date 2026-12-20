@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { isMatrixApprovalReactionAuthorizedSender } from "./approval-reaction-auth.js";
 
@@ -16,7 +16,7 @@ describe("isMatrixApprovalReactionAuthorizedSender", () => {
             execApprovals: { enabled: true, approvers: ["@\u212A:example.org"] },
           },
         },
-      } as OConfig;
+      } as AurotroneConfig;
 
       expect(
         isMatrixApprovalReactionAuthorizedSender({

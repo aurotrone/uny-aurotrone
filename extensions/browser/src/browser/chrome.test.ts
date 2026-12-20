@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import http from "node:http";
 import { createServer as createTcpServer } from "node:net";
-import { jsonResponse } from "o/plugin-sdk/test-env";
+import { jsonResponse } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../../test-support/hanging-loopback-server.js";
 import { CHROME_STOP_PROBE_TIMEOUT_MS } from "./cdp-timeouts.js";
@@ -12,11 +12,11 @@ import {
   isChromeCdpOwnedByPid,
   isChromeReachable,
   ManagedChromeCleanupError,
-  stopOChrome,
+  stopAurotroneChrome,
 } from "./chrome.js";
 import { BrowserCdpEndpointBlockedError } from "./errors.js";
 
-type StopChromeTarget = Parameters<typeof stopOChrome>[0];
+type StopChromeTarget = Parameters<typeof stopAurotroneChrome>[0];
 const loopbackOnly = { dangerouslyAllowPrivateNetwork: false, allowedHostnames: ["127.0.0.1"] };
 
 function mockVersionEndpoint(wsUrl: string) {
@@ -101,7 +101,7 @@ async function withChromeCdpClock(wsUrl: string, timeoutMs: number, run: () => P
 }
 
 async function stopChromeWithProc(proc: ReturnType<typeof makeChromeTestProc>, timeoutMs: number) {
-  await stopOChrome(
+  await stopAurotroneChrome(
     {
       pid: proc.pid,
       proc,
@@ -384,7 +384,7 @@ describe("browser chrome helpers", () => {
     expect(proc.kill).not.toHaveBeenCalled();
   });
 
-  it("stopOChrome asks Chrome to close gracefully before sending a signal", async () => {
+  it("stopAurotroneChrome asks Chrome to close gracefully before sending a signal", async () => {
     let closeRequested = false;
     const proc = makeChromeTestProc({ exitOnSignal: false });
     await withMockChromeCdpServer({
@@ -413,7 +413,7 @@ describe("browser chrome helpers", () => {
     });
   });
 
-  it("stopOChrome escalates when graceful close leaves CDP reachable", async () => {
+  it("stopAurotroneChrome escalates when graceful close leaves CDP reachable", async () => {
     const proc = makeChromeTestProc({ exitOnSignal: "SIGKILL" });
     await withMockChromeCdpServer({
       wsPath: "/devtools/browser/stuck-stop",

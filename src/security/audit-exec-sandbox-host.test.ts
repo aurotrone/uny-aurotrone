@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { collectSecurityAuditFindings } from "./audit.test-support.js";
 import type { SecurityAuditFinding } from "./audit.types.js";
 
@@ -12,7 +12,7 @@ function hasFinding(checkId: SandboxHostCheckId, findings: SecurityAuditFinding[
 }
 
 describe("security audit exec sandbox host findings", () => {
-  it.each<{ name: string; cfg: OConfig; checkId: SandboxHostCheckId }>([
+  it.each<{ name: string; cfg: AurotroneConfig; checkId: SandboxHostCheckId }>([
     {
       name: "defaults host is sandbox",
       cfg: {
@@ -29,7 +29,7 @@ describe("security audit exec sandbox host findings", () => {
             },
           },
         },
-      } satisfies OConfig,
+      } satisfies AurotroneConfig,
       checkId: "tools.exec.host_sandbox_no_sandbox_defaults" as const,
     },
     {
@@ -56,7 +56,7 @@ describe("security audit exec sandbox host findings", () => {
             },
           },
         },
-      } satisfies OConfig,
+      } satisfies AurotroneConfig,
       checkId: "tools.exec.host_sandbox_no_sandbox_agents" as const,
     },
   ])("$name", async ({ cfg, checkId }) => {
@@ -72,7 +72,7 @@ it.each(["defaults", "agent"] as const)(
   "warns when %s sandbox exec leaves main sessions unsandboxed",
   async (scope) => {
     for (const mode of ["non-main", "all"] as const) {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         session: { mainKey: "home" },
         tools: { exec: { host: scope === "defaults" ? "sandbox" : "gateway" } },
         agents: {

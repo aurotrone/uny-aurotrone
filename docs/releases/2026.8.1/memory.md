@@ -1,11 +1,11 @@
 ---
 title: "v2026.8.1: Memory"
-description: "An eligible personal Aurotrone can recall relevant context from that agent's other private conversations, with visible workflows to search, inspect, import, and remove memory."
+description: "An eligible personal Auro can recall relevant context from that agent's other private conversations, with visible workflows to search, inspect, import, and remove memory."
 ---
 
-[Memory](/concepts/memory) now lets an eligible personal Aurotrone recall relevant context from that agent's other private conversations, including what mattered immediately before a reset, while visible workflows let you search indexed sources, inspect how memory is working, import supported history, and remove attributable derived memory. Recall stays within the same agent's private conversations and respects explicit isolation and access policy.
+[Memory](/concepts/memory) now lets an eligible personal Auro recall relevant context from that agent's other private conversations, including what mattered immediately before a reset, while visible workflows let you search indexed sources, inspect how memory is working, import supported history, and remove attributable derived memory. Recall stays within the same agent's private conversations and respects explicit isolation and access policy.
 
-Built-in Memory owns the core search and recall path, with a supported Doctor migration from QMD. LanceDB, Memory Wiki, external embedding services, `MEMORY.md`, and `USER.md` still have distinct roles, and forgetting derived memory does not erase the original conversation or copies outside O.
+Built-in Memory owns the core search and recall path, with a supported Doctor migration from QMD. LanceDB, Memory Wiki, external embedding services, `MEMORY.md`, and `USER.md` still have distinct roles, and forgetting derived memory does not erase the original conversation or copies outside Aurotrone.
 
 <AccordionGroup>
 
@@ -52,7 +52,7 @@ The migration carries supported data into a different core, so QMD-only rerankin
 
 <Accordion title="Finding and recalling past context">
 
-On eligible personal setups, your Aurotrone can recall relevant context from that same agent's other private conversations by default, including what mattered immediately before you reset the session. Recall remains limited to that agent's private conversations; groups, channels, shared aliases, other agents, deleted history, and policy-blocked sources stay out, and an explicit direct-message isolation setting still wins.
+On eligible personal setups, your Auro can recall relevant context from that same agent's other private conversations by default, including what mattered immediately before you reset the session. Recall remains limited to that agent's private conversations; groups, channels, shared aliases, other agents, deleted history, and policy-blocked sources stay out, and an explicit direct-message isolation setting still wins.
 
 [Built-in search](/concepts/memory-search) now understands filenames, full and partial Unicode paths, and configured extra paths, broadens thin strict matches, and keeps keyword results available when an optional embedding provider cannot start. While memory or session content is being rebuilt, each search stays on one stable published index, and later searches use its replacement only after publication instead of waiting behind routine maintenance or mixing generations. Search stays within the configured roots and agent boundaries, while required embedding providers fail closed.
 
@@ -322,7 +322,7 @@ Old conversations follow their own preview-first path. The CLI shows what it wou
 
 <Accordion title="Reviewing, creating, and forgetting memories">
 
-Settings now has a [Memory destination](/concepts/memory) for live status, Dreams, configuration, indexed-source search and browsing, add-on controls, and embedding readiness, so you can see what your Aurotrone has available and open safe workspace memory files. Memory Wiki overview and Imported Insights dashboards now read published snapshots instead of reparsing the whole vault for every request, keeping large views responsive and showing when a rebuild is running or a manual compile is required. Session and legacy sources remain snippet-only, and add-on changes remain read-only unless the connection has admin authorization.
+Settings now has a [Memory destination](/concepts/memory) for live status, Dreams, configuration, indexed-source search and browsing, add-on controls, and embedding readiness, so you can see what your Auro has available and open safe workspace memory files. Memory Wiki overview and Imported Insights dashboards now read published snapshots instead of reparsing the whole vault for every request, keeping large views responsive and showing when a rebuild is running or a manual compile is required. Session and legacy sources remain snippet-only, and add-on changes remain read-only unless the connection has admin authorization.
 
 Eligible observations can be consolidated into `MEMORY.md`, durable directives can live in `USER.md`, standing intents can wait for the right event, and project memories stay scoped to the project that produced them. Automatic memory remains bounded and provenance-gated, so content derived from network or restricted sessions keeps an untrusted origin and stays out of automatic context even though an explicit search can still surface it. This provenance protection applies to newly tracked material, while older untracked files retain their existing classification.
 

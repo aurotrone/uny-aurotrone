@@ -48,7 +48,7 @@ function copyWithExecCommand(text: string, overlaySurface?: HTMLElement): boolea
   textarea.value = text;
   textarea.style.position = "fixed";
   textarea.style.opacity = "0";
-  const layers = [...(document.AurotroneModalLayers ?? [])].filter((modal) => modal.isConnected);
+  const layers = [...(document.openAuroModalLayers ?? [])].filter((modal) => modal.isConnected);
   const container = overlaySurface ?? resolveTransientContainer(layers.toReversed(), document);
   if (!container) {
     return false;

@@ -9,23 +9,23 @@ import { withDoctorSqliteMaintenanceLock } from "../commands/doctor-sqlite-maint
 import { runStartupConfigPreflight } from "../commands/startup-config-preflight.js";
 import * as pidAlive from "../shared/pid-alive.js";
 import { withLiveStateReads } from "../state/artifact-preserving-state-reads.js";
-import * as provenance from "../state/o-agent-db-lease-provenance.js";
-import { readODatabaseQuarantineFailure } from "../state/o-quarantine-store.js";
-import { seedODatabaseQuarantine } from "../state/o-quarantine-store.test-support.js";
-import { borrowOStateDatabaseForAsyncRead } from "../state/o-state-db-cache.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+import * as provenance from "../state/aurotrone-agent-db-lease-provenance.js";
+import { readAurotroneDatabaseQuarantineFailure } from "../state/aurotrone-quarantine-store.js";
+import { seedAurotroneDatabaseQuarantine } from "../state/aurotrone-quarantine-store.test-support.js";
+import { borrowAurotroneStateDatabaseForAsyncRead } from "../state/aurotrone-state-db-cache.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  repairOStateDatabaseSchema,
-  withOStateStartupMigrationCheckpointDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { createLeaseHeartbeatState } from "../state/o-state-lease-heartbeat-shared.js";
-import * as leaseHeartbeat from "../state/o-state-lease-heartbeat.js";
-import { renewOStateLeaseInTransaction } from "../state/o-state-lease-store.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseSchema,
+  withAurotroneStateStartupMigrationCheckpointDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { createLeaseHeartbeatState } from "../state/aurotrone-state-lease-heartbeat-shared.js";
+import * as leaseHeartbeat from "../state/aurotrone-state-lease-heartbeat.js";
+import { renewAurotroneStateLeaseInTransaction } from "../state/aurotrone-state-lease-store.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as machineIdentity from "./current-machine-identity.js";
 import { mockLinuxNamespace } from "./gateway-lock-namespace.test-support.js";
 import {
@@ -51,7 +51,7 @@ import * as bootReader from "./update-managed-service-handoff-boot.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
@@ -60,9 +60,9 @@ const { fixture, seedOwner, seedClosedOwner, acquireLock } = createGatewayOwnerL
 );
 
 function quarantine(env: NodeJS.ProcessEnv, reason: string) {
-  const databasePath = resolveOStateSqlitePath(env);
-  seedODatabaseQuarantine({ env, kind: "state", path: databasePath, reason });
-  return () => readODatabaseQuarantineFailure("state", databasePath, { env })?.message;
+  const databasePath = resolveAurotroneStateSqlitePath(env);
+  seedAurotroneDatabaseQuarantine({ env, kind: "state", path: databasePath, reason });
+  return () => readAurotroneDatabaseQuarantineFailure("state", databasePath, { env })?.message;
 }
 
 function captureCoordinator() {
@@ -107,7 +107,7 @@ describe("Gateway owner lease", () => {
     "reads the committed current lease after a crash without recovering the source journal",
     async () => {
       const env = await seedClosedOwner({ pid: 2_147_483_647, startedAt: 1 });
-      const databasePath = resolveOStateSqlitePath(env);
+      const databasePath = resolveAurotroneStateSqlitePath(env);
       createHotSqliteRollbackJournal({
         path: databasePath,
         mutationSql: "UPDATE state_leases SET owner = 'uncommitted' WHERE scope = 'gateway-owner'",
@@ -191,7 +191,7 @@ describe("Gateway owner lease", () => {
     const lease = readGatewayOwnerLease({ env: owner.env });
     expect(lease?.state).toBe("live");
     expect(lease?.machineIdentity).toBe(process.platform === "darwin" ? "a".repeat(64) : undefined);
-    const row = withOStateStartupMigrationCheckpointDatabase(
+    const row = withAurotroneStateStartupMigrationCheckpointDatabase(
       (db) =>
         db
           .prepare(
@@ -207,8 +207,8 @@ describe("Gateway owner lease", () => {
   });
 
   it("starts a stopped service past the lock a killed Doctor left behind", async () => {
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-gateway-owner-") };
-    withOStateStartupMigrationCheckpointDatabase(() => {}, { env });
+    const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-gateway-owner-") };
+    withAurotroneStateStartupMigrationCheckpointDatabase(() => {}, { env });
     const stateLockPath = resolveGatewayLockPaths(env).stateLockPath;
     fs.mkdirSync(path.dirname(stateLockPath), { recursive: true });
     const lock = {
@@ -222,7 +222,7 @@ describe("Gateway owner lease", () => {
       fs.writeFileSync(stateLockPath, JSON.stringify({ ...lock, ...(role ? { role } : {}) }));
       return writeGatewayServiceRestartIntentSync({
         env,
-        service: { kind: "systemd", name: "o-gateway.service" },
+        service: { kind: "systemd", name: "aurotrone-gateway.service" },
         nativeStopped: true,
         assertCurrent: () => undefined,
       });
@@ -235,10 +235,10 @@ describe("Gateway owner lease", () => {
     "records native restart intent after a hostname change in the same kernel boot",
     async () => {
       await using owner = fixture();
-      const service = { kind: "launchd" as const, name: "ai.o.hostname-fixture" };
+      const service = { kind: "launchd" as const, name: "ai.aurotrone.hostname-fixture" };
       const lease = owner.acquire({ mode: "supervised", supervisor: service });
       await lease.ready;
-      withOStateStartupMigrationCheckpointDatabase(
+      withAurotroneStateStartupMigrationCheckpointDatabase(
         (db) => {
           db.prepare(
             "UPDATE state_leases SET payload_json = json_set(payload_json, '$.owner.host', ?, '$.owner.processNamespace.host', ?) WHERE scope = 'gateway-owner'",
@@ -364,13 +364,13 @@ describe("Gateway owner lease", () => {
     async (condition) => {
       const env = await seedClosedOwner({ host: "previous-container" }, (stateEnv) => {
         if (condition === "newer") {
-          withOStateStartupMigrationCheckpointDatabase(
+          withAurotroneStateStartupMigrationCheckpointDatabase(
             (db) => db.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1};`),
             { env: stateEnv },
           );
         }
       });
-      const databasePath = resolveOStateSqlitePath(env);
+      const databasePath = resolveAurotroneStateSqlitePath(env);
       const before = fs.readFileSync(databasePath);
       if (condition === "quarantined") {
         quarantine(env, "synthetic index damage");
@@ -398,7 +398,7 @@ describe("Gateway owner lease", () => {
           ? { pid: 2_147_483_647, startedAt: 1, expiresAt: null }
           : { host: "previous-container", expiresAt: null },
       );
-      const databasePath = resolveOStateSqlitePath(env);
+      const databasePath = resolveAurotroneStateSqlitePath(env);
       corruptSqliteIndexKey(
         databasePath,
         "sqlite_autoindex_state_leases_1",
@@ -468,7 +468,7 @@ describe("Gateway owner lease", () => {
             }
           : {}),
       });
-      const databasePath = resolveOStateSqlitePath(env);
+      const databasePath = resolveAurotroneStateSqlitePath(env);
       const before = fs.readFileSync(databasePath);
       const reason = "fixture audit index quarantine";
       const readQuarantine = quarantine(env, reason);
@@ -499,14 +499,14 @@ describe("Gateway owner lease", () => {
       await using owner = fixture();
       const { env } = owner;
       seedOwner(env, { startedAt, ...(expired ? { expiresAt: Date.now() - 1 } : {}) });
-      withOStateStartupMigrationCheckpointDatabase(
+      withAurotroneStateStartupMigrationCheckpointDatabase(
         (db) => {
           db.prepare("UPDATE state_leases SET owner = ? WHERE scope = 'gateway-owner'").run(
             recordedOwner,
           );
           const before = readGatewayOwnerLease({ env });
           runSqliteImmediateTransactionSync(db, () =>
-            renewOStateLeaseInTransaction(
+            renewAurotroneStateLeaseInTransaction(
               db,
               { scope: "gateway-owner", key: "global", owner: "previous-generation" },
               300_000,
@@ -524,11 +524,11 @@ describe("Gateway owner lease", () => {
   );
 
   it("publishes its state file provenance after Gateway startup admission and listening", async () => {
-    const state = await createOTestState({ label: "gateway-owner-provenance" });
+    const state = await createAurotroneTestState({ label: "gateway-owner-provenance" });
     try {
       await state.writeConfig({ gateway: { mode: "local" }, plugins: { enabled: false } });
-      const pathname = openOStateDatabase({ env: state.env }).path;
-      await closeOStateDatabaseAsync();
+      const pathname = openAurotroneStateDatabase({ env: state.env }).path;
+      await closeAurotroneStateDatabaseAsync();
       renameSync(pathname, `${pathname}.seed`);
       fs.copyFileSync(`${pathname}.seed`, pathname);
       await runStartupConfigPreflight({ gateway: true });
@@ -565,8 +565,8 @@ describe("Gateway owner lease", () => {
   it("repairs a missing publication identity on heartbeat and becomes live", async () => {
     await using owner = fixture();
     const { env } = owner;
-    const startHeartbeat = leaseHeartbeat.startOStateLeaseHeartbeat;
-    vi.spyOn(leaseHeartbeat, "startOStateLeaseHeartbeat").mockImplementation((params) => {
+    const startHeartbeat = leaseHeartbeat.startAurotroneStateLeaseHeartbeat;
+    vi.spyOn(leaseHeartbeat, "startAurotroneStateLeaseHeartbeat").mockImplementation((params) => {
       expect(params.heartbeatMs).toBe(15_000);
       return startHeartbeat({ ...params, heartbeatMs: 100 });
     });
@@ -585,7 +585,7 @@ describe("Gateway owner lease", () => {
   });
 
   it("admits one competing Gateway and preserves its lease through listening publication", async () => {
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-competing-gateways-") };
+    const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-competing-gateways-") };
     const attempts = await Promise.allSettled(
       [19483, 19484].map((port) => acquireLock(env, { port, timeoutMs: 100, pollIntervalMs: 5 })),
     );
@@ -655,8 +655,8 @@ describe("Gateway owner lease", () => {
     const env = await seedClosedOwner();
     const replacement = await seedClosedOwner({ pid: 2_147_483_647 });
     expect(await readGatewayOwnerLeaseAsync({ env })).toMatchObject({ state: "live" });
-    const pathname = resolveOStateSqlitePath(env);
-    const replacementBytes = fs.readFileSync(resolveOStateSqlitePath(replacement));
+    const pathname = resolveAurotroneStateSqlitePath(env);
+    const replacementBytes = fs.readFileSync(resolveAurotroneStateSqlitePath(replacement));
     fs.renameSync(pathname, `${pathname}.previous`);
     fs.writeFileSync(pathname, replacementBytes, { mode: 0o600 });
 
@@ -670,9 +670,9 @@ describe("Gateway owner lease", () => {
   });
 
   it("retains physical custody when heartbeat startup and cleanup both fail", async () => {
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-gateway-owner-startup-failure-") };
+    const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-gateway-owner-startup-failure-") };
     const coordinator = captureCoordinator();
-    vi.spyOn(leaseHeartbeat, "startOStateLeaseHeartbeat").mockImplementation(() => ({
+    vi.spyOn(leaseHeartbeat, "startAurotroneStateLeaseHeartbeat").mockImplementation(() => ({
       ready: Promise.reject(new Error("heartbeat startup failed")),
       expiryObservation: createLeaseHeartbeatState(),
       assertRunning() {
@@ -697,7 +697,7 @@ describe("Gateway owner lease", () => {
       if (!coordinator()) {
         throw new Error("Gateway did not acquire its process owner");
       }
-      const contender = tryAcquireGatewayStateOwner(resolveOStateSqlitePath(env));
+      const contender = tryAcquireGatewayStateOwner(resolveAurotroneStateSqlitePath(env));
       contender?.release();
       expect(contender).toBeNull();
     } finally {
@@ -706,7 +706,7 @@ describe("Gateway owner lease", () => {
   });
 
   it("releases lost physical custody without changing its recorded lease", async () => {
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-gateway-owner-lost-") };
+    const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-gateway-owner-lost-") };
     const coordinator = captureCoordinator();
     const lock = await acquireLock(env);
     if (!lock) {
@@ -719,7 +719,7 @@ describe("Gateway owner lease", () => {
       await lock.release();
       expect(existsSync(lock.stateLockPath)).toBe(false);
       expect(readGatewayOwnerLease({ env })?.owner).toBe(recorded?.owner);
-      const successor = tryAcquireGatewayStateOwner(resolveOStateSqlitePath(env));
+      const successor = tryAcquireGatewayStateOwner(resolveAurotroneStateSqlitePath(env));
       expect(successor).not.toBeNull();
       successor?.release();
     } finally {
@@ -728,9 +728,9 @@ describe("Gateway owner lease", () => {
   });
 
   it("does not create shared state while looking for a previous Gateway", () => {
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-gateway-owner-missing-") };
+    const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-gateway-owner-missing-") };
     expect(readGatewayOwnerLease({ env })).toBeUndefined();
-    expect(existsSync(resolveOStateSqlitePath(env))).toBe(false);
+    expect(existsSync(resolveAurotroneStateSqlitePath(env))).toBe(false);
   });
 
   it.each([false, true, "borrowed"] as const)(
@@ -740,7 +740,7 @@ describe("Gateway owner lease", () => {
       const { env } = owner;
       const lease = owner.acquire({ owner: "gateway-generation" });
       await lease.ready;
-      expect(tryAcquireGatewayStateOwner(resolveOStateSqlitePath(env))).toBeNull();
+      expect(tryAcquireGatewayStateOwner(resolveAurotroneStateSqlitePath(env))).toBeNull();
       expect(readGatewayOwnerLease({ env })).toEqual({
         owner: "gateway-generation",
         pid: process.pid,
@@ -758,7 +758,7 @@ describe("Gateway owner lease", () => {
         expired: false,
       });
       expect(readGatewayOwnerLease({ env, port: 19484 })).toBeUndefined();
-      const heartbeat = withOStateStartupMigrationCheckpointDatabase(
+      const heartbeat = withAurotroneStateStartupMigrationCheckpointDatabase(
         (db) =>
           db
             .prepare(
@@ -769,14 +769,14 @@ describe("Gateway owner lease", () => {
       );
       expect(Number(heartbeat?.heartbeat_at)).toBeGreaterThan(Number(heartbeat?.created_at));
 
-      expect(repairOStateDatabaseSchema({ env, integrityCheck: "full" }).warnings).toEqual(
+      expect(repairAurotroneStateDatabaseSchema({ env, integrityCheck: "full" }).warnings).toEqual(
         [],
       );
-      const held = cached ? openOStateDatabase({ env }) : undefined;
+      const held = cached ? openAurotroneStateDatabase({ env }) : undefined;
       const read =
-        cached === "borrowed" && held ? borrowOStateDatabaseForAsyncRead(held.path) : null;
+        cached === "borrowed" && held ? borrowAurotroneStateDatabaseForAsyncRead(held.path) : null;
       if (!cached) {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
       expect(readGatewayOwnerLease({ env })?.owner).toBe("gateway-generation");
 
@@ -784,7 +784,7 @@ describe("Gateway owner lease", () => {
       expect(held?.db.isOpen ?? false).toBe(cached === "borrowed");
       expect(readGatewayOwnerLease({ env })).toBeUndefined();
       read?.release();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     },
   );
 
@@ -864,7 +864,7 @@ describe("Gateway owner lease", () => {
     const { env } = owner;
     const lease = owner.acquire();
     await lease.ready;
-    withOStateStartupMigrationCheckpointDatabase(
+    withAurotroneStateStartupMigrationCheckpointDatabase(
       (db) => {
         db.prepare(
           "UPDATE state_leases SET owner = 'replacement' WHERE scope = 'gateway-owner'",

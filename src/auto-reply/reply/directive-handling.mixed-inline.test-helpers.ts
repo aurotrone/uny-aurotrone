@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import type { ModelCatalogEntry } from "../../agents/model-catalog.types.js";
 import { createModelVisibilityPolicy } from "../../agents/model-visibility-policy.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import { parseInlineSessionDirectives } from "./directive-handling.parse.js";
 import { applyInlineDirectiveOverrides } from "./get-reply-directives-apply.js";
@@ -18,7 +18,7 @@ type MixedDirectiveParams = {
   body: string;
   abortSignal?: DirectiveParams["abortSignal"];
   resolveThinkingCatalog?: ModelState["resolveThinkingCatalog"];
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   ctx?: DirectiveParams["ctx"];
   agentDir?: string;
   sessionEntry?: SessionEntry;
@@ -40,7 +40,7 @@ type MixedDirectiveParams = {
 };
 
 export function createInlineDirectiveParams(params: MixedDirectiveParams) {
-  const cfg: OConfig = params.cfg ?? { commands: { text: true }, agents: { defaults: {} } };
+  const cfg: AurotroneConfig = params.cfg ?? { commands: { text: true }, agents: { defaults: {} } };
   const provider = params.provider ?? "anthropic";
   const model = params.model ?? "claude-opus-4-6";
   const channel = params.channel ?? "telegram";

@@ -21,7 +21,7 @@ export function transcriptRunId(message: unknown): string | undefined {
   return (
     readLiveTerminalRunId(message) ??
     normalizeOptionalString(record?.runId) ??
-    normalizeOptionalString(asRecord(record?.oStreamFallback)?.runId)
+    normalizeOptionalString(asRecord(record?.aurotroneStreamFallback)?.runId)
   );
 }
 

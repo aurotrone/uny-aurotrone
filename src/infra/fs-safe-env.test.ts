@@ -65,11 +65,11 @@ describe("deprecated fs-safe environment modes", () => {
   );
 
   it("keeps case-sensitive environment slots distinct when deriving a native mode", () => {
-    const input = { o_fs_safe_native_mode: "invalid", FS_SAFE_PYTHON_MODE: "require" };
+    const input = { aurotrone_fs_safe_native_mode: "invalid", FS_SAFE_PYTHON_MODE: "require" };
     const env: NodeJS.ProcessEnv = { ...input };
     normalizeFsSafeNativeEnv(env);
     expect(env.AUROTRONE_FS_SAFE_NATIVE_MODE).toBe("require");
-    expect(env.o_fs_safe_native_mode).toBe("invalid");
+    expect(env.aurotrone_fs_safe_native_mode).toBe("invalid");
     expect(fsSafeEnvInput(env)).toStrictEqual(input);
     clearFsSafeEnvFallback(env);
     expect(env).toStrictEqual(input);

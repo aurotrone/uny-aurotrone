@@ -6,9 +6,9 @@ import { isIncognitoSessionKey } from "../shared/incognito-session-key.js";
 import { resolveGatewayPublicOrigin } from "./gateway-public-origin.js";
 import { resolveSessionPublicShare } from "./sessions/session-public-share.js";
 import type { InternalSessionEntry } from "./sessions/types.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
-type ControlUiLinkConfig = Pick<OConfig, "gateway"> | null | undefined;
+type ControlUiLinkConfig = Pick<AurotroneConfig, "gateway"> | null | undefined;
 
 export function resolveControlUiLinkLocation(
   cfg: ControlUiLinkConfig,

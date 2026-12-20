@@ -1,8 +1,8 @@
-import type { DiscordConfig, OConfig } from "o/plugin-sdk/config-contracts";
+import type { DiscordConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDiscordClient, createDiscordRestClient } from "./client.js";
 import type { GatewayPlugin } from "./internal/gateway.js";
@@ -16,7 +16,7 @@ afterEach(() => {
   clearGateways();
 });
 
-function config(discord: DiscordConfig): OConfig {
+function config(discord: DiscordConfig): AurotroneConfig {
   return { channels: { discord } };
 }
 

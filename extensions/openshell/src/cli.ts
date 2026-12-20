@@ -3,7 +3,7 @@ import {
   runPluginCommandWithTimeout,
   shellEscape,
   type SshSandboxSession,
-} from "o/plugin-sdk/sandbox";
+} from "aurotrone/plugin-sdk/sandbox";
 import type { ResolvedOpenShellPluginConfig } from "./config.js";
 
 export type OpenShellExecContext = {

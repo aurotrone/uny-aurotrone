@@ -163,7 +163,7 @@ it("settles a failed candidate without inference repair and preserves its proces
     recoveryState: { triageTarget: { env } },
     prepareMutableUpdate: async () => {},
     packageTargetSchemaVersions: { state: 15, agent: 19 },
-    packageInstallSpec: "o@2026.9.4",
+    packageInstallSpec: "aurotrone@2026.9.4",
     packageTargetVersion: "2026.9.4",
     packageInstallTarget: target,
     opts,

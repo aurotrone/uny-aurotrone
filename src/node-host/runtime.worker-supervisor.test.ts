@@ -21,7 +21,7 @@ import { NodeWorkerWorkspaceRuntime } from "./node-worker-workspace.js";
 import { prepareNodeHostRuntime } from "./runtime.js";
 
 // mock-isolation: worker lifetime proof must not modify the host PATH.
-vi.mock("../infra/path-env.js", () => ({ ensureOCliOnPath: vi.fn() }));
+vi.mock("../infra/path-env.js", () => ({ ensureAurotroneCliOnPath: vi.fn() }));
 
 vi.mock("./mcp.js", () => ({
   startNodeHostMcpManager: vi.fn(async () => ({

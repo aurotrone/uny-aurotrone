@@ -4,8 +4,8 @@ import { isIncognitoSessionKey, resolveAgentIdFromSessionKey } from "../../routi
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import {
   resolveExplicitIncognitoAgentSqliteTarget,
-  resolveIncognitoOAgentSqlitePath,
-} from "../../state/o-agent-db.paths.js";
+  resolveIncognitoAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.paths.js";
 import { resolveSqliteSessionKey } from "./session-accessor.sqlite-scope-helpers.js";
 import type {
   SessionActor,
@@ -50,7 +50,7 @@ export type SessionActorStorageScope = {
 };
 
 const currentBinding = resolveGlobalSingleton(
-  Symbol.for("o.sessionActorStorageBinding"),
+  Symbol.for("aurotrone.sessionActorStorageBinding"),
   () => new AsyncLocalStorage<SessionActorStorageBinding>(),
 );
 
@@ -145,7 +145,7 @@ export function captureSessionActorStorageOwner(
   const requestedPath =
     explicit?.path ??
     (selected?.agentId === agentId && !scope.env ? selected.path : undefined) ??
-    resolveIncognitoOAgentSqlitePath({
+    resolveIncognitoAurotroneAgentSqlitePath({
       agentId,
       env: scope.env ?? (root ? { AUROTRONE_STATE_DIR: root } : undefined),
     });

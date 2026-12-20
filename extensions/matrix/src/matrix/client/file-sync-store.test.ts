@@ -3,14 +3,14 @@ import { setImmediate } from "node:timers/promises";
 import { ClientEvent, createClient, type ISyncResponse } from "matrix-js-sdk/lib/matrix.js";
 import { RustCrypto } from "matrix-js-sdk/lib/rust-crypto/rust-crypto.js";
 import { SyncState } from "matrix-js-sdk/lib/sync.js";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   resetPluginStateStoreForTests,
   createPluginStateKeyedStoreForTests,
-  openOStateDatabase,
+  openAurotroneStateDatabase,
   createPluginStateSyncKeyedStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { describe, expect, it, vi } from "vitest";
 import { getMatrixRuntime } from "../../runtime.js";
 import { MatrixClient } from "../sdk.js";
@@ -31,11 +31,11 @@ function createSyncResponse(nextBatch: string): ISyncResponse {
     type: "m.room.message",
   };
   return matrixSyncResponse(nextBatch, "!room:example.org", event, "t0", [
-    { content: { theme: "dark" }, type: "com.o.test" },
+    { content: { theme: "dark" }, type: "com.aurotrone.test" },
   ]);
 }
 describe("SqliteBackedMatrixSyncStore", () => {
-  const storage = useSyncStoreFixture("o-matrix-sync-store-");
+  const storage = useSyncStoreFixture("aurotrone-matrix-sync-store-");
   const openStore = () => SqliteBackedMatrixSyncStore.create(storage.root);
   const cacheOptions = () => openMatrixSyncCacheStoreOptions(storage.root);
   const syncCache = () =>
@@ -144,7 +144,7 @@ describe("SqliteBackedMatrixSyncStore", () => {
   it("restores multi-chunk sync data and rejects a bad digest with lookup-only stores", async () => {
     const response = createSyncResponse("large-cursor");
     response.account_data.events.push({
-      type: "com.o.large",
+      type: "com.aurotrone.large",
       content: { value: "🦞".repeat(100_000) },
     });
     const writer = await openStore();
@@ -178,7 +178,7 @@ describe("SqliteBackedMatrixSyncStore", () => {
   });
   it("validates selected chunk JSON after earlier gaps with bulk stores", async () => {
     const options = cacheOptions();
-    const { db } = openOStateDatabase({ env: options.env });
+    const { db } = openAurotroneStateDatabase({ env: options.env });
     const insert = db.prepare(
       "INSERT INTO plugin_state_entries (plugin_id, namespace, entry_key, value_json, created_at, expires_at) VALUES ('matrix', 'sync-cache', ?, ?, 1, NULL)",
     );
@@ -294,14 +294,14 @@ async function expectCursor(root: string, store: SqliteBackedMatrixSyncStore, to
   );
 }
 describe("Matrix SDK sync-cache verification routing", () => {
-  const storage = useSyncStoreFixture("o-matrix-sync-sdk-", true);
+  const storage = useSyncStoreFixture("aurotrone-matrix-sync-sdk-", true);
   it.each([false, true])("routes live crypto: cache=%s", async (hasCache) => {
     if (hasCache) {
       const seed = await SqliteBackedMatrixSyncStore.create(storage.root);
       await seed.setSyncData(verificationSync("saved-cursor", cachedEventId));
       seed.markCleanShutdown();
       await seed.flush();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       resetPluginStateStoreForTests();
     }
     const store = await SqliteBackedMatrixSyncStore.create(storage.root);
@@ -403,7 +403,7 @@ describe("Matrix SDK sync-cache verification routing", () => {
   });
 });
 describe("Matrix sync ingress admission", () => {
-  const storage = useSyncStoreFixture("o-matrix-sync-ingress-");
+  const storage = useSyncStoreFixture("aurotrone-matrix-sync-ingress-");
   it("holds the cursor until admission and reports failure without losing the previous cursor", async () => {
     const { store, client, entered, release } = await ingressFixture(storage.root);
     const failure = new Error("ingress storage unavailable");

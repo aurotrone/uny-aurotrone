@@ -208,7 +208,7 @@ async function recover() {
   const git = (root, args) => run(process.env.AUROTRONE_PR_GIT, ["-C", root, ...args]).trimEnd();
   const assertLock = () => {
     if (
-      lockRef !== `refs/o/pr-operation-locks/${pr}` ||
+      lockRef !== `refs/aurotrone/pr-operation-locks/${pr}` ||
       !/^[a-f0-9]{40}$/.test(lockOid ?? "") ||
       git(repo, ["rev-parse", "--verify", lockRef]) !== lockOid
     ) {
@@ -258,7 +258,7 @@ async function recover() {
   const live = physical(join(anchor, "node_modules"));
   if (
     (!basename(anchor).startsWith(ANCHOR_PREFIX) &&
-      !basename(anchor).startsWith("o-pr-anchor.")) ||
+      !basename(anchor).startsWith("aurotrone-pr-anchor.")) ||
     anchor === dirname(dirname(dirname(fileURLToPath(import.meta.url)))) ||
     anchor === donor ||
     within(anchor, donor) ||

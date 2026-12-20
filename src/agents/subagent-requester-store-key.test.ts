@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveRequesterStoreKey } from "./subagents/announce/subagent-requester-store-key.js";
 
 describe("resolveRequesterStoreKey", () => {
@@ -10,8 +10,8 @@ describe("resolveRequesterStoreKey", () => {
         defaults: { sessionStore: { agentId: "ops" } },
         entries: { ops: {}, research: {} },
       },
-      session: { mainKey: "work", store: "/tmp/o-shared-sessions.sqlite" },
-    } satisfies OConfig;
+      session: { mainKey: "work", store: "/tmp/aurotrone-shared-sessions.sqlite" },
+    } satisfies AurotroneConfig;
 
     expect(resolveRequesterStoreKey(cfg, "work")).toBe("agent:ops:work");
   });
@@ -22,7 +22,7 @@ describe("resolveRequesterStoreKey", () => {
         ownership: "explicit",
         entries: { ops: {}, research: {} },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     expect(resolveRequesterStoreKey(cfg, "incident-42", "research")).toBe(
       "agent:research:incident-42",

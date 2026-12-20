@@ -1,4 +1,4 @@
-import { formatDurationCompact } from "o/plugin-sdk/time-runtime";
+import { formatDurationCompact } from "aurotrone/plugin-sdk/time-runtime";
 
 export function formatTime(timestamp: number) {
   return new Date(timestamp).toLocaleTimeString([], {

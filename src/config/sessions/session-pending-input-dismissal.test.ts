@@ -6,10 +6,10 @@ import { getAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import type { PersistedUserTurnMessage } from "../../sessions/user-turn-input.types.js";
 import {
-  openOAgentDatabase,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  openAurotroneAgentDatabase,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   stageSessionPendingInput,
   type SessionPendingInputReceipt,
@@ -39,7 +39,7 @@ const message = (runId: string): PersistedUserTurnMessage => ({
 
 type Fixture = Awaited<ReturnType<typeof createFixture>>;
 
-async function createFixture(database: OAgentDatabase) {
+async function createFixture(database: AurotroneAgentDatabase) {
   const receipts: SessionPendingInputReceipt[] = [];
   writeSessionEntry(database, target.sessionKey, { sessionId: target.sessionId, updatedAt: 1 });
   const stage = async (runId: string, disposition?: "interrupted" | "cancelled") => {
@@ -91,8 +91,8 @@ async function createFixture(database: OAgentDatabase) {
 
 let f: Fixture;
 it.aroundEach(async (run) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
-    f = await createFixture(openOAgentDatabase({ agentId: target.agentId }));
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    f = await createFixture(openAurotroneAgentDatabase({ agentId: target.agentId }));
     try {
       await run();
     } finally {

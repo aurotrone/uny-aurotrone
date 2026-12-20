@@ -3,7 +3,7 @@ import fsSync from "node:fs";
 import path from "node:path";
 import { getFileLockProcessStartTime, isPidDefinitelyDead } from "../shared/pid-alive.js";
 import { ignoreMissingPath } from "./errno.js";
-import { resolveOPackageRootSync } from "./o-root.js";
+import { resolveAurotronePackageRootSync } from "./aurotrone-root.js";
 import {
   PACKAGE_RELEASES_DIR,
   packageReleasePrefixOfRoot,
@@ -81,7 +81,7 @@ function acquirePackageReleaseLease(runningRoot: string): () => void {
 
 export function holdPackageReleaseLeaseForModule(moduleUrl: string): void {
   try {
-    const root = resolveOPackageRootSync({ moduleUrl });
+    const root = resolveAurotronePackageRootSync({ moduleUrl });
     if (root) {
       holdPackageReleaseLease(root);
     }

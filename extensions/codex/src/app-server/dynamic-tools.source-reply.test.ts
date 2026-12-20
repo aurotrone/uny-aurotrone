@@ -1,10 +1,10 @@
-import type { AgentToolResult } from "o/plugin-sdk/agent-core";
-import type { AnyAgentTool } from "o/plugin-sdk/agent-harness";
-import { resetGlobalHookRunner } from "o/plugin-sdk/hook-runtime";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
+import type { AnyAgentTool } from "aurotrone/plugin-sdk/agent-harness";
+import { resetGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
 import {
   createEmptyPluginRegistry,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { toCodexDynamicToolProtocolResponse } from "./dynamic-tool-execution.js";
 import { createCodexDynamicToolBridge } from "./dynamic-tools.js";

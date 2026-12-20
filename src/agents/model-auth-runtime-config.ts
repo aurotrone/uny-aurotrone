@@ -4,7 +4,7 @@ import {
   getRuntimeConfigSourceSnapshot,
   selectApplicableRuntimeConfig,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   findActiveDegradedSecretOwner,
   SecretSurfaceUnavailableError,
@@ -14,7 +14,7 @@ import * as authConfig from "./model-auth-provider-config.js";
 import type { ResolvedProviderAuth } from "./model-auth-runtime-shared.js";
 
 export function resolveManagedSecretRefRuntimeProviderAuth(params: {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   provider: string;
   secretSentinels?: boolean;
 }): ResolvedProviderAuth | undefined {
@@ -57,7 +57,7 @@ export function resolveManagedSecretRefRuntimeProviderAuth(params: {
 }
 
 export function assertRuntimeProviderSecretOwnerAvailable(params: {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   provider: string;
 }): void {
   const provider = normalizeProviderId(params.provider);

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createTestModelDefinition } from "../test-runtime-config-helpers.js";
 import { inspectModelReference } from "./model-reference-validation.js";
 
-function inspect(cfg: OConfig, provider: string, model: string) {
+function inspect(cfg: AurotroneConfig, provider: string, model: string) {
   return inspectModelReference({ cfg, env: {}, ref: { provider, model } }).status;
 }
 
@@ -21,7 +21,7 @@ describe("inspectModelReference", () => {
   });
 
   it("uses models.providers.<id>.models as the catalog baseline when present", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       models: {
         providers: {
           openrouter: {

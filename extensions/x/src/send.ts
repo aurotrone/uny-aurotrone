@@ -1,15 +1,15 @@
-import { createChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
+import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
 import {
   loadOutboundMediaFromUrl,
   type OutboundMediaLoadOptions,
-} from "o/plugin-sdk/outbound-media";
-import type { ReplyPayload } from "o/plugin-sdk/reply-payload";
-import type { GetReplyOptions } from "o/plugin-sdk/reply-runtime";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
-import { createRuntimeConfigReader } from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/outbound-media";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
+import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { resolveXAccount } from "./accounts.js";
 import { XAllowlistChangedError } from "./allowlist.js";
 import type { XApiClient, XPost } from "./api.js";
@@ -171,7 +171,7 @@ function xReceipt(postIds: string[], replyToId: string, hasMedia = false) {
 
 export async function sendXDelivery(
   params: Pick<OutboundMediaLoadOptions, "mediaAccess" | "mediaLocalRoots" | "mediaReadFile"> & {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     to: string;
     text: string;

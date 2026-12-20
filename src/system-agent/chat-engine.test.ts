@@ -23,7 +23,7 @@ import {
   SystemAgentChatEngine,
   RuntimeSystemAgentChatEngine,
   runSystemAgentTurn,
-  type OConfig,
+  type AurotroneConfig,
   type SystemAgentChatEngineOptions,
 } from "./chat-engine.test-support.js";
 import { createInferenceConfigFixture } from "./inference-config.test-support.js";
@@ -48,7 +48,7 @@ async function driftFixture() {
 }
 
 async function verifiedEngine(
-  config: OConfig,
+  config: AurotroneConfig,
   options: Omit<SystemAgentChatEngineOptions, "verifiedInference">,
 ) {
   useTempStateDir();
@@ -58,7 +58,7 @@ async function verifiedEngine(
 }
 
 it.each(["requester", "alternate"])("preserves runtime ownership for %s", async (requester) => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       defaults: { model: "openai/gpt-5.5" },
       entries: { alternate: { model: "openai/gpt-5.5" } },
@@ -97,7 +97,7 @@ it.each([
   "```markdown\n",
   "<div hidden>",
 ])("shows the host description while a proposal remains pending after %j", async (modelText) => {
-  const config: OConfig = { agents: { defaults: { model: "openai/gpt-5.5" } } };
+  const config: AurotroneConfig = { agents: { defaults: { model: "openai/gpt-5.5" } } };
   const question =
     "Apply this operation: bootstrap Aurotrone setup for workspace /tmp/release-notes?";
   vi.spyOn(embeddedAgent, "runEmbeddedAgent").mockImplementation(async (params) => {
@@ -133,7 +133,7 @@ it.each([
 it.each(["no", "skip", "no thanks", "Skip for now"])(
   "consumes a model-staged proposal at the host for %s",
   async (decision) => {
-    const config: OConfig = { agents: { defaults: { model: "openai/gpt-5.5" } } };
+    const config: AurotroneConfig = { agents: { defaults: { model: "openai/gpt-5.5" } } };
     const runConfigSet = operationMocks.runConfigSet.mockResolvedValue(undefined);
     const infer = vi.spyOn(embeddedAgent, "runEmbeddedAgent").mockImplementation(async (params) => {
       if (!params.systemAgentTool) {
@@ -167,7 +167,7 @@ it.each(["no", "skip", "no thanks", "Skip for now"])(
 it.each(["typed", "model"])(
   "continues a mixed decline with fresh approval after a %s proposal",
   async (source) => {
-    const config: OConfig = { agents: { defaults: { model: "openai/gpt-5.5" } } };
+    const config: AurotroneConfig = { agents: { defaults: { model: "openai/gpt-5.5" } } };
     const runConfigSet = operationMocks.runConfigSet.mockResolvedValue(undefined);
     const replacement = "No, use Europe/Rome instead";
     let value = "Europe/Vienna";
@@ -218,7 +218,7 @@ it.each(["typed", "model"])(
 it.each(["yes", "no"] as const)(
   "rejoins with the current pending approval and resolves %s once",
   async (decision) => {
-    const config: OConfig = { agents: { defaults: { model: "openai/gpt-5.5" } } };
+    const config: AurotroneConfig = { agents: { defaults: { model: "openai/gpt-5.5" } } };
     const runConfigSet = operationMocks.runConfigSet.mockResolvedValue(undefined);
     const runAgentTurn = vi.fn(async () => ({ text: "No new change." }));
     const engine = await verifiedEngine(config, { runAgentTurn });
@@ -279,7 +279,7 @@ it.each(["yes", "no"] as const)(
 it.each(["yes", "no"])(
   "discloses the complete replacement and consumes %s once",
   async (decision) => {
-    const config: OConfig = { agents: { defaults: { model: "openai/gpt-5.5" } } };
+    const config: AurotroneConfig = { agents: { defaults: { model: "openai/gpt-5.5" } } };
     const value = `${"A".repeat(17_000)}<details>TAIL`;
     const description = `set config messages.responsePrefix to ${JSON.stringify(value)}`;
     const runConfigSet = operationMocks.runConfigSet.mockResolvedValue(undefined);
@@ -361,7 +361,7 @@ it.each(["yes", "no"])(
 
 it("requires deterministic confirmation even when the completion model approves another change", async () => {
   useTempStateDir();
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       defaults: {
         model: "openai/gpt-5.5",
@@ -418,7 +418,7 @@ it("requires deterministic confirmation even when the completion model approves 
 });
 
 it("ends a partial timed-out agent turn without starting a second planner inference", async () => {
-  const config: OConfig = { agents: { defaults: { model: "openai/gpt-5.6-luna" } } };
+  const config: AurotroneConfig = { agents: { defaults: { model: "openai/gpt-5.6-luna" } } };
   const planner = vi
     .spyOn(await import("./assistant.js"), "planSystemAgentCommand")
     .mockResolvedValue({ reply: "A second inference ran." });

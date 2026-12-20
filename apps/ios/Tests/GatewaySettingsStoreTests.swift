@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import os
 import Security
 import Testing
@@ -11,7 +11,7 @@ private struct KeychainEntry: Hashable {
 }
 
 private let gatewayService = GatewaySettingsStore._testGatewayService
-private let nodeService = "ai.ofoundation.app.node"
+private let nodeService = "ai.aurotronefoundation.app.node"
 private let instanceIdEntry = KeychainEntry(service: nodeService, account: "instanceId")
 private let preferredGatewayEntry = KeychainEntry(service: gatewayService, account: "preferredStableID")
 private let lastGatewayEntry = KeychainEntry(service: gatewayService, account: "lastDiscoveredStableID")
@@ -397,7 +397,7 @@ private func withLastGatewaySnapshot(_ body: () -> Void) async {
 
     @Test func `shared tls certificate does not alias distinct routes`() {
         let instanceID = "tls-owner-\(UUID().uuidString)"
-        let discoveredID = "bonjour|_o._tcp|local|gateway-\(UUID().uuidString)"
+        let discoveredID = "bonjour|_aurotrone._tcp|local|gateway-\(UUID().uuidString)"
         let manualID = "manual|gateway-\(UUID().uuidString).local|443"
         let fingerprint = "AA:BB:CC:DD"
         defer {
@@ -767,7 +767,7 @@ private func withLastGatewaySnapshot(_ body: () -> Void) async {
                 host: "z.example.com",
                 port: 443,
                 useTLS: true,
-                contextPath: "/o-gateway",
+                contextPath: "/aurotrone-gateway",
                 lastConnectedAtMs: nil)
             let gatewayA = GatewaySettingsStore.GatewayRegistryEntry(
                 stableID: "bonjour|alpha",
@@ -790,7 +790,7 @@ private func withLastGatewaySnapshot(_ body: () -> Void) async {
             #expect(registry.activeStableID == gatewayB.stableID)
             #expect(registry.connectedStableIDs == [gatewayB.stableID])
             #expect(registry.entries.last?.lastConnectedAtMs == 1234)
-            #expect(registry.entries.last?.contextPath == "/o-gateway")
+            #expect(registry.entries.last?.contextPath == "/aurotrone-gateway")
             #expect(GatewaySettingsStore.upsertGatewayRegistryEntry(gatewayA))
             #expect(GenericPasswordKeychainStore
                 .loadString(service: gatewayService, account: "gateway-registry") == firstJSON)

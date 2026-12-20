@@ -12,10 +12,10 @@ import { installDatabaseProcessRole } from "../infra/database-engine/admission-s
 import { resetDatabaseEngineSelectionForTest } from "../infra/database-engine/context.test-support.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { defaultRuntime, ExitError } from "../runtime.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const roots = useAutoCleanupTempDirTracker(afterAll);
 
@@ -27,7 +27,7 @@ describe.skipIf(!connection)("database prepare-state against PostgreSQL", () => 
     await client.connect();
   });
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetDatabaseEngineSelectionForTest();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
@@ -42,14 +42,14 @@ describe.skipIf(!connection)("database prepare-state against PostgreSQL", () => 
   function fixture() {
     const root = roots.make("prepare-state-");
     const stateDir = path.join(root, "state");
-    const pathname = path.join(stateDir, "state", "o.sqlite");
+    const pathname = path.join(stateDir, "state", "aurotrone.sqlite");
     const storeId = randomUUID();
     const namespace = `prepare_state_${storeId.replaceAll("-", "").slice(0, 16)}`;
     namespaces.add(namespace);
     fs.mkdirSync(path.dirname(pathname), { recursive: true });
     using db = openNodeSqliteDatabase(pathname);
-    db.exec("CREATE TABLE o_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
-    db.prepare("INSERT INTO o_engine_anchor VALUES (?, 'postgres', ?)").run(
+    db.exec("CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
+    db.prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)").run(
       storeId,
       namespace,
     );
@@ -109,7 +109,7 @@ describe.skipIf(!connection)("database prepare-state against PostgreSQL", () => 
     await client.query(
       `INSERT INTO "${namespace}".config_machine_state VALUES ('prepare.proof', 'true', 1)`,
     );
-    const metadata = (await client.query(`SELECT * FROM "${namespace}".o_schema_meta`)).rows;
+    const metadata = (await client.query(`SELECT * FROM "${namespace}".aurotrone_schema_meta`)).rows;
     expect(await run(storeId, namespace)).toMatchObject({
       ok: true,
       status: "ready",
@@ -122,7 +122,7 @@ describe.skipIf(!connection)("database prepare-state against PostgreSQL", () => 
         )
       ).rows,
     ).toEqual([{ value_json: "true" }]);
-    expect((await client.query(`SELECT * FROM "${namespace}".o_schema_meta`)).rows).toEqual(
+    expect((await client.query(`SELECT * FROM "${namespace}".aurotrone_schema_meta`)).rows).toEqual(
       metadata,
     );
     expect(fs.readFileSync(pathname)).toEqual(anchor);
@@ -167,13 +167,13 @@ describe.skipIf(!connection)("database prepare-state against PostgreSQL", () => 
       ok: false,
       error: { message: expect.stringContaining("schema drift") },
     });
-    await client.query(`UPDATE "${namespace}".o_schema_meta SET store_id = 'wrong-store'`);
+    await client.query(`UPDATE "${namespace}".aurotrone_schema_meta SET store_id = 'wrong-store'`);
     expect(await run(storeId, namespace, 1)).toMatchObject({
       ok: false,
       error: { message: expect.stringContaining("identity mismatch") },
     });
     expect(
-      (await client.query(`SELECT store_id FROM "${namespace}".o_schema_meta`)).rows,
+      (await client.query(`SELECT store_id FROM "${namespace}".aurotrone_schema_meta`)).rows,
     ).toEqual([{ store_id: "wrong-store" }]);
     expect(
       (

@@ -57,7 +57,7 @@ type SubscribeEmbeddedAgentSessionFn =
 type GuardSessionManagerFn =
   typeof import("../../session-tool-result-guard-wrapper.js").guardSessionManager;
 type CreateCodingToolsFn = (
-  ...args: Parameters<typeof import("../../agent-tools.js").createOCodingToolsInternal>
+  ...args: Parameters<typeof import("../../agent-tools.js").createAurotroneCodingToolsInternal>
 ) => unknown;
 
 type BootstrapContext = {
@@ -118,7 +118,7 @@ const hoisted = vi.hoisted(() => {
     resolveSandboxContextMock: mock(),
     ensureGlobalUndiciEnvProxyDispatcherMock: mock(),
     ensureGlobalUndiciDispatcherStreamTimeoutsMock: mock(),
-    createOCodingToolsMock: vi.fn<CreateCodingToolsFn>(() => []),
+    createAurotroneCodingToolsMock: vi.fn<CreateCodingToolsFn>(() => []),
     subscribeEmbeddedAgentSessionMock: vi.fn<SubscribeEmbeddedAgentSessionFn>(() =>
       createSubscriptionMock(),
     ),
@@ -324,7 +324,7 @@ vi.mock("../context-engine-maintenance.js", () => ({
 }));
 
 vi.mock("../../docs-path.js", () => ({
-  resolveOReferencePaths: async () => ({ docsPath: undefined, sourcePath: undefined }),
+  resolveAurotroneReferencePaths: async () => ({ docsPath: undefined, sourcePath: undefined }),
 }));
 
 // mock-isolation: Attempt fixtures use in-memory settings without reading project or user settings.
@@ -429,7 +429,7 @@ vi.mock("../../cache-trace.js", () => ({
 
 // mock-isolation: Exercise attempt workspace routing without constructing unrelated tools.
 vi.mock("../../agent-tools.async.js", () => ({
-  createOCodingToolsInternalAsync: hoisted.createOCodingToolsMock,
+  createAurotroneCodingToolsInternalAsync: hoisted.createAurotroneCodingToolsMock,
 }));
 
 vi.mock("../../agent-bundle-mcp-tools.js", () => ({
@@ -487,7 +487,7 @@ vi.mock("../cache-ttl.js", () => ({
   appendCacheTtlTimestamp: (
     sessionManager: { appendCustomEntryAsync?: (customType: string, data: unknown) => void },
     data: unknown,
-  ) => sessionManager.appendCustomEntryAsync?.("o.cache-ttl", data),
+  ) => sessionManager.appendCustomEntryAsync?.("aurotrone.cache-ttl", data),
   isCacheTtlEligibleProvider: (provider?: string) => provider === "anthropic",
   readLastCacheTtlTimestamp: (...args: Parameters<typeof readMockSessionCacheTtlTimestamp>) =>
     readMockSessionCacheTtlTimestamp(...args),
@@ -618,7 +618,7 @@ export function resetEmbeddedAttemptHarness(
   hoisted.resolveSandboxContextMock.mockReset();
   hoisted.ensureGlobalUndiciEnvProxyDispatcherMock.mockReset();
   hoisted.ensureGlobalUndiciDispatcherStreamTimeoutsMock.mockReset();
-  hoisted.createOCodingToolsMock.mockReset().mockImplementation((...args: unknown[]) => {
+  hoisted.createAurotroneCodingToolsMock.mockReset().mockImplementation((...args: unknown[]) => {
     const options = args[0] as
       | {
           workspaceDir?: string;
@@ -850,8 +850,8 @@ export async function createContextEngineAttemptRunner(params: {
   trajectory?: boolean;
 }) {
   const { maintain: rawMaintain, ...contextEngineRest } = params.contextEngine;
-  const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-ctx-engine-workspace-"));
-  const agentDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-ctx-engine-agent-"));
+  const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-ctx-engine-workspace-"));
+  const agentDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-ctx-engine-agent-"));
   const sessionStore = path.join(workspaceDir, "sessions.json");
   params.tempPaths.push(workspaceDir, agentDir);
   const seedMessages: AgentMessage[] =

@@ -15,7 +15,7 @@ import {
 } from "../config/runtime-snapshot.js";
 import * as sessionAccessor from "../config/sessions/session-accessor.js";
 import type { AgentSandboxConfig } from "../config/types.agents-shared.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import {
@@ -24,7 +24,7 @@ import {
 } from "./state-migrations.workspace-setup.js";
 
 const SEEDED_AT = "2026-07-20T00:00:00.000Z";
-const MARKER = "o-workspace-state.json";
+const MARKER = "aurotrone-workspace-state.json";
 
 const sessionDirs = useSessionStoreTempDirs(
   (cleanup) =>
@@ -32,13 +32,13 @@ const sessionDirs = useSessionStoreTempDirs(
       await cleanup();
       clearRuntimeConfigSnapshot();
     }),
-  "o-sandbox-workspace-migration-home-",
+  "aurotrone-sandbox-workspace-migration-home-",
 );
 afterEach(() => vi.unstubAllEnvs());
 
 function setup(
   sandbox: AgentSandboxConfig = {},
-  entries: NonNullable<OConfig["agents"]>["entries"] = { main: {} },
+  entries: NonNullable<AurotroneConfig["agents"]>["entries"] = { main: {} },
   publish = true,
 ) {
   const homeDir = sessionDirs.make();
@@ -48,7 +48,7 @@ function setup(
   vi.stubEnv("HOME", homeDir);
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   const env = { ...process.env, HOME: homeDir, AUROTRONE_STATE_DIR: stateDir };
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       defaults: {
         workspace: workspaceDir,
@@ -209,7 +209,7 @@ it("repairs only durable sandboxed sessions after pruning, excluding main sessio
       sessionKey,
       createdAtMs: 1,
       lastUsedAtMs: 1,
-      image: "o-sandbox:test",
+      image: "aurotrone-sandbox:test",
     });
   }
   await removeRegistryEntry(activeSession);
@@ -248,7 +248,7 @@ it("takes both durable ownership and the default sandbox root from the requested
 
 it("repairs sandbox workspace copies beneath the configured Aurotrone home", async () => {
   const context = setup({ scope: "agent" }, undefined, false);
-  const effectiveHome = path.join(context.homeDir, "effective-o-home");
+  const effectiveHome = path.join(context.homeDir, "effective-aurotrone-home");
   vi.stubEnv("AUROTRONE_HOME", effectiveHome);
   const env = {
     ...context.env,

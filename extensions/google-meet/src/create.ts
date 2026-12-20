@@ -1,5 +1,5 @@
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { GoogleMeetConfig } from "./config.js";
 import { readGoogleMeetJoinOptions } from "./join-options.js";
 import {
@@ -81,7 +81,7 @@ export function hasGoogleMeetOAuth(
 
 export async function createMeetFromParams(params: {
   config: GoogleMeetConfig;
-  runtime: OPluginApi["runtime"];
+  runtime: AurotronePluginApi["runtime"];
   raw: Record<string, unknown>;
   createViaBrowser?: () => ReturnType<GoogleMeetRuntime["createViaBrowser"]>;
 }) {
@@ -128,7 +128,7 @@ export async function createMeetFromParams(params: {
 
 export async function createAndJoinMeetFromParams(params: {
   config: GoogleMeetConfig;
-  runtime: OPluginApi["runtime"];
+  runtime: AurotronePluginApi["runtime"];
   raw: Record<string, unknown>;
   ensureRuntime: () => Promise<GoogleMeetRuntime>;
 }) {

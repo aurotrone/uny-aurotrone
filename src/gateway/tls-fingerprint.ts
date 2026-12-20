@@ -1,9 +1,9 @@
 import { isWssUrl } from "@aurotrone/net-policy/url-protocol";
 import { requireTlsFingerprint } from "../../packages/gateway-client/src/client-address-utils.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export async function resolveGatewayConnectionTlsFingerprint(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   url: string;
   urlSource: string;
   explicitTlsFingerprint?: string;

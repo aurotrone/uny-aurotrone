@@ -53,7 +53,7 @@ enum GatewayNetworkPathMonitor {
 
         private let state = Mutex(State())
         private let monitor = NWPathMonitor()
-        private let queue = DispatchQueue(label: "ai.o.gateway.network-path")
+        private let queue = DispatchQueue(label: "ai.aurotrone.gateway.network-path")
 
         private init() {
             self.monitor.pathUpdateHandler = { [weak self] path in

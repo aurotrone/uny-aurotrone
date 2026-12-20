@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { ChannelApprovalKind } from "o/plugin-sdk/approval-handler-runtime";
-import { sleep } from "o/plugin-sdk/runtime-env";
+import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
+import { sleep } from "aurotrone/plugin-sdk/runtime-env";
 import {
   requestLiveQaApproval,
   resolveLiveQaApprovalDecision,

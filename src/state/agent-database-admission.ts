@@ -8,7 +8,7 @@ import {
   tryResolveLegacyCompatibilityAgentId,
 } from "../agents/agent-scope-config.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { collectNestedErrorCandidates } from "../infra/error-graph-internal.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -30,10 +30,10 @@ import { sessionChanges } from "../sessions/session-row-changes.js";
 import { isReservedSystemAgentId } from "../system-agent/agent-id.js";
 import { resolveAgentCreationClaimAgentId } from "./agent-creation-claim.js";
 import { AgentDatabaseStartupPublicationError } from "./agent-database-admission-error.js";
-import { agentDatabaseTerminalOpens } from "./o-agent-db-terminal.js";
-import { isSameOAgentDatabasePath } from "./o-agent-db.paths.js";
-import { AurotroneStateDatabaseCache } from "./o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+import { agentDatabaseTerminalOpens } from "./aurotrone-agent-db-terminal.js";
+import { isSameAurotroneAgentDatabasePath } from "./aurotrone-agent-db.paths.js";
+import { openAuroStateDatabaseCache } from "./aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 
 export type AgentDatabaseAdmissionRefusal = {
   agentId: string;
@@ -243,15 +243,15 @@ function currentAdmissionRefusal(
 }
 
 function stateKey(options: AdmissionOptions): string {
-  return resolveOStateSqlitePath(options.env ?? process.env);
+  return resolveAurotroneStateSqlitePath(options.env ?? process.env);
 }
 
 function sameKnownState(left: string, right: string): boolean {
   if (left === right) {
     return true;
   }
-  const leftIdentity = AurotroneStateDatabaseCache.getKnownOStateDatabaseIdentity(left);
-  const rightIdentity = AurotroneStateDatabaseCache.getKnownOStateDatabaseIdentity(right);
+  const leftIdentity = openAuroStateDatabaseCache.getKnownAurotroneStateDatabaseIdentity(left);
+  const rightIdentity = openAuroStateDatabaseCache.getKnownAurotroneStateDatabaseIdentity(right);
   return Boolean(leftIdentity && rightIdentity && leftIdentity.key === rightIdentity.key);
 }
 
@@ -298,7 +298,7 @@ export function releaseAgentDatabaseHeldAdmission(
       }
       const kept = part.paths.filter(
         (pathname) =>
-          !paths.some((released) => isSameOAgentDatabasePath(pathname, released)),
+          !paths.some((released) => isSameAurotroneAgentDatabasePath(pathname, released)),
       );
       if (kept.length === part.paths.length) {
         return [part];
@@ -325,7 +325,7 @@ export function captureAgentDatabasePreparationDeletionForIdentity(
 ): () => void {
   const id = normalizeAgentId(agentId);
   const captured = [...refusalsByState].flatMap(([key, owner]) => {
-    const known = AurotroneStateDatabaseCache.getKnownOStateDatabaseIdentity(key);
+    const known = openAuroStateDatabaseCache.getKnownAurotroneStateDatabaseIdentity(key);
     const refusal = owner.refusals.get(id);
     return (key === databasePath || known?.key === identityKey) &&
       refusal?.code === "agent-database-inspection-pending"
@@ -334,7 +334,7 @@ export function captureAgentDatabasePreparationDeletionForIdentity(
   });
   return () => {
     if (
-      AurotroneStateDatabaseCache.getKnownOStateDatabaseIdentity(databasePath)?.key !==
+      openAuroStateDatabaseCache.getKnownAurotroneStateDatabaseIdentity(databasePath)?.key !==
       identityKey
     ) {
       return;
@@ -402,7 +402,7 @@ export function inspectAgentDatabaseAdmission(params: {
 }
 
 export function failsAgentDatabaseReadiness(
-  config: OConfig,
+  config: AurotroneConfig,
   refusal: AgentDatabaseAdmissionRefusal,
 ): boolean {
   return (
@@ -413,7 +413,7 @@ export function failsAgentDatabaseReadiness(
   );
 }
 
-export function canIsolateAgentDatabase(config: OConfig, agentId: string): boolean {
+export function canIsolateAgentDatabase(config: AurotroneConfig, agentId: string): boolean {
   return (
     listAgentIds(config).includes(agentId) &&
     !isReservedSystemAgentId(agentId) &&
@@ -821,14 +821,14 @@ export function captureAgentDatabaseAdmission(
 }
 
 export async function evaluateAgentDatabaseAdmissions(
-  config: OConfig,
+  config: AurotroneConfig,
   options: AdmissionOptions = {},
 ): Promise<AgentDatabaseAdmissionRefusal[]> {
-  const { preflightODatabaseSchemas } = await import("./o-database-preflight.js");
+  const { preflightAurotroneDatabaseSchemas } = await import("./aurotrone-database-preflight.js");
   const { resolveConfiguredAgentDatabaseCandidates } =
     await import("../config/sessions/targets.js");
   const env = options.env ?? process.env;
-  const result = await preflightODatabaseSchemas(
+  const result = await preflightAurotroneDatabaseSchemas(
     {
       env,
       configuredAgentDatabaseTargets: [],

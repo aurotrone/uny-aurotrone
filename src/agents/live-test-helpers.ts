@@ -2,7 +2,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { completeSimple } from "../llm/stream.js";
 import type { Api, Model } from "../llm/types.js";
 import { configFor, modelDefinition } from "./model-auth.fixtures.test-support.js";
@@ -19,7 +19,7 @@ export type CompleteSimpleContent<TApi extends Api = Api> = Awaited<
   ReturnType<typeof completeSimple<TApi>>
 >["content"];
 
-export function useLiveTestRuntimeConfig(config: OConfig): Disposable {
+export function useLiveTestRuntimeConfig(config: AurotroneConfig): Disposable {
   setRuntimeConfigSnapshot(config);
   return { [Symbol.dispose]: clearRuntimeConfigSnapshot };
 }
@@ -71,7 +71,7 @@ export function createLiveResponsesConfig(
   modelId: string,
   workspaceDir: string,
   maxTokens: number,
-): Pick<OConfig, "models" | "agents"> {
+): Pick<AurotroneConfig, "models" | "agents"> {
   return {
     ...configFor("openai", "https://api.openai.com/v1", {
       api: "openai-responses",

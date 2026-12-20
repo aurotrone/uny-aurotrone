@@ -66,7 +66,7 @@ function guardedResponse(body: string | null = null) {
 }
 
 const schema = { type: "object", properties: { answer: { type: "string" } } };
-const rawFormat = { type: "json_schema", name: "o_response", schema };
+const rawFormat = { type: "json_schema", name: "aurotrone_response", schema };
 const nestedSchema = { name: "answer", schema: { type: "object" }, strict: false };
 const nestedInput = { type: "json_schema", json_schema: nestedSchema };
 const nestedFormat = { type: "json_schema", ...nestedSchema };
@@ -377,7 +377,7 @@ describe("Responses cache default", () => {
       });
     },
   );
-  it.each(["openai-responses", "o-openai-responses-transport"] as const)(
+  it.each(["openai-responses", "aurotrone-openai-responses-transport"] as const)(
     "admits the existing native %s route",
     (api) => {
       const request = buildOpenAIResponsesParams(
@@ -395,9 +395,9 @@ describe("Responses cache default", () => {
     },
     { provider: "other" },
     { api: "openai-chatgpt-responses" },
-    { api: "o-openai-chatgpt-responses-transport" },
+    { api: "aurotrone-openai-chatgpt-responses-transport" },
     { api: "azure-openai-responses" },
-    { api: "o-azure-openai-responses-transport" },
+    { api: "aurotrone-azure-openai-responses-transport" },
     { api: "openai-completions" },
     { compat: { supportsPromptCacheKey: false } },
     { compat: { supportsLongCacheRetention: false } },

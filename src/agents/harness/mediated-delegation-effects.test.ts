@@ -9,7 +9,7 @@ import {
 } from "../../config/runtime-snapshot.js";
 import { readResolvedSessionEntryInWorker } from "../../config/sessions/session-accessor.entry.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { revokeMcpLoopbackClientGrant } from "../../gateway/mcp-grant-store.js";
 import {
   captureGrant,
@@ -24,9 +24,9 @@ import {
 import { resolveMcpLoopbackPolicyTools } from "../../gateway/mcp-http.runtime.js";
 import { getProcessSupervisor } from "../../process/supervisor/index.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { buildCliMcpGrantContext, finalizeCliMcpGrant } from "../cli-runner/mcp-grant-context.js";
 import { resolveCliRuntimeToolPolicy } from "../cli-runner/prepare-tool-policy.js";
@@ -43,14 +43,14 @@ const denied = ["exec", "write"];
 type Route = "cli-loopback" | "plugin-harness";
 let stamped = false;
 type Receipt = { isError: boolean; text: string };
-let state: OTestState;
-let config: OConfig;
+let state: AurotroneTestState;
+let config: AurotroneConfig;
 let sequence = 0;
 const cleanups: Array<() => void> = [];
 
 beforeAll(async () => {
-  state = await createOTestState({
-    prefix: "o-mediated-delegation-",
+  state = await createAurotroneTestState({
+    prefix: "aurotrone-mediated-delegation-",
     layout: "state-only",
     env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_EXEC_SHELL_SNAPSHOT: "0" },
   });

@@ -113,7 +113,7 @@ function readCodexBinding(sessionId, sessionKey, entry) {
     );
   }
 
-  const dbPath = path.join(stateDir(), "state", "o.sqlite");
+  const dbPath = path.join(stateDir(), "state", "aurotrone.sqlite");
   if (!fs.existsSync(dbPath)) {
     throw new Error(`missing Aurotrone state database: ${dbPath}`);
   }
@@ -198,7 +198,7 @@ function readSessionEntry(sessionId) {
       `AUROTRONE_CODEX_NPM_PLUGIN_SESSION_STORE_CONTRACT must be sqlite or legacy-json; got ${sessionStoreContract}`,
     );
   }
-  const dbPath = path.join(stateDir(), "agents", "main", "agent", "o-agent.sqlite");
+  const dbPath = path.join(stateDir(), "agents", "main", "agent", "aurotrone-agent.sqlite");
   if (!fs.existsSync(dbPath)) {
     throw new Error(`missing agent session database: ${dbPath}`);
   }
@@ -380,8 +380,8 @@ function normalizePluginSpec(spec) {
 
 function assertPlugin() {
   const spec = process.argv[3] || "npm:@aurotrone/codex";
-  const list = readJson("/tmp/o-codex-plugins-list.json");
-  const inspect = readJson("/tmp/o-codex-plugin-inspect.json");
+  const list = readJson("/tmp/aurotrone-codex-plugins-list.json");
+  const inspect = readJson("/tmp/aurotrone-codex-plugin-inspect.json");
   const plugin = (list.plugins || []).find((entry) => entry.id === "codex");
   if (!plugin) {
     throw new Error("codex plugin not found in plugins list --json output");
@@ -528,7 +528,7 @@ function printCodexBin() {
 
 function assertPreflight() {
   const marker = process.argv[3];
-  const output = readTextFileBounded("/tmp/o-codex-preflight.log", "Codex preflight log");
+  const output = readTextFileBounded("/tmp/aurotrone-codex-preflight.log", "Codex preflight log");
   if (!output.includes(marker)) {
     throw new Error(`Codex CLI preflight did not contain ${marker}:\n${output}`);
   }
@@ -597,7 +597,7 @@ function assertNativeCodexSessionEvidence(params) {
   return matchingEvidence;
 }
 
-function extractOToolTimeline(transcriptEvents) {
+function extractAurotroneToolTimeline(transcriptEvents) {
   const timeline = [];
   for (const event of transcriptEvents) {
     const message = event?.type === "message" ? event.message : undefined;
@@ -647,7 +647,7 @@ function findToolResult(timeline, call, beforeIndex = Number.POSITIVE_INFINITY, 
 }
 
 function assertFollowthroughTranscript({ transcriptEvents, progressMarker, completeMarker }) {
-  const timeline = extractOToolTimeline(transcriptEvents);
+  const timeline = extractAurotroneToolTimeline(transcriptEvents);
   const markerCalls = timeline.flatMap((entry) => {
     if (entry.type !== "call" || entry.name !== "message") {
       return [];
@@ -811,8 +811,8 @@ function assertAgentTurn() {
     marker: process.argv[3],
     sessionId: process.argv[4],
     modelRef: process.argv[5],
-    stdoutPath: "/tmp/o-codex-agent.json",
-    stderrPath: "/tmp/o-codex-agent.err",
+    stdoutPath: "/tmp/aurotrone-codex-agent.json",
+    stderrPath: "/tmp/aurotrone-codex-agent.err",
   });
 }
 
@@ -825,7 +825,7 @@ function assertAudit() {
   if (!cliPath) {
     throw new Error("assert-audit requires the installed AUROTRONE_E2E_CLI_BIN");
   }
-  const database = new DatabaseSync(path.join(stateDir(), "state", "o.sqlite"), {
+  const database = new DatabaseSync(path.join(stateDir(), "state", "aurotrone.sqlite"), {
     readOnly: true,
   });
   let selectors;
@@ -859,7 +859,7 @@ function diagnoseFollowthrough(sessionId = process.argv[3]) {
   let diagnostic;
   try {
     const { sessionKey, transcriptEvents } = readSessionEntry(sessionId);
-    const timeline = extractOToolTimeline(transcriptEvents);
+    const timeline = extractAurotroneToolTimeline(transcriptEvents);
     const calls = timeline.filter((entry) => entry.type === "call" && entry.name === "message");
     diagnostic = {
       status: "available",
@@ -898,8 +898,8 @@ function assertFollowthrough() {
     throw new Error(`expected three follow-through input paths, got ${inputPaths.length}`);
   }
 
-  const stdoutPath = "/tmp/o-codex-followthrough.json";
-  const stderrPath = "/tmp/o-codex-followthrough.err";
+  const stdoutPath = "/tmp/aurotrone-codex-followthrough.json";
+  const stderrPath = "/tmp/aurotrone-codex-followthrough.err";
   const response = JSON.parse(readTextFileBounded(stdoutPath, "Aurotrone follow-through JSON"));
   const replyTexts = (response.payloads || [])
     .map((payload) => (payload && typeof payload.text === "string" ? payload.text.trim() : ""))
@@ -944,7 +944,7 @@ function assertUninstalled() {
       `codex install record still exists after uninstall: ${JSON.stringify(records.codex)}`,
     );
   }
-  const list = readJson("/tmp/o-codex-plugins-list-after-uninstall.json");
+  const list = readJson("/tmp/aurotrone-codex-plugins-list-after-uninstall.json");
   const plugin = (list.plugins || []).find((entry) => entry.id === "codex");
   if (plugin?.status === "loaded" || plugin?.enabled === true) {
     throw new Error(`codex plugin still loaded/enabled after uninstall: ${JSON.stringify(plugin)}`);
@@ -966,11 +966,11 @@ function assertAgentError() {
     );
   }
   const stdout = readTextFileTail(
-    "/tmp/o-codex-agent-after-uninstall.json",
+    "/tmp/aurotrone-codex-agent-after-uninstall.json",
     "post-uninstall agent stdout",
   );
   const stderr = readTextFileTail(
-    "/tmp/o-codex-agent-after-uninstall.err",
+    "/tmp/aurotrone-codex-agent-after-uninstall.err",
     "post-uninstall agent stderr",
   );
   const failure = stdout ? JSON.parse(stdout) : null;

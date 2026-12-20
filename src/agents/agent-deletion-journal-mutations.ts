@@ -8,14 +8,14 @@ import {
   type AgentDeletionJournalCleanupPath,
 } from "../state/agent-deletion-journal.js";
 import type { AgentDeletionWorkerAuthority } from "../state/agent-deletion-worker.types.js";
-import type { OStateWorkerLeaseContext } from "../state/o-state-lease-context.js";
-import { withOStateLeaseRemoteAdmission } from "../state/o-state-lease-worker-owner.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerLeaseContext } from "../state/aurotrone-state-lease-context.js";
+import { withAurotroneStateLeaseRemoteAdmission } from "../state/aurotrone-state-lease-worker-owner.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { AgentDeletionCommitUncertainError } from "./agent-deletion-errors.js";
 
 type RemoteJournalOwner = {
-  lease: OStateWorkerLeaseContext;
-  context: OStateWorkerContext;
+  lease: AurotroneStateWorkerLeaseContext;
+  context: AurotroneStateWorkerContext;
   transport: AgentDeletionJournalTransport;
   assertCurrent: () => void;
 };
@@ -31,7 +31,7 @@ export async function beginRemoteAgentDeletionJournal(
     env: owner.context.environment,
   });
   owner.assertCurrent();
-  const journal = await withOStateLeaseRemoteAdmission(
+  const journal = await withAurotroneStateLeaseRemoteAdmission(
     owner.lease,
     owner.context.admission.databasePath,
     (authority) =>
@@ -66,7 +66,7 @@ export async function rollbackRemoteAgentDeletionJournal(
   if (!journal || journal.operationId !== operationId || journal.cleanupCompleted) {
     throw new Error(`Agent ${agentId} deletion lost its journal before rollback.`);
   }
-  const result = await withOStateLeaseRemoteAdmission(
+  const result = await withAurotroneStateLeaseRemoteAdmission(
     owner.lease,
     owner.context.admission.databasePath,
     (authority) => owner.transport({ kind: "rollback", journal }, authority),

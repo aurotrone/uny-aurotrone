@@ -12,7 +12,7 @@ import {
   type ManagedImageRecordDatabase,
 } from "../gateway/managed-image-record-store.js";
 import { getMediaDir } from "../media/store.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { hasErrnoCode } from "./errno.js";
 import {
   executeSqliteQuerySync,
@@ -276,7 +276,7 @@ export function migrateLegacyManagedOutgoingImages(params: {
   const nowMs = Date.now();
   const discardedIds = new Set<string>();
   try {
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         const stateDb = getNodeSqliteKysely<ManagedImageRecordDatabase>(db);
         for (const parsed of parsedRecords) {

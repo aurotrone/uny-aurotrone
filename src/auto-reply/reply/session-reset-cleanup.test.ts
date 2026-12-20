@@ -35,8 +35,8 @@ import {
 } from "../../sessions/session-controller.mailbox.js";
 import { isSessionRunActiveForKey } from "../../sessions/session-controller.queries.js";
 import { testing as controllerTesting } from "../../sessions/session-controller.test-support.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { clearFollowupQueue } from "./queue/state.js";
 import {
   clearCommittedSessionResetRuntimeState,
@@ -67,7 +67,7 @@ function createOperation(sessionId = "old-session") {
 
 describe("clearSessionResetRuntimeState", () => {
   it("refreshes prepared settings only for the archived session", async () => {
-    const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "o-reset-settings-"));
+    const cwd = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-reset-settings-"));
     const archivedSessionId = `${cwd}:archived`;
     const retainedSessionId = `${cwd}:retained`;
     const params = {
@@ -281,10 +281,10 @@ describe("clearSessionResetRuntimeState", () => {
 });
 
 it("keeps reset cleanup current through metadata writes and refuses a replacement session", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const agentId = "main";
     const sessionKey = "agent:main:reset-cleanup";
-    const storePath = resolveOAgentSqlitePath({ agentId });
+    const storePath = resolveAurotroneAgentSqlitePath({ agentId });
     const scope = { agentId, sessionKey, storePath };
     const entry = { sessionId: "before-reset", lifecycleRevision: "original", updatedAt: 1 };
     await replaceSessionEntry(scope, entry);

@@ -32,9 +32,9 @@ vi.mock("../process/child-process-tree.js", async (original) => ({
   forceKillChildProcessTree: kill,
 }));
 
-vi.mock("./tmp-o-dir.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./tmp-o-dir.js")>()),
-  resolvePreferredOTmpDir: tmp,
+vi.mock("./tmp-aurotrone-dir.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./tmp-aurotrone-dir.js")>()),
+  resolvePreferredAurotroneTmpDir: tmp,
 }));
 
 vi.mock("./update-managed-service-handoff-worker.js", async (importOriginal) => {
@@ -68,12 +68,12 @@ export function useManagedServiceHandoffLifecycleFixture(
 
   beforeEach(() => {
     worker.real = realLeaseWorker;
-    let coordinator = tempDirs.make("o-handoff-coordinator-");
+    let coordinator = tempDirs.make("aurotrone-handoff-coordinator-");
     if (nativeCoordinator) {
       process.env.TMPDIR = coordinator;
       coordinator = path.join(
         coordinator,
-        process.getuid ? `o-${process.getuid()}` : "aurotrone",
+        process.getuid ? `aurotrone-${process.getuid()}` : "aurotrone",
       );
       mkdirSync(coordinator, { mode: 0o700 });
     }
@@ -131,7 +131,7 @@ export function useManagedServiceHandoffLifecycleFixture(
 
   return {
     forceKillChildProcessTreeMock: kill,
-    resolvePreferredOTmpDirMock: tmp,
+    resolvePreferredAurotroneTmpDirMock: tmp,
     spawnMock: spawn,
     tempDirs,
     runManagedServiceManagerBoundary: managerBoundary({

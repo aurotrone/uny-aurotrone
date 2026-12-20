@@ -99,7 +99,7 @@ const target = {
   agentId: "main",
   sessionKey: "agent:main:compaction-lifetime",
   sessionId: predecessorId,
-  storePath: "/synthetic/compaction-lifetime/o-agent.sqlite",
+  storePath: "/synthetic/compaction-lifetime/aurotrone-agent.sqlite",
 };
 
 beforeEach(() => {

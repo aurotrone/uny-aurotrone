@@ -6,12 +6,12 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { createReadonlySessionHistoryReader } from "../../gateway/session-history-readonly-reader.js";
 import { disposeNodeSqliteDependents } from "../../infra/kysely-sync-cache-state.js";
-import { OAgentDatabaseReadOnlyScope } from "../../state/o-agent-db-readonly-scope.js";
+import { AurotroneAgentDatabaseReadOnlyScope } from "../../state/aurotrone-agent-db-readonly-scope.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
@@ -81,7 +81,7 @@ describe("SQLite transcript history cache", () => {
     readRecentSessionTranscriptHistoryEvents(scope, { ...limits, maxMessages });
   const persist = (...messages: ReturnType<typeof turn>[]) =>
     persistSessionTranscriptTurn(fixtureScope, { messages, touchSessionEntry: false });
-  const transact = <T>(run: () => T) => runOAgentWriteTransaction(run, fixtureScope);
+  const transact = <T>(run: () => T) => runAurotroneAgentWriteTransaction(run, fixtureScope);
   const readHeadPage = () =>
     historyPage(fixtureScope, { maxMessages: limits.maxMessages, recentAtHead: limits });
 
@@ -120,7 +120,7 @@ describe("SQLite transcript history cache", () => {
         touchSessionEntry: false,
       });
     }
-    const database = openOAgentDatabase(fixtureScope);
+    const database = openAurotroneAgentDatabase(fixtureScope);
     const count = trackSqliteStatementExecutions(
       requireNativeSqliteDatabase(database.db),
       ["aggregate"],
@@ -162,7 +162,7 @@ describe("SQLite transcript history cache", () => {
     const generation = readTranscriptGenerationInTransaction(database, fixtureScope.sessionId)!;
     const rewritten = {
       ...root,
-      message: { ...root.message, __o: { steerTargetRunId: "changed-metadata" } },
+      message: { ...root.message, __aurotrone: { steerTargetRunId: "changed-metadata" } },
     };
     expect(
       await rewriteTranscriptEventRowsExact(fixtureScope, {
@@ -191,7 +191,7 @@ describe("SQLite transcript history cache", () => {
 
   it("keeps worker history cursors scoped to the logical agent on a shared store", async () => {
     await seedRoot();
-    const database = openOAgentDatabase(fixtureScope);
+    const database = openAurotroneAgentDatabase(fixtureScope);
     const target = { agentId: database.agentId, path: database.path };
     const createReader = (agentId: string) =>
       createReadonlySessionHistoryReader({
@@ -205,7 +205,7 @@ describe("SQLite transcript history cache", () => {
       });
     const firstReader = createReader("main");
     const secondReader = createReader("other");
-    const owner = new OAgentDatabaseReadOnlyScope();
+    const owner = new AurotroneAgentDatabaseReadOnlyScope();
     const options = { maxMessages: 1, offset: 0, captureReadWindow: true };
     try {
       owner.run(target, () => {
@@ -247,7 +247,7 @@ describe("SQLite transcript history cache", () => {
       parse.mock.calls.filter(([json]) => json.includes("cache-window-original"));
     const second = read();
     expect(payloadReads()).toEqual([]);
-    channel("o.memory.critical").publish(undefined);
+    channel("aurotrone.memory.critical").publish(undefined);
     expect(read()).toEqual(first);
     expect(payloadReads()).toHaveLength(1);
     parse.mockClear();
@@ -280,7 +280,7 @@ describe("SQLite transcript history cache", () => {
         await replaceTranscriptEvents(scope, [historyMessage("root", null, marker)]);
         read(scope);
       }
-      const database = openOAgentDatabase(fixtureScope);
+      const database = openAurotroneAgentDatabase(fixtureScope);
       disposeNodeSqliteDependents(requireNativeSqliteDatabase(database.db), reason);
       const parse = vi.spyOn(JSON, "parse");
       const payloadReads = () => parse.mock.calls.filter(([json]) => json.includes(marker));
@@ -298,11 +298,11 @@ describe("SQLite transcript history cache", () => {
     const event = historyMessage("question", null, "question");
     await replaceTranscriptEvents(fixtureScope, [event]);
     expect(read().events).toMatchObject([{ seq: 1, event }]);
-    const database = openOAgentDatabase(fixtureScope);
+    const database = openAurotroneAgentDatabase(fixtureScope);
     const generation = readTranscriptGenerationInTransaction(database, fixtureScope.sessionId)!;
     const changed = {
       ...event,
-      message: { ...event.message, __o: { steerTargetRunId: "new-running-turn" } },
+      message: { ...event.message, __aurotrone: { steerTargetRunId: "new-running-turn" } },
     };
     expect(
       await rewriteTranscriptEventRowsExact(fixtureScope, {
@@ -386,7 +386,7 @@ describe("SQLite transcript history cache", () => {
 
   it("invalidates reset windows when a backup fork replaces the physical database", async () => {
     await seedRoot();
-    const database = openOAgentDatabase(fixtureScope);
+    const database = openAurotroneAgentDatabase(fixtureScope);
     const replacementPath = `${database.path}.replacement.sqlite`;
     await backup(requireNativeSqliteDatabase(database.db), replacementPath);
     await appendTranscriptEvent(fixtureScope, resetEvent("old-reset", "root"));
@@ -394,8 +394,8 @@ describe("SQLite transcript history cache", () => {
       { ...fixtureScope, storePath: replacementPath },
       turn("replacement", "root"),
     );
-    await closeOAgentDatabasesAsync(fixtureScope.env.AUROTRONE_STATE_DIR);
-    const readerScope = new OAgentDatabaseReadOnlyScope();
+    await closeAurotroneAgentDatabasesAsync(fixtureScope.env.AUROTRONE_STATE_DIR);
+    const readerScope = new AurotroneAgentDatabaseReadOnlyScope();
     const target = { agentId: fixtureScope.agentId, path: database.path };
     const readOnly = () =>
       readerScope.run(target, () =>

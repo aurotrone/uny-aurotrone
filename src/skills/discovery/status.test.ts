@@ -30,7 +30,7 @@ const toolInstallers: NonNullable<SkillEntry["metadata"]>["install"] = [
 ];
 let workspaceDir: string;
 beforeEach(() => {
-  workspaceDir = tempDirs.make("o-skill-status-");
+  workspaceDir = tempDirs.make("aurotrone-skill-status-");
 });
 
 function reportFor(entries: SkillEntry[]) {
@@ -127,7 +127,7 @@ describe("buildWorkspaceSkillStatus", () => {
   it("preserves file facts and requested Skill Card content for caller-supplied entries", async () => {
     const content = "# Selected Skill Card\n";
     const { skillDir, cardPath } = await cardFixture(content);
-    const entry = createEntry("selected", { baseDir: skillDir, source: "o-workspace" });
+    const entry = createEntry("selected", { baseDir: skillDir, source: "aurotrone-workspace" });
     const result = await prepareWorkspaceSkillStatus(workspaceDir, {
       entries: [entry],
       skillCardKey: "selected",
@@ -257,10 +257,10 @@ describe("buildWorkspaceSkillStatus", () => {
   it.each(process.platform === "win32" ? [false] : [false, true])(
     "requires a managed lockfile and follows a linked install directory: %s",
     async (linked) => {
-      const managedParentDir = tempDirs.make("o-managed-");
+      const managedParentDir = tempDirs.make("aurotrone-managed-");
       const managedSkillsDir = path.join(managedParentDir, "skills");
       const installDir = path.join(managedSkillsDir, "global-skill");
-      const skillDir = linked ? tempDirs.make("o-skill-target-") : installDir;
+      const skillDir = linked ? tempDirs.make("aurotrone-skill-target-") : installDir;
       await fs.mkdir(managedSkillsDir, { recursive: true });
       await writeSkill({ dir: skillDir, name: "global-skill", description: "Global skill" });
       if (linked) {
@@ -277,7 +277,7 @@ describe("buildWorkspaceSkillStatus", () => {
       const skill = report.skills.find((entry) => entry.skillKey === "global-skill");
       if (linked) {
         expect(skill).toMatchObject({
-          source: "o-managed",
+          source: "aurotrone-managed",
           baseDir: await fs.realpath(skillDir),
           aurohub: {
             status: "linked",
@@ -312,9 +312,9 @@ describe("buildWorkspaceSkillStatus", () => {
     const report = buildWorkspaceSkillStatus(workspaceDir, {
       config: { skills: { allowBundled: [] } },
       entries: [
-        createEntry("bundled", { source: "o-bundled" }),
-        createEntry("custodian", { source: "o-custodian" }),
-        createEntry("workspace", { source: "o-workspace" }),
+        createEntry("bundled", { source: "aurotrone-bundled" }),
+        createEntry("custodian", { source: "aurotrone-custodian" }),
+        createEntry("workspace", { source: "aurotrone-workspace" }),
       ],
     });
 
@@ -332,7 +332,7 @@ describe("buildWorkspaceSkillStatus", () => {
   });
 
   it("preserves source, keys, order and distinct visibility reasons in a mixed skill pack", () => {
-    const missingBin = "o-test-definitely-missing-skill-bin";
+    const missingBin = "aurotrone-test-definitely-missing-skill-bin";
     const env = "AUROTRONE_TEST_MISSING_SKILL_KEY";
     const pkg = "@aurotrone/missing-skill-bin";
     const visible = { eligible: true, modelVisible: true, commandVisible: true };
@@ -341,13 +341,13 @@ describe("buildWorkspaceSkillStatus", () => {
       [
         "ready",
         {
-          source: "o-workspace",
+          source: "aurotrone-workspace",
           metadata: { skillKey: "workspace-key" },
           exposure: { includeInRuntimeRegistry: true } as SkillEntry["exposure"],
         },
         {
           ...visible,
-          source: "o-workspace",
+          source: "aurotrone-workspace",
           skillKey: "workspace-key",
           bundled: false,
           blockedByAgentFilter: false,
@@ -388,10 +388,10 @@ describe("buildWorkspaceSkillStatus", () => {
       ["disabled", {}, { ...hidden, disabled: true }],
       [
         "bundled-blocked",
-        { source: "o-bundled" },
+        { source: "aurotrone-bundled" },
         {
           ...hidden,
-          source: "o-bundled",
+          source: "aurotrone-bundled",
           skillKey: "bundled-blocked",
           bundled: true,
           blockedByAllowlist: true,
@@ -399,12 +399,12 @@ describe("buildWorkspaceSkillStatus", () => {
       ],
       [
         "custodian",
-        { source: "o-custodian" },
+        { source: "aurotrone-custodian" },
         {
           ...visible,
           modelVisible: false,
           commandVisible: false,
-          source: "o-custodian",
+          source: "aurotrone-custodian",
           skillKey: "custodian",
           bundled: true,
           blockedByAgentFilter: true,

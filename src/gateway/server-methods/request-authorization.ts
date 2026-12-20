@@ -11,7 +11,7 @@ import {
 import { racePromiseWithAbortSignal, raceWithTimeout } from "../../../packages/retry/src/index.js";
 import { getGatewayToolCallerIdentity } from "../../agents/tools/gateway-caller-context.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginRegistry } from "../../plugins/registry-types.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import type { SessionControllerInput } from "../../sessions/session-controller.contracts.js";
@@ -106,7 +106,7 @@ export async function authorizeGatewayRequestPreDispatch(params: {
       : undefined;
   let startupReadSignal: AbortSignal | undefined;
   let startupReadDeadline: number | undefined;
-  let startupReadResult: { cfg: OConfig; agents?: string[]; timedOut: boolean } | undefined;
+  let startupReadResult: { cfg: AurotroneConfig; agents?: string[]; timedOut: boolean } | undefined;
   signal?.throwIfAborted();
   preparationSignal?.throwIfAborted();
   if (params.context.ensureSessionRowProjection) {
@@ -189,7 +189,7 @@ export async function authorizeGatewayRequestPreDispatch(params: {
             (params.context.getCommittedRuntimeConfig ?? params.context.getRuntimeConfig)(),
           ) ||
             Boolean(
-              params.context.getRuntimeConfig().gateway?.oId?.enabled &&
+              params.context.getRuntimeConfig().gateway?.aurotroneId?.enabled &&
               params.context.getRuntimeConfig().gateway?.roles,
             ))),
     });

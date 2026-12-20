@@ -2,13 +2,13 @@ import fs from "node:fs/promises";
 import { afterEach, describe, expect, it as baseIt, vi } from "vitest";
 import { initializePublishedConfigRuntimeEnv } from "../config/config-env-vars.js";
 import * as configIO from "../config/io.factory.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
-import * as leaseAcquisition from "../state/o-state-lease-acquisition.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import * as leaseAcquisition from "../state/aurotrone-state-lease-acquisition.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { setGatewayPluginMetadataSnapshot } from "./current-plugin-metadata-snapshot.js";
 import { getGatewayPluginMetadataSnapshot } from "./current-plugin-metadata-state.js";
 import { loadInstalledPluginIndexInstallRecords } from "./installed-plugin-index-records.js";
@@ -36,9 +36,9 @@ afterEach(() => {
   runtimeCache.clear.mockClear();
 });
 
-const it = baseIt.extend<{ state: OTestState }>({
+const it = baseIt.extend<{ state: AurotroneTestState }>({
   state: async ({ task }, use) =>
-    withOTestState(
+    withAurotroneTestState(
       {
         label: task.name,
         layout: "split",
@@ -52,14 +52,14 @@ const it = baseIt.extend<{ state: OTestState }>({
     ),
 });
 
-async function seedDisabledState(state: OTestState) {
+async function seedDisabledState(state: AurotroneTestState) {
   const config = { plugins: { enabled: false } };
   await state.writeConfig(config);
   await seedInstalledPluginIndex({}, { config, env: state.env });
   return readPersistedInstalledPluginIndexRowSync({ env: state.env });
 }
 
-async function fixturePlugin(state: OTestState, directory = "plugin") {
+async function fixturePlugin(state: AurotroneTestState, directory = "plugin") {
   const rootDir = state.path(directory);
   await fs.mkdir(rootDir);
   createColdPluginFixture({ rootDir, pluginId: "fixture-plugin" });
@@ -104,7 +104,7 @@ function afterConfigRead(effect: () => void) {
 }
 
 function expectUnpublished(
-  state: OTestState,
+  state: AurotroneTestState,
   before: ReturnType<typeof readPersistedInstalledPluginIndexRowSync>,
   warn: ReturnType<typeof vi.fn>,
 ) {
@@ -117,7 +117,7 @@ describe("plugin registry refresh config ownership", () => {
   it("refuses publication after worker custody expires", async ({ state }) => {
     const before = await seedDisabledState(state);
     afterConfigRead(() => {
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db }) => {
           db.prepare("UPDATE state_leases SET expires_at = 0 WHERE scope = ?").run(
             "core:plugin-lifecycle",
@@ -144,7 +144,7 @@ describe("plugin registry refresh config ownership", () => {
   it("invalidates runtime discovery after custody acquisition fails", async ({ state }) => {
     const before = await seedDisabledState(state);
     const warn = vi.fn();
-    vi.spyOn(leaseAcquisition, "acquireOStateLease").mockRejectedValueOnce(
+    vi.spyOn(leaseAcquisition, "acquireAurotroneStateLease").mockRejectedValueOnce(
       new Error("plugin lifecycle acquisition timed out"),
     );
 

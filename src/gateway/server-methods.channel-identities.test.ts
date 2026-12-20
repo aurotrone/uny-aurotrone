@@ -1,7 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { expect, it, vi } from "vitest";
 import { validateUsersLinkEmailResult as validProfile } from "../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveUserChannelIdentity } from "../state/user-channel-identities.js";
 import {
   prepareUserProfileCatalog,
@@ -9,7 +9,7 @@ import {
 } from "../state/user-profile-list.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureGatewayOwnerProfile, ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { gatewayRequest } from "./request-frame.test-support.js";
 import { authorizationClient } from "./server-methods.authorization.test-support.js";
 import { handleGatewayRequest } from "./server-methods.js";
@@ -17,7 +17,7 @@ import type { GatewayRequestContext } from "./server-methods/types.js";
 import { gatewayProfile } from "./server/client-fixtures.test-support.js";
 
 const identity = { channelId: "discord", accountId: "team-bot", senderId: "100000000000000001" };
-function createRequests(profileId: string, expectedProfileId?: string, cfg: OConfig = {}) {
+function createRequests(profileId: string, expectedProfileId?: string, cfg: AurotroneConfig = {}) {
   return async (action: string, params: unknown, scopes = ["operator.admin"]) => {
     const method = `users.${action}`;
     const respond = vi.fn();
@@ -48,7 +48,7 @@ function createRequests(profileId: string, expectedProfileId?: string, cfg: OCon
 it.each(["person", "shared owner"] as const)(
   "serves profile administration for %s through registered Gateway methods without main-thread SQL",
   async (kind) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const admin =
         kind === "shared owner"
           ? ensureGatewayOwnerProfile(null)
@@ -59,7 +59,7 @@ it.each(["person", "shared owner"] as const)(
         setUserProfileRole(admin.id, "admin");
       }
       using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog()).release };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         gateway: {
           roles: {
             default: "member",
@@ -107,7 +107,7 @@ it.each(["person", "shared owner"] as const)(
 );
 
 it("creates distinct people with the same name without a login or channel link", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const owner = ensureGatewayOwnerProfile(null);
     const request = createRequests(owner.id);
     const create = async () => {
@@ -133,7 +133,7 @@ it("creates distinct people with the same name without a login or channel link",
 });
 
 it("rejects malformed or conflicting assignments without changing the saved binding", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const admin = ensureProfileForEmail("admin@example.test");
     const other = ensureProfileForEmail("other@example.test");
     const link = { profileId: admin.id, identity };

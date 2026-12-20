@@ -1,6 +1,6 @@
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "o/plugin-sdk/account-id";
-import { resolveOptionalIntegerOption } from "o/plugin-sdk/number-runtime";
-import { coerceSecretRef, normalizeSecretInputString } from "o/plugin-sdk/secret-input";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { resolveOptionalIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
+import { coerceSecretRef, normalizeSecretInputString } from "aurotrone/plugin-sdk/secret-input";
 import type { CoreConfig, MatrixConfig } from "../types.js";
 import { findMatrixAccountConfig } from "./account-config.js";
 import { shouldStoreMatrixAccountAtTopLevel } from "./config-paths.js";

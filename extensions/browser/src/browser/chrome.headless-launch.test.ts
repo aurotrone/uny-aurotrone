@@ -11,8 +11,8 @@ const fixture = vi.hoisted(() => ({
   readChromeVersion: vi.fn(),
   processListingBytes: undefined as number | undefined,
 }));
-vi.mock("o/plugin-sdk/text-utility-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/text-utility-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/text-utility-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/text-utility-runtime")>()),
   get CONFIG_DIR() {
     return fixture.root;
   },
@@ -23,8 +23,8 @@ vi.mock("./paths.js", async (importOriginal) => ({
     return path.join(fixture.root, "downloads");
   },
 }));
-vi.mock("o/plugin-sdk/security-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/security-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/security-runtime")>()),
   ensurePortAvailable: async () => {},
 }));
 vi.mock("./chrome.diagnostics.js", async (importOriginal) => ({
@@ -59,12 +59,12 @@ vi.mock("node:child_process", async (importOriginal) => {
   };
 });
 
-import { launchOChrome, resolveOUserDataDir } from "./chrome.js";
+import { launchAurotroneChrome, resolveAurotroneUserDataDir } from "./chrome.js";
 import { resolveBrowserConfig, resolveProfile } from "./config.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 beforeEach(() => {
-  fixture.root = tempDirs.make("o-headless-launch-");
+  fixture.root = tempDirs.make("aurotrone-headless-launch-");
   fixture.readChromeVersion.mockResolvedValue({ Browser: "Chrome/Test" });
 });
 afterEach(() => {
@@ -106,11 +106,11 @@ it("prepares a managed launch without filesystem mutations on the calling thread
       return Reflect.apply(original, fs, args);
     });
   }
-  const running = await launchOChrome(resolved, profile);
+  const running = await launchAurotroneChrome(resolved, profile);
   expect(running.proc).toBe(proc);
   expect(fixture.spawn).toHaveBeenCalledTimes(1);
   expect(mutations).toEqual([]);
-  const userDataDir = resolveOUserDataDir(profile.name);
+  const userDataDir = resolveAurotroneUserDataDir(profile.name);
   expect(
     JSON.parse(fs.readFileSync(path.join(userDataDir, "Default", "Preferences"), "utf8")),
   ).toMatchObject({ net: { network_prediction_options: 2 }, profile: { name: "aurotrone" } });
@@ -143,7 +143,7 @@ it("starts managed Chrome without giving it the launching turn's async store", a
     return { Browser: "Chrome/Test" };
   });
 
-  const running = await turnContext.run({}, () => launchOChrome(resolved, profile));
+  const running = await turnContext.run({}, () => launchAurotroneChrome(resolved, profile));
 
   expect(running.proc).toBe(proc);
   expect(spawnContext).toHaveBeenCalledExactlyOnceWith(undefined);
@@ -154,7 +154,7 @@ it("preserves filesystem error codes when the lifecycle lock cannot be created",
   fs.writeFileSync(path.join(fixture.root, "browser"), "not a directory");
   const resolved = resolveBrowserConfig({});
   await expect(
-    launchOChrome(resolved, resolveProfile(resolved, "aurotrone")!),
+    launchAurotroneChrome(resolved, resolveProfile(resolved, "aurotrone")!),
   ).rejects.toMatchObject({ code: expect.stringMatching(/^(ENOTDIR|EEXIST)$/) });
   expect(fixture.spawn).not.toHaveBeenCalled();
 });
@@ -201,7 +201,7 @@ it.each([
     fs.writeFileSync(executablePath, "");
     const resolved = resolveBrowserConfig({ executablePath });
     const profile = resolveProfile(resolved, "aurotrone")!;
-    const userDataDir = resolveOUserDataDir(profile.name);
+    const userDataDir = resolveAurotroneUserDataDir(profile.name);
     const preferencesPath = path.join(userDataDir, "Default", "Preferences");
     const readPrefs = () => JSON.parse(fs.readFileSync(preferencesPath, "utf8"));
     const proc = Object.assign(new EventEmitter(), {
@@ -232,7 +232,7 @@ it.each([
       return proc;
     });
 
-    const running = await launchOChrome(resolved, profile, {
+    const running = await launchAurotroneChrome(resolved, profile, {
       env: { DISPLAY: ":99" },
       platform,
     });
@@ -253,7 +253,7 @@ it("rejects an actual headed launch of an explicit headless-only executable", as
   fs.writeFileSync(executablePath, "");
   const resolved = resolveBrowserConfig({ executablePath, headless: false });
   await expect(
-    launchOChrome(resolved, resolveProfile(resolved, "aurotrone")!, {
+    launchAurotroneChrome(resolved, resolveProfile(resolved, "aurotrone")!, {
       env: { DISPLAY: ":99" },
       platform: "linux",
     }),
@@ -272,7 +272,7 @@ it.each([
     fs.writeFileSync(executablePath, "");
     const resolved = resolveBrowserConfig({ executablePath, headless: false });
     const profile = resolveProfile(resolved, "aurotrone")!;
-    const userDataDir = resolveOUserDataDir(profile.name);
+    const userDataDir = resolveAurotroneUserDataDir(profile.name);
     const localStatePath = path.join(userDataDir, "Local State");
     const writeChromeProfile = () => {
       if (fs.existsSync(localStatePath)) {
@@ -303,14 +303,14 @@ it.each([
       return proc;
     });
 
-    await launchOChrome(resolved, profile, { platform: "darwin" });
+    await launchAurotroneChrome(resolved, profile, { platform: "darwin" });
     expect(launches).toHaveLength(established ? 1 : 2);
     for (const args of launches) {
       expect(args).not.toContain("--headless=new");
       expect(args.includes("--use-mock-keychain")).toBe(expected);
     }
     const localState = JSON.parse(fs.readFileSync(localStatePath, "utf8"));
-    expect(localState.profile.info_cache.Default.o_mock_keychain === true).toBe(expected);
+    expect(localState.profile.info_cache.Default.aurotrone_mock_keychain === true).toBe(expected);
   },
 );
 
@@ -319,9 +319,9 @@ it("refuses launch when the process listing exceeds the bounded capture", async 
   fixture.processListingBytes = 5 * 1024 * 1024;
   const resolved = resolveBrowserConfig({});
   const profile = resolveProfile(resolved, "aurotrone")!;
-  await expect(launchOChrome(resolved, profile)).rejects.toThrow(
+  await expect(launchAurotroneChrome(resolved, profile)).rejects.toThrow(
     "Headless shell profile ownership could not be verified",
   );
   expect(fixture.spawn).not.toHaveBeenCalled();
-  expect(fs.existsSync(resolveOUserDataDir(profile.name))).toBe(false);
+  expect(fs.existsSync(resolveAurotroneUserDataDir(profile.name))).toBe(false);
 });

@@ -1,15 +1,15 @@
 import { createServer } from "node:net";
 import type {
-  OPluginApi,
-  OPluginNodeHostCommand,
+  AurotronePluginApi,
+  AurotronePluginNodeHostCommand,
   ProviderAuthContext,
-} from "o/plugin-sdk/plugin-entry";
-import { startProviderOAuthLoopbackCallbackServer } from "o/plugin-sdk/provider-auth-runtime";
-import type * as ProviderAuthRuntime from "o/plugin-sdk/provider-auth-runtime";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { startProviderOAuthLoopbackCallbackServer } from "aurotrone/plugin-sdk/provider-auth-runtime";
+import type * as ProviderAuthRuntime from "aurotrone/plugin-sdk/provider-auth-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { registerGooglePlanNodeRelay, relayGooglePlanCode } from "./plan-node-relay.js";
 
-vi.mock("o/plugin-sdk/provider-auth-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (importOriginal) => {
   const actual = await importOriginal<typeof ProviderAuthRuntime>();
   return {
     ...actual,
@@ -40,13 +40,13 @@ describe("paired-computer Google sign-in relay", () => {
       ready.resolve();
       return server;
     });
-    let command: OPluginNodeHostCommand | undefined;
+    let command: AurotronePluginNodeHostCommand | undefined;
     registerGooglePlanNodeRelay({
-      registerNodeHostCommand: (value: OPluginNodeHostCommand) => {
+      registerNodeHostCommand: (value: AurotronePluginNodeHostCommand) => {
         command = value;
       },
       registerNodeInvokePolicy: () => {},
-    } as unknown as OPluginApi);
+    } as unknown as AurotronePluginApi);
     const state = "relay_google_state_123";
     const stop = new AbortController();
     const nodes = {

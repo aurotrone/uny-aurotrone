@@ -6,7 +6,7 @@ import {
   getAgentWorkspaceAccess,
   isWorkspaceAccessUnavailableError,
 } from "../agents/workspace-access.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { openRootFile, readFileDescriptorBounded } from "../infra/boundary-file-read.js";
 import { LruCache } from "../infra/lru-cache.js";
 import { parseControlUiResourcePath } from "./control-ui-contract.js";
@@ -172,7 +172,7 @@ export async function handleWorkspaceIconHttpRequest(
     return true;
   }
   const sessionKey = parsed.value;
-  const queries = (cfg: OConfig) => {
+  const queries = (cfg: AurotroneConfig) => {
     const { agentId, canonicalKey } = resolveSessionStoreIdentity({ cfg, sessionKey });
     return [{ agentId, key: canonicalKey }] as const;
   };
@@ -220,7 +220,7 @@ export async function handleWorkspaceIconHttpRequest(
 export async function handleProjectIconHttpRequest(
   req: IncomingMessage,
   res: ServerResponse,
-  opts: GatewayHttpRequestAuthOptions & { config: OConfig; basePath?: string },
+  opts: GatewayHttpRequestAuthOptions & { config: AurotroneConfig; basePath?: string },
 ): Promise<boolean> {
   const pathname = req.url ? new URL(req.url, "http://localhost").pathname : undefined;
   const parsed = parseControlUiResourcePath("projectIcon", pathname, opts.basePath);

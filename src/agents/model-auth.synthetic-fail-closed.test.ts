@@ -33,7 +33,7 @@ it("does not restore synthetic auth when the preferred credential owner is unava
   const provider = "custom-auth";
   const profileId = "custom-auth:synthetic";
   const coldProfileId = "custom-auth:cold";
-  const agentDir = await tempDirs.make("o-synthetic-fallback-profile-");
+  const agentDir = await tempDirs.make("aurotrone-synthetic-fallback-profile-");
   const store = createAuthProfileStoreFixture({
     [profileId]: createApiKeyCredential(provider, "synthetic-defer"),
     [coldProfileId]: {
@@ -86,7 +86,7 @@ it("rejects prepared native login as an HTTP credential while preserving availab
     provider,
     cfg: { plugins: { enabled: false } },
     store: createAuthProfileStoreFixture({}),
-    agentDir: await tempDirs.make("o-native-http-auth-"),
+    agentDir: await tempDirs.make("aurotrone-native-http-auth-"),
   };
   const { prepareRuntimeAvailableProviderAuth } = await import("./model-auth-runtime.js");
   expect(await prepareRuntimeAvailableProviderAuth(params)).toBe(true);
@@ -99,7 +99,7 @@ it("rejects prepared native login as an HTTP credential while preserving availab
 
 it("resolves explicit provider credentials without copying the scoped environment", async () => {
   const provider = "fixture-auth";
-  const agentDir = await tempDirs.make("o-auth-env-capture-");
+  const agentDir = await tempDirs.make("aurotrone-auth-env-capture-");
   let unrelatedReads = 0;
   const env = {
     AUROTRONE_STATE_DIR: agentDir,

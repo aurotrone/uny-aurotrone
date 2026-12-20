@@ -2,7 +2,7 @@ import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { projectModelProviderConfig } from "../../config/model-provider-config.js";
 import { resolveStateDir } from "../../config/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { deferSqlitePostCommitPublication } from "../../infra/sqlite-post-commit.js";
 import { warnPluginSdkDeprecation } from "../../plugins/sdk-deprecation.js";
 import { AuthProfileCredentialPublicationPendingError } from "../../state/user-model-account-authority.js";
@@ -1213,7 +1213,7 @@ export function createAuthProfileStoreRuntime(
     withPreparedExternalAuthProfiles,
   });
 
-  function captureAuthProfileStoreReadScope(agentDir: string, config: OConfig | undefined) {
+  function captureAuthProfileStoreReadScope(agentDir: string, config: AurotroneConfig | undefined) {
     let mode = authProfileRuntimeMode.getStore();
     const env = { ...(mode?.kind === "agent-dir" ? mode.env : process.env) };
     const effectiveAgentDir = mode?.kind === "agent-dir" ? mode.agentDir : agentDir;
@@ -1304,21 +1304,21 @@ export function createAuthProfileStoreRuntime(
     };
   }
 
-  function createAuthProfileStoreReadScope(agentDir: string, config: OConfig | undefined) {
+  function createAuthProfileStoreReadScope(agentDir: string, config: AurotroneConfig | undefined) {
     const scope = captureAuthProfileStoreReadScope(agentDir, config);
     return { ...scope, store: scope.read() };
   }
 
   async function createAuthProfileStoreReadScopeAsync(
     agentDir: string,
-    config: OConfig | undefined,
+    config: AurotroneConfig | undefined,
   ) {
     const scope = captureAuthProfileStoreReadScope(agentDir, config);
     return { ...scope, store: await scope.readAsync() };
   }
 
   /**
-   * @deprecated Await loadAuthProfileStoreForRuntimeAsync from o/plugin-sdk/agent-runtime
+   * @deprecated Await loadAuthProfileStoreForRuntimeAsync from aurotrone/plugin-sdk/agent-runtime
    * with readOnly: true and allowKeychainPrompt: false. Supported through 2026-12-31. Removal in the first January 2027 stable release.
    */
   function loadAuthProfileStoreForSecretsRuntime(
@@ -1337,7 +1337,7 @@ export function createAuthProfileStoreRuntime(
       family: "auth-profiles",
       method: "loadAuthProfileStoreForSecretsRuntime",
       replacement:
-        "loadAuthProfileStoreForRuntimeAsync from o/plugin-sdk/agent-runtime with readOnly: true and allowKeychainPrompt: false",
+        "loadAuthProfileStoreForRuntimeAsync from aurotrone/plugin-sdk/agent-runtime with readOnly: true and allowKeychainPrompt: false",
     });
     return loadAuthProfileStoreForRuntime(agentDir, {
       ...options,
@@ -1521,7 +1521,7 @@ export function createAuthProfileStoreRuntime(
   }
 
   /**
-   * @deprecated Use updateAuthProfileStoreWithLock from o/plugin-sdk/provider-auth.
+   * @deprecated Use updateAuthProfileStoreWithLock from aurotrone/plugin-sdk/provider-auth.
    * Supported through 2026-12-31. Removal in the first January 2027 stable release.
    */
   function saveAuthProfileStore(
@@ -1533,7 +1533,7 @@ export function createAuthProfileStoreRuntime(
     warnPluginSdkDeprecation({
       family: "auth-profiles",
       method: "saveAuthProfileStore",
-      replacement: "updateAuthProfileStoreWithLock from o/plugin-sdk/provider-auth",
+      replacement: "updateAuthProfileStoreWithLock from aurotrone/plugin-sdk/provider-auth",
     });
     for (const credential of Object.values(store.profiles)) {
       normalizeAuthProfileSecretRefs(credential);

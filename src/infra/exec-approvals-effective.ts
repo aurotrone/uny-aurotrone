@@ -3,7 +3,7 @@ import {
   listAgentEntries,
   tryResolveLegacyCompatibilityAgentId,
 } from "../agents/agent-scope-config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ExecToolConfig } from "../config/types.tools.js";
 import {
   DEFAULT_EXEC_APPROVAL_ASK_FALLBACK,
@@ -116,7 +116,7 @@ function resolveRequestedPolicy(params: {
 }
 
 export function collectExecPolicyScopeSnapshots(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   approvals: ExecApprovalsFile;
   hostPath?: string;
   hostDefaults?: ExecPolicyHostDefaults;

@@ -4,7 +4,7 @@ import { fetchAgentIdentity } from "../lib/agents/identity.ts";
 import { normalizeAssistantIdentity, type AssistantIdentity } from "../lib/assistant-identity.ts";
 import { getSafeLocalStorage } from "../local-storage.ts";
 
-const LOCAL_ASSISTANT_IDENTITY_KEY = "o.control.assistant.v1";
+const LOCAL_ASSISTANT_IDENTITY_KEY = "aurotrone.control.assistant.v1";
 
 export function loadLocalAssistantIdentity(opts?: { agentId?: string | null }): {
   avatar: string | null;

@@ -1,5 +1,5 @@
 import { addTimerTimeoutGraceMs } from "@aurotrone/normalization-core/number-coercion";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { PluginRuntime, RuntimeLogger } from "../plugins/runtime/types.js";
 import { resolveTranscriptsConfig } from "../transcripts/config.js";
@@ -71,7 +71,7 @@ function createMeetingChromeTransportWithAudioPolicy<
   async function openOrRecoverMeeting(params: {
     callBrowser: MeetingBrowserRequestCaller;
     config: Config;
-    fullConfig: OConfig;
+    fullConfig: AurotroneConfig;
     meetingSessionId: string;
     mode: Mode;
     trackedTargetId?: string;
@@ -494,7 +494,7 @@ function createMeetingChromeTransportWithAudioPolicy<
       audioTransport = transport;
       Reflect.set(
         transport,
-        Symbol.for("o.internal.meeting-node-output-generation.v1"),
+        Symbol.for("aurotrone.internal.meeting-node-output-generation.v1"),
         result.audioBridge.outputGeneration === true,
       );
       transport = await captureBrowserAudio(params, transport, callBrowser, browser.tab);

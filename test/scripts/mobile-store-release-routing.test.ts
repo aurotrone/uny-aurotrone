@@ -117,7 +117,7 @@ function scenarioEvaluator(scenario: Scenario, variables: Record<string, string>
       event_name: scenario.event ?? "schedule",
       event: { schedule: scenario.schedule ?? "0 7 * * *" },
       ref: scenario.ref ?? "refs/heads/main",
-      repository: scenario.repository ?? "o/o",
+      repository: scenario.repository ?? "aurotrone/aurotrone",
     },
     inputs: { operation: scenario.operation ?? "" },
     vars: variables,

@@ -39,13 +39,13 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
-function completionEffect(action: string, kind = "state", target = "/tmp/o.zsh") {
+function completionEffect(action: string, kind = "state", target = "/tmp/aurotrone.zsh") {
   return { kind, action, target, dryRunSafe: kind === "state" };
 }
 
 async function setupBashHome(usesSlowPattern = false) {
-  const homeDir = tempDirs.make("o-doctor-home-");
-  const stateDir = tempDirs.make("o-doctor-state-");
+  const homeDir = tempDirs.make("aurotrone-doctor-home-");
+  const stateDir = tempDirs.make("aurotrone-doctor-state-");
   setTestEnvValue("HOME", homeDir);
   setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
   setTestEnvValue("SHELL", "/bin/bash");
@@ -54,7 +54,7 @@ async function setupBashHome(usesSlowPattern = false) {
     await fs.writeFile(profilePath, '[ -f "/missing" ] && source <(aurotrone completion bash)\n');
     const cacheDir = path.join(stateDir, "completions");
     await fs.mkdir(cacheDir, { recursive: true });
-    await fs.writeFile(path.join(cacheDir, "o.bash"), "# completion cache\n");
+    await fs.writeFile(path.join(cacheDir, "aurotrone.bash"), "# completion cache\n");
   }
   return { stateDir, profilePath };
 }
@@ -77,7 +77,7 @@ describe("shell completion health mapping", () => {
       completionEffect(
         "would-generate-completion-cache",
         "state",
-        path.join(stateDir, "completions", "o.bash"),
+        path.join(stateDir, "completions", "aurotrone.bash"),
       ),
       completionEffect("would-upgrade-shell-profile-completion", "file", "bash"),
     ]);
@@ -88,7 +88,7 @@ describe("shell completion health mapping", () => {
       shell: "zsh",
       profileInstalled: true,
       cacheExists: false,
-      cachePath: "/tmp/o.zsh",
+      cachePath: "/tmp/aurotrone.zsh",
       usesSlowPattern: false,
     };
     expect(shellCompletionStatusToHealthFindings(current)).toEqual([
@@ -141,7 +141,7 @@ describe("doctorShellCompletion", () => {
       Object.defineProperty(process, "versions", {
         value: { ...process.versions, bun: runtime === "bun" ? "1.4.3" : undefined },
       });
-      setTestEnvValue("AUROTRONE_STATE_DIR", tempDirs.make("o-doctor-state-"));
+      setTestEnvValue("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-doctor-state-"));
       setTestEnvValue(COMPLETION_SKIP_PLUGIN_COMMANDS_ENV, "1");
 
       await expect(
@@ -152,7 +152,7 @@ describe("doctorShellCompletion", () => {
       expect(args).toEqual(
         expect.arrayContaining(["completion", "--write-state", "--shell", "powershell"]),
       );
-      const entryIndex = args.findIndex((arg) => arg.endsWith("o.mjs"));
+      const entryIndex = args.findIndex((arg) => arg.endsWith("aurotrone.mjs"));
       expect(args.slice(0, entryIndex)).toEqual(runtime === "bun" ? ["--no-install"] : []);
       const spawnOptions = spawnSyncMock.mock.lastCall?.[2];
       expect(spawnOptions?.env?.[COMPLETION_SKIP_PLUGIN_COMMANDS_ENV]).toBe(expectedSkipValue);

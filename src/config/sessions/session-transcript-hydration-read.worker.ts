@@ -20,11 +20,11 @@ export async function readSessionTranscriptHydrationRequest(
   control: WorkerTaskControl,
 ): Promise<SessionTranscriptWorkerValues[SessionTranscriptHydrationWorkerRequest["kind"]]> {
   if (request.kind === "transcript-maintenance") {
-    const { withOAgentDatabaseReadOnly } =
-      await import("../../state/o-agent-db-readonly.js");
+    const { withAurotroneAgentDatabaseReadOnly } =
+      await import("../../state/aurotrone-agent-db-readonly.js");
     const { readSessionTranscriptMaintenance } =
       await import("./session-transcript-maintenance-read.js");
-    const result = withOAgentDatabaseReadOnly(
+    const result = withAurotroneAgentDatabaseReadOnly(
       (database) => readSessionTranscriptMaintenance(database, request.target, request.request),
       { ...request.database, env: request.target.env },
     );
@@ -96,8 +96,8 @@ async function readTranscriptHydration(
     }
     const { readSessionTranscriptAnchorFactsInDatabase } =
       await import("./session-transcript-anchor-read.kernel.js");
-    const { assertOAgentDatabaseIdentity } =
-      await import("../../state/o-agent-db-identity.js");
+    const { assertAurotroneAgentDatabaseIdentity } =
+      await import("../../state/aurotrone-agent-db-identity.js");
     let transcript: Extract<
       SessionTranscriptWorkerValues["transcript-hydration"],
       { kind: "bounded" }
@@ -114,7 +114,7 @@ async function readTranscriptHydration(
         }
         const { database, resolved } = projection;
         if (request.expectedIdentity) {
-          assertOAgentDatabaseIdentity(database, request.expectedIdentity);
+          assertAurotroneAgentDatabaseIdentity(database, request.expectedIdentity);
         }
         if (request.compaction) {
           compaction = readSessionCompactionPreparation(database, request);

@@ -9,10 +9,10 @@ import {
 } from "../../../config/sessions/session-accessor.js";
 import * as sessionEntryRead from "../../../config/sessions/session-entry-read-runtime.js";
 import { createDeferredCore as createDeferred } from "../../../shared/deferred.js";
-import { closeOStateDatabaseAsync } from "../../../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
+import { closeAurotroneStateDatabaseAsync } from "../../../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
 import { setTestEnvValue, withEnvAsync } from "../../../test-utils/env.js";
 import { mergeAcceptedSessionSpawnsForRun } from "../../accepted-session-spawn.js";
 import { createOperationalRunInstanceRef } from "../../operational-run-instance.js";
@@ -46,7 +46,7 @@ import {
 import { rowToSubagentRunRecord } from "./subagent-registry.store.codec.js";
 import type { SubagentRunRecord } from "./subagent-registry.types.js";
 
-vi.mock("../../../state/o-state-worker-store.js", { spy: true });
+vi.mock("../../../state/aurotrone-state-worker-store.js", { spy: true });
 vi.mock("./subagent-registry-read-cache.js", { spy: true });
 vi.mock("../../../plugins/hook-runner-global.js", { spy: true });
 type AgentTurnService = ReturnType<
@@ -359,7 +359,7 @@ it.each([
                 role: "assistant",
                 content: reviewAnswer,
                 stopReason: "stop",
-                __o: { runId },
+                __aurotrone: { runId },
               },
             },
           );
@@ -453,7 +453,7 @@ it("keeps a delivered announcement fenced when its committed native receipt is u
   });
   let lost = false;
   const worker = vi
-    .spyOn(stateWorker, "runOStateWorkerOperation")
+    .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
     .mockImplementation((context, operation, options) =>
       withUnreadableReceipt(
         runWorker,
@@ -500,7 +500,7 @@ it("keeps a delivered announcement fenced when its committed native receipt is u
   } finally {
     worker.mockRestore();
     await fixture.settle();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await restoreSubagentRunsFromDisk({ runs: subagentRuns });
   }
 });
@@ -578,11 +578,11 @@ it.for(["current", "successor", "revoked", "source switched"] as const)(
   async (change, { signal }) => {
     const run = await registerCompletion("hook-wake-ack");
     const original = currentRun(run.runId)!;
-    const source = captureOStateWorkerContext();
-    const originalDatabase = openOStateDatabase({ path: source.admission.databasePath });
+    const source = captureAurotroneStateWorkerContext();
+    const originalDatabase = openAurotroneStateDatabase({ path: source.admission.databasePath });
     const replacementDir = path.join(fixture.stateDir, "replacement-state");
     if (change === "source switched") {
-      openOStateDatabase({
+      openAurotroneStateDatabase({
         path: path.join(replacementDir, path.basename(source.admission.databasePath)),
       });
     }

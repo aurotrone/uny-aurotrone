@@ -34,7 +34,7 @@ it("reports without mutation and fixes abandoned scratch at recorded archive loc
       "Backup scratch",
     );
     mocks.note.mockClear();
-    const reclaimed = path.join(root, "o-backup-retired-Gone01");
+    const reclaimed = path.join(root, "aurotrone-backup-retired-Gone01");
     await fs.mkdir(reclaimed);
     const createRoot = fsSafe.root;
     vi.spyOn(fsSafe, "root").mockImplementation(async (...args) => {

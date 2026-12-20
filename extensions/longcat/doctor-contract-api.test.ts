@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./doctor-contract-api.js";
 
@@ -22,7 +22,7 @@ const LEGACY_STOCK_MODEL = {
   },
 };
 
-function longcatConfig(models: unknown[]): OConfig {
+function longcatConfig(models: unknown[]): AurotroneConfig {
   return {
     models: {
       providers: {
@@ -33,7 +33,7 @@ function longcatConfig(models: unknown[]): OConfig {
         },
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 describe("LongCat doctor contract", () => {

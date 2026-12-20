@@ -1,12 +1,12 @@
-import { expectDirectoryIds } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { expectDirectoryIds } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import {
   listDiscordDirectoryGroupsFromConfig,
   listDiscordDirectoryPeersFromConfig,
 } from "../directory-contract-api.js";
 
-function config(discord: NonNullable<OConfig["channels"]>["discord"]): OConfig {
+function config(discord: NonNullable<AurotroneConfig["channels"]>["discord"]): AurotroneConfig {
   return { channels: { discord } };
 }
 

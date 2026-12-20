@@ -1,4 +1,4 @@
-import { filterStringEntries } from "o/plugin-sdk/string-coerce-runtime";
+import { filterStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { withResolvedRoomAction } from "./client.js";
 import { EventType, type MatrixActionClientOpts } from "./types.js";
 

@@ -40,26 +40,26 @@ vi.mock("../infra/sqlite-schema-facts.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/sqlite-schema-facts.js")>()),
   admitSqliteSchema: vi.fn(),
 }));
-vi.mock("./o-state-db-handle.js", () => ({
+vi.mock("./aurotrone-state-db-handle.js", () => ({
   openTrackedStateDatabaseResult: () => ({ status: "available", database: mocks.openTracked() }),
 }));
-vi.mock("./o-state-db-schema-version.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./o-state-db-schema-version.js")>()),
+vi.mock("./aurotrone-state-db-schema-version.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./aurotrone-state-db-schema-version.js")>()),
   assertSupportedStateSchemaVersion: mocks.schema,
 }));
-vi.mock("./o-state-db-schema-policy.js", () => ({
-  isExistingOStateSchema: mocks.policy,
+vi.mock("./aurotrone-state-db-schema-policy.js", () => ({
+  isExistingAurotroneStateSchema: mocks.policy,
 }));
-vi.mock("./o-state-db-cache.js", () => ({
-  AurotroneStateDatabaseCache: { closeOStateDatabaseHandle: mocks.closeHandle },
+vi.mock("./aurotrone-state-db-cache.js", () => ({
+  openAuroStateDatabaseCache: { closeAurotroneStateDatabaseHandle: mocks.closeHandle },
 }));
 
 import { captureThrown } from "../../test/helpers/capture-thrown.js";
 import {
-  openOStateReadConnection as openConnection,
-  readOStateReadOnlyLocation as readLocation,
-  withOStateReadOnlyLocation as withLocation,
-} from "./o-state-db-read-connection.js";
+  openAurotroneStateReadConnection as openConnection,
+  readAurotroneStateReadOnlyLocation as readLocation,
+  withAurotroneStateReadOnlyLocation as withLocation,
+} from "./aurotrone-state-db-read-connection.js";
 
 const pathname = "/fixture/state.sqlite";
 const expectedIdentity = "file:1:2";

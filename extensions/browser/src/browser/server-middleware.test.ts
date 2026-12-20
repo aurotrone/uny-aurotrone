@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import type { Express, NextFunction, Request, Response } from "express";
 import express from "express";
-import { withServer } from "o/plugin-sdk/test-env";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
 import {
   installBrowserAuthMiddleware,

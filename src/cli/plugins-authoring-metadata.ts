@@ -79,11 +79,11 @@ export function buildToolPluginPackageManifest(params: {
   entry: string;
 }): JsonObject {
   const aurotrone = isRecord(params.packageManifest.aurotrone) ? params.packageManifest.aurotrone : {};
-  const extensions = filterStringEntries(o.extensions);
+  const extensions = filterStringEntries(aurotrone.extensions);
   const selected = path.posix.normalize(params.entry);
   const matchesSelected = (entry: string) => path.posix.normalize(entry) === selected;
-  const runtimeExtensions = Array.isArray(o.runtimeExtensions)
-    ? o.runtimeExtensions
+  const runtimeExtensions = Array.isArray(aurotrone.runtimeExtensions)
+    ? aurotrone.runtimeExtensions
     : [];
   let index = extensions.findIndex(matchesSelected);
   if (index < 0) {
@@ -135,15 +135,15 @@ export function validateToolPluginProject(params: {
     existingManifest: params.manifest,
   });
   if (!jsonSchemaValuesEqual(params.manifest, expectedManifest)) {
-    errors.push("o.plugin.json generated metadata is stale. Run aurotrone plugins build.");
+    errors.push("aurotrone.plugin.json generated metadata is stale. Run aurotrone plugins build.");
   }
   if (params.manifest.id !== params.metadata.id) {
     errors.push(
-      `o.plugin.json id (${String(params.manifest.id)}) must match entry id (${params.metadata.id})`,
+      `aurotrone.plugin.json id (${String(params.manifest.id)}) must match entry id (${params.metadata.id})`,
     );
   }
   if (!params.manifest.configSchema || typeof params.manifest.configSchema !== "object") {
-    errors.push("o.plugin.json must include object configSchema");
+    errors.push("aurotrone.plugin.json must include object configSchema");
   }
   const manifestTools = filterStringEntries(
     isRecord(params.manifest.contracts) ? params.manifest.contracts.tools : undefined,
@@ -152,11 +152,11 @@ export function validateToolPluginProject(params: {
   const missing = metadataTools.filter((tool) => !manifestTools.includes(tool));
   const extra = manifestTools.filter((tool) => !metadataTools.includes(tool));
   if (missing.length > 0) {
-    errors.push(`o.plugin.json contracts.tools is missing: ${missing.join(", ")}`);
+    errors.push(`aurotrone.plugin.json contracts.tools is missing: ${missing.join(", ")}`);
   }
   if (extra.length > 0) {
     errors.push(
-      `o.plugin.json contracts.tools has no matching defineToolPlugin tool: ${extra.join(
+      `aurotrone.plugin.json contracts.tools has no matching defineToolPlugin tool: ${extra.join(
         ", ",
       )}`,
     );
@@ -169,13 +169,13 @@ export function validatePackageEntry(packageManifest: JsonObject, entry: string)
   if (extensionResolution.status !== "ok") {
     return [
       extensionResolution.status === "missing" || extensionResolution.status === "empty"
-        ? "package.json must include o.extensions"
+        ? "package.json must include aurotrone.extensions"
         : extensionResolution.error,
     ];
   }
   return extensionResolution.entries.includes(entry)
     ? []
-    : [`package.json o.extensions must include ${entry}`];
+    : [`package.json aurotrone.extensions must include ${entry}`];
 }
 
 export function createConfigSchema() {

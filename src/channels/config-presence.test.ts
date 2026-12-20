@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cleanupTempDirs, makeTempDir } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import * as channelCatalog from "../plugins/channel-catalog-registry.js";
 import * as externalCatalog from "../plugins/official-external-plugin-catalog.js";
 import { isChannelConfigMetadataKey } from "./config-metadata.js";
@@ -14,7 +14,7 @@ import * as state from "./plugins/package-state-probes.js";
 
 const tempDirs: string[] = [];
 const configAndEnvOnly = { includePersistedAuthState: false };
-const configured = (channels: Record<string, unknown>) => ({ channels }) as OConfig;
+const configured = (channels: Record<string, unknown>) => ({ channels }) as AurotroneConfig;
 const persistedEnv = () => ({
   AUROTRONE_STATE_DIR: makeTempDir(tempDirs, "persisted-matrix-"),
   MATTERMOST_BOT_TOKEN: "test-token",

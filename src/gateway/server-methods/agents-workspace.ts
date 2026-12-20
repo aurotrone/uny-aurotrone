@@ -6,7 +6,7 @@ import {
   validateAgentsWorkspaceListParams,
 } from "../../../packages/gateway-protocol/src/index.js";
 import { resolveAgentWorkspaceDir } from "../../agents/agent-scope.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { WORKSPACE_PREVIEW_MAX_BYTES } from "../workspace-file-limits.js";
 import { resolveConfiguredAgentIdOrRespondError } from "./agent-id-shared.js";
 import { sessionFilesError } from "./session-files-errors.js";
@@ -52,7 +52,7 @@ const SUPPORTED_IMAGE_MIME_TYPES = new Set([
 
 function resolveWorkspaceScopeOrRespond(
   params: { agentId: string; path?: string },
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   respond: RespondFn,
   client: GatewayClient | null,
 ): { agentId: string; workspaceDir: string; browserPath: string } | null {

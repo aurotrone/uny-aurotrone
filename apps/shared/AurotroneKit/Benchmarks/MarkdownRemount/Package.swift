@@ -6,5 +6,5 @@ let package = Package(
     platforms: [.macOS(.v15)],
     dependencies: [.package(path: "../..")],
     targets: [
-        .testTarget(name: "Bench", dependencies: [.product(name: "OChatUI", package: "OKit")]),
+        .testTarget(name: "Bench", dependencies: [.product(name: "AurotroneChatUI", package: "AurotroneKit")]),
     ])

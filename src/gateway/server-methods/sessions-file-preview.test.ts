@@ -1,22 +1,22 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { setOIdAuroOriginResolver } from "../o-id/auro-origin.js";
+import { setAurotroneIdAuroOriginResolver } from "../aurotrone-id/auro-origin.js";
 import { makeClient } from "../server-broadcast.test-helpers.js";
 import { respondSessionFilePreview } from "./sessions-file-preview.js";
 import type { GatewayRequestHandlerOptions } from "./types.js";
 
-afterEach(() => setOIdAuroOriginResolver(undefined));
+afterEach(() => setAurotroneIdAuroOriginResolver(undefined));
 
 const policy =
   "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
 const html = `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${policy}"><script defer src="app.js"></script></head><body>Preview</body></html>`;
 
 async function preview(tunnel: boolean, managedTailscaleServe = false) {
-  setOIdAuroOriginResolver(() => "https://fsn1-r7pd5.crabd.xyz");
+  setAurotroneIdAuroOriginResolver(() => "https://fsn1-r7pd5.crabd.xyz");
   const { client } = makeClient("preview", "operator", ["operator.read"]);
   client.connId = "preview-conn";
   client.connectionSignal = new AbortController().signal;
   if (tunnel) {
-    client.browserOrigin = { oIdTunnel: true };
+    client.browserOrigin = { aurotroneIdTunnel: true };
   }
   if (managedTailscaleServe) {
     client.browserOrigin = { managedTailscaleServe: true };

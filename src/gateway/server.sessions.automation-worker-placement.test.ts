@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { loadGatewayWorkerEnvironmentStartupState } from "./server-worker-environment-startup.js";
 import { loadSessionEntryAsync } from "./session-entry-load.test-support.js";
 import { writeSessionStore } from "./test-helpers.js";
@@ -110,7 +110,7 @@ test("sessions.delete still rejects a placement keyed to another automation's ru
 test("sessions.delete reclaims an automation's active run-alias placement before deleting", async () => {
   await seedSession();
   const { placementStore } = await loadGatewayWorkerEnvironmentStartupState();
-  const harness = await createHarness(openOStateDatabase(), placementStore, {
+  const harness = await createHarness(openAurotroneStateDatabase(), placementStore, {
     reconcileChanged: false,
     reconcileCommitsManifest: false,
   });

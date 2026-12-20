@@ -4,18 +4,18 @@ import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
   readPersistedQuarantineRow,
-  seedODatabaseQuarantine,
-} from "../state/o-quarantine-store.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+  seedAurotroneDatabaseQuarantine,
+} from "../state/aurotrone-quarantine-store.test-support.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import {
   CRON_DEFAULT_STORE_IDENTITY_SCHEMA_VERSION,
   readCronDefaultStoreKeyInDatabase,
-} from "../state/o-state-db-cron-identity-migration.js";
+} from "../state/aurotrone-state-db-cron-identity-migration.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { withStateMigrationBackupForTest } from "../state/o-state-schema.test-support.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { withStateMigrationBackupForTest } from "../state/aurotrone-state-schema.test-support.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { formatSchemaMigrationFailure } from "./schema-migration-diagnostics.js";
 import {
@@ -28,7 +28,7 @@ import { createStateSchemaMigrationStep } from "./state-migrations.state-schema.
 import { createUpdateFailureFact } from "./update-failure-facts.js";
 
 const directories = useAutoCleanupTempDirTracker(afterEach);
-afterEach(() => closeOStateDatabaseAsync());
+afterEach(() => closeAurotroneStateDatabaseAsync());
 
 it.each(
   (
@@ -41,7 +41,7 @@ it.each(
   async ({ mode, selection }) => {
     const root = directories.make("schema-cron-selection-");
     const stateDir = path.join(root, ".aurotrone");
-    const pathname = path.join(stateDir, "state", "o.sqlite");
+    const pathname = path.join(stateDir, "state", "aurotrone.sqlite");
     const configPath = path.join(root, "external", "aurotrone.json");
     const env =
       selection === "homedir"
@@ -53,8 +53,8 @@ it.each(
           };
     const physicalEnv = { ...env, AUROTRONE_STATE_DIR: stateDir };
     const options = { path: pathname, env: physicalEnv };
-    openOStateDatabase(options);
-    await closeOStateDatabaseAsync();
+    openAurotroneStateDatabase(options);
+    await closeAurotroneStateDatabaseAsync();
     const physicalKey = path.join(stateDir, "cron", "jobs.json");
     const configKey = path.join(path.dirname(configPath), "cron", "jobs.json");
     const before = (() => {
@@ -74,7 +74,7 @@ it.each(
     const quarantined =
       selection === "homedir" && mode !== "automatic" && mode !== "plugin-automatic";
     if (quarantined) {
-      seedODatabaseQuarantine({
+      seedAurotroneDatabaseQuarantine({
         env: physicalEnv,
         path: pathname,
         kind: "state",
@@ -99,7 +99,7 @@ it.each(
     if (process.platform !== "win32") {
       expect(statSync(path.dirname(pathname)).mode & 0o777).toBe(0o700);
     }
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     using db = openNodeSqliteDatabase(pathname, { readOnly: true });
     expect(readCronDefaultStoreKeyInDatabase(db)).toBe(
       selection === "config" ? configKey : physicalKey,
@@ -111,10 +111,10 @@ it.each(
 it("keeps the missing shared-state table and recovery advice in Doctor's refusal and log", async () => {
   const root = directories.make("schema-diagnostic-");
   const stateDir = path.join(root, "private state with spaces");
-  const pathname = path.join(stateDir, "state", "o.sqlite");
+  const pathname = path.join(stateDir, "state", "aurotrone.sqlite");
   const env = { ...process.env, HOME: root, AUROTRONE_STATE_DIR: stateDir };
-  openOStateDatabase({ env });
-  await closeOStateDatabaseAsync();
+  openAurotroneStateDatabase({ env });
+  await closeAurotroneStateDatabaseAsync();
   {
     using db = openNodeSqliteDatabase(pathname);
     db.exec("DROP TABLE apns_registration_tombstones;");
@@ -177,7 +177,7 @@ it("preserves a native SQLite constraint code and object through finding redacti
     code: "step-refused",
     message: formatSchemaMigrationFailure(
       "Failed migrating shared state database schema",
-      "/private/database with spaces/o.sqlite",
+      "/private/database with spaces/aurotrone.sqlite",
       failure,
     ),
   });

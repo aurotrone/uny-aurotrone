@@ -1,15 +1,15 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
-import { resolveNonNegativeIntegerOption } from "o/plugin-sdk/number-runtime";
+import { resolveNonNegativeIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   asNullableRecord,
   normalizeOptionalString,
   normalizeUniqueTrimmedStringList,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 type ChatGptImportRunEntry = {
   path: string;

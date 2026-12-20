@@ -12,7 +12,7 @@ import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sql
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { createAgentDatabaseStartupObservation } from "../state/agent-database-startup-observation.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { decideChannelOwnerPrincipal } from "./operator-admission.js";
 import { captureChannelOperatorRunAuthority } from "./operator-run-authority.js";
 import { captureQueuedOperatorRecoverySource } from "./operator-run-recovery-source.js";
@@ -26,7 +26,7 @@ it(
   "admits independent sessions during a stalled admission and retries only pending markers after restart",
   { timeout: 20_000 },
   ({ signal }) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       let cfg = {
         agents: { entries: { main: {} }, defaults: { maxConcurrent: 1 } },
         commands: { ownerAllowFrom: ["telegram:111", "telegram:222"] },
@@ -182,7 +182,7 @@ it(
 );
 
 it("uses one slot for shared child custody while independent recovery proceeds", ({ signal }) =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const key = (name: string) => `agent:main:${name}`;

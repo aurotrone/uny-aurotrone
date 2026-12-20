@@ -4,7 +4,7 @@ import { createStandaloneLexicalBindings } from "./bun-standalone-bindings.mjs";
 const unrenderedModuleUrlMarker = "AUROTRONE_UNRENDERED_MODULE_URL:";
 
 export function createUnrenderedModuleUrlBootstrap() {
-  return `globalThis.__oStandaloneUnrenderedModuleUrl = (marker) => { throw new Error(marker); };`;
+  return `globalThis.__aurotroneStandaloneUnrenderedModuleUrl = (marker) => { throw new Error(marker); };`;
 }
 
 export function assertNoUnrenderedModuleUrls(contents, filename) {
@@ -44,7 +44,7 @@ export function rewriteStandaloneImports({
   let contents = originalContents;
   const relative = path.relative(runtimeRoot, physicalFilename).split(path.sep).join("/");
   const generatedTargets = new Set([...Object.values(moduleAliases), workerThreadsShim]);
-  const resolverNames = ["o-plugin-sdk-alias", "o-plugin-source-capture"];
+  const resolverNames = ["aurotrone-plugin-sdk-alias", "aurotrone-plugin-source-capture"];
   const pluginResolvers = new Set(resolverNames.filter((name) => contents.includes(name)));
   const unwrapExpression = (expression) => {
     let node = expression;
@@ -101,16 +101,16 @@ export function rewriteStandaloneImports({
   let bindings;
   const pending = [{ node: ast, owner: undefined, parent: undefined, key: undefined }];
   const edits = [];
-  const physicalUrl = `(globalThis.__oStandaloneRootUrl + ${JSON.stringify(relative)})`;
+  const physicalUrl = `(globalThis.__aurotroneStandaloneRootUrl + ${JSON.stringify(relative)})`;
   let moduleUrlExpression;
   const importMetaUrl = () => {
     if (moduleUrlExpression === undefined) {
       const resolved = resolveModuleUrl?.();
       if (resolved === null) {
-        moduleUrlExpression = `/* @__PURE__ */ globalThis.__oStandaloneUnrenderedModuleUrl(${JSON.stringify(unrenderedModuleUrlMarker + relative)})`;
+        moduleUrlExpression = `/* @__PURE__ */ globalThis.__aurotroneStandaloneUnrenderedModuleUrl(${JSON.stringify(unrenderedModuleUrlMarker + relative)})`;
       } else {
         const moduleUrl = resolved ?? physicalFilename;
-        moduleUrlExpression = `(globalThis.__oStandaloneRootUrl + ${JSON.stringify(path.relative(runtimeRoot, moduleUrl).split(path.sep).join("/"))})`;
+        moduleUrlExpression = `(globalThis.__aurotroneStandaloneRootUrl + ${JSON.stringify(path.relative(runtimeRoot, moduleUrl).split(path.sep).join("/"))})`;
       }
     }
     return moduleUrlExpression;
@@ -152,7 +152,7 @@ export function rewriteStandaloneImports({
       edits.push([
         node.start,
         node.end,
-        `${parent?.type === "Property" && parent.shorthand ? `${node.name}: ` : ""}globalThis.__oStandaloneNativePath(${JSON.stringify(suffix)})`,
+        `${parent?.type === "Property" && parent.shorthand ? `${node.name}: ` : ""}globalThis.__aurotroneStandaloneNativePath(${JSON.stringify(suffix)})`,
       ]);
       continue;
     }
@@ -166,8 +166,8 @@ export function rewriteStandaloneImports({
       ["ArrowFunctionExpression", "FunctionExpression"].includes(unwrapExpression(node.right).type)
     ) {
       const wrapper = preserveTypes
-        ? `((resolve: NonNullable<(${resolverOwnerType(node.left.object)})["_resolveFilename"]>) => function (this: ThisParameterType<typeof resolve>, ...args: Parameters<typeof resolve>): ReturnType<typeof resolve> { const target = resolve.apply(this, args); return globalThis.__oStandaloneExternalModulePath(target) ?? target; })(`
-        : "((resolve) => function (...args) { const target = resolve.apply(this, args); return globalThis.__oStandaloneExternalModulePath(target) ?? target; })(";
+        ? `((resolve: NonNullable<(${resolverOwnerType(node.left.object)})["_resolveFilename"]>) => function (this: ThisParameterType<typeof resolve>, ...args: Parameters<typeof resolve>): ReturnType<typeof resolve> { const target = resolve.apply(this, args); return globalThis.__aurotroneStandaloneExternalModulePath(target) ?? target; })(`
+        : "((resolve) => function (...args) { const target = resolve.apply(this, args); return globalThis.__aurotroneStandaloneExternalModulePath(target) ?? target; })(";
       edits.push([node.right.start, node.right.start, wrapper]);
       edits.push([node.right.end, node.right.end, ")"]);
     }
@@ -186,7 +186,7 @@ export function rewriteStandaloneImports({
         edits.push([
           node.start,
           node.end,
-          `globalThis.__oStandaloneExternalModuleResolution(${contents.slice(target.value.start, target.value.end)})`,
+          `globalThis.__aurotroneStandaloneExternalModuleResolution(${contents.slice(target.value.start, target.value.end)})`,
         ]);
         pluginResolvers.delete(owner);
       }
@@ -205,7 +205,7 @@ export function rewriteStandaloneImports({
         edits.push([
           node.start,
           node.end,
-          `globalThis.__oStandaloneResolve.bind(null, ${importMetaUrl()})`,
+          `globalThis.__aurotroneStandaloneResolve.bind(null, ${importMetaUrl()})`,
         ]);
         continue;
       }
@@ -221,7 +221,7 @@ export function rewriteStandaloneImports({
       edits.push([
         node.start,
         node.source.start,
-        `globalThis.__oStandaloneImport(${physicalUrl}, `,
+        `globalThis.__aurotroneStandaloneImport(${physicalUrl}, `,
       ]);
       if (preserveTypes) {
         const tail = contents.slice(node.source.end, node.end - 1).trim();
@@ -265,7 +265,7 @@ export function rewriteStandaloneImports({
       edits.push([
         node.callee.start,
         node.callee.end,
-        `globalThis.__oStandaloneCreateRequire.bind(null, ${name})`,
+        `globalThis.__aurotroneStandaloneCreateRequire.bind(null, ${name})`,
       ]);
     }
     for (const [childKey, value] of Object.entries(node)) {

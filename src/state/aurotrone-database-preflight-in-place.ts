@@ -1,12 +1,12 @@
 import { getDatabaseEngineInput } from "../infra/database-engine/context.js";
 import type { AgentDeletionJournalPurpose } from "./agent-deletion-journal.types.js";
 import { isLiveStateRead } from "./artifact-preserving-state-reads.js";
-import type { createAgentSchemaInspectionWorker } from "./o-agent-schema-inspection-worker.js";
+import type { createAgentSchemaInspectionWorker } from "./aurotrone-agent-schema-inspection-worker.js";
 import type {
   AgentSchemaInspection,
   AgentSchemaInspectionInput,
-} from "./o-agent-schema-inspection.js";
-import { getODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
+} from "./aurotrone-agent-schema-inspection.js";
+import { getAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
 
 export async function inspectAgentSchemaInPlace(
   input: AgentSchemaInspectionInput,
@@ -20,7 +20,7 @@ export async function inspectAgentSchemaInPlace(
   const liveMaintenance =
     options.purpose === "maintenance" &&
     isLiveStateRead() &&
-    !getODatabaseMaintenanceScope();
+    !getAurotroneDatabaseMaintenanceScope();
   return await inspect(
     {
       ...input,

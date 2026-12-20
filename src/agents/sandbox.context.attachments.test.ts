@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { registerSandboxBackend } from "./sandbox/backend.js";
 import { createConfig as createCustodyConfig } from "./sandbox/context-custody.test-support.js";
@@ -12,7 +12,7 @@ import { resolveSubagentSessionAttachmentRootDir } from "./subagents/subagent-at
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("isolates a session attachment projection from sibling agent-scoped sessions", async () => {
-  const stateDir = tempDirs.make("o-attachment-state-");
+  const stateDir = tempDirs.make("aurotrone-attachment-state-");
   const workspaceDir = path.join(stateDir, "workspace");
   const attachedSessionKey = "agent:main:subagent:attached";
   const siblingSessionKey = "agent:main:subagent:sibling";
@@ -36,7 +36,7 @@ it("isolates a session attachment projection from sibling agent-scoped sessions"
     capabilities: { readOnlyResourceMounts: true },
     factory: backendFactory,
   });
-  const cfg: OConfig = createCustodyConfig({
+  const cfg: AurotroneConfig = createCustodyConfig({
     backend: "attachment-scope-backend",
     scope: "agent",
     workspaceAccess: "none",
@@ -71,7 +71,7 @@ it("isolates a session attachment projection from sibling agent-scoped sessions"
       expect(attached?.readOnlyResourceMounts).toEqual([
         {
           hostPath: await fs.realpath(attachmentRoot),
-          containerPath: "/o/attachments",
+          containerPath: "/aurotrone/attachments",
         },
       ]);
       expect(sibling?.readOnlyResourceMounts).toBeUndefined();

@@ -341,7 +341,7 @@ describe("config raw editing and redaction", () => {
 
   it("resets raw reveal state when the config context changes", () => {
     const { container, props, rerender } = setup({
-      configPath: "/tmp/o-a.json5",
+      configPath: "/tmp/aurotrone-a.json5",
       raw: '{\n  token: "TOKEN_A_AFTER"\n}\n',
       originalRaw: '{\n  token: "TOKEN_A_BEFORE"\n}\n',
       uiHints: { token: { sensitive: true } },
@@ -352,7 +352,7 @@ describe("config raw editing and redaction", () => {
     revealButton.click();
     expectDiff(container, "token", '"TOKEN_A_BEFORE"', '"TOKEN_A_AFTER"');
 
-    props.configPath = "/tmp/o-b.json5";
+    props.configPath = "/tmp/aurotrone-b.json5";
     props.raw = '{\n  token: "TOKEN_B_AFTER"\n}\n';
     props.originalRaw = '{\n  token: "TOKEN_B_BEFORE"\n}\n';
     props.formValue = { token: "TOKEN_B_AFTER" };

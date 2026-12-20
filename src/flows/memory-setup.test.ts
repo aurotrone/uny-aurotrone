@@ -6,7 +6,7 @@ import {
   configForProviders,
   providerEntry,
 } from "../agents/model-auth.fixtures.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { EmbeddingProvider } from "../plugins/embedding-provider-runtime-types.js";
 import type {
   EmbeddingProviderAdapter,
@@ -79,7 +79,7 @@ function adapter(
   };
 }
 
-function memoryConfig(search: NonNullable<OConfig["memory"]>["search"]): OConfig {
+function memoryConfig(search: NonNullable<AurotroneConfig["memory"]>["search"]): AurotroneConfig {
   return { memory: { search } };
 }
 const secretRef = (id: string) => ({ source: "env" as const, provider: "default", id });
@@ -100,7 +100,7 @@ beforeEach(() => {
   mocks.manifestIds.mockReturnValue(["remote-a", "remote-b", "local"]);
   mocks.get.mockImplementation((id) => adapter(id));
   mocks.alias.mockReturnValue(undefined);
-  mocks.resolveCommand.mockImplementation(async ({ config }: { config: OConfig }) => ({
+  mocks.resolveCommand.mockImplementation(async ({ config }: { config: AurotroneConfig }) => ({
     effectiveConfig: config,
   }));
 });
@@ -112,7 +112,7 @@ it.each([undefined, true])(
     const chosen = adapter("openai");
     mocks.get.mockReturnValue(chosen);
     const multimodal = { enabled: true, allowPartial, modalities: ["image" as const] };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...memoryConfig({
         provider: "gemini",
         model: "gemini-embedding-2-preview",
@@ -241,7 +241,7 @@ it.each([
         config: draft,
         allowedPaths,
       }: {
-        config: OConfig;
+        config: AurotroneConfig;
         allowedPaths: Set<string>;
       }) => {
         expect(allowedPaths).toEqual(
@@ -285,7 +285,7 @@ it("does not send old destination credentials or headers to a new provider", asy
 it.each(["invalid vector", "provider error"])(
   "keeps config and redacts failed readiness (%s)",
   async (failure) => {
-    const config: OConfig = {};
+    const config: AurotroneConfig = {};
     const provider = embeddingProvider({
       embed: vi.fn(async () => {
         if (failure === "provider error") {
@@ -306,7 +306,7 @@ it.each(["invalid vector", "provider error"])(
 );
 
 it("keeps the original config on save refusal and cancellation", async () => {
-  const config: OConfig = {};
+  const config: AurotroneConfig = {};
   expect(await runMemorySetupFlow(config, prompter({ confirms: [true, false] }))).toBe(config);
   const cancelled = prompter();
   vi.mocked(cancelled.text).mockRejectedValueOnce(new WizardCancelledError());
@@ -327,7 +327,7 @@ it("aborts a hanging embedding call and bounds a hanging close", async () => {
     close: vi.fn(() => new Promise<void>(() => {})),
   });
   mocks.get.mockReturnValue(adapter("remote-a", provider));
-  const config: OConfig = {};
+  const config: AurotroneConfig = {};
   const running = runMemorySetupFlow(config, prompter());
   await started.promise;
   await vi.advanceTimersByTimeAsync(150_000);
@@ -349,7 +349,7 @@ it("times out creation and closes a provider created after the deadline", async 
     return created.promise;
   });
   mocks.get.mockReturnValue(late);
-  const config: OConfig = {};
+  const config: AurotroneConfig = {};
   const running = runMemorySetupFlow(config, prompter());
   await started.promise;
   await vi.advanceTimersByTimeAsync(150_000);
@@ -362,7 +362,7 @@ it("times out creation and closes a provider created after the deadline", async 
   expect(close).toHaveBeenCalledOnce();
 });
 
-it.each<{ label: string; search: NonNullable<NonNullable<OConfig["memory"]>["search"]> }>([
+it.each<{ label: string; search: NonNullable<NonNullable<AurotroneConfig["memory"]>["search"]> }>([
   { label: "own key", search: { remote: { apiKey: "agent-owner-key" } } },
   {
     label: "own headers",
@@ -374,7 +374,7 @@ it.each<{ label: string; search: NonNullable<NonNullable<OConfig["memory"]>["sea
 ])(
   "preserves the previous effective destination on provider switch: $label",
   async ({ search }) => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       memory: {
         search: {
           provider: "remote-a",
@@ -431,7 +431,7 @@ it.each([false, true])(
     mocks.get.mockImplementation((id) =>
       adapter(id, embeddingProvider({ embed: vi.fn(async () => (failProbe ? [] : [0.1])) })),
     );
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...memoryConfig({ provider: "remote-a", remote: { apiKey: secretRef("OLD_KEY") } }),
       agents: { entries: { worker: { memory: { search: { remote: { apiKey: "agent-key" } } } } } },
     };
@@ -447,7 +447,7 @@ it.each([false, true])(
 );
 
 it("does not acquire the new shared key at an agent's previously unauthenticated router", async () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     ...memoryConfig({
       provider: "remote-a",
       remote: { apiKey: "***", headers: { Authorization: "***" } },
@@ -470,7 +470,7 @@ it("does not acquire the new shared key at an agent's previously unauthenticated
   );
   expect(result).not.toBe(config);
   // eslint-disable-next-line unicorn/prefer-structured-clone -- Exercise JSON persistence, not an in-memory clone.
-  const reloaded: OConfig = JSON.parse(JSON.stringify(result));
+  const reloaded: AurotroneConfig = JSON.parse(JSON.stringify(result));
   expect(resolveMemorySearchConfig(reloaded, "worker")).toMatchObject({
     provider: "remote-b",
     model: "embed-default",
@@ -479,7 +479,7 @@ it("does not acquire the new shared key at an agent's previously unauthenticated
 });
 
 it("pins the previous adapter default model and absence of a remote endpoint", async () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     ...memoryConfig({ provider: "remote-a" }),
     agents: { entries: { worker: { memory: { search: { remote: { apiKey: "***" } } } } } },
   };

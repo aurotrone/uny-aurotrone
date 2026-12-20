@@ -8,14 +8,14 @@ import { readProviderJsonResponse } from "../agents/provider-http-errors.js";
 import { isChannelConfigMetadataKey } from "../channels/config-metadata.js";
 import { isBuiltInModelProviderOverlayId } from "../config/model-provider-overlay-ids.js";
 import { resolveIsNixMode } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveOfficialExternalProviderPluginIds } from "../plugins/official-external-plugin-catalog.js";
 import { isPubliclyKnownPluginId } from "../plugins/plugin-public-identity.js";
 import { listEnabledPluginRecords } from "../plugins/plugin-runtime-inventory.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import { VERSION } from "../version.js";
 import { isTruthyEnvValue } from "./env.js";
 import { pruneMapToMaxSize } from "./map-size.js";
@@ -27,7 +27,7 @@ import {
 import type { TelemetryWorkerOperations } from "./telemetry-store.worker.js";
 import type { SuccessfulTelemetryState, TelemetryState } from "./telemetry-worker-contract.js";
 
-const DEFAULT_TELEMETRY_ENDPOINT = "https://telemetry.o.ai/api/latest-version";
+const DEFAULT_TELEMETRY_ENDPOINT = "https://telemetry.aurotrone.ai/api/latest-version";
 const TELEMETRY_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const TELEMETRY_FAILURE_BACKOFF_MS = 60 * 1000;
 const TELEMETRY_TIMEOUT_MS = 3000;
@@ -80,12 +80,12 @@ function telemetryRequestSignal(signal?: AbortSignal): AbortSignal {
 }
 const pendingSuccesses = new Map<string, SuccessfulTelemetryState>();
 
-type TelemetryStorage = { databasePath: string; worker?: OStateWorkerContext };
+type TelemetryStorage = { databasePath: string; worker?: AurotroneStateWorkerContext };
 
 function captureTelemetryStorage(): TelemetryStorage {
-  const databasePath = path.resolve(resolveOStateSqlitePath());
+  const databasePath = path.resolve(resolveAurotroneStateSqlitePath());
   try {
-    return { databasePath, worker: captureOStateWorkerContext({ path: databasePath }) };
+    return { databasePath, worker: captureAurotroneStateWorkerContext({ path: databasePath }) };
   } catch {
     return { databasePath };
   }
@@ -105,7 +105,7 @@ function isAutomatedEnvironment(endpoint = resolveTelemetryEndpoint()): boolean 
 }
 
 function isUpdateCheckDisabled(
-  config: OConfig,
+  config: AurotroneConfig,
   endpoint = resolveTelemetryEndpoint(),
 ): boolean {
   return (
@@ -116,7 +116,7 @@ function isUpdateCheckDisabled(
   );
 }
 
-function isInstallationCountEnabled(config: OConfig): boolean {
+function isInstallationCountEnabled(config: AurotroneConfig): boolean {
   return (
     !isDoNotTrackEnabled() &&
     (config.telemetry?.enabled === true ||
@@ -128,7 +128,7 @@ async function reportInstallationCount(
   context: TelemetryStorage,
   endpoint: string,
   day: number,
-  getConfig: () => OConfig,
+  getConfig: () => AurotroneConfig,
   signal?: AbortSignal,
 ): Promise<void> {
   try {
@@ -141,7 +141,7 @@ async function reportInstallationCount(
     ) {
       return;
     }
-    const count = await runOStateWorkerOperation(context.worker, (scope) =>
+    const count = await runAurotroneStateWorkerOperation(context.worker, (scope) =>
       scope.execute({ type: "telemetry.claimInstallationCount", input: { endpoint, day } }),
     );
     const currentConfig = getConfig();
@@ -178,7 +178,7 @@ async function readTelemetry<Type extends "telemetry.readState" | "telemetry.cou
   }
   try {
     return (
-      (await runOStateWorkerOperation(
+      (await runAurotroneStateWorkerOperation(
         context.worker,
         (scope) => scope.execute({ type, input }),
         { existingOnly: true },
@@ -194,7 +194,7 @@ function resolveTelemetryEndpoint(): string {
 }
 
 export function buildTelemetryUserAgent(): string {
-  return `o/${VERSION} (${process.platform}; node/${process.versions.node}; ${process.arch}; gateway)`;
+  return `aurotrone/${VERSION} (${process.platform}; node/${process.versions.node}; ${process.arch}; gateway)`;
 }
 
 function readTelemetryState(context: TelemetryStorage): Promise<TelemetryState> {
@@ -209,7 +209,7 @@ async function persistTelemetrySuccess(
   const updatedAtMs = Date.now();
   if (context.worker) {
     try {
-      return await runOStateWorkerOperation(context.worker, async (scope) => {
+      return await runAurotroneStateWorkerOperation(context.worker, async (scope) => {
         const persisted = await scope.execute({
           type: "telemetry.persistSuccess",
           input: { state, updatedAtMs },
@@ -225,7 +225,7 @@ async function persistTelemetrySuccess(
   return state;
 }
 
-export async function resolveTelemetryStatus(config: OConfig): Promise<{
+export async function resolveTelemetryStatus(config: AurotroneConfig): Promise<{
   enabled: boolean;
   reason: TelemetryStatusReason;
   endpoint: string;
@@ -260,14 +260,14 @@ export async function resolveTelemetryStatus(config: OConfig): Promise<{
 }
 
 export async function buildTelemetryPayload(
-  config: OConfig,
+  config: AurotroneConfig,
   options: { surface: TelemetrySurface },
 ): Promise<TelemetryPayload> {
   return await prepareTelemetryPayload(config, options, captureTelemetryStorage());
 }
 
 async function prepareTelemetryPayload(
-  config: OConfig,
+  config: AurotroneConfig,
   options: { surface: TelemetrySurface },
   context: TelemetryStorage,
 ): Promise<TelemetryPayload> {
@@ -330,7 +330,7 @@ async function prepareTelemetryPayload(
 }
 
 export async function checkTelemetryUpdate(
-  getConfig: () => OConfig,
+  getConfig: () => AurotroneConfig,
   signal?: AbortSignal,
 ): Promise<TelemetryUpdate | null> {
   const config = getConfig();

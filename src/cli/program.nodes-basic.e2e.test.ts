@@ -440,7 +440,7 @@ describe("cli program (nodes basics)", () => {
     await runNodes(
       "status",
       "--url",
-      "ws://gateway-user:url-secret@gateway.example:18789/o?cluster=qa",
+      "ws://gateway-user:url-secret@gateway.example:18789/aurotrone?cluster=qa",
       "--timeout",
       "3000",
       "--token",

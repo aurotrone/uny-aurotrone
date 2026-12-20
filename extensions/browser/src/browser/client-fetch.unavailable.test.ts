@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginRecord } from "o/plugin-sdk/plugin-test-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginRecord } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import "../test-support/browser-security.mock.js";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  loadConfig: vi.fn<() => OConfig>(() => ({})),
-  sourceConfig: null as OConfig | null,
+  loadConfig: vi.fn<() => AurotroneConfig>(() => ({})),
+  sourceConfig: null as AurotroneConfig | null,
   pluginRecord: undefined as
     | Pick<PluginRecord, "id" | "status" | "activationReason" | "error" | "failurePhase">
     | undefined,
@@ -14,8 +14,8 @@ const mocks = vi.hoisted(() => ({
   dispatch: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: mocks.loadConfig,
   getRuntimeConfigSourceSnapshot: () => mocks.sourceConfig,
 }));
@@ -27,7 +27,7 @@ vi.mock("../control-service.js", async (importOriginal) => ({
 vi.mock("./routes/dispatcher.js", () => ({
   createBrowserRouteDispatcher: () => ({ dispatch: mocks.dispatch }),
 }));
-vi.mock("o/plugin-sdk/plugin-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/plugin-runtime", () => ({
   getPluginRuntimeGatewayRequestScope: () => ({
     pluginRegistry: { plugins: mocks.pluginRecord ? [mocks.pluginRecord] : [] },
   }),
@@ -72,7 +72,7 @@ it.each([
   ],
   [{ browser: { enabled: false } }, ["browser.enabled=false", "browser.enabled=true"]],
   [{}, ["aurotrone doctor"]],
-] satisfies [OConfig, string[]][])(
+] satisfies [AurotroneConfig, string[]][])(
   "explains unavailable config %j at the local dispatch boundary",
   async (config, contains) => {
     mocks.loadConfig.mockReturnValue(config);

@@ -4,12 +4,12 @@ import {
   executeSqliteQueryTakeFirstSync,
   getNodeSqliteKysely,
 } from "../../infra/kysely-sync.js";
-import type { DB as OStateKyselyDatabase } from "../../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "../../state/aurotrone-state-db.js";
 import { classifyHiddenGitHubStoreName } from "./secret-store-github-names.js";
 import { withMissingSecretStoreFallback } from "./secret-store-sqlite.js";
 import { SecretStoreValidationError } from "./secret-store-validation-error.js";
@@ -23,7 +23,7 @@ import {
   type SecretStoreScope,
 } from "./secret-store-validation.js";
 
-type SecretStoreDatabase = Pick<OStateKyselyDatabase, "secret_store_entries">;
+type SecretStoreDatabase = Pick<AurotroneStateKyselyDatabase, "secret_store_entries">;
 
 export type SecretStoreWriteParams = SecretStoreWriteEntry &
   Omit<SecretStoreBatchWriteParams, "entries">;
@@ -49,7 +49,7 @@ export type SecretStoreBatchWriteParams = {
   entries: readonly SecretStoreWriteEntry[];
   inheritExistingKind?: boolean;
   updatedBy: string | null;
-  database?: OStateDatabaseOptions;
+  database?: AurotroneStateDatabaseOptions;
 };
 
 type SecretStoreWriteResult = {
@@ -70,7 +70,7 @@ export function writeSecretStoreEntriesInDatabase(
     }
   }
   const { now } = params;
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db: sqlite }) => {
       admit("transaction");
       const db = getNodeSqliteKysely<SecretStoreDatabase>(sqlite);
@@ -176,14 +176,14 @@ export function rollbackSecretStoreEntryWriteInDatabase(
     expectedUpdatedBy: string;
     previous: SecretStoreWriteSnapshot | undefined;
     now: number;
-    database?: OStateDatabaseOptions;
+    database?: AurotroneStateDatabaseOptions;
   },
   admit: (stage: "transaction" | "commit") => void,
 ): boolean {
   assertSecretStoreMutationName(params.name);
   const { now } = params;
   return withMissingSecretStoreFallback(() => {
-    return runOStateWriteTransaction(
+    return runAurotroneStateWriteTransaction(
       ({ db: sqlite }) => {
         admit("transaction");
         const db = getNodeSqliteKysely<SecretStoreDatabase>(sqlite);
@@ -221,15 +221,15 @@ export function deleteSecretStoreEntryInDatabase(
     scope: SecretStoreScope;
     name: string;
     now: number;
-    database?: OStateDatabaseOptions;
+    database?: AurotroneStateDatabaseOptions;
   },
   admit: (stage: "transaction" | "commit") => void,
 ): void {
   assertSecretStoreMutationName(params.name);
-  const state = openOStateDatabase(params.database);
+  const state = openAurotroneStateDatabase(params.database);
   const { now } = params;
   return withMissingSecretStoreFallback(() => {
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db: sqlite }) => {
         admit("transaction");
         const db = getNodeSqliteKysely<SecretStoreDatabase>(sqlite);
@@ -268,7 +268,7 @@ export function updateSecretStoreAllowedHostsInDatabase(
     allowedHosts: readonly string[];
     expectedEntry?: SecretStoreAllowedHostsExpectation;
     updatedBy: string | null;
-    database?: OStateDatabaseOptions;
+    database?: AurotroneStateDatabaseOptions;
     now: number;
   },
   admit: (stage: "transaction" | "commit") => void,
@@ -276,7 +276,7 @@ export function updateSecretStoreAllowedHostsInDatabase(
   assertSecretStoreEnvName(params.name);
   const allowedHosts = normalizeSecretAllowedHosts(params.allowedHosts);
   const { now } = params;
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db: sqlite }) => {
       admit("transaction");
       const db = getNodeSqliteKysely<SecretStoreDatabase>(sqlite);

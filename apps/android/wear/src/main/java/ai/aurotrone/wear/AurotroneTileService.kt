@@ -1,4 +1,4 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
 import android.content.ComponentName
 import android.content.Context
@@ -23,14 +23,14 @@ import androidx.wear.tiles.Material3TileService
 import androidx.wear.tiles.RequestBuilders
 import androidx.wear.tiles.TileBuilders
 
-class OTileService :
+class AurotroneTileService :
   Material3TileService(
     allowDynamicTheme = false,
-    defaultColorScheme = AurotroneTileColorScheme,
+    defaultColorScheme = openAuroTileColorScheme,
   ) {
   override suspend fun MaterialScope.tileResponse(requestParams: RequestBuilders.TileRequest): TileBuilders.Tile {
-    val talkClickable = clickable(action = wearLaunchAction(this@OTileService, WearLaunchTarget.Voice), id = "talk_o")
-    val openClickable = clickable(action = wearLaunchAction(this@OTileService, WearLaunchTarget.Chat), id = "open_o")
+    val talkClickable = clickable(action = wearLaunchAction(this@AurotroneTileService, WearLaunchTarget.Voice), id = "talk_aurotrone")
+    val openClickable = clickable(action = wearLaunchAction(this@AurotroneTileService, WearLaunchTarget.Chat), id = "open_aurotrone")
     val layout =
       primaryLayout(
         titleSlot = { text(getString(R.string.app_name).layoutString) },
@@ -44,7 +44,7 @@ class OTileService :
                   imageResource(
                     androidImage = androidImageResource(R.mipmap.ic_launcher_foreground),
                   ),
-                protoLayoutResourceId = "o_core_mascot",
+                protoLayoutResourceId = "aurotrone_core_mascot",
               )
             },
             labelContent = {
@@ -74,7 +74,7 @@ class OTileService :
   }
 }
 
-private val AurotroneTileColorScheme =
+private val openAuroTileColorScheme =
   ColorScheme(
     primary = 0xFFFFFFFF.argb,
     primaryDim = 0xFFA8A8A8.argb,

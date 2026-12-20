@@ -19,13 +19,13 @@ import {
 import * as gatewayWork from "../process/gateway-work-admission.js";
 import type { SpawnInput } from "../process/supervisor/types.js";
 import { SessionWatchdogError } from "../sessions/session-controller.watchdog-error.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
-import { createOCodingTools } from "./agent-tools.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
 import {
   getFinishedSession,
   processSessionInstanceId,
@@ -372,7 +372,7 @@ it("reads the unbounded offset and clamped tail log windows", async () => {
 });
 
 describe("background completion notifications", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   let continuation: MockInstance<typeof gatewayWork.runWithGatewayDetachedWorkContinuation>;
   let receipts: SessionEventReceipt[];
   beforeEach(async () => {
@@ -386,10 +386,10 @@ describe("background completion notifications", () => {
         return receipt;
       },
     );
-    state = await createOTestState({ layout: "state-only", prefix: "bash-notify-route-" });
+    state = await createAurotroneTestState({ layout: "state-only", prefix: "bash-notify-route-" });
     setRuntimeConfigSnapshot({ agents: { entries: { main: {} } } });
-    openOStateDatabase({ env: state.env });
-    writeSessionEntry(openOAgentDatabase({ agentId: "main", env: state.env }), sessionKey, {
+    openAurotroneStateDatabase({ env: state.env });
+    writeSessionEntry(openAurotroneAgentDatabase({ agentId: "main", env: state.env }), sessionKey, {
       sessionId: "bash-origin",
       lifecycleRevision: "original-revision",
       updatedAt: Date.now(),
@@ -415,7 +415,7 @@ describe("background completion notifications", () => {
     "keeps a hidden dashboard child waiting without an exit wake (%o)",
     async ({ notifyOnExit, lookupFailure }) => {
       const child = "agent:main:dashboard:hidden-command";
-      writeSessionEntry(openOAgentDatabase({ agentId: "main", env: state.env }), child, {
+      writeSessionEntry(openAurotroneAgentDatabase({ agentId: "main", env: state.env }), child, {
         sessionId: "hidden-command",
         lifecycleRevision: "original-revision",
         updatedAt: Date.now(),
@@ -443,7 +443,7 @@ describe("background completion notifications", () => {
 
   it("delivers an assembled exec completion to the conversation's auto-thread", async () => {
     const exec = expectDefined(
-      createOCodingTools({
+      createAurotroneCodingTools({
         sessionKey,
         messageProvider: "discord",
         currentChannelId: "channel:111",

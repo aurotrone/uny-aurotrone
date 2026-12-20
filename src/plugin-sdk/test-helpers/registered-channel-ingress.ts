@@ -1,6 +1,6 @@
 import { createChannelAdmissionAudit } from "../../channels/message-access/admission-evidence.js";
 import type { AnyChannelPlugin } from "../../channels/plugins/types.plugin.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { GatewayRequestContext } from "../../gateway/server-methods/types.js";
 import { getPluginInstance } from "../../plugins/plugin-instance-scope.js";
 import {
@@ -14,7 +14,7 @@ import { createPluginRecord } from "../../plugins/status.test-helpers.js";
 export async function withRegisteredChannelIngress<T>(
   params: {
     plugin: AnyChannelPlugin;
-    config: OConfig;
+    config: AurotroneConfig;
     setRuntime: (runtime: PluginRuntime) => void;
   },
   run: (runtime: PluginRuntime, retire: () => void) => Promise<T>,

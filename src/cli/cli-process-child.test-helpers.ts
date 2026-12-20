@@ -193,7 +193,7 @@ export async function runCliProcessChild(params: {
       }
     });
   }
-  const reportDir = reports?.createTempDir("o-cli-report-");
+  const reportDir = reports?.createTempDir("aurotrone-cli-report-");
   const nodeArgs =
     runtime === "bun"
       ? params.nodeArgs

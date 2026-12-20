@@ -6,7 +6,7 @@ type WorkspaceLegacyStateTestApi = {
 
 function getTestApi(): WorkspaceLegacyStateTestApi {
   const api = (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.workspaceLegacyStateTestApi")
+    Symbol.for("aurotrone.workspaceLegacyStateTestApi")
   ];
   if (!api) {
     throw new Error("workspace legacy state test API is unavailable");

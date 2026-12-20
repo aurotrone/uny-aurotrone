@@ -148,8 +148,8 @@ describe("DraftSubmissionFlow native terminal", () => {
       expect(terminal.panel.textContent).toContain(exitLabel);
       expect(terminal.panel.textContent).not.toContain("Could not attach");
       expect(request.mock.calls.some(([method]) => method === "terminal.attach")).toBe(false);
-      expect(sessionStorage.getItem("o.terminal.sessions.v1")).toBeNull();
-      expect(sessionStorage.getItem("o.terminal.actions.v1")).toBeNull();
+      expect(sessionStorage.getItem("aurotrone.terminal.sessions.v1")).toBeNull();
+      expect(sessionStorage.getItem("aurotrone.terminal.actions.v1")).toBeNull();
     },
   );
 

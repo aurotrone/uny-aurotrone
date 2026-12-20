@@ -156,7 +156,7 @@ describe("scripts/ci-run-timings.mjs", () => {
     for (const message of [
       "gh: API secondary rate limit exceeded (HTTP 403)",
       "gh: HTTP 429: too many requests",
-      "Command failed: gh api repos/o/o/actions/runs/1/jobs\nHTTP 502",
+      "Command failed: gh api repos/aurotrone/aurotrone/actions/runs/1/jobs\nHTTP 502",
       "read ECONNRESET",
       "stream error: stream ID 1; CANCEL; received from peer",
       "Command failed: gh\nstream error: stream ID 3; CANCEL; received from peer\n",
@@ -222,7 +222,7 @@ describe("scripts/ci-run-timings.mjs", () => {
     },
   ])("keeps recent filtering and normalizes each job once: $label", (fixture) => {
     const recent = fixture.label === "total reached" ? 2 : 1;
-    const fixtureDir = mkdtempSync(path.join(tmpdir(), "o-ci-timings-recent-"));
+    const fixtureDir = mkdtempSync(path.join(tmpdir(), "aurotrone-ci-timings-recent-"));
     const fakeGhPath = path.join(fixtureDir, "gh");
     const callsPath = path.join(fixtureDir, "calls.jsonl");
     writeFileSync(
@@ -283,7 +283,7 @@ if (args[0] === "run" && args[1] === "list") {
           encoding: "utf8",
           env: {
             ...process.env,
-            GITHUB_REPOSITORY: "o/o",
+            GITHUB_REPOSITORY: "aurotrone/aurotrone",
             GH_TOKEN: "fixture-token",
             AUROTRONE_GH_BIN: fakeGhPath,
             FIXTURE_CALLS_PATH: callsPath,
@@ -326,7 +326,7 @@ if (args[0] === "run" && args[1] === "list") {
           Array.from(
             { length: fixture.requests },
             (_, page) =>
-              `repos/o/o/actions/runs/${id}/attempts/${id === 204 ? 3 : 2}/jobs?per_page=100&page=${page + 1}`,
+              `repos/aurotrone/aurotrone/actions/runs/${id}/attempts/${id === 204 ? 3 : 2}/jobs?per_page=100&page=${page + 1}`,
           ),
         ),
       );

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resolveEnvelopeFormatOptions } from "o/plugin-sdk/channel-inbound";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import { resolveEnvelopeFormatOptions } from "aurotrone/plugin-sdk/channel-inbound";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { vi } from "vitest";
 import type { MockBaileysSocket } from "../../../test/mocks/baileys.js";
 import { createMockBaileys } from "../../../test/mocks/baileys.js";
@@ -157,7 +157,7 @@ vi.mock("./auto-reply/monitor/runtime-api.js", async (importOriginal) => ({
 }));
 
 vi.mock("./auth-store.runtime.js", () => ({
-  resolveOAuthDir: () => "/tmp/o-oauth",
+  resolveOAuthDir: () => "/tmp/aurotrone-oauth",
 }));
 
 // mock-isolation: synthetic Baileys sockets keep tests off real WhatsApp sessions and credentials.

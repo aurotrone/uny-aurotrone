@@ -9,7 +9,7 @@ import {
 } from "../config/config.js";
 import { containsConfigIncludeDirective } from "../config/io.read-helpers.js";
 import { createMergePatch, applyMergePatch } from "../config/merge-patch.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { readHookInstalls } from "../hooks/installs.js";
 import { updateNpmInstalledHookPacks } from "../hooks/update.js";
@@ -141,7 +141,7 @@ function mayMutatePluginInstallRecord(
 }
 
 function pluginConfigReferencesId(
-  config: OConfig,
+  config: AurotroneConfig,
   pluginId: string,
   record?: PluginInstallRecord,
 ) {
@@ -160,7 +160,7 @@ function pluginConfigReferencesId(
 
 function shouldPreserveEmptyPlugins(params: {
   parsed: unknown;
-  sourceConfig: OConfig;
+  sourceConfig: AurotroneConfig;
 }): boolean {
   const plugins = params.sourceConfig.plugins;
   const parsedPlugins =
@@ -602,7 +602,7 @@ async function runPluginUpdateCommandUnlocked(
       const sourceShapedUpdateConfig = applyMergePatch(
         sourceCfgWithPluginInstallRecords,
         createMergePatch(cfgWithPluginInstallRecords, hookResult.config),
-      ) as OConfig;
+      ) as AurotroneConfig;
       let nextConfig = withoutPluginInstallRecords(sourceShapedUpdateConfig, {
         preserveEmptyPlugins: shouldPreserveEmptyPlugins({
           parsed: sourceSnapshot?.snapshot.parsed,

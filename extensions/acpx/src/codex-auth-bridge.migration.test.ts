@@ -105,7 +105,7 @@ describe("prepareAcpxCodexAuthConfig command migration", () => {
     const legacy = path.join(root, "legacy-state");
     const maintained = path.join(root, "maintained-state");
     const read = (dir: string) =>
-      fs.readFile(path.join(dir, "@aurotrone/acpx-cli/codex-home/config.toml"), "utf8");
+      fs.readFile(path.join(dir, "acpx/codex-home/config.toml"), "utf8");
     await sourceConfig("");
     await prepare({
       pluginConfig: config(

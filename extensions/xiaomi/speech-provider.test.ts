@@ -1,5 +1,5 @@
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
-import type { SpeechSynthesisRequest } from "o/plugin-sdk/speech-core";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import type { SpeechSynthesisRequest } from "aurotrone/plugin-sdk/speech-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createSpeechDirectivePolicy } from "../test-support/speech-directive-policy.test-support.js";
 import { createClosedChunkStream } from "../test-support/streaming-error-response.js";
@@ -20,7 +20,7 @@ vi.mock("./model-profiles/speech.generated.js", async (importOriginal) => {
 });
 
 // mock-isolation: Capture speech transcoding without invoking ffmpeg.
-vi.mock("o/plugin-sdk/media-runtime", () => ({ transcodeAudioBufferToOpus: transcodeMock }));
+vi.mock("aurotrone/plugin-sdk/media-runtime", () => ({ transcodeAudioBufferToOpus: transcodeMock }));
 
 import capabilityCatalog from "./capability-catalog.js";
 import { buildXiaomiSpeechProvider } from "./speech-provider.js";
@@ -28,7 +28,7 @@ import { buildXiaomiSpeechProvider } from "./speech-provider.js";
 const provider = buildXiaomiSpeechProvider();
 const synthesize = (overrides: Partial<SpeechSynthesisRequest> = {}) =>
   provider.synthesize({
-    text: "Hello from O.",
+    text: "Hello from Aurotrone.",
     cfg: {},
     providerConfig: { apiKey: "sk-test" },
     target: "audio-file",
@@ -138,7 +138,7 @@ it.each([
     const result = await synthesize({ providerConfig: config, providerOverrides: overrides });
     expect(JSON.parse(requestInit()!.body as string)).toEqual({
       model: "mimo-v2.5-tts",
-      messages: [{ role: "assistant", content: "Hello from O." }],
+      messages: [{ role: "assistant", content: "Hello from Aurotrone." }],
       audio: { format: "mp3", voice },
     });
     expect(result).toEqual({
@@ -212,7 +212,7 @@ it.each([
         model,
         messages: [
           ...(expected === undefined ? [] : [{ role: "user", content: expected }]),
-          { role: "assistant", content: "Hello from O." },
+          { role: "assistant", content: "Hello from Aurotrone." },
         ],
         audio:
           model === "mimo-v2.5-tts-voicedesign"
@@ -288,7 +288,7 @@ it.each(["audio-file", "voice-note"] as const)("synthesizes %s", async (target) 
     model: voiceNote ? "mimo-v2.5-tts-voicedesign" : "mimo-v2.5-tts",
     messages: [
       { role: "user", content: voiceNote ? expect.stringContaining("natural") : "Bright." },
-      { role: "assistant", content: "Hello from O." },
+      { role: "assistant", content: "Hello from Aurotrone." },
     ],
     audio: voiceNote ? { format: "wav" } : { format: "mp3", voice: "default_en" },
   });

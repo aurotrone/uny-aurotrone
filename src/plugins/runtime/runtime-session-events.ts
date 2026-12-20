@@ -19,7 +19,7 @@ export type ChannelInteractionOwner = Pick<
 };
 
 const targets = resolveGlobalSingleton(
-  Symbol.for("o.pluginSessionEventTargets"),
+  Symbol.for("aurotrone.pluginSessionEventTargets"),
   () => new WeakMap<SessionEventTarget, { target: HostTarget; owner?: ChannelInteractionOwner }>(),
 );
 

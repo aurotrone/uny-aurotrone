@@ -254,7 +254,7 @@ suite.define(() => {
           };
           const gateway = await installMockGateway(page, {
             featureMethods: [...publicationMethods, "sessions.diff"],
-            workspace: "/workspace/o",
+            workspace: "/workspace/aurotrone",
             workspaceGit: true,
             historyMessages: [
               {
@@ -358,7 +358,7 @@ suite.define(() => {
       const gateway = await installMockGateway(page, {
         featureMethods: ["chat.metadata", "chat.startup", "sessions.diff"],
         operatorScopes: ["operator.read"],
-        workspace: "/workspace/o",
+        workspace: "/workspace/aurotrone",
         workspaceGit: true,
         sessions: [
           createControlUiSessionRow("agent:main:main", "Workspace", 1, {

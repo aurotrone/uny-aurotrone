@@ -1,14 +1,14 @@
 import path from "node:path";
-import { readMemorySearchManagerStatus } from "o/plugin-sdk/memory-core-host-engine-storage";
+import { readMemorySearchManagerStatus } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
   defaultRuntime,
   formatErrorMessage,
   setVerbose,
   shortenHomeInString,
   theme,
-} from "o/plugin-sdk/memory-core-host-runtime-cli";
-import { captureRuntimeConfigAsyncReader } from "o/plugin-sdk/runtime-config-snapshot";
-import { terminalText } from "o/plugin-sdk/terminal-safe-text";
+} from "aurotrone/plugin-sdk/memory-core-host-runtime-cli";
+import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { terminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
 import { resolveForeignMemorySlotOwner } from "./cli-memory-slot.js";
 import {
   emitMemoryCoreSidecarNotice,

@@ -5,7 +5,7 @@ import {
   readLatestSessionTranscriptReport,
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import { getSessionControllerOperation } from "../sessions/session-controller.js";
 import * as controllerSteer from "../sessions/session-controller.steer.js";
@@ -87,7 +87,7 @@ export async function setSessionsSendTestActiveRun(
   handle: EmbeddedAgentQueueHandle,
   sessionKey: string,
   requesterSessionKey: string | undefined,
-  config: OConfig,
+  config: AurotroneConfig,
   storeScope?: string,
 ) {
   const caller = createSessionsSendTestCaller(requesterSessionKey);
@@ -162,7 +162,7 @@ export async function setSessionsSendTestActiveRun(
 export async function activeRun(
   sessionKey: string,
   options: {
-    config: OConfig;
+    config: AurotroneConfig;
     sessionId?: string;
     storeScope?: string;
     requesterSessionKey?: string;
@@ -212,7 +212,7 @@ export function withTestRequester(tool: AnyAgentTool, sessionKey: string): AnyAg
 export type SessionsSendSteeringFixtures = {
   getSessionTool: (
     name: "sessions_send",
-    options: { agentSessionKey: string; agentChannel?: string; config?: OConfig },
+    options: { agentSessionKey: string; agentChannel?: string; config?: AurotroneConfig },
   ) => AnyAgentTool;
   seedSession: (sessionKey: string, sessionId?: string) => Promise<void>;
   callGatewayMock: Mock<
@@ -220,7 +220,7 @@ export type SessionsSendSteeringFixtures = {
   >;
   mockGatewayResponses: (responses: Record<string, unknown>) => void;
   settleContinuations: () => Promise<void>;
-  cloneTestConfig: () => OConfig;
+  cloneTestConfig: () => AurotroneConfig;
 };
 
 type SessionsSendActiveSteeringFixtures = SessionsSendSteeringFixtures & {

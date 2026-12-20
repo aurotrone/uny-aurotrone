@@ -27,17 +27,17 @@ import {
 import { listDurableSqliteTargetPathsForSessionStorePath } from "../config/sessions/session-sqlite-target.js";
 import { resolveSessionStorePathForScope } from "../config/sessions/session-store-path.js";
 import { resolveStateDir } from "../config/state-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { MAX_PLUGIN_STORE_KEY_BYTES } from "../plugin-state/plugin-store-validation.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import type { OAgentDatabaseOptions } from "../state/o-agent-db-contract.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.js";
+import type { AurotroneAgentDatabaseOptions } from "../state/aurotrone-agent-db-contract.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
 import {
-  hydrateOStateWorkerError,
-  retainOStateWorkerErrorPayload,
-} from "../state/o-state-worker-error.js";
+  hydrateAurotroneStateWorkerError,
+  retainAurotroneStateWorkerErrorPayload,
+} from "../state/aurotrone-state-worker-error.js";
 import { getDatabaseEngineInput } from "./database-engine/context.js";
 import { ignoreMissingPath } from "./errno.js";
 import { boundedJsonUtf16Length } from "./json-utf8-bytes.js";
@@ -70,9 +70,9 @@ const logger = createSubsystemLogger("usage-cost-cache");
 export type PreparedUsageCostWorker = {
   reportSignal?: AbortSignal;
   location: UsageCostWorkerLocation;
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentDir: string;
-  databases: Array<OAgentDatabaseOptions & { agentId: string; path: string }>;
+  databases: Array<AurotroneAgentDatabaseOptions & { agentId: string; path: string }>;
   stores: UsageCostWorkerInput["stores"];
   archiveStorePaths: string[];
   sessionActor?: SessionActorStorageBinding;
@@ -87,7 +87,7 @@ export function resolveUsageCostSignal(report?: AbortSignal): AbortSignal | unde
 export function prepareUsageCostWorker(params: {
   reportSignal?: AbortSignal;
   agentId: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentDir?: string;
   databasePath?: string;
   storePath?: string;
@@ -145,13 +145,13 @@ export function prepareUsageCostWorker(params: {
     },
     params.config,
   );
-  const databasePath = resolveOAgentSqlitePath({ agentId, env, path: params.databasePath });
+  const databasePath = resolveAurotroneAgentSqlitePath({ agentId, env, path: params.databasePath });
   const databases = new Map<
     string,
-    OAgentDatabaseOptions & { agentId: string; path: string }
+    AurotroneAgentDatabaseOptions & { agentId: string; path: string }
   >();
-  const add = (options: OAgentDatabaseOptions & { agentId: string }) => {
-    const prepared = { ...options, env, path: resolveOAgentSqlitePath(options) };
+  const add = (options: AurotroneAgentDatabaseOptions & { agentId: string }) => {
+    const prepared = { ...options, env, path: resolveAurotroneAgentSqlitePath(options) };
     databases.set(JSON.stringify([prepared.agentId, prepared.path]), prepared);
   };
   add({ agentId, path: databasePath, env });
@@ -178,7 +178,7 @@ export function prepareUsageCostWorker(params: {
     }
     seen.add(key);
     const options = toDatabaseOptions(resolveSqliteReadScope({ ...target, env }));
-    const database = { agentId: options.agentId, path: resolveOAgentSqlitePath(options) };
+    const database = { agentId: options.agentId, path: resolveAurotroneAgentSqlitePath(options) };
     add(options);
     stores.set(key, { agentId: target.agentId, storePath: target.storePath, database });
     stores.set(JSON.stringify([target.agentId, database.path]), {
@@ -220,9 +220,9 @@ function restoreWorkerFailure(error: unknown, hostErrors: Set<Error>): unknown {
       const failure = current.failure;
       const remote = new Error(failure.message);
       if (failure.error) {
-        retainOStateWorkerErrorPayload(remote, failure.error);
+        retainAurotroneStateWorkerErrorPayload(remote, failure.error);
       }
-      const restored = hydrateOStateWorkerError(remote, { includeOrdinary: true });
+      const restored = hydrateAurotroneStateWorkerError(remote, { includeOrdinary: true });
       result =
         current === error
           ? restored

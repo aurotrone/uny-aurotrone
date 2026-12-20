@@ -32,7 +32,7 @@ export function resolveOrdinaryRealpathInWorker(
 async function resolveRealpathInWorker(input: ExecRealpathInput): Promise<string | undefined> {
   const source = captureRuntimeWorkerSource(resolveRuntimeProcessEntrypointUrl("execRealpath"));
   const pools = resolveGlobalMap<string, ExecRealpathPool>(
-    Symbol.for("o.execRealpathPools"),
+    Symbol.for("aurotrone.execRealpathPools"),
     async (retained) => {
       await Promise.all([...retained.values()].map((pool) => pool.close()));
       retained.clear();

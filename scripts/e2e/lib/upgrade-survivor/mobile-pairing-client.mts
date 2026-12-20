@@ -80,7 +80,7 @@ type ConnectResult = {
 };
 
 export const MOBILE_PAIRING_CLIENT: MobileClientMetadata = Object.freeze({
-  id: "o-ios",
+  id: "aurotrone-ios",
   displayName: "Upgrade Survivor iPhone",
   version: "2026.8.10",
   platform: "iOS 26.6.1",

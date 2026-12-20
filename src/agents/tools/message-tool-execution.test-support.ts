@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
 import * as commandSecretGateway from "../../cli/command-secret-gateway.js";
 import * as commandSecretTargets from "../../cli/command-secret-targets.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../../gateway/agent-runtime-approval-authority.js";
 import { createGatewayMethodRegistry } from "../../gateway/methods/registry.js";
 import type {
@@ -12,12 +12,12 @@ import type {
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
 
-export function resolvedMessageSecrets(resolvedConfig: OConfig) {
+export function resolvedMessageSecrets(resolvedConfig: AurotroneConfig) {
   return { resolvedConfig, diagnostics: [], targetStatesByPath: {}, hadUnresolvedTargets: false };
 }
 
 export function messageGatewayContext(
-  getRuntimeConfig: () => OConfig,
+  getRuntimeConfig: () => AurotroneConfig,
   handler: GatewayRequestHandler,
   overrides: Partial<GatewayRequestContext> = {},
 ) {

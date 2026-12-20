@@ -139,7 +139,7 @@ async function readCustodianTranscript(
 ): Promise<CustodianTranscriptResult> {
   try {
     const result = await client.request<SystemAgentChatHistoryResult>(
-      "o.chat.history",
+      "aurotrone.chat.history",
       {},
       { timeoutMs: CUSTODIAN_TRANSCRIPT_TIMEOUT_MS },
     );

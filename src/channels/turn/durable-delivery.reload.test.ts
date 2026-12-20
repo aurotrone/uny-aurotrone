@@ -8,7 +8,7 @@ import { type ReplyInputLane, setReplyPayloadMetadata } from "../../auto-reply/r
 import { clearPendingFinalDeliveryAfterSuccess } from "../../auto-reply/reply/dispatch-from-config.pending-final.js";
 import { resolvePendingFinalDeliveryCompletion } from "../../auto-reply/reply/pending-final-delivery.js";
 import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { TelegramAccountConfig } from "../../config/types.telegram.js";
 import * as deliveryAck from "../../infra/outbound/delivery-queue-ack.js";
 import {
@@ -47,12 +47,12 @@ vi.mock("../../utils/sleep.js", async (importOriginal) => ({
   sleep: vi.fn(async () => {}),
 }));
 
-const cfg: OConfig = { channels: { telegram: { enabled: true } } };
+const cfg: AurotroneConfig = { channels: { telegram: { enabled: true } } };
 const connectionReset = () => Object.assign(new Error("socket reset"), { code: "ECONNRESET" });
 
 function setConfig(
   registry: Parameters<typeof setPluginRuntimeLoadContext>[0],
-  config: OConfig,
+  config: AurotroneConfig,
 ) {
   setPluginRuntimeLoadContext(registry, {
     rawConfig: config,
@@ -71,7 +71,7 @@ async function replacementFixture(options?: {
   missingAdmissionConfig?: boolean;
 }) {
   const retired = new PluginInstance("discord");
-  const registryFor = (pluginId: string, plugin: unknown, config?: OConfig) =>
+  const registryFor = (pluginId: string, plugin: unknown, config?: AurotroneConfig) =>
     createTestRegistry([{ pluginId, source: "test", plugin }], config ? { config } : undefined);
   const old = registryFor(
     "discord",
@@ -142,7 +142,7 @@ async function replacementFixture(options?: {
     turn,
     current,
     publication,
-    setConfig: (config: OConfig) => setConfig(current, config),
+    setConfig: (config: AurotroneConfig) => setConfig(current, config),
     sendText,
     beforeSendAttempt,
     deliver,
@@ -311,7 +311,7 @@ describe("final delivery after plugin replacement", () => {
     async (source) => {
       const tool = source === "message tool";
       const fixture = await replacementFixture({ sameGeneration: tool });
-      const successorConfig: OConfig = { ...cfg, logging: { level: "debug" } };
+      const successorConfig: AurotroneConfig = { ...cfg, logging: { level: "debug" } };
       fixture.setConfig(successorConfig);
       const locator = {
         agentId: "main",
@@ -455,12 +455,12 @@ describe("final delivery after plugin replacement", () => {
 
   it("uses publication settings through prepared views and current policy for delivery", async () => {
     const { request, turn, setConfig: configure, deliver, sendText } = await replacementFixture();
-    const withPrefix = (config: OConfig) => ({
+    const withPrefix = (config: AurotroneConfig) => ({
       ...config,
       channels: { telegram: { ...config.channels?.telegram, responsePrefix: "[ACCOUNT]" } },
     });
     request.cfg = withPrefix(cfg);
-    const currentConfig: OConfig = {
+    const currentConfig: AurotroneConfig = {
       ...cfg,
       tools: { fs: { workspaceOnly: true } },
     };
@@ -493,8 +493,8 @@ type TelegramDispatchHttpFixture = {
       finalReply: { text: string };
       allowErrors: boolean;
       telegramCfg: TelegramAccountConfig;
-      cfg: OConfig;
-      onDispatch: (config: OConfig) => void;
+      cfg: AurotroneConfig;
+      onDispatch: (config: AurotroneConfig) => void;
     },
   ) => Promise<unknown>;
 };

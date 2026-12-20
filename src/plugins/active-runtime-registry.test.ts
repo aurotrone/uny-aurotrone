@@ -13,7 +13,7 @@ import {
   cleanupPluginLoaderFixturesForTest,
   clearPluginLoaderCache,
   EMPTY_PLUGIN_SCHEMA,
-  loadOPlugins,
+  loadAurotronePlugins,
   makePluginLoaderTempDir,
   writePlugin,
 } from "./loader.test-fixtures.js";
@@ -130,7 +130,7 @@ it("matches only the loaded executable owner by origin and path", () => {
     rootDir: runtime.dir,
     source: runtime.file,
   });
-  const registry = loadOPlugins(options);
+  const registry = loadAurotronePlugins(options);
   const record = registry.plugins[0]!;
   const manifest = options.manifestRegistry!.plugins[0]!;
   expect(record.status).toBe("loaded");
@@ -182,8 +182,8 @@ it.each(["setup", "full"] as const)(
         },
         { channelPluginLoadIntent },
       );
-    const old = loadOPlugins(options("old"));
-    const next = loadOPlugins(options("new"));
+    const old = loadAurotronePlugins(options("old"));
+    const next = loadAurotronePlugins(options("new"));
     expect(old.plugins[0]?.status).toBe("loaded");
     setActivePluginRegistry(old, "old");
     const reused = getLoadedRuntimePluginRegistry({ loadOptions: options("new") });
@@ -232,7 +232,7 @@ it.each([
       writeJsonFile(path.join(rootDir, "package.json"), {
         aurotrone: { extensions: [`./index.${format}`], setupEntry: `./setup.${format}` },
       });
-      writeJsonFile(path.join(rootDir, "o.plugin.json"), {
+      writeJsonFile(path.join(rootDir, "aurotrone.plugin.json"), {
         id: "bundled-setup",
         channels: ["bundled-setup"],
         configSchema: schema,
@@ -245,7 +245,7 @@ it.each([
     const expectedLabel = (index: number) =>
       preferBuiltPluginArtifacts || index !== 0 ? "built" : "source";
     for (const [loadedIndex, loadedOptions] of options.entries()) {
-      const loaded = loadOPlugins(loadedOptions);
+      const loaded = loadAurotronePlugins(loadedOptions);
       expect(loaded.channels[0]?.plugin.meta.label).toBe(expectedLabel(loadedIndex));
       setActivePluginRegistry(loaded, "canonical-view");
       for (const [requestedIndex, requestedOptions] of options.entries()) {
@@ -278,11 +278,11 @@ it("does not reuse a different explicitly selected bundled entry", () => {
       sourcePreferred: true,
       providers: ["entry-provider"],
     });
-  const old = loadOPlugins(options(runtime.file));
+  const old = loadAurotronePlugins(options(runtime.file));
   expect(old.providers[0]?.provider.label).toBe("Old");
   setActivePluginRegistry(old, "old-entry");
   expect(getLoadedRuntimePluginRegistry({ loadOptions: options(selectedSource) })).toBeUndefined();
-  expect(loadOPlugins(options(selectedSource)).providers[0]?.provider.label).toBe(
+  expect(loadAurotronePlugins(options(selectedSource)).providers[0]?.provider.label).toBe(
     "Selected",
   );
 });
@@ -316,7 +316,7 @@ it("compares the executed artifact after the loader's final staging pass", () =>
     },
     { preferBuiltPluginArtifacts: false },
   );
-  const loaded = loadOPlugins(options);
+  const loaded = loadAurotronePlugins(options);
   expect(loaded.providers[0]?.provider.label).toBe("stage-3");
   setActivePluginRegistry(loaded, "executed-stage");
   expect(getLoadedRuntimePluginRegistry({ loadOptions: options }) === loaded).toBe(true);

@@ -2,7 +2,7 @@ import { resolveAgentDir } from "../agents/agent-scope.js";
 import { resetRegisteredAgentHarnessSessions } from "../agents/harness/registry.js";
 import { acquireAgentRuntimeCleanupRegistries } from "../agents/prepared-model-runtime.js";
 import type { SessionEntry } from "../config/sessions.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getSessionBindingService } from "../infra/outbound/session-binding-service.js";
 import { getGlobalHookRunner } from "../plugins/hook-runner-global.js";
 import { runPluginHostCleanup } from "../plugins/host-hook-cleanup.js";
@@ -13,7 +13,7 @@ import { ensureSessionRuntimeCleanup } from "./session-reset-runtime-cleanup.js"
 import type { GatewaySessionStoreTarget } from "./session-utils-store.types.js";
 
 export async function resetSessionAgentHarnesses(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   target: Pick<GatewaySessionStoreTarget, "agentId" | "canonicalKey">;
   entry: SessionEntry;
   reason: "reset" | "deleted";
@@ -72,7 +72,7 @@ export async function emitSessionUnboundLifecycleEvent(params: {
 }
 
 export async function cleanupSessionBeforeMutation(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   key: string;
   target: GatewaySessionStoreTarget;
   entry: SessionEntry | undefined;

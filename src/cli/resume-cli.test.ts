@@ -47,7 +47,7 @@ const resolvedConnection = {
   token: "resolved-token",
   tlsFingerprint: "sha256:resolved-pin",
 };
-const createHandoff = (sessionKey = session.key, gatewayUrl = "wss://gateway.example/o") =>
+const createHandoff = (sessionKey = session.key, gatewayUrl = "wss://gateway.example/aurotrone") =>
   encodeResumeHandoff({ sessionKey, gatewayUrl });
 
 function expectNoTui(client: ReturnType<typeof createGatewayClient>) {
@@ -137,7 +137,7 @@ describe("runResumeCommand", () => {
 
   it("binds an exact handoff and explicit auth with canonical dashboard presentation", async () => {
     const sessionKey = "agent:main: hostile-'\"$&;|<>^()%![]{}\\`-%PATH% ";
-    const url = "wss://gateway.example/o/$&;=()+,![]{}'`/%25PATH%25";
+    const url = "wss://gateway.example/aurotrone/$&;=()+,![]{}'`/%25PATH%25";
     const client = createGatewayClient([], {
       url: "wss://normalized.example/different-path",
       token: "explicit-token",

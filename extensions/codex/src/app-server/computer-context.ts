@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import type { AgentToolResult } from "o/plugin-sdk/agent-core";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import type { ImageContent } from "o/plugin-sdk/llm";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import type { ImageContent } from "aurotrone/plugin-sdk/llm";
 
 export type CodexComputerContextEpoch = {
   value: number;

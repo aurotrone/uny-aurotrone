@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import path from "node:path";
 import { sha256Hex } from "../infra/crypto-digest.js";
 import { withFileLock } from "../infra/file-lock.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { createManagedHandoffLeaseStore } from "../infra/update-managed-service-handoff-lease.js";
 import { ABSOLUTE_DEADLINE_EXPIRED, awaitWithinDeadline } from "../utils/absolute-deadline.js";
 import { resolveLaunchAgentLabel } from "./launchd-label.js";
@@ -161,7 +161,7 @@ function resolveGatewayServiceOperationLockPath(env: GatewayServiceEnv): string 
         ? `schtasks:${resolveTaskName(env).toLowerCase()}`
         : `systemd:${resolveSystemdServiceName(env)}`;
   return path.join(
-    resolvePreferredOTmpDir({ purpose: "coordination" }),
+    resolvePreferredAurotroneTmpDir({ purpose: "coordination" }),
     `service-lifecycle-${sha256Hex(identity)}`,
   );
 }

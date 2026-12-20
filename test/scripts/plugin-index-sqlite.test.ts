@@ -15,7 +15,7 @@ async function loadPluginIndex(env: Record<string, string> = {}) {
 }
 
 function sqlitePath(root: string) {
-  return path.join(root, "state", "o.sqlite");
+  return path.join(root, "state", "aurotrone.sqlite");
 }
 
 function withSqlite<T>(root: string, action: (db: DatabaseSync) => T): T {
@@ -79,8 +79,8 @@ describe("plugin index SQLite E2E helpers", () => {
   let options: { stateDir: string; configPath: string };
   const readRecords = async () => (await loadPluginIndex()).readPluginInstallRecords(options);
   beforeEach(() => {
-    root = tempRoots.make("o-plugin-index-");
-    options = { stateDir: root, configPath: path.join(root, "o.json") };
+    root = tempRoots.make("aurotrone-plugin-index-");
+    options = { stateDir: root, configPath: path.join(root, "aurotrone.json") };
   });
   it("reads legacy install records when SQLite index state is absent", async () => {
     writeLegacyIndex(

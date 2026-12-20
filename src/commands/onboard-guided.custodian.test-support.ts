@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSuiteLogPathTracker } from "../logging/log-test-helpers.js";
 import { resetLogger } from "../logging/logger.js";
 import { loggingState } from "../logging/state.js";
@@ -59,12 +59,12 @@ const readConfigFileSnapshot = vi.hoisted(() =>
 );
 const localOnboarding = vi.hoisted(() => {
   const states = new Map<string, LocalOnboardingState>();
-  const persisted = { config: undefined as OConfig | undefined };
+  const persisted = { config: undefined as AurotroneConfig | undefined };
   return {
     states,
     persisted,
     read: vi.fn((configPath: string) => states.get(configPath)),
-    readForConfig: vi.fn((configPath: string, config: OConfig) => {
+    readForConfig: vi.fn((configPath: string, config: AurotroneConfig) => {
       const state = states.get(configPath);
       return state?.securityAcknowledgedAt === config.wizard?.securityAcknowledgedAt
         ? state
@@ -121,17 +121,17 @@ const localOnboarding = vi.hoisted(() => {
 });
 const withConfigMutationExclusive = vi.hoisted(() =>
   vi.fn(
-    async (effect: (config: OConfig) => Promise<unknown>) =>
+    async (effect: (config: AurotroneConfig) => Promise<unknown>) =>
       await effect(localOnboarding.persisted.config ?? {}),
   ),
 );
 
-const logPathTracker = createSuiteLogPathTracker("o-guided-onboard-log-");
+const logPathTracker = createSuiteLogPathTracker("aurotrone-guided-onboard-log-");
 
 vi.mock("../config/config.js", () => ({ readConfigFileSnapshot, withConfigMutationExclusive }));
 vi.mock("../wizard/setup.shared.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../wizard/setup.shared.js")>()),
-  writeWizardConfigFile: vi.fn(async (config: OConfig) => {
+  writeWizardConfigFile: vi.fn(async (config: AurotroneConfig) => {
     localOnboarding.persisted.config = config;
     return { nextConfig: config };
   }),
@@ -143,7 +143,7 @@ vi.mock("../state/local-onboarding-state.js", () => ({
   completeLocalOnboarding: localOnboarding.complete,
 }));
 vi.mock("./onboard-agent.js", () => ({
-  ensureOnboardingAgent: async ({ config }: { config: OConfig }) => ({
+  ensureOnboardingAgent: async ({ config }: { config: AurotroneConfig }) => ({
     config: {
       ...config,
       agents: { ...config.agents, entries: { main: {} } },
@@ -155,7 +155,7 @@ vi.mock("./onboard-agent.js", () => ({
 }));
 
 vi.mock("./onboard-helpers.js", () => ({
-  DEFAULT_WORKSPACE: "/tmp/o-workspace",
+  DEFAULT_WORKSPACE: "/tmp/aurotrone-workspace",
   printWizardHeader: vi.fn(),
 }));
 
@@ -198,7 +198,7 @@ function detection(
     manualProviders: [],
     authOptions: [],
     recommendedInstalls: [],
-    workspace: "/tmp/o-workspace",
+    workspace: "/tmp/aurotrone-workspace",
     setupComplete: false,
     ...overrides,
   };
@@ -273,7 +273,7 @@ function setupDeps(params: {
       recommendedInstalls: [],
       manualProviders: [],
       authOptions: [],
-      workspace: "/tmp/o-workspace",
+      workspace: "/tmp/aurotrone-workspace",
       setupComplete: false,
     })),
     detect: params.detect ?? vi.fn(async () => detection()),
@@ -290,13 +290,13 @@ function setupDeps(params: {
       }),
     persistRiskAcknowledgement:
       params.persistRiskAcknowledgement ??
-      vi.fn(async (config: OConfig) => {
+      vi.fn(async (config: AurotroneConfig) => {
         localOnboarding.persisted.config = config;
         return config.wizard?.securityAcknowledgedAt;
       }),
     runSetupMemoryImportStep,
     runMemorySetupFlow:
-      params.runMemorySetupFlow ?? vi.fn(async (config: OConfig) => config),
+      params.runMemorySetupFlow ?? vi.fn(async (config: AurotroneConfig) => config),
     runAppRecommendations:
       params.runAppRecommendations ??
       vi.fn(async ({ config }) => ({ config, commitResult: vi.fn(async () => undefined) })),

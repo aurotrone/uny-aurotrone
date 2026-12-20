@@ -1,7 +1,7 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.chat.ChatComposerOwner
-import ai.o.app.i18n.nativeString
+import ai.aurotrone.app.chat.ChatComposerOwner
+import ai.aurotrone.app.i18n.nativeString
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -31,29 +31,29 @@ import java.security.MessageDigest
 import java.util.UUID
 
 internal const val actionOpenConversationNotification =
-  "ai.o.app.action.OPEN_CONVERSATION_NOTIFICATION"
+  "ai.aurotrone.app.action.OPEN_CONVERSATION_NOTIFICATION"
 internal const val actionConsumeConversationNotification =
-  "ai.o.app.action.CONSUME_CONVERSATION_NOTIFICATION"
+  "ai.aurotrone.app.action.CONSUME_CONVERSATION_NOTIFICATION"
 internal const val actionReplyConversationNotification =
-  "ai.o.app.action.REPLY_CONVERSATION_NOTIFICATION"
+  "ai.aurotrone.app.action.REPLY_CONVERSATION_NOTIFICATION"
 
-private const val extraGatewayStableId = "ai.o.app.extra.CONVERSATION_GATEWAY_ID"
-private const val extraAgentId = "ai.o.app.extra.CONVERSATION_AGENT_ID"
-private const val extraSessionKey = "ai.o.app.extra.CONVERSATION_SESSION_KEY"
-private const val extraRunId = "ai.o.app.extra.CONVERSATION_RUN_ID"
-private const val extraLaunchToken = "ai.o.app.extra.CONVERSATION_LAUNCH_TOKEN"
-private const val extraPublicationGeneration = "ai.o.app.extra.CONVERSATION_PUBLICATION_GENERATION"
-private const val remoteInputReply = "ai.o.app.remote_input.CONVERSATION_REPLY"
+private const val extraGatewayStableId = "ai.aurotrone.app.extra.CONVERSATION_GATEWAY_ID"
+private const val extraAgentId = "ai.aurotrone.app.extra.CONVERSATION_AGENT_ID"
+private const val extraSessionKey = "ai.aurotrone.app.extra.CONVERSATION_SESSION_KEY"
+private const val extraRunId = "ai.aurotrone.app.extra.CONVERSATION_RUN_ID"
+private const val extraLaunchToken = "ai.aurotrone.app.extra.CONVERSATION_LAUNCH_TOKEN"
+private const val extraPublicationGeneration = "ai.aurotrone.app.extra.CONVERSATION_PUBLICATION_GENERATION"
+private const val remoteInputReply = "ai.aurotrone.app.remote_input.CONVERSATION_REPLY"
 private const val notificationIntentScheme = "aurotrone"
 private const val notificationIntentAuthority = "conversation-notification"
 private const val notificationIntentOpenPath = "open"
 private const val notificationIntentReplyPath = "reply-v2"
 private const val legacyNotificationIntentReplyPath = "reply"
-private const val conversationChannelId = "o.chat.replies"
+private const val conversationChannelId = "aurotrone.chat.replies"
 private const val conversationNotificationId = 1
-private const val conversationNotificationTagPrefix = "o.chat."
-private const val conversationShortcutPrefix = "o-chat-"
-private const val conversationGroup = "o.chat"
+private const val conversationNotificationTagPrefix = "aurotrone.chat."
+private const val conversationShortcutPrefix = "aurotrone-chat-"
+private const val conversationGroup = "aurotrone.chat"
 private const val replyTimeoutMs = 5_000L
 private const val replyRecoveryTimeoutMs = 1_000L
 private const val maxTargetPartLength = 2_048
@@ -446,7 +446,7 @@ internal class ConversationReplyNotifier(
       conversationGenerationRequestCode,
       Intent()
         .setClass(context, ConversationReplyReceiver::class.java)
-        .setAction("ai.o.app.action.CONVERSATION_PUBLICATION_GENERATION")
+        .setAction("ai.aurotrone.app.action.CONVERSATION_PUBLICATION_GENERATION")
         .setData("$notificationIntentScheme://$notificationIntentAuthority/generation/${target.conversationDigest}".toUri()),
       flags or PendingIntent.FLAG_IMMUTABLE,
     )

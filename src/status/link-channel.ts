@@ -2,11 +2,11 @@ import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
 import { resolveInspectedChannelAccount } from "../channels/account-inspection.js";
 import { resolveChannelDefaultAccountId } from "../channels/plugins/helpers.js";
 import { listReadOnlyChannelPluginsForConfigAsync } from "../channels/plugins/read-only.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export async function resolveLinkChannelContext(
-  cfg: OConfig,
-  options: { sourceConfig?: OConfig } = {},
+  cfg: AurotroneConfig,
+  options: { sourceConfig?: AurotroneConfig } = {},
 ) {
   const sourceConfig = options.sourceConfig ?? cfg;
   for (const plugin of await listReadOnlyChannelPluginsForConfigAsync(cfg, {

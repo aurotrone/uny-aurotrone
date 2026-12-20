@@ -16,13 +16,13 @@ import type { observeDiagnosticsTimelinePhases } from "../infra/diagnostics-time
 import { getSqliteDatabaseAdmissionSourceForPath } from "../infra/sqlite-database-admission.js";
 import type { DatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
 import { assertDatabaseFileIdentity } from "../infra/sqlite-worker-identity.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import { prepareOAgentDatabaseRegistrySnapshotRead } from "../state/o-agent-db-registry-listing.js";
-import { registerOAgentDatabaseReadCandidateResource } from "../state/o-agent-db-resources.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { prepareAurotroneAgentDatabaseRegistrySnapshotRead } from "../state/aurotrone-agent-db-registry-listing.js";
+import { registerAurotroneAgentDatabaseReadCandidateResource } from "../state/aurotrone-agent-db-resources.js";
 import {
-  getPendingOAgentDatabasePreparation,
-  readPendingOAgentDatabaseIdentity,
-} from "../state/o-agent-execution.js";
+  getPendingAurotroneAgentDatabasePreparation,
+  readPendingAurotroneAgentDatabaseIdentity,
+} from "../state/aurotrone-agent-execution.js";
 import { SessionMutationFactsUnavailableError } from "./session-sharing-incognito.js";
 import type {
   SessionFactsRequest,
@@ -160,7 +160,7 @@ export function createSessionSharingFactAcquisition(
               source.identity === readMissingDatabaseIdentity() &&
               source.schemaVersion === AUROTRONE_AGENT_SCHEMA_VERSION,
           ));
-      const registry = prepareOAgentDatabaseRegistrySnapshotRead({ env }, registryFilter);
+      const registry = prepareAurotroneAgentDatabaseRegistrySnapshotRead({ env }, registryFilter);
       if (storage) {
         const { followRegistration, assertCurrent } = registry;
         params.releases.push(
@@ -178,16 +178,16 @@ export function createSessionSharingFactAcquisition(
       if (
         storageReady !== undefined ||
         getSqliteDatabaseAdmissionSourceForPath(candidate.path) ||
-        readPendingOAgentDatabaseIdentity(candidate.physicalPath)
+        readPendingAurotroneAgentDatabaseIdentity(candidate.physicalPath)
       ) {
         return undefined;
       }
-      return getPendingOAgentDatabasePreparation(candidate.physicalPath);
+      return getPendingAurotroneAgentDatabasePreparation(candidate.physicalPath);
     },
     retainCandidate(candidate: SessionStoreReadCandidate) {
       for (const pathname of new Set([candidate.path, candidate.physicalPath])) {
         params.releases.push(
-          registerOAgentDatabaseReadCandidateResource({
+          registerAurotroneAgentDatabaseReadCandidateResource({
             ...candidate,
             path: pathname,
             revoke: params.release,

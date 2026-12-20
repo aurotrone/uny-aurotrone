@@ -1,6 +1,6 @@
-import type { Channel } from "../../../packages/o-id-protocol/src/index.js";
-import type { GatewayOIdConfig } from "../../config/types.gateway.js";
-import { isOIdEnabled } from "../../shared/o-id-policy.js";
+import type { Channel } from "../../../packages/aurotrone-id-protocol/src/index.js";
+import type { GatewayAurotroneIdConfig } from "../../config/types.gateway.js";
+import { isAurotroneIdEnabled } from "../../shared/aurotrone-id-policy.js";
 import type { AuthorityRefusal } from "./authority-result.js";
 import type { createServiceGatewayKey } from "./service-gateway-key.js";
 
@@ -18,7 +18,7 @@ const refusal = (code: string, detail: string): AuthorityRefusal => ({ ok: false
 export async function checkAuroName(params: {
   channel: Channel | undefined;
   request: AuroNameRequest;
-  config: GatewayOIdConfig | undefined;
+  config: GatewayAurotroneIdConfig | undefined;
   signal: AbortSignal;
   gatewayKey: ReturnType<typeof createServiceGatewayKey>;
 }): Promise<AuroNameCheck | AuthorityRefusal> {
@@ -26,8 +26,8 @@ export async function checkAuroName(params: {
   if (channel !== "local_operator") {
     return refusal("not_local_operator", "Make reachable only works on this machine");
   }
-  if (!isOIdEnabled(config) || !config?.loaderDomain || !config.discoveryUrl) {
-    return refusal("unconfigured", "set gateway.oId.loaderDomain and discoveryUrl first");
+  if (!isAurotroneIdEnabled(config) || !config?.loaderDomain || !config.discoveryUrl) {
+    return refusal("unconfigured", "set gateway.aurotroneId.loaderDomain and discoveryUrl first");
   }
   if (!request.enrollmentCode || !request.name) {
     return refusal("malformed", "a link code and a auro name are required");

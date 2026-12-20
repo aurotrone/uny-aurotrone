@@ -10,15 +10,15 @@ import {
   insertProjectRegistryInDatabase,
 } from "../../projects/project-registry.kernel.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
-import type { OConfig } from "../types.o.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import {
   loadSessionEntry,
   replaceSessionEntry,
@@ -30,16 +30,16 @@ import { migrateManagedWorktreeCanonicalWorkspaces } from "./worktree-workspace-
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
 
 function migration(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   storePath: string,
   agentId = "main",
@@ -48,7 +48,7 @@ function migration(
     migrateManagedWorktreeCanonicalWorkspaces({ agentId, cfg, env, storePath, mode: "doctor-fix" });
 }
 function worktreeEntry(sessionId: string, repoRoot: string, id = "legacy", updatedAt = 10) {
-  return { sessionId, updatedAt, worktree: { id, branch: `o/${id}`, repoRoot } };
+  return { sessionId, updatedAt, worktree: { id, branch: `aurotrone/${id}`, repoRoot } };
 }
 async function mkdir(...directories: string[]) {
   await Promise.all(directories.map((directory) => fs.mkdir(directory, { recursive: true })));
@@ -63,7 +63,7 @@ function createFixture(prefix: string) {
 }
 
 async function createManagedFixture(id: string) {
-  const { root, stateDir, env } = createFixture(`o-${id}-workspace-`);
+  const { root, stateDir, env } = createFixture(`aurotrone-${id}-workspace-`);
   const repoRoot = path.join(root, "repo");
   const agentWorkspace = path.join(root, "agent-default");
   const requestedWorkspace = path.join(repoRoot, "packages", "app");
@@ -73,7 +73,7 @@ async function createManagedFixture(id: string) {
   const storePath = path.join(stateDir, "agents", "main", "sessions", "sessions.json");
   const sessionKey = `agent:main:dashboard:${id}`;
   const scope = { agentId: "main", env, sessionKey, storePath };
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { entries: { main: { workspace: agentWorkspace } } },
     session: { store: storePath },
   };
@@ -83,7 +83,7 @@ async function createManagedFixture(id: string) {
     repoFingerprint: "0123456789abcdef",
     repoRoot,
     path: worktreeRoot,
-    branch: `o/${id}`,
+    branch: `aurotrone/${id}`,
     baseRef: "HEAD",
     ownerKind: "session",
     ownerId: sessionKey,
@@ -123,10 +123,10 @@ it("backfills a nested requested workspace once instead of using the agent defau
 });
 
 it("repairs a foreign logical row in its source partition without changing a same-key sibling", async () => {
-  const { root, stateDir, env } = createFixture("o-worktree-source-partition-");
+  const { root, stateDir, env } = createFixture("aurotrone-worktree-source-partition-");
   const storePath = path.join(stateDir, "shared.json");
   const workspace = path.join(root, "ops-workspace");
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: { main: {}, ops: { workspace } },
@@ -162,10 +162,10 @@ it("repairs a foreign logical row in its source partition without changing a sam
 });
 
 it("backfills each logical owner's workspace in a shared SQLite store", async () => {
-  const { root, stateDir, env } = createFixture("o-shared-worktree-workspace-migration-");
+  const { root, stateDir, env } = createFixture("aurotrone-shared-worktree-workspace-migration-");
   const storePath = path.join(stateDir, "shared.sqlite");
   const agents = ["main", "ops"].map((id) => ({ id, workspace: path.join(root, id) }));
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: Object.fromEntries(agents.map(({ id, workspace }) => [id, { workspace }])),
@@ -211,7 +211,7 @@ async function createRegisteredProjectMigrationFixture() {
   const otherSpawnedCwd = path.join(worktreeRoot, "packages", "other");
   await mkdir(otherRepoRoot, otherSpawnedCwd);
   ensureProjectRegistrySchema({ env });
-  const [project, otherProject] = runOStateWriteTransaction(
+  const [project, otherProject] = runAurotroneStateWriteTransaction(
     ({ db }) => {
       const register = (projectRoot: string) =>
         insertProjectRegistryInDatabase(db, {

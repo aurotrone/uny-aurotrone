@@ -1,6 +1,6 @@
 import { setImmediate } from "node:timers/promises";
-import { runWithAsyncWorkResources } from "o/plugin-sdk/agent-harness-tool-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { runWithAsyncWorkResources } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { expect, it, vi } from "vitest";
 import { createCodexTestBindingStore } from "./session-binding.test-helpers.js";
 

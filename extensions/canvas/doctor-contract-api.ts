@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginDoctorStateMigration } from "o/plugin-sdk/runtime-doctor-migrations";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import {
   listLegacyCanvasDocumentIds,
   migrateCanvasHostConfig,
@@ -22,8 +22,8 @@ export const legacyConfigRules = [
   })),
 ];
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: OConfig }): {
-  config: OConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
+  config: AurotroneConfig;
   changes: string[];
 } {
   return migrateCanvasHostConfig(cfg) ?? { config: cfg, changes: [] };
@@ -70,7 +70,7 @@ export const stateMigrations: PluginDoctorStateMigration[] = [
       if (documentIds.length === 0) {
         return { changes, warnings };
       }
-      const { pathExists } = await import("o/plugin-sdk/text-utility-runtime");
+      const { pathExists } = await import("aurotrone/plugin-sdk/text-utility-runtime");
 
       const coreDir = path.resolve(params.stateDir, "canvas", "documents");
       await fs.mkdir(coreDir, { recursive: true });

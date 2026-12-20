@@ -1,5 +1,5 @@
 import type { ClientOptions, RequestContext } from "@microsoft/teams.common";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { startMSTeamsQaBotFrameworkServer } from "./qa/bot-framework-server.js";
 import { sendMSTeamsActivityWithReference } from "./sdk-proactive.js";
@@ -19,7 +19,7 @@ function federatedCredentials(
   return { type: "federated", appId: "test-app-id", tenantId: "test-tenant", ...options };
 }
 
-const privateQaRuntimeSymbol = Symbol.for("o.msteams.privateQaRuntime");
+const privateQaRuntimeSymbol = Symbol.for("aurotrone.msteams.privateQaRuntime");
 const privateQaBotToken = [
   Buffer.from(JSON.stringify({ alg: "none", typ: "JWT" })).toString("base64url"),
   Buffer.from(JSON.stringify({ appid: "test-app-id", tid: "test-tenant" })).toString("base64url"),
@@ -32,8 +32,8 @@ const { readSecretFile } = vi.hoisted(() => ({
     .mockResolvedValue("-----BEGIN RSA PRIVATE KEY-----\nfake-key\n-----END RSA PRIVATE KEY-----"),
 }));
 
-vi.mock("o/plugin-sdk/secret-file", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/secret-file")>();
+vi.mock("aurotrone/plugin-sdk/secret-file", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/secret-file")>();
   return {
     ...actual,
     readSecretFile,

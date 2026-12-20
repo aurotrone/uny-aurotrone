@@ -6,7 +6,7 @@ import { listReadOnlyChannelPluginsForConfigAsync } from "../channels/plugins/re
 import type { AnyChannelPlugin as ChannelPlugin } from "../channels/plugins/types.plugin.js";
 import { inspectReadOnlyChannelAccount } from "../channels/read-only-account-inspect.js";
 import { resolveNativeSkillsEnabled } from "../config/commands.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { AgentToolsConfig } from "../config/types.tools.js";
 import type { InstallRecordBase } from "../config/zod-schema.installs.js";
 import { readHookInstalls } from "../hooks/installs.js";
@@ -23,8 +23,8 @@ import {
 import type { SecurityAuditFinding } from "./audit.types.js";
 import { listInstalledPluginDirs } from "./installed-plugin-dirs.js";
 
-function readChannelCommandSetting(cfg: OConfig, channelId: string): unknown {
-  const channelCfg = cfg.channels?.[channelId as keyof NonNullable<OConfig["channels"]>];
+function readChannelCommandSetting(cfg: AurotroneConfig, channelId: string): unknown {
+  const channelCfg = cfg.channels?.[channelId as keyof NonNullable<AurotroneConfig["channels"]>];
   if (!channelCfg || typeof channelCfg !== "object" || Array.isArray(channelCfg)) {
     return undefined;
   }
@@ -36,7 +36,7 @@ function readChannelCommandSetting(cfg: OConfig, channelId: string): unknown {
 }
 
 async function isChannelPluginConfigured(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   plugin: ChannelPlugin,
 ): Promise<boolean> {
   const accountIds = plugin.config.listAccountIds(cfg);
@@ -99,7 +99,7 @@ async function isChannelPluginConfigured(
 }
 
 function resolveEnabledExtensionPluginIds(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   pluginDirs: string[];
 }): string[] {
   const normalized = normalizePluginsConfig(params.cfg.plugins);
@@ -197,7 +197,7 @@ async function collectNpmInstallFindings(
 }
 
 export async function collectPluginsTrustFindings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   stateDir: string;
 }): Promise<SecurityAuditFinding[]> {
   const findings: SecurityAuditFinding[] = [];
@@ -312,7 +312,7 @@ export async function collectPluginsTrustFindings(params: {
       const pluginGroups = buildPluginToolGroups({
         tools: enabledExtensionPluginIds.flatMap((id) => {
           const pluginId = normalizePluginId(id).toLowerCase();
-          return (declaredTools.get(pluginId) ?? [`__o_plugin_probe_${pluginId}__`]).map(
+          return (declaredTools.get(pluginId) ?? [`__aurotrone_plugin_probe_${pluginId}__`]).map(
             (name) => ({ name, pluginId }),
           );
         }),

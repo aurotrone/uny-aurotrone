@@ -11,7 +11,7 @@ export async function reviveAgentDatabasesAfterConfigCommit(
     return;
   }
   try {
-    const { reviveAgentDatabases } = await import("../state/o-agent-db-readers.js");
+    const { reviveAgentDatabases } = await import("../state/aurotrone-agent-db-readers.js");
     await reviveAgentDatabases(returningAgents);
   } catch (error) {
     warn(

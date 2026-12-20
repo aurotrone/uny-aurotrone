@@ -39,7 +39,7 @@ suite.define(() => {
       const response = await page.goto(`${suite.server.baseUrl}chat`);
       expect(response?.headers()["content-security-policy"]).toMatch(/script-src [^;]*'sha256-/u);
       await gateway.waitForRequest("sessions.messages.subscribe");
-      const image = page.locator("o-mermaid img");
+      const image = page.locator("aurotrone-mermaid img");
       const failure = page.getByText(/check proxy or authentication rules/u);
       await image.or(failure).waitFor({ timeout: 25_000 });
       expect(frameRequests).toEqual([]);
@@ -87,7 +87,7 @@ suite.define(() => {
 
         await page.unroute(blockedScript);
         await page.reload();
-        const image = page.locator("o-mermaid img");
+        const image = page.locator("aurotrone-mermaid img");
         await image.waitFor({ timeout: 25_000 });
         await image.evaluate((element: HTMLImageElement) => element.decode());
         expect(await failure.count()).toBe(0);

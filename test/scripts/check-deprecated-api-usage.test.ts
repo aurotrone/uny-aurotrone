@@ -7,7 +7,7 @@ import { createScriptTestHarness } from "./test-helpers.js";
 import { writeFixtureFiles } from "./z0632-fixtures.test-support.js";
 
 const { createTempDir } = createScriptTestHarness();
-const inbound = "o/plugin-sdk/inbound-reply-dispatch";
+const inbound = "aurotrone/plugin-sdk/inbound-reply-dispatch";
 
 it("scans overlapping roots once and reports violations in rule/root order", () => {
   const root = fs.realpathSync(createTempDir("deprecated-guard-"));
@@ -15,7 +15,7 @@ it("scans overlapping roots once and reports violations in rule/root order", () 
   writeFixtureFiles(root, {
     "src/a.ts": `import { x } from "${inbound}";\nimport { y } from "@${inbound}";\ndeliverOutboundPayloads();`,
     "extensions/probe/a.ts": `export { x } from "${inbound}";\ndeliverOutboundPayloads();`,
-    "packages/a.ts": `import { x } from "o/plugin-sdk/agent-media-payload";\ndeliverOutboundPayloads();`,
+    "packages/a.ts": `import { x } from "aurotrone/plugin-sdk/agent-media-payload";\ndeliverOutboundPayloads();`,
     "src/infra/outbound/deliver.ts": "deliverOutboundPayloads();",
     "src/a.test.ts": "deliverOutboundPayloads();",
     "account-source-io.mjs": `import fs from "node:fs";
@@ -73,7 +73,7 @@ syncBuiltinESMExports();
 
 it("reports SDK import syntax without widening the public bans", () => {
   const root = fs.realpathSync(createTempDir("deprecated-report-"));
-  const sdk = "o/plugin-sdk/agent-runtime";
+  const sdk = "aurotrone/plugin-sdk/agent-runtime";
   writeFixtureFiles(root, {
     "extensions/probe/usage.ts": [
       `import type { A } from "${sdk}";`,
@@ -89,7 +89,7 @@ it("reports SDK import syntax without widening the public bans", () => {
       `const text = 'require("${sdk}")';`,
       `import "${sdk}-extra";`,
     ].join("\n"),
-    "extensions/probe/escaped.ts": String.raw`import "o/plugin-sdk/agent\u002druntime";`,
+    "extensions/probe/escaped.ts": String.raw`import "aurotrone/plugin-sdk/agent\u002druntime";`,
     "src/ignored.test.ts": `import "${sdk}";`,
   });
   const run = () =>

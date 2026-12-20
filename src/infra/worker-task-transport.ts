@@ -1,7 +1,7 @@
 import type { MessagePort } from "node:worker_threads";
 import type { DatabaseEngineSelection } from "./database-engine/context.js";
 
-export const WORKER_TASK_PORT_MESSAGE = "o.worker-task-port";
+export const WORKER_TASK_PORT_MESSAGE = "aurotrone.worker-task-port";
 
 export type WorkerTaskContext = {
   collectWorkerMetrics?: boolean;

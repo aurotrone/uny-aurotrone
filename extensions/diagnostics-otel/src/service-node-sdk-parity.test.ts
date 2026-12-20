@@ -34,7 +34,7 @@ async function capturePrivateProviderSpans(emit: (tracer: Tracer) => void, sampl
     ...resolveTraceOptions(sampleRate),
     spanProcessors: [new SimpleSpanProcessor({ exporter })],
   });
-  emit(provider.getTracer("o-private-provider-parity"));
+  emit(provider.getTracer("aurotrone-private-provider-parity"));
   await provider.forceFlush();
   const spans = [...exporter.getFinishedSpans()];
   await provider.shutdown();

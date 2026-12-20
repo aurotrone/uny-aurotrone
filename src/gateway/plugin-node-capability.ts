@@ -15,7 +15,7 @@ import {
   type GatewayPolicyClient,
 } from "./server/ws-policy-close.js";
 
-export const PLUGIN_NODE_CAPABILITY_PATH_PREFIX = "/__o__/cap";
+export const PLUGIN_NODE_CAPABILITY_PATH_PREFIX = "/__aurotrone__/cap";
 const PLUGIN_NODE_CAPABILITY_QUERY_PARAM = "oc_cap";
 export const DEFAULT_PLUGIN_NODE_CAPABILITY_TTL_MS = 10 * 60_000;
 

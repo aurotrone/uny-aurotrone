@@ -1,11 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolvePluginRuntimeProcessAssetUrl } from "o/plugin-sdk/process-runtime";
+import { resolvePluginRuntimeProcessAssetUrl } from "aurotrone/plugin-sdk/process-runtime";
 
 function isMxcPluginRoot(dir: string): boolean {
   return (
-    fs.existsSync(path.join(dir, "o.plugin.json")) &&
+    fs.existsSync(path.join(dir, "aurotrone.plugin.json")) &&
     fs.existsSync(path.join(dir, "package.json"))
   );
 }

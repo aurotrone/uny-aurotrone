@@ -88,7 +88,7 @@ async function updatePanel(
 }
 
 function mountPanel() {
-  const panel = document.createElement("o-chat-files-panel");
+  const panel = document.createElement("aurotrone-chat-files-panel");
   panel.tabsInHeader = false;
   panel.activeId = "file:same.ts";
   panel.previews = [
@@ -111,7 +111,7 @@ async function readFile(state: SessionWorkspaceHost, path: string, line?: number
 }
 
 function mountWorkspacePanel(state: SessionWorkspaceHost, presentation?: "desktop") {
-  const panel = document.createElement("o-chat-files-panel");
+  const panel = document.createElement("aurotrone-chat-files-panel");
   const sync = () => {
     const workspace = getSessionWorkspace(state);
     panel.previews = workspace.previews;
@@ -439,7 +439,7 @@ describe("workspace file tabs", () => {
   it.each(["managed", "unmanaged", "repository", "denied"] as const)(
     "validates a document link before reusing a dirty target (%s)",
     async (scope) => {
-      const toast = document.body.appendChild(document.createElement("o-toast-host"));
+      const toast = document.body.appendChild(document.createElement("aurotrone-toast-host"));
       const { state, response, getFile, workspace } = fileFixture(
         "reports/evidence.md",
         "Disk evidence",
@@ -534,7 +534,7 @@ describe("workspace file tabs", () => {
   ])(
     "keeps rootless document target $link explicit and native-authorized",
     async ({ path, link, request }) => {
-      const toast = document.body.appendChild(document.createElement("o-toast-host"));
+      const toast = document.body.appendChild(document.createElement("aurotrone-toast-host"));
       const { state, response, getFile, workspace } = fileFixture(path, "# Report", true);
       response.root = undefined;
       const preview = await openSessionWorkspaceFile(state, { path });
@@ -763,12 +763,12 @@ describe("workspace file tabs", () => {
     void openSessionWorkspaceFile(state, { path: "retry.txt" });
     document.body.append(panel);
     await waitForSolid(() =>
-      expect(panel.querySelector("o-panel-loading-skeleton")).not.toBeNull(),
+      expect(panel.querySelector("aurotrone-panel-loading-skeleton")).not.toBeNull(),
     );
     const preview = getSessionWorkspace(state).previews[0]!;
     first.reject(new Error("temporary failure"));
     await waitForSolid(() => expect(panel.textContent).toContain("temporary failure"));
-    const browse = panel.querySelector<HTMLButtonElement>("o-panel-empty-state button");
+    const browse = panel.querySelector<HTMLButtonElement>("aurotrone-panel-empty-state button");
     expect(browse?.textContent).toBe("Browse files");
     browse!.focus();
     browse!.click();
@@ -799,7 +799,7 @@ describe("workspace file tabs", () => {
     const a = openPreview(state, "a.md", true);
     const b = openPreview(state, "b.txt");
     const Draft = () => Object.assign(document.createElement("textarea"), { textContent: "draft" });
-    const panel = document.createElement("o-chat-files-panel");
+    const panel = document.createElement("aurotrone-chat-files-panel");
     Object.assign(panel, {
       previews: getSessionWorkspace(state).previews,
       activeId: a.id,
@@ -853,7 +853,7 @@ describe("workspace file tabs", () => {
     "handles %s while an App close is awaiting teardown",
     async (outcome) => {
       const pending = createDeferred();
-      const panel = document.createElement("o-chat-files-panel");
+      const panel = document.createElement("aurotrone-chat-files-panel");
       const app = document.createElement("mcp-app-view");
       const connectedAtTeardown: boolean[] = [];
       const teardown = vi.fn(() => {

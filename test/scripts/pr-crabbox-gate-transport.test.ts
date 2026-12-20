@@ -22,7 +22,7 @@ exit "$command_status"
 `;
 const earlyBootstrap = bootstrap.replace("command_status=0", "false\ncommand_status=0");
 
-const temporaryDirectory = () => tempDirs.make("o-gate-transport-");
+const temporaryDirectory = () => tempDirs.make("aurotrone-gate-transport-");
 const execution = { bin: process.execPath, env: process.env };
 const literal = "$HOME `false` $(false)";
 
@@ -50,14 +50,14 @@ describe.skipIf(process.platform !== "linux")("Crabbox Linux launcher", () => {
     const result = launch(command, source);
     expect(result).toMatchObject({
       status: exitCode,
-      stdout: `head:${headSha} command:o_gate\n${output}cleanup:${exitCode}\n`,
+      stdout: `head:${headSha} command:aurotrone_gate\n${output}cleanup:${exitCode}\n`,
       ...(exitCode === 0 ? { stderr: "" } : {}),
     });
   });
 
   it("runs a payload larger than the Linux single-argument limit as exact script bytes", () => {
     const output = path.join(temporaryDirectory(), "command.sh");
-    const command = `set -euo pipefail\n#${"x".repeat(600_000)}\ncat /dev/fd/3 > '${output}'\n! declare -F o_gate`;
+    const command = `set -euo pipefail\n#${"x".repeat(600_000)}\ncat /dev/fd/3 > '${output}'\n! declare -F aurotrone_gate`;
     const result = launch(command);
     expect(result.status).toBe(0);
     expect(readFileSync(output, "utf8")).toBe(`${command}\n`);

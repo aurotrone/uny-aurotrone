@@ -1,4 +1,4 @@
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import type { TelegramChannelConfig } from "./bot.config.test-support.js";
 
 export const openDirect = (): TelegramChannelConfig => ({ dmPolicy: "open", allowFrom: ["*"] });
@@ -25,7 +25,7 @@ export const botIdentity = {
   id: 999,
   is_bot: true,
   first_name: "Aurotrone",
-  username: "o_bot",
+  username: "aurotrone_bot",
 };
 export function inboundMessage(overrides: Record<string, unknown> = {}) {
   return {
@@ -75,10 +75,10 @@ export type TelegramTestMiddleware = (
 
 type MiddlewareUseSpy = { mock: { calls: unknown[][] } };
 
-type ChannelInboundModule = typeof import("o/plugin-sdk/channel-inbound");
+type ChannelInboundModule = typeof import("aurotrone/plugin-sdk/channel-inbound");
 type ChannelInboundRunParams = Parameters<ChannelInboundModule["runChannelInboundEvent"]>[0];
 type BufferedReplyDispatcher =
-  typeof import("o/plugin-sdk/reply-dispatch-runtime").dispatchReplyWithBufferedBlockDispatcher;
+  typeof import("aurotrone/plugin-sdk/reply-dispatch-runtime").dispatchReplyWithBufferedBlockDispatcher;
 
 export function makeTelegramKeyedStoreTestMock<Value>(
   overrides: Partial<PluginStateKeyedStore<Value, 2>> = {},
@@ -121,7 +121,7 @@ export async function runTelegramChannelInboundEventWithHarness(
           return resolved;
         }
         const plan =
-          resolved as unknown as import("o/plugin-sdk/channel-inbound").ChannelInboundTurnPlan<"provider_message_sending">;
+          resolved as unknown as import("aurotrone/plugin-sdk/channel-inbound").ChannelInboundTurnPlan<"provider_message_sending">;
         return {
           ...plan,
           runDispatch: async () =>
@@ -179,7 +179,7 @@ export function createTelegramCallbackContext(params: {
         ? {}
         : { update: { update_id: params.updateId, callback_query: callbackQuery } }),
     callbackQuery,
-    me: { username: "o_bot" },
+    me: { username: "aurotrone_bot" },
     getFile: async () => ({ download: async () => new Uint8Array() }),
   };
 }

@@ -1,12 +1,12 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import {
   deleteSessionEntry,
   patchSessionEntry,
   resolveStorePath,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { observeHostDataSql } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { observeHostDataSql } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { Type } from "typebox";
 import { afterEach, expect, it, vi } from "vitest";
 import { createCodexDynamicToolBridge } from "./dynamic-tools.js";

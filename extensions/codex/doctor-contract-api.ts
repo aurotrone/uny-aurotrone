@@ -1,9 +1,9 @@
 import { statSync } from "node:fs";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginDoctorStateMigration } from "o/plugin-sdk/runtime-doctor-migrations";
-import { asNullableRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { resolveConfigDir, resolveUserPath } from "o/plugin-sdk/text-utility-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolveConfigDir, resolveUserPath } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { codexOrphanedSessionBindingMigration } from "./src/migration/session-binding-orphans.js";
 
 type LegacyConfigRule = {
@@ -29,7 +29,7 @@ function isStaleManagedCodexGenerationCommand(command: unknown): boolean {
     if (
       !name ||
       !child ||
-      !/^o-codex-8902d781d4__o-generation__g-[a-f0-9]{16}$/u.test(name)
+      !/^aurotrone-codex-8902d781d4__aurotrone-generation__g-[a-f0-9]{16}$/u.test(name)
     ) {
       return false;
     }
@@ -142,8 +142,8 @@ export const legacyConfigRules: LegacyConfigRule[] = [
   },
 ];
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: OConfig }): {
-  config: OConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
+  config: AurotroneConfig;
   changes: string[];
 } {
   const rawEntry = asNullableRecord(cfg.plugins?.entries?.codex);
@@ -200,7 +200,7 @@ export function normalizeCompatibilityConfig({ cfg }: { cfg: OConfig }): {
   if (nextAppServer && hasStaleManagedCodexGenerationCommand) {
     delete nextAppServer.command;
     changes.push(
-      "Removed plugins.entries.codex.config.appServer.command; it pointed into an O-managed Codex plugin generation that no longer exists. Without it, stdio Codex app-server starts use managed binary selection (or AUROTRONE_CODEX_APP_SERVER_BIN when set).",
+      "Removed plugins.entries.codex.config.appServer.command; it pointed into an Aurotrone-managed Codex plugin generation that no longer exists. Without it, stdio Codex app-server starts use managed binary selection (or AUROTRONE_CODEX_APP_SERVER_BIN when set).",
     );
   }
 

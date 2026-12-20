@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { beforeEach, expect, it, vi } from "vitest";
 import { useClientHarnesses } from "./client-harness.test-support.js";
 type Harness = ReturnType<ReturnType<typeof useClientHarnesses>>;

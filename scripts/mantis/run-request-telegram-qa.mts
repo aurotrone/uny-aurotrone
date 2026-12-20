@@ -45,7 +45,7 @@ const podman = async (args: string[]) =>
 const info = proofImageInspectionSchema.parse(
   JSON.parse(await podman(["image", "inspect", image])),
 )[0]!;
-if (info.Config.Labels["org.o.mantis.candidate-sha"] !== candidate) {
+if (info.Config.Labels["org.aurotrone.mantis.candidate-sha"] !== candidate) {
   throw new Error("Candidate runtime identity mismatch");
 }
 const output = path.resolve(outputArg);
@@ -137,7 +137,7 @@ try {
     "sh",
     "-eu",
     "-c",
-    "mkdir -p /state/state && cp /candidate-pairing.sqlite /state/state/o.sqlite && exec node dist/entry.js gateway --port 19879",
+    "mkdir -p /state/state && cp /candidate-pairing.sqlite /state/state/aurotrone.sqlite && exec node dist/entry.js gateway --port 19879",
   ]);
   await podman(["cp", configPath, `${sut}:/candidate-config.json`]);
   await podman([

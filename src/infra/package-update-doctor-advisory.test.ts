@@ -59,7 +59,7 @@ it.each([
 it.each([false, true])(
   "requires recorded candidate migration for newer-schema advice (%s)",
   async (migrationRecorded) => {
-    const root = "/candidate/o";
+    const root = "/candidate/aurotrone";
     const step = await verify(root, async (_root, results) =>
       deferPackageStateVerification(
         { root, migrationRecorded, results, progress: undefined, assertCurrent() {} },

@@ -207,7 +207,7 @@ and the preview keeps its existing sandbox and script controls.
 
 Aurotrone exposes one semantic image inspection capability named `view_image`.
 When the active harness supplies its own loader, Aurotrone suppresses its
-duplicate. Otherwise, the O-provided implementation accepts `path` for
+duplicate. Otherwise, the Aurotrone-provided implementation accepts `path` for
 one local image path or permitted URL, or `paths` for several; `maxImages`
 limits the combined list and defaults to 20. Codex's native implementation
 accepts one local filesystem `path`. Callers must follow the active tool schema.
@@ -244,7 +244,7 @@ When a result is longer than the limit:
 - The model sees the beginning and the end of the result. A notice in the middle
   gives the number of characters left out.
 - The full result is saved to an owner-only file in a per-conversation folder of
-  the OS temp directory, `o-tool-output-<uid>/<hash>/` (in the workspace for
+  the OS temp directory, `aurotrone-tool-output-<uid>/<hash>/` (in the workspace for
   sandboxed sessions). The notice names the file as `Full output: <path>`. The
   agent can read the file in parts with `read` (`offset`, `limit`, and `cursor`
   within a long line), also after a Gateway restart and with

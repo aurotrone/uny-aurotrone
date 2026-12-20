@@ -5,7 +5,7 @@ import { applyModelDefaults } from "./defaults.js";
 import { projectOmlxModelDefaults } from "./omlx-model-defaults.js";
 import { cloneConfigWithResolutionFacts } from "./resolution-facts.js";
 import { captureRuntimeConfigWithSource } from "./runtime-config-capture-state.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 import { ModelsConfigSchema } from "./zod-schema.core.js";
 
 function read(id = "oMLX", mode: "replace" | "merge" = "merge", cap?: number) {
@@ -23,7 +23,7 @@ function read(id = "oMLX", mode: "replace" | "merge" = "merge", cap?: number) {
       },
     },
   });
-  const source = { models } as OConfig;
+  const source = { models } as AurotroneConfig;
   const runtime = applyModelDefaults(source);
   const clone = captureRuntimeConfigWithSource(cloneConfigWithResolutionFacts(runtime), source);
   const provider = clone.models?.providers?.[id];
@@ -61,7 +61,7 @@ const api = "openai-completions";
 function selectListed(source: unknown, modelId: string) {
   const models = ModelsConfigSchema.parse({ mode: "merge", providers: { omlx: source } });
   // SAFETY: materialize the parsed source with the same defaults used by config reads.
-  const config = applyModelDefaults({ models } as OConfig, {
+  const config = applyModelDefaults({ models } as AurotroneConfig, {
     manifestRegistry: { plugins: [] },
   });
   const provider = materializeConfiguredProviderCatalogModels(config.models?.providers, {
@@ -112,7 +112,7 @@ describe("oMLX exact-row listing precedence", () => {
     for (const maxTokens of [undefined, 777]) {
       // SAFETY: exercise sparse model input before runtime config defaulting.
       const model = { ...definition, maxTokens } as NonNullable<
-        NonNullable<OConfig["models"]>["providers"]
+        NonNullable<AurotroneConfig["models"]>["providers"]
       >[string]["models"][number];
       expect(
         buildOpenAICompatibleLiveModels(

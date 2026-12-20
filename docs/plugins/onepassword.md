@@ -85,7 +85,7 @@ Create a secrets apply plan for common model provider keys:
 aurotrone onepassword secretref setup \
   --anthropic-id op://Automation/Anthropic/credential \
   --openrouter-id op://Automation/OpenRouter/credential \
-  --plan-out ./o-1password-secrets-plan.json
+  --plan-out ./aurotrone-1password-secrets-plan.json
 ```
 
 Use `--provider-key <provider=id>` for another model provider, or
@@ -96,8 +96,8 @@ the local `op` and token-file prerequisites, then apply and reload:
 
 ```bash
 aurotrone onepassword secretref status
-aurotrone secrets apply --from ./o-1password-secrets-plan.json --dry-run --allow-exec
-aurotrone secrets apply --from ./o-1password-secrets-plan.json --allow-exec
+aurotrone secrets apply --from ./aurotrone-1password-secrets-plan.json --dry-run --allow-exec
+aurotrone secrets apply --from ./aurotrone-1password-secrets-plan.json --allow-exec
 aurotrone secrets audit --check --allow-exec
 aurotrone secrets reload
 ```

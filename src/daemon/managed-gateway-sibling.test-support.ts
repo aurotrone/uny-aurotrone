@@ -6,18 +6,18 @@ import * as service from "./service.js";
 export function mockSiblingSystemdGateway(params: { prefix: string; unitDir: string }) {
   const sibling = { live: true };
   const units: Record<string, { profile: string; entrypoint: string; live: () => boolean }> = {
-    "o-gateway.service": {
+    "aurotrone-gateway.service": {
       profile: "default",
-      entrypoint: path.join(params.prefix, "o-launcher.mjs"),
+      entrypoint: path.join(params.prefix, "aurotrone-launcher.mjs"),
       live: () => true,
     },
-    "o-gateway-sibling.service": {
+    "aurotrone-gateway-sibling.service": {
       profile: "sibling",
       entrypoint: path.join(params.prefix, "aurotrone", "dist", "index.js"),
       live: () => sibling.live,
     },
   };
-  vi.spyOn(inspect, "listManagedOGatewayServices").mockResolvedValue({
+  vi.spyOn(inspect, "listManagedAurotroneGatewayServices").mockResolvedValue({
     services: Object.keys(units).map((label) => ({
       platform: "linux" as const,
       label,

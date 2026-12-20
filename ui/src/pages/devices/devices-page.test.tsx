@@ -751,7 +751,7 @@ describe("DevicesPage gateway lifecycle", () => {
       expect(dialogButton(label).disabled).toBe(false);
       request.mockClear();
       page.fixture.emitSnapshot(gatewaySnapshot(page.client, false));
-      expect(document.body.querySelector("o-modal-dialog")).not.toBeNull();
+      expect(document.body.querySelector("aurotrone-modal-dialog")).not.toBeNull();
       await waitForSolid(() => expect(dialogButton(label).disabled).toBe(true));
       expect(request).not.toHaveBeenCalled();
       page.fixture.emitSnapshot(gatewaySnapshot(page.client));
@@ -837,7 +837,7 @@ describe("DevicesPage gateway lifecycle", () => {
           expect(dialogButton(t("devices.inventory.revoke")).disabled).toBe(true),
         );
         dialogButton(t("devices.inventory.revoke")).click();
-        expect(document.body.querySelector("o-modal-dialog")).not.toBeNull();
+        expect(document.body.querySelector("aurotrone-modal-dialog")).not.toBeNull();
         dialogButton(t("common.cancel")).click();
       }
       await expectNoModal();
@@ -931,7 +931,7 @@ describe("DevicesPage gateway lifecycle", () => {
       "The new token isn’t shown here because it belongs to another device.",
     );
     expect(document.body.querySelector(".secret-reveal__code")).toBeNull();
-    expect(document.body.querySelector("o-modal-dialog .chat-copy-btn")).toBeNull();
+    expect(document.body.querySelector("aurotrone-modal-dialog .chat-copy-btn")).toBeNull();
     expect(dialogButton(t("common.close")).className).toBe("btn");
     dialogButton(t("common.close")).click();
     await expectNoModal();
@@ -963,6 +963,6 @@ describe("DevicesPage gateway lifecycle", () => {
     const page = mountPaired(request);
     button(page.container, t("devices.inventory.rotate")).click();
     await vi.waitFor(() => expect(page.container.textContent).toContain("rotate refused"));
-    expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
   });
 });

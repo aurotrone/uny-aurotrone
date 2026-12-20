@@ -1,5 +1,5 @@
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { SessionMetadataUnavailableError } from "../../state/session-metadata-unavailable-error.js";
 import type {
   SessionTranscriptReadScope,
@@ -27,7 +27,7 @@ export function readTranscriptStatsBatchReadOnlySync(
   for (const [index, scope] of scopes.entries()) {
     const resolved = resolveSqliteTranscriptReadScope(scope, targetCache);
     const options = toDatabaseOptions(resolved);
-    const pathname = resolveOAgentSqlitePath(options);
+    const pathname = resolveAurotroneAgentSqlitePath(options);
     const key = `${options.agentId}\0${pathname}`;
     const group = groups.get(key) ?? { options, items: [] };
     group.items.push({ index, sessionId: resolved.sessionId });
@@ -35,7 +35,7 @@ export function readTranscriptStatsBatchReadOnlySync(
   }
   for (const group of groups.values()) {
     try {
-      const read = withOAgentDatabaseReadOnly(
+      const read = withAurotroneAgentDatabaseReadOnly(
         (database) =>
           readTranscriptStatsBatchFromDatabase(
             database,

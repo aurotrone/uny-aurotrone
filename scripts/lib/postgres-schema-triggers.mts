@@ -51,7 +51,7 @@ function parseTrigger(item: Item, data: Catalog): TriggerDefinition {
     columns: watched?.split(/,\s*/) ?? [],
     condition,
     body: body!,
-    functionName: `o_${table}_trigger`,
+    functionName: `aurotrone_${table}_trigger`,
   };
 }
 

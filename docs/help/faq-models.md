@@ -330,7 +330,7 @@ troubleshooting, see the main [FAQ](/help/faq).
     **No API key found for provider after adding a new agent**
 
     A new agent can read shared auth profiles without copying them. Its
-    own profiles live in `~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite`
+    own profiles live in `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`
     and override the shared read-through base. See
     [Auth credential semantics](/auth-credential-semantics#agent-copy-portability).
 
@@ -468,8 +468,8 @@ Related: [/concepts/oauth](/concepts/oauth) (OAuth flows, token storage, multi-a
   <Accordion title="What is an auth profile?">
     A named credential record (API key, token, or OAuth) tied to a provider,
     stored in SQLite. Agent-local profiles in
-    `~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite` override the
-    shared read-through base in `~/.aurotrone/state/o.sqlite`.
+    `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite` override the
+    shared read-through base in `~/.aurotrone/state/aurotrone.sqlite`.
     Older installs keep the shared store in the main agent's database until
     `aurotrone doctor --fix` relocates it.
 
@@ -499,7 +499,7 @@ Related: [/concepts/oauth](/concepts/oauth) (OAuth flows, token storage, multi-a
     whole profile.
 
     Set a per-agent order override (stored in that agent's
-    `o-agent.sqlite` database):
+    `aurotrone-agent.sqlite` database):
 
     ```bash
     # Defaults to the configured default agent (omit --agent)

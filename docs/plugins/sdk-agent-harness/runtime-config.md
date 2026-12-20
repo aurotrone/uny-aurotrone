@@ -82,7 +82,7 @@ Stdio MCP forwarding remains a deferred implementation gap. The executor's nativ
 MCP lifecycle will own those processes when support is added.
 
 Harness authors can reuse `loadAgentHarnessMcpConfig` from
-`o/plugin-sdk/agent-harness-runtime` to merge enabled bundle and operator
+`aurotrone/plugin-sdk/agent-harness-runtime` to merge enabled bundle and operator
 definitions with session server overrides. It returns static connection config,
 diagnostics, and the names of omitted requester-scoped servers, without opening
 connections. The same SDK exports `decodeHeaderEnvPlaceholder` for recognizing

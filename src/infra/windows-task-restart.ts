@@ -12,7 +12,7 @@ import { resolveTaskScriptPath } from "../daemon/schtasks-layout.js";
 import { formatErrorMessage } from "./errors.js";
 import type { RestartAttempt } from "./restart.types.js";
 import { parseTcpPort, parseTcpPortFromArgs } from "./tcp-port.js";
-import { resolvePreferredOTmpDir } from "./tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
 import { getWindowsCmdExePath } from "./windows-install-roots.js";
 import { encodeWindowsLauncherScript } from "./windows-launcher-encoding.js";
 
@@ -25,8 +25,8 @@ export function relaunchGatewayScheduledTask(env: NodeJS.ProcessEnv = process.en
     env.AUROTRONE_WINDOWS_TASK_NAME?.trim() || resolveGatewayWindowsTaskName(env.AUROTRONE_PROFILE);
   const taskScriptPath = resolveTaskScriptPath(env);
   const scriptPath = path.join(
-    resolvePreferredOTmpDir(),
-    `o-schtasks-restart-${randomUUID()}.cmd`,
+    resolvePreferredAurotroneTmpDir(),
+    `aurotrone-schtasks-restart-${randomUUID()}.cmd`,
   );
   const restartLog = renderCmdRestartLogSetup({ ...process.env, ...env });
   try {

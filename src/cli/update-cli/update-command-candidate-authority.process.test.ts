@@ -9,14 +9,14 @@ import {
 } from "../../../test/helpers/fixture-receipts.js";
 import { withinTest } from "../../../test/helpers/promise.js";
 import { readConfigFileSnapshot } from "../../config/config.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
 import {
   readPersistedInstalledPluginIndexRowSync,
   seedInstalledPluginIndex,
 } from "../../plugins/test-helpers/installed-plugin-index.js";
 import { runUtf8CommandWithTimeout } from "../../process/exec.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { VERSION } from "../../version.js";
 import {
   prepareCandidateAuthorityRuntime,
@@ -72,7 +72,7 @@ it.for(["healthy", "candidate-owner-replaced", "doctor-owner-replaced"] as const
   "composes migrated candidate, plugin/config publication and fresh Doctor: %s",
   { timeout: 120_000 },
   async (fault, { signal }) => {
-    const stateWork = withOTestState(
+    const stateWork = withAurotroneTestState(
       {
         label: `candidate-authority-${fault}`,
         env: {
@@ -96,7 +96,7 @@ it.for(["healthy", "candidate-owner-replaced", "doctor-owner-replaced"] as const
           path.join(root, "package.json"),
           JSON.stringify({ name: "aurotrone", type: "module", version: VERSION }),
         );
-        vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(control);
+        vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
         const currentConfig = {
           plugins: { enabled: false },
           agents: { defaults: { workspace: state.workspaceDir } },

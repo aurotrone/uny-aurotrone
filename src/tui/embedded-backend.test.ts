@@ -19,7 +19,7 @@ import { defaultRuntime } from "../runtime.js";
 import { AGENT_HARNESS_SESSION_KEY_RESERVED_MESSAGE } from "../sessions/agent-harness-session-key.js";
 import { notifyListeners } from "../shared/listeners.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   registerEmbeddedFollowupTests,
   registerEmbeddedQueueCapTest,
@@ -187,7 +187,7 @@ vi.mock("../config/sessions.js", () => ({
     goal ? `Goal: ${goal.objective ?? ""}` : "No goal for this session.",
   getSessionGoal: (...args: unknown[]) => getSessionGoalMock(...args),
   resolveAgentMainSessionKey: () => "agent:main:main",
-  resolveSessionStorePathCore: () => "/tmp/o-sessions.json",
+  resolveSessionStorePathCore: () => "/tmp/aurotrone-sessions.json",
   updateSessionStore: (...args: unknown[]) => updateSessionStoreMock(...args),
 }));
 
@@ -197,8 +197,8 @@ vi.mock("../config/sessions/session-accessor.js", () => ({
 
 vi.mock("../agents/agent-scope.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../agents/agent-scope.js")>()),
-  resolveAgentDir: (_cfg: unknown, agentId: string) => `/tmp/o-agent-${agentId}/agent`,
-  resolveAgentWorkspaceDir: (_cfg: unknown, agentId: string) => `/tmp/o-agent-${agentId}`,
+  resolveAgentDir: (_cfg: unknown, agentId: string) => `/tmp/aurotrone-agent-${agentId}/agent`,
+  resolveAgentWorkspaceDir: (_cfg: unknown, agentId: string) => `/tmp/aurotrone-agent-${agentId}`,
   resolveSessionAgentId: (params: { sessionKey?: string; agentId?: string }) =>
     params.agentId ?? /^agent:([^:]+):/.exec(params.sessionKey ?? "")?.[1] ?? "main",
 }));
@@ -324,7 +324,7 @@ vi.mock("../gateway/session-utils-store-worker.js", () => ({
     agentId: agentId ?? parseAgentSessionKey(key)?.agentId ?? "main",
     canonicalKey: key,
     storeKeys: [key],
-    storePath: "/tmp/o-sessions.json",
+    storePath: "/tmp/aurotrone-sessions.json",
   }),
 }));
 
@@ -884,7 +884,7 @@ describe("EmbeddedTuiBackend", () => {
   });
 
   it("rejects embedded session reads when the actual startup migration finds a legacy store", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const storePath = await state.writeText(
         "custom/sessions.json",
         JSON.stringify({
@@ -1006,7 +1006,7 @@ describe("EmbeddedTuiBackend", () => {
       cfg: {},
       agentId: "main",
       canonicalKey: "agent:main:main",
-      storePath: "/tmp/o-sessions.json",
+      storePath: "/tmp/aurotrone-sessions.json",
     });
 
     const backend = new EmbeddedTuiBackend();
@@ -1023,7 +1023,7 @@ describe("EmbeddedTuiBackend", () => {
     expect(createSessionGoalMock).toHaveBeenCalledWith({
       sessionKey: "agent:main:main",
       agentId: "main",
-      storePath: "/tmp/o-sessions.json",
+      storePath: "/tmp/aurotrone-sessions.json",
       objective: "Ship Goal",
       actor: { type: "human" },
       fallbackEntry: {
@@ -1038,7 +1038,7 @@ describe("EmbeddedTuiBackend", () => {
       cfg: {},
       agentId: "work",
       canonicalKey: "global",
-      storePath: "/tmp/o-work-sessions.json",
+      storePath: "/tmp/aurotrone-work-sessions.json",
       entry: { sessionId: "session-work", updatedAt: embeddedEventTimestamp },
     });
 
@@ -1055,7 +1055,7 @@ describe("EmbeddedTuiBackend", () => {
     expect(loadSessionEntryMock).toHaveBeenCalledWith("global", { agentId: "work" });
     expect(getSessionGoalMock).toHaveBeenCalledWith({
       sessionKey: "global",
-      storePath: "/tmp/o-work-sessions.json",
+      storePath: "/tmp/aurotrone-work-sessions.json",
     });
   });
 
@@ -1088,7 +1088,7 @@ describe("EmbeddedTuiBackend", () => {
         cfg,
         agentId: owner,
         canonicalKey: "global",
-        storePath: `/tmp/o-${owner}-sessions.json`,
+        storePath: `/tmp/aurotrone-${owner}-sessions.json`,
         entry: sessionEntry,
       });
       const backend = new EmbeddedTuiBackend();
@@ -1106,7 +1106,7 @@ describe("EmbeddedTuiBackend", () => {
         sessionKey: "global",
         agentId: owner,
         sessionEntry,
-        storePath: `/tmp/o-${owner}-sessions.json`,
+        storePath: `/tmp/aurotrone-${owner}-sessions.json`,
       });
       expect(agentCommandFromIngressMock).not.toHaveBeenCalled();
     },
@@ -1116,7 +1116,7 @@ describe("EmbeddedTuiBackend", () => {
     "records local goal mutations with the stored owner: $input.sessionKey",
     async ({ input, owner }) => {
       const entry = { sessionId: `session-${owner}`, updatedAt: embeddedEventTimestamp };
-      const storePath = `/tmp/o-${owner}-sessions.json`;
+      const storePath = `/tmp/aurotrone-${owner}-sessions.json`;
       loadSessionEntryMock.mockReturnValueOnce({
         cfg: { session: { scope: "global" } },
         agentId: owner,
@@ -1198,7 +1198,7 @@ describe("EmbeddedTuiBackend", () => {
         cfg: { session: { scope: "global" } },
         agentId: owner,
         canonicalKey: "global",
-        storePath: `/tmp/o-${owner}-sessions.json`,
+        storePath: `/tmp/aurotrone-${owner}-sessions.json`,
         entry,
       });
 
@@ -1232,7 +1232,7 @@ describe("EmbeddedTuiBackend", () => {
         cfg: { session: { scope: "global" } },
         agentId: owner,
         canonicalKey: "global",
-        storePath: `/tmp/o-${owner}-sessions.json`,
+        storePath: `/tmp/aurotrone-${owner}-sessions.json`,
         store: {},
         entry: { sessionId: `session-${owner}-global` },
       });
@@ -1250,7 +1250,7 @@ describe("EmbeddedTuiBackend", () => {
           expect.objectContaining({
             sessionKey: "global",
             agentId: owner,
-            agentDir: `/tmp/o-agent-${owner}/agent`,
+            agentDir: `/tmp/aurotrone-agent-${owner}/agent`,
           }),
         );
         expect(runSessionSideForkMock.mock.calls[0]?.[0]).not.toHaveProperty(
@@ -1265,7 +1265,7 @@ describe("EmbeddedTuiBackend", () => {
   it("reports the newest matching non-BTW local run in embedded history", async () => {
     loadSessionEntryMock.mockImplementation((sessionKey, opts) =>
       localSessionEntry(sessionKey, opts, {
-        storePath: "/tmp/o-work-sessions.json",
+        storePath: "/tmp/aurotrone-work-sessions.json",
         entry: { sessionId: "session-work-global" },
       }),
     );
@@ -1301,7 +1301,7 @@ describe("EmbeddedTuiBackend", () => {
       cfg: {},
       agentId: "main",
       canonicalKey: "agent:main:main",
-      storePath: "/tmp/o-sessions.json",
+      storePath: "/tmp/aurotrone-sessions.json",
       entry: { sessionId: "sess-main" },
     });
 
@@ -1313,7 +1313,7 @@ describe("EmbeddedTuiBackend", () => {
         toolName: "collab.wait",
         content: "raw result",
         isError: false,
-        __o: { id: "wait-result" },
+        __aurotrone: { id: "wait-result" },
       },
     ];
     readChatHistoryPageMock.mockResolvedValueOnce({
@@ -1330,7 +1330,7 @@ describe("EmbeddedTuiBackend", () => {
       entry: { sessionId: "sess-main" },
       provider: "openai",
       sessionId: "sess-main",
-      storePath: "/tmp/o-sessions.json",
+      storePath: "/tmp/aurotrone-sessions.json",
       sessionAgentId: "main",
       canonicalKey: "agent:main:main",
       max: 200,
@@ -1352,8 +1352,8 @@ describe("EmbeddedTuiBackend", () => {
       cfg,
       agentId: "main",
       canonicalKey: "agent:main:main",
-      storePath: "/tmp/o-sessions.json",
-      entry: { spawnedWorkspaceDir: "/tmp/o-custom-workspace" },
+      storePath: "/tmp/aurotrone-sessions.json",
+      entry: { spawnedWorkspaceDir: "/tmp/aurotrone-custom-workspace" },
     });
 
     const backend = new EmbeddedTuiBackend();
@@ -1367,7 +1367,7 @@ describe("EmbeddedTuiBackend", () => {
     });
     expect(loadAgentRuntimePluginRegistryHandleMock).toHaveBeenCalledWith({
       config: cfg,
-      workspaceDir: "/tmp/o-agent-main",
+      workspaceDir: "/tmp/aurotrone-agent-main",
     });
   });
 
@@ -1421,7 +1421,7 @@ describe("EmbeddedTuiBackend", () => {
         cfg: { session: { scope: "global" } },
         agentId: owner,
         canonicalKey: "global",
-        storePath: `/tmp/o-${owner}-sessions.json`,
+        storePath: `/tmp/aurotrone-${owner}-sessions.json`,
         entry,
       });
       agentCommandFromIngressMock.mockResolvedValueOnce({
@@ -1461,7 +1461,7 @@ describe("EmbeddedTuiBackend", () => {
   it("stamps the selected global agent on chat, agent, and BTW envelopes", async () => {
     loadSessionEntryMock.mockImplementation((sessionKey, opts) =>
       localSessionEntry(sessionKey, opts, {
-        storePath: "/tmp/o-work-sessions.json",
+        storePath: "/tmp/aurotrone-work-sessions.json",
         entry: { sessionId: "session-work-global" },
       }),
     );
@@ -1631,7 +1631,7 @@ describe("EmbeddedTuiBackend", () => {
       cfg: { messages: { queue: { mode } } },
       agentId: "main",
       canonicalKey: sessionKey,
-      storePath: "/tmp/o-sessions.json",
+      storePath: "/tmp/aurotrone-sessions.json",
       store: {},
       entry: {},
     }));
@@ -2360,7 +2360,7 @@ describe("EmbeddedTuiBackend", () => {
       const target = {
         agentId: owner,
         canonicalKey: "global",
-        storePath: `/tmp/o-${owner}-sessions.json`,
+        storePath: `/tmp/aurotrone-${owner}-sessions.json`,
         storeKeys: ["global"],
         store: { global: entry },
       };
@@ -2850,7 +2850,7 @@ describe("EmbeddedTuiBackend", () => {
       cfg: {},
       agentId: "main",
       canonicalKey: "agent:main:main",
-      storePath: "/tmp/o-sessions.json",
+      storePath: "/tmp/aurotrone-sessions.json",
       store: {},
       entry: { sessionId: "session-main" },
     });

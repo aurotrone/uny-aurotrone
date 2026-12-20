@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type {
   PhysicalStore,
   SessionClaim,
@@ -99,7 +99,7 @@ export function claimFullyCopied(source: SessionClaim, destination: SessionClaim
 }
 
 export function readClaim(
-  database: Pick<OAgentDatabase, "agentId" | "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">,
   store: PhysicalStore,
   key: string,
   canonicalKey: string,
@@ -116,7 +116,7 @@ export function readClaim(
     );
     return {
       canonicalKey,
-      databaseIdentity: readOAgentDatabaseIdentity(database).identity,
+      databaseIdentity: readAurotroneAgentDatabaseIdentity(database).identity,
       entry: row.entry,
       generations: windows.map((window) => readSqliteSessionGenerationClaim(database, window)),
       key,
@@ -127,7 +127,7 @@ export function readClaim(
 }
 
 export function readComparisonClaim(
-  database: Pick<OAgentDatabase, "agentId" | "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">,
   store: PhysicalStore,
   key: string,
   canonicalKey: string,

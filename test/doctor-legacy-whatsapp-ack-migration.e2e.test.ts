@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import { stripVTControlCharacters } from "node:util";
 import { assert, expect, it } from "vitest";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 
 it(
   "reports a legacy WhatsApp acknowledgement emoji kept by canonical config",
   { timeout: 180_000 },
   async () => {
-    const instance = await createOTestInstance({ name: "doctor-whatsapp-ack" });
+    const instance = await createAurotroneTestInstance({ name: "doctor-whatsapp-ack" });
     try {
       const initialConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
       await fs.writeFile(

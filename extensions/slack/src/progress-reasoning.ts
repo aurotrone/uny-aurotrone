@@ -1,4 +1,4 @@
-import type { ChannelProgressDraftLine } from "o/plugin-sdk/channel-outbound";
+import type { ChannelProgressDraftLine } from "aurotrone/plugin-sdk/channel-outbound";
 
 const SLACK_REASONING_CARD_CHARS = 240;
 const SLACK_REASONING_CARD_LINE_ID_PREFIX = "reasoning:";

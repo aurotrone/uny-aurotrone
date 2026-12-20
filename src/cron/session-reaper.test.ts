@@ -18,15 +18,15 @@ import type { SessionEntry } from "../config/sessions/types.js";
 import { initializeSqliteRuntimeCapabilities } from "../infra/bun-sqlite-library.js";
 import { beginSessionEffect } from "../sessions/session-controller.lifecycle.js";
 import {
-  listORegisteredAgentDatabases,
-  unregisterOAgentDatabase,
-} from "../state/o-agent-db-registry.js";
+  listAurotroneRegisteredAgentDatabases,
+  unregisterAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db-registry.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
-import { isSameOAgentDatabasePath } from "../state/o-agent-db.paths.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
+import { isSameAurotroneAgentDatabasePath } from "../state/aurotrone-agent-db.paths.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { drainSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import type { Logger } from "./service/state.js";
 import { sweepCronRunSessions as sweepCronRunSessionsImpl } from "./session-reaper.js";
@@ -46,7 +46,7 @@ function readSessionEntries(storePath: string): Record<string, SessionEntry> {
 }
 
 describe("sweepCronRunSessions", () => {
-  let state: Awaited<ReturnType<typeof createOTestState>> | undefined;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
   let tmpDir: string;
   let storePath: string;
   let now: number;
@@ -109,7 +109,7 @@ describe("sweepCronRunSessions", () => {
   });
 
   beforeEach(async () => {
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       scenario: "minimal",
       env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" },
     });
@@ -253,12 +253,12 @@ describe("sweepCronRunSessions", () => {
       updatedAt: now - 1 * 3_600_000,
     });
     await replaceSessionEntry(opsScope, { sessionId: "ops-run", updatedAt: now });
-    await closeOAgentDatabaseByPathAsync(exactStorePath);
-    closeOAgentDatabasesForTest(exactStorePath);
-    unregisterOAgentDatabase({ agentId: "main", path: exactStorePath });
+    await closeAurotroneAgentDatabaseByPathAsync(exactStorePath);
+    closeAurotroneAgentDatabasesForTest(exactStorePath);
+    unregisterAurotroneAgentDatabase({ agentId: "main", path: exactStorePath });
     expect(
-      listORegisteredAgentDatabases().filter((entry) =>
-        isSameOAgentDatabasePath(entry.path, exactStorePath),
+      listAurotroneRegisteredAgentDatabases().filter((entry) =>
+        isSameAurotroneAgentDatabasePath(entry.path, exactStorePath),
       ),
     ).toEqual([]);
 

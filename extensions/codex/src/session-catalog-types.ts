@@ -156,7 +156,7 @@ export type CodexSessionTranscriptPage = {
   hostId: string;
   label: string;
   threadId: string;
-  items: import("o/plugin-sdk/session-catalog").SessionCatalogTranscriptItem[];
+  items: import("aurotrone/plugin-sdk/session-catalog").SessionCatalogTranscriptItem[];
   nextCursor?: string;
 };
 

@@ -12,7 +12,7 @@ async function buildBundledPluginControlUi(
   const packageManifest = JSON.parse(await fs.readFile(path.join(rootDir, "package.json"), "utf8"));
   if (options.copy) {
     const generatedManifest = JSON.parse(
-      await fs.readFile(path.join(rootDir, "dist/o.plugin.json"), "utf8"),
+      await fs.readFile(path.join(rootDir, "dist/aurotrone.plugin.json"), "utf8"),
     );
     const repoRoot = options.repoRoot ?? resolveRepoRoot(import.meta.url);
     const pluginDir = path.relative(path.join(repoRoot, "extensions"), rootDir);
@@ -33,14 +33,14 @@ async function buildBundledPluginControlUi(
     );
   } else {
     const { readPluginAuthoringJson } = await import("../src/cli/plugins-authoring-json.js");
-    const manifest = readPluginAuthoringJson(path.join(rootDir, "o.plugin.json"), true);
+    const manifest = readPluginAuthoringJson(path.join(rootDir, "aurotrone.plugin.json"), true);
     const { buildPluginControlUi, writePluginBuildManifest } =
       await import("../src/cli/plugins-control-ui-build.js");
     const { controlUiSource } = await import("../src/plugins/manifest-control-ui.js");
     assertRealOutputRoot(path.join(rootDir, "dist"));
     const source = controlUiSource(packageManifest);
     if (!source) {
-      throw new Error("Missing package.json o.controlUi browser entrypoint.");
+      throw new Error("Missing package.json aurotrone.controlUi browser entrypoint.");
     }
     const controlUi = await buildPluginControlUi({ rootDir, source });
     await writePluginBuildManifest(path.join(rootDir, "dist"), { ...manifest, controlUi });
@@ -61,7 +61,7 @@ async function prepareBundledSettingsControlUi(repoRoot: string): Promise<void> 
     }
     const rootDir = path.join(repoRoot, "extensions", entry.id);
     const manifest = JSON.parse(
-      await fs.readFile(path.join(rootDir, "o.plugin.json"), "utf8"),
+      await fs.readFile(path.join(rootDir, "aurotrone.plugin.json"), "utf8"),
     );
     const declaration = normalizeManifestControlUi(
       manifest.controlUi,

@@ -1,8 +1,8 @@
-import OKit
+import AurotroneKit
 import SwiftUI
 
 extension EnvironmentValues {
-    @Entry public var AurotroneChatDesktopLayout = false
+    @Entry public var openAuroChatDesktopLayout = false
 }
 
 #if os(macOS)
@@ -19,7 +19,7 @@ extension NSAppearance {
 }
 #endif
 
-public enum OChatTheme {
+public enum AurotroneChatTheme {
     public static func desktopCanvas(in colorScheme: ColorScheme) -> Color {
         colorScheme == .dark
             ? Color(.sRGB, red: 14 / 255.0, green: 16 / 255.0, blue: 21 / 255.0)
@@ -60,14 +60,14 @@ public enum OChatTheme {
     /// lightest/darkest extremes retain reading contrast for label-coloured text.
     static func userBubbleSurface(in colorScheme: ColorScheme, accent: Color?, author: ChatPeerAuthor? = nil) -> Color {
         switch author {
-        case let .person(_, hue): return OChatParticipantColors.bubble(hue: hue, scheme: colorScheme)
+        case let .person(_, hue): return AurotroneChatParticipantColors.bubble(hue: hue, scheme: colorScheme)
         case .awaitingViewer, .unattributed: return self.assistantBubble
         case nil: break
         }
         #if os(iOS)
         let traits = UITraitCollection(userInterfaceStyle: colorScheme == .dark ? .dark : .light)
-        return Color(uiColor: OIOSBrand.canvas.resolvedColor(with: traits))
-            .mix(with: accent ?? Color(uiColor: OIOSBrand.accent), by: 0.15, in: .device)
+        return Color(uiColor: AurotroneIOSBrand.canvas.resolvedColor(with: traits))
+            .mix(with: accent ?? Color(uiColor: AurotroneIOSBrand.accent), by: 0.15, in: .device)
         #else
         return self.desktopCanvas(in: colorScheme)
             .mix(with: accent ?? self.desktopAccent(in: colorScheme), by: 0.15, in: .device)
@@ -80,7 +80,7 @@ public enum OChatTheme {
         static let lightMutedSurface = UIColor(red: 239 / 255.0, green: 238 / 255.0, blue: 237 / 255.0, alpha: 1)
         static let darkMutedSurface = UIColor(red: 35 / 255.0, green: 35 / 255.0, blue: 34 / 255.0, alpha: 1)
         /// Assistant cards share the app's dark raised tone, but have a different light surface.
-        static let darkRaisedSurface = OIOSBrand.raisedSurface.resolvedColor(
+        static let darkRaisedSurface = AurotroneIOSBrand.raisedSurface.resolvedColor(
             with: UITraitCollection(userInterfaceStyle: .dark))
         #else
         static let lightCanvasTop = UIColor(red: 246 / 255.0, green: 247 / 255.0, blue: 249 / 255.0, alpha: 1)
@@ -117,7 +117,7 @@ public enum OChatTheme {
     }
 
     static let assistantBubbleDynamicNSColor = NSColor(
-        name: NSColor.Name("OChatTheme.assistantBubble"),
+        name: NSColor.Name("AurotroneChatTheme.assistantBubble"),
         dynamicProvider: resolvedAssistantBubbleColor(for:))
     #endif
 
@@ -129,7 +129,7 @@ public enum OChatTheme {
         Rectangle()
             .fill(.ultraThinMaterial)
         #elseif os(iOS)
-        Color(uiColor: OIOSBrand.canvas)
+        Color(uiColor: AurotroneIOSBrand.canvas)
         #else
         ZStack {
             LinearGradient(
@@ -172,7 +172,7 @@ public enum OChatTheme {
         // with `userAccent` (e.g. the seam color in the desktop app).
         Color(nsColor: .controlAccentColor)
         #elseif os(iOS)
-        Color(uiColor: OIOSBrand.accent)
+        Color(uiColor: AurotroneIOSBrand.accent)
         #else
         self.adaptiveColor(
             light: IOSPalette.lightAccent,
@@ -187,11 +187,11 @@ public enum OChatTheme {
     #if os(iOS)
     /// Filled primary buttons use ink, not the brand red; Send keeps its own red.
     static var prominentFill: Color {
-        Color(uiColor: OIOSBrand.prominentFill)
+        Color(uiColor: AurotroneIOSBrand.prominentFill)
     }
 
     static var prominentForeground: Color {
-        Color(uiColor: OIOSBrand.prominentForeground)
+        Color(uiColor: AurotroneIOSBrand.prominentForeground)
     }
     #endif
 
@@ -215,7 +215,7 @@ public enum OChatTheme {
 
     static var muted: Color {
         #if os(iOS)
-        Color(uiColor: OIOSBrand.secondaryText)
+        Color(uiColor: AurotroneIOSBrand.secondaryText)
         #else
         .secondary
         #endif
@@ -234,11 +234,11 @@ public enum OChatTheme {
     }
 
     static var placeholder: Color {
-        Color(uiColor: OIOSBrand.tertiaryText)
+        Color(uiColor: AurotroneIOSBrand.tertiaryText)
     }
 
     static var switchOn: Color {
-        Color(uiColor: OIOSBrand.switchOn)
+        Color(uiColor: AurotroneIOSBrand.switchOn)
     }
     #endif
 
@@ -304,7 +304,7 @@ public enum OChatTheme {
         #if os(macOS)
         Color(nsColor: .labelColor)
         #elseif os(iOS)
-        Color(uiColor: OIOSBrand.text)
+        Color(uiColor: AurotroneIOSBrand.text)
         #else
         Color(uiColor: .label)
         #endif
@@ -313,7 +313,7 @@ public enum OChatTheme {
     #if os(iOS)
     /// The chat canvas for UIKit surfaces that sit on it (the image viewer).
     static var canvasUIColor: UIColor {
-        OIOSBrand.canvas
+        AurotroneIOSBrand.canvas
     }
     #endif
 
@@ -321,7 +321,7 @@ public enum OChatTheme {
         #if os(macOS)
         AnyShapeStyle(.ultraThinMaterial)
         #elseif os(iOS)
-        AnyShapeStyle(Color(uiColor: OIOSBrand.canvas))
+        AnyShapeStyle(Color(uiColor: AurotroneIOSBrand.canvas))
         #else
         AnyShapeStyle(self.adaptiveColor(light: .secondarySystemGroupedBackground, dark: IOSPalette.darkPanel))
         #endif
@@ -331,7 +331,7 @@ public enum OChatTheme {
         #if os(macOS)
         AnyShapeStyle(.thinMaterial)
         #elseif os(iOS)
-        AnyShapeStyle(Color(uiColor: OIOSBrand.raisedSurface))
+        AnyShapeStyle(Color(uiColor: AurotroneIOSBrand.raisedSurface))
         #else
         AnyShapeStyle(self.adaptiveColor(light: .secondarySystemBackground, dark: IOSPalette.darkComposer))
         #endif
@@ -341,7 +341,7 @@ public enum OChatTheme {
         #if os(macOS)
         Color(nsColor: .separatorColor).opacity(0.6)
         #elseif os(iOS)
-        Color(uiColor: OIOSBrand.border)
+        Color(uiColor: AurotroneIOSBrand.border)
         #else
         self.adaptiveColor(light: .separator, dark: UIColor.white.withAlphaComponent(0.14))
         #endif
@@ -349,15 +349,15 @@ public enum OChatTheme {
 
     static var divider: Color {
         #if os(iOS)
-        Color(uiColor: OIOSBrand.border)
+        Color(uiColor: AurotroneIOSBrand.border)
         #else
         Color.secondary.opacity(0.2)
         #endif
     }
 }
 
-enum OPlatformImageFactory {
-    static func image(_ image: OPlatformImage) -> Image {
+enum AurotronePlatformImageFactory {
+    static func image(_ image: AurotronePlatformImage) -> Image {
         #if os(macOS)
         Image(nsImage: image)
         #else

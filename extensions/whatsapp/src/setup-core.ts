@@ -1,9 +1,9 @@
-import { defineChannelSetupContract } from "o/plugin-sdk/channel-setup";
+import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
 import {
   createPatchedAccountSetupAdapter,
   type ChannelSetupAdapter,
   type ChannelSetupInput,
-} from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/setup";
 
 const channel = "whatsapp" as const;
 

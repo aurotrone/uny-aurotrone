@@ -71,7 +71,7 @@ export async function recordSpawnBoundaryFinal(params: {
         role: "assistant",
         content: [{ type: "text", text: params.text }],
         stopReason: "stop",
-        __o: { runId: params.runId },
+        __aurotrone: { runId: params.runId },
       },
     },
   );

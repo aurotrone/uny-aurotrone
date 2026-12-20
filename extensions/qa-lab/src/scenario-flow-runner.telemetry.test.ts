@@ -1,9 +1,9 @@
 import { statSync, writeFileSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { buildAgentSessionKey } from "o/plugin-sdk/routing";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { buildAgentSessionKey } from "aurotrone/plugin-sdk/routing";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it } from "vitest";
 import { runLoadedScenarioFlow } from "./scenario-flow-runner.test-support.js";
 import { waitForCompletedQaReply } from "./suite-runtime-transport.js";
@@ -106,7 +106,7 @@ async function runTaskEvidence(
             id: `receipt-${index}`,
             message: {
               role: "custom",
-              customType: "o.nested-tool.v1",
+              customType: "aurotrone.nested-tool.v1",
               display: true,
               excludeFromContext: true,
               content: "",

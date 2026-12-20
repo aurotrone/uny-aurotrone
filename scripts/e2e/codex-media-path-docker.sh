@@ -9,14 +9,14 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 source "$ROOT_DIR/scripts/e2e/lib/prepublish-plugin-registry.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "o-codex-media-path-e2e" AUROTRONE_CODEX_MEDIA_PATH_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-codex-media-path-e2e" AUROTRONE_CODEX_MEDIA_PATH_E2E_IMAGE)"
 PORT="$(docker_e2e_read_tcp_port_env AUROTRONE_CODEX_MEDIA_PATH_PORT 18790)"
 TIMEOUT_SECONDS="$(docker_e2e_read_positive_int_env AUROTRONE_CODEX_MEDIA_PATH_TIMEOUT_SECONDS 180)"
 LOG_TAIL_MAX_BYTES="$(docker_e2e_read_positive_int_env AUROTRONE_CODEX_MEDIA_PATH_LOG_TAIL_MAX_BYTES 2097152)"
 TOKEN="codex-media-path-e2e-$$"
 AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DOCKER_ARGS=()
 if [ -n "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ]; then
-  o_prepublish_plugin_registry_configure_docker_args \
+  aurotrone_prepublish_plugin_registry_configure_docker_args \
     "$AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR"
 fi
 

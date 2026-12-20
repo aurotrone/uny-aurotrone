@@ -32,8 +32,8 @@ import {
   type ReadRecentSessionConversationTurnOptions,
 } from "../config/sessions/transcript-recent-text.js";
 import { buildRunUserTurnIdempotencyKey } from "../sessions/user-turn-transcript.metadata.js";
-import { withScopedOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly-scope.js";
-import type { OAgentReadOnlyDatabase } from "../state/o-agent-db-readonly.js";
+import { withScopedAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly-scope.js";
+import type { AurotroneAgentReadOnlyDatabase } from "../state/aurotrone-agent-db-readonly.js";
 import { isSubagentCoordinationHistoryInput } from "./chat-display-projection.history.js";
 import type { SessionArtifactReadQuery } from "./session-artifact-read.js";
 import type { PreparedSessionHistoryReadTarget } from "./session-history-read.types.js";
@@ -98,8 +98,8 @@ export function createReadonlySessionHistoryReader(
   resolveSourceDatabases?: () => GatewaySessionStoreReadSources | undefined,
 ) {
   let sourceDatabases = target.sourceDatabases;
-  const readDatabase = <T>(read: (database: OAgentReadOnlyDatabase) => T): T => {
-    const result = withScopedOAgentDatabaseReadOnly(
+  const readDatabase = <T>(read: (database: AurotroneAgentReadOnlyDatabase) => T): T => {
+    const result = withScopedAurotroneAgentDatabaseReadOnly(
       (database) =>
         readWithCanonicalSessionAdmission(database, () => {
           const entryValidationKey = target.entryValidationKey;

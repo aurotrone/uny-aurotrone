@@ -5,7 +5,7 @@ import {
 } from "../config/sessions/session-accessor.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { withSessionTranscriptWrite } from "../plugin-sdk/session-transcript-runtime.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   createGatewaySession,
   SessionCreationNotCommittedError,
@@ -29,7 +29,7 @@ it.each([
   ["atomic rollback", true, "snapshot changed"],
   ["ordinary post-commit failure", false, "initial turn failed"],
 ] as const)("initializes sessions: %s", async (label, atomic, failure) => {
-  await withOTestState({ label }, async () => {
+  await withAurotroneTestState({ label }, async () => {
     const key = "agent:main:initializer";
     let scope: Awaited<ReturnType<typeof appendImportedMessage>> | undefined;
     const created = await createGatewaySession({
@@ -75,7 +75,7 @@ it.each([
 });
 
 it("atomically stamps catalog origin without plugin runtime ownership", async () => {
-  await withOTestState({ label: "catalog logical continuation" }, async () => {
+  await withAurotroneTestState({ label: "catalog logical continuation" }, async () => {
     const key = "agent:main:dashboard:catalog-origin";
     const origin = {
       id: "receiver-generation",
@@ -118,7 +118,7 @@ it("atomically stamps catalog origin without plugin runtime ownership", async ()
 it.each(["admission", "publication", "initialTurn"] as const)(
   "recovers the same ordinary conversation after a thrown %s failure",
   async (phase) => {
-    await withOTestState({ label: "catalog creation failure custody" }, async () => {
+    await withAurotroneTestState({ label: "catalog creation failure custody" }, async () => {
       const key = "agent:main:dashboard:retry-origin";
       const origin = {
         id: "one-logical-generation",
@@ -167,7 +167,7 @@ it.each(["admission", "publication", "initialTurn"] as const)(
 it.each([false, true])(
   "certifies a final pre-write guard rejection with incognito=%s",
   async (incognito) => {
-    await withOTestState({ label: "catalog final commit guard" }, async () => {
+    await withAurotroneTestState({ label: "catalog final commit guard" }, async () => {
       const key = `agent:main:dashboard:${incognito ? "incognito-" : ""}guard-retry`;
       let deny = false;
       const base = {

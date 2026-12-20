@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { releaseUpdateCommandPreflightForHandoff } from "../cli/update-cli/update-command-executor.js";
 import * as installMetadata from "../infra/install-source-utils.js";
 import * as auroPackageLease from "../state/auro-package-lifecycle-lease.js";
-import { createOStateLeaseCleanup } from "../state/o-state-lease-cleanup.js";
+import { createAurotroneStateLeaseCleanup } from "../state/aurotrone-state-lease-cleanup.js";
 import * as aurohub from "./aurohub.js";
 import {
   attachPluginInstallTransaction,
@@ -21,7 +21,7 @@ import {
   withPluginLifecycleLease,
   withPluginLifecycleLeaseAsync,
 } from "./plugin-lifecycle-lease.js";
-import { auditDeclaredOHostDependency } from "./plugin-peer-link.js";
+import { auditDeclaredAurotroneHostDependency } from "./plugin-peer-link.js";
 import * as peerLinks from "./plugin-peer-link.js";
 import { writeArtifacts } from "./public-surface.test-support.js";
 import {
@@ -68,7 +68,7 @@ describe("plugin update authority", () => {
             aurotrone: { extensions: ["./index.js"] },
           },
           "index.js": "export default function register() {}\n",
-          "o.plugin.json": { id: "acpx", configSchema: { type: "object" } },
+          "aurotrone.plugin.json": { id: "acpx", configSchema: { type: "object" } },
         });
         vi.spyOn(installMetadata, "resolveNpmSpecMetadata").mockResolvedValue({
           ok: true,
@@ -133,7 +133,7 @@ describe("plugin update authority", () => {
             aurotrone: { extensions: ["./index.js"] },
           },
           "index.js": "export default function register() {}\n",
-          "o.plugin.json": { id: "demo", configSchema: { type: "object" } },
+          "aurotrone.plugin.json": { id: "demo", configSchema: { type: "object" } },
         });
         const peerError = new Error("Cannot repair Aurotrone peer link");
         const rollbackError = new Error("Cannot restore plugin backup");
@@ -164,7 +164,7 @@ describe("plugin update authority", () => {
             );
           });
         const repair = vi
-          .spyOn(peerLinks, "repairInstalledOHostLinks")
+          .spyOn(peerLinks, "repairInstalledAurotroneHostLinks")
           .mockRejectedValueOnce(peerError);
         const params = {
           config: singleInstallConfig("demo", { source: "npm", spec: "demo@1.2.4", installPath }),
@@ -244,7 +244,7 @@ describe("plugin update authority", () => {
                   aurotrone: { extensions: ["./index.js"] },
                 },
                 "index.js": "export default function register() {}\n",
-                "o.plugin.json": { id: "demo", configSchema: { type: "object" } },
+                "aurotrone.plugin.json": { id: "demo", configSchema: { type: "object" } },
               });
               await options.onBeforePluginArtifactCommit?.({
                 pluginId: "demo",
@@ -333,7 +333,7 @@ describe("plugin update authority", () => {
           });
         }
         install.mockRejectedValueOnce(installerError);
-        const cleanup = createOStateLeaseCleanup({
+        const cleanup = createAurotroneStateLeaseCleanup({
           revoke() {},
           finish: async () => {
             throw cleanupError;
@@ -530,7 +530,7 @@ describe("plugin update authority", () => {
                   outcomes: [{ status: "unchanged" }],
                 });
                 expect(
-                  await auditDeclaredOHostDependency({ packageDir, packageName: pluginId }),
+                  await auditDeclaredAurotroneHostDependency({ packageDir, packageName: pluginId }),
                 ).toBeNull();
                 expect(await fs.realpath(peerLink)).not.toBe(oldHost);
               }

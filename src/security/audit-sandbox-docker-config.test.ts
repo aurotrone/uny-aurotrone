@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveSandboxConfigForAgent } from "../agents/sandbox/config.js";
 import { getBlockedNetworkModeReason } from "../agents/sandbox/network-mode.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { SandboxDockerSettings } from "../config/types.sandbox.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
@@ -14,10 +14,10 @@ import {
 const image = { image: "ghcr.io/example/sandbox:latest" };
 const finding = (suffix: string, extra = {}) =>
   expect.objectContaining({ checkId: `sandbox.${suffix}`, ...extra });
-function sandboxConfig(docker: SandboxDockerSettings, mode: "all" | "off" = "all"): OConfig {
+function sandboxConfig(docker: SandboxDockerSettings, mode: "all" | "off" = "all"): AurotroneConfig {
   return { agents: { defaults: { sandbox: { mode, docker } } } };
 }
-function collect(cfg: OConfig) {
+function collect(cfg: AurotroneConfig) {
   return [...collectSandboxDockerNoopFindings(cfg), ...collectSandboxDangerousConfigFindings(cfg)];
 }
 
@@ -25,7 +25,7 @@ describe("security audit sandbox docker config", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("evaluates sandbox docker config findings", async () => {
-    const isolatedHome = path.join(os.tmpdir(), "o-security-audit-home");
+    const isolatedHome = path.join(os.tmpdir(), "aurotrone-security-audit-home");
     vi.spyOn(os, "homedir").mockReturnValue(isolatedHome);
     await withEnvAsync({ HOME: isolatedHome, USERPROFILE: isolatedHome }, async () => {
       expect(collect(sandboxConfig(image, "off"))).toContainEqual(
@@ -58,15 +58,15 @@ describe("security audit sandbox docker config", () => {
         }
       }
       expect(
-        collect(sandboxConfig({ binds: ["D:/data/o/src:/src:ro"] })),
+        collect(sandboxConfig({ binds: ["D:/data/aurotrone/src:/src:ro"] })),
       ).not.toContainEqual(finding("bind_mount_non_absolute"));
     });
   });
 
   it("warns about refused binds using each agent's effective workspace and flags", () => {
-    const workspace = path.join(os.tmpdir(), "o-audit-bind-workspace");
+    const workspace = path.join(os.tmpdir(), "aurotrone-audit-bind-workspace");
     const binds = ["/srv/shared/reference:/reference:ro", `${workspace}/data:/workspace/data:ro`];
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: { workspace, sandbox: { mode: "all", workspaceAccess: "rw", docker: { binds } } },
         entries: {
@@ -100,7 +100,7 @@ describe("security audit sandbox docker config", () => {
   });
 
   it("warns about the Podman init bind conflict only for the affected backend", () => {
-    const workspace = path.join(os.tmpdir(), "o-audit-bind-workspace");
+    const workspace = path.join(os.tmpdir(), "aurotrone-audit-bind-workspace");
     const bind = `${workspace}/runtime:/run:ro`;
     const findings = collect({
       agents: {
@@ -117,7 +117,7 @@ describe("security audit sandbox docker config", () => {
   });
 
   it("reports canonical agent paths for docker sandbox findings", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         entries: {
           ops: {
@@ -182,7 +182,7 @@ it.each([
 
 it("directs shared Podman network remediation to effective defaults", () => {
   const sandbox = { docker: { network: "pasta:--map-gw" }, dangerous_network_mode: false };
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       defaults: { sandbox },
       entries: {

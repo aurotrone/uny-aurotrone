@@ -1,6 +1,6 @@
 import Foundation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 import Testing
 @testable import Aurotrone
 
@@ -32,7 +32,7 @@ struct ChatMessageSpeechClientTests {
         #expect(requestedMethod == "tts.speak")
         #expect(requestedParams?.text == "Read this")
         #expect(requestedTimeout == 60)
-        #expect(clip == OChatSpeechClip(
+        #expect(clip == AurotroneChatSpeechClip(
             data: expectedAudio,
             outputFormat: "mp3",
             mimeType: "audio/mpeg",

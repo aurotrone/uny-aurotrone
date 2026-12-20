@@ -16,10 +16,10 @@ import {
   recordUpdateRunStepAsync,
 } from "../infra/update-run-write.async.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { VERSION } from "../version.js";
 import { observeLegacyTrialReadiness } from "./gateway-trial.js";
 import { legacyTrialReceipt } from "./legacy-trial-record.js";
@@ -36,7 +36,7 @@ vi.mock("../version.js", async (original) => ({
 }));
 const directories: string[] = [];
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   for (const dir of directories.splice(0)) {
@@ -49,7 +49,7 @@ async function fixture(nestedSlot = false) {
   directories.push(state);
   vi.stubEnv("AUROTRONE_STATE_DIR", state);
   vi.stubEnv("AUROTRONE_LAUNCHER_IPC", "");
-  openOStateDatabase();
+  openAurotroneStateDatabase();
   const prefix = resolvePrefix();
   const packagePath = nestedSlot ? path.join("lib", "node_modules", "aurotrone") : "aurotrone";
   const slot = path.join(prefix, packagePath);
@@ -59,7 +59,7 @@ async function fixture(nestedSlot = false) {
   await fs.symlink(root, slot, "junction");
   const trial = {
     target: path.relative(path.dirname(slot), root),
-    previous: "releases/previous/o",
+    previous: "releases/previous/aurotrone",
     version: VERSION,
     buildId: "legacy-candidate-build",
     createdAt: Date.now(),
@@ -101,7 +101,7 @@ it.skipIf(process.platform === "win32").each([false, true])(
     await observeLegacyTrialReadiness(f.trial.buildId, f.root, captured);
 
     expect(await fs.readFile(wrapper, "utf8")).toContain(
-      path.join(prefix, "o-launcher.mjs"),
+      path.join(prefix, "aurotrone-launcher.mjs"),
     );
   },
 );
@@ -311,7 +311,7 @@ it.each(["unrelated-failure", "wrong-candidate", "stored-recovery"])(
     }
     const before = await getUpdateRunAsync(f.runId);
     const result = await persistInterruptedUpdateObservationAsync(
-      captureOStateWorkerContext(),
+      captureAurotroneStateWorkerContext(),
       {
         legacyReady: legacyTrialReceipt(f.trial),
         detail: "The matching release is core-ready.",

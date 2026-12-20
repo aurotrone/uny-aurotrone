@@ -1,5 +1,5 @@
 import { MessageChannel } from "node:worker_threads";
-import type { DiscordAccountConfig } from "o/plugin-sdk/config-contracts";
+import type { DiscordAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ,
   type RealtimeVoiceAudioOutputPort,
@@ -11,9 +11,9 @@ import {
   type RealtimeVoiceBridgeSession,
   type RealtimeVoicePlaybackItem,
   type RealtimeVoiceSessionHarness,
-} from "o/plugin-sdk/realtime-voice";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   DISCORD_CONTINUOUS_CLOCK_BYTES,
   DISCORD_CONTINUOUS_ACTIVE,

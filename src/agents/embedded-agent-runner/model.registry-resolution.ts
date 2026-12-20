@@ -1,5 +1,5 @@
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { Model } from "../../llm/types.js";
 import { createProviderModelNormalizationHooks } from "../../plugins/provider-model-normalization.js";
 import type { ProviderRuntimeModel } from "../../plugins/provider-runtime-model.types.js";
@@ -73,7 +73,7 @@ export function resolveExplicitModelWithRegistry(params: {
   provider: string;
   modelId: string;
   modelRegistry: ModelRegistry;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentDir?: string;
   manifestAlias: ManifestModelCatalogProviderAliasMetadata;
   workspaceDir?: string;
@@ -164,7 +164,7 @@ export async function resolveDynamicModelAuthProfile(params: {
   abortSignal?: AbortSignal;
   provider: string;
   modelId: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentDir?: string;
   authProfileId?: string;
   authProfileMode?: AuthProfileCredential["type"] | "aws-sdk";
@@ -295,7 +295,7 @@ export function isCatalogDerivedRuntimeRow(
 export function shouldCompareProviderRuntimeResolvedModel(params: {
   provider: string;
   modelId: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
   runtimeHooks: ProviderRuntimeHooks;
@@ -320,7 +320,7 @@ export function normalizeProviderModelRef(params: {
   provider: string;
   modelId: string;
   modelIdSource?: "input" | "selected";
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   workspaceDir?: string;
 }): {
   provider: string;
@@ -352,7 +352,7 @@ type ResolveModelWithPreparedRegistryParams = {
   provider: string;
   modelId: string;
   modelRegistry: ModelRegistry;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentDir?: string;
   agentRuntimeId?: string;
   workspaceDir?: string;

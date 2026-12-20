@@ -36,7 +36,7 @@ function fixture() {
   hot.transcript.watermark = { generation: "generation", maxSeq: 4 };
   hot.transcript.version = { generation: "generation", rawSeq: 4, updatedAt: 1 };
   hot.transcript.anchors = [user, reply];
-  const message = { role: "assistant", content: "answer", __o: { runId: "run" } };
+  const message = { role: "assistant", content: "answer", __aurotrone: { runId: "run" } };
   const tail = {
     coveredAfterSeq: 2,
     events: [

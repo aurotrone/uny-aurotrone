@@ -9,7 +9,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "o-plugin-lifecycle-matrix-e2e" AUROTRONE_PLUGIN_LIFECYCLE_MATRIX_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-plugin-lifecycle-matrix-e2e" AUROTRONE_PLUGIN_LIFECYCLE_MATRIX_E2E_IMAGE)"
 SKIP_BUILD="${AUROTRONE_PLUGIN_LIFECYCLE_MATRIX_E2E_SKIP_BUILD:-0}"
 LIMITS_SUMMARY=""
 cleanup() {
@@ -29,12 +29,12 @@ DOCKER_ENV_ARGS=(
   -e AUROTRONE_SKIP_PROVIDERS=1
 )
 if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
-  LIMITS_SUMMARY="$(mktemp "${TMPDIR:-/tmp}/o-plugin-lifecycle-limits.XXXXXX")"
+  LIMITS_SUMMARY="$(mktemp "${TMPDIR:-/tmp}/aurotrone-plugin-lifecycle-limits.XXXXXX")"
   chmod 666 "$LIMITS_SUMMARY"
   DOCKER_ENV_ARGS+=(
     -e GITHUB_ACTIONS
-    -e GITHUB_STEP_SUMMARY=/tmp/o-limits-summary.md
-    -v "$LIMITS_SUMMARY:/tmp/o-limits-summary.md"
+    -e GITHUB_STEP_SUMMARY=/tmp/aurotrone-limits-summary.md
+    -v "$LIMITS_SUMMARY:/tmp/aurotrone-limits-summary.md"
   )
 fi
 

@@ -1,7 +1,7 @@
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmTableFromMarkdown } from "mdast-util-gfm-table";
 import { gfmTable } from "micromark-extension-gfm-table";
-import { chunkMarkdownTextWithMode, type ChunkMode } from "o/plugin-sdk/reply-chunking";
+import { chunkMarkdownTextWithMode, type ChunkMode } from "aurotrone/plugin-sdk/reply-chunking";
 import type { MentionTarget } from "./mention-target.types.js";
 
 export type FeishuMarkdownNode = {

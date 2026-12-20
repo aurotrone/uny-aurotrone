@@ -277,7 +277,7 @@ export function createChatSendReplyDispatch(params: {
             const guardMarkerOnly =
               message.stopReason === "error" &&
               message.errorCode === REPETITIVE_OUTPUT_ERROR_CODE &&
-              !message.oDeliveryMirror &&
+              !message.aurotroneDeliveryMirror &&
               Array.isArray(message.content) &&
               answer === REPETITIVE_OUTPUT_STOPPED_TEXT &&
               asOptionalRecord(message.content.at(-1))?.type === "text" &&
@@ -307,7 +307,7 @@ export function createChatSendReplyDispatch(params: {
             });
             if (selected !== undefined) {
               decision = selected;
-              const mirror = asOptionalRecord(message.oDeliveryMirror);
+              const mirror = asOptionalRecord(message.aurotroneDeliveryMirror);
               if (mirror?.kind === "message-tool-source-reply" && mirror.final === true) {
                 sourceDecision = selected;
                 return;

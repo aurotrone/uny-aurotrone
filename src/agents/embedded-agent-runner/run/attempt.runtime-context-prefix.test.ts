@@ -212,7 +212,7 @@ describe("persisted runtime context request prefixes", () => {
           .getEntries()
           .filter(
             (entry) =>
-              entry.type === "custom_message" && entry.customType === "o.runtime-context",
+              entry.type === "custom_message" && entry.customType === "aurotrone.runtime-context",
           ),
       ).toHaveLength(3);
     },

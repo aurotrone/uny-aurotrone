@@ -5,7 +5,7 @@ import path from "node:path";
 import { json } from "node:stream/consumers";
 import { afterEach, expect, it, vi } from "vitest";
 import type { CronJob as CronJobView } from "../packages/gateway-protocol/src/schema/cron.types.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { connectGatewayClient, disconnectGatewayClient } from "../src/gateway/test-helpers.e2e.js";
 import { acquireGatewayE2ePortBlock } from "../src/gateway/test-helpers.listener.js";
 import type { PluginSessionSchedulerJobHandle as ScheduledHandle } from "../src/plugins/host-hooks.js";
@@ -17,9 +17,9 @@ import {
 } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "./helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "./helpers/aurotrone-test-instance.js";
 import { waitForFile } from "./helpers/process-wait.js";
 
 const PLUGIN_ID = "cron-registry-owner-proof";
@@ -39,7 +39,7 @@ type MockModelServer = Awaited<ReturnType<typeof startMockModelServer>>;
 
 type ScheduleResult = { handle: ScheduledHandle | null };
 
-const instances: OTestInstance[] = [];
+const instances: AurotroneTestInstance[] = [];
 const portClaims: TestPortClaim[] = [];
 const cleanupDirs: string[] = [];
 const modelServers: MockModelServer[] = [];
@@ -159,7 +159,7 @@ it(
   "keeps recurring startup-plugin jobs through workspace registry churn",
   { timeout: E2E_TIMEOUT_MS },
   async () => {
-    const fixtureDir = await mkdtemp(path.join(tmpdir(), "o-cron-owner-e2e-"));
+    const fixtureDir = await mkdtemp(path.join(tmpdir(), "aurotrone-cron-owner-e2e-"));
     cleanupDirs.push(fixtureDir);
     const readyPath = path.join(fixtureDir, "cron-ready");
     const bundledRoot = path.join(fixtureDir, "bundled");
@@ -209,10 +209,10 @@ it(
         reasoning: false,
         toolProfile: "minimal",
       }).models,
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const claim = await acquireGatewayE2ePortBlock();
     portClaims.push(claim);
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "plugin-cron-registry-owner",
       port: claim.port,
       config,
@@ -276,7 +276,7 @@ it(
       expect(await client.request("cron.status", {})).toMatchObject({
         enabled: true,
         storage: "sqlite",
-        sqlitePath: path.join(instance.stateDir, "state", "o.sqlite"),
+        sqlitePath: path.join(instance.stateDir, "state", "aurotrone.sqlite"),
       });
 
       const ownerId = await schedule("owner-survival", OWNER_FIRE);

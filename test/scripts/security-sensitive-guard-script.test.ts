@@ -16,7 +16,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const headSha = "a".repeat(40);
 const author = { id: 1, login: "contributor", type: "User" };
 const approver = { id: 2, login: "maintainer", type: "User" };
-const pullPath = "/repos/o/o/pulls/7";
+const pullPath = "/repos/aurotrone/aurotrone/pulls/7";
 const marker = "<!-- aurotrone:security-sensitive-guard -->";
 const requestedAt = "2026-01-01T00:00:00Z";
 const notice = {
@@ -92,19 +92,19 @@ function runGuard(options: Options = {}) {
   };
   const routes = {
     [`GET ${pullPath}`]: pr,
-    [`GET /repos/o/o/commits/${headSha}/statuses`]: [],
+    [`GET /repos/aurotrone/aurotrone/commits/${headSha}/statuses`]: [],
     [`GET ${pullPath}/files`]: files,
     [`GET ${pullPath}/reviews`]: options.reviews ?? [],
-    "GET /repos/o/o/issues/7/comments": options.comments ?? [notice],
-    "GET /repos/o/o/issues/7/labels": [],
-    "GET /repos/o/o/collaborators/contributor/permission": {
+    "GET /repos/aurotrone/aurotrone/issues/7/comments": options.comments ?? [notice],
+    "GET /repos/aurotrone/aurotrone/issues/7/labels": [],
+    "GET /repos/aurotrone/aurotrone/collaborators/contributor/permission": {
       role_name: options.authorRole ?? "read",
     },
-    "GET /repos/o/o/collaborators/maintainer/permission": {
+    "GET /repos/aurotrone/aurotrone/collaborators/maintainer/permission": {
       role_name: options.approverRole ?? "maintain",
     },
-    "GET /orgs/o/teams/o-secops/memberships/contributor": { httpError: 404 },
-    "GET /orgs/o/teams/o-secops/memberships/maintainer": { httpError: 404 },
+    "GET /orgs/aurotrone/teams/aurotrone-secops/memberships/contributor": { httpError: 404 },
+    "GET /orgs/aurotrone/teams/aurotrone-secops/memberships/maintainer": { httpError: 404 },
     ...options.routes,
   };
   writeFileSync(
@@ -149,7 +149,7 @@ function runGuard(options: Options = {}) {
         GITHUB_TOKEN: "fixture-token",
         GH_APP_TOKEN: "fixture-members-token",
         GITHUB_EVENT_PATH: eventPath,
-        GITHUB_REPOSITORY: "o/o",
+        GITHUB_REPOSITORY: "aurotrone/aurotrone",
         GITHUB_RUN_ID: "123",
         AUROTRONE_GUARD_TEST_FIXTURE: fixturePath,
       },
@@ -204,8 +204,8 @@ describe("security-sensitive guard entry point", () => {
       authorRole: "maintain",
       comments: [],
       routes: {
-        "POST /repos/o/o/issues/7/comments": { httpError: 403 },
-        "POST /repos/o/o/issues/7/labels": { httpError: 403 },
+        "POST /repos/aurotrone/aurotrone/issues/7/comments": { httpError: 403 },
+        "POST /repos/aurotrone/aurotrone/issues/7/labels": { httpError: 403 },
       },
     });
     expect(result.status, result.stderr).toBe(0);
@@ -228,7 +228,7 @@ describe("security-sensitive guard entry point", () => {
       {
         ...command({}),
         routes: {
-          "GET /repos/o/o/collaborators/maintainer/permission": { httpError: 404 },
+          "GET /repos/aurotrone/aurotrone/collaborators/maintainer/permission": { httpError: 404 },
         },
       },
     ],

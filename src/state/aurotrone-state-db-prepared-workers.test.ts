@@ -3,27 +3,27 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { createUpdateRun } from "../infra/update-run-ledger.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import {
   expectRow,
   expectRows,
   readRow,
   readRows,
-} from "./o-state-db-fixtures.test-support.js";
-import { ensureNodeWorkerPreparedWorkspaceSchema as ensureWorkspace } from "./o-state-db-schema-additive.js";
+} from "./aurotrone-state-db-fixtures.test-support.js";
+import { ensureNodeWorkerPreparedWorkspaceSchema as ensureWorkspace } from "./aurotrone-state-db-schema-additive.js";
 import {
-  closeOStateDatabaseForTest as closeState,
-  detectOStateDatabaseSchemaMigrations as detectMigrations,
-  openOStateDatabase as openState,
-  repairOStateDatabaseSchema as repairState,
-  runOStateWriteTransaction as writeState,
-} from "./o-state-db.js";
-import { removePreparedWorkerOwnershipColumns } from "./o-state-schema-v17.test-support.js";
+  closeAurotroneStateDatabaseForTest as closeState,
+  detectAurotroneStateDatabaseSchemaMigrations as detectMigrations,
+  openAurotroneStateDatabase as openState,
+  repairAurotroneStateDatabaseSchema as repairState,
+  runAurotroneStateWriteTransaction as writeState,
+} from "./aurotrone-state-db.js";
+import { removePreparedWorkerOwnershipColumns } from "./aurotrone-state-schema-v17.test-support.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
   withStateMigrationBackupForTest as withBackup,
-} from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-schema.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const preparationKey = "a".repeat(64);
@@ -57,7 +57,7 @@ function readSnapshot(db: EngineConnection) {
 
 function createLegacyWorkers(version = 16, publicationDeferred = false) {
   const options = {
-    env: { AUROTRONE_STATE_DIR: tempDirs.make(`o-prepared-v${version}-`) },
+    env: { AUROTRONE_STATE_DIR: tempDirs.make(`aurotrone-prepared-v${version}-`) },
   };
   const databasePath = openState(options).path;
   if (publicationDeferred) {
@@ -113,7 +113,7 @@ function createLegacyWorkers(version = 16, publicationDeferred = false) {
 describe("prepared worker schema migration", () => {
   it("creates node ownership only on first use and retries after an outer rollback", () => {
     const options = {
-      env: { AUROTRONE_STATE_DIR: tempDirs.make("o-prepared-first-use-") },
+      env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-prepared-first-use-") },
     };
     const { db } = openState(options);
     const readTable = () =>

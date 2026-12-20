@@ -5,14 +5,14 @@ import {
   type SqliteSchemaIssue,
 } from "../infra/sqlite-schema-contract.js";
 import { SqliteSchemaMismatchError } from "../infra/sqlite-schema-issues.js";
-import { assertOStateDatabaseOwner } from "./o-state-db-maintenance.js";
+import { assertAurotroneStateDatabaseOwner } from "./aurotrone-state-db-maintenance.js";
 import {
-  isOStateFirstUseSchemaIssue,
-  isOStateStartupRepairableSchemaIssue,
+  isAurotroneStateFirstUseSchemaIssue,
+  isAurotroneStateStartupRepairableSchemaIssue,
   AUROTRONE_STATE_MAINTENANCE_SCHEMA_COMPATIBILITY,
   STATE_RUNTIME_SCHEMA_COMPATIBILITY,
-} from "./o-state-schema-compatibility.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+} from "./aurotrone-state-schema-compatibility.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 
 function deduplicateSchemaIssues(issues: readonly SqliteSchemaIssue[]): SqliteSchemaIssue[] {
   return [
@@ -27,7 +27,7 @@ export function inspectCurrentStateStartupSchema(
   databasePath: string,
   foundVersion: number,
 ) {
-  const metadata = assertOStateDatabaseOwner(database, { pathname: databasePath });
+  const metadata = assertAurotroneStateDatabaseOwner(database, { pathname: databasePath });
   if (metadata?.schema_version !== foundVersion) {
     throw new SqliteSchemaMismatchError(
       `Aurotrone state database ${databasePath} metadata schema version ${typeof metadata?.schema_version === "number" ? metadata.schema_version : "invalid"} does not match ${foundVersion}.`,
@@ -51,9 +51,9 @@ export function inspectCurrentStateStartupSchema(
   return {
     blockingIssues: issues.filter(
       (issue) =>
-        !isOStateStartupRepairableSchemaIssue(issue) &&
-        !isOStateFirstUseSchemaIssue(issue),
+        !isAurotroneStateStartupRepairableSchemaIssue(issue) &&
+        !isAurotroneStateFirstUseSchemaIssue(issue),
     ),
-    startupRepairableIssues: issues.filter(isOStateStartupRepairableSchemaIssue),
+    startupRepairableIssues: issues.filter(isAurotroneStateStartupRepairableSchemaIssue),
   };
 }

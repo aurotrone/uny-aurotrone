@@ -52,7 +52,7 @@ let hasUnjoinedFixture = false;
 const readJson = async <T>(file: string): Promise<T> => JSON.parse(await fs.readFile(file, "utf8"));
 
 beforeAll(async () => {
-  // o-temp-dir: allow retain native-fork state if process-tree shutdown fails.
+  // aurotrone-temp-dir: allow retain native-fork state if process-tree shutdown fails.
   fixtureRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "ui-lifetime-forks-")));
   await fs.symlink(
     path.join(repoRoot, "node_modules"),

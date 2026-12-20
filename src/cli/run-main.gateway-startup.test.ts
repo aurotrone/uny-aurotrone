@@ -38,7 +38,7 @@ async function withGatewayHome(
   files: (home: string) => Record<string, string>,
   run: (home: string) => Promise<void>,
 ): Promise<void> {
-  const home = tempDirs.make("o-run-main-env-");
+  const home = tempDirs.make("aurotrone-run-main-env-");
   for (const [relative, content] of Object.entries(files(home))) {
     const target = path.join(home, relative);
     await fs.mkdir(path.dirname(target), { recursive: true });
@@ -68,7 +68,7 @@ describe("runCli exit behavior", () => {
     async (phase) => {
       const error = createNewerSqliteSchemaVersionError(
         "Aurotrone state database",
-        "/tmp/o-startup/state/o.sqlite",
+        "/tmp/aurotrone-startup/state/aurotrone.sqlite",
         14,
         13,
       );
@@ -103,7 +103,7 @@ describe("runCli exit behavior", () => {
   ])("does not park the Gateway for a newer-schema failure during $label", async ({ args }) => {
     const error = createNewerSqliteSchemaVersionError(
       "Aurotrone state database",
-      "/tmp/o-startup/state/o.sqlite",
+      "/tmp/aurotrone-startup/state/aurotrone.sqlite",
       14,
       13,
     );
@@ -177,10 +177,10 @@ describe("runCli exit behavior", () => {
     ["force", ["--force"], undefined, 1],
     ["reset", ["--dev", "--reset"], undefined, 1],
   ] as const)("guards future config during %s startup", async (scope, flags, service, code) => {
-    const root = tempDirs.make("o-future-config-");
+    const root = tempDirs.make("aurotrone-future-config-");
     let configPath = path.join(root, "aurotrone.json");
     if (scope === "outside") {
-      const outside = tempDirs.make("o-future-config-outside-");
+      const outside = tempDirs.make("aurotrone-future-config-outside-");
       const link = path.join(root, "linked");
       await fs.symlink(outside, link, process.platform === "win32" ? "junction" : "dir");
       configPath = path.join(link, "aurotrone.json");
@@ -303,7 +303,7 @@ describe("runCli exit behavior", () => {
         legacyIssues: [],
         valid: false,
         sourceConfig: {
-          env: { vars: { AUROTRONE_INCLUDE_ROOTS: "/tmp/o-includes" } },
+          env: { vars: { AUROTRONE_INCLUDE_ROOTS: "/tmp/aurotrone-includes" } },
           gateway: { mode: "local" },
         },
       });
@@ -329,7 +329,7 @@ describe("runCli exit behavior", () => {
     await withGatewayHome(
       (home) => ({
         ".aurotrone/.env": `AUROTRONE_STATE_DIR=${path.join(home, "selected-state")}\n`,
-        ".config/o/gateway.env":
+        ".config/aurotrone/gateway.env":
           "AUROTRONE_CONFIG_PATH=/tmp/wrong-aurotrone.json\nAUROTRONE_GATEWAY_TOKEN=fallback-token\n",
         "selected-state/.env":
           "AUROTRONE_GATEWAY_TOKEN=selected-token\nAUROTRONE_INCLUDE_ROOTS=/tmp/untrusted-include-root\nNODE_OPTIONS=--require /tmp/untrusted.js\n",
@@ -346,7 +346,7 @@ describe("runCli exit behavior", () => {
   it("preserves gateway.env selectors when the compatibility fallback selects the target", async () => {
     await withGatewayHome(
       (home) => ({
-        ".config/o/gateway.env": `AUROTRONE_STATE_DIR=${path.join(home, "selected-state")}\nAUROTRONE_GATEWAY_TOKEN=fallback-token\n`,
+        ".config/aurotrone/gateway.env": `AUROTRONE_STATE_DIR=${path.join(home, "selected-state")}\nAUROTRONE_GATEWAY_TOKEN=fallback-token\n`,
         "selected-state/.env": "AUROTRONE_GATEWAY_TOKEN=selected-token\n",
       }),
       async (home) => {
@@ -418,7 +418,7 @@ describe("runCli exit behavior", () => {
   it("does not let gateway.env authorize automatic mutations of a selected future config", async () => {
     await withGatewayHome(
       () => ({
-        ".config/o/gateway.env": "AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS=1\n",
+        ".config/aurotrone/gateway.env": "AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS=1\n",
       }),
       async (home) => {
         const futureConfigPath = path.join(home, "future.json");
@@ -450,28 +450,28 @@ describe("runCli exit behavior", () => {
   it("retains selected config paths and invocation reset targets", async () => {
     await withEnvAsync(
       {
-        AUROTRONE_CONFIG_PATH: "/tmp/o-invocation/aurotrone.json",
+        AUROTRONE_CONFIG_PATH: "/tmp/aurotrone-invocation/aurotrone.json",
         AUROTRONE_GATEWAY_TOKEN: undefined,
-        AUROTRONE_HOME: "/tmp/o-invocation-home",
+        AUROTRONE_HOME: "/tmp/aurotrone-invocation-home",
         AUROTRONE_INCLUDE_ROOTS: undefined,
         AUROTRONE_PROFILE: undefined,
-        AUROTRONE_STATE_DIR: "/tmp/o-invocation-state",
+        AUROTRONE_STATE_DIR: "/tmp/aurotrone-invocation-state",
         AUROTRONE_TEST_FAST: "1",
-        AUROTRONE_WORKSPACE_DIR: "/tmp/o-invocation-workspace",
+        AUROTRONE_WORKSPACE_DIR: "/tmp/aurotrone-invocation-workspace",
       },
       async () => {
         readConfigFileSnapshotMock.mockResolvedValue(
           validConfig({
             env: {
               vars: {
-                AUROTRONE_CONFIG_PATH: "/tmp/o-reset/aurotrone.json",
+                AUROTRONE_CONFIG_PATH: "/tmp/aurotrone-reset/aurotrone.json",
                 AUROTRONE_GATEWAY_TOKEN: "old-token",
-                AUROTRONE_HOME: "/tmp/o-reset-home",
-                AUROTRONE_INCLUDE_ROOTS: "/tmp/o-reset-includes",
+                AUROTRONE_HOME: "/tmp/aurotrone-reset-home",
+                AUROTRONE_INCLUDE_ROOTS: "/tmp/aurotrone-reset-includes",
                 AUROTRONE_PROFILE: "config-dev",
-                AUROTRONE_STATE_DIR: "/tmp/o-reset",
+                AUROTRONE_STATE_DIR: "/tmp/aurotrone-reset",
                 AUROTRONE_TEST_FAST: "0",
-                AUROTRONE_WORKSPACE_DIR: "/tmp/o-reset-workspace",
+                AUROTRONE_WORKSPACE_DIR: "/tmp/aurotrone-reset-workspace",
               },
             },
             gateway: { mode: "local" },
@@ -481,12 +481,12 @@ describe("runCli exit behavior", () => {
 
         await runGatewayBeforeHook({ reset: true });
 
-        expect(process.env.AUROTRONE_CONFIG_PATH).toBe("/tmp/o-invocation/aurotrone.json");
-        expect(process.env.AUROTRONE_HOME).toBe("/tmp/o-invocation-home");
+        expect(process.env.AUROTRONE_CONFIG_PATH).toBe("/tmp/aurotrone-invocation/aurotrone.json");
+        expect(process.env.AUROTRONE_HOME).toBe("/tmp/aurotrone-invocation-home");
         expect(process.env.AUROTRONE_PROFILE).toBeUndefined();
-        expect(process.env.AUROTRONE_STATE_DIR).toBe("/tmp/o-invocation-state");
+        expect(process.env.AUROTRONE_STATE_DIR).toBe("/tmp/aurotrone-invocation-state");
         expect(process.env.AUROTRONE_TEST_FAST).toBe("1");
-        expect(process.env.AUROTRONE_WORKSPACE_DIR).toBe("/tmp/o-invocation-workspace");
+        expect(process.env.AUROTRONE_WORKSPACE_DIR).toBe("/tmp/aurotrone-invocation-workspace");
         expect(process.env.AUROTRONE_GATEWAY_TOKEN).toBeUndefined();
         expect(process.env.AUROTRONE_INCLUDE_ROOTS).toBeUndefined();
         expect(ensureCliExecutionBootstrapMock).not.toHaveBeenCalled();
@@ -517,7 +517,7 @@ describe("runCli exit behavior", () => {
   it("keeps explicit database preflight isolated from default state selection", async () => {
     tryRouteCliMock.mockResolvedValueOnce(true);
 
-    await runCli(cliArgs("database", "preflight", "/tmp/o-candidate.sqlite", "--json"));
+    await runCli(cliArgs("database", "preflight", "/tmp/aurotrone-candidate.sqlite", "--json"));
 
     expect(loadDotEnvMock).not.toHaveBeenCalled();
     expect(loadConfigMock).not.toHaveBeenCalled();

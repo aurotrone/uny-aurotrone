@@ -1,5 +1,5 @@
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import type { ProviderThinkingProfile } from "o/plugin-sdk/plugin-entry";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import type { ProviderThinkingProfile } from "aurotrone/plugin-sdk/plugin-entry";
 import { MINIMAX_M31_FLASH_DEFAULT_THINKING_LEVELS } from "./model-profiles/m31-flash.generated.js";
 
 export const MINIMAX_M31_MODEL_ID = "MiniMax-M3.1-Flash";

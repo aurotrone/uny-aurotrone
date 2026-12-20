@@ -1,10 +1,10 @@
-import type { AnyAgentTool, OPluginToolContext } from "o/plugin-sdk/plugin-entry";
+import type { AnyAgentTool, AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   asNonArrayRecord,
   asRecord,
   readStringField,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { jsonResult } from "o/plugin-sdk/tool-results";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { jsonResult } from "aurotrone/plugin-sdk/tool-results";
 import { parseToolInput, type OnePasswordBroker } from "./broker.js";
 import { AUTHORIZATION_NONCE_PARAM } from "./pending-authorization.js";
 
@@ -44,7 +44,7 @@ function errorResult(error: unknown) {
 
 export function createOnePasswordTool(
   broker: OnePasswordBroker,
-  invocation: OPluginToolContext,
+  invocation: AurotronePluginToolContext,
 ): AnyAgentTool {
   return {
     name: "onepassword",

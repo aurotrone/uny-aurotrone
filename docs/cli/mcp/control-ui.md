@@ -24,7 +24,7 @@ Use the page for operator edits and quick inventory. Use `aurotrone mcp doctor -
 Enabled plugin detail pages show **Accounts** for their declared HTTP MCP servers
 with `auth: "oauth"`. Choose **Sign in** to open the provider in your browser.
 If the tab doesn’t open, choose **Reopen browser tab** in the dialog. Complete
-the provider’s sign-in and consent, then return to O. The page refreshes its saved status and shows **Connected**
+the provider’s sign-in and consent, then return to Aurotrone. The page refreshes its saved status and shows **Connected**
 after authorization is saved. **Edit** opens the MCP settings page. Sign-in requires
 an administrator connection.
 

@@ -8,7 +8,7 @@ import {
   validateNpmPublishBoundary,
   validateExtendedStableNpmReleaseRequest,
   validateExtendedStableRunIdentity,
-} from "../../scripts/o-npm-extended-stable-release.mjs";
+} from "../../scripts/aurotrone-npm-extended-stable-release.mjs";
 import { encodePluginSdkApiArtifact } from "../../scripts/plugin-sdk-api-release-evidence.mjs";
 
 const sha = "a".repeat(40);
@@ -16,13 +16,13 @@ const branch = "extended-stable/2026.6.33";
 
 describe("npm preflight publication channels", () => {
   it("allows only qualified regular releases with both SDK receipts to cross beta/latest", () => {
-    const receipt = { schema: "o.plugin-sdk-api-release-evidence/v1" };
+    const receipt = { schema: "aurotrone.plugin-sdk-api-release-evidence/v1" };
     const manifest = {
       version: 3,
       packageVersion: "2026.8.1",
       npmDistTag: "beta",
       pluginSdkApi: {
-        schema: "o.plugin-sdk-api-release-evidence-set/v1",
+        schema: "aurotrone.plugin-sdk-api-release-evidence-set/v1",
         selectors: { beta: receipt, latest: receipt },
       },
     };
@@ -33,7 +33,7 @@ describe("npm preflight publication channels", () => {
           ...manifest,
           pluginSdkApi: {
             ...manifest.pluginSdkApi,
-            schema: "o.plugin-sdk-api-release-evidence-set/v2",
+            schema: "aurotrone.plugin-sdk-api-release-evidence-set/v2",
           },
         },
         npmDistTag: "latest",
@@ -69,7 +69,7 @@ describe("npm preflight publication channels", () => {
 
     const command = spawnSync(
       process.execPath,
-      ["scripts/o-npm-extended-stable-release.mjs", "verify-preflight-channel"],
+      ["scripts/aurotrone-npm-extended-stable-release.mjs", "verify-preflight-channel"],
       {
         encoding: "utf8",
         input: JSON.stringify(manifest),

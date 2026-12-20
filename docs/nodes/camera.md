@@ -109,7 +109,7 @@ The Android node only allows `camera.*` commands in the **foreground**. Backgrou
 
 The macOS companion app exposes a checkbox:
 
-- **Settings → General → Allow Camera** (`o.cameraEnabled`).
+- **Settings → General → Allow Camera** (`aurotrone.cameraEnabled`).
   - Default: **off**.
   - When off: camera requests return `CAMERA_DISABLED: enable Camera in Settings`.
 

@@ -6,8 +6,8 @@ import {
   backfillSessionConversations,
   ensureSessionAdditiveColumns,
   migrateConversationDeliveryTargetColumn,
-} from "./o-agent-db-session-migrations.js";
-import { expectRow, readRows } from "./o-state-db-fixtures.test-support.js";
+} from "./aurotrone-agent-db-session-migrations.js";
+import { expectRow, readRows } from "./aurotrone-state-db-fixtures.test-support.js";
 
 const deliveryContext = (channel: string, to: string) => ({ channel, accountId: "default", to });
 function expectValues(

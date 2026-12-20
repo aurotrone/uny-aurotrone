@@ -8,7 +8,7 @@ import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import { UpdateRequesterRevokedError } from "../../infra/update-requester-authority.js";
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import { UpdateRecoveryRequiredError } from "../../infra/update-run-recovery.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
 import * as sleeping from "../../utils/sleep.js";
 import { createGatewayRestartDeadline } from "../daemon-cli/restart-health-deadline.js";
@@ -74,7 +74,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   child?.send({ exit: true });
   await exited;
 });
@@ -89,7 +89,7 @@ async function fixture() {
   const root = temporary.make("update-maintenance-state-");
   const env = { HOME: root, AUROTRONE_STATE_DIR: root };
   const { runId } = createUpdateRun({ trigger: "cli" }, { env });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const opts: UpdateCommandOptions = { json: true, run: { runId, env } };
   currentOptions = opts;
   const guard = createUpdateCommandExecutionGuards(opts, root);
@@ -112,7 +112,7 @@ it.each(["held", "released"] as const)(
     let mutated = false;
     mocks.runGitUpdate.mockImplementation(async (options) => {
       await options.validateCandidate("/candidate");
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await request({ acquire: f.env });
       expect(() => f.guard.assertCurrent()).toThrow("undergoing offline maintenance");
       await options.beforeGitMutation({});

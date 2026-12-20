@@ -23,7 +23,7 @@ function parseJsonEnvelope(stdout: string): Record<string, unknown> {
 
 describeLive("image generation infer CLI live", () => {
   it("generates an image through aurotrone infer", () => {
-    const outputBase = path.join(os.tmpdir(), `o-infer-image-${process.pid}.png`);
+    const outputBase = path.join(os.tmpdir(), `aurotrone-infer-image-${process.pid}.png`);
     const result = spawnSync(
       process.execPath,
       [

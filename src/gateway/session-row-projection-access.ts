@@ -3,7 +3,7 @@ import { SessionRowProjectionBinding } from "./session-row-projection-binding.js
 import type { SessionRowProjection } from "./session-row-projection.js";
 
 const projections = resolveGlobalSingleton(
-  Symbol.for("o.sessionRowProjectionOwners"),
+  Symbol.for("aurotrone.sessionRowProjectionOwners"),
   () =>
     new WeakMap<
       object,

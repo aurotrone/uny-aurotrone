@@ -13,7 +13,7 @@ metadata:
             {
               "id": "brew",
               "kind": "brew",
-              "formula": "aarav/tap/ordercli",
+              "formula": "aurotrone/tap/ordercli",
               "bins": ["ordercli"],
               "label": "Install ordercli (brew)",
             },

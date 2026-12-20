@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 type ColdPluginFixtureOptions = {
   rootDir: string;
@@ -27,7 +27,7 @@ export function createColdPluginFixture(options: ColdPluginFixtureOptions) {
   const writeJson = (name: string, value: object) =>
     fs.writeFileSync(path.join(rootDir, name), JSON.stringify(value, null, 2), "utf8");
   writeJson("package.json", {
-    name: options.packageName ?? "@example/o-cold-control-plane",
+    name: options.packageName ?? "@example/aurotrone-cold-control-plane",
     version: options.packageVersion ?? "1.0.0",
     ...options.packageJson,
     aurotrone: {
@@ -35,7 +35,7 @@ export function createColdPluginFixture(options: ColdPluginFixtureOptions) {
       ...(options.setupEntrySource !== undefined ? { setupEntry: "./setup-entry.cjs" } : {}),
     },
   });
-  writeJson("o.plugin.json", {
+  writeJson("aurotrone.plugin.json", {
     id: pluginId,
     name: "Cold Control Plane",
     configSchema: { type: "object" },
@@ -69,7 +69,7 @@ export function createColdPluginFixture(options: ColdPluginFixtureOptions) {
   return { authChoiceId, channelId, pluginId, providerId, rootDir, runtimeMarker, runtimeSource };
 }
 
-export function createColdPluginConfig(pluginDir: string, pluginId: string): OConfig {
+export function createColdPluginConfig(pluginDir: string, pluginId: string): AurotroneConfig {
   return {
     plugins: {
       load: { paths: [pluginDir] },

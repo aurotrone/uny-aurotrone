@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import { text as readText } from "node:stream/consumers";
 import { expect, it } from "vitest";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { GatewayClient } from "./client.js";
 import type { GatewayServer } from "./server.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
@@ -17,7 +17,7 @@ const PAUSE_JOB_PROMPT = "PAUSE_JOB: check the fleet.";
 
 type ProviderRequest = { input?: Array<Record<string, unknown>> };
 type Row = { role: string; text: string };
-type HistoryMessage = { role?: string; content?: unknown; oDeliveryMirror?: unknown };
+type HistoryMessage = { role?: string; content?: unknown; aurotroneDeliveryMirror?: unknown };
 
 function rows(request: ProviderRequest | undefined): Row[] {
   return (request?.input ?? []).map((item) => {
@@ -67,9 +67,9 @@ it(
   "shows real scheduler notices to the model once: quoted before the reply, or through the repair turn",
   { timeout: 240_000 },
   async () => {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       layout: "home",
-      prefix: "o-cron-pause-notice-",
+      prefix: "aurotrone-cron-pause-notice-",
       env: {
         AUROTRONE_TEST_MINIMAL_GATEWAY: undefined,
         AUROTRONE_SKIP_CHANNELS: "1",
@@ -142,7 +142,7 @@ it(
             },
             plugins: { slots: { memory: "none" } },
             tools: { profile: "minimal" },
-          } satisfies OConfig;
+          } satisfies AurotroneConfig;
           const start = async () =>
             await startGatewayWithClient({
               cfg: config,
@@ -188,7 +188,7 @@ it(
             }
           };
           const isCronNotice = (message: HistoryMessage) =>
-            JSON.stringify(message.oDeliveryMirror ?? null).includes('"pluginId":"cron"');
+            JSON.stringify(message.aurotroneDeliveryMirror ?? null).includes('"pluginId":"cron"');
           const waitForNotice = async (sessionKey: string) => {
             const deadline = Date.now() + 60_000;
             for (;;) {

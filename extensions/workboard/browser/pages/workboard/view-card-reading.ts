@@ -1,5 +1,5 @@
-import type { ControlUiHost } from "o/plugin-sdk/control-ui";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { ControlUiHost } from "aurotrone/plugin-sdk/control-ui";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { WorkboardUiState } from "../../lib/workboard/types.ts";
 
 type ReadingTab = WorkboardUiState["detailTab"];

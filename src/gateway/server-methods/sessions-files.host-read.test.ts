@@ -11,7 +11,7 @@ import {
   clearRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { sessionsFilesHandlers } from "./sessions-files.js";
 import {
   assistantToolCall,
@@ -57,9 +57,9 @@ afterEach(() => {
 
 function prepareHostFileRead(
   overrides: Partial<InternalSessionEntry> = {},
-  inputCfg: OConfig = {},
+  inputCfg: AurotroneConfig = {},
 ) {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     ...inputCfg,
     agents: {
       ...inputCfg.agents,
@@ -199,7 +199,7 @@ it("downloads Full Access host bytes without assistant-media policy", async () =
   });
 });
 
-it.each<[string, Partial<InternalSessionEntry>?, OConfig?]>([
+it.each<[string, Partial<InternalSessionEntry>?, AurotroneConfig?]>([
   ["read-only mode", { permissionMode: "read-only" }],
   ["global filesystem policy", undefined, { tools: { fs: { workspaceOnly: true } } }],
   ["required sandbox in full mode", { permissionMode: "full", sandbox: "required" }],

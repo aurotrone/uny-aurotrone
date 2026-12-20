@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { signalDoctor } from "./doctor.js";
 
@@ -10,12 +10,12 @@ const proxyEnv: NodeJS.ProcessEnv = {
   OPENAI_API_KEY: "synthetic-provider-key",
 };
 
-function signalConfig(signal: Record<string, unknown>): OConfig {
-  return { channels: { signal } } as OConfig;
+function signalConfig(signal: Record<string, unknown>): AurotroneConfig {
+  return { channels: { signal } } as AurotroneConfig;
 }
 
 async function collectSignalDaemonEnvNotes(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 }) {
   const result = await signalDoctor.runConfigSequence?.({ ...params, shouldRepair: false });
@@ -38,7 +38,7 @@ describe("signal doctor managed daemon environment note", () => {
     expect(note).toContain("channels.signal:");
     expect(note).toContain("NODE_EXTRA_CA_CERTS, https_proxy");
     expect(note).toContain("JAVA_TOOL_OPTIONS");
-    expect(note).toContain("https://docs.o.ai/channels/signal#managed-daemon-environment");
+    expect(note).toContain("https://docs.aurotrone.ai/channels/signal#managed-daemon-environment");
     expect(note).not.toContain("synthetic-");
     expect(note).not.toContain("AUROTRONE_GATEWAY_TOKEN");
     expect(note).not.toContain("OPENAI_API_KEY");
@@ -64,7 +64,7 @@ describe("signal doctor managed daemon environment note", () => {
 
   it("stays quiet when Signal does not run a managed daemon", async () => {
     for (const cfg of [
-      {} as OConfig,
+      {} as AurotroneConfig,
       signalConfig({
         account: "+15550000001",
         transport: { kind: "external-native", url: "http://127.0.0.1:8080" },

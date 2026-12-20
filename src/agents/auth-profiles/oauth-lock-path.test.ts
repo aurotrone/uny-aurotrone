@@ -12,7 +12,7 @@ describe("resolveOAuthRefreshLockPath", () => {
   let stateDir = "";
 
   beforeEach(async () => {
-    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-auth-lock-path-"));
+    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-auth-lock-path-"));
     setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
   });
 

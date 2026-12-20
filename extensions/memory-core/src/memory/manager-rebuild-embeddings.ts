@@ -1,14 +1,14 @@
-import type { EngineConnection } from "o/plugin-sdk/database-engine-worker-runtime";
-import { resolveEmbeddingInputFormatVersion } from "o/plugin-sdk/memory-core-host-engine-indexing";
+import type { EngineConnection } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
+import { resolveEmbeddingInputFormatVersion } from "aurotrone/plugin-sdk/memory-core-host-engine-indexing";
 import {
   decodeMemoryEmbedding,
   type MemorySource,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
   executeSqliteQueryTakeFirstSync,
   getNodeSqliteKysely,
   iterateSqliteQuerySync,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { Type } from "typebox";
 import { Value } from "typebox/value";
 import { isValidMemoryEmbedding } from "./manager-embedding-vectors.js";

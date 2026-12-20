@@ -67,7 +67,7 @@ const oldChunk = () =>
   });
 
 beforeEach(async () => {
-  const root = directories.make("o-restore-source-");
+  const root = directories.make("aurotrone-restore-source-");
   repo = await initialize(root);
   env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
   owner = new ManagedWorktreeService({
@@ -226,7 +226,7 @@ it.each(["unacknowledged restore", "live checkout"] as const)(
           args[0] === "update-ref" &&
           args[1] === "-d" &&
           args.length === 3 &&
-          args[2] === `refs/o/removals/${removed.id}`
+          args[2] === `refs/aurotrone/removals/${removed.id}`
         ) {
           throw restoreFailure;
         }

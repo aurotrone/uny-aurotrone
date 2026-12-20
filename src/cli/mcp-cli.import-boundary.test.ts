@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { mcpImportBoundaryEntrypoints } from "./cli-entrypoint.test-support.js";
 import { formatCliProcessFailure, runCliProcessChild } from "./cli-process-child.test-helpers.js";
 
@@ -14,7 +14,7 @@ const registerCli = String.raw`
 `;
 
 async function runImportBoundaryChild(forbidden: RegExp, workload: string) {
-  return withOTestState(
+  return withAurotroneTestState(
     { prefix: "mcp-import-", scenario: "minimal", applyEnv: false },
     async (state) => {
       const script = String.raw`

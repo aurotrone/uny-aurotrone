@@ -34,13 +34,13 @@ describe("message-channel", () => {
   });
 
   it("classifies the browser copilot as a dedicated browser operator UI", () => {
-    const client = { id: "o-browser-copilot", mode: "ui" };
+    const client = { id: "aurotrone-browser-copilot", mode: "ui" };
     expect(channels.isBrowserCopilotClient(client)).toBe(true);
     expect(channels.isBrowserOperatorUiClient(client)).toBe(true);
     expect(channels.isOperatorUiClient(client)).toBe(true);
     expect(channels.isBrowserCopilotClient({ id: "webchat", mode: "webchat" })).toBe(false);
     expect(
-      channels.isBrowserCopilotClient({ id: "o-browser-copilot", mode: "webchat" }),
+      channels.isBrowserCopilotClient({ id: "aurotrone-browser-copilot", mode: "webchat" }),
     ).toBe(true);
   });
 

@@ -1,7 +1,7 @@
 import Foundation
 import Observation
-import OKit
-import ONativeState
+import AurotroneKit
+import AurotroneNativeState
 
 private struct GatewayHealthProbeTimeout: LocalizedError, Sendable {
     let timeoutMs: Double
@@ -138,7 +138,7 @@ final class GatewayProcessManager {
             hasService: !arguments.isEmpty,
             installedCLI: GatewayLaunchAgentManager.installedServiceCLI(),
             hasCurrentSeed: self.childSupervisor.isActive || (try? BundledRuntime.seeded()) != nil,
-            stateDirectory: OPaths.stateDirURL,
+            stateDirectory: AurotronePaths.stateDirURL,
             hasRetainedService: self.retainedServiceCLI != nil ||
                 AppDefaults.standard.object(forKey: GatewayLaunchAgentManager.resumeCommandKey) != nil,
             retainedCLI: self.retainedServiceCLI)
@@ -554,7 +554,7 @@ final class GatewayProcessManager {
         {
             AppDefaults.standard.set(self.gatewayHosting.rawValue, forKey: GatewayHosting.defaultsKey)
         }
-        guard OConfigFile.migrateRetiredAppMetadataForGatewayStart() else {
+        guard AurotroneConfigFile.migrateRetiredAppMetadataForGatewayStart() else {
             let message =
                 "Could not repair retired macOS config metadata. Run `aurotrone doctor --fix`, then retry."
             self.fail(message)
@@ -1134,7 +1134,7 @@ extension GatewayProcessManager {
 
     private func probeFailureDisposition(_ error: Error) -> GatewayProbeFailureDisposition {
         // Startup schema custody blocks the local identity read before the handshake.
-        if let stateError = error as? ONativeStateError, stateError.code == .busy {
+        if let stateError = error as? AurotroneNativeStateError, stateError.code == .busy {
             return .retryWithoutRepair
         }
         if self.probeFailureIsCancellation(error) { return .retryWithoutRepair }

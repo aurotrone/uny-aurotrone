@@ -23,13 +23,13 @@ import { resolveGatewayRestartDeferralTimeoutMs } from "../infra/restart-budget.
 import { DoctorMaintenanceRefusalError } from "../infra/update-doctor-result.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
-import { claimOAgentDatabaseLease } from "../state/o-agent-db-lease.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { claimAurotroneAgentDatabaseLease } from "../state/aurotrone-agent-db-lease.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  closeOStateDatabaseForTest,
-  withOStateStartupMigrationCheckpointDatabase,
-} from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseForTest,
+  withAurotroneStateStartupMigrationCheckpointDatabase,
+} from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { beginDoctorRepair } from "./doctor-maintenance.admission.test-support.js";
 import { beginDoctorMaintenance } from "./doctor-maintenance.js";
 import { mockDoctorMaintenancePollClock } from "./doctor-maintenance.test-support.js";
@@ -41,7 +41,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 function holdForeignLease(options: { update: boolean; externalPolicy?: boolean; own?: boolean }) {
@@ -50,13 +50,13 @@ function holdForeignLease(options: { update: boolean; externalPolicy?: boolean; 
   vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
   vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", options.update ? "1" : "");
   vi.stubEnv("AUROTRONE_SERVICE_REPAIR_POLICY", options.externalPolicy ? "external" : "");
-  withOStateStartupMigrationCheckpointDatabase(() => {});
-  const leaseId = claimOAgentDatabaseLease({
+  withAurotroneStateStartupMigrationCheckpointDatabase(() => {});
+  const leaseId = claimAurotroneAgentDatabaseLease({
     agentId: "main",
-    path: path.join(stateDir, "agents/main/agent/o-agent.sqlite"),
+    path: path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite"),
   });
-  closeOStateDatabaseForTest();
-  const databasePath = path.join(stateDir, "state", "o.sqlite");
+  closeAurotroneStateDatabaseForTest();
+  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
   const holderPid = options.own ? process.pid : process.ppid;
   const raw = new DatabaseSync(databasePath);
   raw
@@ -165,7 +165,7 @@ it.each([
 );
 
 it("keeps legacy startup excluded until Doctor's own resources drain", async () => {
-  await withOTestState({ scenario: "external-service" }, async (state) => {
+  await withAurotroneTestState({ scenario: "external-service" }, async (state) => {
     const maintenance = expectDefined(await beginDoctorRepair(), "Doctor maintenance");
     const { stateLockPath } = resolveGatewayLockPaths(state.env);
     const claimLegacyLock = () => {
@@ -189,7 +189,7 @@ it("keeps legacy startup excluded until Doctor's own resources drain", async () 
         );
         await child.release();
         expect(claimLegacyLock).toThrow(/EEXIST/);
-        expectDefined(getODatabaseMaintenanceScope(), "Doctor resource scope").own(
+        expectDefined(getAurotroneDatabaseMaintenanceScope(), "Doctor resource scope").own(
           {},
           "shared-resources",
           async () => {
@@ -279,7 +279,7 @@ function holdForegroundState(published: boolean) {
     startedAt: getFileLockProcessStartTime(process.pid),
   };
   expect(owner.startedAt).not.toBeNull();
-  withOStateStartupMigrationCheckpointDatabase((db) => {
+  withAurotroneStateStartupMigrationCheckpointDatabase((db) => {
     if (published) {
       db.prepare(
         `INSERT INTO state_leases
@@ -299,8 +299,8 @@ function holdForegroundState(published: boolean) {
       );
     }
   });
-  closeOStateDatabaseForTest();
-  const databasePath = path.join(stateDir, "state", "o.sqlite");
+  closeAurotroneStateDatabaseForTest();
+  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
   return { databasePath, predecessor: holdState(databasePath, true) };
 }
 
@@ -349,7 +349,7 @@ it.each(["slow-released", "authority-lost", "rowless-released"] as const)(
       }
       const released = outcome === "slow-released" || outcome === "rowless-released";
       if (outcome === "slow-released") {
-        withOStateStartupMigrationCheckpointDatabase((db) => {
+        withAurotroneStateStartupMigrationCheckpointDatabase((db) => {
           db.prepare(
             "DELETE FROM state_leases WHERE scope = 'gateway-owner' AND lease_key = 'global' AND owner = 'previous-gateway'",
           ).run();

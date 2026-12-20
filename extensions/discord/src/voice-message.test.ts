@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker, withServer } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker, withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cancelTrackedTextResponse } from "../../test-support/streaming-error-response.js";
 import { DiscordError, RequestClient } from "./internal/discord.js";
@@ -39,17 +39,17 @@ const fetchWithSsrFGuardMock = vi.hoisted(() =>
 );
 
 const tempRoot = vi.hoisted(() => ({ value: "" }));
-vi.mock("o/plugin-sdk/temp-path", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/temp-path")>()),
-  resolvePreferredOTmpDir: () => tempRoot.value,
+vi.mock("aurotrone/plugin-sdk/temp-path", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/temp-path")>()),
+  resolvePreferredAurotroneTmpDir: () => tempRoot.value,
 }));
-vi.mock("o/plugin-sdk/media-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/media-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-runtime")>()),
   runFfprobe: runFfprobeMock,
   runFfmpeg: runFfmpegMock,
 }));
-vi.mock("o/plugin-sdk/web-media", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/web-media")>()),
+vi.mock("aurotrone/plugin-sdk/web-media", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/web-media")>()),
   loadWebMediaRaw: vi.fn(async (source: string) => ({
     buffer: Buffer.from("ogg"),
     fileName: source.endsWith(".mp3") ? "input.mp3" : "input.ogg",
@@ -85,8 +85,8 @@ function sendVoice(client: RequestClient, attempts = 1, audioPath = "/tmp/input.
     retry: { attempts, minDelayMs: 0, maxDelayMs: 0, jitter: 0 },
   });
 }
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: fetchWithSsrFGuardMock,
 }));
 

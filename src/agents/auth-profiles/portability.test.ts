@@ -67,7 +67,7 @@ it("does not copy empty OAuth profiles even when they opt in", () => {
     expires: Date.now() + 60_000,
     copyToAgents: true,
     oauthRef: {
-      source: "o-credentials",
+      source: "aurotrone-credentials",
       provider: "openai",
       id: "0123456789abcdef0123456789abcdef",
     },

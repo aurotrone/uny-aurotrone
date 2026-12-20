@@ -1,5 +1,5 @@
-import type { ChannelAccountSnapshot } from "o/plugin-sdk/channel-contract";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getMatrixMonitorIndexTestHarness } from "./index.test-helpers.js";
 

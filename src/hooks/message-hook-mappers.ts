@@ -6,7 +6,7 @@ import {
 import type { FinalizedMsgContext } from "../auto-reply/templating.js";
 import { normalizeChatType } from "../channels/chat-type.js";
 import { getChannelPlugin, normalizeChannelId } from "../channels/plugins/index.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   freezeDiagnosticTraceContext,
   type DiagnosticTraceContext,
@@ -527,8 +527,8 @@ export function toInternalMessageReceivedContext(
 
 export function toInternalMessageTranscribedContext(
   canonical: CanonicalInboundMessageHookContext,
-  cfg: OConfig,
-): MessageTranscribedHookContext & { cfg: OConfig } {
+  cfg: AurotroneConfig,
+): MessageTranscribedHookContext & { cfg: AurotroneConfig } {
   return {
     ...toInternalInboundMessageHookContextBase(canonical),
     transcript: canonical.transcript ?? "",
@@ -538,8 +538,8 @@ export function toInternalMessageTranscribedContext(
 
 export function toInternalMessagePreprocessedContext(
   canonical: CanonicalInboundMessageHookContext,
-  cfg: OConfig,
-): MessagePreprocessedHookContext & { cfg: OConfig } {
+  cfg: AurotroneConfig,
+): MessagePreprocessedHookContext & { cfg: AurotroneConfig } {
   return {
     ...toInternalInboundMessageHookContextBase(canonical),
     transcript: canonical.transcript,

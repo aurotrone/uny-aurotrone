@@ -1,11 +1,11 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.NodeRuntime
-import ai.o.app.R
-import ai.o.app.i18n.nativeString
-import ai.o.app.ui.design.AuroPlainIconButton
-import ai.o.app.ui.design.AuroScaffold
-import ai.o.app.ui.design.AuroTheme
+import ai.aurotrone.app.NodeRuntime
+import ai.aurotrone.app.R
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.ui.design.AuroPlainIconButton
+import ai.aurotrone.app.ui.design.AuroScaffold
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
@@ -237,10 +237,10 @@ private fun controlUiWebViewContext(
   configuration.uiMode = (configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or nightMode
   // WebView derives prefers-color-scheme from the host theme's isLightTheme value.
   // Reapplying the app's DayNight theme to this resolved configuration keeps that value authoritative.
-  return ContextThemeWrapper(context.createConfigurationContext(configuration), R.style.Theme_ONode)
+  return ContextThemeWrapper(context.createConfigurationContext(configuration), R.style.Theme_AurotroneNode)
 }
 
-private const val NATIVE_GATEWAY_AUTH_BRIDGE = "ONativeGatewayAuth"
+private const val NATIVE_GATEWAY_AUTH_BRIDGE = "AurotroneNativeGatewayAuth"
 
 internal fun controlUiFocusUrlBuilder(
   baseUrl: String,
@@ -437,7 +437,7 @@ private class ControlUiWebViewClient(
     )
     val payload =
       buildJsonObject {
-        put("type", "o.native-control-auth")
+        put("type", "aurotrone.native-control-auth")
         put("gatewayUrl", gatewayUrl)
       }
     // Page scripts have installed their listener by onPageFinished. The platform

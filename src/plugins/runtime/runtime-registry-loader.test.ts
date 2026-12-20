@@ -151,7 +151,7 @@ describe("ensurePluginRegistryLoaded", () => {
   });
 
   it("loads configured channel owners through the canonical root loader", async () => {
-    const env = { HOME: "/tmp/o-home" };
+    const env = { HOME: "/tmp/aurotrone-home" };
     const config = { channels: { demo: { enabled: true } } };
     mocks.resolveConfiguredChannelPluginIds.mockReturnValue(["demo-channel"]);
 
@@ -182,7 +182,7 @@ describe("ensurePluginRegistryLoaded", () => {
   });
 
   it("loads effective plugin ids for the all scope", async () => {
-    const env = { HOME: "/tmp/o-home" };
+    const env = { HOME: "/tmp/aurotrone-home" };
     const config = { plugins: { enabled: true } };
     mocks.resolveEffectivePluginIds.mockReturnValue(["demo", "memory-core"]);
 
@@ -268,7 +268,7 @@ describe("ensurePluginRegistryLoaded", () => {
   });
 
   it("loads only the selected memory backend and embedding provider owners", async () => {
-    const env = { HOME: "/tmp/o-home" };
+    const env = { HOME: "/tmp/aurotrone-home" };
     const config = {
       memory: { search: { provider: "openai" } },
       plugins: {

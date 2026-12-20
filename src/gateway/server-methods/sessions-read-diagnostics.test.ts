@@ -15,7 +15,7 @@ import {
 } from "../../infra/diagnostic-trace-context.js";
 import { createMainThreadStallMonitor } from "../../infra/main-thread-stall.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as assistantIdentity from "../assistant-identity.js";
 import { dispatchAuthorizationRequest } from "../server-methods.authorization.test-support.js";
 import * as listFilters from "../session-list-filters.js";
@@ -34,7 +34,7 @@ import { sessionLog } from "./sessions-shared.js";
 import { sessionSubscriptionHandlers } from "./sessions-subscriptions.js";
 import type { RespondFn } from "./types.js";
 
-const diagnostics = channel("o.session.list");
+const diagnostics = channel("aurotrone.session.list");
 
 const reusedRowMetrics = {
   pid: process.pid,
@@ -107,7 +107,7 @@ async function prepareListFixture() {
 test.each([false, true])(
   "attributes sessions.list search with searchTitlesOnly=%s",
   (searchTitlesOnly) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { context, client, projection } = await prepareListFixture();
       const key = "agent:main:active";
       const target = { agentId: "main", key };
@@ -218,7 +218,7 @@ function controlProjectionClock() {
 }
 
 test("attributes slow-warning operations", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { context, client, projection } = await prepareListFixture();
     context.subscribeSessionEvents = vi.fn();
     client.connId = "private-connection";
@@ -294,7 +294,7 @@ test("attributes slow-warning operations", () =>
   }));
 
 test("reports materialized and reused selected rows after a keyed commit", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { list, projection } = await prepareListFixture();
     const initial = await list();
     const query = { agentId: "main", key: initial.sessions[0]!.key };
@@ -317,7 +317,7 @@ test("reports materialized and reused selected rows after a keyed commit", () =>
   }));
 
 test("preserves and attributes a fast response error", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { context, client } = await prepareListFixture();
     setDiagnosticsEnabledForProcess(false);
     vi.spyOn(performance, "now").mockImplementation(() => clock);
@@ -353,7 +353,7 @@ test("preserves and attributes a fast response error", () =>
   }));
 
 test("attributes concurrent presentation and readiness waits to each request trace", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { list, projection } = await prepareListFixture();
     const ensure = projection.prepareSelection.bind(projection);
     const release = createDeferredCore();
@@ -410,7 +410,7 @@ test("attributes concurrent presentation and readiness waits to each request tra
 test.each(["sink-throws", "cpu-start-throws"])(
   "preserves the response when diagnostics are %s",
   (mode) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { list, projection } = await prepareListFixture();
       const cpuThrows = mode === "cpu-start-throws";
       controlProjectionClock();

@@ -16,7 +16,7 @@ FIXTURE = Path(__file__).with_name('fixture_bridge.py').resolve()
 
 class BridgeContract(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix='o-omarchy-test-')
+        self.temp = tempfile.TemporaryDirectory(prefix='aurotrone-omarchy-test-')
         self.addCleanup(self.temp.cleanup)
         self.folder = Path(self.temp.name)
         self.config = self.folder / 'desktop.json'

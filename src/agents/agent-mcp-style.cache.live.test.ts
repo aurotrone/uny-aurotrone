@@ -1,4 +1,4 @@
-import type { AssistantMessage, Tool } from "o/plugin-sdk/llm";
+import type { AssistantMessage, Tool } from "aurotrone/plugin-sdk/llm";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import { extractEmbeddedAssistantText } from "./embedded-agent-utils.js";

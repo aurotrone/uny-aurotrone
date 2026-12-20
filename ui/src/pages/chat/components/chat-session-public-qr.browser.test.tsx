@@ -3,7 +3,7 @@ import { mountSolid } from "../../../test-helpers/solid-render.tsx";
 import { waitForSolid } from "../../../test-helpers/solid-settle.ts";
 import { ChatSessionPublicQr } from "./chat-session-public-qr.tsx";
 
-const url = "https://example.com/chat/o/demo";
+const url = "https://example.com/chat/aurotrone/demo";
 let mounted: ReturnType<typeof mountSolid<{ url: string }>> | undefined;
 afterEach(() => {
   mounted?.dispose();

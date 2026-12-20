@@ -2,7 +2,7 @@ import { normalizeOptionalString } from "@aurotrone/normalization-core/string-co
 import { mutateConfigFileWithRetry } from "../config/config.js";
 import { resolveIsConfigReadOnly, resolveIsNixMode } from "../config/paths.js";
 import type { ModelSelectionScope } from "../config/types.agent-defaults.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { runOutsidePluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
@@ -21,7 +21,7 @@ export type StickyModelSelectionPolicy = {
 };
 
 export function resolveStickyModelSelectionScope(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   scope?: ModelSelectionScope;
 }): ModelSelectionScope {
   return params.scope ?? params.cfg.agents?.defaults?.modelSelectionScope ?? "session";
@@ -29,7 +29,7 @@ export function resolveStickyModelSelectionScope(params: {
 
 export function resolveStickyModelSelectionPolicy(params: {
   canPersistConfig: boolean;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): StickyModelSelectionPolicy {
   const scope = resolveStickyModelSelectionScope(params);
   return { scope, target: params.canPersistConfig ? scope : "session" };

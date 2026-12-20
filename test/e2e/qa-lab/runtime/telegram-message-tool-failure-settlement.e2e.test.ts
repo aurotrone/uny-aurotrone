@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { withServer, withTempDir } from "o/plugin-sdk/test-env";
+import { withServer, withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { expect, test } from "vitest";
 import { createQaGatewayChild, writeJson } from "../../../../extensions/qa-lab/api.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
@@ -64,7 +64,7 @@ test("visibly settles a message-tool-only Telegram turn after a provider failure
     writeJson(res, 500, { error: { message: `${RAW_ERROR_DETAIL}${retryHint}` } });
   };
   await withServer(telegramRequestHandler(handleRequest), async (apiRoot) =>
-    withTempDir("o-telegram-failure-settlement-", async (workspace) => {
+    withTempDir("aurotrone-telegram-failure-settlement-", async (workspace) => {
       const owner = createQaGatewayChild();
       try {
         const gateway = await owner.start(

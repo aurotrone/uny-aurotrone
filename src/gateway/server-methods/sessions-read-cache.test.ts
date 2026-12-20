@@ -25,24 +25,24 @@ import {
   waitForSessionTranscriptIndexReconcile,
 } from "../../config/sessions/session-transcript-reconcile.js";
 import { mergeSessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resetAgentEventsForTest } from "../../infra/agent-events.js";
 import { clearAgentRunContext, registerAgentRunContext } from "../../infra/agent-run-registry.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  registerOAgentDatabase,
-  unregisterOAgentDatabase,
-} from "../../state/o-agent-db-registry.js";
+  registerAurotroneAgentDatabase,
+  unregisterAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db-registry.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-  resolveIncognitoOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+  resolveIncognitoAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { invalidateOperatorRolePolicy } from "../operator-role-policy.js";
 import { persistGatewaySessionLifecycleEvent } from "../session-lifecycle-state.js";
 import {
@@ -96,7 +96,7 @@ async function patchEntry(
 }
 
 function reader(
-  config: OConfig,
+  config: AurotroneConfig,
   request: SessionsListParams,
   context = requestContext(config),
 ) {
@@ -133,9 +133,9 @@ it.each([
 ])(
   "rechecks invitation membership in a warm $name sidebar without exposing foreign drafts",
   async ({ scopes }) => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const profileId = ensureProfileForEmail("invited-reader@example.test").id;
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { main: {} } },
         gateway: {
           roles: {
@@ -201,7 +201,7 @@ it.each([
 );
 
 it("omits unchanged sidebar rows without reusing membership or revoked access", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const request = { agentId: "main", rowMode: "sidebar", limit: 50 } as const;
     const { context, list } = await listFixture(request);
     await list();
@@ -255,7 +255,7 @@ it("omits unchanged sidebar rows without reusing membership or revoked access", 
   }));
 
 it("refreshes reply activity including previously rejected candidates", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { list } = await listFixture({ agentId: "main", search: "live", limit: 50 });
     await patchEntry(mainScope, { status: "done" });
     const target = { ...mainScope, sessionId: "main-active" };
@@ -280,7 +280,7 @@ it("refreshes reply activity including previously rejected candidates", () =>
   }));
 
 it("presents current runner availability from resident bindings", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const config = await seedSessions();
     let runnerAvailable = true;
     const placement = activePlacement("main-active", { sessionKey: mainKey });
@@ -309,7 +309,7 @@ it("presents current runner availability from resident bindings", () =>
   }));
 
 it("reprojects rows after completed model catalog publication", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const config = await seedSessions();
     config.agents = {
       ...config.agents,
@@ -348,7 +348,7 @@ it("reprojects rows after completed model catalog publication", () =>
   }));
 
 it("rebuilds configured targets after registry-only register and unregister", () =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const config = await seedSessions();
     const extraStorePath = path.join(state.stateDir, "extra-main-sessions.json");
     const extraDatabasePath = resolveSqliteTargetFromSessionStorePath(extraStorePath, {
@@ -359,14 +359,14 @@ it("rebuilds configured targets after registry-only register and unregister", ()
       { agentId: "main", sessionKey: extraSessionKey, storePath: extraStorePath },
       ownedSessionEntry("registry-only", 500),
     );
-    await closeOAgentDatabaseByPathAsync(extraDatabasePath);
+    await closeAurotroneAgentDatabaseByPathAsync(extraDatabasePath);
     const target = { agentId: "main", env: state.env, path: extraDatabasePath };
     const { list } = reader(config, { ...allRows, configuredAgentsOnly: true });
     for (const [index, registered] of [false, true, false].entries()) {
       if (registered) {
-        registerOAgentDatabase(target);
+        registerAurotroneAgentDatabase(target);
       } else {
-        unregisterOAgentDatabase(target);
+        unregisterAurotroneAgentDatabase(target);
       }
       const result = index < 2 ? await stableRows(list) : await list();
       expect(keys(result).includes(extraSessionKey)).toBe(registered);
@@ -374,14 +374,14 @@ it("rebuilds configured targets after registry-only register and unregister", ()
   }));
 
 it("excludes incognito sessions before and after their memory owner closes", () =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const { client, list } = await listFixture({ ...allRows, configuredAgentsOnly: true });
     client.connect.scopes = [...(client.connect.scopes ?? []), "operator.admin"];
     const childKey = "agent:guest:subagent:incognito-residency";
     const first = await stableRows(list);
     expect(keys(first)).not.toContain(childKey);
 
-    const incognitoPath = resolveIncognitoOAgentSqlitePath({
+    const incognitoPath = resolveIncognitoAurotroneAgentSqlitePath({
       agentId: "guest",
       env: state.env,
     });
@@ -403,7 +403,7 @@ it("excludes incognito sessions before and after their memory owner closes", () 
   }));
 
 it("refreshes the resident row after terminal lifecycle persistence", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { list } = await listFixture();
     const clock = vi.spyOn(Date, "now").mockReturnValue(60_400);
 
@@ -428,7 +428,7 @@ it("refreshes the resident row after terminal lifecycle persistence", () =>
   }));
 
 it("refreshes row previews after a committed transcript update", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { context, list } = await listFixture({ ...allRows, includeLastMessage: true });
     const clock = vi.spyOn(Date, "now").mockReturnValue(60_400);
 
@@ -455,7 +455,7 @@ it("refreshes row previews after a committed transcript update", () =>
   }));
 
 it("refreshes reconciled previews without repairing legacy titles", () =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const config = await seedSessions();
     const sessionId = "main-active";
     await persistSessionTranscriptTurn(
@@ -470,7 +470,7 @@ it("refreshes reconciled previews without repairing legacy titles", () =>
     );
     await waitForSessionTranscriptIndexReconcile({ agentId: "main", env: state.env });
     clearStoredSessionRowTranscriptForTest({ ...mainScope, sessionId });
-    const database = openOAgentDatabase({ agentId: "main", env: state.env });
+    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
     database.db
       .prepare("UPDATE session_transcript_index_state SET needs_rebuild = 1 WHERE session_id = ?")
       .run(sessionId);
@@ -514,7 +514,7 @@ it("refreshes reconciled previews without repairing legacy titles", () =>
   }));
 
 it("admits a newly committed session after the roster was loaded", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { list } = await listFixture();
     expect(keys(await list())).not.toContain("agent:main:external");
     await upsertSessionEntryCore(
@@ -530,7 +530,7 @@ it.each([
 ] as const)(
   "expires completed children from %s at the retention boundary",
   (_view, parentFiltered, child, id, expiredAt) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { clock, config } = await seedSessionsWithActivityTimes();
       const childSessionKey = `agent:main:${child}`;
       const scope = { agentId: "main", sessionKey: childSessionKey };
@@ -570,7 +570,7 @@ it.each([
 );
 
 it("presents current live subagent runtimes to concurrent readers", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const now = 1_800_000_000_000;
     const clock = vi.spyOn(Date, "now").mockReturnValue(now);
     const config = await seedSessions();
@@ -628,7 +628,7 @@ it("presents current live subagent runtimes to concurrent readers", () =>
   }));
 
 it("refreshes activity-filtered totals when an older off-page row expires", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { clock, config } = await seedSessionsWithActivityTimes();
     const { list } = reader(config, { ...allRows, activeMinutes: 1, agentId: "main", limit: 1 });
     for (const [now, totalCount] of [
@@ -645,8 +645,8 @@ it("refreshes activity-filtered totals when an older off-page row expires", () =
 it.each(["ownerFirst", "involvingMe"] as const)(
   "keeps administrator %s projections scoped to their authenticated profiles",
   (projection) =>
-    withOTestState({ scenario: "minimal" }, async () => {
-      const config: OConfig = { agents: { entries: { main: {} } } };
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
+      const config: AurotroneConfig = { agents: { entries: { main: {} } } };
       setRuntimeConfigSnapshot(config);
       const context = requestContext(config);
       const clients = ["ada@example.com", "bob@example.com"].map((email) => {
@@ -685,7 +685,7 @@ it.each(["ownerFirst", "involvingMe"] as const)(
 );
 
 it("applies each current client identity and operator role", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const config = await seedSessions();
     const context = requestContext(config);
 
@@ -727,7 +727,7 @@ it("applies each current client identity and operator role", () =>
 it.each([{}, { search: "direct" }, { activeOnly: true }])(
   "selects the current visible page after a readiness yield (%j)",
   (filter: SessionsListParams) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const { clock, config } = await seedSessionsWithActivityTimes();
       for (const [name, updatedAt] of [
         ["third", 500],

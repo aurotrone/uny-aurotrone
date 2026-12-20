@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export function isSignalQuoteMetadataRejection(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error);

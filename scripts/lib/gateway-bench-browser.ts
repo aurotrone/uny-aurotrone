@@ -226,14 +226,14 @@ export async function startGatewayBrowserProbe(params: {
     await page.goto(`http://127.0.0.1:${params.port}/new`);
     await page.locator(".new-session-page__composer textarea").waitFor();
     for (let shown = 10; shown < params.visibleSessions; shown += 10) {
-      const more = page.locator('o-app-sidebar button[aria-label="Show more"]').first();
+      const more = page.locator('aurotrone-app-sidebar button[aria-label="Show more"]').first();
       if (!(await more.count())) {
         break;
       }
       await more.click();
     }
     await page
-      .locator(`o-app-sidebar [data-session-key="${params.initial.key}"]`)
+      .locator(`aurotrone-app-sidebar [data-session-key="${params.initial.key}"]`)
       .first()
       .waitFor();
     const newPageReadyMs = performance.now() - startedAt;
@@ -300,7 +300,7 @@ async function measureSessionClick(
 ): Promise<ClickTiming> {
   const row = page
     .locator(
-      `o-app-sidebar [data-session-key="${target.key}"] .sidebar-recent-session__link`,
+      `aurotrone-app-sidebar [data-session-key="${target.key}"] .sidebar-recent-session__link`,
     )
     .first();
   let armed = false;
@@ -363,7 +363,7 @@ async function measureSessionClick(
               transcriptReady?: boolean;
               state?: { connected: boolean; connectionEpoch: number };
             }
-          >("o-chat-pane.chat-pane-cache__pane--active:not([inert])");
+          >("aurotrone-chat-pane.chat-pane-cache__pane--active:not([inert])");
           if (startedAt !== undefined && pane?.sessionKey === expected.key) {
             const historyError =
               pane

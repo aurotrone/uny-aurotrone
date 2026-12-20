@@ -181,7 +181,7 @@ export function formatRuntimeCapabilities(report: ReturnType<typeof collectRunti
   ];
   if (report.build) {
     lines.push(
-      `Aurotrone: ${report.build.o.version}; commit=${report.build.o.commit ?? "unknown"}`,
+      `Aurotrone: ${report.build.aurotrone.version}; commit=${report.build.aurotrone.commit ?? "unknown"}`,
     );
     if (report.build.build) {
       const build = report.build.build;

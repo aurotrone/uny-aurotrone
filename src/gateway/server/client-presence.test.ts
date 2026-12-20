@@ -88,7 +88,7 @@ describe("live person presence timing", () => {
     options: {
       raw?: boolean;
       scope?: string;
-      nativeClient?: "o-tui" | "o-macos";
+      nativeClient?: "aurotrone-tui" | "aurotrone-macos";
       deferAdmission?: boolean;
     } = {},
   ) {
@@ -114,7 +114,7 @@ describe("live person presence timing", () => {
       presenceKey: handler.connId,
       usesSharedGatewayAuth: false,
       connect: gatewayConnect(options.scope ? [options.scope] : undefined, {
-        id: options.nativeClient ?? "o-control-ui",
+        id: options.nativeClient ?? "aurotrone-control-ui",
         mode: options.nativeClient ? "ui" : "webchat",
       }),
       internal: options.scope ? { authenticatedControlUi: true } : undefined,
@@ -280,7 +280,7 @@ describe("live person presence timing", () => {
 
   it("restores connection metadata and viewer declarations after presence cache eviction", async () => {
     const first = await connect("heartbeat@timing.test", "heartbeat-person", {
-      nativeClient: "o-tui",
+      nativeClient: "aurotrone-tui",
       deferAdmission: true,
     });
     const t = Date.now();
@@ -305,7 +305,7 @@ describe("live person presence timing", () => {
     expect(setClient(first)).toBe(true);
     const metadata = {
       host: "Presence laptop",
-      clientId: "o-tui",
+      clientId: "aurotrone-tui",
       version: "2026.11.1",
       platform: "linux",
       deviceFamily: "Laptop",
@@ -356,7 +356,7 @@ describe("live person presence timing", () => {
       },
     ]);
     const overlap = await connect("eviction@timing.test", "heartbeat-person", {
-      nativeClient: "o-macos",
+      nativeClient: "aurotrone-macos",
     });
     expectRow(first, {
       ...metadata,

@@ -2,7 +2,7 @@ import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { resolveAmbientOwnerAgentId } from "../agents/agent-scope-config.js";
 import { listAgentIds } from "../agents/agent-scope.js";
 import { hasAvailableAuthForProvider } from "../agents/model-auth.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { RuntimeEnv } from "../runtime.js";
 import {
   resolveSystemAgentConfiguredRouteFromConfig,
@@ -28,7 +28,7 @@ const PROVIDER_WIDE_FAILURE_STATUSES = new Set(["timeout", "unavailable"]);
 type InferenceFallbackParams = {
   requestingAgentId?: string;
   runtime: RuntimeEnv;
-  config?: OConfig;
+  config?: AurotroneConfig;
 };
 
 type ConfiguredRoutePolicy = {

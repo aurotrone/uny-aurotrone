@@ -113,7 +113,7 @@ read_when:
         entries: {
           main: {
             groupChat: {
-              mentionPatterns: ["@o", "aurotrone"],
+              mentionPatterns: ["@aurotrone", "aurotrone"],
             },
           },
         },
@@ -238,7 +238,7 @@ read_when:
   </Accordion>
 
   <Accordion title="Enable relay-backed push for official iOS builds">
-    Relay-backed push for public App Store builds uses the hosted Aurotrone relay: `https://ios-push-relay.o.ai`.
+    Relay-backed push for public App Store builds uses the hosted Aurotrone relay: `https://ios-push-relay.aurotrone.ai`.
 
     Custom relay deployments require a deliberately separate iOS build/deployment path whose relay URL matches the gateway relay URL. If you are using a custom relay build, set this in gateway config:
 
@@ -363,7 +363,7 @@ read_when:
     Security note:
     - Treat all hook/webhook payload content as untrusted input.
     - Use a dedicated `hooks.token`; do not reuse active Gateway auth secrets (`gateway.auth.token` / `AUROTRONE_GATEWAY_TOKEN` or `gateway.auth.password` / `AUROTRONE_GATEWAY_PASSWORD`).
-    - Hook auth is header-only (`Authorization: Bearer ...` or `x-o-token`); query-string tokens are rejected.
+    - Hook auth is header-only (`Authorization: Bearer ...` or `x-aurotrone-token`); query-string tokens are rejected.
     - `hooks.path` cannot be `/`; keep webhook ingress on a dedicated subpath such as `/hooks`.
     - Keep unsafe-content bypass flags disabled (`hooks.gmail.allowUnsafeExternalContent`, `hooks.mappings[].allowUnsafeExternalContent`) unless doing tightly scoped debugging.
     - If you enable `hooks.allowRequestSessionKey`, also set `hooks.allowedSessionKeyPrefixes` to bound caller-selected session keys.
@@ -422,13 +422,13 @@ read_when:
     - **Sibling keys**: merged after includes (override included values)
     - **Relative paths**: resolved relative to the including file
     - **Path format**: include paths must not contain null bytes and must be strictly shorter than 4096 characters before and after resolution
-    - **O-owned writes**: when every changed key is owned by one
+    - **Aurotrone-owned writes**: when every changed key is owned by one
       single-file include at an object-key path, Aurotrone updates the deepest
       owning include and leaves `aurotrone.json` intact. This works for both
       top-level sections such as `plugins: { $include: "./plugins.json5" }` and
       nested object-map entries. Write-through only targets include files inside
       the top-level config directory; includes admitted through
-      `AUROTRONE_INCLUDE_ROOTS` stay read-only for O-owned writes.
+      `AUROTRONE_INCLUDE_ROOTS` stay read-only for Aurotrone-owned writes.
     - **Control UI form saves**: the form edits the include-resolved authored
       config. Unchanged redacted credentials, including SecretRef ids, channel
       tokens, and provider headers, survive a save even when they are authored

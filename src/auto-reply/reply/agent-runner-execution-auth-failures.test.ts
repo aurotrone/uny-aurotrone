@@ -277,7 +277,7 @@ describe("executeAgentTurn: authentication failures", () => {
     if (result.kind === "final") {
       expect(result.payload.text).toContain("Couldn't sign in to OpenAI.");
       expect(result.payload.text).toContain("Open Models in the Aurotrone app to sign in again");
-      expect(result.payload.text).not.toMatch(/o (configure|models)/u);
+      expect(result.payload.text).not.toMatch(/aurotrone (configure|models)/u);
       expect(result.payload.text).not.toContain("invalid_grant");
       expect(result.payload.text).not.toContain("Auth profile failover exhausted");
     }

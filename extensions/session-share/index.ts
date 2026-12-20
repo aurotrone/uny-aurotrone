@@ -1,4 +1,4 @@
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 import { createSessionShareGatewayCatalog } from "./src/gateway-catalog.js";
 import { registerSessionShareGatewayMethods } from "./src/gateway-methods.js";
 import {

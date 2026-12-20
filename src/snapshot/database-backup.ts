@@ -7,7 +7,7 @@ import {
   formatInvalidConfigDetails,
   isConfigReadFailure,
 } from "../config/io.invalid-config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveDatabaseEngineSelection } from "../infra/database-engine/config.js";
 import {
   getScopedDatabaseEngineSelection,
@@ -37,15 +37,15 @@ export { readBackupEngine, readBackupEngineImage };
 export type { BackupEngine };
 
 const offlineBackup = new AsyncLocalStorage<{
-  config: OConfig;
+  config: AurotroneConfig;
   assertCurrent: () => void;
 }>();
 
 export async function runOfflineDatabaseBackup<T>(
   sourcePath: string,
-  run: (scope: { config: OConfig; assertCurrent: () => void }) => Promise<T>,
+  run: (scope: { config: AurotroneConfig; assertCurrent: () => void }) => Promise<T>,
   prepared?:
-    | { config: OConfig; selection: DatabaseEngineSelection }
+    | { config: AurotroneConfig; selection: DatabaseEngineSelection }
     | {
         configPath: string;
         configSourcePath?: string;
@@ -62,7 +62,7 @@ export async function runOfflineDatabaseBackup<T>(
   }
   const { runWithLocalStateOwner } = await import("../cli/local-state-owner.js");
   const { resolveStateDir } = await import("../config/paths.js");
-  if (hasActiveGatewayStateOwner(path.join(resolveStateDir(), "state", "o.sqlite"))) {
+  if (hasActiveGatewayStateOwner(path.join(resolveStateDir(), "state", "aurotrone.sqlite"))) {
     throw new Error(
       "PostgreSQL backup requires the Gateway stopped; stop through the service owner, then rerun.",
     );
@@ -70,7 +70,7 @@ export async function runOfflineDatabaseBackup<T>(
   const { createConfigIO } = await import("../config/config.js");
   const captured = prepared && "config" in prepared ? prepared : undefined;
   const runScoped = (
-    config: OConfig,
+    config: AurotroneConfig,
     selection: DatabaseEngineSelection,
     assertCurrent: () => void,
   ) => {
@@ -178,7 +178,7 @@ export function capturePostgresBackup(
 export async function createVerifiedDatabaseMigrationBackup(params: {
   sourcePath: string;
   targetPath: string;
-  config: OConfig;
+  config: AurotroneConfig;
   assertCurrent: () => void;
   validate: SqliteSnapshotValidator;
 }): Promise<{ path: string }> {
@@ -262,12 +262,12 @@ export async function captureGitPostgresBackup(params: {
   return manifest;
 }
 
-export function discardPostgresRestores(config: OConfig, namespaces: string[]) {
+export function discardPostgresRestores(config: AurotroneConfig, namespaces: string[]) {
   return runBackupTask<void>({ operation: "discard", params: { config, namespaces } }, () => {});
 }
 
 export async function discardPostgresSchemaCaptures(
-  config: OConfig,
+  config: AurotroneConfig,
   directories: readonly string[],
 ) {
   const { readSnapshotExportEnvelope } = await import("./export-envelope.js");
@@ -293,7 +293,7 @@ export function preparePostgresRestore({ assertCurrent, ...params }: Restore) {
 
 export function prunePostgresSchemaCaptures(
   sourcePath: string,
-  config: OConfig,
+  config: AurotroneConfig,
   directoryPrefix: string,
 ) {
   return runBackupTask<string[]>(
@@ -302,13 +302,13 @@ export function prunePostgresSchemaCaptures(
   );
 }
 
-export function readPostgresBackupFamily(sourcePath: string, config: OConfig) {
+export function readPostgresBackupFamily(sourcePath: string, config: AurotroneConfig) {
   return runBackupTask<string>({ operation: "family", params: { sourcePath, config } }, () => {});
 }
 
 export function fingerprintPostgresBackup(
   sourcePath: string,
-  config: OConfig,
+  config: AurotroneConfig,
   pluginOwners?: DatabasePortPluginOwners,
 ) {
   return runBackupTask<string>(
@@ -317,7 +317,7 @@ export function fingerprintPostgresBackup(
   );
 }
 
-export function preflightPostgresUpgrade(sourcePaths: string[], config: OConfig) {
+export function preflightPostgresUpgrade(sourcePaths: string[], config: AurotroneConfig) {
   return runBackupTask<void>(
     { operation: "preflight-upgrade", params: { sourcePaths, config } },
     () => {},
@@ -327,7 +327,7 @@ export function preflightPostgresUpgrade(sourcePaths: string[], config: OConfig)
 export function clonePostgresUpgrade(
   sourcePath: string,
   anchorPath: string,
-  config: OConfig,
+  config: AurotroneConfig,
 ) {
   return runBackupTask<{ namespace: string }>(
     { operation: "clone-upgrade", params: { sourcePath, anchorPath, config } },
@@ -337,7 +337,7 @@ export function clonePostgresUpgrade(
 
 export function retirePostgresUpgrade(
   anchorPath: string,
-  config: OConfig,
+  config: AurotroneConfig,
   activeAnchors: string[],
 ) {
   return runBackupTask<void>(

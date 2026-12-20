@@ -17,14 +17,14 @@ export type McpElicitationHandler = (request: {
   _meta?: Record<string, unknown>;
 }>;
 const handlers = resolveGlobalSingleton(
-  Symbol.for("o.mcpElicitationHandler"),
+  Symbol.for("aurotrone.mcpElicitationHandler"),
   () => new AsyncLocalStorage<McpElicitationHandler>(),
 );
 export function runWithMcpElicitationHandler<T>(handler: McpElicitationHandler, run: () => T): T {
   return handlers.run(handler, run);
 }
 const urlPresenters = resolveGlobalSingleton(
-  Symbol.for("o.mcpElicitationUrlPresenter"),
+  Symbol.for("aurotrone.mcpElicitationUrlPresenter"),
   () => new AsyncLocalStorage<(url: string) => void>(),
 );
 export function runWithMcpUrlPresenter<T>(present: (url: string) => void, run: () => T): T {

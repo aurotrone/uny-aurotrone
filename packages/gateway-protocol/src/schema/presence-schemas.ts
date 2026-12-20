@@ -48,7 +48,7 @@ export const PresenceQueryParamsSchema = closedObject({
 const PresenceActivitySchema = closedObject({
   at: Type.Integer({ minimum: 0 }),
   source: Type.Union([
-    Type.Literal("o-interaction"),
+    Type.Literal("aurotrone-interaction"),
     Type.Literal("app-input"),
     Type.Literal("system-input"),
   ]),

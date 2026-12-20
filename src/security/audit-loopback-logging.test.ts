@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { collectSecurityAuditFindings } from "./audit.test-support.js";
 import type { SecurityAuditFinding } from "./audit.types.js";
@@ -24,7 +24,7 @@ describe("security audit loopback and logging findings", () => {
   it("evaluates loopback control UI and logging exposure findings", async () => {
     await Promise.all([
       (async () => {
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: { entries: { main: {} } },
           gateway: {
             bind: "loopback",
@@ -45,7 +45,7 @@ describe("security audit loopback and logging findings", () => {
           AUROTRONE_GATEWAY_PASSWORD: undefined,
         },
         async () => {
-          const cfg: OConfig = {
+          const cfg: AurotroneConfig = {
             agents: { entries: { main: {} } },
             gateway: {
               bind: "loopback",
@@ -63,7 +63,7 @@ describe("security audit loopback and logging findings", () => {
         },
       ),
       (async () => {
-        const cfg: OConfig = {};
+        const cfg: AurotroneConfig = {};
         expect(
           hasLoggingFinding("logging.redact_off", "warn", await collectSecurityAuditFindings(cfg)),
         ).toBe(false);

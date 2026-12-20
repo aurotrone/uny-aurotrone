@@ -2,19 +2,19 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { resolveAgentDir, resolveAgentWorkspaceDir } from "o/plugin-sdk/agent-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { isIncognitoSessionKey, parseAgentSessionKey } from "o/plugin-sdk/routing";
+import { resolveAgentDir, resolveAgentWorkspaceDir } from "aurotrone/plugin-sdk/agent-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { isIncognitoSessionKey, parseAgentSessionKey } from "aurotrone/plugin-sdk/routing";
 import {
   cleanupSessionLifecycleArtifacts,
   parseSqliteSessionFileMarker,
   prepareSessionEntryPatch,
   rethrowIncognitoSessionError,
   type SessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { readSessionTranscriptEvents } from "o/plugin-sdk/session-transcript-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { readSessionTranscriptEvents } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   isMissingRegisteredMemoryToolsError,
   resolvePersistentTranscriptBaseDir,
@@ -105,8 +105,8 @@ async function cleanupActiveMemoryRecallSession(params: {
 }
 
 export async function runRecallSubagent(params: {
-  api: OPluginApi;
-  runtimeConfig: OConfig;
+  api: AurotronePluginApi;
+  runtimeConfig: AurotroneConfig;
   config: ResolvedActiveRecallPluginConfig;
   agentId: string;
   parentSessionKey?: string;
@@ -120,7 +120,7 @@ export async function runRecallSubagent(params: {
   modelRef: { provider: string; model: string } | undefined;
   conversationRecall?: ConversationRecallContext;
   memoryAudience?: Parameters<
-    OPluginApi["runtime"]["agent"]["runEmbeddedAgent"]
+    AurotronePluginApi["runtime"]["agent"]["runEmbeddedAgent"]
   >[0]["memoryAudience"];
   storePath: string;
   fastMode?: ActiveMemoryFastMode;

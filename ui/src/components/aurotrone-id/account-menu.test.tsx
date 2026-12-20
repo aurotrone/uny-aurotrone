@@ -4,13 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import { createGatewayHarness, flushMicrotasks } from "../../app/overlays-access.test-support.ts";
 import * as clipboard from "../../lib/clipboard.ts";
-import { AurotroneIdAccount, signOutOfOId } from "../../lib/o-id/account.ts";
-import { AUROTRONE_ID_CALLBACK_KEY_PREFIX } from "../../lib/o-id/callback-contract.ts";
+import { openAuroIdAccount, signOutOfAurotroneId } from "../../lib/aurotrone-id/account.ts";
+import { AUROTRONE_ID_CALLBACK_KEY_PREFIX } from "../../lib/aurotrone-id/callback-contract.ts";
 import {
-  beginOIdDeviceSignIn,
-  finishOIdDeviceSignIn,
-} from "../../lib/o-id/device-sign-in.ts";
-import type { OIdPublication, OIdStatusResult } from "../../lib/o-id/types.ts";
+  beginAurotroneIdDeviceSignIn,
+  finishAurotroneIdDeviceSignIn,
+} from "../../lib/aurotrone-id/device-sign-in.ts";
+import type { AurotroneIdPublication, AurotroneIdStatusResult } from "../../lib/aurotrone-id/types.ts";
 import "../../lib/toast-host.tsx";
 import { disposeSidebarContextLifecycles } from "../../test-helpers/app-sidebar-context-lifecycle.ts";
 import { createContext, createSessions } from "../../test-helpers/app-sidebar.ts";
@@ -21,17 +21,17 @@ import { waitForSolid } from "../../test-helpers/solid-settle.ts";
 import { showConfirmDialog } from "../confirm-dialog.ts";
 import { Menu, type MenuEntry, type MenuItem } from "../solid/menu.tsx";
 import {
-  AurotroneIdMenuEntries,
-  AurotroneIdMenuIdentity,
-  AurotroneIdSignOutEntries,
-  selectOIdMenuValue,
+  openAuroIdMenuEntries,
+  openAuroIdMenuIdentity,
+  openAuroIdSignOutEntries,
+  selectAurotroneIdMenuValue,
 } from "./account-menu.tsx";
-import { OIdIdentityMenu } from "./identity-menu.tsx";
+import { AurotroneIdIdentityMenu } from "./identity-menu.tsx";
 
 // mock-isolation: the confirmation dialog is answered directly so menu actions run without a modal.
 vi.mock("../confirm-dialog.ts", () => ({ showConfirmDialog: vi.fn() }));
 
-function status(overrides: Partial<OIdStatusResult> = {}): OIdStatusResult {
+function status(overrides: Partial<AurotroneIdStatusResult> = {}): AurotroneIdStatusResult {
   return {
     status: { state: "on" },
     link: { linked: false },
@@ -55,16 +55,16 @@ function status(overrides: Partial<OIdStatusResult> = {}): OIdStatusResult {
 }
 
 function menu(
-  current: OIdStatusResult | null,
-  publication?: OIdPublication,
+  current: AurotroneIdStatusResult | null,
+  publication?: AurotroneIdPublication,
   canManageDevices = false,
 ) {
   return createRoot((dispose) => {
     const flatten = (items: readonly MenuEntry[]): MenuEntry[] =>
       items.flatMap((item) => (item.kind === "group" ? flatten(item.items) : [item]));
     const entries = flatten([
-      ...AurotroneIdMenuEntries(current, publication, undefined, canManageDevices),
-      ...AurotroneIdSignOutEntries(current),
+      ...openAuroIdMenuEntries(current, publication, undefined, canManageDevices),
+      ...openAuroIdSignOutEntries(current),
     ]);
     const rows = entries.filter((entry): entry is MenuItem => !("kind" in entry));
     const text = entries
@@ -84,7 +84,7 @@ const account = {
   exp: 4_102_444_800,
 };
 
-async function signIn(current: OIdStatusResult) {
+async function signIn(current: AurotroneIdStatusResult) {
   const popup = { location: { href: "" }, close: vi.fn() };
   vi.spyOn(window, "open").mockReturnValue(popup as unknown as Window);
   const request = vi.fn(async (_method: string, params: Record<string, unknown>) =>
@@ -92,7 +92,7 @@ async function signIn(current: OIdStatusResult) {
       ? { authorizationUrl: "https://issuer.example.test/authorize", state: "s1" }
       : { account, idToken: "test-token" },
   );
-  selectOIdMenuValue("o-id:sign-in", {
+  selectAurotroneIdMenuValue("aurotrone-id:sign-in", {
     status: current,
     client: { request } as unknown as GatewayBrowserClient,
     basePath: "",
@@ -124,7 +124,7 @@ describe("approved Aurotrone ID account menu", () => {
   afterEach(() => {
     cleanupSolid();
     disposeSidebarContextLifecycles();
-    signOutOfOId();
+    signOutOfAurotroneId();
     flush();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
@@ -154,9 +154,9 @@ describe("approved Aurotrone ID account menu", () => {
     const client = createTestGatewayClient(request);
     expect(menu(local, undefined, true).labels).toContain("Unlink from Aurotrone ID");
     expect(menu(remote, undefined, true).labels).not.toContain("Unlink from Aurotrone ID");
-    selectOIdMenuValue("o-id:unlink", { status: remote, client, basePath: "" });
+    selectAurotroneIdMenuValue("aurotrone-id:unlink", { status: remote, client, basePath: "" });
     expect(open).not.toHaveBeenCalled();
-    selectOIdMenuValue("o-id:unlink", { status: local, client, basePath: "" });
+    selectAurotroneIdMenuValue("aurotrone-id:unlink", { status: local, client, basePath: "" });
     expect(open).toHaveBeenCalledWith(accountUnlinkUrl, "_blank", "noopener,noreferrer");
     expect(request).not.toHaveBeenCalled();
   });
@@ -169,7 +169,7 @@ describe("approved Aurotrone ID account menu", () => {
     async (version, reads) => {
       const current = status({ link: { ...linked, ...(version ? { version } : {}) } });
       const request = vi.fn(async (method: string) => {
-        if (method === "oId.status") {
+        if (method === "aurotroneId.status") {
           return current;
         }
         return { link: current.link };
@@ -178,7 +178,7 @@ describe("approved Aurotrone ID account menu", () => {
       const context = createContext(h.gateway, createSessions("main", []));
       mountSolid(
         () => (
-          <OIdIdentityMenu
+          <AurotroneIdIdentityMenu
             position={{ x: 0, bottom: 400, width: 280 }}
             nativeGatewaySnapshot={null}
             basePath=""
@@ -194,12 +194,12 @@ describe("approved Aurotrone ID account menu", () => {
         { wrapper: createSolidApplicationContextProvider(context).wrapper },
       );
       const statusReads = () =>
-        request.mock.calls.filter(([method]) => method === "oId.status").length;
+        request.mock.calls.filter(([method]) => method === "aurotroneId.status").length;
       await waitForSolid(() => expect(statusReads()).toBe(1));
       await request.mock.results[0]?.value;
       await flushMicrotasks();
       flush();
-      h.emitEvent("oId.people.changed", {});
+      h.emitEvent("aurotroneId.people.changed", {});
       flush();
       await waitForSolid(() => expect(statusReads()).toBe(reads));
     },
@@ -249,17 +249,17 @@ describe("approved Aurotrone ID account menu", () => {
     async ({ retirement, code, label, remedy }) => {
       const current = status({ link: { ...linked, rootPub: "fixture-root" } });
       await signIn(current);
-      const pending = Promise.withResolvers<OIdPublication>();
-      let publication: OIdPublication | Promise<OIdPublication> = {
+      const pending = Promise.withResolvers<AurotroneIdPublication>();
+      let publication: AurotroneIdPublication | Promise<AurotroneIdPublication> = {
         state: "failed",
         code,
         message: "publication failed",
       };
       const request = vi.fn(async (method: string) => {
-        if (method === "oId.status") {
+        if (method === "aurotroneId.status") {
           return current;
         }
-        if (method === "oId.people") {
+        if (method === "aurotroneId.people") {
           return { link: { ...linked, publication: await publication } };
         }
         throw new Error(`Unexpected request: ${method}`);
@@ -279,7 +279,7 @@ describe("approved Aurotrone ID account menu", () => {
       const onClose = vi.fn();
       const view = mountSolid(
         () => (
-          <OIdIdentityMenu
+          <AurotroneIdIdentityMenu
             position={{ x: 0, bottom: 400, width: 280 }}
             nativeGatewaySnapshot={null}
             basePath=""
@@ -300,14 +300,14 @@ describe("approved Aurotrone ID account menu", () => {
       await waitForSolid(() => expect(menuElement?.getAttribute("data-phase")).toBe("open"));
       h.emitEvent("sessions.changed", {});
       flush();
-      expect(request.mock.calls.filter(([method]) => method === "oId.people")).toHaveLength(
+      expect(request.mock.calls.filter(([method]) => method === "aurotroneId.people")).toHaveLength(
         1,
       );
       publication = pending.promise;
-      h.emitEvent("oId.people.changed", {});
+      h.emitEvent("aurotroneId.people.changed", {});
       await waitForSolid(() =>
         expect(
-          request.mock.calls.filter(([method]) => method === "oId.people"),
+          request.mock.calls.filter(([method]) => method === "aurotroneId.people"),
         ).toHaveLength(2),
       );
       expect(warning()?.querySelector("span")?.style.color).toBe("var(--warn)");
@@ -318,24 +318,24 @@ describe("approved Aurotrone ID account menu", () => {
       expect(warning()?.textContent).toContain(label);
       expect(view.getByText(remedy)).toBeDefined();
       publication = { state: "published", ownerAccountId: "owner", snapshotSeq: 2 };
-      h.emitEvent("oId.people.changed", {});
+      h.emitEvent("aurotroneId.people.changed", {});
       await waitForSolid(() => expect(warning()).toBeNull());
       publication = { state: "failed", code: "binding_superseded", message: "superseded" };
-      h.emitEvent("oId.people.changed", {});
+      h.emitEvent("aurotroneId.people.changed", {});
       await waitForSolid(() => expect(warning()?.textContent).toContain("Newer keys"));
       expect(view.container.querySelector(".sidebar-identity-menu")).toBe(menuElement);
       expect(menuElement?.getAttribute("data-phase")).toBe("open");
       expect(onClose).not.toHaveBeenCalled();
-      const retired = Promise.withResolvers<OIdPublication>();
+      const retired = Promise.withResolvers<AurotroneIdPublication>();
       publication = retired.promise;
-      h.emitEvent("oId.people.changed", {});
+      h.emitEvent("aurotroneId.people.changed", {});
       await waitForSolid(() =>
         expect(
-          request.mock.calls.filter(([method]) => method === "oId.people"),
+          request.mock.calls.filter(([method]) => method === "aurotroneId.people"),
         ).toHaveLength(5),
       );
       const replacement = vi.fn(async (method: string) => {
-        if (method === "oId.status") {
+        if (method === "aurotroneId.status") {
           return current;
         }
         throw new Error("New owner's People unavailable");
@@ -352,29 +352,29 @@ describe("approved Aurotrone ID account menu", () => {
       expect(stopEvents).toHaveBeenCalledOnce();
       retired.resolve({ state: "failed", code: "binding_superseded", message: "old owner" });
       await request.mock.results.at(-1)?.value;
-      h.emitEvent("oId.people.changed", {});
+      h.emitEvent("aurotroneId.people.changed", {});
       flush();
       expect(warning()).toBeNull();
-      await waitForSolid(() => expect(replacement).toHaveBeenCalledWith("oId.people", {}));
+      await waitForSolid(() => expect(replacement).toHaveBeenCalledWith("aurotroneId.people", {}));
       const replacementCalls = replacement.mock.calls.length;
       const nonOwner = vi.fn(async (method: string) =>
-        method === "oId.reset"
+        method === "aurotroneId.reset"
           ? { state: "idle" }
           : { ...current, link: { linked: false }, owner: false },
       );
       h.update({ client: createTestGatewayClient(nonOwner) });
       await waitForSolid(() => expect(stopEvents).toHaveBeenCalledTimes(2));
-      h.emitEvent("oId.people.changed", {});
+      h.emitEvent("aurotroneId.people.changed", {});
       flush();
       expect(warning()).toBeNull();
       await waitForSolid(() =>
-        expect(nonOwner).toHaveBeenCalledWith("oId.reset", { action: "status" }),
+        expect(nonOwner).toHaveBeenCalledWith("aurotroneId.reset", { action: "status" }),
       );
-      expect(nonOwner).toHaveBeenCalledWith("oId.status", {});
+      expect(nonOwner).toHaveBeenCalledWith("aurotroneId.status", {});
       const calls = request.mock.calls.length;
       view.unmount();
       expect(stopEvents).toHaveBeenCalledTimes(2);
-      h.emitEvent("oId.people.changed", {});
+      h.emitEvent("aurotroneId.people.changed", {});
       flush();
       expect(request).toHaveBeenCalledTimes(calls);
       expect(replacement).toHaveBeenCalledTimes(replacementCalls);
@@ -390,10 +390,10 @@ describe("approved Aurotrone ID account menu", () => {
       owner: false,
       connection: { kind: "none" },
     });
-    expect(AurotroneIdMenuIdentity(personal)).toBeNull();
+    expect(openAuroIdMenuIdentity(personal)).toBeNull();
     let polls = 0;
     const request = vi.fn(async (method: string, params: Record<string, unknown>) => {
-      expect(method).toBe("oId.account");
+      expect(method).toBe("aurotroneId.account");
       if (params.action === "device_begin") {
         return {
           state: "d1",
@@ -409,8 +409,8 @@ describe("approved Aurotrone ID account menu", () => {
       return polls < 2 ? { pending: true, interval: 5 } : { account, idToken: "device-token" };
     });
     const client = { request } as unknown as GatewayBrowserClient;
-    const started = await beginOIdDeviceSignIn(client);
-    const finished = finishOIdDeviceSignIn({
+    const started = await beginAurotroneIdDeviceSignIn(client);
+    const finished = finishAurotroneIdDeviceSignIn({
       client,
       started,
       basePath: "",
@@ -420,8 +420,8 @@ describe("approved Aurotrone ID account menu", () => {
     expect(polls).toBe(0);
     await vi.advanceTimersByTimeAsync(10_001);
     await expect(finished).resolves.toMatchObject({ signedIn: { email: "owner@example.test" } });
-    expect(AurotroneIdAccount()?.idToken).toBe("device-token");
-    expect(AurotroneIdMenuIdentity(personal)).toEqual({
+    expect(openAuroIdAccount()?.idToken).toBe("device-token");
+    expect(openAuroIdMenuIdentity(personal)).toEqual({
       name: "Owner",
       detail: "owner@example.test · Aurotrone ID",
     });
@@ -435,8 +435,8 @@ describe("approved Aurotrone ID account menu", () => {
   it("retires a device sign-in when this origin signs out while it starts", async () => {
     const begun = Promise.withResolvers<unknown>();
     const request = vi.fn(async () => begun.promise);
-    const starting = beginOIdDeviceSignIn({ request } as unknown as GatewayBrowserClient);
-    window.localStorage.setItem("o.oId.signedOut", "another-tab");
+    const starting = beginAurotroneIdDeviceSignIn({ request } as unknown as GatewayBrowserClient);
+    window.localStorage.setItem("aurotrone.aurotroneId.signedOut", "another-tab");
     begun.resolve({
       state: "d1",
       userCode: "WDJB-MJHT",
@@ -452,7 +452,7 @@ describe("approved Aurotrone ID account menu", () => {
     vi.useFakeTimers();
     const request = vi.fn(async () => ({ pending: true, interval: 5 }));
     const stop = new AbortController();
-    const finished = finishOIdDeviceSignIn({
+    const finished = finishAurotroneIdDeviceSignIn({
       client: { request } as unknown as GatewayBrowserClient,
       started: {
         state: "d1",
@@ -461,7 +461,7 @@ describe("approved Aurotrone ID account menu", () => {
         verificationUriComplete: null,
         expiresAt: Date.now() + 600_000,
         interval: 5,
-        signOutGeneration: window.localStorage.getItem("o.oId.signedOut"),
+        signOutGeneration: window.localStorage.getItem("aurotrone.aurotroneId.signedOut"),
       },
       basePath: "",
       signal: stop.signal,
@@ -472,7 +472,7 @@ describe("approved Aurotrone ID account menu", () => {
     await settled;
     await vi.advanceTimersByTimeAsync(60_000);
     expect(request).toHaveBeenCalledOnce();
-    expect(AurotroneIdAccount()).toBeNull();
+    expect(openAuroIdAccount()).toBeNull();
     vi.useRealTimers();
   });
 
@@ -483,7 +483,7 @@ describe("approved Aurotrone ID account menu", () => {
 
   it("local signed-out shows sign-in, keeps the local identity, and still offers Unlink", () => {
     const current = status({ link: linked });
-    expect(AurotroneIdMenuIdentity(current)).toEqual({
+    expect(openAuroIdMenuIdentity(current)).toEqual({
       name: "Local access",
       detail: "This computer",
     });
@@ -511,12 +511,12 @@ describe("approved Aurotrone ID account menu", () => {
         items.flatMap((item) =>
           "kind" in item && item.kind === "group" ? flat(item.items) : [item.id],
         );
-      const result = flat(AurotroneIdMenuEntries(current));
+      const result = flat(openAuroIdMenuEntries(current));
       dispose();
       return result;
     });
-    expect(ids.indexOf("o-id-standby")).toBe(0);
-    expect(ids).toContain("o-id:sign-in");
+    expect(ids.indexOf("aurotrone-id-standby")).toBe(0);
+    expect(ids).toContain("aurotrone-id:sign-in");
     expect(menu(status({ status: { state: "standby", reason: "checking" } })).text).not.toContain(
       "Another copy",
     );
@@ -551,14 +551,14 @@ describe("approved Aurotrone ID account menu", () => {
         id="account-sign-in"
         label="Account"
         open
-        items={AurotroneIdMenuEntries(current)}
+        items={openAuroIdMenuEntries(current)}
         onSelect={onSelect}
       />
     ));
     const card = () =>
-      container.querySelector<HTMLButtonElement>('[data-value="o-id:sign-in"]');
+      container.querySelector<HTMLButtonElement>('[data-value="aurotrone-id:sign-in"]');
     await waitForSolid(() => expect(card()).not.toBeNull());
-    expect(card()?.classList.contains("sidebar-o-id__card")).toBe(true);
+    expect(card()?.classList.contains("sidebar-aurotrone-id__card")).toBe(true);
     expect(card()?.getAttribute("aria-label")).toBe("Sign in with Aurotrone ID");
     expect(card()?.disabled).toBe(Boolean(reason));
     if (reason) {
@@ -581,7 +581,7 @@ describe("approved Aurotrone ID account menu", () => {
         accountName: account.name,
       },
     });
-    expect(AurotroneIdMenuIdentity(current)).toEqual({
+    expect(openAuroIdMenuIdentity(current)).toEqual({
       name: "Owner",
       detail: "owner@example.test · Owner",
     });
@@ -613,7 +613,7 @@ describe("approved Aurotrone ID account menu", () => {
           invitedBy: { name: "Owner", email: "owner@example.test" },
         },
       });
-      expect(AurotroneIdMenuIdentity(current)).toEqual({
+      expect(openAuroIdMenuIdentity(current)).toEqual({
         name: "member@example.test",
         detail: `${label} on studio`,
       });
@@ -635,13 +635,13 @@ describe("approved Aurotrone ID account menu", () => {
         displayName: null,
       },
     });
-    expect(AurotroneIdMenuIdentity(current)?.name).toBe("Aurotrone ID account");
+    expect(openAuroIdMenuIdentity(current)?.name).toBe("Aurotrone ID account");
     expect(menu(current).text).not.toContain("Invited by");
   });
 
   it("does not claim Owner when tunnel identity is unavailable", () => {
     const current = status({ channel: "tunnel", owner: false, connection: { kind: "none" } });
-    expect(AurotroneIdMenuIdentity(current)).toEqual({
+    expect(openAuroIdMenuIdentity(current)).toEqual({
       name: "Aurotrone ID account",
       detail: "End-to-end encrypted",
     });
@@ -654,7 +654,7 @@ describe("approved Aurotrone ID account menu", () => {
       link: linked,
       connection: { kind: "owner", deviceLabel: null, ownerAccountId: account.sub },
     });
-    expect(AurotroneIdMenuIdentity(current)).toEqual({
+    expect(openAuroIdMenuIdentity(current)).toEqual({
       name: "Aurotrone ID account",
       detail: "Owner",
     });
@@ -670,7 +670,7 @@ describe("approved Aurotrone ID account menu", () => {
         connection: { kind: "local", accountEmail: account.email, accountName: account.name },
       });
       await signIn(current);
-      expect(AurotroneIdMenuIdentity(current)?.detail).toBe("owner@example.test · Local access");
+      expect(openAuroIdMenuIdentity(current)?.detail).toBe("owner@example.test · Local access");
       expect(menu(current).labels).toEqual([
         "Copy auro link",
         "Move to new keys",
@@ -685,9 +685,9 @@ describe("approved Aurotrone ID account menu", () => {
 
   it("points to the account menu when copying the Auro link fails", async () => {
     vi.spyOn(clipboard, "copyToClipboard").mockResolvedValue(false);
-    const toast = document.body.appendChild(document.createElement("o-toast-host"));
+    const toast = document.body.appendChild(document.createElement("aurotrone-toast-host"));
     try {
-      selectOIdMenuValue("o-id:copy-link", {
+      selectAurotroneIdMenuValue("aurotrone-id:copy-link", {
         status: status({ link: linked }),
         client: null,
         basePath: "",
@@ -705,7 +705,7 @@ describe("approved Aurotrone ID account menu", () => {
   it("offers another sign-in when Aurotrone ID sign-in does not finish", async () => {
     vi.stubGlobal("webkit", {
       messageHandlers: {
-        oIdSignIn: {
+        aurotroneIdSignIn: {
           postMessage: vi.fn(async () => ({ state: "fixture", code: null, error: null })),
         },
       },
@@ -714,9 +714,9 @@ describe("approved Aurotrone ID account menu", () => {
       authorizationUrl: "https://issuer.example.test/authorize",
       state: "fixture",
     }));
-    const toast = document.body.appendChild(document.createElement("o-toast-host"));
+    const toast = document.body.appendChild(document.createElement("aurotrone-toast-host"));
     try {
-      selectOIdMenuValue("o-id:sign-in", {
+      selectAurotroneIdMenuValue("aurotrone-id:sign-in", {
         status: status(),
         client: createTestGatewayClient(request),
         basePath: "",
@@ -737,13 +737,13 @@ describe("approved Aurotrone ID account menu", () => {
     const current = status();
     const request = await signIn(current);
     expect(menu(current).labels).toEqual(["Turn on remote access", "Sign out of Aurotrone ID"]);
-    expect(AurotroneIdMenuIdentity(current)?.name).toBe("Aurotrone ID account");
-    expect(request).toHaveBeenLastCalledWith("oId.authority", {
+    expect(openAuroIdMenuIdentity(current)?.name).toBe("Aurotrone ID account");
+    expect(request).toHaveBeenLastCalledWith("aurotroneId.authority", {
       action: "account_complete",
       state: "s1",
       code: "test-code",
     });
-    selectOIdMenuValue("o-id:sign-out", {
+    selectAurotroneIdMenuValue("aurotrone-id:sign-out", {
       status: current,
       client: null,
       basePath: "",
@@ -760,7 +760,7 @@ describe("approved Aurotrone ID account menu", () => {
     const current = status({ link: linked });
     await signIn(current);
     vi.mocked(showConfirmDialog).mockResolvedValueOnce(false);
-    selectOIdMenuValue("o-id:sign-out", {
+    selectAurotroneIdMenuValue("aurotrone-id:sign-out", {
       status: current,
       client: null,
       basePath: "",
@@ -822,18 +822,18 @@ describe("approved Aurotrone ID account menu", () => {
         ? { code: "ACCOUNT-CODE" }
         : { publication: { state: "published", ownerAccountId: "a", snapshotSeq: 3 } },
     );
-    selectOIdMenuValue("o-id:publish-keys", {
+    selectAurotroneIdMenuValue("aurotrone-id:publish-keys", {
       status: current,
       client: { request } as unknown as GatewayBrowserClient,
       basePath: "",
     });
     await vi.waitFor(() =>
-      expect(request).toHaveBeenLastCalledWith("oId.authority", {
+      expect(request).toHaveBeenLastCalledWith("aurotroneId.authority", {
         action: "publish",
         enrollmentCode: "ACCOUNT-CODE",
       }),
     );
-    expect(request).toHaveBeenCalledWith("oId.authority", {
+    expect(request).toHaveBeenCalledWith("aurotroneId.authority", {
       action: "account_link_code",
       idToken: "test-token",
     });
@@ -841,7 +841,7 @@ describe("approved Aurotrone ID account menu", () => {
 
   it("offers Turn on remote access to an admin on a personal sign-in, not to other people", async () => {
     await signIn(status());
-    const personal = (remoteAccessSetup: OIdStatusResult["remoteAccessSetup"]) =>
+    const personal = (remoteAccessSetup: AurotroneIdStatusResult["remoteAccessSetup"]) =>
       status({
         channel: null,
         remoteAccessSetup,
@@ -876,13 +876,13 @@ describe("approved Aurotrone ID account menu", () => {
     const request = vi.fn(async (_method: string, params: Record<string, unknown>) =>
       params.action === "account_link_code" ? { code: "ACCOUNT-CODE" } : { publication: null },
     );
-    selectOIdMenuValue("o-id:publish-keys", {
+    selectAurotroneIdMenuValue("aurotrone-id:publish-keys", {
       status: personal("personal_admin"),
       client: { request } as unknown as GatewayBrowserClient,
       basePath: "",
     });
     await vi.waitFor(() =>
-      expect(request).toHaveBeenLastCalledWith("oId.authority", {
+      expect(request).toHaveBeenLastCalledWith("aurotroneId.authority", {
         action: "publish",
         enrollmentCode: "ACCOUNT-CODE",
       }),
@@ -895,7 +895,7 @@ describe("approved Aurotrone ID account menu", () => {
       "Sign out of Aurotrone ID",
     );
     expect(
-      selectOIdMenuValue("command:settings", { status: null, client: null, basePath: "" }),
+      selectAurotroneIdMenuValue("command:settings", { status: null, client: null, basePath: "" }),
     ).toBe(false);
   });
 });

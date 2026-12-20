@@ -134,7 +134,7 @@ it.each([
       __name: (callback: unknown) => callback,
       window: {
         innerHeight: 844,
-        oControlUi: {
+        aurotroneControlUi: {
           navigate() {},
           snapshot: () => ({
             routeReady: true,

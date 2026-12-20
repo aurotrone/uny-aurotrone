@@ -7,7 +7,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { spawnNodeEvalSync } from "../test-utils/node-process.js";
 import { resolveRuntimeWorkerUrl } from "./runtime-worker-url.js";
 import { storageProcessTestEntrypoints } from "./storage-process-runtime.test-support.js";
-import { resolvePreferredOTmpDir } from "./tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
 import { readUpdateDatabaseGenerationPair } from "./update-database-generations.js";
 import {
   captureUpdateDoctorConfigWrites,
@@ -178,7 +178,7 @@ describe("post-install doctor result IPC", () => {
   });
 
   it("keeps a complete leading field when its description exceeds the warning limit", () => {
-    const field = "/state/external-agent/o-agent.sqlite:";
+    const field = "/state/external-agent/aurotrone-agent.sqlite:";
     const warning = `${field} ${"verify the workspace before restoring the agent ".repeat(20)}`;
     expect(normalizeUpdatePostInstallDoctorWarnings([warning])).toEqual([`${field} …`]);
   });
@@ -229,10 +229,10 @@ describe("post-install doctor result IPC", () => {
   });
 
   it("rejects result paths outside the secure Aurotrone temp root", async () => {
-    const tempRoot = resolvePreferredOTmpDir();
+    const tempRoot = resolvePreferredAurotroneTmpDir();
     const resultPath = path.join(
       `${tempRoot}-outside`,
-      `o-update-doctor-${process.pid}-00000000-0000-4000-8000-000000000000.json`,
+      `aurotrone-update-doctor-${process.pid}-00000000-0000-4000-8000-000000000000.json`,
     );
 
     await expect(

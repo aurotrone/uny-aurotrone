@@ -67,7 +67,7 @@ function packagePluginAliases(packageName: unknown) {
 
 async function resolvePluginAliases(pluginDir: string, packageJson: Record<string, unknown>) {
   const aliases = new Set([path.basename(pluginDir), ...packagePluginAliases(packageJson.name)]);
-  const manifestPath = path.join(pluginDir, "o.plugin.json");
+  const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
   if (await pathExists(manifestPath)) {
     const manifest = await readJsonFile(manifestPath);
     if (typeof manifest.id === "string" && manifest.id) {
@@ -79,7 +79,7 @@ async function resolvePluginAliases(pluginDir: string, packageJson: Record<strin
 
 function resolveAssetCommand(packageJson: Record<string, unknown>, phase: AssetPhase) {
   const assetScripts = isRecord(packageJson.aurotrone)
-    ? packageJson.o.assetScripts
+    ? packageJson.aurotrone.assetScripts
     : undefined;
   if (!isRecord(assetScripts)) {
     return null;
@@ -107,7 +107,7 @@ export async function readBundledPluginAssetHooks(options: AssetOptions = {}) {
       ? collectSourceCheckoutPluginBuildEntries({ cwd: repoRoot })
           .filter(
             ({ id, isolated }) =>
-              isolated && !generatedSources.has(`extensions/${id}/dist/o.plugin.json`),
+              isolated && !generatedSources.has(`extensions/${id}/dist/aurotrone.plugin.json`),
           )
           .map(({ id }) => id)
       : [],

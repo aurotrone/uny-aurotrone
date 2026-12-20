@@ -1,20 +1,20 @@
 import type { SqliteWorkerCommand } from "../infra/sqlite-worker-contract.js";
 import { getSqliteWorkerStateContext } from "../infra/sqlite-worker-state-context.js";
-import type { OStateDatabase } from "../state/o-state-db-contract.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { DebugProxyCaptureKernel, persistEventPayload } from "./store.kernel.js";
 import type { CaptureWorkerOperations } from "./store.worker-contract.js";
 
 export function executeCaptureCommand(
   command: SqliteWorkerCommand<CaptureWorkerOperations>,
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
 ): CaptureWorkerOperations[keyof CaptureWorkerOperations]["output"] {
   const kernel = new DebugProxyCaptureKernel({
     db: database.db,
     dbPath: database.path,
     blobDir: database.path,
     runWrite: (operation) =>
-      runOStateWriteTransaction(operation, {
+      runAurotroneStateWriteTransaction(operation, {
         database,
         env: getSqliteWorkerStateContext().environment,
       }),

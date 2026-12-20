@@ -4,12 +4,12 @@ import { captureOwnedTranscriptWriteAssertion } from "../../config/sessions/tran
 
 /** @internal The last message append's immutable postimage, never current authority. */
 export const sessionManagerReadMessageAnchor: unique symbol = Symbol.for(
-  "o.session-manager.read-message-anchor",
+  "aurotrone.session-manager.read-message-anchor",
 );
 
 /** @internal Completed-turn consumers validate this historical selector at their own boundary. */
 export const completedTurnMessageAnchor: unique symbol = Symbol.for(
-  "o.completed-turn.message-anchor",
+  "aurotrone.completed-turn.message-anchor",
 );
 
 export type CompletedTurnMessageAnchor = Readonly<{

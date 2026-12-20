@@ -1,4 +1,4 @@
-import { resolveGroupSessionKey } from "o/plugin-sdk/session-store-runtime";
+import { resolveGroupSessionKey } from "aurotrone/plugin-sdk/session-store-runtime";
 
 export function resolveWhatsAppGroupConversationId(conversationId: string): string {
   return (

@@ -1,6 +1,6 @@
 import { join } from "node:path";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
-import { useSessionStoreTempDirs } from "o/plugin-sdk/sqlite-runtime-testing";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { withTwitchMonitor } from "./monitor-access.test-support.js";
 import { BASE_TWITCH_TEST_ACCOUNT } from "./test-fixtures.js";

@@ -4,7 +4,7 @@ import type {
   IsolatedCompletionBoundaryFixture,
   IsolatedCompletionBoundaryFixtureParams,
 } from "../agents/isolated-completion.adapter.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayRequestContext } from "../gateway/server-methods/types.js";
 import type { PluginRuntime } from "../plugins/runtime/types.js";
 import type { ReplyOperation } from "../sessions/session-controller.contracts.js";
@@ -13,7 +13,7 @@ export { createAgentHarnessCompletionScope as createAgentHarnessCompletionScopeF
 
 export async function createTestPluginGatewayRuntime(params: {
   pluginId: string;
-  config: OConfig;
+  config: AurotroneConfig;
 }): Promise<{ gateway: PluginRuntime["gateway"]; close: () => Promise<void> }> {
   const [
     runtimeModule,
@@ -149,17 +149,17 @@ export async function createAgentHarnessHostCapabilitiesForTest(params: {
 }
 
 export async function loadPluginInstanceForTest(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   pluginId: string;
   workspaceDir?: string;
 }) {
-  const [{ loadOPlugins }, { getPluginInstance }, { disposePluginRegistryInstances }] =
+  const [{ loadAurotronePlugins }, { getPluginInstance }, { disposePluginRegistryInstances }] =
     await Promise.all([
       import("../plugins/loader.js"),
       import("../plugins/plugin-instance-scope.js"),
       import("../plugins/runtime.js"),
     ]);
-  const registry = loadOPlugins({
+  const registry = loadAurotronePlugins({
     config: params.config,
     ...(params.workspaceDir ? { workspaceDir: params.workspaceDir } : {}),
     cache: false,
@@ -182,7 +182,7 @@ export async function loadPluginInstanceForTest(params: {
 }
 
 export async function activatePluginForTest(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   pluginId: string;
 }): Promise<() => Promise<void>> {
   const { getActivePluginRegistry, resetPluginRuntimeStateForTest, setActivePluginRegistry } =

@@ -1,5 +1,5 @@
-import type { RealtimeVoiceProviderCapabilities } from "o/plugin-sdk/realtime-voice";
-import { normalizeOptionalLowercaseString } from "o/plugin-sdk/string-coerce-runtime";
+import type { RealtimeVoiceProviderCapabilities } from "aurotrone/plugin-sdk/realtime-voice";
+import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { OPENAI_GPT_LIVE_API_DEFAULTS } from "./model-profiles/gpt-live-api.generated.js";
 import { OPENAI_GPT_LIVE_SUBSCRIPTION_DEFAULTS } from "./model-profiles/gpt-live-subscription.generated.js";
 

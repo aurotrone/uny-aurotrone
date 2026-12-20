@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { MessageFlags } from "discord-api-types/v10";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 import type { DiscordComponentMessageSpec } from "./components.js";
 import { sendDiscordComponentMessage } from "./send.components.js";

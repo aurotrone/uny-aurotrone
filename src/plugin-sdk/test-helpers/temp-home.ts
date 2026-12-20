@@ -36,7 +36,7 @@ export async function withTempHomeCore<T>(
     throw new Error(`withTempHome: use built-in home env (got ${reserved})`);
   }
   const { cleanupSessionStateForTest } = await import("../../test-utils/session-state-cleanup.js");
-  const base = await fs.mkdtemp(path.join(os.tmpdir(), opts.prefix ?? "o-test-home-"));
+  const base = await fs.mkdtemp(path.join(os.tmpdir(), opts.prefix ?? "aurotrone-test-home-"));
   const stateDir = path.join(base, ".aurotrone");
   const snapshot = captureEnv([...homeEnvKeys, "AUROTRONE_HOME", "AUROTRONE_STATE_DIR", ...envKeys]);
   const releaseClaim = findVitestResourceOwner(base)?.claim();

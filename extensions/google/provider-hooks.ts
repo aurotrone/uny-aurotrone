@@ -1,11 +1,11 @@
 import type {
   ProviderFailoverErrorContext,
   ProviderWrapStreamFnContext,
-} from "o/plugin-sdk/plugin-entry";
-import { buildProviderReplayFamilyHooks } from "o/plugin-sdk/provider-model-shared";
-import { createPayloadPatchStreamWrapper } from "o/plugin-sdk/provider-stream-shared";
-import { buildProviderToolCompatFamilyHooks } from "o/plugin-sdk/provider-tools";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { buildProviderReplayFamilyHooks } from "aurotrone/plugin-sdk/provider-model-shared";
+import { createPayloadPatchStreamWrapper } from "aurotrone/plugin-sdk/provider-stream-shared";
+import { buildProviderToolCompatFamilyHooks } from "aurotrone/plugin-sdk/provider-tools";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { normalizeGoogleModelId, stripGoogleProviderPrefix } from "./model-id.js";
 import { GOOGLE_GEMINI_TEXT_MODEL_BY_ID } from "./provider-catalog.js";
 import {

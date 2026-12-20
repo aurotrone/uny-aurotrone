@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
-import { OSchema } from "../../config/zod-schema.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { AurotroneSchema } from "../../config/zod-schema.js";
 import { workerInferencePlacement, workerInferenceProfileError } from "./inference-placement.js";
 
 describe("recorded worker inference placement", () => {
@@ -28,7 +28,7 @@ describe("recorded worker inference placement", () => {
   it.each(["Device", " DEVICE "])(
     "refuses worker inference for provider spelled %j",
     (provider) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         cloudWorkers: {
           profiles: {
             laptop: { provider, settings: { device: "paired-node", inference: "worker" } },
@@ -69,7 +69,7 @@ describe("recorded worker inference placement", () => {
       settings: inference === undefined ? {} : { inference },
     };
     expect(
-      OSchema.safeParse({ cloudWorkers: { profiles: { custom: profile } } }).success,
+      AurotroneSchema.safeParse({ cloudWorkers: { profiles: { custom: profile } } }).success,
     ).toBe(true);
     expect(
       workerInferencePlacement({ providerId: profile.provider, profileSnapshot: profile }),

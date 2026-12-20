@@ -66,7 +66,7 @@ function mountPage(request: ReturnType<typeof createGatewayRequestMock>) {
   );
   flush();
   const query = (selector: string) => page.container.querySelector<HTMLElement>(selector)!;
-  const dialog = () => query("o-modal-dialog");
+  const dialog = () => query("aurotrone-modal-dialog");
   const submit = () =>
     page.container.querySelector<HTMLButtonElement>('.secrets-store-dialog button[type="submit"]')!;
   const openDraft = async () => {
@@ -149,7 +149,7 @@ it.each(["reconnect", "route"])("retires connection-scoped reads and saves on %s
     expect(dialog()).toBeNull();
   } else {
     leaveRoute();
-    await waitForSolid(() => expect(query("o-secrets-page")).toBeNull());
+    await waitForSolid(() => expect(query("aurotrone-secrets-page")).toBeNull());
   }
   secondSave.reject(new Error("Retired save unavailable"));
   await Promise.resolve();

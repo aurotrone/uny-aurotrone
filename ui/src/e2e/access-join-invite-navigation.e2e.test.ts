@@ -50,35 +50,35 @@ suite.define(() => {
         await page.clock.setFixedTime(now * 1000);
         await page.addInitScript(createControlUiMockSameOriginGatewayScript());
         const scenario = {
-          oIdEnabled: true,
+          aurotroneIdEnabled: true,
           presenceUsers: [{ self: true, id: "fixture-owner", name: "Fixture Owner" }],
           featureMethods: [
             ...defaultControlUiFeatureMethods,
-            "oId.status",
-            "oId.people",
+            "aurotroneId.status",
+            "aurotroneId.people",
           ],
           operatorScopes: ["operator.admin", "operator.read", "operator.write"],
           methodResponses: {
-            "oId.status": {
+            "aurotroneId.status": {
               status: { state: "on" },
               owner: true,
               channel: "local_operator",
               link: { linked: true, auroId: "synthetic-auro", rootPub: "ed25519:root" },
               services: { issuerUrl: null, discoveryUrl: null, loaderDomain: null },
             },
-            "oId.people": {
+            "aurotroneId.people": {
               link: { linked: true, auroId: "synthetic-auro", rootPub: "ed25519:root" },
             },
           },
         };
         const gateway = await installMockGateway(page, scenario);
         await page.goto(suite.server.baseUrl + "new");
-        await page.locator("o-sidebar-attention:visible").waitFor();
+        await page.locator("aurotrone-sidebar-attention:visible").waitFor();
         const devicePub = await page.evaluate(async () => {
           const pair = await crypto.subtle.generateKey("Ed25519", false, ["sign", "verify"]);
           const raw = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey));
           await new Promise<void>((resolve, reject) => {
-            const open = indexedDB.open("o-id", 1);
+            const open = indexedDB.open("aurotrone-id", 1);
             open.addEventListener("upgradeneeded", () =>
               open.result.createObjectStore("owner-devices"),
             );
@@ -143,14 +143,14 @@ suite.define(() => {
           ],
         };
         async function refresh(next: typeof link) {
-          await gateway.setMethodResponse("oId.people", { link: next });
-          await gateway.emitGatewayEvent("oId.people.changed", {});
+          await gateway.setMethodResponse("aurotroneId.people", { link: next });
+          await gateway.emitGatewayEvent("aurotroneId.people.changed", {});
         }
         await refresh(link);
         await page.getByRole("button", { name: "Later", exact: true }).click();
         await refresh({ ...link, invites: [...invites, target] });
         const dialog = page
-          .locator("o-modal-dialog")
+          .locator("aurotrone-modal-dialog")
           .filter({ hasText: "Lumen Vale asked to join" });
         await dialog.getByRole("button", { name: "Review", exact: true }).click();
         const surface = page.locator(".ocid-access");
@@ -173,9 +173,9 @@ suite.define(() => {
         expect(await targetRow.getByText("Lumen Vale", { exact: true }).isVisible()).toBe(true);
         expect((await targetRow.boundingBox())!.y).toBeLessThan(860);
         await capture("member-review");
-        await page.locator("o-sidebar-attention:visible .sidebar-issues-button").click();
+        await page.locator("aurotrone-sidebar-attention:visible .sidebar-issues-button").click();
         const entry = page
-          .locator('[data-attention-kind="AurotroneIdRequest"]')
+          .locator('[data-attention-kind="openAuroIdRequest"]')
           .filter({ hasText: "Violet Studio" })
           .locator("a");
         const href = new URL((await entry.getAttribute("href"))!, page.url());
@@ -201,7 +201,7 @@ suite.define(() => {
           ...scenario,
           methodResponses: {
             ...scenario.methodResponses,
-            "oId.people": { link: { ...link, invites: [...invites, target] } },
+            "aurotroneId.people": { link: { ...link, invites: [...invites, target] } },
           },
         });
         await tab.goto(href.href);
@@ -211,14 +211,14 @@ suite.define(() => {
           p
             .getByRole("status")
             .filter({ hasText: "This join request is no longer available here." });
-        await tabGateway.setMethodResponse("oId.people", {
+        await tabGateway.setMethodResponse("aurotroneId.people", {
           link: { ...link, nodeInvites: [] },
         });
-        await tabGateway.emitGatewayEvent("oId.people.changed", {});
+        await tabGateway.emitGatewayEvent("aurotroneId.people.changed", {});
         await unavailable(tab).waitFor();
         expect(await tab.locator(".ocid-node-dialog").count()).toBe(0);
         expect(await tab.locator(".ocid-access__row--request").count()).toBe(0);
-        expect(await tabGateway.getRequests("oId.authority")).toEqual([]);
+        expect(await tabGateway.getRequests("aurotroneId.authority")).toEqual([]);
         await tab.close();
         await refresh({ ...link, invites: [], nodeInvites: [] });
         await unavailable(page).waitFor();
@@ -226,7 +226,7 @@ suite.define(() => {
         await surface.getByRole("link", { name: "All remote access" }).click();
         await surface.getByRole("button", { name: "Add node" }).waitFor();
         expect(new URL(page.url()).searchParams.has("request")).toBe(false);
-        expect(await gateway.getRequests("oId.authority")).toEqual([]);
+        expect(await gateway.getRequests("aurotroneId.authority")).toEqual([]);
       },
     );
   });

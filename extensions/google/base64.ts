@@ -1,4 +1,4 @@
-import { canonicalizeBase64 } from "o/plugin-sdk/realtime-voice-provider";
+import { canonicalizeBase64 } from "aurotrone/plugin-sdk/realtime-voice-provider";
 
 export function toStandardGoogleProviderBase64(value: string): string | undefined {
   const usesStandardAlphabet = value.includes("+") || value.includes("/");

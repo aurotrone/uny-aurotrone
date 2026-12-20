@@ -1,8 +1,8 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { findSourceImportBackedges } from "../../test/helpers/source-import-closure.js";
-import type { OConfig } from "../config/types.o.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareModelRuntimeOwner } from "./prepared-model-runtime.owner.js";
 import { listConfiguredRefreshInputs as refreshInputs } from "./prepared-model-runtime.refresh-scope.js";
 
@@ -13,12 +13,12 @@ function configuredOwner(input: Parameters<typeof prepareModelRuntimeOwner>[0]):
 
 describe("configured model runtime refresh inputs", () => {
   it("prefers explicit workspaces over launch candidates on startup and replacement", async () => {
-    await withOTestState({ label: "model-workspace-precedence" }, async (state) => {
+    await withAurotroneTestState({ label: "model-workspace-precedence" }, async (state) => {
       const agentDir = state.agentDir("main");
       const configuredWorkspace = state.path("configured-workspace");
       const launchWorkspace = state.path("launch-workspace");
       const nextLaunchWorkspace = state.path("next-launch-workspace");
-      const config = (workspace?: string, directory = agentDir): OConfig => ({
+      const config = (workspace?: string, directory = agentDir): AurotroneConfig => ({
         plugins: { enabled: false },
         agents: {
           ownership: "explicit",
@@ -26,7 +26,7 @@ describe("configured model runtime refresh inputs", () => {
           entries: { main: { agentDir: directory, workspace, model: "fixture/model" } },
         },
       });
-      const select = (cfg: OConfig, dir = launchWorkspace, owners: Owners = new Map()) =>
+      const select = (cfg: AurotroneConfig, dir = launchWorkspace, owners: Owners = new Map()) =>
         refreshInputs(cfg, { defaultWorkspaceDir: dir }, owners)[0];
       const initial = select(config());
       expect(initial?.workspaceDir).toBe(launchWorkspace);
@@ -51,7 +51,7 @@ describe("configured model runtime refresh inputs", () => {
   });
 
   it("resolves an entries fleet with bounded roster work and fresh configuration", async () => {
-    await withOTestState({ label: "model-refresh-roster" }, async (state) => {
+    await withAurotroneTestState({ label: "model-refresh-roster" }, async (state) => {
       const count = 64;
       const entries = Array.from({ length: count }, (_, index) => ({
         id: `agent-${index}`,
@@ -68,7 +68,7 @@ describe("configured model runtime refresh inputs", () => {
           return Reflect.get(target, key, receiver);
         },
       });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         plugins: { enabled: false },
         agents: { entries: roster },
       };

@@ -25,7 +25,7 @@ const gitRepository = {
   repositoryStatus: "git",
 };
 const clientCwd = "/home/peter/client-work";
-const dialogSelector = `o-modal-dialog[label='New session defaults for “Client work”']`;
+const dialogSelector = `aurotrone-modal-dialog[label='New session defaults for “Client work”']`;
 const groupSelector = '[data-session-section="category:Client work"]';
 const defaultsSelector = '.sidebar-session-group-menu [data-value="group-defaults"]';
 type Gateway = Awaited<ReturnType<typeof installMockGateway>>;
@@ -80,7 +80,7 @@ async function withGroupGateway(
   await withSessionPage(suite, async (page) => {
     const gateway = await installMockGateway(page, {
       sessionGroups: ["Client work"],
-      workspace: "/home/peter/o",
+      workspace: "/home/peter/aurotrone",
       workspaceGit: true,
       ...options,
       methodResponses: { "sessions.list": sessionsListResponse([]), ...options.methodResponses },
@@ -485,7 +485,7 @@ suite.define(() => {
           message: "rejected group defaults",
         });
 
-        await dialog.locator("o-toast-host").getByRole("alert").waitFor();
+        await dialog.locator("aurotrone-toast-host").getByRole("alert").waitFor();
         const alert = dialog.locator('.exec-approval-error[role="alert"]');
         await alert.waitFor({ state: "visible" });
         await expectText(alert, "rejected group defaults");

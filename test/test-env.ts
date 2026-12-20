@@ -136,7 +136,7 @@ function loadProfileEnv(homeDir = os.homedir()): void {
         "--norc",
         "-c",
         'set -a; source "$1" >/dev/null 2>&1; env -0',
-        "o-test-profile",
+        "aurotrone-test-profile",
         profilePath,
       ],
       {
@@ -235,7 +235,7 @@ function initializeIsolatedTestEnv(tempHome: string, credentialEnvKeys: readonly
   deleteTestEnvValue("AUROTRONE_BRIDGE_HOST");
   deleteTestEnvValue("AUROTRONE_BRIDGE_PORT");
   deleteTestEnvValue("AUROTRONE_CANVAS_HOST_PORT");
-  setTestEnvValue("AUROTRONE_TELEMETRY_ENDPOINT", "http://127.0.0.1:9/o-test-telemetry");
+  setTestEnvValue("AUROTRONE_TELEMETRY_ENDPOINT", "http://127.0.0.1:9/aurotrone-test-telemetry");
   for (const key of ISOLATED_TEST_CREDENTIAL_ENV_KEYS) {
     deleteTestEnvValue(key);
   }
@@ -248,7 +248,7 @@ function initializeIsolatedTestEnv(tempHome: string, credentialEnvKeys: readonly
   deleteTestEnvValue("NODE_OPTIONS");
 
   if (process.platform === "win32") {
-    setTestEnvValue("AUROTRONE_STATE_DIR", path.join(tempHome, ".o"));
+    setTestEnvValue("AUROTRONE_STATE_DIR", path.join(tempHome, ".aurotrone"));
   }
 
   setTestEnvValue("XDG_CONFIG_HOME", path.join(tempHome, ".config"));
@@ -421,33 +421,33 @@ async function stageLiveTestState(params: {
   realHome: string;
   tempHome: string;
 }): Promise<void> {
-  const realOHome =
+  const realAurotroneHome =
     resolveEffectiveHomeDir(params.env, () => params.realHome) ?? params.realHome;
   const rawStateDir = params.env.AUROTRONE_STATE_DIR?.trim();
   let realStateDir = rawStateDir
-    ? resolveHomeRelativePath(rawStateDir, realOHome)
-    : path.join(realOHome, ".o");
+    ? resolveHomeRelativePath(rawStateDir, realAurotroneHome)
+    : path.join(realAurotroneHome, ".aurotrone");
   const priorIsolatedHome = params.env.AUROTRONE_TEST_HOME?.trim();
   const snapshotHome = params.env.HOME?.trim();
   if (
     priorIsolatedHome &&
     snapshotHome &&
     snapshotHome !== priorIsolatedHome &&
-    realStateDir === path.join(priorIsolatedHome, ".o")
+    realStateDir === path.join(priorIsolatedHome, ".aurotrone")
   ) {
-    realStateDir = path.join(realOHome, ".o");
+    realStateDir = path.join(realAurotroneHome, ".aurotrone");
   }
-  const tempStateDir = path.join(params.tempHome, ".o");
+  const tempStateDir = path.join(params.tempHome, ".aurotrone");
   fs.mkdirSync(tempStateDir, { recursive: true });
   fs.mkdirSync(path.join(params.tempHome, ".gemini"), { recursive: true });
 
   const realConfigPath = params.env.AUROTRONE_CONFIG_PATH?.trim()
-    ? resolveHomeRelativePath(params.env.AUROTRONE_CONFIG_PATH, realOHome)
-    : path.join(realStateDir, "o.json");
+    ? resolveHomeRelativePath(params.env.AUROTRONE_CONFIG_PATH, realAurotroneHome)
+    : path.join(realStateDir, "aurotrone.json");
   if (fs.existsSync(realConfigPath)) {
     const rawConfig = fs.readFileSync(realConfigPath, "utf8");
     fs.writeFileSync(
-      path.join(tempStateDir, "o.json"),
+      path.join(tempStateDir, "aurotrone.json"),
       await sanitizeLiveConfig(rawConfig),
       "utf8",
     );
@@ -521,7 +521,7 @@ export async function installTestEnv(options?: InstallTestEnvOptions): Promise<{
             isCredentialEnvName(key) || /^GIT_CONFIG_(?:COUNT|(?:KEY|VALUE)_\d+)$/u.test(key),
         );
     const restore = captureEnv(resolveRestoreKeys(credentialEnvKeys));
-    tempHome = fs.mkdtempSync(path.join(os.tmpdir(), "o-test-home-"));
+    tempHome = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-test-home-"));
     initializeIsolatedTestEnv(tempHome, credentialEnvKeys);
 
     if (hermetic) {

@@ -99,7 +99,7 @@ it("keeps folder input focus while filtering and saves the keyboard-completed fo
   await completed;
   expect(submit).toHaveBeenCalledExactlyOnceWith({ cwd: "/workspace/tools", worktree: false });
   expect(listDirectory).toHaveBeenCalledExactlyOnceWith("/workspace");
-  expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+  expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
 });
 
 it("selects and saves the Git worktree mode without creating unowned menu content", async () => {
@@ -186,7 +186,7 @@ it("clears a saved directory when the agent workspace choice closes the popover"
   await waitForSolid(() => {
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(trigger);
-    expect(document.body.querySelector("o-modal-dialog")).toBe(modal);
+    expect(document.body.querySelector("aurotrone-modal-dialog")).toBe(modal);
   });
   submitForm(modal);
   await completed;
@@ -211,13 +211,13 @@ it("retires a pending save without letting its late completion release a reopene
     expect(submit).toHaveBeenCalledOnce();
     owner.abort();
     await retired;
-    expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
     const current = await openDialog({ group: "Current" });
     resolveSave(null);
     await save;
     await waitForSave(current.modal);
     void showDialog({ group: "Unexpected", submit: current.submit });
-    expect(document.body.querySelectorAll("o-modal-dialog")).toHaveLength(1);
+    expect(document.body.querySelectorAll("aurotrone-modal-dialog")).toHaveLength(1);
     expect(current.modal.getAttribute("label")).toContain("Current");
     submitForm(current.modal);
     await current.completed;

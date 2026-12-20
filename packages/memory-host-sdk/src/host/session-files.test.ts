@@ -4,7 +4,7 @@ import path from "node:path";
 import {
   captureRuntimeConfigAsyncReader,
   clearRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterAll, afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { markInboundContextLabel } from "../../../../src/auto-reply/reply/inbound-context-marker.js";
 import { encodeSessionArchiveContent } from "../../../../src/config/sessions/archive-compression.js";
@@ -255,7 +255,7 @@ describe("buildSessionEntry", () => {
       message: {
         role: index % 2 ? "assistant" : "user",
         content: `sample-${index} café 🦞 ordinary text. `.repeat(32).slice(0, 1024),
-        __o: { senderIsOwner: true },
+        __aurotrone: { senderIsOwner: true },
       },
     }));
     const filePath = writeRecords("hash-contract.jsonl", records);
@@ -407,16 +407,16 @@ describe("buildSessionEntry", () => {
     {
       kind: "output-file footer",
       notice:
-        "Exec completed (abcd1234, code 0, 1h2m), last 2000 of 300000 output chars:\nSYNTHETIC-SECRET\n\nFull output: /tmp/o/exec-abcd1234.log",
+        "Exec completed (abcd1234, code 0, 1h2m), last 2000 of 300000 output chars:\nSYNTHETIC-SECRET\n\nFull output: /tmp/aurotrone/exec-abcd1234.log",
       exported:
-        "Exec completed (abcd1234, code 0, 1h2m), last 2000 of 300000 output chars: SYNTHETIC-SECRET Full output: /tmp/o/exec-abcd1234.log",
+        "Exec completed (abcd1234, code 0, 1h2m), last 2000 of 300000 output chars: SYNTHETIC-SECRET Full output: /tmp/aurotrone/exec-abcd1234.log",
     },
     {
       kind: "lost-process notice",
       notice:
-        "Exec failed (abcd1234, code null, 3ms):\nThis background command (started 2026-11-18T00:00:00.000Z) was stopped when the Gateway shut down, so its result will not arrive. If you still need it, check its output and side effects, then run it again.\n\nFull output: /tmp/o/exec-abcd1234.log",
+        "Exec failed (abcd1234, code null, 3ms):\nThis background command (started 2026-11-18T00:00:00.000Z) was stopped when the Gateway shut down, so its result will not arrive. If you still need it, check its output and side effects, then run it again.\n\nFull output: /tmp/aurotrone/exec-abcd1234.log",
       exported:
-        "Exec failed (abcd1234, code null, 3ms): This background command (started 2026-11-18T00:00:00.000Z) was stopped when the Gateway shut down, so its result will not arrive. If you still need it, check its output and side effects, then run it again. Full output: /tmp/o/exec-abcd1234.log",
+        "Exec failed (abcd1234, code null, 3ms): This background command (started 2026-11-18T00:00:00.000Z) was stopped when the Gateway shut down, so its result will not arrive. If you still need it, check its output and side effects, then run it again. Full output: /tmp/aurotrone/exec-abcd1234.log",
     },
   ])(
     "excludes exec $kind from memory but preserves authored text",

@@ -16,19 +16,19 @@ import {
   maintenanceConfig,
 } from "../config/sessions/session-cold-storage.test-support.js";
 import { waitForSessionTranscriptIndexReconcile } from "../config/sessions/session-transcript-reconcile.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-import type { DB } from "../state/o-agent-db.generated.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { beginDoctorRepair } from "./doctor-maintenance.admission.test-support.js";
 import { noteSessionTranscriptHealth } from "./doctor-session-transcripts.js";
 
-const withState = (run: Parameters<typeof withOTestState>[1]) =>
-  withOTestState({ scenario: "external-service", label: "doctor-workers" }, run);
+const withState = (run: Parameters<typeof withAurotroneTestState>[1]) =>
+  withAurotroneTestState({ scenario: "external-service", label: "doctor-workers" }, run);
 async function withMaintenance<T>(run: () => T) {
   const maintenance = await beginDoctorRepair();
   if (!maintenance) {
@@ -59,7 +59,7 @@ it("certifies pending rows without changing them or retaining worker leases", as
           lastRunError: `Preserve ${scope.sessionId}.`,
         });
       }
-      const database = openOAgentDatabase(options);
+      const database = openAurotroneAgentDatabase(options);
       const rows = () =>
         executeSqliteQuerySync(
           database.db,
@@ -70,7 +70,7 @@ it("certifies pending rows without changing them or retaining worker leases", as
         ).rows;
       const before = rows();
       expect(before).toHaveLength(2);
-      runOAgentWriteTransaction(markCanonicalSessionValidationPending, options);
+      runAurotroneAgentWriteTransaction(markCanonicalSessionValidationPending, options);
       expect(hasPendingCanonicalSessionValidation(database)).toBe(true);
       await certifySessionCanonicalValidationPending(options);
       expect(hasPendingCanonicalSessionValidation(database)).toBe(false);
@@ -91,7 +91,7 @@ it.each([false, true])(
   async (inPlace) => {
     await withState(async (state) => {
       const sharedStore = inPlace ? state.statePath("shared.sqlite") : undefined;
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { ops: {} } },
         plugins: { enabled: false },
         ...(sharedStore ? { session: { store: sharedStore } } : {}),
@@ -118,7 +118,7 @@ it.each([false, true])(
       ];
       await withMaintenance(async () => {
         if (sharedStore) {
-          openOAgentDatabase({ agentId: "main", path: sharedStore, env: state.env });
+          openAurotroneAgentDatabase({ agentId: "main", path: sharedStore, env: state.env });
         }
         await sessions.replaceSessionEntry(source, { sessionId, updatedAt: Date.now() });
         await replaceTranscriptEvents(source, events);
@@ -163,7 +163,7 @@ it("archives and restores exact cold history under Doctor maintenance", async ()
   await withState(async (state) => {
     const fixture = await withMaintenance(async () => {
       const seeded = await createSessionColdStorageFixture(
-        path.join(state.agentDir(), "o-agent.sqlite"),
+        path.join(state.agentDir(), "aurotrone-agent.sqlite"),
       );
       const events = sessions.loadTranscriptEventsSync(seeded.scope);
       await expect(

@@ -5,7 +5,7 @@ if [[ ${OSTYPE:-} == darwin* && $BASH != /bin/bash ]] && ((BASH_VERSINFO[0] > 5 
 fi
 set -euo pipefail
 
-profile_path="${1:-${RUNNER_TEMP:-/tmp}/o-live.profile}"
+profile_path="${1:-${RUNNER_TEMP:-/tmp}/aurotrone-live.profile}"
 
 mkdir -p "$(dirname "$profile_path")"
 : >"$profile_path"

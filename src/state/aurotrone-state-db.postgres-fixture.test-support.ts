@@ -36,6 +36,6 @@ export function readPostgresStateFixtureArtifacts(directory: string, pathname: s
     fs.readdirSync(directory).toSorted(),
     fs.readdirSync(path.dirname(pathname)).toSorted(),
     fs.readdirSync(path.dirname(credentialPath)).toSorted(),
-  ]).toEqual([["client", "state"], ["o.sqlite"], ["credentials.sqlite"]]);
+  ]).toEqual([["client", "state"], ["aurotrone.sqlite"], ["credentials.sqlite"]]);
   return [fs.readFileSync(pathname), fs.readFileSync(credentialPath)];
 }

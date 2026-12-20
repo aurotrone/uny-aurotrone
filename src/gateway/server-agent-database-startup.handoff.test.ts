@@ -19,11 +19,11 @@ import {
 import { readAgentDatabaseAdmissionRefusal } from "../state/agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import { assertODatabasesReady } from "../state/o-database-preflight.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { assertAurotroneDatabasesReady } from "../state/aurotrone-database-preflight.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { prepareHandoffEffectProbe } from "./server-agent-database-startup.effects.test-support.js";
 import {
@@ -101,7 +101,7 @@ it.for([
       releaseFirst,
     } = await withAgentDatabaseStartupAdmission(async (admission) => {
       const handoff = holdInspectedAgentHandoff(admission, { firstAgent, cleanup, env, signal });
-      await assertODatabasesReady({ env, operation: "gateway-startup", config: cfg });
+      await assertAurotroneDatabasesReady({ env, operation: "gateway-startup", config: cfg });
       const preparation = admission.pendingPreparation;
       const siblingPreparation = admission.waitForAgentPreparation(
         firstAgent === "carlos" ? "hal" : "carlos",
@@ -124,8 +124,8 @@ it.for([
         (input) => input.agentId !== firstAgent && input.agentId !== "main",
       )!;
       if (effectProbe) {
-        await closeOAgentDatabaseByPathAsync(
-          resolveOAgentSqlitePath({
+        await closeAurotroneAgentDatabaseByPathAsync(
+          resolveAurotroneAgentSqlitePath({
             agentId: expectDefined(siblingInput.agentId, "prepared sibling agent"),
             env,
           }),
@@ -248,7 +248,7 @@ it.for([
       )) {
         expect(readAgentDatabaseAdmissionRefusal(agentId, { env })).toBeUndefined();
         expectPreparedModel(agentId);
-        const database = openOAgentDatabase({ agentId, env });
+        const database = openAurotroneAgentDatabase({ agentId, env });
         expect(database.agentId).toBe(agentId);
         expect(secrets?.authStores.some((store) => store.databasePath === database.path)).toBe(
           true,

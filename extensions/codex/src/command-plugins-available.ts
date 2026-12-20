@@ -1,4 +1,4 @@
-import type { PluginCommandResult } from "o/plugin-sdk/plugin-entry";
+import type { PluginCommandResult } from "aurotrone/plugin-sdk/plugin-entry";
 import { formatCodexDisplayText } from "./command-formatters.js";
 import {
   buildCodexCommandPickerPresentation,

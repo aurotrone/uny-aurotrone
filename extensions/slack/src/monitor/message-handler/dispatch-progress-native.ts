@@ -1,5 +1,5 @@
 import type { AnyChunk } from "@slack/types";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import { appendSlackStream } from "../../streaming.js";
 import type { SlackDispatchSetup } from "./dispatch-setup.js";
 import type { SlackStreamingDeliveryRuntime } from "./dispatch-streaming.js";

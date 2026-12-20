@@ -42,7 +42,7 @@ const enLabs = {
       description:
         "Watch and control the computer running Aurotrone from the Desktop panel through its existing VNC or Screen Sharing server.",
     },
-    oId: {
+    aurotroneId: {
       title: "Aurotrone ID remote access",
       description:
         "Open this auro from your other devices and invite people. To get started, sign in from the account menu and choose Turn on remote access. Manage who has access on the Access page. While off, this feature does not contact Aurotrone ID.",

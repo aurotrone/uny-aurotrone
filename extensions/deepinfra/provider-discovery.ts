@@ -1,4 +1,4 @@
-import type { ProviderPlugin } from "o/plugin-sdk/provider-model-shared";
+import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
 import { buildStaticDeepInfraProvider } from "./provider-static-catalog.js";
 
 const PROVIDER_ID = "deepinfra";

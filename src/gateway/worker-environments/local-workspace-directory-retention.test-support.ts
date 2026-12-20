@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, vi } from "vitest";
 import { getRegistryWorktree } from "../../agents/worktrees/registry.test-support.js";
 import type { ManagedWorktreeService } from "../../agents/worktrees/service.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { withLocalWorkspaceProjection } from "./local-workspace-projection.js";
 import { withLocalWorkspaceStore } from "./local-workspace-store.js";
 import { readLocalWorkspaceProjection } from "./local-workspace-store.test-support.js";
@@ -118,7 +118,7 @@ export async function proveAcceptedDirectoryRetention(
   });
   expect(removed.removed).toBe(true);
   await expectMissing(canonical);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await service.restore({ id: owner.worktree.id });
   await prepare(owner);
   for (const workspace of [canonical, projection]) {
@@ -202,7 +202,7 @@ export async function proveArchivedInputRetention(
   await withLocalWorkspaceStore({ worktreeId: owner.worktree.id }, async (store) => {
     await store.update(store.get()!, { source_paths_json: originalAdmission });
   });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   owner.worktree = await service.restore({ id: owner.worktree.id });
   expect(owner.worktree.snapshotRef).toBeTruthy();
   await prepare(owner);

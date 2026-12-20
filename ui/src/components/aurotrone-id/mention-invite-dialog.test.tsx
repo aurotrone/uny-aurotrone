@@ -3,10 +3,10 @@ import { setImmediate as nextTurn } from "node:timers/promises";
 import type { UsersMentionableResult } from "@aurotrone/gateway-protocol";
 import { IDBFactory } from "fake-indexeddb";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { formatEd25519PublicKey } from "../../../../packages/o-id-protocol/src/index.ts";
+import { formatEd25519PublicKey } from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import type { GatewayBrowserClient, GatewayEventListener } from "../../api/gateway.ts";
-import { ensureOwnerDeviceSigner } from "../../lib/o-id/device-key.ts";
-import { startOIdFeatureLifetime } from "../../lib/o-id/feature-lifetime.ts";
+import { ensureOwnerDeviceSigner } from "../../lib/aurotrone-id/device-key.ts";
+import { startAurotroneIdFeatureLifetime } from "../../lib/aurotrone-id/feature-lifetime.ts";
 import { renderedPickers } from "../../pages/access/role-picker.test-support.tsx";
 import type { Invite } from "../../pages/access/types.ts";
 import { cleanupSolid } from "../../test-helpers/mount-solid.ts";
@@ -41,7 +41,7 @@ const subscribeEvents = (listener: GatewayEventListener) => {
 let endFeature = () => {};
 beforeEach(() => {
   createInvite.mockReset();
-  endFeature = startOIdFeatureLifetime();
+  endFeature = startAurotroneIdFeatureLifetime();
   vi.stubGlobal("indexedDB", new IDBFactory());
 });
 afterEach(() => {
@@ -54,7 +54,7 @@ afterEach(() => {
 
 const peopleChanged = (payload = {}) =>
   peopleListeners.forEach((listener) =>
-    listener({ type: "event", event: "oId.people.changed", payload }),
+    listener({ type: "event", event: "aurotroneId.people.changed", payload }),
   );
 const button = (label: string) =>
   Array.from(document.querySelectorAll("button")).find(
@@ -418,10 +418,10 @@ it("offers only roles that can reach the mentioned session", async () => {
 
 it("uses the v2 membership head and resolves the Gateway's placeholder without an owner signing key", async () => {
   const request = vi.fn(async (method: string, params?: Record<string, unknown>) => {
-    if (method === "oId.status") {
+    if (method === "aurotroneId.status") {
       return { link: { linked: true, auroId: "auro-2" } };
     }
-    if (method !== "oId.membership") {
+    if (method !== "aurotroneId.membership") {
       throw new Error("Unexpected legacy call");
     }
     return params?.action === "list"
@@ -460,7 +460,7 @@ it("uses the v2 membership head and resolves the Gateway's placeholder without a
   await vi.waitFor(() => expect(button("Create invite link")?.disabled).toBe(false));
   button("Create invite link")!.click();
   await vi.waitFor(() => expect(button("Mention them")).toBeDefined());
-  expect(request).toHaveBeenLastCalledWith("oId.membership", {
+  expect(request).toHaveBeenLastCalledWith("aurotroneId.membership", {
     action: "inviteMember",
     revision: 8,
     digest: "current",
@@ -477,10 +477,10 @@ it("uses the v2 membership head and resolves the Gateway's placeholder without a
 it("checks a v2 invitation against the membership inventory after People changes", async () => {
   let invites: unknown[] = [];
   const request = vi.fn(async (method: string, params?: Record<string, unknown>) => {
-    if (method === "oId.status") {
+    if (method === "aurotroneId.status") {
       return { link: { linked: true, auroId: "auro-2" } };
     }
-    if (method !== "oId.membership") {
+    if (method !== "aurotroneId.membership") {
       throw new Error("Unexpected legacy call");
     }
     if (params?.action !== "list") {
@@ -531,7 +531,7 @@ it("checks a v2 invitation against the membership inventory after People changes
       "This invitation is no longer available.",
     ),
   );
-  expect(request).not.toHaveBeenCalledWith("oId.people", expect.anything());
+  expect(request).not.toHaveBeenCalledWith("aurotroneId.people", expect.anything());
 });
 
 it("refreshes a stale v2 membership head and waits for another confirmed submission", async () => {
@@ -545,10 +545,10 @@ it("refreshes a stale v2 membership head and waits for another confirmed submiss
   let inventory = { revision: 8, digest: "stale", roles: [guest] };
   const invites: unknown[] = [];
   const request = vi.fn(async (method: string, params?: Record<string, unknown>) => {
-    if (method === "oId.status") {
+    if (method === "aurotroneId.status") {
       return { link: { linked: true, auroId: "auro-2" } };
     }
-    if (method !== "oId.membership") {
+    if (method !== "aurotroneId.membership") {
       throw new Error("Unexpected legacy call");
     }
     if (params?.action === "list") {

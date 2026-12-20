@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import type { SecretInput } from "./types.secrets.js";
 import type { GatewayConfigSchema } from "./zod-schema.gateway.js";
-import type { OSchemaShape } from "./zod-schema.root-shape.js";
+import type { AurotroneSchemaShape } from "./zod-schema.root-shape.js";
 import type { TalkSchema } from "./zod-schema.root-support.js";
 
 type GatewayConfigInput = NonNullable<z.input<typeof GatewayConfigSchema>>;
@@ -11,9 +11,9 @@ export type GatewayBindMode = NonNullable<GatewayConfigInput["bind"]>;
 
 export type GatewayTlsConfig = NonNullable<GatewayConfigInput["tls"]>;
 
-export type GatewayOIdConfig = NonNullable<GatewayConfigInput["oId"]>;
+export type GatewayAurotroneIdConfig = NonNullable<GatewayConfigInput["aurotroneId"]>;
 
-export type DiscoveryConfig = NonNullable<z.input<typeof OSchemaShape.discovery>>;
+export type DiscoveryConfig = NonNullable<z.input<typeof AurotroneSchemaShape.discovery>>;
 export type MdnsDiscoveryConfig = NonNullable<DiscoveryConfig["mdns"]>;
 export type MdnsDiscoveryMode = NonNullable<MdnsDiscoveryConfig["mode"]>;
 

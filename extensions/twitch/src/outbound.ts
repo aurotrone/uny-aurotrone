@@ -1,6 +1,6 @@
-import { createChannelMessageAdapterFromOutbound } from "o/plugin-sdk/channel-outbound";
-import { normalizeStringEntries } from "o/plugin-sdk/string-coerce-runtime";
-import { sanitizeAssistantVisibleText } from "o/plugin-sdk/text-chunking";
+import { createChannelMessageAdapterFromOutbound } from "aurotrone/plugin-sdk/channel-outbound";
+import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { sanitizeAssistantVisibleText } from "aurotrone/plugin-sdk/text-chunking";
 import { getClientManager } from "./client-manager-registry.js";
 import { resolveTwitchAccountContext } from "./config.js";
 import { TWITCH_CHAT_MESSAGE_LIMIT } from "./constants.js";

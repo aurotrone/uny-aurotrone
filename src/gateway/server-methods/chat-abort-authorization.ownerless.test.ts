@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { createTestOperatorAuthority } from "../../agents/admitted-run-context.test-support.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   bindChatAbortManagedSession,
   canRequesterAbortChatRun,
@@ -12,7 +12,7 @@ const entry = { sessionId: target.sessionId } as SessionEntry;
 const session = {
   ok: true as const,
   value: {
-    cfg: {} as OConfig,
+    cfg: {} as AurotroneConfig,
     storePath: "/s",
     canonicalKey: target.sessionKey,
     agentId: "main",

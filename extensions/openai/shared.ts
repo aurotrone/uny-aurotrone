@@ -1,10 +1,10 @@
 import {
   createLazyRuntimeModule,
   createLazyRuntimeSurface,
-} from "o/plugin-sdk/lazy-runtime";
-import { normalizeProviderId } from "o/plugin-sdk/provider-model-metadata";
-import type { ProviderPlugin } from "o/plugin-sdk/provider-model-shared";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/lazy-runtime";
+import { normalizeProviderId } from "aurotrone/plugin-sdk/provider-model-metadata";
+import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { classifyOpenAIBaseUrl, isOpenAIApiBaseUrl, isOpenAICodexBaseUrl } from "./base-url.js";
 import { buildOpenAIReplayPolicy } from "./replay-policy.js";
 import { TOKEN_SHARING_AUTH_FLOW } from "./token-sharing.js";
@@ -105,7 +105,7 @@ export function buildOpenAIResponsesProviderHooks(options?: {
       }
       const sessionId = ctx.sessionId ? normalizeIdentityValue(ctx.sessionId) : undefined;
       const sessionHeaders = sessionId
-        ? { "x-client-request-id": sessionId, "x-o-session-id": sessionId }
+        ? { "x-client-request-id": sessionId, "x-aurotrone-session-id": sessionId }
         : undefined;
       if (!sessionHeaders) {
         return ctx.transport === "websocket"
@@ -119,14 +119,14 @@ export function buildOpenAIResponsesProviderHooks(options?: {
       return {
         headers: {
           ...sessionHeaders,
-          "x-o-turn-id": turnId,
-          "x-o-turn-attempt": attempt,
+          "x-aurotrone-turn-id": turnId,
+          "x-aurotrone-turn-attempt": attempt,
         },
         metadata: {
-          o_session_id: sessionHeaders["x-o-session-id"] ?? "",
-          o_turn_id: turnId,
-          o_turn_attempt: attempt,
-          o_transport: ctx.transport,
+          aurotrone_session_id: sessionHeaders["x-aurotrone-session-id"] ?? "",
+          aurotrone_turn_id: turnId,
+          aurotrone_turn_attempt: attempt,
+          aurotrone_transport: ctx.transport,
         },
         ...(ctx.transport === "websocket"
           ? {

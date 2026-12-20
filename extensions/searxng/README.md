@@ -10,4 +10,4 @@ aurotrone plugins install @aurotrone/searxng-plugin
 
 ## Docs
 
-See `docs/tools/searxng-search.md` in the Aurotrone repository, or the published docs at `https://docs.o.ai/tools/searxng-search`.
+See `docs/tools/searxng-search.md` in the Aurotrone repository, or the published docs at `https://docs.aurotrone.ai/tools/searxng-search`.

@@ -49,7 +49,7 @@ suite.define(() => {
         "workboard.cards.list": { cards: [card], boards: [board], statuses: ["todo", "done"] },
       });
       await page.goto(suite.server.baseUrl + "workboard/ops");
-      const scope = page.locator(".workboard-scope o-agent-select");
+      const scope = page.locator(".workboard-scope aurotrone-agent-select");
       await scope.locator(".agent-select__trigger:visible").click();
       await page.getByRole("option", { name: "All agents", exact: true }).click();
       const tile = page.locator(".workboard-card", { hasText: card.title });

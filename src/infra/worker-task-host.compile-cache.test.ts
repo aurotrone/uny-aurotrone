@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, expect, it } from "vitest";
-import { stageLauncherFixture } from "../../test/helpers/o-launcher-fixture.js";
+import { stageLauncherFixture } from "../../test/helpers/aurotrone-launcher-fixture.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import { resolveRuntimeWorkerUrl } from "./runtime-worker-url.js";
@@ -15,7 +15,7 @@ const parent = resolveRuntimeWorkerUrl(workerTaskPoolEntrypoints.compileCachePar
 it.each(["owned", "absent", "foreign", "disabled-empty", "disabled-zero", "cache-empty"])(
   "hands the foreground launcher cache to ordinary and retained task workers: %s",
   async (mode) => {
-    const root = tempDirs.make("o-worker-cache-");
+    const root = tempDirs.make("aurotrone-worker-cache-");
     await stageLauncherFixture(root);
     await fs.writeFile(path.join(root, "package.json"), '{"type":"module","version":"2026.9.6"}');
     await fs.writeFile(
@@ -23,7 +23,7 @@ it.each(["owned", "absent", "foreign", "disabled-empty", "disabled-zero", "cache
       "await import(" + JSON.stringify(parent.href) + ");",
     );
     const args = [
-      path.join(root, "o.mjs"),
+      path.join(root, "aurotrone.mjs"),
       ...(mode === "absent" || mode === "foreign" ? ["status"] : ["gateway", "run"]),
     ];
     if (mode === "foreign") {

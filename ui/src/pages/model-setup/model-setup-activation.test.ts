@@ -45,7 +45,7 @@ async function startAndCancelSignIn(
   authButton(page, "provider-login")!.click();
   await waitForFast(() =>
     expect(request).toHaveBeenCalledWith(
-      "o.setup.auth.start",
+      "aurotrone.setup.auth.start",
       { sessionId: expect.any(String), agentId: "main", authChoice: "provider-login" },
       { timeoutMs: null },
     ),
@@ -66,8 +66,8 @@ describe("ModelSetupPage first-run activation ownership", () => {
     const { context, client, request } = createFirstRunContext();
     const response = createDeferred<unknown>();
     mockRequests(request, {
-      "o.setup.detect": () => detection,
-      "o.setup.activate.start": () => response.promise,
+      "aurotrone.setup.detect": () => detection,
+      "aurotrone.setup.activate.start": () => response.promise,
     });
     const { page } = await mountDetection(context, client, {
       candidates: [candidate("openai-api-key", "provider/verified", true)],
@@ -97,9 +97,9 @@ describe("ModelSetupPage first-run activation ownership", () => {
         createFirstRunContext();
       let releaseActivation: ((value: unknown) => void) | undefined;
       const activatedMethod =
-        entry === "manual key" ? "o.setup.activate.start" : "wizard.next";
+        entry === "manual key" ? "aurotrone.setup.activate.start" : "wizard.next";
       mockRequests(request, {
-        "o.setup.auth.start": () => ({ sessionId: "auth", done: false, status: "running" }),
+        "aurotrone.setup.auth.start": () => ({ sessionId: "auth", done: false, status: "running" }),
         [activatedMethod]: async () => {
           if (entry === "provider sign-in" && releaseActivation) {
             throw missingWizardError();
@@ -108,8 +108,8 @@ describe("ModelSetupPage first-run activation ownership", () => {
             releaseActivation = resolve;
           });
         },
-        "o.setup.detect": () => configuredDetection("provider/current"),
-        "o.setup.verify": () => ({ ok: true, modelRef: "provider/current", latencyMs: 31 }),
+        "aurotrone.setup.detect": () => configuredDetection("provider/current"),
+        "aurotrone.setup.verify": () => ({ ok: true, modelRef: "provider/current", latencyMs: 31 }),
         "wizard.cancel": () => ({ status: "running" }),
       });
       const { page } = await mountDetection(context, client, {
@@ -144,7 +144,7 @@ describe("ModelSetupPage first-run activation ownership", () => {
       }
       await waitForText(page, "Verify & use selected model");
       await waitForModelSetupDetection(page);
-      expect(callsFor(request, "o.setup.verify")).toHaveLength(0);
+      expect(callsFor(request, "aurotrone.setup.verify")).toHaveLength(0);
       expect(context.navigate).not.toHaveBeenCalled();
       pageButton(page, ".model-setup__recovery .btn.primary")!.click();
       await waitForOnboarding(context);
@@ -161,7 +161,7 @@ describe("ModelSetupPage first-run activation ownership", () => {
     "retains unresolved auth after %s",
     async (outcome) => {
       const { context, client, request } = createFirstRunContext();
-      const startMethod = "o.setup.auth.start";
+      const startMethod = "aurotrone.setup.auth.start";
       const selector = '[data-auth-choice="provider-login"] button';
       const failure = "Provider could not finish this sign-in";
       mockRequests(request, {
@@ -199,9 +199,9 @@ describe("ModelSetupPage first-run activation ownership", () => {
       await page.updateComplete;
       if (outcome === "validation error") {
         await waitForText(page, "Setup is finishing the current step");
-        expect(page.querySelector("o-modal-dialog")).not.toBeNull();
+        expect(page.querySelector("aurotrone-modal-dialog")).not.toBeNull();
       } else {
-        expect(page.querySelector(".model-setup__dialogs o-modal-dialog")).toBeNull();
+        expect(page.querySelector(".model-setup__dialogs aurotrone-modal-dialog")).toBeNull();
       }
       if (outcome === "validation error") {
         expect(signIn()).toBeNull();
@@ -211,7 +211,7 @@ describe("ModelSetupPage first-run activation ownership", () => {
       }
       expect(pendingReceipt()).not.toBeNull();
       expect(callsFor(request, startMethod)).toHaveLength(1);
-      expect(request.mock.calls.some(([method]) => method === "o.setup.verify")).toBe(false);
+      expect(request.mock.calls.some(([method]) => method === "aurotrone.setup.verify")).toBe(false);
       expect(page.textContent).not.toContain("Model verified");
       expect(context.navigate).not.toHaveBeenCalled();
     },
@@ -231,7 +231,7 @@ describe("ModelSetupPage first-run activation ownership", () => {
       };
       let startCount = 0;
       const respond = async (method: string) => {
-        if (method === "o.setup.auth.start") {
+        if (method === "aurotrone.setup.auth.start") {
           if (terminal === "busy" && startCount++ === 0) {
             return await cancelled.promise;
           }
@@ -246,7 +246,7 @@ describe("ModelSetupPage first-run activation ownership", () => {
           }
           return await cancelled.promise;
         }
-        if (method === "o.setup.detect") {
+        if (method === "aurotrone.setup.detect") {
           return result;
         }
         throw new Error(`Unexpected method ${method}`);
@@ -353,11 +353,11 @@ describe("ModelSetupPage first-run activation ownership", () => {
         await refresh.promise;
       });
       const activatedMethod =
-        entry === "manual key" ? "o.setup.activate.start" : "wizard.next";
+        entry === "manual key" ? "aurotrone.setup.activate.start" : "wizard.next";
       mockRequests(request, {
-        "o.setup.auth.start": () => running,
+        "aurotrone.setup.auth.start": () => running,
         [activatedMethod]: async () => await reply.promise,
-        "o.setup.detect": () => detection,
+        "aurotrone.setup.detect": () => detection,
         "wizard.cancel": () => ({ status: "running" }),
       });
       const { page } = await mountDetection(context, client, {
@@ -396,7 +396,7 @@ describe("ModelSetupPage first-run activation ownership", () => {
       await page.updateComplete;
       expect(page.textContent).not.toContain("Model verified");
       expect(page.textContent).not.toContain("Cannot read properties");
-      expect(page.querySelector(".model-setup__dialogs o-modal-dialog")).toBeNull();
+      expect(page.querySelector(".model-setup__dialogs aurotrone-modal-dialog")).toBeNull();
       expect(context.navigate).not.toHaveBeenCalled();
     },
   );
@@ -455,7 +455,7 @@ describe("ModelSetupPage first-run activation ownership", () => {
         authOptions: [authOption("provider-login")],
       };
       mockRequests(request, {
-        "o.setup.auth.start": () => ({ sessionId: "auth", done: false, status: "running" }),
+        "aurotrone.setup.auth.start": () => ({ sessionId: "auth", done: false, status: "running" }),
         "wizard.next": () => {
           if (serverStatus !== "running") {
             return { done: true, status: serverStatus };
@@ -468,14 +468,14 @@ describe("ModelSetupPage first-run activation ownership", () => {
           }
           return await cancelled.promise;
         },
-        "o.setup.detect": () => result,
+        "aurotrone.setup.detect": () => result,
       });
       let { page } = await mountDetection(context, client, result);
       page.discoveryOpen = true;
       await page.updateComplete;
       await startAndCancelSignIn(page, request);
       await page.updateComplete;
-      expect(page.querySelector("o-modal-dialog")).not.toBeNull();
+      expect(page.querySelector("aurotrone-modal-dialog")).not.toBeNull();
       expect(pendingReceipt()).not.toBeNull();
       if (lifecycle === "reconnect") {
         await reconnectGateway(page, snapshot, publishGatewaySnapshot);
@@ -493,13 +493,13 @@ describe("ModelSetupPage first-run activation ownership", () => {
         const terminalClose = () => modalButton(page, "Close");
         await waitForFast(() =>
           expect(
-            page.querySelector(".model-setup__dialogs o-modal-dialog") === null ||
+            page.querySelector(".model-setup__dialogs aurotrone-modal-dialog") === null ||
               terminalClose() !== undefined,
           ).toBe(true),
         );
         terminalClose()?.click();
         await page.updateComplete;
-        expect(page.querySelector(".model-setup__dialogs o-modal-dialog")).toBeNull();
+        expect(page.querySelector(".model-setup__dialogs aurotrone-modal-dialog")).toBeNull();
       }
       if (lifecycle === "unmount") {
         ({ page } = await mountDetection(context, client, result));
@@ -509,7 +509,7 @@ describe("ModelSetupPage first-run activation ownership", () => {
       if (lifecycle === "unmount") {
         await waitForText(page, "Complete login");
         expect(authButton(page, "provider-login")).toBeNull();
-        expect(callsFor(request, "o.setup.auth.start")).toHaveLength(1);
+        expect(callsFor(request, "aurotrone.setup.auth.start")).toHaveLength(1);
       } else {
         await waitForFast(() => {
           const button = authButton(page, "provider-login");
@@ -594,7 +594,7 @@ describe("ModelSetupPage utility roles", () => {
       expect(request).not.toHaveBeenCalled();
       buttons.find((button) => button.textContent?.includes("Recheck & repair"))!.click();
       await waitForFast(() =>
-        expectRequest(request, "o.setup.activate.start", utilitySelection),
+        expectRequest(request, "aurotrone.setup.activate.start", utilitySelection),
       );
     },
   );
@@ -604,7 +604,7 @@ describe("ModelSetupPage utility roles", () => {
     async (kind) => {
       const { context, request, mount } = createUtilityContext();
       const oauth = kind === "oauth";
-      const method = oauth ? "o.setup.auth.start" : "o.setup.activate.start";
+      const method = oauth ? "aurotrone.setup.auth.start" : "aurotrone.setup.activate.start";
       const params = {
         authChoice: oauth ? "utility-login" : "manual-utility",
         modelTarget,
@@ -656,12 +656,12 @@ describe("ModelSetupPage utility roles", () => {
       prepareOptions: [{ id: "local", label: "Local utility", modelTarget: "utility" as const }],
     };
     mockRequests(request, {
-      "o.setup.prepare.start": () => ({
+      "aurotrone.setup.prepare.start": () => ({
         done: true,
         status: "done",
         preparedModelRef: utility.modelRef,
       }),
-      "o.setup.activate.start": () => activatedUtility,
+      "aurotrone.setup.activate.start": () => activatedUtility,
     });
     const { page } = await mount(prepared, true);
     page.discoveryOpen = true;
@@ -669,10 +669,10 @@ describe("ModelSetupPage utility roles", () => {
     pageButton(page, '[data-prepare-choice="local"] button')!.click();
     await expectAssistant(context);
     expect(request.mock.calls.map(([method]) => method)).toEqual([
-      "o.setup.prepare.start",
-      "o.setup.activate.start",
+      "aurotrone.setup.prepare.start",
+      "aurotrone.setup.activate.start",
     ]);
-    expectRequest(request, "o.setup.activate.start", {
+    expectRequest(request, "aurotrone.setup.activate.start", {
       agentId: "main",
       ...utilitySelection,
     });
@@ -693,7 +693,7 @@ describe("ModelSetupPage utility roles", () => {
       await page.updateComplete;
 
       expect(request).toHaveBeenCalledWith(
-        "o.setup.verify",
+        "aurotrone.setup.verify",
         { agentId: "main", modelTarget: "utility" },
         expect.objectContaining({ signal: expect.any(AbortSignal) }),
       );

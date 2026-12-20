@@ -6,7 +6,7 @@ import {
   setupCronRegressionFixtures,
 } from "../../../test/helpers/cron/service-regression-fixtures.js";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { loadCronStore, saveCronStore } from "../store.js";
 import { locked } from "./locked.js";
 import { start, stop } from "./ops-lifecycle.js";
@@ -239,7 +239,7 @@ describe("cron service run admission cleanup", () => {
       let activationPersisted = false;
       let failureInjected = false;
       const errorText = terminal ? "terminal cleanup persist failed" : "activation persist failed";
-      const database = openOStateDatabase().db;
+      const database = openAurotroneStateDatabase().db;
       database.exec(`
         CREATE TRIGGER fail_cron_activation_or_cleanup
         BEFORE UPDATE OF state_json ON cron_jobs

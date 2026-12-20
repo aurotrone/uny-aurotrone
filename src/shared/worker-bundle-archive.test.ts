@@ -22,7 +22,7 @@ describe("worker bundle archive", () => {
   let root: string, source: string, archive: string, destination: string;
 
   beforeEach(() => {
-    root = tempDirs.make("o-bundle-archive-");
+    root = tempDirs.make("aurotrone-bundle-archive-");
     source = path.join(root, "source");
     archive = path.join(root, "bundle.tgz");
     destination = path.join(root, "destination");
@@ -58,11 +58,11 @@ describe("worker bundle archive", () => {
   });
 
   it("extracts only a manifest-identical regular-file bundle", async () => {
-    await artifact("o.mjs", "#!/usr/bin/env node\n", 0o700);
+    await artifact("aurotrone.mjs", "#!/usr/bin/env node\n", 0o700);
     await artifact("dist/worker.js", "export const worker = true;\n", 0o600);
     await artifact("dist/Upper.js", "export const upper = true;\n", 0o600);
     const bundleHash = await directoryHash();
-    await pack(["o.mjs", "dist/worker.js", "dist/Upper.js"]);
+    await pack(["aurotrone.mjs", "dist/worker.js", "dist/Upper.js"]);
     await expect(extract("f".repeat(64))).rejects.toThrow("archive manifest does not match");
     await extract(bundleHash);
 
@@ -86,7 +86,7 @@ describe("worker bundle archive", () => {
         sha256: createHash("sha256").update(worker).digest("hex"),
       },
       {
-        path: "o.mjs",
+        path: "aurotrone.mjs",
         mode: 0o700,
         size: Buffer.byteLength(entrypoint),
         sha256: createHash("sha256").update(entrypoint).digest("hex"),
@@ -104,8 +104,8 @@ describe("worker bundle archive", () => {
 
   it("rejects archive links before extraction", async () => {
     await artifact("target", "target");
-    await fs.symlink("target", path.join(source, "o.mjs"));
-    await pack(["o.mjs"]);
+    await fs.symlink("target", path.join(source, "aurotrone.mjs"));
+    await pack(["aurotrone.mjs"]);
 
     await expect(archiveManifest()).rejects.toThrow("Invalid worker bundle tar entry");
   });

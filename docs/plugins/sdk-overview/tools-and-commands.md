@@ -38,7 +38,7 @@ Explicit widget presenters declare a unique model-visible target such as `node_p
 Core validates the shared `show_widget` schema, composes the bounded HTML document, and passes immutable HTML plus an optional hosted URL to `present(...)`. Presenters return either a generic message receipt or a node receipt. Expected availability and presentation failures use the closed error result instead of throwing; core falls back inline only for an actual `inline-widgets` client and otherwise surfaces the failure.
 
 Computer Use providers use `registerComputerUseProvider(api, provider)` from
-`o/plugin-sdk/computer-use`. It registers the shared
+`aurotrone/plugin-sdk/computer-use`. It registers the shared
 `screen.snapshot`/`computer.act` node-host envelope once while the provider
 keeps its driver, frame, availability, and execution lifecycle local.
 Its optional `prepare(context)` hook settles native startup before the node's
@@ -86,7 +86,7 @@ and stores `prompt` as its model projection; replay sends the model the projecti
 Otherwise the user record is `prompt` itself.
 
 Channels that run native commands themselves call `dispatch.execute(...)`. When
-`pluginCommandResultContinuesAgent(result)` (from `o/plugin-sdk/plugin-command-runtime`)
+`pluginCommandResultContinuesAgent(result)` (from `aurotrone/plugin-sdk/plugin-command-runtime`)
 is true, they skip their own reply and pass the same dispatch to the reply pipeline as the
 planned plugin command decision. The pipeline then applies the result once, without running
 the command again. Before it does, the pipeline checks the command's authorization
@@ -139,15 +139,15 @@ api.registerCommand({
   description: "Demo command",
   agentPromptGuidance: [
     "Global command hint.",
-    { text: "Only show this in the main Aurotrone prompt.", surfaces: ["o_main"] },
+    { text: "Only show this in the main Aurotrone prompt.", surfaces: ["aurotrone_main"] },
   ],
   handler: async () => ({ text: "ok" }),
 });
 ```
 
-Structured `surfaces` may include `o_main`, `codex_app_server`,
+Structured `surfaces` may include `aurotrone_main`, `codex_app_server`,
 `cli_backend`, `acp_backend`, or `subagent`. `pi_main` remains a deprecated alias
-for `o_main`; the compatibility registry deprecated it on 2026-07-25 with
+for `aurotrone_main`; the compatibility registry deprecated it on 2026-07-25 with
 a `removeAfter` date of 2026-10-01 (see the
 [removal timeline](/plugins/sdk-migration/removal-timeline)). Omit `surfaces` for
 intentional all-surface guidance. Do
@@ -189,7 +189,7 @@ does not establish idleness. Update older plugins to add the hook or use
 `aurotrone update` and an operator-controlled node restart.
 
 ACP-backed catalogs can use `createAcpSessionCatalogAdoption` from
-the private-local `o/plugin-sdk/session-catalog-runtime` to share
+the private-local `aurotrone/plugin-sdk/session-catalog-runtime` to share
 adopted-session lookup and creation. Supply the catalog ID, local host ID,
 session-key prefix, plugin marker keys, and transcript reader. The helper preserves
 the marker shape, creates the ACP binding, and imports history before the session

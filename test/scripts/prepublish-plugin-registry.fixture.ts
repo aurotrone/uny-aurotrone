@@ -60,7 +60,7 @@ export function registryFixture(
   });
   const manifestPath = join(artifactDir, MANIFEST);
   const manifest = {
-    schema: "o.prepublish-plugin-registry/v1",
+    schema: "aurotrone.prepublish-plugin-registry/v1",
     schemaVersion: 1,
     sourceSha: SOURCE_SHA,
     candidateVersion: version,

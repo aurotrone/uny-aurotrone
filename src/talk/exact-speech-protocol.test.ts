@@ -36,7 +36,7 @@ describe("realtime voice exact-speech protocol", () => {
     ).toBe(
       [
         "Internal Aurotrone voice playback result.",
-        "Do not call o_agent_consult or any other tool for this message.",
+        "Do not call aurotrone_agent_consult or any other tool for this message.",
         "Speak this exact Aurotrone answer to the Discord voice channel, without adding, removing, or rephrasing words.",
         'Answer: "Keep \\"every\\" word.\\nExactly."',
       ].join("\n"),

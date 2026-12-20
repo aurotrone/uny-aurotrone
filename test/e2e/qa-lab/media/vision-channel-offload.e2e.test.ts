@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import type { MockOpenAiRequestSnapshot } from "../../../../extensions/qa-lab/api.js";
 import { readMockRequests, useMediaGateway } from "./media-gateway.test-support.js";
@@ -16,7 +16,7 @@ const SPLIT_COLOR_PNG_BASE64 =
   "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAHElEQVR4nGP4z8DwnxLMMGrAsDCAQv2jBgwPAwAxtf4Q24P5oAAAAABJRU5ErkJggg==";
 const CONVERSATION = { id: "vision-channel-offload", kind: "direct" as const };
 
-function configureVisionOffload(config: OConfig): OConfig {
+function configureVisionOffload(config: AurotroneConfig): AurotroneConfig {
   const provider = config.models?.providers?.["mock-openai"];
   if (!provider) {
     throw new Error("mock-openai provider is missing from QA gateway config");

@@ -1,10 +1,10 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
 import {
   applyResolvedAssignments,
   createResolverContext,
   resolveSecretRefValues,
-} from "o/plugin-sdk/secret-ref-runtime";
+} from "aurotrone/plugin-sdk/secret-ref-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { inspectSmsAccount, listSmsAccountIds, resolveSmsAccount } from "./accounts.js";
 import { SmsChannelConfigSchema } from "./config-schema.js";
@@ -37,7 +37,7 @@ const accounts = {
 };
 
 async function resolveSecrets(sms: SmsChannelConfig, env: NodeJS.ProcessEnv) {
-  const sourceConfig: OConfig = config(sms);
+  const sourceConfig: AurotroneConfig = config(sms);
   const resolved = structuredClone(sourceConfig);
   const context = createResolverContext({ sourceConfig, env });
   collectRuntimeConfigAssignments({

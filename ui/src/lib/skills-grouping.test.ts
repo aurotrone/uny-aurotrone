@@ -5,14 +5,14 @@ import { groupSkills } from "./skills-grouping.ts";
 describe("groupSkills", () => {
   it("keeps canonical source order, bundled precedence and original member multiplicity", () => {
     const other = createSkill({ source: "unknown" });
-    const extra = createSkill({ source: "o-extra" });
-    const installed = createSkill({ source: "o-managed" });
-    const bundled = createSkill({ source: "o-bundled" });
-    const custodian = createSkill({ source: "o-custodian", bundled: true });
-    const conflicting = createSkill({ source: "o-workspace", bundled: true });
+    const extra = createSkill({ source: "aurotrone-extra" });
+    const installed = createSkill({ source: "aurotrone-managed" });
+    const bundled = createSkill({ source: "aurotrone-bundled" });
+    const custodian = createSkill({ source: "aurotrone-custodian", bundled: true });
+    const conflicting = createSkill({ source: "aurotrone-workspace", bundled: true });
     const unknownBundled = createSkill({ source: "unknown", bundled: true });
-    const learned = createSkill({ source: "o-workshop" });
-    const workspace = createSkill({ source: "o-workspace" });
+    const learned = createSkill({ source: "aurotrone-workshop" });
+    const workspace = createSkill({ source: "aurotrone-workspace" });
     const skills = [
       other,
       extra,

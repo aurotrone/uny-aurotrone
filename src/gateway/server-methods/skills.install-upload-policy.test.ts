@@ -5,16 +5,16 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { registerAgentWorkspaceAccess } from "../../agents/workspace-access.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   applyExtractedSkillRoot,
   installExtractedSkillRoot,
 } from "../../skills/lifecycle/archive-install.js";
 import { defaultSkillUploadStore } from "../../skills/lifecycle/upload-store.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import { createSyntheticPluginRuntimeClient } from "../server-plugin-runtime-client.js";
@@ -45,8 +45,8 @@ vi.mock("@aurotrone/fs-safe/atomic", async (importOriginal) => {
 const client: GatewayClient = {
   connect: gatewayConnect(["operator.admin"], { id: "test", mode: "test", version: "1" }),
 };
-let state: OTestState;
-let config: OConfig;
+let state: AurotroneTestState;
+let config: AurotroneConfig;
 let gatewayWorkspaceDir: string;
 let serial = 0;
 const context = createDirectChatContext({
@@ -96,9 +96,9 @@ async function prepareUpload(slug: string, force = false) {
 }
 
 beforeAll(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     layout: "state-only",
-    prefix: "o-skill-install-upload-policy-",
+    prefix: "aurotrone-skill-install-upload-policy-",
   });
   gatewayWorkspaceDir = state.workspaceDir;
   setUploads();

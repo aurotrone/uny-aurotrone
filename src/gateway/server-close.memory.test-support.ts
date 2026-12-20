@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginStateKeyedStore } from "../plugin-state/plugin-state-store.js";
 import type {
   OpenKeyedStoreOptions,
@@ -33,7 +33,7 @@ const { createMemoryRuntime, configureMemoryCoreState } = await vi.importActual<
   }),
 );
 
-export function createGatewayMemoryCloseRegistryFactory(config: OConfig) {
+export function createGatewayMemoryCloseRegistryFactory(config: AurotroneConfig) {
   const workerApi = resolveBundledPluginPublicModulePath({
     pluginId: "memory-core",
     artifactBasename: "worker-api.js",

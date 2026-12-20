@@ -135,8 +135,8 @@ if (!isMainThread) {
   };
   syncBuiltinESMExports();
 
-  const agentDb = await import("../../src/state/o-agent-db.js");
-  const stateDb = await import("../../src/state/o-state-db.js");
+  const agentDb = await import("../../src/state/aurotrone-agent-db.js");
+  const stateDb = await import("../../src/state/aurotrone-state-db.js");
   const { markCanonicalSessionValidationPending } =
     await import("../../src/config/sessions/session-canonical-key.js");
   const { hasPendingCanonicalSessionValidation } =
@@ -151,8 +151,8 @@ if (!isMainThread) {
     await import("../../src/infra/database-engine/admission-scope.js");
   installDatabaseProcessRole("gateway");
   const options = { agentId: "main", env: process.env };
-  let database = agentDb.openOAgentDatabase(options);
-  agentDb.runOAgentWriteTransaction(({ db }) => {
+  let database = agentDb.openAurotroneAgentDatabase(options);
+  agentDb.runAurotroneAgentWriteTransaction(({ db }) => {
     const insert = db.prepare(
       "INSERT INTO session_nodes (session_key,current_session_id,entry_json,entry_valid,updated_at) VALUES (?,?,?,1,1)",
     );
@@ -176,7 +176,7 @@ if (!isMainThread) {
   const measurements = [];
   try {
     for (let iteration = 0; iteration < iterations; iteration++) {
-      database = agentDb.openOAgentDatabase(options);
+      database = agentDb.openAurotroneAgentDatabase(options);
       const sessionId = `synthetic-delete-${iteration}`;
       const sessionKey = `agent:main:subagent:${sessionId}`;
       if (operation === "canonical") {
@@ -198,7 +198,7 @@ if (!isMainThread) {
               : {}),
           },
         );
-        agentDb.runOAgentWriteTransaction(({ db }) => {
+        agentDb.runAurotroneAgentWriteTransaction(({ db }) => {
           db.prepare(
             "INSERT INTO transcript_rewrite_watermarks (session_id,generation,updated_at) VALUES (?,?,1)",
           ).run(sessionId, `generation-${iteration}`);
@@ -256,7 +256,7 @@ if (!isMainThread) {
             0,
           );
         });
-        await agentDb.closeOAgentDatabasesAsync();
+        await agentDb.closeAurotroneAgentDatabasesAsync();
       }
       const observation = observations[previous]!;
       assert(observation.exitedAt !== undefined, "Owner close must join the measured worker");
@@ -322,8 +322,8 @@ if (!isMainThread) {
         .filter((item) => item.exitedAt === undefined)
         .map((item) => item.worker.terminate()),
     );
-    await agentDb.closeOAgentDatabasesAsync();
-    await stateDb.closeOStateDatabaseAsync();
+    await agentDb.closeAurotroneAgentDatabasesAsync();
+    await stateDb.closeAurotroneStateDatabaseAsync();
     await (await import("esbuild")).stop();
   }
 }

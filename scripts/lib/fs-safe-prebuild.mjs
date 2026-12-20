@@ -52,7 +52,7 @@ async function probePrebuild(packageRoot) {
     const firstLine = error?.cause?.message?.split("\n", 1)[0];
     const name = Object.keys(dependencies).find(
       (candidate) =>
-        /^@o\/fs-safe-[a-z0-9-]+$/u.test(candidate) &&
+        /^@aurotrone\/fs-safe-[a-z0-9-]+$/u.test(candidate) &&
         firstLine === `Cannot find module '${candidate}'`,
     );
     if (

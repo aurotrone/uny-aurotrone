@@ -6,7 +6,7 @@ import { Type } from "typebox";
 import { Value } from "typebox/value";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { decideTurnGrant } from "../gateway/operator-admission.js";
 import { handleGatewayRequest } from "../gateway/server-methods.js";
 import type { GatewayRequestOptions } from "../gateway/server-methods/types.js";
@@ -16,23 +16,23 @@ import { closeSkillsWatchers } from "../skills/runtime/refresh.js";
 import { consumeRunSkillUsage } from "../skills/runtime/run-usage.js";
 import { workshopPluginConfig } from "../skills/test-support/workshop-config.test-support.js";
 import { activateWorkshopPluginForTest } from "../skills/test-support/workshop-plugin.test-support.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import { prepareSystemAgentRunAdmission } from "./admitted-run-context.js";
 import { isAgentToolExecutionAvailable } from "./agent-tool-availability.js";
-import { createOTools } from "./o-tools.js";
+import { createAurotroneTools } from "./aurotrone-tools.js";
 import { createParticipationTestAuthority } from "./participation-ceiling.test-support.js";
 import { withGatewayToolCallerIdentity } from "./tools/gateway-caller-context.js";
 
-let state: OTestState;
-let config: OConfig;
+let state: AurotroneTestState;
+let config: AurotroneConfig;
 let root: string;
 let resetWorkshopPlugin: (() => void) | undefined;
 const skill = (name: string, body = "Run the deployment.", description = "Deploy staging builds") =>
@@ -41,7 +41,7 @@ const text = (result: { content: Array<{ type: string; text?: string }> }) =>
   result.content.map((part) => part.text ?? "").join("");
 
 beforeEach(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     prefix: "workshop-tool-contract-",
     prepareProfileCatalog: false,
   });
@@ -72,9 +72,9 @@ function reviewFork(sourceSessionKey: string) {
     runtimePluginToolOwnerId: "skill-workshop",
   };
 }
-function tools(overrides: Partial<NonNullable<Parameters<typeof createOTools>[0]>> = {}) {
+function tools(overrides: Partial<NonNullable<Parameters<typeof createAurotroneTools>[0]>> = {}) {
   const runId = overrides.runId ?? randomUUID();
-  return createOTools({
+  return createAurotroneTools({
     config,
     agentDir: state.agentDir(),
     workspaceDir: state.workspaceDir,
@@ -98,7 +98,7 @@ async function database<T>(use: (db: DatabaseSync) => T): Promise<T> {
   await closeSkillsWatchers(true);
   await cleanupSessionStateForTest({ stateDir: state.stateDir, rootPath: state.root });
   await closeStateDatabaseForTest();
-  const db = new DatabaseSync(resolveOStateSqlitePath());
+  const db = new DatabaseSync(resolveAurotroneStateSqlitePath());
   try {
     db.exec("PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE");
     const result = use(db);
@@ -650,7 +650,7 @@ describe("Workshop through the Aurotrone tool set", () => {
         ensureProfileForEmail("bob@example.test");
       }
       const catalog = await prepareUserProfileCatalog();
-      const ownerConfig: OConfig = {
+      const ownerConfig: AurotroneConfig = {
         ...config,
         gateway: {
           roles: {

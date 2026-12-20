@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { registerSingleProviderPlugin } from "../test-utils/plugin-registration.js";
 import { buildCatalogModel } from "./provider-catalog.test-support.js";
 import { defineSelfHostedOpenAICompatibleProvider } from "./provider-model-shared.js";
@@ -31,7 +31,7 @@ async function register(id: string) {
   );
 }
 
-async function discover(id: string, config: OConfig) {
+async function discover(id: string, config: AurotroneConfig) {
   const provider = await register(id);
   return await provider.catalog?.run({
     config,
@@ -370,7 +370,7 @@ describe.each(["vllm", "sglang"])("%s shared catalog discovery", (id) => {
   });
 
   it("lists advertised models using configured headers and request transport", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { models: { [`${id}/*`]: {} } } },
       models: {
         providers: {
@@ -425,7 +425,7 @@ describe.each(["vllm", "sglang"])("%s shared catalog discovery", (id) => {
   it.each(["configured", "env-only"])(
     "keeps %s discovery without custom headers unchanged",
     async (mode) => {
-      const config: OConfig =
+      const config: AurotroneConfig =
         mode === "configured"
           ? {
               agents: { defaults: { models: { [`${id}/*`]: {} } } },

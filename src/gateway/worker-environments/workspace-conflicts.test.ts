@@ -6,7 +6,7 @@ describe("workspace conflict reporting", () => {
     expect(
       formatWorkspaceConflictSummary(
         Array.from({ length: 8 }, (_, index) => `very-long-${index}.txt`),
-        "refs/o/worker-results/claim-1",
+        "refs/aurotrone/worker-results/claim-1",
         30,
       ),
     ).toContain("(+22 more)");

@@ -14,7 +14,7 @@ import { createControlUiE2eContextOptions } from "./control-ui-e2e-suite.test-su
 
 const suite = createChatFlowE2eSuite();
 const visiblePane = ".chat-pane-cache__pane--visible";
-const skeletonSelector = `${visiblePane} .chat-thread :is(o-panel-loading-skeleton, .lazy-view-state--loading)`;
+const skeletonSelector = `${visiblePane} .chat-thread :is(aurotrone-panel-loading-skeleton, .lazy-view-state--loading)`;
 const textInThread = (page: Page, text: string, root = ".chat-thread") =>
   page.locator(root).getByText(text);
 const sessionLink = (page: Page, session: string) =>
@@ -47,7 +47,7 @@ suite.define(() => {
     await textInThread(page, "Established conversation", visiblePane).waitFor({ state: "visible" });
     await page.waitForURL(controlUiSessionUrl(suite.server.baseUrl, "agent:main:session-a"));
     await page.waitForFunction((parked) => {
-      const panes = Array.from(document.querySelectorAll("o-chat-pane"));
+      const panes = Array.from(document.querySelectorAll("aurotrone-chat-pane"));
       const previous = panes.find((pane) => pane.sessionKey === parked);
       const presented = panes.find((pane) => pane.sessionKey === "agent:main:session-a");
       return (
@@ -174,7 +174,7 @@ suite.define(() => {
               const skeleton = document.querySelector(selector);
               if (skeleton) {
                 capture();
-                previousVisible ||= [...document.querySelectorAll("o-chat-pane")].some(
+                previousVisible ||= [...document.querySelectorAll("aurotrone-chat-pane")].some(
                   (pane) =>
                     getComputedStyle(pane).opacity !== "0" &&
                     pane.getAttribute("aria-hidden") === "false" &&
@@ -217,7 +217,7 @@ suite.define(() => {
     await textInThread(page, destinationText).waitFor({ state: "visible" });
     await sessionLink(page, "a").click();
     await previous.waitFor({ state: "visible" });
-    expect(await page.locator(`${visiblePane} o-panel-loading-skeleton`).count()).toBe(0);
+    expect(await page.locator(`${visiblePane} aurotrone-panel-loading-skeleton`).count()).toBe(0);
   });
 
   it.each(["named", "short"] as const)(
@@ -284,7 +284,7 @@ suite.define(() => {
       });
       await page.waitForFunction(
         (key) =>
-          [...document.querySelectorAll<HTMLElement>("o-chat-pane")].some(
+          [...document.querySelectorAll<HTMLElement>("aurotrone-chat-pane")].some(
             (pane) =>
               pane.classList.contains("chat-pane-cache__pane--visible") &&
               (pane as HTMLElement & { sessionKey?: string }).sessionKey === key,

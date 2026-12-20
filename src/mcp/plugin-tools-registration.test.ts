@@ -99,7 +99,7 @@ module.exports = { id: "mcp-native", register(api) {
   });
   state.workspaceDir = plugin.dir;
   fs.writeFileSync(
-    path.join(plugin.dir, "o.plugin.json"),
+    path.join(plugin.dir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: plugin.id,
       providers: [plugin.id],

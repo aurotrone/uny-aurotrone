@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import { serializeConfigResolutionFacts } from "./resolution-facts.js";
 import type { RuntimeConfigWriteNotification } from "./runtime-snapshot.js";
 import { createConfigFileAdapter } from "./source-file.js";
-import type { ConfigFileSnapshot } from "./types.o.js";
+import type { ConfigFileSnapshot } from "./types.aurotrone.js";
 
 export function configSourceSnapshotsMatch(
   left: ConfigFileSnapshot,

@@ -4,7 +4,7 @@ import {
   asBoolean,
   isRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { QaSuiteScenarioSkipError } from "./errors.js";
 import { resolveQaLiveTurnTimeoutMs as liveTurnTimeoutMs } from "./live-timeout.js";
 import { readQaNativeWorkspaceBehaviorId } from "./native-workspace-behavior.js";
@@ -564,7 +564,7 @@ export async function runRuntimeToolFixture(
   const discoveryPrompt = requireCodeModeSearchEvidence
     ? `First discover ${toolName} with catalog.search using query "${toolName}". If search finds no match, still exercise the tool through an available fallback and report the failed discovery. `
     : requireSearchEvidence
-      ? `First discover o.${toolName} with native tool_search using query "aurotrone ${toolName}". `
+      ? `First discover aurotrone.${toolName} with native tool_search using query "aurotrone ${toolName}". `
       : "";
   const happyPrompt =
     normalizeOptionalString(config.happyPrompt) ??

@@ -12,7 +12,7 @@ import { createMessageTool } from "../src/agents/tools/message-tool-execution.js
 import { buildThreadingToolContext } from "../src/auto-reply/reply/agent-runner-utils.js";
 import { resolveReplyToMode } from "../src/auto-reply/reply/reply-threading.js";
 import * as bootstrapRegistry from "../src/channels/plugins/bootstrap-registry.js";
-import type { OConfig } from "../src/config/config.js";
+import type { AurotroneConfig } from "../src/config/config.js";
 import { setRuntimeConfigSnapshot } from "../src/config/runtime-snapshot.js";
 import {
   mintMessageActionTurnCapability,
@@ -22,7 +22,7 @@ import { createStartAccountContext } from "../src/plugin-sdk/test-helpers/start-
 import { setActivePluginRegistry } from "../src/plugins/runtime.js";
 import { createRuntimeChannel } from "../src/plugins/runtime/runtime-channel.js";
 import { createTestRegistry } from "../src/test-utils/channel-plugins.js";
-import { withOTestState } from "../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -52,7 +52,7 @@ async function withQaMessageTool(
     baseUrl: string;
   }) => Promise<void>,
 ) {
-  await withOTestState({ prefix: "message-tool-qa-target-" }, async (state) => {
+  await withAurotroneTestState({ prefix: "message-tool-qa-target-" }, async (state) => {
     const busState = createQaBusState();
     const bus = await startQaBusServer({ state: busState });
     const controller = new AbortController();
@@ -68,7 +68,7 @@ async function withQaMessageTool(
         channels: {
           "qa-channel": { baseUrl: bus.baseUrl, accounts: { secondary: {} } },
         },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       setRuntimeConfigSnapshot(config);
       setActivePluginRegistry(
         createTestRegistry([

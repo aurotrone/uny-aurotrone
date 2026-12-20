@@ -1,8 +1,8 @@
-import { buildApprovalResolutionRef } from "o/plugin-sdk/approval-reference-runtime";
+import { buildApprovalResolutionRef } from "aurotrone/plugin-sdk/approval-reference-runtime";
 import type {
   MessagePresentationButton,
   MessagePresentationSelectBlock,
-} from "o/plugin-sdk/interactive-runtime";
+} from "aurotrone/plugin-sdk/interactive-runtime";
 import { describe, expect, it } from "vitest";
 import { parseExecApprovalData } from "./approval-custom-id.js";
 import { buildDiscordActivityCustomId } from "./component-custom-id.js";

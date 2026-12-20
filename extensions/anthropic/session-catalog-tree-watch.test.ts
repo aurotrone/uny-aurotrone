@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as observation from "o/plugin-sdk/file-access-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as observation from "aurotrone/plugin-sdk/file-access-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDirtyDirectoryWatch } from "./session-catalog-tree-watch.js";
 
-vi.mock("o/plugin-sdk/file-access-runtime", async (original) => ({
-  ...(await original<typeof import("o/plugin-sdk/file-access-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/file-access-runtime", async (original) => ({
+  ...(await original<typeof import("aurotrone/plugin-sdk/file-access-runtime")>()),
 }));
 const POLL_WATCH_IDLE_CLOSE_MS = 60_000;
 const temp = useAutoCleanupTempDirTracker(afterEach);

@@ -76,7 +76,7 @@ suite.define(() => {
         const failure =
           surface === "header"
             ? page.getByRole("alert").filter({ hasText: "The session changed. Try again." }).first()
-            : page.locator('o-modal-dialog .callout.danger[role="alert"]');
+            : page.locator('aurotrone-modal-dialog .callout.danger[role="alert"]');
         expect(acceptedKeys).not.toContain(original.key);
         await failure.waitFor({ state: "visible" });
         expect(targets.find((target) => target.key === original.key)).toMatchObject({

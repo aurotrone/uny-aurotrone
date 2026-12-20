@@ -32,7 +32,7 @@ This example gives the `research` agent a writable primary workspace, read-only 
     },
     entries: {
       research: {
-        workspace: "/srv/o/research-workspace",
+        workspace: "/srv/aurotrone/research-workspace",
         sandbox: {
           workspaceAccess: "rw",
           docker: {

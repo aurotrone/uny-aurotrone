@@ -1,4 +1,4 @@
-import { postRawWebhook, withServer } from "o/plugin-sdk/test-env";
+import { postRawWebhook, withServer } from "aurotrone/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import { OPENAI_QUICKSILVER_OFFER_PATH } from "./realtime-quicksilver-session.js";
 import { createBroker } from "./realtime-quicksilver.test-helpers.js";

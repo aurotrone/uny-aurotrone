@@ -41,7 +41,7 @@ export function createFileSharedActivityBody(params?: { fileSize?: string | numb
       id: "4242",
       name: "message",
       content: JSON.stringify({
-        message: "@o please inspect this receipt",
+        message: "@aurotrone please inspect this receipt",
         parameters: {
           actor: { type: "user", id: "alice", name: "Alice" },
           file: {

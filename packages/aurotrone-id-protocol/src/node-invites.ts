@@ -35,7 +35,7 @@ export async function nodeVerificationCode(
   const { auro_id, invite_id, peer_key, description } = parts;
   const digest = await sha256(
     concatBytes(
-      utf8("o/node-verification-code/v1\0"),
+      utf8("aurotrone/node-verification-code/v1\0"),
       utf8(canonicalize({ auro_id, invite_id, peer_key, description })),
     ),
   );
@@ -92,7 +92,7 @@ export function buildNodeJoinLink(link: NodeJoinLink): string {
     relay: link.relay_url,
     ...(link.discovery_url ? { d: link.discovery_url } : {}),
   });
-  const result = `o-node://join#${params}`;
+  const result = `aurotrone-node://join#${params}`;
   if (!parseNodeJoinLink(result)) {
     throw new Error("invalid node join link");
   }
@@ -106,7 +106,7 @@ export function parseNodeJoinLink(value: string): NodeJoinLink | null {
   try {
     const url = new URL(value);
     if (
-      url.protocol !== "o-node:" ||
+      url.protocol !== "aurotrone-node:" ||
       url.host !== "join" ||
       url.pathname ||
       url.search ||
@@ -178,7 +178,7 @@ export async function computeNodeRedemptionProof(
   return bytesToHex(
     await hmacSha256(
       proofKey,
-      concatBytes(utf8("o/node-invite-proof/v1\0"), utf8(canonicalize(parts))),
+      concatBytes(utf8("aurotrone/node-invite-proof/v1\0"), utf8(canonicalize(parts))),
     ),
   );
 }

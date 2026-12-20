@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listChatChannels } from "../channels/chat-meta.js";
 import { listTrustedChannelPluginCatalogEntries } from "../commands/channel-setup/trusted-catalog.js";
 import { readConfigFileSnapshot } from "../config/config.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import { executeSystemAgentOperation } from "./operations.js";
 import { createSystemAgentTestRuntime } from "./system-agent.runtime.test-support.js";
 
@@ -19,7 +19,7 @@ vi.mock("../commands/channel-setup/trusted-catalog.js", () => ({
   listSetupDiscoveryChannelPluginCatalogEntries: vi.fn(() => []),
 }));
 
-function useConfig(config: OConfig) {
+function useConfig(config: AurotroneConfig) {
   vi.mocked(readConfigFileSnapshot).mockResolvedValue({
     valid: true,
     config,
@@ -27,7 +27,7 @@ function useConfig(config: OConfig) {
   } as ConfigFileSnapshot);
 }
 
-const multiAgentConfig: OConfig = {
+const multiAgentConfig: AurotroneConfig = {
   agents: {
     ownership: "explicit",
     defaults: { systemAgent: { agentId: "main" } },
@@ -39,7 +39,7 @@ const multiAgentConfig: OConfig = {
   },
 };
 
-const soleAgentConfig: OConfig = {
+const soleAgentConfig: AurotroneConfig = {
   agents: { entries: { solo: { workspace: "/tmp/ws-solo" } } },
 };
 
@@ -65,7 +65,7 @@ describe("system agent channel reads", () => {
     const { runtime, lines } = createSystemAgentTestRuntime();
 
     await executeSystemAgentOperation({ kind: "channel-info", channel: "slack" }, runtime);
-    expect(lines.join("\n")).toContain("Docs: https://docs.o.ai/channels/slack");
+    expect(lines.join("\n")).toContain("Docs: https://docs.aurotrone.ai/channels/slack");
 
     lines.length = 0;
     await executeSystemAgentOperation({ kind: "channel-list" }, runtime);
@@ -80,6 +80,6 @@ describe("system agent channel reads", () => {
     const { runtime, lines } = createSystemAgentTestRuntime();
 
     await executeSystemAgentOperation({ kind: "channel-info", channel: "slack" }, runtime);
-    expect(lines.join("\n")).toContain("Docs: https://docs.o.ai/channels/slack");
+    expect(lines.join("\n")).toContain("Docs: https://docs.aurotrone.ai/channels/slack");
   });
 });

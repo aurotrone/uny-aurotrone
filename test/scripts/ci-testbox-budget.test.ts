@@ -31,7 +31,7 @@ describe("Testbox spending admission", () => {
     for (let index = 0; index < 256; index++) {
       const lease = { ...request, id: `tbx_example_${index}` };
       const group = planTestboxAdmission(lease, now).group;
-      expect(group).toMatch(/^o-testbox-budget-v1-(?:[0-9]|[12][0-9]|3[01])$/);
+      expect(group).toMatch(/^aurotrone-testbox-budget-v1-(?:[0-9]|[12][0-9]|3[01])$/);
       expect(planTestboxAdmission({ ...lease, profile: "build" }, now).group).toBe(group);
       groups.add(group);
     }
@@ -45,7 +45,7 @@ describe("Testbox spending admission", () => {
     for (let index = 0; index < 128; index++) {
       const plan = planAdmission({ profile: "check-memory", id: `tbx_memory_${index}` });
       expect(plan.runner).toBe("blacksmith-8vcpu-ubuntu-2404");
-      expect(plan.group).toMatch(/^o-testbox-budget-v1-[0-3]$/);
+      expect(plan.group).toMatch(/^aurotrone-testbox-budget-v1-[0-3]$/);
       groups.add(plan.group);
     }
     expect(groups.size).toBe(4);
@@ -332,7 +332,7 @@ describe("Testbox admission GitHub response", () => {
   it("preserves successful admission and refuses an expired dispatch", () => {
     const success = admit({ status: 200, body: JSON.stringify({ created_at: request.createdAt }) });
     expect(success.status, success.stderr).toBe(0);
-    expect(success.receipt.output).toMatch(/^group=o-testbox-budget-v1-\d+\n/);
+    expect(success.receipt.output).toMatch(/^group=aurotrone-testbox-budget-v1-\d+\n/);
     expect(success.receipt.output).toContain("minutes=60\n");
     expect(success.receipt.output).toContain(
       `expires_at=${Date.parse(request.createdAt) + 60 * 60_000}\n`,

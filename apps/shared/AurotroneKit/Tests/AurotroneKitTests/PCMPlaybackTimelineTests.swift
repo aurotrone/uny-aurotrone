@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 struct PCMPlaybackTimelineTests {
     @Test func `bursts preserve the audible windows and drain grace`() {

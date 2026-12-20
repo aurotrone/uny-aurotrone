@@ -4,7 +4,7 @@ import type {
   ControlUiSettingsSnapshot,
   ControlUiSettingsView,
   DoctorMemoryStatusPayload,
-} from "o/plugin-sdk/control-ui";
+} from "aurotrone/plugin-sdk/control-ui";
 import { createMemo, createSignal } from "solid-js";
 import { createTranslator } from "./i18n/index.ts";
 import { loadMessages } from "./i18n/locales.ts";

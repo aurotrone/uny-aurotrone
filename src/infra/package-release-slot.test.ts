@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
-import { resolveOInstallationRootSync } from "./o-root.js";
+import { resolveAurotroneInstallationRootSync } from "./aurotrone-root.js";
 import {
   readPackageReleaseSlotSync,
   resolvePackageReleaseSlotForRootSync,
@@ -21,7 +21,7 @@ import { resolveUpdateInstallRoot, updateInstallRootsMatch } from "./update-inst
 
 let dir: string;
 beforeEach(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "o-release-slot-"));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-release-slot-"));
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -38,7 +38,7 @@ describe.skipIf(process.platform === "win32")("release slot recognition", () => 
     fixture.linkTo("r1");
 
     expect(resolveUpdateInstallRoot(fixture.slot)).toBe(fixture.slot);
-    expect(resolveOInstallationRootSync(first, fixture.launcher)).toBe(fixture.slot);
+    expect(resolveAurotroneInstallationRootSync(first, fixture.launcher)).toBe(fixture.slot);
 
     const capture = await capturePackageReleaseSlot(fixture.slot);
     if (capture.kind !== "link") {
@@ -58,8 +58,8 @@ describe.skipIf(process.platform === "win32")("release slot recognition", () => 
     expect(updateInstallRootsMatch(fixture.slot, second)).toBe(true);
     expect(updateInstallRootsMatch(second, fixture.slot)).toBe(true);
     expect(updateInstallRootsMatch(fixture.slot, first)).toBe(false);
-    expect(resolveOInstallationRootSync(second, fixture.launcher)).toBe(fixture.slot);
-    expect(resolveOInstallationRootSync(first, fixture.launcher)).toBe(first);
+    expect(resolveAurotroneInstallationRootSync(second, fixture.launcher)).toBe(fixture.slot);
+    expect(resolveAurotroneInstallationRootSync(first, fixture.launcher)).toBe(first);
   });
 
   it("leaves npm link checkouts, plain directories and foreign targets on their real paths", () => {
@@ -70,7 +70,7 @@ describe.skipIf(process.platform === "win32")("release slot recognition", () => 
     fs.symlinkSync(checkout, fixture.slot);
     expect(readPackageReleaseSlotSync(fixture.slot)).toBeNull();
     expect(resolveUpdateInstallRoot(fixture.slot)).toBe(checkout);
-    expect(resolveOInstallationRootSync(checkout, path.join(checkout, "o.mjs"))).toBe(
+    expect(resolveAurotroneInstallationRootSync(checkout, path.join(checkout, "aurotrone.mjs"))).toBe(
       checkout,
     );
 
@@ -148,8 +148,8 @@ describe.skipIf(process.platform === "win32")("release link lifecycle", () => {
     fixture.addRelease("r1", "2026.11.3");
     const second = fixture.addRelease("r2", "2026.12.1");
     fixture.linkTo("r1");
-    fs.symlinkSync("missing", path.join(fixture.globalRoot, ".o.release-link-1-2-aa"));
-    fs.mkdirSync(path.join(fixture.globalRoot, ".o.release-link-3-4-bb"));
+    fs.symlinkSync("missing", path.join(fixture.globalRoot, ".aurotrone.release-link-1-2-aa"));
+    fs.mkdirSync(path.join(fixture.globalRoot, ".aurotrone.release-link-3-4-bb"));
     const capture = await capturePackageReleaseSlot(fixture.slot);
     if (capture.kind !== "link") {
       throw new Error("expected a link");
@@ -161,7 +161,7 @@ describe.skipIf(process.platform === "win32")("release link lifecycle", () => {
       assertCurrent: current,
     });
     expect(fs.readdirSync(fixture.globalRoot).toSorted()).toEqual([
-      ".o.release-link-3-4-bb",
+      ".aurotrone.release-link-3-4-bb",
       "aurotrone",
     ]);
   });
@@ -215,7 +215,7 @@ describe.skipIf(process.platform === "win32")("release link lifecycle", () => {
     expect(fs.lstatSync(fixture.slot, { throwIfNoEntry: false })).toBeUndefined();
     const leftover = fs
       .readdirSync(fixture.globalRoot)
-      .find((name) => name.startsWith(".o.release-link-"));
+      .find((name) => name.startsWith(".aurotrone.release-link-"));
     expect(leftover).toBeDefined();
     fs.renameSync(path.join(fixture.globalRoot, leftover!), fixture.slot);
     expect(await readPackageReleaseIdentity(fixture.slot)).toMatchObject({

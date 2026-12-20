@@ -6,11 +6,11 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createCliTtyMock } from "../cli/test-runtime-capture.js";
 import { UpdateCommandRecoveryPendingError } from "../cli/update-cli/update-command-recovery-error.js";
 import { transformConfigFile } from "../config/mutate.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatDeferredPluginMigration } from "../infra/deferred-plugin-migrations.js";
 import { DoctorStateMigrationRefusalError } from "../infra/state-migrations.messages.js";
 import type { LegacyStateMigrationStepReceipt } from "../infra/state-migrations.types.js";
-import * as temporaryState from "../infra/tmp-o-dir.js";
+import * as temporaryState from "../infra/tmp-aurotrone-dir.js";
 import { DEFERRED_UPDATE_MODEL_RETIREMENT_WARNING } from "../infra/update-deferred-model-retirement.js";
 import {
   consumeUpdatePostInstallDoctorResult,
@@ -22,9 +22,9 @@ import type { UpdateRunResult } from "../infra/update-runner-types.js";
 import { ExitError } from "../runtime.js";
 import { unstubEnvsAndRestoreMocks } from "../test-utils/mock-cleanup.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import type { DoctorHealthFlowContext } from "./doctor-health-contributions.js";
 import { runDoctorHealthFlow } from "./doctor-health.js";
 
@@ -36,7 +36,7 @@ const mocks = vi.hoisted(() => {
     triageCommand: vi.fn(async () => undefined),
     outro: vi.fn(),
     confirmCustody: vi.fn<() => Promise<boolean>>(),
-    config: vi.fn<() => OConfig>(),
+    config: vi.fn<() => AurotroneConfig>(),
     disposeConfig: vi.fn<() => Promise<void>>(async () => undefined),
     runContributions: vi.fn<(ctx: DoctorHealthFlowContext) => Promise<void>>(),
     packageRoot: vi.fn<() => string | undefined>(),
@@ -50,7 +50,7 @@ const mocks = vi.hoisted(() => {
   };
   const partials = {
     "@clack/prompts": { intro: vi.fn(), note: vi.fn(), outro: handles.outro },
-    "../infra/o-root.js": { resolveOPackageRoot: async () => handles.packageRoot() },
+    "../infra/aurotrone-root.js": { resolveAurotronePackageRoot: async () => handles.packageRoot() },
     "../infra/deferred-plugin-migrations.js": {
       readDeferredPluginMigrationsAsync: handles.pendingPluginMigrations,
     },
@@ -100,8 +100,8 @@ vi.mock("../commands/doctor-prompter.js", async (importOriginal) => {
   };
 });
 
-async function withResult(run: (state: OTestState, resultPath: string) => Promise<void>) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+async function withResult(run: (state: AurotroneTestState, resultPath: string) => Promise<void>) {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const resultPath = createUpdatePostInstallDoctorResultPath();
     vi.stubEnv(UPDATE_POST_INSTALL_DOCTOR_RESULT_PATH_ENV, resultPath);
     try {
@@ -143,7 +143,7 @@ afterEach(unstubEnvsAndRestoreMocks);
 beforeEach(async () => {
   const control = path.join(dirs.make("doctor-update-coordinator-"), "control");
   await fs.mkdir(control, { mode: 0o700 });
-  vi.spyOn(temporaryState, "resolvePreferredOTmpDir").mockReturnValue(control);
+  vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
   vi.stubEnv("AUROTRONE_SERVICE_REPAIR_POLICY", undefined);
   vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", undefined);
   vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", undefined);
@@ -353,8 +353,8 @@ it.each(["ok", "pending"] as const)("preserves update handoff (%s)", async (outc
   const ttyMock = createCliTtyMock([process.stdin]);
   ttyMock.set(true);
   try {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
-      const cfg: OConfig = { gateway: { mode: "local" } };
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      const cfg: AurotroneConfig = { gateway: { mode: "local" } };
       await state.writeConfig(cfg);
       mocks.config.mockReturnValue(cfg);
       mocks.packageRoot.mockReturnValue(process.cwd());

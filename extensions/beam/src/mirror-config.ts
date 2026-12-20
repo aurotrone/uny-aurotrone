@@ -1,6 +1,6 @@
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { asFiniteNumber, isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { clampNumber } from "o/plugin-sdk/text-utility-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { asFiniteNumber, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { clampNumber } from "aurotrone/plugin-sdk/text-utility-runtime";
 
 export const MIRROR_CONFIG_PATH = "plugins.entries.beam.config.mirror";
 export const MIRROR_TOKEN_PATH = `${MIRROR_CONFIG_PATH}.token`;

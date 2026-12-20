@@ -5,7 +5,7 @@ import {
   mixedAgentConnection,
   useMixedAgentPair,
 } from "../../infra/database-engine/mixed-agent.conformance.test-support.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import {
   runSessionTurnCountTests,
@@ -18,12 +18,12 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL transcript turn commits", () 
   afterEach(() => vi.restoreAllMocks());
   const harness = {
     engine: "postgres" as const,
-    storePath: () => openOAgentDatabase({ agentId: "main" }).path,
+    storePath: () => openAurotroneAgentDatabase({ agentId: "main" }).path,
     run: withEngineStoreAdmission,
   };
   it("binds only the changed report in the fused node and snapshots statement", () =>
     harness.run(() => {
-      const database = openOAgentDatabase({ agentId: "main" });
+      const database = openAurotroneAgentDatabase({ agentId: "main" });
       const scope = {
         storePath: database.path,
         agentId: "main",
@@ -36,7 +36,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL transcript turn commits", () 
       };
       replaceSessionEntrySync(scope, { ...entry, systemPromptReport: promptReport(1, 1, 0) });
       const statements: string[] = [];
-      const events = channel("o.database.statement");
+      const events = channel("aurotrone.database.statement");
       const observe = (value: unknown) => {
         const event = value as { engine: string; sql?: string; outcome: string };
         if (

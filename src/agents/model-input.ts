@@ -3,16 +3,16 @@ import {
   findConfiguredProviderModel,
   resolveMergedModelProviderConfig,
 } from "../config/model-provider-config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createProviderModelCatalogIdNormalizer } from "../plugins/provider-model-routes.js";
 import type { ProviderRuntimeModel } from "../plugins/provider-runtime-model.types.js";
 import { modelTransportRoutesPhysicallyMatch } from "./model-compat-catalog.js";
 import { splitTrailingAuthProfile } from "./model-ref-profile.js";
 
-const endpointInput = Symbol.for("o.internal.endpoint-input.v1");
+const endpointInput = Symbol.for("aurotrone.internal.endpoint-input.v1");
 
 type ConfiguredModelRef = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   provider: string;
   modelId: string;
   api?: string;
@@ -45,7 +45,7 @@ export function resolveAttemptProviderInput(
   model: Pick<ProviderRuntimeModel, "id" | "provider" | "api" | "baseUrl" | "input"> & {
     [endpointInput]?: ReturnType<typeof configuredInput>;
   },
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ): ProviderModel["input"] | undefined {
   const ref = { cfg, provider: model.provider, modelId: model.id, api: model.api };
   if (model.api === "openai-responses") {

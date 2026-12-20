@@ -2,7 +2,7 @@ import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { describe, expect, it, vi } from "vitest";
 import { identityEntryAuthenticationClassifier } from "../channels/message-access/runtime-identity.js";
 import type { ChannelPlugin } from "../channels/plugins/types.public.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 import { stubAuditChannelPlugin } from "./audit-channel-test-helpers.js";
 import { collectChannelSecurityFindingsCore } from "./audit-channel.js";
@@ -67,7 +67,7 @@ describe("channel entry authentication audit", () => {
   const stableId = "123456789012345678";
   const name = "Alice Example";
   const inertCheckId = "channels.whatsapp.allowFrom.mutable_entries_inert";
-  const cfg: OConfig = { session: { dmScope: "per-account-channel-peer" } };
+  const cfg: AurotroneConfig = { session: { dmScope: "per-account-channel-peer" } };
 
   it.each([
     ["default policy", [name, stableId], undefined, 1],
@@ -155,7 +155,7 @@ describe("channel entry authentication audit", () => {
       toolsBySender: { [sender]: { allow: ["read"] } },
     });
 
-    const auditConfig: OConfig = {
+    const auditConfig: AurotroneConfig = {
       session: { dmScope: "per-account-channel-peer" },
       channels: {
         whatsapp: {
@@ -170,9 +170,9 @@ describe("channel entry authentication audit", () => {
             },
           },
           accounts: {
-            default: { authDir: "/tmp/o-whatsapp-default-audit-test" },
+            default: { authDir: "/tmp/aurotrone-whatsapp-default-audit-test" },
             work: {
-              authDir: "/tmp/o-whatsapp-work-audit-test",
+              authDir: "/tmp/aurotrone-whatsapp-work-audit-test",
               groups: {
                 "120363999999999@g.us": readOverride("username:bob-handle"),
               },

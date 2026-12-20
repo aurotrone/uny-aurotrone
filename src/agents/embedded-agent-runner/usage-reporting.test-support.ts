@@ -1,6 +1,6 @@
-import type { AssistantMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { makeAgentAssistantMessage as makeAssistantMessage } from "../test-helpers/agent-message-fixtures.js";
 import { makeAttemptResult } from "./run.overflow-compaction.fixture.js";
 import {
@@ -12,7 +12,7 @@ import {
   loadSharedRunIntegrationHarness,
 } from "./run.shared-integration-harness.test-support.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 let runEmbeddedAgent: Awaited<ReturnType<typeof loadSharedRunIntegrationHarness>>;
 
 function runUsage(

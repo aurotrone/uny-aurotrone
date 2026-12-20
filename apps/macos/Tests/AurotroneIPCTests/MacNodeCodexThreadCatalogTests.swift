@@ -1,7 +1,7 @@
 import ConcurrencyExtras
 import Darwin
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -42,7 +42,7 @@ struct MacNodeCodexThreadCatalogTests {
 
     private func makeFakeCodex(_ script: String) throws -> FakeCodex {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-fake-codex-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-fake-codex-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let executable = directory.appendingPathComponent("codex")
         try script.write(to: executable, atomically: true, encoding: .utf8)

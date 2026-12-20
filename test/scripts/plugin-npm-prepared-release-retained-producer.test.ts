@@ -4,7 +4,7 @@ const c = "c".repeat(40);
 const q = "a".repeat(40);
 const p = "b".repeat(40);
 const retained = "d".repeat(40);
-const repository = "o/o";
+const repository = "aurotrone/aurotrone";
 const authenticated = vi.hoisted(() => ({ qualificationSha: "" }));
 
 vi.mock("../../scripts/validate-full-release-validation-evidence.mjs", async (importOriginal) => ({

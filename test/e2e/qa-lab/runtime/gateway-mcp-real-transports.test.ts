@@ -17,7 +17,7 @@ async function writeEntry(root: string, relativePath: string) {
 }
 
 it.each([false, true])("resolves channel MCP with packaged output=%s", async (packaged) => {
-  const root = tempDirs.make("o-qalab-cli-entry-");
+  const root = tempDirs.make("aurotrone-qalab-cli-entry-");
   const channelServerPath = await writeEntry(root, "src/mcp/channel-server.ts");
   const distEntry = packaged ? await writeEntry(root, "dist/index.js") : undefined;
   const mcp = testing.resolveChannelMcpInvocation({
@@ -37,7 +37,7 @@ it.each([false, true])("resolves channel MCP with packaged output=%s", async (pa
   } else {
     expect(mcp).toMatchObject({ command: process.execPath, cwd: root });
     expect(mcp.args.slice(0, 3)).toStrictEqual(["--import", "tsx", "--eval"]);
-    for (const text of [channelServerPath, "serveOChannelMcp"]) {
+    for (const text of [channelServerPath, "serveAurotroneChannelMcp"]) {
       expect(mcp.args[3]).toContain(text);
     }
     expect(mcp.envPatch).toStrictEqual({
@@ -48,9 +48,9 @@ it.each([false, true])("resolves channel MCP with packaged output=%s", async (pa
 });
 
 it("isolates the source plugin-tools MCP invocation", () => {
-  const root = tempDirs.make("o-qalab-cli-entry-");
+  const root = tempDirs.make("aurotrone-qalab-cli-entry-");
   const invocation = testing.resolvePluginToolsMcpInvocation({
-    configPath: "/tmp/plugin-tools/o.json",
+    configPath: "/tmp/plugin-tools/aurotrone.json",
     homeDir: "/tmp/plugin-tools/home",
     repoRoot: root,
     stateDir: "/tmp/plugin-tools/state",
@@ -66,7 +66,7 @@ it("isolates the source plugin-tools MCP invocation", () => {
     cwd: root,
     env: {
       HOME: "/tmp/plugin-tools/home",
-      AUROTRONE_CONFIG_PATH: "/tmp/plugin-tools/o.json",
+      AUROTRONE_CONFIG_PATH: "/tmp/plugin-tools/aurotrone.json",
       AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
       AUROTRONE_HOME: "/tmp/plugin-tools/home",
       AUROTRONE_STATE_DIR: "/tmp/plugin-tools/state",
@@ -96,7 +96,7 @@ it.runIf(process.env.AUROTRONE_QA_REAL_GATEWAY === "1")(
   async () => {
     const proof = await testing.runMcpGatewayStartupRetryProof({
       repoRoot: path.resolve(import.meta.dirname, "../../../.."),
-      artifactBase: tempDirs.make("o-mcp-retry-"),
+      artifactBase: tempDirs.make("aurotrone-mcp-retry-"),
       scenarioId: "mcp-gateway-connect-startup-retry",
     });
     expect(proof).toMatch(/startup retries=[1-9]/u);

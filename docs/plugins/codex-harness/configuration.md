@@ -82,7 +82,7 @@ triggers include:
   scheduled, or runtime tool policy with one of those restrictions
 
 Default tool-profile narrowing alone does not trigger this mode. A deny list
-containing only audited O-owned tools can also stay on the normal native
+containing only audited Aurotrone-owned tools can also stay on the normal native
 surface; the harness enforces those denies without disabling unrelated Codex
 capabilities. See [Native tool-policy enforcement](/plugins/sdk-agent-harness#native-tool-policy-enforcement)
 for the generic harness contract and [Codex restricted turns](/plugins/codex-harness/restricted-turns#restricted-turns)
@@ -168,8 +168,8 @@ not inherit another model's cap.
 
 Lossless remains supported as a context engine for assembly, ingestion, and
 maintenance around Codex turns, configured through
-`plugins.slots.contextEngine: "lossless-assistant"` and
-`plugins.entries.lossless-assistant.config.summaryModel`. `aurotrone doctor --fix`
+`plugins.slots.contextEngine: "lossless-auro"` and
+`plugins.entries.lossless-auro.config.summaryModel`. `aurotrone doctor --fix`
 migrates an older Lossless compaction setting to the Lossless context-engine
 slot when Codex is the active runtime, but native Codex still owns compaction. The native app-server harness supports context engines
 that need pre-prompt assembly; generic CLI backends, including `codex-cli`,

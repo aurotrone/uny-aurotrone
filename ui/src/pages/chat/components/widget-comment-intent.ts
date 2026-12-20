@@ -1,4 +1,4 @@
-export const WIDGET_COMMENT_INTENT = "o-widget-comment-intent";
+export const WIDGET_COMMENT_INTENT = "aurotrone-widget-comment-intent";
 
 export type WidgetCommentEditorScope = {
   signal: AbortSignal;

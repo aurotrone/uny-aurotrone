@@ -23,7 +23,7 @@ let stateDirOverride = "";
 let subagentSpawnModule: Awaited<ReturnType<typeof loadSubagentSpawnModuleForTest>>;
 const tempDirs: string[] = [];
 function tempDir(label: string) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `o-subagent-${label}-`));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), `aurotrone-subagent-${label}-`));
   tempDirs.push(dir);
   return dir;
 }
@@ -161,7 +161,7 @@ it("renders sandbox paths from the reserved read-only mount", async () => {
     throw new Error("attachment materialization failed");
   }
   expect(result.systemPromptSuffix).toContain(
-    `/o/attachments/${result.attachmentId}/receipt.jpg`,
+    `/aurotrone/attachments/${result.attachmentId}/receipt.jpg`,
   );
   expect(result.systemPromptSuffix).not.toContain(workspaceDirOverride);
 });

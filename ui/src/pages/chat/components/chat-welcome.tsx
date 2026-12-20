@@ -3,7 +3,7 @@ import { For, Show } from "solid-js";
 import type { AgentsListResult } from "../../../api/types.ts";
 import { createBackgroundLayoutRef } from "../../../components/session-background-layout-context.tsx";
 import { AgentIdentityAvatar } from "../../../components/solid/identity-avatar.tsx";
-import "../../../components/o-mascot.tsx";
+import "../../../components/aurotrone-mascot.tsx";
 import { registerChatWelcomeEnglish } from "../../../i18n/locales/en-chat-welcome.ts";
 import { formatRelativeTimestamp } from "../../../lib/format.ts";
 import { t } from "../../../lib/reactive/i18n.ts";
@@ -54,7 +54,7 @@ export function ChatWelcome(
       fallback={
         <div ref={welcomeRef} class="agent-chat__welcome agent-chat__welcome--setup" role="alert">
           <div class="agent-chat__welcome-aurod" aria-hidden="true">
-            <o-mascot mood="idle" prop:size={112} />
+            <aurotrone-mascot mood="idle" prop:size={112} />
           </div>
           <h2>{t("modelSetup.required.title")}</h2>
           <p class="agent-chat__hint">{t("modelSetup.required.body")}</p>

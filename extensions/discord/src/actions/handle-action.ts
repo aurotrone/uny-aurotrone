@@ -1,22 +1,22 @@
-import type { AgentToolResult } from "o/plugin-sdk/agent-core";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
 import {
   readPositiveIntegerParam,
   readStringArrayParam,
   readStringParam,
-} from "o/plugin-sdk/agent-runtime";
-import { readBooleanParam } from "o/plugin-sdk/boolean-param";
-import { resolveReactionMessageId } from "o/plugin-sdk/channel-actions";
-import type { ChannelMessageActionContext } from "o/plugin-sdk/channel-contract";
+} from "aurotrone/plugin-sdk/agent-runtime";
+import { readBooleanParam } from "aurotrone/plugin-sdk/boolean-param";
+import { resolveReactionMessageId } from "aurotrone/plugin-sdk/channel-actions";
+import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
 import {
   adaptMessagePresentationForChannel,
   normalizeLegacyInteractiveReply,
   normalizeMessagePresentation,
   renderMessagePresentationFallbackText,
-} from "o/plugin-sdk/interactive-runtime";
+} from "aurotrone/plugin-sdk/interactive-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalStringifiedId,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { handleDiscordAction } from "../../action-runtime-api.js";
 import {
   notifyDiscordActiveTurnThreadCreated,

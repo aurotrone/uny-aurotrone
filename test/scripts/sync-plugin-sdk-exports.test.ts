@@ -39,10 +39,10 @@ const sdkFiles = (names: string) => names.split(" ").map((name) => `dist/plugin-
 function declarationPaths(prefix: string, entries: string[] = []) {
   const declaration = `${prefix}packages/plugin-sdk/dist/src/plugin-sdk/`;
   return {
-    "o/plugin-sdk/*": [`${prefix}dist/plugin-sdk/*.d.ts`],
-    "o/plugin-sdk/custom": [`${declaration}custom.d.ts`, "./override.d.ts"],
+    "aurotrone/plugin-sdk/*": [`${prefix}dist/plugin-sdk/*.d.ts`],
+    "aurotrone/plugin-sdk/custom": [`${declaration}custom.d.ts`, "./override.d.ts"],
     ...Object.fromEntries(
-      entries.map((entry) => [`o/plugin-sdk/${entry}`, [`${declaration}${entry}.d.ts`]]),
+      entries.map((entry) => [`aurotrone/plugin-sdk/${entry}`, [`${declaration}${entry}.d.ts`]]),
     ),
   };
 }
@@ -86,7 +86,7 @@ function createFixture(
     privateEntries: ["private-entry"],
   },
 ) {
-  const root = tempDirs.make("o-sdk-registration-");
+  const root = tempDirs.make("aurotrone-sdk-registration-");
   for (const file of [
     syncScript,
     "scripts/lib/plugin-sdk-entries.mts",
@@ -255,8 +255,8 @@ describe("plugin SDK registration CLI", () => {
     for (const { file, prefix } of declarationConfigs) {
       const paths = {
         ...declarationPaths(prefix, ["private-entry"]),
-        "o/plugin-sdk/*": [`${prefix}packages/plugin-sdk/dist/src/plugin-sdk/*.d.ts`],
-        "o/plugin-sdk/stale-entry": [`${prefix}dist/plugin-sdk/stale-entry.d.ts`],
+        "aurotrone/plugin-sdk/*": [`${prefix}packages/plugin-sdk/dist/src/plugin-sdk/*.d.ts`],
+        "aurotrone/plugin-sdk/stale-entry": [`${prefix}dist/plugin-sdk/stale-entry.d.ts`],
       };
       writeJsonFile(path.join(root, file), { compilerOptions: { paths } });
     }
@@ -269,7 +269,7 @@ describe("plugin SDK registration CLI", () => {
       };
       expect(config.compilerOptions.paths).toEqual({
         ...declarationPaths(prefix),
-        "o/plugin-sdk/*": [`${prefix}packages/plugin-sdk/dist/src/plugin-sdk/*.d.ts`],
+        "aurotrone/plugin-sdk/*": [`${prefix}packages/plugin-sdk/dist/src/plugin-sdk/*.d.ts`],
       });
     }
     expectStableSync(root);

@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterEach, beforeEach, vi } from "vitest";
 import type { PreparedModelRuntimeLeaseOptions } from "../agents/prepared-model-runtime.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { Model } from "../llm/types.js";
 import { resolvePluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import type { ImageDescriptionRequest } from "./provider-types.js";
@@ -145,7 +145,7 @@ export function installImageRuntimeTestHooks({
     resolveApiKeyForProviderCoreMock.mockResolvedValue({ apiKey, source: "test", mode: "oauth" });
     acquireAgentRunPreparedModelRuntimeMock.mockImplementation(
       async (
-        input: { agentDir: string; config: OConfig; workspaceDir?: string },
+        input: { agentDir: string; config: AurotroneConfig; workspaceDir?: string },
         options?: PreparedModelRuntimeLeaseOptions,
       ) => {
         const metadataSnapshot = resolvePluginMetadataSnapshot({
@@ -230,7 +230,7 @@ export { imageRuntimeMocks, imageTestFetchWithSsrFGuardMock };
 export function imageRequestDefaults(): Omit<ImageDescriptionRequest, "provider" | "model"> {
   return {
     cfg: {},
-    agentDir: "/tmp/o-agent",
+    agentDir: "/tmp/aurotrone-agent",
     buffer: Buffer.from("png-bytes"),
     fileName: "image.png",
     mime: "image/png",

@@ -11,19 +11,19 @@ import {
 } from "../../infra/runtime-worker-url.js";
 import { sqliteWorkerPreloadEnv } from "../../infra/sqlite-worker-preload.test-support.js";
 import {
-  closeOStateDatabase,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabase,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { cliRecoveryEntrypoints } from "../cli-entrypoint.test-support.js";
 import { runCliProcessChild } from "../cli-process-child.test-helpers.js";
 
 function runBackupCli(
-  state: OTestState,
+  state: AurotroneTestState,
   includeWorkspace = false,
   env: NodeJS.ProcessEnv = {},
   extraArgs: string[] = [],
@@ -47,7 +47,7 @@ function runBackupCli(
 it.each([true, false])(
   "backup create retains workspace-discovered owners under state write load (includeWorkspace=%s)",
   async (includeWorkspace) => {
-    await withOTestState({ layout: "state-only" }, async (state) => {
+    await withAurotroneTestState({ layout: "state-only" }, async (state) => {
       const pluginRoot = path.join(state.workspaceDir, ".aurotrone/extensions/backup-fixture");
       await fs.writeFile(path.join(state.workspaceDir, "workspace-only-marker.txt"), "workspace");
       writeJsonFile(path.join(pluginRoot, "package.json"), {
@@ -56,7 +56,7 @@ it.each([true, false])(
         aurotrone: { extensions: ["./index.cjs"] },
       });
       await fs.writeFile(path.join(pluginRoot, "index.cjs"), "module.exports = { register() {} };");
-      writeJsonFile(path.join(pluginRoot, "o.plugin.json"), {
+      writeJsonFile(path.join(pluginRoot, "aurotrone.plugin.json"), {
         id: "backup-fixture",
         configSchema: { type: "object", properties: {} },
         backupResources: [{ disposition: "include", scope: "state", relativePath: "plugin-data" }],
@@ -65,8 +65,8 @@ it.each([true, false])(
         agents: { entries: { main: { workspace: state.workspaceDir } } },
         plugins: { allow: ["backup-fixture"], entries: { "backup-fixture": { enabled: true } } },
       });
-      const rootPath = openOStateDatabase().path;
-      closeOStateDatabase();
+      const rootPath = openAurotroneStateDatabase().path;
+      closeAurotroneStateDatabase();
       await fs.mkdir(state.statePath("plugin-data"));
       const writer = new Worker(
         `
@@ -116,16 +116,16 @@ it.each([true, false])(
 );
 
 it("backup create refuses unreadable discovery state even without workspaces", async () => {
-  await withOTestState({ layout: "state-only" }, async (state) => {
+  await withAurotroneTestState({ layout: "state-only" }, async (state) => {
     await state.writeConfig({ agents: { entries: { main: {} } } });
     await fs.mkdir(state.statePath("state"));
-    await fs.writeFile(state.statePath("state/o.sqlite"), "unreadable database");
+    await fs.writeFile(state.statePath("state/aurotrone.sqlite"), "unreadable database");
     const result = await runBackupCli(state);
     expect(result.code).toBe(1);
     const failure = JSON.parse(result.stdout);
     expect(failure).toMatchObject({ ok: false, error: { type: "cli_error" } });
     expect(failure.error.message).toContain(
-      `Cannot read shared state for discovery: ${state.statePath("state/o.sqlite")}.`,
+      `Cannot read shared state for discovery: ${state.statePath("state/aurotrone.sqlite")}.`,
     );
     expect(failure.error.message).toContain("file is not a database");
     expect(failure.error.message).not.toContain(
@@ -136,7 +136,7 @@ it("backup create refuses unreadable discovery state even without workspaces", a
 });
 
 it("completes when the SQLite snapshot outlives the audit lease", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { layout: "state-only", prefix: "backup-cli-audit-lease-", scenario: "minimal" },
     async (state) => {
       await state.writeConfig({ gateway: { mode: "local" } });
@@ -199,7 +199,7 @@ it("completes when the SQLite snapshot outlives the audit lease", async () => {
 });
 
 it("excludes only registered templates while preserving checkout edits and nested durable owners", async () => {
-  await withOTestState({ layout: "state-only" }, async (state) => {
+  await withAurotroneTestState({ layout: "state-only" }, async (state) => {
     const templates = state.statePath("worktrees/repository/.templates");
     const template = path.join(templates, "generation");
     const checkout = state.statePath("worktrees/repository/live");

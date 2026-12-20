@@ -1,6 +1,6 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig, TelegramAccountConfig } from "o/plugin-sdk/config-contracts";
-import { createCanonicalAgentConfigFixture, withEnv } from "o/plugin-sdk/test-env";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig, TelegramAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createCanonicalAgentConfigFixture, withEnv } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   listEnabledTelegramAccounts,
@@ -15,9 +15,9 @@ import { setTelegramRuntime } from "./runtime.js";
 import { clearTelegramRuntimeForTest } from "./runtime.test-support.js";
 
 function telegramConfig(
-  telegram: NonNullable<OConfig["channels"]>["telegram"],
-  rest: Omit<OConfig, "channels"> = {},
-): OConfig {
+  telegram: NonNullable<AurotroneConfig["channels"]>["telegram"],
+  rest: Omit<AurotroneConfig, "channels"> = {},
+): AurotroneConfig {
   return { ...rest, channels: { telegram } };
 }
 const namedAccounts = {
@@ -133,7 +133,7 @@ describe("resolveTelegramAccount", () => {
         },
         work: { botToken: "tok-work" },
       },
-    }) as unknown as OConfig;
+    }) as unknown as AurotroneConfig;
 
     const accounts = listEnabledTelegramAccounts(cfg);
 
@@ -153,7 +153,7 @@ describe("resolveTelegramAccount", () => {
           },
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
 
     const account = resolveTelegramAccount({ cfg, accountId: "disabled" });
 
@@ -172,7 +172,7 @@ describe("resolveTelegramAccount", () => {
           },
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
 
     expect(() => resolveTelegramAccount({ cfg, accountId: "work" })).toThrow(
       /channels\.telegram\.accounts\.work\.botToken: unresolved SecretRef/i,
@@ -191,7 +191,7 @@ describe("resolveTelegramAccount", () => {
           binding("slack-only", "ignored", "slack"),
         ],
       },
-    ) as unknown as OConfig;
+    ) as unknown as AurotroneConfig;
 
     expect(listTelegramAccountIds(cfg)).toEqual(["alerts", "default", "ops-team"]);
     expect(resolveDefaultTelegramAccountId(cfg)).toBe("ops-team");
@@ -204,7 +204,7 @@ describe("resolveTelegramAccount", () => {
         accounts: { fusion: { enabled: false, name: "Fusion", botToken: "tok-fusion" } },
       },
       { bindings: [binding("fusion", "fusion")] },
-    ) as unknown as OConfig;
+    ) as unknown as AurotroneConfig;
 
     expect(listTelegramAccountIds(cfg)).toEqual(["default", "fusion"]);
     expect(resolveDefaultTelegramAccountId(cfg)).toBe("default");
@@ -263,7 +263,7 @@ describe("mergeTelegramAccountConfig", () => {
   ] as const)(
     "preserves legacy listener inheritance and false override %j",
     ({ root, account, expected }) => {
-      const cfg: OConfig = telegramConfig({
+      const cfg: AurotroneConfig = telegramConfig({
         legacyWebhook: root,
         accounts: { alerts: account === undefined ? {} : { legacyWebhook: account } },
       });

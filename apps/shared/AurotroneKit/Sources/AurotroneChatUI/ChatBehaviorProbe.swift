@@ -4,7 +4,7 @@ import QuartzCore
 import UIKit
 #endif
 
-/// Frame probe for `pnpm ios:behavior`. With `--o-behavior-probe` in a DEBUG iOS build it
+/// Frame probe for `pnpm ios:behavior`. With `--aurotrone-behavior-probe` in a DEBUG iOS build it
 /// writes `Library/Caches/behavior-probe.jsonl`: on every display frame where something moved, the
 /// window-space top and bottom of each tagged view; plus mount, scroll-phase, body-evaluation and
 /// mark events. Timestamps are Unix milliseconds so the host script can line them up with its own
@@ -96,7 +96,7 @@ extension View {
 @MainActor
 private final class ChatBehaviorRecorder: NSObject {
     static let shared: ChatBehaviorRecorder? =
-        ProcessInfo.processInfo.arguments.contains("--o-behavior-probe") ? ChatBehaviorRecorder() : nil
+        ProcessInfo.processInfo.arguments.contains("--aurotrone-behavior-probe") ? ChatBehaviorRecorder() : nil
 
     private var frames: [String: CGRect] = [:]
     /// Last frame each key reported, kept across unmounts: List remounts a row whose geometry did

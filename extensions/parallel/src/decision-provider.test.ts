@@ -1,10 +1,10 @@
-import type { DecisionBatchV2, DecisionProviderContextV2 } from "o/plugin-sdk/decisions";
-import { ModelInferenceCapabilitiesSchema } from "o/plugin-sdk/decisions";
-import { createCapturedPluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import { fetchWithProviderHttpGuard } from "o/plugin-sdk/provider-http";
+import type { DecisionBatchV2, DecisionProviderContextV2 } from "aurotrone/plugin-sdk/decisions";
+import { ModelInferenceCapabilitiesSchema } from "aurotrone/plugin-sdk/decisions";
+import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { fetchWithProviderHttpGuard } from "aurotrone/plugin-sdk/provider-http";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import parallelPlugin from "../index.js";
-import manifest from "../o.plugin.json" with { type: "json" };
+import manifest from "../aurotrone.plugin.json" with { type: "json" };
 import { buildParallelDecisionProvider } from "./decision-provider.js";
 
 describe("Parallel Decisions", () => {
@@ -37,8 +37,8 @@ describe("Parallel Decisions", () => {
 });
 
 // mock-isolation: fixed vendor I/O covers native wire semantics without billed inference.
-vi.mock("o/plugin-sdk/provider-http", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-http")>()),
+vi.mock("aurotrone/plugin-sdk/provider-http", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-http")>()),
   fetchWithProviderHttpGuard: vi.fn(),
 }));
 

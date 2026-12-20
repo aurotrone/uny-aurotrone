@@ -25,7 +25,7 @@ describe("plugin tab addresses", () => {
     expect(pluginTabSlugFromPath("/ui/reports/nested", "/ui")).toBeNull();
     expect(pluginTabRefFromSearch("?p.range=week", "/ui/reports", "/ui")).toEqual(ref);
     expect(
-      pluginTabRefFromSearch("?__oPluginPath=%2Fui%2Freports", "/ui/plugin", "/ui"),
+      pluginTabRefFromSearch("?__aurotronePluginPath=%2Fui%2Freports", "/ui/plugin", "/ui"),
     ).toEqual(ref);
     setPluginTabSlugs([]);
     expect(routeIdFromPath("/ui/reports", "/ui")).toBeNull();

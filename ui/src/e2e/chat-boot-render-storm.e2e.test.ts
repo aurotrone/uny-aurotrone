@@ -35,7 +35,7 @@ async function installRenderProbe(page: Page) {
     const instances = new WeakSet<object>();
     const define = customElements.define.bind(customElements);
     customElements.define = (name, constructor, options) => {
-      if (name === "o-chat-pane") {
+      if (name === "aurotrone-chat-pane") {
         const connected = constructor.prototype.connectedCallback;
         constructor.prototype.connectedCallback = function (this: HTMLElement) {
           if (!instances.has(this)) {
@@ -194,22 +194,22 @@ suite.define(() => {
         ]);
         await nextFrame(page);
         await nextFrame(page);
-        const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+        const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
         expect(pageErrors).toEqual([]);
         expect(
-          await pane.locator('o-chat-header-session-menu [role^="menuitem"]').count(),
+          await pane.locator('aurotrone-chat-header-session-menu [role^="menuitem"]').count(),
         ).toBe(0);
         expect(await pane.locator('[role="menu"][popover]:popover-open').count()).toBe(0);
         const measurement = await page.evaluate(() => {
           const items = Array.from(
             document.querySelectorAll(
-              'o-chat-pane [role="menu"][popover]:not(:popover-open) [role^="menuitem"]',
+              'aurotrone-chat-pane [role="menu"][popover]:not(:popover-open) [role^="menuitem"]',
             ),
           );
           return {
             paneInstances: window.chatBootPaneInstances,
             unrelatedClosedMenuItems: items.filter(
-              (item) => !item.closest("o-chat-header-session-menu"),
+              (item) => !item.closest("aurotrone-chat-header-session-menu"),
             ).length,
           };
         });
@@ -231,7 +231,7 @@ suite.define(() => {
           .getByRole("menu", { name: `Actions for ${label}` })
           .waitFor({ state: "visible" });
         await expect
-          .poll(() => pane.locator('o-chat-header-session-menu [role^="menuitem"]').count())
+          .poll(() => pane.locator('aurotrone-chat-header-session-menu [role^="menuitem"]').count())
           .toBeGreaterThan(10);
         await page.keyboard.press("Escape");
         await pane.getByRole("button", { name: "Session sharing", exact: true }).click();

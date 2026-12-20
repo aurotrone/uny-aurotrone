@@ -1,4 +1,4 @@
-import type { CliBackendInputImage } from "o/plugin-sdk/cli-backend";
+import type { CliBackendInputImage } from "aurotrone/plugin-sdk/cli-backend";
 
 export function createClaudeUserInput(input: {
   text: string;

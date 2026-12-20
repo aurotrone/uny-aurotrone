@@ -4,14 +4,14 @@ import {
   bytesToBase64url,
   gatewayKeyId,
   nativeRecoveryMlDsa87,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { loadKeyFile, loadOrCreateEndpointKey } from "./tunnel-child/keyfile.js";
 
 export type V2GatewaySigner = Awaited<ReturnType<typeof deriveSigner>>;
 
-const currentFile = (stateDir: string) => path.join(stateDir, "o-id", "gateway-v2.key");
+const currentFile = (stateDir: string) => path.join(stateDir, "aurotrone-id", "gateway-v2.key");
 /** The fresh key of an unpublished reset. It becomes current only once Discovery publishes it. */
-const stagedFile = (stateDir: string) => path.join(stateDir, "o-id", "gateway-v2.next.key");
+const stagedFile = (stateDir: string) => path.join(stateDir, "aurotrone-id", "gateway-v2.next.key");
 
 async function deriveSigner(seed: Buffer) {
   const bytes = new Uint8Array(seed);

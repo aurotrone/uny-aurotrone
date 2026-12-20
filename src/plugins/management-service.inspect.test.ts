@@ -5,7 +5,7 @@ import {
 } from "../config/resolution-facts.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import type { McpServerConfig } from "../config/types.mcp.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as bundleMcp from "./bundle-mcp.js";
 import { computeDeclaredSurfaceHash } from "./declared-surface-hash.js";
 import {
@@ -228,7 +228,7 @@ describe("managed plugin inspection", () => {
     };
     mocks.metadata.mockReturnValue(snapshot);
     mocks.mcpAuth.mockResolvedValue([{ state: "unauthenticated" }]);
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { entries: { workboard: { enabled: true } } },
     };
     setRuntimeConfigSnapshot(config);
@@ -326,7 +326,7 @@ describe("managed plugin inspection", () => {
     };
     bindPluginMetadataSnapshotCache(metadata, createPluginCache());
     mocks.metadata.mockReturnValue(metadata);
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { entries: { workboard: { enabled: true }, other: { enabled: false } } },
       mcp: { servers: { docs: server } },
     };
@@ -432,7 +432,7 @@ describe("managed plugin inspection", () => {
           createTool: () => null,
         },
       });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         plugins: { entries: { workboard: { enabled: true, config: { apiKey: value } } } },
       };
       if (unresolved) {

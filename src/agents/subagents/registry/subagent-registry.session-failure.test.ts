@@ -8,7 +8,7 @@ import {
   setDiagnosticsEnabledForProcess,
 } from "../../../infra/diagnostic-events.js";
 import { onWorkerRequestMetrics } from "../../../infra/worker-request-diagnostics.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import {
   createSubagentRunRecord,
   expectRecordFields,
@@ -20,7 +20,7 @@ afterEach(runtimeConfig.clearRuntimeConfigSnapshot);
 it.each(["error", "timeout"] as const)(
   "persists a bounded %s reason and child notice",
   (outcomeStatus) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       runtimeConfig.setRuntimeConfigSnapshot({});
       const target = {
         agentId: "main",

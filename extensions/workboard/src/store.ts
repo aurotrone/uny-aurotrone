@@ -10,8 +10,8 @@ import type {
   WorkboardStaleState,
   WorkboardStatus,
 } from "@aurotrone/workboard-contract";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { asNonArrayRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { createWorkboardSqliteStores } from "./sqlite-store.js";
 import {
   buildWorkerContext,

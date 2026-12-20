@@ -1,8 +1,8 @@
 import { resolveDevicePairingJoinBaseUrl } from "../pairing/join-url.js";
 import { decodePairingSetupCode } from "../pairing/setup-code-payload.js";
-import { ensureDevicePairingJoinCodeSchema } from "../state/o-state-db-schema-additive.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import { ensureDevicePairingJoinCodeSchema } from "../state/aurotrone-state-db-schema-additive.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -11,7 +11,7 @@ import {
 import type { EngineConnection } from "./sql-connection.js";
 import { deferSqlitePostCommitPublication } from "./sqlite-post-commit.js";
 
-type JoinCodeDatabase = Pick<OStateKyselyDatabase, "device_pairing_join_codes">;
+type JoinCodeDatabase = Pick<AurotroneStateKyselyDatabase, "device_pairing_join_codes">;
 const initializedDatabases = new WeakSet<EngineConnection>();
 
 export const devicePairingJoinReadOperations = {

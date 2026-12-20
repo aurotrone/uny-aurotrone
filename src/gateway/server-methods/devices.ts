@@ -43,9 +43,9 @@ import { clearRemovedNodeRuntimeState } from "../node-runtime-state.js";
 import { invalidateNodeWakeState } from "../node-wake-state.js";
 import {
   forgetDeviceTokenBindings,
-  hasOIdOperatorBinding,
-  isOIdBrowserDevice,
-} from "../o-id/device-token-binding.js";
+  hasAurotroneIdOperatorBinding,
+  isAurotroneIdBrowserDevice,
+} from "../aurotrone-id/device-token-binding.js";
 import { broadcastRejectedDevicePairing } from "../pairing-events.js";
 import { holdGatewayPolicyResponse } from "../server/ws-policy-close.js";
 import {
@@ -71,33 +71,33 @@ import { assertValidParams } from "./validation.js";
 const MANAGED_BY_ACCESS_MESSAGE =
   "This browser connects through Aurotrone ID. Manage access on the Access page.";
 
-function isManagedByOId(
+function isManagedByAurotroneId(
   context: Pick<GatewayRequestContext, "getRuntimeConfig">,
   device: PairedDevice | null | undefined,
 ): boolean {
   return (
     device != null &&
-    isOIdBrowserDevice(device) &&
-    hasOIdOperatorBinding(device.deviceId.trim()) &&
-    context.getRuntimeConfig().gateway?.oId?.enabled === true
+    isAurotroneIdBrowserDevice(device) &&
+    hasAurotroneIdOperatorBinding(device.deviceId.trim()) &&
+    context.getRuntimeConfig().gateway?.aurotroneId?.enabled === true
   );
 }
 
 function redactPairedDevice(
   device: PairedDevice,
   connected?: boolean,
-  managedByOId = false,
+  managedByAurotroneId = false,
 ): RedactedPairedDevice {
   const { tokens, approvedScopes: _approvedScopes, ...rest } = device;
   return {
     ...rest,
     ...(connected !== undefined ? { connected } : {}),
-    ...(managedByOId ? { managedBy: "o-id" as const } : {}),
+    ...(managedByAurotroneId ? { managedBy: "aurotrone-id" as const } : {}),
     tokens: summarizeDeviceTokens(tokens),
   };
 }
 
-function refuseOIdManaged(params: {
+function refuseAurotroneIdManaged(params: {
   authz: DeviceSessionAuthz;
   deviceId: string;
   controlId: string;
@@ -105,13 +105,13 @@ function refuseOIdManaged(params: {
   respond: RespondFn;
 }) {
   params.context.logGateway.warn(
-    `${params.controlId} denied device=${params.deviceId} reason=o-id-managed`,
+    `${params.controlId} denied device=${params.deviceId} reason=aurotrone-id-managed`,
   );
   emitDevicePairingDeniedSecurityEvent({
     authz: params.authz,
     targetDeviceId: params.deviceId,
     controlId: params.controlId,
-    reason: "o-id-managed",
+    reason: "aurotrone-id-managed",
     severity: "low",
   });
   params.respond(
@@ -170,9 +170,9 @@ function createDeviceTokenHandler(operation: "rotate" | "revoke"): GatewayReques
     }
     if (
       operation === "revoke" &&
-      isManagedByOId(context, await getPairedDevice(deviceId.trim()))
+      isManagedByAurotroneId(context, await getPairedDevice(deviceId.trim()))
     ) {
-      refuseOIdManaged({
+      refuseAurotroneIdManaged({
         authz,
         deviceId,
         controlId: "device.token.revoke",
@@ -429,7 +429,7 @@ export async function listManualDevicePairing(
       redactPairedDevice(
         device,
         context.hasConnectedClientsForDevice?.(device.deviceId.trim()) ?? false,
-        isManagedByOId(context, device),
+        isManagedByAurotroneId(context, device),
       ),
     ),
   } satisfies DevicePairingList;
@@ -617,8 +617,8 @@ export const deviceHandlers: GatewayRequestHandlers = {
       deviceId,
       run: async (authz) => {
         const target = await getPairedDevice(deviceId.trim());
-        if (isManagedByOId(context, target)) {
-          refuseOIdManaged({
+        if (isManagedByAurotroneId(context, target)) {
+          refuseAurotroneIdManaged({
             authz,
             deviceId,
             controlId: "device.pair.remove",

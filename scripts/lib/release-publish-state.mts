@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { runTasksWithConcurrency } from "../../src/utils/run-with-concurrency.js";
-import { validateNpmPublishBoundary } from "../o-npm-extended-stable-release.mjs";
+import { validateNpmPublishBoundary } from "../aurotrone-npm-extended-stable-release.mjs";
 import corePackagePolicy from "./npm-core-release-packages.json" with { type: "json" };
 import {
   fetchNpmRegistryPackumentWithRetry,
@@ -130,14 +130,14 @@ export async function observeReleaseNpmState(input: {
   npmDistTag: string;
   plugins: readonly PublishablePluginPackage[];
   corePackages?: readonly { packageName: string; version: string }[];
-  publishAurotroneNpm?: boolean;
+  publishOpenauroNpm?: boolean;
   npmDecisions?: readonly ReleaseNpmDecision[];
 }) {
   const gates: ReleasePublishGate[] = [];
-  const corePackages = input.publishAurotroneNpm === false ? [] : (input.corePackages ?? []);
+  const corePackages = input.publishOpenauroNpm === false ? [] : (input.corePackages ?? []);
   const coreNames = new Set(["aurotrone", ...corePackages.map((pkg) => pkg.packageName)]);
   const floorErrors = [
-    ...(input.publishAurotroneNpm === false ? [] : collectReleaseVersionFloorErrors(input.version)),
+    ...(input.publishOpenauroNpm === false ? [] : collectReleaseVersionFloorErrors(input.version)),
     ...collectPluginReleaseVersionFloorErrors(input.plugins),
     ...collectPluginReleaseVersionFloorErrors(corePackages),
   ];
@@ -152,7 +152,7 @@ export async function observeReleaseNpmState(input: {
       : "",
   });
   const packages = [
-    ...(input.publishAurotroneNpm === false
+    ...(input.publishOpenauroNpm === false
       ? []
       : [{ packageName: "aurotrone", version: input.version }]),
     ...corePackages,
@@ -249,7 +249,7 @@ export async function observeReleaseNpmState(input: {
               : bootstrap
                 ? "Reconcile any recent publication first. Otherwise verify bootstrap approval eligibility and ask the release credential owner to confirm NPM_TOKEN readiness and scope/package-creation access."
                 : published && pkg.packageName === "aurotrone"
-                  ? "Supply o_npm_resume_run_id for the verified original successful publisher; resume rechecks immutable tarball identity."
+                  ? "Supply aurotrone_npm_resume_run_id for the verified original successful publisher; resume rechecks immutable tarball identity."
                   : published
                     ? "Retain the exact selection; published package versions are reused."
                     : "",
@@ -370,7 +370,7 @@ export function observeReleaseGitHubState(input: {
       remediation: `Inspect authenticated release visibility and exact tag ${input.releaseTag}: ${readCommand}`,
     });
   }
-  for (const workflow of ["o-release-publish.yml", "plugin-npm-release.yml"]) {
+  for (const workflow of ["aurotrone-release-publish.yml", "plugin-npm-release.yml"]) {
     const runs = new Map<number, Run>();
     const unresolved: string[] = [];
     const unreadCommands: string[] = [];
@@ -428,7 +428,7 @@ export function observeReleaseGitHubState(input: {
       if (run.event !== "workflow_dispatch") {
         continue;
       }
-      const parent = workflow === "o-release-publish.yml";
+      const parent = workflow === "aurotrone-release-publish.yml";
       if (
         parent &&
         typeof run.head_branch === "string" &&

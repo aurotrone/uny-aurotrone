@@ -1,7 +1,7 @@
-package ai.o.app.ui.design
+package ai.aurotrone.app.ui.design
 
-import ai.o.app.AppearanceThemeFamily
-import ai.o.app.R
+import ai.aurotrone.app.AppearanceThemeFamily
+import ai.aurotrone.app.R
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes

@@ -26,7 +26,7 @@ export const CRABBOX_RUNTIME_PRUNING_SOURCE = String.raw`
       if (extra.length || tail !== "" || !path.isAbsolute(node) || !retained.has(path.basename(active)) || path.dirname(active) !== runtimeRoot || fs.realpathSync(active) !== active) return;
       // Estimate the extraction from the snapshot's existing inventory without reading its payload.
       // Both authenticated downloads coexist with the new package; allow 10% for metadata and growth.
-      const inventoryPath = path.join(active, "node_modules/o/node-runtime.manifest.json");
+      const inventoryPath = path.join(active, "node_modules/aurotrone/node-runtime.manifest.json");
       const existing = readMetadata(inventoryPath, 32 * 1024 * 1024);
       if (!Array.isArray(existing) || !existing.length || existing.length > 250000) return;
       let peak = bootstrap.bytes + workerBundle.bytes;
@@ -59,12 +59,12 @@ export const CRABBOX_RUNTIME_PRUNING_SOURCE = String.raw`
           const manifestPath = path.join(pkg, "node-runtime.manifest.json");
           const build = readMetadata(path.join(pkg, "node-runtime.json"), 65536);
           const manifest = readMetadata(path.join(pkg, "package.json"), 1024 * 1024);
-          if (manifest.name !== "aurotrone" || !build.buildId || manifest.version !== build.oVersion || build.install !== "bundle" || !build.platforms.some((p) => p.platform === process.platform && p.arch === process.arch && !p.prefix)) continue;
+          if (manifest.name !== "aurotrone" || !build.buildId || manifest.version !== build.aurotroneVersion || build.install !== "bundle" || !build.platforms.some((p) => p.platform === process.platform && p.arch === process.arch && !p.prefix)) continue;
           const entries = readMetadata(manifestPath, 32 * 1024 * 1024);
           if (!Array.isArray(entries) || entries.length > 250000) continue;
-          const expected = new Map(entries.map((entry) => ["node_modules/o/" + entry.path.slice(8), entry]));
-          if (entries.some((entry) => !entry.path.startsWith("package/")) || expected.size !== entries.length || !["package.json", "node-runtime.json", "o.mjs"].every((file) => expected.has("node_modules/o/" + file))) continue;
-          const dirs = new Set(["", "node_modules/o/worker-artifacts"]);
+          const expected = new Map(entries.map((entry) => ["node_modules/aurotrone/" + entry.path.slice(8), entry]));
+          if (entries.some((entry) => !entry.path.startsWith("package/")) || expected.size !== entries.length || !["package.json", "node-runtime.json", "aurotrone.mjs"].every((file) => expected.has("node_modules/aurotrone/" + file))) continue;
+          const dirs = new Set(["", "node_modules/aurotrone/worker-artifacts"]);
           for (const file of expected.keys()) {
             let dir = path.dirname(file);
             while (dir !== "." && !dirs.has(dir)) { dirs.add(dir); dir = path.dirname(dir); }
@@ -86,7 +86,7 @@ export const CRABBOX_RUNTIME_PRUNING_SOURCE = String.raw`
               if (bytes > 2 * 1024 ** 3) throw new Error("oversized bundle");
               if (file === manifestPath) continue;
               const owned = expected.get(item);
-              const archive = /^node_modules\/o\/worker-artifacts\/([a-f0-9]{64})\.tgz$/.exec(item);
+              const archive = /^node_modules\/aurotrone\/worker-artifacts\/([a-f0-9]{64})\.tgz$/.exec(item);
               if (owned ? owned.size !== size : !archive) throw new Error("unknown bundle content");
               await verifyArchive(fs.createReadStream(file), { bytes: size, sha256: owned?.sha256 ?? archive[1] });
               expected.delete(item);

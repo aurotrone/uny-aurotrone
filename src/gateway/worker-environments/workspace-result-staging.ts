@@ -198,7 +198,7 @@ async function stageWorkerWorkspaceResult(
     });
   }
   params.assertCurrent?.();
-  const temporary = await prepareWorkspaceTemporaryDirectory("o-workspace-import-", params);
+  const temporary = await prepareWorkspaceTemporaryDirectory("aurotrone-workspace-import-", params);
   try {
     const inputPath = path.join(temporary, "fast-import");
     await importWorkerWorkspaceHistory({ ...params, root });
@@ -306,7 +306,7 @@ async function withMaterializedWorkerWorkspaceResult<Snapshot, T>(
   read: (stagingRoot: string) => Promise<Snapshot>,
   use: (snapshot: Snapshot & { stagingRoot: string }) => Promise<T>,
 ): Promise<T> {
-  const stagingRoot = await prepareWorkspaceTemporaryDirectory("o-checkpoint-payload-");
+  const stagingRoot = await prepareWorkspaceTemporaryDirectory("aurotrone-checkpoint-payload-");
   try {
     const snapshot = await read(stagingRoot);
     return await use({ ...snapshot, stagingRoot });

@@ -17,7 +17,7 @@ vi.mock("../embedded-agent-runner/run/attempt.js", () => {
 // mock-isolation: Observe the isolated handoff without dispatching a provider request.
 vi.mock("../simple-completion-execution.js", () => ({ completeWithPreparedSimpleCompletionModel }));
 
-import { createOAgentHarness } from "./builtin-o.js";
+import { createAurotroneAgentHarness } from "./builtin-aurotrone.js";
 
 it("runs isolated completion without loading the embedded agent runner", async () => {
   const params = {
@@ -37,10 +37,10 @@ it("runs isolated completion without loading the embedded agent runner", async (
     workspaceDir: "/tmp/workspace",
     outputTextPolicy: "strict-visible",
   } as unknown as Parameters<
-    NonNullable<ReturnType<typeof createOAgentHarness>["runIsolatedCompletionV2"]>
+    NonNullable<ReturnType<typeof createAurotroneAgentHarness>["runIsolatedCompletionV2"]>
   >[0];
 
-  await expect(createOAgentHarness().runIsolatedCompletionV2?.(params)).resolves.toEqual({
+  await expect(createAurotroneAgentHarness().runIsolatedCompletionV2?.(params)).resolves.toEqual({
     assistant: expect.objectContaining({ stopReason: "stop" }),
   });
   expect(completeWithPreparedSimpleCompletionModel).toHaveBeenCalledWith(

@@ -26,7 +26,7 @@ import {
 import { jsonResult } from "../../src/agents/tools/tool-results.js";
 import { resolveDefaultSessionStorePath } from "../../src/config/sessions/paths.js";
 import { upsertSessionEntryCore } from "../../src/config/sessions/session-accessor.js";
-import { closeOAgentDatabasesAsync } from "../../src/state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../src/state/aurotrone-agent-db.js";
 import { loadSqliteTrajectoryRuntimeEvents } from "../../src/trajectory/runtime-store.sqlite.js";
 import { createTrajectoryRuntimeRecorder } from "../../src/trajectory/runtime.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
@@ -51,7 +51,7 @@ try {
     }
   }
 } finally {
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
 }
 
 async function runCase(mib: number, allocation: boolean) {

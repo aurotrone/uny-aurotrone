@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { decodeResumeHandoff, encodeResumeHandoff } from "./resume-handoff.js";
 
-const gatewayUrl = "wss://gateway.example/o";
+const gatewayUrl = "wss://gateway.example/aurotrone";
 const handoff = { version: 1, sessionKey: "agent:main:alpha", gatewayUrl };
 const error = "Invalid --handoff payload. Copy a fresh command from the Control UI.";
 
@@ -21,7 +21,7 @@ function decodeText(encoded: string): string {
 
 it("round-trips hostile cross-shell fields through only the inert base64url alphabet", () => {
   const sessionKey = "agent:runner:hostile-'\"$&;|<>^()%![]{}\\`-%PATH%-��";
-  const hostileGatewayUrl = "wss://gateway.example/o/$&;=()+,![]{}'`/%25PATH%25/%E2%98%83";
+  const hostileGatewayUrl = "wss://gateway.example/aurotrone/$&;=()+,![]{}'`/%25PATH%25/%E2%98%83";
   const expected = { version: 1, sessionKey, gatewayUrl: hostileGatewayUrl };
   const encoded = encodeResumeHandoff({ sessionKey, gatewayUrl: hostileGatewayUrl });
 

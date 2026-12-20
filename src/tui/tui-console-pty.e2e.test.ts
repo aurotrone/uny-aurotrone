@@ -11,7 +11,7 @@ import { withTempDir } from "../test-utils/temp-dir.js";
 import { startRuntimePty } from "./tui-pty-test-support.js";
 
 it("keeps subsystem warnings off a remote terminal while retaining file logs and restoring console output", async () => {
-  await withTempDir("o-tui-console-", async (dir) => {
+  await withTempDir("aurotrone-tui-console-", async (dir) => {
     const server = await reserveTestPortListener({ offsets: [0], createListener: createServer });
     const gateway = new WebSocketServer({ server: server.listener });
     onTestFinished(async () => {

@@ -1,7 +1,7 @@
 import UIKit
 import XCTest
 
-extension OSnapshotUITests {
+extension AurotroneSnapshotUITests {
     private static let activityTarget = ScreenshotTarget(
         initialTab: "chat", initialDestination: "chat", name: "chat-activity-pills")
 
@@ -20,7 +20,7 @@ extension OSnapshotUITests {
         self.continueAfterFailure = false
         for appearance in ["light", "dark"] {
             self.launchApp(for: Self.activityTarget, appearance: appearance, additionalArguments: [
-                "--o-swarm-chat-fixture",
+                "--aurotrone-swarm-chat-fixture",
             ])
             let app = try XCTUnwrap(self.app)
             let pill = app.buttons.matching(NSPredicate(
@@ -54,7 +54,7 @@ extension OSnapshotUITests {
     func testSubagentSheetOpensExpandedAndRemainsResizable() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "iPhone sheet detents")
         self.launchApp(for: Self.activityTarget, additionalArguments: [
-            "--o-activity-fixture", "--o-activity-fixture-working", "12",
+            "--aurotrone-activity-fixture", "--aurotrone-activity-fixture-working", "12",
         ])
         let app = try XCTUnwrap(self.app)
         self.activityPill("subagents", in: app).tap()
@@ -77,7 +77,7 @@ extension OSnapshotUITests {
         self.continueAfterFailure = false
         for appearance in ["light", "dark"] {
             self.launchApp(for: Self.activityTarget, appearance: appearance, additionalArguments: [
-                "--o-reset-onboarding", "--o-activity-fixture", "--o-subagents-tabs-fixture",
+                "--aurotrone-reset-onboarding", "--aurotrone-activity-fixture", "--aurotrone-subagents-tabs-fixture",
             ])
             let app = try XCTUnwrap(self.app)
             self.activityPill("subagents", in: app).tap()
@@ -100,7 +100,7 @@ extension OSnapshotUITests {
         self.continueAfterFailure = false
         self.launchApp(
             for: Self.activityTarget,
-            additionalArguments: ["--o-activity-fixture", "--o-subagent-count-boundary"])
+            additionalArguments: ["--aurotrone-activity-fixture", "--aurotrone-subagent-count-boundary"])
         let app = try XCTUnwrap(self.app)
         self.activityPill("subagents", in: app).tap()
         let tabs = app.segmentedControls.firstMatch
@@ -132,7 +132,7 @@ extension OSnapshotUITests {
 
     func testSubagentHeaderUsesSessionChatControlFrames() throws {
         self.continueAfterFailure = false
-        self.launchApp(for: Self.activityTarget, additionalArguments: ["--o-chat-switch-fixture"])
+        self.launchApp(for: Self.activityTarget, additionalArguments: ["--aurotrone-chat-switch-fixture"])
         let normal = try XCTUnwrap(self.app)
         try self.openSidebarWithSlowEdgeDrag()
         let session = normal.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Launch plan")).firstMatch
@@ -143,7 +143,7 @@ extension OSnapshotUITests {
         let menu = normal.buttons["Chat actions"].frame
         self.attachScreenshot(named: "header-normal-scrolled")
 
-        self.launchApp(for: Self.activityTarget, additionalArguments: ["--o-activity-fixture"])
+        self.launchApp(for: Self.activityTarget, additionalArguments: ["--aurotrone-activity-fixture"])
         let app = try XCTUnwrap(self.app)
         self.activityPill("subagents", in: app).tap()
         app.buttons["chat-activity-child-agent:main:subagent:activity-hotels"].tap()
@@ -170,9 +170,9 @@ extension OSnapshotUITests {
             for: Self.activityTarget,
             appearance: "light",
             additionalArguments: [
-                "--o-activity-fixture",
-                "--o-native-child-chat-fixture",
-                "--o-subagent-header-failure",
+                "--aurotrone-activity-fixture",
+                "--aurotrone-native-child-chat-fixture",
+                "--aurotrone-subagent-header-failure",
             ])
         let app = try XCTUnwrap(self.app)
         self.activityPill("subagents", in: app).tap()
@@ -197,10 +197,10 @@ extension OSnapshotUITests {
         self.launchApp(
             for: Self.activityTarget,
             additionalArguments: [
-                "--o-activity-fixture",
-                "--o-native-child-chat-fixture",
-                "--o-subagent-code-swipe",
-                "-o.chat.wrapCodeLines",
+                "--aurotrone-activity-fixture",
+                "--aurotrone-native-child-chat-fixture",
+                "--aurotrone-subagent-code-swipe",
+                "-aurotrone.chat.wrapCodeLines",
                 "NO",
             ])
         let app = try XCTUnwrap(self.app)
@@ -254,7 +254,7 @@ extension OSnapshotUITests {
     private func checkSubagentScrollEdge(appearance: String) throws {
         self.continueAfterFailure = false
         self.launchApp(for: Self.activityTarget, appearance: appearance, additionalArguments: [
-            "--o-activity-fixture", "--o-subagent-scroll-fixture",
+            "--aurotrone-activity-fixture", "--aurotrone-subagent-scroll-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         self.activityPill("subagents", in: app).tap()
@@ -295,7 +295,7 @@ extension OSnapshotUITests {
     func testNativeSubagentConversation() throws {
         self.continueAfterFailure = false
         self.launchApp(for: Self.activityTarget, additionalArguments: [
-            "--o-activity-fixture", "--o-native-child-chat-fixture",
+            "--aurotrone-activity-fixture", "--aurotrone-native-child-chat-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         let tabs = app.segmentedControls.firstMatch
@@ -403,7 +403,7 @@ extension OSnapshotUITests {
         self.continueAfterFailure = false
         XCUIApplication().resetAuthorizationStatus(for: .microphone)
         self.launchApp(for: Self.activityTarget, additionalArguments: [
-            "--o-activity-fixture", "--o-native-child-chat-fixture", "--o-voice-note-fixture",
+            "--aurotrone-activity-fixture", "--aurotrone-native-child-chat-fixture", "--aurotrone-voice-note-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         let pill = self.activityPill("subagents", in: app)
@@ -478,8 +478,8 @@ extension OSnapshotUITests {
 
     func testWaitingSubagentRemainsInRunningAndOffersStop() throws {
         self.launchApp(for: Self.activityTarget, additionalArguments: [
-            "--o-activity-fixture", "--o-native-child-chat-fixture",
-            "--o-subagent-waiting-fixture",
+            "--aurotrone-activity-fixture", "--aurotrone-native-child-chat-fixture",
+            "--aurotrone-subagent-waiting-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         self.activityPill("subagents", in: app).tap()
@@ -511,7 +511,7 @@ extension OSnapshotUITests {
     func testNativeSubagentSwipeStopsWithoutLeavingList() throws {
         self.launchApp(
             for: Self.activityTarget, appearance: "light",
-            additionalArguments: ["--o-activity-fixture", "--o-native-child-chat-fixture"])
+            additionalArguments: ["--aurotrone-activity-fixture", "--aurotrone-native-child-chat-fixture"])
         let app = try XCTUnwrap(self.app)
         self.activityPill("subagents", in: app).tap()
         let row = app.buttons["chat-activity-child-agent:main:subagent:activity-flights"]
@@ -541,7 +541,7 @@ extension OSnapshotUITests {
     }
 
     func testActivityPillsSitInOneRowAboveTheComposer() throws {
-        launchApp(for: Self.activityTarget, additionalArguments: ["--o-activity-fixture"])
+        launchApp(for: Self.activityTarget, additionalArguments: ["--aurotrone-activity-fixture"])
         let app = try XCTUnwrap(self.app)
         let subagents = self.activityPill("subagents", in: app)
         let goal = self.activityPill("goal", in: app)
@@ -577,7 +577,7 @@ extension OSnapshotUITests {
     }
 
     func testActivityPillsOpenTheirSheetsAndKeepTheDraft() throws {
-        launchApp(for: Self.activityTarget, additionalArguments: ["--o-activity-fixture"])
+        launchApp(for: Self.activityTarget, additionalArguments: ["--aurotrone-activity-fixture"])
         let app = try XCTUnwrap(self.app)
         let input = chatMessageInput(in: app)
         XCTAssertTrue(input.waitForExistence(timeout: 8))
@@ -634,7 +634,7 @@ extension OSnapshotUITests {
     }
 
     func testTaskProgressActionsFloatInOneRow() throws {
-        launchApp(for: Self.activityTarget, additionalArguments: ["--o-activity-fixture"])
+        launchApp(for: Self.activityTarget, additionalArguments: ["--aurotrone-activity-fixture"])
         let app = try XCTUnwrap(self.app)
         let pill = self.activityPill("progress", in: app)
         XCTAssertTrue(pill.waitForExistence(timeout: 8))
@@ -677,7 +677,7 @@ extension OSnapshotUITests {
 
     func testTaskProgressPillMenuRefreshesOnceAndHidesOnlyThePlan() throws {
         self.launchApp(for: Self.activityTarget, additionalArguments: [
-            "--o-activity-fixture", "--o-activity-fixture-status-marks",
+            "--aurotrone-activity-fixture", "--aurotrone-activity-fixture-status-marks",
         ])
         let app = try XCTUnwrap(self.app)
         let pill = self.activityPill("progress", in: app)
@@ -702,7 +702,7 @@ extension OSnapshotUITests {
     }
 
     func testTaskProgressMenuTurnsTheFeatureOff() throws {
-        launchApp(for: Self.activityTarget, additionalArguments: ["--o-activity-fixture"])
+        launchApp(for: Self.activityTarget, additionalArguments: ["--aurotrone-activity-fixture"])
         let app = try XCTUnwrap(self.app)
         let pill = self.activityPill("progress", in: app)
         XCTAssertTrue(pill.waitForExistence(timeout: 8))
@@ -722,7 +722,7 @@ extension OSnapshotUITests {
     func testGoalPillMenuChangesOnlyConfirmedGoals() throws {
         self.continueAfterFailure = false
         self.launchApp(for: Self.activityTarget, additionalArguments: [
-            "--o-activity-fixture", "--o-activity-fixture-goal-only", "--o-goal-controls-fixture",
+            "--aurotrone-activity-fixture", "--aurotrone-activity-fixture-goal-only", "--aurotrone-goal-controls-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         let pill = self.activityPill("goal", in: app)
@@ -760,8 +760,8 @@ extension OSnapshotUITests {
 
     func testFailedGoalPillActionKeepsConfirmedStatus() throws {
         self.launchApp(for: Self.activityTarget, appearance: "light", additionalArguments: [
-            "--o-activity-fixture", "--o-activity-fixture-goal-only", "--o-goal-controls-fixture",
-            "--o-activity-fixture-failures",
+            "--aurotrone-activity-fixture", "--aurotrone-activity-fixture-goal-only", "--aurotrone-goal-controls-fixture",
+            "--aurotrone-activity-fixture-failures",
         ])
         let app = try XCTUnwrap(self.app)
         let pill = self.activityPill("goal", in: app)
@@ -776,9 +776,9 @@ extension OSnapshotUITests {
 
     func testGoalControlsReflectConfirmedChanges() throws {
         let flags = [
-            "--o-activity-fixture",
-            "--o-activity-fixture-goal-only",
-            "--o-goal-controls-fixture",
+            "--aurotrone-activity-fixture",
+            "--aurotrone-activity-fixture-goal-only",
+            "--aurotrone-goal-controls-fixture",
         ]
         self.launchApp(for: Self.activityTarget, additionalArguments: flags)
         let app = try XCTUnwrap(self.app)
@@ -848,8 +848,8 @@ extension OSnapshotUITests {
 
     func testGoalRequestFailuresKeepTheGoalAndDraft() throws {
         self.launchApp(for: Self.activityTarget, appearance: "light", additionalArguments: [
-            "--o-activity-fixture", "--o-activity-fixture-goal-only", "--o-goal-controls-fixture",
-            "--o-activity-fixture-failures",
+            "--aurotrone-activity-fixture", "--aurotrone-activity-fixture-goal-only", "--aurotrone-goal-controls-fixture",
+            "--aurotrone-activity-fixture-failures",
         ])
         let app = try XCTUnwrap(self.app)
         self.activityPill("goal", in: app).tap()
@@ -869,7 +869,7 @@ extension OSnapshotUITests {
     func testActivitySheetsShowFailuresInPlace() throws {
         launchApp(
             for: Self.activityTarget,
-            additionalArguments: ["--o-activity-fixture", "--o-activity-fixture-failures"])
+            additionalArguments: ["--aurotrone-activity-fixture", "--aurotrone-activity-fixture-failures"])
         let app = try XCTUnwrap(self.app)
         let subagents = self.activityPill("subagents", in: app)
         XCTAssertTrue(subagents.waitForExistence(timeout: 8))
@@ -891,9 +891,9 @@ extension OSnapshotUITests {
             "url": "https://github.com/paper-trail/review-notes/pull/148", "createdAt": date.ISO8601Format(),
         ]])
         let fixture = try [
-            "--o-reset-onboarding",
-            "--o-activity-fixture",
-            "--o-activity-fixture-pr-only",
+            "--aurotrone-reset-onboarding",
+            "--aurotrone-activity-fixture",
+            "--aurotrone-activity-fixture-pr-only",
             "--pr-reader-fixtures",
             XCTUnwrap(String(bytes: overview, encoding: .utf8)),
         ]
@@ -950,7 +950,7 @@ extension OSnapshotUITests {
         }
         self.launchApp(
             for: Self.activityTarget,
-            additionalArguments: fixture + ["--o-activity-fixture-pr-alternate"])
+            additionalArguments: fixture + ["--aurotrone-activity-fixture-pr-alternate"])
         let alternate = try XCTUnwrap(self.app)
         let running = self.activityPill("pr-paper-trail/review-notes#148", in: alternate)
         XCTAssertTrue(running.waitForExistence(timeout: 8))
@@ -963,7 +963,7 @@ extension OSnapshotUITests {
         self.attachScreenshot(named: "pr-list-running")
         self.launchApp(
             for: Self.activityTarget,
-            additionalArguments: fixture + ["--o-activity-fixture-single-pr"])
+            additionalArguments: fixture + ["--aurotrone-activity-fixture-single-pr"])
         let app = try XCTUnwrap(self.app)
         let only = self.activityPill("pr-paper-trail/review-notes#148", in: app)
         XCTAssertTrue(only.waitForExistence(timeout: 8))
@@ -989,7 +989,7 @@ extension OSnapshotUITests {
         ] }
         let overview = try JSONSerialization.data(withJSONObject: docs)
         self.launchApp(for: Self.activityTarget, additionalArguments: [
-            "--o-activity-fixture", "--o-activity-fixture-pr-only", "--o-activity-fixture-slow",
+            "--aurotrone-activity-fixture", "--aurotrone-activity-fixture-pr-only", "--aurotrone-activity-fixture-slow",
             "--pr-reader-fixtures", String(decoding: overview, as: UTF8.self),
         ])
         let app = try XCTUnwrap(self.app)
@@ -1013,10 +1013,10 @@ extension OSnapshotUITests {
     func testHideMergedAndClosedPullRequestPills() throws {
         var missingAction: [String] = []
         let fixture = [
-            "--o-reset-onboarding",
-            "--o-activity-fixture",
-            "--o-activity-fixture-pr-only",
-            "--o-activity-fixture-bulk-prs",
+            "--aurotrone-reset-onboarding",
+            "--aurotrone-activity-fixture",
+            "--aurotrone-activity-fixture-pr-only",
+            "--aurotrone-activity-fixture-bulk-prs",
         ]
         for style in ["light", "dark"] {
             func launch() throws -> XCUIApplication {
@@ -1089,7 +1089,7 @@ extension OSnapshotUITests {
 
     func testTranscriptPRChipOpensTheFullRepositoryTarget() throws {
         self.launchApp(for: Self.chatScreenshotTarget, additionalArguments: [
-            "--o-pr-links-fixture", "--o-activity-fixture",
+            "--aurotrone-pr-links-fixture", "--aurotrone-activity-fixture",
         ])
         let app = try XCTUnwrap(self.app)
         let chip = app.links["itinerary#4182"]
@@ -1104,7 +1104,7 @@ extension OSnapshotUITests {
             "url": "https://github.com/lisbon-trip/itinerary/pull/4182", "checks": ["items": checks],
         ]])
         launchApp(for: Self.activityTarget, additionalArguments: [
-            "--o-activity-fixture", "--pr-reader-fixtures", String(decoding: overview, as: UTF8.self),
+            "--aurotrone-activity-fixture", "--pr-reader-fixtures", String(decoding: overview, as: UTF8.self),
         ])
         let app = try XCTUnwrap(self.app)
         let open = self.activityPill("pr-lisbon-trip/itinerary#4182", in: app)

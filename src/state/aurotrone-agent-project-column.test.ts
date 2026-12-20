@@ -1,22 +1,22 @@
 import { afterEach, expect, test } from "vitest";
-import { createOTestState } from "../test-utils/o-test-state.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "./o-agent-db.js";
-import { closeOStateDatabaseForTest } from "./o-state-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "./aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "./aurotrone-state-db.js";
 
 afterEach(() => {
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 test("current-version agent databases lazily add the nullable project column", async () => {
-  const state = await createOTestState({ layout: "state-only", prefix: "agent-project-" });
+  const state = await createAurotroneTestState({ layout: "state-only", prefix: "agent-project-" });
   try {
     const options = { agentId: "main", env: state.env };
-    const initial = openOAgentDatabase(options);
+    const initial = openAurotroneAgentDatabase(options);
     initial.db.exec("ALTER TABLE session_nodes DROP COLUMN project_id;");
     initial.db
       .prepare(
@@ -31,9 +31,9 @@ test("current-version agent databases lazily add the nullable project column", a
         1,
         1,
       );
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
 
-    const reopened = openOAgentDatabase(options);
+    const reopened = openAurotroneAgentDatabase(options);
     const columns = reopened.db.prepare("PRAGMA table_info(session_nodes)").all() as Array<{
       name: string;
       notnull: number;

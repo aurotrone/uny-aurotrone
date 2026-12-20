@@ -5,7 +5,7 @@ import type {
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 
 const hookMessageLoaders = resolveGlobalSingleton(
-  Symbol.for("o.agentHarnessHookMessageLoaders"),
+  Symbol.for("aurotrone.agentHarnessHookMessageLoaders"),
   () => new WeakMap<object, () => Promise<unknown[]>>(),
 );
 

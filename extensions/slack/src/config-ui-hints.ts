@@ -1,5 +1,5 @@
-import { createChannelConfigUiHints } from "o/plugin-sdk/channel-config-ui-hints";
-import type { ChannelConfigUiHint } from "o/plugin-sdk/channel-core";
+import { createChannelConfigUiHints } from "aurotrone/plugin-sdk/channel-config-ui-hints";
+import type { ChannelConfigUiHint } from "aurotrone/plugin-sdk/channel-core";
 
 const observedGroupHistoryHint = {
   help: "Automatic observed-message context uses a default of 50 and a maximum of 200 messages; 0 disables automatic injection. The JSON integer maximum selects the 50-message default. Chat history trimming separately counts user turns, where 0 means no trimming. The observed-message cap does not rewrite saved values.",
@@ -96,19 +96,19 @@ export const slackChannelConfigUiHints = {
   },
   relay: {
     label: "Slack Relay Mode",
-    help: 'Relay-delivered Slack events. Use with mode="relay" when o-slack-router owns the Slack Socket Mode connection.',
+    help: 'Relay-delivered Slack events. Use with mode="relay" when aurotrone-slack-router owns the Slack Socket Mode connection.',
   },
   "relay.url": {
     label: "Slack Relay URL",
-    help: "Full websocket URL for o-slack-router. Include the route path, for example ws://127.0.0.1:8081/gateway/ws.",
+    help: "Full websocket URL for aurotrone-slack-router. Include the route path, for example ws://127.0.0.1:8081/gateway/ws.",
   },
   "relay.authToken": {
     label: "Slack Relay Auth Token",
-    help: "Bearer token used by this gateway to authenticate its reverse websocket connection to o-slack-router.",
+    help: "Bearer token used by this gateway to authenticate its reverse websocket connection to aurotrone-slack-router.",
   },
   "relay.gatewayId": {
     label: "Slack Relay Gateway ID",
-    help: "Destination id that o-slack-router uses when routing user-group mentions to this gateway.",
+    help: "Destination id that aurotrone-slack-router uses when routing user-group mentions to this gateway.",
   },
   botToken: {
     label: "Slack Bot Token",

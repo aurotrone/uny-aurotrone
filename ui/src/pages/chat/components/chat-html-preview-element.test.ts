@@ -21,7 +21,7 @@ const metadata: CanvasDocumentViewResult = {
   sandboxUrl: "/mcp-app-sandbox?frames=none",
   sandboxPort: 8444,
 };
-const previewSandboxPath = "/__o__/file-preview/connection/grant-1/report/preview.html";
+const previewSandboxPath = "/__aurotrone__/file-preview/connection/grant-1/report/preview.html";
 
 function mount(request = vi.fn().mockResolvedValue(metadata), html = source) {
   const listeners = new Set<() => void>();
@@ -37,7 +37,7 @@ function mount(request = vi.fn().mockResolvedValue(metadata), html = source) {
   };
   // SAFETY: This transport fixture only consumes the Gateway portion of application context.
   const wrapper = createApplicationContextProvider(context as unknown as ApplicationContext);
-  const view = document.createElement("o-chat-html-preview");
+  const view = document.createElement("aurotrone-chat-html-preview");
   view.html = html;
   view.sourceIdentity = "file:example.html";
   wrapper.append(view);
@@ -311,7 +311,7 @@ describe("ordinary HTML preview transport", () => {
     );
     vi.stubGlobal("fetch", fetchAsset);
     const { view } = mount(request, html);
-    view.assetBaseUrl = "/__o__/canvas/documents/cv/index.html";
+    view.assetBaseUrl = "/__aurotrone__/canvas/documents/cv/index.html";
     await view.updateComplete;
     await canvas;
     await view.updateComplete;
@@ -326,7 +326,7 @@ describe("ordinary HTML preview transport", () => {
     });
     expect(request).toHaveBeenCalledWith("canvas.document.preview", { html }, expect.anything());
     expect(fetchAsset.mock.calls[0]?.[0]).toMatchObject({
-      pathname: "/__o__/canvas/documents/cv/chart.svg",
+      pathname: "/__aurotrone__/canvas/documents/cv/chart.svg",
     });
     vi.unstubAllGlobals();
   });

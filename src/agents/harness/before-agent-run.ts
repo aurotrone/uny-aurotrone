@@ -42,6 +42,6 @@ export function buildAgentRunBlockedUserMessage(runId: string, block: AgentRunBl
     content: [{ type: "text" as const, text: block.message }],
     timestamp,
     idempotencyKey: `hook-block:before_agent_run:user:${runId}`,
-    __o: { beforeAgentRunBlocked: { blockedBy: block.blockedBy, blockedAt: timestamp } },
+    __aurotrone: { beforeAgentRunBlocked: { blockedBy: block.blockedBy, blockedAt: timestamp } },
   };
 }

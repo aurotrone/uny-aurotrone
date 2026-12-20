@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginMetadataSnapshotScopeRunner } from "../plugins/current-plugin-metadata-snapshot.js";
 import { recordPluginSdkDeprecatedImport } from "../plugins/sdk-deprecated-imports.js";
 import { buildPluginSdkDeprecationNotices } from "../plugins/sdk-deprecation-notices.js";
@@ -10,7 +10,7 @@ import { collectWorkspaceStatusHealthFindings } from "./doctor-workspace-status.
 const hookNotice = { pluginId: "legacy-plugin", code: "hook-only", message: "is hook-only" };
 
 const mocks = vi.hoisted(() => ({
-  listAgentIds: vi.fn<(_cfg: OConfig) => string[]>(() => ["default"]),
+  listAgentIds: vi.fn<(_cfg: AurotroneConfig) => string[]>(() => ["default"]),
   resolveAgentWorkspaceDir: vi.fn(),
   buildPluginRegistrySnapshotReport: vi.fn(),
   buildPluginCompatibilityNotices: vi.fn(),
@@ -18,7 +18,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("../agents/agent-scope.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../agents/agent-scope.js")>()),
-  listAgentIds: (cfg: OConfig) => mocks.listAgentIds(cfg),
+  listAgentIds: (cfg: AurotroneConfig) => mocks.listAgentIds(cfg),
   resolveAgentWorkspaceDir: (...args: unknown[]) => mocks.resolveAgentWorkspaceDir(...args),
 }));
 
@@ -57,7 +57,7 @@ describe("collectWorkspaceStatusHealthFindings", () => {
       };
     });
     const pluginId = "sdk-fixture";
-    recordPluginSdkDeprecatedImport(pluginId, "o/plugin-sdk/agent-runtime");
+    recordPluginSdkDeprecatedImport(pluginId, "aurotrone/plugin-sdk/agent-runtime");
     recordPluginSdkDeprecationUsage(pluginId, "earlier", "earlier", "current", "2026-12-31");
     mocks.buildPluginCompatibilityNotices.mockImplementation(({ report }) => {
       expect(activeWorkspace).toBe(report.workspaceDir);

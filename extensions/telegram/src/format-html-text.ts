@@ -1,5 +1,5 @@
-import { FILE_REF_EXTENSIONS_WITH_TLD, tokenizeHtmlTags } from "o/plugin-sdk/text-chunking";
-import { escapeRegExp } from "o/plugin-sdk/text-utility-runtime";
+import { FILE_REF_EXTENSIONS_WITH_TLD, tokenizeHtmlTags } from "aurotrone/plugin-sdk/text-chunking";
+import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { escapeTelegramHtml } from "./format-html.js";
 
 let fileReferencePatterns: { standalone: RegExp; orphanedTld: RegExp } | undefined;

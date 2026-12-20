@@ -5,7 +5,7 @@ import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { LAUNCH_AGENT_ENV_FILE_HEADER } from "../daemon/launchd-env-wrapper.js";
 import { runGatewayServicesHealth } from "../flows/doctor-health-contribution-runners.gateway.js";
 import { prepareDoctorInteractiveMaintenance } from "../flows/doctor-health-startup.js";
@@ -31,10 +31,10 @@ vi.mock("../daemon/service.js", () => ({
 }));
 vi.mock("../daemon/launchd.js", async (importActual) => {
   const actual = await importActual<typeof import("../daemon/launchd.js")>();
-  mocks.findJobs = vi.fn(actual.findStaleOUpdateLaunchdJobs);
+  mocks.findJobs = vi.fn(actual.findStaleAurotroneUpdateLaunchdJobs);
   return {
     ...actual,
-    findStaleOUpdateLaunchdJobs: mocks.findJobs,
+    findStaleAurotroneUpdateLaunchdJobs: mocks.findJobs,
   };
 });
 vi.mock("../daemon/launchd-exec.js", async (importOriginal) => ({
@@ -42,8 +42,8 @@ vi.mock("../daemon/launchd-exec.js", async (importOriginal) => ({
   execLaunchctl: mocks.execLaunchctl,
 }));
 // mock-isolation: keep real service locks in this test invocation's temporary directory.
-vi.mock("../infra/tmp-o-dir.js", async () => ({
-  resolvePreferredOTmpDir: (await import("node:os")).tmpdir,
+vi.mock("../infra/tmp-aurotrone-dir.js", async () => ({
+  resolvePreferredAurotroneTmpDir: (await import("node:os")).tmpdir,
 }));
 // mock-isolation: foreign launchd inventory is a separate native boundary from env-file repair.
 vi.mock("./doctor-foreign-launchd-jobs.js", () => ({ noteMacForeignLaunchdJobs: async () => {} }));
@@ -83,7 +83,7 @@ it.each(["gateway", "node"])(
     vi.stubEnv("AUROTRONE_HOME", undefined);
     vi.stubEnv("AUROTRONE_PROFILE", "quoteproof");
     vi.stubEnv("AUROTRONE_LAUNCHD_LABEL", undefined);
-    const label = kind === "node" ? "ai.o.node.quoteproof" : "ai.o.quoteproof";
+    const label = kind === "node" ? "ai.aurotrone.node.quoteproof" : "ai.aurotrone.quoteproof";
     const directory = path.join(home, ".aurotrone-quoteproof", "service-env");
     const file = path.join(directory, `${label}.env`);
     fs.mkdirSync(directory, { recursive: true });
@@ -156,7 +156,7 @@ it.each([
   { repair: true, yes: true },
 ])("reports ambiguous quote shapes without auto-approving them: %j", async (options) => {
   const home = tempDirs.make("doctor-env-quotes-");
-  const file = path.join(home, ".aurotrone", "service-env", "ai.o.gateway.env");
+  const file = path.join(home, ".aurotrone", "service-env", "ai.aurotrone.gateway.env");
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const before = `${LAUNCH_AGENT_ENV_FILE_HEADER}\nexport API_KEY='"synthetic-private-key"'\n`;
   fs.writeFileSync(file, before, { mode: 0o600 });
@@ -174,7 +174,7 @@ it.each([
 it("does not overwrite service env changed while the operator considers the repair", async () => {
   const home = tempDirs.make("doctor-env-quotes-");
   const directory = path.join(home, ".aurotrone", "service-env");
-  const file = path.join(directory, "ai.o.gateway.env");
+  const file = path.join(directory, "ai.aurotrone.gateway.env");
   fs.mkdirSync(directory, { recursive: true });
   fs.writeFileSync(file, `${LAUNCH_AGENT_ENV_FILE_HEADER}\nexport AWS_REGION='"us-east-1"'\n`);
   const replacement = `${LAUNCH_AGENT_ENV_FILE_HEADER}\nexport AWS_REGION='eu-west-1'\n`;
@@ -187,15 +187,15 @@ it("does not overwrite service env changed while the operator considers the repa
   };
   await noteMacGatewayPlatformWarnings({}, prompter, { HOME: home });
   expect(fs.readFileSync(file, "utf8")).toBe(replacement);
-  expect(fs.readdirSync(directory)).toEqual(["ai.o.gateway.env"]);
+  expect(fs.readdirSync(directory)).toEqual(["ai.aurotrone.gateway.env"]);
   expect(JSON.stringify(mocks.note.mock.calls)).toContain("rerun doctor");
 });
 
 beforeEach(() => {
   vi.clearAllMocks();
   Object.defineProperty(process, "platform", { ...platformDescriptor, value: "darwin" });
-  vi.stubEnv("HOME", "/tmp/o-doctor-host");
-  vi.stubEnv("AUROTRONE_STATE_DIR", "/tmp/o-doctor-host-state");
+  vi.stubEnv("HOME", "/tmp/aurotrone-doctor-host");
+  vi.stubEnv("AUROTRONE_STATE_DIR", "/tmp/aurotrone-doctor-host-state");
   vi.spyOn(fs, "existsSync").mockReturnValue(false);
   mocks.runExec.mockResolvedValue({ stdout: "", stderr: "" });
   mocks.readCommand.mockResolvedValue(null);
@@ -216,7 +216,7 @@ describe("macOS Gateway environment warnings", () => {
       stdout: name === "AUROTRONE_GATEWAY_TOKEN" ? " \tlaunchctl-token\n" : " \n",
       stderr: "",
     }));
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         auth: {
           token: "config-token",
@@ -244,7 +244,7 @@ describe("macOS Gateway environment warnings", () => {
       stdout: name === "AUROTRONE_GATEWAY_PASSWORD" ? " \tlaunchctl-password\n" : " \n",
       stderr: "",
     }));
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         auth: {
           password: { source: "env", provider: "default", id: "AUROTRONE_GATEWAY_PASSWORD" },
@@ -269,7 +269,7 @@ describe("macOS Gateway environment warnings", () => {
   it("does nothing on non-darwin platforms", async () => {
     Object.defineProperty(process, "platform", { ...platformDescriptor, value: "linux" });
     mocks.runExec.mockResolvedValue({ stdout: "launchctl-token", stderr: "" });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         auth: {
           token: "config-token",
@@ -285,7 +285,7 @@ describe("macOS Gateway environment warnings", () => {
 
   it("bounds launchctl getenv calls and ignores timeout failures", async () => {
     mocks.runExec.mockRejectedValue(new Error("timed out"));
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         auth: {
           token: "config-token",
@@ -317,7 +317,7 @@ describe("macOS stale updater warnings", () => {
     vi.stubEnv("AUROTRONE_PROFILE", "caller");
     vi.stubEnv("AUROTRONE_CONFIG_PATH", "/tmp/caller.json");
     mocks.readCommand.mockResolvedValue({
-      programArguments: ["node", "o.mjs", "gateway"],
+      programArguments: ["node", "aurotrone.mjs", "gateway"],
       environment: { HOME: "/tmp/service-home" },
     });
     await collectGatewayPlatformWarnings({});
@@ -345,8 +345,8 @@ describe("macOS stale updater warnings", () => {
   });
   it("uses service env for gateway platform stale updater warnings", async () => {
     const serviceEnv = {
-      AUROTRONE_STATE_DIR: "/tmp/o-daemon",
-      AUROTRONE_LAUNCHD_LABEL: "ai.o.manual-update.gateway",
+      AUROTRONE_STATE_DIR: "/tmp/aurotrone-daemon",
+      AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.manual-update.gateway",
     };
     mocks.readCommand.mockResolvedValue({
       programArguments: ["/bin/node", "cli", "gateway"],
@@ -360,9 +360,9 @@ describe("macOS stale updater warnings", () => {
     expect(mocks.readCommand).toHaveBeenCalledTimes(1);
     expect(mocks.findJobs).toHaveBeenCalledWith(
       expect.objectContaining({
-        HOME: "/tmp/o-doctor-host",
-        AUROTRONE_STATE_DIR: "/tmp/o-daemon",
-        AUROTRONE_LAUNCHD_LABEL: "ai.o.manual-update.gateway",
+        HOME: "/tmp/aurotrone-doctor-host",
+        AUROTRONE_STATE_DIR: "/tmp/aurotrone-daemon",
+        AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.manual-update.gateway",
       }),
     );
   });
@@ -371,8 +371,8 @@ describe("macOS stale updater warnings", () => {
     mocks.execLaunchctl.mockResolvedValue({
       code: 0,
       stdout: [
-        "- 127 ai.o.update.2026.5.12",
-        "- 0 ai.o.manual-update.1717168800",
+        "- 127 ai.aurotrone.update.2026.5.12",
+        "- 0 ai.aurotrone.manual-update.1717168800",
       ].join("\n"),
       stderr: "",
     });
@@ -383,8 +383,8 @@ describe("macOS stale updater warnings", () => {
     const [message, title] = expectDefined<unknown[]>(mocks.note.mock.calls[0], "note call 0");
     expect(title).toBe("Gateway (macOS)");
     expect(message).toContain("Stale Aurotrone updater launchd job(s) detected");
-    expect(message).toContain("ai.o.update.2026.5.12");
-    expect(message).toContain("ai.o.manual-update.1717168800");
+    expect(message).toContain("ai.aurotrone.update.2026.5.12");
+    expect(message).toContain("ai.aurotrone.manual-update.1717168800");
     expect(message).toContain("launchctl remove <label>");
     expect(message).toContain("aurotrone gateway restart");
   });
@@ -415,14 +415,14 @@ describe("collectGatewayPlatformWarnings", () => {
   it.each([false, true])(
     "reports only the active state's launch-agent marker (present: %s)",
     async (activeMarkerExists) => {
-      const activeMarker = "/tmp/o-doctor-host-state/disable-launchagent";
-      const defaultMarker = "/tmp/o-doctor-host/.aurotrone/disable-launchagent";
+      const activeMarker = "/tmp/aurotrone-doctor-host-state/disable-launchagent";
+      const defaultMarker = "/tmp/aurotrone-doctor-host/.aurotrone/disable-launchagent";
       vi.mocked(fs.existsSync).mockImplementation(
         (candidate) =>
           candidate === defaultMarker || (candidate === activeMarker && activeMarkerExists),
       );
       mocks.readCommand.mockResolvedValue({
-        environment: { HOME: "/tmp/o-doctor-service" },
+        environment: { HOME: "/tmp/aurotrone-doctor-service" },
       });
 
       const warnings = await collectGatewayPlatformWarnings({});
@@ -449,7 +449,7 @@ describe("noteStartupOptimizationHints", () => {
 
   it("does not warn when the CLI compile cache is configured", () => {
     noteStartupOptimizationHints({
-      NODE_COMPILE_CACHE: "/var/tmp/o-compile-cache",
+      NODE_COMPILE_CACHE: "/var/tmp/aurotrone-compile-cache",
     });
 
     expect(mocks.note).not.toHaveBeenCalled();
@@ -457,7 +457,7 @@ describe("noteStartupOptimizationHints", () => {
 
   it("warns when the CLI compile cache is under /tmp", () => {
     noteStartupOptimizationHints({
-      NODE_COMPILE_CACHE: "/tmp/o-compile-cache",
+      NODE_COMPILE_CACHE: "/tmp/aurotrone-compile-cache",
     });
 
     expect(mocks.note).toHaveBeenCalledTimes(1);
@@ -467,15 +467,15 @@ describe("noteStartupOptimizationHints", () => {
       [
         "- NODE_COMPILE_CACHE points to /tmp; use /var/tmp so cache survives reboots and warms startup reliably.",
         "- Optional cache for CLI commands only (not Gateway services):",
-        "  export NODE_COMPILE_CACHE=/var/tmp/o-compile-cache",
-        "  mkdir -p /var/tmp/o-compile-cache",
+        "  export NODE_COMPILE_CACHE=/var/tmp/aurotrone-compile-cache",
+        "  mkdir -p /var/tmp/aurotrone-compile-cache",
       ].join("\n"),
     );
   });
 
   it("warns when compile cache is disabled via env override", () => {
     noteStartupOptimizationHints({
-      NODE_COMPILE_CACHE: "/var/tmp/o-compile-cache",
+      NODE_COMPILE_CACHE: "/var/tmp/aurotrone-compile-cache",
       NODE_DISABLE_COMPILE_CACHE: "1",
     });
 
@@ -485,8 +485,8 @@ describe("noteStartupOptimizationHints", () => {
       [
         "- NODE_DISABLE_COMPILE_CACHE is set; startup compile cache is disabled.",
         "- Optional cache for CLI commands only (not Gateway services):",
-        "  export NODE_COMPILE_CACHE=/var/tmp/o-compile-cache",
-        "  mkdir -p /var/tmp/o-compile-cache",
+        "  export NODE_COMPILE_CACHE=/var/tmp/aurotrone-compile-cache",
+        "  mkdir -p /var/tmp/aurotrone-compile-cache",
         "  unset NODE_DISABLE_COMPILE_CACHE",
       ].join("\n"),
     );
@@ -496,7 +496,7 @@ describe("noteStartupOptimizationHints", () => {
     Object.defineProperty(process, "platform", { ...platformDescriptor, value: "win32" });
 
     noteStartupOptimizationHints({
-      NODE_COMPILE_CACHE: "/tmp/o-compile-cache",
+      NODE_COMPILE_CACHE: "/tmp/aurotrone-compile-cache",
     });
 
     expect(mocks.note).not.toHaveBeenCalled();
@@ -507,7 +507,7 @@ describe("noteStartupOptimizationHints", () => {
     vi.mocked(os.totalmem).mockReturnValue(32 * 1024 ** 3);
 
     noteStartupOptimizationHints({
-      NODE_COMPILE_CACHE: "/tmp/o-compile-cache",
+      NODE_COMPILE_CACHE: "/tmp/aurotrone-compile-cache",
     });
 
     expect(mocks.note).not.toHaveBeenCalled();

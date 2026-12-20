@@ -1,6 +1,6 @@
 import "./monitor-helpers.test-support.js";
 import "./monitor-onchar.test-support.js";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
 import { beforeEach, describe, expect, it } from "vitest";
 import { setMattermostRuntime } from "../runtime.js";
 import type { ResolvedMattermostAccount } from "./accounts.js";

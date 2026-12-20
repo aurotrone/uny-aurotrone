@@ -23,7 +23,7 @@ const context = {
   lockDigest: "d".repeat(64),
   environmentDigest: "e".repeat(64),
 };
-const sql = "src/state/o-state-schema.sql";
+const sql = "src/state/aurotrone-state-schema.sql";
 const catalog = "src/state/postgres-schema.generated/sqlite-state-catalogs.json";
 const locale = "ui/src/i18n/.i18n/fr.tm.jsonl";
 const owner = { file: "src/fixture.test.ts", project: "fixture", pool: "forks" };
@@ -50,7 +50,7 @@ function prepareCompilerFixture(root: string, extraEntries: string[] = []) {
     "src/gateway/control-ui-public-session-card-render.ts",
     "src/agents/prepared-model-catalog.worker.ts",
     "src/infra/sqlite-store.worker.ts",
-    "src/state/o-state.worker.ts",
+    "src/state/aurotrone-state.worker.ts",
     "src/commands/doctor-database-engine-inspection.worker.ts",
     "src/snapshot/database-backup.worker.ts",
     "src/infra/database-engine/port-command.entry.worker.ts",
@@ -86,7 +86,7 @@ function prepareCompilerFixture(root: string, extraEntries: string[] = []) {
   );
   writeFixture(
     root,
-    "src/state/o-state-schema.ts",
+    "src/state/aurotrone-state-schema.ts",
     "export const AUROTRONE_STATE_SCHEMA_SQL = '';",
   );
   writeFixture(
@@ -117,7 +117,7 @@ it("rebuilds watched SQL and arriving locale inputs through the compiler cache a
       root,
       "fixture.ts",
       `import {parentPort} from 'node:worker_threads';
-import {AUROTRONE_STATE_SCHEMA_SQL} from './src/state/o-state-schema.ts';
+import {AUROTRONE_STATE_SCHEMA_SQL} from './src/state/aurotrone-state-schema.ts';
 import {PUBLIC_SESSION_LOCALES} from './src/gateway/control-ui-public-session-locales.ts';
 import {catalog} from './src/state/postgres-schema.generated/sqlite-state-catalogs.ts';
 parentPort.postMessage({sql:AUROTRONE_STATE_SCHEMA_SQL,locale:PUBLIC_SESSION_LOCALES.fr,catalog});`,

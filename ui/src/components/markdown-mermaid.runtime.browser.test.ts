@@ -223,7 +223,7 @@ click B "https://example.invalid/mermaid-link"`;
 
 it("keeps untrusted alternatives inert and retires metadata when the source changes", async () => {
   await import("./markdown-mermaid.tsx");
-  const element = document.createElement("o-mermaid");
+  const element = document.createElement("aurotrone-mermaid");
   document.body.append(element);
   const authored =
     "flowchart LR\naccTitle: Audit 🧪\naccDescr: Inspect <img src=x onerror=alert(1)> before allowing the request.\nA --> B";

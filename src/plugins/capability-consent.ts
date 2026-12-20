@@ -1,6 +1,6 @@
 import path from "node:path";
 import { assertConfigWriteAllowedInCurrentMode } from "../config/config-write-guard.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   PluginAcceptedDeclaredSurface,
   PluginInstallRecord,
@@ -127,7 +127,7 @@ function throwManagedPluginCapabilityConsentRequired(
 }
 
 export async function resolvePluginCapabilityConsent(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   pluginId: string;
   env?: NodeJS.ProcessEnv;
   acknowledge?: PluginCapabilityConsentAcknowledgment;
@@ -231,7 +231,7 @@ export async function resolvePluginCapabilityConsent(params: {
 }
 
 export function createManagedPluginArtifactConsentHandler(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   source: PluginInstallRecord["source"];
   env?: NodeJS.ProcessEnv;
   spec?: string;

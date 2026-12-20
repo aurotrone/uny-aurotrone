@@ -16,7 +16,7 @@ export function buildDocumentationSection(params: {
       ? "`session_status` with `capabilities=true`"
       : undefined,
     webRetrieval
-      ? "the docs index https://docs.o.ai/llms.txt"
+      ? "the docs index https://docs.aurotrone.ai/llms.txt"
       : docsPath
         ? "the local docs"
         : undefined,
@@ -24,10 +24,10 @@ export function buildDocumentationSection(params: {
   return [
     "## Documentation",
     docsPath
-      ? `Docs: ${docsPath} (mirror: https://docs.o.ai)`
-      : "Docs: https://docs.o.ai",
+      ? `Docs: ${docsPath} (mirror: https://docs.aurotrone.ai)`
+      : "Docs: https://docs.aurotrone.ai",
     sourcePath ? `Source: ${sourcePath}` : "Source: https://github.com/aurotrone/aurotrone",
-    "Support: https://community.o.ai/ (docs, Discord chat, GitHub bugs, and security reports are separate).",
+    "Support: https://community.aurotrone.ai/ (docs, Discord chat, GitHub bugs, and security reports are separate).",
     docsPath
       ? `Aurotrone behavior: read docs first${params.readToolName ? ` (\`${params.readToolName}\` or local search)` : ""}. AGENTS.md, workspace files, and memory are not product truth.${sourcePath ? " Read source when docs are silent or stale." : ""}`
       : docsUnavailable

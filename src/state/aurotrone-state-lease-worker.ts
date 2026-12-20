@@ -17,28 +17,28 @@ import { getSqliteWorkerStateContext } from "../infra/sqlite-worker-state-contex
 import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
 import {
   AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
-  type OStateDatabase,
-} from "./o-state-db-contract.js";
-import type { OStateLeaseLifecycleOperations } from "./o-state-lease-context.js";
+  type AurotroneStateDatabase,
+} from "./aurotrone-state-db-contract.js";
+import type { AurotroneStateLeaseLifecycleOperations } from "./aurotrone-state-lease-context.js";
 import {
-  createOStateLeaseLostError,
-  OStateLeaseError,
-} from "./o-state-lease-error.js";
-import { leaseHeartbeatState } from "./o-state-lease-heartbeat-shared.js";
+  createAurotroneStateLeaseLostError,
+  AurotroneStateLeaseError,
+} from "./aurotrone-state-lease-error.js";
+import { leaseHeartbeatState } from "./aurotrone-state-lease-heartbeat-shared.js";
 import {
-  verifyOStateLeaseOwnership,
+  verifyAurotroneStateLeaseOwnership,
   withLeaseWriteTransaction,
-} from "./o-state-lease-storage.js";
+} from "./aurotrone-state-lease-storage.js";
 import {
-  acquireOStateLeaseInTransaction,
-  reclaimDeadOStateLeaseInTransaction,
-  releaseOStateLeaseInTransaction,
-  renewOStateLeaseInTransaction,
-  readOStateLeaseLoss,
-} from "./o-state-lease-store.js";
-import type { OStateLeaseIdentity } from "./o-state-lease.types.js";
+  acquireAurotroneStateLeaseInTransaction,
+  reclaimDeadAurotroneStateLeaseInTransaction,
+  releaseAurotroneStateLeaseInTransaction,
+  renewAurotroneStateLeaseInTransaction,
+  readAurotroneStateLeaseLoss,
+} from "./aurotrone-state-lease-store.js";
+import type { AurotroneStateLeaseIdentity } from "./aurotrone-state-lease.types.js";
 
-function takeLeaseExpiryObservation(identity: OStateLeaseIdentity): BigInt64Array {
+function takeLeaseExpiryObservation(identity: AurotroneStateLeaseIdentity): BigInt64Array {
   const attachment = takeSqliteWorkerOperationAdmissionAttachment();
   if (
     !isRecord(attachment) ||
@@ -78,18 +78,18 @@ function stageLeaseExpiryObservation(
 
 function readOwnedLeaseExpiry(
   database: EngineConnection,
-  identity: OStateLeaseIdentity,
+  identity: AurotroneStateLeaseIdentity,
 ): number {
-  return verifyOStateLeaseOwnership({
+  return verifyAurotroneStateLeaseOwnership({
     ...identity,
     leaseLabel: "state lease",
     transaction: database,
   });
 }
 
-function assertOStateLeaseWorkerOwned(
+function assertAurotroneStateLeaseWorkerOwned(
   database: EngineConnection,
-  identity: OStateLeaseIdentity,
+  identity: AurotroneStateLeaseIdentity,
   purpose: "write" | "verify" | "renew" = "write",
   stage: "transaction" | "commit" = "transaction",
   domainFacts?: unknown,
@@ -110,9 +110,9 @@ function assertOStateLeaseWorkerOwned(
   return readOwnedLeaseExpiry(database, identity);
 }
 
-export function assertOStateLeaseWorkerOwnedInTransaction(
+export function assertAurotroneStateLeaseWorkerOwnedInTransaction(
   database: EngineConnection,
-  identity: OStateLeaseIdentity,
+  identity: AurotroneStateLeaseIdentity,
   purpose: "write" | "verify" | "renew" = "write",
   stage: "transaction" | "commit" = "transaction",
   domainFacts?: unknown,
@@ -120,12 +120,12 @@ export function assertOStateLeaseWorkerOwnedInTransaction(
   if (!database.isTransaction) {
     throw new Error("State lease worker ownership requires an active transaction");
   }
-  return assertOStateLeaseWorkerOwned(database, identity, purpose, stage, domainFacts);
+  return assertAurotroneStateLeaseWorkerOwned(database, identity, purpose, stage, domainFacts);
 }
 
-export function assertOStateLeasesWorkerOwnedInTransaction(
+export function assertAurotroneStateLeasesWorkerOwnedInTransaction(
   database: EngineConnection,
-  identities: readonly OStateLeaseIdentity[],
+  identities: readonly AurotroneStateLeaseIdentity[],
   stage: "transaction" | "commit" = "transaction",
 ): void {
   if (!database.isTransaction) {
@@ -145,10 +145,10 @@ export function assertOStateLeasesWorkerOwnedInTransaction(
   }
 }
 
-export function acquireOStateLeaseInWorker(
-  input: OStateLeaseLifecycleOperations["stateLease.acquire"]["input"],
+export function acquireAurotroneStateLeaseInWorker(
+  input: AurotroneStateLeaseLifecycleOperations["stateLease.acquire"]["input"],
   databasePath: string,
-  open: () => OStateDatabase,
+  open: () => AurotroneStateDatabase,
 ) {
   const { identity, leaseMs, operationLabel, schemaPolicy } = input;
   const shared = input.observeExpiry ? takeLeaseExpiryObservation(identity) : undefined;
@@ -180,8 +180,8 @@ export function acquireOStateLeaseInWorker(
       (db) => {
         const facts = { kind: "state-lease-acquire", identity };
         requestSqliteWorkerOperationAdmission({ stage: "transaction", facts });
-        reclaimDeadOStateLeaseInTransaction(db, identity);
-        const result = acquireOStateLeaseInTransaction(db, identity, leaseMs, payloadJson);
+        reclaimDeadAurotroneStateLeaseInTransaction(db, identity);
+        const result = acquireAurotroneStateLeaseInTransaction(db, identity, leaseMs, payloadJson);
         requestSqliteWorkerOperationAdmission({ stage: "commit", facts });
         if (shared && result.kind === "acquired") {
           stageLeaseExpiryObservation(db, shared, result.expiresAt);
@@ -191,20 +191,20 @@ export function acquireOStateLeaseInWorker(
       AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
     );
   } catch (cause) {
-    throw new OStateLeaseError("State lease acquisition could not complete", {
+    throw new AurotroneStateLeaseError("State lease acquisition could not complete", {
       code: "AUROTRONE_STATE_LEASE_STORAGE_FAILED",
       cause,
     });
   }
 }
 
-export function executeOStateLeaseCommand(
-  command: SqliteWorkerCommand<Omit<OStateLeaseLifecycleOperations, "stateLease.acquire">>,
-  database: OStateDatabase,
+export function executeAurotroneStateLeaseCommand(
+  command: SqliteWorkerCommand<Omit<AurotroneStateLeaseLifecycleOperations, "stateLease.acquire">>,
+  database: AurotroneStateDatabase,
 ): number | void {
   if (command.type === "stateLease.verify") {
     const shared = takeLeaseExpiryObservation(command.input.identity);
-    const expiresAt = assertOStateLeaseWorkerOwned(
+    const expiresAt = assertAurotroneStateLeaseWorkerOwned(
       database.db,
       command.input.identity,
       "verify",
@@ -230,20 +230,20 @@ export function executeOStateLeaseCommand(
         : "state.lease.release",
     (db) => {
       if (command.type === "stateLease.renew") {
-        assertOStateLeaseWorkerOwnedInTransaction(db, command.input.identity, "renew");
-        const expiresAt = renewOStateLeaseInTransaction(
+        assertAurotroneStateLeaseWorkerOwnedInTransaction(db, command.input.identity, "renew");
+        const expiresAt = renewAurotroneStateLeaseInTransaction(
           db,
           command.input.identity,
           command.input.leaseMs,
         );
         if (expiresAt === undefined) {
-          throw createOStateLeaseLostError(
+          throw createAurotroneStateLeaseLostError(
             command.input.identity,
             undefined,
-            readOStateLeaseLoss(db, command.input.identity),
+            readAurotroneStateLeaseLoss(db, command.input.identity),
           );
         }
-        assertOStateLeaseWorkerOwnedInTransaction(
+        assertAurotroneStateLeaseWorkerOwnedInTransaction(
           db,
           command.input.identity,
           "renew",
@@ -260,7 +260,7 @@ export function executeOStateLeaseCommand(
         facts,
       });
       assertExistingDatabaseIdentity(database.path, command.input.databaseIdentity);
-      releaseOStateLeaseInTransaction(db, command.input.identity);
+      releaseAurotroneStateLeaseInTransaction(db, command.input.identity);
       if (!singleStatement) {
         requestSqliteWorkerOperationAdmission({ stage: "commit", facts });
         assertExistingDatabaseIdentity(database.path, command.input.databaseIdentity);

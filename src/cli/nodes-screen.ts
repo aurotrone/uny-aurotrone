@@ -28,7 +28,7 @@ export function parseScreenRecordPayload(value: unknown) {
 
 export function screenRecordTempPath(opts: { ext: string; tmpDir?: string; id?: string }) {
   const { tmpDir, id, ext } = resolveTempPathParts(opts);
-  return path.join(tmpDir, `o-screen-record-${id}${ext}`);
+  return path.join(tmpDir, `aurotrone-screen-record-${id}${ext}`);
 }
 
 export function screenSnapshotFormatForPath(filePath: string): "png" | "jpeg" | undefined {
@@ -41,5 +41,5 @@ export function screenSnapshotFormatForPath(filePath: string): "png" | "jpeg" | 
 
 export function screenSnapshotTempPath(opts: { ext: string; tmpDir?: string; id?: string }) {
   const { tmpDir, id, ext } = resolveTempPathParts(opts);
-  return path.join(tmpDir, `o-screen-snapshot-${id}${ext}`);
+  return path.join(tmpDir, `aurotrone-screen-snapshot-${id}${ext}`);
 }

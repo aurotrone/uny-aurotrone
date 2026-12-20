@@ -3,7 +3,7 @@ import type { MemoryOriginClass } from "../../../../packages/memory-host-sdk/src
 import { sanitizeModelSpecialTokens } from "../../../security/external-content.js";
 import { hasInterSessionUserProvenance } from "../../../sessions/input-provenance.js";
 import { prepareAssistantTranscriptText } from "../../../shared/chat-message-content.js";
-import { isODeliveryMirrorAssistantMessage } from "../../../shared/transcript-only-o-assistant.js";
+import { isAurotroneDeliveryMirrorAssistantMessage } from "../../../shared/transcript-only-aurotrone-assistant.js";
 
 const SESSION_MEMORY_TOOL_DIRECTIVE_PREFIX = String.raw`(?:(?:\|DSML\|)|(?:\uFF5CDSML\uFF5C))?`;
 const SESSION_MEMORY_TOOL_DIRECTIVE_KIND = String.raw`(?:tool_calls?|function_calls?|tool_use_error)`;
@@ -103,7 +103,7 @@ function renderSessionMemoryRecords(events: readonly unknown[]): SessionMemoryRe
       continue;
     }
     if (
-      isODeliveryMirrorAssistantMessage(record.message) &&
+      isAurotroneDeliveryMirrorAssistantMessage(record.message) &&
       sanitized === lastAssistantText
     ) {
       continue;

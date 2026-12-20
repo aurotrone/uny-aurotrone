@@ -1,12 +1,12 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { OPluginApi, ProviderRuntimeModel } from "o/plugin-sdk/plugin-entry";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { AurotronePluginApi, ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
 
 const loadOllamaStreamRuntime = createLazyRuntimeModule(() => import("./stream.runtime.js"));
 
 export type OllamaLocalService = {
   providerId: string;
-  acquire: OPluginApi["runtime"]["llm"]["acquireLocalService"];
+  acquire: AurotronePluginApi["runtime"]["llm"]["acquireLocalService"];
 };
 
 export function createLazyConfiguredOllamaStreamFn(params: {

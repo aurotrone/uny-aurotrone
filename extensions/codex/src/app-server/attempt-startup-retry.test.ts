@@ -37,7 +37,7 @@ const cleanups: Array<() => void | Promise<void>> = [];
 async function createStartupFailureFixture(
   mode: "transient" | "persistent" | "overload" | "refusal",
 ) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-codex-startup-retry-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-startup-retry-"));
   tempRoots.add(root);
   const fixturePath = path.join(root, "startup-failure.mjs");
   const spawnCountPath = path.join(root, "spawn-count");
@@ -67,7 +67,7 @@ async function createStartupFailureFixture(
       '      process.stdout.write(`${JSON.stringify({ id: message.id, error: { code: -32001, message: "Server overloaded; retry later." } })}\\n`);',
       "      return;",
       "    }",
-      '    const result = { initialize: { userAgent: "o/0.149.0 (macOS; test)" },',
+      '    const result = { initialize: { userAgent: "aurotrone/0.149.0 (macOS; test)" },',
       '      "config/read": { config: {}, origins: {}, layers: [] },',
       '      "configRequirements/read": { requirements: null }, "skills/list": { data: [] }',
       `    }[message.method] ?? ${JSON.stringify(threadStartResult("thread-recovered", "/repo"))};`,

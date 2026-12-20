@@ -11,7 +11,7 @@ import type {
   VideoDescriptionResult,
 } from "../../packages/media-understanding-common/src/types.js";
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ProviderResolveSyntheticAuthContext } from "../plugins/provider-external-auth.types.js";
 import type {
   AudioTranscriptionRequest,
@@ -24,7 +24,7 @@ export type AudioTranscriptionConfigContext = Pick<
   AudioTranscriptionRequest,
   "baseUrl" | "headers" | "request" | "model"
 > & {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
   profile?: string;
@@ -55,10 +55,10 @@ export type ImagesDescriptionRequest = {
   preparedModelRuntime?: Readonly<{
     agentDir: string;
     workspaceDir?: string;
-    config: OConfig;
+    config: AurotroneConfig;
     createStores: () => unknown;
   }>;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 };
 
 export type StructuredExtractionRequest = Omit<

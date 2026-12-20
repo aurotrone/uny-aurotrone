@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { buildBootstrapContextFiles } from "../agents/embedded-agent-helpers/bootstrap.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { noteBootstrapFileSize } from "./doctor-bootstrap-size.js";
 
 const { note, diagnostics } = vi.hoisted(() => ({ note: vi.fn(), diagnostics: vi.fn() }));
@@ -21,7 +21,7 @@ function file(name: string, size: number, path = `/tmp/workspace/${name}`) {
 async function message(
   bootstrapFiles: ReturnType<typeof file>[],
   sizes: number[],
-  defaults: NonNullable<OConfig["agents"]>["defaults"],
+  defaults: NonNullable<AurotroneConfig["agents"]>["defaults"],
 ) {
   diagnostics.mockResolvedValue({
     bootstrapFiles,

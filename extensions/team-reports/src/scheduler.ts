@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { OPluginServiceContextV2 } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginServiceContextV2 } from "aurotrone/plugin-sdk/plugin-entry";
 import type { TeamReportsConfig } from "./config.js";
 import { DAY_MS, describePeriod } from "./periods.js";
 import { REPORT_RUN_TIMEOUT_MS, type ReportRunRequest } from "./run-worker-contract.js";
@@ -62,7 +62,7 @@ export class TeamReportsScheduler {
       resolved: ResolvedTeamReportsConfig;
       store: TeamReportsStore;
       llm: SummaryLlm;
-      context: Pick<OPluginServiceContextV2, "logger" | "serviceHealth" | "scheduler">;
+      context: Pick<AurotronePluginServiceContextV2, "logger" | "serviceHealth" | "scheduler">;
       runReports: (params: ReportRunRequest) => Promise<Record<string, SourceStatus>>;
       closeRunner: () => Promise<void>;
     },

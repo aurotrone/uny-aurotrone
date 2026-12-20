@@ -31,7 +31,7 @@ function readMessageTexts(scope: Parameters<typeof loadEvents>[0]): string[] {
 }
 
 async function prepareConsultTurn(label: string) {
-  const dir = tempDirs.make(`o-${label}-`);
+  const dir = tempDirs.make(`aurotrone-${label}-`);
   setTestEnvValue("AUROTRONE_STATE_DIR", dir);
   const storePath = path.join(dir, "sessions.sqlite");
   const sessionKey = `agent:${agentId}:${label}`;

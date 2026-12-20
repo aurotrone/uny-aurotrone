@@ -36,7 +36,7 @@ it.each([
   ["ok", 42, { setupCode: "ok", expiresAtMs: 42 }],
   ["", 0, undefined],
 ] as const)("validates pairing QR metadata %s", (setupCode, expiresAtMs, expected) => {
-  const channelData = { oPairingQr: { setupCode, expiresAtMs } };
+  const channelData = { aurotronePairingQr: { setupCode, expiresAtMs } };
   expect(readPairingQrReplyChannelData({ channelData })).toEqual(expected);
 });
 

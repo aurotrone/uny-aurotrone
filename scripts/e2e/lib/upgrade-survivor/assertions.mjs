@@ -157,7 +157,7 @@ function seedLegacySessionMetadata(stateDir) {
         resolvedSkills: [
           {
             name: "legacy-heavy-skill-cache",
-            filePath: "/tmp/o-old-package/skills/legacy-heavy-skill-cache/SKILL.md",
+            filePath: "/tmp/aurotrone-old-package/skills/legacy-heavy-skill-cache/SKILL.md",
           },
         ],
       },
@@ -167,7 +167,7 @@ function seedLegacySessionMetadata(stateDir) {
       ...entry(LEGACY_SESSION_GROUP_ID, 200),
       lastChannel: "slack",
       lastTo: "CUPGRADE",
-      ...(getScenario() === "acpx-o-tools-bridge" ? { acp: LEGACY_ACP_META } : {}),
+      ...(getScenario() === "acpx-aurotrone-tools-bridge" ? { acp: LEGACY_ACP_META } : {}),
     },
     [LEGACY_CHILD_KEY]: {
       ...entry("upgrade-policy-child", 300),
@@ -337,7 +337,7 @@ function runtimeDependencyFixtures(stateDir, versioned) {
     const root = path.join(
       stateDir,
       "plugin-runtime-deps",
-      versioned ? `o-${version}-${plugin}` : plugin,
+      versioned ? `aurotrone-${version}-${plugin}` : plugin,
     );
     return {
       stampPath: path.join(root, ".aurotrone-runtime-deps-stamp.json"),
@@ -380,7 +380,7 @@ async function seedState(packageRoot) {
       write(path.join(workspace, fileName), contents);
     }
   }
-  writeJson(path.join(workspace, "o-workspace-state.json"), {
+  writeJson(path.join(workspace, "aurotrone-workspace-state.json"), {
     version: 1,
     setupCompletedAt: "2026-04-01T00:00:00.000Z",
   });
@@ -392,7 +392,7 @@ async function seedState(packageRoot) {
     agentId: "main",
     title: "Existing user session",
   });
-  if (scenario === "acpx-o-tools-bridge") {
+  if (scenario === "acpx-aurotrone-tools-bridge") {
     writeJson(path.join(workspace, "state/my-job/cursor.json"), { lastProcessed: 41 });
     const id = "agent:main:acp:retained";
     writeJson(path.join(workspace, "state/sessions", `${encodeURIComponent(id)}.json`), {
@@ -619,12 +619,12 @@ function assertConfigSurvived() {
     }
   }
 
-  if (coverage && acceptsIntent(coverage, "acpx-o-tools-bridge")) {
+  if (coverage && acceptsIntent(coverage, "acpx-aurotrone-tools-bridge")) {
     const pluginAllow = config.plugins?.allow ?? [];
     assert(pluginAllow.includes("acpx"), "ACPX plugin allow entry missing");
     assert(config.plugins?.entries?.acpx?.enabled === true, "ACPX plugin entry changed");
     assert(
-      config.plugins?.entries?.acpx?.config?.AurotroneToolsMcpBridge === true,
+      config.plugins?.entries?.acpx?.config?.openAuroToolsMcpBridge === true,
       "ACPX Aurotrone tools bridge config changed",
     );
   }
@@ -724,7 +724,7 @@ function assertConfigSurvived() {
 
   if (coverage && acceptsIntent(coverage, "logging")) {
     assert(
-      config.logging?.file === "~/o-upgrade-survivor/gateway.jsonl",
+      config.logging?.file === "~/aurotrone-upgrade-survivor/gateway.jsonl",
       "logging.file tilde path changed",
     );
   }
@@ -745,7 +745,7 @@ function captureLegacyOperatorPendingDelivery([stateDir, artifactRoot]) {
   let witness;
   try {
     captureSessionArchives(stateDir, path.join(artifactRoot, "session-archives"));
-    readDatabase(path.join(stateDir, "agents/ops/agent/o-agent.sqlite"), (db) => {
+    readDatabase(path.join(stateDir, "agents/ops/agent/aurotrone-agent.sqlite"), (db) => {
       witness = { row: readLegacyOperatorPendingDelivery(db) };
     });
   } catch (error) {
@@ -772,7 +772,7 @@ function assertLegacyOperatorPendingDelivery([updateJson, updateErr, restartRout
   }
   let liveRow;
   let recoveredInputs = [];
-  readDatabase(path.join(stateDir, "agents/ops/agent/o-agent.sqlite"), (db) => {
+  readDatabase(path.join(stateDir, "agents/ops/agent/aurotrone-agent.sqlite"), (db) => {
     liveRow = readLegacyOperatorPendingDelivery(db);
     if (
       liveRow &&
@@ -880,7 +880,7 @@ function assertStateSurvived() {
     return;
   }
   assert(fs.existsSync(path.join(workspace, "IDENTITY.md")), "workspace identity file missing");
-  if (scenario === "acpx-o-tools-bridge") {
+  if (scenario === "acpx-aurotrone-tools-bridge") {
     assertStrict.deepEqual(readJson(path.join(workspace, "state/my-job/cursor.json")), {
       lastProcessed: 41,
     });
@@ -915,7 +915,7 @@ function assertStateSurvived() {
     }
   }
   if (scenario === "stale-source-plugin-shadow") {
-    const staleRoot = path.join(stateDir, "extensions", "opik-o");
+    const staleRoot = path.join(stateDir, "extensions", "opik-aurotrone");
     assert(
       fs.existsSync(path.join(staleRoot, "src", "index.ts")),
       "source-only plugin shadow fixture missing",
@@ -957,7 +957,7 @@ function assertAuthProfileMigrationSurvived(stateDir, stage) {
       `auth archive changed for ${source}`,
     );
   }
-  readDatabase(path.join(stateDir, "state", "o.sqlite"), (stateDatabase) => {
+  readDatabase(path.join(stateDir, "state", "aurotrone.sqlite"), (stateDatabase) => {
     const read = stateDatabase.prepare(
       "SELECT value_json FROM config_machine_state WHERE state_key = ?",
     );
@@ -1004,7 +1004,7 @@ function assertAuthProfileMigrationSurvived(stateDir, stage) {
 }
 
 function assertCronScheduledAuthorityMigrated(stateDir, stage) {
-  const databasePath = path.join(stateDir, "state", "o.sqlite");
+  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
   assert(
     !fs.existsSync(path.join(stateDir, "cron", "jobs.json")),
     "retired cron fixture store exists",
@@ -1095,7 +1095,7 @@ function assertMeetingTranscriptsMigrated(stateDir, stage) {
     "archived meeting transcript JSONL missing",
   );
 
-  const databasePath = path.join(stateDir, "state", "o.sqlite");
+  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
   readDatabase(databasePath, (db) => {
     const session = db
       .prepare(
@@ -1264,7 +1264,7 @@ function assertSessionMetadataMigrated(stateDir, stage) {
   assertStrict.equal(child?.sessionId, "upgrade-policy-child");
   assertStrict.deepEqual(child.inheritedToolAllow, ["message"]);
   assertStrict.equal(child.inheritedTelegramPostingRestrictions, undefined);
-  if (getScenario() === "acpx-o-tools-bridge") {
+  if (getScenario() === "acpx-aurotrone-tools-bridge") {
     assertStrict.deepEqual(
       readSavedAcpMetadata(stateDir, group),
       LEGACY_ACP_META,
@@ -1283,7 +1283,7 @@ function assertSessionMetadataMigrated(stateDir, stage) {
     );
   }
   if (source !== "file") {
-    const dbPath = path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+    const dbPath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
     readDatabase(dbPath, (db) => {
       const count = db.prepare(
         "SELECT COUNT(*) AS count FROM transcript_events WHERE session_id = ?",
@@ -1332,7 +1332,7 @@ function assertSessionMetadataMigrated(stateDir, stage) {
 }
 
 function readSavedAcpMetadata(stateDir, group) {
-  const dbPath = path.join(stateDir, "state", "o.sqlite");
+  const dbPath = path.join(stateDir, "state", "aurotrone.sqlite");
   if (!fs.existsSync(dbPath)) {
     return group.acp;
   }
@@ -1369,7 +1369,7 @@ function readSavedAcpMetadata(stateDir, group) {
 }
 
 function readMigratedSessionStore(stateDir, targetStorePath) {
-  const dbPath = path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+  const dbPath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
   if (fs.existsSync(dbPath)) {
     const snapshot = readDatabase(dbPath, (db) => {
       const tables = new Set(

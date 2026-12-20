@@ -175,7 +175,7 @@ it.skipIf(process.platform === "win32")(
         const home = path.join(nodeRoot, "home");
         const state = path.join(nodeRoot, "state");
         const tmp = path.join(nodeRoot, "tmp");
-        const nodeConfig = path.join(nodeRoot, "o.json");
+        const nodeConfig = path.join(nodeRoot, "aurotrone.json");
         await Promise.all([home, state, tmp].map((dir) => mkdir(dir, { recursive: true })));
         writeJsonFile(nodeConfig, {
           gateway: { mode: "local" },

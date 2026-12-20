@@ -63,7 +63,7 @@ it("defers controls, retries loading, and mounts only the current connected requ
   const probe = createDeferred<Response>();
   const fetchMock = vi.fn<typeof fetch>().mockReturnValue(probe.promise);
   vi.stubGlobal("fetch", fetchMock);
-  const guardKey = "o.controlUi.staleChunkReloadBuildId";
+  const guardKey = "aurotrone.controlUi.staleChunkReloadBuildId";
   window.sessionStorage.removeItem(guardKey);
   vi.spyOn(localStorage, "getSafeSessionStorage").mockReturnValue(window.sessionStorage);
   const persist = vi.spyOn(Storage.prototype, "setItem");
@@ -90,7 +90,7 @@ it("defers controls, retries loading, and mounts only the current connected requ
   const props = { model: model("old-request", "Old question"), onSubmit };
   updatePanel(props);
   flush();
-  const card = container.querySelector<ChatQuestionCard>("o-chat-question-card")!;
+  const card = container.querySelector<ChatQuestionCard>("aurotrone-chat-question-card")!;
   const status = () => card.querySelector('[role="status"]');
   const alert = () => card.querySelector('[role="alert"]');
   const retry = async () => {
@@ -101,7 +101,7 @@ it("defers controls, retries loading, and mounts only the current connected requ
     waitForSolid(() => expect(alert()?.textContent).toContain(message));
   await Promise.all([card.updateComplete, loadStarted.promise]);
   expect(status()).toBeNull();
-  expect(card.querySelector("o-chat-question-panel")).toBeNull();
+  expect(card.querySelector("aurotrone-chat-question-panel")).toBeNull();
   initialLoad.reject(new Error("Synthetic load failure"));
   await expectError("Synthetic load failure");
   await card.updateComplete;
@@ -140,7 +140,7 @@ it("defers controls, retries loading, and mounts only the current connected requ
   card.querySelector<HTMLButtonElement>(".lazy-view-error__action")!.click();
   await waitForSolid(() => expect(load).toHaveBeenCalledTimes(3));
   const { container: removed } = mountDock(props);
-  const removedCard = removed.querySelector<ChatQuestionCard>("o-chat-question-card")!;
+  const removedCard = removed.querySelector<ChatQuestionCard>("aurotrone-chat-question-card")!;
   await removedCard.updateComplete;
   removed.remove();
 

@@ -1,1 +1,1 @@
-export { default as pt_BR } from "virtual:o-control-ui-locale/pt-BR";
+export { default as pt_BR } from "virtual:aurotrone-control-ui-locale/pt-BR";

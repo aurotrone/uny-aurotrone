@@ -93,7 +93,7 @@ describe("bootstrap publication atomicity", () => {
       (file) => file.name === DEFAULT_AGENTS_FILENAME,
     );
   beforeEach(async () => {
-    tempDir = await makeTempWorkspace("o-workspace-");
+    tempDir = await makeTempWorkspace("aurotrone-workspace-");
     agentsPath = path.join(tempDir, DEFAULT_AGENTS_FILENAME);
   });
   afterEach(async () => {

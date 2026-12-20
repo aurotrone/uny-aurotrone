@@ -16,10 +16,10 @@ it("distinguishes physical moves from rebuilt descendants while retaining shell 
     Object.assign(rects, { item: (index: number) => rects[index] ?? null }),
   );
   document.body.innerHTML = `<div class="shell"><aside class="sidebar"></aside>
-    <o-chat-page><div class="agent-chat__composer-shell"><input></div>
-    <div class="chat-thread"><p>Synthetic reply</p></div></o-chat-page></div>`;
+    <aurotrone-chat-page><div class="agent-chat__composer-shell"><input></div>
+    <div class="chat-thread"><p>Synthetic reply</p></div></aurotrone-chat-page></div>`;
   const shell = document.querySelector(".shell")!;
-  const page = document.querySelector("o-chat-page")!;
+  const page = document.querySelector("aurotrone-chat-page")!;
   const sidebar = document.querySelector(".sidebar")!;
   const replacement = page.cloneNode(true);
   audit = createControlUiRemountAudit();
@@ -39,14 +39,14 @@ it("distinguishes physical moves from rebuilt descendants while retaining shell 
   });
   expect(result.pairs).toEqual([
     { kind: "move", label: "aside.sidebar", elements: 1 },
-    { kind: "rebuild", label: "o-chat-page", elements: 5 },
-    { kind: "rebuild", label: "o-chat-page", elements: 5 },
+    { kind: "rebuild", label: "aurotrone-chat-page", elements: 5 },
+    { kind: "rebuild", label: "aurotrone-chat-page", elements: 5 },
   ]);
   expect(result.retainedVisible.map((entry) => entry.kind)).toEqual(["shell", "sidebar"]);
   expect(result.addedElements).toBe(11);
   expect(result.removedElements).toBe(11);
   expect(result.transient).toEqual([
-    expect.objectContaining({ label: "o-chat-page", elements: 5 }),
+    expect.objectContaining({ label: "aurotrone-chat-page", elements: 5 }),
   ]);
 });
 
@@ -56,7 +56,7 @@ it("preserves a transient page removed through its ancestor, including open shad
   audit = createControlUiRemountAudit();
   audit.start();
   const root = host.attachShadow({ mode: "open" });
-  const page = document.createElement("o-error-page");
+  const page = document.createElement("aurotrone-error-page");
   page.innerHTML = "<p>Synthetic error</p>";
   root.append(page);
   host.remove();
@@ -68,9 +68,9 @@ it("preserves a transient page removed through its ancestor, including open shad
   expect(result.pairs).toEqual([]);
   expect(result.transient).toEqual([
     {
-      label: "o-error-page",
+      label: "aurotrone-error-page",
       elements: 2,
-      scopes: [expect.objectContaining({ kind: "page", label: "o-error-page" })],
+      scopes: [expect.objectContaining({ kind: "page", label: "aurotrone-error-page" })],
     },
   ]);
 });
@@ -82,7 +82,7 @@ it("bounds retained mutation evidence and restores native methods after finishin
   audit = createControlUiRemountAudit();
   audit.start();
   for (let index = 0; index < 260; index++) {
-    const child = document.createElement("o-agent-page");
+    const child = document.createElement("aurotrone-agent-page");
     child.innerHTML = '<div class="chat-thread"><span></span></div>';
     container.append(child);
     child.remove();

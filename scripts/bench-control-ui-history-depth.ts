@@ -12,9 +12,9 @@ import { bindInheritedNativeProcessOwner } from "../src/process/supervisor/inher
 import { ensureGatewayOwnerProfile } from "../src/state/user-profiles.js";
 import { acquireGatewayTestClient } from "../test/helpers/gateway-client.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../test/helpers/aurotrone-test-instance.ts";
 import { waitForControlUiGatewayReady } from "../ui/src/test-helpers/control-ui-e2e-readiness.ts";
 import { controlUiSessionUrl } from "../ui/src/test-helpers/control-ui-e2e-session-urls.ts";
 import { createControlUiPaneRuntimeTestAdapterScript } from "../ui/src/test-helpers/control-ui-pane-runtime.test-support.ts";
@@ -177,7 +177,7 @@ function seedTranscript(count: number, label: string, baseTime: number) {
       content: [
         {
           type: "text",
-          text: `${label} turn ${turn + 1}: can you check **${topic}** in \`src/${file}.ts\`?\n\n- keep the public contract\n- compare with [the docs](https://docs.o.ai/${topic.replace(" ", "-")})`,
+          text: `${label} turn ${turn + 1}: can you check **${topic}** in \`src/${file}.ts\`?\n\n- keep the public contract\n- compare with [the docs](https://docs.aurotrone.ai/${topic.replace(" ", "-")})`,
         },
       ],
     });
@@ -371,7 +371,7 @@ function median(numbers: number[]) {
   return numbers.length ? summarizeBenchmarkTimings(numbers).p50 : null;
 }
 
-async function cliJson(owner: OTestInstance, args: string[]) {
+async function cliJson(owner: AurotroneTestInstance, args: string[]) {
   let lastError = "";
   for (let attempt = 1; attempt <= 4; attempt += 1) {
     const result = await owner.cli(["--no-color", ...args], { timeoutMs: 120_000 });
@@ -406,7 +406,7 @@ async function waitForHistoryQuiet(
   const quiet = () =>
     page.evaluate(() => {
       const pane = document.querySelector<BenchPane>(
-        "o-chat-pane.chat-pane-cache__pane--active:not([inert])",
+        "aurotrone-chat-pane.chat-pane-cache__pane--active:not([inert])",
       );
       return Boolean(pane && !pane.loadingOlder && pane.historyIntentTimer === null);
     });
@@ -435,7 +435,7 @@ async function waitForHistoryQuiet(
 async function installProbe(page: Page) {
   await page.evaluate(() => {
     const pane = document.querySelector<BenchPane>(
-      "o-chat-pane.chat-pane-cache__pane--active:not([inert])",
+      "aurotrone-chat-pane.chat-pane-cache__pane--active:not([inert])",
     )!;
     const longTasks: Array<{ start: number; end: number }> = [];
     new PerformanceObserver((list) => {
@@ -629,13 +629,13 @@ async function runBranchActions(
     await finish(phase, durationMs!, engine);
   };
   const activePane = () =>
-    page.locator("o-chat-pane.chat-pane-cache__pane--active:not([inert])");
+    page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active:not([inert])");
   const navigate = async (target: string) => {
-    await page.locator(`o-app-sidebar [data-session-key="${target}"] > a`).first().click();
+    await page.locator(`aurotrone-app-sidebar [data-session-key="${target}"] > a`).first().click();
     await page.waitForFunction(
       (expected) => {
         const pane = document.querySelector<BenchPane>(
-          "o-chat-pane.chat-pane-cache__pane--active:not([inert])",
+          "aurotrone-chat-pane.chat-pane-cache__pane--active:not([inert])",
         );
         return (
           pane?.sessionKey === expected &&
@@ -799,7 +799,7 @@ async function runBranchActions(
 }
 
 async function runSample(params: {
-  owner: OTestInstance;
+  owner: AurotroneTestInstance;
   bundle: (typeof bundles)[number];
   sampleDir: string;
   branchTarget?: string;
@@ -860,7 +860,7 @@ async function runSample(params: {
     await page.waitForFunction(
       ({ key, requireMarker }) => {
         const pane = document.querySelector<BenchPane>(
-          "o-chat-pane.chat-pane-cache__pane--active:not([inert])",
+          "aurotrone-chat-pane.chat-pane-cache__pane--active:not([inert])",
         );
         return (
           pane?.sessionKey === key &&
@@ -893,7 +893,7 @@ async function runSample(params: {
         verification: { ok: true, complete: true },
       };
     }
-    const pane = page.locator("o-chat-pane.chat-pane-cache__pane--active:not([inert])");
+    const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active:not([inert])");
     const box = await pane.locator(".chat-thread").boundingBox();
     if (!box) {
       throw new Error("Chat thread has no layout box");
@@ -990,7 +990,7 @@ async function runSample(params: {
         (element as BenchPane).state!.chatMessages as Array<
           Record<string, { id?: unknown; seq?: unknown } | undefined>
         >
-      ).map((message) => message["__o"]);
+      ).map((message) => message["__aurotrone"]);
       const ids = metadata.flatMap((meta) => (meta?.id == null ? [] : [meta.id]));
       const seqs = metadata.flatMap((meta) => (typeof meta?.seq === "number" ? [meta.seq] : []));
       return {
@@ -1028,7 +1028,7 @@ async function runSample(params: {
     await page.screenshot({ path: path.join(sampleDir, "failure.png") }).catch(() => {});
     const panes = await page
       .evaluate(() =>
-        [...document.querySelectorAll<BenchPane>("o-chat-pane")].map((pane) => ({
+        [...document.querySelectorAll<BenchPane>("aurotrone-chat-pane")].map((pane) => ({
           className: pane.className,
           sessionKey: pane.sessionKey,
           transcriptLoading: pane.transcriptLoading,
@@ -1215,7 +1215,7 @@ bindInheritedNativeProcessOwner(
     root: fileURLToPath(new URL("..", import.meta.url)),
   }).href,
 );
-const owner = await createOTestInstance({
+const owner = await createAurotroneTestInstance({
   name: "history-depth",
   env: { AUROTRONE_TEST_MINIMAL_GATEWAY: "0" },
   startTimeoutMs: options.gatewayStartTimeoutMs,
@@ -1328,7 +1328,7 @@ try {
         },
       );
       const question = history.messages.findLast((message) => message.role === "user");
-      const id = (question?.["__o"] as { id?: string } | undefined)?.id;
+      const id = (question?.["__aurotrone"] as { id?: string } | undefined)?.id;
       if (!id) {
         throw new Error("Branch fixture has no user entry identity");
       }

@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readPluginSkill } from "../skills/loading/plugin-skills.js";
 import { withManagedPluginCache } from "./management-catalog.js";
 import { ManagedPluginLifecycleError } from "./management-lifecycle-error.js";
@@ -6,7 +6,7 @@ import { resolveManagedPluginMetadata } from "./management-service.js";
 
 export const readManagedPluginSkill = withManagedPluginCache(
   async (params: {
-    config: OConfig;
+    config: AurotroneConfig;
     pluginId: string;
     skillName: string;
     path?: string;

@@ -81,7 +81,7 @@ def cli():
     print(json.dumps(response(method, params)))
 
 
-XML = '''<node><interface name="ai.o.Desktop1">
+XML = '''<node><interface name="ai.aurotrone.Desktop1">
 <method name="GetState"><arg type="s" direction="out"/></method>
 <method name="ClaimPresenter"><arg type="s" direction="in"/></method>
 <method name="Snapshot"><arg type="s" direction="in"/><arg type="s" direction="out"/></method>
@@ -129,8 +129,8 @@ def desktop(mode):
 
     if mode != 'legacy':
         interface = Gio.DBusNodeInfo.new_for_xml(XML).interfaces[0]
-        bus.register_object('/ai/o/Desktop', interface, handle, None, None)
-    name = 'ai.o.linux.SingleInstance' if mode == 'legacy' else 'ai.o.Desktop'
+        bus.register_object('/ai/aurotrone/Desktop', interface, handle, None, None)
+    name = 'ai.aurotrone.linux.SingleInstance' if mode == 'legacy' else 'ai.aurotrone.Desktop'
     bus.call_sync('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus',
                   'RequestName', GLib.Variant('(su)', (name, 0)), None,
                   Gio.DBusCallFlags.NONE, 2000, None)

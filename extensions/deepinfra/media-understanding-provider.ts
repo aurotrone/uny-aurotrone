@@ -2,8 +2,8 @@ import {
   describeImageWithModel,
   describeImagesWithModel,
   type MediaUnderstandingProvider,
-} from "o/plugin-sdk/media-understanding";
-import { transcribeOpenAiCompatibleAudio } from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/media-understanding";
+import { transcribeOpenAiCompatibleAudio } from "aurotrone/plugin-sdk/provider-http";
 import {
   DEEPINFRA_BASE_URL,
   DEEPINFRA_STT_FALLBACK_MODELS,

@@ -1,8 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
 import { asRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OIdAccount } from "./auro-store.js";
+import type { AurotroneIdAccount } from "./auro-store.js";
 
-export type OIdSignInRefusal = { ok: false; code: string; detail: string };
+export type AurotroneIdSignInRefusal = { ok: false; code: string; detail: string };
 
 type IssuerMetadata = {
   issuer: string;
@@ -24,7 +24,7 @@ type PendingDeviceSignIn = {
 
 type HeldSignIn = { owner: string; issuer: string; clientId: string; exp: number };
 
-export type OIdDeviceSignIn = {
+export type AurotroneIdDeviceSignIn = {
   state: string;
   userCode: string;
   verificationUri: string;
@@ -53,7 +53,7 @@ type IdTokenClaims = {
   name?: unknown;
 };
 
-const SIGN_IN_CALLBACK_PATH = "/o-id/callback";
+const SIGN_IN_CALLBACK_PATH = "/aurotrone-id/callback";
 
 const PENDING_TTL_MS = 10 * 60_000;
 const MAX_PENDING = 16;
@@ -63,7 +63,7 @@ const DEVICE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";
 const DEFAULT_DEVICE_INTERVAL_S = 5;
 const SLOW_DOWN_INCREMENT_MS = 5_000;
 
-function refusal(code: string, detail: string): OIdSignInRefusal {
+function refusal(code: string, detail: string): AurotroneIdSignInRefusal {
   return { ok: false, code, detail };
 }
 
@@ -118,7 +118,7 @@ async function fetchJson(
   url: string | URL,
   init: RequestInit,
   code: string,
-): Promise<JsonResponse | OIdSignInRefusal> {
+): Promise<JsonResponse | AurotroneIdSignInRefusal> {
   let response: Response;
   try {
     response = await fetchImpl(url, init);
@@ -136,7 +136,7 @@ async function fetchJson(
   }
 }
 
-function isRefusal(value: object): value is OIdSignInRefusal {
+function isRefusal(value: object): value is AurotroneIdSignInRefusal {
   return "ok" in value && value.ok === false;
 }
 
@@ -176,7 +176,7 @@ function tokenHash(idToken: string): string {
   return createHash("sha256").update(idToken).digest("base64url");
 }
 
-function accountFrom(claims: IdTokenClaims & { sub: string; exp: number }): OIdAccount {
+function accountFrom(claims: IdTokenClaims & { sub: string; exp: number }): AurotroneIdAccount {
   return {
     sub: claims.sub,
     email: optionalText(claims.email),
@@ -195,7 +195,7 @@ function httpUrl(value: unknown): value is string {
   }
 }
 
-export function createOIdSignIn(
+export function createAurotroneIdSignIn(
   deps: { fetchImpl?: typeof fetch; now?: () => number } = {},
 ) {
   const fetchImpl = deps.fetchImpl ?? fetch;
@@ -239,7 +239,7 @@ export function createOIdSignIn(
     }
   };
 
-  const metadata = async (issuerUrl: string): Promise<IssuerMetadata | OIdSignInRefusal> => {
+  const metadata = async (issuerUrl: string): Promise<IssuerMetadata | AurotroneIdSignInRefusal> => {
     const response = await fetchJson(
       fetchImpl,
       `${trimSlash(issuerUrl)}/.well-known/openid-configuration`,
@@ -276,7 +276,7 @@ export function createOIdSignIn(
       issuerUrl: string;
       clientId: string;
       redirectUri: unknown;
-    }): Promise<{ authorizationUrl: string; state: string } | OIdSignInRefusal> {
+    }): Promise<{ authorizationUrl: string; state: string } | AurotroneIdSignInRefusal> {
       if (!isCallbackUrl(params.redirectUri)) {
         return refusal(
           "malformed",
@@ -316,8 +316,8 @@ export function createOIdSignIn(
     async complete(params: {
       state: unknown;
       code: unknown;
-      onVerifiedAccount?: (account: OIdAccount) => Promise<void>;
-    }): Promise<{ account: OIdAccount; idToken: string } | OIdSignInRefusal> {
+      onVerifiedAccount?: (account: AurotroneIdAccount) => Promise<void>;
+    }): Promise<{ account: AurotroneIdAccount; idToken: string } | AurotroneIdSignInRefusal> {
       const entry = typeof params.state === "string" ? pending.get(params.state) : undefined;
       if (typeof params.state === "string") {
         pending.delete(params.state);
@@ -383,7 +383,7 @@ export function createOIdSignIn(
       issuerUrl: string;
       clientId: string;
       owner: string;
-    }): Promise<OIdDeviceSignIn | OIdSignInRefusal> {
+    }): Promise<AurotroneIdDeviceSignIn | AurotroneIdSignInRefusal> {
       const meta = await metadata(params.issuerUrl);
       if (isRefusal(meta)) {
         return meta;
@@ -458,8 +458,8 @@ export function createOIdSignIn(
       owner: string;
     }): Promise<
       | { pending: true; interval: number }
-      | { account: OIdAccount; idToken: string }
-      | OIdSignInRefusal
+      | { account: AurotroneIdAccount; idToken: string }
+      | AurotroneIdSignInRefusal
     > {
       const state = typeof params.state === "string" ? params.state : "";
       const entry = pendingDevices.get(state);
@@ -540,7 +540,7 @@ export function createOIdSignIn(
       owner: string;
       issuerUrl: string;
       clientId: string;
-    }): { account: OIdAccount } | OIdSignInRefusal {
+    }): { account: AurotroneIdAccount } | AurotroneIdSignInRefusal {
       const idToken = typeof params.idToken === "string" ? params.idToken : "";
       const entry = idToken ? held.get(tokenHash(idToken)) : undefined;
       if (
@@ -568,7 +568,7 @@ export function createOIdSignIn(
     async enrollmentCode(params: {
       discoveryUrl: string;
       idToken: unknown;
-    }): Promise<{ code: string; expiresAt: number } | OIdSignInRefusal> {
+    }): Promise<{ code: string; expiresAt: number } | AurotroneIdSignInRefusal> {
       if (typeof params.idToken !== "string" || !params.idToken) {
         return refusal("malformed", "idToken is required");
       }
@@ -599,4 +599,4 @@ export function createOIdSignIn(
   };
 }
 
-export type OIdSignIn = ReturnType<typeof createOIdSignIn>;
+export type AurotroneIdSignIn = ReturnType<typeof createAurotroneIdSignIn>;

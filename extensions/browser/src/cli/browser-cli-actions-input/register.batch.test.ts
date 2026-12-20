@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createNonExitingRuntime, defaultRuntime } from "o/plugin-sdk/runtime-env";
+import { createNonExitingRuntime, defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as browserCliSharedModule from "../browser-cli-shared.js";
 import {

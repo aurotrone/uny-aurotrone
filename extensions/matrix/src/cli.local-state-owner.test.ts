@@ -3,13 +3,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { registerMatrixCli } from "./cli.js";
 
 const fixture = vi.hoisted(() => ({
-  admit: vi.fn<typeof import("o/plugin-sdk/cli-state-owner").runWithLocalStateOwner>(),
+  admit: vi.fn<typeof import("aurotrone/plugin-sdk/cli-state-owner").runWithLocalStateOwner>(),
   config: vi.fn(),
   verification: vi.fn(),
 }));
 
 // mock-isolation: Core proves physical ownership; this fixture observes plugin admission.
-vi.mock("o/plugin-sdk/cli-state-owner", () => ({
+vi.mock("aurotrone/plugin-sdk/cli-state-owner", () => ({
   runWithLocalStateOwner: fixture.admit,
 }));
 

@@ -2,7 +2,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { streamOpenAIResponses } from "@aurotrone/ai/internal/openai";
-import type { Context, Model } from "o/plugin-sdk/llm";
+import type { Context, Model } from "aurotrone/plugin-sdk/llm";
 import { Type } from "typebox";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
@@ -17,7 +17,7 @@ import {
 } from "../../sessions/user-turn-transcript.js";
 import { createTestUserTurnTranscriptTarget } from "../../sessions/user-turn-transcript.test-support.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   sanitizeSessionHistory,
   validateReplayTurns,
@@ -231,8 +231,8 @@ it("preserves operator context and runtime facts after a later extension message
   expect(sessionManager.buildSessionContext().messages.slice(1, 5)).toMatchObject([
     { customType: "extension.context", content: "Queued context" },
     { customType: "extension.context", content: "Hook context" },
-    { customType: "o.system-update", content: "Rules changed" },
-    { customType: "o.system-update", content: "Current facts" },
+    { customType: "aurotrone.system-update", content: "Rules changed" },
+    { customType: "aurotrone.system-update", content: "Current facts" },
   ]);
 });
 
@@ -494,12 +494,12 @@ it.each(["sessions_send", "subagent_settle"] as const)(
 );
 
 it("replays a steered document attachment with the bytes the model first saw", async () => {
-  await withOTestState({ label: "steered-document-projection" }, async (state) => {
+  await withAurotroneTestState({ label: "steered-document-projection" }, async (state) => {
     const target = {
       agentId: "main",
       sessionId: "steered-document",
       sessionKey: "agent:main:steered-document",
-      storePath: join(state.agentDir("main"), "o-agent.sqlite"),
+      storePath: join(state.agentDir("main"), "aurotrone-agent.sqlite"),
     };
     await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
     const shown = "Summarize the attached notes.";
@@ -781,7 +781,7 @@ it.each(
     const expandedPrompt = "Use the same color as before.";
     const useTemplate = mediaKind === "offloaded";
     const prompt = useTemplate ? "/reuse-color" : expandedPrompt;
-    const root = tempDirs.make("o-steering-prompts-");
+    const root = tempDirs.make("aurotrone-steering-prompts-");
     const promptPath = join(root, "reuse-color.md");
     writeFileSync(promptPath, `---\ndescription: Reuse the color\n---\n${expandedPrompt}`);
     const loader = await createResourceLoader(undefined, {

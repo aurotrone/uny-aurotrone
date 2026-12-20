@@ -38,7 +38,7 @@ suite.define(() => {
       { viewport: { width: scenario.width, height: scenario.height }, colorScheme: scenario.mode },
     );
     await page.goto(suite.server.baseUrl + "chat");
-    const diagram = page.locator("o-mermaid");
+    const diagram = page.locator("aurotrone-mermaid");
     const image = diagram.locator(".preview img");
     await image.waitFor({ timeout: 25_000 });
     await image.evaluate((element: HTMLImageElement) => element.decode());
@@ -71,7 +71,7 @@ suite.define(() => {
     await image.waitFor();
     await diagram.getByRole("button", { name: "Diagram options", exact: true }).click();
     await diagram.getByRole("menuitem", { name: "Expand diagram", exact: true }).click();
-    const expanded = diagram.locator("o-image-lightbox img");
+    const expanded = diagram.locator("aurotrone-image-lightbox img");
     await expanded.waitFor();
     await expanded.evaluate((element: HTMLImageElement) => element.decode());
     expect(await expanded.getAttribute("src")).toBe(await image.getAttribute("src"));

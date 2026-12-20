@@ -1,28 +1,28 @@
 import Foundation
 
-public enum OLocationCommand: String, Codable, Sendable {
+public enum AurotroneLocationCommand: String, Codable, Sendable {
     case get = "location.get"
 }
 
-public enum OLocationAccuracy: String, Codable, Sendable {
+public enum AurotroneLocationAccuracy: String, Codable, Sendable {
     case coarse
     case balanced
     case precise
 }
 
-public struct OLocationGetParams: Codable, Sendable, Equatable {
+public struct AurotroneLocationGetParams: Codable, Sendable, Equatable {
     public var timeoutMs: Int?
     public var maxAgeMs: Int?
-    public var desiredAccuracy: OLocationAccuracy?
+    public var desiredAccuracy: AurotroneLocationAccuracy?
 
-    public init(timeoutMs: Int? = nil, maxAgeMs: Int? = nil, desiredAccuracy: OLocationAccuracy? = nil) {
+    public init(timeoutMs: Int? = nil, maxAgeMs: Int? = nil, desiredAccuracy: AurotroneLocationAccuracy? = nil) {
         self.timeoutMs = timeoutMs
         self.maxAgeMs = maxAgeMs
         self.desiredAccuracy = desiredAccuracy
     }
 }
 
-public struct OLocationPayload: Codable, Sendable, Equatable {
+public struct AurotroneLocationPayload: Codable, Sendable, Equatable {
     public var lat: Double
     public var lon: Double
     public var accuracyMeters: Double

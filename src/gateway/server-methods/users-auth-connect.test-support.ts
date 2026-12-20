@@ -5,7 +5,7 @@ import type {
   UsersAuthConnectStatusResult,
 } from "../../../packages/gateway-protocol/src/schema/users.js";
 import type { AuthProfileCredential, OAuthCredential } from "../../agents/auth-profiles/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import type {
   ProviderAuthContext,
@@ -82,9 +82,9 @@ vi.mock("../../state/user-profile-email.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../state/user-profile-email.js")>()),
   ensureProfileIdForEmail: async () => "profile-1",
 }));
-vi.mock("../../state/o-state-worker-context.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../state/o-state-worker-context.js")>()),
-  captureOStateWorkerContext: () => ({}),
+vi.mock("../../state/aurotrone-state-worker-context.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../state/aurotrone-state-worker-context.js")>()),
+  captureAurotroneStateWorkerContext: () => ({}),
 }));
 vi.mock("../../state/user-model-account-operations.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../state/user-model-account-operations.js")>()),
@@ -156,7 +156,7 @@ export const broadcast = vi.fn();
 export const warn = vi.fn();
 export let service: ReturnType<typeof createModelAccountConnectService>;
 let context: ConnectTestContext;
-export let config: OConfig;
+export let config: AurotroneConfig;
 export let clients: Set<TestClient>;
 export let self: TestClient;
 export let writes: AuthProfileCredential[];
@@ -371,7 +371,7 @@ export function setupModelAccountConnectTest() {
   });
 }
 
-export function setConfig(next: OConfig) {
+export function setConfig(next: AurotroneConfig) {
   config = next;
 }
 

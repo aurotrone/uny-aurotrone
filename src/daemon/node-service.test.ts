@@ -4,7 +4,7 @@ import { PassThrough } from "node:stream";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as exec from "../process/exec.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { createPathResolutionEnv, withEnvAsync } from "../test-utils/env.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
 import { decodeLaunchAgentPlistFixture } from "./launchd-plist.test-support.js";
@@ -34,9 +34,9 @@ vi.mock("./launchd-exec.js", async (original) => ({
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 const actions = ["stage", "install", "uninstall", "start", "stop", "restart"] as const;
-const programArguments = ["/usr/bin/node", "/opt/o/o.mjs", "node", "run"];
+const programArguments = ["/usr/bin/node", "/opt/aurotrone/aurotrone.mjs", "node", "run"];
 async function withNodeHome(platform: "linux" | "darwin", run: (home: string) => Promise<void>) {
-  const home = dirs.make("o-node-");
+  const home = dirs.make("aurotrone-node-");
   const env = createPathResolutionEnv(home, {
     AUROTRONE_STATE_DIR: path.join(home, "state"),
     AUROTRONE_PROFILE: undefined,
@@ -48,17 +48,17 @@ async function withNodeHome(platform: "linux" | "darwin", run: (home: string) =>
   });
 }
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.clearAllMocks();
 });
 
 it("preserves a legacy Gateway definition at a profile's node service name", async () => {
   await withNodeHome("linux", async (home) => {
-    const unit = path.join(home, ".config/systemd/user/o-node-work.service");
+    const unit = path.join(home, ".config/systemd/user/aurotrone-node-work.service");
     await fs.mkdir(path.dirname(unit), { recursive: true });
     const definition =
-      '[Service]\nExecStart=/usr/bin/node /opt/o/o.mjs gateway run\nEnvironment="AUROTRONE_PROFILE=node-work" "AUROTRONE_SERVICE_KIND=gateway"\n';
+      '[Service]\nExecStart=/usr/bin/node /opt/aurotrone/aurotrone.mjs gateway run\nEnvironment="AUROTRONE_PROFILE=node-work" "AUROTRONE_SERVICE_KIND=gateway"\n';
     const service = resolveNodeService();
     const args = {
       env: { ...process.env, AUROTRONE_PROFILE: "work" },
@@ -105,12 +105,12 @@ it("stages and reads separate node definitions for two profiles beside the defau
       });
     }
     for (const profile of [undefined, "work", "other"]) {
-      const label = profile ? `ai.o.node.${profile}` : "ai.o.node";
+      const label = profile ? `ai.aurotrone.node.${profile}` : "ai.aurotrone.node";
       const file = path.join(home, "Library", "LaunchAgents", `${label}.plist`);
       const plist = await fs.readFile(file, "utf8");
       expect(plist).toContain(`<string>${label}</string>`);
       const log = profile ? `node-${profile}.log` : "node.log";
-      expect(plist).toContain(`Library/Logs/o/${log}</string>`);
+      expect(plist).toContain(`Library/Logs/aurotrone/${log}</string>`);
       const command = await service.readCommand({ ...process.env, AUROTRONE_PROFILE: profile });
       expect(command).toMatchObject({
         sourcePath: file,

@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import {
-  resolvePreferredOTmpDir,
+  resolvePreferredAurotroneTmpDir,
   tempWorkspace,
   type TempWorkspace,
-} from "o/plugin-sdk/temp-path";
+} from "aurotrone/plugin-sdk/temp-path";
 import { afterEach, beforeEach, vi } from "vitest";
 import { prepareAcpxCodexAuthConfig } from "./codex-auth-bridge.js";
 import { resolveAcpxPluginConfig } from "./config.js";
@@ -19,8 +19,8 @@ export function useAuthBridgeFixture(mockCodexPackageBin: (codexBin: string) => 
   };
   beforeEach(async () => {
     workspace = await tempWorkspace({
-      rootDir: resolvePreferredOTmpDir(),
-      prefix: "o-acpx-codex-auth-",
+      rootDir: resolvePreferredAurotroneTmpDir(),
+      prefix: "aurotrone-acpx-codex-auth-",
     });
   });
   afterEach(async () => {

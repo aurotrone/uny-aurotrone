@@ -3,14 +3,14 @@ import { getPluginInstance } from "./plugin-instance-scope.js";
 import type { PluginRegistryState } from "./registry-state.js";
 import type { PluginRecord } from "./registry-types.js";
 import { hasKind } from "./slots.js";
-import type { OPluginApi } from "./types.js";
+import type { AurotronePluginApi } from "./types.js";
 
 export function createMemoryRegistrars(state: PluginRegistryState) {
   const { registry, reportRegistrationError, reportRegistrationWarning } = state;
 
   const registerMemoryCapability = (
     record: PluginRecord,
-    capability: Parameters<OPluginApi["registerMemoryCapability"]>[0],
+    capability: Parameters<AurotronePluginApi["registerMemoryCapability"]>[0],
   ) => {
     if (!hasKind(record.kind, "memory")) {
       throw new Error("only memory plugins can register a memory capability");
@@ -83,7 +83,7 @@ export function createMemoryRegistrars(state: PluginRegistryState) {
 
   const registerMemoryPromptSupplement = (
     record: PluginRecord,
-    builder: Parameters<OPluginApi["registerMemoryPromptSupplement"]>[0],
+    builder: Parameters<AurotronePluginApi["registerMemoryPromptSupplement"]>[0],
   ) => {
     if (typeof builder !== "function") {
       reportRegistrationError(record, "memory prompt supplement registration missing builder");
@@ -97,7 +97,7 @@ export function createMemoryRegistrars(state: PluginRegistryState) {
 
   const registerMemoryPromptPreparation = (
     record: PluginRecord,
-    prepare: Parameters<OPluginApi["registerMemoryPromptPreparation"]>[0],
+    prepare: Parameters<AurotronePluginApi["registerMemoryPromptPreparation"]>[0],
   ) => {
     if (typeof prepare !== "function") {
       reportRegistrationError(
@@ -114,7 +114,7 @@ export function createMemoryRegistrars(state: PluginRegistryState) {
 
   const registerMemoryCorpusSupplement = (
     record: PluginRecord,
-    supplement: Parameters<OPluginApi["registerMemoryCorpusSupplement"]>[0],
+    supplement: Parameters<AurotronePluginApi["registerMemoryCorpusSupplement"]>[0],
   ) => {
     registry.memoryCorpusSupplements = registry.memoryCorpusSupplements.filter(
       (entry) => entry.pluginId !== record.id,

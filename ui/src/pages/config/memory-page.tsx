@@ -560,7 +560,7 @@ export function MemorySettingsPage(props: MemorySettingsPageProps) {
         <span>{t("memoryPage.upgrade.importDetails")}</span>
         <span>
           {t("memoryPage.upgrade.privateChats")}{" "}
-          <DocsLink url="https://docs.o.ai/plugins/knowledge">
+          <DocsLink url="https://docs.aurotrone.ai/plugins/knowledge">
             {t("memoryPage.upgrade.guide")}
           </DocsLink>
         </span>
@@ -762,7 +762,7 @@ export function MemorySettingsPage(props: MemorySettingsPageProps) {
   }
 
   return (
-    <o-memory-settings>
+    <aurotrone-memory-settings>
       <Memory
         activeTab={activeTab()}
         onTabChange={navigateTab}
@@ -843,6 +843,6 @@ export function MemorySettingsPage(props: MemorySettingsPageProps) {
         }
         editor={activeTab() === "settings" ? props.buildEditor() : null}
       />
-    </o-memory-settings>
+    </aurotrone-memory-settings>
   );
 }

@@ -1,16 +1,16 @@
 import Foundation
 import Observation
-import enum OKit.GatewayPayloadDecoding
-import OProtocol
+import enum AurotroneKit.GatewayPayloadDecoding
+import AurotroneProtocol
 import SwiftUI
 
 #if os(macOS)
 extension EnvironmentValues {
-    @Entry public var AurotroneSidebarPeople: OChatSidebarPeople?
-    @Entry public var AurotroneSidebarPeopleActions: OSidebarPeopleActions?
+    @Entry public var openAuroSidebarPeople: AurotroneChatSidebarPeople?
+    @Entry public var openAuroSidebarPeopleActions: AurotroneSidebarPeopleActions?
 }
 
-public struct OSidebarPeopleActions {
+public struct AurotroneSidebarPeopleActions {
     let retry: @MainActor () -> Void
     let activity: @MainActor (String, String) -> Void
     let avatar: @MainActor (String, String?) async -> Data?
@@ -31,7 +31,7 @@ public struct OSidebarPeopleActions {
 /// The native sidebar consumes presence independently of the conversation and roster query owners.
 @MainActor
 @Observable
-public final class OChatSidebarPeople {
+public final class AurotroneChatSidebarPeople {
     struct User: Decodable, Sendable {
         struct Identity: Decodable, Sendable {
             let type: String
@@ -109,8 +109,8 @@ public final class OChatSidebarPeople {
     private var globalScope = false
 
     // ui/src/components/sidebar-owner-session-counts.ts:8: never inherit the roster's agent, paging, or owner filters.
-    public static var ownerCountsRequest: OChatGatewayRequest {
-        OChatGatewayRequest(
+    public static var ownerCountsRequest: AurotroneChatGatewayRequest {
+        AurotroneChatGatewayRequest(
             method: "sessions.list",
             params: [
                 "includeOwnerSessionCounts": AnyCodable(true), "configuredAgentsOnly": AnyCodable(true),
@@ -287,14 +287,14 @@ public final class OChatSidebarPeople {
 
     func cardSessions(
         for person: Person,
-        sessions: [OChatSessionEntry],
+        sessions: [AurotroneChatSessionEntry],
         recentKeys: [String]? = nil)
         -> (
-            viewing: [OChatSessionEntry], viewingKeys: [String],
-            recent: [OChatSessionEntry], recentKeys: [String])
+            viewing: [AurotroneChatSessionEntry], viewingKeys: [String],
+            recent: [AurotroneChatSessionEntry], recentKeys: [String])
     {
         func identity(_ key: String, _ owner: String?) -> String {
-            let parsedAgent = OChatSessionKey.agentID(from: key.lowercased())
+            let parsedAgent = AurotroneChatSessionKey.agentID(from: key.lowercased())
             let scope = parsedAgent ?? owner?.lowercased() ?? self.defaultAgentID
             let raw = key.trimmingCharacters(in: .whitespacesAndNewlines)
             let tail = parsedAgent == nil ? raw.lowercased() :
@@ -302,7 +302,7 @@ public final class OChatSidebarPeople {
             let canonical: String = if tail == "main" || tail == self.mainKey {
                 self.globalScope ? "global" : "agent:\(scope):\(self.mainKey)"
             } else {
-                OChatSessionKey.comparisonKey(parsedAgent != nil || raw.lowercased() == "global"
+                AurotroneChatSessionKey.comparisonKey(parsedAgent != nil || raw.lowercased() == "global"
                     ? raw : "agent:\(scope):\(raw)")
             }
             return "\(scope)\0\(canonical)"

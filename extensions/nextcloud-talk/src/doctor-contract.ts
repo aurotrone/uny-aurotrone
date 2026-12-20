@@ -1,9 +1,9 @@
-import type { ChannelDoctorConfigMutation } from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { ChannelDoctorConfigMutation } from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createLegacyWebhookListenerDoctorContract,
   defineChannelAliasMigration,
-} from "o/plugin-sdk/runtime-doctor-migrations";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import {
   hasConfiguredNextcloudTalkChannelState,
   listNextcloudTalkAccountIds,
@@ -31,7 +31,7 @@ export const legacyConfigRules = [
 export function normalizeHistoricalWebhookConfig({
   cfg,
 }: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): ChannelDoctorConfigMutation {
   const webhook = webhookContract.normalizeCompatibilityConfig({ cfg });
   return {
@@ -47,7 +47,7 @@ export function normalizeHistoricalWebhookConfig({
 export function normalizeCompatibilityConfig({
   cfg,
 }: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): ChannelDoctorConfigMutation {
   const webhook = normalizeHistoricalWebhookConfig({ cfg });
   return {

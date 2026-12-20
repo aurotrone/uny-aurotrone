@@ -1,4 +1,4 @@
-import type { ChannelAccountSnapshot } from "o/plugin-sdk/channel-contract";
+import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
 import { expect, it, vi } from "vitest";
 import { createTelegramStatusPublisher } from "./transport-status.js";
 

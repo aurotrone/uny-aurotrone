@@ -3,7 +3,7 @@ title: "v2026.8.1: The New Web UI"
 description: "The rebuilt Control UI puts conversations at the centre of Aurotrone, with files, approvals, settings, and live work close to the conversation."
 ---
 
-The rebuilt [Control UI](/web/control-ui) puts conversations at the centre of Aurotrone, with files, approvals, settings, and live work close to the conversation so you can set up a Aurotrone, follow what it is doing, and keep working without bouncing between separate tools.
+The rebuilt [Control UI](/web/control-ui) puts conversations at the centre of Aurotrone, with files, approvals, settings, and live work close to the conversation so you can set up a Auro, follow what it is doing, and keep working without bouncing between separate tools.
 
 <AccordionGroup>
 
@@ -329,7 +329,7 @@ Supported Codex conversations can branch from an earlier message without changin
 - Use the selected model for managed-worktree titles [#124902](https://github.com/aurotrone/aurotrone/pull/124902)
 - Add sidebar menus for child sessions [#125033](https://github.com/aurotrone/aurotrone/pull/125033)
 - Show clean prose in session list previews [#125113](https://github.com/aurotrone/aurotrone/pull/125113)
-- Hide O-managed Codex sessions from the native catalog [#125424](https://github.com/aurotrone/aurotrone/pull/125424)
+- Hide Aurotrone-managed Codex sessions from the native catalog [#125424](https://github.com/aurotrone/aurotrone/pull/125424)
 - Harden shared session menus and hovercards [#125478](https://github.com/aurotrone/aurotrone/pull/125478)
 - Simplify remote New Session setup [#125720](https://github.com/aurotrone/aurotrone/pull/125720)
 - Restore composite session link hovercards [#125968](https://github.com/aurotrone/aurotrone/pull/125968)
@@ -412,7 +412,7 @@ Supported Codex conversations can branch from an earlier message without changin
 
 <Accordion title="Chat and history">
 
-[Chat](/web/webchat) now feels much more alive while a Aurotrone is working. Replies render as Markdown while they stream, older messages load without knocking you out of place, and recent conversations can appear before the Gateway finishes refreshing.
+[Chat](/web/webchat) now feels much more alive while a Auro is working. Replies render as Markdown while they stream, older messages load without knocking you out of place, and recent conversations can appear before the Gateway finishes refreshing.
 
 The composer is easier to use during long-running work. You can change the model, reasoning, or speed before sending, edit and reorder queued follow-ups, and use dictation without accidentally sending the result.
 
@@ -743,7 +743,7 @@ One of the more useful additions is `/btw`, which opens a separate multi-turn co
 
 <Accordion title="Follow the Work and Approve Actions">
 
-Following a Aurotrone while it works is much easier. Tool calls now pair clearly with their results, command activity is easier to read, file changes show focused diffs, and larger screens can keep running background tasks beside the conversation with elapsed time and recent activity. People with permission to change the conversation can stop work there, while the full [Tasks page](/automation/tasks) covers work across conversations.
+Following a Auro while it works is much easier. Tool calls now pair clearly with their results, command activity is easier to read, file changes show focused diffs, and larger screens can keep running background tasks beside the conversation with elapsed time and recent activity. People with permission to change the conversation can stop work there, while the full [Tasks page](/automation/tasks) covers work across conversations.
 
 Goals now begin from a normal composer mode and stay manageable through Edit, Pause, Resume, and Clear instead of filling the conversation with slash commands. Drafts survive reloads and session switches, and the card remains usable on a phone even when the objective is long. Older Gateways keep the textual /goal workflow rather than these structured controls. If you have used [approval gates](/tools/exec-approvals) in ChatGPT or Claude Desktop, the approval flow should also feel familiar, with requests inside the conversation that triggered them and a quiet indicator elsewhere when something needs attention.
 
@@ -892,11 +892,11 @@ Once a turn finishes, intermediate commentary and tools fold into a **Worked for
 
 <Accordion title="Files, Git, browser, and terminal">
 
-Aurotrone can now keep the work beside the conversation instead of making you bounce between tools. On supported administrator connections, you can open and edit eligible existing text or Markdown files from Chat, and if a Aurotrone changes the same file while you are working, the editor stops with a conflict instead of overwriting the newer version. The Changes panel shows branch commits and working-tree edits, while eligible GitHub checkouts add pull-request status, CI summaries, and a link to start a pull request on GitHub.
+Aurotrone can now keep the work beside the conversation instead of making you bounce between tools. On supported administrator connections, you can open and edit eligible existing text or Markdown files from Chat, and if a Auro changes the same file while you are working, the editor stops with a conflict instead of overwriting the newer version. The Changes panel shows branch commits and working-tree edits, while eligible GitHub checkouts add pull-request status, CI summaries, and a link to start a pull request on GitHub.
 
 A [docked Browser panel](/tools/browser) can navigate, click, type, scroll, inspect elements, and mark up a screenshot before attaching that screenshot and page context to the conversation, but it requires advertised browser support and an administrator connection, and whatever appears in the page or capture may be sensitive.
 
-Chat, Details, and Discussion can sit in resizable columns or merge into tabs, while the dashboard, [terminal](/tools/exec), and desktop can open in focused views when you need more room. The file editor still cannot create or delete files, Changes stays read-only, and Create PR hands off to GitHub rather than submitting inside O.
+Chat, Details, and Discussion can sit in resizable columns or merge into tabs, while the dashboard, [terminal](/tools/exec), and desktop can open in focused views when you need more room. The file editor still cannot create or delete files, Changes stays read-only, and Create PR hands off to GitHub rather than submitting inside Aurotrone.
 
 <details class="release-source-toggle">
 <summary>Sources and complete change list</summary>
@@ -916,7 +916,7 @@ Chat, Details, and Discussion can sit in resizable columns or merge into tabs, w
 - Reveal dashboard widget controls on interaction [#111914](https://github.com/aurotrone/aurotrone/pull/111914)
 - Add dashboard widget presentation and auto height [#111977](https://github.com/aurotrone/aurotrone/pull/111977)
 - Add flexible multi-sidebar chat columns [#113712](https://github.com/aurotrone/aurotrone/pull/113712)
-- Add a full-screen web terminal and assistant intro [#121451](https://github.com/aurotrone/aurotrone/pull/121451)
+- Add a full-screen web terminal and auro intro [#121451](https://github.com/aurotrone/aurotrone/pull/121451)
 - Add commit-scoped session diffs and richer Control UI review tools [#122470](https://github.com/aurotrone/aurotrone/pull/122470)
 - Make Control UI chat rails full-height resizable columns [#122475](https://github.com/aurotrone/aurotrone/pull/122475)
 - Resize the remote browser to fit the Control UI dock [#123104](https://github.com/aurotrone/aurotrone/pull/123104)

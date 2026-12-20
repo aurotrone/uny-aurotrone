@@ -10,11 +10,11 @@ import { runCliProcessChild } from "../cli/cli-process-child.test-helpers.js";
 import { createPluginLifecycleLeaseTestClock } from "../gateway/config-reload.test-support.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
-import { OStateLeaseError } from "../state/o-state-lease.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
+import { AurotroneStateLeaseError } from "../state/aurotrone-state-lease.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { expectCollected } from "../test-utils/retention.js";
 import { writePersistedInstalledPluginIndexInstallRecordsWithLease } from "./installed-plugin-index-records.js";
 import { readPersistedInstalledPluginIndex } from "./installed-plugin-index-store.js";
@@ -70,7 +70,7 @@ function cacheCleanup(
 }
 
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 async function withLeaseChildren<T>(fn: (children: Set<LeaseChildRun>) => Promise<T>): Promise<T> {
@@ -159,7 +159,7 @@ async function runLeaseChild(
 
 describe("plugin lifecycle lease", () => {
   it("keeps ownership when synchronous plugin work blocks past the lease duration", async () => {
-    await withOTestState({ label: "plugin-lifecycle-blocked-parent" }, async (state) => {
+    await withAurotroneTestState({ label: "plugin-lifecycle-blocked-parent" }, async (state) => {
       await withPluginLifecycleLease({ env: state.env, leaseMs: 1_000 }, async (lease) => {
         Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1_500);
         lease.assertOwned();
@@ -180,7 +180,7 @@ describe("plugin lifecycle lease", () => {
         references.push(new WeakRef(facts));
         return facts;
       }
-      await withOTestState({ label: "plugin-lifecycle-cache-retention" }, async (state) => {
+      await withAurotroneTestState({ label: "plugin-lifecycle-cache-retention" }, async (state) => {
         const withLease =
           kind === "native" ? withPluginLifecycleLease : withPluginLifecycleLeaseAsync;
         const retained: Array<{ resource: AsyncResource; lease: PluginMetadataLeaseContext }> = [];
@@ -203,10 +203,10 @@ describe("plugin lifecycle lease", () => {
                 { demo: { source: "npm", spec: "demo@1.0.0" } },
                 { env: state.env, candidates: [], lease },
               ),
-            ).rejects.toBeInstanceOf(OStateLeaseError);
+            ).rejects.toBeInstanceOf(AurotroneStateLeaseError);
             await expect(
               resource.runInAsyncScope(() => withLease({}, async () => "stale")),
-            ).rejects.toBeInstanceOf(OStateLeaseError);
+            ).rejects.toBeInstanceOf(AurotroneStateLeaseError);
           }
           expect(await readPersistedInstalledPluginIndex({ env: state.env })).toBeNull();
         } finally {
@@ -221,7 +221,7 @@ describe("plugin lifecycle lease", () => {
   it.for(["runtime", "cleanup"] as const)(
     "clears process demand after a %s waiter aborts or acquires and its holder releases",
     async (kind, { signal }) => {
-      await withOTestState({ label: "plugin-lifecycle-demand" }, async (state) => {
+      await withAurotroneTestState({ label: "plugin-lifecycle-demand" }, async (state) => {
         vi.useFakeTimers();
         const clock = createPluginLifecycleLeaseTestClock();
         const withWaiterLease =
@@ -236,7 +236,7 @@ describe("plugin lifecycle lease", () => {
             await withPluginLifecycleLease({}, async (nested) => {
               expect(nested).toBe(outer);
               expect(nested.databasePath).toBe(
-                path.resolve(state.stateDir, "state", "o.sqlite"),
+                path.resolve(state.stateDir, "state", "aurotrone.sqlite"),
               );
               expect(hasPluginLifecycleLeaseDemand()).toBe(false);
             });
@@ -282,7 +282,7 @@ describe("plugin lifecycle lease", () => {
   );
 
   it("returns the operation value while recording cleanup failure", async () => {
-    await withOTestState({ label: "plugin-lifecycle-outcome" }, async (state) => {
+    await withAurotroneTestState({ label: "plugin-lifecycle-outcome" }, async (state) => {
       const cleanupError = new Error("cleanup failed");
       const value = {};
       let cache: ReturnType<typeof getPluginCache> | undefined;
@@ -305,7 +305,7 @@ describe("plugin lifecycle lease", () => {
   });
 
   it("joins process cleanup outcomes while preserving the original operation failure", async () => {
-    await withOTestState({ label: "plugin-lifecycle-cleanup-owners" }, async (state) => {
+    await withAurotroneTestState({ label: "plugin-lifecycle-cleanup-owners" }, async (state) => {
       const releaseProcess = createDeferred();
       const operationCleanupEntered = createDeferred();
       const runError = new Error("operation failed");
@@ -360,7 +360,7 @@ describe("plugin lifecycle lease", () => {
   });
 
   it("retains the lifecycle lease through cleanup after initiating authority is revoked", async () => {
-    await withOTestState({ label: "plugin-lifecycle-revoked-cleanup" }, async (state) => {
+    await withAurotroneTestState({ label: "plugin-lifecycle-revoked-cleanup" }, async (state) => {
       const cleanupEntered = createDeferred();
       const releaseCleanup = createDeferred();
       const controller = new AbortController();
@@ -395,7 +395,7 @@ describe("plugin lifecycle lease", () => {
   });
 
   it("serializes lifecycle work sharing an explicit database across state directories", async () => {
-    await withOTestState({ label: "plugin-lifecycle-lease" }, async (state) => {
+    await withAurotroneTestState({ label: "plugin-lifecycle-lease" }, async (state) => {
       const firstEntered = createDeferred();
       const releaseFirst = createDeferred();
       const events: string[] = [];
@@ -426,7 +426,7 @@ describe("plugin lifecycle lease", () => {
         releaseFirst.resolve();
         const leases = [first, second];
         await Promise.allSettled(leases);
-        await closeOStateDatabaseByPathAsync(databasePath);
+        await closeAurotroneStateDatabaseByPathAsync(databasePath);
         await Promise.all(leases);
       }
       expect(events).toEqual(["first-enter", "first-exit", "second-enter"]);
@@ -434,7 +434,7 @@ describe("plugin lifecycle lease", () => {
   });
 
   it("reclaims process-bound lifecycle work after its process is killed", async () => {
-    await withOTestState({ label: "plugin-lifecycle-killed-owner" }, async (state) => {
+    await withAurotroneTestState({ label: "plugin-lifecycle-killed-owner" }, async (state) => {
       await withLeaseChildren(async (children) => {
         const script = `
           import { withPluginLifecycleLease } from ${moduleSpecifier("lifecycleLease")};
@@ -457,7 +457,7 @@ describe("plugin lifecycle lease", () => {
   });
 
   it("reloads install records after waiting for another process", async () => {
-    await withOTestState({ label: "plugin-lifecycle-record-cache" }, async (state) => {
+    await withAurotroneTestState({ label: "plugin-lifecycle-record-cache" }, async (state) => {
       await withLeaseChildren(async (children) => {
         const alphaGoMarker = state.path("alpha-go");
         const betaGoMarker = state.path("beta-go");
@@ -549,7 +549,7 @@ describe("plugin lifecycle lease", () => {
         await Promise.all([alpha.completed, beta.completed]);
         expect(beta.phases.has("records:alpha")).toBe(true);
 
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
         const persisted = await readPersistedInstalledPluginIndex({ env: state.env });
         expect(Object.keys(persisted?.installRecords ?? {}).toSorted()).toEqual(["alpha", "beta"]);
       });
@@ -557,7 +557,7 @@ describe("plugin lifecycle lease", () => {
   });
 
   it("gives a delayed observer a fresh lease after its writer closes", async () => {
-    await withOTestState({ label: "plugin-lifecycle-observer" }, async (state) => {
+    await withAurotroneTestState({ label: "plugin-lifecycle-observer" }, async (state) => {
       const resumeObserver = createDeferred();
       let observer: Promise<void> | undefined;
       try {
@@ -567,7 +567,7 @@ describe("plugin lifecycle lease", () => {
               withPluginLifecycleLease({ env: state.env, waitMs: 0 }, async (current) => {
                 expect(current).not.toBe(previous);
                 expect(current.signal).not.toBe(previous.signal);
-                expect(() => previous.assertOwned()).toThrow(OStateLeaseError);
+                expect(() => previous.assertOwned()).toThrow(AurotroneStateLeaseError);
                 current.assertOwned();
               }),
             ),
@@ -593,7 +593,7 @@ describe("plugin lifecycle lease", () => {
   ])(
     "fences a nested index commit after $authority authority is revoked (explicit env: $explicitNestedEnv)",
     async ({ authority, explicitNestedEnv }) => {
-      await withOTestState({ label: "plugin-lifecycle-caller-fence" }, async (state) => {
+      await withAurotroneTestState({ label: "plugin-lifecycle-caller-fence" }, async (state) => {
         const preparing = createDeferred();
         const prepared = createDeferred();
         const revoked = new Error("update authority revoked");
@@ -644,7 +644,7 @@ describe("plugin lifecycle lease", () => {
   );
 
   it("retains plugin lease checks when the caller authority is still current", async () => {
-    await withOTestState({ label: "plugin-lifecycle-plugin-fence" }, async (state) => {
+    await withAurotroneTestState({ label: "plugin-lifecycle-plugin-fence" }, async (state) => {
       const controller = new AbortController();
       const assertCurrent = vi.fn();
       let ownershipError: unknown;
@@ -682,7 +682,7 @@ describe("plugin lifecycle lease", () => {
   it.each(["expired", "revoked"] as const)(
     "refuses publication through a %s process-owned lifecycle capability",
     async (reason) => {
-      await withOTestState({ label: "plugin-lifecycle-current" }, async (state) => {
+      await withAurotroneTestState({ label: "plugin-lifecycle-current" }, async (state) => {
         const caller = new AbortController();
         const refusal = new Error("Synthetic caller revoked");
         const publish = vi.fn();
@@ -721,7 +721,7 @@ describe("plugin lifecycle lease", () => {
   );
 
   it("preserves an operation failure and releases the plugin lease after caller revocation", async () => {
-    await withOTestState({ label: "plugin-lifecycle-failed-cleanup" }, async (state) => {
+    await withAurotroneTestState({ label: "plugin-lifecycle-failed-cleanup" }, async (state) => {
       const failure = new Error("plugin preparation failed");
       let current = true;
       await expect(

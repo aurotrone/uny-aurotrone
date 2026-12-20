@@ -29,7 +29,7 @@ import type {
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { resolveGeneratedMediaMaxBytes } from "../../media/configured-max-bytes.js";
 import { normalizeMediaReferenceForComparison } from "../../media/media-reference-comparison.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
 import type { DeliveryContext } from "../../utils/delivery-context.types.js";
 import type { RequiredCompletionTerminalResult } from "../completion-result.js";
 import {
@@ -58,7 +58,7 @@ export type MediaGenerationTaskHandle = {
   requesterOrigin?: DeliveryContext;
   detach: boolean;
   deliveryMode?: "review";
-  deliveryQueueContext?: OStateWorkerContext;
+  deliveryQueueContext?: AurotroneStateWorkerContext;
   acceptedOperation: Pick<MediaGenerationOperation, "superseded">;
   requesterTranscript?: SessionTranscriptTargetBinding & { lifecycleRevision: string | null };
   requesterSettlement?: Promise<void>;
@@ -165,7 +165,7 @@ export function mediaGenerationCompletionDeliveryKey(toolName: string, taskId: s
 export async function supersedeMediaGenerationCandidate(
   entry: QueuedSessionDelivery,
   taskId: string,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ) {
   const deliveryContext = {
     stateDir: context.environment.AUROTRONE_STATE_DIR,
@@ -431,11 +431,11 @@ async function wakeMediaGenerationTaskCompletionOnce(
       .catch(() => []);
     for (const event of events) {
       const message = asOptionalRecord(asOptionalRecord(event)?.message);
-      const mirror = asOptionalRecord(message?.oDeliveryMirror);
+      const mirror = asOptionalRecord(message?.aurotroneDeliveryMirror);
       if (mirror?.kind !== "message-tool-source-reply" || mirror.final !== true) {
         continue;
       }
-      const urls = asOptionalRecord(message?.oDelivery)?.mediaUrls;
+      const urls = asOptionalRecord(message?.aurotroneDelivery)?.mediaUrls;
       for (const url of Array.isArray(urls) ? urls : []) {
         if (typeof url === "string") {
           sent.add(normalizeMediaReferenceForComparison(url));

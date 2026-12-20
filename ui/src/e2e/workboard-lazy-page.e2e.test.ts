@@ -45,7 +45,7 @@ suite.define(() => {
           });
           const requested = new Set<string>();
           page.on("request", (request) => {
-            if (request.url().includes("/__o__/plugins/control-ui/workboard/")) {
+            if (request.url().includes("/__aurotrone__/plugins/control-ui/workboard/")) {
               requested.add(request.url());
             }
           });
@@ -56,7 +56,7 @@ suite.define(() => {
           expect([...eager].some((url) => url.endsWith("/index.js"))).toBe(true);
           expect([...eager].some((url) => url.endsWith("/index.css"))).toBe(true);
           const gate = createDeferred();
-          const chunks = /\/__o__\/plugins\/control-ui\/workboard\/[^/]+\/chunk-[^/]+\.js$/u;
+          const chunks = /\/__aurotrone__\/plugins\/control-ui\/workboard\/[^/]+\/chunk-[^/]+\.js$/u;
           await page.route(chunks, async (route) => {
             await gate.promise;
             if (outcome === "network failure") {
@@ -78,7 +78,7 @@ suite.define(() => {
                 .getByRole("alert")
                 .filter({ hasText: "Couldn’t load Workboard. Reload this page." });
               await alert.waitFor();
-              expect(await alert.textContent()).not.toContain("/__o__/plugins/");
+              expect(await alert.textContent()).not.toContain("/__aurotrone__/plugins/");
               await page.unroute(chunks);
               await page.reload();
             }

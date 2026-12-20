@@ -218,7 +218,7 @@ try {
   }
   const verification = (
     await client.query(
-      `SELECT count(*)::int AS sampled, bool_and(v.embedding = o_vector(c.embedding,1536)) AS exact FROM memory_index_chunks c JOIN memory_index_chunks_vec v USING(id) WHERE c.chunk_rowid % 997 = 0 OR c.chunk_rowid IN (1,$1)`,
+      `SELECT count(*)::int AS sampled, bool_and(v.embedding = aurotrone_vector(c.embedding,1536)) AS exact FROM memory_index_chunks c JOIN memory_index_chunks_vec v USING(id) WHERE c.chunk_rowid % 997 = 0 OR c.chunk_rowid IN (1,$1)`,
       [n],
     )
   ).rows[0];

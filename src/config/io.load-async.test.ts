@@ -16,9 +16,9 @@ import {
 } from "../plugins/bundled-discovery-state.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withArtifactPreservingStateReads } from "../state/o-state-db-readonly.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { withArtifactPreservingStateReads } from "../state/aurotrone-state-db-readonly.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { withoutMainThreadSql as withoutMainSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import * as configContext from "./io.context.js";
@@ -36,7 +36,7 @@ vi.mock("../infra/shell-env.js", async (importOriginal) => ({
   loadShellEnvFallback: shell.load,
 }));
 
-const workerRoots = createSuiteTempRootTracker({ prefix: "o-config-load-workers-" });
+const workerRoots = createSuiteTempRootTracker({ prefix: "aurotrone-config-load-workers-" });
 const workers = createConfigIoWorkerFixture();
 beforeAll(async () => {
   await workers.setup(await workerRoots.setup());
@@ -50,14 +50,14 @@ const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
     shell.load.mockReset();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     clearBundledDiscoveryModeMemo();
     cleanup();
   }),
 );
 
 function fixture(config?: unknown) {
-  const home = dirs.make("o-config-async-");
+  const home = dirs.make("aurotrone-config-async-");
   const bundled = path.join(home, "bundled");
   fs.mkdirSync(bundled);
   const configPath = path.join(home, "aurotrone.json");
@@ -101,13 +101,13 @@ async function pendingFixture() {
     validationExcludedPaths: [["session", "store"]],
   };
   await recordDeferredPluginMigrations({ env: options.env, pending: [pending] });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   return {
     options,
     source,
     raw,
     pending,
-    databasePath: resolveOStateSqlitePath(options.env),
+    databasePath: resolveAurotroneStateSqlitePath(options.env),
   };
 }
 
@@ -204,7 +204,7 @@ it("offline reads consume canonical config without reading pending migrations or
         `${file}: before=${before?.length ?? "absent"}, after=${after?.length ?? "absent"}`,
       ).toBe(true);
     }
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     clearBundledDiscoveryModeMemo();
   }
   expect(

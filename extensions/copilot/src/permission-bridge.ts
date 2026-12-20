@@ -3,7 +3,7 @@ import type {
   PermissionRequest as SdkPermissionRequest,
   PermissionRequestResult as SdkPermissionRequestResult,
 } from "@microsoft/copilot-sdk";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 
 interface CopilotPermissionContext {
   sessionId: string;

@@ -54,7 +54,7 @@ afterEach(async () => {
 });
 
 it("retained authority assertions release settled V8 attempt continuations", async ({ signal }) => {
-  const root = fixture.createTempDir("o-authority-retention-");
+  const root = fixture.createTempDir("aurotrone-authority-retention-");
   const result = await fixture.track(
     runNodeScript(
       (workerArgv) => ["--expose-gc", ...workerArgv(retentionUrl)],

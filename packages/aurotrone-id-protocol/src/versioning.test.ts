@@ -23,8 +23,8 @@ const descriptor: AuroDescriptor = {
 
 describe("statement envelope versions", () => {
   it("keeps the v1 signing domain", () => {
-    expect(statementDomain("ServerBinding")).toBe("o/ServerBinding/v1\0");
-    expect(statementDomain("ServerBinding", 1)).toBe("o/ServerBinding/v1\0");
+    expect(statementDomain("ServerBinding")).toBe("aurotrone/ServerBinding/v1\0");
+    expect(statementDomain("ServerBinding", 1)).toBe("aurotrone/ServerBinding/v1\0");
   });
 
   it("refuses a later envelope version as unsupported, before its type or fields", () => {

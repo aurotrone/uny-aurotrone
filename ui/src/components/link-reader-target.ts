@@ -11,7 +11,7 @@ import {
 } from "./github-link-eligibility.ts";
 
 export const LINK_READER_HOVERCARD_OPEN_DELAY_MS = 250;
-export const LINK_READER_HOVERCARD_PROVIDER_TAG = "o-link-reader-hovercard-provider";
+export const LINK_READER_HOVERCARD_PROVIDER_TAG = "aurotrone-link-reader-hovercard-provider";
 
 export type LinkReaderTarget = { href: string; reader: ControlUiLinkReaderDescriptor };
 export const EMPTY_LINK_READERS: readonly ControlUiLinkReaderDescriptor[] = [];
@@ -82,7 +82,7 @@ export function isPreviewAnchor(anchor: HTMLAnchorElement): boolean {
   for (let element: Element | null = anchor; element; element = composedParent(element)) {
     if (
       element.matches(
-        "o-tooltip, .oc-popover, .link-reader-hovercard, .link-hovercard, .session-progress-hovercard, .chat-source-card",
+        "aurotrone-tooltip, .oc-popover, .link-reader-hovercard, .link-hovercard, .session-progress-hovercard, .chat-source-card",
       )
     ) {
       return false;

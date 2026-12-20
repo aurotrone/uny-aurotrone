@@ -1,5 +1,5 @@
 import type { MutableAssistantOutput } from "@aurotrone/ai/transports";
-import type { Api, Model } from "o/plugin-sdk/llm";
+import type { Api, Model } from "aurotrone/plugin-sdk/llm";
 import { testing } from "./openai-transport-stream.test-support.js";
 import { createZeroUsageFixture } from "./test-helpers/usage-fixtures.js";
 

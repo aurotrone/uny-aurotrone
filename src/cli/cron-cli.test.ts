@@ -527,7 +527,7 @@ it("creates a one-shot webhook system event with an explicit keep policy", async
     {
       "--at": "+30m",
       "--system-event": "hi",
-      "--webhook": " https://example.invalid/o ",
+      "--webhook": " https://example.invalid/aurotrone ",
       "--keep-after-run": true,
     },
     "Reminder",
@@ -541,7 +541,7 @@ it("creates a one-shot webhook system event with an explicit keep policy", async
   });
   expect(params.delivery).toEqual({
     mode: "webhook",
-    to: "https://example.invalid/o",
+    to: "https://example.invalid/aurotrone",
     channel: undefined,
     threadId: undefined,
     accountId: undefined,

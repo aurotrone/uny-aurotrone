@@ -2,12 +2,12 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import type {
   AgentHarnessAttemptParamsV2,
   AnyAgentTool,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
-import * as runtimeConfig from "o/plugin-sdk/runtime-config-snapshot";
-import { readSessionTranscriptEvents } from "o/plugin-sdk/session-transcript-runtime";
-import { useSqliteWorkerFault } from "o/plugin-sdk/sqlite-runtime-testing";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import * as runtimeConfig from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { readSessionTranscriptEvents } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { useSqliteWorkerFault } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { Type } from "typebox";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as selectors from "./attempt-selectors.test-support.js";
@@ -20,9 +20,9 @@ const transcriptAppendControl = vi.hoisted(() => ({
   beforeAppend: undefined as (() => Promise<void>) | undefined,
 }));
 
-vi.mock("o/plugin-sdk/session-transcript-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/session-transcript-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/session-transcript-runtime")>();
   return {
     ...actual,
     appendSessionTranscriptMessagesByIdentity: async (

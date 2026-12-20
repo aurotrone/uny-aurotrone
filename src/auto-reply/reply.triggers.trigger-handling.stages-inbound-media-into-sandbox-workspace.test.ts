@@ -91,7 +91,7 @@ async function setupSandboxWorkspace(home: string) {
 
 const it = baseTest.extend<{ media: Awaited<ReturnType<typeof setupSandboxWorkspace>> }>({
   media: async ({ task }, use) => {
-    await withSandboxMediaTempHome(`o-staging-${task.id}-`, async (home) => {
+    await withSandboxMediaTempHome(`aurotrone-staging-${task.id}-`, async (home) => {
       await use(await setupSandboxWorkspace(home));
     });
   },
@@ -101,7 +101,7 @@ type StagedMedia = MediaContexts & { result: Awaited<ReturnType<typeof stageSand
 
 function expectStaged({ ctx, sessionCtx, result }: StagedMedia, workspaceDir: string, index = 0) {
   const stagedPath = result.staged.get(index)!;
-  expect(stagedPath).toMatch(/^media\/inbound\/o-staged-[0-9a-f-]+\/input-/);
+  expect(stagedPath).toMatch(/^media\/inbound\/aurotrone-staged-[0-9a-f-]+\/input-/);
   expect(result.staged).toEqual(new Map([[index, stagedPath]]));
   expect(ctx.media?.[index]).toMatchObject({ path: stagedPath, workspaceDir });
   expect(sessionCtx.media).toEqual(ctx.media);
@@ -141,7 +141,7 @@ describe("stageSandboxMedia", () => {
 
   it("leaves no staged input directory when an owned source is missing", async ({ media: m }) => {
     sandboxMocks.ensureSandboxWorkspaceForSession.mockResolvedValue(null);
-    const projectFile = await m.write("o/keep.txt", "existing project file");
+    const projectFile = await m.write("aurotrone/keep.txt", "existing project file");
     const missingPath = await m.inbound("missing.png", "small input");
     await fs.unlink(missingPath);
     const mediaEntries = await fs.readdir(getMediaDir());
@@ -204,7 +204,7 @@ describe("stageSandboxMedia", () => {
     sandboxMocks.ensureSandboxWorkspaceForSession.mockResolvedValue(null);
     const fileName = "host-photo.png";
     await m.inbound(fileName, "host-image-bytes");
-    const existingProjectFile = await m.write(`o/media/inbound/${fileName}`, "project-file");
+    const existingProjectFile = await m.write(`aurotrone/media/inbound/${fileName}`, "project-file");
     const mediaUri = `media://inbound/${fileName}`;
     const blockedPath = await m.write("blocked-host.png", "blocked");
     const { ctx, sessionCtx } = createSandboxMediaContexts(mediaUri);
@@ -221,7 +221,7 @@ describe("stageSandboxMedia", () => {
     expect(dirname(workspaceDir)).toBe(getMediaDir());
     const stagedRelativePath = path.relative(workspaceDir, stagedPath).replaceAll(path.sep, "/");
     expect(stagedRelativePath).toMatch(
-      new RegExp(`^media/inbound/o-staged-[0-9a-f-]+/input-${fileName}$`),
+      new RegExp(`^media/inbound/aurotrone-staged-[0-9a-f-]+/input-${fileName}$`),
     );
     expect(result.staged).toEqual(new Map([[0, stagedPath]]));
     expect(ctx.media?.[0]).toMatchObject({ path: stagedPath, url: mediaUri, staged: true });
@@ -292,7 +292,7 @@ describe("stageSandboxMedia", () => {
 
       const stagedPath = expectStaged({ ctx, sessionCtx, result }, m.sandboxDir, allowedIndex);
       expect(stagedPath).toMatch(
-        /^media\/inbound\/o-staged-[0-9a-f-]+\/input-allowed\.jpg$/,
+        /^media\/inbound\/aurotrone-staged-[0-9a-f-]+\/input-allowed\.jpg$/,
       );
       expect(ctx.media[allowedIndex]?.url).toBe(allowedUrl);
       expect(ctx.media[blockedIndex]).toMatchObject({ path: blockedPath });
@@ -368,7 +368,7 @@ describe("stageSandboxMedia", () => {
     const result = await m.run({ ctx, sessionCtx });
     if (staged) {
       const stagedPath = expectStaged({ ctx, sessionCtx, result }, sandboxDir);
-      expect(stagedPath).toMatch(/^media\/inbound\/o-staged-[0-9a-f-]+\/input-large\.bin$/);
+      expect(stagedPath).toMatch(/^media\/inbound\/aurotrone-staged-[0-9a-f-]+\/input-large\.bin$/);
       await expect(fs.stat(join(sandboxDir, stagedPath))).resolves.toMatchObject({ size });
     } else {
       expectUnstaged({ ctx, sessionCtx, result }, mediaPath);

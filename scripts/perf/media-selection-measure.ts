@@ -3,7 +3,7 @@ import { Session } from "node:inspector/promises";
 import { loadavg } from "node:os";
 import { PerformanceObserver, type PerformanceNodeEntry } from "node:perf_hooks";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import type { OConfig } from "../../src/config/types.js";
+import type { AurotroneConfig } from "../../src/config/types.js";
 import { selectAttachments } from "../../src/media-understanding/attachments.select.js";
 import { resolveAutoMediaKeyProviders } from "../../src/media-understanding/defaults.js";
 import type { MediaUnderstandingProvider } from "../../src/media-understanding/provider-types.js";
@@ -32,7 +32,7 @@ const plugins = providers.map(({ id, capabilities, autoPriority }) => ({
   contracts: { mediaUnderstandingProviders: [id] },
   mediaUnderstandingProviderMetadata: { [id]: { capabilities, autoPriority } },
 }));
-const config: OConfig = {
+const config: AurotroneConfig = {
   plugins: { allow: providers.map(({ id }) => id) },
   models: {
     providers: {

@@ -5,7 +5,7 @@ import {
   resolveDefaultAgentId,
 } from "../agents/agent-scope.js";
 import { resolveWorkspaceStateIdentity } from "../agents/workspace-state-identity.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 type MemoryWorkspace = {
   workspaceDir: string;
   agentIds: string[];
@@ -65,7 +65,7 @@ export function isSameMemoryCalendarDay(
 }
 
 export function resolveMemoryWorkspaces(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: MemoryWorkspaceOptions = {},
 ): MemoryWorkspace[] {
   const agentIds = listAgentIds(cfg);
@@ -98,7 +98,7 @@ export function resolveMemoryWorkspaces(
 }
 
 export function resolveMemoryWorkspace(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   workspaceDir: string,
   options: MemoryWorkspaceOptions = {},
 ): MemoryWorkspace | undefined {

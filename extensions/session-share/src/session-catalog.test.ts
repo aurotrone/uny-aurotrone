@@ -1,24 +1,24 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   sessionCatalogPaging,
   type SessionCatalogProvider,
   type SessionCatalogSession,
-} from "o/plugin-sdk/session-catalog";
-import * as transcriptRuntime from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/session-catalog";
+import * as transcriptRuntime from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSessionShareCatalog } from "./session-catalog.js";
 
 const diagnostics = vi.hoisted(() => ({ enabled: false, warnEnabled: true, warn: vi.fn() }));
-vi.mock("o/plugin-sdk/diagnostic-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/diagnostic-runtime")>();
+vi.mock("aurotrone/plugin-sdk/diagnostic-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/diagnostic-runtime")>();
   return {
     ...actual,
     areDiagnosticsEnabledForProcess: () => diagnostics.enabled,
@@ -44,7 +44,7 @@ afterEach(async () => {
   vi.useRealTimers();
 });
 
-const commands = ["o.sessions.list.v1", "o.sessions.read.v1"];
+const commands = ["aurotrone.sessions.list.v1", "aurotrone.sessions.read.v1"];
 const federatedRow = <T>(session: T) => ({
   ...session,
   exportPolicy: { origin: "federated", automatic: false },
@@ -77,7 +77,7 @@ const rows = (length: number, fields: Partial<SessionCatalogSession> = {}) =>
   }));
 
 async function catalogFixture() {
-  let config: OConfig = {};
+  let config: AurotroneConfig = {};
   const list = vi.fn<PluginRuntime["nodes"]["list"]>().mockResolvedValue({
     nodes: [{ nodeId: "alpha", displayName: " Alpha ", connected: true, commands }],
   });
@@ -93,7 +93,7 @@ async function catalogFixture() {
     config: { current: () => config },
     nodes: { list, invoke },
   });
-  const registerService = vi.fn<OPluginApi["registerService"]>();
+  const registerService = vi.fn<AurotronePluginApi["registerService"]>();
   const api = createTestPluginApi({ runtime, registerService });
   const catalog = createSessionShareCatalog(api);
   const service = registerService.mock.calls[0]![0];
@@ -172,7 +172,7 @@ async function catalogFixture() {
         await scheduler.stop();
       }
     },
-    configure: (next: OConfig) => {
+    configure: (next: AurotroneConfig) => {
       config = next;
     },
     restart: async (): Promise<void> => {
@@ -243,8 +243,8 @@ it("evicts older relation snapshots of the same node instead of loading forever"
         ...makeNode("alpha"),
         commands: [
           ...commands,
-          "o.sessions.catalog.list.v1",
-          "o.sessions.catalog.read.v1",
+          "aurotrone.sessions.catalog.list.v1",
+          "aurotrone.sessions.catalog.read.v1",
         ],
       },
     ],
@@ -284,8 +284,8 @@ it.each([
           ...makeNode("alpha"),
           commands: [
             ...commands,
-            "o.sessions.catalog.list.v1",
-            "o.sessions.catalog.read.v1",
+            "aurotrone.sessions.catalog.list.v1",
+            "aurotrone.sessions.catalog.read.v1",
           ],
         },
       ],
@@ -601,8 +601,8 @@ it("does not send relationship params to legacy nodes and pages only advertised 
         ...makeNode("alpha"),
         commands: [
           ...commands,
-          "o.sessions.catalog.list.v1",
-          "o.sessions.catalog.read.v1",
+          "aurotrone.sessions.catalog.list.v1",
+          "aurotrone.sessions.catalog.read.v1",
         ],
       },
     ],
@@ -616,7 +616,7 @@ it("does not send relationship params to legacy nodes and pages only advertised 
   expect(f.invoke).toHaveBeenCalledTimes(1);
   expect(f.invoke).toHaveBeenLastCalledWith(
     expect.objectContaining({
-      command: "o.sessions.catalog.list.v1",
+      command: "aurotrone.sessions.catalog.list.v1",
       params: { limit: 100, profileRelation },
     }),
   );
@@ -682,8 +682,8 @@ it("keeps configured owner and portable identity attribution on filtered node pa
         ...makeNode("alpha"),
         commands: [
           ...commands,
-          "o.sessions.catalog.list.v1",
-          "o.sessions.catalog.read.v1",
+          "aurotrone.sessions.catalog.list.v1",
+          "aurotrone.sessions.catalog.read.v1",
         ],
       },
     ],
@@ -722,7 +722,7 @@ it("keeps configured owner and portable identity attribution on filtered node pa
 });
 
 describe("catalog pair and optional original links", () => {
-  const linkedCommand = "o.sessions.catalog.list.v1";
+  const linkedCommand = "aurotrone.sessions.catalog.list.v1";
   const originalPath = "/chat/main/shared";
   const configure = () => {
     f.configure({
@@ -742,14 +742,14 @@ describe("catalog pair and optional original links", () => {
   const linkedNode = {
     nodeId: "alpha",
     connected: true,
-    commands: [linkedCommand, "o.sessions.catalog.read.v1"],
+    commands: [linkedCommand, "aurotrone.sessions.catalog.read.v1"],
   };
 
   it.each([false, true])(
     "requests original paths only with the advertised pair and configured origin (filtered: %s)",
     async (filtered) => {
       configure();
-      const command = filtered ? "o.sessions.catalog.list.v1" : linkedCommand;
+      const command = filtered ? "aurotrone.sessions.catalog.list.v1" : linkedCommand;
       const profileRelation = filtered
         ? { relationship: "owned" as const, target: { type: "github-account" as const, id: "101" } }
         : undefined;
@@ -788,7 +788,7 @@ describe("catalog pair and optional original links", () => {
     await f.read();
     expect(f.invoke).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        command: "o.sessions.catalog.read.v1",
+        command: "aurotrone.sessions.catalog.read.v1",
         params: { threadId: nativeSession.threadId, limit: 20 },
       }),
     );

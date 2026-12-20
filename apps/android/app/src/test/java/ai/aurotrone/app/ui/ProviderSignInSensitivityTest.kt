@@ -1,8 +1,8 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.ProviderAuthController
-import ai.o.app.gateway.GatewaySession
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ProviderAuthController
+import ai.aurotrone.app.gateway.GatewaySession
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import android.provider.Settings
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties

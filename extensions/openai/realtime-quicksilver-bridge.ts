@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import type { PluginLogger } from "o/plugin-sdk/plugin-entry";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import type { PluginLogger } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME,
   rawDataToString,
@@ -10,7 +10,7 @@ import {
   type RealtimeVoiceBridgeCreateRequest,
   type RealtimeVoiceSessionConnection,
   type RealtimeVoiceToolResultOptions,
-} from "o/plugin-sdk/realtime-voice-provider";
+} from "aurotrone/plugin-sdk/realtime-voice-provider";
 import type { RawData } from "ws";
 import type { OpenAIRealtimeHost } from "./realtime-host.js";
 import { OpenAILiveDelegationQueue } from "./realtime-live-delegation-queue.js";

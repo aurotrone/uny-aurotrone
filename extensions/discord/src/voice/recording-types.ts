@@ -1,4 +1,4 @@
-import type { TranscriptUtterance } from "o/plugin-sdk/transcripts";
+import type { TranscriptUtterance } from "aurotrone/plugin-sdk/transcripts";
 
 export type DiscordVoiceTranscriptCapture = {
   sessionId: string;

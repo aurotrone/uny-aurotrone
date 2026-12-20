@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readdir, readFile, rename, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Worker } from "node:worker_threads";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import { Check } from "typebox/value";
 import { expect, it, vi } from "vitest";
 import type { Principal } from "./access.js";
@@ -26,7 +26,7 @@ const tempDirs = useTestTempDirs();
 
 type Service = ReturnType<typeof createKnowledgeService>;
 type Output<Op extends keyof Service> = Awaited<ReturnType<Service[Op]>>;
-type Mutate = Parameters<OPluginApi["runtime"]["config"]["mutateConfigFile"]>[0]["mutate"];
+type Mutate = Parameters<AurotronePluginApi["runtime"]["config"]["mutateConfigFile"]>[0]["mutate"];
 
 async function fixture(options = {}) {
   const base = tempDirs.make("knowledge-stores-");

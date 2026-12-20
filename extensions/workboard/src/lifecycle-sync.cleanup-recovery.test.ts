@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import {
   execution,
@@ -56,7 +56,7 @@ async function start(readSessions: LifecycleParams["readSessions"]) {
   service.onGatewayStart();
 }
 beforeEach(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), "o-workboard-cleanup-"));
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-workboard-cleanup-"));
   removeIfLossless = vi.fn().mockResolvedValue(true);
   openStore();
 });
@@ -89,7 +89,7 @@ async function createManagedCard(
     workspace: {
       kind: "worktree",
       path: options.managedPath ?? MANAGED_PATH,
-      branch: "o/wb-card",
+      branch: "aurotrone/wb-card",
       sourcePath: SOURCE_PATH,
       sourceBranch: "main",
     },

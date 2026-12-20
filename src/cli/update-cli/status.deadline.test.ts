@@ -10,7 +10,7 @@ const mocks = {
 };
 const overrides = {
   "../../runtime.js": { defaultRuntime: mocks },
-  "./shared.js": { resolveUpdateRoot: async () => "/fixture/o" },
+  "./shared.js": { resolveUpdateRoot: async () => "/fixture/aurotrone" },
   "./update-command-database-engine.js": {
     withUpdateDatabaseEngine: async (_env: NodeJS.ProcessEnv, run: () => Promise<unknown>) => run(),
   },
@@ -51,8 +51,8 @@ const overrides = {
 for (const [module, exports] of Object.entries(overrides)) {
   vi.doMock(module, async (original) => Object.assign({}, await original(), exports));
 }
-vi.doMock("../../state/o-state-db-readonly.js", async (original) => ({
-  ...(await original<typeof import("../../state/o-state-db-readonly.js")>()),
+vi.doMock("../../state/aurotrone-state-db-readonly.js", async (original) => ({
+  ...(await original<typeof import("../../state/aurotrone-state-db-readonly.js")>()),
   ...(await import("../../state/artifact-preserving-state-reads.js")),
 }));
 const { updateStatusCommand } = await import("./status.js");
@@ -85,7 +85,7 @@ it.each(["2147483", "2147484", "9007199254740"])(
   "retains available inspection results with a %s-second allowance",
   async (timeout) => {
     const update = {
-      root: "/fixture/o",
+      root: "/fixture/aurotrone",
       installKind: "package",
       packageManager: "npm",
       registry: { latestVersion: "2026.11.9" },
@@ -159,7 +159,7 @@ it.each(["installation", "update history"])(
   "returns partial JSON at the overall deadline when %s never settles",
   async (section) => {
     const update = {
-      root: "/fixture/o",
+      root: "/fixture/aurotrone",
       installKind: "package",
       packageManager: "npm",
       registry: { latestVersion: "2026.9.8" },

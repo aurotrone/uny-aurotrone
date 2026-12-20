@@ -21,7 +21,7 @@ import { formatCliCommand } from "../cli/command-format.js";
 import { resolveCommandSecretRefsViaGateway } from "../cli/command-secret-gateway.js";
 import { getMemoryEmbeddingCommandSecretTargetIds } from "../cli/command-secret-targets.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isSecretRef } from "../config/types.secrets.js";
 import type { HealthCheckContext, HealthFinding } from "../flows/health-checks.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -70,7 +70,7 @@ const MEMORY_EMBEDDING_PROVIDER_AUTH_IDS = new Map([
   ["bedrock", "amazon-bedrock"],
 ]);
 
-function hasConfiguredAwsSdkAuthForProvider(provider: string, cfg: OConfig): boolean {
+function hasConfiguredAwsSdkAuthForProvider(provider: string, cfg: AurotroneConfig): boolean {
   const providerConfig = findNormalizedProviderValue(cfg.models?.providers, provider);
   if (providerConfig?.auth === "aws-sdk") {
     return true;
@@ -83,7 +83,7 @@ function hasConfiguredAwsSdkAuthForProvider(provider: string, cfg: OConfig): boo
   );
 }
 
-function isOpenAICompatibleMemoryProvider(providerId: string, cfg: OConfig): boolean {
+function isOpenAICompatibleMemoryProvider(providerId: string, cfg: AurotroneConfig): boolean {
   const normalizedProviderId = normalizeProviderId(providerId);
   if (normalizedProviderId === OPENAI_COMPATIBLE_EMBEDDING_PROVIDER_ID) {
     return true;
@@ -102,7 +102,7 @@ function isOpenAICompatibleMemoryProvider(providerId: string, cfg: OConfig): boo
   return !api && Boolean(normalizeOptionalString(providerConfig.baseUrl));
 }
 
-function hasActiveAlternateMemoryPluginSlot(cfg: OConfig): boolean {
+function hasActiveAlternateMemoryPluginSlot(cfg: AurotroneConfig): boolean {
   const plugins = normalizePluginsConfig(cfg.plugins);
   const memorySlot = plugins.slots.memory;
   if (
@@ -122,7 +122,7 @@ function hasActiveAlternateMemoryPluginSlot(cfg: OConfig): boolean {
 }
 
 function resolveActiveMemoryConversationRecallSupport(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   activeMemoryEnabled: boolean,
 ) {
   const plugins = normalizePluginsConfig(cfg.plugins);
@@ -142,7 +142,7 @@ function resolveActiveMemoryConversationRecallSupport(
   };
 }
 
-function describeActiveMemoryEnablementSteps(cfg: OConfig): string {
+function describeActiveMemoryEnablementSteps(cfg: AurotroneConfig): string {
   const plugins = normalizePluginsConfig(cfg.plugins);
   const entry = plugins.entries["active-memory"];
   const pluginConfig = isRecord(entry?.config) ? entry.config : undefined;
@@ -184,7 +184,7 @@ type MemorySearchHealthReporter = (
 ) => void;
 
 function inspectRememberAcrossConversationsHealth(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   activeMemoryEnabled: boolean;
   report: MemorySearchHealthReporter;
@@ -223,7 +223,7 @@ type MemorySearchHealthOptions = {
 };
 
 export async function noteMemorySearchHealth(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   opts?: MemorySearchHealthOptions,
 ): Promise<void> {
   if (
@@ -261,7 +261,7 @@ export async function collectMemorySearchHealthFindings(
 }
 
 async function inspectMemorySearchHealth(
-  sourceConfig: OConfig,
+  sourceConfig: AurotroneConfig,
   opts: MemorySearchHealthOptions,
   emit: (diagnostic: { text: string; finding: HealthFinding | null }) => void,
 ): Promise<void> {
@@ -328,7 +328,7 @@ async function inspectMemorySearchHealth(
 }
 
 async function inspectMemorySearchHealthForAgent(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   scope: MemoryDoctorAgentScope,
   activeMemoryEnabled: boolean,
   opts: MemorySearchHealthOptions,
@@ -650,7 +650,7 @@ function hasLocalEmbeddings(local: { modelPath?: string }): boolean {
 
 async function hasApiKeyForProvider(
   provider: string,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentDir: string,
   opts?: { skipProfileResolution?: boolean },
 ): Promise<boolean> {

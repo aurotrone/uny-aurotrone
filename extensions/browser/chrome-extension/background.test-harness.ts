@@ -506,7 +506,7 @@ export async function loadBackground({
     releaseTabAccessInitialization,
     releaseRetiredStatePreparation,
     get relaySockets() {
-      return sockets.filter((socket) => socket.protocols.includes("o-extension-relay.v2"));
+      return sockets.filter((socket) => socket.protocols.includes("aurotrone-extension-relay.v2"));
     },
     authenticate: async (socket: FakeWebSocket) => {
       if (socket.readyState !== FakeWebSocket.OPEN) {

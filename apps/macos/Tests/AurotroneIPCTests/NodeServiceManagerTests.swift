@@ -8,12 +8,12 @@ import Testing
         defer { try? FileManager.default.removeItem(at: root) }
         try await TestIsolation.withIsolatedState(
             launchAgentHomeDirectory: root,
-            defaults: ["o.gatewayProjectRootPath": nil])
+            defaults: ["aurotrone.gatewayProjectRootPath": nil])
         {
             try #require(LaunchAgentPlist.homeDirectoryURL.standardizedFileURL == root
                 .standardizedFileURL)
             CommandResolver.setProjectRoot(root.path)
-            let executable = root.appendingPathComponent("node_modules/.bin/o")
+            let executable = root.appendingPathComponent("node_modules/.bin/aurotrone")
             try makeExecutableForTests(at: executable)
             try "#!/bin/sh\nprintf '{\"ok\":false,\"error\":\"Node service not installed.\"}'\n"
                 .write(to: executable, atomically: false, encoding: .utf8)
@@ -66,21 +66,21 @@ import Testing
     }
 
     @Test func `builds node service commands with current CLI shape`() async throws {
-        try await TestIsolation.withUserDefaultsValues(["o.gatewayProjectRootPath": nil]) {
+        try await TestIsolation.withUserDefaultsValues(["aurotrone.gatewayProjectRootPath": nil]) {
             let tmp = try makeTempDirForTests()
             CommandResolver.setProjectRoot(tmp.path)
 
-            let oPath = tmp.appendingPathComponent("node_modules/.bin/o")
-            try makeExecutableForTests(at: oPath)
+            let aurotronePath = tmp.appendingPathComponent("node_modules/.bin/aurotrone")
+            try makeExecutableForTests(at: aurotronePath)
 
             let start = await NodeServiceManager.serviceCommand("start")
-            #expect(start == [oPath.path, "node", "start", "--json"])
+            #expect(start == [aurotronePath.path, "node", "start", "--json"])
 
             let stop = await NodeServiceManager.serviceCommand("stop")
-            #expect(stop == [oPath.path, "node", "stop", "--json"])
+            #expect(stop == [aurotronePath.path, "node", "stop", "--json"])
 
             let restart = await NodeServiceManager.serviceCommand("restart")
-            #expect(restart == [oPath.path, "node", "restart", "--json"])
+            #expect(restart == [aurotronePath.path, "node", "restart", "--json"])
         }
     }
 
@@ -98,10 +98,10 @@ import Testing
                 "AUROTRONE_NODE_SERVICE_TEST_ROOT": root.path,
                 "AUROTRONE_NODE_SERVICE_DELAYED_ACTION": previousAction,
             ],
-            defaults: ["o.gatewayProjectRootPath": nil])
+            defaults: ["aurotrone.gatewayProjectRootPath": nil])
         {
             CommandResolver.setProjectRoot(root.path)
-            let executable = root.appendingPathComponent("node_modules/.bin/o")
+            let executable = root.appendingPathComponent("node_modules/.bin/aurotrone")
             try makeExecutableForTests(at: executable)
             try self.installServiceFixture(home: root, executable: executable)
             let script = """
@@ -159,10 +159,10 @@ import Testing
         try await TestIsolation.withIsolatedState(
             launchAgentHomeDirectory: root,
             env: ["AUROTRONE_NODE_SERVICE_TEST_CASE": scenario],
-            defaults: ["o.gatewayProjectRootPath": nil])
+            defaults: ["aurotrone.gatewayProjectRootPath": nil])
         {
             CommandResolver.setProjectRoot(root.path)
-            let executable = root.appendingPathComponent("node_modules/.bin/o")
+            let executable = root.appendingPathComponent("node_modules/.bin/aurotrone")
             try makeExecutableForTests(at: executable)
             try self.installServiceFixture(home: root, executable: executable)
             let script = """
@@ -210,11 +210,11 @@ import Testing
 
     @Test func `reads node service ownership command directly from launchd`() throws {
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-node-\(UUID().uuidString).plist")
+            .appendingPathComponent("aurotrone-node-\(UUID().uuidString).plist")
         defer { try? FileManager.default.removeItem(at: url) }
         let arguments = [
             "/Users/Test/.aurotrone/tools/node/bin/node",
-            "/Users/Test/.aurotrone/lib/node_modules/o/dist/index.js",
+            "/Users/Test/.aurotrone/lib/node_modules/aurotrone/dist/index.js",
             "node",
             "run",
         ]
@@ -244,7 +244,7 @@ import Testing
             let wrapper = state.appendingPathComponent("service-env/\(nodeLaunchdLabel)-env-wrapper.sh")
             let prefix = [
                 state.appendingPathComponent("tools/node/bin/node").path,
-                state.appendingPathComponent("lib/node_modules/o/dist/index.js").path,
+                state.appendingPathComponent("lib/node_modules/aurotrone/dist/index.js").path,
             ]
             let plist = root.appendingPathComponent("Library/LaunchAgents/\(nodeLaunchdLabel).plist")
             try FileManager.default.createDirectory(

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
 import { ExpectedCliError } from "../../cli/expected-cli-error.js";
-import type { OConfig, replaceConfigFile } from "../../config/config.js";
+import type { AurotroneConfig, replaceConfigFile } from "../../config/config.js";
 import { DEFAULT_ACCOUNT_ID } from "../../routing/session-key.js";
 import { createChannelTestPluginBase } from "../../test-utils/channel-plugins.js";
 import {
@@ -314,7 +314,7 @@ describe("channelsCapabilitiesCommand", () => {
     } as const;
     const sourceConfig = { channels: { slack: { botToken: tokenRef } } };
     const messages = { responsePrefix: "runtime-default" };
-    let runtimeConfig: OConfig = { ...sourceConfig, messages };
+    let runtimeConfig: AurotroneConfig = { ...sourceConfig, messages };
     mocks.loadConfig.mockImplementation(() => runtimeConfig);
     mocks.readConfigFileSnapshot.mockImplementation(async () => ({
       ...createTestConfigSnapshot(sourceConfig, runtimeConfig),

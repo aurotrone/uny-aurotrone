@@ -1,5 +1,5 @@
 import type { SessionGitHubPullRequestBinding } from "../config/sessions/types.js";
-import type { DB } from "./o-state-db.generated.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 
 export type GitHubPublicationRow = DB["github_publication_requests"];
 export type SharedGitHubPublicationFilter = {

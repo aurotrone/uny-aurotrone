@@ -6,7 +6,7 @@ import {
   appendTranscriptMessage,
   patchSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { seedHistorySession, expectHistoryError } from "./chat-history-fixture.test-support.js";
 import { chatHistoryHandlers } from "./chat-history-handler.js";
 import * as historyPages from "./chat-history-pages.js";
@@ -15,7 +15,7 @@ import { identifiedClient } from "./sessions-read-cache.test-support.js";
 import type { RespondFn } from "./types.js";
 
 it("withholds plugin guidance when Control UI session access is revoked after history preparation", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     await captureRuntimeConfigAsyncReader()();
     const guidance = "Keep the change small.";
     const steering = { pluginId: "reviewer", pluginName: "Reviewer", displayText: guidance };
@@ -30,7 +30,7 @@ it("withholds plugin guidance when Control UI session access is revoked after hi
         display: false,
         content: `Private model prefix\n\n${guidance}`,
         provenance: { kind: "internal_system", sourceTool: "plugin:reviewer" },
-        __o: { pluginSteering: steering },
+        __aurotrone: { pluginSteering: steering },
       },
     });
     const client = identifiedClient("viewer");

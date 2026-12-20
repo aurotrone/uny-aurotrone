@@ -427,7 +427,7 @@ describe("keep-warm eligibility", () => {
         timestamp: earlierAt + turn * 2 + 1,
         // The current model's first request after another model's answer was served a switch view.
         ...(turn === 1 && params.firstAnswer
-          ? { __o: { contextHandoff: { previousModel: "anthropic/gpt-5.6", omitted: 1 } } }
+          ? { __aurotrone: { contextHandoff: { previousModel: "anthropic/gpt-5.6", omitted: 1 } } }
           : {}),
       });
     }
@@ -440,7 +440,7 @@ describe("keep-warm eligibility", () => {
           timestamp: at,
           ...(delegation.provenance ? { provenance: delegation.provenance } : {}),
           ...(params.delegationInput === "run tagged"
-            ? { __o: { runId: delegation.runId } }
+            ? { __aurotrone: { runId: delegation.runId } }
             : {}),
         });
       }
@@ -544,7 +544,7 @@ describe("keep-warm eligibility", () => {
         content: "peer note",
         timestamp: inputAt + 500,
         provenance: { kind: "inter_session", sourceTool: "sessions_send" },
-        __o: { steerTargetRunId: "run-human" },
+        __aurotrone: { steerTargetRunId: "run-human" },
       };
       await manager.appendMessageAsync(steered);
     }
@@ -617,7 +617,7 @@ describe("keep-warm eligibility", () => {
       }
       if (yieldStatus === "yielded" && answered.includes("call-yield")) {
         await manager.appendCustomMessageEntryAsync(
-          "o.sessions_yield",
+          "aurotrone.sessions_yield",
           "Turn yielded.",
           false,
           { source: "sessions_yield", message: "Turn yielded." },
@@ -649,7 +649,7 @@ describe("keep-warm eligibility", () => {
         timestamp: params.replyTimestamp,
         // The last turn was a cold return served an idle view: it kept the goal and the latest
         // exchange, and left out the large turn between them.
-        ...(params.idleView ? { __o: { contextHandoff: { omitted: 2, idle: true } } } : {}),
+        ...(params.idleView ? { __aurotrone: { contextHandoff: { omitted: 2, idle: true } } } : {}),
       });
     }
     promptCacheKeepWarmState.candidates.set(`main\u0000${params.sessionKey}`, {

@@ -1,10 +1,10 @@
 import { isDeepStrictEqual } from "node:util";
-import { embeddedAgentLog, type AgentHarnessV2 } from "o/plugin-sdk/agent-harness-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessagesByIdentity } from "o/plugin-sdk/session-transcript-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { embeddedAgentLog, type AgentHarnessV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessagesByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { readCodexSessionMeta } from "../session-catalog-provenance.js";
 import type { CodexSessionCatalogControl } from "../session-catalog-types.js";
 import { codexUpstreamBaseline } from "../session-upstream-marker.js";
@@ -70,7 +70,7 @@ export async function forkCanonicalCodexSession(params: {
   bindingStore: CodexAppServerBindingStore;
   runtime: PluginRuntime;
   harnessRuntimeId: string;
-  config: OConfig;
+  config: AurotroneConfig;
 }) {
   const { fork, resolved, control, bindingStore, sourceBinding, config } = params;
   const context = control.forkContext;

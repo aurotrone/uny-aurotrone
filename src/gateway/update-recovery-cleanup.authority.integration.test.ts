@@ -19,9 +19,9 @@ import {
   getActiveSecretsRuntimeSnapshot,
 } from "../secrets/runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resetGatewayTestState } from "./gateway.test-support.js";
 import { pairOperatorDeviceFixture } from "./paired-device.test-support.js";
 import type { GatewayRequestContext, GatewayRequestOptions } from "./server-methods/types.js";
@@ -120,7 +120,7 @@ it(
   "fences real cleanup RPC deletion by authenticated scope, owner identity, and mid-removal device revocation",
   { timeout: 90_000 },
   async ({ signal }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         label: "recovery-cleanup-authority",
         env: createAuthorityGatewayTestEnv(),
@@ -139,7 +139,7 @@ it(
         const current = completedRun(now - 90_000);
         const oldCapture = capture(state.stateDir, old);
         const currentCapture = capture(state.stateDir, current);
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         const { client, server, port } = await startGatewayWithClient({
           configPath: state.configPath,
           token: "synthetic-cleanup-token",
@@ -182,7 +182,7 @@ it(
         };
         try {
           await server.startupSettled;
-          const owner = captureGatewayStateOwner(resolveOStateSqlitePath(state.env));
+          const owner = captureGatewayStateOwner(resolveAurotroneStateSqlitePath(state.env));
           expect(owner?.ownerId).toBeTruthy();
           const params = { runId: current, expectedOwnerId: owner!.ownerId };
           await expect(

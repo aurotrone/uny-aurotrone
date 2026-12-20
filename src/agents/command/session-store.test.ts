@@ -5,7 +5,7 @@ import {
   isSessionEntryDataSql,
   observeHostDataSql,
 } from "../../../test/helpers/sqlite-statement-execution-counter.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { InternalSessionEntry as SessionEntry } from "../../config/sessions.js";
 import { contextBudgetStatusFixture } from "../../config/sessions/context-budget.test-support.js";
 import {
@@ -38,7 +38,7 @@ const { loadSessionEntry } = sessionAccessor;
 
 vi.mock("../model-selection.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../model-selection.js")>()),
-  isCliProvider: (provider: string, _cfg?: OConfig) =>
+  isCliProvider: (provider: string, _cfg?: AurotroneConfig) =>
     ["claude-cli", "codex-cli", "google-gemini-cli"].includes(provider.trim().toLowerCase()),
   normalizeProviderId: (provider: string) => provider.trim().toLowerCase(),
 }));
@@ -514,7 +514,7 @@ describe("updateSessionStoreAfterAgentRun", () => {
             openai: { baseUrl: "https://api.openai.com/v1", models: [model] },
           },
         },
-      } satisfies OConfig,
+      } satisfies AurotroneConfig,
       agentDir,
       sessionKey: costKey,
       result: runResult({ usage: { input: 1_000_000, output: 1_000_000 } }),

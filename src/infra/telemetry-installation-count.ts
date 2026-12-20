@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
-export const INSTALLATION_COUNT_HEADER = "O-Installation-Count";
-export const INSTALLATION_COUNT_USER_AGENT = "o-installation-count/1";
+export const INSTALLATION_COUNT_HEADER = "Aurotrone-Installation-Count";
+export const INSTALLATION_COUNT_USER_AGENT = "aurotrone-installation-count/1";
 const MAX_UTC_DAY = 99_999_999;
 
 export function parseInstallationCountCapability(value: string | null): number | null {

@@ -5,12 +5,12 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { requireOStateDatabaseIdentity } from "../../state/o-state-db-cache.js";
+import { requireAurotroneStateDatabaseIdentity } from "../../state/aurotrone-state-db-cache.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { placementTurnOwner, type WorkerSessionPlacementIdentity } from "./placement-record.js";
 import {
@@ -34,14 +34,14 @@ const SESSION: WorkerSessionPlacementIdentity = {
   sessionKey: "agent:main:placement-claim-close",
 };
 let root: string;
-let database: OStateDatabase;
+let database: AurotroneStateDatabase;
 let store: WorkerSessionPlacementStore;
 
 beforeEach(async () => {
   root = await fs.mkdtemp(
-    path.join(await fs.realpath(os.tmpdir()), "o-placement-authority-"),
+    path.join(await fs.realpath(os.tmpdir()), "aurotrone-placement-authority-"),
   );
-  database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+  database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
   store = createWorkerSessionPlacementStore({ database });
 });
 afterEach(async () => {
@@ -71,7 +71,7 @@ it("publishes native pending-result postimages before observers and rolls back t
     instanceId: pending.gatewayInstanceId,
     now: () => 9_000,
     read: () => database.db,
-    write: (write) => runOStateWriteTransaction(({ db }) => write(db), { database }),
+    write: (write) => runAurotroneStateWriteTransaction(({ db }) => write(db), { database }),
   });
   const observed: Array<number | null | undefined> = [];
   const unsubscribe = sessionChanges.subscribe(() => {
@@ -79,7 +79,7 @@ it("publishes native pending-result postimages before observers and rolls back t
   });
   try {
     expect(() =>
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         () => {
           results.handoffWorkspaceResultRecovery(claim);
           throw new Error("rollback native result");
@@ -109,7 +109,7 @@ it("fences pending tool revocation and cannot revive grants after claim release"
     runId: "tool-publication-run",
     owner: placementTurnOwner(active),
   });
-  const identity = requireOStateDatabaseIdentity({ db: database.db });
+  const identity = requireAurotroneStateDatabaseIdentity({ db: database.db });
   const grant = () =>
     stagePlacementTurnToolWorkerPublication(identity, { claim, toolNames: ["sessions_send"] });
   const authorized = () => isPlacementTurnToolAuthorized(identity, claim, "sessions_send");
@@ -152,7 +152,7 @@ it.each([
       throw new Error("expected local predecessor placement");
     }
     const publication = stagePlacementTurnClaimWorkerPublication(
-      requireOStateDatabaseIdentity({ db: database.db }),
+      requireAurotroneStateDatabaseIdentity({ db: database.db }),
       { ...previous, state: "requested" },
     );
     expect(predecessorAuthority.isCurrent()).toBe(true);
@@ -208,7 +208,7 @@ it.each([
       owner: active ? placementTurnOwner(active) : { kind: "local" },
     });
     if (failed) {
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db }) => {
           db.prepare(`UPDATE worker_session_placements SET state = 'failed',
           recovery_error = 'previous worker failure', terminal_reason = 'previous worker failure',
@@ -330,7 +330,7 @@ it("shares local and worker claim revocation across database aliases", async () 
   const alias = path.join(root, "placement-alias.sqlite");
   await fs.symlink(database.path, alias);
   const facade = createWorkerSessionPlacementStore({
-    database: openOStateDatabase({ path: alias }),
+    database: openAurotroneStateDatabase({ path: alias }),
   });
   try {
     expect((await facade.getAsync(local.sessionId))?.turnClaim?.claimId).toBe(local.claimId);
@@ -361,7 +361,7 @@ it("does not adopt an identical claim from a replacement database", async () => 
   const pathname = database.path;
   await closeStateDatabaseForTest();
   await fs.rename(pathname, `${pathname}.retired`);
-  database = openOStateDatabase({ path: pathname });
+  database = openAurotroneStateDatabase({ path: pathname });
   store = createWorkerSessionPlacementStore({ database });
   const replacementPlacement = await advanceToActive();
   const replacement = await store.claimTurn({

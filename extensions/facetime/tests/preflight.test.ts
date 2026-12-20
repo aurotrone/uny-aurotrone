@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-vi.mock("o/plugin-sdk/realtime-voice", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/realtime-voice")>()),
+vi.mock("aurotrone/plugin-sdk/realtime-voice", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/realtime-voice")>()),
   resolveConfiguredRealtimeVoiceProviderAsync: vi.fn(
     ({ providerConfigs }: { providerConfigs?: Record<string, Record<string, unknown>> }) => {
       const selected = Object.entries(providerConfigs ?? {}).find(
@@ -41,7 +41,7 @@ function preflight({
   available = true,
   apiKey = "test-api-key",
   output = defaults.output,
-  profiler = audioProfile(["O-Mic", "O-Feed"]),
+  profiler = audioProfile(["Aurotrone-Mic", "Aurotrone-Feed"]),
   runningApp = "FaceTime",
   ...overrides
 }: Partial<Parameters<typeof runFaceTimePreflight>[0]> & {
@@ -107,16 +107,16 @@ it.each([
   ["Phone instead of FaceTime", { runningApp: "Phone" }, ["call-app-running"]],
   [
     "legacy profiler text",
-    { profiler: "O-Mic:\nO-Feed:\n" },
+    { profiler: "Aurotrone-Mic:\nAurotrone-Feed:\n" },
     ["paired-driver-mic", "paired-driver-feed"],
   ],
   ["aggregate output", { output: output("Aggregate Device", true) }, ["physical-output"]],
-  ["loopback output", { output: output("O-Feed") }, ["physical-output"]],
+  ["loopback output", { output: output("Aurotrone-Feed") }, ["physical-output"]],
   [
     "virtual output",
     {
       output: output("Jump Desktop Audio"),
-      profiler: audioProfile(["O-Mic", "O-Feed", "Jump Desktop Audio"], true),
+      profiler: audioProfile(["Aurotrone-Mic", "Aurotrone-Feed", "Jump Desktop Audio"], true),
     },
     ["physical-output"],
   ],

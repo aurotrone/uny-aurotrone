@@ -98,7 +98,7 @@ const handleRequest = (req, res) => {
     if (req.method === "GET" && url.pathname === "/v1/models") {
       writeJson(res, 200, {
         object: "list",
-        data: [{ id: "gpt-5", object: "model", owned_by: "o-e2e" }],
+        data: [{ id: "gpt-5", object: "model", owned_by: "aurotrone-e2e" }],
       });
       return;
     }

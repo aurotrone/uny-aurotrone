@@ -1,9 +1,9 @@
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../test/helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../test/helpers/aurotrone-test-instance.js";
 import * as gatewayCall from "../gateway/call.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { stateDirGatewayFixtureEntrypoint } from "./cli-entrypoint.test-support.js";
@@ -11,7 +11,7 @@ import { checkCliGatewayStateDir, type GatewayHello } from "./state-dir-gateway-
 
 describe("state-dir guard with a real token Gateway", () => {
   const token = "state-dir-test-token";
-  let gateway: OTestInstance;
+  let gateway: AurotroneTestInstance;
   let hello: GatewayHello | undefined;
   const check = (authenticated = true) =>
     checkCliGatewayStateDir({
@@ -31,7 +31,7 @@ describe("state-dir guard with a real token Gateway", () => {
   };
 
   beforeAll(async () => {
-    gateway = await createOTestInstance({
+    gateway = await createAurotroneTestInstance({
       name: "state-dir-server",
       entrypoint: resolveRuntimeWorkerArgv(
         resolveRuntimeWorkerUrl(stateDirGatewayFixtureEntrypoint),
@@ -49,7 +49,7 @@ describe("state-dir guard with a real token Gateway", () => {
     vi.stubEnv("HOME", path.join(gateway.state.root, "cli-home"));
     setCliStateDir(gateway.state.root);
     vi.stubEnv("AUROTRONE_GATEWAY_PORT", String(gateway.port));
-    vi.stubEnv("AUROTRONE_SYSTEMD_UNIT", `o-state-dir-server-${process.pid}`);
+    vi.stubEnv("AUROTRONE_SYSTEMD_UNIT", `aurotrone-state-dir-server-${process.pid}`);
     hello = undefined;
     const callGateway = gatewayCall.callGateway;
     vi.spyOn(gatewayCall, "callGateway").mockImplementation((options) =>

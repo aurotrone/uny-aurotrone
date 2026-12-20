@@ -1,23 +1,23 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs/promises";
 import path from "node:path";
-import * as memoryFoundation from "o/plugin-sdk/memory-core-host-engine-foundation";
-import * as memorySessions from "o/plugin-sdk/memory-core-host-engine-sessions";
+import * as memoryFoundation from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import * as memorySessions from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
 import {
   captureRuntimeConfigAsyncReader,
   clearRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { deleteSessionEntry, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { deleteSessionEntry, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import {
   appendSessionTranscriptMessageByIdentity,
   publishSessionTranscriptUpdateByIdentity,
-} from "o/plugin-sdk/session-transcript-runtime";
-import { openOAgentDatabase } from "o/plugin-sdk/sqlite-runtime";
+} from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { openAurotroneAgentDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
 import {
   requireNativeSqliteDatabase,
   observeHostDataSql,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ensureMemorySessionTombstones,
@@ -31,11 +31,11 @@ import {
 
 describe("session startup catch-up", () => {
   let stateDir = "";
-  let testState: OTestState;
+  let testState: AurotroneTestState;
 
   beforeEach(async () => {
-    testState = await createOTestState({
-      prefix: "o-session-startup-",
+    testState = await createAurotroneTestState({
+      prefix: "aurotrone-session-startup-",
       layout: "state-only",
     });
     await captureRuntimeConfigAsyncReader()();
@@ -330,7 +330,7 @@ describe("session startup catch-up", () => {
     });
     harness.addPendingSessionTarget({ agentId: "main", sessionId: forgotten.sessionId });
     await append(session, "appended after queuing");
-    const db = requireNativeSqliteDatabase(openOAgentDatabase({ agentId: "main" }).db);
+    const db = requireNativeSqliteDatabase(openAurotroneAgentDatabase({ agentId: "main" }).db);
     ensureMemorySessionTombstones(db);
     recordMemorySessionTombstonesInDatabase(db, {
       agentId: "main",

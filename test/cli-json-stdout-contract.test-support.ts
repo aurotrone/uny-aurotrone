@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { expect } from "vitest";
 import { listDirectoryTreeStrict } from "../src/infra/directory-walk.js";
 import { runBuiltCli } from "./cli-json-stdout.test-support.js";
@@ -16,11 +16,11 @@ export const ttySource = [
 ];
 
 export const withCliHome = (run: (home: string) => Promise<void>) =>
-  withTempHome(run, { prefix: "o-json-contract-" });
+  withTempHome(run, { prefix: "aurotrone-json-contract-" });
 
 export function isolatedEnv(home: string) {
   return {
-    AUROTRONE_CONFIG_PATH: path.join(home, "missing-o.json"),
+    AUROTRONE_CONFIG_PATH: path.join(home, "missing-aurotrone.json"),
     AUROTRONE_STATE_DIR: path.join(home, "isolated-state"),
   };
 }

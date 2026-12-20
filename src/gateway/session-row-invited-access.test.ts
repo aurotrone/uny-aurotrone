@@ -4,11 +4,11 @@ import {
   readSessionMembersInWorker,
   setSessionMemberAccess,
 } from "../config/sessions/session-sharing-store.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { GatewayOperatorRoleDefinitionSchema } from "../config/zod-schema.gateway-roles.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { identifiedClient } from "./server-methods/sessions-sharing.test-support.js";
 import { prepareSessionRowPublication } from "./session-row-presentation.js";
 import {
@@ -17,14 +17,14 @@ import {
 } from "./session-row-projection.read-fixture.test-support.js";
 
 it("projects and invalidates recipient-local invited access without contaminating owner rows", () =>
-  withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const owner = ensureProfileForEmail("owner@invited-row.test");
     const reader = ensureProfileForEmail("reader@invited-row.test");
     const sender = ensureProfileForEmail("sender@invited-row.test");
     for (const profile of [reader, sender]) {
       setUserProfileRole(profile.id, "guest");
     }
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { utilityModel: "" } },
       gateway: {
         roles: {
@@ -86,7 +86,7 @@ it("projects and invalidates recipient-local invited access without contaminatin
   }));
 
 it("keeps stored roles and unlevelled member rows working as they did before invitations", () =>
-  withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const others = ["none", "view", "suggest", "write", "invited"] as const;
     const definitions = Object.fromEntries(
       others.map((cap) => [
@@ -100,7 +100,7 @@ it("keeps stored roles and unlevelled member rows working as they did before inv
     const cfg = {
       agents: { defaults: { utilityModel: "" } },
       gateway: { roles: { default: "none", definitions } },
-    } as OConfig;
+    } as AurotroneConfig;
     const owner = ensureProfileForEmail("owner@stored-roles.test");
     const matrix: Record<string, unknown[]> = {};
     for (const visibility of ["shared", "suggest", "read-only"] as const) {

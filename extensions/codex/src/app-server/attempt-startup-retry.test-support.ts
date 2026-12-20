@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { CodexBundleMcpThreadConfig } from "o/plugin-sdk/agent-harness-runtime";
+import type { CodexBundleMcpThreadConfig } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { vi } from "vitest";
 import { startCodexAttemptThread } from "./attempt-startup.js";
 import { createAttemptParams } from "./attempt-startup.test-support.js";

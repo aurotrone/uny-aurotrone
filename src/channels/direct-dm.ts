@@ -1,6 +1,6 @@
 import type { TurnAdoptionLifecycle } from "../auto-reply/get-reply-options.types.js";
 import type { FinalizedMsgContext } from "../auto-reply/templating.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   normalizeOutboundReplyPayload,
   type OutboundReplyPayload,
@@ -37,7 +37,7 @@ type DirectDmRoutePeer = { kind: "direct"; id: string };
 type DirectDmRoute = { agentId: string; sessionKey: string; accountId?: string };
 
 type DispatchInboundDirectDmParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   channelLabel: string;
   accountId: string;

@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
-import { ensureColumn } from "./o-state-db-schema-helpers.js";
-import { stateWorkerResourceReceiptMigration } from "./o-state-db-schema-v37-resource-receipts.js";
+import { ensureColumn } from "./aurotrone-state-db-schema-helpers.js";
+import { stateWorkerResourceReceiptMigration } from "./aurotrone-state-db-schema-v37-resource-receipts.js";
 
 const stateRepositoryDiskAuthorityMigration = {
   version: 38,

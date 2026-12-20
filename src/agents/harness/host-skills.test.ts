@@ -137,7 +137,7 @@ it("binds skill reads to a late sandbox and refuses reads after host closure", a
 });
 
 it("confines cached and retargeted skill instructions to the required root at read time", async () => {
-  const { parent, root, inside, outside } = await rootedSkills("o-rooted-skills-");
+  const { parent, root, inside, outside } = await rootedSkills("aurotrone-rooted-skills-");
   const alias = path.join(root, "alias.md");
   await fs.writeFile(alias, "Inside instructions");
   const candidates = (
@@ -184,7 +184,7 @@ it("confines cached and retargeted skill instructions to the required root at re
 });
 
 it("keeps the host-owned skill root when plugin options widen placement or replace the catalog", async () => {
-  const { parent, root, inside, outside } = await rootedSkills("o-host-skills-");
+  const { parent, root, inside, outside } = await rootedSkills("aurotrone-host-skills-");
   const candidates = [inside, outside].map((filePath, index) =>
     Object.assign(fixtureSkill(index === 0 ? "inside" : "outside", filePath, "Instructions"), {
       readContent: "Cached outside instructions",

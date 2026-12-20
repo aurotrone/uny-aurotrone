@@ -94,7 +94,7 @@ function enrollment(expected: ClientRecoveryEnrollment, keys: BrowserDeviceKeys)
   const publicKey = base64urlToBytes(recoveryKey);
   const context = approvalContext(expected);
   const message = concatBytes(
-    utf8("o/client-recovery/enroll/v2\0"),
+    utf8("aurotrone/client-recovery/enroll/v2\0"),
     browserDeviceSigningBytes(keys, context),
   );
   return { context, message, publicKey, identity, recoveryKey };

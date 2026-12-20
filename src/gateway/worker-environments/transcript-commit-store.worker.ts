@@ -9,7 +9,7 @@ import type {
   DB as StateDatabase,
   WorkerTranscriptCommitHeads,
   WorkerTranscriptCommits,
-} from "../../state/o-state-db.generated.js";
+} from "../../state/aurotrone-state-db.generated.js";
 import type {
   WorkerOperationHandlers,
   WorkerWriteOperationContext,

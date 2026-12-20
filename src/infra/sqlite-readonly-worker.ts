@@ -11,8 +11,8 @@ import type { SpawnBrokerHost } from "../process/spawn-broker/host.js";
 import { supportsSpawnBrokerCommandTransport } from "../process/spawn-broker/pipe.js";
 import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
 import { isArtifactPreservingStateRead } from "../state/artifact-preserving-state-reads.js";
-import type { PreservedOrphanTaskDelivery } from "../state/o-state-db-task-delivery-recovery-preservation.js";
-import { readCustodiedDrainedSqliteSource } from "../state/o-state-maintenance-context.js";
+import type { PreservedOrphanTaskDelivery } from "../state/aurotrone-state-db-task-delivery-recovery-preservation.js";
+import { readCustodiedDrainedSqliteSource } from "../state/aurotrone-state-maintenance-context.js";
 import { withSelectedSqliteLibraryEnv } from "./bun-sqlite-library.js";
 import {
   assertChildRuntimeAvailable,

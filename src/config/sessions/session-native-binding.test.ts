@@ -12,7 +12,7 @@ import { capturePluginStateNativeBindingFacts } from "../../plugin-state/plugin-
 import { createPluginStateKeyedStoreV2 } from "../../plugin-state/plugin-state-store.js";
 import { capturePluginStateNativeBindingStore } from "../../plugin-state/plugin-state-store.native-binding.js";
 import { onSessionIdentityMutation } from "../../sessions/session-lifecycle-events.js";
-import * as execution from "../../state/o-agent-execution.js";
+import * as execution from "../../state/aurotrone-agent-execution.js";
 import * as native from "./session-native-binding.execution.test-support.js";
 import { withNativeBindingFixture } from "./session-native-binding.test-support.js";
 

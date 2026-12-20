@@ -20,7 +20,7 @@ type PendingConversationTurn = {
 };
 
 const pendingTurns = resolveGlobalSingleton(
-  Symbol.for("o.pendingConversationTurns"),
+  Symbol.for("aurotrone.pendingConversationTurns"),
   () => new Map<string, PendingConversationTurn>(),
   (turns) => {
     for (const pending of turns.values()) {
@@ -29,7 +29,7 @@ const pendingTurns = resolveGlobalSingleton(
   },
 );
 const pendingTurnsByOutboundId = resolveGlobalSingleton(
-  Symbol.for("o.pendingConversationTurnsByOutboundId"),
+  Symbol.for("aurotrone.pendingConversationTurnsByOutboundId"),
   () => new Map<string, Set<PendingConversationTurn>>(),
   (turns) => turns.clear(),
 );

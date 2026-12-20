@@ -1,15 +1,15 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { readPositiveIntegerParam } from "o/plugin-sdk/param-readers";
-import { resolvePluginConfigObject } from "o/plugin-sdk/plugin-config-runtime";
-import type { SearchConfigRecord } from "o/plugin-sdk/provider-web-search";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { readPositiveIntegerParam } from "aurotrone/plugin-sdk/param-readers";
+import { resolvePluginConfigObject } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import type { SearchConfigRecord } from "aurotrone/plugin-sdk/provider-web-search";
 import {
   createWebSearchProviderContractFields,
   enablePluginInConfig,
   WEB_SEARCH_QUERY_COUNT_PROPERTIES,
   type WebSearchProviderPlugin,
-} from "o/plugin-sdk/provider-web-search-contract";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-web-search-contract";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const FIRECRAWL_CREDENTIAL_PATH = "plugins.entries.firecrawl.config.webSearch.apiKey";
 
@@ -23,7 +23,7 @@ const GenericFirecrawlSearchSchema = {
   additionalProperties: false,
 } satisfies Record<string, unknown>;
 
-function getConfiguredFirecrawlFetchCredentialFallback(config?: OConfig) {
+function getConfiguredFirecrawlFetchCredentialFallback(config?: AurotroneConfig) {
   const value = asOptionalRecord(resolvePluginConfigObject(config, "firecrawl")?.webFetch)?.apiKey;
   return value === undefined
     ? undefined
@@ -56,7 +56,7 @@ function createFirecrawlSearchProvider(keyless: boolean): WebSearchProviderPlugi
           placeholder: "fc-...",
         }),
     signupUrl: "https://www.firecrawl.dev/",
-    docsUrl: "https://docs.o.ai/tools/firecrawl",
+    docsUrl: "https://docs.aurotrone.ai/tools/firecrawl",
     ...(keyless ? {} : { autoDetectOrder: 60 }),
     credentialPath,
     ...createWebSearchProviderContractFields({

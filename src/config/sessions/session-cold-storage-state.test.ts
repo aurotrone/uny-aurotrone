@@ -9,7 +9,7 @@ import {
 } from "../../infra/sqlite-database-admission.js";
 import { admitSqliteSchema } from "../../infra/sqlite-schema-facts.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../../state/o-agent-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "../../state/aurotrone-agent-schema.js";
 import {
   assertSessionTranscriptHot,
   readHotSessionTranscriptSnapshot,

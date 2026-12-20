@@ -1,9 +1,9 @@
-import type { ImageGenerationProvider } from "o/plugin-sdk/image-generation";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import type { ImageGenerationProvider } from "aurotrone/plugin-sdk/image-generation";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import {
   createProviderOperationDeadline,
   createProviderOperationTimeoutResolver,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import {
   AUROROUTER_IMAGE_CAPABILITIES,
   AUROROUTER_IMAGE_TIMEOUT_MS,

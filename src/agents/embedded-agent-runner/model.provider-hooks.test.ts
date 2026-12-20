@@ -1,7 +1,7 @@
 import path from "node:path";
 import { normalizeToolParameterSchema } from "@aurotrone/ai/internal/tool-schema";
 import { afterAll, assert, beforeAll, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { Model } from "../../llm/types.js";
 import { normalizeGeminiToolSchemas } from "../../plugin-sdk/provider-tools.js";
 import { setCurrentPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata.test-support.js";
@@ -28,7 +28,7 @@ vi.mock("../../plugins/provider-runtime.js", () => ({
 
 function resolve(
   overrides: Partial<Model> = {},
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   hooks: Partial<ProviderRuntimeHooks> = {},
 ): Model {
   const model = makeProviderModelFixture({
@@ -81,7 +81,7 @@ describe("resolved model Tool Search policy", () => {
     { provider: "lmstudio", api: "openai-completions", id: "small-model", expected: "tools" },
     { provider: "custom-host", api: "ollama", id: "model:cloud", expected: false },
   ] as const)("prepares $provider/$id using its $api policy", ({ expected, ...route }) => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { experimental: { localModelLean: false } } },
     };
     const resolved = resolve(route, config);
@@ -160,7 +160,7 @@ describe("resolved model Tool Search policy", () => {
       models: [],
       localService: { command: "/fixture/server" },
     };
-    const cfg: OConfig = { models: { providers: { " CUSTOM-HOST ": providerConfig } } };
+    const cfg: AurotroneConfig = { models: { providers: { " CUSTOM-HOST ": providerConfig } } };
     const resolved = resolve({ api, baseUrl: finalBaseUrl }, cfg);
     expect(resolved).toHaveProperty("toolSearchMode", expected);
   });

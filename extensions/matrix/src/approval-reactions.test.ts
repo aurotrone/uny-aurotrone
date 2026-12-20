@@ -1,5 +1,5 @@
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { createPluginRuntimeStore } from "o/plugin-sdk/runtime-store";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   registerMatrixApprovalReactionTarget as register,

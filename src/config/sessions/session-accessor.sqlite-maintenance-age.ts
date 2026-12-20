@@ -6,8 +6,8 @@ import {
   stageSqliteTransactionState,
 } from "../../infra/sqlite-post-commit.js";
 import { parseAgentSessionKey } from "../../sessions/session-key-utils.js";
-import { findOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import { findAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { readSessionMaintenanceAgeQueries } from "./session-accessor.sqlite-maintenance-age-queries.js";
 import { hasCanonicalSessionValidationProjection } from "./session-canonical-key.js";
 import { getSessionMaintenanceActivityAt } from "./store-maintenance-activity.js";
@@ -201,7 +201,7 @@ export function advanceSessionEntryMaintenanceAgeFact(
   update: SessionEntryMaintenanceAgeChange,
 ): void {
   if (changeObservers.size) {
-    const identity = findOAgentDatabaseIdentity({ db })?.identity;
+    const identity = findAurotroneAgentDatabaseIdentity({ db })?.identity;
     if (identity !== undefined && changeObservers.has(identity)) {
       const change = captureSessionEntryMaintenanceAgeChange(update);
       const publish = () => publishSessionEntryMaintenanceAgeChanges(identity, [change]);
@@ -350,7 +350,7 @@ function readActivityAt(row: {
 }
 
 export function recordSessionEntryMaintenanceAgeFact(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   maintenance: ResolvedSessionMaintenanceConfig,
   plannedAt: number,
   entryCount?: number,
@@ -412,7 +412,7 @@ export function recordSessionEntryMaintenanceAgeFact(
 }
 
 export function readSessionEntryMaintenanceNextAgeAt(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   maintenance: ResolvedSessionMaintenanceConfig,
 ): number | undefined {
   if (maintenance.mode !== "enforce") {

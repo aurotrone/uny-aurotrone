@@ -2,14 +2,14 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as databaseProcess from "../../infra/database-engine/admission-scope.js";
 import { withPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
 import { getCanonicalUserPreferences } from "../../state/user-preferences.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import {
   createRequestGatewayMethodRegistry,
@@ -26,7 +26,7 @@ import { themeHandlers } from "./themes.js";
 import type { GatewayClient, GatewayRequestContext } from "./types.js";
 import { usersHandlers } from "./users.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 let store: WorkerEnvironmentStore;
 let profile: Awaited<ReturnType<typeof prepareUserProfileCatalog>>;
 let client: GatewayClient;
@@ -36,7 +36,7 @@ const handlers = { ...themeHandlers, ...usersHandlers, ...agentListHandlers };
 const ordinary = <T>(run: () => T) =>
   withPluginRuntimeGatewayRequestScope({ isWebchatConnect: () => false }, run);
 const read = () =>
-  executeExistingOStateRead(
+  executeExistingAurotroneStateRead(
     {},
     { type: "workerEnvironments.snapshot", input: { ids } },
     { current: true },
@@ -44,7 +44,7 @@ const read = () =>
 
 beforeEach(async () => {
   vi.spyOn(databaseProcess, "getDatabaseProcessRole").mockReturnValue("gateway");
-  state = await createOTestState({ layout: "state-only", prefix: "read-capacity-" });
+  state = await createAurotroneTestState({ layout: "state-only", prefix: "read-capacity-" });
   const profileId = ensureProfileForEmail("reader@example.test").id;
   profile = await prepareUserProfileCatalog();
   client = createOperatorClient({ profileId, scopes: ["operator.admin"] });

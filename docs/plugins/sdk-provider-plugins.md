@@ -92,7 +92,7 @@ denied plugins are not used.
 ## Read a selected personal account
 
 `isUserModelAuthProfileId` and `withPersonalAuthProfileStore` from
-`o/plugin-sdk/provider-auth-runtime` read an explicitly selected personal account. The
+`aurotrone/plugin-sdk/provider-auth-runtime` read an explicitly selected personal account. The
 predicate recognizes an ID; it does not authorize access.
 
 Inside the store callback, await `owner.read()`. Before using the credential or disclosing an
@@ -109,7 +109,7 @@ checks.
 ## Loopback OAuth callbacks
 
 Bundled providers use `startProviderOAuthLoopbackCallbackServer` from
-`o/plugin-sdk/provider-auth-runtime` to bind the callback before opening the browser.
+`aurotrone/plugin-sdk/provider-auth-runtime` to bind the callback before opening the browser.
 `waitForCallback()` returns an OAuth error or a validated code/state pair with
 `parameters: URLSearchParams`. Always call `close()` in `finally`.
 
@@ -122,7 +122,7 @@ Bundled providers use `startProviderOAuthLoopbackCallbackServer` from
 
 ## Report sign-in failures
 
-Throw a `ProviderAuthFailure` from `o/plugin-sdk/provider-auth` instead of a free-form
+Throw a `ProviderAuthFailure` from `aurotrone/plugin-sdk/provider-auth` instead of a free-form
 `Error`. Core maps each reason to one recovery (`retry`, `restart`, `fix-paste`,
 `open-settings`, `wait`, or `admin`), which surfaces read from `failure.recovery`.
 
@@ -161,7 +161,7 @@ inference.
 
 ## Handle model access after sign-in
 
-`runModelsAuthLoginFlow` from `o/plugin-sdk/provider-auth-login-flow-runtime` shows no
+`runModelsAuthLoginFlow` from `aurotrone/plugin-sdk/provider-auth-login-flow-runtime` shows no
 model-access prompt. If restrictions hide every model of the provider, it adds `<provider>/*` to
 the restriction that governs the agent and returns `modelAccess: { message, applied }`. Show
 `message` with the completion text. `applied: false` means the policy was saved but the running
@@ -182,7 +182,7 @@ prepares credential persistence.
 
 ## Submit JSON requests
 
-These helpers come from `o/plugin-sdk/provider-http`:
+These helpers come from `aurotrone/plugin-sdk/provider-http`:
 
 | Helper                                   | Use                                                                                                                                                                                                                                                                                                                    |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -203,7 +203,7 @@ These helpers come from `o/plugin-sdk/provider-http`:
     <CodeGroup>
     ```json package.json
     {
-      "name": "@myorg/o-acme-ai",
+      "name": "@myorg/aurotrone-acme-ai",
       "version": "1.0.0",
       "type": "module",
       "aurotrone": {
@@ -214,14 +214,14 @@ These helpers come from `o/plugin-sdk/provider-http`:
           "minGatewayVersion": "2026.3.24-beta.2"
         },
         "build": {
-          "oVersion": "2026.3.24-beta.2",
+          "aurotroneVersion": "2026.3.24-beta.2",
           "pluginSdkVersion": "2026.3.24-beta.2"
         }
       }
     }
     ```
 
-    ```json o.plugin.json
+    ```json aurotrone.plugin.json
     {
       "id": "acme-ai",
       "name": "Acme AI",
@@ -270,8 +270,8 @@ These helpers come from `o/plugin-sdk/provider-http`:
     - `providerAuthAliases` lets a provider variant reuse another provider id's auth.
     - `modelSupport` is optional. It auto-loads your plugin from shorthand model ids such as
       `acme-large`.
-    - AuroHub publishing requires `o.compat.pluginApi` and `o.build.oVersion`.
-      `minGatewayVersion` falls back to `o.install.minHostVersion`.
+    - AuroHub publishing requires `aurotrone.compat.pluginApi` and `aurotrone.build.aurotroneVersion`.
+      `minGatewayVersion` falls back to `aurotrone.install.minHostVersion`.
 
     The version strings are placeholders. Pin them to the Aurotrone release you build and test
     against.
@@ -283,8 +283,8 @@ These helpers come from `o/plugin-sdk/provider-http`:
     `catalog` can call live vendor APIs and returns `models.providers` entries.
 
     ```typescript index.ts
-    import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
-    import { createProviderApiKeyAuthMethod } from "o/plugin-sdk/provider-auth";
+    import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+    import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-auth";
 
     export default definePluginEntry({
       id: "acme-ai",
@@ -373,7 +373,7 @@ These helpers come from `o/plugin-sdk/provider-http`:
     `acme-ai/acme-large`. `registerModelCatalogProvider` supplies rows for list, help, and picker
     UI, covering `text`, `voice`, `image_generation`, `video_generation`, and `music_generation`.
 
-    Auth helpers, from `o/plugin-sdk/provider-auth` unless noted:
+    Auth helpers, from `aurotrone/plugin-sdk/provider-auth` unless noted:
 
     | Helper                                                           | Use                                                                                                                                                                                                                                     |
     | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -381,7 +381,7 @@ These helpers come from `o/plugin-sdk/provider-http`:
     | `findNormalizedProviderValue`, `resolveAuthProfileOrder`         | Look up and order credentials from a loaded store. The `agent-runtime` exports are deprecated; see the [removal timeline](/plugins/sdk-migration/removal-timeline).                                                                       |
     | `loadAuthProfileStoreForRuntimeAsync`                            | Read runtime auth profiles; optional third `env` argument. The synchronous `loadAuthProfileStoreForRuntime` is deprecated through 2026-12-31 and removed in the first January 2027 stable release.                                         |
     | `validateApiKey` option on `createProviderApiKeyAuthMethod`      | Return an error message to reject a resolved key before anything is saved. Runs for interactive, SecretRef, flag, environment, and saved-profile keys.                                                                                   |
-    | `captureProviderApiKey(ctx, options)`                            | Bundled methods, from `o/plugin-sdk/provider-auth-api-key`. Returns the resolved `apiKey` plus the original `input` and `mode` without saving. Build profiles from `input` and `mode` so SecretRefs stay references.               |
+    | `captureProviderApiKey(ctx, options)`                            | Bundled methods, from `aurotrone/plugin-sdk/provider-auth-api-key`. Returns the resolved `apiKey` plus the original `input` and `mode` without saving. Build profiles from `input` and `mode` so SecretRefs stay references.               |
     | `persistProviderApiKey(ctx, profileId, { provider, resolved, metadata })` | Same subpath. Saves a resolved non-interactive key; returns `false` if conversion fails. Run vendor checks first.                                                                                                              |
     | `ctx.existingProfiles`                                           | Host-authorized `{ profileId, credential }` candidates for reconnecting. Offer reuse or a new account. If it is empty, do not load shared credentials.                                                                                  |
 
@@ -513,8 +513,8 @@ aurohub package publish your-org/your-plugin
 
 ```
 <bundled-plugin-root>/acme-ai/
-├── package.json              # o.providers metadata
-├── o.plugin.json      # Manifest with provider auth metadata
+├── package.json              # aurotrone.providers metadata
+├── aurotrone.plugin.json      # Manifest with provider auth metadata
 ├── index.ts                  # definePluginEntry + registerProvider
 └── src/
     ├── provider.test.ts      # Tests
@@ -577,7 +577,7 @@ replacement stream owns request shaping and output normalization, including MiMo
 
 Providers that route OpenAI Responses through a proxy can use
 `buildProviderStreamFamilyHooks("openai-responses-service-tier")` from
-`o/plugin-sdk/provider-stream-family`, only when the upstream is OpenAI and the API is
+`aurotrone/plugin-sdk/provider-stream-family`, only when the upstream is OpenAI and the API is
 `openai-responses`. It shares Fast/Standard and service-tier precedence and preserves explicit payload
 tiers.
 
@@ -587,9 +587,9 @@ direct Fast or Ultrafast request is never silently downgraded or retried.
 
 | Helper or callback                                  | Source                                           | Use                                                                                                                                                                                             |
 | --------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `applyProviderPayloadHook(options, payload, model)` | `o/plugin-sdk/provider-stream-shared`     | For native transports that run `onPayload` themselves. Returns the replacement or original payload and stops when the signal aborts.                                                            |
+| `applyProviderPayloadHook(options, payload, model)` | `aurotrone/plugin-sdk/provider-stream-shared`     | For native transports that run `onPayload` themselves. Returns the replacement or original payload and stops when the signal aborts.                                                            |
 | `StreamOptions.onProviderWait`                      | Stream options                                   | Report a wait with `"response"`, or `"slot"` only with evidence for this request. `null` clears it.                                                                                             |
-| `createProviderWaitObserver`                        | `o/plugin-sdk/provider-transport-runtime` | Delayed wait status after one second. Call `start()` at dispatch, `stop()` at the first response event and in cleanup, and `report("slot")` with evidence. Bound backend probes to the request. |
+| `createProviderWaitObserver`                        | `aurotrone/plugin-sdk/provider-transport-runtime` | Delayed wait status after one second. Call `start()` at dispatch, `stop()` at the first response event and in cleanup, and `report("slot")` with evidence. Bound backend probes to the request. |
 
 Bundled adapters also share these private helpers, which are not third-party contracts. All but the last
 come from `provider-stream-shared`:
@@ -676,7 +676,7 @@ characters and no control characters. Never include credentials or bearer URLs.
 
 ### Native web search codecs
 
-`o/plugin-sdk/provider-web-search` exports `nativeWebSearchCodecs` for Brave web search, Exa search,
+`aurotrone/plugin-sdk/provider-web-search` exports `nativeWebSearchCodecs` for Brave web search, Exa search,
 Parallel REST search, and SearXNG JSON search. Each declares its HTTP method, builds the query or body, and
 projects results with untrusted-content marking.
 

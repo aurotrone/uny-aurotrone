@@ -1,6 +1,6 @@
 # DeepSeek live tests
 
-User-facing setup lives at https://docs.aurotrone.eu.cc/providers/deepseek.
+User-facing setup lives at https://docs.aurotrone.ai/providers/deepseek.
 
 Run only the DeepSeek V4 direct-model checks from the modern model live suite:
 

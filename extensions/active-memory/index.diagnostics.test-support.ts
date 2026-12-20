@@ -1,8 +1,8 @@
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import { expect, it, vi, type Mock } from "vitest";
 
 type DiagnosticTestParams = {
-  logger: OPluginApi["logger"];
+  logger: AurotronePluginApi["logger"];
   getActiveMemorySearchManager: Mock;
   runPromptBuild: (
     event: Record<string, unknown>,

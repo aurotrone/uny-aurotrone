@@ -13,13 +13,13 @@ import { emitSessionIdentityMutation } from "../sessions/session-lifecycle-event
 import { sessionChanges, type SessionRowChange } from "../sessions/session-row-changes.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { runPublicationCommand } from "./github-publication-git-transport.js";
 import {
   createGatewayGitHubPublicationRuntime,
@@ -91,13 +91,13 @@ function startRuntime(
 }
 
 it("retires changed placements after real placement and session writes without idle rescans", () =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const time = createGatewaySchedulerClock();
     const placements = createWorkerSessionPlacementStore({
-      database: openOStateDatabase(),
+      database: openAurotroneStateDatabase(),
     });
     const identity = sessionIdentity("retirement-current");
-    const storePath = resolveOAgentSqlitePath({ agentId: "main", env: state.env });
+    const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
     await upsertSessionEntryCore(
       { ...identity, storePath },
       { sessionId: identity.sessionId, updatedAt: Date.now() },
@@ -178,12 +178,12 @@ it("retires changed placements after real placement and session writes without i
   }));
 
 it("finishes background reconciliation after the notifying session request closes", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const time = createGatewaySchedulerClock();
     const broker = supportsSpawnBrokerCommandTransport() ? createSpawnBrokerHost() : undefined;
     await broker?.ready();
     const placements = createWorkerSessionPlacementStore({
-      database: openOStateDatabase(),
+      database: openAurotroneStateDatabase(),
     });
     const completed = createDeferredCore<boolean>();
     let reconciled = createDeferredCore();
@@ -241,7 +241,7 @@ it("reports a failed reconciliation queued by a session change without leaking r
   const retirementReads = vi.fn(async () => {
     throw new Error("Worker environment inventory has closed");
   });
-  const placements = createWorkerSessionPlacementStore({ database: openOStateDatabase() });
+  const placements = createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase() });
   vi.spyOn(placements, "getManyAsync").mockImplementation(retirementReads);
   const sidecar = await startRuntime(time, reconcileActive, warn, placements);
   let scheduledWake: void | Promise<void> = undefined;
@@ -278,7 +278,7 @@ it("runs the periodic recovery after an in-flight identity-only pass", async () 
   const reconcileActive = vi.fn(async () => {});
   const warn = vi.fn();
   let reconciled = createDeferredCore();
-  const placements = createWorkerSessionPlacementStore({ database: openOStateDatabase() });
+  const placements = createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase() });
   vi.spyOn(placements, "getManyAsync").mockImplementation(async () => {
     retirementStarted.resolve();
     await releaseRetirement.promise;

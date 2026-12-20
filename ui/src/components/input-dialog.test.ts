@@ -9,8 +9,8 @@ import { waitForSolid } from "../test-helpers/solid-settle.ts";
 import { showInputDialog } from "./input-dialog.tsx";
 
 const dialogInput = () =>
-  document.body.querySelector<HTMLInputElement>('o-modal-dialog input[name="value"]')!;
-const dialog = () => document.body.querySelector("o-modal-dialog");
+  document.body.querySelector<HTMLInputElement>('aurotrone-modal-dialog input[name="value"]')!;
+const dialog = () => document.body.querySelector("aurotrone-modal-dialog");
 const alert = () => document.querySelector('[role="alert"]');
 const expectSaving = () => waitForSolid(() => expect(dialogInput().disabled).toBe(true));
 async function open(options: Parameters<typeof showInputDialog>[0]) {
@@ -32,7 +32,7 @@ async function type(value: string) {
 
 function submitForm() {
   document.body
-    .querySelector("o-modal-dialog form")
+    .querySelector("aurotrone-modal-dialog form")
     ?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
 }
 

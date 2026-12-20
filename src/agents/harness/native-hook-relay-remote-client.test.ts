@@ -71,7 +71,7 @@ it("verifies TLS and sends only the relay capability; refuses redirects and boun
       received++;
       expect(req).toMatchObject({
         headers: { authorization: "Bearer synthetic-relay-capability" },
-        url: "/__o__/native-hook/relay",
+        url: "/__aurotrone__/native-hook/relay",
       });
       expect(JSON.parse((await buffer(req)).toString())).toMatchObject({
         generation: "current",
@@ -94,7 +94,7 @@ it("verifies TLS and sends only the relay capability; refuses redirects and boun
     void request.catch(() => res.destroy());
   });
   try {
-    const url = `${await httpFixtures.listenLoopback(server, "https")}/__o__/native-hook/relay`;
+    const url = `${await httpFixtures.listenLoopback(server, "https")}/__aurotrone__/native-hook/relay`;
     const credential = path.join(dir, "credential.json");
     const save = (target: string) =>
       writeFile(credential, JSON.stringify({ url: target, token: "synthetic-relay-capability" }));
@@ -169,7 +169,7 @@ it("tunnels through the explicit proxy only when Node's env-proxy switch is on",
     socket.on("error", () => upstream.destroy());
   });
   try {
-    const url = `${await httpFixtures.listenLoopback(server, "https")}/__o__/native-hook/relay`;
+    const url = `${await httpFixtures.listenLoopback(server, "https")}/__aurotrone__/native-hook/relay`;
     const proxyUrl = await httpFixtures.listenLoopback(proxy, "http");
     const credential = path.join(dir, "credential.json");
     await writeFile(credential, JSON.stringify({ url, token: "synthetic-relay-capability" }));

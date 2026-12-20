@@ -3,7 +3,7 @@ import SwiftUI
 /// A person's colors in a shared chat, from the same identity hue as the web
 /// (ui/src/lib/identity-avatar.ts, ui/src/lib/chat/participant-colors.ts): a quiet bubble over the
 /// canvas, the name in a deeper tone of that hue, and initials on a solid disc.
-public enum OChatParticipantColors {
+public enum AurotroneChatParticipantColors {
     /// FNV-1a 32 over UTF-16 code units (src/shared/fnv1a.ts), modulo 360.
     public static func hue(for seed: String) -> Int {
         var hash: UInt32 = 0x811C_9DC5
@@ -58,7 +58,7 @@ public enum OChatParticipantColors {
     }
 
     private static func canvasRGB(_ scheme: ColorScheme) -> (Double, Double, Double) {
-        // OIOSBrand.canvas: (247, 246, 245) light, (27, 27, 26) dark.
+        // AurotroneIOSBrand.canvas: (247, 246, 245) light, (27, 27, 26) dark.
         let channels: (Double, Double, Double) = scheme == .dark ? (27, 27, 26) : (247, 246, 245)
         return (channels.0 / 255, channels.1 / 255, channels.2 / 255)
     }
@@ -138,7 +138,7 @@ public enum OChatParticipantColors {
 }
 
 /// A person's initials on their identity color.
-public struct OChatPersonInitials: View {
+public struct AurotroneChatPersonInitials: View {
     let name: String
     let hue: Int
     var size: CGFloat = 30
@@ -150,12 +150,12 @@ public struct OChatPersonInitials: View {
     }
 
     public var body: some View {
-        Text(verbatim: OChatParticipantColors.initials(for: self.name))
-            .font(OChatTypography.avatarMark(diameter: self.size))
+        Text(verbatim: AurotroneChatParticipantColors.initials(for: self.name))
+            .font(AurotroneChatTypography.avatarMark(diameter: self.size))
             .foregroundStyle(.white)
             .minimumScaleFactor(0.6)
             .frame(width: self.size, height: self.size)
-            .background(Circle().fill(OChatParticipantColors.initialsFill(hue: self.hue)))
+            .background(Circle().fill(AurotroneChatParticipantColors.initialsFill(hue: self.hue)))
             .accessibilityHidden(true)
     }
 }

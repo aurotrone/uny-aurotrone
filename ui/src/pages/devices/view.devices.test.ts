@@ -737,7 +737,7 @@ describe("devices inventory rendering", () => {
             deviceId: "ocid-browser",
             displayName: "Remote browser",
             roles: ["operator"],
-            managedBy: "o-id",
+            managedBy: "aurotrone-id",
             tokens: [{ role: "operator", scopes: ["operator.read"], createdAtMs: Date.now() }],
           },
         ],
@@ -860,20 +860,20 @@ it("shows command stop recovery only in the expanded row, with steps for the rep
     {
       name: "CLI device",
       clientId: "node-host",
-      instructions: /o update.*aurotrone node restart.*aurotrone node run/u,
-      docs: "https://docs.o.ai/install/updating/automatic-updates#headless-node-updates",
+      instructions: /aurotrone update.*aurotrone node restart.*aurotrone node run/u,
+      docs: "https://docs.aurotrone.ai/install/updating/automatic-updates#headless-node-updates",
     },
     {
       name: "Mac app device",
-      clientId: "o-macos",
+      clientId: "aurotrone-macos",
       instructions: /Check for Updates.*Reopen/u,
-      docs: "https://docs.o.ai/platforms/macos#updates",
+      docs: "https://docs.aurotrone.ai/platforms/macos#updates",
     },
     {
       name: "Unknown device",
       clientId: undefined,
       instructions: /Update Aurotrone on this device, then reconnect it/u,
-      docs: "https://docs.o.ai/install/updating",
+      docs: "https://docs.aurotrone.ai/install/updating",
     },
   ];
   const container = renderDevicesContainer(

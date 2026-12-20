@@ -5,7 +5,7 @@ import {
 } from "../agents/tool-schema-projection.js";
 import { buildReadableToolsByName } from "../agents/tools-effective-inventory-build.js";
 import type { AnyAgentTool } from "../agents/tools/common.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { ProviderRuntimeModel } from "../plugins/provider-runtime-model.types.js";
 import type { PluginRegistry } from "../plugins/registry-types.js";
@@ -17,7 +17,7 @@ import type { HealthFinding } from "./health-checks.js";
 export function collectNormalizedToolSchemaFindings(params: {
   agentId: string;
   tools: AnyAgentTool[];
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   workspaceDir: string;
   modelRef: { provider: string; model: string };
   model: ProviderRuntimeModel;
@@ -115,15 +115,15 @@ function agentRuntimeToolFailureFinding(params: {
 
 export async function collectAgentRuntimeToolSchemaFindings(
   params: DoctorToolSchemaFrame & {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     toolRegistry: PluginRegistry;
   },
 ): Promise<readonly HealthFinding[]> {
   let tools: AnyAgentTool[];
   try {
-    const { createOCodingTools } = await import("../agents/agent-tools.js");
+    const { createAurotroneCodingTools } = await import("../agents/agent-tools.js");
     tools = withPluginRuntimeGenerationRegistryScope(params.toolRegistry, () =>
-      createOCodingTools({
+      createAurotroneCodingTools({
         agentId: params.agentId,
         agentDir: params.agentDir,
         conversationCapabilityProfile: params.capabilityProfile,

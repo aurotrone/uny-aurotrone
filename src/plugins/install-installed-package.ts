@@ -1,7 +1,7 @@
 import path from "node:path";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasPackageRuntimeDependencies } from "../infra/install-package-dir.js";
 import { packageNameMatchesId } from "../infra/install-safe-path.js";
 import type { InstallPolicySource } from "../security/install-policy.js";
@@ -10,8 +10,8 @@ import type { InstallSafetyOverrides } from "./install-security-scan.types.js";
 import {
   buildDirectoryInstallResult,
   defaultLogger,
-  ensureOExtensions,
-  formatUnresolvedOPeerLinkError,
+  ensureAurotroneExtensions,
+  formatUnresolvedAurotronePeerLinkError,
   loadPluginInstallRuntime,
   readOptionalPackageManifest,
   runInstallSourceScan,
@@ -28,9 +28,9 @@ import {
   type PluginInstallLogger,
   type PluginInstallPolicyRequest,
 } from "./install-types.js";
-import { validateOPackageInstallCompatibility } from "./package-compat.js";
+import { validateAurotronePackageInstallCompatibility } from "./package-compat.js";
 import { validatePackageExtensionEntriesForInstall } from "./package-entry-resolution.js";
-import { linkOPeerDependencies, resolveOHostDependency } from "./plugin-peer-link.js";
+import { linkAurotronePeerDependencies, resolveAurotroneHostDependency } from "./plugin-peer-link.js";
 
 type ValidatedPackagePlugin = Omit<
   Parameters<typeof buildDirectoryInstallResult>[0],
@@ -49,7 +49,7 @@ export async function validatePackagePluginInstallSource(params: {
   allowSourceTypeScriptEntries?: boolean;
   onInstallPolicyWarning?: InstallSafetyOverrides["onInstallPolicyWarning"];
   trustedSourceLinkedOfficialInstall?: boolean;
-  config?: OConfig;
+  config?: AurotroneConfig;
   installPolicyRequest?: PluginInstallPolicyRequest;
   logger: PluginInstallLogger;
   mode: "install" | "update";
@@ -78,7 +78,7 @@ export async function validatePackagePluginInstallSource(params: {
   if (!ocManifestResult.ok && params.requirePluginManifest) {
     return {
       ok: false,
-      error: `package missing valid o.plugin.json: ${ocManifestResult.error}`,
+      error: `package missing valid aurotrone.plugin.json: ${ocManifestResult.error}`,
       code: PLUGIN_INSTALL_ERROR_CODE.MISSING_PLUGIN_MANIFEST,
     };
   }
@@ -114,7 +114,7 @@ export async function validatePackagePluginInstallSource(params: {
   }
 
   const packageMetadata = params.runtime.getPackageManifestMetadata(manifest);
-  const compatibilityError = validateOPackageInstallCompatibility({
+  const compatibilityError = validateAurotronePackageInstallCompatibility({
     currentHostVersion: params.runtime.resolveCompatibilityHostVersion(),
     pluginId,
     packageMetadata,
@@ -123,7 +123,7 @@ export async function validatePackagePluginInstallSource(params: {
     return compatibilityError;
   }
 
-  const extensionsResult = ensureOExtensions({
+  const extensionsResult = ensureAurotroneExtensions({
     manifest,
   });
   if (!extensionsResult.ok) {
@@ -178,7 +178,7 @@ export async function validatePackagePluginInstallSource(params: {
     return scanResult;
   }
 
-  const hostDependency = resolveOHostDependency(manifest);
+  const hostDependency = resolveAurotroneHostDependency(manifest);
   return {
     ok: true,
     plugin: {
@@ -207,7 +207,7 @@ export async function scanAndLinkInstalledPackage(params: {
   mode?: "install" | "update";
   requestKind?: PluginInstallPolicyRequest["kind"];
   requestedSpecifier?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   source?: InstallPolicySource;
   logger: PluginInstallLogger;
 }): Promise<Extract<InstallPluginResult, { ok: false }> | null> {
@@ -243,7 +243,7 @@ export async function scanAndLinkInstalledPackage(params: {
   if (scanResult) {
     return scanResult;
   }
-  const peerLinkRepair = await linkOPeerDependencies({
+  const peerLinkRepair = await linkAurotronePeerDependencies({
     installedDir: params.installedDir,
     peerDependencies: params.peerDependencies,
     logger: params.logger,
@@ -251,7 +251,7 @@ export async function scanAndLinkInstalledPackage(params: {
   if (peerLinkRepair.skipped > 0) {
     return {
       ok: false,
-      error: formatUnresolvedOPeerLinkError(params.pluginId),
+      error: formatUnresolvedAurotronePeerLinkError(params.pluginId),
     };
   }
   return null;

@@ -3,11 +3,11 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { encodeFrame } from "../../../../packages/o-id-protocol/src/index.js";
+import { encodeFrame } from "../../../../packages/aurotrone-id-protocol/src/index.js";
 import { readGatewayIngressTransport } from "../../ingress-attribution.js";
 import {
-  startOIdIngressListener,
-  type OIdIngressListener,
+  startAurotroneIdIngressListener,
+  type AurotroneIdIngressListener,
 } from "../ingress-listener.js";
 import { FrameReader } from "./frames.js";
 import { upstreamHeaders } from "./headers.js";
@@ -39,7 +39,7 @@ function frameReader(...frames: Buffer[]): FrameReader {
 
 describe("tunnel proxy boundary", () => {
   let dir: string;
-  let listener: OIdIngressListener;
+  let listener: AurotroneIdIngressListener;
   let gateway: http.Server;
   let decoy: http.Server;
   const requests: Array<{
@@ -55,7 +55,7 @@ describe("tunnel proxy boundary", () => {
   const decoyUpgrades: string[] = [];
 
   beforeAll(async () => {
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), "o-id-proxy-"));
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-id-proxy-"));
     gateway = http.createServer((req, res) => {
       requestHeads.push({ path: req.url, socket: req.socket });
       const transport = readGatewayIngressTransport(req);
@@ -64,7 +64,7 @@ describe("tunnel proxy boundary", () => {
       req.on("end", () => {
         requests.push({
           path: req.url,
-          peer: transport?.kind === "o-id-tunnel" ? transport.peerKey : undefined,
+          peer: transport?.kind === "aurotrone-id-tunnel" ? transport.peerKey : undefined,
           body: Buffer.concat(chunks).toString(),
           socket: req.socket,
           contentLength: req.headers["content-length"],
@@ -77,7 +77,7 @@ describe("tunnel proxy boundary", () => {
       upgrades.push({ path: req.url, host: req.headers.host });
       socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n");
     });
-    listener = await startOIdIngressListener({
+    listener = await startAurotroneIdIngressListener({
       socketPath: path.join(dir, "ingress.sock"),
       gatewayServer: () => gateway,
       log: { warn: () => {} },

@@ -9,4 +9,4 @@ aurotrone plugins install @aurotrone/kilocode-provider
 aurotrone gateway restart
 ```
 
-See <https://docs.o.ai/providers/kilocode> for setup and configuration.
+See <https://docs.aurotrone.ai/providers/kilocode> for setup and configuration.

@@ -25,7 +25,7 @@ function workload(
   const assistant = {
     role: "assistant",
     ...fields,
-    ...(mode.startsWith("live") ? { __oToolStreamLive: true } : {}),
+    ...(mode.startsWith("live") ? { __aurotroneToolStreamLive: true } : {}),
     activity: ids.map((id) => ({
       itemId: `tool:${id}`,
       toolCallId: id,

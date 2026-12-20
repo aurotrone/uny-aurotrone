@@ -1,10 +1,10 @@
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
-import type { AssistantMessage, UserMessage, Usage } from "o/plugin-sdk/llm";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
+import type { AssistantMessage, UserMessage, Usage } from "aurotrone/plugin-sdk/llm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOpenAICompletionsParams } from "../../packages/ai/src/transports/openai-completions-params.js";
 import { markInboundContextLabel } from "../auto-reply/reply/inbound-context-marker.js";
 import { buildAnthropicReplayPolicyForModel } from "../plugins/provider-replay-helpers.js";
-import { AUROTRONE_TRANSCRIPT_ARTIFACT_API } from "../shared/transcript-only-o-assistant.js";
+import { AUROTRONE_TRANSCRIPT_ARTIFACT_API } from "../shared/transcript-only-aurotrone-assistant.js";
 import {
   loadSanitizeSessionHistoryWithCleanMocks,
   makeMockSessionManager,
@@ -309,7 +309,7 @@ describe("sanitizeSessionHistory", () => {
           api: AUROTRONE_TRANSCRIPT_ARTIFACT_API,
           provider: "aurotrone",
           model: "automation-result",
-          oAutomation: { kind: "cron", jobId: "job-1", runId: "run-1" },
+          aurotroneAutomation: { kind: "cron", jobId: "job-1", runId: "run-1" },
         })),
         user("status?"),
       ],
@@ -341,14 +341,14 @@ describe("sanitizeSessionHistory", () => {
       api: AUROTRONE_TRANSCRIPT_ARTIFACT_API,
       provider: "aurotrone",
       model: "delivery-mirror",
-      oDeliveryMirror: { kind: "plugin-notice", pluginId: "cron", type: "system-notice" },
+      aurotroneDeliveryMirror: { kind: "plugin-notice", pluginId: "cron", type: "system-notice" },
     };
     const backgroundResult = {
       ...assistant([text("Nightly report: all green.")]),
       api: AUROTRONE_TRANSCRIPT_ARTIFACT_API,
       provider: "aurotrone",
       model: "automation-result",
-      oAutomation: { kind: "cron", jobId: "job-2", runId: "run-2" },
+      aurotroneAutomation: { kind: "cron", jobId: "job-2", runId: "run-2" },
     };
     const render = async (messages: AgentMessage[]) =>
       (await sanitizeAnthropic(messages, { policy }))

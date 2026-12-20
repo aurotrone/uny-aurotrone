@@ -3,27 +3,27 @@ import fs from "node:fs/promises";
 import net from "node:net";
 import { expect } from "vitest";
 import { stateDirGatewayFixtureEntrypoint } from "../../src/cli/cli-entrypoint.test-support.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
 } from "../../src/infra/runtime-worker-url.js";
 import { withEnvAsync } from "../../src/test-utils/env.js";
-import { createOTestInstance } from "./o-test-instance.js";
+import { createAurotroneTestInstance } from "./aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "./qa-gateway-cleanup.js";
 
 export async function withSetupHealthGateway(
   flow: string,
   signal: AbortSignal,
   run: (gateway: {
-    config: OConfig;
+    config: AurotroneConfig;
     port: number;
     pid: number;
     password: string;
   }) => Promise<void>,
 ): Promise<void> {
   const password = "synthetic-setup-local-password"; // pragma: allowlist secret
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     gateway: {
       mode: "local",
       bind: "loopback",
@@ -38,7 +38,7 @@ export async function withSetupHealthGateway(
     hooks: { enabled: false },
   };
   const entrypoint = resolveRuntimeWorkerUrl(stateDirGatewayFixtureEntrypoint);
-  const gateway = await createOTestInstance({
+  const gateway = await createAurotroneTestInstance({
     name: `setup-health-${flow}`,
     entrypoint: [
       ...resolveRuntimeWorkerArgv(entrypoint),

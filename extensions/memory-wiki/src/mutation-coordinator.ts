@@ -1,8 +1,8 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withFileLock } from "o/plugin-sdk/file-lock";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
+import { withFileLock } from "aurotrone/plugin-sdk/file-lock";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
 
 type ActiveVaultMutation = { active: boolean };
 

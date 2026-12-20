@@ -1,4 +1,4 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable

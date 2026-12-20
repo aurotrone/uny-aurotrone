@@ -1,5 +1,5 @@
-import { resolveGlobalMap } from "o/plugin-sdk/global-singleton";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
+import { resolveGlobalMap } from "aurotrone/plugin-sdk/global-singleton";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
 import {
   jsonResult,
   normalizeToIsoDate,
@@ -8,8 +8,8 @@ import {
   readStringParam,
   resolveCacheTtlMs,
   writeCache,
-} from "o/plugin-sdk/provider-web-search";
-import { getRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/provider-web-search";
+import { getRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { resolveXaiResponsesEndpoint } from "./src/responses-tool-shared.js";
 import {
   hasXaiSubscriptionToolAuth,
@@ -42,7 +42,7 @@ class PluginToolInputError extends Error {
   }
 }
 
-const X_SEARCH_CACHE_KEY = Symbol.for("o.xai.x-search.cache");
+const X_SEARCH_CACHE_KEY = Symbol.for("aurotrone.xai.x-search.cache");
 
 type XSearchCacheEntry = {
   expiresAt: number;

@@ -7,7 +7,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { withinTest, withTestTimeout } from "../../../test/helpers/promise.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { validateConfigObjectRaw } from "../../config/validation-core.js";
 import { delegateCompactionToRuntime } from "../../context-engine/delegate.js";
 import { ContextEngineFactoryResources } from "../../context-engine/registry.resources.js";
@@ -35,9 +35,9 @@ import { createDeferredCore } from "../../shared/deferred.js";
 import { readGlobalSingleton } from "../../shared/global-singleton.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { drainSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import type { createBundleLspToolRuntime } from "../agent-bundle-lsp-runtime.js";
 import { getPreparedModelRuntimePolicyConfigReader } from "../prepared-model-runtime-auth.js";
@@ -421,12 +421,12 @@ vi.mock("./skill-runtime.js", async (importOriginal) => {
 });
 
 describe("delegate compaction resource retirement", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   let runningCase: Promise<void> | undefined;
   let cancelCase: (() => void) | undefined;
 
   beforeAll(async () => {
-    state = await createOTestState({ label: "delegate-resources", layout: "split" });
+    state = await createAurotroneTestState({ label: "delegate-resources", layout: "split" });
   });
 
   afterEach(async () => {
@@ -447,7 +447,7 @@ describe("delegate compaction resource retirement", () => {
     { timeout: 30_000 },
     async ({ mode }, { signal }) => {
       const listeners = readGlobalSingleton(
-        Symbol.for("o.internalSessionTranscriptListeners"),
+        Symbol.for("aurotrone.internalSessionTranscriptListeners"),
       );
       if (!(listeners instanceof Set)) {
         throw new Error("Transcript listener registry is unavailable");
@@ -485,7 +485,7 @@ describe("delegate compaction resource retirement", () => {
           },
         });
         Object.assign(config, {
-          session: { store: state.path("transcripts", "o-agent.sqlite") },
+          session: { store: state.path("transcripts", "aurotrone-agent.sqlite") },
         });
         Object.assign(config.agents, { ownership: "explicit", entries: { main: {} } });
         Object.assign(config.models.providers[providerId]!, { agentRuntime: { id: "aurotrone" } });
@@ -542,7 +542,7 @@ module.exports = { id: ${JSON.stringify(providerId)}, register(api) {
           agentId: "main",
           sessionId: `delegate-${mode}`,
           sessionKey: `agent:main:delegate-${mode}`,
-          storePath: state.path("transcripts", "o-agent.sqlite"),
+          storePath: state.path("transcripts", "aurotrone-agent.sqlite"),
         };
         await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
         const manager = SessionManager.open(target, state.workspaceDir);
@@ -613,7 +613,7 @@ module.exports = { id: ${JSON.stringify(providerId)}, register(api) {
             let replacementCache: ReturnType<typeof createPluginCache> | undefined;
             try {
               if (mode.startsWith("reload")) {
-                const publish = async (publishedConfig: OConfig) => {
+                const publish = async (publishedConfig: AurotroneConfig) => {
                   const context = { config: publishedConfig, workspaceDir: state.workspaceDir };
                   const cache = createPluginCache();
                   const metadata = withPluginCache(cache, () =>

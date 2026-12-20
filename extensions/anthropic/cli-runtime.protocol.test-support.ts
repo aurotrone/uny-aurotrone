@@ -83,7 +83,7 @@ const parentStopped = scenario.startsWith("background-parent-stopped-child");
 const capturedStopped = scenario.startsWith("background-bash-captured-stopped");
 const firstSeenBackground = scenario === "background-bash-first-seen" || capturedStopped;
 const explicitBackground = process.env.CLAUDE_FIXTURE_EXPLICIT_BACKGROUND === "1";
-const nativeToolName = scenario === "user-question" ? "AskUserQuestion" : scenario === "mcp-hook" ? "mcp__o__message" : firstSeenBackground ? "Bash" : "Read";
+const nativeToolName = scenario === "user-question" ? "AskUserQuestion" : scenario === "mcp-hook" ? "mcp__aurotrone__message" : firstSeenBackground ? "Bash" : "Read";
 const nativeToolInput = scenario === "user-question" ? questionInput : firstSeenBackground ? { command: "synthetic long command", run_in_background: explicitBackground } : { file_path: "fixture.txt" };
 const stoppedFinalRun = scenario.endsWith("-run-ids") ? { run_id: "stopped-bash-run" } : {};
 const stoppedFinalPreToolUse = (id, name, input) => preTool(id, name, input, id + "-tool", {

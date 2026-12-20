@@ -13,7 +13,7 @@ import {
   loadTranscriptEvents,
   resolveTranscriptSessionKeyBySessionId,
 } from "../src/config/sessions/session-accessor.js";
-import { createOTestState } from "../src/test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
 import { getDeterministicFreePortBlock } from "../src/test-utils/ports.js";
 
 const execFileAsync = promisify(execFile);
@@ -21,7 +21,7 @@ const openAiApiKey = process.env.OPENAI_API_KEY?.trim() ?? "";
 const describeLive = isLiveTestEnabled() && openAiApiKey.length > 0 ? describe : describe.skip;
 const replyMarker = "AUROTRONE_OPENAI_ONBOARDING_OK";
 
-async function runO(args: string[], env: NodeJS.ProcessEnv): Promise<string> {
+async function runAurotrone(args: string[], env: NodeJS.ProcessEnv): Promise<string> {
   try {
     const result = await execFileAsync(process.execPath, ["scripts/run-node.mjs", ...args], {
       cwd: path.resolve(import.meta.dirname, ".."),
@@ -171,7 +171,7 @@ async function stopIsolatedGateway(gateway: ChildProcess | undefined): Promise<v
 
 describeLive("fresh OpenAI onboarding live", () => {
   it("keeps repeated onboarding secret-safe and runs the actual default model", async () => {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "openai-onboarding-live",
       layout: "home",
       scenario: "empty",
@@ -226,7 +226,7 @@ describeLive("fresh OpenAI onboarding live", () => {
       ];
 
       for (let attempt = 0; attempt < 2; attempt += 1) {
-        await runO(onboardArgs, state.env);
+        await runAurotrone(onboardArgs, state.env);
         const rawConfig = await fs.readFile(state.configPath, "utf8");
         expect(rawConfig.includes(openAiApiKey)).toBe(false);
         const config = JSON.parse(rawConfig) as {
@@ -235,7 +235,7 @@ describeLive("fresh OpenAI onboarding live", () => {
         };
         expect(config.agents?.defaults?.model?.primary).toBe("openai/gpt-6-astra");
         expect(config.agents?.defaults?.workspace).toBe(
-          path.join(state.home, ".o", "workspace"),
+          path.join(state.home, ".aurotrone", "workspace"),
         );
         expect(config.gateway?.mode).toBe("local");
         expect(config.gateway?.auth?.mode).toBe("token");
@@ -249,7 +249,7 @@ describeLive("fresh OpenAI onboarding live", () => {
 
       await expect(fs.access(path.join(state.agentDir(), "auth-profiles.json"))).rejects.toThrow();
 
-      const stdout = await runO(
+      const stdout = await runAurotrone(
         [
           "agent",
           "--local",
@@ -288,11 +288,11 @@ describeLive("fresh OpenAI onboarding live", () => {
         },
       );
       await waitForIsolatedGatewayReady(gateway, gatewayPort);
-      await runO(["health", "--json"], state.env);
+      await runAurotrone(["health", "--json"], state.env);
 
       const gatewaySessionId = "openai-onboarding-live-gateway";
       const gatewayPrompt = `Return exactly ${replyMarker} and no other text.`;
-      const gatewayStdout = await runO(
+      const gatewayStdout = await runAurotrone(
         [
           "agent",
           "--agent",

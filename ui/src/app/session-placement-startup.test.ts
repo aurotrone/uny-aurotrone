@@ -394,12 +394,12 @@ describe("application session placement startup", () => {
         pendingRunId: "message-stable",
         message: {
           role: "user",
-          __o: { idempotencyKey: "message-stable:user" },
+          __aurotrone: { idempotencyKey: "message-stable:user" },
         },
       });
       const handoff = chatSubmissions.readInitial(key, client)!;
       const handoffMessage = expectDefined(handoff.message, "pending initial display");
-      expect(handoffMessage["__o"]).not.toHaveProperty("seq");
+      expect(handoffMessage["__aurotrone"]).not.toHaveProperty("seq");
       const pane = makeChatHost({
         sessionKey: key,
         chatSubmissions,

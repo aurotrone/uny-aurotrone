@@ -10,7 +10,7 @@ import { disconnectGatewayClient } from "../src/gateway/test-helpers.e2e.js";
 import { createColdPluginFixture } from "../src/plugins/test-helpers/cold-plugin-fixtures.js";
 import { createSyncSuiteTempRootTracker } from "../src/plugins/test-helpers/fs-fixtures.js";
 import { connectProofClient } from "./helpers/gateway-integration-fixtures.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 
 it(
   "sends automatic Side chat answers and archive recaps only to the session provider",
@@ -83,7 +83,7 @@ it(
       fixture.runtimeSource,
       'module.exports = {id:"cold-control-plane", register(api) { for (const id of ["primary","pinned"]) api.registerProvider({id,label:id,auth:[]}); }};',
     );
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "activity-recap-routing",
       config: {
         agents: { defaults: { model: "primary/chat", skipBootstrap: true } },

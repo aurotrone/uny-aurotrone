@@ -30,7 +30,7 @@ const secret = "sk-testsecret1234567890abcd";
 const snsArn = "arn:aws:sns:us-east-1:123456789012:application-notifications-topic";
 const TRACE_ID = "4bf92f3577b34da6a3ce929d0e0e4736";
 const SPAN_ID = "00f067aa0ba902b7";
-const logPathTracker = createSuiteLogPathTracker("o-log-redaction-");
+const logPathTracker = createSuiteLogPathTracker("aurotrone-log-redaction-");
 let logPath: string;
 
 async function readLogFile(): Promise<string> {
@@ -117,7 +117,7 @@ it.each([{ aggregate: false }, { aggregate: true }])(
     const details = {
       code: "PLUGIN_STATE_OPEN_FAILED",
       operation: "entries",
-      path: "/synthetic/state/o.sqlite",
+      path: "/synthetic/state/aurotrone.sqlite",
       owner,
     } satisfies ConstructorParameters<typeof PluginStateStoreError>[1];
     const original = new PluginStateStoreError("Failed to open the plugin state database.", {

@@ -5,8 +5,8 @@ import { afterEach, assert, describe, expect, it, onTestFinished, vi } from "vit
 import { readConfigFileSnapshotForWrite, writeConfigFile } from "../config/config.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import * as operationAdmission from "../infra/sqlite-worker-operation-admission.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolvePluginArtifactDeclaredSurface } from "./capability-artifact.js";
 import { computeDeclaredSurfaceHash } from "./declared-surface-hash.js";
 import { hashStableJson } from "./installed-plugin-index-hash.js";
@@ -39,10 +39,10 @@ vi.mock("./status.js", forbidServiceImport);
 afterEach(() => {
   clearPluginMetadataLifecycleCaches();
   resetPluginLoaderTestStateForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 async function createState() {
-  const state = await createOTestState({ label: "plugin-policy" });
+  const state = await createAurotroneTestState({ label: "plugin-policy" });
   onTestFinished(() => state.cleanup());
   return state;
 }

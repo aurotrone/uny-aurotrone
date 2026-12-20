@@ -5,7 +5,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { freezeJsonSnapshot } from "../shared/immutable-data.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
 import {
@@ -13,7 +13,7 @@ import {
   resolveModelRuntimePolicy as resolveModelRuntimePolicyBase,
 } from "./model-runtime-policy.js";
 
-function agentModels(runtimes: Record<string, string>): OConfig {
+function agentModels(runtimes: Record<string, string>): AurotroneConfig {
   return {
     agents: {
       defaults: {
@@ -39,7 +39,7 @@ const modelPolicy = (id: string, matchedProvider?: string) => ({
 });
 
 describe("model route intent", () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       entries: {
         assistant: {},
@@ -71,7 +71,7 @@ describe("model route intent", () => {
   });
 
   it.each([false, true])("inherits native runtime and billing policy (ACP=%s)", (acp) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...config,
       auth: {
         profiles: {
@@ -128,7 +128,7 @@ const createModelConfig = (
   agentRuntime: { id: agentRuntimeId },
 });
 
-function providerConfig(provider: string, value: ModelProviderConfig): OConfig {
+function providerConfig(provider: string, value: ModelProviderConfig): AurotroneConfig {
   return { models: { providers: { [provider]: value } } };
 }
 
@@ -154,7 +154,7 @@ describe("resolveModelRuntimePolicy", () => {
           { agentRuntime: { id: "first-runtime" } },
         ]),
       );
-      const prepare = (config: OConfig) => {
+      const prepare = (config: AurotroneConfig) => {
         if (owner === "immutable") {
           return freezeJsonSnapshot(config);
         }
@@ -162,7 +162,7 @@ describe("resolveModelRuntimePolicy", () => {
         return config;
       };
       const config = prepare({ agents: { defaults: { models } } });
-      const resolve = (captured: OConfig, modelId = "model-23") =>
+      const resolve = (captured: AurotroneConfig, modelId = "model-23") =>
         resolveModelRuntimePolicyBase({ config: captured, provider: "fixture", modelId });
       using parse = vi.spyOn(modelCatalogRefs, "parseModelCatalogRef");
       for (const modelId of ["model-23", "model-0", "model-12"]) {
@@ -187,7 +187,7 @@ describe("resolveModelRuntimePolicy", () => {
       expect(resolve(prepare(replacement))).toEqual(modelPolicy("next-runtime", "fixture"));
 
       const mutablePolicy = { id: "mutable-runtime" };
-      const mutable: OConfig = {
+      const mutable: AurotroneConfig = {
         agents: { defaults: { models: { "fixture/model-23": { agentRuntime: mutablePolicy } } } },
       };
       expect(resolve(mutable).policy?.id).toBe("mutable-runtime");
@@ -266,7 +266,7 @@ describe("resolveModelRuntimePolicy", () => {
   });
 
   it("prefers exact provider model runtime policy over agent provider wildcards", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...agentModels({ "vllm/*": "aurotrone" }),
       ...providerConfig("vllm", {
         baseUrl: "http://127.0.0.1:11434/v1",
@@ -363,7 +363,7 @@ describe("resolveModelRuntimePolicy", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     const params = { config, provider: "vllm", modelId: "qwen-local", sessionKey: "global" };
     expectPolicy(params, modelPolicy("aurotrone", "vllm"));
@@ -373,7 +373,7 @@ describe("resolveModelRuntimePolicy", () => {
   });
 
   it("uses a prepared stored-row owner for openai/* without re-admitting global", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       session: { store: "/synthetic/shared.sqlite" },
       agents: {
         ownership: "explicit",

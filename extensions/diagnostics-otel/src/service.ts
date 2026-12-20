@@ -7,13 +7,13 @@ import type { LoggerProvider } from "@opentelemetry/sdk-logs";
 import { MeterProvider, PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
 import { BatchSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";
 import { ATTR_SERVICE_NAME } from "@opentelemetry/semantic-conventions";
-import { asFiniteNumberInRange } from "o/plugin-sdk/number-runtime";
-import type { OPluginService, PluginLogger } from "o/plugin-sdk/plugin-entry";
-import { registerUnhandledRejectionHandler } from "o/plugin-sdk/runtime-env";
+import { asFiniteNumberInRange } from "aurotrone/plugin-sdk/number-runtime";
+import type { AurotronePluginService, PluginLogger } from "aurotrone/plugin-sdk/plugin-entry";
+import { registerUnhandledRejectionHandler } from "aurotrone/plugin-sdk/runtime-env";
 import {
   normalizeOptionalString,
   readNonBlankString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { hasPreloadedOtelSdk } from "./service-content-normalization.js";
 import type { ControlUiTelemetryRelay } from "./service-control-ui-relay.js";
 import { createDiagnosticsEventHandler, type DiagnosticHandlers } from "./service-events.js";
@@ -150,7 +150,7 @@ type DiagnosticsOtelState = {
 
 export function createDiagnosticsOtelService(
   controlUiRelay?: ControlUiTelemetryRelay,
-): OPluginService {
+): AurotronePluginService {
   let state: DiagnosticsOtelState = {};
   let preserveExporterRoutesOnNextStop = false;
 
@@ -531,7 +531,7 @@ export function createDiagnosticsOtelService(
         // Browser spans reuse this exporter pipeline; an external preloaded SDK owns no processor here.
         // A sampler that starts no traces leaves the relay off, so browsers stop tracing too.
         const processor = spanProcessor;
-        const controlUiLogger = diagnosticsLogs.logProvider?.getLogger("o-control-ui");
+        const controlUiLogger = diagnosticsLogs.logProvider?.getLogger("aurotrone-control-ui");
         controlUiRelay?.bind({
           resource: resources.resourceFromAttributes({
             [ATTR_SERVICE_NAME]: `${serviceName}-control-ui`,
@@ -681,5 +681,5 @@ export function createDiagnosticsOtelService(
         preserveExporterRoutes ? { preserveExporterRoutes: true } : undefined,
       );
     },
-  } satisfies OPluginService;
+  } satisfies AurotronePluginService;
 }

@@ -1,5 +1,5 @@
 import { createHmac, randomBytes } from "node:crypto";
-import { safeEqualSecret } from "o/plugin-sdk/security-runtime";
+import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
 import type { NextcloudTalkWebhookHeaders } from "./types.js";
 
 const SIGNATURE_HEADER = "x-nextcloud-talk-signature";

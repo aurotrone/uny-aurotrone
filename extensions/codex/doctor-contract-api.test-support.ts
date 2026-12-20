@@ -1,8 +1,8 @@
-import { createPluginStateKeyedStoreV2ForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+import { createPluginStateKeyedStoreV2ForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import type {
   OpenKeyedStoreOptions,
   PluginDoctorStateMigrationContext,
-} from "o/plugin-sdk/runtime-doctor-migrations";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 
 export function createDoctorContext(
   env: NodeJS.ProcessEnv,

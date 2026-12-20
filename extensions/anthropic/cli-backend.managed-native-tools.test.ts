@@ -2,12 +2,12 @@ import fs from "node:fs";
 import {
   type JsonSchemaObject,
   validateJsonSchemaValue,
-} from "o/plugin-sdk/json-schema-runtime";
+} from "aurotrone/plugin-sdk/json-schema-runtime";
 import { describe, expect, it } from "vitest";
 import { buildAnthropicCliBackend } from "./cli-backend.js";
 
 const manifest = JSON.parse(
-  fs.readFileSync(new URL("./o.plugin.json", import.meta.url), "utf-8"),
+  fs.readFileSync(new URL("./aurotrone.plugin.json", import.meta.url), "utf-8"),
 ) as { configSchema: JsonSchemaObject };
 
 function resolve(managedNativeTools: unknown, agentId = "main") {

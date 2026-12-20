@@ -6,7 +6,7 @@
         {
           "type": "toolcall",
           "id": "wire-call",
-          "name": "mcp__o__exec",
+          "name": "mcp__aurotrone__exec",
           "caller": {
             "type": "direct"
           },
@@ -24,11 +24,11 @@
               "text": "Recorded output"
             }
           ],
-          "name": "mcp__o__exec"
+          "name": "mcp__aurotrone__exec"
         }
       ],
       "timestamp": 1793688831024,
-      "__o": {
+      "__aurotrone": {
         "id": "wire-message",
         "importedFrom": "claude-cli"
       }
@@ -41,7 +41,7 @@
         {
           "itemId": "tool:wire-call",
           "toolCallId": "wire-call",
-          "name": "mcp__o__exec",
+          "name": "mcp__aurotrone__exec",
           "kind": "tool",
           "phase": "end",
           "title": "Exec Read output",

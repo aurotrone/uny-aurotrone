@@ -1,6 +1,6 @@
 import type { ActiveEmbeddedRunOwner } from "../../agents/embedded-agent-runner/runs.js";
 import { abortControlledSubagents } from "../../agents/subagents/cancel-descendants.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   captureSessionControllerStop,
   stopSession,
@@ -9,7 +9,7 @@ import {
 
 export async function stopEmbeddedSessionRun(params: {
   embeddedRun: ActiveEmbeddedRunOwner;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   fallbackSessionKey: string;
   agentId: string;
   lifecycleRevision?: string;

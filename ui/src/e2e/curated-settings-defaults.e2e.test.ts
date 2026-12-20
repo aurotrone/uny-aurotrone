@@ -167,7 +167,7 @@ suite.define(() => {
           };
         })
         .toMatchObject({ browserEnabledOverridden: false, tools: { profile: "full" } });
-      const indicator = page.locator("o-settings-save-indicator");
+      const indicator = page.locator("aurotrone-settings-save-indicator");
       await expect
         .poll(() => page.clock.runFor(1_000).then(() => indicator.textContent()))
         .toContain("Apply changes");

@@ -8,7 +8,7 @@ import { resolveConfigEnvVars } from "../config/env-substitution.js";
 import { writeConfigFile } from "../config/io.js";
 import { normalizeLegacyWorkboardDatabaseConfig } from "../config/legacy-workboard-database.js";
 import { resolveConfigPath, resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { withConfigWriteLock } from "../config/write-lock.js";
 import { discoverBackupDatabasePaths } from "../infra/backup-sqlite-snapshot.js";
 import {
@@ -368,7 +368,7 @@ async function captureOriginals(ctx: Context, facts: Awaited<ReturnType<typeof p
   );
 }
 
-async function stageMaterialize(ctx: Context, index: number, config: OConfig) {
+async function stageMaterialize(ctx: Context, index: number, config: AurotroneConfig) {
   const current = manifest(ctx),
     { target } = storeAt(ctx, index);
   ctx.target = livePath(target);
@@ -540,7 +540,7 @@ async function rollback(ctx: Context) {
   }
   return await finishPort(ctx, (await readDatabasePortConfigSnapshot(ctx)).snapshot.config, true);
 }
-async function finishPort(ctx: Context, config: OConfig, restoring: boolean) {
+async function finishPort(ctx: Context, config: AurotroneConfig, restoring: boolean) {
   assertPortSelection(
     config,
     restoring ? manifest(ctx).direction.from : manifest(ctx).direction.to,
@@ -644,7 +644,7 @@ export async function doctorDatabasePort(options: DatabasePortOptions) {
         ctx.family,
       );
     }
-    if (hasActiveGatewayStateOwner(path.join(stateDir, "state", "o.sqlite"))) {
+    if (hasActiveGatewayStateOwner(path.join(stateDir, "state", "aurotrone.sqlite"))) {
       refuse(ctx, "hosted Gateway owner", "exclusive offline custody");
     }
     const recoveryPath = options.resume ?? options.rollback;

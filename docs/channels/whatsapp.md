@@ -97,7 +97,7 @@ aurotrone pairing approve whatsapp <CODE>
 The `whatsapp_call` tool uses [MeowCaller](https://github.com/purpshell/meowcaller) to call the verified WhatsApp requester of the current turn and play an Aurotrone TTS message. You cannot give it a destination number, and it refuses turns without a verified requester. Calls are one-to-one outbound audio, capped at 60 seconds of audio; each call ends within 115-175 seconds.
 
 <Warning>
-MeowCaller is experimental, has no tagged release, and needs its own linked-device session on the same WhatsApp account; it cannot reuse the plugin's credentials. Scan with the identity used by O. It cannot call itself, so use a dedicated Aurotrone number to call your personal number.
+MeowCaller is experimental, has no tagged release, and needs its own linked-device session on the same WhatsApp account; it cannot reuse the plugin's credentials. Scan with the identity used by Aurotrone. It cannot call itself, so use a dedicated Aurotrone number to call your personal number.
 </Warning>
 
 <Steps>

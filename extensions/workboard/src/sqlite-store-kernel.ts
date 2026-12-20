@@ -7,7 +7,7 @@ import {
 import {
   runEngineStoreReadSnapshot,
   type DatabaseEngineInput,
-} from "o/plugin-sdk/database-engine-worker-runtime";
+} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
 import {
   assertTransactionUsable,
   executeSqliteQueryTakeFirstSync,
@@ -18,7 +18,7 @@ import {
   type SqliteWorkerTransactionOptions,
   type SynchronousSqliteCallback,
   sqliteStringSet,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { definedFields } from "../record-fields.js";
 import type {
   PersistedWorkboardAttachment,

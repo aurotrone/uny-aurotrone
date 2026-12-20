@@ -120,7 +120,7 @@ allowlist such as `["all"]`.
 
 | Policy field                                        | Observed state                                                                                                   | Use when                                                               |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `dataHandling.sensitiveLogging.requireRedaction`    | Runtime invariant `oc://o.invariant/logging/redaction`                                                    | Set to `true` to record the requirement; Aurotrone always satisfies it. |
+| `dataHandling.sensitiveLogging.requireRedaction`    | Runtime invariant `oc://aurotrone.invariant/logging/redaction`                                                    | Set to `true` to record the requirement; Aurotrone always satisfies it. |
 | `dataHandling.telemetry.denyContentCapture`         | `diagnostics.otel.captureContent`                                                                                | Set to `true` to reject telemetry content capture.                     |
 | `dataHandling.retention.requireSessionMaintenance`  | `session.maintenance.mode`                                                                                       | Set to `true` to require effective session maintenance mode `enforce`. |
 | `dataHandling.memory.denySessionTranscriptIndexing` | `memory.search.experimental.sessionMemory`, `memory.search.rememberAcrossConversations`, and per-agent overrides | Set to `true` to reject session transcript indexing into memory.       |
@@ -136,7 +136,7 @@ allowlist such as `["all"]`.
 ### Exec approvals
 
 Exec-approvals checks read the runtime `exec_approvals_config` singleton row in
-`~/.aurotrone/state/o.sqlite` by default, or the same database under
+`~/.aurotrone/state/aurotrone.sqlite` by default, or the same database under
 `$AUROTRONE_STATE_DIR/state` when `AUROTRONE_STATE_DIR` is set. Findings use the
 stable `oc://exec-approvals.json/...` URI scheme, which addresses paths within
 the authoritative JSON document stored in that row.

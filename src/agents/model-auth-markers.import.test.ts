@@ -38,7 +38,7 @@ it("imports the actual marker SDK and reads canonical host policy without its co
   ]);
   const listEnvNames = vi.fn(() => ["FIXTURE_API_KEY", "FIXTURE_USAGE_KEY"]);
   Object.assign(snapshotReaderSlot, {
-    listOPluginManifestMetadata: listManifests,
+    listAurotronePluginManifestMetadata: listManifests,
     listKnownProviderAuthEnvVarNamesCore: listEnvNames,
   });
   const { isNonSecretApiKeyMarker } = await import("../plugin-sdk/provider-auth-markers.js");

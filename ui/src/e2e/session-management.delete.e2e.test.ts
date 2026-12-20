@@ -73,7 +73,7 @@ suite.define(() => {
           }
           await support.activateSelfRemovingControl(
             ui.menuItem(
-              page.locator("o-session-menu"),
+              page.locator("aurotrone-session-menu"),
               action === "delete" ? "Delete…" : "Archive session",
               false,
             ),
@@ -129,7 +129,7 @@ suite.define(() => {
         await row.waitFor({ state: "detached" });
         await expectRequestCountStable(gateway, method, 3, undefined, { key: target.key });
         expect(await gateway.getRequests("sessions.move")).toHaveLength(1);
-        expect(await page.locator("o-modal-dialog").count()).toBe(0);
+        expect(await page.locator("aurotrone-modal-dialog").count()).toBe(0);
       }),
   );
 
@@ -360,7 +360,7 @@ suite.define(() => {
       await row.hover();
       await row.click({ button: "right" });
       await ui.menuItem(page, "Advanced").click();
-      await ui.menuItem(page.locator("o-session-menu"), "Delete…", false).click();
+      await ui.menuItem(page.locator("aurotrone-session-menu"), "Delete…", false).click();
       const confirmation = await support.waitForConfirmModal(page);
       await support.captureUiProof(suite, page, "delete-confirmation.png", confirmation);
       await gateway.deferNext("sessions.delete");
@@ -380,7 +380,7 @@ suite.define(() => {
         code: "INVALID_REQUEST",
         message: `Session ${key} ${changedMessage}`,
       });
-      const error = page.locator("o-toast-host");
+      const error = page.locator("aurotrone-toast-host");
       await ui.expectText(error, changedMessage);
       expect(await error.textContent()).not.toContain("GatewayRequestError");
       await ui.visible(row);

@@ -20,7 +20,7 @@ export function runBuiltCli(
   delete env.VITEST;
   Object.assign(env, envOverrides);
 
-  const entry = path.resolve(process.cwd(), "o.mjs");
+  const entry = path.resolve(process.cwd(), "aurotrone.mjs");
   const nodeArgs = process.versions.bun ? [] : resolveNodeCompilerArgs(env);
   return spawnSync(process.execPath, [...nodeArgs, ...(options.execArgv ?? []), entry, ...args], {
     cwd: process.cwd(),

@@ -8,7 +8,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
 
 function createFile(body: string) {
-  const rootPath = tempDirs.make("o-ui-read-");
+  const rootPath = tempDirs.make("aurotrone-ui-read-");
   const filePath = path.join(rootPath, "asset.txt");
   fs.writeFileSync(filePath, body);
   vi.spyOn(fs, "openSync");

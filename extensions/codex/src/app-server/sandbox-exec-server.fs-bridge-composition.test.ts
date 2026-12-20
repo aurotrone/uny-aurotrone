@@ -6,7 +6,7 @@ import {
   createRemoteShellSandboxFsBridge,
   type SandboxBackendCommandParams,
   type SandboxBackendCommandResult,
-} from "o/plugin-sdk/sandbox";
+} from "aurotrone/plugin-sdk/sandbox";
 import { afterEach, expect, it } from "vitest";
 import { sandboxExecServerRegistry } from "./sandbox-exec-server-registry.js";
 import {
@@ -84,7 +84,7 @@ afterEach(async () => {
 it.runIf(process.platform !== "win32")(
   "rejects protected canonical destinations before filesystem effects and lands allowed writes exactly",
   async () => {
-    const stateDir = tempDirs.make("o-codex-fs-composition-");
+    const stateDir = tempDirs.make("aurotrone-codex-fs-composition-");
     const mountDir = path.join(await fs.realpath(stateDir), "workspace");
     const local = (...parts: string[]) => path.join(mountDir, ...parts);
     const expectFile = (filePath: string, content: string) =>

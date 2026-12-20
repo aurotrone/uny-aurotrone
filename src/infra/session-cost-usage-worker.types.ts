@@ -1,6 +1,6 @@
 import type { ModelCostConfig } from "@aurotrone/llm-core";
 import type { UserTurnTranscriptAdmissionReceipt } from "../sessions/user-turn-transcript.types.js";
-import type { OStateWorkerErrorPayload } from "../state/o-state-worker-error.js";
+import type { AurotroneStateWorkerErrorPayload } from "../state/aurotrone-state-worker-error.js";
 import type { SessionCostUsageRollupRow } from "./session-cost-usage-cache.kernel.js";
 import type { UsageTimeFilter } from "./session-cost-usage-details.js";
 import type {
@@ -169,7 +169,7 @@ export type UsageCostWorkerResult =
 
 export type UsageCostWorkerFailure = {
   message: string;
-  error?: OStateWorkerErrorPayload;
+  error?: AurotroneStateWorkerErrorPayload;
 };
 
 export class UsageCostWorkerReplyError extends Error {

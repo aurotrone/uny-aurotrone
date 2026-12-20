@@ -1,5 +1,5 @@
 /* oxlint-disable typescript/unbound-method -- assertions inspect vi.fn-backed object methods, not unbound class methods. */
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { expect, it, vi } from "vitest";
 import {
   nodeHostMocks,
@@ -25,7 +25,7 @@ import {
   CODEX_TERMINAL_RESUME_COMMAND,
   CODEX_LOCAL_SESSION_HOST_ID,
   type PluginRuntime,
-  type OConfig,
+  type AurotroneConfig,
 } from "./session-catalog.test-helpers.js";
 
 type CatalogNode = Awaited<ReturnType<PluginRuntime["nodes"]["list"]>>["nodes"][number];
@@ -584,7 +584,7 @@ it.each([
   "resolves node terminal eligibility from $transport with config reload $reload",
   async ({ transport, reload }) => {
     const threadId = "123e4567-e89b-12d3-a456-426614174000";
-    const binDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-codex-node-terminal-"));
+    const binDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-node-terminal-"));
     tempDirs.push(binDir);
     const executable = path.join(binDir, process.platform === "win32" ? "codex.cmd" : "codex");
     if (process.platform === "win32") {
@@ -596,7 +596,7 @@ it.each([
     }
     process.env.PATH = binDir;
     const codexHome = await fs.realpath(binDir);
-    let runtimeConfig: OConfig = {
+    let runtimeConfig: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { beta: {} } },
     };
     const factory = createCodexSessionCatalogControlFactory({

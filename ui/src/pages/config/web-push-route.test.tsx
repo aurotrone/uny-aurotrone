@@ -28,7 +28,7 @@ afterEach(() => {
 
 it("leaves the notifications route before an admitted Web Push command settles", async () => {
   const pending = createDeferred();
-  const host = document.body.appendChild(document.createElement("o-toast-host"));
+  const host = document.body.appendChild(document.createElement("aurotrone-toast-host"));
   onTestFinished(() => host.remove());
   const vapidKey = Uint8Array.from([4, 1, 2, 3]);
   const serializedSubscription = {
@@ -133,7 +133,7 @@ it("leaves the notifications route before an admitted Web Push command settles",
     await router.navigate("usage", context);
     await waitForSolid(() => {
       expect(outlet.textContent).toContain("Usage destination");
-      expect(outlet.querySelector("o-config-page")).toBeNull();
+      expect(outlet.querySelector("aurotrone-config-page")).toBeNull();
     });
     expect(capability.snapshot.loading).toBe(true);
 
@@ -144,7 +144,7 @@ it("leaves the notifications route before an admitted Web Push command settles",
       expect(capability.snapshot.loading).toBe(false);
     });
     expect(outlet.textContent).toContain("Usage destination");
-    expect(outlet.querySelector("o-config-page")).toBeNull();
+    expect(outlet.querySelector("aurotrone-config-page")).toBeNull();
   } finally {
     pending.resolve();
     outlet.dispose();

@@ -3,7 +3,7 @@ import { note } from "../../packages/terminal-core/src/note.js";
 import { listAgentEntriesWithSource } from "../agents/agent-scope-config.js";
 import { listReadOnlyChannelPluginsForConfigAsync } from "../channels/plugins/read-only.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { OConfig, GatewayBindMode } from "../config/config.js";
+import type { AurotroneConfig, GatewayBindMode } from "../config/config.js";
 import { hasConfiguredSecretInput, resolveSecretInputRef } from "../config/types.secrets.js";
 import { resolveGatewayAuthTokenSourceConflict } from "../gateway/auth-token-source-conflict.js";
 import { resolveGatewayAuth } from "../gateway/auth.js";
@@ -23,7 +23,7 @@ import { collectChannelSecurityFindingsCore } from "../security/audit-channel.js
 import type { SecurityAuditFinding } from "../security/audit.types.js";
 import { collectExecFilesystemPolicyDriftHits } from "../security/exec-filesystem-policy.js";
 
-function collectImplicitHeartbeatDirectPolicyWarnings(cfg: OConfig): SecurityAuditFinding[] {
+function collectImplicitHeartbeatDirectPolicyWarnings(cfg: AurotroneConfig): SecurityAuditFinding[] {
   return [
     {
       label: "Heartbeat defaults",
@@ -61,7 +61,7 @@ function collectImplicitHeartbeatDirectPolicyWarnings(cfg: OConfig): SecurityAud
 }
 
 function collectExecPolicyConflictWarnings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   approvals: ExecApprovalsFile,
 ): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
@@ -159,7 +159,7 @@ function collectDurableExecApprovalWarnings(approvals: ExecApprovalsFile): Secur
   ];
 }
 
-function collectExecFilesystemPolicyWarnings(cfg: OConfig): SecurityAuditFinding[] {
+function collectExecFilesystemPolicyWarnings(cfg: AurotroneConfig): SecurityAuditFinding[] {
   return collectExecFilesystemPolicyDriftHits(cfg).map((hit) => ({
     checkId: "doctor.exec_filesystem_policy",
     severity: "warn",
@@ -174,7 +174,7 @@ function collectExecFilesystemPolicyWarnings(cfg: OConfig): SecurityAuditFinding
   }));
 }
 
-function collectPlaintextConfigSecretWarnings(cfg: OConfig): SecurityAuditFinding[] {
+function collectPlaintextConfigSecretWarnings(cfg: AurotroneConfig): SecurityAuditFinding[] {
   const plaintextPaths = discoverConfigSecretTargets(cfg)
     .filter((target) => classifyConfigSecretTarget(cfg, target).plaintext)
     .map((target) => target.path);
@@ -204,7 +204,7 @@ function collectPlaintextConfigSecretWarnings(cfg: OConfig): SecurityAuditFindin
 }
 
 export async function collectSecurityWarnings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<SecurityAuditFinding[]> {
   const findings: SecurityAuditFinding[] = [];
@@ -288,7 +288,7 @@ export async function collectSecurityWarnings(
   const saferRemoteAccessLines = [
     "Safer remote access: keep bind loopback and use Tailscale Serve or an SSH tunnel.",
     "Example tunnel: ssh -N -L 18789:127.0.0.1:18789 user@gateway-host",
-    "Docs: https://docs.o.ai/gateway/remote",
+    "Docs: https://docs.aurotrone.ai/gateway/remote",
   ];
 
   const funnelAuthFix =
@@ -384,7 +384,7 @@ function renderSecurityFindingLines(finding: SecurityAuditFinding): string[] {
   return lines;
 }
 
-export async function noteSecurityWarnings(cfg: OConfig) {
+export async function noteSecurityWarnings(cfg: AurotroneConfig) {
   const findings = await collectSecurityWarnings(cfg);
   if (findings.length > 0) {
     const lines = findings.flatMap(renderSecurityFindingLines);

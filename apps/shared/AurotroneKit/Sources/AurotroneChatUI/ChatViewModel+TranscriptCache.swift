@@ -4,7 +4,7 @@ import Foundation
 // and covers offline browsing; live gateway responses are always the source
 // of truth and replace cached rows wholesale.
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     /// True once the open chat has applied a live history response, cached rows or not. Hosts use
     /// it to tell a chat that is still connecting or loading from one that has loaded.
     public var hasLoadedLiveHistory: Bool {
@@ -13,7 +13,7 @@ extension OChatViewModel {
 
     /// The presenter must prove the same Gateway/account before calling. The old transport must
     /// already be detached. Only display rows cross the handoff; fresh history owns all live state.
-    public func inheritTranscriptPresentation(from previous: OChatViewModel) {
+    public func inheritTranscriptPresentation(from previous: AurotroneChatViewModel) {
         guard previous.isTransportDetached, !self.isTransportDetached,
               self.messages.isEmpty, !self.hasAppliedLiveHistory,
               previous.canRetainTranscriptPresentation(
@@ -26,18 +26,18 @@ extension OChatViewModel {
         self.isShowingCachedTranscript = !self.messages.isEmpty
     }
 
-    func recordTranscriptPresentationTarget(from payload: OChatHistoryPayload, isDelta: Bool) {
+    func recordTranscriptPresentationTarget(from payload: AurotroneChatHistoryPayload, isDelta: Bool) {
         if let key = ChatPayloadDecoding.trimmedNonEmptyString(payload.sessionInfo?.key),
            let agentID = ChatPayloadDecoding.trimmedNonEmptyString(payload.sessionInfo?.agentId)
         {
-            self.transcriptPresentationTarget = OChatSessionTarget(
-                sessionKey: OChatSessionKey.comparisonKey(key), agentID: agentID.lowercased())
+            self.transcriptPresentationTarget = AurotroneChatSessionTarget(
+                sessionKey: AurotroneChatSessionKey.comparisonKey(key), agentID: agentID.lowercased())
         } else if !isDelta {
             self.transcriptPresentationTarget = nil
         }
     }
 
-    var retainedTranscriptPresentation: [OChatMessage] {
+    var retainedTranscriptPresentation: [AurotroneChatMessage] {
         // Queued rows need their durable outbox status, which the new owner restores itself.
         self.transcriptMessages.filter { self.outboxCommandIDsByMessageID[$0.id] == nil }
             .map(\.retiringPrivateCommandDisplay)
@@ -47,9 +47,9 @@ extension OChatViewModel {
         sessionKey: String, agentID: String?, routingContract: String?) -> Bool
     {
         guard let previous = self.transcriptPresentationTarget,
-              let routing = OChatSessionRoutingContract.parse(routingContract)
+              let routing = AurotroneChatSessionRoutingContract.parse(routingContract)
         else { return false }
-        let target = OChatSendOwnership.Scope(
+        let target = AurotroneChatSendOwnership.Scope(
             sessionKey: sessionKey,
             agentID: agentID,
             scope: routing.scope,
@@ -58,7 +58,7 @@ extension OChatViewModel {
         return previous.sessionKey == target.sessionKey && previous.agentID == target.agentID
     }
 
-    func appendMessage(_ message: OChatMessage) {
+    func appendMessage(_ message: AurotroneChatMessage) {
         self.messages.append(message)
         self.markTimelineChanged()
     }
@@ -80,7 +80,7 @@ extension OChatViewModel {
     }
 
     func replaceMessages(
-        _ messages: [OChatMessage], narrationSettled: Bool = false, restoringCache: Bool = false)
+        _ messages: [AurotroneChatMessage], narrationSettled: Bool = false, restoringCache: Bool = false)
     {
         // Do not publish a narration mutation for an unchanged history response.
         var narration = self.narration
@@ -98,7 +98,7 @@ extension OChatViewModel {
     }
 
     /// Consume each fresh owned final once: a history refresh must not retire a later follow-up.
-    func retireStreamingSource(for messages: [OChatMessage]) {
+    func retireStreamingSource(for messages: [AurotroneChatMessage]) {
         guard let runID = self.streamingAssistantRunID, let raw = self.streamingAssistantText else { return }
         let boundary = messages.lastIndex { self.streamingPriorMessageIDs.contains($0.id) }
         guard self.streamingPriorMessageIDs.isEmpty || boundary != nil else { return }
@@ -171,7 +171,7 @@ extension OChatViewModel {
     }
 
     nonisolated static func durableSessionCacheProjection(
-        _ session: OChatSessionEntry) -> OChatSessionEntry
+        _ session: AurotroneChatSessionEntry) -> AurotroneChatSessionEntry
     {
         var projected = session
         let wasActive =
@@ -191,7 +191,7 @@ extension OChatViewModel {
 
     func persistTranscriptToCache(
         session: SessionSnapshot,
-        messages: [OChatMessage],
+        messages: [AurotroneChatMessage],
         canonicalMessageIdempotencyKeys: Set<String>)
     {
         let transcriptCache = self.transcriptCache
@@ -199,7 +199,7 @@ extension OChatViewModel {
         let scope = outbox == nil ? nil : self.outboxBranchScope(for: session)
         let tip = scope == nil ? nil : Self.transcriptLeafEntryID(in: messages)
         guard transcriptCache != nil || tip != nil else { return }
-        let branchStateTask: Task<OChatOutboxBranchState?, Never>? = if let outbox, let scope, tip != nil {
+        let branchStateTask: Task<AurotroneChatOutboxBranchState?, Never>? = if let outbox, let scope, tip != nil {
             Task { await outbox.branchState(for: scope) }
         } else {
             nil
@@ -216,7 +216,7 @@ extension OChatViewModel {
                 let agentID = await Self.transcriptCacheAgentID(
                     sessionKey: session.key,
                     agentID: session.deliveryAgentID)
-                if let store = transcriptCache as? OChatSQLiteTranscriptCache {
+                if let store = transcriptCache as? AurotroneChatSQLiteTranscriptCache {
                     await store.storeCanonicalTranscript(
                         sessionKey: session.key,
                         agentID: agentID,
@@ -245,7 +245,7 @@ extension OChatViewModel {
         }
     }
 
-    private static func transcriptLeafEntryID(in messages: [OChatMessage]) -> String? {
+    private static func transcriptLeafEntryID(in messages: [AurotroneChatMessage]) -> String? {
         for message in messages.reversed() {
             if let entryID = ChatPayloadDecoding.trimmedNonEmptyString(message.transcriptMessageID) {
                 return entryID
@@ -254,7 +254,7 @@ extension OChatViewModel {
         return nil
     }
 
-    func persistSessionsToCache(_ sessions: [OChatSessionEntry], agentID: String?) {
+    func persistSessionsToCache(_ sessions: [AurotroneChatSessionEntry], agentID: String?) {
         guard let transcriptCache else { return }
         let durableSessions = sessions.map(Self.durableSessionCacheProjection)
         let previous = pendingCacheWriteTask
@@ -274,7 +274,7 @@ extension OChatViewModel {
             let rosterRead = self.sidebarData?.beginRead()
             let loadCachedSessions = self.loadCachedSessions
             Task { [weak self] in
-                let cached: [OChatSessionEntry] = if let loadCachedSessions {
+                let cached: [AurotroneChatSessionEntry] = if let loadCachedSessions {
                     await loadCachedSessions(session.deliveryAgentID)
                 } else {
                     await transcriptCache.loadSessions(agentID: session.deliveryAgentID)
@@ -292,7 +292,7 @@ extension OChatViewModel {
                     return
                 }
                 let durableSessions = cached.map(Self.durableSessionCacheProjection)
-                let organized = OChatSessionListOrganizer.organize(durableSessions)
+                let organized = AurotroneChatSessionListOrganizer.organize(durableSessions)
                 let agentScoped = organized.filter {
                     ChatSessionSidebarModel.isSessionInActiveAgentScope(
                         key: $0.key,
@@ -329,7 +329,7 @@ extension OChatViewModel {
         !self.hasAppliedLiveHistory && self.messages.allSatisfy { self.outboxCommandIDsByMessageID[$0.id] != nil }
     }
 
-    func paintCachedTranscript(_ cached: [OChatMessage], session: SessionSnapshot) {
+    func paintCachedTranscript(_ cached: [AurotroneChatMessage], session: SessionSnapshot) {
         guard self.isCurrentSession(session), self.canPaintCachedTranscript else { return }
         var restored = cached
         for pending in self.messages {
@@ -346,7 +346,7 @@ extension OChatViewModel {
     }
 
     static func cachedMessage(
-        _ cached: OChatMessage, pending: OChatMessage, visibleID: UUID) -> OChatMessage
+        _ cached: AurotroneChatMessage, pending: AurotroneChatMessage, visibleID: UUID) -> AurotroneChatMessage
     {
         var restored = Self.adoptingCanonicalMessage(cached, over: pending)
         restored.id = visibleID
@@ -358,7 +358,7 @@ extension OChatViewModel {
             restored.content[index].restorePendingImage(from: photo)
             return restored
         }
-        func matches(_ cached: OChatMessageContent, _ photo: OChatMessageContent) -> Bool {
+        func matches(_ cached: AurotroneChatMessageContent, _ photo: AurotroneChatMessageContent) -> Bool {
             guard let name = cached.fileName, !name.isEmpty, name == photo.fileName else { return false }
             if let size = cached.sizeBytes, size != photo.sizeBytes { return false }
             if let mime = cached.mimeType, let localMime = photo.mimeType,
@@ -375,7 +375,7 @@ extension OChatViewModel {
     }
 
     static func transcriptCacheAgentID(sessionKey: String, agentID: String?) -> String? {
-        guard OChatSessionKey.agentID(from: sessionKey) == nil else { return nil }
+        guard AurotroneChatSessionKey.agentID(from: sessionKey) == nil else { return nil }
         return ChatPayloadDecoding.trimmedNonEmptyString(agentID)?.lowercased()
     }
 }

@@ -20,7 +20,7 @@ export function openShellNewSession(
   if (
     host.onboardingMode ||
     (source === "shortcut" &&
-      (document.AurotroneModalLayers?.size ||
+      (document.openAuroModalLayers?.size ||
         host.navDrawerElement?.getAttribute("aria-modal") === "true"))
   ) {
     return false;
@@ -43,7 +43,7 @@ export function openShellNewSession(
   }
   host.shellNavigation.openNewSession(context.agentSelection.state.selectedId ?? "");
   if (source === "shortcut") {
-    host.routeOutlet?.renderedElement?.("o-new-session-page")?.focusComposer();
+    host.routeOutlet?.renderedElement?.("aurotrone-new-session-page")?.focusComposer();
   }
   return true;
 }

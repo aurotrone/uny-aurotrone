@@ -101,7 +101,7 @@ async function packFeaturePlugin(opts: PluginsPackOptions) {
   if (!/\.(?:tgz|tar\.gz)$/u.test(outputPath)) {
     throwExpectedCliError("Plugin artifact output must end in .tgz or .tar.gz.");
   }
-  const staging = await fs.mkdtemp(path.join(os.tmpdir(), "o-plugin-pack-"));
+  const staging = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-plugin-pack-"));
   try {
     await fs.mkdir(path.join(staging, "package"));
     const destination = await root(path.join(staging, "package"), {
@@ -136,8 +136,8 @@ async function packFeaturePlugin(opts: PluginsPackOptions) {
     };
     await destination.create("package.json", `${JSON.stringify(packedPackage, null, 2)}\n`);
     await destination.create(
-      "o.plugin.json",
-      await source.readBytes("o.plugin.json"),
+      "aurotrone.plugin.json",
+      await source.readBytes("aurotrone.plugin.json"),
     );
     const files = await buildPluginBundle({
       absWorkingDir: rootDir,
@@ -146,7 +146,7 @@ async function packFeaturePlugin(opts: PluginsPackOptions) {
       splitting: true,
       platform: "node",
       target: "node22",
-      external: ["aurotrone", "o/*"],
+      external: ["aurotrone", "aurotrone/*"],
     });
     for (const file of files) {
       const relativePath = path.relative(rootDir, file.path);

@@ -53,7 +53,7 @@ than one row per browser tab. `me` uses the authenticated person who requested
 the turn, including on a remote worker. Ambiguous names return candidates;
 unidentified turns receive `identity-unavailable` for `me`.
 
-Device activity retains its source: `o-interaction`, `app-input`, or
+Device activity retains its source: `aurotrone-interaction`, `app-input`, or
 `system-input`. A person's activity summary identifies the device associated
 with their latest observed activity. Devices without an authenticated person
 association remain separate; use `list` with `devices` to inspect shared or
@@ -240,7 +240,7 @@ The UI activity label uses the newest Aurotrone interaction across a person's
 live, identity-qualified connections. Heartbeats and native input recency do not
 determine this label. The agent's presence query also exposes native device
 activity with its source, so it can identify the most recently used connected
-machine without treating native input as interaction with O.
+machine without treating native input as interaction with Aurotrone.
 
 The Control UI reports its initial foreground visit and throttled keyboard,
 pointer, and scrolling interactions. Automatic reconnects, background tabs,

@@ -1,13 +1,13 @@
-import { isDiagnosticFlagEnabled } from "o/plugin-sdk/diagnostic-flags";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { WebSearchProviderPlugin } from "o/plugin-sdk/provider-web-search";
+import { isDiagnosticFlagEnabled } from "aurotrone/plugin-sdk/diagnostic-flags";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { WebSearchProviderPlugin } from "aurotrone/plugin-sdk/provider-web-search";
 import {
   createWebSearchProviderContractFields,
   mergeScopedSearchConfig,
   resolveProviderWebSearchPluginConfig,
   WEB_SEARCH_QUERY_COUNT_PROPERTIES,
-} from "o/plugin-sdk/provider-web-search-config-contract";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-web-search-config-contract";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveBraveMode } from "../web-search-shared.js";
 
 const BRAVE_CREDENTIAL_PATH = "plugins.entries.brave.config.webSearch.apiKey";
@@ -64,7 +64,7 @@ export function createBraveWebSearchProvider(): WebSearchProviderPlugin {
     envVars: ["BRAVE_API_KEY"],
     placeholder: "BSA...",
     signupUrl: "https://brave.com/search/api/",
-    docsUrl: "https://docs.o.ai/tools/brave-search",
+    docsUrl: "https://docs.aurotrone.ai/tools/brave-search",
     autoDetectOrder: 10,
     credentialPath: BRAVE_CREDENTIAL_PATH,
     ...createWebSearchProviderContractFields({

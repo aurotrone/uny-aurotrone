@@ -10,12 +10,12 @@ import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-pr
 import * as personalAccountAuth from "../plugins/personal-account-auth.js";
 import { withPluginRuntimeGatewayContextResolver } from "../plugins/runtime/gateway-request-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import * as agentDatabaseLifecycle from "../state/o-agent-db-lifecycle.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { withExistingOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import * as agentDatabaseLifecycle from "../state/aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import * as userProfiles from "../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { readMentionStoreSnapshot } from "./mention-inbox-store.worker.js";
@@ -53,7 +53,7 @@ it("settles accepted auth bookkeeping across the close prelude and refuses new u
     usageStats: { [profileId]: { errorCount: 3, cooldownUntil: Date.now() + 60_000 } },
   };
   saveAuthProfileStore(store, undefined, { syncExternalCli: false });
-  const shared = openOStateDatabase({ env: fixture.state.env }).db;
+  const shared = openAurotroneStateDatabase({ env: fixture.state.env }).db;
   race.holdWrite("authProfiles.usage");
   const inGateway = <T>(operation: () => T) =>
     withPluginRuntimeGatewayContextResolver(kernel.resolvePluginGatewayContext, operation);
@@ -80,7 +80,7 @@ it("settles accepted auth bookkeeping across the close prelude and refuses new u
   await queuedFailure;
   expect(shared.isOpen).toBe(false);
   const [row] = readClosedDatabase(
-    resolveOStateSqlitePath(fixture.state.env),
+    resolveAurotroneStateSqlitePath(fixture.state.env),
     "SELECT value_json FROM config_machine_state WHERE state_key = 'authProfiles.state'",
   );
   expect(JSON.parse(String(row?.value_json))).toMatchObject({
@@ -126,7 +126,7 @@ it("settles an accepted personal account write across the real close prelude", a
   );
   const owner = ensureProfileForEmail("account-close@example.test", { env: fixture.state.env });
   const action = { owner: owner.id, assertCurrent() {} };
-  const shared = openOStateDatabase({ env: fixture.state.env }).db;
+  const shared = openAurotroneStateDatabase({ env: fixture.state.env }).db;
   race.holdWrite("userProfiles.modelAccount.connect");
   await kernel.gatewayRequestContext.trackExecution(() =>
     service.start(action, "example", "api-key"),
@@ -143,7 +143,7 @@ it("settles an accepted personal account write across the real close prelude", a
   expect(shared.isOpen).toBe(false);
   expect(
     readClosedDatabase(
-      resolveOStateSqlitePath(fixture.state.env),
+      resolveAurotroneStateSqlitePath(fixture.state.env),
       `
           SELECT COUNT(*) AS linked
           FROM secret_store_entries AS links
@@ -172,8 +172,8 @@ it("persists accepted mentions before Gateway close resolves", async ({ signal }
     await Promise.allSettled([accepted]);
     vi.restoreAllMocks();
   });
-  const closeDatabases = agentDatabaseLifecycle.closeOAgentDatabasesAsync;
-  vi.spyOn(agentDatabaseLifecycle, "closeOAgentDatabasesAsync").mockImplementation(
+  const closeDatabases = agentDatabaseLifecycle.closeAurotroneAgentDatabasesAsync;
+  vi.spyOn(agentDatabaseLifecycle, "closeAurotroneAgentDatabasesAsync").mockImplementation(
     (...args) => {
       databasesClosing.resolve();
       return closeDatabases(...args);
@@ -223,8 +223,8 @@ it("persists accepted mentions before Gateway close resolves", async ({ signal }
     acceptedSettled = true;
   });
   await race.waitForEntry(accepted, "Mention bypassed profile alias preparation");
-  const shared = openOStateDatabase({ env: fixture.state.env }).db;
-  const agent = openOAgentDatabase({ agentId: "main", env: fixture.state.env }).db;
+  const shared = openAurotroneStateDatabase({ env: fixture.state.env }).db;
+  const agent = openAurotroneAgentDatabase({ agentId: "main", env: fixture.state.env }).db;
   await gate(
     race.close(joining.signal, undefined, { reason: "mention close regression" }),
     databasesClosing.promise,
@@ -239,7 +239,7 @@ it("persists accepted mentions before Gateway close resolves", async ({ signal }
   await race.finish(accepted);
   expect([acceptedSettled, shared.isOpen, agent.isOpen]).toEqual([true, false, false]);
 
-  const stored = withExistingOStateDatabaseReadOnly(
+  const stored = withExistingAurotroneStateDatabaseReadOnly(
     ({ db }) => readMentionStoreSnapshot(-1, db),
     { env: fixture.state.env },
   );

@@ -16,7 +16,7 @@ import type { AgentWaitResult } from "../agents/run-wait.types.js";
 import { resolveSessionModelRef } from "../agents/session-model-ref.js";
 import { normalizeThinkLevel } from "../auto-reply/thinking.js";
 import { matchesSessionGeneration } from "../config/sessions/session-delivery-generation.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizePluginsConfig } from "../plugins/config-state.js";
 import { resolveConversationAccessAllowed } from "../plugins/hook-policy-decisions.js";
 import { compileModelAllowlist, type CompiledModelAllowlist } from "../plugins/model-allowlist.js";
@@ -64,7 +64,7 @@ type PluginSubagentOverridePolicy = CompiledModelAllowlist & {
 export type PluginSubagentOverridePolicies = Record<string, PluginSubagentOverridePolicy>;
 
 export function resolvePluginSubagentOverridePolicies(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): PluginSubagentOverridePolicies {
   const normalized = normalizePluginsConfig(cfg.plugins);
   const policies: PluginSubagentOverridePolicies = {};
@@ -105,7 +105,7 @@ function resolveFallbackModelOverridePolicy(params: {
   if (!policy?.allowModelOverride) {
     throw new Error(
       `plugin "${pluginId}" is not trusted for fallback provider/model override requests. ` +
-        "See https://docs.o.ai/plugins/sdk-runtime#api-runtime-subagent and search for: " +
+        "See https://docs.aurotrone.ai/plugins/sdk-runtime#api-runtime-subagent and search for: " +
         "plugins.entries.<id>.subagent.allowModelOverride",
     );
   }
@@ -230,7 +230,7 @@ export function createGatewaySubagentRuntime(
     if (!context) {
       throw new Error("Plugin session fork requires an active Gateway binding.");
     }
-    const assertConversationAccess = (cfg: OConfig) => {
+    const assertConversationAccess = (cfg: AurotroneConfig) => {
       const loaded = getActivePluginRegistry()?.plugins.find((plugin) => plugin.id === pluginId);
       const origin = scope?.pluginOrigin ?? loaded?.origin ?? "config";
       if (

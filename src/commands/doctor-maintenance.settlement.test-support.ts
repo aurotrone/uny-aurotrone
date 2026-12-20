@@ -13,12 +13,12 @@ import * as bootReader from "../infra/update-managed-service-handoff-boot.js";
 import type { recordUpdateRunStep, finishUpdateRun } from "../infra/update-run-ledger.js";
 import { resolveCommandProcessSignal, retainCommandProcessCleanup } from "../process/exec-spawn.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import type { readActiveOAgentDatabaseLeasesReadOnly } from "../state/o-agent-db-lease-inspection.js";
+import type { readActiveAurotroneAgentDatabaseLeasesReadOnly } from "../state/aurotrone-agent-db-lease-inspection.js";
 import { beginDoctorMaintenance } from "./doctor-maintenance.js";
 
 const boundary = vi.hoisted(() => ({
   external: vi.fn(),
-  readLeases: vi.fn<typeof readActiveOAgentDatabaseLeasesReadOnly>(),
+  readLeases: vi.fn<typeof readActiveAurotroneAgentDatabaseLeasesReadOnly>(),
   gatewayAcquire: vi.fn(),
   admission: vi.fn(),
   authority: vi.fn(),
@@ -127,9 +127,9 @@ vi.mock("../infra/gateway-lock.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/gateway-lock.js")>()),
   acquireGatewayLock: boundary.gatewayAcquire,
 }));
-vi.mock("../state/o-state-db-async-lifecycle.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-state-db-async-lifecycle.js")>()),
-  createODatabaseMaintenanceScope: () => {
+vi.mock("../state/aurotrone-state-db-async-lifecycle.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-state-db-async-lifecycle.js")>()),
+  createAurotroneDatabaseMaintenanceScope: () => {
     let closing: Promise<void> | undefined;
     return {
       run: <T>(operation: () => T) => operation(),
@@ -143,19 +143,19 @@ vi.mock("../state/o-state-db-async-lifecycle.js", async (importOriginal) => ({
     };
   },
 }));
-vi.mock("../state/o-state-maintenance-context.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-state-maintenance-context.js")>()),
-  admitOMaintenanceLiveAuthorityReads: () => {},
+vi.mock("../state/aurotrone-state-maintenance-context.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-state-maintenance-context.js")>()),
+  admitAurotroneMaintenanceLiveAuthorityReads: () => {},
 }));
-vi.mock("../state/o-agent-db-lease-inspection.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-agent-db-lease-inspection.js")>()),
-  assertNoOAgentDatabaseLeasesReadOnly: boundary.lease,
-  readActiveOAgentDatabaseLeasesReadOnly: boundary.readLeases,
+vi.mock("../state/aurotrone-agent-db-lease-inspection.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-agent-db-lease-inspection.js")>()),
+  assertNoAurotroneAgentDatabaseLeasesReadOnly: boundary.lease,
+  readActiveAurotroneAgentDatabaseLeasesReadOnly: boundary.readLeases,
 }));
-vi.mock("../state/o-database-preflight.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-database-preflight.js")>()),
-  preflightODatabaseSchemas: boundary.schemas,
-  assertODatabasesReady: async () => {},
+vi.mock("../state/aurotrone-database-preflight.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-database-preflight.js")>()),
+  preflightAurotroneDatabaseSchemas: boundary.schemas,
+  assertAurotroneDatabasesReady: async () => {},
 }));
 vi.mock("../cli/update-cli/update-command-service-maintenance.js", () => ({
   maybeStopManagedServiceBeforeMutableUpdate: boundary.stop,
@@ -285,7 +285,7 @@ beforeEach(() => {
     params.onStopped?.(stopped);
     return stopped;
   });
-  const command = { programArguments: ["/synthetic/node", `${root}/o.mjs`, "gateway"] };
+  const command = { programArguments: ["/synthetic/node", `${root}/aurotrone.mjs`, "gateway"] };
   boundary.command.mockResolvedValue(command);
   boundary.revalidate.mockResolvedValue(verdict);
   boundary.read.mockResolvedValue({

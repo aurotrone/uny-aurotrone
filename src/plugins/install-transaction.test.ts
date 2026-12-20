@@ -3,7 +3,7 @@ import "../test-utils/prepare-compiled-subprocesses.js";
 import { awaitGateBeforeSettlement } from "../../test/helpers/promise.js";
 import { withPluginCohortConfigCapture } from "../config/plugin-cohort-recovery.js";
 import { createUpdateRun } from "../infra/update-run-ledger.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   attachPluginInstallTransaction,
   copyPluginInstallTransactionRequest,
@@ -99,7 +99,7 @@ it.each([false, true])("commits after publication (cleanupFails=%s)", async (cle
 it.each(["commit", "rollback", "refusal"] as const)(
   "uses the bound Doctor cohort observer while retaining local %s ownership",
   async (outcome) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "install-doctor-cohort", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         await state.writeConfig({ plugins: { enabled: false } });

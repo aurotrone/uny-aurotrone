@@ -101,7 +101,7 @@ it("redirects with the authenticated handoff", async () => {
 
 it("embeds only the selected Portal without navigating the WebView", async () => {
   const { location, run } = preparePage("nonce", true);
-  const portalUrl = "https://preview.example/app?o_portal=fixture";
+  const portalUrl = "https://preview.example/app?aurotrone_portal=fixture";
   const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ portalUrl }) });
   run(fetch);
   await vi.waitFor(() => expect(document.querySelector("iframe")?.src).toBe(portalUrl));

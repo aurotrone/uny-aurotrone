@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, it } from "vitest";
 import { writeFixtureJsonSync } from "../cli/cli-fixtures.test-support.js";
-import { writeOConfig } from "../config/test-helpers.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
 import { resolveDoctorHealthContributions } from "../flows/doctor-health-contributions.test-support.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
@@ -20,7 +20,7 @@ it("does not rediscover settled legacy state after config preflight", () =>
     writeFixtureJsonSync(path.join(pluginRoot, "package.json"), {
       aurotrone: { extensions: ["./index.cjs"] },
     });
-    writeFixtureJsonSync(path.join(pluginRoot, "o.plugin.json"), {
+    writeFixtureJsonSync(path.join(pluginRoot, "aurotrone.plugin.json"), {
       id: "scan-counter",
       configSchema: {},
       doctorContract: { stateMigrations: [action] },
@@ -42,7 +42,7 @@ module.exports = { stateMigrations: [{
         AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
       },
       async () => {
-        const configPath = await writeOConfig(home, {
+        const configPath = await writeAurotroneConfig(home, {
           meta: { migrations: { webhookListeners: true, skillWorkshopPlugin: true } },
           messages: { queue: { allowCollaborativeSteering: false } },
           gateway: { mode: "local" },

@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadDeclaredExtraBootstrapFiles } from "../hooks/bundled/bootstrap-extra-files/declared-files.js";
 import { isHookLoadable, resolveInternalHookSelection } from "../hooks/configured.js";
 import { loadWorkspaceHookEntries } from "../hooks/workspace.js";
@@ -7,7 +7,7 @@ import { resolveBootstrapContextWithProjectedHookFiles } from "./bootstrap-files
 import { resolveDefaultAgentWorkspaceDir } from "./workspace-default.js";
 
 async function isBundledExtraFilesHookSelected(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
 ): Promise<boolean> {
   if (!config) {
     return false;
@@ -22,7 +22,7 @@ async function isBundledExtraFilesHookSelected(
     (entry) => entry.hook.name === "bootstrap-extra-files",
   );
   return (
-    selected?.hook.source === "o-bundled" &&
+    selected?.hook.source === "aurotrone-bundled" &&
     isHookLoadable({ entry: selected, config, names: selection.names })
   );
 }

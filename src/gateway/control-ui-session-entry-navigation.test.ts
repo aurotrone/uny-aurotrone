@@ -71,11 +71,11 @@ describe("operator browser chat document navigation", () => {
         basePath,
       });
       const path = target.options.pathname + target.options.search;
-      const app = new Response("app", { headers: { "X-O-Session-Entry": "1" } });
+      const app = new Response("app", { headers: { "X-Aurotrone-Session-Entry": "1" } });
       worker.fetch.mockResolvedValueOnce(app);
       expect(await worker.navigate(path)).toBe(app);
       expect(worker.fetch).toHaveBeenCalledExactlyOnceWith(
-        `https://gateway.test${basePath}/__o__/session-entry?${new URLSearchParams({ path })}`,
+        `https://gateway.test${basePath}/__aurotrone__/session-entry?${new URLSearchParams({ path })}`,
         expect.objectContaining({
           credentials: "same-origin",
           redirect: "manual",
@@ -87,14 +87,14 @@ describe("operator browser chat document navigation", () => {
 
   it.each(["", "/control"])("loads one protected app document under %s", async (basePath) => {
     const worker = navigationWorker(basePath);
-    const path = `${basePath}/chat/main/dashboard/12345678-aaaa-4000-8000-000000000001?message=earlier&transcript=saved&dashboard=expanded&o_mount_recovery=1791731984160`;
+    const path = `${basePath}/chat/main/dashboard/12345678-aaaa-4000-8000-000000000001?message=earlier&transcript=saved&dashboard=expanded&aurotrone_mount_recovery=1791731984160`;
     const app = new Response("app", {
-      headers: { "Content-Type": "text/html", "X-O-Session-Entry": "1" },
+      headers: { "Content-Type": "text/html", "X-Aurotrone-Session-Entry": "1" },
     });
     worker.fetch.mockResolvedValueOnce(app);
     expect(await worker.navigate(path)).toBe(app);
     expect(worker.fetch).toHaveBeenCalledExactlyOnceWith(
-      `https://gateway.test${basePath}/__o__/session-entry?${new URLSearchParams({ path })}`,
+      `https://gateway.test${basePath}/__aurotrone__/session-entry?${new URLSearchParams({ path })}`,
       expect.objectContaining({
         credentials: "same-origin",
         redirect: "manual",
@@ -123,12 +123,12 @@ describe("operator browser chat document navigation", () => {
 
   it("keeps an agent-selector reload on the protected session entry", async () => {
     const worker = navigationWorker();
-    const path = "/chat/new-bot?__oSessionFacePreference=1";
-    const app = new Response("app", { headers: { "X-O-Session-Entry": "1" } });
+    const path = "/chat/new-bot?__aurotroneSessionFacePreference=1";
+    const app = new Response("app", { headers: { "X-Aurotrone-Session-Entry": "1" } });
     worker.fetch.mockResolvedValueOnce(app);
     expect(await worker.navigate(path)).toBe(app);
     expect(worker.fetch).toHaveBeenCalledExactlyOnceWith(
-      `https://gateway.test/__o__/session-entry?${new URLSearchParams({ path })}`,
+      `https://gateway.test/__aurotrone__/session-entry?${new URLSearchParams({ path })}`,
       expect.objectContaining({ credentials: "same-origin", redirect: "manual" }),
     );
   });
@@ -144,7 +144,7 @@ describe("operator browser chat document navigation", () => {
     const response = await worker.navigate("/chat/main/topic");
     expect(response?.status).toBe(302);
     expect(response?.headers.get("Location")).toBe(
-      "https://gateway.test/__o__/session-entry?path=%2Fchat%2Fmain%2Ftopic",
+      "https://gateway.test/__aurotrone__/session-entry?path=%2Fchat%2Fmain%2Ftopic",
     );
     expect(worker.navigate(response!.headers.get("Location")!)).toBeUndefined();
   });
@@ -156,20 +156,20 @@ describe("operator browser chat document navigation", () => {
     ["/chat/", true],
     ["/new", true],
     ["/chat/main/topic?offset=100", true],
-    ["/chat/main/topic?o_mount_recovery=1&token=secret", true],
-    ["/chat/main/topic?o_mount_recovery=1&unknown=value", true],
+    ["/chat/main/topic?aurotrone_mount_recovery=1&token=secret", true],
+    ["/chat/main/topic?aurotrone_mount_recovery=1&unknown=value", true],
     ["/chat/main?catalog=x&host=y&thread=z", true],
-    ["/chat/main?__oSessionKey=first&__oSessionKey=second", true],
-    ["/chat/main?__oSessionKey=", true],
-    ["/chat/main?__oSessionKey=+%20", true],
-    ["/chat/main?__oSessionKey=agent%3Amain%3Aa%00", true],
-    ["/chat/main?__oSessionKey=agent%3Amain%3Aa%1F", true],
-    ["/chat/main?__oSessionKey=agent%3Amain%3Aa%7F", true],
-    ["/chat/main?__oSessionKey=agent%3Amain%3Aa&token=secret", true],
-    ["/chat/main?__oSessionKey=agent%3Amain%3Aa&unknown=value", true],
-    ["/chat/main?__oComposerFocus=1&__oComposerFocus=1", true],
-    ["/chat/main?__oComposerFocus=0", true],
-    ["/chat/main?__oComposerFocus=", true],
+    ["/chat/main?__aurotroneSessionKey=first&__aurotroneSessionKey=second", true],
+    ["/chat/main?__aurotroneSessionKey=", true],
+    ["/chat/main?__aurotroneSessionKey=+%20", true],
+    ["/chat/main?__aurotroneSessionKey=agent%3Amain%3Aa%00", true],
+    ["/chat/main?__aurotroneSessionKey=agent%3Amain%3Aa%1F", true],
+    ["/chat/main?__aurotroneSessionKey=agent%3Amain%3Aa%7F", true],
+    ["/chat/main?__aurotroneSessionKey=agent%3Amain%3Aa&token=secret", true],
+    ["/chat/main?__aurotroneSessionKey=agent%3Amain%3Aa&unknown=value", true],
+    ["/chat/main?__aurotroneComposerFocus=1&__aurotroneComposerFocus=1", true],
+    ["/chat/main?__aurotroneComposerFocus=0", true],
+    ["/chat/main?__aurotroneComposerFocus=", true],
   ] as const)(
     "fetches %s without rewriting it to a protected session entry",
     async (path, proxy) => {
@@ -184,7 +184,7 @@ describe("operator browser chat document navigation", () => {
   );
 
   it.each([
-    "/__o__/session-entry?path=%2Fchat%2Fmain%2Ftopic",
+    "/__aurotrone__/session-entry?path=%2Fchat%2Fmain%2Ftopic",
     "https://other.test/chat/main/topic",
   ])("preserves native navigation for %s", (path) => {
     const worker = navigationWorker();

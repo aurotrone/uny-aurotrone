@@ -1,5 +1,5 @@
 import { listAgentIds } from "../agents/agent-scope.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../routing/session-key.js";
 import { resolveRequestedSessionAgentInput } from "./session-request-agent.js";
 import { invalidSessionRequest } from "./session-request-error.js";
@@ -7,7 +7,7 @@ import { resolveGatewaySessionStoreTargetInWorker } from "./session-utils-store-
 import { resolveSessionStoreKey } from "./session-utils.js";
 
 export async function resolveSessionResetTarget(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: { key: string; agentId?: string },
 ) {
   const agentInput = resolveRequestedSessionAgentInput(params.key, params.agentId);

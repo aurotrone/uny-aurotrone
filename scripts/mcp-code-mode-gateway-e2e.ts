@@ -150,7 +150,7 @@ async function writeConfig(params: {
 }
 
 async function main() {
-  const rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-mcp-code-mode-"));
+  const rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-mcp-code-mode-"));
   const keep = process.env.AUROTRONE_MCP_CODE_MODE_GATEWAY_E2E_KEEP === "1";
   const previousEnv = captureEnv([
     "AUROTRONE_STATE_DIR",
@@ -197,11 +197,11 @@ async function main() {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        "x-o-scopes": "operator.write",
-        "x-o-agent": "qa",
+        "x-aurotrone-scopes": "operator.write",
+        "x-aurotrone-agent": "qa",
       },
       body: JSON.stringify({
-        model: "o/qa",
+        model: "aurotrone/qa",
         input: [
           {
             type: "message",

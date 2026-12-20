@@ -1,7 +1,7 @@
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import { createCanonicalFixtureSkill } from "../test-support/test-helpers.js";
 import { WORKSPACE_SKILLS_PROMPT_FORMAT_VERSION } from "../types.js";
@@ -193,7 +193,7 @@ describe("resolveReusableWorkspaceSkillSnapshot", () => {
       description: "Different provider",
       filePath: identity.endsWith("host") ? "/skills/test/SKILL.md" : "/other-root/test/SKILL.md",
       baseDir: "/other-root/test",
-      source: "o-workspace",
+      source: "aurotrone-workspace",
     });
     if (identity === "source host" || identity === "legacy workspace locator") {
       replacement.fileHost = "workspace";
@@ -381,7 +381,7 @@ describe("resolveReusableWorkspaceSkillSnapshot", () => {
         description: "Discord skill",
         filePath: "/skills/discord/SKILL.md",
         baseDir: "/skills/discord",
-        source: "o-workspace",
+        source: "aurotrone-workspace",
       });
       buildWorkspaceSkillSnapshotMock.mockImplementation((_workspaceDir, opts) => ({
         prompt: "",
@@ -389,7 +389,7 @@ describe("resolveReusableWorkspaceSkillSnapshot", () => {
         resolvedSkills: opts.config?.channels?.discord?.token ? [discord] : [],
       }));
       const snapshot = strippedSnapshot("discord");
-      const prepare = (config: OConfig) =>
+      const prepare = (config: AurotroneConfig) =>
         resolveReusableWorkspaceSkillSnapshot({
           workspaceDir,
           config,

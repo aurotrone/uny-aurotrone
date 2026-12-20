@@ -11,7 +11,7 @@ const command = "prepare-correction-continue";
 
 describePosix("published correction continuation at the exact hosted head", () => {
   it("accepts a fresh NEEDS WORK review without requiring another local commit", () => {
-    const f = createBaselineFixture(dirs.make("o-pr-equal-head-continuation-"), 1);
+    const f = createBaselineFixture(dirs.make("aurotrone-pr-equal-head-continuation-"), 1);
     const head = f.publish();
     const tree = f.prepGit("rev-parse", "HEAD^{tree}");
     expect(head).not.toBe(f.incoming);
@@ -117,7 +117,7 @@ describePosix("published correction continuation through the canonical wrapper",
   const write = (name: string, value: string | Buffer) => f.writeLocal(name, value);
 
   beforeAll(() => {
-    f = createBaselineFixture(dirs.make("o-pr-continuation-"), 1);
+    f = createBaselineFixture(dirs.make("aurotrone-pr-continuation-"), 1);
     incoming = f.publish();
     writeFileSync(join(f.worktree, f.product[0]!), "later correction\n");
     git("commit", "-qam", "fix: later correction");
@@ -248,7 +248,7 @@ const local = process.env.FIXTURE_WORKTREE + '/.local/';
 if (phase === 'apply') {
   if (process.env.FIXTURE_EFFECT === 'lost-lock') {
     const run = (...args) => cp.execFileSync('git', args, {encoding:'utf8'}).trim();
-    const ref = 'refs/o/pr-operation-locks/42';
+    const ref = 'refs/aurotrone/pr-operation-locks/42';
     const old = run('rev-parse', ref);
     const foreign = cp.execFileSync('git', ['hash-object','-w','--stdin'], {input:'foreign owner\\n',encoding:'utf8'}).trim();
     run('update-ref', ref, foreign, old);
@@ -283,10 +283,10 @@ if (phase === 'apply') {
     const extra = { NODE_OPTIONS: `--import=${hook}`, FIXTURE_WORKTREE: f.worktree };
     rejected(args, { ...extra, FIXTURE_EFFECT: "lost-lock" });
     const foreign = readFileSync(f.local("foreign-lock"), "utf8");
-    expect(f.git(f.repo, "rev-parse", "refs/o/pr-operation-locks/42")).toBe(foreign);
+    expect(f.git(f.repo, "rev-parse", "refs/aurotrone/pr-operation-locks/42")).toBe(foreign);
     absent("review-transition.json");
     assertOldAuthority();
-    f.git(f.repo, "update-ref", "-d", "refs/o/pr-operation-locks/42", foreign);
+    f.git(f.repo, "update-ref", "-d", "refs/aurotrone/pr-operation-locks/42", foreign);
     const freshReview = read("review.json");
     expect(rejected(args, { ...extra, FIXTURE_EFFECT: "review-drift" })).toContain(
       "Incoming continuation authority changed",

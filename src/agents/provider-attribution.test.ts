@@ -264,7 +264,7 @@ describe("provider attribution", () => {
         attributionProvider: provider,
         allowsHiddenAttribution: false,
       });
-      expect(nativeGo.attributionHeaders).toEqual({ "User-Agent": "o/2026.3.22" });
+      expect(nativeGo.attributionHeaders).toEqual({ "User-Agent": "aurotrone/2026.3.22" });
 
       expect(
         requestPolicy({
@@ -301,7 +301,7 @@ describe("provider attribution", () => {
       );
       expect(policy.attributionHeaders).toMatchObject({
         version: sent,
-        "User-Agent": `o/${runtime}`,
+        "User-Agent": `aurotrone/${runtime}`,
       });
     },
   );
@@ -316,7 +316,7 @@ describe("provider attribution", () => {
     expect(native.attributionHeaders).toEqual({
       originator: "aurotrone",
       version: "2026.3.22",
-      "User-Agent": "o/2026.3.22",
+      "User-Agent": "aurotrone/2026.3.22",
     });
 
     expectPolicy({ provider: "xai" }, { endpointClass: "default", attributionProvider: "xai" });
@@ -369,7 +369,7 @@ describe("provider attribution", () => {
     {
       input: { provider: "or", api: "openai-completions", baseUrl: "https://openrouter.ai/api/v1" },
       headers: {
-        "HTTP-Referer": "https://o.ai",
+        "HTTP-Referer": "https://aurotrone.ai",
         "X-OpenRouter-Title": "Aurotrone",
         "X-OpenRouter-Categories": "personal-agent,cli-agent",
       },
@@ -381,7 +381,7 @@ describe("provider attribution", () => {
         api: "anthropic-messages",
         baseUrl: "https://ai-gateway.vercel.sh",
       },
-      headers: { "HTTP-Referer": "https://o.ai", "X-Title": "Aurotrone" },
+      headers: { "HTTP-Referer": "https://aurotrone.ai", "X-Title": "Aurotrone" },
     },
     {
       input: {
@@ -392,7 +392,7 @@ describe("provider attribution", () => {
     },
     {
       input: { provider: "perplexity", transport: "http", capability: "other" },
-      headers: { "X-Pplx-Integration": "o/2026.3.22" },
+      headers: { "X-Pplx-Integration": "aurotrone/2026.3.22" },
     },
     {
       input: {

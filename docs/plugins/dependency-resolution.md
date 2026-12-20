@@ -20,7 +20,7 @@ Plugin packages own their dependency graph:
   `optionalDependencies`.
 - SDK/core imports are peer or supplied Aurotrone imports.
 - Local development plugins bring their own already-installed dependencies.
-- npm and git plugins install into O-owned package roots.
+- npm and git plugins install into Aurotrone-owned package roots.
 
 Aurotrone owns only the plugin lifecycle:
 
@@ -93,7 +93,7 @@ hoisted runtime dependencies stay inside that plugin's cleanup boundary.
 
 ### Lockfile policy
 
-O-owned npm plugin packages never ship npm lockfiles. The repository
+Aurotrone-owned npm plugin packages never ship npm lockfiles. The repository
 uses `pnpm-lock.yaml` as its committed product dependency review boundary, then
 generates npm package locks only in temporary directories to validate the
 publishable dependency graph:
@@ -135,7 +135,7 @@ rm -rf "$tmpdir"
 
 ### Bundled runtime dependencies
 
-O-owned npm plugin packages can also publish with explicit
+Aurotrone-owned npm plugin packages can also publish with explicit
 `bundledDependencies`. The npm publish path overlays the runtime dependency
 name list, strips dev-only workspace metadata from the published manifest,
 stages a separate package directory without source `node_modules`, and runs a
@@ -159,7 +159,7 @@ still stop packaging.
 
 Native-heavy packages (Codex, ACPX, Copilot, llama.cpp,
 memory-lancedb, Microsoft Teams, Tlon) opt out with
-`o.release.bundleRuntimeDependencies: false`; they still ship a
+`aurotrone.release.bundleRuntimeDependencies: false`; they still ship a
 precisely pinned manifest, but npm resolves runtime dependencies during install
 instead of embedding every platform binary in the plugin tarball. The root
 `aurotrone` package also resolves dependencies at install time and does not
@@ -168,12 +168,12 @@ bundle its full dependency tree. See
 
 ### Host peer dependency
 
-Plugins that import `o/plugin-sdk/*` declare `aurotrone` as a peer
+Plugins that import `aurotrone/plugin-sdk/*` declare `aurotrone` as a peer
 dependency. Aurotrone does not let npm install a separate registry copy of the
 host package into a managed project, because a stale host package can affect
 npm's peer resolution inside that plugin. Managed npm installs skip npm peer
 resolution/materialization, and Aurotrone reasserts plugin-local
-`node_modules/o` links for installed packages that declare the host
+`node_modules/aurotrone` links for installed packages that declare the host
 peer, after install or update.
 
 ### git installs
@@ -245,7 +245,7 @@ To check whether the Gateway runs with the flag:
   `Command:` line.
 - Status does not print `NODE_OPTIONS` or `NODE_PRESERVE_SYMLINKS`. Open the
   file shown as `Service file:`, and any environment file it loads, and look
-  for either variable. On Linux, `systemctl --user cat o-gateway` prints
+  for either variable. On Linux, `systemctl --user cat aurotrone-gateway` prints
   the unit and its drop-ins; use `systemctl cat <unit>` for a system unit.
 - For a foreground Gateway, check `NODE_OPTIONS` and `NODE_PRESERVE_SYMLINKS`
   in the shell that starts it.
@@ -263,7 +263,7 @@ aurotrone channels status
 
 ## Bundled plugins
 
-Lightweight and core-critical bundled plugins ship as part of O. They
+Lightweight and core-critical bundled plugins ship as part of Aurotrone. They
 should either carry no heavy runtime dependency tree, or move out to a
 downloadable package on AuroHub/npm.
 
@@ -351,7 +351,7 @@ This requires existing root SDK output in `dist/plugin-sdk` and the selected
 package's standalone runtime output. If the package output is missing, build
 it first with `node scripts/lib/plugin-npm-runtime-build.mjs extensions/<package>`.
 The standalone build runs the selected package's asset build command and copies
-its declared `o.build.staticAssets` into `dist`, including for new packages
+its declared `aurotrone.build.staticAssets` into `dist`, including for new packages
 that are not yet tracked by Git. Missing declared source files fail the build.
 
 Root and standalone builds resolve sources under `node_modules/<package>/...`
@@ -359,7 +359,7 @@ from the plugin's installed dependency, including hoisted installs. These are
 physical package paths; subpath export maps do not restrict the declared assets.
 A missing file in the selected dependency does not borrow another installed version.
 
-Declare private worker source files in `o.build.workerEntries`, using
+Declare private worker source files in `aurotrone.build.workerEntries`, using
 package-relative paths such as `./src/store.worker.ts`. The standalone build
 emits them at matching paths under `dist`, such as `dist/src/store.worker.js`
 (`.cjs` for CommonJS packages). These entries are also included when the plugin
@@ -367,7 +367,7 @@ is selected for the root bundled build. Declaring a worker does not register it
 as a plugin entrypoint or add a public package export.
 
 The preparation command does not rebuild either output or execute plugin code.
-It only links the checkout as `node_modules/o` for a real immediate
+It only links the checkout as `node_modules/aurotrone` for a real immediate
 source package that declares `aurotrone` in `peerDependencies` or `dependencies`.
 It does not install third-party dependencies; those must already be available
 through the pnpm workspace.

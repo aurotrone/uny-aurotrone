@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { assert, expect, it, vi } from "vitest";
 import { serviceContext } from "./lifecycle-sync-fixtures.test-support.js";
 import { createWorkboardLifecycleService } from "./lifecycle-sync.js";

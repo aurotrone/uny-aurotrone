@@ -4,13 +4,13 @@ import { gzipSync } from "node:zlib";
 import { expect, it, onTestFinished } from "vitest";
 import { createSolidPngBuffer } from "../../test/helpers/image-fixtures.js";
 import { resolveOutboundAttachmentFromUrl } from "../media/outbound-attachment.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveManagedImageOriginalPath } from "./managed-image-attachments.custody.js";
 import { createManagedOutgoingMediaBlocks } from "./managed-image-attachments.js";
 import { listManagedImageRecordEntries } from "./managed-image-record-store.js";
 
 it("classifies a staged unsupported archive while preserving its ZIP sibling and saved bytes", () =>
-  withOTestState(
+  withAurotroneTestState(
     { label: "managed-file-recovery" },
     async ({ root, stateDir, workspaceDir }) => {
       const gzip = gzipSync("Useful generated report\n");
@@ -72,7 +72,7 @@ it("classifies a staged unsupported archive while preserving its ZIP sibling and
 it.each(["path denied", "storage unavailable"])(
   "does not classify a gzip file as unsupported when %s prevents ingestion",
   (failure) =>
-    withOTestState({ label: "managed-file-read-failure" }, async (state) => {
+    withAurotroneTestState({ label: "managed-file-read-failure" }, async (state) => {
       const { stateDir, workspaceDir } = state;
       const source = path.join(workspaceDir, "report.txt.gz");
       const bytes = gzipSync("Useful generated report\n");
@@ -109,7 +109,7 @@ it.each(["path denied", "storage unavailable"])(
 );
 
 it.each([false, true])("uses the sender reader for relative images (denied=%s)", (denied) =>
-  withOTestState({ scenario: "minimal" }, async ({ stateDir, workspaceDir }) => {
+  withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir, workspaceDir }) => {
     const gatewayDir = await fs.mkdtemp(path.join(process.cwd(), ".managed-image-reader-"));
     onTestFinished(() => fs.rm(gatewayDir, { recursive: true, force: true }));
     const source = path.relative(process.cwd(), path.join(gatewayDir, "chart.png"));

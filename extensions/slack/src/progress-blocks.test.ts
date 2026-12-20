@@ -2,7 +2,7 @@ import {
   buildChannelProgressDraftLine,
   type ChannelProgressDraftLine,
   mergeChannelProgressDraftLine,
-} from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-outbound";
 import { describe, expect, it } from "vitest";
 import {
   buildSlackProgressStreamChunks,
@@ -222,7 +222,7 @@ describe("native Slack progress stream chunks", () => {
     ).toEqual([
       planUpdate("Checking the workspace"),
       taskUpdate("plan_step_1", "Run checks", "complete"),
-      taskUpdate("o_attention", "Failed", "error"),
+      taskUpdate("aurotrone_attention", "Failed", "error"),
     ]);
   });
 
@@ -271,14 +271,14 @@ describe("native Slack progress stream chunks", () => {
       if (activity === "approval") {
         expect(final.chunks).toContainEqual(
           taskUpdate(
-            expect.stringMatching(/^o-attention-/u),
+            expect.stringMatching(/^aurotrone-attention-/u),
             "Approval required: Deploy",
             "complete",
           ),
         );
       }
       if (finalInProgressStatus === "error") {
-        expect(final.chunks).toContainEqual(taskUpdate("o_attention", "Failed", "error"));
+        expect(final.chunks).toContainEqual(taskUpdate("aurotrone_attention", "Failed", "error"));
       }
     },
   );
@@ -313,7 +313,7 @@ describe("native Slack progress stream chunks", () => {
         planUpdate(title ?? "Working"),
         withPlan
           ? taskUpdate("plan_step_1", "Run checks", "in_progress")
-          : taskUpdate("o_summary", title ?? "Working", "in_progress"),
+          : taskUpdate("aurotrone_summary", title ?? "Working", "in_progress"),
       ]);
       const final = reconcileSlackNativeTaskChunks({
         previous: first.snapshot,
@@ -487,8 +487,8 @@ describe("native Slack progress stream chunks", () => {
           {
             kind: "tool",
             label: "Exec",
-            detail: "run tests in /Users/example/Projects/o/packages/very/deep/path/example",
-            text: "Exec: run tests in /Users/example/Projects/o/packages/very/deep/path/example",
+            detail: "run tests in /Users/example/Projects/aurotrone/packages/very/deep/path/example",
+            text: "Exec: run tests in /Users/example/Projects/aurotrone/packages/very/deep/path/example",
           },
         ],
       }),
@@ -544,7 +544,7 @@ describe("native Slack progress stream chunks", () => {
         lines: [toolLine("src/native-card.ts", "Write")],
         diffStat: { files: 1, added: 3, removed: 1 },
         sessionLinks: [
-          { url: "https://team.o.ai/o/chat/main", text: "Open in Aurotrone" },
+          { url: "https://team.aurotrone.ai/aurotrone/chat/main", text: "Open in Aurotrone" },
         ],
       }),
     ).toEqual([
@@ -555,7 +555,7 @@ describe("native Slack progress stream chunks", () => {
         sources: [
           {
             type: "url_source",
-            url: "https://team.o.ai/o/chat/main",
+            url: "https://team.aurotrone.ai/aurotrone/chat/main",
             text: "Open in Aurotrone",
           },
         ],

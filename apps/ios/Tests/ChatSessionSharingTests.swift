@@ -1,7 +1,7 @@
 import Foundation
 import XCTest
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 final class ChatSessionSharingTests: XCTestCase {
@@ -13,8 +13,8 @@ final class ChatSessionSharingTests: XCTestCase {
      "permissions":[{"identityId":"obviyus","level":"send","options":["read","send"]}]}
     """#
 
-    private func model(role: String = "owner") throws -> OChatViewModel {
-        let model = OChatViewModel(
+    private func model(role: String = "owner") throws -> AurotroneChatViewModel {
+        let model = AurotroneChatViewModel(
             sessionKey: "agent:main:a",
             transport: LocalFixtureChatTransport(fixture: .appScreenshots))
         model.sessionPresence.routeID = UUID()

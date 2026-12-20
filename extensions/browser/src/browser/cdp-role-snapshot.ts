@@ -1,5 +1,5 @@
 import type { lookup as dnsLookupCb } from "node:dns";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { axValue, type CdpProtocolSend, type RawAXNode } from "./cdp-ax.js";
 import { prepareCdpPageSession } from "./cdp-page-session.js";
 import {
@@ -36,7 +36,7 @@ import {
 async function findCursorInteractiveElements(
   send: CdpProtocolSend,
 ): Promise<Map<number, CursorInteractiveInfo>> {
-  const attr = "data-o-cdp-ci";
+  const attr = "data-aurotrone-cdp-ci";
   try {
     const evaluated = (await send("Runtime.evaluate", {
       expression: `(() => {

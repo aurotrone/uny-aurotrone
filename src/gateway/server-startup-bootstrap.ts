@@ -17,7 +17,7 @@ import { captureConfigOverrideApplier } from "../config/runtime-overrides.js";
 import { resolveSystemMainSessionTarget } from "../config/sessions.js";
 import { publishSystemEventStoreConfig } from "../config/sessions/session-store-path.js";
 import type { GatewayAuthConfig } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isSecretRef } from "../config/types.secrets.js";
 import { resolveCronJobsStorePathFromConfigAsync } from "../cron/store/paths.js";
 import { resolveConfigDir } from "../infra/config-dir.js";
@@ -30,7 +30,7 @@ import { isTruthyEnvValue, isVitestRuntimeEnv } from "../infra/env.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { createGatewayActiveWorkSnapshot } from "../infra/gateway-active-work.js";
 import { initializeGatewayResourceProfile } from "../infra/gateway-resource-profile.js";
-import { prepareGatewayAgentCliShim } from "../infra/o-cli-shim.js";
+import { prepareGatewayAgentCliShim } from "../infra/aurotrone-cli-shim.js";
 import { readGatewayRestartHandoff } from "../infra/restart-handoff.js";
 import { setGatewayRestartPolicy, setPreRestartDeferralCheck } from "../infra/restart.js";
 import { withSqliteReadOnlyWorkerScope } from "../infra/sqlite-readonly-worker.js";
@@ -45,17 +45,17 @@ import {
   selectCurrentPluginMetadataCache,
 } from "../plugins/current-plugin-metadata-state.js";
 import { getPluginMetadataSnapshotCache } from "../plugins/plugin-cache.js";
-import { isOIdEnabled } from "../shared/o-id-policy.js";
+import { isAurotroneIdEnabled } from "../shared/aurotrone-id-policy.js";
 import {
   withArtifactPreservingStateReads,
   withLiveStateReads,
 } from "../state/artifact-preserving-state-reads.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { assertOStateWriteAllowedAtPath } from "../state/o-state-ownership-preflight.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { assertAurotroneStateWriteAllowedAtPath } from "../state/aurotrone-state-ownership-preflight.js";
 import { mergeGatewayAuthConfig } from "./auth-resolve.js";
 import { ADMIN_SCOPE } from "./method-scopes.js";
 import { listCoreGatewayMethodNames } from "./methods/core-method-policy.js";
-import { createMemberRolePresetActivation } from "./o-id/member-role-presets.js";
+import { createMemberRolePresetActivation } from "./aurotrone-id/member-role-presets.js";
 import {
   mergeActivationSectionsIntoRuntimeConfig,
   resolveGatewayReloadPluginActivationCandidate,
@@ -156,8 +156,8 @@ async function prepareGatewayServerBootstrapSelected(input: {
         process.env.AUROTRONE_STATE_DIR = stateDir;
       }
     }
-    await assertOStateWriteAllowedAtPath({
-      databasePath: resolveOStateSqlitePath(process.env),
+    await assertAurotroneStateWriteAllowedAtPath({
+      databasePath: resolveAurotroneStateSqlitePath(process.env),
       env: process.env,
       signal,
     });
@@ -170,15 +170,15 @@ async function prepareGatewayServerBootstrapSelected(input: {
     );
     const {
       AUROTRONE_DATABASE_SCHEMA_DOCS_URL,
-      ODatabaseSchemaPreflightError,
-      preflightODatabaseSchemas,
+      AurotroneDatabaseSchemaPreflightError,
+      preflightAurotroneDatabaseSchemas,
     } = await startupTrace.measure(
       "state.runtime-imports",
-      () => import("../state/o-database-preflight.js"),
+      () => import("../state/aurotrone-database-preflight.js"),
     );
     const inspectDatabaseSchemas = async (signal?: AbortSignal) => {
       await using stateSchemaReader = opts.stateSchemaReader;
-      return await preflightODatabaseSchemas(
+      return await preflightAurotroneDatabaseSchemas(
         {
           signal,
           env: process.env,
@@ -200,7 +200,7 @@ async function prepareGatewayServerBootstrapSelected(input: {
         : inspectDatabaseSchemas(),
     );
     if (databaseSchemas.incompatible.length > 0) {
-      throw new ODatabaseSchemaPreflightError(databaseSchemas.incompatible);
+      throw new AurotroneDatabaseSchemaPreflightError(databaseSchemas.incompatible);
     }
     for (const database of databaseSchemas.indeterminate) {
       log.warn("database schema preflight could not inspect database; continuing to real open", {
@@ -249,9 +249,9 @@ async function prepareGatewayServerBootstrapSelected(input: {
     }),
   );
   const memberRolePresets = createMemberRolePresetActivation(log);
-  const seededMemberRoles = await startupTrace.measure("o-id.member-roles", () =>
+  const seededMemberRoles = await startupTrace.measure("aurotrone-id.member-roles", () =>
     memberRolePresets.reconcile(
-      isOIdEnabled(startupConfigLoad.snapshot.config.gateway?.oId),
+      isAurotroneIdEnabled(startupConfigLoad.snapshot.config.gateway?.aurotroneId),
     ),
   );
   if (seededMemberRoles) {
@@ -297,7 +297,7 @@ async function prepareGatewayServerBootstrapSelected(input: {
   const emitSecretsStateEvent = (
     code: "SECRETS_RELOADER_DEGRADED" | "SECRETS_RELOADER_RECOVERED",
     message: string,
-    cfg: OConfig,
+    cfg: AurotroneConfig,
   ) => {
     const text = `[${code}] ${message}`;
     try {
@@ -411,7 +411,7 @@ async function prepareGatewayServerBootstrapSelected(input: {
   setDiagnosticsEnabledForProcess(isDiagnosticsEnabled(cfgAtStart));
   setGatewayRestartPolicy({ allowExternal: isRestartEnabled(cfgAtStart) });
   setPreRestartDeferralCheck(() => createGatewayActiveWorkSnapshot().counts.totalActive);
-  const applyFixedGatewayOverlays = (config: OConfig): OConfig => {
+  const applyFixedGatewayOverlays = (config: AurotroneConfig): AurotroneConfig => {
     const runtimeConfig = applyGatewayAuthOverridesForStartupPreflight(config, {
       auth:
         authBootstrap.generatedToken && config.gateway?.auth?.mode === undefined
@@ -425,16 +425,16 @@ async function prepareGatewayServerBootstrapSelected(input: {
     }
     return withOrigins;
   };
-  const applyReloadableGatewayAuthRefs = (config: OConfig): OConfig =>
+  const applyReloadableGatewayAuthRefs = (config: AurotroneConfig): AurotroneConfig =>
     startupAuthSecretRefOverride?.token || startupAuthSecretRefOverride?.password
       ? applyGatewayAuthOverridesForStartupPreflight(config, {
           auth: startupAuthSecretRefOverride,
         })
       : config;
   const prepareReloadCandidate = async (params: {
-    runtimeConfig: OConfig;
-    sourceConfig: OConfig;
-    previousSourceConfig?: OConfig;
+    runtimeConfig: AurotroneConfig;
+    sourceConfig: AurotroneConfig;
+    previousSourceConfig?: AurotroneConfig;
   }) => {
     const previousSourceConfig =
       params.previousSourceConfig ??
@@ -456,7 +456,7 @@ async function prepareGatewayServerBootstrapSelected(input: {
           ambientEnvTriggers,
         });
     const applyCandidateOverrides = captureConfigOverrideApplier();
-    const reapplyCompareOverlays = (config: OConfig): OConfig => {
+    const reapplyCompareOverlays = (config: AurotroneConfig): AurotroneConfig => {
       const applied = applyCandidateOverrides(
         mergeActivationSectionsIntoRuntimeConfig({
           runtimeConfig: config,
@@ -466,7 +466,7 @@ async function prepareGatewayServerBootstrapSelected(input: {
       copyConfigResolutionFacts(config, applied);
       return applied;
     };
-    const reapplyRuntimeOverlays = (config: OConfig): OConfig =>
+    const reapplyRuntimeOverlays = (config: AurotroneConfig): AurotroneConfig =>
       resolveGatewayStartupSourceConfig(
         applyFixedGatewayOverlays(applyReloadableGatewayAuthRefs(reapplyCompareOverlays(config))),
         runtimeEnv.env,

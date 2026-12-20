@@ -5,7 +5,7 @@ import { isToolExecutionAllowed } from "../agents/tool-policy-shared.js";
 import { TOOL_CALL_RAW_TOOL_NAME } from "../agents/tool-search-protocol.js";
 import type { ToolSearchCatalogToolExecutor } from "../agents/tool-search.js";
 import type { AnyAgentTool } from "../agents/tools/common.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { McpLoopbackRequestContext } from "./mcp-grant-store.js";
 import {
   buildMcpToolSchema,
@@ -20,7 +20,7 @@ export function createMcpLoopbackToolSearchSurface(params: {
   presentation: AgentToolSurfacePresentation;
   tools: readonly McpLoopbackTool[];
   toolSchema: readonly McpToolSchemaEntry[];
-  config: OConfig;
+  config: AurotroneConfig;
   context: Pick<
     McpLoopbackRequestContext,
     "agentId" | "sessionKey" | "sessionId" | "runId" | "toolExecutionAllow"

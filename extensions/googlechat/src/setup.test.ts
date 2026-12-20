@@ -5,22 +5,22 @@ import {
   expectLifecyclePatch,
   expectPendingUntilAbort,
   startAccountAndTrackLifecycle,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createPluginSetupWizardConfigure,
   createPluginSetupWizardStatus,
   createTestWizardPrompter,
   runSetupWizardConfigure,
-} from "o/plugin-sdk/plugin-test-runtime";
-import type { WizardPrompter } from "o/plugin-sdk/plugin-test-runtime";
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { WizardPrompter } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/setup";
 import {
-  resolvePreferredOTmpDir,
+  resolvePreferredAurotroneTmpDir,
   tempWorkspaceSync,
   type TempWorkspaceSync,
-} from "o/plugin-sdk/temp-path";
+} from "aurotrone/plugin-sdk/temp-path";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   listGoogleChatAccountIds,
@@ -57,13 +57,13 @@ const googlechatSetupPlugin = {
 
 const googlechatConfigure = createPluginSetupWizardConfigure(googlechatSetupPlugin);
 const googlechatStatus = createPluginSetupWizardStatus(googlechatSetupPlugin);
-type GoogleChatConfig = NonNullable<NonNullable<OConfig["channels"]>["googlechat"]>;
+type GoogleChatConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["googlechat"]>;
 const audienceConfig = {
   audienceType: "app-url",
   audience: "https://example.com/googlechat",
 } as const;
 
-function withGoogleChat(googlechat: GoogleChatConfig): OConfig {
+function withGoogleChat(googlechat: GoogleChatConfig): AurotroneConfig {
   return { channels: { googlechat } };
 }
 
@@ -195,7 +195,7 @@ describe("googlechat setup", () => {
 
     const result = await runSetupWizardConfigure({
       configure: googlechatConfigure,
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       prompter,
       options: {},
     });
@@ -310,7 +310,7 @@ describe("resolveGoogleChatAccount", () => {
   const tempWorkspaces: TempWorkspaceSync[] = [];
 
   function workspace(prefix: string) {
-    const created = tempWorkspaceSync({ rootDir: resolvePreferredOTmpDir(), prefix });
+    const created = tempWorkspaceSync({ rootDir: resolvePreferredAurotroneTmpDir(), prefix });
     tempWorkspaces.push(created);
     return created.dir;
   }
@@ -322,7 +322,7 @@ describe("resolveGoogleChatAccount", () => {
   });
 
   it("resolves user-relative service-account files before checking availability", () => {
-    const homeDir = workspace("o-googlechat-home-");
+    const homeDir = workspace("aurotrone-googlechat-home-");
     fs.writeFileSync(path.join(homeDir, "service-account.json"), "{}", { mode: 0o600 });
     vi.stubEnv("AUROTRONE_HOME", homeDir);
     try {
@@ -337,7 +337,7 @@ describe("resolveGoogleChatAccount", () => {
   });
 
   it("keeps an unavailable configured file ahead of valid environment credentials", () => {
-    const missingFile = path.join(workspace("o-googlechat-missing-"), "missing.json");
+    const missingFile = path.join(workspace("aurotrone-googlechat-missing-"), "missing.json");
     vi.stubEnv("GOOGLE_CHAT_SERVICE_ACCOUNT", '{"client_email":"bot@example.com"}');
 
     const resolved = resolveAccount({ serviceAccountFile: missingFile });
@@ -365,7 +365,7 @@ describe("resolveGoogleChatAccount", () => {
   });
 
   it("ignores env JSON credentials when they decode to a non-object value", () => {
-    const missingFile = path.join(workspace("o-googlechat-missing-"), "missing.json");
+    const missingFile = path.join(workspace("aurotrone-googlechat-missing-"), "missing.json");
     vi.stubEnv("GOOGLE_CHAT_SERVICE_ACCOUNT", '["not","an","object"]');
     vi.stubEnv("GOOGLE_CHAT_SERVICE_ACCOUNT_FILE", missingFile);
 

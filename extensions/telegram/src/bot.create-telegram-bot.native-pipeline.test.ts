@@ -1,18 +1,18 @@
 import { webhookCallback, type Bot } from "grammy";
 import type { Message, Update } from "grammy/types";
-import { loadAuthProfileStoreWithoutExternalProfilesAsync } from "o/plugin-sdk/agent-runtime";
-import { readDirectChannelInputProvenance } from "o/plugin-sdk/channel-ingress-test-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import * as configMutation from "o/plugin-sdk/config-mutation";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { addChannelAllowFromStoreEntry } from "o/plugin-sdk/plugin-state-test-runtime";
-import * as replyRuntime from "o/plugin-sdk/reply-dispatch-runtime";
+import { loadAuthProfileStoreWithoutExternalProfilesAsync } from "aurotrone/plugin-sdk/agent-runtime";
+import { readDirectChannelInputProvenance } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import * as configMutation from "aurotrone/plugin-sdk/config-mutation";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { addChannelAllowFromStoreEntry } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import * as replyRuntime from "aurotrone/plugin-sdk/reply-dispatch-runtime";
 import {
   getSessionEntry,
   resolveStorePath,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { assert, describe, expect, it, vi } from "vitest";
 import { runWithTelegramSpooledReplayUpdate } from "./bot-processing-outcome.js";
 import {
@@ -35,23 +35,23 @@ import { startTelegramCallbackQueryAnswer } from "./callback-query-answer-state.
 import { getTelegramRuntime, setTelegramRuntime } from "./runtime.js";
 import { getCachedSticker } from "./sticker-cache.js";
 
-vi.mock("o/plugin-sdk/agent-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/agent-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/agent-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-runtime")>()),
   loadPreparedModelCatalog: vi.fn(async () => []),
 }));
-vi.mock("o/plugin-sdk/native-command-registry", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/native-command-registry")>()),
+vi.mock("aurotrone/plugin-sdk/native-command-registry", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/native-command-registry")>()),
   loadCommandArgMenuModelCatalog: vi.fn(async () => []),
 }));
 const requireRecord = createRequireRecord("record", "expected-label-object");
-type TelegramConfig = NonNullable<NonNullable<OConfig["channels"]>["telegram"]>;
+type TelegramConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["telegram"]>;
 const openDm = { dmPolicy: "open", allowFrom: ["*"] } satisfies TelegramConfig;
 const openUnstreamed = { ...openDm, streaming: { mode: "off" } } satisfies TelegramConfig;
 const apiPayloads = (method: string) =>
   apiCalls.mock.calls.flatMap(([name, payload]) => (name === method ? [payload] : []));
 const configuredBot = (
   telegram: TelegramConfig,
-  config: OConfig = {},
+  config: AurotroneConfig = {},
   topics = false,
   account?: string,
 ) => createBot(false, true, { ...config, channels: { telegram } }, topics, account);
@@ -382,7 +382,7 @@ it("inherits named-account group access and composes exact-topic overrides on wi
 });
 
 it("handles the overlapping migration filter once without starting an ordinary turn", async () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     channels: {
       telegram: {
         groups: { "-1001": { requireMention: false, systemPrompt: "Keep this room" } },
@@ -439,7 +439,7 @@ it("re-answers a durable callback after a new bot loses the prior admission stat
 });
 
 it("reloads native command routing bindings without recreating the registered bot", async () => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     commands: { native: true },
     channels: { telegram: { ...openDm } },
     agents: { entries: { "agent-a": {}, "agent-b": {} } },
@@ -470,7 +470,7 @@ it.each([
   "resets a registered %s default callback and reports compatibility without credentials",
   async (provider, model, runtime, receipt) => {
     const storePath = resolveStorePath(undefined, { agentId: "main" });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { model: `${provider}/${model}` } },
       auth: { profiles: { "team:prod": { provider: "openai", mode: "api_key" } } },
       session: { store: storePath },
@@ -617,7 +617,7 @@ it("commits a first sticker description before model admission and never describ
       describeImageFileWithModel: describeImage,
     },
   });
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     plugins: { allow: ["telegram"] },
     agents: {
       defaults: {
@@ -799,7 +799,7 @@ describe("client-created DM topic adoption through the inbound handler", () => {
     message_id: messageId,
     date: 1736380800,
   });
-  const dmTopicsConfig = (requireTopic: boolean): OConfig => ({
+  const dmTopicsConfig = (requireTopic: boolean): AurotroneConfig => ({
     channels: {
       telegram: {
         dmPolicy: "open",

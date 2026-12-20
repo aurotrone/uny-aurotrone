@@ -9,7 +9,7 @@ import {
 
 const { prepareSecretsRuntimeSnapshot } = setupSecretsRuntimeSnapshotTestHooks();
 const envRef = (id = "KEY") => ({ source: "env" as const, provider: "default", id });
-const agentDir = "/tmp/o-agent-main";
+const agentDir = "/tmp/aurotrone-agent-main";
 function prepare(
   profiles: Parameters<typeof loadAuthStoreWithProfiles>[0],
   options: Partial<Parameters<typeof prepareSecretsRuntimeSnapshot>[0]> = {},

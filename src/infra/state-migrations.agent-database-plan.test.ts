@@ -3,25 +3,25 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { makeTempDir } from "../../test/helpers/temp-dir.js";
 import { withArtifactPreservingStateReads } from "../state/artifact-preserving-state-reads.js";
-import { MEDIA_ROWS_MIGRATION_META_KEY } from "../state/o-agent-db-contract.js";
-import * as maintenanceLease from "../state/o-agent-db-maintenance-lease.js";
-import { registerOAgentDatabase } from "../state/o-agent-db-registry.js";
+import { MEDIA_ROWS_MIGRATION_META_KEY } from "../state/aurotrone-agent-db-contract.js";
+import * as maintenanceLease from "../state/aurotrone-agent-db-maintenance-lease.js";
+import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
-  resolveIncognitoOAgentSqlitePath,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.paths.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+  resolveIncognitoAurotroneAgentSqlitePath,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.paths.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { upgradeStateOnGatewayStart } from "../state/state-upgrade-startup.js";
 import { installDeletedAgentDatabaseFences } from "./agent-database-readers.js";
 import { listDirectoryTreeStrictSync } from "./directory-walk.js";
@@ -62,8 +62,8 @@ async function healthyInstall(): Promise<Fixture> {
   const env = { AUROTRONE_STATE_DIR: stateDir };
   const databasePath = createLegacyDatabaseFixture({ env, eventsBySession: { s: [event("e1")] } });
   expect((await migrate({ env })).warnings).toEqual([]);
-  await closeOAgentDatabaseByPathAsync(databasePath);
-  await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(env));
+  await closeAurotroneAgentDatabaseByPathAsync(databasePath);
+  await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
   return { env, stateDir, databasePath };
 }
 
@@ -76,12 +76,12 @@ async function createGuardFixture(): Promise<Fixture> {
   }
   const stateDir = makeTempDir(tempDirs, "agent-db-plan-");
   const env = { AUROTRONE_STATE_DIR: stateDir };
-  openOStateDatabase({ env });
+  openAurotroneStateDatabase({ env });
   const agentId = "main";
-  const databasePath = resolveOAgentSqlitePath({ agentId, env });
+  const databasePath = resolveAurotroneAgentSqlitePath({ agentId, env });
   fs.mkdirSync(path.dirname(databasePath), { recursive: true, mode: 0o700 });
   fs.writeFileSync(databasePath, migratedAgent, { flag: "wx", mode: 0o600 });
-  registerOAgentDatabase({ agentId, env, path: databasePath });
+  registerAurotroneAgentDatabase({ agentId, env, path: databasePath });
   return { env, stateDir, databasePath };
 }
 
@@ -92,7 +92,7 @@ function fileFacts(root: string, all = false): string[] {
       const stat = fs.statSync(path.join(root, relativePath), { bigint: true });
       return `${relativePath} ${stat.size} ${stat.ino} ${stat.mtimeNs}`;
     })
-    .filter((fact) => all || !/^state\/o\.sqlite-(?:shm \d+|wal 0) /u.test(fact))
+    .filter((fact) => all || !/^state\/aurotrone\.sqlite-(?:shm \d+|wal 0) /u.test(fact))
     .toSorted();
 }
 
@@ -140,14 +140,14 @@ it("plans a healthy database as none, and a Doctor rerun leaves it unleased and 
 
 it("imports a legacy TUI pointer without verifying its agent database", async () => {
   const { env, stateDir, databasePath } = await healthyInstall();
-  const maintenance = createODatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" });
+  const maintenance = createAurotroneDatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" });
   try {
-    maintenance.run(() => openOAgentDatabase({ agentId: "main", env }));
-    closeOAgentDatabasesForTest();
+    maintenance.run(() => openAurotroneAgentDatabase({ agentId: "main", env }));
+    closeAurotroneAgentDatabasesForTest();
   } finally {
     await maintenance.close();
   }
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   retireSqliteDatabaseAdmissionForPath(databasePath);
   const configPath = path.join(stateDir, "aurotrone.json");
   fs.writeFileSync(
@@ -256,10 +256,10 @@ const guards: Array<{
   },
   {
     condition: "registry",
-    create: (f) => sql(resolveOStateSqlitePath(f.env), "DELETE FROM agent_databases"),
+    create: (f) => sql(resolveAurotroneStateSqlitePath(f.env), "DELETE FROM agent_databases"),
     repaired: (f) =>
       sql(
-        resolveOStateSqlitePath(f.env),
+        resolveAurotroneStateSqlitePath(f.env),
         "SELECT count(*) FROM agent_databases WHERE agent_id = 'main'",
       ),
   },
@@ -285,8 +285,8 @@ it.each(guards.filter((guard) => !unread.has(guard.condition)))(
     const leases = vi.spyOn(maintenanceLease, "withAgentDatabaseMaintenanceLease");
     await migrate({ env: fixture.env });
     expect(leases).toHaveBeenCalled();
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
     expect(guard.repaired(fixture)).toBe(1);
     expect((await conditionsOf(fixture.env)).conditions[guard.condition]).toBe("none");
   },
@@ -310,7 +310,7 @@ it("plans nothing where store reads would be served from copies", async () => {
 it("reports an older schema version as work", async () => {
   const env = { AUROTRONE_STATE_DIR: makeTempDir(tempDirs, "agent-db-plan-old-") };
   createLegacyDatabaseFixture({ env, eventsBySession: { s: [event("e")] } });
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   const { plan, conditions } = await conditionsOf(env);
   expect([conditions["schema-version"], plan.pending]).toEqual(["work", "work"]);
 });
@@ -325,7 +325,7 @@ it("answers undecidable for a store the read-only reader cannot vouch for", asyn
   } finally {
     installDeletedAgentDatabaseFences([]);
   }
-  const incognitoPath = resolveIncognitoOAgentSqlitePath({ agentId: "main", env });
+  const incognitoPath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env });
   fs.copyFileSync(databasePath, incognitoPath);
   const configured = await planAgentDatabaseMigration({
     env,

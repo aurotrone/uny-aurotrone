@@ -10,7 +10,7 @@ import { fetchMcpAppView, getMcpAppViewLease } from "../agents/mcp-ui-resource.j
 import { testing as viewTesting } from "../agents/mcp-ui-resource.test-support.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { runWithSessionActorStorage } from "../config/sessions/session-actor-storage-binding.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import {
   acceptGatewayDeviceSourceAuthority,
   captureGatewayDeviceRevocation,
@@ -209,7 +209,7 @@ describe("registered MCP App host-file routes", () => {
     const memoryKey = "agent:main:dashboard:incognito-file";
     const owner = memorySessionActorOwners.get({
       agentId: "main",
-      path: resolveIncognitoOAgentSqlitePath({ agentId: "main" }),
+      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" }),
     });
     const actor = await owner.acquire(
       { sessionKey: memoryKey, database: owner.identity },
@@ -257,7 +257,7 @@ describe("registered MCP App host-file routes", () => {
   });
 
   it("mints opaque URIs and serves explicit text/blob representations without host paths", async () => {
-    expect(uri.startsWith("o-file://")).toBe(true);
+    expect(uri.startsWith("aurotrone-file://")).toBe(true);
     expect(uri).not.toContain("part.stl");
     const text = await read({ _meta: { "openai/resource": { representation: "text" } } });
     expect(text[0]).toBe(true);
@@ -289,7 +289,7 @@ describe("registered MCP App host-file routes", () => {
     const bytes = Buffer.from([0, 255, 1]);
     expect((await write({ blob: bytes.toString("base64") }))[1].outcome).toBe("saved");
     expect(await fileContents()).toEqual(bytes);
-    expect((await read({ uri: "o-file://forged" }))[0]).toBe(false);
+    expect((await read({ uri: "aurotrone-file://forged" }))[0]).toBe(false);
     expect((await write({ text: "foreign" }, "bob"))[0]).toBe(false);
     allowed = false;
     expect((await write({ text: "revoked" }))[0]).toBe(false);
@@ -482,7 +482,7 @@ describe("registered MCP App host-file routes", () => {
   it("registers and removes subscriptions through the same view authority", async () => {
     await subscribe();
     expect((await invoke("mcp.app.unsubscribeResource", { uri }))[0]).toBe(true);
-    expect((await invoke("mcp.app.subscribeResource", { uri: "o-file://foreign" }))[0]).toBe(
+    expect((await invoke("mcp.app.subscribeResource", { uri: "aurotrone-file://foreign" }))[0]).toBe(
       false,
     );
   });

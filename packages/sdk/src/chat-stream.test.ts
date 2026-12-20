@@ -8,7 +8,7 @@ import {
   createRunEventFixture,
   observeGatewaySequence,
 } from "./client.test-support.js";
-import type { GatewayEvent, OEvent } from "./types.js";
+import type { GatewayEvent, AurotroneEvent } from "./types.js";
 
 function fixture(client = createClientFixture()) {
   const iterators: Array<Pick<AsyncIterator<unknown>, "return">> = [];
@@ -39,13 +39,13 @@ const chat = (seq: number, text: string | undefined, deltaText?: string, replace
   createChatEvent("run", "session", seq, "delta", text, seq, { deltaText, replace });
 const assistant = (seq: number, data: Record<string, unknown>) =>
   createAgentEvent("run", seq, seq, "assistant", data);
-type Expected = { type: OEvent["type"]; data?: Record<string, unknown>; raw?: number };
+type Expected = { type: AurotroneEvent["type"]; data?: Record<string, unknown>; raw?: number };
 const projected = (data: Record<string, unknown>): Expected => ({ type: "assistant.delta", data });
 const expectedDelta = (text: string, chunk = text, replace?: true) =>
   projected({ text, delta: chunk, ...(replace ? { replace } : {}) });
 
 async function readEvent(
-  pending: Promise<IteratorResult<OEvent>>,
+  pending: Promise<IteratorResult<AurotroneEvent>>,
   expected: Expected,
   raw?: GatewayEvent,
 ) {
@@ -302,7 +302,7 @@ describe("SDK terminal carriers", () => {
     };
     const iterator = events(runId);
     const isMarker = (event: { raw?: GatewayEvent }) => event.raw?.event === "custom.debug";
-    const observed: OEvent[] = [];
+    const observed: AurotroneEvent[] = [];
     await oc.connect();
     if (mode === "replay") {
       await publish(6, [...frames]);

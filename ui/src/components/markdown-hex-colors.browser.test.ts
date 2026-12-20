@@ -43,7 +43,7 @@ describe("Markdown hex colors", () => {
 
   it("keeps repository references as links and reader documents literal", () => {
     const fragment = htmlFragment(
-      toSanitizedMarkdownHtml("PR o/o#178969, color #aabbcc.", {}),
+      toSanitizedMarkdownHtml("PR aurotrone/aurotrone#178969, color #aabbcc.", {}),
     );
     expect(fragment.querySelector("a")?.getAttribute("href")).toBe(
       "https://github.com/aurotrone/aurotrone/pull/178969",

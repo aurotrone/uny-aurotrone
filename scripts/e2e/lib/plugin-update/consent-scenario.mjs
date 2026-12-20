@@ -24,7 +24,7 @@ export async function runConsentScenario(entry, coreTarball, options = {}) {
     }
     coreTarballSha256 = coreHash.digest("hex");
   }
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-update-consent-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-update-consent-"));
   const pluginId = "update-consent-fixture";
   const packageName = `@acme/${pluginId}`;
   const capabilityConsentRequired = "PLUGIN_CAPABILITY_CONSENT_REQUIRED";
@@ -73,7 +73,7 @@ export async function runConsentScenario(entry, coreTarball, options = {}) {
       [
         "-e",
         "-c",
-        'source scripts/lib/o-e2e-instance.sh; o_e2e_run_command "$@"',
+        'source scripts/lib/aurotrone-e2e-instance.sh; aurotrone_e2e_run_command "$@"',
         "consent-cli",
         process.execPath,
         entry,
@@ -264,7 +264,7 @@ export async function runConsentScenario(entry, coreTarball, options = {}) {
           }),
         );
         fs.writeFileSync(
-          path.join(dir, "o.plugin.json"),
+          path.join(dir, "aurotrone.plugin.json"),
           JSON.stringify({
             id: pluginId,
             contracts: { tools },

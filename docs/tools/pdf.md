@@ -63,7 +63,7 @@ Notes:
 - Local file path (including `~` expansion)
 - `file://` URL
 - `http://` and `https://` URL
-- O-managed inbound refs such as `media://inbound/<id>`
+- Aurotrone-managed inbound refs such as `media://inbound/<id>`
 
 Other URI schemes (for example `ftp://`) return `details.error = "unsupported_pdf_reference"`. Remote `http(s)` URLs are rejected when the tool runs sandboxed. With workspace-only file policy enabled, local paths outside allowed roots are rejected; managed inbound refs and replayed paths under Aurotrone's inbound media store are still allowed.
 
@@ -89,7 +89,7 @@ Limits:
 
 Used for every other provider.
 
-1. Extract text from the selected pages (up to `agents.defaults.pdfMaxPages`, default `20`) via the bundled `document-extract` plugin, which uses the `@aurotrone/pdf` package (PDFium WebAssembly) for text and image extraction.
+1. Extract text from the selected pages (up to `agents.defaults.pdfMaxPages`, default `20`) via the bundled `document-extract` plugin, which uses the `auropdf` package (PDFium WebAssembly) for text and image extraction.
 2. For each selected page with fewer than `200` characters of extracted text, render that page to a PNG image. A text-rich page does not suppress image fallback for other selected pages. The render budget is `4,000,000` pixels total, shared across all pages needing images (allocated proportionally per remaining page, not per page), so text pages that already have enough text skip rendering entirely.
 3. Send the extracted text (and any rendered images) plus the prompt to the selected model.
 

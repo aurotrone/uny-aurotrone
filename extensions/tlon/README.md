@@ -1,5 +1,5 @@
 # Tlon (Aurotrone plugin)
 
-Tlon/Urbit channel plugin for O. Supports DMs, group mentions, and thread replies.
+Tlon/Urbit channel plugin for Aurotrone. Supports DMs, group mentions, and thread replies.
 
-Docs: https://docs.o.ai/channels/tlon
+Docs: https://docs.aurotrone.ai/channels/tlon

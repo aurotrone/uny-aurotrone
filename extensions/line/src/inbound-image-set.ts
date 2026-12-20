@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { enqueueKeyedTask } from "o/plugin-sdk/keyed-async-queue";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { enqueueKeyedTask } from "aurotrone/plugin-sdk/keyed-async-queue";
 
 const IMAGE_SET_FLUSH_DELAY_MS = 4_000;
 

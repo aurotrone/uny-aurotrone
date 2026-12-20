@@ -10,7 +10,7 @@ import * as terminal from "../../../packages/terminal-core/src/note.js";
 import { createBackupResourcePlan } from "../../commands/backup-resource-inventory.js";
 import { noteDatabaseEngines } from "../../commands/doctor-database-engine.js";
 import { doctorDatabasePort as port } from "../../commands/doctor-database-port.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveActivatedPluginBackupInventory } from "../../plugins/manifest-backup-resources.js";
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";
 import { loadBundledPluginPublicArtifactModuleSync } from "../../plugins/public-surface-loader.js";
@@ -20,18 +20,18 @@ import {
   verifyMatchedPostgresBackup,
 } from "../../snapshot/database-backup.js";
 import {
-  closeOAgentDatabasesForTest,
+  closeAurotroneAgentDatabasesForTest,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { preparePostgresBackupDiscovery } from "../backup-database-discovery.js";
 import { pluginBackupPlanInput } from "../backup-resource-plan.test-support.js";
 import { createBackupSqliteSnapshotPlan } from "../backup-sqlite-snapshot.js";
@@ -51,7 +51,7 @@ import { withDatabaseEngineSelection } from "./context.js";
 import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import { resolveDatabaseFamilyEngines } from "./registry.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const cryptoValue = JSON.stringify({
   version: 1,
@@ -100,14 +100,14 @@ describe.skipIf(!connection)("Matrix declared account-root database portability"
 
   async function withRoots(
     run: (
-      state: OTestState,
+      state: AurotroneTestState,
       files: string[],
-      config: OConfig,
+      config: AurotroneConfig,
       expectCredentials: () => void,
     ) => Promise<void>,
   ) {
-    await withOTestState({ scenario: "minimal", prefix: "matrix-port-" }, async (state) => {
-      const config: OConfig = {
+    await withAurotroneTestState({ scenario: "minimal", prefix: "matrix-port-" }, async (state) => {
+      const config: AurotroneConfig = {
         plugins: { entries: { matrix: { enabled: false } } },
         database: { engine: "sqlite", postgres: { connection: connection!, schemaPrefix } },
       };
@@ -127,12 +127,12 @@ describe.skipIf(!connection)("Matrix declared account-root database portability"
             accessToken,
           }).rootDir,
           "state",
-          "o.sqlite",
+          "aurotrone.sqlite",
         ),
       );
       try {
         for (const [index, file] of files.entries()) {
-          const { db } = openOStateDatabase({
+          const { db } = openAurotroneStateDatabase({
             path: file,
             env: { ...state.env, AUROTRONE_STATE_DIR: path.dirname(path.dirname(file)) },
           });
@@ -140,7 +140,7 @@ describe.skipIf(!connection)("Matrix declared account-root database portability"
             "INSERT INTO plugin_state_entries (plugin_id, namespace, entry_key, value_json, created_at) VALUES ('matrix', 'idb-snapshot', ?, ?, 1)",
           ).run(`chunk-${index}`, cryptoValue);
         }
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         const credentialEnv = (file: string) => ({
           ...state.env,
           AUROTRONE_STATE_DIR: path.dirname(path.dirname(file)),
@@ -219,7 +219,7 @@ describe.skipIf(!connection)("Matrix declared account-root database portability"
         await expect(preflight()).rejects.toThrow(
           "Run aurotrone doctor --fix first, then retry port. If a named plugin is disabled, enable it for repair.",
         );
-        const repairConfig: OConfig = {
+        const repairConfig: AurotroneConfig = {
           ...config,
           plugins: { entries: { matrix: { enabled: true } } },
         };
@@ -235,14 +235,14 @@ describe.skipIf(!connection)("Matrix declared account-root database portability"
         });
         expect(repaired.warnings).toEqual([]);
         expect(repaired.completedPluginIds).toContain("matrix");
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         expect(files.map(sqliteEntries)).toEqual(retainedEntries);
         await state.writeConfig(config);
         await run(state, files, config, expectCredentials);
         expectCredentials();
       } finally {
         vi.restoreAllMocks();
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         const directory = state.statePath("recovery", "database-port");
         async function collectManifests(root: string, includeOperations = true): Promise<void> {
           for (const entry of await fs.readdir(root, { withFileTypes: true }).catch(() => [])) {
@@ -307,9 +307,9 @@ describe.skipIf(!connection)("Matrix declared account-root database portability"
       expect(physical.map((root) => root.entries)).toEqual(expected);
       expect(new Set(physical.map((root) => root.anchor.namespace)).size).toBe(files.length);
       expect(new Set(physical.map((root) => root.anchor.storeId)).size).toBe(files.length);
-      const agentPath = state.path("registered-agent", "o-agent.sqlite");
+      const agentPath = state.path("registered-agent", "aurotrone-agent.sqlite");
       withDatabaseEngineSelection({ effectiveEngines: resolveDatabaseFamilyEngines({}) }, () => {
-        const agent = openOAgentDatabase({
+        const agent = openAurotroneAgentDatabase({
           agentId: "retained",
           path: agentPath,
           env: { ...state.env, AUROTRONE_STATE_DIR: state.path("native-agent-owner") },
@@ -319,10 +319,10 @@ describe.skipIf(!connection)("Matrix declared account-root database portability"
             "INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at) VALUES ('retained-session', 'retained-id', ?, 1)",
           )
           .run('{"fixture":"registered agent"}');
-        closeOAgentDatabasesForTest();
+        closeAurotroneAgentDatabasesForTest();
       });
-      await closeOStateDatabaseAsync();
-      const globalAnchor = readBackupEngine(state.statePath("state", "o.sqlite"));
+      await closeAurotroneStateDatabaseAsync();
+      const globalAnchor = readBackupEngine(state.statePath("state", "aurotrone.sqlite"));
       assert(globalAnchor.engine === "postgres");
       await client.query(
         `INSERT INTO "${globalAnchor.namespace}".agent_databases (agent_id, path, schema_version, last_seen_at) VALUES ('retained', $1, $2, 1)`,
@@ -331,7 +331,7 @@ describe.skipIf(!connection)("Matrix declared account-root database portability"
       const postgresConfig = {
         ...config,
         database: { ...config.database, families: { state: { engine: "postgres" } } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const deferredRegistry = await preparePostgresBackupDiscovery({
         stateDir: state.stateDir,
         config: postgresConfig,
@@ -399,7 +399,7 @@ describe.skipIf(!connection)("Matrix declared account-root database portability"
       const capturedGlobal = backup.snapshots.find(
         (entry) =>
           entry.archiveSourcePath ===
-          `${state.statePath("state", "o.sqlite")}.postgres/database.sqlite`,
+          `${state.statePath("state", "aurotrone.sqlite")}.postgres/database.sqlite`,
       );
       expect(capturedGlobal).toBeDefined();
       expect(

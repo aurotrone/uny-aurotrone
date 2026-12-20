@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 import { bridgeCodexAppServerStartOptions } from "./auth-bridge.js";
 import type { CodexAppServerStartOptions } from "./config-contracts.js";
@@ -14,7 +14,7 @@ const startOptions: CodexAppServerStartOptions = {
 };
 
 it("ignores an empty legacy auth object without changing auth ownership", async () => {
-  await withTempDir("o-codex-legacy-", async (agentDir) => {
+  await withTempDir("aurotrone-codex-legacy-", async (agentDir) => {
     const codexHome = path.join(agentDir, "codex-home");
     const authPath = path.join(codexHome, "auth.json");
     const contents = " {\n} \n";
@@ -46,7 +46,7 @@ it.each([
   ["non-object JSON", "null"],
   ["array", "[]"],
 ])("preserves the legacy auth diagnostic for %s", async (_label, contents) => {
-  await withTempDir("o-codex-legacy-", async (agentDir) => {
+  await withTempDir("aurotrone-codex-legacy-", async (agentDir) => {
     const authPath = path.join(agentDir, "codex-home", "auth.json");
     await fs.mkdir(path.dirname(authPath), { recursive: true });
     await fs.writeFile(authPath, contents);

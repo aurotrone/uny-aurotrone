@@ -1,7 +1,7 @@
 import path from "node:path";
 import { Command } from "commander";
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import {
   finishUpdateRun,
@@ -29,7 +29,7 @@ import {
 } from "./update-cli/update-cli-config.test-support.js";
 import {
   writeJsonFixture,
-  writeOPackageFixture,
+  writeAurotronePackageFixture,
 } from "./update-cli/update-cli-package.test-support.js";
 
 await vi.hoisted(() => import("./update-cli-mocks.test-support.js"));
@@ -41,11 +41,11 @@ describe("update-cli", () => {
   const repairArgs = ["doctor", "--repair", "--non-interactive"];
   const quietRepairArgs = [...repairArgs, "--no-workspace-suggestions"];
   const validationArgs = ["config", "validate", "--json"];
-  const snapshot = (config: OConfig, hash: string) =>
+  const snapshot = (config: AurotroneConfig, hash: string) =>
     f.configSnapshot(config, { parsed: f.baseSnapshot.parsed, hash });
   const finalize = (options: Parameters<typeof update.updateFinalizeCommand>[0] = {}) =>
     update.updateFinalizeCommand({ json: true, ...options });
-  const syncChanged = async ({ config }: { config?: OConfig }) =>
+  const syncChanged = async ({ config }: { config?: AurotroneConfig }) =>
     pluginSyncResult(config ?? f.baseConfig, true);
   const mockFreshEntrypoint = () => {
     vi.mocked(update.resolveGatewayInstallEntrypoint).mockResolvedValue(entrypoint);
@@ -82,7 +82,7 @@ describe("update-cli", () => {
         return;
       }
       mocks.pathExists.mockImplementation(async (candidate: string) =>
-        candidate.endsWith("o.mjs"),
+        candidate.endsWith("aurotrone.mjs"),
       );
       mocks.syncPluginsForUpdateChannel.mockImplementation(syncChanged);
       const readiness = await import("./update-cli/update-command-post-plugin-readiness.js");
@@ -148,7 +148,7 @@ describe("update-cli", () => {
       mockFreshEntrypoint();
       await withEnvAsync(
         {
-          AUROTRONE_STATE_DIR: f.tempDirs.make("o-finalizer-options-"),
+          AUROTRONE_STATE_DIR: f.tempDirs.make("aurotrone-finalizer-options-"),
           ...(postCore ? { AUROTRONE_UPDATE_POST_CORE: "1" } : {}),
         },
         () => runCli([...(consent ? ["--accept-capabilities"] : []), leaf, "--json", "--yes"]),
@@ -187,7 +187,7 @@ describe("update-cli", () => {
       f.setTty(false);
       mockFreshEntrypoint();
       f.mockCompletionCacheRefresh({ code, stderr: "still EACCES" });
-      const root = code ? "/opt/other-o" : await update.updateCliShared.resolveUpdateRoot();
+      const root = code ? "/opt/other-aurotrone" : await update.updateCliShared.resolveUpdateRoot();
       f.primeServiceCommand(["node", path.join(root, "dist", "index.js"), "gateway", "run"]);
       const earlier = update.createUpdateRun({ trigger: "cli" }).runId;
       recordUpdateRunOwedStep(earlier, "shell-completion", "EACCES: permission denied");
@@ -244,16 +244,16 @@ describe("update-cli", () => {
       if (!requestedChannel) {
         vi.mocked(update.resolveGatewayInstallEntrypoint)
           .mockResolvedValueOnce(entrypoint)
-          .mockResolvedValueOnce("/tmp/o-entry.mjs");
+          .mockResolvedValueOnce("/tmp/aurotrone-entry.mjs");
       }
       const preDoctorConfig = {
         update: { channel: "stable" },
         ...(!requestedChannel ? { plugins: { entries: { pre: { enabled: true } } } } : {}),
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const postDoctorConfig = {
         update: { channel: "beta" },
         ...(!requestedChannel ? { plugins: { entries: { post: { enabled: true } } } } : {}),
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       let currentSnapshot = snapshot(preDoctorConfig, "pre-doctor");
       const postDoctorSnapshot = snapshot(postDoctorConfig, "post-doctor");
       const postDoctorRecords = {
@@ -296,9 +296,9 @@ describe("update-cli", () => {
       const freshDoctorCall = vi
         .mocked(update.runExec)
         .mock.calls.find(
-          ([, args]) => args[0] === "/tmp/o-entry.mjs" && args.includes("doctor"),
+          ([, args]) => args[0] === "/tmp/aurotrone-entry.mjs" && args.includes("doctor"),
         );
-      expect(freshDoctorCall?.[1]).toEqual(["/tmp/o-entry.mjs", ...quietRepairArgs]);
+      expect(freshDoctorCall?.[1]).toEqual(["/tmp/aurotrone-entry.mjs", ...quietRepairArgs]);
       expect(freshDoctorCall?.[2]).toMatchObject({
         cwd: process.cwd(),
         env: {
@@ -325,14 +325,14 @@ describe("update-cli", () => {
   );
 
   it("updateFinalizeCommand restores channels from the RPC pre-update config payload", async () => {
-    const tempDir = f.createCaseDir("o-rpc-finalize");
-    const entryPath = await writeOPackageFixture(tempDir, "2026.6.18", {
+    const tempDir = f.createCaseDir("aurotrone-rpc-finalize");
+    const entryPath = await writeAurotronePackageFixture(tempDir, "2026.6.18", {
       entrySource: "export {};\n",
     });
-    vi.mocked(update.resolveOPackageRoot).mockResolvedValue(tempDir);
+    vi.mocked(update.resolveAurotronePackageRoot).mockResolvedValue(tempDir);
     f.mockFileBackedPathExists();
     const sourceConfigPath = path.join(tempDir, "source-config.json");
-    const preUpdateConfig: OConfig = {
+    const preUpdateConfig: AurotroneConfig = {
       channels: { whatsapp: { enabled: true, dmPolicy: "pairing" } },
     };
     await writeJsonFixture(sourceConfigPath, {

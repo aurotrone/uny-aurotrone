@@ -567,7 +567,7 @@ export function McpServersCard(props: McpServersCardProps) {
     });
 
   return (
-    <o-mcp-servers-card>
+    <aurotrone-mcp-servers-card>
       <div class="mcp-server-list">
         <SettingsSection
           title={t("mcpPage.servers")}
@@ -670,7 +670,7 @@ export function McpServersCard(props: McpServersCardProps) {
         </SettingsSection>
       </div>
       <Show when={view.formOpen}>
-        <o-modal-dialog
+        <aurotrone-modal-dialog
           prop:initialFocus={() => addNameInput ?? null}
           label={t("mcpServers.add")}
           onModal-cancel={(event) => {
@@ -698,12 +698,12 @@ export function McpServersCard(props: McpServersCardProps) {
               onCancel={closeForm}
             />
           </div>
-        </o-modal-dialog>
+        </aurotrone-modal-dialog>
       </Show>
       <WizardLogin
         controller={login}
         options={{ doneMessage: t("mcpServers.authenticationSaved") }}
       />
-    </o-mcp-servers-card>
+    </aurotrone-mcp-servers-card>
   );
 }

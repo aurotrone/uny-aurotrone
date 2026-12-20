@@ -1,26 +1,26 @@
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type {
-  OPluginGatewayEvents,
-  OPluginApi,
-  OPluginServiceContextV2,
-} from "o/plugin-sdk/plugin-entry";
+  AurotronePluginGatewayEvents,
+  AurotronePluginApi,
+  AurotronePluginServiceContextV2,
+} from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
-  openOStateDatabase,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+  openAurotroneStateDatabase,
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "o/plugin-sdk/plugin-test-api";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/plugin-test-api";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { registerBrowserPlugin } from "./plugin-registration.js";
 import { getBrowserStateRuntime, setBrowserStateRuntime } from "./src/browser-runtime-state.js";
@@ -49,7 +49,7 @@ beforeEach(() => reconcile.mockReset());
 afterEach(() => vi.restoreAllMocks());
 
 it.each(["stop", "replacement"] as const)("keeps cleanup service-scoped until %s", async (end) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const schedule = globalThis.setTimeout;
@@ -95,7 +95,7 @@ function observeReconciliation(result = Promise.resolve(0)) {
 }
 
 async function registerDiscovery(stateDir: string) {
-  const services: Parameters<OPluginApi["registerService"]>[0][] = [];
+  const services: Parameters<AurotronePluginApi["registerService"]>[0][] = [];
   const hooks = vi.fn();
   const store = createPluginStateKeyedStoreForTests<unknown>("browser", {
     namespace: "browser.session-tabs",
@@ -134,10 +134,10 @@ async function registerDiscovery(stateDir: string) {
   }
   const sessionEnd = hooks.mock.calls.find(([name]) => name === "session_end")?.[1];
   assert(service?.stop && sessionEnd, "Browser discovery lifecycle was not registered");
-  const subscribe = vi.fn<OPluginGatewayEvents["onSessionsChanged"]>(() => vi.fn());
+  const subscribe = vi.fn<AurotronePluginGatewayEvents["onSessionsChanged"]>(() => vi.fn());
   const scheduler = createTestPluginServiceScheduler();
   onTestFinished(() => scheduler.stop());
-  const context: OPluginServiceContextV2 = {
+  const context: AurotronePluginServiceContextV2 = {
     scheduler,
     config: {},
     stateDir,
@@ -160,7 +160,7 @@ function withDiscovery<T extends unknown[]>(
   run: (lifecycle: Awaited<ReturnType<typeof registerDiscovery>>, ...args: T) => Promise<void>,
 ) {
   return (...args: T) =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const lifecycle = await registerDiscovery(stateDir);
       await lifecycle.start();
       try {
@@ -225,7 +225,7 @@ it.each([
   "discovers %s owners with replaced runtime=%s without host SQL",
   withDiscovery(async (lifecycle, trigger: "board" | "session end", replaced: boolean) => {
     const releaseDiscovery = replaced ? await holdDiscovery(lifecycle) : () => {};
-    const db = openOStateDatabase().db;
+    const db = openAurotroneStateDatabase().db;
     const prepare = db.prepare.bind(db);
     const hostRead = vi.spyOn(db, "prepare").mockImplementation((sql: string) => {
       if (/select\b[\s\S]*\bplugin_state_entries\b/i.test(sql)) {

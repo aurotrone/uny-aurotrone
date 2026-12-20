@@ -17,7 +17,7 @@ async function substituteDirectory(file: string) {
 it.each(["destination", "staged"] as const)(
   "preserves a %s directory substitution",
   async (stage) => {
-    const root = tempDirs.make("o-memory-move-race-");
+    const root = tempDirs.make("aurotrone-memory-move-race-");
     const workspaceDir = path.join(root, "workspace");
     const source = path.join(root, "MEMORY.md");
     const target = path.join(workspaceDir, "MEMORY.md");

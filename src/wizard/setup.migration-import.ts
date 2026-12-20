@@ -1,7 +1,7 @@
 import { formatCliCommand } from "../cli/command-format.js";
 import type { OnboardOptions } from "../commands/onboard-types.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { getLoadedRuntimePluginRegistry } from "../plugins/active-runtime-registry.js";
 import {
@@ -79,7 +79,7 @@ async function detectSetupMigrationSource(
 }
 
 export async function detectSetupMigrationSources(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   runtime: RuntimeEnv;
 }): Promise<{
   detections: SetupMigrationDetection[];
@@ -127,7 +127,7 @@ function describeSetupMigrationProvider(
 }
 
 function resolveManifestSetupMigrationProviders(
-  baseConfig: OConfig,
+  baseConfig: AurotroneConfig,
 ): SetupMigrationProviderDescriptor[] {
   const snapshot = loadManifestContractSnapshot({ config: baseConfig });
   return listAvailableManifestContractPlugins({
@@ -156,7 +156,7 @@ function resolveManifestSetupMigrationProviders(
 }
 
 export async function listSetupMigrationOptions(params: {
-  baseConfig: OConfig;
+  baseConfig: AurotroneConfig;
   detections: readonly SetupMigrationDetection[];
   providerDescriptors?: readonly SetupMigrationProviderDescriptor[];
 }): Promise<SetupMigrationOption[]> {
@@ -219,7 +219,7 @@ function assertListedMigrationProvider(
 
 async function withSetupMigrationProvider<T>(
   providerId: string,
-  config: OConfig,
+  config: AurotroneConfig,
   run: (provider: MigrationProviderPlugin) => Promise<T>,
 ): Promise<T> {
   const { withPluginMigrationProviders } = await import("../plugins/migration-provider-runtime.js");
@@ -234,16 +234,16 @@ async function withSetupMigrationProvider<T>(
 
 export async function runSetupMigrationImport(params: {
   opts: OnboardOptions;
-  baseConfig: OConfig;
+  baseConfig: AurotroneConfig;
   detections: readonly SetupMigrationDetection[];
   providerDescriptors?: readonly SetupMigrationProviderDescriptor[];
   prompter: WizardPrompter;
   runtime: RuntimeEnv;
-  readConfigFile: () => Promise<OConfig>;
+  readConfigFile: () => Promise<AurotroneConfig>;
   commitConfigFile: (
-    config: OConfig,
-    expectedConfig: OConfig,
-  ) => Promise<OConfig>;
+    config: AurotroneConfig,
+    expectedConfig: AurotroneConfig,
+  ) => Promise<AurotroneConfig>;
   allowProviderBack?: boolean;
   continueOnboarding?: boolean;
 }): Promise<{ kind: "back" } | Awaited<ReturnType<typeof finalizeSetupMigrationPromotion>>> {

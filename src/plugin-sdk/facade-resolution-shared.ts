@@ -99,7 +99,7 @@ export type FacadePluginManifestLike = Pick<
 function readBundledPluginManifestRecordFromDir(rootDir: string): FacadePluginManifestLike | null {
   const file = readPluginCacheFile({
     rootDir,
-    relativePath: "o.plugin.json",
+    relativePath: "aurotrone.plugin.json",
     rejectHardlinks: false,
   });
   if (!file.ok) {

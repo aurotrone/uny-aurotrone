@@ -152,7 +152,7 @@ suite.define(() => {
       await composer.waitFor({ state: "visible", timeout: 10_000 });
       await composer.fill("draft survives stray drop");
 
-      const stray = await dropFile(page.locator("o-app-shell"), "stray-proof.txt");
+      const stray = await dropFile(page.locator("aurotrone-app-shell"), "stray-proof.txt");
 
       expect(stray).toEqual({
         draftUnchanged: true,

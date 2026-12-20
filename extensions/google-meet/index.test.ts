@@ -3,20 +3,20 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { createContext, Script } from "node:vm";
 import { Command } from "commander";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as gatewayRuntime from "o/plugin-sdk/gateway-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as gatewayRuntime from "aurotrone/plugin-sdk/gateway-runtime";
 import {
   convertMeetingTtsAudioForBridge,
   createMeetingRealtimeEngineBindings,
   startMeetingAgentRealtimeEngine,
   startMeetingRealtimeEngine,
-} from "o/plugin-sdk/meeting-runtime";
-import type { RealtimeTranscriptionProviderPlugin } from "o/plugin-sdk/realtime-transcription";
-import type { RealtimeVoiceProviderPlugin } from "o/plugin-sdk/realtime-voice";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { createRequireRecord, useMeetingTestState } from "o/plugin-sdk/test-fixtures";
-import { createOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/meeting-runtime";
+import type { RealtimeTranscriptionProviderPlugin } from "aurotrone/plugin-sdk/realtime-transcription";
+import type { RealtimeVoiceProviderPlugin } from "aurotrone/plugin-sdk/realtime-voice";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { createRequireRecord, useMeetingTestState } from "aurotrone/plugin-sdk/test-fixtures";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { registerGoogleMeetCli } from "./src/cli.js";
@@ -138,8 +138,8 @@ const voiceCallMocks = vi.hoisted(() => ({
   speakMeetingViaVoiceCallGateway: vi.fn(async () => {}),
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: vi.fn(async (params: { url: string; init?: RequestInit }) => ({
     response: await fetch(params.url, params.init),
     release: vi.fn(async () => {}),
@@ -161,8 +161,8 @@ vi.mock("./src/voice-call-gateway.js", async (importOriginal) => ({
   joinMeetViaVoiceCallGateway: voiceCallMocks.joinMeetViaVoiceCallGateway,
 }));
 
-vi.mock("o/plugin-sdk/meeting-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/meeting-runtime")>();
+vi.mock("aurotrone/plugin-sdk/meeting-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/meeting-runtime")>();
   return {
     ...actual,
     endMeetingVoiceCallGatewayCall: voiceCallMocks.endMeetingVoiceCallGatewayCall,
@@ -643,13 +643,13 @@ describe("google-meet plugin", () => {
   });
 
   afterAll(() => {
-    vi.doUnmock("o/plugin-sdk/ssrf-runtime");
-    vi.doUnmock("o/plugin-sdk/meeting-runtime");
+    vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
+    vi.doUnmock("aurotrone/plugin-sdk/meeting-runtime");
     vi.doUnmock("./src/voice-call-gateway.js");
     vi.resetModules();
   });
 
-  meetingTestState = useMeetingTestState(createOTestState);
+  meetingTestState = useMeetingTestState(createAurotroneTestState);
 
   it("uses voiceProvider for bidi and transcriptionProvider for agent mode resolution", async () => {
     const voice = createTestMeetVoiceProvider();
@@ -1156,7 +1156,7 @@ describe("google-meet plugin", () => {
   it("exports artifact bundles through the tool", async () => {
     stubMeetArtifactsApi();
     const outputDir = path.join(
-      createIsolatedTestDir("o-google-meet-export-"),
+      createIsolatedTestDir("aurotrone-google-meet-export-"),
       process.platform === "win32" ? "bundle" : "bundle ",
     );
     const result = await getMeetTool(setup()).execute("id", {

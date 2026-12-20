@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { withGatewayServiceUpdateAuthority } from "../daemon/service-update-authority.js";
 import { resolveGatewayInstallToken } from "./gateway-install-token.js";
 import { createTestConfigSnapshot } from "./test-runtime-config-helpers.js";
@@ -15,7 +15,7 @@ vi.mock("../secrets/resolve.js", () => ({ resolveSecretRefValues: resolveSecretR
 // mock-isolation: generated tokens must be deterministic fixture values.
 vi.mock("./random-token.js", () => ({ randomToken: randomTokenMock }));
 
-function createGeneration(config: OConfig = {}) {
+function createGeneration(config: AurotroneConfig = {}) {
   const snapshot = { ...createTestConfigSnapshot(config), hash: "captured-config-hash" };
   return { snapshot, writeOptions: {} };
 }

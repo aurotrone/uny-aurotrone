@@ -3,7 +3,7 @@ const LOOKBACK_MS = 24 * 60 * 60 * 1000;
 const MIN_QUIET_MS = 10 * 60 * 1000;
 const MAX_BOT_CLOSES = 2;
 const MAX_REFIRES_PER_SWEEP = 10;
-const KNOWN_SWEEPER_LOGINS = ["o-barnacle[bot]"];
+const KNOWN_SWEEPER_LOGINS = ["aurotrone-barnacle[bot]"];
 const REOPEN_DELAY_MS = 5_000;
 const CI_READ_RETRY_DELAYS_MS = [1_000, 2_000];
 

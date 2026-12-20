@@ -1,6 +1,6 @@
 import path from "node:path";
-import { resolveDefaultAgentDir } from "o/plugin-sdk/agent-runtime";
-import { patchSessionEntry } from "o/plugin-sdk/session-store-runtime";
+import { resolveDefaultAgentDir } from "aurotrone/plugin-sdk/agent-runtime";
+import { patchSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { CodexAppServerClient } from "./app-server/client.js";
 import { threadStartResult } from "./app-server/codex-app-server.test-fixtures.js";

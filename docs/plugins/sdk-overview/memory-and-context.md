@@ -32,7 +32,7 @@ For durable admitted turns, a context engine must:
 
 Aurotrone supplies only the accepted turn, from its user entry through its terminal
 entry. Use `readSessionTranscriptVisibleMessageDelta(...)` from
-`o/plugin-sdk/context-engine-transcript-runtime` to bootstrap or rebuild earlier
+`aurotrone/plugin-sdk/context-engine-transcript-runtime` to bootstrap or rebuild earlier
 history (see
 [Context engine transcript cursor](/plugins/sdk-runtime/agent#context-engine-transcript-cursor)).
 Without the full contract, Aurotrone uses the legacy context path for that turn and its
@@ -51,7 +51,7 @@ separate memory-only registry.
 | `runtime`                            | Host search support. Optional, for example when the plugin uses its own hooks.                                                                                                         |
 | `runtime.authorizeSearchHits(...)`   | Required to return session-transcript hits; without it they are withheld. Receives the requesting agent, session key, and sandbox state. Return only hits the requester may see.       |
 | `runtime.searchForCli(...)`          | Memory Core's handler for Gateway-routed CLI searches.                                                                                                                                 |
-| `publicArtifacts.listArtifacts(...)` | Host-managed exports. Companion plugins read them with `listActiveMemoryPublicArtifacts(...)` from `o/plugin-sdk/memory-host-core`, never from another plugin's private layout. |
+| `publicArtifacts.listArtifacts(...)` | Host-managed exports. Companion plugins read them with `listActiveMemoryPublicArtifacts(...)` from `aurotrone/plugin-sdk/memory-host-core`, never from another plugin's private layout. |
 
 In `authorizeSearchHits`, when the host sets `trustedAgentScope` (a host or operator
 caller without a session), return that agent's own session hits only. When it passes
@@ -95,7 +95,7 @@ A tools-arm flush runs in a detached internal session with the source turn's
 skipped with a debug log. The turn has `senderIsOwner: false`, so authorize through the
 supplied audience and its current-authority check.
 
-`OPluginToolContext` then includes `memoryFlush: { flushId: string }`. Retries
+`AurotronePluginToolContext` then includes `memoryFlush: { flushId: string }`. Retries
 within one compaction cycle share an ID; a later cycle, or a session reset, gets a new
 one. Combine it with your mutation's identity to deduplicate retries. It grants no
 authority.
@@ -116,7 +116,7 @@ organization, and maintenance. The file-shaped `MemoryPluginRuntime` contract st
 Derive provider types from the public `MemoryPluginCapability`:
 
 ```ts
-import type { MemoryPluginCapability } from "o/plugin-sdk/memory-host-core";
+import type { MemoryPluginCapability } from "aurotrone/plugin-sdk/memory-host-core";
 
 type MemoryProviderRuntime = NonNullable<MemoryPluginCapability["providerRuntime"]>;
 type MemoryProviderOpenResult = Awaited<ReturnType<MemoryProviderRuntime["open"]>>;
@@ -323,7 +323,7 @@ const providerRuntime: MemoryProviderRuntime = {
 
 ## Memory host event diagnostics
 
-`readMemoryHostEventRecords` from `o/plugin-sdk/memory-host-events` accepts an optional `type`
+`readMemoryHostEventRecords` from `aurotrone/plugin-sdk/memory-host-events` accepts an optional `type`
 filter, applied before `limit`. For example, `type: "memory.recall.recorded"` with `limit: 1` returns
 the latest recall event.
 

@@ -1,7 +1,7 @@
 # Replay a July 2026 config upgrade
 
 Contributor notes for the Doctor config migrations documented at
-https://docs.aurotrone.eu.cc/gateway/doctor/config-migrations.
+https://docs.aurotrone.ai/gateway/doctor/config-migrations.
 
 From a source checkout with its pnpm dependencies installed, run:
 

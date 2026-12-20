@@ -1,15 +1,15 @@
-import type { AcpRuntimeEvent } from "@aurotrone/acpx-cli/runtime";
+import type { AcpRuntimeEvent } from "acpx/runtime";
 import {
   createAgentHarnessToolCallMessage,
   createAgentHarnessToolResultMessage,
   truncateNativeToolTranscriptText,
-} from "o/plugin-sdk/agent-harness-attempt-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
 import {
   projectAgentToolActivity,
   type AgentHarnessAttemptParamsV2,
   type AgentMessage,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 type ToolCallEvent = Extract<AcpRuntimeEvent, { type: "tool_call" }>;
 type AgentEvent = Parameters<NonNullable<AgentHarnessAttemptParamsV2["onAgentEvent"]>>[0];
@@ -45,12 +45,12 @@ function readOutput(event: ToolCallEvent): string | undefined {
 export function createAcpToolCallProjection(params: {
   label: string;
   emit: (event: AgentEvent) => Promise<void>;
-  oToolTitles?: ReadonlyMap<string, string>;
+  aurotroneToolTitles?: ReadonlyMap<string, string>;
   /** Reports whether assistant text was published since the previous tool start. */
   takeFollowsAssistantText?: () => boolean;
 }) {
   const calls = new Map<string, ToolCall>();
-  const names = new Set(params.oToolTitles?.values());
+  const names = new Set(params.aurotroneToolTitles?.values());
   const unwrap = (ev: ToolCallEvent, input?: Record<string, unknown>, call?: ToolCall) => {
     if ((ev.kind ?? call?.transportKind) === "execute" && input?.ServerName === "aurotrone") {
       const name = typeof input.ToolName === "string" ? input.ToolName.trim() : "";
@@ -68,7 +68,7 @@ export function createAcpToolCallProjection(params: {
       }
     }
     const eager =
-      params.oToolTitles?.get(ev.title ?? "") ?? (call?.unwrapped ? call.name : undefined);
+      params.aurotroneToolTitles?.get(ev.title ?? "") ?? (call?.unwrapped ? call.name : undefined);
     return eager && input?.ServerName === undefined
       ? { name: eager, args: input ?? {}, complete: Object.keys(input ?? {}).length > 0 }
       : undefined;

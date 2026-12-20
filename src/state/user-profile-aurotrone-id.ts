@@ -1,58 +1,58 @@
-import { executeExistingOStateRead } from "./o-state-db-readonly.js";
-import type { OStateDatabaseOptions } from "./o-state-db.js";
-import type { OIdUserProfiles } from "./user-profile-o-id.types.js";
+import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
+import type { AurotroneIdUserProfiles } from "./user-profile-aurotrone-id.types.js";
 
 export {
-  ensureCanonicalUserProfileForOIdIdentity,
-  linkCanonicalOIdUserProfile,
-  unlinkCanonicalOIdUserProfile,
+  ensureCanonicalUserProfileForAurotroneIdIdentity,
+  linkCanonicalAurotroneIdUserProfile,
+  unlinkCanonicalAurotroneIdUserProfile,
 } from "./user-profile-writes.js";
 
-export async function readOIdInviteProfiles(
-  options: Pick<OStateDatabaseOptions, "path" | "env"> = {},
+export async function readAurotroneIdInviteProfiles(
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
 ): Promise<Array<{ id: string; displayName: string | null }>> {
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     options,
-    { type: "userProfiles.AurotroneId.inviteCandidates", input: {} },
+    { type: "userProfiles.openAuroId.inviteCandidates", input: {} },
     { current: true },
   );
   return reply?.profiles ?? [];
 }
 
-export async function readOIdUserProfiles(
+export async function readAurotroneIdUserProfiles(
   accountIds: readonly string[],
-  options: Pick<OStateDatabaseOptions, "path" | "env"> = {},
-): Promise<OIdUserProfiles> {
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
+): Promise<AurotroneIdUserProfiles> {
   if (!accountIds.length) {
     return {};
   }
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     options,
-    { type: "userProfiles.AurotroneId.read", input: { accountIds: [...accountIds] } },
+    { type: "userProfiles.openAuroId.read", input: { accountIds: [...accountIds] } },
     { current: true },
   );
   return reply?.profiles ?? {};
 }
 
-export async function readOIdLinkedProfile(
+export async function readAurotroneIdLinkedProfile(
   accountId: string,
-  options: Pick<OStateDatabaseOptions, "path" | "env"> = {},
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
 ): Promise<{ profileId: string; updatedAt: number } | null> {
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     options,
-    { type: "userProfiles.AurotroneId.linkedProfile", input: { accountId } },
+    { type: "userProfiles.openAuroId.linkedProfile", input: { accountId } },
     { current: true },
   );
   return reply?.profile ?? null;
 }
 
-export async function readOIdLinksOfProfile(
+export async function readAurotroneIdLinksOfProfile(
   profileId: string,
-  options: Pick<OStateDatabaseOptions, "path" | "env"> = {},
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
 ): Promise<Array<{ accountId: string; email: string | null }>> {
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     options,
-    { type: "userProfiles.AurotroneId.linksOf", input: { profileId } },
+    { type: "userProfiles.openAuroId.linksOf", input: { profileId } },
     { current: true },
   );
   return reply?.links ?? [];

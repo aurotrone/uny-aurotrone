@@ -18,12 +18,12 @@ const sampleEvery = positiveInteger("AUROTRONE_ASYNC_CONTEXT_PROBE_SAMPLE_EVERY"
 const intervalMs = positiveInteger("AUROTRONE_ASYNC_CONTEXT_PROBE_INTERVAL_MS", 30_000);
 const NativeStorage = asyncHooks.AsyncLocalStorage;
 const nativeEnterWith = Function.prototype.call.bind(NativeStorage.prototype.enterWith);
-const root = new asyncHooks.AsyncResource("OAsyncContextProbeValidation");
+const root = new asyncHooks.AsyncResource("AurotroneAsyncContextProbeValidation");
 const frameSymbol = Object.getOwnPropertySymbols(root).find((key) =>
   String(key).includes("context_frame"),
 );
 function currentFrame() {
-  const resource = new asyncHooks.AsyncResource("OAsyncContextProbeSample");
+  const resource = new asyncHooks.AsyncResource("AurotroneAsyncContextProbeSample");
   const frame = resource[frameSymbol];
   resource.emitDestroy();
   return frame;
@@ -141,7 +141,7 @@ NativeStorage.prototype.enterWith = function (value) {
 function flush() {
   const mean = (sum, count) => (count ? sum / count : null);
   const report = {
-    format: "o-async-context-probe-v1",
+    format: "aurotrone-async-context-probe-v1",
     node: process.version,
     pid: process.pid,
     startedAt,

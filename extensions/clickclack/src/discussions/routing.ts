@@ -1,5 +1,5 @@
-import type { PluginRuntime } from "o/plugin-sdk/core";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
 import type { CoreConfig } from "../types.js";
 import { hasPendingDiscussionOpenForDestination } from "./binding-generation.js";
 import {

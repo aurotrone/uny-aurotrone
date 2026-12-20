@@ -1,18 +1,18 @@
 import CoreGraphics
 import Foundation
 import ImageIO
-import OKit
+import AurotroneKit
 import UniformTypeIdentifiers
 import XCTest
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 private actor AttachmentSendCapture {
-    private(set) var attachments: [OChatAttachmentPayload] = []
+    private(set) var attachments: [AurotroneChatAttachmentPayload] = []
     private(set) var message: String?
     private(set) var sends = 0
     let sent = AttachmentGate()
 
-    func store(_ attachments: [OChatAttachmentPayload], message: String) async {
+    func store(_ attachments: [AurotroneChatAttachmentPayload], message: String) async {
         self.attachments = attachments
         self.message = message
         self.sends += 1
@@ -27,7 +27,7 @@ private actor AttachmentSendCapture {
         self.sends
     }
 
-    func first() -> OChatAttachmentPayload? {
+    func first() -> AurotroneChatAttachmentPayload? {
         self.attachments.first
     }
 }
@@ -93,7 +93,7 @@ private final class AttachmentOwnerActivity {
     var isActive = true
 }
 
-private struct AttachmentProcessingTransport: OChatTransport {
+private struct AttachmentProcessingTransport: AurotroneChatTransport {
     let capture: AttachmentSendCapture?
     let healthGate: AttachmentGate?
     let failsAmbiguously: Bool
@@ -120,9 +120,9 @@ private struct AttachmentProcessingTransport: OChatTransport {
         self.routeLeasePlan = routeLeasePlan
     }
 
-    func requestHistory(sessionKey _: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey _: String) async throws -> AurotroneChatHistoryPayload {
         if self.returnsEmptyHistory {
-            return OChatHistoryPayload(
+            return AurotroneChatHistoryPayload(
                 sessionKey: "main",
                 sessionId: "session-main",
                 messages: [],
@@ -136,7 +136,7 @@ private struct AttachmentProcessingTransport: OChatTransport {
         message: String,
         thinking _: String,
         idempotencyKey: String,
-        attachments: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         await self.capture?.store(attachments, message: message)
         if self.failsAmbiguously {
@@ -145,7 +145,7 @@ private struct AttachmentProcessingTransport: OChatTransport {
                 code: 9,
                 userInfo: [NSLocalizedDescriptionKey: "Connection lost"])
         }
-        return OChatSendResponse(runId: idempotencyKey, status: self.responseStatus)
+        return AurotroneChatSendResponse(runId: idempotencyKey, status: self.responseStatus)
     }
 
     func requestHealth(timeoutMs _: Int) async throws -> Bool {
@@ -156,12 +156,12 @@ private struct AttachmentProcessingTransport: OChatTransport {
     func listSessions(
         limit _: Int?,
         search _: String?,
-        archived _: Bool) async throws -> OChatSessionsListResponse
+        archived _: Bool) async throws -> AurotroneChatSessionsListResponse
     {
-        OChatSessionsListResponse(ts: nil, path: nil, count: 0, defaults: nil, sessions: [])
+        AurotroneChatSessionsListResponse(ts: nil, path: nil, count: 0, defaults: nil, sessions: [])
     }
 
-    func acquireOutboxRouteLease() async -> OChatTransportRouteLeaseResult {
+    func acquireOutboxRouteLease() async -> AurotroneChatTransportRouteLeaseResult {
         let availability: AttachmentRouteLeaseAvailability = if let routeLeasePlan {
             await routeLeasePlan.next()
         } else {
@@ -172,13 +172,13 @@ private struct AttachmentProcessingTransport: OChatTransport {
             return .unavailable(reason: nil)
         case .unsupported:
             return .unavailable(
-                reason: OChatTransportUpgradeMessage.routingContract,
+                reason: AurotroneChatTransportUpgradeMessage.routingContract,
                 allowsLiveSend: true)
         case .available:
             break
         }
         let transport = self
-        return .available(OChatTransportRouteLease(
+        return .available(AurotroneChatTransportRouteLease(
             sendTargetedMessage: { sessionKey, target, message, thinking, idempotencyKey, attachments in
                 try await transport.sendMessage(
                     sessionKey: sessionKey,
@@ -193,23 +193,23 @@ private struct AttachmentProcessingTransport: OChatTransport {
             }))
     }
 
-    func events() -> AsyncStream<OChatTransportEvent> {
+    func events() -> AsyncStream<AurotroneChatTransportEvent> {
         AsyncStream { _ in }
     }
 }
 
-private func makeAttachmentOutbox() throws -> OChatSQLiteTranscriptCache {
+private func makeAttachmentOutbox() throws -> AurotroneChatSQLiteTranscriptCache {
     let directory = FileManager.default.temporaryDirectory
         .appendingPathComponent("attachment-outbox-\(UUID().uuidString)", isDirectory: true)
-    return try OClientDatabases(directoryURL: directory).store(gatewayID: "attachment-tests")
+    return try AurotroneClientDatabases(directoryURL: directory).store(gatewayID: "attachment-tests")
 }
 
 @MainActor
 private func makeDurableAttachmentViewModel(
     transport: AttachmentProcessingTransport,
-    outbox: OChatSQLiteTranscriptCache) -> OChatViewModel
+    outbox: AurotroneChatSQLiteTranscriptCache) -> AurotroneChatViewModel
 {
-    OChatViewModel(
+    AurotroneChatViewModel(
         sessionKey: "main",
         transport: transport,
         transcriptCache: outbox,
@@ -266,7 +266,7 @@ final class ChatViewModelAttachmentTests: XCTestCase {
     func testImageAttachmentsAreProcessedBeforeStaging() async throws {
         let imageData = try makeChatAttachmentJPEG(width: 3000, height: 4000)
         let viewModel = await MainActor.run {
-            OChatViewModel(sessionKey: "main", transport: AttachmentProcessingTransport())
+            AurotroneChatViewModel(sessionKey: "main", transport: AttachmentProcessingTransport())
         }
 
         await MainActor.run {
@@ -299,7 +299,7 @@ final class ChatViewModelAttachmentTests: XCTestCase {
         try data.write(to: fileURL)
         defer { try? FileManager.default.removeItem(at: fileURL) }
         let viewModel = await MainActor.run {
-            OChatViewModel(
+            AurotroneChatViewModel(
                 sessionKey: "main",
                 transport: AttachmentProcessingTransport(capture: capture))
         }
@@ -332,7 +332,7 @@ final class ChatViewModelAttachmentTests: XCTestCase {
         let data = Data("voice-note-data".utf8)
         try data.write(to: fileURL)
         let viewModel = await MainActor.run {
-            OChatViewModel(sessionKey: "main", transport: AttachmentProcessingTransport())
+            AurotroneChatViewModel(sessionKey: "main", transport: AttachmentProcessingTransport())
         }
 
         await viewModel.addVoiceNoteAttachment(fileURL: fileURL, durationSeconds: 8.4)
@@ -361,7 +361,7 @@ final class ChatViewModelAttachmentTests: XCTestCase {
             .appendingPathComponent("voice-note-oversize.m4a")
         try Data(repeating: 0x41, count: 5_000_001).write(to: fileURL)
         let viewModel = await MainActor.run {
-            OChatViewModel(sessionKey: "main", transport: AttachmentProcessingTransport())
+            AurotroneChatViewModel(sessionKey: "main", transport: AttachmentProcessingTransport())
         }
 
         await viewModel.addVoiceNoteAttachment(fileURL: fileURL, durationSeconds: 180)
@@ -377,7 +377,7 @@ final class ChatViewModelAttachmentTests: XCTestCase {
             .appendingPathComponent("voice-note-malformed-duration.m4a")
         try Data("voice-note".utf8).write(to: fileURL)
         let viewModel = await MainActor.run {
-            OChatViewModel(sessionKey: "main", transport: AttachmentProcessingTransport())
+            AurotroneChatViewModel(sessionKey: "main", transport: AttachmentProcessingTransport())
         }
 
         await viewModel.addVoiceNoteAttachment(fileURL: fileURL, durationSeconds: .infinity)
@@ -390,12 +390,12 @@ final class ChatViewModelAttachmentTests: XCTestCase {
         let state = await MainActor.run {
             let oldContract = "per-sender|main|main"
             let newContract = "per-sender|work-main|main"
-            let contractViewModel = OChatViewModel(
+            let contractViewModel = AurotroneChatViewModel(
                 sessionKey: "main",
                 transport: AttachmentProcessingTransport(),
                 activeAgentId: "main",
                 sessionRoutingContract: oldContract)
-            let contractAttachment = OPendingAttachment(
+            let contractAttachment = AurotronePendingAttachment(
                 url: nil,
                 data: Data("contract".utf8),
                 fileName: "contract.m4a",
@@ -407,12 +407,12 @@ final class ChatViewModelAttachmentTests: XCTestCase {
             contractViewModel.syncActiveAgentId("main")
             contractViewModel.removeAttachment(contractAttachment.id)
 
-            let agentViewModel = OChatViewModel(
+            let agentViewModel = AurotroneChatViewModel(
                 sessionKey: "main",
                 transport: AttachmentProcessingTransport(),
                 activeAgentId: "main",
                 sessionRoutingContract: oldContract)
-            let agentAttachment = OPendingAttachment(
+            let agentAttachment = AurotronePendingAttachment(
                 url: nil,
                 data: Data("agent".utf8),
                 fileName: "agent.m4a",
@@ -439,7 +439,7 @@ final class ChatViewModelAttachmentTests: XCTestCase {
 
     func testAttachmentStagingPinsSessionAndIdentityUntilItFinishes() async {
         let state = await MainActor.run {
-            let viewModel = OChatViewModel(
+            let viewModel = AurotroneChatViewModel(
                 sessionKey: "main",
                 transport: AttachmentProcessingTransport(),
                 activeAgentId: "main",
@@ -480,7 +480,7 @@ final class ChatViewModelAttachmentTests: XCTestCase {
     func testRecordingPinsSessionAndIdentityUntilItEnds() async {
         let state = await MainActor.run {
             let ownerActivity = AttachmentOwnerActivity()
-            let viewModel = OChatViewModel(
+            let viewModel = AurotroneChatViewModel(
                 sessionKey: "main",
                 transport: AttachmentProcessingTransport(),
                 activeAgentId: "main",
@@ -522,11 +522,11 @@ final class ChatViewModelAttachmentTests: XCTestCase {
     func testAttachmentSendWithoutOutboxUsesLiveTransport() async throws {
         let capture = AttachmentSendCapture()
         let viewModel = await MainActor.run {
-            let viewModel = OChatViewModel(
+            let viewModel = AurotroneChatViewModel(
                 sessionKey: "main",
                 transport: AttachmentProcessingTransport(capture: capture))
             viewModel.attachments = [
-                OPendingAttachment(
+                AurotronePendingAttachment(
                     url: nil,
                     data: Data("fixture-voice-note".utf8),
                     fileName: "fixture.m4a",
@@ -581,7 +581,7 @@ final class ChatViewModelAttachmentTests: XCTestCase {
         XCTAssertFalse(bootstrapState.1)
         await MainActor.run {
             viewModel.attachments = [
-                OPendingAttachment(
+                AurotronePendingAttachment(
                     url: nil,
                     data: Data("legacy-voice-note".utf8),
                     fileName: "legacy.m4a",
@@ -622,7 +622,7 @@ final class ChatViewModelAttachmentTests: XCTestCase {
         XCTAssertTrue(bootstrapState.0)
         XCTAssertFalse(bootstrapState.1)
         let attachmentID = await MainActor.run {
-            let attachment = OPendingAttachment(
+            let attachment = AurotronePendingAttachment(
                 url: nil,
                 data: attachmentData,
                 fileName: "retry.jpg",
@@ -676,7 +676,7 @@ final class ChatViewModelAttachmentTests: XCTestCase {
                     durableOutboxAvailable: false),
                 outbox: outbox)
             viewModel.attachments = [
-                OPendingAttachment(
+                AurotronePendingAttachment(
                     url: nil,
                     data: Data("restore-race".utf8),
                     fileName: "restore-race.m4a",
@@ -704,14 +704,14 @@ final class ChatViewModelAttachmentTests: XCTestCase {
         let capture = AttachmentSendCapture()
         let attachmentData = Data("retry-voice-note".utf8)
         let viewModel = await MainActor.run {
-            OChatViewModel(
+            AurotroneChatViewModel(
                 sessionKey: "main",
                 transport: AttachmentProcessingTransport(
                     capture: capture,
                     failsAmbiguously: true))
         }
         let attachmentID = await MainActor.run {
-            let attachment = OPendingAttachment(
+            let attachment = AurotronePendingAttachment(
                 url: nil,
                 data: attachmentData,
                 fileName: "retry.m4a",
@@ -780,8 +780,8 @@ final class ChatViewModelAttachmentTests: XCTestCase {
         let healthGate = AttachmentGate()
         let transport = AttachmentProcessingTransport(capture: capture, healthGate: healthGate)
         let (viewModel, draftAttachmentID) = await MainActor.run {
-            let viewModel = OChatViewModel(sessionKey: "main", transport: transport)
-            let draftAttachment = OPendingAttachment(
+            let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: transport)
+            let draftAttachment = AurotronePendingAttachment(
                 url: nil,
                 data: Data("draft-audio".utf8),
                 fileName: "draft.m4a",
@@ -797,7 +797,7 @@ final class ChatViewModelAttachmentTests: XCTestCase {
         await MainActor.run {
             viewModel.removeAttachment(draftAttachmentID)
             viewModel.attachments.append(
-                OPendingAttachment(
+                AurotronePendingAttachment(
                     url: nil,
                     data: Data("replacement-audio".utf8),
                     fileName: "replacement.m4a",
@@ -820,12 +820,12 @@ final class ChatViewModelAttachmentTests: XCTestCase {
     @MainActor
     func testAmbiguousVoiceNoteSurvivesViewModelRecreation() async throws {
         let outbox = try makeAttachmentOutbox()
-        var firstViewModel: OChatViewModel? = await MainActor.run {
+        var firstViewModel: AurotroneChatViewModel? = await MainActor.run {
             let viewModel = makeDurableAttachmentViewModel(
                 transport: AttachmentProcessingTransport(failsAmbiguously: true),
                 outbox: outbox)
             viewModel.attachments = [
-                OPendingAttachment(
+                AurotronePendingAttachment(
                     url: nil,
                     data: Data("durable-voice-note".utf8),
                     fileName: "durable.m4a",
@@ -843,7 +843,7 @@ final class ChatViewModelAttachmentTests: XCTestCase {
         let persistedCommands = await outbox.loadCommands()
         let persisted = try XCTUnwrap(persistedCommands.first)
         XCTAssertEqual(persisted.status, .failed)
-        XCTAssertEqual(persisted.lastError, OChatSQLiteTranscriptCache.outboxUnconfirmedError)
+        XCTAssertEqual(persisted.lastError, AurotroneChatSQLiteTranscriptCache.outboxUnconfirmedError)
         XCTAssertEqual(persisted.attachments.first?.data, Data("durable-voice-note".utf8))
         XCTAssertEqual(persisted.attachments.first?.durationSeconds, 42)
 
@@ -877,7 +877,7 @@ final class ChatViewModelAttachmentTests: XCTestCase {
                 transport: AttachmentProcessingTransport(),
                 outbox: outbox)
             viewModel.attachments = [
-                OPendingAttachment(
+                AurotronePendingAttachment(
                     url: nil,
                     data: Data("confirmed-voice-note".utf8),
                     fileName: "confirmed.m4a",
@@ -894,10 +894,10 @@ final class ChatViewModelAttachmentTests: XCTestCase {
         let command = try XCTUnwrap(awaitingCommands.first)
         XCTAssertEqual(command.status, .awaitingConfirmation)
         let canonical = try JSONDecoder().decode(
-            OChatMessage.self,
+            AurotroneChatMessage.self,
             from: Data(
                 """
-                {"role":"user","content":"See attached.","__o":{"idempotencyKey":"\(command
+                {"role":"user","content":"See attached.","__aurotrone":{"idempotencyKey":"\(command
                     .id):user"},"MediaPaths":["media/inbound/media-1.m4a"],"MediaTypes":["audio/mp4"]}
                 """.utf8))
         await viewModel.confirmOutboxCommandsNow(in: [canonical])
@@ -914,30 +914,30 @@ final class ChatViewModelAttachmentTests: XCTestCase {
 
     @MainActor
     func testCanonicalVoiceNotePreservesOptimisticDuration() throws {
-        let localAudio = OChatMessageContent(
+        let localAudio = AurotroneChatMessageContent(
             type: "file",
             text: nil,
             mimeType: "audio/mp4",
             fileName: "voice-note-local.m4a",
             durationSeconds: 14.6,
             content: AnyCodable("local"))
-        let existing = OChatMessage(
+        let existing = AurotroneChatMessage(
             role: "user",
             content: [localAudio],
             timestamp: nil,
             idempotencyKey: "run:user")
         let incoming = try JSONDecoder().decode(
-            OChatMessage.self,
+            AurotroneChatMessage.self,
             from: Data(
                 #"""
                 {"role":"user","content":[
                     {"type":"text","text":"See attached."},
                     {"type":"file","mimeType":"audio/mp4","fileName":"media-1.m4a",
                      "runId":"voice-run","preview":{"title":"Voice transcript"}}
-                ],"__o":{"idempotencyKey":"run:user"}}
+                ],"__aurotrone":{"idempotencyKey":"run:user"}}
                 """#.utf8))
 
-        let adopted = OChatViewModel.adoptingCanonicalMessage(incoming, over: existing)
+        let adopted = AurotroneChatViewModel.adoptingCanonicalMessage(incoming, over: existing)
 
         let audio = try XCTUnwrap(adopted.content.first { $0.mimeType == "audio/mp4" })
         XCTAssertEqual(audio.fileName, "media-1.m4a")

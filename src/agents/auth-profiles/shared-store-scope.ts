@@ -1,4 +1,4 @@
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { captureAuthProfileCredentialAuthority } from "../../state/user-model-account-authority.js";
 import { resolveSharedAuthStoreOwnershipAsync } from "./path-resolve.async.js";
 import { resolveSharedAuthStoreOwnership } from "./path-resolve.js";
@@ -14,7 +14,7 @@ export async function prepareScopedSharedAuthProfileStore(env: NodeJS.ProcessEnv
   sharedStore: AuthProfileStore | undefined;
   assertCurrent: () => void;
 }> {
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   const ownership = await resolveSharedAuthStoreOwnershipAsync(context);
   let sharedStore: AuthProfileStore | undefined;
   if (ownership.location === "state-db") {
@@ -49,7 +49,7 @@ export async function prepareScopedSharedAuthProfileCredentialRead(
   env: NodeJS.ProcessEnv,
   profileId: string,
 ): Promise<() => AuthProfileCredential | undefined> {
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   const authority = captureAuthProfileCredentialAuthority(
     context,
     {

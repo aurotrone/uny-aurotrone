@@ -9,10 +9,10 @@ import { getAdmittedSqliteSchemaFacts } from "../infra/sqlite-schema-facts.js";
 import {
   publishAgentSchemaMetadata,
   readExistingAgentSchemaMeta,
-} from "./o-agent-db-metadata.js";
-import { agentDatabaseValidationKey } from "./o-agent-db-validation-facts.js";
+} from "./aurotrone-agent-db-metadata.js";
+import { agentDatabaseValidationKey } from "./aurotrone-agent-db-validation-facts.js";
 
-export function stageOAgentDatabaseSchemaExtension(db: DatabaseSync): void {
+export function stageAurotroneAgentDatabaseSchemaExtension(db: DatabaseSync): void {
   const validation = getSqliteDatabaseAdmission(db, agentDatabaseValidationKey);
   if (!validation?.schema || Atomics.load(new Int32Array(validation.schema.valid), 0) !== 1) {
     return;

@@ -37,7 +37,7 @@ import {
   expectedPackageBuildCommit,
   expectedPackageTargetVersion,
   ensureSmokeGuestRuntime,
-  extractLastOVersion,
+  extractLastAurotroneVersion,
   installSmokeRuntimeCompanions,
   npmRegistryEnv,
   packAndServeSmokeArtifact,
@@ -64,7 +64,7 @@ const defaultOptions = (): LinuxOptions => ({
   ...smokeDefaultOptions,
   apiKeyEnv: undefined,
   hostPort: 18427,
-  installUrl: "https://o.ai/install.sh",
+  installUrl: "https://aurotrone.ai/install.sh",
   snapshotHint: "fresh",
   vmName: "Ubuntu 26.04",
   vmNameExplicit: false,
@@ -83,7 +83,7 @@ Options:
   --model <provider/model>    Override the model used for the agent-turn smoke.
   --api-key-env <var>        Host env var name for provider API key.
   --openai-api-key-env <var> Alias for --api-key-env (backward compatible)
-  --install-url <url>        Installer URL for latest release. Default: https://o.ai/install.sh
+  --install-url <url>        Installer URL for latest release. Default: https://aurotrone.ai/install.sh
   --host-port <port>         Host HTTP port for current-main tgz. Default: 18427
   --host-ip <ip>             Override Parallels host IP.
   --latest-version <ver>     Override npm latest version lookup.
@@ -139,9 +139,9 @@ class LinuxSmoke extends SmokeRunController<LinuxOptions> {
   }
 
   async run(): Promise<void> {
-    this.runDir = await makeTempDir("o-parallels-linux.");
+    this.runDir = await makeTempDir("aurotrone-parallels-linux.");
     this.phases = new PhaseRunner(this.runDir);
-    this.tgzDir = await makeTempDir("o-parallels-linux-tgz.");
+    this.tgzDir = await makeTempDir("aurotrone-parallels-linux-tgz.");
     try {
       this.options.vmName = resolveUbuntuVmName(this.options.vmName, this.options.vmNameExplicit);
       validateSnapshotRestoreMode(this.options.mode, "Linux smoke");
@@ -207,7 +207,7 @@ class LinuxSmoke extends SmokeRunController<LinuxOptions> {
       );
     }
     await this.phases.phase(`${lane}.install-main`, 420, () =>
-      this.installMainTgz(`o-main-${lane}.tgz`),
+      this.installMainTgz(`aurotrone-main-${lane}.tgz`),
     );
     this.status[`${lane}Version`] = await this.extractLastVersion(`${lane}.install-main`);
     await this.phases.phase(`${lane}.verify-main-version`, 90, () => this.verifyTargetVersion());
@@ -331,16 +331,16 @@ pkill -f '[o]penauro-gateway' >/dev/null 2>&1 || true
 pkill -f '[o]penauro.mjs gateway' >/dev/null 2>&1 || true
 npm uninstall -g aurotrone >/dev/null 2>&1 || true
 rm -rf /root/.aurotrone /root/.npm/_cacache
-rm -f /tmp/o-parallels-linux-gateway.log`);
+rm -f /tmp/aurotrone-parallels-linux-gateway.log`);
   }
 
   private installLatestRelease(): void {
-    this.downloadGuestFile(this.options.installUrl, "/tmp/o-install.sh");
+    this.downloadGuestFile(this.options.installUrl, "/tmp/aurotrone-install.sh");
     this.guest.exec([
       "/usr/bin/env",
       "AUROTRONE_NO_ONBOARD=1",
       "bash",
-      "/tmp/o-install.sh",
+      "/tmp/aurotrone-install.sh",
       ...(this.options.installVersion ? ["--version", this.options.installVersion] : []),
       "--no-onboard",
     ]);
@@ -399,7 +399,7 @@ mkdir -p "$plugin_dir"
 cat >"$plugin_dir/package.json" <<'JSON'
 {"name":"@aurotrone/test-bad-plugin","version":"1.0.0","aurotrone":{"extensions":["./index.cjs"],"setupEntry":"./setup-entry.cjs"}}
 JSON
-cat >"$plugin_dir/o.plugin.json" <<'JSON'
+cat >"$plugin_dir/aurotrone.plugin.json" <<'JSON'
 {"id":"test-bad-plugin","configSchema":{"type":"object","additionalProperties":false,"properties":{}},"channels":["test-bad-plugin"]}
 JSON
 cat >"$plugin_dir/index.cjs" <<'JS'
@@ -438,12 +438,12 @@ PY`);
     const bonjourEnv = this.disableBonjour ? " AUROTRONE_DISABLE_BONJOUR=1" : "";
     this.guest.bash(
       String.raw`pkill -f "aurotrone gateway run" >/dev/null 2>&1 || true
-rm -f /tmp/o-parallels-linux-gateway.log
+rm -f /tmp/aurotrone-parallels-linux-gateway.log
 setsid sh -lc ` +
         shellQuote(
           `exec env AUROTRONE_HOME=/root AUROTRONE_STATE_DIR=/root/.aurotrone AUROTRONE_CONFIG_PATH=/root/.aurotrone/aurotrone.json AUROTRONE_ALLOW_ROOT=1${bonjourEnv} ${this.auth.apiKeyEnv}=${shellQuote(
             this.auth.apiKeyValue,
-          )} aurotrone gateway run --bind loopback --port 18789 --force >/tmp/o-parallels-linux-gateway.log 2>&1`,
+          )} aurotrone gateway run --bind loopback --port 18789 --force >/tmp/aurotrone-parallels-linux-gateway.log 2>&1`,
         ) +
         String.raw` >/dev/null 2>&1 < /dev/null &`,
     );
@@ -546,7 +546,7 @@ ${posixAgentTurnScript({
   }
 
   private async extractLastVersion(phaseId: string): Promise<string> {
-    return await extractLastOVersion(
+    return await extractLastAurotroneVersion(
       this.runDir,
       phaseId,
       /(Aurotrone [^\r\n]+ \([0-9a-f]{7,}\))/g,

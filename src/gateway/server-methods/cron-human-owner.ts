@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../../packages/gateway-protocol/src/schema/user-profile-constants.js";
 import { resolveAgentMainSessionKey } from "../../config/sessions/main-session.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveCronJobEffectiveAgentId } from "../../cron/agent-id.js";
 import {
   CronJobConfigRevisionConflictError,
@@ -11,16 +11,16 @@ import { resolveCronSessionTargetSessionKey } from "../../cron/session-target.js
 import { cronUpdateRequiresStreamExecAuthority } from "../../cron/stream-exec-authority.js";
 import type { CronJob, CronJobPatch, CronStoredJob } from "../../cron/types.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
-import { isOIdEnabled } from "../../shared/o-id-policy.js";
+import { isAurotroneIdEnabled } from "../../shared/aurotrone-id-policy.js";
 import { operatorScopeSatisfied } from "../../shared/operator-scope-compat.js";
 import { prepareUserProfileSelectionAuthority } from "../../state/user-channel-identity-operations.js";
 import { readResidentUserProfileId } from "../../state/user-profile-list.js";
-import { resolveOIdOwnerProfile } from "../o-id/owner-account.js";
-import { sameScheduleLineage } from "../o-id/schedule-lineage.js";
+import { resolveAurotroneIdOwnerProfile } from "../aurotrone-id/owner-account.js";
+import { sameScheduleLineage } from "../aurotrone-id/schedule-lineage.js";
 import {
   currentOwnerDevicePrincipal,
-  type OIdTunnelPrincipal,
-} from "../o-id/tunnel-principal.js";
+  type AurotroneIdTunnelPrincipal,
+} from "../aurotrone-id/tunnel-principal.js";
 import { CronPermissionRefusal } from "../operator-refusal.js";
 import { authorizeGatewaySessionCreation } from "../operator-role-policy.js";
 import { authorizePreparedSessionMutation } from "../session-sharing-policy.js";
@@ -65,10 +65,10 @@ export function isDirectCronOwnerClient(client: GatewayClient | null | undefined
 
 export function matchesSharedCronOwner(
   job: CronStoredJob,
-  authority: OIdTunnelPrincipal["authority"],
+  authority: AurotroneIdTunnelPrincipal["authority"],
 ): boolean {
   const source = job.operatorSource?.source.snapshot;
-  const saved = source?.oIdPrincipal;
+  const saved = source?.aurotroneIdPrincipal;
   return Boolean(
     authority &&
     job.ownerProfileId === GATEWAY_OWNER_PROFILE_ID &&
@@ -132,7 +132,7 @@ export function cronViewerAccess(
   const canManage = Boolean(current && human.canManage(current));
   const pending = view.pendingOwnerProfileId;
   const shared = pending === GATEWAY_OWNER_PROFILE_ID;
-  if (!pending || (!shared && !current?.AurotroneIdSuspension)) {
+  if (!pending || (!shared && !current?.openAuroIdSuspension)) {
     return { canManage };
   }
   const offer =
@@ -141,7 +141,7 @@ export function cronViewerAccess(
     resolveCronJobConfigRevision(current) === view.configRevision
       ? current
       : undefined;
-  const blocked = offer?.AurotroneIdSuspension;
+  const blocked = offer?.openAuroIdSuspension;
   return {
     canManage,
     ...(blocked ? { transferBlockedBySuspension: true } : {}),
@@ -171,7 +171,7 @@ export async function assertSharedOwnerAssignment(
   human: HumanCronAccess,
   job: CronStoredJob,
   patch: CronJobPatch,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   acceptanceRevision?: string,
 ): Promise<void> {
   if (job.pendingOwnerProfileId === GATEWAY_OWNER_PROFILE_ID) {
@@ -204,12 +204,12 @@ export async function assertSharedOwnerAssignment(
     );
   }
   if (job.enabled || human.profileId !== GATEWAY_OWNER_PROFILE_ID) {
-    if (!isOIdEnabled(cfg.gateway?.oId)) {
+    if (!isAurotroneIdEnabled(cfg.gateway?.aurotroneId)) {
       throw new TypeError(
         "Aurotrone ID is disabled. Select an available personal profile instead of Shared owner.",
       );
     }
-    if (await resolveOIdOwnerProfile()) {
+    if (await resolveAurotroneIdOwnerProfile()) {
       throw new TypeError(
         "The Aurotrone ID owner signs in with a linked profile. Select that profile instead of Shared owner.",
       );
@@ -346,7 +346,7 @@ export function assertHumanCronExecutionAccess(
 export async function assertHumanCronTargetAccess(
   client: GatewayClient | null,
   human: HumanCronAccess,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   previous: CronJob,
   next: CronStoredJob,
   defaultAgentId?: string,

@@ -14,9 +14,9 @@ import { refreshCostUsageCacheForAgent } from "../../infra/session-cost-usage-ag
 import { readSessionCostUsageRollupRowsInDatabase } from "../../infra/session-cost-usage-cache.kernel.js";
 import { prepareSessionCostUsageRefreshLock } from "../../infra/session-cost-usage-cache.sqlite.js";
 import type { SessionsUsageResult } from "../../shared/usage-types.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { ensureSessionUsageTables } from "../../state/o-agent-session-usage-schema.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { ensureSessionUsageTables } from "../../state/aurotrone-agent-session-usage-schema.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { bindSessionRowProjection } from "../session-row-projection-access.js";
 import { createResidentSessionRowReader } from "../session-row-projection.test-support.js";
@@ -37,7 +37,7 @@ it("bills a compaction summary once on its charge day across rewrites, recounts 
     .spyOn(usageResultCache, "loadSessionsUsageSnapshotCached")
     .mockImplementation((snapshot) => snapshot.load());
   onTestFinished(() => uncached.mockRestore());
-  await withOTestState({ label: "compaction-summary-usage" }, async (state) => {
+  await withAurotroneTestState({ label: "compaction-summary-usage" }, async (state) => {
     await state.writeConfig({ plugins: { enabled: false } });
     await captureRuntimeConfigAsyncReader()();
     const scope = {
@@ -47,7 +47,7 @@ it("bills a compaction summary once on its charge day across rewrites, recounts 
       storePath: path.join(state.sessionsDir("main"), "sessions.json"),
     };
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: charged });
-    const { db } = openOAgentDatabase({ agentId: "main" });
+    const { db } = openAurotroneAgentDatabase({ agentId: "main" });
     ensureSessionUsageTables(db);
     const view = async () => {
       const config = getRuntimeConfig();

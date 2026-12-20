@@ -3,9 +3,9 @@ import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { expect } from "vitest";
 import { managedWorktrees } from "../agents/worktrees/service.js";
-import { borrowOStateDatabaseForAsyncRead } from "../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { borrowAurotroneStateDatabaseForAsyncRead } from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { copyGitWorkspace } from "./server.sessions.create.projects.test-support.js";
 import { disposeSessionReadContexts } from "./session-read-contexts.test-support.js";
 import { testState } from "./test-helpers.runtime-state.js";
@@ -16,12 +16,12 @@ export async function expectNonAdminWorktreeSetupIsSkipped(params: {
   prepareSessionStore: () => Promise<unknown>;
 }) {
   const suiteRead = expectDefined(
-    borrowOStateDatabaseForAsyncRead(openOStateDatabase().path),
+    borrowAurotroneStateDatabaseForAsyncRead(openAurotroneStateDatabase().path),
     "suite database read",
   );
   try {
-    await withOTestState(
-      { layout: "state-only", prefix: "o-worktree-setup-scope-" },
+    await withAurotroneTestState(
+      { layout: "state-only", prefix: "aurotrone-worktree-setup-scope-" },
       async ({ root }) => {
         const workspace = await copyGitWorkspace(params.workspaceTemplate, root);
         await fs.mkdir(path.join(workspace, ".aurotrone"), { recursive: true });

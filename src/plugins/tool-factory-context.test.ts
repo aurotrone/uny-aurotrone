@@ -13,7 +13,7 @@ import {
   bindPluginToolCallbacks,
   createPluginToolFactoryResolver,
 } from "./tool-factory-runtime.js";
-import type { OPluginToolContext, OPluginToolFactory } from "./tool-types.js";
+import type { AurotronePluginToolContext, AurotronePluginToolFactory } from "./tool-types.js";
 
 const probe = (effect: () => void, assertCurrent?: () => void) => ({
   name: "probe",
@@ -44,7 +44,7 @@ function toolRegistry(contracts: Parameters<typeof createPluginRecord>[0]["contr
 }
 
 function register(
-  factory: OPluginToolFactory | OPluginToolFactory<2>,
+  factory: AurotronePluginToolFactory | AurotronePluginToolFactory<2>,
   { memoryCapabilities = [], ...options }: ContextOptions = {},
 ) {
   const { registry, api } = toolRegistry({ tools: ["probe"] });
@@ -207,7 +207,7 @@ it.each(["probe", "records"])("checks memory audience currency for slot owner=%s
 });
 
 it("allows metadata construction but rejects V2 effects without an admitted invocation", async () => {
-  expectTypeOf<OPluginToolContext<2>["assertInvocationCurrent"]>().toEqualTypeOf<
+  expectTypeOf<AurotronePluginToolContext<2>["assertInvocationCurrent"]>().toEqualTypeOf<
     () => void
   >();
   const effect = vi.fn();

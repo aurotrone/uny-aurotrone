@@ -2,14 +2,14 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { walkDirectory } from "@aurotrone/fs-safe/walk";
-import { reclaimDefinitelyStaleFileLock } from "o/plugin-sdk/file-lock";
-import { resolveUserPath } from "o/plugin-sdk/memory-core-host-engine-fs";
-import { normalizeAgentId } from "o/plugin-sdk/routing";
+import { reclaimDefinitelyStaleFileLock } from "aurotrone/plugin-sdk/file-lock";
+import { resolveUserPath } from "aurotrone/plugin-sdk/memory-core-host-engine-fs";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
 import {
   legacyStateFileExists,
   type PluginDoctorStateMigration,
-} from "o/plugin-sdk/runtime-doctor-migrations";
-import { asOptionalObjectRecord as readLegacyObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { asOptionalObjectRecord as readLegacyObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { readDoctorAgentEntries } from "../doctor-agent-config.js";
 import {
   collectArchivedLegacyReindexFiles,
@@ -190,8 +190,8 @@ async function collectLegacyMemorySidecarSources(params: {
       return;
     }
     seen.add(key);
-    const { resolveOAgentSqlitePath } = await import("o/plugin-sdk/sqlite-runtime");
-    const agentDatabasePath = resolveOAgentSqlitePath({
+    const { resolveAurotroneAgentSqlitePath } = await import("aurotrone/plugin-sdk/sqlite-runtime");
+    const agentDatabasePath = resolveAurotroneAgentSqlitePath({
       agentId,
       env: migrationEnv,
     });
@@ -394,9 +394,9 @@ async function migrateLegacyMemorySidecarSource(params: {
   const { importLegacyMemorySidecarIndex, LegacyMemoryDerivedRowsConflictError } =
     await import("./doctor-memory-sidecar-import.js");
   const { ensureMemoryIndexSchema, loadSqliteVecExtension } =
-    await import("o/plugin-sdk/memory-core-host-engine-schema");
-  const { ensureOAgentDatabaseSchema, openNodeSqliteDatabase } =
-    await import("o/plugin-sdk/sqlite-runtime");
+    await import("aurotrone/plugin-sdk/memory-core-host-engine-schema");
+  const { ensureAurotroneAgentDatabaseSchema, openNodeSqliteDatabase } =
+    await import("aurotrone/plugin-sdk/sqlite-runtime");
   await fs.mkdir(path.dirname(params.source.agentDatabasePath), { recursive: true });
   const db = openNodeSqliteDatabase(params.source.agentDatabasePath, { allowExtension: true });
   try {
@@ -404,7 +404,7 @@ async function migrateLegacyMemorySidecarSource(params: {
       ...params.env,
       AUROTRONE_STATE_DIR: params.source.stateDir,
     };
-    ensureOAgentDatabaseSchema(db, {
+    ensureAurotroneAgentDatabaseSchema(db, {
       agentId: params.source.agentId,
       env: migrationEnv,
       path: params.source.agentDatabasePath,

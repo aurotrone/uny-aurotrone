@@ -263,11 +263,11 @@ describe("renderUpdates", () => {
       renderUpdates({
         update: {
           updateStatusRefreshing: statusChecking,
-          updateStatusBanner: { tone: "danger", text: "Couldn’t update O. build failed" },
+          updateStatusBanner: { tone: "danger", text: "Couldn’t update Aurotrone. build failed" },
           updateStatusCheckBanner: statusChecking ? null : checkFailure,
         },
       });
-      expect(now().textContent).toContain("Couldn’t update O. build failed");
+      expect(now().textContent).toContain("Couldn’t update Aurotrone. build failed");
       if (!statusChecking) {
         expect(now().textContent).toContain(checkFailure.text);
       }
@@ -633,8 +633,8 @@ describe("renderUpdates", () => {
     const owner = {
       schemaVersion: 1,
       owner: "macos-app",
-      displayName: "O.app",
-      updateHint: "Update O.app to update this Gateway.",
+      displayName: "Aurotrone.app",
+      updateHint: "Update Aurotrone.app to update this Gateway.",
     } as const;
     renderUpdates({
       update: {
@@ -646,7 +646,7 @@ describe("renderUpdates", () => {
     expect(installed.textContent).toContain(owner.displayName);
     expect(now().dataset.tone).toBe("quiet");
     expect(now().querySelector(".updates-event__title")?.textContent).toBe(
-      "Managed by O.app",
+      "Managed by Aurotrone.app",
     );
     expect(now().textContent).toContain(owner.updateHint);
     expect(now().querySelector("button")).toBeNull();

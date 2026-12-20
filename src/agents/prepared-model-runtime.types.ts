@@ -1,5 +1,5 @@
 import type { PreparedMessageToolCatalog } from "../channels/plugins/message-action-discovery.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { Model } from "../llm/types.js";
 import type { ActiveRemoteModelCatalog } from "../model-catalog/remote-overlay.js";
 import type { prepareMediaCapabilityProviders } from "../plugins/capability-provider-runtime.js";
@@ -20,7 +20,7 @@ import type { AuthStorage, AuthStorageData } from "./sessions/auth-storage.js";
 import type { ModelRegistry } from "./sessions/model-registry.js";
 
 export const PREPARED_MODEL_RUNTIME_LIFETIMES_KEY = Symbol.for(
-  "o.preparedModelRuntimeLifetimes",
+  "aurotrone.preparedModelRuntimeLifetimes",
 );
 
 export type PreparedConfiguredRuntimeModel = Readonly<{
@@ -124,8 +124,8 @@ export type PreparedReplyDispatchRuntime = Readonly<{
   agentId: string;
   agentDir: string;
   workspaceDir: string;
-  config: OConfig;
-  readPolicyConfig?: () => OConfig;
+  config: AurotroneConfig;
+  readPolicyConfig?: () => AurotroneConfig;
   modelCatalog: ModelCatalogSnapshot;
   readFullModelCatalog?: () => ModelCatalogSnapshot | undefined;
   inboundPluginRegistry: PluginRegistry;
@@ -150,8 +150,8 @@ export type PreparedModelRuntimeInput = {
   env?: NodeJS.ProcessEnv;
   allowGatewaySubagentBinding?: boolean;
   runtimePluginSelections?: readonly AgentHarnessPluginSelection[];
-  readPolicyConfig?: () => OConfig;
-  config: OConfig;
+  readPolicyConfig?: () => AurotroneConfig;
+  config: AurotroneConfig;
 };
 
 export type PreparedModelRuntimeLease = Readonly<{
@@ -168,7 +168,7 @@ export type PreparedModelRuntimeLeaseOptions = {
   abortSignal?: AbortSignal;
   waitForReplacementPublication?: boolean;
   deriveRuntimePluginSelections?: (context: {
-    config: OConfig;
+    config: AurotroneConfig;
     metadataSnapshot: PluginMetadataSnapshot;
   }) => readonly AgentHarnessPluginSelection[];
 } & (

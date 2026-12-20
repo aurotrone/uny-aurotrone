@@ -4,7 +4,7 @@ import { doctorCommand } from "../commands/doctor.js";
 import { loadPluginRegistryHandle } from "../plugins/loader.js";
 import * as pluginSourceFiles from "../plugins/plugin-source-file.js";
 import { disposePluginRegistryInstances } from "../plugins/runtime.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
 const { mocks, createDoctorRuntime, stubDoctorEnv } =
   await import("./doctor-health.test-support.js");
@@ -21,7 +21,7 @@ afterEach(() => {
 it.each([false, true])(
   "reports plugin ENOSPC with its corresponding outcome (update: %s)",
   async (updating) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const resultPath = state.path("doctor-result.json");
       stubDoctorEnv({
         AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
@@ -39,7 +39,7 @@ it.each([false, true])(
         "plugin/index.cjs",
         `module.exports = { id: "${id}", register() {} };`,
       );
-      await state.writeJson("plugin/o.plugin.json", {
+      await state.writeJson("plugin/aurotrone.plugin.json", {
         id,
         configSchema: { type: "object", properties: {} },
       });
@@ -90,7 +90,7 @@ it.each([false, true])(
 );
 
 it("keeps an advisory plugin warning nonfatal", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     stubDoctorEnv({ AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" });
     mocks.packageRoot.mockReturnValue(undefined);
     mocks.outro.mockClear();
@@ -108,7 +108,7 @@ it("keeps an advisory plugin warning nonfatal", async () => {
         });
       } };`,
     );
-    await state.writeJson("plugin/o.plugin.json", {
+    await state.writeJson("plugin/aurotrone.plugin.json", {
       id,
       configSchema: { type: "object", properties: {} },
       contracts: { tools: ["metadata"] },

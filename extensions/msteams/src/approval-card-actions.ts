@@ -1,13 +1,13 @@
-import type { ChannelApprovalKind } from "o/plugin-sdk/approval-handler-runtime";
+import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
 import {
   createNativeApprovalControlRegistry,
   type ExecApprovalDecision,
-} from "o/plugin-sdk/approval-runtime";
+} from "aurotrone/plugin-sdk/approval-runtime";
 import {
   isRecord,
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export type MSTeamsApprovalCardBinding = {
   token: string;
@@ -37,7 +37,7 @@ export function readMSTeamsApprovalActionToken(value: unknown): string | null {
     isRecord(action.data)
       ? action.data
       : value;
-  if (submitted.oAction !== "approval") {
+  if (submitted.aurotroneAction !== "approval") {
     return null;
   }
   return normalizeOptionalString(submitted.token) ?? null;

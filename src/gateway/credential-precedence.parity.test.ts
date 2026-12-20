@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolveGatewayProbeAuthResolution } from "../commands/status.gateway-probe.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { withEnv } from "../test-utils/env.js";
 import { resolveGatewayAuth } from "./auth.js";
 import { resolveGatewayCredentialsFromConfig } from "./credentials.js";
@@ -10,7 +10,7 @@ type Credentials = { token?: string; password?: string };
 
 type TestCase = {
   name: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   expected: { call: Credentials; probe: Credentials; status: Credentials; auth: Credentials };
 };
@@ -22,7 +22,7 @@ const gatewayEnv = {
 const localCredentials = { token: "local-token", password: "local-password" }; // pragma: allowlist secret
 const configuredCredentials = { token: "config-token", password: "config-password" }; // pragma: allowlist secret
 const remoteCredentials = { token: "remote-token", password: "env-password" }; // pragma: allowlist secret
-function localConfig(): OConfig {
+function localConfig(): AurotroneConfig {
   return { gateway: { mode: "local", auth: { ...configuredCredentials } } };
 }
 const localExpected = {
@@ -32,7 +32,7 @@ const localExpected = {
   auth: configuredCredentials,
 };
 
-function makeRemoteGatewayConfig(remote: { token?: string; password?: string }): OConfig {
+function makeRemoteGatewayConfig(remote: { token?: string; password?: string }): AurotroneConfig {
   return {
     gateway: {
       mode: "remote",

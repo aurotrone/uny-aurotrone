@@ -58,9 +58,9 @@ export function renderUpdateRequestRefusal(reason: string): string {
     case "package-update-requires-cli":
       return "The update didn’t start from chat. Run `aurotrone update` through this installation’s package-manager launcher on the Gateway host.";
     case "owner_required":
-      return "Only the Aurotrone owner can start an update from chat. Ask the owner to update O.";
+      return "Only the Aurotrone owner can start an update from chat. Ask the owner to update Aurotrone.";
     case "restart-disabled":
-      return "Updates from chat are disabled. Ask the Gateway operator to update O.";
+      return "Updates from chat are disabled. Ask the Gateway operator to update Aurotrone.";
     case "update-target-campaign-mismatch":
       return "A scheduled update targets a different commit. Ask the Gateway operator to check the update target.";
     case "update-campaign-applying":

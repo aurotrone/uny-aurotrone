@@ -67,7 +67,7 @@ suite.define(() => {
         ...options.methodResponses,
       },
     });
-    const picker = page.locator(".new-session-page__select--agent o-agent-select");
+    const picker = page.locator(".new-session-page__select--agent aurotrone-agent-select");
     return { page, gateway, picker };
   }
   it("drops a pending skill completion after an agent switch", async () => {
@@ -119,13 +119,13 @@ suite.define(() => {
         defaultAgentId: "main",
         methodResponses: { "agent.identity.get": agentIdentities, "agents.list": agentsList },
       });
-      const picker = page.locator(".new-session-page__select--agent o-agent-select");
+      const picker = page.locator(".new-session-page__select--agent aurotrone-agent-select");
       await setTheme(page, theme);
       await page.goto(`${suite.server.baseUrl}new?agent=main`);
       await gateway.waitForRequest("agent.identity.get");
 
       const hero = page.locator(".agent-chat__welcome h2");
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       await pollLocatorText(sidebar.locator(".sidebar-agent-card__name")).toContain("Pacino");
       await hero.waitFor();
       const welcomeEmoji = page.locator('.agent-arc__face[data-off="0"] .identity-avatar__text');

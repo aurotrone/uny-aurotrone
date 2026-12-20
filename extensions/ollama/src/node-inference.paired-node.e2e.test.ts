@@ -4,9 +4,9 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { text } from "node:stream/consumers";
-import { GatewayClient } from "o/plugin-sdk/gateway-runtime";
-import { acquireTestPortBlock, stopChildProcess, withServer } from "o/plugin-sdk/test-env";
-import { createOTestState } from "o/plugin-sdk/test-state";
+import { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
+import { acquireTestPortBlock, stopChildProcess, withServer } from "aurotrone/plugin-sdk/test-env";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { createOllamaNodeHostCommands } from "./node-inference.js";
 
@@ -40,7 +40,7 @@ it(
 );
 
 async function runInference(nodeOllama: FakeOllama, gatewayOllama: FakeOllama) {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "ollama-paired-node-e2e",
     layout: "home",
   });

@@ -6,8 +6,8 @@ import {
   randomBytes,
   signStatement,
   type IrohEndpointKey,
-} from "../../../packages/o-id-protocol/src/index.js";
-import { linkedAuro, nowSeconds, TEST_K_SRV } from "./o-id.test-support.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import { linkedAuro, nowSeconds, TEST_K_SRV } from "./aurotrone-id.test-support.js";
 import type { RebindPreparation } from "./rebind-operations.js";
 
 async function staged() {

@@ -9,7 +9,7 @@ extension BundledRuntime {
 
         var errorDescription: String? {
             switch self {
-            case .invalidBuildID: "The app's runtime build ID is invalid. Reinstall O.app."
+            case .invalidBuildID: "The app's runtime build ID is invalid. Reinstall Aurotrone.app."
             case .invalidCurrent: "The seeded runtime link is invalid. Retry Aurotrone setup."
             case let .runtimeProbe(detail): "The bundled Bun runtime could not start: \(detail)"
             }
@@ -40,7 +40,7 @@ extension BundledRuntime {
               FileManager.default.isExecutableFile(atPath: runtime.bun.path),
               FileManager.default.isReadableFile(atPath: runtime.sqliteLibrary.path),
               FileManager.default
-                  .isReadableFile(atPath: runtime.packageRoot.appendingPathComponent("o.mjs").path)
+                  .isReadableFile(atPath: runtime.packageRoot.appendingPathComponent("aurotrone.mjs").path)
         else { throw SeedError.invalidCurrent }
         // A newly updated app must still recognize the old seed so PostUpdate can reseed it.
         return runtime
@@ -51,7 +51,7 @@ extension BundledRuntime {
         bundle: Bundle, profile: AppProfile, homeDirectory: URL, environment: [String: String]) async throws -> Self
     {
         let source = try self.resolve(bundle: bundle)
-        guard let buildID = bundle.infoDictionary?["ORuntimeBuildID"] as? String,
+        guard let buildID = bundle.infoDictionary?["AurotroneRuntimeBuildID"] as? String,
               self.isBuildDirectoryName(buildID)
         else { throw SeedError.invalidBuildID }
         let directory = profile.stateDirectoryURL(homeDirectory: homeDirectory).appendingPathComponent("runtime")
@@ -229,7 +229,7 @@ extension BundledRuntime {
                   let values = try? entry.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]),
                   values.isDirectory == true, values.isSymbolicLink != true,
                   let data = try? Data(contentsOf: entry
-                      .appendingPathComponent("lib/node_modules/o/dist/build-info.json")),
+                      .appendingPathComponent("lib/node_modules/aurotrone/dist/build-info.json")),
                   let build = try? JSONDecoder().decode(BuildInfo.self, from: data), build.buildId == name
             else { continue }
             let prefix = entry.resolvingSymlinksInPath().path + "/"

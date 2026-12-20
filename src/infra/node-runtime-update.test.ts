@@ -33,7 +33,7 @@ const targetRuntime = {
 const nodeBinary = (root: string) =>
   path.join(root, ...(process.platform === "win32" ? ["node.exe"] : ["bin", "node"]));
 async function createRuntime(versioned = false) {
-  const root = path.join(tempDirs.make("o-node-update-"), ".aurotrone");
+  const root = path.join(tempDirs.make("aurotrone-node-update-"), ".aurotrone");
   const alias = path.join(root, "tools", "cli-node", "tools", "node");
   const candidate = nodeBinary(versioned ? `${alias}-v24.19.0` : alias);
   await writeRuntime(candidate);

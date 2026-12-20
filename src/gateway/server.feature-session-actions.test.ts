@@ -28,7 +28,7 @@ const contract = defineFeatureContract({
   },
   events: {},
 });
-const source = `const { defineFeaturePlugin } = require("o/plugin-sdk/feature-plugin");
+const source = `const { defineFeaturePlugin } = require("aurotrone/plugin-sdk/feature-plugin");
 module.exports = defineFeaturePlugin({
   contract: ${JSON.stringify(contract)},
   name: "Feature error fixture",
@@ -53,8 +53,8 @@ const largeContract = {
   ),
   events: {},
 } satisfies FeatureContract;
-const largeSource = `const { defineFeatureContract } = require("o/plugin-sdk/feature-contract");
-const { defineFeaturePlugin } = require("o/plugin-sdk/feature-plugin");
+const largeSource = `const { defineFeatureContract } = require("aurotrone/plugin-sdk/feature-contract");
+const { defineFeaturePlugin } = require("aurotrone/plugin-sdk/feature-plugin");
 const contract = defineFeatureContract(${JSON.stringify(largeContract)});
 module.exports = defineFeaturePlugin({
   contract,
@@ -100,7 +100,7 @@ it("dispatches large feature contracts with authenticated scopes and preserves b
           version: "1.0.0",
           aurotrone: { extensions: ["./index.cjs"] },
         });
-        await state.writeJson(`${dir}/o.plugin.json`, {
+        await state.writeJson(`${dir}/aurotrone.plugin.json`, {
           id: fixture.id,
           activation: { onStartup: true },
           contracts: { tools: fixture.tools },

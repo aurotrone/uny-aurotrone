@@ -71,7 +71,7 @@ async function openSession(ready = true) {
     argv: [
       process.execPath,
       "worker.mjs",
-      "--o-sqlite-readonly-child",
+      "--aurotrone-sqlite-readonly-child",
       "session",
       ...(ready ? [SQLITE_READONLY_SESSION_READY_ARG] : []),
     ],

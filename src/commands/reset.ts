@@ -9,8 +9,8 @@ import { formatCliCommand } from "../cli/command-format.js";
 import { readSourceConfigBestEffort, resolveConfigPath } from "../config/config.js";
 import { resolveConfiguredAgentDatabaseCandidatePaths } from "../config/sessions/targets.js";
 import type { RuntimeEnv } from "../runtime.js";
-import type { IncompatibleODatabase } from "../state/o-database-preflight.types.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import type { IncompatibleAurotroneDatabase } from "../state/aurotrone-database-preflight.types.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { resolveCleanupPlanForDryRun, resolveCleanupPlanForRemoval } from "./cleanup-plan.js";
 import { stopGatewayForCleanup } from "./cleanup-service.js";
 import {
@@ -85,20 +85,20 @@ export async function resetCommand(runtime: RuntimeEnv, opts: ResetOptions) {
     dryRun && scope !== "config" ? await resolveCleanupPlanForDryRun(runtime) : undefined;
   const agentDatabasePaths: string[] = [];
   let registryAvailable = false;
-  let skipped: IncompatibleODatabase[] = [];
+  let skipped: IncompatibleAurotroneDatabase[] = [];
   if (scope === "config+creds+sessions") {
-    const { preflightODatabaseSchemas } =
-      await import("../state/o-database-preflight.js");
+    const { preflightAurotroneDatabaseSchemas } =
+      await import("../state/aurotrone-database-preflight.js");
     const { inspectDatabaseCandidatePresence } =
-      await import("../state/o-database-preflight-targets.js");
+      await import("../state/aurotrone-database-preflight-targets.js");
     const env = previewPlan?.env ?? process.env;
     const configuredAgentDatabaseCandidatePaths = resolveConfiguredAgentDatabaseCandidatePaths(
       previewPlan?.cfg ?? (await readSourceConfigBestEffort()),
       { env },
     );
     agentDatabasePaths.push(...configuredAgentDatabaseCandidatePaths);
-    const stateDatabase = inspectDatabaseCandidatePresence(resolveOStateSqlitePath(env));
-    const schemas = await preflightODatabaseSchemas(
+    const stateDatabase = inspectDatabaseCandidatePresence(resolveAurotroneStateSqlitePath(env));
+    const schemas = await preflightAurotroneDatabaseSchemas(
       {
         env,
         preserveSourceArtifacts: true,

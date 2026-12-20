@@ -1,7 +1,7 @@
 import { access } from "node:fs/promises";
-import type { PluginLogger } from "o/plugin-sdk/plugin-entry";
-import { runExec } from "o/plugin-sdk/process-runtime";
-import { isWSL2Sync } from "o/plugin-sdk/runtime-env";
+import type { PluginLogger } from "aurotrone/plugin-sdk/plugin-entry";
+import { runExec } from "aurotrone/plugin-sdk/process-runtime";
+import { isWSL2Sync } from "aurotrone/plugin-sdk/runtime-env";
 
 const SYSTEMCTL_TIMEOUT_MS = 5_000;
 const WSL_CUDA_MARKERS = [

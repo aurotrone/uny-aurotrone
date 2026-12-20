@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { expectDefined, isRecord } from "@aurotrone/normalization-core";
 import { expect, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createPluginStateKeyedStore } from "../../plugin-state/plugin-state-store.js";
 import { activatePluginRegistry } from "../../plugins/loader-shared.js";
 import { clearActivePluginRegistry } from "../../plugins/runtime.js";
@@ -11,7 +11,7 @@ import {
   type PluginServicesHandle,
 } from "../../plugins/services.test-support.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createVisitorAccessPluginConfig } from "../../test-utils/visitor-access-config.test-support.js";
 import {
   createCoreGatewayMethodDescriptors,
@@ -35,7 +35,7 @@ export const visitorTestStateOptions = {
   },
 };
 
-export function createVisitorGatewayConfig(workspaceDir: string): OConfig {
+export function createVisitorGatewayConfig(workspaceDir: string): AurotroneConfig {
   return {
     agents: {
       defaults: { workspace: workspaceDir, model: "openai/gpt-6-astra" },
@@ -80,7 +80,7 @@ export function createAccessPolicyTransport(initialEmails: readonly string[] = [
   const response = (result: unknown) => Response.json({ success: true, result });
   const policy = () => ({
     id: "visitors",
-    name: "Visitors (o-managed)",
+    name: "Visitors (aurotrone-managed)",
     decision: "allow",
     include: targets.map((target) =>
       typeof target === "string"
@@ -148,8 +148,8 @@ export async function startVisitorGateway({
   context,
   resolveGatewayContext,
 }: {
-  config: OConfig;
-  state: OTestState;
+  config: AurotroneConfig;
+  state: AurotroneTestState;
   context: GatewayRequestContext;
   resolveGatewayContext: GatewayContextResolver;
 }) {

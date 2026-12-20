@@ -7,13 +7,13 @@ import {
   openEngineStore,
   withEngineStoreAdmission,
   type EngineConnection,
-} from "o/plugin-sdk/database-engine-worker-runtime";
+} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
 import {
   encodeMemoryEmbedding,
   isPostgresSqlConnection,
   readMemoryEntryOriginsInDatabase,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
-import { openNodeSqliteDatabase } from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { openNodeSqliteDatabase } from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { bindSqliteWorkerBackend } from "./memory-entry-origins.worker.js";
 import { hasMemorySessionTombstone } from "./memory-session-tombstones.js";
@@ -22,7 +22,7 @@ import {
   memoryVectorSearchSchema,
 } from "./memory/manager-search-schema.js";
 
-const configured: unknown = getEnvironmentData("o.test.workboard.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const schema = `
 CREATE TABLE memory_index_sources (
@@ -105,7 +105,7 @@ describe.skipIf(!connection)("PostgreSQL memory forget transaction", () => {
     expect(threadId, "Forget conformance uses one in-process admission descriptor").toBe(0);
     const artifacts = path.join(process.cwd(), ".artifacts");
     fs.mkdirSync(artifacts, { recursive: true });
-    // o-temp-dir: allow suite-owned PG anchor must survive the reopen assertion.
+    // aurotrone-temp-dir: allow suite-owned PG anchor must survive the reopen assertion.
     root = fs.mkdtempSync(path.join(artifacts, "memory-forget-postgres-"));
     anchor = openNodeSqliteDatabase(path.join(root, "anchor.sqlite"));
     admitted(() => {

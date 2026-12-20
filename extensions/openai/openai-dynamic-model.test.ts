@@ -1,8 +1,8 @@
-import { calculateCost } from "o/plugin-sdk/llm";
+import { calculateCost } from "aurotrone/plugin-sdk/llm";
 import type {
   ProviderResolveDynamicModelContext,
   ProviderRuntimeModel,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildOpenAIProvider } from "./openai-provider.js";
 

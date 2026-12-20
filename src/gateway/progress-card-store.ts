@@ -23,17 +23,17 @@ import type { ProgressCardStore } from "../session-cards/progress-card-store.typ
 import type { ProgressCardWorkerOperations } from "../session-cards/progress-card-store.worker.js";
 import { createSessionActorProgressCardStore } from "../session-cards/session-actor-progress-card-store.js";
 import { IncognitoSessionMissingError } from "../state/incognito-session-error.js";
-import { toAgentExecutionConstraints } from "../state/o-agent-execution-scope.js";
-import { captureOAgentDatabaseExecutionAsync } from "../state/o-agent-execution.js";
-import { openOAgentSqliteWorkerStore } from "../state/o-agent-worker-store.js";
+import { toAgentExecutionConstraints } from "../state/aurotrone-agent-execution-scope.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../state/aurotrone-agent-execution.js";
+import { openAurotroneAgentSqliteWorkerStore } from "../state/aurotrone-agent-worker-store.js";
 import {
-  runOAgentWorkerWrite,
-  runOAgentWriteAdmission,
-} from "../state/o-agent-write-admission.js";
+  runAurotroneAgentWorkerWrite,
+  runAurotroneAgentWriteAdmission,
+} from "../state/aurotrone-agent-write-admission.js";
 import {
-  hydrateOStateWorkerError,
-  retainOStateWorkerErrorPayload,
-} from "../state/o-state-worker-error.js";
+  hydrateAurotroneStateWorkerError,
+  retainAurotroneStateWorkerErrorPayload,
+} from "../state/aurotrone-state-worker-error.js";
 import { captureGatewaySessionStoreScope } from "./board-store.js";
 
 function captureProgressCardTarget(
@@ -166,7 +166,7 @@ export const progressCardStore: ProgressCardStore = {
             if (!identities.has(options.path) && identity.key.startsWith("file:")) {
               throw new Error("Progress-card target appeared after source capture");
             }
-            const execution = await captureOAgentDatabaseExecutionAsync(
+            const execution = await captureAurotroneAgentDatabaseExecutionAsync(
               options,
               toAgentExecutionConstraints(identity),
             );
@@ -175,11 +175,11 @@ export const progressCardStore: ProgressCardStore = {
               execution.assertCurrent();
             };
             try {
-              return await runOAgentWriteAdmission(
+              return await runAurotroneAgentWriteAdmission(
                 options,
                 async () => {
                   await owner.refreshBeforeDispatch(() => execution.assertCurrent());
-                  await runOAgentWorkerWrite(options, () =>
+                  await runAurotroneAgentWorkerWrite(options, () =>
                     execution.prepare({
                       ...createSessionWorkerExecutionSource(
                         assertOwnerCurrent,
@@ -191,7 +191,7 @@ export const progressCardStore: ProgressCardStore = {
                   );
                   await owner.revalidateTarget();
                   const worker =
-                    await openOAgentSqliteWorkerStore<ProgressCardWorkerOperations>(
+                    await openAurotroneAgentSqliteWorkerStore<ProgressCardWorkerOperations>(
                       options,
                       { execution },
                       {
@@ -212,8 +212,8 @@ export const progressCardStore: ProgressCardStore = {
                     );
                     if (!receipt.ok) {
                       const error = new Error("Progress-card transaction failed");
-                      retainOStateWorkerErrorPayload(error, receipt.error);
-                      throw hydrateOStateWorkerError(error, { includeOrdinary: true });
+                      retainAurotroneStateWorkerErrorPayload(error, receipt.error);
+                      throw hydrateAurotroneStateWorkerError(error, { includeOrdinary: true });
                     }
                     return receipt.value;
                   } finally {
@@ -235,7 +235,7 @@ export const progressCardStore: ProgressCardStore = {
       return "card" in result ? result : { card: null };
     };
     return unsuffixed.agentId || unsuffixed.shared
-      ? runOAgentWriteAdmission(
+      ? runAurotroneAgentWriteAdmission(
           { agentId: resolved.agentId, path: unsuffixed.path, env },
           persist,
           true,

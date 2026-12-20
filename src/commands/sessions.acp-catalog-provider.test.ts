@@ -5,8 +5,8 @@ import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
 import { enforceSqliteSessionHistoryDiskBudget } from "../config/sessions/session-history-eviction.js";
 import { resolveMaintenanceConfig } from "../config/sessions/store-maintenance-runtime.js";
-import type { OConfig } from "../config/types.o.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { sessionsCommand } from "./sessions.js";
 import { createCapturingTestRuntime } from "./test-runtime-config-helpers.js";
 
@@ -29,7 +29,7 @@ vi.mock("../infra/gateway-lock.js", async (importOriginal) => ({
 
 const model = "gpt-5.3-codex";
 const modelProvider = "microsoft-foundry";
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   agents: {
     ownership: "explicit",
     entries: { copilot: {}, reviewer: {} },
@@ -53,19 +53,19 @@ afterEach(() => {
 });
 
 it("asks the Gateway catalog only for providers that own one", () =>
-  withOTestState({ label: "acp-catalog", layout: "state-only" }, async (state) => {
+  withAurotroneTestState({ label: "acp-catalog", layout: "state-only" }, async (state) => {
     setRuntimeConfigSnapshot(cfg);
     catalogState.readActiveGatewayLockIdentity.mockResolvedValue(gatewayOwner);
     catalogState.callGateway.mockResolvedValue({ models: [] });
     const acpOwner = {
       agentId: "copilot",
       sessionKey: "agent:copilot:acp:current-session",
-      storePath: path.join(state.agentDir("copilot"), "o-agent.sqlite"),
+      storePath: path.join(state.agentDir("copilot"), "aurotrone-agent.sqlite"),
     };
     const ordinaryOwner = {
       agentId: "reviewer",
       sessionKey: "agent:reviewer:main",
-      storePath: path.join(state.agentDir("reviewer"), "o-agent.sqlite"),
+      storePath: path.join(state.agentDir("reviewer"), "aurotrone-agent.sqlite"),
     };
     replaceSessionEntrySync(acpOwner, { sessionId: "copilot-session", updatedAt: Date.now() });
     replaceSessionEntrySync(ordinaryOwner, {

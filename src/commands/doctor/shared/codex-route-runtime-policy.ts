@@ -5,7 +5,7 @@ import { normalizeOptionalLowercaseString as normalizeString } from "@aurotrone/
 import { normalizeOptionalAgentRuntimeId } from "../../../agents/agent-runtime-id.js";
 import { resolveModelRuntimePolicy } from "../../../agents/model-runtime-policy.js";
 import { ensureRecord } from "../../../config/legacy.shared.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { normalizeAgentId } from "../../../routing/session-key.js";
 import { listMutableCodexRouteAgentEntries } from "./codex-route-agent-entries.js";
 import {
@@ -39,7 +39,7 @@ function agentExplicitlyReferencesCanonicalModel(agent: unknown, modelRef: strin
 }
 
 function resolveCurrentRuntimeIdForCanonicalModel(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   modelRef: string;
   agentId: string;
   env?: NodeJS.ProcessEnv;
@@ -86,7 +86,7 @@ function setModelRuntimePolicy(params: {
 }
 
 function shieldExplicitListedAgentRefsFromDefaultPolicy(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   modelRef: string;
   targetRuntimeId: string;
   changes: string[];
@@ -151,7 +151,7 @@ function modelIdMatchesProviderModelEntry(params: {
 }
 
 function providerModelExplicitNonDefaultRuntimeId(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   provider: string;
   modelId: string;
 }): string | undefined {
@@ -185,7 +185,7 @@ function providerModelExplicitNonDefaultRuntimeId(params: {
 }
 
 function agentModelMapExactRuntimeId(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   provider: string;
   modelId: string;
   agentId?: string;
@@ -222,7 +222,7 @@ function agentModelMapExactRuntimeId(params: {
 }
 
 function preRepairLegacyModelPolicyExplicitNonDefaultRuntimePin(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   legacyModelRef?: string;
   agentId?: string;
 }) {
@@ -258,13 +258,13 @@ function preRepairLegacyModelPolicyExplicitNonDefaultRuntimePin(params: {
 }
 
 export function ensureCodexRuntimePolicy(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agent: MutableRecord;
   agentPath: string;
   agentId?: string;
   modelRef: string;
   legacyModelRef?: string;
-  preRepairCfg?: OConfig;
+  preRepairCfg?: AurotroneConfig;
   changes: string[];
   env?: NodeJS.ProcessEnv;
 }): void {
@@ -308,7 +308,7 @@ export function ensureCodexRuntimePolicy(params: {
 }
 
 type CanonicalCodexSlotRepair = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   hits: CodexRouteHit[];
   container: MutableRecord | undefined;

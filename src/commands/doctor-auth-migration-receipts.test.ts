@@ -3,13 +3,13 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   prepareAuthProfileSourceReceipt as prepareReceipt,
   digestAuthProfileMigrationValue as digest,
@@ -27,29 +27,29 @@ const {
   recordAuthProfileMigrationImported: record,
   restoreAuthProfileMigrationArchiveNoClobber: restore,
 } = (globalThis as Record<PropertyKey, unknown>)[
-  Symbol.for("o.authProfileMigrationReceiptsTestApi")
+  Symbol.for("aurotrone.authProfileMigrationReceiptsTestApi")
 ] as MigrationReceiptTestApi;
 
-let state: OTestState;
+let state: AurotroneTestState;
 let receipt: Receipt;
 
 function expectStatus(status: string) {
-  const row = openOStateDatabase({ env: receipt.env })
+  const row = openAurotroneStateDatabase({ env: receipt.env })
     .db.prepare("SELECT status FROM migration_sources WHERE source_key = ?")
     .get(receipt.sourceKey);
   expect(row).toEqual({ status });
 }
 
 afterEach(async () => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   await state?.cleanup();
 });
 
 beforeEach(async () => {
-  state = await createOTestState({ layout: "state-only", prefix: "o-auth-receipt-" });
+  state = await createAurotroneTestState({ layout: "state-only", prefix: "aurotrone-auth-receipt-" });
   receipt = prepareReceipt({
     pathname: await state.writeText("credentials/oauth.json", '{"openai":{}}\n'),
-    targetDatabasePath: path.join(state.agentDir(), "o-agent.sqlite"),
+    targetDatabasePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
     targetTable: "auth_profile_store",
     now: () => Date.parse("2026-07-25T12:00:00.000Z"),
     env: state.env,

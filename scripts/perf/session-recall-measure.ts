@@ -10,7 +10,7 @@ import { parseArgs } from "node:util";
 import { getHeapStatistics } from "node:v8";
 import { transformSync } from "esbuild";
 import type { SessionsSearchResult } from "../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import {
   gatewayConnect,
   gatewayProfile,
@@ -90,7 +90,7 @@ const client = values.operator
       preparedSessionProfile: { profileId, aliases: new Set([profileId]), role: null },
     }
   : undefined;
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   agents: {
     ownership: "explicit",
     entries: Object.fromEntries(
@@ -126,8 +126,8 @@ process.env = {
 };
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
 setRuntimeConfigSnapshot(cfg);
-const agentDb = await import("../../src/state/o-agent-db.js");
-const stateDb = await import("../../src/state/o-state-db.js");
+const agentDb = await import("../../src/state/aurotrone-agent-db.js");
+const stateDb = await import("../../src/state/aurotrone-state-db.js");
 const { retainSessionListForegroundWork } =
   await import("../../src/gateway/session-projection-work.js");
 const release = retainSessionListForegroundWork();
@@ -323,6 +323,6 @@ try {
 } finally {
   projection?.dispose();
   release();
-  await agentDb.closeOAgentDatabasesAsync();
-  await stateDb.closeOStateDatabaseAsync();
+  await agentDb.closeAurotroneAgentDatabasesAsync();
+  await stateDb.closeAurotroneStateDatabaseAsync();
 }

@@ -105,7 +105,7 @@ describe("ordinary chat input admission", () => {
     await using fixture = await createBrowserFollowupFixture({ preserveContent: true });
     fixture.client.connect.client = {
       ...fixture.client.connect.client,
-      id: "o-control-ui",
+      id: "aurotrone-control-ui",
       mode: "webchat",
     };
     fixture.params.queueMode = "followup";
@@ -131,7 +131,7 @@ describe("ordinary chat input admission", () => {
     expect(history.messages).toContainEqual(
       expect.objectContaining({
         role: "user",
-        __o: expect.objectContaining({ knowledgeMemorySources: sources }),
+        __aurotrone: expect.objectContaining({ knowledgeMemorySources: sources }),
       }),
     );
   });
@@ -255,13 +255,13 @@ describe("ordinary chat input admission", () => {
   });
 
   it.each([
-    { id: "o-control-ui", mode: "webchat", displayName: "Web", storage: "durable" },
+    { id: "aurotrone-control-ui", mode: "webchat", displayName: "Web", storage: "durable" },
     { id: "cli", mode: "cli", displayName: "CLI", storage: "durable" },
-    { id: "o-macos", mode: "ui", displayName: "macOS", storage: "durable" },
+    { id: "aurotrone-macos", mode: "ui", displayName: "macOS", storage: "durable" },
     { id: "gateway-client", mode: "backend", displayName: "Automation", storage: "durable" },
-    { id: "o-control-ui", mode: "webchat", displayName: "Web", storage: "memory" },
+    { id: "aurotrone-control-ui", mode: "webchat", displayName: "Web", storage: "memory" },
     {
-      id: "o-control-ui",
+      id: "aurotrone-control-ui",
       mode: "webchat",
       displayName: "Web fallback",
       storage: "durable",
@@ -360,7 +360,7 @@ describe("ordinary chat input admission", () => {
             role: "user",
             content: approvedContent,
             idempotencyKey: `${params.idempotencyKey}:user`,
-            __o: { senderId: profile.id, ...provenance, modelSelection },
+            __aurotrone: { senderId: profile.id, ...provenance, modelSelection },
           },
         };
         expect(await pendingAtAck).toMatchObject({
@@ -373,7 +373,7 @@ describe("ordinary chat input admission", () => {
           autoFallback ? undefined : modelSelection.previous,
         );
         const committed = await recorder.persistApproved();
-        expect(committed?.message["__o"]).toMatchObject({ ...provenance, modelSelection });
+        expect(committed?.message["__aurotrone"]).toMatchObject({ ...provenance, modelSelection });
         expect(loadSessionEntry(scope)?.lastSubmittedModel).toEqual(selected);
         expect(
           clone.mock.calls.filter(
@@ -411,7 +411,7 @@ describe("ordinary chat input admission", () => {
     const committed = await recorder.persistApproved();
 
     const inherited = { provider: "openai", model: "parent-pick" };
-    expect(committed?.message["__o"]).toMatchObject({ modelSelection: inherited });
+    expect(committed?.message["__aurotrone"]).toMatchObject({ modelSelection: inherited });
     expect(loadSessionEntry(fixture.scope)?.lastSubmittedModel).toEqual(inherited);
     expect(loadSessionEntry(fixture.scope)).not.toHaveProperty("modelOverride");
   });

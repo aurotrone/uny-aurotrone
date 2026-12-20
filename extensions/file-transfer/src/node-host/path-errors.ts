@@ -1,8 +1,8 @@
 import type { BigIntStats } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { FsSafeError, resolveAbsolutePathForRead } from "o/plugin-sdk/security-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { FsSafeError, resolveAbsolutePathForRead } from "aurotrone/plugin-sdk/security-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { fileIdentity, readPathBinding, type FileIdentity } from "../shared/path-binding.js";
 
 type InvalidPathResult = {

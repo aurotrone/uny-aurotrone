@@ -1,4 +1,4 @@
-import { isOIdProfileMember } from "./o-id/tunnel-principal.js";
+import { isAurotroneIdProfileMember } from "./aurotrone-id/tunnel-principal.js";
 
 type OperatorRoleConfig = {
   readonly gateway?: { readonly roles?: { readonly default?: string } };
@@ -6,7 +6,7 @@ type OperatorRoleConfig = {
 
 export type OperatorRoleSubject = {
   profileId: string | undefined;
-  oIdMember: boolean;
+  aurotroneIdMember: boolean;
 };
 
 export function isNamedOperatorRoleEnforcementEnabled(
@@ -21,7 +21,7 @@ export function isOperatorRoleEnforcedFor(
 ): boolean {
   return (
     isNamedOperatorRoleEnforcementEnabled(cfg) ||
-    (cfg?.gateway?.roles !== undefined && subject.oIdMember)
+    (cfg?.gateway?.roles !== undefined && subject.aurotroneIdMember)
   );
 }
 
@@ -30,15 +30,15 @@ export function operatorRoleSubject(
     | {
         profileId?: string;
         id?: string;
-        oIdAccountIds?: readonly string[];
+        aurotroneIdAccountIds?: readonly string[];
         invitePlaceholder?: boolean;
       }
     | undefined,
 ): OperatorRoleSubject {
   return {
     profileId: profile?.profileId ?? profile?.id,
-    oIdMember:
+    aurotroneIdMember:
       profile?.invitePlaceholder === true ||
-      isOIdProfileMember(profile?.oIdAccountIds),
+      isAurotroneIdProfileMember(profile?.aurotroneIdAccountIds),
   };
 }

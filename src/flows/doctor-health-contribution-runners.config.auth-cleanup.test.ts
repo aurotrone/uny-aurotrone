@@ -10,21 +10,21 @@ import {
   resolveConfigSecretRef,
   setConfigResolutionFacts,
 } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDoctorHealthFlowContext } from "./doctor-health-context.test-support.js";
 import { runWriteConfigHealth } from "./doctor-health-contribution-runners.config.js";
 import { writeDoctorGatewayConfig } from "./doctor-health-contribution-runners.gateway.js";
 import type { DoctorHealthFlowContext } from "./doctor-health-contribution-types.js";
 
 type WriteReceipt = Pick<ConfigMutationResult<unknown>, "path" | "persistedHash"> & {
-  nextConfig?: OConfig;
+  nextConfig?: AurotroneConfig;
 };
 const saved = (hash: string | null) => ({ path: "/tmp/aurotrone.json", persistedHash: hash });
-const cleanupPlan = { agentDir: "/tmp/o/agents/main", profileIds: ["anthropic:claude-cli"] };
+const cleanupPlan = { agentDir: "/tmp/aurotrone/agents/main", profileIds: ["anthropic:claude-cli"] };
 const deferRepairs = { runPostWriteRepairs: false };
 
 const mocks = vi.hoisted(() => ({
-  applyWizardMetadata: vi.fn<(cfg: OConfig) => OConfig>(),
+  applyWizardMetadata: vi.fn<(cfg: AurotroneConfig) => AurotroneConfig>(),
   removeAuthProfilesAcrossOwnerStores: vi.fn(async () => true),
   replaceConfigFile: vi.fn<(_params: unknown) => Promise<WriteReceipt>>(),
 }));
@@ -35,7 +35,7 @@ vi.mock("../agents/auth-profiles.js", () => ({
 
 vi.mock("../commands/doctor/shared/config-flow-steps.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../commands/doctor/shared/config-flow-steps.js")>()),
-  restoreDoctorConfigReferences: (_contracts: unknown, cfg: OConfig) => cfg,
+  restoreDoctorConfigReferences: (_contracts: unknown, cfg: AurotroneConfig) => cfg,
 }));
 
 vi.mock("../config/config.js", async (importOriginal) => ({

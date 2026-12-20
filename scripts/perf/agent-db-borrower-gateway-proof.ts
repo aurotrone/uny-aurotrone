@@ -47,23 +47,23 @@ const legacyPath = path.join(directory, "legacy.sqlite");
   using legacy = openNodeSqliteDatabase(legacyPath);
   legacy.exec(
     readFileSync(
-      new URL("../../test/fixtures/sqlite/o-agent-v2026.9.9.sql", import.meta.url),
+      new URL("../../test/fixtures/sqlite/aurotrone-agent-v2026.9.9.sql", import.meta.url),
       "utf8",
     ).replaceAll("keeper", "legacy"),
   );
 }
 const { startGatewayServer } = await import("../../src/gateway/server.js");
 const { GatewayClient } = await import("../../src/gateway/client.js");
-const { withOAgentDatabaseRuntime, AUROTRONE_AGENT_SCHEMA_VERSION } =
-  await import("../../src/state/o-agent-db.js");
-const { retainOAgentDatabaseReadOnly } =
-  await import("../../src/state/o-agent-db-readonly.js");
+const { withAurotroneAgentDatabaseRuntime, AUROTRONE_AGENT_SCHEMA_VERSION } =
+  await import("../../src/state/aurotrone-agent-db.js");
+const { retainAurotroneAgentDatabaseReadOnly } =
+  await import("../../src/state/aurotrone-agent-db-readonly.js");
 const { withAgentDatabaseMaintenanceLease } =
-  await import("../../src/state/o-agent-db-maintenance-lease.js");
-const { migrateOAgentDatabaseForMaintenance } =
-  await import("../../src/state/o-agent-db-maintenance.js");
-const { resolveOAgentSqlitePath } =
-  await import("../../src/state/o-agent-db.paths.js");
+  await import("../../src/state/aurotrone-agent-db-maintenance-lease.js");
+const { migrateAurotroneAgentDatabaseForMaintenance } =
+  await import("../../src/state/aurotrone-agent-db-maintenance.js");
+const { resolveAurotroneAgentSqlitePath } =
+  await import("../../src/state/aurotrone-agent-db.paths.js");
 const server = await startGatewayServer(port, { bind: "loopback", controlUiEnabled: false });
 const peers: InstanceType<typeof GatewayClient>[] = [];
 async function connect(index: number) {
@@ -72,7 +72,7 @@ async function connect(index: number) {
     url: `ws://127.0.0.1:${port}`,
     token,
     origin: `http://127.0.0.1:${port}`,
-    clientName: "o-control-ui",
+    clientName: "aurotrone-control-ui",
     mode: "webchat",
     platform: "web",
     instanceId: `synthetic-borrower-proof-${index}`,
@@ -94,9 +94,9 @@ try {
   await writer.request("sessions.create", { key, agentId: "main" });
   await writer.request("chat.inject", { sessionKey: key, message: "Synthetic borrower seed" });
   const databaseOptions = { agentId: "main", env: process.env };
-  const databasePath = resolveOAgentSqlitePath(databaseOptions);
-  const cached = await withOAgentDatabaseRuntime(databaseOptions, (database) => database);
-  const retained = retainOAgentDatabaseReadOnly(databaseOptions);
+  const databasePath = resolveAurotroneAgentSqlitePath(databaseOptions);
+  const cached = await withAurotroneAgentDatabaseRuntime(databaseOptions, (database) => database);
+  const retained = retainAurotroneAgentDatabaseReadOnly(databaseOptions);
   assert(retained.found);
   assert.equal(retained.database.db, cached.db);
   assert(retained.claim.isCurrent());
@@ -149,11 +149,11 @@ try {
           "explicit close must revoke an outstanding borrower",
         );
         assert.throws(retained.claim.assertCurrent, /no longer current/);
-        await migrateOAgentDatabaseForMaintenance(
+        await migrateAurotroneAgentDatabaseForMaintenance(
           { agentId: "main", pathname: databasePath, env: process.env },
           maintenance,
         );
-        await migrateOAgentDatabaseForMaintenance(
+        await migrateAurotroneAgentDatabaseForMaintenance(
           { agentId: "legacy", pathname: legacyPath, env: process.env },
           maintenance,
         );

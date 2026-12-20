@@ -44,7 +44,7 @@ it.each([
   ["worktrees", false],
   ["worktreeMaintenance", false],
 ] as const)("preserves the %s idle policy (floor=%s)", async (owner, floor) => {
-  const root = tempDirs.make("o-git-idle-policy-");
+  const root = tempDirs.make("aurotrone-git-idle-policy-");
   const cwd = owner === "summary" || owner === "content" ? await repository(root) : root;
   const diff = expect.objectContaining({ files: [], additions: 0, deletions: 0 });
   const cases: Record<typeof owner, [GitWorkerCommand, unknown]> = {
@@ -96,7 +96,7 @@ it.each([
       0,
       async () => {
         await vi.advanceTimersByTimeAsync(1_000);
-        channel("o.memory.critical").publish({});
+        channel("aurotrone.memory.critical").publish({});
       },
     ],
   ] as const) {

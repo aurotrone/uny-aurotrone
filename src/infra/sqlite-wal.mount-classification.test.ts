@@ -27,7 +27,7 @@ function journalMode(databasePath: string): unknown {
 it.runIf(process.platform !== "win32").each(["canonical", "aliased"])(
   "classifies %s APFS paths on macOS, forking mount only for aliases",
   (pathKind) => {
-    const root = fs.realpathSync(resources.dir("o-sqlite-apfs-"));
+    const root = fs.realpathSync(resources.dir("aurotrone-sqlite-apfs-"));
     const directory = path.join(root, "database");
     fs.mkdirSync(directory);
     const alias = path.join(root, "alias");

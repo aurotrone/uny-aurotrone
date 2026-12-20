@@ -13,7 +13,7 @@ vi.mock("./crabbox-managed-binary.js", async (importOriginal) => ({
 }));
 const LEASE_ID = "cbx_6071fc2062a6";
 const PROFILE = { provider: "aws", ttl: "4h", idleTimeout: "60m", warmImage: false };
-const { createProvider } = createProviderTestHarness({}, "o-crabbox-heartbeat-");
+const { createProvider } = createProviderTestHarness({}, "aurotrone-crabbox-heartbeat-");
 beforeEach(() => {
   vi.mocked(ensureManagedCrabboxBinary).mockImplementation(async () => ({
     binary: "/fixture/crabbox",

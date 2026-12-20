@@ -108,7 +108,7 @@ function responseBytes(socket: ResponseSocket) {
 }
 
 async function makeArtifact(bytes: string | Buffer, sha256?: string) {
-  const tarballPath = path.join(tempDirs.make("o-artifact-response-"), "runtime.tgz");
+  const tarballPath = path.join(tempDirs.make("aurotrone-artifact-response-"), "runtime.tgz");
   await fs.writeFile(tarballPath, bytes);
   return {
     tarballPath,
@@ -169,7 +169,7 @@ describe("artifact transfer response settlement", () => {
   ) {
     const { socket, req, res } = createResponse(options);
     req.method = "GET";
-    req.url = `/__o__/worker-bootstrap/artifacts/${options.artifactKey ?? artifact.tarballSha256}`;
+    req.url = `/__aurotrone__/worker-bootstrap/artifacts/${options.artifactKey ?? artifact.tarballSha256}`;
     req.headers.authorization = `Bearer ${token}`;
     if (options.range !== undefined) {
       req.headers.range = options.range;
@@ -495,7 +495,7 @@ describe("artifact transfer interruption observations", () => {
       expect(h.res).toMatchObject({ statusCode: status, writableFinished: true });
       const { headers, body } = responseBytes(h.socket);
       expect(headers).toContain(`content-length: ${range ? "4" : "6"}`);
-      expect(headers).toContain(`x-o-content-sha256: ${"b".repeat(64)}`);
+      expect(headers).toContain(`x-aurotrone-content-sha256: ${"b".repeat(64)}`);
       expect(headers).toContain("accept-ranges: bytes");
       if (range) {
         expect(headers).toContain("content-range: bytes 2-5/6");

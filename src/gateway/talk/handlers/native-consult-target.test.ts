@@ -19,7 +19,7 @@ import {
   replaceSessionEntry,
   replaceSessionEntrySync,
 } from "../../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { rotateAgentEventLifecycleGeneration } from "../../../infra/agent-events.js";
 import { emitTrustedDiagnosticEvent } from "../../../infra/diagnostic-events.js";
 import { createEmptyPluginRegistry } from "../../../plugins/registry-empty.js";
@@ -50,9 +50,9 @@ import type {
 } from "../../../talk/provider-types.js";
 import { makeBridge } from "../../../talk/session-runtime.test-support.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { registerChatAbortController } from "../../chat-abort.js";
 import { createChatRunState } from "../../server-chat-state.js";
 import { handleGatewayRequest } from "../../server-methods.js";
@@ -108,8 +108,8 @@ vi.mock("../../../talk/provider-resolver.js", () => ({
 }));
 vi.mock("../../../talk/provider-registry.js", () => ({ listRealtimeVoiceProviders: () => [] }));
 
-let state: OTestState;
-let config: OConfig;
+let state: AurotroneTestState;
+let config: AurotroneConfig;
 let client: ReturnType<typeof sharingPolicyClient> & { connId: string };
 let callback: GatewayControlOwner["runAgentConsult"] | undefined;
 let relayRequest: RealtimeVoiceBridgeCreateRequest | undefined;
@@ -297,7 +297,7 @@ async function dispatch(
 }
 
 beforeEach(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "talk-native-consult",
     prepareProfileCatalog: true,
   });
@@ -349,7 +349,7 @@ beforeEach(async () => {
       return makeConsultBridge();
     },
   };
-  Object.defineProperty(provider, Symbol.for("o.internal.realtime-voice-provider.v1"), {
+  Object.defineProperty(provider, Symbol.for("aurotrone.internal.realtime-voice-provider.v1"), {
     value: { isBrowserSessionConfigured: () => true, cancelBrowserSession: async () => undefined },
   });
   configureProvider(provider);

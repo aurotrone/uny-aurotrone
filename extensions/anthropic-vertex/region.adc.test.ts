@@ -19,7 +19,7 @@ vi.mock("node:fs", async () => {
   };
 });
 
-vi.mock("o/plugin-sdk/secret-file-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/secret-file-runtime", () => ({
   tryReadSecretFileSync: (pathname: string) => readFileSyncMock(pathname, "utf8"),
 }));
 

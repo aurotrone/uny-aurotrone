@@ -10,7 +10,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { readRequestText, respondJson } from "../../test/helpers/gateway-integration-fixtures.js";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { streamSimple } from "../llm/stream.js";
 import type { Model } from "../llm/types.js";
 import { clearLiveCatalogCacheForTests } from "../plugin-sdk/provider-catalog-live-runtime.js";
@@ -20,10 +20,10 @@ import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
 import type { ProviderPlugin } from "../plugins/types.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { registerSingleProviderPlugin } from "../test-utils/plugin-registration.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
-import { createOCodingTools } from "./agent-tools.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
 import { applyModelProviderToolPolicy } from "./agent-tools.model-provider-policy.js";
 import type { AnyAgentTool } from "./agent-tools.types.js";
 import { applyExtraParamsToAgent } from "./embedded-agent-runner/extra-params.js";
@@ -79,7 +79,7 @@ const createTool = (name: string): AnyAgentTool => ({
 const tools = ["web_search", "read"].map(createTool);
 
 describe("AuroRouter admitted hosted search HTTP composition", () => {
-  let state: Awaited<ReturnType<typeof createOTestState>>;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
   let server: Awaited<ReturnType<typeof reserveTestPortListener<Server>>>;
   let provider: ProviderPlugin;
   let baseUrl: string;
@@ -126,7 +126,7 @@ describe("AuroRouter admitted hosted search HTTP composition", () => {
   });
 
   beforeAll(async () => {
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       label: "aurorouter-search",
       env: {
         OPENAI_API_KEY: "synthetic-unrelated-openai",
@@ -441,7 +441,7 @@ describe("AuroRouter admitted hosted search HTTP composition", () => {
     await state?.cleanup();
   });
 
-  function prepare(config: OConfig = {}, id = "alias/search-fixture", source = catalog) {
+  function prepare(config: AurotroneConfig = {}, id = "alias/search-fixture", source = catalog) {
     const row = source.models.find((candidate) => candidate.id === id);
     if (!row) {
       throw new Error("Missing catalog model " + id);
@@ -459,7 +459,7 @@ describe("AuroRouter admitted hosted search HTTP composition", () => {
     );
     return assemble(model, config);
   }
-  function assemble(model: Model, config: OConfig) {
+  function assemble(model: Model, config: AurotroneConfig) {
     const policy = {
       config,
       modelProvider: model.provider,
@@ -497,7 +497,7 @@ describe("AuroRouter admitted hosted search HTTP composition", () => {
     options?: Parameters<StreamFn>[2] &
       Pick<
         OpenAIResponsesOptions,
-        "oCodeModeToolSurface" | "oCodeModeAllowedHostedToolTypes"
+        "aurotroneCodeModeToolSurface" | "aurotroneCodeModeAllowedHostedToolTypes"
       >,
   ) {
     const stream = await prepared.streamFn(
@@ -537,7 +537,7 @@ describe("AuroRouter admitted hosted search HTTP composition", () => {
           onPayload: (payload) => {
             return { ...(payload as Record<string, unknown>), reasoning: { effort: "minimal" } };
           },
-          oCodeModeAllowedHostedToolTypes: allowed,
+          aurotroneCodeModeAllowedHostedToolTypes: allowed,
         },
       );
       expect(result.stopReason).toBe("stop");
@@ -568,7 +568,7 @@ describe("AuroRouter admitted hosted search HTTP composition", () => {
         },
         "fixture",
       );
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         auth: { order: { aurorouter: ids } },
         models: { providers: { aurorouter: { baseUrl, models: [] } } },
       };
@@ -664,7 +664,7 @@ describe("AuroRouter admitted hosted search HTTP composition", () => {
       const allowed = new Set<string>();
       const onProviderToolResult = vi.fn();
       const options = providerToolResultObserver.set(
-        { oCodeModeAllowedHostedToolTypes: allowed },
+        { aurotroneCodeModeAllowedHostedToolTypes: allowed },
         onProviderToolResult,
       );
       const { result, events } = await call(prepared, options);
@@ -807,7 +807,7 @@ describe("AuroRouter admitted hosted search HTTP composition", () => {
     expect(prepared.assembled.map((tool) => tool.name)).toEqual(["web_search", "read"]);
     const allowed = new Set<string>();
     expect(
-      (await call(prepared, { oCodeModeAllowedHostedToolTypes: allowed })).result.stopReason,
+      (await call(prepared, { aurotroneCodeModeAllowedHostedToolTypes: allowed })).result.stopReason,
     ).toBe("stop");
     expect(allowed.size).toBe(0);
     expect(requests.at(-1)?.body.tools).toMatchObject([
@@ -821,8 +821,8 @@ describe("AuroRouter admitted hosted search HTTP composition", () => {
     const prepared = prepare();
     prepared.assembled = ["exec", "wait"].map(createTool);
     const { result } = await call(prepared, {
-      oCodeModeToolSurface: true,
-      oCodeModeAllowedHostedToolTypes: allowed,
+      aurotroneCodeModeToolSurface: true,
+      aurotroneCodeModeAllowedHostedToolTypes: allowed,
       onPayload: (payload) => {
         const body = payload as { tools: unknown[] };
         body.tools.push({ type: "image_generation" });
@@ -865,7 +865,7 @@ describe("AuroRouter admitted hosted search HTTP composition", () => {
     { tools: { web: { search: { enabled: false } } } },
     { tools: { web: { search: { provider: "brave" } } } },
     { agents: { entries: { fixture: { tools: { deny: ["web_search"] } } } } },
-  ] satisfies OConfig[])(
+  ] satisfies AurotroneConfig[])(
     "honors configured disable, external provider and agent deny %#",
     async (config) => {
       mode = "terminal";
@@ -903,7 +903,7 @@ describe("AuroRouter admitted hosted search HTTP composition", () => {
     const { result } = await call(undefined, providerToolResultObserver.set({}, turn.observe));
     expect(result.stopReason).toBe("error");
     expect(result.errorMessage).toContain(error);
-    const codingTools = createOCodingTools({
+    const codingTools = createAurotroneCodingTools({
       config: {},
       toolConstructionPlan: createBaseOnlyToolConstructionPlan(),
       workspaceDir,

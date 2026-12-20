@@ -1,42 +1,42 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
-import type { Ed25519PublicKey } from "../../../packages/o-id-protocol/src/index.js";
-import { isEd25519PublicKey } from "../../../packages/o-id-protocol/src/index.js";
-import { isOIdEnabled } from "../../shared/o-id-policy.js";
+import type { Ed25519PublicKey } from "../../../packages/aurotrone-id-protocol/src/index.js";
+import { isEd25519PublicKey } from "../../../packages/aurotrone-id-protocol/src/index.js";
+import { isAurotroneIdEnabled } from "../../shared/aurotrone-id-policy.js";
 import { VERSION } from "../../version.js";
 import {
-  createOIdSignIn,
-  type OIdSignIn,
-  type OIdSignInRefusal,
-} from "../o-id/account-sign-in.js";
-import type { AuthorityRefusal } from "../o-id/authority-result.js";
+  createAurotroneIdSignIn,
+  type AurotroneIdSignIn,
+  type AurotroneIdSignInRefusal,
+} from "../aurotrone-id/account-sign-in.js";
+import type { AuthorityRefusal } from "../aurotrone-id/authority-result.js";
 import {
-  resolveOIdClientChannel,
-  resolveOIdClientPeerKey,
-  resolveOIdSignInRoute,
-} from "../o-id/channel.js";
-import type { OIdAccount } from "../o-id/auro-store.js";
-import { decodeInviteProfile, decodeInviteProofKey } from "../o-id/invites-view.js";
-import { resolveOIdOwnerAccount } from "../o-id/owner-account.js";
-import type { OIdService } from "../o-id/service.js";
-import { browserChannelGuard } from "../o-id/tunnel-principal.js";
+  resolveAurotroneIdClientChannel,
+  resolveAurotroneIdClientPeerKey,
+  resolveAurotroneIdSignInRoute,
+} from "../aurotrone-id/channel.js";
+import type { AurotroneIdAccount } from "../aurotrone-id/auro-store.js";
+import { decodeInviteProfile, decodeInviteProofKey } from "../aurotrone-id/invites-view.js";
+import { resolveAurotroneIdOwnerAccount } from "../aurotrone-id/owner-account.js";
+import type { AurotroneIdService } from "../aurotrone-id/service.js";
+import { browserChannelGuard } from "../aurotrone-id/tunnel-principal.js";
 import {
   hasCurrentPersonalGatewaySource,
   resolveAuthenticatedPersonalGatewayProfileId,
 } from "./gateway-personal-caller.js";
-import { resolveVerifiedProfileLink } from "./o-id-profile-link.js";
+import { resolveVerifiedProfileLink } from "./aurotrone-id-profile-link.js";
 import {
   auditRemoteAccessSetup,
   prepareRemoteAccessSetup,
   resolveRemoteAccessSetupRoute,
   type RemoteAccessSetup,
-} from "./o-id-remote-access.js";
+} from "./aurotrone-id-remote-access.js";
 import { preparePersonalProfileAction } from "./personal-profile-authorization.js";
 import { readGatewayRequestMutationAuthority } from "./session-mutation-guards.js";
 import type { GatewayRequestHandlerOptions, GatewayRequestHandlers } from "./types.js";
 
 function requireService(opts: GatewayRequestHandlerOptions) {
-  const service = opts.context.oIdService;
+  const service = opts.context.aurotroneIdService;
   if (!service) {
     opts.respond(
       false,
@@ -59,26 +59,26 @@ function optionalCode(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 
-async function isOwnerCaller(service: OIdService, opts: GatewayRequestHandlerOptions) {
+async function isOwnerCaller(service: AurotroneIdService, opts: GatewayRequestHandlerOptions) {
   return await service.isOwnerClient(
-    resolveOIdClientChannel(opts.client),
-    resolveOIdClientPeerKey(opts.client),
+    resolveAurotroneIdClientChannel(opts.client),
+    resolveAurotroneIdClientPeerKey(opts.client),
   );
 }
 
-async function linkAfterWrite(service: OIdService, opts: GatewayRequestHandlerOptions) {
+async function linkAfterWrite(service: AurotroneIdService, opts: GatewayRequestHandlerOptions) {
   return (await isOwnerCaller(service, opts))
     ? await service.linkStatus()
     : await service.linkSummary();
 }
 
-const accountSignIn = createOIdSignIn();
+const accountSignIn = createAurotroneIdSignIn();
 
 function respondSignIn(
   opts: GatewayRequestHandlerOptions,
   result: Awaited<
     ReturnType<
-      OIdSignIn["begin" | "complete" | "enrollmentCode" | "beginDevice" | "pollDevice"]
+      AurotroneIdSignIn["begin" | "complete" | "enrollmentCode" | "beginDevice" | "pollDevice"]
     >
   >,
 ) {
@@ -172,11 +172,11 @@ async function handleLinkCode(
 
 async function linkRunnerProfile(
   opts: GatewayRequestHandlerOptions,
-  service: OIdService,
+  service: AurotroneIdService,
   setup: RemoteAccessSetup,
   idToken: unknown,
 ): Promise<string> {
-  const held = verifyHeldOIdSignIn(opts, idToken);
+  const held = verifyHeldAurotroneIdSignIn(opts, idToken);
   if ("ok" in held) {
     return held.code;
   }
@@ -193,12 +193,12 @@ async function linkRunnerProfile(
 }
 
 async function handleAccount(opts: GatewayRequestHandlerOptions, action: string) {
-  const config = opts.context.getRuntimeConfig().gateway?.oId;
+  const config = opts.context.getRuntimeConfig().gateway?.aurotroneId;
   if (config?.enabled !== true) {
     opts.respond(false, undefined, errorShape(ErrorCodes.UNAVAILABLE, "Aurotrone ID is off"));
     return;
   }
-  const route = resolveOIdSignInRoute(opts.client);
+  const route = resolveAurotroneIdSignInRoute(opts.client);
   const params = isRecord(opts.params) ? opts.params : {};
   if (action === "account_link_code") {
     await handleLinkCode(opts, config.discoveryUrl, params.idToken);
@@ -264,9 +264,9 @@ async function handleAccount(opts: GatewayRequestHandlerOptions, action: string)
 
 function isCurrentDeviceSignIn(opts: GatewayRequestHandlerOptions, owner: string): boolean {
   return (
-    opts.context.getRuntimeConfig().gateway?.oId?.enabled === true &&
+    opts.context.getRuntimeConfig().gateway?.aurotroneId?.enabled === true &&
     hasCurrentPersonalGatewaySource(opts.client, opts.context) &&
-    resolveOIdSignInRoute(opts.client) === "device" &&
+    resolveAurotroneIdSignInRoute(opts.client) === "device" &&
     opts.client.authenticatedUserProfile?.profileId === owner
   );
 }
@@ -277,8 +277,8 @@ async function prepareProfileLink(
 ): Promise<(() => void) | undefined> {
   const assertRoute = () => {
     if (
-      opts.context.getRuntimeConfig().gateway?.oId?.enabled !== true ||
-      resolveOIdSignInRoute(opts.client) !== "device" ||
+      opts.context.getRuntimeConfig().gateway?.aurotroneId?.enabled !== true ||
+      resolveAurotroneIdSignInRoute(opts.client) !== "device" ||
       opts.client?.authenticatedUserProfile?.profileId !== owner
     ) {
       throw new Error("this connection changed");
@@ -300,11 +300,11 @@ async function prepareProfileLink(
   }
 }
 
-export function verifyHeldOIdSignIn(
+export function verifyHeldAurotroneIdSignIn(
   opts: GatewayRequestHandlerOptions,
   idToken: unknown,
-): { owner: string; account: OIdAccount } | OIdSignInRefusal {
-  const config = opts.context.getRuntimeConfig().gateway?.oId;
+): { owner: string; account: AurotroneIdAccount } | AurotroneIdSignInRefusal {
+  const config = opts.context.getRuntimeConfig().gateway?.aurotroneId;
   const owner = opts.client?.authenticatedUserProfile?.profileId;
   if (!owner || !isCurrentDeviceSignIn(opts, owner)) {
     return {
@@ -328,7 +328,7 @@ export function verifyHeldOIdSignIn(
 async function confirmVerifiedAccountLink(
   opts: GatewayRequestHandlerOptions,
   owner: string,
-  account: OIdAccount,
+  account: AurotroneIdAccount,
 ): Promise<string | undefined> {
   const assertCurrent = await prepareProfileLink(opts, owner);
   if (!assertCurrent) {
@@ -343,14 +343,14 @@ async function confirmVerifiedAccountLink(
 }
 
 async function handleDeviceAccount(opts: GatewayRequestHandlerOptions) {
-  const config = opts.context.getRuntimeConfig().gateway?.oId;
+  const config = opts.context.getRuntimeConfig().gateway?.aurotroneId;
   if (config?.enabled !== true) {
     opts.respond(false, undefined, errorShape(ErrorCodes.UNAVAILABLE, "Aurotrone ID is off"));
     return;
   }
   const params = isRecord(opts.params) ? opts.params : {};
   const owner = resolveAuthenticatedPersonalGatewayProfileId(opts.client);
-  const route = resolveOIdSignInRoute(opts.client);
+  const route = resolveAurotroneIdSignInRoute(opts.client);
   if (!owner || (params.action !== "link_status" && route !== "device")) {
     refuse(opts, {
       code: "not_personal_connection",
@@ -391,7 +391,7 @@ async function handleDeviceAccount(opts: GatewayRequestHandlerOptions) {
       return;
     }
     if (params.action === "link_held") {
-      const held = verifyHeldOIdSignIn(opts, params.idToken);
+      const held = verifyHeldAurotroneIdSignIn(opts, params.idToken);
       if ("ok" in held) {
         refuse(opts, held);
         return;
@@ -404,11 +404,11 @@ async function handleDeviceAccount(opts: GatewayRequestHandlerOptions) {
     }
     if (params.action === "link_status") {
       const action = await preparePersonalProfileAction(opts);
-      const { readOIdLinksOfProfile } =
-        await import("../../state/user-profile-o-id.js");
-      const links = await readOIdLinksOfProfile(action.owner);
+      const { readAurotroneIdLinksOfProfile } =
+        await import("../../state/user-profile-aurotrone-id.js");
+      const links = await readAurotroneIdLinksOfProfile(action.owner);
       action.assertCurrent();
-      const ownerAccount = resolveOIdOwnerAccount();
+      const ownerAccount = resolveAurotroneIdOwnerAccount();
       opts.respond(true, {
         linked: links.map(({ email, accountId }) => ({ email, owner: accountId === ownerAccount })),
       });
@@ -419,11 +419,11 @@ async function handleDeviceAccount(opts: GatewayRequestHandlerOptions) {
       if (!assertCurrent) {
         return;
       }
-      const { unlinkCanonicalOIdUserProfile } =
-        await import("../../state/user-profile-o-id.js");
+      const { unlinkCanonicalAurotroneIdUserProfile } =
+        await import("../../state/user-profile-aurotrone-id.js");
       opts.respond(
         true,
-        await unlinkCanonicalOIdUserProfile({ profileId: owner }, { assertCurrent }),
+        await unlinkCanonicalAurotroneIdUserProfile({ profileId: owner }, { assertCurrent }),
       );
       return;
     }
@@ -442,12 +442,12 @@ async function handleDeviceEnrollment(opts: GatewayRequestHandlerOptions) {
   if (!service) {
     return;
   }
-  const channel = resolveOIdClientChannel(opts.client);
-  const principal = opts.client?.internal?.oIdPrincipal;
+  const channel = resolveAurotroneIdClientChannel(opts.client);
+  const principal = opts.client?.internal?.aurotroneIdPrincipal;
   const enrolled =
     channel === "tunnel" &&
     (principal?.kind === "owner" || principal?.kind === "member") &&
-    principal.peerKey === resolveOIdClientPeerKey(opts.client)
+    principal.peerKey === resolveAurotroneIdClientPeerKey(opts.client)
       ? browserChannelGuard(principal)
       : undefined;
   const local =
@@ -471,7 +471,7 @@ async function handleDeviceEnrollment(opts: GatewayRequestHandlerOptions) {
     return;
   }
   const live =
-    isOIdEnabled(opts.context.getRuntimeConfig().gateway?.oId) &&
+    isAurotroneIdEnabled(opts.context.getRuntimeConfig().gateway?.aurotroneId) &&
     (await service.liveAuthority());
   if (!live || !live.reset.available()) {
     refuse(opts, {
@@ -494,7 +494,7 @@ async function handleDeviceEnrollment(opts: GatewayRequestHandlerOptions) {
     ? { kind: "member" as const, ...member }
     : { kind: "owner" as const, peerKey: principal?.peerKey };
   const { authorization, ...params } = opts.params;
-  const membership = opts.req.method === "oId.membership";
+  const membership = opts.req.method === "aurotroneId.membership";
   try {
     if (membership && params.action === "prepare") {
       const statement = local ? null : live.approvals.prepare(actor, params);
@@ -504,7 +504,7 @@ async function handleDeviceEnrollment(opts: GatewayRequestHandlerOptions) {
     if (
       !local &&
       ((membership && params.action !== "list") ||
-        opts.req.method === "oId.enrollment.approve")
+        opts.req.method === "aurotroneId.enrollment.approve")
     ) {
       signedCurrent = await live.approvals.consume(actor, opts.req.method, params, authorization);
       assertCurrent();
@@ -539,7 +539,7 @@ async function handleDeviceEnrollment(opts: GatewayRequestHandlerOptions) {
                 ...result,
                 version: VERSION,
                 discoveryUrl:
-                  opts.context.getRuntimeConfig().gateway?.oId?.discoveryUrl ?? null,
+                  opts.context.getRuntimeConfig().gateway?.aurotroneId?.discoveryUrl ?? null,
               }
             : result,
         );
@@ -552,7 +552,7 @@ async function handleDeviceEnrollment(opts: GatewayRequestHandlerOptions) {
     }
     return;
   }
-  if (opts.req.method === "oId.enrollment.pending") {
+  if (opts.req.method === "aurotroneId.enrollment.pending") {
     opts.respond(true, { pending: live.enrollment.pending(member?.accountId) });
     return;
   }
@@ -574,22 +574,22 @@ async function handleDeviceEnrollment(opts: GatewayRequestHandlerOptions) {
   });
 }
 
-export const oIdHandlers: GatewayRequestHandlers = {
-  "oId.account": handleDeviceAccount,
-  "oId.membership": handleDeviceEnrollment,
-  "oId.enrollment.pending": handleDeviceEnrollment,
-  "oId.enrollment.approve": handleDeviceEnrollment,
-  "oId.reset": async (opts) => {
-    const { handleOIdReset } = await import("./o-id-reset.js");
-    await handleOIdReset(opts);
+export const aurotroneIdHandlers: GatewayRequestHandlers = {
+  "aurotroneId.account": handleDeviceAccount,
+  "aurotroneId.membership": handleDeviceEnrollment,
+  "aurotroneId.enrollment.pending": handleDeviceEnrollment,
+  "aurotroneId.enrollment.approve": handleDeviceEnrollment,
+  "aurotroneId.reset": async (opts) => {
+    const { handleAurotroneIdReset } = await import("./aurotrone-id-reset.js");
+    await handleAurotroneIdReset(opts);
   },
-  "oId.status": async (opts) => {
+  "aurotroneId.status": async (opts) => {
     const service = requireService(opts);
     if (!service) {
       return;
     }
-    const config = opts.context.getRuntimeConfig().gateway?.oId;
-    const channel = resolveOIdClientChannel(opts.client);
+    const config = opts.context.getRuntimeConfig().gateway?.aurotroneId;
+    const channel = resolveAurotroneIdClientChannel(opts.client);
     const services = {
       issuerUrl: config?.issuerUrl ?? null,
       discoveryUrl: config?.discoveryUrl ?? null,
@@ -610,7 +610,7 @@ export const oIdHandlers: GatewayRequestHandlers = {
       });
       return;
     }
-    const peerKey = resolveOIdClientPeerKey(opts.client);
+    const peerKey = resolveAurotroneIdClientPeerKey(opts.client);
     const ownerCheck = await service.prepareOwnerClientCheck(channel, peerKey);
     const ownerDeviceCount = ownerCheck() ? await service.ownerDeviceCount() : undefined;
     const connection = await service.connectionIdentity(channel, peerKey);
@@ -622,7 +622,7 @@ export const oIdHandlers: GatewayRequestHandlers = {
         : undefined;
     const publication =
       setup && !("ok" in setup) ? (await service.linkStatus()).publication : undefined;
-    const principal = opts.client?.internal?.oIdPrincipal;
+    const principal = opts.client?.internal?.aurotroneIdPrincipal;
     const owner =
       ownerCheck() || (principal?.kind === "owner" && browserChannelGuard(principal)?.() === true);
     opts.respond(true, {
@@ -631,7 +631,7 @@ export const oIdHandlers: GatewayRequestHandlers = {
       status: service.status(),
       link,
       channel: channel ?? null,
-      accountSignIn: resolveOIdSignInRoute(opts.client),
+      accountSignIn: resolveAurotroneIdSignInRoute(opts.client),
       owner,
       ...(owner ? { ownerDeviceCount: ownerDeviceCount ?? 0 } : {}),
       connection,
@@ -639,14 +639,14 @@ export const oIdHandlers: GatewayRequestHandlers = {
     });
   },
 
-  "oId.people": async (opts) => {
+  "aurotroneId.people": async (opts) => {
     const service = requireService(opts);
     if (!service) {
       return;
     }
     const ownerCheck = await service.prepareOwnerClientCheck(
-      resolveOIdClientChannel(opts.client),
-      resolveOIdClientPeerKey(opts.client),
+      resolveAurotroneIdClientChannel(opts.client),
+      resolveAurotroneIdClientPeerKey(opts.client),
     );
     if (!ownerCheck()) {
       refuse(opts, { code: "not_owner", detail: "only an owner device of this auro sees people" });
@@ -660,8 +660,8 @@ export const oIdHandlers: GatewayRequestHandlers = {
     opts.respond(true, { link });
   },
 
-  "oId.authority": async (opts) => {
-    if (!isOIdEnabled(opts.context.getRuntimeConfig().gateway?.oId)) {
+  "aurotroneId.authority": async (opts) => {
+    if (!isAurotroneIdEnabled(opts.context.getRuntimeConfig().gateway?.aurotroneId)) {
       opts.respond(false, undefined, errorShape(ErrorCodes.UNAVAILABLE, "Aurotrone ID is off"));
       return;
     }
@@ -676,7 +676,7 @@ export const oIdHandlers: GatewayRequestHandlers = {
     }
     if (typeof params.action === "string" && params.action.startsWith("setup_")) {
       const connection = opts.client?.connectionSignal;
-      if (!connection || resolveOIdClientChannel(opts.client) !== "local_operator") {
+      if (!connection || resolveAurotroneIdClientChannel(opts.client) !== "local_operator") {
         refuse(opts, { code: "not_local_operator", detail: "Set up Aurotrone ID on this computer" });
         return;
       }
@@ -709,11 +709,11 @@ export const oIdHandlers: GatewayRequestHandlers = {
       return;
     }
     if (params.action === "device_mail") {
-      const { handleOIdDeviceMail } = await import("./o-id-device-mail.js");
-      await handleOIdDeviceMail(opts, service);
+      const { handleAurotroneIdDeviceMail } = await import("./aurotrone-id-device-mail.js");
+      await handleAurotroneIdDeviceMail(opts, service);
       return;
     }
-    const channel = resolveOIdClientChannel(opts.client);
+    const channel = resolveAurotroneIdClientChannel(opts.client);
     const nameRequest = {
       enrollmentCode: optionalCode(params.enrollmentCode),
       name: optionalCode(params.name),
@@ -753,7 +753,7 @@ export const oIdHandlers: GatewayRequestHandlers = {
     if (params.action === "publish") {
       const ownerCheck = await service.prepareOwnerClientCheck(
         channel,
-        resolveOIdClientPeerKey(opts.client),
+        resolveAurotroneIdClientPeerKey(opts.client),
       );
       const prepared = ownerCheck() ? undefined : await prepareRemoteAccessSetup(opts);
       const setup = prepared && !("ok" in prepared) ? prepared : undefined;
@@ -826,7 +826,7 @@ export const oIdHandlers: GatewayRequestHandlers = {
         ...(!isMemberInvite
           ? {
               discoveryUrl:
-                opts.context.getRuntimeConfig().gateway?.oId?.discoveryUrl ?? null,
+                opts.context.getRuntimeConfig().gateway?.aurotroneId?.discoveryUrl ?? null,
               version: VERSION,
             }
           : {}),
@@ -837,8 +837,8 @@ export const oIdHandlers: GatewayRequestHandlers = {
       typeof params.action === "string" &&
       (params.action.startsWith("rebind_") || params.action.startsWith("unlink"))
     ) {
-      const { handleOIdMachineAction } = await import("./o-id-machine.js");
-      await handleOIdMachineAction(opts, service, channel, params);
+      const { handleAurotroneIdMachineAction } = await import("./aurotrone-id-machine.js");
+      await handleAurotroneIdMachineAction(opts, service, channel, params);
       return;
     }
     if (params.action !== "commit") {

@@ -1,29 +1,29 @@
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { getTtsMachinePathAdmission } from "../state/config-machine-state.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { captureOStateReadWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateReadWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 
 export type PreparedTtsPreferences = Readonly<{ machinePrefsPath?: string }>;
 
 const pendingPaths = resolveGlobalSingleton(
-  Symbol.for("o.pendingTtsPreferencePaths"),
+  Symbol.for("aurotrone.pendingTtsPreferencePaths"),
   () => new Map<string, Promise<PreparedTtsPreferences>>(),
 );
 
 export function getPreparedTtsPreferences(): PreparedTtsPreferences | undefined {
-  const admitted = getTtsMachinePathAdmission(resolveOStateSqlitePath());
+  const admitted = getTtsMachinePathAdmission(resolveAurotroneStateSqlitePath());
   return admitted ? preparePath(admitted.row?.value_json) : undefined;
 }
 
 export async function prepareTtsPreferences(): Promise<PreparedTtsPreferences> {
-  const databasePath = resolveOStateSqlitePath();
+  const databasePath = resolveAurotroneStateSqlitePath();
   const admitted = getTtsMachinePathAdmission(databasePath);
   if (admitted) {
     return preparePath(admitted.row?.value_json);
   }
-  const context = captureOStateReadWorkerContext({ path: databasePath });
+  const context = captureAurotroneStateReadWorkerContext({ path: databasePath });
   const identity = context.admission.identity;
   if (!identity.key.startsWith("file:")) {
     return loadPath(context);
@@ -42,9 +42,9 @@ export async function prepareTtsPreferences(): Promise<PreparedTtsPreferences> {
   return pending;
 }
 
-async function loadPath(context: OStateWorkerContext): Promise<PreparedTtsPreferences> {
+async function loadPath(context: AurotroneStateWorkerContext): Promise<PreparedTtsPreferences> {
   const databasePath = context.admission.databasePath;
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { path: databasePath },
     { type: "tts.prefsPath" },
     { context, current: true },

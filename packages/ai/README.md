@@ -1,7 +1,7 @@
 # `@aurotrone/ai`
 
 Reusable model API contracts, provider adapters, and streaming primitives from
-O. The package supports isolated runtime instances; importing it does not
+Aurotrone. The package supports isolated runtime instances; importing it does not
 register providers globally.
 
 ```ts
@@ -69,4 +69,4 @@ The explicit `@aurotrone/ai/internal/anthropic`, `google`, `google-model-family`
 `openai-completions-compat`, `openai-responses-payload-policy`, `retry-after`, `runtime`, `shared`, and
 `tool-schema` subpaths exist for the Aurotrone application itself.
 They carry no semver guarantee and can change or disappear in any release; do
-not depend on them outside O.
+not depend on them outside Aurotrone.

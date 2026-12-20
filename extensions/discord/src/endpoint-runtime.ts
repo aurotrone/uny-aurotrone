@@ -1,10 +1,10 @@
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
 import {
   fetchWithSsrFGuard,
   isBlockedHostnameOrIp,
   isLoopbackHost,
   type SsrFPolicy,
-} from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
 
 const DISCORD_ENDPOINT_RESPONSE_MAX_BYTES = 8 * 1024 * 1024;
 const DISCORD_API_URL_ENV = "DISCORD_API_URL";

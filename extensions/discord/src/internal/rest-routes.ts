@@ -1,8 +1,8 @@
-import { redactIdentifier } from "o/plugin-sdk/logging-core";
+import { redactIdentifier } from "aurotrone/plugin-sdk/logging-core";
 import {
   asDateTimestampMs,
   resolveExpiresAtMsFromDurationMs,
-} from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
 
 type QueryValue = string | number | boolean;
 

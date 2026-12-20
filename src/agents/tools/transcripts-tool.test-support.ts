@@ -4,9 +4,9 @@ import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import { clearTranscriptCapturesForTest } from "../../transcripts/capture.test-support.js";
 import type { TranscriptSourceProvider } from "../../transcripts/provider-types.js";
 import { TranscriptsStore } from "../../transcripts/store.js";
@@ -18,13 +18,13 @@ export function useTranscriptTestState() {
     setActivePluginRegistry(createEmptyPluginRegistry());
     vi.restoreAllMocks();
     vi.useRealTimers();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
     dirs.cleanup();
   });
   return () => {
-    const stateDir = dirs.make("o-transcripts-");
+    const stateDir = dirs.make("aurotrone-transcripts-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     return {
       stateDir,

@@ -1,4 +1,4 @@
-import { requireRuntimeConfig } from "o/plugin-sdk/plugin-config-runtime";
+import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
 import { resolveSignalAccount } from "./accounts.js";
 import { signalRpcRequest } from "./client-adapter.js";
 import { normalizeSignalReactionRecipient } from "./normalize.js";

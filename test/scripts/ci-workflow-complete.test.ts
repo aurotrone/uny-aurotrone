@@ -35,7 +35,7 @@ function checkFixture(prefix: string, scripts: string[]) {
 }
 const failedContext = {
   eventName: "pull_request" as const,
-  repository: "o/o",
+  repository: "aurotrone/aurotrone",
   runAttempt: 2,
   failed: true,
 };
@@ -92,7 +92,7 @@ describe("complete CI failure reporting", () => {
       const expected =
         eligible === "true" ? ["packages", "mlx", "mlx-settings"] : ["packages", "mlx"];
       const context = {
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         preflightOutputs: { run_mlx_native_proof: eligible },
       };
       const job = ciWorkflow.jobs["macos-swift-packages"];
@@ -501,13 +501,13 @@ describe("native CI failure collection", () => {
     });
   }
 
-  it("OKit trait builds share a fresh scratch and clean it after testing", () => {
+  it("AurotroneKit trait builds share a fresh scratch and clean it after testing", () => {
     const root = fixture();
     const optOut = ciStep(
       "macos-swift-packages",
-      "OKit Talk-trait opt-out (no ElevenLabsKit when default traits disabled)",
+      "AurotroneKit Talk-trait opt-out (no ElevenLabsKit when default traits disabled)",
     );
-    const tests = ciStep("macos-swift-packages", "OKit tests");
+    const tests = ciStep("macos-swift-packages", "AurotroneKit tests");
     const result = run(
       root,
       `
@@ -518,7 +518,7 @@ if [[ -f "$GITHUB_ENV" ]]; then
   while IFS='=' read -r name value; do export "$name=$value"; done < "$GITHUB_ENV"
 fi
 ${tests.run}
-${ciStep("macos-swift-packages", "Clean OKit build scratch").run}
+${ciStep("macos-swift-packages", "Clean AurotroneKit build scratch").run}
 `,
       { GITHUB_ENV: path.join(root, "environment"), AUROTRONEKIT_TEST_EXECUTION: "serial" },
     );
@@ -533,12 +533,12 @@ ${ciStep("macos-swift-packages", "Clean OKit build scratch").run}
     expect(new Set(scratchPaths).size).toBe(1);
     expect(existsSync(scratchPaths[0]!)).toBe(false);
     expect(commands[0]).toContain("show-dependencies --disable-default-traits");
-    expect(commands[1]).toContain("--target OKit --disable-default-traits");
-    expect(commands[2]).toContain("test --package-path apps/shared/OKit");
+    expect(commands[1]).toContain("--target AurotroneKit --disable-default-traits");
+    expect(commands[2]).toContain("test --package-path apps/shared/AurotroneKit");
     expect(commands[2]).not.toContain("--disable-default-traits");
     expect(
       evaluateWorkflowExpression(
-        `\${{ ${ciStep("macos-swift-packages", "Clean OKit build scratch").if} }}`,
+        `\${{ ${ciStep("macos-swift-packages", "Clean AurotroneKit build scratch").if} }}`,
         {
           eventName: "schedule",
           cancelled: true,
@@ -553,7 +553,7 @@ ${ciStep("macos-swift-packages", "Clean OKit build scratch").run}
     { mode: "parallel", cpus: "4", width: "4" },
     { mode: "parallel", cpus: "24", width: "12" },
     { mode: "serial", cpus: "invalid", width: undefined },
-  ])("bounds OKit test concurrency for %j", ({ mode, cpus, width }) => {
+  ])("bounds AurotroneKit test concurrency for %j", ({ mode, cpus, width }) => {
     const root = fixture();
     const result = run(
       root,
@@ -561,7 +561,7 @@ ${ciStep("macos-swift-packages", "Clean OKit build scratch").run}
 sysctl() { printf '%s\\n' '${cpus}'; }
 swift() { printf '%s\\n' "$@" > "$TRACE"; }
 export -f swift
-${ciStep("macos-swift-packages", "OKit tests").run}
+${ciStep("macos-swift-packages", "AurotroneKit tests").run}
 `,
       { AUROTRONEKIT_SCRATCH: root, AUROTRONEKIT_TEST_EXECUTION: mode },
     );
@@ -578,7 +578,7 @@ ${ciStep("macos-swift-packages", "OKit tests").run}
     }
   });
 
-  it("rejects an invalid OKit CPU count before starting Swift", () => {
+  it("rejects an invalid AurotroneKit CPU count before starting Swift", () => {
     const root = fixture();
     const result = run(
       root,
@@ -586,7 +586,7 @@ ${ciStep("macos-swift-packages", "OKit tests").run}
 sysctl() { printf '0\\n'; }
 swift() { printf 'unexpected Swift invocation\\n' > "$TRACE"; }
 export -f swift
-${ciStep("macos-swift-packages", "OKit tests").run}
+${ciStep("macos-swift-packages", "AurotroneKit tests").run}
 `,
       { AUROTRONEKIT_SCRATCH: root, AUROTRONEKIT_TEST_EXECUTION: "parallel" },
     );
@@ -595,7 +595,7 @@ ${ciStep("macos-swift-packages", "OKit tests").run}
     expect(existsSync(path.join(root, "trace"))).toBe(false);
   });
 
-  it.each([0, 7])("retains complete OKit output and exit code %i", (exitCode) => {
+  it.each([0, 7])("retains complete AurotroneKit output and exit code %i", (exitCode) => {
     const root = fixture();
     const result = run(
       root,
@@ -606,12 +606,12 @@ swift() {
   return ${exitCode}
 }
 export -f swift
-${ciStep("macos-swift-packages", "OKit tests").run}
+${ciStep("macos-swift-packages", "AurotroneKit tests").run}
 `,
       { AUROTRONEKIT_SCRATCH: root, AUROTRONEKIT_TEST_EXECUTION: "serial" },
     );
     expect(result.status, result.stderr).toBe(exitCode);
-    const log = readFileSync(path.join(root, "o-native-test-logs/okit.log"), "utf8");
+    const log = readFileSync(path.join(root, "aurotrone-native-test-logs/aurotronekit.log"), "utf8");
     expect(log).toBe(`${" ".repeat(9994)}outputpackage stderr\n`);
     expect(result.stdout.length).toBeLessThan(9000);
     const upload = ciStep("macos-swift-packages", "Upload macOS native test logs");
@@ -645,12 +645,12 @@ ${ciStep("macos-swift-packages", "OKit tests").run}
     {
       phase: "tests",
       nativeOwner: true,
-      filters: ["@aurotrone/mermaid-renderer...", "@aurotrone/gateway-protocol...", "o..."],
+      filters: ["@aurotrone/mermaid-renderer...", "@aurotrone/gateway-protocol...", "aurotrone..."],
     },
   ])("installs the full settings source graph while preserving ordinary filters for %j", (row) => {
     const root = fixture();
     if (row.nativeOwner) {
-      const owner = path.join(root, "apps/macos/Sources/O/NativeExecPolicyOwner.swift");
+      const owner = path.join(root, "apps/macos/Sources/Aurotrone/NativeExecPolicyOwner.swift");
       mkdirSync(path.dirname(owner), { recursive: true });
       writeFileSync(owner, "// fixture presence only\n");
     }
@@ -732,7 +732,7 @@ ${check.run}
     ["workflow_dispatch", true, ".github/workflows/ci.yml", true],
     ["workflow_dispatch", true, "scripts/ci-changed-scope.mjs", true],
     ["workflow_dispatch", true, "apps/macos-mlx-tts/Package.swift", true],
-    ["workflow_dispatch", true, "apps/shared/OMLXTTSProtocol/Sources/Protocol.swift", true],
+    ["workflow_dispatch", true, "apps/shared/AurotroneMLXTTSProtocol/Sources/Protocol.swift", true],
     ["workflow_dispatch", true, "src/config/config.ts", true],
     ["workflow_dispatch", true, "src/config/runtime-source-projection.ts", true],
     ["workflow_dispatch", true, "src/config/types.queue.ts", false],
@@ -839,7 +839,7 @@ ${ciStep("ios-build", "Run focused iOS lifecycle simulator tests").run!}`,
     expect(result.status, result.stderr).not.toBe(0);
     const commands = readFileSync(path.join(root, "trace"), "utf8").trim().split("\n");
     expect(commands).toHaveLength(2);
-    expect(commands[0]).toContain("OLifecycleTests.xcresult");
+    expect(commands[0]).toContain("AurotroneLifecycleTests.xcresult");
     expect(commands[1]).toBe("scripts/ios-access-restart-proof.py fixture-simulator");
   });
 
@@ -883,11 +883,11 @@ ${ciStep("ios-build", "Run focused iOS lifecycle simulator tests").run!}`,
     ["macos-swift", "Swift test", "native-test-cli", "tests"],
     [
       "macos-swift-packages",
-      "OKit Talk-trait opt-out (no ElevenLabsKit when default traits disabled)",
+      "AurotroneKit Talk-trait opt-out (no ElevenLabsKit when default traits disabled)",
       "select-xcode",
       "packages",
     ],
-    ["macos-swift-packages", "OKit tests", "select-xcode", "packages"],
+    ["macos-swift-packages", "AurotroneKit tests", "select-xcode", "packages"],
     ["macos-swift-packages", "Swabble tests", "select-xcode", "packages"],
     ["macos-swift-packages", "MLX TTS helper build and tests", "select-xcode", "mlx"],
     ["macos-swift-packages", "MLX retained settings upgrade", "select-xcode", "mlx-settings"],
@@ -923,14 +923,14 @@ ${ciStep("ios-build", "Run focused iOS lifecycle simulator tests").run!}`,
     );
     const nativeContext = {
       eventName: "pull_request" as const,
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       runAttempt: 1,
       failed: true,
       matrix: { phase },
-      fileHashes: { "apps/macos/Sources/O/NativeExecPolicyOwner.swift": "present" },
+      fileHashes: { "apps/macos/Sources/Aurotrone/NativeExecPolicyOwner.swift": "present" },
       env: { HISTORICAL_TARGET: "false", MACOS_PRIMARY_PHASE: "tests" },
       preflightOutputs: {
-        run_okit_tests: "true",
+        run_aurotronekit_tests: "true",
         run_mlx_native_proof: phase === "mlx-settings" ? "true" : "false",
         validation_tier: "full",
       },
@@ -981,7 +981,7 @@ describe("built artifact proof upload", () => {
 
 describe("workflow fixture reads", () => {
   it("isolates nested mutations and observes changed source on reread", () => {
-    const file = path.join(temporary.make("o-workflow-read-"), "action.yml");
+    const file = path.join(temporary.make("aurotrone-workflow-read-"), "action.yml");
     writeFileSync(file, "runs:\n  steps:\n    - run: original\n");
     const fixture = readWorkflow(file);
     fixture.runs.steps[0].run = "mutated";
@@ -997,7 +997,7 @@ describe("PR failure reporting", () => {
     const gate = readCiWorkflow().jobs["ci-gate"];
     const context = {
       eventName: "pull_request" as const,
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       runAttempt: 1,
       runnerProfile: "blacksmith" as const,
       failureReportOutputs: { failure_job_id: "42" },
@@ -1014,7 +1014,7 @@ describe("PR failure reporting", () => {
       { runnerBackend: "github" as const },
       { eventName: "push" as const },
       { eventName: "workflow_dispatch" as const },
-      { headRepository: "contributor/o" },
+      { headRepository: "contributor/aurotrone" },
     ]) {
       expect(evaluateWorkflowExpression(gate["runs-on"], { ...context, ...override })).toBe(
         "ubuntu-24.04",
@@ -1041,7 +1041,7 @@ describe("PR failure reporting", () => {
         evaluateWorkflowExpression(report["runs-on"], {
           ...context,
           runnerBackend,
-          headRepository: "contributor/o",
+          headRepository: "contributor/aurotrone",
         }),
       ).toBe("ubuntu-24.04");
     }
@@ -1052,7 +1052,7 @@ describe("PR failure reporting", () => {
     for (const nodeRunnerBackend of ["hybrid", "runson"]) {
       const context = {
         eventName: "workflow_dispatch" as const,
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         runAttempt: 1,
         runnerBackend: "hybrid" as const,
         preflightOutputs: {
@@ -1091,7 +1091,7 @@ describe("PR failure reporting", () => {
     expect(steps.indexOf(checkout)).toBeLessThan(steps.indexOf(setup));
     expect(steps.indexOf(setup)).toBeLessThan(steps.indexOf(report));
     expect(setup.env?.REQUESTED_NODE_VERSION).toBe("${{ env.NODE_VERSION }}");
-    expect(setup.run).toContain("o_ensure_node");
+    expect(setup.run).toContain("aurotrone_ensure_node");
   });
 
   it("reports unsuccessful prerequisites with read-only grants for canonical PRs including forks", () => {
@@ -1121,15 +1121,15 @@ describe("PR failure reporting", () => {
       workloadResult,
       admitted,
     ] of [
-      ["pull_request", "o/o", 1, "success", "success", false],
-      ["pull_request", "o/o", 1, "success", "skipped", false],
-      ["pull_request", "o/o", 1, "success", "failure", true],
-      ["pull_request", "o/o", 1, "success", "cancelled", true],
-      ["pull_request", "contributor/o", 1, "success", "failure", true],
-      ["pull_request", "o/o", 2, "success", "failure", true],
-      ["pull_request", "o/o", 1, "failure", "skipped", true],
-      ["push", "o/o", 1, "success", "failure", false],
-      ["workflow_dispatch", "o/o", 1, "success", "failure", false],
+      ["pull_request", "aurotrone/aurotrone", 1, "success", "success", false],
+      ["pull_request", "aurotrone/aurotrone", 1, "success", "skipped", false],
+      ["pull_request", "aurotrone/aurotrone", 1, "success", "failure", true],
+      ["pull_request", "aurotrone/aurotrone", 1, "success", "cancelled", true],
+      ["pull_request", "contributor/aurotrone", 1, "success", "failure", true],
+      ["pull_request", "aurotrone/aurotrone", 2, "success", "failure", true],
+      ["pull_request", "aurotrone/aurotrone", 1, "failure", "skipped", true],
+      ["push", "aurotrone/aurotrone", 1, "success", "failure", false],
+      ["workflow_dispatch", "aurotrone/aurotrone", 1, "success", "failure", false],
     ] as const) {
       expect(
         evaluateWorkflowExpression(report.if, {
@@ -1145,7 +1145,7 @@ describe("PR failure reporting", () => {
     for (const overrides of [
       { cancelled: true },
       { draft: true },
-      { repository: "contributor/o" },
+      { repository: "contributor/aurotrone" },
     ]) {
       expect(
         evaluateWorkflowExpression(report.if, {
@@ -1391,7 +1391,7 @@ describe("PR failure reporting", () => {
       );
       const context: Parameters<typeof evaluateWorkflowExpression>[1] = {
         eventName: "pull_request",
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         runAttempt: 2,
       };
       expect(evaluateWorkflowExpression(`\${{ ${step.if} }}`, context)).toBe(false);

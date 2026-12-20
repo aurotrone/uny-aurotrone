@@ -5,8 +5,8 @@ import {
   getNodeSqliteKysely,
 } from "../../infra/kysely-sync.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
 import { readSessionColdChunks } from "./session-cold-storage-chunks.js";
 import { readVerifiedSessionColdArchive } from "./session-cold-storage-codec.js";
 import { clearRetainedSessionColdFiles } from "./session-cold-storage-reset-files.js";

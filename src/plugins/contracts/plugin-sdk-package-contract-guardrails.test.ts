@@ -35,7 +35,7 @@ const TYPED_PUBLIC_CONTRACT_REFERENCE_FILES = [
   "docs/plugins/sdk-entrypoints/define-setup-plugin-entry.md",
   "docs/plugins/sdk-entrypoints/registration-mode.md",
 ] as const;
-const PLUGIN_SDK_SUBPATH_PATTERN = /o\/plugin-sdk\/([a-z0-9][a-z0-9-]*)\b/g;
+const PLUGIN_SDK_SUBPATH_PATTERN = /aurotrone\/plugin-sdk\/([a-z0-9][a-z0-9-]*)\b/g;
 const BUNDLED_PLUGIN_FACADE_LOADER_PATTERN =
   /\bload(?:Activated)?BundledPluginPublicSurfaceModuleSync\b/;
 const PRIVATE_BUNDLED_SDK_SURFACE_PATTERN =
@@ -44,13 +44,13 @@ const GENERIC_CORE_HELPER_FILES = ["src/polls.ts", "src/poll-params.ts"] as cons
 const GENERIC_CORE_PLUGIN_OWNER_NAME_PATTERN =
   /\b(?:imessage|discord|feishu|googlechat|matrix|mattermost|msteams|slack|telegram|whatsapp|zalo|zalouser)\b/gi;
 const DEPRECATED_EXTENSION_SDK_SPECIFIERS = new Set([
-  "o/plugin-sdk",
-  "o/plugin-sdk/channel-config-primitives",
-  "o/plugin-sdk/channel-config-schema-legacy",
-  "o/plugin-sdk/compat",
-  "o/plugin-sdk/test-utils",
+  "aurotrone/plugin-sdk",
+  "aurotrone/plugin-sdk/channel-config-primitives",
+  "aurotrone/plugin-sdk/channel-config-schema-legacy",
+  "aurotrone/plugin-sdk/compat",
+  "aurotrone/plugin-sdk/test-utils",
 ]);
-const DEPRECATED_TEST_ALIAS_SPECIFIERS = new Set(["o/plugin-sdk/test-utils"]);
+const DEPRECATED_TEST_ALIAS_SPECIFIERS = new Set(["aurotrone/plugin-sdk/test-utils"]);
 const DEPRECATED_TEST_ALIAS_ALLOWED_REFERENCE_FILES = new Set([
   "src/plugins/compat/registry.ts",
   "src/plugins/contracts/plugin-sdk-package-contract-guardrails.test.ts",
@@ -494,7 +494,7 @@ function collectExtensionProductionSdkSubpathImports(subpaths: ReadonlySet<strin
       for (const match of source.matchAll(importPattern)) {
         const subpath = match[1];
         if (subpath && subpaths.has(subpath)) {
-          imports.add(`${repoRelativePath}: o/plugin-sdk/${subpath}`);
+          imports.add(`${repoRelativePath}: aurotrone/plugin-sdk/${subpath}`);
         }
       }
     }
@@ -617,7 +617,7 @@ describe("plugin-sdk package contract guardrails", () => {
         continue;
       }
       failures.push(
-        `${reference.file} references o/plugin-sdk/${reference.subpath}, but ${reference.subpath} is missing from ${missingFrom.join(" and ")}`,
+        `${reference.file} references aurotrone/plugin-sdk/${reference.subpath}, but ${reference.subpath} is missing from ${missingFrom.join(" and ")}`,
       );
     }
 
@@ -637,7 +637,7 @@ describe("plugin-sdk package contract guardrails", () => {
       )
       .map(
         ({ file, subpath }) =>
-          `${file} references o/plugin-sdk/${subpath}, but its declaration is not included in the typed public package`,
+          `${file} references aurotrone/plugin-sdk/${subpath}, but its declaration is not included in the typed public package`,
       );
 
     expect(failures).toStrictEqual([]);

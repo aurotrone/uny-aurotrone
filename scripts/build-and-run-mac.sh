@@ -27,7 +27,7 @@ PRODUCT="Aurotrone"
 BIN="$BUILD_PATH/debug/$PRODUCT"
 BIN_ABS="$(pwd)/$BIN"
 APP_CWD="$(pwd -P)"
-LOG_PATH="${AUROTRONE_MAC_RUN_LOG:-$(mktemp "${TMPDIR:-/tmp}/o-${PRODUCT}.XXXXXX.log")}"
+LOG_PATH="${AUROTRONE_MAC_RUN_LOG:-$(mktemp "${TMPDIR:-/tmp}/aurotrone-${PRODUCT}.XXXXXX.log")}"
 
 process_cwd_matches() {
   local pid="$1"
@@ -66,7 +66,7 @@ stop_existing_local_app() {
 printf "\n▶️  Building $PRODUCT (debug, build path: $BUILD_PATH)\n"
 node "$ROOT_DIR/scripts/prepare-apple-mermaid.mjs"
 swift build -c debug --product "$PRODUCT" --build-path "$BUILD_PATH"
-swift build -c debug --product o-mac --build-path "$BUILD_PATH"
+swift build -c debug --product aurotrone-mac --build-path "$BUILD_PATH"
 
 printf "\n⏹  Stopping existing $PRODUCT...\n"
 if ! stop_existing_local_app; then

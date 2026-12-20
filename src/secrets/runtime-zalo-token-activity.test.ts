@@ -30,7 +30,7 @@ describe("secrets runtime snapshot zalo token activity", () => {
       env: {
         ZALO_BOT_TOKEN: "resolved-zalo-token",
       },
-      agentDirs: ["/tmp/o-agent-main"],
+      agentDirs: ["/tmp/aurotrone-agent-main"],
       loadAuthStore: () => loadAuthStoreWithProfiles({}),
     });
 
@@ -57,7 +57,7 @@ describe("secrets runtime snapshot zalo token activity", () => {
       env: {
         ZALO_WORK_BOT_TOKEN: "resolved-zalo-work-token",
       },
-      agentDirs: ["/tmp/o-agent-main"],
+      agentDirs: ["/tmp/aurotrone-agent-main"],
       loadAuthStore: () => loadAuthStoreWithProfiles({}),
     });
 

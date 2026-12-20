@@ -1,11 +1,11 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   normalizePluginsConfig,
   resolveEffectiveEnableState,
-} from "o/plugin-sdk/plugin-config-runtime";
+} from "aurotrone/plugin-sdk/plugin-config-runtime";
 import { loadBrowserConfigForRuntimeRefresh } from "./browser/config-refresh-source.js";
 
-export function resolveBrowserPluginEnableState(cfg: OConfig) {
+export function resolveBrowserPluginEnableState(cfg: AurotroneConfig) {
   return resolveEffectiveEnableState({
     id: "browser",
     origin: "bundled",
@@ -25,7 +25,7 @@ export async function describeBrowserControlUnavailable(
       return "browser control disabled: browser.enabled=false. Set browser.enabled=true.";
     }
     const { getPluginRuntimeGatewayRequestScope } =
-      await import("o/plugin-sdk/plugin-runtime");
+      await import("aurotrone/plugin-sdk/plugin-runtime");
     const record = getPluginRuntimeGatewayRequestScope()?.pluginRegistry?.plugins.find(
       (plugin) => plugin.id === "browser",
     );

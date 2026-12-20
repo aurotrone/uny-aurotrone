@@ -2,8 +2,8 @@ import type {
   DecisionBatchV2,
   DecisionProviderContextV2,
   ProviderDecisionOutcomeV2,
-} from "o/plugin-sdk/decisions";
-import { evaluateOpenAICompatibleDecision } from "o/plugin-sdk/decisions-openai-runtime";
+} from "aurotrone/plugin-sdk/decisions";
+import { evaluateOpenAICompatibleDecision } from "aurotrone/plugin-sdk/decisions-openai-runtime";
 
 export async function evaluateCelerisDecision(
   batch: DecisionBatchV2,

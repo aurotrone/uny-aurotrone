@@ -3,7 +3,7 @@ import { resolveDecisionModelSetting } from "../agents/decision-model-setting.js
 import { splitTrailingAuthProfile } from "../agents/model-ref-profile.js";
 import { normalizeModelRef } from "../agents/model-selection-normalize.js";
 import { getRuntimeConfig } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { captureAmbientGatewayOperatorAuthority } from "../gateway/operator-invocation-authority.js";
 import { getProcessGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-state.js";
 import {
@@ -88,7 +88,7 @@ export function evaluateDecisionOperation(
   batch: DecisionBatch,
   options: DecisionEvaluateOptions,
   registry: PluginRegistry | null | undefined,
-  config: OConfig,
+  config: AurotroneConfig,
   consumerId?: string,
   isAdmissible?: () => boolean,
   canDispatch?: () => boolean,
@@ -111,7 +111,7 @@ export function evaluateDecisionV2Operation(
   batch: DecisionBatchV2,
   options: DecisionEvaluateOptionsV2,
   registry: PluginRegistry | null | undefined,
-  config: OConfig,
+  config: AurotroneConfig,
   consumerId?: string,
   isAdmissible?: () => boolean,
   canDispatch?: () => boolean,
@@ -134,7 +134,7 @@ async function evaluateVersion(
   batch: DecisionBatch | DecisionBatchV2,
   inputOptions: DecisionEvaluateOptionsV2,
   registry: PluginRegistry | null | undefined,
-  config: OConfig,
+  config: AurotroneConfig,
   version: 1 | 2,
   consumerId?: string,
   isAdmissible?: () => boolean,

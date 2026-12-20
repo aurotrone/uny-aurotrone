@@ -1,4 +1,4 @@
-import { createDedupeCache } from "o/plugin-sdk/dedupe-runtime";
+import { createDedupeCache } from "aurotrone/plugin-sdk/dedupe-runtime";
 
 const RECENT_SENT_LIMIT = 500;
 

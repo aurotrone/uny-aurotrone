@@ -1,7 +1,7 @@
 # PostgreSQL qualification evidence
 
 This file keeps the detailed PostgreSQL qualification records behind the
-support claims in the [PostgreSQL operator guide](https://docs.aurotrone.eu.cc/gateway/postgresql#qualification-scope).
+support claims in the [PostgreSQL operator guide](https://docs.aurotrone.ai/gateway/postgresql#qualification-scope).
 The public page keeps the support status and user-facing limits; this file keeps
 run labels, versions, digests, test counts and measurements for maintainers.
 
@@ -42,7 +42,7 @@ macOS 26.6.2.
   job. Bundled Doctor failed while reading agent credentials. The 2026.12.1 CLI
   includes the [Doctor fix](https://github.com/aurotrone/aurotrone/pull/208963).
   It repaired the same stopped installation, and its Gateway returned the
-  original job. For the app's bundled CLI, see [manual recovery](https://docs.aurotrone.eu.cc/platforms/mac/bundled-gateway#manual-recovery).
+  original job. For the app's bundled CLI, see [manual recovery](https://docs.aurotrone.ai/platforms/mac/bundled-gateway#manual-recovery).
 - Updating the signed app from 2026.11.13 to 2026.12.1 completed bundled
   Gateway repair and showed **Welcome back**. The updated Gateway returned the
   same disabled job and native Mac chat history. The remote Mac node reconnected
@@ -150,7 +150,7 @@ Separate handoff-path and candidate-admission fixes landed in
 [PR #183622](https://github.com/aurotrone/aurotrone/pull/183622) and
 [PR #183645](https://github.com/aurotrone/aurotrone/pull/183645). Manual package
 replacement followed the documented
-[recovery procedure](https://docs.aurotrone.eu.cc/cli/update/repair-and-recovery), but does not qualify
+[recovery procedure](https://docs.aurotrone.ai/cli/update/repair-and-recovery), but does not qualify
 managed activation or rollback. Commands, source pins, continuity digests and
 timings are recorded in
 [PR #183634](https://github.com/aurotrone/aurotrone/pull/183634).
@@ -187,7 +187,7 @@ the application tests did not grant the runtime role superuser, `CREATEDB`,
 tested local deployments, not a hosted provider's network, limits or failover.
 
 Size the pooler's **server pool**, not just its client limit, for the
-[backend budget](https://docs.aurotrone.eu.cc/gateway/postgresql#when-to-use-postgresql). A synthetic four-agent workload with eight seeded
+[backend budget](https://docs.aurotrone.ai/gateway/postgresql#when-to-use-postgresql). A synthetic four-agent workload with eight seeded
 sessions and four concurrent sessions completed eight turns with a PgBouncer
 server pool of 40. The same workload hit query timeouts and unavailable session
 facts at 20; a pool of 10 failed Gateway startup. These are capacity observations
@@ -313,13 +313,13 @@ the pool does not promise faster queries.
 ## Workflow regression coverage
 
 These PostgreSQL workflows have focused regression coverage. The broader
-[support matrix](https://docs.aurotrone.eu.cc/gateway/postgresql#support-matrix) retains the platform-specific
+[support matrix](https://docs.aurotrone.ai/gateway/postgresql#support-matrix) retains the platform-specific
 qualification limits, including signed macOS app and native Windows flows.
 
 | Workflow                          | Supported behavior                                                                                                                                                                                                          | Evidence                                                    |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Retained `agent exec --state-dir` | Uses the effective configured engines; temporary and `--isolated` runs use SQLite. See [agent exec](https://docs.aurotrone.eu.cc/cli/agent#agent-exec).                                                                         | [#188420](https://github.com/aurotrone/aurotrone/pull/188420) |
+| Retained `agent exec --state-dir` | Uses the effective configured engines; temporary and `--isolated` runs use SQLite. See [agent exec](https://docs.aurotrone.ai/cli/agent#agent-exec).                                                                         | [#188420](https://github.com/aurotrone/aurotrone/pull/188420) |
 | iMessage with PostgreSQL state    | Recovery cursors use the selected shared-state engine without NUL-containing keys.                                                                                                                                          | [#184919](https://github.com/aurotrone/aurotrone/pull/184919) |
-| Store-backed Gateway credentials  | Local CLI RPC commands resolve `gateway.auth.*` refs from the configured state engine. See the [store provider](https://docs.aurotrone.eu.cc/gateway/secrets/secretref-contract#store-provider).                                | [#185238](https://github.com/aurotrone/aurotrone/pull/185238) |
+| Store-backed Gateway credentials  | Local CLI RPC commands resolve `gateway.auth.*` refs from the configured state engine. See the [store provider](https://docs.aurotrone.ai/gateway/secrets/secretref-contract#store-provider).                                | [#185238](https://github.com/aurotrone/aurotrone/pull/185238) |
 | Archive backup creation           | `backup create` and Git capture work while the Gateway runs; generic PostgreSQL snapshots and restore still require offline custody.                                                                                        | [#185236](https://github.com/aurotrone/aurotrone/pull/185236) |
-| Retained agent creation           | Missing, uninitialized, or mismatched namespaces refuse reuse; new anchors publish after initialization commits. See [retained-store recovery](https://docs.aurotrone.eu.cc/gateway/postgresql#recover-a-retained-agent-store). | [#188350](https://github.com/aurotrone/aurotrone/pull/188350) |
+| Retained agent creation           | Missing, uninitialized, or mismatched namespaces refuse reuse; new anchors publish after initialization commits. See [retained-store recovery](https://docs.aurotrone.ai/gateway/postgresql#recover-a-retained-agent-store). | [#188350](https://github.com/aurotrone/aurotrone/pull/188350) |

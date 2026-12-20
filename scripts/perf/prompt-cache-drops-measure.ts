@@ -29,8 +29,8 @@ import {
   getAgentRunLifecycleGeneration,
 } from "../../src/infra/agent-run-registry.js";
 import type { Model } from "../../src/llm/types.js";
-import { closeOAgentDatabasesAsync } from "../../src/state/o-agent-db.js";
-import { withOTestState } from "../../src/test-utils/o-test-state.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../src/state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
 import { snapshotProviderPrefix } from "../e2e/lib/anthropic-cache/prefix-stability.mts";
 
 const { values } = parseArgs({
@@ -71,7 +71,7 @@ configureAiTransportHost({
 });
 const stream = createAnthropicMessagesTransportStreamFn();
 try {
-  await withOTestState({ label: "prompt-cache-drops" }, async (state) => {
+  await withAurotroneTestState({ label: "prompt-cache-drops" }, async (state) => {
     const config = {
       agents: { entries: { main: { workspace: state.workspaceDir } } },
       plugins: { enabled: false },
@@ -91,7 +91,7 @@ try {
         agentId: "main",
         sessionId,
         sessionKey,
-        storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+        storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
       };
       const sessionEntry = {
         sessionId,
@@ -108,7 +108,7 @@ try {
       for (let turn = 0; turn < turns; turn++) {
         if (turn === Math.floor(turns / 2)) {
           clearEmbeddedSessionPromptStates([sessionId]);
-          await closeOAgentDatabasesAsync(state.stateDir);
+          await closeAurotroneAgentDatabasesAsync(state.stateDir);
           manager = await SessionManager.openAsync(target, state.workspaceDir);
         }
         const phase = turn % 5;

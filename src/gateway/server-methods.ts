@@ -144,9 +144,9 @@ export async function runWithGatewayRequestEnvelope<T>(
       params &&
       typeof params === "object" &&
       "action" in params &&
-      ((method === "oId.reset" &&
+      ((method === "aurotroneId.reset" &&
         (params.action === "status" || params.action === "preview")) ||
-        (method === "oId.membership" &&
+        (method === "aurotroneId.membership" &&
           (params.action === "list" || params.action === "prepare")))
     ) {
       return undefined;

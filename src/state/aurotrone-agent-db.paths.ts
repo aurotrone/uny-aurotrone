@@ -7,18 +7,18 @@ import { resolveStateDir } from "../config/paths.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { isPathInside } from "../infra/path-guards.js";
 
-type OAgentSqlitePathOptions = {
+type AurotroneAgentSqlitePathOptions = {
   agentId: string;
   env?: NodeJS.ProcessEnv;
   path?: string;
 };
 
-export const INCOGNITO_AGENT_SQLITE_BASENAME = "incognito-o-agent.sqlite";
+export const INCOGNITO_AGENT_SQLITE_BASENAME = "incognito-aurotrone-agent.sqlite";
 
 const agentSqlitePaths = new Map<string, string>();
 const agentSqlitePathKeys = agentSqlitePaths.keys();
 
-export function resolveOAgentSqlitePath(options: OAgentSqlitePathOptions): string {
+export function resolveAurotroneAgentSqlitePath(options: AurotroneAgentSqlitePathOptions): string {
   if (options.path != null) {
     return path.resolve(options.path);
   }
@@ -29,7 +29,7 @@ export function resolveOAgentSqlitePath(options: OAgentSqlitePathOptions): strin
   if (cached !== undefined) {
     return cached;
   }
-  const resolved = path.resolve(stateDir, "agents", agentId, "agent", "o-agent.sqlite");
+  const resolved = path.resolve(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite");
   agentSqlitePaths.set(cacheKey, resolved);
   if (agentSqlitePaths.size > 256) {
     const oldest = agentSqlitePathKeys.next();
@@ -40,23 +40,23 @@ export function resolveOAgentSqlitePath(options: OAgentSqlitePathOptions): strin
   return resolved;
 }
 
-export function resolveIncognitoOAgentSqlitePath(
-  options: Omit<OAgentSqlitePathOptions, "path">,
+export function resolveIncognitoAurotroneAgentSqlitePath(
+  options: Omit<AurotroneAgentSqlitePathOptions, "path">,
 ): string {
   return path.join(
-    path.dirname(resolveOAgentSqlitePath(options)),
+    path.dirname(resolveAurotroneAgentSqlitePath(options)),
     INCOGNITO_AGENT_SQLITE_BASENAME,
   );
 }
 
-export function isIncognitoOAgentSqlitePath(
+export function isIncognitoAurotroneAgentSqlitePath(
   pathname: string,
-  options: Omit<OAgentSqlitePathOptions, "path">,
+  options: Omit<AurotroneAgentSqlitePathOptions, "path">,
 ): boolean {
   const resolved = path.resolve(pathname);
   return (
     path.basename(resolved) === INCOGNITO_AGENT_SQLITE_BASENAME &&
-    resolved === resolveIncognitoOAgentSqlitePath(options)
+    resolved === resolveIncognitoAurotroneAgentSqlitePath(options)
   );
 }
 
@@ -72,7 +72,7 @@ export function resolveExplicitIncognitoAgentSqliteTarget(
     options.agentId ?? path.basename(path.dirname(path.dirname(resolved))),
   );
   const env = options.env ?? { AUROTRONE_STATE_DIR: path.resolve(resolved, "../../../..") };
-  if (!isIncognitoOAgentSqlitePath(resolved, { agentId, env })) {
+  if (!isIncognitoAurotroneAgentSqlitePath(resolved, { agentId, env })) {
     throw new Error("Explicit incognito database target does not match its agent and state root");
   }
   return { agentId, env, path: resolved };
@@ -236,7 +236,7 @@ function areSameAgentDatabasePathIdentities(
   );
 }
 
-export function createOAgentDatabasePathMatcher(
+export function createAurotroneAgentDatabasePathMatcher(
   observations: readonly AgentDatabasePathIdentity[] = [],
 ): {
   (left: string, right: string): boolean;
@@ -324,17 +324,17 @@ export function createOAgentDatabasePathMatcher(
   );
 }
 
-export function isSameOAgentDatabasePath(left: string, right: string): boolean {
+export function isSameAurotroneAgentDatabasePath(left: string, right: string): boolean {
   return areSameAgentDatabasePathIdentities(
     resolveAgentDatabasePathIdentity(left),
     resolveAgentDatabasePathIdentity(right),
   );
 }
 
-export function includesOAgentDatabasePath(
+export function includesAurotroneAgentDatabasePath(
   paths: readonly string[],
   target: string,
-  samePath = isSameOAgentDatabasePath,
+  samePath = isSameAurotroneAgentDatabasePath,
 ): boolean {
   return paths.some((pathname) => {
     try {
@@ -356,7 +356,7 @@ function canonicalPathForRegistryBoundary(pathname: string): string {
     : path.join(identity.parentRealPath, ...unresolvedSegments);
 }
 
-export function isPersistentOAgentDatabasePath(
+export function isPersistentAurotroneAgentDatabasePath(
   pathname: string,
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {

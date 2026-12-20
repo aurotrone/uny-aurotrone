@@ -1,8 +1,8 @@
 import path from "node:path";
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "o/plugin-sdk/account-id";
-import { resolveUserPath } from "o/plugin-sdk/account-resolution";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveOAuthDir } from "o/plugin-sdk/state-paths";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { resolveUserPath } from "aurotrone/plugin-sdk/account-resolution";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveOAuthDir } from "aurotrone/plugin-sdk/state-paths";
 import { collectWhatsAppAuthDirs, hasWebCredsSync } from "./src/creds-files.js";
 
 function addAccountAuthDirs(
@@ -20,7 +20,7 @@ function addAccountAuthDirs(
 }
 
 function listWhatsAppAuthDirs(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): readonly string[] {
   const oauthDir = resolveOAuthDir(env);
@@ -51,10 +51,10 @@ function listWhatsAppAuthDirs(
 export function hasAnyWhatsAppAuth(
   params:
     | {
-        cfg: OConfig;
+        cfg: AurotroneConfig;
         env?: NodeJS.ProcessEnv;
       }
-    | OConfig,
+    | AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {
   const cfg = params && typeof params === "object" && "cfg" in params ? params.cfg : params;

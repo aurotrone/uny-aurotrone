@@ -1,11 +1,11 @@
 import type { AgentReasoningParam } from "openai/resources/beta/agents/agents";
-import { selectSupportedReasoningEffort } from "o/plugin-sdk/agent-harness-attempt-runtime";
-import type { AgentHarnessAttemptParamsV2 } from "o/plugin-sdk/agent-harness-runtime";
+import { selectSupportedReasoningEffort } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+import type { AgentHarnessAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   resolveOpenAIModelReasoningEfforts,
   resolveOpenAIReasoningEffortMap,
   resolveOpenAIReasoningEffortMapping,
-} from "o/plugin-sdk/llm";
+} from "aurotrone/plugin-sdk/llm";
 
 export function resolveAgentsApiReasoningEffort(
   params: Pick<AgentHarnessAttemptParamsV2, "model" | "thinkLevel">,

@@ -1,6 +1,6 @@
 import { isRecord } from "../utils.js";
 import { createModelPolicyRefValidator } from "./model-policy-ref.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 export function hasModelPolicyAllowlistMigrationMarker(value: unknown): boolean {
   return (
@@ -40,9 +40,9 @@ function collectLegacyDefaultModelAllowRefs(defaults: unknown): string[] | null 
 }
 
 export function materializeModelPolicyAllowlist(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   previousConfig: unknown = cfg,
-): { kind: "complete" | "deferred"; config: OConfig } {
+): { kind: "complete" | "deferred"; config: AurotroneConfig } {
   const previousAgents = isRecord(previousConfig) ? previousConfig.agents : undefined;
   const allow = isRecord(cfg.agents?.defaults?.modelPolicy)
     ? null
@@ -78,10 +78,10 @@ export function materializeModelPolicyAllowlist(
 }
 
 export function projectIncludeModelPolicyWrite(params: {
-  config: OConfig;
-  previousConfig: OConfig;
+  config: AurotroneConfig;
+  previousConfig: AurotroneConfig;
   explicitSetPaths?: readonly (readonly string[])[];
-}): OConfig {
+}): AurotroneConfig {
   const previous = params.previousConfig;
   if (hasModelPolicyAllowlistMigrationMarker(previous)) {
     return params.config;

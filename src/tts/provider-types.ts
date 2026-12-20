@@ -1,5 +1,5 @@
 import type { TalkProviderConfig } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { ResolvedTtsPersona, TtsModelOverrideConfig } from "../config/types.tts.js";
 import type {
   SpeechProviderConfig,
@@ -13,14 +13,14 @@ export type SpeechModelOverridePolicy = {
 };
 
 export type SpeechProviderConfiguredContext = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   providerConfig: SpeechProviderConfig;
   timeoutMs: number;
 };
 
 export type SpeechSynthesisRequest = {
   text: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   providerConfig: SpeechProviderConfig;
   target: SpeechSynthesisTarget;
   providerOverrides?: SpeechProviderOverrides;
@@ -39,7 +39,7 @@ export type SpeechProviderPrepareSynthesisContext = SpeechSynthesisRequest & {
 };
 
 export type SpeechListVoicesRequest = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   providerConfig?: SpeechProviderConfig;
   apiKey?: string;
   baseUrl?: string;
@@ -47,7 +47,7 @@ export type SpeechListVoicesRequest = {
 };
 
 export type SpeechProviderResolveConfigContext = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   rawConfig: Record<string, unknown>;
   timeoutMs: number;
 };
@@ -62,7 +62,7 @@ export type SpeechDirectiveTokenParseContext = {
 };
 
 export type SpeechProviderResolveTalkConfigContext = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   baseTtsConfig: Record<string, unknown>;
   talkProviderConfig: TalkProviderConfig;
   timeoutMs: number;

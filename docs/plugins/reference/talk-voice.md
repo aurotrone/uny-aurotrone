@@ -7,8 +7,8 @@ title: "Talk Voice plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the o-plugin-reference:manual-start and
-o-plugin-reference:manual-end comment markers. -->
+between the aurotrone-plugin-reference:manual-start and
+aurotrone-plugin-reference:manual-end comment markers. -->
 
 Manage Talk voice selection (list/set).
 
@@ -22,7 +22,7 @@ Manage Talk voice selection (list/set).
 - Slash commands: `/voice`
 - Contracts: `tools`
 
-<!-- o-plugin-reference:manual-start -->
+<!-- aurotrone-plugin-reference:manual-start -->
 
 ## Configure a Talk voice from chat
 
@@ -36,4 +36,4 @@ Discord registers the native command as `/talkvoice`; its subcommands and argume
 
 Failures are returned visibly in chat. Missing Talk configuration identifies the required keys; provider lookup errors include the provider error; unknown voices suggest listing available voices; and unauthorized writes state the required permission.
 
-<!-- o-plugin-reference:manual-end -->
+<!-- aurotrone-plugin-reference:manual-end -->

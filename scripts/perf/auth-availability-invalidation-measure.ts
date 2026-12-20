@@ -9,7 +9,7 @@ import { setImmediate as nextTurn } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import type { PreparedModelRuntimeOwner } from "../../src/agents/prepared-model-runtime.types.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { startCollectedHeapSampling } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -43,7 +43,7 @@ const { capturePreparedModelRuntimeGeneration } =
 const stateDir = path.resolve(process.env.AUROTRONE_STATE_DIR);
 const env = { AUROTRONE_STATE_DIR: stateDir, HOME: stateDir };
 const plugins = Array.from({ length: 40 }, (_, index) => `synthetic-${index}`);
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: {
     entries: Object.fromEntries(
       Array.from({ length: 4 }, (_, index) => [

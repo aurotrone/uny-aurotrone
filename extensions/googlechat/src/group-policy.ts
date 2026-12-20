@@ -2,10 +2,10 @@ import {
   buildChannelGroupsScopeTree,
   resolveScopeRequireMention,
   type ScopeTree,
-} from "o/plugin-sdk/channel-policy";
-import type { OConfig } from "o/plugin-sdk/core";
+} from "aurotrone/plugin-sdk/channel-policy";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/core";
 
-type GroupContext = { cfg: OConfig; accountId?: string | null; groupId?: string | null };
+type GroupContext = { cfg: AurotroneConfig; accountId?: string | null; groupId?: string | null };
 
 export function buildGoogleChatGroupPolicyScope(params: {
   tree: ScopeTree;

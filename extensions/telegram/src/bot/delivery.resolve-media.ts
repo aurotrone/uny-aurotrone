@@ -1,13 +1,13 @@
 import path from "node:path";
 import { GrammyError } from "grammy";
-import { root as fsRoot } from "o/plugin-sdk/file-access-runtime";
+import { root as fsRoot } from "aurotrone/plugin-sdk/file-access-runtime";
 import {
   MediaFetchError,
   saveMediaBuffer,
   saveRemoteMedia,
-} from "o/plugin-sdk/media-runtime";
-import { logVerbose, sleepWithAbort } from "o/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/media-runtime";
+import { logVerbose, sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { isTelegramCloudApiRoot } from "../api-root.js";
 import {
   TELEGRAM_BOT_API_FILE_DOWNLOAD_LIMIT_MB,

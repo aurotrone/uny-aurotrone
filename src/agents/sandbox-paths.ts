@@ -16,7 +16,7 @@ import { isPassThroughRemoteMediaSource } from "@aurotrone/media-core/media-sour
 import { respellUnderRoot } from "../infra/path-containment.js";
 import { canAccess } from "../infra/path-existence.js";
 import { isPathInside } from "../infra/path-guards.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { resolveConfigDir, shortenHomePath } from "../utils.js";
 import { resolveHostRootAsync } from "./workspace-write-scope.js";
 
@@ -76,7 +76,7 @@ export function resolveSandboxPath(params: { filePath: string; cwd: string; root
   return { resolved, relative };
 }
 
-const HOST_ROOT_ESCAPE = Symbol.for("o.hostRootEscape");
+const HOST_ROOT_ESCAPE = Symbol.for("aurotrone.hostRootEscape");
 
 export function markHostRootEscape<E>(error: E): E {
   try {
@@ -368,18 +368,18 @@ async function resolveAllowedTmpMediaPath(params: {
   if (!candidateIsAbsolute) {
     return undefined;
   }
-  const AurotroneTmpDir = path.resolve(resolvePreferredOTmpDir());
+  const openAuroTmpDir = path.resolve(resolvePreferredAurotroneTmpDir());
   const requested = resolveSandboxInputPath(params.candidate, params.sandboxRoot);
   const lexical = path.resolve(requested);
-  const resolved = isPathInside(AurotroneTmpDir, lexical)
+  const resolved = isPathInside(openAuroTmpDir, lexical)
     ? lexical
-    : ((await respellUnderRoot(AurotroneTmpDir, requested)) ?? lexical);
-  if (!isPathInside(AurotroneTmpDir, resolved)) {
+    : ((await respellUnderRoot(openAuroTmpDir, requested)) ?? lexical);
+  if (!isPathInside(openAuroTmpDir, resolved)) {
     return undefined;
   }
   await assertNoPathAliasEscape({
     absolutePath: resolved,
-    rootPath: AurotroneTmpDir,
+    rootPath: openAuroTmpDir,
     boundaryLabel: "tmp root",
   });
   return resolved;

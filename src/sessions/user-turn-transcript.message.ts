@@ -30,15 +30,15 @@ export function applyUserTurnReplacementText(
   if (!candidate || replacementText === undefined) {
     return candidate;
   }
-  const metadata = { ...candidate["__o"] };
+  const metadata = { ...candidate["__aurotrone"] };
   if (candidate.content !== replacementText) {
     delete metadata.humanMentions;
     delete metadata.workContext;
     delete metadata.appContext;
   }
   const next = { ...candidate, content: replacementText };
-  delete next["__o"];
-  return Object.keys(metadata).length > 0 ? { ...next, __o: metadata } : next;
+  delete next["__aurotrone"];
+  return Object.keys(metadata).length > 0 ? { ...next, __aurotrone: metadata } : next;
 }
 
 const URL_LIKE_MEDIA_PATH_PATTERN = /^[a-z][a-z0-9+.-]*:/i;
@@ -133,7 +133,7 @@ export function buildLateMediaAttachedProjection(message: AgentMessage): {
   text?: string;
   media: MediaFact[];
 } {
-  const isLateMedia = readOMessageMeta(message)?.lateMedia === true;
+  const isLateMedia = readAurotroneMessageMeta(message)?.lateMedia === true;
   const media = isLateMedia ? (readPersistedMediaFacts(message) ?? []) : [];
   const text = media
     .flatMap((fact) => {
@@ -144,15 +144,15 @@ export function buildLateMediaAttachedProjection(message: AgentMessage): {
   return { ...(text ? { text } : {}), media };
 }
 
-function readOMessageMeta(message: AgentMessage): Record<string, unknown> | undefined {
-  return asOptionalRecord(Reflect.get(message, "__o"));
+function readAurotroneMessageMeta(message: AgentMessage): Record<string, unknown> | undefined {
+  return asOptionalRecord(Reflect.get(message, "__aurotrone"));
 }
 
 export function readModelPromptProjection(message: unknown): string | undefined {
   if (!isUserMessage(message)) {
     return undefined;
   }
-  const metadata = readOMessageMeta(message);
+  const metadata = readAurotroneMessageMeta(message);
   if (!metadata || !Object.hasOwn(metadata, "modelPromptProjection")) {
     return undefined;
   }
@@ -187,8 +187,8 @@ export function prepareModelPromptProjection(
   }
   return {
     ...message,
-    __o: {
-      ...message["__o"],
+    __aurotrone: {
+      ...message["__aurotrone"],
       modelPromptProjection: { version: 1, text },
     },
   };
@@ -232,16 +232,16 @@ export function projectRecordedModelPrompt(
   } else if (text !== undefined) {
     content = text;
   }
-  const metadata = { ...message["__o"] };
+  const metadata = { ...message["__aurotrone"] };
   delete metadata.modelPromptProjection;
   const projected: PersistedUserTurnMessage = {
     ...message,
     content,
     timestamp: transcript?.role === "user" ? transcript.timestamp : message.timestamp,
   };
-  delete projected["__o"];
+  delete projected["__aurotrone"];
   if (Object.keys(metadata).length > 0) {
-    projected["__o"] = metadata;
+    projected["__aurotrone"] = metadata;
   }
   return projected;
 }
@@ -249,7 +249,7 @@ export function projectRecordedModelPrompt(
 export function buildPersistedUserTurnMessage(params: UserTurnInput): PersistedUserTurnMessage {
   const normalizedMedia = (params.media ?? []).map(normalizeStructuredMediaEntryForTranscript);
   const text = params.text ?? "";
-  const AurotroneMeta = buildPersistedUserTurnMetadata(params, normalizedMedia);
+  const openAuroMeta = buildPersistedUserTurnMetadata(params, normalizedMedia);
   const message: PersistedUserTurnMessage = {
     role: "user",
     ...(params.display === false ? { display: false } : {}),
@@ -257,7 +257,7 @@ export function buildPersistedUserTurnMessage(params: UserTurnInput): PersistedU
     content: text,
     timestamp: params.timestamp ?? Date.now(),
     ...(params.idempotencyKey ? { idempotencyKey: params.idempotencyKey } : {}),
-    ...(Object.keys(AurotroneMeta).length > 0 ? { __o: AurotroneMeta } : {}),
+    ...(Object.keys(openAuroMeta).length > 0 ? { __aurotrone: openAuroMeta } : {}),
   };
   return applyInputProvenanceToUserMessage(message, params.provenance);
 }
@@ -302,7 +302,7 @@ export function buildLateResolvedMediaMessage(params: {
       ? `${resolvedIdempotencyKey}:late-media`
       : `late-media:${typeof resolvedTimestamp === "number" ? resolvedTimestamp : Date.now()}`;
   const metadata: Record<string, unknown> = {
-    ...readOMessageMeta(params.resolvedMessage),
+    ...readAurotroneMessageMeta(params.resolvedMessage),
     lateMedia: true,
   };
   delete metadata.humanMentions;
@@ -311,7 +311,7 @@ export function buildLateResolvedMediaMessage(params: {
     ...params.resolvedMessage,
     content,
     idempotencyKey,
-    __o: metadata,
+    __aurotrone: metadata,
   };
 }
 
@@ -322,16 +322,16 @@ export function mergePreparedUserTurnMessageForRuntime(params: {
   if (
     !params.preparedMessage ||
     !isUserMessage(params.runtimeMessage) ||
-    readOMessageMeta(params.runtimeMessage)?.beforeAgentRunBlocked !== undefined
+    readAurotroneMessageMeta(params.runtimeMessage)?.beforeAgentRunBlocked !== undefined
   ) {
     return params.runtimeMessage;
   }
-  const runtimeMeta = readOMessageMeta(params.runtimeMessage);
-  const preparedMeta = readOMessageMeta(params.preparedMessage);
+  const runtimeMeta = readAurotroneMessageMeta(params.runtimeMessage);
+  const preparedMeta = readAurotroneMessageMeta(params.preparedMessage);
   return {
     ...params.runtimeMessage,
     ...params.preparedMessage,
-    ...(preparedMeta ? { __o: { ...runtimeMeta, ...preparedMeta } } : {}),
+    ...(preparedMeta ? { __aurotrone: { ...runtimeMeta, ...preparedMeta } } : {}),
     ...(Array.isArray(params.runtimeMessage.content) &&
     params.runtimeMessage.content.some((block) => asOptionalRecord(block)?.type === "image")
       ? { content: params.runtimeMessage.content }

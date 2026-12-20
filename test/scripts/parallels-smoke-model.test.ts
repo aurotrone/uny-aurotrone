@@ -20,7 +20,7 @@ import {
 } from "@aurotrone/normalization-core/number-coercion";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
-  extractLastOVersionFromLog,
+  extractLastAurotroneVersionFromLog,
   isLikelyMacosDesktopHome,
   modelProviderConfigBatchJson,
   parseProvider,
@@ -179,7 +179,7 @@ function withFakeHostIpCommands<T>(
   },
   runTest: (callsPath: string) => T,
 ): T {
-  const tempDir = makeTempDir(tempDirs, "o-parallels-host-ip-");
+  const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-host-ip-");
   const callsPath = join(tempDir, "calls.log");
   writeFakeHostIpCommand(
     tempDir,
@@ -206,7 +206,7 @@ function withFakeHostIpCommands<T>(
 }
 
 function withJsonFakePrlctl<T>(routes: Record<string, unknown>, runTest: () => T): T {
-  const tempDir = makeTempDir(tempDirs, "o-parallels-prlctl-");
+  const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-prlctl-");
   const routeJson = JSON.stringify(routes);
   writeNodeFakePrlctl(
     tempDir,
@@ -420,7 +420,7 @@ function runFakePosixBackground(
 }
 
 async function runFailingHostServer(fakePythonSource: string) {
-  const tempDir = makeTempDir(tempDirs, "o-parallels-host-server-");
+  const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-host-server-");
   const fakePython = join(tempDir, "python3");
   writeFileSync(fakePython, fakePythonSource);
   chmodSync(fakePython, 0o755);
@@ -523,7 +523,7 @@ setInterval(() => {}, 1000);
 const SIGNAL_PARENT_SCRIPT = `const { spawn } = require('node:child_process'); const { writeFileSync } = require('node:fs'); spawn(process.execPath, ['-e', ${JSON.stringify(SIGNAL_GRANDCHILD_SCRIPT)}], { env: process.env, stdio: 'ignore' }); writeFileSync(process.env.AUROTRONE_TEST_READY_FILE, 'ready'); process.on('SIGTERM', () => process.exit(0)); setInterval(() => {}, 1000);`;
 
 function createSignaledHostCommandFixture() {
-  const tempDir = makeTempDir(tempDirs, "o-parallels-host-command-signal-");
+  const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-host-command-signal-");
   const runnerPath = join(tempDir, "runner.mjs");
   const readyPath = join(tempDir, "ready");
   const parentPidPath = join(tempDir, "parent.pid");
@@ -586,7 +586,7 @@ describe("Parallels smoke model selection", () => {
   const snapshots = readScriptSource("snapshots");
   const windowsGit = readScriptSource("windows-git");
   const windowsAgentTurn = windowsAgentTurnScript({
-    command: "Invoke-O @args",
+    command: "Invoke-Aurotrone @args",
     sessionId: "parallels-windows-smoke",
     retryOnCommandFailure: true,
   });
@@ -611,13 +611,13 @@ describe("Parallels smoke model selection", () => {
   });
 
   it("extracts the last Aurotrone version from a bounded log tail", async () => {
-    const tempDir = makeTempDir(tempDirs, "o-parallels-log-tail-");
+    const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-log-tail-");
     const logPath = join(tempDir, "phase.log");
     writeFileSync(logPath, ["Aurotrone 0.0.1", "x".repeat(4 * 1024 * 1024)].join("\n"));
-    await expect(extractLastOVersionFromLog(logPath)).resolves.toBe("");
+    await expect(extractLastAurotroneVersionFromLog(logPath)).resolves.toBe("");
 
-    writeFileSync(logPath, "\nO 2026.6.6\nO 2026.6.7", { flag: "a" });
-    await expect(extractLastOVersionFromLog(logPath)).resolves.toBe("2026.6.7");
+    writeFileSync(logPath, "\nAurotrone 2026.6.6\nAurotrone 2026.6.7", { flag: "a" });
+    await expect(extractLastAurotroneVersionFromLog(logPath)).resolves.toBe("2026.6.7");
   });
 
   it("keeps the public shell entrypoints as thin TypeScript launchers", () => {
@@ -638,7 +638,7 @@ describe("Parallels smoke model selection", () => {
     const controller = readFileSync(WINDOWS_PREPARE_WRAPPER, "utf8");
     expect(controller).toContain("ensure_wsl_features");
     expect(controller).toContain("resolve_winget_manifest");
-    expect(controller).toContain("pre-o-native-e2e-");
+    expect(controller).toContain("pre-aurotrone-native-e2e-");
     expect(controller).toContain('prlctl stop "$VM_NAME" --acpi');
     expect(controller).toContain("HypervisorPresent");
     expect(controller).toContain("git --version && node --version && npm --version");
@@ -650,11 +650,11 @@ describe("Parallels smoke model selection", () => {
     expect(controller).toContain('run_bounded 1800 prlctl exec "$VM_NAME" powershell.exe');
     expect(controller).not.toContain('run_windows_installer prlctl exec "$VM_NAME"');
     expect(controller).toContain(
-      "if (Test-Path -LiteralPath '${GUEST_PROFILE_PS}/Downloads/OPrereqs')",
+      "if (Test-Path -LiteralPath '${GUEST_PROFILE_PS}/Downloads/AurotronePrereqs')",
     );
     expect(controller).toContain("winget.exe download --source winget");
     expect(controller).toContain("AUROTRONE_PARALLELS_WINDOWS_LIBRARY_ONLY");
-    expect(controller).not.toContain("o-windows-node");
+    expect(controller).not.toContain("aurotrone-windows-node");
   });
 
   it.each([
@@ -730,7 +730,7 @@ verify_baseline`,
   });
 
   it("waits for Windows snapshot restoration before starting the guest", () => {
-    const tempDir = makeTempDir(tempDirs, "o-windows-restore-");
+    const tempDir = makeTempDir(tempDirs, "aurotrone-windows-restore-");
     const statePath = join(tempDir, "state");
     writeFileSync(statePath, "restoring");
     const result = runWindowsPrepare(
@@ -762,12 +762,12 @@ ensure_vm_running`,
       expect(installIndex).toBeGreaterThan(resetIndex);
     }
     expect(linux).toContain("npm uninstall -g aurotrone");
-    expect(linux).toContain("rm -rf /root/.o /root/.npm/_cacache");
+    expect(linux).toContain("rm -rf /root/.aurotrone /root/.npm/_cacache");
   });
 
   const sourceRegressions: Record<string, [string, string, boolean?][]> = {
     "feature-detects forced Windows gateway stop": [
-      [windows, "Invoke-O gateway stop --help"],
+      [windows, "Invoke-Aurotrone gateway stop --help"],
     ],
     "retries apt locks during Linux bootstrap": [[linux, "run_apt_with_lock_retry"]],
     "uses collision-resistant guest script names": [
@@ -790,7 +790,7 @@ ensure_vm_running`,
       [discord, "Authorization: Bot"],
     ],
     "resolves macOS commands from guest PATH": [
-      [macos, 'const guestO = "aurotrone"'],
+      [macos, 'const guestAurotrone = "aurotrone"'],
       [macos, 'const guestNode = "node"'],
       [macos, 'const guestNpm = "npm"'],
     ],
@@ -820,8 +820,8 @@ ensure_vm_running`,
       ],
     ],
     "resolves Windows Aurotrone without assuming the npm shim": [
-      [windows, "windowsOResolver"],
-      [powershell, "Resolve-OCommand"],
+      [windows, "windowsAurotroneResolver"],
+      [powershell, "Resolve-AurotroneCommand"],
     ],
   };
   it.each(Object.entries(sourceRegressions))("%s", (_name, checks) => {
@@ -859,7 +859,7 @@ ensure_vm_running`,
       "https://example.test/metadata",
     ]);
 
-    const tempDir = makeTempDir(tempDirs, "o-windows-metadata-retry-");
+    const tempDir = makeTempDir(tempDirs, "aurotrone-windows-metadata-retry-");
     const callCount = join(tempDir, "curl-calls");
     writeFileSync(callCount, "0\n");
     const retryResult = runWindowsPrepare(
@@ -879,25 +879,25 @@ ensure_vm_running`,
     }
     expect(parseMacosSmokeArgs([]).vmNameExplicit).toBe(false);
     expect(parseMacosSmokeArgs(["--vm", "macOS"]).vmNameExplicit).toBe(true);
-    expect(parseWindowsSmokeArgs([]).snapshotHint).toBe("pre-o-native-e2e-");
+    expect(parseWindowsSmokeArgs([]).snapshotHint).toBe("pre-aurotrone-native-e2e-");
     for (const parseArgs of [parseMacosSmokeArgs, parseLinuxSmokeArgs, parseWindowsSmokeArgs]) {
       expect(parseArgs(["--host-port", "65535"]).hostPort).toBe(65535);
       expect(parseArgs(["--npm-registry", "http://192.0.2.2:48123"]).npmRegistry).toBe(
         "http://192.0.2.2:48123",
       );
     }
-    expect(parseNpmUpdateSmokeArgs(["--", "--package-spec", "o@2026.5.1"]).packageSpec).toBe(
-      "o@2026.5.1",
+    expect(parseNpmUpdateSmokeArgs(["--", "--package-spec", "aurotrone@2026.5.1"]).packageSpec).toBe(
+      "aurotrone@2026.5.1",
     );
     expect(
       parseNpmUpdateSmokeArgs([
         "--package-spec",
-        "o@2026.5.1",
+        "aurotrone@2026.5.1",
         "--",
         "--package-spec",
-        "o@latest",
+        "aurotrone@latest",
       ]).packageSpec,
-    ).toBe("o@2026.5.1");
+    ).toBe("aurotrone@2026.5.1");
     expect(parseNpmUpdateSmokeArgs(["--macos-vm", "macOS"]).macosVm).toBe("macOS");
     expect(parseWindowsSmokeArgs(["--", "--upgrade-from-packed-main"]).upgradeFromPackedMain).toBe(
       true,
@@ -909,7 +909,7 @@ ensure_vm_running`,
   });
 
   it("starts the default macOS upgrade without host networking or packaging the checkout", () => {
-    const tempDir = makeTempDir(tempDirs, "o-macos-upgrade-no-pack-");
+    const tempDir = makeTempDir(tempDirs, "aurotrone-macos-upgrade-no-pack-");
     writeNodeFakePrlctl(
       tempDir,
       `if (args.includes("list")) {
@@ -950,7 +950,7 @@ ensure_vm_running`,
   it.runIf(process.platform !== "win32")(
     "defers Windows Git preparation until the guest needs it",
     async () => {
-      const tempDir = makeTempDir(tempDirs, "o-windows-lazy-git-");
+      const tempDir = makeTempDir(tempDirs, "aurotrone-windows-lazy-git-");
       writeNodeFakePrlctl(tempDir, "process.exit(73);");
       const fakePython = join(tempDir, "python3");
       writeFileSync(
@@ -990,7 +990,7 @@ process.exit(73);
     async (installed) => {
       const guest = new WindowsGuest(
         "Windows VM",
-        new PhaseRunner(makeTempDir(tempDirs, "o-windows-git-")),
+        new PhaseRunner(makeTempDir(tempDirs, "aurotrone-windows-git-")),
       );
       vi.spyOn(guest, "exec").mockReturnValue(installed ? "git version 2.56.0" : "");
       const installGit = vi.spyOn(guest, "powershell").mockReturnValue("");
@@ -1133,7 +1133,7 @@ process.exit(73);
   });
 
   it("accepts npm 10/11 array and npm 12 workspace result shapes", () => {
-    const filename = "o-2026.6.11.tgz";
+    const filename = "aurotrone-2026.6.11.tgz";
     for (const output of [[{ filename }], { aurotrone: { filename } }]) {
       expect(packageArtifactTesting.resolveNpmPackTarballFilename(output)).toBe(filename);
     }
@@ -1151,7 +1151,7 @@ process.exit(73);
     ["retains fresh", 2 * 60 * 60_000, true],
     ["reclaims stale", 0, false],
   ] as const)("%s package locks with malformed owner pids", async (_name, staleMs, retained) => {
-    const lockDir = makeTempDir(tempDirs, "o-parallels-package-lock-");
+    const lockDir = makeTempDir(tempDirs, "aurotrone-parallels-package-lock-");
     mkdirSync(lockDir, { recursive: true });
     writeFileSync(join(lockDir, "owner.json"), '{"pid":-1,"token":"stale"}\n');
     await expect(packageArtifactTesting.readLockOwner(lockDir)).resolves.toEqual({
@@ -1163,7 +1163,7 @@ process.exit(73);
   });
 
   it("removes a just-created package lock when owner writing fails", async () => {
-    const parentDir = makeTempDir(tempDirs, "o-parallels-package-lock-parent-");
+    const parentDir = makeTempDir(tempDirs, "aurotrone-parallels-package-lock-parent-");
     const lockDir = join(parentDir, "package.lock");
     const error = new Error("failed to write owner");
 
@@ -1220,11 +1220,11 @@ process.exit(73);
   });
 
   it("uses a temporary npmrc file and cleans it after resolving the latest package version", () => {
-    const tempRoot = makeTempDir(tempDirs, "o-parallels-version-");
+    const tempRoot = makeTempDir(tempDirs, "aurotrone-parallels-version-");
     let userConfigPath = "";
     const version = resolveLatestVersion("", {
       createTempDir: (prefix) => {
-        expect(prefix).toBe(join(tmpdir(), "o-npm-"));
+        expect(prefix).toBe(join(tmpdir(), "aurotrone-npm-"));
         return mkdtempSync(join(tempRoot, "npm-"));
       },
       runCommand: (command, args) => {
@@ -1279,12 +1279,12 @@ kill -TERM "$$"`,
           "{older}": saved("fresh", "running"),
           "{wanted}": saved("fresh-poweroff-2026-04-01"),
           "{old-e2e}": saved(
-            "pre-o-native-e2e-2026-03-12",
+            "pre-aurotrone-native-e2e-2026-03-12",
             "poweroff",
             "2026-03-12 22:32:24",
           ),
           "{new-e2e}": saved(
-            "pre-o-native-e2e-2026-07-26",
+            "pre-aurotrone-native-e2e-2026-07-26",
             "poweroff",
             "2026-07-26 11:52:02",
           ),
@@ -1296,7 +1296,7 @@ kill -TERM "$$"`,
         },
       },
       () =>
-        ["fresh", "pre-o-native-e2e-", "undated-family-", "macOS 26.5 latest"].map(
+        ["fresh", "pre-aurotrone-native-e2e-", "undated-family-", "macOS 26.5 latest"].map(
           (hint) => {
             const { id, state, name } = resolveSnapshot("vm", hint);
             return [id, state, name];
@@ -1307,7 +1307,7 @@ kill -TERM "$$"`,
     expect(shellQuote("it's ok")).toBe("'it'\"'\"'s ok'");
     expect(output).toEqual([
       ["{wanted}", "poweroff", "fresh-poweroff-2026-04-01"],
-      ["{new-e2e}", "poweroff", "pre-o-native-e2e-2026-07-26"],
+      ["{new-e2e}", "poweroff", "pre-aurotrone-native-e2e-2026-07-26"],
       ["{undated-first}", "poweroff", "undated-family-1"],
       ["{current-macos}", "poweron", "macOS 26.5"],
     ]);
@@ -1316,7 +1316,7 @@ kill -TERM "$$"`,
   it.each(["poweron", "poweroff"] as const)(
     "restores a %s macOS snapshot without discarding its saved desktop session",
     (snapshotState) => {
-      const tempDir = makeTempDir(tempDirs, "o-parallels-macos-restore-");
+      const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-macos-restore-");
       const callsPath = join(tempDir, "prlctl-calls.jsonl");
       const statePath = join(tempDir, "vm-state");
       writeNodeFakePrlctl(
@@ -1438,7 +1438,7 @@ if (commandArgs[0] === "list") {
   });
 
   it("resumes suspended Parallels VMs", () => {
-    const tempDir = makeTempDir(tempDirs, "o-parallels-vm-resume-");
+    const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-vm-resume-");
     const statePath = join(tempDir, "state");
     writeFileSync(statePath, "suspended");
     writeNodeFakePrlctl(
@@ -1550,7 +1550,7 @@ if (commandArgs[0] === "list") {
         1,
       );
       expect(output).toEqual([
-        '{"schema":"o.parallels-prerequisite.v1","status":"blocked","reason":"invalid_arguments"}\n',
+        '{"schema":"aurotrone.parallels-prerequisite.v1","status":"blocked","reason":"invalid_arguments"}\n',
       ]);
       expect(output[0]).not.toContain("unsupported-secret");
     }
@@ -1565,7 +1565,7 @@ if (commandArgs[0] === "list") {
         ),
       ).toBe(1);
       expect(output).toEqual([
-        '{"schema":"o.parallels-prerequisite.v1","status":"blocked","reason":"credential_missing"}\n',
+        '{"schema":"aurotrone.parallels-prerequisite.v1","status":"blocked","reason":"credential_missing"}\n',
       ]);
     }
 
@@ -1585,9 +1585,9 @@ if (commandArgs[0] === "list") {
       ].map((args) => runParallelsPrerequisiteEval(args, env, { write })),
     ).toEqual([1, 1, 0]);
     expect(output).toEqual([
-      '{"schema":"o.parallels-prerequisite.v1","status":"blocked","reason":"internal_error"}\n',
-      '{"schema":"o.parallels-prerequisite.v1","status":"blocked","reason":"internal_error"}\n',
-      '{"schema":"o.parallels-prerequisite.v1","status":"ready","reason":null}\n',
+      '{"schema":"aurotrone.parallels-prerequisite.v1","status":"blocked","reason":"internal_error"}\n',
+      '{"schema":"aurotrone.parallels-prerequisite.v1","status":"blocked","reason":"internal_error"}\n',
+      '{"schema":"aurotrone.parallels-prerequisite.v1","status":"ready","reason":null}\n',
     ]);
     expect(output.join("")).not.toContain("sentinel-secret");
   });
@@ -1645,7 +1645,7 @@ if (commandArgs[0] === "list") {
     expect(npmUpdateScripts).toContain("config set --batch-file");
     expect(
       windowsAgentTurnScript({
-        command: "Invoke-O @args",
+        command: "Invoke-Aurotrone @args",
         sessionId: "parallels-npm-update-windows",
         retryOnCommandFailure: false,
       }),
@@ -1680,11 +1680,11 @@ if (commandArgs[0] === "list") {
   });
 
   it("cleans POSIX guest scripts after the phase deadline is exhausted", () => {
-    const tempDir = makeTempDir(tempDirs, "o-parallels-posix-cleanup-");
+    const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-posix-cleanup-");
     const logPath = join(tempDir, "prlctl.log");
     writeNodeFakePrlctl(
       tempDir,
-      `const fs = process.getBuiltinModule("node:fs"); const command = \` \${args.join(" ")} \`; fs.appendFileSync(${JSON.stringify(logPath)}, args.join(" ") + "\\n"); if (command.includes(" dd of=/tmp/o-parallels-") || command.includes(" /bin/dd of=/tmp/o-parallels-")) fs.readFileSync(0); if (command.includes(" bash /tmp/o-parallels-") || command.includes(" /bin/bash /tmp/o-parallels-")) process.exit(1); if (command.includes(" /bin/rm -f /tmp/o-parallels-")) fs.appendFileSync(${JSON.stringify(logPath)}, "cleanup\\n"); process.exit(0);`,
+      `const fs = process.getBuiltinModule("node:fs"); const command = \` \${args.join(" ")} \`; fs.appendFileSync(${JSON.stringify(logPath)}, args.join(" ") + "\\n"); if (command.includes(" dd of=/tmp/aurotrone-parallels-") || command.includes(" /bin/dd of=/tmp/aurotrone-parallels-")) fs.readFileSync(0); if (command.includes(" bash /tmp/aurotrone-parallels-") || command.includes(" /bin/bash /tmp/aurotrone-parallels-")) process.exit(1); if (command.includes(" /bin/rm -f /tmp/aurotrone-parallels-")) fs.appendFileSync(${JSON.stringify(logPath)}, "cleanup\\n"); process.exit(0);`,
     );
 
     withEnv(fakePrlctlEnv(tempDir), () => {
@@ -1710,7 +1710,7 @@ if (commandArgs[0] === "list") {
   });
 
   it("rejects Parallels macOS guest session false-success output", () => {
-    const tempDir = makeTempDir(tempDirs, "o-parallels-session-unavailable-");
+    const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-session-unavailable-");
     writeNodeFakePrlctl(
       tempDir,
       `console.error("Unable to open new session in this virtual machine."); process.exit(0);`,
@@ -1730,7 +1730,7 @@ if (commandArgs[0] === "list") {
   });
 
   it("streams full phase logs to disk while bounding the failure tail", async () => {
-    const runDir = makeTempDir(tempDirs, "o-parallels-phase-");
+    const runDir = makeTempDir(tempDirs, "aurotrone-parallels-phase-");
     const logPhaseRunner = new PhaseRunner(runDir, 128);
     const writes: string[] = [];
     vi.spyOn(process.stderr, "write").mockImplementation((chunk) => {
@@ -1756,7 +1756,7 @@ if (commandArgs[0] === "list") {
   });
 
   it("clamps oversized phase timers before scheduling", async () => {
-    const runDir = makeTempDir(tempDirs, "o-parallels-phase-timeout-");
+    const runDir = makeTempDir(tempDirs, "aurotrone-parallels-phase-timeout-");
     const timerPhaseRunner = new PhaseRunner(runDir, 128);
     const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
 
@@ -1813,7 +1813,7 @@ if (commandArgs[0] === "list") {
     expect(orchestrator).not.toContain("Remove-FuturePluginEntries");
     expect(updateScripts).toContain("Remove-FuturePluginEntries");
     expect(updateScripts).toContain("scrub_future_plugin_entries");
-    expect(updateScripts).toContain("Invoke-O update");
+    expect(updateScripts).toContain("Invoke-Aurotrone update");
     expect(updateScripts).toContain("Parallels npm update smoke test assistant.");
   });
 
@@ -1901,7 +1901,7 @@ if (commandArgs[0] === "list") {
     { readOnly: true, status: 7, transport: false, persistent: false, attempts: 1, ok: false },
     { readOnly: true, status: 255, transport: false, persistent: false, attempts: 1, ok: false },
   ])("retries only Windows read transport failures: %j", (scenario) => {
-    const tempDir = makeTempDir(tempDirs, "o-parallels-windows-read-");
+    const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-windows-read-");
     const callsPath = join(tempDir, "calls");
     writeNodeFakePrlctl(
       tempDir,
@@ -1930,7 +1930,7 @@ if (commandArgs[0] === "list") {
   });
 
   it.each([false, true])("bounds Windows script staging recovery (persistent=%s)", (persistent) => {
-    const tempDir = makeTempDir(tempDirs, "o-parallels-windows-write-");
+    const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-windows-write-");
     const callsPath = join(tempDir, "writes");
     const effectsPath = join(tempDir, "effects");
     writeNodeFakePrlctl(
@@ -1965,7 +1965,7 @@ if (commandArgs[0] === "list") {
   });
 
   it("carries refreshed Windows guest environment into every PowerShell script", () => {
-    const tempDir = makeTempDir(tempDirs, "o-parallels-windows-env-");
+    const tempDir = makeTempDir(tempDirs, "aurotrone-parallels-windows-env-");
     const scriptsPath = join(tempDir, "scripts.jsonl");
     writeNodeFakePrlctl(
       tempDir,
@@ -2125,7 +2125,7 @@ if (commandArgs[0] === "list") {
   it.runIf(process.platform !== "win32")(
     "lets timed host command descendants drain before force kill",
     () => {
-      const fixture = deadlineFixture("o-parallels-host-command-drain-", 100);
+      const fixture = deadlineFixture("aurotrone-parallels-host-command-drain-", 100);
       const { tempDir, deadlineFile } = fixture;
       const readyFile = join(tempDir, "ready");
       const drainFile = join(tempDir, "drained");
@@ -2156,7 +2156,7 @@ if (commandArgs[0] === "list") {
   it.runIf(process.platform !== "win32")(
     "kills timed-out host command process groups",
     async ({ signal }) => {
-      const fixture = deadlineFixture("o-parallels-host-command-");
+      const fixture = deadlineFixture("aurotrone-parallels-host-command-");
       const { tempDir, grandchildPidPath, deadlineFile } = fixture;
       let grandchildPid = 0;
 
@@ -2187,7 +2187,7 @@ if (commandArgs[0] === "list") {
   it.runIf(process.platform !== "win32")(
     "settles timed host commands when an escaped descendant retains child pipes",
     () => {
-      const fixture = deadlineFixture("o-parallels-host-command-pipes-");
+      const fixture = deadlineFixture("aurotrone-parallels-host-command-pipes-");
       const { grandchildPidPath, deadlineFile } = fixture;
       let grandchildPid = 0;
       const grandchildScript = "setTimeout(() => process.exit(0), 3_000);";
@@ -2276,7 +2276,7 @@ if (commandArgs[0] === "list") {
 
   it.runIf(process.platform !== "win32")("preserves timed host command spawn errors", () => {
     expect(() =>
-      run("o-definitely-missing-host-command", [], {
+      run("aurotrone-definitely-missing-host-command", [], {
         check: false,
         timeoutMs: 50,
       }),
@@ -2497,7 +2497,7 @@ if (commandArgs[0] === "list") {
     expect(windows).toContain(
       "Invoke-WithScopedEnv @{ AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS",
     );
-    expect(windows).toContain("$script:OUpdateExit = $LASTEXITCODE");
+    expect(windows).toContain("$script:AurotroneUpdateExit = $LASTEXITCODE");
     expect(windows).not.toContain("$env:AUROTRONE_DISABLE_BUNDLED_PLUGINS = '1'");
     for (const script of [macos, windows]) {
       expect(script).toContain('readGitCommitEnv("AUROTRONE_PARALLELS_DEV_TARGET_REF")');

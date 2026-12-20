@@ -1,4 +1,4 @@
-import { normalizeMessagePresentation } from "o/plugin-sdk/interactive-runtime";
+import { normalizeMessagePresentation } from "aurotrone/plugin-sdk/interactive-runtime";
 import { describe, expect, it } from "vitest";
 import {
   buildFeishuPresentationCard,

@@ -7,7 +7,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import type { MSTeamsConfig } from "../config/types.msteams.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveCronJobConfigRevision } from "../cron/config-revision.js";
 import { makeCronJob } from "../cron/delivery.test-helpers.js";
 import {
@@ -25,12 +25,12 @@ import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-pr
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { trackAsyncWork } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
 import { createTestRegistry } from "../test-utils/channel-plugins.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { ExecApprovalManager } from "./exec-approval-manager.js";
 import { APPROVALS_SCOPE } from "./method-scopes.js";
 import { createGatewayMethodRegistry } from "./methods/registry.js";
@@ -48,10 +48,10 @@ const { msteamsPlugin } = await loadBundledPluginFacade<{ msteamsPlugin: Channel
   artifactBasename: "api.ts",
 });
 
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 const command = "echo synthetic";
 beforeAll(async () => {
-  state = await createOTestState({ label: "internal-approval-authority" });
+  state = await createAurotroneTestState({ label: "internal-approval-authority" });
 });
 beforeEach(() => {
   state.applyEnv();
@@ -202,7 +202,7 @@ it.each([
     support: { appId: "support-app", appPassword: "synthetic-support", allowFrom: [senderId] },
     sales: { appId: "sales-app", appPassword: "synthetic-sales", allowFrom: [senderId] },
   };
-  const teamsConfig = (overrides: Partial<MSTeamsConfig> = {}): OConfig => ({
+  const teamsConfig = (overrides: Partial<MSTeamsConfig> = {}): AurotroneConfig => ({
     channels: {
       msteams: {
         enabled: true,
@@ -390,7 +390,7 @@ it("mints a cron standing grant with the internal approval verdict in the worker
     wakeMode: "now",
     payload: { kind: "agentTurn", message: command },
   });
-  const database = openOStateDatabase({ env: state.env });
+  const database = openAurotroneStateDatabase({ env: state.env });
   const storePath = state.statePath("cron");
   upsertCronJobRow(database.db, storePath, job, 0);
   const loaded = loadedCronStoreFromRows(loadCronRows(database.db, storePath)).store.jobs[0]!;

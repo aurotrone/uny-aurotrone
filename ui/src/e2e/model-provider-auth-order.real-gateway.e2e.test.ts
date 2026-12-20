@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
-import type { OConfig } from "../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.js";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.js";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.js";
@@ -13,7 +13,7 @@ import { expandProvider } from "./model-providers.test-support.ts";
 
 const planProfileId = "google:1076915035";
 const keyProfileId = "google:manual";
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 let artifactDir: string;
 
 const suite = createControlUiE2eSuite({
@@ -21,7 +21,7 @@ const suite = createControlUiE2eSuite({
   startServerBeforeBrowser: true,
   async startServer() {
     artifactDir = createControlUiE2eArtifactDir("model-provider-auth-order");
-    instance = await createOTestInstance({
+    instance = await createAurotroneTestInstance({
       name: "model-provider-auth-order",
       reserveIdlePort: false,
       env: {
@@ -31,7 +31,7 @@ const suite = createControlUiE2eSuite({
         NODE_ENV: undefined,
       },
     });
-    const base: OConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
+    const base: AurotroneConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
     await instance.state.writeConfig({
       ...base,
       gateway: { ...base.gateway, controlUi: { enabled: true } },
@@ -104,7 +104,7 @@ suite.define(() => {
         expect(await card.getByRole("button", { name: "Clear custom order" }).count()).toBe(0);
         await card.screenshot({ path: path.join(artifactDir, "auth-order-after.png") });
 
-        const saved: OConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
+        const saved: AurotroneConfig = JSON.parse(await fs.readFile(instance.configPath, "utf8"));
         await fs.writeFile(
           path.join(artifactDir, "config-after.json"),
           JSON.stringify(saved.auth ?? null, null, 2),

@@ -136,9 +136,9 @@ suite.define(() => {
           await held.request;
           const { gateway } = await opening;
           expect(
-            await page.evaluate(() => Boolean(customElements.get("o-board-view"))),
+            await page.evaluate(() => Boolean(customElements.get("aurotrone-board-view"))),
           ).toBe(false);
-          expect(await page.locator("o-board-view").count()).toBe(0);
+          expect(await page.locator("aurotrone-board-view").count()).toBe(0);
           expect(await gateway.getRequests("board.update")).toHaveLength(0);
           const pendingMenu = await showDashboardMenu(page);
           await pendingMenu.locator('[data-value="resize:xl"]').click();
@@ -154,7 +154,7 @@ suite.define(() => {
           expect(await widget.locator(chrome).count()).toBe(0);
           expect(
             await page.evaluate(
-              () => document.querySelector("o-board-view")?.pageWidgetName,
+              () => document.querySelector("aurotrone-board-view")?.pageWidgetName,
             ),
           ).toBe("release-status");
           const menu = await showDashboardMenu(page);

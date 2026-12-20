@@ -4,7 +4,7 @@ import {
   createDefaultWorkboardSessionsBoardSpec,
   patchWorkboardSessionsBoardSpec,
 } from "@aurotrone/workboard-contract";
-import type { ControlUiSessionListResult } from "o/plugin-sdk/control-ui";
+import type { ControlUiSessionListResult } from "aurotrone/plugin-sdk/control-ui";
 import { expect, onTestFinished, vi } from "vitest";
 import type { AgentsListResult } from "../../api/types.ts";
 import { createWorkboardCapability } from "../../lib/workboard/capability.ts";

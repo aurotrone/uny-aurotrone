@@ -14,7 +14,7 @@ const directories = useAutoCleanupTempDirTracker(afterAll);
 let runtimeUrl: string;
 
 beforeAll(async () => {
-  const runtime = directories.make("o-retained-owner-");
+  const runtime = directories.make("aurotrone-retained-owner-");
   const schemas = createStateSchemaInlinePlugin();
   for (const [source, output] of [
     ["update-retained-runtime.ts", "retained-runtime.mjs"],
@@ -78,7 +78,7 @@ for (const runtime of ["node", "bun", "node-alias", "node-short-path"] as const)
   )(
     `keeps ${runtime} late imports on the old generation through replacement and CLI teardown`,
     async () => {
-      const base = directories.make("o-retained-imports-");
+      const base = directories.make("aurotrone-retained-imports-");
       const root = path.join(base, "install");
       const files = {
         "package.json": '{"name":"aurotrone","type":"module"}',

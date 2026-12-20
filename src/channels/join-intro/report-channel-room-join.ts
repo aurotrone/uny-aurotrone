@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import { createDefaultDeps } from "../../cli/deps.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { admitEventOccurrence } from "../../cron/event-occurrence-admission.js";
 import type { CronJob } from "../../cron/types.js";
 import { formatErrorMessage } from "../../infra/errors.js";
@@ -34,7 +34,7 @@ const channelJoinIntroDedupes = new Map<string, ReturnType<typeof createClaimabl
 class ChannelJoinIntroRetryableError extends Error {}
 
 type ChannelJoinIntroParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   accountId?: string;
   conversationId: string;

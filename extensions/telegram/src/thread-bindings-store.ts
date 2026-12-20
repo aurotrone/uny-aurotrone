@@ -1,6 +1,6 @@
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import type { AccountScopedConversationBindingRecord } from "o/plugin-sdk/thread-bindings-session-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import type { AccountScopedConversationBindingRecord } from "aurotrone/plugin-sdk/thread-bindings-session-runtime";
 
 export const TELEGRAM_THREAD_BINDINGS_NAMESPACE = "telegram.thread-bindings";
 export const TELEGRAM_THREAD_BINDINGS_MAX_ENTRIES = 5_000;

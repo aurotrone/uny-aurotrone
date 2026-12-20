@@ -5,7 +5,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { DecisionEvaluateOptionsV2 } from "../decisions/execution-types.js";
 import type { PreparedDecisionBillingFacts } from "../decisions/host-billing.js";
 import type { ProviderDecisionOutcomeV2 } from "../decisions/provider-outcomes.js";
@@ -57,7 +57,7 @@ const batch: DecisionBatchV2 = {
   state: { type: "text", text: "synthetic evidence" },
   questions: { q: { type: "boolean" } },
 };
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: { defaults: { decisionModel: "fixture/native@synthetic-profile" } },
 };
 const operationOptions = {

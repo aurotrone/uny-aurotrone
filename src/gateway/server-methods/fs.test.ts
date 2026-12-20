@@ -51,7 +51,7 @@ describe("fs.listDir", () => {
   it.each(["operator.admin", "operator.write"])(
     "reopens the exact returned directory path with %s",
     async (scope) => {
-      const root = fsSync.realpathSync(tempDirs.make("o-fs-path-identity-"));
+      const root = fsSync.realpathSync(tempDirs.make("aurotrone-fs-path-identity-"));
       await fs.mkdir(path.join(root, "Project", "ordinary-child"), { recursive: true });
       await fs.mkdir(path.join(root, "Project ", "spaced-child"), { recursive: true });
       const context = workspaceContext(root);
@@ -72,7 +72,7 @@ describe("fs.listDir", () => {
   );
 
   it("lists only directories, visible before hidden, in byte order", async () => {
-    const root = tempDirs.make("o-fs-listdir-");
+    const root = tempDirs.make("aurotrone-fs-listdir-");
     await fs.mkdir(path.join(root, "zeta"));
     await fs.mkdir(path.join(root, "alpha"));
     await fs.mkdir(path.join(root, ".hidden"));
@@ -96,7 +96,7 @@ describe("fs.listDir", () => {
   });
 
   it("follows directory symlinks and skips file or broken symlinks", async () => {
-    const root = tempDirs.make("o-fs-listdir-");
+    const root = tempDirs.make("aurotrone-fs-listdir-");
     await fs.mkdir(path.join(root, "real"));
     await fs.writeFile(path.join(root, "plain.txt"), "file");
     fsSync.symlinkSync(path.join(root, "real"), path.join(root, "linked-dir"));
@@ -131,7 +131,7 @@ describe("fs.listDir", () => {
   });
 
   it("reports missing directories as request errors", async () => {
-    const root = tempDirs.make("o-fs-listdir-");
+    const root = tempDirs.make("aurotrone-fs-listdir-");
     const missing = path.join(root, "does-not-exist");
     const [ok, , error] = expectDefined(
       await call({ path: missing }),
@@ -145,7 +145,7 @@ describe("fs.listDir", () => {
   });
 
   it("allows write-scoped browsing inside a configured workspace", async () => {
-    const workspace = tempDirs.make("o-fs-workspace-");
+    const workspace = tempDirs.make("aurotrone-fs-workspace-");
     const nested = path.join(workspace, "packages");
     await fs.mkdir(nested);
 
@@ -159,7 +159,7 @@ describe("fs.listDir", () => {
   });
 
   it("defaults write-scoped browsing to the workspace root and clamps its parent", async () => {
-    const workspace = tempDirs.make("o-fs-workspace-");
+    const workspace = tempDirs.make("aurotrone-fs-workspace-");
 
     const [ok, result] = await call({}, workspaceContext(workspace), writeClient);
 
@@ -169,8 +169,8 @@ describe("fs.listDir", () => {
   });
 
   it.each(["outside", "symlink escape"])("rejects write-scoped browsing via %s", async (route) => {
-    const workspace = tempDirs.make("o-fs-workspace-");
-    const outside = tempDirs.make("o-fs-outside-");
+    const workspace = tempDirs.make("aurotrone-fs-workspace-");
+    const outside = tempDirs.make("aurotrone-fs-outside-");
     const target = route === "outside" ? outside : path.join(workspace, "escape");
     if (route !== "outside") {
       fsSync.symlinkSync(outside, target);
@@ -181,7 +181,7 @@ describe("fs.listDir", () => {
   });
 
   it("keeps missing workspace descendants as filesystem errors instead of scope errors", async () => {
-    const workspace = tempDirs.make("o-fs-workspace-");
+    const workspace = tempDirs.make("aurotrone-fs-workspace-");
     const missing = path.join(workspace, "missing", "child");
 
     const [ok, , error] = await call({ path: missing }, workspaceContext(workspace), writeClient);

@@ -1,7 +1,7 @@
 import * as dns from "node:dns";
 import type { LookupFunction } from "node:net";
-import { resolvePinnedHostnameWithPolicy } from "o/plugin-sdk/ssrf-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import { resolvePinnedHostnameWithPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const DISCORD_DNS_HOSTS = ["discord.com", "discord.gg", "gateway.discord.gg"];
 

@@ -252,8 +252,8 @@ it.each([
     expect(messages()).toEqual(
       gateway && markers >= 2
         ? [
-            "o-update-canary-progress: cli.main.argv\n",
-            "o-update-canary-progress: cli.main.gateway-run-imports\n",
+            "aurotrone-update-canary-progress: cli.main.argv\n",
+            "aurotrone-update-canary-progress: cli.main.gateway-run-imports\n",
           ]
         : [],
     );
@@ -263,7 +263,7 @@ it.each([
 it.each(["timeline", ""])(
   "retains observed startup times through delayed activation and flush with diagnostics=%j",
   async (diagnostics) => {
-    const timelinePath = path.join(directories.make("o-startup-trace-"), "timeline.jsonl");
+    const timelinePath = path.join(directories.make("aurotrone-startup-trace-"), "timeline.jsonl");
     vi.stubEnv("AUROTRONE_DIAGNOSTICS", diagnostics);
     vi.stubEnv("AUROTRONE_DIAGNOSTICS_TIMELINE_PATH", timelinePath);
     const origin = performance.timeOrigin;

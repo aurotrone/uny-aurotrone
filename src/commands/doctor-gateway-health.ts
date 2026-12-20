@@ -14,7 +14,7 @@ import {
   type GatewayHello,
 } from "../cli/state-dir-gateway-check.js";
 import { resolveConfigPath, resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { scrubDoctorErrorMessage } from "../flows/doctor-error-message.js";
 import { hasActiveGatewayExecCredential } from "../flows/doctor-gateway-exec-credential.js";
 import type { HealthCheckContext, HealthFinding } from "../flows/health-checks.js";
@@ -133,13 +133,13 @@ function gatewayCrashFinding(crashes: readonly GatewayCrashRecord[]): HealthFind
           path: "gateway",
           fixHint:
             "Inspect `aurotrone gateway status` and Gateway or supervisor logs for the recorded exits. A healthy successor does not erase a previous crash.",
-          docsUrl: "https://docs.o.ai/gateway/restart-recovery#unexpected-exits",
+          docsUrl: "https://docs.aurotrone.ai/gateway/restart-recovery#unexpected-exits",
         },
       ]
     : [];
 }
 
-async function readLocalGatewayCrashFindings(cfg: OConfig, env?: NodeJS.ProcessEnv) {
+async function readLocalGatewayCrashFindings(cfg: AurotroneConfig, env?: NodeJS.ProcessEnv) {
   if (cfg.gateway?.mode === "remote") {
     return [];
   }
@@ -158,7 +158,7 @@ async function readLocalGatewayCrashFindings(cfg: OConfig, env?: NodeJS.ProcessE
 }
 
 async function readLocalInstallationReplacement(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env?: NodeJS.ProcessEnv,
 ): Promise<Pick<HealthFinding, "severity" | "message"> | undefined> {
   if (cfg.gateway?.mode === "remote") {
@@ -194,7 +194,7 @@ export async function collectGatewayHealthFindings(
           category: "historical",
           fixHint:
             "No action needed if the current Gateway is healthy. This records the previous installation replacement.",
-          docsUrl: "https://docs.o.ai/cli/doctor/recovery",
+          docsUrl: "https://docs.aurotrone.ai/cli/doctor/recovery",
           path: "gateway.mode",
         },
       ]
@@ -354,7 +354,7 @@ function noteGatewayStateDirectory(
   }
 }
 
-async function noteInstalledGatewayStateDirectory(cfg: OConfig, timeoutMs: number) {
+async function noteInstalledGatewayStateDirectory(cfg: AurotroneConfig, timeoutMs: number) {
   if (cfg.gateway?.mode === "remote" || isServiceRepairExternallyManaged()) {
     return;
   }
@@ -375,7 +375,7 @@ async function noteInstalledGatewayStateDirectory(cfg: OConfig, timeoutMs: numbe
 
 export async function checkGatewayHealth(params: {
   runtime: RuntimeEnv;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   onFinding?: (finding: HealthFinding) => void;
 }): Promise<{ healthOk: boolean; authenticated: boolean; status?: StatusSummary }> {
   const report = (
@@ -391,7 +391,7 @@ export async function checkGatewayHealth(params: {
         category,
         message: `${title}: ${message}`,
         fixHint,
-        docsUrl: "https://docs.o.ai/cli/doctor/checks#gateway-and-service-repairs",
+        docsUrl: "https://docs.aurotrone.ai/cli/doctor/checks#gateway-and-service-repairs",
       });
     } else {
       note(message, title);
@@ -645,7 +645,7 @@ type GatewayMemoryProbe = {
 };
 
 export async function probeGatewayMemoryStatus(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): Promise<GatewayMemoryProbe> {
   const { bindAgentToolGatewayRequest } = await import("../agents/tools/in-process-gateway.js");
   const requestGateway = bindAgentToolGatewayRequest({ hostedOnly: true });

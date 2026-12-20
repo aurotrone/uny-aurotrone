@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { ToolsSchema } from "../config/zod-schema.agent-runtime.js";
 import {
   patchCodexNativeWebSearchPayload,
@@ -16,8 +16,8 @@ import {
 } from "./codex-native-web-search.shared.js";
 import { withPreparedSessionCapabilityRead } from "./subagents/spawn/subagent-session-store.js";
 
-type SearchConfig = NonNullable<NonNullable<OConfig["tools"]>["web"]>["search"];
-const searchConfig = (search: SearchConfig): OConfig => ({ tools: { web: { search } } });
+type SearchConfig = NonNullable<NonNullable<AurotroneConfig["tools"]>["web"]>["search"];
+const searchConfig = (search: SearchConfig): AurotroneConfig => ({ tools: { web: { search } } });
 const baseConfig = searchConfig({ enabled: true, openaiCodex: { enabled: true, mode: "cached" } });
 function activate(params: Parameters<typeof resolveCodexNativeSearchActivation>[0]) {
   return resolveCodexNativeSearchActivation({
@@ -115,7 +115,7 @@ describe("resolveCodexNativeSearchActivation", () => {
     const sessionKey = `agent:${agentId}:subagent:limited`;
     const storePath = path.join(
       os.tmpdir(),
-      `o-native-inherited-deny-${agentId}`,
+      `aurotrone-native-inherited-deny-${agentId}`,
       "agents",
       agentId,
       "sessions",
@@ -240,7 +240,7 @@ it("treats a default model with model-level openai-chatgpt-responses api as rele
     contextWindow: 128_000,
     maxTokens: 16_384,
   };
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { defaults: { model: { primary: "gateway/gpt-5.4" } } },
     models: {
       providers: {

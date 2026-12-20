@@ -3,7 +3,7 @@ import { AUROTRONE_AGENT_RUNTIME_ID } from "../agents/agent-runtime-id.js";
 import { listAgentIds } from "../agents/agent-scope-config.js";
 import { resolveDefaultModelForAgent } from "../agents/model-selection.js";
 import { resolveEffectiveAgentRuntime } from "../agents/thinking-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { hasConfiguredGatewayAuthSecretInput } from "../gateway/auth-config-utils.js";
 import {
@@ -16,7 +16,7 @@ import { getActivePluginRegistry } from "../plugins/runtime.js";
 
 const CHECK_ID = "core/doctor/node-hosting-preconditions";
 
-function usesIdentityHeadersWithoutMachineCredentials(cfg: OConfig): boolean {
+function usesIdentityHeadersWithoutMachineCredentials(cfg: AurotroneConfig): boolean {
   return (
     !hasConfiguredGatewayAuthSecretInput(cfg, "gateway.auth.token") &&
     !hasConfiguredGatewayAuthSecretInput(cfg, "gateway.auth.password") &&
@@ -28,7 +28,7 @@ function usesIdentityHeadersWithoutMachineCredentials(cfg: OConfig): boolean {
   );
 }
 
-function hasConfiguredNodeHosting(cfg: OConfig): boolean {
+function hasConfiguredNodeHosting(cfg: AurotroneConfig): boolean {
   const nodes = cfg.gateway?.nodes;
   const execConfigs = [
     cfg.tools?.exec,
@@ -49,7 +49,7 @@ function hasConfiguredNodeHosting(cfg: OConfig): boolean {
   );
 }
 
-function lacksNodeOnboardingPlugin(cfg: OConfig): boolean {
+function lacksNodeOnboardingPlugin(cfg: AurotroneConfig): boolean {
   return !resolveEffectiveEnableState({
     id: "device-pair",
     origin: "bundled",
@@ -59,7 +59,7 @@ function lacksNodeOnboardingPlugin(cfg: OConfig): boolean {
   }).enabled;
 }
 
-function lacksDeviceCapableRuntimeRoute(cfg: OConfig): boolean {
+function lacksDeviceCapableRuntimeRoute(cfg: AurotroneConfig): boolean {
   const registry = getActivePluginRegistry();
   return listAgentIds(cfg).every((agentId) => {
     const model = resolveDefaultModelForAgent({ cfg, agentId });
@@ -81,7 +81,7 @@ function lacksDeviceCapableRuntimeRoute(cfg: OConfig): boolean {
 }
 
 export async function collectNodeHostingPreconditionFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Promise<readonly HealthFinding[]> {
   if (cfg.gateway?.mode === "remote" || !hasConfiguredNodeHosting(cfg)) {
     return [];
@@ -92,7 +92,7 @@ export async function collectNodeHostingPreconditionFindings(
       checkId: CHECK_ID,
       severity: "warning",
       category: "fix-now",
-      docsUrl: "https://docs.o.ai/nodes",
+      docsUrl: "https://docs.aurotrone.ai/nodes",
       ...finding,
     });
   if (lacksNodeOnboardingPlugin(cfg)) {
@@ -141,7 +141,7 @@ export async function collectNodeHostingPreconditionFindings(
       path: "gateway.bind",
       requirement: "node-onboarding-url",
       fixHint:
-        "If an edge proxy fronts node onboarding, allow /j/* and /__o__/worker without edge identity auth, and preserve WebSocket upgrade on /__o__/worker. Both routes enforce their own credentials.",
+        "If an edge proxy fronts node onboarding, allow /j/* and /__aurotrone__/worker without edge identity auth, and preserve WebSocket upgrade on /__aurotrone__/worker. Both routes enforce their own credentials.",
     });
   }
   return findings;

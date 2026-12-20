@@ -4,13 +4,13 @@ import fsSync from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { text as consumeText } from "node:stream/consumers";
-import { runTasksWithConcurrency } from "o/plugin-sdk/concurrency-runtime";
-import { coerceErrorMessage as errorMessage } from "o/plugin-sdk/error-runtime";
-import { runCommandBuffered } from "o/plugin-sdk/process-runtime";
+import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { coerceErrorMessage as errorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { runCommandBuffered } from "aurotrone/plugin-sdk/process-runtime";
 import {
   DEFAULT_SECRET_FILE_MAX_BYTES,
   tryReadSecretFileSync,
-} from "o/plugin-sdk/secret-file-runtime";
+} from "aurotrone/plugin-sdk/secret-file-runtime";
 import { resolveTrustedOnePasswordCli } from "./onepassword-op-path.js";
 import { resolveOnePasswordSecretReference } from "./onepassword-secret-id.js";
 
@@ -70,7 +70,7 @@ function resolveOsHome() {
   return path.resolve(home);
 }
 
-function resolveOHome() {
+function resolveAurotroneHome() {
   const explicit = process.env.AUROTRONE_HOME?.trim();
   if (!explicit) {
     return resolveOsHome();
@@ -85,11 +85,11 @@ function resolveStateDir() {
   const override = process.env.AUROTRONE_STATE_DIR?.trim();
   if (override) {
     if (override === "~" || override.startsWith("~/") || override.startsWith("~\\")) {
-      return path.resolve(override.replace(/^~(?=$|[\\/])/u, () => resolveOHome()));
+      return path.resolve(override.replace(/^~(?=$|[\\/])/u, () => resolveAurotroneHome()));
     }
     return path.resolve(override);
   }
-  const home = resolveOHome();
+  const home = resolveAurotroneHome();
   const profile = process.env.AUROTRONE_PROFILE?.trim();
   if (profile && profile.toLowerCase() !== "default") {
     if (!/^[A-Za-z0-9_-]+$/u.test(profile)) {
@@ -184,7 +184,7 @@ async function runOpRead(opCommand, token, secretReference) {
     throw new Error("op read could not be started.");
   }
   if (result.code !== 0) {
-    const { redactSensitiveText } = await import("o/plugin-sdk/security-runtime");
+    const { redactSensitiveText } = await import("aurotrone/plugin-sdk/security-runtime");
     let detail = result.stderr.toString("utf8").replaceAll(token, "***");
     const secret = result.stdout.toString("utf8");
     if (secret) {

@@ -1,11 +1,11 @@
 import fsPromises from "node:fs/promises";
 import path from "node:path";
-import { MODEL_SELECTION_LOCKED_MESSAGE } from "o/plugin-sdk/model-session-runtime";
-import type { OPluginToolContext } from "o/plugin-sdk/plugin-entry";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { readSessionTranscriptEvents } from "o/plugin-sdk/session-transcript-runtime";
-import * as sqliteRuntimeTesting from "o/plugin-sdk/sqlite-runtime-testing";
+import { MODEL_SELECTION_LOCKED_MESSAGE } from "aurotrone/plugin-sdk/model-session-runtime";
+import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { readSessionTranscriptEvents } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import * as sqliteRuntimeTesting from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { aroundEach, describe, expect, it, onTestFinished, vi, type Mock } from "vitest";
 import { CODEX_CONTROL_METHODS } from "./app-server/capabilities.js";
 import { CODEX_INTERACTIVE_THREAD_SOURCE_KINDS } from "./app-server/protocol.js";
@@ -108,7 +108,7 @@ describe("native Codex thread tool", () => {
     modelSelectionLocked?: boolean;
     bindingStore?: CodexAppServerBindingStore;
   }) {
-    const context: OPluginToolContext = {
+    const context: AurotronePluginToolContext = {
       config: {},
       agentId: "main",
       agentDir: path.join(fixture.root, "agent"),
@@ -777,7 +777,7 @@ describe("native Codex thread tool", () => {
 });
 
 it("retires fixture database validation before removing its directory", async () => {
-  const retire = vi.spyOn(sqliteRuntimeTesting, "closeOAgentDatabasesForTest");
+  const retire = vi.spyOn(sqliteRuntimeTesting, "closeAurotroneAgentDatabasesForTest");
   onTestFinished(() => retire.mockRestore());
   let removed = false;
   await withCodexNativeThreadToolFixture(async ({ root }) => {
@@ -785,7 +785,7 @@ it("retires fixture database validation before removing its directory", async ()
       agentId: "main",
       sessionId: "cleanup-session",
       sessionKey: "agent:main:cleanup",
-      storePath: path.join(root, "o-agent.sqlite"),
+      storePath: path.join(root, "aurotrone-agent.sqlite"),
     };
     await upsertSessionEntry({
       ...target,

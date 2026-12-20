@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveExecutablePath } from "../infra/executable-path.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { getOrCreatePromise } from "../shared/lazy-promise.js";
@@ -606,7 +606,7 @@ describe("prepared GitHub read authority", () => {
   });
 
   it("binds system read authority to its selected profile and verified account", async () => {
-    const stateDir = tempDirs.make("o-github-read-selection-");
+    const stateDir = tempDirs.make("aurotrone-github-read-selection-");
     const env = {
       get AUROTRONE_STATE_DIR() {
         return stateDir;
@@ -614,7 +614,7 @@ describe("prepared GitHub read authority", () => {
     };
     const profileId = `ghp_${"3".repeat(32)}`;
     const replacementProfileId = `ghp_${"4".repeat(32)}`;
-    const configured = (selectedId: string): OConfig => ({
+    const configured = (selectedId: string): AurotroneConfig => ({
       tools: { github: { profileId: selectedId } },
     });
     let config = configured(profileId);
@@ -678,7 +678,7 @@ describe("prepared GitHub read authority", () => {
 
   it("refuses anonymous fallback from a configured or rejected credential", async () => {
     const options = {
-      ...readOptions({ env: { AUROTRONE_STATE_DIR: tempDirs.make("o-github-source-") } }),
+      ...readOptions({ env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-github-source-") } }),
       allowAnonymous: true as const,
     };
     const configured = { tools: { github: { profileId: `ghp_${"1".repeat(32)}` } } };

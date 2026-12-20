@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
 const { DatabaseSync } = require("node:sqlite");
-const { resolvePluginProviders } = require("o/plugin-sdk/provider-catalog-runtime");
+const { resolvePluginProviders } = require("aurotrone/plugin-sdk/provider-catalog-runtime");
 
 const ID = "mcp-registration-fixture";
 const TOOL = "mcp_native_hold";

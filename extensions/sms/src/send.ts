@@ -1,19 +1,19 @@
-import { createChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
+import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
 import {
   createMessageReceiptFromOutboundResults,
   type ChannelMessageSendResult,
-} from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-outbound";
 import {
   formatErrorMessage,
   PlatformMessageNotDispatchedError,
-} from "o/plugin-sdk/error-runtime";
-import type { OutboundMediaLoadOptions } from "o/plugin-sdk/outbound-media";
+} from "aurotrone/plugin-sdk/error-runtime";
+import type { OutboundMediaLoadOptions } from "aurotrone/plugin-sdk/outbound-media";
 import {
   type MarkdownIR,
   renderMarkdownIRChunksWithinLimit,
   sanitizeAssistantVisibleText,
   stripMarkdown,
-} from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/text-chunking";
 import { assertSmsCredentialOwnerAvailable } from "./credential-availability.js";
 import { recordInitialSmsDeliveryResult } from "./delivery-observations.js";
 import { getSmsRuntime } from "./runtime.js";

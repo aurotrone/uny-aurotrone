@@ -34,7 +34,7 @@ type EnglishCatalog = TranslationMap & {
     Record<"installed" | "official" | "install" | "needsAttention", string>;
   mcpApp: TranslationMap;
   linkReader: TranslationMap;
-  oId: TranslationMap;
+  aurotroneId: TranslationMap;
   accessPage: TranslationMap;
   agentTools: TranslationMap;
   githubPublication: TranslationMap & Record<"newAction" | "capacity", string>;
@@ -583,7 +583,7 @@ const startupEnglish = {
     channel: {},
     installKind: {},
     page: {},
-    error: "Couldn’t update O. {error}",
+    error: "Couldn’t update Aurotrone. {error}",
     checkError: "Couldn’t check for updates. {error}",
     runStatusReadError: "Couldn’t check the update status. {error}",
     skippedGuidance: "Update skipped. {guidance}",
@@ -840,7 +840,7 @@ const startupEnglish = {
     back: "Back",
     forward: "Forward",
     settings: "Settings",
-    askO: "Ask Aurotrone",
+    askAurotrone: "Ask Aurotrone",
     askBrand: "Ask {brand}",
     settingsGroupPreferences: "Preferences",
     settingsGroupDevice: "This Mac",
@@ -1085,7 +1085,7 @@ const startupEnglish = {
     usageRankedToolIndex: {},
 
     hostDesktop: {},
-    oId: {},
+    aurotroneId: {},
     workerDesktop: {},
   },
   aboutPage: {
@@ -1865,7 +1865,7 @@ const startupEnglish = {
     urlPlaceholder: "Supported link URL",
   },
 
-  oId: {},
+  aurotroneId: {},
 
   accessPage: {},
 } satisfies TranslationMap;

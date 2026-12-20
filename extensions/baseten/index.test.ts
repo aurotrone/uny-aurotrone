@@ -1,20 +1,20 @@
 import { createApiRegistry, createNodeLlmRuntime } from "@aurotrone/ai";
 import { createOpenAICompletionsTransportStreamFn } from "@aurotrone/ai/transports";
-import { detectAndLoadAgentHarnessPromptImages } from "o/plugin-sdk/agent-harness-runtime";
-import { getApiProvider, type Context, type SimpleStreamOptions } from "o/plugin-sdk/llm";
+import { detectAndLoadAgentHarnessPromptImages } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { getApiProvider, type Context, type SimpleStreamOptions } from "aurotrone/plugin-sdk/llm";
 import {
   createRuntimeEnv,
   createTestWizardPrompter,
   registerSingleProviderPlugin,
   resolveProviderPluginChoice,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
-import type { OConfig } from "o/plugin-sdk/provider-onboard";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-onboard";
 import {
   createSolidPngBuffer,
   makeAgentAssistantMessage,
   withinTest,
-} from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/test-fixtures";
 import { assert, expect, it, onTestFinished, vi } from "vitest";
 import { withConfiguredCatalogLoopback } from "../test-support/configured-catalog-loopback.test-support.js";
 import { createLiveValueTool } from "../test-support/live-value-tool.test-support.js";
@@ -136,7 +136,7 @@ it.each([undefined, "replace"] as const)(
     if (!method?.runNonInteractive) {
       throw new Error("expected Baseten noninteractive auth method");
     }
-    const config: OConfig = { models: { mode } };
+    const config: AurotroneConfig = { models: { mode } };
     const interactive = await method.run({
       config,
       env: {},

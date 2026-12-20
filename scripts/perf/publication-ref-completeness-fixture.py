@@ -90,7 +90,7 @@ assert process.stdin is not None
 for index in range(13_180):
     namespace = (f"refs/heads/session-{index}" if index < 3164 else
                  f"refs/remotes/session/branch-{index}" if index < 8485 else
-                 f"refs/o/snapshot-{index}")
+                 f"refs/aurotrone/snapshot-{index}")
     commits = []
     for step in range(20):
         message = f"branch {index} commit {step}"

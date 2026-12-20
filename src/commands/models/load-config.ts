@@ -4,7 +4,7 @@ import {
   captureRuntimeConfigAsyncReader,
   getRuntimeConfigSourceSnapshot,
   setRuntimeConfigSnapshot,
-  type OConfig,
+  type AurotroneConfig,
 } from "../../config/config.js";
 import type { RuntimeEnv } from "../../runtime.js";
 
@@ -12,7 +12,7 @@ export async function loadModelsConfig(params: {
   commandName: string;
   runtime?: RuntimeEnv;
   skipPluginValidation?: boolean;
-}): Promise<OConfig> {
+}): Promise<AurotroneConfig> {
   const runtimeConfig = await captureRuntimeConfigAsyncReader(
     params.skipPluginValidation ? { skipPluginValidation: true } : undefined,
   )();

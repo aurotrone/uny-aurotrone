@@ -96,7 +96,7 @@ describe("parseGitHubRemoteUrl", () => {
       { owner: "acme", repo: "private-repo" },
     ],
     ["https://github.com/acme/private-repo.git", "ghe.example.test", null],
-    ["https://gitlab.com/o/o.git", undefined, null],
+    ["https://gitlab.com/aurotrone/aurotrone.git", undefined, null],
     ["git@github.com:aurotrone", undefined, null],
     ["https://github.com/aurotrone/aurotrone/extra", undefined, null],
     ["/local/path/repo.git", undefined, null],
@@ -139,25 +139,25 @@ describe("loadControlUiSessionPullRequests", () => {
   });
   const pullsRoute = (response: () => Response | Promise<Response>) =>
     route("/pulls?head=", response);
-  const repoRoute = () => route("/repos/o/o", () => githubJson({ fork: false }));
+  const repoRoute = () => route("/repos/aurotrone/aurotrone", () => githubJson({ fork: false }));
   const forkRoutes = (
     number: number,
     head = { owner: forkOwner, repo: "aurotrone" },
     originPull?: Record<string, unknown>,
   ) => [
-    route("/repos/o/o/pulls?head=aurotrone%3A", () =>
+    route("/repos/aurotrone/aurotrone/pulls?head=aurotrone%3A", () =>
       githubJson(originPull ? [originPull] : []),
     ),
-    route(`/repos/o/o/pulls?head=${head.owner}%3A`, () =>
+    route(`/repos/aurotrone/aurotrone/pulls?head=${head.owner}%3A`, () =>
       githubJson([forkPull(number, head)]),
     ),
-    route(`/repos/o/o/pulls/${number}`, () =>
+    route(`/repos/aurotrone/aurotrone/pulls/${number}`, () =>
       githubJson({ additions: 4, deletions: 3, changed_files: 2 }),
     ),
-    route("/repos/o/o/commits/", () =>
+    route("/repos/aurotrone/aurotrone/commits/", () =>
       githubJson({ total_count: 0, check_runs: [] }),
     ),
-    route("/repos/o/o", () => githubJson({ fork: false })),
+    route("/repos/aurotrone/aurotrone", () => githubJson({ fork: false })),
   ];
   const loadFork = (candidates = [{ owner: forkOwner, repo: "aurotrone" }]) =>
     load({}, { resolveGitContext: async () => ({ ...context, forkHeadCandidates: candidates }) });
@@ -286,11 +286,11 @@ describe("loadControlUiSessionPullRequests", () => {
 
   it("falls back to the fork parent repo when the origin repo has no PRs", async () => {
     const fetchImpl = routedFetch([
-      route("/repos/fork-owner/o/pulls?head=", () => githubJson([])),
-      route("/repos/fork-owner/o", () =>
+      route("/repos/fork-owner/aurotrone/pulls?head=", () => githubJson([])),
+      route("/repos/fork-owner/aurotrone", () =>
         githubJson({ fork: true, parent: { name: "aurotrone", owner: { login: "aurotrone" } } }),
       ),
-      route("/repos/o/o/pulls?head=", () =>
+      route("/repos/aurotrone/aurotrone/pulls?head=", () =>
         githubJson([pullListItem({ merged_at: "2026-07-09T10:00:00Z" })]),
       ),
     ]);
@@ -448,7 +448,7 @@ describe("loadControlUiSessionPullRequests", () => {
 
     const forcedAdmitted = createDeferred();
     const followersAdmitted = createDeferred();
-    const diagnostics = channel("o.gateway.session-pr");
+    const diagnostics = channel("aurotrone.gateway.session-pr");
     let admissions = 0;
     const observeAdmission = (message: unknown) => {
       if (
@@ -551,7 +551,7 @@ describe("loadControlUiSessionPullRequests", () => {
     vi.stubGlobal("fetch", routedFetch(forkRoutes(183535)));
     expect((await loadFork([])).pullRequests).toEqual([]);
     expect((await loadFork()).pullRequests.map((pull) => pull.number)).toEqual([183535]);
-    const renamed = [{ owner: forkOwner, repo: "renamed-o" }];
+    const renamed = [{ owner: forkOwner, repo: "renamed-aurotrone" }];
     expect((await loadFork(renamed)).pullRequests).toEqual([]);
   });
 });

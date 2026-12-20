@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 import WebKit
 
 @MainActor

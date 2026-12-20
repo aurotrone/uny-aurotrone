@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { extractFrontmatterBlock } from "../../packages/markdown-core/src/frontmatter.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   buildBootstrapContextFiles,
   buildBootstrapContextForFiles,
@@ -228,7 +228,7 @@ describe("buildBootstrapContextFiles", () => {
 
 describe("bootstrap limit resolvers", () => {
   const defaults = { bootstrapMaxChars: 12345, bootstrapTotalMaxChars: 12345 };
-  const invalidWorker: OConfig = {
+  const invalidWorker: AurotroneConfig = {
     agents: {
       defaults,
       entries: {
@@ -240,7 +240,7 @@ describe("bootstrap limit resolvers", () => {
     ["defaults", { agents: { defaults } }, undefined, [12345, 12345]],
     ["unconfigured agent", { agents: { defaults } }, "worker", [12345, 12345]],
     ["invalid zero", invalidWorker, "worker", [20_000, 60_000]],
-  ] satisfies [string, OConfig | undefined, string | undefined, number[]][])(
+  ] satisfies [string, AurotroneConfig | undefined, string | undefined, number[]][])(
     "resolves %s limits",
     (_name, cfg, agentId, expected) => {
       expect([

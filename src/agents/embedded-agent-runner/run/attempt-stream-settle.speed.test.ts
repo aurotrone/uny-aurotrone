@@ -5,7 +5,7 @@ import {
   attachModelProviderRuntimePluginHandle,
   type ProviderRuntimePluginHandle,
 } from "../../../plugins/provider-hook-runtime.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import {
   createAutoCompactionSettings,
   testModel,
@@ -22,7 +22,7 @@ describe("embedded attempt speed fallback", () => {
     [["default"], false],
     [["default", "priority", "ultrafast"], "ultrafast"],
   ])("sends Ultrafast to a route with tiers %j as %s", async (tiers, expected) => {
-    await withOTestState({ label: "speed-fallback" }, async (testState) => {
+    await withAurotroneTestState({ label: "speed-fallback" }, async (testState) => {
       const runtimeHandle: ProviderRuntimePluginHandle = {
         provider: "openai",
         plugin: { id: "openai", label: "OpenAI", auth: [] },

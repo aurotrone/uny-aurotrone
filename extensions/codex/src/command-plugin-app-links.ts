@@ -1,4 +1,4 @@
-import type { MessagePresentationBlock } from "o/plugin-sdk/interactive-runtime";
+import type { MessagePresentationBlock } from "aurotrone/plugin-sdk/interactive-runtime";
 import type { v2 } from "./app-server/protocol.js";
 import { formatCodexDisplayText } from "./command-formatters.js";
 

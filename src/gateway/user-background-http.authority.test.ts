@@ -10,7 +10,7 @@ import { getRuntimeConfig } from "../config/io.js";
 import { approveDevicePairing } from "../infra/device-pairing-approval.js";
 import { ensureDeviceToken } from "../infra/device-pairing-tokens.js";
 import { requestDevicePairing } from "../infra/device-pairing.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { uploadUserBackground } from "../state/user-background.js";
 import { ensureGatewayOwnerProfile } from "../state/user-profiles.js";
 import { AUTH_TOKEN, createTestGatewayServer } from "./server-http.test-harness.js";
@@ -107,7 +107,7 @@ beforeEach(() => {
   imageWait.mockReset().mockResolvedValue(undefined);
 });
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 
@@ -133,7 +133,7 @@ it.each([
       publicKey: "fixture-key",
       role: "operator",
       scopes: ["operator.read"],
-      clientId: "o-control-ui",
+      clientId: "aurotrone-control-ui",
       clientMode: "webchat",
     });
     await approveDevicePairing(request.request.requestId, { callerScopes: ["operator.read"] });
@@ -152,7 +152,7 @@ it.each([
     const gate = holdRead(stage === "image preparation");
     const { server, origin } = await startServer(currentAuth, () => currentAuth);
     try {
-      const response = fetch(origin + "/control/__o__/users/background/" + asset.assetId, {
+      const response = fetch(origin + "/control/__aurotrone__/users/background/" + asset.assetId, {
         headers: {
           Authorization: "Bearer " + token.token,
           Origin: change === "origin-revoked" ? "https://control.example.test" : origin,

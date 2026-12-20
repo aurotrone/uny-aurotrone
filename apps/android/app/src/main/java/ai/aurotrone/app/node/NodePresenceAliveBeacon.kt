@@ -1,6 +1,6 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
-import ai.o.app.takeUtf16Safe
+import ai.aurotrone.app.takeUtf16Safe
 import android.os.Build
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject

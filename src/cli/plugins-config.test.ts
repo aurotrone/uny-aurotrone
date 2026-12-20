@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { setPluginEnabledInConfig } from "../plugins/toggle-config.js";
 
 describe("setPluginEnabledInConfig", () => {
@@ -12,7 +12,7 @@ describe("setPluginEnabledInConfig", () => {
     const alpha = { enabled: false, custom: "kept", llm: { allowedModels: [" model "] } };
     const omega = { config: { optional: undefined, nested: { kept: true } } };
     const targetModels = ["target-model"];
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: {
         entries: { alpha, "GOOGLE-GEMINI-CLI": { config: { models: targetModels } }, omega },
         ...policy,
@@ -49,7 +49,7 @@ describe("setPluginEnabledInConfig", () => {
     enabled: false,
   };
   it("deep-merges compatibility settings with canonical entry first", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { entries: { google: canonicalEntry, "GOOGLE-GEMINI-CLI": legacyEntry } },
     };
     const next = setPluginEnabledInConfig(config, "google", true);
@@ -68,7 +68,7 @@ describe("setPluginEnabledInConfig", () => {
   });
 
   it("keeps built-in channel and plugin entry flags in sync", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       channels: { telegram: { enabled: true, dmPolicy: "open" } },
       plugins: { entries: { telegram: { enabled: true } } },
     };

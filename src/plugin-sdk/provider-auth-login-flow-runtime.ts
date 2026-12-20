@@ -19,7 +19,7 @@ import {
 } from "../shared/provider-auth-result.js";
 import { formatProviderLoginCommand } from "../shared/provider-login-command.js";
 import { buildCommandChoiceReply } from "../wizard/command-choice.js";
-import type { OConfig } from "./config-contracts.js";
+import type { AurotroneConfig } from "./config-contracts.js";
 import type { ReplyPayload } from "./reply-payload.js";
 import type { RuntimeEnv } from "./runtime-env.js";
 
@@ -156,7 +156,7 @@ export async function prepareProviderChannelLogin(params: {
   commandAuthorized: boolean;
   senderIsOwner: boolean;
   isPrivateChat: boolean;
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   workspaceDir?: string;
   signal?: AbortSignal;
@@ -281,7 +281,7 @@ function buildProviderChannelLoginPrompter(params: {
 
 export async function refreshProviderLoginAuthState(params: {
   agentId: string;
-  readConfig: () => OConfig;
+  readConfig: () => AurotroneConfig;
 }): Promise<void> {
   const { refreshModelAuthStateAfterMutation } = await import("../gateway/model-auth-refresh.js");
   await refreshModelAuthStateAfterMutation(params.readConfig, params.agentId);
@@ -290,13 +290,13 @@ export async function refreshProviderLoginAuthState(params: {
 export async function runProviderChannelLoginFlow(params: {
   choice: ProviderChannelLoginChoice;
   agentId: string;
-  config: OConfig;
+  config: AurotroneConfig;
   runtime: RuntimeEnv;
   sendMessage: (message: string) => Promise<void>;
   sendReply?: (reply: ProviderLoginReply) => Promise<void> | void;
   sendDeviceCode?: NonNullable<ModelsAuthLoginFlowOptions["prompter"]["deviceCode"]>;
   signal?: AbortSignal;
-  readConfig?: () => OConfig;
+  readConfig?: () => AurotroneConfig;
   runLoginFlow?: typeof runModelsAuthLoginFlow;
 }): Promise<ModelsAuthLoginFlowResult> {
   const openUrl = async (url: string) => {

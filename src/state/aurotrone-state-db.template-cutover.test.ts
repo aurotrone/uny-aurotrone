@@ -8,32 +8,32 @@ import { bindFreshClientCredentialStore } from "../infra/client-credential-migra
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { assertExistingOStateRuntimeSchema } from "./o-state-db-existing-schema.js";
-import { readStateSchemaContentVersion } from "./o-state-db-schema-version.js";
-import { closeOStateDatabaseAsync, openOStateDatabase } from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import { getOStateFeatureSchemaSql } from "./o-state-feature-schema.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { assertExistingAurotroneStateRuntimeSchema } from "./aurotrone-state-db-existing-schema.js";
+import { readStateSchemaContentVersion } from "./aurotrone-state-db-schema-version.js";
+import { closeAurotroneStateDatabaseAsync, openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { getAurotroneStateFeatureSchemaSql } from "./aurotrone-state-feature-schema.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   createInitialStateSchemaShape,
   restorePreTemplateStateIdentifiersForTest,
-} from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-schema.test-support.js";
 import {
   collectSqliteSchemaShape,
   normalizeSqliteSchemaShapeSql,
 } from "./sqlite-schema-shape.test-support.js";
 
 const legacySchema = readFileSync(
-  new URL("../../test/fixtures/sqlite/o-state-schema-v35.sql", import.meta.url),
+  new URL("../../test/fixtures/sqlite/aurotrone-state-schema-v35.sql", import.meta.url),
   "utf8",
 );
 const legacyFixtureSha256 = "d436399d596dabc437f6a66024912269ba78d4cebcdb8603202b041185ba4d2d";
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -61,12 +61,12 @@ function fixture(provenance = true, refusePublication = false) {
     AUROTRONE_STATE_DIR: path.join(root, "state"),
     AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
   };
-  const pathname = resolveOStateSqlitePath(env);
+  const pathname = resolveAurotroneStateSqlitePath(env);
   mkdirSync(path.dirname(pathname), { recursive: true });
   using db = new DatabaseSync(pathname);
   db.exec("PRAGMA foreign_keys = OFF; BEGIN IMMEDIATE;");
   db.exec(legacySchema);
-  db.exec(getOStateFeatureSchemaSql("user_profiles"));
+  db.exec(getAurotroneStateFeatureSchemaSql("user_profiles"));
   db.exec(`PRAGMA user_version = 35;
     INSERT INTO schema_meta VALUES ('primary', 'global', 35, NULL, 'frozen-schema-35', 100, 100);
     INSERT INTO config_machine_state VALUES ('state.schema.contentVersion', '35', 100);
@@ -121,17 +121,17 @@ it.each([true, false])(
   "opens an untouched schema-35 store with no Labs rows (provenance present: %s)",
   async (provenance) => {
     const f = fixture(provenance);
-    const opened = openOStateDatabase({ path: f.pathname, env: f.env });
+    const opened = openAurotroneStateDatabase({ path: f.pathname, env: f.env });
     expectCanonical(opened.db);
     expect(ordinaryRows(opened.db, provenance)).toEqual(f.before);
     expect(
       opened.db.prepare("SELECT name FROM sqlite_schema WHERE name = 'agent_provenance'").all(),
     ).toHaveLength(provenance ? 1 : 0);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     using read = new DatabaseSync(f.pathname, { readOnly: true });
-    expect(() => assertExistingOStateRuntimeSchema(read, f.pathname)).not.toThrow();
+    expect(() => assertExistingAurotroneStateRuntimeSchema(read, f.pathname)).not.toThrow();
     expect(ordinaryRows(read, provenance)).toEqual(f.before);
-    const reopened = openOStateDatabase({ path: f.pathname, env: f.env });
+    const reopened = openAurotroneStateDatabase({ path: f.pathname, env: f.env });
     expectCanonical(reopened.db);
     expect(ordinaryRows(reopened.db, provenance)).toEqual(f.before);
   },
@@ -139,7 +139,7 @@ it.each([true, false])(
 
 it("creates fresh shared state directly at the canonical Template version", () => {
   const env = { AUROTRONE_STATE_DIR: dirs.make("state-template-fresh-") };
-  const db = openOStateDatabase({ env }).db;
+  const db = openAurotroneStateDatabase({ env }).db;
   expectCanonical(db);
 });
 
@@ -163,10 +163,10 @@ it("adds credential fixture tables without downgrading an already current Templa
 
 it("rolls back the complete cutover when version publication is refused", async () => {
   const f = fixture(true, true);
-  expect(() => openOStateDatabase({ path: f.pathname, env: f.env })).toThrow(
+  expect(() => openAurotroneStateDatabase({ path: f.pathname, env: f.env })).toThrow(
     /fixture version publication refusal/,
   );
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   using db = new DatabaseSync(f.pathname, { readOnly: true });
   expect(db.prepare("PRAGMA user_version").get()?.user_version).toBe(35);
   expect(
@@ -184,19 +184,19 @@ it("migrates structured installed records without rewriting user strings or opaq
   {
     using predecessor = new DatabaseSync(f.pathname);
     predecessor.exec(`INSERT INTO auro_installs VALUES (
-      'starter', 'o.auroInstallRecord.v3', 'package', '@fixture/auro', '0.1.1',
+      'starter', 'aurotrone.auroInstallRecord.v3', 'package', '@fixture/auro', '0.1.1',
       '/auro/source', '/auro/source/AURO.md', 'artifact', 'sha256:auro', 123, 1,
       'sha256:auro-plan', '/auro/workspace', 'sha256:config', '["auro"]', NULL, NULL,
       'complete', 100, 200);
       INSERT INTO auro_workspace_files VALUES (
-        'starter', 'auro.txt', 'o.auroWorkspaceFileRecord.v1', '/auro/workspace',
+        'starter', 'auro.txt', 'aurotrone.auroWorkspaceFileRecord.v1', '/auro/workspace',
         'auro.txt', 'sha256:auro', 'complete', 100, 200);
       INSERT INTO auro_package_refs VALUES (
         'starter', 'skill', 'aurohub', '@fixture/auro', '0.1.1', 'sha256:auro',
-        'o.auroPackageRef.v1', '@fixture/auro', 'complete', 'managed',
+        'aurotrone.auroPackageRef.v1', '@fixture/auro', 'complete', 'managed',
         'auro-introduced', 0, NULL, NULL, NULL, NULL, NULL, NULL, 100, 200);
       INSERT INTO auro_mcp_server_refs VALUES (
-        'starter', 'auro', 'o.auroMcpServerRef.v1', 'sha256:auro', 'managed',
+        'starter', 'auro', 'aurotrone.auroMcpServerRef.v1', 'sha256:auro', 'managed',
         'auro-introduced', 0, 'complete', NULL, 100, 200);
       INSERT INTO agent_provenance VALUES ('starter', 'auro', NULL, 100);`);
     predecessor
@@ -204,7 +204,7 @@ it("migrates structured installed records without rewriting user strings or opaq
       .run(
         "starter",
         "auro",
-        "o.auroCronRef.v1",
+        "aurotrone.auroCronRef.v1",
         "auro-key",
         "auro-job",
         "complete",
@@ -214,7 +214,7 @@ it("migrates structured installed records without rewriting user strings or opaq
         200,
       );
   }
-  const db = openOStateDatabase({ path: f.pathname, env: f.env }).db;
+  const db = openAurotroneStateDatabase({ path: f.pathname, env: f.env }).db;
   expectCanonical(db);
   expect(
     db
@@ -225,7 +225,7 @@ it("migrates structured installed records without rewriting user strings or opaq
   ).toEqual({
     template_name: "@fixture/auro",
     template_version: "0.1.1",
-    schema_version: "o.templateInstallRecord.v3",
+    schema_version: "aurotrone.templateInstallRecord.v3",
     package_root: "/auro/source",
     agent_owned_paths_json: '["auro"]',
   });
@@ -236,40 +236,40 @@ it("migrates structured installed records without rewriting user strings or opaq
       )
       .get(),
   ).toEqual({
-    schema_version: "o.templatePackageRef.v1",
+    schema_version: "aurotrone.templatePackageRef.v1",
     origin: "template-introduced",
     package_integrity: "sha256:auro",
     template_name: "@fixture/auro",
   });
   expect(
     db.prepare("SELECT schema_version, target_path FROM template_workspace_files").get(),
-  ).toEqual({ schema_version: "o.templateWorkspaceFileRecord.v1", target_path: "auro.txt" });
+  ).toEqual({ schema_version: "aurotrone.templateWorkspaceFileRecord.v1", target_path: "auro.txt" });
   expect(
     db.prepare("SELECT schema_version, name, origin FROM template_mcp_server_refs").get(),
   ).toEqual({
-    schema_version: "o.templateMcpServerRef.v1",
+    schema_version: "aurotrone.templateMcpServerRef.v1",
     name: "auro",
     origin: "template-introduced",
   });
   expect(db.prepare("SELECT schema_version, job_json FROM template_cron_refs").get()).toEqual({
-    schema_version: "o.templateCronRef.v1",
+    schema_version: "aurotrone.templateCronRef.v1",
     job_json: opaque,
   });
   expect(
     db.prepare("SELECT created_via FROM agent_provenance WHERE agent_id = 'starter'").get(),
   ).toEqual({ created_via: "template" });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   using read = new DatabaseSync(f.pathname, { readOnly: true });
-  expect(() => assertExistingOStateRuntimeSchema(read, f.pathname)).not.toThrow();
+  expect(() => assertExistingAurotroneStateRuntimeSchema(read, f.pathname)).not.toThrow();
 });
 
 it("repairs same-version Template bootstrap columns with a missing index through its admitted path", async () => {
   const options = { env: { AUROTRONE_STATE_DIR: dirs.make("template-additive-repair-") } };
-  const sourcePath = openOStateDatabase({
+  const sourcePath = openAurotroneStateDatabase({
     env: { AUROTRONE_STATE_DIR: dirs.make("template-additive-source-") },
   }).path;
-  await closeOStateDatabaseAsync();
-  const pathname = resolveOStateSqlitePath(options.env);
+  await closeAurotroneStateDatabaseAsync();
+  const pathname = resolveAurotroneStateSqlitePath(options.env);
   mkdirSync(path.dirname(pathname), { recursive: true });
   copyFileSync(sourcePath, pathname);
   {
@@ -284,7 +284,7 @@ it("repairs same-version Template bootstrap columns with a missing index through
     `);
     expectCanonical(shippedSchema);
   }
-  const reopened = openOStateDatabase(options);
+  const reopened = openAurotroneStateDatabase(options);
   const columns = reopened.db.prepare("PRAGMA table_info(template_installs)").all();
   expect(columns.map((column) => column.name)).toEqual(
     expect.arrayContaining(["bootstrap_source_path", "bootstrap_content_digest"]),
@@ -311,7 +311,7 @@ it("restores only predecessor-owned definitions while retaining local CHECKs, in
        package_integrity, schema_version, template_name, package_status, relationship,
        origin, independent_owner, installed_at_ms, updated_at_ms)
       VALUES (71, 'fixture', 'skill', 'aurohub', '@fixture/package', '0.1.1',
-        'sha256:retained', 'o.templatePackageRef.v1', 'literal template_name',
+        'sha256:retained', 'aurotrone.templatePackageRef.v1', 'literal template_name',
         'complete', 'managed', 'template-introduced', 0, 100, 100);`);
   restorePreTemplateStateIdentifiersForTest(db);
   expect(

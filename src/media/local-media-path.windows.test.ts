@@ -28,7 +28,7 @@ async function withTempMedia<T>(
   name: string,
   run: (media: { root: string; sourcePath: string; url: string }) => Promise<T>,
 ): Promise<T> {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-local-media-url-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-local-media-url-"));
   try {
     const sourcePath = path.join(root, "workspace", "Media Folder Ω", name);
     await fs.mkdir(path.dirname(sourcePath), { recursive: true });

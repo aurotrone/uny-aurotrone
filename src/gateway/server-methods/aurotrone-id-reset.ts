@@ -1,8 +1,8 @@
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
-import { isOIdEnabled } from "../../shared/o-id-policy.js";
-import type { ResetImpact } from "../../shared/o-id-reset.js";
-import { resolveOIdClientChannel } from "../o-id/channel.js";
-import { resetSchedulePreview } from "../o-id/reset-schedule-preview.js";
+import { isAurotroneIdEnabled } from "../../shared/aurotrone-id-policy.js";
+import type { ResetImpact } from "../../shared/aurotrone-id-reset.js";
+import { resolveAurotroneIdClientChannel } from "../aurotrone-id/channel.js";
+import { resetSchedulePreview } from "../aurotrone-id/reset-schedule-preview.js";
 import { readGatewayRequestMutationAuthority } from "./session-mutation-guards.js";
 import type { GatewayRequestHandlerOptions } from "./types.js";
 
@@ -15,13 +15,13 @@ function refuse(opts: GatewayRequestHandlerOptions, code: string, detail: string
 }
 
 /** Full reset of remote trust. Only the computer running this auro can start or follow one. */
-export async function handleOIdReset(opts: GatewayRequestHandlerOptions): Promise<void> {
-  const service = opts.context.oIdService;
-  if (!isOIdEnabled(opts.context.getRuntimeConfig().gateway?.oId) || !service) {
+export async function handleAurotroneIdReset(opts: GatewayRequestHandlerOptions): Promise<void> {
+  const service = opts.context.aurotroneIdService;
+  if (!isAurotroneIdEnabled(opts.context.getRuntimeConfig().gateway?.aurotroneId) || !service) {
     opts.respond(false, undefined, errorShape(ErrorCodes.UNAVAILABLE, "Aurotrone ID is off"));
     return;
   }
-  if (resolveOIdClientChannel(opts.client) !== "local_operator") {
+  if (resolveAurotroneIdClientChannel(opts.client) !== "local_operator") {
     refuse(opts, "not_local", "Reset remote access only works on the computer running this auro");
     return;
   }

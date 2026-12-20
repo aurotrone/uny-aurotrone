@@ -9,7 +9,7 @@ import { resolvePathEnvKey } from "./windows-cmd-helpers.mjs";
 
 const cli = await ensureManagedCrabboxBinary({
   binary: resolveCrabboxBinary({
-    oRoot: resolve(dirname(fileURLToPath(import.meta.url)), ".."),
+    aurotroneRoot: resolve(dirname(fileURLToPath(import.meta.url)), ".."),
     pathEnv: process.env[resolvePathEnvKey(process.env)],
   }),
 });

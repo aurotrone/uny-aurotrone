@@ -2,12 +2,13 @@ import { Command } from "commander";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stripAnsi } from "../../packages/terminal-core/src/ansi.js";
 import { registerStatusHealthSessionsCommands } from "../cli/program/register.status-health-sessions.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { createMockGatewayService } from "../daemon/service.test-helpers.js";
 import type { UsageSummary } from "../infra/provider-usage.types.js";
 import { createCompatibilityNotice } from "../plugins/status.test-fixtures.js";
 import { defaultRuntime } from "../runtime.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
+import { expectText } from "../test-utils/text-assertions.js";
 import { createUnreachableGatewayProbe } from "./gateway-status/test-support.js";
 import { statusJsonCommand } from "./status-json.js";
 import type { StatusUsageSummaryOptions } from "./status-usage.runtime.js";
@@ -84,9 +85,9 @@ vi.mock("../daemon/node-service.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../daemon/node-service.js")>()),
   resolveNodeService: mocks.nodeService,
 }));
-vi.mock("../infra/o-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/o-root.js")>()),
-  resolveOPackageRoot: async () => null,
+vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: async () => null,
 }));
 vi.mock("../config/config.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../config/config.js")>()),
@@ -129,7 +130,7 @@ vi.mock("../node-host/config.js", () => ({ loadNodeHostConfig: mocks.nodeConfig 
 
 Object.assign(mocks.runtime, createTestRuntime());
 
-const config: OConfig = {
+const config: AurotroneConfig = {
   gateway: { mode: "local", bind: "loopback" },
   agents: {
     ownership: "explicit",
@@ -243,7 +244,7 @@ describe("status commands", () => {
           summary: { critical: 0, warn: 0, info: 0 },
           findings: [],
         });
-        const remoteConfig: OConfig = {
+        const remoteConfig: AurotroneConfig = {
           ...config,
           gateway: { mode: "remote", remote: { url: "wss://gateway.example.com" } },
         };
@@ -353,8 +354,7 @@ describe("status commands", () => {
     if (args.includes("--json")) {
       expect(JSON.parse(output).usage).toEqual(summary);
     } else {
-      expect(output).toContain("Aurotrone status");
-      expect(output).toContain("Diagnosis (read-only)");
+      expectText(output, ["Aurotrone status", "Diagnosis (read-only)"]);
       if (line) {
         expect(output).toContain(line);
         for (const provider of summary?.providers ?? []) {
@@ -436,8 +436,7 @@ describe("status commands", () => {
       summary: { ...currentScan.summary, sessions: { ...currentScan.summary.sessions, recent } },
     });
     const text = await runStatusOutput({ verbose: true });
-    expect(text).toContain("90% cached");
-    expect(text).toContain("90% hit");
+    expectText(text, ["90% cached", "90% hit"]);
   });
 
   it("prints verbose session cache details and compatibility warnings", async () => {
@@ -514,8 +513,7 @@ describe("status commands", () => {
       },
     });
     const text = await runStatusOutput();
-    expect(text).toContain("100% cached");
-    expect(text).not.toContain("120% cached");
+    expectText(text, ["100% cached"], ["120% cached"]);
   });
 
   it("shows node-only gateway info when no local gateway service is installed", async () => {
@@ -572,7 +570,7 @@ describe("status commands", () => {
   });
 
   it("distinguishes service-wrapper secret diagnostics from the CLI context", async () => {
-    const wrapperPath = "/usr/local/bin/o-doppler";
+    const wrapperPath = "/usr/local/bin/aurotrone-doppler";
     mocks.gatewayService.mockReturnValue(
       runningService(undefined, { AUROTRONE_WRAPPER: wrapperPath }),
     );
@@ -584,8 +582,7 @@ describe("status commands", () => {
     expect(text).toContain("current CLI process rather than the installed gateway service");
     vi.stubEnv("AUROTRONE_WRAPPER", wrapperPath);
     const wrapped = await runStatusOutput();
-    expect(wrapped).toContain("Secret diagnostics:");
-    expect(wrapped).not.toContain("not running with that same wrapper");
+    expectText(wrapped, ["Secret diagnostics:"], ["not running with that same wrapper"]);
   });
 
   it.each([

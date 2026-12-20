@@ -73,7 +73,7 @@ describe("config route data", () => {
     expect(
       configRouteData({
         pathname: "/settings/memory",
-        search: "?__oMemoryPath=%2Fsettings%2Fmemory%2Fmemories&agent=main",
+        search: "?__aurotroneMemoryPath=%2Fsettings%2Fmemory%2Fmemories&agent=main",
         hash: "",
       }),
     ).toMatchObject({

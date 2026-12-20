@@ -12,11 +12,11 @@ import { createReplySessionEntryHandle } from "../../auto-reply/reply/session-en
 import { ensureSkillSnapshot } from "../../auto-reply/reply/session-updates.js";
 import { stripRuntimeOnlySessionSkillsFields } from "../../config/sessions/store-entry-shape.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { createSkillEntry } from "../loading/skill-entry-metadata.js";
 import { loadSkillRootRecords } from "../loading/skill-root-loader.js";
@@ -41,8 +41,8 @@ const missingTool = { metadata: '{"aurotrone":{"requires":{"bins":["fixture-miss
 const temps = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     try {
-      await closeOAgentDatabasesAsync();
-      closeOAgentDatabasesForTest();
+      await closeAurotroneAgentDatabasesAsync();
+      closeAurotroneAgentDatabasesForTest();
       await closeStateDatabaseForTest();
       cleanup();
     } finally {
@@ -53,7 +53,7 @@ const temps = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 async function fixture() {
-  const root = temps.make("o-async-skills-");
+  const root = temps.make("aurotrone-async-skills-");
   const workspaceDir = path.join(root, "workspace");
   for (const [key, value] of Object.entries({
     HOME: root,
@@ -75,7 +75,7 @@ async function fixture() {
   await write("probe", "Requires a local tool", missingTool);
   const visibleFile = path.join(workspaceDir, "skills", "visible", "SKILL.md");
   await write("visible", "Original instructions");
-  const config: OConfig = { plugins: { enabled: false } };
+  const config: AurotroneConfig = { plugins: { enabled: false } };
   const params = { workspaceDir, config, watch: false as const };
   const resolve = (
     options: Partial<Parameters<typeof resolveReusableWorkspaceSkillSnapshot>[0]> = {},

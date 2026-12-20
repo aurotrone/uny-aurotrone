@@ -11,7 +11,7 @@ title: "Control UI URLs"
 
 The Control UI uses readable paths for pages and session links. A configured
 `gateway.controlUi.basePath` prefixes every path below. For example, `/chat/main`
-becomes `/o/chat/main` when the base path is `/o`.
+becomes `/aurotrone/chat/main` when the base path is `/aurotrone`.
 
 ## Session and dashboard URLs
 
@@ -20,10 +20,10 @@ when `gateway.publicOrigin` is configured, including its
 `gateway.controlUi.basePath`. This keeps links shareable when the desktop app
 connects through a local SSH tunnel. Without a public origin, copied links use
 the connected Gateway's HTTP(S) address; a tunnel-only address remains local.
-When you reach the assistant through Aurotrone ID remote access, **Copy link** uses the
-assistant's own address instead, so it opens for members who reach it the same way.
+When you reach the auro through Aurotrone ID remote access, **Copy link** uses the
+auro's own address instead, so it opens for members who reach it the same way.
 Preview and public links keep the public address, because only members can use
-the assistant's address.
+the auro's address.
 Normal navigation and **Open in** continue using the current UI. Copied links
 contain no connection credentials. Recipients need Gateway access unless the
 thread has [public access](/web/urls#public-session-transcripts) enabled.
@@ -243,7 +243,7 @@ Gateway route/metadata changes. The PNG remains a usable fallback.
 The artwork is fixed branding, not a recording of a conversation. Public
 transcripts retain their session-specific static cards; this animation applies
 to the generic `/share/chat/*` and `/share/dashboard/*` preview pages. The
-`o.ai` marketing site is a separate deployment and is not changed by the
+`aurotrone.ai` marketing site is a separate deployment and is not changed by the
 Gateway's Control UI build.
 
 To revise the artwork, edit `ui/config/control-ui-social-preview.ts` and run
@@ -256,7 +256,7 @@ poster and copies the MP4 from `ui/public`.
 
 Link crawlers cannot sign in to your proxy. Allow anonymous `GET` and `HEAD`
 requests **only** to the Control UI's `/share/*` namespace (for example,
-`/o/share/*` for a `/o` base path). Keep the dashboard, WebSocket,
+`/aurotrone/share/*` for a `/aurotrone` base path). Keep the dashboard, WebSocket,
 bootstrap, API, and other routes protected. Do not grant crawlers authenticated
 access based on their User-Agent.
 
@@ -427,8 +427,8 @@ thread-document requests under the Control UI's `/chat/*` namespace and the
 existing `/share/*` namespace, including the configured base path. The Gateway
 rejects mutation methods on public thread documents. Keep the root application,
 WebSocket, bootstrap, APIs, media, dashboards, settings, and the protected
-`/__o__/session-entry` login handoff behind authentication. Do not bypass
-authentication for the whole host or for the `__o__` namespace.
+`/__aurotrone__/session-entry` login handoff behind authentication. Do not bypass
+authentication for the whole host or for the `__aurotrone__` namespace.
 
 The public thread route does not trust identity headers on the bypassed path.
 Its small browser helper checks the protected session-entry route and enters
@@ -530,8 +530,8 @@ it returns the corresponding normal route when one exists:
 /dashboard/demo/daily-summary-4d5e6f70
 /focus/dashboard/demo/daily-summary-4d5e6f70
 
-/o/dashboard/demo/daily-summary-4d5e6f70
-/o/focus/dashboard/demo/daily-summary-4d5e6f70
+/aurotrone/dashboard/demo/daily-summary-4d5e6f70
+/aurotrone/focus/dashboard/demo/daily-summary-4d5e6f70
 ```
 
 Dashboard focus routes use the complete standard `/dashboard` format above:
@@ -611,8 +611,8 @@ lowercase hexadecimal prefix through the full 32-character id is accepted.
 Uppercase, non-hexadecimal, shorter, and longer id suffixes, or extra path segments,
 are invalid.
 
-With `gateway.controlUi.basePath: "/o"`, use
-`/o/beam/fix-the-upload-flow-0123456789ab`.
+With `gateway.controlUi.basePath: "/aurotrone"`, use
+`/aurotrone/beam/fix-the-upload-flow-0123456789ab`.
 
 ## Route table
 

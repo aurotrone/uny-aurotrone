@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 const invocation = resolveGlobalSingleton(
-  Symbol.for("o.toolOperationInvocation"),
+  Symbol.for("aurotrone.toolOperationInvocation"),
   () => new AsyncLocalStorage<ReadonlySet<string>>(),
 );
 export function isToolOperationAdmitted(name: string): boolean {

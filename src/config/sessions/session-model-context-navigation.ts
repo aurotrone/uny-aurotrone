@@ -40,7 +40,7 @@ export const MODEL_MESSAGE_NAVIGATION_KEYS = [
   "model",
   "timestamp",
   "excludeFromContext",
-  "oModelPlacement",
+  "aurotroneModelPlacement",
   "toolCallId",
   "toolUseId",
   "tool_call_id",
@@ -81,7 +81,7 @@ export function projectSessionModelContextNavigation(entry: SessionTreeEntry): S
         : [];
     const details = isRecord(original.details) ? original.details : {};
     const operatorKind =
-      original.customType === "o.system-update" &&
+      original.customType === "aurotrone.system-update" &&
       (details.kind === "prompt-update" || details.kind === "runtime-context")
         ? details.kind
         : undefined;
@@ -107,13 +107,13 @@ export function projectSessionModelContextNavigation(entry: SessionTreeEntry): S
   } else if (entry.type === "custom_message") {
     projected.content = [];
     if (
-      entry.customType === "o.system-update" &&
+      entry.customType === "aurotrone.system-update" &&
       isRecord(entry.details) &&
       (entry.details.kind === "prompt-update" || entry.details.kind === "runtime-context")
     ) {
       projected.details = { kind: entry.details.kind };
     }
-  } else if (entry.type === "custom" && entry.customType === "o.system-prompt") {
+  } else if (entry.type === "custom" && entry.customType === "aurotrone.system-prompt") {
     projected.data = { restart: isRecord(entry.data) && entry.data.restart === true };
   } else if (
     entry.type === "custom" &&

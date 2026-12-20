@@ -16,7 +16,7 @@ import { resolvePreferredSessionKeyForSessionIdMatches } from "../sessions/sessi
 import { usageCreatorKey } from "../sessions/usage-session-owners.js";
 import { createUsageCalendar, type UsageCalendar } from "../shared/usage-calendar.js";
 import { rankUsageOverviewPageRows } from "../shared/usage-overview.js";
-import type { DB } from "../state/o-agent-db.generated.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
 import {
   decodeSessionNodeUsageFacts,
   hasSessionUsageIndex,
@@ -26,8 +26,8 @@ import {
   sessionNodeUsageFactsQuery,
   sessionNodeUsageRestrictedQuery,
   type UsageTablesDatabase,
-} from "../state/o-agent-session-usage-schema.js";
-import { tableHasColumn } from "../state/o-state-db-schema-helpers.js";
+} from "../state/aurotrone-agent-session-usage-schema.js";
+import { tableHasColumn } from "../state/aurotrone-state-db-schema-helpers.js";
 import { sessionDeliveryChannel, sessionDeliveryOrigin } from "../utils/delivery-context.read.js";
 import { jsonExtractText, jsonOrderedArray, jsonType } from "./database-engine/json-values.js";
 import { engineLeast } from "./database-engine/scalar.js";

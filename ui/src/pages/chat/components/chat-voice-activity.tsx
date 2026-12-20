@@ -46,7 +46,7 @@ export function MicrophoneActivity(props: {
   );
   let host: HTMLElement | undefined;
   return (
-    <o-microphone-activity
+    <aurotrone-microphone-activity
       ref={(element) => (host = element)}
       class="agent-chat__voice-activity"
       data-level="0"
@@ -119,7 +119,7 @@ export function MicrophoneActivity(props: {
           );
         }}
       </Show>
-    </o-microphone-activity>
+    </aurotrone-microphone-activity>
   );
 }
 

@@ -159,7 +159,7 @@ describe("PR source acquisition", () => {
           "fetch",
           "--no-write-fetch-head",
           f.upstream,
-          `${f.headCommit}:refs/o/fetched/${f.headCommit}`,
+          `${f.headCommit}:refs/aurotrone/fetched/${f.headCommit}`,
         );
       }
       if (kind === "inaccessible") {

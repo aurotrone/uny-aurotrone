@@ -45,7 +45,7 @@ function answer(seq: number): string {
 function message(seq: number) {
   const user = seq % 2 === 1;
   return {
-    __o: { id: `reading-${seq}`, seq },
+    __aurotrone: { id: `reading-${seq}`, seq },
     role: user ? "user" : "assistant",
     content: [{ type: "text", text: user ? `Question ${seq}?` : answer(seq) }],
     timestamp: 1_800_000_000_000 + seq * 1000,

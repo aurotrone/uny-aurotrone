@@ -11,7 +11,7 @@ import {
 
 const suite = createControlUiE2eSuite({ name: "Placement error Unicode boundary" });
 const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
-const storagePrefix = "o.new-session.session-placement-recovery.v1:";
+const storagePrefix = "aurotrone.new-session.session-placement-recovery.v1:";
 const storageWarning = "Recovery could not be saved in this tab. Keep this page open.\n";
 
 suite.define(() => {

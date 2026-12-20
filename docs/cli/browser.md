@@ -118,7 +118,7 @@ Related: [Browser tool](/tools/browser/setup#missing-browser-command-or-tool)
 
 Profiles are named browser routing configs:
 
-- `aurotrone` (default): launches or attaches to a dedicated O-managed Chrome instance (isolated user data dir).
+- `aurotrone` (default): launches or attaches to a dedicated Aurotrone-managed Chrome instance (isolated user data dir).
 - `user`: controls your existing signed-in Chrome session via Chrome DevTools MCP.
 - custom CDP profiles: point at a local or remote CDP endpoint.
 
@@ -138,7 +138,7 @@ Use a specific profile with `--browser-profile <name>` on any subcommand, for ex
 
 Automatic local profile creation skips CDP ports already occupied by another process. The check does not reserve the port; browser launch still checks availability. Explicit ports and CDP URLs remain unchanged.
 
-On macOS, `system-profiles` lists real Chrome, Brave, Edge, or Chromium profiles available on the host. `import-profile` decrypts their cookies after one macOS Keychain/Touch ID consent prompt and injects them into a fresh O-managed profile. It imports cookies only. Local storage and IndexedDB are unchanged. Some Google sessions use device-bound session credentials (DBSC) and can still require re-authentication after import.
+On macOS, `system-profiles` lists real Chrome, Brave, Edge, or Chromium profiles available on the host. `import-profile` decrypts their cookies after one macOS Keychain/Touch ID consent prompt and injects them into a fresh Aurotrone-managed profile. It imports cookies only. Local storage and IndexedDB are unchanged. Some Google sessions use device-bound session credentials (DBSC) and can still require re-authentication after import.
 
 Newer macOS versions can also ask whether the Gateway's Node process may access the browser's data. Until someone answers that prompt on the Gateway host, system-profile discovery and import time out while the rest of the Gateway keeps running.
 
@@ -194,11 +194,11 @@ aurotrone browser extension cdp --json
   browsers need an existing user-data directory. On macOS, setup then requests
   the official Store installation in Google Chrome for all profiles in that directory.
   Chrome discovers this at startup. Fully quit and reopen Chrome when convenient,
-  then approve or enable O. The command never restarts Chrome or bypasses
+  then approve or enable Aurotrone. The command never restarts Chrome or bypasses
   approval. For other browsers and platforms,
-  [add Aurotrone from the Chrome Web Store](https://chromewebstore.google.com/detail/o/kcdjddhmeafeomebliikmbpblkmkfoig).
+  [add Aurotrone from the Chrome Web Store](https://chromewebstore.google.com/detail/aurotrone/kcdjddhmeafeomebliikmbpblkmkfoig).
   Linux supports automatic native pairing. Windows uses the self-contained
-  `O.BrowserBootstrap.exe` from the packaged CLI or Windows companion.
+  `Aurotrone.BrowserBootstrap.exe` from the packaged CLI or Windows companion.
   A portable/local installer can pass `--native-host-executable <absolute-path>`
   to `extension setup --action install` or `extension install`. Setup checks owned
   context/ACLs and actual framed subprocess responses before user-level registry
@@ -215,12 +215,12 @@ aurotrone browser extension cdp --json
   fields (`enabled`, `awaitingApproval`), approved unpacked IDs and paths, and
   native-host registration health. Local installation status does not prove a
   live relay connection. JSON output never includes a pairing string or relay key.
-- `extension uninstall-host` removes only verified O-owned native-host
+- `extension uninstall-host` removes only verified Aurotrone-owned native-host
   manifests and launchers. It does not remove the extension from Chrome. On
   Windows it delegates to the same registration service; `--remove-store` removes
   verified owned Store requests first. `--native-host-executable` and
   `--browser-profile` select the same explicit local context for status/removal.
-- `extension uninstall-store` removes only O-owned macOS Chrome Store
+- `extension uninstall-store` removes only Aurotrone-owned macOS Chrome Store
   requests (macOS only). Windows uses `uninstall-host --remove-store` rather than
   a separate Store writer. Chrome may remove an externally installed extension at its next
   startup. Native-host registration and the development copy remain intact.
@@ -283,7 +283,7 @@ aurotrone browser tab new --label docs
 aurotrone browser tab label t1 docs
 aurotrone browser tab select 2
 aurotrone browser tab close 2
-aurotrone browser open https://docs.o.ai --label docs
+aurotrone browser open https://docs.aurotrone.ai --label docs
 aurotrone browser focus docs
 aurotrone browser close t1
 ```

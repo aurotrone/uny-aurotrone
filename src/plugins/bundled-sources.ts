@@ -1,14 +1,14 @@
 import path from "node:path";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { getGatewayPluginMetadataSnapshot } from "./current-plugin-metadata-state.js";
 import {
   isBundledPluginInsideDevSourceRoot,
   resolveBundledPluginSourceRoot,
 } from "./dev-source-root.js";
-import { discoverOPlugins } from "./discovery.js";
+import { discoverAurotronePlugins } from "./discovery.js";
 import { loadPluginManifestRegistryCore } from "./manifest-registry.js";
 import { loadPluginManifest } from "./manifest.js";
 
@@ -23,7 +23,7 @@ export type BundledPluginSource = {
 };
 
 export function resolveSourceCheckoutBundledPluginIds(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   installRecords: Record<string, PluginInstallRecord>;
   env?: NodeJS.ProcessEnv;
   bundledSources?: ReadonlyMap<string, BundledPluginSource>;
@@ -93,7 +93,7 @@ export function resolveBundledPluginSources(params: {
         candidate: manifest,
         manifest,
       }))
-    : discoverOPlugins({
+    : discoverAurotronePlugins({
         workspaceDir: params.workspaceDir,
         env: params.env,
       }).candidates.flatMap((candidate) => {

@@ -36,7 +36,7 @@ struct DashboardOperatorRouteTests {
         for port in [52811, 52812] {
             let proxyURL = try #require(URL(string: "http://127.0.0.1:\(port)/"))
             let cookie = try #require(HTTPCookie(properties: [
-                .name: MacOIDDashboardProxy.cookieName,
+                .name: MacAurotroneIDDashboardProxy.cookieName,
                 .value: "synthetic-\(port)",
                 .domain: "127.0.0.1",
                 .path: "/",

@@ -1,6 +1,6 @@
 import { expect, vi } from "vitest";
 import { isPathInside } from "../../infra/path-guards.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 
 export async function createRunWorkspaceMock() {
   const workspace =
@@ -19,7 +19,7 @@ export async function createRunWorkspaceMock() {
 }
 
 export async function guardRunWorkspaceOwnership(
-  state: Pick<OTestState, "root" | "home" | "stateDir">,
+  state: Pick<AurotroneTestState, "root" | "home" | "stateDir">,
 ) {
   const metadata = await import("../../plugins/plugin-metadata-snapshot.js");
   const repository = await import("../system-prompt-params.js");

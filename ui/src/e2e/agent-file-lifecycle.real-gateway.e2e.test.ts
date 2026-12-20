@@ -5,9 +5,9 @@ import { expect, inject, it } from "vitest";
 import { waitForControlUiDocument } from "../../../src/commands/control-ui-handoff.js";
 import { listenLoopback } from "../../../test/helpers/gateway-integration-fixtures.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { createRequireRecord } from "../../../test/helpers/record.js";
 import type { ModelCatalogResult } from "../api/types.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -32,7 +32,7 @@ const suite = createControlUiE2eSuite({
     `Playwright Chromium is not available at ${executablePath}`,
 });
 
-let catalogInstance: OTestInstance;
+let catalogInstance: AurotroneTestInstance;
 let catalogClient: Awaited<ReturnType<typeof connectChatGateway>>;
 let inventoryModel = "inventory-before";
 const inventoryRequests: string[] = [];
@@ -84,7 +84,7 @@ const catalogSuite = createControlUiE2eSuite({
       response.end(JSON.stringify(request.url === "/api/show" ? modelDetails : tags));
     });
     const inventoryUrl = await listenLoopback(inventory);
-    catalogInstance = await createOTestInstance({
+    catalogInstance = await createAurotroneTestInstance({
       name: "agents-catalog-publication",
       env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined },
       config: {
@@ -238,8 +238,8 @@ catalogSuite.define(() => {
           });
           await page.goto(url.toString());
           await waitForControlUiGatewayReady(page);
-          const editor = page.locator("o-agents-page");
-          const picker = editor.locator("o-select-picker:has(#agent-primary-model)");
+          const editor = page.locator("aurotrone-agents-page");
+          const picker = editor.locator("aurotrone-select-picker:has(#agent-primary-model)");
           const option = (id: string) => picker.locator(`[role="option"][data-value="${id}"]`);
           const waitForOption = (id: string) => expect.poll(() => option(id).count()).toBe(1);
           await openPicker(picker);
@@ -276,7 +276,7 @@ catalogSuite.define(() => {
           const choices = () =>
             picker.evaluate((element) =>
               element
-                .closest("o-select-picker")
+                .closest("aurotrone-select-picker")
                 ?.params.options.map((choice) => choice.value),
             );
 
@@ -342,13 +342,13 @@ catalogSuite.define(() => {
 
 suite.define(() => {
   it("reads and saves the selected agent workspace through an isolated Gateway", async (context) => {
-    let fixture: OTestInstance | undefined;
+    let fixture: AurotroneTestInstance | undefined;
     await suite.runScenario(context, {
       retainedState: () => fixture?.state.root,
       close: () => fixture?.stopGateway() ?? Promise.resolve(),
       release: () => fixture?.cleanup() ?? Promise.resolve(),
       run: async (signal) => {
-        const owner = await createOTestInstance({
+        const owner = await createAurotroneTestInstance({
           name: "control-ui-agent-files",
           signal,
           config: {
@@ -396,7 +396,7 @@ suite.define(() => {
             const url = new URL("settings/agents/main/files", suite.server.baseUrl);
             url.searchParams.set("gatewayUrl", `ws://127.0.0.1:${port}`);
             await page.goto(url.toString());
-            const confirmation = page.locator("o-gateway-url-confirmation");
+            const confirmation = page.locator("aurotrone-gateway-url-confirmation");
             await confirmation.waitFor();
             await confirmation
               .getByRole("button", { name: `Switch to 127.0.0.1:${port}`, exact: true })

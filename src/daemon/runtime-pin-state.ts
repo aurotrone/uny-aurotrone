@@ -3,7 +3,7 @@ import { resolveConfigPathCandidate } from "../config/paths.js";
 import { sha256Hex } from "../infra/crypto-digest.js";
 import type { DatabaseEngineId } from "../infra/database-engine/types.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { resolveNodeServiceIdentityEnvironment } from "./constants.js";
 import { resolveLaunchAgentLabel } from "./launchd-label.js";
 import {
@@ -49,7 +49,7 @@ export function readDaemonRuntimePinMigrationPending(
   if (completeUnshippedDaemonRuntimePinMigration(env, stateEngine)) {
     return false;
   }
-  const source = resolveOStateSqlitePath(env);
+  const source = resolveAurotroneStateSqlitePath(env);
   if (!migrationPending.has(source)) {
     const receipt = readDaemonRuntimePinMigrationReceipt(env);
     migrationPending.set(
@@ -72,7 +72,7 @@ export function withDaemonRuntimePinMigration<T>(
       const { copyDaemonRuntimePins } =
         await import("../infra/state-migrations.daemon-runtime-pins.js");
       copyDaemonRuntimePins(env);
-      migrationPending.set(resolveOStateSqlitePath(env), false);
+      migrationPending.set(resolveAurotroneStateSqlitePath(env), false);
     }
     return read();
   });

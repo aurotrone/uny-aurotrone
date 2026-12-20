@@ -270,7 +270,7 @@ export async function prepareSnapshotBranchDeletion(
   }
   const source = merges.code === 0 ? merges.stdout.split("\n")[0]! : snapshotRef;
   await requireGit(record.repoRoot, ["check-ref-format", source], options);
-  const remote = `o-removal-${randomUUID()}`;
+  const remote = `aurotrone-removal-${randomUUID()}`;
   const config = [
     `branch.${record.branch}.remote=${remote}`,
     `remote.${remote}.fetch=+${source}:${snapshotRef}`,
@@ -485,7 +485,7 @@ export async function retireExactWorktree<T>(params: {
       try {
         for (const args of [
           ["worktree", "move", "--", destination, record.path],
-          ["update-ref", "-d", `refs/o/removals/${record.id}`, params.snapshot],
+          ["update-ref", "-d", `refs/aurotrone/removals/${record.id}`, params.snapshot],
         ]) {
           await requireGit(record.repoRoot, args, {
             beforeRun: params.assertRollbackCurrent,

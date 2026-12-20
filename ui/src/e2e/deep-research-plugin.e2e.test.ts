@@ -298,7 +298,7 @@ suite.define(() => {
       expect(startB.params).not.toEqual(original.params);
       const beforeLateReply = await page.evaluate(() =>
         Object.entries(sessionStorage).filter(([key]) =>
-          key.startsWith("o.control.pluginRecovery.v1:"),
+          key.startsWith("aurotrone.control.pluginRecovery.v1:"),
         ),
       );
       await gateway.resolveDeferred(
@@ -319,7 +319,7 @@ suite.define(() => {
       expect(
         await page.evaluate(() =>
           Object.entries(sessionStorage).filter(([key]) =>
-            key.startsWith("o.control.pluginRecovery.v1:"),
+            key.startsWith("aurotrone.control.pluginRecovery.v1:"),
           ),
         ),
       ).toEqual(beforeLateReply);
@@ -370,7 +370,7 @@ suite.define(() => {
         });
         const capture = async (
           name: string,
-          surface = page.locator("o-app"),
+          surface = page.locator("aurotrone-app"),
           content = [surface],
         ) => {
           try {
@@ -429,7 +429,7 @@ suite.define(() => {
             resolve(suite.artifactDir, "native-mount.json"),
             JSON.stringify(
               await page.evaluate(() =>
-                [...document.querySelectorAll("o-plugin-view")].map((host) => ({
+                [...document.querySelectorAll("aurotrone-plugin-view")].map((host) => ({
                   kind: Reflect.get(host, "kind"),
                   key: Reflect.get(host, "contributionKey"),
                   props: Reflect.get(host, "props"),
@@ -521,7 +521,7 @@ suite.define(() => {
         const cite = pane.getByRole("button", { name: "Source S1", exact: true });
         await pw(cite).toBeVisible();
         await pw(pane.getByRole("heading", { name: question, exact: true })).toBeVisible();
-        await capture("desktop-after", page.locator("o-app"), [pane]);
+        await capture("desktop-after", page.locator("aurotrone-app"), [pane]);
         await capture("desktop-report", pane, [cite]);
         await cite.click();
         await pw(pane.getByRole("region", { name: "Research sources" })).toBeVisible();
@@ -555,7 +555,7 @@ suite.define(() => {
         );
         await pw(unavailable).toBeVisible();
         await pw(pane).toHaveCount(0);
-        await capture("desktop-offline", page.locator("o-app"), [unavailable]);
+        await capture("desktop-offline", page.locator("aurotrone-app"), [unavailable]);
         await gateway.setOnline(true);
         await pw(pane).toBeVisible();
         await pw(pane.getByText("Report ready", { exact: true })).toBeVisible();

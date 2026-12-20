@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import type { TelnyxConfig } from "../config.js";
 import type {
   AnswerCallInput,
@@ -252,7 +252,7 @@ export class TelnyxProvider implements VoiceCallProvider {
     const suppression = this.noiseSuppression && input.issueStream !== undefined;
     try {
       await this.api.request(`/calls/${input.providerCallId}/actions/answer`, {
-        command_id: `o-answer-${input.callId}`,
+        command_id: `aurotrone-answer-${input.callId}`,
         ...(suppression ? {} : issueStreamingFields()),
       });
     } catch (err) {
@@ -271,7 +271,7 @@ export class TelnyxProvider implements VoiceCallProvider {
     try {
       await this.api.request(
         `/calls/${input.providerCallId}/actions/suppression_start`,
-        { command_id: `o-suppression-${input.callId}`, ...NOISE_SUPPRESSION_START_FIELDS },
+        { command_id: `aurotrone-suppression-${input.callId}`, ...NOISE_SUPPRESSION_START_FIELDS },
         { timeoutMs: NOISE_SUPPRESSION_START_TIMEOUT_MS },
       );
       console.log(
@@ -292,7 +292,7 @@ export class TelnyxProvider implements VoiceCallProvider {
         throw new Error("no realtime stream session was issued");
       }
       await this.api.request(`/calls/${input.providerCallId}/actions/streaming_start`, {
-        command_id: `o-streaming-${input.callId}`,
+        command_id: `aurotrone-streaming-${input.callId}`,
         ...streaming,
       });
     } catch (err) {

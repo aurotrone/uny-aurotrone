@@ -5,7 +5,7 @@ import { captureSessionActorTranscriptRead } from "../../config/sessions/session
 import { projectAgentHistoryActivity } from "../../infra/agent-activity-events.js";
 import { jsonUtf8BytesOrInfinity } from "../../infra/json-utf8-bytes.js";
 import { isIncognitoSessionKey } from "../../shared/incognito-session-key.js";
-import { isODeliveryMirrorAssistantMessage } from "../../shared/transcript-only-o-assistant.js";
+import { isAurotroneDeliveryMirrorAssistantMessage } from "../../shared/transcript-only-aurotrone-assistant.js";
 import { prepareForwardedMessageCronJobNameResolver } from "../chat-display-projection.cron.js";
 import {
   createCurrentUserProfileMessageProjector,
@@ -43,6 +43,7 @@ type ChatHistoryDeltaParams = {
   maxChars?: number;
   toolResultMaxChars?: number;
   includePluginSteering?: boolean;
+  omitSessionSnapshot?: boolean;
   scope: SessionTranscriptReadScope;
   sessionKey: string;
   sessionSnapshot: Record<string, unknown>;
@@ -155,7 +156,7 @@ async function projectChatHistoryDelta(
   const activityMessages: Array<{ messageId: string; message: unknown }> = [];
   let messagesBytes = 2;
   const envelopeBytes =
-    result.events.length > 1
+    result.events.length > 1 && !params.omitSessionSnapshot
       ? createChatHistoryDeltaByteCounter(params.sessionSnapshot)
       : undefined;
   for (const [index, row] of result.events.entries()) {
@@ -167,8 +168,8 @@ async function projectChatHistoryDelta(
       continue;
     }
     if (
-      isODeliveryMirrorAssistantMessage(entryMessage) &&
-      asOptionalRecord(asOptionalRecord(entryMessage)?.oDeliveryMirror)?.kind ===
+      isAurotroneDeliveryMirrorAssistantMessage(entryMessage) &&
+      asOptionalRecord(asOptionalRecord(entryMessage)?.aurotroneDeliveryMirror)?.kind ===
         "channel-final"
     ) {
       return { kind: "reset" as const };
@@ -180,6 +181,7 @@ async function projectChatHistoryDelta(
     const projected = projectSessionMessagePayload({
       agentId: params.agentId,
       historyDelta: true,
+      omitSessionSnapshot: params.omitSessionSnapshot,
       includePluginSteering: params.includePluginSteering,
       maxChars: params.maxChars,
       toolResultMaxChars: params.toolResultMaxChars,

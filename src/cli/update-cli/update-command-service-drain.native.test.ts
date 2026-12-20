@@ -165,7 +165,7 @@ beforeEach(() => {
   fs.writeFileSync(path.join(generation, "dist", "index.js"), "// fixture runtime\n");
   const runtime = path.join(root, "node");
   fs.writeFileSync(runtime, "fixture external runtime");
-  const launcher = path.join(root, "bin", "o-gateway");
+  const launcher = path.join(root, "bin", "aurotrone-gateway");
   fs.writeFileSync(launcher, `#!${runtime}\n// fixture launcher\n`);
   fs.symlinkSync(`releases/${sha}`, path.join(root, "current"));
   const sourcePath = path.join(root, "immutable-native-fixture.service");
@@ -215,7 +215,7 @@ beforeEach(() => {
       if (!f.alive) {
         throw Object.assign(new Error("fixture process exited"), { code: "ENOENT" });
       }
-      return `${pid} (o-gateway) S ${"0 ".repeat(18)}${f.processTicks}`;
+      return `${pid} (aurotrone-gateway) S ${"0 ".repeat(18)}${f.processTicks}`;
     }
     if (String(file) === `/proc/${pid}/cgroup`) {
       return `0::${controlGroup}\n`;

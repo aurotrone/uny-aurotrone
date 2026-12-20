@@ -122,7 +122,7 @@ function getBlockedReasonForSourcePath(
 function getBlockedHostPaths(): string[] {
   const cacheKey = JSON.stringify({
     home: process.env.HOME,
-    oHome: process.env.AUROTRONE_HOME,
+    aurotroneHome: process.env.AUROTRONE_HOME,
     osHome: os.homedir(),
     userProfile: process.env.USERPROFILE,
   });

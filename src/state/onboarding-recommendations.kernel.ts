@@ -12,7 +12,7 @@ import {
   type PreparedOnboardingRecommendationPending,
   type ClearPendingOnboardingRecommendationsParams,
 } from "./onboarding-recommendations.contract.js";
-import type { OStateDatabaseOptions } from "./o-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
 import type {
   WorkerOperationContext,
   WorkerOperationHandlers,
@@ -44,7 +44,7 @@ function matchesExpectedOnboardingRecommendations(
 function writeOnboardingRecommendationsOffer(
   configKey: string,
   params: PreparedOnboardingRecommendationOffer,
-  databaseOptions: OStateDatabaseOptions,
+  databaseOptions: AurotroneStateDatabaseOptions,
 ): OnboardingRecommendationsRecord {
   const nowMs = params.nowMs;
   const inventoryHash = params.inventoryHash;
@@ -71,7 +71,7 @@ function writeOnboardingRecommendationsOffer(
 function acknowledgeOnboardingRecommendations(
   configKey: string,
   params: AcknowledgeOnboardingRecommendationsParams,
-  databaseOptions: OStateDatabaseOptions,
+  databaseOptions: AurotroneStateDatabaseOptions,
 ): OnboardingRecommendationsRecord | null {
   const nowMs = params.nowMs ?? Date.now();
   let acknowledged: OnboardingRecommendationsRecord | null = null;
@@ -98,7 +98,7 @@ function acknowledgeOnboardingRecommendations(
 function updatePendingOnboardingRecommendations(
   configKey: string,
   params: PreparedOnboardingRecommendationPending,
-  databaseOptions: OStateDatabaseOptions,
+  databaseOptions: AurotroneStateDatabaseOptions,
 ): OnboardingRecommendationsRecord | null {
   const nowMs = params.nowMs;
   const matches = params.matches;
@@ -124,7 +124,7 @@ function updatePendingOnboardingRecommendations(
 function clearPendingOnboardingRecommendations(
   configKey: string,
   params: ClearPendingOnboardingRecommendationsParams,
-  databaseOptions: OStateDatabaseOptions,
+  databaseOptions: AurotroneStateDatabaseOptions,
 ): boolean {
   let cleared = false;
   updateConfigMachineState<OnboardingRecommendationsRecord>(
@@ -146,7 +146,7 @@ function clearPendingOnboardingRecommendations(
 }
 
 function recommendationOperation<Params, Result>(
-  operation: (configKey: string, params: Params, options: OStateDatabaseOptions) => Result,
+  operation: (configKey: string, params: Params, options: AurotroneStateDatabaseOptions) => Result,
 ) {
   return (
     { workspaceKey, params }: { workspaceKey: string; params: Params },

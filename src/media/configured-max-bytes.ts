@@ -2,7 +2,7 @@ import { maxBytesForKind, type MediaKind } from "@aurotrone/media-core/constants
 import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
 import { getLoadedChannelPluginForRead } from "../channels/plugins/registry-loaded.js";
 import { createRuntimeConfigReader } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveChatAttachmentMaxBytes } from "../gateway/chat-attachment-policy.js";
 import { normalizeAccountId } from "../routing/account-id.js";
 import { resolveChannelAccountKey } from "../routing/account-lookup.js";
@@ -17,7 +17,7 @@ const TELEGRAM_DEFAULT_MEDIA_MAX_MB = 100;
 const GENERATED_IMAGE_DOWNLOAD_MAX_BYTES = 64 * MB;
 
 export function resolveGeneratedMediaMaxBytes(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   kind: Extract<MediaKind, "audio" | "image" | "video">,
 ) {
   const configured = cfg?.agents?.defaults?.mediaMaxMb;
@@ -26,12 +26,12 @@ export function resolveGeneratedMediaMaxBytes(
     : maxBytesForKind(kind);
 }
 
-export function resolveGeneratedImageDownloadMaxBytes(cfg: OConfig | undefined) {
+export function resolveGeneratedImageDownloadMaxBytes(cfg: AurotroneConfig | undefined) {
   return Math.max(resolveGeneratedMediaMaxBytes(cfg, "image"), GENERATED_IMAGE_DOWNLOAD_MAX_BYTES);
 }
 
 function readConfiguredChannelMediaMaxMb(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel?: string | null;
   accountId?: string | null;
 }): { mb: number; source: "account" | "channel"; configKey: string } | undefined {
@@ -70,7 +70,7 @@ function readConfiguredChannelMediaMaxMb(params: {
 }
 
 export function resolveChannelAccountMediaMaxMb(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel?: string | null;
   accountId?: string | null;
 }): number | undefined {
@@ -92,7 +92,7 @@ export type ChannelMediaLimit = {
 };
 
 export function resolveChannelMediaLimit(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   accountId?: string | null;
 }): ChannelMediaLimit {
@@ -138,7 +138,7 @@ export function formatChannelMediaLimitExceeded(limit: ChannelMediaLimit): strin
 }
 
 export function resolveStagedInputMaxBytes(
-  inputCfg: OConfig,
+  inputCfg: AurotroneConfig,
   channel?: string,
   accountId?: string,
 ): number {
@@ -155,7 +155,7 @@ export function resolveStagedInputMaxBytes(
 }
 
 export function resolveOutboundMediaMaxBytes(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel?: string | null;
   accountId?: string | null;
 }): number {

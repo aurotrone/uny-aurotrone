@@ -5,11 +5,11 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vites
 const getRuntimeConfigMock = vi.fn();
 const mutateConfigFileMock = vi.fn();
 
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: () => getRuntimeConfigMock(),
 }));
-vi.mock("o/plugin-sdk/config-mutation", () => ({
+vi.mock("aurotrone/plugin-sdk/config-mutation", () => ({
   mutateConfigFile: (input: unknown) => mutateConfigFileMock(input),
 }));
 
@@ -28,8 +28,8 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/runtime-config-snapshot");
-  vi.doUnmock("o/plugin-sdk/config-mutation");
+  vi.doUnmock("aurotrone/plugin-sdk/runtime-config-snapshot");
+  vi.doUnmock("aurotrone/plugin-sdk/config-mutation");
   vi.resetModules();
 });
 

@@ -12,7 +12,7 @@ Speech, media understanding, generation, web search, and the low-level media uti
 
 ## FFmpeg command discovery
 
-Use `resolveFfmpegBin` from `o/plugin-sdk/media-runtime` to find FFmpeg.
+Use `resolveFfmpegBin` from `aurotrone/plugin-sdk/media-runtime` to find FFmpeg.
 It checks trusted system paths and throws an installation hint when FFmpeg is
 unavailable.
 
@@ -115,7 +115,7 @@ unavailable.
     ```
 
     For a long-lived audio receiver, load `createAudioInputBudgetReader` from
-    `o/plugin-sdk/media-understanding-runtime` during setup and pass the
+    `aurotrone/plugin-sdk/media-understanding-runtime` during setup and pass the
     runtime config reader. Call the returned function synchronously for each new
     stream and keep its result for that stream; a config reload applies to the
     next stream. Transcription applies current provider limits per chunk, so a
@@ -202,20 +202,20 @@ unavailable.
     const resized = await api.runtime.media.resizeToJpeg({ buffer, maxSide: 800, quality: 85 });
     ```
 
-    QR helpers are exported by `o/plugin-sdk/media-runtime`:
+    QR helpers are exported by `aurotrone/plugin-sdk/media-runtime`:
 
     ```typescript
-    import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+    import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 
-    const qr = await import("o/plugin-sdk/media-runtime");
-    const terminalQr = await qr.renderQrTerminal("https://o.ai");
-    const pngQr = await qr.renderQrPngBase64("https://o.ai", {
+    const qr = await import("aurotrone/plugin-sdk/media-runtime");
+    const terminalQr = await qr.renderQrTerminal("https://aurotrone.ai");
+    const pngQr = await qr.renderQrPngBase64("https://aurotrone.ai", {
       scale: 6, // 1-12
       marginModules: 4, // 0-16
     });
-    const pngQrDataUrl = await qr.renderQrPngDataUrl("https://o.ai");
-    const tmpRoot = resolvePreferredOTmpDir();
-    const pngQrFile = await qr.writeQrPngTempFile("https://o.ai", {
+    const pngQrDataUrl = await qr.renderQrPngDataUrl("https://aurotrone.ai");
+    const tmpRoot = resolvePreferredAurotroneTmpDir();
+    const pngQrFile = await qr.writeQrPngTempFile("https://aurotrone.ai", {
       tmpRoot,
       dirPrefix: "my-plugin-qr-",
       fileName: "qr.png",

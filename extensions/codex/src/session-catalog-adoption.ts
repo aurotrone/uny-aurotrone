@@ -1,14 +1,14 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   listSessionCatalogEntries,
   sessionCatalogAdoptedSessionKey,
   sessionCatalogAdoptedSourceKey,
   type SessionCatalogEntrySnapshot,
-} from "o/plugin-sdk/session-catalog";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-catalog";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexThread } from "./app-server/protocol.js";
 import {
   reclaimCurrentCodexSessionGeneration,
@@ -90,7 +90,7 @@ type AdoptionCandidate = {
 
 const adoptionCandidatesByRevision = new WeakMap<
   object,
-  { config?: OConfig; agentId?: string; candidates: AdoptionCandidate[] }
+  { config?: AurotroneConfig; agentId?: string; candidates: AdoptionCandidate[] }
 >();
 
 function readCodexSupervisionMarker(entry: {
@@ -116,7 +116,7 @@ function readCodexSupervisionMarker(entry: {
 export async function listAdoptedSessionEntries(params: {
   agentId?: string;
   bindingStore: CodexAppServerBindingStore;
-  config?: OConfig;
+  config?: AurotroneConfig;
   runtime: PluginRuntime;
   sessionEntries?: SessionCatalogEntrySnapshot;
 }): Promise<Map<string, AdoptedSessionEntry>> {
@@ -198,9 +198,9 @@ export async function listAdoptedSessionEntries(params: {
 
 type ContinueLocalCodexSessionParams = {
   agentId: string;
-  api: OPluginApi;
+  api: AurotronePluginApi;
   bindingStore: CodexAppServerBindingStore;
-  config: OConfig;
+  config: AurotroneConfig;
   control: CodexSessionCatalogControl;
   threadId: string;
   hostId?: string;

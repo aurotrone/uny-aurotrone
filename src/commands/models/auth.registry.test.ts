@@ -31,7 +31,7 @@ it("keeps the active plugin registry when provider sign-in is declined", async (
   const root = fs.realpathSync(tempDirs.makeTempDir());
   const pluginDir = path.join(root, "provider");
   fs.mkdirSync(pluginDir);
-  writeFixtureJsonSync(path.join(pluginDir, "o.plugin.json"), {
+  writeFixtureJsonSync(path.join(pluginDir, "aurotrone.plugin.json"), {
     id: "auth-registry-fixture",
     providers: ["fixture-provider"],
     configSchema: { type: "object" },

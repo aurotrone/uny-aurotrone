@@ -3,7 +3,7 @@ import { ensureConfiguredAcpBindingSession } from "../../acp/persistent-bindings
 import { resolveConfiguredAcpBindingSpecBySessionKey } from "../../acp/persistent-bindings.resolve.js";
 import { resolveConfiguredAcpBindingSpecFromRecord } from "../../acp/persistent-bindings.types.js";
 import { readAcpSessionEntryAsync } from "../../acp/runtime/session-meta.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { performGatewaySessionReset } from "../../gateway/session-reset-service.js";
 import { isAcpSessionKey, resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
 import type {
@@ -13,7 +13,7 @@ import type {
 } from "./binding-types.js";
 
 export async function resolveAcpBindingTargetBySessionKey(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   agentId?: string;
 }): Promise<StatefulBindingTargetDescriptor | null> {
@@ -56,7 +56,7 @@ export async function resolveAcpBindingTargetBySessionKey(params: {
 
 export async function ensureConfiguredAcpBindingTargetReady(params: {
   assertActive?: () => void;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   bindingResolution: ConfiguredBindingResolution;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   const configuredBinding = resolveConfiguredAcpBindingSpecFromRecord(
@@ -77,7 +77,7 @@ export async function ensureConfiguredAcpBindingTargetReady(params: {
 }
 
 export async function resetConfiguredAcpBindingTargetInPlace(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   bindingTarget: StatefulBindingTargetDescriptor;
   reason: "new" | "reset";

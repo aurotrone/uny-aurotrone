@@ -62,7 +62,7 @@ suite.define(() => {
         adaSection.locator(".session-owner-chip:not(.session-owner-chip--away)"),
       ).toHaveCount(1);
       await expectBrowser(bobSection.locator('[data-viewer-id="profile-morgan"]')).toHaveCount(1);
-      await expectBrowser(bobSection.locator("o-session-owner-chip")).toHaveCount(0);
+      await expectBrowser(bobSection.locator("aurotrone-session-owner-chip")).toHaveCount(0);
       const adaHeader = adaSection.locator(".sidebar-recent-sessions__head");
       await adaHeader.hover();
       await page.mouse.move(0, 0);

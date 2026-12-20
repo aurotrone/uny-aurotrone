@@ -23,7 +23,7 @@ import {
   runWithGatewayIndependentRootWorkAdmission,
 } from "../process/gateway-work-admission.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { createGatewayMetadataCloseFixture } from "./server-close.metadata.test-support.js";
 import type { GatewayServer } from "./server-public.js";
 
@@ -123,7 +123,7 @@ it.each(["restart", "memory-and-plugin", "session-store"] as const)(
       const instance =
         mode === "restart" ? getPluginValueInstance(fixture.loadCallback(metadata)) : registered;
       assert(instance);
-      const database = openOStateDatabase({ env: fixture.state.env }).db;
+      const database = openAurotroneStateDatabase({ env: fixture.state.env }).db;
       if (hasPluginFailure) {
         instance.lifecycle.onDispose(() => {
           pluginDisposed = true;

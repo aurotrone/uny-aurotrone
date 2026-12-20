@@ -1,13 +1,13 @@
 import { afterEach, it } from "vitest";
 import { recordPersistedContextEngineQuarantine } from "../context-engine/quarantine-health.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { installGatewayTestHooks } from "./test-helpers.server.js";
 
 let lateRead = false;
 afterEach(() => {
   if (lateRead) {
     lateRead = false;
-    captureOStateWorkerContext();
+    captureAurotroneStateWorkerContext();
   }
 });
 installGatewayTestHooks({ scope: "suite", prepareServer: false });

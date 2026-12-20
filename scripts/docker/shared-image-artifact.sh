@@ -318,7 +318,7 @@ const images = fs
     return { ref, id };
   });
 const manifest = {
-  schema: "o.shared-docker-image-artifact/v1",
+  schema: "aurotrone.shared-docker-image-artifact/v1",
   schemaVersion: 1,
   kind: process.env.ARTIFACT_KIND,
   targetSha: process.env.TARGET_SHA,
@@ -374,7 +374,7 @@ const fail = (message) => {
   throw new Error(`invalid shared Docker image artifact: ${message}`);
 };
 
-if (value.schema !== "o.shared-docker-image-artifact/v1") fail("schema");
+if (value.schema !== "aurotrone.shared-docker-image-artifact/v1") fail("schema");
 if (value.schemaVersion !== 1) fail("schemaVersion");
 if (value.kind !== process.env.ARTIFACT_KIND) fail("kind");
 if (value.targetSha !== process.env.TARGET_SHA) fail("target SHA");
@@ -408,7 +408,7 @@ for (const image of value.images) {
 }
 NODE
 
-  local validated=("__o_sentinel__") validated_line
+  local validated=("__aurotrone_sentinel__") validated_line
   while IFS= read -r validated_line; do
     validated+=("$validated_line")
   done < "$validated_path"

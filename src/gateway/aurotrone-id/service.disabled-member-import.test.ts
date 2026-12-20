@@ -6,10 +6,10 @@ import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import * as profileAuthority from "../../state/user-channel-identity-operations.js";
 import {
-  ensureCanonicalUserProfileForOIdIdentity,
+  ensureCanonicalUserProfileForAurotroneIdIdentity,
   setCanonicalUserProfileRole,
 } from "../../state/user-profile-writes.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { readStoredAuro, writeStoredAuro } from "./auro-store.js";
 import {
   checkDeviceTokenPeer,
@@ -21,16 +21,16 @@ import {
   legacyMemberSnapshot,
   memberRoleImport,
 } from "./member-source-role-import.test-support.js";
-import { linkedAuro } from "./o-id.test-support.js";
-import { createOIdService } from "./service.js";
+import { linkedAuro } from "./aurotrone-id.test-support.js";
+import { createAurotroneIdService } from "./service.js";
 
 it.each(["startup", "profile preparation"])(
   "ID disabled during %s hydrates token bindings without importing retained member roles or saved sources",
   async (disabledDuring) => {
-    await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const config = {
         gateway: {
-          oId: { enabled: disabledDuring === "profile preparation" },
+          aurotroneId: { enabled: disabledDuring === "profile preparation" },
           roles: { definitions: { operator: memberRoleImport.policy } },
         },
       };
@@ -51,7 +51,7 @@ it.each(["startup", "profile preparation"])(
         ),
       ).toMatchObject({ ok: true });
       await auro.authority.bindToken("retained-browser", "operator", peerKey);
-      const profile = await ensureCanonicalUserProfileForOIdIdentity({ accountId });
+      const profile = await ensureCanonicalUserProfileForAurotroneIdIdentity({ accountId });
       await setCanonicalUserProfileRole(profile.id, null);
       const stored = (await readStoredAuro())!;
       delete stored.member_profile_roles;
@@ -80,7 +80,7 @@ it.each(["startup", "profile preparation"])(
       const before = await readSessionEntryReadOnlyInWorker(target);
       expect(before?.operatorSources?.[profile.id]).toEqual(snapshot);
       expect(before?.resumeAfterRestart?.operatorSource).toEqual({ kind: "gateway", snapshot });
-      let serviceConfig = config.gateway.oId;
+      let serviceConfig = config.gateway.aurotroneId;
       const gate = createEnteredGate();
       const prepare = profileAuthority.prepareUserProfileRoleAuthority;
       using preparation =
@@ -93,7 +93,7 @@ it.each(["startup", "profile preparation"])(
                 return preparedProfile;
               })
           : undefined;
-      const service = createOIdService({
+      const service = createAurotroneIdService({
         getConfig: () => serviceConfig,
         getStateDir: () => stateDir,
         getGatewayServer: () => undefined,
@@ -106,7 +106,7 @@ it.each(["startup", "profile preparation"])(
           serviceConfig = { enabled: false };
           setRuntimeConfigSnapshot({
             ...config,
-            gateway: { ...config.gateway, oId: serviceConfig },
+            gateway: { ...config.gateway, aurotroneId: serviceConfig },
           });
           gate.release();
         }
@@ -131,7 +131,7 @@ it.each(["startup", "profile preparation"])(
         setRuntimeConfigSnapshot(
           withMissingMemberRolePresets({
             ...config,
-            gateway: { ...config.gateway, oId: serviceConfig },
+            gateway: { ...config.gateway, aurotroneId: serviceConfig },
           }),
         );
         await service.reconcileRuntimePolicy();

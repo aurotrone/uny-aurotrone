@@ -6,13 +6,13 @@ import { loadPersistedAuthProfileStore } from "../../agents/auth-profiles/persis
 import { clearRuntimeAuthProfileStoreSnapshots } from "../../agents/auth-profiles/runtime-snapshots.js";
 import { saveAuthProfileStore } from "../../agents/auth-profiles/store-runtime.js";
 import { runModelsAuthLoginFlowCore } from "../../commands/models/auth.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { cleanupPluginLoaderFixturesForTest } from "../../plugins/loader.test-fixtures.js";
 import { updatePluginManifest, writeWorkspacePlugin } from "../../plugins/loader.test-harness.js";
 import { getPluginLoaderCacheState } from "../../plugins/registry-lifecycle.js";
 import { resetPluginRuntimeStateForTest } from "../../plugins/runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createProviderBrowserAuthSession } from "../provider-browser-auth.js";
 import { createGatewayHttpServer } from "../server-http.js";
 import { prepareTailscalePublishedOrigin } from "../tailscale-published-origin.js";
@@ -54,7 +54,7 @@ function writeBrowserProvider(workspaceDir: string, authorizationState: string) 
 }
 
 it.each(["complete", "cancel"] as const)("callback receipt: %s", async (outcome) => {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: `browser-auth-${outcome}`,
     env: { ...PROVIDER_AUTH_INTEGRATION_ENV },
   });
@@ -70,7 +70,7 @@ it.each(["complete", "cancel"] as const)("callback receipt: %s", async (outcome)
     origin: "https://gateway.example",
     mode: "serve",
   });
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { entries: { main: { workspace: state.workspaceDir } } },
     plugins: { allow: [providerId], entries: { [providerId]: { enabled: true } } },
   };

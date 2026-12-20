@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { NativeCommandSpec } from "o/plugin-sdk/native-command-registry";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { NativeCommandSpec } from "aurotrone/plugin-sdk/native-command-registry";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createGatewayContext, type GatewayContext } from "./gateway.test-support.js";
 
@@ -50,8 +50,8 @@ vi.mock("./http-client.js", async (importOriginal) => {
 // mock-isolation: Gateway tests observe dispatch without starting agent turns.
 vi.mock("./inbound.js", () => ({ handleClickClackInbound: mocks.inbound }));
 
-vi.mock("o/plugin-sdk/native-command-registry", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/native-command-registry")>()),
+vi.mock("aurotrone/plugin-sdk/native-command-registry", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/native-command-registry")>()),
   listNativeCommandSpecsForConfig: mocks.listNativeCommandSpecsForConfig,
 }));
 

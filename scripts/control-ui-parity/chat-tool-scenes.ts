@@ -19,7 +19,7 @@ const historyMessages = [
     {
       role: "assistant",
       timestamp: fixedTime - 4_000 + index * 1_000,
-      __o: { id: `parity-patch-${name}` },
+      __aurotrone: { id: `parity-patch-${name}` },
       content: [
         {
           type: "toolCall",
@@ -43,7 +43,7 @@ const historyMessages = [
       toolName: "apply_patch",
       timestamp: fixedTime - 3_500 + index * 1_000,
       content: [{ type: "text", text: `Updated synthetic ${name}.ts` }],
-      __o: { id: `parity-result-${name}` },
+      __aurotrone: { id: `parity-result-${name}` },
     },
   ]),
   {
@@ -94,7 +94,7 @@ export const chatToolScenes: Scene[] = [
     id: "chat-tools-svg-attachment",
     label: "Chat: SVG attachment preview",
     path: `/chat?session=${sessionKey}`,
-    ready: "o-chat-page",
+    ready: "aurotrone-chat-page",
     scenario: {
       deferredMethods: ["chat.startup"],
       historyMessages: [
@@ -125,7 +125,7 @@ export const chatToolScenes: Scene[] = [
       );
       await gateway.waitForRequest("chat.startup");
       await gateway.resolveDeferred("chat.startup");
-      await page.locator("o-chat-svg-attachment img.chat-message-image").waitFor();
+      await page.locator("aurotrone-chat-svg-attachment img.chat-message-image").waitFor();
     },
   },
   {
@@ -176,14 +176,14 @@ export const chatToolScenes: Scene[] = [
         route.fulfill({ body: sandbox.html, headers: sandbox.headers }),
       );
       await page.locator('a.markdown-file-link[data-file-path="preview.html"]').click();
-      const panel = page.locator("o-chat-detail-panel:visible");
+      const panel = page.locator("aurotrone-chat-detail-panel:visible");
       await panel
         .locator(".chat-html-preview__frame")
         .contentFrame()
         .frameLocator("iframe")
         .getByRole("heading", { name: "Synthetic HTML report", exact: true })
         .waitFor();
-      await panel.locator("o-chat-html-preview [role=status]").waitFor({ state: "hidden" });
+      await panel.locator("aurotrone-chat-html-preview [role=status]").waitFor({ state: "hidden" });
     },
   },
   {

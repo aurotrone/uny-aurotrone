@@ -13,7 +13,7 @@ const enConnectionRecovery = {
       gatewayAuthorizationUnavailable:
         "Update the Gateway to use HTTP resources through this proxy login.",
       gatewayAuthorizationRejected:
-        "HTTP authentication failed for this request. Check your Gateway secret and make sure the proxy forwards X-O-Gateway-Authorization on every Gateway route.",
+        "HTTP authentication failed for this request. Check your Gateway secret and make sure the proxy forwards X-Aurotrone-Gateway-Authorization on every Gateway route.",
     },
     switchGateway: {
       title: "Switch to a different Gateway?",

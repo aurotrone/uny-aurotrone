@@ -6,7 +6,7 @@ import {
   recordPersistedContextEngineQuarantine,
 } from "./quarantine-health.js";
 
-const CONTEXT_ENGINE_REGISTRY_STATE = Symbol.for("o.contextEngineRegistryState");
+const CONTEXT_ENGINE_REGISTRY_STATE = Symbol.for("aurotrone.contextEngineRegistryState");
 
 type ContextEngineRuntimeQuarantine = Awaited<
   ReturnType<typeof listPersistedContextEngineQuarantines>

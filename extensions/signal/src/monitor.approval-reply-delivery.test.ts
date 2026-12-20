@@ -1,6 +1,6 @@
-import { buildExecApprovalPendingReplyPayload } from "o/plugin-sdk/approval-reply-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
+import { buildExecApprovalPendingReplyPayload } from "aurotrone/plugin-sdk/approval-reply-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveSignalApprovalReactionTargetWithPersistence } from "./approval-reactions.js";
 
@@ -25,7 +25,7 @@ const cfg = {
       targets: [{ channel: "signal", to: approver }],
     },
   },
-} as OConfig;
+} as AurotroneConfig;
 
 async function deliverReplyPayload(payload: ReplyPayload) {
   await deliverReplies({

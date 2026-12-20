@@ -12,7 +12,7 @@ import type { SessionEntry } from "../config/sessions.js";
 import { readLegacyAcpMigrationContext } from "../config/sessions/session-accessor.sqlite-acp-provenance.js";
 import { listConfiguredSessionStoreAgentIds } from "../config/sessions/targets.js";
 import type { SessionScope } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { preparePluginDoctorSessionStoreAgentIds } from "../plugins/doctor-contract-preparation.js";
 import {
   collectRelevantDoctorPluginIds,
@@ -24,7 +24,7 @@ import {
   normalizeAgentId,
   normalizeMainKey,
 } from "../routing/session-key.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import {
   deferredPluginSessionStoreIds,
   prepareDeferredPluginSessionImportReader,
@@ -68,7 +68,7 @@ type LegacyAcpMetadataInput = Omit<
   sourcePath: string;
   sourceSessionKey: string;
   preserveSource: boolean;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   readVerifiedCoreImport: ReturnType<typeof prepareDeferredPluginSessionImportReader>;
 };
@@ -81,7 +81,7 @@ function importLegacyAcpSessionMetadata(params: LegacyAcpMetadataInput): boolean
   const databaseKey = buildAcpDatabaseSessionKey(sessionKey, params.agentId);
   const source = prepareLegacyAcpMigrationSource(params);
   const now = params.now?.() ?? Date.now();
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     (database) => {
       if (hasLegacyAcpMigrationCompletion(database.db, source)) {
         return false;
@@ -146,7 +146,7 @@ function importLegacyAcpSessionMetadata(params: LegacyAcpMetadataInput): boolean
 }
 
 type LegacyAcpSessionMetadataParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   now?: () => number;
   pluginSessionStoreAgentIds?: readonly string[];

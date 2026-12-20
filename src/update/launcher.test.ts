@@ -36,14 +36,14 @@ async function fixture(
   oldSource = "console.log('OLD'); ready();",
   stop = "process.exit(23)",
 ) {
-  const state = await fs.mkdtemp(path.join(os.tmpdir(), "o-launcher-"));
+  const state = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-launcher-"));
   cleanups.push(() => fs.rm(state, { recursive: true, force: true }));
   const prefix = path.join(state, "git-install");
   const common = `
     if (process.env.AUROTRONE_RELEASE_LAUNCHER_FORWARDED !== '1') throw new Error('release forwarding loop guard missing');
-    process.on('message', message => { if (message.type === 'o.stop') { console.log('STOP'); ${stop}; } });
-    const ready = () => process.send({type:'o.ready',buildId:'new-build'});
-    process.on('message', message => { if (message.type === 'o.trial') console.log('READY ' + JSON.stringify(message.trial)); });
+    process.on('message', message => { if (message.type === 'aurotrone.stop') { console.log('STOP'); ${stop}; } });
+    const ready = () => process.send({type:'aurotrone.ready',buildId:'new-build'});
+    process.on('message', message => { if (message.type === 'aurotrone.trial') console.log('READY ' + JSON.stringify(message.trial)); });
   `;
   for (const [id, source] of [
     ["old", oldSource],
@@ -61,7 +61,7 @@ async function fixture(
       "if (process.env.AUROTRONE_RELEASE_LAUNCHER_FORWARDED !== '1') throw new Error('release forwarding loop guard missing'); console.log('ENTRY ' + JSON.stringify(process.argv.slice(2)))",
     );
   }
-  await switchLink("releases/old/o", prefix);
+  await switchLink("releases/old/aurotrone", prefix);
   const launcher = await writeLauncher(prefix);
   const clock = path.join(state, "clock.mjs");
   await fs.writeFile(
@@ -75,7 +75,7 @@ async function fixture(
       childProcess.fork = (...args) => {
         child = fork(...args);
         child.on("message", message => {
-          if (message.type === "o.trial") {
+          if (message.type === "aurotrone.trial") {
             setImmediate(() => console.log("MIGRATION SETTLED"));
           }
         });
@@ -180,8 +180,8 @@ async function pending(prefix: string) {
     createdAt: 0,
     attempts: 0,
     runId: "test-run",
-    target: "releases/new/o",
-    previous: "releases/old/o",
+    target: "releases/new/aurotrone",
+    previous: "releases/old/aurotrone",
     version: "2.0.0",
     buildId: "new-build",
   };
@@ -243,7 +243,7 @@ describe("resident update launcher", () => {
       outcome: { status: "succeeded", buildId: "new-build" },
     });
     expect(await fs.realpath(path.join(prefix, "aurotrone"))).toBe(
-      path.join(prefix, "releases/new/o"),
+      path.join(prefix, "releases/new/aurotrone"),
     );
   });
 
@@ -289,7 +289,7 @@ describe("resident update launcher", () => {
     await expect(fs.stat(database + "-wal")).rejects.toMatchObject({ code: "ENOENT" });
     await expect(fs.stat(added)).rejects.toMatchObject({ code: "ENOENT" });
     expect(await fs.realpath(path.join(prefix, "aurotrone"))).toBe(
-      path.join(prefix, "releases/old/o"),
+      path.join(prefix, "releases/old/aurotrone"),
     );
     expect(await readTrial(prefix)).toMatchObject({
       phase: "rolled-back",
@@ -306,7 +306,7 @@ describe("resident update launcher", () => {
 
   it("restores only the target manifest, including external files, without consuming global add receipts", async () => {
     const { state, prefix, launcher } = await fixture("process.exit(78);");
-    const external = await fs.mkdtemp(path.join(os.tmpdir(), "o-external-restore-"));
+    const external = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-external-restore-"));
     cleanups.push(() => fs.rm(external, { recursive: true, force: true }));
     const database = path.join(state, "state.sqlite");
     const outside = path.join(external, "store.sqlite");
@@ -434,7 +434,7 @@ describe("resident update launcher", () => {
 
   it("restarts a serving release exiting 78 after 1, 2 and 5 seconds", async () => {
     const { prefix, launcher, clock } = await fixture("console.log('START'); process.exit(78);");
-    await switchLink("releases/new/o", prefix);
+    await switchLink("releases/new/aurotrone", prefix);
     const run = start(launcher, undefined, clock);
     let starts = 1;
     for (const delay of [1000, 2000, 5000]) {
@@ -469,7 +469,7 @@ describe("resident update launcher", () => {
       },
     });
     expect(await fs.realpath(path.join(prefix, "aurotrone"))).toBe(
-      path.join(prefix, "releases/old/o"),
+      path.join(prefix, "releases/old/aurotrone"),
     );
     run.child.kill("SIGTERM");
     await run.exited;
@@ -482,7 +482,7 @@ describe("resident update launcher", () => {
       if (!fs.existsSync(count)) { fs.writeFileSync(count, 'once'); process.exit(0); }
       console.log('SECOND');
     `);
-    await switchLink("releases/new/o", prefix);
+    await switchLink("releases/new/aurotrone", prefix);
     const run = start(launcher);
     await output(run.child, "SECOND", run.stdout);
     run.child.kill("SIGTERM");
@@ -499,7 +499,7 @@ describe("resident update launcher", () => {
         import fs from 'node:fs';
         console.log('OLD');
         process.stdin.once('data', () => {
-          const file = new URL('../../../../o-launcher.mjs', import.meta.url);
+          const file = new URL('../../../../aurotrone-launcher.mjs', import.meta.url);
           fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('\\n', "\\nconsole.log('RELOADED ' + process.pid); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300);\\n"));
           process.exit(1); // 1 s crash backoff before the reload: counted only if the exit age survives execve.
         });
@@ -576,7 +576,7 @@ describe("resident update launcher", () => {
   it("names the stopped candidate's open phase and readiness in the deadline rollback", async () => {
     const { prefix, launcher, clock } = await fixture(
       `
-      process.send({ type: 'o.trial', phase: 'trial' });
+      process.send({ type: 'aurotrone.trial', phase: 'trial' });
       console.log('MIGRATED');
     `,
       undefined,
@@ -601,7 +601,7 @@ describe("resident update launcher", () => {
 
   it("restores the old release ten minutes after migration settles, not twenty", async () => {
     const { prefix, launcher, clock } = await fixture(`
-      process.send({ type: 'o.trial', phase: 'trial' });
+      process.send({ type: 'aurotrone.trial', phase: 'trial' });
       console.log('MIGRATED');
     `);
     await pending(prefix);
@@ -623,7 +623,7 @@ describe("resident update launcher", () => {
     const { prefix, launcher, clock } = await fixture(`
       process.on('message', message => {
         if (message.type === 'fixture.ready') {
-          process.send({ type: 'o.trial', phase: 'trial' });
+          process.send({ type: 'aurotrone.trial', phase: 'trial' });
           ready();
         }
       });
@@ -683,7 +683,7 @@ describe("resident update launcher", () => {
   it("does not count attempts, commit, or roll back when another Gateway uses the trial slot", async () => {
     const { state, prefix, launcher, clock } = await fixture(`
       process.on("message", message => {
-        if (message.type === "o.trial") {
+        if (message.type === "aurotrone.trial") {
           console.error("other Gateway stderr");
           process.exit(78);
         }
@@ -777,14 +777,14 @@ describe("resident update launcher", () => {
     await pending(prefix);
     await fs.rename(
       path.join(prefix, "aurotrone"),
-      path.join(prefix, ".o.release-link-interrupted"),
+      path.join(prefix, ".aurotrone.release-link-interrupted"),
     );
     const run = start(launcher, ["gateway", "status"]);
     expect((await run.exited)[0]).toBe(0);
     expect(run.stdout()).toContain('ENTRY ["gateway","status"]');
     expect(await readTrial(prefix)).toMatchObject({ phase: "pending", attempts: 0 });
     expect(await fs.realpath(path.join(prefix, "aurotrone"))).toBe(
-      path.join(prefix, "releases/old/o"),
+      path.join(prefix, "releases/old/aurotrone"),
     );
   });
 });

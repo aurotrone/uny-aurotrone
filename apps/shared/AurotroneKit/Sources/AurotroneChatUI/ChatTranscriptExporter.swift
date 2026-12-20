@@ -6,7 +6,7 @@ public enum ChatTranscriptExporter {
     public static func markdown(
         sessionTitle: String?,
         sessionKey: String,
-        messages: [OChatMessage]) -> String
+        messages: [AurotroneChatMessage]) -> String
     {
         let title = self.resolvedTitle(sessionTitle: sessionTitle, sessionKey: sessionKey)
         let timestampFormatter = ISO8601DateFormatter()
@@ -81,7 +81,7 @@ public enum ChatTranscriptExporter {
         return key.isEmpty ? "Chat" : key.split(whereSeparator: { $0.isNewline }).joined(separator: " ")
     }
 
-    private static func body(for message: OChatMessage) -> String? {
+    private static func body(for message: AurotroneChatMessage) -> String? {
         let role = message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard role != "system" else { return nil }
         let attachments = message.content.filter(\.isInlineAttachment)
@@ -133,7 +133,7 @@ public enum ChatTranscriptExporter {
     }
 }
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     public func exportTranscriptMarkdown() -> String {
         ChatTranscriptExporter.markdown(
             sessionTitle: self.currentSessionEntry()?.displayName,

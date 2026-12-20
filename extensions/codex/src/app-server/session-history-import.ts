@@ -1,6 +1,6 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
 import type { CodexThread } from "./protocol.js";
 import { sessionBindingIdentity, type CodexAppServerBindingStore } from "./session-binding.js";
 import { prepareCodexSessionInitialization } from "./session-initialization.js";
@@ -14,7 +14,7 @@ export async function createImportedCodexSession(params: {
   runtime: PluginRuntime;
   bindingStore: CodexAppServerBindingStore;
   prepareCleanup?: () => (assertCurrent: () => void) => Promise<void>;
-  config: OConfig;
+  config: AurotroneConfig;
   key: string;
   agentId: string;
   displayName?: string;

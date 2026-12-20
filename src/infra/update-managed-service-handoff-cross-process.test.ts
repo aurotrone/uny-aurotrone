@@ -11,7 +11,7 @@ import {
   withinTest,
 } from "../../test/helpers/promise.js";
 import { getFileLockProcessStartTime, isPidAlive } from "../shared/pid-alive.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/o-state-schema.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
 import { extractSqliteTableSchema } from "./sqlite-schema-sql.js";
 import {
   createManagedHandoffTempDirTracker,
@@ -55,9 +55,9 @@ vi.mock("../daemon/systemd-scope.js", async (importOriginal) => ({
 }));
 
 beforeEach(async () => {
-  const tmpDirOwner = await import("./tmp-o-dir.js");
-  vi.spyOn(tmpDirOwner, "resolvePreferredOTmpDir").mockReturnValue(
-    tempDirs.make("o-handoff-coordinator-"),
+  const tmpDirOwner = await import("./tmp-aurotrone-dir.js");
+  vi.spyOn(tmpDirOwner, "resolvePreferredAurotroneTmpDir").mockReturnValue(
+    tempDirs.make("aurotrone-handoff-coordinator-"),
   );
   spawnMock.mockReset().mockImplementation(createReadyChild);
 });
@@ -91,7 +91,7 @@ async function startHandoff(
     restartDrainTimeoutMs: 300_000,
     parentPid: process.pid,
     execPath: "/usr/local/bin/node",
-    argv1: "/opt/o/o.mjs",
+    argv1: "/opt/aurotrone/aurotrone.mjs",
     handoffId,
     meta: { handoffId },
     ...overrides,
@@ -109,7 +109,7 @@ function currentStartIdentity() {
 }
 
 async function prepareConcurrentHandoffHelper() {
-  const tmpDir = tempDirs.make("o-handoff-concurrent-test-");
+  const tmpDir = tempDirs.make("aurotrone-handoff-concurrent-test-");
   await startHandoff(tmpDir, "fixture-handoff", {
     timeoutMs: 1_800_000,
     restartDelayMs: 0,
@@ -228,7 +228,7 @@ describe("managed service update handoff cross-process lease", () => {
       child.stdout.write("HANDOFF_BUSY active-handoff\n");
       setImmediate(() => child.emit("exit", 0, null));
     });
-    const result = await startHandoff("/tmp/o", "replacement-handoff");
+    const result = await startHandoff("/tmp/aurotrone", "replacement-handoff");
 
     expect(result).toMatchObject({
       status: "joined",
@@ -251,7 +251,7 @@ describe("managed service update handoff cross-process lease", () => {
         await vi.importActual<typeof import("node:child_process")>("node:child_process");
       const { cancelManagedServiceUpdateHandoff, claimManagedServiceUpdateHandoff } =
         await import("./update-managed-service-handoff.js");
-      const tmpDir = tempDirs.make("o-handoff-scope-wrapper-");
+      const tmpDir = tempDirs.make("aurotrone-handoff-scope-wrapper-");
       const helperExitPath = path.join(tmpDir, "nested-helper-exited");
       const launcherPath = path.join(tmpDir, "systemd-run");
       await fs.writeFile(launcherPath, scopeWrapperSource(helperExitPath), { mode: 0o700 });
@@ -615,7 +615,7 @@ childProcess.spawnSync = function(command, args, options) {
         "orphan-second",
         markerCommand(secondStartedPath),
         {
-          stateDatabasePath: path.join(tmpDir, "profile-b", "o.sqlite"),
+          stateDatabasePath: path.join(tmpDir, "profile-b", "aurotrone.sqlite"),
         },
       );
       const thirdParamsPath = await writeParams(

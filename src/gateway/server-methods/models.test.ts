@@ -11,13 +11,13 @@ import { configForProviders } from "../../agents/model-auth.fixtures.test-suppor
 import type { PreparedModelRuntimeAuth } from "../../agents/prepared-model-runtime-auth.js";
 import { materializePreparedModelCatalog } from "../../agents/prepared-model-runtime.full-catalog.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { assertPluginMetadataSnapshotConsistency } from "../plugin-metadata.test-helpers.js";
 import { WITHOUT_OPENAI_ENV_AUTH } from "../test-helpers.env.js";
 import { catalogLoader, createModelsListClient } from "./models-list.test-support.js";
@@ -31,11 +31,11 @@ import {
 } from "./models-runtime.fixtures.test-support.js";
 import { expectRpcError } from "./rpc-response.test-support.js";
 
-const FILE_SECRETS: NonNullable<OConfig["secrets"]> = {
+const FILE_SECRETS: NonNullable<AurotroneConfig["secrets"]> = {
   providers: {
     "mounted-json": {
       source: "file",
-      path: "/tmp/o-test-secrets.json",
+      path: "/tmp/aurotrone-test-secrets.json",
       mode: "json",
     },
   },
@@ -99,13 +99,13 @@ const withoutAnthropicEnvAuth = async <T>(run: () => Promise<T>): Promise<T> =>
     run,
   );
 
-let modelsTestState: OTestState;
+let modelsTestState: AurotroneTestState;
 
 beforeAll(async () => {
   assertPluginMetadataSnapshotConsistency(modelPluginMetadataSnapshot as PluginMetadataSnapshot);
-  modelsTestState = await createOTestState({
+  modelsTestState = await createAurotroneTestState({
     layout: "state-only",
-    prefix: "o-models-list-",
+    prefix: "aurotrone-models-list-",
     agentEnv: "main",
   });
 });
@@ -117,7 +117,7 @@ afterAll(async () => {
 
 async function withModelsTestState<T>(
   options: { env?: Record<string, string | undefined> },
-  run: (state: OTestState) => Promise<T>,
+  run: (state: AurotroneTestState) => Promise<T>,
 ): Promise<T> {
   clearRuntimeAuthProfileStoreSnapshots();
   await modelsTestState.writeAuthProfiles({ version: 1, profiles: {} });
@@ -176,7 +176,7 @@ function modelPayload(respond: ReturnType<typeof vi.fn>) {
 
 async function expectDemoAvailability(
   available: boolean | undefined,
-  runtimeConfig?: OConfig,
+  runtimeConfig?: AurotroneConfig,
 ) {
   await expectModelsList(
     {
@@ -381,7 +381,7 @@ describe("models.list", () => {
       models: configForProviders({
         anthropic: { models: [{ id: modelId, name: "Claude Mythos 5" }] },
       }).models,
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     const materializedCatalog = materializePreparedModelCatalog(
       {
         entries: [{ id: modelId, name: "Claude Mythos 5", provider: "anthropic" }],
@@ -450,7 +450,7 @@ describe("models.list", () => {
           vllm: sourceProvider,
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     const runtimeConfig = {
       ...sourceConfig,
       models: {
@@ -462,7 +462,7 @@ describe("models.list", () => {
           },
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     const loadGatewayModelCatalog = catalogLoader([
       {
         id: "source-model",
@@ -546,7 +546,7 @@ describe("models.list", () => {
           },
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     setRuntimeConfigSnapshot(config, config);
     try {
       await expectModelsList(
@@ -584,7 +584,7 @@ describe("models.list", () => {
             baseUrl: "https://openai.example.com",
             models: [{ id: "gpt-test", name: "GPT Test" }],
           },
-        }) as unknown as OConfig;
+        }) as unknown as AurotroneConfig;
         await expectModelsList(
           {
             publishedCatalog: [],
@@ -620,7 +620,7 @@ describe("models.list", () => {
           baseUrl: "https://chatgpt.com/backend-api/codex",
           models: [{ id: "gpt-5.4", name: "GPT-5.4" }],
         },
-      }) as unknown as OConfig;
+      }) as unknown as AurotroneConfig;
       await expectModelsList(
         {
           refresh: true,
@@ -662,7 +662,7 @@ describe("models.list", () => {
           models: [{ id: "llama-local", name: "Llama Local" }],
         },
       }).models,
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     await expectModelsList(
       {
         publishedCatalog: [],
@@ -695,7 +695,7 @@ describe("models.list", () => {
           models: [{ id: "llama-secure", name: "Llama Secure" }],
         },
       }).models,
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     await expectModelsList(
       {
         publishedCatalog: [],
@@ -768,7 +768,7 @@ describe("models.list", () => {
           },
           vllm: { apiKey: "test-key" },
         }).models,
-      } as unknown as OConfig;
+      } as unknown as AurotroneConfig;
 
       const configuredModels = [
         {
@@ -889,7 +889,7 @@ describe("models.list", () => {
                   },
                 },
               },
-            } as unknown as OConfig;
+            } as unknown as AurotroneConfig;
             await expectModelsList(
               {
                 view: "all",
@@ -947,7 +947,7 @@ describe("models.list", () => {
             ...(secrets ? { secrets } : {}),
             agents: { defaults: { models: { "vllm/*": {} } } },
             models: configForProviders({ vllm: { apiKey } }).models,
-          } as unknown as OConfig,
+          } as unknown as AurotroneConfig,
           loadGatewayModelCatalog: catalogLoader([model]),
         },
         [model],
@@ -965,7 +965,7 @@ describe("models.list", () => {
     "${UNRELATED_KEY}",
     "$malformed-template",
   ])("uses an exact hydrated runtime snapshot with opaque key %s", async (apiKey) => {
-    const sourceConfig: OConfig = {
+    const sourceConfig: AurotroneConfig = {
       secrets: FILE_SECRETS,
       models: configForProviders({
         vllm: {
@@ -979,7 +979,7 @@ describe("models.list", () => {
       sourceConfig.models?.providers?.vllm,
       "source vLLM provider",
     );
-    const runtimeConfig: OConfig = {
+    const runtimeConfig: AurotroneConfig = {
       ...sourceConfig,
       models: {
         providers: {
@@ -1089,7 +1089,7 @@ describe("models.list", () => {
           apiKey: "sk-inline-cooldown", // pragma: allowlist secret
           models: [],
         },
-      }) as unknown as OConfig;
+      }) as unknown as AurotroneConfig;
       const catalog = [{ id: "qwen-remote", name: "Qwen Remote", provider: "cliproxyapi" }];
       const writeCooldown = (disabledUntil: number) =>
         state.writeAuthProfiles({
@@ -1232,7 +1232,7 @@ describe("models.list", () => {
             },
           }).models,
           ...(fixture.secrets ? { secrets: fixture.secrets } : {}),
-        } as unknown as OConfig;
+        } as unknown as AurotroneConfig;
 
         await expectModelsList(
           {

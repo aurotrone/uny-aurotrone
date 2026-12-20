@@ -172,14 +172,14 @@ the source has live WAL sidecars. Free space or move the cache, then retry; no
 schema repair is needed.
 
 Gateway maintenance hourly removes private snapshots idle for 15 minutes, and
-older `sqlite-<hash>` and `o-sqlite-readonly-v2-*` cache directories idle
+older `sqlite-<hash>` and `aurotrone-sqlite-readonly-v2-*` cache directories idle
 for 24 hours. Copies without a lifetime token, unknown layouts, and updater-owned
 temporary roots stay for you to inspect and remove offline. Primary databases and
 backups are never removed.
 
 ### Quarantine and deletion holds
 
-Quarantine decisions live in a separate `o-quarantine.sqlite` store, so they
+Quarantine decisions live in a separate `aurotrone-quarantine.sqlite` store, so they
 survive damage to the databases they describe. Do not delete it: it also proves that
 shared state existed before.
 
@@ -359,7 +359,7 @@ not delete the WAL: it can contain committed data that is not yet in the main fi
 If `foreign_key_check` names `session_windows` that reference missing
 `session_nodes`, stop the Gateway, run `aurotrone doctor --fix`, and restart after
 the repair. Doctor saves a WAL-aware copy in a private
-`o-session-window-recovery-*` directory beside the database, then removes
+`aurotrone-session-window-recovery-*` directory beside the database, then removes
 only windows whose node is absent, with their transcript records and search
 entries. The report shows the backup path and the removed-window count. Doctor
 refuses unrelated foreign-key violations and rolls back if the repair fails. If
@@ -377,7 +377,7 @@ If `foreign_key_check` names `task_delivery_state` that references `task_runs`,
 stop the Gateway and run `aurotrone doctor --fix`. Doctor repairs this when the
 database is otherwise intact and has no unrelated foreign-key violations or
 unrecognized delivery-table schema. Before it removes orphan rows, it writes a
-private `o-task-delivery-recovery-*` directory beside the shared database:
+private `aurotrone-task-delivery-recovery-*` directory beside the shared database:
 
 - `database.sqlite`: the database before repair, including the orphan rows.
 - `orphan-rows.jsonl`: the original delivery payloads, with integers as decimal
@@ -429,7 +429,7 @@ its sidecars unchanged. Do not edit the database to silence the error.
 On macOS, `aurotrone doctor --fix` also checks the running Gateway LaunchAgent. If it
 uses the same profile, config file, and state database, the refusal ends with the
 command for the Gateway's own CLI, for example
-`Run: /path/to/node /path/to/o.mjs doctor --fix`.
+`Run: /path/to/node /path/to/aurotrone.mjs doctor --fix`.
 
 `Config health-state write failed` reports the first failed health-fingerprint
 write for a database in the current process. Identical repeats are suppressed; the
@@ -448,14 +448,14 @@ refuse. Stop the Gateway, back up the files, and run
 `aurotrone doctor --session-sqlite recover --session-sqlite-agent <id>`.
 See [SQLite maintenance](/cli/doctor/sqlite-maintenance).
 
-A corrupt shared `o.sqlite` deliberately stops startup (exit 78): run
+A corrupt shared `aurotrone.sqlite` deliberately stops startup (exit 78): run
 `aurotrone doctor --fix` for index-only damage, otherwise restore
 with `aurotrone backup restore <archive> --target <dir>`.
 
 `aurotrone doctor --fix` repairs index-only corruption in shared-state and agent
 databases when every `integrity_check` finding names missing, non-unique, or
 miscounted index entries. Doctor verifies table data without the damaged indexes,
-saves the database in an `o-index-recovery-*` directory beside it, runs
+saves the database in an `aurotrone-index-recovery-*` directory beside it, runs
 `REINDEX`, and prints the backup path and the rebuilt indexes. Page or b-tree
 damage and unreadable table data are refused: preserve the database and its WAL,
 then restore a verified backup or use SQLite recovery.

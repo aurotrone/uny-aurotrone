@@ -21,7 +21,7 @@ import type {
   InternalSessionEntry as SessionEntry,
   SessionProfileInvolvement,
 } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { looksLikeAvatarPath } from "../shared/avatar-policy.js";
 import { SESSIONS_LIST_OWNER_LIMIT } from "../shared/session-list-limits.js";
@@ -109,7 +109,7 @@ export function createSessionIdentityProjection() {
 
 export function projectSessionRowProfiles(input: {
   entry: SessionEntry | undefined;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   userProfileIdentityById: Map<string, SessionActorProfileIdentity | undefined>;
   configuredAgentIds?: ReadonlySet<string>;
   identityProjection?: SessionIdentityProjection;
@@ -163,7 +163,7 @@ export function resolveSessionProfileId(
 export function projectSessionParticipant(
   identity: SessionParticipantIdentity,
   profiles: Map<string, SessionActorProfileIdentity | undefined>,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ): SessionParticipant {
   if (identity.type === "agent" && cfg) {
     const agent = resolveAgentIdentity(cfg, identity.id);
@@ -213,7 +213,7 @@ export function projectSessionProfileInvolvements(
 export function projectSessionActor(
   actor: SessionActor | undefined,
   profiles: Map<string, SessionActorProfileIdentity | undefined> = new Map(),
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   profileProvenance = true,
 ): SessionCreatedActor | undefined {
   if (!actor) {
@@ -235,7 +235,7 @@ export function projectSessionActor(
 export function projectAssignableSessionOwner(
   actor: SessionActor | undefined,
   userProfileIdentityById: Map<string, SessionActorProfileIdentity | undefined>,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   configuredAgentIds?: ReadonlySet<string>,
   profileProvenance = true,
 ): SessionOwnerFacetIdentity | undefined {
@@ -263,7 +263,7 @@ export function projectAssignableSessionOwner(
 export function projectSessionOwner(
   entry: SessionEntry | undefined,
   userProfileIdentityById: Map<string, SessionActorProfileIdentity | undefined> | undefined,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   configuredAgentIds?: ReadonlySet<string>,
 ): (SessionOwner & { actor: SessionOwnerFacetIdentity }) | undefined {
   const persisted = entry?.owner;
@@ -289,7 +289,7 @@ export function projectSessionOwner(
 export function projectSessionParticipants(
   entry: SessionEntry | undefined,
   userProfileIdentityById: Map<string, SessionActorProfileIdentity | undefined> | undefined,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Map<string, SessionParticipant> {
   const identities = userProfileIdentityById ?? new Map();
   const participants = new Map<string, SessionParticipant>();

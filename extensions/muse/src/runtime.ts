@@ -8,8 +8,8 @@ import {
   spawnMspConnection,
   type SpawnedMspConnection,
 } from "@muse-code/sdk";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import musePackage from "../package.json" with { type: "json" };
 
 export type MuseOpenSession = {

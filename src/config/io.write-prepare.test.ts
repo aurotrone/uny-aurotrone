@@ -6,7 +6,7 @@ import { createConfigValidationFailedError } from "./io.write-errors.js";
 import { resolvePersistCandidateForWrite } from "./io.write-prepare.js";
 import { tryResolveLegacyCompatibilityAgentId } from "./legacy.default-agent-owner.js";
 import { setConfigResolutionFacts } from "./resolution-facts.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
 vi.unmock("../agents/agent-scope-config.js");
 
@@ -558,7 +558,7 @@ describe("config io write prepare", () => {
     ["invalid array suffix", ["tools", "alsoAllow", "1abc"]],
     ["prototype key", ["commands", "__proto__"]],
   ] as const)("treats %s unset paths as immutable no-ops", (_name, unsetPath) => {
-    const input: OConfig = {
+    const input: AurotroneConfig = {
       gateway: { mode: "local" },
       commands: { ownerDisplay: "hash" },
       tools: { alsoAllow: ["exec", "fetch"] },

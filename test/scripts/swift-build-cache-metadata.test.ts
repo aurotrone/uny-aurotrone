@@ -50,7 +50,7 @@ function setTime(time: bigint, ...files: string[]) {
 }
 
 function fixture(profile: "macos" | "ios" = "macos") {
-  const root = tempDirs.make("o-swift-cache-metadata-");
+  const root = tempDirs.make("aurotrone-swift-cache-metadata-");
   const at = (relative: string) => path.join(root, relative);
   const input = (relative: string, content?: string) => writeInput(root, relative, content);
   const metadata = at(profile === "ios" ? "apps/ios/build/ci-input-metadata.json" : metadataPath);
@@ -68,8 +68,8 @@ describe.skipIf(process.platform === "win32")("Swift build-cache input metadata"
     const { input, run } = fixture("ios");
     const unchanged = [
       "apps/ios/Sources/Feature.swift",
-      "apps/shared/OKit/Plugins/GenerateGatewayProtocol/plugin.swift",
-      "apps/macos/Tests/OIPCTests/AsyncTestGate.swift",
+      "apps/shared/AurotroneKit/Plugins/GenerateGatewayProtocol/plugin.swift",
+      "apps/macos/Tests/AurotroneIPCTests/AsyncTestGate.swift",
     ].map((relative) => input(relative));
     const changed = input("apps/ios/Sources/Changed.swift", "before\n");
     const version = input("apps/ios/build/Version.xcconfig", "CURRENT_PROJECT_VERSION = 1\n");
@@ -87,8 +87,8 @@ describe.skipIf(process.platform === "win32")("Swift build-cache input metadata"
   it("restores original nanoseconds only for byte-identical current inputs", () => {
     const { at, input, source, run } = fixture();
     const sharedFixtures = [
-      "apps/shared/OKit/Tests/OKitTests/GatewayTLSStoreFixture.swift",
-      "apps/shared/OKit/Tests/OKitTests/NativeGatewayWebSocketFixture.swift",
+      "apps/shared/AurotroneKit/Tests/AurotroneKitTests/GatewayTLSStoreFixture.swift",
+      "apps/shared/AurotroneKit/Tests/AurotroneKitTests/NativeGatewayWebSocketFixture.swift",
     ];
     const unchanged = [
       sourcePath,
@@ -97,7 +97,7 @@ describe.skipIf(process.platform === "win32")("Swift build-cache input metadata"
     ];
     setTime(originalTime, ...unchanged.slice(1).map((relative) => input(relative)));
     const sharedFixtureLinks = sharedFixtures.map((sharedFixture) => {
-      const link = at(`apps/macos/Tests/OIPCTests/${path.basename(sharedFixture)}`);
+      const link = at(`apps/macos/Tests/AurotroneIPCTests/${path.basename(sharedFixture)}`);
       fs.mkdirSync(path.dirname(link), { recursive: true });
       fs.symlinkSync(path.relative(path.dirname(link), at(sharedFixture)), link);
       return link;
@@ -151,7 +151,7 @@ describe.skipIf(process.platform === "win32")("Swift build-cache input metadata"
     const { at, input, source, metadata, run } = fixture();
     run("record");
     const artifact = JSON.parse(fs.readFileSync(metadata, "utf8"));
-    const outside = tempDirs.make("o-swift-cache-outside-");
+    const outside = tempDirs.make("aurotrone-swift-cache-outside-");
     const external = writeInput(outside, "Feature.swift");
     for (const relative of [
       external,

@@ -1,12 +1,12 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
 import "./discussions/session-authority.test-support.js";
 import {
   hasControlCommand,
   shouldComputeCommandAuthorized,
-} from "o/plugin-sdk/command-detection";
-import type { PluginRuntime } from "o/plugin-sdk/core";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { setLoggerOverride } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/command-detection";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { setLoggerOverride } from "aurotrone/plugin-sdk/runtime-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getClickClackDiscussionBindingStore,

@@ -10,7 +10,7 @@ import {
 } from "./gmail.js";
 import { createGmailConfig } from "./gmail.test-support.js";
 
-const baseConfig = createGmailConfig("o@gmail.com");
+const baseConfig = createGmailConfig("aurotrone@gmail.com");
 
 it("parses topic path", () => {
   const topic = buildTopicPath("proj", "topic");
@@ -49,7 +49,7 @@ it("builds watch serve log args without secrets", () => {
   }
   expect(args).toEqual(
     (
-      "gmail watch serve --account o@gmail.com --bind 127.0.0.1 --port 8788 " +
+      "gmail watch serve --account aurotrone@gmail.com --bind 127.0.0.1 --port 8788 " +
       "--path /gmail-pubsub --token-env AUROTRONE_GOG_WATCH_PUSH_TOKEN " +
       "--hook-token-env AUROTRONE_GOG_WATCH_HOOK_TOKEN --include-body --exclude-labels SPAM,TRASH,DRAFT,SENT " +
       "--max-bytes 20000"

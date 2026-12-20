@@ -178,7 +178,7 @@ type Fixture = {
 };
 
 function readPrMetadata(fixture: Fixture = {}, command = "pr_meta_json 42") {
-  const dir = tempDirs.make("o-pr-metadata-");
+  const dir = tempDirs.make("aurotrone-pr-metadata-");
   const script = (file: string, source: string) =>
     writeFileSync(join(dir, file), source, { mode: 0o755 });
   const gh = join(dir, "gh");
@@ -191,7 +191,7 @@ function readPrMetadata(fixture: Fixture = {}, command = "pr_meta_json 42") {
       `const fs = require("node:fs");
 const remove = fs.rmSync;
 fs.rmSync = (path, options) => {
-  if (/o-pr-gh-(git|input)-/.test(String(path))) {
+  if (/aurotrone-pr-gh-(git|input)-/.test(String(path))) {
     const error = new Error("Synthetic adapter cleanup failure");
     error.code = "EACCES";
     throw error;
@@ -445,7 +445,7 @@ it.each(["inherited", "buffer", "string", "empty", "ignored"] as const)(
       source === "string" || source === "empty"
         ? JSON.stringify(expected.toString())
         : `Buffer.from("${expected.toString("base64")}", "base64")`;
-    const stdinPath = join(tempDirs.make("o-pr-input-"), "stdin");
+    const stdinPath = join(tempDirs.make("aurotrone-pr-input-"), "stdin");
     writeFileSync(stdinPath, payload);
     const inputArgs = source === "string" ? '"--input=-"' : '"--input", "-"';
     const command =
@@ -1087,7 +1087,7 @@ it.each([
   "changed response parser",
   "changed Git invocation",
 ])("rejects %s snapshot code", (kind) => {
-  const root = tempDirs.make("o-pr-gh-snapshot-");
+  const root = tempDirs.make("aurotrone-pr-gh-snapshot-");
   for (const file of [
     "pr-lib/github.sh",
     "pr-lib/github.mjs",

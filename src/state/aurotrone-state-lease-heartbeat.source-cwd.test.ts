@@ -2,33 +2,33 @@ import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { expect, it } from "vitest";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { withTempDir } from "../test-utils/temp-dir.js";
-import { closeOStateDatabaseByPath } from "./o-state-db-cache.js";
-import { openOStateDatabase } from "./o-state-db.js";
+import { closeAurotroneStateDatabaseByPath } from "./aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 
 it("starts the real source heartbeat from a foreign cwd using the selected tsconfig", async () => {
-  await withOTestState({ label: "heartbeat-source-cwd" }, async (state) => {
-    const databasePath = openOStateDatabase({ env: state.env }).path;
-    closeOStateDatabaseByPath(databasePath);
+  await withAurotroneTestState({ label: "heartbeat-source-cwd" }, async (state) => {
+    const databasePath = openAurotroneStateDatabase({ env: state.env }).path;
+    closeAurotroneStateDatabaseByPath(databasePath);
     await withTempDir("heartbeat-source-cwd-", async (cwd) => {
-      const leaseModule = new URL("./o-state-lease.ts", import.meta.url).href;
-      const databaseModule = new URL("./o-state-db.ts", import.meta.url).href;
+      const leaseModule = new URL("./aurotrone-state-lease.ts", import.meta.url).href;
+      const databaseModule = new URL("./aurotrone-state-db.ts", import.meta.url).href;
       const script = `
         import assert from "node:assert/strict";
-        import { withOStateLease } from ${JSON.stringify(leaseModule)};
-        import { openOStateDatabase, closeOStateDatabaseForTest } from ${JSON.stringify(databaseModule)};
+        import { withAurotroneStateLease } from ${JSON.stringify(leaseModule)};
+        import { openAurotroneStateDatabase, closeAurotroneStateDatabaseForTest } from ${JSON.stringify(databaseModule)};
         try {
-          await withOStateLease({
+          await withAurotroneStateLease({
             scope: "core:heartbeat-source-cwd", key: "source",
             database: { scope: "shared", options: { env: process.env } },
             leaseMs: 10000, waitMs: 0, heartbeat: "worker",
           }, async (lease) => { lease.assertOwned(); });
-          const { db } = openOStateDatabase({ env: process.env });
+          const { db } = openAurotroneStateDatabase({ env: process.env });
           assert.equal(db.prepare("SELECT count(*) AS n FROM state_leases WHERE scope = ?")
             .get("core:heartbeat-source-cwd").n, 0);
           console.log("heartbeat settled");
-        } finally { closeOStateDatabaseForTest(); }
+        } finally { closeAurotroneStateDatabaseForTest(); }
       `;
       const { stdout } = await promisify(execFile)(
         process.execPath,

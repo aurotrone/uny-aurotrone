@@ -1,10 +1,10 @@
 import { expect, test } from "vitest";
 import { validateConfigObject, validateConfigObjectRaw } from "./validation-core.js";
 import { ModelsConfigSchema } from "./zod-schema.core.js";
-import { OSchema } from "./zod-schema.js";
+import { AurotroneSchema } from "./zod-schema.js";
 import { SessionSchema } from "./zod-schema.session.js";
 
-const accepts = (raw: unknown) => OSchema.safeParse(raw).success;
+const accepts = (raw: unknown) => AurotroneSchema.safeParse(raw).success;
 
 test("accepts opt-in proxy credit headers without changing the user principal header", () => {
   expect(
@@ -42,7 +42,7 @@ test.each([
 });
 
 function expectSchemaIssue(raw: unknown, path: string[], message?: string) {
-  const result = OSchema.safeParse(raw);
+  const result = AurotroneSchema.safeParse(raw);
   expect(result.error?.issues).toContainEqual(
     expect.objectContaining({
       path,
@@ -62,7 +62,7 @@ function validated(raw: unknown) {
 const trusted = {
   issuer: "https://example.cloudflareaccess.com",
   providerId: "verified-provider",
-  githubAccountIdClaim: "https://o.ai/github-account-id",
+  githubAccountIdClaim: "https://aurotrone.ai/github-account-id",
 };
 
 test.each([
@@ -295,7 +295,7 @@ test("rejects inherited realtime provider keys", () => {
 
 test("requires an explicit selection when multiple providers are configured", () => {
   const providers = { acme: { voiceId: "voice-acme" }, elevenlabs: { voiceId: "voice-eleven" } };
-  expect(() => OSchema.parse({ talk: { providers } })).toThrow(/talk\.provider|required/i);
+  expect(() => AurotroneSchema.parse({ talk: { providers } })).toThrow(/talk\.provider|required/i);
 });
 
 test("rejects a blank certPath", () => {
@@ -373,7 +373,7 @@ test.each(["read", "suggest", "send"] as const)(
     }
     for (const others of ["none", "write"]) {
       expect(
-        OSchema.safeParse(
+        AurotroneSchema.safeParse(
           rolesConfig({
             definitions: { guest: { ...validRole, sessions: { others, maxInvitedAccess } } },
           }),
@@ -405,11 +405,11 @@ test.each(["invitedTools", "invitedAlsoAllow"] as const)(
       ).toEqual({ ...sessions, [field]: [...new Set(invitedTools.map((name) => name.trim()))] });
     }
     for (const invitedTools of [null, "read", [123], [""], ["  "]]) {
-      expect(OSchema.safeParse(config({ ...sessions, [field]: invitedTools })).success).toBe(
+      expect(AurotroneSchema.safeParse(config({ ...sessions, [field]: invitedTools })).success).toBe(
         false,
       );
     }
-    expect(OSchema.safeParse(config({ others: "invited", [field]: ["read"] })).success).toBe(
+    expect(AurotroneSchema.safeParse(config({ others: "invited", [field]: ["read"] })).success).toBe(
       false,
     );
   },
@@ -448,7 +448,7 @@ test("validates invited permission only on roles that accept invitations", () =>
             },
           },
         };
-        expect(OSchema.safeParse(cfg).success).toBe(
+        expect(AurotroneSchema.safeParse(cfg).success).toBe(
           others === "invited" ||
             (maxInvitedAccess !== undefined && (others === "view" || others === "suggest")),
         );

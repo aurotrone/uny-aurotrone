@@ -4,7 +4,7 @@ import {
   listenLoopback,
 } from "../../test/helpers/gateway-integration-fixtures.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { Context, Model } from "../llm/types.js";
 
 function modelDefaults() {
@@ -43,8 +43,8 @@ export function completionContext(content = "Complete", timestamp = 1) {
 export function completionConfig(
   provider: string,
   modelProvider: ModelProviderConfig,
-  options: Omit<OConfig, "models"> = {},
-): OConfig {
+  options: Omit<AurotroneConfig, "models"> = {},
+): AurotroneConfig {
   return { ...options, models: { providers: { [provider]: modelProvider } } };
 }
 

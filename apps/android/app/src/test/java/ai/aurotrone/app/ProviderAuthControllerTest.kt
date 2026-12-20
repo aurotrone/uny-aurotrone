@@ -1,9 +1,9 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.gateway.GatewaySession
-import ai.o.app.i18n.joinedNativeText
-import ai.o.app.i18n.nativeText
-import ai.o.app.i18n.verbatimText
+import ai.aurotrone.app.gateway.GatewaySession
+import ai.aurotrone.app.i18n.joinedNativeText
+import ai.aurotrone.app.i18n.nativeText
+import ai.aurotrone.app.i18n.verbatimText
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -87,7 +87,7 @@ class ProviderAuthControllerTest {
             assertEquals(404 to null, get(target))
           }
           val current = "/oauth2callback?code=test&state=s1"
-          assertEquals(302 to "ai.o.signin://done", get(current))
+          assertEquals(302 to "ai.aurotrone.signin://done", get(current))
           assertEquals("http://127.0.0.1:$port$current", answer.await())
           assertTrue(server.isClosed)
         }

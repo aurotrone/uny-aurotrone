@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { captureRuntimeConfigAsyncReader } from "../../../config/config.js";
 import { resolvePhysicalSessionStorePath } from "../../../config/sessions/session-store-path.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { createSubagentRunRecord } from "../../subagent-test-fixtures.test-helpers.js";
 import { createAgentsWaitTool } from "../../tools/agents-wait-tool.js";
 import { subagentRuns } from "./subagent-registry-memory.js";
@@ -19,7 +19,7 @@ import {
 it.for(["crash", "shutdown"] as const)(
   "collects recorded child outcomes after %s",
   async (restart, { signal }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       await resetSubagentRegistryForTests({ persist: false });
       await captureRuntimeConfigAsyncReader()();
       const startedAt = Math.floor(performance.timeOrigin) - 1000;
@@ -123,7 +123,7 @@ it.for(["crash", "shutdown"] as const)(
 );
 
 it("restores legacy shutdown outcomes without reviving explicit Stop or delivered work", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     await resetSubagentRegistryForTests({ persist: false });
     await captureRuntimeConfigAsyncReader()();
     const endedAt = Math.floor(performance.timeOrigin) - 1000;

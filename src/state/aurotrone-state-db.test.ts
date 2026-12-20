@@ -38,23 +38,23 @@ import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { readRetainedAgentDeletionsFromDatabase } from "./agent-deletion-journal.read.js";
 import { readConfigMachineState } from "./config-machine-state.js";
 import { stateNativeProcessEntrypoints } from "./native-process-runtime.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import { listORegisteredAgentDatabases } from "./o-agent-db-registry.js";
-import { assertODatabasesReady } from "./o-database-preflight.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import { listAurotroneRegisteredAgentDatabases } from "./aurotrone-agent-db-registry.js";
+import { assertAurotroneDatabasesReady } from "./aurotrone-database-preflight.js";
 import {
   expectLiveReadSourceManifest,
   snapshotPreflightSourceManifest,
-} from "./o-database-preflight.test-support.js";
-import { seedODatabaseQuarantine } from "./o-quarantine-store.test-support.js";
-import { recordOStateDatabaseOpenFailure } from "./o-state-db-cache.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+} from "./aurotrone-database-preflight.test-support.js";
+import { seedAurotroneDatabaseQuarantine } from "./aurotrone-quarantine-store.test-support.js";
+import { recordAurotroneStateDatabaseOpenFailure } from "./aurotrone-state-db-cache.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import {
   createCorruptionRefusalStateDatabaseFixture,
   createDanglingSkillWorkshopReviewIndex,
   readDanglingSkillWorkshopReviewIndex,
-} from "./o-state-db-corruption.test-support.js";
-import * as stateRepair from "./o-state-db-doctor-repair.js";
-import { hasDanglingSkillWorkshopCollectionReviewIndex } from "./o-state-db-doctor-schema.js";
+} from "./aurotrone-state-db-corruption.test-support.js";
+import * as stateRepair from "./aurotrone-state-db-doctor-repair.js";
+import { hasDanglingSkillWorkshopCollectionReviewIndex } from "./aurotrone-state-db-doctor-schema.js";
 import {
   downgradeWorkerPlacementsToV7,
   expectedStateMigrationsFromV27,
@@ -62,33 +62,33 @@ import {
   markStateDatabaseVersion,
   materializeV2026_7_1_2StateDatabase,
   V2026_7_1_2_STATE_MIGRATION_CHANGES,
-} from "./o-state-db-historical-fixtures.test-support.js";
-import { runHotRollbackJournalRecoveryProbe } from "./o-state-db-hot-journal.test-support.js";
-import { prepareStateDatabaseSchemaRepair } from "./o-state-db-maintenance.js";
-import { ensureGitHubPublicationSchema } from "./o-state-db-schema-additive.js";
-import { OStateDatabaseSchemaMigrationRequiredError } from "./o-state-db-schema-migration-required.js";
+} from "./aurotrone-state-db-historical-fixtures.test-support.js";
+import { runHotRollbackJournalRecoveryProbe } from "./aurotrone-state-db-hot-journal.test-support.js";
+import { prepareStateDatabaseSchemaRepair } from "./aurotrone-state-db-maintenance.js";
+import { ensureGitHubPublicationSchema } from "./aurotrone-state-db-schema-additive.js";
+import { AurotroneStateDatabaseSchemaMigrationRequiredError } from "./aurotrone-state-db-schema-migration-required.js";
 import {
-  assertOStateDatabaseForMaintenance,
-  clearOStateDatabaseOpenFailure,
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  detectOStateDatabaseSchemaMigrations,
-  openExistingOStateDatabaseReadOnly,
-  openOStateDatabase,
-  repairOStateDatabaseReadabilityForDoctor,
-  repairOStateDatabaseSchema,
-  prepareOStateDatabaseSchema,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import { getOStateRuntimeSchema } from "./o-state-schema-compatibility.js";
-import { STATE_SCHEMA_11_TO_10_TABLES_SQL } from "./o-state-schema-v11-retirement.test-support.js";
-import { STATE_SCHEMA_12_TO_11_DOWNGRADE_SQL } from "./o-state-schema-v12-foldin.test-support.js";
+  assertAurotroneStateDatabaseForMaintenance,
+  clearAurotroneStateDatabaseOpenFailure,
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  detectAurotroneStateDatabaseSchemaMigrations,
+  openExistingAurotroneStateDatabaseReadOnly,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseReadabilityForDoctor,
+  repairAurotroneStateDatabaseSchema,
+  prepareAurotroneStateDatabaseSchema,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { getAurotroneStateRuntimeSchema } from "./aurotrone-state-schema-compatibility.js";
+import { STATE_SCHEMA_11_TO_10_TABLES_SQL } from "./aurotrone-state-schema-v11-retirement.test-support.js";
+import { STATE_SCHEMA_12_TO_11_DOWNGRADE_SQL } from "./aurotrone-state-schema-v12-foldin.test-support.js";
 import {
   seedLegacyWideRowSubagentRun,
   STATE_SCHEMA_13_TO_12_DOWNGRADE_SQL,
-} from "./o-state-schema-v13-widerow.test-support.js";
-import { removePreparedWorkerOwnershipColumns } from "./o-state-schema-v17.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+} from "./aurotrone-state-schema-v13-widerow.test-support.js";
+import { removePreparedWorkerOwnershipColumns } from "./aurotrone-state-schema-v17.test-support.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
@@ -97,7 +97,7 @@ import {
   expectStateSchemaMigrationRequired,
   expectStateSchemaRepair as expectRepair,
   withStateMigrationBackupForTest,
-} from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-schema.test-support.js";
 import { createUnsafeIndexDrift } from "./sqlite-index-drift.test-support.js";
 import {
   collectSqliteSchemaShape,
@@ -126,8 +126,8 @@ const fixtureLifetime = createFixtureLifetime();
 const processTempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     await fixtureLifetime.cleanup();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     stateDbLogInfo.mockClear();
     vi.restoreAllMocks();
     cleanup();
@@ -207,10 +207,10 @@ function withReadOnlyDatabase(pathname: string, read: (database: DatabaseSync) =
 }
 
 function expectMigrations(
-  options: Parameters<typeof detectOStateDatabaseSchemaMigrations>[0],
+  options: Parameters<typeof detectAurotroneStateDatabaseSchemaMigrations>[0],
   pathname: string,
 ) {
-  const migrations = detectOStateDatabaseSchemaMigrations(options);
+  const migrations = detectAurotroneStateDatabaseSchemaMigrations(options);
   return {
     exactly: (...kinds: string[]) =>
       expect(migrations).toEqual(kinds.map((kind) => ({ kind, path: pathname }))),
@@ -228,7 +228,7 @@ function expectAbsent(database: SqlConnection, ...names: string[]) {
 function recoveryArtifacts(databasePath: string) {
   return fs
     .readdirSync(path.dirname(databasePath))
-    .filter((name) => name.startsWith("o-task-delivery-recovery-"));
+    .filter((name) => name.startsWith("aurotrone-task-delivery-recovery-"));
 }
 
 function expectIntegrity(database: SqlConnection) {
@@ -259,7 +259,7 @@ function createStateFixture(
 }
 
 function createTempStateDir(): string {
-  return makeTempDir(stateDbTempDirs, "o-state-db-");
+  return makeTempDir(stateDbTempDirs, "aurotrone-state-db-");
 }
 
 const LEGACY_SESSION_WATCH_SCHEMA_VERSION = 3;
@@ -425,7 +425,7 @@ function seedLegacySessionWatchCursorSchema(stateDir: string) {
 }
 
 function createLegacyAuditStateDatabase(stateDir: string): string {
-  const databasePath = path.join(stateDir, "state", "o.sqlite");
+  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   withDatabase(databasePath, (db) => {
     restorePreTemplateStateIdentifiersForTest(db);
@@ -452,7 +452,7 @@ function materializeCurrentStateDatabase(stateDir: string): string {
   if (!canonicalStateDatabaseTemplatePath) {
     throw new Error("canonical state database template was not initialized");
   }
-  const databasePath = resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir });
+  const databasePath = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir });
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   fs.copyFileSync(canonicalStateDatabaseTemplatePath, databasePath);
   const { DatabaseSync } = requireNodeSqlite();
@@ -570,15 +570,15 @@ function insertTaskRunProbe(database: DatabaseSync, taskId: string): void {
 beforeAll(() => {
   shippedStateDatabasePath = materializeV2026_7_1_2StateDatabase(createTempStateDir()).databasePath;
   const stateDir = createTempStateDir();
-  canonicalStateDatabaseTemplatePath = openOStateDatabase({
+  canonicalStateDatabaseTemplatePath = openAurotroneStateDatabase({
     env: { AUROTRONE_STATE_DIR: stateDir },
   }).path;
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 afterAll(async () => {
   await fixtureLifetime.cleanup();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   cleanupTempDirs(stateDbTempDirs);
 });
 
@@ -616,8 +616,8 @@ describe("aurotrone state database", () => {
       defensiveProbe.close();
 
       const refusal = /legacy-workshop-review-index.*aurotrone doctor --fix/u;
-      expect(() => openOStateDatabase(options)).toThrow(refusal);
-      await expect(prepareOStateDatabaseSchema(options)).rejects.toThrow(refusal);
+      expect(() => openAurotroneStateDatabase(options)).toThrow(refusal);
+      await expect(prepareAurotroneStateDatabaseSchema(options)).rejects.toThrow(refusal);
       expect(readDanglingSkillWorkshopReviewIndex(databasePath)).toMatchObject({ rootpage });
 
       const catalogChange = "Removed dangling legacy Skill Workshop review index";
@@ -631,8 +631,8 @@ describe("aurotrone state database", () => {
       }
       const { changes, warnings } = await withStateMigrationBackupForTest(options, () =>
         mode === "sync SDK"
-          ? repairOStateDatabaseSchema(options)
-          : prepareOStateDatabaseSchema(options, "doctor"),
+          ? repairAurotroneStateDatabaseSchema(options)
+          : prepareAurotroneStateDatabaseSchema(options, "doctor"),
       );
       expect(warnings).toEqual([]);
       expect(changes).toContain("Recorded prepared worker ownership and one-use lifecycle (v17)");
@@ -650,7 +650,7 @@ describe("aurotrone state database", () => {
         expectCurrentStateVersion(repaired);
         expect(readDanglingSkillWorkshopReviewIndex(databasePath)).toBeUndefined();
       });
-      expect(() => openOStateDatabase(options)).not.toThrow();
+      expect(() => openAurotroneStateDatabase(options)).not.toThrow();
     },
   );
 
@@ -666,7 +666,7 @@ describe("aurotrone state database", () => {
       const sourcePath = materializeCorruptionRefusalStateDatabase(
         generationBound ? createTempStateDir() : stateDir,
       );
-      const databasePath = resolveOStateSqlitePath(options.env);
+      const databasePath = resolveAurotroneStateSqlitePath(options.env);
       if (generationBound) {
         withDatabase(sourcePath, (writer) => {
           writer.enableDefensive?.(false);
@@ -692,7 +692,7 @@ describe("aurotrone state database", () => {
       const generation = generationBound ? before : undefined;
       const reason = "previously verified damage outside Workshop";
       if (refusal === "persisted") {
-        seedODatabaseQuarantine({
+        seedAurotroneDatabaseQuarantine({
           env: options.env,
           kind: "state",
           path: databasePath,
@@ -702,10 +702,10 @@ describe("aurotrone state database", () => {
       } else {
         const error = new Error(reason);
         error.name = "SqliteIntegrityError";
-        recordOStateDatabaseOpenFailure(databasePath, error);
+        recordAurotroneStateDatabaseOpenFailure(databasePath, error);
       }
 
-      await expect(repairOStateDatabaseReadabilityForDoctor(options)).rejects.toThrow(
+      await expect(repairAurotroneStateDatabaseReadabilityForDoctor(options)).rejects.toThrow(
         reason,
       );
       expect(readStableSqliteFileGeneration(databasePath)).toEqual(before);
@@ -714,7 +714,7 @@ describe("aurotrone state database", () => {
         deepStrictEqual(fs.readFileSync(`${databasePath}-wal`), beforeWal);
       }
       expect(fs.existsSync(`${databasePath}-shm`)).toBe(false);
-      expect(() => openOStateDatabase(options)).toThrow(reason);
+      expect(() => openAurotroneStateDatabase(options)).toThrow(reason);
     },
   );
 
@@ -727,7 +727,7 @@ describe("aurotrone state database", () => {
     const rootpage = createDanglingSkillWorkshopReviewIndex(databasePath);
     const before = fs.readFileSync(databasePath);
 
-    expect(await repairOStateDatabaseReadabilityForDoctor(options)).toEqual({
+    expect(await repairAurotroneStateDatabaseReadabilityForDoctor(options)).toEqual({
       changes: [],
       warnings: [expect.stringMatching(/schema role agent; expected global/)],
     });
@@ -775,8 +775,8 @@ describe("aurotrone state database", () => {
 
     expectMigrations(options, databasePath).contains("worker-placement-execution-mode-v8");
 
-    await withStateMigrationBackupForTest(options, () => openOStateDatabase(options));
-    const migrated = openOStateDatabase(options);
+    await withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options));
+    const migrated = openAurotroneStateDatabase(options);
     expectCurrentStateVersion(requireNativeSqliteDatabase(migrated.db));
     expectRecord(migrated.db, "worker_session_placements", {
       session_id: "legacy-session",
@@ -800,41 +800,41 @@ describe("aurotrone state database", () => {
       const foreignStateDir = createTempStateDir();
       const env = { AUROTRONE_STATE_DIR: stateDir };
       const databasePath = materializeCurrentStateDatabase(stateDir);
-      const inRootPath = path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+      const inRootPath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
       const dualInRootPath = path.join(
         stateDir,
         "agents",
         "dual",
         "agent",
-        "o-agent.sqlite",
+        "aurotrone-agent.sqlite",
       );
       const dualForeignPath = path.join(
         foreignStateDir,
         "agents",
         "dual",
         "agent",
-        "o-agent.sqlite",
+        "aurotrone-agent.sqlite",
       );
       const copiedForeignPath = path.join(
         foreignStateDir,
         "agents",
         "copied",
         "agent",
-        "o-agent.sqlite",
+        "aurotrone-agent.sqlite",
       );
       const copiedInRootPath = path.join(
         stateDir,
         "agents",
         "copied",
         "agent",
-        "o-agent.sqlite",
+        "aurotrone-agent.sqlite",
       );
       const preservedDefaultPath = path.join(
         foreignStateDir,
         "agents",
         "preserved",
         "agent",
-        "o-agent.sqlite",
+        "aurotrone-agent.sqlite",
       );
       const externalPath = path.join(foreignStateDir, "explicit", "external.sqlite");
       fs.mkdirSync(path.dirname(dualInRootPath), { recursive: true });
@@ -862,13 +862,13 @@ describe("aurotrone state database", () => {
     `);
       legacy.close();
 
-      expect(detectOStateDatabaseSchemaMigrations({ env })).toContainEqual({
+      expect(detectAurotroneStateDatabaseSchemaMigrations({ env })).toContainEqual({
         kind: "agent-databases-relative-paths-v9",
         path: databasePath,
       });
       expect(
         await withStateMigrationBackupForTest({ env }, () =>
-          repairOStateDatabaseSchema({ env }),
+          repairAurotroneStateDatabaseSchema({ env }),
         ),
       ).toEqual({
         changes: [
@@ -882,7 +882,7 @@ describe("aurotrone state database", () => {
         ],
         warnings: [],
       });
-      const migrated = openOStateDatabase({ env });
+      const migrated = openAurotroneStateDatabase({ env });
       expectCurrentStateVersion(requireNativeSqliteDatabase(migrated.db));
       expectRows(
         migrated.db,
@@ -890,16 +890,16 @@ describe("aurotrone state database", () => {
       ).toEqual([
         {
           agent_id: "copied",
-          path: path.join("agents", "copied", "agent", "o-agent.sqlite"),
+          path: path.join("agents", "copied", "agent", "aurotrone-agent.sqlite"),
         },
         {
           agent_id: "dual",
-          path: path.join("agents", "dual", "agent", "o-agent.sqlite"),
+          path: path.join("agents", "dual", "agent", "aurotrone-agent.sqlite"),
         },
         { agent_id: "external", path: externalPath },
         {
           agent_id: "main",
-          path: path.join("agents", "main", "agent", "o-agent.sqlite"),
+          path: path.join("agents", "main", "agent", "aurotrone-agent.sqlite"),
         },
         { agent_id: "preserved", path: preservedDefaultPath },
       ]);
@@ -913,11 +913,11 @@ describe("aurotrone state database", () => {
       expectRows(migrated.db, "SELECT DISTINCT schema_version FROM agent_databases").toEqual([
         { schema_version: agentSchemaVersion },
       ]);
-      expect(listORegisteredAgentDatabases({ env })).toEqual(
+      expect(listAurotroneRegisteredAgentDatabases({ env })).toEqual(
         agentSchemaVersion === AUROTRONE_AGENT_SCHEMA_VERSION ? expected : [],
       );
       expect(
-        listORegisteredAgentDatabases({ env, includeIncompatibleSchemaVersions: true }),
+        listAurotroneRegisteredAgentDatabases({ env, includeIncompatibleSchemaVersions: true }),
       ).toEqual(expected);
     },
   );
@@ -973,8 +973,8 @@ describe("aurotrone state database", () => {
     expectMigrations(options, databasePath).contains("state-table-retirement-v11");
     expectMigrations(options, databasePath).contains("singleton-state-foldin-v12");
 
-    await withStateMigrationBackupForTest(options, () => openOStateDatabase(options));
-    const migrated = openOStateDatabase(options);
+    await withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options));
+    const migrated = openAurotroneStateDatabase(options);
     expectCurrentStateVersion(requireNativeSqliteDatabase(migrated.db));
     expectAbsent(
       migrated.db,
@@ -1054,12 +1054,12 @@ describe("aurotrone state database", () => {
           gateway_cloudflare_access_json, installed_apps_sharing, updated_at_ms
         ) VALUES (
           'current', 1, 'node-42', 'retired-token', 'Build Node', 'gateway.example',
-          443, 1, 'fingerprint-42', '/o-gw',
+          443, 1, 'fingerprint-42', '/aurotrone-gw',
           '{"clientId":"access-id","clientSecret":"access-secret"}', 1, 700
         );
         INSERT INTO web_push_vapid_keys (
           key_id, public_key, private_key, subject, updated_at_ms
-        ) VALUES ('default', 'public-vapid-key', 'private-vapid-key', 'https://o.ai', 800);
+        ) VALUES ('default', 'public-vapid-key', 'private-vapid-key', 'https://aurotrone.ai', 800);
         INSERT INTO tui_last_sessions (scope_key, session_key, updated_at)
           VALUES ('cached-scope', 'agent:main:cached', 900);
       `);
@@ -1075,7 +1075,7 @@ describe("aurotrone state database", () => {
       "Migrated released starter tables and provenance to canonical Template names (v36)",
     ]);
 
-    const migrated = openOStateDatabase(options);
+    const migrated = openAurotroneStateDatabase(options);
     expectCurrentStateVersion(requireNativeSqliteDatabase(migrated.db));
     expectAbsent(migrated.db, ...FOLDED_STATE_TABLES_V12);
     expect(readConfigMachineState("update.checkState", options)).toEqual({
@@ -1134,7 +1134,7 @@ describe("aurotrone state database", () => {
           port: 443,
           tls: true,
           tlsFingerprint: "fingerprint-42",
-          contextPath: "/o-gw",
+          contextPath: "/aurotrone-gw",
           cloudflareAccess: { clientId: "access-id", clientSecret: "access-secret" },
         },
         installedAppsSharing: true,
@@ -1145,7 +1145,7 @@ describe("aurotrone state database", () => {
       value: {
         publicKey: "public-vapid-key",
         privateKey: "private-vapid-key",
-        subject: "https://o.ai",
+        subject: "https://aurotrone.ai",
       },
       updatedAtMs: 800,
     });
@@ -1294,7 +1294,7 @@ describe("aurotrone state database", () => {
       "Confirmed worker-loss predecessor metadata (v42)",
     ]);
 
-    const migrated = openOStateDatabase(options);
+    const migrated = openAurotroneStateDatabase(options);
     expectCurrentStateVersion(requireNativeSqliteDatabase(migrated.db));
     expect(
       collectSqliteSchemaShape(requireNativeSqliteDatabase(migrated.db))
@@ -1425,7 +1425,7 @@ describe("aurotrone state database", () => {
               WHERE type = 'table' AND name IN ('auth_profile_stores', 'auth_profile_state')`,
     ).toEqual([]);
     expectRows(migrated.db, "PRAGMA foreign_key_check").toEqual([]);
-    expect(detectOStateDatabaseSchemaMigrations(options)).toEqual([]);
+    expect(detectAurotroneStateDatabaseSchemaMigrations(options)).toEqual([]);
   });
 
   it("preserves cron delivery when recovering v12 enabled state through runtime open", async () => {
@@ -1466,8 +1466,8 @@ describe("aurotrone state database", () => {
     }
     legacy.close();
 
-    await withStateMigrationBackupForTest(options, () => openOStateDatabase(options));
-    const migrated = openOStateDatabase(options);
+    await withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options));
+    const migrated = openAurotroneStateDatabase(options);
     const loaded = loadedCronStoreFromRows(loadCronRows(migrated.db, storeKey)).store.jobs;
     expect(loaded).toEqual(jobs);
     for (const job of loaded) {
@@ -1498,24 +1498,24 @@ describe("aurotrone state database", () => {
     expect(
       (
         await withStateMigrationBackupForTest(options, () =>
-          repairOStateDatabaseSchema(options),
+          repairAurotroneStateDatabaseSchema(options),
         )
       ).changes,
     ).toContain("Consolidated shared state tables (v13)");
 
-    const migrated = openOStateDatabase(options);
+    const migrated = openAurotroneStateDatabase(options);
     expectRecords(migrated.db, "cron_jobs ORDER BY sort_order, job_id", [
       { job_id: "malformed-job", job_json: "{", state_json: "{}" },
       { job_id: "malformed-state", job_json: '{"id":"malformed-state"}', state_json: "[]" },
     ]);
     expectIntegrity(migrated.db);
     expectRows(migrated.db, "PRAGMA foreign_key_check").toEqual([]);
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     expectRow(
-      openOStateDatabase(options).db,
+      openAurotroneStateDatabase(options).db,
       "SELECT COUNT(*) AS count FROM cron_jobs",
     ).toEqual({ count: 2 });
-    expect(detectOStateDatabaseSchemaMigrations(options)).toEqual([]);
+    expect(detectAurotroneStateDatabaseSchemaMigrations(options)).toEqual([]);
   });
 
   it("logs a destructive retirement only after the schema transaction commits", async () => {
@@ -1531,7 +1531,7 @@ describe("aurotrone state database", () => {
     });
 
     await expect(
-      withStateMigrationBackupForTest(options, () => openOStateDatabase(options)),
+      withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options)),
     ).rejects.toThrow(/forced migration rollback/);
     expect(stateDbLogInfo).not.toHaveBeenCalledWith(
       "Discarded retired shared-state commitments rows, table, and indexes",
@@ -1553,14 +1553,14 @@ describe("aurotrone state database", () => {
     early.close();
 
     const result = await withStateMigrationBackupForTest(options, () =>
-      repairOStateDatabaseSchema(options),
+      repairAurotroneStateDatabaseSchema(options),
     );
     expect(result.warnings).toEqual([]);
     expect(result.changes).toContain(
       "Discarded retired shared-state commitments rows, table, and indexes",
     );
 
-    const migrated = openOStateDatabase(options);
+    const migrated = openAurotroneStateDatabase(options);
     expectCurrentStateVersion(requireNativeSqliteDatabase(migrated.db));
     expectAbsent(migrated.db, "commitments");
   });
@@ -1572,7 +1572,7 @@ describe("aurotrone state database", () => {
     expect(fixture.compressedSha256).toBe(V2026_7_1_2_STATE_FIXTURE_GZIP_SHA256);
     expect(fixture.rawSha256).toBe(V2026_7_1_2_STATE_FIXTURE_RAW_SHA256);
 
-    expect(detectOStateDatabaseSchemaMigrations(options)).toEqual([
+    expect(detectAurotroneStateDatabaseSchemaMigrations(options)).toEqual([
       { kind: "commitments-retirement-v7", path: fixture.databasePath },
       { kind: "state-table-retirement-v10", path: fixture.databasePath },
       { kind: "state-table-retirement-v11", path: fixture.databasePath },
@@ -1588,13 +1588,13 @@ describe("aurotrone state database", () => {
       { kind: "audit-events-v2", path: fixture.databasePath },
       { kind: "strict-tables-v3", path: fixture.databasePath },
     ]);
-    expectStateSchemaMigrationRequired(() => openOStateDatabase(options), {
+    expectStateSchemaMigrationRequired(() => openAurotroneStateDatabase(options), {
       kind: "audit-events-v2",
       pathname: fixture.databasePath,
     });
 
     await expectRepair(options, V2026_7_1_2_STATE_MIGRATION_CHANGES);
-    const migrated = openOStateDatabase(options);
+    const migrated = openAurotroneStateDatabase(options);
     const native = requireNativeSqliteDatabase(migrated.db);
     expectCurrentStateVersion(native);
     expectRows(native, "PRAGMA integrity_check").toEqual([{ integrity_check: "ok" }]);
@@ -1662,10 +1662,10 @@ describe("aurotrone state database", () => {
             ORDER BY type, name`,
     ).toEqual([]);
 
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     await expectRepair(options, []);
-    expect(detectOStateDatabaseSchemaMigrations(options)).toEqual([]);
-    const reopened = openOStateDatabase(options);
+    expect(detectAurotroneStateDatabaseSchemaMigrations(options)).toEqual([]);
+    const reopened = openAurotroneStateDatabase(options);
     expectRows(reopened.db, "PRAGMA integrity_check").toEqual([{ integrity_check: "ok" }]);
     expectRows(reopened.db, "PRAGMA foreign_key_check").toEqual([]);
     expectV2026_7_1_2CronHistoryPreserved(reopened.db);
@@ -1685,7 +1685,7 @@ describe("aurotrone state database", () => {
     });
 
     const result = await withStateMigrationBackupForTest(options, () =>
-      repairOStateDatabaseSchema(options),
+      repairAurotroneStateDatabaseSchema(options),
     );
     expect(result.changes).toEqual([]);
     expect(result.warnings.join("\n")).toMatch(/referenced by table sqliteX_dependents/iu);
@@ -1731,7 +1731,7 @@ describe("aurotrone state database", () => {
       });
 
       await expect(
-        withStateMigrationBackupForTest(options, () => openOStateDatabase(options)),
+        withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options)),
       ).rejects.toThrow(error);
 
       withReadOnlyDatabase(databasePath, (preserved) => {
@@ -1758,7 +1758,7 @@ describe("aurotrone state database", () => {
       before.prepare("UPDATE schema_meta SET updated_at = 123 WHERE meta_key = 'primary'").run();
     });
 
-    expect(await prepareOStateDatabaseSchema(options)).toEqual({
+    expect(await prepareAurotroneStateDatabaseSchema(options)).toEqual({
       changes: [],
       warnings: [],
     });
@@ -1775,7 +1775,7 @@ describe("aurotrone state database", () => {
     const options = { env: { AUROTRONE_STATE_DIR: stateDir } };
     const seeded = seedLegacySessionWatchCursorSchema(stateDir);
 
-    expect(detectOStateDatabaseSchemaMigrations(options)).toEqual([
+    expect(detectAurotroneStateDatabaseSchemaMigrations(options)).toEqual([
       { kind: "creator-namespace-v14", path: seeded.databasePath },
       { kind: "predicate-columns-v21", path: seeded.databasePath },
       { kind: "portable-identity-columns-v22", path: seeded.databasePath },
@@ -1796,14 +1796,14 @@ describe("aurotrone state database", () => {
       "Confirmed worker-loss predecessor metadata (v42)",
     ]);
 
-    const migrated = openOStateDatabase(options);
+    const migrated = openAurotroneStateDatabase(options);
     expectRecords(
       migrated.db,
       "session_watch_cursors ORDER BY target_session_key",
       seeded.expected,
     );
     expectCurrentStateVersion(requireNativeSqliteDatabase(migrated.db));
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     await expectRepair(options, []);
   });
 
@@ -1816,7 +1816,7 @@ describe("aurotrone state database", () => {
       expectCurrentStateVersion(previousV9);
     });
 
-    const beforeFirstUse = await openExistingOStateDatabaseReadOnly({ path: databasePath });
+    const beforeFirstUse = await openExistingAurotroneStateDatabaseReadOnly({ path: databasePath });
     expect(
       beforeFirstUse?.db
         .prepare("SELECT name FROM sqlite_schema WHERE name = 'github_publication_requests'")
@@ -1824,7 +1824,7 @@ describe("aurotrone state database", () => {
     ).toBeUndefined();
     beforeFirstUse?.walMaintenance.close();
 
-    const currentSchema = openOStateDatabase(options);
+    const currentSchema = openAurotroneStateDatabase(options);
     expectCurrentStateVersion(requireNativeSqliteDatabase(currentSchema.db));
     ensureGitHubPublicationSchema(currentSchema.db);
     expectRecords(
@@ -1839,17 +1839,17 @@ describe("aurotrone state database", () => {
       assertSqliteSchemaContains(
         requireNativeSqliteDatabase(currentSchema.db),
         "previous v9 reader",
-        getOStateRuntimeSchema({ includeVersionLazyAdditiveTables: false }),
+        getAurotroneStateRuntimeSchema({ includeVersionLazyAdditiveTables: false }),
       ),
     ).not.toThrow();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
 
-    const reopened = openOStateDatabase(options);
+    const reopened = openAurotroneStateDatabase(options);
     expect(() =>
-      assertOStateDatabaseForMaintenance(reopened.db, { pathname: reopened.path }),
+      assertAurotroneStateDatabaseForMaintenance(reopened.db, { pathname: reopened.path }),
     ).not.toThrow();
-    closeOStateDatabaseForTest();
-    const readOnly = await openExistingOStateDatabaseReadOnly({ path: databasePath });
+    closeAurotroneStateDatabaseForTest();
+    const readOnly = await openExistingAurotroneStateDatabaseReadOnly({ path: databasePath });
     expect(readOnly?.db.prepare("PRAGMA integrity_check").get()).toEqual({
       integrity_check: "ok",
     });
@@ -1869,7 +1869,7 @@ describe("aurotrone state database", () => {
       drifted.close();
 
       await expect(
-        withStateMigrationBackupForTest(options, () => openOStateDatabase(options)),
+        withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options)),
       ).rejects.toThrow(/missing table apns_registration_tombstones/iu);
       const refusal = {
         changes: [],
@@ -1879,7 +1879,7 @@ describe("aurotrone state database", () => {
       };
       expect(
         await withStateMigrationBackupForTest(options, () =>
-          repairOStateDatabaseSchema(options),
+          repairAurotroneStateDatabaseSchema(options),
         ),
       ).toEqual(refusal);
 
@@ -1893,7 +1893,7 @@ describe("aurotrone state database", () => {
   it("rejects a missing stable v5 table before migration through startup admission", async () => {
     const { stateDir, options, databasePath } = createStateFixture();
     const ready = () =>
-      assertODatabasesReady({ env: options.env, operation: "gateway-startup", config: {} });
+      assertAurotroneDatabasesReady({ env: options.env, operation: "gateway-startup", config: {} });
 
     {
       const intact = openNativeDatabase(databasePath);
@@ -1938,8 +1938,8 @@ describe("aurotrone state database", () => {
     `);
     });
 
-    const caught = captureFailure(() => openOStateDatabase(options));
-    expect(caught).not.toBeInstanceOf(OStateDatabaseSchemaMigrationRequiredError);
+    const caught = captureFailure(() => openAurotroneStateDatabase(options));
+    expect(caught).not.toBeInstanceOf(AurotroneStateDatabaseSchemaMigrationRequiredError);
     expect(caught).toBeInstanceOf(Error);
     expect((caught as Error).message).toContain("unsupported agent database registry schema");
   });
@@ -1980,16 +1980,16 @@ describe("aurotrone state database", () => {
     `);
     }, createLegacyAuditStateDatabase);
 
-    expect(detectOStateDatabaseSchemaMigrations(options)).toEqual([
+    expect(detectAurotroneStateDatabaseSchemaMigrations(options)).toEqual([
       { kind: "subagent-operator-recovery-v25", path: databasePath },
       ...expectedStateMigrationsFromV27(databasePath),
     ]);
 
-    await withStateMigrationBackupForTest(options, () => openOStateDatabase(options));
-    closeOStateDatabaseForTest();
+    await withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options));
+    closeAurotroneStateDatabaseForTest();
 
     withReadOnlyDatabase(databasePath, (repaired) => {
-      assertOStateDatabaseForMaintenance(repaired, { pathname: databasePath });
+      assertAurotroneStateDatabaseForMaintenance(repaired, { pathname: databasePath });
       expectCurrentStateVersion(repaired);
       expectRecord(repaired, "sqlite_master WHERE type = 'table' AND name = 'audit_events'", {
         name: "audit_events",
@@ -2002,7 +2002,7 @@ describe("aurotrone state database", () => {
         updated_at: 100,
       });
     });
-    expect(listORegisteredAgentDatabases(options)).toEqual([]);
+    expect(listAurotroneRegisteredAgentDatabases(options)).toEqual([]);
   });
 
   it.each([
@@ -2060,7 +2060,7 @@ describe("aurotrone state database", () => {
       insertAuditMarker(malformed, "event-duplicate-source-2", "duplicate-source", 8);
     });
     expectMigrations(options, databasePath).exactly("audit-events-v2");
-    expect(() => openOStateDatabase(options)).toThrow(/noncanonical audit event schema/);
+    expect(() => openAurotroneStateDatabase(options)).toThrow(/noncanonical audit event schema/);
     await expectRepair(options, [], [expect.stringContaining("cannot be repaired automatically")]);
     withReadOnlyDatabase(databasePath, (preserved) => {
       expectRow(
@@ -2075,7 +2075,7 @@ describe("aurotrone state database", () => {
     async (failureStage) => {
       const stateDir = createTempStateDir();
       const databasePath = materializeCurrentStateDatabase(stateDir);
-      const database = await openExistingOStateDatabaseReadOnly({ path: databasePath });
+      const database = await openExistingAurotroneStateDatabaseReadOnly({ path: databasePath });
       if (!database) {
         throw new Error("Expected the existing state snapshot");
       }
@@ -2167,7 +2167,7 @@ describe("aurotrone state database", () => {
       });
     try {
       await expect(
-        openExistingOStateDatabaseReadOnly({ path: databasePath }),
+        openExistingAurotroneStateDatabaseReadOnly({ path: databasePath }),
       ).rejects.toMatchObject({ name: "SqliteSchemaVersionError" });
       const reader = readers.values().next().value;
       if (!reader || !privateDirectory) {
@@ -2176,14 +2176,14 @@ describe("aurotrone state database", () => {
       expect(reader.isOpen).toBe(true);
       expect(fs.existsSync(privateDirectory)).toBe(true);
       refuseClose = false;
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       expect(reader.isOpen).toBe(false);
       expect(fs.existsSync(privateDirectory)).toBe(false);
     } finally {
       refuseClose = false;
       open.mockRestore();
       try {
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
       } finally {
         for (const reader of readers) {
           if (reader.isOpen) {
@@ -2196,7 +2196,7 @@ describe("aurotrone state database", () => {
 
   it("reads committed live WAL rows without changing source database content", async () => {
     const stateDir = createTempStateDir();
-    const writer = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } });
+    const writer = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } });
     writer.db.exec("PRAGMA wal_checkpoint(TRUNCATE); PRAGMA wal_autocheckpoint = 0;");
     insertTaskRunProbe(requireNativeSqliteDatabase(writer.db), "task-live-wal");
     expect(fs.existsSync(`${writer.path}-wal`)).toBe(true);
@@ -2206,7 +2206,7 @@ describe("aurotrone state database", () => {
     const beforeShmSize = fs.statSync(`${writer.path}-shm`).size;
     const beforeEntries = fs.readdirSync(stateDir).toSorted();
 
-    const database = await openExistingOStateDatabaseReadOnly({ path: writer.path });
+    const database = await openExistingAurotroneStateDatabaseReadOnly({ path: writer.path });
     expect(
       database?.db.prepare("SELECT task_id FROM task_runs WHERE task_id = ?").get("task-live-wal"),
     ).toEqual({ task_id: "task-live-wal" });
@@ -2230,7 +2230,7 @@ describe("aurotrone state database", () => {
     const options = { env: { AUROTRONE_STATE_DIR: stateDir } };
     createUnsafeIndexDrift(databasePath);
 
-    expect(repairOStateDatabaseSchema({ ...options, integrityCheck: "full" })).toEqual({
+    expect(repairAurotroneStateDatabaseSchema({ ...options, integrityCheck: "full" })).toEqual({
       changes: [
         expect.stringContaining("Saved pre-repair SQLite backup:"),
         expect.stringContaining(
@@ -2239,7 +2239,7 @@ describe("aurotrone state database", () => {
       ],
       warnings: [],
     });
-    expectRow(openOStateDatabase(options).db, "PRAGMA integrity_check").toEqual({
+    expectRow(openAurotroneStateDatabase(options).db, "PRAGMA integrity_check").toEqual({
       integrity_check: "ok",
     });
   });
@@ -2254,8 +2254,8 @@ describe("aurotrone state database", () => {
       const doctorOptions = { ...options, integrityCheck: "quick" as const };
       const repair = () =>
         mode === "sync SDK"
-          ? repairOStateDatabaseSchema(doctorOptions)
-          : prepareOStateDatabaseSchema(doctorOptions, "doctor");
+          ? repairAurotroneStateDatabaseSchema(doctorOptions)
+          : prepareAurotroneStateDatabaseSchema(doctorOptions, "doctor");
       const payload = '  {"channel":"synthetic","to":"recover-me"}\n\u0000';
       const timestamp = 9007199254740993n;
       corrupted.exec(
@@ -2317,7 +2317,7 @@ describe("aurotrone state database", () => {
       if (readabilityFirst) {
         expect((await withStateMigrationBackupForTest(options, repair)).warnings).toEqual([]);
       }
-      const repaired = openOStateDatabase(options);
+      const repaired = openAurotroneStateDatabase(options);
       expectRows(repaired.db, "PRAGMA foreign_key_check").toEqual([]);
       expectIntegrity(repaired.db);
       expectRows(repaired.db, "SELECT task_id FROM task_delivery_state").toContainEqual({
@@ -2347,7 +2347,7 @@ describe("aurotrone state database", () => {
           );
         }
         const before = seed.prepare("PRAGMA foreign_key_check").all();
-        const result = repairOStateDatabaseSchema({ env: { AUROTRONE_STATE_DIR: stateDir } });
+        const result = repairAurotroneStateDatabaseSchema({ env: { AUROTRONE_STATE_DIR: stateDir } });
         expect(result.changes).toEqual([]);
         expect(result.warnings.join("\n")).toMatch(
           variant === "unrelated foreign key"
@@ -2378,7 +2378,7 @@ describe("aurotrone state database", () => {
         "CREATE TABLE delivery_dependent(task_id TEXT REFERENCES task_delivery_state(task_id) ON DELETE CASCADE); INSERT INTO delivery_dependent VALUES ('orphan')",
       );
 
-      const result = repairOStateDatabaseSchema({ env: { AUROTRONE_STATE_DIR: stateDir } });
+      const result = repairAurotroneStateDatabaseSchema({ env: { AUROTRONE_STATE_DIR: stateDir } });
       expect(result.changes).toEqual([]);
       expect(result.warnings.join("\n")).toMatch(/refused an unrecognized/);
       expectRecord(seed, "task_delivery_state WHERE task_id = 'orphan'", {
@@ -2399,7 +2399,7 @@ describe("aurotrone state database", () => {
         signal.throwIfAborted();
         const result = await runHotRollbackJournalRecoveryProbe({
           moduleUrl: resolveRuntimeWorkerUrl(stateNativeProcessEntrypoints.stateDatabase).href,
-          rootDir: processTempDirs.make("o-state-db-"),
+          rootDir: processTempDirs.make("aurotrone-state-db-"),
           signal,
           verifyCleanup: fixtureLifetime.verifyCleanup,
         });
@@ -2433,7 +2433,7 @@ describe("aurotrone state database", () => {
       package_ref: "@owner/audit",
       package_version: "2.0.1",
       package_integrity: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      schema_version: "o.templatePackageRef.v1",
+      schema_version: "aurotrone.templatePackageRef.v1",
       template_name: "incident-auro",
       package_status: "complete",
       relationship: "referenced",
@@ -2450,9 +2450,9 @@ describe("aurotrone state database", () => {
     legacyDb.close();
 
     await withStateMigrationBackupForTest({ env: { AUROTRONE_STATE_DIR: stateDir } }, () =>
-      openOStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } }),
+      openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } }),
     );
-    const reopened = openOStateDatabase({
+    const reopened = openAurotroneStateDatabase({
       env: { AUROTRONE_STATE_DIR: stateDir },
     });
     expectRecord(reopened.db, "template_package_refs", {
@@ -2490,9 +2490,9 @@ describe("aurotrone state database", () => {
     legacyDb.close();
 
     await withStateMigrationBackupForTest({ env: { AUROTRONE_STATE_DIR: stateDir } }, () =>
-      openOStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } }),
+      openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } }),
     );
-    const reopened = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } });
+    const reopened = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } });
     expectRecord(
       reopened.db,
       "operator_approvals WHERE approval_id = ?",
@@ -2524,7 +2524,7 @@ describe("aurotrone state database", () => {
       "Migrated shared state operator approvals → Aurotrone system changes",
     ]);
 
-    const reopened = openOStateDatabase(options);
+    const reopened = openAurotroneStateDatabase(options);
     const migratedSql = reopened.db
       .prepare("SELECT sql FROM sqlite_schema WHERE type = 'table' AND name = 'operator_approvals'")
       .get() as { sql: string };
@@ -2547,7 +2547,7 @@ describe("aurotrone state database", () => {
       customizedDb.exec("DROP TABLE operator_approvals_current");
     });
 
-    const result = repairOStateDatabaseSchema(options);
+    const result = repairAurotroneStateDatabaseSchema(options);
     expect(result.changes).toEqual([]);
     expect(result.warnings).toEqual([
       expect.stringContaining("automatic repair refused the unrecognized schema shape"),
@@ -2751,10 +2751,10 @@ describe("aurotrone state database", () => {
 
     expect(
       await withStateMigrationBackupForTest(options, () =>
-        repairOStateDatabaseSchema(options),
+        repairAurotroneStateDatabaseSchema(options),
       ),
     ).toMatchObject({ warnings: [] });
-    const database = openOStateDatabase(options);
+    const database = openAurotroneStateDatabase(options);
 
     expect(() =>
       database.db.prepare("SELECT session_key FROM sandbox_registry_entries LIMIT 1").all(),
@@ -2876,8 +2876,8 @@ describe("aurotrone state database", () => {
     }
     expectCurrentStateVersion(requireNativeSqliteDatabase(database.db));
 
-    closeOStateDatabaseForTest();
-    const reopened = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } });
+    closeAurotroneStateDatabaseForTest();
+    const reopened = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } });
     expectRows(reopened.db, failureRowsSql).toEqual(failureRows);
     expect(getDeliveryQueueEntryStatus("outbound", "unsafe-timestamp:bounded", stateDir)).toBe(
       "failed",
@@ -2896,20 +2896,20 @@ describe("aurotrone state database", () => {
     db.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1};`);
     db.close();
 
-    const firstFailure = captureFailure(() => openOStateDatabase(options));
+    const firstFailure = captureFailure(() => openAurotroneStateDatabase(options));
     expect(firstFailure).toMatchObject({
       name: "SqliteSchemaVersionError",
-      message: expect.stringContaining("https://docs.o.ai/reference/database-schemas"),
+      message: expect.stringContaining("https://docs.aurotrone.ai/reference/database-schemas"),
     });
 
     for (const candidate of [databasePath, `${databasePath}-wal`, `${databasePath}-shm`]) {
       fs.rmSync(candidate, { force: true });
     }
-    const secondFailure = captureFailure(() => openOStateDatabase(options));
+    const secondFailure = captureFailure(() => openAurotroneStateDatabase(options));
     expect(secondFailure).toBe(firstFailure);
 
-    clearOStateDatabaseOpenFailure(databasePath);
-    expect(openOStateDatabase(options).db.isOpen).toBe(true);
+    clearAurotroneStateDatabaseOpenFailure(databasePath);
+    expect(openAurotroneStateDatabase(options).db.isOpen).toBe(true);
   });
 
   it("keys explicit relative paths by resolved database pathname", () => {
@@ -2925,11 +2925,11 @@ describe("aurotrone state database", () => {
           import os from "node:os";
           import path from "node:path";
           import {
-            closeOStateDatabaseForTest,
-            openOStateDatabase,
+            closeAurotroneStateDatabaseForTest,
+            openAurotroneStateDatabase,
           } from ${JSON.stringify(moduleUrl.href)};
 
-          const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-state-db-relative-"));
+          const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-state-db-relative-"));
           const firstDir = path.join(root, "first");
           const secondDir = path.join(root, "second");
           fs.mkdirSync(firstDir);
@@ -2938,14 +2938,14 @@ describe("aurotrone state database", () => {
           try {
             process.chdir(firstDir);
             const firstPath = path.resolve("state.sqlite");
-            const first = openOStateDatabase({ path: "state.sqlite" });
+            const first = openAurotroneStateDatabase({ path: "state.sqlite" });
             first.db
               .prepare("INSERT INTO diagnostic_events (scope, event_key, payload_json, created_at) VALUES (?, ?, ?, ?)")
               .run("relative-path", "first", "{}", 1);
 
             process.chdir(secondDir);
             const secondPath = path.resolve("state.sqlite");
-            const second = openOStateDatabase({ path: "state.sqlite" });
+            const second = openAurotroneStateDatabase({ path: "state.sqlite" });
             second.db
               .prepare("INSERT INTO diagnostic_events (scope, event_key, payload_json, created_at) VALUES (?, ?, ?, ?)")
               .run("relative-path", "second", "{}", 2);
@@ -2961,7 +2961,7 @@ describe("aurotrone state database", () => {
             }));
           } finally {
             process.chdir(previousCwd);
-            closeOStateDatabaseForTest();
+            closeAurotroneStateDatabaseForTest();
           }
         `,
       ],

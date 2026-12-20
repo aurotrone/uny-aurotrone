@@ -26,7 +26,7 @@ import "../lib/toast-host.tsx";
 import "./image-lightbox.tsx";
 import { restorePropertyDescriptor } from "../test-helpers/property-descriptor.ts";
 
-type Lightbox = HTMLElementTagNameMap["o-image-lightbox"];
+type Lightbox = HTMLElementTagNameMap["aurotrone-image-lightbox"];
 const button = (modal: Lightbox, selector: string) =>
   modal.querySelector<HTMLButtonElement>(selector)!;
 function pressKey(target: EventTarget, key: string, init: KeyboardEventInit = {}) {
@@ -55,7 +55,7 @@ function trackClose(modal: Lightbox) {
   return close;
 }
 function attachLightbox(props: Partial<Lightbox>) {
-  const modal = Object.assign(document.createElement("o-image-lightbox"), props);
+  const modal = Object.assign(document.createElement("aurotrone-image-lightbox"), props);
   container.append(modal);
   return modal;
 }
@@ -68,7 +68,7 @@ let revokeObjectUrl: ReturnType<typeof vi.fn<(url: string) => void>>;
 let fetchImage: ReturnType<typeof vi.fn>;
 
 async function renderLightbox(props: Partial<ImageLightboxProps> = {}, target = container) {
-  const modal = Object.assign(document.createElement("o-image-lightbox"), {
+  const modal = Object.assign(document.createElement("aurotrone-image-lightbox"), {
     src: "data:image/png;charset=utf-8;base64,cG5n",
     imageTitle: "Generated lobster",
     mediaKind: "image",
@@ -130,7 +130,7 @@ it("renders video playback, footer actions and live labels", async () => {
   expect(video).toMatchObject({ src, controls: true, autoplay: true });
   expect(fetchImage).not.toHaveBeenCalled();
   expect(modal.querySelector("img, .zoom-controls, .header .open-original")).toBeNull();
-  const footer = modal.querySelector("o-modal-actions.lightbox-footer")!;
+  const footer = modal.querySelector("aurotrone-modal-actions.lightbox-footer")!;
   expect(footer?.parentElement?.lastElementChild).toBe(footer);
   const openOriginal = footer.querySelector<HTMLAnchorElement>(".open-original")!;
   expect(openOriginal.href).toBe(originalSrc);
@@ -144,7 +144,7 @@ it("renders video playback, footer actions and live labels", async () => {
   modal.imageTitle = "Renamed video";
   await modal.updateComplete;
   expect(video.getAttribute("aria-label")).toBe("Renamed video");
-  expect(modal.querySelector("o-modal-dialog")?.label).toBe("Video preview: Renamed video");
+  expect(modal.querySelector("aurotrone-modal-dialog")?.label).toBe("Video preview: Renamed video");
 });
 
 async function renderPendingVideo(gallery: boolean) {
@@ -257,7 +257,7 @@ it.each([false, true])(
     await modal.updateComplete;
     expect(image.alt).toBe("Renamed screenshot");
     expect(modal.hasAttribute("title")).toBe(false);
-    expect(modal.querySelector("o-modal-dialog")?.label).toBe(
+    expect(modal.querySelector("aurotrone-modal-dialog")?.label).toBe(
       "Image preview: Renamed screenshot",
     );
     expect(loadDisplayImage).toHaveBeenCalledOnce();
@@ -286,7 +286,7 @@ it.each([false, true])(
     expect(fetchImage).not.toHaveBeenCalled();
     button(modal, ".close").click();
     await waitForSolid(() => expect(original.release).toHaveBeenCalledOnce());
-    expect(container.querySelector("o-image-lightbox")).toBeNull();
+    expect(container.querySelector("aurotrone-image-lightbox")).toBeNull();
   },
 );
 
@@ -393,7 +393,7 @@ it("retires detached work and reconnects without downloading", async () => {
 it.each(["open", "closed", "reopened"] as const)(
   "reports failed downloads only in their mounted view: %s",
   async (state) => {
-    const toast = container.appendChild(document.createElement("o-toast-host"));
+    const toast = container.appendChild(document.createElement("aurotrone-toast-host"));
     const original = createDeferred<Blob>();
     const readOriginalBlob = vi.fn(() => original.promise);
     const { modal } = await renderLightbox({ readOriginalBlob });

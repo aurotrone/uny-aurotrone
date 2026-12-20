@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveCodexAppServerHomeDir } from "./auth-start-options.js";
 import {
   assertDirectoryIdentityStable,

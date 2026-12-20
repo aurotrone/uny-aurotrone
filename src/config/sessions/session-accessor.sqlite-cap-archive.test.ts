@@ -1,8 +1,8 @@
 import { expect, it, onTestFinished } from "vitest";
 import {
-  closeOAgentDatabaseByPath,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPath,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import {
   applySessionEntryLifecycleMutation,
   loadSessionEntry,
@@ -13,7 +13,7 @@ import { useTempSessionsFixture } from "./test-helpers.js";
 import type { InternalSessionEntry } from "./types.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const fixture = useTempSessionsFixture("o-sqlite-cap-archive-");
+const fixture = useTempSessionsFixture("aurotrone-sqlite-cap-archive-");
 
 it("persists reasons and caps the least-recently-touched active row after dashboard archival", async () => {
   const storePath = fixture.storePath();
@@ -64,7 +64,7 @@ it("persists reasons and caps the least-recently-touched active row after dashbo
       pruneAfterMs: 30 * DAY_MS,
     },
   });
-  const database = openOAgentDatabase({
+  const database = openAurotroneAgentDatabase({
     agentId: "main",
     path: resolveSqliteTargetFromSessionStorePath(storePath).path,
   });
@@ -72,7 +72,7 @@ it("persists reasons and caps the least-recently-touched active row after dashbo
     try {
       expect(database.db.isOpen).toBe(false);
     } finally {
-      closeOAgentDatabaseByPath(database.path);
+      closeAurotroneAgentDatabaseByPath(database.path);
     }
   });
   expect(result).toMatchObject({ archived: 3, capArchived: 1, capped: 1, pruned: 0 });

@@ -36,25 +36,25 @@ import {
 } from "../state/agent-deletion-journal.js";
 import type { AgentDeletionWorkerPredicate } from "../state/agent-deletion-worker-contract.js";
 import type { AgentDeletionWorkerAuthority } from "../state/agent-deletion-worker.types.js";
-import { prepareOAgentDatabaseRegistryRemoval } from "../state/o-agent-db-registry-listing.js";
-import { invalidateOAgentDatabaseValidationsForAgent } from "../state/o-agent-db-validation-cache.js";
-import { isStateDatabaseReadAdmissionInvalidatedError } from "../state/o-state-db-async-lifecycle.js";
+import { prepareAurotroneAgentDatabaseRegistryRemoval } from "../state/aurotrone-agent-db-registry-listing.js";
+import { invalidateAurotroneAgentDatabaseValidationsForAgent } from "../state/aurotrone-agent-db-validation-cache.js";
+import { isStateDatabaseReadAdmissionInvalidatedError } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  AurotroneStateDatabaseCache,
-  prepareOStateCachedRead,
-} from "../state/o-state-db-cache.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db-contract.js";
+  openAuroStateDatabaseCache,
+  prepareAurotroneStateCachedRead,
+} from "../state/aurotrone-state-db-cache.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db-contract.js";
 import {
-  assertOStateReadPathCurrent,
-  resolveOStateReadPath,
-} from "../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { withOStateLeaseWorkerAdmission } from "../state/o-state-lease-worker-owner.js";
-import { withOStateLeaseAsync } from "../state/o-state-lease.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
-import type { DomainScope } from "../state/o-state-worker-store.types.js";
+  assertAurotroneStateReadPathCurrent,
+  resolveAurotroneStateReadPath,
+} from "../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { withAurotroneStateLeaseWorkerAdmission } from "../state/aurotrone-state-lease-worker-owner.js";
+import { withAurotroneStateLeaseAsync } from "../state/aurotrone-state-lease.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
+import type { DomainScope } from "../state/aurotrone-state-worker-store.types.js";
 import { isReservedSystemAgentId } from "../system-agent/agent-id.js";
 import type { PersistedTemplateInstall } from "../templates/provenance-types.js";
 import {
@@ -77,7 +77,7 @@ export {
 } from "./agent-lifecycle-binding.js";
 
 const deletionQueues = resolveGlobalSingleton(
-  Symbol.for("o.agentDeletionQueues"),
+  Symbol.for("aurotrone.agentDeletionQueues"),
   () => new Map<string, StoreWriterQueue>(),
 );
 
@@ -115,7 +115,7 @@ type AgentDeletionCallback<T> = (
 export function withAgentDeletion<T>(
   agentId: string,
   run: AgentDeletionCallback<T>,
-  options: OStateDatabaseOptions & { journalTransport?: AgentDeletionJournalTransport } = {},
+  options: AurotroneStateDatabaseOptions & { journalTransport?: AgentDeletionJournalTransport } = {},
 ): Promise<T> {
   const id = normalizeAgentId(agentId);
   if (isReservedSystemAgentId(id)) {
@@ -126,9 +126,9 @@ export function withAgentDeletion<T>(
   const statePath = path.resolve(
     options.database?.path ??
       options.path ??
-      resolveOStateSqlitePath(options.env ?? process.env),
+      resolveAurotroneStateSqlitePath(options.env ?? process.env),
   );
-  const context = captureOStateWorkerContext({
+  const context = captureAurotroneStateWorkerContext({
     ...options,
     path: statePath,
     env: { ...(options.env ?? process.env) },
@@ -147,9 +147,9 @@ function runAgentDeletionWithLease<T>(
   run: AgentDeletionCallback<T>,
   journalTransport: AgentDeletionJournalTransport | undefined,
   statePath: string,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<T> {
-  return withOStateLeaseAsync(
+  return withAurotroneStateLeaseAsync(
     {
       scope: "core:agent-deletion",
       key: id,
@@ -161,7 +161,7 @@ function runAgentDeletionWithLease<T>(
     },
     context,
     async (lease) =>
-      withOStateLeaseWorkerAdmission(lease, statePath, async (lifetime) => {
+      withAurotroneStateLeaseWorkerAdmission(lease, statePath, async (lifetime) => {
         const currentJournal = observeAgentDeletionJournal(id, context);
         let publishRegistryRemoval: () => void;
         let begun = false;
@@ -185,7 +185,7 @@ function runAgentDeletionWithLease<T>(
           const invoke = (
             admission: Pick<typeof lifetime, "assertCurrent" | "createAdmission" | "identity">,
           ) => {
-            return runOStateWorkerOperation(
+            return runAurotroneStateWorkerOperation(
               context,
               (scope) => apply(scope, admission.identity),
               {
@@ -222,7 +222,7 @@ function runAgentDeletionWithLease<T>(
                       throw error;
                     }
                     if (facts.unregisterDatabases === true) {
-                      invalidateOAgentDatabaseValidationsForAgent(id, []);
+                      invalidateAurotroneAgentDatabaseValidationsForAgent(id, []);
                     }
                     publishRegistryRemoval();
                   };
@@ -240,7 +240,7 @@ function runAgentDeletionWithLease<T>(
               publication?.assertCurrent?.();
             },
           };
-          return withOStateLeaseWorkerAdmission(lease, statePath, invoke, authority);
+          return withAurotroneStateLeaseWorkerAdmission(lease, statePath, invoke, authority);
         };
         try {
           return await run(async (entry, beginOptions = {}) => {
@@ -250,7 +250,7 @@ function runAgentDeletionWithLease<T>(
             }
             begun = true;
             const capturedEntry = structuredClone(entry);
-            publishRegistryRemoval = await prepareOAgentDatabaseRegistryRemoval(id, {
+            publishRegistryRemoval = await prepareAurotroneAgentDatabaseRegistryRemoval(id, {
               path: statePath,
               env: context.environment,
             });
@@ -328,8 +328,8 @@ function runAgentDeletionWithLease<T>(
             const authority: AgentDeletionWorkerAuthority = {
               assertCurrentHost,
               withStateLease: (leaseOptions, apply) =>
-                withOStateLeaseAsync(leaseOptions, context, (additionalLease) =>
-                  withOStateLeaseWorkerAdmission(
+                withAurotroneStateLeaseAsync(leaseOptions, context, (additionalLease) =>
+                  withAurotroneStateLeaseWorkerAdmission(
                     additionalLease,
                     statePath,
                     (admission) => {
@@ -343,7 +343,7 @@ function runAgentDeletionWithLease<T>(
                   ),
                 ),
               runWithLeaseAdmission: (operation) =>
-                withOStateLeaseWorkerAdmission(
+                withAurotroneStateLeaseWorkerAdmission(
                   lease,
                   statePath,
                   (scope) => operation(scope, { lease: scope.identity, predicate }),
@@ -509,13 +509,13 @@ function runAgentDeletionWithLease<T>(
 
 export function prepareAgentDeletionBlocked(
   agentId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): () => boolean {
-  const statePath = resolveOStateReadPath(options);
-  const readNative = prepareOStateCachedRead(statePath);
+  const statePath = resolveAurotroneStateReadPath(options);
+  const readNative = prepareAurotroneStateCachedRead(statePath);
   const readStatus = prepareAgentDeletionJournalStatus(statePath, agentId);
   return () => {
-    assertOStateReadPathCurrent(statePath);
+    assertAurotroneStateReadPathCurrent(statePath);
     const native = readNative();
     return readStatus(native?.db.isTransaction ? native.db : undefined) !== "absent";
   };
@@ -523,14 +523,14 @@ export function prepareAgentDeletionBlocked(
 
 export function isAgentDeletionBlocked(
   agentId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
   database?: EngineConnection,
 ): boolean {
   if (database) {
     return Boolean(readAgentDeletionJournalInDatabase({ db: database }, agentId, "runtime"));
   }
-  const statePath = resolveOStateReadPath(options);
-  const opened = AurotroneStateDatabaseCache.getCachedOStateDatabase(statePath, {
+  const statePath = resolveAurotroneStateReadPath(options);
+  const opened = openAuroStateDatabaseCache.getCachedAurotroneStateDatabase(statePath, {
     readOnly: true,
   });
   if (opened?.db.isTransaction) {

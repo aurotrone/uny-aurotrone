@@ -1,9 +1,9 @@
 import { Buffer } from "node:buffer";
-import type { AgentMessage } from "o/plugin-sdk/agent-harness-runtime";
-import type { AssistantMessage, Usage } from "o/plugin-sdk/llm";
-import type { SessionTranscriptMessageEntry } from "o/plugin-sdk/session-transcript-runtime";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf8Prefix } from "o/plugin-sdk/text-utility-runtime";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AssistantMessage, Usage } from "aurotrone/plugin-sdk/llm";
+import type { SessionTranscriptMessageEntry } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf8Prefix } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { readCodexAsyncQuestions } from "./async-questions.js";
 import { projectCodexModelHistory } from "./codex-model-history.js";
 import {
@@ -241,7 +241,7 @@ function projectCodexThreadHistory(params: {
                 ),
                 ...(phase ? { phase } : {}),
                 ...(asyncDelivery && itemId
-                  ? { oAsyncDelivery: { itemId, ...(questions ? { questions } : {}) } }
+                  ? { aurotroneAsyncDelivery: { itemId, ...(questions ? { questions } : {}) } }
                   : {}),
                 timestamp,
               } satisfies AssistantMessage,
@@ -455,7 +455,7 @@ export function projectBoundedCodexThreadHistory(params: {
           message.role !== "assistant" ||
           (message.stopReason !== "aborted" &&
             message.stopReason !== "error" &&
-            !("oAsyncDelivery" in message)),
+            !("aurotroneAsyncDelivery" in message)),
       )
       .map(({ responseItem }) => responseItem),
     transcriptMessages: selected.map(({ message }) => message),
@@ -474,7 +474,7 @@ export function projectBoundedCodexVisibleSessionHistory(
       message.role === "assistant" &&
       (message.stopReason === "aborted" ||
         message.stopReason === "error" ||
-        "oAsyncDelivery" in message)
+        "aurotroneAsyncDelivery" in message)
     ) {
       continue;
     }

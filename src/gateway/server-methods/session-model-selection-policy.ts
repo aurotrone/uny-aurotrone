@@ -3,12 +3,12 @@ import {
   type StickyModelSelectionPolicy,
 } from "../../agents/sticky-model-selection.js";
 import { resolveIsConfigReadOnly } from "../../config/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { ADMIN_SCOPE } from "../operator-scopes.js";
 
 export function resolveGatewayModelSelectionPolicy(params: {
   callerScopes: readonly string[];
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): StickyModelSelectionPolicy {
   return resolveStickyModelSelectionPolicy({
     canPersistConfig:

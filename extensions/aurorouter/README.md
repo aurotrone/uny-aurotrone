@@ -1,6 +1,6 @@
 # AuroRouter
 
-Managed multi-provider model routing and quota reporting for O.
+Managed multi-provider model routing and quota reporting for Aurotrone.
 
 An explicit router `403 model_not_allowed` leaves the shared credential usable:
 choose another granted model or use a configured fallback. The denied model is
@@ -53,7 +53,7 @@ Gateway method (`operator.read`). Credentials remain on the Gateway. Older
 AuroRouter deployments, hidden policies, and unavailable or rejected credentials
 show actionable status messages. The existing usage snapshot is unchanged.
 
-See the [AuroRouter provider docs](https://docs.o.ai/providers/aurorouter#pool-dashboard).
+See the [AuroRouter provider docs](https://docs.aurotrone.ai/providers/aurorouter#pool-dashboard).
 
 ## Speech
 

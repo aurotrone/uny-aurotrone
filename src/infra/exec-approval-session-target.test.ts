@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { SessionEntry } from "../config/sessions.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import type { SessionOrigin } from "../config/sessions/types.js";
@@ -72,8 +72,8 @@ function selectAccount(
 
 function forwardingConfig(
   mode: "targets" | "both",
-  targets: NonNullable<NonNullable<OConfig["approvals"]>["exec"]>["targets"],
-): OConfig {
+  targets: NonNullable<NonNullable<AurotroneConfig["approvals"]>["exec"]>["targets"],
+): AurotroneConfig {
   return { approvals: { exec: { enabled: true, mode, targets } } };
 }
 
@@ -120,7 +120,7 @@ describe("native approval account selection", () => {
       ["ops", "audit", "other"],
       ["ops", "audit"],
     ],
-  ] satisfies Array<[string, ExecApprovalRequest, OConfig, string[], string[]]>)(
+  ] satisfies Array<[string, ExecApprovalRequest, AurotroneConfig, string[], string[]]>)(
     "selects accounts for %s",
     async (_, request, cfg, eligibleAccountIds, selected) => {
       await expectSelections(
@@ -144,7 +144,7 @@ async function writeStoreFile(
   entry: SessionEntryFixture,
   sessionKey = "agent:main:main",
   agentId?: string,
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   fs.mkdirSync(path.dirname(storePath), { recursive: true });
   await replaceSessionEntry(
     { storePath, sessionKey, agentId },
@@ -178,12 +178,12 @@ function buildPluginRequest(
 }
 
 describe("exec approval session target", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-exec-approval-session-target-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-exec-approval-session-target-");
   const storeFixture = (entry: SessionEntryFixture) =>
     writeStoreFile(path.join(sessionDirs.make(), "sessions.json"), { sessionId: "main", ...entry });
-  const resolveTarget = (cfg: OConfig, request = baseRequest) =>
+  const resolveTarget = (cfg: AurotroneConfig, request = baseRequest) =>
     resolveExecApprovalSessionTargetAsync({ cfg, request });
-  const accountBinding = (cfg: OConfig, request = baseRequest, channel = "slack") => ({
+  const accountBinding = (cfg: AurotroneConfig, request = baseRequest, channel = "slack") => ({
     cfg,
     request,
     channel,

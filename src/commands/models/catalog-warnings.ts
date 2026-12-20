@@ -4,13 +4,13 @@ import type {
 } from "../../../packages/gateway-protocol/src/schema/model-catalog.js";
 import { GATEWAY_SERVER_CAPS } from "../../../packages/gateway-protocol/src/server-capabilities.js";
 import { sanitizeTerminalText } from "../../../packages/terminal-core/src/safe-text.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { callGateway, isImplicitLocalGatewayTarget } from "../../gateway/call.js";
 import { readActiveGatewayLockIdentity } from "../../infra/gateway-lock.js";
 import { getAsyncWorkSignal } from "../../shared/async-work-scope.js";
 
 export async function readSelectedGatewayModelCatalog(
-  config: OConfig,
+  config: AurotroneConfig,
   params: ModelsListParams,
   timeoutMs?: number,
   signal?: AbortSignal,
@@ -45,7 +45,7 @@ export async function readSelectedGatewayModelCatalog(
 
 export function getModelCatalogWarnings(
   result: ModelsListResult | undefined,
-  localCatalogConfig?: OConfig,
+  localCatalogConfig?: AurotroneConfig,
 ) {
   return (
     result?.providerOutcomes?.flatMap((outcome) => {
@@ -84,7 +84,7 @@ export function getModelCatalogWarnings(
 }
 
 export async function readModelCatalog(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId?: string,
   signal?: AbortSignal,
 ) {

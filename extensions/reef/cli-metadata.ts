@@ -1,7 +1,7 @@
-import type { OPluginApi } from "o/plugin-sdk/channel-plugin-common";
-import { definePluginEntry } from "o/plugin-sdk/core";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/channel-plugin-common";
+import { definePluginEntry } from "aurotrone/plugin-sdk/core";
 
-export function registerReefCliMetadata(api: OPluginApi) {
+export function registerReefCliMetadata(api: AurotronePluginApi) {
   api.registerCli(
     async ({ program }) => {
       const { registerReefCli } = await import("./src/cli.js");

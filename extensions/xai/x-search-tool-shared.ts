@@ -1,4 +1,4 @@
-import type { AgentToolResult } from "o/plugin-sdk/agent-core";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
 import { Type } from "typebox";
 
 export const X_SEARCH_HANDLE_LIMIT = 20;
@@ -41,7 +41,7 @@ export function buildMissingXSearchApiKeyPayload() {
     error: "missing_xai_api_key",
     message:
       "x_search needs xAI credentials. Run `aurotrone onboard --auth-choice xai-oauth` to sign in with Grok, run `aurotrone onboard --auth-choice xai-api-key`, set `XAI_API_KEY` in the Gateway environment, or configure `plugins.entries.xai.config.webSearch.apiKey`.",
-    docs: "https://docs.o.ai/tools/web",
+    docs: "https://docs.aurotrone.ai/tools/web",
   };
 }
 

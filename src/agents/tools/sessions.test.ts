@@ -1,6 +1,6 @@
 import path from "node:path";
 import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearRuntimeConfigSnapshot,
@@ -12,7 +12,7 @@ import {
   withOwnedSessionTranscriptWrites,
 } from "../../config/sessions/transcript-write-context.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { GatewayClientRequestError } from "../../gateway/client.js";
 import { withPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
@@ -31,7 +31,7 @@ import {
   registerSessionsSendMaterializationTests,
 } from "./sessions-send-materialization.test-support.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-exact-session-send-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-exact-session-send-");
 
 const callGatewayMock = vi.fn();
 const inProcessCreationMock = vi.fn(
@@ -100,7 +100,7 @@ let resolveSessionsSendReplyTarget: (typeof import("./sessions-delivery-target.j
 let setActivePluginRegistry: (typeof import("../../plugins/runtime.js"))["setActivePluginRegistry"];
 const MAIN_AGENT_SESSION_KEY = "agent:main:main";
 const MAIN_AGENT_CHANNEL = "whatsapp";
-const PEER_ONLY_ROUTING_CONFIG: Pick<OConfig, "agents" | "bindings"> = {
+const PEER_ONLY_ROUTING_CONFIG: Pick<AurotroneConfig, "agents" | "bindings"> = {
   agents: { ownership: "explicit", entries: { main: {}, other: {} } },
   bindings: [
     {
@@ -165,9 +165,9 @@ function seedMainSession(
 }
 
 function createAllSessionsConfig(
-  sessions: NonNullable<NonNullable<OConfig["tools"]>["sessions"]> = {},
+  sessions: NonNullable<NonNullable<AurotroneConfig["tools"]>["sessions"]> = {},
   agentToAgentEnabled = false,
-): OConfig {
+): AurotroneConfig {
   return {
     session: { scope: "per-sender", mainKey: "main" },
     tools: {

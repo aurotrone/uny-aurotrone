@@ -7,10 +7,10 @@ import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import type { AdmissionOperations } from "../../infra/sqlite-database-admission.worker.test-support.js";
 import { admitSqliteSchema, runSqliteReadOperationSync } from "../../infra/sqlite-schema-facts.js";
 import { SqliteWorkerBroker } from "../../infra/sqlite-worker-broker.js";
-import { SESSION_OWNER_COLUMN_DEFINITIONS } from "../../state/o-agent-db-additive-columns.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../../state/o-agent-schema.js";
-import { sessionParticipantsSchemaSql } from "../../state/o-agent-session-participants-schema.js";
-import { sessionEntrySnapshotsSchemaSql } from "../../state/o-agent-session-snapshots-schema.js";
+import { SESSION_OWNER_COLUMN_DEFINITIONS } from "../../state/aurotrone-agent-db-additive-columns.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "../../state/aurotrone-agent-schema.js";
+import { sessionParticipantsSchemaSql } from "../../state/aurotrone-agent-session-participants-schema.js";
+import { sessionEntrySnapshotsSchemaSql } from "../../state/aurotrone-agent-session-snapshots-schema.js";
 import { getExactSessionEntryQueries } from "./session-accessor.sqlite-entry-query.js";
 import { readExactSessionEntryRowValidated } from "./session-accessor.sqlite-entry-read.js";
 import {

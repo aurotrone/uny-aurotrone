@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export {
   listWorkshopChanges,
@@ -24,14 +24,14 @@ export async function hasActiveSessionRuns(): Promise<boolean> {
 }
 
 export async function resolveAgentSandboxMode(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
 ): Promise<string> {
   const { resolveSandboxConfigForAgent } = await import("../agents/sandbox/config.js");
   return resolveSandboxConfigForAgent(config, agentId).mode;
 }
 
-export async function readCronPayloadText(config: OConfig): Promise<string> {
+export async function readCronPayloadText(config: AurotroneConfig): Promise<string> {
   const [{ loadCronJobsStore }, { resolveCronJobsStorePathFromConfigAsync }] = await Promise.all([
     import("../cron/store.js"),
     import("../cron/store/paths.js"),

@@ -26,20 +26,20 @@ import { ExitError } from "../runtime.js";
 import { readConfigMachineStateAsync } from "../state/config-machine-state-async.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
 import { stateNativeProcessEntrypoints } from "../state/native-process-runtime.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import * as stateReadPool from "../state/o-state-read-pool.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import * as stateReadPool from "../state/aurotrone-state-read-pool.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { readAdmittedConfigSnapshot } from "./config-preflight-snapshot.js";
 import { runStartupConfigPreflight } from "./startup-config-preflight.js";
 
 it.runIf(process.platform !== "win32")(
   "repairs remount modes before Gateway preflight admits client credentials",
   async () => {
-    await withOTestState({ label: "gateway-remounted-credentials" }, async (state) => {
+    await withAurotroneTestState({ label: "gateway-remounted-credentials" }, async (state) => {
       await state.writeConfig({ gateway: { mode: "local" }, plugins: { enabled: false } });
       const identity = storedDeviceIdentityToRow("node", generateStoredDeviceIdentity(123), 456);
       const read = () =>
@@ -71,7 +71,7 @@ it.runIf(process.platform !== "win32")(
 it.each([false, true])(
   "migrates native credentials before webhook readiness (routed root: %s)",
   async (routed) => {
-    await withOTestState({ label: "gateway-native-bootstrap" }, async (state) => {
+    await withAurotroneTestState({ label: "gateway-native-bootstrap" }, async (state) => {
       const config = { gateway: { mode: "local" }, plugins: { enabled: false } };
       const selectedRoot = routed ? state.path("selected") : state.stateDir;
       const selectedConfig = path.join(selectedRoot, "aurotrone.json");
@@ -79,8 +79,8 @@ it.each([false, true])(
       await state.writeConfig(config);
       let ambientDatabase: Buffer | undefined;
       if (routed) {
-        seedMacNodeWorkerProofState(state.statePath("state", "o.sqlite"));
-        ambientDatabase = fs.readFileSync(state.statePath("state", "o.sqlite"));
+        seedMacNodeWorkerProofState(state.statePath("state", "aurotrone.sqlite"));
+        ambientDatabase = fs.readFileSync(state.statePath("state", "aurotrone.sqlite"));
         fs.mkdirSync(selectedRoot);
         fs.writeFileSync(selectedConfig, JSON.stringify(config));
         await state.writeConfig({ env: { vars: { AUROTRONE_STATE_DIR: selectedRoot } } });
@@ -88,7 +88,7 @@ it.each([false, true])(
         delete process.env.AUROTRONE_CONFIG_PATH;
       }
       const configBefore = fs.readFileSync(selectedConfig, "utf8");
-      const databasePath = path.join(selectedRoot, "state", "o.sqlite");
+      const databasePath = path.join(selectedRoot, "state", "aurotrone.sqlite");
       const nativeRows = seedMacNodeWorkerProofState(databasePath);
 
       const ready = await runStartupConfigPreflight({ gateway: true, observe: false });
@@ -98,12 +98,12 @@ it.each([false, true])(
       expect(fs.readFileSync(selectedConfig, "utf8")).toBe(configBefore);
       expect(readConfigMachineState(`webhookListeners:${selectedConfig}`)).toBe(true);
       if (routed) {
-        expect(fs.readFileSync(state.statePath("state", "o.sqlite"))).toEqual(
+        expect(fs.readFileSync(state.statePath("state", "aurotrone.sqlite"))).toEqual(
           ambientDatabase,
         );
         expect(fs.existsSync(resolveClientCredentialStorePath(state.env))).toBe(false);
       }
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const database = new DatabaseSync(databasePath, { readOnly: true });
       try {
         expect(database.prepare("PRAGMA user_version").get()?.user_version).toBe(
@@ -128,7 +128,7 @@ it.each([false, true])(
 );
 
 it("admits the recoverable config before migrating native credentials", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       label: "gateway-native-config-recovery",
       env: { CREDENTIAL_RECOVERY_SOURCE_PROBE: undefined },
@@ -145,7 +145,7 @@ it("admits the recoverable config before migrating native credentials", async ()
       });
       fs.writeFileSync(state.configPath, original);
       fs.writeFileSync(`${state.configPath}.bak`, JSON.stringify(backup));
-      const databasePath = state.statePath("state", "o.sqlite");
+      const databasePath = state.statePath("state", "aurotrone.sqlite");
       const nativeRows = seedMacNodeWorkerProofState(databasePath);
       const runtime = {
         log() {},
@@ -182,7 +182,7 @@ it("admits the recoverable config before migrating native credentials", async ()
       expect(clobbered).toHaveLength(1);
       expect(fs.readFileSync(state.statePath(clobbered[0]!), "utf8")).toBe(original);
       expect(hasActiveStartupMigrationLeaseForTest()).toBe(false);
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const database = new DatabaseSync(databasePath, { readOnly: true });
       try {
         expect(database.prepare("PRAGMA user_version").get()?.user_version).toBe(
@@ -243,10 +243,10 @@ async function holdForeignStateOwner(
 it.each(["schema-lease", "offline-maintenance"] as const)(
   "handles a foreign %s held after Gateway read admission",
   async (holder) => {
-    await withOTestState({ label: `gateway-foreign-${holder}` }, async (state) => {
+    await withAurotroneTestState({ label: `gateway-foreign-${holder}` }, async (state) => {
       await state.writeConfig({ gateway: { mode: "local" }, plugins: { enabled: false } });
-      const databasePath = openOStateDatabase({ env: state.env }).path;
-      await closeOStateDatabaseAsync();
+      const databasePath = openAurotroneStateDatabase({ env: state.env }).path;
+      await closeAurotroneStateDatabaseAsync();
       const stop = new AbortController();
       let foreignOwner: Promise<unknown> | undefined;
       let preparations = 0;
@@ -270,7 +270,7 @@ it.each(["schema-lease", "offline-maintenance"] as const)(
       } finally {
         stop.abort();
         await foreignOwner;
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
     });
   },
@@ -279,12 +279,12 @@ it.each(["schema-lease", "offline-maintenance"] as const)(
 it.each(["fresh", "existing"] as const)(
   "waits for a foreign schema lease before reading webhook completion on a %s profile",
   async (profile) => {
-    await withOTestState({ label: "gateway-webhook-completion-lease" }, async (state) => {
+    await withAurotroneTestState({ label: "gateway-webhook-completion-lease" }, async (state) => {
       await state.writeConfig({ gateway: { mode: "local" }, plugins: { enabled: false } });
-      const databasePath = state.statePath("state", "o.sqlite");
+      const databasePath = state.statePath("state", "aurotrone.sqlite");
       if (profile === "existing") {
-        openOStateDatabase({ env: state.env });
-        await closeOStateDatabaseAsync();
+        openAurotroneStateDatabase({ env: state.env });
+        await closeAurotroneStateDatabaseAsync();
       }
       const stop = new AbortController();
       let foreignOwner: Promise<unknown> | undefined;
@@ -305,7 +305,7 @@ it.each(["fresh", "existing"] as const)(
         spy.mockRestore();
         stop.abort();
         await foreignOwner;
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
     });
   },
@@ -317,10 +317,10 @@ it.each([
   ["schema-lease", "after parent admission"],
   ["offline-maintenance", "after parent admission"],
 ] as const)("handles a foreign %s acquired %s without redispatch", async (holder, boundary) => {
-  await withOTestState({ label: "gateway-worker-handoff" }, async (state) => {
+  await withAurotroneTestState({ label: "gateway-worker-handoff" }, async (state) => {
     await state.writeConfig({ gateway: { mode: "local" }, plugins: { enabled: false } });
-    const databasePath = openOStateDatabase({ env: state.env }).path;
-    await closeOStateDatabaseAsync();
+    const databasePath = openAurotroneStateDatabase({ env: state.env }).path;
+    await closeAurotroneStateDatabaseAsync();
     const stop = new AbortController();
     const key =
       boundary === "before parent admission"
@@ -389,7 +389,7 @@ it.each([
       stop.abort();
       await foreignOwner;
       poolSpy.mockRestore();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   });
 });
@@ -397,9 +397,9 @@ it.each([
 it.each(["invalid config", "rejected guard"] as const)(
   "preserves pending native credentials before startup admission for %s",
   async (refusal) => {
-    await withOTestState({ label: "gateway-native-admission" }, async (state) => {
+    await withAurotroneTestState({ label: "gateway-native-admission" }, async (state) => {
       await state.writeConfig({ gateway: { mode: "local" }, plugins: { enabled: false } });
-      const databasePath = state.statePath("state", "o.sqlite");
+      const databasePath = state.statePath("state", "aurotrone.sqlite");
       seedMacNodeWorkerProofState(databasePath);
       const databaseBefore = fs.readFileSync(databasePath);
       if (refusal === "invalid config") {

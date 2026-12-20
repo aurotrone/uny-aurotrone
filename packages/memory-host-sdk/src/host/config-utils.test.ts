@@ -2,12 +2,12 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { OConfigWithLegacyRoster } from "../../../../src/config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../../../../src/config/legacy.roster.js";
 import {
   normalizeConfiguredMemoryExtraPaths,
   resolveMemoryHostAgentWorkspaceDir,
   resolveRememberAcrossConversations,
-  type OConfig,
+  type AurotroneConfig,
 } from "./config-utils.js";
 
 describe("resolveMemoryHostAgentWorkspaceDir", () => {
@@ -28,19 +28,19 @@ describe("resolveMemoryHostAgentWorkspaceDir", () => {
     expect(
       resolveMemoryHostAgentWorkspaceDir({}, "main", {
         HOME: "/home/peter",
-        AUROTRONE_STATE_DIR: "/srv/o-scratch",
+        AUROTRONE_STATE_DIR: "/srv/aurotrone-scratch",
       }),
-    ).toBe("/srv/o-scratch/workspace");
+    ).toBe("/srv/aurotrone-scratch/workspace");
   });
 
   it("prefers an explicit workspace override to the state directory", () => {
     expect(
       resolveMemoryHostAgentWorkspaceDir({}, "main", {
         HOME: "/home/peter",
-        AUROTRONE_STATE_DIR: "/srv/o-scratch",
-        AUROTRONE_WORKSPACE_DIR: "/srv/o-workspace",
+        AUROTRONE_STATE_DIR: "/srv/aurotrone-scratch",
+        AUROTRONE_WORKSPACE_DIR: "/srv/aurotrone-workspace",
       }),
-    ).toBe("/srv/o-workspace");
+    ).toBe("/srv/aurotrone-workspace");
   });
 
   it("keeps literal $ patterns in home when expanding tilde workspace paths", () => {
@@ -70,11 +70,11 @@ describe("resolveMemoryHostAgentWorkspaceDir", () => {
     expect(
       resolveMemoryHostAgentWorkspaceDir({}, "main", {
         HOME: "/home/fixture",
-        AUROTRONE_HOME: "~/o-home",
+        AUROTRONE_HOME: "~/aurotrone-home",
         AUROTRONE_STATE_DIR: stateDir,
         AUROTRONE_WORKSPACE_DIR: workspaceDir,
       }),
-    ).toBe(path.resolve("/home/fixture/o-home", expected));
+    ).toBe(path.resolve("/home/fixture/aurotrone-home", expected));
   });
 
   it.each([
@@ -193,7 +193,7 @@ describe("resolveMemoryHostAgentWorkspaceDir", () => {
 
   it("uses canonical workspaces even when only the legacy state directory exists", async () => {
     const home = await fs.mkdtemp(path.join(os.tmpdir(), "memory-host-state-"));
-    const cfg: OConfig = { agents: { entries: { main: {}, support: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {}, support: {} } } };
     const env = { HOME: home };
     const legacy = path.join(home, ".aurotrone");
     const current = path.join(home, ".aurotrone");
@@ -228,7 +228,7 @@ describe("resolveMemoryHostAgentWorkspaceDir", () => {
   });
 
   it("preserves marked legacy default workspace inheritance", () => {
-    const cfg: OConfigWithLegacyRoster = {
+    const cfg: AurotroneConfigWithLegacyRoster = {
       agents: {
         list: [{ id: "first" }, { id: "support", default: true }],
         defaults: { workspace: "~/shared" },
@@ -245,7 +245,7 @@ describe("resolveMemoryHostAgentWorkspaceDir", () => {
 
   it.each<{
     name: string;
-    agents: NonNullable<OConfig["agents"]>;
+    agents: NonNullable<AurotroneConfig["agents"]>;
     expected: Record<string, string>;
   }>([
     {
@@ -267,7 +267,7 @@ describe("resolveMemoryHostAgentWorkspaceDir", () => {
       expected: { main: "anonymous", support: "shared/support" },
     },
   ])("preserves $name", ({ agents, expected }) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { ...agents, defaults: { workspace: "~/shared" } },
     };
     for (const [agentId, relativePath] of Object.entries(expected)) {

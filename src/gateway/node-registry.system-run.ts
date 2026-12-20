@@ -274,7 +274,7 @@ export class NodeSystemRunEvents {
     const node = this.getNode(params.nodeId);
     return (
       node?.connId === params.connId &&
-      node.clientId === "o-macos" &&
+      node.clientId === "aurotrone-macos" &&
       node.platform === "darwin"
     );
   }

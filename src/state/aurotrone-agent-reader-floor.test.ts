@@ -1,17 +1,17 @@
 import { expect, it, vi } from "vitest";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { readSqliteUserVersion } from "../infra/sqlite-user-version.js";
-import { persistAgentSchemaMetadata } from "./o-agent-db-metadata-write.js";
-import { finishAgentSchemaMigration } from "./o-agent-db-schema-helpers.js";
-import { readExistingAgentSchemaMeta } from "./o-agent-db-schema-read.js";
-import { ensureOAgentSchema } from "./o-agent-db-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
+import { persistAgentSchemaMetadata } from "./aurotrone-agent-db-metadata-write.js";
+import { finishAgentSchemaMigration } from "./aurotrone-agent-db-schema-helpers.js";
+import { readExistingAgentSchemaMeta } from "./aurotrone-agent-db-schema-read.js";
+import { ensureAurotroneAgentSchema } from "./aurotrone-agent-db-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
 import { floorRaisingDatabases } from "./state-upgrade-databases.js";
 
 const CURRENT = vi.hoisted(() => 45);
 const NEXT = CURRENT + 1;
-vi.mock("./o-schema-versions.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./o-schema-versions.js")>()),
+vi.mock("./aurotrone-schema-versions.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./aurotrone-schema-versions.js")>()),
   AUROTRONE_AGENT_SCHEMA_VERSION: CURRENT + 1,
 }));
 
@@ -55,7 +55,7 @@ it.each([
 
 it("creates a fresh store at the fresh reader floor under an additive step", () => {
   using db = openNodeSqliteDatabase(":memory:");
-  ensureOAgentSchema(db, "main", "fixture", NEXT);
+  ensureAurotroneAgentSchema(db, "main", "fixture", NEXT);
   expect(readSqliteUserVersion(db)).toBe(NEXT);
   expect(readExistingAgentSchemaMeta(db)).toMatchObject({ schemaVersion: NEXT, minReader: 45 });
 });

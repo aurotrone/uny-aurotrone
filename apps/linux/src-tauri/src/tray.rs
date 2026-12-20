@@ -274,7 +274,7 @@ pub fn build(
     #[cfg(not(target_os = "macos"))]
     let tray_icon = tauri::image::Image::from_bytes(include_bytes!("../icons/32x32.png"))?;
     let menu_quickchat_shortcut = quickchat_shortcut.clone();
-    let tray_builder = TrayIconBuilder::with_id("o-main")
+    let tray_builder = TrayIconBuilder::with_id("aurotrone-main")
         .icon(tray_icon)
         .menu(&menu)
         .show_menu_on_left_click(false)

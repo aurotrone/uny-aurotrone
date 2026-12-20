@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { OPluginApi, PluginServiceSchedulerV1 } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi, PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
 import type { ResearchRequest, ResearchResult } from "./contract.js";
 import type { ResearchExecution } from "./execution.js";
 import type { ResearchAdapterSnapshot } from "./managed-contract.js";
@@ -54,7 +54,7 @@ export function retainedJson<T>(value: T): T {
 }
 export class ResearchState {
   constructor(
-    private readonly api: OPluginApi,
+    private readonly api: AurotronePluginApi,
     private readonly scheduler: PluginServiceSchedulerV1,
   ) {}
   wakes(assertCurrent = () => this.scheduler.signal.throwIfAborted()) {

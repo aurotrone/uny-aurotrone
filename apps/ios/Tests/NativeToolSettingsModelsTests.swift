@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import XCTest
 @testable import Aurotrone
 
@@ -106,7 +106,7 @@ final class NativeToolSettingsModelsTests: XCTestCase {
             var missing = empty
             missing["bins"] = bins
             return [
-                "name": name, "description": "", "source": "o-bundled", "filePath": "", "baseDir": "",
+                "name": name, "description": "", "source": "aurotrone-bundled", "filePath": "", "baseDir": "",
                 "skillKey": name, "always": false, "disabled": disabled, "eligible": eligible,
                 "requirements": empty, "missing": missing, "configChecks": [], "install": [],
             ]

@@ -1,4 +1,4 @@
-import type { GatewayRequestHandlers } from "o/plugin-sdk/gateway-runtime";
+import type { GatewayRequestHandlers } from "aurotrone/plugin-sdk/gateway-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({ dispatch: vi.fn(), config: vi.fn() }));
@@ -9,8 +9,8 @@ vi.mock("../browser-control-state.js", () => ({ createBrowserControlContext: () 
 vi.mock("../browser/routes/dispatcher.js", () => ({
   createBrowserRouteDispatcher: () => ({ dispatch: m.dispatch }),
 }));
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: m.config,
 }));
 // mock-isolation: no real browser service starts for a requester check.
@@ -48,7 +48,7 @@ function socket(id: Client["connect"]["client"]["id"], internal: Client["interna
 it("marks only an authenticated Control UI socket as the operator for Chrome settings pages", async () => {
   expect(
     await dispatchedRequester(
-      socket("o-control-ui", { authenticatedOperator: true, authenticatedControlUi: true }),
+      socket("aurotrone-control-ui", { authenticatedOperator: true, authenticatedControlUi: true }),
     ),
   ).toMatchObject({ operatorUi: true });
 });
@@ -63,10 +63,10 @@ it.each([
   ],
   [
     "synthetic client carrying a Control UI marker",
-    socket("o-control-ui", { syntheticClient: true, authenticatedControlUi: true }),
+    socket("aurotrone-control-ui", { syntheticClient: true, authenticatedControlUi: true }),
   ],
   ["CLI operator socket", socket("cli", { authenticatedOperator: true })],
-  ["unauthenticated Control UI id", socket("o-control-ui", {})],
+  ["unauthenticated Control UI id", socket("aurotrone-control-ui", {})],
 ])("never marks the %s as the operator", async (_name, client) => {
   const requester = await dispatchedRequester(client);
   expect(requester).toBeDefined();

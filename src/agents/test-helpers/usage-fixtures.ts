@@ -1,4 +1,4 @@
-import type { Usage } from "o/plugin-sdk/llm";
+import type { Usage } from "aurotrone/plugin-sdk/llm";
 
 export function createZeroUsageFixture(): Usage {
   return {

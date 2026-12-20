@@ -1,13 +1,13 @@
 import { createConfigRuntimeEnv } from "../../config/config-env-vars.js";
 import { resolveConfigSecretRef } from "../../config/resolution-facts.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { resolveCanonicalConfiguredSecretInputString as resolveConfiguredSecretInputString } from "../../gateway/resolve-configured-secret-input-string.js";
 import { resolveDatabaseFamilyEngines } from "./registry.js";
 import type { DatabaseEngineInput, DatabaseEngineSelection } from "./types.js";
 export type { DatabaseEngineInput } from "./types.js";
 
 export async function resolveDatabaseEngineInput(
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<DatabaseEngineInput> {
   return config.database?.engine === "postgres"
@@ -16,7 +16,7 @@ export async function resolveDatabaseEngineInput(
 }
 
 export async function resolveDatabaseEngineSelection(
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<DatabaseEngineSelection> {
   const effectiveEngines = Object.freeze(resolveDatabaseFamilyEngines(config));
@@ -30,7 +30,7 @@ export async function resolveDatabaseEngineSelection(
 }
 
 async function resolveDatabasePostgresInput(
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): Promise<Exclude<DatabaseEngineInput, undefined>> {
   const connection = config.database?.postgres?.connection;

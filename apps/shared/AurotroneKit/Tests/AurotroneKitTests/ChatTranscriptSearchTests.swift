@@ -1,7 +1,7 @@
 #if os(macOS)
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatTranscriptSearchTests {
     @Test func `find searches message text without exposing reasoning or tool payloads`() {
@@ -72,12 +72,8 @@ struct ChatTranscriptSearchTests {
         #expect(ChatTranscriptSearchResults(rows: rows, query: source).messageIDs == [formatted.id])
     }
 
-    private func message(_ text: String, role: String = "assistant") -> OChatMessage {
-        OChatMessage(
-            role: role,
-            content: [OChatMessageContent(
-                type: "text", text: text, mimeType: nil, fileName: nil, content: nil)],
-            timestamp: 1)
+    private func message(_ text: String, role: String = "assistant") -> AurotroneChatMessage {
+        testChatText(role: role, text: text, at: 1)
     }
 }
 #endif

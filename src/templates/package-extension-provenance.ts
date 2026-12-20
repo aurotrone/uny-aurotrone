@@ -1,13 +1,13 @@
 import { isStringArray } from "@aurotrone/normalization-core/record-coerce";
 import { coerceRequiredSqliteNumber as sqliteNumber } from "../infra/sqlite-number.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import type {
   TemplateAppliedExtension,
   TemplatePackageKind,
   TemplatePackageSource,
 } from "./manifest-contract.js";
 
-export const TEMPLATE_PACKAGE_REF_SCHEMA_VERSION = "o.templatePackageRef.v1" as const;
+export const TEMPLATE_PACKAGE_REF_SCHEMA_VERSION = "aurotrone.templatePackageRef.v1" as const;
 export type TemplatePackageRefStatus = "pending" | "complete" | "failed" | "rolled_back";
 type TemplatePackageRelationship = "managed" | "referenced";
 type TemplatePackageOrigin = "template-introduced" | "pre-existing";

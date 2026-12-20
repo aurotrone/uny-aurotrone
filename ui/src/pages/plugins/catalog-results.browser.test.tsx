@@ -658,7 +658,7 @@ it.each([390, 768, 1366, 1440])(
               transport: "streamable-http",
               auth: "oauth",
               scope: "documents.read documents.write",
-              setup: "Connect your workspace in O.",
+              setup: "Connect your workspace in Aurotrone.",
             },
             { name: "private", endpointRedacted: true, url: "https://private.example.test" },
           ],
@@ -696,7 +696,7 @@ it.each([390, 768, 1366, 1440])(
     for (const value of [
       "Streamable HTTP",
       "documents.read documents.write",
-      "Connect your workspace in O.",
+      "Connect your workspace in Aurotrone.",
     ]) {
       await expect.element(dialog.getByText(value, { exact: true })).toBeVisible();
     }
@@ -722,12 +722,12 @@ it.each([390, 768, 1366, 1440])(
 
     await userEvent.keyboard("{Escape}");
     await expect.element(row).toHaveFocus();
-    expect(document.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
     await userEvent.keyboard("{Enter}");
     await expect.element(dialog).toBeVisible();
     await dialog.getByRole("button", { name: "Close", exact: true }).click();
     await expect.element(row).toHaveFocus();
-    expect(document.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
 
     await page.getByRole("button", { name: "private", exact: true }).click();
     const redacted = page.getByRole("dialog", { name: "private", exact: true });

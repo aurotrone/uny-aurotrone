@@ -7,19 +7,19 @@ import {
   setActivePluginRegistry,
 } from "../../plugins/runtime.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { clearRuntimeAuthProfileStoreSnapshot } from "../auth-profiles.js";
 import { registerAgentHarness } from "../harness/registry.js";
 import * as prepareAuth from "../runtime-plan/prepare-auth.js";
 import { prepareCompactionHarnessAuth } from "./compaction-runtime-preparation.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 let snapshot: ReturnType<typeof captureActivePluginRegistrySnapshot>;
 
 beforeEach(async () => {
-  state = await createOTestState({ prefix: "o-compaction-shared-login-" });
+  state = await createAurotroneTestState({ prefix: "aurotrone-compaction-shared-login-" });
   snapshot = captureActivePluginRegistrySnapshot();
   setActivePluginRegistry(createEmptyPluginRegistry());
   vi.spyOn(providerRoutes, "resolveProviderModelRoutes").mockReturnValue({

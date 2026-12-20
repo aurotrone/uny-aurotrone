@@ -118,7 +118,7 @@ it.each(["online", "offline"])(
     if (mode === "online") {
       await startOwner();
     }
-    const childRoot = roots.make("o-capture-child-");
+    const childRoot = roots.make("aurotrone-capture-child-");
     const { startDebugProxyServer } = await vi.importActual<
       typeof import("../proxy-capture/proxy-server.js")
     >("../proxy-capture/proxy-server.js");
@@ -173,7 +173,7 @@ it.each(["online", "offline"])(
         const runChild = (env = childEnv, ...args: string[]) =>
           promisify(execFile)(process.execPath, [...entrypoint, ...args], { env });
         const expectNoChildDatabase = () =>
-          expect(fs.stat(path.join(childRoot, "state", "o.sqlite"))).rejects.toMatchObject({
+          expect(fs.stat(path.join(childRoot, "state", "aurotrone.sqlite"))).rejects.toMatchObject({
             code: "ENOENT",
           });
         expect(resolveDebugProxySettings(childEnv).proxyUrl).toBe(server.proxyUrl);

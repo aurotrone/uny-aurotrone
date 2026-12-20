@@ -68,7 +68,7 @@ struct RemotePortTunnelTests {
         // Both processes read the alias. The Gateway process already holds its LocalForward, so the
         // sandbox process's copy always fails to bind; only the sandbox's own -L may decide its fate.
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-ssh-alias-\(UUID().uuidString)")
+            .appendingPathComponent("aurotrone-ssh-alias-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let config = directory.appendingPathComponent("config")
@@ -160,7 +160,7 @@ struct RemotePortTunnelTests {
             defaults: ["gatewayPort": nil, hostsLocalGatewayWithRemotePrimaryKey: nil])
         {
             // Hosting repair separates gateway.port from the tunnel port; turning hosting off keeps it.
-            try #require(OConfigFile.saveDict(["gateway": [
+            try #require(AurotroneConfigFile.saveDict(["gateway": [
                 "mode": "remote", "port": ports.gateway,
                 "remote": [
                     "transport": "ssh", "sshTarget": "operator@gateway.example",

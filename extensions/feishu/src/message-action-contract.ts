@@ -1,4 +1,4 @@
-import type { ChannelMessageActionAdapter } from "o/plugin-sdk/channel-contract";
+import type { ChannelMessageActionAdapter } from "aurotrone/plugin-sdk/channel-contract";
 
 const FEISHU_NATIVE_CHAT_TARGET_ALIASES = ["chatId", "chat_id", "channel_id"];
 

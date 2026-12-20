@@ -36,15 +36,15 @@ quarantine_browser_cdp_pw_ai_chunks() {
   done
 }
 
-BASE_IMAGE="$(docker_e2e_resolve_image "o-browser-cdp-base-e2e" AUROTRONE_BROWSER_CDP_BASE_E2E_IMAGE)"
+BASE_IMAGE="$(docker_e2e_resolve_image "aurotrone-browser-cdp-base-e2e" AUROTRONE_BROWSER_CDP_BASE_E2E_IMAGE)"
 if [ -n "${AUROTRONE_BROWSER_CDP_SNAPSHOT_E2E_IMAGE:-}" ]; then
   IMAGE_NAME="$AUROTRONE_BROWSER_CDP_SNAPSHOT_E2E_IMAGE"
   DERIVED_SHARED_IMAGE="0"
 elif [ -n "${AUROTRONE_DOCKER_E2E_IMAGE:-}" ]; then
-  IMAGE_NAME="o-browser-cdp-snapshot-e2e:${AUROTRONE_DOCKER_ALL_LANE_NAME:-shared}"
+  IMAGE_NAME="aurotrone-browser-cdp-snapshot-e2e:${AUROTRONE_DOCKER_ALL_LANE_NAME:-shared}"
   DERIVED_SHARED_IMAGE="1"
 else
-  IMAGE_NAME="o-browser-cdp-snapshot-e2e"
+  IMAGE_NAME="aurotrone-browser-cdp-snapshot-e2e"
   DERIVED_SHARED_IMAGE="0"
 fi
 SKIP_BUILD="${AUROTRONE_BROWSER_CDP_SNAPSHOT_E2E_SKIP_BUILD:-0}"
@@ -52,7 +52,7 @@ PORT="18789"
 CDP_PORT="19222"
 FIXTURE_PORT="18080"
 TOKEN="browser-cdp-e2e-token"
-CONTAINER_NAME="o-browser-cdp-e2e-$$"
+CONTAINER_NAME="aurotrone-browser-cdp-e2e-$$"
 DOCKER_COMMAND_TIMEOUT="${AUROTRONE_BROWSER_CDP_SNAPSHOT_DOCKER_COMMAND_TIMEOUT:-900s}"
 SNAPSHOT_MAX_BYTES="$(docker_e2e_read_positive_int_env AUROTRONE_BROWSER_CDP_SNAPSHOT_MAX_BYTES 524288)"
 
@@ -68,7 +68,7 @@ if [ "$SKIP_BUILD" = "1" ] || { [ "$DERIVED_SHARED_IMAGE" = "0" ] && [ "${AUROTR
   docker_e2e_docker_cmd image inspect "$IMAGE_NAME" >/dev/null
 else
   docker_e2e_build_or_reuse "$BASE_IMAGE" browser-cdp-base "$ROOT_DIR/scripts/e2e/Dockerfile" "$ROOT_DIR" "" "0"
-  build_dir="$(mktemp -d "${TMPDIR:-/tmp}/o-browser-cdp-build.XXXXXX")"
+  build_dir="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-browser-cdp-build.XXXXXX")"
   trap 'cleanup; rm -rf "$build_dir"' EXIT
   cat >"$build_dir/Dockerfile" <<EOF
 FROM $BASE_IMAGE
@@ -102,20 +102,20 @@ docker_e2e_docker_cmd run -d \
   "$IMAGE_NAME" \
   bash -lc "set -euo pipefail
 $(declare -f quarantine_browser_cdp_pw_ai_chunks)
-source scripts/lib/o-e2e-instance.sh
-o_e2e_eval_test_state_from_b64 \"\${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}\"
-o_e2e_write_state_env
-entry=\"\$(o_e2e_resolve_entrypoint)\"
-quarantine_browser_cdp_pw_ai_chunks dist /tmp/o-browser-cdp
+source scripts/lib/aurotrone-e2e-instance.sh
+aurotrone_e2e_eval_test_state_from_b64 \"\${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}\"
+aurotrone_e2e_write_state_env
+entry=\"\$(aurotrone_e2e_resolve_entrypoint)\"
+quarantine_browser_cdp_pw_ai_chunks dist /tmp/aurotrone-browser-cdp
 PORT=$PORT CDP_PORT=$CDP_PORT node scripts/e2e/lib/fixture.mjs browser-cdp
 FIXTURE_PORT=$FIXTURE_PORT node scripts/e2e/lib/browser-cdp-snapshot/fixture-server.mjs >/tmp/browser-cdp-fixture.log 2>&1 &
-o_e2e_exec_gateway \"\$entry\" $PORT loopback /tmp/browser-cdp-gateway.log" >/dev/null
+aurotrone_e2e_exec_gateway \"\$entry\" $PORT loopback /tmp/browser-cdp-gateway.log" >/dev/null
 
 echo "Waiting for Gateway and fixture server..."
 if ! docker_e2e_wait_container_bash "$CONTAINER_NAME" 180 0.5 "
-    source scripts/lib/o-e2e-instance.sh
-    o_e2e_probe_http_status http://127.0.0.1:$FIXTURE_PORT/
-    o_e2e_probe_tcp 127.0.0.1 $PORT
+    source scripts/lib/aurotrone-e2e-instance.sh
+    aurotrone_e2e_probe_http_status http://127.0.0.1:$FIXTURE_PORT/
+    aurotrone_e2e_probe_tcp 127.0.0.1 $PORT
 "; then
   echo "Browser CDP snapshot container failed to become ready"
   docker_e2e_docker_cmd logs --tail 20 "$CONTAINER_NAME" 2>&1 || true
@@ -128,9 +128,9 @@ docker_e2e_docker_cmd logs --tail 20 "$CONTAINER_NAME"
 echo "Running browser CDP snapshot smoke..."
 if ! docker_e2e_docker_cmd exec "$CONTAINER_NAME" bash -lc "
 set -euo pipefail
-source /tmp/o-test-state-env
-source scripts/lib/o-e2e-instance.sh
-entry=\"\$(o_e2e_resolve_entrypoint)\"
+source /tmp/aurotrone-test-state-env
+source scripts/lib/aurotrone-e2e-instance.sh
+entry=\"\$(aurotrone_e2e_resolve_entrypoint)\"
 base_args=(--url ws://127.0.0.1:$PORT --token '$TOKEN')
 node \"\$entry\" browser \"\${base_args[@]}\" --browser-profile docker-cdp open http://127.0.0.1:$FIXTURE_PORT/ >/tmp/browser-cdp-open.txt
 node \"\$entry\" browser \"\${base_args[@]}\" --browser-profile docker-cdp doctor --deep >/tmp/browser-cdp-doctor.txt 2>&1 || true

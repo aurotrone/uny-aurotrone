@@ -10,7 +10,7 @@ import { setImmediate as nextTurn } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.js";
 import type { SessionEntry } from "../../src/config/sessions/types.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type {
   ControlUiSessionPrRead,
   ControlUiSessionPrTarget,
@@ -153,7 +153,7 @@ if (watchSubscriptions && !values.notifications) {
 const childrenPerRoot = 4;
 assert(readerCount * (childrenPerRoot + 1) < sessionCount, "Too many clients for the fixture");
 const agentIds = ["main", ...Array.from({ length: 39 }, (_, i) => `worker-${i}`)];
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   agents: {
     ownership: "explicit",
     entries: Object.fromEntries(agentIds.map((id) => [id, {}])),
@@ -177,8 +177,8 @@ process.env = {
 const [
   { setRuntimeConfigSnapshot },
   { writeSessionEntry },
-  { openOAgentDatabase, runOAgentWriteTransaction, closeOAgentDatabasesAsync },
-  { closeOStateDatabaseAsync },
+  { openAurotroneAgentDatabase, runAurotroneAgentWriteTransaction, closeAurotroneAgentDatabasesAsync },
+  { closeAurotroneStateDatabaseAsync },
   { ensureProfileForEmail },
   { prepareGatewayRecipientProfile },
   { GatewayScheduler },
@@ -188,8 +188,8 @@ const [
 ] = await Promise.all([
   import("../../src/config/runtime-snapshot.js"),
   import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
-  import("../../src/state/o-agent-db.js"),
-  import("../../src/state/o-state-db.js"),
+  import("../../src/state/aurotrone-agent-db.js"),
+  import("../../src/state/aurotrone-state-db.js"),
   import("../../src/state/user-profiles.js"),
   import("../../src/gateway/expected-profile.js"),
   import("../../src/infra/gateway-scheduler.js"),
@@ -249,7 +249,7 @@ let largeState:
   | { databaseBytes: number; workspaceFiles: number; workspaceBytes: number }
   | undefined;
 try {
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (database) => {
       for (let index = 0; index < sessionCount; index++) {
         const child = index >= readerCount && index < readerCount * (childrenPerRoot + 1);
@@ -273,7 +273,7 @@ try {
     { agentId: "main" },
   );
   if (values["large-state"]) {
-    const { db } = openOAgentDatabase({ agentId: "main" });
+    const { db } = openAurotroneAgentDatabase({ agentId: "main" });
     const pageSize = Number(db.prepare("PRAGMA page_size").get()!.page_size);
     const bytes = () => Number(db.prepare("PRAGMA page_count").get()!.page_count) * pageSize;
     const payload = JSON.stringify({
@@ -289,7 +289,7 @@ try {
     let rows = 0;
     db.exec("PRAGMA wal_autocheckpoint=0");
     while (bytes() < 35 * 1024 ** 3) {
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         () => {
           for (let index = 0; index < 128; index++, rows++) {
             insert.run(
@@ -418,7 +418,7 @@ try {
           minProtocol: 1,
           maxProtocol: 1,
           client: {
-            id: "o-control-ui",
+            id: "aurotrone-control-ui",
             version: "synthetic",
             platform: "test",
             mode: "webchat",
@@ -971,7 +971,7 @@ try {
   for (const projection of projections) {
     projection.dispose();
   }
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   rmSync(stateDir, { recursive: true, force: true });
 }

@@ -3,14 +3,14 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   prepareUserProfileCatalog,
   readResidentUserProfileIdentity,
 } from "../state/user-profile-list.js";
 import { mergeProfiles, setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   canRequesterUseRepositoryUrl,
   filterProjectsForRequester,
@@ -21,7 +21,7 @@ import {
   resolveRunProjectRequester,
 } from "./project-access.js";
 
-const cfg = {} as OConfig;
+const cfg = {} as AurotroneConfig;
 const guest: ProjectRequester = { kind: "operator", scopes: ["operator.sessions.write"] };
 const contributor: ProjectRequester = {
   kind: "operator",
@@ -85,13 +85,13 @@ describe("project access", () => {
   it("limits restricted roles to public GitHub repositories and agent workspaces", async () => {
     const fetchImpl = visibilityFetch({
       site: "public",
-      oorg: "private",
+      aurotroneorg: "private",
       handbook: "internal",
       gone: 404,
     });
     const projects = [
       project("site"),
-      project("oorg"),
+      project("aurotroneorg"),
       project("handbook"),
       project("gone"),
       {
@@ -102,7 +102,7 @@ describe("project access", () => {
       {
         id: "gitlab",
         source: "registered" as const,
-        originUrl: "https://gitlab.com/o/site.git",
+        originUrl: "https://gitlab.com/aurotrone/site.git",
       },
       { id: "local", source: "registered" as const },
       { id: "workspace:main", source: "workspace" as const },
@@ -119,7 +119,7 @@ describe("project access", () => {
     fetchImpl.mockClear();
     await expect(filterProjectsForRequester(cfg, projects, maintainer)).resolves.toEqual(projects);
     await expect(
-      canRequesterUseRepositoryUrl(cfg, project("oorg").originUrl, { kind: "internal" }),
+      canRequesterUseRepositoryUrl(cfg, project("aurotroneorg").originUrl, { kind: "internal" }),
     ).resolves.toBe(true);
     expect(fetchImpl).not.toHaveBeenCalled();
   });
@@ -127,33 +127,33 @@ describe("project access", () => {
   it("adds role-granted projects that the person's GitHub account can read", async () => {
     vi.stubEnv("GH_TOKEN", "service-token");
     const fetchImpl = visibilityFetch(
-      { site: "public", oorg: "private", handbook: 403, secret: "private" },
-      { "oorg:user101": "read", "handbook:user101": "write", "secret:user101": "none" },
+      { site: "public", aurotroneorg: "private", handbook: 403, secret: "private" },
+      { "aurotroneorg:user101": "read", "handbook:user101": "write", "secret:user101": "none" },
     );
-    const projects = [project("site"), project("oorg"), project("handbook")];
+    const projects = [project("site"), project("aurotroneorg"), project("handbook")];
     const listed: ProjectRequester = {
       ...guest,
-      projects: ["oorg", "stale-id"],
+      projects: ["aurotroneorg", "stale-id"],
       githubAccountIds: [101],
     };
     await expect(filterProjectsForRequester(cfg, projects, listed)).resolves.toEqual([
       project("site"),
-      project("oorg"),
+      project("aurotroneorg"),
     ]);
     await expect(
       filterProjectsForRequester(cfg, projects, { ...listed, projects: "*" }),
     ).resolves.toEqual(projects);
     await expect(
-      canRequesterUseRepositoryUrl(cfg, project("oorg").originUrl, listed),
+      canRequesterUseRepositoryUrl(cfg, project("aurotroneorg").originUrl, listed),
     ).resolves.toBe(false);
 
     const access = (name: string, requester: ProjectRequester) =>
       resolveProjectAccess(cfg, project(name), requester, { fresh: true });
     await expect(access("site", listed)).resolves.toBe("public");
-    await expect(access("oorg", listed)).resolves.toBe("granted");
-    await expect(access("oorg", guest)).resolves.toBeUndefined();
+    await expect(access("aurotroneorg", listed)).resolves.toBe("granted");
+    await expect(access("aurotroneorg", guest)).resolves.toBeUndefined();
     await expect(access("handbook", { ...listed, projects: "*" })).resolves.toBe("granted");
-    await expect(access("oorg", maintainer)).resolves.toBe("full");
+    await expect(access("aurotroneorg", maintainer)).resolves.toBe("full");
     await expect(
       resolveProjectAccess(cfg, { id: "workspace:main", source: "workspace" }, guest),
     ).resolves.toBe("full");
@@ -165,15 +165,15 @@ describe("project access", () => {
   it("denies a granted private repository without the person's GitHub access", async () => {
     vi.stubEnv("GH_TOKEN", "service-token");
     const fetchImpl = visibilityFetch(
-      { oorg: "private" },
-      { "oorg:user101": "read", "oorg:user202": "none", "oorg:user303": 403 },
+      { aurotroneorg: "private" },
+      { "aurotroneorg:user101": "read", "aurotroneorg:user202": "none", "aurotroneorg:user303": 403 },
     );
     const granted = (...githubAccountIds: number[]): ProjectRequester => ({
       ...guest,
       projects: "*",
       ...(githubAccountIds.length ? { githubAccountIds } : {}),
     });
-    const access = (requester: ProjectRequester, target = project("oorg")) =>
+    const access = (requester: ProjectRequester, target = project("aurotroneorg")) =>
       resolveProjectAccess(cfg, target, requester, { fresh: true });
     await expect(access(granted(101))).resolves.toBe("granted");
     await expect(access(granted())).resolves.toBeUndefined();
@@ -184,7 +184,7 @@ describe("project access", () => {
     const gitlab = {
       id: "gitlab",
       source: "registered" as const,
-      originUrl: "https://gitlab.com/project-access-test/oorg.git",
+      originUrl: "https://gitlab.com/project-access-test/aurotroneorg.git",
     };
     await expect(resolveProjectAccess(cfg, local, granted(), { fresh: true })).resolves.toBe(
       "granted",
@@ -194,16 +194,16 @@ describe("project access", () => {
     );
     await expect(resolveProjectAccess(cfg, local, guest, { fresh: true })).resolves.toBeUndefined();
     for (const originUrl of [
-      "git@github.com:project-access-test/oorg.git",
-      "github.com:project-access-test/oorg.git",
-      "ssh://git@github.com/project-access-test/oorg.git",
-      "http://github.com/project-access-test/oorg.git",
-      "https://GitHub.com./project-access-test/oorg.git",
-      "https://www.github.com/project-access-test/oorg.git",
-      "https://github.com:8443/project-access-test/oorg.git",
+      "git@github.com:project-access-test/aurotroneorg.git",
+      "github.com:project-access-test/aurotroneorg.git",
+      "ssh://git@github.com/project-access-test/aurotroneorg.git",
+      "http://github.com/project-access-test/aurotroneorg.git",
+      "https://GitHub.com./project-access-test/aurotroneorg.git",
+      "https://www.github.com/project-access-test/aurotroneorg.git",
+      "https://github.com:8443/project-access-test/aurotroneorg.git",
     ]) {
       await expect(
-        access(granted(), { ...project("oorg"), originUrl }),
+        access(granted(), { ...project("aurotroneorg"), originUrl }),
         originUrl,
       ).resolves.toBeUndefined();
     }
@@ -212,14 +212,14 @@ describe("project access", () => {
         typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
       ),
     ).toContain(
-      "https://api.github.com/repos/project-access-test/oorg/collaborators/user101/permission",
+      "https://api.github.com/repos/project-access-test/aurotroneorg/collaborators/user101/permission",
     );
     await expect(
       resolveProjectAccess(
-        { gateway: { github: { host: "www.ghe.example.test" } } } as OConfig,
+        { gateway: { github: { host: "www.ghe.example.test" } } } as AurotroneConfig,
         {
-          ...project("oorg"),
-          originUrl: "https://www.ghe.example.test/project-access-test/oorg.git",
+          ...project("aurotroneorg"),
+          originUrl: "https://www.ghe.example.test/project-access-test/aurotroneorg.git",
         },
         granted(),
         { fresh: true },
@@ -229,13 +229,13 @@ describe("project access", () => {
       gateway: {
         github: { host: "ghe.example.test", apiBaseUrl: "https://ghe.example.test/api/v3" },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     await expect(
       resolveProjectAccess(
         enterprise,
         {
-          ...project("oorg"),
-          originUrl: "https://ghe.example.test/project-access-test/oorg.git",
+          ...project("aurotroneorg"),
+          originUrl: "https://ghe.example.test/project-access-test/aurotroneorg.git",
         },
         granted(101),
         { fresh: true },
@@ -248,15 +248,15 @@ describe("project access", () => {
   it("checks the verified account, not a login someone else now holds", async () => {
     vi.stubEnv("GH_TOKEN", "service-token");
     visibilityFetch(
-      { oorg: "private" },
-      { "oorg:recycled": "read" },
+      { aurotroneorg: "private" },
+      { "aurotroneorg:recycled": "read" },
       { 101: "recycled" },
       { recycled: 999 },
     );
     await expect(
       resolveProjectAccess(
         cfg,
-        project("oorg"),
+        project("aurotroneorg"),
         { ...guest, projects: "*", githubAccountIds: [101] },
         { fresh: true },
       ),
@@ -267,22 +267,22 @@ describe("project access", () => {
     vi.stubEnv("GH_TOKEN", "service-token");
     let now = Date.now();
     using _ = vi.spyOn(Date, "now").mockImplementation(() => now);
-    const permissions: Record<string, string | number> = { "oorg:user111": "read" };
-    visibilityFetch({ oorg: "private" }, permissions);
+    const permissions: Record<string, string | number> = { "aurotroneorg:user111": "read" };
+    visibilityFetch({ aurotroneorg: "private" }, permissions);
     const requester: ProjectRequester = { ...guest, projects: "*", githubAccountIds: [111] };
     const check = (fresh = false) =>
-      filterProjectsForRequester(cfg, [project("oorg")], requester, { fresh });
+      filterProjectsForRequester(cfg, [project("aurotroneorg")], requester, { fresh });
     await expect(check()).resolves.toHaveLength(1);
-    permissions["oorg:user111"] = "none";
+    permissions["aurotroneorg:user111"] = "none";
     await expect(check()).resolves.toHaveLength(1);
     await expect(check(true)).resolves.toHaveLength(0);
-    permissions["oorg:user111"] = 502;
+    permissions["aurotroneorg:user111"] = 502;
     now += 10 * 60_000;
     await expect(check()).resolves.toHaveLength(0);
-    permissions["oorg:user111"] = "read";
+    permissions["aurotroneorg:user111"] = "read";
     await expect(check()).resolves.toHaveLength(1);
     await expect(
-      filterProjectsForRequester(cfg, [project("oorg")], {
+      filterProjectsForRequester(cfg, [project("aurotroneorg")], {
         ...requester,
         githubAccountIds: [222],
       }),
@@ -311,7 +311,7 @@ describe("project access", () => {
   });
 
   it("binds background runs to the creator's live role", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const profile = ensureProfileForEmail("guest@example.test");
       const catalog = await prepareUserProfileCatalog();
       using _ = { [Symbol.dispose]: catalog.release };
@@ -322,14 +322,14 @@ describe("project access", () => {
             scopes: ["operator.sessions.write"],
             sessions: { others: "view" },
             agents: ["main"],
-            projects: ["oorg"],
+            projects: ["aurotroneorg"],
           },
         },
       };
-      const roleCfg = { gateway: { roles } } as OConfig;
+      const roleCfg = { gateway: { roles } } as AurotroneConfig;
       expect(resolveRunProjectRequester(roleCfg, { profileId: profile.id })).toEqual({
         ...guest,
-        projects: ["oorg"],
+        projects: ["aurotroneorg"],
       });
       const revokedCfg = structuredClone(roleCfg);
       delete revokedCfg.gateway!.roles!.definitions.guest!.projects;
@@ -337,7 +337,7 @@ describe("project access", () => {
       const operatorAuthority = { profileId: profile.id, scopes: ["operator.sessions.write"] };
       expect(resolveRunProjectRequester(roleCfg, { operatorAuthority })).toEqual({
         ...guest,
-        projects: ["oorg"],
+        projects: ["aurotroneorg"],
       });
       expect(resolveRunProjectRequester(revokedCfg, { operatorAuthority })).toEqual(guest);
       expect(
@@ -345,7 +345,7 @@ describe("project access", () => {
           profileId: profile.id,
           operatorAuthority: { profileId: profile.id, scopes: [] },
         }),
-      ).toEqual({ kind: "operator", scopes: [], projects: ["oorg"] });
+      ).toEqual({ kind: "operator", scopes: [], projects: ["aurotroneorg"] });
       expect(
         resolveRunProjectRequester(roleCfg, {
           operatorAuthority: { profileId: profile.id, scopes: ["operator.write"] },
@@ -359,7 +359,7 @@ describe("project access", () => {
   });
 
   it("keeps live grants on the admitted profile when it is merged into another person", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const merged = ensureProfileForEmail("merged-guest@example.test");
       const staff = ensureProfileForEmail("staff@example.test");
       setUserProfileRole(staff.id, "staff");
@@ -379,7 +379,7 @@ describe("project access", () => {
             },
           },
         },
-      } as OConfig;
+      } as AurotroneConfig;
       const scopes = ["operator.sessions.write"];
       const staffGrant = { ...guest, projects: ["staff-secret"] };
       expect(projectRequesterForProfile(roleCfg, scopes, staff.id)).toEqual(staffGrant);

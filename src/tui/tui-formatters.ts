@@ -322,7 +322,7 @@ export function extractContentFromMessage(message: unknown): string {
 }
 
 function extractPairingQrTerminalText(record: Record<string, unknown>): string {
-  return collectBlockStrings(record.content, "o_pairing_qr", "terminalText")
+  return collectBlockStrings(record.content, "aurotrone_pairing_qr", "terminalText")
     .map((text) => sanitizeRenderableText(text).trim())
     .filter(Boolean)
     .join("\n\n");

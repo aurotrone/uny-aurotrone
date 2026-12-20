@@ -10,12 +10,12 @@ import {
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { readImageProbeFromHeader } from "../media/image-ops.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { isGatewayProtocolResponseError } from "./client.js";
 import {
   cleanupManagedOutgoingMediaRecords,
@@ -109,7 +109,7 @@ describe("managed image actions Gateway E2E", () => {
       for (const kind of ["image", "document"] as const) {
         const bytes =
           kind === "image"
-            ? await fs.readFile(path.join(process.cwd(), "docs/assets/o-banner-dark.png"))
+            ? await fs.readFile(path.join(process.cwd(), "docs/assets/aurotrone-banner-dark.png"))
             : Buffer.from("item,value\nretained,42\n");
         const name = kind === "image" ? "scoped-image.png" : "scoped-table.csv";
         const mimeType = kind === "image" ? "image/png" : "text/csv";
@@ -174,7 +174,7 @@ describe("managed image actions Gateway E2E", () => {
               filename: name,
             },
           };
-          runOStateWriteTransaction(
+          runAurotroneStateWriteTransaction(
             ({ db }) => {
               executeSqliteQuerySync(
                 db,
@@ -263,13 +263,13 @@ describe("managed image actions Gateway E2E", () => {
             role: "assistant",
             content: blocks,
             timestamp: Date.parse(timestamp),
-            __o: { id: messageId, runId },
+            __aurotrone: { id: messageId, runId },
           },
         },
       ]);
-      closeOAgentDatabasesForTest();
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      closeAurotroneAgentDatabasesForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       await withGatewayServer(
         async ({ port }) => {
           const client = await connectGatewayClient({
@@ -328,7 +328,7 @@ describe("managed image actions Gateway E2E", () => {
     testState.gatewayControlUi = { basePath: "/rosita" };
 
     const source = await fs.readFile(
-      path.join(process.cwd(), "docs/assets/o-banner-dark.png"),
+      path.join(process.cwd(), "docs/assets/aurotrone-banner-dark.png"),
     );
     const messageId = "managed-image-actions-message";
     const blocks = await createManagedOutgoingMediaBlocks({
@@ -368,7 +368,7 @@ describe("managed image actions Gateway E2E", () => {
           role: "assistant",
           content: blocks,
           timestamp: Date.now(),
-          __o: { id: messageId },
+          __aurotrone: { id: messageId },
         },
       },
     ];
@@ -499,7 +499,7 @@ describe("managed image actions Gateway E2E", () => {
           expect(activeHistory.messages).toHaveLength(1);
           expect(activeHistory.messages[0]).toMatchObject({
             content: "Live history without the old image",
-            __o: { id: "managed-image-actions-live-replacement" },
+            __aurotrone: { id: "managed-image-actions-live-replacement" },
           });
           for (const variant of ["full", "thumbnail"] as const) {
             for (const credential of ["ticket", "bearer"] as const) {

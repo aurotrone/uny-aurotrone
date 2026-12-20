@@ -1,4 +1,4 @@
-package ai.o.app.voice
+package ai.aurotrone.app.voice
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

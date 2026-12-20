@@ -25,7 +25,7 @@ describe("ModelSetupWizardRunner", () => {
     async (source) => {
       const activation = { isActive: source !== "inactive" };
       const postMessage = vi.fn();
-      vi.stubGlobal("webkit", { messageHandlers: { oLink: { postMessage } } });
+      vi.stubGlobal("webkit", { messageHandlers: { aurotroneLink: { postMessage } } });
       vi.stubGlobal("navigator", { userActivation: activation });
       const open = vi.spyOn(window, "open").mockReturnValue(null);
       onTestFinished(() => {
@@ -88,7 +88,7 @@ describe("ModelSetupWizardRunner", () => {
     try {
       const start = runner.startRuntime(params, "OpenCode");
       expect(originalRequest).toHaveBeenCalledWith(
-        "o.setup.runtime.start",
+        "aurotrone.setup.runtime.start",
         { ...params, sessionId },
         { timeoutMs: null },
       );
@@ -198,7 +198,7 @@ describe("ModelSetupWizardRunner", () => {
   it("shares a failed in-flight cancellation with teardown", async () => {
     const pending = createDeferred<unknown>();
     const request = vi.fn(async (method: string) => {
-      if (method === "o.setup.auth.start") {
+      if (method === "aurotrone.setup.auth.start") {
         return { done: false, status: "running" };
       }
       if (method === "wizard.cancel") {
@@ -228,7 +228,7 @@ describe("ModelSetupWizardRunner", () => {
   it("cancels independently after transport rebind and retries settled cancellation attempts", async () => {
     const oldCancellation = createDeferred<unknown>();
     const originalRequest = vi.fn(async (method: string) => {
-      if (method === "o.setup.auth.start") {
+      if (method === "aurotrone.setup.auth.start") {
         return { done: false, status: "running" };
       }
       if (method === "wizard.cancel") {
@@ -291,7 +291,7 @@ describe("ModelSetupWizardRunner", () => {
   it("retires detached admission authority before a client can represent another owner", async () => {
     const lateReply = createDeferred<WizardNextResult>();
     const request = vi.fn(async (method: string) => {
-      if (method === "o.setup.auth.start") {
+      if (method === "aurotrone.setup.auth.start") {
         return await lateReply.promise;
       }
       if (method === "wizard.next") {
@@ -323,7 +323,7 @@ describe("ModelSetupWizardRunner", () => {
     const interrupted = createDeferred<unknown>();
     let nextCalls = 0;
     const originalRequest = vi.fn(async (method: string) => {
-      if (method === "o.setup.auth.start") {
+      if (method === "aurotrone.setup.auth.start") {
         return { done: false, status: "running" };
       }
       nextCalls += 1;
@@ -373,7 +373,7 @@ describe("ModelSetupWizardRunner", () => {
     const terminalReply = createDeferred<unknown>();
     let nextCalls = 0;
     const request = vi.fn(async (method: string) => {
-      if (method === "o.setup.auth.start") {
+      if (method === "aurotrone.setup.auth.start") {
         return { done: false, status: "running" };
       }
       if (++nextCalls === 1) {
@@ -410,7 +410,7 @@ describe("ModelSetupWizardRunner", () => {
   it("starts, advances an unbounded note step, and guards duplicate answers", async () => {
     let resolveDone: ((value: unknown) => void) | null = null;
     const request = vi.fn((method: string, _params?: unknown, _options?: unknown) => {
-      if (method === "o.setup.auth.start") {
+      if (method === "aurotrone.setup.auth.start") {
         return Promise.resolve({ sessionId: "session-1", done: false, status: "running" });
       }
       if (method === "wizard.next" && !resolveDone) {
@@ -437,7 +437,7 @@ describe("ModelSetupWizardRunner", () => {
     await runner.start("openai-oauth");
     expect(request).toHaveBeenNthCalledWith(
       1,
-      "o.setup.auth.start",
+      "aurotrone.setup.auth.start",
       { sessionId: expect.any(String), agentId: "research", authChoice: "openai-oauth" },
       { timeoutMs: null },
     );
@@ -454,7 +454,7 @@ describe("ModelSetupWizardRunner", () => {
       expect.objectContaining({ timeoutMs: null, signal: expect.any(AbortSignal) }),
     );
     resolveDone!({ done: true, status: "done" });
-    await expect(answer).resolves.toEqual({ startMethod: "o.setup.auth.start" });
+    await expect(answer).resolves.toEqual({ startMethod: "aurotrone.setup.auth.start" });
     expect(runner.state).toEqual({ phase: "done" });
   });
 
@@ -486,7 +486,7 @@ describe("ModelSetupWizardRunner", () => {
   });
 
   it("releases a late admission after close so setup can restart", async () => {
-    const method = "o.setup.auth.start";
+    const method = "aurotrone.setup.auth.start";
     let runningSession: string | null = null;
     let firstSessionId = "";
     let resolveFirstStart: () => void = () => {
@@ -557,8 +557,8 @@ describe("ModelSetupWizardRunner", () => {
   });
 
   it.each([
-    ["o.setup.auth.start", "running"],
-    ["o.setup.auth.start", "busy"],
+    ["aurotrone.setup.auth.start", "running"],
+    ["aurotrone.setup.auth.start", "busy"],
   ] as const)(
     "retains late %s responses after the local deadline (status: %s)",
     async (method, status) => {
@@ -665,7 +665,7 @@ describe("ModelSetupWizardRunner", () => {
     let answerSignal: AbortSignal | undefined;
     const request = vi.fn(
       (method: string, _params?: unknown, options?: { signal?: AbortSignal }) => {
-        if (method === "o.setup.auth.start") {
+        if (method === "aurotrone.setup.auth.start") {
           return Promise.resolve({ sessionId: "session-expired", done: false, status: "running" });
         }
         if (method === "wizard.next" && nextCount++ === 0) {
@@ -704,7 +704,7 @@ describe("ModelSetupWizardRunner", () => {
     expect(answerSignal?.aborted).toBe(true);
     await runner.cancel();
     expect(
-      request.mock.calls.filter(([method]) => method === "o.setup.auth.start"),
+      request.mock.calls.filter(([method]) => method === "aurotrone.setup.auth.start"),
     ).toHaveLength(1);
     expect(request.mock.calls.filter(([method]) => method === "wizard.next")).toHaveLength(2);
     expect(request.mock.calls.filter(([method]) => method === "wizard.cancel")).toEqual([]);

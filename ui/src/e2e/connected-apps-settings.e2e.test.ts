@@ -59,16 +59,16 @@ suite.define(() => {
                   pluginId: "mcp-relay",
                   name: "MCP Relay",
                   revision: "proof",
-                  entryUrl: "/__o__/plugins/control-ui/mcp-relay/proof/index.js",
+                  entryUrl: "/__aurotrone__/plugins/control-ui/mcp-relay/proof/index.js",
                   styles: [],
                 },
               ],
             },
-            "mcp-relay.grants": { grants: [], caller, relayUrl: "https://mcp.o.ai" },
+            "mcp-relay.grants": { grants: [], caller, relayUrl: "https://mcp.aurotrone.ai" },
             "mcp-relay.pair": {
               code: "DEMO1-DEMO2",
               expiresAt: Date.now() + 600000,
-              mcpUrl: "https://mcp.o.ai/mcp",
+              mcpUrl: "https://mcp.aurotrone.ai/mcp",
             },
             "mcp-relay.authorize.describe": {
               kind: "oauth",
@@ -79,7 +79,7 @@ suite.define(() => {
             },
           },
         });
-        await page.route("**/__o__/plugins/control-ui/mcp-relay/proof/index.js", (route) =>
+        await page.route("**/__aurotrone__/plugins/control-ui/mcp-relay/proof/index.js", (route) =>
           route.fulfill({
             contentType: "text/javascript",
             body:
@@ -105,7 +105,7 @@ suite.define(() => {
         expect(await agentsGroup.getByRole("link").last().textContent()).toBe("Connected apps");
         const shot = await takeControlUiScreenshotFrame(
           page,
-          page.locator("o-app"),
+          page.locator("aurotrone-app"),
           [heading, page.getByText("No connected apps yet", { exact: true }), connectedAppsLink],
           { animations: "disabled", scrollTo: connectedAppsLink },
         );
@@ -117,7 +117,7 @@ suite.define(() => {
         await page.getByRole("button", { name: "Done", exact: true }).click();
         await page.getByRole("button", { name: "Back to app", exact: true }).click();
         await page
-          .locator("o-app-sidebar .sidebar-rail")
+          .locator("aurotrone-app-sidebar .sidebar-rail")
           .getByRole("button", { name: "Pages", exact: true })
           .click();
         expect(
@@ -164,7 +164,7 @@ suite.define(() => {
         expect(await link.getAttribute("aria-current")).toBe("page");
         const mobile = await takeControlUiScreenshotFrame(
           page,
-          page.locator("o-app"),
+          page.locator("aurotrone-app"),
           [link],
           { animations: "disabled", scrollTo: link },
         );

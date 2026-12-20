@@ -16,7 +16,7 @@ Gateway HTTP hooks: how an external service calls Aurotrone to wake an agent or 
 Gateway HTTP hooks let an external service wake an agent or submit an agent turn.
 They are disabled by default. These endpoints are separate from [internal event
 hooks](/automation/hooks) (`HOOK.md` handlers). They also differ from
-outbound automation webhook delivery: here, the external service calls O.
+outbound automation webhook delivery: here, the external service calls Aurotrone.
 
 ### Enable and test an agent hook
 
@@ -112,7 +112,7 @@ requests that share it, even in isolated mode.
 Every request must include the hook token via one of these headers:
 
 - `Authorization: Bearer <token>` (recommended).
-- `x-o-token: <token>`.
+- `x-aurotrone-token: <token>`.
 
 Query-string `?token=...` authentication is rejected. Send JSON with
 `Content-Type: application/json`. All hook endpoints accept `POST` only. The

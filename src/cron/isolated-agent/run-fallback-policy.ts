@@ -4,7 +4,7 @@ import type { ModelCandidate } from "../../agents/model-fallback.types.js";
 import type { ModelRef } from "../../agents/model-ref-shared.js";
 import { resolveAgentModelFallbackValues } from "../../config/model-input.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { buildAgentHookContextChannelFields } from "../../plugins/hook-agent-context.js";
 import { createLazyImportLoader } from "../../shared/lazy-promise.js";
 import type { CronJob } from "../types.js";
@@ -56,7 +56,7 @@ export async function prepareCronModelResolveInput(
 }
 
 export function resolveCronFallbacksOverride(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   job: CronJob;
   agentId: string;
   selectedModel?: ModelRef;
@@ -105,7 +105,7 @@ export function resolveCronFallbacksOverride(params: {
 }
 
 export function resolveCronPreflightCandidates(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   job: CronJob;
   agentId: string;
   provider: string;

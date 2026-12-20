@@ -1,5 +1,5 @@
 import { expect, vi } from "vitest";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as publication from "./runtime-snapshot-publication.js";
 
 type ExpectedOAuthCredentialFields = {
@@ -24,7 +24,7 @@ export async function withAuthProfileTestState<T>(
   run: (state: AuthProfileTestState) => Promise<T> | T,
   options: { clearOAuthDir?: boolean } = {},
 ): Promise<T> {
-  return withOTestState(
+  return withAurotroneTestState(
     {
       prefix,
       layout: "state-only",

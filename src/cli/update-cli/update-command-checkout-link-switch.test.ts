@@ -102,8 +102,8 @@ it.each(["pnpm", "bun"] as const)(
     expect(result.steps.filter((step) => step.name === "git-release-cli")).toEqual([]);
     for (const packageRoot of [npmLink, link]) {
       expect((await fs.lstat(packageRoot)).isDirectory()).toBe(true);
-      await expect(fs.readFile(path.join(packageRoot, "o.mjs"), "utf8")).resolves.toContain(
-        path.join(base, "state", "git-install", "o-launcher.mjs"),
+      await expect(fs.readFile(path.join(packageRoot, "aurotrone.mjs"), "utf8")).resolves.toContain(
+        path.join(base, "state", "git-install", "aurotrone-launcher.mjs"),
       );
     }
     await expect(fs.access(path.join(checkout, "package.json"))).resolves.toBeUndefined();

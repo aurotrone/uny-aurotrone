@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { validateToolCall, type Model } from "o/plugin-sdk/llm";
+import { validateToolCall, type Model } from "aurotrone/plugin-sdk/llm";
 import { Type } from "typebox";
 import { expect, it } from "vitest";
 import { createAppleFmNative } from "./native.js";

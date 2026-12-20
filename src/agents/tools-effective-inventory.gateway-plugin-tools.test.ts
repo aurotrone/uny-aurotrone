@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import { loadAndActivateRootPluginRegistry } from "../plugins/loader.js";
 import {
@@ -16,7 +16,7 @@ import {
   withPluginRuntimeRegistryScope,
 } from "../plugins/runtime/gateway-request-scope.js";
 import { getPluginRuntimeGenerationRegistry } from "../plugins/runtime/generation-state.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "./prepared-model-runtime.test-support.js";
 import {
   acquireEffectiveToolInventoryRuntimeModelContext,
@@ -28,7 +28,7 @@ const providerId = "inventory-dynamic";
 const toolPluginId = "inventory-workboard";
 const toolName = "workboard_list";
 const modelId = "chat-dynamic";
-const probeKey = "__o_tools_effective_inventory_probe";
+const probeKey = "__aurotrone_tools_effective_inventory_probe";
 
 type Probe = {
   event: string;
@@ -48,9 +48,9 @@ afterEach(async () => {
 });
 
 it("assembles full Gateway plugin tools without widening the selected model generation", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     {
-      prefix: "o-tools-effective-gateway-plugins-",
+      prefix: "aurotrone-tools-effective-gateway-plugins-",
       layout: "split",
       env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
     },
@@ -79,7 +79,7 @@ it("assembles full Gateway plugin tools without widening the selected model gene
   },
 };`,
       );
-      await state.writeJson("plugins/provider/o.plugin.json", {
+      await state.writeJson("plugins/provider/aurotrone.plugin.json", {
         id: providerPluginId,
         providers: [providerId],
         configSchema: { type: "object", additionalProperties: false },
@@ -100,7 +100,7 @@ it("assembles full Gateway plugin tools without widening the selected model gene
   },
 };`,
       );
-      await state.writeJson("plugins/workboard/o.plugin.json", {
+      await state.writeJson("plugins/workboard/aurotrone.plugin.json", {
         id: toolPluginId,
         contracts: { tools: [toolName] },
         configSchema: { type: "object", additionalProperties: false },
@@ -128,7 +128,7 @@ it("assembles full Gateway plugin tools without widening the selected model gene
           closing = lifecycle.close();
         }
       };
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: {
           defaults: {
             model: { primary: `${providerId}/${modelId}` },
@@ -167,7 +167,7 @@ it("assembles full Gateway plugin tools without widening the selected model gene
         modelProvider: providerId,
         modelId,
       };
-      const resolveInventory = async (inventoryConfig: OConfig, normalizeProvider = true) =>
+      const resolveInventory = async (inventoryConfig: AurotroneConfig, normalizeProvider = true) =>
         await withPluginRuntimeRegistryScope(owner.registry, async () => {
           await using acquired = await acquireEffectiveToolInventoryRuntimeModelContext({
             cfg: inventoryConfig,
@@ -192,7 +192,7 @@ it("assembles full Gateway plugin tools without widening the selected model gene
         expect(inventory).toContainEqual(
           expect.objectContaining({ id: toolName, source: "plugin", pluginId: toolPluginId }),
         );
-        const disabledConfig: OConfig = {
+        const disabledConfig: AurotroneConfig = {
           ...config,
           plugins: {
             ...config.plugins,

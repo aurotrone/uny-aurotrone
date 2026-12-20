@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { OConfig } from "o/plugin-sdk/plugin-entry";
-import { createProviderUsageFetch, makeResponse } from "o/plugin-sdk/test-env";
-import { oversizedJsonResponse } from "o/plugin-sdk/test-fixtures";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
+import { createProviderUsageFetch, makeResponse } from "aurotrone/plugin-sdk/test-env";
+import { oversizedJsonResponse } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 import { registerProviderWithPluginConfig } from "./provider.test-support.js";
 import { fetchCopilotUsage } from "./usage.js";
@@ -67,7 +67,7 @@ describe("GitHub Copilot usage credential routing", () => {
         models: [],
         params: { githubDomain: configuredDomain },
       };
-      const config: OConfig = configuredDomain
+      const config: AurotroneConfig = configuredDomain
         ? { models: { providers: { "github-copilot": copilot } } }
         : {};
       const fetchFn = vi.fn<typeof fetch>(async (input, init) => {
@@ -89,8 +89,8 @@ describe("GitHub Copilot usage credential routing", () => {
   );
 
   it.each([
-    "o-github-copilot-oauth:v1:invalid-json",
-    'o-github-copilot-oauth:v1:{"token":"durable-token","githubDomain":"attacker.example"}',
+    "aurotrone-github-copilot-oauth:v1:invalid-json",
+    'aurotrone-github-copilot-oauth:v1:{"token":"durable-token","githubDomain":"attacker.example"}',
   ])("rejects invalid credential metadata before sending a request", async (token) => {
     const fetchFn = vi.fn<typeof fetch>();
     await expect(fetchSnapshot(fetchFn, { token })).rejects.toThrow(

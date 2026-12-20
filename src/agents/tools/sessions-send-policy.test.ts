@@ -7,7 +7,7 @@ import {
   appendTranscriptMessage,
   replaceSessionEntry,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { SessionToolsVisibility } from "../../plugin-sdk/session-visibility.js";
 import {
   captureActivePluginRegistrySnapshot,
@@ -16,9 +16,9 @@ import {
 } from "../../plugins/runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createSessionConversationTestRegistry } from "../../test-utils/session-conversation-registry.js";
 import { truncateToolResultMessage } from "../embedded-agent-runner/tool-result-truncation.js";
 import {
@@ -78,9 +78,9 @@ function configFor(
   options: {
     send?: string[];
     visibility?: SessionToolsVisibility;
-    global?: NonNullable<OConfig["tools"]>["agentToAgent"];
+    global?: NonNullable<AurotroneConfig["tools"]>["agentToAgent"];
   } = {},
-): OConfig {
+): AurotroneConfig {
   return {
     agents: {
       ownership: "explicit",
@@ -107,7 +107,7 @@ const terminalReply = (text: string) => ({
 });
 const assistantReply = (text: string, id = runId) => ({
   role: "assistant",
-  __o: { runId: id },
+  __aurotrone: { runId: id },
   content: [{ type: "text", text }],
 });
 
@@ -127,7 +127,7 @@ function gatewayMethods() {
 }
 
 function send(
-  config: OConfig,
+  config: AurotroneConfig,
   target: {
     agentId?: string;
     sessionKey?: string;
@@ -156,12 +156,12 @@ function expectNoDispatch() {
 }
 
 describe("sessions_send directed policy at the tool boundary", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   let originalRegistry: ReturnType<typeof captureActivePluginRegistrySnapshot>;
 
   beforeAll(async () => {
     originalRegistry = captureActivePluginRegistrySnapshot();
-    state = await createOTestState({ scenario: "minimal" });
+    state = await createAurotroneTestState({ scenario: "minimal" });
     setRuntimeConfigSnapshot(configFor());
     setActivePluginRegistry(createSessionConversationTestRegistry());
     for (const { key, agentId, sessionId, ...entry } of sessions) {

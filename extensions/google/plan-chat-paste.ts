@@ -1,7 +1,7 @@
-import { resolveGlobalSingleton } from "o/plugin-sdk/global-singleton";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { ProviderAuthFailure } from "o/plugin-sdk/provider-auth";
-import { parseOAuthAuthorizationInput } from "o/plugin-sdk/provider-oauth-runtime";
+import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { ProviderAuthFailure } from "aurotrone/plugin-sdk/provider-auth";
+import { parseOAuthAuthorizationInput } from "aurotrone/plugin-sdk/provider-oauth-runtime";
 
 const CALLBACK_RE =
   /(?:https?:\/\/)?127\.0\.0\.1:\d+\/oauth2callback(?:\?[^\s<>"'`\u201d\u2019]*)?/g;
@@ -17,7 +17,7 @@ type Registry = {
   captured: Map<string, { callback: string; at: number }>;
   delivered: Map<string, number>;
 };
-const KEY = Symbol.for("o.google.planChatPaste");
+const KEY = Symbol.for("aurotrone.google.planChatPaste");
 function registry(): Registry {
   return resolveGlobalSingleton<Registry>(KEY, () => ({
     waiters: new Map(),
@@ -106,7 +106,7 @@ export function waitForGooglePlanChatPaste(params: {
   return promise;
 }
 
-export function registerGooglePlanChatPaste(api: OPluginApi) {
+export function registerGooglePlanChatPaste(api: AurotronePluginApi) {
   api.on("before_message_write", (event, ctx) => {
     if (event.message.role !== "user") {
       return undefined;

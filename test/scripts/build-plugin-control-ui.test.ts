@@ -18,7 +18,7 @@ const buildScript = path.resolve("scripts/build-plugin-control-ui.mts");
 const moduleUrl = (file: string) => pathToFileURL(path.resolve(file)).href;
 
 it("copies built UI assets without loading the source build toolchain", () => {
-  const root = tempDirs.make("o-control-ui-copy-");
+  const root = tempDirs.make("aurotrone-control-ui-copy-");
   const files = fixtureFiles(root);
   files.json("package.json", { type: "module" });
   files.write("pnpm-workspace.yaml", "packages: []\n");
@@ -32,8 +32,8 @@ it("copies built UI assets without loading the source build toolchain", () => {
   const plugin = fixtureFiles(files.file("extensions/fixture"));
   const generation = `dist/control-ui/${"a".repeat(64)}`;
   plugin.json("package.json", { name: "@aurotrone/fixture", type: "module" });
-  plugin.json("o.plugin.json", { id: "fixture" });
-  plugin.json("dist/o.plugin.json", { controlUi: { entry: `${generation}/index.js` } });
+  plugin.json("aurotrone.plugin.json", { id: "fixture" });
+  plugin.json("dist/aurotrone.plugin.json", { controlUi: { entry: `${generation}/index.js` } });
   plugin.write(`${generation}/index.js`, 'export const label = "Fixture";\n');
   plugin.write(`${generation}/index.css`, ".fixture { color: red; }\n");
 
@@ -50,11 +50,11 @@ it("copies built UI assets without loading the source build toolchain", () => {
   const copied = fixtureFiles(files.file("dist/extensions/fixture"));
   expect(copied.read(`${generation}/index.js`)).toBe(plugin.read(`${generation}/index.js`));
   expect(copied.read(`${generation}/index.css`)).toBe(plugin.read(`${generation}/index.css`));
-  expect(plugin.read("o.plugin.json")).toBe('{"id":"fixture"}');
+  expect(plugin.read("aurotrone.plugin.json")).toBe('{"id":"fixture"}');
 });
 
 it("serializes concurrent Settings builders with checkout artifact writers", async ({ signal }) => {
-  const root = tempDirs.make("o-settings-build-");
+  const root = tempDirs.make("aurotrone-settings-build-");
   const files = fixtureFiles(root);
   const plugin = fixtureFiles(files.file("extensions/fixture"));
   fs.symlinkSync(path.resolve("node_modules"), path.join(root, "node_modules"), "junction");
@@ -64,7 +64,7 @@ it("serializes concurrent Settings builders with checkout artifact writers", asy
     type: "module",
     aurotrone: { extensions: ["./index.ts"], controlUi: "./browser.ts" },
   });
-  plugin.json("o.plugin.json", {
+  plugin.json("aurotrone.plugin.json", {
     id: "fixture",
     configSchema: { type: "object" },
     controlUi: {
@@ -119,7 +119,7 @@ it("serializes concurrent Settings builders with checkout artifact writers", asy
     expect(codes, builders.map((builder) => builder.output()).join("\n")).toEqual([0, 0]);
   }
   const distribution = fixtureFiles(files.file("dist/extensions/fixture"));
-  const manifest = JSON.parse(distribution.read("o.plugin.json"));
+  const manifest = JSON.parse(distribution.read("aurotrone.plugin.json"));
   expect(manifest.controlUi.settingsViews).toEqual([
     {
       section: "memory",
@@ -129,7 +129,7 @@ it("serializes concurrent Settings builders with checkout artifact writers", asy
   ]);
   expect(distribution.read(manifest.controlUi.entry)).toContain("Fixture");
   expect(
-    files.read("dist/extensions/node_modules/o/plugin-sdk/provider-usage.js"),
+    files.read("dist/extensions/node_modules/aurotrone/plugin-sdk/provider-usage.js"),
   ).toContain('export * from "../../../../plugin-sdk/provider-usage.js"');
 
   const configPath = files.file("vite.config.mts");
@@ -191,17 +191,17 @@ if (result.exitCode !== 0) throw new Error("UI build step failed");`,
 });
 
 it("rebuilds browser assets without invalidating unchanged manifest inputs", () => {
-  const rootDir = tempDirs.make("o-control-ui-script-");
+  const rootDir = tempDirs.make("aurotrone-control-ui-script-");
   const files = fixtureFiles(rootDir);
   fs.symlinkSync(path.resolve("node_modules"), path.join(rootDir, "node_modules"), "junction");
   files.json("package.json", {
     type: "module",
     aurotrone: { controlUi: "browser.ts" },
   });
-  const manifestPath = files.file("o.plugin.json");
-  files.json("o.plugin.json", { id: "fixture" });
-  const authoredManifest = files.read("o.plugin.json");
-  const generatedManifestPath = files.file("dist/o.plugin.json");
+  const manifestPath = files.file("aurotrone.plugin.json");
+  files.json("aurotrone.plugin.json", { id: "fixture" });
+  const authoredManifest = files.read("aurotrone.plugin.json");
+  const generatedManifestPath = files.file("dist/aurotrone.plugin.json");
   files.write("browser.ts", 'import "./browser.css"; export const label = "Fixture";\n');
   files.write("browser.css", ".fixture { color: red; }\n");
   const build = () =>
@@ -211,7 +211,7 @@ it("rebuilds browser assets without invalidating unchanged manifest inputs", () 
     });
 
   build();
-  const generatedManifest = JSON.parse(files.read("dist/o.plugin.json"));
+  const generatedManifest = JSON.parse(files.read("dist/aurotrone.plugin.json"));
   const { entry, styles } = generatedManifest.controlUi;
   const compactManifest = JSON.stringify({
     id: "fixture",
@@ -226,8 +226,8 @@ it("rebuilds browser assets without invalidating unchanged manifest inputs", () 
     build();
 
     expect(files.read(entry)).toBe(asset);
-    expect(files.read("o.plugin.json")).toBe(manifest);
-    expect(JSON.parse(files.read("dist/o.plugin.json")).controlUi).toEqual(
+    expect(files.read("aurotrone.plugin.json")).toBe(manifest);
+    expect(JSON.parse(files.read("dist/aurotrone.plugin.json")).controlUi).toEqual(
       generatedManifest.controlUi,
     );
     const after = fs.statSync(manifestPath, { bigint: true });

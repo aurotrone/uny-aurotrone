@@ -56,7 +56,7 @@ suite.define(() => {
       });
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, key));
       const picker = page.locator(
-        'o-chat-pane[aria-hidden="false"] .chat-controls__model-picker',
+        'aurotrone-chat-pane[aria-hidden="false"] .chat-controls__model-picker',
       );
       const trigger = picker.locator("[data-chat-model-select]");
       await pollAttribute(trigger, "aria-disabled").toBe("false");

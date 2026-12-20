@@ -10,21 +10,21 @@ import { formatCliFailureLines } from "../cli/failure-output.js";
 import { quoteCliArg, quotePowerShellArg } from "../cli/quote-cli-arg.js";
 import { maybeStopManagedServiceBeforeMutableUpdate } from "../cli/update-cli/update-command-service-maintenance.js";
 import { mockSystemAccountHome } from "../daemon/service.test-helpers.js";
-import { resolveOPackageRoot } from "../infra/o-root.js";
-import * as tmpRoot from "../infra/tmp-o-dir.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
+import * as tmpRoot from "../infra/tmp-aurotrone-dir.js";
 import { resolveManagedUpdateLeaseDatabasePath } from "../infra/update-managed-service-handoff-lease.js";
 import { createUpdateRun, recordUpdateRunStep } from "../infra/update-run-ledger.js";
 import { buildUpdateDoctorEnv } from "../infra/update-runner-doctor.js";
 import { readConfiguredParsedLogTail } from "../logging/log-tail.js";
 import { flushLogger, resetLogger, setLoggerOverride } from "../logging/logger.js";
-import type { ODatabaseSchemaPreflight } from "../state/o-database-preflight.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import type { AurotroneDatabaseSchemaPreflight } from "../state/aurotrone-database-preflight.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { deleteTestEnvValue } from "../test-utils/env.js";
 import {
-  type OTestState,
-  withOTestState,
-} from "../test-utils/o-test-state.js";
+  type AurotroneTestState,
+  withAurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
 import { VERSION } from "../version.js";
 import { fixtureGit } from "./doctor-git.test-support.js";
@@ -32,9 +32,9 @@ import { beginDoctorMaintenance } from "./doctor-maintenance.js";
 import { guardUpdateDoctorSchemaUpgrade } from "./doctor-update-schema-guard.js";
 import { externalDoctorEnv, pendingSchema } from "./doctor-update.test-support.js";
 
-vi.mock("../infra/o-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/o-root.js")>()),
-  resolveOPackageRoot: vi.fn(),
+vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: vi.fn(),
 }));
 vi.mock("../cli/update-cli/update-command-service-maintenance.js", async (importOriginal) => ({
   ...(await importOriginal<
@@ -62,7 +62,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 beforeEach(() => {
   const directory = fs.realpathSync(tempDirs.make("doctor-refusal-handoff-"));
   const binding = createManagedHandoffTestBinding(directory);
-  vi.spyOn(tmpRoot, "resolvePreferredOTmpDir").mockReturnValue(directory);
+  vi.spyOn(tmpRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(directory);
   vi.stubEnv("NODE_OPTIONS", `${process.env.NODE_OPTIONS ?? ""} ${binding.nodeOption}`.trim());
   binding.assertPath(resolveManagedUpdateLeaseDatabasePath());
   vi.clearAllMocks();
@@ -70,7 +70,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   await flushLogger();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   setLoggerOverride(null);
   resetLogger();
   vi.restoreAllMocks();
@@ -139,15 +139,15 @@ function createCheckout(root: string, history: History) {
 async function withFixture(
   history: History,
   run: (fixture: {
-    state: OTestState;
+    state: AurotroneTestState;
     root: string;
     previous: string;
     candidate: string;
-    schemas: ODatabaseSchemaPreflight;
+    schemas: AurotroneDatabaseSchemaPreflight;
   }) => Promise<void>,
   running = true,
 ) {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       scenario: "minimal",
       layout: "home",
@@ -170,7 +170,7 @@ async function withFixture(
       deleteTestEnvValue("AUROTRONE_HOME");
       const root = state.path("checkout");
       const commits = createCheckout(root, history);
-      vi.mocked(resolveOPackageRoot).mockResolvedValue(root);
+      vi.mocked(resolveAurotronePackageRoot).mockResolvedValue(root);
       vi.mocked(maybeStopManagedServiceBeforeMutableUpdate).mockResolvedValue({
         stopped: false,
         inspected: true,
@@ -190,7 +190,7 @@ async function withFixture(
         trigger: "cli",
         before: { version: "2026.9.2" },
       });
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       await flushLogger();
       setLoggerOverride({
         level: "warn",
@@ -227,7 +227,7 @@ function maintenanceRefusal(root: string) {
   );
 }
 
-function schemaRefusal(schemas: ODatabaseSchemaPreflight) {
+function schemaRefusal(schemas: AurotroneDatabaseSchemaPreflight) {
   return refusalError(guardUpdateDoctorSchemaUpgrade({ schemas, runtime }));
 }
 
@@ -266,7 +266,7 @@ it.each([true, false])(
         expect(error.message).toContain("If the stop command already returned successfully");
         expect(error.message).toContain("managed-service shutdown did not complete");
         expect(error.message).toContain(
-          `launchctl bootout gui/${process.getuid?.() ?? 501}/ai.o.gateway`,
+          `launchctl bootout gui/${process.getuid?.() ?? 501}/ai.aurotrone.gateway`,
         );
         expect(maybeStopManagedServiceBeforeMutableUpdate).toHaveBeenCalledExactlyOnceWith(
           expect.objectContaining({ phase: "inspect" }),
@@ -283,7 +283,7 @@ it.each([
   ["detached", "maintenance"],
 ] as const)("records %s recovery after %s refusal", async (history, kind) => {
   await withFixture(history, async ({ root, previous, state, schemas }) => {
-    const databasePath = resolveOStateSqlitePath(state.env);
+    const databasePath = resolveAurotroneStateSqlitePath(state.env);
     const before = fs.readFileSync(databasePath);
     const error = await (kind === "schema" ? schemaRefusal(schemas) : maintenanceRefusal(root));
     const output =
@@ -327,8 +327,8 @@ it("retains npm schema recovery and omits direct Doctor recovery for an update c
       "Doctor refused update-time schema repair driven by Aurotrone 2026.9.2: this updater reopens the ledger with old code after migration, and version publication could not be deferred safely.\n" +
       `agent database ${state.path("agent.sqlite")}: on-disk schema 1, this build's schema 2. ` +
       "The blocked schema change was not applied.\nLet the updater restore the previous package and exit. Then use an independent shell with the original service account, package prefix, profile, and state/config overrides.\n" +
-      `Manual update: aurotrone gateway stop && npm install -g o@${VERSION} --allow-scripts=aurotrone && aurotrone doctor --fix && aurotrone gateway start.\n` +
-      `Use the package manager that owns this install (pnpm: pnpm add -g --allow-build=aurotrone o@${VERSION}; Bun: bun add -g --trust o@${VERSION}). On npm 11.15 and earlier, omit --allow-scripts=o.`;
+      `Manual update: aurotrone gateway stop && npm install -g aurotrone@${VERSION} --allow-scripts=aurotrone && aurotrone doctor --fix && aurotrone gateway start.\n` +
+      `Use the package manager that owns this install (pnpm: pnpm add -g --allow-build=aurotrone aurotrone@${VERSION}; Bun: bun add -g --trust aurotrone@${VERSION}). On npm 11.15 and earlier, omit --allow-scripts=aurotrone.`;
     expect((await schemaRefusal(schemas)).message).toBe(expectedSchema);
     const maintenanceError = await maintenanceRefusal(root);
     expect(maintenanceError.message).toContain(

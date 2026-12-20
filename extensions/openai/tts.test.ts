@@ -1,17 +1,17 @@
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
 import {
   createDebugProxyCaptureReaderAsync,
   finalizeDebugProxyCaptureAsync,
   initializeDebugProxyCaptureAsync,
-} from "o/plugin-sdk/proxy-capture";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/proxy-capture";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installDebugProxyTestResetHooks } from "../test-support/debug-proxy-env-test-helpers.js";
 import { createStreamingResponse } from "../test-support/streaming-error-response.js";
 import { buildOpenAISpeechProvider } from "./speech-provider.js";
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: async ({
     url,
     init,
@@ -48,10 +48,10 @@ async function synthesize(
 
 describe("openai tts", () => {
   const originalFetch = globalThis.fetch;
-  let AurotroneState: OTestState;
+  let openAuroState: AurotroneTestState;
 
   beforeEach(async () => {
-    AurotroneState = await createOTestState({
+    openAuroState = await createAurotroneTestState({
       layout: "state-only",
       prefix: "openai-tts-capture-",
     });
@@ -61,7 +61,7 @@ describe("openai tts", () => {
     globalThis.fetch = originalFetch;
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
-    await AurotroneState.cleanup();
+    await openAuroState.cleanup();
   });
 
   const proxyReset = installDebugProxyTestResetHooks();
@@ -82,7 +82,7 @@ describe("openai tts", () => {
       expect(url).toBe("https://api.openai.com/v1/audio/speech");
       expect(headers?.originator).toBe("aurotrone");
       expect(headers?.version).toBe("2026.3.22");
-      expect(headers?.["User-Agent"]).toBe("o/2026.3.22");
+      expect(headers?.["User-Agent"]).toBe("aurotrone/2026.3.22");
     });
 
     it("sends instructions to custom OpenAI-compatible endpoints", async () => {

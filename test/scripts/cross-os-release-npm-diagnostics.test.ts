@@ -18,7 +18,7 @@ function fixture() {
   const params = {
     lane: makeReleaseLane(rootDir, { prefixDir: join(rootDir, "prefix") }),
     env: { npm_config_logs_dir: logsDir },
-    packageSpec: "o@2026.7.1-2",
+    packageSpec: "aurotrone@2026.7.1-2",
     logPath: join(rootDir, "install.log"),
   };
   const writeLog = (content: string, file = "install-debug-0.log") =>

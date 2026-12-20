@@ -5,10 +5,10 @@ import {
   MODEL_SELECTION_LOCK_REMOVAL_MESSAGE,
 } from "../../sessions/agent-harness-session-key.js";
 import {
-  readOAgentDatabaseIdentity,
-  type OAgentDatabaseIdentity,
-} from "../../state/o-agent-db-identity.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+  readAurotroneAgentDatabaseIdentity,
+  type AurotroneAgentDatabaseIdentity,
+} from "../../state/aurotrone-agent-db-identity.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type { DeleteSessionEntryLifecycleParams } from "./session-accessor.sqlite-contract.js";
 import { planSessionStateDeleteIfUnreferenced } from "./session-accessor.sqlite-delete-snapshot.js";
 import { sqliteLifecycleTargetSnapshotsEqual } from "./session-accessor.sqlite-entry-equality.js";
@@ -43,9 +43,9 @@ import { collectSessionAdmissionReferences } from "./session-history-eviction-ca
 import type { InternalSessionEntry as SessionEntry } from "./types.js";
 
 export function prepareSessionDeletionInDatabase(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   planning: SessionDeletionPlanningOperation,
-  expectedDatabaseIdentity?: OAgentDatabaseIdentity,
+  expectedDatabaseIdentity?: AurotroneAgentDatabaseIdentity,
 ): SessionDeletionPlanningResult {
   switch (planning.operation) {
     case "entry":
@@ -80,9 +80,9 @@ export function prepareSessionDeletionInDatabase(
 }
 
 function prepareSessionEntryDeletionInDatabase(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   input: SessionEntryDeletionPlanInput,
-  expectedDatabaseIdentity?: OAgentDatabaseIdentity,
+  expectedDatabaseIdentity?: AurotroneAgentDatabaseIdentity,
 ): SessionEntryDeletionPlanResult {
   const params = { ...input.deleteParams, expectedDatabaseIdentity };
   const { archiveDirectory, allowLockedEntryRemoval, expectedPluginOwnerId } = input;
@@ -197,9 +197,9 @@ function prepareSessionEntryDeletionInDatabase(
 }
 
 function prepareSessionHistoricalDeletionInDatabase(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   input: SessionHistoricalDeletionPlanInput,
-  expectedDatabaseIdentity?: OAgentDatabaseIdentity,
+  expectedDatabaseIdentity?: AurotroneAgentDatabaseIdentity,
 ): SessionHistoricalDeletionPlanResult {
   const validation = {
     ...input.validation,
@@ -239,9 +239,9 @@ function prepareSessionHistoricalDeletionInDatabase(
 }
 
 function prepareSessionHistoricalReclamationInDatabase(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   input: SessionHistoricalDeletionCheckInput,
-  expectedDatabaseIdentity?: OAgentDatabaseIdentity,
+  expectedDatabaseIdentity?: AurotroneAgentDatabaseIdentity,
 ): SessionHistoricalDeletionCheckResult {
   const validation = {
     ...input.validation,
@@ -263,14 +263,14 @@ function prepareSessionHistoricalReclamationInDatabase(
 }
 
 function shouldDeleteSqliteSessionEntryLifecycle(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   entry: SessionEntry | undefined,
   params: DeleteSessionEntryLifecycleParams,
   scope: SqliteSessionDeletionScope = { kind: "entry", phase: "plan" },
 ): entry is SessionEntry {
   if (
     params.expectedDatabaseIdentity !== undefined &&
-    params.expectedDatabaseIdentity !== readOAgentDatabaseIdentity(database).identity
+    params.expectedDatabaseIdentity !== readAurotroneAgentDatabaseIdentity(database).identity
   ) {
     return false;
   }
@@ -320,7 +320,7 @@ function shouldDeleteSqliteSessionEntryLifecycle(
 }
 
 export function readValidatedSessionDeletionTarget(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   validation: SessionDeletionValidation,
 ) {
   const snapshot = readLifecycleTargetSnapshot(database, validation.deleteParams.target);

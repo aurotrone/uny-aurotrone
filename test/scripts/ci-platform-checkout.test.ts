@@ -762,7 +762,7 @@ it.concurrent.for([
             { cwd: workspace, encoding: "utf8" },
           );
           expect(resolved.status, resolved.stderr).toBe(0);
-          expect(resolved.stdout.trim()).toBe("o@2026.9.2");
+          expect(resolved.stdout.trim()).toBe("aurotrone@2026.9.2");
         }
         if (posix) {
           expect(statSync(path.join(harness, executable)).mode & 0o111).not.toBe(0);

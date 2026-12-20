@@ -336,7 +336,7 @@ describe("filterHeartbeatTranscriptArtifacts", () => {
       anthropicResult("tool_result", "recorded"),
       { type: "text", text: "what model are you" },
     ]);
-    const assistantMessage = assistant("I am O.");
+    const assistantMessage = assistant("I am Aurotrone.");
     expectFiltered(
       [wake, heartbeatCall("tool_use", false), mixedUserMessage, assistantMessage],
       [mixedUserMessage, assistantMessage],

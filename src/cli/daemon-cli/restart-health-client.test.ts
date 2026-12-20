@@ -28,7 +28,7 @@ import {
 import { loadOrCreateDeviceIdentity } from "../../infra/device-identity.js";
 import { listDirectoryTreeStrict } from "../../infra/directory-walk.js";
 import { captureEnv } from "../../test-utils/env.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { withGatewayMaintenanceDrain } from "../update-cli/update-command-service-drain.js";
 import { waitForGatewayHealthyRestart } from "./restart-health.js";
 
@@ -57,7 +57,7 @@ describe("restart verifier local control identity", () => {
       const { mode, channelFailure, host } = scenario;
       const drain = "drain" in scenario && scenario.drain;
       const paired = drain && mode === "trusted-proxy";
-      await withOTestState(
+      await withAurotroneTestState(
         {
           env: {
             AUROTRONE_GATEWAY_TOKEN: undefined,

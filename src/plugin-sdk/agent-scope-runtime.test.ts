@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AgentSelectionRequiredError } from "../agents/agent-scope-config.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { freezeJsonSnapshot } from "../shared/immutable-data.js";
 import {
   listAgentIds,
@@ -25,8 +25,8 @@ describe("agent-scope-runtime compatibility", () => {
       defaults: { systemAgent: { agentId: "beta" } },
       entries: { main: {}, beta: {} },
     },
-  } satisfies OConfig;
-  const persistedConfig = (agentId = "main"): OConfig => ({
+  } satisfies AurotroneConfig;
+  const persistedConfig = (agentId = "main"): AurotroneConfig => ({
     ...config,
     session: { store: "/tmp/shared.sqlite" },
     agents: {

@@ -8,7 +8,7 @@ import type { AgentHarness } from "../../agents/harness/types.js";
 import * as modelRuntime from "../../auto-reply/reply/model-runtime-normalization.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import type { AgentEntryConfig } from "../../config/types.agents.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { expectRpcFailure } from "../rpc-frame.test-support.js";
 import { prepareSessionCreateRuntimeSelection } from "../session-create-model-selection.js";
 import { prepareSessionPatchRuntimeSelection as prepareRuntimeSelection } from "./sessions-patch-model-selection.js";
@@ -48,7 +48,7 @@ const original: SessionEntry = {
   providerOverride: "fixture",
   modelOverride: "model",
 };
-const cfg: OConfig = { agents: { defaults: { sandbox: { mode: "all" } } } };
+const cfg: AurotroneConfig = { agents: { defaults: { sandbox: { mode: "all" } } } };
 const nodeTools = { exec: { host: "node" } } as const;
 function agentConfig<T extends AgentEntryConfig>(entry: T) {
   return { ...cfg, agents: { ...cfg.agents, entries: { main: entry } } };
@@ -59,7 +59,7 @@ function unrestricted(overrides: Partial<SessionEntry> = {}): SessionEntry {
 async function prepare(
   entry: SessionEntry,
   callerCanConsent = true,
-  config: OConfig = cfg,
+  config: AurotroneConfig = cfg,
   overrides: Partial<Parameters<typeof prepareRuntimeSelection>[0]> = {},
 ) {
   const result = await prepareRuntimeSelection({
@@ -171,7 +171,7 @@ it.each(["model", "agentRuntime", "create"] as const)(
       ["aurotrone", true, false, true],
     ] as const) {
       harness.nativeModelPolicySupport = exact ? "exact" : undefined;
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: {
           defaults: {
             ...cfg.agents?.defaults,
@@ -328,7 +328,7 @@ it.each([
   ["mandatory sandbox", { sandbox: "required", sandboxMode: "off" }, true, cfg, "sandbox-required"],
   ["global node", {}, true, { ...cfg, tools: nodeTools }, "remote-execution"],
   ["agent node", {}, true, agentConfig({ tools: nodeTools }), "remote-execution"],
-] satisfies [string, Partial<SessionEntry>, boolean, OConfig, string][])(
+] satisfies [string, Partial<SessionEntry>, boolean, AurotroneConfig, string][])(
   "does not offer an escape from %s",
   async (_label, overrides, admin, config, reason) => {
     const result = await prepare({ ...original, ...overrides }, admin, config);

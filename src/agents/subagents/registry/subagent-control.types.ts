@@ -1,6 +1,6 @@
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { SessionControllerInput } from "../../../sessions/session-controller.contracts.js";
-import type { OStateWorkerContext } from "../../../state/o-state-worker-context.types.js";
+import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
 import type { captureSubagentCommands } from "./subagent-control-commands.js";
 import type { SubagentKillSession } from "./subagent-control-session.js";
 import type { SubagentRunRecord } from "./subagent-registry.types.js";
@@ -9,7 +9,7 @@ export type KillScope = {
   cancellationControl: SubagentCancellationControl;
   refresh: () => Promise<number>;
   sealRootSelection: () => void;
-  stateContext: OStateWorkerContext;
+  stateContext: AurotroneStateWorkerContext;
 };
 
 export type SubagentKillInputSnapshot = {
@@ -57,7 +57,7 @@ export type SubagentAdminKillResult =
       error?: string;
     };
 export type SubagentAdminKillParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   agentId?: string;
   expectedRunId?: string;
@@ -83,7 +83,7 @@ export type SubagentRunKillResult = {
 export type SubagentRunKillParams = {
   entry: SubagentRunRecord;
   session: SubagentKillSession;
-  stateContext: OStateWorkerContext;
+  stateContext: AurotroneStateWorkerContext;
   cancellationControl: SubagentCancellationControl;
   suppressTaskDelivery?: boolean;
   onCancelled?: (entry: SubagentRunRecord) => void;

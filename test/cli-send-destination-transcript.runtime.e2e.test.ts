@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { readSessionTranscriptRawDelta } from "o/plugin-sdk/session-transcript-runtime";
+import { readSessionTranscriptRawDelta } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { expect, it } from "vitest";
 import { loadSessionEntry } from "../src/config/sessions/session-accessor.js";
 import { disconnectGatewayClient } from "../src/gateway/test-helpers.e2e.js";
@@ -13,7 +13,7 @@ import {
   writeOpenAiResponsesSse,
   writeOpenAiResponsesText,
 } from "./helpers/openai-responses-sse.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 
 const channel = "transcript-proof";
 const sessionKey = "agent:main:transcript-proof:group:destination";
@@ -101,7 +101,7 @@ it(
     config.tools = { profile: "full", allow: [channel], codeMode: false };
     config.plugins = { allow: [channel], slots: { memory: "none" } };
     config.channels = { [channel]: { enabled: true } };
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "cli-destination-transcript",
       config,
       entrypoint: ["dist/index.js"],
@@ -134,7 +134,7 @@ it(
         type: "module",
         aurotrone: { extensions: ["./index.js"], setupEntry: "./index.js", channel: meta },
       });
-      await instance.state.writeJson("fixture-plugin/o.plugin.json", {
+      await instance.state.writeJson("fixture-plugin/aurotrone.plugin.json", {
         id: channel,
         activation: { onStartup: true },
         channels: [channel],

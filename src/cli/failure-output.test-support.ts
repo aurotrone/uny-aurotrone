@@ -5,7 +5,7 @@ export async function captureCliUncaughtExceptionListener(start: () => Promise<u
   const before = process.listeners("uncaughtException");
   await start();
   const owner = readGlobalSingleton(
-    Symbol.for("o.processFailureListener.uncaughtException"),
+    Symbol.for("aurotrone.processFailureListener.uncaughtException"),
   ) as { listener: unknown } | undefined;
   const listener = process
     .listeners("uncaughtException")

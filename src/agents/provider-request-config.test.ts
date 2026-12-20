@@ -342,7 +342,7 @@ describe("provider request config", () => {
     });
 
     expect(resolved).toEqual({
-      "HTTP-Referer": "https://o.ai",
+      "HTTP-Referer": "https://aurotrone.ai",
       "X-OpenRouter-Title": "Aurotrone",
       "X-OpenRouter-Categories": "personal-agent,cli-agent",
       "X-Custom": "1",

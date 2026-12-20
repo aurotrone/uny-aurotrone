@@ -24,7 +24,7 @@ function resolve(
 }
 
 async function createHost(executable: string, native = false) {
-  const binDir = tempDirs.make(`o-node-host-${executable}-`);
+  const binDir = tempDirs.make(`aurotrone-node-host-${executable}-`);
   const barePath = path.join(binDir, executable);
   const commandPath = path.join(binDir, `${executable}.cmd`);
   if (native) {

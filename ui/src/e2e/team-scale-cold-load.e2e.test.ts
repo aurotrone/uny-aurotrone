@@ -92,7 +92,7 @@ async function readStoredWarmState({
         { once: true },
       );
     });
-  const database = await result(indexedDB.open("o-chat-snapshots"));
+  const database = await result(indexedDB.open("aurotrone-chat-snapshots"));
   try {
     const transaction = database.transaction(["snapshots", "sidebarSnapshots"]);
     const readAll = <T>(name: string): Promise<T[]> =>
@@ -113,7 +113,7 @@ async function readStoredWarmState({
     }
     let drafts: number | null = null;
     if (includeDrafts) {
-      const controls = await result(indexedDB.open("o-control-ui"));
+      const controls = await result(indexedDB.open("aurotrone-control-ui"));
       try {
         drafts = await result(
           controls.transaction("composerDrafts").objectStore("composerDrafts").count(),
@@ -160,7 +160,7 @@ suite.define(() => {
     sandboxAssets = fixture.assets;
     await suite.withPage(createLocalNetworkControlUiContextOptions(), async ({ page }) => {
       await page.setViewportSize({ width: 1719, height: 1179 });
-      await page.route("**/__o__/**", async (route) => {
+      await page.route("**/__aurotrone__/**", async (route) => {
         const asset = fixture.assets.get(new URL(route.request().url()).pathname);
         if (asset) {
           await route.fulfill({ status: 200, ...asset });
@@ -236,7 +236,7 @@ suite.define(() => {
           });
         }
       }
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       await page.evaluate("globalThis.__name = (fn) => fn");
       const onlineWrite = await observeStoreWrite(page, {
         store: "sidebarSnapshots",
@@ -250,7 +250,7 @@ suite.define(() => {
       await page.goBack();
 
       const dashboard = page
-        .frameLocator("o-board-view mcp-app-view iframe")
+        .frameLocator("aurotrone-board-view mcp-app-view iframe")
         .frameLocator("iframe");
       await dashboard.getByText("Team metric 1", { exact: true }).waitFor();
       await dashboard.getByRole("img", { name: "Synthetic chart 4", exact: true }).waitFor();
@@ -429,7 +429,7 @@ suite.define(() => {
       await gateway.waitForRequest("connect");
       await details.getByText("Synthetic scheduled check 1", { exact: true }).waitFor();
       expect(await sectionOrder()).toEqual(expectedSections);
-      expect(await details.locator("o-panel-loading-skeleton").count()).toBe(0);
+      expect(await details.locator("aurotrone-panel-loading-skeleton").count()).toBe(0);
       expect(await details.locator(".chat-details-people__preview-avatar").count()).toBeGreaterThan(
         0,
       );
@@ -497,7 +497,7 @@ suite.define(() => {
           contentType: "application/json",
         };
       }
-      if (pathname === "/__o__/assistant-media") {
+      if (pathname === "/__aurotrone__/assistant-media") {
         if (url.searchParams.get("source") !== facts.cacheableImageSource) {
           return undefined;
         }
@@ -525,7 +525,7 @@ suite.define(() => {
           },
         });
         await page.unroute("**/control-ui-config.json");
-        const media = ["/api/artifacts/download/", "/__o__/assistant-media"].map((path) =>
+        const media = ["/api/artifacts/download/", "/__aurotrone__/assistant-media"].map((path) =>
           page.waitForResponse(
             (response) =>
               response.request().method() === "GET" &&

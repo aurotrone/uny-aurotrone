@@ -1,5 +1,5 @@
 import type { AnyMessageContent, BaileysEventMap, GroupMetadata, WASocket } from "baileys";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
 import {
   readWhatsAppBaileysCacheEntry,
   rememberWhatsAppBaileysCacheEntry,

@@ -4,7 +4,7 @@ import {
   resolveSessionColdStorageConfig,
 } from "../config/sessions/store-maintenance.js";
 import { resolveStateDir } from "../config/state-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import { createHostIoPressureProbe } from "../infra/host-io-pressure.js";
 import {
@@ -19,9 +19,9 @@ type MaintenanceOwner = {
   nextStart: () => AbortSignal;
   stop: () => Promise<void>;
 };
-const owners = new WeakMap<() => OConfig, MaintenanceOwner>();
+const owners = new WeakMap<() => AurotroneConfig, MaintenanceOwner>();
 
-function hasTranscriptMaintenanceWork(config: OConfig): boolean {
+function hasTranscriptMaintenanceWork(config: AurotroneConfig): boolean {
   const maintenance = resolveMaintenanceConfigFromInput(config.session?.maintenance);
   return (
     resolveSessionColdStorageConfig(config.session?.maintenance).enabled ||
@@ -42,7 +42,7 @@ function idleStatus(): MaintenanceStatus {
 
 export function startSessionColdStorageMaintenance(params: {
   scheduler: GatewayScheduler;
-  getRuntimeConfig: () => OConfig;
+  getRuntimeConfig: () => AurotroneConfig;
   onError: (message: string) => void;
 }): MaintenanceOwner {
   const previousDrain = owners.get(params.getRuntimeConfig)?.stop();
@@ -159,17 +159,17 @@ export function startSessionColdStorageMaintenance(params: {
 }
 
 export function getSessionColdStorageMaintenanceStatus(
-  getRuntimeConfig: () => OConfig,
+  getRuntimeConfig: () => AurotroneConfig,
 ): MaintenanceStatus {
   return owners.get(getRuntimeConfig)?.status() ?? idleStatus();
 }
 
-export function getSessionColdStorageNextStart(getRuntimeConfig: () => OConfig) {
+export function getSessionColdStorageNextStart(getRuntimeConfig: () => AurotroneConfig) {
   return owners.get(getRuntimeConfig)?.nextStart();
 }
 
 export function requestGatewaySessionColdStorageMaintenance(
-  getRuntimeConfig: () => OConfig,
+  getRuntimeConfig: () => AurotroneConfig,
 ): void {
   const owner = owners.get(getRuntimeConfig);
   if (!owner) {

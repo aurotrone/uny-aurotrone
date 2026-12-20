@@ -258,7 +258,7 @@ suite.define(() => {
         await page.evaluate(() => {
           Reflect.set(window, "holdNextGatewayRequest", true);
           const { postMessage: postGatewayMessage } = Reflect.get(window, "webkit").messageHandlers
-            .oGateways;
+            .aurotroneGateways;
           Reflect.set(
             window,
             "pendingGatewayRequest",
@@ -282,7 +282,7 @@ suite.define(() => {
         } else {
           await page.evaluate(() => {
             const { postMessage: postGatewayMessage } = Reflect.get(window, "webkit")
-              .messageHandlers.oGateways;
+              .messageHandlers.aurotroneGateways;
             return postGatewayMessage({ type: "open-settings" });
           });
         }
@@ -295,7 +295,7 @@ suite.define(() => {
         expect(await warning.isVisible()).toBe(true);
         await page.evaluate(() => {
           const { postMessage: postGatewayMessage } = Reflect.get(window, "webkit").messageHandlers
-            .oGateways;
+            .aurotroneGateways;
           return postGatewayMessage({ type: "select", id: "primary" });
         });
         expect(await page.getByRole("alert").count()).toBe(0);
@@ -314,7 +314,7 @@ suite.define(() => {
       );
       const hasBridge = () =>
         page.evaluate(() =>
-          Boolean(Reflect.get(window, "webkit")?.messageHandlers?.oGateways),
+          Boolean(Reflect.get(window, "webkit")?.messageHandlers?.aurotroneGateways),
         );
       await page.goto(`${suite.server.baseUrl}dashboard-other`);
       expect(await hasBridge()).toBe(false);
@@ -332,7 +332,7 @@ suite.define(() => {
       await frame.waitForLoadState();
       expect(
         await frame.evaluate(() =>
-          Boolean(Reflect.get(window, "webkit")?.messageHandlers?.oGateways),
+          Boolean(Reflect.get(window, "webkit")?.messageHandlers?.aurotroneGateways),
         ),
       ).toBe(false);
     });

@@ -37,7 +37,7 @@ import {
   resolveShellWrapperTransportArgv,
 } from "../infra/exec-wrapper-resolution.js";
 import { buildNodeShellCommand } from "../infra/node-shell.js";
-import { buildExecRoutingEnv } from "../infra/o-exec-env.js";
+import { buildExecRoutingEnv } from "../infra/aurotrone-exec-env.js";
 import {
   parsePreparedSystemRunPayload,
   type PreparedRunExecPolicy,

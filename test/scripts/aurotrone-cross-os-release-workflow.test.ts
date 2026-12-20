@@ -17,10 +17,10 @@ function expectContains(text: string | undefined, fragments: string[]) {
   }
 }
 
-const WORKFLOW_PATH = ".github/workflows/o-cross-os-release-checks-reusable.yml";
-const RELEASE_CHECKS_PATH = ".github/workflows/o-release-checks.yml";
-const WRAPPER_PATH = "scripts/github/run-o-cross-os-release-checks.sh";
-const SCRIPT_PATH = "scripts/o-cross-os-release-checks.ts";
+const WORKFLOW_PATH = ".github/workflows/aurotrone-cross-os-release-checks-reusable.yml";
+const RELEASE_CHECKS_PATH = ".github/workflows/aurotrone-release-checks.yml";
+const WRAPPER_PATH = "scripts/github/run-aurotrone-cross-os-release-checks.sh";
+const SCRIPT_PATH = "scripts/aurotrone-cross-os-release-checks.ts";
 const BASH_BIN = process.platform === "win32" ? "bash" : "/bin/bash";
 
 type WorkflowStep = {
@@ -267,7 +267,7 @@ describe("cross-OS release checks workflow", () => {
     ]) {
       expect(
         runInNewContext(save.if!.replace("outputs.cache-hit", 'outputs["cache-hit"]'), {
-          github: { repository: "o/o", event_name: "workflow_dispatch", ref },
+          github: { repository: "aurotrone/aurotrone", event_name: "workflow_dispatch", ref },
           steps: { npm_downloads: { outputs: { "cache-hit": "false" } } },
         }),
         ref,
@@ -287,7 +287,7 @@ describe("cross-OS release checks workflow", () => {
       "attempt=1 url=http://127.0.0.1:1/\n",
     );
     writeFileSync(
-      join(harness, "run-o-cross-os-release-checks.sh"),
+      join(harness, "run-aurotrone-cross-os-release-checks.sh"),
       [
         'if [[ -f "$OUTPUT_DIR/attempt" ]]; then exit 0; fi',
         'printf "first\\n" > "$OUTPUT_DIR/attempt"',

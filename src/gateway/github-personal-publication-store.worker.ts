@@ -9,10 +9,10 @@ import { githubPublicationReceipts } from "../state/github-publication-receipts.
 import { insertGitHubPublicationSessionLifecycle } from "../state/github-publication-session-lifecycles.worker.js";
 import type { PersonalPublicationSelector } from "../state/github-publication-worker.types.js";
 import type { PublicationWorkerOperations } from "../state/github-publication.worker-contract.js";
-import { ensurePersonalGitHubPublicationSchema } from "../state/o-state-db-schema-additive.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB } from "../state/o-state-db.generated.js";
-import type { OStateDatabase } from "../state/o-state-db.js";
+import { ensurePersonalGitHubPublicationSchema } from "../state/aurotrone-state-db-schema-additive.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import type { AurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { resolvePersonalGitHubOwnerInDatabase } from "../state/user-github-connections.kernel.js";
 import type { WorkerOperationHandlers } from "../state/worker-operation-registry.js";
 import { personalGitHubRequestDigest } from "./github-personal-publication-store.js";
@@ -63,7 +63,7 @@ export function readPersonalGitHubPublicationInDatabase(
 }
 
 export function insertPersonalGitHubPublicationInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   row: PersonalGitHubPublicationRow,
   lifecycleRevision: string | null,
   assertCurrent: () => void,
@@ -83,7 +83,7 @@ export function insertPersonalGitHubPublicationInDatabase(
 }
 
 export function claimPersonalGitHubPublicationInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   row: PersonalGitHubPublicationRow,
   instanceId: string,
   executionId: string,
@@ -123,7 +123,7 @@ export function claimPersonalGitHubPublicationInDatabase(
 }
 
 export function writePersonalGitHubPublicationInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   row: PersonalGitHubPublicationRow,
   instanceId: string,
   executionId: string,
@@ -151,7 +151,7 @@ export function writePersonalGitHubPublicationInDatabase(
 }
 
 export function requirePersonalGitHubPublicationConfirmationInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   instanceId: string,
 ): PersonalGitHubPublicationRow[] {
   if (!tableExists(database.db, table)) {
@@ -203,7 +203,7 @@ export function listUnreportedPersonalGitHubPublicationsInDatabase(db: EngineCon
 }
 
 export function markPersonalGitHubPublicationReportedInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   requestId: string,
 ): PersonalGitHubPublicationRow | undefined {
   if (!tableExists(database.db, table)) {

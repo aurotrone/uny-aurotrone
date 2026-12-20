@@ -19,17 +19,17 @@ import { withSessionTranscriptWriteAssertion } from "../../config/sessions/trans
 import { WorkerTaskPool } from "../../infra/worker-task-pool.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { recordOAgentDatabaseOpenFailure } from "../../state/o-agent-db-lifecycle.js";
+import { recordAurotroneAgentDatabaseOpenFailure } from "../../state/aurotrone-agent-db-lifecycle.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-  clearOAgentDatabaseOpenFailure,
-} from "../../state/o-agent-db.js";
-import * as agentWriteAdmission from "../../state/o-agent-write-admission.js";
-import { clearODatabaseQuarantine } from "../../state/o-quarantine-store.js";
-import { seedODatabaseQuarantine } from "../../state/o-quarantine-store.test-support.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+  clearAurotroneAgentDatabaseOpenFailure,
+} from "../../state/aurotrone-agent-db.js";
+import * as agentWriteAdmission from "../../state/aurotrone-agent-write-admission.js";
+import { clearAurotroneDatabaseQuarantine } from "../../state/aurotrone-quarantine-store.js";
+import { seedAurotroneDatabaseQuarantine } from "../../state/aurotrone-quarantine-store.test-support.js";
 import { SessionMetadataUnavailableError } from "../../state/session-metadata-unavailable-error.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { SessionManager } from "../sessions/session-manager.js";
 import { persistApprovedCliUserTurnTranscript } from "./cli-run-transcript.js";
 import {
@@ -43,7 +43,7 @@ function targetIn(stateDir: string) {
     agentId: "main",
     sessionId: "cold-cli",
     sessionKey: "agent:main:cold-cli",
-    storePath: path.join(stateDir, "agents", "main", "o-agent.sqlite"),
+    storePath: path.join(stateDir, "agents", "main", "aurotrone-agent.sqlite"),
   };
 }
 
@@ -59,13 +59,13 @@ function createRecorder(target: ReturnType<typeof targetIn>, text: string, times
 it("reads CLI presence under a transcript lock after an earlier write settles", async ({
   signal,
 }) => {
-  await withOTestState({ label: "cli-presence-admission" }, async ({ stateDir }) => {
+  await withAurotroneTestState({ label: "cli-presence-admission" }, async ({ stateDir }) => {
     const target = targetIn(stateDir);
     await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
     const entered = createDeferredCore();
     const resume = createDeferredCore();
     const queued = createDeferredCore();
-    const admit = agentWriteAdmission.runOAgentWriteAdmission;
+    const admit = agentWriteAdmission.runAurotroneAgentWriteAdmission;
     const writing = admit({ agentId: target.agentId, path: target.storePath }, async () => {
       entered.resolve();
       await withinTest(resume.promise, signal);
@@ -80,9 +80,9 @@ it("reads CLI presence under a transcript lock after an earlier write settles", 
     let restore = () => {};
     try {
       await withinTest(entered.promise, signal);
-      const admitWorker = agentWriteAdmission.runOAgentWorkerWrite;
+      const admitWorker = agentWriteAdmission.runAurotroneAgentWorkerWrite;
       const admission = vi
-        .spyOn(agentWriteAdmission, "runOAgentWorkerWrite")
+        .spyOn(agentWriteAdmission, "runAurotroneAgentWorkerWrite")
         .mockImplementation((...args) => {
           const pending = admitWorker(...args);
           queued.resolve();
@@ -113,7 +113,7 @@ it("reads CLI presence under a transcript lock after an earlier write settles", 
 });
 
 it("leaves cold CLI history absent until the approved user-turn writer creates it", async () => {
-  await withOTestState({ label: "cli-cold-history" }, async ({ stateDir }) => {
+  await withAurotroneTestState({ label: "cli-cold-history" }, async ({ stateDir }) => {
     const target = targetIn(stateDir);
     const params = { sessionTarget: target };
     const absentSql = observeHostDataSql();
@@ -166,14 +166,14 @@ it("leaves cold CLI history absent until the approved user-turn writer creates i
 it.each(["schema", "owner"] as const)(
   "does not hide missing %s storage as empty history",
   async (kind) => {
-    await withOTestState({ label: `cli-history-${kind}` }, async ({ stateDir }) => {
+    await withAurotroneTestState({ label: `cli-history-${kind}` }, async ({ stateDir }) => {
       const target = targetIn(stateDir);
       if (kind === "schema") {
         fs.mkdirSync(path.dirname(target.storePath), { recursive: true });
         new DatabaseSync(target.storePath).close();
       } else {
         await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
-        await closeOAgentDatabaseByPathAsync(target.storePath);
+        await closeAurotroneAgentDatabaseByPathAsync(target.storePath);
         fs.renameSync(target.storePath, `${target.storePath}.template`);
         fs.copyFileSync(
           `${target.storePath}.template`,
@@ -194,7 +194,7 @@ it.each(["schema", "owner"] as const)(
 it.each(["run", "read-resource"] as const)(
   "does not publish absence after the %s owner is revoked",
   async (kind) => {
-    await withOTestState({ label: `cli-history-revoked-${kind}` }, async ({ stateDir }) => {
+    await withAurotroneTestState({ label: `cli-history-revoked-${kind}` }, async ({ stateDir }) => {
       const target = targetIn(stateDir);
       const received = createDeferredCore();
       const release = createDeferredCore();
@@ -269,7 +269,7 @@ it.each(["run", "read-resource"] as const)(
         if (kind === "run") {
           active = false;
         } else {
-          await closeOAgentDatabaseByPathAsync(target.storePath);
+          await closeAurotroneAgentDatabaseByPathAsync(target.storePath);
         }
         release.resolve();
         await refused;
@@ -286,7 +286,7 @@ it.each(["run", "read-resource"] as const)(
 it.each(["persisted", "process-local"] as const)(
   "refuses %s quarantine through async manager entries and CLI",
   async (kind) => {
-    await withOTestState({ label: `cli-history-quarantine-${kind}` }, async (state) => {
+    await withAurotroneTestState({ label: `cli-history-quarantine-${kind}` }, async (state) => {
       const target = targetIn(state.stateDir);
       await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
       const reason = "synthetic quarantine";
@@ -296,16 +296,16 @@ it.each(["persisted", "process-local"] as const)(
           content: "retained bytes",
           timestamp: 1,
         });
-        await closeOAgentDatabaseByPathAsync(target.storePath);
-        seedODatabaseQuarantine({
+        await closeAurotroneAgentDatabaseByPathAsync(target.storePath);
+        seedAurotroneDatabaseQuarantine({
           env: state.env,
           kind: "agent",
           path: target.storePath,
           reason,
         });
       } else {
-        recordOAgentDatabaseOpenFailure(target.storePath, new Error(reason));
-        await closeOAgentDatabaseByPathAsync(target.storePath);
+        recordAurotroneAgentDatabaseOpenFailure(target.storePath, new Error(reason));
+        await closeAurotroneAgentDatabaseByPathAsync(target.storePath);
       }
       try {
         const readers = [
@@ -320,9 +320,9 @@ it.each(["persisted", "process-local"] as const)(
         }
       } finally {
         if (kind === "persisted") {
-          clearODatabaseQuarantine(target.storePath, { env: state.env });
+          clearAurotroneDatabaseQuarantine(target.storePath, { env: state.env });
         } else {
-          clearOAgentDatabaseOpenFailure(target.storePath, { env: state.env });
+          clearAurotroneAgentDatabaseOpenFailure(target.storePath, { env: state.env });
         }
       }
     });
@@ -330,13 +330,13 @@ it.each(["persisted", "process-local"] as const)(
 );
 
 it("refuses an admitted transcript whose database disappeared", async () => {
-  await withOTestState({ label: "cli-history-admitted-missing" }, async ({ stateDir }) => {
+  await withAurotroneTestState({ label: "cli-history-admitted-missing" }, async ({ stateDir }) => {
     const target = targetIn(stateDir);
     const recorder = createRecorder(target, "admitted");
     await recorder.persistApproved();
     const receipt = recorder.getAdmissionReceipt();
     expect(receipt).toBeDefined();
-    await closeOAgentDatabaseByPathAsync(target.storePath);
+    await closeAurotroneAgentDatabaseByPathAsync(target.storePath);
     fs.renameSync(target.storePath, `${target.storePath}.held`);
     await expect(
       runWithSessionTranscriptReadFence(receipt, () =>
@@ -350,7 +350,7 @@ it("refuses an admitted transcript whose database disappeared", async () => {
 it.each(["main", "worker"] as const)(
   "hydrates the cold CLI branch for logical %s with fenced history and opaque bytes intact",
   async (logicalAgent) => {
-    await withOTestState({ label: "cli-history-cold-payload" }, async (state) => {
+    await withAurotroneTestState({ label: "cli-history-cold-payload" }, async (state) => {
       const target = {
         ...targetIn(state.stateDir),
         agentId: logicalAgent,
@@ -377,14 +377,14 @@ it.each(["main", "worker"] as const)(
       }
       await persist("later turn");
       const raw = () =>
-        openOAgentDatabase({ agentId: "main", path: target.storePath })
+        openAurotroneAgentDatabase({ agentId: "main", path: target.storePath })
           .db.prepare("SELECT event_json FROM transcript_events ORDER BY seq")
           .all();
       const original = raw();
       expect(original.some((row) => String(row.event_json).includes("exact opaque payload"))).toBe(
         true,
       );
-      await closeOAgentDatabaseByPathAsync(target.storePath);
+      await closeAurotroneAgentDatabaseByPathAsync(target.storePath);
       const sql = observeHostDataSql();
       try {
         const history = await runWithSessionTranscriptReadFence(admitted, () =>
@@ -408,13 +408,13 @@ it.each(["main", "worker"] as const)(
 it.each(["full", "bounded", "cli"] as const)(
   "preserves required-table unavailability and its SQLite cause through the %s worker caller",
   async (entry) => {
-    await withOTestState({ label: `cli-history-typed-${entry}` }, async (state) => {
+    await withAurotroneTestState({ label: `cli-history-typed-${entry}` }, async (state) => {
       const target = targetIn(state.stateDir);
       await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
-      openOAgentDatabase({ agentId: "main", path: target.storePath }).db.exec(
+      openAurotroneAgentDatabase({ agentId: "main", path: target.storePath }).db.exec(
         "DROP TABLE transcript_events",
       );
-      await closeOAgentDatabaseByPathAsync(target.storePath);
+      await closeAurotroneAgentDatabaseByPathAsync(target.storePath);
       const read =
         entry === "full"
           ? SessionManager.openAsync(target)

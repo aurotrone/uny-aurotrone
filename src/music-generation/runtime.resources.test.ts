@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { writeFixtureJson } from "../plugins/loader-fixture-builders.test-support.js";
 import { acquirePluginRegistryForInspection, loadPluginRegistryHandle } from "../plugins/loader.js";
 import {
@@ -32,7 +32,7 @@ function deferred() {
   return gate;
 }
 
-function pluginConfig(...plugins: Array<{ id: string; file: string }>): OConfig {
+function pluginConfig(...plugins: Array<{ id: string; file: string }>): AurotroneConfig {
   return {
     plugins: {
       allow: plugins.map((plugin) => plugin.id),
@@ -49,7 +49,7 @@ function nativeFixture(rejectGeneration = false, id = "native-music-owner") {
   vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(dir, "config.json"));
   useNoBundledPlugins();
   const alias = id === "native-music-owner" ? "native-music-alias" : `${id}-alias`;
-  const key = `__o_music_resources_${path.basename(dir)}`;
+  const key = `__aurotrone_music_resources_${path.basename(dir)}`;
   const started = deferred();
   const resume = deferred();
   const connections: Array<{ database: DatabaseSync; disposals: number; calls: number }> = [];
@@ -92,7 +92,7 @@ function nativeFixture(rejectGeneration = false, id = "native-music-owner") {
       },
     });`,
   });
-  writeFixtureJson(dir, "o.plugin.json", {
+  writeFixtureJson(dir, "aurotrone.plugin.json", {
     id,
     contracts: { musicGenerationProviders: [id] },
     configSchema: { type: "object", additionalProperties: false, properties: {} },

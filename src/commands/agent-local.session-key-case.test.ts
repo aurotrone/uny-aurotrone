@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { withServer } from "o/plugin-sdk/test-env";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { resetConfigRuntimeState } from "../config/runtime-snapshot.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db-lifecycle.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { agentCliCommand } from "./agent-via-gateway.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
@@ -14,8 +14,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     resetConfigRuntimeState();
     vi.unstubAllEnvs();
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -45,7 +45,7 @@ it.each([
     ["agent:main:signal:group:AbC123", "agent:main:signal:group:abc123"],
   ],
 ])("runs a local turn for a %s session key", async (_label, sessionKeys) => {
-  const stateDir = tempDirs.make("o-agent-local-key-case-");
+  const stateDir = tempDirs.make("aurotrone-agent-local-key-case-");
   const configPath = path.join(stateDir, "aurotrone.json");
   let requests = 0;
   await withServer(

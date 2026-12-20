@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import {
   resolveAgentSessionStoreTargets as selectAgentStores,
   resolveConfiguredAgentDatabaseCandidatePaths as databaseCandidates,
@@ -19,7 +19,7 @@ it.each([
 ] as const)("selects one database owner without changing %s store ownership", (layout, store) => {
   const root = tempDirs.make("configured-database-selection-");
   const env = { AUROTRONE_STATE_DIR: root };
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: { first: {}, second: {} },
@@ -34,15 +34,15 @@ it.each([
   }
   const expected = ids.map((agentId) => ({
     agentId,
-    path: path.join(root, "agents", agentId, "agent", "o-agent.sqlite"),
+    path: path.join(root, "agents", agentId, "agent", "aurotrone-agent.sqlite"),
   }));
   const configured: Record<string, string> =
     layout === "shared"
       ? { first: "shared.sqlite" }
       : {
-          first: "o-agent.sqlite",
-          second: "o-agent.second.sqlite",
-          "acp-only": "o-agent.acp-only.sqlite",
+          first: "aurotrone-agent.sqlite",
+          second: "aurotrone-agent.second.sqlite",
+          "acp-only": "aurotrone-agent.acp-only.sqlite",
         };
   if (layout !== "default") {
     expected.unshift(
@@ -66,7 +66,7 @@ it("resolves reserved startup targets without probing their files", () => {
   const root = tempDirs.make("system-database-targets-");
   const env = { AUROTRONE_STATE_DIR: root };
   const cfg = { agents: { entries: { main: {} } } };
-  const dbPath = path.join(root, "agents", "aurotrone", "agent", "o-agent.sqlite");
+  const dbPath = path.join(root, "agents", "aurotrone", "agent", "aurotrone-agent.sqlite");
   const options = { env, registeredDatabases: [], agentId: "aurotrone" };
   using lstat = vi.spyOn(fs, "lstatSync");
   using stat = vi.spyOn(fs, "statSync");
@@ -92,7 +92,7 @@ it.each(["客服", "---", "🚀", "work 中文"] as const)(
   (invalidAgent) => {
     const root = tempDirs.make("unrepresentable-agent-");
     const env = { AUROTRONE_STATE_DIR: root };
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: {}, work: {} } },
     };
     const mainStore = path.join(root, "agents", "main", "sessions", "sessions.json");
@@ -105,7 +105,7 @@ it.each(["客服", "---", "🚀", "work 中文"] as const)(
     expect(databaseTargets(cfg, { env, registeredDatabases: [], agentId: "main" })).toEqual([
       {
         agentId: "main",
-        path: path.join(root, "agents", "main", "agent", "o-agent.sqlite"),
+        path: path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite"),
       },
     ]);
 
@@ -125,7 +125,7 @@ it.each(["客服", "---", "🚀", "work 中文"] as const)(
 it("does not alias unrepresentable on-disk agent directories to main during discovery", () => {
   const root = tempDirs.make("unrepresentable-disk-dir-");
   const env = { AUROTRONE_STATE_DIR: root };
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { entries: { work: {} } },
   };
   const invalidDirStore = path.join(root, "agents", "---", "sessions", "sessions.json");
@@ -138,7 +138,7 @@ it("does not alias unrepresentable on-disk agent directories to main during disc
 it("still normalizes valid mixed-case ASCII --agent ids", () => {
   const root = tempDirs.make("mixed-case-agent-");
   const env = { AUROTRONE_STATE_DIR: root };
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { entries: { main: {}, work: {} } },
   };
   expect(selectStores(cfg, { agent: "WORK" }, { env })).toEqual([

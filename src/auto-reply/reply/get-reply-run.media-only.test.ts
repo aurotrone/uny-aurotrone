@@ -765,7 +765,7 @@ describe("runPreparedReply media-only handling", () => {
         spawnedCwd: "/tmp/session-worktree",
         worktree: {
           id: "worktree-1",
-          branch: "o/worktree-1",
+          branch: "aurotrone/worktree-1",
           repoRoot: "/tmp/project",
           canonicalWorkspaceDir: "/tmp/project/packages/app",
         },
@@ -908,7 +908,7 @@ describe("runPreparedReply media-only handling", () => {
               resolvedThinkLevel: "high",
               sessionEntry,
               sessionStore,
-              storePath: "/tmp/o-sessions.json",
+              storePath: "/tmp/aurotrone-sessions.json",
             }),
       });
       if (source === "explicit") {
@@ -1060,7 +1060,7 @@ describe("runPreparedReply media-only handling", () => {
     expect(followupRun.userTurnTranscriptRecorder?.message).toMatchObject({
       role: "user",
       content: "",
-      __o: { media: [expect.objectContaining({ path: "/tmp/input.png" })] },
+      __aurotrone: { media: [expect.objectContaining({ path: "/tmp/input.png" })] },
     });
   });
 
@@ -1156,7 +1156,7 @@ describe("runPreparedReply media-only handling", () => {
       );
       expect(followupRun.userTurnTranscriptRecorder?.message).toMatchObject({
         content: saved,
-        __o: { media: [expect.objectContaining({ path: "/tmp/input.png" })] },
+        __aurotrone: { media: [expect.objectContaining({ path: "/tmp/input.png" })] },
       });
     },
   );
@@ -1409,7 +1409,7 @@ describe("runPreparedReply media-only handling", () => {
       { type: "image", data: "c3ludGhldGlj", mimeType: "image/png" },
     ]);
     expect(followupRun.userTurnTranscriptRecorder?.message).toMatchObject({
-      __o: {
+      __aurotrone: {
         mediaImageLayout: {
           slots: [{ kind: "inline", factIndex: 1 }],
           suppressedFactIndexes: [0],
@@ -1473,12 +1473,12 @@ describe("runPreparedReply media-only handling", () => {
         },
       });
       const recorded = followupRun.userTurnTranscriptRecorder?.message;
-      expect(recorded).toHaveProperty("__o.mediaImageLayout.slots", [
+      expect(recorded).toHaveProperty("__aurotrone.mediaImageLayout.slots", [
         { kind: "inline", factIndex: 1 },
         { kind: "offloaded", factIndex: 2 },
       ]);
-      expect(recorded).not.toHaveProperty("__o.mediaImageLayout.suppressedFactIndexes");
-      expect(recorded).not.toHaveProperty(["__o", "media", 2, "hydrationSuppressed"]);
+      expect(recorded).not.toHaveProperty("__aurotrone.mediaImageLayout.suppressedFactIndexes");
+      expect(recorded).not.toHaveProperty(["__aurotrone", "media", 2, "hydrationSuppressed"]);
     },
   );
 
@@ -1590,7 +1590,7 @@ describe("runPreparedReply media-only handling", () => {
     }));
     const sessionStore = { "session-key": activeEntry };
     const target = captureSessionTarget({
-      storeScope: "/tmp/o-session-store.json",
+      storeScope: "/tmp/aurotrone-session-store.json",
       sessionKey: "session-key",
       incarnation: "session-goal-interrupt",
       agentId: "default",
@@ -1614,7 +1614,7 @@ describe("runPreparedReply media-only handling", () => {
       sessionId: "session-goal-interrupt",
       sessionEntry: activeEntry,
       sessionStore,
-      storePath: "/tmp/o-session-store.json",
+      storePath: "/tmp/aurotrone-session-store.json",
       opts: bindReplySourceInput({}, source),
     });
     await expect(runPromise).resolves.toEqual({ text: "ok" });
@@ -1902,7 +1902,7 @@ describe("runPreparedReply media-only handling", () => {
           AmbientTranscriptTimestampMs: 1_710_000_000_000,
         },
       ),
-      storePath: "/tmp/o-session-store.json",
+      storePath: "/tmp/aurotrone-session-store.json",
     });
 
     const call = requireRunReplyAgentCall(-1);
@@ -1924,7 +1924,7 @@ describe("runPreparedReply media-only handling", () => {
         messageId: "35676",
       }),
       timestamp: expect.any(Number),
-      __o: {
+      __aurotrone: {
         requesterOrigin: {
           sessionKey: "session-key",
           messageProvider: "telegram",
@@ -1948,7 +1948,7 @@ describe("runPreparedReply media-only handling", () => {
       timestamp: 1_710_000_000_000,
     });
     expect(updateAmbientTranscriptWatermarkMock).toHaveBeenCalledWith({
-      storePath: "/tmp/o-session-store.json",
+      storePath: "/tmp/aurotrone-session-store.json",
       sessionKey: "session-key",
       key: '["telegram","","-100123",""]',
       messageId: "35676",

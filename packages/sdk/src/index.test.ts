@@ -7,7 +7,7 @@ import {
   type RequestCall,
 } from "./client.test-support.js";
 import { Aurotrone, normalizeGatewayEvent } from "./index.js";
-import type { GatewayEvent, OEvent, OTransport, RunResult } from "./types.js";
+import type { GatewayEvent, AurotroneEvent, AurotroneTransport, RunResult } from "./types.js";
 
 class DelayedConnectTransport extends FakeTransport {
   connectCalls = 0;
@@ -54,7 +54,7 @@ class ClosingEventPumpTransport extends FakeTransport {
   }
 }
 
-class EventsOnlyTransport implements OTransport {
+class EventsOnlyTransport implements AurotroneTransport {
   constructor(private readonly eventSource: AsyncIterable<GatewayEvent>) {}
 
   async request<T = unknown>(): Promise<T> {
@@ -596,7 +596,7 @@ describe("Aurotrone SDK", () => {
     });
     const oc = new Aurotrone({ transport });
     const iterator = oc.events()[Symbol.asyncIterator]();
-    let futureIterator: AsyncIterator<OEvent> | undefined;
+    let futureIterator: AsyncIterator<AurotroneEvent> | undefined;
 
     try {
       await expect(iterator.next()).rejects.toThrow("synthetic transport event failure");
@@ -628,7 +628,7 @@ describe("Aurotrone SDK", () => {
       });
       const oc = new Aurotrone({ transport });
       const run = await oc.runs.get("run_pump_failure");
-      let iterator: AsyncIterator<OEvent> | undefined;
+      let iterator: AsyncIterator<AurotroneEvent> | undefined;
 
       try {
         for (let consumer = 0; consumer < 2; consumer += 1) {
@@ -698,7 +698,7 @@ describe("Aurotrone SDK", () => {
 
   it("does not resurrect an evicted run when it becomes active again", async () => {
     const { transport, oc } = createClientFixture();
-    let iterator: AsyncIterator<OEvent> | undefined;
+    let iterator: AsyncIterator<AurotroneEvent> | undefined;
 
     try {
       await oc.connect();
@@ -792,7 +792,7 @@ describe("Aurotrone SDK", () => {
   it("normalizes Gateway agent stream events into SDK events", () => {
     const ts = 1_777_000_000_000;
     const check = (
-      type: OEvent["type"],
+      type: AurotroneEvent["type"],
       seq: number,
       data: Record<string, unknown>,
       stream = "lifecycle",

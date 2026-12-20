@@ -98,6 +98,6 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.model-settings__fallback-control > o-multi-select {
+.model-settings__fallback-control > aurotrone-multi-select {
   margin-top: var(--space-2);
 }

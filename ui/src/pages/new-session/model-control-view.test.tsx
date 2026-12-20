@@ -216,7 +216,7 @@ it("refreshes retained runtime labels, descriptions, and search without new prop
       search.dispatchEvent(new InputEvent("input", { bubbles: true }));
       installRoute("Synthetic runtime label", "Synthetic runtime detail");
       await waitForSolid(() =>
-        expect(option()?.closest("o-tooltip")?.content).toContain(
+        expect(option()?.closest("aurotrone-tooltip")?.content).toContain(
           "Synthetic runtime detail",
         ),
       );
@@ -234,7 +234,7 @@ it("refreshes retained runtime labels, descriptions, and search without new prop
       expect(translatedLabel).not.toBe(original.label);
       await waitForSolid(() => {
         expect(option()?.getAttribute("aria-label")).toContain(translatedLabel);
-        expect(option()?.closest("o-tooltip")?.content).toContain(t(detailKey));
+        expect(option()?.closest("aurotrone-tooltip")?.content).toContain(t(detailKey));
         expect(option()?.textContent).toContain(t(contextKey, { active: "1k", maximum: "2k" }));
       });
       search.value = translatedLabel;

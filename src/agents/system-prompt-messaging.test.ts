@@ -5,7 +5,7 @@ describe("system prompt messaging routing", () => {
   it("routes local HTML publication through the available current-conversation message tool", () => {
     const prompt = (channel: string, toolNames: string[]) =>
       buildAgentSystemPrompt({
-        workspaceDir: "/tmp/o",
+        workspaceDir: "/tmp/aurotrone",
         toolNames,
         sourceReplyDeliveryMode: "automatic",
         runtimeInfo: { channel },
@@ -22,7 +22,7 @@ describe("system prompt messaging routing", () => {
     "keeps messaging routing and terminal reactions in %s prompts",
     (promptMode) => {
       const prompt = buildAgentSystemPrompt({
-        workspaceDir: "/tmp/o",
+        workspaceDir: "/tmp/aurotrone",
         promptMode,
         sourceReplyDeliveryMode: "message_tool_only",
         toolNames: ["exec", "message"],
@@ -45,7 +45,7 @@ describe("system prompt messaging routing", () => {
     { channel: "webchat", chatType: "direct", mode: "automatic", silent: false },
   ] as const)("keeps explicit silence guidance scoped to $channel/$mode", (testCase) => {
     const prompt = buildAgentSystemPrompt({
-      workspaceDir: "/tmp/o",
+      workspaceDir: "/tmp/aurotrone",
       sourceReplyDeliveryMode: testCase.mode,
       toolNames: ["message"],
       runtimeInfo: { channel: testCase.channel, chatType: testCase.chatType },
@@ -61,7 +61,7 @@ describe("system prompt messaging routing", () => {
     (channel) => {
       const hint = "Channel-owned button guidance.";
       const prompt = buildAgentSystemPrompt({
-        workspaceDir: "/tmp/o",
+        workspaceDir: "/tmp/aurotrone",
         toolNames: ["message"],
         runtimeInfo: { channel },
         messageToolHints: [hint],
@@ -73,7 +73,7 @@ describe("system prompt messaging routing", () => {
 
   it("omits silence guidance for a private completion on an external channel", () => {
     const prompt = buildAgentSystemPrompt({
-      workspaceDir: "/tmp/o",
+      workspaceDir: "/tmp/aurotrone",
       silentReplyPromptMode: "none",
       toolNames: ["message"],
       runtimeInfo: { channel: "telegram" },

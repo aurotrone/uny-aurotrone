@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { pathExists } from "../infra/fs-safe.js";
 import { safeStat } from "../infra/path-existence.js";
@@ -19,8 +19,8 @@ import {
 } from "./official-external-install-records.js";
 import { validatePackageExtensionEntriesForInstall } from "./package-entry-resolution.js";
 import {
-  auditOPeerDependencyLink,
-  resolveOHostDependency,
+  auditAurotronePeerDependencyLink,
+  resolveAurotroneHostDependency,
 } from "./plugin-peer-link.js";
 import type { PluginVerificationFailure } from "./runtime-degraded-state.js";
 
@@ -54,7 +54,7 @@ export function isPayloadMissing(env: NodeJS.ProcessEnv, rawInstallPath?: string
 
 export async function collectMissingPluginInstallPayloads(params: {
   records: Record<string, PluginInstallRecord>;
-  config?: OConfig;
+  config?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): Promise<MissingPluginInstallPayload[]> {
   const env = params.env ?? process.env;
@@ -285,13 +285,13 @@ async function validatePackagePayload(params: {
 }): Promise<PluginPayloadSmokeFailure[]> {
   const failures: PluginPayloadSmokeFailure[] = [];
 
-  const hostDependency = resolveOHostDependency(params.manifest);
+  const hostDependency = resolveAurotroneHostDependency(params.manifest);
   if (
     hostDependency &&
     (hostDependency.declaration === "peerDependencies" ||
       (params.installSourceIsAuthoritative && params.installSource === "npm"))
   ) {
-    const peerIssue = await auditOPeerDependencyLink({
+    const peerIssue = await auditAurotronePeerDependencyLink({
       packageDir: params.installPath,
       packageName: params.manifest.name ?? params.pluginId,
     });
@@ -299,7 +299,7 @@ async function validatePackagePayload(params: {
       failures.push({
         pluginId: params.pluginId,
         installPath: params.installPath,
-        reason: "missing-o-peer-link",
+        reason: "missing-aurotrone-peer-link",
         detail: `Plugin declares ${
           hostDependency.declaration === "peerDependencies" ? "peerDependency" : "dependency"
         } "aurotrone" but ${
@@ -323,7 +323,7 @@ async function validatePackagePayload(params: {
             error:
               extensionResolution.status === "invalid"
                 ? extensionResolution.error
-                : "package.json o.extensions is empty",
+                : "package.json aurotrone.extensions is empty",
           };
     if (!extensionValidation.ok) {
       failures.push({

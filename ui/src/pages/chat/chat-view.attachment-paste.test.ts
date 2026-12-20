@@ -420,7 +420,7 @@ describe("chat attachment reading", () => {
       );
     const send = sendButton();
     expect(sendState(send)).toEqual([true, "true"]);
-    expect(send.closest("o-tooltip")?.content).toBe("Preparing attachments…");
+    expect(send.closest("aurotrone-tooltip")?.content).toBe("Preparing attachments…");
     getComposerTextarea(container).dispatchEvent(
       new KeyboardEvent("keydown", { bubbles: true, cancelable: true, key: "Enter" }),
     );

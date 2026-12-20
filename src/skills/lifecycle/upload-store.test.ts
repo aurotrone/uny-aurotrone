@@ -6,10 +6,10 @@ import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-sta
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { createDeferredCore as deferred } from "../../shared/deferred.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { commitSkillUploadInDatabase } from "./upload-store-commit.js";
 import { SkillUploadRequestError } from "./upload-store-error.js";
@@ -35,8 +35,8 @@ const ACTIVE_UPLOAD_LIMIT = 32;
 const tempDirs = createTempDirTracker();
 
 async function makeStore() {
-  const root = tempDirs.make("o-skill-upload-store-");
-  const databasePath = path.join(root, "o.sqlite");
+  const root = tempDirs.make("aurotrone-skill-upload-store-");
+  const databasePath = path.join(root, "aurotrone.sqlite");
   useSkillUploadStoreLocation(databasePath, root);
   return { root, databasePath, store: defaultSkillUploadStore };
 }
@@ -83,7 +83,7 @@ function expireUpload(databasePath: string, uploadId: string) {
 }
 
 function commitStagedFixture(databasePath: string, uploadId: string) {
-  const database = openOStateDatabase({ path: databasePath });
+  const database = openAurotroneStateDatabase({ path: databasePath });
   return commitSkillUploadInDatabase({ uploadId }, { database, path: databasePath });
 }
 
@@ -115,7 +115,7 @@ async function expectMissingPath(targetPath: string): Promise<void> {
 describe("skill upload store", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     tempDirs.cleanup();
   });
 
@@ -267,7 +267,7 @@ describe("skill upload store", () => {
 
   it("limits active uploads", async () => {
     const { databasePath, store } = await makeStore();
-    const database = openOStateDatabase({ path: databasePath });
+    const database = openAurotroneStateDatabase({ path: databasePath });
     const capacityReads = trackSqliteStatementExecutions(
       requireNativeSqliteDatabase(database.db),
       ["capacity"],
@@ -391,7 +391,7 @@ describe("skill upload store", () => {
 
       expireUpload(databasePath, committed.uploadId);
       expect(
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           ({ db: transactionDb }) =>
             deleteExpiredSkillUploadUnlessLeasedInDatabase(transactionDb, {
               uploadId: committed.uploadId,

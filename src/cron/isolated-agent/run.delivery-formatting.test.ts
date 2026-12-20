@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resetPluginRuntimeStateForTest } from "../../plugins/runtime.js";
 import {
   createChannelTestPluginBase,
@@ -11,7 +11,7 @@ import * as harness from "./run.test-harness.js";
 
 const runCronIsolatedAgentTurn = await harness.loadRunCronIsolatedAgentTurn();
 
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   channels: {
     telegram: { accounts: { rich: { richMessages: true }, plain: { richMessages: false } } },
   },
@@ -36,13 +36,13 @@ function bootstrapTelegramWithFormattingHints() {
             id: "telegram",
             label: "Telegram",
             config: {
-              listAccountIds: (config: OConfig) =>
+              listAccountIds: (config: AurotroneConfig) =>
                 Object.keys(config.channels?.telegram?.accounts ?? {}),
             },
           }),
           outbound: { deliveryMode: "direct", sendText: async () => ({ messageId: "1" }) },
           agentPrompt: {
-            inboundFormattingHints: (params: { cfg: OConfig; accountId?: string | null }) =>
+            inboundFormattingHints: (params: { cfg: AurotroneConfig; accountId?: string | null }) =>
               params.cfg.channels?.telegram?.accounts?.[params.accountId ?? ""]?.richMessages
                 ? { text_markup: "markdown_telegram_rich", rules: ["Telegram rich ON."] }
                 : { text_markup: "markdown", rules: ["Telegram rich OFF."] },
@@ -80,7 +80,7 @@ describe("runCronIsolatedAgentTurn delivery formatting hints", () => {
     );
     const prompt = harness.runEmbeddedAgentMock.mock.calls[0]?.[0].extraSystemPrompt;
     expect(prompt?.split("### Delivery Format")).toHaveLength(2);
-    expect(prompt).toContain('"schema": "o.delivery_format.v1"');
+    expect(prompt).toContain('"schema": "aurotrone.delivery_format.v1"');
     expect(prompt).toContain('"text_markup": "markdown_telegram_rich"');
     expect(prompt).toContain("Telegram rich ON.");
   });

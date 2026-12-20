@@ -4,7 +4,7 @@ import { syncBuiltinESMExports } from "node:module";
 import path from "node:path";
 import timersPromises from "node:timers/promises";
 import { promisify } from "node:util";
-import { createOutboundPayloadPlan } from "o/plugin-sdk/channel-outbound";
+import { createOutboundPayloadPlan } from "aurotrone/plugin-sdk/channel-outbound";
 import { vi } from "vitest";
 import { createQaBusState } from "./bus-state.js";
 import type { TelegramUserbotUpdate } from "./live-transports/telegram/userbot-driver.runtime.js";

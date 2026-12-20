@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { AgentSelectionRequiredError } from "../../agents/agent-scope-config.js";
 import { resolvePreparedSandboxRuntimeStatus } from "../../agents/sandbox/runtime-status.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { MsgContext } from "../templating.js";
 import { resolveRuntimePolicySessionKey } from "./runtime-policy-session-key.js";
 
 describe("resolveRuntimePolicySessionKey", () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       defaults: {
         sandbox: { mode: "non-main", scope: "agent" },
@@ -125,7 +125,7 @@ describe("resolveRuntimePolicySessionKey", () => {
   });
 
   it("uses the persisted fixed-store owner for a bare global policy key", () => {
-    const explicitConfig: OConfig = {
+    const explicitConfig: AurotroneConfig = {
       session: { scope: "global", store: "/tmp/shared-sessions.sqlite" },
       agents: {
         ownership: "explicit",

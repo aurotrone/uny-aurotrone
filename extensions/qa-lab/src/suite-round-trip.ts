@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { QaBusInboundMessageInput } from "o/plugin-sdk/qa-channel-protocol";
+import type { QaBusInboundMessageInput } from "aurotrone/plugin-sdk/qa-channel-protocol";
 import {
   summarizeLiveTransportRttSamples,
   type LiveTransportRttSample,

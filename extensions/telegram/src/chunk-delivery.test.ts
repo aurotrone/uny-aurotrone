@@ -1,4 +1,4 @@
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
 import { describe, expect, it } from "vitest";
 import { isTelegramSkippableChunkSendError } from "./chunk-delivery.js";
 

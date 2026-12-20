@@ -28,7 +28,7 @@ const doctorAssertion = source.slice(doctorFunctionStart, doctorFunctionEnd);
 const advisory = {
   name: "managed-service-reconciliation",
   command: "aurotrone gateway install --force",
-  cwd: "/fixture/o",
+  cwd: "/fixture/aurotrone",
   durationMs: 0,
   exitCode: 0,
   advisory: {
@@ -48,7 +48,7 @@ const cleanup = {
   exitCode: 0,
   diagnostics: [
     "Update backup cleanup removed 1 item (400 logical bytes, 0 MiB).",
-    "Removed /fixture/state/state/o.sqlite.pre-startup-migration-1.bak (400 logical bytes, 0 MiB).",
+    "Removed /fixture/state/state/aurotrone.sqlite.pre-startup-migration-1.bak (400 logical bytes, 0 MiB).",
   ],
 };
 const legacyCleanup = {
@@ -60,7 +60,7 @@ const legacyCleanup = {
 const noop = {
   status: "skipped",
   reason: "already-current",
-  root: "/fixture/o",
+  root: "/fixture/aurotrone",
   steps: [],
 };
 const requested = { step: "requested", status: "completed", startedAtMs: 1, endedAtMs: 2 };
@@ -120,7 +120,7 @@ STATUS_JSON="$2"
 candidate_version="$3"
 baseline_version="$4"
 COMMAND_TIMEOUT=1
-o_e2e_maybe_timeout() {
+aurotrone_e2e_maybe_timeout() {
   printf '%s\\n' "$DOCTOR_REPORT" >"$ARTIFACT_ROOT/doctor-lint.json"
   : >"$ARTIFACT_ROOT/doctor-lint.err"
   return "$DOCTOR_STATUS"

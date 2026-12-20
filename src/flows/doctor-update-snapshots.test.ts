@@ -3,16 +3,16 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import {
   createDoctorHealthFlowContext,
   resolveDoctorHealthContributions,
 } from "./doctor-health-contributions.test-support.js";
 import type { HealthFinding } from "./health-checks.js";
 
-vi.mock("../infra/o-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/o-root.js")>()),
-  resolveOPackageRoot: vi.fn(),
+vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: vi.fn(),
 }));
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
@@ -31,7 +31,7 @@ function warningMessage(findings: readonly HealthFinding[] | undefined) {
 }
 
 function packageRoot(...segments: string[]) {
-  vi.mocked(resolveOPackageRoot).mockResolvedValue(path.join(globalRoot, ...segments));
+  vi.mocked(resolveAurotronePackageRoot).mockResolvedValue(path.join(globalRoot, ...segments));
 }
 
 beforeEach(async () => {
@@ -52,11 +52,11 @@ async function snapshot(name: string, bytes: number, separator = ".") {
 it("reports dotted and retired dashed snapshots with sizes and quoted commands, without repair", async () => {
   const first = await snapshot("1-100", 1024);
   const second = await snapshot("2-200", 2048, "-");
-  await fs.mkdir(path.join(globalRoot, ".o.package-backup-unrelated"));
+  await fs.mkdir(path.join(globalRoot, ".aurotrone.package-backup-unrelated"));
   await fs.mkdir(path.join(globalRoot, "unrelated.databases"));
-  await fs.writeFile(path.join(globalRoot, ".o.package-backup-file.databases"), "ignore");
+  await fs.writeFile(path.join(globalRoot, ".aurotrone.package-backup-file.databases"), "ignore");
   await fs.symlink(second, path.join(first, "linked-snapshot"), "dir");
-  await fs.symlink(second, path.join(globalRoot, ".o.package-backup-link.databases"), "dir");
+  await fs.symlink(second, path.join(globalRoot, ".aurotrone.package-backup-link.databases"), "dir");
 
   const message = warningMessage(await check?.detect({ ...context, mode: "fix" }));
   expect(message).toContain(
@@ -114,7 +114,7 @@ it.each(["budget", "read-error", "size-budget"])(
     } else {
       expect(message).toContain("Inspection was incomplete");
       expect(message).toContain(globalRoot);
-      expect(message).toContain(".o.package-backup-*.databases");
+      expect(message).toContain(".aurotrone.package-backup-*.databases");
     }
   },
 );

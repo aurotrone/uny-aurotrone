@@ -1,5 +1,5 @@
-import { parseDateStringTimestampMs } from "o/plugin-sdk/number-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import { parseDateStringTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { WikiClaim, WikiPageSummary } from "./markdown.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;

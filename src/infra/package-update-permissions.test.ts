@@ -17,7 +17,7 @@ import { updateRunStepsFromResultStep } from "./update-run-step.js";
 it.each(["EACCES", "EPERM"])(
   "reports npm %s with its directory and owner without retrying",
   async (code) => {
-    await withTestDir({ prefix: "o-permission-outcome-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-permission-outcome-" }, async (base) => {
       const globalRoot = path.join(base, "lib", "node_modules");
       const packageRoot = path.join(globalRoot, "aurotrone");
       await writePackageRoot(packageRoot, "1.0.0");
@@ -31,7 +31,7 @@ it.each(["EACCES", "EPERM"])(
       }));
       const result = await runGlobalPackageUpdateSteps({
         installTarget: createNpmTarget(globalRoot),
-        installSpec: "o@2.0.0",
+        installSpec: "aurotrone@2.0.0",
         packageName: "aurotrone",
         runCommand: createRootRunner(globalRoot),
         runStep,
@@ -60,7 +60,7 @@ it.each(["EACCES", "EPERM"])(
 it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
   "refuses an unwritable global directory before staging",
   async () => {
-    await withTestDir({ prefix: "o-permission-preflight-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-permission-preflight-" }, async (base) => {
       const globalRoot = path.join(base, "lib", "node_modules");
       await writePackageRoot(path.join(globalRoot, "aurotrone"), "1.0.0");
       const runStep = vi.fn();
@@ -68,7 +68,7 @@ it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
       try {
         const result = await runGlobalPackageUpdateSteps({
           installTarget: createNpmTarget(globalRoot),
-          installSpec: "o@2.0.0",
+          installSpec: "aurotrone@2.0.0",
           packageName: "aurotrone",
           runCommand: createRootRunner(globalRoot),
           runStep,
@@ -97,7 +97,7 @@ it.each([
   [undefined, "causes"],
   [undefined, "private-prose"],
 ] as const)("retains sanitized local exceptions (%s, %s)", async (code, kind) => {
-  await withTestDir({ prefix: "o-validating-error-" }, async (base) => {
+  await withTestDir({ prefix: "aurotrone-validating-error-" }, async (base) => {
     const globalRoot = path.join(base, "lib/node_modules");
     const packageRoot = path.join(globalRoot, "aurotrone");
     const env = { HOME: "/Users/Private Operator", AUROTRONE_STATE_DIR: path.join(base, "state") };
@@ -138,14 +138,14 @@ it.each([
       kind === "stage" ? vi.spyOn(fs, "mkdtemp").mockRejectedValue(original) : undefined;
     const result = await runGlobalPackageUpdateSteps({
       installTarget: createNpmTarget(globalRoot),
-      installSpec: "o@2.0.0",
+      installSpec: "aurotrone@2.0.0",
       packageName: "aurotrone",
       runCommand: createRootRunner(globalRoot),
       timeoutMs: 1000,
       env,
       runStep: async (step) => {
         await writePackageRoot(
-          path.join(stagedNpmPrefix(step.argv), "lib/node_modules/o"),
+          path.join(stagedNpmPrefix(step.argv), "lib/node_modules/aurotrone"),
           "2.0.0",
         );
         return packageUpdateStepResult(step);

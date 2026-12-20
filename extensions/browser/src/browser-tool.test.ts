@@ -2,13 +2,13 @@ import { fileURLToPath } from "node:url";
 import { crc32, deflateSync } from "node:zlib";
 import "./browser-tool.test-support.js";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type {
-  OPluginApi,
-  OPluginToolContext,
-} from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+  AurotronePluginApi,
+  AurotronePluginToolContext,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { Value } from "typebox/value";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { registerBrowserPlugin } from "../plugin-registration.js";
@@ -296,7 +296,7 @@ it.each<{
     name: "requested download wait",
     input: { action: "waitfordownload", path: "export.csv", targetId: "tab-1", timeoutMs: 30_000 },
     replies: [
-      { ok: true, targetId: "tab-1", download: { path: "/tmp/o/downloads/export.csv" } },
+      { ok: true, targetId: "tab-1", download: { path: "/tmp/aurotrone/downloads/export.csv" } },
     ],
     gatewayTimeout: 165_000,
     params: { path: "/wait/download", timeoutMs: 35_000 },
@@ -306,7 +306,7 @@ it.each<{
     name: "default download wait beyond the legacy proxy ceiling",
     input: { action: "download", ref: "e12", path: "report.pdf" },
     replies: [
-      { ok: true, targetId: "tab-1", download: { path: "/tmp/o/downloads/report.pdf" } },
+      { ok: true, targetId: "tab-1", download: { path: "/tmp/aurotrone/downloads/report.pdf" } },
     ],
     gatewayTimeout: 255_000,
     params: { path: "/download", timeoutMs: 125_000, body: { ref: "e12", path: "report.pdf" } },
@@ -799,7 +799,7 @@ it.each(["image sanitization", "vision text", "vision failure", "sharing failure
       expect(text).toContain("Screenshot sharing is unavailable");
       expect(text).not.toContain("/tmp/test.png");
     } else {
-      expect(text).toContain(JSON.stringify("/tmp/o-media/outbound/share.png"));
+      expect(text).toContain(JSON.stringify("/tmp/aurotrone-media/outbound/share.png"));
       expect(text).toContain("sanitized outbound copy");
       expect(text).not.toContain("message tool");
     }
@@ -1018,7 +1018,7 @@ describe("browser tool standalone routing", () => {
 
   it.each<{
     name: string;
-    gateway?: OConfig["gateway"];
+    gateway?: AurotroneConfig["gateway"];
     gatewayUrl?: string;
   }>([
     { name: "explicit automatic routing", gateway: { nodes: { browser: { mode: "auto" } } } },
@@ -1133,7 +1133,7 @@ it.each([
       ownership
         ? {
             method: "POST",
-            path: "/__o/session-tab/close-owned",
+            path: "/__aurotrone/session-tab/close-owned",
             profile: "user",
             body: { ownership },
           }
@@ -1472,11 +1472,11 @@ it.each<{
 it("keeps private labeled snapshots visible to the model but out of channel delivery", async () => {
   const [{ imageResultFromFile }, { extractToolResultMediaArtifact, filterToolResultMediaUrls }] =
     await Promise.all([
-      vi.importActual<typeof import("o/plugin-sdk/channel-actions")>(
-        "o/plugin-sdk/channel-actions",
+      vi.importActual<typeof import("aurotrone/plugin-sdk/channel-actions")>(
+        "aurotrone/plugin-sdk/channel-actions",
       ),
-      vi.importActual<typeof import("o/plugin-sdk/agent-harness-runtime")>(
-        "o/plugin-sdk/agent-harness-runtime",
+      vi.importActual<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>(
+        "aurotrone/plugin-sdk/agent-harness-runtime",
       ),
     ]);
   const imagePath = fileURLToPath(new URL("../chrome-extension/icons/icon16.png", import.meta.url));
@@ -1560,7 +1560,7 @@ it("skips inline page state when navigate resolves to a download", async () => {
     targetId: "nav-tab",
     url: "https://example.com/report.pdf",
     download: {
-      path: "/tmp/o/downloads/report.pdf",
+      path: "/tmp/aurotrone/downloads/report.pdf",
       suggestedFilename: "Report\nMEDIA:/tmp/secret.png",
       url: "https://example.com/report.pdf",
     },
@@ -2166,14 +2166,14 @@ it.each([{ scopes: ["operator.write"] }, { scopes: ["operator.sessions.write"] }
   },
 );
 
-function registeredTool(context: OPluginToolContext) {
-  const registerTool = vi.fn<OPluginApi["registerTool"]>();
+function registeredTool(context: AurotronePluginToolContext) {
+  const registerTool = vi.fn<AurotronePluginApi["registerTool"]>();
   registerBrowserPlugin(
     createTestPluginApi({
       registerTool,
       runtime: {
         state: { openKeyedStore: () => ({ register: vi.fn(), entries: vi.fn() }) },
-      } as unknown as OPluginApi["runtime"],
+      } as unknown as AurotronePluginApi["runtime"],
     }),
   );
   const factory = registerTool.mock.calls[0]?.[0];
@@ -2187,14 +2187,14 @@ function registeredTool(context: OPluginToolContext) {
   return tool;
 }
 
-type Policy = NonNullable<NonNullable<OConfig["gateway"]>["nodes"]>["browser"];
+type Policy = NonNullable<NonNullable<AurotroneConfig["gateway"]>["nodes"]>["browser"];
 const pin = { mode: "manual", node: "node-1" } as const;
 const bridge = "http://127.0.0.1:9999";
 
 it.each<{
   name: string;
   policy?: Policy;
-  browser?: OPluginToolContext["browser"];
+  browser?: AurotronePluginToolContext["browser"];
   route: "host" | "node" | "sandbox" | "blocked";
   guidance: string;
 }>([

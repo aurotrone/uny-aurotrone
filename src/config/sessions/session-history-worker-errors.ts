@@ -1,10 +1,10 @@
 import { coerceErrorMessage } from "@aurotrone/normalization-core/error-coercion";
 import { SqliteJsonlReadBudgetExceededError } from "../../infra/sqlite-jsonl-budget-error.js";
 import {
-  encodeOStateWorkerError,
-  hydrateOStateWorkerError,
-  retainOStateWorkerErrorPayload,
-} from "../../state/o-state-worker-error.js";
+  encodeAurotroneStateWorkerError,
+  hydrateAurotroneStateWorkerError,
+  retainAurotroneStateWorkerErrorPayload,
+} from "../../state/aurotrone-state-worker-error.js";
 import type { SessionHistoryDelta } from "./session-history-types.js";
 import { SessionTranscriptColdError } from "./session-transcript-cold-error.js";
 import {
@@ -51,7 +51,7 @@ export function encodeSessionTranscriptWorkerError(
   if (error instanceof SessionTranscriptReadFenceError) {
     return { kind: "fence", message: error.message };
   }
-  const payload = encodeOStateWorkerError(error, { includeOrdinary: true });
+  const payload = encodeAurotroneStateWorkerError(error, { includeOrdinary: true });
   return payload ? { kind: "read-error", message: coerceErrorMessage(error), payload } : undefined;
 }
 
@@ -104,8 +104,8 @@ export function decodeSessionTranscriptWorkerReadError(
   }
   if (failure.kind === "read-error") {
     const error = new Error(failure.message);
-    retainOStateWorkerErrorPayload(error, failure.payload);
-    return hydrateOStateWorkerError(error, { includeOrdinary: true });
+    retainAurotroneStateWorkerErrorPayload(error, failure.payload);
+    return hydrateAurotroneStateWorkerError(error, { includeOrdinary: true });
   }
   if (failure.kind === "storage") {
     return new SessionTranscriptStorageUnavailableError(failure.reason);

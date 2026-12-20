@@ -54,7 +54,7 @@ async function restoreInput(page: Page, gateway: Gateway, text: string, destinat
   await row.waitFor();
   await expectRequestCountStable(gateway, "chat.send", 0);
   await button(row, "Restore").click();
-  const dialog = page.locator("o-modal-dialog");
+  const dialog = page.locator("aurotrone-modal-dialog");
   await dialog.getByText(destination).waitFor();
   await button(dialog, "Restore").click();
 }
@@ -67,7 +67,7 @@ async function readQueue(page: Page): Promise<ChatQueueItem[]> {
       throw new Error("Expected the retained composer account");
     }
     const gatewayOwner = state.settings.gatewayUrl.trim() || "default";
-    const key = `o.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}:account:${encodeURIComponent(account)}`;
+    const key = `aurotrone.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}:account:${encodeURIComponent(account)}`;
     const store = JSON.parse(sessionStorage.getItem(key) ?? '{"sessions":{}}') as {
       sessions: Record<string, { queue?: ChatQueueItem[] }>;
     };
@@ -85,7 +85,7 @@ suite.define(() => {
       await page.goto(`${suite.server.baseUrl}recovery-chunk-seed`);
       await page.evaluate((gatewayOwner) => {
         sessionStorage.setItem(
-          `o.control.chatComposer.v2:${encodeURIComponent(gatewayOwner)}`,
+          `aurotrone.control.chatComposer.v2:${encodeURIComponent(gatewayOwner)}`,
           JSON.stringify({
             version: 2,
             gatewayOwner,
@@ -105,7 +105,7 @@ suite.define(() => {
       );
       let available = false;
       await page.route("**/*", async (route) => {
-        if (route.request().headers()["x-o-reachability-probe"] === "1" && !available) {
+        if (route.request().headers()["x-aurotrone-reachability-probe"] === "1" && !available) {
           await route.fulfill({ status: 503 });
           return;
         }
@@ -129,7 +129,7 @@ suite.define(() => {
       );
       expect(
         await page.evaluate((gatewayOwner) => {
-          const prefix = `o.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}`;
+          const prefix = `aurotrone.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}`;
           return Object.keys(sessionStorage)
             .filter((key) => key.startsWith(prefix))
             .some((key) =>
@@ -151,7 +151,7 @@ suite.define(() => {
       expect(await error.count()).toBe(0);
       expect(await composer.inputValue()).toBe("Keep editing while recovery is unavailable");
       await button(row, "Delete").click();
-      const dialog = page.locator("o-modal-dialog");
+      const dialog = page.locator("aurotrone-modal-dialog");
       await dialog
         .getByText("Saved input survives a missing recovery view", { exact: true })
         .waitFor();
@@ -223,7 +223,7 @@ suite.define(() => {
           string,
           string,
         ];
-        const currentKey = `o.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}:account:${encodeURIComponent(recoveryScope)}`;
+        const currentKey = `aurotrone.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}:account:${encodeURIComponent(recoveryScope)}`;
         if (!sessionStorage.getItem(currentKey)) {
           throw new Error("Missing admitted metadata");
         }
@@ -245,7 +245,7 @@ suite.define(() => {
             ];
           }),
         );
-        const key = `o.control.chatComposer.v3:${encodeURIComponent(gatewayOwner)}`;
+        const key = `aurotrone.control.chatComposer.v3:${encodeURIComponent(gatewayOwner)}`;
         sessionStorage.setItem(key, JSON.stringify({ version: 3, gatewayOwner, sessions }));
         sessionStorage.removeItem(currentKey);
         return key;
@@ -351,7 +351,7 @@ suite.define(() => {
         };
         const sessions = { [scopeKey]: { updatedAt: Date.now(), queue: [item] } };
         sessionStorage.setItem(
-          `o.control.chatComposer.v2:${encodeURIComponent(gatewayOwner)}`,
+          `aurotrone.control.chatComposer.v2:${encodeURIComponent(gatewayOwner)}`,
           JSON.stringify({ version: 2, gatewayOwner, sessions }),
         );
       }, originalBytes);
@@ -475,7 +475,7 @@ suite.define(() => {
         await page.goto(`${suite.server.baseUrl}recorded-recovery-seed`);
         await page.evaluate((item) => {
           const [gatewayOwner, recoveryScope] = JSON.parse(item.storageScope!) as [string, string];
-          const key = `o.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}:account:${encodeURIComponent(recoveryScope)}`;
+          const key = `aurotrone.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}:account:${encodeURIComponent(recoveryScope)}`;
           const store = JSON.parse(sessionStorage.getItem(key) ?? "null") as {
             sessions: Record<string, { queue?: ChatQueueItem[]; updatedAt: number }>;
             recovery: Record<string, unknown>;
@@ -581,7 +581,7 @@ suite.define(() => {
       });
       const gatewayOwner = controlUiBundledGatewayUrl(suite.server.baseUrl);
       const recoveryScope = "e2e-recovery-scope";
-      const storageKey = `o.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}:account:${recoveryScope}`;
+      const storageKey = `aurotrone.control.chatComposer.v4:${encodeURIComponent(gatewayOwner)}:account:${recoveryScope}`;
       await page.route("**/restricted-recovery-seed", (route) =>
         route.fulfill({ contentType: "text/html", body: "Synthetic restricted recovery fixture" }),
       );

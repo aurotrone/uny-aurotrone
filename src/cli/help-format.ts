@@ -2,7 +2,7 @@ import { formatDocsLink } from "../../packages/terminal-core/src/links.js";
 import { theme } from "../../packages/terminal-core/src/theme.js";
 
 export function formatDocsHelp(path: string): string {
-  return `\n${theme.muted("Docs:")} ${formatDocsLink(path, `docs.o.ai${path}`)}\n`;
+  return `\n${theme.muted("Docs:")} ${formatDocsLink(path, `docs.aurotrone.ai${path}`)}\n`;
 }
 
 type HelpExample = readonly [command: string, description: string];

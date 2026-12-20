@@ -4,7 +4,7 @@ import {
   resolveAgentModelPrimaryValue,
 } from "../../config/model-input.js";
 import type { AgentModelConfig } from "../../config/types.agents-shared.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   providerSupportsNativePdfDocument,
   resolveAutoMediaKeyProviders,
@@ -23,7 +23,7 @@ import { hasProviderAuthForTool, resolveDefaultModelRef } from "./model-config.h
 
 type PdfModelConfig = Exclude<AgentModelConfig, string>;
 
-export function coercePdfModelConfig(cfg?: OConfig): PdfModelConfig {
+export function coercePdfModelConfig(cfg?: AurotroneConfig): PdfModelConfig {
   const primary = resolveAgentModelPrimaryValue(cfg?.agents?.defaults?.pdfModel);
   const fallbacks = resolveAgentModelFallbackValues(cfg?.agents?.defaults?.pdfModel);
   const modelConfig: PdfModelConfig = {};
@@ -47,7 +47,7 @@ export type PdfToolActiveModel = {
 };
 
 type PdfModelConfigContext = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   workspaceDir?: string;
   authStore?: AuthProfileStore;
 };
@@ -69,7 +69,7 @@ function localModelIdForProvider(providerId: string, modelId: string): string {
 }
 
 function resolveConfiguredTextModelFromConfig(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   providerId: string;
 }): string | undefined {
   const providers = params.cfg?.models?.providers;

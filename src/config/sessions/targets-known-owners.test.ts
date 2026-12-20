@@ -1,8 +1,8 @@
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
-import { unregisterOAgentDatabase } from "../../state/o-agent-db-registry.js";
-import type { OConfig } from "../config.js";
+import { unregisterAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-registry.js";
+import type { AurotroneConfig } from "../config.js";
 import { replaceSessionEntry } from "./session-accessor.js";
 import { resolveSqliteTargetFromSessionStorePath } from "./session-sqlite-target.js";
 import { listKnownSessionStoreAgentIds } from "./targets-discovery.native.js";
@@ -15,7 +15,7 @@ async function seedRetiredOwner(
   const stateDir = path.join(home, ".aurotrone");
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
   const storePath = path.join(stateDir, "shared", "sessions.json");
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     session: { store: storePath },
     agents: { entries: { ops: {} } },
   };
@@ -51,7 +51,7 @@ describe("known session store owners", () => {
         defaultAgentId: "retired",
         env,
       }).path;
-      unregisterOAgentDatabase({ agentId: "retired", env, path: retiredDatabasePath });
+      unregisterAurotroneAgentDatabase({ agentId: "retired", env, path: retiredDatabasePath });
 
       expect(listKnownSessionStoreAgentIds(cfg, { env }).toSorted()).toEqual(["ops", "retired"]);
     });
@@ -69,8 +69,8 @@ describe("known session store owners", () => {
         defaultAgentId: "ops",
         env,
       }).path;
-      expect(path.basename(retiredDatabasePath)).toBe("o-agent.retired.sqlite");
-      unregisterOAgentDatabase({ agentId: "retired", env, path: retiredDatabasePath });
+      expect(path.basename(retiredDatabasePath)).toBe("aurotrone-agent.retired.sqlite");
+      unregisterAurotroneAgentDatabase({ agentId: "retired", env, path: retiredDatabasePath });
 
       expect(listKnownSessionStoreAgentIds(cfg, { env }).toSorted()).toEqual(["ops", "retired"]);
     });

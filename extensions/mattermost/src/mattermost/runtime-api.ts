@@ -4,35 +4,35 @@ export type {
   ChannelDirectoryEntry,
   ChatType,
   HistoryEntry,
-  OConfig,
-  OPluginApi,
+  AurotroneConfig,
+  AurotronePluginApi,
   ReplyPayload,
-} from "o/plugin-sdk/core";
-export type { RuntimeEnv } from "o/plugin-sdk/runtime";
-export { resolveAllowlistMatchSimple } from "o/plugin-sdk/allow-from";
-export { logInboundDrop } from "o/plugin-sdk/channel-inbound";
-export { createChannelPairingController } from "o/plugin-sdk/channel-pairing";
-export { createChannelMessageReplyPipeline } from "o/plugin-sdk/channel-outbound";
-export { logTypingFailure } from "o/plugin-sdk/channel-feedback";
-export { prepareSkillCommandsForAgents } from "o/plugin-sdk/command-auth-native";
-export { buildPreparedModelsProviderData } from "o/plugin-sdk/models-provider-runtime";
-export { isDangerousNameMatchingEnabled } from "o/plugin-sdk/dangerous-name-runtime";
+} from "aurotrone/plugin-sdk/core";
+export type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
+export { resolveAllowlistMatchSimple } from "aurotrone/plugin-sdk/allow-from";
+export { logInboundDrop } from "aurotrone/plugin-sdk/channel-inbound";
+export { createChannelPairingController } from "aurotrone/plugin-sdk/channel-pairing";
+export { createChannelMessageReplyPipeline } from "aurotrone/plugin-sdk/channel-outbound";
+export { logTypingFailure } from "aurotrone/plugin-sdk/channel-feedback";
+export { prepareSkillCommandsForAgents } from "aurotrone/plugin-sdk/command-auth-native";
+export { buildPreparedModelsProviderData } from "aurotrone/plugin-sdk/models-provider-runtime";
+export { isDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
 export {
   resolveAllowlistProviderRuntimeGroupPolicy,
   resolveDefaultGroupPolicy,
   warnMissingProviderGroupPolicyFallbackOnce,
-} from "o/plugin-sdk/runtime-group-policy";
-export { resolveChannelMediaMaxBytes } from "o/plugin-sdk/account-helpers";
-export { loadOutboundMediaFromUrl } from "o/plugin-sdk/outbound-media";
+} from "aurotrone/plugin-sdk/runtime-group-policy";
+export { resolveChannelMediaMaxBytes } from "aurotrone/plugin-sdk/account-helpers";
+export { loadOutboundMediaFromUrl } from "aurotrone/plugin-sdk/outbound-media";
 export {
   DEFAULT_GROUP_HISTORY_LIMIT,
   createChannelHistoryWindow,
-} from "o/plugin-sdk/reply-history";
-export { registerPluginHttpRoute } from "o/plugin-sdk/webhook-targets";
-export { isRequestBodyLimitError } from "o/plugin-sdk/webhook-ingress";
+} from "aurotrone/plugin-sdk/reply-history";
+export { registerPluginHttpRoute } from "aurotrone/plugin-sdk/webhook-targets";
+export { isRequestBodyLimitError } from "aurotrone/plugin-sdk/webhook-ingress";
 export {
   createWebhookInFlightLimiter,
   readRequestBodyWithLimit,
   sendHttpRequestRejection,
-} from "o/plugin-sdk/webhook-request-guards";
-export { isTrustedProxyAddress, resolveClientIp } from "o/plugin-sdk/core";
+} from "aurotrone/plugin-sdk/webhook-request-guards";
+export { isTrustedProxyAddress, resolveClientIp } from "aurotrone/plugin-sdk/core";

@@ -1,14 +1,14 @@
-import { resolveHumanDelayConfig } from "o/plugin-sdk/agent-runtime";
-import type { ChannelInboundTurnPlan } from "o/plugin-sdk/channel-inbound";
+import { resolveHumanDelayConfig } from "aurotrone/plugin-sdk/agent-runtime";
+import type { ChannelInboundTurnPlan } from "aurotrone/plugin-sdk/channel-inbound";
 import {
   bindIngressLifecycleToReplyOptions,
   createReplyPrefixContext,
-} from "o/plugin-sdk/channel-outbound";
-import { createChannelPairingController } from "o/plugin-sdk/channel-pairing";
-import type { OConfig as AurotroneConfig } from "o/plugin-sdk/config-contracts";
-import { parseStrictNonNegativeInteger } from "o/plugin-sdk/number-runtime";
-import { resolveSendableOutboundReplyParts } from "o/plugin-sdk/reply-payload";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { createChannelPairingController } from "aurotrone/plugin-sdk/channel-pairing";
+import type { AurotroneConfig as AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
 import { resolveFeishuRuntimeAccount } from "./accounts.js";
 import { createFeishuClient } from "./client.js";
 import { createCommentTypingReactionLifecycle } from "./comment-reaction.js";

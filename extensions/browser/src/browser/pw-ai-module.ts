@@ -1,4 +1,4 @@
-import { extractErrorCode, formatErrorMessage } from "o/plugin-sdk/security-runtime";
+import { extractErrorCode, formatErrorMessage } from "aurotrone/plugin-sdk/security-runtime";
 
 export type PwAiModule = (typeof import("./pw-ai.js"))["pwAi"];
 

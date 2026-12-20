@@ -1,9 +1,9 @@
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import type {
   LegacyAgentListEntry,
-  OConfigWithLegacyRoster,
+  AurotroneConfigWithLegacyRoster,
 } from "../config/legacy.roster.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   ProviderResolveModelRoutesContext,
   ProviderRouteOverridePresence,
@@ -46,7 +46,7 @@ export function resolveOpenAIImplicitAgentRuntime(
     modelId?: string;
     api?: string | null;
     baseUrl?: unknown;
-    config?: OConfig;
+    config?: AurotroneConfig;
     env?: Readonly<Record<string, string | undefined>>;
     requestTransportOverrides?: ProviderRouteOverridePresence;
     routeIntent?: ProviderResolveModelRoutesContext["routeIntent"];
@@ -112,7 +112,7 @@ export function parseModelRefProvider(value: unknown): string | undefined {
 }
 
 function resolveRetiredAgentRuntimeOptOut(params: {
-  config?: OConfigWithLegacyRoster;
+  config?: AurotroneConfigWithLegacyRoster;
   agentId?: string;
 }): EmbeddedAgentRuntime | undefined {
   const agentId = params.agentId ? normalizeAgentId(params.agentId) : undefined;
@@ -125,7 +125,7 @@ function resolveRetiredAgentRuntimeOptOut(params: {
 
 export function modelSelectionShouldEnsureCodexPlugin(params: {
   model?: string;
-  config?: OConfigWithLegacyRoster;
+  config?: AurotroneConfigWithLegacyRoster;
   agentId?: string;
 }): boolean {
   const provider = parseModelRefProvider(params.model);

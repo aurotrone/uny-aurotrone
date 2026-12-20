@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it } from "vitest";
 import { stateMigrations } from "./doctor-contract-api.js";
 
@@ -12,7 +12,7 @@ describe.each([
   { index: 1, namespace: "profile-state" },
 ])("retired Nostr $namespace import", ({ index, namespace }) => {
   it("leaves old files untouched and directs their owner through the bridge release", async () => {
-    const stateDir = tempDirs.make("o-nostr-doctor-");
+    const stateDir = tempDirs.make("aurotrone-nostr-doctor-");
     const params = {
       config: {},
       env: { AUROTRONE_STATE_DIR: stateDir },

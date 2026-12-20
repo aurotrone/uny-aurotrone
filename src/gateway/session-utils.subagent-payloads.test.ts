@@ -14,12 +14,12 @@ import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/run
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resetAgentEventsForTest } from "../infra/agent-events.js";
 import { claimAgentRunContext } from "../infra/agent-run-registry.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { withStateDirEnv as withRawStateDirEnv } from "../test-helpers/state-dir-env.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
@@ -28,7 +28,7 @@ import { loadGatewaySessionEntryReadOnlyInWorker } from "./session-utils-store-w
 
 const rowReader = createResidentSessionRowReader();
 const parentKey = "agent:main:main";
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   session: { mainKey: "main" },
   agents: { entries: { main: {} } },
 };
@@ -55,14 +55,14 @@ const saveRuns = (runs: Run[]) =>
   );
 
 async function withPayloadState(fn: () => Promise<void>) {
-  await withRawStateDirEnv("o-registry-projection-", () =>
+  await withRawStateDirEnv("aurotrone-registry-projection-", () =>
     withEnvAsync({ AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" }, async () => {
       setRuntimeConfigSnapshot(cfg, cfg);
       try {
         await fn();
       } finally {
         await rowReader.dispose();
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         resetConfigRuntimeState();
       }
     }),
@@ -70,9 +70,9 @@ async function withPayloadState(fn: () => Promise<void>) {
 }
 
 afterEach(async () => {
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   resetAgentEventsForTest({ preserveListeners: true });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await resetSubagentRegistryForTests({ persist: false });
 });
 beforeEach(async () => {
@@ -113,7 +113,7 @@ test("loads direct children without repeated or unrelated host-thread payload va
       const validateJson = nativeJson.prepare("SELECT json_valid(?) AS value");
       let unrelatedInspections = 0;
       let retainedValidationBytes = 0;
-      requireNativeSqliteDatabase(openOStateDatabase().db).function(
+      requireNativeSqliteDatabase(openAurotroneStateDatabase().db).function(
         "json_valid",
         { deterministic: true },
         (value) => {
@@ -138,7 +138,7 @@ test("loads direct children without repeated or unrelated host-thread payload va
         ...["explicit", "fallback", "alias"].map(childKey),
       ]);
       expect(unrelatedInspections).toBe(0);
-      const selectedPayloadBytes = openOStateDatabase()
+      const selectedPayloadBytes = openAurotroneStateDatabase()
         .db.prepare(
           "SELECT sum(length(CAST(payload_json AS BLOB))) AS bytes FROM subagent_runs WHERE run_id IN ('explicit', 'fallback', 'alias')",
         )
@@ -151,7 +151,7 @@ test("loads direct children without repeated or unrelated host-thread payload va
       expect(unrelatedInspections).toBe(startupInspections);
     } finally {
       await rowReader.dispose();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       nativeJson.close();
     }
   });

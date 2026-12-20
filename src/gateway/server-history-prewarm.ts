@@ -4,7 +4,7 @@ import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { prepareSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
 import { prewarmSessionHistoryWorker } from "../config/sessions/session-transcript-worker-runtime.js";
 import { listConfiguredSessionStoreAgentIds } from "../config/sessions/targets-configured-agents.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { isMemoryPressureHigh } from "../infra/host-memory.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
@@ -12,7 +12,7 @@ import { createSubsystemLogger } from "../logging/subsystem.js";
 const log = createSubsystemLogger("gateway");
 
 export async function prewarmGatewaySessionHistory(
-  config: OConfig,
+  config: AurotroneConfig,
   options: {
     isCancelled?: () => boolean;
   } = {},

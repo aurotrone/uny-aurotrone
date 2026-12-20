@@ -1,14 +1,14 @@
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import { asPositiveFiniteNumber, resolveIntegerOption } from "o/plugin-sdk/number-runtime";
-import { rethrowIncognitoSessionError } from "o/plugin-sdk/session-store-runtime";
-import { readSessionTranscriptRawDelta } from "o/plugin-sdk/session-transcript-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { asPositiveFiniteNumber, resolveIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
+import { rethrowIncognitoSessionError } from "aurotrone/plugin-sdk/session-store-runtime";
+import { readSessionTranscriptRawDelta } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import {
   asFiniteNumber,
   asOptionalRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { safeParseJson } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   readExplicitMemoryEvidence,
   readStructuredMemoryEvidenceFromContent,

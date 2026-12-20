@@ -1,7 +1,7 @@
 import { parseModelCatalogRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveProviderModelCatalogId } from "../plugins/provider-model-routes.js";
 import { normalizeOptionalAgentRuntimeId } from "./agent-runtime-id.js";
 import { resolveAgentDir } from "./agent-scope-config.js";
@@ -30,7 +30,7 @@ export function isRetiredModelPickerProvider(provider: string): boolean {
 }
 
 export function createModelPickerVisibleProviderPredicate(
-  params: { config?: OConfig; env?: NodeJS.ProcessEnv; includeSetupRegistry?: boolean } = {},
+  params: { config?: AurotroneConfig; env?: NodeJS.ProcessEnv; includeSetupRegistry?: boolean } = {},
 ): (provider: string) => boolean {
   const cliRuntimeProviders = new Set(
     listCliRuntimeProviderIds({
@@ -47,7 +47,7 @@ export function createModelPickerVisibleProviderPredicate(
 
 export function isCliRuntimeProvider(
   provider: string,
-  params: { config?: OConfig } = {},
+  params: { config?: AurotroneConfig } = {},
 ): boolean {
   return (
     resolveCliRuntimeCanonicalProvider({
@@ -70,7 +70,7 @@ export function isCliRuntimeAlias(runtime: string | undefined): boolean {
 export function isCliRuntimeAliasForProvider(params: {
   runtime: string | undefined;
   provider: string | undefined;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
 }): boolean {
   return isCliRuntimeModelBackendForProvider({
     provider: params.provider,
@@ -80,7 +80,7 @@ export function isCliRuntimeAliasForProvider(params: {
 }
 
 type RuntimeAliasComparisonOptions = {
-  config?: OConfig;
+  config?: AurotroneConfig;
 };
 
 function canonicalizeRuntimeAliasProvider(
@@ -142,7 +142,7 @@ export type CliRuntimeTwinRoute = { key: string; runtime: string; alias: boolean
 export function resolveCliRuntimeTwinRoute(
   entry: { provider: string; id: string },
   scope: {
-    config: OConfig;
+    config: AurotroneConfig;
     agentId: string;
     cliRuntimeBindings: readonly { provider: string; runtime: string }[];
   },
@@ -224,7 +224,7 @@ export type CliRuntimeAuthDirectories = {
 };
 
 type RuntimeAuthAliasParams = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   preparedAuthStore?: AuthProfileStore;
   readPreparedAuthStore?: (
     agentId: string,

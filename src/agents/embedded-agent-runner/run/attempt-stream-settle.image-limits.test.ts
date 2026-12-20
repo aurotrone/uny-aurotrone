@@ -7,7 +7,7 @@ import {
   type ProviderContext,
   type ProviderStreamOptions,
 } from "@aurotrone/ai/provider-types";
-import type { AudioContent } from "o/plugin-sdk/llm";
+import type { AudioContent } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it, vi } from "vitest";
 import { createSolidPngBuffer } from "../../../../test/helpers/image-fixtures.js";
 import { bindStreamLlmRuntime } from "../../../llm/model-runtime-binding.js";
@@ -15,7 +15,7 @@ import {
   attachModelProviderRuntimePluginHandle,
   type ProviderRuntimePluginHandle,
 } from "../../../plugins/provider-hook-runtime.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import {
   model as configuredModel,
   providerConfig,
@@ -35,7 +35,7 @@ const { createFixture } = await vi.hoisted(
 
 describe("embedded provider image handoff", () => {
   it("keeps image limits and forwards declared Responses audio in a mixed turn", async () => {
-    await withOTestState({ label: "provider-image-limits" }, async (testState) => {
+    await withAurotroneTestState({ label: "provider-image-limits" }, async (testState) => {
       const image = createSolidPngBuffer(1600, 8, { r: 0, g: 0, b: 255 });
       const imagePath = path.join(testState.workspaceDir, "wide.png");
       await fs.writeFile(imagePath, image);
@@ -126,7 +126,7 @@ describe("embedded provider image handoff", () => {
         role: "user" as const,
         content: "describe the attachment",
         timestamp: 1,
-        __o: {
+        __aurotrone: {
           media: [
             { path: videoPath, contentType: "video/mp4" },
             { path: imagePath, contentType: "image/png" },

@@ -23,8 +23,8 @@ afterEach(() => closeSkillsWatchers(true));
 const protectedRoots = { autoreview: "/guest/repo/skills/autoreview" };
 const preferred = { model: "fixture/preferred", explicit: false };
 
-function sandboxFixture(source = "o-managed") {
-  const root = roots.make("o-plugin-sandbox-");
+function sandboxFixture(source = "aurotrone-managed") {
+  const root = roots.make("aurotrone-plugin-sandbox-");
   const skillDir = path.join(root, "skills", "autoreview");
   fs.mkdirSync(skillDir, { recursive: true });
   const sourceFile = "/managed/autoreview/SKILL.md";
@@ -395,7 +395,7 @@ it("stops a backend process as soon as its output crosses the plugin limit", asy
 
 it("selects the permitted default before execution", async () => {
   const execution = modelExecution(["default"]);
-  expect(execution.cliEntryPath).toBe(path.resolve(import.meta.dirname, "../../o.mjs"));
+  expect(execution.cliEntryPath).toBe(path.resolve(import.meta.dirname, "../../aurotrone.mjs"));
   const action = vi.fn(async ({ model, agentId }: { model: string; agentId: string }) => ({
     model,
     agentId,

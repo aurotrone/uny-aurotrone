@@ -583,7 +583,7 @@ export async function readUpdateRecoveryBackups(
       }
       if (!manifestEntry?.isFile()) {
         throw new Error(
-          `Unresolved update capture ${directory} has incomplete publication. Inspection only: aurotrone update status --json; npx o@latest doctor --fix. Earlier captures are retained.`,
+          `Unresolved update capture ${directory} has incomplete publication. Inspection only: aurotrone update status --json; npx aurotrone@latest doctor --fix. Earlier captures are retained.`,
         );
       }
       const source = await safeRoot(directory, { symlinks: "reject", hardlinks: "reject" });
@@ -598,7 +598,7 @@ export async function readUpdateRecoveryBackups(
       const capture = run?.origin.updateRecoveryCapture;
       if (capture && capture.manifestSha256 !== ref.manifestSha256) {
         throw new Error(
-          `Update capture identity changed: ${manifestPath}. Inspect with aurotrone update status --json; npx o@latest doctor --fix.`,
+          `Update capture identity changed: ${manifestPath}. Inspect with aurotrone update status --json; npx aurotrone@latest doctor --fix.`,
         );
       }
       const terminalPath = path.join(directory, "outcome.json");

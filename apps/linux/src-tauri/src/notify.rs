@@ -69,13 +69,13 @@ mod tests {
     #[test]
     fn recognizes_only_executables_inside_macos_app_bundles() {
         assert!(is_macos_app_bundle_executable(Path::new(
-            "/Applications/O.app/Contents/MacOS/o-desktop"
+            "/Applications/Aurotrone.app/Contents/MacOS/aurotrone-desktop"
         )));
         assert!(!is_macos_app_bundle_executable(Path::new(
-            "/tmp/O/Contents/MacOS/o-desktop"
+            "/tmp/Aurotrone/Contents/MacOS/aurotrone-desktop"
         )));
         assert!(!is_macos_app_bundle_executable(Path::new(
-            "/tmp/target/debug/o-desktop"
+            "/tmp/target/debug/aurotrone-desktop"
         )));
     }
 }

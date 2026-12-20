@@ -14,7 +14,7 @@ reports the key's budget and usage.
 | ------------- | ---------------------------------------- |
 | Provider      | `aurorouter`                             |
 | Auth          | `AUROROUTER_API_KEY`                     |
-| Default URL   | `https://aurorouter.o.ai`         |
+| Default URL   | `https://aurorouter.aurotrone.ai`         |
 | Model catalog | Credential-scoped via `/v1/catalog`      |
 | Quotas        | Monthly budget and usage via `/v1/usage` |
 
@@ -94,7 +94,7 @@ Set `utilityModel` to choose another model, or `""` to disable utility routing.
 ## Decision models
 
 Native Decisions is not generally available on the hosted AuroRouter service
-([service support](https://github.com/o/aurorouter/pull/277) is pending). Use
+([service support](https://github.com/aurotrone/aurorouter/pull/277) is pending). Use
 it only after your administrator confirms support:
 
 ```json5
@@ -133,7 +133,7 @@ ending in `/v1` and an explicit `apiKey`:
   models: {
     providers: {
       aurorouter: {
-        baseUrl: "https://aurorouter.o.ai/v1",
+        baseUrl: "https://aurorouter.aurotrone.ai/v1",
         apiKey: { source: "env", provider: "default", id: "AUROROUTER_API_KEY" },
       },
     },
@@ -177,7 +177,7 @@ fall back to Chat or local credentials.
 | Model or capability                                               | Requirement                                                                                                                                                                                            |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `aws-bedrock/amazon.nova-lite-v1:0` (Bedrock Converse)            | `llm.chat` and `aws_bedrock.converse_stream` → `aws_bedrock.converse_eventstream`; route `/v1/native/aws-bedrock/model/<encoded-model>/converse-stream` or manifest `/v1/proxy/aws-bedrock/<endpoint>` |
-| `vercel-ai-gateway/anthropic/claude-sonnet-4.6` (native Messages) | `POST /v1/native/vercel-ai-gateway/v1/messages` with `anthropic.messages` request and response formats ([path mapping](https://github.com/o/aurorouter/pull/583))                               |
+| `vercel-ai-gateway/anthropic/claude-sonnet-4.6` (native Messages) | `POST /v1/native/vercel-ai-gateway/v1/messages` with `anthropic.messages` request and response formats ([path mapping](https://github.com/aurotrone/aurorouter/pull/583))                               |
 | OpenCode Console and Go                                           | Exact HTTP POST offer for the model and Chat, Responses, or Messages format                                                                                                                            |
 
 Other Bedrock models do not work over Converse. Local AWS credentials do not affect

@@ -1,9 +1,9 @@
 import { resolveAgentDir } from "../agents/agent-scope.js";
 import type { ModelCatalogEntry } from "../agents/model-catalog.types.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 
 export async function loadCommandArgMenuModelCatalog(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
 }): Promise<ModelCatalogEntry[]> {
   const { loadPublishedPreparedModelCatalog } = await import("../agents/prepared-model-catalog.js");

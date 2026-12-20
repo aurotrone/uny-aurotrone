@@ -5,7 +5,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 import { createMainRefreshFixture } from "./pr-main-refresh.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
-const outcomeRef = "refs/o/pr-merge-outcomes/42";
+const outcomeRef = "refs/aurotrone/pr-merge-outcomes/42";
 const describePosix = process.platform === "win32" ? describe.skip : describe;
 type Fixture = ReturnType<typeof createMainRefreshFixture>;
 type Event = ReturnType<Fixture["events"]>[number];
@@ -43,7 +43,7 @@ function verify(f: Fixture, autoMergeRequested = false) {
   };
   return f.shell(`merge_verify 42 '${JSON.stringify(options)}' || exit 1`);
 }
-function checkRow(bucket: "skipping" | "pending" | "pass" | "fail", name = "o/ci-gate") {
+function checkRow(bucket: "skipping" | "pending" | "pass" | "fail", name = "aurotrone/ci-gate") {
   const states = { skipping: "SKIPPED", pending: "PENDING", pass: "SUCCESS", fail: "FAILURE" };
   return { name, bucket, state: states[bucket] };
 }
@@ -53,7 +53,7 @@ describePosix("native hosted merge handoff", () => {
   let preparedGates: string;
 
   beforeAll(() => {
-    f = createMainRefreshFixture(tempDirs.make("o-pr-merge-hosted-"));
+    f = createMainRefreshFixture(tempDirs.make("aurotrone-pr-merge-hosted-"));
     f.configure({ hostedCi: "release" });
     observe(f, () => f.run("prepare-run"));
     preparedGates = readLocal(f, "gates.env");
@@ -145,7 +145,7 @@ describePosix("native pending GitHub merge handoff", () => {
   let pendingGates: string;
 
   beforeAll(() => {
-    f = createMainRefreshFixture(tempDirs.make("o-pr-merge-pending-"));
+    f = createMainRefreshFixture(tempDirs.make("aurotrone-pr-merge-pending-"));
     delete f.env.AUROTRONE_TESTBOX;
     f.env.AUROTRONE_PR_GATES_REMOTE = "github";
     f.configure({
@@ -218,7 +218,7 @@ describePosix("native pending GitHub merge handoff", () => {
   });
 
   it("lands only the reviewed head immediately and refuses a mismatched retry", () => {
-    const pr = createMainRefreshFixture(tempDirs.make("o-pr-reviewed-head-"));
+    const pr = createMainRefreshFixture(tempDirs.make("aurotrone-pr-reviewed-head-"));
     delete pr.env.AUROTRONE_TESTBOX;
     pr.env.AUROTRONE_PR_GATES_REMOTE = "github";
     pr.configure({ requiredChecks: "pass" });
@@ -302,7 +302,7 @@ describePosix("native superseded-only UNSTABLE merge handoff", () => {
   }
 
   beforeAll(() => {
-    f = createMainRefreshFixture(tempDirs.make("o-pr-merge-unstable-"));
+    f = createMainRefreshFixture(tempDirs.make("aurotrone-pr-merge-unstable-"));
     delete f.env.AUROTRONE_TESTBOX;
     f.env.AUROTRONE_PR_GATES_REMOTE = "github";
     f.seedPreparedMerge();

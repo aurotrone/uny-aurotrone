@@ -7,9 +7,9 @@ struct ChatLiveRunState: Equatable, Sendable {
     var hasAgentAssistantText = false
 }
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     var resolvedMainSessionKey: String {
-        if let agentID = self.explicitSessionAgentID ?? OChatSessionKey.agentID(from: self.sessionKey) {
+        if let agentID = self.explicitSessionAgentID ?? AurotroneChatSessionKey.agentID(from: self.sessionKey) {
             return self.mainSessionKey(forAgent: agentID)
         }
         return ChatPayloadDecoding.trimmedNonEmptyString(self.sessionDefaults?.mainSessionKey) ?? "main"
@@ -65,7 +65,7 @@ extension OChatViewModel {
     }
 
     func usesMutableContractRouting(sessionKey: String, contract: String?) -> Bool {
-        if OChatSessionKey.agentID(from: sessionKey) == nil {
+        if AurotroneChatSessionKey.agentID(from: sessionKey) == nil {
             return true
         }
         let parts = sessionKey
@@ -78,14 +78,14 @@ extension OChatViewModel {
             .split(separator: ":", maxSplits: 2, omittingEmptySubsequences: false)
         let normalizedMainSessionKey = String(resolvedMainParts.last ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let contractMainKey = OChatSessionRoutingContract.parse(contract)?.mainKey ?? ""
+        let contractMainKey = AurotroneChatSessionRoutingContract.parse(contract)?.mainKey ?? ""
         return normalizedSessionKey == "global" ||
             normalizedSessionKey == "main" ||
             normalizedSessionKey == normalizedMainSessionKey ||
             normalizedSessionKey == contractMainKey
     }
 
-    nonisolated static func chatContextUsageFraction(for session: OChatSessionEntry?) -> Double? {
+    nonisolated static func chatContextUsageFraction(for session: AurotroneChatSessionEntry?) -> Double? {
         guard session?.totalTokensFresh != false,
               let totalTokens = session?.totalTokens,
               totalTokens >= 0,
@@ -110,7 +110,7 @@ extension OChatViewModel {
 
     /// Session lists publish canonical agent keys even when the UI presents `main`.
     /// Keep visible model metadata on the same exact-then-alias read path.
-    public func currentSessionEntry() -> OChatSessionEntry? {
+    public func currentSessionEntry() -> AurotroneChatSessionEntry? {
         if let draft = self.newChatDraft, draft.key == self.sessionKey { return draft.entry }
         let roster = self.indexedSessionRoster()
         let index = roster.index.exact[self.sessionKey] ?? self.aliasIndex(for: self.sessionKey, in: roster.index)
@@ -118,7 +118,7 @@ extension OChatViewModel {
     }
 
     /// The open chat's row, including one the capped roster leaves out, such as an older chat.
-    public func activeSessionEntry() -> OChatSessionEntry? {
+    public func activeSessionEntry() -> AurotroneChatSessionEntry? {
         self.currentSessionEntry() ?? self.retainedActiveSession
     }
 
@@ -247,7 +247,7 @@ extension OChatViewModel {
         let target = self.modelPatchTarget(
             sessionKey: key,
             canonicalSessionKey: listedKey ?? entry?.key,
-            agentID: OChatSessionKey.agentID(from: key) ?? agentID ??
+            agentID: AurotroneChatSessionKey.agentID(from: key) ?? agentID ??
                 entry?.agentId ?? self.currentSessionSnapshot().deliveryAgentID,
             sessionRoutingContract: nil)
         if target.canonicalSessionKey == "global", let owner = target.agentID {
@@ -257,7 +257,7 @@ extension OChatViewModel {
     }
 
     func applyingLocalUnreadOverrides(
-        to sessions: [OChatSessionEntry]) -> [OChatSessionEntry]
+        to sessions: [AurotroneChatSessionEntry]) -> [AurotroneChatSessionEntry]
     {
         sessions.map { session in
             var session = session
@@ -274,7 +274,7 @@ extension OChatViewModel {
         self.currentModelPatchTarget(entry: self.currentSessionEntry())
     }
 
-    func currentModelPatchTarget(entry: OChatSessionEntry?) -> ModelPatchTarget {
+    func currentModelPatchTarget(entry: AurotroneChatSessionEntry?) -> ModelPatchTarget {
         let session = self.currentSessionSnapshot()
         return self.modelPatchTarget(
             sessionKey: session.key,
@@ -296,7 +296,7 @@ extension OChatViewModel {
         let normalizedCandidate = candidate.lowercased()
         let targetKey: String
         let targetAgentID: String?
-        if OChatSessionKey.agentID(from: candidate) != nil || normalizedCandidate == "unknown" {
+        if AurotroneChatSessionKey.agentID(from: candidate) != nil || normalizedCandidate == "unknown" {
             targetKey = candidate
             targetAgentID = nil
         } else if normalizedCandidate == "global" {
@@ -348,7 +348,7 @@ extension OChatViewModel {
     func sessionEntryForThinking(
         sessionKey: String,
         canonicalSessionKey: String?,
-        agentID: String?) -> OChatSessionEntry?
+        agentID: String?) -> AurotroneChatSessionEntry?
     {
         if let canonicalSessionKey,
            let exact = self.sessions.first(where: { $0.key == canonicalSessionKey })
@@ -371,7 +371,7 @@ extension OChatViewModel {
 
     func successfulModelPatchResult(
         for target: ModelPatchTarget,
-        session: OChatSessionEntry?) -> OChatModelPatchResult?
+        session: AurotroneChatSessionEntry?) -> AurotroneChatModelPatchResult?
     {
         guard let session,
               let result = self.lastSuccessfulSettingsPatchResultsByTarget[target]
@@ -407,7 +407,7 @@ extension OChatViewModel {
         let existingIndex = self.sessionIndexForModelState(sessionKey: sessionKey)
         var updated = existingIndex.map { self.sessions[$0] }
             ?? self.sidebarData?.row(key: sessionKey, agentID: self.currentSessionSnapshot().deliveryAgentID)
-            ?? OChatSessionEntry(key: sessionKey)
+            ?? AurotroneChatSessionEntry(key: sessionKey)
         if self.sidebarData != nil { updated.agentId = updated.agentId ?? agentID }
         // Thinking metadata follows model identity; stale options must not survive a model change.
         let preservesThinkingMetadata =
@@ -439,13 +439,13 @@ extension OChatViewModel {
         return modelID.hasPrefix(providerPrefix) ? modelID : "\(providerPrefix)\(modelID)"
     }
 
-    public var sessionChoices: [OChatSessionEntry] {
+    public var sessionChoices: [AurotroneChatSessionEntry] {
         let now = Date().timeIntervalSince1970 * 1000
         let cutoff = now - (24 * 60 * 60 * 1000)
-        let sorted = OChatSessionListOrganizer.organize(sessions)
+        let sorted = AurotroneChatSessionListOrganizer.organize(sessions)
         let mainSessionKey = self.resolvedMainSessionKey
 
-        var result: [OChatSessionEntry] = []
+        var result: [AurotroneChatSessionEntry] = []
         var included = Set<String>()
 
         // Always show the resolved main session first, even if it hasn't been updated recently.
@@ -496,11 +496,11 @@ extension OChatViewModel {
         sessionRoutingContract: String? = nil)
         -> Bool
     {
-        let routing = OChatSessionRoutingContract.parse(sessionRoutingContract)
+        let routing = AurotroneChatSessionRoutingContract.parse(sessionRoutingContract)
         let incomingNormalized = ChatSessionNavigation.normalizedKey(incoming, agentID: agentId, routing: routing)
         let currentNormalized = ChatSessionNavigation.normalizedKey(current, agentID: activeAgentId, routing: routing)
         if incomingNormalized == currentNormalized {
-            if OChatSessionKey.agentID(from: currentNormalized) == nil {
+            if AurotroneChatSessionKey.agentID(from: currentNormalized) == nil {
                 // `global` is always agent-ambiguous. Ordinary exact keys can
                 // arrive before bootstrap publishes the active agent; accept
                 // them until there is ownership metadata to compare.
@@ -518,7 +518,7 @@ extension OChatViewModel {
             return true
         }
 
-        let mainNormalized = OChatSessionKey.comparisonKey(mainSessionKey)
+        let mainNormalized = AurotroneChatSessionKey.comparisonKey(mainSessionKey)
         if Self.matchesMainAlias(
             incoming: incomingNormalized,
             current: currentNormalized,
@@ -552,7 +552,7 @@ extension OChatViewModel {
         activeAgentId: String?,
         allowIncomingOwnerWhenCurrentUnknown: Bool = false) -> Bool
     {
-        let currentAgentID = OChatSessionKey.agentID(from: currentKey) ?? self.normalizedAgentId(activeAgentId)
+        let currentAgentID = AurotroneChatSessionKey.agentID(from: currentKey) ?? self.normalizedAgentId(activeAgentId)
         guard let incomingOwner = ChatSessionNavigation.aliasOwner(key: incomingKey, agentID: agentId) else {
             return false
         }

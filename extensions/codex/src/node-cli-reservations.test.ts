@@ -1,29 +1,29 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
 import {
   createPluginRecord,
   createPluginRegistry,
   createPluginRuntimeMock,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { commandResult } from "../../test-support/command-result.test-support.js";
 import plugin from "../index.js";
-import manifest from "../o.plugin.json" with { type: "json" };
+import manifest from "../aurotrone.plugin.json" with { type: "json" };
 import { resumeCodexCliSessionOnNode } from "./node-cli-sessions.js";
 import { codexCatalogHomeId } from "./session-catalog-home-id.js";
 import { readNodeSessionMarker } from "./session-catalog-node-adoption.js";
 
 type RunCommandBuffered =
-  (typeof import("o/plugin-sdk/process-runtime"))["runCommandBuffered"];
+  (typeof import("aurotrone/plugin-sdk/process-runtime"))["runCommandBuffered"];
 const runCommand = vi.hoisted(() => vi.fn<RunCommandBuffered>());
 
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/process-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
   runCommandBuffered: runCommand,
 }));
 
@@ -90,7 +90,7 @@ async function createRegisteredResume() {
     ownership: "explicit" as const,
     entries: { alpha: { agentDir }, beta: { agentDir: betaDir } },
   });
-  let config: OConfig = {
+  let config: AurotroneConfig = {
     agents: agents(alphaDir),
     plugins: { entries: { codex: { enabled: true, config: pluginConfig } } },
   };
@@ -195,7 +195,7 @@ it.each([true, false])(
       ...(pin ? { sourceHomeId: pin } : {}),
     };
     const entry = {
-      sessionId: "bound-o-session",
+      sessionId: "bound-aurotrone-session",
       updatedAt: 1,
       agentHarnessId: "codex",
       modelSelectionLocked: true,

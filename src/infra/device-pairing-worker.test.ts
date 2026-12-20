@@ -2,10 +2,10 @@ import { afterAll, assert, beforeAll, beforeEach, expect, test, vi } from "vites
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { approveBootstrapDevicePairing } from "./device-pairing-approval.js";
 import {
   isPairedDeviceTokenIdentityCurrent,
@@ -44,7 +44,7 @@ import * as queries from "./kysely-sync.js";
 import { sqliteWorkerOwnerProbe as probe } from "./sqlite-worker-owner-probe.test-support.js";
 
 let baseDir: string;
-let database: ReturnType<typeof openOStateDatabase>;
+let database: ReturnType<typeof openAurotroneStateDatabase>;
 const readState = () => readDevicePairingStoreStateFromDatabase(database.db);
 const paired = () => getPairedDevice("paired-rich", baseDir);
 const operator = { deviceId: "paired-rich", role: "operator", scopes: ["operator.read"] };
@@ -81,14 +81,14 @@ async function withUnreadableSibling(kind: "paired" | "pending", run: () => Prom
 }
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
-    await closeOStateDatabaseByPathAsync(database.path);
+    await closeAurotroneStateDatabaseByPathAsync(database.path);
     cleanup();
   }),
 );
 
 beforeAll(() => {
   baseDir = tempDirs.make("pairing-worker-contract-");
-  database = openOStateDatabase({
+  database = openAurotroneStateDatabase({
     env: { ...process.env, AUROTRONE_STATE_DIR: baseDir },
   });
 });
@@ -183,7 +183,7 @@ test("keeps public list, lookup, and pending bytes while executing no host queri
     expect(await getPairedDevice(missing, baseDir)).toBeNull();
   }
   using unavailable = vi
-    .spyOn(stateReads, "executeExistingOStateRead")
+    .spyOn(stateReads, "executeExistingAurotroneStateRead")
     .mockRejectedValue(new Error("reader busy"));
   expect(JSON.stringify(await getPairedDevice(" paired-rich ", baseDir))).toBe(
     JSON.stringify(native.pairedByDeviceId["paired-rich"]),
@@ -275,7 +275,7 @@ test("publishes reconnect metadata, token issuance, and node facts without readi
   const originalBinding = getPublishedPairedDeviceBinding("paired-rich", baseDir);
   expect(originalBinding).not.toBeNull();
   const unavailable = vi
-    .spyOn(stateReads, "executeExistingOStateRead")
+    .spyOn(stateReads, "executeExistingAurotroneStateRead")
     .mockRejectedValueOnce(new Error("synthetic unavailable pairing read"));
   try {
     await expect(getPendingDevicePairing("unavailable", baseDir)).rejects.toThrow(
@@ -452,7 +452,7 @@ test("rechecks the original operator generation through reopened read-only pairi
   const state = readState();
   state.pairedByDeviceId[deviceId]!.publicKey = "synthetic-isolated-key";
   persistDevicePairingStoreState(state, isolatedDir, "both");
-  const isolatedDatabase = openOStateDatabase({
+  const isolatedDatabase = openAurotroneStateDatabase({
     env: { ...process.env, AUROTRONE_STATE_DIR: isolatedDir },
   });
   try {
@@ -464,7 +464,7 @@ test("rechecks the original operator generation through reopened read-only pairi
       scopes,
     });
     assert(identity, "Original admitted operator token has no generation");
-    await closeOStateDatabaseByPathAsync(isolatedDatabase.path);
+    await closeAurotroneStateDatabaseByPathAsync(isolatedDatabase.path);
     const reopened = await loadPairedDevicePairingStoreRecordReadOnly(deviceId, isolatedDir);
     expect(isPairedDeviceTokenIdentityCurrent(reopened, "operator", identity, scopes)).toBe(true);
     await expect(
@@ -473,7 +473,7 @@ test("rechecks the original operator generation through reopened read-only pairi
     const rotated = await loadPairedDevicePairingStoreRecordReadOnly(deviceId, isolatedDir);
     expect(isPairedDeviceTokenIdentityCurrent(rotated, "operator", identity, scopes)).toBe(false);
   } finally {
-    await closeOStateDatabaseByPathAsync(isolatedDatabase.path);
+    await closeAurotroneStateDatabaseByPathAsync(isolatedDatabase.path);
   }
 });
 
@@ -527,41 +527,50 @@ test("keeps queued token rotation before revocation in the pairing owner", async
   }
 });
 
-test("admits revocation between coalesced token last-use writes", async ({ signal }) => {
-  await listDevicePairing(baseDir);
-  const params = { ...operator, baseDir };
-  const entered = createDeferredCore();
-  const release = createDeferredCore();
-  const revokedBeforeRecord: boolean[] = [];
-  let records = 0;
-  const writer = probe.command(stateWorker, async (command, options, scope) => {
-    if (command.type === "devicePairing.verifyToken") {
-      records++;
-      if (records === 1) {
-        entered.resolve();
-        await release.promise;
-      } else {
-        const device = await getPairedDevice(params.deviceId, baseDir);
-        revokedBeforeRecord.push(Boolean(device?.tokens?.operator?.revokedAtMs));
+test.for(["succeeds", "fails"])(
+  "admits revocation between coalesced token last-use writes when the first %s",
+  async (firstWrite, { signal }) => {
+    await listDevicePairing(baseDir);
+    const params = { ...operator, baseDir };
+    const entered = createDeferredCore();
+    const release = createDeferredCore();
+    const revokedBeforeRecord: boolean[] = [];
+    let records = 0;
+    const writer = probe.command(stateWorker, async (command, options, scope) => {
+      if (command.type === "devicePairing.verifyToken") {
+        records++;
+        if (records === 1) {
+          entered.resolve();
+          await release.promise;
+          if (firstWrite === "fails") {
+            throw new Error("Last-use write blocked");
+          }
+        } else {
+          const device = await getPairedDevice(params.deviceId, baseDir);
+          revokedBeforeRecord.push(Boolean(device?.tokens?.operator?.revokedAtMs));
+        }
       }
+      return scope.execute(command, options);
+    });
+    let revoking: Promise<unknown> | undefined;
+    try {
+      await expect(verifyOperator(baseDir)).resolves.toEqual({ ok: true });
+      await withinTest(entered.promise, signal);
+      revoking = revokeDeviceToken(params);
+      await expect(verifyOperator(baseDir)).resolves.toEqual({ ok: true });
+      release.resolve();
+      await withinTest(revoking, signal);
+      await withDevicePairingLock(async () => {});
+      expect(revokedBeforeRecord).toEqual([true]);
+      await expect(verifyOperator(baseDir)).resolves.toEqual({
+        ok: false,
+        reason: "token-revoked",
+      });
+    } finally {
+      release.resolve();
+      await revoking;
+      await withDevicePairingLock(async () => {});
+      writer.mockRestore();
     }
-    return scope.execute(command, options);
-  });
-  let revoking: Promise<unknown> | undefined;
-  try {
-    await expect(verifyOperator(baseDir)).resolves.toEqual({ ok: true });
-    await withinTest(entered.promise, signal);
-    revoking = revokeDeviceToken(params);
-    await expect(verifyOperator(baseDir)).resolves.toEqual({ ok: true });
-    release.resolve();
-    await withinTest(revoking, signal);
-    await withDevicePairingLock(async () => {});
-    expect(revokedBeforeRecord).toEqual([true]);
-    await expect(verifyOperator(baseDir)).resolves.toEqual({ ok: false, reason: "token-revoked" });
-  } finally {
-    release.resolve();
-    await revoking;
-    await withDevicePairingLock(async () => {});
-    writer.mockRestore();
-  }
-});
+  },
+);

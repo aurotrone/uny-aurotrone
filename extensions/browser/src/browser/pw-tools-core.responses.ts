@@ -1,6 +1,6 @@
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import type { SsrFPolicy } from "o/plugin-sdk/security-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { Response } from "playwright-core";
 import { currentBrowserObservationSource } from "./cdp-observation-source.js";
 import type { CurrentDocumentPolicy } from "./cdp-page-session.js";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { NodeHostStats } from "../../shared/node-host-stats.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { approveDevicePairing } from "../device-pairing-approval.js";
 import {
   recordPairedNodeConnection,
@@ -23,7 +23,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL pairing worker transaction", 
   const fixture = useMixedAgentPair("postgres", "postgres");
 
   it("rolls back refused approval and publishes committed pairing and metadata", async () => {
-    const database = withEngineStoreAdmission(() => openOStateDatabase());
+    const database = withEngineStoreAdmission(() => openAurotroneStateDatabase());
     expect(isPostgresSqlConnection(database.db)).toBe(true);
     const deviceId = "synthetic-pairing-device";
     const pairing = await requestDevicePairing(
@@ -83,7 +83,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL pairing worker transaction", 
   });
 
   it("commits and publishes the final host stats with the node disconnect", async () => {
-    const database = withEngineStoreAdmission(() => openOStateDatabase());
+    const database = withEngineStoreAdmission(() => openAurotroneStateDatabase());
     expect(isPostgresSqlConnection(database.db)).toBe(true);
     const generation = await setupPairedNode(fixture.root);
     await recordPairedNodeConnection("node-1", 1_000, fixture.root, generation);

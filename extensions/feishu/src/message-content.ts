@@ -4,14 +4,14 @@ import {
   replaceChannelCommandSource,
   trimChannelCommandSource,
   type ChannelCommandSource,
-} from "o/plugin-sdk/channel-inbound";
-import { normalizeCommandBody } from "o/plugin-sdk/command-surface";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { normalizeCommandBody } from "aurotrone/plugin-sdk/command-surface";
 import {
   parseStrictNonNegativeInteger,
   timestampMsToIsoString,
-} from "o/plugin-sdk/number-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { escapeHtml, truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { escapeHtml, truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { FeishuMessageEvent } from "./event-types.js";
 import { normalizeFeishuExternalKey } from "./external-keys.js";
 import { parseInteractiveCardContent } from "./interactive-message-content.js";

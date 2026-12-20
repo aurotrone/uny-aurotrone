@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type {
   PluginStateOperationHandler,
   PluginStateOperationTransaction,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { packetDigest, snapshotBytes, snapshotRevision } from "./src/packet-state.js";
 import type { BeamScreenshot } from "./src/screenshot.js";
 import {

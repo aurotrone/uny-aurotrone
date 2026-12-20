@@ -380,7 +380,7 @@ async function collectCriticalInstalledPackageDistPaths(packageRoot: string): Pr
       }
       if (
         (await pathExists(path.join(packageRoot, pluginRoot, "package.json"))) ||
-        (await pathExists(path.join(packageRoot, pluginRoot, "o.plugin.json")))
+        (await pathExists(path.join(packageRoot, pluginRoot, "aurotrone.plugin.json")))
       ) {
         expectedFiles.add(relativePath);
       }

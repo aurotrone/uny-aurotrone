@@ -1,5 +1,5 @@
-import { resolveExpiresAtMsFromDurationMs } from "o/plugin-sdk/number-runtime";
-import { createChannelReplayGuard } from "o/plugin-sdk/persistent-dedupe";
+import { resolveExpiresAtMsFromDurationMs } from "aurotrone/plugin-sdk/number-runtime";
+import { createChannelReplayGuard } from "aurotrone/plugin-sdk/persistent-dedupe";
 
 const TOKEN_TTL_MS = 15 * 60_000;
 export const cardActionReplayGuard = createChannelReplayGuard<string>({

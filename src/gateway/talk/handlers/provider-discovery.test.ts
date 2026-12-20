@@ -2,7 +2,7 @@ import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import {
   cleanupPluginLoaderFixturesForTest,
-  loadOPlugins,
+  loadAurotronePlugins,
   resetPluginLoaderTestStateForTest,
 } from "../../../plugins/loader.test-fixtures.js";
 import { captureGatewayRootWorkReleaseObserver } from "../../../process/gateway-work-admission.js";
@@ -21,7 +21,7 @@ describe("Talk catalog provider discovery", () => {
     const { cfg, env } = createVoiceProviderFixture();
     cfg.talk = { realtime: { providers: { "configured-voice": { ready: true } } } };
     await withEnvAsync(env, async () => {
-      const registry = loadOPlugins({ config: cfg, onlyPluginIds: ["active-voice"] });
+      const registry = loadAurotronePlugins({ config: cfg, onlyPluginIds: ["active-voice"] });
       const activeProvider = expectDefined(
         registry.realtimeVoiceProviders[0],
         "active provider fixture",

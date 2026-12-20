@@ -135,7 +135,7 @@ final class SparkleUpdaterController: NSObject, UpdaterProviding {
                 timeoutMs: 5000),
                 let response = try? JSONDecoder().decode(UpdateStatusResponse.self, from: data)
             else { return nil }
-            return OConfigFile.normalizedGatewayUpdateChannel(response.effectiveChannel)
+            return AurotroneConfigFile.normalizedGatewayUpdateChannel(response.effectiveChannel)
         }
         self.onStart = onStart
         super.init()
@@ -227,11 +227,11 @@ func isSparkleUpdateAllowed(itemChannel: String?, forGatewayUpdateChannel channe
 extension SparkleUpdaterController: SPUUpdaterDelegate {
     func allowedChannels(for _: SPUUpdater) -> Set<String> {
         allowedSparkleChannels(
-            forGatewayUpdateChannel: self.gatewayUpdateChannel ?? OConfigFile.gatewayUpdateChannel())
+            forGatewayUpdateChannel: self.gatewayUpdateChannel ?? AurotroneConfigFile.gatewayUpdateChannel())
     }
 
     func bestValidUpdate(in appcast: SUAppcast, for _: SPUUpdater) -> SUAppcastItem? {
-        guard self.gatewayUpdateChannel ?? OConfigFile.gatewayUpdateChannel() == "extended-stable" else {
+        guard self.gatewayUpdateChannel ?? AurotroneConfigFile.gatewayUpdateChannel() == "extended-stable" else {
             return nil
         }
         let comparator = SUStandardVersionComparator.default

@@ -18,9 +18,9 @@ function runPodman(
   python = true,
   publishHost = "127.0.0.1",
 ) {
-  const root = tempDirs.make("o-podman-origins-");
+  const root = tempDirs.make("aurotrone-podman-origins-");
   const { config, command, run } = podmanFixture(root, python ? ["python3"] : []);
-  const configPath = path.join(config, "o.json");
+  const configPath = path.join(config, "aurotrone.json");
   const cliCalls = path.join(root, "cli-calls");
   fs.mkdirSync(config, { recursive: true, mode: 0o700 });
   fs.writeFileSync(configPath, input, { mode: 0o640 });

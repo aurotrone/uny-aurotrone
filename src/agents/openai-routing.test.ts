@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import type { ModelApi } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   modelSelectionShouldEnsureCodexPlugin,
   resolveOpenAIImplicitAgentRuntime,
@@ -11,11 +11,11 @@ function implicit(params: Parameters<typeof resolveOpenAIImplicitAgentRuntime>[0
   return resolveOpenAIImplicitAgentRuntime({ provider: "openai", env: {}, ...params });
 }
 
-function ensure(config?: OConfigWithLegacyRoster, agentId?: string) {
+function ensure(config?: AurotroneConfigWithLegacyRoster, agentId?: string) {
   return modelSelectionShouldEnsureCodexPlugin({ model: "openai/gpt-5.5", config, agentId });
 }
 
-function providerConfig(baseUrl: string, api?: ModelApi): OConfig {
+function providerConfig(baseUrl: string, api?: ModelApi): AurotroneConfig {
   return { models: { providers: { openai: { baseUrl, api, models: [] } } } };
 }
 
@@ -42,7 +42,7 @@ describe("OpenAI runtime routing policy", () => {
   });
 
   it("keeps Codex for model-scoped thinking controls", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { models: { "openai/gpt-5.6-sol": { params: { thinking: "xhigh" } } } } },
     };
     expectImplicit({ modelId: "gpt-5.6-sol", config });
@@ -90,7 +90,7 @@ describe("OpenAI runtime routing policy", () => {
           research: { params: { store: false } },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     const params = { modelId: "gpt-5.5", config, sessionKey: "global" };
     expectImplicit(params, "aurotrone");
@@ -107,8 +107,8 @@ describe("OpenAI runtime routing policy", () => {
           },
         },
       },
-    } satisfies OConfig;
-    const officialOConfig = {
+    } satisfies AurotroneConfig;
+    const officialAurotroneConfig = {
       agents: {
         defaults: {
           models: {
@@ -116,10 +116,10 @@ describe("OpenAI runtime routing policy", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     expect(ensure(customCodexConfig)).toBe(true);
-    expect(ensure(officialOConfig)).toBe(false);
+    expect(ensure(officialAurotroneConfig)).toBe(false);
   });
 
   it("honors the deprecated whole-agent Aurotrone runtime opt-out", () => {
@@ -128,7 +128,7 @@ describe("OpenAI runtime routing policy", () => {
         defaults: { agentRuntime: { id: "aurotrone" } },
         entries: { worker: { agentRuntime: { id: "aurotrone" } } },
       },
-    } satisfies OConfigWithLegacyRoster;
+    } satisfies AurotroneConfigWithLegacyRoster;
 
     expect(ensure(config)).toBe(false);
     expect(ensure(config, "worker")).toBe(false);
@@ -144,7 +144,7 @@ describe("OpenAI runtime routing policy", () => {
           },
         },
       },
-    } satisfies OConfigWithLegacyRoster;
+    } satisfies AurotroneConfigWithLegacyRoster;
 
     expect(ensure(config)).toBe(true);
   });

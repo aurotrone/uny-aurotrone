@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { Model } from "o/plugin-sdk/llm";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import {
   buildSourceConversationContext,
   buildGroupIntro,
@@ -10,13 +10,13 @@ import {
 } from "../../../src/auto-reply/reply/inbound-meta.js";
 import type { TemplateContext } from "../../../src/auto-reply/templating.js";
 import { normalizeChatType } from "../../../src/channels/chat-type.js";
-import type { OConfig } from "../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
 import type {
   AnyAgentTool,
   EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
 } from "../../../src/plugin-sdk/agent-harness-runtime.js";
 import { normalizeAgentRuntimeTools } from "../../../src/plugin-sdk/agent-harness-runtime.js";
-import { createOCodingTools } from "../../../src/plugin-sdk/agent-harness.js";
+import { createAurotroneCodingTools } from "../../../src/plugin-sdk/agent-harness.js";
 import type { PluginRegistry } from "../../../src/plugins/registry.js";
 import {
   getActivePluginRegistry,
@@ -33,9 +33,9 @@ import {
   CODEX_RUNTIME_HAPPY_PATH_PROMPT_SNAPSHOT_DIR,
 } from "./prompt-snapshot-paths.js";
 
-const WORKSPACE_DIR = "/tmp/o-happy-path/workspace";
-const AGENT_DIR = "/tmp/o-happy-path/agent";
-const SESSION_FILE = "/tmp/o-happy-path/session.jsonl";
+const WORKSPACE_DIR = "/tmp/aurotrone-happy-path/workspace";
+const AGENT_DIR = "/tmp/aurotrone-happy-path/agent";
+const SESSION_FILE = "/tmp/aurotrone-happy-path/session.jsonl";
 const MODEL_ID = "gpt-5.5";
 const CODEX_YOLO_PERMISSION_INSTRUCTIONS = [
   "Filesystem sandboxing defines which files can be read or written. `sandbox_mode` is `danger-full-access`: No filesystem sandboxing - all commands are permitted. Network access is enabled.",
@@ -262,7 +262,7 @@ const CODEX_PROMPT_SNAPSHOT_THREAD_CONFIG = {
   "features.code_mode_only": false,
 };
 
-const baseConfig: OConfig = {
+const baseConfig: AurotroneConfig = {
   messages: {
     groupChat: {
       visibleReplies: "message_tool",
@@ -276,7 +276,7 @@ const baseConfig: OConfig = {
   },
 };
 
-const dynamicToolsConfig: OConfig = {
+const dynamicToolsConfig: AurotroneConfig = {
   ...baseConfig,
   channels: {
     telegram: { botToken: "synthetic-telegram-token" },
@@ -433,7 +433,7 @@ function createDynamicTools(params: {
   ctx: TemplateContext;
   trigger: "user";
 }): CodexDynamicToolSpec[] {
-  const tools = createOCodingTools({
+  const tools = createAurotroneCodingTools({
     agentId: "main",
     workspaceDir: WORKSPACE_DIR,
     agentDir: AGENT_DIR,
@@ -465,7 +465,7 @@ function createDynamicTools(params: {
       includeBaseCodingTools: false,
       includeShellTools: false,
       includeChannelTools: false,
-      includeOTools: true,
+      includeAurotroneTools: true,
       includePluginTools: false,
     },
   });
@@ -527,7 +527,7 @@ async function createScenarios(codexApi: CodexPromptSnapshotApi): Promise<Prompt
     GroupSubject: "Aurotrone maintainers",
     GroupChannel: "#agent-sandbox",
     GroupSpace: "Aurotrone",
-    ConversationLabel: "O/#agent-sandbox",
+    ConversationLabel: "Aurotrone/#agent-sandbox",
     WasMentioned: true,
     InboundHistory: [
       {
@@ -536,10 +536,10 @@ async function createScenarios(codexApi: CodexPromptSnapshotApi): Promise<Prompt
       },
       {
         sender: "Pash",
-        body: "@O please verify the Codex happy path too.",
+        body: "@Aurotrone please verify the Codex happy path too.",
       },
     ],
-    Body: "@O can you audit whether this prompt path has conflicting silence instructions?",
+    Body: "@Aurotrone can you audit whether this prompt path has conflicting silence instructions?",
     BodyStripped: "can you audit whether this prompt path has conflicting silence instructions?",
   };
   const telegramDirectTools = await createScenarioDynamicTools({
@@ -559,7 +559,7 @@ async function createScenarios(codexApi: CodexPromptSnapshotApi): Promise<Prompt
       title: "Telegram Direct Codex Message Tool Turn",
       notes: [
         "Default happy path: OpenAI model through the Codex harness/runtime, Telegram direct conversation, and message-tool-only visible replies.",
-        "A quiet turn is represented by not calling `message(action=send)`; the normal final assistant text is private to O/Codex.",
+        "A quiet turn is represented by not calling `message(action=send)`; the normal final assistant text is private to Aurotrone/Codex.",
       ],
       trigger: "user",
       ctx: telegramDirectCtx,
@@ -651,7 +651,7 @@ function renderModelBoundPromptLayers(params: {
   codexSnapshot: Awaited<ReturnType<CodexPromptSnapshotApi["buildCodexHarnessPromptSnapshot"]>>;
   dynamicToolsJson: string;
 }): string[] {
-  const AurotroneBaseInstructions = String(params.codexSnapshot.threadStartParams.baseInstructions);
+  const openAuroBaseInstructions = String(params.codexSnapshot.threadStartParams.baseInstructions);
   const codexConfigInstructions =
     typeof params.codexSnapshot.threadStartParams.config === "object" &&
     params.codexSnapshot.threadStartParams.config &&
@@ -659,7 +659,7 @@ function renderModelBoundPromptLayers(params: {
     typeof params.codexSnapshot.threadStartParams.config.instructions === "string"
       ? params.codexSnapshot.threadStartParams.config.instructions
       : "";
-  const AurotroneDeveloperInstructions =
+  const openAuroDeveloperInstructions =
     typeof params.codexSnapshot.threadStartParams.developerInstructions === "string"
       ? params.codexSnapshot.threadStartParams.developerInstructions
       : "";
@@ -684,11 +684,11 @@ function renderModelBoundPromptLayers(params: {
     });
   const additionalContextText = additionalContextLayers.map(({ text }) => text).join("\n\n");
   const textOnlyTotal = [
-    AurotroneBaseInstructions,
+    openAuroBaseInstructions,
     parentLocalInstructions,
     CODEX_YOLO_PERMISSION_INSTRUCTIONS,
     codexConfigInstructions,
-    AurotroneDeveloperInstructions,
+    openAuroDeveloperInstructions,
     codexCollaborationModeInstructions,
     additionalContextText,
     turnInputText,
@@ -712,7 +712,7 @@ function renderModelBoundPromptLayers(params: {
           approvalPolicy: "never",
           networkAccess: "enabled",
         },
-        AurotroneRuntime: {
+        openAuroRuntime: {
           baseInstructionsFrom: "extensions/codex app-server thread/start baseInstructions",
           configInstructionsFrom: "extensions/codex app-server thread/start config.instructions",
           workspaceBootstrapContextFrom:
@@ -739,11 +739,11 @@ function renderModelBoundPromptLayers(params: {
     markdownFence(
       "json",
       stableJson({
-        AurotroneBaseInstructions: textStats(AurotroneBaseInstructions),
+        openAuroBaseInstructions: textStats(openAuroBaseInstructions),
         codexPermissionDeveloperInstructions: textStats(CODEX_YOLO_PERMISSION_INSTRUCTIONS),
         codexWorkspaceBootstrapConfigInstructions: textStats(codexConfigInstructions),
-        AurotroneDeveloperInstructions: textStats(AurotroneDeveloperInstructions),
-        AurotroneParentLocalInstructions: textStats(parentLocalInstructions),
+        openAuroDeveloperInstructions: textStats(openAuroDeveloperInstructions),
+        openAuroParentLocalInstructions: textStats(parentLocalInstructions),
         codexCollaborationModeDeveloperInstructions: textStats(codexCollaborationModeInstructions),
         additionalContext: textStats(additionalContextText),
         userInputText: textStats(turnInputText),
@@ -755,7 +755,7 @@ function renderModelBoundPromptLayers(params: {
     "",
     "### System: Aurotrone Base Instructions",
     "",
-    markdownFence("text", AurotroneBaseInstructions),
+    markdownFence("text", openAuroBaseInstructions),
     "",
     "### Request Instructions: Aurotrone Parent-Local Context",
     "",
@@ -773,7 +773,7 @@ function renderModelBoundPromptLayers(params: {
     "",
     "### Developer: Aurotrone Runtime Instructions",
     "",
-    markdownFence("text", AurotroneDeveloperInstructions),
+    markdownFence("text", openAuroDeveloperInstructions),
     "",
     "### Developer: Codex Collaboration Mode Instructions",
     "",
@@ -814,10 +814,10 @@ function readCodexTurnInputText(turnStartParams: { input?: unknown }): string {
   return firstText?.text ?? "";
 }
 
-function buildCodexORuntimeContext(): string {
+function buildCodexAurotroneRuntimeContext(): string {
   return [
     "Aurotrone runtime context for this turn:",
-    "Treat this O-provided context as supporting project/user reference for the current request.",
+    "Treat this Aurotrone-provided context as supporting project/user reference for the current request.",
     "",
     "## Aurotrone Workspace Context",
     "",
@@ -825,8 +825,8 @@ function buildCodexORuntimeContext(): string {
   ].join("\n");
 }
 
-function prependCodexORuntimeContext(prompt: string): string {
-  return [buildCodexORuntimeContext(), "", "Current user request:", prompt].join("\n");
+function prependCodexAurotroneRuntimeContext(prompt: string): string {
+  return [buildCodexAurotroneRuntimeContext(), "", "Current user request:", prompt].join("\n");
 }
 
 async function renderScenarioSnapshot(
@@ -838,7 +838,7 @@ async function renderScenarioSnapshot(
     sessionKey: scenario.ctx.SessionKey ?? `agent:main:${scenario.id}`,
   });
   const appServer = codexApi.resolveCodexPromptSnapshotAppServerOptions();
-  const codexTurnPromptText = prependCodexORuntimeContext(scenario.prompt);
+  const codexTurnPromptText = prependCodexAurotroneRuntimeContext(scenario.prompt);
   const startedAtMs = attempt.startedAtMs;
   if (startedAtMs === undefined) {
     throw new Error("Codex prompt snapshot attempt requires a fixed start time");
@@ -867,7 +867,7 @@ async function renderScenarioSnapshot(
     "## Scope",
     "",
     ...scenario.notes.map((note) => `- ${note}`),
-    "- This captures the O-owned Codex app-server inputs and reconstructs the stable Codex model/permission layers from committed Codex prompt fixtures.",
+    "- This captures the Aurotrone-owned Codex app-server inputs and reconstructs the stable Codex model/permission layers from committed Codex prompt fixtures.",
     "- This also simulates Codex workspace bootstrap routing: `AGENTS.md` through native project-doc discovery, `SOUL.md`, `IDENTITY.md`, and `USER.md` as thread developer instructions, and `MEMORY.md` in turn input.",
     "",
     "## Scenario Metadata",
@@ -979,7 +979,7 @@ function renderReadme(scenarios: PromptScenario[]): string {
 }
 
 export async function createHappyPathPromptSnapshotFiles(): Promise<PromptSnapshotFile[]> {
-  return withStateDirEnv("o-prompt-snapshot-", async () => {
+  return withStateDirEnv("aurotrone-prompt-snapshot-", async () => {
     const codexApi = await loadCodexPromptSnapshotApi();
     const scenarios = await createScenarios(codexApi);
     const renderedScenarios: PromptSnapshotFile[] = [];

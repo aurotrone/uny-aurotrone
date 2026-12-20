@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { symlinkSync, unlinkSync } from "node:fs";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import {
   commitReplySessionInitialization,
   loadReplySessionInitializationSnapshot,
@@ -17,7 +17,7 @@ import {
 import { withoutHostSql } from "./session-accessor.observation.test-support.js";
 import type { SessionEntry } from "./types.js";
 
-const sessionScope = (state: OTestState, sessionKey: string) => ({
+const sessionScope = (state: AurotroneTestState, sessionKey: string) => ({
   agentId: "main",
   sessionKey,
   storePath: path.join(state.sessionsDir("main"), "sessions.json"),
@@ -26,7 +26,7 @@ const sessionScope = (state: OTestState, sessionKey: string) => ({
 it.each(["durable", "memory"])(
   "retains only declared reply rows and their stored model parent at each %s snapshot",
   async (backend) => {
-    await withOTestState({ label: "reply-row-selection" }, async (state) => {
+    await withAurotroneTestState({ label: "reply-row-selection" }, async (state) => {
       const sessionKeyFor = (suffix: string) =>
         backend === "memory"
           ? `agent:main:dashboard:incognito-${suffix.toLowerCase()}`
@@ -48,7 +48,7 @@ it.each(["durable", "memory"])(
       ];
       const storePath =
         backend === "memory"
-          ? resolveIncognitoOAgentSqlitePath({ agentId: "main", env: state.env })
+          ? resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env })
           : path.join(state.sessionsDir("main"), "sessions.json");
       const scope = {
         agentId: "main",
@@ -165,7 +165,7 @@ it.each(["durable", "memory"])(
 );
 
 it("returns the successor after a worker upsert conflict without replaying preparation", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const scope = sessionScope(state, "agent:main:reply-conflict");
     await upsertSessionEntryCore(scope, { sessionId: "original", updatedAt: 1 });
     const snapshot = await loadReplySessionInitializationSnapshot(scope);
@@ -194,7 +194,7 @@ it("returns the successor after a worker upsert conflict without replaying prepa
 });
 
 it("refuses a replacement physical store with the same session identity at commit", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const primary = path.join(state.sessionsDir("main"), "reply-primary.sqlite");
     const successor = path.join(state.sessionsDir("main"), "reply-successor.sqlite");
     const alias = path.join(state.sessionsDir("main"), "reply-alias.sqlite");

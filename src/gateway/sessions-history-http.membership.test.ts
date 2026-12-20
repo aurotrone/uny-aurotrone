@@ -12,44 +12,44 @@ import {
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
 import { addSessionMember } from "../config/sessions/session-sharing-store.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   ensureCanonicalUserProfileForEmail,
-  linkCanonicalOIdUserProfile,
+  linkCanonicalAurotroneIdUserProfile,
   setCanonicalUserProfileRole,
 } from "../state/user-profile-writes.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveGatewayAuth } from "./auth.js";
-import { startOIdIngressListener } from "./o-id/ingress-listener.js";
+import { startAurotroneIdIngressListener } from "./aurotrone-id/ingress-listener.js";
 import {
-  setOIdTunnelPrincipalLookup,
-  setOIdTunnelPrincipalResolver,
-  type OIdTunnelPrincipal,
-} from "./o-id/tunnel-principal.js";
+  setAurotroneIdTunnelPrincipalLookup,
+  setAurotroneIdTunnelPrincipalResolver,
+  type AurotroneIdTunnelPrincipal,
+} from "./aurotrone-id/tunnel-principal.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { createGatewayHttpServer } from "./server-http.js";
 
-const member: OIdTunnelPrincipal = {
+const member: AurotroneIdTunnelPrincipal = {
   kind: "member",
   peerKey: `iroh:${"ab".repeat(32)}`,
   accountId: "history-member",
   role: "staff",
 };
-const owner: OIdTunnelPrincipal = { kind: "owner", peerKey: `iroh:${"cd".repeat(32)}` };
+const owner: AurotroneIdTunnelPrincipal = { kind: "owner", peerKey: `iroh:${"cd".repeat(32)}` };
 const principals = new Map([member, owner].map((principal) => [principal.peerKey, principal]));
 const text = "Shared conversation history";
 const email = "history-member@example.test";
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 let server: ReturnType<typeof createGatewayHttpServer>;
-let ingress: Awaited<ReturnType<typeof startOIdIngressListener>>;
-let cfg: OConfig;
+let ingress: Awaited<ReturnType<typeof startAurotroneIdIngressListener>>;
+let cfg: AurotroneConfig;
 let url: string;
 let memberId: string;
 let foreignId: string;
 let sequence = 0;
 
 beforeAll(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     scenario: "minimal",
     label: "http-history-membership",
     prefix: "hist-",
@@ -79,15 +79,15 @@ beforeAll(async () => {
   const admin = await ensureCanonicalUserProfileForEmail("history-admin@example.test");
   await setCanonicalUserProfileRole(admin.id, "staff");
   expect(
-    await linkCanonicalOIdUserProfile({
+    await linkCanonicalAurotroneIdUserProfile({
       profileId: memberId,
       accountId: member.accountId,
       email,
     }),
   ).toEqual({ ok: true });
   foreignId = (await ensureCanonicalUserProfileForEmail("history-author@example.test")).id;
-  setOIdTunnelPrincipalResolver(async (key) => principals.get(key));
-  setOIdTunnelPrincipalLookup((key) => principals.get(key));
+  setAurotroneIdTunnelPrincipalResolver(async (key) => principals.get(key));
+  setAurotroneIdTunnelPrincipalLookup((key) => principals.get(key));
   const context = createDirectChatContext({ getRuntimeConfig: () => cfg });
   server = createGatewayHttpServer({
     clients: new Set(),
@@ -100,7 +100,7 @@ beforeAll(async () => {
     httpRequestLifetime: context,
   });
   url = await listenLoopback(server);
-  ingress = await startOIdIngressListener({
+  ingress = await startAurotroneIdIngressListener({
     socketPath: path.join(state.stateDir, "history-id", "ingress.sock"),
     gatewayServer: () => server,
     log: { warn() {} },
@@ -108,8 +108,8 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  setOIdTunnelPrincipalResolver(undefined);
-  setOIdTunnelPrincipalLookup(undefined);
+  setAurotroneIdTunnelPrincipalResolver(undefined);
+  setAurotroneIdTunnelPrincipalLookup(undefined);
   try {
     await ingress?.close();
     if (server) {
@@ -127,8 +127,8 @@ async function tunnelHistory(peerKey: string, sessionKey: string, sse: boolean) 
         socketPath: ingress.socketPath,
         path: `/sessions/${encodeURIComponent(sessionKey)}/history`,
         headers: {
-          "x-o-id-proxy-token": ingress.proxyToken,
-          "x-o-id-peer-key": peerKey,
+          "x-aurotrone-id-proxy-token": ingress.proxyToken,
+          "x-aurotrone-id-peer-key": peerKey,
           ...(sse ? { accept: "text/event-stream" } : {}),
         },
       },

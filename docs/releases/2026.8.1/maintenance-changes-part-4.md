@@ -22,7 +22,7 @@ Maintenance changes 2,257 to 3,008 of 6,016. See [Maintainer and Internal Change
 - Clarify the saved validation attempt for extended-stable publishing [#112845](https://github.com/aurotrone/aurotrone/pull/112845)
 - Move Telegram and iMessage config schemas into their plugins [#112850](https://github.com/aurotrone/aurotrone/pull/112850)
 - Move sidebar session data into one reactive controller [#112853](https://github.com/aurotrone/aurotrone/pull/112853)
-- Gate OKit tests for frozen CI targets [#112860](https://github.com/aurotrone/aurotrone/pull/112860)
+- Gate AurotroneKit tests for frozen CI targets [#112860](https://github.com/aurotrone/aurotrone/pull/112860)
 - Consolidate QA Lab mock OpenAI fixtures [#112872](https://github.com/aurotrone/aurotrone/pull/112872)
 - Split the Google Meet API client from reporting logic [#112873](https://github.com/aurotrone/aurotrone/pull/112873)
 - Run frozen Telegram release candidates without pnpm [#112874](https://github.com/aurotrone/aurotrone/pull/112874)

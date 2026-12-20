@@ -4,9 +4,9 @@ import { expect, it } from "vitest";
 import type { GatewayClient } from "../../../src/gateway/client.ts";
 import { acquireGatewayTestClient } from "../../../test/helpers/gateway-client.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { createRequireRecord } from "../../../test/helpers/record.js";
 import type { CronJob } from "../api/types.ts";
@@ -28,7 +28,7 @@ import {
 } from "./control-ui-e2e-suite.test-support.ts";
 import { automationRow, openAutomation } from "./cron-fixtures.test-support.ts";
 
-async function startGateway(owner: OTestInstance, prepare?: () => Promise<unknown>) {
+async function startGateway(owner: AurotroneTestInstance, prepare?: () => Promise<unknown>) {
   try {
     await prepare?.();
     await owner.startGateway();
@@ -44,7 +44,7 @@ async function startGateway(owner: OTestInstance, prepare?: () => Promise<unknow
   }
 }
 
-let instance: OTestInstance | undefined;
+let instance: AurotroneTestInstance | undefined;
 let seedClient: GatewayClient | undefined;
 const suite = createControlUiE2eSuite({
   name: "Control UI exact stagger with a real Gateway",
@@ -85,7 +85,7 @@ const suite = createControlUiE2eSuite({
     },
   },
   async startServer() {
-    const owner = await createOTestInstance({
+    const owner = await createAurotroneTestInstance({
       name: "control-ui-exact-stagger",
       config: {
         gateway: { controlUi: { enabled: true } },
@@ -119,7 +119,7 @@ const suite = createControlUiE2eSuite({
   },
 });
 
-let catalogInstance: OTestInstance | undefined;
+let catalogInstance: AurotroneTestInstance | undefined;
 const catalogModels = (id: string) => [
   { id: "anchor", name: "Anchor" },
   { id, name: id },
@@ -128,7 +128,7 @@ const catalogSuite = createControlUiE2eSuite({
   name: "Automation catalog publication with a real Gateway",
   startServerBeforeBrowser: true,
   async startServer() {
-    const owner = await createOTestInstance({
+    const owner = await createAurotroneTestInstance({
       name: "automation-catalog-publication",
       env: { AUROTRONE_TEST_MINIMAL_GATEWAY: undefined, VITEST: undefined },
       config: {
@@ -443,14 +443,14 @@ async function withCronJobPage(
       expect(document.status()).toBe(200);
     } else {
       await evaluateControlUiContext(page, (app) => app.navigate("about"));
-      await page.locator("o-about-page").waitFor();
-      await page.locator("o-cron-page").waitFor({ state: "detached" });
+      await page.locator("aurotrone-about-page").waitFor();
+      await page.locator("aurotrone-cron-page").waitFor({ state: "detached" });
       await evaluateControlUiContext(
         page,
         (app, id) => app.navigate("cron", { search: `?job=${encodeURIComponent(id)}`, hash: "" }),
         jobId,
       );
-      await page.locator("o-cron-page").waitFor();
+      await page.locator("aurotrone-cron-page").waitFor();
     }
     await waitForControlUiGatewayReady(page);
     expect(new URL(page.url()).hash.length).toBe(0);
@@ -558,7 +558,7 @@ async function choosePicker(picker: Locator, value: string) {
 }
 
 async function readAlertFields(page: Page) {
-  const mode = page.locator("o-select-picker:has(#cron-failure-alert-delivery-mode)");
+  const mode = page.locator("aurotrone-select-picker:has(#cron-failure-alert-delivery-mode)");
   return {
     after: await page.locator("#cron-failure-alert-after").inputValue(),
     cooldown: await page.locator("#cron-failure-alert-cooldown-seconds").inputValue(),
@@ -830,7 +830,7 @@ suite.define(() => {
         await page.locator("#cron-failure-alert-after").fill("");
         await page.locator("#cron-failure-alert-cooldown-seconds").fill("");
         const deliveryMode = page.locator(
-          "o-select-picker:has(#cron-failure-alert-delivery-mode)",
+          "aurotrone-select-picker:has(#cron-failure-alert-delivery-mode)",
         );
         await deliveryMode.locator(".picker-select__trigger").click();
         const inheritOption = deliveryMode.locator('[role="option"][data-value=""]');
@@ -852,7 +852,7 @@ suite.define(() => {
           accountId: "fixture-account",
           includeSkipped: true,
         });
-        const policyMode = page.locator("o-select-picker:has(#cron-failure-alert-mode)");
+        const policyMode = page.locator("aurotrone-select-picker:has(#cron-failure-alert-mode)");
         await openAdvanced(page, job.stored.name);
         await choosePicker(policyMode, "inherit");
         const inherited = await submitCronForm(evidence, "cron.update");

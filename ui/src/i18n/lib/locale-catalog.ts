@@ -5,7 +5,7 @@ type LazyLocaleCatalog = {
   load: (namespace: string) => Promise<void> | undefined;
 };
 
-const localeCatalog = Symbol.for("o.i18n.catalog");
+const localeCatalog = Symbol.for("aurotrone.i18n.catalog");
 type Catalog = TranslationMap & { [localeCatalog]?: LazyLocaleCatalog };
 
 export function registerLazyLocaleCatalog(

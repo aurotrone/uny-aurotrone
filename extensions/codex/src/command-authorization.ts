@@ -1,5 +1,5 @@
-import type { PluginCommandContext } from "o/plugin-sdk/plugin-entry";
-import type { PreparedSessionSourceAssertion } from "o/plugin-sdk/session-binding-runtime";
+import type { PluginCommandContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { PreparedSessionSourceAssertion } from "aurotrone/plugin-sdk/session-binding-runtime";
 
 export type CodexCommandContext = PluginCommandContext & {
   assertNativePolicyCurrent?: () => Promise<void>;

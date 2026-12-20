@@ -103,7 +103,7 @@ function messages(fixture: HeavyWindowFixture) {
                   id: "window-tool",
                   name: "exec",
                   text: JSON.stringify([{ type: "input_text", text: fixture.text }]),
-                  __o: {
+                  __aurotrone: {
                     toolOutput: { source: "provider-response", modelInput: "unverified" },
                   },
                 },
@@ -111,7 +111,7 @@ function messages(fixture: HeavyWindowFixture) {
             : `${marker} ${fixture.id}\n\n${fixture.text}`
         : `Window transcript message ${index}.\n${"Synthetic transcript detail.\n".repeat(4)}`,
     timestamp: 1_800_000_000_000 + index * 1_000,
-    __o: { id: `window-${index}`, seq: index + 1 },
+    __aurotrone: { id: `window-${index}`, seq: index + 1 },
   }));
 }
 

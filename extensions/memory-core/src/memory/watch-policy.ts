@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
 import {
   admitObservationRoot,
   isPathInside,
@@ -8,14 +8,14 @@ import {
   type ObservationRoot,
   type WatchEntry,
   type WatchScope,
-} from "o/plugin-sdk/file-access-runtime";
+} from "aurotrone/plugin-sdk/file-access-runtime";
 import {
   classifyMemoryMultimodalPath,
   matchesExtraMemoryPathEntry,
   normalizeExtraMemoryPathEntries,
   shouldSkipMemorySearchPath,
-} from "o/plugin-sdk/memory-core-host-engine-fs";
-import type { MemoryWorkspaceWatchRequest } from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-fs";
+import type { MemoryWorkspaceWatchRequest } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import type { MemoryWatchFile } from "./watch-settle.js";
 
 type Settings = MemoryWorkspaceWatchRequest["settings"];

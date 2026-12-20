@@ -25,7 +25,7 @@ import type {
   SqliteWorkerRequest,
 } from "../infra/sqlite-worker-contract.js";
 import { resetSecretRedactionRegistryForTest } from "../logging/secret-redaction-registry.test-support.js";
-import type { OStateWorkerOperations } from "../state/o-state-worker-contract.js";
+import type { AurotroneStateWorkerOperations } from "../state/aurotrone-state-worker-contract.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
 import { NodeWorkerCapacity } from "./node-worker-capacity.js";
@@ -131,7 +131,7 @@ describe("node worker startup", () => {
     async (state) => {
       const gateway = http.createServer();
       const ws = new WebSocketServer({ server: gateway });
-      const url = (await listen(gateway)) + "/__o__/worker";
+      const url = (await listen(gateway)) + "/__aurotrone__/worker";
       const connected = once(ws, "connection");
       const closed = connected.then(([remote]) => once(remote, "close"));
       const release = createDeferred();
@@ -182,7 +182,7 @@ describe("node worker startup", () => {
       await using f = fixture();
       const { bundleRoot, workspaceDir } = f;
       const input = launchInput(workspaceDir, `start-contract-${build}`);
-      input.descriptor.admission.handshake.oVersion =
+      input.descriptor.admission.handshake.aurotroneVersion =
         nativeOwner === "v2" ? "2026.10.7" : "2026.9.4";
       input.descriptor.admission.handshake.protocolFeatures =
         input.descriptor.admission.handshake.protocolFeatures.filter(
@@ -208,7 +208,7 @@ describe("node worker startup", () => {
 process.once("message", message => {
   const keys = Object.keys(message).sort();
   const expected = ${JSON.stringify(expectedKeys)};
-  if (message.type !== "o-worker-start-v1" || JSON.stringify(keys) !== JSON.stringify(expected)) {
+  if (message.type !== "aurotrone-worker-start-v1" || JSON.stringify(keys) !== JSON.stringify(expected)) {
     process.stderr.write("unsupported start envelope");
     process.exit(24);
   }
@@ -588,7 +588,7 @@ it.skipIf(process.platform === "win32")(
       if (request.type === "execute") {
         const command = deserialize(
           request.input,
-        ) as SqliteWorkerCommand<OStateWorkerOperations>;
+        ) as SqliteWorkerCommand<AurotroneStateWorkerOperations>;
         if (
           command.type === "nodeWorker.turn.finish" &&
           command.input[0].expected.launchId === input.launchId

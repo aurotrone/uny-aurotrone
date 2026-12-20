@@ -19,7 +19,7 @@ vi.mock("../../scripts/lib/process-memory.mts", () => ({
   hasLinuxMemoryContainment: vi.fn(),
   readProcessCgroupV2Snapshot: vi.fn(),
 }));
-const unit = "o-check-00000000-0000-4000-8000-000000000000.scope";
+const unit = "aurotrone-check-00000000-0000-4000-8000-000000000000.scope";
 const group = "/user.slice/" + unit;
 const root = "/sys/fs/cgroup";
 const fields = {

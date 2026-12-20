@@ -45,7 +45,7 @@ it(
   "chat.send publishes sanitized message buffers through history and authorized artifacts.download",
   { timeout: 180_000 },
   async ({ signal }) => {
-    const root = tempDirs.make("o-message-buffer-");
+    const root = tempDirs.make("aurotrone-message-buffer-");
     const state = path.join(root, "state");
     const workspace = path.join(root, "workspace");
     await Promise.all([state, workspace].map((directory) => fs.mkdir(directory, { mode: 0o700 })));

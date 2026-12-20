@@ -19,7 +19,7 @@ export function RelativeTime(props: { timestampMs?: number | null; class?: strin
     };
   });
   return (
-    <o-relative-time class={props.class}>
+    <aurotrone-relative-time class={props.class}>
       <Show when={time()}>
         {(current) => (
           <time datetime={current().datetime} title={current().title}>
@@ -27,14 +27,14 @@ export function RelativeTime(props: { timestampMs?: number | null; class?: strin
           </time>
         )}
       </Show>
-    </o-relative-time>
+    </aurotrone-relative-time>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-relative-time": HTMLAttributes<HTMLElement>;
+      "aurotrone-relative-time": HTMLAttributes<HTMLElement>;
     }
   }
 }

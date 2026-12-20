@@ -21,7 +21,7 @@ import {
   type SessionAbortTargetIdentity,
 } from "../../config/sessions/session-accessor.js";
 import { normalizeStoreSessionKey } from "../../config/sessions/store-entry.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { GatewayContextResolver } from "../../gateway/server-methods/types.js";
 import { logVerbose } from "../../globals.js";
 import { formatErrorMessage } from "../../infra/errors.js";
@@ -331,7 +331,7 @@ type RequesterSession = Pick<
 >;
 
 export async function stopSubagentsForRequester(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   requesterSessionKey?: string;
   requesterAgentId?: string;
   requesterSession?: RequesterSession;

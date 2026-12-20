@@ -6,7 +6,7 @@ import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-co
 import { createConfigIO } from "../config/io.js";
 import { hashConfigRaw } from "../config/io.read-helpers.js";
 import { formatConfigIssueLines } from "../config/issue-format.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "./errors.js";
 import { isPathInside } from "./path-guards.js";
 import { resolveRuntimeProcessEntrypointUrl } from "./runtime-process-url.js";
@@ -98,7 +98,7 @@ export async function captureLegacyStateSnapshotIdentity(
     let failure = "Snapshot worker returned no result";
     const child = execFile(
       process.execPath,
-      [...resolveRuntimeWorkerArgv(worker), "--o-state-snapshot"],
+      [...resolveRuntimeWorkerArgv(worker), "--aurotrone-state-snapshot"],
       { encoding: "utf8" },
       (error, stdout, stderr) => {
         if (error) {
@@ -146,7 +146,7 @@ export async function readLegacyStateMigrationPlanConfig(params: {
   homeDir: string;
   env: NodeJS.ProcessEnv;
 }): Promise<{
-  config: OConfig;
+  config: AurotroneConfig;
   configIncludedPaths: string[];
   configDigest?: string;
   rootDigest?: string;

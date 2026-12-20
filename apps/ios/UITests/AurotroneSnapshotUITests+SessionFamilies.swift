@@ -1,12 +1,12 @@
 import XCTest
 
-extension OSnapshotUITests {
+extension AurotroneSnapshotUITests {
     private static let sessionFamiliesTarget = ScreenshotTarget(
         initialTab: "control",
         initialDestination: "sessions",
         name: "session-families")
 
-    private static let sessionFamiliesArguments = ["--o-session-families-fixture", "--o-reset-onboarding"]
+    private static let sessionFamiliesArguments = ["--aurotrone-session-families-fixture", "--aurotrone-reset-onboarding"]
 
     private static func familyKey(_ key: String) -> String {
         "agent:main:family-\(key)"
@@ -72,7 +72,7 @@ extension OSnapshotUITests {
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom != .phone, "Phone Sessions page")
         self.launchApp(
             for: Self.sessionFamiliesTarget,
-            additionalArguments: Self.sessionFamiliesArguments + ["--o-family-unread-failures"])
+            additionalArguments: Self.sessionFamiliesArguments + ["--aurotrone-family-unread-failures"])
         let app = try XCTUnwrap(self.app)
         let more = app.buttons["SessionDashboard.ShowMore.\(Self.familyKey("launch"))"]
         let lastChild = app.buttons["SessionDashboard.Session.\(Self.familyKey("launch-11"))"]

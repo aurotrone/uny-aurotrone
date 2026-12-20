@@ -23,8 +23,8 @@ import {
   type DiagnosticEventPayload,
 } from "../src/infra/diagnostic-events.js";
 import type {
-  OPluginApi,
-  OPluginServiceContextV2,
+  AurotronePluginApi,
+  AurotronePluginServiceContextV2,
 } from "../src/plugin-sdk/plugin-entry.js";
 import {
   createTestPluginApi,
@@ -47,7 +47,7 @@ async function sendTraceRequest(ws: WebSocket, id: string, traceparent: string) 
 }
 
 function rpcMetric(name: string, value?: number, method = "test.trace") {
-  return `o_gateway_rpc_${name}{method="${method}"}${value === undefined ? "" : ` ${value}`}`;
+  return `aurotrone_gateway_rpc_${name}{method="${method}"}${value === undefined ? "" : ` ${value}`}`;
 }
 
 function metricValue(body: string, name: string) {
@@ -68,9 +68,9 @@ async function assertGatewayExporters() {
   let server: Awaited<ReturnType<typeof startTestGatewayServer>> | undefined;
   let ws: WebSocket | undefined;
   let unsubscribe: (() => void) | undefined;
-  let serviceContext: OPluginServiceContextV2 | undefined;
+  let serviceContext: AurotronePluginServiceContextV2 | undefined;
   let prometheus:
-    | Exclude<Parameters<OPluginApi["registerService"]>[0], { apiVersion: 2 | 3 }>
+    | Exclude<Parameters<AurotronePluginApi["registerService"]>[0], { apiVersion: 2 | 3 }>
     | undefined;
   const scheduler = createTestPluginServiceScheduler();
   const cleanupFailures: unknown[] = [];
@@ -98,7 +98,7 @@ async function assertGatewayExporters() {
       owner: { kind: "plugin", pluginId: "synthetic-rpc-proof" },
       defaultScope: "operator.admin",
     }).map((descriptor) => Object.assign(descriptor, { profileAccess: "required" as const }));
-    const services: Parameters<OPluginApi["registerService"]>[0][] = [];
+    const services: Parameters<AurotronePluginApi["registerService"]>[0][] = [];
     prometheusPlugin.register(
       createTestPluginApi({
         registerService: (service) => services.push(service),
@@ -152,7 +152,7 @@ async function assertGatewayExporters() {
     const firstTraceId = "11111111111111111111111111111111";
     const firstTraceparent = `00-${firstTraceId}-1111111111111111-01`;
     const secondTraceId = "22222222222222222222222222222222";
-    const rpcSpanPrefix = "o.gateway.rpc.";
+    const rpcSpanPrefix = "aurotrone.gateway.rpc.";
     const rpcSpans = (traceId?: string) =>
       receiver.capturedSpans.filter(
         (span) => span.name.startsWith(rpcSpanPrefix) && (!traceId || span.traceId === traceId),
@@ -227,9 +227,9 @@ async function assertGatewayExporters() {
     expect(windows.length).toBeGreaterThan(0);
     expect(windows.every((window) => window.trace === undefined)).toBe(true);
     const windowMetrics = (body: string) => ({
-      count: metricValue(body, "o_gateway_event_loop_delay_max_seconds_count"),
-      sum: metricValue(body, "o_gateway_event_loop_delay_max_seconds_sum"),
-      observed: metricValue(body, "o_gateway_event_loop_observed_seconds_total"),
+      count: metricValue(body, "aurotrone_gateway_event_loop_delay_max_seconds_count"),
+      sum: metricValue(body, "aurotrone_gateway_event_loop_delay_max_seconds_sum"),
+      observed: metricValue(body, "aurotrone_gateway_event_loop_observed_seconds_total"),
     });
     const completedWindow = windowMetrics(await scrape());
     expect(completedWindow.count).toBeGreaterThan(0);
@@ -289,7 +289,7 @@ async function assertGatewayExporters() {
       body
         .split("\n")
         .filter(
-          (line) => line.startsWith("o_gateway_rpc_") && line.includes('method="other"'),
+          (line) => line.startsWith("aurotrone_gateway_rpc_") && line.includes('method="other"'),
         )
         .map((line) => line.slice(0, line.lastIndexOf(" ")))
         .toSorted();
@@ -335,14 +335,14 @@ async function assertGatewayExporters() {
     }
     expect(receiver.capturedMetrics.map((metric) => metric.name)).toEqual(
       expect.arrayContaining([
-        "o.gateway.rpc.requests",
-        "o.gateway.rpc.first_response_ms",
-        "o.gateway.rpc.handler_ms",
-        "o.gateway.rpc.admission_ms",
-        "o.gateway.rpc.queue_wait_ms",
-        "o.gateway.rpc.outcomes",
-        "o.gateway.event_loop.delay_max_ms",
-        "o.gateway.event_loop.observed_ms",
+        "aurotrone.gateway.rpc.requests",
+        "aurotrone.gateway.rpc.first_response_ms",
+        "aurotrone.gateway.rpc.handler_ms",
+        "aurotrone.gateway.rpc.admission_ms",
+        "aurotrone.gateway.rpc.queue_wait_ms",
+        "aurotrone.gateway.rpc.outcomes",
+        "aurotrone.gateway.event_loop.delay_max_ms",
+        "aurotrone.gateway.event_loop.observed_ms",
       ]),
     );
     expect(receiver.capturedSpans.some((span) => span.name.includes("event_loop"))).toBe(false);

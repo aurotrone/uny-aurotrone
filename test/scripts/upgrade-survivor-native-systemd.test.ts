@@ -39,11 +39,11 @@ describe("native upgrade survivor", () => {
 
   it("selects sequential systemd cells with restart enabled and the extended-channel hop", () => {
     expect(planNativeUpgradeSurvivor()).toEqual([
-      { flow: "systemd", baseline: "o@2026.10.9", version: "2026.10.9", updateArgs: [] },
+      { flow: "systemd", baseline: "aurotrone@2026.10.9", version: "2026.10.9", updateArgs: [] },
     ]);
     expect(planNativeUpgradeSurvivor({ baselines: ["2026.10.9", "2026.9.36"] })[1]).toEqual({
       flow: "systemd",
-      baseline: "o@2026.9.36",
+      baseline: "aurotrone@2026.9.36",
       version: "2026.9.36",
       updateArgs: ["--channel", "stable"],
     });
@@ -73,17 +73,17 @@ describe("native upgrade survivor", () => {
   });
 
   it("rejects root database access or maintenance while allowing package replacement", () => {
-    const state = "/home/o/.o";
+    const state = "/home/aurotrone/.aurotrone";
     expect(() =>
       assertNativeRootPackageOnly(
-        '123 openat(AT_FDCWD, "/tmp/global/lib/node_modules/o/package.json", O_RDONLY) = 3',
+        '123 openat(AT_FDCWD, "/tmp/global/lib/node_modules/aurotrone/package.json", O_RDONLY) = 3',
         state,
       ),
     ).not.toThrow();
     for (const trace of [
-      `123 openat(AT_FDCWD, "${state}/state/o.sqlite", O_RDONLY) = 3`,
-      `123 openat(AT_FDCWD, "${state}/agents/main/agent/o-agent.sqlite-wal", O_RDWR) = 3`,
-      '123 execve("/tmp/global/bin/o", ["aurotrone", "doctor", "--fix"], []) = 0',
+      `123 openat(AT_FDCWD, "${state}/state/aurotrone.sqlite", O_RDONLY) = 3`,
+      `123 openat(AT_FDCWD, "${state}/agents/main/agent/aurotrone-agent.sqlite-wal", O_RDWR) = 3`,
+      '123 execve("/tmp/global/bin/aurotrone", ["aurotrone", "doctor", "--fix"], []) = 0',
     ]) {
       expect(() => assertNativeRootPackageOnly(trace, state)).toThrow("performed state work");
     }
@@ -94,9 +94,9 @@ describe("native upgrade survivor", () => {
       ActiveState: "active",
       SubState: "running",
       MainPID: "200",
-      FragmentPath: "/home/fixture/.config/systemd/user/o-gateway.service",
+      FragmentPath: "/home/fixture/.config/systemd/user/aurotrone-gateway.service",
       ControlGroup:
-        "/user.slice/user-1001.slice/user@1001.service/app.slice/o-gateway.service",
+        "/user.slice/user-1001.slice/user@1001.service/app.slice/aurotrone-gateway.service",
     };
     const candidate = { version: "2026.10.9", buildId: "candidate-build" };
     const result = {

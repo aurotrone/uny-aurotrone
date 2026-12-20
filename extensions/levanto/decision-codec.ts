@@ -6,7 +6,7 @@ import {
   type DecisionQuestionV2,
   type JsonValue,
   type ProviderDecisionOutcomeV2,
-} from "o/plugin-sdk/decisions";
+} from "aurotrone/plugin-sdk/decisions";
 import type {
   SageBatchRequest,
   SageBatchResponse,

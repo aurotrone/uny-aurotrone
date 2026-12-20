@@ -1,6 +1,6 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { Message } from "o/plugin-sdk/llm";
+import type { Message } from "aurotrone/plugin-sdk/llm";
 import { Type } from "typebox";
 import { describe, expect, it } from "vitest";
 import { runAgentLoop, type AgentEvent } from "../plugin-sdk/agent-core.js";

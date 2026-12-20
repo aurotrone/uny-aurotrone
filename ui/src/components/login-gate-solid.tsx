@@ -413,7 +413,7 @@ function FormBody(props: ViewProps & { feedback: LoginFailureFeedback | null }) 
           <div class="login-gate__docs">
             <a
               class="session-link"
-              href="https://docs.o.ai/web/dashboard"
+              href="https://docs.aurotrone.ai/web/dashboard"
               target={EXTERNAL_LINK_TARGET}
               rel={buildExternalLinkRel()}
             >
@@ -570,7 +570,7 @@ function LoginGateContent(model: () => LoginGateProps, host: LoginGateElement): 
         }
       }}
     >
-      <o-toast-host />
+      <aurotrone-toast-host />
       <div class="login-gate__card" data-mode={feedback()?.placement ?? "form"}>
         <header class="login-gate__brand">
           {brandIcon() === "auro" ? (
@@ -674,7 +674,7 @@ function LoginGateContent(model: () => LoginGateProps, host: LoginGateElement): 
 }
 
 export const LoginGate = defineSolidBridge<BridgeProps>(
-  "o-login-gate",
+  "aurotrone-login-gate",
   (props, host) => <Show when={props.props}>{(model) => LoginGateContent(model, host)}</Show>,
   {
     properties: { props: { default: undefined, attribute: false } },
@@ -685,15 +685,15 @@ export const LoginGate = defineSolidBridge<BridgeProps>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-login-gate": LoginGateElement;
+    "aurotrone-login-gate": LoginGateElement;
   }
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-toast-host": HTMLAttributes<HTMLElementTagNameMap["o-toast-host"]> &
-        Properties<HTMLElementTagNameMap["o-toast-host"]>;
+      "aurotrone-toast-host": HTMLAttributes<HTMLElementTagNameMap["aurotrone-toast-host"]> &
+        Properties<HTMLElementTagNameMap["aurotrone-toast-host"]>;
     }
   }
 }

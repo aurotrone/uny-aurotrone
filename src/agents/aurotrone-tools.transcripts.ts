@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { TranscriptToolCaller } from "../transcripts/provider-types.js";
 import { bindActiveOperatorTurnAuthority } from "./cron-creator-authority-context.js";
 import type { AnyAgentTool } from "./tools/common.js";
@@ -55,7 +55,7 @@ function resolveTranscriptCaller(options: {
 }
 
 export function resolveTranscriptsTool(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   agentId: string,
   options: Parameters<typeof resolveTranscriptCaller>[0] | undefined,
 ): AnyAgentTool | undefined {

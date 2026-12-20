@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { installPluginFromNpmSpec } from "./install.js";
 
 const installedPackageTreePolicySource = `
@@ -31,7 +31,7 @@ export async function createInstalledPackageTreePolicyExec(rootDir: string) {
 export function configWithInstalledPackageTreeBlockPolicy(exec: {
   command: string;
   args: string[];
-}): OConfig {
+}): AurotroneConfig {
   return {
     security: {
       installPolicy: {
@@ -75,7 +75,7 @@ export async function installProjectDependencies(
 }
 
 export async function installNpmPlugin(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   expectedIntegrity?: string;
   npmRoot: string;
   spec: string;

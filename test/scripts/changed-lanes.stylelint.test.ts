@@ -18,7 +18,7 @@ describe("changed Stylelint targets", () => {
     { state: "deleted", deleteTypeScript: true, extension: "tsx" },
   ])("targets CSS with a $state .$extension UI test", ({ deleteTypeScript, extension }) => {
     const typescriptPath = `ui/src/e2e/composer-fixture.e2e.test.${extension}`;
-    const cwd = tempDirs.make("o-changed-stylelint-");
+    const cwd = tempDirs.make("aurotrone-changed-stylelint-");
     for (const file of [typescriptPath, ...cssPaths]) {
       const target = path.join(cwd, file);
       mkdirSync(path.dirname(target), { recursive: true });

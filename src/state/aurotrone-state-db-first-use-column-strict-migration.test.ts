@@ -1,20 +1,20 @@
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
-import { AURO_FIRST_USE_ADDITIVE_STATE_COLUMN_DEFINITIONS as FIRST_USE_COLUMNS } from "./o-state-db-additive-columns.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION as SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { expectRow, expectRows, readRows } from "./o-state-db-fixtures.test-support.js";
+import { AURO_FIRST_USE_ADDITIVE_STATE_COLUMN_DEFINITIONS as FIRST_USE_COLUMNS } from "./aurotrone-state-db-additive-columns.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION as SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { expectRow, expectRows, readRows } from "./aurotrone-state-db-fixtures.test-support.js";
 import {
-  closeOStateDatabaseForTest as closeState,
-  openOStateDatabase as openState,
-  repairOStateDatabaseSchema as repairSchema,
-} from "./o-state-db.js";
-import { AUROTRONE_STATE_SCHEMA_SQL as SCHEMA_SQL } from "./o-state-schema.js";
+  closeAurotroneStateDatabaseForTest as closeState,
+  openAurotroneStateDatabase as openState,
+  repairAurotroneStateDatabaseSchema as repairSchema,
+} from "./aurotrone-state-db.js";
+import { AUROTRONE_STATE_SCHEMA_SQL as SCHEMA_SQL } from "./aurotrone-state-schema.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
   withStateMigrationBackupForTest,
-} from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-schema.test-support.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -94,7 +94,7 @@ it.each(FIRST_USE_COLUMNS)(
 );
 
 it("creates STRICT tables that reject incompatible storage types", () => {
-  const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("o-state-fresh-strict-") } };
+  const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-state-fresh-strict-") } };
   const { db } = openState(options);
   expectRows(
     db,

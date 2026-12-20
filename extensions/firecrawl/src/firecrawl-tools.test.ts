@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { mockPinnedHostnameResolution } from "o/plugin-sdk/test-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { mockPinnedHostnameResolution } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { hangingFetchUntilAbort } from "../../test-support/hanging-fetch.test-support.js";
 import { createStreamingResponse } from "../../test-support/streaming-error-response.js";
@@ -11,8 +11,8 @@ import { captureFirecrawlTools } from "./firecrawl-tools.test-support.js";
 
 function firecrawlConfig(
   config: Record<string, unknown>,
-  overrides: OConfig = {},
-): OConfig {
+  overrides: AurotroneConfig = {},
+): AurotroneConfig {
   return { ...overrides, plugins: { entries: { firecrawl: { config } } } };
 }
 
@@ -133,7 +133,7 @@ describe("firecrawl tools", () => {
 
     const preservedFetchProvider = provider.applySelectionConfig({
       tools: { web: { fetch: { provider: "other" } } },
-    } as OConfig);
+    } as AurotroneConfig);
     expect(preservedFetchProvider.tools?.web?.fetch?.provider).toBe("other");
   });
 
@@ -399,7 +399,7 @@ describe("firecrawl tools", () => {
         success: true,
         data: scrapeData(`# body\n${"x".repeat(2_000)}`),
       });
-      const url = "https://docs.o.ai";
+      const url = "https://docs.aurotrone.ai";
       const input = { url, ...scrapeOptions };
       const result =
         entry === "facade"
@@ -499,7 +499,7 @@ describe("firecrawl tools", () => {
     [
       string,
       { source: "env" | "file"; provider: string; id: string },
-      NonNullable<OConfig["secrets"]>["providers"]?,
+      NonNullable<AurotroneConfig["secrets"]>["providers"]?,
     ]
   >([
     ["unavailable file reference", { source: "file", provider: "vault", id: "/firecrawl/api-key" }],

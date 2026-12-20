@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createLazyImportLoader } from "../../shared/lazy-promise.js";
 import type { SkillSnapshot } from "../types.js";
 
@@ -10,7 +10,7 @@ export async function resolveCronSkillsSnapshot(params: {
   workspaceDir: string;
   executionWorkspaceDir?: string;
   executionWorkspaceFileHost?: "gateway";
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   existingSnapshot?: SkillSnapshot;
   librarySelections?: SkillSnapshot["librarySelections"];

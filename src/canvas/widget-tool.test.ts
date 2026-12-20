@@ -6,14 +6,14 @@ import type { InProcessGatewayCaller } from "../agents/tools/in-process-gateway.
 import type { BoardReport } from "../boards/board-report.js";
 import { readBoardHtml, createTestBoardStore } from "../boards/board-store.test-support.js";
 import { retainLegacyDefaultAgentId } from "../config/legacy.default-agent-owner.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { createBoardHandlers } from "../gateway/server-methods/board.js";
 import type { GatewayRequestContext, RespondFn } from "../gateway/server-methods/types.js";
 import type { WidgetPresenter } from "../plugins/plugin-registration.types.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
 import { readCanvasDocumentHtmlSource, resolveCanvasDocumentsDir } from "./documents.js";
 import {
   asGatewayCaller,
@@ -35,7 +35,7 @@ const { createTool, documentDir, expectNoDocument } = harness;
 function createLiveBoardCaller(
   store: ReturnType<typeof createTestBoardStore>,
   broadcast = vi.fn(),
-  cfg: OConfig = { agents: { entries: { main: {} } } },
+  cfg: AurotroneConfig = { agents: { entries: { main: {} } } },
 ): InProcessGatewayCaller {
   const handlers = createBoardHandlers(store);
   const context = {
@@ -325,7 +325,7 @@ it.each([
     const siblingBefore = await store.getSnapshot(sibling);
     const boardBroadcastScope = { sessionKeys: [sessionKey], agentId };
     const eventSessionKey = sessionKey === "global" ? `agent:${agentId}:global` : sessionKey;
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { main: {}, research: {} } },
       session: { scope: "global" },
     };
@@ -400,7 +400,7 @@ it("hosts sandboxed SVG and keeps pinned network grants out of its inline previe
     capabilities: { netOrigins: ["https://api.open-meteo.com"], tools: ["health", "prompt"] },
   });
   expect(result.view.id).toMatch(/^cv_[a-f0-9]{32}$/);
-  expect(result.view.url).toBe(`/__o__/canvas/documents/${result.view.id}/index.html`);
+  expect(result.view.url).toBe(`/__aurotrone__/canvas/documents/${result.view.id}/index.html`);
   expect(result.presentation).toEqual({
     target: "assistant_message",
     title: "Weather",
@@ -521,8 +521,8 @@ it("pins, updates and reopens a report for a global agent without a document", a
     pluginKind: "session:report",
     props: updated,
   });
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   const snapshot = await callGateway<{ widgets: Array<Record<string, unknown>> }>(
     "board.get",
     target,

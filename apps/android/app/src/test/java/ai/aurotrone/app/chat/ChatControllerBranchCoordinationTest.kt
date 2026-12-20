@@ -1,9 +1,9 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
-import ai.o.app.gateway.ErrorShape
-import ai.o.app.gateway.GatewayRequestOutcomeUnknown
-import ai.o.app.gateway.GatewayRequestRejected
-import ai.o.app.ui.chat.outboxItemsForSession
+import ai.aurotrone.app.gateway.ErrorShape
+import ai.aurotrone.app.gateway.GatewayRequestOutcomeUnknown
+import ai.aurotrone.app.gateway.GatewayRequestRejected
+import ai.aurotrone.app.ui.chat.outboxItemsForSession
 import androidx.room3.Room
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher

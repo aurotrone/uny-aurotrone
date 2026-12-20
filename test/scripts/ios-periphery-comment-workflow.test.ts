@@ -73,7 +73,7 @@ const previousComments = (
 ): [ExistingComment] => [
   {
     id: 99,
-    body: `<!-- o-${platform.toLowerCase()}-periphery-dead-code -->\nprevious findings`,
+    body: `<!-- aurotrone-${platform.toLowerCase()}-periphery-dead-code -->\nprevious findings`,
     user: { login },
   },
 ];
@@ -189,7 +189,7 @@ async function runCommenter(
     head_sha: "head-sha",
     id: 12345,
     pull_requests: [{ number: 123 }],
-    repository: { full_name: "o/o" },
+    repository: { full_name: "aurotrone/aurotrone" },
     run_attempt: 2,
     run_number: 8,
     workflow_id: 999,
@@ -229,7 +229,7 @@ async function runCommenter(
       options.commentErrorStatus &&
       (!options.commentErrorPlatform ||
         body.includes(
-          `<!-- o-${options.commentErrorPlatform.toLowerCase()}-periphery-dead-code -->`,
+          `<!-- aurotrone-${options.commentErrorPlatform.toLowerCase()}-periphery-dead-code -->`,
         ))
     ) {
       throw Object.assign(new Error("comment write failed"), {
@@ -349,8 +349,8 @@ async function runCommenter(
               base: {
                 repo: {
                   full_name: after
-                    ? (options.liveRepositoryAfter ?? "o/o")
-                    : "o/o",
+                    ? (options.liveRepositoryAfter ?? "aurotrone/aurotrone")
+                    : "aurotrone/aurotrone",
                 },
               },
               draft: after ? (options.liveDraftAfter ?? draft) : draft,
@@ -866,7 +866,7 @@ it("publishes the iOS report even when the first app report is successful withou
     { name: "macos-periphery-dead-code-12345-2" },
   );
   expect(result.createdBodies).toHaveLength(1);
-  expect(result.createdBodies[0]).toContain("<!-- o-ios-periphery-dead-code -->");
+  expect(result.createdBodies[0]).toContain("<!-- aurotrone-ios-periphery-dead-code -->");
   expect(result.createdBodies[0]).toContain("unusedSyntheticFunction");
   expect(result.downloadCount).toBe(2);
 });
@@ -1112,8 +1112,8 @@ it.each(["macOS", "iOS"] as const)(
     expect(result.createdBodies).toHaveLength(1);
     expect(result.createdBodies[0]).toContain(
       failedPlatform === "macOS"
-        ? "<!-- o-ios-periphery-dead-code -->"
-        : "<!-- o-macos-periphery-dead-code -->",
+        ? "<!-- aurotrone-ios-periphery-dead-code -->"
+        : "<!-- aurotrone-macos-periphery-dead-code -->",
     );
     expect(result.error).toBeInstanceOf(AggregateError);
     expect(result.core.errors).toEqual([
@@ -1144,8 +1144,8 @@ it.each(["macOS", "iOS"] as const)(
     expect(result.createdBodies).toHaveLength(1);
     expect(result.createdBodies[0]).toContain(
       failedPlatform === "macOS"
-        ? "<!-- o-ios-periphery-dead-code -->"
-        : "<!-- o-macos-periphery-dead-code -->",
+        ? "<!-- aurotrone-ios-periphery-dead-code -->"
+        : "<!-- aurotrone-macos-periphery-dead-code -->",
     );
     expect(result.error).toBeInstanceOf(AggregateError);
     expect(result.core.errors).toEqual([

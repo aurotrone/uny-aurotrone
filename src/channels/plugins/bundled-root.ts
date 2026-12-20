@@ -1,10 +1,10 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolveOPackageRootSync } from "../../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
 import { resolveBundledPluginsDir } from "../../plugins/bundled-dir.js";
 
 const AUROTRONE_PACKAGE_ROOT =
-  resolveOPackageRootSync({
+  resolveAurotronePackageRootSync({
     argv1: process.argv[1],
     cwd: process.cwd(),
     moduleUrl: import.meta.url.startsWith("file:") ? import.meta.url : undefined,

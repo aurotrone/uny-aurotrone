@@ -4,9 +4,9 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../../packages/gateway-protocol/src/client-info.js";
 import type { EventFrame } from "../../packages/gateway-protocol/src/index.js";
-import { createOTestInstance } from "../../test/helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
 import { isLiveTestEnabled } from "../agents/live-test-helpers.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { loadSqliteTrajectoryRuntimeEvents } from "../trajectory/runtime-store.sqlite.js";
 import type { TrajectoryBundleManifest } from "../trajectory/types.js";
 import type { GatewayClient } from "./client.js";
@@ -67,7 +67,7 @@ function liveGatewayConfig(params: {
   port: number;
   token: string;
   workspace: string;
-}): OConfig {
+}): AurotroneConfig {
   return {
     gateway: {
       mode: "local",
@@ -395,7 +395,7 @@ describeLive("gateway live trajectory export", () => {
     "exports a combined runtime and transcript trajectory bundle through the live gateway",
     async ({ onTestFinished, signal }) => {
       const modelKey = process.env.AUROTRONE_LIVE_CODEX_HARNESS_MODEL ?? DEFAULT_CODEX_MODEL;
-      const instance = await createOTestInstance({
+      const instance = await createAurotroneTestInstance({
         name: "trajectory-export-live",
         signal,
         state: { layout: "state-only" },

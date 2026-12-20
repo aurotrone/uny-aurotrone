@@ -1,7 +1,7 @@
-import { captureRuntimeConfigAsyncReader } from "o/plugin-sdk/runtime-config-snapshot";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { publishSessionTranscriptUpdateByIdentity } from "o/plugin-sdk/session-transcript-runtime";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { publishSessionTranscriptUpdateByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryEmbeddingOperationError } from "./manager-embedding-errors.js";
 import {
@@ -12,12 +12,12 @@ import {
 const { activity } = await vi.hoisted(() => import("./agent-activity.test-support.js"));
 
 describe("session index scheduling", () => {
-  let testState: OTestState;
+  let testState: AurotroneTestState;
   let harness: SessionStartupCatchupHarness;
 
   beforeEach(async () => {
-    testState = await createOTestState({
-      prefix: "o-session-scheduling-",
+    testState = await createAurotroneTestState({
+      prefix: "aurotrone-session-scheduling-",
       layout: "state-only",
     });
     await captureRuntimeConfigAsyncReader()();

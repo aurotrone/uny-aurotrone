@@ -4,9 +4,9 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  createOAgentDatabasePathMatcher as createMatcher,
-  isSameOAgentDatabasePath as samePath,
-} from "./o-agent-db.paths.js";
+  createAurotroneAgentDatabasePathMatcher as createMatcher,
+  isSameAurotroneAgentDatabasePath as samePath,
+} from "./aurotrone-agent-db.paths.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(() => {
@@ -19,7 +19,7 @@ let stateDir: string;
 let matcher: ReturnType<typeof createMatcher>;
 let key: ReturnType<typeof matcher.createIndex>;
 beforeEach(() => {
-  stateDir = fs.realpathSync(tempDirs.make("o-alias-"));
+  stateDir = fs.realpathSync(tempDirs.make("aurotrone-alias-"));
   matcher = createMatcher();
   key = matcher.createIndex();
 });

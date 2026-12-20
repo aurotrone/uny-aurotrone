@@ -83,7 +83,7 @@ describe("chat transcript cache", () => {
             role,
             content,
             timestamp,
-            ...(role === "user" ? { __o: { id, idempotencyKey: `${runId}:user` } } : {}),
+            ...(role === "user" ? { __aurotrone: { id, idempotencyKey: `${runId}:user` } } : {}),
           },
         },
       ],

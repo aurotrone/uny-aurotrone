@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 async function runtime(source: string) {
-  const executable = path.join(directories.make("o-runtime-"), "node");
+  const executable = path.join(directories.make("aurotrone-runtime-"), "node");
   await fs.writeFile(executable, `#!/bin/sh\n${source}\n`, { mode: 0o700 });
   process.execPath = executable;
   return executable;

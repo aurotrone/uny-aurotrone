@@ -3,7 +3,7 @@ import path from "node:path";
 import { withTempWorkspace } from "@aurotrone/fs-safe/temp";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { Client } from "pg";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getScopedDatabaseEngineSelection } from "../infra/database-engine/context.js";
 import { readBackupEngineImage } from "../infra/database-engine/physical-store-inspection.js";
 import { readBackupEngine, type BackupEngine } from "../infra/database-engine/physical-store.js";
@@ -38,7 +38,7 @@ import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { readSqliteSchemaObjects } from "../infra/sqlite-schema-admission.js";
 import { quoteSqliteIdentifier as quote } from "../infra/sqlite-schema-sql.js";
 import { createVerifiedSqliteSnapshot } from "../infra/sqlite-snapshot.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import {
   assertPluginCohortDatabaseRestoreRecords,
   assertPluginCohortDatabaseRestoreMigrations,
@@ -90,7 +90,7 @@ export async function verifyMatchedPostgresBackup(
 }
 
 async function inspectHeldAnchor(handle: FileHandle) {
-  const workspace = { rootDir: resolvePreferredOTmpDir(), prefix: "o-anchor-" };
+  const workspace = { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "aurotrone-anchor-" };
   return await withTempWorkspace(workspace, async ({ dir }) => {
     const file = path.join(dir, "anchor.sqlite");
     {
@@ -109,7 +109,7 @@ export async function capturePostgresBackupInWorker(params: {
   sourcePath: string;
   directory: string;
   profile: PostgresExportEnvelope["profile"];
-  config: OConfig;
+  config: AurotroneConfig;
   pluginOwners?: DatabasePortPluginOwners;
   assertCurrent: () => void;
   gitIdentity?: GitBackupIdentity;
@@ -171,7 +171,7 @@ async function hasPostgresHistoryTable(client: Client, namespace: string): Promi
     `SELECT h.relkind AS kind
        FROM pg_catalog.pg_namespace n
        JOIN pg_catalog.pg_class m ON m.relnamespace = n.oid
-         AND m.relname = 'o_schema_meta' AND m.relkind = 'r'
+         AND m.relname = 'aurotrone_schema_meta' AND m.relkind = 'r'
        LEFT JOIN pg_catalog.pg_class h ON h.relnamespace = n.oid AND h.relname = 'update_runs'
       WHERE n.nspname = $1
         AND pg_catalog.has_schema_privilege(n.oid, 'USAGE')`,
@@ -252,7 +252,7 @@ async function inspectRollbackHistory(
 export async function preparePostgresRestoreInWorker(params: {
   directory: string;
   anchorPath: string;
-  config: OConfig;
+  config: AurotroneConfig;
   profile: PostgresExportEnvelope["profile"];
   expectedSource?: { storeId: string; namespace: string };
   pluginOwners?: DatabasePortPluginOwners;
@@ -413,7 +413,7 @@ function requirePostgresUpgradeAnchor(sourcePath: string) {
 
 export async function inspectPostgresUpgrade(
   anchor: Extract<BackupEngine, { engine: "postgres" }>,
-  config: OConfig,
+  config: AurotroneConfig,
 ) {
   return withDatabasePortConnection(config, async (client) => {
     const { store: family, version, minReader } = await readPostgresStoreMetadata(client, anchor);
@@ -454,7 +454,7 @@ export async function inspectPostgresUpgrade(
 
 export async function preflightPostgresUpgradeInWorker(params: {
   sourcePaths: string[];
-  config: OConfig;
+  config: AurotroneConfig;
 }) {
   for (const sourcePath of params.sourcePaths) {
     const anchor = requirePostgresUpgradeAnchor(sourcePath);
@@ -488,7 +488,7 @@ export async function preflightPostgresUpgradeInWorker(params: {
 export async function clonePostgresUpgradeInWorker(params: {
   sourcePath: string;
   anchorPath: string;
-  config: OConfig;
+  config: AurotroneConfig;
   assertCurrent: () => void;
 }) {
   params.assertCurrent();
@@ -520,7 +520,7 @@ export async function clonePostgresUpgradeInWorker(params: {
     try {
       params.assertCurrent();
       using privateAnchor = openNodeSqliteDatabase(params.anchorPath);
-      privateAnchor.prepare("UPDATE o_engine_anchor SET schema = ?").run(namespace);
+      privateAnchor.prepare("UPDATE aurotrone_engine_anchor SET schema = ?").run(namespace);
       return { namespace };
     } catch (error) {
       await discardPostgresNamespace(client, namespace);
@@ -539,7 +539,7 @@ export async function clonePostgresUpgradeInWorker(params: {
 
 export async function retirePostgresUpgradeInWorker(params: {
   anchorPath: string;
-  config: OConfig;
+  config: AurotroneConfig;
   activeAnchors: string[];
 }) {
   const anchor = requirePostgresUpgradeAnchor(params.anchorPath);
@@ -569,29 +569,29 @@ type PostgresUpgradeRetirement = Parameters<typeof retirePostgresUpgradeInWorker
 export type Capture = Parameters<typeof capturePostgresBackupInWorker>[0];
 export type Restore = Parameters<typeof preparePostgresRestoreInWorker>[0];
 export type BackupTask =
-  | { operation: "preflight-upgrade"; params: { sourcePaths: string[]; config: OConfig } }
+  | { operation: "preflight-upgrade"; params: { sourcePaths: string[]; config: AurotroneConfig } }
   | { operation: "clone-upgrade"; params: Omit<PostgresUpgradeClone, "assertCurrent"> }
   | { operation: "retire-upgrade"; params: PostgresUpgradeRetirement }
-  | { operation: "discard"; params: { config: OConfig; namespaces: string[] } }
+  | { operation: "discard"; params: { config: AurotroneConfig; namespaces: string[] } }
   | { operation: "capture"; params: Omit<Capture, "assertCurrent"> }
   | { operation: "restore"; params: Omit<Restore, "assertCurrent"> }
   | {
       operation: "family";
       params: {
         sourcePath: string;
-        config: OConfig;
+        config: AurotroneConfig;
         pluginOwners?: DatabasePortPluginOwners;
       };
     }
   | {
       operation: "prune";
-      params: { sourcePath: string; config: OConfig; directoryPrefix: string };
+      params: { sourcePath: string; config: AurotroneConfig; directoryPrefix: string };
     }
   | {
       operation: "fingerprint";
       params: {
         sourcePath: string;
-        config: OConfig;
+        config: AurotroneConfig;
         pluginOwners?: DatabasePortPluginOwners;
       };
     };

@@ -337,7 +337,7 @@ for ((index = 0; index < run_count; index += 1)); do
     --arg trusted_workflow_ref "$TRUSTED_WORKFLOW_REF" \
     --arg verifier_sha "$VERIFIER_SOURCE_SHA" '
       . as $record
-      | .schema == "o.release-validation-evidence/v4"
+      | .schema == "aurotrone.release-validation-evidence/v4"
       and .valid == true
       and .repository == $repo
       and .producerOnTrustedMainLineage == false

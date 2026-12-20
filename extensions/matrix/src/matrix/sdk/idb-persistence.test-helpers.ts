@@ -1,5 +1,5 @@
 import { indexedDB } from "fake-indexeddb";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
 
 export function requestResult<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {

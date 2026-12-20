@@ -5,7 +5,7 @@ import { writeJsonFile } from "../../test/helpers/temp-repo.js";
 import { resolveSharedMainAuthAgentDir } from "../agents/auth-profiles/shared-main-dir.js";
 import { loadAgentRuntimePluginRegistryHandle } from "../agents/runtime-plugins.js";
 import { createPluginMetadataSnapshot } from "../config/plugin-auto-enable.test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadGatewayPlugins } from "../gateway/server-plugins.js";
 import { prepareGatewayPluginBootstrap } from "../gateway/server-startup-plugins.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -16,7 +16,7 @@ import {
 } from "./capability-provider-runtime.js";
 import { setCurrentPluginMetadataSnapshot } from "./current-plugin-metadata.test-support.js";
 import * as discovery from "./discovery.js";
-import { loadOPlugins } from "./loader.js";
+import { loadAurotronePlugins } from "./loader.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   EMPTY_PLUGIN_SCHEMA,
@@ -86,7 +86,7 @@ export default { id: "${id}", register(api) {
     filename: "index.ts",
     body: body("source"),
   });
-  const manifestPath = path.join(plugin.dir, "o.plugin.json");
+  const manifestPath = path.join(plugin.dir, "aurotrone.plugin.json");
   writeJsonFile(manifestPath, { id, configSchema: EMPTY_PLUGIN_SCHEMA, contracts });
   const writeEntryPackage = (dir: string, entry: string) =>
     writeJsonFile(path.join(dir, "package.json"), { aurotrone: { extensions: [`./${entry}`] } });
@@ -102,7 +102,7 @@ export default { id: "${id}", register(api) {
     body: 'module.exports = { id: "fixture-seed", register() {} };',
   });
   writeEntryPackage(seed.dir, "index.cjs");
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { defaults: { workspace: workspaceDir } },
     plugins: { enabled: false },
   };
@@ -203,7 +203,7 @@ afterAll(() => {
 });
 
 function patchManifest(dir: string, patch: object) {
-  const file = path.join(dir, "o.plugin.json");
+  const file = path.join(dir, "aurotrone.plugin.json");
   writeJsonFile(file, { ...JSON.parse(fs.readFileSync(file, "utf8")), ...patch });
 }
 
@@ -489,7 +489,7 @@ describe("capability loading from a Gateway generation", () => {
         log,
       });
       setCurrentPluginMetadataSnapshot(bootstrap.pluginMetadataSnapshot, fixture);
-      const discover = vi.spyOn(discovery, "discoverOPlugins");
+      const discover = vi.spyOn(discovery, "discoverAurotronePlugins");
       const readManifests = vi.spyOn(manifests, "loadPluginManifestRegistryCore");
       inRegistry(bootstrap.pluginRegistry, () => {
         const providers = fixture.providers(key);
@@ -534,7 +534,7 @@ describe("capability loading from a Gateway generation", () => {
     declareCapabilityCatalog(fixture);
     publishMetadata(fixture);
     const registry = await loadGatewayGeneration(fixture);
-    const other = loadOPlugins({
+    const other = loadAurotronePlugins({
       config: { ...fixture.config, plugins: { entries: { [id]: { enabled: true } } } },
       onlyPluginIds: [id],
     });

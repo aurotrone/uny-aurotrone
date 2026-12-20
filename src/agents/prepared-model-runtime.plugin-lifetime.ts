@@ -78,7 +78,7 @@ type PreparedPluginGenerationResources = Pick<
   "pluginMetadataSnapshot" | "pluginRegistry" | "inboundPluginRegistry"
 >;
 const { generations, active, retirements, publications } = resolveGlobalSingleton(
-  Symbol.for("o.preparedPluginLifetimes"),
+  Symbol.for("aurotrone.preparedPluginLifetimes"),
   () => ({
     generations: new WeakMap<PreparedPluginGenerationResources, Lifetime>(),
     active: new Set<Lifetime>(),

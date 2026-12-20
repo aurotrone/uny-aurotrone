@@ -9,7 +9,7 @@ import type {
   ConfigIoFactoryOptions,
   ReadConfigFileSnapshotForWriteResult,
 } from "../config/io.types.js";
-import { withOStateDatabaseReadSnapshot } from "../state/o-state-db-readonly.js";
+import { withAurotroneStateDatabaseReadSnapshot } from "../state/aurotrone-state-db-readonly.js";
 import { selectDatabaseEngine } from "./database-engine/registry.js";
 import { openLocalFileSafely } from "./fs-safe.js";
 
@@ -132,7 +132,7 @@ export async function resolveBackupConfigCapture(
         snapshot.sourceConfig,
       ) === "postgres" && options.pluginValidation === "core-only"
         ? read()
-        : withOStateDatabaseReadSnapshot(read, { env: options.env }));
+        : withAurotroneStateDatabaseReadSnapshot(read, { env: options.env }));
       if (
         current.snapshot.exists !== snapshot.exists ||
         current.snapshot.raw !== snapshot.raw ||

@@ -3,7 +3,7 @@ import { withSessionEntryReadOnlyInWorker } from "../../config/sessions/session-
 import { sessionEntryMatchesScopedAccess } from "../../config/sessions/session-entry-view.js";
 import { isPerAgentSessionStoreConfig } from "../../config/sessions/session-store-config.js";
 import { resolvePersistedSessionStoreOwnerForKey } from "../../config/sessions/session-store-owner.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
 import {
   captureSessionTarget,
@@ -12,7 +12,7 @@ import {
 import { resolveSessionAgentIds } from "../agent-scope.js";
 
 export function resolveSessionToolTargetAgentId(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   targetSessionKey: string;
   resolvedAgentId?: string;
   requesterAgentId?: string;
@@ -34,7 +34,7 @@ export function resolveSessionToolTargetAgentId(params: {
 }
 
 export async function runWithScopedSessionAccess<T>(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   storePath?: string;
   expectedSessionId?: string;

@@ -10,7 +10,7 @@ import {
   findConfiguredProviderModel,
   projectModelProviderConfig,
 } from "../../config/model-provider-config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { planEffectiveModelCatalogRows } from "../../model-catalog/index.js";
 import { normalizePluginsConfig } from "../../plugins/config-state.js";
 import { getCurrentPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-snapshot.js";
@@ -80,13 +80,13 @@ type StaticCatalogPlugin = Parameters<
 >[0]["registry"]["plugins"][number];
 
 type BundledStaticCatalogParams = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   metadataSnapshot?: PluginMetadataSnapshot;
   workspaceDir?: string;
 };
 
-const defaultBundledStaticCatalogConfig: OConfig = {};
+const defaultBundledStaticCatalogConfig: AurotroneConfig = {};
 
 function resolveBundledStaticCatalogMetadataSnapshot(
   params: BundledStaticCatalogParams,

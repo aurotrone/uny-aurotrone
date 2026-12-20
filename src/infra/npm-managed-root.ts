@@ -18,7 +18,7 @@ import {
   readRootOverrideSpec,
 } from "./npm-managed-root-overrides.js";
 import type { NpmSpecResolution, ParsedRegistryNpmSpec } from "./npm-registry-spec.js";
-import { resolveOPackageRootSync } from "./o-root.js";
+import { resolveAurotronePackageRootSync } from "./aurotrone-root.js";
 import { isPackageDependencyName } from "./package-json.js";
 import { createSafeNpmInstallArgs, createSafeNpmInstallEnv } from "./safe-package-install.js";
 import { UPDATE_NETWORK_TIMEOUT_MS } from "./update-network-budget.js";
@@ -56,7 +56,7 @@ type ManagedNpmRootLogger = {
 
 type ManagedNpmRootRunCommand = typeof runCommandWithTimeout;
 
-type ManagedNpmRootOHostState = "none" | "managed-active-host" | "linked-active-host";
+type ManagedNpmRootAurotroneHostState = "none" | "managed-active-host" | "linked-active-host";
 
 function readDependencyRecord(value: unknown): Record<string, string> {
   return filterStringRecord(value) ?? {};
@@ -194,8 +194,8 @@ function applyManagedNpmRootOverrides(params: {
   return { overrides, managedOverrideKeys };
 }
 
-export async function readOManagedNpmRootOverrides(): Promise<Record<string, unknown>> {
-  const packageRoot = resolveOPackageRootSync({
+export async function readAurotroneManagedNpmRootOverrides(): Promise<Record<string, unknown>> {
+  const packageRoot = resolveAurotronePackageRootSync({
     argv1: process.argv[1],
     moduleUrl: import.meta.url,
     cwd: process.cwd(),
@@ -571,7 +571,7 @@ async function collectNpmResolvedManagedNpmRootPeerDependencyPins(params: {
     }
     delete dependencies[packageName];
   }
-  const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-managed-peer-plan-"));
+  const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-managed-peer-plan-"));
   try {
     delete dependencies.aurotrone;
     await writeJson(
@@ -588,7 +588,7 @@ async function collectNpmResolvedManagedNpmRootPeerDependencyPins(params: {
       .cp(path.join(params.npmRoot, "package-lock.json"), tempLockPath, { recursive: true })
       .catch(ignoreMissingPath);
     await scrubHostPeerFromTempPackageLock(tempLockPath);
-    for (const name of [".npmrc", "_o-pack-archives"]) {
+    for (const name of [".npmrc", "_aurotrone-pack-archives"]) {
       await fs
         .cp(path.join(params.npmRoot, name), path.join(tempRoot, name), { recursive: true })
         .catch(ignoreMissingPath);
@@ -720,7 +720,7 @@ export async function syncManagedNpmRootPeerDependencies(params: {
   return changed;
 }
 
-export async function repairManagedNpmRootOPeer(params: {
+export async function repairManagedNpmRootAurotronePeer(params: {
   npmRoot: string;
   timeoutMs?: number;
   workTimeoutMs?: number | null;
@@ -729,7 +729,7 @@ export async function repairManagedNpmRootOPeer(params: {
 }): Promise<boolean> {
   await fs.mkdir(params.npmRoot, { recursive: true });
 
-  const activeHostState = await readManagedNpmRootOHostState(params.npmRoot);
+  const activeHostState = await readManagedNpmRootAurotroneHostState(params.npmRoot);
   if (activeHostState === "managed-active-host") {
     return false;
   }
@@ -738,7 +738,7 @@ export async function repairManagedNpmRootOPeer(params: {
   const manifest = await readManagedNpmRootManifest(manifestPath);
   const dependencies = readDependencyRecord(manifest.dependencies);
   const hasManifestDependency = "aurotrone" in dependencies;
-  const hasLockDependency = await managedNpmRootLockfileHasOPeer(params.npmRoot);
+  const hasLockDependency = await managedNpmRootLockfileHasAurotronePeer(params.npmRoot);
   const hasPackageDir =
     (await fs
       .lstat(path.join(params.npmRoot, "node_modules", "aurotrone"))
@@ -749,7 +749,7 @@ export async function repairManagedNpmRootOPeer(params: {
   }
 
   if (preserveActiveHostLink) {
-    await scrubManagedNpmRootOPeer({
+    await scrubManagedNpmRootAurotronePeer({
       npmRoot: params.npmRoot,
       preservePackageDir: true,
     });
@@ -792,14 +792,14 @@ export async function repairManagedNpmRootOPeer(params: {
     );
   }
 
-  await scrubManagedNpmRootOPeer({ npmRoot: params.npmRoot });
+  await scrubManagedNpmRootAurotronePeer({ npmRoot: params.npmRoot });
   return true;
 }
 
-async function readManagedNpmRootOHostState(
+async function readManagedNpmRootAurotroneHostState(
   npmRoot: string,
-): Promise<ManagedNpmRootOHostState> {
-  const packageRoot = resolveOPackageRootSync({
+): Promise<ManagedNpmRootAurotroneHostState> {
+  const packageRoot = resolveAurotronePackageRootSync({
     argv1: process.argv[1],
     moduleUrl: import.meta.url,
     cwd: process.cwd(),
@@ -808,11 +808,11 @@ async function readManagedNpmRootOHostState(
     return "none";
   }
 
-  const managedOPackageDir = path.join(npmRoot, "node_modules", "aurotrone");
+  const managedAurotronePackageDir = path.join(npmRoot, "node_modules", "aurotrone");
   const [hostPackageRoot, managedPackageRoot, managedPackageStat] = await Promise.all([
     fs.realpath(packageRoot).catch(ignoreMissingPath),
-    fs.realpath(managedOPackageDir).catch(ignoreMissingPath),
-    fs.lstat(managedOPackageDir).catch(ignoreMissingPath),
+    fs.realpath(managedAurotronePackageDir).catch(ignoreMissingPath),
+    fs.lstat(managedAurotronePackageDir).catch(ignoreMissingPath),
   ]);
   if (hostPackageRoot === undefined || hostPackageRoot !== managedPackageRoot) {
     return "none";
@@ -820,30 +820,30 @@ async function readManagedNpmRootOHostState(
   return managedPackageStat?.isSymbolicLink() ? "linked-active-host" : "managed-active-host";
 }
 
-function AurotroneLockEntries(
+function openAuroLockEntries(
   lockfile: ManagedNpmRootLockfile,
 ): Array<[Record<string, unknown>, string]> {
   const entries: Array<[unknown, string]> = [];
   if (isRecord(lockfile.packages)) {
     const root = lockfile.packages[""];
     entries.push([isRecord(root) ? root.dependencies : undefined, "aurotrone"]);
-    entries.push([lockfile.packages, "node_modules/o"]);
+    entries.push([lockfile.packages, "node_modules/aurotrone"]);
   }
   entries.push([lockfile.dependencies, "aurotrone"]);
   return entries.filter((entry): entry is [Record<string, unknown>, string] => isRecord(entry[0]));
 }
 
-async function managedNpmRootLockfileHasOPeer(npmRoot: string): Promise<boolean> {
+async function managedNpmRootLockfileHasAurotronePeer(npmRoot: string): Promise<boolean> {
   const lockPath = path.join(npmRoot, "package-lock.json");
   try {
     const parsed = JSON.parse(await fs.readFile(lockPath, "utf8")) as ManagedNpmRootLockfile;
-    return AurotroneLockEntries(parsed).some(([record, key]) => key in record);
+    return openAuroLockEntries(parsed).some(([record, key]) => key in record);
   } catch (err) {
     return ignoreMissingPath(err) ?? false;
   }
 }
 
-async function scrubManagedNpmRootOPeer(params: {
+async function scrubManagedNpmRootAurotronePeer(params: {
   npmRoot: string;
   preservePackageDir?: boolean;
 }): Promise<void> {
@@ -863,7 +863,7 @@ async function scrubManagedNpmRootOPeer(params: {
   try {
     const parsed = JSON.parse(await fs.readFile(lockPath, "utf8")) as ManagedNpmRootLockfile;
     let lockChanged = false;
-    for (const [record, key] of AurotroneLockEntries(parsed)) {
+    for (const [record, key] of openAuroLockEntries(parsed)) {
       if (key in record) {
         delete record[key];
         lockChanged = true;
@@ -876,13 +876,13 @@ async function scrubManagedNpmRootOPeer(params: {
     ignoreMissingPath(err);
   }
 
-  const oPackageDir = path.join(params.npmRoot, "node_modules", "aurotrone");
-  if (!params.preservePackageDir && (await fs.lstat(oPackageDir).catch(ignoreMissingPath))) {
-    await fs.rm(oPackageDir, { recursive: true, force: true });
+  const aurotronePackageDir = path.join(params.npmRoot, "node_modules", "aurotrone");
+  if (!params.preservePackageDir && (await fs.lstat(aurotronePackageDir).catch(ignoreMissingPath))) {
+    await fs.rm(aurotronePackageDir, { recursive: true, force: true });
   }
   const binDir = path.join(params.npmRoot, "node_modules", ".bin");
   await Promise.all(
-    ["aurotrone", "o.cmd", "o.ps1"].map((binName) =>
+    ["aurotrone", "aurotrone.cmd", "aurotrone.ps1"].map((binName) =>
       fs.rm(path.join(binDir, binName), { force: true }),
     ),
   );

@@ -8,7 +8,7 @@ metadata:
       revision: 28093c2ab78246e82ffa5c3c2423e07d158fc16b
     - uri: https://github.com/aurotrone/aurotrone/blob/28093c2ab78246e82ffa5c3c2423e07d158fc16b/src/plugins/provider-claude-thinking.ts#L76-L84
       revision: 28093c2ab78246e82ffa5c3c2423e07d158fc16b
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [vercel-ai-gateway]
   runtimes: [embedded]

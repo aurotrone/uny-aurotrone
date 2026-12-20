@@ -27,8 +27,8 @@ import { resolveActiveReplyOperationForSessionId } from "../sessions/session-con
 import { steerSessionControllerOperation } from "../sessions/session-controller.steer.js";
 import { bindUserTurnPromptReactionSource } from "../sessions/user-turn-transcript-admission.js";
 import { createUserTurnTranscriptRecorder } from "../sessions/user-turn-transcript.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "./admitted-run-context.js";
 import { bindSessionMcpRuntimeTestScheduler } from "./agent-bundle-mcp-manager.test-support.js";
 import { disposeAllSessionMcpRuntimes, peekSessionMcpRuntime } from "./agent-bundle-mcp-tools.js";
@@ -104,14 +104,14 @@ it.for(cases)(
   { timeout: PROMPT_CACHE_TEST_TIMEOUT_MS },
   async ([api, provider, model, route], { signal, onTestFinished }) => {
     const responses = api === "openai-responses";
-    const journey = withOTestState({ label: `prompt-cache-${route}` }, async (state) => {
+    const journey = withAurotroneTestState({ label: `prompt-cache-${route}` }, async (state) => {
       await bindSessionMcpRuntimeTestScheduler();
       const mcp = await startPromptCacheMcpServer(signal);
       try {
         const pluginDir = state.path("cache-plugin");
         await fs.mkdir(pluginDir, { recursive: true });
         await fs.writeFile(
-          path.join(pluginDir, "o.plugin.json"),
+          path.join(pluginDir, "aurotrone.plugin.json"),
           JSON.stringify({
             id: "cache-proof",
             activation: { onStartup: true },
@@ -158,7 +158,7 @@ it.for(cases)(
           agentId: "main",
           sessionId,
           sessionKey,
-          storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+          storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
         };
         await upsertSessionEntryCore(target, { sessionId, updatedAt: 1 });
         const host = getAiTransportHost();
@@ -331,7 +331,7 @@ it.for(cases)(
             }
             if (turn === 7) {
               clearEmbeddedSessionPromptStates([sessionId]);
-              await closeOAgentDatabasesAsync(state.stateDir);
+              await closeAurotroneAgentDatabasesAsync(state.stateDir);
             }
             const runId = `${sessionId}-turn-${turn}`;
             const provenance =

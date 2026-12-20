@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { listDirectoryTreeStrict, root } from "o/plugin-sdk/file-access-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { listDirectoryTreeStrict, root } from "aurotrone/plugin-sdk/file-access-runtime";
 import {
   listSkillCopyFiles,
   listSkillFiles,
@@ -17,12 +17,12 @@ import {
   splitSkillFrontmatter,
   validateSkillFile,
   writeSkillFile,
-} from "o/plugin-sdk/skill-authoring-runtime";
+} from "aurotrone/plugin-sdk/skill-authoring-runtime";
 import {
   pathExists,
   listWorkshopChanges,
   type WorkshopChange,
-} from "o/plugin-sdk/skill-workshop-host-runtime";
+} from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
 import { resolveSkillWorkshopConfig } from "./config.js";
 import { recoverDetachedRestore } from "./restore-undo-recovery.js";
 import {
@@ -62,7 +62,7 @@ const ARCHIVE_DIR = ".archive";
 export const NEW_SKILL_NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,62}$/;
 export const EXISTING_SKILL_NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,254}$/;
 
-function resolveSkillPaths(config: OConfig, agentId: string, name: string): SkillPaths {
+function resolveSkillPaths(config: AurotroneConfig, agentId: string, name: string): SkillPaths {
   if (!EXISTING_SKILL_NAME_PATTERN.test(name)) {
     throw new WorkshopWriteError(
       `Invalid skill name "${name}": use lowercase letters, digits, or hyphens, starting with a letter or digit (e.g. "deploy-staging").`,
@@ -88,7 +88,7 @@ export function normalizeWorkshopFilePath(filePath: string | undefined): string 
 }
 
 export function validateWorkshopSkillFile(
-  config: OConfig,
+  config: AurotroneConfig,
   name: string,
   filePath: string,
   content: string,
@@ -116,14 +116,14 @@ function toWorkshopWriteError(error: unknown, filePath: string): unknown {
   return new WorkshopWriteError(`${error.message}${hint}`, { cause: error });
 }
 
-function workshopFileByteLimit(config: OConfig, filePath: string): number {
+function workshopFileByteLimit(config: AurotroneConfig, filePath: string): number {
   return filePath === SKILL_FILE
     ? resolveSkillWorkshopConfig(config).maxSkillBytes
     : MAX_SKILL_SUPPORT_FILE_BYTES;
 }
 
 async function readRestorableVersion(
-  config: OConfig,
+  config: AurotroneConfig,
   name: string,
   versionId: string,
   versionDir: string,
@@ -219,7 +219,7 @@ export async function mutateSkill(
 }
 
 export async function listWorkshopSkills(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
 ): Promise<WorkshopSkillSummary[]> {
   const skillsRoot = resolveWorkshopSkillsDir(config, agentId);
@@ -249,7 +249,7 @@ export async function listWorkshopSkills(
 }
 
 export async function listWorkshopArchive(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
 ): Promise<WorkshopArchivedSkill[]> {
   const skillsRoot = resolveWorkshopSkillsDir(config, agentId);
@@ -271,7 +271,7 @@ export async function listWorkshopArchive(
 }
 
 export async function viewWorkshopSkill(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   name: string,
   filePath?: string,
@@ -442,7 +442,7 @@ function restoreUndoMismatch(name: string) {
 }
 
 async function readRestoreUndoBundle(
-  config: OConfig,
+  config: AurotroneConfig,
   directory: string,
   name: string,
 ): Promise<Map<string, Buffer>> {

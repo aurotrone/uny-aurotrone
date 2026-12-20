@@ -12,7 +12,7 @@ import type { SessionTranscriptReadSnapshot } from "../../config/sessions/sessio
 import type { SessionEntry } from "../../config/sessions/types.js";
 import { MIN_READABLE_SESSION_VERSION } from "../../config/sessions/version.js";
 import { readSessionTranscriptRunId } from "../../sessions/transcript-events.js";
-import { isODeliveryMirrorAssistantMessage } from "../../shared/transcript-only-o-assistant.js";
+import { isAurotroneDeliveryMirrorAssistantMessage } from "../../shared/transcript-only-aurotrone-assistant.js";
 import { readTranscriptMessageIdempotencyKey } from "../session-transcript-entry-message.js";
 import type {
   AppliedTranscriptMessage,
@@ -70,8 +70,8 @@ export function isCommittedAgentMessage(message: unknown): message is CommittedA
       role === "assistant" ||
       role === "toolResult" ||
       (role === "custom" &&
-        (message.customType === "o.runtime-context" ||
-          message.customType === "o.system-update"))) &&
+        (message.customType === "aurotrone.runtime-context" ||
+          message.customType === "aurotrone.system-update"))) &&
     readTranscriptMessageIdempotencyKey(message) !== undefined
   );
 }
@@ -85,7 +85,7 @@ function isSameRunDeliveryMirror(
     runId &&
     baseRunId === runId &&
     entry.type === "message" &&
-    isODeliveryMirrorAssistantMessage(entry.message) &&
+    isAurotroneDeliveryMirrorAssistantMessage(entry.message) &&
     readSessionTranscriptRunId(entry.message) === runId,
   );
 }

@@ -1,7 +1,7 @@
 import type {
   GatewayControlUiIngressFactoryV2,
   GatewayIngressPrincipalRecovery,
-} from "o/plugin-sdk/gateway-ingress";
+} from "aurotrone/plugin-sdk/gateway-ingress";
 import { assert, expect, it } from "vitest";
 import { registerRelayPrincipalRecovery } from "./grant-bindings.js";
 import { createStateFixture, grantFixture } from "./relay.test-helpers.js";

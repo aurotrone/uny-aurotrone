@@ -91,7 +91,7 @@ describe("resolveSessionDisplayName", () => {
   });
 
   it("names unnamed worktree sessions after their first message before their checkout", () => {
-    const worktree = { branch: "o/warm-krill-066e9a", repoRoot: "/repo/o" };
+    const worktree = { branch: "aurotrone/warm-krill-066e9a", repoRoot: "/repo/aurotrone" };
     expect(
       resolveSessionDisplayName("agent:main:dashboard:uuid", {
         label: "Release room",
@@ -171,13 +171,13 @@ describe("resolveSessionWorkContext", () => {
   it("projects only repository or authoritative workspace facts", () => {
     expect(
       resolveSessionWorkContext({
-        worktree: { branch: "o/session-ui", repoRoot: "/repo/o" },
+        worktree: { branch: "aurotrone/session-ui", repoRoot: "/repo/aurotrone" },
         spawnedCwd: "/worktrees/session-ui/packages/ui",
       }),
     ).toEqual({
       kind: "project",
       name: "aurotrone",
-      path: "/repo/o",
+      path: "/repo/aurotrone",
       cwd: "/worktrees/session-ui/packages/ui",
       branch: "session-ui",
     });
@@ -196,7 +196,7 @@ describe("resolveSessionWorkContext", () => {
         execNode: "remote-node",
         execCwd: "/remote/workspace",
         spawnedWorkspaceDir: "/local/workspace",
-        worktree: { branch: "o/local-branch", repoRoot: "/gateway/repo" },
+        worktree: { branch: "aurotrone/local-branch", repoRoot: "/gateway/repo" },
       }),
     ).toEqual({ kind: "workspace", name: "workspace", path: "/remote/workspace" });
     expect(resolveSessionWorkContext({ execCwd: "/stale/local-routing-cwd" })).toBeUndefined();
@@ -204,7 +204,7 @@ describe("resolveSessionWorkContext", () => {
       resolveSessionWorkContext({
         repository: {
           url: "https://github.com/example/project.git",
-          branch: "o/feature-cloud",
+          branch: "aurotrone/feature-cloud",
         },
         execNode: "cloud-node",
         execCwd: "/remote/project",
@@ -215,13 +215,13 @@ describe("resolveSessionWorkContext", () => {
       name: "project",
       path: "https://github.com/example/project",
       cwd: "/remote/project",
-      branch: "o/feature-cloud",
+      branch: "aurotrone/feature-cloud",
     });
     expect(
       resolveSessionWorkContext({
         repository: {
           url: "https://github.com/example/project.git",
-          branch: "o/feature-cloud",
+          branch: "aurotrone/feature-cloud",
         },
         spawnedCwd: "/gateway/unrelated",
       }),
@@ -230,7 +230,7 @@ describe("resolveSessionWorkContext", () => {
       name: "project",
       path: "https://github.com/example/project",
       cwd: undefined,
-      branch: "o/feature-cloud",
+      branch: "aurotrone/feature-cloud",
     });
     expect(
       resolveSessionWorkContext({

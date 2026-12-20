@@ -1,10 +1,10 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolvePluginMetadataSnapshot } from "./plugin-metadata-snapshot.js";
 import { resolveManifestProviderAuthChoices } from "./provider-auth-choices.js";
 import { matchesProviderLoginMethod } from "./provider-login-options.js";
 import { resolveDiscoverableProviderOwnerPluginIds } from "./providers.js";
 
-export function listPersonalAccountAuthChoices(config: OConfig) {
+export function listPersonalAccountAuthChoices(config: AurotroneConfig) {
   const metadataSnapshot = resolvePluginMetadataSnapshot({ config });
   const choices = resolveManifestProviderAuthChoices({
     config,
@@ -24,7 +24,7 @@ export function listPersonalAccountAuthChoices(config: OConfig) {
 }
 
 export async function resolvePersonalAccountAuthMethod(
-  config: OConfig,
+  config: AurotroneConfig,
   providerId: string,
   methodId: string,
 ) {

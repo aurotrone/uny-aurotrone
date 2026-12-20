@@ -39,7 +39,7 @@ function normalizeWorkspaceResultConflict(value: unknown) {
   if (
     paths.length !== record.paths.length ||
     typeof record.stagedResultRef !== "string" ||
-    !/^refs\/o\/worker-results\/[A-Za-z0-9-]+$/u.test(record.stagedResultRef) ||
+    !/^refs\/aurotrone\/worker-results\/[A-Za-z0-9-]+$/u.test(record.stagedResultRef) ||
     (record.totalCount !== undefined &&
       (!Number.isSafeInteger(record.totalCount) || (record.totalCount as number) < paths.length))
   ) {

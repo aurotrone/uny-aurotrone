@@ -69,12 +69,12 @@ async function durablePayloads(env: NodeJS.ProcessEnv) {
     process.env = { ...env };
     const [reader, context, state] = await Promise.all([
       import("../../src/agents/subagents/registry/subagent-registry.store.read.ts"),
-      import("../../src/state/o-state-worker-context.ts"),
-      import("../../src/state/o-state-db.ts"),
+      import("../../src/state/aurotrone-state-worker-context.ts"),
+      import("../../src/state/aurotrone-state-db.ts"),
     ]);
     try {
       const rows = await reader.readAllSubagentRunsInWorker(
-        context.captureOStateWorkerContext(),
+        context.captureAurotroneStateWorkerContext(),
       );
       const digest = createHash("sha256");
       let undelivered = 0;
@@ -95,7 +95,7 @@ async function durablePayloads(env: NodeJS.ProcessEnv) {
       }
       return { runs: rows.size, undelivered, sha256: digest.digest("hex") };
     } finally {
-      await state.closeOStateDatabaseAsync();
+      await state.closeAurotroneStateDatabaseAsync();
     }
   } finally {
     process.env = previous;
@@ -146,19 +146,19 @@ for (const runs of [count, count * 2]) {
   try {
     process.env = { ...env };
     const [state, sql, codec, kernel, reply] = await Promise.all([
-      import("../../src/state/o-state-db.ts"),
+      import("../../src/state/aurotrone-state-db.ts"),
       import("../../src/infra/kysely-sync.ts"),
       import("../../src/agents/subagents/registry/subagent-registry.store.codec.ts"),
       import("../../src/agents/subagents/registry/subagent-registry.store.kernel.ts"),
       import("../../src/agents/agent-run-terminal-reply.ts"),
     ]);
     try {
-      state.runOStateWriteTransaction((database) => {
+      state.runAurotroneStateWriteTransaction((database) => {
         const rows = sql.executeSqliteQuerySync(
           database.db,
           sql
             .getNodeSqliteKysely<
-              Pick<import("../../src/state/o-state-db.generated.ts").DB, "subagent_runs">
+              Pick<import("../../src/state/aurotrone-state-db.generated.ts").DB, "subagent_runs">
             >(database.db)
             .selectFrom("subagent_runs")
             .selectAll(),
@@ -195,7 +195,7 @@ for (const runs of [count, count * 2]) {
         );
       });
     } finally {
-      await state.closeOStateDatabaseAsync();
+      await state.closeAurotroneStateDatabaseAsync();
     }
   } finally {
     process.env = priorEnv;

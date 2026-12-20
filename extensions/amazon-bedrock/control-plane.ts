@@ -2,7 +2,7 @@ import type {
   GetInferenceProfileCommandInput,
   ListInferenceProfilesCommandInput,
 } from "@aws-sdk/client-bedrock";
-import { buildTimeoutAbortSignal } from "o/plugin-sdk/extension-shared";
+import { buildTimeoutAbortSignal } from "aurotrone/plugin-sdk/extension-shared";
 import { bedrockCredentialDefaultProvider } from "./aws-credential-refresh.js";
 
 const BEDROCK_CONTROL_PLANE_REQUEST_TIMEOUT_MS = 30_000;

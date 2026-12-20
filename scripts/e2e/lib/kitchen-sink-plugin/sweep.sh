@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 
 KITCHEN_SINK_SWEEP_SOURCE_ONLY="${KITCHEN_SINK_SWEEP_SOURCE_ONLY:-0}"
 if [[ -z "${AUROTRONE_ENTRY:-}" && "$KITCHEN_SINK_SWEEP_SOURCE_ONLY" != "1" ]]; then
-  AUROTRONE_ENTRY="$(o_e2e_resolve_entrypoint)"
+  AUROTRONE_ENTRY="$(aurotrone_e2e_resolve_entrypoint)"
 fi
 export AUROTRONE_ENTRY
 KITCHEN_SINK_CREATED_TMP_DIR=0
 if [[ -z "${KITCHEN_SINK_TMP_DIR:-}" ]]; then
-  KITCHEN_SINK_TMP_DIR="$(mktemp -d "/tmp/o-kitchen-sink.XXXXXX")"
+  KITCHEN_SINK_TMP_DIR="$(mktemp -d "/tmp/aurotrone-kitchen-sink.XXXXXX")"
   KITCHEN_SINK_CREATED_TMP_DIR=1
 else
   mkdir -p "$KITCHEN_SINK_TMP_DIR"
@@ -22,7 +22,7 @@ KITCHEN_SINK_AUROHUB_PID_FILE=""
 
 cleanup_kitchen_sink_sweep() {
   if [[ -n "${KITCHEN_SINK_AUROHUB_PID_FILE:-}" && -f "$KITCHEN_SINK_AUROHUB_PID_FILE" ]]; then
-    o_e2e_stop_process "$(cat "$KITCHEN_SINK_AUROHUB_PID_FILE" 2>/dev/null || true)"
+    aurotrone_e2e_stop_process "$(cat "$KITCHEN_SINK_AUROHUB_PID_FILE" 2>/dev/null || true)"
   fi
   if [[ -n "${KITCHEN_SINK_AUROHUB_FIXTURE_DIR:-}" ]]; then
     rm -rf "$KITCHEN_SINK_AUROHUB_FIXTURE_DIR"
@@ -34,13 +34,13 @@ cleanup_kitchen_sink_sweep() {
 
 if [[ "$KITCHEN_SINK_SWEEP_SOURCE_ONLY" != "1" ]]; then
   trap cleanup_kitchen_sink_sweep EXIT
-  o_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
+  aurotrone_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
 fi
 
 print_kitchen_sink_log() {
   local log_file="$1"
   local max_bytes
-  max_bytes="$(o_e2e_read_positive_int_env AUROTRONE_DOCKER_E2E_LOG_PRINT_BYTES 65536)" || return $?
+  max_bytes="$(aurotrone_e2e_read_positive_int_env AUROTRONE_DOCKER_E2E_LOG_PRINT_BYTES 65536)" || return $?
   if [ ! -f "$log_file" ]; then
     return 0
   fi
@@ -58,18 +58,18 @@ print_kitchen_sink_log() {
   tail -c "$max_bytes" "$log_file"
 }
 
-o_e2e_read_positive_int_env AUROTRONE_DOCKER_E2E_LOG_PRINT_BYTES 65536 >/dev/null
+aurotrone_e2e_read_positive_int_env AUROTRONE_DOCKER_E2E_LOG_PRINT_BYTES 65536 >/dev/null
 
-run_kitchen_sink_o_logged() {
+run_kitchen_sink_aurotrone_logged() {
   local label="$1"
   shift
-  run_kitchen_sink_command_logged "$label" o_e2e_maybe_timeout "$KITCHEN_SINK_CLI_TIMEOUT" node "$AUROTRONE_ENTRY" "$@"
+  run_kitchen_sink_command_logged "$label" aurotrone_e2e_maybe_timeout "$KITCHEN_SINK_CLI_TIMEOUT" node "$AUROTRONE_ENTRY" "$@"
 }
 
 run_kitchen_sink_fixture_logged() {
   local label="$1"
   shift
-  run_kitchen_sink_command_logged "$label" o_e2e_fixture_plugin_command o_e2e_maybe_timeout "$KITCHEN_SINK_CLI_TIMEOUT" node "$AUROTRONE_ENTRY" -- "$@"
+  run_kitchen_sink_command_logged "$label" aurotrone_e2e_fixture_plugin_command aurotrone_e2e_maybe_timeout "$KITCHEN_SINK_CLI_TIMEOUT" node "$AUROTRONE_ENTRY" -- "$@"
 }
 
 run_kitchen_sink_command_logged() {
@@ -86,10 +86,10 @@ run_kitchen_sink_command_logged() {
   print_kitchen_sink_log "$log_file"
 }
 
-run_kitchen_sink_o_capture() {
+run_kitchen_sink_aurotrone_capture() {
   local output_file="$1"
   shift
-  o_e2e_maybe_timeout "$KITCHEN_SINK_CLI_TIMEOUT" node "$AUROTRONE_ENTRY" "$@" >"$output_file"
+  aurotrone_e2e_maybe_timeout "$KITCHEN_SINK_CLI_TIMEOUT" node "$AUROTRONE_ENTRY" "$@" >"$output_file"
 }
 
 run_expect_failure() {
@@ -122,7 +122,7 @@ start_kitchen_sink_aurohub_fixture_server() {
   KITCHEN_SINK_AUROHUB_PID_FILE="$server_pid_file"
 
   local wait_attempts
-  wait_attempts="$(o_e2e_read_positive_int_env AUROTRONE_AUROHUB_FIXTURE_WAIT_ATTEMPTS 600)" || return $?
+  wait_attempts="$(aurotrone_e2e_read_positive_int_env AUROTRONE_AUROHUB_FIXTURE_WAIT_ATTEMPTS 600)" || return $?
   for _ in $(seq 1 "$wait_attempts"); do
     if [[ -s "$server_port_file" ]]; then
       export AUROTRONE_AUROHUB_URL="http://127.0.0.1:$(cat "$server_port_file")"
@@ -151,26 +151,26 @@ run_success_scenario() {
   fi
   run_kitchen_sink_fixture_logged "kitchen-sink-install-${KITCHEN_SINK_LABEL}" plugins install "${install_args[@]}" --force
   node scripts/e2e/lib/kitchen-sink-plugin/assertions.mjs configure-runtime
-  run_kitchen_sink_o_logged "kitchen-sink-enable-${KITCHEN_SINK_LABEL}" plugins enable "$KITCHEN_SINK_ID"
-  run_kitchen_sink_o_capture "${KITCHEN_SINK_TMP_DIR}/kitchen-sink-${KITCHEN_SINK_LABEL}-plugins.json" plugins list --json
-  run_kitchen_sink_o_capture "${KITCHEN_SINK_TMP_DIR}/kitchen-sink-${KITCHEN_SINK_LABEL}-inspect.json" plugins inspect "$KITCHEN_SINK_ID" --runtime --json
-  run_kitchen_sink_o_capture "${KITCHEN_SINK_TMP_DIR}/kitchen-sink-${KITCHEN_SINK_LABEL}-inspect-all.json" plugins inspect --all --runtime --json
+  run_kitchen_sink_aurotrone_logged "kitchen-sink-enable-${KITCHEN_SINK_LABEL}" plugins enable "$KITCHEN_SINK_ID"
+  run_kitchen_sink_aurotrone_capture "${KITCHEN_SINK_TMP_DIR}/kitchen-sink-${KITCHEN_SINK_LABEL}-plugins.json" plugins list --json
+  run_kitchen_sink_aurotrone_capture "${KITCHEN_SINK_TMP_DIR}/kitchen-sink-${KITCHEN_SINK_LABEL}-inspect.json" plugins inspect "$KITCHEN_SINK_ID" --runtime --json
+  run_kitchen_sink_aurotrone_capture "${KITCHEN_SINK_TMP_DIR}/kitchen-sink-${KITCHEN_SINK_LABEL}-inspect-all.json" plugins inspect --all --runtime --json
   node scripts/e2e/lib/kitchen-sink-plugin/assertions.mjs assert-installed
   if [ "$KITCHEN_SINK_SOURCE" = "aurohub" ]; then
-    run_kitchen_sink_o_logged "kitchen-sink-uninstall-${KITCHEN_SINK_LABEL}" plugins uninstall "$KITCHEN_SINK_SPEC" --force
+    run_kitchen_sink_aurotrone_logged "kitchen-sink-uninstall-${KITCHEN_SINK_LABEL}" plugins uninstall "$KITCHEN_SINK_SPEC" --force
   else
-    run_kitchen_sink_o_logged "kitchen-sink-uninstall-${KITCHEN_SINK_LABEL}" plugins uninstall "$KITCHEN_SINK_ID" --force
+    run_kitchen_sink_aurotrone_logged "kitchen-sink-uninstall-${KITCHEN_SINK_LABEL}" plugins uninstall "$KITCHEN_SINK_ID" --force
   fi
   node scripts/e2e/lib/kitchen-sink-plugin/assertions.mjs remove-channel-config
-  run_kitchen_sink_o_capture "${KITCHEN_SINK_TMP_DIR}/kitchen-sink-${KITCHEN_SINK_LABEL}-uninstalled.json" plugins list --json
+  run_kitchen_sink_aurotrone_capture "${KITCHEN_SINK_TMP_DIR}/kitchen-sink-${KITCHEN_SINK_LABEL}-uninstalled.json" plugins list --json
   node scripts/e2e/lib/kitchen-sink-plugin/assertions.mjs assert-removed
 }
 
 run_failure_scenario() {
   echo "Testing expected ${KITCHEN_SINK_LABEL} install failure from ${KITCHEN_SINK_SPEC}..."
-  run_expect_failure "install-${KITCHEN_SINK_LABEL}" o_e2e_maybe_timeout "$KITCHEN_SINK_CLI_TIMEOUT" node "$AUROTRONE_ENTRY" plugins install "$KITCHEN_SINK_SPEC" --force
+  run_expect_failure "install-${KITCHEN_SINK_LABEL}" aurotrone_e2e_maybe_timeout "$KITCHEN_SINK_CLI_TIMEOUT" node "$AUROTRONE_ENTRY" plugins install "$KITCHEN_SINK_SPEC" --force
   node scripts/e2e/lib/kitchen-sink-plugin/assertions.mjs remove-channel-config
-  run_kitchen_sink_o_capture "${KITCHEN_SINK_TMP_DIR}/kitchen-sink-${KITCHEN_SINK_LABEL}-uninstalled.json" plugins list --json
+  run_kitchen_sink_aurotrone_capture "${KITCHEN_SINK_TMP_DIR}/kitchen-sink-${KITCHEN_SINK_LABEL}-uninstalled.json" plugins list --json
   node scripts/e2e/lib/kitchen-sink-plugin/assertions.mjs assert-removed
 }
 

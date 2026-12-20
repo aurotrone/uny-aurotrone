@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { resolveGatewayClientBootstrap } from "../gateway/client-bootstrap.js";
-import { OChannelBridge } from "./channel-bridge.js";
+import { AurotroneChannelBridge } from "./channel-bridge.js";
 import type { QueueEvent, SessionMessagePayload } from "./channel-shared.js";
 
 const startup = vi.hoisted(() => ({
@@ -52,7 +52,7 @@ const SWEEP_INTERVAL_MS = 5 * ONE_MINUTE_MS;
 const APPROVAL_DEFAULT_TTL_MS = 30 * ONE_MINUTE_MS;
 
 type BridgeInternals = Pick<
-  OChannelBridge,
+  AurotroneChannelBridge,
   "handleClaudePermissionRequest" | "listPendingApprovals" | "respondToApproval" | "close" | "start"
 > & {
   queue: QueueEvent[];
@@ -81,7 +81,7 @@ const permissionRequest = {
 };
 
 function makeBridge(verbose = false): BridgeInternals {
-  const bridge = new OChannelBridge(
+  const bridge = new AurotroneChannelBridge(
     {},
     { claudeChannelMode: "off", verbose },
   ) as unknown as BridgeInternals;
@@ -174,7 +174,7 @@ test.each(["authentication", "shutdown"] as const)(
   },
 );
 
-describe("OChannelBridge", () => {
+describe("AurotroneChannelBridge", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(0);

@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isSecretRef, isValidEnvSecretRefId } from "../config/types.secrets.js";
 import type { GitHubToolIdentityConfig } from "../config/types.tools.js";
 import { CLEARED_GITHUB_CREDENTIALS } from "./github-host-runtime.js";
@@ -37,8 +37,8 @@ export function managedGitHubIdentityEnvironment(params: {
 
 export function githubCredentialEnvironmentExclusions(
   params: {
-    config: OConfig;
-    sourceConfig?: OConfig;
+    config: AurotroneConfig;
+    sourceConfig?: AurotroneConfig;
   },
   selected?: GitHubToolIdentityConfig,
 ) {

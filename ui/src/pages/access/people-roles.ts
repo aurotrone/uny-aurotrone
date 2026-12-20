@@ -1,4 +1,4 @@
-import { isMemberRole } from "../../../../packages/o-id-protocol/src/index.ts";
+import { isMemberRole } from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import { roleText } from "./access-text.ts";
 import { roleName } from "./people-format.ts";
 import type { GuestCodeModeAgent, Role } from "./types.ts";

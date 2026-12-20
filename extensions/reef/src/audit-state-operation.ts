@@ -1,7 +1,7 @@
 import type {
   PluginStateOperationCommand,
   PluginStateOperationTransaction,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { createAuditEntry, type AuditEntry } from "../protocol/audit.js";
 import {
   REEF_AUDIT_HEAD_KEY,

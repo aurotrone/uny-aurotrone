@@ -10,7 +10,7 @@ import { resolveStateDir } from "../config/paths.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import * as mutationAdmission from "../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
-import type { OConfig, OPluginToolContext } from "../plugin-sdk/plugin-entry.js";
+import type { AurotroneConfig, AurotronePluginToolContext } from "../plugin-sdk/plugin-entry.js";
 import { preparePluginStateRead } from "../plugin-sdk/plugin-state-runtime.js";
 import {
   createPluginStateKeyedStoreForTests,
@@ -30,9 +30,9 @@ import {
 } from "../plugins/services.test-support.js";
 import { createPluginRecord as pluginRecord } from "../plugins/status.test-helpers.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { createVisitorAccessPluginConfig } from "../test-utils/visitor-access-config.test-support.js";
 import { resetPluginBlobStoreForTests } from "./plugin-blob-store.js";
 import { stateTest } from "./plugin-state-fixtures.test-support.js";
@@ -62,7 +62,7 @@ const unexpectedRuntimeCall = () => {
 describe("plugin-state-store.authority", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   });
 
   it("refuses a continuous Visitor renewal whose original grant expires before native commit", async ({
@@ -93,7 +93,7 @@ describe("plugin-state-store.authority", () => {
         env: state.env,
       });
       await store.register(email, previous);
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         gateway: {
           roles: {
             default: "guest",
@@ -117,7 +117,7 @@ describe("plugin-state-store.authority", () => {
         "https://api.cloudflare.com/client/v4/accounts/test/access/apps/test/policies";
       const policy = {
         id: "visitors",
-        name: "Visitors (o-managed)",
+        name: "Visitors (aurotrone-managed)",
         decision: "allow",
         include: [{ email: { email } }],
       };
@@ -131,7 +131,7 @@ describe("plugin-state-store.authority", () => {
         }
         return Response.json({ success: true, result: url.search ? [policy] : policy });
       });
-      const toolContext: OPluginToolContext<2> = {
+      const toolContext: AurotronePluginToolContext<2> = {
         senderIsOwner: true,
         assertInvocationCurrent() {},
       };
@@ -441,8 +441,8 @@ describe("plugin-state-store.runtime", () => {
   }
 
   afterEach(async () => {
-    closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
+    closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginBlobStoreForTests();
     resetPluginStateStoreForTests();
   });
@@ -688,9 +688,9 @@ describe("plugin-state-store.runtime", () => {
     const store = runtime.openBlobStore<{ kind: string }>(options);
     await store.register("viewer", new Uint8Array([1]), { kind: "viewer" });
 
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginBlobStoreForTests();
-    const { db } = openOStateDatabase({ env: state.env });
+    const { db } = openAurotroneStateDatabase({ env: state.env });
     expect(
       db
         .prepare(

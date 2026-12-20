@@ -7,7 +7,7 @@ import { registerChatToolOperationsEnglish } from "../ui/src/i18n/locales/en-cha
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outputPath = path.join(
   repoRoot,
-  "apps/shared/OKit/Sources/OKit/Resources/tool-operations.json",
+  "apps/shared/AurotroneKit/Sources/AurotroneKit/Resources/tool-operations.json",
 );
 const mode = process.argv[2];
 if (mode !== "--check" && mode !== "--write") {

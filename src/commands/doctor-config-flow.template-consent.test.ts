@@ -1,6 +1,6 @@
 import path from "node:path";
 import { expect, it } from "vitest";
-import { writeOConfig } from "../config/test-helpers.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
 import {
   prepareDoctorContext,
   withDoctorConfigMaintenance,
@@ -9,7 +9,7 @@ import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-su
 
 it("prepares ordinary agent tool authority before offline Doctor checks", async () => {
   await withDoctorConfigPreflightHome(async (home) => {
-    const configPath = await writeOConfig(home, {
+    const configPath = await writeAurotroneConfig(home, {
       gateway: { mode: "local" },
       plugins: { slots: { memory: "none" } },
       agents: {

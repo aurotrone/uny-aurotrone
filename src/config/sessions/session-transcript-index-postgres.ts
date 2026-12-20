@@ -5,7 +5,7 @@ import {
   sqliteSessionIdWriteScope,
   withSqliteDatabaseWriteScope,
 } from "../../infra/sqlite-database-admission.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 import { buildSessionTranscriptActiveFactsInsert } from "./session-transcript-active-facts.js";
 import {
   withPostgresSessionTranscriptFtsRows,

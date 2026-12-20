@@ -20,7 +20,7 @@ import type {
   SessionEntryCurrentSource,
 } from "../config/sessions/session-entry-current.types.js";
 import { captureSessionStoreReadCandidate } from "../config/sessions/session-store-read-candidates.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   assertExistingDatabaseIdentity,
   readDatabasePathIdentitySync,
@@ -29,7 +29,7 @@ import { isIncognitoSessionKey, parseAgentSessionKey } from "../routing/session-
 import type { McpLoopbackRequestContext } from "./mcp-grant-store.js";
 
 type CompletionGrantLineageParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   preparedSessionCapabilityStore?: SessionCapabilityLookup;
   context: Pick<
     McpLoopbackRequestContext,

@@ -1,8 +1,8 @@
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "o/plugin-sdk/agent-harness";
-import type { HarnessContextEngine as ContextEngine } from "o/plugin-sdk/agent-harness-runtime";
-import { openFileBackedSessionManagerForTest } from "o/plugin-sdk/agent-runtime-test-contracts";
-import { readStringValue } from "o/plugin-sdk/string-coerce-runtime";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness";
+import type { HarnessContextEngine as ContextEngine } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { openFileBackedSessionManagerForTest } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import { readStringValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { vi } from "vitest";
 import {
   createParams as createSharedParams,

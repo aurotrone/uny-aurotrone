@@ -6,7 +6,7 @@ import { setupCronRegressionFixtures } from "../../../test/helpers/cron/service-
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js";
 import type { SqliteWorkerReply, SqliteWorkerRequest } from "../../infra/sqlite-worker-contract.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { readCronRunHistoryPageForTests } from "../run-history.test-support.js";
 import { createCronServiceWithStateForTest, createNoopLogger } from "../service.test-harness.js";
@@ -190,7 +190,7 @@ it.for(schedulerRecoveryOutcomes)(
           });
         const receiptId = await atPhase("native startup reply", committed.promise);
         const active = () =>
-          readActiveCronRunReceiptsInDatabase(openOStateDatabase().db, state.deps.storeKey, [
+          readActiveCronRunReceiptsInDatabase(openAurotroneStateDatabase().db, state.deps.storeKey, [
             job.id,
           ]);
         expect(active().map((receipt) => receipt.receiptId)).toEqual([receiptId]);
@@ -245,7 +245,7 @@ it.for(schedulerRecoveryOutcomes)(
         await runQueue.waitForCronRunQueue(state);
         expect(runSessionEvent).not.toHaveBeenCalled();
         expect(
-          readActiveCronRunReceiptsInDatabase(openOStateDatabase().db, state.deps.storeKey, [
+          readActiveCronRunReceiptsInDatabase(openAurotroneStateDatabase().db, state.deps.storeKey, [
             job.id,
           ]),
           "the stopped scheduler kept its adopted receipt active",

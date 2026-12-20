@@ -4,22 +4,22 @@ import {
   detectAndLoadAgentHarnessPromptImages,
   queueAgentHarnessMessage,
   runAgentHarnessGatewayQuestion,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   createWorkspaceAttachmentPreparer,
   prepareAgentWorkspaceAttachments,
   registerAgentWorkspaceAccess,
   type AgentWorkspaceAccess,
-} from "o/plugin-sdk/agent-workspace-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { getMediaDir } from "o/plugin-sdk/media-runtime";
-import { createRemoteShellSandboxFsBridge } from "o/plugin-sdk/sandbox";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/agent-workspace-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { getMediaDir } from "aurotrone/plugin-sdk/media-runtime";
+import { createRemoteShellSandboxFsBridge } from "aurotrone/plugin-sdk/sandbox";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import {
   appendSessionTranscriptMessageByIdentity,
   readVisibleSessionTranscriptMessageEntries,
-} from "o/plugin-sdk/session-transcript-runtime";
-import { createSolidPngBuffer } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { createSolidPngBuffer } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { CODEX_TURN_START_TEXT_INPUT_MAX_CHARS } from "./context-engine-projection.js";
 import { createCodexNativeTestState } from "./native-app-server.test-support.js";
@@ -116,7 +116,7 @@ async function createMediaFixture(scenario: Scenario, managed = false) {
     role: "user",
     content: "compare these attachments",
     timestamp: 1_750_000_000_000,
-    __o: {
+    __aurotrone: {
       media,
       ...(canonical
         ? {
@@ -147,7 +147,7 @@ async function createMediaFixture(scenario: Scenario, managed = false) {
   const recorder = {
     message:
       scenario === "resolved"
-        ? { ...message, __o: { media: [green, { kind: "image" }, blue] } }
+        ? { ...message, __aurotrone: { media: [green, { kind: "image" }, blue] } }
         : message,
     resolveMessage: vi.fn(async (): Promise<UserMessage> => message),
     getAdmissionReceipt: () => undefined,
@@ -239,7 +239,7 @@ async function relocateSteeringImage(
   const media = [{ path: imagePath, contentType: "image/png" }];
   fixture.options.media = media;
   fixture.options.imageOrder = ["offloaded"];
-  fixture.message["__o"] = { media };
+  fixture.message["__aurotrone"] = { media };
   fixture.recorder.message = fixture.message;
   fixture.options.userTurnTranscriptRecorder = fixture.recorder;
   return imageBytes;
@@ -538,7 +538,7 @@ describe("Codex active-run steering media", () => {
           },
         }),
       };
-      fixture.recorder.message = { ...fixture.message, __o: { media: [{ kind: "image" }] } };
+      fixture.recorder.message = { ...fixture.message, __aurotrone: { media: [{ kind: "image" }] } };
       fixture.options.media = [];
       const note = "Attachments are available in /remote/workspace/.inputs/steered-turn.";
       const context = "x".repeat(
@@ -771,7 +771,7 @@ describe("Codex active-run steering media", () => {
       await fs.writeFile(imagePath, createSolidPngBuffer(1, 1, { r: 0, g: 0, b: 255 }));
       fixture.options.media = [{ path: imagePath, contentType: "image/png" }];
       fixture.options.imageOrder = ["offloaded"];
-      fixture.message["__o"] = { media: fixture.options.media };
+      fixture.message["__aurotrone"] = { media: fixture.options.media };
       fixture.options.userTurnTranscriptRecorder = fixture.recorder;
       const harness = createStartedThreadHarness();
       await withActiveMediaTurn(fixture, harness, async () => {

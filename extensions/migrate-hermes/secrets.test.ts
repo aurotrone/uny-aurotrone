@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resolveAuthStorePathForDisplay } from "o/plugin-sdk/agent-runtime";
-import type { MigrationItem, MigrationProviderContext } from "o/plugin-sdk/plugin-entry";
-import type { OConfig } from "o/plugin-sdk/provider-auth";
+import { resolveAuthStorePathForDisplay } from "aurotrone/plugin-sdk/agent-runtime";
+import type { MigrationItem, MigrationProviderContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
 import {
-  closeOAgentDatabasesAsync,
-  closeOStateDatabaseAsync,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneStateDatabaseAsync,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   HERMES_REASON_AUTH_PROFILE_EXISTS,
@@ -21,8 +21,8 @@ import { makeConfigRuntime, writeFile } from "./test/provider-helpers.js";
 
 const fixture = useHermesFixture(async (root) => {
   vi.unstubAllEnvs();
-  await closeOAgentDatabasesAsync(root);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync(root);
+  await closeAurotroneStateDatabaseAsync();
 });
 
 const expectMissingPath = (filePath: string) =>
@@ -59,7 +59,7 @@ describe("Hermes migration secret items", () => {
         defaults: { workspace: h.workspaceDir },
         entries: { custom: { agentDir: customAgentDir } },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     const skipped = await h.plan({ config, includeSecrets: false });
     expect(migrationItem(skipped, "secret:openai")).toMatchObject({
       sensitive: true,
@@ -346,7 +346,7 @@ describe("Hermes migration secret items", () => {
     } else {
       await h.write(".env", "OPENAI_API_KEY=sk-hermes\n");
     }
-    const auth: OConfig["auth"] = {
+    const auth: AurotroneConfig["auth"] = {
       profiles: { [profileId]: { provider: oauth ? "openai" : "anthropic", mode: "api_key" } },
     };
     if (!late) {
@@ -484,7 +484,7 @@ describe("Hermes migration secret items", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     await h.write("config.yaml", "model: openai/gpt-5.5\n");
     await h.openCode(openAiOAuth(accessToken, "refresh-new-token"));
     writeAuthProfileStore(h.agentDir, {

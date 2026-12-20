@@ -12,7 +12,7 @@ import {
   PROXY_FIXTURE_CERTIFICATE,
   PROXY_FIXTURE_KEY,
   useAutoCleanupTempDirTracker,
-} from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WebSocketServer } from "ws";
 import { resolveSlackMonitorDispatchers } from "./client-options.js";
@@ -33,7 +33,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const closers: Array<() => Promise<void> | void> = [];
 const execFileAsync = promisify(execFile);
 function writeCa() {
-  const file = path.join(tempDirs.make("o-slack-ca-"), "ca.pem");
+  const file = path.join(tempDirs.make("aurotrone-slack-ca-"), "ca.pem");
   writeFileSync(file, PROXY_FIXTURE_CERTIFICATE);
   return file;
 }

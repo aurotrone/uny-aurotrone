@@ -117,23 +117,23 @@ function validatePublicationOperation(source, operation) {
     return;
   }
   if (
-    !operation.publishAurotroneNpm &&
-    original.publishAurotroneNpm &&
-    publicationSourceJson({ ...operation, publishAurotroneNpm: true }) ===
+    !operation.publishOpenauroNpm &&
+    original.publishOpenauroNpm &&
+    publicationSourceJson({ ...operation, publishOpenauroNpm: true }) ===
       publicationSourceJson(original)
   ) {
     return;
   }
   if (
     original.pluginPublishScope !== "all-publishable" ||
-    operation.publishAurotroneNpm ||
+    operation.publishOpenauroNpm ||
     operation.pluginPublishScope !== "selected" ||
     !Array.isArray(operation.plugins) ||
     operation.plugins.length === 0 ||
     new Set(operation.plugins).size !== operation.plugins.length ||
     publicationSourceJson({
       ...operation,
-      publishAurotroneNpm: original.publishAurotroneNpm,
+      publishOpenauroNpm: original.publishOpenauroNpm,
       pluginPublishScope: original.pluginPublishScope,
       plugins: original.plugins,
     }) !== publicationSourceJson(original) ||
@@ -246,7 +246,7 @@ function validatePublicationEvidence(options, evidence) {
       const selection = sourceAdmission.publicationSelection;
       if (
         Object.keys(expectedCoreNpmPublication).join(",") !== "npmDistTag" ||
-        selection?.publishAurotroneNpm !== true ||
+        selection?.publishOpenauroNpm !== true ||
         selection.npmDistTag !== expectedCoreNpmPublication.npmDistTag ||
         !sourceAdmission.projection?.packages.some(
           (entry) =>
@@ -509,7 +509,7 @@ export async function authenticateCandidateOwnedArtifact({
 function publisherOperationFromEnvironment() {
   const plugins = (process.env.RELEASE_PLUGINS ?? "").split(/[\s,]+/u).filter(Boolean);
   const subset = process.env.PLUGIN_PUBLISH_SCOPE === "selected";
-  const publishAurotroneNpm = process.env.PUBLISH_AUROTRONE_NPM === "true";
+  const publishOpenauroNpm = process.env.PUBLISH_AUROTRONE_NPM === "true";
   const { publicationSelection } = normalizePublicationIntent(
     "publish",
     JSON.stringify({
@@ -519,7 +519,7 @@ function publisherOperationFromEnvironment() {
           ? "extended-stable"
           : "normal",
       npmDistTag: process.env.RELEASE_NPM_DIST_TAG,
-      publishAurotroneNpm: subset ? true : publishAurotroneNpm,
+      publishOpenauroNpm: subset ? true : publishOpenauroNpm,
       pluginPublishScope: subset ? "all-publishable" : process.env.PLUGIN_PUBLISH_SCOPE,
       plugins: subset ? [] : plugins,
       ...(process.env.WINDOWS_NODE_TAG
@@ -536,7 +536,7 @@ function publisherOperationFromEnvironment() {
     throw new Error("Publisher requires a publication selection.");
   }
   return subset
-    ? { ...publicationSelection, publishAurotroneNpm, pluginPublishScope: "selected", plugins }
+    ? { ...publicationSelection, publishOpenauroNpm, pluginPublishScope: "selected", plugins }
     : publicationSelection;
 }
 

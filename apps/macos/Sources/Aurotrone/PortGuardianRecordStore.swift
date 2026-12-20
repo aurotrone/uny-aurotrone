@@ -1,6 +1,6 @@
 import Darwin
 import Foundation
-import ONativeState
+import AurotroneNativeState
 
 struct PortGuardianStoreError: Error, LocalizedError, Sendable {
     let message: String
@@ -36,7 +36,7 @@ final class PortGuardianRecordStore: @unchecked Sendable {
         let data: Data
     }
 
-    private let database: ONativeStateSQLite
+    private let database: AurotroneNativeStateSQLite
     private let legacyLockDescriptor: Int32?
     private let legacyCoordinationLock = NSLock()
     private let removeLegacySource: @Sendable (URL) throws -> Void
@@ -49,7 +49,7 @@ final class PortGuardianRecordStore: @unchecked Sendable {
     static var liveDatabaseURL: URL {
         self.liveRootURL
             .appendingPathComponent("state", isDirectory: true)
-            .appendingPathComponent("o.sqlite", isDirectory: false)
+            .appendingPathComponent("aurotrone.sqlite", isDirectory: false)
     }
 
     static var liveLegacyRecordURL: URL {
@@ -68,9 +68,9 @@ final class PortGuardianRecordStore: @unchecked Sendable {
         }) throws
     {
         let legacyLockDescriptor = try legacyLockURL.map(Self.openLegacyLock)
-        let database: ONativeStateSQLite
+        let database: AurotroneNativeStateSQLite
         do {
-            database = try ONativeStateSQLite(databaseURL: databaseURL)
+            database = try AurotroneNativeStateSQLite(databaseURL: databaseURL)
             try database.withImmediateTransaction {
                 try database.ensureCanonicalTable(.macosPortGuardianRecords)
             }
@@ -281,7 +281,7 @@ final class PortGuardianRecordStore: @unchecked Sendable {
     }
 
     private static func decodeRecord(
-        _ statement: ONativeStateSQLiteStatement) throws -> PortGuardian.Record
+        _ statement: AurotroneNativeStateSQLiteStatement) throws -> PortGuardian.Record
     {
         guard statement.valueType(at: 0) == .integer,
               statement.valueType(at: 1) == .integer,
@@ -348,7 +348,7 @@ final class PortGuardianRecordStore: @unchecked Sendable {
 
     private static func bind(
         _ record: PortGuardian.Record,
-        to statement: ONativeStateSQLiteStatement) throws
+        to statement: AurotroneNativeStateSQLiteStatement) throws
     {
         try statement.bindInt64(Int64(record.pid), at: 1)
         try statement.bindInt64(Int64(record.port), at: 2)
@@ -366,7 +366,7 @@ final class PortGuardianRecordStore: @unchecked Sendable {
     }
 
     private static func storeError(_ error: Error) -> Error {
-        if let error = error as? ONativeStateError {
+        if let error = error as? AurotroneNativeStateError {
             return PortGuardianStoreError(error.message)
         }
         return error

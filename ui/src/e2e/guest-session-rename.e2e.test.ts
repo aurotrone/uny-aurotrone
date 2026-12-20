@@ -54,7 +54,7 @@ suite.define(() => {
       ],
       inFlightRun: { runId: "guest-report-run", text: "Reviewing the project notes." },
     });
-    const pane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+    const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
     const title = pane.locator(".chat-pane__session-title-button");
     const ownRow = page.locator(`.sidebar-recent-session[data-session-key="${own.key}"]`);
     const foreignRow = page.locator(`.sidebar-recent-session[data-session-key="${foreign.key}"]`);
@@ -149,7 +149,7 @@ suite.define(() => {
 
       await ownRow.click({ button: "right" });
       await page.getByRole("menuitem", { name: "Rename…", exact: true }).click();
-      const dialog = page.locator('o-modal-dialog[label="Rename session"]');
+      const dialog = page.locator('aurotrone-modal-dialog[label="Rename session"]');
       await dialog.locator("input").fill("Sidebar title");
       await dialog.getByRole("button", { name: "Save", exact: true }).click();
       await expectName("Sidebar title");
@@ -158,7 +158,7 @@ suite.define(() => {
 
       await foreignRow.click({ button: "right" });
       const foreignRename = page
-        .locator("o-session-menu")
+        .locator("aurotrone-session-menu")
         .getByRole("menuitem", { name: "Rename…", exact: true });
       await foreignRename.waitFor();
       expect(await foreignRename.isDisabled()).toBe(true);

@@ -8,9 +8,9 @@ import { getAgentEventLifecycleGeneration } from "../../../infra/agent-events.js
 import { resetHeartbeatEventsForTest } from "../../../infra/heartbeat-events.js";
 import { publishSystemEventStoreResolver } from "../../../infra/system-event-ownership.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../../state/aurotrone-state-db.js";
 import { createSubagentRunRecord } from "../../subagent-test-fixtures.test-helpers.js";
 import {
   records,
@@ -129,7 +129,7 @@ it("retains a restored running child until fresh requester admission can deliver
   });
   publishCommittedRecords(subagent);
   await resetSubagentRegistryForTests({ persist: false });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await restoreSubagentRunsFromDisk({ runs: subagentRuns });
   const restored = expectDefined(subagentRuns.get(subagent.runId), "restored running child");
   expect(subagentRuns.isCompletionAuthorityRetired(restored)).toBe(true);
@@ -148,7 +148,7 @@ vi.mock("../../../config/config.js", { spy: true });
 
 beforeEach(async () => {
   vi.useFakeTimers();
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-child-store-replaced-"));
+  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-child-store-replaced-"));
   await resetSubagentRegistryForTests({ persist: false });
   vi.mocked(getRuntimeConfig).mockReturnValue({});
   settleRootWork = observeRootWork();
@@ -157,12 +157,12 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await settleRootWork();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await resetSubagentRegistryForTests({ persist: false });
   publishSystemEventStoreResolver(undefined);
   resetHeartbeatEventsForTest();
   vi.mocked(getRuntimeConfig).mockReset();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
   vi.useRealTimers();
 });

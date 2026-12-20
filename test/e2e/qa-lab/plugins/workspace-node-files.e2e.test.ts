@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createOTestState } from "o/plugin-sdk/test-state";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
 import fileTransferPlugin from "../../../../extensions/file-transfer/index.js";
 import { createQaGatewayChild } from "../../../../extensions/qa-lab/api.js";
@@ -28,7 +28,7 @@ async function writeAttachmentFixture(root: string): Promise<string> {
   const directory = path.join(root, ATTACHMENT_FIXTURE);
   await fs.mkdir(directory);
   await fs.writeFile(
-    path.join(directory, "o.plugin.json"),
+    path.join(directory, "aurotrone.plugin.json"),
     JSON.stringify({
       id: ATTACHMENT_FIXTURE,
       activation: { onStartup: true },
@@ -37,8 +37,8 @@ async function writeAttachmentFixture(root: string): Promise<string> {
   );
   const source = `
     import path from "node:path";
-    import { getAgentWorkspaceAccess, prepareAgentWorkspaceAttachments } from "o/plugin-sdk/agent-workspace-runtime";
-    import { saveMediaBuffer } from "o/plugin-sdk/media-store";
+    import { getAgentWorkspaceAccess, prepareAgentWorkspaceAttachments } from "aurotrone/plugin-sdk/agent-workspace-runtime";
+    import { saveMediaBuffer } from "aurotrone/plugin-sdk/media-store";
     const saved = new Map();
     export default {
       id: "${ATTACHMENT_FIXTURE}",
@@ -80,7 +80,7 @@ it(
   "node workspace document access preserves reader access and live edits across node restarts without using the Gateway copy",
   { timeout: 180_000 },
   async () => {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "workspace-node-files",
       applyEnv: false,
       env: {
@@ -100,7 +100,7 @@ it(
     await fs.mkdir(state.workspaceDir, { recursive: true });
     const document = path.join(remote, "AGENTS.md");
     const localDocument = path.join(state.workspaceDir, "AGENTS.md");
-    const staged = `${remote}/media/inbound/o-staged-*`;
+    const staged = `${remote}/media/inbound/aurotrone-staged-*`;
     const nodePolicy = {
       ask: "off",
       allowReadPaths: [document, staged, `${staged}/**`, `${remote}/media/outbound/**`],
@@ -128,7 +128,7 @@ it(
         repoRoot: process.cwd(),
         command: {
           executablePath: process.execPath,
-          argsPrefix: [path.resolve("o.mjs")],
+          argsPrefix: [path.resolve("aurotrone.mjs")],
           cwd: process.cwd(),
           usePackagedPlugins: true,
         },
@@ -198,7 +198,7 @@ it(
         node = spawn(
           process.execPath,
           [
-            path.resolve("o.mjs"),
+            path.resolve("aurotrone.mjs"),
             "node",
             "run",
             ...(setupCode ? ["--pair-if-needed", setupCode] : []),
@@ -271,7 +271,7 @@ it(
           fixture<{ note: string; source: string; unchanged: boolean }>({ size });
         const prepared = await prepare();
         const source = await fs.realpath(prepared.source);
-        const directory = `media/inbound/o-staged-${digest(source)}`;
+        const directory = `media/inbound/aurotrone-staged-${digest(source)}`;
         const target = path.join(remote, directory, `input-${path.basename(prepared.source)}`);
         expect(prepared).toMatchObject({ note: `[media attached: ${target}]`, unchanged: true });
         expect(digest(await fs.readFile(target))).toBe(

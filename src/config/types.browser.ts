@@ -1,8 +1,8 @@
 import type { z } from "zod";
 import type { SsrFPolicyConfig } from "./types.ssrf.js";
-import type { OSchemaShape } from "./zod-schema.root-shape.js";
+import type { AurotroneSchemaShape } from "./zod-schema.root-shape.js";
 
-type BrowserSchemaInput = NonNullable<z.input<typeof OSchemaShape.browser>>;
+type BrowserSchemaInput = NonNullable<z.input<typeof AurotroneSchemaShape.browser>>;
 
 export type BrowserProfileConfig = NonNullable<BrowserSchemaInput["profiles"]>[string] & {
   /** @deprecated Doctor-only legacy input; canonical schema rejects this field. */

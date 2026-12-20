@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   acquireSessionMcpRuntime,
   disposeAllSessionMcpRuntimes,
@@ -11,7 +11,7 @@ import { createSessionMcpRuntime } from "./agent-bundle-mcp-runtime.js";
 import type { SessionMcpRequesterScope, SessionMcpRuntime } from "./agent-bundle-mcp-types.js";
 import { buildMcpDiagnosticPromptFragments } from "./embedded-agent-runner/run/mcp-diagnostic-prompt.js";
 import { projectRuntimeContextFragments } from "./internal-runtime-context.js";
-import { OStreamableHTTPClientTransport } from "./mcp-http-transport.js";
+import { AurotroneStreamableHTTPClientTransport } from "./mcp-http-transport.js";
 import { withMcpOAuthBearer } from "./mcp-oauth-fetch.js";
 import { operatorMcpOAuthIdentity, requesterMcpOAuthIdentity } from "./mcp-oauth-identity.js";
 import {
@@ -35,14 +35,14 @@ vi.mock("../logger.js", async (importOriginal) => ({
   logWarn: warn,
 }));
 vi.mock("./embedded-agent-mcp.js", () => ({
-  loadEmbeddedAgentMcpConfig: ({ cfg }: { cfg: OConfig }) => ({
+  loadEmbeddedAgentMcpConfig: ({ cfg }: { cfg: AurotroneConfig }) => ({
     mcpServers: cfg.mcp?.servers ?? {},
     diagnostics: [],
   }),
 }));
 
 const runtimes: SessionMcpRuntime[] = [];
-const transports: OStreamableHTTPClientTransport[] = [];
+const transports: AurotroneStreamableHTTPClientTransport[] = [];
 let initializes = 0;
 let remoteToolName = "probe";
 let reachable = false;
@@ -141,7 +141,7 @@ beforeEach(() => {
               },
       });
     };
-    const transport = new OStreamableHTTPClientTransport(
+    const transport = new AurotroneStreamableHTTPClientTransport(
       new URL("https://mcp.invalid/mcp"),
       {
         fetch: oauthRequired
@@ -178,7 +178,7 @@ beforeEach(() => {
 it.each(["embedded", "native"])(
   "remembers %s OAuth-required startup until the credential owner changes",
   async (mode) => {
-    await withOTestState({ prefix: "mcp-startup-oauth-" }, async () => {
+    await withAurotroneTestState({ prefix: "mcp-startup-oauth-" }, async () => {
       oauthRequired = true;
       reachable = true;
       const catalogFor = async (runtime: SessionMcpRuntime) => {
@@ -239,7 +239,7 @@ it.each(["embedded", "native"])(
 );
 
 it("waits for sign-in when a prior OAuth refresh has an uncertain outcome", async () => {
-  await withOTestState({ prefix: "mcp-fenced-refresh-" }, async () => {
+  await withAurotroneTestState({ prefix: "mcp-fenced-refresh-" }, async () => {
     oauthRequired = true;
     reachable = true;
     const identity = operatorMcpOAuthIdentity("remote", remoteServer.url);
@@ -280,7 +280,7 @@ it("waits for sign-in when a prior OAuth refresh has an uncertain outcome", asyn
 it.each(["operator", "requester"] as const)(
   "keeps %s OAuth recovery in initial and backed-off model notices",
   async (principal) => {
-    await withOTestState({ prefix: "mcp-long-oauth-" }, async () => {
+    await withAurotroneTestState({ prefix: "mcp-long-oauth-" }, async () => {
       oauthRequired = true;
       reachable = true;
       const serverName = "<".repeat(120);
@@ -338,7 +338,7 @@ const remoteServer = { url: "https://mcp.invalid/mcp" };
 function makeRuntime(
   url = remoteServer.url,
   requesterScope?: SessionMcpRequesterScope,
-  servers: NonNullable<OConfig["mcp"]>["servers"] = { remote: { url } },
+  servers: NonNullable<AurotroneConfig["mcp"]>["servers"] = { remote: { url } },
 ) {
   const runtime = createSessionMcpRuntime({
     sessionId: `run-${runtimes.length}`,

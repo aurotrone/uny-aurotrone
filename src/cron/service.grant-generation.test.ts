@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { CronService } from "./service.js";
 import { setupCronServiceSuite } from "./service.test-harness.js";
@@ -9,7 +9,7 @@ const { logger, makeStorePath } = setupCronServiceSuite({
 });
 
 function readGrantDefinitionProjection(jobId: string) {
-  return openOStateDatabase()
+  return openAurotroneStateDatabase()
     .db.prepare(
       `SELECT grant_definition_revision, grant_definition_generation
        FROM cron_jobs

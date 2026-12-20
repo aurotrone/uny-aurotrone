@@ -5,12 +5,12 @@ import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createMeetingNodeBrowserFixture } from "../plugin-sdk/test-helpers/meeting-browser.js";
 import { defineMeetingChromeCleanupTests } from "../plugin-sdk/test-helpers/meeting-chrome-contract.js";
 import { useMeetingTestState } from "../plugin-sdk/test-helpers/meeting-state.js";
-import { createOTestState } from "../plugin-sdk/test-state.js";
+import { createAurotroneTestState } from "../plugin-sdk/test-state.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { TranscriptsStore } from "../transcripts/store.js";
 import { loadBrowserMeetingPlugins } from "./browser-plugin.test-support.js";
 import { TEST_MEETING_PLATFORM_METADATA } from "./observation-provenance.test-support.js";
@@ -31,8 +31,8 @@ const engineMocks = vi.hoisted(() => ({
   startAgent: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/meeting-runtime", async (importOriginal) => {
-  const original = await importOriginal<typeof import("o/plugin-sdk/meeting-runtime")>();
+vi.mock("aurotrone/plugin-sdk/meeting-runtime", async (importOriginal) => {
+  const original = await importOriginal<typeof import("aurotrone/plugin-sdk/meeting-runtime")>();
   const adapter = original.MeetingPlatformAdapter;
   const transport = (dispose: () => Promise<void>) => ({
     clearOutput: vi.fn(async () => {}),
@@ -156,8 +156,8 @@ const tempDirs = createTempDirTracker();
 
 afterEach(async () => {
   vi.useRealTimers();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   tempDirs.cleanup();
 });
 
@@ -165,7 +165,7 @@ describe("MeetingSessionRuntime durable transcripts", () => {
   it.each([false, true])(
     "suspends durable notes without leaving and resumes past disabled captions (failed finalization: %s)",
     async (failFinalization) => {
-      const stateDir = tempDirs.make("o-meeting-policy-");
+      const stateDir = tempDirs.make("aurotrone-meeting-policy-");
       const lines = [{ text: "before suspension" }];
       const releaseBrowserTab = vi.fn(async () => true);
       const captureTranscript = vi.fn(async () => ({
@@ -228,7 +228,7 @@ describe("MeetingSessionRuntime durable transcripts", () => {
   );
 
   it("persists joined agent-mode captions and writes summary rows on leave", async () => {
-    const stateDir = tempDirs.make("o-meeting-notes-");
+    const stateDir = tempDirs.make("aurotrone-meeting-notes-");
     const first = {
       at: "2026-07-23T12:00:00.000Z",
       speaker: "Avery",
@@ -291,7 +291,7 @@ describe("MeetingSessionRuntime durable transcripts", () => {
   });
 
   it("keeps transcribe finalization when durable session startup fails", async () => {
-    const tempDir = tempDirs.make("o-meeting-notes-");
+    const tempDir = tempDirs.make("aurotrone-meeting-notes-");
     const blockedStateDir = path.join(tempDir, "not-a-directory");
     await fs.writeFile(blockedStateDir, "blocked", "utf8");
     const captureTranscript = vi.fn(async () => ({ droppedLines: 0, lines: [] }));
@@ -309,7 +309,7 @@ describe("MeetingSessionRuntime durable transcripts", () => {
   });
 
   it("does not let subscriber delivery failure block meeting leave", async () => {
-    const stateDir = tempDirs.make("o-meeting-notes-");
+    const stateDir = tempDirs.make("aurotrone-meeting-notes-");
     const snapshots = [
       captionSnapshot([]),
       captionSnapshot([{ speaker: "Avery", text: "Final decision" }]),
@@ -705,7 +705,7 @@ describe.each([
   }
 
   describe("node realtime recovery", () => {
-    const testState = useMeetingTestState(createOTestState);
+    const testState = useMeetingTestState(createAurotroneTestState);
 
     it("keeps the requester through another room’s failed join and manual admission", async () => {
       const engines: Array<{ getHealth(): { bridgeClosed: boolean }; stop(): Promise<void> }> = [];

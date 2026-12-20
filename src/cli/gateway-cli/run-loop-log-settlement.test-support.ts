@@ -63,7 +63,7 @@ export function registerGatewayLogSettlementTests({
     const { default: fsPromises } = await vi.importActual<{
       default: typeof import("node:fs/promises");
     }>("node:fs/promises");
-    const logFile = join(closeLogTempDirs.make("o-close-log-"), "gateway.jsonl");
+    const logFile = join(closeLogTempDirs.make("aurotrone-close-log-"), "gateway.jsonl");
     const appendAllowed = createDeferredCore();
     logger.setLoggerOverride({ level: "info", file: logFile });
     const fileLogger = logger.getChildLogger({ subsystem: "gateway" });

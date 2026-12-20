@@ -1,32 +1,32 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
-private func textContent(_ text: String) -> OChatMessageContent {
-    OChatMessageContent(type: "text", text: text)
+private func textContent(_ text: String) -> AurotroneChatMessageContent {
+    AurotroneChatMessageContent(type: "text", text: text)
 }
 
-private func typedTextContent(_ type: String?, _ text: String) -> OChatMessageContent {
-    OChatMessageContent(type: type, text: text)
+private func typedTextContent(_ type: String?, _ text: String) -> AurotroneChatMessageContent {
+    AurotroneChatMessageContent(type: type, text: text)
 }
 
-private func toolCallContent(name: String) -> OChatMessageContent {
-    OChatMessageContent(type: "toolCall", id: "call-1", name: name)
+private func toolCallContent(name: String) -> AurotroneChatMessageContent {
+    AurotroneChatMessageContent(type: "toolCall", id: "call-1", name: name)
 }
 
-private func thinkingContent(_ thinking: String) -> OChatMessageContent {
-    OChatMessageContent(type: "thinking", thinking: thinking)
+private func thinkingContent(_ thinking: String) -> AurotroneChatMessageContent {
+    AurotroneChatMessageContent(type: "thinking", thinking: thinking)
 }
 
 @Suite("ChatMessageVisibleText")
 struct ChatMessageVisibleTextTests {
     @Test func `inline assistant previews keep their identity and only accept complete matching replies`() {
-        var preview = OChatMessage(
+        var preview = AurotroneChatMessage(
             role: "assistant", content: [textContent("SQLite wo\n...(truncated)...")], timestamp: 42,
             transcriptMessageID: "reply", isTruncated: true)
         #expect(preview.inlinePreview().content.first?.text == "SQLite wo")
         #expect(preview.expandingPreview(with: preview) == nil)
-        var full = OChatMessage(
+        var full = AurotroneChatMessage(
             role: "assistant", content: [textContent("SQLite workers")], timestamp: nil, transcriptMessageID: "reply")
         let expanded = preview.expandingPreview(with: full)
         #expect(expanded?.id == preview.id)
@@ -42,7 +42,7 @@ struct ChatMessageVisibleTextTests {
     }
 
     @Test func `only the truncated part of a split reply expands`() throws {
-        let preview = OChatMessage(
+        let preview = AurotroneChatMessage(
             role: "assistant", content: [toolCallContent(name: "read"), textContent("SQLite wo\n...(truncated)...")],
             timestamp: nil, transcriptMessageID: "reply", isTruncated: true)
         let parts = preview.workPresentationParts
@@ -55,11 +55,11 @@ struct ChatMessageVisibleTextTests {
     }
 
     @Test func `commentary expands only its own text from a combined reply`() {
-        let preview = OChatMessage(
+        let preview = AurotroneChatMessage(
             role: "assistant", content: [textContent("Checking file B\n...(truncated)...")], timestamp: nil,
             transcriptMessageID: "shared", isTruncated: true,
             streamFallback: .init(source: "segment", itemId: "second", runId: "active"))
-        var full = OChatMessage(
+        var full = AurotroneChatMessage(
             role: "assistant", content: [textContent("Checking file A"), textContent("Checking file B now")],
             timestamp: nil, transcriptMessageID: "shared")
         #expect(preview.expandingPreview(with: full)?.content == [textContent("Checking file B now")])
@@ -68,7 +68,7 @@ struct ChatMessageVisibleTextTests {
     }
 
     @Test func `markdown beyond the cutoff does not change the expanded row boundaries`() throws {
-        let preview = OChatMessage(
+        let preview = AurotroneChatMessage(
             role: "assistant",
             content: [textContent("Intro"), toolCallContent(name: "read"), textContent("Result\n...(truncated)...")],
             timestamp: nil, transcriptMessageID: "reply", isTruncated: true)
@@ -85,9 +85,9 @@ struct ChatMessageVisibleTextTests {
         let marker = "\u{E200}cite\u{E202}turn1view0\u{E202}turn1view1\u{E201}"
         let link = "[Source](https://example.org/guide)"
         let raw = "Answer. \(marker)\n\n\(link)"
-        let assistant = OChatMessage(role: "assistant", content: [textContent(raw)], timestamp: 1)
-        let user = OChatMessage(role: "user", content: [textContent(raw)], timestamp: 2)
-        let controls = OChatMessage(role: "assistant", content: [textContent(marker)], timestamp: 3)
+        let assistant = AurotroneChatMessage(role: "assistant", content: [textContent(raw)], timestamp: 1)
+        let user = AurotroneChatMessage(role: "user", content: [textContent(raw)], timestamp: 2)
+        let controls = AurotroneChatMessage(role: "assistant", content: [textContent(marker)], timestamp: 3)
 
         #expect(ChatMessageVisibleText.copyText(in: assistant) == "Answer.\n\n\(link)")
         #expect(ChatMessageVisibleText.copyText(in: user) == raw)
@@ -100,20 +100,20 @@ struct ChatMessageVisibleTextTests {
     @Test func `incomplete citation preserves the answer before the next citation`() {
         let prefix = "\u{E200}cite\u{E202}turn1view0 Answer [Source](https://example.org/guide)"
         let marker = "\u{E200}cite\u{E202}turn1view1\u{E201}"
-        let message = OChatMessage(role: "assistant", content: [textContent(prefix + marker)], timestamp: 1)
+        let message = AurotroneChatMessage(role: "assistant", content: [textContent(prefix + marker)], timestamp: 1)
 
         #expect(ChatMessageVisibleText.copyText(in: message) == prefix)
     }
 
     @Test func `citation delimiters do not hide prose and links`() {
         let raw = "\u{E200}cite\u{E202}turn1view0 Answer [Source](https://example.org/guide)\u{E201}"
-        let message = OChatMessage(role: "assistant", content: [textContent(raw)], timestamp: 1)
+        let message = AurotroneChatMessage(role: "assistant", content: [textContent(raw)], timestamp: 1)
 
         #expect(ChatMessageVisibleText.copyText(in: message) == raw)
     }
 
     @Test func `assistant visible text skips non text blocks`() {
-        let message = OChatMessage(
+        let message = AurotroneChatMessage(
             role: "assistant",
             content: [
                 textContent("Here is the answer."),
@@ -127,30 +127,24 @@ struct ChatMessageVisibleTextTests {
     }
 
     @Test func `user text passes through without assistant parsing`() {
-        let message = OChatMessage(
-            role: "user",
-            content: [textContent("What is <final>up</final>?")],
-            timestamp: 1)
+        let message = testChatText(role: "user", text: "What is <final>up</final>?", at: 1)
 
         #expect(ChatMessageVisibleText.visibleText(in: message) == "What is <final>up</final>?")
     }
 
     @Test func `assistant copy excludes thinking while user copy stays exact`() {
-        let assistant = OChatMessage(
+        let assistant = AurotroneChatMessage(
             role: "assistant",
             content: [textContent("<think>private reasoning</think>\nVisible **answer**")],
             timestamp: 1)
-        let user = OChatMessage(
-            role: "user",
-            content: [textContent("Keep <think>this literal tag</think>")],
-            timestamp: 1)
+        let user = testChatText(role: "user", text: "Keep <think>this literal tag</think>", at: 1)
 
         #expect(ChatMessageVisibleText.copyText(in: assistant) == "Visible **answer**")
         #expect(ChatMessageVisibleText.copyText(in: user) == "Keep <think>this literal tag</think>")
     }
 
     @Test func `assistant display includes structured thinking only when enabled`() {
-        let message = OChatMessage(
+        let message = AurotroneChatMessage(
             role: "assistant",
             content: [
                 thinkingContent("Check the persisted state."),
@@ -167,7 +161,7 @@ struct ChatMessageVisibleTextTests {
     }
 
     @Test func `assistant display preserves responses text types`() {
-        let message = OChatMessage(
+        let message = AurotroneChatMessage(
             role: "assistant",
             content: [
                 typedTextContent("thinking", "private"),
@@ -202,33 +196,33 @@ struct ChatMessageVisibleTextTests {
 
     @Test func `history decode retains transcript metadata and system row facts`() throws {
         let metadata = try JSONDecoder().decode(
-            OChatMessage.self,
-            from: Data(#"{"role":"assistant","content":"short","__o":{"id":"msg-1","truncated":true}}"#.utf8))
+            AurotroneChatMessage.self,
+            from: Data(#"{"role":"assistant","content":"short","__aurotrone":{"id":"msg-1","truncated":true}}"#.utf8))
         let marker = try JSONDecoder().decode(
-            OChatMessage.self,
-            from: Data(#"{"role":"assistant","content":"short\n...(truncated)...","__o":{"id":"msg-2"}}"#.utf8))
+            AurotroneChatMessage.self,
+            from: Data(#"{"role":"assistant","content":"short\n...(truncated)...","__aurotrone":{"id":"msg-2"}}"#.utf8))
         let notice = try JSONDecoder().decode(
-            OChatMessage.self,
+            AurotroneChatMessage.self,
             from: Data(
                 #"{"role":"user","content":"[System] resumed","provenance":{"kind":"internal_system","originSessionId":"origin-1","sourceSessionKey":"agent:main","sourceChannel":"system","sourceTool":"restart-sentinel"}}"#
                     .utf8))
         let historyMarker = try JSONDecoder().decode(
-            OChatMessage.self,
+            AurotroneChatMessage.self,
             from: Data(
-                #"{"role":"system","content":[],"__o":{"kind":"compaction","id":"compact-1","tokensBefore":22000,"tokensAfter":9000}}"#
+                #"{"role":"system","content":[],"__aurotrone":{"kind":"compaction","id":"compact-1","tokensBefore":22000,"tokensAfter":9000}}"#
                     .utf8))
 
         #expect(metadata.transcriptMessageID == "msg-1")
         #expect(metadata.isTruncated)
         #expect(marker.transcriptMessageID == "msg-2")
         #expect(marker.isTruncated)
-        #expect(notice.provenance == OChatInputProvenance(
+        #expect(notice.provenance == AurotroneChatInputProvenance(
             kind: "internal_system",
             originSessionId: "origin-1",
             sourceSessionKey: "agent:main",
             sourceChannel: "system",
             sourceTool: "restart-sentinel"))
-        #expect(historyMarker.historyMarker == OChatHistoryMarker(
+        #expect(historyMarker.historyMarker == AurotroneChatHistoryMarker(
             kind: "compaction",
             id: "compact-1",
             tokensBefore: 22000,
@@ -237,35 +231,35 @@ struct ChatMessageVisibleTextTests {
 
     @Test @MainActor func `transcript metadata survives message coding round trip`() throws {
         let original = try JSONDecoder().decode(
-            OChatMessage.self,
+            AurotroneChatMessage.self,
             from: Data(
-                #"{"role":"assistant","content":"short","timestamp":1,"__o":{"id":"msg-round-trip","runId":"run-round-trip","truncated":true}}"#
+                #"{"role":"assistant","content":"short","timestamp":1,"__aurotrone":{"id":"msg-round-trip","runId":"run-round-trip","truncated":true}}"#
                     .utf8))
 
-        let adopted = OChatViewModel.adoptingCanonicalMessage(
+        let adopted = AurotroneChatViewModel.adoptingCanonicalMessage(
             original,
-            over: OChatMessage(role: "assistant", content: [textContent("short")], timestamp: 0))
-        let cacheable = try #require(OChatSQLiteTranscriptCache.cacheableMessages([adopted]).first)
+            over: AurotroneChatMessage(role: "assistant", content: [textContent("short")], timestamp: 0))
+        let cacheable = try #require(AurotroneChatSQLiteTranscriptCache.cacheableMessages([adopted]).first)
         let encoded = try JSONEncoder().encode(cacheable)
         let decoded = try JSONDecoder().decode(
-            OChatMessage.self,
+            AurotroneChatMessage.self,
             from: encoded)
         let encodedObject = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
-        let encodedMetadata = encodedObject["__o"] as? [String: Any]
-        let systemRow = OChatMessage(
+        let encodedMetadata = encodedObject["__aurotrone"] as? [String: Any]
+        let systemRow = AurotroneChatMessage(
             role: "system",
             content: [],
             timestamp: 2,
-            provenance: OChatInputProvenance(
+            provenance: AurotroneChatInputProvenance(
                 kind: "internal_system",
                 sourceTool: "restart-sentinel"),
-            historyMarker: OChatHistoryMarker(
+            historyMarker: AurotroneChatHistoryMarker(
                 kind: "compaction",
                 id: "compact-round-trip",
                 tokensBefore: 10000,
                 tokensAfter: 4000))
         let decodedSystemRow = try JSONDecoder().decode(
-            OChatMessage.self,
+            AurotroneChatMessage.self,
             from: JSONEncoder().encode(systemRow))
 
         #expect(decoded.transcriptMessageID == "msg-round-trip")
@@ -276,28 +270,19 @@ struct ChatMessageVisibleTextTests {
     }
 
     @Test func `legacy trace mapping sets both independent display options`() {
-        #expect(OChatDisplayOptions.assistantTrace(true) == [.reasoning, .toolActivity])
-        #expect(OChatDisplayOptions.assistantTrace(false).isEmpty)
-        #expect(OChatDisplayOptions.reasoning != .toolActivity)
+        #expect(AurotroneChatDisplayOptions.assistantTrace(true) == [.reasoning, .toolActivity])
+        #expect(AurotroneChatDisplayOptions.assistantTrace(false).isEmpty)
+        #expect(AurotroneChatDisplayOptions.reasoning != .toolActivity)
     }
 
     @Test func `has visible text ignores tool blank and thinking only messages`() {
-        let toolOnly = OChatMessage(
+        let toolOnly = AurotroneChatMessage(
             role: "assistant",
             content: [toolCallContent(name: "exec")],
             timestamp: 1)
-        let blank = OChatMessage(
-            role: "assistant",
-            content: [textContent("   ")],
-            timestamp: 1)
-        let spoken = OChatMessage(
-            role: "assistant",
-            content: [textContent("Say this")],
-            timestamp: 1)
-        let thinkingOnly = OChatMessage(
-            role: "assistant",
-            content: [textContent("<think>Do not speak this</think>")],
-            timestamp: 1)
+        let blank = testChatText(role: "assistant", text: "   ", at: 1)
+        let spoken = testChatText(role: "assistant", text: "Say this", at: 1)
+        let thinkingOnly = testChatText(role: "assistant", text: "<think>Do not speak this</think>", at: 1)
 
         #expect(!ChatMessageVisibleText.hasVisibleText(in: toolOnly))
         #expect(!ChatMessageVisibleText.hasVisibleText(in: blank))
@@ -307,12 +292,12 @@ struct ChatMessageVisibleTextTests {
 
     @Test func `desktop failure summary is macOS only and survives message round trip`() throws {
         let message = try JSONDecoder().decode(
-            OChatMessage.self,
+            AurotroneChatMessage.self,
             from: Data(#"""
             {
               "role": "custom",
               "content": [{ "type": "text", "text": "Generic failure" }],
-              "oRunError": {
+              "aurotroneRunError": {
                 "runId": "failed-run",
                 "summary": "Generic failure",
                 "desktopSummary": "  Review this chat's permissions before retrying.  "
@@ -320,7 +305,7 @@ struct ChatMessageVisibleTextTests {
             }
             """#.utf8))
         let roundTrip = try JSONDecoder().decode(
-            OChatMessage.self, from: JSONEncoder().encode(message))
+            AurotroneChatMessage.self, from: JSONEncoder().encode(message))
         #expect(message.content.first?.text == "Generic failure")
         #if os(macOS)
         let expected = "Review this chat's permissions before retrying."
@@ -347,12 +332,12 @@ struct ChatMessageVisibleTextTests {
     ])
     func `missing or invalid desktop summary preserves shared failure text`(_ metadata: String) throws {
         let message = try JSONDecoder().decode(
-            OChatMessage.self,
+            AurotroneChatMessage.self,
             from: Data("""
             {
               "role": "custom",
               "content": [{ "type": "text", "text": "Generic failure" }],
-              "oRunError": \(metadata)
+              "aurotroneRunError": \(metadata)
             }
             """.utf8))
         #expect(ChatMessageVisibleText.visibleText(in: message) == "Generic failure")

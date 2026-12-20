@@ -15,7 +15,7 @@ export function captureLocalStateMutationGuard(
   target?: { path: string; identity: string },
 ): () => void {
   const { stateDir } = resolveGatewayLockPaths(process.env);
-  const owner = captureGatewayStateOwner(path.join(stateDir, "state", "o.sqlite"));
+  const owner = captureGatewayStateOwner(path.join(stateDir, "state", "aurotrone.sqlite"));
   const cfg = options.context.getRuntimeConfig();
   const assertCurrent = () => {
     options.signal?.throwIfAborted();

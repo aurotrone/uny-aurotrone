@@ -37,7 +37,7 @@ export const matchingSecurity = {
   },
   overview: "No concerning capabilities found.",
   verdict: "benign",
-  securityAuditUrl: "https://aurohub.ai/o/templates/research-briefing/security-audit",
+  securityAuditUrl: "https://aurohub.ai/aurotrone/templates/research-briefing/security-audit",
   trust: {
     scanStatus: "clean",
     moderationState: "approved",

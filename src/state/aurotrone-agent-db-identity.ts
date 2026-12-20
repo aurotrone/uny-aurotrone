@@ -14,15 +14,15 @@ import {
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
 type AgentDatabaseOwner = { db: EngineConnection };
-export type OAgentDatabaseIdentity = string;
+export type AurotroneAgentDatabaseIdentity = string;
 
 const identities = resolveGlobalSingleton(
-  Symbol.for("o.agentDatabaseIdentities"),
+  Symbol.for("aurotrone.agentDatabaseIdentities"),
   () =>
     new WeakMap<
       DatabaseSync,
       {
-        identity: OAgentDatabaseIdentity;
+        identity: AurotroneAgentDatabaseIdentity;
         birthtime: string | undefined;
         incarnation: string;
         filename: string;
@@ -32,7 +32,7 @@ const identities = resolveGlobalSingleton(
     >(),
 );
 
-export function registerOAgentDatabaseIdentity(
+export function registerAurotroneAgentDatabaseIdentity(
   db: EngineConnection,
   ownerDatabasePath?: string,
 ): void {
@@ -58,15 +58,15 @@ export function registerOAgentDatabaseIdentity(
   });
 }
 
-export function readOAgentDatabaseIdentity(database: AgentDatabaseOwner) {
-  const prepared = findOAgentDatabaseIdentity(database);
+export function readAurotroneAgentDatabaseIdentity(database: AgentDatabaseOwner) {
+  const prepared = findAurotroneAgentDatabaseIdentity(database);
   if (prepared === undefined) {
     throw new Error("Aurotrone agent database identity was not prepared at open");
   }
   return prepared;
 }
 
-export function findOAgentDatabaseIdentity(database: AgentDatabaseOwner) {
+export function findAurotroneAgentDatabaseIdentity(database: AgentDatabaseOwner) {
   return identities.get(sqlPublicationAnchor(database.db));
 }
 
@@ -75,13 +75,13 @@ function currentConnectionIdentity(database: AgentDatabaseOwner) {
   if (!database.db.isOpen || !anchor.isOpen) {
     return undefined;
   }
-  const identity = readOAgentDatabaseIdentity(database);
+  const identity = readAurotroneAgentDatabaseIdentity(database);
   return normalizeDatabasePath(anchor.location() ?? "") === identity.filename
     ? identity
     : undefined;
 }
 
-export function isOAgentDatabasePathCurrent(
+export function isAurotroneAgentDatabasePathCurrent(
   database: AgentDatabaseOwner & { path: string },
 ): boolean {
   const identity = currentConnectionIdentity(database);
@@ -92,7 +92,7 @@ export function isOAgentDatabasePathCurrent(
   return current !== undefined && identity.identity === `${current.dev}:${current.ino}`;
 }
 
-export async function isOAgentDatabasePathCurrentAsync(
+export async function isAurotroneAgentDatabasePathCurrentAsync(
   database: AgentDatabaseOwner & { path: string },
 ): Promise<boolean> {
   const identity = currentConnectionIdentity(database);
@@ -112,30 +112,30 @@ export async function isOAgentDatabasePathCurrentAsync(
   );
 }
 
-export function assertOAgentDatabaseIdentity(
+export function assertAurotroneAgentDatabaseIdentity(
   database: AgentDatabaseOwner & { path: string },
   expected: DatabaseFileIdentity,
 ): void {
-  const identity = readOAgentDatabaseIdentity(database);
+  const identity = readAurotroneAgentDatabaseIdentity(database);
   if (
     `file:${identity.identity}` !== expected.key ||
     (expected.birthtime !== undefined && identity.birthtime !== expected.birthtime) ||
-    !isOAgentDatabasePathCurrent(database)
+    !isAurotroneAgentDatabasePathCurrent(database)
   ) {
     throw new Error("Agent database changed during repair admission");
   }
 }
 
-export type OAgentDatabaseClaim = ReturnType<typeof createOAgentDatabaseClaim>;
+export type AurotroneAgentDatabaseClaim = ReturnType<typeof createAurotroneAgentDatabaseClaim>;
 
-export function createOAgentDatabaseClaim(
+export function createAurotroneAgentDatabaseClaim(
   database: AgentDatabaseOwner,
   release: () => void,
 ) {
   let released = false;
   const isCurrent = () =>
     !released && database.db.isOpen && sqlPublicationAnchor(database.db).isOpen;
-  const { identity, incarnation } = readOAgentDatabaseIdentity(database);
+  const { identity, incarnation } = readAurotroneAgentDatabaseIdentity(database);
   return {
     identity,
     incarnation,

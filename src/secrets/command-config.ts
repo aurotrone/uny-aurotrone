@@ -1,5 +1,5 @@
 import { getAuthoredConfigSecretRef, resolveConfigSecretRef } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseSecretRef } from "../config/types.secrets.js";
 import { getPath } from "./path-utils.js";
 import { isExpectedResolvedSecretValue } from "./secret-value.js";
@@ -14,8 +14,8 @@ export type CommandSecretAssignment = {
 export type UnresolvedCommandSecretAssignment = Omit<CommandSecretAssignment, "value">;
 
 export function analyzeCommandSecretAssignmentsFromSnapshot(params: {
-  sourceConfig: OConfig;
-  resolvedConfig: OConfig;
+  sourceConfig: AurotroneConfig;
+  resolvedConfig: AurotroneConfig;
   targetIds: ReadonlySet<string>;
   inactiveRefPaths?: ReadonlySet<string>;
   allowedPaths?: ReadonlySet<string>;

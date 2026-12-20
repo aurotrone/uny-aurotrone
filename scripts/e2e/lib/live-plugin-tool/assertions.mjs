@@ -16,9 +16,9 @@ import {
 import { readPositiveIntEnv } from "../env-limits.mjs";
 import { readJson, writeJson } from "../fixtures/common.mjs";
 import {
-  resolveOConfigPath as configPath,
-  resolveOStateDir as stateDir,
-} from "../o-state-paths.mjs";
+  resolveAurotroneConfigPath as configPath,
+  resolveAurotroneStateDir as stateDir,
+} from "../aurotrone-state-paths.mjs";
 import { readPluginInstallRecords } from "../plugin-index-sqlite.mjs";
 import { readTextFileTail, tailText } from "../text-file-utils.mjs";
 
@@ -52,11 +52,11 @@ function requireEnv(name) {
 }
 
 function agentOutputPath() {
-  return process.env.AUROTRONE_LIVE_PLUGIN_TOOL_AGENT_OUTPUT_PATH || "/tmp/o-agent.json";
+  return process.env.AUROTRONE_LIVE_PLUGIN_TOOL_AGENT_OUTPUT_PATH || "/tmp/aurotrone-agent.json";
 }
 
 function agentErrorPath() {
-  return process.env.AUROTRONE_LIVE_PLUGIN_TOOL_AGENT_ERROR_PATH || "/tmp/o-agent.err";
+  return process.env.AUROTRONE_LIVE_PLUGIN_TOOL_AGENT_ERROR_PATH || "/tmp/aurotrone-agent.err";
 }
 
 function readNonEmptyString(value) {
@@ -216,7 +216,7 @@ function resultLinksToolCall(call, result, targetCallCount) {
 function matchesNestedToolEvidence(message, toolName, expected, dispatcherCalls) {
   if (
     message.role !== "custom" ||
-    message.customType !== "o.nested-tool.v1" ||
+    message.customType !== "aurotrone.nested-tool.v1" ||
     message.display !== true ||
     message.excludeFromContext !== true ||
     message.content !== ""
@@ -455,8 +455,8 @@ function installRecords() {
 
 function pluginInstallPath() {
   const pluginId = requireEnv("PLUGIN_ID");
-  const inspect = fs.existsSync("/tmp/o-plugin-inspect.json")
-    ? readJson("/tmp/o-plugin-inspect.json")
+  const inspect = fs.existsSync("/tmp/aurotrone-plugin-inspect.json")
+    ? readJson("/tmp/aurotrone-plugin-inspect.json")
     : {};
   const record = installRecords()[pluginId] || inspect.install;
   if (!record) {
@@ -484,7 +484,7 @@ function writeFixture() {
     dependencies: { slugify: "^1.6.6" },
     aurotrone: { extensions: ["./index.js"] },
   });
-  writeJson(path.join(dir, "o.plugin.json"), {
+  writeJson(path.join(dir, "aurotrone.plugin.json"), {
     id: pluginId,
     name: "E2E Slug Tool",
     description: "Docker E2E plugin tool fixture",
@@ -617,12 +617,12 @@ function assertInstalled() {
   }
   assertPathInside(npmRoot, slugifyPackageJson, "slugify dependency");
 
-  const list = readJson("/tmp/o-plugins-list.json");
+  const list = readJson("/tmp/aurotrone-plugins-list.json");
   const plugin = (list.plugins || []).find((entry) => entry.id === pluginId);
   if (!plugin || plugin.enabled !== true || plugin.status !== "loaded") {
     throw new Error(`fixture plugin was not enabled+loaded: ${JSON.stringify(plugin)}`);
   }
-  const inspect = readJson("/tmp/o-plugin-inspect.json");
+  const inspect = readJson("/tmp/aurotrone-plugin-inspect.json");
   const toolNames = Array.isArray(inspect.tools)
     ? inspect.tools.flatMap((entry) => (Array.isArray(entry?.names) ? entry.names : []))
     : [];
@@ -655,7 +655,7 @@ function assertAgentTurn() {
   }
   const agentStateDir = path.join(stateDir(), "agents", "main");
   const sqliteScan = scanSqliteSessionTranscript(
-    path.join(agentStateDir, "agent", "o-agent.sqlite"),
+    path.join(agentStateDir, "agent", "aurotrone-agent.sqlite"),
     LIVE_PLUGIN_TOOL_SESSION_ID,
     toolName,
     expected,

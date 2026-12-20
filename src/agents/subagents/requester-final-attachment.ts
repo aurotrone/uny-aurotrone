@@ -4,7 +4,7 @@ import {
 } from "../../infra/agent-events.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 
-const REQUESTER_FINAL_ATTACHMENT_KEY = Symbol.for("o.subagents.requesterFinalAttachment");
+const REQUESTER_FINAL_ATTACHMENT_KEY = Symbol.for("aurotrone.subagents.requesterFinalAttachment");
 const REQUESTER_FINAL_ATTACHMENT_MAX_TTL_MS = 2 * 60 * 60 * 1_000;
 
 type RequesterFinalAttachmentOwner = {

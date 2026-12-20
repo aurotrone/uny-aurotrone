@@ -4,7 +4,7 @@ import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 type PromptToolNarrowingSettlement = (promptToolsAllow: string[] | undefined) => void;
 
 const settlementStorage = resolveGlobalSingleton(
-  Symbol.for("o.harnessPromptToolNarrowingSettlement"),
+  Symbol.for("aurotrone.harnessPromptToolNarrowingSettlement"),
   () => new AsyncLocalStorage<PromptToolNarrowingSettlement>(),
 );
 

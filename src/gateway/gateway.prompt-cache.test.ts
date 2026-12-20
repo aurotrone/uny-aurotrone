@@ -185,7 +185,7 @@ it("keeps cache identity through operator, WebChat, completion and restart turns
   expect(turnRequests).toHaveLength(6);
   const { baseUrl, modelId } = providerScope;
   const scope = JSON.stringify(["main", "openai", "openai-responses", baseUrl, modelId, null]);
-  const scopedKey = `o-${createHash("sha256").update(scope).digest("hex").slice(0, 32)}`;
+  const scopedKey = `aurotrone-${createHash("sha256").update(scope).digest("hex").slice(0, 32)}`;
   const prefixes = turnRequests.map((body) => {
     const payload = JSON.parse(body) as { prompt_cache_key?: unknown };
     expect(payload.prompt_cache_key).toBe(scopedKey);

@@ -549,8 +549,8 @@ describe("getStatusSummary", () => {
       ["matrix", "missing-main-entry", "dist/index.js is missing", undefined],
       [
         "peer-plugin",
-        "missing-o-peer-link",
-        "/private/plugins/peer-plugin/node_modules/o points to /private/other/o instead of /private/host/o",
+        "missing-aurotrone-peer-link",
+        "/private/plugins/peer-plugin/node_modules/aurotrone points to /private/other/aurotrone instead of /private/host/aurotrone",
         "/private/plugins/peer-plugin",
       ],
     ] as const;
@@ -579,7 +579,7 @@ describe("getStatusSummary", () => {
       ["matrix", "missing-main-entry", "dist/index.js is missing"],
       [
         "peer-plugin",
-        "missing-o-peer-link",
+        "missing-aurotrone-peer-link",
         'Plugin declares peerDependency "aurotrone", but its host peer link is missing or invalid.',
       ],
     ]);

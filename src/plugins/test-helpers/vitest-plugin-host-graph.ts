@@ -25,7 +25,7 @@ export function stageBundledPluginSourceRoot(pluginId: string): string {
   if (staged) {
     return staged;
   }
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-bundled-source-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-bundled-source-"));
   process.once("exit", () => fs.rmSync(root, { recursive: true, force: true }));
   const source = path.join(repoRoot, "extensions", pluginId);
   const target = path.join(root, pluginId);

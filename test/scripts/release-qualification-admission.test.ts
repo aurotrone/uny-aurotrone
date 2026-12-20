@@ -117,11 +117,11 @@ it.each([
   [
     "future",
     {
-      upgradeBaseline: "o@2027.1.1",
-      upgradeSurvivorBaselines: ["o@2026.6.34", "o@2027.1.1"],
+      upgradeBaseline: "aurotrone@2027.1.1",
+      upgradeSurvivorBaselines: ["aurotrone@2026.6.34", "aurotrone@2027.1.1"],
     },
   ],
-  ["altered-primary", { upgradeBaseline: "o@2026.7.8" }],
+  ["altered-primary", { upgradeBaseline: "aurotrone@2026.7.8" }],
 ] as const)("rejects %s baselines without a registry fallback", (_fault, override) => {
   expect(() => fixture(false, { inputs: withBaselines(override) })).toThrow(
     /baseline|predecessor/i,
@@ -142,8 +142,8 @@ it("binds baseline support to C source data and rejects later evidence substitut
   });
   const substituted = withBaselines(
     {
-      upgradeBaseline: "o@2026.7.8",
-      upgradeSurvivorBaselines: ["o@2026.6.34", "o@2026.7.8"],
+      upgradeBaseline: "aurotrone@2026.7.8",
+      upgradeSurvivorBaselines: ["aurotrone@2026.6.34", "aurotrone@2026.7.8"],
     },
     f.selected.inputs,
   );
@@ -167,8 +167,8 @@ it("admits off-main Q while retaining P authority and C package and baseline ide
   const f = fixture(true, { qualificationSha: q, transportRef: "release-ci/cccccccccccc-123" });
   expect(f.verify()).toEqual(f.receipt);
   expect(f.receipt.request).toMatchObject({ candidateSha, qualificationSha: q });
-  expect(f.calls).toContain("repos/o/o/contents/package.json?ref=" + candidateSha);
-  expect(f.calls).not.toContain("repos/o/o/contents/package.json?ref=" + q);
+  expect(f.calls).toContain("repos/aurotrone/aurotrone/contents/package.json?ref=" + candidateSha);
+  expect(f.calls).not.toContain("repos/aurotrone/aurotrone/contents/package.json?ref=" + q);
   expect(f.calls.some((call) => call.includes("compare/" + q))).toBe(false);
   f.authority.tagSha = q;
   expect(() => f.verify()).toThrow(/protected release tooling tag/);
@@ -273,7 +273,7 @@ it.each([false, true])("reads each distinct operator grant once (distinct=%s)", 
     });
   };
   expect(
-    verifyReleaseQualificationOperators("o/o", actor, triggering, runGh),
+    verifyReleaseQualificationOperators("aurotrone/aurotrone", actor, triggering, runGh),
   ).toEqual({
     operator: { id: actor.id, login: actor.login },
     triggeringOperator: { id: triggering.id, login: triggering.login },
@@ -325,7 +325,7 @@ it("rechecks operator grants after publication metadata has been read", () => {
 });
 
 it("keeps admission read-only and excludes package preparation", () => {
-  const source = readFileSync(".github/workflows/o-release-prepare.yml", "utf8");
+  const source = readFileSync(".github/workflows/aurotrone-release-prepare.yml", "utf8");
   expect(source).toContain("inputs.operation == 'prepare'");
   const admissionJob = source.slice(source.indexOf("  admit_qualification:"));
   expect(admissionJob).toContain("actions: read");
@@ -350,8 +350,8 @@ it.each(["original", "changed", "extra"])(
       url: "https://github.com/aurotrone/aurotrone/actions/runs/51/job/1",
     };
     const payload = {
-      schema: "o.full-release-child-evidence/v1",
-      repository: "o/o",
+      schema: "aurotrone.full-release-child-evidence/v1",
+      repository: "aurotrone/aurotrone",
       role: "productPerformance",
       targetSha,
       workflowSha: targetSha,
@@ -390,7 +390,7 @@ it.each(["original", "changed", "extra"])(
     f.sources.set(
       candidateSha + ":scripts/lib/release-validation-waivers.json",
       JSON.stringify({
-        schema: "o.release-validation-waivers/v1",
+        schema: "aurotrone.release-validation-waivers/v1",
         waivers: [
           {
             targetVersion: "2026.8.1",
@@ -430,12 +430,12 @@ it.each(["original", "changed", "extra"])(
       run_attempt: 1,
       head_sha: targetSha,
       head_branch: workflowRef,
-      path: ".github/workflows/o-performance.yml",
+      path: ".github/workflows/aurotrone-performance.yml",
       event: "workflow_dispatch",
       status: "completed",
       conclusion: "failure",
-      repository: { full_name: "o/o" },
-      head_repository: { full_name: "o/o" },
+      repository: { full_name: "aurotrone/aurotrone" },
+      head_repository: { full_name: "aurotrone/aurotrone" },
     };
     const routes: Record<string, unknown> = {
       "actions/runs/51": historicalRun,
@@ -462,7 +462,7 @@ it.each(["original", "changed", "extra"])(
         runGh: (args: string[]) => {
           const endpoint = args
             .find((arg) => arg.startsWith("repos/"))
-            ?.slice("repos/o/o/".length);
+            ?.slice("repos/aurotrone/aurotrone/".length);
           if (endpoint === "actions/artifacts/71/zip") {
             return archive;
           }

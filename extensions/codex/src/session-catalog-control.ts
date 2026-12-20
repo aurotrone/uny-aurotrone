@@ -1,9 +1,9 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { resolveAgentDir } from "o/plugin-sdk/agent-scope-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { resolveAgentDir } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import { resolveCodexAppServerLocalHomeDir } from "./app-server/auth-start-options.js";
 import { CODEX_CONTROL_METHODS } from "./app-server/capabilities.js";
 import type { CodexAppServerStartOptions } from "./app-server/config-contracts.js";
@@ -194,7 +194,7 @@ function createCodexSessionCatalogControlFromRequests(params: {
 
 type CodexCatalogRequestOptions = {
   agentDir: string | undefined;
-  config: OConfig | undefined;
+  config: AurotroneConfig | undefined;
   startOptions: CodexAppServerStartOptions;
 };
 
@@ -204,10 +204,10 @@ type CodexCatalogControlSource = Pick<
 > & { agentDir?: string };
 
 export function createCodexSessionCatalogControl(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   getPluginConfig: () => unknown;
-  getRuntimeConfig: () => OConfig | undefined;
+  getRuntimeConfig: () => AurotroneConfig | undefined;
   resolveRuntimeOptions: typeof resolveCodexSupervisionAppServerRuntimeOptions;
   now?: () => number;
   managedThreads?: CodexManagedThreadStore;
@@ -215,7 +215,7 @@ export function createCodexSessionCatalogControl(params: {
 }): CodexSessionCatalogControlFactory & { start(): Promise<void>; stop(): Promise<void> } {
   const now = params.now ?? Date.now;
   const sourceBackoff = new CodexCatalogSourceBackoff(now);
-  const noConfig: OConfig = {};
+  const noConfig: AurotroneConfig = {};
   const resolveRuntimeOptions: typeof params.resolveRuntimeOptions = (options) => {
     const runtime = params.resolveRuntimeOptions(options);
     return runtime.start.transport === "stdio" && runtime.start.commandSource === "managed"
@@ -277,7 +277,7 @@ export function createCodexSessionCatalogControl(params: {
     return drain;
   };
   const observeHomes = (
-    config: OConfig | undefined,
+    config: AurotroneConfig | undefined,
     agentId: string | undefined,
     homes: readonly CodexCatalogControlSource[],
   ) => {

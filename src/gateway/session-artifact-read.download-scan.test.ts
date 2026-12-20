@@ -4,9 +4,9 @@ import {
   waitForSessionTranscriptProjection,
 } from "../config/sessions/session-accessor.js";
 import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
-import { OAgentDatabaseReadOnlyScope } from "../state/o-agent-db-readonly-scope.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { AurotroneAgentDatabaseReadOnlyScope } from "../state/aurotrone-agent-db-readonly-scope.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   selectSessionArtifacts,
   type SessionArtifactReadQuery,
@@ -20,7 +20,7 @@ const MESSAGES = 50;
 const ARTIFACT_EVERY = 5;
 
 it("stops the download scan at the requested artifact and keeps its id and numbering", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const scope = {
       agentId: "main",
       sessionId: "download-scan",
@@ -59,14 +59,14 @@ it("stops the download scan at the requested artifact and keeps its id and numbe
     }
     await replaceTranscriptEvents(scope, events);
     await waitForSessionTranscriptProjection(scope);
-    const database = openOAgentDatabase({ agentId: "main", env: state.env });
+    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
     const target: PreparedSessionHistoryReadTarget = {
       transcript: { ...scope, sessionFile: scope.sessionKey },
       database: { agentId: database.agentId, path: database.path },
       entryValidationKey: scope.sessionKey,
     };
     const reader = createReadonlySessionHistoryReader(target);
-    const owner = new OAgentDatabaseReadOnlyScope();
+    const owner = new AurotroneAgentDatabaseReadOnlyScope();
     const select = async <Kind extends SessionArtifactReadQuery["kind"]>(
       query: Extract<SessionArtifactReadQuery, { kind: Kind }>,
     ) => {

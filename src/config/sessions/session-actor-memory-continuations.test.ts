@@ -1,6 +1,6 @@
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { getAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { mutateSessionGoal } from "./goals-operations.js";
 import { buildCreatedSessionGoal } from "./goals-transitions.js";
 import {
@@ -37,7 +37,7 @@ const scope = {
   agentId: "main",
   sessionKey: "agent:main:dashboard:incognito-continuations",
   sessionId: "window-1",
-  storePath: resolveIncognitoOAgentSqlitePath({
+  storePath: resolveIncognitoAurotroneAgentSqlitePath({
     agentId: "main",
     env: { AUROTRONE_STATE_DIR: "/synthetic/continuations" },
   }),

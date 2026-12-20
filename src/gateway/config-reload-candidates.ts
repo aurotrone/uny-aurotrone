@@ -3,7 +3,7 @@ import type {
   RuntimeConfigWriteApplicationClaim,
   RuntimeConfigWriteApplicationStatus,
 } from "../config/runtime-write-application.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { formatErrorStackWithMessage, readErrorCause } from "../infra/errors.js";
 import { PluginRuntimeApplicationError } from "../plugins/lifecycle.js";
@@ -152,7 +152,7 @@ export function settleCandidateApplications(
 
 export function transferCandidateApplications(
   candidate: GatewayConfigReloadCandidate | null,
-  nextConfig: OConfig | undefined,
+  nextConfig: AurotroneConfig | undefined,
 ): RuntimeConfigWriteApplicationClaim[] {
   const carried: RuntimeConfigWriteApplicationClaim[] = [];
   for (const application of candidateApplications(candidate)) {

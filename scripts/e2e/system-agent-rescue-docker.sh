@@ -9,9 +9,9 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
-IMAGE_NAME="$(docker_e2e_resolve_image "o-system-agent-rescue-e2e" AUROTRONE_SYSTEM_AGENT_RESCUE_E2E_IMAGE)"
-CONTAINER_NAME="o-system-agent-rescue-e2e-$$"
-RUN_LOG="$(mktemp -t o-system-agent-rescue-log.XXXXXX)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-system-agent-rescue-e2e" AUROTRONE_SYSTEM_AGENT_RESCUE_E2E_IMAGE)"
+CONTAINER_NAME="aurotrone-system-agent-rescue-e2e-$$"
+RUN_LOG="$(mktemp -t aurotrone-system-agent-rescue-log.XXXXXX)"
 
 trap 'docker_e2e_cleanup_container_run "$CONTAINER_NAME" "$RUN_LOG"' EXIT
 
@@ -27,8 +27,8 @@ docker_e2e_run_with_harness \
   -e "AUROTRONE_GATEWAY_TOKEN=system-agent-rescue-token" \
   "$IMAGE_NAME" \
   bash -lc "set -euo pipefail
-    source scripts/lib/o-e2e-instance.sh
-    o_e2e_eval_test_state_from_b64 \"\${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}\"
+    source scripts/lib/aurotrone-e2e-instance.sh
+    aurotrone_e2e_eval_test_state_from_b64 \"\${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}\"
     tsx --experimental-test-module-mocks scripts/e2e/system-agent-rescue-docker-client.ts
   " >"$RUN_LOG" 2>&1
 status=${PIPESTATUS[0]}

@@ -1,6 +1,6 @@
 import Darwin
 import Foundation
-import OKit
+import AurotroneKit
 import OSLog
 
 let execApprovalsSocketTimeoutMs = 15000
@@ -90,7 +90,7 @@ struct ExecHostRequest: Codable {
     var sessionKey: String?
     var approvalDecision: ExecApprovalDecision?
     var approvalSource: String?
-    var policySnapshot: OSystemRunApprovalPolicySnapshot?
+    var policySnapshot: AurotroneSystemRunApprovalPolicySnapshot?
 }
 
 struct ExecHostRunResult: Codable {
@@ -125,7 +125,7 @@ struct ExecHostError: Codable, Error {
     var code: String
     var message: String
     var reason: String?
-    var details: OPermissionDetails?
+    var details: AurotronePermissionDetails?
 }
 
 struct ExecHostResponse: Codable {

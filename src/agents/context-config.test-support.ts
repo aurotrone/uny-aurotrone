@@ -1,12 +1,12 @@
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildCatalogModel } from "../plugin-sdk/provider-catalog.test-support.js";
 
 export function modelConfig(
   provider: string,
   id: string,
   limits: Partial<Pick<ModelDefinitionConfig, "contextWindow" | "contextTokens">>,
-): OConfig {
+): AurotroneConfig {
   const model: ModelDefinitionConfig = buildCatalogModel(id, {
     contextWindow: 200_000,
     maxTokens: 4096,

@@ -103,7 +103,7 @@ export function SessionOwnerChip(props: SessionOwnerChipProps) {
     </span>
   );
   return (
-    <o-session-owner-chip size={props.size} attribution={props.attribution}>
+    <aurotrone-session-owner-chip size={props.size} attribution={props.attribution}>
       <Show when={owner()?.id && initials()}>
         <Show when={stacked()} fallback={chip()}>
           <span
@@ -132,6 +132,6 @@ export function SessionOwnerChip(props: SessionOwnerChipProps) {
           </span>
         </Show>
       </Show>
-    </o-session-owner-chip>
+    </aurotrone-session-owner-chip>
   );
 }

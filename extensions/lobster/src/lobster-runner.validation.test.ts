@@ -4,14 +4,14 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { createEmbeddedLobsterRunner } from "./lobster-runner.js";
 
 const profile = vi.hoisted(() => ({ value: "dynamic-execution" }));
-vi.mock("o/plugin-sdk/runtime-profile", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-profile")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-profile", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-profile")>()),
   getRuntimeExecutionProfile: () => profile.value,
 }));
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);

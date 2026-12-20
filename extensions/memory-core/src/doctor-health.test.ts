@@ -5,9 +5,9 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { HealthCheck, HealthCheckContext } from "o/plugin-sdk/health";
-import * as sqliteRuntime from "o/plugin-sdk/sqlite-runtime";
-import { openNodeSqliteDatabase } from "o/plugin-sdk/sqlite-runtime";
+import type { HealthCheck, HealthCheckContext } from "aurotrone/plugin-sdk/health";
+import * as sqliteRuntime from "aurotrone/plugin-sdk/sqlite-runtime";
+import { openNodeSqliteDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   MEMORY_MANAGED_LOCAL_EMBEDDING_SETUP_CHECK_ID,
@@ -35,7 +35,7 @@ async function createState(index: string | false = model) {
 }
 
 function agentDatabasePath(stateDir: string, agentId = "main") {
-  return path.join(stateDir, "agents", agentId, "agent", "o-agent.sqlite");
+  return path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite");
 }
 
 function expectedSetupFinding() {
@@ -168,7 +168,7 @@ describe("managed local embedding setup health check", () => {
         }),
       ]);
       expect(snapshot.mock.calls.map(([databasePath]) => databasePath)).toEqual([
-        path.join(stateDir, "agents", "local", "agent", "o-agent.sqlite"),
+        path.join(stateDir, "agents", "local", "agent", "aurotrone-agent.sqlite"),
       ]);
     } finally {
       snapshot.mockRestore();
@@ -327,7 +327,7 @@ describe("managed local embedding setup health check", () => {
             return prepare(file, options);
           }
           const allocation = vi.spyOn(fsSync, "mkdtempSync").mockImplementation((...args) => {
-            if (args[0].includes("o-sqlite-readonly-")) {
+            if (args[0].includes("aurotrone-sqlite-readonly-")) {
               throw Object.assign(new Error("Temporary inspection storage exhausted"), {
                 code: "ENOSPC",
               });

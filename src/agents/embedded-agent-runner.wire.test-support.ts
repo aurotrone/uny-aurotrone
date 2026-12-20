@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export const omitWireFields = (value: Record<string, unknown>, fields: string[]) =>
   Object.fromEntries(Object.entries(value).filter(([key]) => !fields.includes(key)));
@@ -8,7 +8,7 @@ type ToolCall = { id: string; name: string; itemId?: string; args?: Record<strin
 type WireRecord = Record<string, unknown>;
 const event = (type: string, fields: WireRecord = {}): WireRecord => ({ type, ...fields });
 type ModelSettings = NonNullable<
-  NonNullable<NonNullable<OConfig["agents"]>["defaults"]>["models"]
+  NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["models"]
 >[string];
 
 export function cacheRunnerConfig(params: {
@@ -23,7 +23,7 @@ export function cacheRunnerConfig(params: {
   tools: string[];
   modelSettings: ModelSettings;
   contextWindow?: number;
-}): OConfig {
+}): AurotroneConfig {
   const { api, provider, model, workspaceDir, pluginId, pluginDir, apiKey } = params;
   return {
     agents: {

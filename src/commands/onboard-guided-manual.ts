@@ -1,6 +1,6 @@
 import { parseProviderModelRef } from "@aurotrone/model-catalog-core/model-catalog-refs";
 import { splitTrailingAuthProfile } from "../agents/model-ref-profile.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withConsoleSubsystemsSuppressed } from "../logging/console.js";
 import type { RuntimeEnv } from "../runtime.js";
 import type {
@@ -28,7 +28,7 @@ const SETUP_FAILURE_REASON_KEYS: Record<SetupInferenceFailureStatus, string> = {
 export async function runManualStage(params: {
   detection: SetupInferenceDetection;
   refreshSavedCandidates?: () => Promise<SetupInferenceCandidate[]>;
-  config: OConfig;
+  config: AurotroneConfig;
   workspace: string;
   runtime: RuntimeEnv;
   prompter: WizardPrompter;

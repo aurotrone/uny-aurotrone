@@ -66,7 +66,7 @@ describe("agent harness lifecycle hook helpers", () => {
 
   afterEach(() => {
     log.warn.mockClear();
-    Reflect.deleteProperty(globalThis, Symbol.for("o.pluginFinalizeRetryBudget"));
+    Reflect.deleteProperty(globalThis, Symbol.for("aurotrone.pluginFinalizeRetryBudget"));
   });
 
   it.each(["agent_end", "before_agent_finalize"] as const)(

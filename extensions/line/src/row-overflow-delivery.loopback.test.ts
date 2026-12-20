@@ -3,9 +3,9 @@ import type { messagingApi } from "@line/bot-sdk";
 import {
   adaptMessagePresentationForChannel,
   type MessagePresentation,
-} from "o/plugin-sdk/interactive-runtime";
-import { chunkMarkdownText } from "o/plugin-sdk/reply-runtime";
-import { withServer } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/interactive-runtime";
+import { chunkMarkdownText } from "aurotrone/plugin-sdk/reply-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, afterEach, aroundEach, beforeEach, expect, it, vi } from "vitest";
 import type { PluginRuntime, ReplyPayload } from "../api.js";
 import { deliverLineAutoReply } from "./auto-reply-delivery.js";
@@ -43,7 +43,7 @@ const LINE_TEST_CFG = { channels: { line: { accounts: { default: {} } } } };
 const recordChannelActivityMock = vi.hoisted(() => vi.fn());
 
 // mock-isolation: Pin reads to loopback configuration, not the operator runtime.
-vi.mock("o/plugin-sdk/plugin-config-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/plugin-config-runtime", () => ({
   requireRuntimeConfig: vi.fn((cfg: unknown) => cfg ?? LINE_TEST_CFG),
 }));
 
@@ -55,19 +55,19 @@ vi.mock("./channel-access-token.js", () => ({
   resolveLineChannelAccessToken: vi.fn(() => "line-loopback-proof-token"),
 }));
 
-vi.mock("o/plugin-sdk/channel-activity-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/channel-activity-runtime", () => ({
   recordChannelActivity: recordChannelActivityMock,
 }));
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => {
   return {
-    ...(await importOriginal<typeof import("o/plugin-sdk/runtime-env")>()),
+    ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
     logVerbose: vi.fn(),
   };
 });
 
 // mock-isolation: Route transport to the owned loopback server without external DNS.
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   resolvePinnedHostnameWithPolicy: vi.fn(async () => ({
     hostname: "api.line.me",
     addresses: ["127.0.0.1"],
@@ -163,12 +163,12 @@ afterEach(() => {
 });
 
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/plugin-config-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/plugin-config-runtime");
   vi.doUnmock("./accounts.js");
   vi.doUnmock("./channel-access-token.js");
-  vi.doUnmock("o/plugin-sdk/channel-activity-runtime");
-  vi.doUnmock("o/plugin-sdk/runtime-env");
-  vi.doUnmock("o/plugin-sdk/ssrf-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/channel-activity-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/runtime-env");
+  vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
   vi.resetModules();
 });
 

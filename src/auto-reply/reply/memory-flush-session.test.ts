@@ -18,7 +18,7 @@ import { waitForSessionTranscriptProjection } from "../../config/sessions/sessio
 import { createSessionTranscriptHeader } from "../../config/sessions/transcript-header.js";
 import { readPendingUserTurnTranscriptAdmission } from "../../sessions/user-turn-transcript-admission.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareMemoryFlushSession } from "./memory-flush-session.js";
 
 async function withAdmittedInput(
@@ -32,14 +32,14 @@ async function withAdmittedInput(
     priorContext: ReturnType<SessionManager["buildSessionContext"]>;
   }) => Promise<void>,
 ) {
-  await withOTestState({ label: "memory-checkpoint" }, async (state) => {
+  await withAurotroneTestState({ label: "memory-checkpoint" }, async (state) => {
     setRuntimeConfigSnapshot({});
     onTestFinished(() => clearRuntimeConfigSnapshot());
     const scope = {
       agentId: "main",
       sessionId: "foreground-session",
       sessionKey: "agent:main:foreground",
-      storePath: path.join(state.agentDir("main"), "o-agent.sqlite"),
+      storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
     };
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
     const source = SessionManager.open(scope, state.workspaceDir);
@@ -156,12 +156,12 @@ it("does not acquire a checkpoint after caller cancellation", async () => {
 });
 
 it("preserves empty transcript header handling during detached acquisition", async () => {
-  await withOTestState({ label: "memory-header-empty" }, async (state) => {
+  await withAurotroneTestState({ label: "memory-header-empty" }, async (state) => {
     const scope = {
       agentId: "main",
       sessionId: "header-checkpoint",
       sessionKey: "agent:main:header-checkpoint",
-      storePath: path.join(state.agentDir("main"), "o-agent.sqlite"),
+      storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
     };
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
     const before = loadTranscriptEventsSync(scope);
@@ -178,14 +178,14 @@ it("preserves empty transcript header handling during detached acquisition", asy
 });
 
 it("checkpoints only the conversation since the latest reset", async () => {
-  await withOTestState({ label: "memory-reset-window" }, async (state) => {
+  await withAurotroneTestState({ label: "memory-reset-window" }, async (state) => {
     setRuntimeConfigSnapshot({});
     onTestFinished(() => clearRuntimeConfigSnapshot());
     const scope = {
       agentId: "main",
       sessionId: "bounded-reset-window",
       sessionKey: "agent:main:bounded-reset-window",
-      storePath: path.join(state.agentDir("main"), "o-agent.sqlite"),
+      storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
     };
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
     const seed = SessionManager.fromEntries([

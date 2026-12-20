@@ -1,13 +1,13 @@
 import { expect, it, vi } from "vitest";
-import { createOCodingToolsInternal } from "./agent-tools.js";
-import * as pluginTools from "./o-plugin-tools.js";
+import { createAurotroneCodingToolsInternal } from "./agent-tools.js";
+import * as pluginTools from "./aurotrone-plugin-tools.js";
 import { createStubTool } from "./test-helpers/agent-tool-stubs.js";
 import { createPluginOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
 import { getGatewayToolCallerIdentity } from "./tools/gateway-caller-context.js";
 
 async function observeCallerIdentity(senderId: string, toolPolicyScope: "conversation" | "turn") {
   let identity: ReturnType<typeof getGatewayToolCallerIdentity>;
-  const spy = vi.spyOn(pluginTools, "resolveOPluginToolsForOptions").mockReturnValue([
+  const spy = vi.spyOn(pluginTools, "resolveAurotronePluginToolsForOptions").mockReturnValue([
     {
       ...createStubTool("file_fetch"),
       execute: async () => {
@@ -17,7 +17,7 @@ async function observeCallerIdentity(senderId: string, toolPolicyScope: "convers
     },
   ]);
   try {
-    const tools = createOCodingToolsInternal({
+    const tools = createAurotroneCodingToolsInternal({
       agentId: "main",
       config: { tools: { toolsBySender: { "id:guest": { deny: ["exec", "process"] } } } },
       sessionKey: "agent:main:main",

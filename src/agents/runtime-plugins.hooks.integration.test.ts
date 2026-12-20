@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, beforeEach, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginEntryConfig } from "../config/types.plugins.js";
 import { getGlobalHookRunner, resetGlobalHookRunner } from "../plugins/hook-runner-global.js";
 import { createHookRunner } from "../plugins/hooks.js";
@@ -40,7 +40,7 @@ beforeEach(useNoBundledPlugins);
 function pluginConfig(
   plugin: ReturnType<typeof writePlugin>,
   entry: PluginEntryConfig,
-): OConfig {
+): AurotroneConfig {
   return {
     plugins: {
       load: { paths: [plugin.file] },
@@ -157,7 +157,7 @@ it("retains resolved capabilities through nested runtime scopes without pinning 
     registration: `api.registerTool(() => ({ name: "lease_probe", description: "Probe", parameters: { type: "object", properties: {} }, execute: async () => ({ content: [] }) }), { names: ["lease_probe"] });`,
   });
   fs.writeFileSync(
-    path.join(tool.dir, "o.plugin.json"),
+    path.join(tool.dir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: tool.id,
       configSchema: { type: "object", additionalProperties: false },
@@ -174,7 +174,7 @@ it("retains resolved capabilities through nested runtime scopes without pinning 
     registration: `api.registerProvider({ id: "fallback-provider", label: "Fallback", auth: [] });`,
   });
   const plugins = [empty, tool, hook, provider];
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: {
       load: { paths: plugins.map(({ file }) => file) },
       allow: plugins.map(({ id }) => id),

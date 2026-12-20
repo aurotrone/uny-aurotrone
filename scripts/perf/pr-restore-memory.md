@@ -24,8 +24,8 @@ import os, pathlib, subprocess, sys
 repo, source, target = sys.argv[1:]
 repo = pathlib.Path(repo).resolve()
 env = dict(os.environ, GIT_INDEX_FILE=str(repo / "benchmark-index"),
-           GIT_AUTHOR_NAME="Aurotrone Benchmark", GIT_AUTHOR_EMAIL="benchmark@o.invalid",
-           GIT_COMMITTER_NAME="Aurotrone Benchmark", GIT_COMMITTER_EMAIL="benchmark@o.invalid")
+           GIT_AUTHOR_NAME="Aurotrone Benchmark", GIT_AUTHOR_EMAIL="benchmark@aurotrone.invalid",
+           GIT_COMMITTER_NAME="Aurotrone Benchmark", GIT_COMMITTER_EMAIL="benchmark@aurotrone.invalid")
 def git(*args, **kwargs):
     return subprocess.check_output(["git", "-C", str(repo), *args], env=env, **kwargs)
 rows = git("diff-tree", "--no-commit-id", "--raw", "--no-abbrev", "--no-renames", "-r", "-z", source, target).split(b"\0")

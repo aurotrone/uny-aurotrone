@@ -32,7 +32,7 @@ assert(global.gc, "use --expose-gc");
 const scans = { calls: 0, chars: 0 };
 const scanLengths: number[] = [];
 const scanOwners = new Map<string, { calls: number; chars: number }>();
-const scanKey = Symbol.for("o.perf.token-pressure.scan");
+const scanKey = Symbol.for("aurotrone.perf.token-pressure.scan");
 Reflect.set(globalThis, scanKey, (chars: number) => {
   scans.calls++;
   scans.chars += chars;
@@ -81,7 +81,7 @@ const loader = registerHooks({
       source = source.replace(
         /export function estimateStringCharsWithMinimumRawWeight\([\s\S]*?\): number \{/,
         (signature) =>
-          `${signature}\n globalThis[Symbol.for("o.perf.token-pressure.scan")](text.length);`,
+          `${signature}\n globalThis[Symbol.for("aurotrone.perf.token-pressure.scan")](text.length);`,
       );
     }
     return { format: "module", source: stripTypeScriptTypes(source), shortCircuit: true };
@@ -201,7 +201,7 @@ for (let round = 0; round < historyTurns; round++) {
     timestamp: round,
     ...(values["projected-history"]
       ? {
-          __o: {
+          __aurotrone: {
             ...(round % 3 === 0 ? { senderName: "Synthetic participant" } : {}),
             ...(round % 3 !== 1
               ? { modelPromptProjection: { version: 1, text: `${capturedText} File ${round}.` } }

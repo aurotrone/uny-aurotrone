@@ -5,13 +5,13 @@ import {
   parseCanonicalSqliteSessionEntry,
 } from "../config/sessions/session-entry-json.js";
 import { resolveSessionCreatorActor } from "../config/sessions/session-entry-provenance.js";
-import { AGENT_SCHEMA_COMPATIBILITY } from "../state/o-agent-db-schema-compatibility.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/o-agent-schema.js";
+import { AGENT_SCHEMA_COMPATIBILITY } from "../state/aurotrone-agent-db-schema-compatibility.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "../state/aurotrone-agent-schema.js";
 import {
   decodeSessionNodeUsageFacts,
   ensureSessionUsageTables,
   sessionNodeUsageFactsQuery,
-} from "../state/o-agent-session-usage-schema.js";
+} from "../state/aurotrone-agent-session-usage-schema.js";
 import { sessionDeliveryChannel, sessionDeliveryOrigin } from "../utils/delivery-context.read.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
 import { requireNodeSqlite } from "./node-sqlite.js";

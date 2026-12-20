@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import ONativeState
+@testable import AurotroneNativeState
 
 struct ClientCredentialProtocolTests {
     @Test func `actual TypeScript owner requests and results agree with Swift`() throws {
@@ -25,7 +25,7 @@ struct ClientCredentialProtocolTests {
         let root = URL(fileURLWithPath: ProcessInfo.processInfo.environment["TMPDIR"] ?? NSTemporaryDirectory())
             .appendingPathComponent("credential-wire-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
-        let owner = try OClientCredentialStore(rootURL: root)
+        let owner = try AurotroneClientCredentialStore(rootURL: root)
         defer { owner.close() }
         for item in cases {
             let operation = try JSONDecoder().decode(
@@ -49,16 +49,16 @@ struct ClientCredentialProtocolTests {
             let root = URL(fileURLWithPath: ProcessInfo.processInfo.environment["TMPDIR"] ?? NSTemporaryDirectory())
                 .appendingPathComponent("credential-receipt-\(UUID().uuidString)")
             defer { try? FileManager.default.removeItem(at: root) }
-            let source = root.appendingPathComponent("state/o.sqlite")
+            let source = root.appendingPathComponent("state/aurotrone.sqlite")
             do {
-                let anchor = try ONativeStateSQLite(databaseURL: source)
+                let anchor = try AurotroneNativeStateSQLite(databaseURL: source)
                 try anchor.execute("""
-                CREATE TABLE o_engine_anchor (engine TEXT);
-                INSERT INTO o_engine_anchor VALUES ('postgres')
+                CREATE TABLE aurotrone_engine_anchor (engine TEXT);
+                INSERT INTO aurotrone_engine_anchor VALUES ('postgres')
                 """)
             }
             let before = try Data(contentsOf: source)
-            let owner = try OClientCredentialStore(rootURL: root, migration: true)
+            let owner = try AurotroneClientCredentialStore(rootURL: root, migration: true)
             try owner.run(
                 "INSERT INTO client_credential_migration VALUES (1,?,?,0)",
                 [.text(#require(item["source_store"] as? String)), .text(#require(item["phase"] as? String))])
@@ -73,9 +73,9 @@ struct ClientCredentialProtocolTests {
             let activatedRoot = root.appendingPathExtension("activated")
             defer { try? FileManager.default.removeItem(at: activatedRoot) }
             try FileManager.default.moveItem(at: root, to: activatedRoot)
-            let admitted = try OClientCredentialStore(rootURL: activatedRoot)
+            let admitted = try AurotroneClientCredentialStore(rootURL: activatedRoot)
             admitted.close()
-            #expect(try Data(contentsOf: activatedRoot.appendingPathComponent("state/o.sqlite")) == before)
+            #expect(try Data(contentsOf: activatedRoot.appendingPathComponent("state/aurotrone.sqlite")) == before)
         }
     }
 
@@ -93,7 +93,7 @@ struct ClientCredentialProtocolTests {
         let root = URL(fileURLWithPath: ProcessInfo.processInfo.environment["TMPDIR"] ?? NSTemporaryDirectory())
             .appendingPathComponent("credential-source-metadata-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
-        let source = root.appendingPathComponent("state/o.sqlite")
+        let source = root.appendingPathComponent("state/aurotrone.sqlite")
         try FileManager.default.createDirectory(
             at: source.deletingLastPathComponent(), withIntermediateDirectories: true)
         let before = Data("opaque selected database".utf8)
@@ -112,33 +112,33 @@ struct ClientCredentialProtocolTests {
         case "nonHexDigest": receipt.source?.sha256 = String(repeating: "g", count: 64)
         default: break
         }
-        let owner = try OClientCredentialStore(rootURL: root, migration: true)
+        let owner = try AurotroneClientCredentialStore(rootURL: root, migration: true)
         let raw = try #require(String(data: JSONEncoder().encode(receipt), encoding: .utf8))
         try owner.run("INSERT INTO client_credential_migration VALUES (1, ?, 'complete', 0)", [.text(raw)])
         owner.close()
         if variant == "valid" || variant == "whitespace" {
-            let admitted = try OClientCredentialStore(rootURL: root)
+            let admitted = try AurotroneClientCredentialStore(rootURL: root)
             admitted.close()
         } else {
-            #expect(throws: ONativeStateError.self) {
-                let admitted = try OClientCredentialStore(rootURL: root)
+            #expect(throws: AurotroneNativeStateError.self) {
+                let admitted = try AurotroneClientCredentialStore(rootURL: root)
                 admitted.close()
             }
         }
         #expect(try Data(contentsOf: source) == before)
     }
 
-    @Test(arguments: ["./../state/o.sqlite", "./state//o.sqlite", "./state\\o.sqlite"])
+    @Test(arguments: ["./../state/aurotrone.sqlite", "./state//aurotrone.sqlite", "./state\\aurotrone.sqlite"])
     func `unsafe relative receipt bindings are refused`(_ binding: String) throws {
         let root = URL(fileURLWithPath: ProcessInfo.processInfo.environment["TMPDIR"] ?? NSTemporaryDirectory())
             .appendingPathComponent("credential-relative-refusal-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
-        let owner = try OClientCredentialStore(rootURL: root, migration: true)
+        let owner = try AurotroneClientCredentialStore(rootURL: root, migration: true)
         defer { owner.close() }
         let receipt = ClientCredentialReceipt(sharedFile: .init(path: binding, dev: "1", ino: "2"))
         let raw = try #require(String(data: JSONEncoder().encode(receipt), encoding: .utf8))
         try owner.run("INSERT INTO client_credential_migration VALUES (1, ?, 'complete', 0)", [.text(raw)])
-        #expect(throws: ONativeStateError.self) { try owner.readReceipt() }
+        #expect(throws: AurotroneNativeStateError.self) { try owner.readReceipt() }
     }
 
     @Test func `receipt and empty result encode required explicit nulls`() throws {
@@ -156,21 +156,21 @@ struct ClientCredentialProtocolTests {
         let root = URL(fileURLWithPath: ProcessInfo.processInfo.environment["TMPDIR"] ?? NSTemporaryDirectory())
             .appendingPathComponent("credential-fence-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
-        let source = root.appendingPathComponent("state/o.sqlite")
+        let source = root.appendingPathComponent("state/aurotrone.sqlite")
         try FileManager.default.createDirectory(
             at: source.deletingLastPathComponent(),
             withIntermediateDirectories: true)
         try Data("opaque selected database".utf8).write(to: source)
-        let owner = try OClientCredentialStore(rootURL: root, migration: true)
+        let owner = try AurotroneClientCredentialStore(rootURL: root, migration: true)
         let receipt = try ClientCredentialReceipt(sharedFile: .inspect(source))
         try owner.writeReceipt(receipt)
         owner.close()
-        let admitted = try OClientCredentialStore(rootURL: root)
+        let admitted = try AurotroneClientCredentialStore(rootURL: root)
         admitted.close()
         let replacement = root.appendingPathComponent("replacement")
         try Data("restored database".utf8).write(to: replacement)
         _ = try FileManager.default.replaceItemAt(source, withItemAt: replacement)
-        #expect(throws: ONativeStateError.self) { try OClientCredentialStore(rootURL: root) }
+        #expect(throws: AurotroneNativeStateError.self) { try AurotroneClientCredentialStore(rootURL: root) }
         #expect(try Data(contentsOf: source) == Data("restored database".utf8))
     }
 }

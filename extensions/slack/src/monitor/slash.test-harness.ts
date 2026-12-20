@@ -1,4 +1,4 @@
-import type * as SessionTranscriptRuntime from "o/plugin-sdk/session-transcript-runtime";
+import type * as SessionTranscriptRuntime from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { expect, vi } from "vitest";
 import { installSlackTestRuntime } from "../test-runtime.test-support.js";
 
@@ -122,7 +122,7 @@ export function resetSlackSlashMocks() {
     accountId: "acct",
   });
   mocks.recordSessionMetaFromInboundMock.mockReset().mockResolvedValue(undefined);
-  mocks.resolveStorePathMock.mockReset().mockReturnValue("/tmp/o-sessions.json");
+  mocks.resolveStorePathMock.mockReset().mockReturnValue("/tmp/aurotrone-sessions.json");
   mocks.deliverSlackSlashRepliesMock.mockReset().mockImplementation(async (params: unknown) => {
     const delivery = params as {
       replies?: unknown[];

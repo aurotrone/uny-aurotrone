@@ -6,10 +6,10 @@ import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../../c
 import { replaceSessionEntry } from "../../../config/sessions/session-accessor.js";
 import { memorySessionActorOwners } from "../../../config/sessions/session-actor-memory-owner.js";
 import { SESSION_TOTAL_TOKENS_VERSION, type SessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../../state/o-agent-db.paths.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
 import { withEnvAsync } from "../../../test-utils/env.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { cleanupSessionStateForTest } from "../../../test-utils/session-state-cleanup.js";
 import { createSubagentRunRecord } from "../../subagent-test-fixtures.test-helpers.js";
 import { SUBAGENT_ENDED_REASON_KILLED } from "./subagent-lifecycle-events.js";
@@ -23,7 +23,7 @@ import type { SubagentRunRecord } from "./subagent-registry.types.js";
 let testWorkspaceDir = os.tmpdir();
 
 beforeAll(async () => {
-  testWorkspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-subagent-list-"));
+  testWorkspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-subagent-list-"));
 });
 
 afterAll(async () => {
@@ -47,13 +47,13 @@ afterEach(() => {
 
 describe("buildSubagentList", () => {
   it("enriches unbound mixed children from memory and recorded durable owners", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       setRuntimeConfigSnapshot({});
       const authority = { assertCurrent() {}, authorize() {} };
       const owners = ["main", "research"].map((agentId) =>
         memorySessionActorOwners.get({
           agentId,
-          path: resolveIncognitoOAgentSqlitePath({ agentId, env: state.env }),
+          path: resolveIncognitoAurotroneAgentSqlitePath({ agentId, env: state.env }),
         }),
       );
       const now = Date.now();
@@ -150,9 +150,9 @@ describe("buildSubagentList", () => {
   });
 
   it("keeps raw child metadata separate by logical owner in custom stores", async () => {
-    await withOTestState({ label: "subagent-list-raw-owners" }, async (state) => {
+    await withAurotroneTestState({ label: "subagent-list-raw-owners" }, async (state) => {
       const storePath = state.statePath("shared-{agentId}.sqlite");
-      const cfg: OConfig = { session: { store: storePath } };
+      const cfg: AurotroneConfig = { session: { store: storePath } };
       const now = Date.now();
       const runs = ["main", "research"].map((childAgentId): SubagentRunRecord => ({
         runId: `run-${childAgentId}`,
@@ -191,8 +191,8 @@ describe("buildSubagentList", () => {
   });
 
   it("reads fresh active and recent metadata from each visible child's store", async () => {
-    await withOTestState({ label: "subagent-list-selection" }, async (state) => {
-      const cfg: OConfig = {
+    await withAurotroneTestState({ label: "subagent-list-selection" }, async (state) => {
+      const cfg: AurotroneConfig = {
         session: { store: state.statePath("agents/{agentId}/sessions/sessions.json") },
       };
       setRuntimeConfigSnapshot(cfg);
@@ -308,7 +308,7 @@ describe("buildSubagentList", () => {
     await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
       try {
         const storePath = path.join(stateDir, "agents/main/sessions/sessions.json");
-        const cfg: OConfig = { session: { store: storePath } };
+        const cfg: AurotroneConfig = { session: { store: storePath } };
         setRuntimeConfigSnapshot(cfg);
         const childSessionKey = "agent:main:subagent:target";
         for (let i = 0; i < 20; i++) {

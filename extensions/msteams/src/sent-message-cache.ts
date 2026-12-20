@@ -1,14 +1,14 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
-import { createPersistentDedupeCache } from "o/plugin-sdk/dedupe-runtime";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import { createPluginStateErrorReporter } from "o/plugin-sdk/plugin-state-runtime";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { createPersistentDedupeCache } from "aurotrone/plugin-sdk/dedupe-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { createPluginStateErrorReporter } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { getOptionalMSTeamsRuntime } from "./runtime.js";
 
 const TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_ENTRIES = 20_000;
 const PERSISTENT_MAX_ENTRIES = 1000;
 const PERSISTENT_NAMESPACE = "msteams.sent-messages";
-const MSTEAMS_SENT_MESSAGES_KEY = Symbol.for("o.msteamsSentMessages");
+const MSTEAMS_SENT_MESSAGES_KEY = Symbol.for("aurotrone.msteamsSentMessages");
 
 type MSTeamsSentMessageRecord = {
   sentAt: number;
@@ -30,7 +30,7 @@ function createSentMessageCache(accountId: string) {
   return createPersistentDedupeCache<MSTeamsSentMessageRecord>({
     globalKey: isDefault
       ? MSTEAMS_SENT_MESSAGES_KEY
-      : Symbol.for(`o.msteamsSentMessages.account.v1.${accountDigest}`),
+      : Symbol.for(`aurotrone.msteamsSentMessages.account.v1.${accountDigest}`),
     ttlMs: TTL_MS,
     maxSize: MAX_ENTRIES,
     persistent: {

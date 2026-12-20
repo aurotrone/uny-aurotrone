@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { asOptionalRecord, readStringField } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalRecord, readStringField } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { MAX_NETWORK_REQUESTS, type BrowserObservationSource } from "./pw-session-contracts.js";
 
 type ObservationKind = "console" | "error" | "dialog" | "request" | "response";

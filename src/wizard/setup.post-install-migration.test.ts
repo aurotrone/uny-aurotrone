@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
 import { createCliTtyMock } from "../cli/test-runtime-capture.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { summarizeMigrationItems } from "../plugin-sdk/migration.js";
 import type { MigrationProviderPlugin } from "../plugins/types.js";
 import { createNonExitingRuntime } from "../runtime.js";
@@ -104,7 +104,7 @@ it("shows provider-owned import scope before asking and respects a decline", asy
 });
 
 it.each(["empty", "failure", "patch"])("preserves input for %s migration results", async (mode) => {
-  const inputConfig: OConfig = { env: { vars: { KEEP: "original" } } };
+  const inputConfig: AurotroneConfig = { env: { vars: { KEEP: "original" } } };
   const items = [
     {
       id: "config:env",
@@ -143,7 +143,7 @@ it.each(["empty", "failure", "patch"])("preserves input for %s migration results
 });
 
 it.each(["no plugins", "flag", "stdin"])("skips migration when %s", async (mode) => {
-  const config: OConfig = { env: { vars: { KEEP: "original" } } };
+  const config: AurotroneConfig = { env: { vars: { KEEP: "original" } } };
   ttyMock.set(mode !== "stdin");
   const result = await runOffer({
     config,

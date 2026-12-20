@@ -1,4 +1,4 @@
-import type { ModelDefinitionConfig } from "o/plugin-sdk/provider-model-shared";
+import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 
 export const ARCEE_BASE_URL = "https://api.arcee.ai/api/v1";
 

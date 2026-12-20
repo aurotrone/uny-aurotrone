@@ -1,6 +1,6 @@
-import { projectAgentToolActivity } from "o/plugin-sdk/agent-harness-runtime";
-import type { DiscordAccountConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { projectAgentToolActivity } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { DiscordAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { describe, expect, it, vi } from "vitest";
 import {
   notifyDiscordActiveTurnThreadCreated,
@@ -355,7 +355,7 @@ describe("processDiscordMessage draft streaming final delivery", () => {
         },
         tools: { profile: "coding" },
         messages: { groupChat: { visibleReplies: "message_tool" } },
-        session: { store: "/tmp/o-discord-process-test-sessions.json" },
+        session: { store: "/tmp/aurotrone-discord-process-test-sessions.json" },
       },
       route: BASE_CHANNEL_ROUTE,
     });

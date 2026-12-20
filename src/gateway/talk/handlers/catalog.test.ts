@@ -4,7 +4,7 @@ import { ErrorCodes } from "../../../../packages/gateway-protocol/src/index.js";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import * as authSnapshots from "../../../agents/auth-profiles/runtime-snapshots.js";
 import type { RuntimeAuthProfileStore } from "../../../agents/auth-profiles/types.js";
-import type { OConfig } from "../../../config/config.js";
+import type { AurotroneConfig } from "../../../config/config.js";
 import {
   assertSecretInputResolved,
   UnresolvedSecretInputError,
@@ -62,7 +62,7 @@ describe("talk.catalog handler", () => {
     );
   });
   it("answers the caller's unstarted main conversation from its agent", async () => {
-    const config: OConfig = {};
+    const config: AurotroneConfig = {};
     const client = { connect: { scopes: ["operator.read", "operator.sessions.write"] } };
     const catalog = (sessionKey: string, caller = client) =>
       invokeTalkHandler("talk.catalog", {
@@ -163,7 +163,7 @@ describe("talk.catalog handler", () => {
 
   it("reflects plugin disable and re-enable on the first catalog read", async () => {
     const talk = { transcription: { provider: "deepgram" } };
-    let config: OConfig = { talk };
+    let config: AurotroneConfig = { talk };
     const context = { getRuntimeConfig: () => config };
     const provider = {
       id: "deepgram",
@@ -234,7 +234,7 @@ describe("talk.catalog handler", () => {
     const globalRevision = vi
       .spyOn(authSnapshots, "getRuntimeAuthProfileStoreCredentialsRevision")
       .mockReturnValue(0);
-    let config: OConfig = {
+    let config: AurotroneConfig = {
       ...voiceCallConfig({ streaming: { provider: "deepgram" } }),
       talk: { agentId: "writer" },
       agents: { defaults: { systemAgent: { agentId: "ops" } } },
@@ -370,7 +370,7 @@ describe("talk.catalog handler", () => {
         },
       },
     ]);
-    const configFor = (agentId: string, media: boolean): OConfig => ({
+    const configFor = (agentId: string, media: boolean): AurotroneConfig => ({
       ...voiceCallConfig({ streaming: { provider: "deepgram" } }),
       agents: { defaults: { systemAgent: { agentId } } },
       talk: {
@@ -806,7 +806,7 @@ describe("talk.catalog handler", () => {
               providers: { "openai-realtime": { apiKey: "stt-key" } },
             },
           }),
-        } as OConfig,
+        } as AurotroneConfig,
       });
 
       expect(respond).toHaveBeenCalledWith(
@@ -902,7 +902,7 @@ describe("talk.catalog handler", () => {
       isConfigured: vi.fn(() => false),
       createBridge: vi.fn(),
       createBrowserSession: vi.fn(),
-      [Symbol.for("o.internal.realtime-voice-provider.v1")]: {
+      [Symbol.for("aurotrone.internal.realtime-voice-provider.v1")]: {
         isBrowserSessionConfigured: vi.fn(() => true),
         resolveBrowserSessionAuthRoute,
       },
@@ -944,7 +944,7 @@ describe("talk.catalog handler", () => {
                 model: "gpt-live-test-canary",
               },
             },
-          }) as OConfig,
+          }) as AurotroneConfig,
       },
     });
 
@@ -1040,7 +1040,7 @@ describe("talk.catalog handler", () => {
                   providers: { relay: { azure } },
                 },
               },
-            }) as OConfig,
+            }) as AurotroneConfig,
         },
       });
 
@@ -1120,7 +1120,7 @@ describe("talk.catalog handler", () => {
               },
             },
           }),
-        } as OConfig,
+        } as AurotroneConfig,
       });
 
       expect(mockCallArg(respond, 0, 1)).toMatchObject({
@@ -1207,7 +1207,7 @@ describe("talk.catalog handler", () => {
         streaming: {
           providers: { xai: { apiKey: "xai-key" } },
         },
-      }) as OConfig,
+      }) as AurotroneConfig,
     });
 
     expect(mockCallArg(respond, 0, 1)).toMatchObject({
@@ -1273,7 +1273,7 @@ describe("talk.catalog handler", () => {
             providers: { "shared-transcription": { enabled: true } },
           },
         }),
-      } as OConfig,
+      } as AurotroneConfig,
     });
 
     expect(mockCallArg(respond, 0, 1)).toMatchObject({

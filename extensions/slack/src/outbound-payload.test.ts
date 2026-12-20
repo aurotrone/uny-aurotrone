@@ -1,11 +1,11 @@
-import { installChannelOutboundPayloadContractSuite } from "o/plugin-sdk/channel-contract-testing";
+import { installChannelOutboundPayloadContractSuite } from "aurotrone/plugin-sdk/channel-contract-testing";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSlackSendTestClient } from "./blocks.test-helpers.js";
 import { slackSetupPlugin } from "./channel.setup.js";
@@ -67,7 +67,7 @@ function renderedPresentationSegments(payload: ReplyPayload | null | undefined) 
 async function renderPresentation(
   payload: ReplyPayload,
   text = "",
-  cfg: OConfig = {},
+  cfg: AurotroneConfig = {},
 ): Promise<ReplyPayload> {
   const rendered = await slackOutbound.renderPresentation?.({
     payload,
@@ -81,7 +81,7 @@ async function renderPresentation(
 async function renderPayloadForSend(
   payload: ReplyPayload,
   text = "",
-  cfg: OConfig = {},
+  cfg: AurotroneConfig = {},
 ): Promise<ReplyPayload> {
   const { presentation: _presentation, ...payloadForSend } = await renderPresentation(
     payload,
@@ -93,7 +93,7 @@ async function renderPayloadForSend(
 
 async function sendThroughRealSlack(params: {
   payload: ReplyPayload;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   rejectFirstNativeBlocks?: boolean;
   renderText?: string;
   deliveryQueueId?: string;
@@ -146,7 +146,7 @@ const select = (label: string, value: string, placeholder?: string) => ({
   options: [{ label, value }],
 });
 const indexedControl = (kind: "buttons" | "select", index: number, element: object) => ({
-  block_id: `o_reply_${kind}_${index}`,
+  block_id: `aurotrone_reply_${kind}_${index}`,
   elements: [element],
 });
 
@@ -517,7 +517,7 @@ describe("slackOutbound sendPayload", () => {
   });
 
   it("renders typed URL and web-app buttons as native Slack links", async () => {
-    const appUrl = "https://node.tailnet.ts.net/__o__/mcp-app#opaque-ticket";
+    const appUrl = "https://node.tailnet.ts.net/__aurotrone__/mcp-app#opaque-ticket";
     const viewUrl = "https://example.com/view";
     const payload: ReplyPayload = {
       presentation: present({
@@ -597,7 +597,7 @@ describe("slackOutbound sendPayload", () => {
     expect(fallback).toContain("Column 20: Value 20");
     expect(segments[2]).toMatchObject({
       kind: "blocks",
-      blocks: [{ block_id: "o_reply_buttons_1" }, { block_id: "o_reply_buttons_2" }],
+      blocks: [{ block_id: "aurotrone_reply_buttons_1" }, { block_id: "aurotrone_reply_buttons_2" }],
     });
 
     const { run, sendMock } = createHarness({
@@ -683,8 +683,8 @@ describe("slackOutbound sendPayload", () => {
               }));
       const existingBlocks = [
         ...rawData,
-        { type: "divider", block_id: "o_reply_buttons_7suffix" },
-        { type: "divider", block_id: "o_reply_select_11" },
+        { type: "divider", block_id: "aurotrone_reply_buttons_7suffix" },
+        { type: "divider", block_id: "aurotrone_reply_select_11" },
       ];
       const { run, sendMock, to } = createHarness({
         payload: {
@@ -734,7 +734,7 @@ describe("slackOutbound sendPayload", () => {
       payload: {
         text: "Deploy?",
         channelData: rawBlocks([
-          { type: "actions", block_id: "o_reply_buttons_1", elements: [] },
+          { type: "actions", block_id: "aurotrone_reply_buttons_1", elements: [] },
         ]),
         presentation: present(valueButtons("Stage", "stage")),
         interactive: interactiveButtons("Approve", "approve"),
@@ -748,11 +748,11 @@ describe("slackOutbound sendPayload", () => {
     expect(sent.to).toBe(to);
     expect(sent.text).toBe("Deploy?\n\nStage\n\nApprove");
     const blocks = sent.options.blocks;
-    expect(blocks?.[0]?.block_id).toBe("o_reply_buttons_1");
+    expect(blocks?.[0]?.block_id).toBe("aurotrone_reply_buttons_1");
     expect(blocks?.[1]?.type).toBe("section");
-    expect(blocks?.[2]?.block_id).toBe("o_reply_buttons_2");
+    expect(blocks?.[2]?.block_id).toBe("aurotrone_reply_buttons_2");
     expect(blocks?.[2]?.elements?.[0]?.action_id).toBe("aurotrone:reply_button:2:1");
-    expect(blocks?.[3]?.block_id).toBe("o_reply_buttons_3");
+    expect(blocks?.[3]?.block_id).toBe("aurotrone_reply_buttons_3");
     expect(blocks?.[3]?.elements?.[0]?.action_id).toBe("aurotrone:reply_button:3:1");
   });
 });

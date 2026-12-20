@@ -76,7 +76,7 @@ it("retains guarded defaults and configured observers across native SDK loading"
 
     configureAiTransportHost({ ...originalHost, buildModelFetch });
     const plugin = path.join(temp.make("native-fetch-observer-"), "index.cjs");
-    fs.writeFileSync(plugin, `module.exports = require("o/plugin-sdk/llm");`);
+    fs.writeFileSync(plugin, `module.exports = require("aurotrone/plugin-sdk/llm");`);
     const load = createPluginModuleLoader({ tryNative: true, pluginSdkResolution: "src" });
     const sdk = load(plugin) as typeof import("../plugin-sdk/llm.js");
     expect(getDefaultAiTransportHost().buildModelFetch).toBe(buildModelFetch);

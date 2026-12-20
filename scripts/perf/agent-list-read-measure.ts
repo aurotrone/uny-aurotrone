@@ -7,7 +7,7 @@ import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 
 const { values } = parseArgs({
@@ -43,13 +43,13 @@ const listAgents = values.enriched
         owner ?? "../../src/gateway/agent-list.js"
       )) as typeof import("../../src/gateway/agent-list.js")
     ).listGatewayAgentsBasic;
-const { runOStateWriteTransaction, closeOStateDatabaseAsync } =
-  await import("../../src/state/o-state-db.js");
-const { registerOAgentDatabase } =
-  await import("../../src/state/o-agent-db-registry.js");
+const { runAurotroneStateWriteTransaction, closeAurotroneStateDatabaseAsync } =
+  await import("../../src/state/aurotrone-state-db.js");
+const { registerAurotroneAgentDatabase } =
+  await import("../../src/state/aurotrone-agent-db-registry.js");
 const { beginAgentDeletionJournalInDatabase } =
   await import("../../src/state/agent-deletion-journal.js");
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   agents: {
     ownership: "explicit",
     defaults: {
@@ -67,9 +67,9 @@ setRuntimeConfigSnapshot(cfg);
 for (const agentId of Object.keys(cfg.agents!.entries!)) {
   const dir = path.join(root, "agents", agentId);
   mkdirSync(dir, { recursive: true });
-  registerOAgentDatabase({ agentId, path: path.join(dir, "o-agent.sqlite") });
+  registerAurotroneAgentDatabase({ agentId, path: path.join(dir, "aurotrone-agent.sqlite") });
 }
-runOStateWriteTransaction((database) => {
+runAurotroneStateWriteTransaction((database) => {
   beginAgentDeletionJournalInDatabase(database, {
     agentId: "worker-39",
     operationId: "synthetic-retirement",
@@ -149,5 +149,5 @@ try {
   );
 } finally {
   inspector.disconnect();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 }

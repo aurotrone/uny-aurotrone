@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createMockPluginRegistry,
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   canonicalizePath,
   recordWorkshopChange,
-} from "o/plugin-sdk/skill-workshop-host-runtime";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as libraryModule from "./library.js";
 import { undoWorkshopReview, workshopReviewRunId } from "./review-undo.js";
@@ -20,8 +20,8 @@ import { useWorkshopPluginScope, workshopPluginConfig } from "./test-support.js"
 import * as unusedArchiveModule from "./unused-archive.js";
 
 const hostCron = vi.hoisted(() => ({ payloadText: "" }));
-vi.mock("o/plugin-sdk/skill-workshop-host-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/skill-workshop-host-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/skill-workshop-host-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/skill-workshop-host-runtime")>()),
   readCronPayloadText: async () => hostCron.payloadText,
 }));
 
@@ -30,7 +30,7 @@ const lib = scoped(libraryModule);
 const { resolveWorkshopSkillsDir } = scoped(skillsRootModule);
 const { archiveUnusedWorkshopSkills } = scoped(unusedArchiveModule);
 
-let state: OTestState;
+let state: AurotroneTestState;
 let ctx: libraryModule.WorkshopMutationContext;
 let liveSkillName: string;
 const runId = "run-1";
@@ -39,7 +39,7 @@ const skill = (name: string, body: string, description = "Deploy staging builds"
   `---\nname: ${name}\ndescription: ${description}\n---\n\n${body}\n`;
 
 beforeEach(async () => {
-  state = await createOTestState({ layout: "state-only" });
+  state = await createAurotroneTestState({ layout: "state-only" });
   liveSkillName = "deploy";
   ctx = { config: {}, agentId: "main", actor: "agent", sessionKey: "agent:main:main", runId };
 });
@@ -509,7 +509,7 @@ it("keeps the archive receipt and its Undo when plugin keyed storage is unavaila
 
 describe("archiveUnusedWorkshopSkills", () => {
   const DAY_MS = 24 * 60 * 60_000;
-  function agentConfig(runtime = "aurotrone", sandbox?: "non-main"): OConfig {
+  function agentConfig(runtime = "aurotrone", sandbox?: "non-main"): AurotroneConfig {
     const defaults = {
       model: "anthropic/claude-test",
       models: { "anthropic/*": { agentRuntime: { id: runtime } } },
@@ -518,7 +518,7 @@ describe("archiveUnusedWorkshopSkills", () => {
     return { agents: { defaults } };
   }
   const config = agentConfig();
-  let liveConfig: OConfig;
+  let liveConfig: AurotroneConfig;
   let usageTracked: boolean;
   let usage: Map<string, { useCount: number; lastUsedAtMs: number }>;
   const archiveUnused = (cfg = config, now = Date.now() + 31 * DAY_MS) =>

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { getRuntimeConfig, writeConfigFile } from "../config/config.js";
 import { withTempHome } from "../config/home-env.test-harness.js";
 import {
@@ -35,7 +35,7 @@ describe("secrets runtime snapshot gateway-auth integration", () => {
   it(
     "rejects unresolved active gateway auth refs before persisting them",
     async () => {
-      await withTempHome("o-secrets-runtime-gateway-auth-reload-lkg-", async (home) => {
+      await withTempHome("aurotrone-secrets-runtime-gateway-auth-reload-lkg-", async (home) => {
         const initialTokenRef = {
           source: "env",
           provider: "default",
@@ -57,7 +57,7 @@ describe("secrets runtime snapshot gateway-auth integration", () => {
         const prepared = await prepareSecretsRuntimeSnapshot({
           config,
           env: { GATEWAY_AUTH_TOKEN: "gateway-runtime-token" },
-          agentDirs: ["/tmp/o-agent-main"],
+          agentDirs: ["/tmp/aurotrone-agent-main"],
           loadablePluginOrigins: EMPTY_LOADABLE_PLUGIN_ORIGINS,
           loadAuthStore: () => loadAuthStoreWithProfiles({}),
         });
@@ -81,7 +81,7 @@ describe("secrets runtime snapshot gateway-auth integration", () => {
 
         const persistedConfig = JSON.parse(
           await fs.readFile(path.join(home, ".aurotrone", "aurotrone.json"), "utf8"),
-        ) as OConfig;
+        ) as AurotroneConfig;
         expect(persistedConfig.gateway?.auth?.token).toEqual(initialTokenRef);
       });
     },

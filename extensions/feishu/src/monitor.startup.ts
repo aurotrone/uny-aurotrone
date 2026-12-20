@@ -1,9 +1,9 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-resolution";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-resolution";
 import {
   asOptionalObjectRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { RuntimeEnv } from "../runtime-api.js";
 import { resolveStartupProbeTimeoutMs } from "./monitor-startup-timeout.js";
 import { probeFeishu, registerFeishuAiAgent } from "./probe.js";

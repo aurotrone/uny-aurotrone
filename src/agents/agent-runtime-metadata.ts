@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isDefaultAgentRuntimeId, AUROTRONE_AGENT_RUNTIME_ID } from "./agent-runtime-id.js";
 import { resolveAvailableAgentHarnessPolicy } from "./harness/availability.js";
 import type { AgentRuntimePolicyScope } from "./model-runtime-policy.js";
@@ -14,7 +14,7 @@ type AgentRuntimeMetadata = {
 };
 
 type ModelAgentRuntimeMetadataParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   provider?: string;
   model?: string;
   sessionKey?: string;

@@ -1,5 +1,5 @@
 import { createGatewaySessionLineageReader } from "../../gateway/session-utils-store-lineage.native.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import {
   mergeCombinedSessionStore,
   prepareCombinedSessionStore,
@@ -9,7 +9,7 @@ import type { GatewaySessionStoreOptions } from "./combined-store.types.js";
 import { listSessionEntriesReadOnly } from "./session-accessor.sqlite-entry-list.read.js";
 
 export function loadCombinedSessionStoreForGatewayCore(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   opts: GatewaySessionStoreOptions = {},
 ): GatewayCombinedSessionStore {
   const prepared = prepareCombinedSessionStore(cfg, opts);

@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
   receipt: vi.fn(async () => null),
   git: vi.fn<typeof import("./git-exec.js").executeGitCommand>(),
 }));
-vi.mock("./o-root.js", () => ({ resolveOPackageRoot: mocks.root }));
+vi.mock("./aurotrone-root.js", () => ({ resolveAurotronePackageRoot: mocks.root }));
 // mock-isolation: Count receipt reads across Git retries without starting the SQLite worker.
 vi.mock("./restart-sentinel.js", () => ({ readVerifiedGitUpdateReceipt: mocks.receipt }));
 vi.mock("./git-exec.js", async (original) => ({
@@ -34,7 +34,7 @@ afterEach(() => {
 it.each(["root", "current", "release"] as const)(
   "initializes an externally managed immutable %s without taking update ownership",
   async (spelling) => {
-    const root = await fs.realpath(dirs.make("o-update-external-immutable-"));
+    const root = await fs.realpath(dirs.make("aurotrone-update-external-immutable-"));
     const sha = "a".repeat(40);
     const release = path.join(root, "releases", sha);
     await fs.mkdir(release, { recursive: true, mode: 0o755 });
@@ -72,7 +72,7 @@ it.each(["root", "current", "release"] as const)(
 it.each(["recover", "retry-identity", "exhaust", "abort"] as const)(
   "settles a startup Git probe after a timeout (%s)",
   async (outcome) => {
-    const root = dirs.make("o-update-init-");
+    const root = dirs.make("aurotrone-update-init-");
     await fs.mkdir(path.join(root, ".git"));
     await fs.writeFile(
       path.join(root, "package.json"),

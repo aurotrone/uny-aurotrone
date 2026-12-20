@@ -1,11 +1,11 @@
 import { resolveConfiguredGitHubHost } from "../agents/github-host.js";
 import { normalizeCloudRepo } from "../config/cloud-worker-project-profiles.js";
 import { getRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseProjectGitUrl } from "../projects/project-git-url.js";
 
 export function configuredDefaultRepository(
-  config: OConfig | null = getRuntimeConfigSnapshot(),
+  config: AurotroneConfig | null = getRuntimeConfigSnapshot(),
 ) {
   const selected = config?.gateway?.projects?.defaultRepository;
   if (!selected) {

@@ -497,7 +497,7 @@ export function createAgentsPageState(
     const access = {
       settings: settingsAccess(),
       canDeleteAgent: Boolean(selectedAgentId && canDeleteAgent(context, selectedAgentId)),
-      canCreateAgent: canCall("o.chat", "operator.admin"),
+      canCreateAgent: canCall("aurotrone.chat", "operator.admin"),
       canPatchConfig: canCall("config.patch", "operator.admin"),
       canUpdateConfig: canCall("config.set", "operator.admin"),
       canUpdateIdentity: canCall("agents.update", "operator.admin"),
@@ -603,7 +603,7 @@ export function createAgentsPageState(
         }
       },
       onCreateAgent: () => {
-        if (canCall("o.chat", "operator.admin")) {
+        if (canCall("aurotrone.chat", "operator.admin")) {
           context.navigate("custodian", { search: "?intent=new-agent" });
         }
       },

@@ -55,9 +55,9 @@ const MAX_HTTP_CONTINUATION_READY_ENTRIES = 1000;
 const MAX_HTTP_CONTINUATION_RETAINED_BYTES = 64 * 1024 * 1024;
 const RUN_HEADERS = new Set([
   "traceparent",
-  "x-o-turn-id",
-  "x-o-turn-attempt",
-  "x-o-session-id",
+  "x-aurotrone-turn-id",
+  "x-aurotrone-turn-attempt",
+  "x-aurotrone-session-id",
   "x-client-request-id",
   "x-request-id",
 ]);
@@ -96,7 +96,7 @@ function requestWithoutInput(request: ResponsesContinuationRequest): ResponsesCo
   }
   const metadata = Object.fromEntries(
     Object.entries(rest.metadata).filter(
-      ([key]) => key !== "o_turn_id" && key !== "o_turn_attempt",
+      ([key]) => key !== "aurotrone_turn_id" && key !== "aurotrone_turn_attempt",
     ),
   );
   return { ...rest, metadata };

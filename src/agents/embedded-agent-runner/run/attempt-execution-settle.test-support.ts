@@ -8,7 +8,7 @@ import {
 } from "../../../config/sessions/session-accessor.js";
 import { waitForSessionTranscriptProjection } from "../../../config/sessions/session-transcript-reconcile.js";
 import { withOwnedSessionTranscriptWrites } from "../../../config/sessions/transcript-write-context.js";
-import type { OTestState } from "../../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { createTestAdmittedRunContext } from "../../admitted-run-context.test-support.js";
 import { SessionManager } from "../../sessions/session-manager.js";
 import { createUsageFixture } from "../../test-helpers/usage-fixtures.js";
@@ -169,7 +169,7 @@ export function createFixture(mocks: {
     },
     preparedUserTurnMessage: {
       ...makeUserMessage("hello", 100),
-      __o: { senderName: "Alice" },
+      __aurotrone: { senderName: "Alice" },
     },
     sessionManager,
     sessionPromptState,
@@ -301,7 +301,7 @@ export function createFixture(mocks: {
 
 export async function createPersistedImageNoteFixture(
   mocks: Parameters<typeof createFixture>[0],
-  testState: OTestState,
+  testState: AurotroneTestState,
   storage: "file-backed" | "incognito",
   reopen: boolean,
 ) {
@@ -313,7 +313,7 @@ export async function createPersistedImageNoteFixture(
       storage === "incognito"
         ? "agent:main:dashboard:incognito-image-note"
         : "agent:main:image-note",
-    storePath: path.join(testState.agentDir("main"), "o-agent.sqlite"),
+    storePath: path.join(testState.agentDir("main"), "aurotrone-agent.sqlite"),
   };
   const entry = reopen
     ? loadSessionEntryReadOnly(target)

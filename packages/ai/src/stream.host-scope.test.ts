@@ -132,7 +132,7 @@ describe("transport host installation and registry", () => {
       provider: "openai",
       baseUrl: "https://chatgpt.com/backend-api",
     };
-    const customApi = "o-openai-chatgpt-responses-transport";
+    const customApi = "aurotrone-openai-chatgpt-responses-transport";
     const prepare = () =>
       prepareModelForSimpleCompletion({ apiRegistry: registry, model: sourceModel });
     expect(prepare()).toBe(sourceModel);

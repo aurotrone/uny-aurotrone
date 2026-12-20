@@ -63,7 +63,7 @@ suite.define(() => {
           const openingFrame =
             surface === "sidebar"
               ? await page.addStyleTag({
-                  content: `o-session-menu .session-menu__panel[data-phase="opening"] {
+                  content: `aurotrone-session-menu .session-menu__panel[data-phase="opening"] {
                     animation-play-state: paused;
                     animation-delay: -1ms;
                   }`,
@@ -78,7 +78,7 @@ suite.define(() => {
           await gateway.setMethodDelay("users.list", null);
           await openingFrame?.evaluate((style) => style.parentNode?.removeChild(style));
           await support.activateSelfRemovingControl(
-            ui.menuItem(page.locator("o-session-menu"), "Delete…"),
+            ui.menuItem(page.locator("aurotrone-session-menu"), "Delete…"),
           );
           const dialog = await support.waitForConfirmModal(page);
           await dialog

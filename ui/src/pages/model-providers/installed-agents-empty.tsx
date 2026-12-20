@@ -11,7 +11,7 @@ export function InstalledAgentsEmpty(props: { apps: readonly { name: string }[] 
             names: props.apps.map((app) => app.name).join(", "),
           })}
           <br />
-          <DocsLink url="https://docs.o.ai/tools/acp-agents-setup#set-up-a-coding-app">
+          <DocsLink url="https://docs.aurotrone.ai/tools/acp-agents-setup#set-up-a-coding-app">
             {t("modelProviders.installedAgents.setupInstructions")}
           </DocsLink>
         </Show>

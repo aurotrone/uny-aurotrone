@@ -1,5 +1,5 @@
-import type { AudioTranscriptionRequest } from "o/plugin-sdk/media-understanding";
-import type { postTranscriptionRequest } from "o/plugin-sdk/provider-http";
+import type { AudioTranscriptionRequest } from "aurotrone/plugin-sdk/media-understanding";
+import type { postTranscriptionRequest } from "aurotrone/plugin-sdk/provider-http";
 import { expect, it, vi } from "vitest";
 import { buildXaiMediaUnderstandingProvider } from "./stt.js";
 
@@ -23,8 +23,8 @@ function transcribeAudio(overrides: Partial<AudioTranscriptionRequest> = {}) {
   });
 }
 
-vi.mock("o/plugin-sdk/provider-http", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-http")>()),
+vi.mock("aurotrone/plugin-sdk/provider-http", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-http")>()),
   postTranscriptionRequest: postTranscriptionRequestMock,
 }));
 

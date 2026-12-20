@@ -1,5 +1,5 @@
 import path from "node:path";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
 import { Type } from "typebox";
 
 export const ConfigSchema = Type.Object(

@@ -15,10 +15,10 @@ import { GatewayTransportError } from "../gateway/transport-error.js";
 import { ExitError } from "../runtime.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import type { SkillStatusEntry, SkillStatusReport } from "../skills/discovery/status.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-schema-versions.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-schema-versions.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { registerSkillsCli } from "./skills-cli.js";
 import { createCliTtyMock } from "./test-runtime-capture.js";
 
@@ -65,7 +65,7 @@ vi.mock("../gateway/call.js", async (importOriginal) => ({
 }));
 vi.mock("../utils.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../utils.js")>()),
-  CONFIG_DIR: "/tmp/o-config",
+  CONFIG_DIR: "/tmp/aurotrone-config",
 }));
 // mock-isolation: Skill command fixtures own workspace selection and config without host state.
 vi.mock("../config/config.js", async () => {
@@ -306,10 +306,10 @@ describe("skills cli commands", () => {
   it("installs a versioned AuroHub skill globally with interactive confirmation", async () => {
     setTty(true);
     mocks.gateway.mockResolvedValue(mocks.report);
-    mocks.install.mockResolvedValue(installedCalendar("/tmp/o-config/skills/calendar"));
+    mocks.install.mockResolvedValue(installedCalendar("/tmp/aurotrone-config/skills/calendar"));
     await run("install calendar --version 1.2.3 --global --force-install");
     expectOptions(mocks.install, {
-      workspaceDir: "/tmp/o-config",
+      workspaceDir: "/tmp/aurotrone-config",
       slug: "calendar",
       version: "1.2.3",
       force: false,
@@ -319,7 +319,7 @@ describe("skills cli commands", () => {
     });
     expect(mocks.workspace).not.toHaveBeenCalled();
     expect(runtime.log).toHaveBeenCalledWith(
-      "Installed calendar@1.2.3 -> /tmp/o-config/skills/calendar",
+      "Installed calendar@1.2.3 -> /tmp/aurotrone-config/skills/calendar",
     );
     expectOptions(mocks.gateway, {
       method: "skills.status",
@@ -328,7 +328,7 @@ describe("skills cli commands", () => {
   });
   it.each([
     [
-      "skills-sh:o/skills/weather --version 1.2.3",
+      "skills-sh:aurotrone/skills/weather --version 1.2.3",
       "--version is not supported for skills-sh references.",
     ],
     ["git:owner/tools --version 1.2.3", "--version is only supported for AuroHub skill installs."],
@@ -600,7 +600,7 @@ describe("skills cli commands", () => {
     expect(JSON.parse(stdout.at(-1) ?? "{}").workspaceDir).toBe("/gateway/research");
   });
   it("lists Gateway skills without reading newer local plugin metadata", async () => {
-    await withOTestState({ label: "skills-gateway-newer-schema" }, async (state) => {
+    await withAurotroneTestState({ label: "skills-gateway-newer-schema" }, async (state) => {
       await state.writeConfig({
         gateway: { mode: "local", auth: { mode: "token", token: "test-token" } },
         agents: { ownership: "explicit", entries: { main: { workspace: state.workspaceDir } } },
@@ -610,7 +610,7 @@ describe("skills cli commands", () => {
           },
         },
       });
-      const databasePath = resolveOStateSqlitePath(state.env);
+      const databasePath = resolveAurotroneStateSqlitePath(state.env);
       await fs.mkdir(path.dirname(databasePath), { recursive: true });
       {
         using database = new DatabaseSync(databasePath);

@@ -16,23 +16,23 @@ afterEach(() => {
 });
 
 async function convertedInstall() {
-  const home = tempDirs.make("o-resident-service-");
+  const home = tempDirs.make("aurotrone-resident-service-");
   const state = path.join(home, "state");
   const prefix = path.join(state, "git-install");
   const release = path.join(prefix, "releases", "active", "aurotrone");
   const npmRoot = path.join(home, "npm", "lib", "node_modules", "aurotrone");
-  const launcher = path.join(prefix, "o-launcher.mjs");
+  const launcher = path.join(prefix, "aurotrone-launcher.mjs");
   await fs.mkdir(path.join(release, "dist"), { recursive: true });
   await fs.writeFile(path.join(release, "dist", "index.js"), "");
   await fs.symlink(release, path.join(prefix, "aurotrone"), "junction");
   await fs.writeFile(launcher, "");
   await fs.mkdir(path.join(npmRoot, "dist"), { recursive: true });
-  await fs.writeFile(path.join(npmRoot, "o.mjs"), "");
+  await fs.writeFile(path.join(npmRoot, "aurotrone.mjs"), "");
   await fs.writeFile(path.join(npmRoot, "dist", "index.js"), "");
   return { home, state, prefix, npmRoot, launcher };
 }
 
-it.each(["o.mjs", "dist/index.js"])(
+it.each(["aurotrone.mjs", "dist/index.js"])(
   "keeps the converted Gateway on its resident launcher through an unmarked npm %s",
   async (entry) => {
     const { home, state, npmRoot, launcher } = await convertedInstall();
@@ -86,7 +86,7 @@ it.each(["o.mjs", "dist/index.js"])(
         host: "gateway.example",
         port: 18789,
       });
-      expect(node.programArguments[1]).toBe(path.join(npmRoot, "o.mjs"));
+      expect(node.programArguments[1]).toBe(path.join(npmRoot, "aurotrone.mjs"));
     });
 
     const otherProfile = await resolveGatewayProgramArguments({

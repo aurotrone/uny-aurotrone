@@ -1,8 +1,8 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   asObjectRecord,
   type PluginDoctorProviderRename,
-} from "o/plugin-sdk/runtime-doctor-migrations";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import { OLLAMA_DEFAULT_API_KEY } from "./defaults.js";
 
 const OLLAMA_PROVIDER_ID = "ollama";
@@ -53,8 +53,8 @@ export const legacyConfigRules: LegacyConfigRule[] = [
   },
 ];
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: OConfig }): {
-  config: OConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
+  config: AurotroneConfig;
   changes: string[];
 } {
   const provider = cfg.models?.providers?.[OLLAMA_PROVIDER_ID];
@@ -70,7 +70,7 @@ export function normalizeCompatibilityConfig({ cfg }: { cfg: OConfig }): {
   } else {
     delete auth.profiles;
   }
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     ...cfg,
     models: {
       ...cfg.models,

@@ -1,4 +1,4 @@
-import { resolveClaudeThinkingProfile } from "o/plugin-sdk/claude-model-runtime";
+import { resolveClaudeThinkingProfile } from "aurotrone/plugin-sdk/claude-model-runtime";
 
 export function resolveThinkingProfile(params: {
   provider: string;

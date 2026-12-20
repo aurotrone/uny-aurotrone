@@ -7,7 +7,7 @@ import {
   readConnectErrorDetailCode,
 } from "../../../packages/gateway-protocol/src/connect-error-details.js";
 import type { HelloOk } from "../../../packages/gateway-protocol/src/schema/frames.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { resolveGatewayProbeTarget } from "../../gateway/probe-target.js";
 import type { GatewayProbeAuthSummary, GatewayProbeServerSummary } from "../../gateway/probe.js";
 import { isGatewayTransportError } from "../../gateway/transport-error.js";
@@ -111,7 +111,7 @@ export async function probeGatewayStatus(opts: {
   localPortOverride?: number;
   token?: string;
   password?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   tlsFingerprint?: string;
   timeoutMs: number;
   signal?: AbortSignal;

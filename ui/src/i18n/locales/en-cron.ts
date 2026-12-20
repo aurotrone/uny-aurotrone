@@ -243,7 +243,7 @@ const enCron = {
       noNextRun: "No next run scheduled",
       timezoneOptional: "Time zone",
       timezonePlaceholder: "America/Los_Angeles",
-      timezoneHelp: "Leave blank to use the time zone of the computer running O.",
+      timezoneHelp: "Leave blank to use the time zone of the computer running Aurotrone.",
       activeHoursTimezoneHelp: "Leave blank to use your time zone.",
       runsIn: "Runs in",
       mainSession: "Main session",

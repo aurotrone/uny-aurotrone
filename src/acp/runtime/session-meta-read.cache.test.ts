@@ -7,11 +7,11 @@ import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import { admitSqliteSchema, runSqliteReadOperationSync } from "../../infra/sqlite-schema-facts.js";
 import { extractSqliteTableSchema } from "../../infra/sqlite-schema-sql.js";
 import {
-  closeRetainedOStateReadConnections,
-  withOStateReadOnlyLocation,
-} from "../../state/o-state-db-read-connection.js";
-import { assertSupportedStateSchemaVersion } from "../../state/o-state-db-schema-version.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/o-state-schema.js";
+  closeRetainedAurotroneStateReadConnections,
+  withAurotroneStateReadOnlyLocation,
+} from "../../state/aurotrone-state-db-read-connection.js";
+import { assertSupportedStateSchemaVersion } from "../../state/aurotrone-state-db-schema-version.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/aurotrone-state-schema.js";
 import {
   buildAcpDatabaseSessionKey,
   readPublishedAcpSessionRows,
@@ -56,17 +56,17 @@ function insert(db: DatabaseSync, name: string) {
 const expectName = (row: unknown, name: string) =>
   expect(row).toMatchObject({ runtime_session_name: name });
 function fixture() {
-  const pathname = path.join(tempDirs.make("o-acp-read-cache-"), "state.sqlite");
+  const pathname = path.join(tempDirs.make("aurotrone-acp-read-cache-"), "state.sqlite");
   const writer = openNodeSqliteDatabase(pathname);
   resources.use(writer);
-  resources.defer(closeRetainedOStateReadConnections);
+  resources.defer(closeRetainedAurotroneStateReadConnections);
   writer.exec(`PRAGMA journal_mode=WAL; ${schema}
     CREATE TABLE config_machine_state (state_key TEXT PRIMARY KEY, value_json TEXT, updated_at_ms INTEGER);`);
   const readerLocation = [pathname, pathname, undefined, undefined, undefined, true] as const;
   const withReader = <T>(
-    run: Parameters<typeof withOStateReadOnlyLocation<T>>[0],
-    admission?: Parameters<typeof withOStateReadOnlyLocation>[7],
-  ) => withOStateReadOnlyLocation(run, ...readerLocation, admission);
+    run: Parameters<typeof withAurotroneStateReadOnlyLocation<T>>[0],
+    admission?: Parameters<typeof withAurotroneStateReadOnlyLocation>[7],
+  ) => withAurotroneStateReadOnlyLocation(run, ...readerLocation, admission);
   const read = (
     input: Extract<AcpSessionReadCommand, { type: "acpSessions.metadata" }> = command,
   ) => {
@@ -117,7 +117,7 @@ it("invalidates local writes and retired readers while preserving a pinned ACP s
     }
   });
   expectName(read().rows[0], "after");
-  closeRetainedOStateReadConnections();
+  closeRetainedAurotroneStateReadConnections();
   insert(writer, "reopened");
   expectName(read().rows[0], "reopened");
 });

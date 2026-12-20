@@ -1,9 +1,9 @@
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import { getNodeSqliteKysely } from "./kysely-sync.js";
 import type { EngineConnection } from "./sql-connection.js";
 
 type MeetingTranscriptMigrationDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   | "meeting_transcript_sessions"
   | "meeting_transcript_summaries"
   | "meeting_transcript_utterances"

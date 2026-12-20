@@ -9,8 +9,8 @@ import { useSubagentPersistenceFixture } from "./subagent-registry.persistence-f
 import { observeHostDataSql } from "../../../../test/helpers/sqlite-statement-execution-counter.js";
 import { callGateway } from "../../../gateway/call.js";
 import * as workerCpu from "../../../infra/worker-cpu.js";
-import { openOStateDatabase } from "../../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
+import { openAurotroneStateDatabase } from "../../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
 import { requireNativeSqliteDatabase } from "../../../test-utils/native-sqlite.js";
 import { holdStateDatabaseWriteTransaction } from "../../../test-utils/state-database-contention.js";
 import { createSubagentRunParams } from "../../subagent-test-fixtures.test-helpers.js";
@@ -25,8 +25,8 @@ const fixture = useSubagentPersistenceFixture();
 it("keeps ordinary subagent registration responsive while a SQLite writer is held", async () => {
   await fixture.allocateStateDir();
   vi.mocked(callGateway).mockResolvedValue({ status: "pending" });
-  const db = requireNativeSqliteDatabase(openOStateDatabase().db);
-  const context = captureOStateWorkerContext();
+  const db = requireNativeSqliteDatabase(openAurotroneStateDatabase().db);
+  const context = captureAurotroneStateWorkerContext();
   expect(context.admission.databasePath.startsWith(fixture.stateDir)).toBe(true);
   const runId = "contended-registration";
   const childSessionKey = "agent:main:subagent:contended-registration";

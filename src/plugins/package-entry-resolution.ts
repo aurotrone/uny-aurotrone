@@ -72,7 +72,7 @@ function resolvePackageRuntimeExtensionEntries(params: {
     if (!normalized) {
       return {
         ok: false,
-        error: `package.json o.runtimeExtensions[${index}] must be a non-empty string`,
+        error: `package.json aurotrone.runtimeExtensions[${index}] must be a non-empty string`,
       };
     }
     runtimeExtensions.push(normalized);
@@ -81,8 +81,8 @@ function resolvePackageRuntimeExtensionEntries(params: {
     return {
       ok: false,
       error:
-        `package.json o.runtimeExtensions length (${runtimeExtensions.length}) ` +
-        `must match o.extensions length (${params.extensions.length})`,
+        `package.json aurotrone.runtimeExtensions length (${runtimeExtensions.length}) ` +
+        `must match aurotrone.extensions length (${params.extensions.length})`,
     };
   }
   return { ok: true, runtimeExtensions };
@@ -237,7 +237,7 @@ export async function validatePackageExtensionEntriesForInstall(params: {
   if (runtimeSetupEntry && !setupEntry) {
     return {
       ok: false,
-      error: "package.json o.runtimeSetupEntry requires o.setupEntry",
+      error: "package.json aurotrone.runtimeSetupEntry requires aurotrone.setupEntry",
     };
   }
   if (setupEntry) {

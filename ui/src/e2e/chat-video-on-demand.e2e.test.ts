@@ -219,9 +219,9 @@ suite.define(() => {
           await expectBrowser(player).toHaveJSProperty("paused", false);
           await tile.getByRole("button", { name: /Expand/ }).click();
           await expectBrowser(player).toHaveJSProperty("paused", true);
-          await expectBrowser(page.locator("o-image-lightbox video")).toBeVisible();
+          await expectBrowser(page.locator("aurotrone-image-lightbox video")).toBeVisible();
           await page.keyboard.press("Escape");
-          await expectBrowser(page.locator("o-image-lightbox")).toHaveCount(0);
+          await expectBrowser(page.locator("aurotrone-image-lightbox")).toHaveCount(0);
           await navigateToControlUiSession(page, otherKey);
           await expectBrowser(page.locator(".chat-pane-cache__pane--active")).toHaveJSProperty(
             "sessionKey",

@@ -1,7 +1,7 @@
 import Foundation
 
-extension OChatViewModel {
-    public internal(set) var sessions: [OChatSessionEntry] {
+extension AurotroneChatViewModel {
+    public internal(set) var sessions: [AurotroneChatSessionEntry] {
         get {
             self.sidebarData?.conversationRows(agentID: self.currentSessionSnapshot().deliveryAgentID) ?? self
                 .legacySessions
@@ -20,7 +20,7 @@ extension OChatViewModel {
         }
     }
 
-    var sidebarRosterClock: OChatSessionSnooze.RosterClock {
+    var sidebarRosterClock: AurotroneChatSessionSnooze.RosterClock {
         self.sidebarData?.queryState?.rosterClock ?? self.rosterClock
     }
 
@@ -37,7 +37,7 @@ extension OChatViewModel {
 
     public func enableSidebarData() {
         guard self.sidebarData == nil else { return }
-        let owner = OChatSessionSidebarData()
+        let owner = AurotroneChatSessionSidebarData()
         owner.replaceConversationRows(self.legacySessions, agentID: self.currentSessionSnapshot().deliveryAgentID)
         self.sidebarData = owner
         self.legacySessions = []
@@ -54,13 +54,13 @@ extension OChatViewModel {
 
     public func updateSidebarQuery(
         search: String? = nil,
-        status: OChatSidebarStatus? = nil,
-        agentScope: OChatSidebarAgentScope? = nil,
+        status: AurotroneChatSidebarStatus? = nil,
+        agentScope: AurotroneChatSidebarAgentScope? = nil,
         showAutomation: Bool? = nil,
         showSystem: Bool? = nil)
     {
         guard let owner = self.sidebarData, !self.isTransportDetached,
-              let transport = self.defaultTransport as? any OChatSidebarTransport else { return }
+              let transport = self.defaultTransport as? any AurotroneChatSidebarTransport else { return }
         let scope = agentScope ?? (owner.isQueryEnabled ? owner.agentScope : .selected)
         let agentID = scope == .all ? nil : self.selectedAgentID ?? self.currentSessionSnapshot().deliveryAgentID
         guard scope == .all || agentID != nil else { return }
@@ -81,13 +81,13 @@ extension OChatViewModel {
         self.sidebarData?.scheduleLoad(debounce: debounce, coalescing: coalescing, afterRosterExpiry: afterRosterExpiry)
     }
 
-    func rosterEntry(key: String, agentID: String?) -> OChatSessionEntry? {
+    func rosterEntry(key: String, agentID: String?) -> AurotroneChatSessionEntry? {
         if let sidebarData { return sidebarData.row(key: key, agentID: agentID) }
-        let target = OChatSessionTarget(sessionKey: key, agentID: agentID)
+        let target = AurotroneChatSessionTarget(sessionKey: key, agentID: agentID)
         return self.sessions.first { self.sessionMatchesTarget($0, target: target) }
     }
 
-    func handleSidebarEvent(_ event: OChatTransportEvent) {
+    func handleSidebarEvent(_ event: AurotroneChatTransportEvent) {
         guard let sidebarData else { return }
         switch event {
         case .routeChanged:
@@ -119,7 +119,7 @@ extension OChatViewModel {
     }
 
     func applySidebarReadReceipt(
-        _ receipt: OChatSessionPatchReceipt?, target: OChatSessionEntry?, scopeRevision: Int?) -> Bool
+        _ receipt: AurotroneChatSessionPatchReceipt?, target: AurotroneChatSessionEntry?, scopeRevision: Int?) -> Bool
     {
         guard let sidebarData, sidebarData.scopeRevision == scopeRevision, let receipt, let target,
               receipt.matches(target) else { return false }

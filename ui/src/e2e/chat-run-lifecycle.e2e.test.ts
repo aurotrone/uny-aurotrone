@@ -173,18 +173,18 @@ suite.define(() => {
     const messages = [
       {
         ...historyMessage("Check the release notes.", startedAt, "user"),
-        __o: { id: "prompt", idempotencyKey: `${runId}:user` },
+        __aurotrone: { id: "prompt", idempotencyKey: `${runId}:user` },
       },
       {
         ...historyMessage("Release notes checked.", startedAt + 20_000, "toolResult"),
         toolName: "read",
         toolCallId: "read-notes",
-        __o: { id: "work", runId, recordTimestampMs: startedAt + 21_000 },
+        __aurotrone: { id: "work", runId, recordTimestampMs: startedAt + 21_000 },
       },
       {
         ...historyMessage("The release notes are ready for review.", startedAt + 22_000),
         ...openAiAuthor,
-        __o: { id: "reply", runId, recordTimestampMs: startedAt + 34_000 },
+        __aurotrone: { id: "reply", runId, recordTimestampMs: startedAt + 34_000 },
       },
     ];
     const completedSession = {
@@ -260,7 +260,7 @@ suite.define(() => {
             nextSession.updatedAt,
             "user",
           ),
-          __o: { id: "next-prompt", idempotencyKey: `${nextRunId}:user` },
+          __aurotrone: { id: "next-prompt", idempotencyKey: `${nextRunId}:user` },
         },
       ]),
       sessionId: `session:${sessionKey}`,
@@ -288,7 +288,7 @@ suite.define(() => {
       const { idempotencyKey: runId } = send.params as { idempotencyKey: string };
       const message = {
         ...historyMessage(text, timestamp, "user"),
-        __o: {
+        __aurotrone: {
           id: `user-${after}`,
           idempotencyKey: `${runId}:user`,
           senderId: "operator",
@@ -300,7 +300,7 @@ suite.define(() => {
         sessionKey,
         clientRunId: runId,
         message,
-        messageId: message["__o"].id,
+        messageId: message["__aurotrone"].id,
         messageSeq: messages.length,
         activeRunIds: [runId],
         hasActiveRun: true,
@@ -340,7 +340,7 @@ suite.define(() => {
       toolName: "bash",
       toolCallId: "successful-tool",
       isError: false,
-      __o: { id: "successful-tool-result", runId },
+      __aurotrone: { id: "successful-tool-result", runId },
     };
     messages.push(tool);
     await gateway.setHistoryMessages(messages);
@@ -348,7 +348,7 @@ suite.define(() => {
       sessionKey,
       runId,
       message: tool,
-      messageId: tool["__o"].id,
+      messageId: tool["__aurotrone"].id,
       messageSeq: messages.length,
       activeRunIds: [runId],
       hasActiveRun: true,
@@ -357,7 +357,7 @@ suite.define(() => {
     const reply = {
       ...historyMessage("Success after the earlier failure.", firstStartedAt + 983_000),
       ...openAiAuthor,
-      __o: { id: "successful-reply", runId, recordTimestampMs: firstStartedAt + 994_000 },
+      __aurotrone: { id: "successful-reply", runId, recordTimestampMs: firstStartedAt + 994_000 },
     };
     messages.push(reply);
     const completedSession = {
@@ -479,7 +479,7 @@ suite.define(() => {
       historyMessages: [
         {
           ...historyMessage("Older run result.", Date.now() - 1_000),
-          __o: { id: "older-result", idempotencyKey: "older-run" },
+          __aurotrone: { id: "older-result", idempotencyKey: "older-run" },
         },
       ],
       inFlightRun: { runId: "newer-run", text: "" },
@@ -540,7 +540,7 @@ suite.define(() => {
     await page.locator(".chat-queue__item", { hasText: "wait for Resume" }).waitFor();
     await gateway.setOnline(false);
     await expect
-      .poll(() => page.evaluate(() => window.oControlUi?.snapshot().gatewayPhase))
+      .poll(() => page.evaluate(() => window.aurotroneControlUi?.snapshot().gatewayPhase))
       .toBe("reconnecting");
     await stop.waitFor({ state: "visible" });
     expect(await stop.isEnabled()).toBe(true);
@@ -738,7 +738,7 @@ suite.define(() => {
         {
           role: "system",
           timestamp: Date.now() - 1_000,
-          __o: {
+          __aurotrone: {
             kind: "compaction",
             id: "compact-entry-1",
             tokensBefore: 900_000,

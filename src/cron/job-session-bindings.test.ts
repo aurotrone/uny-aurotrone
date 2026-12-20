@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   disableCronJobsBoundToSessions,
   resolveCronJobSessionBindings,
@@ -60,7 +60,7 @@ test("refreshes binding facts after job edits and agent/session routing changes"
     sessionKey: "delivery",
     sourceConversation: { sessionKey: "source", sessionId: "creator" },
   });
-  const cfg: OConfig = { session: { mainKey: "home" } };
+  const cfg: AurotroneConfig = { session: { mainKey: "home" } };
   const opts = { cfg, defaultAgentId: "ops" as string | undefined };
   const check = (expected: string[]) => {
     const keys = resolveCronJobSessionBindings(definition, opts);

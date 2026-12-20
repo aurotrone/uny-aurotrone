@@ -62,7 +62,7 @@ export function projectChatFailureRetirements(
   let latestNotice: RunFailureNotice | undefined;
   for (const entry of props.messages) {
     const message = asNullableRecord(entry);
-    const notice = asNullableRecord(message?.oRunError);
+    const notice = asNullableRecord(message?.aurotroneRunError);
     const runId = notice?.runId;
     if (typeof runId === "string") {
       failures.push(runId);

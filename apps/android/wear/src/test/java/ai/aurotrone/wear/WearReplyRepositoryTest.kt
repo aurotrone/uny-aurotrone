@@ -1,12 +1,12 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
-import ai.o.wear.shared.WearDecodeResult
-import ai.o.wear.shared.WearMessage
-import ai.o.wear.shared.WearProtocolCodec
-import ai.o.wear.shared.WearReplyText
-import ai.o.wear.shared.WearReplyTextPage
-import ai.o.wear.shared.WearReplyTextStatus
-import ai.o.wear.shared.WearRpcMethod
+import ai.aurotrone.wear.shared.WearDecodeResult
+import ai.aurotrone.wear.shared.WearMessage
+import ai.aurotrone.wear.shared.WearProtocolCodec
+import ai.aurotrone.wear.shared.WearReplyText
+import ai.aurotrone.wear.shared.WearReplyTextPage
+import ai.aurotrone.wear.shared.WearReplyTextStatus
+import ai.aurotrone.wear.shared.WearRpcMethod
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals

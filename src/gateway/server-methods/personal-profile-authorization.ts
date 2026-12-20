@@ -1,6 +1,6 @@
 import { intersectOperatorScopes, roleScopesAllow } from "../../shared/operator-scope-compat.js";
 import { prepareUserProfileSelectionAuthority } from "../../state/user-channel-identity-operations.js";
-import { currentOwnerDevicePrincipal } from "../o-id/tunnel-principal.js";
+import { currentOwnerDevicePrincipal } from "../aurotrone-id/tunnel-principal.js";
 import { hasCurrentGatewayOperatorAccess } from "../operator-access-policy.js";
 import { operatorRoleSubject } from "../operator-role-enforcement.js";
 import {
@@ -30,7 +30,7 @@ export function currentPersonalProfileClient(
         profileId: string;
         role: string | null;
         githubLogin?: string | null;
-        oIdAccountIds?: readonly string[];
+        aurotroneIdAccountIds?: readonly string[];
       },
 ) {
   const { client, context } = options;

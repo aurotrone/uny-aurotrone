@@ -6,7 +6,7 @@ import {
 } from "../../../test/helpers/transcript-plan-stats.js";
 import { SOURCE_PAGE_MAX_MESSAGES } from "../../gateway/session-transcript-source-pages.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { readSessionTranscriptBoundedActiveContextCore } from "./session-accessor.sqlite-active-context.js";
@@ -20,7 +20,7 @@ import { readPreviousIndexedTranscriptEventSync } from "./session-accessor.sqlit
 import { readTranscriptVisibleTailEntryIdInTransaction } from "./session-accessor.sqlite-transcript-parent.js";
 
 const dirs = useSessionStoreTempDirs(afterAll, "transcript-plan-stats-");
-let database: ReturnType<typeof openOAgentDatabase>;
+let database: ReturnType<typeof openAurotroneAgentDatabase>;
 let db: ReturnType<typeof requireNativeSqliteDatabase>;
 let projection: CurrentTranscriptProjection;
 const scope = {
@@ -31,7 +31,7 @@ const scope = {
 };
 beforeAll(() => {
   scope.env = { ...process.env, AUROTRONE_STATE_DIR: dirs.make() };
-  database = openOAgentDatabase({ agentId: scope.agentId, env: scope.env });
+  database = openAurotroneAgentDatabase({ agentId: scope.agentId, env: scope.env });
   db = requireNativeSqliteDatabase(database.db);
   seedTranscriptPlanStatsFixture(db);
   readCurrentProjectionSnapshot(database, scope, (value) => {

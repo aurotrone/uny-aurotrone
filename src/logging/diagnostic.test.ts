@@ -237,7 +237,7 @@ describe("stuck session diagnostics threshold", () => {
   });
 
   it("does not count a single in-flight turn as queued work without an active run", () => {
-    const sessionFile = "/tmp/o-heartbeat-session.jsonl";
+    const sessionFile = "/tmp/aurotrone-heartbeat-session.jsonl";
     startHeartbeat();
     logMessageQueued({ ...session, source: "test" });
     logSessionStateChange({ ...session, sessionFile, state: "processing" });

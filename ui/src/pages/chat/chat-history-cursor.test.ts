@@ -40,7 +40,7 @@ function message(
   seq: number,
   metadata = {},
 ) {
-  return { role, content, __o: { id, seq, ...metadata } };
+  return { role, content, __aurotrone: { id, seq, ...metadata } };
 }
 const sessionInfo = (overrides: Partial<GatewaySessionRow> = {}): GatewaySessionRow => ({
   key: "main",
@@ -51,8 +51,8 @@ const sessionInfo = (overrides: Partial<GatewaySessionRow> = {}): GatewaySession
 });
 const persisted = (row: ReturnType<typeof message>, extra = {}) => ({
   message: row,
-  messageId: row["__o"].id,
-  messageSeq: row["__o"].seq,
+  messageId: row["__aurotrone"].id,
+  messageSeq: row["__aurotrone"].seq,
   ...extra,
 });
 function delta<T>(cursor: string, messages: T[], row: Partial<GatewaySessionRow> = {}) {
@@ -180,7 +180,7 @@ describe("chat history cursor revalidation", () => {
           role: "toolResult",
           toolCallId: "exec-call",
           content: "Command finished.",
-          __o: { id: "alice-tool-result", seq: 3 },
+          __aurotrone: { id: "alice-tool-result", seq: 3 },
         },
       ],
       "cursor-3",
@@ -418,7 +418,7 @@ describe("chat history cursor revalidation", () => {
       const text = "Checking the workspace";
       const commentary = {
         ...message("assistant", text, "persisted-commentary", 2, { runId: persistedRunId }),
-        oStreamFallback: fallback(text, "preamble-restored"),
+        aurotroneStreamFallback: fallback(text, "preamble-restored"),
       };
       const cachedMessages = [cached, commentary];
       const handler = vi.fn(async (_params?: unknown) => ({
@@ -495,7 +495,7 @@ describe("chat history cursor revalidation", () => {
       const commentary = {
         ...message("assistant", text, "commentary", 2, { runId, mirrorOrigin: "codex-app-server" }),
         timestamp: 2,
-        oStreamFallback: fallback(text, "item-1"),
+        aurotroneStreamFallback: fallback(text, "item-1"),
       };
       const payload = persisted(commentary, { sessionKey: "main" });
       const handler = vi.fn(async () =>

@@ -1,7 +1,7 @@
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { expect, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { createTranscriptsAutoStartService } from "../../transcripts/auto-start.js";
@@ -12,7 +12,7 @@ import { createTranscriptsTool } from "./transcripts-tool.js";
 
 export type CaptureStart = NonNullable<TranscriptSourceProvider["start"]>;
 export type CaptureStop = NonNullable<TranscriptSourceProvider["stop"]>;
-export type AutoStarts = NonNullable<NonNullable<OConfig["transcripts"]>["autoStart"]>;
+export type AutoStarts = NonNullable<NonNullable<AurotroneConfig["transcripts"]>["autoStart"]>;
 
 export function captureFixture(
   state: { stateDir: string; store?: TranscriptsStore },
@@ -74,7 +74,7 @@ export function captureFixture(
     session: async (id = "notes") => expectDefined(await store.readSession(id), "missing capture"),
     successfulStart,
     successfulStop,
-    service: (autoStart: AutoStarts, config: OConfig = {}) =>
+    service: (autoStart: AutoStarts, config: AurotroneConfig = {}) =>
       createTranscriptsAutoStartService({
         ...ctx,
         config: { ...config, transcripts: { autoStart } },

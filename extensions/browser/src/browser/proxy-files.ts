@@ -2,8 +2,8 @@ import {
   canonicalizeBase64,
   estimateBase64DecodedBytes,
   saveMediaBuffer,
-} from "o/plugin-sdk/media-runtime";
-import { asNullableRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/media-runtime";
+import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   assertBrowserProxyFileCountWithinLimit,
   assertBrowserProxyFileBytesWithinLimits,

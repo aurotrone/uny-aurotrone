@@ -175,7 +175,7 @@ enum ChatComposerTextViewFactory {
         // Measure separately from the live editor so SwiftUI's layout proposals
         // never move the insertion point or change the editor's scroll position.
         let storage = NSTextStorage(string: text.isEmpty ? " " : text, attributes: [
-            .font: textView.font ?? NSFont.systemFont(ofSize: OChatTypography.bodySize),
+            .font: textView.font ?? NSFont.systemFont(ofSize: AurotroneChatTypography.bodySize),
         ])
         let layout = NSLayoutManager()
         let container = NSTextContainer(containerSize: NSSize(
@@ -198,7 +198,7 @@ enum ChatComposerTextViewFactory {
         textView.isAutomaticTextReplacementEnabled = false
         textView.isAutomaticDashSubstitutionEnabled = false
         textView.isAutomaticSpellingCorrectionEnabled = false
-        textView.font = .systemFont(ofSize: OChatTypography.bodySize, weight: .regular)
+        textView.font = .systemFont(ofSize: AurotroneChatTypography.bodySize, weight: .regular)
         textView.textContainer?.lineBreakMode = .byWordWrapping
         textView.textContainer?.lineFragmentPadding = 0
         textView.textContainerInset = NSSize(width: 2, height: 4)
@@ -425,7 +425,7 @@ enum ChatComposerPasteSupport {
     }
 
     private static func defaultFileName(index: Int, ext: String) -> String {
-        "\(OChatGeneratedAttachmentName.pasted(index: index)).\(ext)"
+        "\(AurotroneChatGeneratedAttachmentName.pasted(index: index)).\(ext)"
     }
 }
 #endif

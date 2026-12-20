@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 import OSLog
 
 struct NodeInfo: Identifiable, Decodable {

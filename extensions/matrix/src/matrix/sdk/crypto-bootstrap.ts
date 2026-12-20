@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { CryptoEvent } from "matrix-js-sdk/lib/crypto-api/CryptoEvent.js";
 import type { VerificationRequest } from "matrix-js-sdk/lib/crypto-api/verification.js";
-import { toStringifiedError } from "o/plugin-sdk/error-runtime";
+import { toStringifiedError } from "aurotrone/plugin-sdk/error-runtime";
 import type { MatrixDecryptBridge } from "./decrypt-bridge.js";
 import { LogService } from "./logger.js";
 import type { MatrixRecoveryKeyStore } from "./recovery-key-store.js";

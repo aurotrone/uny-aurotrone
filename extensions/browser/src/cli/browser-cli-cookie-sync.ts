@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Command } from "commander";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { defaultRuntime } from "o/plugin-sdk/runtime-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
 import {
   cacheKeychainSecret,
   type KeychainSecretReader,

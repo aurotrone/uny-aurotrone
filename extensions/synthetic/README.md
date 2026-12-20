@@ -12,5 +12,5 @@ aurotrone gateway restart
 
 Configure `SYNTHETIC_API_KEY`, then select a `synthetic/<model-id>` model.
 
-See https://docs.o.ai/providers/synthetic for model and configuration
+See https://docs.aurotrone.ai/providers/synthetic for model and configuration
 details.

@@ -20,7 +20,7 @@ import {
 } from "../../scripts/pr-lib/crabbox-gate-contract.mjs";
 import { buildCrabboxGateTransport } from "../../scripts/pr-lib/crabbox-gate-transport.mts";
 
-const repository = "o/o";
+const repository = "aurotrone/aurotrone";
 const workflowSha = "a".repeat(40);
 const baseSha = "c".repeat(40);
 const headSha = "b".repeat(40);
@@ -73,7 +73,7 @@ function env(overrides: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
     GITHUB_SHA: workflowSha,
     GITHUB_TRIGGERING_ACTOR: "maintainer",
     GITHUB_WORKFLOW_REF:
-      "o/o/.github/workflows/pr-crabbox-gate-publisher.yml@refs/heads/main",
+      "aurotrone/aurotrone/.github/workflows/pr-crabbox-gate-publisher.yml@refs/heads/main",
     GITHUB_WORKFLOW_SHA: workflowSha,
     PATH: "/usr/bin:/bin",
     ...overrides,
@@ -145,7 +145,7 @@ function brokerRun(overrides: Record<string, unknown> = {}) {
     eventCount: 6,
     exitCode: 0,
     id: runId,
-    label: `o-pr-gate:130481:${baseSha}:${headSha}`,
+    label: `aurotrone-pr-gate:130481:${baseSha}:${headSha}`,
     leaseID: leaseId,
     logTruncated: false,
     org: "aurotrone",
@@ -229,7 +229,7 @@ function servicePrincipal(overrides: Record<string, unknown> = {}) {
 function timingLine() {
   return `${JSON.stringify({
     exitCode: 0,
-    label: `o-pr-gate:130481:${baseSha}:${headSha}`,
+    label: `aurotrone-pr-gate:130481:${baseSha}:${headSha}`,
     leaseId,
     leaseStopped: true,
     provider: "aws",
@@ -468,7 +468,7 @@ describe("Crabbox gate publisher boundary", () => {
   ) {
     const orderedCalls: string[] = [];
     let mainReads = 0;
-    const check = { conclusion: "success", head_sha: headSha, name: "o/crabbox-gate" };
+    const check = { conclusion: "success", head_sha: headSha, name: "aurotrone/crabbox-gate" };
     function request<Args extends unknown[]>(service: string, respond: (...args: Args) => unknown) {
       return {
         request: vi.fn(async (...args: Args) => {
@@ -682,7 +682,7 @@ describe("Crabbox gate publisher boundary", () => {
     expect(values.runCrabbox).not.toHaveBeenCalled();
     expect(values.broker.request.mock.calls[0]).toEqual(["/v1/whoami"]);
     expect(values.organization.request).toHaveBeenCalledTimes(2);
-    expect(values.orderedCalls.at(-1)).toBe("github:POST:/repos/o/o/check-runs");
+    expect(values.orderedCalls.at(-1)).toBe("github:POST:/repos/aurotrone/aurotrone/check-runs");
   });
 
   it.each([

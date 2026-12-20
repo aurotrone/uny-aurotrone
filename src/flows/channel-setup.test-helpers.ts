@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 
 type ChannelMeta = import("../channels/plugins/types.core.js").ChannelMeta;
@@ -81,7 +81,7 @@ type Install =
 export function createChannelSetupMocks() {
   const agentScope = {
     resolveAgentWorkspaceDir: vi.fn(
-      (_cfg?: unknown, _agentId?: unknown) => "/tmp/o-workspace",
+      (_cfg?: unknown, _agentId?: unknown) => "/tmp/aurotrone-workspace",
     ),
     resolveDefaultAgentId: vi.fn((_cfg?: unknown) => "default"),
   };
@@ -120,7 +120,7 @@ export function createChannelSetupMocks() {
       statusByChannel: new Map(),
       statusLines: [],
     })),
-    resolveChannelSetupWorkspaceDir: vi.fn((_cfg?: unknown) => "/tmp/o-workspace"),
+    resolveChannelSetupWorkspaceDir: vi.fn((_cfg?: unknown) => "/tmp/aurotrone-workspace"),
     findBundledSourceForCatalogChannel: vi.fn(() => undefined),
     noteChannelPrimer: vi.fn(),
     resolveCatalogChannelSelectionHint: vi.fn(() => "download from <npm>"),
@@ -159,8 +159,8 @@ export function createChannelSetupMocks() {
           plugin?.setupWizard,
       }),
       prompts: () => ({
-        maybeConfigureCommandOwner: vi.fn(async ({ cfg }: { cfg: OConfig }) => cfg),
-        maybeConfigureDmPolicies: vi.fn(async ({ cfg }: { cfg: OConfig }) => cfg),
+        maybeConfigureCommandOwner: vi.fn(async ({ cfg }: { cfg: AurotroneConfig }) => cfg),
+        maybeConfigureDmPolicies: vi.fn(async ({ cfg }: { cfg: AurotroneConfig }) => cfg),
         promptConfiguredAction: vi.fn(),
         promptRemovalAccountId: vi.fn(),
         formatAccountLabel: vi.fn(),

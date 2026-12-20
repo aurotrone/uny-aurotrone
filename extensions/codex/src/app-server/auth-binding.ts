@@ -1,9 +1,9 @@
 import {
   fingerprintResolvedAuthProfileCredential,
   type AgentHarnessAuthBindingFingerprintParams,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { resolveApiKeyForProfile, type AuthProfileStore } from "o/plugin-sdk/agent-runtime";
-import { resolveOpenAICodexAuthIdentity } from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { resolveApiKeyForProfile, type AuthProfileStore } from "aurotrone/plugin-sdk/agent-runtime";
+import { resolveOpenAICodexAuthIdentity } from "aurotrone/plugin-sdk/provider-auth";
 import {
   isCodexResponsesOAuthCredential,
   resolveCodexResponsesOAuthProfileFingerprint,

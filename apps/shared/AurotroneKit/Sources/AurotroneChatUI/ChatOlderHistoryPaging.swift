@@ -26,7 +26,7 @@ extension View {
     /// Requests the next older page after an upward reader scroll near the top of the transcript.
     func chatOlderHistoryTrigger(
         _ reader: ChatOlderHistoryReader,
-        viewModel: OChatViewModel,
+        viewModel: AurotroneChatViewModel,
         scroll: ChatScrollFollowState,
         load: @escaping @MainActor () -> Void) -> some View
     {
@@ -56,7 +56,7 @@ extension View {
 /// the read failed, so its height is the same in the idle, loading and failed states and the rows
 /// below never move until a page is prepended, even when that line wraps at large text sizes.
 struct ChatOlderHistoryBoundaryRow: View {
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     let load: @MainActor () -> Void
 
     var body: some View {
@@ -88,7 +88,7 @@ struct ChatOlderHistoryBoundaryRow: View {
 
     private var failureLine: some View {
         Text(Self.failureMessage)
-            .font(OChatTypography.footnote)
+            .font(AurotroneChatTypography.footnote)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
     }

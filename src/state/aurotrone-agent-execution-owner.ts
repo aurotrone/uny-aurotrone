@@ -32,47 +32,47 @@ import {
   getAgentDeletionDatabaseCleanup,
   registerAgentDeletionExecutionCleanup,
 } from "./agent-deletion-cleanup.js";
-import type { OAgentDatabaseOptions } from "./o-agent-db-contract.js";
-import { agentDatabaseLifecycle } from "./o-agent-db-lifecycle.js";
+import type { AurotroneAgentDatabaseOptions } from "./aurotrone-agent-db-contract.js";
+import { agentDatabaseLifecycle } from "./aurotrone-agent-db-lifecycle.js";
 import {
   closeDrainedAgentCheckpointWorker,
   drainAgentDatabaseResources,
   discardAgentShutdownCheckpoint,
-  hasOAgentDatabaseAsyncResources,
+  hasAurotroneAgentDatabaseAsyncResources,
   trackAgentShutdownCheckpoint,
-  registerOAgentDatabaseAsyncResource,
-} from "./o-agent-db-resources.js";
-import { isSameOAgentDatabasePath } from "./o-agent-db.paths.js";
-import type { AgentDatabaseRequestExecutionSource } from "./o-agent-execution-admission-contract.js";
-import { AgentDatabaseExecutionLifetime } from "./o-agent-execution-authority.js";
+  registerAurotroneAgentDatabaseAsyncResource,
+} from "./aurotrone-agent-db-resources.js";
+import { isSameAurotroneAgentDatabasePath } from "./aurotrone-agent-db.paths.js";
+import type { AgentDatabaseRequestExecutionSource } from "./aurotrone-agent-execution-admission-contract.js";
+import { AgentDatabaseExecutionLifetime } from "./aurotrone-agent-execution-authority.js";
 import type {
   AgentDatabaseExecutionState,
   AgentDatabaseExecutionFileIdentity,
   AgentDatabaseExecutionScope,
   AgentDatabaseFileExecutionOwner,
   AgentDatabaseNativeGeneration,
-  OAgentDatabaseExecution,
-} from "./o-agent-execution-contract.js";
-import { createAgentDatabaseNativeGeneration } from "./o-agent-execution-native.js";
+  AurotroneAgentDatabaseExecution,
+} from "./aurotrone-agent-execution-contract.js";
+import { createAgentDatabaseNativeGeneration } from "./aurotrone-agent-execution-native.js";
 import {
   type AgentDatabaseExecutionPreparedTarget,
   captureBorrowedAgentDatabaseFile,
   captureNativeAgentDatabaseExecutionIdentity,
   supportsAgentDatabaseExecutionScope,
   toAgentExecutionConstraints,
-} from "./o-agent-execution-scope.js";
-import { createAgentDatabaseAcceptedWork } from "./o-agent-execution-work.js";
-import { runOAgentWorkerWrite } from "./o-agent-write-admission.js";
+} from "./aurotrone-agent-execution-scope.js";
+import { createAgentDatabaseAcceptedWork } from "./aurotrone-agent-execution-work.js";
+import { runAurotroneAgentWorkerWrite } from "./aurotrone-agent-write-admission.js";
 import {
-  observeODatabaseMaintenanceResource,
-  runOutsideODatabaseMaintenanceScope,
-} from "./o-state-db-async-lifecycle.js";
-import { registerOStateDatabaseAsyncResource } from "./o-state-db-cache.js";
+  observeAurotroneDatabaseMaintenanceResource,
+  runOutsideAurotroneDatabaseMaintenanceScope,
+} from "./aurotrone-state-db-async-lifecycle.js";
+import { registerAurotroneStateDatabaseAsyncResource } from "./aurotrone-state-db-cache.js";
 import {
   LEASE_CONTENTION_RETRY_MS,
   LEASE_CONTENTION_RETRY_TIMEOUT_MS,
-} from "./o-state-lease-heartbeat-shared.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
+} from "./aurotrone-state-lease-heartbeat-shared.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
 
 const log = createSubsystemLogger("state/agent-db");
 const MAX_IDLE_EXECUTORS = 4;
@@ -88,7 +88,7 @@ async function finishDrainedAgentCheckpoint(
   const shutdown = getGatewayShutdownCleanupSignal();
   const assertAdmitted = captureAgentDatabaseAdmission(agentId, options);
   const lifetime = new AgentDatabaseExecutionLifetime();
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   const [current, state] = await Promise.all([
     readDatabasePathIdentity(pathname),
     readDatabasePathIdentity(context.admission.databasePath),
@@ -121,9 +121,9 @@ async function finishDrainedAgentCheckpoint(
   assertCurrent();
   assertAgentSessionWriteAdmission(options);
   creationClaims.assertAgentCreationClaimAliases(options);
-  assertAgentDeletionCleanupAliases(options, isSameOAgentDatabasePath);
+  assertAgentDeletionCleanupAliases(options, isSameAurotroneAgentDatabasePath);
   const processOwner = await captureGatewayStateOwnerAsync(context.admission);
-  await runOAgentWorkerWrite(options, async () => {
+  await runAurotroneAgentWorkerWrite(options, async () => {
     assertCurrent();
     const native = createAgentDatabaseNativeGeneration(
       agentId,
@@ -157,13 +157,13 @@ async function finishDrainedAgentCheckpoint(
 }
 
 export function createAgentDatabaseExecution(
-  options: OAgentDatabaseOptions,
+  options: AurotroneAgentDatabaseOptions,
   prepared: AgentDatabaseExecutionPreparedTarget,
   executionState: AgentDatabaseExecutionState,
-): OAgentDatabaseExecution {
+): AurotroneAgentDatabaseExecution {
   const executions = executionState.owners;
   const { agentId, pathname, identity, initialIdentity, expectedCreationIdentity } = prepared;
-  const context = captureOStateWorkerContext({ env: options.env });
+  const context = captureAurotroneStateWorkerContext({ env: options.env });
   const executionOptions = { agentId, path: pathname, env: context.environment };
   const deletionCleanup = getAgentDeletionDatabaseCleanup(executionOptions);
   const cleanupOwner = deletionCleanup?.ownsDatabase ? deletionCleanup : undefined;
@@ -507,7 +507,7 @@ export function createAgentDatabaseExecution(
         getGatewayShutdownCleanupSignal().aborted &&
         (executionState.idle.has(owner) ||
           [...aliases.keys()].some((alias) =>
-            hasOAgentDatabaseAsyncResources({ path: alias }, { beforeIdleWriter: true }),
+            hasAurotroneAgentDatabaseAsyncResources({ path: alias }, { beforeIdleWriter: true }),
           ))
       ) {
         return;
@@ -579,7 +579,7 @@ export function createAgentDatabaseExecution(
       if (requestedPath !== undefined) {
         retainAlias(path.resolve(requestedPath));
       }
-      observeODatabaseMaintenanceResource(aliases.get(pathname));
+      observeAurotroneDatabaseMaintenanceResource(aliases.get(pathname));
       const releaseReference = retainBorrower(creatingTarget);
       const assertCreationReference = (create: boolean) => {
         if (creatingTarget && !fileIdentity && !create) {
@@ -609,7 +609,7 @@ export function createAgentDatabaseExecution(
         }
         return generation.captureClaim(assertBorrowed);
       };
-      const borrowed: OAgentDatabaseExecution = {
+      const borrowed: AurotroneAgentDatabaseExecution = {
         agentId,
         path: borrowedPath,
         onTerminal: acceptedWork.onTerminal,
@@ -789,7 +789,7 @@ export function createAgentDatabaseExecution(
       return;
     }
     const register = () =>
-      registerOAgentDatabaseAsyncResource(
+      registerAurotroneAgentDatabaseAsyncResource(
         {
           agentId,
           path: alias,
@@ -800,7 +800,7 @@ export function createAgentDatabaseExecution(
         options,
       );
     const unregister =
-      aliases.size === 0 ? register() : runOutsideODatabaseMaintenanceScope(register);
+      aliases.size === 0 ? register() : runOutsideAurotroneDatabaseMaintenanceScope(register);
     aliases.set(alias, unregister);
     executions.set(alias, owner);
   };
@@ -810,7 +810,7 @@ export function createAgentDatabaseExecution(
     registerAgentDeletionExecutionCleanup(owner, executionOptions, () =>
       drainAgentDatabaseResources({ path: pathname, agentId }, async () => {}, cleanupOwner),
     );
-    unregisterShared = registerOStateDatabaseAsyncResource({
+    unregisterShared = registerAurotroneStateDatabaseAsyncResource({
       admission: context.admission,
       close: async () => {
         acceptedWork.reportTerminal(

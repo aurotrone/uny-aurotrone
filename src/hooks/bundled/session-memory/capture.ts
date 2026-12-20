@@ -1,6 +1,6 @@
 import { resolveSessionTranscriptReadFence } from "../../../config/sessions/session-transcript-read-fence.js";
 import { withSessionTranscriptReadSource } from "../../../config/sessions/session-transcript-read-source.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { resolveHookConfig } from "../../config.js";
 import { formatHookErrorForLog } from "../../fire-and-forget.js";
 import type { SessionMemoryTranscript } from "./capture.types.js";
@@ -9,7 +9,7 @@ export type { SessionMemoryTranscript } from "./capture.types.js";
 
 export async function captureSessionMemoryTranscript(
   scope: { agentId: string; sessionId: string; sessionKey: string; storePath: string },
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
 ): Promise<SessionMemoryTranscript> {
   const hookConfig = resolveHookConfig(cfg, "session-memory");
   const messageCount =

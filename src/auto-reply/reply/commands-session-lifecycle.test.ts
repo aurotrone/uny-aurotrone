@@ -2,7 +2,7 @@ import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/s
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import type { ChannelConversationBindingSupport } from "../../channels/plugins/types.adapters.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { SessionBindingRecord } from "../../infra/outbound/session-binding-service.js";
 import { buildSessionCommandTestParams } from "./commands-session-params.test-support.js";
 import { handleSessionCommand } from "./commands-session.js";
@@ -120,7 +120,7 @@ vi.mock("../../infra/outbound/session-binding-service.js", () => ({
 
 const baseCfg = {
   session: { mainKey: "main", scope: "per-sender" },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 function commandParams(
   commandBody: string,
   ctxOverrides?: Record<string, unknown>,

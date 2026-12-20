@@ -3,11 +3,11 @@ import {
   embeddedAgentLog,
   formatErrorMessage,
   isHostScopedAgentToolActive,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { resolveAgentDir } from "o/plugin-sdk/agent-runtime";
-import { resolveSessionAgentIdsStrict } from "o/plugin-sdk/agent-scope-runtime";
-import { buildCodexUserMcpServersThreadConfigPatchForRun } from "o/plugin-sdk/codex-mcp-projection";
-import { resolveModelServiceTierContextTokens } from "o/plugin-sdk/provider-model-metadata";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { resolveAgentDir } from "aurotrone/plugin-sdk/agent-runtime";
+import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import { buildCodexUserMcpServersThreadConfigPatchForRun } from "aurotrone/plugin-sdk/codex-mcp-projection";
+import { resolveModelServiceTierContextTokens } from "aurotrone/plugin-sdk/provider-model-metadata";
 import {
   collectCodexSafeDenyRequiredDisabledFeatures,
   deniesCodexNativeAskUser,
@@ -78,7 +78,7 @@ import type {
 } from "./thread-lifecycle-types.js";
 import { resolveCodexAppServerThreadModelSelection } from "./thread-model-selection.js";
 import { assertAdoptedCodexThreadResumeAllowed } from "./thread-policy.js";
-import { prepareCodexThreadPrompt, resolveCodexOBaseInstructions } from "./thread-prompt.js";
+import { prepareCodexThreadPrompt, resolveCodexAurotroneBaseInstructions } from "./thread-prompt.js";
 import {
   assertCodexManagedRequirementsDoNotOverrideToolPolicy,
   buildCodexRingZeroThreadConfigPatch,
@@ -104,7 +104,7 @@ function assertCodexThreadInferenceAuthority(
   const host = params.params.hostCapabilities;
   const unavailable = () =>
     new AgentHarnessPreflightError(
-      "This Codex connection cannot enforce your operator role's model policy. Use an O-managed connection with an owned inference route; no turn was sent.",
+      "This Codex connection cannot enforce your operator role's model policy. Use an Aurotrone-managed connection with an owned inference route; no turn was sent.",
     );
   if (!host.retainSourceAuthority) {
     throw unavailable();
@@ -355,8 +355,8 @@ export async function prepareCodexThreadRequestContext(
         authProfileId,
         config,
       }),
-    resolveOBaseInstructions: (binding?: CodexAppServerThreadBinding) =>
-      resolveCodexOBaseInstructions(
+    resolveAurotroneBaseInstructions: (binding?: CodexAppServerThreadBinding) =>
+      resolveCodexAurotroneBaseInstructions(
         binding ? resumeAttempt(binding) : params.params,
         binding
           ? resumeOptions(binding)

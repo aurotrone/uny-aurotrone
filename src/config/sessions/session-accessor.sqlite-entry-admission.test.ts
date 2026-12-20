@@ -7,18 +7,18 @@ import { listDirectoryTreeStrictSync } from "../../infra/directory-walk.js";
 import { revokeSqliteDatabaseAdmissionsForPath } from "../../infra/sqlite-database-admission.js";
 import * as integrity from "../../infra/sqlite-integrity-worker.js";
 import * as writerQueue from "../../shared/store-writer-queue.js";
-import { closeCachedOAgentDatabase } from "../../state/o-agent-db-lifecycle.js";
-import { invalidateOAgentDatabaseValidation } from "../../state/o-agent-db-validation-cache.js";
+import { closeCachedAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { invalidateAurotroneAgentDatabaseValidation } from "../../state/aurotrone-agent-db-validation-cache.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  getOAgentDatabaseIfOpen,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  getAurotroneAgentDatabaseIfOpen,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config.js";
 import { resolveStateDir } from "../paths.js";
 import {
@@ -65,11 +65,11 @@ afterEach(async () => {
       setImmediate(resolve);
     });
   }
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   memorySessionActorOwners.reset();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   resetConfigRuntimeState();
@@ -88,7 +88,7 @@ function fixture(sessionKey = "agent:main:admission") {
   vi.stubEnv("AUROTRONE_STATE_DIR", root);
   const scope = { agentId: "main", env, sessionKey };
   replaceSessionEntrySync(scope, { sessionId: "original", updatedAt: 1 });
-  const database = openOAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
+  const database = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope)));
   return { root, env, scope, database, databasePath: database.path };
 }
 
@@ -105,17 +105,17 @@ async function memoryFixture() {
 }
 
 function evictHandle(databasePath: string) {
-  const database = getOAgentDatabaseIfOpen({ agentId: "main", path: databasePath });
+  const database = getAurotroneAgentDatabaseIfOpen({ agentId: "main", path: databasePath });
   if (!database) {
     throw new Error("Fixture lost its cached handle before eviction");
   }
-  closeCachedOAgentDatabase(database);
+  closeCachedAurotroneAgentDatabase(database);
   expect(database.db.isOpen).toBe(false);
 }
 
 function closeCold(f: ReturnType<typeof fixture>) {
   evictHandle(f.databasePath);
-  invalidateOAgentDatabaseValidation(f.databasePath, "a maintenance write");
+  invalidateAurotroneAgentDatabaseValidation(f.databasePath, "a maintenance write");
   revokeSqliteDatabaseAdmissionsForPath(f.databasePath);
 }
 
@@ -254,7 +254,7 @@ it.each([true])("captures the queued state owner before admission (ambient=%s)",
       scope,
       () => {
         expect(
-          getOAgentDatabaseIfOpen({ agentId: "main", path: f.databasePath }),
+          getAurotroneAgentDatabaseIfOpen({ agentId: "main", path: f.databasePath }),
         ).toBeUndefined();
         return { label: "original owner" };
       },
@@ -276,7 +276,7 @@ it.each([true])("captures the queued state owner before admission (ambient=%s)",
 it("keeps the physical database owner for logical rows in a shared store", async () => {
   const f = fixture();
   const storePath = path.join(f.root, "shared.sqlite");
-  openOAgentDatabase({ agentId: "main", env: f.env, path: storePath });
+  openAurotroneAgentDatabase({ agentId: "main", env: f.env, path: storePath });
   const main = { ...f.scope, storePath, sessionKey: "agent:main:kept" };
   const secondary = { ...main, agentId: "secondary", sessionKey: "agent:secondary:shared" };
   replaceSessionEntrySync(main, { sessionId: "kept", updatedAt: 1 });
@@ -288,7 +288,7 @@ it("keeps the physical database owner for logical rows in a shared store", async
         secondary,
         () => {
           expect(
-            getOAgentDatabaseIfOpen({ agentId: "main", path: storePath }),
+            getAurotroneAgentDatabaseIfOpen({ agentId: "main", path: storePath }),
           ).toBeUndefined();
           return { label: "shared owner" };
         },
@@ -298,12 +298,12 @@ it("keeps the physical database owner for logical rows in a shared store", async
   ).resolves.toMatchObject({ sessionId: "secondary", label: "shared owner" });
   expect(loadSessionEntry(main)).toMatchObject({ sessionId: "kept" });
   expect(
-    openOAgentDatabase({ agentId: "main", env: f.env, path: storePath })
+    openAurotroneAgentDatabase({ agentId: "main", env: f.env, path: storePath })
       .db.prepare("SELECT agent_id FROM schema_meta")
       .get(),
   ).toMatchObject({ agent_id: "main" });
   expect(
-    fs.existsSync(path.join(f.root, "agents", "secondary", "agent", "o-agent.sqlite")),
+    fs.existsSync(path.join(f.root, "agents", "secondary", "agent", "aurotrone-agent.sqlite")),
   ).toBe(false);
 });
 
@@ -327,7 +327,7 @@ it.each(["relative native reopen"] as const)(
     const original = { ...scope, env: { ...env, AUROTRONE_STATE_DIR: ownerRoot } };
     expect(resolveStateDir(env)).toBe(ownerRoot);
     replaceSessionEntrySync(original, { sessionId: "original", updatedAt: 1 });
-    const database = openOAgentDatabase(toDatabaseOptions(resolveSqliteScope(original)));
+    const database = openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(original)));
     const selectedPath = database.path;
     const shiftOwner = () => {
       cwd.mockReturnValue(successor);

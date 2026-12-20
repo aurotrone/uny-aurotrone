@@ -7,25 +7,25 @@ export async function openOwnerInboxAction(
   context: ApplicationContext,
   action: Extract<
     SidebarAttentionItem["action"],
-    { kind: "AurotroneIdBrowserApproval" | "AurotroneIdRecovery" }
+    { kind: "openAuroIdBrowserApproval" | "openAuroIdRecovery" }
   >,
   current: () => boolean,
 ): Promise<void> {
   if (!current()) {
     return;
   }
-  if (action.kind === "AurotroneIdBrowserApproval") {
+  if (action.kind === "openAuroIdBrowserApproval") {
     if (action.enrollment) {
       const gateway = context.gateway;
       const client = gateway.snapshot.client;
       const revision = gateway.connectionRevision;
       const { showEnrollmentDialog } = await retryControlUiImport(
-        () => import("../../components/o-id/enrollment-dialog.tsx"),
+        () => import("../../components/aurotrone-id/enrollment-dialog.tsx"),
       );
       if (client && current() && revision === gateway.connectionRevision) {
         await showEnrollmentDialog({ client, gateway, revision });
         if (current()) {
-          context.sidebarAttention.refreshOId();
+          context.sidebarAttention.refreshAurotroneId();
         }
       }
     } else {
@@ -34,7 +34,7 @@ export async function openOwnerInboxAction(
     return;
   }
   const { openSidebarKeyRecovery } = await retryControlUiImport(
-    () => import("../../components/o-id/key-attention.ts"),
+    () => import("../../components/aurotrone-id/key-attention.ts"),
   );
   if (current()) {
     await openSidebarKeyRecovery(context);
@@ -54,8 +54,8 @@ async function openBrowserRequestApproval(
     return;
   }
   const [{ showOwnerApprovalDialog }, { showOwnerDevicesDialog }] = await Promise.all([
-    retryControlUiImport(() => import("../../components/o-id/owner-approval-dialog.tsx")),
-    retryControlUiImport(() => import("../../components/o-id/owner-devices-dialog.tsx")),
+    retryControlUiImport(() => import("../../components/aurotrone-id/owner-approval-dialog.tsx")),
+    retryControlUiImport(() => import("../../components/aurotrone-id/owner-devices-dialog.tsx")),
   ]);
   if (client && current()) {
     await showOwnerApprovalDialog({

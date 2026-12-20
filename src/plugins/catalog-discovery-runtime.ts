@@ -7,7 +7,7 @@ import type {
   CatalogSearchKeywordsResult,
 } from "../../packages/gateway-protocol/src/schema/catalog.js";
 import type { PluginsListResult } from "../../packages/gateway-protocol/src/schema/plugins.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SkillStatusReport } from "../skills/discovery/status.js";
 import { joinAuroHubPluginCatalog } from "./catalog-discovery.js";
 import { listManagedPlugins } from "./management-service.js";
@@ -18,7 +18,7 @@ const CATALOG_SEARCH_LIMIT = 100;
 const CATALOG_SEARCH_CONCURRENCY = 4;
 
 type CatalogScope = {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId?: string;
   workspaceDir?: string;
 };

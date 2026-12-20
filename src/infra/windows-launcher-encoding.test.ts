@@ -24,7 +24,7 @@ function roundTrip(name: string, label: string, page: number) {
   encoding.mockReturnValue(label);
   const content = cmd(name);
   const encoded = encodeCmd(content);
-  const marker = `@chcp ${page} >nul\r\n@rem o-launcher-encoding=${label}\r\n`;
+  const marker = `@chcp ${page} >nul\r\n@rem aurotrone-launcher-encoding=${label}\r\n`;
   expect(encoded).toEqual(iconv.encode(marker + content, label));
   expect(decode(encoded)).toBe(content);
 }
@@ -71,6 +71,6 @@ it("strips the UTF-16 LE BOM and decodes vbs scripts", () => {
 });
 
 it("falls back to UTF-8 for marker labels iconv cannot decode", () => {
-  const content = "@rem o-launcher-encoding=bogus\r\nnode gateway.js\r\n";
+  const content = "@rem aurotrone-launcher-encoding=bogus\r\nnode gateway.js\r\n";
   expect(decode(Buffer.from(content, "utf8"))).toBe(content);
 });

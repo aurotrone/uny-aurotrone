@@ -10,14 +10,14 @@ import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
 import { enforceSqliteSessionHistoryDiskBudget } from "../config/sessions/session-history-eviction.js";
 import { resolveMaintenanceConfig } from "../config/sessions/store-maintenance-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { GatewayClient } from "../gateway/client.js";
 import { waitForCatalogPublication } from "../gateway/server-methods/models-auth-catalog.test-support.js";
 import { startGatewayServer } from "../gateway/server.js";
 import { GATEWAY_TEST_ENV_KEYS } from "../gateway/test-helpers.env.js";
 import { acquireGatewayLock, type GatewayLockHandle } from "../infra/gateway-lock.js";
 import { resetGatewayRestartStateForInProcessRestart } from "../infra/restart.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { captureEnv } from "../test-utils/env.js";
 import { acquireTestPortBlock, type TestPortClaim } from "../test-utils/port-claims.js";
 import { prepareUserProfileCatalogForTest } from "../test-utils/user-profile-catalog.js";
@@ -50,7 +50,7 @@ const token = "synthetic-sessions-catalog-token";
 const model = "gpt-5.3-codex";
 const modelProvider = "openai";
 const modelRef = `${modelProvider}/${model}`;
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   agents: {
     ownership: "explicit",
     entries: { copilot: {}, reviewer: {} },
@@ -61,7 +61,7 @@ const cfg: OConfig = {
     },
   },
 };
-const runtimeCfg: OConfig = {
+const runtimeCfg: AurotroneConfig = {
   ...cfg,
   models: {
     providers: {
@@ -105,7 +105,7 @@ describe("sessions catalog reads against a running Gateway", () => {
   ]);
 
   beforeAll(async () => {
-    root = await fs.realpath(roots.make("o-sessions-acp-catalog-"));
+    root = await fs.realpath(roots.make("aurotrone-sessions-acp-catalog-"));
     claim = await acquireTestPortBlock({ offsets: [0] });
     env = stateOwnerEnv(root, { AUROTRONE_GATEWAY_TOKEN: token });
     await fs.mkdir(env.AUROTRONE_STATE_DIR!, { recursive: true });
@@ -165,12 +165,12 @@ describe("sessions catalog reads against a running Gateway", () => {
     const acpOwner = {
       agentId: "copilot",
       sessionKey: "agent:copilot:acp:current-session",
-      storePath: path.join(root, "state", "agents", "copilot", "agent", "o-agent.sqlite"),
+      storePath: path.join(root, "state", "agents", "copilot", "agent", "aurotrone-agent.sqlite"),
     };
     const ordinaryOwner = {
       agentId: "reviewer",
       sessionKey: "agent:reviewer:main",
-      storePath: path.join(root, "state", "agents", "reviewer", "agent", "o-agent.sqlite"),
+      storePath: path.join(root, "state", "agents", "reviewer", "agent", "aurotrone-agent.sqlite"),
     };
     replaceSessionEntrySync(acpOwner, { sessionId: "copilot-session", updatedAt: Date.now() });
     replaceSessionEntrySync(ordinaryOwner, {
@@ -224,7 +224,7 @@ describe("sessions catalog reads against a running Gateway", () => {
       ["copilot", "reviewer"].map((agentId) =>
         enforceSqliteSessionHistoryDiskBudget({
           agentId,
-          storePath: path.join(root, "state", "agents", agentId, "agent", "o-agent.sqlite"),
+          storePath: path.join(root, "state", "agents", agentId, "agent", "aurotrone-agent.sqlite"),
           mode: maintenance.mode,
           maintenance,
         }),
@@ -235,7 +235,7 @@ describe("sessions catalog reads against a running Gateway", () => {
     releaseProfiles?.();
     await server?.close();
     resetGatewayRestartStateForInProcessRestart();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await lock?.release();
     await claim?.release();
     restoreEnv.restore();

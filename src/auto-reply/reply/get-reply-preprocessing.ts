@@ -8,7 +8,7 @@ import { resolveEffectiveToolFsRootExpansionAllowed } from "../../agents/tool-fs
 import { readConversationBindingRouteFacts } from "../../channels/conversation-binding-route-facts.js";
 import { resolveGroupSessionKey } from "../../config/sessions/group.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { logVerbose } from "../../globals.js";
 import { isAbortError } from "../../infra/abort-signal.js";
 import { formatErrorMessage } from "../../infra/errors.js";
@@ -42,7 +42,7 @@ export function hasLinkCandidate(ctx: MsgContext): boolean {
 
 export async function applyMediaUnderstandingIfNeeded(params: {
   ctx: MsgContext;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   agentDir?: string;
   workspaceDir?: string;
@@ -92,7 +92,7 @@ export async function applyMediaUnderstandingIfNeeded(params: {
 export async function applyLinkUnderstandingIfNeeded(params: {
   onPreparedLinks?: (select: (edited: string) => string) => void;
   ctx: MsgContext;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   signal?: AbortSignal;
 }): Promise<boolean> {
   if (!hasLinkCandidate(params.ctx)) {
@@ -114,7 +114,7 @@ export async function applyLinkUnderstandingIfNeeded(params: {
 }
 
 export async function resolveReplyAgentScope(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   ctx: MsgContext;
   signal?: AbortSignal;
 }) {
@@ -142,7 +142,7 @@ export async function resolveReplyAgentScope(params: {
 }
 
 export async function canReadReplyAttachmentPaths(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey?: string;
   runtimePolicySessionKey: string;

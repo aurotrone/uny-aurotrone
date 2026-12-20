@@ -8,12 +8,12 @@ import { readBoundedResponseText } from "../../../lib/bounded-response.mjs";
 import { readJson, write, writeJson } from "../fixtures/common.mjs";
 import { readPluginInstallRecords } from "../plugin-index-sqlite.mjs";
 
-const PLUGIN_ID = "o-survivor-native-ui";
+const PLUGIN_ID = "aurotrone-survivor-native-ui";
 const PACKAGE_NAME = PLUGIN_ID;
 const SETTINGS = { label: "Existing operator setting", retained: 177869 };
 const DATA = "Existing native plugin operator data.\n";
 const BROWSER_ASSETS = {
-  "index.js": `export default { id: "o-survivor-native-ui", activate() {} };\n`,
+  "index.js": `export default { id: "aurotrone-survivor-native-ui", activate() {} };\n`,
   "style.css": ".survivor-native-ui { color: rgb(17, 78, 69); }\n",
 };
 const MANIFEST = {
@@ -61,10 +61,10 @@ function writeNativeUiFixture(directory) {
     name: PACKAGE_NAME,
     version: "1.0.0",
     type: "module",
-    files: ["index.mjs", "o.plugin.json", "dist"],
+    files: ["index.mjs", "aurotrone.plugin.json", "dist"],
     aurotrone: { extensions: ["./index.mjs"] },
   });
-  writeJson(path.join(directory, "o.plugin.json"), MANIFEST);
+  writeJson(path.join(directory, "aurotrone.plugin.json"), MANIFEST);
   write(
     path.join(directory, "index.mjs"),
     `export default { id: "${PLUGIN_ID}", register() {} };\n`,
@@ -141,7 +141,7 @@ function installedFiles() {
     integrity,
     "Managed npm lockfile differs from the installed fixture archive",
   );
-  const manifest = readJson(path.join(packageRoot, "o.plugin.json"));
+  const manifest = readJson(path.join(packageRoot, "aurotrone.plugin.json"));
   assert.deepEqual(
     manifest.controlUi,
     MANIFEST.controlUi,
@@ -150,7 +150,7 @@ function installedFiles() {
   const files = Object.fromEntries(
     [
       "index.mjs",
-      "o.plugin.json",
+      "aurotrone.plugin.json",
       ...Object.keys(BROWSER_ASSETS).map((name) => `dist/control-ui/${name}`),
     ].map((name) => [name, hash(fs.readFileSync(path.join(packageRoot, name)))]),
   );
@@ -204,7 +204,7 @@ function assertNativeUiCatalog(catalog, enabled) {
   assert.deepEqual(diagnostics, [], "Native UI upgrade has an asset or policy diagnostic");
   const module = modules[0];
   assert.match(module.revision, /^[a-f0-9]{64}$/u);
-  const prefix = `/__o__/plugins/control-ui/${PLUGIN_ID}/${module.revision}/`;
+  const prefix = `/__aurotrone__/plugins/control-ui/${PLUGIN_ID}/${module.revision}/`;
   assert.equal(module.entryUrl, `${prefix}index.js`);
   assert.deepEqual(module.styles, [`${prefix}style.css`]);
   return module;
@@ -228,7 +228,7 @@ function rpc(method, label) {
 
 async function asset(url, authenticated) {
   assert(
-    url.startsWith(`/__o__/plugins/control-ui/${PLUGIN_ID}/`),
+    url.startsWith(`/__aurotrone__/plugins/control-ui/${PLUGIN_ID}/`),
     "Unexpected fixture asset path",
   );
   const response = await fetch(new URL(url, "http://127.0.0.1:18789"), {

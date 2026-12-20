@@ -5,9 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CommandOptions } from "../process/exec.js";
 import { npmCommandArgs } from "../test-utils/npm-command.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { installHooksFromNpmSpec } from "./install.js";
 
 const runCommand = vi.hoisted(() => vi.fn());
@@ -17,9 +17,9 @@ vi.mock("../process/exec.js", async (importOriginal) => ({
 }));
 
 describe("hook update work deadlines", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   beforeEach(async () => {
-    state = await createOTestState({ label: "hook-work-deadline" });
+    state = await createAurotroneTestState({ label: "hook-work-deadline" });
     vi.stubEnv("NPM_CONFIG_GLOBALCONFIG", await state.writeText("global-npmrc", ""));
     await state.writeJson("package/package.json", {
       name: "deadline-hooks",

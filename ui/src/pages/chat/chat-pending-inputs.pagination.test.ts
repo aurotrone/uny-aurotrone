@@ -56,7 +56,7 @@ function queuedInput(id: string, acceptedAt: number, messageId?: string, runId =
     acceptedAt,
     state: "queued",
     queued: true,
-    message: { role: "user", content: id, ...(messageId ? { __o: { id: messageId } } : {}) },
+    message: { role: "user", content: id, ...(messageId ? { __aurotrone: { id: messageId } } : {}) },
   } satisfies ChatPendingInputsPage["items"][number];
 }
 

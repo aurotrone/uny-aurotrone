@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { chmod, copyFile } from "node:fs/promises";
 import path from "node:path";
-import type { AnyAgentTool } from "o/plugin-sdk/agent-harness-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { writeExternalFileWithinRoot } from "o/plugin-sdk/security-runtime";
+import type { AnyAgentTool } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { writeExternalFileWithinRoot } from "aurotrone/plugin-sdk/security-runtime";
 import { createBrowserTool } from "./browser-tool.js";
 import { startBrowserBridgeServer, stopBrowserBridgeServer } from "./browser/bridge-server.js";
 import { resolveBrowserConfig } from "./browser/config.js";
@@ -47,7 +47,7 @@ export async function createAttachedBrowserToolRuntime(
   params: CreateAttachedBrowserToolRuntimeParams,
 ): Promise<AttachedBrowserToolRuntime> {
   const cdpUrl = normalizeAttachedCdpUrl(params.cdpUrl);
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     browser: {
       enabled: true,
       attachOnly: true,

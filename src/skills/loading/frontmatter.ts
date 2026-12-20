@@ -7,17 +7,17 @@ import { normalizeCsvOrLooseStringList } from "@aurotrone/normalization-core/str
 import { parseFrontmatterBlockResult } from "../../../packages/markdown-core/src/frontmatter.js";
 import { validateRegistryNpmSpec } from "../../infra/npm-registry-spec.js";
 import {
-  applyOManifestInstallCommonFields,
+  applyAurotroneManifestInstallCommonFields,
   getFrontmatterString,
-  parseOManifestInstallBase,
+  parseAurotroneManifestInstallBase,
   parseFrontmatterBool,
-  resolveOManifestBlock,
-  resolveOManifestInstall,
-  resolveOManifestOs,
-  resolveOManifestRequires,
+  resolveAurotroneManifestBlock,
+  resolveAurotroneManifestInstall,
+  resolveAurotroneManifestOs,
+  resolveAurotroneManifestRequires,
 } from "../../shared/frontmatter.js";
 import type {
-  OSkillMetadata,
+  AurotroneSkillMetadata,
   ParsedSkillFrontmatter,
   SkillInstallSpec,
   SkillInvocationPolicy,
@@ -71,12 +71,12 @@ function normalizeSafeDownloadUrl(raw: unknown): string | undefined {
 }
 
 function parseInstallSpec(input: unknown): SkillInstallSpec | undefined {
-  const parsed = parseOManifestInstallBase(input, ["brew", "node", "go", "uv", "download"]);
+  const parsed = parseAurotroneManifestInstallBase(input, ["brew", "node", "go", "uv", "download"]);
   if (!parsed) {
     return undefined;
   }
   const { raw } = parsed;
-  const common = applyOManifestInstallCommonFields<SkillInstallSpec>(
+  const common = applyAurotroneManifestInstallCommonFields<SkillInstallSpec>(
     {
       kind: parsed.kind as SkillInstallSpec["kind"],
     },
@@ -128,14 +128,14 @@ function parseInstallSpec(input: unknown): SkillInstallSpec | undefined {
 
 export function resolveSkillManifestMetadata(
   frontmatter: ParsedSkillFrontmatter,
-): OSkillMetadata | undefined {
-  const metadataObj = resolveOManifestBlock({ frontmatter });
+): AurotroneSkillMetadata | undefined {
+  const metadataObj = resolveAurotroneManifestBlock({ frontmatter });
   if (!metadataObj) {
     return undefined;
   }
-  const requires = resolveOManifestRequires(metadataObj);
-  const install = resolveOManifestInstall(metadataObj, parseInstallSpec);
-  const osRaw = resolveOManifestOs(metadataObj);
+  const requires = resolveAurotroneManifestRequires(metadataObj);
+  const install = resolveAurotroneManifestInstall(metadataObj, parseInstallSpec);
+  const osRaw = resolveAurotroneManifestOs(metadataObj);
   return {
     always: typeof metadataObj.always === "boolean" ? metadataObj.always : undefined,
     emoji: readStringValue(metadataObj.emoji),

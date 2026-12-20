@@ -113,7 +113,7 @@ const OPENGREP_FULL_WORKFLOW = ".github/workflows/opengrep-precise-full.yml";
 const NATIVE_APP_LOCALE_REFRESH_WORKFLOW = ".github/workflows/native-app-locale-refresh.yml";
 const PINNED_GIT_OWNER = {
   name: "Prepare Git owner",
-  uses: "o/o/.github/actions/git-owner@88095dc00eef288c3829909d4dc64a9e249fa7ef",
+  uses: "aurotrone/aurotrone/.github/actions/git-owner@88095dc00eef288c3829909d4dc64a9e249fa7ef",
 };
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const rootPackageManager = (
@@ -130,7 +130,7 @@ function runCiReleaseRefValidation(options: {
   comparisonStatus?: string;
   apiError?: "ref" | "comparison";
 }) {
-  const root = tempDirs.make("o-ci-target-context-");
+  const root = tempDirs.make("aurotrone-ci-target-context-");
   const outputPath = path.join(root, "github-output");
   const binPath = path.join(root, "bin");
   const resolvedSha = options.resolvedSha ?? "b".repeat(40);
@@ -196,11 +196,11 @@ fi
       env: {
         ...process.env,
         GH_TOKEN: step.env?.GH_TOKEN === "${{ github.token }}" ? "test-token" : "",
-        GITHUB_REPOSITORY: "o/o",
+        GITHUB_REPOSITORY: "aurotrone/aurotrone",
         GITHUB_OUTPUT: outputPath,
-        MOCK_REF_ENDPOINT: `repos/o/o/commits/${encodeURIComponent(ref)}`,
+        MOCK_REF_ENDPOINT: `repos/aurotrone/aurotrone/commits/${encodeURIComponent(ref)}`,
         MOCK_REF_SHA: resolvedSha,
-        MOCK_COMPARE_ENDPOINT: `repos/o/o/compare/${options.targetSha}...${resolvedSha}`,
+        MOCK_COMPARE_ENDPOINT: `repos/aurotrone/aurotrone/compare/${options.targetSha}...${resolvedSha}`,
         MOCK_COMPARE_STATUS: options.comparisonStatus ?? "ahead",
         MOCK_API_ERROR: options.apiError ?? "",
         RUNNER_TEMP: root,
@@ -281,7 +281,7 @@ function runReleaseFallbackHistoryFixture(options: {
   failure?: "fetch-branches" | "fetch-tags" | "branch-producer" | "tag-producer";
 }) {
   const ownedDirs = createTempDirTracker();
-  const root = ownedDirs.make("o-release-fallback-");
+  const root = ownedDirs.make("aurotrone-release-fallback-");
   const origin = path.join(root, "origin.git");
   const checkout = path.join(root, "checkout");
   const bin = path.join(root, "bin");
@@ -536,12 +536,12 @@ describe("ci workflow guards", () => {
     const upload = requiredWorkflowStep(job.steps, "Upload CLI audit observations");
     const run = requiredWorkflowStep(job.steps, "Run Node test shard");
     for (const [eventName, repository, frozen, runAttempt, assigned, expected] of [
-      ["schedule", "o/o", "false", 1, true, true],
-      ["schedule", "o/o", "false", 2, true, false],
-      ["schedule", "o/o", "false", 1, false, false],
-      ["schedule", "o/o", "true", 1, true, false],
+      ["schedule", "aurotrone/aurotrone", "false", 1, true, true],
+      ["schedule", "aurotrone/aurotrone", "false", 2, true, false],
+      ["schedule", "aurotrone/aurotrone", "false", 1, false, false],
+      ["schedule", "aurotrone/aurotrone", "true", 1, true, false],
       ["schedule", "example/fork", "false", 1, true, false],
-      ["pull_request", "o/o", "false", 1, true, false],
+      ["pull_request", "aurotrone/aurotrone", "false", 1, true, false],
     ] as const) {
       const context = {
         eventName,
@@ -576,12 +576,12 @@ describe("ci workflow guards", () => {
     );
     const run = requiredWorkflowStep(job.steps, "Run Node test shard");
     for (const [eventName, repository, frozen, runId, expected] of [
-      ["schedule", "o/o", "false", 101, true],
-      ["pull_request", "o/o", "false", 100, true],
-      ["pull_request", "o/o", "false", 101, false],
-      ["schedule", "o/o", "true", 100, false],
+      ["schedule", "aurotrone/aurotrone", "false", 101, true],
+      ["pull_request", "aurotrone/aurotrone", "false", 100, true],
+      ["pull_request", "aurotrone/aurotrone", "false", 101, false],
+      ["schedule", "aurotrone/aurotrone", "true", 100, false],
       ["schedule", "example/fork", "false", 100, false],
-      ["push", "o/o", "false", 100, false],
+      ["push", "aurotrone/aurotrone", "false", 100, false],
     ] as const) {
       const context = {
         eventName,
@@ -634,7 +634,7 @@ describe("ci workflow guards", () => {
       ci.jobs["checks-node-core-test-nondist-shard"].steps,
       "Evaluate adaptive CI observations",
     );
-    const root = tempDirs.make("o-adaptive-evaluation-");
+    const root = tempDirs.make("aurotrone-adaptive-evaluation-");
     const run = () =>
       runWorkflowShellScript(`set -e\n${step.run}`, {
         env: { ...process.env, BOAT_TEST_RUNNER: "false", OBSERVATION_ROOT: root },
@@ -715,7 +715,7 @@ describe("ci workflow guards", () => {
     const capture = job.steps.find((step: WorkflowStep) => step.run === "pnpm android:screenshots");
     expect(capture).toBeDefined();
     expect(capture.env.SIPS).toBe(
-      "${{ runner.temp }}/o-android-tools/android-sips-linux.sh",
+      "${{ runner.temp }}/aurotrone-android-tools/android-sips-linux.sh",
     );
     expect(JSON.stringify(job)).not.toContain("secrets.");
     expect(job.steps.filter((step: WorkflowStep) => step["continue-on-error"])).toEqual([]);
@@ -769,7 +769,7 @@ NODE_prefix: for (const value of ["heredoc-body-preserved"]) {
   console.log(value);
   break NODE_prefix;
 }
-console.log(mkdtempSync(join(tmpdir(), 'o-workflow-child-')));
+console.log(mkdtempSync(join(tmpdir(), 'aurotrone-workflow-child-')));
 console.log(JSON.stringify(process.execArgv));
 process.exitCode = ${exitCode};
 NODE
@@ -802,7 +802,7 @@ NODE
       extension: "ts",
     },
   ])("keeps $name heredocs outside cwd and resolves imports after cd", (fixture) => {
-    const root = tempDirs.make("o-workflow-resolution-");
+    const root = tempDirs.make("aurotrone-workflow-resolution-");
     const child = path.join(root, "module's directory");
     mkdirSync(child);
     writeFileSync(path.join(child, "package.json"), '{"type":"module"}');
@@ -843,7 +843,7 @@ AFTER_CD
     const workflow = readWorkflow(workflowPath);
     const steps = workflow.jobs.dispatch.steps as WorkflowStep[];
     const receiverDispatchSteps = steps.filter((step) =>
-      step.run?.includes("repos/o/aurosweeper/dispatches"),
+      step.run?.includes("repos/aurotrone/aurosweeper/dispatches"),
     );
     const eventTypes = receiverDispatchSteps.map((step) => {
       const matches = [...(step.run ?? "").matchAll(/\bevent_type\s*:\s*"([^"]+)"/gu)];
@@ -878,7 +878,7 @@ AFTER_CD
     );
     writeFileSync(
       path.join(root, "github-api-backoff.sh"),
-      'gh_api_with_retry() { [[ "$*" == "repos/o/aurosweeper/dispatches --method POST --input -" ]] || exit 1; jq -c . >> payload.json; }',
+      'gh_api_with_retry() { [[ "$*" == "repos/aurotrone/aurosweeper/dispatches --method POST --input -" ]] || exit 1; jq -c . >> payload.json; }',
     );
     function dispatch(run: string, event: object, env: Record<string, string>): unknown {
       writeFileSync(path.join(root, "payload.json"), "");
@@ -970,7 +970,7 @@ AFTER_CD
         issue: { number: 123, ...(issue ? {} : { pull_request: {} }) },
       };
       const context = {
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         runAttempt: 1,
         eventName: "issue_comment" as const,
         actor: "event-actor",
@@ -1072,13 +1072,13 @@ AFTER_CD
     const macosSwift = readCiWorkflow().jobs["macos-swift-packages"];
 
     expect(macosSwift.env.AUROTRONEKIT_TEST_EXECUTION).toContain("github.run_attempt > 1");
-    const AurotroneKitTests = requiredWorkflowStep(macosSwift.steps, "OKit tests");
-    expectIncludes(AurotroneKitTests?.run, [
+    const openAuroKitTests = requiredWorkflowStep(macosSwift.steps, "AurotroneKit tests");
+    expectIncludes(openAuroKitTests?.run, [
       'if [[ "$AUROTRONEKIT_TEST_EXECUTION" == "parallel" ]]',
       "--experimental-maximum-parallelization-width",
       "--no-parallel",
     ]);
-    expect(AurotroneKitTests?.run).not.toContain("okit_test_args+=(--parallel)");
+    expect(openAuroKitTests?.run).not.toContain("aurotronekit_test_args+=(--parallel)");
   });
 
   it("keeps every path-filtered hosted gate runnable on landing-relevant events", () => {
@@ -1135,7 +1135,7 @@ AFTER_CD
     ["actions/upload-artifact", 2],
     ["false", 2],
   ])("checks the resolved pin of an aliased action: %s", (reference, expected) => {
-    const directory = tempDirs.make("o-action-pins-");
+    const directory = tempDirs.make("aurotrone-action-pins-");
     const workflow = path.join(directory, "workflow.yml");
     writeFileSync(
       workflow,
@@ -1382,7 +1382,7 @@ AFTER_CD
   it.skipIf(process.platform === "win32")(
     "publishes a fresh timing replay from the same capture after stale deferral",
     () => {
-      const root = tempDirs.make("o-timing-replay-");
+      const root = tempDirs.make("aurotrone-timing-replay-");
       const fixture = prepareGeneratedPublisherFixture(root, null, {
         updateSource: true,
         generatedPaths: "config/ci-test-timings.json",
@@ -1461,7 +1461,7 @@ AFTER_CD
       const refit = requiredWorkflowStep(steps, "Refit measured test timings");
       const generated = '{ "generated": true }\n';
       for (const exit of [0, 17]) {
-        const root = tempDirs.make("o-timing-capture-");
+        const root = tempDirs.make("aurotrone-timing-capture-");
         const runner = path.join(root, "runner");
         mkdirSync(path.join(root, "config"));
         mkdirSync(runner);
@@ -1504,7 +1504,7 @@ AFTER_CD
     () => {
       const steps = readWorkflow(CI_TEST_TIMINGS_REFIT_ACTION).runs.steps as WorkflowStep[];
       const admission = requiredWorkflowStep(steps, "Validate refit planner admission");
-      const root = tempDirs.make("o-timing-admission-");
+      const root = tempDirs.make("aurotrone-timing-admission-");
       const pnpm = path.join(root, "pnpm");
       writeFileSync(
         pnpm,
@@ -1542,7 +1542,7 @@ process.exit(Number(process.env.TEST_EXIT ?? 0));
           false,
         ],
       ] as const) {
-        const runner = tempDirs.make("o-timing-admission-report-");
+        const runner = tempDirs.make("aurotrone-timing-admission-report-");
         const result = spawnSync("/bin/bash", ["-euo", "pipefail", "-c", admission.run!], {
           cwd: root,
           env: {
@@ -1631,7 +1631,7 @@ process.exit(Number(process.env.TEST_EXIT ?? 0));
       existingAutoMergeMethod: "SQUASH",
       existingPr: true,
       mode: "preflight",
-      repository: "o/aurogrit-reports",
+      repository: "aurotrone/aurogrit-reports",
     });
 
     expect(result.branchHead).toBe(result.initialBranch);
@@ -1719,15 +1719,15 @@ process.exit(Number(process.env.TEST_EXIT ?? 0));
   it.skipIf(process.platform === "win32").each<PublicationCase>([
     {
       name: "publishes and merges in the selected destination repository",
-      options: { repository: "o/aurogrit-reports", autoMerge: true },
+      options: { repository: "aurotrone/aurogrit-reports", autoMerge: true },
       expected: { branchExists: true, generatedA: "desired-a" },
       contains: [
         [
           "mergeCalls",
-          "pr merge https://github.com/o/aurogrit-reports/pull/1 --repo o/aurogrit-reports",
+          "pr merge https://github.com/aurotrone/aurogrit-reports/pull/1 --repo aurotrone/aurogrit-reports",
         ],
         ["mergeCalls", "--auto --squash --match-head-commit"],
-        ["summary", "Generated pull request: https://github.com/o/aurogrit-reports/pull/1"],
+        ["summary", "Generated pull request: https://github.com/aurotrone/aurogrit-reports/pull/1"],
       ],
     },
     {
@@ -2119,7 +2119,7 @@ process.exit(Number(process.env.TEST_EXIT ?? 0));
       "sparse-checkout-cone-mode": false,
       filter: "blob:none",
     });
-    const root = tempDirs.make("o-pr-helper-");
+    const root = tempDirs.make("aurotrone-pr-helper-");
     const paths = String(inputs?.["sparse-checkout"]).trim().split("\n");
     expect(paths).toHaveLength(count);
     for (const pattern of paths) {
@@ -2165,7 +2165,7 @@ process.exit(Number(process.env.TEST_EXIT ?? 0));
       ["docs/old.md", "VISION.md", "true", "true"],
       ["src/old.ts", "VISION.md", "true", "false"],
     ] as const) {
-      const root = tempDirs.make("o-docs-diff-");
+      const root = tempDirs.make("aurotrone-docs-diff-");
       const origin = path.join(root, "origin");
       const checkout = path.join(root, "checkout");
       mkdirSync(path.dirname(path.join(origin, source)), { recursive: true });
@@ -2224,7 +2224,7 @@ process.exit(Number(process.env.TEST_EXIT ?? 0));
   });
 
   it("keeps empty and unavailable root prose detection conservative", () => {
-    const root = tempDirs.make("o-root-prose-empty-");
+    const root = tempDirs.make("aurotrone-root-prose-empty-");
     runGit(root, ["init", "--quiet"]);
     runGit(root, ["config", "user.name", "CI Fixture"]);
     runGit(root, ["config", "user.email", "ci-fixture@example.invalid"]);
@@ -2260,8 +2260,8 @@ process.exit(Number(process.env.TEST_EXIT ?? 0));
       for (const runAttempt of [1, 2]) {
         const context = {
           eventName: "pull_request" as const,
-          repository: "o/o",
-          headRepository: "contributor/o",
+          repository: "aurotrone/aurotrone",
+          headRepository: "contributor/aurotrone",
           authorAssociation: "FIRST_TIME_CONTRIBUTOR",
           runnerBackend,
           runAttempt,
@@ -2314,7 +2314,7 @@ process.exit(Number(process.env.TEST_EXIT ?? 0));
     expect(run.env).not.toHaveProperty("AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC");
     expect(run.env).not.toHaveProperty("AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS");
     const prepare = job.steps.find((step: WorkflowStep) =>
-      step.run?.includes("scripts/package-o-for-docker.mjs"),
+      step.run?.includes("scripts/package-aurotrone-for-docker.mjs"),
     ) as WorkflowStep;
     const noSharedPackage = { shared_package: { outputs: {} } };
     for (const eventName of ["push", "pull_request"] as const) {
@@ -2339,7 +2339,7 @@ process.exit(Number(process.env.TEST_EXIT ?? 0));
     }
     const releaseChild = {
       eventName: "workflow_dispatch",
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       runAttempt: 1,
       dispatchId: "full-release-validation-1-1-ci",
       steps: noSharedPackage,
@@ -2374,9 +2374,9 @@ process.exit(Number(process.env.TEST_EXIT ?? 0));
     expect(prepareRun).not.toContain("scripts/write-unified-entry-dts.ts");
     expect(prepareRun.indexOf("pnpm clean:dist")).toBeLessThan(prepareRun.indexOf(build));
     expect(prepareRun.indexOf(build)).toBeLessThan(
-      prepareRun.indexOf("node scripts/package-o-for-docker.mjs --skip-build"),
+      prepareRun.indexOf("node scripts/package-aurotrone-for-docker.mjs --skip-build"),
     );
-    expect(prepareRun).toContain("node scripts/package-o-for-docker.mjs --skip-build");
+    expect(prepareRun).toContain("node scripts/package-aurotrone-for-docker.mjs --skip-build");
     expect(prepareRun).not.toContain("--skip-check");
     expect(prepareRun).toContain("AUROTRONE_CURRENT_PACKAGE_TGZ=");
     expect(job.steps.indexOf(prepare)).toBeLessThan(job.steps.indexOf(run));
@@ -2448,8 +2448,8 @@ process.exit(Number(process.env.TEST_EXIT ?? 0));
       ".artifacts/upgrade-survivor/release-update-survivor/crash/gateway-env.json",
       ".artifacts/upgrade-survivor/release-update-survivor/healthy/backward-read/config.json",
       ".artifacts/upgrade-survivor/release-update-survivor/healthy/backward-read-env.json",
-      ".artifacts/upgrade-survivor/release-update-survivor/downgrade/schema-downgrade-baseline/state/o.sqlite",
-      ".artifacts/upgrade-survivor/release-update-survivor/downgrade/schema-downgrade-post-candidate/state/o.sqlite",
+      ".artifacts/upgrade-survivor/release-update-survivor/downgrade/schema-downgrade-baseline/state/aurotrone.sqlite",
+      ".artifacts/upgrade-survivor/release-update-survivor/downgrade/schema-downgrade-post-candidate/state/aurotrone.sqlite",
       ".artifacts/docker-tests/run/published-upgrade-survivor.log",
       ".artifacts/docker-tests/20260920T000000Z/baseline-cache/package/summary.json",
       ".artifacts/docker-tests/20260920T000000Z/baseline-cache/package/failures.json",
@@ -2471,32 +2471,32 @@ process.exit(Number(process.env.TEST_EXIT ?? 0));
     scenario?: string;
     error?: string;
   }>([
-    { candidate: "2026.9.3", shape: "current", expected: "o@2026.9.2" },
+    { candidate: "2026.9.3", shape: "current", expected: "aurotrone@2026.9.2" },
     {
       candidate: "2026.9.3",
       shape: "frozen-captured-three-key",
       frozen: true,
-      captured: "o@2026.9.1",
+      captured: "aurotrone@2026.9.1",
       catalog: {
         oldestSupportedBaseline: "2026.6.1",
         scenarios: ["base", "legacy-operator-state"],
         assertionOnlyScenarios: [],
       },
-      expected: "o@2026.9.1",
+      expected: "aurotrone@2026.9.1",
     },
     {
       candidate: "2026.9.3",
       shape: "assertion-only-is-not-executable",
       frozen: true,
       catalog: { scenarios: ["base"], assertionOnlyScenarios: ["legacy-operator-state"] },
-      expected: "o@2026.9.2",
+      expected: "aurotrone@2026.9.2",
       scenario: "base",
     },
     {
       candidate: "2026.6.35",
       shape: "extended-stable",
       context: "extended-stable/2026.6.33",
-      expected: "o@2026.6.34",
+      expected: "aurotrone@2026.6.34",
     },
     { candidate: "2026.6.34", shape: "no-predecessor", expected: undefined },
     {
@@ -2504,21 +2504,21 @@ process.exit(Number(process.env.TEST_EXIT ?? 0));
       shape: "frozen-current",
       frozen: true,
       catalog: { scenarios: ["base", "legacy-operator-state"], assertionOnlyScenarios: [] },
-      expected: "o@2026.9.2",
+      expected: "aurotrone@2026.9.2",
     },
     {
       candidate: "2026.9.3",
       shape: "historical-declared",
       frozen: true,
       catalog: { scenarios: ["base"], assertionOnlyScenarios: [] },
-      expected: "o@2026.9.2",
+      expected: "aurotrone@2026.9.2",
       scenario: "base",
     },
     {
       candidate: "2026.9.3",
       shape: "historical-pre-catalog",
       frozen: true,
-      expected: "o@2026.9.2",
+      expected: "aurotrone@2026.9.2",
       scenario: "base",
     },
     {
@@ -2549,7 +2549,7 @@ process.exit(Number(process.env.TEST_EXIT ?? 0));
       "Resolve published Docker seed upgrade baseline",
     );
     const run = requiredWorkflowStep(job.steps, "Run Docker seed tier");
-    const root = mkdtempSync(path.join(tmpdir(), "o-ci-upgrade-baseline-"));
+    const root = mkdtempSync(path.join(tmpdir(), "aurotrone-ci-upgrade-baseline-"));
     try {
       const bin = path.join(root, "bin");
       const tooling = path.join(root, ".ci-harness", "scripts", "lib");
@@ -2932,7 +2932,7 @@ require("node:fs").writeFileSync("scheduler-restart", process.env.AUROTRONE_UPGR
   });
 
   it.skipIf(process.platform === "win32")("protects correction credentials", () => {
-    const root = tempDirs.make("o-ci-correction-order-");
+    const root = tempDirs.make("aurotrone-ci-correction-order-");
     const trusted = path.join(root, ".ci-harness/scripts/lib");
     const eventsPath = path.join(root, "events");
     const outputPath = path.join(root, "output");
@@ -2964,7 +2964,7 @@ require("node:fs").writeFileSync("scheduler-restart", process.env.AUROTRONE_UPGR
     writeExecutable(path.join(bin, "gh"), [
       "#!/bin/sh",
       '[ "$GH_TOKEN" = test-token ] || exit 4',
-      `[ "$*" = 'api repos/o/o/commits/refs%2Ftags%2Fv2026.9.1 --jq .sha' ] || exit 64`,
+      `[ "$*" = 'api repos/aurotrone/aurotrone/commits/refs%2Ftags%2Fv2026.9.1 --jq .sha' ] || exit 64`,
       `printf 'lookup\\n' >> ${quoteShell(eventsPath)}`,
       `printf '%s\\n' '${"a".repeat(40)}'`,
     ]);
@@ -2972,7 +2972,7 @@ require("node:fs").writeFileSync("scheduler-restart", process.env.AUROTRONE_UPGR
       eventName: "workflow_dispatch" as const,
       releaseGate: true,
       releaseScope: "npm-stable",
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       runAttempt: 1,
       targetContextRef: "release/2026.9.1-1",
       workflowToken: "test-token",
@@ -3038,7 +3038,7 @@ require("node:fs").writeFileSync("scheduler-restart", process.env.AUROTRONE_UPGR
     (releaseRunnerGroup) => {
       const context = {
         eventName: "workflow_dispatch",
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         runAttempt: 1,
         runnerBackend: "blacksmith",
         matrix: {
@@ -3074,7 +3074,7 @@ require("node:fs").writeFileSync("scheduler-restart", process.env.AUROTRONE_UPGR
         { name: "retry", overrides: { runAttempt: 2 }, expected: "ubuntu-24.04" },
         {
           name: "noncanonical repository",
-          overrides: { repository: "contributor/o" },
+          overrides: { repository: "contributor/aurotrone" },
           expected: "ubuntu-24.04",
         },
         {
@@ -3103,7 +3103,7 @@ require("node:fs").writeFileSync("scheduler-restart", process.env.AUROTRONE_UPGR
   it("keeps tiny hybrid controls hosted and preserves same-repository security placement", () => {
     const context = {
       eventName: "pull_request",
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       runAttempt: 1,
       runnerBackend: "hybrid",
     } as const;
@@ -3118,7 +3118,7 @@ require("node:fs").writeFileSync("scheduler-restart", process.env.AUROTRONE_UPGR
       expect(
         runner({
           authorAssociation: "NONE",
-          headRepository: "contributor/o",
+          headRepository: "contributor/aurotrone",
           preflightOutputs: {
             effective_runner_backend: "github",
             placement_runner_backend: "github",
@@ -3129,10 +3129,10 @@ require("node:fs").writeFileSync("scheduler-restart", process.env.AUROTRONE_UPGR
       for (const override of [
         { runAttempt: 0 },
         { runAttempt: 2 },
-        { runAttempt: 2, headRepository: "contributor/o" },
+        { runAttempt: 2, headRepository: "contributor/aurotrone" },
         { runnerBackend: "github" },
         { eventName: "workflow_dispatch" },
-        { repository: "contributor/o" },
+        { repository: "contributor/aurotrone" },
       ] as const) {
         expect(runner(override), jobName).toBe("ubuntu-24.04");
       }
@@ -3170,7 +3170,7 @@ require("node:fs").writeFileSync("scheduler-restart", process.env.AUROTRONE_UPGR
       ).toBe("blacksmith-8vcpu-ubuntu-2404");
     }
     for (const authorAssociation of ["OWNER", "MEMBER", "COLLABORATOR", "CONTRIBUTOR"]) {
-      for (const headRepository of ["o/o", "contributor/o"]) {
+      for (const headRepository of ["aurotrone/aurotrone", "contributor/aurotrone"]) {
         for (const runnerBackend of ["hybrid", "runson"] as const) {
           expect(
             ciValue("preflight", "runs-on", {
@@ -3181,7 +3181,7 @@ require("node:fs").writeFileSync("scheduler-restart", process.env.AUROTRONE_UPGR
             }),
             `${runnerBackend}: ${authorAssociation}: ${headRepository}`,
           ).toBe(
-            runnerBackend === "hybrid" || headRepository !== "o/o"
+            runnerBackend === "hybrid" || headRepository !== "aurotrone/aurotrone"
               ? "ubuntu-24.04"
               : "blacksmith-2vcpu-ubuntu-2404",
           );
@@ -3229,14 +3229,14 @@ require("node:fs").writeFileSync("scheduler-restart", process.env.AUROTRONE_UPGR
         { dispatchId: "manual-ci-proof" },
         { releaseGate: true },
         { matrix: { runner: "blacksmith-16vcpu-ubuntu-2404", task: "test-types" } },
-        { repository: "fork/o" },
+        { repository: "fork/aurotrone" },
       ]) {
         expect(evaluateDispatch("hybrid", { ...frozenFrv, ...overrides })).toBe("ubuntu-24.04");
       }
       expect(
         evaluateWorkflowExpression(runsOn, {
           authorAssociation: "NONE",
-          headRepository: "o/o",
+          headRepository: "aurotrone/aurotrone",
           matrix: lintMatrix,
           runnerBackend: "blacksmith",
         }),
@@ -3255,7 +3255,7 @@ require("node:fs").writeFileSync("scheduler-restart", process.env.AUROTRONE_UPGR
     ["hybrid retry", { runnerBackend: "hybrid", runAttempt: 2 }, 40],
     ["manual fallback", { eventName: "workflow_dispatch" }, 40],
     ["PR retry", { eventName: "pull_request", runAttempt: 2 }, 40],
-    ["noncanonical fallback", { repository: "example/o" }, 40],
+    ["noncanonical fallback", { repository: "example/aurotrone" }, 40],
   ] as const)("bounds real-Gateway job time for %s", (_label, overrides, minutes) => {
     expect(
       ciValue("checks-ui-e2e-real-gateway", "timeout-minutes", {
@@ -3279,13 +3279,13 @@ require("node:fs").writeFileSync("scheduler-restart", process.env.AUROTRONE_UPGR
       { runnerBackend: "github" },
       { runnerBackend: "blacksmith" },
       { runnerBackend: "hybrid", runAttempt: 2 },
-      { eventName: "pull_request", headRepository: "example/o", runAttempt: 2 },
+      { eventName: "pull_request", headRepository: "example/aurotrone", runAttempt: 2 },
     ] as const) {
       expect(
         ciValue("android", "timeout-minutes", {
           eventName: "pull_request",
-          repository: "o/o",
-          headRepository: "o/o",
+          repository: "aurotrone/aurotrone",
+          headRepository: "aurotrone/aurotrone",
           runAttempt: 1,
           matrix,
           ...overrides,
@@ -3297,9 +3297,9 @@ require("node:fs").writeFileSync("scheduler-restart", process.env.AUROTRONE_UPGR
   it("gives breaker-routed hosted jobs their hosted timeout budgets", () => {
     const context = {
       eventName: "pull_request",
-      headRepository: "o/o",
+      headRepository: "aurotrone/aurotrone",
       matrix: { task: "build-play" },
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       runAttempt: 1,
     } as const;
     for (const [jobName, hostedTimeout, blacksmithTimeout] of [
@@ -3334,7 +3334,7 @@ require("node:fs").writeFileSync("scheduler-restart", process.env.AUROTRONE_UPGR
   });
 
   it("prepares the selected Control UI Gateway runtime before Vitest and stops on preparation failure", () => {
-    const root = tempDirs.make("o-ui-runtime-preparation-");
+    const root = tempDirs.make("aurotrone-ui-runtime-preparation-");
     const bin = path.join(root, "bin");
     const vitest = path.join(root, "node_modules/vitest");
     const suite = "ui/src/e2e/stale-build-recovery.production.e2e.test.ts";
@@ -3401,7 +3401,7 @@ require("node:fs").writeFileSync("scheduler-restart", process.env.AUROTRONE_UPGR
     const securitySteps = readCiWorkflow().jobs["security-fast"].steps as WorkflowStep[];
     const checkoutIndex = securitySteps.findIndex((step) => step.name === "Checkout");
     const checkout = expectDefined(securitySteps[checkoutIndex], "security checkout");
-    const root = tempDirs.make("o-security-checkout-");
+    const root = tempDirs.make("aurotrone-security-checkout-");
     const depth = checkout.with?.["fetch-depth"];
     expect(Number.isInteger(Number(depth)) && Number(depth) > 0).toBe(true);
     expect(checkout.with?.["persist-credentials"]).toBe(false);
@@ -3594,7 +3594,7 @@ require("node:fs").writeFileSync("scheduler-restart", process.env.AUROTRONE_UPGR
       if (bundlerCache === true || bundlerCache === "true") {
         if (file === ".github/workflows/ios-store-release.yml" && jobId === "release") {
           expectIncludes(jobCondition, [
-            "github.repository == 'o/o'",
+            "github.repository == 'aurotrone/aurotrone'",
             "github.ref == 'refs/heads/main'",
           ]);
         } else {
@@ -3632,7 +3632,7 @@ require("node:fs").writeFileSync("scheduler-restart", process.env.AUROTRONE_UPGR
           expect.stringContaining("'read-write'"),
           "Setup Node environment",
         ],
-        [".github/workflows/o-npm-preflight.yml", "read-write", "Setup Node environment"],
+        [".github/workflows/aurotrone-npm-preflight.yml", "read-write", "Setup Node environment"],
         [".github/workflows/vitest-cache-warm.yml", "read-write", "Setup Node environment"],
         [
           ".github/workflows/vitest-cache-warm.yml",
@@ -3680,25 +3680,25 @@ require("node:fs").writeFileSync("scheduler-restart", process.env.AUROTRONE_UPGR
           );
           continue;
         }
-        if (step.with?.path === ".cache/o-cross-os-npm-cache/_cacache") {
+        if (step.with?.path === ".cache/aurotrone-cross-os-npm-cache/_cacache") {
           expect([
-            ".github/workflows/o-cross-os-release-checks-reusable.yml",
+            ".github/workflows/aurotrone-cross-os-release-checks-reusable.yml",
             ".github/workflows/release-npm-cache-warm.yml",
           ]).toContain(file);
           const authority = `${jobCondition ?? ""} ${step.if ?? ""}`;
-          expect(authority).toContain("github.repository == 'o/o'");
+          expect(authority).toContain("github.repository == 'aurotrone/aurotrone'");
           expect(authority).toContain("github.event_name == 'workflow_dispatch'");
           continue;
         }
         const releaseCacheId = new Map([
-          ["${{ runner.temp }}/o-watch-rtc-release-libraries", "watch-rtc-cache"],
-          ["${{ runner.temp }}/o-ios-release-cas", "ios-compilation-cache"],
-          ["~/Library/Developer/Xcode/DerivedData/O-*/SourcePackages", "ios-packages-cache"],
+          ["${{ runner.temp }}/aurotrone-watch-rtc-release-libraries", "watch-rtc-cache"],
+          ["${{ runner.temp }}/aurotrone-ios-release-cas", "ios-compilation-cache"],
+          ["~/Library/Developer/Xcode/DerivedData/Aurotrone-*/SourcePackages", "ios-packages-cache"],
         ]).get(String(step.with?.path));
         if (file === ".github/workflows/ios-store-release.yml" && releaseCacheId) {
           expect(jobId).toBe("release");
           expectIncludes(jobCondition, [
-            "github.repository == 'o/o'",
+            "github.repository == 'aurotrone/aurotrone'",
             "github.ref == 'refs/heads/main'",
           ]);
           expect(step.if).toBe(`steps.${releaseCacheId}.outputs.cache-hit != 'true'`);
@@ -3716,7 +3716,7 @@ require("node:fs").writeFileSync("scheduler-restart", process.env.AUROTRONE_UPGR
             "success()",
             "inputs.mode == 'save-main'",
             "steps.identity.outputs.enabled == 'true'",
-            "github.repository == 'o/o'",
+            "github.repository == 'aurotrone/aurotrone'",
             "github.ref == 'refs/heads/main'",
             "inputs.candidate-trust == 'main'",
             "inputs.cache-write-allowed == 'true'",
@@ -3746,7 +3746,7 @@ require("node:fs").writeFileSync("scheduler-restart", process.env.AUROTRONE_UPGR
   it.skipIf(process.platform === "win32")(
     "preserves authenticated toolchain archives during dependency store repair",
     () => {
-      const root = tempDirs.make("o-install-recipe-");
+      const root = tempDirs.make("aurotrone-install-recipe-");
       const workspace = path.join(root, "workspace");
       const bin = path.join(root, "bin");
       const store = path.join(root, "store");
@@ -3872,12 +3872,12 @@ process.exit(JSON.parse(process.env.RECIPE_EXITS)[count] ?? 99);
         await stopRegistry?.();
         fixtureDirs.cleanup();
       });
-      const root = fixtureDirs.make("o-dependency-cache-");
+      const root = fixtureDirs.make("aurotrone-dependency-cache-");
       const source = path.join(root, "source");
       const registry = path.join(root, "registry");
       const workspace = path.join(root, "workspace");
       const consumer = path.join(workspace, "packages", "consumer");
-      const store = path.join(workspace, ".cache", "o-pnpm-store");
+      const store = path.join(workspace, ".cache", "aurotrone-pnpm-store");
       let userHome = path.join(root, "producer-home");
       mkdirSync(userHome, { recursive: true });
       mkdirSync(source, { recursive: true });
@@ -4098,7 +4098,7 @@ server.listen(0, "127.0.0.1", () => {
             workspace,
             "node_modules",
             "packages/consumer/node_modules",
-            ".cache/o-pnpm-store",
+            ".cache/aurotrone-pnpm-store",
           ],
           { stdio: "pipe" },
         );
@@ -4200,7 +4200,7 @@ server.listen(0, "127.0.0.1", () => {
     ] as const) {
       const context = {
         eventName: "schedule" as const,
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         runnerOs,
         runnerBackend,
         runAttempt: 1,
@@ -4287,7 +4287,7 @@ server.listen(0, "127.0.0.1", () => {
       ["linux", "boat", "github-hosted", "success", "read-write", false],
     ] as const) {
       const context = {
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         eventName: "schedule" as const,
         runAttempt: 1,
         runnerBackend: backend,
@@ -4470,7 +4470,7 @@ server.listen(0, "127.0.0.1", () => {
       ["false", "", false, true],
     ] as const) {
       const context = {
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         eventName: "schedule" as const,
         runAttempt: 1,
         runnerOs: "macOS" as const,
@@ -4497,7 +4497,7 @@ server.listen(0, "127.0.0.1", () => {
     };
     const context = {
       eventName: "schedule" as const,
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       runnerOs: "Linux" as const,
       runnerEnvironment: "github-hosted" as const,
       runAttempt: 1,
@@ -4548,8 +4548,8 @@ server.listen(0, "127.0.0.1", () => {
       steps.indexOf(requiredWorkflowStep(steps, "Save exact dependency cache")),
     );
 
-    const root = tempDirs.make("o-fresh-store-");
-    const store = path.join(root, ".cache", "o-pnpm-store");
+    const root = tempDirs.make("aurotrone-fresh-store-");
+    const store = path.join(root, ".cache", "aurotrone-pnpm-store");
     const modules = [
       "node_modules",
       "ui/node_modules",
@@ -4559,7 +4559,7 @@ server.listen(0, "127.0.0.1", () => {
     ];
     for (const directory of [
       ...modules,
-      ".cache/o-pnpm-store/toolchain",
+      ".cache/aurotrone-pnpm-store/toolchain",
       ".github/actions/setup-node-env",
       "tmp",
     ]) {
@@ -4806,7 +4806,7 @@ server.listen(0, "127.0.0.1", () => {
       },
     });
     expect(uploadStep).toMatchObject({
-      if: "success() && github.repository == 'o/o' && github.ref == 'refs/heads/main'",
+      if: "success() && github.repository == 'aurotrone/aurotrone' && github.ref == 'refs/heads/main'",
       uses: UPLOAD_ARTIFACT_V7,
       with: {
         "if-no-files-found": "error",
@@ -4825,7 +4825,7 @@ server.listen(0, "127.0.0.1", () => {
     const identity = requiredWorkflowStep(action.runs.steps, "Resolve pinned Bun cache identity");
     expect(identity.run).toContain("$GITHUB_ACTION_PATH/../../..");
     expect(identity.run).toContain('sha256sum "$pin"');
-    expect(identity.run).toContain("path=~/.cache/o-bun/$tag");
+    expect(identity.run).toContain("path=~/.cache/aurotrone-bun/$tag");
     const install = requiredWorkflowStep(action.runs.steps, "Install pinned Bun test runtime");
     expect(install.run).toContain('echo "AUROTRONE_BUN_PATH=$bun_dir/bin/bun" >> "$GITHUB_ENV"');
     expect(restore.uses).toBe(CACHE_V5);
@@ -4834,7 +4834,7 @@ server.listen(0, "127.0.0.1", () => {
     expect(save.with).toEqual(restore.with);
     const publisher = {
       eventName: "schedule" as const,
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       ref: "refs/heads/main",
       workflow: "Vitest Cache Warm",
       inputs: { "cache-mode": "read-write" },
@@ -4843,7 +4843,7 @@ server.listen(0, "127.0.0.1", () => {
     };
     expect(evaluateWorkflowCondition(save.if, publisher)).toBe(true);
     for (const rejected of [
-      { repository: "contributor/o" },
+      { repository: "contributor/aurotrone" },
       { ref: "refs/pull/123/merge" },
       { workflow: "CI" },
       { inputs: { "cache-mode": "restore" } },
@@ -4886,7 +4886,7 @@ server.listen(0, "127.0.0.1", () => {
         expect(
           evaluateWorkflowCondition(reader.if, {
             eventName: "pull_request",
-            repository: "o/o",
+            repository: "aurotrone/aurotrone",
             runAttempt: 1,
             preflightOutputs: { run_format_check: String(enabled) },
             matrix: { group: enabled ? "boundaries" : "source-contracts" },
@@ -4900,7 +4900,7 @@ server.listen(0, "127.0.0.1", () => {
     const workflow = readCiWorkflow();
     const context = {
       eventName: "pull_request",
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       runAttempt: 1,
     } as const;
     for (const [name, task] of [
@@ -4998,7 +4998,7 @@ server.listen(0, "127.0.0.1", () => {
 
     expect(warmer.jobs.warm.concurrency["cancel-in-progress"]).toBe(false);
     expect(warmer.on.push.branches).toEqual(["main"]);
-    expect(warmer.jobs.warm.if).toContain("github.repository == 'o/o'");
+    expect(warmer.jobs.warm.if).toContain("github.repository == 'aurotrone/aurotrone'");
     expect(warmer.on).not.toHaveProperty("pull_request");
     expect(warmer.on).not.toHaveProperty("pull_request_target");
     expect(warmer.on).not.toHaveProperty("workflow_run");
@@ -5027,7 +5027,7 @@ server.listen(0, "127.0.0.1", () => {
     );
     expect(steps.indexOf(cleanup)).toBeLessThan(steps.indexOf(step("Warm build cache")));
 
-    const root = tempDirs.make("o-native-sdk-cleanup-");
+    const root = tempDirs.make("aurotrone-native-sdk-cleanup-");
     const sdkOutput = path.join(root, "packages/plugin-sdk/dist/native.d.ts");
     const sdkSource = path.join(root, "packages/plugin-sdk/src/core.ts");
     const siblingOutput = path.join(root, "packages/normalization-core/dist/index.js");
@@ -5125,7 +5125,7 @@ server.listen(0, "127.0.0.1", () => {
         BLACKSMITH_ENV: "production-amd64",
         BLACKSMITH_REGION: "us-test-1",
         RETIRED_ARCHITECTURE: "amd64",
-        RETIRED_KEY: "o/o-not-retired",
+        RETIRED_KEY: "aurotrone/aurotrone-not-retired",
         RETIRED_REGION: "us-test-1",
       },
     });
@@ -5137,7 +5137,7 @@ server.listen(0, "127.0.0.1", () => {
         BLACKSMITH_ENV: "production-amd64",
         BLACKSMITH_REGION: "us-test-1",
         RETIRED_ARCHITECTURE: "amd64",
-        RETIRED_KEY: " o/o-active-key ",
+        RETIRED_KEY: " aurotrone/aurotrone-active-key ",
         RETIRED_REGION: "us-test-1",
       },
     });
@@ -5455,7 +5455,7 @@ server.listen(0, "127.0.0.1", () => {
       const result = runWorkflowShellScript(
         `git() { [[ "$*" == "rev-parse HEAD" ]] || return 1; printf "%s\\n" "$TEST_HEAD"; }
 gh() {
-  [[ "$*" == "api --method GET repos/o/o/compare/$WORKFLOW_REVISION...$TEST_HEAD --jq .merge_base_commit.sha" ]] || return 1
+  [[ "$*" == "api --method GET repos/aurotrone/aurotrone/compare/$WORKFLOW_REVISION...$TEST_HEAD --jq .merge_base_commit.sha" ]] || return 1
   printf "%s\\n" "$TEST_BASE"
 }
 ${step.run}`,
@@ -5467,7 +5467,7 @@ ${step.run}`,
             DISPATCH_ID: "full-release-validation-123",
             EVENT_BASE_SHA: "",
             GITHUB_EVENT_NAME: "workflow_dispatch",
-            GITHUB_REPOSITORY: "o/o",
+            GITHUB_REPOSITORY: "aurotrone/aurotrone",
             GITHUB_OUTPUT: output,
             RELEASE_GATE: "false",
             TARGET_CONTEXT_REF: "release/2026.9.6",
@@ -5519,7 +5519,7 @@ ${step.run}`,
     expect(harnessIndex).toBeLessThan(consumerIndex);
     const workflowSha = "a".repeat(40);
     for (const eventName of ["push", "pull_request", "workflow_dispatch"] as const) {
-      for (const headRepository of ["o/o", "contributor/o"]) {
+      for (const headRepository of ["aurotrone/aurotrone", "contributor/aurotrone"]) {
         for (const selectedSha of [workflowSha, "b".repeat(40)]) {
           expect(
             evaluateWorkflowExpression(harnessStep.if, {
@@ -5649,14 +5649,14 @@ ${step.run}`,
       for (const phase of ["smoke", "tests", "release"]) {
         const context: Parameters<typeof evaluateWorkflowCondition>[1] = {
           eventName: "workflow_dispatch",
-          repository: "o/o",
+          repository: "aurotrone/aurotrone",
           runAttempt: 1,
           env: { HISTORICAL_TARGET: String(historical) },
           matrix: { phase },
           steps: {
             "watch-rust-toolchain": { outputs: {}, outcome: expected ? "success" : "skipped" },
           },
-          fileHashes: hasWatchRtc ? { "apps/shared/OWatchRTC/Cargo.toml": "present" } : {},
+          fileHashes: hasWatchRtc ? { "apps/shared/AurotroneWatchRTC/Cargo.toml": "present" } : {},
         };
         expect(evaluateWorkflowCondition(install.if, context)).toBe(expected);
         expect(evaluateWorkflowCondition(engine.if, context)).toBe(expected && phase === "tests");
@@ -5674,7 +5674,7 @@ ${step.run}`,
       artifactState: "no-build" | "absent" | "incomplete" | "complete",
       mode: "cache" | "recover" | "fail",
     ) => {
-      const root = tempDirs.make(`o-swift-${mode}-${artifactState}-`);
+      const root = tempDirs.make(`aurotrone-swift-${mode}-${artifactState}-`);
       const binDir = path.join(root, "bin");
       const frameworkDir = path.join(
         root,
@@ -5788,7 +5788,7 @@ ${buildScript}`,
     for (const result of ["success", "skipped", "failure", "cancelled"] as const) {
       const context = {
         eventName: "schedule" as const,
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         runAttempt: 1,
         preflightOutputs: { run_macos_swift: "true" },
         additionalNeeds: { "build-artifacts": { result, outputs: {} } },
@@ -5844,7 +5844,7 @@ ${buildScript}`,
       const bin = path.join(root, "bin");
       const calls = path.join(root, "calls");
       const githubPath = path.join(root, "github-path");
-      const owner = "apps/macos/Sources/O/NativeExecPolicyOwner.swift";
+      const owner = "apps/macos/Sources/Aurotrone/NativeExecPolicyOwner.swift";
       mkdirSync(bin);
       mkdirSync(path.join(root, ".ci-harness/scripts"), { recursive: true });
       copyFileSync(
@@ -5852,7 +5852,7 @@ ${buildScript}`,
         path.join(root, ".ci-harness/scripts/macos-native-runtime-artifact.mjs"),
       );
       writeFileSync(
-        path.join(root, "o.mjs"),
+        path.join(root, "aurotrone.mjs"),
         "process.stdout.write(JSON.stringify(process.argv.slice(2)));",
       );
       const built = path.join(root, "built");
@@ -5884,7 +5884,7 @@ ${buildScript}`,
       ]);
       const preparesCli = evaluateWorkflowCondition(prepare.if, {
         eventName: "schedule",
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         runAttempt: 1,
         matrix: { phase },
         steps: {
@@ -5917,7 +5917,7 @@ ${buildScript}`,
       expect(commands[0]).toContain("install --frozen-lockfile --prefer-offline --optional");
       expect(commands[0]).toContain("--filter @aurotrone/mermaid-renderer...");
       expect(commands[0]).toContain("--filter @aurotrone/gateway-protocol...");
-      expect(commands[0]?.includes("--filter o...")).toBe(preparesCli);
+      expect(commands[0]?.includes("--filter aurotrone...")).toBe(preparesCli);
       expect(commands).toHaveLength(1);
       if (preparesCli && revisionMatches) {
         const preparedBin = readFileSync(githubPath, "utf8").trim();
@@ -6036,13 +6036,13 @@ ${buildScript}`,
       [23, false],
       [0, true],
     ] as const) {
-      const root = tempDirs.make(`o-swift-test-${buildExitCode}-${historicalTarget}-`);
+      const root = tempDirs.make(`aurotrone-swift-test-${buildExitCode}-${historicalTarget}-`);
       const binDir = path.join(root, "bin");
       const callsPath = path.join(root, "swift-calls");
       const outputPath = path.join(root, "github-output");
       mkdirSync(binDir, { recursive: true });
       if (historicalTarget) {
-        const suites = path.join(root, "apps/macos/Tests/OIPCTests");
+        const suites = path.join(root, "apps/macos/Tests/AurotroneIPCTests");
         mkdirSync(suites, { recursive: true });
         writeFileSync(path.join(suites, "QuickChatCatalogPresentationTests.swift"), "");
       }
@@ -6116,7 +6116,7 @@ if (args[0] === 'delete-keychain') fs.unlinkSync(args.at(-1));
         ...(buildExitCode === 0
           ? [
               expect.stringMatching(
-                /^test --package-path apps\/macos --build-system native --enable-code-coverage --disable-index-store -Xswiftc -gline-tables-only --skip-build --experimental-maximum-parallelization-width 4 --skip AppStateIsolationTests\|ProfileChatPreferencesTests\|QuickChatCatalogPresentationTests\|DashboardExperienceTests\|DashboardOIDSignInTests --event-stream-output-path \S+\/swift-testing-events\.jsonl --event-stream-version 6\.3$/,
+                /^test --package-path apps\/macos --build-system native --enable-code-coverage --disable-index-store -Xswiftc -gline-tables-only --skip-build --experimental-maximum-parallelization-width 4 --skip AppStateIsolationTests\|ProfileChatPreferencesTests\|QuickChatCatalogPresentationTests\|DashboardExperienceTests\|DashboardAurotroneIDSignInTests --event-stream-output-path \S+\/swift-testing-events\.jsonl --event-stream-version 6\.3$/,
               ),
               ...(historicalTarget
                 ? []
@@ -6125,7 +6125,7 @@ if (args[0] === 'delete-keychain') fs.unlinkSync(args.at(-1));
                       /^test --package-path apps\/macos --build-system native --enable-code-coverage --disable-index-store -Xswiftc -gline-tables-only --skip-build --experimental-maximum-parallelization-width 4 --filter DashboardExperienceTests --event-stream-output-path \S+\/swift-testing-events\.jsonl --event-stream-version 6\.3$/,
                     ),
                     expect.stringMatching(
-                      /^test --package-path apps\/macos --build-system native --enable-code-coverage --disable-index-store -Xswiftc -gline-tables-only --skip-build --experimental-maximum-parallelization-width 4 --filter DashboardOIDSignInTests --event-stream-output-path \S+\/swift-testing-events\.jsonl --event-stream-version 6\.3$/,
+                      /^test --package-path apps\/macos --build-system native --enable-code-coverage --disable-index-store -Xswiftc -gline-tables-only --skip-build --experimental-maximum-parallelization-width 4 --filter DashboardAurotroneIDSignInTests --event-stream-output-path \S+\/swift-testing-events\.jsonl --event-stream-version 6\.3$/,
                     ),
                   ]),
               expect.stringMatching(
@@ -6144,11 +6144,11 @@ if (args[0] === 'delete-keychain') fs.unlinkSync(args.at(-1));
         expect(outputLines[0]).toBe("debug-tests-built=true");
         for (const outputLine of outputLines.slice(1, -1)) {
           expect(
-            outputLine.startsWith(`menu-default-artifact-path=${root}/o-menu-default-`),
+            outputLine.startsWith(`menu-default-artifact-path=${root}/aurotrone-menu-default-`),
           ).toBe(true);
         }
         expect(
-          outputLines.at(-1)?.startsWith(`menu-named-artifact-path=${root}/o-menu-named-`),
+          outputLines.at(-1)?.startsWith(`menu-named-artifact-path=${root}/aurotrone-menu-named-`),
         ).toBe(true);
       } else {
         expect(output).toBe("");
@@ -6203,7 +6203,7 @@ if (args[0] === 'delete-keychain') fs.unlinkSync(args.at(-1));
     )?.[0];
     expect(discoveryBlock).toBeTruthy();
 
-    const root = tempDirs.make("o-mantis-runner-ip-");
+    const root = tempDirs.make("aurotrone-mantis-runner-ip-");
     const fakeBin = path.join(root, "bin");
     const callCount = path.join(root, "curl-calls");
     mkdirSync(fakeBin);
@@ -6525,7 +6525,7 @@ printf '%s\n' "\${CURL_SUCCESS_IP:-203.0.113.7}"
       stripe?: number;
       stripeCount?: number;
     }) => {
-      const root = tempDirs.make("o-hosted-lint-owner-");
+      const root = tempDirs.make("aurotrone-hosted-lint-owner-");
       mkdirSync(path.join(root, ".ci-harness/scripts"), { recursive: true });
       copyFileSync(
         new URL("../../scripts/ci-check-shard.sh", import.meta.url),
@@ -6570,7 +6570,7 @@ printf '%s\n' "\${CURL_SUCCESS_IP:-203.0.113.7}"
         frozenTarget,
         matrix: { stripe, stripe_count: stripeCount },
         releaseGate,
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         runnerProfile: profile,
         runAttempt,
         preflightOutputs: { node_runner_backend: nodeRunnerBackend ?? "" },
@@ -6819,7 +6819,7 @@ printf '%s\n' "\${CURL_SUCCESS_IP:-203.0.113.7}"
         ui_test_shard_count: String(scenario.shards.length),
         ui_test_groups_gzip_base64: encodeNodeTestGroups(uiGroups),
       },
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       runAttempt: 1,
       runnerBackend: "hybrid",
       steps: {
@@ -6842,7 +6842,7 @@ printf '%s\n' "\${CURL_SUCCESS_IP:-203.0.113.7}"
     for (const override of [
       { runnerBackend: "github" },
       { runnerBackend: "hybrid", runAttempt: 2 },
-      { eventName: "pull_request", headRepository: "contributor/o" },
+      { eventName: "pull_request", headRepository: "contributor/aurotrone" },
     ] as const) {
       expect(evaluateWorkflowExpression(ui["timeout-minutes"], { ...context, ...override })).toBe(
         35 * runtimePasses,
@@ -6857,7 +6857,7 @@ printf '%s\n' "\${CURL_SUCCESS_IP:-203.0.113.7}"
     ).toBe(20 * runtimePasses);
     expect(workflow.jobs["ci-gate"].needs).toContain("checks-ui");
 
-    const root = tempDirs.make("o-ui-workflow-");
+    const root = tempDirs.make("aurotrone-ui-workflow-");
     const bin = path.join(root, "bin");
     const callsPath = path.join(root, "calls.txt");
     const argsPath = path.join(root, "vitest-args.json");
@@ -6973,7 +6973,7 @@ printf '%s\n' "\${CURL_SUCCESS_IP:-203.0.113.7}"
         readCiWorkflow().jobs["checks-ui-e2e-real-gateway"].steps,
         "Test Control UI suites with a real Gateway",
       );
-      const directory = tempDirs.make("o-real-gateway-command-");
+      const directory = tempDirs.make("aurotrone-real-gateway-command-");
       const bin = path.join(directory, "bin");
       const prebuiltConfig = "test/vitest/vitest.ui-e2e-prebuilt.config.ts";
       const serialConfig = "test/vitest/vitest.ui-e2e.config.ts";
@@ -7014,7 +7014,7 @@ printf '%s\n' "\${CURL_SUCCESS_IP:-203.0.113.7}"
         const includePath = path.join(rowDirectory, "include-path");
         const context = {
           eventName: "push" as const,
-          repository: "o/o",
+          repository: "aurotrone/aurotrone",
           runAttempt: 1,
           matrix: {
             ...row,
@@ -7117,7 +7117,7 @@ printf '%s\n' "\${CURL_SUCCESS_IP:-203.0.113.7}"
           "ui/src/e2e/cron-duration-save.real-gateway.e2e.test.ts",
           "extensions/qa-lab/src/control-ui-automation-management.real-gateway.e2e.test.ts",
           "ui/src/e2e/chat-reconnect-continuity.real-gateway.e2e.test.ts",
-          "extensions/qa-lab/src/control-ui-o-delegation.real-gateway.e2e.test.ts",
+          "extensions/qa-lab/src/control-ui-aurotrone-delegation.real-gateway.e2e.test.ts",
         ]);
       }
     },
@@ -7215,7 +7215,7 @@ printf '%s\n' "\${CURL_SUCCESS_IP:-203.0.113.7}"
       readCiWorkflow().jobs["build-artifacts"].steps,
       "Run built artifact checks",
     );
-    const directory = tempDirs.make("o-built-source-checks-");
+    const directory = tempDirs.make("aurotrone-built-source-checks-");
     const bin = path.join(directory, "bin");
     const calls = path.join(directory, "calls");
     mkdirSync(bin);
@@ -7307,7 +7307,7 @@ printf '%s\n' "\${CURL_SUCCESS_IP:-203.0.113.7}"
         AUROTRONE_VITEST_WORKER_CACHE: "1",
         AUROTRONE_VITEST_MAX_WORKERS: "1",
       });
-      const root = tempDirs.make("o-frozen-browser-proof-report-");
+      const root = tempDirs.make("aurotrone-frozen-browser-proof-report-");
       const file = "extensions/browser/src/browser/extension-install.native-host.e2e.test.ts";
       const report = {
         success: true,
@@ -7396,7 +7396,7 @@ printf '%s\n' "\${CURL_SUCCESS_IP:-203.0.113.7}"
     );
     const context: Parameters<typeof evaluateWorkflowExpression>[1] = {
       eventName: "schedule",
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       ref: "refs/heads/main",
       preflightOutputs: {
         candidate_trust: "main",
@@ -7415,7 +7415,7 @@ printf '%s\n' "\${CURL_SUCCESS_IP:-203.0.113.7}"
       { eventName: "push" as const },
       { eventName: "workflow_dispatch" as const },
       { eventName: "pull_request" as const },
-      { repository: "contributor/o" },
+      { repository: "contributor/aurotrone" },
       { ref: "refs/heads/feature" },
       { failed: true },
       { cancelled: true },
@@ -7570,7 +7570,7 @@ printf '%s\n' "\${CURL_SUCCESS_IP:-203.0.113.7}"
       "AUROTRONE_RUN_NODE_SKIP_DTS_BUILD=0 node --import ./scripts/tsx.mjs scripts/write-unified-entry-dts.ts";
     expect(run).toContain(declarations);
     expect(run.indexOf(declarations)).toBeLessThan(
-      run.indexOf("node scripts/package-o-for-docker.mjs --skip-build"),
+      run.indexOf("node scripts/package-aurotrone-for-docker.mjs --skip-build"),
     );
     expect(run).not.toContain("--skip-check");
   });
@@ -7586,7 +7586,7 @@ printf '%s\n' "\${CURL_SUCCESS_IP:-203.0.113.7}"
     const steps = readCiWorkflow().jobs["build-artifacts"].steps;
     const build = requiredWorkflowStep(steps, "Build dist");
     const pack = requiredWorkflowStep(steps, "Package published-driver candidate");
-    const root = tempDirs.make("o-public-package-build-");
+    const root = tempDirs.make("aurotrone-public-package-build-");
     const bin = path.join(root, "bin");
     const commands = path.join(root, "commands");
     const output = path.join(root, "output");
@@ -7643,7 +7643,7 @@ printf '%s\n' "\${CURL_SUCCESS_IP:-203.0.113.7}"
     if (fixture.selected && fixture.matching && !fixture.failure) {
       const packageDir = path.join(root, ".artifacts", "published-driver-package");
       mkdirSync(packageDir, { recursive: true });
-      writeFileSync(path.join(packageDir, "o-candidate.tgz"), "fixture");
+      writeFileSync(path.join(packageDir, "aurotrone-candidate.tgz"), "fixture");
       const result = runWorkflowShellScript(expectDefined(pack.run, "package command"), {
         cwd: root,
         env: {
@@ -7691,7 +7691,7 @@ printf '%s\n' "\${CURL_SUCCESS_IP:-203.0.113.7}"
       "startup_builder=(node scripts/ensure-cli-startup-build.mjs)",
     );
     expect(qaBuild.run.match(/pnpm build qaRuntime/gu)).toHaveLength(1);
-    expect(qaBuild.run).not.toContain("package-o-for-docker");
+    expect(qaBuild.run).not.toContain("package-aurotrone-for-docker");
     expect(readTrackedText("scripts/ci-additional-checks.sh")).toContain(
       "boundary_runner=(node --import tsx scripts/run-additional-boundary-checks.mts)",
     );
@@ -7755,7 +7755,7 @@ printf '%s\n' "\${CURL_SUCCESS_IP:-203.0.113.7}"
     expect(
       evaluateWorkflowRunner(job["runs-on"], {
         eventName: "schedule",
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         ref: "refs/heads/main",
         runnerBackend: "boat",
         ...context,
@@ -7794,7 +7794,7 @@ printf '%s\n' "\${CURL_SUCCESS_IP:-203.0.113.7}"
       "utf8",
     );
     const rawSocketQuery = readFileSync(
-      ".github/codeql/o-boundary/queries/raw-socket-callsite-classification.ql",
+      ".github/codeql/aurotrone-boundary/queries/raw-socket-callsite-classification.ql",
       "utf8",
     );
     const networkSelector = workflow.slice(
@@ -7824,7 +7824,7 @@ printf '%s\n' "\${CURL_SUCCESS_IP:-203.0.113.7}"
       '| select(.filename | test("(^|/)[^/]+\\\\.(?:e2e\\\\.)?test\\\\.tsx?$") | not)',
       "Network runtime boundary-sensitive added lines",
       'codex_transport="extensions/codex/src/app-server/transport-websocket.ts"',
-      "network_codeql_contract_pattern='^\\.github/codeql/(codeql-network-runtime-boundary-critical-quality\\.yml|o-boundary/queries/(raw-socket-callsite-classification|managed-proxy-runtime-mutation)\\.ql)$'",
+      "network_codeql_contract_pattern='^\\.github/codeql/(codeql-network-runtime-boundary-critical-quality\\.yml|aurotrone-boundary/queries/(raw-socket-callsite-classification|managed-proxy-runtime-mutation)\\.ql)$'",
       'if grep -Eq "$network_codeql_contract_pattern" "$changed_files" ||',
     ]);
     expect(workflow).not.toContain('grep -Fv "$codex_transport: " "$added_lines"');
@@ -7898,9 +7898,9 @@ printf '%s\n' "\${CURL_SUCCESS_IP:-203.0.113.7}"
     ]);
     expect(publisher).toContain("const CHECK_NAME = CRABBOX_GATE_CHECK_NAME");
     expect(readFileSync("scripts/pr-lib/crabbox-gate-contract.mjs", "utf8")).toContain(
-      'CRABBOX_GATE_CHECK_NAME = "o/crabbox-gate"',
+      'CRABBOX_GATE_CHECK_NAME = "aurotrone/crabbox-gate"',
     );
-    expect(publisher).not.toContain('const CHECK_NAME = "o/ci-gate"');
+    expect(publisher).not.toContain('const CHECK_NAME = "aurotrone/ci-gate"');
     expect(Object.keys(workflow.on.workflow_dispatch.inputs).toSorted()).toEqual([
       "base_sha",
       "head_sha",
@@ -7921,7 +7921,7 @@ it.skipIf(process.platform === "win32")(
   () => {
     const steps: WorkflowStep[] = readWorkflow(PUBLISH_GENERATED_PR_ACTION).runs.steps;
     const reserve = requiredWorkflowStep(steps, "Reserve Git owner directory");
-    const workspace = tempDirs.make("o-publisher-owner-");
+    const workspace = tempDirs.make("aurotrone-publisher-owner-");
     const run = () =>
       runWorkflowShellScript(expectDefined(reserve.run, "owner reservation"), {
         cwd: workspace,
@@ -7947,7 +7947,7 @@ it("pins generated publisher and maturity owners before credentials and selected
       name: "Checkout pinned Git owner",
       uses: CHECKOUT_V6,
       with: {
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         ref: "8743f1bfafa41aebdb3a33a7137eaa6d70bd0eb7",
         path: ".publisher-owner",
         "fetch-depth": 1,
@@ -7970,13 +7970,13 @@ it("pins generated publisher and maturity owners before credentials and selected
   expect(sanitySteps[audit - 1]).toEqual({
     ...PINNED_GIT_OWNER,
     if: "steps.scope.outputs.changed == 'true'",
-    uses: "o/o/.github/actions/git-owner@c30efcb58a050bc5c449381e732125662e87faae",
+    uses: "aurotrone/aurotrone/.github/actions/git-owner@c30efcb58a050bc5c449381e732125662e87faae",
   });
   const steps: WorkflowStep[] = readMaturityScorecardWorkflow().jobs.validate_selected_ref.steps;
   const checkout = steps.findIndex(({ name }) => name === "Checkout selected ref");
   expect(steps[checkout - 1]).toEqual({
     ...PINNED_GIT_OWNER,
-    uses: "o/o/.github/actions/git-owner@c30efcb58a050bc5c449381e732125662e87faae",
+    uses: "aurotrone/aurotrone/.github/actions/git-owner@c30efcb58a050bc5c449381e732125662e87faae",
   });
   expect(steps[checkout + 1]?.name).toBe("Validate selected ref");
   const policy = expectDefined(steps[checkout + 1]?.run, "validation body");
@@ -8021,7 +8021,7 @@ it("pins generated publisher and maturity owners before credentials and selected
 it.each(["publish", "promote"])(
   "requests independent Linux publication after stable %s activation",
   (owner) => {
-    const workflow = readWorkflow(`.github/workflows/o-release-${owner}.yml`);
+    const workflow = readWorkflow(`.github/workflows/aurotrone-release-${owner}.yml`);
     const job = workflow.jobs.publish_linux;
     expect(job, "stable publication must request the Linux release owner").toBeDefined();
     expect(job["continue-on-error"]).toBe(true);
@@ -8068,7 +8068,7 @@ it.each(["publish", "promote"])(
           inputs: {
             tag: "v2026.9.4",
             prepared_plugins: "",
-            publish_o_npm: true,
+            publish_aurotrone_npm: true,
             finalize_release_before_docker: false,
           },
           needs: {
@@ -8098,8 +8098,8 @@ it("serializes Linux manifests with stable activation and reuses completed Linux
   const linux = readWorkflow(".github/workflows/linux-app-release.yml");
   const finalizers = (
     [
-      ["o-release-publish.yml", "finalize_github_release"],
-      ["o-release-promote.yml", "finalize"],
+      ["aurotrone-release-publish.yml", "finalize_github_release"],
+      ["aurotrone-release-promote.yml", "finalize"],
     ] as const
   ).map(([file, job]) => readWorkflow(`.github/workflows/${file}`).jobs[job]);
   const mirror = readWorkflow(".github/workflows/linux-app-mirror.yml");
@@ -8207,7 +8207,7 @@ it("hands this run's signed Linux inputs to the publisher when bundles are alrea
   if (typeof localInputs !== "string") {
     throw new Error("Linux publisher must select its local inputs from validate_release");
   }
-  const root = tempDirs.make("o-linux-publisher-");
+  const root = tempDirs.make("aurotrone-linux-publisher-");
   const bin = path.join(root, "bin");
   mkdirSync(bin);
   const calls = path.join(root, "publish-args");
@@ -8235,7 +8235,7 @@ fi
         PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
         FIXTURE_CALLS: calls,
         FIXTURE_STATUS: JSON.stringify(status),
-        GITHUB_REPOSITORY: "o/o",
+        GITHUB_REPOSITORY: "aurotrone/aurotrone",
         GITHUB_STEP_SUMMARY: devNull,
         RUNNER_TEMP: root,
         RELEASE_TAG: "v2026.10.3",
@@ -8267,7 +8267,7 @@ fi
     "--assets",
     "dist/release",
     "--signature",
-    "dist/input/linux/signatures/O-2026.10.3-amd64.AppImage.sig",
+    "dist/input/linux/signatures/Aurotrone-2026.10.3-amd64.AppImage.sig",
   ];
   const resumed = run("false", complete);
   expect(resumed.status, resumed.stderr).toBe(0);
@@ -8290,20 +8290,20 @@ it("assembles a Linux-only release without Windows companion inputs", () => {
     readWorkflow(".github/workflows/linux-app-release.yml").jobs.publish.steps,
     "Assemble release assets and updater manifest",
   );
-  const root = tempDirs.make("o-linux-assemble-");
+  const root = tempDirs.make("aurotrone-linux-assemble-");
   const bin = path.join(root, "bin");
   mkdirSync(bin);
   writeFileSync(path.join(bin, "gh"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
   const linuxInputs = path.join(root, "dist/input/linux/release");
   mkdirSync(linuxInputs, { recursive: true });
-  writeFileSync(path.join(linuxInputs, "O-2026.10.5-amd64.AppImage"), "appimage");
-  writeFileSync(path.join(linuxInputs, "O-2026.10.5-amd64.deb"), "deb");
+  writeFileSync(path.join(linuxInputs, "Aurotrone-2026.10.5-amd64.AppImage"), "appimage");
+  writeFileSync(path.join(linuxInputs, "Aurotrone-2026.10.5-amd64.deb"), "deb");
   const result = spawnSync("bash", ["-c", assemble.run ?? ""], {
     cwd: root,
     encoding: "utf8",
     env: {
       PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
-      GITHUB_REPOSITORY: "o/o",
+      GITHUB_REPOSITORY: "aurotrone/aurotrone",
       RUNNER_TEMP: root,
       RELEASE_TAG: "v2026.10.5",
       DESKTOP_TEST_BUNDLES: "false",
@@ -8313,8 +8313,8 @@ it("assembles a Linux-only release without Windows companion inputs", () => {
   });
   expect(result.status, result.stderr).toBe(0);
   expect(readdirSync(path.join(root, "dist/release")).toSorted()).toEqual([
-    "O-2026.10.5-amd64.AppImage",
-    "O-2026.10.5-amd64.deb",
+    "Aurotrone-2026.10.5-amd64.AppImage",
+    "Aurotrone-2026.10.5-amd64.deb",
     "SHA256SUMS.linux-app.txt",
   ]);
 });
@@ -8328,7 +8328,7 @@ it("detaches Linux mirror-only writers from both completed core finalizers", () 
   for (const event_name of ["push", "pull_request", "workflow_run", "workflow_dispatch"]) {
     expect(
       runInNewContext(mirror.jobs.mirror_legacy.if.slice(3, -2), {
-        github: { repository: "o/o", event_name },
+        github: { repository: "aurotrone/aurotrone", event_name },
       }),
     ).toBe(event_name === "workflow_dispatch");
   }
@@ -8343,8 +8343,8 @@ it("detaches Linux mirror-only writers from both completed core finalizers", () 
   expect(admission.run).toContain('"$EXPECTED_TOOLING_SHA" == "$WORKFLOW_SHA"');
   expect(admission.run).toContain("--release-publish-parent-state-policy active-or-success");
   for (const [file, finalizer] of [
-    ["o-release-publish.yml", "finalize_github_release"],
-    ["o-release-promote.yml", "finalize"],
+    ["aurotrone-release-publish.yml", "finalize_github_release"],
+    ["aurotrone-release-promote.yml", "finalize"],
   ] as const) {
     const workflow = readWorkflow(`.github/workflows/${file}`);
     const dispatch = workflow.jobs.dispatch_linux_mirror;
@@ -8357,13 +8357,13 @@ it("detaches Linux mirror-only writers from both completed core finalizers", () 
     expect(dispatchStep.run).toContain("dispatch_linux_mirror");
     expect(dispatchStep.run).not.toMatch(/\b(?:watch|sleep|until|while)\b/u);
   }
-  const prepared = readWorkflow(".github/workflows/o-release-promote.yml");
+  const prepared = readWorkflow(".github/workflows/aurotrone-release-promote.yml");
   const preparedDispatch = JSON.stringify(prepared.jobs.dispatch_linux_mirror);
   expect(preparedDispatch).toContain(".releaseRunId");
   expect(preparedDispatch).toContain(".releaseRunAttempt");
   expect(preparedDispatch).toContain(".tooling.fullRef");
   expect(preparedDispatch).not.toContain("$GITHUB_RUN_ID");
-  const directory = tempDirs.make("o-linux-mirror-dispatch-");
+  const directory = tempDirs.make("aurotrone-linux-mirror-dispatch-");
   const toolingSha = "a".repeat(40);
   const sourceSha = "b".repeat(40);
   const toolingRef = `release-publish/${toolingSha.slice(0, 12)}-123`;
@@ -8387,7 +8387,7 @@ it("detaches Linux mirror-only writers from both completed core finalizers", () 
         GITHUB_REF_NAME: toolingRef,
         GITHUB_REF: `refs/tags/${toolingRef}`,
         PARENT_WORKFLOW_SHA: toolingSha,
-        GITHUB_REPOSITORY: "o/o",
+        GITHUB_REPOSITORY: "aurotrone/aurotrone",
         GITHUB_STEP_SUMMARY: path.join(directory, "summary"),
         RUNNER_TEMP: directory,
         RELEASE_TAG: "v2026.8.2",
@@ -8428,7 +8428,7 @@ it("accepts a completed Linux release request when the builder starts at a later
   const requestStep = expectDefined((job.steps as WorkflowStep[])[0], "first request validation");
   const requestSha = "a".repeat(40);
   const requestRun = {
-    repository: { full_name: "o/o" },
+    repository: { full_name: "aurotrone/aurotrone" },
     event: "workflow_dispatch",
     name: "Linux App Release Request [v2026.8.2] desktop=false",
     path: ".github/workflows/linux-app-release-request.yml",
@@ -8437,15 +8437,15 @@ it("accepts a completed Linux release request when the builder starts at a later
     conclusion: "success",
   };
   const github = {
-    repository: "o/o",
+    repository: "aurotrone/aurotrone",
     event_name: "workflow_run",
     workflow_sha: requestSha,
     event: { workflow_run: requestRun },
   };
   const admitted = (context: typeof github) => runInNewContext(job.if, { github: context });
-  expect(admitted({ ...github, repository: "untrusted/o" })).toBe(false);
+  expect(admitted({ ...github, repository: "untrusted/aurotrone" })).toBe(false);
   for (const changedRun of [
-    { repository: { full_name: "untrusted/o" } },
+    { repository: { full_name: "untrusted/aurotrone" } },
     { event: "push" },
     { path: ".github/workflows/another-workflow.yml" },
     { head_branch: "topic" },
@@ -8463,7 +8463,7 @@ it("accepts a completed Linux release request when the builder starts at a later
     const workflowSha = "b".repeat(40);
     expect(admitted({ ...github, workflow_sha: workflowSha })).toBe(true);
     expect(requestStep.name).toBe("Validate trusted release request");
-    const output = path.join(tempDirs.make("o-linux-request-"), "output");
+    const output = path.join(tempDirs.make("aurotrone-linux-request-"), "output");
     writeFileSync(output, "");
     const result = spawnSync("bash", ["-c", expectDefined(requestStep.run, "request validation")], {
       encoding: "utf8",
@@ -8490,7 +8490,7 @@ it.each(["success", "failure"])(
     const step = (workflow.jobs.validate_release.steps as WorkflowStep[]).find(
       ({ name }) => name === "Record Linux builder admission",
     );
-    const directory = tempDirs.make("o-linux-admission-");
+    const directory = tempDirs.make("aurotrone-linux-admission-");
     const summary = path.join(directory, "summary");
     const result = spawnSync("bash", ["-c", expectDefined(step?.run, "admission owner")], {
       encoding: "utf8",
@@ -8498,7 +8498,7 @@ it.each(["success", "failure"])(
         PATH: process.env.PATH,
         RUNNER_TEMP: directory,
         GITHUB_STEP_SUMMARY: summary,
-        GITHUB_REPOSITORY: "o/o",
+        GITHUB_REPOSITORY: "aurotrone/aurotrone",
         GITHUB_RUN_ID: "456",
         GITHUB_RUN_ATTEMPT: "2",
         REQUEST_RUN_ID: "123",
@@ -8515,7 +8515,7 @@ it.each(["success", "failure"])(
       JSON.parse(readFileSync(path.join(directory, "linux-release-admission.json"), "utf8")),
     ).toEqual({
       schemaVersion: 1,
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       request: { runId: "123", runAttempt: "1", headSha: "a".repeat(40) },
       builder: { runId: "456", runAttempt: "2", toolingSha: "a".repeat(40) },
       tag: status === "success" ? "v2026.8.2" : null,
@@ -8529,12 +8529,12 @@ it("retains exact completed Linux bundle bytes after packaging fails without adm
   const workflow = parse(readFileSync(".github/workflows/linux-app-release.yml", "utf8"));
   const steps = workflow.jobs.build_linux.steps as WorkflowStep[];
   const step = steps.find(({ name }) => name === "Retain completed unqualified Linux bundles");
-  const directory = tempDirs.make("o-linux-unqualified-");
+  const directory = tempDirs.make("aurotrone-linux-unqualified-");
   const runner = path.join(directory, "runner");
   mkdirSync(runner);
   for (const [kind, filename, bytes] of [
-    ["deb", "O.deb", "completed deb bytes"],
-    ["appimage", "O.AppImage", "completed appimage bytes"],
+    ["deb", "Aurotrone.deb", "completed deb bytes"],
+    ["appimage", "Aurotrone.AppImage", "completed appimage bytes"],
   ] as const) {
     const bundleDirectory = path.join(
       directory,
@@ -8551,7 +8551,7 @@ it("retains exact completed Linux bundle bytes after packaging fails without adm
       PATH: process.env.PATH,
       RUNNER_TEMP: runner,
       GITHUB_STEP_SUMMARY: path.join(runner, "summary"),
-      GITHUB_REPOSITORY: "o/o",
+      GITHUB_REPOSITORY: "aurotrone/aurotrone",
       GITHUB_RUN_ID: "456",
       GITHUB_RUN_ATTEMPT: "1",
       RELEASE_TAG: "v2026.8.2",
@@ -8564,10 +8564,10 @@ it("retains exact completed Linux bundle bytes after packaging fails without adm
   });
   expect(result.status, `${result.stdout}${result.stderr}`).toBe(0);
   const retained = path.join(runner, "linux-unqualified-bundles");
-  expect(readFileSync(path.join(retained, "bundles/O.deb"), "utf8")).toBe(
+  expect(readFileSync(path.join(retained, "bundles/Aurotrone.deb"), "utf8")).toBe(
     "completed deb bytes",
   );
-  expect(readFileSync(path.join(retained, "bundles/O.AppImage"), "utf8")).toBe(
+  expect(readFileSync(path.join(retained, "bundles/Aurotrone.AppImage"), "utf8")).toBe(
     "completed appimage bytes",
   );
   expect(JSON.parse(readFileSync(path.join(retained, "identity.json"), "utf8"))).toMatchObject({
@@ -8585,7 +8585,7 @@ it("retains exact completed Linux bundle bytes after packaging fails without adm
   expect(hashes.status, hashes.stderr).toBe(0);
   const context = {
     eventName: "workflow_run" as const,
-    repository: "o/o",
+    repository: "aurotrone/aurotrone",
     runAttempt: 1,
     failed: true,
     steps: { "bundle-build": { outcome: "success" as const, outputs: {} } },
@@ -8615,7 +8615,7 @@ it.skipIf(process.platform === "win32")(
     for (const step of [download, build]) {
       expect(step.if).not.toMatch(/\b(?:always|success|failure|cancelled)\s*\(/u);
     }
-    const root = tempDirs.make("o-aot-artifact-admission-");
+    const root = tempDirs.make("aurotrone-aot-artifact-admission-");
     const bin = path.join(root, "bin");
     const calls = path.join(root, "calls");
     const metadata = path.join(root, "run.json");
@@ -8623,7 +8623,7 @@ it.skipIf(process.platform === "win32")(
     writeExecutable(path.join(bin, "gh"), [
       "#!/bin/sh",
       'printf "%s\\n" "$*" >> "$AOT_CALLS"',
-      '[ "$*" = "api repos/o/o/actions/runs/123" ] || exit 64',
+      '[ "$*" = "api repos/aurotrone/aurotrone/actions/runs/123" ] || exit 64',
       'cat "$AOT_RUN_FIXTURE"',
       'exit "${AOT_GH_EXIT:-0}"',
     ]);
@@ -8631,7 +8631,7 @@ it.skipIf(process.platform === "win32")(
       status: "completed",
       conclusion: "success",
       event: "push",
-      head_repository: { full_name: "o/o" },
+      head_repository: { full_name: "aurotrone/aurotrone" },
     };
     const scenarios: Array<
       [
@@ -8645,7 +8645,7 @@ it.skipIf(process.platform === "win32")(
       ["push", {}, {}, true, true],
       ["manual", { event: "workflow_dispatch" }, {}, true, true],
       ["pull request", { event: "pull_request" }, {}, false, true],
-      ["fork push", { head_repository: { full_name: "fork/o" } }, {}, false, true],
+      ["fork push", { head_repository: { full_name: "fork/aurotrone" } }, {}, false, true],
       ["missing head repository", { head_repository: null }, {}, false, true],
       ["failed", { conclusion: "failure" }, {}, false, true],
       ["unfinished", { status: "in_progress" }, {}, false, true],
@@ -8660,7 +8660,7 @@ it.skipIf(process.platform === "win32")(
         cwd: root,
         env: {
           PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
-          GITHUB_REPOSITORY: "o/o",
+          GITHUB_REPOSITORY: "aurotrone/aurotrone",
           AOT_RUN_ID: "123",
           AOT_ARTIFACT_NAME: "linux-aot",
           AOT_CALLS: calls,
@@ -8671,13 +8671,13 @@ it.skipIf(process.platform === "win32")(
       });
       expect(result.status === 0, `${name}: ${result.stdout}${result.stderr}`).toBe(accepted);
       expect(readFileSync(calls, "utf8"), name).toBe(
-        queried ? "api repos/o/o/actions/runs/123\n" : "",
+        queried ? "api repos/aurotrone/aurotrone/actions/runs/123\n" : "",
       );
       for (const step of [download, build]) {
         expect(
           evaluateWorkflowCondition(`success() && (${step.if})`, {
             eventName: "workflow_dispatch",
-            repository: "o/o",
+            repository: "aurotrone/aurotrone",
             runAttempt: 1,
             failed: result.status !== 0,
             inputs: { desktop_runtime: "aot" },
@@ -9066,7 +9066,7 @@ it("isolates release credentials and verifies trusted AppImage and signing tools
     "Publish immutable bundles, canonical Linux channel, and legacy mirror",
   );
   expect(publishLinuxMetadata.run).toContain(
-    '--assets dist/release --signature "dist/input/linux/signatures/O-${RELEASE_TAG#v}-amd64.AppImage.sig"',
+    '--assets dist/release --signature "dist/input/linux/signatures/Aurotrone-${RELEASE_TAG#v}-amd64.AppImage.sig"',
   );
   const publicationToken = expectDefined(
     (linux.jobs.publish.steps as WorkflowStep[]).find(({ id }) => id === "publication_token"),
@@ -9104,7 +9104,7 @@ it("isolates release credentials and verifies trusted AppImage and signing tools
     expect(finalizeIndex, `${label} finalize`).toBe(buildIndex + 1);
     for (const index of [prepareIndex, buildIndex, finalizeIndex]) {
       expect(steps[index]?.env?.XDG_CACHE_HOME, `${label} cache path`).toBe(
-        "${{ runner.temp }}/o-tauri-cache",
+        "${{ runner.temp }}/aurotrone-tauri-cache",
       );
     }
     expectIncludes(steps[prepareIndex]?.run, [`${helper} prepare`, `${helper} verify pre-build`]);
@@ -9125,7 +9125,7 @@ it("isolates release credentials and verifies trusted AppImage and signing tools
   expect(finalizerSource.lastIndexOf(postBuildVerifications[1]!)).toBeLessThan(
     finalizerSource.indexOf('"$plugin" --appdir "$appdir"'),
   );
-  const architectureRoot = tempDirs.make("o-appimage-architecture-");
+  const architectureRoot = tempDirs.make("aurotrone-appimage-architecture-");
   const architectureBin = path.join(architectureRoot, "bin");
   const architectureCache = path.join(architectureRoot, "cache");
   mkdirSync(architectureBin);
@@ -9182,7 +9182,7 @@ it("isolates release credentials and verifies trusted AppImage and signing tools
     expect(existsSync(rejectedCache)).toBe(false);
   }
   if (process.platform === "linux") {
-    const selectedTagRoot = tempDirs.make("o-linux-release-v2026.8.2-");
+    const selectedTagRoot = tempDirs.make("aurotrone-linux-release-v2026.8.2-");
     const inTag = (...parts: string[]) => path.join(selectedTagRoot, ...parts);
     const trustedScript = (name: string) => inTag(".release-tooling/apps/linux/scripts", name);
     const trustedTools = trustedScript("tauri-appimage-tools.sh");
@@ -9195,8 +9195,8 @@ it("isolates release credentials and verifies trusted AppImage and signing tools
     const fakeBin = inTag("fake-bin");
     const pluginSentinel = inTag("plugin-executed");
     const makeBundle = (directory: string, architecture: string) => {
-      const appDir = path.join(directory, "O.AppDir");
-      const appImage = path.join(directory, `O_2026.8.2_${architecture}.AppImage`);
+      const appDir = path.join(directory, "Aurotrone.AppDir");
+      const appImage = path.join(directory, `Aurotrone_2026.8.2_${architecture}.AppImage`);
       const library = path.join(appDir, "usr/lib/libwayland-client.so.0");
       return {
         appImage,
@@ -9678,7 +9678,7 @@ int main(int argc, char **argv) {
       artifacts: Array<[name: string, platform: string, bytes: string, exactSignature?: boolean]>,
       desktop = true,
     ) => {
-      const root = tempDirs.make(`o-${label}-signing-job-`);
+      const root = tempDirs.make(`aurotrone-${label}-signing-job-`);
       const paths = artifacts.map(([name, platform, bytes, exactSignature]) => ({
         name,
         bytes,
@@ -9736,16 +9736,16 @@ int main(int argc, char **argv) {
       }
     };
     proveSigning("linux", signAppImage, [
-      ["O-2026.8.2-amd64.AppImage", "", "trusted-finalized-bytes", true],
+      ["Aurotrone-2026.8.2-amd64.AppImage", "", "trusted-finalized-bytes", true],
     ]);
     proveSigning("desktop", signDesktop, [
-      ["O-2026.8.2-darwin-aarch64.app.tar.gz", "macos", "finalized-macos-updater-bytes"],
-      ["O-2026.8.2-windows-x86_64.exe", "windows", "finalized-windows-updater-bytes"],
+      ["Aurotrone-2026.8.2-darwin-aarch64.app.tar.gz", "macos", "finalized-macos-updater-bytes"],
+      ["Aurotrone-2026.8.2-windows-x86_64.exe", "windows", "finalized-windows-updater-bytes"],
     ]);
     proveSigning(
       "windows",
       signDesktop,
-      [["O-2026.8.2-windows-x86_64.exe", "windows", "finalized-windows-only-bytes"]],
+      [["Aurotrone-2026.8.2-windows-x86_64.exe", "windows", "finalized-windows-only-bytes"]],
       false,
     );
   }
@@ -9761,7 +9761,7 @@ int main(int argc, char **argv) {
 });
 
 it("pins trusted Performance Git owners before checkout", () => {
-  const source = readFileSync(".github/workflows/o-performance.yml", "utf8");
+  const source = readFileSync(".github/workflows/aurotrone-performance.yml", "utf8");
   const workflow = parse(source);
   const targets = [
     ["resolve_target", "Checkout target metadata", undefined],
@@ -9796,13 +9796,13 @@ describe("frozen CI compatibility contracts", () => {
   it("skips current-only launcher and QA contracts for frozen targets", () => {
     const source = readFileSync(".github/workflows/ci.yml", "utf8");
     const launcher = readCiWorkflow().jobs["build-artifacts"].steps.find((step: WorkflowStep) =>
-      step.run?.includes("bun o.mjs --help"),
+      step.run?.includes("bun aurotrone.mjs --help"),
     );
     for (const frozenTarget of [false, true]) {
       expect(
         evaluateWorkflowCondition(launcher.if, {
           eventName: "workflow_dispatch",
-          repository: "o/o",
+          repository: "aurotrone/aurotrone",
           runAttempt: 1,
           frozenTarget,
           steps: { built_verification_ready: { outputs: {}, outcome: "success" } },

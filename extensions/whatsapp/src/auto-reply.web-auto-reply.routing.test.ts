@@ -1,6 +1,6 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
 import "./test-helpers.js";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { installWebAutoReplyUnitTestHooks, makeSessionStore } from "./auto-reply.test-harness.js";
 import { createWebOnMessageHandler } from "./auto-reply/monitor/on-message.js";
@@ -11,9 +11,9 @@ const runChannelInboundEventMock = vi.hoisted(() =>
   vi.fn(async () => ({ dispatched: false }) as never),
 );
 
-vi.mock("o/plugin-sdk/channel-inbound", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/channel-inbound")>(
-    "o/plugin-sdk/channel-inbound",
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/channel-inbound")>(
+    "aurotrone/plugin-sdk/channel-inbound",
   );
   return {
     ...actual,
@@ -46,7 +46,7 @@ describe("web auto-reply routing", () => {
       [groupSessionKey]: { sessionId: "sid", updatedAt: now - 1 },
     });
 
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: { whatsapp: { allowFrom: ["*"] } },
       session: { store: store.storePath },
     };

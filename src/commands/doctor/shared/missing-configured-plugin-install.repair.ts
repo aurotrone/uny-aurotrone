@@ -6,7 +6,7 @@ import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string
 import { PLUGIN_CAPABILITY_CONSENT_REQUIRED } from "../../../../packages/gateway-protocol/src/capability-consent-error-details.js";
 import { stripAnsi } from "../../../../packages/terminal-core/src/ansi.js";
 import { formatCliCommand } from "../../../cli/command-format.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import {
   capturePathRemovalGuard,
@@ -93,7 +93,7 @@ type RepairMissingPluginInstallsResult = {
 };
 
 type PluginInstallRepairOptions = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   timeoutMs?: number;
   workTimeoutMs?: number | null;
@@ -197,7 +197,7 @@ async function planMissingPluginInstallNoOp(
 }
 
 export async function isMissingPluginInstallRepairNoOpForIds(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   pluginIds: Iterable<string>;
   channelIds?: Iterable<string>;

@@ -1,5 +1,5 @@
 import path from "node:path";
-import { defineRetiredPluginStateMigration } from "o/plugin-sdk/runtime-doctor-migrations";
+import { defineRetiredPluginStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import { resolveVoiceCallStorePath } from "./src/store-path.js";
 
 export const packageName = "@aurotrone/voice-call";

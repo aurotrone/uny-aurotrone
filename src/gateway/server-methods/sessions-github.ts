@@ -21,7 +21,7 @@ import { GitHubIdentityError } from "../../agents/github-read-identity.js";
 import { getGatewayToolCallerIdentity } from "../../agents/tools/gateway-caller-context.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
 import { githubAccountAvatarUrl } from "../../shared/github-account-avatar.js";
-import { OStateLeaseAcquisitionError } from "../../state/o-state-lease-error.js";
+import { AurotroneStateLeaseAcquisitionError } from "../../state/aurotrone-state-lease-error.js";
 import { errorShapeFromError } from "../error-shape.js";
 import { performSessionGitHubPreparation } from "../github-pr-workspace-preparation.js";
 import { performSessionGitHubAction } from "../github-publication-actions.js";
@@ -186,7 +186,7 @@ function defineSessionGitHubMethod<Method extends SessionGitHubMethod>(
         throw error;
       }
       const acquisition =
-        error instanceof OStateLeaseAcquisitionError ? error.outcome : undefined;
+        error instanceof AurotroneStateLeaseAcquisitionError ? error.outcome : undefined;
       const busy = error instanceof SessionWorkspaceReservationBusyError;
       const timedOut = error instanceof GitHubOptionsTimeoutError;
       const forbidden = acquisition

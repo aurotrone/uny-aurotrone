@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { prepareMemoryRuntimeReload } from "../plugins/memory-runtime.js";
 import { withPluginRegistryPreparationScope } from "../plugins/registry-lifecycle.js";
 import type { PluginRegistry } from "../plugins/registry-types.js";
@@ -17,14 +17,14 @@ export function createPluginReloadServices(
     | "pluginMetadataSnapshot"
   >,
   stopServices: ReturnType<typeof createPluginReloadCleanup>["stopPreviousServices"],
-  previousConfig: OConfig,
+  previousConfig: AurotroneConfig,
 ) {
   const generation = runtime.kernel.pluginRuntimeGeneration;
   const previousServices = generation.currentServices();
   const previousRegistry = runtime.pluginRuntime.registry;
   const start = (
     registry: PluginRegistry,
-    config: OConfig,
+    config: AurotroneConfig,
     onHandle: (handle: PluginServicesHandle) => void,
     deferStartForPluginIds?: ReadonlySet<string>,
   ) =>
@@ -72,7 +72,7 @@ export function createPluginReloadServices(
     },
     async resumeMemory(
       memory: ReturnType<typeof prepareMemoryRuntimeReload> | undefined,
-      config: OConfig,
+      config: AurotroneConfig,
       rollback = false,
     ) {
       if (!memory) {

@@ -1,5 +1,5 @@
 import type { WorkspaceFilesystemEvidence } from "../../agents/workspace-state-guard.js";
-import type { AgentDatabaseExecutionFileIdentity } from "../../state/o-agent-execution-identity.types.js";
+import type { AgentDatabaseExecutionFileIdentity } from "../../state/aurotrone-agent-execution-identity.types.js";
 import type { SessionMember, SessionParticipantRecord } from "./session-membership-facts.types.js";
 import type { SessionPendingInputCustodyRow } from "./session-pending-input.types.js";
 import type { SessionStoreReadCustody } from "./session-store-read-candidates.js";

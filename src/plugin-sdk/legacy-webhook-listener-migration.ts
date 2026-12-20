@@ -1,6 +1,6 @@
 import { asNullableRecord as asObjectRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeChannelConfigEntries } from "../config/channel-config-normalization.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginDoctorHistoricalWebhookListener } from "../plugins/doctor-contract-module.js";
 import type {
   ChannelDoctorConfigMutation,
@@ -18,7 +18,7 @@ export function createLegacyWebhookListenerDoctorContract(params: {
 }): {
   historicalWebhookListener: PluginDoctorHistoricalWebhookListener;
   legacyConfigRules: ChannelDoctorLegacyConfigRule[];
-  normalizeCompatibilityConfig: (params: { cfg: OConfig }) => ChannelDoctorConfigMutation;
+  normalizeCompatibilityConfig: (params: { cfg: AurotroneConfig }) => ChannelDoctorConfigMutation;
 } {
   const portKey = params.portKey ?? "webhookPort";
   const hostKey = params.hostKey === undefined ? "webhookHost" : params.hostKey;

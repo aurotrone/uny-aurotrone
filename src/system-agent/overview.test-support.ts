@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { ConfigFileSnapshot } from "../config/types.o.js";
+import type { ConfigFileSnapshot } from "../config/types.aurotrone.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import type { probeGatewayUrl, probeLocalCommand } from "./probes.js";
 
@@ -26,9 +26,9 @@ export async function withSystemAgentOverviewSources<T>(
     vi
       .spyOn(probes, "probeGatewayUrl")
       .mockImplementation(options.probeGatewayUrl ?? (async (url) => ({ url, reachable: false }))),
-    vi.spyOn(docsPaths, "resolveOReferencePaths").mockResolvedValue({
-      sourcePath: "/tmp/o",
-      docsPath: "/tmp/o/docs",
+    vi.spyOn(docsPaths, "resolveAurotroneReferencePaths").mockResolvedValue({
+      sourcePath: "/tmp/aurotrone",
+      docsPath: "/tmp/aurotrone/docs",
     }),
   ];
   try {

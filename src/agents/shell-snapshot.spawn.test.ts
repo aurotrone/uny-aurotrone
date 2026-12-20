@@ -17,7 +17,7 @@ const { killProcessTreeMock, spawnMock, getAgentExecCgroupMock } = vi.hoisted(()
 }));
 
 vi.mock("node:child_process", async () => {
-  const { mockNodeBuiltinModule } = await import("o/plugin-sdk/test-node-mocks");
+  const { mockNodeBuiltinModule } = await import("aurotrone/plugin-sdk/test-node-mocks");
   return mockNodeBuiltinModule(
     () => vi.importActual<typeof import("node:child_process")>("node:child_process"),
     { spawn: spawnMock },
@@ -76,8 +76,8 @@ describe.skipIf(process.platform === "win32")("shell snapshot subprocesses", () 
       return child;
     });
 
-    const home = tempDirs.make("o-snapshot-spawn-home-");
-    const stateDir = tempDirs.make("o-snapshot-spawn-state-");
+    const home = tempDirs.make("aurotrone-snapshot-spawn-home-");
+    const stateDir = tempDirs.make("aurotrone-snapshot-spawn-state-");
     setTestEnvValue("HOME", home);
     setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
 
@@ -98,7 +98,7 @@ describe.skipIf(process.platform === "win32")("shell snapshot subprocesses", () 
   });
 
   it("places a shell it starts itself in the agent exec cgroup when no broker is running", async () => {
-    const agentExecCgroup = tempDirs.make("o-snapshot-agent-exec-");
+    const agentExecCgroup = tempDirs.make("aurotrone-snapshot-agent-exec-");
     const cgroupProcs = path.join(agentExecCgroup, "cgroup.procs");
     fs.writeFileSync(cgroupProcs, "");
     getAgentExecCgroupMock.mockReturnValue(agentExecCgroup);
@@ -109,8 +109,8 @@ describe.skipIf(process.platform === "win32")("shell snapshot subprocesses", () 
     const realSpawn = spawn as SpawnFunction;
     spawnMock.mockImplementation((...args: Parameters<SpawnFunction>) => realSpawn(...args));
 
-    const home = tempDirs.make("o-snapshot-self-home-");
-    const stateDir = tempDirs.make("o-snapshot-self-state-");
+    const home = tempDirs.make("aurotrone-snapshot-self-home-");
+    const stateDir = tempDirs.make("aurotrone-snapshot-self-state-");
     setTestEnvValue("HOME", home);
     setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
 
@@ -134,7 +134,7 @@ describe.skipIf(process.platform === "win32")("shell snapshot subprocesses", () 
   });
 
   it("places capture and validation shells in the agent exec cgroup via the broker", async () => {
-    const agentExecCgroup = "/sys/fs/cgroup/o-test.service/agent-exec";
+    const agentExecCgroup = "/sys/fs/cgroup/aurotrone-test.service/agent-exec";
     getAgentExecCgroupMock.mockReturnValue(agentExecCgroup);
 
     let nextPid = 5000;
@@ -146,8 +146,8 @@ describe.skipIf(process.platform === "win32")("shell snapshot subprocesses", () 
       return child;
     });
 
-    const home = tempDirs.make("o-snapshot-broker-home-");
-    const stateDir = tempDirs.make("o-snapshot-broker-state-");
+    const home = tempDirs.make("aurotrone-snapshot-broker-home-");
+    const stateDir = tempDirs.make("aurotrone-snapshot-broker-state-");
     setTestEnvValue("HOME", home);
     setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
 

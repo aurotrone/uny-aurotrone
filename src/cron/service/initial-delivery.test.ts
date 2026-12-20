@@ -27,7 +27,7 @@ it.each([
 });
 
 const { logger, makeStorePath } = setupCronServiceSuite({
-  prefix: "o-cron-initial-delivery-",
+  prefix: "aurotrone-cron-initial-delivery-",
 });
 
 describe("CronService initial delivery", () => {

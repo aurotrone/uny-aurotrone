@@ -194,7 +194,7 @@ describe("actor transcript context replica", () => {
     const retained = advance(seed(undefined, hot, prepared, limits), appended);
     const rewritten = {
       ...event,
-      message: { ...event.message, __o: { steerTargetRunId: "x".repeat(512 * 1024) } },
+      message: { ...event.message, __aurotrone: { steerTargetRunId: "x".repeat(512 * 1024) } },
     };
     const postimage = structuredClone(appended.receipt.postimage);
     postimage.transcript.version.updatedAt = 3;

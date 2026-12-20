@@ -3,7 +3,7 @@ import { beforeAll, expect, it, onTestFinished } from "vitest";
 import { bindGatewayControlUiIngressHost } from "../gateway/remote-control-ui-ingress-host.js";
 import type { GatewayRequestContext } from "../gateway/server-methods/types.js";
 import { trackAsyncWork } from "../shared/async-work-scope.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { expectCollected } from "../test-utils/retention.js";
 import type {
   GatewayControlUiIngressOpenOptionsV2,
@@ -18,10 +18,10 @@ import { bindGatewayContextResolver } from "./runtime/gateway-request-scope.js";
 import type { PluginRuntime } from "./runtime/types.js";
 import { startPluginServices, type PluginServicesHandle } from "./services.test-support.js";
 import { createPluginRecord } from "./status.test-helpers.js";
-import type { OPluginServiceContext } from "./types.js";
+import type { AurotronePluginServiceContext } from "./types.js";
 
 beforeAll(async () => {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "ingress-capability",
     layout: "state-only",
   });
@@ -54,7 +54,7 @@ async function fixture(recordOptions: Partial<PluginRecord> = {}) {
     admissionSignal: new AbortController().signal,
   });
   markPluginRegistryActive(registry);
-  let serviceContext: OPluginServiceContext | undefined;
+  let serviceContext: AurotronePluginServiceContext | undefined;
   registry.services.push({
     id: "ingress-service",
     pluginId: record.id,

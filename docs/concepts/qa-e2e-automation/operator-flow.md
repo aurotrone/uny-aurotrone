@@ -93,13 +93,13 @@ changing diagnostics instrumentation.
 `qa:otel:smoke` starts a local OTLP/HTTP receiver, runs a minimal QA-channel
 agent turn, then asserts traces, metrics, and logs are exported. It decodes
 the exported protobuf trace spans and checks the release-critical shape:
-`o.run`, `o.harness.run`, a latest GenAI semantic-convention
-model-call span, `o.context.assembled`, and `o.message.delivery`
+`aurotrone.run`, `aurotrone.harness.run`, a latest GenAI semantic-convention
+model-call span, `aurotrone.context.assembled`, and `aurotrone.message.delivery`
 must all be present. The smoke forces
 `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental`, so the model-call
 span must use the `{gen_ai.operation.name} {gen_ai.request.model}` name; model
 calls must not export `StreamAbandoned` on successful turns; raw diagnostic
-IDs and `o.content.*` attributes must stay out of the trace. The scenario
+IDs and `aurotrone.content.*` attributes must stay out of the trace. The scenario
 prompt asks the model to reply with a fixed marker and to withhold a fixed
 secret string; the raw OTLP payloads must not contain either, or the QA
 session key derived from the scenario id. It writes `otel-smoke-summary.json`

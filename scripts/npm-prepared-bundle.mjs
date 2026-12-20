@@ -34,10 +34,10 @@ import { isRecord } from "./lib/record-shared.mjs";
 import { resolveReleaseTagPackageIdentity } from "./lib/release-version.mjs";
 import { runReleaseToolingGh } from "./release-tooling-identity.mjs";
 
-export const NPM_PACKAGE_PRODUCER_WORKFLOW = ".github/workflows/o-npm-preflight.yml";
-export const PREPARED_NPM_BUNDLE_SCHEMA = "o.prepared-npm-bundle/v1";
-export const QUALIFIED_NPM_PREFLIGHT_SCHEMA = "o.qualified-npm-preflight/v1";
-export const SEALED_NPM_PREFLIGHT_SCHEMA = "o.sealed-npm-preflight/v1";
+export const NPM_PACKAGE_PRODUCER_WORKFLOW = ".github/workflows/aurotrone-npm-preflight.yml";
+export const PREPARED_NPM_BUNDLE_SCHEMA = "aurotrone.prepared-npm-bundle/v1";
+export const QUALIFIED_NPM_PREFLIGHT_SCHEMA = "aurotrone.qualified-npm-preflight/v1";
+export const SEALED_NPM_PREFLIGHT_SCHEMA = "aurotrone.sealed-npm-preflight/v1";
 const BUILD_ONLY_VALIDATION = Object.freeze({
   mode: "build-only",
   skipped: Object.freeze(["source", "sdk", "dependencies", "contents"]),
@@ -53,9 +53,9 @@ export function isBuildOnlyNpmPreflight(manifest) {
     !Object.hasOwn(manifest, "dependencyEvidenceManifest")
   );
 }
-export const NPM_SOURCE_CHECK_SCHEMA = "o.npm-source-check/v1";
-export const NPM_QUALIFICATION_PROOF_SCHEMA = "o.npm-qualification-proof/v1";
-const PACKAGE_MANIFEST_SCHEMA = "o.npm-package-bundle/v1";
+export const NPM_SOURCE_CHECK_SCHEMA = "aurotrone.npm-source-check/v1";
+export const NPM_QUALIFICATION_PROOF_SCHEMA = "aurotrone.npm-qualification-proof/v1";
+const PACKAGE_MANIFEST_SCHEMA = "aurotrone.npm-package-bundle/v1";
 const PREPARE_JOB_NAME = "Prepare publishable npm package";
 const VERIFY_JOB_NAME = "Qualify prepared npm package";
 const SOURCE_JOB_NAME = "Check npm release source";
@@ -65,7 +65,7 @@ const QUALIFICATION_JOB_NAMES = {
   contents: "Check npm package contents",
 };
 const CALLER_WORKFLOWS = new Set([
-  ".github/workflows/o-npm-release.yml",
+  ".github/workflows/aurotrone-npm-release.yml",
   ".github/workflows/full-release-validation.yml",
   ".github/workflows/full-release-candidate.yml",
   ".github/workflows/full-release-artifacts.yml",
@@ -254,7 +254,7 @@ export function validatePreparedNpmBundleDescriptor({
   validateArtifact(
     artifact,
     producer,
-    `o-npm-package-${producer.runId}-${producer.runAttempt}`,
+    `aurotrone-npm-package-${producer.runId}-${producer.runAttempt}`,
   );
   return descriptor;
 }
@@ -722,7 +722,7 @@ async function verifyNpmQualificationProof({
   validateArtifact(
     proof.artifact,
     proof.producer,
-    `o-npm-${kind}-proof-${proof.producer.runId}-${proof.producer.runAttempt}`,
+    `aurotrone-npm-${kind}-proof-${proof.producer.runId}-${proof.producer.runAttempt}`,
   );
   if (
     !Array.isArray(proof.files) ||
@@ -976,7 +976,7 @@ export function prepareNpmPackageBundle({
       [
         "--import",
         join(sourceDir, "scripts/tsx.mjs"),
-        join(sourceDir, "scripts/prepare-o-npm-shrinkwrap.ts"),
+        join(sourceDir, "scripts/prepare-aurotrone-npm-shrinkwrap.ts"),
         aiTarballPath,
       ],
       { cwd: sourceDir, stdio: "inherit" },

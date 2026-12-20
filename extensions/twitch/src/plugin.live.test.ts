@@ -1,6 +1,6 @@
 import { StaticAuthProvider } from "@twurple/auth";
 import { ChatClient } from "@twurple/chat";
-import { runPassiveAccountLifecycle } from "o/plugin-sdk/channel-outbound";
+import { runPassiveAccountLifecycle } from "aurotrone/plugin-sdk/channel-outbound";
 import { describe, expect, it } from "vitest";
 
 const LIVE = process.env.TWITCH_LIVE_TEST === "1";

@@ -8,18 +8,18 @@ import {
   replaceSessionEntrySync,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  getOAgentDatabaseIfOpen,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { runOAgentWorkerWrite } from "../../state/o-agent-write-admission.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  getAurotroneAgentDatabaseIfOpen,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
 import { prepareUserProfileRoleAuthority } from "../../state/user-channel-identity-operations.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { boardStore } from "../board-store.js";
 import { progressCardStore } from "../progress-card-store.js";
 import { handleGatewayRequest } from "../server-methods.js";
@@ -54,9 +54,9 @@ it.each([
   ...variants("narrow-allow", ["board.update", "board.widget.put"]),
   ...variants("narrow-replaced", ["board.update", "board.widget.put"]),
 ])("queues registered $method behind a native reservation ($change)", ({ method, change }) =>
-  withOTestState(stateOptions, async () => {
+  withAurotroneTestState(stateOptions, async () => {
     const cold = change === "abort";
-    let cfg: OConfig = {
+    let cfg: AurotroneConfig = {
       ...rolePolicyConfig(),
       agents: { ownership: "explicit", entries: { main: {}, work: {} } },
     };
@@ -87,15 +87,15 @@ it.each([
           })
         : undefined;
     const previousWidget = previous?.widgets[0];
-    const database = openOAgentDatabase({ agentId: target.agentId });
+    const database = openAurotroneAgentDatabase({ agentId: target.agentId });
     if (method === "progressCard.put") {
       database.db.exec("DROP TABLE session_progress_cards;");
     }
     if (cold) {
-      await closeOAgentDatabaseByPathAsync(database.path);
+      await closeAurotroneAgentDatabaseByPathAsync(database.path);
     }
     const readRows = (sql: string, ...bindings: string[]) =>
-      withOAgentDatabaseReadOnly(({ db }) => db.prepare(sql).all(...bindings), database);
+      withAurotroneAgentDatabaseReadOnly(({ db }) => db.prepare(sql).all(...bindings), database);
     const databaseState = () => ({
       tables: readRows(
         "SELECT name FROM sqlite_schema WHERE type = 'table' AND name IN ('board_widgets', 'board_tabs', 'session_progress_cards') ORDER BY name",
@@ -181,7 +181,7 @@ it.each([
       extraHandlers: {
         ...handlers,
         [method]: async (invocation) => {
-          const { mutationRequest: pendingMutation } = await runOAgentWorkerWrite(
+          const { mutationRequest: pendingMutation } = await runAurotroneAgentWorkerWrite(
             database,
             async () => {
               const mutationRequest = Promise.resolve(handler(invocation));
@@ -258,7 +258,7 @@ it.each([
       expectUnchanged();
       expect(fs.existsSync(replacementPath)).toBe(false);
       if (cold) {
-        expect(getOAgentDatabaseIfOpen(database)).toBeUndefined();
+        expect(getAurotroneAgentDatabaseIfOpen(database)).toBeUndefined();
       }
       return;
     }

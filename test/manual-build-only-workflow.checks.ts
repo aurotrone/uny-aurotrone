@@ -34,7 +34,7 @@ const artifactJobs = [
 function context(rerunGroup: string, readiness: "success" | "skipped" | "failure" = "skipped") {
   return {
     eventName: "workflow_dispatch" as const,
-    repository: "o/o",
+    repository: "aurotrone/aurotrone",
     runAttempt: 1,
     inputs: {
       rerun_group: rerunGroup,
@@ -164,7 +164,7 @@ it("build-only always acquires the exact sealed candidate even when external val
     source.indexOf("release_artifact_required=false"),
     source.indexOf("\nrequired=false", source.indexOf("release_artifact_required=false")),
   );
-  for (const packageSpec of ["", "o@2026.11.9"]) {
+  for (const packageSpec of ["", "aurotrone@2026.11.9"]) {
     const result = spawnSync(
       "/bin/bash",
       ["-c", `${branch}\nprintf '%s' "$release_artifact_required"`],

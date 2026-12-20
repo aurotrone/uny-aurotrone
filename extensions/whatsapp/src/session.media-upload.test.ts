@@ -13,7 +13,7 @@ import {
   PROXY_FIXTURE_CERTIFICATE,
   PROXY_FIXTURE_KEY,
   useAutoCleanupTempDirTracker,
-} from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/test-env";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockBaileys } from "../../../test/mocks/baileys.js";
 import { createWaSocket } from "./session.js";
@@ -163,7 +163,7 @@ describe("WhatsApp session media upload", () => {
   beforeAll(async () => {
     originalCas = tls.getCACertificates("default");
     tls.setDefaultCACertificates([...originalCas, PROXY_FIXTURE_CERTIFICATE]);
-    const fixtureDir = suiteTempDirs.make("o-whatsapp-upload-ca-");
+    const fixtureDir = suiteTempDirs.make("aurotrone-whatsapp-upload-ca-");
     proxyCaFile = path.join(fixtureDir, "proxy-ca.pem");
     wrongProxyCaFile = path.join(fixtureDir, "wrong-ca.pem");
     await fs.writeFile(proxyCaFile, proxyCertificate);
@@ -220,7 +220,7 @@ describe("WhatsApp session media upload", () => {
   });
 
   async function createUploadSession() {
-    const authDir = tempDirs.make("o-whatsapp-upload-auth-");
+    const authDir = tempDirs.make("aurotrone-whatsapp-upload-auth-");
     await createWaSocket(false, false, { authDir });
     const options = vi.mocked(baileys.makeWASocket).mock.calls.at(-1)?.[0];
     if (!options) {

@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import * as stateDb from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import * as stateDb from "../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { executeDevicePairingRead as read } from "./device-pairing-read.kernel.js";
 import * as rowMapping from "./device-pairing-row-mapping.js";
@@ -25,7 +25,7 @@ import {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let baseDir: string;
-let database: ReturnType<typeof stateDb.openOStateDatabase>;
+let database: ReturnType<typeof stateDb.openAurotroneStateDatabase>;
 let initial: DevicePairingStoreState;
 let env: SqliteWorkerStateContext["environment"];
 const emptyState: DevicePairingStoreState = { pendingById: {}, pairedByDeviceId: {} };
@@ -43,7 +43,7 @@ function trackReads(patterns: Record<string, RegExp>) {
 }
 
 function write<T>(operate: () => T): T {
-  return stateDb.runOStateWriteTransaction(operate, { database, env });
+  return stateDb.runAurotroneStateWriteTransaction(operate, { database, env });
 }
 
 function lookup(deviceId = "node") {
@@ -61,7 +61,7 @@ function expectTransaction(operate: () => unknown, rollback: boolean, message: s
 beforeEach(() => {
   baseDir = tempDirs.make("device-pairing-cache-");
   env = { ...process.env, AUROTRONE_STATE_DIR: baseDir };
-  database = stateDb.openOStateDatabase({ env });
+  database = stateDb.openAurotroneStateDatabase({ env });
   initial = { pendingById: {}, pairedByDeviceId: { node: { ...nodeRecord } } };
   persistState(initial, baseDir, "both");
   expect(loadState(baseDir)).toEqual(initial);
@@ -73,7 +73,7 @@ afterEach(async () => {
   }
   restorers.clear();
   vi.restoreAllMocks();
-  await closeOStateDatabaseByPathAsync(database.path);
+  await closeAurotroneStateDatabaseByPathAsync(database.path);
 });
 
 test("invalidates retained pairing rows after a worker commit without freshness probes", async () => {
@@ -138,8 +138,8 @@ test.each(["cleanup failure", "module copy", "reopened connection"])(
   "reloads committed pairing state after %s",
   async (trigger) => {
     if (trigger === "cleanup failure") {
-      const runTransaction = stateDb.runOStateWriteTransaction;
-      vi.spyOn(stateDb, "runOStateWriteTransaction").mockImplementationOnce((...args) => {
+      const runTransaction = stateDb.runAurotroneStateWriteTransaction;
+      vi.spyOn(stateDb, "runAurotroneStateWriteTransaction").mockImplementationOnce((...args) => {
         runTransaction(...args);
         throw new Error("post-commit cleanup failed");
       });
@@ -152,8 +152,8 @@ test.each(["cleanup failure", "module copy", "reopened connection"])(
       expect(other.loadDevicePairingStoreState).not.toBe(loadState);
       other.persistDevicePairingStoreState(emptyState, baseDir, "paired");
     } else {
-      await closeOStateDatabaseByPathAsync(database.path);
-      const reopened = stateDb.openOStateDatabase({ env });
+      await closeAurotroneStateDatabaseByPathAsync(database.path);
+      const reopened = stateDb.openAurotroneStateDatabase({ env });
       expect(reopened.db === database.db).toBe(false);
       persistState(emptyState, baseDir, "paired");
     }

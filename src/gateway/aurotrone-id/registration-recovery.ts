@@ -1,13 +1,13 @@
 import { isDeepStrictEqual } from "node:util";
-import { parseAuroDescriptor } from "../../../packages/o-id-protocol/src/index.js";
-import type { OIdAuthority } from "./authority.js";
+import { parseAuroDescriptor } from "../../../packages/aurotrone-id-protocol/src/index.js";
+import type { AurotroneIdAuthority } from "./authority.js";
 import { DiscoveryRequestError, type DiscoveryClient } from "./discovery-client.js";
 import { isRetryableDiscoveryError, type PublishOutcome } from "./publisher.js";
 
 type Failure = Extract<PublishOutcome, { state: "failed" }>;
 
 export async function reconcileRegistration(
-  authority: OIdAuthority,
+  authority: AurotroneIdAuthority,
   client: DiscoveryClient,
   registering = false,
 ): Promise<Failure | undefined> {

@@ -42,8 +42,8 @@ if (baseline) {
 }
 const { applyTranscriptPlanStatistics, captureTranscriptSql, seedTranscriptPlanStatsFixture } =
   await import("../../test/helpers/transcript-plan-stats.js");
-const { openOAgentDatabase, runOAgentWriteTransaction } =
-  await import("../../src/state/o-agent-db.js");
+const { openAurotroneAgentDatabase, runAurotroneAgentWriteTransaction } =
+  await import("../../src/state/aurotrone-agent-db.js");
 const { requireNativeSqliteDatabase } = await import("../../src/test-utils/native-sqlite.js");
 const { cleanupSessionStateForTest } =
   await import("../../src/test-utils/session-state-cleanup.js");
@@ -84,7 +84,7 @@ const stateDir = mkdtempSync(path.resolve(".local/transcript-plan-stats-"));
 const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
 const scope = { agentId: "synthetic", sessionId: "long", sessionKey: "agent:synthetic:long", env };
 try {
-  const database = openOAgentDatabase({ agentId: scope.agentId, env });
+  const database = openAurotroneAgentDatabase({ agentId: scope.agentId, env });
   const db = requireNativeSqliteDatabase(database.db);
   const count = 20_000;
   const events = seedTranscriptPlanStatsFixture(db, count);
@@ -165,7 +165,7 @@ try {
       }),
     "suffix-full": () => {
       try {
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (current) => {
             replaceSqliteTranscriptSuffixInTransaction(
               current,

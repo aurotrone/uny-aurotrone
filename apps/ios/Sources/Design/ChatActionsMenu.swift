@@ -1,5 +1,5 @@
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import SwiftUI
 
 /// The chat header's "more" menu. Its chat items make the same writes as the row menus in the sidebar and on
@@ -45,7 +45,7 @@ struct ChatActionsMenu: View {
     }
 
     @Environment(NodeAppModel.self) private var appModel
-    let viewModel: OChatViewModel?
+    let viewModel: AurotroneChatViewModel?
     let isMainChat: Bool
     let hasInfoPage: Bool
     let isDisabled: Bool
@@ -58,7 +58,7 @@ struct ChatActionsMenu: View {
     @State private var draftText = ""
     @State private var errorText: String?
 
-    private var session: OChatSessionEntry? {
+    private var session: AurotroneChatSessionEntry? {
         guard let viewModel, !viewModel.isNewChatDraft else { return nil }
         guard let row = viewModel.activeSessionEntry() else { return nil }
         return self.appModel.displayedSidebarPins?.project(row) ?? row
@@ -91,9 +91,9 @@ struct ChatActionsMenu: View {
             Image(systemName: "ellipsis")
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(.primary)
-                .AurotroneToolbarGlyphScale()
-                .frame(width: OProMetric.compactControlSize, height: OProMetric.compactControlSize)
-                .AurotroneToolbarHitTarget()
+                .openAuroToolbarGlyphScale()
+                .frame(width: AurotroneProMetric.compactControlSize, height: AurotroneProMetric.compactControlSize)
+                .openAuroToolbarHitTarget()
                 .contentShape(Rectangle())
         }
         .menuIndicator(.hidden)
@@ -165,7 +165,7 @@ struct ChatActionsMenu: View {
         case .contextUsage:
             if let viewModel, let usage = viewModel.contextUsage {
                 Menu {
-                    OChatContextUsageMenuItems(
+                    AurotroneChatContextUsageMenuItems(
                         usage: usage,
                         canCompact: viewModel.canRequestSessionCompact,
                         onCompact: viewModel.requestSessionCompact)
@@ -230,7 +230,7 @@ struct ChatActionsMenu: View {
     }
 
     private func perform(
-        _ operation: @escaping (any OChatTransport) async throws -> Void)
+        _ operation: @escaping (any AurotroneChatTransport) async throws -> Void)
     {
         Task {
             do {

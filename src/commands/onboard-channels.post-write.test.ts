@@ -8,15 +8,15 @@ import {
   createChannelSetupHooks,
 } from "../flows/channel-setup.js";
 import { commitConfigWithPendingPluginInstalls } from "../plugins/install-record-commit.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { writeWizardConfigFile } from "../wizard/setup.shared.js";
 
 type AfterConfigWritten = NonNullable<ChannelSetupWizardAdapter["afterConfigWritten"]>;
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 let runtime: ReturnType<typeof createExitThrowingRuntime>;
 let hooks: ReturnType<typeof createChannelSetupHooks>;
 beforeEach(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "post-write",
     layout: "split",
     scenario: "minimal",

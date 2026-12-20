@@ -1,4 +1,4 @@
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { resolveStateDir } from "../state-dir.js";
 import { resolveSqliteScope, toDatabaseOptions } from "./session-accessor.sqlite-scope.js";
 import { withSessionActorStorage } from "./session-actor-storage-acquisition.js";
@@ -35,7 +35,7 @@ export async function readSessionMembersInWorker(
   const env = { ...(resolved.env ?? process.env) };
   env.AUROTRONE_STATE_DIR = resolveStateDir(env);
   const options = toDatabaseOptions({ ...resolved, env });
-  const databasePath = resolveOAgentSqlitePath(options);
+  const databasePath = resolveAurotroneAgentSqlitePath(options);
   return await withSessionStoreReaderInWorker(
     { agentId: options.agentId, storePath: databasePath, env },
     ({ reader, continuation }) =>

@@ -1,5 +1,5 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolvePluginCapabilityProvider,
   resolvePluginCapabilityProviders,
@@ -38,7 +38,7 @@ export function resolveNamedRealtimeVoiceProvider(
 }
 
 export function listRealtimeVoiceProviders(
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   additionalProviderIds?: readonly string[],
   providerConfigs: ProviderConfigs | undefined = cfg?.talk?.realtime?.providers,
 ): RealtimeVoiceProviderPlugin[] {
@@ -69,7 +69,7 @@ export function listRealtimeVoiceProviders(
 
 export function getRealtimeVoiceProvider(
   providerId: string | undefined,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   providerConfigs: ProviderConfigs | undefined = cfg?.talk?.realtime?.providers,
 ): RealtimeVoiceProviderPlugin | undefined {
   const normalized = normalizeRealtimeVoiceProviderId(providerId);
@@ -86,7 +86,7 @@ export function getRealtimeVoiceProvider(
 
 export function canonicalizeRealtimeVoiceProviderId(
   providerId: string | undefined,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ): RealtimeVoiceProviderId | undefined {
   const normalized = normalizeRealtimeVoiceProviderId(providerId);
   if (!normalized) {

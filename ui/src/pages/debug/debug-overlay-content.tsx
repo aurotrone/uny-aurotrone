@@ -282,7 +282,7 @@ function Content(
 type Props = { context: ApplicationContext | undefined; minimized: boolean };
 
 export const DebugOverlayContent = defineSolidBridge<Props>(
-  "o-debug-overlay-content",
+  "aurotrone-debug-overlay-content",
   (props, host) => {
     const inherited = useOptionalApplication();
     return (

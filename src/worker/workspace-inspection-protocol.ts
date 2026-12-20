@@ -9,7 +9,7 @@ import {
 } from "../../packages/gateway-protocol/src/schema/sessions.js";
 import { WORKSPACE_DOWNLOAD_CHUNK_BYTES } from "../gateway/workspace-file-limits.js";
 
-export const WORKSPACE_INSPECTION_COMMAND = "o-internal-workspace-inspect";
+export const WORKSPACE_INSPECTION_COMMAND = "aurotrone-internal-workspace-inspect";
 export const WORKSPACE_INSPECTION_MAX_BYTES = 2 * 1024 * 1024;
 
 export function isWorkspaceInspectionCommand(argv: readonly string[]): boolean {

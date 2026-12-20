@@ -51,7 +51,7 @@ describe("shrink-ratchet", () => {
   it.each(["sha1", "sha256"])(
     "requires an exact %s commit and benchmarks the selected checkout",
     (format) => {
-      const { root, git } = gitRepo("o-ratchet-benchmark-", format);
+      const { root, git } = gitRepo("aurotrone-ratchet-benchmark-", format);
       fs.mkdirSync(path.join(root, "src"));
       fs.writeFileSync(path.join(root, "src/value.ts"), "export const value = 1;\n");
       git("add", ".");
@@ -90,7 +90,7 @@ describe("shrink-ratchet", () => {
     (namespace) => {
       vi.stubEnv("GIT_NO_REPLACE_OBJECTS", undefined);
       vi.stubEnv("GIT_REPLACE_REF_BASE", namespace);
-      const { root, git } = gitRepo("o-ratchet-replace-");
+      const { root, git } = gitRepo("aurotrone-ratchet-replace-");
       const original = "original\n";
       const replacement = "replaced\n";
       fs.writeFileSync(path.join(root, "source.ts"), original);
@@ -118,7 +118,7 @@ describe("shrink-ratchet", () => {
   it.each(["sha1", "sha256"])("reuses captured text only for identical %s blobs", (format) => {
     vi.stubEnv("GIT_REPLACE_REF_BASE", undefined);
     vi.stubEnv("GIT_NAMESPACE", undefined);
-    const { root, git } = gitRepo("o-ratchet-reuse-", format);
+    const { root, git } = gitRepo("aurotrone-ratchet-reuse-", format);
     git("config", "core.autocrlf", "false");
     const texts = new Map([
       ["changed.ts", "original\n"],
@@ -164,7 +164,7 @@ describe("shrink-ratchet", () => {
   });
 
   it("does not reuse blobs through lossy filename decoding", () => {
-    const { root } = gitRepo("o-ratchet-filename-");
+    const { root } = gitRepo("aurotrone-ratchet-filename-");
     const text = "export const value = 1;\n";
     const blob = execFileSync("git", ["hash-object", "-w", "--stdin"], {
       cwd: root,
@@ -195,7 +195,7 @@ describe("shrink-ratchet", () => {
   it.each([false, true])(
     "rejects missing paths resembling batch headers with captured=%s",
     (captured) => {
-      const { root } = gitRepo("o-shrink-ratchet-missing-");
+      const { root } = gitRepo("aurotrone-shrink-ratchet-missing-");
       const file = "src/missing blob 0\n\n.ts";
       expect(() =>
         ratchet.loadRatchetSources(root, [file], "", captured ? new Map([[file, ""]]) : undefined),
@@ -211,13 +211,13 @@ describe("shrink-ratchet", () => {
   });
 
   it("loads worktree, index, and reference snapshots beyond the Git pipe limit", () => {
-    const { root, git } = gitRepo("o-shrink-ratchet-git-");
+    const { root, git } = gitRepo("aurotrone-shrink-ratchet-git-");
     const baselinePath = "baseline.txt";
     const absolutePath = path.join(root, baselinePath);
     const padding = `#${"x".repeat(2 * 1024 * 1024)}\n`;
     fs.writeFileSync(absolutePath, padding + "1\n");
     git("add", baselinePath);
-    git("-c", "user.name=Aurotrone", "-c", "user.email=test@o.local", "commit", "-m", "base");
+    git("-c", "user.name=Aurotrone", "-c", "user.email=test@aurotrone.local", "commit", "-m", "base");
     fs.writeFileSync(absolutePath, padding + "2\n");
     git("add", baselinePath);
     fs.writeFileSync(absolutePath, padding + "3\n");

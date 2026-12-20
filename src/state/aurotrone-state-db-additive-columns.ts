@@ -178,7 +178,7 @@ export const ORDERED_STARTUP_ADDITIVE_STATE_COLUMNS = {
   ],
   workerEnvironments: [
     ["worker_environments", "bootstrap_bundle_hash TEXT"],
-    ["worker_environments", "bootstrap_o_version TEXT"],
+    ["worker_environments", "bootstrap_aurotrone_version TEXT"],
     ["worker_environments", "bootstrap_protocol_features_json TEXT"],
     ["worker_environments", "bootstrap_install_kind TEXT"],
     ["worker_environments", "owner_epoch INTEGER NOT NULL DEFAULT 0 CHECK (owner_epoch >= 0)"],

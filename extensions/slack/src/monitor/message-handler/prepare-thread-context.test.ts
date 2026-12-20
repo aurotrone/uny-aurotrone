@@ -1,6 +1,6 @@
 import type { App } from "@slack/bolt";
-import { resolveEnvelopeFormatOptions } from "o/plugin-sdk/channel-inbound";
-import type { ContextVisibilityMode, OConfig } from "o/plugin-sdk/config-contracts";
+import { resolveEnvelopeFormatOptions } from "aurotrone/plugin-sdk/channel-inbound";
+import type { ContextVisibilityMode, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SlackMessageEvent } from "../../types.js";
 import * as mediaModule from "../media.js";
@@ -12,7 +12,7 @@ import {
 } from "./prepare.test-helpers.js";
 
 describe("resolveSlackThreadContextData", () => {
-  const storeFixture = createSlackSessionStoreFixture("o-slack-thread-context-");
+  const storeFixture = createSlackSessionStoreFixture("aurotrone-slack-thread-context-");
 
   afterEach(() => {
     vi.restoreAllMocks();
@@ -22,7 +22,7 @@ describe("resolveSlackThreadContextData", () => {
     return createInboundSlackTestContext({
       cfg: {
         channels: { slack: { enabled: true, replyToMode: "all", groupPolicy: "open" } },
-      } as OConfig,
+      } as AurotroneConfig,
       appClient: { conversations: { replies: params.replies } } as App["client"],
       defaultRequireMention: false,
       replyToMode: "all",
@@ -115,7 +115,7 @@ describe("resolveSlackThreadContextData", () => {
       allowFromLower: params.allowFromLower,
       allowNameMatching: params.allowNameMatching,
       contextVisibilityMode: params.contextVisibilityMode ?? "allowlist",
-      envelopeOptions: resolveEnvelopeFormatOptions({} as OConfig),
+      envelopeOptions: resolveEnvelopeFormatOptions({} as AurotroneConfig),
       effectiveDirectMedia: null,
     });
 

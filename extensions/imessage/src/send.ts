@@ -1,33 +1,33 @@
 import { constants, accessSync } from "node:fs";
 import { basename } from "node:path";
-import type { ChannelApprovalKind } from "o/plugin-sdk/approval-handler-runtime";
-import { addApprovalReactionHintToText } from "o/plugin-sdk/approval-reaction-runtime";
-import type { ExecApprovalReplyDecision } from "o/plugin-sdk/approval-reply-runtime";
+import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
+import { addApprovalReactionHintToText } from "aurotrone/plugin-sdk/approval-reaction-runtime";
+import type { ExecApprovalReplyDecision } from "aurotrone/plugin-sdk/approval-reply-runtime";
 import {
   createChannelPartialDeliveryError,
   type MediaPlaceholderTextFact,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import {
   createMessageReceiptFromOutboundResults,
   type MessageReceipt,
   type MessageReceiptSourceResult,
-} from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveMarkdownTableMode } from "o/plugin-sdk/markdown-table-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
 import {
   extractOriginalFilename,
   kindFromMime,
   resolveOutboundAttachmentFromUrl,
   type OutboundMediaAccess,
-} from "o/plugin-sdk/media-runtime";
-import { requireRuntimeConfig } from "o/plugin-sdk/plugin-config-runtime";
-import { sleep as delay } from "o/plugin-sdk/runtime-env";
-import { normalizeOptionalString as stringValue } from "o/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredOTmpDir, withTempWorkspace } from "o/plugin-sdk/temp-path";
+} from "aurotrone/plugin-sdk/media-runtime";
+import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import { sleep as delay } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeOptionalString as stringValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredAurotroneTmpDir, withTempWorkspace } from "aurotrone/plugin-sdk/temp-path";
 import {
   convertMarkdownTables,
   stripInlineDirectiveTagsForDelivery,
-} from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/text-chunking";
 import {
   hasExclusiveIMessageLocalDatabase,
   resolveIMessageAccount,
@@ -98,7 +98,7 @@ type IMessageSendOpts = IMessageSendHandoff & {
   timeoutMs?: number;
   chatId?: number;
   client?: IMessageRpcClient;
-  config: OConfig;
+  config: AurotroneConfig;
   account?: ResolvedIMessageAccount;
   approvalPrompt?: IMessageApprovalPromptBinding;
   onDeliveryResult?: (result: IMessageDeliveryProgress) => Promise<void> | void;
@@ -191,7 +191,7 @@ async function withOriginalIMessageAttachmentPath<T>(
     return await send(filePath);
   }
   return await withTempWorkspace(
-    { rootDir: resolvePreferredOTmpDir(), prefix: "o-imessage-outbound-" },
+    { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "aurotrone-imessage-outbound-" },
     async (workspace) => await send(await workspace.copyIn(filename, filePath)),
   );
 }
@@ -251,7 +251,7 @@ async function sendMessageIMessageForAccount(
   to: string,
   text: string,
   opts: IMessageSendOpts,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   account: ResolvedIMessageAccount,
 ): Promise<IMessageSendResult> {
   const cliPath = opts.cliPath?.trim() || account.config.cliPath?.trim() || "imsg";

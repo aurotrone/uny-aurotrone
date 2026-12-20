@@ -8,7 +8,7 @@ import {
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
 import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { logWarn } from "../logger.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import {
@@ -216,7 +216,7 @@ export function buildBundleMcpToolsFromCatalog(params: {
       !sessionDeniedOnly &&
       !appOnly &&
       !tool.oauthConnectBootstrap &&
-      !tool.excludedFromOCatalog
+      !tool.excludedFromAurotroneCatalog
         ? {
             alwaysLoadedRank: rank < 0 ? Number.MAX_SAFE_INTEGER : rank,
             alwaysLoadedPluginId: owner.id,
@@ -234,8 +234,8 @@ export function buildBundleMcpToolsFromCatalog(params: {
         operation: "tool",
         ...(instructions ? { instructions } : {}),
         ...(tool.oauthConnectBootstrap ? { oauthConnectBootstrap: true } : {}),
-        ...(tool.excludedFromOCatalog || appOnly
-          ? { excludedFromOCatalog: true }
+        ...(tool.excludedFromAurotroneCatalog || appOnly
+          ? { excludedFromAurotroneCatalog: true }
           : {}),
         ...(tool.deniedBySession ? { deniedBySession: true } : {}),
         ...(tool.closedWorld ? { closedWorld: true } : {}),
@@ -682,7 +682,7 @@ export async function materializeBundleMcpToolsForRun(params: {
 export async function createBundleMcpToolRuntime(params: {
   workspaceDir: string;
   agentDir?: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   excludeServerNames?: ReadonlySet<string>;
   reservedToolNames?: Iterable<string>;
   safeServerNamesByServer?: ReadonlyMap<string, string>;

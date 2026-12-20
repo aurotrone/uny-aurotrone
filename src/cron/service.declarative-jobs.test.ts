@@ -10,7 +10,7 @@ import type { CronAddOptions } from "./service/state.js";
 import { loadCronStore } from "./store.js";
 import type { CronJob, CronJobCreate } from "./types.js";
 
-const { logger, makeStorePath } = setupCronServiceSuite({ prefix: "o-cron-declarative-" });
+const { logger, makeStorePath } = setupCronServiceSuite({ prefix: "aurotrone-cron-declarative-" });
 const services = new Set<CronService>();
 afterEach(() => {
   services.forEach((service) => service.stop());

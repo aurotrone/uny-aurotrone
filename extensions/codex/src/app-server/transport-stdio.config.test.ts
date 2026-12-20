@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
 import { withEphemeralCodexAuthStore } from "./auth-start-options.js";
 import { CodexAppServerClient } from "./client.js";
@@ -86,7 +86,7 @@ async function readNativeConfig(startOptions: CodexAppServerStartOptions, env: N
     const initialized = await client.request<CodexInitializeResponse>(
       "initialize",
       {
-        clientInfo: { name: "o_config_test", version: "1.0.0" },
+        clientInfo: { name: "aurotrone_config_test", version: "1.0.0" },
         capabilities: { experimentalApi: true },
       },
       { timeoutMs: Math.max(1, deadline - performance.now()) },
@@ -109,7 +109,7 @@ describe("Codex stdio effective configuration", () => {
     if (mode.startsWith("shell") && process.platform === "win32") {
       context.skip();
     }
-    await withTempDir("o-codex-config-", async (dir) => {
+    await withTempDir("aurotrone-codex-config-", async (dir) => {
       const root = await fs.realpath(dir);
       const state = await createCodexNativeTestState(root);
       const { cwd, codexHome, env } = state;

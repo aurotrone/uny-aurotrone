@@ -6,7 +6,7 @@ import {
   sqliteStringSetEntries,
 } from "../../infra/kysely-sync.js";
 import { isPostgresSqlConnection, type EngineConnection } from "../../infra/sql-connection.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { chunkItems } from "../../utils/chunk-items.js";
 import type { SessionTranscriptStats } from "./session-accessor.sqlite-contract.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope-helpers.js";
@@ -108,19 +108,19 @@ const transcriptStatsQuery = createSqliteQueryCache((database: EngineConnection)
 });
 
 export function readTranscriptStatsBatchFromDatabase(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionIds: readonly string[],
   options: { includeGeneration: true },
 ): Array<
   SessionTranscriptStats & { generation: string | null; cold: boolean; sessionKey: string | null }
 >;
 export function readTranscriptStatsBatchFromDatabase(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionIds: readonly string[],
   options?: { includeGeneration?: false },
 ): SessionTranscriptStats[];
 export function readTranscriptStatsBatchFromDatabase(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionIds: readonly string[],
   options: { includeGeneration?: boolean } = {},
 ): Array<
@@ -158,7 +158,7 @@ export function readTranscriptStatsBatchFromDatabase(
 }
 
 export function readTranscriptStatsFromDatabase(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
 ): SessionTranscriptStats {
   return readTranscriptStatsBatchFromDatabase(database, [sessionId])[0]!;

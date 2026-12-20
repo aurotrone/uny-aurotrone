@@ -11,14 +11,14 @@ import type { RetainedWorkerTransactionAdmission } from "../../infra/sqlite-work
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import * as workerStore from "../../infra/sqlite-worker-store.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { createODatabaseMaintenanceScope } from "../../state/o-state-db-async-lifecycle.js";
-import * as databaseMaintenance from "../../state/o-state-db-async-lifecycle.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
+import * as databaseMaintenance from "../../state/aurotrone-state-db-async-lifecycle.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { replaceSessionEntrySync } from "./session-accessor.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import type { SqliteSessionReclamationPlan } from "./session-accessor.sqlite-lifecycle-types.js";
@@ -125,7 +125,7 @@ export function maintenancePolicy(
   });
 }
 
-export function maintenanceFixture(state: OTestState) {
+export function maintenanceFixture(state: AurotroneTestState) {
   const storePath = path.join(state.sessionsDir(), "sessions.json");
   const scope = (sessionKey: string) => ({ sessionKey, storePath });
   const seed = (
@@ -155,11 +155,11 @@ export function maintenanceFixture(state: OTestState) {
   return { state, storePath, scope, seed, databaseOptions, plan };
 }
 
-export function maintenancePreparationFixture(state: OTestState) {
+export function maintenancePreparationFixture(state: AurotroneTestState) {
   const fixture = maintenanceFixture(state);
   const active = fixture.seed("agent:main:preparation-active", "active");
   const stale = fixture.seed("agent:main:preparation-stale", "stale", 1);
-  const database = openOAgentDatabase(fixture.databaseOptions);
+  const database = openAurotroneAgentDatabase(fixture.databaseOptions);
   const archivedEntries = [{ sessionKey: stale.sessionKey, sessionId: "stale" }];
   return { active, stale, database, plan: fixture.plan(active.sessionKey), archivedEntries };
 }
@@ -211,12 +211,12 @@ export function createSessionMaintenanceKickStore(fixture: {
   key: string;
   pruneAfterMs: number;
   workerMaintenance: boolean;
-  maintenanceScopes: Array<ReturnType<typeof createODatabaseMaintenanceScope>>;
+  maintenanceScopes: Array<ReturnType<typeof createAurotroneDatabaseMaintenanceScope>>;
 }) {
   const { storePath, key, pruneAfterMs, workerMaintenance, maintenanceScopes } = fixture;
   const maintenance = workerMaintenance
     ? undefined
-    : createODatabaseMaintenanceScope({
+    : createAurotroneDatabaseMaintenanceScope({
         schemaMaintenance: true,
         assertOwnerCurrent() {},
         assertDatabaseAccess() {},
@@ -227,8 +227,8 @@ export function createSessionMaintenanceKickStore(fixture: {
     vi.spyOn(maintenanceKick, "kickSessionEntryMaintenanceAfterWrite").mockImplementation(
       (request) => maintenance.run(() => kick(request)),
     );
-    const captureResource = databaseMaintenance.captureODatabaseMaintenanceResource;
-    vi.spyOn(databaseMaintenance, "captureODatabaseMaintenanceResource").mockImplementation(
+    const captureResource = databaseMaintenance.captureAurotroneDatabaseMaintenanceResource;
+    vi.spyOn(databaseMaintenance, "captureAurotroneDatabaseMaintenanceResource").mockImplementation(
       (resource, scope) => {
         const captured = captureResource(resource, scope);
         return scope === maintenance
@@ -256,12 +256,12 @@ export function createSessionMaintenanceKickStore(fixture: {
     return result;
   });
   const scope = { agentId: "main", path: storePath };
-  const database = openOAgentDatabase(scope);
+  const database = openAurotroneAgentDatabase(scope);
   const updatedAt = Date.now();
-  runOAgentWriteTransaction((owner) => {
+  runAurotroneAgentWriteTransaction((owner) => {
     writeSessionEntry(owner, key, { sessionId: "age-kick", updatedAt });
   }, scope);
-  const identity = readOAgentDatabaseIdentity(database);
+  const identity = readAurotroneAgentDatabaseIdentity(database);
   vi.useFakeTimers({ toFake: ["Date", "performance", "setTimeout", "clearTimeout"] });
   vi.setSystemTime(updatedAt);
   const maintenanceConfig: ResolvedSessionMaintenanceConfig = {

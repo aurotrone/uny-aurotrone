@@ -25,19 +25,19 @@ import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-pr
 import { resolveSqliteBrokerWorkerCount } from "../infra/worker-pool-sizing.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-} from "./o-agent-db.js";
-import type { AgentDatabaseRequestExecutionSource } from "./o-agent-execution-admission-contract.js";
-import { readAgentDatabaseExecutionAuthority } from "./o-agent-execution-authority.js";
-import type { AgentDatabaseExecutionScope } from "./o-agent-execution-contract.js";
-import { captureOAgentDatabaseExecution } from "./o-agent-execution.js";
-import { closeOStateDatabaseAsync, openOStateDatabase } from "./o-state-db.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+} from "./aurotrone-agent-db.js";
+import type { AgentDatabaseRequestExecutionSource } from "./aurotrone-agent-execution-admission-contract.js";
+import { readAgentDatabaseExecutionAuthority } from "./aurotrone-agent-execution-authority.js";
+import type { AgentDatabaseExecutionScope } from "./aurotrone-agent-execution-contract.js";
+import { captureAurotroneAgentDatabaseExecution } from "./aurotrone-agent-execution.js";
+import { closeAurotroneStateDatabaseAsync, openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
 import {
-  createOStateWorkerLease,
-  executeOStateWorker,
-} from "./o-state-worker-store.js";
+  createAurotroneStateWorkerLease,
+  executeAurotroneStateWorker,
+} from "./aurotrone-state-worker-store.js";
 
 const fault = vi.hoisted(() => ({
   marker: "close-wedge-kill-marker",
@@ -55,7 +55,7 @@ vi.mock("../infra/worker-cpu.js", async (importOriginal) => {
     DatabaseSync.prototype.prepare = function (sql) {
       if ([5, 6].includes(Atomics.load(new Int32Array(workerData.closeWedgeEnabled), 0)) &&
           (Atomics.load(new Int32Array(workerData.closeWedgeEnabled), 0) === 6 ||
-          this.location()?.endsWith("o-agent.sqlite")) && /insert into/i.test(sql)) {
+          this.location()?.endsWith("aurotrone-agent.sqlite")) && /insert into/i.test(sql)) {
         const pages = originalPrepare.call(this, "PRAGMA page_count").get().page_count;
         this.exec("PRAGMA max_page_count=" + pages);
       }
@@ -144,8 +144,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     Atomics.store(new Int32Array(fault.enabled), 0, 0);
     vi.restoreAllMocks();
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -153,7 +153,7 @@ const makeEnv = () => ({
   AUROTRONE_STATE_DIR: fs.realpathSync(tempDirs.make("agent-close-wedge-")),
 });
 const capture = (env: ReturnType<typeof makeEnv>, agentId = "first") =>
-  captureOAgentDatabaseExecution({ agentId, env });
+  captureAurotroneAgentDatabaseExecution({ agentId, env });
 const faultState = new Int32Array(fault.enabled);
 
 function releaseOnExit(...resources: { release(): Promise<void> }[]) {
@@ -180,12 +180,12 @@ it("recovers after a full agent database write settles", async () => {
   const env = makeEnv();
   const execution = capture(env);
   await execution.prepare(source);
-  const context = captureOStateWorkerContext({ env });
-  const idleLease = createOStateWorkerLease(context);
+  const context = captureAurotroneStateWorkerContext({ env });
+  const idleLease = createAurotroneStateWorkerLease(context);
   await using _ = releaseOnExit(idleLease, execution);
   await idleLease.ready;
   Atomics.store(faultState, 0, 6);
-  const sharedFailure: unknown = await executeOStateWorker(context, {
+  const sharedFailure: unknown = await executeAurotroneStateWorker(context, {
     type: "capture.persistPayload",
     input: { data: randomBytes(1_000_000), contentType: "application/octet-stream" },
   }).catch((error: unknown) => error);
@@ -218,7 +218,7 @@ it.each(["retry", "deadline", "shutdown"] as const)(
     const clock = vi.spyOn(performance, "now");
     vi.spyOn(backoff, "sleepWithAbort").mockImplementation(async () => {
       if (ending === "shutdown") {
-        await closeOAgentDatabasesAsync();
+        await closeAurotroneAgentDatabasesAsync();
       } else if (ending === "deadline") {
         clock.mockReturnValue(performance.now() + 2_000);
       }
@@ -245,7 +245,7 @@ it.each(["retry", "deadline", "shutdown"] as const)(
       });
       await expect(execution.runExisting(source, rejected)).rejects.toBe(failure);
       expect(rejected).toHaveBeenCalledOnce();
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
     }
     expect(() => execution.assertCurrent()).toThrow(/closed/);
   },
@@ -441,7 +441,7 @@ it("keeps a fifth worker warm when the oldest idle agent cannot release its leas
     await execution.release();
   }
 
-  const { db } = openOStateDatabase({ env });
+  const { db } = openAurotroneStateDatabase({ env });
   const lease = db.prepare("SELECT lease_id FROM agent_database_leases WHERE agent_id = 'first'");
   const retained = lease.all();
   expect(retained).toHaveLength(1);
@@ -569,7 +569,7 @@ it("keeps another agent's admitted database usable after a deleted agent refuses
   }
   await initial.prepare(source);
   await initial.release();
-  await closeOAgentDatabaseByPathAsync(initial.path, "removed");
+  await closeAurotroneAgentDatabaseByPathAsync(initial.path, "removed");
   beginAgentDeletionJournal(
     {
       agentId: "removed",

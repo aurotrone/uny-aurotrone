@@ -211,8 +211,8 @@ describe("AppSidebar agent chip", () => {
     const menuDom = domProbe(menu!);
     expect(
       menuDom.present(
-        "o-sidebar-build-chip",
-        "o-theme-mode-toggle",
+        "aurotrone-sidebar-build-chip",
+        "aurotrone-theme-mode-toggle",
         "[aria-checked], .session-menu__check",
         '[data-value="scope:all"]',
       ),
@@ -273,7 +273,7 @@ describe("AppSidebar agent chip", () => {
 
   it("opens the agent menu on right-click without toggling an open menu", async () => {
     const { sidebar, dom } = await mountAgent();
-    const card = dom.query<HTMLElement>("o-sidebar-agent-card")!;
+    const card = dom.query<HTMLElement>("aurotrone-sidebar-agent-card")!;
     const trigger = card.querySelector<HTMLElement>(".sidebar-agent-card__main")!;
     const label = card.querySelector<HTMLElement>(".sidebar-agent-card__name")!;
     trigger.getBoundingClientRect = () =>

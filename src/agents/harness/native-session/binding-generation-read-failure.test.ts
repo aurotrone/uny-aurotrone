@@ -7,7 +7,7 @@ import * as sessionRead from "../../../config/sessions/session-entry-current-che
 import { resolveCronRunErrorReason } from "../../../cron/run-error-reason.js";
 import { normalizeCronRunErrorText } from "../../../cron/service/execution-errors.js";
 import { resolveTransientCronRetryDecision } from "../../../cron/service/timer-trigger.js";
-import { createOTestState } from "../../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { AgentHarnessSessionSupersededError } from "../errors.js";
 import {
   reclaimNativeSessionGenerationWithAuthority,
@@ -22,7 +22,7 @@ const createSupersededError = () => new AgentHarnessSessionSupersededError("synt
 it.each(["retain", "reclaim"] as const)(
   "preserves an actual unavailable-store read failure before %s admission",
   async (entry) => {
-    const state = await createOTestState({ layout: "state-only", applyEnv: false });
+    const state = await createAurotroneTestState({ layout: "state-only", applyEnv: false });
     try {
       const blocked = path.join(state.stateDir, "synthetic-not-a-directory");
       await fs.writeFile(blocked, "synthetic fixture");

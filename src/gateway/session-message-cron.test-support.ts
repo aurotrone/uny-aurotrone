@@ -1,4 +1,4 @@
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect, test } from "vitest";
 import type { WebSocket } from "ws";
 import { resolveCronDeliveryPlan } from "../cron/delivery-plan.js";
@@ -128,7 +128,7 @@ export function registerCronSessionCompletionEventTests({
         const liveEvent = await liveEventPromise;
         const livePayload = requireRecord(liveEvent.payload, "background completion event");
         const completionMessage = {
-          __o: {
+          __aurotrone: {
             idempotencyKey: "cron-current-completion:cron:job-webchat:3000",
           },
           content: [
@@ -137,7 +137,7 @@ export function registerCronSessionCompletionEventTests({
               text: "The detached cron finished without another user message.",
             },
           ],
-          oAutomation: {
+          aurotroneAutomation: {
             kind: "cron",
             jobId: "job-webchat",
             runId: "cron:job-webchat:3000",
@@ -160,7 +160,7 @@ export function registerCronSessionCompletionEventTests({
         expect(history.payload?.messages).toContainEqual(
           expect.objectContaining({
             ...completionMessage,
-            __o: expect.objectContaining({
+            __aurotrone: expect.objectContaining({
               id: livePayload.messageId,
               idempotencyKey: "cron-current-completion:cron:job-webchat:3000",
               seq: 1,

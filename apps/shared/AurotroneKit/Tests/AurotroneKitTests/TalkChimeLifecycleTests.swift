@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 
 struct TalkChimeLifecycleTests {
@@ -95,7 +95,7 @@ struct TalkChimePreferenceUpgradeTests {
     @Test func `an explicit legacy opt-out carries over only to cue keys that were never stored`() throws {
         let (defaults, name) = try self.makeDefaults()
         defer { defaults.removePersistentDomain(forName: name) }
-        let legacy = "o.talkPhaseSoundsEnabled"
+        let legacy = "aurotrone.talkPhaseSoundsEnabled"
         defaults.set(false, forKey: legacy)
         defaults.set(true, forKey: TalkChimePlayer.replyPreferenceKey)
 

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { hashText } from "o/plugin-sdk/memory-core-host-engine-storage";
+import { hashText } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import type { MemoryIndexMeta } from "./manager-reindex-state.js";
 
 function withMemoryDatabase<T>(dbPath: string, read: (db: DatabaseSync) => T, readOnly = false): T {
@@ -19,8 +19,8 @@ function withMemoryDatabase<T>(dbPath: string, read: (db: DatabaseSync) => T, re
 export async function closeCompatibleIndexManagers() {
   const { closeAllMemorySearchManagers } = await import("./index.js");
   await closeAllMemorySearchManagers();
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
 }
 
 const readChunks = (db: DatabaseSync) =>

@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { isRecord } from "./lib/record-shared.mjs";
 
 const outputNames = new Map([
-  ["aurotrone", "o_publication"],
+  ["aurotrone", "aurotrone_publication"],
   ["@aurotrone/gateway-protocol", "gateway_protocol_publication"],
 ]);
 const payloadKeys = [
@@ -30,7 +30,7 @@ function validatePublication(value) {
     !/^\d+\.\d+\.\d+(?:-[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*)?$/u.test(value.package_version) ||
     typeof value.package_integrity !== "string" ||
     !/^sha512-[A-Za-z0-9+/]{86}==$/u.test(value.package_integrity) ||
-    value.source_repository !== "o/o" ||
+    value.source_repository !== "aurotrone/aurotrone" ||
     typeof value.source_commit !== "string" ||
     !/^[a-f0-9]{40}$/u.test(value.source_commit)
   ) {
@@ -67,7 +67,7 @@ export async function recordPublication(packageName, tarball, sourceCommit, outp
     package_name: metadata.name,
     package_version: metadata.version,
     package_integrity: `sha512-${hash.digest("base64")}`,
-    source_repository: "o/o",
+    source_repository: "aurotrone/aurotrone",
     source_commit: sourceCommit,
   });
   appendFileSync(outputPath, `${outputNames.get(packageName)}=${JSON.stringify(publication)}\n`);
@@ -112,7 +112,7 @@ async function dispatchPublication(publication, token) {
   let response;
   try {
     response = await fetch(
-      "https://api.github.com/repos/o/o-windows-node/dispatches",
+      "https://api.github.com/repos/aurotrone/aurotrone-windows-node/dispatches",
       {
         method: "POST",
         redirect: "error",

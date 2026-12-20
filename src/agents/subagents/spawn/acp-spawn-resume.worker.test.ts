@@ -22,13 +22,13 @@ import {
 } from "../../../config/sessions/session-accessor.js";
 import * as entryReader from "../../../config/sessions/session-entry-read-runtime.js";
 import type { SessionAcpMeta } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { createEnteredGate } from "../../entered-gate.test-support.js";
 
 it("resolves resume ownership off-thread, preserving backend, order, and lifecycle fences", async () => {
-  await withOTestState({ scenario: "minimal", label: "acp-resume" }, async (state) => {
-    const cfg: OConfig = {
+  await withAurotroneTestState({ scenario: "minimal", label: "acp-resume" }, async (state) => {
+    const cfg: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { main: {}, coder: {}, other: {}, reviewer: {} } },
     };
     await state.writeConfig(cfg);

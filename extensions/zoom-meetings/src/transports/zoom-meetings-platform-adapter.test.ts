@@ -10,7 +10,7 @@ const session = { meetingSessionId: "session-1", meetingUrl: URL };
 const owner = { identity: "zoom:12345678901", sessionId: session.meetingSessionId };
 
 const ownedWindow = (state: Record<string, unknown> = {}) => ({
-  __oZoomMeeting: { ...owner, ...state },
+  __aurotroneZoomMeeting: { ...owner, ...state },
 });
 
 it.each([true, false])(
@@ -25,7 +25,7 @@ it.each([true, false])(
     const result = runInNewContext(`(${source})()`, {
       URL: globalThis.URL,
       location: { href: URL },
-      window: { __oZoomMeeting: { sessionId: owns ? "session-1" : "session-2", identity } },
+      window: { __aurotroneZoomMeeting: { sessionId: owns ? "session-1" : "session-2", identity } },
       AudioContext: function AudioContext() {
         throw new Error("capture admitted");
       },
@@ -171,7 +171,7 @@ it.each([
   } else {
     expect(result).toMatchObject({ departed: false, leaveAction: "leave", urlMatched: true });
     expect(leave?.click).toHaveBeenCalledOnce();
-    expect(window["__oZoomMeeting"]).toMatchObject(owner);
+    expect(window["__aurotroneZoomMeeting"]).toMatchObject(owner);
   }
 });
 
@@ -247,7 +247,7 @@ it.each(["BlackHole 2ch", "Aurotrone Meeting Audio (Virtual)"])(
   async (label) => {
     const recognized = label === "BlackHole 2ch";
     const window = ownedWindow({ audioInputDeviceId: "virtual-input" });
-    const meetingState = window["__oZoomMeeting"];
+    const meetingState = window["__aurotroneZoomMeeting"];
     const result = await runStatusFixture({
       allowMicrophone: true,
       document: inCallDocument({ microphone: pageControl("Mute my microphone") }),
@@ -280,7 +280,7 @@ it("retains meeting ownership through an unbounded lobby wait", async () => {
     document: statusDocument({ bodyText: "The host will let you in soon" }),
     window,
   });
-  const marker = window["__oZoomMeeting"] as Record<string, unknown>;
+  const marker = window["__aurotroneZoomMeeting"] as Record<string, unknown>;
   marker.verifiedAt = 0;
   const admitted = await runStatusFixture({
     currentUrl: "https://app.zoom.us/wc",
@@ -292,7 +292,7 @@ it("retains meeting ownership through an unbounded lobby wait", async () => {
     manualAction: { reason: "zoom-admission-required" },
   });
   expect(admitted).toMatchObject({ inCall: true, micMuted: true });
-  expect(window["__oZoomMeeting"]).toMatchObject({
+  expect(window["__aurotroneZoomMeeting"]).toMatchObject({
     awaitingAdmission: false,
     ...owner,
   });

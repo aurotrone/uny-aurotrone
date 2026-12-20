@@ -42,17 +42,17 @@ struct DashboardNotificationsBridgeTests {
     }
 
     @Test func `notification navigation keeps the originating Gateway and mount after auth refresh`() throws {
-        var components = try #require(URLComponents(string: "https://gateway.example/o/"))
+        var components = try #require(URLComponents(string: "https://gateway.example/aurotrone/"))
         components.user = "test-user"
         components.password = "test-password"
         components.query = "token=before"
         components.fragment = "token=before"
         let original = try #require(components.url)
-        let refreshed = try #require(URL(string: "https://gateway.example/o/#token=after"))
-        let otherGateway = try #require(URL(string: "https://other.example/o/"))
+        let refreshed = try #require(URL(string: "https://gateway.example/aurotrone/#token=after"))
+        let otherGateway = try #require(URL(string: "https://other.example/aurotrone/"))
         let otherMount = try #require(URL(string: "https://gateway.example/other/"))
         let route = try #require(DashboardManager.notificationRoute(original))
-        #expect(route.absoluteString == "https://gateway.example/o/")
+        #expect(route.absoluteString == "https://gateway.example/aurotrone/")
         #expect(route == DashboardManager.notificationRoute(refreshed))
         #expect(route != DashboardManager.notificationRoute(otherGateway))
         #expect(route != DashboardManager.notificationRoute(otherMount))

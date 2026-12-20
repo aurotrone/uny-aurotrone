@@ -1,8 +1,8 @@
-import type { TelegramNetworkConfig } from "o/plugin-sdk/config-contracts";
+import type { TelegramNetworkConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   captureHttpExchangeAsync,
   resolveEffectiveDebugProxyUrl,
-} from "o/plugin-sdk/proxy-capture";
+} from "aurotrone/plugin-sdk/proxy-capture";
 import { createTelegramTransport, type TelegramTransport } from "./fetch-transport.js";
 
 export {

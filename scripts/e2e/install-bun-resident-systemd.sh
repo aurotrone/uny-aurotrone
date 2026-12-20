@@ -8,18 +8,18 @@ bun="${4:?expected its pinned Bun executable}"
 installer="$(cd "$(dirname "$0")/.." && pwd)/install.sh"
 state="$HOME/.aurotrone"
 prefix="$HOME/.npm"
-auro="$prefix/bin/o"
-unit=o-gateway.service
-if [[ $(id -un) != o-e2e || -e "$prefix" || -e "$state" ||
+auro="$prefix/bin/aurotrone"
+unit=aurotrone-gateway.service
+if [[ $(id -un) != aurotrone-e2e || -e "$prefix" || -e "$state" ||
   $(systemctl --user show "$unit" --property=LoadState --value) != not-found ]]; then
-  echo 'Expected a fresh disposable o-e2e account with no Gateway.' >&2
+  echo 'Expected a fresh disposable aurotrone-e2e account with no Gateway.' >&2
   exit 1
 fi
 cd "$HOME"
 bash "$(dirname "$installer")/install-cli.sh" --node-only --prefix "$state"
 export PATH="$state/tools/node/bin:$prefix/bin:$PATH"
 export npm_config_prefix="$prefix"
-npm install -g --no-audit --no-fund "o@$driver"
+npm install -g --no-audit --no-fund "aurotrone@$driver"
 "$auro" config set gateway.mode local
 "$auro" gateway install --runtime node --runtime-path "$(command -v node)"
 ready() { curl -fsS --retry-all-errors --retry 24 --retry-delay 2 http://127.0.0.1:18789/readyz >/dev/null; }

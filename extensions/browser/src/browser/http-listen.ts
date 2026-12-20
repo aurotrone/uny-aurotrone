@@ -1,5 +1,5 @@
 import { createServer, type RequestListener, type Server } from "node:http";
-import { runInDetachedAsyncContext } from "o/plugin-sdk/concurrency-runtime";
+import { runInDetachedAsyncContext } from "aurotrone/plugin-sdk/concurrency-runtime";
 
 export function listenBrowserHttpServer(
   app: RequestListener,

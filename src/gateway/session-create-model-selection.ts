@@ -28,7 +28,7 @@ import type { SessionForkAdmission } from "../auto-reply/reply/session-fork.js";
 import { inheritSessionSelection } from "../config/sessions/session-entry-selection.js";
 import { composeSessionSourceAssertion } from "../config/sessions/session-source-authority.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isUserModelAuthProfileId } from "../state/user-model-account-id.js";
 import { prepareUserModelAccountAuthority } from "../state/user-model-account-operations.js";
 import type { ModelAccountConnectAction } from "./model-account-authority.js";
@@ -211,7 +211,7 @@ export function resolveSessionCreateModelInputError(
 }
 
 export function prepareSessionCreateModelSelection(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   input: string | { model: string; agentRuntime?: string } | undefined;
   parentEntry?: SessionEntry;
@@ -331,7 +331,7 @@ export function resolveSessionCreationCommitGuard(
 }
 
 export async function prepareSessionCreateDefaultAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   entry: SessionEntry;
   defaults: ModelAccountConnectAction;
@@ -411,7 +411,7 @@ export function resolveSessionCreateCatalogSelectionError(
 
 export async function resolveSessionForkAdmission(params: {
   explicitChatFork: boolean;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   entry: SessionEntry;

@@ -25,7 +25,7 @@ const fixture: unknown = JSON.parse(
 );
 assert(
   isRecord(fixture) &&
-    fixture.format === "o-team-shape-v1" &&
+    fixture.format === "aurotrone-team-shape-v1" &&
     typeof fixture.sessionCount === "number" &&
     fixture.sessionCount > 50 &&
     typeof fixture.now === "number" &&
@@ -44,8 +44,8 @@ const [owner, { AsyncWorkScope }, agentDb, stateDb, { captureRuntimeConfigAsyncR
   await Promise.all([
     import("../../src/infra/session-cost-usage-cache-runtime.js"),
     import("../../src/shared/async-work-scope.js"),
-    import("../../src/state/o-agent-db.js"),
-    import("../../src/state/o-state-db.js"),
+    import("../../src/state/aurotrone-agent-db.js"),
+    import("../../src/state/aurotrone-state-db.js"),
     import("../../src/config/config.js"),
   ]);
 const config = await captureRuntimeConfigAsyncReader()();
@@ -80,7 +80,7 @@ try {
     owner.requestCostUsageCacheRefresh({
       config,
       agentId: "main",
-      storePath: agentDb.resolveOAgentSqlitePath({ agentId: "main" }),
+      storePath: agentDb.resolveAurotroneAgentSqlitePath({ agentId: "main" }),
     }),
   );
   await scope.runWhenIdle(() => undefined);
@@ -129,9 +129,9 @@ try {
   try {
     await scope.drain();
     try {
-      await agentDb.closeOAgentDatabasesAsync();
+      await agentDb.closeAurotroneAgentDatabasesAsync();
     } finally {
-      await stateDb.closeOStateDatabaseAsync();
+      await stateDb.closeAurotroneStateDatabaseAsync();
     }
   } finally {
     clearTimeout(deadline);

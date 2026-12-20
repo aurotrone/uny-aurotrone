@@ -1,5 +1,5 @@
-import type { ReplyToMode } from "o/plugin-sdk/config-contracts";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import type { ReplyToMode } from "aurotrone/plugin-sdk/config-contracts";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const SLACK_THREAD_TS_PATTERN = /^\d+\.\d+$/;
 

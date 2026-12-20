@@ -1,23 +1,23 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createChannelIngressQueueForTests,
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   resetInboundDedupe,
   type GetReplyOptions,
   type MsgContext,
-} from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/reply-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { closeOAgentDatabasesAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { closeAurotroneAgentDatabasesAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { expect, vi, type Mock } from "vitest";
 import {
   holdTelegramMediaTimeouts,
@@ -43,7 +43,7 @@ export const runtimeErrors: unknown[] = [];
 const defaultConfig = {
   messages: { inbound: { debounceMs: 0 } },
   channels: { telegram: { dmPolicy: "open", allowFrom: ["*"] } },
-} as OConfig;
+} as AurotroneConfig;
 
 export function flushHeldQuietWindow(
   timers: ReturnType<typeof holdTelegramMediaTimeouts>,
@@ -166,7 +166,7 @@ export function resetTelegramIngressRuntime() {
 }
 
 export type TelegramIngressMonitorOptions = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   telegramTransport?: TelegramTransport;
   adoptionStallTimeoutMs?: number;
   pollIntervalMs?: number;
@@ -281,7 +281,7 @@ export async function releaseIngressCase(
   while (activeTurns.size > 0) {
     await Promise.all(activeTurns);
   }
-  await closeOAgentDatabasesAsync(stateDir);
+  await closeAurotroneAgentDatabasesAsync(stateDir);
   clearRuntimeConfigSnapshot();
 }
 

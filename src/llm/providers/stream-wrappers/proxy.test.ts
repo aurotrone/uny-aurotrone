@@ -1,8 +1,8 @@
 import { createAiTransportHost, runWithAiTransportHost } from "@aurotrone/ai";
 import { buildOpenAICompletionsParams } from "@aurotrone/ai/transports";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import type { Model } from "o/plugin-sdk/llm";
-import { createAssistantMessageEventStream } from "o/plugin-sdk/llm";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { Model } from "aurotrone/plugin-sdk/llm";
+import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
 import { assert, describe, expect, it } from "vitest";
 import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "../../../../packages/ai/src/utils/system-prompt-cache-boundary.js";
 import { resolveProviderRequestCapabilities } from "../../../agents/provider-attribution.js";
@@ -74,7 +74,7 @@ describe("proxy stream wrappers", () => {
       { baseUrl: "https://openrouter.ai/api/v1" },
     );
 
-    expect(calls[0]?.headers?.["HTTP-Referer"]).toBe("https://o.ai");
+    expect(calls[0]?.headers?.["HTTP-Referer"]).toBe("https://aurotrone.ai");
     expect(calls[0]?.headers?.["X-OpenRouter-Cache"]).toBe("true");
     expect(calls[0]?.headers?.["X-OpenRouter-Cache-TTL"]).toBe("900");
   });

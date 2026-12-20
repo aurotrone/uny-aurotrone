@@ -5,20 +5,20 @@ import {
   type AcpSessionEntryPreparer,
   type AcpSessionStoreEntry,
   type PreparedAcpSessionEntryRead,
-} from "o/plugin-sdk/acp-runtime";
-import { runTasksWithConcurrency } from "o/plugin-sdk/concurrency-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/acp-runtime";
+import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   resolveThreadBindingIntroText,
   resolveThreadBindingThreadName,
-} from "o/plugin-sdk/conversation-runtime";
+} from "aurotrone/plugin-sdk/conversation-runtime";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
   normalizeOptionalStringifiedId,
   uniqueStrings,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { warnPluginSdkDeprecation } from "o/plugin-sdk/thread-bindings-session-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { warnPluginSdkDeprecation } from "aurotrone/plugin-sdk/thread-bindings-session-runtime";
 import { parseDiscordTarget } from "../target-parsing.js";
 import { resolveChannelIdForBinding } from "./thread-bindings.discord-api.js";
 import { getThreadBindingManager } from "./thread-bindings.manager.js";
@@ -50,7 +50,7 @@ export type AcpThreadBindingReconciliationResult = {
 };
 
 type AcpThreadBindingHealthProbe = (params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   sessionKey: string;
   binding: ThreadBindingRecord;
@@ -97,7 +97,7 @@ function listLoadedThreadBindingsBySessionKey(
 }
 
 export async function autoBindSpawnedDiscordSubagent(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string;
   channel?: string;
   to?: string;
@@ -230,7 +230,7 @@ export async function unbindThreadBindingsBySessionKeyAsync(
 }
 
 type AcpThreadBindingReconciliationParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string;
   sendFarewell?: boolean;
   healthProbe?: AcpThreadBindingHealthProbe;

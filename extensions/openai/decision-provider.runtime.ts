@@ -2,8 +2,8 @@ import type {
   DecisionBatchV2,
   DecisionProviderV2,
   ProviderDecisionOutcomeV2,
-} from "o/plugin-sdk/decisions";
-import { evaluateOpenAICompatibleDecision } from "o/plugin-sdk/decisions-openai-runtime";
+} from "aurotrone/plugin-sdk/decisions";
+import { evaluateOpenAICompatibleDecision } from "aurotrone/plugin-sdk/decisions-openai-runtime";
 import { classifyOpenAIBaseUrl, OPENAI_API_BASE_URL } from "./base-url.js";
 
 export async function evaluateOpenAIDecision(

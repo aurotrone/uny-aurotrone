@@ -2,7 +2,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { beforeEach, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { DEFAULT_CRON_MAX_CONCURRENT_RUNS } from "../config/cron-limits.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -345,7 +345,7 @@ it.for(["queued force", "scheduled", "due", "late force"] as const)(
           : undefined,
       );
 
-      const database = openOStateDatabase().db;
+      const database = openAurotroneStateDatabase().db;
       database.exec(`
           CREATE TRIGGER reject_borrowed_occurrence_terminal
           BEFORE UPDATE OF state_json ON cron_jobs
@@ -479,7 +479,7 @@ it.each([
         finishedEvents[0]?.runId ??
         `cron:${original.id}:${receipt.startedAtMs}:${receipt.receiptId}`;
       expect(historyFor(original.id)).toMatchObject([{ ...removed, runId }]);
-      const receipts = openOStateDatabase()
+      const receipts = openAurotroneStateDatabase()
         .db.prepare(
           "SELECT status, error_text AS error FROM cron_run_receipts WHERE store_key = ? AND job_id = ?",
         )

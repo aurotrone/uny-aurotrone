@@ -10,9 +10,9 @@ import {
 } from "./crabbox-gate-contract.mjs";
 import { execPrGh, execPrGhJson } from "./github.mjs";
 
-const REPOSITORY = "o/o";
+const REPOSITORY = "aurotrone/aurotrone";
 const CRABBOX_WORKFLOW = ".github/workflows/pr-crabbox-gate-publisher.yml";
-const CRABBOX_CHECK = "o/crabbox-gate";
+const CRABBOX_CHECK = "aurotrone/crabbox-gate";
 const CRABBOX_CHECK_APP_ID = 15368;
 const SHA_PATTERN = /^[0-9a-f]{40}$/u;
 
@@ -36,7 +36,7 @@ function readCrabboxGateReceipt() {
     REMOTE_GATES_RUN_ID: /^(?:run_[a-zA-Z0-9_-]+)?$/u,
     REMOTE_GATES_LEASE_ID: /^(?:cbx_[a-zA-Z0-9_-]+)?$/u,
     REMOTE_GATES_RUN_URL:
-      /^(?:https:\/\/github\.com\/o\/o\/actions\/runs\/[1-9][0-9]*)?$/u,
+      /^(?:https:\/\/github\.com\/aurotrone\/aurotrone\/actions\/runs\/[1-9][0-9]*)?$/u,
     GATES_PASSED_AT: /^[0-9TZ:-]+$/u,
     REMOTE_GATES_BASE_SHA: SHA_PATTERN,
     REMOTE_GATES_WORKFLOW_SHA: SHA_PATTERN,

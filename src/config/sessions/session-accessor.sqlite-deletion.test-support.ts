@@ -7,9 +7,9 @@ import {
 } from "../../gateway/github-personal-publication-store.worker.js";
 import { readGitHubPublicationSessionLifecycle } from "../../state/github-publication-session-lifecycles.worker.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { ensureCanonicalUserProfileForEmail } from "../../state/user-profile-writes.js";
 
 export async function seedPersonalGitHubDeletionReceipt(key: string, sessionId: string) {
@@ -35,8 +35,8 @@ export async function seedPersonalGitHubDeletionReceipt(key: string, sessionId: 
     status: "requested",
     gateway_instance_id: "fixture-gateway",
     execution_id: null,
-    push_repository: "o/fixture",
-    repository: "o/fixture",
+    push_repository: "aurotrone/fixture",
+    repository: "aurotrone/fixture",
     branch: "fixture-branch",
     base_branch: "main",
     source_head_commit: "a".repeat(40),
@@ -53,11 +53,11 @@ export async function seedPersonalGitHubDeletionReceipt(key: string, sessionId: 
     reported_at_ms: null,
   };
   row.request_digest = personalGitHubRequestDigest(row);
-  runOStateWriteTransaction((database) =>
+  runAurotroneStateWriteTransaction((database) =>
     insertPersonalGitHubPublicationInDatabase(database, row, "generation-1", () => {}),
   );
   return () => ({
-    receipt: readPersonalGitHubPublicationInDatabase(openOStateDatabase().db, owner, {
+    receipt: readPersonalGitHubPublicationInDatabase(openAurotroneStateDatabase().db, owner, {
       requestId: row.request_id,
     }),
     lifecycle: readGitHubPublicationSessionLifecycle(
@@ -65,7 +65,7 @@ export async function seedPersonalGitHubDeletionReceipt(key: string, sessionId: 
         publicationKind: "personal",
         requestId: row.request_id,
       },
-      openOStateDatabase().db,
+      openAurotroneStateDatabase().db,
     ),
   });
 }

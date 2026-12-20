@@ -19,13 +19,13 @@ import {
   deferGitHubPublicationDeletionReceipt,
   withGitHubPublicationDeletionReceipt,
 } from "./github-publication-receipts.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import type { DB } from "./o-state-db.generated.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "./o-state-db.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "./aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
 
 const SESSION_RECEIPT_DELETE_BATCH_SIZE = 64;
 
@@ -42,14 +42,14 @@ export async function preparePersonalGitHubSessionReceiptDeletion(params: {
   }) => Promise<void>
 > {
   params.assertCurrent?.();
-  const context = captureOStateWorkerContext({ env: params.env });
+  const context = captureAurotroneStateWorkerContext({ env: params.env });
   const generations = params.generations.map((generation) => ({ ...generation }));
   const input = {
     agentId: params.agentId,
     sessionKeys: [...new Set(generations.map((generation) => generation.sessionKey))],
   };
-  const { runOStateWorkerOperation } = await import("./o-state-worker-store.js");
-  const receipts = (await runOStateWorkerOperation(
+  const { runAurotroneStateWorkerOperation } = await import("./aurotrone-state-worker-store.js");
+  const receipts = (await runAurotroneStateWorkerOperation(
     context,
     (scope) => scope.execute({ type: "githubPublication.prepareSessionReceiptDeletion", input }),
     { assertCurrent: params.assertCurrent, existingOnly: true },
@@ -65,7 +65,7 @@ export async function preparePersonalGitHubSessionReceiptDeletion(params: {
       context.admission.assertCurrent();
       assertCurrent?.();
     };
-    await runOStateWorkerOperation(
+    await runAurotroneStateWorkerOperation(
       context,
       (scope) =>
         scope.execute({
@@ -106,7 +106,7 @@ export async function preparePersonalGitHubSessionReceiptDeletion(params: {
 }
 
 export function readSessionReceiptDeletionIdentitiesInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   params: { agentId: string; sessionKeys: readonly string[] },
 ): GitHubSessionReceiptIdentities {
   const read = (
@@ -129,7 +129,7 @@ export function readSessionReceiptDeletionIdentitiesInDatabase(
 }
 
 export function deletePersonalGitHubSessionReceiptsInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   params: {
     agentId: string;
     sessionKeys: readonly string[];
@@ -154,7 +154,7 @@ export function deletePersonalGitHubSessionReceiptsInDatabase(
         generation,
       ]),
   );
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       requestSessionEntryCurrentAdmission(
         params.sessionEntryCurrentSource,

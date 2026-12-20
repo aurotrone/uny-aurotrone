@@ -12,7 +12,7 @@ import {
 } from "../gateway/minimal-gateway.test-helpers.js";
 import { defaultRuntime, ExitError } from "../runtime.js";
 import { runRegisteredCli } from "../test-utils/command-runner.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { registerLogsCli } from "./logs-cli.js";
 
 afterEach(() => vi.restoreAllMocks());
@@ -25,7 +25,7 @@ async function withLogsGateway(
     output: { stdout: string; stderr: string };
   }) => Promise<void>,
 ) {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       label: "logs-port",
       env: {

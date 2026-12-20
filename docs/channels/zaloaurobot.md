@@ -1,15 +1,15 @@
 ---
-summary: "Zalo AuroBot channel setup through the external o-zaloaurobot plugin"
+summary: "Zalo AuroBot channel setup through the external aurotrone-zaloaurobot plugin"
 read_when:
   - You want a personal Zalo assistant bot with QR-code login
-  - You are installing or troubleshooting the o-zaloaurobot channel plugin
+  - You are installing or troubleshooting the aurotrone-zaloaurobot channel plugin
 title: "Zalo AuroBot"
 ---
 
-Aurotrone connects to Zalo AuroBot through the catalog-listed external `@zalo-platforms/o-zaloaurobot` plugin. Login uses a Zalo Mini App QR code; the plugin id in config is `o-zaloaurobot`.
+Aurotrone connects to Zalo AuroBot through the catalog-listed external `@zalo-platforms/aurotrone-zaloaurobot` plugin. Login uses a Zalo Mini App QR code; the plugin id in config is `aurotrone-zaloaurobot`.
 
 <Note>
-  This plugin's runtime lives entirely in the external `@zalo-platforms/o-zaloaurobot` package. Behavior details on this page beyond install and config are as reported by the plugin's maintainers and are not verified against Aurotrone core source.
+  This plugin's runtime lives entirely in the external `@zalo-platforms/aurotrone-zaloaurobot` package. Behavior details on this page beyond install and config are as reported by the plugin's maintainers and are not verified against Aurotrone core source.
 </Note>
 
 ## Compatibility
@@ -39,7 +39,7 @@ To add the channel to an already-onboarded gateway:
 ### 1. Install the plugin
 
 ```bash
-aurotrone plugins install "@zalo-platforms/o-zaloaurobot@0.1.4"
+aurotrone plugins install "@zalo-platforms/aurotrone-zaloaurobot@0.1.4"
 ```
 
 Use the exact pinned version so Aurotrone verifies the package against the catalog integrity hash during install.
@@ -49,7 +49,7 @@ Use the exact pinned version so Aurotrone verifies the package against the catal
 ### 2. Enable the plugin
 
 ```bash
-aurotrone plugins enable o-zaloaurobot
+aurotrone plugins enable aurotrone-zaloaurobot
 ```
 
 Check the [application result](/plugins/manage-plugins#apply-changes-and-inspect)
@@ -58,7 +58,7 @@ before logging in. Reinstallation preserves a plugin you explicitly disabled.
 ### 3. Generate a QR code and log in
 
 ```bash
-aurotrone channels login --channel o-zaloaurobot
+aurotrone channels login --channel aurotrone-zaloaurobot
 ```
 
 Scan the terminal-rendered QR code with the Zalo mobile app, accept the Terms of Use inside the Zalo Mini App, and authorize the session.
@@ -74,7 +74,7 @@ aurotrone channels status --probe
 Start the Gateway if it is offline. Config changes follow
 [hot reload](/gateway/configuration/hot-reload).
 If the running channel has not picked up the saved login, run
-`aurotrone plugins reload o-zaloaurobot`, then check its status again.
+`aurotrone plugins reload aurotrone-zaloaurobot`, then check its status again.
 
 ## How it works
 

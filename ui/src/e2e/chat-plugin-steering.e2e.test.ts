@@ -37,7 +37,7 @@ function projectedHistory() {
       display: false,
       content: [{ type: "text", text: rawSteeringText }],
       provenance: { kind: "internal_system", sourceTool: "plugin:advisor" },
-      __o: {
+      __aurotrone: {
         pluginSteering: { pluginId: "advisor", pluginName: "Advisor", displayText },
       },
       timestamp: baseTime + 2_000,
@@ -78,7 +78,7 @@ suite.define(() => {
         },
       });
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
-      const pane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+      const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
       await pane.getByText(finalText, { exact: true }).waitFor();
       await expect
         .poll(() => page.locator("html").getAttribute("data-theme-mode"))

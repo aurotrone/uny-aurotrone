@@ -12,7 +12,7 @@ const roots = useAutoCleanupTempDirTracker(afterEach);
 const limit = 32;
 const timestamp = (index: number) => `2026-05-03T00:00:${String(index).padStart(2, "0")}.000Z`;
 function fixture() {
-  const dir = roots.make("o-config-clobber-");
+  const dir = roots.make("aurotrone-config-clobber-");
   const configPath = path.join(dir, "aurotrone.json");
   fs.writeFileSync(configPath, "{}\n");
   const warn = vi.fn();

@@ -86,7 +86,7 @@ function mountPage(
   );
   onTestFinished(() => runtimeConfig.dispose());
   const page = expectDefined(
-    mounted.container.querySelector("o-cloud-workers-page"),
+    mounted.container.querySelector("aurotrone-cloud-workers-page"),
     "Cloud workers page",
   );
   return { page, request, harness, client, runtimeConfig };

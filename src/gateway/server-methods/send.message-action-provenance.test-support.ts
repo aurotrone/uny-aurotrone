@@ -94,7 +94,7 @@ export function registerMessageActionProvenanceTests({
     registerMessageActionPlugin({ id: channel });
     mocks.dispatchChannelMessageAction.mockResolvedValueOnce(
       Object.assign(jsonResult({ ok: true }), {
-        [Symbol.for("o.messageAction.appliedMutation")]: mutation,
+        [Symbol.for("aurotrone.messageAction.appliedMutation")]: mutation,
       }),
     );
     const { respond } = await runMessageActionRequest(

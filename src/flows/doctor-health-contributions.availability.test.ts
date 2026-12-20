@@ -90,7 +90,7 @@ it("retains unavailable-plugin repair guidance in update warnings", async () => 
   registerBundledHealthChecks.mockReturnValue([
     { checkId, source: "codex", severity: "warning", message },
   ]);
-  const root = tempDirs.make("o-doctor-plugin-availability-");
+  const root = tempDirs.make("aurotrone-doctor-plugin-availability-");
   const ctx = createDoctorHealthFlowContext({
     cfg: { agents: { defaults: { workspace: root } } },
     configPath: `${root}/aurotrone.json`,
@@ -126,7 +126,7 @@ it("has structured repair work only while a plugin check that can repair has a f
     description: "Synthetic diagnostic",
     detect: async () => [finding("example/report-only")],
   });
-  const root = tempDirs.make("o-doctor-structured-pending-");
+  const root = tempDirs.make("aurotrone-doctor-structured-pending-");
   const ctx = createDoctorHealthFlowContext({
     cfg: { agents: { defaults: { workspace: root } } },
     configPath: `${root}/aurotrone.json`,

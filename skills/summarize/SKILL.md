@@ -13,7 +13,7 @@ metadata:
             {
               "id": "brew",
               "kind": "brew",
-              "formula": "aarav/tap/summarize",
+              "formula": "aurotrone/tap/summarize",
               "bins": ["summarize"],
               "label": "Install summarize (brew)",
             },

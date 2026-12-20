@@ -16,12 +16,12 @@ const helperStep = steps.find((step) => step.run?.includes("pnpm ci:full-release
 const waitMinutes = validation.FULL_RELEASE_WAIT_TIMEOUT_MINUTES;
 
 it.each([
-  ["o/o", "refs/heads/main", "decision", "workflow_dispatch", true],
-  ["o/o", "refs/heads/release-ci/abcdef-123", "drain", "workflow_dispatch", true],
-  ["o/o", "refs/heads/topic", "decision", "workflow_dispatch", false],
-  ["fork/o", "refs/heads/main", "decision", "workflow_dispatch", false],
-  ["o/o", "refs/heads/main", "unknown", "workflow_dispatch", false],
-  ["o/o", "refs/heads/main", "decision", "pull_request", false],
+  ["aurotrone/aurotrone", "refs/heads/main", "decision", "workflow_dispatch", true],
+  ["aurotrone/aurotrone", "refs/heads/release-ci/abcdef-123", "drain", "workflow_dispatch", true],
+  ["aurotrone/aurotrone", "refs/heads/topic", "decision", "workflow_dispatch", false],
+  ["fork/aurotrone", "refs/heads/main", "decision", "workflow_dispatch", false],
+  ["aurotrone/aurotrone", "refs/heads/main", "unknown", "workflow_dispatch", false],
+  ["aurotrone/aurotrone", "refs/heads/main", "decision", "pull_request", false],
 ] as const)(
   "restricts the reusable watcher to its release caller: %s %s %s %s",
   (repository, ref, mode, eventName, allowed) => {
@@ -101,7 +101,7 @@ it("isolates the main-only scheduling canary while preserving cleanup admission"
   expect(admits("validate")).toBe(false);
   expect(admits("cleanup_boat_nightly_runner", { cancelled: true, failed: true })).toBe(true);
   for (const override of [
-    { repository: "fork/o" },
+    { repository: "fork/aurotrone" },
     { ref: "refs/heads/topic" },
     { eventName: "schedule" },
     { additionalNeeds: { boat_nightly_runner: { result: "failure", outputs: {} } } },
@@ -244,7 +244,7 @@ it.each(["schedule", "workflow_dispatch"] as const)("restricts %s to main", (eve
   expect(
     [
       { ref: "refs/heads/main" },
-      { ref: "refs/heads/main", repository: "fork/o" },
+      { ref: "refs/heads/main", repository: "fork/aurotrone" },
       { ref: "refs/heads/topic" },
     ].map((context) =>
       workflow.evaluateWorkflow("${{ " + job.if + " }}", { eventName, ...context }),

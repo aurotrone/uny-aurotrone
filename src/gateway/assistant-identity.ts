@@ -8,7 +8,7 @@ import {
 } from "../agents/identity-file.js";
 import { resolveAgentIdentity } from "../agents/identity.js";
 import { tryResolveLegacyCompatibilityAgentId } from "../config/legacy.default-agent-owner.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import {
@@ -39,13 +39,13 @@ type ResolvedAssistantIdentity = AssistantIdentity & {
   nameSource: AssistantIdentityNameSource;
 };
 type AssistantIdentityParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string | null;
   workspaceDir?: string | null;
 };
 
 const preparedIdentities = new WeakMap<
-  OConfig,
+  AurotroneConfig,
   Map<
     string,
     {
@@ -110,7 +110,7 @@ function normalizeEmojiValue(value: string | undefined): string | undefined {
   return value;
 }
 
-export function resolveAssistantAgentId(cfg: OConfig, agentId?: string | null): string {
+export function resolveAssistantAgentId(cfg: AurotroneConfig, agentId?: string | null): string {
   return normalizeAgentId(
     agentId ?? tryResolveLegacyCompatibilityAgentId(cfg) ?? listAgentEntries(cfg)[0]?.id ?? "main",
   );

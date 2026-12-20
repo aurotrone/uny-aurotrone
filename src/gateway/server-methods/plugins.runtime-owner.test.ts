@@ -13,7 +13,7 @@ import { withPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gate
 import { createPluginServiceHealthReporter } from "../../plugins/service-health.js";
 import { createPluginRecord } from "../../plugins/status.test-helpers.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { pluginRequest } from "./plugins.test-support.js";
 import type { GatewayRequestContext } from "./types.js";
 
@@ -34,7 +34,7 @@ it.each([
 ] as const)(
   "pairs request runtime health with its generation across $publication publication $timing",
   async ({ publication, timing }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const catalog = {
         plugins: [
           {

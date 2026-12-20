@@ -2,7 +2,7 @@ import nodeFs, { type FSWatcher, type Stats } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
 import type { CodexCatalogRolloutFingerprint } from "./session-catalog-index-row.js";
 import { CODEX_CATALOG_MAX_ROWS, detachCodexCatalogString } from "./session-catalog-limits.js";
 import { MAX_CWD_LENGTH } from "./session-catalog-parsing.js";

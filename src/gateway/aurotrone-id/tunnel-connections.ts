@@ -21,11 +21,11 @@ function prune(): void {
   }
 }
 
-export function setOIdRunOwnerConnections(next: RunOwnerConnections | undefined): void {
+export function setAurotroneIdRunOwnerConnections(next: RunOwnerConnections | undefined): void {
   runOwners = next;
 }
 
-export function recordOIdTunnelConnection(
+export function recordAurotroneIdTunnelConnection(
   connId: string,
   peerKey: string,
   closed: AbortSignal,
@@ -34,7 +34,7 @@ export function recordOIdTunnelConnection(
   connections.set(connId, { peerKey, closed });
 }
 
-export function oIdTunnelConnectionsOf(peerKeys: readonly string[]): string[] {
+export function aurotroneIdTunnelConnectionsOf(peerKeys: readonly string[]): string[] {
   prune();
   const ids: string[] = [];
   for (const [connId, entry] of connections) {
@@ -45,7 +45,7 @@ export function oIdTunnelConnectionsOf(peerKeys: readonly string[]): string[] {
   return ids;
 }
 
-export function resetOIdTunnelConnectionsForTest(): void {
+export function resetAurotroneIdTunnelConnectionsForTest(): void {
   connections.clear();
   runOwners = undefined;
 }

@@ -120,9 +120,9 @@ To reprint the dashboard URL or approve a browser device, run on the VPS:
 
 ```bash
 cd aurotrone
-docker compose run --rm o-cli dashboard --no-open
-docker compose run --rm o-cli devices list
-docker compose run --rm o-cli devices approve <requestId>
+docker compose run --rm aurotrone-cli dashboard --no-open
+docker compose run --rm aurotrone-cli devices list
+docker compose run --rm aurotrone-cli devices approve <requestId>
 ```
 
 If the tunnel fails with `administratively prohibited`, recheck
@@ -135,8 +135,8 @@ For teams that prefer Terraform, community-maintained projects provide remote
 state, cloud-init provisioning, deployment and backup scripts, firewall
 hardening, and SSH tunnel setup:
 
-- [o-terraform-hetzner](https://github.com/andreesg/o-terraform-hetzner)
-- [o-docker-config](https://github.com/andreesg/o-docker-config)
+- [aurotrone-terraform-hetzner](https://github.com/andreesg/aurotrone-terraform-hetzner)
+- [aurotrone-docker-config](https://github.com/andreesg/aurotrone-docker-config)
 
 <Note>
 These repositories are community-maintained. Report issues and contribute in
@@ -147,7 +147,7 @@ their respective repositories.
 
 - [Channels](/channels)
 - [Gateway configuration](/gateway/configuration)
-- [Updating](/install/docker-vm-runtime#update-o)
+- [Updating](/install/docker-vm-runtime#update-aurotrone)
 
 ## Related
 

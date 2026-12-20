@@ -173,7 +173,7 @@ class NodeConnectionNotificationRouter {
         command: "system.notify",
         params: {
           title: "Node connected",
-          body: `${connectionLabel(source)} connected to O.`,
+          body: `${connectionLabel(source)} connected to Aurotrone.`,
           priority: "active",
           delivery: "auto",
         },

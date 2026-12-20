@@ -1,5 +1,5 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { onTestFinished, vi } from "vitest";
 import { setQaChannelRuntime } from "../api.js";
 import { handleQaInbound } from "./inbound.js";

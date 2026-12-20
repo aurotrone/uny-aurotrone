@@ -79,7 +79,7 @@ type Args = {
   mentionUserId?: string;
   instruction?: string;
   stateDir: string;
-  oBin: string;
+  aurotroneBin: string;
   json: boolean;
 };
 
@@ -147,7 +147,7 @@ const VALUE_OPTIONS = new Set([
   "--timeout-ms",
   "--poll-ms",
   "--state-dir",
-  "--o-bin",
+  "--aurotrone-bin",
 ]);
 
 function remainingTimeoutMs(
@@ -285,7 +285,7 @@ function parseDriverMode(raw: string): DriverMode {
     return normalized;
   }
   throw new Error(
-    `Invalid --driver value ${JSON.stringify(raw)}; expected token, webhook, or o.`,
+    `Invalid --driver value ${JSON.stringify(raw)}; expected token, webhook, or aurotrone.`,
   );
 }
 
@@ -320,7 +320,7 @@ function usage(): string {
     "  --timeout-ms <n>             Total timeout in ms (default: 240000)\n" +
     "  --poll-ms <n>                Poll interval in ms (default: 1500)\n" +
     "  --state-dir <p>              Override Aurotrone state dir for plugin-state polling\n" +
-    "  --o-bin <path>        Aurotrone CLI binary for driver=aurotrone (default: aurotrone)\n" +
+    "  --aurotrone-bin <path>        Aurotrone CLI binary for driver=aurotrone (default: aurotrone)\n" +
     "  --json                       Emit JSON output\n" +
     "\n" +
     "Environment fallbacks:\n" +
@@ -356,7 +356,7 @@ function parseArgs(argv = process.argv.slice(2)): Args {
     timeoutMs: parseNumber(option("--timeout-ms", "TIMEOUT_MS"), 240_000, "--timeout-ms"),
     pollMs: parseNumber(option("--poll-ms", "POLL_MS"), 1_500, "--poll-ms"),
     stateDir: path.resolve(resolveArg("--state-dir", argv) || resolveStateDir()),
-    oBin: option("--o-bin", "AUROTRONE_BIN", "aurotrone"),
+    aurotroneBin: option("--aurotrone-bin", "AUROTRONE_BIN", "aurotrone"),
     json: argv.includes("--json"),
   };
   if (
@@ -369,12 +369,12 @@ function parseArgs(argv = process.argv.slice(2)): Args {
   return args;
 }
 
-async function oCliJson<T>(params: {
-  oBin: string;
+async function aurotroneCliJson<T>(params: {
+  aurotroneBin: string;
   args: string[];
   timeoutMs?: number;
 }): Promise<T> {
-  const result = await execFileAsync(params.oBin, params.args, {
+  const result = await execFileAsync(params.aurotroneBin, params.args, {
     maxBuffer: 8 * 1024 * 1024,
     env: process.env,
     timeout: params.timeoutMs ?? DEFAULT_AUROTRONE_CLI_TIMEOUT_MS,
@@ -596,8 +596,8 @@ async function loadMessages(params: {
   timeoutMs?: number;
 }): Promise<DiscordMessage[]> {
   if (params.args.driverMode === "aurotrone") {
-    const response = await oCliJson<{ payload?: { messages?: DiscordMessage[] } }>({
-      oBin: params.args.oBin,
+    const response = await aurotroneCliJson<{ payload?: { messages?: DiscordMessage[] } }>({
+      aurotroneBin: params.args.aurotroneBin,
       args: [
         "message",
         "read",
@@ -751,7 +751,7 @@ async function run(argv = process.argv.slice(2)): Promise<SuccessResult | Failur
         authHeader: readAuthHeader,
         timeoutMs: remainingTimeoutMs(deadline),
         body: {
-          name: `o-acp-smoke-${smokeId.slice(-8)}`,
+          name: `aurotrone-acp-smoke-${smokeId.slice(-8)}`,
         },
       });
       if (!webhook.id || !webhook.token) {
@@ -778,14 +778,14 @@ async function run(argv = process.argv.slice(2)): Promise<SuccessResult | Failur
       senderAuthorId = sent.author?.id;
     } else {
       minBindingBoundAt = Date.now() - 3_000;
-      const sent = await oCliJson<{
+      const sent = await aurotroneCliJson<{
         payload?: {
           result?: {
             messageId?: string;
           };
         };
       }>({
-        oBin: args.oBin,
+        aurotroneBin: args.aurotroneBin,
         args: [
           "message",
           "send",
@@ -898,7 +898,7 @@ async function run(argv = process.argv.slice(2)): Promise<SuccessResult | Failur
         ok: false,
         stage: "wait-ack",
         smokeId,
-        error: `Thread bound (${threadId}) but timed out waiting for ACK token "${ackToken}" from O.`,
+        error: `Thread bound (${threadId}) but timed out waiting for ACK token "${ackToken}" from Aurotrone.`,
         diagnostics: await diagnostics([winningBinding]),
       };
     }

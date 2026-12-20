@@ -1,5 +1,5 @@
 import path from "node:path";
-import { registerMemoryCapability } from "o/plugin-sdk/memory-host-core";
+import { registerMemoryCapability } from "aurotrone/plugin-sdk/memory-host-core";
 import { expect, it, vi } from "vitest";
 import {
   createCodexTestHostCapabilities,

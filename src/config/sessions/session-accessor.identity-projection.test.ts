@@ -4,12 +4,12 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOAgentDatabaseByPathAsync as closeDatabase } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabaseByPathAsync as closeDatabase } from "../../state/aurotrone-agent-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
-import type { OConfig } from "../types.o.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import {
   listSessionEntriesCore as listEntries,
   loadSessionEntryReadOnly as readEntry,
@@ -23,11 +23,11 @@ import {
 } from "./session-accessor.entry.js";
 import type { SessionEntry } from "./types.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 let tempDir: string;
 let storePath: string;
 beforeEach(async () => {
-  state = await createOTestState({ prefix: "session-identity-projection-" });
+  state = await createAurotroneTestState({ prefix: "session-identity-projection-" });
   tempDir = state.root;
   storePath = state.path("sessions.json");
 });
@@ -35,7 +35,7 @@ afterEach(async () => {
   await state.cleanup();
 });
 
-function config(store = storePath): OConfig {
+function config(store = storePath): AurotroneConfig {
   return { session: { store, scope: "global" }, agents: { entries: { main: {} } } };
 }
 function researchScope() {
@@ -85,7 +85,7 @@ it.each([
   "projects %s without changing its admitted selector or stored key",
   async (input, stored, logical) => {
     const global = input === "global";
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       session: {
         store: path.join(tempDir, "{agentId}.json"),
         scope: global ? "global" : undefined,
@@ -169,7 +169,7 @@ it("does not select a qualified conversation when its old alias row is absent", 
 
 it("keeps logical ownership separate from the fixed physical database owner", async () => {
   const shared = path.join(tempDir, "shared.sqlite");
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     session: { store: shared, scope: "global" },
     agents: {
       entries: { research: {}, ops: {} },
@@ -331,7 +331,7 @@ it("rechecks counterpart absence after an awaited captured update", async () => 
 
 it("checks sibling ambiguity off-thread once and keeps later writes on the selected source", async () => {
   const sessionKey = "agent:main:source-pinned";
-  const cfg: OConfig = { session: { store: storePath } };
+  const cfg: AurotroneConfig = { session: { store: storePath } };
   const scope = { cfg, agentId: "main", sessionKey };
   const siblingStorePath = state.path("sibling.sqlite");
   await replaceEntry(address(sessionKey), makeEntry("selected"));

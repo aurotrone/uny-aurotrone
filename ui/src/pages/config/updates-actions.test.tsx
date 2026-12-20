@@ -118,7 +118,7 @@ it("keeps native automatic-update intent until acknowledgement and permits retry
   const second = Promise.withResolvers<unknown>();
   const post = vi.fn<(message: unknown) => Promise<unknown>>().mockResolvedValue(snapshot);
   vi.stubGlobal("webkit", {
-    messageHandlers: { oDeviceSettings: { postMessage: post } },
+    messageHandlers: { aurotroneDeviceSettings: { postMessage: post } },
   });
   vi.stubGlobal("__AUROTRONE_NATIVE_DEVICE_SETTINGS__", snapshot);
   nativeCapability = createNativeDeviceSettingsCapability();

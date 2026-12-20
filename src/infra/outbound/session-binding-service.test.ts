@@ -3,13 +3,13 @@ import {
   inspectConversationBinding as inspectSessionBindingByConversation,
   prepareConversationBindingInspections,
   type ConversationBindingInspection,
-} from "o/plugin-sdk/conversation-binding-inspection-runtime";
+} from "aurotrone/plugin-sdk/conversation-binding-inspection-runtime";
 import { aroundEach, describe, expect, it, vi } from "vitest";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { readSessionBindingInspectionConversation } from "./session-binding-normalization.js";
 import {
   testing,
@@ -148,7 +148,7 @@ async function expectSessionBindingError(promise: Promise<unknown>, code: string
 
 describe("session binding service", () => {
   aroundEach(async (run) =>
-    withOTestState({ label: "session-binding", layout: "state-only" }, async () => {
+    withAurotroneTestState({ label: "session-binding", layout: "state-only" }, async () => {
       testing.resetSessionBindingAdaptersForTests();
       setMinimalCurrentConversationRegistry();
       try {
@@ -366,7 +366,7 @@ describe("session binding service", () => {
       }),
     ).resolves.toHaveLength(1);
     expect(service.resolveByConversation(first.conversation)).toBeNull();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     expect(service.resolveByConversation(second.conversation)).toEqual(second);
   });
 

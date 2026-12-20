@@ -24,7 +24,7 @@ async function withStateDirFixture(
 ) {
   vi.resetModules();
   ({ autoMigrateLegacyStateDir } = await import("./state-migrations.state-dir.js"));
-  await withTestDir({ prefix: "o-state-dir-" }, async (root) => {
+  await withTestDir({ prefix: "aurotrone-state-dir-" }, async (root) => {
     await run(stateDirFixture(root));
   });
 }
@@ -42,7 +42,7 @@ it.each(["config", "environment"])(
       };
       write(sidecarPath, sidecarBytes);
       const oauthRef = {
-        source: "o-credentials",
+        source: "aurotrone-credentials",
         provider: "openai-codex",
         id: "a".repeat(32),
       };
@@ -136,6 +136,6 @@ it.each([
     expect(fs.readFileSync(path.join(targetDir, relative))).toEqual(Buffer.from(source));
     expect(fs.readFileSync(path.join(targetDir, "marker.txt"), "utf8")).toBe("ok");
     expect(fs.existsSync(`${sourcePath}.migrated`)).toBe(false);
-    expect(fs.existsSync(path.join(targetDir, "state", "o.sqlite"))).toBe(false);
+    expect(fs.existsSync(path.join(targetDir, "state", "aurotrone.sqlite"))).toBe(false);
   }),
 );

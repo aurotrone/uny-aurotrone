@@ -1,6 +1,6 @@
 .session-progress-card--composer,
 .session-progress-card__summary {
-  border-radius: calc(20px * var(--o-corner-radius-scale));
+  border-radius: calc(20px * var(--aurotrone-corner-radius-scale));
   corner-shape: superellipse(1.5);
 }
 
@@ -262,7 +262,7 @@
       flex-wrap: wrap;
       gap: 6px;
 
-      & o-tooltip {
+      & aurotrone-tooltip {
         display: inline-flex;
       }
 
@@ -432,7 +432,7 @@
     margin: 0;
     padding: 0;
     border: 1px solid var(--chat-composer-hairline);
-    border-radius: calc(20px * var(--o-corner-radius-scale));
+    border-radius: calc(20px * var(--aurotrone-corner-radius-scale));
     corner-shape: superellipse(1.5);
     background: var(--composer-attached-surface, var(--chat-composer-surface, var(--card)));
     backdrop-filter: blur(8px);

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OpenKeyedStoreOptions } from "o/plugin-sdk/runtime-doctor-migrations";
+import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import { beforeEach, expect, it } from "vitest";
 import { planRetiredMemoryState, stateMigrations } from "./doctor-contract-api.js";
 import { useDoctorWorkspace } from "./doctor-contract-api.test-support.js";

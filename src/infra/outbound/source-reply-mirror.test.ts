@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   isDeliveredCurrentSourceReply,
   mirrorDeliveredSourceReplyToTranscript,
@@ -203,7 +203,7 @@ it.each([
   ["with a platform receipt", { ok: true, messageId: "sent-1" }, true],
   ["without a platform receipt", { ok: true }, false],
 ] as const)("mirrors an untrusted local document %s", (_name, deliveredPayload, sent) =>
-  withOTestState({ label: "source-reply-document" }, async ({ workspaceDir }) => {
+  withAurotroneTestState({ label: "source-reply-document" }, async ({ workspaceDir }) => {
     const report = path.join(workspaceDir, "report.pdf");
     await fs.writeFile(report, "%PDF-1.4\n%%EOF\n");
     await expect(

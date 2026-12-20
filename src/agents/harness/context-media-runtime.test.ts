@@ -18,8 +18,8 @@ import {
   attachManagedOutgoingMediaToMessage,
   createManagedOutgoingMediaBlocks,
 } from "../../gateway/managed-image-attachments.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { createTestOperatorAuthority } from "../admitted-run-context.test-support.js";
 import type { EmbeddedRunAttemptParams } from "../embedded-agent-runner/run/types.js";
@@ -49,7 +49,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 describe("prepareHarnessContextMedia", () => {
   it("restores saved assistant images for their owning reply and verified forks", () =>
-    withOTestState({ label: "assistant-context-media" }, async (state) => {
+    withAurotroneTestState({ label: "assistant-context-media" }, async (state) => {
       const target = {
         agentId: "main",
         sessionKey: "agent:main:images",
@@ -81,7 +81,7 @@ describe("prepareHarnessContextMedia", () => {
           errorMessage: undefined,
         }),
         idempotencyKey: "saved-badge-answer",
-        oDisplayContent: blocks,
+        aurotroneDisplayContent: blocks,
       };
       const manager = await SessionManager.openAsync(target, state.workspaceDir);
       const fork = async (sessionKey: string, parentSessionKey = target.sessionKey) => {
@@ -176,7 +176,7 @@ describe("prepareHarnessContextMedia", () => {
       expect((await runSessionColdStorageMaintenance({ config })).archivedTranscripts).toBe(1);
       expect((await bind(nested)(request)).images).toEqual(restored.images);
       expect(await getSessionColdStorageStatus(config)).toMatchObject([{ coldTranscripts: 1 }]);
-      const { db } = openOAgentDatabase({ agentId: target.agentId, path: target.storePath });
+      const { db } = openAurotroneAgentDatabase({ agentId: target.agentId, path: target.storePath });
       const coldDir = state.statePath("cold");
       await fs.rename(coldDir, `${coldDir}.offline`);
       try {
@@ -227,7 +227,7 @@ describe("prepareHarnessContextMedia", () => {
         { ...message, provider: "aurotrone", model: "delivery-mirror" },
         {
           ...message,
-          oDisplayContent: [{ type: "image", url: "https://image.example/foreign.png" }],
+          aurotroneDisplayContent: [{ type: "image", url: "https://image.example/foreign.png" }],
         },
       ]) {
         expect((await prepare({ ...request, message: unavailable })).images).toEqual([]);
@@ -244,7 +244,7 @@ describe("prepareHarnessContextMedia", () => {
     }));
 
   it("hands the run's cancellation to retained document extraction", async () => {
-    const workspaceDir = tempDirs.make("o-context-document-");
+    const workspaceDir = tempDirs.make("aurotrone-context-document-");
     const notePath = path.join(workspaceDir, "notes.txt");
     await fs.writeFile(notePath, "retained document body");
     const run = new AbortController();
@@ -270,7 +270,7 @@ describe("prepareHarnessContextMedia", () => {
         role: "user",
         content: "summarize",
         timestamp: 1,
-        __o: { media: [{ path: notePath, contentType: "text/plain" }] },
+        __aurotrone: { media: [{ path: notePath, contentType: "text/plain" }] },
       } as never,
       maxChars: 10_000,
     });
@@ -280,12 +280,12 @@ describe("prepareHarnessContextMedia", () => {
   });
 
   it("marks an unrestorable historical image neutrally instead of asking for a resend", async () => {
-    const workspaceDir = tempDirs.make("o-context-media-");
+    const workspaceDir = tempDirs.make("aurotrone-context-media-");
     const message = {
       role: "user" as const,
       content: "what is this?",
       timestamp: 1,
-      __o: {
+      __aurotrone: {
         media: [{ path: path.join(workspaceDir, "gone.png"), contentType: "image/png" }],
       },
     };
@@ -369,7 +369,7 @@ describe("prepareHarnessContextMedia", () => {
           };
           const message = { role: "user", content: "what is this?", timestamp: 1 };
           const result = await prepare({
-            message: { ...message, __o: { media: [fact] } } as never,
+            message: { ...message, __aurotrone: { media: [fact] } } as never,
             maxChars: 10_000,
           });
           return { images: result.images, refused: result.text?.includes(notIncluded) ?? false };
@@ -380,7 +380,7 @@ describe("prepareHarnessContextMedia", () => {
       configured: boolean,
       run: (world: ReturnType<typeof makeWorld>) => Promise<void>,
     ) =>
-      withOTestState({ label: "context-media-worktree" }, (state) =>
+      withAurotroneTestState({ label: "context-media-worktree" }, (state) =>
         run(makeWorld(state, configured)),
       );
 

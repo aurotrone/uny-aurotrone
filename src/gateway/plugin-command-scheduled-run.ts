@@ -16,7 +16,7 @@ import { captureSessionEntryCurrentCheckAsyncInternal } from "../config/sessions
 import { composeSessionSourceAssertion } from "../config/sessions/session-source-authority.js";
 import { resolveSessionStorePathForScope } from "../config/sessions/session-store-path.js";
 import { appendAssistantMessageToSessionTranscript } from "../config/sessions/transcript.runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveCronLegacyPinnedProfileId } from "../cron/inference-binding.js";
 import {
   decodePluginCommandSchedule,
@@ -152,7 +152,7 @@ export function assertPluginCommandScheduleRegistry(
 
 export async function runPluginCommandScheduledTurn(params: {
   request: ScheduledRequest;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   resolveGatewayContext?: GatewayContextResolver;
   resolvePluginRegistry?: () => PluginRegistry | undefined;

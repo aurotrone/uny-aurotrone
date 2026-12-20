@@ -1,5 +1,5 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
 import { vi } from "vitest";
 import { monitorTwitchProvider } from "./monitor.js";
 import { setTwitchRuntime } from "./runtime.js";

@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
-import { createOTestInstance } from "../helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../helpers/aurotrone-test-instance.js";
 
 it("reports why Gateway configuration could not be read and recovers with the correct token", async () => {
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name: "status-projection-error",
-    entrypoint: ["o.mjs"],
+    entrypoint: ["aurotrone.mjs"],
     config: { plugins: { enabled: false } },
   });
   try {

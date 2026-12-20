@@ -49,10 +49,10 @@ try {
   const after = buildInfo(candidate);
   assert.notEqual(before.buildId, after.buildId);
   execFileSync("npm", ["install", "--global", "--prefix", prefix, source], { cwd: root, env });
-  const cli = path.join(prefix, "bin/o");
+  const cli = path.join(prefix, "bin/aurotrone");
   const installed = () =>
     JSON.parse(
-      fs.readFileSync(path.join(prefix, "lib/node_modules/o/dist/build-info.json"), "utf8"),
+      fs.readFileSync(path.join(prefix, "lib/node_modules/aurotrone/dist/build-info.json"), "utf8"),
     );
   assert.equal(installed().buildId, before.buildId);
   execFileSync(cli, ["setup", "--baseline", "--workspace", path.join(root, "workspace")], {

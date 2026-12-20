@@ -2,9 +2,9 @@ import { syncBuiltinESMExports } from "node:module";
 import path from "node:path";
 import timers from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, vi } from "vitest";
 import * as binaryDiscovery from "./crabbox-binary.js";
 import { ensureManagedCrabboxBinary } from "./crabbox-managed-binary.js";
@@ -16,7 +16,7 @@ import { createCrabboxWorkerProvider } from "./crabbox-worker-provider.js";
 
 export const AUROTRONE_ROOT = path.resolve(path.sep, "workspace", "aurotrone");
 const WORKER_WALLPAPER_PATH = fileURLToPath(
-  new URL("../assets/o-worker-wallpaper.png", import.meta.url),
+  new URL("../assets/aurotrone-worker-wallpaper.png", import.meta.url),
 );
 type ProviderDependencies = Parameters<typeof createCrabboxWorkerProvider>[0];
 export type ProviderFixtureDependencies = Partial<ProviderDependencies> & {
@@ -56,7 +56,7 @@ export function createProviderFixtures(defaults: ProviderFixtureDependencies = {
       );
       const provider = createCrabboxWorkerProvider({
         state: crabboxState,
-        oRoot: AUROTRONE_ROOT,
+        aurotroneRoot: AUROTRONE_ROOT,
         wallpaperPath: WORKER_WALLPAPER_PATH,
         ...options,
       });
@@ -80,7 +80,7 @@ export function createProviderTestHarness(
         vi.useRealTimers();
         vi.restoreAllMocks();
         if (statePrefix) {
-          await closeOStateDatabaseAsync();
+          await closeAurotroneStateDatabaseAsync();
           resetPluginStateStoreForTests();
         }
         vi.unstubAllEnvs();
@@ -114,7 +114,7 @@ export function nodeEnrollmentFixture(
     mode: "connect" as const,
     setupCode,
     setupId: "setup-id",
-    oVersion: "2026.8.1",
+    aurotroneVersion: "2026.8.1",
     nodeBootstrap: createNodeBootstrapFixture(),
     displayName,
     waitForDeviceId,

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { UpdateCheckLifecycle } from "./update-check-lifecycle.js";
 import type { UpdateCheckResult } from "./update-check.js";
 import {
@@ -50,9 +50,9 @@ vi.mock("../state/config-machine-state-async.js", () => ({
   readConfigMachineStateAsync: vi.fn(async () => null),
   writeConfigMachineStateAsync: vi.fn(async () => {}),
 }));
-vi.mock("./o-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./o-root.js")>()),
-  resolveOPackageRoot: vi.fn(async () => "/opt/o"),
+vi.mock("./aurotrone-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: vi.fn(async () => "/opt/aurotrone"),
 }));
 vi.mock("./restart-sentinel.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./restart-sentinel.js")>()),
@@ -95,10 +95,10 @@ function mockDevGitStatus(params?: Parameters<typeof createDevGitStatus>[0]) {
   return status;
 }
 
-const devConfig: OConfig = { update: { channel: "dev" } };
-const autoConfig: OConfig = { update: { channel: "dev", auto: { enabled: true } } };
+const devConfig: AurotroneConfig = { update: { channel: "dev" } };
+const autoConfig: AurotroneConfig = { update: { channel: "dev", auto: { enabled: true } } };
 const packageStatus: UpdateCheckResult = {
-  root: "/opt/o",
+  root: "/opt/aurotrone",
   installKind: "package",
   packageManager: "npm",
 };
@@ -130,7 +130,7 @@ function runGatewayUpdateCheck({
   cfg,
   ...params
 }: {
-  cfg: OConfig | (() => OConfig);
+  cfg: AurotroneConfig | (() => AurotroneConfig);
 } & Partial<Omit<Parameters<typeof runGatewayUpdateCheckOwner>[0], "getConfig">>) {
   return runGatewayUpdateCheckOwner({
     log: { info: vi.fn() },
@@ -199,7 +199,7 @@ describe("interactive Dev update discovery", () => {
     onTestFinished(() => {
       busy.mockReturnValue({ idle: true } as ReturnType<typeof createGatewayActiveWorkSnapshot>);
     });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       update: { channel: "dev", auto: { enabled: true, schedule: "30 10 * * *" } },
     };
     vi.setSystemTime(new Date(2026, 0, 17, 10, 0));
@@ -234,7 +234,7 @@ describe("interactive Dev update discovery", () => {
     mockDevGitStatus({
       behind: 3,
       upstreamSha: "new-upstream-sha",
-      repositoryUrl: "https://github.com/example/o",
+      repositoryUrl: "https://github.com/example/aurotrone",
     });
 
     await refreshGatewayUpdateStatus(() => ({}));
@@ -254,13 +254,13 @@ describe("interactive Dev update discovery", () => {
           status: "behind",
           currentSha: "current-sha",
           upstreamSha: "new-upstream-sha",
-          repositoryUrl: "https://github.com/example/o",
+          repositoryUrl: "https://github.com/example/aurotrone",
           commitsBehind: 3,
         },
       },
     });
     expect(projected.campaign).toBeUndefined();
-    expectGitTarget("new-upstream-sha", 3, "https://github.com/example/o");
+    expectGitTarget("new-upstream-sha", 3, "https://github.com/example/aurotrone");
   });
 
   it("preserves an announced campaign when installation identity cannot establish a target", async () => {
@@ -288,7 +288,7 @@ describe("interactive Dev update discovery", () => {
   it.each(["package", "host", "immutable"] as const)(
     "retires an announced Git campaign for a %s install",
     async (installKind) => {
-      const cfg: OConfig = { update: { auto: { enabled: true } } };
+      const cfg: AurotroneConfig = { update: { auto: { enabled: true } } };
       mockDevGitStatus({ upstreamSha: "obsolete-git-target" });
       await runGatewayUpdateCheck({ cfg });
       expect(campaign.getState()?.state).toBe("countdown");
@@ -312,7 +312,7 @@ describe("interactive Dev update discovery", () => {
   ])(
     "retires an announced Dev campaign after discovering $channel Git identity (fetchOk=$fetchOk)",
     async ({ tag, channel, fetchOk }) => {
-      const cfg: OConfig = { update: { auto: { enabled: true } } };
+      const cfg: AurotroneConfig = { update: { auto: { enabled: true } } };
       const published = vi.fn();
       mockDevGitStatus({ upstreamSha: "obsolete-dev-target" });
       await runGatewayUpdateCheck({ cfg, onUpdateScheduleChange: published });
@@ -348,7 +348,7 @@ describe("interactive Dev update discovery", () => {
     "rejects a manual observation superseded by %s",
     async (replacement) => {
       const applying = replacement === "applying campaign";
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         update: { channel: "dev", ...(applying ? { auto: { enabled: true } } : {}) },
       };
       const oldStatus = mockDevGitStatus(
@@ -385,7 +385,7 @@ describe("interactive Dev update discovery", () => {
   );
 
   it("does not let an older background package check overwrite a fresh manual result", async () => {
-    const cfg: OConfig = { update: { channel: "stable" } };
+    const cfg: AurotroneConfig = { update: { channel: "stable" } };
     vi.mocked(checkUpdateStatus).mockResolvedValue(packageStatus);
     vi.mocked(compareSemverStrings).mockReturnValue(-1);
     vi.mocked(resolveNpmChannelTag).mockResolvedValue({ tag: "latest", version: "9.0.0" });
@@ -446,7 +446,7 @@ describe("interactive Dev update discovery", () => {
   ] as const)(
     "keeps manual Dev state after an old $channel Git check finishes $stage",
     async ({ channel, stage }) => {
-      let cfg: OConfig = { update: { channel } };
+      let cfg: AurotroneConfig = { update: { channel } };
       const installed = mockDevGitStatus({ upstreamSha: "old-upstream" });
       const identity = paused(installed);
       const telemetry = paused(null);
@@ -658,7 +658,7 @@ describe("interactive Dev update discovery", () => {
       mockDevGitStatus({
         upstreamSha: "older-manual",
         behind: 2,
-        repositoryUrl: "https://github.com/example/o",
+        repositoryUrl: "https://github.com/example/aurotrone",
       });
       vi.mocked(resolveDevGitCommits).mockImplementationOnce(pauseAt(metadataStarted, metadata));
       const manual = refreshGatewayUpdateStatus(() => cfg).then(

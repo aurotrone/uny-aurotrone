@@ -67,7 +67,7 @@ async function expectEcho(socket: WebSocket, message: string) {
 
 function expectWaiting(result: HttpResult, port: number) {
   expect(result.status).toBe(502);
-  expect(result.headers["x-o-portal-status"]).toBe("waiting");
+  expect(result.headers["x-aurotrone-portal-status"]).toBe("waiting");
   expect(result.body).toContain("Waiting for the app</h1>");
   expect(result.body).toContain(`This page opens as soon as port ${port} answers.`);
   expect(result.body).not.toContain('http-equiv="refresh"');
@@ -137,24 +137,24 @@ function cookieJarHeader(jar: ReadonlyMap<string, string>): string {
 }
 
 function portalAuthCookie(portal: { listenPort: number; tokenQuery: string }): string {
-  const token = portal.tokenQuery.slice("o_portal=".length);
-  return `o_portal_${portal.listenPort}=${token}`;
+  const token = portal.tokenQuery.slice("aurotrone_portal=".length);
+  return `aurotrone_portal_${portal.listenPort}=${token}`;
 }
 
 const gatewayIdentityHeaders = ["X-Auth-Request-Email", "x-gateway-required"];
 const privateHeaders = {
-  Cookie: "o_plugin_tab=secret",
+  Cookie: "aurotrone_plugin_tab=secret",
   "Tailscale-User-Login": "private@example.test",
   Forwarded: "host=forged.example;proto=https",
   "Cf-Access-Jwt-Assertion": "synthetic-edge-assertion",
-  "X-O-Gateway-Authorization": "Bearer synthetic-gateway-secret",
+  "X-Aurotrone-Gateway-Authorization": "Bearer synthetic-gateway-secret",
   "X-Auth-Request-Email": "private@example.test",
   "X-Gateway-Required": "synthetic-proxy-marker",
   "Remote-User": "private@example.test",
   "X-Remote-User": "private@example.test",
   "X-Occ-Identity": "synthetic-identity",
   "X-Occ-Browser-Key": "synthetic-browser-key",
-  "X-O-Scopes": "operator.admin",
+  "X-Aurotrone-Scopes": "operator.admin",
   Authorization: "Bearer synthetic-app-token",
   "X-Remove-Me": "remove",
 };
@@ -165,7 +165,7 @@ function expectSafeHeaders(headers: IncomingMessage["headers"] | undefined, publ
     "x-forwarded-proto": "http",
     authorization: privateHeaders.Authorization,
   });
-  for (const key of "cookie tailscale-user-login forwarded x-remove-me cf-access-jwt-assertion x-o-gateway-authorization x-auth-request-email x-gateway-required remote-user x-remote-user x-occ-identity x-occ-browser-key x-o-scopes".split(
+  for (const key of "cookie tailscale-user-login forwarded x-remove-me cf-access-jwt-assertion x-aurotrone-gateway-authorization x-auth-request-email x-gateway-required remote-user x-remote-user x-occ-identity x-occ-browser-key x-aurotrone-scopes".split(
     " ",
   )) {
     expect(headers?.[key]).toBeUndefined();
@@ -288,7 +288,7 @@ describe("portal HTTP proxy", () => {
     const reload = vi.fn();
     const fetch = vi.fn<typeof globalThis.fetch>(
       async () =>
-        new Response("", { status: 502, headers: { "X-O-Portal-Status": "waiting" } }),
+        new Response("", { status: 502, headers: { "X-Aurotrone-Portal-Status": "waiting" } }),
     );
     vi.useFakeTimers();
     try {
@@ -437,7 +437,7 @@ describe("portal HTTP proxy", () => {
         headers: {
           ...privateHeaders,
           Host: "portal.example:9999",
-          Cookie: `o_plugin_tab=secret; ${portalAuthCookie(portal)}`,
+          Cookie: `aurotrone_plugin_tab=secret; ${portalAuthCookie(portal)}`,
           Connection: "keep-alive, x-remove-me",
           "X-Forwarded-Port": "444",
           "X-Real-IP": "192.0.2.1",

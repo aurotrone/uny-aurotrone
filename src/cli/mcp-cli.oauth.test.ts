@@ -28,7 +28,7 @@ let restoreHome: () => Promise<void>;
 
 beforeEach(async () => {
   resetMcpCliTestState();
-  const env = await createTempHomeEnv("o-cli-mcp-home-");
+  const env = await createTempHomeEnv("aurotrone-cli-mcp-home-");
   restoreHome = env.restore;
   vi.spyOn(process, "cwd").mockReturnValue(await createWorkspace());
 });
@@ -93,8 +93,8 @@ it("shows connected requester principals in list and status output", async () =>
   );
   const listing = mockLog.mock.calls.map(([line]) => String(line)).join("\n");
   expect(listing).toContain("- context7");
-  expect(listing).toContain("O-managed MCP servers (");
-  expect(listing).toContain("O-managed mcp.servers entries");
+  expect(listing).toContain("Aurotrone-managed MCP servers (");
+  expect(listing).toContain("Aurotrone-managed mcp.servers entries");
   expect(listing).toContain("does not include mcporter servers from config/mcporter.json");
 
   mockLog.mockClear();

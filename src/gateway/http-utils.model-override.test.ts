@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
 import { createGatewayRequest } from "./hooks-test-helpers.js";
 
@@ -21,16 +21,16 @@ vi.mock("./server-model-catalog.js", () => ({
 import { modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
 import { resolveOpenAiCompatModelOverride } from "./http-utils.js";
 
-type Defaults = NonNullable<OConfig["agents"]>["defaults"];
+type Defaults = NonNullable<AurotroneConfig["agents"]>["defaults"];
 const configure = (defaults: Defaults, provider?: ModelProviderConfig) =>
   loadConfigMock.mockReturnValue({
     agents: { ownership: "explicit", entries: { main: {} }, defaults },
     models: provider && { providers: { "custom/team": provider } },
-  } satisfies OConfig);
+  } satisfies AurotroneConfig);
 
 const override = (model: string) =>
   resolveOpenAiCompatModelOverride({
-    req: createGatewayRequest({ path: "/", headers: { "x-o-model": model } }),
+    req: createGatewayRequest({ path: "/", headers: { "x-aurotrone-model": model } }),
     agentId: "main",
     model: "aurotrone",
   });

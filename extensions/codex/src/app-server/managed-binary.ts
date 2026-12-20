@@ -8,12 +8,12 @@ import {
 } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-registration";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import { resolveGlobalSingleton } from "o/plugin-sdk/global-singleton";
-import { resolveNodeHostExecutable } from "o/plugin-sdk/node-host";
-import { canAccess } from "o/plugin-sdk/path-existence-runtime";
-import { runUtf8CommandWithTimeout } from "o/plugin-sdk/process-runtime";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-registration";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import { resolveNodeHostExecutable } from "aurotrone/plugin-sdk/node-host";
+import { canAccess } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { runUtf8CommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
 import { parse as parseSemver } from "semver";
 import type { CodexAppServerStartOptions, CodexManagedCommandOrder } from "./config.js";
 import { resolveMacOSDesktopCodexAppServerCommandCandidates } from "./desktop-app-paths.js";
@@ -34,7 +34,7 @@ const NATIVE_TARGET_TRIPLES = new Map([
 ]);
 
 const registeredCodexPlugin = resolveGlobalSingleton<{ root?: string }>(
-  Symbol.for("o.codexManagedPluginRoot"),
+  Symbol.for("aurotrone.codexManagedPluginRoot"),
   () => ({}),
 );
 
@@ -59,7 +59,7 @@ type InstalledCodexAppServerState = {
 };
 
 const installedCodex = resolveGlobalSingleton<InstalledCodexAppServerState>(
-  Symbol.for("o.codexInstalledAppServer"),
+  Symbol.for("aurotrone.codexInstalledAppServer"),
   () => ({}),
   (state) => {
     delete state.selection;

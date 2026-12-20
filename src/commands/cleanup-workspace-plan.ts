@@ -18,7 +18,7 @@ import {
 } from "../config/sessions/paths.js";
 import { listSqliteTargetCandidatePathsForSessionStorePath } from "../config/sessions/session-sqlite-target-paths.js";
 import { listConfiguredSessionStoreAgentIds } from "../config/sessions/targets-configured-agents.js";
-import type { ConfigValidationIssue, OConfig } from "../config/types.o.js";
+import type { ConfigValidationIssue, AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveDaemonRuntimePinStorePath } from "../daemon/runtime-pin-paths.js";
 import {
   resolveClientCredentialStorePath,
@@ -33,9 +33,9 @@ import { resolveRetainedPluginResources } from "../plugins/manifest-backup-resou
 import { listSecretsDotEnvPaths } from "../secrets/storage-paths.js";
 import { dedupeByKey } from "../shared/dedupe-by-key.js";
 import { resolveSkillLibraryRoot } from "../skills/library/paths.js";
-import { resolveOAgentDatabaseDiscoveryPaths } from "../state/o-agent-db-discovery-paths.js";
-import { inspectORegisteredAgentDatabases } from "../state/o-agent-db-registry-listing.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneAgentDatabaseDiscoveryPaths } from "../state/aurotrone-agent-db-discovery-paths.js";
+import { inspectAurotroneRegisteredAgentDatabases } from "../state/aurotrone-agent-db-registry-listing.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { shortenHomeInString } from "../utils.js";
 import {
   admitRetainedConfigPaths,
@@ -57,9 +57,9 @@ export type RetainedWorkspaceState = {
   configPath: string;
   includedPaths?: readonly string[];
   configIssues?: readonly ConfigValidationIssue[];
-  authoredConfig?: OConfig;
+  authoredConfig?: AurotroneConfig;
   oauthDir: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 };
 
 async function resolvePath(target: string): Promise<string> {
@@ -202,7 +202,7 @@ async function retainedPaths(
     agentDir: resolveEffectiveAgentDir(cfg, agentId, { env }),
   }));
   const agentDirs = agents.map(({ agentDir }) => agentDir);
-  const registered = await inspectORegisteredAgentDatabases({
+  const registered = await inspectAurotroneRegisteredAgentDatabases({
     env,
     includeIncompatibleSchemaVersions: true,
   });
@@ -242,10 +242,10 @@ async function retainedPaths(
     ...registered.map((entry) => entry.path),
     ...sessionDatabases,
     // The state owner also recognizes existing recovery stores without registry rows.
-    ...agents.flatMap((agent) => resolveOAgentDatabaseDiscoveryPaths({ ...agent, env })),
+    ...agents.flatMap((agent) => resolveAurotroneAgentDatabaseDiscoveryPaths({ ...agent, env })),
   ]);
   const databases = [
-    resolveOStateSqlitePath(env),
+    resolveAurotroneStateSqlitePath(env),
     resolveClientCredentialStorePath(env),
     resolveDaemonRuntimePinStorePath(env),
     ...coldStorageDatabases,
@@ -288,7 +288,7 @@ async function retainedPaths(
       ),
       ...[
         state.oauthDir,
-        path.dirname(resolveOStateSqlitePath(env)),
+        path.dirname(resolveAurotroneStateSqlitePath(env)),
         path.join(state.stateDir, "agents"),
         ...agentDirs,
         resolveSkillLibraryRoot(env),

@@ -38,5 +38,5 @@ export function resolveStatePortRoots(
       );
     }
   }
-  return [...new Set(roots.map((root) => path.resolve(root, "state", "o.sqlite")))];
+  return [...new Set(roots.map((root) => path.resolve(root, "state", "aurotrone.sqlite")))];
 }

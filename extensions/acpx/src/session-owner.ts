@@ -1,4 +1,4 @@
-import { decodeAcpxRuntimeHandleState } from "@aurotrone/acpx-cli/runtime";
+import { decodeAcpxRuntimeHandleState } from "acpx/runtime";
 import { AcpRuntimeError, type AcpRuntimeHandle } from "../runtime-api.js";
 import { resolveAcpxSessionResource } from "./session-resource.js";
 export { resolveAcpxSessionResource } from "./session-resource.js";

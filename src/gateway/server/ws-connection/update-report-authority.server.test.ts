@@ -17,9 +17,9 @@ import {
 } from "../../../infra/update-run-ledger.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../../state/aurotrone-state-db.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../../agent-runtime-approval-authority.js";
 import { gatewayRequest } from "../../request-frame.test-support.js";
 import { createDirectChatContext } from "../../server-chat.agent-events.test-helpers.js";
@@ -159,7 +159,7 @@ describe("update report live authority boundary", () => {
   beforeEach(async () => {
     vi.restoreAllMocks();
     vi.clearAllMocks();
-    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-update-report-authority-"));
+    stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-update-report-authority-"));
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     createUpdateRun({
       runId,
@@ -178,8 +178,8 @@ describe("update report live authority boundary", () => {
   });
 
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
     await fs.rm(stateDir, { force: true, recursive: true });
   });

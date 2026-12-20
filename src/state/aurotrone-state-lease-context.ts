@@ -1,10 +1,10 @@
 import type { EngineConnection } from "../infra/sql-connection.js";
 import type {
-  OStateLeaseAcquisition,
-  OStateLeaseIdentity,
-} from "./o-state-lease.types.js";
+  AurotroneStateLeaseAcquisition,
+  AurotroneStateLeaseIdentity,
+} from "./aurotrone-state-lease.types.js";
 
-export type OStateLeaseContext = {
+export type AurotroneStateLeaseContext = {
   signal: AbortSignal;
   assertCurrent(this: void): void;
   renew?(this: void): void;
@@ -17,39 +17,39 @@ export type OStateLeaseContext = {
   ): { renew(): string | undefined } | undefined;
 };
 
-export type OStateAsyncLeaseContext = {
+export type AurotroneStateAsyncLeaseContext = {
   signal: AbortSignal;
   assertCurrent(this: void): void;
   assertOwned(): Promise<void>;
   renew(): Promise<void>;
 };
 
-export type OStateWorkerLeaseContext =
-  | OStateLeaseContext
-  | OStateAsyncLeaseContext;
+export type AurotroneStateWorkerLeaseContext =
+  | AurotroneStateLeaseContext
+  | AurotroneStateAsyncLeaseContext;
 
-export type OStateLeasePreparedCommand = "plugins.metadata.index.refresh";
+export type AurotroneStateLeasePreparedCommand = "plugins.metadata.index.refresh";
 
-export type OStateLeaseLifecycleOperations = {
+export type AurotroneStateLeaseLifecycleOperations = {
   "stateLease.acquire": {
     input: {
-      identity: OStateLeaseIdentity;
+      identity: AurotroneStateLeaseIdentity;
       leaseMs: number;
       operationLabel: string;
-      prepareCommand?: OStateLeasePreparedCommand;
+      prepareCommand?: AurotroneStateLeasePreparedCommand;
       observeExpiry?: true;
       schemaPolicy?: "existing";
       processBound?: boolean;
     };
-    output: OStateLeaseAcquisition;
+    output: AurotroneStateLeaseAcquisition;
   };
   "stateLease.verify": {
-    input: { identity: OStateLeaseIdentity };
+    input: { identity: AurotroneStateLeaseIdentity };
     output: number;
   };
   "stateLease.renew": {
     input: {
-      identity: OStateLeaseIdentity;
+      identity: AurotroneStateLeaseIdentity;
       leaseMs: number;
       operationLabel: string;
     };
@@ -57,7 +57,7 @@ export type OStateLeaseLifecycleOperations = {
   };
   "stateLease.release": {
     input: {
-      identity: OStateLeaseIdentity;
+      identity: AurotroneStateLeaseIdentity;
       operationLabel: string;
       databaseIdentity: string;
     };

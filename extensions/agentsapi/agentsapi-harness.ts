@@ -9,15 +9,15 @@ import {
   type AgentHarnessSessionDeletionMutation,
   type AgentHarnessSessionDeletionParams,
   type AgentHarnessV2,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   combinePreparedNativeSessionBindingAuthority,
   createNativeSessionBindingScope,
   retainNativeSessionGenerationAuthority,
   wrapNativeSessionDeletionMutation,
-} from "o/plugin-sdk/agent-harness-session-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { resolveApiKeyForProvider } from "o/plugin-sdk/provider-auth-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
 import { runAgentsApiAttempt, type AgentsApiPromptHistories } from "./agentsapi-attempt.js";
 import { migrateAgentsApiBinding } from "./agentsapi-binding-migration.js";
 import type { AgentsApiCleanupBinding } from "./agentsapi-binding-record.js";

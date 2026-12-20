@@ -22,7 +22,7 @@ if (isMainThread && process.env.AUROTRONE_SYNC_FS_PROBE_PORT) {
   const records = new Map();
   const timingOnly = process.env.AUROTRONE_SYNC_FS_PROBE_MODE === "timing";
   const directoryCensus = process.env.AUROTRONE_SYNC_FS_DIRECTORY_CENSUS === "1";
-  const taskKey = Symbol.for("o.mainThreadTask");
+  const taskKey = Symbol.for("aurotrone.mainThreadTask");
   const metadataPaths = new Map();
   let censusObserver;
   let inspector;
@@ -36,7 +36,7 @@ if (isMainThread && process.env.AUROTRONE_SYNC_FS_PROBE_PORT) {
     if (file === process.env.AUROTRONE_STATE_DIR) {
       return "state-root";
     }
-    if (file.endsWith("/o-agent.sqlite")) {
+    if (file.endsWith("/aurotrone-agent.sqlite")) {
       return "agent-db";
     }
     if (file.endsWith("/gateway.state.lock")) {
@@ -162,7 +162,7 @@ if (isMainThread && process.env.AUROTRONE_SYNC_FS_PROBE_PORT) {
   Module._load = function (specifier, ...args) {
     const exports = Reflect.apply(load, this, [specifier, ...args]);
     if (
-      /^@o\/fs-safe-(?:darwin|linux|win32|freebsd)/u.test(specifier) &&
+      /^@aurotrone\/fs-safe-(?:darwin|linux|win32|freebsd)/u.test(specifier) &&
       exports &&
       typeof exports === "object" &&
       !instrumented.has(exports)

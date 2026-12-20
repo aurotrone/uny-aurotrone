@@ -3,14 +3,14 @@ import { getEnvironmentData } from "node:worker_threads";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { agentEngineSchema } from "../../state/o-agent-db-engine.js";
-import { stateEngineSchema } from "../../state/o-state-db-engine.js";
+import { agentEngineSchema } from "../../state/aurotrone-agent-db-engine.js";
+import { stateEngineSchema } from "../../state/aurotrone-state-db-engine.js";
 import type { PostgresSyncConnection } from "../postgres-sync/connection.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import type { StoreSchema } from "./contract.js";
 import { createPostgresEngineTestFixture } from "./engine-store.test-support.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -139,7 +139,7 @@ describe.skipIf(!connection)("PostgreSQL index ordering migration", () => {
         invalidate();
         const upgraded = open(target);
         expect(
-          upgraded.prepare("SELECT version FROM o_schema_meta WHERE store = ?").get(kind),
+          upgraded.prepare("SELECT version FROM aurotrone_schema_meta WHERE store = ?").get(kind),
         ).toEqual({ version: target.version });
         expect(upgraded.prepare("SELECT schema_version FROM schema_meta").get()).toEqual({
           schema_version: target.version,
@@ -182,7 +182,7 @@ describe.skipIf(!connection)("PostgreSQL index ordering migration", () => {
             statements.push(event.sql);
           }
         };
-        const observation = channel("o.database.statement");
+        const observation = channel("aurotrone.database.statement");
         observation.subscribe(observe);
         try {
           const reopened = open(target);

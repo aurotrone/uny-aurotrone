@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveSubagentRequesterAgentId } from "./subagent-requester-owner.js";
 
 describe("resolveSubagentRequesterAgentId", () => {
@@ -11,7 +11,7 @@ describe("resolveSubagentRequesterAgentId", () => {
         defaults: { sessionStore: { agentId: "ops" } },
         entries: { ops: {}, research: {} },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     expect(resolveSubagentRequesterAgentId(cfg, { requesterSessionKey: "global" })).toBe("ops");
     expect(

@@ -40,7 +40,7 @@ afterEach(async () => {
 });
 
 async function makeInstallFixture(label: string) {
-  const rootDir = tempDirs.make(`o-${label}-`);
+  const rootDir = tempDirs.make(`aurotrone-${label}-`);
   const userconfig = path.join(rootDir, "empty.npmrc");
   const globalconfig = path.join(rootDir, "global.npmrc");
   await Promise.all([fs.writeFile(userconfig, ""), fs.writeFile(globalconfig, "")]);
@@ -434,7 +434,7 @@ describe("installPluginFromNpmSpec e2e", () => {
     const lock = await readJson<{ packages?: Record<string, unknown> }>(
       path.join(firstProjectRoot, "package-lock.json"),
     );
-    expect(lock.packages?.["node_modules/o"]).toBeUndefined();
+    expect(lock.packages?.["node_modules/aurotrone"]).toBeUndefined();
   });
 
   it("plans peers from installed optional dependencies", async () => {

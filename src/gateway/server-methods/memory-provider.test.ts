@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type * as OperatorRunAuthority from "../operator-run-authority.js";
 import { createMemoryOperatorClient as operatorClient } from "./memory-provider.test-support.js";
 import { expectRpcError } from "./rpc-response.test-support.js";
@@ -27,7 +27,7 @@ vi.mock("../operator-run-authority.js", async (importOriginal) => ({
 
 import { memorySearchHandlers } from "./memory-search.js";
 
-const config: OConfig = { agents: { entries: { main: {} } } };
+const config: AurotroneConfig = { agents: { entries: { main: {} } } };
 const reference = { providerId: "records", id: "claim:42", revision: "r3" };
 
 function syntheticClient(): NonNullable<GatewayRequestHandlerOptions["client"]> {

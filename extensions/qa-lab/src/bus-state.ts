@@ -16,7 +16,7 @@ import {
   type QaBusSearchMessagesInput,
   type QaBusSnapshotConversation,
   type QaBusThread,
-} from "o/plugin-sdk/qa-channel-protocol";
+} from "aurotrone/plugin-sdk/qa-channel-protocol";
 import {
   buildQaBusSnapshot,
   cloneMessage,

@@ -235,7 +235,7 @@ describe("trajectory metadata", () => {
     const originalArgv = process.argv;
     process.argv = [
       "node",
-      "/Users/tester/project/o.js",
+      "/Users/tester/project/aurotrone.js",
       "--api-key",
       "super-secret",
       "--config=/Users/tester/.aurotrone/aurotrone.json",
@@ -253,12 +253,12 @@ describe("trajectory metadata", () => {
       expect(captured.harness).toMatchObject({
         invocation: [
           "node",
-          "~/project/o.js",
+          "~/project/aurotrone.js",
           "--api-key",
           "<redacted>",
           "--config=$AUROTRONE_STATE_DIR/aurotrone.json",
         ],
-        entrypoint: "~/project/o.js",
+        entrypoint: "~/project/aurotrone.js",
         workspaceDir: "~/project",
         sessionFile: "~/project/session.jsonl",
       });

@@ -17,11 +17,11 @@ Use **Windows Hub** for a desktop app, the
 
 Windows Hub is the native companion app for Windows 10 20H2+ and Windows 11. It
 installs without administrator privileges and is released separately from Aurotrone
-in [o/o-windows-node](https://github.com/aurotrone/aurotrone-windows-node).
+in [aurotrone/aurotrone-windows-node](https://github.com/aurotrone/aurotrone-windows-node).
 Download the latest stable installer:
 
-- [OCompanion-Setup-x64.exe](https://github.com/aurotrone/aurotrone-windows-node/releases/latest/download/OCompanion-Setup-x64.exe)
-- [OCompanion-Setup-arm64.exe](https://github.com/aurotrone/aurotrone-windows-node/releases/latest/download/OCompanion-Setup-arm64.exe)
+- [AurotroneCompanion-Setup-x64.exe](https://github.com/aurotrone/aurotrone-windows-node/releases/latest/download/AurotroneCompanion-Setup-x64.exe)
+- [AurotroneCompanion-Setup-arm64.exe](https://github.com/aurotrone/aurotrone-windows-node/releases/latest/download/AurotroneCompanion-Setup-arm64.exe)
 
 If a link 404s, open the newest stable release on the
 [Windows Hub releases page](https://github.com/aurotrone/aurotrone-windows-node/releases).
@@ -43,7 +43,7 @@ Without a usable saved Gateway, setup offers three choices:
 | Choice                             | Choose it when                                                                                     | What setup does                                                                                                                           |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | **Install a local native gateway** | Setup marks it **Recommended**. It is enabled only when Windows reports native support.            | Installs the Gateway from Microsoft Store with WinGet and runs it in an isolated session. The Store updates it. No WSL or virtualization. |
-| **Install a local Gateway (WSL)**  | Native is unavailable on this PC, or you want the most Linux-compatible runtime.                   | Creates an app-owned `OGateway` WSL distro and installs the Gateway inside it. Your other distros are not changed.                 |
+| **Install a local Gateway (WSL)**  | Native is unavailable on this PC, or you want the most Linux-compatible runtime.                   | Creates an app-owned `AurotroneGateway` WSL distro and installs the Gateway inside it. Your other distros are not changed.                 |
 | **Connect to an existing Gateway** | You already run a Gateway on this PC, in your own WSL distro, on another machine, or in the cloud. | Connects without installing a Gateway on this PC.                                                                                         |
 
 Windows Server does not support the native Gateway. Native setup uses its own
@@ -97,13 +97,13 @@ Claude Desktop, Claude Code, and Cursor, without a running Gateway. Enable it in
 Windows Hub Settings under the developer/advanced section, which then shows the
 endpoint and bearer token. It works with or without node mode.
 
-<a id="recommended-desktop-app-o" />
+<a id="recommended-desktop-app-aurotrone" />
 <a id="backup-tauri-desktop-app" />
 
 ## Tauri desktop app: Windows downloads paused
 
 **Regular Aurotrone releases do not currently include a Windows Tauri installer.**
-The `O-<version>-x86_64.zip` asset is the Intel macOS app, not a Windows
+The `Aurotrone-<version>-x86_64.zip` asset is the Intel macOS app, not a Windows
 download. Use Windows Hub, the PowerShell installer, or WSL2. The notes below
 apply only if you already have a Windows Tauri build.
 
@@ -121,13 +121,13 @@ may show an unknown-publisher warning for an unsigned installer.
   not help.
 - **Download or installation failed:** check your connection and proxy, then retry.
 - **Gateway will not start:** run `aurotrone gateway status --json`. The app's CLI is
-  `%USERPROFILE%\.aurotrone\bin\o.cmd`.
+  `%USERPROFILE%\.aurotrone\bin\aurotrone.cmd`.
 - **Startup task denied:** see [Gateway Scheduled Task](#gateway-scheduled-task).
 
 ## Native Windows CLI and Gateway
 
 ```powershell
-iwr -useb https://o.ai/install.ps1 | iex
+iwr -useb https://aurotrone.ai/install.ps1 | iex
 aurotrone --version
 aurotrone doctor
 aurotrone gateway install
@@ -230,7 +230,7 @@ EOF
 Restart WSL from PowerShell with `wsl --shutdown`. Then install Aurotrone inside WSL:
 
 ```bash
-curl -fsSL https://o.ai/install.sh | bash
+curl -fsSL https://aurotrone.ai/install.sh | bash
 aurotrone gateway status
 ```
 
@@ -263,8 +263,8 @@ schtasks /create /tn "WSL Boot" /tr "wsl.exe -d Ubuntu --exec dbus-launch true" 
 After reboot, verify from WSL:
 
 ```bash
-systemctl --user is-enabled o-gateway.service
-systemctl --user status o-gateway.service --no-pager
+systemctl --user is-enabled aurotrone-gateway.service
+systemctl --user status aurotrone-gateway.service --no-pager
 ```
 
 ## Expose WSL services over LAN
@@ -296,22 +296,22 @@ Gateway URL, not `127.0.0.1`.
 
 <a id="powershell-execution-policy" />
 
-### PowerShell refuses to run `o.ps1`
+### PowerShell refuses to run `aurotrone.ps1`
 
-A Restricted execution policy blocks npm's `o.ps1`. Leave the policy
-unchanged and run `o.cmd` from the same directory. For the default npm
+A Restricted execution policy blocks npm's `aurotrone.ps1`. Leave the policy
+unchanged and run `aurotrone.cmd` from the same directory. For the default npm
 prefix:
 
 ```powershell
-& "$env:APPDATA\npm\o.cmd" --version
-& "$env:APPDATA\npm\o.cmd" doctor --generate-gateway-token
+& "$env:APPDATA\npm\aurotrone.cmd" --version
+& "$env:APPDATA\npm\aurotrone.cmd" doctor --generate-gateway-token
 ```
 
-If the error names a different `o.ps1` path, use the one beside it:
+If the error names a different `aurotrone.ps1` path, use the one beside it:
 
 ```powershell
-$shim = (Get-Command o.ps1).Source
-& (Join-Path (Split-Path $shim) "o.cmd") doctor --generate-gateway-token
+$shim = (Get-Command aurotrone.ps1).Source
+& (Join-Path (Split-Path $shim) "aurotrone.cmd") doctor --generate-gateway-token
 ```
 
 A new token disconnects clients that still use the previous secret.
@@ -331,7 +331,7 @@ occupied port. Fix the cause, then run `aurotrone gateway start`.
 
 ### The tray icon does not appear
 
-Check Task Manager for `O.Tray.WinUI.exe`. If it is running, open the hidden
+Check Task Manager for `Aurotrone.Tray.WinUI.exe`. If it is running, open the hidden
 tray-icons area and pin it. If not, launch **Aurotrone Companion** from the Start
 menu.
 
@@ -340,7 +340,7 @@ menu.
 Open the setup log from Windows Hub or run:
 
 ```powershell
-notepad "$env:LOCALAPPDATA\OTray\Logs\Setup\easy-setup-latest.txt"
+notepad "$env:LOCALAPPDATA\AurotroneTray\Logs\Setup\easy-setup-latest.txt"
 ```
 
 - **WSL:** check for disabled WSL, blocked virtualization, old app-owned WSL state,

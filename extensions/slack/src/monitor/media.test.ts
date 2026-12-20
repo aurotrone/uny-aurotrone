@@ -7,13 +7,13 @@ import {
   MediaFetchError,
   type FetchLike,
   type SavedMedia,
-} from "o/plugin-sdk/media-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/media-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import {
   fetchWithSsrFGuard,
   type LookupFn,
   type SsrFPolicy,
-} from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SlackFile } from "../types.js";
 import {
@@ -128,8 +128,8 @@ vi.mock("./media.runtime.js", async (importOriginal) => ({
   },
 }));
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-env")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
   logVerbose: logVerboseMock,
 }));
 

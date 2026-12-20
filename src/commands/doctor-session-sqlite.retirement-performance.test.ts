@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { expect, it } from "vitest";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import { inspectSessionSqliteRecovery } from "./doctor-session-sqlite-recovery-inventory.js";
 import { retireSessionSqliteRecovery } from "./doctor-session-sqlite-retirement.js";
 import { importManifest, messageEvent } from "./doctor-session-sqlite.fixtures.test-support.js";
@@ -21,7 +21,7 @@ it("rehashes an original edited in place with restored mtime after initial verif
   fs.utimesSync(store.transcriptPath, timestamp, timestamp);
   const { imported, target } = await importManifest(store);
   expect(imported.targets[0]?.issues).toEqual([]);
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   const moves = target.completedMoves;
   const original = moves.find((move) => move.kind === "transcript")!;
   const before = fs.statSync(original.archivePath, { bigint: true });

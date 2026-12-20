@@ -35,8 +35,8 @@ it.each([
   ["composed query", "CAFÉ now", "**Cafe**\u0301 now"],
   ["decomposed query", "cafe\u0301 now", "**Café** now"],
   ["hex color", "Use #ffffff now", "**Use** #ffffff now"],
-  ["link label", "see the docs", "See [the docs](https://docs.o.ai/chat)"],
-  ["link target", "docs.o.ai/chat", "See [the docs](https://docs.o.ai/chat)"],
+  ["link label", "see the docs", "See [the docs](https://docs.aurotrone.ai/chat)"],
+  ["link target", "docs.aurotrone.ai/chat", "See [the docs](https://docs.aurotrone.ai/chat)"],
   [
     "html block",
     "proof steps",
@@ -194,7 +194,7 @@ it("bounds unmatched title searches instead of rescanning unchanged prose", () =
 it("keeps selected mention labels literal while searching surrounding formatting", () => {
   const source = "**Ask** @**Ada** now";
   const message = user(source, 1_000, {
-    __o: { humanMentions: [{ profileId: "ada", start: 8, end: 16 }] },
+    __aurotrone: { humanMentions: [{ profileId: "ada", start: 8, end: 16 }] },
   });
   expect(searchMessage(message, "Ask **Ada** now")).toHaveLength(1);
   expect(searchMessage(message, "Ask @Ada now")).toEqual([]);
@@ -202,7 +202,7 @@ it("keeps selected mention labels literal while searching surrounding formatting
 });
 
 it("searches recovered Markdown with the document rendering budget", () => {
-  const message = assistant("Preview", 1_000, { __o: { id: "full", truncated: true } });
+  const message = assistant("Preview", 1_000, { __aurotrone: { id: "full", truncated: true } });
   const markdown = "**Use** #fff now " + "x".repeat(40_000);
   expect(
     messageGroups({

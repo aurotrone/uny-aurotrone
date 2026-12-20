@@ -2,12 +2,12 @@ import type {
   ProviderAuthContext,
   ProviderAuthMethod,
   ProviderAuthResult,
-} from "o/plugin-sdk/core";
+} from "aurotrone/plugin-sdk/core";
 import {
   ensureAuthProfileStoreAsync,
   normalizeOptionalSecretInput,
-} from "o/plugin-sdk/provider-auth";
-import { captureProviderApiKey } from "o/plugin-sdk/provider-auth-api-key";
+} from "aurotrone/plugin-sdk/provider-auth";
+import { captureProviderApiKey } from "aurotrone/plugin-sdk/provider-auth-api-key";
 import { getLoggedInAccount, isAzCliInstalled, listSubscriptions } from "./cli.js";
 import {
   loginWithTenantFallback,

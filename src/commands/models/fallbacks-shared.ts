@@ -4,7 +4,7 @@ import { captureRuntimeConfigAsyncReader } from "../../config/config.js";
 import { logConfigUpdated } from "../../config/logging.js";
 import { resolveAgentModelFallbackValues, toAgentModelListLike } from "../../config/model-input.js";
 import type { AgentModelEntryConfig } from "../../config/types.agent-defaults.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { type RuntimeEnv, writeRuntimeJson, writeRuntimeStdout } from "../../runtime.js";
 import {
   ensureFlagCompatibility,
@@ -23,18 +23,18 @@ function listCommandForFallbackKey(key: DefaultsFallbackKey): string {
   return key === "imageModel" ? "models image-fallbacks list" : "models fallbacks list";
 }
 
-function getFallbacks(cfg: OConfig, key: DefaultsFallbackKey): string[] {
+function getFallbacks(cfg: AurotroneConfig, key: DefaultsFallbackKey): string[] {
   return resolveAgentModelFallbackValues(cfg.agents?.defaults?.[key]);
 }
 
 function patchDefaultsFallbacks(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: {
     key: DefaultsFallbackKey;
     fallbacks: string[];
     models?: Record<string, AgentModelEntryConfig>;
   },
-): OConfig {
+): AurotroneConfig {
   const existing = toAgentModelListLike(cfg.agents?.defaults?.[params.key]);
   return {
     ...cfg,

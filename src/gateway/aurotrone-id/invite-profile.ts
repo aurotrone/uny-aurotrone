@@ -1,10 +1,10 @@
-import type { InviteRecord } from "../../../packages/o-id-protocol/src/index.js";
+import type { InviteRecord } from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import type { AuthorityAccepted, AuthorityRefusal } from "./authority-result.js";
 import type { InviteReport, StoredAuro } from "./auro-store.js";
-import type { OIdMemberProfiles } from "./member-profiles.js";
+import type { AurotroneIdMemberProfiles } from "./member-profiles.js";
 
-const log = createSubsystemLogger("gateway/o-id");
+const log = createSubsystemLogger("gateway/aurotrone-id");
 
 export type InviteRegistration = {
   cap: unknown;
@@ -21,7 +21,7 @@ export async function selectInviteProfile(
   input: InviteRegistration,
   current: StoredAuro & { authority: NonNullable<StoredAuro["authority"]> },
   invite: InviteRecord,
-  profiles: OIdMemberProfiles,
+  profiles: AurotroneIdMemberProfiles,
 ): Promise<InviteReport["existingProfile"] | AuthorityRefusal> {
   if (input.existingProfileId !== undefined) {
     return (
@@ -76,7 +76,7 @@ function heldPlaceholders(record: StoredAuro | undefined): Set<string> {
 export async function deleteEndedInvitePlaceholders(
   previous: StoredAuro | undefined,
   next: StoredAuro | undefined,
-  profiles: OIdMemberProfiles,
+  profiles: AurotroneIdMemberProfiles,
 ): Promise<void> {
   const held = heldPlaceholders(next);
   const ended = [...heldPlaceholders(previous)].filter((id) => !held.has(id));

@@ -1,6 +1,6 @@
 import { Command } from "commander";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { expectNoCalls, mockFirstRecordArg } from "../test-utils/mock-call-assertions.js";
 import { runChannelLogin, runChannelLogout } from "./channel-auth.js";
 import { registerChannelsCli } from "./channels-cli.js";
@@ -109,7 +109,7 @@ function gatewayRequestError(message: string, gatewayCode: string): Error {
 
 describe("channel-auth", () => {
   const runtime = mocks.runtime;
-  const source = (config: OConfig) => {
+  const source = (config: AurotroneConfig) => {
     mocks.readConfigFileSnapshot.mockResolvedValue({
       hash: "config-1",
       valid: true,
@@ -159,9 +159,9 @@ describe("channel-auth", () => {
   ] as const)(
     "uses source intent and the active runtime snapshot for %s",
     async (_mode, run, action) => {
-      const sourceConfig: OConfig = { channels: { whatsapp: {} } };
+      const sourceConfig: AurotroneConfig = { channels: { whatsapp: {} } };
       source(sourceConfig);
-      const runtimeConfig: OConfig = {
+      const runtimeConfig: AurotroneConfig = {
         ...sourceConfig,
         agents: { defaults: { maxConcurrent: 4 } },
       };
@@ -252,7 +252,7 @@ describe("channel-auth", () => {
   it.each(["login", "logout"] as const)(
     "auto-picks %s from the runtime view without persisting unrelated activation",
     async (mode) => {
-      const sourceConfig: OConfig = {
+      const sourceConfig: AurotroneConfig = {
         channels: { whatsapp: {} },
       };
       const runtimeConfig = {
@@ -272,7 +272,7 @@ describe("channel-auth", () => {
         config: autoEnabledCfg,
         changes: ["codex", "whatsapp"],
       });
-      mocks.resolveAccount.mockImplementation((cfg: OConfig) => ({
+      mocks.resolveAccount.mockImplementation((cfg: AurotroneConfig) => ({
         enabled: cfg.channels?.whatsapp?.enabled === true,
       }));
       await (mode === "login" ? runChannelLogin : runChannelLogout)({}, runtime);

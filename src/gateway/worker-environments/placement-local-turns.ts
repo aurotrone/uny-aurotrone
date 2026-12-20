@@ -1,6 +1,6 @@
 import { emitSessionLifecycleEvent } from "../../sessions/session-lifecycle-events.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { placementAuthorityOwnerFor } from "./placement-authority-owner.js";
 import { preparePlacementProjectionPublication } from "./placement-read-publication.js";
 import {
@@ -23,7 +23,7 @@ export function createLocalPlacementTurnOps(
   runtime: { path: string; now?: () => number },
   read: (sessionId: string) => Promise<WorkerSessionPlacementRecord | undefined>,
 ) {
-  const context = captureOStateWorkerContext({ path: runtime.path });
+  const context = captureAurotroneStateWorkerContext({ path: runtime.path });
   const owner = placementAuthorityOwnerFor(context.admission.identity);
   const now = runtime.now ?? Date.now;
   const publish = (placement: WorkerSessionPlacementRecord) => {

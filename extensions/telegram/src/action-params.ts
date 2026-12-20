@@ -2,12 +2,12 @@ import {
   readPositiveIntegerParam,
   readStringOrNumberParam,
   readStringParam,
-} from "o/plugin-sdk/channel-actions";
+} from "aurotrone/plugin-sdk/channel-actions";
 import {
   asOptionalRecord,
   isRecord,
   normalizeUniqueTrimmedStringList,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveTelegramTargetChatType } from "./targets.js";
 
 const TELEGRAM_FORUM_TOPIC_ICON_COLORS = [

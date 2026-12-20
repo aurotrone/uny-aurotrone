@@ -8,7 +8,7 @@ read_when:
   - Checking which packages and apps have been published
 ---
 
-Choose a channel below; see [Release channels](https://docs.aurotrone.eu.cc/install/development-channels)
+Choose a channel below; see [Release channels](https://docs.aurotrone.ai/install/development-channels)
 to switch. Maintainer procedures are linked at the end.
 
 ## Release channels
@@ -314,7 +314,7 @@ or accepted request does not prove app publication. Extended-stable excludes app
 
 ## Release notes and verification
 
-[Release notes](https://docs.aurotrone.eu.cc/releases) describe user changes; GitHub carries validation,
+[Release notes](https://docs.aurotrone.ai/releases) describe user changes; GitHub carries validation,
 dependency, and package checks identifying tested versions/shipped files.
 Documentation updates do not rebuild/replace packages.
 
@@ -333,7 +333,7 @@ records produce diagnostics and retain uncertain contributions; stale legacy
 historical totals warn rather than replace explicit PR rows. Malformed selected
 or canonical historical records and unsupported exclusions remain errors.
 
-[Dependency locking](https://docs.aurotrone.eu.cc/gateway/security/dependency-locking) covers review;
+[Dependency locking](https://docs.aurotrone.ai/gateway/security/dependency-locking) covers review;
 release archives carry npm-format locks separately from tarballs.
 
 ### Downstream packaging

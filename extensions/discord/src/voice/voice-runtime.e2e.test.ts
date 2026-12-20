@@ -2,9 +2,9 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
-import { createOCodingTools } from "o/plugin-sdk/agent-harness";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+import { createAurotroneCodingTools } from "aurotrone/plugin-sdk/agent-harness";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { vi } from "vitest";
 import { defineDiscordVoiceTests } from "./voice-test-harness.test-support.js";
 
@@ -65,12 +65,12 @@ defineDiscordVoiceTests(
       if (typeof senderId !== "string") {
         throw new Error("expected agent command sender identity");
       }
-      return createOCodingTools({
+      return createAurotroneCodingTools({
         config: {},
         senderIsOwner: senderId === "100000000000000001",
         messageProvider: "discord",
-        workspaceDir: "/tmp/o-discord-voice-tools",
-        agentDir: "/tmp/o-discord-voice-agent",
+        workspaceDir: "/tmp/aurotrone-discord-voice-tools",
+        agentDir: "/tmp/aurotrone-discord-voice-agent",
       });
     };
 
@@ -350,7 +350,7 @@ defineDiscordVoiceTests(
 
     it("passes speech to the Discord voice agent and plays its reply", async ({ signal }) => {
       transcribeAudioFileMock.mockResolvedValueOnce({ text: "Can you hear me?" });
-      const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-discord-voice-"));
+      const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-discord-voice-"));
       const audioPath = path.join(tempDir, "reply.mp3");
       await fs.writeFile(audioPath, "voice");
       textToSpeechMock.mockResolvedValueOnce({ success: true, audioPath });
@@ -803,7 +803,7 @@ defineDiscordVoiceTests(
         {
           itemId: "item-stale-consult",
           callId: "call-stale-consult",
-          name: "o_agent_consult",
+          name: "aurotrone_agent_consult",
           args: { question: "check stale state" },
         },
         realtimeSessionMock,

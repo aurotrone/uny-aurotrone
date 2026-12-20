@@ -1,6 +1,6 @@
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import type { SessionActorAuthority } from "./session-actor-contract.js";
 import { memorySessionActorOwners } from "./session-actor-memory-owner.js";
 import {
@@ -37,7 +37,7 @@ vi.mock("node:worker_threads", memoryIO.worker("Memory collaboration allocated a
 const authority: SessionActorAuthority = { assertCurrent() {}, authorize() {} };
 const env = { AUROTRONE_STATE_DIR: "/synthetic/memory-collaboration" };
 const agentId = "main";
-const storePath = resolveIncognitoOAgentSqlitePath({ agentId, env });
+const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId, env });
 afterEach(() => memorySessionActorOwners.reset());
 async function fixture() {
   const acquire = async (suffix: string) => {

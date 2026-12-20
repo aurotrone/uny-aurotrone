@@ -244,7 +244,7 @@ export function createUserTurnTranscriptRecorder(
 
   const notifyOriginalInputCommitted = (commit: UserTurnOriginalInputCommit) => {
     const sourceMessage = commit.message;
-    const metadata = sourceMessage["__o"];
+    const metadata = sourceMessage["__aurotrone"];
     if (originalInputCommitted || blocked || !isOriginalVisibleUserInput(sourceMessage)) {
       return;
     }

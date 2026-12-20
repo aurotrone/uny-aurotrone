@@ -1,7 +1,7 @@
-import { executeExistingOStateRead } from "./o-state-db-readonly.js";
-import type { OStateDatabaseOptions } from "./o-state-db.js";
-import { resolveDatabasePath } from "./o-state-db.paths.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
+import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db.js";
+import { resolveDatabasePath } from "./aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
 import { captureUserProfileAuthorityRead } from "./user-profile-events.js";
 import {
   isUserProfileCatalogReady,
@@ -10,7 +10,7 @@ import {
 } from "./user-profile-list.js";
 import type { CachedGitHubIdentity, CachedGitHubIdentityBinding } from "./user-profiles.types.js";
 
-type ProfileReadOptions = Pick<OStateDatabaseOptions, "path" | "env">;
+type ProfileReadOptions = Pick<AurotroneStateDatabaseOptions, "path" | "env">;
 
 export class UserProfileDisclosureChangedError extends Error {}
 
@@ -18,9 +18,9 @@ export async function prepareCurrentUserProfileIdentity(
   profileId: string,
   options: ProfileReadOptions = {},
 ) {
-  const context = captureOStateWorkerContext(options);
+  const context = captureAurotroneStateWorkerContext(options);
   const authority = await captureUserProfileAuthorityRead(context.admission);
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "userProfiles.identity", profileId },
     { context, current: true },
@@ -42,7 +42,7 @@ export async function prepareCurrentUserProfileAliases(
   profileId: string,
   options: ProfileReadOptions = {},
 ) {
-  const context = captureOStateWorkerContext(options);
+  const context = captureAurotroneStateWorkerContext(options);
   const authority = await captureUserProfileAuthorityRead(context.admission, undefined, "identity");
   const catalog = await prepareUserProfileCatalog({
     ...options,
@@ -79,7 +79,7 @@ export async function resolveCanonicalCachedGitHubIdentity(
       catalog.release();
     }
   }
-  const reply = await executeExistingOStateRead(options, {
+  const reply = await executeExistingAurotroneStateRead(options, {
     type: "userProfiles.githubIdentity.cached",
     ...binding,
   });
@@ -94,9 +94,9 @@ export async function listProfiles(options: ProfileReadOptions = {}) {
 }
 
 export async function readUserProfileDirectory(limit: number, options: ProfileReadOptions = {}) {
-  const context = captureOStateWorkerContext(options);
-  const { executeOStateWorker } = await import("./o-state-worker-store.js");
-  return await executeOStateWorker(context, {
+  const context = captureAurotroneStateWorkerContext(options);
+  const { executeAurotroneStateWorker } = await import("./aurotrone-state-worker-store.js");
+  return await executeAurotroneStateWorker(context, {
     type: "userProfiles.directory",
     input: { limit },
   });

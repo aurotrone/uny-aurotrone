@@ -122,8 +122,8 @@ struct SidebarDrawerGesturePolicyTests {
     }
 
     @Test func `drawer toggles leave the chat tab equal`() {
-        func header(_ identifier: String) -> OSidebarHeaderAction {
-            OSidebarHeaderAction(
+        func header(_ identifier: String) -> AurotroneSidebarHeaderAction {
+            AurotroneSidebarHeaderAction(
                 systemName: "line.3.horizontal",
                 accessibilityLabel: .localized("Show Sidebar"),
                 accessibilityIdentifier: identifier,

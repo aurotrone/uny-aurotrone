@@ -5,7 +5,7 @@ import { replaceFileAtomicSync } from "@aurotrone/fs-safe/atomic";
 import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
 import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
 import { sortUniqueStrings } from "@aurotrone/normalization-core/string-normalization";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import { createLazyPromise } from "../shared/lazy-runtime.js";
 import { resolveRepoBundledPluginEnv } from "./repo-bundled-plugin-env.js";
 import type { ConfigSchemaResponse } from "./schema.js";
@@ -96,7 +96,7 @@ function compareBaselineStrings(left: string, right: string): number {
 }
 
 function resolveRepoRoot(): string {
-  const fromPackage = resolveOPackageRootSync({
+  const fromPackage = resolveAurotronePackageRootSync({
     cwd: path.dirname(fileURLToPath(import.meta.url)),
     moduleUrl: import.meta.url,
   });

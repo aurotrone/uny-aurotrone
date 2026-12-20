@@ -1,7 +1,7 @@
 import { StatementSync } from "node:sqlite";
 import { expect } from "vitest";
 import { observeSqliteReadSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { updateUserGitHubConnection } from "../../state/user-github-connections.test-support.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { invalidateOperatorRolePolicy } from "../operator-role-policy.js";
@@ -49,7 +49,7 @@ export async function expectReceiptBackedPersonalGitHubAuthority(options: {
   }
 }
 
-export function blockPersonalGitHubProfile(config: OConfig, owner: string) {
+export function blockPersonalGitHubProfile(config: AurotroneConfig, owner: string) {
   config.gateway = {
     roles: {
       definitions: { blocked: { scopes: [], agents: [], sessions: { others: "none" } } },

@@ -13,7 +13,7 @@ HTTP/WebSocket request
 Cloudflare Worker
         |
         v
-OContainer Durable Object (one stable name)
+AurotroneContainer Durable Object (one stable name)
         |
         v
 Aurotrone + Litestream container :8080
@@ -39,7 +39,7 @@ From this directory:
 npm install
 npx wrangler login
 npx wrangler whoami
-npx wrangler r2 bucket create o-backups
+npx wrangler r2 bucket create aurotrone-backups
 ```
 
 In the Cloudflare dashboard, create an R2 API token with object read/write access limited to this bucket. Record its access key ID and secret access key. Do not put either value in this checkout.
@@ -53,12 +53,12 @@ The R2 binding is present for Worker-side completeness. Litestream runs inside t
 
 ## 2. Build and publish the image
 
-Choose an immutable, architecture-compatible digest from the official [`o/o`](https://hub.docker.com/r/o/o) Docker Hub repository. Replace `<official-o-image-digest>` in `Dockerfile`, then build and push the derived image:
+Choose an immutable, architecture-compatible digest from the official [`aurotrone/aurotrone`](https://hub.docker.com/r/aurotrone/aurotrone) Docker Hub repository. Replace `<official-aurotrone-image-digest>` in `Dockerfile`, then build and push the derived image:
 
 ```bash
 docker buildx build \
   --platform linux/amd64 \
-  --tag docker.io/<docker-hub-user>/o-cloudflare:<version> \
+  --tag docker.io/<docker-hub-user>/aurotrone-cloudflare:<version> \
   --push \
   .
 ```
@@ -66,10 +66,10 @@ docker buildx build \
 Make the derived repository public. Resolve its pushed digest, then replace the `containers[].image` placeholder in `wrangler.jsonc`:
 
 ```bash
-docker buildx imagetools inspect docker.io/<docker-hub-user>/o-cloudflare:<version>
+docker buildx imagetools inspect docker.io/<docker-hub-user>/aurotrone-cloudflare:<version>
 ```
 
-Use the resulting immutable `docker.io/<docker-hub-user>/o-cloudflare@sha256:<digest>` reference. Cloudflare Containers can pull public Docker Hub images, but not GHCR images directly.
+Use the resulting immutable `docker.io/<docker-hub-user>/aurotrone-cloudflare@sha256:<digest>` reference. Cloudflare Containers can pull public Docker Hub images, but not GHCR images directly.
 
 ## 3. Deploy and set secrets
 
@@ -111,7 +111,7 @@ Inside the Container, run the non-interactive SecretRef bootstrap. This example 
 
 ```bash
 cd /app
-node o.mjs onboard --non-interactive --accept-risk --skip-health \
+node aurotrone.mjs onboard --non-interactive --accept-risk --skip-health \
   --mode local \
   --auth-choice openai-api-key \
   --secret-input-mode ref \
@@ -119,8 +119,8 @@ node o.mjs onboard --non-interactive --accept-risk --skip-health \
   --gateway-token-ref-env AUROTRONE_GATEWAY_TOKEN \
   --skip-channels \
   --no-install-daemon
-node o.mjs channels add --channel telegram --use-env
-node o.mjs doctor --json
+node aurotrone.mjs channels add --channel telegram --use-env
+node aurotrone.mjs doctor --json
 ```
 
 Keep the exact bootstrap recipe in a private, reproducible runbook. Litestream does not replicate `aurotrone.json`, credential files, installed plugin files, or workspaces.
@@ -149,7 +149,7 @@ Set `AUROTRONE_WEBHOOK_ONLY` to `true` only when every enabled channel receives 
 - **Experimental:** Cloudflare Container lifecycle and rollout behavior can change. Test crash, sleep, rollout, and restore paths with non-production credentials first.
 - **Single-writer fence:** Cloudflare guarantees one live Durable Object instance for a given name, and all Worker requests use the same name. This is the fence around one Litestream replica. A brief old/new Container overlap during replacement or rollout remains an accepted experimental tradeoff; do not raise `max_instances` or route around the named object.
 - **Ephemeral disk:** Every Container restart or sleep starts with a fresh filesystem. The entrypoint lists R2 objects, derives the concrete SQLite restore manifest, restores each database, then starts Aurotrone under Litestream.
-- **Partial durability:** Litestream covers `/home/node/.aurotrone/state/*.sqlite` and recursive per-agent SQLite databases only. File-backed trajectories and cold transcripts do not survive automatic recovery. [Configure an R2 storage location](https://docs.o.ai/plugins/cloudflare), then run `aurotrone backup create --to offsite --namespace cloudflare-complete` to verify and upload an archive that includes them, config, credential files, and workspaces. Follow the [separate archive restore procedure](https://docs.o.ai/install/backups#restore-a-full-archive); the entrypoint does not restore these archives automatically. Do not overlay newer Litestream replicas onto the restored archive.
+- **Partial durability:** Litestream covers `/home/node/.aurotrone/state/*.sqlite` and recursive per-agent SQLite databases only. File-backed trajectories and cold transcripts do not survive automatic recovery. [Configure an R2 storage location](https://docs.aurotrone.ai/plugins/cloudflare), then run `aurotrone backup create --to offsite --namespace cloudflare-complete` to verify and upload an archive that includes them, config, credential files, and workspaces. Follow the [separate archive restore procedure](https://docs.aurotrone.ai/install/backups#restore-a-full-archive); the entrypoint does not restore these archives automatically. Do not overlay newer Litestream replicas onto the restored archive.
 - **RPO:** `sync-interval: 1s` normally yields a seconds-scale recovery point, not zero data loss. Abrupt termination can lose writes that were not uploaded yet.
 - **Rollback is time travel:** Restoring older state can desynchronize ratcheting channel credentials (especially WhatsApp), roll back approvals, and roll back delivery/dedupe state. Relink affected channels and review pending approvals before resuming.
 - **WebSocket limit:** Cloudflare accepts received WebSocket messages up to 32 MiB. The Worker/Container proxy supports WebSockets; larger individual messages are closed by the platform.
@@ -178,7 +178,7 @@ Treat rollbacks like restores: stop traffic where possible, preserve the current
 - **`wrangler containers ssh` rejected:** SSH ships disabled; add `"ssh": { "enabled": true }`, redeploy, then connect.
 - **Config missing after sleep or redeploy:** Litestream restores SQLite only. Reapply the bootstrap runbook or stay always-on and take full archives.
 
-Full operator guide: <https://docs.o.ai/install/cloudflare>.
+Full operator guide: <https://docs.aurotrone.ai/install/cloudflare>.
 
 ## Files
 

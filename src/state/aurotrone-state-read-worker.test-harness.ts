@@ -7,14 +7,14 @@ import { createOwnedWorkerTaskPoolMock } from "../infra/worker-task-pool.mock.te
 import type { OwnedWorkerTaskOptions, WorkerTaskInput } from "../infra/worker-task-pool.types.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import type {
-  OStateReadReply,
-  OStateReadRequest,
-} from "./o-state-read.types.js";
+  AurotroneStateReadReply,
+  AurotroneStateReadRequest,
+} from "./aurotrone-state-read.types.js";
 
-type ReadTask = OwnedWorkerTask<OStateReadReply>;
+type ReadTask = OwnedWorkerTask<AurotroneStateReadReply>;
 type RunTask = (
-  input: WorkerTaskInput<OStateReadRequest>,
-  options: OwnedWorkerTaskOptions<OStateReadRequest>,
+  input: WorkerTaskInput<AurotroneStateReadRequest>,
+  options: OwnedWorkerTaskOptions<AurotroneStateReadRequest>,
 ) => ReadTask;
 const mock = vi.hoisted(() => ({
   create: vi.fn(),
@@ -47,9 +47,9 @@ vi.mock("../infra/worker-task-pool.js", async (importOriginal) => {
 });
 
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "./aurotrone-state-db.js";
 
 export { mock };
 
@@ -62,8 +62,8 @@ export const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     mock.closePool.mockReset().mockResolvedValue();
     mock.closeResources.mockReset().mockResolvedValue();
     mock.rotate.mockReset().mockResolvedValue();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -79,7 +79,7 @@ beforeEach(() => {
   mock.closeResources.mockReset().mockResolvedValue();
   mock.rotate.mockReset().mockResolvedValue();
   mock.create.mockReset().mockImplementation(() =>
-    createOwnedWorkerTaskPoolMock<OStateReadRequest, OStateReadReply>({
+    createOwnedWorkerTaskPoolMock<AurotroneStateReadRequest, AurotroneStateReadReply>({
       getSnapshot: () => ({
         maxWorkers: 2,
         workers: 0,
@@ -96,18 +96,18 @@ beforeEach(() => {
 });
 
 export function source(name = "source.sqlite") {
-  const root = tempDirs.make("o-read-owned-task-");
+  const root = tempDirs.make("aurotrone-read-owned-task-");
   const pathname = path.join(root, name);
   fs.writeFileSync(pathname, "mock worker source");
   return { root, pathname, options: { path: pathname, env: { AUROTRONE_STATE_DIR: root } } };
 }
 
 export function queueTask(dispatchReady: Promise<void> = Promise.resolve()) {
-  const result = createDeferredCore<OStateReadReply>();
+  const result = createDeferredCore<AurotroneStateReadReply>();
   void result.promise.catch(() => undefined);
-  const submitted = createDeferredCore<OwnedWorkerTaskOptions<OStateReadRequest>>();
-  const captured = createDeferredCore<OStateReadRequest>();
-  const close = vi.fn<OwnedWorkerTask<OStateReadReply>["close"]>().mockResolvedValue();
+  const submitted = createDeferredCore<OwnedWorkerTaskOptions<AurotroneStateReadRequest>>();
+  const captured = createDeferredCore<AurotroneStateReadRequest>();
+  const close = vi.fn<OwnedWorkerTask<AurotroneStateReadReply>["close"]>().mockResolvedValue();
   const handle: ReadTask = { result: result.promise, close };
   let detach = () => {};
   mock.runTask.mockImplementationOnce((input, options) => {
@@ -139,7 +139,7 @@ export function queueTask(dispatchReady: Promise<void> = Promise.resolve()) {
   return { result, submitted: submitted.promise, captured: captured.promise, close };
 }
 
-export const emptyReply: OStateReadReply = {
+export const emptyReply: AurotroneStateReadReply = {
   ok: true,
   type: "backup.runs",
   sourceAdmitted: true,

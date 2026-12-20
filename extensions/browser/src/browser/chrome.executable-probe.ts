@@ -1,9 +1,9 @@
 import { execFile, execFileSync } from "node:child_process";
 import path from "node:path";
 import { promisify } from "node:util";
-import { redactToolPayloadText } from "o/plugin-sdk/logging-core";
-import { readDirectoryEntriesSync } from "o/plugin-sdk/path-existence-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
+import { readDirectoryEntriesSync } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { buildChromeLaunchEnv } from "./chrome.launch-env.js";
 
 const execFileAsync = promisify(execFile);

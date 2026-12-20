@@ -16,16 +16,16 @@ import { resolveDaemonRuntimePinStorePath } from "../daemon/runtime-pin-paths.js
 import { withDaemonRuntimePinStore } from "../daemon/runtime-pin-store.js";
 import { runWithProcessCleanupBudget } from "../process/supervisor/cleanup-budget.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { borrowOStateDatabaseForAsyncRead } from "../state/o-state-db-cache.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { borrowAurotroneStateDatabaseForAsyncRead } from "../state/aurotrone-state-db-cache.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
 import {
-  openOStateDatabase,
-  closeOStateDatabaseAsync,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  closeAurotroneStateDatabaseAsync,
+} from "../state/aurotrone-state-db.js";
 import { createSuiteTempRootTracker } from "../test-helpers/temp-dir.js";
 import { readGatewayLockProcessNamespace } from "./gateway-lock-payload.js";
 import * as gatewayLockProcessModule from "./gateway-lock-process.js";
@@ -50,7 +50,7 @@ import {
 type GatewayLock = NonNullable<Awaited<ReturnType<typeof acquireGatewayLock>>>;
 type GatewayLockOptions = NonNullable<Parameters<typeof acquireGatewayLock>[0]>;
 
-const fixtureRootTracker = createSuiteTempRootTracker({ prefix: "o-gateway-lock-" });
+const fixtureRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-gateway-lock-" });
 const realNow = Date.now.bind(Date);
 const lifecycleChildren = new Map<ChildProcess, Promise<unknown[]>>();
 const lifecycleDatabases = new Set<string>();
@@ -158,7 +158,7 @@ function mockProcessIdentity(cmdline: string[] | null, startTime: number | null 
 async function holdLifecycleCoordinator(signal: AbortSignal) {
   const stateDir = await fixtureRootTracker.make("lifecycle-handoff");
   const env = { AUROTRONE_STATE_DIR: stateDir };
-  const databasePath = path.join(stateDir, "state", "o.sqlite");
+  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
   const coordinator = acquireGatewayStateOwner({ databasePath });
   lifecycleDatabases.add(databasePath);
   coordinator.release();
@@ -219,7 +219,7 @@ it.each([false, true])(
     const lock = expectGatewayLock(
       await acquireForTest(env, { listenerMode: "foreground", port: 43823 }),
     );
-    const database = lock.run(() => openOStateDatabase({ env }));
+    const database = lock.run(() => openAurotroneStateDatabase({ env }));
     try {
       const descriptorFor = (location: string) => {
         const admissions = captureSqliteDatabaseAdmissions(undefined, { location });
@@ -236,14 +236,14 @@ it.each([false, true])(
       if (!control) {
         throw new Error("Runtime pin store was not created.");
       }
-      const agent = lock.run(() => openOAgentDatabase({ env, agentId: "custody" }));
+      const agent = lock.run(() => openAurotroneAgentDatabase({ env, agentId: "custody" }));
       const descriptors = [
         [database.path, descriptorFor(database.path)],
         [controlPath, control.descriptor],
         [agent.path, descriptorFor(agent.path)],
       ] as const;
-      await closeOAgentDatabaseByPathAsync(agent.path);
-      await executeExistingOStateRead({ env }, { type: "backup.runs" });
+      await closeAurotroneAgentDatabaseByPathAsync(agent.path);
+      await executeExistingAurotroneStateRead({ env }, { type: "backup.runs" });
       expect(database.db.isOpen).toBe(true);
       expect(control.db.isOpen).toBe(false);
       expect(agent.db.isOpen).toBe(false);
@@ -252,7 +252,7 @@ it.each([false, true])(
         expect(fsSync.fstatSync(descriptor).isFile()).toBe(true);
       }
       if (borrowed) {
-        const read = borrowOStateDatabaseForAsyncRead(database.path);
+        const read = borrowAurotroneStateDatabaseForAsyncRead(database.path);
         if (!read) {
           throw new Error("Expected a borrowed canonical native read.");
         }
@@ -306,7 +306,7 @@ it.each([false, true])(
       const successor = expectGatewayLock(await acquireForTest(env, { databaseAccess: "none" }));
       await successor.release();
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await lock.release();
     }
   },
@@ -332,7 +332,7 @@ it.each(["root", "projection"])(
   "refuses corrupt foreign %s payloads and detects changes to held custody",
   async (kind) => {
     const env = await makeEnv();
-    const databasePath = path.join(env.AUROTRONE_STATE_DIR, "state", "o.sqlite");
+    const databasePath = path.join(env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite");
     const seed = expectGatewayLock(await acquireForTest(env));
     const pathname = kind === "root" ? seed.lockPath : seed.stateLockPath;
     const record = JSON.parse(await fs.readFile(pathname, "utf8"));
@@ -378,7 +378,7 @@ it.skipIf(process.platform === "win32")(
     };
     await withLock(envA, { platform: "darwin" }, async () => {
       vi.spyOn(gatewayLockProcessModule, "readGatewayLockProcessCmdline").mockReturnValue([
-        "o-gateway",
+        "aurotrone-gateway",
       ]);
       await expectContention(envB, { platform: "darwin", timeoutMs: 15 });
     });
@@ -388,7 +388,7 @@ it.skipIf(process.platform === "win32")(
 it("reacquires with a new identity and matching discovery projections", async () => {
   const env = await makeEnv();
   vi.spyOn(gatewayLockProcessModule, "readGatewayLockProcessCmdline").mockReturnValue([
-    "o-gateway",
+    "aurotrone-gateway",
   ]);
   const options = observation(env);
   const firstLock = expectGatewayLock(await acquireForTest(env, { ...options, port: 48789 }));
@@ -442,7 +442,7 @@ it.each([
         return readFile(filePath, options);
       });
     }
-    mockProcessIdentity(state === "unknown owner" ? null : ["o-gateway"]);
+    mockProcessIdentity(state === "unknown owner" ? null : ["aurotrone-gateway"]);
     const options = observation(env, "linux");
     await expect(readActiveGatewayLockPort(options)).resolves.toBeUndefined();
     await expect(
@@ -466,7 +466,7 @@ it("reports the recorded folder for a live Gateway lock without an explicit role
   const { lockPath, configPath, stateDir } = resolveLockPath(env);
   const owner = createLockPayload({ configPath, startTime: 111, port: 48789 });
   await fs.writeFile(lockPath, JSON.stringify({ ...owner, stateDir }));
-  mockProcessIdentity(["o-gateway"], 111);
+  mockProcessIdentity(["aurotrone-gateway"], 111);
   expect((await readActiveGatewayLockIdentity(observation(env)))?.stateDir).toBe(stateDir);
 });
 
@@ -518,11 +518,11 @@ it("preserves a fresh gateway lock that replaces the stale reclaim candidate", a
 it.each([
   {
     label: "doctor",
-    cmdline: ["node", "/srv/o/o.mjs", "doctor", "--state-sqlite", "compact"],
+    cmdline: ["node", "/srv/aurotrone/aurotrone.mjs", "doctor", "--state-sqlite", "compact"],
   },
   {
     label: "sessions",
-    cmdline: ["node", "/srv/o/o.mjs", "sessions", "cleanup", "--enforce"],
+    cmdline: ["node", "/srv/aurotrone/aurotrone.mjs", "sessions", "cleanup", "--enforce"],
   },
   { label: "unreadable", cmdline: null },
 ])("keeps an old maintenance owner with $label identity", async ({ cmdline }) => {
@@ -556,7 +556,7 @@ it("bounds oversized lock polling intervals by the acquire timeout", async () =>
   const sleepDelays: number[] = [];
   let now = 0;
 
-  mockProcessIdentity(["/usr/local/bin/o", "gateway", "run"], 111);
+  mockProcessIdentity(["/usr/local/bin/aurotrone", "gateway", "run"], 111);
   await expect(
     acquireForTest(env, {
       timeoutMs: 5,
@@ -590,7 +590,7 @@ it("keeps state ownership when the config singleton override is enabled", async 
     await fs.access(stateLockPath);
     await expect(fs.access(lockPath)).rejects.toMatchObject({ code: "ENOENT" });
     vi.spyOn(gatewayLockProcessModule, "readGatewayLockProcessCmdline").mockReturnValue([
-      "o-gateway",
+      "aurotrone-gateway",
     ]);
     await expect(
       acquireGatewayLock({
@@ -735,7 +735,7 @@ it("keeps startup excluded while concurrent releases join resource drainage", as
     const drainageGate = createEnteredGate();
     const close = vi.fn(drainageGate.wait);
     lock.run(() => {
-      const scope = getODatabaseMaintenanceScope();
+      const scope = getAurotroneDatabaseMaintenanceScope();
       expect(scope?.ownsSchemaMaintenance).toBe(true);
       scope?.own({}, "shared-resources", close);
     });
@@ -764,7 +764,7 @@ it("retains the process owner after failed drainage and retries only unsettled r
     const closeAgent = vi.fn();
     const closeShared = vi.fn().mockRejectedValueOnce(failure).mockResolvedValue(undefined);
     lock.run(() => {
-      const scope = getODatabaseMaintenanceScope();
+      const scope = getAurotroneDatabaseMaintenanceScope();
       scope?.own({}, "agent-resources", closeAgent);
       scope?.own({}, "shared-resources", closeShared);
     });

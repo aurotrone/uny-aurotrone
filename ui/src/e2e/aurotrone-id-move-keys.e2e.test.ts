@@ -9,7 +9,7 @@ import {
   generateKitSecret,
   randomBytes,
   ROOT_EPOCH,
-} from "../../../packages/o-id-protocol/src/index.ts";
+} from "../../../packages/aurotrone-id-protocol/src/index.ts";
 import { CONTROL_UI_BOOTSTRAP_CONFIG_PATH } from "../../../src/gateway/control-ui-bootstrap-contract.ts";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
 import {
@@ -59,20 +59,20 @@ async function openMenu(
     sessionKey: "agent:main:move-keys-proof",
     featureMethods: [
       ...defaultControlUiFeatureMethods,
-      "oId.status",
-      "oId.people",
-      "oId.authority",
+      "aurotroneId.status",
+      "aurotroneId.people",
+      "aurotroneId.authority",
     ],
     methodResponses: {
-      "oId.authority": authority,
-      "oId.people": {
+      "aurotroneId.authority": authority,
+      "aurotroneId.people": {
         link: {
           linked: true,
           hostname,
           ...(options.publication ? { publication: options.publication } : {}),
         },
       },
-      "oId.status": {
+      "aurotroneId.status": {
         status: options.status,
         channel: "local_operator",
         owner: true,
@@ -92,7 +92,7 @@ async function openMenu(
     },
   };
   const gateway = await installMockGateway(page, scenario);
-  const bootstrap = { ...createControlUiMockBootstrapConfig(scenario), oIdEnabled: true };
+  const bootstrap = { ...createControlUiMockBootstrapConfig(scenario), aurotroneIdEnabled: true };
   await page.route(`**${CONTROL_UI_BOOTSTRAP_CONFIG_PATH}`, (route) =>
     route.fulfill({
       status: 200,
@@ -102,16 +102,16 @@ async function openMenu(
   );
   await page.addInitScript(() =>
     localStorage.setItem(
-      "o.oId.account",
+      "aurotrone.aurotroneId.account",
       JSON.stringify({ sub: "fixture-owner", exp: 4102444800, idToken: "synthetic-not-a-token" }),
     ),
   );
   await page.goto(new URL("new", suite.server.baseUrl).href);
-  await page.waitForFunction(() => window.oControlUi?.snapshot().ready);
-  await page.locator("o-app-sidebar:visible .sidebar-identity-card").click();
+  await page.waitForFunction(() => window.aurotroneControlUi?.snapshot().ready);
+  await page.locator("aurotrone-app-sidebar:visible .sidebar-identity-card").click();
   const menu = page.locator('.sidebar-identity-menu[data-phase="open"]');
   await menu.waitFor();
-  await gateway.waitForRequest("oId.status");
+  await gateway.waitForRequest("aurotroneId.status");
   return { menu, gateway };
 }
 
@@ -159,8 +159,8 @@ suite.define(() => {
           await capture(page, `menu-${entry.name}`);
           if (entry.name !== "needs-link-code") {
             await page.keyboard.press("Escape");
-            await page.locator("o-sidebar-attention:visible .sidebar-issues-button").click();
-            const warning = page.locator('[data-attention-kind="AurotroneIdKeys"]');
+            await page.locator("aurotrone-sidebar-attention:visible .sidebar-issues-button").click();
+            const warning = page.locator('[data-attention-kind="openAuroIdKeys"]');
             await warning.getByText(entry.text, { exact: true }).waitFor();
             await warning.locator("summary").click();
             await warning.getByRole("button", { name: "Move to new keys", exact: true }).waitFor();
@@ -183,16 +183,16 @@ suite.define(() => {
             { status: { state: "keys_refused", key: "endpoint", reason: "keys_missing" } },
             fixture.response,
           );
-          const warning = page.locator('[data-attention-kind="AurotroneIdKeys"]');
+          const warning = page.locator('[data-attention-kind="openAuroIdKeys"]');
           if (entry === "inbox") {
             await page.keyboard.press("Escape");
-            await page.locator("o-sidebar-attention:visible .sidebar-issues-button").click();
+            await page.locator("aurotrone-sidebar-attention:visible .sidebar-issues-button").click();
             await warning.locator("summary").click();
             await warning.getByRole("button", { name: "Move to new keys", exact: true }).click();
           } else {
             await menu.getByRole("menuitem", { name: "Move to new keys", exact: true }).click();
           }
-          const dialog = page.locator("o-modal-dialog .aurotrone-id-move-keys");
+          const dialog = page.locator("aurotrone-modal-dialog .aurotrone-id-move-keys");
           await dialog.waitFor();
           await dialog.getByLabel("Recovery code").fill(fixture.kit);
           await capture(page, "dialog-recovery-code");
@@ -207,14 +207,14 @@ suite.define(() => {
               .evaluateAll((rows) => rows.map((row) => getComputedStyle(row).display)),
           ).toEqual(["flex", "flex", "flex", "flex"]);
           await capture(page, `dialog-confirm-${entry}`);
-          await gateway.setMethodResponse("oId.status", {
+          await gateway.setMethodResponse("aurotroneId.status", {
             status: { state: "on" },
             channel: "local_operator",
             owner: true,
             link: { linked: true, hostname },
             services: {},
           });
-          await gateway.setMethodResponse("oId.people", {
+          await gateway.setMethodResponse("aurotroneId.people", {
             link: {
               linked: true,
               hostname,
@@ -226,7 +226,7 @@ suite.define(() => {
             },
           });
           if (entry === "account-menu") {
-            await gateway.setMethodResponse("oId.authority", {
+            await gateway.setMethodResponse("aurotroneId.authority", {
               ok: true,
               moved: true,
               bindingSeq: 2,
@@ -238,8 +238,8 @@ suite.define(() => {
           await dialog.getByRole("button", { name: "Move to new keys", exact: true }).click();
           await dialog.waitFor({ state: "detached" });
           if (entry === "account-menu") {
-            const toast = page.locator("o-toast-host .app-toast--warning");
-            await toast.getByText(/o id status/).waitFor();
+            const toast = page.locator("aurotrone-toast-host .app-toast--warning");
+            await toast.getByText(/aurotrone id status/).waitFor();
             const frame = await takeControlUiScreenshotFrame(
               page,
               page.locator(".shell"),
@@ -249,35 +249,35 @@ suite.define(() => {
                 elements: [toast],
               },
             );
-            await writeFile(suite.artifactDir + "/o-id-key-move-follow-up.png", frame.png);
+            await writeFile(suite.artifactDir + "/aurotrone-id-key-move-follow-up.png", frame.png);
             await writeFile(
-              suite.artifactDir + "/o-id-key-move-follow-up-crop.png",
+              suite.artifactDir + "/aurotrone-id-key-move-follow-up-crop.png",
               frame.elements[0]!.png,
             );
             expect(await toast.locator("details, summary").count()).toBe(0);
             expect(await toast.textContent()).not.toContain("Synthetic tunnel restart failure");
             await toast.getByRole("button", { name: "Dismiss" }).click();
           }
-          await page.locator("o-sidebar-attention:visible .sidebar-issues-button").click();
+          await page.locator("aurotrone-sidebar-attention:visible .sidebar-issues-button").click();
           await expect.poll(() => warning.textContent()).toContain("Newer keys are in use");
-          await gateway.setMethodResponse("oId.people", {
+          await gateway.setMethodResponse("aurotroneId.people", {
             link: {
               linked: true,
               hostname,
               publication: { state: "published", ownerAccountId: "fixture", snapshotSeq: 1 },
             },
           });
-          await gateway.emitGatewayEvent("oId.people.changed", {});
+          await gateway.emitGatewayEvent("aurotroneId.people.changed", {});
           await expect
-            .poll(() => page.locator('[data-attention-kind="AurotroneIdKeys"]').count())
+            .poll(() => page.locator('[data-attention-kind="openAuroIdKeys"]').count())
             .toBe(0);
           const actions = (await gateway.getRequests())
-            .filter((request) => request.method === "oId.authority")
+            .filter((request) => request.method === "aurotroneId.authority")
             .map((request) => (request.params as { action: string }).action);
           expect(actions).toEqual(["account_link_code", "rebind_prepare", "rebind_commit"]);
           const commit = (await gateway.getRequests()).find(
             (request) =>
-              request.method === "oId.authority" &&
+              request.method === "aurotroneId.authority" &&
               (request.params as { action: string }).action === "rebind_commit",
           );
           expect(commit?.params).toMatchObject({

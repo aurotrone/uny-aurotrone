@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { observeCronStoreCommits } from "../../../test/helpers/cron/runtime-mutation.js";
 import { AgentDeletionCommitUncertainError } from "../../agents/agent-lifecycle-registry.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import * as cronSchedule from "../schedule.js";
 import { readCronJobScratchState } from "../scratch-store.js";
 import { setupCronServiceSuite, writeCronStoreSnapshot } from "../service.test-harness.js";
@@ -62,7 +62,7 @@ describe("cron service ops persist rollback", () => {
   }
 
   async function withCronJobWriteFailure(mutate: () => Promise<void>) {
-    const database = openOStateDatabase().db;
+    const database = openAurotroneStateDatabase().db;
     const storeKey = cronStoreKey(storePath).replaceAll("'", "''");
     const triggers = ["INSERT", "UPDATE", "DELETE"].map((operation) => {
       const name = `ops_fail_cron_${operation.toLowerCase()}`;
@@ -155,7 +155,7 @@ describe("cron service ops persist rollback", () => {
 
     const stopObserving = observeCronStoreCommits(storePath, () => {
       expectCalls();
-      const persisted = openOStateDatabase()
+      const persisted = openAurotroneStateDatabase()
         .db.prepare("SELECT enabled FROM cron_jobs WHERE store_key = ? AND job_id = ?")
         .get(cronStoreKey(storePath), malformed.id);
       expect(persisted).toEqual({ enabled: 0 });

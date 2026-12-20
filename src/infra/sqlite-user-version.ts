@@ -1,9 +1,9 @@
 import type { DatabaseSync } from "node:sqlite";
 import { compareReleaseVersions } from "../../scripts/lib/release-version.mjs";
-import { AUROTRONE_DATABASE_SCHEMA_DOCS_URL } from "../state/o-state-db-contract.js";
+import { AUROTRONE_DATABASE_SCHEMA_DOCS_URL } from "../state/aurotrone-state-db-contract.js";
 import { resolveRuntimeServiceCommit, VERSION } from "../version.js";
 import { executeWithCachedStatement } from "./kysely-sync-cache-state.js";
-import { resolveOPackageRootSync } from "./o-root.js";
+import { resolveAurotronePackageRootSync } from "./aurotrone-root.js";
 import type { EngineConnection } from "./sql-connection.js";
 import { StartupMaintenanceRequiredError } from "./startup-maintenance-required.js";
 
@@ -55,9 +55,9 @@ export function writeSqliteUserVersion(db: DatabaseSync, version: number): void 
   db.exec(`PRAGMA user_version = ${version}`);
 }
 
-export function describeRunningOBuild(): string {
+export function describeRunningAurotroneBuild(): string {
   const commit = resolveRuntimeServiceCommit();
-  const root = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+  const root = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
   const identity = commit ? `Aurotrone ${VERSION} (${commit})` : `Aurotrone ${VERSION}`;
   return root ? `${identity} installed at ${root}` : identity;
 }
@@ -86,7 +86,7 @@ export function createNewerSqliteSchemaVersionError(
       (writerAppVersion && (context === "runtime" || writerAppVersion !== VERSION)
         ? `It was written by Aurotrone ${writerAppVersion}${writerDetail}\n`
         : "") +
-      `Refused by ${describeRunningOBuild()}.\n` +
+      `Refused by ${describeRunningAurotroneBuild()}.\n` +
       (newerWriter
         ? `Use the newer install that supports schema ${schemaVersion} or newer, or run aurotrone update to update this Gateway service before restarting. To use an older build, restore your pre-update backup created with aurotrone backup create.\n`
         : `Use a build that supports schema ${schemaVersion} or newer with this state directory. To use an older build, restore your pre-update backup created with aurotrone backup create.\n`) +

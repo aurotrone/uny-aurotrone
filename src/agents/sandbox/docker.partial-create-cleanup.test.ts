@@ -36,7 +36,7 @@ beforeEach(() => {
   registryMocks.removeRegistryEntry.mockReset().mockResolvedValue(undefined);
   registryMocks.updateRegistry.mockReset().mockResolvedValue(undefined);
   registryMocks.completeSandboxRegistryReservation.mockReset().mockResolvedValue(undefined);
-  workspaceDir = tempDirs.make("o-partial-create-");
+  workspaceDir = tempDirs.make("aurotrone-partial-create-");
   containerMocks.execContainer.mockReset();
   mockEngine((stage) => {
     if (stage === "exec") {
@@ -62,7 +62,7 @@ function ensure(
       workspaceAccess: "rw",
       docker: {
         ...defaults.docker,
-        image: "o-sandbox:test",
+        image: "aurotrone-sandbox:test",
         containerPrefix: "oc-test-",
         tmpfs: ["/tmp"],
         binds: [`${workspaceDir}:/workspace:rw`],

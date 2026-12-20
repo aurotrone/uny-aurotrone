@@ -1,5 +1,5 @@
 import path from "node:path";
-import { defineRetiredPluginStateMigration } from "o/plugin-sdk/runtime-doctor-migrations";
+import { defineRetiredPluginStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 
 export { legacyConfigRules, normalizeCompatibilityConfig } from "./config-doctor-api.js";
 

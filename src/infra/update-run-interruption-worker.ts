@@ -1,19 +1,19 @@
 import {
-  executeExistingOStateRead,
+  executeExistingAurotroneStateRead,
   withArtifactPreservingStateReads,
-} from "../state/o-state-db-readonly.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+} from "../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import { createSqliteWorkerWriteAdmission } from "./sqlite-worker-store.js";
 import type { UpdateRunLedgerOptions } from "./update-run-codec.js";
 import type { InterruptedUpdateSettlement } from "./update-run-interruption-contract.js";
 
 export async function readInterruptedUpdateCandidateAsync(
   options: UpdateRunLedgerOptions,
-  context?: OStateWorkerContext,
+  context?: AurotroneStateWorkerContext,
 ) {
   const reply = await withArtifactPreservingStateReads(() =>
-    executeExistingOStateRead(
+    executeExistingAurotroneStateRead(
       options,
       { type: "updateRuns.interruptedCandidate" },
       { context, preferIndependentWarmRead: true },
@@ -26,7 +26,7 @@ export async function readInterruptedUpdateCandidateAsync(
 }
 
 export function persistInterruptedUpdateObservationAsync(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   input: InterruptedUpdateSettlement,
   signal?: AbortSignal,
 ) {
@@ -34,7 +34,7 @@ export function persistInterruptedUpdateObservationAsync(
     context.admission.assertCurrent();
     signal?.throwIfAborted();
   };
-  return runOStateWorkerOperation(
+  return runAurotroneStateWorkerOperation(
     context,
     (scope) => scope.execute({ type: "updateRuns.reconcileInterrupted", input }),
     {

@@ -11,7 +11,7 @@ import { SessionManager } from "./session-manager.js";
 import { toolResult } from "./session-message-fixtures.test-support.js";
 
 const listeners = resolveGlobalSet(
-  Symbol.for("o.internalSessionTranscriptListeners"),
+  Symbol.for("aurotrone.internalSessionTranscriptListeners"),
   "close-and-restart",
 );
 

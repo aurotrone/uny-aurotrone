@@ -186,12 +186,12 @@ try {
     expected.baseSha + ":refs/remotes/origin/main"], { phase: "base-fetch" });
   if (git(["rev-parse", "refs/remotes/origin/main"]).trim() !== expected.baseSha)
     fail("source base mismatch");
-  git(["fetch", "-q", bundle, "refs/o/source-capsule:refs/heads/o-source"],
+  git(["fetch", "-q", bundle, "refs/aurotrone/source-capsule:refs/heads/aurotrone-source"],
     { phase: "capsule-fetch" });
   for (const [ref, value] of [
-    ["refs/heads/o-source", expected.carrier],
-    ["refs/heads/o-source^{tree}", expected.tree],
-    ["refs/heads/o-source^", expected.baseSha],
+    ["refs/heads/aurotrone-source", expected.carrier],
+    ["refs/heads/aurotrone-source^{tree}", expected.tree],
+    ["refs/heads/aurotrone-source^", expected.baseSha],
   ]) if (git(["rev-parse", ref]).trim() !== value) fail("source capsule identity mismatch");
   function entries(tree, directory = gitDir) {
     const output = git(["ls-tree", "-r", "-z", tree], { encoding: "buffer",
@@ -341,7 +341,7 @@ try {
     if (mismatch) fail(mismatch + ": " + entry.file);
   }
   if (expected.alias) git(["update-ref", expected.alias, expected.baseSha]);
-  git(["symbolic-ref", "HEAD", "refs/heads/o-source"]);
+  git(["symbolic-ref", "HEAD", "refs/heads/aurotrone-source"]);
   const sourceIndex = git(["ls-files", "--stage", "-v", "-z"], { encoding: "buffer" });
   const sourceGit = stat(env.GIT_DIR);
   // The payload consumes Git identity as well as bytes. Lifecycle hooks may refresh
@@ -382,7 +382,7 @@ try {
     }
     if (!git(["ls-files", "--stage", "-v", "-z"], { encoding: "buffer" }).equals(sourceIndex))
       fail("source index mismatch");
-    if (git(["symbolic-ref", "HEAD"]).trim() !== "refs/heads/o-source")
+    if (git(["symbolic-ref", "HEAD"]).trim() !== "refs/heads/aurotrone-source")
       fail("source HEAD mismatch");
     for (const [ref, value] of [
       ["HEAD", expected.carrier], ["refs/remotes/origin/main", expected.baseSha],
@@ -439,7 +439,7 @@ try {
         ? await runChild(file, args, { ...process.env, CI: "true" })
         : await runChild("bash", [file, ...args], { ...process.env, CI: "true" });
     } else {
-      result = await runChild("bash", ["-c", expected.payload, "o-source-payload", ...process.argv.slice(2)], process.env);
+      result = await runChild("bash", ["-c", expected.payload, "aurotrone-source-payload", ...process.argv.slice(2)], process.env);
     }
     process.exitCode = signal ? 128 + constants.signals[signal] : result.status ?? 128 + constants.signals[result.signal];
   }
@@ -484,7 +484,7 @@ export function remoteSourceBootstrap(
     return payload === undefined ? command : `exec ${command} "$@"`;
   }
   return [
-    'o_source_root="$(cd ./.git/crabbox-artifact-root && pwd -P)" || { echo "[crabbox] missing prepared Testbox execution workspace; stop this lease and warm a fresh one" >&2; exit 2; };',
-    `${command} "$o_source_root" && cd "$o_source_root"`,
+    'aurotrone_source_root="$(cd ./.git/crabbox-artifact-root && pwd -P)" || { echo "[crabbox] missing prepared Testbox execution workspace; stop this lease and warm a fresh one" >&2; exit 2; };',
+    `${command} "$aurotrone_source_root" && cd "$aurotrone_source_root"`,
   ].join(" ");
 }

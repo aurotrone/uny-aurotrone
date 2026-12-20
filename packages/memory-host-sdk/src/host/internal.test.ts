@@ -865,7 +865,7 @@ describe("memory host SDK package internals", () => {
       "- Alpha entry <!-- project: github.com/acme/alpha -->",
       "### Project: github.com/acme/beta",
       "",
-      "<!-- o-memory-promotion:memory:beta -->",
+      "<!-- aurotrone-memory-promotion:memory:beta -->",
       "- Beta entry <!-- project: github.com/acme/beta -->",
     ].join("\n");
 
@@ -873,7 +873,7 @@ describe("memory host SDK package internals", () => {
 
     expect(chunks.map((chunk) => chunk.text)).toEqual([
       "- Alpha entry <!-- project: github.com/acme/alpha -->",
-      "### Project: github.com/acme/beta\n\n<!-- o-memory-promotion:memory:beta -->",
+      "### Project: github.com/acme/beta\n\n<!-- aurotrone-memory-promotion:memory:beta -->",
       "- Beta entry <!-- project: github.com/acme/beta -->",
     ]);
     expect(chunks.map((chunk) => [chunk.entryStartLine, chunk.entryEndLine])).toEqual([

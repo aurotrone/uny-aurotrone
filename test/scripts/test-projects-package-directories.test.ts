@@ -19,7 +19,7 @@ const protocol = "packages/gateway-protocol/src/frame-guards.test.ts";
 const boundary = "src/infra/fs-safe-import-boundary.test.ts";
 
 function fixture(files: string[]) {
-  const cwd = tempDirs.make("o-package-directories-");
+  const cwd = tempDirs.make("aurotrone-package-directories-");
   for (const file of files) {
     const absolute = path.join(cwd, file);
     fs.mkdirSync(path.dirname(absolute), { recursive: true });

@@ -1,5 +1,5 @@
 import type { App } from "@slack/bolt";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
 import { createSlackTestChannelRuntime } from "./channel-runtime.test-support.js";
 import { createSlackMonitorContext, type CreateSlackMonitorContextParams } from "./context.js";
 

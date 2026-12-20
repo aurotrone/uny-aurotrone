@@ -21,7 +21,7 @@ writeJson(path.join(pluginDir, "package.json"), {
     },
   },
 });
-writeJson(path.join(pluginDir, "o.plugin.json"), {
+writeJson(path.join(pluginDir, "aurotrone.plugin.json"), {
   id: "clickclack",
   activation: { onStartup: false },
   channels: ["clickclack"],

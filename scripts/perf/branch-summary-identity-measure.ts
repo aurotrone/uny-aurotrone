@@ -20,7 +20,7 @@ const { values } = parseArgs({
 assert(values.root, "--root must name an offline synthetic team-shape fixture");
 const root = path.resolve(values.root);
 const fixture = JSON.parse(readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
-assert.equal(fixture.format, "o-team-shape-v1");
+assert.equal(fixture.format, "aurotrone-team-shape-v1");
 assert(Number.isSafeInteger(fixture.sessionCount) && fixture.sessionCount >= 10000);
 assert.equal(fixture.participantCount, fixture.sessionCount * 3);
 const iterations = parseStrictIntegerOption({
@@ -39,13 +39,13 @@ const ownerUrl = new URL(
 const wasOwnerReplaced = registerPerfOwnerReplacement(ownerUrl, values.owner);
 const { readSessionBranchSnapshot } =
   await import("../../src/config/sessions/session-accessor.sqlite-branches.worker.js");
-const { openOAgentDatabaseReadOnly } =
-  await import("../../src/state/o-agent-db-readonly-open.js");
+const { openAurotroneAgentDatabaseReadOnly } =
+  await import("../../src/state/aurotrone-agent-db-readonly-open.js");
 const { executeSqliteQuerySync } = await import("../../src/infra/kysely-sync.js");
 const { getSessionKysely } =
   await import("../../src/config/sessions/session-accessor.sqlite-scope-helpers.js");
 assert(!values.owner || wasOwnerReplaced(), "Requested baseline source was not loaded");
-const opened = openOAgentDatabaseReadOnly({ agentId: "main", env: process.env });
+const opened = openAurotroneAgentDatabaseReadOnly({ agentId: "main", env: process.env });
 assert(opened.found, "Synthetic agent database is missing");
 const database = opened.database;
 const requests = executeSqliteQuerySync(

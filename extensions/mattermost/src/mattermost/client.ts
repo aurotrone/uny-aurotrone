@@ -1,33 +1,33 @@
-import { bufferToBlobPart } from "o/plugin-sdk/blob-runtime";
-import { createChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
+import { bufferToBlobPart } from "aurotrone/plugin-sdk/blob-runtime";
+import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
 import {
   collectErrorGraphCandidates,
   PlatformMessageNotDispatchedError,
-} from "o/plugin-sdk/error-runtime";
+} from "aurotrone/plugin-sdk/error-runtime";
 import {
   captureChannelReadAuthority,
   responseWithRelease,
-} from "o/plugin-sdk/fetch-runtime";
-import { resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/fetch-runtime";
+import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
 import {
   readProviderJsonResponse,
   redactProviderResponseErrorText,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import {
   readResponseTextPrefix,
   readResponseWithLimit,
-} from "o/plugin-sdk/response-limit-runtime";
-import { isTransientNetworkError, retryAsync } from "o/plugin-sdk/retry-runtime";
+} from "aurotrone/plugin-sdk/response-limit-runtime";
+import { isTransientNetworkError, retryAsync } from "aurotrone/plugin-sdk/retry-runtime";
 import {
   fetchWithSsrFGuard,
   ssrfPolicyFromPrivateNetworkOptIn,
-} from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   asOptionalObjectRecord,
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   readStringField,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 import type { MattermostAccountConfig } from "../types.js";
 

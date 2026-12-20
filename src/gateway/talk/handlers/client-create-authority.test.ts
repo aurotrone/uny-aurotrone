@@ -23,16 +23,16 @@ import { resolveUnsuffixedSqliteTargetFromSessionStorePath } from "../../../conf
 import * as sqliteSnapshotSource from "../../../infra/sqlite-snapshot-source.js";
 import * as operationAdmission from "../../../infra/sqlite-worker-operation-admission.js";
 import {
-  closeCachedOAgentDatabase,
-  closeOAgentDatabasesAsync,
-} from "../../../state/o-agent-db-lifecycle.js";
-import * as readonlyOpen from "../../../state/o-agent-db-readonly-open.js";
-import { closeIdleOAgentDatabaseReadOnly } from "../../../state/o-agent-db-readonly-scope.js";
+  closeCachedAurotroneAgentDatabase,
+  closeAurotroneAgentDatabasesAsync,
+} from "../../../state/aurotrone-agent-db-lifecycle.js";
+import * as readonlyOpen from "../../../state/aurotrone-agent-db-readonly-open.js";
+import { closeIdleAurotroneAgentDatabaseReadOnly } from "../../../state/aurotrone-agent-db-readonly-scope.js";
 import {
-  getOAgentDatabaseIfOpen,
-  openOAgentDatabase,
-} from "../../../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../../../state/o-agent-db.paths.js";
+  getAurotroneAgentDatabaseIfOpen,
+  openAurotroneAgentDatabase,
+} from "../../../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
 import { prepareUserProfileCatalog } from "../../../state/user-profile-list.js";
 import { prepareClientVoiceSessionClose } from "../../../talk/client-voice-session-lifecycle.js";
 import * as voiceWriters from "../../../talk/client-voice-session-source.js";
@@ -135,7 +135,7 @@ async function invokeCreate(
 
 describe("voice creation authority", () => {
   const prepareProfiles = useUserProfileCatalogForTest();
-  const tempDirs = useSessionStoreTempDirs(afterAll, "o-voice-authority-");
+  const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-voice-authority-");
   afterEach(async () => {
     if (ownedVoiceSessionId) {
       await closeTalkClientGatewayControlSession({
@@ -149,7 +149,7 @@ describe("voice creation authority", () => {
     try {
       await drainSessionStateForTest({ stateDir: tempDir });
       closeAuthProfileReadPool({ kind: "root", rootPath: tempDir });
-      await closeOAgentDatabasesAsync(tempDir);
+      await closeAurotroneAgentDatabasesAsync(tempDir);
       clearRuntimeConfigSnapshot();
     } finally {
       envSnapshot.restore();
@@ -462,7 +462,7 @@ describe("voice creation authority", () => {
             });
             resetSource = true;
           }
-          closeIdleOAgentDatabaseReadOnly(sourcePath);
+          closeIdleAurotroneAgentDatabaseReadOnly(sourcePath);
         }
         const start = reads.queries.length;
         inGrant = creatingVoice;
@@ -475,9 +475,9 @@ describe("voice creation authority", () => {
           }
         }
       };
-      const open = readonlyOpen.openOAgentDatabaseReadOnly;
+      const open = readonlyOpen.openAurotroneAgentDatabaseReadOnly;
       const openSpy = vi
-        .spyOn(readonlyOpen, "openOAgentDatabaseReadOnly")
+        .spyOn(readonlyOpen, "openAurotroneAgentDatabaseReadOnly")
         .mockImplementation((...args) => {
           if (inGrant) {
             coldOpenAttempts += 1;
@@ -498,12 +498,12 @@ describe("voice creation authority", () => {
             resetSource = true;
           }
           if (kind !== "incognito") {
-            const database = getOAgentDatabaseIfOpen({
+            const database = getAurotroneAgentDatabaseIfOpen({
               agentId: "main",
               path: sourcePath,
             });
             if (database) {
-              closeCachedOAgentDatabase(database);
+              closeCachedAurotroneAgentDatabase(database);
             }
           }
           creatingVoice = true;
@@ -559,7 +559,7 @@ describe("voice creation authority", () => {
     async (authority) => {
       const fixture = configureDelegatedBrowserProvider(async () => browserSession);
       ownedVoiceSessionKey = "main";
-      const source = openOAgentDatabase({ agentId: "main" });
+      const source = openAurotroneAgentDatabase({ agentId: "main" });
       const respond = vi.fn();
       const transactions: string[] = [];
       const statements = observeHostDataSql((sql, database) => {
@@ -644,11 +644,11 @@ describe("voice creation authority", () => {
         return browserSession;
       });
       const voiceSessionId = "browser-creator-source";
-      const sourcePath = resolveOAgentSqlitePath({ agentId: "main" });
+      const sourcePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
       const displacedPath = `${sourcePath}.creator`;
       let replacementBytes: Buffer | undefined;
       const replaceSource = async () => {
-        await closeOAgentDatabasesAsync(tempDir);
+        await closeAurotroneAgentDatabasesAsync(tempDir);
         renameSync(sourcePath, displacedPath);
         copyFileSync(displacedPath, sourcePath);
         replacementBytes = readFileSync(sourcePath);
@@ -694,7 +694,7 @@ describe("voice creation authority", () => {
         }
         expect(fixture.cancelBrowserSession).toHaveBeenCalledOnce();
         await persistence.drain();
-        await closeOAgentDatabasesAsync(tempDir);
+        await closeAurotroneAgentDatabasesAsync(tempDir);
         if (replacementBytes) {
           expect(readFileSync(sourcePath)).toEqual(replacementBytes);
         } else {

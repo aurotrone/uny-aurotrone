@@ -13,31 +13,31 @@ import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { isPostgresSqlConnection } from "../infra/sql-connection.js";
 import {
-  OStateOwnershipMetadataError,
+  AurotroneStateOwnershipMetadataError,
   runWithSqliteCleanup,
 } from "../infra/sqlite-lifecycle-errors.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
 import { configureSqliteWalMaintenance, type SqliteWalMaintenance } from "../infra/sqlite-wal.js";
-import { AurotroneStateDatabaseCache } from "./o-state-db-cache.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./o-state-db-contract.js";
-import { assertOStateDatabaseForMaintenance } from "./o-state-db-maintenance.js";
-import type { DB as OStateKyselyDatabase } from "./o-state-db.generated.js";
+import { openAuroStateDatabaseCache } from "./aurotrone-state-db-cache.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./aurotrone-state-db-contract.js";
+import { assertAurotroneStateDatabaseForMaintenance } from "./aurotrone-state-db-maintenance.js";
+import type { DB as AurotroneStateKyselyDatabase } from "./aurotrone-state-db.generated.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "./o-state-db.js";
-import { resolveDatabasePath } from "./o-state-db.paths.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "./aurotrone-state-db.js";
+import { resolveDatabasePath } from "./aurotrone-state-db.paths.js";
 import {
-  inspectOStateOwnershipFromDatabase,
-  normalizeOStateManagerId,
-  publishOStateOwnership,
+  inspectAurotroneStateOwnershipFromDatabase,
+  normalizeAurotroneStateManagerId,
+  publishAurotroneStateOwnership,
   STATE_SUPERVISION_KEY,
-  type OExternalStateOwnership,
-} from "./o-state-ownership.js";
+  type AurotroneExternalStateOwnership,
+} from "./aurotrone-state-ownership.js";
 
-type OStateOwnershipOptions = Omit<OStateDatabaseOptions, "database" | "readOnly">;
-type OwnershipDatabase = Pick<OStateKyselyDatabase, "config_machine_state">;
+type AurotroneStateOwnershipOptions = Omit<AurotroneStateDatabaseOptions, "database" | "readOnly">;
+type OwnershipDatabase = Pick<AurotroneStateKyselyDatabase, "config_machine_state">;
 
 function requireOwnershipCheckpoint(
   walMaintenance: SqliteWalMaintenance,
@@ -55,12 +55,12 @@ function claimOwnershipRow(
   databasePath: string,
   managerId: string,
   repairMalformed: boolean,
-): OExternalStateOwnership {
-  let current: OExternalStateOwnership | null = null;
+): AurotroneExternalStateOwnership {
+  let current: AurotroneExternalStateOwnership | null = null;
   try {
-    current = inspectOStateOwnershipFromDatabase(database, databasePath);
+    current = inspectAurotroneStateOwnershipFromDatabase(database, databasePath);
   } catch (error) {
-    if (!repairMalformed || !(error instanceof OStateOwnershipMetadataError)) {
+    if (!repairMalformed || !(error instanceof AurotroneStateOwnershipMetadataError)) {
       throw error;
     }
   }
@@ -73,7 +73,7 @@ function claimOwnershipRow(
     }
     return current;
   }
-  const ownership: OExternalStateOwnership = {
+  const ownership: AurotroneExternalStateOwnership = {
     version: 1,
     mode: "external",
     managerId,
@@ -97,16 +97,16 @@ function claimOwnershipRow(
         }),
       ),
   );
-  publishOStateOwnership(database, ownership);
+  publishAurotroneStateOwnership(database, ownership);
   return ownership;
 }
 
 function repairMalformedOwnershipClaim(
   databasePath: string,
   managerId: string,
-): OExternalStateOwnership {
+): AurotroneExternalStateOwnership {
   assertStateDatabaseAccessAllowed(databasePath);
-  const existing = AurotroneStateDatabaseCache.getOStateDatabaseIfOpenAtPath(databasePath);
+  const existing = openAuroStateDatabaseCache.getAurotroneStateDatabaseIfOpenAtPath(databasePath);
   const database = existing?.db ?? openNodeSqliteDatabase(databasePath);
   if (isPostgresSqlConnection(database)) {
     requireNativeDatabaseFile("postgres", "repair");
@@ -114,7 +114,7 @@ function repairMalformedOwnershipClaim(
   let walMaintenance: SqliteWalMaintenance | undefined;
   try {
     database.exec(`PRAGMA busy_timeout = ${AUROTRONE_SQLITE_BUSY_TIMEOUT_MS};`);
-    assertOStateDatabaseForMaintenance(database, { pathname: databasePath });
+    assertAurotroneStateDatabaseForMaintenance(database, { pathname: databasePath });
     walMaintenance =
       existing?.walMaintenance ??
       configureSqliteWalMaintenance(database, {
@@ -147,25 +147,25 @@ function repairMalformedOwnershipClaim(
   }
 }
 
-export function claimOStateOwnership(
+export function claimAurotroneStateOwnership(
   managerId: string,
-  options: OStateOwnershipOptions = {},
-): OExternalStateOwnership {
+  options: AurotroneStateOwnershipOptions = {},
+): AurotroneExternalStateOwnership {
   const env = options.env ?? process.env;
   if (!isGatewayExternallySupervised(env)) {
     throw new Error(
       "Claiming external shared-state ownership requires AUROTRONE_SUPERVISOR_MODE=external.",
     );
   }
-  const normalizedManagerId = normalizeOStateManagerId(managerId);
+  const normalizedManagerId = normalizeAurotroneStateManagerId(managerId);
   const lease = acquireStateDatabaseSchemaLease(resolveDatabasePath(options), {
     busyTimeoutMs: 0,
   });
   return runWithSqliteCleanup(lease, "shared-state ownership claim", () =>
     lease.run(() => {
       try {
-        const database = openOStateDatabase(options);
-        const ownership = runOStateWriteTransaction(
+        const database = openAurotroneStateDatabase(options);
+        const ownership = runAurotroneStateWriteTransaction(
           ({ db, path: databasePath }) =>
             claimOwnershipRow(db, databasePath, normalizedManagerId, false),
           { ...options, database },
@@ -174,14 +174,14 @@ export function claimOStateOwnership(
         requireOwnershipCheckpoint(database.walMaintenance, database.path);
         return ownership;
       } catch (error) {
-        if (!(error instanceof OStateOwnershipMetadataError)) {
+        if (!(error instanceof AurotroneStateOwnershipMetadataError)) {
           throw error;
         }
         const ownership = repairMalformedOwnershipClaim(
           resolveDatabasePath(options),
           normalizedManagerId,
         );
-        openOStateDatabase(options);
+        openAurotroneStateDatabase(options);
         return ownership;
       }
     }),

@@ -7,8 +7,8 @@ import {
 } from "../../scripts/lib/release-upgrade-baseline.mjs";
 
 const baselines = (primary: string, survivors: readonly string[] = [primary]) => ({
-  upgradeBaseline: `o@${primary}`,
-  upgradeSurvivorBaselines: survivors.map((version) => `o@${version}`),
+  upgradeBaseline: `aurotrone@${primary}`,
+  upgradeSurvivorBaselines: survivors.map((version) => `aurotrone@${version}`),
 });
 const frozenContext = {
   candidateVersion: "2026.9.33",
@@ -40,7 +40,7 @@ describe("release upgrade baseline resolver", () => {
         oldestSupportedVersion: "2026.10.33",
         publishedVersions: ["2026.10.33", "2026.11.5", "2026.11.6", "2026.11.7"],
       }).upgradeBaseline,
-    ).toBe("o@2026.11.7");
+    ).toBe("aurotrone@2026.11.7");
   });
   it.each([
     [
@@ -87,7 +87,7 @@ describe("release upgrade baseline resolver", () => {
         ...frozenContext,
         previousVersion: "2026.8.35",
       }),
-    ).toBe("o@2026.8.35");
+    ).toBe("aurotrone@2026.8.35");
   });
 
   it.each([
@@ -120,7 +120,7 @@ describe("release upgrade baseline resolver", () => {
           "2026.8.1-beta.1 2026.8.1-alpha.1 2026.7.1-1 2026.7.1-2 2026.7.1 2026.8.1 2026.7.1-beta.2",
         ),
       ),
-    ).toBe("o@2026.7.1-2");
+    ).toBe("aurotrone@2026.7.1-2");
   });
 
   it("selects the selector-servable extended-stable predecessor over a historical correction", () => {
@@ -130,17 +130,17 @@ describe("release upgrade baseline resolver", () => {
         ["2026.6.34", "2026.6.33", "2026.6.35", "2026.7.1", "2026.6.34-1"],
         juneContext,
       ),
-    ).toBe("o@2026.6.34");
+    ).toBe("aurotrone@2026.6.34");
   });
 
   it.each([
     {
       published: ["2026.6.34", "2026.7.1", "2026.7.1-1", "2026.7.1-2", "2026.8.1"],
-      baseline: "o@2026.6.34",
+      baseline: "aurotrone@2026.6.34",
     },
     {
       published: ["2026.6.9", "2026.7.1", "2026.7.1-1", "2026.7.1-2", "2026.8.1"],
-      baseline: "o@2026.7.1-2",
+      baseline: "aurotrone@2026.7.1-2",
     },
   ])("selects $baseline for the first frozen .33 candidate", ({ published, baseline }) => {
     expect(

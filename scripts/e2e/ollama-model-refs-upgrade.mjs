@@ -17,7 +17,7 @@ const expectedBuild = JSON.parse(
   execFileSync("tar", ["-xOf", target, "package/" + buildInfo], { encoding: "utf8" }),
 );
 assert.match(expectedBuild.commit, /^[a-f0-9]{40}$/u);
-const root = mkdtempSync(path.join(tmpdir(), "o-ollama-upgrade-"));
+const root = mkdtempSync(path.join(tmpdir(), "aurotrone-ollama-upgrade-"));
 const prefix = path.join(root, "npm");
 const state = path.join(root, "state");
 const cli = path.join(prefix, "bin", "aurotrone");
@@ -48,7 +48,7 @@ const config = (key) =>
 const run = (binary, args) => execFileSync(binary, args, { env, cwd: root, stdio: "inherit" });
 try {
   mkdirSync(state, { mode: 0o700 });
-  run("npm", ["install", "--global", "--no-audit", "--no-fund", `o@${baseline}`]);
+  run("npm", ["install", "--global", "--no-audit", "--no-fund", `aurotrone@${baseline}`]);
   run(cli, [
     "config",
     "set",
@@ -89,7 +89,7 @@ try {
     "--json",
   ]);
   const installed = JSON.parse(
-    readFileSync(path.join(prefix, "lib/node_modules/o", buildInfo), "utf8"),
+    readFileSync(path.join(prefix, "lib/node_modules/aurotrone", buildInfo), "utf8"),
   );
   assert.deepEqual(installed, expectedBuild, "old updater did not install the candidate archive");
   console.log("Installed candidate:", installed.commit);

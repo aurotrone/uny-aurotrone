@@ -41,7 +41,7 @@ describe("scripts/lib/plugin-package-dependencies.mts", () => {
   });
 
   it("collects bundled plugin dependency owners and conflicts deterministically", () => {
-    const root = tempDirs.make("o-plugin-dependencies-");
+    const root = tempDirs.make("aurotrone-plugin-dependencies-");
     const write = (id: string, value: unknown) =>
       writeJsonFile(join(root, id, "package.json"), value);
     write("alpha", {

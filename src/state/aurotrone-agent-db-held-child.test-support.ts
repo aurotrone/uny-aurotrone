@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { closeOAgentDatabases } from "./o-agent-db-lifecycle.js";
-import { openOAgentDatabase, resolveOAgentSqlitePath } from "./o-agent-db.js";
-import { createODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
-import { closeOStateDatabaseForTest } from "./o-state-db.js";
+import { closeAurotroneAgentDatabases } from "./aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabase, resolveAurotroneAgentSqlitePath } from "./aurotrone-agent-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
+import { closeAurotroneStateDatabaseForTest } from "./aurotrone-state-db.js";
 
 const options = {
   agentId: process.argv[2] ?? "worker",
@@ -15,7 +15,7 @@ if (fixtureRoot) {
   if (!root || !path.isAbsolute(root) || fs.realpathSync.native(root) !== fixtureRoot) {
     throw new Error("Held database fixture requires its explicit private state root");
   }
-  const databasePath = resolveOAgentSqlitePath(options);
+  const databasePath = resolveAurotroneAgentSqlitePath(options);
   const relative = path.relative(fixtureRoot, fs.realpathSync.native(databasePath));
   if (
     !relative ||
@@ -28,11 +28,11 @@ if (fixtureRoot) {
 }
 const maintenance =
   process.argv[5] === "full"
-    ? createODatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" })
+    ? createAurotroneDatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" })
     : undefined;
 const database = maintenance
-  ? maintenance.run(() => openOAgentDatabase(options))
-  : openOAgentDatabase(options);
+  ? maintenance.run(() => openAurotroneAgentDatabase(options))
+  : openAurotroneAgentDatabase(options);
 process.send?.("ready");
 process.on("message", (message) => {
   if (message === "begin-write") {
@@ -42,7 +42,7 @@ process.on("message", (message) => {
     process.send?.("writing");
     return;
   }
-  closeOAgentDatabases();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabases();
+  closeAurotroneStateDatabaseForTest();
   void Promise.resolve(maintenance?.close()).then(() => process.disconnect?.());
 });

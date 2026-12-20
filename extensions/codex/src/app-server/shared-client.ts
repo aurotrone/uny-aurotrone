@@ -3,13 +3,13 @@ import path from "node:path";
 import {
   AgentHarnessPreflightError,
   resolveDefaultAgentDir,
-} from "o/plugin-sdk/agent-harness-registration";
-import type { AgentHarnessRuntimeArtifactBinding } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resolveGlobalSingleton } from "o/plugin-sdk/global-singleton";
-import { resolveNodeHostExecutable } from "o/plugin-sdk/node-host";
-import type { AuthProfileStore } from "o/plugin-sdk/provider-auth";
-import { resolvePreferredOTmpDir, tempWorkspace } from "o/plugin-sdk/temp-path";
+} from "aurotrone/plugin-sdk/agent-harness-registration";
+import type { AgentHarnessRuntimeArtifactBinding } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resolveGlobalSingleton } from "aurotrone/plugin-sdk/global-singleton";
+import { resolveNodeHostExecutable } from "aurotrone/plugin-sdk/node-host";
+import type { AuthProfileStore } from "aurotrone/plugin-sdk/provider-auth";
+import { resolvePreferredAurotroneTmpDir, tempWorkspace } from "aurotrone/plugin-sdk/temp-path";
 import { codexBuildSymbol } from "../build-state.js";
 import { observeCodexCatalogClient } from "../session-catalog-events.js";
 import {
@@ -674,7 +674,7 @@ async function startPrivateWorkspaceCodexAppServerClient(
 ) {
   params.assertCurrent?.();
   const workspace = await tempWorkspace({
-    rootDir: resolvePreferredOTmpDir(),
+    rootDir: resolvePreferredAurotroneTmpDir(),
     prefix: "codex-bounded-server-",
   });
   try {
@@ -1091,7 +1091,7 @@ export function captureCodexAppServerClientLifetime(
     (start?.transport !== "stdio" || isCodexAppServerProxyLaunch(start.args))
   ) {
     throw new AgentHarnessPreflightError(
-      "Codex manual thread adoption requires an O-managed local stdio process, not an external socket or app-server proxy. No turn was sent; reconnect through managed local stdio before continuing.",
+      "Codex manual thread adoption requires an Aurotrone-managed local stdio process, not an external socket or app-server proxy. No turn was sent; reconnect through managed local stdio before continuing.",
     );
   }
   const isolated = state.isolatedClients.has(client);
@@ -1145,7 +1145,7 @@ export async function clearSharedCodexAppServerClientAndWait(
 }
 
 resolveGlobalSingleton(
-  codexBuildSymbol("o.codexAppServerClientDisposer"),
+  codexBuildSymbol("aurotrone.codexAppServerClientDisposer"),
   () => clearSharedCodexAppServerClientAndWait,
   (dispose) => dispose(),
 );

@@ -172,7 +172,7 @@ describe("managed Tailscale gateway ingress", () => {
         host: managed.host,
         port: managed.port,
         method,
-        path: "/__o__/mcp-app/view",
+        path: "/__aurotrone__/mcp-app/view",
         headers: {
           "content-type": "application/json",
           "x-forwarded-for": "100.64.0.10",

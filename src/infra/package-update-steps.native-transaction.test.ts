@@ -65,7 +65,7 @@ function readPnpmStageArgs(argv: string[]) {
 describe.runIf(process.platform !== "win32")("native package transactions", () => {
   it("stages pnpm before reading admission-gated options", async () => {
     const manager = "pnpm";
-    await withTestDir({ prefix: "o-native-admission-" }, async (base) => {
+    await withTestDir({ prefix: "aurotrone-native-admission-" }, async (base) => {
       const project = path.join(base, manager, "global");
       const globalRoot = path.join(project, "5", "node_modules");
       const packageRoot = path.join(globalRoot, "aurotrone");
@@ -79,7 +79,7 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
       });
       const result = await runGlobalPackageUpdateSteps({
         installTarget: { manager, command: manager, globalRoot, packageRoot },
-        installSpec: "o@2.0.0",
+        installSpec: "aurotrone@2.0.0",
         packageName: "aurotrone",
         timeoutMs: 1000,
         get requirePackageReplacement() {
@@ -134,7 +134,7 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
   ] as const)(
     "preserves pnpm native project ownership (sibling change=$siblingChange, shim failure=$shimFailure, rollback failure=$rollbackFailure)",
     async ({ siblingChange, shimFailure, rollbackFailure }) => {
-      await withTestDir({ prefix: "o-native-update-" }, async (base) => {
+      await withTestDir({ prefix: "aurotrone-native-update-" }, async (base) => {
         const manager = "pnpm";
         const project = path.join(base, manager, "global");
         const globalRoot = path.join(project, "v11");
@@ -154,7 +154,7 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
         await fs.writeFile(metadata, "original metadata\n");
         await fs.writeFile(sibling, "unrelated package\n");
         await writeOwner(oldOwner, "1.0.0");
-        await fs.symlink("old", path.join(globalRoot, "hash-o"));
+        await fs.symlink("old", path.join(globalRoot, "hash-aurotrone"));
         const target: ResolvedGlobalInstallTarget = {
           manager,
           command: manager,
@@ -196,7 +196,7 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
         });
         const update = runGlobalPackageUpdateSteps({
           installTarget: target,
-          installSpec: "o@2.0.0",
+          installSpec: "aurotrone@2.0.0",
           packageName: "aurotrone",
           env: {
             PATH: process.env.PATH,
@@ -238,14 +238,14 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
             await writePackageRoot(candidateRoot, "2.0.0");
             await fs.writeFile(path.join(stageProject, "manager-metadata"), "candidate metadata\n");
             await writeOwner(nextOwner, "2.0.0");
-            await fs.rm(path.join(stageGlobal, "hash-o"));
-            await fs.symlink("new", path.join(stageGlobal, "hash-o"));
+            await fs.rm(path.join(stageGlobal, "hash-aurotrone"));
+            await fs.symlink("new", path.join(stageGlobal, "hash-aurotrone"));
             if (shimFailure) {
               await fs.rm(path.join(stageGlobal, "old"), { recursive: true });
             }
             const linkedPackage = path.join(
               stageGlobal,
-              "hash-o",
+              "hash-aurotrone",
               "node_modules",
               "aurotrone",
             );
@@ -319,7 +319,7 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
           return;
         }
         if (shimFailure) {
-          const activeRoot = path.join(globalRoot, "hash-o", "node_modules", "aurotrone");
+          const activeRoot = path.join(globalRoot, "hash-aurotrone", "node_modules", "aurotrone");
           expect(result.failedStep).toMatchObject({ name: "package-swap", exitCode: 1 });
           expect(result).toMatchObject({ activePackageRoot: activeRoot, afterVersion: "2.0.0" });
           await expectMissing(packageRoot);
@@ -540,7 +540,7 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
   it.each(["root", "bin", "probe-error"] as const)(
     "refuses pnpm staging before install when the effective destination fails (%s)",
     async (failure) => {
-      await withTestDir({ prefix: "o-pnpm-stage-destination-" }, async (base) => {
+      await withTestDir({ prefix: "aurotrone-pnpm-stage-destination-" }, async (base) => {
         const project = path.join(base, "global");
         const globalRoot = path.join(project, "5", "node_modules");
         const packageRoot = path.join(globalRoot, "aurotrone");
@@ -557,7 +557,7 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
         const result = await runGlobalPackageUpdateSteps({
           installTarget: { manager: "pnpm", command: "pnpm", globalRoot, packageRoot },
           packageName: "aurotrone",
-          installSpec: "o@2.0.0",
+          installSpec: "aurotrone@2.0.0",
           runCommand: async (argv, options) => {
             const stage = readPnpmStageArgs(argv);
             if (!stage.projectRoot) {
@@ -601,7 +601,7 @@ describe.runIf(process.platform !== "win32")("native package transactions", () =
 });
 
 it("gives actionable Windows Bun recovery before stopping or installing", async () => {
-  await withTestDir({ prefix: "o-windows-bun-refusal-" }, async (base) => {
+  await withTestDir({ prefix: "aurotrone-windows-bun-refusal-" }, async (base) => {
     const project = path.join(base, "global");
     const globalRoot = path.join(project, "node_modules");
     const packageRoot = path.join(globalRoot, "aurotrone");
@@ -616,7 +616,7 @@ it("gives actionable Windows Bun recovery before stopping or installing", async 
       const result = await runGlobalPackageUpdateSteps({
         installTarget: { manager: "bun", command: "bun", globalRoot, packageRoot },
         packageName: "aurotrone",
-        installSpec: "o@2.0.0",
+        installSpec: "aurotrone@2.0.0",
         env: { BUN_INSTALL_GLOBAL_DIR: project, BUN_INSTALL_BIN: binDir },
         runCommand: async () => ({ code: 0, stdout: binDir, stderr: "" }),
         runStep,
@@ -624,7 +624,7 @@ it("gives actionable Windows Bun recovery before stopping or installing", async 
         timeoutMs: 1000,
       });
       expect(result.failedStep).toMatchObject({ name: "package-stage", exitCode: 1 });
-      expect(result.failedStep?.stderrTail).toContain("bun add -g --trust o@2.0.0");
+      expect(result.failedStep?.stderrTail).toContain("bun add -g --trust aurotrone@2.0.0");
       expect(result.failedStep?.stderrTail).toContain("aurotrone gateway restart");
       expect(result.failedStep?.stderrTail).toContain("aurotrone update status");
       expect(result.recovery).toEqual({ serviceRestartSafe: true, version: "1.0.0" });

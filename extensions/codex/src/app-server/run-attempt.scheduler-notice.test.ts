@@ -1,6 +1,6 @@
 import path from "node:path";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
-import { loadUserTurnTranscriptRecorderFactoryForTest } from "o/plugin-sdk/plugin-test-runtime";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import { loadUserTurnTranscriptRecorderFactoryForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it } from "vitest";
 import type { CodexTurnStartParams } from "./protocol.js";
 import {
@@ -35,7 +35,7 @@ describe("Codex scheduler notice context", () => {
       await manager.appendMessageAsync(userMessage("Keep the fleet healthy.", 1));
       await manager.appendMessageAsync(assistantMessage("Watching it.", 2));
       const mirror = {
-        oDeliveryMirror: {
+        aurotroneDeliveryMirror: {
           kind: "plugin-notice",
           pluginId: "cron",
           type: "system-notice",

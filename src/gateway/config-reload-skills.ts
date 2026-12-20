@@ -1,7 +1,7 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getProcessGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-state.js";
 
-export async function refreshConfigReloadSkills(config: OConfig): Promise<void> {
+export async function refreshConfigReloadSkills(config: AurotroneConfig): Promise<void> {
   const { refreshSkillsDiscovery } = await import("../skills/runtime/refresh.js");
   await refreshSkillsDiscovery({
     config,

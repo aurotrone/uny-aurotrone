@@ -168,7 +168,7 @@ export function summarizeStressRun(options: RunOptions): StressRun {
     .map((file) => {
       const text = readFileSync(path.join(options.resultDir, file), "utf8");
       const value =
-        /^o_heap_old_generation_after_gc_bytes\{thread="main"\} ([\d.eE+-]+)$/m.exec(
+        /^aurotrone_heap_old_generation_after_gc_bytes\{thread="main"\} ([\d.eE+-]+)$/m.exec(
           text,
         )?.[1];
       return {

@@ -5,9 +5,9 @@ import {
   normalizeInputProvenance,
 } from "../sessions/input-provenance.js";
 import {
-  isOAutomationResultMessage,
+  isAurotroneAutomationResultMessage,
   SUBAGENT_COMPLETION_RESULT_KIND,
-} from "../shared/transcript-only-o-assistant.js";
+} from "../shared/transcript-only-aurotrone-assistant.js";
 import type { AgentMessage } from "./runtime/index.js";
 
 function backgroundResultLabel(provenance: unknown): string {
@@ -41,8 +41,8 @@ export function annotateCrossSessionMessages(messages: AgentMessage[]): AgentMes
 }
 
 export function annotateCrossSessionMessage(message: AgentMessage): AgentMessage {
-  if (message?.role === "assistant" && isOAutomationResultMessage(message)) {
-    const label = backgroundResultLabel(asOptionalObjectRecord(message)?.oAutomation);
+  if (message?.role === "assistant" && isAurotroneAutomationResultMessage(message)) {
+    const label = backgroundResultLabel(asOptionalObjectRecord(message)?.aurotroneAutomation);
     const blocks: TextContent[] =
       typeof message.content === "string"
         ? [{ type: "text", text: message.content }]

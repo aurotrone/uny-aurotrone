@@ -18,7 +18,7 @@ import { DEFAULT_PROVIDER } from "../../agents/defaults.js";
 import type { EmbeddedAgentRunResult } from "../../agents/embedded-agent-runner/types.js";
 import { splitTrailingAuthProfile } from "../../agents/model-ref-profile.js";
 import { normalizeThinkLevel, THINKING_LEVELS_HELP } from "../../auto-reply/thinking.shared.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { MODEL_RUN_OUTPUT } from "../../gateway/events.js";
 import { ADMIN_SCOPE } from "../../gateway/operator-scopes.js";
 import { resolveFilesystemPath } from "../../infra/home-dir.js";
@@ -36,7 +36,7 @@ import { formatEnvelopeForText, providerSummaryText } from "./output.js";
 import { registerLocalProvidersCommand, runCapabilityCommand } from "./providers-command.js";
 import type { CapabilityEnvelope } from "./result-types.js";
 
-const LOCAL_MODEL_RUN_SYSTEM_PROMPT = "You are a personal assistant running inside O.";
+const LOCAL_MODEL_RUN_SYSTEM_PROMPT = "You are a personal assistant running inside Aurotrone.";
 const HEIC_MODEL_RUN_MIMES = new Set([
   "image/heic",
   "image/heic-sequence",
@@ -44,7 +44,7 @@ const HEIC_MODEL_RUN_MIMES = new Set([
   "image/heif-sequence",
 ]);
 
-async function loadModelCatalogForInspection(cfg: OConfig, rawAgentId?: string) {
+async function loadModelCatalogForInspection(cfg: AurotroneConfig, rawAgentId?: string) {
   const { resolveCapabilityProviderAgentId } = await import("./shared.js");
   const { readPreparedModelCatalog } = await import("../../agents/prepared-model-catalog.js");
   const agentId =
@@ -55,7 +55,7 @@ async function loadModelCatalogForInspection(cfg: OConfig, rawAgentId?: string) 
   );
 }
 
-async function buildModelProviders(cfg: OConfig, agentId: string) {
+async function buildModelProviders(cfg: AurotroneConfig, agentId: string) {
   const { providerHasGenericConfig } = await import("./shared.js");
   const { resolveModelRefOverride } = await import("../../shared/model-ref-override.js");
   const { resolveAgentEffectiveModelPrimary } = await import("../../agents/agent-scope.js");

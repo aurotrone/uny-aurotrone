@@ -169,7 +169,7 @@ const plugin = (fields: Partial<PluginApprovalRequest["request"]> = {}): PluginA
   request: {
     title: "Use 1Password",
     description: "Allow Codex to use 1Password?",
-    pluginId: "o-1password",
+    pluginId: "aurotrone-1password",
     toolName: "read_secret",
     agentId: "main",
     sessionKey: "main:signal:+15555550123",

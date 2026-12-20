@@ -18,9 +18,9 @@ import {
 import { updateRunStepsFromResultStep } from "../../infra/update-run-step.js";
 import { runStep } from "../../infra/update-runner-command.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { createTempHomeEnv, type TempHomeEnv } from "../../test-utils/temp-home.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../agent-runtime-approval-authority.js";
@@ -259,7 +259,7 @@ async function reportFiles() {
 }
 
 beforeEach(async () => {
-  home = await createTempHomeEnv("o-update-report-run-");
+  home = await createTempHomeEnv("aurotrone-update-report-run-");
   mocks.sentinel.mockReset().mockResolvedValue(null);
   mocks.runGh
     .mockReset()
@@ -269,7 +269,7 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   await home.restore();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 afterAll(closeStateDatabaseForTest);
 
@@ -616,8 +616,8 @@ describe("Report action from the authoritative update ledger", () => {
     work.beginClose();
     const close = vi.fn(async () => {
       expect(await reportFiles()).toEqual([]);
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
     });
     const closeError = vi.fn();
     const noWork = async () => {};

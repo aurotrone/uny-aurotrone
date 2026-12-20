@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 import type { AgentHarness, AgentHarnessLegacyImplementation } from "../agents/harness/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginRecord } from "./loader-records.js";
 import { createRuntimeTestRegistry } from "./registry-runtime.test-helpers.js";
 import type { PluginRuntime } from "./runtime/types.js";
@@ -36,7 +36,7 @@ export function createOwnershipRecord(
   });
 }
 
-export function createOwnershipRegistry(runtime: PluginRuntime, config: OConfig = {}) {
+export function createOwnershipRegistry(runtime: PluginRuntime, config: AurotroneConfig = {}) {
   const builder = createRuntimeTestRegistry(runtime);
   return {
     builder,

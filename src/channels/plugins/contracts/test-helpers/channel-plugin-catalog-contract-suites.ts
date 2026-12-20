@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { resolvePreferredOTmpDir } from "../../../../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../../../../infra/tmp-aurotrone-dir.js";
 import { getChannelPluginCatalogEntry, listRawChannelPluginCatalogEntries } from "../../catalog.js";
 import type { ChannelMeta as Meta } from "../../channel-meta.types.js";
 
 const tempDir = () =>
-  fs.mkdtempSync(path.join(resolvePreferredOTmpDir(), "o-catalog-"));
+  fs.mkdtempSync(path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-catalog-"));
 const writeJson = (file: string, value: unknown) =>
   fs.writeFileSync(file, JSON.stringify(value), "utf8");
 const lookup = (
@@ -54,7 +54,7 @@ function writePlugin(
     ...entry,
     aurotrone: { ...entry.aurotrone, extensions: ["./index.js"] },
   });
-  writeJson(path.join(dir, "o.plugin.json"), { id, channels, configSchema: {} });
+  writeJson(path.join(dir, "aurotrone.plugin.json"), { id, channels, configSchema: {} });
   fs.writeFileSync(path.join(dir, "index.js"), "module.exports = {}", "utf8");
 }
 export function describeChannelCatalogEntryContract(params: {
@@ -181,7 +181,7 @@ export function describeChannelPluginCatalogEntriesContract() {
         pluginId: "@vendor/demo-channel-runtime",
       });
     });
-    it.each(["@aurotrone/prerelease-demo-channel", "o-plugin-yuanbao"])(
+    it.each(["@aurotrone/prerelease-demo-channel", "aurotrone-plugin-yuanbao"])(
       "preserves rich npm metadata and pins the bare %s prerelease spec",
       (name) => {
         const version = "2026.5.3-beta.1";
@@ -219,7 +219,7 @@ export function describeChannelPluginCatalogEntriesContract() {
       },
     );
     it("preserves AuroHub-only install metadata", () => {
-      const spec = "aurohub:o/aurohub-chat@2026.5.2";
+      const spec = "aurohub:aurotrone/aurohub-chat@2026.5.2";
       const install = { aurohubSpec: spec, defaultChoice: "aurohub", minHostVersion: ">=2026.5.1" };
       const file = catalogFile(catalogEntry("aurohub-chat", null, {}, install));
       expect(lookup("aurohub-chat", { catalogPaths: [file] })).toMatchObject({

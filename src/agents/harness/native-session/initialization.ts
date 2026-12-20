@@ -11,7 +11,7 @@ import {
   upsertSessionUpstreamLinkWithCurrentSource,
   type SessionUpstreamLink,
 } from "../../../sessions/session-upstream-links.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
 
 export function createNativeSessionInitializationOwner<TStore, TIdentity, TBinding>(options: {
   validateBinding: (binding: TBinding) => TBinding;
@@ -51,7 +51,7 @@ export function createNativeSessionInitializationOwner<TStore, TIdentity, TBindi
       const { initialization, bindingStore, identity } = params;
       initialization.assertCurrent();
       const sourceCurrent = getSessionInitializationUpstreamLinkCurrent(initialization);
-      const context = sourceCurrent?.context ?? captureOStateWorkerContext();
+      const context = sourceCurrent?.context ?? captureAurotroneStateWorkerContext();
       const database = { path: context.admission.databasePath, env: context.environment };
       const assertCurrent = () => {
         context.admission.assertCurrent();

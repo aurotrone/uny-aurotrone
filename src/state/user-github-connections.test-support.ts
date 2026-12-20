@@ -1,7 +1,7 @@
 import {
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "./o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "./aurotrone-state-db.js";
 import {
   readUserGitHubConnectionInDatabase,
   writeUserGitHubConnectionInDatabase,
@@ -12,9 +12,9 @@ export function updateUserGitHubConnection(
   owner: string,
   update: (current: UserGitHubConnection | undefined) => UserGitHubConnection,
   assertCurrent: () => void,
-  database?: OStateDatabaseOptions,
+  database?: AurotroneStateDatabaseOptions,
 ): UserGitHubConnection {
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const current = readUserGitHubConnectionInDatabase(db, owner);
       const next = update(current);

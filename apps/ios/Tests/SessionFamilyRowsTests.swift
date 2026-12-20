@@ -1,14 +1,14 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 import Testing
 @testable import Aurotrone
 
 @MainActor
 struct SessionFamilyRowsTests {
     private static func family(children count: Int) -> [ChatSessionSidebarModel.Node] {
-        let parent = OChatSessionEntry(key: "parent", updatedAt: 100, label: "parent")
+        let parent = AurotroneChatSessionEntry(key: "parent", updatedAt: 100, label: "parent")
         let children = (1...count).map { index in
-            var child = OChatSessionEntry(key: "child-\(index)", updatedAt: Double(100 - index), label: "c")
+            var child = AurotroneChatSessionEntry(key: "child-\(index)", updatedAt: Double(100 - index), label: "c")
             child.parentSessionKey = "parent"
             return child
         }
@@ -103,10 +103,10 @@ struct SessionFamilyRowsTests {
     @Test(arguments: [14, 15])
     func `expanding a family keeps all fifteen recent chats in the drawer`(position: Int) {
         let chats = (1...16).map {
-            OChatSessionEntry(key: "chat-\($0)", updatedAt: Double(100 - $0))
+            AurotroneChatSessionEntry(key: "chat-\($0)", updatedAt: Double(100 - $0))
         }
         let parent = "chat-\(position)"
-        let child = OChatSessionEntry(key: "child", parentSessionKey: parent)
+        let child = AurotroneChatSessionEntry(key: "child", parentSessionKey: parent)
         let sections = RootSidebarModel.sections(
             sessions: chats + [child],
             query: "",

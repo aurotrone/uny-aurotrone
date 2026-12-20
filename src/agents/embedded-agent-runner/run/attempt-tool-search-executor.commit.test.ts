@@ -210,7 +210,7 @@ it("returns a nested tool's real result when the provider's parent call id is lo
 it("reads back a stored nested activity whose parent call id is long", () => {
   const stored = {
     role: "custom",
-    customType: "o.nested-tool.v1",
+    customType: "aurotrone.nested-tool.v1",
     display: true,
     excludeFromContext: true,
     content: "",

@@ -38,7 +38,7 @@ Values shown are defaults except `applyPatch.allowModels` (empty/unset by defaul
 
 ## `tools.aurotrone`
 
-`tools.o.autoApproveChanges` controls approval for persistent setup and
+`tools.aurotrone.autoApproveChanges` controls approval for persistent setup and
 repair changes delegated through the `aurotrone` tool.
 
 | Value   | Effect                                                                                                          |
@@ -48,7 +48,7 @@ repair changes delegated through the `aurotrone` tool.
 | `true`  | Grant standing authorization for permitted delegated administration.                                            |
 
 The per-agent setting is
-`agents.entries.<agentId>.tools.o.autoApproveChanges`. It overrides the
+`agents.entries.<agentId>.tools.aurotrone.autoApproveChanges`. It overrides the
 global value; an omitted per-agent value inherits the global setting.
 
 To require approval for every agent by default:

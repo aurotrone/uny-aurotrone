@@ -13,12 +13,12 @@ import {
 } from "../infra/sqlite-schema-facts.js";
 import { extractSqliteTableSchema, normalizeSchemaSql } from "../infra/sqlite-schema-sql.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { CANONICAL_SESSION_VALIDATION_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import { classifyOAgentDatabaseReadError } from "./o-agent-db-read-error.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
+import { CANONICAL_SESSION_VALIDATION_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import { classifyAurotroneAgentDatabaseReadError } from "./aurotrone-agent-db-read-error.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
 import { readGeneratedSqliteCatalog } from "./postgres-schema.generated/sqlite-catalogs.js";
 
-export { canonicalSessionValidationSchemaSql } from "./o-agent-schema-history.js";
+export { canonicalSessionValidationSchemaSql } from "./aurotrone-agent-schema-history.js";
 
 const validationTables = new Set([
   "session_nodes",
@@ -32,7 +32,7 @@ const definitionsSql = `SELECT name, sql, type FROM main.sqlite_schema
       'session_nodes', 'session_windows', 'session_key_contract', 'session_canonical_validation_pending'
     ))`;
 const validatedSchemas = resolveGlobalSingleton(
-  Symbol.for("o.agentCanonicalValidationSchemas"),
+  Symbol.for("aurotrone.agentCanonicalValidationSchemas"),
   () => new WeakMap<DatabaseSync, { cookie: number; schema?: SqliteSchemaFacts }>(),
 );
 const expectedDefinitions = new Map([
@@ -119,7 +119,7 @@ export function assertCanonicalSessionValidationSchema(database: EngineConnectio
           continue;
         }
       }
-      throw classifyOAgentDatabaseReadError(
+      throw classifyAurotroneAgentDatabaseReadError(
         database,
         new Error(
           `Session canonical validation schema is missing or drifted: ${name}; run aurotrone doctor --fix with the compatible build.`,

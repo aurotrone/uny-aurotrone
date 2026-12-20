@@ -1,9 +1,9 @@
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import { listen } from "../reactive/listener.ts";
-import { keepOIdDeviceSignIn, readOIdSignOutGeneration } from "./account.ts";
-import type { OIdSignedIn } from "./types.ts";
+import { keepAurotroneIdDeviceSignIn, readAurotroneIdSignOutGeneration } from "./account.ts";
+import type { AurotroneIdSignedIn } from "./types.ts";
 
-export type OIdDeviceSignIn = {
+export type AurotroneIdDeviceSignIn = {
   state: string;
   userCode: string;
   verificationUri: string;
@@ -13,15 +13,15 @@ export type OIdDeviceSignIn = {
   signOutGeneration: string | null | undefined;
 };
 
-export async function beginOIdDeviceSignIn(
+export async function beginAurotroneIdDeviceSignIn(
   client: GatewayBrowserClient,
-): Promise<OIdDeviceSignIn> {
-  const signOutGeneration = readOIdSignOutGeneration();
-  const started = await client.request<Omit<OIdDeviceSignIn, "signOutGeneration">>(
-    "oId.account",
+): Promise<AurotroneIdDeviceSignIn> {
+  const signOutGeneration = readAurotroneIdSignOutGeneration();
+  const started = await client.request<Omit<AurotroneIdDeviceSignIn, "signOutGeneration">>(
+    "aurotroneId.account",
     { action: "device_begin" },
   );
-  if (readOIdSignOutGeneration() !== signOutGeneration) {
+  if (readAurotroneIdSignOutGeneration() !== signOutGeneration) {
     throw new Error("You signed out while sign-in was in progress. Start again.");
   }
   return { ...started, signOutGeneration };
@@ -49,7 +49,7 @@ function pause(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-export type OIdLinkOutcome =
+export type AurotroneIdLinkOutcome =
   | "linked"
   | "linked_elsewhere"
   | "link_approval_required"
@@ -57,16 +57,16 @@ export type OIdLinkOutcome =
   | "profile_changed"
   | "owner_profile";
 
-export async function finishOIdDeviceSignIn(params: {
+export async function finishAurotroneIdDeviceSignIn(params: {
   client: GatewayBrowserClient;
-  started: OIdDeviceSignIn;
+  started: AurotroneIdDeviceSignIn;
   basePath: string;
   signal: AbortSignal;
   link?: boolean;
-}): Promise<{ signedIn: OIdSignedIn; link?: OIdLinkOutcome }> {
+}): Promise<{ signedIn: AurotroneIdSignedIn; link?: AurotroneIdLinkOutcome }> {
   const assertCurrent = () => {
     params.signal.throwIfAborted();
-    if (readOIdSignOutGeneration() !== params.started.signOutGeneration) {
+    if (readAurotroneIdSignOutGeneration() !== params.started.signOutGeneration) {
       throw new Error("You signed out while sign-in was in progress. Start again.");
     }
   };
@@ -80,11 +80,11 @@ export async function finishOIdDeviceSignIn(params: {
     const result = await params.client.request<
       | { pending: true; interval: number }
       | {
-          account: Omit<OIdSignedIn, "idToken">;
+          account: Omit<AurotroneIdSignedIn, "idToken">;
           idToken: string;
-          link?: OIdLinkOutcome;
+          link?: AurotroneIdLinkOutcome;
         }
-    >("oId.account", {
+    >("aurotroneId.account", {
       action: "device_poll",
       state: params.started.state,
       ...(params.link ? { link: true } : {}),
@@ -95,7 +95,7 @@ export async function finishOIdDeviceSignIn(params: {
       continue;
     }
     const signedIn = { ...result.account, idToken: result.idToken };
-    keepOIdDeviceSignIn(
+    keepAurotroneIdDeviceSignIn(
       signedIn,
       new URL(params.started.verificationUri).origin,
       params.basePath,

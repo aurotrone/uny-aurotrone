@@ -1,7 +1,7 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.i18n.nativeString
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import android.view.KeyEvent
 import android.view.WindowManager
 import android.view.inspector.WindowInspector

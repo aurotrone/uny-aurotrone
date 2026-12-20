@@ -89,7 +89,7 @@ function resolveGitCommit(rootDir: string, execFileSyncImpl: ExecFileSync): stri
   return normalizeBuildCommit(raw, "git rev-parse HEAD");
 }
 
-const MODEL_CATALOG_PATHSPEC = ":(glob)extensions/*/o.plugin.json";
+const MODEL_CATALOG_PATHSPEC = ":(glob)extensions/*/aurotrone.plugin.json";
 
 function resolveModelCatalogUpdatedAt(
   rootDir: string,

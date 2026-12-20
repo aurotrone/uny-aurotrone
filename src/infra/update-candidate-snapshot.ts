@@ -4,7 +4,7 @@ import path from "node:path";
 import { ensureAbsoluteDirectory } from "@aurotrone/fs-safe/advanced";
 import { FsSafeError } from "@aurotrone/fs-safe/errors";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { redactSupportString } from "../logging/diagnostic-support-redaction.js";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import { runUtf8CommandWithTimeout } from "../process/exec.js";
@@ -112,7 +112,7 @@ function measureSnapshotCapacity(
 }
 
 type InitialSnapshotParams = {
-  config: OConfig;
+  config: AurotroneConfig;
   stateDir: string;
   env: NodeJS.ProcessEnv;
 };
@@ -224,7 +224,7 @@ async function allocateSnapshotRoot(
           throw ensured.error;
         }
         directory = await fs.realpath(
-          await createPrivateSqliteTempDirectory(root, "o-update-canary-"),
+          await createPrivateSqliteTempDirectory(root, "aurotrone-update-canary-"),
         );
       }
       capacity.reason = candidate.kind;
@@ -249,7 +249,7 @@ async function allocateSnapshotRoot(
 }
 
 export async function prepareUpdateCandidateStateSnapshot(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   candidateRoot: string;
   sourceBundledPlugins?: UpdateCandidateBundledSource;
   stateDir: string;

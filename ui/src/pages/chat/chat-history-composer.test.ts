@@ -66,7 +66,7 @@ describe("rewind composer ownership", () => {
   it("keeps the committed prefix visible while rewind history reloads, without retaining its removed tail", async () => {
     const { state, history, started } = createHeldHistory();
     const prefix = untimedMessage("assistant", "Earlier reply", { id: "before", seq: 1 });
-    const selected = { role: "user", content: "edit me", __o: { id: "selected", seq: 2 } };
+    const selected = { role: "user", content: "edit me", __aurotrone: { id: "selected", seq: 2 } };
     const removed = untimedMessage("assistant", "Old answer", { id: "removed", seq: 3 });
     state.chatMessages = [prefix, selected, removed];
     reduceChatSessionProjection(state, {
@@ -87,7 +87,7 @@ describe("rewind composer ownership", () => {
   it("refills the composer before the rewind history reload resolves", async () => {
     const { state, history, started } = createHeldHistory();
     state.chatMessages = [
-      { role: "user", content: "edit me", __o: { id: "selected", seq: 1 } },
+      { role: "user", content: "edit me", __aurotrone: { id: "selected", seq: 1 } },
     ];
     const pending = rewind(state, "selected");
     await started.promise;

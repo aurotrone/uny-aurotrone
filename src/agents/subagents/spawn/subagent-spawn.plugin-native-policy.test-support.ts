@@ -59,12 +59,12 @@ export function registerNativePluginPolicyCases(options: NativePluginSpawnTestOp
       const { context, runtime } = await createBoundGateway(bound);
       const failures: unknown[] = [];
       const agentTools = await import("../../agent-tools.async.js");
-      const original = agentTools.createOCodingToolsInternalAsync;
+      const original = agentTools.createAurotroneCodingToolsInternalAsync;
       const preparation =
         reader === "absent"
           ? undefined
           : vi
-              .spyOn(agentTools, "createOCodingToolsInternalAsync")
+              .spyOn(agentTools, "createAurotroneCodingToolsInternalAsync")
               .mockImplementation(async (...args) => {
                 const surface = await original(...args);
                 const index = surface.findIndex((tool) => tool.name === unavailable);

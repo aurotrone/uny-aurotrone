@@ -120,7 +120,7 @@ type CapturedSessionEventInteraction = SessionEventInteraction & {
 };
 
 const targetScopes = resolveGlobalSingleton(
-  Symbol.for("o.sessionEvents.targetScopes"),
+  Symbol.for("aurotrone.sessionEvents.targetScopes"),
   () =>
     new WeakMap<
       SessionEventTarget,

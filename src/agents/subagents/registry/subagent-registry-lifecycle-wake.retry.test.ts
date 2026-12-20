@@ -11,9 +11,9 @@ import { sqliteWorkerOwnerProbe as probe } from "../../../infra/sqlite-worker-ow
 import { resetGatewayWorkAdmission } from "../../../process/gateway-work-admission.js";
 import { withSessionControllerOwner } from "../../../sessions/session-controller.context.js";
 import { AsyncWorkScope, getAsyncWorkSignal } from "../../../shared/async-work-scope.js";
-import type { OStateWorkerOperations } from "../../../state/o-state-worker-contract.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
-import type { DomainScope } from "../../../state/o-state-worker-store.types.js";
+import type { AurotroneStateWorkerOperations } from "../../../state/aurotrone-state-worker-contract.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
+import type { DomainScope } from "../../../state/aurotrone-state-worker-store.types.js";
 import { createOperationalRunInstanceRef } from "../../operational-run-instance.js";
 import {
   getGatewayToolCallerIdentity,
@@ -50,7 +50,7 @@ function seedDriver(
 function isSubagentCompletionMutation(
   command: Parameters<DomainScope["execute"]>[0],
 ): command is Extract<
-  SqliteWorkerCommand<OStateWorkerOperations>,
+  SqliteWorkerCommand<AurotroneStateWorkerOperations>,
   { type: "sessionDelivery.mutateSubagentCompletion" }
 > {
   return command.type === "sessionDelivery.mutateSubagentCompletion";
@@ -69,7 +69,7 @@ describe("requester settle retry lifetime", () => {
           "agents",
           "main",
           "agent",
-          "o-agent.sqlite",
+          "aurotrone-agent.sqlite",
         );
         input.subagent.requesterStorePath =
           store === "unbound" ? undefined : physicalStore + (store === "other" ? ".other" : "");

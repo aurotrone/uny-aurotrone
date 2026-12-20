@@ -33,7 +33,7 @@ const requestContext = (
   overrides: Partial<Parameters<typeof resolveGatewayRequestContext>[0]> = {},
 ) =>
   resolveGatewayRequestContext({
-    req: createReq({ "x-o-session-key": sessionKey }),
+    req: createReq({ "x-aurotrone-session-key": sessionKey }),
     model: "aurotrone",
     sessionPrefix: "openai",
     ...overrides,
@@ -45,9 +45,9 @@ describe("resolveGatewayRequestContext", () => {
   beforeEach(() => setRuntimeConfigSnapshot({}));
   afterEach(clearRuntimeConfigSnapshot);
 
-  it("uses normalized x-o-message-channel", async () => {
+  it("uses normalized x-aurotrone-message-channel", async () => {
     const result = await requestContext("", {
-      req: createReq({ "x-o-message-channel": " Custom-Channel " }),
+      req: createReq({ "x-aurotrone-message-channel": " Custom-Channel " }),
     });
     expect(result.messageChannel).toBe("custom-channel");
   });
@@ -87,7 +87,7 @@ describe("resolveGatewayRequestContext", () => {
 
   it("rejects malformed agent ids before session creation", async () => {
     await expect(
-      requestContext("", { req: createReq({ "x-o-agent-id": "!!!" }) }),
+      requestContext("", { req: createReq({ "x-aurotrone-agent-id": "!!!" }) }),
     ).rejects.toThrow("Unknown agent '!!!'.");
   });
 });
@@ -101,7 +101,7 @@ describe("resolveTrustedHttpOperatorScopes", () => {
       resolveTrustedHttpOperatorScopes(
         createReq({
           authorization: "Bearer upstream-idp-token",
-          "x-o-scopes": "operator.admin, operator.write",
+          "x-aurotrone-scopes": "operator.admin, operator.write",
         }),
         auth,
       ),
@@ -125,7 +125,7 @@ describe("resolveTrustedHttpOperatorScopes", () => {
       };
       const scopes = (value?: string) =>
         resolveTrustedHttpOperatorScopes(
-          createReq(value === undefined ? {} : { "x-o-scopes": value }),
+          createReq(value === undefined ? {} : { "x-aurotrone-scopes": value }),
           requestAuth,
         );
 
@@ -147,8 +147,8 @@ it.each([
       createReq({
         ...(scopes === undefined
           ? { authorization: "Bearer secret" }
-          : { "x-o-scopes": scopes }),
-        "x-o-model": "openai/gpt-5.4",
+          : { "x-aurotrone-scopes": scopes }),
+        "x-aurotrone-model": "openai/gpt-5.4",
       }),
       { authMethod, trustDeclaredOperatorScopes: authMethod === "trusted-proxy" },
     ),

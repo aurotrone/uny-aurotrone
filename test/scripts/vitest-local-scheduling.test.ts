@@ -24,7 +24,7 @@ const scheduling = (maxWorkers: number, throttledBySystem = false) => ({
 
 it("sizes separately bundled project configs against one host reading", async () => {
   const store = globalThis as Record<PropertyKey, unknown>;
-  const snapshotKey = Symbol.for("o.vitestSchedulingHostInfo");
+  const snapshotKey = Symbol.for("aurotrone.vitestSchedulingHostInfo");
   const savedSnapshot = Object.getOwnPropertyDescriptor(store, snapshotKey);
   const load = vi.spyOn(os, "loadavg").mockReturnValue([0, 0, 0]);
   const constrainedMemory = vi.spyOn(process, "constrainedMemory").mockReturnValue(32 * GiB);

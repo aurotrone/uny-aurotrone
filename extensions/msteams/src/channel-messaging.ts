@@ -1,4 +1,4 @@
-import type { ChannelMessagingAdapter } from "o/plugin-sdk/core";
+import type { ChannelMessagingAdapter } from "aurotrone/plugin-sdk/core";
 import { resolveMSTeamsDirectTarget } from "./approval-auth.js";
 import { looksLikeMSTeamsTargetId, normalizeMSTeamsMessagingTarget } from "./resolve-allowlist.js";
 import { inferMSTeamsTargetChatType, resolveMSTeamsOutboundSessionRoute } from "./session-route.js";

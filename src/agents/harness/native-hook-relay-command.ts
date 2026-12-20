@@ -3,9 +3,9 @@ import path from "node:path";
 import { floorPositiveFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
 import {
   isStandaloneRuntimeExecutable,
-  resolveOCliInvocation,
+  resolveAurotroneCliInvocation,
 } from "../../../cli-invocation.mjs";
-import { resolveOPackageRootSync } from "../../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
 import { DEFAULT_RELAY_TIMEOUT_MS } from "./native-hook-relay-constants.js";
 import type { NativeHookRelayEvent, NativeHookRelayProvider } from "./native-hook-relay-types.js";
 import { normalizePositiveInteger, shellQuoteArgs } from "./native-hook-relay-utils.js";
@@ -70,7 +70,7 @@ export function buildNativeHookRelayCommandWithStateDatabase(params: {
     standaloneExecutable ?? (executable === "aurotrone" ? executable : undefined);
   const invocation =
     target.kind === "cli"
-      ? resolveOCliInvocation({
+      ? resolveAurotroneCliInvocation({
           execPath: directExecutable ?? params.nodeExecutable ?? process.execPath,
           entryPath: directExecutable ? null : executable,
           execArgv: [],
@@ -115,7 +115,7 @@ function resolveNativeHookRelayExecutable(): { executable: string; kind: "worker
   if (isStandaloneRuntimeExecutable()) {
     return { executable: process.execPath, kind: "cli" };
   }
-  const packageRoot = resolveOPackageRootSync({
+  const packageRoot = resolveAurotronePackageRootSync({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
     cwd: process.cwd(),
@@ -126,7 +126,7 @@ function resolveNativeHookRelayExecutable(): { executable: string; kind: "worker
       return { executable: relayEntry, kind: "worker" };
     }
     for (const candidate of [
-      path.join(packageRoot, "o.mjs"),
+      path.join(packageRoot, "aurotrone.mjs"),
       path.join(packageRoot, "dist", "entry.js"),
       path.join(packageRoot, "scripts", "run-node.mjs"),
     ]) {

@@ -66,7 +66,7 @@ const enTemplates = {
     viewTemplate: "View template",
     byCreator: "by {creator}",
     noneIncluded: "None included",
-    publisher: "@o",
+    publisher: "@aurotrone",
     scriptsSection: "Optional scripts",
     scriptsHint:
       "Off by default. After adding this agent, review scripts in Settings → Agents → Files.",

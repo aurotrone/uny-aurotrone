@@ -7,11 +7,11 @@ import {
   handleDiscordMessageAction,
   requestDiscord as requestDiscordLive,
 } from "@aurotrone/discord/api.js";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { sleep } from "o/plugin-sdk/runtime-env";
-import { writeExternalFileWithinRoot } from "o/plugin-sdk/security-runtime";
-import { uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { sleep } from "aurotrone/plugin-sdk/runtime-env";
+import { writeExternalFileWithinRoot } from "aurotrone/plugin-sdk/security-runtime";
+import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { chromium } from "playwright-core";
 import { z } from "zod";
 import type { QaGatewayChild } from "../../gateway-child.js";
@@ -325,7 +325,7 @@ export function parseDiscordQaCredentialPayload(payload: unknown): DiscordQaRunt
 }
 
 export function buildDiscordQaConfig(
-  baseCfg: OConfig,
+  baseCfg: AurotroneConfig,
   params: {
     guildId: string;
     channelId: string;
@@ -345,7 +345,7 @@ export function buildDiscordQaConfig(
       guildId: string;
     };
   } = {},
-): OConfig {
+): AurotroneConfig {
   const pluginAllow = uniqueStrings([...(baseCfg.plugins?.allow ?? []), "discord"]);
   const pluginEntries = {
     ...baseCfg.plugins?.entries,
@@ -769,7 +769,7 @@ async function pollThreadReplyMessage(params: {
 }
 
 export async function runDiscordThreadReplyFilePathAttachmentScenario(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   driverBotId: string;
   outputDir: string;
   runtimeEnv: DiscordQaRuntimeEnv;

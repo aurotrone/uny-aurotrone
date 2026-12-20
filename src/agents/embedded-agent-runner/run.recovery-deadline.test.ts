@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ContextEngine } from "../../context-engine/types.js";
 import { SessionManager } from "../sessions/session-manager.js";
 import type { CompactEmbeddedAgentSessionRuntimeParams } from "./compact.types.js";
@@ -127,9 +127,9 @@ describe("overflow recovery deadline ownership through the public runner", () =>
   afterAll(cleanupSharedRunIntegrationSessions);
 
   async function start(progressRequests = 0) {
-    const workspaceDir = tempDirs.make("o-recovery-deadline-");
+    const workspaceDir = tempDirs.make("aurotrone-recovery-deadline-");
     const sessionManager = SessionManager.inMemory(workspaceDir);
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { compaction: { timeoutSeconds: 180 } } },
     };
     runtimeConfig.setRuntimeConfigSnapshot(config);

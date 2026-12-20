@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, it, onTestFinished, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
 import { listRegisteredNodeHostCapsAndCommands } from "./plugin-node-host.js";
 import { resetNodeHostPluginRegistry } from "./plugin-node-host.test-support.js";
@@ -50,7 +50,7 @@ it("loads and advertises enabled linux-node commands through the node-host runti
   vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", undefined);
 
   const enabled = { enabled: true };
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     gateway: { nodes: { commands: { allow: ["camera.snap", "camera.clip"] } } },
     nodeHost: { skills: { enabled: false } },
     plugins: {

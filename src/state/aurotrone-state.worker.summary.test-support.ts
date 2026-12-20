@@ -14,12 +14,12 @@ import {
 } from "../infra/sqlite-worker-state-context.js";
 import { serveWorkerTasks } from "../infra/worker-task-server.js";
 import { pluginStateLookup } from "../plugin-state/plugin-state-store.sqlite.js";
-import { closeOStateDatabaseAsync } from "./o-state-db-cache.js";
-import { openOStateDatabase } from "./o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 import {
   createSqliteWorkerBackend,
   openExistingSqliteWorkerBackend,
-} from "./o-state.worker.js";
+} from "./aurotrone-state.worker.js";
 
 export type SummaryScenario =
   | { kind: "promotion"; firstToClose: "kv" | "health" }
@@ -40,7 +40,7 @@ serveWorkerTasks<SummaryResult, SummaryInput>(async (input, _channel, control) =
   const { databasePath, context, scenario } = input;
   const backends = new Set<ReturnType<typeof createSqliteWorkerBackend>>();
   const openDatabase = () =>
-    openOStateDatabase({ path: databasePath, env: context.environment });
+    openAurotroneStateDatabase({ path: databasePath, env: context.environment });
   const lookup = () => pluginStateLookup({ ...pluginKey, env: context.environment });
   function createBackend(existing = false) {
     const backend = existing
@@ -190,7 +190,7 @@ serveWorkerTasks<SummaryResult, SummaryInput>(async (input, _channel, control) =
                 await backend.close();
               }
             } finally {
-              await closeOStateDatabaseAsync();
+              await closeAurotroneStateDatabaseAsync();
             }
           }
         }),

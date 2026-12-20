@@ -164,7 +164,7 @@ struct PrimaryGatewayControlConfigurationTests {
         ]]
         let replacement = try PrimaryGatewayControlConfiguration.separatingLocalGatewayPort(
             root, preferredLocalPort: preferredPort, legacyPort: legacyPort, environment: [:])
-        #expect(OConfigFile.gatewayPort(root: replacement.root) == expectedLocalPort)
+        #expect(AurotroneConfigFile.gatewayPort(root: replacement.root) == expectedLocalPort)
         #expect(GatewayRemoteConfig.resolveUrlString(root: replacement.root) == "ws://127.0.0.1:\(legacyPort)")
         #expect(GatewayRemoteConfig.resolveRemotePort(root: replacement.root) == legacyPort)
         let ports = RemotePortTunnel.ports(

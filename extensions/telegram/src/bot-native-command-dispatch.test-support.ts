@@ -1,4 +1,4 @@
-import type { ResolvedAgentRoute } from "o/plugin-sdk/routing";
+import type { ResolvedAgentRoute } from "aurotrone/plugin-sdk/routing";
 
 export function createConfiguredAcpTopicBinding(boundSessionKey: string) {
   const conversation = {

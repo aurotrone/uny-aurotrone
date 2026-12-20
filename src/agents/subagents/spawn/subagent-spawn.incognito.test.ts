@@ -4,7 +4,7 @@ import { patchSessionEntryCore } from "../../../config/sessions/session-accessor
 import { memorySessionActorOwners } from "../../../config/sessions/session-actor-memory-owner.js";
 import { runWithSessionActorStorage } from "../../../config/sessions/session-actor-storage-binding.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
 import { normalizeSessionDeliveryState } from "../../../utils/delivery-context.shared.js";
 import { createSubagentControllerRead } from "../registry/subagent-controller-read.js";
 import {
@@ -39,7 +39,7 @@ beforeEach(() => {
   const owner = (agentId: string) =>
     memorySessionActorOwners.get({
       agentId,
-      path: resolveIncognitoOAgentSqlitePath({ agentId }),
+      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId }),
     });
   parent = owner("main");
   sibling = owner("research");

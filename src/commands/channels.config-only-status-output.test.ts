@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ChannelPlugin } from "../channels/plugins/types.public.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { makeDirectPlugin } from "../test-utils/channel-plugin-test-fixtures.js";
 import { channelsStatusCommand } from "./channels/status.js";
 import { createCapturingTestRuntime } from "./test-runtime-config-helpers.js";
@@ -50,9 +50,9 @@ function registerPlugins(...plugins: ChannelPlugin[]) {
 }
 
 async function formatLocalStatusSummary(
-  cfg: OConfig & { secretResolved?: boolean },
+  cfg: AurotroneConfig & { secretResolved?: boolean },
   options?: {
-    sourceConfig?: OConfig;
+    sourceConfig?: AurotroneConfig;
     channel?: string;
   },
 ) {

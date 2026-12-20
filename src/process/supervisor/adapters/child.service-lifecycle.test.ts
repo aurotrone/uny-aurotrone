@@ -199,7 +199,7 @@ describeSpawnTransports("POSIX child lifecycle", (transport) => {
     signal,
   }) => {
     process.env.AUROTRONE_SERVICE_MARKER = "aurotrone";
-    const cwd = tempDirs.make("o-service-secret-construction-");
+    const cwd = tempDirs.make("aurotrone-service-secret-construction-");
     const pidPath = path.join(cwd, "command.pid");
     const termPath = path.join(cwd, "command.term.pid");
     const command = `
@@ -472,7 +472,7 @@ describeSpawnTransports(
     );
 
     it("fails closed when the service host exits", async () => {
-      const tempDir = tempDirs.make("o-service-child-host-");
+      const tempDir = tempDirs.make("aurotrone-service-child-host-");
       const source = `
         process.env.AUROTRONE_SERVICE_MARKER = "aurotrone";
         ${await serviceChildHostTransportPrelude(tempDir)}

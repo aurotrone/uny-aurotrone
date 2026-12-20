@@ -7,7 +7,7 @@ import { throwIfSettledRejected } from "../infra/error-graph-internal.js";
 import { redactToolPayloadText } from "../logging/redact.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { VERSION } from "../version.js";
-import { OChannelBridge } from "./channel-bridge.js";
+import { AurotroneChannelBridge } from "./channel-bridge.js";
 import {
   ClaudePermissionRequestSchema,
   type ClaudeChannelMode,
@@ -17,7 +17,7 @@ import {
   toText,
 } from "./channel-shared.js";
 
-type OMcpServeOptions = {
+type AurotroneMcpServeOptions = {
   gatewayUrl?: string;
   gatewayToken?: string;
   gatewayPassword?: string;
@@ -37,7 +37,7 @@ function getChannelMcpCapabilities(claudeChannelMode: ClaudeChannelMode) {
   };
 }
 
-export async function serveOChannelMcp(opts: OMcpServeOptions = {}): Promise<void> {
+export async function serveAurotroneChannelMcp(opts: AurotroneMcpServeOptions = {}): Promise<void> {
   const { captureRuntimeConfigAsyncReader } = await import("../config/config.js");
   const cfg = await captureRuntimeConfigAsyncReader()();
   const claudeChannelMode = opts.claudeChannelMode ?? "auto";
@@ -46,7 +46,7 @@ export async function serveOChannelMcp(opts: OMcpServeOptions = {}): Promise<voi
     { name: "aurotrone", version: VERSION },
     capabilities ? { capabilities } : undefined,
   );
-  const bridge = new OChannelBridge(cfg, {
+  const bridge = new AurotroneChannelBridge(cfg, {
     gatewayUrl: opts.gatewayUrl,
     gatewayToken: opts.gatewayToken,
     gatewayPassword: opts.gatewayPassword,

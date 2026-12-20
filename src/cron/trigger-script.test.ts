@@ -9,7 +9,7 @@ import { wrapToolWithBeforeToolCallHook } from "../agents/agent-tools.before-too
 import { runCodeModeScriptHeadless, type CodeModeHeadlessResult } from "../agents/code-mode.js";
 import { clearToolSearchCatalog } from "../agents/tool-search.js";
 import { jsonResult, type AnyAgentTool } from "../agents/tools/common.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createCronScriptRuntimeFixture as createCronScriptRuntime } from "./trigger-script.test-helpers.js";
 
 type EvaluatorDeps = Parameters<typeof createCronScriptRuntime>[0];
@@ -21,7 +21,7 @@ function completed(value: unknown, output: unknown[] = []): CodeModeHeadlessResu
   return { status: "completed", value, output, toolCallCount: 0 };
 }
 
-function createPreparedRuntime(config: OConfig, tools?: AnyAgentTool[]) {
+function createPreparedRuntime(config: AurotroneConfig, tools?: AnyAgentTool[]) {
   const context = { config, agentId: "main", sessionKey: "cron:test:trigger" };
   const tool = wrapToolWithBeforeToolCallHook(makeTool("probe", vi.fn()), context);
   return { createTools: async () => tools ?? [tool], context, scheduledToolPolicy: undefined };
@@ -79,7 +79,7 @@ it("returns a nested cron tool result as trigger state", async () => {
 function execEvaluator(host: "auto" | "node" | "gateway", node?: string) {
   return createCronScriptRuntime({
     config: {
-      agents: { defaults: { workspace: tempDirs.make("o-cron-exec-") } },
+      agents: { defaults: { workspace: tempDirs.make("aurotrone-cron-exec-") } },
       tools: { exec: { host, node, security: "full", ask: "off" } },
     },
   }).evaluateTrigger;
@@ -101,7 +101,7 @@ function triggerNamespace(entries: Array<[string, unknown]>) {
 it("cancels the real headless worker and bridge when its evaluation catalog closes", async () => {
   const entered = createDeferred();
   const release = createDeferred();
-  const config: OConfig = {};
+  const config: AurotroneConfig = {};
   let context: HeadlessParams["ctx"] | undefined;
   let aborts = 0;
   const prepared = createPreparedRuntime(config);
@@ -147,10 +147,10 @@ it("cancels the real headless worker and bridge when its evaluation catalog clos
 });
 
 it("does not scaffold an implicit ACP workspace during trigger execution (#92015)", async () => {
-  const parentRepo = tempDirs.make("o-cron-acp-workspace-");
+  const parentRepo = tempDirs.make("aurotrone-cron-acp-workspace-");
   expect(spawnSync("git", ["init", "-q"], { cwd: parentRepo }).status).toBe(0);
   const workspaceDir = path.join(parentRepo, ".aurotrone", "workspace");
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       defaults: { workspace: workspaceDir },
       entries: { codex: { runtime: { type: "acp", acp: { agent: "codex", cwd: parentRepo } } } },
@@ -199,7 +199,7 @@ it.each([
       evaluate({
         ...input,
         script:
-          'await exec({ command: "printf o-canonical-ok", host: "node", node: "remote" }); return { fire: false };',
+          'await exec({ command: "printf aurotrone-canonical-ok", host: "node", node: "remote" }); return { fire: false };',
       }),
     ).resolves.toEqual({
       kind: "error",
@@ -211,7 +211,7 @@ it.each([
     await expect(
       evaluate({
         ...input,
-        script: 'await exec({ command: "printf o-canonical-ok" }); return { fire: false };',
+        script: 'await exec({ command: "printf aurotrone-canonical-ok" }); return { fire: false };',
       }),
     ).resolves.toEqual(expected);
   },
@@ -296,7 +296,7 @@ function isAlive(pid: number): boolean {
 function execPayload() {
   return createCronScriptRuntime({
     config: {
-      agents: { defaults: { workspace: tempDirs.make("o-cron-exec-") } },
+      agents: { defaults: { workspace: tempDirs.make("aurotrone-cron-exec-") } },
       tools: { exec: { host: "gateway", security: "full", ask: "off" } },
     },
   }).executePayload;
@@ -317,7 +317,7 @@ it.skipIf(process.platform === "win32").each([
 ] as const)(
   "returns an explicit background exec at once and keeps it running $name (#210803)",
   async ({ after, code }) => {
-    const pidFile = path.join(tempDirs.make("o-cron-bg-"), "child.pid");
+    const pidFile = path.join(tempDirs.make("aurotrone-cron-bg-"), "child.pid");
     const command = `echo $$ > ${JSON.stringify(pidFile)}; exec sleep 30`;
     let pid: number | undefined;
     try {

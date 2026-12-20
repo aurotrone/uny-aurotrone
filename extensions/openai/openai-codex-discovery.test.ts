@@ -1,8 +1,8 @@
-import { clampThinkingLevel } from "o/plugin-sdk/llm";
+import { clampThinkingLevel } from "aurotrone/plugin-sdk/llm";
 import {
   clearLiveCatalogCacheForTests,
   type LiveModelCatalogFetchGuard,
-} from "o/plugin-sdk/provider-catalog-live-runtime";
+} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { runCatalogWithFetchGuard } from "./test-support/live-catalog.test-support.js";
 

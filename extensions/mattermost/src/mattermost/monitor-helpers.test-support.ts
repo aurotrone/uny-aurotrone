@@ -21,7 +21,7 @@ describe("Mattermost mention normalization", () => {
       expect(normalizeMention(text, "echobot")).toBe(text);
     },
   );
-  it.each([{ bodyText: "\u0085", rawText: "@o\u0085", botUsername: "aurotrone" }])(
+  it.each([{ bodyText: "\u0085", rawText: "@aurotrone\u0085", botUsername: "aurotrone" }])(
     "rejects invalid empty-body wake event $rawText",
     (input) => {
       expect(shouldDropEmptyMattermostBody(input)).toBe(true);

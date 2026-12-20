@@ -2,31 +2,31 @@ import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { runNodeScript } from "../../test/helpers/run-node-script.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { stateNativeProcessEntrypoints } from "./native-process-runtime.test-support.js";
 import {
-  hasPersistedOAgentCanonicalValidation,
-  recordOAgentCanonicalValidation,
-} from "./o-agent-canonical-validation-receipt.js";
+  hasPersistedAurotroneAgentCanonicalValidation,
+  recordAurotroneAgentCanonicalValidation,
+} from "./aurotrone-agent-canonical-validation-receipt.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "./o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "./aurotrone-agent-db.js";
 
 it("requires admitted physical identity and write admission for persisted canonical receipts", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
     const options = { agentId: "main", env };
-    const database = openOAgentDatabase(options);
-    runOAgentWriteTransaction(recordOAgentCanonicalValidation, options);
+    const database = openAurotroneAgentDatabase(options);
+    runAurotroneAgentWriteTransaction(recordAurotroneAgentCanonicalValidation, options);
     const raw = new DatabaseSync(database.path, { readOnly: true });
     try {
-      expect(hasPersistedOAgentCanonicalValidation({ db: raw, agentId: "main" })).toBe(
+      expect(hasPersistedAurotroneAgentCanonicalValidation({ db: raw, agentId: "main" })).toBe(
         false,
       );
-      expect(hasPersistedOAgentCanonicalValidation({ ...database, agentId: "other" })).toBe(
+      expect(hasPersistedAurotroneAgentCanonicalValidation({ ...database, agentId: "other" })).toBe(
         false,
       );
-      expect(() => recordOAgentCanonicalValidation(database)).toThrow("write admission");
+      expect(() => recordAurotroneAgentCanonicalValidation(database)).toThrow("write admission");
     } finally {
       raw.close();
     }

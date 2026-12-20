@@ -1,4 +1,4 @@
-import type { ProviderResponseModelEquivalenceContext } from "o/plugin-sdk/provider-model-types";
+import type { ProviderResponseModelEquivalenceContext } from "aurotrone/plugin-sdk/provider-model-types";
 
 const DATED_SNAPSHOT_SUFFIX = /^-(?:\d{4}-\d{2}-\d{2}|\d{8})$/u;
 

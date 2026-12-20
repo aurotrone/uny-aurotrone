@@ -2,18 +2,18 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readSqliteUserVersion } from "../../../infra/sqlite-user-version.js";
 import { AsyncWorkScope } from "../../../shared/async-work-scope.js";
-import { createODatabaseMaintenanceScope } from "../../../state/o-state-db-async-lifecycle.js";
-import * as databaseCache from "../../../state/o-state-db-cache.js";
-import * as stateReads from "../../../state/o-state-db-readonly.js";
-import { withExistingOStateSchema } from "../../../state/o-state-db-schema-policy.js";
-import * as stateDatabase from "../../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../../../state/aurotrone-state-db-async-lifecycle.js";
+import * as databaseCache from "../../../state/aurotrone-state-db-cache.js";
+import * as stateReads from "../../../state/aurotrone-state-db-readonly.js";
+import { withExistingAurotroneStateSchema } from "../../../state/aurotrone-state-db-schema-policy.js";
+import * as stateDatabase from "../../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
 import { requireNativeSqliteDatabase } from "../../../test-utils/native-sqlite.js";
 import {
-  createOTestState,
-  withOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { createSubagentRunRecord } from "../../subagent-test-fixtures.test-helpers.js";
 import {
   buildControlledSubagentRunsReadContext as readContext,
@@ -71,10 +71,10 @@ function createRun(runId: string, overrides: Partial<SubagentRunRecord> = {}): S
 const runMap = (...runs: SubagentRunRecord[]) => new Map(runs.map((run) => [run.runId, run]));
 
 describe("subagent registry state", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   beforeEach(async () => {
-    state = await createOTestState({ scenario: "minimal", applyEnv: true });
-    stateDatabase.openOStateDatabase();
+    state = await createAurotroneTestState({ scenario: "minimal", applyEnv: true });
+    stateDatabase.openAurotroneStateDatabase();
     vi.stubEnv("AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE", "1");
     clearCache();
   });
@@ -93,13 +93,13 @@ describe("subagent registry state", () => {
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["Date"] });
       vi.setSystemTime(1_000);
-      vi.spyOn(stateReads, "executeExistingOStateRead");
+      vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
     });
     registerSubagentRestoreCacheCases({
       createRun,
       mockRestoredRows: save,
       refuseNextWrite: () => {
-        vi.spyOn(stateDatabase, "runOStateWriteTransaction").mockImplementationOnce(() => {
+        vi.spyOn(stateDatabase, "runAurotroneStateWriteTransaction").mockImplementationOnce(() => {
           throw new Error("write refused");
         });
       },
@@ -272,8 +272,8 @@ describe("subagent registry state", () => {
         publish(runMap(changed, record("other", { model: "retained", createdAt: 10 })));
         const initial = snapshot();
         const identity = snapshotIdentity();
-        const admission = captureOStateWorkerContext().admission;
-        const maintenance = createODatabaseMaintenanceScope();
+        const admission = captureAurotroneStateWorkerContext().admission;
+        const maintenance = createAurotroneDatabaseMaintenanceScope();
         const observed: string[][] = [];
         const stop = subscribeSubagentRunChanges("persistence", () => observed.push(models()));
         try {
@@ -285,8 +285,8 @@ describe("subagent registry state", () => {
           const read =
             kind === "maintenance"
               ? maintenance.run(bind)
-              : withExistingOStateSchema(
-                  { path: captureOStateWorkerContext().admission.databasePath },
+              : withExistingAurotroneStateSchema(
+                  { path: captureAurotroneStateWorkerContext().admission.databasePath },
                   bind,
                 );
           maintenance.run(() => publish(runMap({ ...changed, model: "after" }), [changed.runId]));
@@ -394,19 +394,19 @@ describe("subagent registry state", () => {
     });
 
     it("omits optional hints only for a settled unavailable read without caching an empty roster", async () => {
-      stateDatabase.openOStateDatabase().db.exec("DROP TABLE subagent_runs");
+      stateDatabase.openAurotroneStateDatabase().db.exec("DROP TABLE subagent_runs");
       expect(await prepareOptional()).toBe(false);
       expect(snapshotIdentity()).toBeUndefined();
 
       const failure = cleanupFailure();
-      vi.spyOn(stateReads, "executeExistingOStateRead").mockRejectedValueOnce(failure);
+      vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockRejectedValueOnce(failure);
       await expect(prepareOptional()).rejects.toBe(failure);
       expect(snapshotIdentity()).toBeUndefined();
     });
 
     it("rejects newer schema admission before optional compact hints can be omitted", async () => {
       save(runs("retained"));
-      const { db } = stateDatabase.openOStateDatabase();
+      const { db } = stateDatabase.openAurotroneStateDatabase();
       const version = readSqliteUserVersion(requireNativeSqliteDatabase(db));
       db.exec("PRAGMA user_version = 2147483647");
       try {
@@ -480,11 +480,11 @@ describe("subagent registry state", () => {
     it.each(["during", "after a named publication"] as const)(
       "rechecks first database creation following an absent read (%s)",
       async (creation) => {
-        await withOTestState(
+        await withAurotroneTestState(
           { scenario: "empty", env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
           async () => {
             clearCache();
-            const admission = captureOStateWorkerContext().admission;
+            const admission = captureAurotroneStateWorkerContext().admission;
             expect(admission.identity.key).toMatch(/^path:/);
             const createDatabase = () => {
               save(runs("created"));
@@ -515,7 +515,7 @@ describe("subagent registry state", () => {
 
     it("reuses the read admission for compact selection without initialization", async () => {
       save(runs("persisted"));
-      const reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+      const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
       const select = () => prepareSelected(new Map(), ["missing"]);
       const cold = await select();
       expect(cold.consume((rows) => rows.size)).toEqual({ ready: true, value: 0 });
@@ -523,7 +523,7 @@ describe("subagent registry state", () => {
       expect(context).toBeDefined();
       expect(context?.initializationEnvironment === undefined).toBe(true);
 
-      const admissions = vi.spyOn(databaseCache, "captureOStateDatabaseReadAdmission");
+      const admissions = vi.spyOn(databaseCache, "captureAurotroneStateDatabaseReadAdmission");
       const warm = await select();
       expect(admissions).toHaveBeenCalledTimes(1);
       expect(reads).toHaveBeenCalledTimes(1);
@@ -532,7 +532,7 @@ describe("subagent registry state", () => {
 
     it("does not install private snapshot bytes into canonical compact facts", async () => {
       save(runs("snapshot"));
-      await stateReads.withOStateDatabaseReadSnapshot(async () => {
+      await stateReads.withAurotroneStateDatabaseReadSnapshot(async () => {
         save(runs("canonical"));
         const privateRows = await withSnapshot(
           new Map(),
@@ -549,7 +549,7 @@ describe("subagent registry state", () => {
 
     it("keeps unrelated publication context failures visible", () => {
       const failure = new Error("synthetic context failure");
-      vi.spyOn(databaseCache, "captureOStateDatabaseReadAdmission").mockImplementationOnce(
+      vi.spyOn(databaseCache, "captureAurotroneStateDatabaseReadAdmission").mockImplementationOnce(
         () => {
           throw failure;
         },

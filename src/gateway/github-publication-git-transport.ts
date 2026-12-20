@@ -12,7 +12,7 @@ import { createCommandError } from "../process/command-error.js";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import { runCommandBuffered } from "../process/exec.js";
 import { withGitProcessOperation, type GitProcessOperation } from "../process/spawn-diagnostics.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import {
   githubPublicationUnsafeConfigArgs,
   parseGitHubPublicationBaseRef,
@@ -199,7 +199,7 @@ export async function requireGitHubPublicationCommit(
           ...(missing ? ["--quiet", "--stdin"] : []),
           "--",
           githubRepositoryUrl(repository, host),
-          ...(missing ? [] : [`${sha}:refs/o/fetched/${sha}`]),
+          ...(missing ? [] : [`${sha}:refs/aurotrone/fetched/${sha}`]),
         ],
         gitEnv,
         missing ? `${missing.join("\n")}\n` : undefined,
@@ -228,7 +228,7 @@ export async function requireGitHubPublicationCommit(
       );
     }
     if (!missing && registered === "true") {
-      await command(cwd, ["git", "update-ref", `refs/o/fetched/${sha}`, sha]);
+      await command(cwd, ["git", "update-ref", `refs/aurotrone/fetched/${sha}`, sha]);
     }
   };
   if (!options.commitPresent) {
@@ -401,7 +401,7 @@ export async function captureGitHubPublicationWorkspaceSnapshot(params: {
   if (pendingMerge.code !== 1) {
     throw new Error("Workspace base integration state could not be verified; retry refresh_base.");
   }
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const { withSettledLocalWorkspacePath } =
     await import("./worker-environments/local-workspace-projection.js");
   return await withSettledLocalWorkspacePath(params, async (custody) => {
@@ -475,7 +475,7 @@ export async function captureSettledGitHubPublicationWorkspaceSnapshot(
     cwd: params.cwd,
   });
   const index = path.resolve(params.cwd, await git(["rev-parse", "--git-path", "index"]));
-  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-github-snapshot-"));
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-github-snapshot-"));
   try {
     const env = {
       GIT_ATTR_NOSYSTEM: "1",

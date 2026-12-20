@@ -10,50 +10,50 @@ import { assertTransactionUsable, runSqliteReadSnapshotSync } from "../infra/sql
 import { assertExistingDatabaseIdentity } from "../infra/sqlite-worker-identity.js";
 import { hasUpdateDoctorMigrationCapture } from "../infra/update-doctor-migration-context.js";
 import {
-  getODatabaseMaintenanceResourceScope,
-  getODatabaseMaintenanceScope,
+  getAurotroneDatabaseMaintenanceResourceScope,
+  getAurotroneDatabaseMaintenanceScope,
   isStateDatabaseReadAdmissionInvalidatedError,
-} from "./o-state-db-async-lifecycle.js";
+} from "./aurotrone-state-db-async-lifecycle.js";
 import {
-  captureOStateDatabaseReadAdmission,
-  AurotroneStateDatabaseCache,
-  registerOStateDatabaseAsyncResource,
-  requireOStateDatabaseIdentity,
-  retainOStateDatabaseForIndependentRead,
-} from "./o-state-db-cache.js";
+  captureAurotroneStateDatabaseReadAdmission,
+  openAuroStateDatabaseCache,
+  registerAurotroneStateDatabaseAsyncResource,
+  requireAurotroneStateDatabaseIdentity,
+  retainAurotroneStateDatabaseForIndependentRead,
+} from "./aurotrone-state-db-cache.js";
 import type {
-  OStateDatabaseOptions,
-  OStateSchemaReadAdmission,
-} from "./o-state-db-contract.js";
-import { isStatePostgres } from "./o-state-db-engine.js";
+  AurotroneStateDatabaseOptions,
+  AurotroneStateSchemaReadAdmission,
+} from "./aurotrone-state-db-contract.js";
+import { isStatePostgres } from "./aurotrone-state-db-engine.js";
 import {
   assertStateReadSchema,
-  openOStateReadConnection,
-  type OStateReadConnection,
-} from "./o-state-db-read-connection.js";
-import { canReadWarmNativeSourceIndependently } from "./o-state-db-readonly-reuse.js";
-import { withCurrentOStateReadScope } from "./o-state-db-readonly.js";
-import { admitStateSchemaFacts } from "./o-state-db-schema-version.js";
-import { allowsMaintenanceLiveAuthorityReads } from "./o-state-maintenance-context.js";
-import type { OStateReadOnlyDatabase } from "./o-state-read.types.js";
+  openAurotroneStateReadConnection,
+  type AurotroneStateReadConnection,
+} from "./aurotrone-state-db-read-connection.js";
+import { canReadWarmNativeSourceIndependently } from "./aurotrone-state-db-readonly-reuse.js";
+import { withCurrentAurotroneStateReadScope } from "./aurotrone-state-db-readonly.js";
+import { admitStateSchemaFacts } from "./aurotrone-state-db-schema-version.js";
+import { allowsMaintenanceLiveAuthorityReads } from "./aurotrone-state-maintenance-context.js";
+import type { AurotroneStateReadOnlyDatabase } from "./aurotrone-state-read.types.js";
 
 type CurrentWarmReadResult<T> = { available: false } | { available: true; value: T };
 
-export function createOStateCurrentWarmReader<T>(
-  operation: (database: OStateReadOnlyDatabase) => T,
-  options: OStateDatabaseOptions,
-  openStateSchemaReadAdmission?: OStateSchemaReadAdmission,
+export function createAurotroneStateCurrentWarmReader<T>(
+  operation: (database: AurotroneStateReadOnlyDatabase) => T,
+  options: AurotroneStateDatabaseOptions,
+  openStateSchemaReadAdmission?: AurotroneStateSchemaReadAdmission,
 ): () => CurrentWarmReadResult<T> {
   let bound:
     | {
         path: string;
-        scope: ReturnType<typeof getODatabaseMaintenanceScope>;
+        scope: ReturnType<typeof getAurotroneDatabaseMaintenanceScope>;
         read(): CurrentWarmReadResult<T>;
       }
     | undefined;
   return () => {
-    return withCurrentOStateReadScope(options, (pathname) => {
-      const scope = getODatabaseMaintenanceScope();
+    return withCurrentAurotroneStateReadScope(options, (pathname) => {
+      const scope = getAurotroneDatabaseMaintenanceScope();
       if (!scope?.ownsSchemaMaintenance || (bound && bound.scope !== scope)) {
         return { available: false };
       }
@@ -67,19 +67,19 @@ export function createOStateCurrentWarmReader<T>(
         throw new Error("Current shared-state reader cannot change its database before cleanup");
       }
       if (!bound) {
-        const native = AurotroneStateDatabaseCache.getCachedOStateDatabase(pathname, {
+        const native = openAuroStateDatabaseCache.getCachedAurotroneStateDatabase(pathname, {
           readOnly: true,
         });
         const liveSource = allowsMaintenanceLiveAuthorityReads(scope, pathname);
         if (!native?.db.isOpen && !liveSource) {
           return { available: false };
         }
-        const sourceScope = native && getODatabaseMaintenanceResourceScope(native.db);
+        const sourceScope = native && getAurotroneDatabaseMaintenanceResourceScope(native.db);
         if (sourceScope && sourceScope !== scope) {
           return { available: false };
         }
-        const admission = captureOStateDatabaseReadAdmission(pathname);
-        const identity = native ? requireOStateDatabaseIdentity(native) : admission.identity;
+        const admission = captureAurotroneStateDatabaseReadAdmission(pathname);
+        const identity = native ? requireAurotroneStateDatabaseIdentity(native) : admission.identity;
         if (
           !identity.key.startsWith("file:") ||
           (native && !canReadWarmNativeSourceIndependently(native, pathname, identity.key))
@@ -87,14 +87,14 @@ export function createOStateCurrentWarmReader<T>(
           return { available: false };
         }
         const retained = native
-          ? retainOStateDatabaseForIndependentRead(pathname, "cached-read")
+          ? retainAurotroneStateDatabaseForIndependentRead(pathname, "cached-read")
           : undefined;
         if (native && !retained) {
           return { available: false };
         }
-        let connection: ReturnType<typeof openOStateReadConnection>;
+        let connection: ReturnType<typeof openAurotroneStateReadConnection>;
         try {
-          connection = openOStateReadConnection(pathname, pathname, identity.key);
+          connection = openAurotroneStateReadConnection(pathname, pathname, identity.key);
         } catch (error) {
           try {
             retained?.release();
@@ -124,7 +124,7 @@ export function createOStateCurrentWarmReader<T>(
           }
           retained?.assertCurrent();
           assertExistingDatabaseIdentity(pathname, identity.key);
-          AurotroneStateDatabaseCache.assertOStateDatabaseFreshOpenAllowedAtPath(
+          openAuroStateDatabaseCache.assertAurotroneStateDatabaseFreshOpenAllowedAtPath(
             pathname,
             options.env ?? process.env,
           );
@@ -151,7 +151,7 @@ export function createOStateCurrentWarmReader<T>(
             if (!assertCurrent()) {
               return { available: false };
             }
-            const result = runOStateCurrentReadConnection(
+            const result = runAurotroneStateCurrentReadConnection(
               connection,
               operation,
               openStateSchemaReadAdmission,
@@ -173,7 +173,7 @@ export function createOStateCurrentWarmReader<T>(
             close();
           },
         };
-        unregister = registerOStateDatabaseAsyncResource(resource);
+        unregister = registerAurotroneStateDatabaseAsyncResource(resource);
         scope?.own(resource, "shared-resources", () => resource.close());
         bound = reader;
       }
@@ -182,10 +182,10 @@ export function createOStateCurrentWarmReader<T>(
   };
 }
 
-function runOStateCurrentReadConnection<T>(
-  connection: OStateReadConnection,
-  operation: (database: OStateReadOnlyDatabase) => T,
-  openStateSchemaReadAdmission?: OStateSchemaReadAdmission,
+function runAurotroneStateCurrentReadConnection<T>(
+  connection: AurotroneStateReadConnection,
+  operation: (database: AurotroneStateReadOnlyDatabase) => T,
+  openStateSchemaReadAdmission?: AurotroneStateSchemaReadAdmission,
 ): T {
   const { db, path: pathname } = connection.database;
   let closeAdmission: (() => void) | undefined;

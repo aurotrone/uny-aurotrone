@@ -5,7 +5,7 @@ import {
   resolveChannelApprovalAdapter,
 } from "../channels/plugins/index.js";
 import type { ExecApprovalForwardTarget } from "../config/types.approvals.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   buildApprovalResolvedReplyPayload,
   buildPluginApprovalResolvedReplyPayload,
@@ -111,7 +111,7 @@ function resolveApprovalRenderer(target: ExecApprovalForwardTarget) {
 }
 
 export function buildForwardedExecPendingPayload(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   request: ExecApprovalRequest;
   target: ExecApprovalForwardTarget;
   nowMs: number;
@@ -132,7 +132,7 @@ export function buildForwardedExecPendingPayload(params: {
 }
 
 export function buildForwardedExecResolvedPayload(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   resolved: ExecApprovalResolved;
   target: ExecApprovalForwardTarget;
 }): ReplyPayload {
@@ -148,7 +148,7 @@ export function buildForwardedExecResolvedPayload(params: {
 }
 
 export function buildForwardedPluginPendingPayload(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   request: PluginApprovalRequest;
   target: ExecApprovalForwardTarget;
   nowMs: number;
@@ -168,7 +168,7 @@ export function buildForwardedPluginPendingPayload(params: {
 }
 
 export function buildForwardedPluginResolvedPayload(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   resolved: PluginApprovalResolved;
   target: ExecApprovalForwardTarget;
 }): ReplyPayload {
@@ -177,7 +177,7 @@ export function buildForwardedPluginResolvedPayload(params: {
 }
 
 export function buildForwardedSystemAgentPendingPayload(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   request: SystemAgentApprovalRequest;
   target: ExecApprovalForwardTarget;
   nowMs: number;
@@ -204,7 +204,7 @@ export function buildForwardedSystemAgentPendingPayload(params: {
 }
 
 export function buildForwardedSystemAgentResolvedPayload(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   resolved: SystemAgentApprovalResolved;
   target: ExecApprovalForwardTarget;
 }): ReplyPayload {

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.js";
 import {
   prepareSqliteTargetFromSessionStorePath,
   resolveSqliteTargetFromSessionStorePath,
@@ -58,8 +58,8 @@ describe("resolveSqliteTargetFromSessionStorePath", () => {
   });
 
   it("keeps an incognito sentinel owned by its requested agent", () => {
-    const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-incognito-target-") };
-    const databasePath = resolveIncognitoOAgentSqlitePath({ agentId: "ops", env });
+    const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-incognito-target-") };
+    const databasePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "ops", env });
 
     expect(
       resolveSqliteTargetFromSessionStorePath(databasePath, {
@@ -109,7 +109,7 @@ describe("resolveSqliteTargetFromSessionStorePath", () => {
   it.each(["ops.sqlite", `${path.sep}ops.sqlite`, `ops.sqlite${path.sep}`])(
     "lets the registered owner retain the unsuffixed target through input spelling %j",
     (registeredSuffix) => {
-      const missingDir = path.join(tempDirs.make("o-registered-session-target-"), "future");
+      const missingDir = path.join(tempDirs.make("aurotrone-registered-session-target-"), "future");
       const storePath = path.join(missingDir, "ops.json");
       const registeredDatabases = [
         { agentId: "ops", path: `${missingDir}${path.sep}${registeredSuffix}` },
@@ -145,7 +145,7 @@ describe("resolveSqliteTargetFromSessionStorePath", () => {
     .each([`missing${path.sep}${path.sep}ops.sqlite`, `missing${path.sep}ops.sqlite${path.sep}`])(
     "does not normalize a missing registered symlink target %j into ownership",
     (target) => {
-      const dir = tempDirs.make("o-registered-session-symlink-");
+      const dir = tempDirs.make("aurotrone-registered-session-symlink-");
       const aliasPath = path.join(dir, "alias.sqlite");
       fs.symlinkSync(target, aliasPath);
 
@@ -182,7 +182,7 @@ describe("resolveSqliteTargetFromSessionStorePath", () => {
   ])(
     "rejects inconclusive ownership for a $extension locator and retries after recovery",
     ({ extension, registeredAgentId }) => {
-      const root = fs.realpathSync(tempDirs.make("o-inconclusive-session-owner-"));
+      const root = fs.realpathSync(tempDirs.make("aurotrone-inconclusive-session-owner-"));
       const occupiedNames = Array.from("bcdefghijklmnopqrstuvwxyz0123456789");
       for (const name of occupiedNames) {
         fs.writeFileSync(path.join(root, name), "preserve");
@@ -277,7 +277,7 @@ describe("resolveSqliteTargetFromSessionStorePath", () => {
   }
 
   it.runIf(process.platform !== "win32")("treats dangling suffix symlinks as occupied", () => {
-    const dir = tempDirs.make("o-session-suffix-symlink-");
+    const dir = tempDirs.make("aurotrone-session-suffix-symlink-");
     const storePath = path.join(dir, "shared.json");
     fs.symlinkSync(path.join(dir, "missing-target.sqlite"), path.join(dir, "shared.worker.sqlite"));
 
@@ -292,7 +292,7 @@ describe("resolveSqliteTargetFromSessionStorePath", () => {
   it.runIf(process.platform !== "win32")(
     "does not assign a dangling unsuffixed symlink to the default",
     () => {
-      const dir = tempDirs.make("o-session-unsuffixed-symlink-");
+      const dir = tempDirs.make("aurotrone-session-unsuffixed-symlink-");
       const storePath = path.join(dir, "shared.json");
       fs.symlinkSync(path.join(dir, "missing-target.sqlite"), path.join(dir, "shared.sqlite"));
 
@@ -306,7 +306,7 @@ describe("resolveSqliteTargetFromSessionStorePath", () => {
   );
 
   it("propagates non-missing target-directory inspection errors", () => {
-    const dir = tempDirs.make("o-session-suffix-inspection-");
+    const dir = tempDirs.make("aurotrone-session-suffix-inspection-");
     const blocker = path.join(dir, "not-a-directory");
     fs.writeFileSync(blocker, "blocked\n");
 
@@ -321,7 +321,7 @@ describe("resolveSqliteTargetFromSessionStorePath", () => {
   it.each(["sqlite", "json"])(
     "propagates path inspection errors for a registered %s locator",
     (extension) => {
-      const dir = tempDirs.make("o-registered-session-inspection-");
+      const dir = tempDirs.make("aurotrone-registered-session-inspection-");
       const storePath = path.join(dir, `invalid\0.${extension}`);
 
       expect(() =>
@@ -340,10 +340,10 @@ describe("resolveSqliteTargetFromSessionStorePath", () => {
     const storePath = path.join("tmp", "stores", "sessions.json");
 
     expect(resolveSqliteTargetFromSessionStorePath(storePath, { agentId: "main" })).toMatchObject({
-      path: path.resolve("tmp", "stores", "o-agent.sqlite"),
+      path: path.resolve("tmp", "stores", "aurotrone-agent.sqlite"),
     });
     expect(resolveSqliteTargetFromSessionStorePath(storePath, { agentId: "work" })).toMatchObject({
-      path: path.resolve("tmp", "stores", "o-agent.work.sqlite"),
+      path: path.resolve("tmp", "stores", "aurotrone-agent.work.sqlite"),
     });
   });
 });

@@ -1,11 +1,11 @@
-import { parseAllowFromEntries } from "o/plugin-sdk/allow-from";
+import { parseAllowFromEntries } from "aurotrone/plugin-sdk/allow-from";
 import {
   createSetupTranslator,
   type DmPolicy,
   type WizardPrompter,
   type WizardSelectParams,
-} from "o/plugin-sdk/setup";
-import { formatDocsLink } from "o/plugin-sdk/setup-tools";
+} from "aurotrone/plugin-sdk/setup";
+import { formatDocsLink } from "aurotrone/plugin-sdk/setup-tools";
 import type { ResolvedWhatsAppAccount } from "./accounts.js";
 import {
   normalizeWhatsAppAllowFromEntries,

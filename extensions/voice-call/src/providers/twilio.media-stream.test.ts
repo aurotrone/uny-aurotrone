@@ -1,6 +1,6 @@
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { guardedJsonApiRequestMock } = vi.hoisted(() => ({
@@ -12,7 +12,7 @@ vi.mock("./shared/guarded-json-api.js", async (importOriginal) => ({
   guardedJsonApiRequest: guardedJsonApiRequestMock,
 }));
 
-import { WebSocket } from "o/plugin-sdk/websocket-runtime";
+import { WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import type { MediaStreamHandler } from "../media-stream.js";
 import { createHandler } from "../media-stream.test-support.js";
 import { createTelephonyTtsProvider, type TelephonyTtsRuntime } from "../telephony-tts.js";

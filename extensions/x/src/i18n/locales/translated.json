@@ -200,7 +200,7 @@
       },
       "guests": {
         "title": "Modo de convidados",
-        "subtitle": "Permita que qualquer pessoa faça perguntas sobre o repositório O.",
+        "subtitle": "Permita que qualquer pessoa faça perguntas sobre o repositório Aurotrone.",
         "on": "Ativado",
         "off": "Desativado",
         "perGuestLimit": "Menções por convidado, por dia em UTC",
@@ -284,7 +284,7 @@
       },
       "guests": {
         "title": "Gastmodus",
-        "subtitle": "Erlaube allen, Fragen zum O-Repository zu stellen.",
+        "subtitle": "Erlaube allen, Fragen zum Aurotrone-Repository zu stellen.",
         "on": "Ein",
         "off": "Aus",
         "perGuestLimit": "Erwähnungen pro Gast und UTC-Tag",
@@ -368,7 +368,7 @@
       },
       "guests": {
         "title": "Modo de invitados",
-        "subtitle": "Permite que cualquiera haga preguntas sobre el repositorio de O.",
+        "subtitle": "Permite que cualquiera haga preguntas sobre el repositorio de Aurotrone.",
         "on": "Activado",
         "off": "Desactivado",
         "perGuestLimit": "Menciones por invitado y día UTC",
@@ -620,7 +620,7 @@
       },
       "guests": {
         "title": "Mode invité",
-        "subtitle": "Permettez à tout le monde de poser des questions sur le dépôt O.",
+        "subtitle": "Permettez à tout le monde de poser des questions sur le dépôt Aurotrone.",
         "on": "Activé",
         "off": "Désactivé",
         "perGuestLimit": "Mentions par invité et par jour UTC",
@@ -788,7 +788,7 @@
       },
       "guests": {
         "title": "وضع الضيوف",
-        "subtitle": "اسمح لأي شخص بطرح أسئلة حول مستودع O.",
+        "subtitle": "اسمح لأي شخص بطرح أسئلة حول مستودع Aurotrone.",
         "on": "مفعّل",
         "off": "متوقف",
         "perGuestLimit": "الإشارات لكل ضيف في اليوم حسب التوقيت العالمي المنسق (UTC)",
@@ -872,7 +872,7 @@
       },
       "guests": {
         "title": "Modalità ospite",
-        "subtitle": "Consenti a chiunque di porre domande sul repository O.",
+        "subtitle": "Consenti a chiunque di porre domande sul repository Aurotrone.",
         "on": "Attiva",
         "off": "Disattivata",
         "perGuestLimit": "Menzioni per ospite al giorno (UTC)",
@@ -1040,7 +1040,7 @@
       },
       "guests": {
         "title": "Гостьовий режим",
-        "subtitle": "Дозвольте всім ставити запитання про репозиторій O.",
+        "subtitle": "Дозвольте всім ставити запитання про репозиторій Aurotrone.",
         "on": "Увімкнено",
         "off": "Вимкнено",
         "perGuestLimit": "Згадок на гостя за добу (UTC)",
@@ -1124,7 +1124,7 @@
       },
       "guests": {
         "title": "Mode tamu",
-        "subtitle": "Izinkan siapa saja mengajukan pertanyaan tentang repositori O.",
+        "subtitle": "Izinkan siapa saja mengajukan pertanyaan tentang repositori Aurotrone.",
         "on": "Aktif",
         "off": "Nonaktif",
         "perGuestLimit": "Sebutan per tamu, per hari UTC",
@@ -1208,7 +1208,7 @@
       },
       "guests": {
         "title": "Tryb gościa",
-        "subtitle": "Pozwól każdemu zadawać pytania o repozytorium O.",
+        "subtitle": "Pozwól każdemu zadawać pytania o repozytorium Aurotrone.",
         "on": "Włączony",
         "off": "Wyłączony",
         "perGuestLimit": "Wzmianki na gościa na dobę (UTC)",
@@ -1376,7 +1376,7 @@
       },
       "guests": {
         "title": "Chế độ khách",
-        "subtitle": "Cho phép mọi người đặt câu hỏi về kho mã O.",
+        "subtitle": "Cho phép mọi người đặt câu hỏi về kho mã Aurotrone.",
         "on": "Bật",
         "off": "Tắt",
         "perGuestLimit": "Số lượt nhắc đến trên mỗi khách, mỗi ngày theo UTC",
@@ -1460,7 +1460,7 @@
       },
       "guests": {
         "title": "Gastmodus",
-        "subtitle": "Laat iedereen vragen stellen over de O-repository.",
+        "subtitle": "Laat iedereen vragen stellen over de Aurotrone-repository.",
         "on": "Aan",
         "off": "Uit",
         "perGuestLimit": "Vermeldingen per gast, per UTC-dag",
@@ -1628,7 +1628,7 @@
       },
       "guests": {
         "title": "Гостевой режим",
-        "subtitle": "Разрешите всем задавать вопросы о репозитории O.",
+        "subtitle": "Разрешите всем задавать вопросы о репозитории Aurotrone.",
         "on": "Вкл.",
         "off": "Выкл.",
         "perGuestLimit": "Упоминаний на гостя в сутки по UTC",
@@ -1712,7 +1712,7 @@
       },
       "guests": {
         "title": "Gästläge",
-        "subtitle": "Låt vem som helst ställa frågor om O-kodarkivet.",
+        "subtitle": "Låt vem som helst ställa frågor om Aurotrone-kodarkivet.",
         "on": "På",
         "off": "Av",
         "perGuestLimit": "Omnämnanden per gäst och UTC-dygn",
@@ -1796,7 +1796,7 @@
       },
       "guests": {
         "title": "Mode de convidat",
-        "subtitle": "Permet que qualsevol persona faci preguntes sobre el repositori O.",
+        "subtitle": "Permet que qualsevol persona faci preguntes sobre el repositori Aurotrone.",
         "on": "Activat",
         "off": "Desactivat",
         "perGuestLimit": "Mencions per convidat i dia UTC",

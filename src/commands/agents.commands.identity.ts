@@ -23,7 +23,7 @@ import { replaceConfigFile } from "../config/config.js";
 import { applyImplicitAgentRosterDefaults } from "../config/implicit-agent-roster.js";
 import { logConfigUpdated } from "../config/logging.js";
 import type { IdentityConfig } from "../config/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { expandHomePrefix, resolveFilesystemPath } from "../infra/home-dir.js";
 import { normalizeAgentId, normalizeAgentIdSelectorStrict } from "../routing/session-key.js";
@@ -51,7 +51,7 @@ export async function agentsSetIdentityCommand(opts: {
   }
   const cfg = applyImplicitAgentRosterDefaults(
     writeSnapshot.snapshot.sourceConfig,
-  ) as OConfig;
+  ) as AurotroneConfig;
 
   const nameRaw = normalizeOptionalString(opts.name);
   const emojiRaw = normalizeOptionalString(opts.emoji);

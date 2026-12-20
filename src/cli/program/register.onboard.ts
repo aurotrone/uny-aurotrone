@@ -355,7 +355,7 @@ export function registerOnboardCommand(program: Command): void {
           rejectOption(
             [
               `--modern cannot be combined with: ${unsupportedOptions.join(", ")}.`,
-              "Run those setup options without --modern, or remove them to open O.",
+              "Run those setup options without --modern, or remove them to open Aurotrone.",
             ].join("\n"),
           );
           return;
@@ -373,7 +373,7 @@ export function registerOnboardCommand(program: Command): void {
           rejectOption(
             [
               "Non-interactive setup requires explicit risk acknowledgement.",
-              "Read: https://docs.o.ai/gateway/security",
+              "Read: https://docs.aurotrone.ai/gateway/security",
               `Re-run with: ${formatCliCommand("aurotrone onboard --modern --non-interactive --accept-risk ...")}`,
             ].join("\n"),
           );

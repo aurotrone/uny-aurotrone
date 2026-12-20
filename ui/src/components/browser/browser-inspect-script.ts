@@ -1,4 +1,4 @@
-export const browserInspectScript = String.raw`function oInspectBrowserElement(x, y) {
+export const browserInspectScript = String.raw`function aurotroneInspectBrowserElement(x, y) {
   const el = document.elementFromPoint(x, y);
   if (!el) return null;
   const rect = el.getBoundingClientRect();

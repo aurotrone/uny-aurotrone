@@ -61,7 +61,7 @@ export async function startModelSetupFirstRunRedirectAfterLocation(params: {
     const defaults = readSessionDefaults(snapshot);
     const selectedAgentId = context.agentSelection.state.selectedId?.trim() || null;
     if (
-      canCallGatewayMethod(snapshot, "o.setup.detect", "operator.admin") &&
+      canCallGatewayMethod(snapshot, "aurotrone.setup.detect", "operator.admin") &&
       (!selectedAgentId || selectedAgentId === defaults?.defaultAgentId?.trim()) &&
       isStillDefaultLanding()
     ) {
@@ -69,7 +69,7 @@ export async function startModelSetupFirstRunRedirectAfterLocation(params: {
         redirect();
       } else if (defaults?.modelConfigured) {
         try {
-          if (localStorage.getItem("o.modelSetup.pendingActivation.v1")) {
+          if (localStorage.getItem("aurotrone.modelSetup.pendingActivation.v1")) {
             const ownerRevision = context.gateway.connectionRevision;
             void import("./first-run-activation-receipt.ts")
               .then(({ readFirstRunActivationReceipt }) => {

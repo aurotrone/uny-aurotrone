@@ -46,7 +46,7 @@ export async function writeHotReloadTerminalCatalog(root: string): Promise<strin
     }),
   );
   await fs.writeFile(
-    path.join(directory, "o.plugin.json"),
+    path.join(directory, "aurotrone.plugin.json"),
     JSON.stringify({
       id: "qa-hot-reload-shell",
       name: "Hot reload synthetic CLI catalog",
@@ -201,7 +201,7 @@ export async function proveHotReloadTerminalLifecycle({
     const bootstrap = JSON.parse(bootstrapResponse.text) as ControlUiBootstrapConfig;
     assert.equal(bootstrap.terminalEnabled, enabled);
   };
-  const terminalPanel = page.locator(".sidebar-region__right-runtime o-terminal-panel");
+  const terminalPanel = page.locator(".sidebar-region__right-runtime aurotrone-terminal-panel");
 
   await proveGroup("gateway.terminal.enabled", async () => {
     await runQaGatewayFixture(

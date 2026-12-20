@@ -1,6 +1,6 @@
 import Foundation
 import XCTest
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 final class ChatCreatedAutomationTests: XCTestCase {
     @MainActor func testOnlyPairedSavedSlotsAppearOnceInDeclarationOrder() async throws {
@@ -34,10 +34,10 @@ final class ChatCreatedAutomationTests: XCTestCase {
         call("first", ["action": "add", "planId": "p", "slotId": "a", "job": "not-for-cache"], saved("a", "sweep"))
         call("duplicate", ["action": "add", "position": 1], saved("a", "replacement"))
         for index in history.indices {
-            history[index]["__o"] = ["runId": "run", "id": "m-\(index)"]
+            history[index]["__aurotrone"] = ["runId": "run", "id": "m-\(index)"]
         }
         let decoded = try JSONDecoder().decode(
-            [OChatMessage].self,
+            [AurotroneChatMessage].self,
             from: JSONSerialization.data(withJSONObject: history))
         let cards = ChatToolRepeats.present(decoded, searchActive: false).messages.compactMap(\.createdAutomations)
         XCTAssertEqual(cards.map { $0.map(\.id) }, [["sweep", "release"]])
@@ -46,11 +46,11 @@ final class ChatCreatedAutomationTests: XCTestCase {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         await databases.store(gatewayID: "gateway").storeCanonicalTranscript(
             sessionKey: "main", agentID: nil, messages: decoded, canonicalMessageIdempotencyKeys: [])
         try databases.close()
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? reopened.close() }
         let cached = await reopened.store(gatewayID: "gateway").loadTranscript(sessionKey: "main")
         let offline = ChatToolRepeats.present(cached, searchActive: false).messages.compactMap(\.createdAutomations)
@@ -80,9 +80,9 @@ final class ChatCreatedAutomationTests: XCTestCase {
                 "content": [$0],
             ] as [String: Any] }
             let messages = try JSONDecoder().decode(
-                [OChatMessage].self,
+                [AurotroneChatMessage].self,
                 from: JSONSerialization.data(withJSONObject: wire))
-            let cached = try JSONDecoder().decode([OChatMessage].self, from: JSONEncoder().encode(messages))
+            let cached = try JSONDecoder().decode([AurotroneChatMessage].self, from: JSONEncoder().encode(messages))
             return ChatCreatedAutomations.project(cached).compactMap(\.createdAutomations).flatMap { $0.map(\.id) }
         }
         XCTAssertEqual(try jobs(provider: "aurotrone"), ["sweep"])

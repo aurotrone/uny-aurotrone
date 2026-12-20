@@ -1,10 +1,10 @@
-import { createPermitPool } from "o/plugin-sdk/concurrency-runtime";
+import { createPermitPool } from "aurotrone/plugin-sdk/concurrency-runtime";
 import type {
-  OPluginApi,
-  OPluginServiceContextV2,
+  AurotronePluginApi,
+  AurotronePluginServiceContextV2,
   PluginServiceSchedulerV1,
-} from "o/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   publishSessionCatalogHost,
   sessionCatalogPaging,
@@ -12,9 +12,9 @@ import {
   type SessionCatalogProvider,
   type SessionCatalogSession,
   type SessionCatalogSourceProfileRelation,
-} from "o/plugin-sdk/session-catalog";
-import { prepareSessionCatalogGitHubLinker } from "o/plugin-sdk/session-transcript-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-catalog";
+import { prepareSessionCatalogGitHubLinker } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { observeCatalogRefresh } from "./catalog-refresh-diagnostics.js";
 import { sessionShareNodeBinding } from "./config.js";
 import {
@@ -120,10 +120,10 @@ function bindSession(
   };
 }
 
-export function createSessionShareCatalog(api: OPluginApi): SessionCatalogProvider {
+export function createSessionShareCatalog(api: AurotronePluginApi): SessionCatalogProvider {
   const snapshots = new Map<string, NodeSnapshot>();
   const publicationGuards = new WeakMap<SessionCatalogHost, () => void>();
-  let context: OPluginServiceContextV2 | undefined;
+  let context: AurotronePluginServiceContextV2 | undefined;
   let nextWarningAt = 0;
   const refreshes = createPermitPool(MAX_REFRESHES);
   const bindingFor = (nodeId: string) =>
@@ -170,7 +170,7 @@ export function createSessionShareCatalog(api: OPluginApi): SessionCatalogProvid
     node.connectedAtMs === entry.node.connectedAtMs &&
     selectNodeCommands(node).catalog === selectNodeCommands(entry.node).catalog;
 
-  function refresh(entry: NodeSnapshot, owner: OPluginServiceContextV2) {
+  function refresh(entry: NodeSnapshot, owner: AurotronePluginServiceContextV2) {
     if (entry.pending) {
       return;
     }

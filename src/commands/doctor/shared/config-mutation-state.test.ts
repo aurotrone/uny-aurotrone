@@ -9,14 +9,14 @@ import {
   resolveConfigSecretRef,
   setConfigResolutionFacts,
 } from "../../../config/resolution-facts.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { retainHeartbeatMigrationInput } from "./config-migration-result.js";
 import { applyDoctorConfigMutation } from "./config-mutation-state.js";
 import type { DoctorConfigMutationState } from "./config-mutation-state.js";
 
 const DOCTOR_FIX_HINT = 'Run "aurotrone doctor --fix" to apply these changes.';
 
-function emptyMutationState(cfg: OConfig = { channels: {} }): DoctorConfigMutationState {
+function emptyMutationState(cfg: AurotroneConfig = { channels: {} }): DoctorConfigMutationState {
   return { cfg, candidate: structuredClone(cfg), pendingChanges: false, fixHints: [] };
 }
 
@@ -38,7 +38,7 @@ it.each([false, true])(
       replaced: token("old-token"),
       removed: token("old-token"),
     };
-    const cfg: OConfig = { channels: { telegram: { accounts } } };
+    const cfg: AurotroneConfig = { channels: { telegram: { accounts } } };
     const path = (account: string) => `channels.telegram.accounts.${account}.botToken`;
     setConfigResolutionFacts(
       cfg,

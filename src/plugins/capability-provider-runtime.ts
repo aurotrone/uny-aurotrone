@@ -1,7 +1,7 @@
 import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
 import { sortUniqueStrings } from "@aurotrone/normalization-core/string-normalization";
 import * as talk from "../config/talk.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveVoiceModelRefs } from "../tts/voice-models.js";
 import {
   getLoadedRuntimePluginRegistry,
@@ -83,13 +83,13 @@ function shouldMergeManifestProvidersWhenActive(key: CapabilityProviderRegistryK
 
 function shouldSkipCapabilityResolution(params: {
   key: CapabilityProviderRegistryKey;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
 }): boolean {
   return params.cfg?.plugins?.enabled === false && params.key !== "speechProviders";
 }
 
 function prepareCapabilityPluginResolution(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   workspaceDir?: string;
   pluginMetadataSnapshot?: Pick<PluginMetadataSnapshot, "index" | "plugins">;
 }) {
@@ -150,7 +150,7 @@ function prepareCapabilityPluginResolution(params: {
 }
 
 function createCapabilityLoad<K extends CapabilityProviderRegistryKey>(
-  params: { key: K; cfg?: OConfig },
+  params: { key: K; cfg?: AurotroneConfig },
   resolution: CapabilityPluginResolution,
   loadContext: PluginRuntimeLoadContext | undefined,
   requested: Set<string> | undefined,
@@ -179,7 +179,7 @@ function createCapabilityLoad<K extends CapabilityProviderRegistryKey>(
 
 function resolveCapabilityLoadContext(
   registry: PluginRegistry | undefined,
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
 ): PluginRuntimeLoadContext | undefined {
   const context = getPluginRuntimeLoadContext(registry);
   if (!context?.metadataSnapshot || context.env !== process.env) {
@@ -218,7 +218,7 @@ function addStringValue(target: Set<string>, value: unknown): void {
 
 function collectRequestedCapabilityProviderIds(params: {
   key: CapabilityProviderRegistryKey;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   includeVoiceModel?: boolean;
 }): Set<string> | undefined {
   if (
@@ -285,7 +285,7 @@ function removeActiveProviderIds(
 function filterPolicyAllowedCapabilityProviders<K extends CapabilityProviderRegistryKey>(params: {
   entries: PluginRegistry[K];
   registry?: PluginRegistry;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   key: K;
   bundledPluginIds?: ReadonlySet<string>;
 }): PluginRegistry[K] {
@@ -312,7 +312,7 @@ function filterPolicyAllowedCapabilityProviders<K extends CapabilityProviderRegi
 }
 
 function selectActiveCapabilityProviders<K extends CapabilityProviderRegistryKey>(
-  params: { key: K; cfg?: OConfig },
+  params: { key: K; cfg?: AurotroneConfig },
   onSelectedRegistry?: SelectedCapabilityRegistry<K>,
 ) {
   const registry =
@@ -421,7 +421,7 @@ function loadCapabilityProviderEntries<K extends CapabilityProviderRegistryKey>(
 }
 
 export function resolvePluginCapabilityProvider<K extends CapabilityProviderRegistryKey>(
-  params: { key: K; providerId: string; cfg?: OConfig },
+  params: { key: K; providerId: string; cfg?: AurotroneConfig },
   onSelectedRegistry?: SelectedCapabilityRegistry<K>,
 ): CapabilityProviderFor<K> | undefined {
   const resolution = preparePluginCapabilityProviderLookup(params, onSelectedRegistry);
@@ -431,7 +431,7 @@ export function resolvePluginCapabilityProvider<K extends CapabilityProviderRegi
 }
 
 export function preparePluginCapabilityProviderLookup<K extends CapabilityProviderRegistryKey>(
-  params: { key: K; providerId: string; cfg?: OConfig },
+  params: { key: K; providerId: string; cfg?: AurotroneConfig },
   onSelectedRegistry?: SelectedCapabilityRegistry<K>,
 ) {
   if (shouldSkipCapabilityResolution(params)) {
@@ -496,7 +496,7 @@ export function preparePluginCapabilityProviderLookup<K extends CapabilityProvid
 export function preparePluginCapabilityProviderResolution<K extends CapabilityProviderRegistryKey>(
   params: {
     key: K;
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     additionalProviderIds?: readonly string[];
   },
   onSelectedRegistry?: SelectedCapabilityRegistry<K>,
@@ -579,7 +579,7 @@ export function preparePluginCapabilityProviderResolution<K extends CapabilityPr
 }
 
 export function resolvePluginCapabilityProviders<K extends CapabilityProviderRegistryKey>(
-  params: { key: K; cfg?: OConfig; additionalProviderIds?: readonly string[] },
+  params: { key: K; cfg?: AurotroneConfig; additionalProviderIds?: readonly string[] },
   onSelectedRegistry?: SelectedCapabilityRegistry<K>,
 ): CapabilityProviderFor<K>[] {
   const resolution = preparePluginCapabilityProviderResolution(params, onSelectedRegistry);
@@ -589,7 +589,7 @@ export function resolvePluginCapabilityProviders<K extends CapabilityProviderReg
 }
 
 export function prepareMediaCapabilityProviders(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   pluginMetadataSnapshot: Pick<PluginMetadataSnapshot, "index" | "plugins">;
   registry?: PluginRegistry;
 }) {

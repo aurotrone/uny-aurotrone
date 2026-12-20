@@ -60,14 +60,14 @@ Global discovery diagnostics go to stderr, including with `--json`. This explain
 
 SDK import failures appear in the existing plugin error output and Doctor's
 plugin diagnostics. The diagnostic names the plugin, imported
-`o/plugin-sdk/*` API, running core version, and build version when known.
+`aurotrone/plugin-sdk/*` API, running core version, and build version when known.
 For an official plugin, run `aurotrone plugins update <id>`. A running Gateway applies
 the update before the command completes; otherwise it loads the update at its next start.
 If the error identifies a nested SDK, the plugin bundles an incompatible
 Aurotrone SDK; update the plugin or contact its author.
 
 JSON diagnostics may include `code: "sdk-incompatible"` and an optional
-`sdkCompatibility` object with `seam`, `coreVersion`, `builtWithOVersion`
+`sdkCompatibility` object with `seam`, `coreVersion`, `builtWithAurotroneVersion`
 (when known), and `nestedSdk`. Existing diagnostics without these fields remain
 valid. Model errors point to runtime inspection without including raw loader
 errors.
@@ -132,4 +132,4 @@ Inspection does not rewrite the persisted registry. Use `--refresh` to update th
 
 When persisted and derived plugin records differ, the command lists each differing plugin with both sources. JSON output returns the same rows in `differences`. Policy staleness reports `policy-changed` in `refreshReasons` and leaves `differences` empty because policy validation runs before record comparison; a policy refresh can still update enabled fields. A refresh rereads and verifies its persisted replacement before it reports success. If plugin package files keep changing during verification, stop those updates and run `aurotrone plugins registry --refresh` again.
 
-`aurotrone doctor --fix` also repairs registry-adjacent managed npm drift. If an orphaned or recovered `@aurotrone/*` package under a managed plugin npm project or the legacy flat managed npm root shadows a bundled plugin, doctor removes that stale package and rebuilds the registry so startup validates against the bundled manifest. When an authoritative install record selects one managed generation but older flat or generation directories remain, doctor retires those stale trees for pruning after the gateway restarts. Doctor also relinks the host `aurotrone` package into managed npm plugins that declare `peerDependencies.aurotrone`, so package-local runtime imports such as `o/plugin-sdk/*` resolve after updates or npm repairs.
+`aurotrone doctor --fix` also repairs registry-adjacent managed npm drift. If an orphaned or recovered `@aurotrone/*` package under a managed plugin npm project or the legacy flat managed npm root shadows a bundled plugin, doctor removes that stale package and rebuilds the registry so startup validates against the bundled manifest. When an authoritative install record selects one managed generation but older flat or generation directories remain, doctor retires those stale trees for pruning after the gateway restarts. Doctor also relinks the host `aurotrone` package into managed npm plugins that declare `peerDependencies.aurotrone`, so package-local runtime imports such as `aurotrone/plugin-sdk/*` resolve after updates or npm repairs.

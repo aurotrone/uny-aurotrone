@@ -8,8 +8,8 @@ import {
   initializeDebugProxyCaptureAsync,
 } from "../proxy-capture/runtime.js";
 import { ExitError } from "../runtime.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 import { runCliWithExitFinalization } from "./one-shot-exit.js";
 
@@ -73,7 +73,7 @@ vi.mock("../infra/runtime-guard.js", async (importOriginal) => ({
 }));
 
 vi.mock("../infra/path-env.js", () => ({
-  ensureOCliOnPath: startup.ensurePath,
+  ensureAurotroneCliOnPath: startup.ensurePath,
 }));
 
 vi.mock("./route.js", () => ({
@@ -128,7 +128,7 @@ describe("runCli environment and passive startup", () => {
     vi.stubEnv("AUROTRONE_DEBUG_PROXY_SESSION_ID", "cli-original-state");
     vi.stubEnv("AUROTRONE_DEBUG_PROXY_URL", undefined);
     vi.stubGlobal("fetch", globalThis.fetch);
-    const database = resolveOStateSqlitePath();
+    const database = resolveAurotroneStateSqlitePath();
     const originalArgv = process.argv;
     const originalExitCode = process.exitCode;
     const originalListeners = process.listeners("uncaughtException");
@@ -167,7 +167,7 @@ describe("runCli environment and passive startup", () => {
         await finalizeDebugProxyCaptureAsync();
       } finally {
         try {
-          await closeOStateDatabaseAsync();
+          await closeAurotroneStateDatabaseAsync();
         } finally {
           process.argv = originalArgv;
           process.exitCode = originalExitCode;

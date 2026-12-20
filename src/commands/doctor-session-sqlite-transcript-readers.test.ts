@@ -29,7 +29,7 @@ function digest(
 ) {
   let sha256 =
     kind === "events"
-      ? createHash("sha256").update("o-transcript-snapshot-v1").digest("hex")
+      ? createHash("sha256").update("aurotrone-transcript-snapshot-v1").digest("hex")
       : undefined;
   const storageHash = kind === "storage" ? createHash("sha256") : undefined;
   let count = 0;
@@ -48,7 +48,7 @@ function digest(
   const digestSha256 =
     storageHash?.digest("hex") ??
     sha256 ??
-    createHash("sha256").update("o-transcript-snapshot-v1").digest("hex");
+    createHash("sha256").update("aurotrone-transcript-snapshot-v1").digest("hex");
   return { count, lastSeq, sha256: digestSha256 };
 }
 function labelSnapshot(events: string[], firstSeq = 0) {

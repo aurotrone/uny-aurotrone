@@ -1,17 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { guardModelFixtureAuth } from "./model.fixture.test-support.js";
 import { expectResolvedForwardCompatFallbackResult } from "./model.forward-compat.test-support.js";
 import { createEmptyAgentDiscoveryStores, resolveModelAsync } from "./model.js";
 import { createProviderRuntimeTestMock } from "./model.provider-runtime.test-support.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 let auth: ReturnType<typeof guardModelFixtureAuth>;
 beforeEach(async () => {
-  state = await createOTestState({ label: "model-forward-compat" });
+  state = await createAurotroneTestState({ label: "model-forward-compat" });
   auth = guardModelFixtureAuth(state.root);
 });
 afterEach(async () => {

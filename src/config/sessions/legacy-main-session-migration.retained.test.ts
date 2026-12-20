@@ -8,11 +8,11 @@ import { prepareAgentDatabaseMigrationDiscovery } from "../../infra/state-migrat
 import { migrateLegacyMediaPersistence } from "../../infra/state-migrations.media-persistence.js";
 import { completeAgentDeletionJournalInDatabase } from "../../state/agent-deletion-journal.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import { beginAgentDeletionJournal } from "../../test-utils/agent-deletion-journal.js";
 import { migrateLegacyMainSessionKeys } from "./legacy-main-session-migration.js";
 import {
@@ -34,11 +34,11 @@ it("migrates active legacy-main rows without admitting retained retired database
   const retiredIds = ["retired-a", "retired-b"];
   const retiredPaths = retiredIds.map((agentId) => {
     const pathname = databasePath(stateDir, agentId);
-    openOAgentDatabase({ agentId, path: pathname, env });
+    openAurotroneAgentDatabase({ agentId, path: pathname, env });
     return pathname;
   });
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   const { DatabaseSync } = requireNodeSqlite();
   for (const pathname of [activePath, ordinaryPath, ...retiredPaths]) {
     using db = new DatabaseSync(pathname);
@@ -59,7 +59,7 @@ it("migrates active legacy-main rows without admitting retained retired database
       },
       { env },
     );
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       (database) => completeAgentDeletionJournalInDatabase(database, agentId, operationId),
       { env },
     );
@@ -79,8 +79,8 @@ it("migrates active legacy-main rows without admitting retained retired database
       ).toEqual(retiredPaths.toSorted());
       await migrateLegacyMediaPersistence({ ...targets, preparedDiscovery });
       await runDoctorSessionSqlite({ cfg, env, allAgents: true, mode: "import" }, authority);
-      await closeOAgentDatabasesAsync();
-      closeOAgentDatabasesForTest();
+      await closeAurotroneAgentDatabasesAsync();
+      closeAurotroneAgentDatabasesForTest();
       const result = await migrateLegacyMainSessionKeys({
         cfg,
         env,

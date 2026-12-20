@@ -23,11 +23,11 @@ import {
   PACKAGE_LIFECYCLE_PENDING_RELATIVE_PATH,
 } from "./lib/package-lifecycle-marker.mjs";
 import {
-  cleanPackedOTarballs,
+  cleanPackedAurotroneTarballs,
   DEFAULT_PACKAGE_PACK_TIMEOUT_MS,
-  newestOTarball,
+  newestAurotroneTarball,
   validatePackedTarballOutputName,
-} from "./lib/packed-o-tarballs.mts";
+} from "./lib/packed-aurotrone-tarballs.mts";
 import { isRecord } from "./lib/record-shared.mjs";
 import { resolveNpmRunner } from "./npm-runner.mts";
 import { preparePackageChangelog, restorePackageChangelog } from "./package-changelog.mjs";
@@ -461,7 +461,7 @@ async function writePackJson(
 }
 
 function isPackedAiRuntimeTarball(filename: string) {
-  return /^o-ai-[A-Za-z0-9._-]+\.tgz$/u.test(filename);
+  return /^aurotrone-ai-[A-Za-z0-9._-]+\.tgz$/u.test(filename);
 }
 
 function runPackageTar(
@@ -500,11 +500,11 @@ export async function prepareBundledAiRuntimePackage(
   const packageJsonPath = path.join(sourceDir, "package.json");
   const aiRuntimePackageJsonPath = path.join(sourceDir, "packages", "ai", "package.json");
   const aiRuntimeSourceDir = path.dirname(aiRuntimePackageJsonPath);
-  const aiRuntimePath = path.join(sourceDir, "node_modules", "@o", "ai");
+  const aiRuntimePath = path.join(sourceDir, "node_modules", "@aurotrone", "ai");
   const aiRuntimeBackupPath = path.join(
     sourceDir,
     "node_modules",
-    "@o",
+    "@aurotrone",
     AI_RUNTIME_BACKUP_DIR,
   );
   const extractAiRuntime =
@@ -686,13 +686,13 @@ export async function prepareBundledAiRuntimePackage(
   }
 }
 
-async function normalizeOTarballModes(
+async function normalizeAurotroneTarballModes(
   tarballPath: string,
   sourceDir: string,
   normalizeModes: boolean,
   bundleOwners: ReadonlyMap<string, string>,
 ) {
-  const stageDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-package-modes-"));
+  const stageDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-package-modes-"));
   try {
     await runPackageTar("extract", tarballPath, stageDir);
     const { materializeMissingBundledDependencies } =
@@ -787,7 +787,7 @@ function packagePreparationRestoreError(error: unknown, restoreError: unknown) {
   });
 }
 
-export async function packOPackageForDocker(
+export async function packAurotronePackageForDocker(
   sourcePath: string,
   outputPath: string,
   packageOptions: PackageOptions = {},
@@ -912,7 +912,7 @@ export async function packOPackageForDocker(
     const cleanupFailures = new Set<unknown>();
     const onCleanupFailure = (error: unknown) => void cleanupFailures.add(error);
     try {
-      await cleanPackedOTarballs(outputPath);
+      await cleanPackedAurotroneTarballs(outputPath);
       if (packageOptions.bundlePlugins?.length) {
         const { preparePackageBundledPlugins } = await import("./lib/package-bundled-plugins.mts");
         const prepared = await preparePackageBundledPlugins(
@@ -977,7 +977,7 @@ export async function packOPackageForDocker(
           throw error;
         }
         console.error("==> npm exited before completing pack; retrying once");
-        await cleanPackedOTarballs(outputPath);
+        await cleanPackedAurotroneTarballs(outputPath);
         packOutput = await runPack();
       }
     } catch (error) {
@@ -1008,7 +1008,7 @@ export async function packOPackageForDocker(
         restoreChangelog,
       );
     }
-    let tarball = await newestOTarball(
+    let tarball = await newestAurotroneTarball(
       outputPath,
       packageOptions.pnpmPack ? "" : packOutput,
     );
@@ -1029,7 +1029,7 @@ export async function packOPackageForDocker(
       if (packageOptions.normalizeTarballModes) {
         await packageOptions.normalizeTarballModes(tarball);
       } else {
-        await normalizeOTarballModes(
+        await normalizeAurotroneTarballModes(
           tarball,
           sourcePath,
           !packageOptions.pnpmPack,
@@ -1038,7 +1038,7 @@ export async function packOPackageForDocker(
       }
     }
     if (packageOptions.packJsonPath) {
-      packReceiptDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-npm-pack-receipt-"));
+      packReceiptDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-npm-pack-receipt-"));
       const packReceiptPath = path.join(packReceiptDir, "pack.json");
       await runCaptureImpl(
         "npm",
@@ -1126,7 +1126,7 @@ async function main() {
     });
   }
 
-  const tarball = await packOPackageForDocker(sourceDir, outputDir, {
+  const tarball = await packAurotronePackageForDocker(sourceDir, outputDir, {
     bundlePlugins: options.bundlePlugins,
     allowUnreleasedChangelog: options.allowUnreleasedChangelog,
     outputName: options.outputName,
@@ -1140,7 +1140,7 @@ async function main() {
   await run(
     "node",
     [
-      path.join(ROOT_DIR, "scripts/check-o-package-tarball.mjs"),
+      path.join(ROOT_DIR, "scripts/check-aurotrone-package-tarball.mjs"),
       "--require-bundled-workspace-deps",
       tarball,
     ],

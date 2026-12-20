@@ -13,4 +13,4 @@ aurotrone gateway restart
 Set `MISTRAL_API_KEY`, then select a `mistral/*` model or configure Mistral for
 media transcription, realtime transcription, or memory embeddings.
 
-See <https://docs.o.ai/providers/mistral> for setup and configuration.
+See <https://docs.aurotrone.ai/providers/mistral> for setup and configuration.

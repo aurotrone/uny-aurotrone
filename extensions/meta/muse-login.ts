@@ -1,10 +1,10 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { stripVTControlCharacters } from "node:util";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import type { ProviderAuthContext, ProviderAuthResult } from "o/plugin-sdk/provider-auth";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import type { ProviderAuthContext, ProviderAuthResult } from "aurotrone/plugin-sdk/provider-auth";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const DEFAULT_MODEL = "meta/muse-spark-1.3";
 const INSTALL_COMMAND = "curl -fsSL https://dev.meta.ai/install.sh | bash";

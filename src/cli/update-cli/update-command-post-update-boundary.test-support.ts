@@ -364,7 +364,7 @@ export function registerBoundaryFinalizationControls({
           ? new GatewayServiceAuthorityError(new Error("native authority revoked"))
           : new Error("native verification failed after stop");
       const originalService = {
-        ...serviceFixture("/tmp/o-update"),
+        ...serviceFixture("/tmp/aurotrone-update"),
         serviceEnv: env,
       };
       const legacy =

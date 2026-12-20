@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { isPidAlive, runUtf8CommandWithTimeout } from "o/plugin-sdk/process-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { isPidAlive, runUtf8CommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import { createMemoryCliHarness } from "./memory-cli.test-support.js";
 import { readMemoryStats } from "./memory-stats.js";
 import { installTmpDirHarness } from "./test-helpers.js";
 
-const { getDbPath, getTmpDir } = installTmpDirHarness({ prefix: "o-memory-stats-" });
+const { getDbPath, getTmpDir } = installTmpDirHarness({ prefix: "aurotrone-memory-stats-" });
 
 const readStats = (dbPath: string) => readMemoryStats({ dbPath }, "main");
 const transport = vi.hoisted(() => ({
@@ -18,8 +18,8 @@ const transport = vi.hoisted(() => ({
   pending: new Set<Promise<unknown>>(),
 }));
 
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/process-runtime")>();
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>();
   return {
     ...actual,
     runUtf8CommandWithTimeout: vi.fn<typeof actual.runUtf8CommandWithTimeout>((argv, options) => {
@@ -92,7 +92,7 @@ it("stats preserves agent scope and takes no custody", async () => {
   const { compilerOptions }: { compilerOptions: { paths: Record<string, string[]> } } = JSON.parse(
     await fs.readFile(configUrl, "utf8"),
   );
-  delete compilerOptions.paths["o/plugin-sdk/*"];
+  delete compilerOptions.paths["aurotrone/plugin-sdk/*"];
   for (const [specifier, targets] of Object.entries(compilerOptions.paths)) {
     compilerOptions.paths[specifier] = targets.map((target) =>
       fileURLToPath(new URL(target, configUrl)),

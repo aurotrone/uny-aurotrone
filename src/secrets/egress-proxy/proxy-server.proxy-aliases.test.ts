@@ -81,7 +81,7 @@ describe.skipIf(process.platform === "win32" || !hasCurl())(
       }
       auditEvents = [];
       originRequests = [];
-      caDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-egress-alias-test-"));
+      caDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-egress-alias-test-"));
       tempDirs.push(caDir);
       proxy = await startSecretEgressProxyServer({
         caDir,

@@ -7,7 +7,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 describe("npm verifier command execution", () => {
   it("trims successful command output", () => {
-    const root = tempDirs.make("o-npm-verify-exec-");
+    const root = tempDirs.make("aurotrone-npm-verify-exec-");
 
     expect(
       runNpmVerifyCommand(
@@ -22,7 +22,7 @@ describe("npm verifier command execution", () => {
   });
 
   it("bounds hung commands even when they ignore SIGTERM", () => {
-    const root = tempDirs.make("o-npm-verify-exec-");
+    const root = tempDirs.make("aurotrone-npm-verify-exec-");
     const startedAt = Date.now();
 
     expect(() =>
@@ -39,7 +39,7 @@ describe("npm verifier command execution", () => {
   });
 
   it("bounds buffered command output", () => {
-    const root = tempDirs.make("o-npm-verify-exec-");
+    const root = tempDirs.make("aurotrone-npm-verify-exec-");
 
     expect(() =>
       runNpmVerifyCommand(
@@ -54,7 +54,7 @@ describe("npm verifier command execution", () => {
   });
 
   it("rejects malformed command limit environment values", () => {
-    const root = tempDirs.make("o-npm-verify-exec-");
+    const root = tempDirs.make("aurotrone-npm-verify-exec-");
 
     withEnv({ AUROTRONE_NPM_VERIFY_COMMAND_TIMEOUT_MS: "5m" }, () => {
       expect(() =>

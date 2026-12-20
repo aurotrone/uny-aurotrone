@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resetSessionControllerStorageForTest } from "../../sessions/session-controller-storage-reset.test-support.js";
 
-const REPLY_RUN_STATE_KEY = Symbol.for("o.sessionControllers");
+const REPLY_RUN_STATE_KEY = Symbol.for("aurotrone.sessionControllers");
 
 afterEach(() => {
   resetSessionControllerStorageForTest();

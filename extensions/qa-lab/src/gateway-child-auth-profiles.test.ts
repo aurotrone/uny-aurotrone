@@ -1,13 +1,13 @@
 import { lstat, mkdir, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { loadAuthProfileStoreForRuntimeAsync } from "o/plugin-sdk/provider-auth";
-import { resolveSecretRefValues, type SecretRef } from "o/plugin-sdk/secret-ref-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { loadAuthProfileStoreForRuntimeAsync } from "aurotrone/plugin-sdk/provider-auth";
+import { resolveSecretRefValues, type SecretRef } from "aurotrone/plugin-sdk/secret-ref-runtime";
 import {
-  closeOAgentDatabasesAsync,
-  closeOStateDatabaseAsync,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneStateDatabaseAsync,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createQaGatewaySetupHarness } from "./gateway-child-setup.test-support.js";
 import {
@@ -32,8 +32,8 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await setup.cleanup();
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   await tempDirs.cleanup();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
@@ -44,7 +44,7 @@ async function readProfiles(root: string, agentId: string) {
 }
 
 async function expectStaged(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   root: string,
   id: string,
   credential: { provider: string; type: string; [key: string]: unknown },
@@ -63,7 +63,7 @@ async function expectStaged(
   }
 }
 
-function assertCodexAuth(cfg: OConfig, env: NodeJS.ProcessEnv = {}) {
+function assertCodexAuth(cfg: AurotroneConfig, env: NodeJS.ProcessEnv = {}) {
   return assertQaLiveCodexAuthAvailable({
     cfg,
     env,
@@ -72,7 +72,7 @@ function assertCodexAuth(cfg: OConfig, env: NodeJS.ProcessEnv = {}) {
   });
 }
 
-function stageLive(env: NodeJS.ProcessEnv, cfg: OConfig = {}) {
+function stageLive(env: NodeJS.ProcessEnv, cfg: AurotroneConfig = {}) {
   return stageQaLiveApiKeyProfiles({ cfg, stateDir, providerIds: ["openai"], env });
 }
 
@@ -222,7 +222,7 @@ describe("QA Gateway auth profile staging", () => {
       cfg: {
         models: { providers: { openai: { baseUrl: "https://proxy.example.test/v1", models: [] } } },
       },
-      env: { CODEX_HOME: path.join(os.tmpdir(), "missing-o-codex-home") },
+      env: { CODEX_HOME: path.join(os.tmpdir(), "missing-aurotrone-codex-home") },
     },
     {
       name: "forced Codex API-key fallback",
@@ -249,7 +249,7 @@ describe("QA Gateway auth profile staging", () => {
     ]);
 
     await expect(
-      lstat(path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite")),
+      lstat(path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite")),
     ).rejects.toThrow(/ENOENT/);
   });
 });
@@ -268,7 +268,7 @@ describe("QA Gateway SecretRef provider policy", () => {
         provider: "qa_fixture",
         id: source === "file" ? "/key" : "QA_FIXTURE_API_KEY",
       };
-      const secretProviders: NonNullable<NonNullable<OConfig["secrets"]>["providers"]> = {
+      const secretProviders: NonNullable<NonNullable<AurotroneConfig["secrets"]>["providers"]> = {
         unused: { source: "env", allowlist: ["UNRELATED_SECRET"] },
       };
       if (source !== "env-default") {
@@ -277,7 +277,7 @@ describe("QA Gateway SecretRef provider policy", () => {
             ? { source: "env", allowlist: [ref.id] }
             : { source: "file", path: path.relative(process.cwd(), secretPath), mode: "json" };
       }
-      const sourceConfig: OConfig = {
+      const sourceConfig: AurotroneConfig = {
         secrets: {
           defaults: { env: "qa_fixture" },
           providers: secretProviders,
@@ -330,7 +330,7 @@ describe("QA Gateway SecretRef provider policy", () => {
     const root = await tempDirs.makeTempDir("qa-secretref-policy-");
     const sourcePath = path.join(root, "source.json");
     const ref: SecretRef = { source: "env", provider: "headers", id: "QA_HEADER_API_KEY" };
-    const sourceConfig: OConfig = {
+    const sourceConfig: AurotroneConfig = {
       secrets: { providers: { headers: { source: "env", allowlist: [] } } },
       models: {
         providers: {

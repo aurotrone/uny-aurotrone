@@ -1,8 +1,8 @@
 import type { ChannelApprovalCapability } from "../channels/plugins/types.adapters.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export function canChannelEnforcePluginReviewerPolicy(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   channel: string,
   capability:
     | Pick<ChannelApprovalCapability, "supportsScopedPluginApprovalApprovers">

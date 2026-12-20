@@ -179,7 +179,7 @@ describe("AcpSessionManager turn results", () => {
   );
 
   it("does not replay a submitted parented prompt after an early runtime exit", async () => {
-    await withStateDirEnv("o-acp-manager-", async () => {
+    await withStateDirEnv("aurotrone-acp-manager-", async () => {
       const state = setupRuntime();
       parentSession(state.sessionKey, state.sessionMeta);
       const startTurn = state.start(() => ({
@@ -198,7 +198,7 @@ describe("AcpSessionManager turn results", () => {
   it.each(["completed", "cancelled"] as const)(
     "drains parented output before publishing the %s terminal result",
     async (status) => {
-      await withStateDirEnv("o-acp-manager-", async () => {
+      await withStateDirEnv("aurotrone-acp-manager-", async () => {
         const state = setupRuntime();
         parentSession(state.sessionKey, state.sessionMeta);
         const closed = createDeferred();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import {
   resolveBlockStreamingChunking,
   resolveEffectiveBlockStreamingConfig,
@@ -7,7 +7,7 @@ import {
 
 describe("resolveEffectiveBlockStreamingConfig", () => {
   it.each([64, 1800])("applies ACP maxChunkChars=%i while preserving bounds", (maxChunkChars) => {
-    const cfg: OConfig =
+    const cfg: AurotroneConfig =
       maxChunkChars === 64 ? {} : { channels: { discord: { textChunkLimit: 4096 } } };
     const baseChunking = resolveBlockStreamingChunking(cfg, "discord");
     const resolved = resolveEffectiveBlockStreamingConfig({
@@ -48,7 +48,7 @@ describe("resolveEffectiveBlockStreamingConfig", () => {
           blockStreamingChunk: { minChars: 1, maxChars: 4000, breakPreference: "paragraph" },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(resolveEffectiveBlockStreamingConfig({ cfg, provider: "imessage" })).toMatchObject({
       chunking: { flushOnParagraph: true },
@@ -68,7 +68,7 @@ describe("resolveEffectiveBlockStreamingConfig", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(
       resolveEffectiveBlockStreamingConfig({ cfg, provider: "imessage" }).coalescing,

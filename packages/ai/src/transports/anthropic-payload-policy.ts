@@ -154,7 +154,7 @@ function supportsProfileCacheRetention(
   const managed = profile === "transport";
   if (
     model.api !== "anthropic-messages" &&
-    !(managed && model.api === "o-anthropic-messages-transport")
+    !(managed && model.api === "aurotrone-anthropic-messages-transport")
   ) {
     return false;
   }

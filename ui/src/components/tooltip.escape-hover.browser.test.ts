@@ -9,7 +9,7 @@ it("keeps an escaped preview closed when hiding exposes its hovered trigger", as
   const rich = element("div", { textContent: "Preview details", tabIndex: 0 });
   rich.slot = "content";
   rich.style.cssText = "width:160px;height:100px";
-  const tooltip = element("o-tooltip", { delay: 0, openOnClick: true }, trigger, rich);
+  const tooltip = element("aurotrone-tooltip", { delay: 0, openOnClick: true }, trigger, rich);
   const outside = element("button", { textContent: "Outside" });
   outside.style.cssText = "position:fixed;left:0;top:0";
   document.body.append(tooltip, outside);

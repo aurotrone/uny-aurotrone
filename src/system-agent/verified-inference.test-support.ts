@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { InstalledPluginIndexRecord } from "../plugins/installed-plugin-index.js";
 import * as pluginRegistrySnapshot from "../plugins/plugin-registry-snapshot.js";
 import * as pluginArtifactIdentity from "../plugins/plugin-runtime-artifact-identity.js";
@@ -26,7 +26,7 @@ export function pluginRecord(
     startup: { sidecar: false, memory: false, agentHarnesses: [] },
     compat: [],
     rootDir,
-    manifestPath: `${rootDir}/o.plugin.json`,
+    manifestPath: `${rootDir}/aurotrone.plugin.json`,
     manifestHash: `${pluginId}-manifest-v1`,
     source: `${rootDir}/index.js`,
     packageName: `@aurotrone/${pluginId}`,
@@ -47,7 +47,7 @@ export const codexRuntimeArtifactAuth = {
   runtimeArtifactId: "codex-app-server",
 } as const;
 
-export function config(model = "openai/gpt-5.5@openai:verified"): OConfig {
+export function config(model = "openai/gpt-5.5@openai:verified"): AurotroneConfig {
   return {
     agents: { defaults: { model } },
     auth: {

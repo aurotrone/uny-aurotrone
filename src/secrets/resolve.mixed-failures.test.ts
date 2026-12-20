@@ -22,7 +22,7 @@ describe.each(["env", "file", "exec", "store"] as const)("%s mixed failures", (s
       let provider: SecretProviderConfig;
       let command: string | undefined;
       if (source === "file" || source === "exec") {
-        const root = tempDirs.make("o-mixed-secret-failures-");
+        const root = tempDirs.make("aurotrone-mixed-secret-failures-");
         const filePath = path.join(root, source === "file" ? "secrets.json" : "resolve.sh");
         if (source === "file") {
           await fs.writeFile(filePath, JSON.stringify(values), { mode: 0o600 });

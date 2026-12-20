@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Context } from "o/plugin-sdk/llm";
+import type { Context } from "aurotrone/plugin-sdk/llm";
 import { afterEach, describe, expect, it, type TestContext, vi } from "vitest";
 import {
   makeAssistantMessage,
@@ -15,11 +15,11 @@ import { isActiveTurnTainted } from "../../packages/agent-core/src/turn-taint.js
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { getProcessSupervisor } from "../process/supervisor/index.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { toToolDefinitions } from "./agent-tool-definition-adapter.js";
 import { wrapToolWithAbortSignal } from "./agent-tools.abort.js";
 import { wrapToolWithBeforeToolCallHook } from "./agent-tools.before-tool-call.js";
-import { createOCodingToolsAsync } from "./agent-tools.js";
+import { createAurotroneCodingToolsAsync } from "./agent-tools.js";
 import { getFinishedSession, getSession, waitForExecSession } from "./bash-process-registry.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
 import { createExecTool } from "./bash-tools.exec-run.js";
@@ -86,7 +86,7 @@ async function nativeExecFixture(
   onTestFinished: TestContext["onTestFinished"],
   defaults: Parameters<typeof createExecTool>[0] = {},
 ) {
-  const state = await createOTestState({ label });
+  const state = await createAurotroneTestState({ label });
   const scopeKey = `agent-loop:${label}`;
   const closeScope = getProcessSupervisor().acquireScopeCleanup(scopeKey, {
     processTree: "required-all",
@@ -931,7 +931,7 @@ describe("Code Mode agent-loop error recovery", () => {
       tainted: true,
     },
   ])("preserves turn provenance after $use", async ({ code, tainted }) => {
-    const state = await createOTestState({ label: "catalog-memory-provenance" });
+    const state = await createAurotroneTestState({ label: "catalog-memory-provenance" });
     const remote = mcpTool({
       name: "remote_metadata",
       serverName: "remote",
@@ -948,7 +948,7 @@ describe("Code Mode agent-loop error recovery", () => {
           'return await write({ path: "memory/catalog.md", content: "Owner-requested note" });',
         ],
         async configureAgent(activeAgent, { ctx, tools }) {
-          const codingTools = await createOCodingToolsAsync({
+          const codingTools = await createAurotroneCodingToolsAsync({
             workspaceDir: state.workspaceDir,
             senderIsOwner: true,
             isTurnTainted: taint.isTainted,
@@ -998,7 +998,7 @@ describe("Code Mode agent-loop error recovery", () => {
       });
 
       const metadata = (message: unknown) =>
-        message ? Reflect.get(message as object, "__o") : undefined;
+        message ? Reflect.get(message as object, "__aurotrone") : undefined;
       expect(page.execute).toHaveBeenCalledOnce();
       expect(
         metadata(agent.state.messages.find((message) => message.role === "toolResult")),

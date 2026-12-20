@@ -13,10 +13,10 @@ import type { CronService } from "../../cron/service.js";
 import { loadCronStore, saveCronStore } from "../../cron/store.js";
 import { cronStoreKey } from "../../cron/store/key.js";
 import type { CronRunHistoryWrite } from "../../cron/store/run-history.types.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureUserProfilesSchema } from "../../state/user-profiles-schema.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { roleClient, rolePolicyConfig } from "../session-sharing.test-utils.js";
 import {
@@ -97,7 +97,7 @@ async function withCronHistory(
     scheduled?: boolean;
   } = {},
 ) {
-  await withOTestState(profileState, async (state) => {
+  await withAurotroneTestState(profileState, async (state) => {
     const agentId = options.agentId ?? "main";
     const cfg = {
       ...rolePolicyConfig(),
@@ -368,7 +368,7 @@ describe("cron.runs session visibility", () => {
             job.payload = { kind: "systemEvent", text: "visibility fixture" };
           }
           await saveCronStore(storePath, store);
-          runOStateWriteTransaction(({ db }) => {
+          runAurotroneStateWriteTransaction(({ db }) => {
             if (sqlOwner) {
               db.prepare(
                 "UPDATE cron_jobs SET agent_id = ? WHERE store_key = ? AND job_id = ?",

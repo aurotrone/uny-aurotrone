@@ -2,13 +2,13 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import "./dynamic-tool-build.test-support.js";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createOCodingTools, type AnyAgentTool } from "o/plugin-sdk/agent-harness";
+import { createAurotroneCodingTools, type AnyAgentTool } from "aurotrone/plugin-sdk/agent-harness";
 import {
   embeddedAgentLog,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
   wrapToolWithBeforeToolCallHook,
-} from "o/plugin-sdk/agent-harness-runtime";
-import type { ToolGrantOptions } from "o/plugin-sdk/agent-harness-tool-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { ToolGrantOptions } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
 import {
   createMockPluginRegistry,
   createOutboundTestPlugin,
@@ -19,15 +19,15 @@ import {
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
   withAdmittedSessionTurnForTest,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { isCodexDynamicToolCallable } from "./dynamic-tool-availability.js";
 import { registerCodexCompletionCommandTest } from "./dynamic-tool-build.completion.test-support.js";
 import {
   disableCodexPluginThreadConfig,
   resolveCodexAppServerExecutionCwd,
-  resolveCodexExternalSandboxPolicyForOSandbox,
+  resolveCodexExternalSandboxPolicyForAurotroneSandbox,
   resolveCodexSandboxEnvironmentSelection,
   shouldEnableCodexAppServerNativeToolSurface,
 } from "./dynamic-tool-build.js";
@@ -63,7 +63,7 @@ let workspaceDir: string;
 let params: EmbeddedRunAttemptParams & ToolGrantOptions;
 const hostCapabilityClosers: Array<() => void> = [];
 
-type ToolOptions = Parameters<typeof createOCodingTools>[0];
+type ToolOptions = Parameters<typeof createAurotroneCodingTools>[0];
 const retainedOwnerConfig = {
   agents: {
     entries: {
@@ -114,7 +114,7 @@ function mockTools(names: string[] = [], extra: AnyAgentTool[] = []) {
 
 function realTools(...names: string[]) {
   setCodexTestToolFactory(params, (options) =>
-    createOCodingTools(options).filter((tool) => names.includes(tool.name)),
+    createAurotroneCodingTools(options).filter((tool) => names.includes(tool.name)),
   );
 }
 
@@ -201,10 +201,10 @@ it.each([true, false])("requires native paired-node execution: %s", async (nativ
   if (native) {
     await declareWebChatSource(params);
   }
-  const factory = vi.fn((options: Parameters<typeof createOCodingTools>[0]) =>
+  const factory = vi.fn((options: Parameters<typeof createAurotroneCodingTools>[0]) =>
     native
       ? [
-          ...createOCodingTools(options).filter((tool) => tool.name === "message"),
+          ...createAurotroneCodingTools(options).filter((tool) => tool.name === "message"),
           createRuntimeDynamicTool("paired_host_plugin"),
         ]
       : [createRuntimeDynamicTool("exec")],
@@ -234,7 +234,7 @@ it.each([true, false])("requires native paired-node execution: %s", async (nativ
         includeBaseCodingTools: false,
         includeShellTools: false,
         includeChannelTools: true,
-        includeOTools: true,
+        includeAurotroneTools: true,
         includePluginTools: true,
       },
     }),
@@ -362,13 +362,13 @@ it.each([
 it("maps sandbox exec-server cwd through the remote workspace mapping", () => {
   expect(
     resolveCodexAppServerExecutionCwd({
-      effectiveCwd: "/Users/kevinlin/code/o",
-      environment: { id: "sandbox-1", cwd: "/Users/kevinlin/code/o/sandbox" } as never,
+      effectiveCwd: "/Users/kevinlin/code/aurotrone",
+      environment: { id: "sandbox-1", cwd: "/Users/kevinlin/code/aurotrone/sandbox" } as never,
       nativeToolSurfaceEnabled: true,
-      localWorkspaceRoot: "/Users/kevinlin/code/o",
-      remoteWorkspaceRoot: "/home/oai/o-workspaces",
+      localWorkspaceRoot: "/Users/kevinlin/code/aurotrone",
+      remoteWorkspaceRoot: "/home/oai/aurotrone-workspaces",
     }),
-  ).toBe("/home/oai/o-workspaces/sandbox");
+  ).toBe("/home/oai/aurotrone-workspaces/sandbox");
 });
 
 it.each([true, false])("uses native images when native=%s", async (nativeToolSurfaceEnabled) => {
@@ -687,7 +687,7 @@ it.each([
   ["Podman", "bridge", "enabled"],
 ])("maps %s network %s into Codex external sandbox policy", (backendId, network, networkAccess) => {
   expect(
-    resolveCodexExternalSandboxPolicyForOSandbox({
+    resolveCodexExternalSandboxPolicyForAurotroneSandbox({
       enabled: true,
       backendId,
       docker: { network },
@@ -954,7 +954,7 @@ it("preserves turn taint across exposed Codex writes and edits after a network t
   });
   params.isTurnTainted = () => turnTainted;
   setCodexTestToolFactory(params, (options) => {
-    const filesystemTools = createOCodingTools(options).filter((tool) =>
+    const filesystemTools = createAurotroneCodingTools(options).filter((tool) =>
       ["write", "edit"].includes(tool.name),
     );
     const networkTool = wrapToolWithBeforeToolCallHook(

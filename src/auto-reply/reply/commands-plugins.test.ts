@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { buildPluginCapabilityConsentReview } from "../../plugins/capability-summary.js";
 import { recordInstalledPluginIndexInstallOwner } from "../../plugins/installed-plugin-index-install-owner.js";
 import { ManagedPluginLifecycleError } from "../../plugins/management-lifecycle-error.js";
@@ -14,7 +14,7 @@ const readConfigFileSnapshotMock = vi.hoisted(() => vi.fn());
 const loadPluginMetadataSnapshotMock = vi.hoisted(() => vi.fn());
 const validateConfigObjectWithPluginsMock = vi.hoisted(() => vi.fn());
 const replaceConfigFileMock = vi.hoisted(() =>
-  vi.fn(async (_params: { nextConfig: OConfig; afterWrite: unknown }) => undefined),
+  vi.fn(async (_params: { nextConfig: AurotroneConfig; afterWrite: unknown }) => undefined),
 );
 const buildPluginRegistrySnapshotReportMock = vi.hoisted(() => vi.fn());
 const withPluginDiagnosticsReportForInspectionMock = vi.hoisted(() =>
@@ -51,7 +51,7 @@ vi.mock("../../config/config.js", () => ({
   replaceConfigFile: replaceConfigFileMock,
   transformConfigFileWithRetry: async (params: {
     afterWrite?: unknown;
-    transform: (currentConfig: OConfig) => Promise<{ nextConfig: OConfig }>;
+    transform: (currentConfig: AurotroneConfig) => Promise<{ nextConfig: AurotroneConfig }>;
   }) => {
     const snapshot = (await readConfigFileSnapshotMock()) as ConfigSnapshotMock;
     const transformed = await params.transform(structuredClone(snapshot.sourceConfig ?? {}));
@@ -76,7 +76,7 @@ vi.mock("../../plugins/status.js", () => ({
   formatPluginCompatibilityNotice: vi.fn(() => "ok"),
 }));
 
-const buildCfg = (): OConfig => ({
+const buildCfg = (): AurotroneConfig => ({
   plugins: { enabled: true },
   commands: { text: true, plugins: true },
 });
@@ -358,7 +358,7 @@ describe("handlePluginsCommand", () => {
     await withEnvAsync({ AUROTRONE_NIX_MODE: "1" }, async () => {
       const result = await runWrite("/plugins enable superpowers");
       expect(result?.reply?.text).toContain("AUROTRONE_NIX_MODE=1");
-      expect(result?.reply?.text).toContain("nix-o#quick-start");
+      expect(result?.reply?.text).toContain("nix-aurotrone#quick-start");
       expectNoMutation(true);
     });
   });

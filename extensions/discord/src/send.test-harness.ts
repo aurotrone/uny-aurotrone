@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
-import type { MockFn } from "o/plugin-sdk/plugin-test-runtime";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import type { MockFn } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { vi } from "vitest";
 import { RequestClient } from "./internal/rest.js";
 

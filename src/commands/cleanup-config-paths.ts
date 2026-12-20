@@ -2,7 +2,7 @@ import path from "node:path";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { listAgentEntriesWithSource } from "../agents/agent-roster.js";
 import { containsEnvVarReference, resolveConfigEnvVars } from "../config/env-substitution.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveUserPath } from "../infra/home-dir.js";
 import { formatConcreteConfigPath } from "../shared/dot-path.js";
 import { isAnchoredCleanupPath } from "./cleanup-path-shape.js";
@@ -56,7 +56,7 @@ function optionalRecord(value: unknown, field: string): Record<string, unknown> 
 }
 
 /** Admit only path facts independent of the cleanup process before inventory discovery. */
-export function admitRetainedConfigPaths(config: OConfig) {
+export function admitRetainedConfigPaths(config: AurotroneConfig) {
   const agents = optionalRecord(config.agents, "agents");
   const defaults = optionalRecord(agents?.defaults, "agents.defaults");
   if (
@@ -152,7 +152,7 @@ export function admitRetainedConfigPaths(config: OConfig) {
   return { sessionStore: store, secretPaths: listRetainedSecretFileProviderPaths(config) };
 }
 
-function listRetainedSecretFileProviderPaths(config: Pick<OConfig, "secrets">): string[] {
+function listRetainedSecretFileProviderPaths(config: Pick<AurotroneConfig, "secrets">): string[] {
   const invalid = (field: string, expected: string): never => {
     throw new Error(
       `Cannot verify retained secret provider field ${field}: expected ${expected}. Fix this configuration field before removing a workspace.`,

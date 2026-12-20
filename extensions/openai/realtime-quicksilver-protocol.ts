@@ -1,5 +1,5 @@
-import { rawDataToString } from "o/plugin-sdk/realtime-voice-provider";
-import { asOptionalObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { rawDataToString } from "aurotrone/plugin-sdk/realtime-voice-provider";
+import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { RawData } from "ws";
 import type { OpenAIRealtimeHost } from "./realtime-host.js";
 import {

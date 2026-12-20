@@ -131,7 +131,7 @@ export async function runImmutableBuild(params: {
       await fs.chown(dir, account.uid, account.gid);
     }
   }
-  const unit = `o-build-${randomUUID()}.service`;
+  const unit = `aurotrone-build-${randomUUID()}.service`;
   const controlGroup = `/system.slice/${unit}`;
   const worker = resolveRuntimeProcessEntrypointUrl("immutableBuild");
   const resolver = JSON.stringify((await fs.realpath("/etc/resolv.conf")).replaceAll("%", "%%"));

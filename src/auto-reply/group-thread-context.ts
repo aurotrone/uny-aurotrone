@@ -32,7 +32,7 @@ type GroupThreadScope = {
 };
 
 const turns = resolveGlobalSingleton(
-  Symbol.for("o.groupThreadContext"),
+  Symbol.for("aurotrone.groupThreadContext"),
   () => new AsyncLocalStorage<GroupThreadScope & { active: boolean }>(),
 );
 
@@ -46,7 +46,7 @@ type ToolReplyCapture = {
   source?: ToolReplySource;
 };
 const toolReplies = resolveGlobalSingleton(
-  Symbol.for("o.groupThreadToolReplies"),
+  Symbol.for("aurotrone.groupThreadToolReplies"),
   () => new AsyncLocalStorage<ToolReplyCapture>(),
 );
 

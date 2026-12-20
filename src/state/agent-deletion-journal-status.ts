@@ -121,7 +121,7 @@ export function prepareAgentDeletionJournalStatus(statePath: string, agentId: st
 }
 
 const pendingLoads = resolveGlobalSingleton(
-  Symbol.for("o.agentDeletionJournalStatusLoads"),
+  Symbol.for("aurotrone.agentDeletionJournalStatusLoads"),
   () => new Map<string, Promise<AgentDeletionJournalStatus>>(),
 );
 

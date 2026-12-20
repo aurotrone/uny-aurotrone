@@ -10,13 +10,13 @@ import type { SandboxContext } from "./sandbox/types.js";
 const sandbox = (overrides: Partial<SandboxContext> = {}) =>
   createSandboxTestContext({
     overrides: {
-      workspaceDir: "/tmp/o-sandbox",
+      workspaceDir: "/tmp/aurotrone-sandbox",
       workspaceAccess: "none",
       browserAllowHostControl: true,
       browser: {
         bridgeUrl: "http://localhost:9222",
         noVncUrl: "http://localhost:6080",
-        containerName: "o-sbx-browser-test",
+        containerName: "aurotrone-sbx-browser-test",
       },
       ...overrides,
     },
@@ -30,7 +30,7 @@ const blocked = {
 };
 const promptInfo = {
   enabled: true,
-  workspaceDir: "/tmp/o-sandbox",
+  workspaceDir: "/tmp/aurotrone-sandbox",
   containerWorkspaceDir: "/workspace",
   workspaceAccess: "none",
   agentWorkspaceMount: undefined,

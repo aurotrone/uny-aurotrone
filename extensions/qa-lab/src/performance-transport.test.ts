@@ -58,7 +58,7 @@ it(
     expect(transport).toBeDefined();
     let stopped = false;
     cleanups.push(() => (stopped ? Promise.resolve() : transport!.stop()));
-    const cli = path.join(root, "o.mjs");
+    const cli = path.join(root, "aurotrone.mjs");
     await fs.writeFile(
       cli,
       `

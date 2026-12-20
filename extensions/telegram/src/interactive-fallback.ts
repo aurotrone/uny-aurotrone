@@ -10,12 +10,12 @@ import {
   type MessagePresentation,
   type MessagePresentationInteractiveBlock,
   type MessagePresentationTableBlock,
-} from "o/plugin-sdk/interactive-runtime";
+} from "aurotrone/plugin-sdk/interactive-runtime";
 import {
   copyReplyPayloadMetadata,
   resolveAskUserQuestionOptionIndices,
   type ReplyPayload,
-} from "o/plugin-sdk/reply-payload";
+} from "aurotrone/plugin-sdk/reply-payload";
 import {
   appendTelegramDroppedControlFallback,
   buildTelegramPresentationButtons,

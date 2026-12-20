@@ -1,22 +1,22 @@
 import CoreLocation
 import Foundation
-import OKit
+import AurotroneKit
 
-struct OCameraSnapResult: Encodable, Sendable {
+struct AurotroneCameraSnapResult: Encodable, Sendable {
     let format: String
     let base64: String
     let width: Int
     let height: Int
 }
 
-struct OCameraClipResult: Encodable, Sendable {
+struct AurotroneCameraClipResult: Encodable, Sendable {
     let format: String
     let base64: String
     let durationMs: Int
     let hasAudio: Bool
 }
 
-struct OCameraDeviceInfo: Codable, Sendable {
+struct AurotroneCameraDeviceInfo: Codable, Sendable {
     var id: String
     var name: String
     var position: String
@@ -24,13 +24,13 @@ struct OCameraDeviceInfo: Codable, Sendable {
 }
 
 protocol CameraServicing: Sendable {
-    func listDevices() async -> [OCameraDeviceInfo]
+    func listDevices() async -> [AurotroneCameraDeviceInfo]
     func snap(
-        params: OCameraSnapParams,
-        defaultFacing: OCameraFacing) async throws -> OCameraSnapResult
+        params: AurotroneCameraSnapParams,
+        defaultFacing: AurotroneCameraFacing) async throws -> AurotroneCameraSnapResult
     func clip(
-        params: OCameraClipParams,
-        defaultFacing: OCameraFacing) async throws -> OCameraClipResult
+        params: AurotroneCameraClipParams,
+        defaultFacing: AurotroneCameraFacing) async throws -> AurotroneCameraClipResult
 }
 
 protocol ScreenRecordingServicing: Sendable {
@@ -48,11 +48,11 @@ protocol LocationServicing: Sendable {
     func accuracyAuthorization() -> CLAccuracyAuthorization
     func authorizationSnapshot() -> LocationAuthorizationSnapshot
     func ensureAuthorization(
-        mode: OLocationMode,
+        mode: AurotroneLocationMode,
         isCurrent: @MainActor () -> Bool) async -> CLAuthorizationStatus
     func currentLocation(
-        params: OLocationGetParams,
-        desiredAccuracy: OLocationAccuracy,
+        params: AurotroneLocationGetParams,
+        desiredAccuracy: AurotroneLocationAccuracy,
         maxAgeMs: Int?,
         timeoutMs: Int?) async throws -> CLLocation
     func setBackgroundLocationUpdatesEnabled(_ enabled: Bool)
@@ -64,46 +64,46 @@ protocol LocationServicing: Sendable {
 
 @MainActor
 protocol DeviceStatusServicing: Sendable {
-    func status() async throws -> ODeviceStatusPayload
-    func info() -> ODeviceInfoPayload
+    func status() async throws -> AurotroneDeviceStatusPayload
+    func info() -> AurotroneDeviceInfoPayload
 }
 
 protocol PhotosServicing: Sendable {
-    func latest(params: OPhotosLatestParams) async throws -> OPhotosLatestPayload
+    func latest(params: AurotronePhotosLatestParams) async throws -> AurotronePhotosLatestPayload
 }
 
 protocol ContactsServicing: Sendable {
-    func search(params: OContactsSearchParams) async throws -> OContactsSearchPayload
-    func add(params: OContactsAddParams) async throws -> OContactsAddPayload
+    func search(params: AurotroneContactsSearchParams) async throws -> AurotroneContactsSearchPayload
+    func add(params: AurotroneContactsAddParams) async throws -> AurotroneContactsAddPayload
 }
 
 protocol CalendarServicing: Sendable {
-    func events(params: OCalendarEventsParams) async throws -> OCalendarEventsPayload
-    func add(params: OCalendarAddParams) async throws -> OCalendarAddPayload
+    func events(params: AurotroneCalendarEventsParams) async throws -> AurotroneCalendarEventsPayload
+    func add(params: AurotroneCalendarAddParams) async throws -> AurotroneCalendarAddPayload
 }
 
 protocol RemindersServicing: Sendable {
-    func list(params: ORemindersListParams) async throws -> ORemindersListPayload
-    func add(params: ORemindersAddParams) async throws -> ORemindersAddPayload
+    func list(params: AurotroneRemindersListParams) async throws -> AurotroneRemindersListPayload
+    func add(params: AurotroneRemindersAddParams) async throws -> AurotroneRemindersAddPayload
 }
 
 protocol MotionServicing: Sendable {
-    func activities(params: OMotionActivityParams) async throws -> OMotionActivityPayload
-    func pedometer(params: OPedometerParams) async throws -> OPedometerPayload
+    func activities(params: AurotroneMotionActivityParams) async throws -> AurotroneMotionActivityPayload
+    func pedometer(params: AurotronePedometerParams) async throws -> AurotronePedometerPayload
 }
 
-typealias WatchMessagingStatus = OWatchStatusPayload
+typealias WatchMessagingStatus = AurotroneWatchStatusPayload
 
 struct WatchExecApprovalResolveEvent: Codable, Equatable, Sendable {
     var replyId: String
     var approvalId: String
     var gatewayStableID: String?
-    var decision: OWatchExecApprovalDecision
+    var decision: AurotroneWatchExecApprovalDecision
     var sentAtMs: Int64?
     var transport: String
 }
 
-typealias WatchExecApprovalSnapshotRequestItem = OWatchExecApprovalSnapshotRequestItem
+typealias WatchExecApprovalSnapshotRequestItem = AurotroneWatchExecApprovalSnapshotRequestItem
 
 struct WatchExecApprovalSnapshotRequestEvent: Equatable, Sendable {
     var requestId: String
@@ -121,7 +121,7 @@ struct WatchAppSnapshotRequestEvent: Equatable, Sendable {
 
 struct WatchAppCommandEvent: Codable, Equatable, Sendable {
     var commandId: String
-    var command: OWatchAppCommand
+    var command: AurotroneWatchAppCommand
     var sessionKey: String?
     var gatewayStableID: String?
     var text: String?
@@ -129,15 +129,15 @@ struct WatchAppCommandEvent: Codable, Equatable, Sendable {
     var transport: String
 }
 
-typealias WatchNotificationSendResult = OWatchNotifyPayload
+typealias WatchNotificationSendResult = AurotroneWatchNotifyPayload
 
 protocol WatchMessagingServicing: AnyObject, Sendable {
     func status() async -> WatchMessagingStatus
     func setStatusHandler(_ handler: (@Sendable (WatchMessagingStatus) -> Void)?)
     func setChatDeliveryHandler(
-        _ handler: (@Sendable (OWatchChatDeliveryCommand) async throws -> Void)?)
+        _ handler: (@Sendable (AurotroneWatchChatDeliveryCommand) async throws -> Void)?)
     func setChatDeliveryReceiptAckHandler(
-        _ handler: (@Sendable (OWatchChatDeliveryReceiptAck) async throws -> Void)?)
+        _ handler: (@Sendable (AurotroneWatchChatDeliveryReceiptAck) async throws -> Void)?)
     func setLegacyChatRejectedHandler(_ handler: (@Sendable () -> Void)?)
     func setExecApprovalResolveHandler(_ handler: (@Sendable (WatchExecApprovalResolveEvent) -> Void)?)
     func setExecApprovalSnapshotRequestHandler(
@@ -147,19 +147,19 @@ protocol WatchMessagingServicing: AnyObject, Sendable {
     func sendDirectNodeSetup(setupCode: String) async throws -> WatchNotificationSendResult
     func sendNotification(
         id: String,
-        params: OWatchNotifyParams,
+        params: AurotroneWatchNotifyParams,
         gatewayStableID: String?,
-        chatDeliveryContext: OWatchChatDeliveryContext?) async throws -> WatchNotificationSendResult
+        chatDeliveryContext: AurotroneWatchChatDeliveryContext?) async throws -> WatchNotificationSendResult
     func sendExecApprovalPrompt(
-        _ message: OWatchExecApprovalPromptMessage) async throws -> WatchNotificationSendResult
+        _ message: AurotroneWatchExecApprovalPromptMessage) async throws -> WatchNotificationSendResult
     func sendExecApprovalResolved(
-        _ message: OWatchExecApprovalResolvedMessage) async throws -> WatchNotificationSendResult
+        _ message: AurotroneWatchExecApprovalResolvedMessage) async throws -> WatchNotificationSendResult
     func sendExecApprovalExpired(
-        _ message: OWatchExecApprovalExpiredMessage) async throws -> WatchNotificationSendResult
+        _ message: AurotroneWatchExecApprovalExpiredMessage) async throws -> WatchNotificationSendResult
     func syncExecApprovalSnapshot(
-        _ message: OWatchExecApprovalSnapshotMessage) async throws -> WatchNotificationSendResult
+        _ message: AurotroneWatchExecApprovalSnapshotMessage) async throws -> WatchNotificationSendResult
     func syncAppSnapshot(
-        _ message: OWatchAppSnapshotMessage) async throws -> WatchNotificationSendResult
+        _ message: AurotroneWatchAppSnapshotMessage) async throws -> WatchNotificationSendResult
     func sendChatDeliveryReceipt(
-        _ receipt: OWatchChatDeliveryReceipt) async throws -> WatchNotificationSendResult
+        _ receipt: AurotroneWatchChatDeliveryReceipt) async throws -> WatchNotificationSendResult
 }

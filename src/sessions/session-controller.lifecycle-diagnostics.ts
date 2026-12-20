@@ -107,7 +107,7 @@ type PhaseRecord = {
 };
 
 function state() {
-  return resolveGlobalSingleton(Symbol.for("o.sessionControllerDiagnostics"), () => ({
+  return resolveGlobalSingleton(Symbol.for("aurotrone.sessionControllerDiagnostics"), () => ({
     salt: randomBytes(16),
     epoch: randomBytes(8).toString("hex"),
     sequence: 0,

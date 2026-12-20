@@ -1,9 +1,9 @@
 import { createSqliteWorkerWriteAdmission } from "../infra/sqlite-worker-store.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import { beginAmbientWatchPrune } from "./session-state-events.ambient-read.js";
 
 const SESSION_STATE_PRUNE_INTERVAL_MS = 60 * 60_000;
@@ -16,10 +16,10 @@ function reportPruneFailure(error: unknown): void {
 }
 
 export async function pruneSessionStateEvents(
-  options: Pick<OStateDatabaseOptions, "path" | "env"> & {
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> & {
     now?: number;
     force?: true;
-    context?: OStateWorkerContext;
+    context?: AurotroneStateWorkerContext;
     execute?: () => Promise<void>;
   } = {},
 ): Promise<void> {
@@ -28,7 +28,7 @@ export async function pruneSessionStateEvents(
     return;
   }
   try {
-    const context = options.context ?? captureOStateWorkerContext(options);
+    const context = options.context ?? captureAurotroneStateWorkerContext(options);
     for (let pending = prunePending; pending; pending = prunePending) {
       await pending;
     }
@@ -37,7 +37,7 @@ export async function pruneSessionStateEvents(
       .then(() =>
         options.execute
           ? options.execute()
-          : runOStateWorkerOperation(
+          : runAurotroneStateWorkerOperation(
               context,
               (scope) => scope.execute({ type: "sessionState.prune", input: { now } }),
               {

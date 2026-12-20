@@ -102,7 +102,7 @@ export function resolveNodeGatewayOptions(
     options.tls !== undefined ||
     options.tlsFingerprint !== undefined;
   const gatewayTarget =
-    !pair && !hasExplicitEndpoint && savedGateway?.kind === "o-id"
+    !pair && !hasExplicitEndpoint && savedGateway?.kind === "aurotrone-id"
       ? savedGateway
       : undefined;
   const cloudflareAccess = gatewayTarget

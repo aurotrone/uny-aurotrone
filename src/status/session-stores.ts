@@ -5,7 +5,7 @@ import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { withSessionStoreReaderInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import type { SessionHistoryWorkerDatabase } from "../config/sessions/session-transcript-worker.types.js";
 import { captureSessionTranscriptStorageEnvironment } from "../config/sessions/transcript-target-binding.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { listGatewayAgentsBasic } from "../gateway/agent-list.js";
 import type { SelectionRow } from "../gateway/session-row-projection-record.js";
 import type { SessionRowProjection } from "../gateway/session-row-projection.js";
@@ -18,7 +18,7 @@ import {
   getPreparedAgentDeletionDiscovery,
   getOrLoadAgentDeletionJournalStatus,
 } from "../state/agent-deletion-journal-status.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 
 export const STATUS_RECENT_SESSION_LIMIT = 10;
 const SESSION_STORE_READ_SLICE_MS = 8;
@@ -173,7 +173,7 @@ function createStatusSessionStoreReader(
 ) {
   const env = captureSessionTranscriptStorageEnvironment(process.env);
   const stores = new Map<string, SessionStoreSummary & { path: string }>();
-  const statePath = resolveOStateSqlitePath(env);
+  const statePath = resolveAurotroneStateSqlitePath(env);
   const readStatus = (agentId: string) =>
     getOrLoadAgentDeletionJournalStatus(statePath, agentId, () => undefined);
   let sliceStartedAt = performance.now();
@@ -302,7 +302,7 @@ function createStatusSessionStoreReader(
 }
 
 export async function prepareStatusSessionStores<Agent extends { id: string; name?: string }>(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agents: readonly Agent[],
   recentLimit: number,
   options: SessionStoreReadOptions = {},

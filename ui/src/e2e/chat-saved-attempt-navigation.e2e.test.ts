@@ -27,7 +27,7 @@ suite.define(() => {
           role: "assistant",
           content: `Synthetic conversation message ${index + 1}.`,
           timestamp: 2 + index,
-          __o: { id: `message-${index}`, seq: index + 1 },
+          __aurotrone: { id: `message-${index}`, seq: index + 1 },
         }));
         const latest = {
           sessionId,
@@ -131,7 +131,7 @@ suite.define(() => {
         role: "assistant",
         content: `Synthetic conversation message ${seq}.`,
         timestamp: 1 + seq,
-        __o: { id: `message-${seq}`, seq },
+        __aurotrone: { id: `message-${seq}`, seq },
       });
       const pendingInputs = {
         items: [

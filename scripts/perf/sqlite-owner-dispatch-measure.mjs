@@ -28,7 +28,7 @@ assert(Number.isSafeInteger(iterations) && iterations > 0);
 assert(Number.isFinite(delayMs) && delayMs >= 0);
 fs.mkdirSync(".local", { recursive: true });
 const root = fs.mkdtempSync(path.resolve(".local/sqlite-owner-measure-"));
-const databasePath = path.join(root, "state", "o.sqlite");
+const databasePath = path.join(root, "state", "aurotrone.sqlite");
 fs.mkdirSync(path.dirname(databasePath), { recursive: true });
 fs.writeFileSync(databasePath, "");
 let heartbeat;

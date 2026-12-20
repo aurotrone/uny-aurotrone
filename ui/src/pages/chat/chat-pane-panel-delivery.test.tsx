@@ -87,7 +87,7 @@ it("replays an initial panel intent through its Solid pane and retires delivery 
     expect(query(".desktop-credentials input[type='password']")).not.toBeNull();
   });
   window.dispatchEvent(toggle(false));
-  await waitForSolid(() => expect(query("o-desktop-panel")).toBeNull());
+  await waitForSolid(() => expect(query("aurotrone-desktop-panel")).toBeNull());
 
   view.unmount();
   request.mockClear();

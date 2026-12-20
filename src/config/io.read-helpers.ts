@@ -30,7 +30,7 @@ import type {
 import { normalizeLegacyWorkboardDatabaseConfig } from "./legacy-workboard-database.js";
 import { resolveConfigPath, resolveIncludeRoots, resolveStateDir } from "./paths.js";
 import { createConfigResolutionFacts, type ConfigResolutionFacts } from "./resolution-facts.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
 export function hashConfigRaw(raw: string | null): string {
   return raw === null ? hashConfigIncludeRaw(null) : sha256Hex(raw);
@@ -70,8 +70,8 @@ export function resolveConfigSnapshotHash(snapshot: {
   return hash ?? (typeof snapshot.raw === "string" ? hashConfigRaw(snapshot.raw) : null);
 }
 
-export function coerceConfig(value: unknown): OConfig {
-  return (asOptionalRecord(value) ?? {}) as OConfig;
+export function coerceConfig(value: unknown): AurotroneConfig {
+  return (asOptionalRecord(value) ?? {}) as AurotroneConfig;
 }
 
 export function hasConfigMeta(value: unknown): boolean {
@@ -272,7 +272,7 @@ export function resolveConfigForRead(
   lowerPrecedenceEnv: Readonly<Record<string, string>> = {},
 ): ConfigReadResolution {
   if (resolvedIncludes && typeof resolvedIncludes === "object" && "env" in resolvedIncludes) {
-    applyConfigEnvVars(resolvedIncludes as OConfig, env, { lowerPrecedenceEnv });
+    applyConfigEnvVars(resolvedIncludes as AurotroneConfig, env, { lowerPrecedenceEnv });
   }
   const envWarnings: EnvSubstitutionWarning[] = [];
   const pendingEnvSecretRefs = new Map<string, string>();

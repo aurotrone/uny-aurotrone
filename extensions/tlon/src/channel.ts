@@ -1,25 +1,25 @@
-import { describeAccountSnapshot } from "o/plugin-sdk/account-helpers";
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
-import { createHybridChannelConfigAdapter } from "o/plugin-sdk/channel-config-helpers";
-import { createChatChannelPlugin } from "o/plugin-sdk/channel-core";
+import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
+import { createHybridChannelConfigAdapter } from "aurotrone/plugin-sdk/channel-config-helpers";
+import { createChatChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
 import {
   createChannelMessageAdapterFromOutbound,
   createRuntimeOutboundDelegates,
-} from "o/plugin-sdk/channel-outbound";
-import type { ChannelOutboundAdapter } from "o/plugin-sdk/channel-send-result";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import type { ChannelOutboundAdapter } from "aurotrone/plugin-sdk/channel-send-result";
 import {
   buildChannelOutboundSessionRoute,
   type ChannelOutboundSessionRouteParams,
-} from "o/plugin-sdk/core";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+} from "aurotrone/plugin-sdk/core";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "o/plugin-sdk/status-helpers";
+} from "aurotrone/plugin-sdk/status-helpers";
 import {
   chunkTextForOutbound,
   sanitizeAssistantVisibleText,
-} from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/text-chunking";
 import { tlonChannelConfigSchema } from "./config-schema.js";
 import { tlonDoctor } from "./doctor.js";
 import { createTlonSetupWizardBase, tlonSetupContract } from "./setup-core.js";

@@ -1,7 +1,7 @@
 import { ServerResponse, type IncomingMessage } from "node:http";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createMockIncomingRequest, postRawWebhook } from "o/plugin-sdk/test-env";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createMockIncomingRequest, postRawWebhook } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { registerNextcloudTalkWebhook } from "./monitor.js";
 import { createSignedCreateMessageRequest, signWebhookBody } from "./monitor.test-fixtures.js";
@@ -41,8 +41,8 @@ const { readBody, legacyListeners } = vi.hoisted(() => ({
   readBody: vi.fn(),
   legacyListeners: new WeakMap<IncomingMessage, { port: number; host?: string }>(),
 }));
-vi.mock("o/plugin-sdk/webhook-ingress", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/webhook-ingress")>();
+vi.mock("aurotrone/plugin-sdk/webhook-ingress", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/webhook-ingress")>();
   return {
     ...actual,
     WEBHOOK_RATE_LIMIT_DEFAULTS: { ...actual.WEBHOOK_RATE_LIMIT_DEFAULTS, maxRequests: 1 },
@@ -153,7 +153,7 @@ describe("Nextcloud Talk webhooks", () => {
       const harness = await startWebhookServer({ onMessage, ...options });
       const response = await postWebhook(harness.webhookUrl, request?.());
       expect(response.status).toBe(status);
-      expect(response.headers.get("x-o-delivery-accepted")).toBeNull();
+      expect(response.headers.get("x-aurotrone-delivery-accepted")).toBeNull();
       expect(onMessage).not.toHaveBeenCalled();
       if (error) {
         await expect(response.json()).resolves.toEqual({ error });

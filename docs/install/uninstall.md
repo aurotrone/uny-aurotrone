@@ -23,7 +23,7 @@ bus alone is not proof of absence. A running Gateway or other live state owner
 still blocks data removal; stop it through its supervisor or terminal first.
 
 Before uninstalling, run `aurotrone doctor --fix`. It reclaims retained updater
-runtimes (`o-update-runtime-*` directories in the system temporary
+runtimes (`aurotrone-update-runtime-*` directories in the system temporary
 directory or beside the installation); `aurotrone uninstall` has no scope for
 them.
 
@@ -100,7 +100,7 @@ rm -rf /path/to/external/workspace
 7. If you installed the macOS app:
 
 ```bash
-rm -rf /Applications/O.app
+rm -rf /Applications/Aurotrone.app
 ```
 
 - If you used profiles (`--profile` / `AUROTRONE_PROFILE`), repeat steps 3-4 for each state dir (defaults are `~/.aurotrone-<profile>`).
@@ -130,7 +130,7 @@ Gateway's home. Pin the same workspace path before retrying; ordinary Gateway
 configuration continues to support home-relative paths.
 
 When a selected state directory ends in `.aurotrone`, cleanup conservatively
-protects the sibling `.config/o/gateway.env` as a potential legacy Gateway
+protects the sibling `.config/aurotrone/gateway.env` as a potential legacy Gateway
 environment file. This also applies to a custom state override whose parent is
 not the current home; it does not establish that the file is currently loaded.
 
@@ -161,20 +161,20 @@ Use this if the gateway service keeps running but `aurotrone` is missing.
 
 ### macOS (launchd)
 
-Default label is `ai.o.gateway` (or `ai.aurotrone.<profile>` with a profile):
+Default label is `ai.aurotrone.gateway` (or `ai.aurotrone.<profile>` with a profile):
 
 ```bash
-launchctl bootout gui/$UID/ai.o.gateway
-rm -f ~/Library/LaunchAgents/ai.o.gateway.plist
+launchctl bootout gui/$UID/ai.aurotrone.gateway
+rm -f ~/Library/LaunchAgents/ai.aurotrone.gateway.plist
 ```
 
 If you used a profile, replace the label and plist name with `ai.aurotrone.<profile>`.
 
 ### Linux (systemd user unit)
 
-Default unit name is `o-gateway.service` (or `o-gateway-<profile>.service`). A pre-rename `aurotrone-gateway.service` unit may still exist on machines upgraded from very old installs. For the default Gateway, `aurotrone uninstall` and `aurotrone gateway uninstall` also remove the old service and its adjacent backup when systemd identifies a matching Gateway under your home directory. A backup with no service file stays in place.
+Default unit name is `aurotrone-gateway.service` (or `aurotrone-gateway-<profile>.service`). A pre-rename `aurotrone-gateway.service` unit may still exist on machines upgraded from very old installs. For the default Gateway, `aurotrone uninstall` and `aurotrone gateway uninstall` also remove the old service and its adjacent backup when systemd identifies a matching Gateway under your home directory. A backup with no service file stays in place.
 
-Older default installations may instead use `o.service`. If the uninstall shell cannot find the service because its `XDG_CONFIG_HOME` differs from the user manager’s, uninstall checks the manager for that older name when the current unit is absent. It removes a verified matching Gateway. If it cannot verify the old service, it reports a failure and leaves that service unchanged.
+Older default installations may instead use `aurotrone.service`. If the uninstall shell cannot find the service because its `XDG_CONFIG_HOME` differs from the user manager’s, uninstall checks the manager for that older name when the current unit is absent. It removes a verified matching Gateway. If it cannot verify the old service, it reports a failure and leaves that service unchanged.
 
 For an original Aurotrone installation, uninstall checks that `~/.aurotrone` and `~/.aurotrone` point to the same directory after migration. It leaves separate folders and custom Aurotrone settings for manual inspection.
 
@@ -189,8 +189,8 @@ The data-removal refusal described below first appeared in prerelease `2026.12.1
 If the old service is still running or waiting to restart, `aurotrone uninstall --all` keeps your state, config, and workspaces and exits with an error. A restart delay still blocks cleanup even when the service has no process yet. The same applies when you combine `--service` with `--state` or `--workspace`. Check which installation the old service belongs to, stop it, and retry.
 
 ```bash
-systemctl --user disable --now o-gateway.service
-rm -f ~/.config/systemd/user/o-gateway.service{,.bak}
+systemctl --user disable --now aurotrone-gateway.service
+rm -f ~/.config/systemd/user/aurotrone-gateway.service{,.bak}
 systemctl --user daemon-reload
 ```
 
@@ -222,20 +222,20 @@ Remove the Gateway service **before** deleting a checkout, launcher, or prefix. 
 | Installation method                               | CLI owner and removal                                                                                                                                                                                                                                                                                                               |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Global npm (`install.sh` / `install.ps1` default) | Run `npm rm -g aurotrone` with the npm/prefix that owns this install.                                                                                                                                                                                                                                                                |
-| Global pnpm or Bun                                | Run only the matching command: `pnpm remove -g aurotrone` or `bun remove -g aurotrone`. For a Bun-only shell launcher, first inspect `$(bun pm bin -g)/o` for its `Aurotrone Bun launcher` header and intended package path, then remove that launcher after removing the package; Bun can leave regular launcher files behind. |
-| `install.sh --install-method git`                 | Inspect `~/.local/bin/o`; remove that launcher only if it points to the intended checkout, then remove that checkout.                                                                                                                                                                                                        |
-| `install.ps1 -InstallMethod git`                  | Inspect `%USERPROFILE%\.local\bin\o.cmd`; remove that launcher only if it points to the intended checkout, then remove that checkout.                                                                                                                                                                                        |
-| `install-cli.sh` (npm or Git)                     | Inspect `<prefix>/bin/o`. The prefix defaults to `~/.aurotrone`; `--prefix` / `AUROTRONE_PREFIX` overrides it. Remove a dedicated prefix only after preserving data; Git mode also needs its separate checkout removed.                                                                                                        |
+| Global pnpm or Bun                                | Run only the matching command: `pnpm remove -g aurotrone` or `bun remove -g aurotrone`. For a Bun-only shell launcher, first inspect `$(bun pm bin -g)/aurotrone` for its `Aurotrone Bun launcher` header and intended package path, then remove that launcher after removing the package; Bun can leave regular launcher files behind. |
+| `install.sh --install-method git`                 | Inspect `~/.local/bin/aurotrone`; remove that launcher only if it points to the intended checkout, then remove that checkout.                                                                                                                                                                                                        |
+| `install.ps1 -InstallMethod git`                  | Inspect `%USERPROFILE%\.local\bin\aurotrone.cmd`; remove that launcher only if it points to the intended checkout, then remove that checkout.                                                                                                                                                                                        |
+| `install-cli.sh` (npm or Git)                     | Inspect `<prefix>/bin/aurotrone`. The prefix defaults to `~/.aurotrone`; `--prefix` / `AUROTRONE_PREFIX` overrides it. Remove a dedicated prefix only after preserving data; Git mode also needs its separate checkout removed.                                                                                                        |
 | Direct source checkout                            | Remove only your own wrapper/symlink, then the checkout. Keep shims owned by other installations.                                                                                                                                                                                                                                   |
 
-Git checkouts default to `~/o` (`%USERPROFILE%\aurotrone` on Windows); use the actual target of the launcher, including custom `--git-dir` / `-GitDir` or `AUROTRONE_GIT_DIR`. On POSIX, `AUROTRONE_HOME` can change the default checkout. Remove state/workspaces only as selected above.
+Git checkouts default to `~/aurotrone` (`%USERPROFILE%\aurotrone` on Windows); use the actual target of the launcher, including custom `--git-dir` / `-GitDir` or `AUROTRONE_GIT_DIR`. On POSIX, `AUROTRONE_HOME` can change the default checkout. Remove state/workspaces only as selected above.
 
 Before deleting a prefix, move any state, configuration, and workspaces you want to keep outside it. **Never delete a shared prefix wholesale**: remove only verified Aurotrone files, preserving shared Node runtimes, packages, and tools.
 
-If an `o-update-runtime-*` directory remains after the CLI is gone, inspect it before removing it. It mirrors the full installation path, so on Windows its entries can exceed 260 characters, which plain `Remove-Item` in Windows PowerShell 5.1 cannot delete. Use the extended-length prefix with the full drive path (for a network path `\\server\share\...`, use `\\?\UNC\server\share\...` instead):
+If an `aurotrone-update-runtime-*` directory remains after the CLI is gone, inspect it before removing it. It mirrors the full installation path, so on Windows its entries can exceed 260 characters, which plain `Remove-Item` in Windows PowerShell 5.1 cannot delete. Use the extended-length prefix with the full drive path (for a network path `\\server\share\...`, use `\\?\UNC\server\share\...` instead):
 
 ```powershell
-Remove-Item -LiteralPath "\\?\$env:TEMP\o-update-runtime-XXXXXX" -Recurse -Force
+Remove-Item -LiteralPath "\\?\$env:TEMP\aurotrone-update-runtime-XXXXXX" -Recurse -Force
 ```
 
 If completion remains after manual state deletion or CLI-only removal, remove only its `# Aurotrone Completion` block and Aurotrone source line from the [selected shell profile](/cli/completion#install-flow). `aurotrone uninstall --state` already removes literal registrations for the state it deletes. Remove a legacy `aurotrone completion` source/eval line only if it contains no other command; preserve surrounding content.

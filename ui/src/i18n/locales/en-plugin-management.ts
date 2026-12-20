@@ -88,8 +88,8 @@ const enPluginManagement = {
     requestFailed: "Couldn’t get a reply. Try again.",
     sessionRestarted: "{error} Your next message will use a new session.",
     accessRequired:
-      "This browser doesn’t have admin access. Reconnect with admin access to set up O.",
-    adminAccessRequired: "You need admin access to set up O.",
+      "This browser doesn’t have admin access. Reconnect with admin access to set up Aurotrone.",
+    adminAccessRequired: "You need admin access to set up Aurotrone.",
     autoSetup: {
       title: "AI setup",
       connecting: "Connecting your AI…",
@@ -377,7 +377,7 @@ const enPluginManagement = {
         name: "Transcripts",
         description: "Capture or import transcripts from supported sources.",
       },
-      migrationProviders: { name: "Migration", description: "Bring supported data into O." },
+      migrationProviders: { name: "Migration", description: "Bring supported data into Aurotrone." },
     },
     breadcrumb: "Breadcrumb",
     settingsDescription: "Manage plugin settings and access.",

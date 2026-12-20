@@ -90,10 +90,10 @@ suite.define(() => {
           );
           const toast = page
             .getByRole("dialog", { name: "Available models" })
-            .locator("o-toast-host")
+            .locator("aurotrone-toast-host")
             .getByRole("alert");
           await toast.filter({ hasText: message }).waitFor();
-          expect(await page.locator(".model-setup__dialogs o-modal-dialog").count()).toBe(0);
+          expect(await page.locator(".model-setup__dialogs aurotrone-modal-dialog").count()).toBe(0);
           expect(await page.getByRole("alert").filter({ hasText: message }).count()).toBe(1);
           if (entry === "manual") {
             expect(await key.inputValue()).toBe("synthetic-refused-draft");
@@ -250,7 +250,7 @@ suite.define(() => {
             ? { kind: "api-key", authChoice: "openai", apiKey: "invalid-test-key" }
             : { kind: "provider-auto:local", modelRef: "local/model-5" },
         );
-        const dialog = page.locator("o-modal-dialog");
+        const dialog = page.locator("aurotrone-modal-dialog");
         const progress = dialog.getByRole("status");
         await progress.waitFor();
         expect(await progress.count()).toBe(1);
@@ -327,8 +327,8 @@ suite.define(() => {
             agentId: "main",
             sessionId: expect.any(String),
           });
-          await expectCount(page.locator("o-modal-dialog"), 1);
-          const dialog = page.locator("o-modal-dialog");
+          await expectCount(page.locator("aurotrone-modal-dialog"), 1);
+          const dialog = page.locator("aurotrone-modal-dialog");
           const progress = dialog.getByRole("status");
           await progress.waitFor();
           expect.soft(await viewportIntersection(progress)).toBeGreaterThan(0.99);

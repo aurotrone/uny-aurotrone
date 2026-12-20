@@ -82,14 +82,14 @@ describe("resolveDurableServiceCli", () => {
       path.join(npxPackage, "package.json"),
       JSON.stringify({ name: "aurotrone", version }),
     );
-    fs.writeFileSync(path.join(npxPackage, "o.mjs"), "");
+    fs.writeFileSync(path.join(npxPackage, "aurotrone.mjs"), "");
     fs.mkdirSync(path.join(npxPackage, "dist"), { recursive: true });
     fs.writeFileSync(path.join(npxPackage, "dist", "index.js"), "");
-    return path.join(npxPackage, "o.mjs");
+    return path.join(npxPackage, "aurotrone.mjs");
   };
   const durableCopy = () => {
     const prefix = resolveNpmGlobalPrefixLayoutFromPrefix(path.join(root, "state", "npm"));
-    const durable = path.join(prefix.globalRoot, "aurotrone", "o.mjs");
+    const durable = path.join(prefix.globalRoot, "aurotrone", "aurotrone.mjs");
     fs.mkdirSync(path.dirname(durable), { recursive: true });
     fs.writeFileSync(durable, "");
     return durable;
@@ -102,7 +102,7 @@ describe("resolveDurableServiceCli", () => {
 
     await expect(
       resolveDurableServiceCli(stateEnv(), { install: false, service: "gateway" }, entrypoint),
-    ).rejects.toThrow(/found 1\.0\.0.*npx o@1\.2\.3 gateway install --force/u);
+    ).rejects.toThrow(/found 1\.0\.0.*npx aurotrone@1\.2\.3 gateway install --force/u);
     expect(installedCopyErrors).toHaveBeenCalledWith(
       expect.objectContaining({ expectedVersion: "1.2.3" }),
     );
@@ -141,7 +141,7 @@ describe("resolveDurableServiceCli", () => {
 
       const prefix = path.join(env.AUROTRONE_STATE_DIR, "git-install");
       const release = path.join(prefix, "releases", "active", "aurotrone");
-      const launcher = path.join(prefix, "o-launcher.mjs");
+      const launcher = path.join(prefix, "aurotrone-launcher.mjs");
       fs.mkdirSync(release, { recursive: true });
       fs.symlinkSync(release, path.join(prefix, "aurotrone"), "junction");
       fs.writeFileSync(launcher, "");

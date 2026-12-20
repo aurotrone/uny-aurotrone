@@ -1,5 +1,5 @@
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { decodeSlackApprovalAction, type SlackApprovalAction } from "./approval-actions.js";
 import { isSlackApprovalActionId } from "./reply-action-ids.js";
 

@@ -6,14 +6,14 @@ import * as crashCause from "../daemon/gateway-crash-cause.js";
 import { resetLogger, setLoggerOverride } from "../logging/logger.js";
 import { loggingState } from "../logging/state.js";
 import { readConfigMachineStateAsync } from "../state/config-machine-state-async.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   GATEWAY_CRASH_LOOP_BREAKER_REASON as BREAKER,
   completeGatewayBootLifecycle,
@@ -35,7 +35,7 @@ import type { GatewayCrashState } from "./gateway-crash.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
 import { TAILSCALE_BACKEND_AUTH_REQUIRED_REASON } from "./tailscale-backend-auth-required-error.js";
 
-type GatewayBootLifecycleTestDatabase = Pick<OStateKyselyDatabase, "gateway_boot_lifecycle">;
+type GatewayBootLifecycleTestDatabase = Pick<AurotroneStateKyselyDatabase, "gateway_boot_lifecycle">;
 type GatewayBootLifecycleOutcome = Parameters<typeof completeGatewayBootLifecycle>[1]["outcome"];
 type BootRow = {
   bootId: string;
@@ -62,7 +62,7 @@ function expectDecision(decision: Decision, uncleanBoots: number, extra: Partial
 const tempDirs = createTempDirTracker();
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   tempDirs.cleanup();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
@@ -72,9 +72,9 @@ afterEach(async () => {
 });
 
 function createLifecycleDb() {
-  const stateDir = tempDirs.make("o-gateway-boot-");
+  const stateDir = tempDirs.make("aurotrone-gateway-boot-");
   const env = { AUROTRONE_STATE_DIR: stateDir } as NodeJS.ProcessEnv;
-  const { db } = openOStateDatabase({ env });
+  const { db } = openAurotroneStateDatabase({ env });
   const kysely = getNodeSqliteKysely<GatewayBootLifecycleTestDatabase>(db);
   return {
     env,
@@ -127,9 +127,9 @@ const completedBoot = (
 ) => bootRow(id, start, { completedAtMs: end, outcome, ...details });
 
 it("retains exact pending crash intervals per physical agent until its recovery completes", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     for (const agentId of ["main", "constructor"]) {
-      openOAgentDatabase({ agentId });
+      openAurotroneAgentDatabase({ agentId });
     }
     await beginGatewayBootLifecycle(process.env, 100);
     const crash = await beginGatewayBootLifecycle(process.env, 200);
@@ -351,7 +351,7 @@ describe("gateway crash-loop breaker", () => {
         bootRow("prior-b", nowMs - 2),
         bootRow("prior-c", nowMs - 1),
       ]);
-      const state = openOStateDatabase({ env: lifecycle.env });
+      const state = openAurotroneStateDatabase({ env: lifecycle.env });
       const database = requireNativeSqliteDatabase(state.db);
       database.setAuthorizer((action, table) =>
         action === constants.SQLITE_INSERT && table === "gateway_boot_lifecycle"
@@ -396,7 +396,7 @@ describe("gateway crash-loop breaker", () => {
         }
         expect(prepare).not.toHaveBeenCalled();
         expect(exec).not.toHaveBeenCalled();
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       } finally {
         prepare.mockRestore();
         exec.mockRestore();

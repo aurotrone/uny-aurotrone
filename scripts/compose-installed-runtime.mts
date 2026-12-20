@@ -153,7 +153,7 @@ async function verifyDependencyInput(options: CompositionOptions, runtimeInput: 
       target: { platform: string; arch: string };
     }>(evidence.path);
     if (
-      prior.schema !== "o.installed-runtime.v1" ||
+      prior.schema !== "aurotrone.installed-runtime.v1" ||
       !prior.compositionOnly ||
       !prior.checks.inputInventory ||
       prior.inputs.dependencyManifest.inputVerification.mode !== "full-inventory" ||
@@ -493,7 +493,7 @@ export async function composeInstalledRuntime(input: CompositionOptions) {
     const exit = await runManagedCommand({
       bin: process.execPath,
       args: [
-        fileURLToPath(new URL("./check-o-package-tarball.mjs", import.meta.url)),
+        fileURLToPath(new URL("./check-aurotrone-package-tarball.mjs", import.meta.url)),
         "--extract-only",
         workspace,
         packageSha,
@@ -606,7 +606,7 @@ export async function composeInstalledRuntime(input: CompositionOptions) {
   ]);
   console.error(`[compose] archive creation: ${Math.round(performance.now() - archiveStarted)}ms`);
   const result = {
-    schema: "o.installed-runtime.v1",
+    schema: "aurotrone.installed-runtime.v1",
     compositionOnly: true,
     runtime: build,
     target: {
@@ -700,7 +700,7 @@ async function resolveInstalledRuntimeComposition(
   }
   const receipt = await readJson<Awaited<ReturnType<typeof composeInstalledRuntime>>>(receiptPath);
   if (
-    receipt.schema !== "o.installed-runtime.v1" ||
+    receipt.schema !== "aurotrone.installed-runtime.v1" ||
     !receipt.compositionOnly ||
     receipt.inputs.portablePackage.sha256 !== options.portablePackageSha256 ||
     receipt.target.platform !== "linux" ||
@@ -817,8 +817,8 @@ async function resolveInstalledRuntimeComposition(
   await fs.access(path.join(appRoot, ".aurotrone-lifecycle-pending"));
   return {
     schema: fullInventory
-      ? "o.installed-runtime.verification.v1"
-      : "o.installed-runtime.archive-admission.v1",
+      ? "aurotrone.installed-runtime.verification.v1"
+      : "aurotrone.installed-runtime.archive-admission.v1",
     verification: { mode: fullInventory ? "full-inventory" : "archive-bound" },
     compositionOnly: true,
     compositionRoot,
@@ -848,10 +848,10 @@ export async function resolveInstalledRuntimeImageRecipe(
   const composition = await resolveInstalledRuntimeComposition(options, !archive);
   const dockerfilePath = fileURLToPath(new URL("../Dockerfile", import.meta.url));
   return {
-    schema: "o.installed-runtime.image-recipe.v1",
+    schema: "aurotrone.installed-runtime.image-recipe.v1",
     composition,
     dockerfile: { path: dockerfilePath, sha256: await sha256(dockerfilePath) },
-    target: "o-runtime",
+    target: "aurotrone-runtime",
     buildArgs: {
       AUROTRONE_RUNTIME_ASSETS: "installed-runtime-assets",
       ...(archive
@@ -861,7 +861,7 @@ export async function resolveInstalledRuntimeImageRecipe(
           }
         : {}),
     },
-    namedContexts: { o_installed_runtime: composition.compositionRoot },
+    namedContexts: { aurotrone_installed_runtime: composition.compositionRoot },
     requiredTargetChecks: composition.requiredTargetChecks,
   };
 }

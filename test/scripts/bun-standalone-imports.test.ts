@@ -56,8 +56,8 @@ describe("standalone import relocation", () => {
     const load = vm.runInNewContext(
       rewrite("async (name) => [await import(`./leaf.cjs`), await import(`./${name}.js`)]"),
       {
-        __oStandaloneRootUrl: relocatedRoot,
-        __oStandaloneImport: async (_parent: string, target: string) => {
+        __aurotroneStandaloneRootUrl: relocatedRoot,
+        __aurotroneStandaloneImport: async (_parent: string, target: string) => {
           calls.push(target);
           return { target };
         },
@@ -82,7 +82,7 @@ describe("standalone import relocation", () => {
     const factory = (owner: string) => owner;
     const result = vm.runInNewContext(contents.slice(contents.indexOf("\n") + 1), {
       e: factory,
-      __oStandaloneCreateRequire: (create: typeof factory, owner: string) => {
+      __aurotroneStandaloneCreateRequire: (create: typeof factory, owner: string) => {
         expect(create).toBe(factory);
         calls.push(owner);
         return create(owner);
@@ -101,7 +101,7 @@ describe("standalone import relocation", () => {
     ];`;
     const contents = rewrite(source);
     const result = vm.runInNewContext(contents, {
-      __oStandaloneNativePath: (relative: string) => `/relocated-app/runtime/${relative}`,
+      __aurotroneStandaloneNativePath: (relative: string) => `/relocated-app/runtime/${relative}`,
     });
     expect(result[0]).toEqual({
       __dirname: "/relocated-app/runtime/dist",
@@ -213,14 +213,14 @@ holder.module._resolveFilename = original;
         parse: createStandaloneSourceParser(),
         preserveTypes: true,
       });
-      const declarations = `declare var __oStandaloneExternalModulePath: (path: string) => string | undefined;\n`;
+      const declarations = `declare var __aurotroneStandaloneExternalModulePath: (path: string) => string | undefined;\n`;
       expect(typeCheckSources({ "resolver.ts": declarations + contents })).toEqual([]);
       for (const runnable of [
         stripTypeScriptTypes(contents),
         rewrite(stripTypeScriptTypes(source)),
       ]) {
         const result = vm.runInNewContext(runnable, {
-          __oStandaloneExternalModulePath: (target: string) =>
+          __aurotroneStandaloneExternalModulePath: (target: string) =>
             target === "/physical/entry.js" ? "/$bunfs/root/entry.js" : undefined,
         });
         expect(result).toEqual([
@@ -252,10 +252,10 @@ holder.module._resolveFilename = original;
     });
     const load = vm.runInNewContext(stripTypeScriptTypes(rewritten), {
       target: "./next.js",
-      __oStandaloneRootUrl: relocatedRoot,
-      __oStandaloneImport: async (parent: string, target: string) =>
+      __aurotroneStandaloneRootUrl: relocatedRoot,
+      __aurotroneStandaloneImport: async (parent: string, target: string) =>
         new URL(target, parent).href,
-      __oStandaloneNativePath: (relative: string) => `/relocated-app/runtime/${relative}`,
+      __aurotroneStandaloneNativePath: (relative: string) => `/relocated-app/runtime/${relative}`,
     });
     expect(await load()).toEqual([
       `${relocatedRoot}dist/entry.js`,
@@ -281,7 +281,7 @@ holder.module._resolveFilename = original;
     let options = 0;
     const value = { answer: 42 };
     const load = vm.runInNewContext(stripTypeScriptTypes(rewritten), {
-      __oStandaloneRootUrl: relocatedRoot,
+      __aurotroneStandaloneRootUrl: relocatedRoot,
       next: () => {
         specifiers++;
         return "./leaf.ts";
@@ -290,7 +290,7 @@ holder.module._resolveFilename = original;
         options++;
         return { with: { type: "json" } };
       },
-      __oStandaloneImport: async (
+      __aurotroneStandaloneImport: async (
         _parent: string,
         target: string,
         attributes: unknown,
@@ -446,8 +446,8 @@ const later = "./later.js";
     ).toBe(true);
     const targets: string[] = [];
     const [read, shadow, early] = vm.runInNewContext(stripTypeScriptTypes(rewritten), {
-      __oStandaloneRootUrl: relocatedRoot,
-      __oStandaloneImport: async (_parent: string, target: string) => {
+      __aurotroneStandaloneRootUrl: relocatedRoot,
+      __aurotroneStandaloneImport: async (_parent: string, target: string) => {
         targets.push(target);
         return { answer: 42 };
       },
@@ -469,8 +469,8 @@ const later = "./later.js";
   )("loads the embedded image after the build path disappears: %s", async (source, expected) => {
     const calls: { parent: string; target: string }[] = [];
     const load = vm.runInNewContext(rewrite(`(async () => import(${source}))`), {
-      __oStandaloneRootUrl: relocatedRoot,
-      __oStandaloneImport: async (parent: string, target: string) => {
+      __aurotroneStandaloneRootUrl: relocatedRoot,
+      __aurotroneStandaloneImport: async (parent: string, target: string) => {
         calls.push({ parent, target });
         if (target.startsWith("/removed-build/")) {
           throw new Error("Build directory is gone");
@@ -487,8 +487,8 @@ const later = "./later.js";
     const load = vm.runInNewContext(
       rewrite("(async (specifier, options) => import(specifier, options))"),
       {
-        __oStandaloneRootUrl: relocatedRoot,
-        __oStandaloneImport: async (parent: string, target: string, options: unknown) => {
+        __aurotroneStandaloneRootUrl: relocatedRoot,
+        __aurotroneStandaloneImport: async (parent: string, target: string, options: unknown) => {
           calls.push({ parent, target, options });
           return new URL(target, parent).href;
         },
@@ -504,7 +504,7 @@ const later = "./later.js";
   it("preserves quoted source while rebasing actual import.meta.url expressions", async () => {
     const source = 'const literal = "import.meta.url"; (async () => [literal, import.meta.url])';
     const load = vm.runInNewContext(rewrite(source), {
-      __oStandaloneRootUrl: relocatedRoot,
+      __aurotroneStandaloneRootUrl: relocatedRoot,
     });
     expect(await load()).toEqual(["import.meta.url", `${relocatedRoot}dist/entry.mjs`]);
     const staticImport = 'import value from "./unchanged.mjs"; const literal = "import.meta.url";';
@@ -518,8 +518,8 @@ const later = "./later.js";
   });
 
   it.each([
-    ["installResolver", "o-plugin-sdk-alias"],
-    ["installCapturedPluginModuleResolver", "o-plugin-source-capture"],
+    ["installResolver", "aurotrone-plugin-sdk-alias"],
+    ["installCapturedPluginModuleResolver", "aurotrone-plugin-source-capture"],
   ])("keeps %s hook results inside the image for embedded SDK modules", (owner, name) => {
     const source = `function ${owner}() {
       Bun.plugin({ name: \`${name}\`, setup(builder) {
@@ -538,19 +538,19 @@ const later = "./later.js";
             onResolve: (_options: unknown, callback: typeof resolve) => (resolve = callback),
           }),
       },
-      __oStandaloneExternalModuleResolution: (target: string) =>
+      __aurotroneStandaloneExternalModuleResolution: (target: string) =>
         target === sdk
-          ? { path: image, namespace: "o-image" }
+          ? { path: image, namespace: "aurotrone-image" }
           : { path: target, namespace: "file" },
     });
-    expect(resolve!({ path: sdk })).toEqual({ path: image, namespace: "o-image" });
+    expect(resolve!({ path: sdk })).toEqual({ path: image, namespace: "aurotrone-image" });
     const installed = "/profile/plugins/matrix/entry.js";
     expect(resolve!({ path: installed })).toEqual({ path: installed, namespace: "file" });
   });
 
   it("rejects a changed native plugin resolver contract", () => {
     expect(() =>
-      rewrite('function installResolver() { return "o-plugin-sdk-alias"; }'),
-    ).toThrow("Unsupported standalone plugin resolver: o-plugin-sdk-alias");
+      rewrite('function installResolver() { return "aurotrone-plugin-sdk-alias"; }'),
+    ).toThrow("Unsupported standalone plugin resolver: aurotrone-plugin-sdk-alias");
   });
 });

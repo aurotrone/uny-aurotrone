@@ -6,7 +6,7 @@ import { withGatewayToolCallerIdentity } from "../agents/tools/gateway-caller-co
 import {
   resetConfigRuntimeState,
   setRuntimeConfigSnapshot,
-  type OConfig,
+  type AurotroneConfig,
 } from "../config/config.js";
 import {
   getOwnedSessionTranscriptWriterFence,
@@ -27,7 +27,7 @@ import * as commandQueue from "../process/command-queue.js";
 import { resetCommandQueueStateForTest } from "../process/command-queue.test-support.js";
 import { CommandLane } from "../process/lanes.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareGatewayOperatorRunAuthority } from "./operator-run-authority.js";
 import type { GatewayRequestContext, GatewayRequestOptions } from "./server-methods/types.js";
 import * as inProcessDispatch from "./server-plugin-in-process-dispatch.js";
@@ -49,7 +49,7 @@ vi.mock("../agents/provider-model-normalization.runtime.js", () => ({
 }));
 const PLUGIN_ID = "test-completion";
 type CompleteParams = Parameters<PluginRuntime["subagent"]["complete"]>[0];
-let config: OConfig;
+let config: AurotroneConfig;
 let context: GatewayRequestContext | undefined;
 let lifetime: AbortController;
 function createRuntime() {
@@ -251,7 +251,7 @@ describe("plugin background completions", () => {
   });
 
   it("keeps operator agent ceilings while admitting genuine background work", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       restrictOperatorAgents();
       const profile = ensureProfileForEmail("completion-ceiling@example.com");
       const client = createSyntheticPluginRuntimeClient({
@@ -274,7 +274,7 @@ describe("plugin background completions", () => {
   it.each([true, false])(
     "preserves the original tool source through isolated model selection (allowed=%s)",
     async (allowed) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         config.gateway = {
           roles: {
             default: "limited",
@@ -328,7 +328,7 @@ describe("plugin background completions", () => {
   );
 
   it("snapshots the authorized agent and credentials before queued request mutation", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       restrictOperatorAgents();
       const profile = ensureProfileForEmail("completion-mutation@example.com");
       config.agents!.entries!.main!.model = "test-provider/main-model@main-profile";
@@ -385,7 +385,7 @@ describe("plugin background completions", () => {
   it.each(["runtime retirement", "binding replacement"])(
     "rechecks the host after profile verification awaits during %s",
     async (reason) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         const profile = {
           ...operatorProfile,
           profileId: ensureProfileForEmail("verification-completion@example.test").id,
@@ -419,7 +419,7 @@ describe("plugin background completions", () => {
   it.each(["queued", "running"])(
     "rejects %s work after inherited operator tool authority closes",
     async (phase) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         const profile = {
           ...operatorProfile,
           profileId: ensureProfileForEmail("inherited-completion@example.test").id,

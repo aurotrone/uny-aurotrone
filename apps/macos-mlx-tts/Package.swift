@@ -5,12 +5,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "OMLXTTS",
+    name: "AurotroneMLXTTS",
     platforms: [
         .macOS(.v15),
     ],
     products: [
-        .executable(name: "o-mlx-tts", targets: ["OMLXTTSHelper"]),
+        .executable(name: "aurotrone-mlx-tts", targets: ["AurotroneMLXTTSHelper"]),
     ],
     dependencies: [
         // MLXAudioCore sets debug-only unsafeFlags, so SwiftPM needs the v0.2.1 tag's revision.
@@ -18,34 +18,34 @@ let package = Package(
             url: "https://github.com/Neywa-Labs/mlx-audio-swift",
             revision: "ff174ab2e961aa7516dedecf273be54c24b6426d"),
         .package(url: "https://github.com/ml-explore/mlx-swift.git", exact: "0.33.0"),
-        .package(path: "../shared/OMLXTTSProtocol"),
+        .package(path: "../shared/AurotroneMLXTTSProtocol"),
     ],
     targets: [
         .target(
-            name: "OMLXTTSRuntime",
+            name: "AurotroneMLXTTSRuntime",
             dependencies: [
                 .product(name: "MLX", package: "mlx-swift"),
                 .product(name: "MLXAudioCore", package: "mlx-audio-swift"),
                 .product(name: "MLXAudioTTS", package: "mlx-audio-swift"),
-                .product(name: "OMLXTTSProtocol", package: "OMLXTTSProtocol"),
+                .product(name: "AurotroneMLXTTSProtocol", package: "AurotroneMLXTTSProtocol"),
             ],
             swiftSettings: [
                 .enableUpcomingFeature("StrictConcurrency"),
             ]),
         .executableTarget(
-            name: "OMLXTTSHelper",
+            name: "AurotroneMLXTTSHelper",
             dependencies: [
-                "OMLXTTSRuntime",
-                .product(name: "OMLXTTSProtocol", package: "OMLXTTSProtocol"),
+                "AurotroneMLXTTSRuntime",
+                .product(name: "AurotroneMLXTTSProtocol", package: "AurotroneMLXTTSProtocol"),
             ],
             swiftSettings: [
                 .enableUpcomingFeature("StrictConcurrency"),
             ]),
         .testTarget(
-            name: "OMLXTTSRuntimeTests",
+            name: "AurotroneMLXTTSRuntimeTests",
             dependencies: [
-                "OMLXTTSRuntime",
-                .product(name: "OMLXTTSProtocol", package: "OMLXTTSProtocol"),
+                "AurotroneMLXTTSRuntime",
+                .product(name: "AurotroneMLXTTSProtocol", package: "AurotroneMLXTTSProtocol"),
             ],
             swiftSettings: [
                 .enableUpcomingFeature("StrictConcurrency"),

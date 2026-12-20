@@ -33,7 +33,7 @@ suite.define(() => {
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
       await waitForControlUiGatewayReady(page);
       await waitForGatewayRecoveryScope(page);
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       const row = sidebar.locator('[data-session-key="' + sessionKey + '"]');
       await row.waitFor({ state: "visible" });
       const footer = page.locator(".sidebar-shell__connection");
@@ -136,15 +136,15 @@ suite.define(() => {
     try {
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
       await waitForControlUiGatewayReady(page);
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       const rows = sidebar.locator(".sidebar-recent-session");
       const ownerFilter = sidebar.locator("#sidebar-session-owner-title");
       await expect.poll(() => ownerFilter.getAttribute("aria-label")).toBe("Owners: My sessions");
       await expect.poll(() => rows.count()).toBe(2);
       const solo = sidebar.locator(`[data-session-key="${sessionKey}"]`);
       const shared = sidebar.locator(`[data-session-key="${ownKeys[1]}"]`);
-      const soloOwners = solo.locator("o-session-owner-chip");
-      const sharedOwners = shared.locator("o-session-owner-chip");
+      const soloOwners = solo.locator("aurotrone-session-owner-chip");
+      const sharedOwners = shared.locator("aurotrone-session-owner-chip");
       await expect.poll(() => sharedOwners.count()).toBe(1);
       expect(await soloOwners.count()).toBe(0);
       const capture = (state: string) =>

@@ -5,8 +5,8 @@ import {
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { normalizeSqliteNumber } from "../infra/sqlite-number.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import { rowToAuditEvent } from "./audit-event-row.js";
 import { AUDIT_EVENT_RETENTION_MS } from "./audit-event-store.js";
 import type { OutboundMessageAuditEventRecord } from "./audit-event-types.js";
@@ -18,7 +18,7 @@ import {
 import { selectMessageExecutionBinding } from "./message-execution-binding.js";
 
 type MessageDeliveryAuditDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "audit_events" | "outbound_message_execution_bindings"
 >;
 

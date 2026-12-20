@@ -1,12 +1,12 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 #if os(macOS)
 @MainActor struct ChatSessionHoverCardProjectionTests {
-    private func row(_ fields: String) throws -> OChatSessionEntry {
-        try JSONDecoder().decode(OChatSessionEntry.self, from: Data(fields.utf8))
+    private func row(_ fields: String) throws -> AurotroneChatSessionEntry {
+        try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(fields.utf8))
     }
 
     @Test func `attribution uses creator and distinct participants without self`() throws {
@@ -28,7 +28,7 @@ import Testing
         #expect(attribution.hiddenAvatarCount == 2)
         var withoutCreator = row
         withoutCreator.createdActor = try JSONDecoder().decode(
-            OChatSessionEntry.CreatedActor.self,
+            AurotroneChatSessionEntry.CreatedActor.self,
             from: Data(#"{"type":"system"}"#.utf8))
         let fallback = try #require(ChatSessionHoverCardProjection.attribution(withoutCreator, selfID: "viewer"))
         #expect(fallback.primary.label == "Ada")
@@ -85,10 +85,10 @@ import Testing
     @Test func `workspace uses repository identity and preserves remote locality`() throws {
         var row = try self.row(#"""
         {"key":"agent:main:release-plan","execNode":"remote","execCwd":"/work/project",
-         "worktree":{"repoRoot":"/unrelated/local","branch":"o/stale"},
-         "repository":{"url":"https://example.test/team/project.git","branch":"o/remote"}}
+         "worktree":{"repoRoot":"/unrelated/local","branch":"aurotrone/stale"},
+         "repository":{"url":"https://example.test/team/project.git","branch":"aurotrone/remote"}}
         """#)
-        #expect(ChatSessionHoverCardProjection.context(row).map(\.text) == ["project", "o/remote"])
+        #expect(ChatSessionHoverCardProjection.context(row).map(\.text) == ["project", "aurotrone/remote"])
         #expect(ChatSessionHoverCardProjection.context(row).first?.detail == "Project: /work/project")
         #expect(ChatSessionHoverCardProjection.context(row).first?.label == "Project: project")
         row.repository = nil
@@ -141,7 +141,7 @@ import Testing
     }
 
     @Test func `card preserves PR order while menu prefers active work and links describe checks and diff`() throws {
-        let snapshot = try JSONDecoder().decode(OSessionPullRequestSnapshot.self, from: Data(#"""
+        let snapshot = try JSONDecoder().decode(AurotroneSessionPullRequestSnapshot.self, from: Data(#"""
         {"pullRequests":[{"number":42,"owner":"team","repo":"project","branch":"release","title":"Merged change",
          "url":"https://github.com/team/project/pull/42","state":"merged","additions":8,"deletions":3,
          "checks":{"state":"passing","passed":2,"failed":0,"skipped":0,"running":0}},

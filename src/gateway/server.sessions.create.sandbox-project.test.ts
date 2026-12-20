@@ -125,7 +125,7 @@ function stubRepositoryVisibility(visibility: Record<string, string>, readers: s
 test.each(["all", "off"] as const)(
   "guest project checkout eligibility preserves creation admission (agent sandbox=%s)",
   async (mode) => {
-    const root = tempDirs.make("o-session-sandbox-project-");
+    const root = tempDirs.make("aurotrone-session-sandbox-project-");
     const workspace = await initializeRepository(root, "workspace");
     const outside = await initializeRepository(root, "outside");
     const liveWatchDirectories = new Set([
@@ -153,7 +153,7 @@ test.each(["all", "off"] as const)(
         );
       });
     onTestFinished(() => observation.mockRestore());
-    const repository = `o/sandbox-project-${mode}`;
+    const repository = `aurotrone/sandbox-project-${mode}`;
     await publishOrigin(outside, repository);
     const visibility = { [repository]: "public" };
     stubRepositoryVisibility(visibility);
@@ -312,16 +312,16 @@ test.each(["all", "off"] as const)(
 );
 
 test("role project grants open private projects only in isolated worktrees", async () => {
-  const root = tempDirs.make("o-session-project-grant-");
+  const root = tempDirs.make("aurotrone-session-project-grant-");
   const workspace = await initializeRepository(root, "workspace");
   const privateRepo = await initializeRepository(root, "private");
   const publicRepo = await initializeRepository(root, "public");
   const localRepo = await initializeRepository(root, "local");
-  await publishOrigin(privateRepo, "o/grant-private");
-  await publishOrigin(publicRepo, "o/grant-public");
+  await publishOrigin(privateRepo, "aurotrone/grant-private");
+  await publishOrigin(publicRepo, "aurotrone/grant-public");
   stubRepositoryVisibility(
-    { "o/grant-private": "private", "o/grant-public": "public" },
-    ["o/grant-private:4201"],
+    { "aurotrone/grant-private": "private", "aurotrone/grant-public": "public" },
+    ["aurotrone/grant-private:4201"],
   );
   testState.agentConfig = { workspace, sandbox: { mode: "off" } };
   await createSessionStoreDir();
@@ -420,12 +420,12 @@ test("role project grants open private projects only in isolated worktrees", asy
 });
 
 test("retained run clients read project grants live for creation and inherited spawns", async () => {
-  const root = tempDirs.make("o-session-run-grant-");
+  const root = tempDirs.make("aurotrone-session-run-grant-");
   const workspace = await initializeRepository(root, "workspace");
   const privateRepo = await initializeRepository(root, "private");
-  await publishOrigin(privateRepo, "o/run-grant-private");
-  stubRepositoryVisibility({ "o/run-grant-private": "private" }, [
-    "o/run-grant-private:4202",
+  await publishOrigin(privateRepo, "aurotrone/run-grant-private");
+  stubRepositoryVisibility({ "aurotrone/run-grant-private": "private" }, [
+    "aurotrone/run-grant-private:4202",
   ]);
   testState.agentConfig = { workspace, sandbox: { mode: "off" } };
   await createSessionStoreDir();
@@ -566,9 +566,9 @@ async function projectUrlFixture(prefix: string) {
   const workspace = await initializeRepository(root, "workspace");
   const publicRepo = await initializeRepository(root, "public");
   const hiddenRepo = await initializeRepository(root, "hidden");
-  await publishOrigin(publicRepo, "o/url-public");
-  await publishOrigin(hiddenRepo, "o/url-hidden");
-  stubRepositoryVisibility({ "o/url-public": "public", "o/url-hidden": "private" });
+  await publishOrigin(publicRepo, "aurotrone/url-public");
+  await publishOrigin(hiddenRepo, "aurotrone/url-hidden");
+  stubRepositoryVisibility({ "aurotrone/url-public": "public", "aurotrone/url-hidden": "private" });
   testState.agentConfig = { workspace, sandbox: { mode: "off" } };
   const { storePath } = await createSessionStoreDir();
   const project = await registerProjectRegistry({ path: publicRepo, name: "public" });
@@ -632,7 +632,7 @@ async function projectUrlFixture(prefix: string) {
 
 test("a session-scoped spawn opens a registered public repository by its URL", async () => {
   const { cfg, client, context, profile, project, request, storePath } = await projectUrlFixture(
-    "o-spawn-project-url-",
+    "aurotrone-spawn-project-url-",
   );
   const [parentOk, parent, parentError] = await request({});
   expect(parentOk, JSON.stringify(parentError)).toBe(true);
@@ -671,7 +671,7 @@ test("a session-scoped spawn opens a registered public repository by its URL", a
             task: "Read README.md",
             visible: true,
             worktree: true,
-            projectGitUrl: "https://github.com/o/url-public.git",
+            projectGitUrl: "https://github.com/aurotrone/url-public.git",
           }),
       ),
   );
@@ -688,58 +688,58 @@ test("a session-scoped spawn opens a registered public repository by its URL", a
 
 test("project URLs name only the registered repository on its default endpoint", async () => {
   const { cfg, context, project, request, scopes, storePath } = await projectUrlFixture(
-    "o-project-url-match-",
+    "aurotrone-project-url-match-",
   );
   const requester = { kind: "operator" as const, scopes };
   for (const url of [
-    "https://github.com/o/url-public.git",
-    "https://github.com/O/URL-Public",
-    "https://github.com:443/o/url-public.git",
-    "git@github.com:o/url-public.git",
-    "ssh://git@github.com/o/url-public.git",
+    "https://github.com/aurotrone/url-public.git",
+    "https://github.com/Aurotrone/URL-Public",
+    "https://github.com:443/aurotrone/url-public.git",
+    "git@github.com:aurotrone/url-public.git",
+    "ssh://git@github.com/aurotrone/url-public.git",
   ]) {
     expect((await resolveRequesterProjectByGitUrl(cfg, url, requester))?.id, url).toBe(project.id);
   }
   for (const url of [
-    "https://github.com:8443/o/url-public.git",
-    "https://github.com/o/url-public-fork.git",
-    "https://github.com/o/url-hidden.git",
-    "https://github.com/o/url-unregistered.git",
+    "https://github.com:8443/aurotrone/url-public.git",
+    "https://github.com/aurotrone/url-public-fork.git",
+    "https://github.com/aurotrone/url-hidden.git",
+    "https://github.com/aurotrone/url-unregistered.git",
   ]) {
     expect(await resolveRequesterProjectByGitUrl(cfg, url, requester), url).toBeUndefined();
   }
 
-  const granted = await initializeRepository(tempDirs.make("o-project-url-copy-"), "copy");
-  await publishOrigin(granted, "o/url-hidden");
+  const granted = await initializeRepository(tempDirs.make("aurotrone-project-url-copy-"), "copy");
+  await publishOrigin(granted, "aurotrone/url-hidden");
   const grantedProject = await registerProjectRegistry({ path: granted, name: "zz hidden copy" });
-  stubRepositoryVisibility({ "o/url-public": "public", "o/url-hidden": "private" }, [
-    "o/url-hidden:4301",
+  stubRepositoryVisibility({ "aurotrone/url-public": "public", "aurotrone/url-hidden": "private" }, [
+    "aurotrone/url-hidden:4301",
   ]);
   const grantee = { ...requester, projects: [grantedProject.id], githubAccountIds: [4301] };
   expect(
-    (await resolveRequesterProjectByGitUrl(cfg, "https://github.com/o/url-hidden", grantee))
+    (await resolveRequesterProjectByGitUrl(cfg, "https://github.com/aurotrone/url-hidden", grantee))
       ?.id,
   ).toBe(grantedProject.id);
 
   const create = (repository: string) =>
     request({ message: "Start", projectGitUrl: `https://github.com/${repository}.git` });
-  const hidden = await create("o/url-hidden");
+  const hidden = await create("aurotrone/url-hidden");
   expect(hidden).toEqual([false, undefined, UNAVAILABLE_PROJECT_URL]);
-  expect(await create("o/url-unregistered")).toEqual(hidden);
+  expect(await create("aurotrone/url-unregistered")).toEqual(hidden);
 
   const writerProfile = ensureProfileForEmail("project-url-writer@example.test");
   setUserProfileRole(writerProfile.id, "writer");
   const writer = identifiedClient(writerProfile.id);
   writer.connect.scopes = ["operator.write"];
   const [ok, created, error] = await request(
-    { message: "Start", projectGitUrl: "https://github.com/O/URL-Public" },
+    { message: "Start", projectGitUrl: "https://github.com/Aurotrone/URL-Public" },
     writer,
   );
   expect(ok, JSON.stringify(error)).toBe(true);
   const key = (created as { key: string }).key;
   const entry = loadSessionEntry({ agentId: "main", sessionKey: key, storePath });
   expect(entry).toMatchObject({
-    pendingProjectGitUrl: "https://github.com/o/url-public.git",
+    pendingProjectGitUrl: "https://github.com/aurotrone/url-public.git",
   });
   expect(entry).not.toHaveProperty("projectId");
   await settleWorkspaceRuns(context, storePath, key, true);

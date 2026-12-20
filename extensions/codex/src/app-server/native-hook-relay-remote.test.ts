@@ -14,7 +14,7 @@ function fixture() {
   const assertCurrent = vi.fn();
   const params = {
     config: {
-      url: "https://gateway.example/node/__o__/native-hook",
+      url: "https://gateway.example/node/__aurotrone__/native-hook",
       credentialDirectory: "/home/node/.native-hooks",
     },
     client: { request },
@@ -52,7 +52,7 @@ describe("remote native hook credential projection", () => {
     const write = f.request.mock.calls[1];
     expect(write?.[1]).toMatchObject({ path: f.credential.path });
     expect(f.payload()).toEqual({
-      url: "https://gateway.example/node/__o__/native-hook/relay-1",
+      url: "https://gateway.example/node/__aurotrone__/native-hook/relay-1",
       token: "synthetic-relay-capability",
     });
     expect(f.credential.path).not.toContain("synthetic-relay-capability");

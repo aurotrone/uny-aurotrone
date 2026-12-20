@@ -1,9 +1,9 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { resolveProviderRefOwnership } from "../../plugins/providers.js";
 import { isCliRuntimeAliasForProvider } from "../model-runtime-aliases.js";
 import { resolveAgentHarnessAvailabilityDecision } from "./availability.js";
-import { BUILTIN_AGENT_HARNESS_METADATA } from "./builtin-o-metadata.js";
+import { BUILTIN_AGENT_HARNESS_METADATA } from "./builtin-aurotrone-metadata.js";
 import { MissingAgentHarnessError } from "./errors.js";
 import type { AgentHarnessPolicy } from "./policy.js";
 import { listRegisteredAgentHarnesses, resolveAgentHarnessOwnerPluginId } from "./registry.js";
@@ -20,7 +20,7 @@ export type AgentHarnessSelectionParams = {
   provider: string;
   modelId?: string;
   modelProvider?: AgentHarnessSupportContext["modelProvider"];
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   sessionKey?: string;
   agentHarnessId?: string;
@@ -48,14 +48,14 @@ export type AgentHarnessSelectionDecision = {
   policy: AgentHarnessPolicy;
   selectedHarnessId: string;
   selectedReason:
-    | "forced_o"
+    | "forced_aurotrone"
     | "forced_plugin"
-    | "implicit_plugin_unavailable_o"
-    | "implicit_plugin_unsupported_o"
-    | "plugin_declared_fallback_o"
-    | "cli_runtime_passthrough_o"
+    | "implicit_plugin_unavailable_aurotrone"
+    | "implicit_plugin_unsupported_aurotrone"
+    | "plugin_declared_fallback_aurotrone"
+    | "cli_runtime_passthrough_aurotrone"
     | "auto_plugin"
-    | "auto_o";
+    | "auto_aurotrone";
   candidates: AgentHarnessSelectionCandidate[];
 } & (
   | { builtIn: true; harness?: never; ownerPluginId?: never }
@@ -99,12 +99,12 @@ export function resolveAgentHarnessSelectionDecision(
   if (runtime === "aurotrone") {
     const selectedReason =
       availability.kind === "implicit-unavailable"
-        ? "implicit_plugin_unavailable_o"
+        ? "implicit_plugin_unavailable_aurotrone"
         : availability.kind === "implicit-unsupported"
-          ? "implicit_plugin_unsupported_o"
+          ? "implicit_plugin_unsupported_aurotrone"
           : availability.kind === "declared-fallback"
-            ? "plugin_declared_fallback_o"
-            : "forced_o";
+            ? "plugin_declared_fallback_aurotrone"
+            : "forced_aurotrone";
     return finishSelection(selectedReason);
   }
   if (runtime !== "auto") {
@@ -138,7 +138,7 @@ export function resolveAgentHarnessSelectionDecision(
     ) {
       throw new MissingAgentHarnessError(runtime);
     }
-    return finishSelection("cli_runtime_passthrough_o", undefined, {
+    return finishSelection("cli_runtime_passthrough_aurotrone", undefined, {
       ...policy,
       runtime: "aurotrone",
     });
@@ -160,7 +160,7 @@ export function resolveAgentHarnessSelectionDecision(
   return buildAgentHarnessSelectionDecision({
     harness: selected,
     policy,
-    selectedReason: selected ? "auto_plugin" : "auto_o",
+    selectedReason: selected ? "auto_plugin" : "auto_aurotrone",
     candidates: candidates.map(({ harness, support }) => ({
       id: harness.id,
       label: harness.label,

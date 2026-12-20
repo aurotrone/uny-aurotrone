@@ -1,6 +1,6 @@
 import { expectTypeOf } from "vitest";
 import type { resolveTtsPrefsPath as resolveAgentTtsPrefsPath } from "../../src/plugin-sdk/agent-runtime.js";
-import type { OConfig } from "../../src/plugin-sdk/config-contracts.js";
+import type { AurotroneConfig } from "../../src/plugin-sdk/config-contracts.js";
 import type { ReplyPayload } from "../../src/plugin-sdk/reply-payload.js";
 import type { PluginRuntime } from "../../src/plugin-sdk/runtime-store.js";
 import type {
@@ -33,7 +33,7 @@ expectTypeOf<Omit<PluginRuntime["tts"], "buildSystemPromptHintAsync">>().toExten
 >();
 expectTypeOf<typeof buildTtsSystemPromptHint>().toExtend<
   (
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     agentId?: string,
     options?: { messageToolOnly?: boolean },
   ) => string | undefined
@@ -41,7 +41,7 @@ expectTypeOf<typeof buildTtsSystemPromptHint>().toExtend<
 expectTypeOf<typeof maybeApplyTtsToPayload>().toExtend<
   (params: {
     payload: ReplyPayload;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     channel?: string;
     kind?: "tool" | "block" | "final";
     inboundAudio?: boolean;

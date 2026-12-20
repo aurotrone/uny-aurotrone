@@ -1,16 +1,16 @@
 /* @vitest-environment jsdom */
 import { afterEach, expect, it, vi } from "vitest";
-import { canonicalize } from "../../../../packages/o-id-protocol/src/index.ts";
+import { canonicalize } from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import { signedMembership } from "./signed-membership.ts";
 
-const membership = "oId.membership";
-const enrollment = "oId.enrollment.approve";
+const membership = "aurotroneId.membership";
+const enrollment = "aurotroneId.enrollment.approve";
 const device = { ed25519: "ed-proof", mlDsa87: "ml-proof" };
 const predecessor = { revision: 3, digest: "digest" };
 
 function bridge() {
   const postMessage = vi.fn().mockResolvedValue(device);
-  vi.stubGlobal("webkit", { messageHandlers: { oIdSignMembership: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneIdSignMembership: { postMessage } } });
   return postMessage;
 }
 

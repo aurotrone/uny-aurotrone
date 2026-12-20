@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolveConfigWidePluginManifestRegistry } from "../config/io.plugin-metadata.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { openRootFileSync } from "../infra/boundary-file-read.js";
 import { normalizePluginsConfig } from "../plugins/config-state.js";
 import { shouldRejectHardlinkedPluginFiles } from "../plugins/hardlink-policy.js";
@@ -22,7 +22,7 @@ import type { SecretTargetRegistryEntry } from "./target-registry-types.js";
 
 type BundledChannelSecretContractApi = {
   collectRuntimeConfigAssignments?: (params: {
-    config: OConfig;
+    config: AurotroneConfig;
     defaults: SecretDefaults | undefined;
     context: ResolverContext;
   }) => void;
@@ -158,7 +158,7 @@ function recordOwnsChannel(record: PluginManifestRecord, channelId: string): boo
 
 type ChannelSecretContractParams = {
   channelId: string;
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   loadablePluginOrigins?: ReadonlyMap<string, PluginOrigin>;
   bundledOnly?: boolean;

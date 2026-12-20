@@ -27,7 +27,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const filesystemBlock = useWorkspaceFilesystemBlock();
 
 async function workspaceFixture(files: Record<string, string> = {}) {
-  const root = tempDirs.make("o-sandbox-workspace-");
+  const root = tempDirs.make("aurotrone-sandbox-workspace-");
   const seed = path.join(root, "seed");
   const sandbox = path.join(root, "sandbox");
   await fs.mkdir(seed);

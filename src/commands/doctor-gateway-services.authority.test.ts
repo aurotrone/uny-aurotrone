@@ -6,7 +6,7 @@ import { PassThrough } from "node:stream";
 import { isDeepStrictEqual } from "node:util";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as servicePlan from "../cli/update-cli/update-command-service-plan.js";
-import { replaceConfigFile, type OConfig } from "../config/config.js";
+import { replaceConfigFile, type AurotroneConfig } from "../config/config.js";
 import { isDefaultInstallIdentity } from "../config/paths.js";
 import * as gatewayService from "../daemon/service.js";
 import {
@@ -21,14 +21,14 @@ import {
 import { seedCompletedRuntimePinMigration } from "../daemon/test-helpers/service-audit-runtime-pin.js";
 import { createDoctorPrompterFixture as makePrompter } from "../flows/doctor-health-context.test-support.js";
 import * as hostMemory from "../infra/host-memory.js";
-import * as packageRootResolver from "../infra/o-root.js";
+import * as packageRootResolver from "../infra/aurotrone-root.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { readSecretStoreValue } from "../secrets/store/secret-store.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { mockDoctorServicePlatform } from "./doctor-maintenance.state-owner.test-support.js";
 import { createDoctorPrompter } from "./doctor-prompter.js";
 
@@ -66,7 +66,7 @@ const untouchedRepair = {
   unitBytesPreserved: true,
   environmentBytesPreserved: true,
   installedEnvironmentBytesPreserved: true,
-  unitDirectoryEntries: ["o-gateway.service"],
+  unitDirectoryEntries: ["aurotrone-gateway.service"],
   nativeActions: [],
 };
 const replacementActions = ["daemon-reload", "enable", "reset-failed", "restart"] as const;
@@ -82,7 +82,7 @@ const custodyCases = [
 ] as const;
 
 describe.skipIf(process.platform === "win32")("Doctor native repair authority ordering", () => {
-  let state: OTestState | undefined;
+  let state: AurotroneTestState | undefined;
 
   beforeEach(() => {
     vi.spyOn(hostMemory, "readProcessMemoryLimitBytes").mockReturnValue(8 * 1024 ** 3);
@@ -115,14 +115,14 @@ describe.skipIf(process.platform === "win32")("Doctor native repair authority or
       nodePrefixSkew?: boolean;
     } = {},
   ) {
-    state = await createOTestState({ prefix: "doctor-authority-" });
+    state = await createAurotroneTestState({ prefix: "doctor-authority-" });
     const { root, home, stateDir, configPath } = state;
     await fs.chmod(stateDir, 0o700);
     const installedStateDir = blockedTarget ? path.join(root, "installed-state") : stateDir;
-    const unitPath = path.join(home, ".config/systemd/user/o-gateway.service");
+    const unitPath = path.join(home, ".config/systemd/user/aurotrone-gateway.service");
     const environmentPath = path.join(stateDir, "gateway.systemd.env");
     const installedEnvironmentPath = path.join(installedStateDir, "gateway.systemd.env");
-    const wrapperPath = path.join(root, "o-fixture");
+    const wrapperPath = path.join(root, "aurotrone-fixture");
     const systemUnits = path.join(root, "system-units");
     const runtimeDir = path.join(root, "runtime");
     const busAddress = `unix:path=${runtimeDir}/bus`;
@@ -131,7 +131,7 @@ describe.skipIf(process.platform === "win32")("Doctor native repair authority or
     await fs.mkdir(systemUnits, { mode: 0o755 });
     await fs.mkdir(runtimeDir, { mode: 0o700 });
     await fs.writeFile(wrapperPath, "#!/bin/sh\nexit 99\n", { mode: 0o700 });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         mode: "local",
         auth: { mode: "token", ...(tokenPresent ? { token: existingToken } : {}) },
@@ -142,8 +142,8 @@ describe.skipIf(process.platform === "win32")("Doctor native repair authority or
     const packageRoot = path.join(
       root,
       nodePrefixSkew
-        ? ".nvm/versions/node/v26.12.1/lib/node_modules/o"
-        : "node_modules/o",
+        ? ".nvm/versions/node/v26.12.1/lib/node_modules/aurotrone"
+        : "node_modules/aurotrone",
     );
     const entrypoint = path.join(packageRoot, "dist/index.js");
     const oldNode = nodePrefixSkew
@@ -168,7 +168,7 @@ describe.skipIf(process.platform === "win32")("Doctor native repair authority or
       await fs.writeFile(path.join(packageRoot, "package.json"), '{"name":"aurotrone"}\n');
       await fs.writeFile(entrypoint, "export {};\n");
       vi.spyOn(process, "argv", "get").mockReturnValue([process.execPath, entrypoint]);
-      vi.spyOn(packageRootResolver, "resolveOPackageRoot").mockResolvedValue(packageRoot);
+      vi.spyOn(packageRootResolver, "resolveAurotronePackageRoot").mockResolvedValue(packageRoot);
     }
     const programArguments = runtimeRepair
       ? [oldNode, entrypoint, "gateway", "--port", "18789"]
@@ -184,9 +184,9 @@ describe.skipIf(process.platform === "win32")("Doctor native repair authority or
     };
     const dropInPath = `${unitPath}.d/homeassistant.conf`;
     const dropIn =
-      "[Service]\nExecStartPre=-/synthetic/homeassistant.env.sh\nEnvironmentFile=-%t/o-homeassistant.env\n" +
+      "[Service]\nExecStartPre=-/synthetic/homeassistant.env.sh\nEnvironmentFile=-%t/aurotrone-homeassistant.env\n" +
       (runtimeRepair === "launcher" ? `ExecStart=\nExecStart=${programArguments.join(" ")}\n` : "");
-    const operatorFile = path.join(runtimeDir, "o-homeassistant.env");
+    const operatorFile = path.join(runtimeDir, "aurotrone-homeassistant.env");
     if (runtimeRepair) {
       await fs.mkdir(path.dirname(dropInPath), { mode: 0o700 });
       await fs.writeFile(dropInPath, dropIn, { mode: 0o600 });
@@ -286,7 +286,7 @@ describe.skipIf(process.platform === "win32")("Doctor native repair authority or
         custodyLoss === "before-publication" &&
         typeof args[0] === "string" &&
         args[0].endsWith(".tmp") &&
-        path.basename(args[0]).startsWith("o-gateway.service.")
+        path.basename(args[0]).startsWith("aurotrone-gateway.service.")
       ) {
         current = false;
       }
@@ -541,7 +541,7 @@ describe.skipIf(process.platform === "win32")("Doctor native repair authority or
           );
         }
         const configBytes = await fs.readFile(configPath, "utf8");
-        const persisted: OConfig = JSON.parse(configBytes);
+        const persisted: AurotroneConfig = JSON.parse(configBytes);
         const tokenRef = persisted.gateway?.auth?.token;
         const storedToken =
           typeof tokenRef === "object" && tokenRef.source === "store"
@@ -656,7 +656,7 @@ describe.skipIf(process.platform === "win32")("Doctor native repair authority or
         unitBytesPreserved: true,
         environmentBytesPreserved: true,
         running: false,
-        unitDirectoryEntries: ["o-gateway.service"],
+        unitDirectoryEntries: ["aurotrone-gateway.service"],
         nativeActions: actions,
       });
       expect(observations.authorityFailure).toMatchObject({
@@ -723,8 +723,8 @@ describe.skipIf(process.platform === "win32")("Doctor native repair authority or
         observations.events.indexOf("service-published"),
       );
       expect(observations.unitDirectoryEntries.toSorted()).toEqual([
-        "o-gateway.service",
-        "o-gateway.service.bak",
+        "aurotrone-gateway.service",
+        "aurotrone-gateway.service.bak",
       ]);
     },
   );

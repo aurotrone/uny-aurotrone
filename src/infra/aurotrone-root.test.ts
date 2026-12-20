@@ -4,8 +4,8 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-const VITEST_FS_BASE = path.join(path.parse(process.cwd()).root, "__o_vitest__");
-const FIXTURE_BASE = path.join(VITEST_FS_BASE, "o-root");
+const VITEST_FS_BASE = path.join(path.parse(process.cwd()).root, "__aurotrone_vitest__");
+const FIXTURE_BASE = path.join(VITEST_FS_BASE, "aurotrone-root");
 
 const state = vi.hoisted(() => ({
   entries: new Map<string, string>(),
@@ -65,18 +65,18 @@ function readFixture(p: string) {
   return content;
 }
 
-vi.mock("./o-root.fs.runtime.js", () => ({
-  AurotroneRootFsSync: mockFsModule(),
-  AurotroneRootFs: mockFsPromisesModule(),
+vi.mock("./aurotrone-root.fs.runtime.js", () => ({
+  openAuroRootFsSync: mockFsModule(),
+  openAuroRootFs: mockFsPromisesModule(),
 }));
 
-describe("resolveOPackageRoot", () => {
-  let resolveOPackageRoot: typeof import("./o-root.js").resolveOPackageRoot;
-  let resolveOPackageRootSync: typeof import("./o-root.js").resolveOPackageRootSync;
+describe("resolveAurotronePackageRoot", () => {
+  let resolveAurotronePackageRoot: typeof import("./aurotrone-root.js").resolveAurotronePackageRoot;
+  let resolveAurotronePackageRootSync: typeof import("./aurotrone-root.js").resolveAurotronePackageRootSync;
 
   beforeAll(async () => {
-    ({ resolveOPackageRoot, resolveOPackageRootSync } =
-      await import("./o-root.js"));
+    ({ resolveAurotronePackageRoot, resolveAurotronePackageRootSync } =
+      await import("./aurotrone-root.js"));
   });
 
   it("stops before reading a parent manifest when the child lookup spends the budget", async () => {
@@ -87,7 +87,7 @@ describe("resolveOPackageRoot", () => {
         throw new Error("expired");
       }
     };
-    await expect(resolveOPackageRoot({ cwd, checkDeadline })).rejects.toThrow("expired");
+    await expect(resolveAurotronePackageRoot({ cwd, checkDeadline })).rejects.toThrow("expired");
     expect(reads).toHaveBeenCalledExactlyOnceWith(path.join(cwd, "package.json"));
   });
 
@@ -99,7 +99,7 @@ describe("resolveOPackageRoot", () => {
     if (target === false) {
       state.realpathErrors.add(abs(argv1));
     } else if (target) {
-      state.realpaths.set(abs(argv1), path.join(project, target, "o.mjs"));
+      state.realpaths.set(abs(argv1), path.join(project, target, "aurotrone.mjs"));
     }
     return { opts: { argv1 }, expected };
   }
@@ -114,12 +114,12 @@ describe("resolveOPackageRoot", () => {
     const project = fx(name);
     const bin = path.join(project, nested ? ".artifacts/prefix/bin" : "bin", "aurotrone");
     const expected = setPackageRoot(
-      path.join(project, nested ? ".artifacts/prefix/lib/node_modules/o" : "real-pkg"),
+      path.join(project, nested ? ".artifacts/prefix/lib/node_modules/aurotrone" : "real-pkg"),
     );
     if (nested) {
       setPackageRoot(project);
     }
-    state.realpaths.set(abs(bin), abs(path.join(expected, "o.mjs")));
+    state.realpaths.set(abs(bin), abs(path.join(expected, "aurotrone.mjs")));
     return { opts: { argv1: bin }, expected };
   }
 
@@ -127,7 +127,7 @@ describe("resolveOPackageRoot", () => {
     const root = fx(fallthrough ? "moduleurl-fallthrough" : "moduleurl");
     const moduleRoot = setPackageRoot(
       fallthrough ? path.join(root, "wrong") : root,
-      fallthrough ? "not-o" : "aurotrone",
+      fallthrough ? "not-aurotrone" : "aurotrone",
     );
     const cwd = fallthrough ? setPackageRoot(path.join(root, "cwd")) : undefined;
     return {
@@ -145,14 +145,14 @@ describe("resolveOPackageRoot", () => {
     ],
     ["falls back when argv1 realpath throws", () => binScenario("realpath-throw-scenario", false)],
     ["prefers moduleUrl candidates", () => moduleScenario()],
-    ["falls through from a non-o moduleUrl candidate to cwd", () => moduleScenario(true)],
+    ["falls through from a non-aurotrone moduleUrl candidate to cwd", () => moduleScenario(true)],
     [
       "ignores invalid moduleUrl values and falls back to cwd",
       () => cwdScenario("invalid-moduleurl", "not-a-file-url"),
     ],
     [
-      "returns null for non-o package roots",
-      () => cwdScenario("not-o", undefined, "not-o"),
+      "returns null for non-aurotrone package roots",
+      () => cwdScenario("not-aurotrone", undefined, "not-aurotrone"),
     ],
     [
       "falls back from a symlinked argv1 to the node_modules package root",
@@ -187,7 +187,7 @@ describe("resolveOPackageRoot", () => {
     ],
   ] as const)("%s", async (_name, setup) => {
     const { opts, expected } = setup();
-    expect(resolveOPackageRootSync(opts)).toBe(expected);
-    await expect(resolveOPackageRoot(opts)).resolves.toBe(expected);
+    expect(resolveAurotronePackageRootSync(opts)).toBe(expected);
+    await expect(resolveAurotronePackageRoot(opts)).resolves.toBe(expected);
   });
 });

@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import { z } from "zod";
 import type { QaGatewayChildCommand } from "./gateway-child-command.js";
 import { readQaSourceTransport, type QaSourceTransport } from "./performance-source-transport.js";
@@ -292,7 +292,7 @@ export async function createQaPerformanceTransport(params: {
     throw new Error("candidate transport requires a secretless minimal environment");
   }
   const controlDir = await fs.mkdtemp(
-    path.join(resolvePreferredOTmpDir(), "qa-performance-transport-"),
+    path.join(resolvePreferredAurotroneTmpDir(), "qa-performance-transport-"),
   );
   const modulePath = path.join(controlDir, "transport.mjs");
   const launcher = path.join(controlDir, "launch");

@@ -1,9 +1,9 @@
 import {
   createFixedWindowRateLimiter,
   WEBHOOK_RATE_LIMIT_DEFAULTS,
-} from "o/plugin-sdk/webhook-ingress";
-import { createWebhookInFlightLimiter } from "o/plugin-sdk/webhook-request-guards";
-import { registerWebhookTargetWithPluginRoute } from "o/plugin-sdk/webhook-targets";
+} from "aurotrone/plugin-sdk/webhook-ingress";
+import { createWebhookInFlightLimiter } from "aurotrone/plugin-sdk/webhook-request-guards";
+import { registerWebhookTargetWithPluginRoute } from "aurotrone/plugin-sdk/webhook-targets";
 import type { WebhookTarget } from "./monitor-types.js";
 import { createGoogleChatWebhookRequestHandler } from "./monitor-webhook.js";
 import type { GoogleChatEvent } from "./types.js";

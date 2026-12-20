@@ -11,7 +11,7 @@ import { captureSessionStoreTargetInventory } from "../config/sessions/session-s
 import { prepareSessionStoreTargetInventoryRead } from "../config/sessions/session-store-target-runtime.js";
 import { prepareSessionStoreCandidatesInWorker } from "../config/sessions/session-transcript-worker-resources.js";
 import type { ExistingAgentSessionStoreTargetResolver } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   DEFAULT_AGENT_ID,
   isIncognitoSessionKey,
@@ -58,7 +58,7 @@ export type { GatewaySessionStoreCache } from "./session-utils-store-read.js";
 
 export type GatewaySessionStoreLookupParams = {
   env?: NodeJS.ProcessEnv;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   key: string;
   agentId?: string;
   preserveQualifiedAddress?: boolean;

@@ -1,8 +1,8 @@
 import type {
   ChannelDoctorAdapter,
   ChannelDoctorSequenceResult,
-} from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { normalizeCompatibilityConfig } from "../doctor-contract-api.js";
 import { repairSignalAccountKeys } from "./account-key-repair.js";
 import { listSignalAccountIds, resolveSignalAccount } from "./accounts.js";
@@ -12,7 +12,7 @@ import {
   listSignalDaemonDroppedEnvHints,
 } from "./daemon-env.js";
 
-function usesManagedSignalDaemon(cfg: OConfig): boolean {
+function usesManagedSignalDaemon(cfg: AurotroneConfig): boolean {
   if (!cfg.channels?.signal) {
     return false;
   }

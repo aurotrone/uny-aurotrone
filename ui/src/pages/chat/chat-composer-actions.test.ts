@@ -444,7 +444,7 @@ describe("renderChatComposer controls", () => {
         ...overrides,
       });
       const tooltip = primaryButton(view.container).closest<HTMLElement & { content?: string }>(
-        "o-tooltip",
+        "aurotrone-tooltip",
       );
       const text = tooltip?.querySelector('[slot="content"]')?.textContent ?? tooltip?.content;
       expect(text).toContain(expected);

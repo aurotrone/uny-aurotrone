@@ -3,7 +3,7 @@ import type { HeapProfiler } from "node:inspector";
 import { Session } from "node:inspector/promises";
 import { loadavg } from "node:os";
 import { parseArgs } from "node:util";
-import type { EmbeddedRunAttemptParamsV2 } from "o/plugin-sdk/agent-harness-runtime";
+import type { EmbeddedRunAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { CodexToolProgressProjection } from "../app-server/event-projector-tool-progress.js";
 import { CodexToolTranscriptProjection } from "../app-server/event-projector-tool-transcript.js";
 import { CodexAppServerEventProjector } from "../app-server/event-projector.js";

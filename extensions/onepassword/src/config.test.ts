@@ -1,10 +1,10 @@
 import fs from "node:fs";
-import { validateJsonSchemaValue } from "o/plugin-sdk/json-schema-runtime";
+import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
 import { describe, expect, it } from "vitest";
 import { MAX_REGISTERED_ITEMS, parseOnePasswordConfig } from "./config.js";
 
 const manifest = JSON.parse(
-  fs.readFileSync(new URL("../o.plugin.json", import.meta.url), "utf8"),
+  fs.readFileSync(new URL("../aurotrone.plugin.json", import.meta.url), "utf8"),
 ) as { configSchema: Record<string, unknown> };
 const schemaAccepts = (value: unknown) =>
   validateJsonSchemaValue({

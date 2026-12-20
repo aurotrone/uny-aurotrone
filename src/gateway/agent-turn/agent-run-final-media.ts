@@ -9,9 +9,9 @@ import {
 import type { OutboundPayloadPlan } from "../../infra/outbound/reply-payload-parts.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../infra/sqlite-worker-contract.js";
 import { assertExistingDatabaseIdentity } from "../../infra/sqlite-worker-identity.js";
-import { registerOAgentDatabaseAsyncResource } from "../../state/o-agent-db-resources.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { executeOStateWorker } from "../../state/o-state-worker-store.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { executeAurotroneStateWorker } from "../../state/aurotrone-state-worker-store.js";
 import {
   attachManagedOutgoingMediaToMessage,
   removeManagedOutgoingMediaBlocks,
@@ -73,13 +73,13 @@ export async function finalizeAgentRunMedia(
     releasePlacement?.();
   };
   try {
-    const state = captureOStateWorkerContext();
+    const state = captureAurotroneStateWorkerContext();
     const placement = await prepareSessionPlacementRead(
       state.admission.databasePath,
       reply.sessionId,
       async () => {
         const publish = capturePlacementReplicaRead(state.admission.identity);
-        const records = await executeOStateWorker(state, {
+        const records = await executeAurotroneStateWorker(state, {
           type: "workerPlacements.read",
           input: { sessionIds: [reply.sessionId] },
         });
@@ -123,7 +123,7 @@ export async function finalizeAgentRunMedia(
           entry: selected.entry,
           matches: (_before, after) => authority.matches(after, initialPlacement),
         });
-        releaseSource = registerOAgentDatabaseAsyncResource({
+        releaseSource = registerAurotroneAgentDatabaseAsyncResource({
           agentId: source.agentId,
           path: source.path,
           revoke: () => {

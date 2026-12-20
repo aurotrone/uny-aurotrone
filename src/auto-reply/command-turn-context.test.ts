@@ -69,11 +69,11 @@ describe("resolveCommandTurnContext", () => {
   });
 
   it("uses cleaned command bodies for command-shaped structured normal turns", () => {
-    expect(isExplicit(normalTurn("/reset", "/reset@o"))).toBe(true);
+    expect(isExplicit(normalTurn("/reset", "/reset@aurotrone"))).toBe(true);
   });
 
   it("normalizes bot-mentioned command bodies for structured normal turns", () => {
-    expect(isExplicit({ ...normalTurn("/reset@o"), BotUsername: "aurotrone" })).toBe(true);
+    expect(isExplicit({ ...normalTurn("/reset@aurotrone"), BotUsername: "aurotrone" })).toBe(true);
   });
 
   it("lets structured command turns override legacy command fields", () => {

@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { Command } from "commander";
-import type { OConfig } from "o/plugin-sdk/plugin-entry";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import { registerVaultCommands } from "./cli.js";
 
-async function runVault(args: string[], config: OConfig = {}): Promise<string> {
+async function runVault(args: string[], config: AurotroneConfig = {}): Promise<string> {
   let output = "";
   const writeSpy = vi.spyOn(process.stdout, "write").mockImplementation(((chunk: unknown) => {
     output += String(chunk);
@@ -25,7 +25,7 @@ async function runVault(args: string[], config: OConfig = {}): Promise<string> {
 const runSetup = (planPath: string, args = ["--openai-id", "providers/openai/apiKey"]) =>
   runVault(["setup", "--plan-out", planPath, ...args]);
 async function createSetupPlan(args: string[]): Promise<{ targets: Record<string, unknown>[] }> {
-  return await withTempDir("o-vault-cli-", async (dir) => {
+  return await withTempDir("aurotrone-vault-cli-", async (dir) => {
     const planPath = path.join(dir, "plan.json");
     await runSetup(planPath, args);
     return JSON.parse(await fs.readFile(planPath, "utf8"));
@@ -33,7 +33,7 @@ async function createSetupPlan(args: string[]): Promise<{ targets: Record<string
 }
 
 it.skipIf(process.platform === "win32")("protects plan files and symlink targets", async () => {
-  await withTempDir("o-vault-plan-security-", async (dir) => {
+  await withTempDir("aurotrone-vault-plan-security-", async (dir) => {
     const privatePath = path.join(dir, "private.json");
     const symlinkPath = path.join(dir, "symlink.json");
     await fs.chmod(dir, 0o755);

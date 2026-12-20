@@ -114,7 +114,7 @@ request. Plugin dependencies are expected to be present before runtime load.
     - `vydra` (buffer-backed local image input is not supported in this lane)
   - Provider-specific Vydra coverage:
     - `AUROTRONE_LIVE_TEST=1 AUROTRONE_LIVE_VYDRA_VIDEO=1 pnpm test:live -- extensions/vydra/vydra.live.test.ts`
-    - That file runs `veo3` text-to-video and `kling` motion control. Kling uses a public character image and a separate motion video. Override them with `AUROTRONE_LIVE_VYDRA_KLING_IMAGE_URL` and `AUROTRONE_LIVE_VYDRA_KLING_VIDEO_URL`. [Vydra fixture requirements](https://docs.aurotrone.eu.cc/providers/vydra).
+    - That file runs `veo3` text-to-video and `kling` motion control. Kling uses a public character image and a separate motion video. Override them with `AUROTRONE_LIVE_VYDRA_KLING_IMAGE_URL` and `AUROTRONE_LIVE_VYDRA_KLING_VIDEO_URL`. [Vydra fixture requirements](https://docs.aurotrone.ai/providers/vydra).
   - Provider-specific xAI coverage:
     - `AUROTRONE_LIVE_TEST=1 AUROTRONE_LIVE_XAI_VIDEO=1 pnpm test:live -- extensions/xai/xai.live.test.ts -t "classic Grok Imagine"`
     - The classic case generates a square local PNG first frame, omits geometry, requests a one-second image-to-video clip, polls to completion, and verifies the downloaded buffer.

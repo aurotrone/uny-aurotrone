@@ -3,10 +3,10 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
 import { listRawChannelPluginCatalogEntries } from "../../../channels/plugins/catalog.js";
 import { resolveIsNixMode } from "../../../config/paths.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import {
-  compareOReleaseVersions,
+  compareAurotroneReleaseVersions,
   parseRegistryNpmSpec,
 } from "../../../infra/npm-registry-spec.js";
 import { isPathInside } from "../../../infra/path-guards.js";
@@ -58,7 +58,7 @@ import { collectEffectiveConfiguredChannelOwnerPluginIds } from "./missing-confi
 import { shouldDeferConfiguredPluginInstallRepair } from "./update-phase.js";
 
 function collectInstalledPluginMissingRequiredDependencies(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   isRepairTarget: (pluginId: string) => boolean;
   snapshot: PluginMetadataSnapshot;
   installRecords: Record<string, PluginInstallRecord>;
@@ -124,11 +124,11 @@ export type DownloadableInstallCandidate = Pick<
   pluginId: string;
   label: string;
   trustedSourceLinkedOfficialInstall?: boolean;
-  versionBoundToO?: boolean;
+  versionBoundToAurotrone?: boolean;
 };
 
 export async function resolveConfiguredPluginInstallContext(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   configuredPluginIds: ReadonlySet<string>;
   configuredChannelIds: ReadonlySet<string>;
@@ -275,7 +275,7 @@ export async function resolveConfiguredPluginInstallContext(params: {
       if (!installedVersion) {
         continue;
       }
-      const comparison = compareOReleaseVersions(installedVersion, normalizedCurrentVersion);
+      const comparison = compareAurotroneReleaseVersions(installedVersion, normalizedCurrentVersion);
       if (comparison === null ? installedVersion !== normalizedCurrentVersion : comparison < 0) {
         pluginIds.add(candidate.pluginId);
       }
@@ -521,7 +521,7 @@ const REPAIRABLE_PACKAGE_ENTRY_DIAGNOSTIC_MARKERS = [
 ] as const;
 
 export function collectDownloadableInstallCandidates(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   missingPluginIds: ReadonlySet<string>;
   configuredPluginIds: ReadonlySet<string>;
@@ -646,8 +646,8 @@ export function collectDownloadableInstallCandidates(params: {
       continue;
     }
     const existing = candidates.get(entry.pluginId);
-    if (existing && entry.versionBoundToO) {
-      candidates.set(entry.pluginId, { ...existing, versionBoundToO: true });
+    if (existing && entry.versionBoundToAurotrone) {
+      candidates.set(entry.pluginId, { ...existing, versionBoundToAurotrone: true });
     } else if (!existing) {
       candidates.set(entry.pluginId, entry);
     }

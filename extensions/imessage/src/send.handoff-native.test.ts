@@ -1,19 +1,19 @@
 import fs from "node:fs";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   fixtureReceiptClientSource,
   openFixtureReceiptChannel,
   withinTest,
   type FixtureReceiptChannel,
-} from "o/plugin-sdk/test-fixtures";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/test-fixtures";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { IMessageRpcClient } from "./client.js";
 import { loadFreshIMessageReplyCacheForTest } from "./test-support/runtime.js";
 
 const effectGate = vi.hoisted(() => ({ prepare: undefined as (() => Promise<void>) | undefined }));
-vi.mock("o/plugin-sdk/fetch-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/fetch-runtime")>();
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/fetch-runtime")>();
   const { withEffectPreparation } = await import("./test-support/authority.js");
   return {
     ...actual,
@@ -38,7 +38,7 @@ afterAll(async () => {
   await receipts.close();
 });
 
-function createNativeFixture(state: OTestState, mode: NativeMode) {
+function createNativeFixture(state: AurotroneTestState, mode: NativeMode) {
   const cliPath = state.path("synthetic-imsg.mjs");
   const dbPath = state.path("unused-synthetic-chat.db");
   const logPath = state.path("native-requests.jsonl");
@@ -134,7 +134,7 @@ function observeSend(sending: ReturnType<SendMessage>) {
 }
 
 describe("iMessage caller authority at native request boundaries", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   let sendMessageIMessage: SendMessage;
   let createIMessageRpcClient: typeof import("./client.js").createIMessageRpcClient;
   let rememberIMessageReplyCache: typeof import("./monitor-reply-cache.js").rememberIMessageReplyCache;
@@ -146,9 +146,9 @@ describe("iMessage caller authority at native request boundaries", () => {
     releases = [];
     sends = [];
     clients = [];
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       layout: "state-only",
-      prefix: "o-imessage-handoff-native-",
+      prefix: "aurotrone-imessage-handoff-native-",
     });
     ({ rememberIMessageReplyCache } = await loadFreshIMessageReplyCacheForTest());
     ({ sendMessageIMessage } = await import("./send.js"));

@@ -6,7 +6,7 @@ import { normalizeAgentId } from "../../lib/sessions/session-key.ts";
 import { getSafeLocalStorage } from "../../local-storage.ts";
 import type { DraftRemoteProject } from "./project-chip.ts";
 
-const STORAGE_KEY_PREFIX = "o.new-session.preferences.v1:";
+const STORAGE_KEY_PREFIX = "aurotrone.new-session.preferences.v1:";
 const IDENTITY_KEY_PREFIX = "new-session.v1:";
 export const PREFS_MIGRATION_KEY = "new-session.migration.v1";
 export const PALETTE_PREFERENCE_KEY = "new-session.palette.v1";

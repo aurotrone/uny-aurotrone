@@ -14,7 +14,7 @@ import {
 } from "../../infra/update-run-ledger.js";
 import { defaultRuntime } from "../../runtime.js";
 import * as snapshotBackup from "../../snapshot/database-backup.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { updateCleanupCommand } from "./cleanup.js";
@@ -22,13 +22,13 @@ import { updateCleanupCommand } from "./cleanup.js";
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
   await cleanupSessionStateForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
 function writeSnapshot(directory: string): string {
   fs.mkdirSync(path.join(directory, "payload"), { recursive: true });
-  fs.writeFileSync(path.join(directory, "payload", "o.sqlite"), Buffer.alloc(1000));
+  fs.writeFileSync(path.join(directory, "payload", "aurotrone.sqlite"), Buffer.alloc(1000));
   fs.writeFileSync(path.join(directory, "schema-discovery-ownership.json"), "{}");
   return directory;
 }
@@ -63,7 +63,7 @@ async function withSnapshotHistory(
         path.join(
           outsideHome,
           "node_modules",
-          ".o.package-backup-4242-1795000000000.databases",
+          ".aurotrone.package-backup-4242-1795000000000.databases",
         ),
       ],
       [
@@ -117,7 +117,7 @@ async function withSnapshotHistory(
     createRetainedUpdateRecovery({ runId: runs.pendingRecovery!, from: runtime, to: runtime });
     snapshots.orphan = writeSnapshot(path.join(artifacts, gitSnapshotName()));
     snapshots.unrelated = writeSnapshot(path.join(artifacts, "build-cache.databases"));
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     await run(snapshots, runs);
   });
 }
@@ -249,7 +249,7 @@ it("keeps a superseded snapshot whose recorded path became a symlink", async () 
     fs.symlinkSync(moved, snapshots.supersededPackage!, "dir");
     const result = await runCleanup({ yes: true });
     expect(result.snapshots[snapshots.supersededPackage!]).toBeUndefined();
-    expect(fs.existsSync(path.join(moved, "payload", "o.sqlite"))).toBe(true);
+    expect(fs.existsSync(path.join(moved, "payload", "aurotrone.sqlite"))).toBe(true);
   });
 });
 

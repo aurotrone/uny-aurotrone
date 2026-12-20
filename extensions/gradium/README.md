@@ -9,4 +9,4 @@ aurotrone plugins install @aurotrone/gradium-speech
 aurotrone gateway restart
 ```
 
-See <https://docs.o.ai/providers/gradium> for setup and configuration.
+See <https://docs.aurotrone.ai/providers/gradium> for setup and configuration.

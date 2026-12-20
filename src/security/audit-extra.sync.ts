@@ -27,7 +27,7 @@ import { isProbablyCloudSyncedPath } from "../commands/doctor-state-storage-plat
 import { mergeAccountConfig } from "../config/channel-account-config.js";
 import { resolveAgentMainSessionKey } from "../config/sessions/main-session.js";
 import type { GatewayAuthConfig } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { AgentToolsConfig } from "../config/types.tools.js";
 import { resolveGatewayAuthForConfig, type ResolvedGatewayAuth } from "../gateway/auth-resolve.js";
 import { resolveAllowedAgentIds } from "../gateway/hooks-policy.js";
@@ -109,8 +109,8 @@ function isWildcardEntry(value: unknown): boolean {
   return normalizeStringifiedOptionalString(value) === "*";
 }
 
-function listKnownNodeCommands(cfg: OConfig): Set<string> {
-  const baseCfg: OConfig = {
+function listKnownNodeCommands(cfg: AurotroneConfig): Set<string> {
+  const baseCfg: AurotroneConfig = {
     ...cfg,
     gateway: {
       ...cfg.gateway,
@@ -189,7 +189,7 @@ function hasConfiguredGroupTargets(section: Record<string, unknown>): boolean {
 }
 
 export function listPotentialMultiUserSignals(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   openInboundPolicies = listConfiguredOpenInboundPolicyPaths(cfg),
 ): string[] {
   const out = new Set(
@@ -261,7 +261,7 @@ type AuditAgentToolContext = {
   tools?: AgentToolsConfig;
 };
 
-function listAuditAgentToolContexts(cfg: OConfig): AuditAgentToolContext[] {
+function listAuditAgentToolContexts(cfg: AurotroneConfig): AuditAgentToolContext[] {
   const contexts: AuditAgentToolContext[] = [{ label: "agents.defaults" }];
   for (const agent of listAgentEntries(cfg)) {
     if (!agent || typeof agent !== "object" || typeof agent.id !== "string") {
@@ -276,7 +276,7 @@ function listAuditAgentToolContexts(cfg: OConfig): AuditAgentToolContext[] {
   return contexts;
 }
 
-function collectToolExposureContexts(cfg: OConfig): {
+function collectToolExposureContexts(cfg: AurotroneConfig): {
   riskyContexts: string[];
   hasRuntimeRisk: boolean;
   controlPlaneContexts: string[];
@@ -327,7 +327,7 @@ function collectToolExposureContexts(cfg: OConfig): {
 }
 
 export function collectSyncedFolderFindings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
   configPath: string;
@@ -363,7 +363,7 @@ export function collectSyncedFolderFindings(params: {
 }
 
 export function collectHooksHardeningFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
   options: GatewayAuthAuditOptions = {},
 ): SecurityAuditFinding[] {
@@ -476,7 +476,7 @@ export function collectHooksHardeningFindings(
 }
 
 export function collectGatewayHttpSessionKeyOverrideFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
   const chatCompletionsEnabled = cfg.gateway?.http?.endpoints?.chatCompletions?.enabled === true;
@@ -495,7 +495,7 @@ export function collectGatewayHttpSessionKeyOverrideFindings(
     severity: "info",
     title: "HTTP API session-key override is enabled",
     detail:
-      `${enabledEndpoints.join(", ")} accept x-o-session-key for per-request session routing. ` +
+      `${enabledEndpoints.join(", ")} accept x-aurotrone-session-key for per-request session routing. ` +
       "Treat API credential holders as trusted principals.",
   });
 
@@ -503,7 +503,7 @@ export function collectGatewayHttpSessionKeyOverrideFindings(
 }
 
 export function collectGatewayHttpNoAuthFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   options: GatewayAuthAuditOptions = {},
 ): SecurityAuditFinding[] {
@@ -544,7 +544,7 @@ export function collectGatewayHttpNoAuthFindings(
   return findings;
 }
 
-export function collectSandboxDockerNoopFindings(cfg: OConfig): SecurityAuditFinding[] {
+export function collectSandboxDockerNoopFindings(cfg: AurotroneConfig): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
   const configuredPaths: string[] = [];
   const agents = listAgentEntries(cfg);
@@ -594,7 +594,7 @@ export function collectSandboxDockerNoopFindings(cfg: OConfig): SecurityAuditFin
   return findings;
 }
 
-export function collectSandboxDangerousConfigFindings(cfg: OConfig): SecurityAuditFinding[] {
+export function collectSandboxDangerousConfigFindings(cfg: AurotroneConfig): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
   const agents = listAgentEntries(cfg);
 
@@ -768,7 +768,7 @@ export function collectSandboxDangerousConfigFindings(cfg: OConfig): SecurityAud
   return findings;
 }
 
-export function collectNodeDenyCommandPatternFindings(cfg: OConfig): SecurityAuditFinding[] {
+export function collectNodeDenyCommandPatternFindings(cfg: AurotroneConfig): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
   const denyListRaw = cfg.gateway?.nodes?.commands?.deny;
   if (!Array.isArray(denyListRaw) || denyListRaw.length === 0) {
@@ -828,7 +828,7 @@ export function collectNodeDenyCommandPatternFindings(cfg: OConfig): SecurityAud
 }
 
 export function collectNodeDangerousAllowCommandFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
   const allowRaw = cfg.gateway?.nodes?.commands?.allow;
@@ -865,7 +865,7 @@ export function collectNodeDangerousAllowCommandFindings(
   return findings;
 }
 
-export function collectMinimalProfileOverrideFindings(cfg: OConfig): SecurityAuditFinding[] {
+export function collectMinimalProfileOverrideFindings(cfg: AurotroneConfig): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
   if (cfg.tools?.profile !== "minimal") {
     return findings;
@@ -902,7 +902,7 @@ export function collectMinimalProfileOverrideFindings(cfg: OConfig): SecurityAud
 }
 
 export function collectExposureMatrixFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   openInboundPolicies = listConfiguredOpenInboundPolicyPaths(cfg),
 ): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
@@ -963,7 +963,7 @@ export function collectExposureMatrixFindings(
 }
 
 export function collectLikelyMultiUserSetupFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   openInboundPolicies = listConfiguredOpenInboundPolicyPaths(cfg),
 ): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
@@ -988,7 +988,7 @@ export function collectLikelyMultiUserSetupFindings(
         mainGroupScopes.join("\n") +
         "\nEvery member of each affected room shares the main-session context. Use this only for mutually trusted rooms.",
       remediation:
-        'Use session.groupScope="per-group" globally and remove binding overrides, or reserve "main" for rooms whose members you trust: https://docs.o.ai/channels/groups#session-keys',
+        'Use session.groupScope="per-group" globally and remove binding overrides, or reserve "main" for rooms whose members you trust: https://docs.aurotrone.ai/channels/groups#session-keys',
     });
   }
 
@@ -1014,7 +1014,7 @@ export function collectLikelyMultiUserSetupFindings(
       "Heuristic signals indicate this gateway may be reachable by multiple users:\n" +
       signals.map((signal) => `- ${signal}`).join("\n") +
       `\n${impactLine}\n${riskyContextsDetail}\n` +
-      "Aurotrone's default security model is personal-assistant (one trusted operator boundary), not hostile multi-tenant isolation on one shared gateway. For mutually untrusted users or organizations, run separate Gateways with separate credentials, ideally under separate OS users or hosts: https://docs.o.ai/gateway/security/trust-model",
+      "Aurotrone's default security model is personal-assistant (one trusted operator boundary), not hostile multi-tenant isolation on one shared gateway. For mutually untrusted users or organizations, run separate Gateways with separate credentials, ideally under separate OS users or hosts: https://docs.aurotrone.ai/gateway/security/trust-model",
     remediation:
       'If users may be mutually untrusted, split trust boundaries (separate gateways + credentials, ideally separate OS users/hosts). If you intentionally run shared-user access, set agents.defaults.sandbox.mode="all", keep tools.fs.workspaceOnly=true, deny runtime/fs/web tools unless required, and keep personal/private identities + credentials off that runtime.',
   });

@@ -4,12 +4,12 @@ import { getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { admitSqliteSchema, runSqliteReadOperationSync } from "../infra/sqlite-schema-facts.js";
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
-import type { DB } from "./o-state-db.generated.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 import { findSessionRepositoryWorkspaceInDatabase } from "./session-repository-workspaces.kernel.js";
 
 it("compiles owner lookups once per connection while bindings and stored rows change", () => {
   const schema = extractSqliteTableSchema(
-    readFileSync(new URL("./o-state-schema.sql", import.meta.url), "utf8"),
+    readFileSync(new URL("./aurotrone-state-schema.sql", import.meta.url), "utf8"),
     "session_repository_workspaces",
   );
   using first = openNodeSqliteDatabase(":memory:");

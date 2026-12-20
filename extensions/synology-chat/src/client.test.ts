@@ -2,8 +2,8 @@ import { EventEmitter } from "node:events";
 import type { ClientRequest, IncomingMessage, RequestOptions } from "node:http";
 import { PassThrough } from "node:stream";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import * as fetchRuntime from "o/plugin-sdk/fetch-runtime";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import * as fetchRuntime from "aurotrone/plugin-sdk/fetch-runtime";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { synologyChatPlugin as plugin } from "./channel.js";
 import {
@@ -21,7 +21,7 @@ vi.mock("node:https", async () => {
   return { ...actual, default: httpsModule, request: httpsRequest, get: httpsGet };
 });
 
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   formatErrorMessage: coerceErrorMessage,
 }));
 
@@ -110,7 +110,7 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 const hostedCapabilityUrl =
-  "https://gateway.example.com/webhook?__o_synology_media_token_a=t" as SynologyHostedMediaUrl;
+  "https://gateway.example.com/webhook?__aurotrone_synology_media_token_a=t" as SynologyHostedMediaUrl;
 
 const webhookUrl = "https://nas.example.com/incoming";
 const sendText = (text = "Hello", userId?: string) =>

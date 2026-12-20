@@ -159,7 +159,7 @@ export function projectBundleMcpServerCatalog({
   };
   const toolEntries: McpCatalogTool[] = [];
   const policyToolEntries: McpCatalogTool[] = [];
-  for (const [tool, excludedFromOCatalog, deniedBySession] of [
+  for (const [tool, excludedFromAurotroneCatalog, deniedBySession] of [
     ...normalizedTools.tools.map((entry) => [entry, false, false] as const),
     ...normalizedTools.deniedTools.map((entry) => [entry, false, true] as const),
     ...normalizedTools.excludedTools.map(
@@ -176,7 +176,7 @@ export function projectBundleMcpServerCatalog({
       inputSchema: tool.inputSchema,
       fallbackDescription: `Provided by bundle MCP server "${serverName}" (${launchDescription}).`,
       ...readMcpToolUiMetadata(tool),
-      ...(excludedFromOCatalog ? { excludedFromOCatalog: true as const } : {}),
+      ...(excludedFromAurotroneCatalog ? { excludedFromAurotroneCatalog: true as const } : {}),
       ...(deniedBySession ? { deniedBySession: true } : {}),
       codexAnnotations: normalizeMcpCodexToolAnnotations(tool.annotations),
       ...(connection.transportType === "stdio" && tool.annotations?.openWorldHint === false
@@ -184,7 +184,7 @@ export function projectBundleMcpServerCatalog({
         : {}),
     };
     policyToolEntries.push(entry);
-    if (!entry.excludedFromOCatalog) {
+    if (!entry.excludedFromAurotroneCatalog) {
       toolEntries.push(entry);
     }
   }

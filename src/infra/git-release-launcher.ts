@@ -65,7 +65,7 @@ const gatewayRun =
   (positionals.length === 1 || (positionals.length === 2 && positionals[1] === "run"));
 const supervisor = process.argv.includes("${WINDOWS_TASK_SUPERVISOR_FLAG}");
 const counts = gatewayRun && !supervisor;
-globalThis[Symbol.for("o.gitReleaseLauncher")] = fileURLToPath(import.meta.url);
+globalThis[Symbol.for("aurotrone.gitReleaseLauncher")] = fileURLToPath(import.meta.url);
 
 // Upgraded state keeps each replaced file as "<file>.pre-<generation>". Restore them
 // together: a trial's WAL, journal, SHM or seal must never pair with a restored

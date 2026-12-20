@@ -6,7 +6,7 @@ import {
   isSqliteCorruptionError,
 } from "./sqlite-error-diagnostics.js";
 import { SqliteIntegrityError } from "./sqlite-integrity.js";
-import { UnsafeTempDirectoryError } from "./tmp-o-dir.js";
+import { UnsafeTempDirectoryError } from "./tmp-aurotrone-dir.js";
 
 export function formatDoctorStateRepairFailure(problem: string, recovery: string): string {
   return `Doctor cannot repair this state: ${problem}. ${recovery}`;

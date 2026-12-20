@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { CommandArgValues } from "./commands-args.types.js";
 import type { ThinkingCatalogEntry } from "./thinking.shared.js";
 
@@ -16,7 +16,7 @@ export type CommandCategory =
   | "docks";
 
 export type CommandArgChoiceContext = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   fastAutoOnSeconds?: number;
   provider?: string;
   model?: string;
@@ -81,7 +81,7 @@ export type CommandNormalizeOptions = {
 };
 
 export type ShouldHandleTextCommandsParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   surface: string;
   commandSource?: "text" | "native";
 };

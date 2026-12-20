@@ -6,7 +6,7 @@ import { expect, it } from "vitest";
 import type { ChannelsStatusResult } from "../../packages/gateway-protocol/src/schema/channels.js";
 import { sendMinimalGatewayResponse } from "../gateway/minimal-gateway.test-helpers.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { getFreePort } from "../test-utils/ports.js";
 import {
   prepareGatewayCliFixture,
@@ -42,7 +42,7 @@ function expectUnreachableGatewayTransportFailure(
     return;
   }
   expect(result.stderr).toBe(
-    "Couldn't connect to O.\n" +
+    "Couldn't connect to Aurotrone.\n" +
       "Check the Control UI or run `aurotrone gateway status` in your terminal.\n",
   );
 }
@@ -64,7 +64,7 @@ it.each<[string, string[]]>([
     ],
   ],
 ])("reads %s through %j while another process owns state maintenance", async (method, args) => {
-  const root = tempDirs.make("o-status-state-custody-");
+  const root = tempDirs.make("aurotrone-status-state-custody-");
   let stateOwner: ReturnType<typeof acquireGatewayStateOwner> | undefined;
   let close: (() => Promise<void>) | undefined;
   try {
@@ -88,7 +88,7 @@ it.each<[string, string[]]>([
         expect(frame.params?.auth).toEqual({ deviceToken: "synthetic-stored-device-token" });
         expect(frame.params?.device).toMatchObject({ id: identity.deviceId, nonce: "test-nonce" });
         stateOwner ??= acquireGatewayStateOwner({
-          databasePath: resolveOStateSqlitePath(env),
+          databasePath: resolveAurotroneStateSqlitePath(env),
         });
         const ownerPath = path.relative(canonicalStateDir, stateOwner.path);
         if (
@@ -186,7 +186,7 @@ it.each(
       seeded,
     });
     const before = await snapshotSharedStateArtifacts(fixture.stateDir);
-    expect(Object.keys(before).includes("o.sqlite")).toBe(seeded);
+    expect(Object.keys(before).includes("aurotrone.sqlite")).toBe(seeded);
 
     const result = await runIsolatedGatewayCli({ ...fixture, args });
 
@@ -196,7 +196,7 @@ it.each(
 );
 
 it("keeps gateway auth failures machine-readable through the real health entry point", async () => {
-  const root = tempDirs.make("o-gateway-auth-json-");
+  const root = tempDirs.make("aurotrone-gateway-auth-json-");
   const stateDir = path.join(root, "state");
   const configPath = path.join(stateDir, "aurotrone.json");
   const port = await getFreePort();
@@ -220,7 +220,7 @@ it("keeps gateway auth failures machine-readable through the real health entry p
 });
 
 it("preserves pre-hello rate-limit details through the real health entry point", async () => {
-  const root = tempDirs.make("o-gateway-rate-limit-json-");
+  const root = tempDirs.make("aurotrone-gateway-rate-limit-json-");
   const gateway = await startRateLimitedGateway();
   const { stateDir, configPath } = await prepareGatewayCliFixture(root, {
     mode: "remote",

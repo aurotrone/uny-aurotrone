@@ -116,7 +116,7 @@ it("replays a successor completed before registration without replacing its pred
     ["unrelated-later-run", "A newer message belonging to another run."],
   ]) {
     await appendTranscriptMessage(transcript, {
-      message: { role: "assistant", content, stopReason: "stop", __o: { runId } },
+      message: { role: "assistant", content, stopReason: "stop", __aurotrone: { runId } },
     });
   }
   registerAgentRunContext(nextRunId, {

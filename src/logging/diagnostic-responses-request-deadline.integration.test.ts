@@ -157,7 +157,7 @@ function createModel(baseUrl: string, provider: string, id: string) {
       provider,
       baseUrl,
     }),
-    { [Symbol.for("o.modelProviderRequestTransport")]: { allowPrivateNetwork: true } },
+    { [Symbol.for("aurotrone.modelProviderRequestTransport")]: { allowPrivateNetwork: true } },
   );
 }
 

@@ -7,7 +7,7 @@ import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import type { SessionTranscriptWatermark } from "../config/sessions/session-accessor.sqlite-transcript-watermark-read.js";
 import { readSessionTranscriptWatermarkAsync } from "../config/sessions/session-transcript-watermark.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { resolveSessionStoreKey } from "./session-store-key.js";
@@ -15,7 +15,7 @@ import { prepareSessionUtilityRoute } from "./session-utility-route.js";
 
 export type ActivitySummaryTarget = { key: string; agentId: string };
 
-export function createActivitySummaryStorePaths(getConfig: () => OConfig) {
+export function createActivitySummaryStorePaths(getConfig: () => AurotroneConfig) {
   let store: string | undefined;
   let paths = new Map<string, string>();
   return (agentId: string): string => {
@@ -34,7 +34,7 @@ export function createActivitySummaryStorePaths(getConfig: () => OConfig) {
 }
 
 export function resolveActivitySummaryEventTarget(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   key?: string,
   agentId?: string,
 ): ActivitySummaryTarget | undefined {
@@ -95,7 +95,7 @@ export function setSessionActivitySummaryState(
 
 export function projectSessionActivitySummary(
   params: ActivitySummaryTarget & {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     entry: SessionEntry | undefined;
     enabled?: boolean;
     watermark?: SessionTranscriptWatermark;

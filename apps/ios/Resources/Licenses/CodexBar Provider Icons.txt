@@ -2,6 +2,7 @@ Provider icons
 
 These provider marks are metadata-cleaned copies of SVG assets from CodexBar
 commit 215efbd39ad58acb4b0cd637c407d63e6183bc8d:
+https://github.com/aurotrone/CodexBar/tree/215efbd39ad58acb4b0cd637c407d63e6183bc8d/Sources/CodexBar/Resources
 
 Provider names and marks remain the property of their respective owners.
 

@@ -130,8 +130,8 @@ if [[ ! "${BUILD_NUMBER}" =~ ^[0-9]+$ ]]; then
   exit 1
 fi
 
-RESOLVED_GIT_COMMIT="$(o_resolve_git_commit "${ROOT_DIR}")"
-RESOLVED_BUILD_TIMESTAMP="$(o_resolve_build_timestamp)"
+RESOLVED_GIT_COMMIT="$(aurotrone_resolve_git_commit "${ROOT_DIR}")"
+RESOLVED_BUILD_TIMESTAMP="$(aurotrone_resolve_build_timestamp)"
 
 prepare_build_dir
 

@@ -9,14 +9,14 @@ import {
   type BrowserDeviceContext,
   type IrohEndpointKey,
   sameGeneration,
-} from "../../packages/o-id-protocol/src/index.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
 import { resolveStateDir } from "../config/paths.js";
 import {
   ed25519PublicKeyHex,
   loadKeyFile,
   loadOrCreateEndpointKey,
-} from "../gateway/o-id/tunnel-child/keyfile.js";
-import type { NodeV2Pin, NodeV2Target } from "./o-id-v2-target.js";
+} from "../gateway/aurotrone-id/tunnel-child/keyfile.js";
+import type { NodeV2Pin, NodeV2Target } from "./aurotrone-id-v2-target.js";
 
 export type NodeV2Identity = Awaited<ReturnType<typeof loadNodeV2Identity>>;
 
@@ -28,7 +28,7 @@ export async function loadNodeV2Identity(
   const id = createHash("sha256")
     .update(JSON.stringify([auroId, generation, bindingDigest, inviteId]))
     .digest("hex");
-  const dir = path.join(stateDir, "node-o-id", "v2", id);
+  const dir = path.join(stateDir, "node-aurotrone-id", "v2", id);
   const saved = "v" in pin ? pin : undefined;
   const missing = new Error(
     "Aurotrone ID node keys missing or changed; re-join this node with a fresh invitation",

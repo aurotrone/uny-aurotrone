@@ -39,7 +39,7 @@ export function createInstanceResourceProbe() {
     "cancelAnimationFrame",
     "requestIdleCallback",
     "cancelIdleCallback",
-    "oResourceCounts",
+    "aurotroneResourceCounts",
   ] as const) {
     save(window, key);
   }
@@ -151,7 +151,7 @@ export function createInstanceResourceProbe() {
   return {
     sources,
     native(phase: string): InstanceNativeCheckpoint {
-      const read: unknown = Reflect.get(window, "oResourceCounts");
+      const read: unknown = Reflect.get(window, "aurotroneResourceCounts");
       if (typeof read !== "function") {
         throw new Error("Native resource counter is missing");
       }

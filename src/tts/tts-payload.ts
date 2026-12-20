@@ -5,7 +5,7 @@ import {
 } from "../auto-reply/reply-payload.js";
 import { getChannelPlugin } from "../channels/plugins/registry.js";
 import { selectLiveRuntimeConfig } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { logVerbose } from "../globals.js";
 import { resolveSendableOutboundReplyParts } from "../infra/outbound/reply-payload-parts.js";
 import { hasReplyPayloadContent } from "../interactive/payload.js";
@@ -42,7 +42,7 @@ export function setLastTtsAttempt(entry: TtsStatusEntry | undefined): void {
 
 export async function listSpeechVoices(params: {
   provider: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   config?: ResolvedTtsConfig;
   apiKey?: string;
   baseUrl?: string;
@@ -99,7 +99,7 @@ function applyExplicitSpeechVisibleFallback(
 export async function maybeApplyTtsToPayloadCore(
   params: {
     payload: ReplyPayload;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     preparedTtsPreferences?: PreparedTtsPreferences;
     channel?: string;
     kind?: "tool" | "block" | "final";

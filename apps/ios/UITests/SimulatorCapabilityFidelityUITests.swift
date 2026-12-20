@@ -18,11 +18,11 @@ final class SimulatorCapabilityFidelityUITests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = [
-            "--o-initial-tab", "chat",
-            "--o-initial-destination", "chat",
-            "--o-sidebar-visibility", "hidden",
-            "--o-ui-test-readiness", "--o-screenshot-mode",
-            "--o-simulator-capability", mode,
+            "--aurotrone-initial-tab", "chat",
+            "--aurotrone-initial-destination", "chat",
+            "--aurotrone-sidebar-visibility", "hidden",
+            "--aurotrone-ui-test-readiness", "--aurotrone-screenshot-mode",
+            "--aurotrone-simulator-capability", mode,
         ]
         app.launchEnvironment = ["AUROTRONE_SIMULATOR_FIDELITY": "1"]
         if mode == "network" {
@@ -36,7 +36,7 @@ final class SimulatorCapabilityFidelityUITests: XCTestCase {
         XCTAssertTrue(readiness.waitForExistence(timeout: 30))
         expectation(for: NSPredicate(format: "value == %@", "ready:chat"), evaluatedWith: readiness)
         waitForExpectations(timeout: 30)
-        let result = app.descendants(matching: .any)["O.CapabilityProbe"]
+        let result = app.descendants(matching: .any)["Aurotrone.CapabilityProbe"]
         XCTAssertTrue(result.waitForExistence(timeout: 10))
         expectation(
             for: NSPredicate(format: "value == %@ OR value BEGINSWITH %@", "passed", "failed:"),

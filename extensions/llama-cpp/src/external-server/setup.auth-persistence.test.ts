@@ -1,13 +1,13 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import { randomBytes } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { ProviderAuthMethodNonInteractiveContext } from "o/plugin-sdk/plugin-entry";
+import type { ProviderAuthMethodNonInteractiveContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   useAutoCleanupTempDirTracker,
   withEnvAsync,
   withServer,
-} from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { configureLlamaServerNonInteractive } from "./setup.js";
 

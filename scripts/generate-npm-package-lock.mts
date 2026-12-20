@@ -1640,7 +1640,7 @@ export function createNpmPackageLockInstallStrategyArgs(
 }
 
 export function generateNpmPackageLock(packageDir: string, options: NpmLockOptions = {}) {
-  const tempDir = mkdtempSync(path.join(tmpdir(), "o-npm-lock-"));
+  const tempDir = mkdtempSync(path.join(tmpdir(), "aurotrone-npm-lock-"));
   try {
     const env = options.env ?? process.env;
     const packageJson = parseJsonObject(

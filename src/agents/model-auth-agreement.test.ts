@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createApiKeyCredential } from "./auth-profiles/credential-fixtures.test-support.js";
 import { prepareSharedAuthStoreOwnership } from "./auth-profiles/path-resolve.async.js";
@@ -19,7 +19,7 @@ type Case = {
   name: string;
   provider: string;
   modelId: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   store: AuthProfileStore;
   credentialPrecedence?: "env-first";
@@ -58,7 +58,7 @@ const cases: Case[] = [
       api: "openai-completions",
       baseUrl: "http://127.0.0.1:11434/v1",
       models: [{ id: "llama3", name: "llama3" }],
-    } as never) as OConfig,
+    } as never) as AurotroneConfig,
     env: {},
     store: authStore(),
     expected: { availability: true },
@@ -71,7 +71,7 @@ const cases: Case[] = [
       api: "openai-completions",
       baseUrl: "https://ollama.example.net/v1",
       models: [{ id: "llama3", name: "llama3" }],
-    } as never) as OConfig,
+    } as never) as AurotroneConfig,
     env: {},
     store: authStore(),
     expected: { availability: undefined },

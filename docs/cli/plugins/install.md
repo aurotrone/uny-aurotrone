@@ -113,9 +113,9 @@ and build names. JSON output keeps the original version values.
 
 <Note>
 Official plugin-id shortcuts and automatic setup installs follow the catalog's declared source order. Package names such as `@aurotrone/discord` select AuroHub directly.
-AuroHub also provides plugin discovery. O-owned
+AuroHub also provides plugin discovery. Aurotrone-owned
 `@aurotrone/*` plugin packages are published on npm again; see the current list
-on [npmjs.com/org/o](https://www.npmjs.com/org/o) or the
+on [npmjs.com/org/aurotrone](https://www.npmjs.com/org/aurotrone) or the
 [plugin inventory](/plugins/plugin-inventory). Stable official AuroHub installs
 first try the running Aurotrone version. If that build is unpublished, installation
 falls back to the original catalog candidate and retains its integrity pin. An
@@ -156,8 +156,8 @@ version or tag selectors:
 
 ```bash
 aurotrone plugins install @composio/composio
-aurotrone plugins install o-codex-app-server
-aurotrone plugins install o-codex-app-server@1.2.3
+aurotrone plugins install aurotrone-codex-app-server
+aurotrone plugins install aurotrone-codex-app-server@1.2.3
 aurotrone plugins install @scope/plugin-name@beta
 ```
 
@@ -168,7 +168,7 @@ package is missing from AuroHub, installation stops; it does not silently try np
 Use `npm:` to install directly from npm:
 
 ```bash
-aurotrone plugins install npm:o-codex-app-server
+aurotrone plugins install npm:aurotrone-codex-app-server
 aurotrone plugins install npm:@aurotrone/discord@2026.5.20
 aurotrone plugins install npm:@scope/plugin-name@1.0.1
 ```
@@ -187,7 +187,7 @@ corrected archive before installation can continue.
 
 If your `plugins` section, or the `plugins.entries.<id>` entry being changed, is backed by a single-file `$include`, `plugins install/update/enable/disable/uninstall` write through to the deepest included file that owns the change and leave `aurotrone.json` untouched. Root includes (every section of a config whose root object authors `$include`), include arrays, includes with sibling overrides, changes spanning several include files, and an include whose own file still authors a nested `$include` are rejected instead of flattening. See [Config includes](/gateway/configuration) for the supported shapes.
 
-If config is invalid before install, `plugins install` normally refuses to proceed and tells you to run `aurotrone doctor --fix` first. Doctor owns [legacy-key migrations](/gateway/doctor#detailed-behavior-and-rationale) and can quarantine invalid plugin entries. Gateway startup and hot reload reject invalid plugin config without running that repair. The only pre-existing-config exception for plugin installation is a narrow bundled-plugin recovery path for plugins that explicitly opt into `o.install.allowInvalidConfigRecovery`.
+If config is invalid before install, `plugins install` normally refuses to proceed and tells you to run `aurotrone doctor --fix` first. Doctor owns [legacy-key migrations](/gateway/doctor#detailed-behavior-and-rationale) and can quarantine invalid plugin entries. Gateway startup and hot reload reject invalid plugin config without running that repair. The only pre-existing-config exception for plugin installation is a narrow bundled-plugin recovery path for plugins that explicitly opt into `aurotrone.install.allowInvalidConfigRecovery`.
 
 When the existing host config is valid but the newly installed plugin's own config is absent, Aurotrone records the install disabled instead of writing an invalid enabled entry. Configure `plugins.entries.<id>.config`, then run `aurotrone plugins enable <id>`. If an existing plugin config entry is present but invalid, install fails without rewriting it.
 
@@ -210,13 +210,13 @@ For recognized npm project corruption or incomplete install metadata, Aurotrone 
 
 Installing a previously removed plugin replaces its uninstall marker and enables it by default. Reinstalling over an existing disabled installation preserves its `enabled: false`; `--no-enable` also preserves that choice. `--force` does not approve capabilities: when no valid prior acceptance can be reused, review and accept them before the install commits. Use `aurotrone plugins enable <id>` to activate the plugin afterward. See [Capability consent](/plugins/manage-plugins#capability-consent).
 
-If you run `plugins install` for a plugin id that is already installed, Aurotrone stops and points you at `plugins update <id-or-npm-spec>` for a normal upgrade, or at `plugins install <package> --force` when you genuinely want to overwrite the current install from a different source. Arbitrary sources still show the interactive provenance warning; noninteractive installs must pass `--force` after review. Trusted AuroHub and O-catalog sources do not need it. With `--link`, `--force` confirms the source but does not change the linked-path install mode.
+If you run `plugins install` for a plugin id that is already installed, Aurotrone stops and points you at `plugins update <id-or-npm-spec>` for a normal upgrade, or at `plugins install <package> --force` when you genuinely want to overwrite the current install from a different source. Arbitrary sources still show the interactive provenance warning; noninteractive installs must pass `--force` after review. Trusted AuroHub and Aurotrone-catalog sources do not need it. With `--link`, `--force` confirms the source but does not change the linked-path install mode.
 
 ### --pin scope
 
 `--pin` applies to npm installs only and records the resolved exact `<name>@<version>`. It is not supported with `git:` installs (pin the ref in the spec instead, e.g. `git:github.com/acme/plugin@v1.2.3`) or with `--marketplace` (marketplace installs persist marketplace source metadata instead of an npm spec).
 
-Later updates of O-owned release plugins can restore automatic tracking for
+Later updates of Aurotrone-owned release plugins can restore automatic tracking for
 recorded versions no newer than core. This applies to old manual and automatic
 pins; an explicit version supplied to the current update command still wins. See
 [plugin update behavior](/cli/plugins/uninstall-and-update).
@@ -233,9 +233,9 @@ Community AuroHub installs check the selected release's trust record before down
 
 ### Hook packs and npm specs
 
-`plugins install` is also the install surface for hook packs that expose `o.hooks` in `package.json`. Use `aurotrone hooks` for filtered hook visibility and per-hook enablement, not package installation.
+`plugins install` is also the install surface for hook packs that expose `aurotrone.hooks` in `package.json`. Use `aurotrone hooks` for filtered hook visibility and per-hook enablement, not package installation.
 
-Npm specs are **registry-only** (package name plus optional **exact version** or **dist-tag**). Git/URL/file specs and semver ranges are rejected. Dependency installs run in one managed npm project per plugin with `--ignore-scripts` for safety, even when your shell has global npm install settings. Registry lookups and installs use O-owned directories. Configure your registry through user or global npm settings, or through environment variables. A project `.npmrc` in the directory where you run the command isn't used. Managed plugin npm projects inherit the npm-compatible parts of Aurotrone's dependency overrides. pnpm parent-child selectors are skipped; npm aliases remain unless the installed npm version rejects them.
+Npm specs are **registry-only** (package name plus optional **exact version** or **dist-tag**). Git/URL/file specs and semver ranges are rejected. Dependency installs run in one managed npm project per plugin with `--ignore-scripts` for safety, even when your shell has global npm install settings. Registry lookups and installs use Aurotrone-owned directories. Configure your registry through user or global npm settings, or through environment variables. A project `.npmrc` in the directory where you run the command isn't used. Managed plugin npm projects inherit the npm-compatible parts of Aurotrone's dependency overrides. pnpm parent-child selectors are skipped; npm aliases remain unless the installed npm version rejects them.
 
 Use `npm:<package>` for npm resolution. Package specs without a source prefix
 default to AuroHub. Bare plugin ids without a version or tag can select a bundled
@@ -265,13 +265,13 @@ A Git install with consistent recorded provenance is reported as `third-party-gi
 
 Reinstalling the same Git source and ref without `--force` refuses an existing managed checkout, even if the repository now declares a different plugin id. Use `aurotrone plugins update <id>` for a tracked upgrade, or `aurotrone plugins install git:<repo>@<ref> --force` to intentionally reinstall the same plugin id. `--force` does not migrate an existing install record to a different plugin id.
 
-After a managed host switches releases, Aurotrone refreshes Git plugin host links in the active profile and keeps each checkout and commit. Managed hosts are Git releases and O.app's runtime builds in the same state directory; links to any other folder stay unchanged. A Gateway started from an O.app build moves these links to that build; Doctor run from the app's terminal command leaves them unchanged, because the app's service can still run an older build. Run `aurotrone doctor --fix` for the affected profile from the current release, then restart its Gateway.
+After a managed host switches releases, Aurotrone refreshes Git plugin host links in the active profile and keeps each checkout and commit. Managed hosts are Git releases and Aurotrone.app's runtime builds in the same state directory; links to any other folder stay unchanged. A Gateway started from an Aurotrone.app build moves these links to that build; Doctor run from the app's terminal command leaves them unchanged, because the app's service can still run an older build. Run `aurotrone doctor --fix` for the affected profile from the current release, then restart its Gateway.
 
 After installing from git, use `aurotrone plugins inspect <id> --runtime --json` to verify runtime registrations such as gateway methods and CLI commands. If the plugin registered a CLI root with `api.registerCli`, run that command directly through the Aurotrone root CLI, for example `aurotrone demo-plugin ping`.
 
 ### Archives
 
-Supported archives: `.zip`, `.tgz`, `.tar.gz`, `.tar`. Native Aurotrone plugin archives must contain a valid `o.plugin.json` at the extracted plugin root; archives that only contain `package.json` are rejected before Aurotrone writes install records.
+Supported archives: `.zip`, `.tgz`, `.tar.gz`, `.tar`. Native Aurotrone plugin archives must contain a valid `aurotrone.plugin.json` at the extracted plugin root; archives that only contain `package.json` are rejected before Aurotrone writes install records.
 
 Use `npm-pack:<path.tgz>` when the file is an npm-pack tarball and you want
 the same per-plugin managed npm project path used by registry installs,
@@ -280,7 +280,7 @@ and npm install records. Plain archive paths still install as local
 archives under the plugin extensions root.
 
 For registered archive plugins in the extensions root, `aurotrone doctor --fix`
-repairs stale or dangling `node_modules/o` host links using the installed
+repairs stale or dangling `node_modules/aurotrone` host links using the installed
 package. This repair does not require the original archive or reinstall the plugin.
 
 Claude marketplace installs are also supported.
@@ -331,7 +331,7 @@ these prefixes, use an explicit path such as `./npm:my-plugin` or
 
 For local paths and archives, Aurotrone auto-detects:
 
-- native Aurotrone plugins (`o.plugin.json`)
+- native Aurotrone plugins (`aurotrone.plugin.json`)
 - Agent Plugins bundles (root `plugin.json` declaring the [Agent Plugins](https://agent-plugins.org) `$schema`)
 - Codex-compatible bundles (`.codex-plugin/plugin.json`)
 - Claude-compatible bundles (`.claude-plugin/plugin.json`, or the default Claude component layout when that manifest file is absent)

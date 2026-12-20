@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   PluginHookCronReconciledContext,
   PluginHookCronReconciledEvent,
@@ -8,7 +8,7 @@ import type { GatewayCronState } from "./server-cron-contract.js";
 
 type GatewayCronReconciliationArmParams = {
   reason: PluginHookCronReconciledEvent["reason"];
-  config: OConfig;
+  config: AurotroneConfig;
   cronState: GatewayCronState;
 };
 

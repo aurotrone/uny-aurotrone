@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OPluginApi } from "../api.js";
+import type { AurotronePluginApi } from "../api.js";
 import { normalizeVoiceCallConfig } from "./config.js";
 import { resolveVoiceResponseModel } from "./response-model.js";
 
@@ -8,7 +8,7 @@ const agentRuntime = {
     provider: "together",
     model: "Qwen/Qwen2.5-7B-Instruct-Turbo",
   },
-} as unknown as OPluginApi["runtime"]["agent"];
+} as unknown as AurotronePluginApi["runtime"]["agent"];
 
 describe("resolveVoiceResponseModel", () => {
   const configuredModel = "anthropic/claude-opus-5-5";

@@ -499,7 +499,7 @@ it.each([1, 2])(
           const uploaded = await node.exec(
             {
               ...nodeIdentity,
-              argv: ["o-internal-workspace-transfer"],
+              argv: ["aurotrone-internal-workspace-transfer"],
               transfer: {
                 direction: "upload",
                 token: "fixture-upload",

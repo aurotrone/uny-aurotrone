@@ -1,8 +1,8 @@
-import type { DiscordAccountConfig } from "o/plugin-sdk/config-contracts";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import type { PluginServiceSchedulerV1 } from "o/plugin-sdk/plugin-entry";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "o/plugin-sdk/ssrf-runtime";
+import type { DiscordAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   getGuildVoiceState,
   isUnknownDiscordVoiceStateError,

@@ -1,25 +1,25 @@
 import type {
-  OPluginNodeInvokePolicy,
-  OPluginNodeInvokePolicyContext,
-} from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+  AurotronePluginNodeInvokePolicy,
+  AurotronePluginNodeInvokePolicyContext,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GoogleMeetConfig } from "./src/config.js";
 import { GOOGLE_MEET_NODE_COMMAND } from "./src/transports/google-meet-platform-constants.js";
 
-const policyContext = {} as OPluginNodeInvokePolicyContext;
+const policyContext = {} as AurotronePluginNodeInvokePolicyContext;
 const lazyModules = [
   "./src/create.js",
   "./src/runtime.js",
   "./src/node-host.js",
   "./src/node-invoke-policy.js",
   "./src/cli.js",
-  "o/plugin-sdk/gateway-runtime",
-  "o/plugin-sdk/meeting-runtime",
-  "o/plugin-sdk/param-readers",
-  "o/plugin-sdk/routing",
-  "o/plugin-sdk/transcripts",
+  "aurotrone/plugin-sdk/gateway-runtime",
+  "aurotrone/plugin-sdk/meeting-runtime",
+  "aurotrone/plugin-sdk/param-readers",
+  "aurotrone/plugin-sdk/routing",
+  "aurotrone/plugin-sdk/transcripts",
 ];
 
 async function twice(action: () => unknown) {
@@ -28,8 +28,8 @@ async function twice(action: () => unknown) {
 }
 
 const nodePolicy = (
-  handle: OPluginNodeInvokePolicy["handle"],
-): OPluginNodeInvokePolicy => ({
+  handle: AurotronePluginNodeInvokePolicy["handle"],
+): AurotronePluginNodeInvokePolicy => ({
   commands: [GOOGLE_MEET_NODE_COMMAND],
   dangerous: true,
   handle,
@@ -46,7 +46,7 @@ describe("google-meet lazy imports", () => {
   it("keeps registration cold and activates node owners on demand", async () => {
     const imports = vi.fn();
     let nodeHostBusy = false;
-    const delegateHandle = vi.fn<OPluginNodeInvokePolicy["handle"]>(async () => ({
+    const delegateHandle = vi.fn<AurotronePluginNodeInvokePolicy["handle"]>(async () => ({
       ok: true,
     }));
     const createPolicy = vi.fn(() => nodePolicy(delegateHandle));
@@ -96,8 +96,8 @@ describe("google-meet lazy imports", () => {
 
   it("dispatches the first hosted tool call without loading meeting or CLI runtimes", async () => {
     for (const id of [
-      "o/plugin-sdk/meeting-runtime",
-      "o/plugin-sdk/gateway-runtime",
+      "aurotrone/plugin-sdk/meeting-runtime",
+      "aurotrone/plugin-sdk/gateway-runtime",
     ]) {
       vi.doMock(id, () => {
         throw new Error(`Unexpected hosted tool import: ${id}`);

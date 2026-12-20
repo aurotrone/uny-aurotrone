@@ -92,12 +92,12 @@ type FixtureOptions = {
 };
 
 function createFixtureRepo(version = "2026.8.1-beta.2", options: FixtureOptions = {}) {
-  const root = tempDirs.make("o-release-plan-");
+  const root = tempDirs.make("aurotrone-release-plan-");
   if (version !== "2026.8.1-beta.2" || Object.keys(options).length > 0) {
     return buildFixtureRepo(root, version, options);
   }
   const template = (defaultFixture ??= buildFixtureRepo(
-    templateDirs.make("o-release-plan-template-"),
+    templateDirs.make("aurotrone-release-plan-template-"),
     version,
     options,
   ));
@@ -167,7 +167,7 @@ function buildFixtureRepo(root: string, version: string, options: FixtureOptions
         aurotrone: {
           extensions: ["./index.ts"],
           compat: { pluginApi: `>=${version}` },
-          build: { oVersion: version },
+          build: { aurotroneVersion: version },
           install: { npmSpec: "@aurotrone/broken" },
           release: { publishToNpm: true },
         },
@@ -194,7 +194,7 @@ function buildFixtureRepo(root: string, version: string, options: FixtureOptions
   );
   writeFixture(
     root,
-    ".github/workflows/o-release-publish.yml",
+    ".github/workflows/aurotrone-release-publish.yml",
     [
       "name: Release Publish",
       "jobs:",
@@ -257,7 +257,7 @@ function trustedToolingGh(toolingFullRef: string, toolingSha: string) {
     const endpoint = args[1];
     if (
       endpoint ===
-      `repos/o/o/git/ref/tags/${toolingFullRef.slice("refs/tags/".length)}`
+      `repos/aurotrone/aurotrone/git/ref/tags/${toolingFullRef.slice("refs/tags/".length)}`
     ) {
       return JSON.stringify({
         ref: toolingFullRef,
@@ -356,7 +356,7 @@ function runYamlPackageSubprocess(
     }
     if (options.admission === "qualification") {
       const prefix =
-        "repos/o/o/contents/scripts/lib/release-validation-waivers.json?ref=";
+        "repos/aurotrone/aurotrone/contents/scripts/lib/release-validation-waivers.json?ref=";
       admissionResponses[prefix + fixture.toolingSha] =
         admissionResponses[prefix + admission.selected.qualificationSha]!;
     }
@@ -419,8 +419,8 @@ const plan = ${options.inventory ? "produceVerifiedReleaseInventory" : "produceR
         ? `
     process.getBuiltinModule("node:fs").appendFileSync(${JSON.stringify(identityRequestsPath)}, JSON.stringify(args) + "\\n");
     const expected = toolingFullRef === "refs/heads/main"
-      ? ["api", "repos/o/o/compare/" + toolingSha + "...main", "--method", "GET", "--jq", "{status}"]
-      : ["api", "repos/o/o/git/ref/" + toolingFullRef.slice("refs/".length), "--method", "GET"];
+      ? ["api", "repos/aurotrone/aurotrone/compare/" + toolingSha + "...main", "--method", "GET", "--jq", "{status}"]
+      : ["api", "repos/aurotrone/aurotrone/git/ref/" + toolingFullRef.slice("refs/".length), "--method", "GET"];
     if (JSON.stringify(args) !== JSON.stringify(expected)) throw new Error("unexpected inventory identity request");
     `
         : ""
@@ -440,7 +440,7 @@ process.stdout.write(JSON.stringify(plan));
 const moduleApi = await import("node:module");
 const harnessRequire = moduleApi.createRequire(import.meta.url);
 const leakedSnapshotCache = Object.keys(harnessRequire.cache).filter(path =>
-  path.includes("o-release-yaml-")
+  path.includes("aurotrone-release-yaml-")
 );
 if (leakedSnapshotCache.length > 0) {
   throw new Error("verified yaml snapshot leaked into parent require.cache");
@@ -470,7 +470,7 @@ if (leakedSnapshotCache.length > 0) {
 }
 
 function yamlTempEntries(root: string) {
-  return readdirSync(root).filter((name) => name.startsWith("o-release-yaml-"));
+  return readdirSync(root).filter((name) => name.startsWith("aurotrone-release-yaml-"));
 }
 
 describe("release plan producer", () => {
@@ -512,7 +512,7 @@ exit 1
 
       expect(readFileSync(requests, "utf8").trim().split("\n")).toEqual([
         "api",
-        `repos/o/o/compare/${sha}...main`,
+        `repos/aurotrone/aurotrone/compare/${sha}...main`,
         "--method",
         "GET",
         "--jq",
@@ -1151,7 +1151,7 @@ exit 1
         const original = readFileSync(sourcePath, "utf8");
         const changed = original.replace(
           "  const toolingRef = toolingFullRef.replace",
-          '  params.runGh?.(["api", "repos/o/o"]);\n  const toolingRef = toolingFullRef.replace',
+          '  params.runGh?.(["api", "repos/aurotrone/aurotrone"]);\n  const toolingRef = toolingFullRef.replace',
         );
         expect(changed).not.toBe(original);
         writeFileSync(sourcePath, changed);
@@ -1511,7 +1511,7 @@ const hookModule = (await import("node:module")).createRequire(import.meta.url)(
 const hookFs = await import("node:fs");
 const originalJsLoader = hookModule._extensions[".js"];
 hookModule._extensions[".js"] = function(module, filename) {
-  if (filename.includes("/yaml/") || filename.includes("o-release-yaml-")) {
+  if (filename.includes("/yaml/") || filename.includes("aurotrone-release-yaml-")) {
     hookFs.writeFileSync(${JSON.stringify(sentinel)}, "extension-hook");
   }
   return originalJsLoader(module, filename);
@@ -1529,7 +1529,7 @@ hookModule._extensions[".js"] = function(module, filename) {
           fixture.root,
           "yaml-preload.cjs",
           `
-if (process.argv.some(value => value.includes("__o_verified_yaml__"))) {
+if (process.argv.some(value => value.includes("__aurotrone_verified_yaml__"))) {
   require("node:fs").writeFileSync(${JSON.stringify(sentinel)}, "node-options");
 }
 `,
@@ -1703,7 +1703,7 @@ mutateModule.syncBuiltinESMExports();
   ])("reads only unambiguous linked committed platform helpers: %s", (fault) => {
     const fixture = createFixtureRepo();
     const helperPath = "scripts/lib/release-publish-children.sh";
-    const workflowPath = ".github/workflows/o-release-publish.yml";
+    const workflowPath = ".github/workflows/aurotrone-release-publish.yml";
     const helper = readFileSync(resolve(helperPath), "utf8");
     const publisher = parse(readFileSync(resolve(workflowPath), "utf8")) as {
       jobs: Record<string, { steps?: { run?: string }[] }>;
@@ -1787,7 +1787,7 @@ mutateModule.syncBuiltinESMExports();
   });
 
   it("matches the exact current npm and AuroHub publisher inventories", () => {
-    const root = tempDirs.make("o-release-plan-current-");
+    const root = tempDirs.make("aurotrone-release-plan-current-");
     const candidateSha = execFileSync("git", ["rev-parse", "HEAD"], {
       cwd: resolve("."),
       encoding: "utf8",

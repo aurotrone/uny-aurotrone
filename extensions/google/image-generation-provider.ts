@@ -3,12 +3,12 @@ import {
   parseGoogleImageGenerationResponse,
   resolveInlineImageJsonResponseMaxBytes,
   type ImageGenerationProvider,
-} from "o/plugin-sdk/image-generation";
-import { resolveGeneratedImageDownloadMaxBytes } from "o/plugin-sdk/media-generation-runtime";
+} from "aurotrone/plugin-sdk/image-generation";
+import { resolveGeneratedImageDownloadMaxBytes } from "aurotrone/plugin-sdk/media-generation-runtime";
 import {
   postJsonResponse,
   sanitizeConfiguredModelProviderRequest,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import { toStandardGoogleProviderBase64 } from "./base64.js";
 import { resolveGoogleGenerationApiKey } from "./generation-auth.js";
 import {

@@ -1,12 +1,12 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createPluginSetupWizardConfigure,
   createPluginSetupWizardStatus,
   createTestWizardPrompter,
   runSetupWizardConfigure,
-} from "o/plugin-sdk/plugin-test-runtime";
-import type { WizardPrompter } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { WizardPrompter } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveAccount } from "./accounts.js";
 import { synologyChatPlugin as plugin } from "./channel.js";
@@ -17,7 +17,7 @@ import { synologyChatSetupContract, synologyChatSetupWizard } from "./setup-surf
 import type { ResolvedSynologyChatAccount, SynologyChatChannelConfig } from "./types.js";
 
 const config = (channel: SynologyChatChannelConfig) =>
-  ({ channels: { "synology-chat": channel } }) satisfies OConfig;
+  ({ channels: { "synology-chat": channel } }) satisfies AurotroneConfig;
 const resolve = (channel: SynologyChatChannelConfig, id?: string) =>
   resolveAccount(config(channel), id);
 const { messaging, security, outbound } = plugin;

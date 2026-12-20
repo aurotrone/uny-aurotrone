@@ -10,7 +10,7 @@ import { normalizeSessionKeyPreservingOpaquePeerIds } from "./session-key-utils.
 type ParticipantRecordingTarget = { agentId: string; sessionKey: string; storePath: string };
 const log = createSubsystemLogger("sessions/participants");
 const pendingRecordings = resolveGlobalSingleton(
-  Symbol.for("o.pendingSessionParticipantRecordings"),
+  Symbol.for("aurotrone.pendingSessionParticipantRecordings"),
   () => new Map<string, Set<Promise<void>>>(),
 );
 

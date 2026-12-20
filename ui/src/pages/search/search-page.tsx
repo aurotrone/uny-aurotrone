@@ -486,7 +486,7 @@ export function SearchPage() {
   const disabled = () => !canEdit() || busy() || !configState().configSnapshot;
 
   return (
-    <o-search-page>
+    <aurotrone-search-page>
       <SettingsPageHeader title={t("tabs.search")} subtitle={t("subtitles.search")} />
       <SettingsWorkspace>
         <SettingsPage>
@@ -773,14 +773,14 @@ export function SearchPage() {
           </Loading>
         </SettingsPage>
       </SettingsWorkspace>
-    </o-search-page>
+    </aurotrone-search-page>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-search-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-search-page": HTMLAttributes<HTMLElement>;
     }
   }
 }

@@ -13,7 +13,7 @@ export async function firstRunChatTarget(context: ApplicationContext) {
   let request = pending.get(hello);
   if (!request) {
     request = client
-      .request<Welcome>("o.setup.welcome", {})
+      .request<Welcome>("aurotrone.setup.welcome", {})
       .catch(() => null)
       .finally(() => pending.delete(hello));
     pending.set(hello, request);

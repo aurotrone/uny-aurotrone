@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { computeBaseConfigSchemaResponse } from "./schema-base.js";
 import { MarkdownConfigSchema } from "./zod-schema.core.js";
-import { OSchema } from "./zod-schema.js";
+import { AurotroneSchema } from "./zod-schema.js";
 import { GroupChatSchema } from "./zod-schema.messages.js";
 
 describe("config schema regressions", () => {
@@ -20,27 +20,27 @@ describe("config schema regressions", () => {
       models: [{ provider: "deepgram", model: "nova-3", providerOptions }],
     };
 
-    expect(OSchema.parse({ tools: { media } }).tools?.media).toEqual(media);
+    expect(AurotroneSchema.parse({ tools: { media } }).tools?.media).toEqual(media);
   });
 
   it("rejects invalid cron.sessionRetention durations", () => {
-    expect(() => OSchema.parse({ cron: { sessionRetention: "abc" } })).toThrow(
+    expect(() => AurotroneSchema.parse({ cron: { sessionRetention: "abc" } })).toThrow(
       /sessionRetention|duration/i,
     );
   });
 
   it("round-trips desktop host config and rejects unsafe or unknown fields", () => {
     const host = { enabled: true, managed: true, port: 5901, passwordFile: "/run/vnc/passwd" };
-    expect(OSchema.parse({ desktop: { host } }).desktop).toStrictEqual({ host });
+    expect(AurotroneSchema.parse({ desktop: { host } }).desktop).toStrictEqual({ host });
     expect(
-      OSchema.safeParse({ desktop: { host: { enabled: true, port: 0 } } }).success,
+      AurotroneSchema.safeParse({ desktop: { host: { enabled: true, port: 0 } } }).success,
     ).toBe(false);
     expect(
-      OSchema.safeParse({ desktop: { host: { enabled: true, passwordFile: "relative" } } })
+      AurotroneSchema.safeParse({ desktop: { host: { enabled: true, passwordFile: "relative" } } })
         .success,
     ).toBe(false);
     expect(
-      OSchema.safeParse({ desktop: { host: { enabled: true, manageServer: true } } })
+      AurotroneSchema.safeParse({ desktop: { host: { enabled: true, manageServer: true } } })
         .success,
     ).toBe(false);
   });
@@ -48,7 +48,7 @@ describe("config schema regressions", () => {
   it("round-trips the Templates Labs visibility setting", () => {
     for (const templates of [true, false]) {
       expect(
-        OSchema.parse({ gateway: { controlUi: { experimental: { templates } } } }).gateway
+        AurotroneSchema.parse({ gateway: { controlUi: { experimental: { templates } } } }).gateway
           ?.controlUi?.experimental?.templates,
       ).toBe(templates);
     }

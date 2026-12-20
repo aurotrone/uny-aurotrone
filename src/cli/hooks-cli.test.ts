@@ -5,13 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { withContendedConfigMutation } from "../../test/helpers/config-mutation-lock.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as config from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as gateway from "../gateway/call.js";
 import type { HookStatusEntry, HookStatusReport } from "../hooks/hooks-status.js";
 import { buildWorkspaceHookStatus } from "../hooks/hooks-status.js";
 import { defaultRuntime } from "../runtime.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { makeHookStatusEntry } from "./cli-fixtures.test-support.js";
 import { registerHooksCli } from "./hooks-cli.js";
 import * as oneShotExit from "./one-shot-exit.js";
@@ -33,7 +33,7 @@ vi.mock("./plugins-update-command.js", () => ({
 
 const hook = makeHookStatusEntry({
   emoji: "💾",
-  homepage: "https://docs.o.ai/automation/hooks#session-memory",
+  homepage: "https://docs.aurotrone.ai/automation/hooks#session-memory",
 });
 function withHook(overrides: Partial<HookStatusEntry> = {}): HookStatusReport {
   return {
@@ -66,7 +66,7 @@ beforeEach(() => {
 });
 
 async function runHooksReport(statusReport: HookStatusReport, args: string[]): Promise<string> {
-  const fixtureConfig: OConfig = {
+  const fixtureConfig: AurotroneConfig = {
     agents: hookAgent(statusReport.workspaceDir),
   };
   const output: string[] = [];
@@ -138,7 +138,7 @@ describe("hooks cli formatting", () => {
     ],
     [
       "list",
-      { source: "o-plugin", pluginId: "voice-call", managedByPlugin: true },
+      { source: "aurotrone-plugin", pluginId: "voice-call", managedByPlugin: true },
       ["plugin:voice-call"],
     ],
     [
@@ -219,7 +219,7 @@ describe("hooks cli formatting", () => {
 });
 
 it("preserves env references while disable waits for the write lock", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       label: "hook-write-env",
       env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", AUROTRONE_TEST_HOOK_PREFIX: "before-lock" },

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 private final class RecordingMediaPlaybackOwner: ChatMediaPlaybackOwner {

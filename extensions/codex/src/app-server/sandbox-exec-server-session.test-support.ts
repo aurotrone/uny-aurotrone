@@ -1,7 +1,7 @@
-import type { SandboxContext } from "o/plugin-sdk/sandbox";
-import type { OExecServer } from "./sandbox-exec-server/types.js";
+import type { SandboxContext } from "aurotrone/plugin-sdk/sandbox";
+import type { AurotroneExecServer } from "./sandbox-exec-server/types.js";
 
-export function createSessionExecServer(sandbox: SandboxContext): OExecServer {
+export function createSessionExecServer(sandbox: SandboxContext): AurotroneExecServer {
   if (!sandbox.backend || !sandbox.fsBridge) {
     throw new Error("Sandbox fixture requires an execution and filesystem owner");
   }

@@ -12,12 +12,12 @@ import {
   isGatewayRestartDraining,
 } from "../process/gateway-work-admission.js";
 import { isPidAlive } from "../shared/pid-alive.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { readActiveGatewayLockIdentity } from "./gateway-lock.js";
 import { readGatewayOwnerLeaseAsync } from "./gateway-owner-lease.js";
 import { resolveInstallationTarget } from "./installation-target-context.js";
 import { resolveNodeSqliteLocation } from "./node-sqlite.js";
-import { resolveOCliEntryPath } from "./o-cli-invocation.js";
+import { resolveAurotroneCliEntryPath } from "./aurotrone-cli-invocation.js";
 import { probePortUsage } from "./ports-probe.js";
 import type { GatewayRestartIntent } from "./restart-intent.js";
 import { resolveRuntimeScriptEntrypointUrl } from "./runtime-process-url.js";
@@ -112,7 +112,7 @@ const { pathToFileURL } = require("node:url");
 
 ${MANAGED_HANDOFF_BOOTSTRAP_SOURCE}
 
-const { formatErrorMessage, parseLaunchctlJob, classifyUpdateOutcome, AUROTRONE_STATE_SCHEMA_SQL, assertOStateWriteAllowed, prepareManagedHandoffLeaseStore, readStagedWindowsProcessBirth, extractSqliteTableSchema, inspectManagedHandoffSentinelRowSync, recordManagedHandoffSentinelOutcomeRowSync, resolveImmutableSqliteFileUri, resolveUpdateRestartNoticeMeta, shouldPublishUpdateRestartNotice, procCgroupMembershipMatches, prepareManagedHandoffLedger, packageActivationIdentity, resolveUpdateInstallRoot, recoverInterruptedManagedUpdate, readManagedHandoffGatewayStop, findUpdateGatewayStop } =
+const { formatErrorMessage, parseLaunchctlJob, classifyUpdateOutcome, AUROTRONE_STATE_SCHEMA_SQL, assertAurotroneStateWriteAllowed, prepareManagedHandoffLeaseStore, readStagedWindowsProcessBirth, extractSqliteTableSchema, inspectManagedHandoffSentinelRowSync, recordManagedHandoffSentinelOutcomeRowSync, resolveImmutableSqliteFileUri, resolveUpdateRestartNoticeMeta, shouldPublishUpdateRestartNotice, procCgroupMembershipMatches, prepareManagedHandoffLedger, packageActivationIdentity, resolveUpdateInstallRoot, recoverInterruptedManagedUpdate, readManagedHandoffGatewayStop, findUpdateGatewayStop } =
   require("./runtime/${MANAGED_HANDOFF_RUNTIME_ENTRY}");
 if (!params.updateLeaseDatabaseIdentity) {
   throw new Error("Managed handoff requires its prepared lease database identity");
@@ -914,7 +914,7 @@ async function spawnManagedServiceUpdateHandoff(
     installationTarget.stateDir,
     "logs",
     "support",
-    `o-update-failure-${randomUUID()}.json`,
+    `aurotrone-update-failure-${randomUUID()}.json`,
   );
   const logPath = path.join(dir, "handoff.log");
   const commandOptions = {
@@ -928,7 +928,7 @@ async function spawnManagedServiceUpdateHandoff(
   };
   const commandRuntime = {
     execPath: handoffNodeExecutable,
-    argv1: resolveOCliEntryPath(params.argv1 ?? process.argv[1]),
+    argv1: resolveAurotroneCliEntryPath(params.argv1 ?? process.argv[1]),
   };
   const commandArgv = params.action
     ? resolveManagedServiceCliArgv(
@@ -973,7 +973,7 @@ async function spawnManagedServiceUpdateHandoff(
       args: spawnArgs,
     });
   }
-  const stateDatabasePath = resolveOStateSqlitePath(serviceEnv);
+  const stateDatabasePath = resolveAurotroneStateSqlitePath(serviceEnv);
   const preparedEnv = resolveManagedHandoffCommandEnv(serviceEnv, metaPath, metaFile.meta.runId);
   const { nodeExecArgv, readyEnv } = prepareManagedHandoffCliRuntime(
     commandArgv,

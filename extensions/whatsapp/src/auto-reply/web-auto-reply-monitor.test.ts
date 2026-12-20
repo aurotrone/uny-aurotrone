@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTestWebInboundMessage } from "../inbound/test-message.test-helper.js";
 import type { AdmittedWebInboundMessage } from "../inbound/types.js";
@@ -11,7 +11,7 @@ let sessionDir: string | undefined;
 let sessionStorePath: string;
 
 beforeEach(async () => {
-  sessionDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-group-gating-"));
+  sessionDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-group-gating-"));
   sessionStorePath = path.join(sessionDir, "sessions.json");
   await fs.writeFile(sessionStorePath, "{}");
 });
@@ -24,14 +24,14 @@ afterEach(async () => {
 });
 
 function makeConfig(
-  whatsapp: NonNullable<NonNullable<OConfig["channels"]>["whatsapp"]> = {},
+  whatsapp: NonNullable<NonNullable<AurotroneConfig["channels"]>["whatsapp"]> = {},
   overrides: Record<string, unknown> = {},
-): OConfig {
+): AurotroneConfig {
   return {
     channels: { whatsapp },
     session: { store: sessionStorePath },
     ...overrides,
-  } as unknown as OConfig;
+  } as unknown as AurotroneConfig;
 }
 
 type TestMessageOverrides = Partial<AdmittedWebInboundMessage["platform"]> & {
@@ -188,14 +188,14 @@ describe("applyGroupGating", () => {
     const cfg = makeConfig(
       { groups: { "*": { requireMention: true } } },
       {
-        messages: { groupChat: { mentionPatterns: ["@o"] } },
+        messages: { groupChat: { mentionPatterns: ["@aurotrone"] } },
       },
     );
 
     const { result } = await runGroupGating({
       cfg,
       msg: createBotGroupMessage({
-        body: "@o please check this",
+        body: "@aurotrone please check this",
         mentionedJids: ["15550000000@s.whatsapp.net"],
       }),
     });

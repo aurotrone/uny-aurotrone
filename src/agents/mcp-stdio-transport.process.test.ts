@@ -6,7 +6,7 @@ import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { isPidAlive } from "../shared/pid-alive.js";
 import { killPidIfAlive } from "../test-utils/process-tree.js";
-import { OStdioClientTransport } from "./mcp-stdio-transport.js";
+import { AurotroneStdioClientTransport } from "./mcp-stdio-transport.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -22,7 +22,7 @@ async function fixture(spontaneous: boolean) {
     `import {spawn} from "node:child_process"; import fs from "node:fs"; const child=spawn(process.execPath,["-e","setInterval(()=>{},1000)"],{stdio:"ignore"}); process.stdout.write(JSON.stringify({jsonrpc:"2.0",method:"fixture/descendant",params:{pid:child.pid}})+"\\n"); ${shutdown}`,
     "utf8",
   );
-  const transport = new OStdioClientTransport({
+  const transport = new AurotroneStdioClientTransport({
     command: process.execPath,
     args: [serverPath],
   });

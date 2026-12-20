@@ -16,11 +16,11 @@ import { readSystemdServiceRuntime } from "./systemd-runtime.js";
 
 const env = {
   HOME: "/test/owned",
-  AUROTRONE_SYSTEMD_UNIT: "o-owned",
+  AUROTRONE_SYSTEMD_UNIT: "aurotrone-owned",
   AUROTRONE_PROFILE: "owned",
 };
-const unitName = "o-owned.service";
-const unitPath = "/org/freedesktop/systemd1/unit/o_2downed_2eservice";
+const unitName = "aurotrone-owned.service";
+const unitPath = "/org/freedesktop/systemd1/unit/aurotrone_2downed_2eservice";
 const properties: Record<string, { type: string; data: string | number | boolean }> = {
   Id: { type: "s", data: unitName },
   LoadState: { type: "s", data: "loaded" },
@@ -38,7 +38,7 @@ const properties: Record<string, { type: string; data: string | number | boolean
   KillMode: { type: "s", data: "control-group" },
   TasksCurrent: { type: "t", data: 8 },
   MemoryCurrent: { type: "t", data: 2048 },
-  ControlGroup: { type: "s", data: "/user.slice/o-owned.service" },
+  ControlGroup: { type: "s", data: "/user.slice/aurotrone-owned.service" },
 };
 const stopped = {
   ActiveState: "inactive",
@@ -208,7 +208,7 @@ it.each([0, 2001])("authenticates system manager UID %s", async (uid) => {
         scope: "system",
         unit: unitName,
         managerUid: 0,
-        controlGroup: "/user.slice/o-owned.service",
+        controlGroup: "/user.slice/aurotrone-owned.service",
       },
     });
     expect(runtime.systemd?.transport).toBeUndefined();

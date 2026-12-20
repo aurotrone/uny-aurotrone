@@ -1,8 +1,8 @@
 import path from "node:path";
 import { root, type Root } from "@aurotrone/fs-safe";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { withExistingOStateDatabaseArtifactPreservingReadOnly } from "../state/o-state-db-readonly.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { withLegacyMigrationStateLock } from "./state-migrations.lock.js";
 import {
   markLegacyMigrationSourceRemoved,
@@ -42,7 +42,7 @@ export async function detectLegacyCommitments(params: {
     !legacyMigrationSourceOrClaimMayExist(sourcePath, DOCTOR_CLAIM_SUFFIX)
   ) {
     try {
-      const receipt = withExistingOStateDatabaseArtifactPreservingReadOnly(
+      const receipt = withExistingAurotroneStateDatabaseArtifactPreservingReadOnly(
         ({ db }) =>
           readLegacyMigrationReceiptFromDatabase(
             db,
@@ -103,7 +103,7 @@ function recordDiscardDecision(params: {
   const runId = `${sourceKey}:${params.snapshot.sha256.slice(0, 16)}`;
   const now = Date.now();
   let recreated = false;
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       recreated = readLegacyMigrationReceiptFromDatabase(db, sourceKey)?.removedSource === true;
       const reportJson = JSON.stringify({

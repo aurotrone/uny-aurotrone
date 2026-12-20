@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { readConfigFileSnapshot } from "../config/io.js";
-import { writeOConfig } from "../config/test-helpers.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
 import { runInitialConfigWriteHealth } from "../flows/doctor-health-contribution-runners.config.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
 import { useDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
@@ -43,7 +43,7 @@ function migrate(scenario: "blind" | "env-root" | "canonical-alias" | "legacy-ro
       root: configuredRoot,
       ...(scenario === "env-root" ? { port: 18793 } : {}),
     };
-    const configPath = await writeOConfig(home, {
+    const configPath = await writeAurotroneConfig(home, {
       gateway: { mode: "local" },
       ...(scenario === "legacy-root"
         ? { canvasHost: host }

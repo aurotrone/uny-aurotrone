@@ -1,11 +1,11 @@
 import {
   createAgentHarnessAttemptDeadlineController,
   type AgentHarnessAttemptTimeout,
-} from "o/plugin-sdk/agent-harness-attempt-runtime";
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
-import { createAgentHarnessToolExecutionRegistry } from "o/plugin-sdk/agent-harness-tool-runtime";
-import { emitTrustedDiagnosticEvent } from "o/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createAgentHarnessToolExecutionRegistry } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+import { emitTrustedDiagnosticEvent } from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   closeCodexStartupClientBestEffort,
   interruptCodexTurnAndWaitBestEffort,
@@ -72,8 +72,8 @@ export function createCodexAttemptTurnState(resources: StartedCodexAttemptResour
   const state = new CodexAttemptState();
   const { promise: completion, resolve: resolveCompletion } = createDeferred<void>();
   const settlementExpired = createDeferred<void>();
-  const pendingODynamicToolCompletionIds = new Set<string>();
-  const AurotroneDynamicToolExecutions = createAgentHarnessToolExecutionRegistry<
+  const pendingAurotroneDynamicToolCompletionIds = new Set<string>();
+  const openAuroDynamicToolExecutions = createAgentHarnessToolExecutionRegistry<
     Pick<CodexDynamicToolCallParams, "threadId" | "turnId" | "callId">,
     CodexDynamicToolRuntimeResponse
   >((call) => [call.threadId, call.turnId, call.callId]);
@@ -225,8 +225,8 @@ export function createCodexAttemptTurnState(resources: StartedCodexAttemptResour
     state,
     completion,
     settlementExpired: settlementExpired.promise,
-    pendingODynamicToolCompletionIds,
-    AurotroneDynamicToolExecutions,
+    pendingAurotroneDynamicToolCompletionIds,
+    openAuroDynamicToolExecutions,
     activeTurnItemIds,
     turnIdRef,
     userInputBridgeRef,

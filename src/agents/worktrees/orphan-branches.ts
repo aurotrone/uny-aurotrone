@@ -23,7 +23,7 @@ export async function hasUnregisteredManagedBranches(
   );
   const refs = await requireGit(
     repoRoot,
-    ["for-each-ref", "--format=%(refname)", "refs/heads/o/"],
+    ["for-each-ref", "--format=%(refname)", "refs/heads/aurotrone/"],
     {
       baseEnv: branchCleanupEnvironment(),
       beforeRun,
@@ -71,10 +71,10 @@ async function collectOrphanBranches(
     [
       "for-each-ref",
       "--format=%(refname)%09%(symref)",
-      retiring ? `refs/heads/${retiring.branch}` : "refs/heads/o/",
-      "refs/o/snapshots/",
-      "refs/o/removals/",
-      "refs/o/restores/",
+      retiring ? `refs/heads/${retiring.branch}` : "refs/heads/aurotrone/",
+      "refs/aurotrone/snapshots/",
+      "refs/aurotrone/removals/",
+      "refs/aurotrone/restores/",
     ],
     options,
   );
@@ -87,7 +87,7 @@ async function collectOrphanBranches(
     dryRun: params.dryRun === true,
     branches: [],
   };
-  if (!entries.some(([ref]) => ref!.startsWith("refs/heads/o/"))) {
+  if (!entries.some(([ref]) => ref!.startsWith("refs/heads/aurotrone/"))) {
     return result;
   }
   const [records, pending, worktrees] = await Promise.all([
@@ -105,17 +105,17 @@ async function collectOrphanBranches(
   const recoveryRefs = new Set(
     owners.flatMap((record) => [
       record.snapshotRef,
-      `refs/o/removals/${record.id}`,
-      `refs/o/restores/exact-v1/${record.id}`,
+      `refs/aurotrone/removals/${record.id}`,
+      `refs/aurotrone/restores/exact-v1/${record.id}`,
     ]),
   );
   const unknownRecovery = entries.find(
-    ([ref]) => ref!.startsWith("refs/o/") && !recoveryRefs.has(ref),
+    ([ref]) => ref!.startsWith("refs/aurotrone/") && !recoveryRefs.has(ref),
   )?.[0];
   const attached = new Set(worktrees.map((entry) => entry.branch));
   const candidates: string[] = [];
   for (const [ref, symbolic] of entries) {
-    if (!ref!.startsWith("refs/heads/o/")) {
+    if (!ref!.startsWith("refs/heads/aurotrone/")) {
       continue;
     }
     const branch = ref!.slice("refs/heads/".length);

@@ -3,14 +3,14 @@ import ApplicationServices
 import AVFoundation
 import CoreLocation
 import Foundation
-import OIPC
-import OKit
+import AurotroneIPC
+import AurotroneKit
 import PeekabooAutomationKit
 import Speech
 import UserNotifications
 
 extension Notification.Name {
-    static let oPermissionsChanged = Notification.Name("o.permissions.changed")
+    static let aurotronePermissionsChanged = Notification.Name("aurotrone.permissions.changed")
 }
 
 enum CapabilityAuthorizationStatus: Equatable, Sendable {
@@ -105,7 +105,7 @@ enum PermissionManager {
             }
         }
         if interactive {
-            NotificationCenter.default.post(name: .oPermissionsChanged, object: nil)
+            NotificationCenter.default.post(name: .aurotronePermissionsChanged, object: nil)
         }
         return results
     }
@@ -204,7 +204,7 @@ enum PermissionManager {
     private static func ensureLocation(
         interactive: Bool, isCurrent: @escaping @MainActor () -> Bool) async -> Bool
     {
-        let requireAlways = AppDefaults.standard.string(forKey: locationModeKey) == OLocationMode.always.rawValue
+        let requireAlways = AppDefaults.standard.string(forKey: locationModeKey) == AurotroneLocationMode.always.rawValue
         let status = LocationPermissionRequester.shared.authorizationStatus
         if self.isLocationAuthorized(status: status, requireAlways: requireAlways) { return true }
         switch status {

@@ -8,15 +8,15 @@ import {
   buildChannelConfigSchema,
   buildMultiAccountChannelSchema,
   requireOpenAllowFrom,
-} from "o/plugin-sdk/channel-config-schema";
-import { createChannelConfigUiHints } from "o/plugin-sdk/channel-config-ui-hints";
-import type { ChannelConfigUiHint } from "o/plugin-sdk/core";
+} from "aurotrone/plugin-sdk/channel-config-schema";
+import { createChannelConfigUiHints } from "aurotrone/plugin-sdk/channel-config-ui-hints";
+import type { ChannelConfigUiHint } from "aurotrone/plugin-sdk/core";
 import { z } from "zod";
 
 const ircChannelConfigUiHints = {
   "": {
     label: "IRC",
-    help: "IRC channel provider configuration and compatibility settings for classic IRC transport workflows. Use this section when bridging legacy chat infrastructure into O.",
+    help: "IRC channel provider configuration and compatibility settings for classic IRC transport workflows. Use this section when bridging legacy chat infrastructure into Aurotrone.",
   },
   ...createChannelConfigUiHints({ channelLabel: "IRC", dmPolicy: { channelKey: "irc" } }),
   "nickserv.enabled": {

@@ -26,7 +26,7 @@ type PluginStateStoreBinding = {
 };
 
 const stores = resolveGlobalSingleton(
-  Symbol.for("o.pluginStateNativeBindingStores"),
+  Symbol.for("aurotrone.pluginStateNativeBindingStores"),
   () => new WeakMap<object, PluginStateStoreBinding>(),
 );
 

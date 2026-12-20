@@ -10,7 +10,7 @@ const TRACE_ID_RE = /^[0-9a-f]{32}$/;
 const SPAN_ID_RE = /^[0-9a-f]{16}$/;
 const TRACE_FLAGS_RE = /^[0-9a-f]{2}$/;
 const TRACEPARENT_VERSION_RE = /^[0-9a-f]{2}$/;
-const DIAGNOSTIC_TRACE_SCOPE_STATE_KEY = Symbol.for("o.diagnosticTraceScope.state.v1");
+const DIAGNOSTIC_TRACE_SCOPE_STATE_KEY = Symbol.for("aurotrone.diagnosticTraceScope.state.v1");
 
 export type DiagnosticTraceContext = {
   readonly traceId: string;

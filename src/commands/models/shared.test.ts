@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { formatCliCommand } from "../../cli/command-format.js";
 import { ExpectedCliError } from "../../cli/expected-cli-error.js";
 import { formatCliFailureLines } from "../../cli/failure-output.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { loadValidConfigSnapshotOrThrow, resolveModelsTargetAgent } from "./shared.js";
 
 const mocks = vi.hoisted(() => ({
@@ -20,7 +20,7 @@ describe("models/shared", () => {
   });
 
   it("returns the paired source and runtime config when the snapshot is valid", async () => {
-    const cfg: OConfig = { logging: { level: "debug" } };
+    const cfg: AurotroneConfig = { logging: { level: "debug" } };
     const snapshot = {
       valid: true,
       sourceConfig: {},
@@ -44,7 +44,7 @@ describe("models/shared", () => {
   });
 
   it("resolves unscoped model reads through the configured system agent", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         defaults: { systemAgent: { agentId: "helper" } },
@@ -85,7 +85,7 @@ describe("models/shared", () => {
   });
 
   it("rejects unrepresentable or rewritten --agent values", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         entries: { main: {}, work: {} },
       },
@@ -125,7 +125,7 @@ describe("models/shared", () => {
     ["ghost\r\n\t客服", "ghost\\r\\n\\t客服"],
     ["\u202eghost\u202c客服", "ghost客服"],
   ])("renders rejected agent %j as one safe diagnostic", (rawAgentId, displayedAgentId) => {
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
 
     for (const kind of ["read", "mutation"] as const) {
       let failure: unknown;

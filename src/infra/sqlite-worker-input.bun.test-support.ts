@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { Worker } from "node:worker_threads";
-import { withAgentDatabaseMaintenanceLease } from "../state/o-agent-db-maintenance-lease.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { SqliteWorkerBroker } from "./sqlite-worker-broker.js";
 import type { SqliteWorkerRequest } from "./sqlite-worker-contract.js";
 import type { FixtureOperations } from "./sqlite-worker-store.test-support.js";
@@ -33,7 +33,7 @@ Worker.prototype.postMessage = function (request: SqliteWorkerRequest, transfers
   return nativePost.call(this, request, transfers);
 };
 try {
-  openOStateDatabase({ env });
+  openAurotroneStateDatabase({ env });
   await withAgentDatabaseMaintenanceLease({ env, processBound: true }, async (lease) => {
     lease.assertOwned();
   });
@@ -62,5 +62,5 @@ try {
 } finally {
   Worker.prototype.postMessage = nativePost;
   await broker.close();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 }

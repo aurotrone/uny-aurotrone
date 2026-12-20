@@ -1,5 +1,5 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveUsableAgentCredentialModes } from "../../agents/agent-auth-credentials.js";
 import type { AuthHealthSummary } from "../../agents/auth-health.js";
@@ -11,7 +11,7 @@ import {
 import { createAuthProfileStoreFixture } from "../../agents/auth-profiles/credential-fixtures.test-support.js";
 import * as authProfileSnapshots from "../../agents/auth-profiles/runtime-snapshots.js";
 import * as profileReads from "../../agents/auth-profiles/sqlite-read.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import {
   resetConfigRuntimeState,
   setRuntimeConfigSnapshot,
@@ -608,7 +608,7 @@ describe("models.authStatus", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     mocks.getRuntimeConfig.mockReturnValue(config);
     setPreparedProfiles({
       "minimax:global": { type: "token", provider: "minimax", token: "global-token" },
@@ -767,7 +767,7 @@ describe("models.authStatus", () => {
   it("reports credential provenance without returning config or environment secrets", async () => {
     vi.stubEnv("MODELS_AUTH_STATUS_PROVENANCE_KEY", "env-secret-value");
     vi.stubEnv("DEEPSEEK_API_KEY", "marker-secret-value");
-    const sourceConfig: OConfig = {
+    const sourceConfig: AurotroneConfig = {
       models: {
         providers: {
           openai: { baseUrl: "https://example.test/v1", models: [], apiKey: "inline-secret-value" },
@@ -785,7 +785,7 @@ describe("models.authStatus", () => {
         },
       },
     };
-    const runtimeConfig: OConfig = {
+    const runtimeConfig: AurotroneConfig = {
       models: {
         providers: {
           ...sourceConfig.models?.providers,
@@ -833,7 +833,7 @@ describe("models.authStatus", () => {
 
   it("omits shadowedByProfiles when explicit provider auth=api-key prefers the env SecretRef over saved profiles", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "or-env-secret");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       models: {
         providers: {
           openrouter: {

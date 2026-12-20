@@ -18,9 +18,9 @@ import {
   type AgentEventRuntimePayload as Event,
 } from "../../infra/agent-events.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { SQLITE_SESSION_WRITER_QUEUES } from "../../state/o-agent-write-admission-state.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { SQLITE_SESSION_WRITER_QUEUES } from "../../state/aurotrone-agent-write-admission-state.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { trajectoryLogQueue, trajectoryLogPath } from "../../trajectory/runtime-log.js";
 import type { WorkerConnectionIdentity as Identity } from "./connection-identity.js";
@@ -89,7 +89,7 @@ export async function captureWorkerTranscriptSource(target: SessionTranscriptRun
 }
 
 export function useWorkerLiveReceiver(label: string) {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, `o-worker-live-${label}-`);
+  const sessionDirs = useSessionStoreTempDirs(afterAll, `aurotrone-worker-live-${label}-`);
   let source: Awaited<ReturnType<typeof captureWorkerTranscriptSource>>;
   let rx: ReturnType<typeof createWorkerLiveEventReceiver>;
   let events: Event[];
@@ -115,7 +115,7 @@ export function useWorkerLiveReceiver(label: string) {
     await source.release();
     clearRuntimeConfigSnapshot();
     await drainStoreWriterQueuesForTest(SQLITE_SESSION_WRITER_QUEUES, `live ${label} test cleanup`);
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
   });
   return {
     get rx() {
@@ -132,7 +132,7 @@ export function holdWorkerTrajectoryWriter(storePath: string, sessionId = SID) {
   const entered = createDeferredCore();
   const release = createDeferredCore();
   const key = trajectoryLogPath(
-    resolveOAgentSqlitePath(
+    resolveAurotroneAgentSqlitePath(
       toDatabaseOptions(resolveSqliteReadScope({ agentId: "main", storePath })),
     ),
     sessionId,

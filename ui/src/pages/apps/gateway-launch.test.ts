@@ -5,9 +5,9 @@ describe("buildMacGatewayLaunchUrl", () => {
   it.each([
     ["wss://gateway.example", undefined, "https://gateway.example/"],
     [
-      "wss://other.example:8443/o%20gateway",
+      "wss://other.example:8443/aurotrone%20gateway",
       undefined,
-      "https://other.example:8443/o%20gateway",
+      "https://other.example:8443/aurotrone%20gateway",
     ],
     [
       "ws://127.0.0.1:18789",

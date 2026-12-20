@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 struct NativeExecPolicySnapshot: Decodable, Sendable {
     let path: String
@@ -172,7 +172,7 @@ enum NativeExecPolicyOwner {
                 arguments: ["approvals", "native", "--stdin", "--json"])
             environment.merge(runtime.environment) { _, bundled in bundled }
         } else {
-            command = await CommandResolver.localAurotroneCommand(
+            command = await CommandResolver.localOpenauroCommand(
                 subcommand: "approvals",
                 extraArgs: ["native", "--stdin", "--json"],
                 searchPaths: searchPaths,

@@ -51,9 +51,9 @@ import {
 import { callDevicesGateway as callGatewayCli, readUnlessAborted } from "./devices-cli-gateway.js";
 import {
   findPairedDevicePendingNodeApprovalNotices,
-  formatKeptOIdNote,
-  formatOIdListNote,
-  oIdSuffix,
+  formatKeptAurotroneIdNote,
+  formatAurotroneIdListNote,
+  aurotroneIdSuffix,
   pairedDeviceMatchesNodeApprovalQuery,
   stringsMatch,
 } from "./devices-cli-paired-notices.js";
@@ -583,7 +583,7 @@ export async function runDevicesListCommand(opts: DevicesRpcOpts): Promise<void>
       Device:
         sanitizeForLog(
           device.operatorLabel || device.displayName || device.clientId || device.deviceId,
-        ) + oIdSuffix(device),
+        ) + aurotroneIdSuffix(device),
       "Device ID": sanitizeForLog(device.deviceId),
       Roles: device.roles?.length ? device.roles.map(sanitizeForLog).join(", ") : "",
       Scopes: device.scopes?.length ? device.scopes.map(sanitizeForLog).join(", ") : "",
@@ -609,9 +609,9 @@ export async function runDevicesListCommand(opts: DevicesRpcOpts): Promise<void>
     for (const row of rows) {
       defaultRuntime.log(`  ${row["Device ID"]}  ${row.Device}`);
     }
-    const oIdNote = formatOIdListNote(list.paired);
-    if (oIdNote) {
-      defaultRuntime.log(theme.muted(oIdNote));
+    const aurotroneIdNote = formatAurotroneIdListNote(list.paired);
+    if (aurotroneIdNote) {
+      defaultRuntime.log(theme.muted(aurotroneIdNote));
     }
     const nodeApprovalNotices = findPairedDevicePendingNodeApprovalNotices(opts, list.paired);
     for (const notice of nodeApprovalNotices) {
@@ -668,10 +668,10 @@ export async function runDevicesClearCommand(opts: DevicesRpcOpts): Promise<void
   const list = parseDevicePairingList(await callGatewayCli("device.pair.list", opts, {}));
   const removedDeviceIds: string[] = [];
   const rejectedRequestIds: string[] = [];
-  const keptOId = list.paired.filter((device) => device.managedBy === "o-id");
+  const keptAurotroneId = list.paired.filter((device) => device.managedBy === "aurotrone-id");
   for (const device of list.paired) {
     const deviceId = normalizeOptionalString(device.deviceId) ?? "";
-    if (!deviceId || device.managedBy === "o-id") {
+    if (!deviceId || device.managedBy === "aurotrone-id") {
       continue;
     }
     await callGatewayCli("device.pair.remove", opts, { deviceId });
@@ -691,8 +691,8 @@ export async function runDevicesClearCommand(opts: DevicesRpcOpts): Promise<void
     defaultRuntime.writeJson({
       removedDevices: removedDeviceIds,
       rejectedPending: rejectedRequestIds,
-      ...(keptOId.length
-        ? { keptOIdDevices: keptOId.map((device) => device.deviceId) }
+      ...(keptAurotroneId.length
+        ? { keptAurotroneIdDevices: keptAurotroneId.map((device) => device.deviceId) }
         : {}),
     });
     return;
@@ -700,8 +700,8 @@ export async function runDevicesClearCommand(opts: DevicesRpcOpts): Promise<void
   defaultRuntime.log(
     `${theme.warn("Cleared")} ${removedDeviceIds.length} paired device${removedDeviceIds.length === 1 ? "" : "s"}`,
   );
-  if (keptOId.length) {
-    defaultRuntime.log(theme.muted(formatKeptOIdNote(keptOId.length)));
+  if (keptAurotroneId.length) {
+    defaultRuntime.log(theme.muted(formatKeptAurotroneIdNote(keptAurotroneId.length)));
   }
   if (opts.pending) {
     defaultRuntime.log(

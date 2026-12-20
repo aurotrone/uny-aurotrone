@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { beforeEach, expect, it, vi } from "vitest";
 import { fetchAnthropicUsage, resolveAnthropicUsageAuth } from "./usage.js";
 
@@ -18,7 +18,7 @@ const storedProfileTypes: Record<string, "oauth" | "token"> = {
   "anthropic:oauth": "oauth",
 };
 // mock-isolation: profile types come from this fixture, not a real auth-profile store.
-vi.mock("o/plugin-sdk/agent-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/agent-runtime", () => ({
   findPersistedAuthProfileCredentialAsync: async ({ profileId }: { profileId: string }) =>
     storedProfileTypes[profileId] ? { type: storedProfileTypes[profileId] } : undefined,
 }));
@@ -229,7 +229,7 @@ function withNativeLogin<T>(
   run: () => Promise<T>,
   status: Record<string, unknown> = { authMethod: "claude.ai", email: "cli@example.com" },
 ): Promise<T> {
-  return withTempDir("o-claude-usage-", async (configDirectory) => {
+  return withTempDir("aurotrone-claude-usage-", async (configDirectory) => {
     await fs.writeFile(
       path.join(configDirectory, ".credentials.json"),
       JSON.stringify({ claudeAiOauth: login }),

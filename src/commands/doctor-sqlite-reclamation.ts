@@ -14,11 +14,11 @@ import { prepareSqliteReadOnlyLocation } from "../infra/sqlite-snapshot-source.j
 import type { AgentDatabaseMigrationTarget } from "../infra/state-migrations.media-persistence-targets.js";
 import { DoctorMaintenanceRefusalError } from "../infra/update-doctor-result.js";
 import { withArtifactPreservingStateReads } from "../state/artifact-preserving-state-reads.js";
-import { invalidateOAgentDatabaseIntegrityBeforeMutation } from "../state/o-agent-db-lease.js";
-import { assertOAgentDatabaseForMaintenance } from "../state/o-agent-db-maintenance.js";
-import { assertOStateDatabaseForMaintenance } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { assertOStateWriteAllowed } from "../state/o-state-ownership.js";
+import { invalidateAurotroneAgentDatabaseIntegrityBeforeMutation } from "../state/aurotrone-agent-db-lease.js";
+import { assertAurotroneAgentDatabaseForMaintenance } from "../state/aurotrone-agent-db-maintenance.js";
+import { assertAurotroneStateDatabaseForMaintenance } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { assertAurotroneStateWriteAllowed } from "../state/aurotrone-state-ownership.js";
 import {
   compactDoctorSqliteFile,
   DoctorSqliteCompactionDeferredError,
@@ -83,7 +83,7 @@ export async function enableDoctorSqliteReclamation(params: {
   assertCurrent: () => void;
   log: (message: string) => void;
 }): Promise<{ warnings: string[] }> {
-  const sharedPath = resolveOStateSqlitePath(params.env);
+  const sharedPath = resolveAurotroneStateSqlitePath(params.env);
   const targets = [
     { path: sharedPath, agentId: undefined },
     ...params.agents.map((agent) => ({ path: agent.path, agentId: agent.agentId })),
@@ -125,10 +125,10 @@ export async function enableDoctorSqliteReclamation(params: {
       assertAdmission();
       assertIdentity();
       if (target.agentId === undefined) {
-        assertOStateWriteAllowed({ database, databasePath: sqlitePath, env: params.env });
-        assertOStateDatabaseForMaintenance(database, { pathname: sqlitePath });
+        assertAurotroneStateWriteAllowed({ database, databasePath: sqlitePath, env: params.env });
+        assertAurotroneStateDatabaseForMaintenance(database, { pathname: sqlitePath });
       } else {
-        assertOAgentDatabaseForMaintenance(database, {
+        assertAurotroneAgentDatabaseForMaintenance(database, {
           pathname: sqlitePath,
           agentId: target.agentId,
         });
@@ -194,7 +194,7 @@ export async function enableDoctorSqliteReclamation(params: {
         continue;
       }
       if (target.agentId !== undefined) {
-        invalidateOAgentDatabaseIntegrityBeforeMutation(sqlitePath);
+        invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(sqlitePath);
       }
       params.log(`Enabling incremental SQLite reclamation once: ${sqlitePath}`);
       const result = compactDoctorSqliteFile({

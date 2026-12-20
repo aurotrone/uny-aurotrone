@@ -117,7 +117,7 @@ describe("renderSidebarMentionItem", () => {
     expect(renderedExcerpt).toMatchObject({ textContent: excerpt, childElementCount: 0 });
     expect(renderedExcerpt.closest(".sidebar-issues-panel__body")).not.toBeNull();
     await container.querySelector<HTMLElement & { updateComplete: Promise<boolean> }>(
-      "o-relative-time",
+      "aurotrone-relative-time",
     )?.updateComplete;
     const details = container.querySelector("details")!;
     const summary = details.querySelector("summary")!;
@@ -201,7 +201,7 @@ function renderUpdate(
       watchUpdateProgress: undefined,
     }),
   );
-  return container.querySelector<HTMLElement>("o-sidebar-update-card")!;
+  return container.querySelector<HTMLElement>("aurotrone-sidebar-update-card")!;
 }
 const freshStatusCall = ["update.status", { refreshCheckout: true }, { timeoutMs: null }] as const;
 describe("renderSidebarUpdateSurface", () => {
@@ -281,7 +281,7 @@ describe("renderSidebarUpdateSurface", () => {
         response.resolve({ updateAvailable: fresh });
         await vi.dynamicImportSettled();
         document
-          .querySelector("o-modal-dialog")
+          .querySelector("aurotrone-modal-dialog")
           ?.dispatchEvent(new CustomEvent("modal-cancel"));
         restoreDialog();
       }
@@ -301,7 +301,7 @@ describe("renderSidebarUpdateSurface", () => {
         features: { methods: [method] },
       });
       const card = renderUpdate(harness.context, vi.fn());
-      vi.stubGlobal("webkit", { messageHandlers: { oUpdate: { postMessage: vi.fn() } } });
+      vi.stubGlobal("webkit", { messageHandlers: { aurotroneUpdate: { postMessage: vi.fn() } } });
       window.dispatchEvent(new Event(NATIVE_UPDATE_AVAILABILITY_CHANGED_EVENT));
       flush();
       expect(

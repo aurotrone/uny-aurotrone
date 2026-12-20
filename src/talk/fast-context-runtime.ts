@@ -1,6 +1,6 @@
 import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
 import { truncateWithMarker } from "@aurotrone/normalization-core/utf16-slice";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { withTimeout } from "../infra/fs-safe.js";
 import type { MemorySearchHit } from "../plugins/memory-provider-runtime-types.js";
@@ -88,7 +88,7 @@ function toNativeFastContextHit(hit: MemorySearchHit): FastContextHit {
 }
 
 async function lookupFastContext(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   config: RealtimeVoiceFastContextConfig;
@@ -164,7 +164,7 @@ async function lookupFastContext(params: {
 }
 
 export async function resolveRealtimeVoiceFastContextConsult(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   config: RealtimeVoiceFastContextConfig;

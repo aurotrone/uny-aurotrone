@@ -1,5 +1,5 @@
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import SwiftUI
 
 /// The root's recovery for a page that can't reach the Gateway. Pages read it from the environment, so a
@@ -15,10 +15,10 @@ extension EnvironmentValues {
     @Entry var gatewayPageRecovery = GatewayPageRecovery()
 }
 
-/// The one look for a page that can't show its content: the app's empty state (`OEmptyState`, shared with an
+/// The one look for a page that can't show its content: the app's empty state (`AurotroneEmptyState`, shared with an
 /// empty chat) with the page's SF Symbol, a title that names the cause, a line of help and at most one action plus one
 /// lighter one. Empty, offline, error and connecting states all use it, so they read the same everywhere in the app.
-struct OUnavailableView: View {
+struct AurotroneUnavailableView: View {
     struct Action {
         let title: String
         var accessibilityIdentifier: String?
@@ -43,7 +43,7 @@ struct OUnavailableView: View {
     private static let linkInset: CGFloat = 16
 
     var body: some View {
-        OEmptyState(
+        AurotroneEmptyState(
             systemImage: self.systemImage,
             title: self.title,
             message: self.message,
@@ -64,11 +64,11 @@ struct OUnavailableView: View {
         }
     }
 
-    private static var typography: OEmptyStateTypography {
-        OEmptyStateTypography(
-            title: OType.title3SemiBold,
-            message: OType.callout,
-            action: OType.subheadSemiBold)
+    private static var typography: AurotroneEmptyStateTypography {
+        AurotroneEmptyStateTypography(
+            title: AurotroneType.title3SemiBold,
+            message: AurotroneType.callout,
+            action: AurotroneType.subheadSemiBold)
     }
 
     private func primaryButton(_ primary: Action) -> some View {
@@ -78,30 +78,30 @@ struct OUnavailableView: View {
             guard !primary.isBusy else { return }
             primary.perform()
         } label: {
-            OEmptyStateActionTitle(primary.title, typography: Self.typography)
+            AurotroneEmptyStateActionTitle(primary.title, typography: Self.typography)
                 .opacity(primary.isBusy ? 0 : 1)
                 .overlay {
                     if primary.isBusy {
                         ProgressView()
                             .controlSize(.small)
-                            .tint(OBrand.text)
+                            .tint(AurotroneBrand.text)
                     }
                 }
         }
-        .AurotroneEmptyStateCapsule()
+        .openAuroEmptyStateCapsule()
         .accessibilityIdentifier(primary.accessibilityIdentifier ?? "")
     }
 
     private func secondaryButton(_ secondary: Action) -> some View {
         Button(action: secondary.perform) {
             Text(verbatim: secondary.title)
-                .font(OType.subheadMedium)
+                .font(AurotroneType.subheadMedium)
                 .padding(.vertical, Self.linkPadding)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
-        .tint(OBrand.text)
+        .tint(AurotroneBrand.text)
         .accessibilityIdentifier(secondary.accessibilityIdentifier ?? "")
     }
 }
@@ -127,13 +127,13 @@ struct GatewayUnavailableView: View {
         let state = GatewayStatusBuilder.buildChat(appModel: self.appModel)
         let host = ChatConnectionStatus.hostName(appModel: self.appModel, state: state)
         let settings = self.recovery.openConnectionSettings.map {
-            OUnavailableView.Action(
+            AurotroneUnavailableView.Action(
                 title: String(localized: "Connection Settings"),
                 accessibilityIdentifier: "GatewayUnavailable.ConnectionSettings",
                 perform: $0)
         }
         if let start = self.recovery.startFirstGatewaySetup {
-            OUnavailableView(
+            AurotroneUnavailableView(
                 systemImage: self.systemImage,
                 title: String(localized: "Not connected yet"),
                 message: Self.sentences(
@@ -146,7 +146,7 @@ struct GatewayUnavailableView: View {
         } else {
             let status = self.status(state)
             if status == .reconnecting {
-                OUnavailableView(
+                AurotroneUnavailableView(
                     systemImage: self.systemImage,
                     title: String(format: String(localized: "Connecting to %@…"), host),
                     secondary: settings,
@@ -154,13 +154,13 @@ struct GatewayUnavailableView: View {
             } else if let status, status != .notConnected, status != .unreachable {
                 // A rejected connection (sign in, approve this iPhone, verify the certificate) says what the
                 // chat's strip says; Connection Settings is where each of those is fixed.
-                OUnavailableView(
+                AurotroneUnavailableView(
                     systemImage: self.systemImage,
                     title: status.strip(waitBeforeShowing: .zero, recovery: nil, retry: {}).text,
                     primary: settings)
             } else {
-                // The chat's own words for a connection that stopped: the link is down, not O.
-                OUnavailableView(
+                // The chat's own words for a connection that stopped: the link is down, not Aurotrone.
+                AurotroneUnavailableView(
                     systemImage: self.systemImage,
                     title: String(format: String(localized: "Not connected to %@"), host),
                     message: Self.sentences(

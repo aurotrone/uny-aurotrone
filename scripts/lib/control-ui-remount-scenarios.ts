@@ -31,7 +31,7 @@ async function visit(
 ) {
   await page.evaluate(
     ({ id: routeId, pathname: path, search: routeSearch }) =>
-      window.oControlUi!.navigate(routeId, { pathname: path, search: routeSearch }),
+      window.aurotroneControlUi!.navigate(routeId, { pathname: path, search: routeSearch }),
     { id, pathname, search },
   );
   await waitForControlUiRoute(page, { routeId: landed });

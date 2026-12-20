@@ -4,8 +4,8 @@ import {
 } from "./attachments/transport.test-support.js";
 const installAttachmentTestTransport = useAttachmentTestTransport();
 import { cloudFromName } from "@microsoft/teams.api";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resolveRequestUrl } from "o/plugin-sdk/request-url";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resolveRequestUrl } from "aurotrone/plugin-sdk/request-url";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MSTeamsCloudName, PluginRuntime } from "../runtime-api.js";
 import { downloadMSTeamsAttachments as downloadAttachments } from "./attachments/download.js";
@@ -27,7 +27,7 @@ const saveResponseMediaMock = vi.hoisted(() =>
   }),
 );
 
-vi.mock("o/plugin-sdk/media-runtime", async () => ({
+vi.mock("aurotrone/plugin-sdk/media-runtime", async () => ({
   saveResponseMedia: saveResponseMediaMock,
 }));
 

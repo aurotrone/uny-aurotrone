@@ -38,8 +38,8 @@ import { createSidebarScroll } from "./sidebar-context-controller.ts";
 import { equalSidebarContext, selectSidebarContext } from "./sidebar-context-state.ts";
 import { createSidebarPeople } from "./sidebar-people.ts";
 
-const OIdNotifications = lazy(() => import("./o-id/notifications.tsx"), {
-  export: "OIdNotifications",
+const AurotroneIdNotifications = lazy(() => import("./aurotrone-id/notifications.tsx"), {
+  export: "AurotroneIdNotifications",
 });
 
 export { AppSidebarOwner } from "./app-sidebar-owner.tsx";
@@ -456,9 +456,9 @@ function AppSidebarContent(
   return (
     <>
       {content}
-      <Show when={applicationConfig.read().oIdEnabled}>
+      <Show when={applicationConfig.read().aurotroneIdEnabled}>
         <Loading>
-          <OIdNotifications />
+          <AurotroneIdNotifications />
         </Loading>
       </Show>
     </>
@@ -478,7 +478,7 @@ export type AppSidebarMethods = {
 export type AppSidebarElement = SolidBridgeElement<AppSidebarProps, AppSidebarMethods>;
 
 export const AppSidebar = defineSolidBridge<AppSidebarProps, AppSidebarMethods>(
-  "o-app-sidebar",
+  "aurotrone-app-sidebar",
   (props, host) => (useOptionalApplication() ? AppSidebarContent(props, host) : props.children),
   {
     properties: appSidebarProperties,

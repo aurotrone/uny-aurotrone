@@ -1,5 +1,5 @@
 import { deferSqliteWorkerCommitReceipt } from "../infra/sqlite-worker-operation-admission.js";
-import type { AgentWorkerOperationContext } from "./o-agent-operation-context.js";
+import type { AgentWorkerOperationContext } from "./aurotrone-agent-operation-context.js";
 import type { WorkerOperationHandlers } from "./worker-operation-registry.js";
 
 type Handlers = WorkerOperationHandlers<AgentWorkerOperationContext>;

@@ -19,7 +19,7 @@ const BUN_PATH: &str = if cfg!(target_os = "windows") {
 } else {
     "bin/bun"
 };
-const PACKAGE_ENTRY: &str = "package/node_modules/o/o.mjs";
+const PACKAGE_ENTRY: &str = "package/node_modules/aurotrone/aurotrone.mjs";
 
 type RuntimeResult<T> = Result<T, Box<dyn std::error::Error>>;
 
@@ -96,7 +96,7 @@ pub(crate) fn expected_executable_path() -> Result<PathBuf, String> {
         .to_string()
     })?;
     validate_manifest(&manifest)?;
-    let prefix = crate::cli::o_home().map_err(|error| error.to_string())?;
+    let prefix = crate::cli::aurotrone_home().map_err(|error| error.to_string())?;
     let prefix = resolve_home(&prefix).map_err(|error| error.to_string())?;
     let path = runtime_directory(&prefix, MANIFEST, &manifest).join(&manifest.runtime.executable);
     #[cfg(target_os = "windows")]
@@ -132,7 +132,7 @@ fn runtime_directory(prefix: &Path, bytes: &str, manifest: &Manifest) -> PathBuf
 }
 
 pub(crate) fn seed(app: &AppHandle) -> Result<BundledRuntime, String> {
-    let prefix = crate::cli::o_home().map_err(|error| error.to_string())?;
+    let prefix = crate::cli::aurotrone_home().map_err(|error| error.to_string())?;
     seed_into(app, &prefix)
 }
 
@@ -492,7 +492,7 @@ fn verify_revision(bun: &Path, manifest: &Manifest) -> Result<(), String> {
             .runtime
             .standalone
             .as_ref()
-            .and_then(|value| value.pointer("/o/version"))
+            .and_then(|value| value.pointer("/aurotrone/version"))
             .and_then(serde_json::Value::as_str)
             .ok_or("Standalone manifest has no Aurotrone version.")?;
         let probe = bun

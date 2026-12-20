@@ -1,4 +1,4 @@
-import { serveWorkerTasks } from "o/plugin-sdk/worker-task-server";
+import { serveWorkerTasks } from "aurotrone/plugin-sdk/worker-task-server";
 import type { MemoryIndexTask, MemoryIndexTaskResult } from "./manager-cpu-worker-runtime.js";
 import { prepareMemoryIndexChunks } from "./manager-index-preparation.js";
 import { prepareSessionIndexStream } from "./manager-session-index-preparation.js";
@@ -18,7 +18,7 @@ serveWorkerTasks<MemoryIndexTaskResult>(async (input, channel, control) => {
   }
   if (task.kind === "transcript-stats") {
     const { readTranscriptStatsBatchReadOnlySync } =
-      await import("o/plugin-sdk/memory-core-host-transcript-stats");
+      await import("aurotrone/plugin-sdk/memory-core-host-transcript-stats");
     return {
       kind: "transcript-stats",
       stats: readTranscriptStatsBatchReadOnlySync(

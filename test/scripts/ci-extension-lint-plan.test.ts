@@ -231,7 +231,7 @@ function selectionWorkspace() {
       ]),
     ),
     "extensions/alpha/index.ts":
-      'import type { Result } from "o/plugin-sdk/public"; export type Response = Result;\n',
+      'import type { Result } from "aurotrone/plugin-sdk/public"; export type Response = Result;\n',
     "extensions/beta/index.ts":
       'import type { Response } from "../alpha/index.js"; export type Reply = Response;\n',
   };
@@ -451,7 +451,7 @@ it.each(selectedCases)("selects direct owners and smoke consumers of %j", async 
 
 it("includes direct SDK importers in production and test sources, not transitive consumers", async () => {
   const { cwd, write, baseRef } = selectionWorkspace();
-  write(`${unrelated}/api.test.ts`, 'import type { Result } from "o/plugin-sdk/api";\n');
+  write(`${unrelated}/api.test.ts`, 'import type { Result } from "aurotrone/plugin-sdk/api";\n');
   expect(
     await resolveCiExtensionLintSelection(
       ["src/plugin-sdk/public.ts", "src/plugin-sdk/api.ts"],
@@ -464,10 +464,10 @@ it("includes direct SDK importers in production and test sources, not transitive
     fullReasons: [],
     reasons: {
       [alpha]: [
-        `direct import of changed public entry o/plugin-sdk/public: ${alpha}/index.ts`,
+        `direct import of changed public entry aurotrone/plugin-sdk/public: ${alpha}/index.ts`,
       ],
       [unrelated]: [
-        `direct import of changed public entry o/plugin-sdk/api: ${unrelated}/api.test.ts`,
+        `direct import of changed public entry aurotrone/plugin-sdk/api: ${unrelated}/api.test.ts`,
       ],
     },
   });

@@ -4,7 +4,7 @@ import { listAgentIds } from "../../agents/agent-scope-config.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
 import { mergeSessionEntry, type SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { onUserProfilesChanged } from "../../state/user-profile-events.js";
 import { readUserProfileSnapshotSync } from "../../state/user-profile-list-item.test-support.js";
 import { gatewayConnect, gatewayProfile } from "../server/client-fixtures.test-support.js";
@@ -132,7 +132,7 @@ export function identifiedClient(profileId: string): GatewayClient {
   return client;
 }
 
-export function requestContext(config: OConfig): GatewayRequestContext {
+export function requestContext(config: AurotroneConfig): GatewayRequestContext {
   return {
     getRuntimeConfig: () => config,
     getSessionEventSubscriberConnIds: () => new Set(),
@@ -163,8 +163,8 @@ export async function listSessions(params: {
   return responses[0]?.[1] as SessionsListResult;
 }
 
-export async function seedSessions(activityTimes = false): Promise<OConfig> {
-  const config: OConfig = { agents: { entries: { main: {}, work: {} } } };
+export async function seedSessions(activityTimes = false): Promise<AurotroneConfig> {
+  const config: AurotroneConfig = { agents: { entries: { main: {}, work: {} } } };
   setRuntimeConfigSnapshot(config);
   for (const [agentId, name, updatedAt, owner, overrides] of [
     ["main", "active", 400, "owner@example.com", {}],

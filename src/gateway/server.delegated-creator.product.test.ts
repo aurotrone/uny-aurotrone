@@ -8,13 +8,13 @@ import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixt
 import { createTestCheckpoint, createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { loadSessionEntryReadOnly } from "../config/sessions/session-accessor.js";
 import type { GatewayAuthConfig } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { getSessionControllerOperation } from "../sessions/session-controller.state.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   closeProvider,
   listenProvider,
@@ -40,7 +40,7 @@ it(
   "enforces causal creator final effects and revocation with default configuration",
   { timeout: 90_000 },
   async () => {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "delegated-creator-product",
       env: {
         ...KERNEL_TEST_ENV,
@@ -140,14 +140,14 @@ it(
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const headers = (name: string) => ({
       "x-forwarded-user": name + "@creator.example.test",
       "x-forwarded-proto": "https",
       "x-forwarded-for": "203.0.113.50",
     });
     const connection = {
-      clientName: "o-control-ui" as const,
+      clientName: "aurotrone-control-ui" as const,
       mode: "webchat" as const,
       origin,
       tlsFingerprint: new X509Certificate(TEST_TLS_CERT_PEM).fingerprint256,

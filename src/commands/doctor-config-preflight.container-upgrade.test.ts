@@ -10,24 +10,24 @@ import {
   updateFinishCommand,
   updateMigrateCommand,
 } from "../cli/update-cli/update-command-migrate.js";
-import { writeOConfig } from "../config/test-helpers.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
 import * as doctorHealth from "../flows/doctor-health.js";
 import { listAgentDatabaseAdmissionRefusals } from "../state/agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
-import { registerOAgentDatabase } from "../state/o-agent-db-registry.js";
+import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
 import {
-  closeOAgentDatabasesForTest,
+  closeAurotroneAgentDatabasesForTest,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import { agentV19Schema } from "../state/o-historical-imports.test-support.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { agentV19Schema } from "../state/aurotrone-historical-imports.test-support.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import * as configFlow from "./doctor-config-flow.js";
@@ -43,7 +43,7 @@ beforeEach(async () => {
   const actual =
     await vi.importActual<typeof import("./doctor-config-flow.js")>("./doctor-config-flow.js");
   vi.spyOn(configFlow, "loadAndMaybeMigrateDoctorConfig").mockImplementation((params) => {
-    expect(getODatabaseMaintenanceScope()).toBeDefined();
+    expect(getAurotroneDatabaseMaintenanceScope()).toBeDefined();
     return actual.loadAndMaybeMigrateDoctorConfig(params);
   });
 });
@@ -62,7 +62,7 @@ async function withContainerState(run: (stateDir: string, workspace: string) => 
   await withDoctorConfigPreflightHome(async (home) => {
     const stateDir = path.join(home, ".aurotrone");
     const workspace = path.join(stateDir, "workspace");
-    await writeOConfig(home, {
+    await writeAurotroneConfig(home, {
       gateway: { mode: "local" },
       plugins: { enabled: false },
       agents: { defaults: { workspace } },
@@ -74,14 +74,14 @@ async function withContainerState(run: (stateDir: string, workspace: string) => 
 
 function seedSchema19Agent(stateDir: string, unsafe = false): string {
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-  const databasePath = resolveOAgentSqlitePath({ agentId: "main", env });
+  const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env });
   const schema = agentV19Schema();
   expect(createHash("sha256").update(schema).digest("hex")).toBe(
     "fe93217454642e911608f81afc53c9fb3bb7c20cc32bc73f8f6eeaaf232b91b8",
   );
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
-  openOStateDatabase({ env });
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
+  openAurotroneStateDatabase({ env });
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   const database = new DatabaseSync(databasePath);
   try {
@@ -102,8 +102,8 @@ function seedSchema19Agent(stateDir: string, unsafe = false): string {
   } finally {
     database.close();
   }
-  registerOAgentDatabase({ agentId: "main", path: databasePath, env, schemaVersion: 19 });
-  closeOStateDatabaseForTest();
+  registerAurotroneAgentDatabase({ agentId: "main", path: databasePath, env, schemaVersion: 19 });
+  closeAurotroneStateDatabaseForTest();
   return databasePath;
 }
 
@@ -206,14 +206,14 @@ describe("container image replacement Doctor repair and startup readiness", () =
 
   it("imports legacy workspace and audit state at startup and preserves recovery originals", async () => {
     await withContainerState(async (stateDir, workspace) => {
-      closeOStateDatabaseForTest();
-      const databasePath = path.join(stateDir, "state", "o.sqlite");
+      closeAurotroneStateDatabaseForTest();
+      const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
       fs.mkdirSync(path.dirname(databasePath), { recursive: true });
       fs.writeFileSync(
         databasePath,
-        gunzipSync(fs.readFileSync("test/fixtures/sqlite/o-state-v2026.7.1-2.sqlite.gz")),
+        gunzipSync(fs.readFileSync("test/fixtures/sqlite/aurotrone-state-v2026.7.1-2.sqlite.gz")),
       );
-      const legacyPath = path.join(workspace, "o-workspace-state.json");
+      const legacyPath = path.join(workspace, "aurotrone-workspace-state.json");
       const setup = { version: 1, setupCompletedAt: "2026-07-02T00:00:00.000Z" };
       fs.writeFileSync(legacyPath, JSON.stringify(setup));
       expect(fs.readFileSync(legacyPath, "utf8")).toBe(JSON.stringify(setup));
@@ -222,7 +222,7 @@ describe("container image replacement Doctor repair and startup readiness", () =
       expect(fs.existsSync(legacyPath)).toBe(false);
       const archives = fs
         .readdirSync(workspace)
-        .filter((name) => name.startsWith("o-workspace-state.json.migrated."));
+        .filter((name) => name.startsWith("aurotrone-workspace-state.json.migrated."));
       expect(archives).toHaveLength(1);
       expect(fs.readFileSync(path.join(workspace, archives[0]!), "utf8")).toBe(
         JSON.stringify(setup),
@@ -231,7 +231,7 @@ describe("container image replacement Doctor repair and startup readiness", () =
         .readdirSync(path.dirname(databasePath))
         .filter(
           (name) =>
-            name.startsWith("o.sqlite.pre-startup-migration-") && name.endsWith(".bak"),
+            name.startsWith("aurotrone.sqlite.pre-startup-migration-") && name.endsWith(".bak"),
         );
       const fullBackups = backups.filter((name) => !name.endsWith(".scoped.bak"));
       const credentialBackups = backups.filter((name) => name.endsWith(".scoped.bak"));
@@ -264,7 +264,7 @@ describe("container image replacement Doctor repair and startup readiness", () =
 
   it("refuses a divergent required auxiliary database after Doctor repairs the default agent", async () => {
     await withContainerState(async (stateDir, workspace) => {
-      await writeOConfig(path.dirname(stateDir), {
+      await writeAurotroneConfig(path.dirname(stateDir), {
         gateway: { mode: "local" },
         plugins: { enabled: false },
         agents: {
@@ -278,7 +278,7 @@ describe("container image replacement Doctor repair and startup readiness", () =
         "agents",
         "auxiliary",
         "agent",
-        "o-agent.sqlite",
+        "aurotrone-agent.sqlite",
       );
       fs.mkdirSync(path.dirname(auxiliaryPath), { recursive: true });
       fs.copyFileSync(mainPath, auxiliaryPath, fs.constants.COPYFILE_EXCL);
@@ -302,7 +302,7 @@ describe("container image replacement Doctor repair and startup readiness", () =
           .readdirSync(path.dirname(auxiliaryPath))
           .filter((name) => name.includes("pre-startup-migration")),
       ).toEqual([]);
-      const main = openOAgentDatabase({ agentId: "main" });
+      const main = openAurotroneAgentDatabase({ agentId: "main" });
       expect(main.db.prepare("PRAGMA user_version").get()?.user_version).toBe(
         AUROTRONE_AGENT_SCHEMA_VERSION,
       );
@@ -326,7 +326,7 @@ describe("container image replacement Doctor repair and startup readiness", () =
 
       expect(fs.readFileSync(auxiliaryPath)).toEqual(preservedBytes);
       expect(fs.readFileSync(retiredPath, "utf8")).toBe(retiredBytes);
-      expect(() => openOAgentDatabase({ agentId: "auxiliary" })).toThrow(
+      expect(() => openAurotroneAgentDatabase({ agentId: "auxiliary" })).toThrow(
         "belongs to agent main",
       );
     });
@@ -351,7 +351,7 @@ describe("container image replacement Doctor repair and startup readiness", () =
             refusal: { code: "step-refused", message: expect.any(String) },
             warnings: expect.arrayContaining([
               expect.stringMatching(
-                /metadata schema version 18 does not match 19\. Database: .*o-agent\.sqlite$/u,
+                /metadata schema version 18 does not match 19\. Database: .*aurotrone-agent\.sqlite$/u,
               ),
             ]),
           }),

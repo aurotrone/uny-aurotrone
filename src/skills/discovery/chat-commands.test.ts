@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createEmptyPluginMetadataSnapshot } from "../../plugins/plugin-metadata-empty.test-support.js";
 import { createFixtureSkillEntry } from "../test-support/test-helpers.js";
 import type { SkillCommandSpec } from "../types.js";
@@ -35,9 +35,9 @@ function expand(
 }
 
 function agentConfig(
-  entries: NonNullable<OConfig["agents"]>["entries"],
+  entries: NonNullable<AurotroneConfig["agents"]>["entries"],
   skills?: string[],
-): OConfig {
+): AurotroneConfig {
   return { agents: { entries, ...(skills ? { defaults: { skills } } : {}) } };
 }
 
@@ -47,7 +47,7 @@ const resolveNodeExecEligibilityMock = vi.hoisted(() =>
 );
 
 async function workspace(name: string) {
-  const dir = path.join(tempDirs.make("o-skills-"), name);
+  const dir = path.join(tempDirs.make("aurotrone-skills-"), name);
   await fs.mkdir(dir);
   return dir;
 }

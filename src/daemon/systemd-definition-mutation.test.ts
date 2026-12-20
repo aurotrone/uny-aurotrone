@@ -58,7 +58,7 @@ describe.skipIf(process.platform === "win32")("systemd definition mutation owner
   const baseUnit = "[Service]\nExecStart=/usr/bin/node gateway\n";
   const previousUnit = "[Service]\nExecStart=/usr/bin/node /old/index.js gateway\n";
   const unverified = { kind: "unknown", reason: "system-ownership-unverified" };
-  const programArguments = ["/usr/bin/node", "/srv/o/dist/index.js", "gateway"];
+  const programArguments = ["/usr/bin/node", "/srv/aurotrone/dist/index.js", "gateway"];
   const publish = (file: string, contents: string, mode = 0o600) =>
     mutate((mutation) => mutation.publish(file, contents, mode));
   const changed = (operation: Promise<unknown>) =>
@@ -199,16 +199,16 @@ describe.skipIf(process.platform === "win32")("systemd definition mutation owner
       stdout: "",
       stderr: `Call failed: Unit ${serviceEnv.AUROTRONE_SYSTEMD_UNIT}.service not found.`,
     }));
-    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "o-definition-")));
+    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-definition-")));
     stateDir = path.join(root, "state");
     env = {
       HOME: path.join(root, "home"),
       XDG_RUNTIME_DIR: path.join(root, "runtime"),
       DBUS_SESSION_BUS_ADDRESS: `unix:path=${root}/bus`,
       AUROTRONE_STATE_DIR: stateDir,
-      AUROTRONE_SYSTEMD_UNIT: "o-owned",
+      AUROTRONE_SYSTEMD_UNIT: "aurotrone-owned",
     };
-    unitPath = path.join(env.HOME!, ".config/systemd/user/o-owned.service");
+    unitPath = path.join(env.HOME!, ".config/systemd/user/aurotrone-owned.service");
     environmentPath = path.join(stateDir, "gateway.systemd.env");
     await fs.mkdir(path.dirname(unitPath), { recursive: true, mode: 0o755 });
     await fs.mkdir(stateDir, { mode: 0o700 });
@@ -415,8 +415,8 @@ describe.skipIf(process.platform === "win32")("systemd definition mutation owner
       const [processHome, managerHome] =
         homeSpelling === "real" ? [realHome, aliasedHome] : [aliasedHome, realHome];
       env = { ...env, HOME: processHome };
-      unitPath = path.join(processHome, ".config/systemd/user/o-owned.service");
-      const managerUnit = path.join(managerHome, ".config/systemd/user/o-owned.service");
+      unitPath = path.join(processHome, ".config/systemd/user/aurotrone-owned.service");
+      const managerUnit = path.join(managerHome, ".config/systemd/user/aurotrone-owned.service");
       const shared = await input("distribution-user/service.d/10-timeout-abort.conf", policy(45));
       const dropIn = path.join(`${unitPath}.d`, "10-limits.conf");
       const managerDropIn = path.join(`${managerUnit}.d`, "10-limits.conf");
@@ -666,7 +666,7 @@ describe.skipIf(process.platform === "win32")("systemd definition mutation owner
 
     await expectFiles({ [`${unitPath}.bak`]: { contents: previous, mode: 0o600 } });
     const unit = await read(unitPath);
-    for (const part of ["/srv/o/dist/index.js", "TimeoutStopSec=330", "KillMode=mixed"]) {
+    for (const part of ["/srv/aurotrone/dist/index.js", "TimeoutStopSec=330", "KillMode=mixed"]) {
       expect(unit).toContain(part);
     }
     expect(unit).not.toContain("replacement-secret-canary");
@@ -779,7 +779,7 @@ describe.skipIf(process.platform === "win32")("systemd definition mutation owner
       if (retarget) {
         [original, replacement] = await alias(directory, "original", "replacement");
       } else if (shared === "environment") {
-        other.AUROTRONE_SYSTEMD_UNIT = "o-secondary";
+        other.AUROTRONE_SYSTEMD_UNIT = "aurotrone-secondary";
       } else {
         other.AUROTRONE_STATE_DIR = path.join(root, "other-state");
         await fs.mkdir(other.AUROTRONE_STATE_DIR, { mode: 0o700 });
@@ -874,7 +874,7 @@ describe.skipIf(process.platform === "win32")("systemd definition mutation owner
     const platform = Object.getOwnPropertyDescriptor(process, "platform");
     Object.defineProperty(process, "platform", { value: "linux", configurable: true });
     try {
-      return await actual.assertNoSystemSystemdOwnership("o-owned.service", 1000).then(
+      return await actual.assertNoSystemSystemdOwnership("aurotrone-owned.service", 1000).then(
         () => undefined,
         (error: unknown) => error,
       );
@@ -890,10 +890,10 @@ describe.skipIf(process.platform === "win32")("systemd definition mutation owner
     if (legacy) {
       delete env.AUROTRONE_SYSTEMD_UNIT;
       env.AUROTRONE_PROFILE = "lisa";
-      unitPath = path.join(path.dirname(unitPath), "o-lisa.service");
+      unitPath = path.join(path.dirname(unitPath), "aurotrone-lisa.service");
       await fs.symlink(
         unitPath,
-        path.join(path.dirname(unitPath), "o-gateway-lisa.service.bak"),
+        path.join(path.dirname(unitPath), "aurotrone-gateway-lisa.service.bak"),
       );
     }
     await loadedDefinition();
@@ -961,7 +961,7 @@ describe.skipIf(process.platform === "win32")("systemd definition mutation owner
     vi.spyOn(Date, "now").mockImplementation(() => realNow() + offset);
     vi.spyOn(performance, "now").mockImplementation(() => monotonicNow);
     if (kind === "loaded") {
-      managerDefinition("/etc/systemd/user/o-owned.service");
+      managerDefinition("/etc/systemd/user/aurotrone-owned.service");
     }
     const readManager = busctl.getMockImplementation()!;
     busctl.mockImplementation(async (...args) => {
@@ -973,7 +973,7 @@ describe.skipIf(process.platform === "win32")("systemd definition mutation owner
     if (kind === "metadata") {
       await writeFixtureFile(
         unitPath,
-        legacyGatewayUnit("2026.7.1-2", "ExecStart=/usr/bin/o gateway run"),
+        legacyGatewayUnit("2026.7.1-2", "ExecStart=/usr/bin/aurotrone gateway run"),
         0o600,
       );
       assertNoSystemOwnership.mockImplementation(async () => stepClock());

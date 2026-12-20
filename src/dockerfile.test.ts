@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { cp, mkdir, readFile, readdir, realpath, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BUNDLED_PLUGIN_ROOT_DIR } from "o/plugin-sdk/test-fixtures";
+import { BUNDLED_PLUGIN_ROOT_DIR } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it } from "vitest";
 import { isMap, parseAllDocuments } from "yaml";
 import { useAutoCleanupTempDirTracker } from "../test/helpers/temp-dir.js";
@@ -66,7 +66,7 @@ async function stageManifests(body: string, fixture: string, stage: string) {
       for (const entry of entries.filter((item) => item.isDirectory())) {
         const files = await readdir(join(source, entry.name));
         for (const file of files.filter(
-          (name) => name === "package.json" || name === "o.plugin.json",
+          (name) => name === "package.json" || name === "aurotrone.plugin.json",
         )) {
           await copyTo(join(source, entry.name, file), join(target, entry.name, file));
         }
@@ -89,7 +89,7 @@ describe("Dockerfile", () => {
       const workspaceBody = stages.get("workspace-deps");
       const dependencyBody = stages.get("dependency-inputs");
       assert(workspaceBody && dependencyBody, "Docker dependency input stages are missing");
-      const fixture = tempDirs.make("o-docker-workspace-manifests-");
+      const fixture = tempDirs.make("aurotrone-docker-workspace-manifests-");
       const workspaceRoot = await stageManifests(workspaceBody, fixture, "workspace-deps");
       const extraction = [...workspaceBody.matchAll(/^RUN (.+)$/gm)]
         .map(([, command]) => command)
@@ -116,7 +116,7 @@ describe("Dockerfile", () => {
       }
 
       const readPluginDirs = (kind: string) =>
-        readFile(join(inputsRoot, `tmp/o-${kind}-plugin-dirs`), "utf8");
+        readFile(join(inputsRoot, `tmp/aurotrone-${kind}-plugin-dirs`), "utf8");
       expect(await readPluginDirs("selected")).toBe(selection ? "amazon-bedrock\nmatrix\n" : "");
       const installed = (await readPluginDirs("workspace")).trim().split("\n");
       expect(installed).toContain("telegram");
@@ -193,7 +193,7 @@ describe("Dockerfile", () => {
 
       const script = commands
         .join(" && ")
-        .replaceAll("/tmp/o-selected-plugin-dirs", "selected-plugin-dirs");
+        .replaceAll("/tmp/aurotrone-selected-plugin-dirs", "selected-plugin-dirs");
       run("/bin/sh", ["-eu", "-c", script], { AUROTRONE_BUNDLED_PLUGIN_DIR: pluginRoot }, fixture);
 
       const expected = privateQa ? ["index.test.ts", "index.ts"] : ["index.ts"];
@@ -206,15 +206,15 @@ describe("Dockerfile", () => {
     const dockerfile = await readDockerfile();
     expectInOrder(
       dockerfile,
-      "COPY --from=workspace-deps /out/o-selected-plugin-dirs /tmp/o-selected-plugin-dirs",
+      "COPY --from=workspace-deps /out/aurotrone-selected-plugin-dirs /tmp/aurotrone-selected-plugin-dirs",
       "COPY . .",
     );
     expect(dockerfile).not.toContain("/app/.aurotrone-selected-plugin-dirs");
     expect(dockerfile).not.toContain("./.aurotrone-selected-plugin-dirs");
     expectContains(
       dockerfile,
-      'selected_plugin_dirs="$(cat /tmp/o-selected-plugin-dirs)"',
-      'AUROTRONE_EXTENSIONS="$(cat /tmp/o-selected-plugin-dirs)"',
+      'selected_plugin_dirs="$(cat /tmp/aurotrone-selected-plugin-dirs)"',
+      'AUROTRONE_EXTENSIONS="$(cat /tmp/aurotrone-selected-plugin-dirs)"',
     );
   });
 
@@ -224,7 +224,7 @@ describe("Dockerfile", () => {
       const dockerfile = await readDockerfile(dockerfileName, true);
       const installIndex = dockerfile.indexOf("pnpm install --frozen-lockfile");
       expect(installIndex).toBeGreaterThan(-1);
-      const fixture = tempDirs.make("o-docker-lifecycle-");
+      const fixture = tempDirs.make("aurotrone-docker-lifecycle-");
       for (const [, sources, destination] of dockerfile
         .slice(0, installIndex)
         .matchAll(/^COPY (?!-{2})([^\n]+) (\.\/\S*)$/gm)) {
@@ -302,7 +302,7 @@ describe("Dockerfile", () => {
       "stat -c '%U:%G %a' /home/node/.aurotrone | grep -qx 'node:node 700'",
       "stat -c '%U:%G %a' /home/node/.aurotrone/workspace | grep -qx 'node:node 700'",
       "stat -c '%U:%G %a' /home/node/.config | grep -qx 'node:node 755'",
-      "stat -c '%U:%G %a' /home/node/.config/o | grep -qx 'node:node 700'",
+      "stat -c '%U:%G %a' /home/node/.config/aurotrone | grep -qx 'node:node 700'",
     );
   });
 });

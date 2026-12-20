@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
 import { Type } from "typebox";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import {
@@ -249,18 +249,18 @@ it("preserves prompt image ownership across steered and follow-up messages", asy
     expect.objectContaining({ path: "/tmp/a.png", contentType: "image/png", kind: "image" }),
   ]);
   expect(readRuntimePromptMediaFacts(runtimeMessage)).toHaveProperty("imageOrder", imageOrder);
-  expect(Reflect.get(runtimeMessage, "__o")).toEqual({
+  expect(Reflect.get(runtimeMessage, "__aurotrone")).toEqual({
     mediaImageBlockFactIndexes: [0],
   });
   expect(JSON.stringify(runtimeMessage)).not.toContain("runtimePromptMediaFacts");
   await session.followUp("inspect queued attachment", images);
   expect(followUp.mock.calls[0]?.[0]).toMatchObject({
-    __o: { mediaImageBlockFactIndexes: [0] },
+    __aurotrone: { mediaImageBlockFactIndexes: [0] },
   });
 });
 const cloudflare = { "User-Agent": "aurotrone" };
 const openrouter = {
-  "HTTP-Referer": "https://o.ai",
+  "HTTP-Referer": "https://aurotrone.ai",
   "X-OpenRouter-Title": "Aurotrone",
   "X-OpenRouter-Categories": "personal-agent,cli-agent",
 };
@@ -365,7 +365,7 @@ it.each([
         timeoutMs: expectedTimeout,
         maxRetryDelayMs: expectedRetryDelay,
         temperature: 0.25,
-        oThinkingExplicit: true,
+        aurotroneThinkingExplicit: true,
       });
       expect(getStreamLlmRuntime(stream)).toBe(getModelRegistryRuntime(registry).llmRuntime);
       expect(headers).toEqual({
@@ -407,7 +407,7 @@ it("preserves an exact base system prompt when active tools change", async () =>
     ],
   });
 
-  const systemPrompt = "You are a personal assistant running inside O.";
+  const systemPrompt = "You are a personal assistant running inside Aurotrone.";
   const observed: unknown[] = [];
   const handlers: ExtensionFactory = (api) => {
     api.on("before_agent_start", async (event: unknown) => {

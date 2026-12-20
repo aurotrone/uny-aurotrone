@@ -655,7 +655,7 @@ it("preserves opt-in strict refusal and admits an explicit fresh followup", asyn
     expect(isRpcSourceQueued(rpcSourceTesting.get(fixture.params.idempotencyKey))).toBe(false);
     expect(runtime.execute).not.toHaveBeenCalled();
     expectChat(fixture, fixture.params.idempotencyKey, "final", [
-      { type: "text", text: refusal, oStatusNotice: true },
+      { type: "text", text: refusal, aurotroneStatusNotice: true },
     ]);
     expect(
       queueUi.frames.some((frame) =>

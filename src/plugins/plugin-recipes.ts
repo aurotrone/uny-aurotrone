@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginManifestRecipe } from "./manifest-types.js";
 import { getCurrentPluginMetadataSnapshotRequiredRuntime } from "./plugin-metadata-snapshot-required.js";
 import { iterateActivePluginRecords } from "./plugin-root-contributions.js";
@@ -8,7 +8,7 @@ export type PluginRecipe = Readonly<
 >;
 
 export function listPluginRecipes(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   kind: string;
 }): readonly PluginRecipe[] {
   const metadataSnapshot = getCurrentPluginMetadataSnapshotRequiredRuntime({

@@ -12,12 +12,12 @@ import { readUpdateRunDriver } from "../infra/update-run-driver.js";
 import { createUpdateRun, recordUpdateRunPhase } from "../infra/update-run-ledger.js";
 import { listUpdateRuns } from "../infra/update-run-reader.js";
 import * as pluginResources from "../plugins/doctor-contract-preparation.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  closeOStateDatabaseAsync,
-  isOStateDatabaseOpen,
-} from "../state/o-state-db-cache.js";
-import { openDoctorStateSchemaReadAdmission } from "../state/o-state-db-doctor-schema.js";
+  closeAurotroneStateDatabaseAsync,
+  isAurotroneStateDatabaseOpen,
+} from "../state/aurotrone-state-db-cache.js";
+import { openDoctorStateSchemaReadAdmission } from "../state/aurotrone-state-db-doctor-schema.js";
 import { parseUpdateRecoveryBackupManifest } from "./backup-verify-manifest.js";
 import {
   beginDoctorRepair,
@@ -174,7 +174,7 @@ it.each([true, false])(
       await gateway!.release();
       gateway = undefined;
       if (!keepWriter) {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
       const stopped = { ...inspected, stopped: true, running: false, offline: true };
       params.onStopped?.(stopped);
@@ -196,8 +196,8 @@ it.each([true, false])(
             const original = family();
             listUpdateRuns({}, { env }, openDoctorStateSchemaReadAdmission);
             if (!keepWriter) {
-              expect(isOStateDatabaseOpen(database)).toBe(false);
-              const scope = getODatabaseMaintenanceScope()!;
+              expect(isAurotroneStateDatabaseOpen(database)).toBe(false);
+              const scope = getAurotroneDatabaseMaintenanceScope()!;
               hashes.mockClear();
               const { ref } = await captureUpdateRecoveryBaseline({
                 runId: "doctor-plugin-capture",

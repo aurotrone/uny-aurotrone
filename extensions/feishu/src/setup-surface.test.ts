@@ -4,8 +4,8 @@ import {
   createPluginSetupWizardStatus,
   createTestWizardPrompter,
   runSetupWizardConfigure,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { withEnvAsync } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { withEnvAsync } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FeishuProbeResult } from "./types.js";
 
@@ -51,7 +51,7 @@ const scanPrompts = (domain = "feishu", policy = "allowlist") => ({
   select: answers("scan", domain, policy) as never,
 });
 async function configure(
-  prompts: Parameters<typeof createTestWizardPrompter>[0] = {},
+  prompts: Parameters<typeof createTestWizardPrompter>[0],
   feishu?: Record<string, unknown>,
   options?: Parameters<typeof feishuConfigure>[0]["options"],
 ) {

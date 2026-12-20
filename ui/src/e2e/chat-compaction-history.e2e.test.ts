@@ -40,20 +40,20 @@ suite.define(() => {
               role: index % 2 ? "assistant" : "user",
               content: `Verification context ${index + 1}. Confirm the deployment checks and keep the recorded results.`,
               timestamp: now - 20000 + index * 1000,
-              __o: { id: `context-${index}`, seq: 92 + index },
+              __aurotrone: { id: `context-${index}`, seq: 92 + index },
             })),
             {
               role: "user",
               content: "Keep the verified discussion visible.",
               timestamp: now - 4000,
-              __o: { id: "prompt", seq: 100 },
+              __aurotrone: { id: "prompt", seq: 100 },
             },
             {
               role: "assistant",
               content: "The earlier verification is complete.",
               stopReason: "stop",
               timestamp: now - 3000,
-              __o: { id: "answer", seq: 101, runId: "previous-run" },
+              __aurotrone: { id: "answer", seq: 101, runId: "previous-run" },
             },
             {
               role: "assistant",
@@ -62,7 +62,7 @@ suite.define(() => {
               ],
               stopReason: "toolUse",
               timestamp: now - 2000,
-              __o: { id: "call", seq: 102, runId: toolRunId },
+              __aurotrone: { id: "call", seq: 102, runId: toolRunId },
             },
             {
               role: "toolResult",
@@ -71,11 +71,11 @@ suite.define(() => {
               isError: false,
               content: [{ type: "text", text: "Deployment checks ready." }],
               timestamp: now - 1000,
-              __o: { id: "result", seq: 103, runId: toolRunId },
+              __aurotrone: { id: "result", seq: 103, runId: toolRunId },
             },
           ];
           for (const message of messages) {
-            const metadata = message["__o"];
+            const metadata = message["__aurotrone"];
             Object.assign(metadata, {
               transcriptPosition: { source: "browser-history", rawSeq: metadata.seq },
             });
@@ -138,7 +138,7 @@ suite.define(() => {
           const compact = {
             role: "system",
             timestamp: now,
-            __o: {
+            __aurotrone: {
               id: "compact",
               seq: 104,
               kind: "compaction",

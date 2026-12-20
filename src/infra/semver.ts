@@ -8,22 +8,22 @@ export function compareValidSemver(left: string, right: string): number | null {
   return parsedLeft && parsedRight ? parsedLeft.compare(parsedRight) : null;
 }
 
-export function isOCorrectionSemver(version: SemVer): boolean {
+export function isAurotroneCorrectionSemver(version: SemVer): boolean {
   return version.prerelease.length === 1 && typeof version.prerelease[0] === "number";
 }
 
-function toOComparableVersion(version: SemVer): string {
-  if (isOCorrectionSemver(version)) {
+function toAurotroneComparableVersion(version: SemVer): string {
+  if (isAurotroneCorrectionSemver(version)) {
     return `${version.major}.${version.minor}.${version.patch}+${version.prerelease[0]}`;
   }
   return version.version;
 }
 
-export function compareOSemver(left: SemVer, right: SemVer): number {
-  return compareBuild(toOComparableVersion(left), toOComparableVersion(right));
+export function compareAurotroneSemver(left: SemVer, right: SemVer): number {
+  return compareBuild(toAurotroneComparableVersion(left), toAurotroneComparableVersion(right));
 }
 
-export function parseOReleaseVersion(value: string): SemVer | null {
+export function parseAurotroneReleaseVersion(value: string): SemVer | null {
   const trimmed = value.trim();
   const parsed = RELEASE_PREFIX_RE.test(trimmed) ? parse(trimmed) : null;
   if (!parsed || parsed.build.length > 0) {
@@ -35,7 +35,7 @@ export function parseOReleaseVersion(value: string): SemVer | null {
 
   const [label, sequence] = parsed.prerelease;
   const isStable = parsed.prerelease.length === 0;
-  const isCorrection = isOCorrectionSemver(parsed) && typeof label === "number" && label > 0;
+  const isCorrection = isAurotroneCorrectionSemver(parsed) && typeof label === "number" && label > 0;
   const isPrerelease =
     parsed.prerelease.length === 2 &&
     (label === "alpha" || label === "beta") &&
@@ -47,10 +47,10 @@ export function parseOReleaseVersion(value: string): SemVer | null {
   return parsed;
 }
 
-export function compareOReleaseVersions(left: string, right: string): number | null {
-  const parsedLeft = parseOReleaseVersion(left);
-  const parsedRight = parseOReleaseVersion(right);
-  return parsedLeft && parsedRight ? compareOSemver(parsedLeft, parsedRight) : null;
+export function compareAurotroneReleaseVersions(left: string, right: string): number | null {
+  const parsedLeft = parseAurotroneReleaseVersion(left);
+  const parsedRight = parseAurotroneReleaseVersion(right);
+  return parsedLeft && parsedRight ? compareAurotroneSemver(parsedLeft, parsedRight) : null;
 }
 
 export function isRuntimeAdmissibleForFloor(
@@ -58,7 +58,7 @@ export function isRuntimeAdmissibleForFloor(
   hostVersion: string,
   minimum: string,
 ): boolean | null {
-  const comparison = compareOReleaseVersions(runtimeVersion, minimum);
+  const comparison = compareAurotroneReleaseVersions(runtimeVersion, minimum);
   return comparison === null ? null : runtimeVersion === hostVersion || comparison >= 0;
 }
 

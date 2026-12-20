@@ -421,7 +421,7 @@ export const PluginsCatalogBrowseParamsSchema = closedObject({
     }),
   ),
   query: Type.Optional(Type.String({ maxLength: 200 })),
-  searchSource: Type.Optional(Type.Literal("o-control-ui")),
+  searchSource: Type.Optional(Type.Literal("aurotrone-control-ui")),
   intent: Type.Optional(PluginDiscoveryIntentSchema),
   category: Type.Optional(
     Type.String({ minLength: 1, maxLength: 64, pattern: "^[a-z][a-z0-9-]*$" }),
@@ -460,7 +460,7 @@ export const PluginsCatalogGetParamsSchema = closedObject({
 
 const PluginDiscoveryCompatibilitySchema = closedObject({
   pluginApiRange: Type.Optional(NonEmptyString),
-  builtWithOVersion: Type.Optional(NonEmptyString),
+  builtWithAurotroneVersion: Type.Optional(NonEmptyString),
   pluginSdkVersion: Type.Optional(NonEmptyString),
   minGatewayVersion: Type.Optional(NonEmptyString),
 });

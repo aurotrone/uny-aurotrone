@@ -60,15 +60,15 @@ function itemAt<T>(items: ArrayLike<T>, index: number, label: string): T {
   return expectDefined(items[index], `${label} ${index}`);
 }
 
-const panesIn = (page: HTMLElementTagNameMap["o-chat-page"]) => [
-  ...page.querySelectorAll<RenderedPane>("o-chat-pane"),
+const panesIn = (page: HTMLElementTagNameMap["aurotrone-chat-page"]) => [
+  ...page.querySelectorAll<RenderedPane>("aurotrone-chat-pane"),
 ];
-const paneAt = (page: HTMLElementTagNameMap["o-chat-page"], index = 0) =>
+const paneAt = (page: HTMLElementTagNameMap["aurotrone-chat-page"], index = 0) =>
   itemAt(panesIn(page), index, "pane");
 const location = (pathname: string, search = "") => ({ pathname, search, hash: "" });
 const preferredChat = (sessionKey: string) => ({
   pathname: sessionPath(sessionKey),
-  search: "?__oSessionFacePreference=1",
+  search: "?__aurotroneSessionFacePreference=1",
 });
 
 function command(detail: UiCommandDetail) {
@@ -78,11 +78,11 @@ function command(detail: UiCommandDetail) {
 }
 
 async function mountPage(
-  data: HTMLElementTagNameMap["o-chat-page"]["data"] = { sessionKey: "main" },
+  data: HTMLElementTagNameMap["aurotrone-chat-page"]["data"] = { sessionKey: "main" },
   layout?: ReturnType<typeof createSplitLayout>,
   container: HTMLElement = document.body,
 ) {
-  const page = document.createElement("o-chat-page");
+  const page = document.createElement("aurotrone-chat-page");
   const navigation = setNavigationContext(page);
   page.data = data;
   if (layout) {
@@ -137,7 +137,7 @@ function pageElement(page: ParentNode, selector: string) {
   return expectDefined(page.querySelector<HTMLElement>(selector), selector);
 }
 
-function stubDropBounds(page: HTMLElementTagNameMap["o-chat-page"]) {
+function stubDropBounds(page: HTMLElementTagNameMap["aurotrone-chat-page"]) {
   const pane = expectDefined(
     panesIn(page).find((candidate) => candidate.paneId === "p1"),
     "drop pane",
@@ -149,7 +149,7 @@ function stubDropBounds(page: HTMLElementTagNameMap["o-chat-page"]) {
 }
 
 async function resize(
-  page: HTMLElementTagNameMap["o-chat-page"],
+  page: HTMLElementTagNameMap["aurotrone-chat-page"],
   divider: RenderedDivider,
   ratio: number,
   selector: string,
@@ -209,7 +209,7 @@ describe("chat page split layout host", () => {
           ? viewportMedia
           : matchMedia(query),
     );
-    const page = document.createElement("o-chat-page");
+    const page = document.createElement("aurotrone-chat-page");
     setNavigationContext(page);
     page.data = { sessionKey: "main" };
     document.body.append(page);
@@ -259,7 +259,7 @@ describe("chat page split layout host", () => {
     flush();
 
     expect(pane.paneLabel).toBe("Spalte 1, Zeile 1 (p1)");
-    expect(page.querySelector("o-chat-pane")).toBe(pane);
+    expect(page.querySelector("aurotrone-chat-pane")).toBe(pane);
   });
 
   it.each(["focus-moved", "navigation", "suspended", "teardown"] as const)(
@@ -431,7 +431,7 @@ describe("chat page split layout host", () => {
   it("keeps catalog identity when consuming a route draft", async () => {
     const expectedSearch = catalogSessionSearch(CATALOG_KEY);
     window.history.replaceState({}, "", `/chat/research${expectedSearch}&draft=ship`);
-    const page = document.createElement("o-chat-page");
+    const page = document.createElement("aurotrone-chat-page");
     const navigation = setNavigationContext(page);
     Object.assign(navigation.context.gateway.snapshot, {
       phase: "connected",
@@ -486,7 +486,7 @@ describe("chat page split layout host", () => {
 
     expect(navigation.replace).toHaveBeenCalledWith("chat", location("/chat/main/1234567890"));
     navigation.navigate.mockClear();
-    const pane = page.querySelector<RenderedPane>("o-chat-pane");
+    const pane = page.querySelector<RenderedPane>("aurotrone-chat-pane");
     pane?.onFaceChange?.(pane.paneId, pane.sessionKey, "dashboard");
     expect(navigation.navigate).toHaveBeenCalledWith("dashboard", {
       pathname: "/dashboard/main/1234567890",
@@ -495,12 +495,12 @@ describe("chat page split layout host", () => {
   });
 
   it("passes an empty session key while route data is still unresolved", async () => {
-    const page = document.createElement("o-chat-page");
+    const page = document.createElement("aurotrone-chat-page");
     setNavigationContext(page);
     document.body.append(page);
     await settleChatPage(page);
 
-    const pane = page.querySelector<RenderedPane>("o-chat-pane");
+    const pane = page.querySelector<RenderedPane>("aurotrone-chat-pane");
     expect(pane?.sessionKey).toBe("");
     expect(pane?.active).toBe(true);
   });
@@ -560,7 +560,7 @@ describe("chat page split layout host", () => {
   });
 
   it("declares split panes, session switches, pane closes, and page disposal", async () => {
-    const page = document.createElement("o-chat-page");
+    const page = document.createElement("aurotrone-chat-page");
     const { request } = setViewerPresenceContext(page);
     const expectPresence = (sessionKeys: string[]) =>
       expect(request).toHaveBeenLastCalledWith(
@@ -639,7 +639,7 @@ describe("chat page split layout host", () => {
   it("does not reuse a sibling's drop indicator over an unbound target", async () => {
     const layout = setPaneSession(createSplitLayout("main"), "p1", "global");
     const { page } = await mountPage(undefined, layout);
-    const bound = pageElement(page, "o-chat-pane.chat-pane-cache__pane--visible");
+    const bound = pageElement(page, "aurotrone-chat-pane.chat-pane-cache__pane--visible");
     const unbound = pageElement(page, "[data-unbound-pane-id]");
     const container = pageElement(page, ".chat-split-view__drop-container");
     mockBounds(bound, 200, 0, 200, 200);
@@ -691,7 +691,7 @@ describe("chat page split layout host", () => {
       const header = document.createElement("div");
       header.className = "chat-pane__header";
       pane.prepend(header);
-      expect(header.closest("o-chat-pane")).toBe(pane);
+      expect(header.closest("aurotrone-chat-pane")).toBe(pane);
       let frame: FrameRequestCallback | undefined;
       vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
         frame = callback;

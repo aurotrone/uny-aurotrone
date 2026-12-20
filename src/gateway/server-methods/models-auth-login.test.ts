@@ -5,7 +5,7 @@ import { GATEWAY_CLIENT_CAPS } from "../../../packages/gateway-protocol/src/clie
 import { WizardNextResultSchema } from "../../../packages/gateway-protocol/src/index.js";
 import { createDeferred, withinTest, withTestTimeout } from "../../../test/helpers/promise.js";
 import type { ModelsAuthLoginFlowOptions } from "../../commands/models/auth.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ProviderAuthChoiceMetadata } from "../../plugins/provider-auth-choices.js";
 import { expectPartialCall } from "../../test-utils/expect-partial-call.js";
 import { createWizardSessionTracker } from "../server-wizard-sessions.js";
@@ -119,7 +119,7 @@ function holdAdmission() {
   return { release };
 }
 
-function harness(config: OConfig = {}) {
+function harness(config: AurotroneConfig = {}) {
   const tracker = createWizardSessionTracker();
   sessions.add(tracker);
   const controller = new AbortController();
@@ -334,7 +334,7 @@ describe("models.authLogin ownership", () => {
   it.for(["cancel", "choose another model"] as const)(
     "does not activate the sign-in model if the operator chooses to %s during discovery",
     async (action, { signal }) => {
-      const config: OConfig = {};
+      const config: AurotroneConfig = {};
       const h = harness(config);
       const listingStarted = createDeferred();
       const releaseListing = gate();

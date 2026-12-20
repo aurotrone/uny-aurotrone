@@ -30,7 +30,7 @@ import {
 } from "../commands/onboard-helpers.js";
 import type { OnboardOptions } from "../commands/onboard-types.js";
 import type { requestOnboardingWelcome } from "../commands/onboard-welcome.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isGatewayServiceInstalled } from "../daemon/service-load-state.js";
 import {
   describeGatewayServiceRestart,
@@ -65,10 +65,10 @@ import type { GatewayWizardSettings, WizardFlow } from "./setup.types.js";
 type FinalizeOnboardingOptions = {
   flow: WizardFlow;
   opts: OnboardOptions;
-  baseConfig: OConfig;
+  baseConfig: AurotroneConfig;
   hadExistingConfig?: boolean;
   requestWelcome?: typeof requestOnboardingWelcome;
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   workspaceDir: string;
   settings: GatewayWizardSettings;
   prompter: WizardPrompter;
@@ -184,7 +184,7 @@ function buildGatewayRecoveryProjection(params: {
 export async function ensureGatewayServiceForOnboarding(params: {
   flow: WizardFlow;
   opts: Pick<OnboardOptions, "installDaemon" | "daemonRuntime">;
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   settings: Pick<GatewayWizardSettings, "port">;
   prompter: WizardPrompter;
   runtime: RuntimeEnv;
@@ -475,8 +475,8 @@ export async function finalizeSetupWizard(
         prompter.note(
           [
             t("common.docs"),
-            "https://docs.o.ai/gateway/health",
-            "https://docs.o.ai/gateway/troubleshooting",
+            "https://docs.aurotrone.ai/gateway/health",
+            "https://docs.aurotrone.ai/gateway/troubleshooting",
           ].join("\n"),
           t("wizard.finalize.healthCheckHelp"),
         );
@@ -512,7 +512,7 @@ export async function finalizeSetupWizard(
         : readiness);
       if (gatewayProbe.ok && !opts.skipHealth) {
         try {
-          const healthConfig: OConfig =
+          const healthConfig: AurotroneConfig =
             settings.authMode === "token" && settings.gatewayToken
               ? {
                   ...nextConfig,
@@ -813,7 +813,7 @@ export async function finalizeSetupWizard(
           `  ${formatCliCommand("aurotrone configure --section web")}`,
           "",
           t("wizard.finalize.webSearchGetKey", {
-            url: terminalText`${entry?.signupUrl ?? "https://docs.o.ai/tools/web"}`,
+            url: terminalText`${entry?.signupUrl ?? "https://docs.aurotrone.ai/tools/web"}`,
           }),
         ];
       } else {

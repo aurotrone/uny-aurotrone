@@ -34,22 +34,22 @@ git_release_cli() {
   local root="${git_release_root:-$git_checkout}"
   if [ -n "${git_release_root:-}" ]; then
     :
-  elif [ -L "$git_prefix/o" ]; then
-    root="$git_prefix/o"
-  elif [ -L "$git_prefix/lib/node_modules/o" ]; then
-    root="$git_prefix/lib/node_modules/o"
+  elif [ -L "$git_prefix/aurotrone" ]; then
+    root="$git_prefix/aurotrone"
+  elif [ -L "$git_prefix/lib/node_modules/aurotrone" ]; then
+    root="$git_prefix/lib/node_modules/aurotrone"
   fi
-  if [ ! -e "$root/${git_release_entry:-o.mjs}" ]; then
+  if [ ! -e "$root/${git_release_entry:-aurotrone.mjs}" ]; then
     git_release_path_cli "$@"
     return
   fi
-  o_e2e_maybe_timeout "$COMMAND_TIMEOUT" "${git_release_env[@]}" \
-    node "$root/${git_release_entry:-o.mjs}" "$@"
+  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" "${git_release_env[@]}" \
+    node "$root/${git_release_entry:-aurotrone.mjs}" "$@"
 }
 
 
 git_release_path_cli() {
-  o_e2e_maybe_timeout "$COMMAND_TIMEOUT" "${git_release_env[@]}" \
+  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" "${git_release_env[@]}" \
     ${AUROTRONE_GIT_DIR:+AUROTRONE_GIT_DIR="$AUROTRONE_GIT_DIR"} aurotrone "$@"
 }
 
@@ -61,7 +61,7 @@ git_release_checkout() {
 
   git init --bare "$git_upstream"
   git -C "$git_upstream" config uploadpack.allowFilter true
-  printf '%s\n' /tmp/o-source.git/objects >"$git_upstream/objects/info/alternates"
+  printf '%s\n' /tmp/aurotrone-source.git/objects >"$git_upstream/objects/info/alternates"
   if [[ "$baseline_version" == *-beta.* ]]; then
     local original_candidate="$CANDIDATE_SPEC"
     node scripts/e2e/lib/upgrade-survivor/first-hop-candidate.mjs git \
@@ -79,7 +79,7 @@ git_release_checkout() {
     git -C "$git_upstream" update-ref "refs/tags/$baseline_label" "$AUROTRONE_UPGRADE_SURVIVOR_GIT_BASELINE_SHA"
   fi
   git init "$git_checkout"
-  printf '%s\n' /tmp/o-source.git/objects >"$git_checkout/.git/objects/info/alternates"
+  printf '%s\n' /tmp/aurotrone-source.git/objects >"$git_checkout/.git/objects/info/alternates"
   git -C "$git_checkout" config user.name 'Upgrade survivor'
   git -C "$git_checkout" config user.email 'upgrade-survivor@example.invalid'
   git -C "$git_checkout" remote add origin "$git_upstream"
@@ -129,14 +129,14 @@ NODE
 }
 
 git_release_unit() {
-  printf '%s\n' "$HOME/.config/systemd/user/o-gateway.service"
+  printf '%s\n' "$HOME/.config/systemd/user/aurotrone-gateway.service"
 }
 
 git_release_install_service() {
   local cli="${1:-git_release_cli}"
   git_release_write_config
   "$cli" gateway install --force --json >"$BASELINE_SERVICE_INSTALL_JSON" 2>"$BASELINE_SERVICE_INSTALL_ERR"
-  systemctl --user start o-gateway.service
+  systemctl --user start aurotrone-gateway.service
   git_release_ready
   grep -F 'ExecStart' "$(git_release_unit)" | tee "$ARTIFACT_ROOT/baseline-service-execstart.txt"
 }
@@ -194,11 +194,11 @@ git_release_settle() {
 git_release_record_layout() {
   local label="$1" slot
   {
-    for slot in "$git_prefix/o" "$git_prefix/lib/node_modules/o" "$git_checkout"; do
+    for slot in "$git_prefix/aurotrone" "$git_prefix/lib/node_modules/aurotrone" "$git_checkout"; do
       if [ -e "$slot" ]; then
         printf '%s -> %s head=%s version=%s\n' "$slot" "$(realpath "$slot")" \
           "$(git -C "$slot" rev-parse HEAD 2>/dev/null || echo none)" \
-          "$(node "$slot/o.mjs" --version 2>/dev/null || echo unavailable)"
+          "$(node "$slot/aurotrone.mjs" --version 2>/dev/null || echo unavailable)"
       else
         printf '%s absent\n' "$slot"
       fi
@@ -239,17 +239,17 @@ git_release_adopt_launcher() {
   git_release_entry=dist/index.js git_release_cli gateway install --force --json \
     >"$ARTIFACT_ROOT/baseline-launcher-install.json" 2>"$ARTIFACT_ROOT/baseline-launcher-install.err"
   tee "$ARTIFACT_ROOT/baseline-launcher-service.txt" <"$(git_release_unit)"
-  grep -F "$git_prefix/o-launcher.mjs" "$(git_release_unit)"
+  grep -F "$git_prefix/aurotrone-launcher.mjs" "$(git_release_unit)"
   if [ "$(cat "$SYSTEMCTL_SHIM_PID_FILE")" = "$previous_pid" ]; then
-    systemctl --user restart o-gateway.service
+    systemctl --user restart aurotrone-gateway.service
   fi
   git_release_settle baseline
 }
 
 git_release_assert_old_layout() {
   local target
-  target="$(realpath "$git_prefix/lib/node_modules/o")"
-  [[ "$target" == */git-install/releases/*/lib/node_modules/o ]]
+  target="$(realpath "$git_prefix/lib/node_modules/aurotrone")"
+  [[ "$target" == */git-install/releases/*/lib/node_modules/aurotrone ]]
   printf '%s %s\n' "$target" "$(git -C "$target" rev-parse HEAD)" | tee "$ARTIFACT_ROOT/$CURRENT_PHASE-layout.txt"
 }
 
@@ -273,9 +273,9 @@ git_release_baseline_hop() {
 
 git_release_find_candidate() {
   local root short="${CANDIDATE_SPEC:0:7}"
-  for root in "$git_prefix/o" "$git_prefix/lib/node_modules/o" "$git_checkout"; do
-    if [ -e "$root/o.mjs" ] && [ "$(git -C "$root" rev-parse HEAD 2>/dev/null)" = "$CANDIDATE_SPEC" ] &&
-      node "$root/o.mjs" --version | grep -qF "$short"; then
+  for root in "$git_prefix/aurotrone" "$git_prefix/lib/node_modules/aurotrone" "$git_checkout"; do
+    if [ -e "$root/aurotrone.mjs" ] && [ "$(git -C "$root" rev-parse HEAD 2>/dev/null)" = "$CANDIDATE_SPEC" ] &&
+      node "$root/aurotrone.mjs" --version | grep -qF "$short"; then
       git_release_driver_root="$root"
       echo "candidate driver: $root" | tee "$ARTIFACT_ROOT/candidate-driver.txt"
       return 0
@@ -303,7 +303,7 @@ let s = "";
 process.stdin.on("data", (c) => (s += c)).on("end", () => {
   const anchor = "const isMain = isMainModule({";
   if (!s.includes(anchor)) process.exit(3);
-  const crash = `if ((globalThis as Record<symbol, unknown>)[Symbol.for("o.gitReleaseLauncher")] && process.argv.includes("gateway")) {
+  const crash = `if ((globalThis as Record<symbol, unknown>)[Symbol.for("aurotrone.gitReleaseLauncher")] && process.argv.includes("gateway")) {
   console.error(${JSON.stringify(process.env.CRASH_LINE)});
   process.exit(1);
 }
@@ -319,7 +319,7 @@ process.stdin.on("data", (c) => (s += c)).on("end", () => {
 }
 
 git_release_link_id() {
-  basename "$(dirname "$(realpath "$git_prefix/o")")"
+  basename "$(dirname "$(realpath "$git_prefix/aurotrone")")"
 }
 
 git_release_checkout_snapshot() {
@@ -344,11 +344,11 @@ git_release_check_untouched() {
 
 
 git_release_assert_release() {
-  local label="$1" sha="$2" target legacy="$git_prefix/lib/node_modules/o"
-  target="$(realpath "$git_prefix/o")"
-  printf 'link %s -> %s head=%s\n' "$(readlink "$git_prefix/o")" "$target" "$(git -C "$target" rev-parse HEAD)" |
+  local label="$1" sha="$2" target legacy="$git_prefix/lib/node_modules/aurotrone"
+  target="$(realpath "$git_prefix/aurotrone")"
+  printf 'link %s -> %s head=%s\n' "$(readlink "$git_prefix/aurotrone")" "$target" "$(git -C "$target" rev-parse HEAD)" |
     tee "$ARTIFACT_ROOT/$label-layout.txt"
-  [[ "$target" == */git-install/releases/*/o && "$target" != */node_modules/* ]]
+  [[ "$target" == */git-install/releases/*/aurotrone && "$target" != */node_modules/* ]]
   if [ -e "$legacy" ] || [ -L "$legacy" ]; then
     printf 'legacy %s -> %s\n' "$(readlink "$legacy")" "$(realpath "$legacy")" | tee -a "$ARTIFACT_ROOT/$label-layout.txt"
     [ "$(realpath "$legacy")" = "$target" ]
@@ -418,7 +418,7 @@ git_release_after_update() {
   local label="$1" target="$2" previous="$3"
   tail -n +"$((git_shim_lines + 1))" "$SYSTEMCTL_SHIM_LOG" >"$ARTIFACT_ROOT/$label-systemctl.log"
   cp "$(git_release_unit)" "$ARTIFACT_ROOT/$label-service.txt"
-  grep -F "$git_prefix/o-launcher.mjs" "$(git_release_unit)" >/dev/null
+  grep -F "$git_prefix/aurotrone-launcher.mjs" "$(git_release_unit)" >/dev/null
   git_release_assert_release "$label" "$target"
   git_release_wait_serving "$label" "$(git_release_link_id)"
 
@@ -426,14 +426,14 @@ git_release_after_update() {
   git_release_slice "$label-update"
   git_release_mark
   git_release_check_untouched "$label"
-  echo "$label: link ${previous:-none} -> $(readlink "$git_prefix/o")" | tee "$ARTIFACT_ROOT/$label-link.txt"
+  echo "$label: link ${previous:-none} -> $(readlink "$git_prefix/aurotrone")" | tee "$ARTIFACT_ROOT/$label-link.txt"
   git_release_request "$label" pass
 }
 
 git_release_candidate_update() {
   local label="$1" target="$2" result=0 previous
   shift 2
-  previous="$(readlink "$git_prefix/o" || true)"
+  previous="$(readlink "$git_prefix/aurotrone" || true)"
   git_release_before_update "$label" "$target"
   git_release_cli update "$@" --yes --json \
     >"$ARTIFACT_ROOT/$label-update.json" 2>"$ARTIFACT_ROOT/$label-update.err" || result=$?
@@ -453,14 +453,14 @@ git_release_first_own_update() {
 
 git_release_self_update() {
   git_release_commit self-update
-  git_release_root="$git_prefix/o" git_release_candidate_update self-update "$git_release_target"
+  git_release_root="$git_prefix/aurotrone" git_release_candidate_update self-update "$git_release_target"
 }
 
 
 git_release_gateway_update() {
   local label=update-run previous run_id status="" attempt
   git_release_commit "$label"
-  previous="$(readlink "$git_prefix/o")"
+  previous="$(readlink "$git_prefix/aurotrone")"
   git_release_before_update "$label" "$git_release_target"
   git_release_cli gateway call update.run --url ws://127.0.0.1:18789 --token upgrade-survivor-token \
     --params '{}' --timeout 120000 --json | tee "$ARTIFACT_ROOT/$label-call.json"
@@ -498,7 +498,7 @@ git_release_wait_switch_back() {
   grep -F "$git_release_switch_back" "$ARTIFACT_ROOT/$label-switch-back-gateway.log" >/dev/null
   echo "$label: crash release starts logged: $(grep -cF "$git_release_crash_line" "$ARTIFACT_ROOT/$label-switch-back-gateway.log" || true)" |
     tee "$ARTIFACT_ROOT/$label-crash-starts.txt"
-  [ "$(readlink "$git_prefix/o")" = "$previous" ]
+  [ "$(readlink "$git_prefix/aurotrone")" = "$previous" ]
   [ ! -e "$git_prefix/releases/.trial" ]
   git_release_wait_serving "$label" "$previous_id"
 }
@@ -518,7 +518,7 @@ git_release_assert_pre_restored() {
 git_release_crash_release() {
   local label=crash-release previous previous_id result=0
   git_release_commit "$label" crash
-  previous="$(readlink "$git_prefix/o")"
+  previous="$(readlink "$git_prefix/aurotrone")"
   previous_id="$(git_release_link_id)"
   git_release_pre_files >"$ARTIFACT_ROOT/$label-pre-before.txt"
   git_release_before_update "$label" "$git_release_target"
@@ -539,18 +539,18 @@ git_release_crash_release() {
 git_release_kill_point() {
   local point="$1" label="kill-$1" previous previous_id serving_id
   git_release_commit "$label"
-  previous="$(readlink "$git_prefix/o")"
+  previous="$(readlink "$git_prefix/aurotrone")"
   previous_id="$(git_release_link_id)"
   git_release_before_update "$label" "$git_release_target"
   node "$git_release_helper" kill "$point" "$git_prefix" "$ARTIFACT_ROOT/$label.json" \
     "$ARTIFACT_ROOT/$label-update.json" "$ARTIFACT_ROOT/$label-update.err" -- \
-    "${git_release_env[@]}" node "$git_prefix/o/o.mjs" update --channel dev --yes --json
+    "${git_release_env[@]}" node "$git_prefix/aurotrone/aurotrone.mjs" update --channel dev --yes --json
   if [ "$point" = link-switch ]; then
 
-    [ "$(readlink "$git_prefix/o")" != "$previous" ]
+    [ "$(readlink "$git_prefix/aurotrone")" != "$previous" ]
     serving_id="$(git_release_link_id)"
   else
-    [ "$(readlink "$git_prefix/o")" = "$previous" ]
+    [ "$(readlink "$git_prefix/aurotrone")" = "$previous" ]
     serving_id="$previous_id"
   fi
   git_release_wait_serving "$label" "$serving_id"
@@ -567,10 +567,10 @@ git_release_kill_point() {
 
 git_release_kill_launcher_restore() {
   local label=kill-launcher-restore previous previous_id updater_pid attempt command hooked status=0
-  local trial="$git_prefix/releases/.trial" launcher="$git_prefix/o-launcher.mjs"
+  local trial="$git_prefix/releases/.trial" launcher="$git_prefix/aurotrone-launcher.mjs"
   local hook="$git_release_lib/git-release-launcher-kill.mjs" marker="$ARTIFACT_ROOT/kill-launcher-restore-marker.json"
   git_release_commit "$label" crash
-  previous="$(readlink "$git_prefix/o")"
+  previous="$(readlink "$git_prefix/aurotrone")"
   previous_id="$(git_release_link_id)"
   git_release_pre_files >"$ARTIFACT_ROOT/$label-pre-before.txt"
   git_release_before_update "$label" "$git_release_target"
@@ -592,7 +592,7 @@ git_release_kill_launcher_restore() {
     fi
     sleep 0.2
   done
-  systemctl --user stop o-gateway.service
+  systemctl --user stop aurotrone-gateway.service
   cp "$trial" "$ARTIFACT_ROOT/$label-trial-before-kill.json"
   node -e 'const t=require(process.argv[1]);if(t.attempts<2||t.restoring)throw Error("missed: "+JSON.stringify(t))' "$ARTIFACT_ROOT/$label-trial-before-kill.json"
   command="$(node "$BASELINE_BIN_DIR/systemd-fixture.mjs" command)"
@@ -605,8 +605,8 @@ git_release_kill_launcher_restore() {
   [ "$status" -eq 137 ] && [ -s "$marker" ]
   cp "$trial" "$ARTIFACT_ROOT/$label-trial-after-kill.json"
   node -e 'const t=require(process.argv[1]);if(!t.restoring)throw Error(JSON.stringify(t));console.log("trial at kill: "+JSON.stringify(t))' "$ARTIFACT_ROOT/$label-trial-after-kill.json"
-  [ "$(readlink "$git_prefix/o")" != "$previous" ]
-  systemctl --user start o-gateway.service
+  [ "$(readlink "$git_prefix/aurotrone")" != "$previous" ]
+  systemctl --user start aurotrone-gateway.service
   git_release_wait_switch_back "$label" "$previous" "$previous_id"
   wait "$updater_pid" || true
   echo "$label: updater exit $(cat "$ARTIFACT_ROOT/$label-update.exit")"
@@ -683,13 +683,13 @@ git_release_no_service_update() {
   fi
   git_release_assert_release "$label" "$git_release_target"
   [ ! -e "$(git_release_unit)" ]
-  [ -f "$git_prefix/o-launcher.mjs" ]
+  [ -f "$git_prefix/aurotrone-launcher.mjs" ]
   git_release_check_untouched "$label"
 }
 
 
 git_release_manual_start() {
-  (cd "$HOME" && exec "${git_release_env[@]}" node "$git_prefix/o-launcher.mjs" gateway --port 18789) \
+  (cd "$HOME" && exec "${git_release_env[@]}" node "$git_prefix/aurotrone-launcher.mjs" gateway --port 18789) \
     >>"$SYSTEMCTL_SHIM_DAEMON_LOG" 2>&1 &
   gateway_pid=$!
   git_release_wait_serving no-service "$(git_release_link_id)"
@@ -705,16 +705,16 @@ run_git_release_no_service() {
 }
 
 git_release_install_package() {
-  local spec="${AUROTRONE_UPGRADE_SURVIVOR_GIT_PACKAGE_SPEC:-o@latest}"
+  local spec="${AUROTRONE_UPGRADE_SURVIVOR_GIT_PACKAGE_SPEC:-aurotrone@latest}"
 
 
   npm_config_prefix="$RUNTIME_ROOT/npm-prefix"
   export npm_config_prefix NPM_CONFIG_PREFIX="$npm_config_prefix"
-  BASELINE_PACKAGE_ROOT="$npm_config_prefix/lib/node_modules/o"
+  BASELINE_PACKAGE_ROOT="$npm_config_prefix/lib/node_modules/aurotrone"
   BASELINE_BIN_DIR="$npm_config_prefix/bin"
   export PATH="$BASELINE_BIN_DIR:$PATH"
   mkdir -p "$BASELINE_BIN_DIR"
-  o_e2e_maybe_timeout "${AUROTRONE_E2E_NPM_INSTALL_TIMEOUT:-600s}" \
+  aurotrone_e2e_maybe_timeout "${AUROTRONE_E2E_NPM_INSTALL_TIMEOUT:-600s}" \
     npm install -g --prefix "$npm_config_prefix" "$spec" --no-fund --no-audit >"$BASELINE_INSTALL_LOG" 2>&1
   { echo "$spec"; command -v aurotrone; git_release_path_cli --version; } | tee "$ARTIFACT_ROOT/package-version.txt"
 }
@@ -731,7 +731,7 @@ git_release_package_switch() {
   {
     command -v aurotrone
     git_release_path_cli --version || true
-    head -n 5 "$BASELINE_PACKAGE_ROOT/o.mjs" || true
+    head -n 5 "$BASELINE_PACKAGE_ROOT/aurotrone.mjs" || true
   } | tee "$ARTIFACT_ROOT/package-switch-path.txt"
 }
 
@@ -739,7 +739,7 @@ git_release_package_switch() {
 git_release_package_second() {
   local label=package-second result=0 previous
   git_release_commit "$label"
-  previous="$(readlink "$git_prefix/o" || true)"
+  previous="$(readlink "$git_prefix/aurotrone" || true)"
   git_release_before_update "$label" "$git_release_target"
   git_release_path_cli update --yes --json \
     >"$ARTIFACT_ROOT/$label-update.json" 2>"$ARTIFACT_ROOT/$label-update.err" || result=$?
@@ -771,7 +771,7 @@ git_release_package_crash() {
   grep -F "$git_release_switch_back" "$ARTIFACT_ROOT/$label-switch-back-gateway.log"
   echo "$label: crash release starts logged: $(grep -cF "$git_release_crash_line" "$ARTIFACT_ROOT/$label-switch-back-gateway.log" || true)" |
     tee "$ARTIFACT_ROOT/$label-crash-starts.txt"
-  [ "$(realpath "$git_prefix/o")" = "$package_root" ]
+  [ "$(realpath "$git_prefix/aurotrone")" = "$package_root" ]
   git_release_settle "$label"
   grep -qx ready "$ARTIFACT_ROOT/$label-settled.txt"
   git_release_path_cli --version | tee "$ARTIFACT_ROOT/$label-path-version.txt"
@@ -786,7 +786,7 @@ run_git_release_package_to_git() {
   phase git-package-request git_release_request package record
   phase git-checkout-candidate git_release_checkout "$CANDIDATE_SPEC"
   export AUROTRONE_GIT_DIR="$git_checkout"
-  if [ "${AUROTRONE_UPGRADE_SURVIVOR_GIT_PACKAGE_SPEC:-}" = /tmp/o-current.tgz ]; then
+  if [ "${AUROTRONE_UPGRADE_SURVIVOR_GIT_PACKAGE_SPEC:-}" = /tmp/aurotrone-current.tgz ]; then
     phase git-package-crash-switch git_release_package_crash
     phase git-package-crash-observe git_release_request package-crash record
     git -C "$git_upstream" update-ref refs/heads/main "$git_release_good_tip"

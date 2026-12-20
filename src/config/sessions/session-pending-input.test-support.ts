@@ -5,7 +5,7 @@ import type {
 } from "../../infra/sqlite-worker-contract.js";
 import type { SqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
 import * as workerStore from "../../infra/sqlite-worker-store.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type { stageSessionPendingInput } from "./session-accessor.pending-inputs.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 
@@ -42,7 +42,7 @@ export function interceptPendingInputWorker(
 
 export function createPendingHistoryFixture(name: string, sessionId = name) {
   const scope = { agentId: "main", sessionKey: `agent:main:${name}`, sessionId };
-  const database = openOAgentDatabase({ agentId: scope.agentId });
+  const database = openAurotroneAgentDatabase({ agentId: scope.agentId });
   writeSessionEntry(database, scope.sessionKey, { sessionId: scope.sessionId, updatedAt: 1 });
   return { scope, database };
 }

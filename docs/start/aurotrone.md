@@ -6,7 +6,7 @@ read_when:
 title: "Personal assistant setup"
 ---
 
-Aurotrone is a self-hosted gateway that connects Discord, Google Chat, iMessage, Matrix, Microsoft Teams, Signal, Slack, Telegram, WhatsApp, Zalo, and more to AI agents. This guide covers the "personal assistant" setup: a dedicated WhatsApp number that behaves like your always-on AI assistant. This is a personal assistant. Setting up one gateway for a whole team instead? See [Multiplayer](/start/multiplayer).
+Aurotrone is a self-hosted gateway that connects Discord, Google Chat, iMessage, Matrix, Microsoft Teams, Signal, Slack, Telegram, WhatsApp, Zalo, and more to AI agents. This guide covers the "personal assistant" setup: a dedicated WhatsApp number that behaves like your always-on AI assistant. This is a personal auro. Setting up one gateway for a whole team instead? See [Multiplayer](/start/multiplayer).
 
 ## Good defaults first
 
@@ -128,7 +128,7 @@ Example:
     entries: {
       main: {
         groupChat: {
-          mentionPatterns: ["@o", "aurotrone"],
+          mentionPatterns: ["@aurotrone", "aurotrone"],
         },
       },
     },
@@ -155,7 +155,7 @@ Example:
 
 ## Sessions and memory
 
-- Session rows, transcript rows, and metadata (token usage, last route, etc): `~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite`
+- Session rows, transcript rows, and metadata (token usage, last route, etc): `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`
 - Legacy/archive transcript artifacts: `~/.aurotrone/agents/<agentId>/sessions/`
 - Legacy row migration source: `~/.aurotrone/agents/<agentId>/sessions/sessions.json`
 - `/new` or `/reset` starts a fresh session for that chat (configurable via `session.resetTriggers`). If sent alone, Aurotrone acknowledges the reset without invoking the model.
@@ -256,8 +256,8 @@ aurotrone health --json   # gateway health snapshot over the WS connection
 ```
 
 Logs live under the selected state directory's `logs/` directory:
-`o-YYYY-MM-DD.log` for the default profile and
-`o-<profile>-YYYY-MM-DD.log` for named profiles. Use `aurotrone logs`
+`aurotrone-YYYY-MM-DD.log` for the default profile and
+`aurotrone-<profile>-YYYY-MM-DD.log` for named profiles. Use `aurotrone logs`
 to discover the active path; see [log locations](/gateway/logging#where-logs-live).
 
 ## Next steps

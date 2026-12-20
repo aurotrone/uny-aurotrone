@@ -1,4 +1,4 @@
-import * as gatewayRuntime from "o/plugin-sdk/gateway-runtime";
+import * as gatewayRuntime from "aurotrone/plugin-sdk/gateway-runtime";
 import { vi } from "vitest";
 import { createGoogleMeetToolGatewayForTest, setupGoogleMeetPlugin } from "./plugin-harness.js";
 

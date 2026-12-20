@@ -659,7 +659,7 @@ For an explicitly selected local-container lane, the existing example image is
 `corepack pnpm install --frozen-lockfile --store-dir .pnpm-store`, followed by
 the chosen test. Keep `--no-hydrate` and a repository-local dependency store
 when host caches cannot cross filesystems. The Aurotrone broker login endpoint
-is `https://crabbox.aurotrone.eu.cc`; normal brokered validation does not require
+is `https://crabbox.aurotrone.ai`; normal brokered validation does not require
 asking for AWS keys.
 
 Live Gateway, channel, and agent-turn proof uses an isolated

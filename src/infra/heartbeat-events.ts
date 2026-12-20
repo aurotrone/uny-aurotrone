@@ -29,7 +29,7 @@ type HeartbeatEventState = {
   notifications: { onEvent: (evt: HeartbeatEventPayload) => void };
 };
 
-const HEARTBEAT_EVENT_STATE_KEY = Symbol.for("o.heartbeatEvents.state");
+const HEARTBEAT_EVENT_STATE_KEY = Symbol.for("aurotrone.heartbeatEvents.state");
 
 const state = resolveGlobalSingleton<HeartbeatEventState>(HEARTBEAT_EVENT_STATE_KEY, () => ({
   lastHeartbeat: null,

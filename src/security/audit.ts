@@ -11,12 +11,12 @@ import { resolveExecDefaults } from "../agents/exec-defaults.js";
 import { resolveSandboxConfigForAgent } from "../agents/sandbox/config.js";
 import { resolvePreparedSandboxRuntimeStatus } from "../agents/sandbox/runtime-status.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../channels/plugins/types.plugin.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/config.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/config.js";
 import { resolveConfigPath, resolveStateDir } from "../config/paths.js";
 import { copyConfigResolutionFacts } from "../config/resolution-facts.js";
 import { resolveCanonicalMainSessionKey } from "../config/sessions/main-session-key.js";
 import type { GatewayAuthConfig } from "../config/types.gateway.js";
-import type { SecurityAuditSuppression } from "../config/types.o.js";
+import type { SecurityAuditSuppression } from "../config/types.aurotrone.js";
 import {
   canMaterializeGatewayAuthSecretRefsWithoutExec,
   materializeGatewayAuthSecretRefs,
@@ -87,8 +87,8 @@ type AgentSkillMcpBoundaryCandidate =
 export type { SecurityAuditReport } from "./audit.types.js";
 
 type SecurityAuditOptions = {
-  config: OConfig;
-  sourceConfig?: OConfig;
+  config: AurotroneConfig;
+  sourceConfig?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   platform?: NodeJS.Platform;
   deep?: boolean;
@@ -108,8 +108,8 @@ type SecurityAuditOptions = {
 };
 
 type AuditExecutionContext = Omit<SecurityAuditOptions, "config"> & {
-  cfg: OConfig;
-  sourceConfig: OConfig;
+  cfg: AurotroneConfig;
+  sourceConfig: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   platform: NodeJS.Platform;
   includeFilesystem: boolean;
@@ -182,9 +182,9 @@ function normalizeSuppressionText(value: string | undefined): string {
 }
 
 async function materializeAuditGatewayAuthRefs(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
-}): Promise<OConfig> {
+}): Promise<AurotroneConfig> {
   const materializeParams = {
     cfg: params.cfg,
     env: params.env,
@@ -204,7 +204,7 @@ async function materializeAuditGatewayAuthRefs(params: {
   }
 }
 
-function shouldMaterializeHooksGatewayAuthRefs(cfg: OConfig): boolean {
+function shouldMaterializeHooksGatewayAuthRefs(cfg: AurotroneConfig): boolean {
   return cfg.hooks?.enabled === true && Boolean(normalizeOptionalString(cfg.hooks.token));
 }
 
@@ -433,7 +433,7 @@ async function collectPluginSecurityAuditFindings(
 }
 
 function collectExecRuntimeFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   openExecSurfacePaths: string[],
 ): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];
@@ -771,7 +771,7 @@ function formatNamesPreview(names: readonly string[]): string {
   return `${visible.join(", ")}${suffix}`;
 }
 
-function listConfiguredMcpServerNames(cfg: OConfig): string[] {
+function listConfiguredMcpServerNames(cfg: AurotroneConfig): string[] {
   return Object.entries(cfg.mcp?.servers ?? {})
     .filter(([, server]) => server?.enabled !== false)
     .map(([name]) => name)
@@ -827,7 +827,7 @@ function hasOwnSkillsAllowlist(entry: object | undefined): boolean {
   return Boolean(entry && Object.hasOwn(entry, "skills"));
 }
 
-function collectAgentSkillMcpBoundaryScopes(cfg: OConfig): AgentSkillMcpBoundaryScope[] {
+function collectAgentSkillMcpBoundaryScopes(cfg: AurotroneConfig): AgentSkillMcpBoundaryScope[] {
   const agents = listAgentEntries(cfg);
   const defaultsHaveSkillAllowlist = hasOwnSkillsAllowlist(cfg.agents?.defaults);
   const candidates: AgentSkillMcpBoundaryCandidate[] = [
@@ -884,7 +884,7 @@ function collectAgentSkillMcpBoundaryScopes(cfg: OConfig): AgentSkillMcpBoundary
 }
 
 async function collectAgentSkillMcpBoundaryFindings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   stateDir: string;
 }): Promise<SecurityAuditFinding[]> {
   const scopes = collectAgentSkillMcpBoundaryScopes(params.cfg);

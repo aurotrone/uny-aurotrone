@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { prepareChannelRunAdmission } from "../../auto-reply/reply/channel-run-admission.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   decideSessionExecutionGrant,
   readPolicyPermissionCeiling,
@@ -39,8 +39,8 @@ it.each([
 ])(
   "classifies a peer key over a $sandbox session in mode $mode",
   async ({ mode, sandbox, expected }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
-      const cfg: OConfig = { agents: { defaults: { sandbox: { mode } } } };
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+      const cfg: AurotroneConfig = { agents: { defaults: { sandbox: { mode } } } };
       setRuntimeConfigSnapshot(cfg);
       await upsertSessionEntryCore(
         { agentId: "main", sessionKey },

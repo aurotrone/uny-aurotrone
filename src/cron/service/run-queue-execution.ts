@@ -2,8 +2,8 @@ import { resolveAgentRunErrorLifecycleFields } from "../../agents/run-terminatio
 import { isOperatorAuthorityUnavailable } from "../../infra/operator-authority-error.js";
 import { waitForSessionRunIdle } from "../../sessions/session-controller.wait.js";
 import type { createDeferredCore } from "../../shared/deferred.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import { clearCronJobActive, isCronActiveJobMarkerCurrent } from "../active-jobs.js";
 import { describeUnavailableCronAgent } from "../agent-availability.js";
 import { cronEventPayload } from "../event-source.js";
@@ -17,7 +17,7 @@ import { hasUnstartedCronAdmission } from "./admission-deferred.js";
 import { normalizeCronRunErrorText } from "./execution-errors.js";
 import { isJobEnabled } from "./jobs-scheduling.js";
 import { assertExecutionPolicy } from "./jobs-validation.js";
-import { blockedByOIdReset } from "./o-id-impact.js";
+import { blockedByAurotroneIdReset } from "./aurotrone-id-impact.js";
 import { clearManualCronJobActive, markManualCronJobActive } from "./ops-shared.js";
 import type { createCronExtraRunCharge } from "./provider-backoff.js";
 import { createCronRunHandle } from "./run-history.js";
@@ -41,7 +41,7 @@ import { noticeExposureThroughMs, preparesCronSessionEvents } from "./timer-sess
 export type CronLaunchContext = {
   job: CronQueuedRun["job"];
   receipt: CronQueuedRun["runReceipt"];
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
   options: RunOptions;
   generation: number;
   batch: { notified: boolean };
@@ -69,7 +69,7 @@ async function takeRunSlot(
     signal.aborted || (state.lifecycleGeneration !== pending.generation && !state.handedOver);
   let parkProvider = wait.parkProvider;
   const settle = async () => {
-    const { job, runSlot, stale } = await runOStateWorkerOperation(context, (scope) =>
+    const { job, runSlot, stale } = await runAurotroneStateWorkerOperation(context, (scope) =>
       scope.execute({
         type: "cron.reconcileRunSlot",
         input: {
@@ -163,7 +163,7 @@ export async function launchCronRun(
     pending.generation !== state.lifecycleGeneration ||
     !current ||
     unavailable ||
-    blockedByOIdReset(state, current, entry.job) ||
+    blockedByAurotroneIdReset(state, current, entry.job) ||
     disabledBeforeLaunch ||
     current.state.runningReceiptId !== entry.runReceipt.receiptId ||
     (options.event && cronSourceIdentity(current) !== options.event.input.sourceIdentity) ||

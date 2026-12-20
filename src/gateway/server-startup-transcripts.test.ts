@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
 import { transcriptSidecarMocks as mocks } from "./server-startup-transcripts.test-support.js";
@@ -33,7 +33,7 @@ it.each([false, true])(
       mocks.transcriptsAutoStartService.stop.mockRejectedValueOnce(configuredFailure);
     }
     mocks.transcriptCapturePolicy.drain.mockImplementationOnce(() => manualStopped.promise);
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       transcripts: {
         autoStart: configured
           ? [{ providerId: "discord-voice", guildId: "g", channelId: "c" }]

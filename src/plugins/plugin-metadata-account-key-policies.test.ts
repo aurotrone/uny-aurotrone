@@ -10,7 +10,7 @@ import {
 import { createColdPluginFixture } from "./test-helpers/cold-plugin-fixtures.js";
 import { usePluginTempDir } from "./test-helpers/fs-fixtures.js";
 
-const makePluginDir = usePluginTempDir(afterEach, "o-account-policy-", () => {
+const makePluginDir = usePluginTempDir(afterEach, "aurotrone-account-policy-", () => {
   clearPluginMetadataLifecycleCaches();
 });
 

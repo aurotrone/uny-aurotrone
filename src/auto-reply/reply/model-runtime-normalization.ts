@@ -20,7 +20,7 @@ import {
 import { RUNTIME_MODEL_VISIBILITY_NORMALIZATION } from "../../agents/model-visibility-policy.js";
 import { resolveEffectiveAgentRuntime } from "../../agents/thinking-runtime.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { workerInferenceMetadata } from "../../gateway/worker-environments/inference-placement.js";
 import { getCurrentPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-snapshot.js";
 import {
@@ -38,7 +38,7 @@ export function normalizeRuntimeChoiceId(runtime: string | undefined): string {
 
 export type RuntimeModelNormalization = NonNullable<Parameters<typeof normalizeModelRef>[2]>;
 
-export function resolveRuntimeNormalization(cfg: OConfig): RuntimeModelNormalization {
+export function resolveRuntimeNormalization(cfg: AurotroneConfig): RuntimeModelNormalization {
   return {
     ...RUNTIME_MODEL_VISIBILITY_NORMALIZATION,
     manifestPlugins: getCurrentPluginMetadataSnapshot({
@@ -95,7 +95,7 @@ export function findSelectedCatalogEntry(params: {
 // Directive queries can run before turn preparation. Project a named default
 // against the selected row without choosing a profile for a pinned harness.
 export function prepareReplyThinkingProfile(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   provider: string;
   model: string;
@@ -127,7 +127,7 @@ export function prepareReplyThinkingProfile(params: {
 }
 
 export function isKnownModelSelectionProvider(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   provider: string;
   catalog: readonly ModelCatalogEntry[];
 }): boolean {
@@ -147,7 +147,7 @@ export function isKnownModelSelectionProvider(params: {
 }
 
 export async function prepareModelSelectionRuntime(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   workspaceDir?: string;
   provider: string;

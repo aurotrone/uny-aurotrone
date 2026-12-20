@@ -8,7 +8,7 @@ import {
   type SessionStoreTarget,
 } from "../config/sessions.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 
@@ -77,7 +77,7 @@ export function resolveExplicitSessionStorePath(params: {
 }
 
 export function resolveCommandSessionStoreTargets(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   opts: SessionStoreSelectionOptions;
 }): SessionStoreTarget[] {
   try {

@@ -9,7 +9,7 @@ import { createPluginNpmPublicationReadback } from "./plugin-npm-publication-rea
 
 async function main() {
   const args = parseReleaseVerifyBetaArgs(process.argv.slice(2));
-  const cacheDir = mkdtempSync(join(tmpdir(), "o-plugin-npm-readback-"));
+  const cacheDir = mkdtempSync(join(tmpdir(), "aurotrone-plugin-npm-readback-"));
   try {
     const pluginNpmReadback = await createPluginNpmPublicationReadback({
       repository: args.repo,

@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
-import { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import { readStateSchemaContentVersion } from "../state/o-state-db-schema-version.js";
+import { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import { readStateSchemaContentVersion } from "../state/aurotrone-state-db-schema-version.js";
 import { resolveStateClientCredentialEnvironment } from "./client-credential-paths.js";
 import { readClientCredentialReceipt } from "./client-credential-readiness.js";
 import {

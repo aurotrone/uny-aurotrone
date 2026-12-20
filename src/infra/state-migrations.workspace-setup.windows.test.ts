@@ -10,7 +10,7 @@ it.runIf(process.platform === "win32")(
   "migrates legacy workspace setup with a synchronized archive on Windows",
   async () => {
     const context = setup();
-    const source = path.join(context.workspaceDir, "o-workspace-state.json");
+    const source = path.join(context.workspaceDir, "aurotrone-workspace-state.json");
     const completedAt = "2026-07-15T10:01:00.000Z";
     const raw = `${JSON.stringify({ version: 1, setupCompletedAt: completedAt })}\n`;
     fs.writeFileSync(source, raw);
@@ -24,7 +24,7 @@ it.runIf(process.platform === "win32")(
     expect(fs.existsSync(`${source}.doctor-importing`)).toBe(false);
     const archives = fs
       .readdirSync(context.workspaceDir)
-      .filter((name) => name.startsWith("o-workspace-state.json.migrated."));
+      .filter((name) => name.startsWith("aurotrone-workspace-state.json.migrated."));
     expect(archives).toHaveLength(1);
     expect(fs.readFileSync(path.join(context.workspaceDir, archives[0]!), "utf8")).toBe(raw);
   },

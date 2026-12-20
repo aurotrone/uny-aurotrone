@@ -1,6 +1,6 @@
 import { createSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import type { NativeHookRelayBridgeRecord } from "./native-hook-relay-bridge-record.js";
 import type {
   NativeHookRelayBridgePruneCandidate,
@@ -19,9 +19,9 @@ type NativeHookRelayBridgeWriteParams = NativeHookRelayBridgeStoreOptions & {
 export async function readNativeHookRelayBridgeRecord(
   params: { relayId: string } & NativeHookRelayBridgeStoreOptions,
 ): Promise<NativeHookRelayBridgeRecord | undefined> {
-  const context = captureOStateWorkerContext({ path: params.stateDbPath });
+  const context = captureAurotroneStateWorkerContext({ path: params.stateDbPath });
   const input = { relayId: params.relayId };
-  return runOStateWorkerOperation(
+  return runAurotroneStateWorkerOperation(
     context,
     (scope) => scope.execute({ type: "nativeHookRelay.read", input }),
     { existingOnly: true },
@@ -31,10 +31,10 @@ export async function readNativeHookRelayBridgeRecord(
 function persistNativeHookRelayBridgeRecord<
   Type extends "nativeHookRelay.write" | "nativeHookRelay.renew",
 >(type: Type, params: NativeHookRelayBridgeWriteParams) {
-  const context = captureOStateWorkerContext({ path: params.stateDbPath });
+  const context = captureAurotroneStateWorkerContext({ path: params.stateDbPath });
   const input = { record: { ...params.record }, updatedAtMs: params.updatedAtMs ?? Date.now() };
   const assertCurrent = params.assertCurrent;
-  return runOStateWorkerOperation(context, (scope) => scope.execute({ type, input }), {
+  return runAurotroneStateWorkerOperation(context, (scope) => scope.execute({ type, input }), {
     assertCurrent,
     createAdmission: () => ({
       nativeLocations: [context.admission.databasePath],
@@ -68,9 +68,9 @@ export async function deleteNativeHookRelayBridgeRecordIfOwned(params: {
   token: string;
   stateDbPath?: string;
 }): Promise<boolean> {
-  const context = captureOStateWorkerContext({ path: params.stateDbPath });
+  const context = captureAurotroneStateWorkerContext({ path: params.stateDbPath });
   const input = { relayId: params.relayId, pid: params.pid, token: params.token };
-  return runOStateWorkerOperation(context, (scope) =>
+  return runAurotroneStateWorkerOperation(context, (scope) =>
     scope.execute({ type: "nativeHookRelay.deleteOwned", input }),
   );
 }
@@ -80,10 +80,10 @@ export async function pruneNativeHookRelayBridgeRecords(params: {
   isPidDead: (pid: number) => boolean | Promise<boolean>;
   stateDbPath?: string;
 }): Promise<NativeHookRelayBridgePruneResult[]> {
-  const context = captureOStateWorkerContext({ path: params.stateDbPath });
+  const context = captureAurotroneStateWorkerContext({ path: params.stateDbPath });
   const nowMs = Date.now();
   const { currentPid, isPidDead } = params;
-  return runOStateWorkerOperation(context, async (scope) => {
+  return runAurotroneStateWorkerOperation(context, async (scope) => {
     const records = await scope.execute({
       type: "nativeHookRelay.listRecords",
       input: undefined,

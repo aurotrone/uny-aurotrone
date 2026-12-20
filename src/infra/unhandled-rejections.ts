@@ -22,8 +22,8 @@ export { isTransientNetworkError } from "./retryable-network-errors.js";
 
 type ErrorHandler = (error: unknown) => boolean;
 
-const HANDLERS_GLOBAL_KEY = Symbol.for("o.unhandledRejection.handlers");
-const EXCEPTION_HANDLERS_GLOBAL_KEY = Symbol.for("o.uncaughtException.handlers");
+const HANDLERS_GLOBAL_KEY = Symbol.for("aurotrone.unhandledRejection.handlers");
+const EXCEPTION_HANDLERS_GLOBAL_KEY = Symbol.for("aurotrone.uncaughtException.handlers");
 function createErrorHandlerRegistry(globalKey: symbol, failureMessage: string) {
   const handlers = resolveGlobalSingleton(globalKey, () => new Set<ErrorHandler>());
   return {

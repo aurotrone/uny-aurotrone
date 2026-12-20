@@ -23,7 +23,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withPluginRuntimePluginScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { resolveCommandEnv } from "../../process/exec-spawn.js";
 import * as secretsRuntime from "../../secrets/runtime-state.js";
@@ -35,9 +35,9 @@ import {
 } from "../../secrets/store/secret-store.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { dumpGitBackupDatabase } from "../../snapshot/git-backup-codec.js";
-import { closeOStateDatabaseByPath } from "../../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import * as stateLease from "../../state/o-state-lease.js";
+import { closeAurotroneStateDatabaseByPath } from "../../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import * as stateLease from "../../state/aurotrone-state-lease.js";
 import { observeUserGitHubConnectionAuthority } from "../../state/user-github-connection-events.js";
 import {
   observeUserGitHubProfileRetirement,
@@ -58,9 +58,9 @@ import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-c
 import { withoutMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { GitHubCliUnavailableError } from "../github-cli-preflight.js";
 import { createGitHubOAuthLifecycle } from "../github-oauth-lifecycle.js";
 import { bindPersonalGitHubPublicationSelection } from "../github-personal-publication.js";
@@ -74,9 +74,9 @@ import {
 
 type AuthorityChange = Parameters<Parameters<typeof observeUserGitHubConnectionAuthority>[0]>[0];
 
-let state: OTestState;
+let state: AurotroneTestState;
 let lifecycle: ReturnType<typeof createGitHubOAuthLifecycle>;
-let config: OConfig;
+let config: AurotroneConfig;
 let clients: Set<GatewayClient>;
 let context: GatewayRequestContext;
 let alice: GatewayClient;
@@ -89,7 +89,7 @@ function user(email: string, scopes = ["operator.read"]): GatewayClient {
   return client;
 }
 const owner = (client = alice): string => client.authenticatedUserProfile!.profileId;
-const resolveOwner = (profile: string, db = openOStateDatabase().db) =>
+const resolveOwner = (profile: string, db = openAurotroneStateDatabase().db) =>
   resolvePersonalGitHubOwnerInDatabase(profile, db);
 function rpc(client: GatewayClient, method: string, params: Record<string, unknown> = {}) {
   return dispatchAuthorizationRequest(method, params, { client, context }, `rpc-${method}`);
@@ -122,7 +122,7 @@ async function pendingRefresh() {
 }
 
 beforeEach(async () => {
-  state = await createOTestState({ scenario: "minimal", applyEnv: true });
+  state = await createAurotroneTestState({ scenario: "minimal", applyEnv: true });
   config = { agents: { entries: { main: { workspace: state.workspaceDir } } } };
   setRuntimeConfigSnapshot(config);
   clients = new Set();
@@ -195,7 +195,7 @@ describe("personal GitHub through authenticated Gateway RPC", () => {
   it.each(["users.github.status", "tools.github.status"])(
     "%s reports execution authentication instead of a resolved preview credential",
     async (method) => {
-      const sourceConfig: OConfig = {
+      const sourceConfig: AurotroneConfig = {
         ...config,
         gateway: {
           controlUi: {
@@ -475,7 +475,7 @@ describe("personal GitHub through authenticated Gateway RPC", () => {
         const polled = await rpc(alice, "tools.github.authorize.poll", { requestId });
         expect(polled.mock.calls[0]?.[1]).toMatchObject({ status: "success" });
       }
-      config = JSON.parse(await fs.readFile(state.configPath, "utf8")) as OConfig;
+      config = JSON.parse(await fs.readFile(state.configPath, "utf8")) as AurotroneConfig;
       setRuntimeConfigSnapshot(config);
       const identity =
         scope === "system" ? config.tools?.github : config.agents?.entries?.main?.tools?.github;
@@ -559,14 +559,14 @@ describe("personal GitHub through authenticated Gateway RPC", () => {
     });
     const connected = await connect();
     expect(connected.selection).toMatchObject({ scopes: ["workflow", "repo", "repo"] });
-    const db = requireNativeSqliteDatabase(openOStateDatabase().db);
+    const db = requireNativeSqliteDatabase(openAurotroneStateDatabase().db);
     db.prepare(
       "UPDATE secret_store_entries SET value = ? WHERE scope_kind = 'identity' AND scope_id = ? AND name = 'github-connection'",
     ).run(
       JSON.stringify({ ...connected, selection: { ...connected.selection, refreshToken: null } }),
       owner(),
     );
-    closeOStateDatabaseByPath(db.location()!);
+    closeAurotroneStateDatabaseByPath(db.location()!);
     await expect(readConnection(owner())).rejects.toThrow("Personal GitHub state is invalid");
     await expect(lifecycle.personal.refresh(owner())).rejects.toThrow(
       "Personal GitHub state is invalid",
@@ -804,7 +804,7 @@ describe("personal GitHub through authenticated Gateway RPC", () => {
       expect(publications).toEqual([
         {
           kind: "user-github-connection",
-          databasePath: openOStateDatabase().path,
+          databasePath: openAurotroneStateDatabase().path,
           changedOwners: [owner(), owner(bob)],
           retiredProfileIds: retired,
         },
@@ -819,7 +819,7 @@ describe("personal GitHub through authenticated Gateway RPC", () => {
     async (corrupt) => {
       await connect();
       const target = corrupt === "source-with-absent-target" ? undefined : await connect(bob);
-      const db = openOStateDatabase().db;
+      const db = openAurotroneStateDatabase().db;
       for (const client of corrupt === "both"
         ? [alice, bob]
         : [corrupt.startsWith("source") ? alice : bob]) {
@@ -841,7 +841,7 @@ describe("personal GitHub through authenticated Gateway RPC", () => {
 
   it("rolls back the profile merge on a real database failure instead of classifying it as corrupt credentials", async () => {
     const before = await connect();
-    const db = openOStateDatabase().db;
+    const db = openAurotroneStateDatabase().db;
     db.exec(`CREATE TEMP TRIGGER reject_personal_merge BEFORE INSERT ON secret_store_entries
       BEGIN SELECT RAISE(ABORT, 'synthetic merge storage failure'); END`);
     expect(() => linkEmail("alice@example.test", owner(bob))).toThrow(
@@ -856,7 +856,7 @@ describe("personal GitHub through authenticated Gateway RPC", () => {
   it("does not adopt credentials stranded on an alias by an older profile merge", async () => {
     await connect();
     profileCatalog.release();
-    openOStateDatabase()
+    openAurotroneStateDatabase()
       .db.prepare("UPDATE user_profiles SET merged_into = ? WHERE id = ?")
       .run(owner(bob), owner());
     profileCatalog = await prepareUserProfileCatalog();
@@ -866,7 +866,7 @@ describe("personal GitHub through authenticated Gateway RPC", () => {
     await lifecycle.personal.maintain();
     expect(await readConnection(owner(bob))).toBeUndefined();
     profileCatalog.release();
-    openOStateDatabase()
+    openAurotroneStateDatabase()
       .db.prepare("DELETE FROM user_profiles WHERE id = ?")
       .run(owner(bob));
     profileCatalog = await prepareUserProfileCatalog();
@@ -889,7 +889,7 @@ describe("personal GitHub through authenticated Gateway RPC", () => {
     await purgeExpiredSecretStoreEntries();
     await cleanupRetiredManagedGitHubProfiles({ config });
     expect(await fs.readFile(path.join(dir, "hosts.yml"), "utf8")).toContain(tokens.accessToken);
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     const manifest = await dumpGitBackupDatabase({
       snapshotPath: database.path,
       outputPath: state.path("redacted-backup"),
@@ -905,7 +905,7 @@ describe("personal GitHub through authenticated Gateway RPC", () => {
 
   it("skips maintenance leases for fresh personal connections", async () => {
     const connection = await connect();
-    const lease = vi.spyOn(stateLease, "withOStateLeaseAsync");
+    const lease = vi.spyOn(stateLease, "withAurotroneStateLeaseAsync");
     try {
       await lifecycle.personal.maintain();
       expect(lease).not.toHaveBeenCalled();
@@ -928,9 +928,9 @@ describe("personal GitHub through authenticated Gateway RPC", () => {
               ...connected,
               selection: { kind: "disconnected" as const },
             };
-      const acquire = stateLease.withOStateLeaseAsync;
+      const acquire = stateLease.withAurotroneStateLeaseAsync;
       const lease = vi
-        .spyOn(stateLease, "withOStateLeaseAsync")
+        .spyOn(stateLease, "withAurotroneStateLeaseAsync")
         .mockImplementation((options, captured, run) =>
           acquire(options, captured, async (owned, identity) => {
             await owned.assertOwned();
@@ -992,7 +992,7 @@ describe("personal GitHub through authenticated Gateway RPC", () => {
     async (disconnect) => {
       await connect();
       expireUserGitHubAccessToken(owner());
-      const db = openOStateDatabase().db;
+      const db = openAurotroneStateDatabase().db;
       db.exec(
         "CREATE TRIGGER reject_rotation BEFORE UPDATE ON secret_store_entries WHEN NEW.value LIKE '%synthetic-rotated-refresh%' BEGIN SELECT RAISE(ABORT, 'synthetic write failure'); END",
       );

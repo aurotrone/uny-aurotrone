@@ -16,7 +16,7 @@ const pets = new WeakMap<HTMLElement, LobsterPetOwner>();
 const inputUpdates = new WeakMap<HTMLElement, () => void>();
 
 export const LobsterPet = defineSolidBridge<LobsterPetProps>(
-  "o-lobster-pet",
+  "aurotrone-lobster-pet",
   (props, host) => {
     const pet =
       pets.get(host) ?? new LobsterPetOwner(host, () => (host.visitsEnabled = false), props);

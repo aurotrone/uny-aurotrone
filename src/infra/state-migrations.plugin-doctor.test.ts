@@ -6,15 +6,15 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { setTimeout as delay } from "node:timers/promises";
 import { afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginDoctorStateMigrationEntry as Entry } from "../plugins/doctor-contract-module.js";
 import type * as DoctorContractRegistry from "../plugins/doctor-contract-registry.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { createOStateLeaseLostError } from "../state/o-state-lease-error.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { createAurotroneStateLeaseLostError } from "../state/aurotrone-state-lease-error.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 import {
@@ -49,7 +49,7 @@ vi.mock("../plugins/plugin-lifecycle-lease.js", async (importOriginal) => {
       actual.withPluginLifecycleLease(options, async (lease) => {
         const result = await run(lease);
         if (controls.failSettlement) {
-          throw createOStateLeaseLostError(
+          throw createAurotroneStateLeaseLostError(
             {
               scope: "core:agent-database-maintenance",
               key: "global",
@@ -87,7 +87,7 @@ function repairParams(env: NodeJS.ProcessEnv) {
   return { config: {}, env, maintenanceAuthority: { assertCurrent() {} } };
 }
 async function repairEnv() {
-  const root = await tempDirs.make("o-plugin-doctor-");
+  const root = await tempDirs.make("aurotrone-plugin-doctor-");
   return {
     ...process.env,
     HOME: root,
@@ -105,8 +105,8 @@ afterEach(async () => {
   vi.useRealTimers();
   controls.entries = [];
   controls.failSettlement = false;
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   await closeStateDatabaseForTest();
   await tempDirs.cleanup();
 });
@@ -119,9 +119,9 @@ it.each([
 ] as const)(
   "uses the effective family for legacy imports and replay: $engine / $familyEngine",
   async ({ engine, familyEngine, skipped }) => {
-    const stateDir = await tempDirs.make("o-doctor-sqlite-only-");
+    const stateDir = await tempDirs.make("aurotrone-doctor-sqlite-only-");
     const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       database: {
         engine,
         ...(familyEngine ? { families: { state: { engine: familyEngine } } } : {}),
@@ -166,11 +166,11 @@ it.each([
 );
 
 it("refuses pre-July shared schema before plugin migrations", async () => {
-  const root = await tempDirs.make("o-plugin-doctor-shared-schema-");
+  const root = await tempDirs.make("aurotrone-plugin-doctor-shared-schema-");
   const stateDir = path.join(root, ".aurotrone");
   const env = { ...process.env, HOME: root, AUROTRONE_STATE_DIR: stateDir };
   const cfg = {};
-  const stateDbPath = path.join(stateDir, "state", "o.sqlite");
+  const stateDbPath = path.join(stateDir, "state", "aurotrone.sqlite");
   fs.mkdirSync(path.dirname(stateDbPath), { recursive: true });
   {
     using db = new DatabaseSync(stateDbPath);
@@ -367,7 +367,7 @@ it("waits out a lifecycle lease that a stopped pre-2026.11.5 Gateway left behind
   controls.entries = [postEntry("owner", "action", { detectLegacyState: () => null })];
   const params = { ...repairParams(env), beforeCompletion: async () => {} };
   await expect(repairPluginState(params)).resolves.toMatchObject({ warnings: [] });
-  const databasePath = resolveOStateSqlitePath(env);
+  const databasePath = resolveAurotroneStateSqlitePath(env);
   {
     using db = new DatabaseSync(databasePath);
     const owner = {

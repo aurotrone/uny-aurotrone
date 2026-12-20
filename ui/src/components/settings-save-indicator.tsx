@@ -343,7 +343,7 @@ export function SettingsSaveIndicator(props: SettingsSaveIndicatorProps) {
     );
   }
   return (
-    <o-settings-save-indicator>
+    <aurotrone-settings-save-indicator>
       <Loading>
         <Show when={state() || failure()}>
           <Feedback />
@@ -352,14 +352,14 @@ export function SettingsSaveIndicator(props: SettingsSaveIndicatorProps) {
       <Errored fallback={(error) => <p role="alert">{formatUiError(error())}</p>}>
         <Loading on={latest(completion)}>{outcome()}</Loading>
       </Errored>
-    </o-settings-save-indicator>
+    </aurotrone-settings-save-indicator>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-settings-save-indicator": HTMLAttributes<HTMLElement>;
+      "aurotrone-settings-save-indicator": HTMLAttributes<HTMLElement>;
     }
   }
 }

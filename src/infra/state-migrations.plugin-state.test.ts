@@ -5,17 +5,17 @@ import {
   createPluginStateKeyedStore,
   resetPluginStateStoreForTests,
 } from "../plugin-state/plugin-state-store.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { runLegacyMigrationPlans } from "./state-migrations.plugin-state.js";
 
 type ImportPlan = Extract<ChannelLegacyStateMigrationPlan, { kind: "plugin-state-import" }>;
 
 describe("legacy migration plan failure isolation", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   let importStateDir: string;
   const store = <T>(namespace: string, maxEntries = 4, directory = importStateDir) =>
     createPluginStateKeyedStore<T>("migration-fixture", {
@@ -54,12 +54,12 @@ describe("legacy migration plan failure isolation", () => {
   }
 
   beforeEach(async () => {
-    state = await createOTestState({ label: "migration-plan-isolation" });
+    state = await createAurotroneTestState({ label: "migration-plan-isolation" });
     importStateDir = state.statePath("import-owner");
   });
 
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests({ closeDatabase: false });
     await state.cleanup();
   });

@@ -1,5 +1,5 @@
-import { pathScope } from "o/plugin-sdk/security-runtime";
-import { readNonBlankString } from "o/plugin-sdk/string-coerce-runtime";
+import { pathScope } from "aurotrone/plugin-sdk/security-runtime";
+import { readNonBlankString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { ensureOutputDirectory } from "../output-directories.js";
 import type { BrowserResponse } from "./types.js";
 

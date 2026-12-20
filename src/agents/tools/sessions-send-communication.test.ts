@@ -6,7 +6,7 @@ import { loadSessionEntry, replaceSessionEntry } from "../../config/sessions/ses
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.sqlite-entry.js";
 import { runSessionRegistryMaintenanceForStore } from "../../config/sessions/session-registry-maintenance.js";
 import type { InternalSessionEntry as SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { makeCronJob } from "../../cron/delivery.test-helpers.js";
 import type { CronStoredJob } from "../../cron/types.js";
 import { bindInProcessSubagentResume } from "../../gateway/in-process-subagent-resume.js";
@@ -31,7 +31,7 @@ import { callAgentToolGatewayRequest } from "./in-process-gateway.js";
 import { prepareSessionsSendCommunication } from "./sessions-send-communication.js";
 const tempDirs = useSessionStoreTempDirs(afterAll, "sessions-send-lineage-");
 const state = vi.hoisted(() => ({
-  config: {} as OConfig,
+  config: {} as AurotroneConfig,
   rows: new Map<string, CommunicationEndpoint>(),
   jobs: new Map<string, CronStoredJob>(),
   approve: vi.fn(),
@@ -133,14 +133,14 @@ function agentRequest(input: Input, extra: Record<string, unknown> = {}) {
     },
   };
 }
-function threadConfig(allowThreadTargets: boolean | undefined): OConfig {
+function threadConfig(allowThreadTargets: boolean | undefined): AurotroneConfig {
   return { tools: { sessions: { allowThreadTargets } } };
 }
 const askSend = { communication: { send: "ask" } } satisfies Partial<SessionEntry>;
 const neverSend = { communication: { send: "never" } } satisfies Partial<SessionEntry>;
 const askReceive = { communication: { receive: "ask" } } satisfies Partial<SessionEntry>;
 const neverReceive = { communication: { receive: "never" } } satisfies Partial<SessionEntry>;
-const selfOnly: OConfig = { tools: { sessions: { visibility: "self" } } };
+const selfOnly: AurotroneConfig = { tools: { sessions: { visibility: "self" } } };
 function expectNoApprovalOrDelivery(input: ReturnType<typeof operation>) {
   expect(input.callGateway).not.toHaveBeenCalled();
   expect(state.approve).not.toHaveBeenCalled();

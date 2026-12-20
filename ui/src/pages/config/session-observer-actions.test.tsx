@@ -87,7 +87,7 @@ async function setup() {
     [...outlet.querySelectorAll<HTMLInputElement>(`${sidebar} input[role="switch"]`)].at(-1)!;
   await waitForSolid(() => expect(observerToggle()).toBeDefined());
   const picker = () =>
-    outlet.querySelector<HTMLElement>(`${sidebar} o-select-picker.model-picker__select`)!;
+    outlet.querySelector<HTMLElement>(`${sidebar} aurotrone-select-picker.model-picker__select`)!;
   return {
     held,
     retried,

@@ -1,4 +1,4 @@
-import type { MSTeamsConfig } from "o/plugin-sdk/config-contracts";
+import type { MSTeamsConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, expect, it, vi } from "vitest";
 import { MSTeamsConfigSchema } from "../config-api.js";
 

@@ -82,7 +82,7 @@ export function observeSchemaCrossing() {
   const spawn = childProcess.spawnSync;
   childProcess.spawnSync = new Proxy(spawn, {
     apply(target, thisArg, args) {
-      if (Array.isArray(args[1]) && args[1].includes("--o-sqlite-readonly-child")) {
+      if (Array.isArray(args[1]) && args[1].includes("--aurotrone-sqlite-readonly-child")) {
         snapshotRequests.push({ args: args[1], stack: new Error().stack });
       }
       if (Array.isArray(args[1]) && args[1].includes("--check-sync")) {

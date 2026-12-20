@@ -18,10 +18,10 @@ import {
   alert,
   setupCanvasWidgetTests,
 } from "./canvas-widget-view.test-support.ts";
-import type { OCanvasWidgetView } from "./canvas-widget-view.tsx";
+import type { AurotroneCanvasWidgetView } from "./canvas-widget-view.tsx";
 setupCanvasWidgetTests();
 
-function reserveRow(view: OCanvasWidgetView) {
+function reserveRow(view: AurotroneCanvasWidgetView) {
   const cache: ChatMessageCache = new Map();
   const host = { assistantAgentId: "main" };
   const target = { sessionKey: view.sessionKey };

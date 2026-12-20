@@ -85,8 +85,8 @@ beforeEach(() => {
   state.sqliteText = true;
 });
 afterEach(() => vi.unstubAllGlobals());
-const rootB = path.resolve(".n1-fixture/B/node_modules/o");
-const rootA = path.resolve(".n1-fixture/A/lib/node_modules/o");
+const rootB = path.resolve(".n1-fixture/B/node_modules/aurotrone");
+const rootA = path.resolve(".n1-fixture/A/lib/node_modules/aurotrone");
 const executor = { enter: async () => ({ assertCurrent: vi.fn() }) };
 async function resolve(servicePlan: {
   rootRedirect: { root: string; previousRoot: string } | null;
@@ -166,7 +166,7 @@ it.each([
     state.sqliteText = sqliteText;
     const serviceRoot = nodeService
       ? rootA
-      : path.resolve(".n1-fixture/service/install/global/node_modules/o");
+      : path.resolve(".n1-fixture/service/install/global/node_modules/aurotrone");
     const runner = nodeService ? "/old/node" : "/service/bin/bun";
     const target = await resolve(
       nodeService
@@ -214,7 +214,7 @@ it.each([
         : {
             ok: false,
             error: expect.stringContaining(
-              `Required: o@2027.1.0 Node >=26.12.1; detected: Node ${node}${nodeService ? " at /old/node" : ""}`,
+              `Required: aurotrone@2027.1.0 Node >=26.12.1; detected: Node ${node}${nodeService ? " at /old/node" : ""}`,
             ),
             failureFacts: [{ check: "node-runtime", code: "node-runtime-preflight" }],
           },

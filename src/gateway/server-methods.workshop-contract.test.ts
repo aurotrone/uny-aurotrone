@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
-import { resolveOPluginToolsForOptions } from "../agents/o-plugin-tools.js";
-import { finalizeOTools } from "../agents/o-tools.finalize.js";
+import { resolveAurotronePluginToolsForOptions } from "../agents/aurotrone-plugin-tools.js";
+import { finalizeAurotroneTools } from "../agents/aurotrone-tools.finalize.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
-import { loadOPlugins } from "../plugins/loader.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { loadAurotronePlugins } from "../plugins/loader.js";
 import {
   disposePluginRegistryInstances,
   resetPluginRuntimeStateForTest,
@@ -15,12 +15,12 @@ import { closeSkillsWatchers } from "../skills/runtime/refresh.js";
 import { workshopPluginConfig } from "../skills/test-support/workshop-config.test-support.js";
 import { shareCoreWithWorkshopPluginForTest } from "../skills/test-support/workshop-plugin.test-support.js";
 import { historicalWorkshopChangesSchema } from "../skills/test-support/workshop-schema.test-support.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { expectRpcFailure, expectRpcSuccess } from "./rpc-frame.test-support.js";
 import { handleGatewayRequest } from "./server-methods.js";
 import type { GatewayRequestOptions } from "./server-methods/types.js";
@@ -28,10 +28,10 @@ import type { GatewayRequestOptions } from "./server-methods/types.js";
 const skill =
   "---\nname: deploy-notes\ndescription: Prepare a deployment receipt.\n---\nKeep the signed receipt.\n";
 const reviewId = "11111111-1111-4111-8111-111111111111";
-let state: OTestState;
-let config: OConfig;
+let state: AurotroneTestState;
+let config: AurotroneConfig;
 let root: string;
-let registry: ReturnType<typeof loadOPlugins> | undefined;
+let registry: ReturnType<typeof loadAurotronePlugins> | undefined;
 
 type RequestOptions = GatewayRequestOptions;
 async function dispatch(
@@ -67,7 +67,7 @@ async function dispatch(
 }
 
 beforeEach(async () => {
-  state = await createOTestState({ prefix: "workshop-rpc-contract-" });
+  state = await createAurotroneTestState({ prefix: "workshop-rpc-contract-" });
   config = {
     agents: { ownership: "explicit", entries: { ops: { workspace: state.workspaceDir } } },
     skills: { load: { watch: false } },
@@ -78,7 +78,7 @@ beforeEach(async () => {
   };
   await state.writeConfig(config);
   await shareCoreWithWorkshopPluginForTest();
-  registry = loadOPlugins({ config, cache: false, activate: true });
+  registry = loadAurotronePlugins({ config, cache: false, activate: true });
   root = path.join(state.agentDir("ops"), "workshop-skills");
   await fs.mkdir(path.join(root, "deploy-notes"), { recursive: true });
   await fs.writeFile(path.join(root, "deploy-notes", "SKILL.md"), skill);
@@ -261,7 +261,7 @@ describe("Workshop through Gateway authorization and dispatch", () => {
     config = workshopPluginConfig({ autonomous: { mode: "auto" } }, config);
     setRuntimeConfigSnapshot(config);
     const agentSessionKey = "agent:ops:internal-session-effects:review";
-    const tools = resolveOPluginToolsForOptions({
+    const tools = resolveAurotronePluginToolsForOptions({
       resolvedConfig: config,
       options: {
         config,
@@ -278,7 +278,7 @@ describe("Workshop through Gateway authorization and dispatch", () => {
         assertInvocationCurrent: () => {},
       },
     });
-    const tool = finalizeOTools({
+    const tool = finalizeAurotroneTools({
       tools,
       config,
       hookAgentId: "ops",
@@ -383,9 +383,9 @@ describe("Workshop through Gateway authorization and dispatch", () => {
         skill.replace("Keep the signed receipt.", "Keep the original checklist."),
       );
     }
-    openOStateDatabase();
+    openAurotroneStateDatabase();
     await closeStateDatabaseForTest();
-    const db = new DatabaseSync(state.statePath("state", "o.sqlite"));
+    const db = new DatabaseSync(state.statePath("state", "aurotrone.sqlite"));
     try {
       db.exec("PRAGMA locking_mode=EXCLUSIVE; BEGIN EXCLUSIVE");
       db.exec(historicalWorkshopChangesSchema);

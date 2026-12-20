@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
 import type { MsgContext } from "../auto-reply/templating.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { logVerbose, shouldLogVerbose } from "../globals.js";
 import { createLazyRuntimeModule } from "../shared/lazy-runtime.js";
 import { isDeliverableMessageChannel } from "../utils/message-channel.js";
@@ -21,7 +21,7 @@ const TELEGRAM_TRANSCRIPT_ECHO_COMPLETION_RETENTION = {
 
 export async function sendTranscriptEcho(params: {
   ctx: MsgContext;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   transcript: string;
   format?: string;
   logSuccess?: boolean;

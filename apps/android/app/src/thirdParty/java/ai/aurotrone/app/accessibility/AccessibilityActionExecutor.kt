@@ -1,4 +1,4 @@
-package ai.o.app.accessibility
+package ai.aurotrone.app.accessibility
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
@@ -96,14 +96,14 @@ internal class AccessibilityServiceDisabledException(
 ) : IllegalStateException(message)
 
 class AccessibilityActionExecutor internal constructor(
-  private val connectionProvider: () -> AccessibilityServiceConnection<OAccessibilityService> = {
-    OAccessibilityService.connection.value
+  private val connectionProvider: () -> AccessibilityServiceConnection<AurotroneAccessibilityService> = {
+    AurotroneAccessibilityService.connection.value
   },
-  private val captureSnapshot: (OAccessibilityService) -> AccessibilitySnapshotCapture =
+  private val captureSnapshot: (AurotroneAccessibilityService) -> AccessibilitySnapshotCapture =
     AccessibilitySnapshotter()::capture,
-  private val foregroundPackageProvider: (OAccessibilityService) -> String? =
-    OAccessibilityService::foregroundPackageName,
-  private val uiEpochProvider: () -> Long = { OAccessibilityService.uiEpoch },
+  private val foregroundPackageProvider: (AurotroneAccessibilityService) -> String? =
+    AurotroneAccessibilityService::foregroundPackageName,
+  private val uiEpochProvider: () -> Long = { AurotroneAccessibilityService.uiEpoch },
 ) : AutoCloseable {
   private val generationLock = Any()
   private var closed = false
@@ -237,7 +237,7 @@ class AccessibilityActionExecutor internal constructor(
   }
 
   private fun actionPreflight(
-    service: OAccessibilityService,
+    service: AurotroneAccessibilityService,
     coordinates: Boolean,
   ): ActionResult? {
     val expectedPackage = generation.packageName
@@ -297,7 +297,7 @@ class AccessibilityActionExecutor internal constructor(
   }
 
   private suspend fun dispatchGesture(
-    service: OAccessibilityService,
+    service: AurotroneAccessibilityService,
     gesture: GestureDescription,
   ): ActionResult =
     withTimeoutOrNull(GESTURE_RESULT_TIMEOUT_MS) {
@@ -325,7 +325,7 @@ class AccessibilityActionExecutor internal constructor(
     )
 
   private fun performGlobalAction(
-    service: OAccessibilityService,
+    service: AurotroneAccessibilityService,
     name: GlobalActionName,
   ): ActionResult =
     if (runCatching { service.performGlobalAction(name.actionId) }.getOrDefault(false)) {

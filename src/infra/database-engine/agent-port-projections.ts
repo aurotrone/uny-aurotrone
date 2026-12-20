@@ -14,7 +14,7 @@ import {
   selectSessionTranscriptProjectionReadSelection,
 } from "../../config/sessions/session-transcript-projection-rebuild.js";
 import { TRANSCRIPT_INSERT_BATCH_SIZE } from "../../config/sessions/transcript-payload.js";
-import { SESSION_USAGE_TABLES } from "../../state/o-agent-session-usage-schema.js";
+import { SESSION_USAGE_TABLES } from "../../state/aurotrone-agent-session-usage-schema.js";
 import type { PortEndpoint } from "./port-types.js";
 
 const POSTGRES_TRANSCRIPT_NAVIGATION_SQL = [

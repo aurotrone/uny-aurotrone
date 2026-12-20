@@ -18,7 +18,7 @@ const suite = createControlUiE2eSuite({
   },
 });
 type TalkWindow = Window & {
-  oVideoTalkE2e?: {
+  aurotroneVideoTalkE2e?: {
     dataChannelCreated: boolean;
     peer: { connectionState: string; channel: EventTarget };
   };
@@ -48,7 +48,7 @@ suite.define(() => {
       const stopVoice = page.getByRole("button", { name: "Stop voice input" });
       const openAudio = () =>
         page.waitForFunction(() => {
-          const current = (window as TalkWindow).oVideoTalkE2e;
+          const current = (window as TalkWindow).aurotroneVideoTalkE2e;
           return (
             current?.dataChannelCreated &&
             current.peer.connectionState !== "closed" &&
@@ -159,7 +159,7 @@ suite.define(() => {
         const liveVoice = page.locator("section.settings-section", {
           has: page.getByRole("heading", { name: "Live voice", exact: true }),
         });
-        const trigger = liveVoice.locator("o-select-picker .picker-select__trigger").first();
+        const trigger = liveVoice.locator("aurotrone-select-picker .picker-select__trigger").first();
         const customProvider = liveVoice.getByRole("textbox", { name: "Provider", exact: true });
         await expect.poll(() => trigger.textContent()).toContain("Custom…");
         await expect.poll(() => customProvider.inputValue()).toBe(provider);
@@ -212,7 +212,7 @@ suite.define(() => {
         talk: { realtime: { speakerVoice: "alloy" } },
       });
       await expect
-        .poll(() => page.locator("o-settings-save-indicator").textContent())
+        .poll(() => page.locator("aurotrone-settings-save-indicator").textContent())
         .toContain("Apply changes");
       await page.reload();
       await expect.poll(() => voice.inputValue()).toBe("alloy");

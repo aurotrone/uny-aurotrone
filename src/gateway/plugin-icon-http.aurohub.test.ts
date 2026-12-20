@@ -49,7 +49,7 @@ const publisherUrl = "https://cdn.example.test/publisher.png";
 const metadataUrl = "https://aurohub.ai/api/v1/packages/%40acme%2Fcalendar";
 const realFetch = globalThis.fetch;
 const fixtureDirs = useAutoCleanupTempDirTracker(afterAll);
-const iconFixtureDir = fixtureDirs.make("o-plugin-aurohub-icon-");
+const iconFixtureDir = fixtureDirs.make("aurotrone-plugin-aurohub-icon-");
 const localIconPath = path.join(iconFixtureDir, "icon.png");
 const localSource = { kind: "file", path: localIconPath, rootPath: iconFixtureDir };
 const imageResult = { buffer: PNG_BYTES, contentType: "image/png" };
@@ -94,7 +94,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 async function request(method = "GET") {
-  const response = await fetch(`http://127.0.0.1:${port}/__o__/plugin-icon/calendar`, {
+  const response = await fetch(`http://127.0.0.1:${port}/__aurotrone__/plugin-icon/calendar`, {
     method,
     headers: { Authorization: "Bearer test-token" },
   });

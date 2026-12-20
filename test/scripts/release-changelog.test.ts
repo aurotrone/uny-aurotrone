@@ -12,8 +12,8 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const current =
   "## 2026.9.4\n\n### Highlights\n\nText.\n\n```md\n## 2099.1.1\n```\n\n### Complete contribution record\n\nAudited range abc..def.\n- **PR #12** Thanks @human.\n\n";
 const old = "## 2026.8.1\n\nOld notes without a contribution record.\n";
-const entry = "CHANGELOG.md";
-const recordFile = "CHANGELOG.md2026.9.4.md";
+const entry = "CHANGELOG/2026.9.4.md";
+const recordFile = "CHANGELOG/records/2026.9.4.md";
 function fixture(content: string | null = `# Changelog\n\n${current}${old}`, split = false) {
   const rootDir = tempDirs.make("release-changelog-test-");
   const file = (name: string) => path.join(rootDir, name);
@@ -58,7 +58,7 @@ test("duplicate historical sections are retained together but never silently sel
   const f = fixture(`# Changelog\n\n${old}${old}`);
   assert.throws(() => f.load("2026.8.1"), /Ambiguous/u);
   assert.equal(changelog.splitChangelog(f).duplicates, 1);
-  assert.equal(f.read("CHANGELOG.md"), old + old);
+  assert.equal(f.read("CHANGELOG/2026.8.1.md"), old + old);
   assert.equal((changelog.loadChangelogCollection(f).match(/^## /gmu) ?? []).length, 2);
   assert.throws(() => changelog.findReleaseChangelog({ ...f, version: "2026.8.1" }), /Ambiguous/u);
   assert.throws(() => f.save(old, "2026.8.1"), /Ambiguous/u);
@@ -71,11 +71,11 @@ test("initial generation updates its record, protects mirrors and refuses legacy
   changelog.splitChangelog(f);
   f.save(current.replace("PR #12", "PR #13"));
   assert.match(f.load().record ?? "", /PR #13/u);
-  assert.equal(f.read("CHANGELOG.md"), old);
+  assert.equal(f.read("CHANGELOG/2026.8.1.md"), old);
   const frozenRecord = f.read(recordFile);
   f.write(
     entry,
-    '<!-- o-docs-mirror-v1 {"version":"2026.9.4"} -->\n## 2026.9.4\n\nDocs prose.\n',
+    '<!-- aurotrone-docs-mirror-v1 {"version":"2026.9.4"} -->\n## 2026.9.4\n\nDocs prose.\n',
   );
   assert.equal(f.load().format, "docs-mirror");
   changelog.checkChangelogLayout(f);
@@ -88,10 +88,10 @@ test("missing entries, conflicts, path traversal and symlinks fail at the owner"
     (f) => fs.unlinkSync(f.file(recordFile)),
     (f, record) => f.write(recordFile, record.replace("PR #12", "PR #99")),
     (f, record) => f.write(recordFile, record.replace("2026.9.4", "2026.1.1")),
-    (f, record) => f.write("CHANGELOG.md2026.1.1.md", record.replace("2026.9.4", "2026.1.1")),
+    (f, record) => f.write("CHANGELOG/records/2026.1.1.md", record.replace("2026.9.4", "2026.1.1")),
     (f) => {
       fs.unlinkSync(f.file(recordFile));
-      f.write(entry, "<!-- o-docs-mirror-v1 {} -->\n## 2026.9.4\n\nDocs prose.\n");
+      f.write(entry, "<!-- aurotrone-docs-mirror-v1 {} -->\n## 2026.9.4\n\nDocs prose.\n");
     },
   ];
   for (const damage of damageCases) {
@@ -109,7 +109,7 @@ test("missing entries, conflicts, path traversal and symlinks fail at the owner"
   f.write("CHANGELOG.md", current);
   assert.throws(() => f.load(), /Conflicting/u);
   f.write("CHANGELOG.md", "# Changelog\n");
-  fs.symlinkSync(f.file("CHANGELOG.md"), f.file("CHANGELOG.md"));
+  fs.symlinkSync(f.file("CHANGELOG.md"), f.file("CHANGELOG/2026.1.1.md"));
   assert.throws(() => changelog.findReleaseChangelog({ ...f, version: "2026.9.4" }), /symlink/u);
 });
 
@@ -121,10 +121,10 @@ test("Unreleased fallback and path classification preserve candidate boundaries"
   assert.equal(f.load("Unreleased").version, "2026.9.5");
   assert.equal(changelog.isReleaseChangelogPath(recordFile, { version: "v2026.9.4" }), true);
   assert.equal(
-    changelog.isReleaseChangelogPath("CHANGELOG.md", { version: "2026.9.4" }),
+    changelog.isReleaseChangelogPath("CHANGELOG/2026.9.3.md", { version: "2026.9.4" }),
     false,
   );
-  assert.equal(changelog.isReleaseChangelogPath("CHANGELOG.md"), false);
+  assert.equal(changelog.isReleaseChangelogPath("CHANGELOG/arbitrary.md"), false);
 });
 
 describe("release docs mirrors", () => {
@@ -134,7 +134,7 @@ describe("release docs mirrors", () => {
 
   function mirrorFixture() {
     const f = fixture(null);
-    for (const dir of ["docs/releases", "CHANGELOG.md"]) {
+    for (const dir of ["docs/releases", "CHANGELOG/records"]) {
       fs.mkdirSync(f.file(dir), { recursive: true });
     }
     f.write(
@@ -154,7 +154,7 @@ describe("release docs mirrors", () => {
 
   it("retains prose, credits, tables, images and code while flattening wrappers and links", () => {
     const preserved = [
-      "- Exact credit [#42](https://github.com/aurotrone/aurotrone/pull/42). Thanks @alice, @aarav.",
+      "- Exact credit [#42](https://github.com/aurotrone/aurotrone/pull/42). Thanks @alice, @aurotrone.",
       "| A | B |\n| --- | --- |\n| exact | cells |",
       '```md\n<Accordion title="example">\n[local](/do-not-change)\n```',
       "`<Widget> [inline](/unchanged)` and `<Note>\n[split](/unchanged) </Note>`.",
@@ -176,12 +176,12 @@ describe("release docs mirrors", () => {
       ...preserved,
       "##### Keep **this** wording",
       "###### Sources and complete change list",
-      "![original alt](https://docs.o.ai/images/example.png)",
-      "[install](https://docs.o.ai/install/node#help)",
-      "[relative](https://docs.o.ai/guide)",
-      "[section](https://docs.o.ai/releases/2026.9.4#source)",
+      "![original alt](https://docs.aurotrone.ai/images/example.png)",
+      "[install](https://docs.aurotrone.ai/install/node#help)",
+      "[relative](https://docs.aurotrone.ai/guide)",
+      "[section](https://docs.aurotrone.ai/releases/2026.9.4#source)",
       "> **Warning**\n> \n> Keep the warning.",
-      '[ref]: https://docs.o.ai/install/node "Keep title"',
+      '[ref]: https://docs.aurotrone.ai/install/node "Keep title"',
     ]) {
       expect(result).toContain(text);
     }
@@ -192,7 +192,7 @@ describe("release docs mirrors", () => {
     f.write(recordFile, "Frozen original record.\n");
     const input = [
       "# Release title",
-      `AI agents and tools can read these release notes as [plain Markdown](https://raw.githubusercontent.com/o/o/main/CHANGELOG/${version}.md).`,
+      `AI agents and tools can read these release notes as [plain Markdown](https://raw.githubusercontent.com/aurotrone/aurotrone/main/CHANGELOG/${version}.md).`,
       "## Messaging",
       "- First reader-facing fix.",
       '  <details class="release-source-inline release-source-toggle" id="first">\n  <summary>More details</summary>',
@@ -212,12 +212,12 @@ describe("release docs mirrors", () => {
       [
         `## ${version}\n`,
         "### Release title\n",
-        `For formatted release notes, [read this release on the docs site](https://docs.o.ai/releases/${version}).\n`,
+        `For formatted release notes, [read this release on the docs site](https://docs.aurotrone.ai/releases/${version}).\n`,
         "#### Messaging\n",
         "- First reader-facing fix.",
         "  [#42](https://github.com/aurotrone/aurotrone/pull/42). Thanks to [@alice](https://github.com/alice).",
         "- Second reader-facing fix.",
-        "  [Guide](https://docs.o.ai/channels/example) and `literal` remain in order.",
+        "  [Guide](https://docs.aurotrone.ai/channels/example) and `literal` remain in order.",
         "",
       ].join("\n"),
     );
@@ -275,7 +275,7 @@ describe("release docs mirrors", () => {
     f.write(source, "---\ntitle: Landing\n---\n\n[Part](./part.md) - Exact navigation.\n");
     f.write(other, "---\ntitle: Part\n---\n\nFinal complete list.\n");
     const result = f.render([source, other]);
-    expect(result).toContain("[Part](https://docs.o.ai/releases/part) - Exact navigation.");
+    expect(result).toContain("[Part](https://docs.aurotrone.ai/releases/part) - Exact navigation.");
     expect(result.indexOf("### Landing")).toBeLessThan(result.indexOf("### Part"));
     expect(result).toContain("Final complete list.");
     const metadata = docs.parseReleaseDocsMirror(result);
@@ -292,7 +292,7 @@ describe("release docs mirrors", () => {
     const f = mirrorFixture();
     const output = f.file(`CHANGELOG/${version}.md`);
     fs.writeFileSync(output, f.render());
-    f.write("CHANGELOG.md", "## 2026.8.1\n\nHistorical prose.\n");
+    f.write("CHANGELOG/2026.8.1.md", "## 2026.8.1\n\nHistorical prose.\n");
     expect(f.check()).toEqual([version]);
     fs.appendFileSync(output, "Edited independently.\n");
     expect(() => f.check()).toThrow(/stale or differs/);

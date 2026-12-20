@@ -1,8 +1,8 @@
 import type { EventEmitter } from "node:events";
 
-const CHANNEL_MARKER = Symbol.for("o.node-host.launcher-channel");
-const CHILD_MARKER = Symbol.for("o.node-host.launcher-child");
-const MANAGED_STATE_MARKER = Symbol.for("o.node-host.managed-state-path");
+const CHANNEL_MARKER = Symbol.for("aurotrone.node-host.launcher-channel");
+const CHILD_MARKER = Symbol.for("aurotrone.node-host.launcher-child");
+const MANAGED_STATE_MARKER = Symbol.for("aurotrone.node-host.managed-state-path");
 
 type LauncherChannel = EventEmitter & {
   connected: boolean;
@@ -69,13 +69,13 @@ function sendLauncherMessage(message: object): Promise<void> {
 
 export async function notifyNodeHostLauncherReady(version: string): Promise<void> {
   if (isNodeHostLauncherChild()) {
-    await sendLauncherMessage({ type: "o.node.ready", version });
+    await sendLauncherMessage({ type: "aurotrone.node.ready", version });
   }
 }
 
 export async function setNodeHostLauncherRestartArguments(argv: string[]): Promise<void> {
   if (isNodeHostLauncherChild()) {
-    await sendLauncherMessage({ type: "o.node.restart-args", argv });
+    await sendLauncherMessage({ type: "aurotrone.node.restart-args", argv });
   }
 }
 
@@ -84,8 +84,8 @@ export function requestNodeHostLauncherBootstrap(params: {
   env: NodeJS.ProcessEnv;
 }): Promise<void> {
   return requestLauncherReply(
-    { type: "o.node.bootstrap", ...params },
-    "o.node.bootstrap-result",
+    { type: "aurotrone.node.bootstrap", ...params },
+    "aurotrone.node.bootstrap-result",
   );
 }
 
@@ -94,8 +94,8 @@ export function requestNodeHostLauncherRestart(params: {
   version: string;
 }): Promise<void> {
   return requestLauncherReply(
-    { type: "o.node.restart", ...params },
-    "o.node.restart-result",
+    { type: "aurotrone.node.restart", ...params },
+    "aurotrone.node.restart-result",
   );
 }
 

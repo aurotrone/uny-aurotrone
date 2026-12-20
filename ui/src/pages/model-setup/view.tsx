@@ -573,7 +573,7 @@ export function ModelSetupView(props: ModelSetupViewProps): JSX.Element {
         <FirstRunSummary {...props} />
       </Show>
       <Show when={props.discoveryOpen && !wizardOpen()}>
-        <o-modal-dialog
+        <aurotrone-modal-dialog
           ref={(element) => props.onWizardDialog?.(element)}
           label={t("modelSetup.discovery.title")}
           onModal-cancel={() => props.onClose?.()}
@@ -598,7 +598,7 @@ export function ModelSetupView(props: ModelSetupViewProps): JSX.Element {
             </div>
             <div class="oc-dialog__body model-setup-wizard__body">{content}</div>
           </div>
-        </o-modal-dialog>
+        </aurotrone-modal-dialog>
       </Show>
       <div class="model-setup__dialogs" onModal-cancel={(event: Event) => event.preventDefault()}>
         <ModelSetupWizard

@@ -1,5 +1,5 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import { buildProviderStreamFamilyHooks } from "o/plugin-sdk/provider-stream-family";
+import { buildProviderStreamFamilyHooks } from "aurotrone/plugin-sdk/provider-stream-family";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { runExtraParamsPayloadCase } from "./embedded-agent-runner-extraparams.test-support.js";
 import { testing as extraParamsTesting } from "./embedded-agent-runner/extra-params.test-support.js";

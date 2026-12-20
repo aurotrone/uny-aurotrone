@@ -1,7 +1,7 @@
 import type { ApiKeyCredential } from "../../../agents/auth-profiles/types.js";
 import { formatCliCommand } from "../../../cli/command-format.js";
 import { quoteCliArg } from "../../../cli/quote-cli-arg.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { hasConfiguredSecretInput, type SecretInput } from "../../../config/types.secrets.js";
 import { formatErrorMessage } from "../../../infra/errors.js";
 import { resolveManifestDeprecatedProviderAuthChoice } from "../../../plugins/provider-auth-choices.js";
@@ -31,13 +31,13 @@ import { resolveNonInteractiveApiKey } from "../api-keys.js";
 import { applyNonInteractivePluginProviderChoice } from "./auth-choice.plugin-providers.js";
 
 export async function applyNonInteractiveAuthChoice(params: {
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   authChoice: AuthChoice;
   opts: OnboardOptions;
   runtime: RuntimeEnv;
-  baseConfig: OConfig;
+  baseConfig: AurotroneConfig;
   target: OnboardingAgentTarget;
-}): Promise<OConfig | null> {
+}): Promise<AurotroneConfig | null> {
   const { opts, runtime, baseConfig } = params;
   const reject = (message: string): null => {
     rejectOnboardingOption(opts, runtime, message);

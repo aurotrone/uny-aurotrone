@@ -7,9 +7,9 @@ import {
 } from "../../test/helpers/sqlite-parent-observer.js";
 import { trackSqliteStatementExecutions } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { deriveDeliveryQueueRetentionColumns } from "./delivery-queue-retention-columns.js";
 import { promoteDeliveryQueueEntryPlatformSendInDatabase } from "./delivery-queue-sqlite-claim.kernel.js";
@@ -36,14 +36,14 @@ import {
   claimDeliveryQueueEntryForTest,
   renewDeliveryQueueEntryLeaseForTest,
 } from "./outbound/delivery-queue.test-helpers.js";
-import { resolvePreferredOTmpDir } from "./tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
 
 describe("delivery-queue-sqlite corrupt JSON resilience", () => {
   let stateDir: string;
   let tmpDir: string;
   const QUEUE = "test-q";
   const openTestDatabase = () =>
-    openOStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
+    openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
   const boundedCronRetention = {
     idPrefix: "cron-direct-delivery:v1:",
     maxAgeMs: 24 * 60 * 60_000,
@@ -51,13 +51,13 @@ describe("delivery-queue-sqlite corrupt JSON resilience", () => {
   } as const;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(resolvePreferredOTmpDir(), "o-dq-case-"));
+    tmpDir = fs.mkdtempSync(path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-dq-case-"));
     stateDir = path.join(tmpDir, "state");
     fs.mkdirSync(stateDir, { recursive: true });
   });
 
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 

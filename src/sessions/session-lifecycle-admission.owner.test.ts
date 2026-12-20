@@ -10,7 +10,7 @@ it("captures acquired owners without waiting for pending successors", async () =
   const scope = "store-named-owner";
   const identities = ["agent:main:named-owner", "session-named-owner"];
   const target = targetFrom({ scope, identities });
-  const owner = Symbol.for("o.test.namedSessionWorkAdmissionOwner");
+  const owner = Symbol.for("aurotrone.test.namedSessionWorkAdmissionOwner");
   const unrelated = await beginSessionEffect({ scope, identities, assertAllowed: () => {} });
   const startedGate = createEnteredGate();
   const admissionPromise = beginSessionEffect({

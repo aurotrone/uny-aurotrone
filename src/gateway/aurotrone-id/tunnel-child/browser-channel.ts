@@ -1,7 +1,7 @@
 import type {
   Bytes,
   IrohEndpointKey,
-} from "../../../../packages/o-id-protocol/src/index.js";
+} from "../../../../packages/aurotrone-id-protocol/src/index.js";
 import {
   CHANNEL_BYTES,
   isChannelBytes,

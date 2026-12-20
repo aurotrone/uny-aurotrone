@@ -41,21 +41,21 @@ import { resolveInitialThinkLevel } from "./run/runtime-resolution.js";
 import { mapThinkingLevel, mapThinkingLevelForProvider } from "./utils.js";
 
 const k3Profiles = [
-  { modelId: "kimi-k3", profileId: "o/moonshot-kimi-k3" },
-  { modelId: "kimi-k3.1-pro", profileId: "o/moonshot-kimi-k3-1-pro" },
-  { modelId: "kimi-k3.1-pro-highspeed", profileId: "o/moonshot-kimi-k3-1-pro" },
+  { modelId: "kimi-k3", profileId: "aurotrone/moonshot-kimi-k3" },
+  { modelId: "kimi-k3.1-pro", profileId: "aurotrone/moonshot-kimi-k3-1-pro" },
+  { modelId: "kimi-k3.1-pro-highspeed", profileId: "aurotrone/moonshot-kimi-k3-1-pro" },
 ];
 
 const requiredProfiles = [
   ...k3Profiles.map(({ modelId, profileId }) => ({ modelId, profileId, level: "max" as const })),
   {
     modelId: "kimi-k2.7-code",
-    profileId: "o/moonshot-kimi-k2-7-code",
+    profileId: "aurotrone/moonshot-kimi-k2-7-code",
     level: "low" as const,
   },
   {
     modelId: "kimi-k2.7-code-highspeed",
-    profileId: "o/moonshot-kimi-k2-7-code",
+    profileId: "aurotrone/moonshot-kimi-k2-7-code",
     level: "low" as const,
   },
 ];
@@ -78,12 +78,12 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 
 beforeEach(() => {
   clearPluginMetadataLifecycleCaches();
-  const root = tempDirs.make("o-moonshot-profile-");
+  const root = tempDirs.make("aurotrone-moonshot-profile-");
   const bundled = path.join(root, "bundled");
   const plugin = path.join(bundled, "moonshot");
   const source = path.resolve(import.meta.dirname, "../../../extensions/moonshot");
   fs.mkdirSync(plugin, { recursive: true });
-  for (const file of ["o.plugin.json", "package.json"]) {
+  for (const file of ["aurotrone.plugin.json", "package.json"]) {
     fs.copyFileSync(path.join(source, file), path.join(plugin, file));
   }
   for (const entry of ["index.ts", "provider-discovery.ts"]) {

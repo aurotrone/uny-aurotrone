@@ -33,7 +33,7 @@ async function rawDraftRecords(page: Page, scopes: readonly TestDraftScope[], ex
   >('import("/src/lib/chat/control-ui-database.runtime.ts")');
   return page.evaluate(
     async ({ draftScopes, markExpired, helpers: { requestResult, transactionComplete } }) => {
-      const database = await requestResult(indexedDB.open("o-control-ui"));
+      const database = await requestResult(indexedDB.open("aurotrone-control-ui"));
       const transaction = database.transaction(
         "composerDrafts",
         markExpired ? "readwrite" : "readonly",
@@ -136,7 +136,7 @@ suite.define(() => {
       await reopened.addInitScript(() => {
         const blockedTransactions = new WeakSet<IDBTransaction>();
         const probe = { blockedCompletions: 0 };
-        Object.defineProperty(globalThis, "oDraftExpiryProbe", { value: probe });
+        Object.defineProperty(globalThis, "aurotroneDraftExpiryProbe", { value: probe });
         const originalOpenCursor = Object.getOwnPropertyDescriptor(
           IDBObjectStore.prototype,
           "openCursor",
@@ -196,9 +196,9 @@ suite.define(() => {
             () =>
               (
                 globalThis as typeof globalThis & {
-                  oDraftExpiryProbe?: { blockedCompletions: number };
+                  aurotroneDraftExpiryProbe?: { blockedCompletions: number };
                 }
-              ).oDraftExpiryProbe?.blockedCompletions ?? 0,
+              ).aurotroneDraftExpiryProbe?.blockedCompletions ?? 0,
           ),
         )
         .toBe(1);
@@ -268,7 +268,7 @@ suite.define(() => {
           },
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, ordinary));
-        const activePane = page.locator('o-chat-pane[aria-hidden="false"]');
+        const activePane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
         const composer = activePane.getByRole("textbox", { name: "Chat composer" });
         await composer.fill("Ordinary unsent draft");
         await waitForCommittedComposerDraft(
@@ -300,7 +300,7 @@ suite.define(() => {
         const admission = await page.evaluate(
           ({ queuePersistence, outbox, sessionKey }) => {
             const pane = document.querySelector<HTMLElement & { state: ChatPageHost }>(
-              'o-chat-pane[aria-hidden="false"]',
+              'aurotrone-chat-pane[aria-hidden="false"]',
             );
             const state = pane?.state;
             if (
@@ -359,7 +359,7 @@ suite.define(() => {
         });
         await page.waitForFunction((sessionKey) => {
           const pane = document.querySelector<HTMLElement & { state?: ChatPageHost }>(
-            'o-chat-pane[aria-hidden="false"]',
+            'aurotrone-chat-pane[aria-hidden="false"]',
           );
           return (
             pane?.state?.sessionKey === sessionKey &&

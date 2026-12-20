@@ -20,9 +20,9 @@ import { createEmptyPluginRegistry } from "../registry-empty.js";
 import { registrationFixture } from "../registry-registration.test-support.js";
 import { setActivePluginRegistry, waitForPluginRegistryRetirement } from "../runtime.js";
 import { getPluginRuntimeGatewayRequestScope } from "../runtime/gateway-request-scope.js";
-import type { OPluginApi } from "../types.js";
+import type { AurotronePluginApi } from "../types.js";
 
-type Subscription = Parameters<OPluginApi["registerAgentEventSubscription"]>[0];
+type Subscription = Parameters<AurotronePluginApi["registerAgentEventSubscription"]>[0];
 function subscribe(options: Omit<Subscription, "id" | "handle">) {
   const handle = vi.fn<Subscription["handle"]>();
   const { register, registry } = registrationFixture();

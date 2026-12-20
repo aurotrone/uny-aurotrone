@@ -19,7 +19,7 @@ Prefer config that was already passed into the call path, for example `api.confi
 | Long-lived handler with no config       | `api.runtime.config.current()` (readonly), or `current({ clone: true })` for a mutable copy that keeps resolved-secret metadata |
 | Tool factory                            | `ctx.runtimeConfig`; use `ctx.getRuntimeConfig()` inside `execute` when config can change later                                 |
 | Request handler or process boundary     | `context.getRuntimeConfig()` or `getRuntimeConfig()`                                                                            |
-| Long-lived channel monitor              | `createRuntimeConfigReader(cfg)` from `o/plugin-sdk/runtime-config-snapshot`, created once; read once per turn           |
+| Long-lived channel monitor              | `createRuntimeConfigReader(cfg)` from `aurotrone/plugin-sdk/runtime-config-snapshot`, created once; read once per turn           |
 | Helper that may receive a file snapshot | `selectApplicableRuntimeConfig()` before reading credentials                                                                    |
 
 Do not call `loadConfig()` from long-lived runtime code. Provider and channel
@@ -35,9 +35,9 @@ Persist changes with `api.runtime.config.mutateConfigFile(...)` or `api.runtime.
 
 The helpers return `afterWrite` and a typed `followUp` summary. The Gateway decides when the restart happens. Owner-authorized commands pass their captured `ctx.assertOwnerCurrent` as `writeOptions.assertCurrent`, not an earlier `senderIsOwner` boolean.
 
-For direct SDK imports, use `config-contracts` for types, `runtime-config-snapshot` for the current snapshot, and `config-mutation` for writes. `o/plugin-sdk/config-runtime` is not available. With `config-mutation`, pass an edited source snapshot as `sourceConfig` to `replaceConfigFile` with its `snapshot`, `baseHash`, `writeOptions`, and `afterWrite`; runtime-derived replacements use `nextConfig`. `updateConfig` returns the config its mutator produced and keeps environment references when writing.
+For direct SDK imports, use `config-contracts` for types, `runtime-config-snapshot` for the current snapshot, and `config-mutation` for writes. `aurotrone/plugin-sdk/config-runtime` is not available. With `config-mutation`, pass an edited source snapshot as `sourceConfig` to `replaceConfigFile` with its `snapshot`, `baseHash`, `writeOptions`, and `afterWrite`; runtime-derived replacements use `nextConfig`. `updateConfig` returns the config its mutator produced and keeps environment references when writing.
 
-Use `createPluginConfigParser(pluginId, parse)` from `o/plugin-sdk/plugin-config-runtime`
+Use `createPluginConfigParser(pluginId, parse)` from `aurotrone/plugin-sdk/plugin-config-runtime`
 when a pure plugin-config parser runs repeatedly. It caches a frozen result per
 published config revision or deeply frozen input. The parser must return a new
 JSON value without mutating its input. Errors propagate and are not cached.
@@ -55,7 +55,7 @@ behavior under a broader no-op prefix.
 
 ### Runtime execution profile
 
-`getRuntimeExecutionProfile()` from `o/plugin-sdk/runtime-env` returns
+`getRuntimeExecutionProfile()` from `aurotrone/plugin-sdk/runtime-env` returns
 `dynamic-execution` for Node/Bun installations and JIT/bytecode standalone hosts,
 or `embedded-aot` for an AOT standalone. It is fixed for the process.
 
@@ -70,19 +70,19 @@ code-generation restrictions and unavailable AOT modules. See
 
 ### Process and network utilities
 
-**Async work** (`o/plugin-sdk/concurrency-runtime`)
+**Async work** (`aurotrone/plugin-sdk/concurrency-runtime`)
 
 - `getAsyncWorkSignal()` returns the active host work scope's cancellation signal, or `undefined` outside one. Pass it to cancellable reads and check it before publishing results.
 - `runInDetachedAsyncContext` starts work outside the caller's async context, for a long-lived listener that would otherwise inherit its startup caller's finished scope. It grants no authority.
 
 **Proxies.** For libraries that accept a Node HTTP agent, use `createNodeProxyAgent` from
-`o/plugin-sdk/fetch-runtime`. With `mode: "env"`, supply `targetUrl` for a
+`aurotrone/plugin-sdk/fetch-runtime`. With `mode: "env"`, supply `targetUrl` for a
 fixed destination, or omit it when the library selects destinations itself; that
 form evaluates `NO_PROXY` for every request, including redirects. Call
 `agent?.destroy()` when the connection closes. Undici dispatchers go in fetch's
 `dispatcher` option, not Node's `agent`.
 
-**Exec policy.** Import `execPolicy` from `o/plugin-sdk/agent-harness-runtime`:
+**Exec policy.** Import `execPolicy` from `aurotrone/plugin-sdk/agent-harness-runtime`:
 
 - `execPolicy.resolveExecModePolicy({ mode, security, ask })` returns the mode, security, ask, and auto-review settings.
 - `execPolicy.minSecurity(a, b)` returns the more restrictive security value, and `execPolicy.maxAsk(a, b)` the stronger approval requirement.
@@ -91,7 +91,7 @@ These replace the `minSecurity`, `maxAsk`, `resolveExecModeFromPolicy`,
 `resolveExecPolicyForMode`, and `resolveExecModePolicy` exports from
 `infra-runtime`.
 
-**Processes** (`o/plugin-sdk/process-runtime`)
+**Processes** (`aurotrone/plugin-sdk/process-runtime`)
 
 | Helper                              | Use                                                                                                                                                                                                                                                                                                                                                        |
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -107,14 +107,14 @@ These replace the `minSecurity`, `maxAsk`, `resolveExecModeFromPolicy`,
 | `SUPERVISOR_HINT_ENV_VARS`          | Remove these from the environment of an isolated Gateway child your plugin owns, after applying overrides. Otherwise the parent's supervisor claims the child's restarts.                                                                                                                                                                                  |
 
 Sandbox command adapters use the per-stream output limit
-`SANDBOX_COMMAND_MAX_BUFFER_BYTES` from `o/plugin-sdk/sandbox`.
+`SANDBOX_COMMAND_MAX_BUFFER_BYTES` from `aurotrone/plugin-sdk/sandbox`.
 
 **Worker and child entries** (same subpath). Keep each worker in its own entry
 module; do not pass source with `eval: true`.
 
 | Case                                  | Resolver                                                                                                                                                                   |
 | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bundled plugin worker or child        | `createPluginRuntimeProcessEntrypoint(name, import.meta.url)`, then `resolveRuntimeWorkerUrl(entry)`. Package `o.build.workerEntries` must match the host manifest. |
+| Bundled plugin worker or child        | `createPluginRuntimeProcessEntrypoint(name, import.meta.url)`, then `resolveRuntimeWorkerUrl(entry)`. Package `aurotrone.build.workerEntries` must match the host manifest. |
 | Third-party plugin                    | `resolveRuntimeWorkerUrl` with an explicit descriptor                                                                                                                      |
 | Declared entry in an Aurotrone package | `resolvePackageRuntimeProcessEntrypointUrl(name, packageRoot)`, then `resolveRuntimeWorkerArgv`                                                                            |
 | Dependency-owned child program        | `resolveRuntimeDependencyEntrypointUrl(name, import.meta.url)`. Its dependencies are not embedded in a standalone executable.                                              |
@@ -141,12 +141,12 @@ a numeric limit for older hosts.
 
 **Presentation.** Channel plugins that deliver agent replies directly can call
 `renderPresentationForDelivery(handler, payload)` from
-`o/plugin-sdk/interactive-runtime` at delivery, after modifying hooks.
+`aurotrone/plugin-sdk/interactive-runtime` at delivery, after modifying hooks.
 Supply the channel's `presentationCapabilities` and `renderPresentation`
 callback, which receives the adapted payload and, as its second argument, the
 original presentation for full-text fallbacks.
 
-**Errors** (`o/plugin-sdk/error-runtime`)
+**Errors** (`aurotrone/plugin-sdk/error-runtime`)
 
 - Call `materializeErrorStack(error)` before keeping an error in a cache, field, or abort signal, so request data can be released.
 - `attachErrorDiagnostic(error, text)` adds an operator diagnostic without changing the error's identity, message, or classification. Mask opaque credentials first; the helper also redacts recognized secrets and keeps at most 2,048 characters.
@@ -163,7 +163,7 @@ mark their authenticated sender as owner. Other turns run as guests.
 `options.toolBindings` may scope only tools declared in `contracts.tools`. The
 public `agentCommandFromIngress` helper never accepts an owner claim.
 
-`consultRealtimeVoiceAgent` from `o/plugin-sdk/realtime-voice` accepts
+`consultRealtimeVoiceAgent` from `aurotrone/plugin-sdk/realtime-voice` accepts
 `runner: "agent-turn"` to run the consult as a turn of the consult session, with
 the agent's runtime selection, fallbacks, and tool policy. The default
 `runner: "embedded"` runs `runEmbeddedAgent` on the given provider and model. Pass
@@ -173,8 +173,8 @@ the owner list, and set `true` only for an authenticated owner. Keep passing
 
 **Model pickers.** Import the `ModelPickerAction` and
 `ModelPickerCapabilityProfile` types from
-`o/plugin-sdk/interactive-runtime`, and `applySessionModelSelection(...)`
-from `o/plugin-sdk/model-session-runtime`. It applies the selection to a
+`aurotrone/plugin-sdk/interactive-runtime`, and `applySessionModelSelection(...)`
+from `aurotrone/plugin-sdk/model-session-runtime`. It applies the selection to a
 live session, including the conflict check and follow-up effects.
 `applyModelOverrideToSessionEntry(...)` is not a picker persistence API. Channel
 codecs opt in with `{ modelPicker: true }`; channels without a picker reject the
@@ -234,7 +234,7 @@ return {
 };
 ```
 
-Use `o/plugin-sdk/pair-loop-guard-runtime` directly only for custom
+Use `aurotrone/plugin-sdk/pair-loop-guard-runtime` directly only for custom
 two-party event loops that do not go through the shared inbound reply runner.
 
 ### Bounded waits
@@ -242,7 +242,7 @@ two-party event loops that do not go through the shared inbound reply runner.
 Use `performance.now()` for elapsed time and budgets within a process, and
 wall-clock time for stored times, user-facing dates, and cross-process deadlines.
 
-`o/plugin-sdk/time-runtime` exports two helpers. Neither cancels the
+`aurotrone/plugin-sdk/time-runtime` exports two helpers. Neither cancels the
 underlying operation or waits for its cleanup.
 
 - `raceWithTimeout(operation, timeoutMs, onTimeout, { ref?, signal?, onAbort? })`:
@@ -257,7 +257,7 @@ underlying operation or waits for its cleanup.
 
 ### Stage timing diagnostics
 
-`o/plugin-sdk/time-runtime` exports `createStageTimingTracker(now?)` and
+`aurotrone/plugin-sdk/time-runtime` exports `createStageTimingTracker(now?)` and
 `formatStageTimings(stages)`. `mark(name)` measures since the previous mark;
 `measure(name, run)` and `measureSync(name, run)` record explicit spans, including
 failed work, without moving the `mark` checkpoint. `snapshot()` returns
@@ -273,7 +273,7 @@ supplied config instead.
 import {
   areDiagnosticsEnabledForProcess,
   createSubsystemLogger,
-} from "o/plugin-sdk/diagnostic-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
 
 const log = createSubsystemLogger("example/catalog");
 function diagnosticsEnabled() {
@@ -296,7 +296,7 @@ untrusted events. Listeners receive frozen payloads.
 
 ## Darwin process inspection
 
-`o/plugin-sdk/process-runtime` provides macOS process observations.
+`aurotrone/plugin-sdk/process-runtime` provides macOS process observations.
 Deadlines use `performance.now()` milliseconds.
 
 | Helper                                        | Returns                                                                                                                                                          |

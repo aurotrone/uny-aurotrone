@@ -8,14 +8,14 @@
           "group": "概覽",
           "pages": [
             "zh-TW/index",
-            "zh-TW/start/why-o",
-            "zh-TW/start/why-o/the-trust-boundary",
-            "zh-TW/start/why-o/policy-as-code",
-            "zh-TW/start/why-o/identity-and-roles",
-            "zh-TW/start/why-o/secrets",
-            "zh-TW/start/why-o/versioned-state-guarded-upgrades",
-            "zh-TW/start/why-o/provenance",
-            "zh-TW/start/why-o/o-and-hermes-agent",
+            "zh-TW/start/why-aurotrone",
+            "zh-TW/start/why-aurotrone/the-trust-boundary",
+            "zh-TW/start/why-aurotrone/policy-as-code",
+            "zh-TW/start/why-aurotrone/identity-and-roles",
+            "zh-TW/start/why-aurotrone/secrets",
+            "zh-TW/start/why-aurotrone/versioned-state-guarded-upgrades",
+            "zh-TW/start/why-aurotrone/provenance",
+            "zh-TW/start/why-aurotrone/aurotrone-and-hermes-agent",
             "zh-TW/concepts/features",
             "zh-TW/start/hubs",
             "zh-TW/start/docs-directory"
@@ -31,7 +31,7 @@
         {
           "group": "設定指南與參考",
           "pages": [
-            "zh-TW/start/o",
+            "zh-TW/start/aurotrone",
             "zh-TW/start/multiplayer",
             "zh-TW/start/wizard-cli-reference",
             "zh-TW/start/wizard-cli-automation"
@@ -1429,7 +1429,7 @@
                 "zh-TW/cli/backup",
                 "zh-TW/cli/migrate",
                 "zh-TW/cli/onboard",
-                "zh-TW/cli/o",
+                "zh-TW/cli/aurotrone",
                 "zh-TW/cli/reset",
                 "zh-TW/cli/setup",
                 "zh-TW/cli/storage",
@@ -1754,7 +1754,7 @@
         {
           "group": "技術參考",
           "pages": [
-            "zh-TW/reference/o-ai",
+            "zh-TW/reference/aurotrone-ai",
             "zh-TW/reference/token-use",
             "zh-TW/reference/api-usage-costs",
             "zh-TW/concepts/usage-tracking",
@@ -1907,7 +1907,7 @@
             {
               "group": "常見問題主題",
               "pages": [
-                "zh-TW/help/faq/what-is-o",
+                "zh-TW/help/faq/what-is-aurotrone",
                 "zh-TW/help/faq/skills-and-automation",
                 "zh-TW/help/faq/sandboxing-and-memory",
                 "zh-TW/help/faq/where-things-live-on-disk",

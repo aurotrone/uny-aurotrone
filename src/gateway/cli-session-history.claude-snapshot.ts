@@ -49,7 +49,7 @@ function isPostSendAcknowledgement(
   const [call, result] = pair;
   return (
     call?.type === "toolcall" &&
-    call.name === "mcp__o__message" &&
+    call.name === "mcp__aurotrone__message" &&
     call.arguments?.action === "send" &&
     call.arguments.final !== false &&
     result?.type === "tool_result" &&
@@ -85,7 +85,7 @@ function projectOversizedClaudeEntry(entry: ClaudeCliProjectEntry): ClaudeCliPro
           tool_use_id: toolUseId,
           ...(block.is_error === true ? { is_error: true } : {}),
           content: OVERSIZED_HISTORY_PLACEHOLDER,
-          __o: { truncated: true, reason: "oversized" },
+          __aurotrone: { truncated: true, reason: "oversized" },
         });
       }
     }
@@ -195,7 +195,7 @@ export async function visitClaudeCliSessionMessages(
         if (parsedMessage) {
           lastMessageUuid = entry.uuid;
         }
-        const meta = asOptionalRecord(parsedMessage?.["__o"]);
+        const meta = asOptionalRecord(parsedMessage?.["__aurotrone"]);
         if (meta && typeof turnExternalId === "string") {
           meta.turnExternalId = turnExternalId;
         }

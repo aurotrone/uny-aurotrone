@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   buildDelegationGuidanceSection,
   buildSubagentPromptGuidance,
@@ -10,7 +10,7 @@ function delegationConfig(
   delegationMode: "prefer" | "suggest",
   agentMode?: "prefer" | "suggest",
   agentId = "main",
-): OConfig {
+): AurotroneConfig {
   return {
     agents: {
       defaults: { subagents: { delegationMode } },
@@ -36,7 +36,7 @@ describe("resolveMainSessionDelegationMode", () => {
       "coordinator",
     ],
     ["agent:main:main", "suggest", delegationConfig("prefer", "suggest")],
-  ] satisfies [string, "prefer" | "suggest", OConfig?, string?][])(
+  ] satisfies [string, "prefer" | "suggest", AurotroneConfig?, string?][])(
     "resolves %s to %s",
     (sessionKey, expected, config = {}, agentId = "main") => {
       expect(resolveMainSessionDelegationMode({ config, agentId, sessionKey })).toBe(expected);

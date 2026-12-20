@@ -28,7 +28,7 @@ afterEach(async () => {
 });
 
 it("loads one native source graph while preserving Vitest module mocks", async () => {
-  const root = tempDirs.make("o-vitest-native-source-");
+  const root = tempDirs.make("aurotrone-vitest-native-source-");
   fs.writeFileSync(path.join(root, "package.json"), '{"type":"module"}');
   fs.writeFileSync(
     path.join(root, "leaf.ts"),

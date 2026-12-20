@@ -58,7 +58,7 @@ export {
 } from "./http-auth-utils.js";
 
 export const AUROTRONE_MODEL_ID = "aurotrone";
-export const AUROTRONE_DEFAULT_MODEL_ID = "o/default";
+export const AUROTRONE_DEFAULT_MODEL_ID = "aurotrone/default";
 const AGENT_MODEL_PATTERN = /^(?:aurotrone[:/]|agent:)(?<agentId>[a-z0-9][a-z0-9_-]{0,63})$/i;
 
 class UnknownGatewayAgentError extends Error {
@@ -70,14 +70,14 @@ class UnknownGatewayAgentError extends Error {
 
 class GatewaySessionKeyOverrideError extends Error {
   constructor() {
-    super("`x-o-session-key` cannot use reserved internal session namespaces.");
+    super("`x-aurotrone-session-key` cannot use reserved internal session namespaces.");
     this.name = "GatewaySessionKeyOverrideError";
   }
 }
 
 class InvalidGatewayModelError extends Error {
   constructor() {
-    super("Invalid `model`. Use `aurotrone` or `o/<agentId>`.");
+    super("Invalid `model`. Use `aurotrone` or `aurotrone/<agentId>`.");
     this.name = "InvalidGatewayModelError";
   }
 }
@@ -128,7 +128,7 @@ function resolveAgentIdFromModel(
   return normalizeAgentId(agentId);
 }
 
-export function canonicalizeOAgentModelId(model: string | undefined): string | undefined {
+export function canonicalizeAurotroneAgentModelId(model: string | undefined): string | undefined {
   const raw = model?.trim();
   if (!raw) {
     return undefined;
@@ -138,11 +138,11 @@ export function canonicalizeOAgentModelId(model: string | undefined): string | u
     return lowered;
   }
   const agentId = raw.match(AGENT_MODEL_PATTERN)?.groups?.agentId;
-  return agentId ? `o/${normalizeAgentId(agentId)}` : undefined;
+  return agentId ? `aurotrone/${normalizeAgentId(agentId)}` : undefined;
 }
 
-export function isOAgentModelId(model: string | undefined): boolean {
-  return canonicalizeOAgentModelId(model) !== undefined;
+export function isAurotroneAgentModelId(model: string | undefined): boolean {
+  return canonicalizeAurotroneAgentModelId(model) !== undefined;
 }
 
 export async function resolveOpenAiCompatModelOverride(params: {
@@ -151,13 +151,13 @@ export async function resolveOpenAiCompatModelOverride(params: {
   model: string | undefined;
 }): Promise<{ modelOverride?: string; errorMessage?: string }> {
   const requestModel = params.model?.trim();
-  if (requestModel && !isOAgentModelId(requestModel)) {
+  if (requestModel && !isAurotroneAgentModelId(requestModel)) {
     return {
-      errorMessage: "Invalid `model`. Use `aurotrone` or `o/<agentId>`.",
+      errorMessage: "Invalid `model`. Use `aurotrone` or `aurotrone/<agentId>`.",
     };
   }
 
-  const raw = getHeader(params.req, "x-o-model")?.trim();
+  const raw = getHeader(params.req, "x-aurotrone-model")?.trim();
   if (!raw) {
     return {};
   }
@@ -180,7 +180,7 @@ export async function resolveOpenAiCompatModelOverride(params: {
     ...modelManifestContext,
   });
   if (!parsed) {
-    return { errorMessage: "Invalid `x-o-model`." };
+    return { errorMessage: "Invalid `x-aurotrone-model`." };
   }
 
   const catalog = await loadGatewayModelCatalog({ agentId: params.agentId });
@@ -208,13 +208,13 @@ export function resolveAgentIdForRequest(params: {
   model: string | undefined;
 }): string {
   const cfg = getRuntimeConfig();
-  if (params.model?.trim() && !isOAgentModelId(params.model)) {
+  if (params.model?.trim() && !isAurotroneAgentModelId(params.model)) {
     throw new InvalidGatewayModelError();
   }
 
   const headerAgent =
-    normalizeOptionalString(getHeader(params.req, "x-o-agent-id")) ||
-    normalizeOptionalString(getHeader(params.req, "x-o-agent"));
+    normalizeOptionalString(getHeader(params.req, "x-aurotrone-agent-id")) ||
+    normalizeOptionalString(getHeader(params.req, "x-aurotrone-agent"));
   if (headerAgent) {
     if (!isValidAgentId(headerAgent)) {
       throw new UnknownGatewayAgentError(headerAgent);
@@ -265,7 +265,7 @@ export async function resolveGatewayRequestContext(params: {
   sessionPrefix: string;
 }): Promise<{ agentId: string; sessionKey: string; messageChannel: string }> {
   const agentId = resolveAgentIdForRequest({ req: params.req, model: params.model });
-  const explicit = getHeader(params.req, "x-o-session-key")?.trim();
+  const explicit = getHeader(params.req, "x-aurotrone-session-key")?.trim();
   let sessionKey: string;
   if (explicit) {
     if (await isReservedSessionKeyOverride(explicit, agentId)) {
@@ -281,7 +281,7 @@ export async function resolveGatewayRequestContext(params: {
   }
 
   const messageChannel =
-    normalizeMessageChannel(getHeader(params.req, "x-o-message-channel")) ?? "webchat";
+    normalizeMessageChannel(getHeader(params.req, "x-aurotrone-message-channel")) ?? "webchat";
 
   return { agentId, sessionKey, messageChannel };
 }
@@ -300,7 +300,7 @@ export async function authorizeOpenAiCompatibleHttpSession(params: {
   const client = createSyntheticPluginRuntimeClient({
     ...(authenticatedUserProfile ? { authenticatedUserProfile } : {}),
     operatorRoleActor: params.requestAuth.operatorRoleActor,
-    oIdPrincipal: params.requestAuth.oIdPrincipal,
+    aurotroneIdPrincipal: params.requestAuth.aurotroneIdPrincipal,
     operatorAccessAuthority: params.requestAuth.operatorAccessAuthority,
     scopes: params.senderIsOwner ? [ADMIN_SCOPE] : [],
   });

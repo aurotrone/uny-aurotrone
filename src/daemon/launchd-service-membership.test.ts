@@ -34,8 +34,8 @@ import { parseLaunchAgentEnabled } from "./launchd-runtime.js";
 import { resolveLaunchAgentPlistPath } from "./launchd-service-files.js";
 import { launchdTestState as state } from "./launchd-state.test-support.js";
 import {
-  disableCurrentOUpdateLaunchdJob,
-  findStaleOUpdateLaunchdJobs,
+  disableCurrentAurotroneUpdateLaunchdJob,
+  findStaleAurotroneUpdateLaunchdJobs,
   isLaunchAgentEnabled,
   isLaunchAgentLoaded,
   parkCurrentLaunchAgentForMaintenance,
@@ -78,10 +78,10 @@ it("does not mistake a co-located Gateway port for the node-host port during res
   const env = {
     ...ENV,
     AUROTRONE_SERVICE_KIND: "node",
-    AUROTRONE_LAUNCHD_LABEL: "ai.o.node",
+    AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.node",
     AUROTRONE_GATEWAY_PORT: "18789",
   };
-  setLaunchAgentPlist(env, "ai.o.node", ["node", "node", "run", "--port", "18789"]);
+  setLaunchAgentPlist(env, "ai.aurotrone.node", ["node", "node", "run", "--port", "18789"]);
   const stdout = new PassThrough();
   inspectPortUsage.mockResolvedValue({
     port: 18789,
@@ -99,9 +99,9 @@ it("does not mistake a co-located Gateway port for the node-host port during res
 describe("launchd runtime parsing", () => {
   it.each([
     ['disabled services = {\n\t"other.service" => disabled\n}', true],
-    ['disabled services = {\n\t"ai.o.gateway" => unexpected\n}', "unrecognized state"],
+    ['disabled services = {\n\t"ai.aurotrone.gateway" => unexpected\n}', "unrecognized state"],
   ] as const)("parses the LaunchAgent enabled override %j", (output, expected) => {
-    const parse = () => parseLaunchAgentEnabled(output, "ai.o.gateway");
+    const parse = () => parseLaunchAgentEnabled(output, "ai.aurotrone.gateway");
     if (typeof expected === "string") {
       expect(parse).toThrow(expected);
     } else {
@@ -134,7 +134,7 @@ describe("launchd runtime state", () => {
     "bounds the %s read by the supplied deadline when launchctl blocks",
     async (read) => {
       const realFs = await vi.importActual<typeof import("node:fs/promises")>("node:fs/promises");
-      const tempDir = await realFs.mkdtemp(`${process.env.TMPDIR ?? "/tmp"}/o-launchd-`);
+      const tempDir = await realFs.mkdtemp(`${process.env.TMPDIR ?? "/tmp"}/aurotrone-launchd-`);
       await realFs.writeFile(`${tempDir}/launchctl`, "#!/bin/sh\nexec /bin/sleep 2\n", {
         mode: 0o755,
       });
@@ -171,7 +171,7 @@ describe("launchd runtime state", () => {
       "installed but unloaded",
       true,
       true,
-      'Bad request.\nCould not find service "ai.o.gateway" in domain for user gui: 501',
+      'Bad request.\nCould not find service "ai.aurotrone.gateway" in domain for user gui: 501',
       { status: "stopped" },
     ],
     ["missing GUI session", true, true, GUI_UNAVAILABLE, inspectionFailure(GUI_UNAVAILABLE, true)],
@@ -190,9 +190,9 @@ describe("launchd runtime state", () => {
       "",
       {
         status: "unknown",
-        detail: "System LaunchDaemon system/ai.o.gateway already owns this gateway label.",
+        detail: "System LaunchDaemon system/ai.aurotrone.gateway already owns this gateway label.",
         inspectionReason: "launchd-system-owned",
-        systemLaunchDaemon: { status: "loaded", serviceTarget: "system/ai.o.gateway" },
+        systemLaunchDaemon: { status: "loaded", serviceTarget: "system/ai.aurotrone.gateway" },
       },
     ],
   ] as const)("reports %s", async (_name, installed, loaded, error, expected) => {
@@ -205,7 +205,7 @@ describe("launchd runtime state", () => {
     if (!installed && loaded) {
       launchdSystemState.inspectSystemLaunchDaemonOwnership.mockResolvedValueOnce({
         status: "loaded",
-        serviceTarget: "system/ai.o.gateway",
+        serviceTarget: "system/ai.aurotrone.gateway",
       });
     }
     await expect(readLaunchAgentRuntime(ENV)).resolves.toEqual(expected);
@@ -216,37 +216,37 @@ describe("launchctl list detection", () => {
   it("discovers stale Aurotrone updater jobs from launchctl list", async () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
     state.listOutput = [
-      "123 0 ai.o.gateway",
-      "- 127 ai.o.update.2026.5.12",
-      "- 0 ai.o.manual-update.1717168800",
-      "8142 0 ai.o.update.2026.5.13-beta.1",
-      "915 0 ai.o.tayoun.update.20260625T201026-0400",
-      "- 0 ai.o.manual-updater.1717168800",
+      "123 0 ai.aurotrone.gateway",
+      "- 127 ai.aurotrone.update.2026.5.12",
+      "- 0 ai.aurotrone.manual-update.1717168800",
+      "8142 0 ai.aurotrone.update.2026.5.13-beta.1",
+      "915 0 ai.aurotrone.tayoun.update.20260625T201026-0400",
+      "- 0 ai.aurotrone.manual-updater.1717168800",
       "- 0 com.example.other",
     ].join("\n");
-    const jobs = await findStaleOUpdateLaunchdJobs(ENV);
+    const jobs = await findStaleAurotroneUpdateLaunchdJobs(ENV);
 
     expect(jobs).toEqual([
-      { label: "ai.o.manual-update.1717168800", lastExitStatus: 0 },
-      { label: "ai.o.update.2026.5.12", lastExitStatus: 127 },
-      { label: "ai.o.update.2026.5.13-beta.1", pid: 8142, lastExitStatus: 0 },
+      { label: "ai.aurotrone.manual-update.1717168800", lastExitStatus: 0 },
+      { label: "ai.aurotrone.update.2026.5.12", lastExitStatus: 127 },
+      { label: "ai.aurotrone.update.2026.5.13-beta.1", pid: 8142, lastExitStatus: 0 },
     ]);
   });
 
-  const updater = "ai.o.update.2026.5.12";
-  const profileUpdater = "ai.o.tayoun.update.20260625T201026-0400";
-  const gateway = "ai.o.dev.team.update.20260625T201026-0400";
+  const updater = "ai.aurotrone.update.2026.5.12";
+  const profileUpdater = "ai.aurotrone.tayoun.update.20260625T201026-0400";
+  const gateway = "ai.aurotrone.dev.team.update.20260625T201026-0400";
   const envFile = `/Users/test/.aurotrone-tayoun/service-env/${profileUpdater}.env`;
   const wrapper = `/Users/test/.aurotrone-tayoun/service-env/${profileUpdater}-env-wrapper.sh`;
-  const updateArgs = ["/opt/homebrew/bin/o", "update", "--yes"];
-  const gatewayArgs = ["/opt/homebrew/bin/o", "gateway", "run"];
-  const manualUpdater = "ai.o.manual-update.1717168800";
+  const updateArgs = ["/opt/homebrew/bin/aurotrone", "update", "--yes"];
+  const gatewayArgs = ["/opt/homebrew/bin/aurotrone", "gateway", "run"];
+  const manualUpdater = "ai.aurotrone.manual-update.1717168800";
   const acceptedProfile = [{ label: profileUpdater, pid: 4321, lastExitStatus: 0 }];
   const nativeProfile = { ...ENV, LAUNCH_JOB_LABEL: profileUpdater };
   const configuredUpdater = { XPC_SERVICE_NAME: "0", AUROTRONE_LAUNCHD_LABEL: updater };
   const gatewayProfile = { LAUNCH_JOB_LABEL: updater, AUROTRONE_PROFILE: "update.2026.5.12" };
   const handoffEnv = { ...ENV, AUROTRONE_UPDATE_RUN_HANDOFF: "1" };
-  const nodeUpdateArgs = ["/usr/local/bin/node", "/opt/o/o.mjs", "update", "--yes"];
+  const nodeUpdateArgs = ["/usr/local/bin/node", "/opt/aurotrone/aurotrone.mjs", "update", "--yes"];
   const gatewayMarker = {
     LAUNCH_JOB_LABEL: updater,
     AUROTRONE_LAUNCHD_LABEL: updater,
@@ -269,8 +269,8 @@ describe("launchctl list detection", () => {
       [
         [profileUpdater, 4321, [...updateArgs, "--json"]],
         [gateway, 9876, gatewayArgs],
-        ["ai.o.fake.update.1", 2468, ["/bin/echo", "update", "--yes"]],
-        ["ai.o.helper.update.1", 1357, ["o-helper", "update", "--yes"]],
+        ["ai.aurotrone.fake.update.1", 2468, ["/bin/echo", "update", "--yes"]],
+        ["ai.aurotrone.helper.update.1", 1357, ["aurotrone-helper", "update", "--yes"]],
       ],
       acceptedProfile,
     ),
@@ -289,13 +289,13 @@ describe("launchctl list detection", () => {
       "current gateway labels cannot become stale update jobs",
       [
         [manualUpdater, undefined],
-        ["ai.o.manual-update.profile", 812],
-        ["ai.o.manual-update.custom-label", 913],
+        ["ai.aurotrone.manual-update.profile", 812],
+        ["ai.aurotrone.manual-update.custom-label", 913],
       ],
       [{ label: manualUpdater, lastExitStatus: 0 }],
       {
         AUROTRONE_PROFILE: "manual-update.profile",
-        AUROTRONE_LAUNCHD_LABEL: "ai.o.manual-update.custom-label",
+        AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.manual-update.custom-label",
         AUROTRONE_SERVICE_MARKER: GATEWAY_SERVICE_MARKER,
         AUROTRONE_SERVICE_KIND: GATEWAY_SERVICE_KIND,
       },
@@ -312,7 +312,7 @@ describe("launchctl list detection", () => {
       if (generatedMarker) {
         state.files.set(envFile, "export AUROTRONE_UPDATE_RUN_HANDOFF='1'\n");
       }
-      await expect(findStaleOUpdateLaunchdJobs(env)).resolves.toEqual(expected);
+      await expect(findStaleAurotroneUpdateLaunchdJobs(env)).resolves.toEqual(expected);
     },
   );
   it
@@ -350,7 +350,7 @@ describe("launchctl list detection", () => {
     if (args) {
       setLaunchAgentPlist(ENV, label, args);
     }
-    await expect(disableCurrentOUpdateLaunchdJob(env)).resolves.toBe(disabled);
+    await expect(disableCurrentAurotroneUpdateLaunchdJob(env)).resolves.toBe(disabled);
     if (disabled) {
       expect(state.launchctlCalls).toContainEqual(["disable", `${DOMAIN}/${label}`]);
       expect(state.launchctlCalls.map(([command]) => command)).not.toContain("remove");
@@ -371,7 +371,7 @@ it("does not park an external LaunchAgent", async () => {
 });
 
 describe("launchd process ancestry guards", () => {
-  const markService = (label = "ai.o.gateway", xpc = "0") => {
+  const markService = (label = "ai.aurotrone.gateway", xpc = "0") => {
     for (const [key, value] of Object.entries({
       XPC_SERVICE_NAME: xpc,
       AUROTRONE_SERVICE_MARKER: GATEWAY_SERVICE_MARKER,
@@ -396,7 +396,7 @@ describe("launchd process ancestry guards", () => {
       } else {
         setGatewayPlist();
       }
-      markService("ai.o.gateway", "ai.o.gateway");
+      markService("ai.aurotrone.gateway", "ai.aurotrone.gateway");
       await expect(installOrUninstall(action)).resolves.not.toThrow();
     },
   );
@@ -434,7 +434,7 @@ describe("launchd process ancestry guards", () => {
     getSelfAndAncestorPidsSync.mockReturnValue(new Set([...launchdCallerPids, 4242]));
 
     await expect(stopLaunchAgent(control({ disable }))).rejects.toThrow(
-      "Refusing to stop LaunchAgent ai.o.gateway from inside the same launchd service",
+      "Refusing to stop LaunchAgent ai.aurotrone.gateway from inside the same launchd service",
     );
 
     expectServiceCalls("print");
@@ -461,7 +461,7 @@ describe("launchd process ancestry guards", () => {
       const previous = setGatewayPlist();
 
       await expect(installOrUninstall(action)).rejects.toThrow(
-        `Refusing to ${action} LaunchAgent ai.o.gateway from inside ai.o.gateway`,
+        `Refusing to ${action} LaunchAgent ai.aurotrone.gateway from inside ai.aurotrone.gateway`,
       );
 
       expect(state.fileWrites).toEqual([]);
@@ -471,14 +471,14 @@ describe("launchd process ancestry guards", () => {
   );
 
   it("refuses legacy Gateway install after probing target first", async () => {
-    const legacyServiceId = `${DOMAIN}/ai.o.legacy-gateway`;
+    const legacyServiceId = `${DOMAIN}/ai.aurotrone.legacy-gateway`;
     state.serviceStates.set(SERVICE_ID, "not-loaded");
     state.serviceStates.set(legacyServiceId, "running");
     getSelfAndAncestorPidsSync.mockReturnValue(new Set([...launchdCallerPids, 4242]));
 
-    vi.stubEnv("AUROTRONE_LAUNCHD_LABEL", "ai.o.legacy-gateway");
+    vi.stubEnv("AUROTRONE_LAUNCHD_LABEL", "ai.aurotrone.legacy-gateway");
     await expect(install()).rejects.toThrow(
-      "Refusing to install LaunchAgent ai.o.gateway from inside ai.o.legacy-gateway",
+      "Refusing to install LaunchAgent ai.aurotrone.gateway from inside ai.aurotrone.legacy-gateway",
     );
 
     expect(state.fileWrites).toEqual([]);
@@ -490,7 +490,7 @@ describe("launchd process ancestry guards", () => {
 });
 
 describe("LaunchAgent service membership", () => {
-  beforeEach(() => vi.stubEnv("LAUNCH_JOB_LABEL", "ai.o.gateway"));
+  beforeEach(() => vi.stubEnv("LAUNCH_JOB_LABEL", "ai.aurotrone.gateway"));
   const restart = () => restartLaunchAgent(control());
   it.each([
     ["synchronous", { ok: false, error: "spawn failed" }, "spawn failed"],
@@ -517,7 +517,7 @@ describe("LaunchAgent service membership", () => {
       await expect(install()).rejects.toThrow(
         membership === "unknown"
           ? "Native Gateway service membership could not be verified"
-          : "Refusing to install LaunchAgent ai.o.gateway from inside ai.o.gateway",
+          : "Refusing to install LaunchAgent ai.aurotrone.gateway from inside ai.aurotrone.gateway",
       );
       expect(state.fileWrites).toEqual([]);
       expect(state.files.get(resolveLaunchAgentPlistPath(ENV))).toBe(previous);
@@ -554,7 +554,7 @@ describe("LaunchAgent service membership", () => {
       mode: "reload",
       waitForPid: process.pid,
     });
-    expect(state.files.get(plistPath)).toContain("/Users/test/Library/Logs/o/gateway.log");
+    expect(state.files.get(plistPath)).toContain("/Users/test/Library/Logs/aurotrone/gateway.log");
     expectServiceCalls(["print"]);
   });
 });

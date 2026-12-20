@@ -33,19 +33,19 @@ import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { isPostgresSqlConnection } from "../infra/sql-connection.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { stateEngineSchema } from "../state/o-state-db-engine.js";
+import { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { stateEngineSchema } from "../state/aurotrone-state-db-engine.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
 import {
   createBuiltRuntime,
   runBuiltRuntime,
 } from "./doctor-config-preflight.process.test-support.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const namespaces = new Set<string>();
 const runtimes = useAutoCleanupTempDirTracker(afterAll);
@@ -121,7 +121,7 @@ describe.skipIf(!connection)("PostgreSQL missing credential Doctor CLI recovery"
       () =>
         withEngineStoreAdmission(() => {
           if (preCutover) {
-            const anchorPath = path.join(root, "state", "o.sqlite");
+            const anchorPath = path.join(root, "state", "aurotrone.sqlite");
             fs.mkdirSync(path.dirname(anchorPath), { recursive: true });
             using anchor = openNodeSqliteDatabase(anchorPath);
             const version = CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION - 1;
@@ -176,7 +176,7 @@ describe.skipIf(!connection)("PostgreSQL missing credential Doctor CLI recovery"
             }
             return;
           }
-          const state = openOStateDatabase({ env });
+          const state = openAurotroneStateDatabase({ env });
           namespace = getPostgresPhysicalFacts(state.db)?.namespace;
           if (namespace) {
             namespaces.add(namespace);
@@ -196,9 +196,9 @@ describe.skipIf(!connection)("PostgreSQL missing credential Doctor CLI recovery"
           });
         }),
     );
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const local = path.join(root, "client", "credentials.sqlite");
-    const anchor = path.join(root, "state", "o.sqlite");
+    const anchor = path.join(root, "state", "aurotrone.sqlite");
     return { root, env, local, anchor, namespace, identity };
   }
   function receipt(env: NodeJS.ProcessEnv) {

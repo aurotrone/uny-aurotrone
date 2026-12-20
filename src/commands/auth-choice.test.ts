@@ -7,7 +7,7 @@ import {
   setupAuthTestEnv,
 } from "../../test/helpers/auth-wizard.js";
 import { resolveAgentDir } from "../agents/agent-scope.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
 import * as providerAuthChoices from "../plugins/provider-auth-choices.js";
 import type { ProviderAuthMethod, ProviderAuthResult, ProviderPlugin } from "../plugins/types.js";
@@ -38,15 +38,15 @@ vi.mock("../agents/agent-scope.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../agents/agent-scope.js")>()),
   resolveDefaultAgentId: () => "main",
   resolveAgentDir: (configForTest: unknown, agentId: string) =>
-    `${process.env.AUROTRONE_STATE_DIR ?? "/tmp/o-state"}/agents/${agentId}/agent`,
+    `${process.env.AUROTRONE_STATE_DIR ?? "/tmp/aurotrone-state"}/agents/${agentId}/agent`,
   resolveAgentWorkspaceDir: (configForTest: unknown, agentId: string) =>
-    `/tmp/o-workspaces/${agentId}`,
+    `/tmp/aurotrone-workspaces/${agentId}`,
   resolveSessionAgentIds: () => ({ defaultAgentId: "main", sessionAgentId: "main" }),
   listAgentEntries: () => [],
 }));
 
 vi.mock("../agents/workspace.js", () => ({
-  resolveDefaultAgentWorkspaceDir: () => "/tmp/o-workspace",
+  resolveDefaultAgentWorkspaceDir: () => "/tmp/aurotrone-workspace",
 }));
 
 vi.mock("../infra/browser-open.js", () => ({
@@ -207,13 +207,13 @@ describe("applyAuthChoice", () => {
     process.env.AUROTRONE_AGENT_DIR = agentDir;
   }
   async function readAuthProfiles() {
-    return readTestAuthProfileStore(resolveAgentDir({} as OConfig, "main"));
+    return readTestAuthProfileStore(resolveAgentDir({} as AurotroneConfig, "main"));
   }
   async function readAuthProfile(profileId: string) {
     return (await readAuthProfiles()).profiles?.[profileId];
   }
   function expectAuthProfileConfig(
-    result: { config: OConfig },
+    result: { config: AurotroneConfig },
     profileId: string,
     expected: { provider: string; mode: string },
   ) {
@@ -241,7 +241,7 @@ describe("applyAuthChoice", () => {
   let defaultProviderPlugins: ProviderPlugin[] = [];
 
   beforeAll(async () => {
-    const authTestEnv = await setupAuthTestEnv("o-auth-");
+    const authTestEnv = await setupAuthTestEnv("aurotrone-auth-");
     authTestRoot = authTestEnv.stateDir;
     authTestCleanup = authTestEnv.cleanup;
     defaultProviderPlugins = [createOpenAiProvider()];
@@ -294,7 +294,7 @@ describe("applyAuthChoice", () => {
 
     const result = await applyAuthChoice({
       authChoice: "token",
-      config: {} as OConfig,
+      config: {} as AurotroneConfig,
       prompter: createPrompter({}),
       runtime: createExitThrowingRuntime(),
       setDefaultModel: true,

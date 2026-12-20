@@ -54,7 +54,7 @@ describe("MCP App sandbox security", () => {
   });
 
   it("accepts only the dedicated-origin sandbox endpoint", () => {
-    const gatewayUrl = "wss://gateway.example:8443/o";
+    const gatewayUrl = "wss://gateway.example:8443/aurotrone";
     const hostOrigin = "https://gateway.example:8443";
     const invalidMessage = t("mcpApp.errors.invalidSandboxUrl");
     const resolve = (
@@ -89,7 +89,7 @@ describe("MCP App sandbox security", () => {
   });
 
   it("admits only the exact issued file-preview shell without changing origin isolation", () => {
-    const path = "/__o__/file-preview/connection/ticket/report/preview.html";
+    const path = "/__aurotrone__/file-preview/connection/ticket/report/preview.html";
     const resolve = (value: string, expected = path, port = 8444, origin?: string) =>
       resolveSandboxHostUrl(
         value,

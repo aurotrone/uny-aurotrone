@@ -97,10 +97,10 @@ it("warns without blocking for confirmed network SQLite storage, not unknown or 
   vi.spyOn(process, "platform", "get").mockReturnValue("win32");
   const nativeRealpath = vi.spyOn(syncFs.realpathSync, "native");
   for (const [target, resolved, warning] of [
-    [String.raw`\\nas\state\o.sqlite`, undefined, true],
-    [String.raw`Z:\state\o.sqlite`, String.raw`\\nas\state\o.sqlite`, true],
-    [String.raw`C:\state\o.sqlite`, String.raw`C:\state`, false],
-    [String.raw`Z:\denied\o.sqlite`, undefined, false],
+    [String.raw`\\nas\state\aurotrone.sqlite`, undefined, true],
+    [String.raw`Z:\state\aurotrone.sqlite`, String.raw`\\nas\state\aurotrone.sqlite`, true],
+    [String.raw`C:\state\aurotrone.sqlite`, String.raw`C:\state`, false],
+    [String.raw`Z:\denied\aurotrone.sqlite`, undefined, false],
   ] as const) {
     inspect.mockResolvedValue({
       observed: {},

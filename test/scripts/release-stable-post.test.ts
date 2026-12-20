@@ -38,9 +38,9 @@ const fixture = (state = postState("macos")) => {
   release.seed(state);
   return release;
 };
-const macosRepo = "o/releases";
-const macosWorkflow = "o-macos-publish.yml";
-const closeoutAsset = `o-${RELEASE}-stable-main-closeout.json`;
+const macosRepo = "aurotrone/releases";
+const macosWorkflow = "aurotrone-macos-publish.yml";
+const closeoutAsset = `aurotrone-${RELEASE}-stable-main-closeout.json`;
 const closeoutAssets = (names = [closeoutAsset, `${closeoutAsset}.sha256`]) =>
   jsonStep(
     "gh",
@@ -67,7 +67,7 @@ const websiteDispatch = () =>
       "POST",
       "-H",
       "X-GitHub-Api-Version: 2022-11-28",
-      "repos/o/o.ai/actions/workflows/companion-downloads-deployed.yml/dispatches",
+      "repos/aurotrone/aurotrone.ai/actions/workflows/companion-downloads-deployed.yml/dispatches",
     ],
     "503",
   );
@@ -75,7 +75,7 @@ const closeoutChecks = (conclusion = "success") => [
   ...closeoutMain(),
   closeoutAssets(),
   websiteDispatch(),
-  actionRun("o/o.ai", 503, conclusion),
+  actionRun("aurotrone/aurotrone.ai", 503, conclusion),
 ];
 
 describe("release:stable post-publication CLI", () => {
@@ -95,7 +95,7 @@ describe("release:stable post-publication CLI", () => {
     const result = release.run([
       tags(mode === "already-synced" ? RELEASE : "2026.9.6-beta.1"),
       ...(mode === "manual"
-        ? workflowDispatch("o-npm-dist-tags.yml", "o/releases", 401)
+        ? workflowDispatch("aurotrone-npm-dist-tags.yml", "aurotrone/releases", 401)
         : []),
       ...(mode !== "already-synced" ? [tags(RELEASE)] : []),
     ]);
@@ -322,7 +322,7 @@ describe("release:stable post-publication CLI", () => {
           ? [
               closeoutAssets([]),
               ...workflowDispatch(
-                "o-stable-main-closeout.yml",
+                "aurotrone-stable-main-closeout.yml",
                 REPOSITORY,
                 502,
                 "Stable main closeout",
@@ -332,7 +332,7 @@ describe("release:stable post-publication CLI", () => {
           : []),
         closeoutAssets(),
         websiteDispatch(),
-        actionRun("o/o.ai", 503),
+        actionRun("aurotrone/aurotrone.ai", 503),
       ],
       restart ? ["--from", "closeout"] : [],
     );
@@ -357,7 +357,7 @@ describe("release:stable post-publication CLI", () => {
       expect(release.readState().phases.macos).toEqual(state.phases.macos);
       expect(release.readState().macos).toEqual(state.macos);
       expect(result.calls.flatMap(({ args }) => args)).not.toContain(
-        "repos/o/o.ai/actions/runs/499",
+        "repos/aurotrone/aurotrone.ai/actions/runs/499",
       );
     }
   });
@@ -416,9 +416,9 @@ const validateSetup = (fresh = true): FakeStep[] => [
   ...(fresh
     ? [
         ...[
-          ".github/workflows/o-release-publish.yml",
+          ".github/workflows/aurotrone-release-publish.yml",
           "scripts/lib/release-publish-children.sh",
-          ".github/workflows/o-npm-release.yml",
+          ".github/workflows/aurotrone-npm-release.yml",
         ].map((file) => gitShow(`${TOOLING_SHA}:${file}`)),
         step("git", ["tag", "*", TOOLING_SHA]),
         step("git", ["push", "origin", "*"]),
@@ -534,11 +534,11 @@ it("refuses a retained beta validation before observing or completing it", () =>
 });
 
 it.each([
-  ["o.full-release-dispatch/v2", "prepared", "intended", true],
-  ["o.full-release-dispatch/v2", "prepared", "uncertain", true],
-  ["o.full-release-dispatch/v2", "prepared", "uncertain", false],
-  ["o.full-release-dispatch/v2", "attempted", "created", false],
-  ["o.full-release-dispatch/v1", "prepared", "intended", false],
+  ["aurotrone.full-release-dispatch/v2", "prepared", "intended", true],
+  ["aurotrone.full-release-dispatch/v2", "prepared", "uncertain", true],
+  ["aurotrone.full-release-dispatch/v2", "prepared", "uncertain", false],
+  ["aurotrone.full-release-dispatch/v2", "attempted", "created", false],
+  ["aurotrone.full-release-dispatch/v1", "prepared", "intended", false],
 ] as const)(
   "relays only helper-verified recovery advice (%s/%s/%s)",
   (kind, phase, workflow, resume) => {

@@ -6,12 +6,12 @@ import { verifyRuntimeLauncher } from "./update-runtime-relocation.js";
 
 describe.skipIf(process.platform === "win32")("runtime launcher verification", () => {
   it.each([
-    ["lexical", 'basedir=$(dirname "$0")', '"$basedir/../pkg/o.mjs"', "basedir_abs/x"],
+    ["lexical", 'basedir=$(dirname "$0")', '"$basedir/../pkg/aurotrone.mjs"', "basedir_abs/x"],
     [
       "physical",
       'basedir_abs=$(CDPATH= cd -P -- "$(dirname "$0")" && pwd -P)\nbasedir="$basedir_abs"',
-      '"${basedir_abs}"/../pkg/o.mjs',
-      "pkg/o.mjs",
+      '"${basedir_abs}"/../pkg/aurotrone.mjs',
+      "pkg/aurotrone.mjs",
     ],
   ] as const)(
     "resolves a %s shim from the directory its shell uses",
@@ -21,7 +21,7 @@ describe.skipIf(process.platform === "win32")("runtime launcher verification", (
         await fs.mkdir(path.join(base, "lexical"));
         await fs.symlink(path.join(base, "physical", "bin"), path.join(base, "lexical", "bin"));
         await fs.mkdir(path.join(base, side, "pkg"));
-        await fs.writeFile(path.join(base, side, "pkg", "o.mjs"), "");
+        await fs.writeFile(path.join(base, side, "pkg", "aurotrone.mjs"), "");
         const launcher = path.join(base, "lexical", "bin", "aurotrone");
         const comment = `# cmd-shim-target=${path.join(base, recorded)}`;
         await fs.writeFile(
@@ -29,7 +29,7 @@ describe.skipIf(process.platform === "win32")("runtime launcher verification", (
           `#!/bin/sh\n${definition}\nexec node  ${target} "$@"\n${comment}\n`,
         );
 
-        await expect(verifyRuntimeLauncher(launcher, "o.mjs")).resolves.toBe("verified");
+        await expect(verifyRuntimeLauncher(launcher, "aurotrone.mjs")).resolves.toBe("verified");
       }),
   );
 });

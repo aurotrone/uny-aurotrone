@@ -1,4 +1,4 @@
-import type { OStateWorkerErrorPayload } from "../state/o-state-worker-error.js";
+import type { AurotroneStateWorkerErrorPayload } from "../state/aurotrone-state-worker-error.js";
 import type { DatabaseFileIdentity } from "./sqlite-worker-identity.js";
 
 export const SQLITE_NATIVE_RESOURCE_PORT = "sqliteSnapshotNativeResource";
@@ -9,7 +9,7 @@ export type SqliteNativeOwnerRequest = { id: number; directory: string } & (
 );
 export type SqliteNativeOwnerReply =
   | { id: number; ok: true }
-  | { id: number; ok: false; error: OStateWorkerErrorPayload };
+  | { id: number; ok: false; error: AurotroneStateWorkerErrorPayload };
 
 export type SqliteNativeSessionLaunch = {
   env: NodeJS.ProcessEnv;
@@ -49,6 +49,6 @@ export type SqliteNativeRequest =
 export type SqliteNativeReply =
   | ({ type: "result"; id: number; retired?: boolean } & (
       | { ok: true; value?: string }
-      | { ok: false; error: OStateWorkerErrorPayload }
+      | { ok: false; error: AurotroneStateWorkerErrorPayload }
     ))
   | { type: "session.closed"; session: number };

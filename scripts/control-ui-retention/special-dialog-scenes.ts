@@ -9,12 +9,12 @@ import { baseScenario, type Scene } from "../control-ui-parity/scenarios.ts";
 const chat = {
   route: "chat",
   path: `/chat?session=${sessionKey}`,
-  ready: "o-chat-pane",
+  ready: "aurotrone-chat-pane",
 } as const;
 const newSession = {
   route: "new-session",
   path: "/new",
-  ready: "o-new-session-page",
+  ready: "aurotrone-new-session-page",
 } as const;
 const usageSeeded = new WeakSet<Page>();
 const privateSeeded = new WeakSet<Page>();
@@ -25,7 +25,7 @@ export const specialDialogScenes: Scene[] = [
   {
     route: "skills",
     path: "/skills?aurohub=%40fixture%2Fguide",
-    ready: "o-skills-page",
+    ready: "aurotrone-skills-page",
     id: "dialog-aurohub-skill-detail",
     label: "AuroHub skill details",
     scenario: {
@@ -66,7 +66,7 @@ export const specialDialogScenes: Scene[] = [
     prepare: async (page, gateway) => {
       if (!usageSeeded.has(page)) {
         const sentBefore = (await gateway.getRequests("chat.send")).length;
-        const pane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+        const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
         await pane
           .locator(".agent-chat__composer-combobox textarea")
           .fill("Synthetic usage-limit request.");
@@ -166,7 +166,7 @@ export const specialDialogScenes: Scene[] = [
         paletteIntercepted.add(page);
       }
       await page.keyboard.press("ControlOrMeta+K");
-      const error = page.locator("o-modal-dialog .lazy-view-error");
+      const error = page.locator("aurotrone-modal-dialog .lazy-view-error");
       await error.waitFor();
       await expect
         .poll(() => error.textContent())

@@ -1,4 +1,4 @@
-import { resolveBasicAllowFromEntries } from "o/plugin-sdk/allow-from";
+import { resolveBasicAllowFromEntries } from "aurotrone/plugin-sdk/allow-from";
 import {
   noteChannelLookupFailure,
   noteChannelLookupSummary,
@@ -6,13 +6,13 @@ import {
   resolveEntriesWithOptionalToken,
   resolveSetupAccountId,
   createSetupTranslator,
-  type OConfig,
+  type AurotroneConfig,
   promptResolvedAllowFrom,
   splitSetupEntries,
   type WizardPrompter,
   type ChannelSetupWizard,
-} from "o/plugin-sdk/setup-runtime";
-import { normalizeStringEntries } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/setup-runtime";
+import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { inspectSlackAccount, type InspectedSlackAccount } from "./account-inspect.js";
 import { resolveDefaultSlackAccountId, resolveSlackAccountAllowFrom } from "./accounts.js";
 import { resolveSlackChannelAllowlist } from "./resolve-channels.js";
@@ -35,10 +35,10 @@ function resolveSlackSetupAuth(
 }
 
 async function promptSlackAllowFrom(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   prompter: WizardPrompter;
   accountId?: string;
-}): Promise<OConfig> {
+}): Promise<AurotroneConfig> {
   const accountId = resolveSetupAccountId({
     accountId: params.accountId,
     defaultAccountId: resolveDefaultSlackAccountId(params.cfg),
@@ -78,7 +78,7 @@ async function promptSlackAllowFrom(params: {
 }
 
 async function resolveSlackGroupAllowlist(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   credentialValues: SlackSetupCredentialValues;
   entries: string[];

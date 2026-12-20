@@ -1,11 +1,11 @@
 import type { RetainedWorkerTransactionAdmission } from "../../infra/sqlite-worker-operation-settlement.js";
-import { findOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { getOAgentDatabaseIfOpen } from "../../state/o-agent-db.js";
-import type { AgentDatabaseRequestExecutionSource } from "../../state/o-agent-execution-admission-contract.js";
+import { findAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { getAurotroneAgentDatabaseIfOpen } from "../../state/aurotrone-agent-db.js";
+import type { AgentDatabaseRequestExecutionSource } from "../../state/aurotrone-agent-execution-admission-contract.js";
 import type {
   AgentDatabaseOperations,
-  OAgentDatabaseExecution,
-} from "../../state/o-agent-execution-contract.js";
+  AurotroneAgentDatabaseExecution,
+} from "../../state/aurotrone-agent-execution-contract.js";
 import type { SqliteSessionReclamationDiagnostics } from "./session-accessor.sqlite-contract.js";
 import type {
   ReclamationDatabaseOptions,
@@ -21,7 +21,7 @@ import type { SessionMaintenancePreservationPlan } from "./store-maintenance-pre
 export function runSessionMaintenanceMetadataInWorker(params: {
   plan: SessionMaintenanceMetadataCommand & { databaseOptions: ReclamationDatabaseOptions };
   claim: SqliteReclamationClaim;
-  retainedExecution?: OAgentDatabaseExecution;
+  retainedExecution?: AurotroneAgentDatabaseExecution;
   readCustody?: AgentDatabaseRequestExecutionSource["readCustody"];
   assertCurrent: () => void;
   assertMaintenanceCommitAllowed?: (
@@ -73,9 +73,9 @@ export function runSessionMaintenanceMetadataInWorker(params: {
         }
       },
       onResult(result) {
-        const openDatabase = getOAgentDatabaseIfOpen(plan.databaseOptions);
+        const openDatabase = getAurotroneAgentDatabaseIfOpen(plan.databaseOptions);
         const database =
-          openDatabase && findOAgentDatabaseIdentity(openDatabase)?.identity === identity
+          openDatabase && findAurotroneAgentDatabaseIdentity(openDatabase)?.identity === identity
             ? openDatabase
             : undefined;
         if (!result) {

@@ -9,17 +9,17 @@ import { resolveConfiguredThinkingDefault } from "../../agents/model-thinking-de
 import { resolveSandboxConfigForAgent } from "../../agents/sandbox/config.js";
 import type { AgentDefaultsConfig } from "../../config/types.agent-defaults.js";
 import type { AgentEntryConfig } from "../../config/types.agents.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { MemorySearchConfig } from "../../config/types.tools.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { withPluginRuntimeGenerationScope } from "../../plugins/runtime/generation-scope.js";
 import { resolveCronModelSelection } from "./model-selection.js";
 import { resolveCronAgentConfig } from "./run-config.js";
 
-function config(defaults: AgentDefaultsConfig, worker: AgentEntryConfig = {}): OConfig {
+function config(defaults: AgentDefaultsConfig, worker: AgentEntryConfig = {}): AurotroneConfig {
   return { agents: { defaults, entries: { worker } } };
 }
-function buildCronConfig(cfg: OConfig): OConfig {
+function buildCronConfig(cfg: AurotroneConfig): AurotroneConfig {
   return resolveCronAgentConfig({
     config: cfg,
     agentConfigOverride: resolveAgentConfig(cfg, "worker"),
@@ -27,7 +27,7 @@ function buildCronConfig(cfg: OConfig): OConfig {
 }
 type ModelOwner = NonNullable<Parameters<typeof resolveCronModelSelection>[0]["owner"]>;
 function modelOwner(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   metadataSnapshot = createPluginMetadataSnapshotFixture({ plugins: [] }),
 ): ModelOwner {
   return {
@@ -51,7 +51,7 @@ function selectModel(owner: ModelOwner, isGmailHook = false) {
     isGmailHook,
   });
 }
-function resolveCronPayloadModel(cfg: OConfig, raw: string) {
+function resolveCronPayloadModel(cfg: AurotroneConfig, raw: string) {
   return resolveAllowedModelRefCore({
     cfg,
     catalog: [
@@ -211,8 +211,8 @@ describe("resolveCronAgentConfig preserves agent-aware config", () => {
       prune: { maxAgeDays: 7 },
     } as const;
     const sandbox = {
-      docker: { image: "ghcr.io/o/sandbox:custom" },
-      browser: { image: "ghcr.io/o/browser:custom" },
+      docker: { image: "ghcr.io/aurotrone/sandbox:custom" },
+      browser: { image: "ghcr.io/aurotrone/browser:custom" },
       prune: { idleHours: 1 },
     };
     const runCfg = buildCronConfig(config({ sandbox: structuredClone(defaults) }, { sandbox }));

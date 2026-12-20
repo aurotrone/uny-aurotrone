@@ -12,7 +12,7 @@ import {
   InMemorySpanExporter,
   SimpleSpanProcessor,
 } from "@opentelemetry/sdk-trace";
-import { resetDiagnosticEventsForTest } from "o/plugin-sdk/diagnostic-runtime";
+import { resetDiagnosticEventsForTest } from "aurotrone/plugin-sdk/diagnostic-runtime";
 import { afterEach, beforeEach, expect, onTestFinished } from "vitest";
 import {
   clearOtelGlobals,

@@ -167,7 +167,7 @@ async function bundleInfo(bundle: string) {
   } | null;
   return {
     buildId,
-    cacheName: `o-control-${buildId}${offline ? `-${offline.id}` : ""}`,
+    cacheName: `aurotrone-control-${buildId}${offline ? `-${offline.id}` : ""}`,
     bootAssets: offline?.assets.map((asset) => asset.path) ?? [],
   };
 }
@@ -332,7 +332,7 @@ try {
                 ({ gatewayUrl, prefs }) => {
                   if (location.origin !== "null") {
                     localStorage.setItem(
-                      `o.control.settings.v1:${gatewayUrl}`,
+                      `aurotrone.control.settings.v1:${gatewayUrl}`,
                       JSON.stringify({ gatewayUrl, ...prefs }),
                     );
                   }
@@ -364,7 +364,7 @@ try {
               }) => {
                 const nextBuildId =
                   location.origin !== "null"
-                    ? sessionStorage.getItem("o.control-ui-e2e.serverBuildId")
+                    ? sessionStorage.getItem("aurotrone.control-ui-e2e.serverBuildId")
                     : null;
                 const bootstrapJson = nextBuildId
                   ? JSON.stringify({ ...JSON.parse(bootstrap), serverBuildId: nextBuildId })
@@ -567,7 +567,7 @@ try {
                 };
               });
               const nativeAuthUrl = new URL(bootUrl(baseUrl));
-              nativeAuthUrl.searchParams.set("o_http_auth", "1");
+              nativeAuthUrl.searchParams.set("aurotrone_http_auth", "1");
               server.requests.length = 0;
               await page.goto(nativeAuthUrl.href);
               workerSetup.nativeAuthRequests = server.requests.filter(
@@ -679,7 +679,7 @@ try {
                   () => performance.timeOrigin + performance.now(),
                 );
                 await page.evaluate((nextBuildId) => {
-                  (window as MockGatewayWindow).oControlUiE2eGateway!.setServerBuildId(
+                  (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.setServerBuildId(
                     nextBuildId,
                   );
                 }, buildId);

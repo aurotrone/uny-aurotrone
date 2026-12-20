@@ -3,7 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { AGENT_FTS_SCHEMAS as schemas } from "../state/o-agent-fts-schema.js";
+import { AGENT_FTS_SCHEMAS as schemas } from "../state/aurotrone-agent-fts-schema.js";
 import { installSqliteFtsTokenizerMismatch } from "./sqlite-index-corruption.test-support.js";
 import {
   prepareDoctorSqliteIndexCorruption,

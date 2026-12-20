@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -19,8 +19,8 @@ import {
   type UtilityCompletionRuntimeParams,
 } from "./utility-completion.js";
 
-type Defaults = NonNullable<NonNullable<OConfig["agents"]>["defaults"]>;
-function config(defaults: Defaults, models?: OConfig["models"]): OConfig {
+type Defaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
+function config(defaults: Defaults, models?: AurotroneConfig["models"]): AurotroneConfig {
   return { agents: { defaults }, ...(models ? { models } : {}) };
 }
 

@@ -2,15 +2,15 @@ import { afterEach, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../../test/helpers/promise.js";
 import { observeHostDataSql } from "../../../../test/helpers/sqlite-statement-execution-counter.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../../config/io.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import * as backoff from "../../../infra/backoff.js";
 import { SqliteWorkerError } from "../../../infra/sqlite-worker-contract.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
 import { writeConfigMachineState } from "../../../state/config-machine-state-write.js";
-import { openOAgentDatabase } from "../../../state/o-agent-db.js";
-import { createODatabaseMaintenanceScope } from "../../../state/o-state-db-async-lifecycle.js";
-import { openOStateDatabase } from "../../../state/o-state-db.js";
-import * as workerStore from "../../../state/o-state-worker-store.js";
+import { openAurotroneAgentDatabase } from "../../../state/aurotrone-agent-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../../../state/aurotrone-state-db-async-lifecycle.js";
+import { openAurotroneStateDatabase } from "../../../state/aurotrone-state-db.js";
+import * as workerStore from "../../../state/aurotrone-state-worker-store.js";
 import {
   connectUserModelAccount,
   readUserModelAuthProfile,
@@ -18,9 +18,9 @@ import {
 } from "../../../state/user-model-accounts.js";
 import { ensureProfileForEmail } from "../../../state/user-profiles.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { oidcIdentity } from "../../auth-profiles/credential-fixtures.test-support.js";
 import { resolveAuthProfileOrder } from "../../auth-profiles/order.js";
 import {
@@ -63,11 +63,11 @@ afterEach(() => {
 });
 
 async function fixture(
-  state: OTestState,
+  state: AurotroneTestState,
   owner: Owner,
   credential: AuthProfileCredential = tokenCredential("synthetic-personal-token"),
 ) {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { entries: owner === "personal" ? { main: {} } : { main: {}, voice: {} } },
   };
   const agentDir = state.agentDir(owner === "shared" || owner === "personal" ? "main" : "voice");
@@ -129,8 +129,8 @@ async function fixture(
   const ownerDir = owner === "agent" ? agentDir : undefined;
   const database =
     owner === "agent"
-      ? openOAgentDatabase({ agentId: "voice", env: state.env })
-      : openOStateDatabase();
+      ? openAurotroneAgentDatabase({ agentId: "voice", env: state.env })
+      : openAurotroneStateDatabase();
   const kind: "agent" | "shared-state" = owner === "agent" ? "agent" : "shared-state";
   const credentials =
     owner === "personal" ? undefined : readAuthProfileJsonCellText(database.db, "store", kind);
@@ -183,14 +183,14 @@ function withFixture(
   owner: Owner = "shared",
   credential?: AuthProfileCredential,
 ) {
-  return withOTestState({ label: "auth-usage", scenario: "minimal" }, async (state) =>
+  return withAurotroneTestState({ label: "auth-usage", scenario: "minimal" }, async (state) =>
     run(await fixture(state, owner, credential)),
   );
 }
 
 it("publishes a same-model Retry-After cooldown before waiting so another run selects a sibling", () =>
   withFixture(async (f) => {
-    const maintenance = createODatabaseMaintenanceScope();
+    const maintenance = createAurotroneDatabaseMaintenanceScope();
     maintenance.run(f.succeed);
     await maintenance.close();
     const retryAfterMs = 1_600_000;
@@ -230,8 +230,8 @@ function interceptWorker(
   intercept: (execute: () => Promise<unknown>) => Promise<unknown>,
   usageOnly = true,
 ) {
-  const original = workerStore.runOStateWorkerOperation;
-  return vi.spyOn(workerStore, "runOStateWorkerOperation").mockImplementation(
+  const original = workerStore.runAurotroneStateWorkerOperation;
+  return vi.spyOn(workerStore, "runAurotroneStateWorkerOperation").mockImplementation(
     new Proxy(original, {
       apply(target, receiver, args: Parameters<typeof original>) {
         const [context, operation, options] = args;
@@ -270,7 +270,7 @@ it.each<Owner>(["personal", "shared", "inherited", "agent"])(
   "records embedded success then failure in the %s owner without caller SQL",
   (owner) =>
     withFixture(async (f) => {
-      const maintenance = createODatabaseMaintenanceScope();
+      const maintenance = createAurotroneDatabaseMaintenanceScope();
       const sql = observeHostDataSql();
       try {
         f.database.db.prepare("SELECT 1").get();
@@ -409,7 +409,7 @@ it("refuses stale personal credential generations without overwriting current us
       return true;
     });
     const replacement = readUserModelAuthProfile(profileId);
-    const maintenance = createODatabaseMaintenanceScope();
+    const maintenance = createAurotroneDatabaseMaintenanceScope();
     try {
       maintenance.run(succeed);
       await maintenance.run(fail);
@@ -423,7 +423,7 @@ it("refuses stale personal credential generations without overwriting current us
 
 it("joins accepted nonblocking embedded bookkeeping before maintenance closes", () =>
   withFixture(async ({ profileId, initial, succeed }) => {
-    const maintenance = createODatabaseMaintenanceScope();
+    const maintenance = createAurotroneDatabaseMaintenanceScope();
     const gate = holdWorker(false);
     expect(maintenance.run(succeed)).toBeUndefined();
     let closed = false;
@@ -505,7 +505,7 @@ it.each(["personal", "shared"] as const)(
       const gate = holdWorker(owner !== "personal");
       const refused = new TypeError("Synthetic auth owner revoked");
       let revoked = false;
-      const maintenance = createODatabaseMaintenanceScope({
+      const maintenance = createAurotroneDatabaseMaintenanceScope({
         assertOwnerCurrent() {
           if (revoked) {
             throw refused;

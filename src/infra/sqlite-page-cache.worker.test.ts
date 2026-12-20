@@ -66,7 +66,7 @@ function createAgentDatabase() {
   try {
     database.exec("PRAGMA journal_mode=WAL; PRAGMA synchronous=OFF; BEGIN;");
     database.exec(
-      fs.readFileSync(new URL("../state/o-agent-schema.sql", import.meta.url), "utf8"),
+      fs.readFileSync(new URL("../state/aurotrone-agent-schema.sql", import.meta.url), "utf8"),
     );
     const node = database.prepare(`INSERT INTO session_nodes
       (session_key, current_session_id, entry_json, updated_at) VALUES (?, ?, ?, ?)`);

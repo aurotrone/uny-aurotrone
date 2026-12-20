@@ -279,7 +279,7 @@ export function createEngineGestureScenarios(): readonly EngineScenario[] {
             } else if (surface === "settings") {
               await page.waitForFunction(
                 (minimum) =>
-                  document.querySelectorAll("o-config-page .settings-row").length >= minimum,
+                  document.querySelectorAll("aurotrone-config-page .settings-row").length >= minimum,
                 enginePageFixtureCounts.advancedRows,
               );
             } else {

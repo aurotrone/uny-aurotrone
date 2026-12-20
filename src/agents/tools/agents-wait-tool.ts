@@ -13,7 +13,7 @@ import {
 } from "../../../packages/agent-core/src/internal-hooks.js";
 import { tryResolveLegacyCompatibilityAgentId } from "../../config/legacy.default-agent-owner.js";
 import { resolvePersistedSessionStoreOwnerForKey } from "../../config/sessions/session-store-owner.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createAbortError } from "../../infra/abort-signal.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
@@ -113,13 +113,13 @@ type WaitError = NonNullable<Static<typeof AgentsWaitOutputSchema>["errors"]>[nu
 type CollectorOwnerScope = {
   currentSessionKeys: ReadonlySet<string>;
   currentAgentId?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
 };
 
-const NATIVE_COLLECTOR_IDENTITY = Symbol.for("o.nativeCollectorIdentity");
+const NATIVE_COLLECTOR_IDENTITY = Symbol.for("aurotrone.nativeCollectorIdentity");
 type NativeCollectorTool = AnyAgentTool & { [NATIVE_COLLECTOR_IDENTITY]?: symbol };
 const nativeCollectorOwner = resolveGlobalSingleton(
-  Symbol.for("o.nativeSubagentCollectorOwner"),
+  Symbol.for("aurotrone.nativeSubagentCollectorOwner"),
   () =>
     new AsyncLocalStorage<{
       identity: symbol;
@@ -176,7 +176,7 @@ function ownsRun(
   });
 }
 
-function paramsOwner(config: OConfig | undefined, sessionKey: string): string | undefined {
+function paramsOwner(config: AurotroneConfig | undefined, sessionKey: string): string | undefined {
   if (!config) {
     return undefined;
   }
@@ -460,7 +460,7 @@ export function createAgentsWaitTool(opts: {
   agentSessionKey?: string;
   runSessionKey?: string;
   agentId?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): AnyAgentTool {
   const identity = Symbol("nativeCollector");
   const tool = markCollectorReaderTool({

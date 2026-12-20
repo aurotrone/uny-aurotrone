@@ -6,10 +6,10 @@ import {
 } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withTempHome } from "../plugin-sdk/test-env.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import {
   createOwnershipHarness,
   createOwnershipRegistry,
@@ -18,7 +18,7 @@ import {
 import { createPluginRuntime } from "./runtime/index.js";
 import type { PluginRuntime } from "./runtime/types.js";
 
-function createHarnessCaller(runtime: PluginRuntime, config: OConfig, callerId: string) {
+function createHarnessCaller(runtime: PluginRuntime, config: AurotroneConfig, callerId: string) {
   const { createApi } = createOwnershipRegistry(runtime, config);
   const { api: caller } = createApi(callerId);
   createApi("harness-owner").api.registerAgentHarness(
@@ -34,7 +34,7 @@ function lockedEntry(sessionId: string, updatedAt: number) {
 describe("plugin registry SQLite session ownership", () => {
   it("resolves unscoped worker keys through the configured default agent", async () => {
     await withTempHome(async () => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { entries: { researcher: {} } },
       };
       setRuntimeConfigSnapshot(config);
@@ -78,7 +78,7 @@ describe("plugin registry SQLite session ownership", () => {
         await expect(pending).rejects.toThrow('owned by plugin "harness-owner"');
         expect(subagent.run).toHaveBeenCalledOnce();
       } finally {
-        closeOAgentDatabasesForTest();
+        closeAurotroneAgentDatabasesForTest();
       }
     });
   });
@@ -93,7 +93,7 @@ describe("plugin registry SQLite session ownership", () => {
       const lockedSessionId = "locked-incognito-session";
       const memoryLocation = {
         agentId: "researcher",
-        path: resolveIncognitoOAgentSqlitePath({ agentId: "researcher" }),
+        path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "researcher" }),
       };
       try {
         await replaceSessionEntry(
@@ -139,7 +139,7 @@ describe("plugin registry SQLite session ownership", () => {
         expect(memorySessionActorOwners.read(memoryLocation)).toBeDefined();
       } finally {
         memorySessionActorOwners.closeDatabase(memoryLocation);
-        closeOAgentDatabasesForTest();
+        closeAurotroneAgentDatabasesForTest();
       }
     });
   });

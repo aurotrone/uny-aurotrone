@@ -12,7 +12,7 @@
     if (proof?.stopped) {
       return;
     }
-    const skeletons = [...document.querySelectorAll("o-panel-loading-skeleton")].map(
+    const skeletons = [...document.querySelectorAll("aurotrone-panel-loading-skeleton")].map(
       (element) => {
         const box = element.getBoundingClientRect();
         const parents = [];
@@ -44,14 +44,14 @@
         };
       },
     );
-    const boards = [...document.querySelectorAll("o-board-view")].map((board) => ({
+    const boards = [...document.querySelectorAll("aurotrone-board-view")].map((board) => ({
       loading: board.hasAttribute("data-initial-loading"),
       frames: [...board.querySelectorAll("iframe")].map((frame) => ({
         inert: frame.inert,
       })),
     }));
     const now = performance.now();
-    if (document.querySelector("o-board-view .board-widget")) {
+    if (document.querySelector("aurotrone-board-view .board-widget")) {
       cachedBoardLayoutMs ??= now;
     }
     skeletonMs += (now - previousAt) * skeletonCount;

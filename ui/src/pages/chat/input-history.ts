@@ -117,7 +117,7 @@ export function userInput(message: unknown): HistoryItem | undefined {
   if (!text?.trim()) {
     return undefined;
   }
-  return asOptionalRecord(entry["__o"])?.truncated === true
+  return asOptionalRecord(entry["__aurotrone"])?.truncated === true
     ? { messageId: nativeHistoryMessageSourceId(message) }
     : text.replace(/\r\n?/g, "\n");
 }

@@ -52,8 +52,8 @@ function policyReason(value: Record<string, unknown>, policy: ChannelHealthPolic
 }
 
 async function captureMonitorLogs(run: () => Promise<Omit<MonitorProof, "restartLog">>) {
-  // o-temp-dir: standalone producer removes this log root in its finally block
-  const logDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-health-monitor-proof-"));
+  // aurotrone-temp-dir: standalone producer removes this log root in its finally block
+  const logDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-health-monitor-proof-"));
   const capture = createDiagnosticLogRecordCapture();
   setLoggerOverride({
     level: "info",

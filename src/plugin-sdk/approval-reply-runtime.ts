@@ -1,10 +1,10 @@
 import { resolveControlUiLinkLocation } from "../config/control-ui-link-base.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 
 export { truncateExecApprovalCommand } from "../infra/exec-approval-text-sanitize.js";
 
 export function resolveExecApprovalReviewUrl(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   approvalId: string,
 ): string | undefined {
   const location = resolveControlUiLinkLocation(cfg);

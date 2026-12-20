@@ -3,16 +3,16 @@ import { findNormalizedProviderKey } from "@aurotrone/model-catalog-core/provide
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { getRecord, type LegacyConfigMigrationSpec } from "../../../config/legacy.shared.js";
 import { normalizeTalkRealtimeConfig, normalizeTalkSection } from "../../../config/talk.js";
-import type { OConfig } from "../../../config/types.js";
+import type { AurotroneConfig } from "../../../config/types.js";
 
-export function normalizeLegacyTalkConfig(cfg: OConfig, changes: string[]): OConfig {
+export function normalizeLegacyTalkConfig(cfg: AurotroneConfig, changes: string[]): AurotroneConfig {
   const rawTalk: unknown = cfg.talk;
   if (!isRecord(rawTalk)) {
     return cfg;
   }
 
-  const normalizedTalk: Record<string, unknown> & NonNullable<OConfig["talk"]> =
-    normalizeTalkSection(rawTalk as OConfig["talk"]) ?? {};
+  const normalizedTalk: Record<string, unknown> & NonNullable<AurotroneConfig["talk"]> =
+    normalizeTalkSection(rawTalk as AurotroneConfig["talk"]) ?? {};
   for (const key of ["voiceId", "voiceAliases", "modelId", "outputFormat", "apiKey"] as const) {
     if (rawTalk[key] !== undefined) {
       normalizedTalk[key] = rawTalk[key];

@@ -47,25 +47,25 @@ vi.mock("../internal/gateway.js", () => ({
 }));
 
 const webSocketConstructor = vi.hoisted(() => vi.fn());
-vi.mock("o/plugin-sdk/websocket-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/websocket-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>()),
   WebSocket: webSocketConstructor,
 }));
 
 const captureHost = vi.hoisted(() => ({
-  capture: vi.fn<typeof import("o/plugin-sdk/proxy-capture").captureWsEventAsync>(),
+  capture: vi.fn<typeof import("aurotrone/plugin-sdk/proxy-capture").captureWsEventAsync>(),
 }));
 
-vi.mock("o/plugin-sdk/proxy-capture", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/proxy-capture")>()),
+vi.mock("aurotrone/plugin-sdk/proxy-capture", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/proxy-capture")>()),
   captureHttpExchangeAsync: vi.fn().mockResolvedValue(undefined),
   captureWsEventAsync: captureHost.capture,
   resolveEffectiveDebugProxyUrl: () => undefined,
   resolveDebugProxySettings: () => ({ enabled: false }),
 }));
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/runtime-env")>();
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>();
   return {
     ...actual,
     danger: (value: string) => value,

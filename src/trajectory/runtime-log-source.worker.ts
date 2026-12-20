@@ -11,7 +11,7 @@ import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-con
 import { readSqliteTextEncoding } from "../infra/sqlite-schema-admission.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
 import { resolveDatabasePathKeyAsync } from "../infra/sqlite-worker-identity.js";
-import type { DB } from "../state/o-agent-db.generated.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
 import {
   readTrajectoryArchiveStatusInDatabase,
   TRAJECTORY_SETTLE_MS,

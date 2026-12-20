@@ -2,11 +2,11 @@ import { Type } from "typebox";
 import { afterEach, expect, it, vi } from "vitest";
 import { attachInternalToolResultAcknowledgement } from "../../packages/agent-core/src/internal-hooks.js";
 import { prepareAgentRunAdmission } from "../agents/admitted-run-context.js";
-import { gateToolsByClientCaps } from "../agents/o-tools.client-caps.js";
+import { gateToolsByClientCaps } from "../agents/aurotrone-tools.client-caps.js";
 import { createOperationalRunInstanceRef } from "../agents/operational-run-instance.js";
 import { prepareAgentToolSurfacePresentation } from "../agents/tool-surface-model-plan.js";
 import type { AnyAgentTool } from "../agents/tools/common.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   mintMcpLoopbackClientGrant,
   revokeMintedMcpLoopbackClientGrant,
@@ -95,7 +95,7 @@ resolveTools.mockImplementation(async () =>
 
 async function mintGrant(
   context: Partial<McpLoopbackRequestContext> & { sessionKey: string },
-  options: { catalog?: boolean; toolPolicyConfig?: OConfig } = {},
+  options: { catalog?: boolean; toolPolicyConfig?: AurotroneConfig } = {},
 ) {
   const runId = `run-tool-search-${closers.length}`;
   const admission = prepareAgentRunAdmission({
@@ -138,7 +138,7 @@ async function mintGrant(
     },
   });
   mcp.captureGrant(grant.token, captureKey, runtime().ownerToken);
-  const headers = { "x-o-cli-capture-key": captureKey };
+  const headers = { "x-aurotrone-cli-capture-key": captureKey };
   return {
     grant,
     captured,
@@ -323,7 +323,7 @@ it("discovers no more than the direct list and refuses what the grant omits, eve
   );
   const directNames = listedNames(await direct.list());
   const ids = (text: string) =>
-    [...text.matchAll(/o:core:([a-z_]+)/g)].flatMap(([, name]) => (name ? [name] : []));
+    [...text.matchAll(/aurotrone:core:([a-z_]+)/g)].flatMap(([, name]) => (name ? [name] : []));
   const discovered = new Set<string>();
   for (const query of ["widget", "message", "nodes", "process", "session", "computer"]) {
     const found = await mcp.readOkMcpPayload(await narrow.call("tool_search", { query }));

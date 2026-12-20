@@ -12,18 +12,18 @@ import {
 import type { RetainedWorkerTransactionAdmission } from "../../infra/sqlite-worker-operation-settlement.js";
 import { getChildLogger } from "../../logging/logger.js";
 import { assertAgentSessionWriteAdmission } from "../../sessions/session-agent-work-admission.js";
-import type { OAgentDatabaseOptions } from "../../state/o-agent-db-contract.js";
+import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
 import type {
   AgentDatabaseGenerationClaim,
   AgentDatabaseRequestExecutionSource,
-} from "../../state/o-agent-execution-admission-contract.js";
+} from "../../state/aurotrone-agent-execution-admission-contract.js";
 import type {
   AgentDatabaseExecutionScope,
   AgentDatabaseOperations,
-  OAgentDatabaseExecution,
-} from "../../state/o-agent-execution-contract.js";
-import { captureOAgentDatabaseExecutionAsync } from "../../state/o-agent-execution.js";
-import { runOAgentWorkerWrite } from "../../state/o-agent-write-admission.js";
+  AurotroneAgentDatabaseExecution,
+} from "../../state/aurotrone-agent-execution-contract.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../../state/aurotrone-agent-execution.js";
+import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
 import type { captureNativeSessionWorkerDeletion } from "./session-accessor.sqlite-deletion.js";
 import {
   retainSessionEntryWorkerPublication,
@@ -47,10 +47,10 @@ import {
 } from "./session-source-authority.js";
 import { throwSessionWorkerOutcomeUnknown } from "./session-worker-receipt.js";
 
-type ReplacementDatabaseOptions = OAgentDatabaseOptions & { path: string };
+type ReplacementDatabaseOptions = AurotroneAgentDatabaseOptions & { path: string };
 
 export type SessionEntryWorkerPreparation = (
-  execution: OAgentDatabaseExecution,
+  execution: AurotroneAgentDatabaseExecution,
   source: AgentDatabaseRequestExecutionSource,
 ) => {
   prepare: () => Promise<void>;
@@ -62,7 +62,7 @@ export async function withSessionEntryWorker<T>(
   databaseIdentity: string | undefined,
   assertCurrent: () => void,
   run: (
-    execution: OAgentDatabaseExecution,
+    execution: AurotroneAgentDatabaseExecution,
     source: AgentDatabaseRequestExecutionSource,
     context: SessionEntryCommitContext,
   ) => Promise<T>,
@@ -71,7 +71,7 @@ export async function withSessionEntryWorker<T>(
     retained: RetainedWorkerTransactionAdmission,
     facts: unknown,
   ) => void,
-  retainedExecution?: OAgentDatabaseExecution,
+  retainedExecution?: AurotroneAgentDatabaseExecution,
   signal?: AbortSignal,
   prepare?: SessionEntryWorkerPreparation,
   onTransaction?: (facts: unknown) => void,
@@ -88,8 +88,8 @@ export async function withSessionEntryWorker<T>(
   workspaceEvidence?: AgentDatabaseRequestExecutionSource["workspaceEvidence"],
   readCustody?: AgentDatabaseRequestExecutionSource["readCustody"],
 ): Promise<T> {
-  let execution: OAgentDatabaseExecution;
-  let captured: Promise<Result<OAgentDatabaseExecution, unknown>>;
+  let execution: AurotroneAgentDatabaseExecution;
+  let captured: Promise<Result<AurotroneAgentDatabaseExecution, unknown>>;
   let env: SessionEntryCommitContext["env"];
   try {
     if (operationMode === "write") {
@@ -98,7 +98,7 @@ export async function withSessionEntryWorker<T>(
     env = Object.freeze({ ...(options.env ?? process.env) });
     captured = retainedExecution
       ? Promise.resolve(ok(retainedExecution))
-      : captureOAgentDatabaseExecutionAsync(
+      : captureAurotroneAgentDatabaseExecutionAsync(
           options,
           databaseIdentity
             ? {
@@ -245,7 +245,7 @@ export async function withSessionEntryWorker<T>(
   let outcome: Result<T, unknown>;
   try {
     if (operationMode === "write" && prepare) {
-      const opened = await runOAgentWorkerWrite(
+      const opened = await runAurotroneAgentWorkerWrite(
         options,
         async () => {
           await acquire();
@@ -265,13 +265,13 @@ export async function withSessionEntryWorker<T>(
     const value =
       operationMode === "prepared-read"
         ? await runPreparedRead()
-        : await runOAgentWorkerWrite(
+        : await runAurotroneAgentWorkerWrite(
             options,
             async () => {
               if (!prepare) {
                 await acquire();
               }
-              const writingExecution: OAgentDatabaseExecution = {
+              const writingExecution: AurotroneAgentDatabaseExecution = {
                 ...execution,
                 get fileIdentity() {
                   return execution.fileIdentity;
@@ -337,7 +337,7 @@ export async function withSessionEntryWorker<T>(
 export async function prepareSessionEntryReplacementDatabase(
   options: ReplacementDatabaseOptions,
   assertCurrent: () => void,
-  retainedExecution?: OAgentDatabaseExecution,
+  retainedExecution?: AurotroneAgentDatabaseExecution,
   followRegistration?: AgentDatabaseRequestExecutionSource["onRegistryChange"],
 ): Promise<void> {
   const prepared = retainedExecution?.capturePreparedGenerationClaim();
@@ -380,7 +380,7 @@ export async function runSessionEntryWorkerMutation<T>(
   executionOptions: {
     workspaceEvidence?: AgentDatabaseRequestExecutionSource["workspaceEvidence"];
     readCustody?: AgentDatabaseRequestExecutionSource["readCustody"];
-    retainedExecution?: OAgentDatabaseExecution;
+    retainedExecution?: AurotroneAgentDatabaseExecution;
     signal?: AbortSignal;
     prepare?: SessionEntryWorkerPreparation;
     onTransaction?: (facts: unknown) => void;
@@ -546,7 +546,7 @@ export async function commitSessionEntryReplacementsInWorker(
   input: AgentDatabaseOperations["session.entries.replace"]["input"],
   assertCurrent: SessionSourceAssertion,
   lifecycle: Omit<SessionEntryWorkerLifecycle, "onResult">,
-  retainedExecution?: OAgentDatabaseExecution,
+  retainedExecution?: AurotroneAgentDatabaseExecution,
   nativeDeletion?: ReturnType<typeof captureNativeSessionWorkerDeletion>,
 ): Promise<SessionEntryReplacementCandidate["result"]> {
   const source = await prepareSessionSourceAuthority(assertCurrent);

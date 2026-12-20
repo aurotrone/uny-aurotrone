@@ -17,7 +17,7 @@ describe("OTEL generation config watcher runtime", () => {
     const gatewayToken = "qa-suite-12345678-1234-1234-1234-123456789abc";
     const failure = sanitizeOtelWatcherFailure(
       new Error(
-        `failed at /workspace/repo/test.ts via ${localEndpoint} in /tmp/o-qa-suite-private with ${gatewayToken}`,
+        `failed at /workspace/repo/test.ts via ${localEndpoint} in /tmp/aurotrone-qa-suite-private with ${gatewayToken}`,
       ),
       "/workspace/repo",
     );

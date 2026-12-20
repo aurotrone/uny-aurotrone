@@ -10,10 +10,10 @@ afterEach(() => {
 });
 
 describe("device identity state dir defaults", () => {
-  it.each(["writer-identity.sqlite", "state/o.sqlite"])(
+  it.each(["writer-identity.sqlite", "state/aurotrone.sqlite"])(
     "refuses unsupported identity path %s before creating state",
     async (relativePath) => {
-      await withTempDir("o-identity-path-", async (rootDir) => {
+      await withTempDir("aurotrone-identity-path-", async (rootDir) => {
         const databasePath = path.join(rootDir, "fixtures", relativePath);
         expect(() => loadDeviceIdentityIfPresent({ path: databasePath })).toThrow(
           "client/credentials.sqlite",
@@ -27,7 +27,7 @@ describe("device identity state dir defaults", () => {
   );
 
   it("keeps explicit canonical client roots independent", async () => {
-    await withTempDir("o-identity-roots-", async (rootDir) => {
+    await withTempDir("aurotrone-identity-roots-", async (rootDir) => {
       const firstPath = path.join(rootDir, "first", "client", "credentials.sqlite");
       const secondPath = path.join(rootDir, "second", "client", "credentials.sqlite");
       const first = loadOrCreateDeviceIdentity({ path: firstPath });
@@ -41,7 +41,7 @@ describe("device identity state dir defaults", () => {
   });
 
   it("writes the default identity to the local credential database", async () => {
-    await withStateDirEnv("o-identity-state-", async ({ stateDir }) => {
+    await withStateDirEnv("aurotrone-identity-state-", async ({ stateDir }) => {
       const identity = loadOrCreateDeviceIdentity();
       const databasePath = path.join(stateDir, "client", "credentials.sqlite");
 
@@ -52,7 +52,7 @@ describe("device identity state dir defaults", () => {
   });
 
   it("reuses the stored identity on subsequent loads", async () => {
-    await withStateDirEnv("o-identity-state-", async () => {
+    await withStateDirEnv("aurotrone-identity-state-", async () => {
       const first = loadOrCreateDeviceIdentity();
       const second = loadOrCreateDeviceIdentity();
 
@@ -61,7 +61,7 @@ describe("device identity state dir defaults", () => {
   });
 
   it("uses the supplied client root without touching the default home", async () => {
-    await withTempDir("o-identity-env-state-", async (rootDir) => {
+    await withTempDir("aurotrone-identity-env-state-", async (rootDir) => {
       const stateDir = path.join(rootDir, "selected-state");
       const fakeHome = path.join(rootDir, "home");
       fs.mkdirSync(stateDir, { recursive: true });
@@ -82,7 +82,7 @@ describe("device identity state dir defaults", () => {
   });
 
   it("keeps read-only lookup non-creating when the default database is absent", async () => {
-    await withStateDirEnv("o-identity-state-", async ({ stateDir }) => {
+    await withStateDirEnv("aurotrone-identity-state-", async ({ stateDir }) => {
       const databasePath = path.join(stateDir, "client", "credentials.sqlite");
 
       expect(loadDeviceIdentityIfPresent()).toBeNull();

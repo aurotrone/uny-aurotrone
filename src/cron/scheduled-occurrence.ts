@@ -3,7 +3,7 @@ import type { AdmittedRunOperatorAuthority } from "../agents/admitted-run-contex
 import type { OperationalRunInstanceRef } from "../agents/operational-run-instance.js";
 import type { TelegramPostingRestriction } from "../channels/telegram-posting-restrictions.types.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ScheduledRequesterCeiling } from "../gateway/scheduled-requester-ceiling.types.js";
 import type { ToolGrant } from "../shared/tool-grant.js";
 import type { DeliveryContext } from "../utils/delivery-context.types.js";
@@ -22,7 +22,7 @@ export type ScheduledExecutionContext = ScheduledExecutionFacts &
   }>;
 
 type ScheduledOccurrenceRun = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   runId: string;
   runSessionKey: string;

@@ -89,8 +89,8 @@ it("keeps a canonical correction through catch-up", async () => {
 });
 
 it.each([
-  { repository: "fork/o", ref: "refs/heads/main" },
-  { repository: "o/o", ref: "refs/heads/topic" },
+  { repository: "fork/aurotrone", ref: "refs/heads/main" },
+  { repository: "aurotrone/aurotrone", ref: "refs/heads/topic" },
 ])("rejects provenance before effects: $repository $ref", async (provenance) => {
   const r = await harness.run({ ...provenance, publish: true });
   noEffects(r);
@@ -103,7 +103,7 @@ it("checks open generated PRs on main pushes without translating or publishing",
   expect(r).toMatchObject({
     workerRequests: [],
     providerRequests: [],
-    publicationCalls: [expect.stringContaining("api --method GET repos/o/o/pulls")],
+    publicationCalls: [expect.stringContaining("api --method GET repos/aurotrone/aurotrone/pulls")],
     publication: { branchExists: false, mergeCalls: "" },
   });
 });
@@ -123,7 +123,7 @@ it.each([
   expect(r.workerRequests.length).toBeGreaterThan(0);
   expect(r).toMatchObject({
     providerRequests: [],
-    publicationCalls: [expect.stringContaining("api --method GET repos/o/o/pulls")],
+    publicationCalls: [expect.stringContaining("api --method GET repos/aurotrone/aurotrone/pulls")],
     publication: { branchExists: false },
   });
   expect(r.failure).toContain(error);

@@ -3,7 +3,7 @@ import { dirname } from "node:path";
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { projectConfigOntoRuntimeSourceSnapshot } from "../../config/runtime-source-projection.js";
 import type { ModelProviderConfig } from "../../config/types.models.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { Model } from "../../llm/types.js";
 import type { OAuthProviderInterface } from "../../llm/utils/oauth/types.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
@@ -94,7 +94,7 @@ function cloneRegistryModels(models: Model[]): Model[] {
 }
 
 type ModelRegistryOptions = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   includePluginCatalogs?: boolean;
   modelsJsonContents?: string | null;
   pluginCatalogs?: readonly PersistedPluginModelCatalog[];
@@ -117,7 +117,7 @@ type ModelRegistryCatalogSnapshot = {
 
 export class ModelRegistry {
   private models: Model[] = [];
-  private config: OConfig | undefined;
+  private config: AurotroneConfig | undefined;
   private providerRequestConfigs: Map<string, ProviderRequestConfig> = new Map();
   private modelRequestHeaders: Map<string, Record<string, string>> = new Map();
   private registeredProviders: Map<string, ProviderConfigInput> = new Map();

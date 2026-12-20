@@ -153,7 +153,7 @@ function renderApprovedDependencyComment(approval, changes) {
     approval.kind === "author"
       ? approval.role === "maintain"
         ? "The dependency-sensitive changes in this PR are limited to updates, removals, or reuse of existing direct dependencies, existing override version updates, patch removals, their companion lockfiles, or release-version alignment.\n\n**This comment is informational because the PR author has repository Maintain access.**"
-        : "This PR changes the dependency graph.\n\n**This comment is informational because the PR author is a repository admin or an active member of `@aurotrone/o-secops`.**"
+        : "This PR changes the dependency graph.\n\n**This comment is informational because the PR author is a repository admin or an active member of `@aurotrone/aurotrone-secops`.**"
       : "A repository admin or SecOps member approved this revision with an explicit dependency approval comment.",
     "",
     `- Current SHA: ${markdownCode(approval.sha)}`,
@@ -281,7 +281,7 @@ export function renderBlockedDependencyComment({
     "",
     "### ⚠️ Dependency review required",
     "",
-    "This PR changes the dependency graph. A repository admin or an active member of `@aurotrone/o-secops` must review these changes before merging.",
+    "This PR changes the dependency graph. A repository admin or an active member of `@aurotrone/aurotrone-secops` must review these changes before merging.",
     "",
     `Current SHA: ${markdownCode(headSha ?? "<head-sha>")}`,
     "",
@@ -341,7 +341,7 @@ function renderAutoscrubStatusLines(status) {
 }
 
 export function githubApi(token, options = {}) {
-  const api = createGitHubApi(token, { ...options, userAgent: "o-dependency-guard" });
+  const api = createGitHubApi(token, { ...options, userAgent: "aurotrone-dependency-guard" });
   return {
     ...api,
     graphql: async (query, variables) => {

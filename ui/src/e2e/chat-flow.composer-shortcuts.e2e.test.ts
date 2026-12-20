@@ -35,7 +35,7 @@ function quotedChat(role: string, quote: string, id: string) {
     historyMessages: [
       chatMessage(role, quote, {
         timestamp: 1_800_000_000_000,
-        __o: { id, seq: 1 },
+        __aurotrone: { id, seq: 1 },
       }),
     ],
   });

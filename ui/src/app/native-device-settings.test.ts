@@ -26,7 +26,7 @@ afterEach(() => {
 
 function installBridge(snapshot: unknown = createNativeDeviceSettingsSnapshot()) {
   const post = vi.fn<(message: unknown) => Promise<unknown>>().mockResolvedValue(snapshot);
-  vi.stubGlobal("webkit", { messageHandlers: { oDeviceSettings: { postMessage: post } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneDeviceSettings: { postMessage: post } } });
   vi.stubGlobal("__AUROTRONE_NATIVE_DEVICE_SETTINGS__", snapshot);
   capability = createNativeDeviceSettingsCapability();
   return post;

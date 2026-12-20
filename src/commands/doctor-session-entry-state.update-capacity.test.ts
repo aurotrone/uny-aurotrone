@@ -14,24 +14,24 @@ import { readUpdateDatabaseGenerations } from "../infra/update-database-generati
 import { createUpdateDoctorDatabaseWriteCapture } from "../infra/update-doctor-result.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { repairLegacySessionEntryStates } from "./doctor-session-delivery-state.js";
 import {
   type DoctorSqliteMaintenanceAuthority,
   withDoctorSqliteMaintenanceLock,
 } from "./doctor-sqlite-maintenance-lock.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 
 beforeEach(async () => {
-  state = await createOTestState({ scenario: "minimal" });
+  state = await createAurotroneTestState({ scenario: "minimal" });
 });
 
 afterEach(async () => {
@@ -41,7 +41,7 @@ afterEach(async () => {
 });
 
 function seedLegacyEntry() {
-  const database = openOAgentDatabase({ agentId: "main", env: state.env });
+  const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
   const entry = { sessionId: "session-legacy", updatedAt: 42, pendingFinalDelivery: true };
   database.db
     .prepare(
@@ -58,7 +58,7 @@ function seedLegacyEntry() {
     return { file, bytes: fs.readFileSync(file) };
   });
   expect(sidecars[0]!.bytes.length).toBeGreaterThan(0);
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   for (const { file, bytes } of sidecars) {
     fs.writeFileSync(file, bytes);
   }
@@ -82,7 +82,7 @@ async function runDuringCapture<T>(
     env: state.env,
     operation: "session entry capacity test",
     run: async (authority) => {
-      const scope = createODatabaseMaintenanceScope({
+      const scope = createAurotroneDatabaseMaintenanceScope({
         schemaMaintenance: true,
         assertOwnerCurrent: () => authority.assertCurrent(),
       });
@@ -131,7 +131,7 @@ it("defers an update's entry-state inspection when snapshot space runs out", asy
   expect(outcome.report).toMatchObject({ found: 0, repaired: 0 });
   expect(outcome.report?.warnings).toEqual([
     expect.stringMatching(
-      /^Session entry state inspection deferred for agent main: .*needs 21 GiB.*o.* doctor --fix/su,
+      /^Session entry state inspection deferred for agent main: .*needs 21 GiB.*aurotrone.* doctor --fix/su,
     ),
   ]);
   expect(outcome.receipt).toMatchObject({ unchanged: true });

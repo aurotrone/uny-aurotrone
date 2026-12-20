@@ -3,7 +3,7 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { expect, it, onTestFinished, vi, type Mock } from "vitest";
 import { createDeferred } from "../../../../test/helpers/promise.js";
 import * as sessionEvents from "../../../auto-reply/reply/session-event-handoff.js";
-import { getRuntimeConfig, type OConfig } from "../../../config/config.js";
+import { getRuntimeConfig, type AurotroneConfig } from "../../../config/config.js";
 import { setRuntimeConfigSnapshot } from "../../../config/io.js";
 import {
   appendSessionTranscriptReport,
@@ -293,7 +293,7 @@ export function registerRequesterRestartDeliveryTests<Response>({
       const child = visibleChild(`drain-${shape.replaceAll(" ", "-")}`);
       const yielded = !shape.startsWith("aborted");
       const previousConfig = getRuntimeConfig();
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         ...previousConfig,
         commands: { ...previousConfig.commands, ownerAllowFrom: ["discord:111"] },
       };

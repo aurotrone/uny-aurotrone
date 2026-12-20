@@ -1,8 +1,8 @@
 import { readFileSync, type WriteStream } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveQaStagedBundledPluginsRoot } from "./bundled-plugin-staging.js";
 import * as gatewaySetup from "./gateway-child-setup.js";
@@ -614,7 +614,7 @@ http.createServer((request, response) => {`,
         expectDead(pids());
         expect((await readArtifacts(preserveToDir))[0]).toContain("QA_GATEWAY_ATTEMPT_1");
         await expect(
-          fs.stat(path.join(tempRoot, "state", "state", "o.sqlite")),
+          fs.stat(path.join(tempRoot, "state", "state", "aurotrone.sqlite")),
         ).rejects.toMatchObject({ code: "EACCES" });
         await fs.chmod(path.join(tempRoot, "state"), 0o700);
         await originalRm(tempRoot, { recursive: true, force: true });

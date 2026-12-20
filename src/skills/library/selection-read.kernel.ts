@@ -1,7 +1,7 @@
 import type { SkillLibrarySelection } from "../../../packages/gateway-protocol/src/schema/skill-library.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import type { DB as StateDatabase } from "../../state/o-state-db.generated.js";
+import type { DB as StateDatabase } from "../../state/aurotrone-state-db.generated.js";
 
 type RevisionSelection = Pick<SkillLibrarySelection, "skillId" | "revision">;
 export type SkillLibraryReadOnlyOperations = {

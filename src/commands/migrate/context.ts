@@ -4,7 +4,7 @@ import { timestampMsToIsoFileStamp } from "@aurotrone/normalization-core/number-
 import { resolveConfiguredAgentId } from "../../agents/agent-scope-config.js";
 import { loadConfig } from "../../config/config.js";
 import { resolveStateDir } from "../../config/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { MigrationProviderContext } from "../../plugins/types.js";
 import type { RuntimeEnv } from "../../runtime.js";
 
@@ -32,7 +32,7 @@ export function buildMigrationReportDir(
 }
 
 function resolveMigrationTargetAgentId(
-  config: OConfig,
+  config: AurotroneConfig,
   rawAgentId: string | undefined,
 ): string | undefined {
   const raw = rawAgentId?.trim();
@@ -57,7 +57,7 @@ export function buildMigrationContext(params: {
   overwrite?: boolean;
   providerOptions?: Record<string, unknown>;
   backupPath?: string;
-  configOverride?: OConfig;
+  configOverride?: AurotroneConfig;
   runtime: RuntimeEnv;
   reportDir?: string;
   json?: boolean;

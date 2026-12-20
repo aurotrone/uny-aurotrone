@@ -76,7 +76,7 @@ function createQaChannelReportNotes(params: QaTransportReportParams) {
 }
 
 async function handleQaChannelAction(params: Parameters<QaTransportAdapter["handleAction"]>[0]) {
-  const { qaChannelPlugin } = await import("o/plugin-sdk/qa-channel");
+  const { qaChannelPlugin } = await import("aurotrone/plugin-sdk/qa-channel");
   return await qaChannelPlugin.actions?.handleAction?.({
     channel: QA_CHANNEL_ID,
     action: params.action,

@@ -124,7 +124,7 @@ export function resolveLatestVersion(
   }
   const createTempDir = deps.createTempDir ?? mkdtempSync;
   const runCommand = deps.runCommand ?? run;
-  const userConfigDir = createTempDir(path.join(tmpdir(), "o-npm-"));
+  const userConfigDir = createTempDir(path.join(tmpdir(), "aurotrone-npm-"));
   const userConfigPath = path.join(userConfigDir, "npmrc");
   try {
     writeFileSync(userConfigPath, "", "utf8");

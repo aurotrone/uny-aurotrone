@@ -3,7 +3,7 @@ import path from "node:path";
 import { finished } from "node:stream/promises";
 import { expect, it } from "vitest";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import { createDeferred } from "../../../test/helpers/promise.ts";
 import { GatewaySessionRowEvents } from "../api/gateway-session-row-events.ts";
 import type { SessionsListResult } from "../api/types.ts";
@@ -57,7 +57,7 @@ type Frame = {
   payload?: EventPayload;
 };
 let artifactDir: string;
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 const { resources, getClient } = createChatGatewayFixture(() => instance);
 let provider: Awaited<ReturnType<typeof startProvider>>;
 async function startProvider() {
@@ -367,7 +367,7 @@ suite.define(() => {
                 }
               });
             });
-            const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+            const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
             const browserState = () =>
               pane.evaluate((element) => {
                 const state = (element as HTMLElement & { state: ChatPageHost }).state;
@@ -556,7 +556,7 @@ suite.define(() => {
               )
               .toBe(true);
             expect(
-              await page.evaluate(() => window.oControlUi?.snapshot().gatewayPhase),
+              await page.evaluate(() => window.aurotroneControlUi?.snapshot().gatewayPhase),
             ).toBe("connected");
             expect(sockets).toBe(logins.length);
             expect(sent.filter((frame) => frame.method === "connect")).toHaveLength(logins.length);

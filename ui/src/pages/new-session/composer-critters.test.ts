@@ -10,7 +10,7 @@ import {
 } from "./composer.test-support.ts";
 
 const visitor = (composer: Element) =>
-  composer.querySelector<HTMLElement & LobsterPetProps>("o-lobster-pet")!;
+  composer.querySelector<HTMLElement & LobsterPetProps>("aurotrone-lobster-pet")!;
 
 let idleCallbacks: IdleRequestCallback[];
 beforeEach(() => {

@@ -4,9 +4,9 @@ import {
   readPositiveIntegerParam,
   readStringArrayParam,
   readStringParam,
-} from "o/plugin-sdk/channel-actions";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { asBoolean } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-actions";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { asBoolean } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type {
   DiscordChannelCreate,
   DiscordChannelEdit,
@@ -37,10 +37,10 @@ export function readDiscordAutoArchiveDurationParam(
 export function createDiscordActionOptions<
   T extends Record<string, unknown> = Record<string, never>,
 >(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string;
   extra?: T;
-}): { cfg: OConfig; accountId?: string } & T {
+}): { cfg: AurotroneConfig; accountId?: string } & T {
   return {
     cfg: params.cfg,
     ...(params.accountId ? { accountId: params.accountId } : {}),

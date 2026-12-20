@@ -12,7 +12,7 @@ import {
 import { createModelVisibilityPolicy } from "../agents/model-visibility-policy.js";
 import { normalizeAgentModelRefForConfig } from "../config/model-input.js";
 import { parseModelPolicyWildcardRef } from "../config/model-policy-ref.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { t } from "../wizard/i18n/index.js";
 
 export function normalizeModelKeys(values: string[]): string[] {
@@ -20,7 +20,7 @@ export function normalizeModelKeys(values: string[]): string[] {
 }
 
 export function createPickerSeeds(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId?: string;
   restrictsPicker?: boolean;
   initialSeeds: string[];
@@ -79,10 +79,10 @@ export function createPickerSeeds(params: {
 }
 
 export function applyModelAllowlist(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   models: string[],
   opts: { scopeKeys?: string[] } = {},
-): OConfig {
+): AurotroneConfig {
   const defaults = cfg.agents?.defaults;
   const policy = resolveConfiguredModelPolicyAllow({ cfg });
   if (policy.refs.length === 0) {

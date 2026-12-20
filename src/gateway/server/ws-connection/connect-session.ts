@@ -1,5 +1,6 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import {
+  GATEWAY_CLIENT_CAPS,
   GATEWAY_CLIENT_IDS,
   GATEWAY_CLIENT_MODES,
 } from "../../../../packages/gateway-protocol/src/client-info.js";
@@ -10,7 +11,7 @@ import {
   captureAuthenticatedNodePairingState,
   type AuthenticatedNodePairing,
 } from "../../../infra/device-pairing-node-state.js";
-import { compareOReleaseVersions } from "../../../infra/npm-registry-spec.js";
+import { compareAurotroneReleaseVersions } from "../../../infra/npm-registry-spec.js";
 import { loadVoiceWakeRoutingConfig } from "../../../infra/voicewake-routing.js";
 import { loadVoiceWakeConfig } from "../../../infra/voicewake.js";
 import { resolveLocalNodeId } from "../../../node-host/local-id.js";
@@ -41,11 +42,11 @@ import {
 } from "../../local-user-ingress.js";
 import { ADMIN_SCOPE, APPROVALS_SCOPE } from "../../method-scopes.js";
 import { serializeEventPayload } from "../../node-registry.js";
-import { resolveOIdOwnerProfile } from "../../o-id/owner-account.js";
+import { resolveAurotroneIdOwnerProfile } from "../../aurotrone-id/owner-account.js";
 import {
   browserChannelGuard,
-  oIdSubjectRolePolicy,
-} from "../../o-id/tunnel-principal.js";
+  aurotroneIdSubjectRolePolicy,
+} from "../../aurotrone-id/tunnel-principal.js";
 import { isOperatorApprovalRuntimeToken } from "../../operator-approval-runtime-token.js";
 import { operatorRoleSubject } from "../../operator-role-enforcement.js";
 import { resolveOperatorRolePolicyForAssignment } from "../../operator-role-policy.js";
@@ -165,7 +166,7 @@ export async function attachAuthenticatedGatewayConnect(
       await rejectNodePairing("authenticated node pairing identity unavailable");
       return;
     }
-    const principal = authResult.oId;
+    const principal = authResult.aurotroneId;
     let authenticatedNodePairing: AuthenticatedNodePairing;
     if (principal?.kind === "node" && principal.authority && "v" in principal.authority) {
       if (authMethod !== "trusted-proxy" || !browserChannelGuard(principal)?.()) {
@@ -176,7 +177,7 @@ export async function attachAuthenticatedGatewayConnect(
         nodeId,
         publicKey: devicePublicKey,
         approval: {
-          approvedVia: "o-id-node",
+          approvedVia: "aurotrone-id-node",
           peerKey: principal.peerKey,
           authority: principal.authority,
         },
@@ -245,18 +246,18 @@ export async function attachAuthenticatedGatewayConnect(
     recordTiming: context.recordAttachTiming,
   });
   const rolesConfigured = Boolean(context.configSnapshot.gateway?.roles?.default);
-  const oIdPrincipal =
-    remoteIngressPrincipal?.oIdPrincipal ??
-    (authMethod === "trusted-proxy" ? authResult.oId : undefined);
+  const aurotroneIdPrincipal =
+    remoteIngressPrincipal?.aurotroneIdPrincipal ??
+    (authMethod === "trusted-proxy" ? authResult.aurotroneId : undefined);
   const operatorOwner =
     role === "operator" &&
     (authMethod === "token" ||
       authMethod === "password" ||
       remoteIngressPrincipal?.operatorRoleActor.kind === "system" ||
-      oIdPrincipal?.kind === "owner");
+      aurotroneIdPrincipal?.kind === "owner");
   const linkedOwnerProfile =
-    role === "operator" && !remoteIngressPrincipal && oIdPrincipal?.kind === "owner"
-      ? await resolveOIdOwnerProfile().catch((error: unknown) => {
+    role === "operator" && !remoteIngressPrincipal && aurotroneIdPrincipal?.kind === "owner"
+      ? await resolveAurotroneIdOwnerProfile().catch((error: unknown) => {
           logWsControl.warn(
             `Aurotrone ID owner profile lookup failed conn=${connId}; using the shared owner: ${formatForLog(error)}`,
           );
@@ -270,7 +271,7 @@ export async function attachAuthenticatedGatewayConnect(
       authenticatedUserId,
       authMethod,
       rolesConfigured,
-      oIdOwner: oIdPrincipal?.kind === "owner" && !linkedOwnerProfile,
+      aurotroneIdOwner: aurotroneIdPrincipal?.kind === "owner" && !linkedOwnerProfile,
     });
   const effectiveScopes = authResult.deviceTokenPerson
     ? applyConnectionScopeCap({
@@ -315,7 +316,7 @@ export async function attachAuthenticatedGatewayConnect(
   const rolePolicy = remoteIngressPrincipal
     ? remoteIngressPrincipal.operatorRolePolicy
     : role === "operator" && !operatorOwner
-      ? oIdSubjectRolePolicy(oIdPrincipal, () =>
+      ? aurotroneIdSubjectRolePolicy(aurotroneIdPrincipal, () =>
           resolveOperatorRolePolicyForAssignment(
             authenticatedUserProfile?.profileId,
             preparedProfile?.authority.role ?? null,
@@ -446,10 +447,10 @@ export async function attachAuthenticatedGatewayConnect(
   const internal: NonNullable<GatewayWsClient["internal"]> = {
     ...(isLocalClient ? { isLocalClient: true as const } : {}),
     ...(isLocalBackendClient ? { localBackendClient: true as const } : {}),
-    ...(context.handler.ingressAttribution.kind === "o-id-tunnel"
-      ? { oIdPeerKey: context.handler.ingressAttribution.peerKey }
+    ...(context.handler.ingressAttribution.kind === "aurotrone-id-tunnel"
+      ? { aurotroneIdPeerKey: context.handler.ingressAttribution.peerKey }
       : {}),
-    ...(oIdPrincipal ? { oIdPrincipal } : {}),
+    ...(aurotroneIdPrincipal ? { aurotroneIdPrincipal } : {}),
     ...(authenticatedOperator ? { authenticatedOperator: true as const } : {}),
     ...(authenticatedControlUi ? { authenticatedControlUi: true as const } : {}),
     ...(controlUiAdmin ? { controlUiAdmin: true as const } : {}),
@@ -513,6 +514,13 @@ export async function attachAuthenticatedGatewayConnect(
     sharedGatewaySessionGeneration: sessionSharedGatewaySessionGeneration,
     authPolicy: state.authPolicy,
     presenceKey,
+    presenceDeferred:
+      role === "operator" &&
+      connectParams.client.id === GATEWAY_CLIENT_IDS.CONTROL_UI &&
+      connectParams.caps?.includes(GATEWAY_CLIENT_CAPS.HELLO_PRESENCE_SELF) &&
+      connectParams.caps.includes(GATEWAY_CLIENT_CAPS.PRESENCE_DELTAS)
+        ? connectParams.caps.includes(GATEWAY_CLIENT_CAPS.PRESENCE_ON_DEMAND)
+        : undefined,
     ...(authenticatedUserId ? { authenticatedUserId } : {}),
     ...(authenticatedFactoryGitHubAccountId ? { authenticatedFactoryGitHubAccountId } : {}),
     ...(repositoryIdentity
@@ -553,7 +561,7 @@ export async function attachAuthenticatedGatewayConnect(
     if (localNodeId && device?.id === localNodeId) {
       const gatewayVersion = resolveRuntimeServiceVersion(process.env);
       const clientVersion = connectParams.client.version;
-      const releaseOrder = compareOReleaseVersions(clientVersion, gatewayVersion);
+      const releaseOrder = compareAurotroneReleaseVersions(clientVersion, gatewayVersion);
       if (releaseOrder !== null && releaseOrder < 0) {
         logWsControl.info(
           `node version mismatch conn=${connId} client=${formatPeerTextForLog(clientLabel)} clientVersion=${formatPeerTextForLog(clientVersion)} gatewayVersion=${gatewayVersion}; closing for supervisor restart`,

@@ -1,4 +1,4 @@
-import type { ProviderPlugin } from "o/plugin-sdk/provider-model-shared";
+import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
 import { OMLX_API_KEY_ENV_VAR, OMLX_LOCAL_API_KEY, OMLX_PROVIDER_ID } from "./defaults.js";
 
 export default {
@@ -29,8 +29,8 @@ export default {
       { CUSTOM_LOCAL_AUTH_MARKER, findNormalizedProviderValue },
       { getModelProviderRequestTransport },
     ] = await Promise.all([
-      import("o/plugin-sdk/provider-auth"),
-      import("o/plugin-sdk/agent-harness-runtime"),
+      import("aurotrone/plugin-sdk/provider-auth"),
+      import("aurotrone/plugin-sdk/agent-harness-runtime"),
     ]);
     const providerConfig = findNormalizedProviderValue(config?.models?.providers, provider);
     const request = getModelProviderRequestTransport(model) ?? providerConfig?.request;

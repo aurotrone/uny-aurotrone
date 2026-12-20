@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveEffectiveAgentSkillFilter } from "../discovery/agent-filter.js";
 import { normalizeSkillFilter } from "../discovery/filter.js";
 import { assertUnambiguousManagedSkillNames } from "../library/command-name.js";
@@ -8,7 +8,7 @@ import { isSkillEntrySelected, resolveBundledAllowlist, shouldIncludeSkill } fro
 export function filterSkillEntries(
   entries: SkillEntry[],
   opts?: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     skillFilter?: string[];
     skillOverrides?: Readonly<Record<string, boolean>>;
     eligibility?: SkillEligibilityContext;
@@ -28,7 +28,7 @@ export function filterSkillEntries(
 }
 
 export function resolveEffectiveWorkspaceSkillFilter(opts?: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   agentSkillFilter?: "apply" | "ignore";
   skillFilter?: string[];

@@ -1,12 +1,12 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.R
-import ai.o.app.chat.ChatSessionEntry
-import ai.o.app.chat.isSessionRunActive
-import ai.o.app.i18n.nativeString
-import ai.o.app.ui.design.AuroTheme
-import ai.o.app.ui.design.sessionColor
-import ai.o.app.ui.design.sessionColorStripe
+import ai.aurotrone.app.R
+import ai.aurotrone.app.chat.ChatSessionEntry
+import ai.aurotrone.app.chat.isSessionRunActive
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.ui.design.AuroTheme
+import ai.aurotrone.app.ui.design.sessionColor
+import ai.aurotrone.app.ui.design.sessionColorStripe
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress

@@ -1,4 +1,4 @@
-import { stripInboundMetadata } from "o/plugin-sdk/qa-runtime";
+import { stripInboundMetadata } from "aurotrone/plugin-sdk/qa-runtime";
 import { resolveCompactionRecoverySummary } from "./mock-openai-compaction-summaries.js";
 import {
   type MockAssistantMessageSpec,

@@ -4,7 +4,7 @@ import Foundation
 import Testing
 import WebKit
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @MainActor
 private final class ConversationAuthDocumentReady: NSObject, WKScriptMessageHandler {
@@ -27,7 +27,7 @@ struct ControlUIDocumentNativeAuthTests {
             Object.defineProperty(window, '__AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__', {
               value: {contract:1, documentId:crypto.randomUUID()}
             });
-            window.webkit.messageHandlers.oConversation.postMessage({
+            window.webkit.messageHandlers.aurotroneConversation.postMessage({
               contract:1, documentId:window.__AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__.documentId,
               type:'ready', surface:'conversation', capabilities:[]
             }).then(reply => {
@@ -444,7 +444,7 @@ struct ControlUIDocumentNativeAuthTests {
     private static func challenge(in webView: WKWebView) async throws -> String {
         let value = try await webView.callAsyncJavaScript("""
         try {
-          return JSON.stringify(await window.webkit.messageHandlers.ONativeGatewayAuth.postMessage({
+          return JSON.stringify(await window.webkit.messageHandlers.AurotroneNativeGatewayAuth.postMessage({
             id:'conversation-request', nonce:'conversation-challenge', signedAt:123
           }));
         } catch (error) { return JSON.stringify({error:String(error)}); }

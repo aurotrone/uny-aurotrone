@@ -215,7 +215,7 @@ export function createMockTypingController(
 export function createMockFollowupRun(
   overrides: Partial<Omit<FollowupRun, "run">> & { run?: Partial<FollowupRun["run"]> } = {},
 ): FollowupRun {
-  const rootDir = useAutoCleanupTempDirTracker(onTestFinished).make("o-mock-followup-");
+  const rootDir = useAutoCleanupTempDirTracker(onTestFinished).make("aurotrone-mock-followup-");
   const skipProviderRuntimeHints = process.env.AUROTRONE_TEST_FAST === "1";
   return {
     prompt: "hello",

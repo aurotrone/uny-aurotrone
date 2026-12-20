@@ -15,7 +15,7 @@ import { buildSkillSnapshot } from "./workspace-skill-prompt.js";
 const tempDirs = createTempDirTracker();
 
 function createWorkspaceSkillDirs(fakeHome: string) {
-  const workspaceDir = tempDirs.make("o-");
+  const workspaceDir = tempDirs.make("aurotrone-");
   const managedDir = path.join(workspaceDir, ".managed");
   const options = {
     config: { plugins: { enabled: false } },
@@ -42,7 +42,7 @@ describe("buildWorkspaceSkillsPrompt — .agents/skills/ directories", () => {
   let envSnapshot: SkillsHomeEnvSnapshot;
 
   beforeEach(async () => {
-    fakeHome = tempDirs.make("o-home-");
+    fakeHome = tempDirs.make("aurotrone-home-");
     envSnapshot = setMockSkillsHomeEnv(fakeHome);
   });
 

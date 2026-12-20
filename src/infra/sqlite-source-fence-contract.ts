@@ -18,7 +18,7 @@ export type SqliteSourceFence = {
   validate(resolve: (source: SqliteSourceFenceDatabase) => EngineConnection): void;
 };
 
-export const SQLITE_WORKER_SOURCE_FENCE = Symbol.for("o.sqliteWorkerSourceFence");
+export const SQLITE_WORKER_SOURCE_FENCE = Symbol.for("aurotrone.sqliteWorkerSourceFence");
 
 export const SOURCE_FENCE_READY = 1;
 export const SOURCE_FENCE_ACCEPTED = 2;

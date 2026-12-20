@@ -2,7 +2,7 @@ import { it, expect } from "vitest";
 import {
   formatIrohEndpointKey,
   randomBytes,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { ClientTrust } from "./client-trust.js";
 import { recordLiveActivity, nextLiveExpiry, expireLivePeers } from "./live-activity.js";
 

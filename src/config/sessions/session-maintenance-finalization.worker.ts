@@ -1,5 +1,5 @@
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import type { AgentWorkerOperationContext } from "../../state/o-agent-operation-context.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
 import { finalizeSessionMaintenanceInDatabase } from "./session-accessor.sqlite-maintenance-transaction.js";
 import { collectReclamationEntryReplacement } from "./session-accessor.sqlite-reclamation-publication.js";
 import { prepareSessionEntryReplacementPublication } from "./session-accessor.sqlite-replacement-publication.js";
@@ -20,7 +20,7 @@ export function finalizeSessionMaintenance(
     databaseOptions: { ...input.plan.databaseOptions, ...context.options },
   };
   const mutate = <Receipt extends object>(
-    database: OAgentDatabase,
+    database: AurotroneAgentDatabase,
     wrapReceipt: (receipt: SessionEntryPatchReceipt) => Receipt,
   ): Receipt => {
     const result = finalizeSessionMaintenanceInDatabase(database, plan);

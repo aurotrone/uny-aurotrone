@@ -14,9 +14,9 @@ import {
   type SessionTranscriptUpdate,
 } from "../../sessions/transcript-events.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
 import { withSessionManagerWrite } from "../sessions/session-manager-write-admission.js";
 import { SessionManager } from "../sessions/session-manager.js";
 import { makeAgentAssistantMessage as assistantMessage } from "../test-helpers/agent-message-fixtures.js";
@@ -26,8 +26,8 @@ import { truncateOversizedToolResultsInSessionManager as truncateSession } from 
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
     cleanup();
   }),
 );
@@ -71,7 +71,7 @@ describe("committed transcript rewrite notifications", () => {
       agentId: "main",
       sessionId: "notification-owner",
       sessionKey: "agent:main:notification-owner",
-      storePath: join(tempDirs.make("o-rewrite-notification-"), "sessions.json"),
+      storePath: join(tempDirs.make("aurotrone-rewrite-notification-"), "sessions.json"),
     };
     await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
     await appendTranscriptMessage(scope, {

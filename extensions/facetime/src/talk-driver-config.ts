@@ -1,14 +1,14 @@
-import { resolveDefaultAgentId } from "o/plugin-sdk/agent-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { resolveDefaultAgentId } from "aurotrone/plugin-sdk/agent-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   buildRealtimeVoiceAgentConsultPolicyInstructions,
   getRealtimeVoiceProvider,
   REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME,
   resolveConfiguredRealtimeVoiceProviderAsync,
   type RealtimeVoiceTool,
-} from "o/plugin-sdk/realtime-voice";
-import { parseAgentSessionKey, resolveAgentIdFromSessionKey } from "o/plugin-sdk/routing";
-import { resolveConfiguredSecretInputString } from "o/plugin-sdk/secret-input-runtime";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import { parseAgentSessionKey, resolveAgentIdFromSessionKey } from "aurotrone/plugin-sdk/routing";
+import { resolveConfiguredSecretInputString } from "aurotrone/plugin-sdk/secret-input-runtime";
 import type { FaceTimeConfig } from "./config.js";
 
 export const CONSULT_SYSTEM_PROMPT = [
@@ -38,7 +38,7 @@ export const FACETIME_END_CALL_TOOL: RealtimeVoiceTool = {
   },
 };
 
-export function agentIdFromSessionKey(sessionKey: string, config: OConfig): string {
+export function agentIdFromSessionKey(sessionKey: string, config: AurotroneConfig): string {
   if (parseAgentSessionKey(sessionKey)) {
     return resolveAgentIdFromSessionKey(sessionKey);
   }
@@ -87,7 +87,7 @@ export function buildRealtimeInstructions(params: {
 
 export async function resolveFaceTimeRealtimeProvider(params: {
   config: FaceTimeConfig;
-  fullConfig: OConfig;
+  fullConfig: AurotroneConfig;
   agentId: string;
 }) {
   const configuredProviderId = params.config.realtime.provider;

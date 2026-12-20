@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { feishuDedupeState } from "./dedup-state.js";
 import {
@@ -17,14 +17,14 @@ let tempDir: string | undefined;
 const message = (messageId: string) => ({ messageId, namespace: "account-a" });
 
 beforeEach(() => {
-  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-feishu-dedup-"));
+  tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-feishu-dedup-"));
   vi.stubEnv("AUROTRONE_STATE_DIR", tempDir);
   feishuDedupeState.reset();
 });
 
 afterEach(async () => {
   vi.useRealTimers();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
   vi.unstubAllEnvs();
   if (tempDir) {
@@ -34,7 +34,7 @@ afterEach(async () => {
 });
 
 async function restartFeishuDedup(): Promise<void> {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   feishuDedupeState.reset();
 }
 

@@ -174,7 +174,7 @@ describe("recovery cancellation through the public run owner", () => {
       if (owner !== "caller") {
         session = await createSharedRunIntegrationSession();
       }
-      const runParams = session?.runParams ?? detachedParams("o-recovery-cancel-");
+      const runParams = session?.runParams ?? detachedParams("aurotrone-recovery-cancel-");
       const target = session?.runParams.sessionTarget;
       mockedRunEmbeddedAttempt.mockResolvedValueOnce(
         makeAttemptResult({
@@ -446,10 +446,10 @@ describe("recovery cancellation through the public run owner", () => {
   );
 
   it("compacts and accounts a fresh persistent run whose first append creates the session row", async () => {
-    const { createOTestState } = await import("../../test-utils/o-test-state.js");
+    const { createAurotroneTestState } = await import("../../test-utils/aurotrone-test-state.js");
     const { SessionManager: PersistentSessionManager } =
       await import("../sessions/session-manager.js");
-    const state = await createOTestState({ label: "fresh-persistent-recovery" });
+    const state = await createAurotroneTestState({ label: "fresh-persistent-recovery" });
     const { setRuntimeConfigSnapshot } = await import("../../config/runtime-snapshot.js");
     setRuntimeConfigSnapshot({
       agents: { defaults: { model: { primary: "anthropic/test-model" } } },

@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withEnv, withEnvAsync } from "../test-utils/env.js";
 import {
   makeCatalogEntry,
@@ -96,7 +96,7 @@ beforeEach(() => {
   isChannelConfigured.mockReturnValue(false);
 });
 
-it.each<{ label: string; cfg: OConfig; workspaceDir?: string; expected: string }>([
+it.each<{ label: string; cfg: AurotroneConfig; workspaceDir?: string; expected: string }>([
   {
     label: "caller-selected explicit fleet",
     cfg: { agents: { ownership: "explicit", entries: { alpha: {}, beta: {} } } },
@@ -110,13 +110,13 @@ it.each<{ label: string; cfg: OConfig; workspaceDir?: string; expected: string }
         ownership: "explicit",
         defaults: { systemAgent: { agentId: "main" } },
         entries: {
-          main: { workspace: "/tmp/o-main-workspace" },
-          helper: { workspace: "/tmp/o-helper-workspace" },
+          main: { workspace: "/tmp/aurotrone-main-workspace" },
+          helper: { workspace: "/tmp/aurotrone-helper-workspace" },
         },
       },
     },
     workspaceDir: undefined,
-    expected: "/tmp/o-main-workspace",
+    expected: "/tmp/aurotrone-main-workspace",
   },
 ])("uses $label workspace", async ({ cfg, workspaceDir, expected }) => {
   await statusSummary({ cfg, workspaceDir });
@@ -315,7 +315,7 @@ it("sanitizes channel metadata before primer notes", async () => {
       "Approve with: aurotrone pairing approve <channel> <code>",
       'Open/public DMs require dmPolicy="open" plus allowFrom=["*"].',
       'For multi-user DMs, isolate sessions with: aurotrone config set session.dmScope "per-channel-peer" (or "per-account-channel-peer" for multi-account channels).',
-      "Docs: https://docs.o.ai/channels/pairing",
+      "Docs: https://docs.aurotrone.ai/channels/pairing",
       "",
       "bad\\nid: Blurb\\nline",
     ].join("\n"),
@@ -343,7 +343,7 @@ it("sanitizes channel metadata before selection notes", () => {
     selectionDocsPrefix: "Docs\\nPrefix",
     selectionExtras: ["Extra\\nOne"],
   });
-  expect(docsLink?.("/channels/zalo", "Docs")).toBe("https://docs.o.ai/channels/zalo");
+  expect(docsLink?.("/channels/zalo", "Docs")).toBe("https://docs.aurotrone.ai/channels/zalo");
   expect(lines).toEqual(["Zalo\\nBot — Setup\\nhelp"]);
 });
 

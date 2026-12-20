@@ -150,14 +150,14 @@ describe("installEmbeddedAttemptContextGuards", () => {
   });
 
   it("hydrates current images and their failure notice before context transforms", async () => {
-    const message: AgentMessage & { __o: unknown } = {
+    const message: AgentMessage & { __aurotrone: unknown } = {
       role: "user",
       content: [
         { type: "text", text: "inspect" },
         { type: "image", data: "%%%", mimeType: "image/png" },
       ],
       timestamp: 1,
-      __o: {
+      __aurotrone: {
         media: [{ kind: "image" }],
         mediaImageLayout: { slots: [{ kind: "inline", factIndex: 0 }] },
       },

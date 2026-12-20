@@ -3,7 +3,7 @@ import {
   normalizeProviderId,
 } from "@aurotrone/model-catalog-core/provider-id";
 import { normalizeUniqueSingleOrTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginManifestRecord } from "./manifest-registry.types.js";
 import type { PluginManifestProviderEndpoint } from "./manifest-types.js";
 import {
@@ -14,7 +14,7 @@ import { matchesPluginProviderEndpoint } from "./provider-endpoint-match.js";
 
 export function hasConfiguredModelProvider(params: {
   provider: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): boolean {
   return (
     findNormalizedProviderValue(params.config?.models?.providers, params.provider) !== undefined
@@ -22,7 +22,7 @@ export function hasConfiguredModelProvider(params: {
 }
 
 export function resolveConfiguredProviderCatalogBaseUrl(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   provider: string,
 ): string | undefined {
   const baseUrl = findNormalizedProviderValue(config?.models?.providers, provider)?.baseUrl;
@@ -31,7 +31,7 @@ export function resolveConfiguredProviderCatalogBaseUrl(
 
 export function isProviderCatalogSourceAllowed(params: {
   provider: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   sourceBaseUrl?: unknown;
   plugin?: Pick<PluginManifestRecord, "modelCatalog"> & {
     providerEndpoints?: readonly PluginManifestProviderEndpoint[];
@@ -105,7 +105,7 @@ export const CORE_BUILT_IN_MODEL_APIS = new Set([
 
 export function resolveProviderConfigApiOwnerHint(params: {
   provider: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): string | undefined {
   const providers = params.config?.models?.providers;
   if (!providers) {
@@ -126,7 +126,7 @@ export function resolveProviderConfigApiOwnerHint(params: {
 }
 
 export function resolveModelCatalogScope(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   provider: string;
   model: string;
 }): string[] {

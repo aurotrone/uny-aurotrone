@@ -10,14 +10,14 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { isPathInside } from "o/plugin-sdk/file-access-runtime";
-import type { CreateSandboxBackendParams } from "o/plugin-sdk/sandbox";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
+import type { CreateSandboxBackendParams } from "aurotrone/plugin-sdk/sandbox";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import {
   createSandboxBrowserConfig,
   createSandboxSshConfig,
   createSandboxTestContext,
-} from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { resolveConfig, type MxcConfig } from "../src/config.js";
 import { createMxcSandboxBackendFactory } from "../src/mxc-backend-factory.js";
@@ -26,8 +26,8 @@ import { loadSandboxBaselinePolicy } from "../src/sandbox-policy-loader.js";
 
 const { spawnCommandMock } = vi.hoisted(() => ({ spawnCommandMock: vi.fn() }));
 
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/process-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
   runCommandBuffered: spawnCommandMock,
 }));
 
@@ -60,7 +60,7 @@ const makeTestDir = (prefix = "mxc-test-") => testDirs.make(prefix);
 function makeHandle(overrides: HandleOptions = {}) {
   return createMxcSandboxBackendHandle({
     config: baseConfig,
-    runtimeId: "o-mxc-test-abc12345",
+    runtimeId: "aurotrone-mxc-test-abc12345",
     workdir: cwd,
     ...overrides,
   });
@@ -213,7 +213,7 @@ const includes = (actual: readonly string[], expected: readonly string[]) =>
 test("hashes workspace-qualified scopes without truncating their identity", async () => {
   const handle = await createBackend({ scopeKey: `agent:main:workspace:${"a".repeat(32)}` });
 
-  expect(handle.runtimeId).toMatch(/^o-mxc-workspace-[a-f0-9]{32}$/u);
+  expect(handle.runtimeId).toMatch(/^aurotrone-mxc-workspace-[a-f0-9]{32}$/u);
 });
 
 describeOnWindows("createMxcSandboxBackendHandle (Windows-only MXC backend tests)", () => {
@@ -355,7 +355,7 @@ describeOnWindows("createMxcSandboxBackendHandle (Windows-only MXC backend tests
   });
 
   test("caps AppContainer names at 64 characters", async () => {
-    const cfg = await execConfig({ runtimeId: `o-mxc-${"a".repeat(80)}-12345678` });
+    const cfg = await execConfig({ runtimeId: `aurotrone-mxc-${"a".repeat(80)}-12345678` });
     expect(cfg.containerId.length).toBeLessThanOrEqual(64);
   });
 

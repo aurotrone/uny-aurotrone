@@ -98,8 +98,8 @@ vi.mock("./container-engine.js", () => ({
       const name = args[args.indexOf("--name") + 1];
       const id = (++fixture.serial).toString(16).padStart(64, "0");
       const hash = args
-        .find((arg) => arg.startsWith("o.configHash="))
-        ?.slice("o.configHash=".length);
+        .find((arg) => arg.startsWith("aurotrone.configHash="))
+        ?.slice("aurotrone.configHash=".length);
       if (!name || !hash) {
         throw new Error("Container fixture requires its name and config hash");
       }
@@ -128,7 +128,7 @@ vi.mock("./container-engine.js", () => ({
             Id: container.id,
             State: { Running: container.running, Paused: false },
             ReadonlyRootfs: true,
-            Labels: { "o.configHash": container.hash },
+            Labels: { "aurotrone.configHash": container.hash },
             Mounts: [],
           }),
         );

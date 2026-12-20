@@ -41,12 +41,12 @@ export async function recoverTerminalReply(params: {
     content.length > 0 &&
     content.every((block) => asRecord(block).type === "tool_result");
   const matches = (message: Record<string, unknown>, historyPage = false) => {
-    const metadata = asRecord(message["__o"]);
+    const metadata = asRecord(message["__aurotrone"]);
     const { role, content } = message;
     const toolResult =
       params.onMessage &&
       (role === "toolResult" ||
-        (role === "custom" && message.customType === "o.nested-tool.v1") ||
+        (role === "custom" && message.customType === "aurotrone.nested-tool.v1") ||
         (role === "user" &&
           (hasNativeToolResults(content) ||
             (historyPage &&
@@ -55,7 +55,7 @@ export async function recoverTerminalReply(params: {
               typeof metadata.id === "string"))));
     return (
       (role === "assistant" || toolResult) &&
-      asRecord(message.oStreamFallback).source !== "segment" &&
+      asRecord(message.aurotroneStreamFallback).source !== "segment" &&
       (metadata.runId === runId ||
         (idempotencyKey !== undefined && metadata.idempotencyKey === idempotencyKey))
     );
@@ -88,9 +88,9 @@ export async function recoverTerminalReply(params: {
       const messages = Array.isArray(page.messages) ? page.messages.map(asRecord) : [];
       const inputIndex = messages.findIndex(
         (message) =>
-          message.role === "user" && asRecord(message["__o"]).idempotencyKey === userTurnKey,
+          message.role === "user" && asRecord(message["__aurotrone"]).idempotencyKey === userTurnKey,
       );
-      const steerTargetRunId = asRecord(messages[inputIndex]?.["__o"]).steerTargetRunId;
+      const steerTargetRunId = asRecord(messages[inputIndex]?.["__aurotrone"]).steerTargetRunId;
       if (
         params.followSteer &&
         params.userTurnRunId === undefined &&
@@ -126,7 +126,7 @@ export async function recoverTerminalReply(params: {
         !messages.some(
           (message) =>
             message.role !== "user" &&
-            asRecord(message["__o"]).idempotencyKey === idempotencyKey,
+            asRecord(message["__aurotrone"]).idempotencyKey === idempotencyKey,
         ))
     ) {
       return { unavailable: "reply-not-found" };
@@ -135,7 +135,7 @@ export async function recoverTerminalReply(params: {
     const seen = new Set<string>();
     for (let message of messages) {
       signal.throwIfAborted();
-      const metadata = asRecord(message["__o"]);
+      const metadata = asRecord(message["__aurotrone"]);
       const needsFullMessage = message.role !== "user";
       if (typeof metadata.id === "string") {
         if (seen.has(metadata.id)) {
@@ -157,7 +157,7 @@ export async function recoverTerminalReply(params: {
           }
           const full = asRecord(response);
           const restored = asRecord(full.message);
-          const restoredMetadata = asRecord(restored["__o"]);
+          const restoredMetadata = asRecord(restored["__aurotrone"]);
           if (
             full.ok === true &&
             restored.role === message.role &&

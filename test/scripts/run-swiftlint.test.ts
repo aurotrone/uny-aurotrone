@@ -21,7 +21,7 @@ describe.skipIf(process.platform === "win32")("SwiftLint limit policy", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
   function run(report: unknown, { github = true, exit = 2, release = false } = {}) {
-    const fixtureDir = tempDirs.make("o-swiftlint-");
+    const fixtureDir = tempDirs.make("aurotrone-swiftlint-");
     const summary = path.join(fixtureDir, "summary.md");
     writeFileSync(
       path.join(fixtureDir, "swiftlint"),

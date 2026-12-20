@@ -27,7 +27,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const pluginUpdate = createPostCorePluginUpdateResult({ status: "ok", changed: true });
 
 afterEach(restoreMocksAndEnvs);
-const withTempDir = () => tempDirs.make("o-post-core-records-");
+const withTempDir = () => tempDirs.make("aurotrone-post-core-records-");
 
 describe("continuePostCoreUpdateInFreshProcess", () => {
   it.runIf(process.platform !== "win32").each([true, false])(
@@ -259,7 +259,7 @@ describe("shouldResumePostCoreUpdateInFreshProcess", () => {
   const unchangedGitResult = {
     status: "ok" as const,
     mode: "git" as const,
-    root: "/tmp/o",
+    root: "/tmp/aurotrone",
     before: { sha: "abc123", version: "1.2.3" },
     after: { sha: "abc123", version: "1.2.3" },
     steps: [],

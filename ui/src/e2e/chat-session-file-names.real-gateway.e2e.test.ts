@@ -7,7 +7,7 @@ import { appendTranscriptMessage } from "../../../src/config/sessions/session-ac
 import { encodePngRgba } from "../../../src/media/png-encode.ts";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.ts";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { openChatPanels } from "../test-helpers/chat-layout-menu.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -47,7 +47,7 @@ function expectPixel(pixel: number[], color: readonly number[]) {
 const png = (red: number, green: number, blue: number) =>
   encodePngRgba(Buffer.from([red, green, blue, 255]), 1, 1);
 
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 const { resources, getClient } = createChatGatewayFixture(() => instance);
 let provider: Awaited<ReturnType<typeof startProvider>>;
 let replyText = "Done.";
@@ -294,7 +294,7 @@ suite.define(() => {
         await page.getByRole("menuitemradio", { name: "Default" }).click();
         await expect.poll(labels).toEqual(expected);
 
-        const lightbox = page.locator("o-image-lightbox");
+        const lightbox = page.locator("aurotrone-image-lightbox");
         const lightboxPixel = () =>
           lightbox
             .locator("img")

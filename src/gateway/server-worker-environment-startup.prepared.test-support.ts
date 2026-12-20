@@ -253,7 +253,7 @@ async function createPreparedNodeAcknowledgement(root: string, cleanup: AsyncDis
             enabledPluginIds: [],
             workerBundleHash: "a".repeat(64),
             workerArchiveSha256: "d".repeat(64),
-            oVersion: "2026.8.1",
+            aurotroneVersion: "2026.8.1",
             protocolFeatures: [],
           },
         },
@@ -279,7 +279,7 @@ async function createPreparedNodeAcknowledgement(root: string, cleanup: AsyncDis
       sharedHost: false,
       bootstrapReceipt: {
         bundleHash: "a".repeat(64),
-        oVersion: "2026.8.1",
+        aurotroneVersion: "2026.8.1",
         protocolFeatures: [],
         installKind: "bundle",
       },

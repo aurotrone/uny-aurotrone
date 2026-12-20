@@ -1,19 +1,19 @@
 import { streamSimpleAnthropic } from "@aurotrone/ai/internal/anthropic";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { createAssistantMessageEventStream, type Model } from "o/plugin-sdk/llm";
-import type { ProviderCatalogContext } from "o/plugin-sdk/plugin-entry";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { createAssistantMessageEventStream, type Model } from "aurotrone/plugin-sdk/llm";
+import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
   runProviderCatalog,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { MINIMAX_OAUTH_MARKER } from "o/plugin-sdk/provider-auth";
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { MINIMAX_OAUTH_MARKER } from "aurotrone/plugin-sdk/provider-auth";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import type {
   ModelProviderConfig,
   ProviderPlugin,
-} from "o/plugin-sdk/provider-model-shared";
-import { makeAgentAssistantMessage } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/provider-model-shared";
+import { makeAgentAssistantMessage } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import minimaxPlugin from "./index.js";
 import { MINIMAX_M3_DEFAULT_THINKING_LEVELS } from "./model-profiles/m3.generated.js";
@@ -519,7 +519,7 @@ describe("minimax provider hooks", () => {
             maxTokens: modelMaxTokens,
             provider: provider.id,
             api:
-              hook === "wrapStreamFn" ? "anthropic-messages" : "o-provider-simple:synthetic",
+              hook === "wrapStreamFn" ? "anthropic-messages" : "aurotrone-provider-simple:synthetic",
           };
           let payload: unknown;
           const wrapped = provider[hook]?.({

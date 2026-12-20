@@ -217,7 +217,7 @@ Built-in themes:
 
 | Theme      | Character                                                                                 |
 | ---------- | ----------------------------------------------------------------------------------------- |
-| Aurotrone       | Default. Instrument Sans.                                                                 |
+| Auro       | Default. Instrument Sans.                                                                 |
 | Knot       | Geist.                                                                                    |
 | Dash       | DM Sans with Fraunces chat prose.                                                         |
 | Absolutely | Space Grotesk with Lora chat prose.                                                       |
@@ -231,7 +231,7 @@ Built-in themes:
 
 Plugin themes, personal themes, and one browser-local tweakcn import appear alongside them. You can also ask the agent to list, choose, or design a theme with the [`theme` tool](/tools/theme#create-and-apply-a-personal-theme). Personal themes save to your profile; tweakcn imports stay in the browser.
 
-To import from tweakcn, open the [tweakcn editor](https://tweakcn.com/editor/theme), choose **Share**, and paste the link into Appearance. Theme URLs, raw IDs, and names such as `amethyst-haze` also work. Clearing an active import switches back to Aurotrone.
+To import from tweakcn, open the [tweakcn editor](https://tweakcn.com/editor/theme), choose **Share**, and paste the link into Appearance. Theme URLs, raw IDs, and names such as `amethyst-haze` also work. Clearing an active import switches back to Auro.
 
 Selecting a different theme resets font and accent overrides to that theme's defaults. Reloading, syncing, or switching light/dark mode keeps your customizations. A theme with one color mode uses it even when the preference is System.
 
@@ -283,7 +283,7 @@ Only sources with an installed plugin appear; the plugin must be enabled for dis
 | `/skills`                       | Per-agent skills (**Skills** tab)       |
 | `/skills/workshop`              | [Skill Workshop](/tools/skill-workshop) |
 
-Routes are relative to the Control UI base path (for example `/o/settings/plugins`).
+Routes are relative to the Control UI base path (for example `/aurotrone/settings/plugins`).
 
 A plugin overview shows its description, publisher, skills, tools, MCP servers, README, and release metadata. Select a skill to read its `SKILL.md`, or an MCP server to see its endpoint, transport, authentication, and permissions. Security audits link to AuroHub.
 
@@ -330,7 +330,7 @@ In the Mac app, **This Mac → Check for Updates…** updates the app; the signe
 
 The Settings sidebar holds the title, agent picker, **Search settings**, and **Ask Aurotrone** above **Preferences**. Shift-Command-Comma (Apple) or Ctrl-Shift-Comma opens Settings.
 
-In **Ask Aurotrone**, send `explain error:` followed by the error text to get an explanation and one next step without calling a model. If the panel can't start, use the [terminal command](/cli/o#explain-an-error-without-a-model).
+In **Ask Aurotrone**, send `explain error:` followed by the error text to get an explanation and one next step without calling a model. If the panel can't start, use the [terminal command](/cli/aurotrone#explain-an-error-without-a-model).
 
 **Settings → Team → Roles** manages [named operator roles](/gateway/operator-scopes#named-operator-roles) for `operator.admin`. Each role shows its people, GitHub mappings, and permissions for own sessions, invited sessions, sandboxing, agents, tools, and the Gateway. Tools allowed beyond the participant defaults are marked **Added** and can be removed. Edits save only on **Save**; concurrent changes trigger **Reload**. **New role**, **Duplicate**, **Assign people**, and **Delete** (moves people first) are available; the default role cannot be deleted. If a duplicate is created but assigning it fails, the dialog retries only the assignment. People whose role changes reconnect. Besides **Make permanent…** in a session's People section, which moves a participant's session-allowed tools into their role (or an assigned copy) and removes those session grants, this is the only place to change an existing person's role.
 
@@ -355,7 +355,7 @@ window.__AUROTRONE_NATIVE_CONVERSATION__ = { contract: 1 };
 
 | Part         | Contract                                                                                                                                                                                                                      |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Host handler | `window.webkit.messageHandlers.oConversation.postMessage`, replying `{ ok: true }` or `{ ok: false, error }`.                                                                                                          |
+| Host handler | `window.webkit.messageHandlers.aurotroneConversation.postMessage`, replying `{ ok: true }` or `{ ok: false, error }`.                                                                                                          |
 | Readiness    | The web publishes `__AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__ = { contract: 1, documentId }` before `ready`. Verify the document ID and clear it on navigation, reload, or termination.                                        |
 | Commands     | Window event `aurotrone:native-conversation-command` with `detail: { contract: 1, documentId, requestId, type, payload }`. Types: `navigate { agentId, sessionKey }`, `presentation { visible, active }`, `focus-composer {}`. |
 | Results      | One `command-result` per request. Errors: `stale-document`, `unsupported`, `navigate-timeout`, `navigate-rejected`. Navigation settles within 15 seconds.                                                                     |
@@ -456,7 +456,7 @@ See [Memory overview](/concepts/memory#import-from-coding-assistants).
 
 ## MCP page
 
-The **MCP** page edits O-managed servers under `mcp.servers`. It does not start transports.
+The **MCP** page edits Aurotrone-managed servers under `mcp.servers`. It does not start transports.
 
 1. Check summary counts and each server's transport, auth, filters, and timeouts.
 2. Add, enable, disable, or remove servers. Choose Streamable HTTP, SSE, or stdio; stdio commands accept quoted arguments.

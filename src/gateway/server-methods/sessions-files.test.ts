@@ -537,7 +537,7 @@ describe("sessions.files RPC handlers", () => {
     mockVisibleMessages([]);
     const events: Array<{ operation: string; phaseDurationsMs: Record<string, number> }> = [];
     const listener = (event: unknown) => events.push(event as (typeof events)[number]);
-    const stages = channel("o.gateway.request.stages");
+    const stages = channel("aurotrone.gateway.request.stages");
     const list = workspaceFiles.listSessionWorkspaceFiles;
     const slowList = vi
       .spyOn(workspaceFiles, "listSessionWorkspaceFiles")
@@ -1110,11 +1110,7 @@ describe("sessions.files preview formats", () => {
 });
 
 describe("sessions.files touched-file folds", () => {
-  function page(
-    cursor: string,
-    events: ReturnType<typeof visibleMessageEvent>[] = [],
-    hasMore = false,
-  ) {
+  function page(cursor: string, events: ReturnType<typeof visibleMessageEvent>[], hasMore = false) {
     return { kind: "page", cursor, events, hasMore, serializedBytes: 100 };
   }
   const listTouched = () => files.ok("list");

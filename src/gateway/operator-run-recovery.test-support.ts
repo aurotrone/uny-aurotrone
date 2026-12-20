@@ -4,14 +4,14 @@ import { expect } from "vitest";
 import type { GatewayClientInfo } from "../../packages/gateway-protocol/src/client-info.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveAuthenticatedDeviceTokenIdentity } from "../infra/device-pairing-identity.js";
 import { loadPairedDevicePairingStoreRecordReadOnly } from "../infra/device-pairing-store-readonly.js";
 import { persistDevicePairingStoreState } from "../infra/device-pairing-store.js";
 import type { PairedDevice } from "../infra/device-pairing.types.js";
 import type { GatewayAccessGrantRef } from "../plugins/gateway-access-policy.types.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { captureAgentTurnPrincipal } from "./agent-turn/principal.js";
 import { captureGatewayAuthPolicy } from "./auth-policy.js";
 import { prepareGatewayOperatorRunAuthority } from "./operator-run-authority.js";
@@ -67,7 +67,7 @@ export async function createOperatorRecoveryFixture(params: {
   stateDir: string;
   context: GatewayRequestContext;
   profileId: string;
-  config: OConfig;
+  config: AurotroneConfig;
   agentId?: string;
   sessionKey?: string;
   sessionId?: string;
@@ -82,12 +82,12 @@ export async function createOperatorRecoveryFixture(params: {
   clientInfo?: Pick<GatewayClientInfo, "id" | "mode">;
   localOperator?: boolean;
   sourceIngress?: "control-ui" | "internal";
-  oIdPrincipal?: import("./o-id/tunnel-principal.js").OIdTunnelPrincipal;
+  aurotroneIdPrincipal?: import("./aurotrone-id/tunnel-principal.js").AurotroneIdTunnelPrincipal;
 }) {
   let config = params.config;
   const trustedProxyUser =
     params.trustedProxyUser ??
-    (params.tokenlessDevice && !params.oIdPrincipal ? "fixture-proxy-operator" : undefined);
+    (params.tokenlessDevice && !params.aurotroneIdPrincipal ? "fixture-proxy-operator" : undefined);
   if (trustedProxyUser && !config.gateway?.auth) {
     config = {
       ...config,
@@ -108,14 +108,14 @@ export async function createOperatorRecoveryFixture(params: {
     scopes: params.scopes ?? ["operator.admin"],
   });
   client.connect.client.id =
-    params.clientInfo?.id ?? (params.sourceIngress === "internal" ? "cli" : "o-control-ui");
+    params.clientInfo?.id ?? (params.sourceIngress === "internal" ? "cli" : "aurotrone-control-ui");
   client.connect.client.mode =
     params.clientInfo?.mode ?? (params.sourceIngress === "internal" ? "cli" : "webchat");
   client.internal = {
     authenticatedOperator: true,
-    ...(params.oIdPrincipal ? { oIdPrincipal: params.oIdPrincipal } : {}),
+    ...(params.aurotroneIdPrincipal ? { aurotroneIdPrincipal: params.aurotroneIdPrincipal } : {}),
     ...(params.localOperator ? { isLocalClient: true } : {}),
-    ...(client.connect.client.id === "o-control-ui" &&
+    ...(client.connect.client.id === "aurotrone-control-ui" &&
     client.connect.scopes?.includes("operator.admin")
       ? { controlUiAdmin: true }
       : {}),
@@ -123,7 +123,7 @@ export async function createOperatorRecoveryFixture(params: {
   client.authPolicy = captureGatewayAuthPolicy(config, {
     role: "operator",
     authMethod:
-      params.tokenlessDevice || params.oIdPrincipal || params.trustedProxyUser
+      params.tokenlessDevice || params.aurotroneIdPrincipal || params.trustedProxyUser
         ? "trusted-proxy"
         : "token",
     verifiedIdentity: trustedProxyUser,
@@ -208,7 +208,7 @@ export async function createOperatorRecoveryFixture(params: {
     sourceAuthority,
     snapshot,
     assertCurrent,
-    setConfig: (next: OConfig) => {
+    setConfig: (next: AurotroneConfig) => {
       config = next;
     },
     retire: () => {
@@ -231,7 +231,7 @@ export function withRecovery(
   ) => Promise<void>,
   overrides: Partial<Parameters<typeof createOperatorRecoveryFixture>[0]> = {},
 ) {
-  return withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  return withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     const profile = ensureProfileForEmail("recovery@example.test");
     await run(
       await recoveryFixture(stateDir, profile.id, { device: pairedOperator(), ...overrides }),

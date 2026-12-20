@@ -78,16 +78,16 @@ suite.define(() => {
         };
         link.members.unshift({ ...link.members[0]!, ...otherMember });
         const scenario = {
-          oIdEnabled: true,
+          aurotroneIdEnabled: true,
           presenceUsers: [{ self: true, id: "owner-synthetic", name: "Synthetic Owner" }],
           featureMethods: [
             ...defaultControlUiFeatureMethods,
-            "oId.status",
-            "oId.people",
+            "aurotroneId.status",
+            "aurotroneId.people",
           ],
           operatorScopes: ["operator.admin", "operator.read", "operator.write"],
           methodResponses: {
-            "oId.status": {
+            "aurotroneId.status": {
               status: { state: "on" },
               owner: true,
               channel: "local_operator",
@@ -99,13 +99,13 @@ suite.define(() => {
               },
               services: { issuerUrl: null, discoveryUrl: null, loaderDomain: null },
             },
-            "oId.people": { link },
+            "aurotroneId.people": { link },
           },
         };
         let receiveMail: ((response: { status: number; body: string }) => void) | undefined;
         const gateway = await installMockGateway(page, scenario, {
           requestHandlers: {
-            "oId.authority": (input) => {
+            "aurotroneId.authority": (input) => {
               // SAFETY: this fixture receives the UI's authority request parameters.
               const params = input as { action: string; operation?: string };
               if (params.action !== "device_mail") {
@@ -130,7 +130,7 @@ suite.define(() => {
           const pair = await crypto.subtle.generateKey("Ed25519", false, ["sign", "verify"]);
           const raw = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey));
           await new Promise<void>((resolve, reject) => {
-            const open = indexedDB.open("o-id", 1);
+            const open = indexedDB.open("aurotrone-id", 1);
             open.addEventListener("upgradeneeded", () =>
               open.result.createObjectStore("owner-devices"),
             );
@@ -166,8 +166,8 @@ suite.define(() => {
             },
           ],
         };
-        await gateway.setMethodResponse("oId.people", { link: ownerLink });
-        await gateway.emitGatewayEvent("oId.people.changed", {});
+        await gateway.setMethodResponse("aurotroneId.people", { link: ownerLink });
+        await gateway.emitGatewayEvent("aurotroneId.people.changed", {});
         await expect.poll(() => surface.locator(".ocid-access__kit-badge").count()).toBe(1);
         await expect
           .poll(() =>
@@ -203,14 +203,14 @@ suite.define(() => {
           }
         };
         await capture("before-recovery-use");
-        await gateway.setMethodResponse("oId.people", {
+        await gateway.setMethodResponse("aurotroneId.people", {
           link: { ...ownerLink, seq: 9, recoveryUses: [use] },
         });
-        await gateway.emitGatewayEvent("oId.people.changed", {});
+        await gateway.emitGatewayEvent("aurotroneId.people.changed", {});
         await expect.poll(() => history.textContent()).toContain("Browser added: Firefox on Linux");
         expect(await history.locator("time").textContent()).toBe("Jan 15, 2027, 8:00:00 AM UTC");
-        await page.locator("o-sidebar-attention:visible .sidebar-issues-button").click();
-        const notice = page.locator('[data-attention-kind="AurotroneIdRecoveryUse"]');
+        await page.locator("aurotrone-sidebar-attention:visible .sidebar-issues-button").click();
+        const notice = page.locator('[data-attention-kind="openAuroIdRecoveryUse"]');
         await expect.poll(() => notice.textContent()).toContain("Mira Example used a recovery kit");
         expect(await notice.textContent()).toContain("Firefox on Linux");
         expect(await notice.textContent()).toContain("Jan 15, 2027, 8:00:00 AM UTC");
@@ -252,18 +252,18 @@ suite.define(() => {
           exact: true,
         });
         await confirm.waitFor();
-        expect(await gateway.getRequests("oId.authority")).toEqual([]);
+        expect(await gateway.getRequests("aurotroneId.authority")).toEqual([]);
         await capture("recovery-removal-confirmation");
         await confirm.click();
         await expect
-          .poll(async () => (await gateway.getRequests("oId.authority")).length)
+          .poll(async () => (await gateway.getRequests("aurotroneId.authority")).length)
           .toBe(1);
-        expect((await gateway.getRequests("oId.authority"))[0]?.params).toMatchObject({
+        expect((await gateway.getRequests("aurotroneId.authority"))[0]?.params).toMatchObject({
           action: "submit",
           statement: { body: { seq: 10, target: { op: "revoke_device", peer_key: use.peerKey } } },
         });
         await expect.poll(() => surface.textContent()).toContain("Firefox on Linux removed");
-        await gateway.setMethodResponse("oId.people", {
+        await gateway.setMethodResponse("aurotroneId.people", {
           link: {
             ...ownerLink,
             seq: 10,
@@ -271,7 +271,7 @@ suite.define(() => {
             recoveryUses: [use],
           },
         });
-        await gateway.emitGatewayEvent("oId.people.changed", {});
+        await gateway.emitGatewayEvent("aurotroneId.people.changed", {});
         await expect
           .poll(() => row.textContent())
           .toContain("This browser is not on this member’s device list.");
@@ -279,21 +279,21 @@ suite.define(() => {
         expect(await review.count()).toBe(0);
         await capture("recovery-browser-removed");
 
-        await gateway.setMethodResponse("oId.people", {
+        await gateway.setMethodResponse("aurotroneId.people", {
           link: { ...ownerLink, seq: 11, members: [], recoveryUses: [use] },
         });
-        await gateway.emitGatewayEvent("oId.people.changed", {});
+        await gateway.emitGatewayEvent("aurotroneId.people.changed", {});
         await expect.poll(() => surface.locator(".ocid-access__row--member").count()).toBe(0);
         expect(await history.textContent()).toContain("Mira Example (removed) used a recovery kit");
         expect(await review.count()).toBe(0);
-        await page.locator("o-sidebar-attention:visible .sidebar-issues-button").click();
+        await page.locator("aurotrone-sidebar-attention:visible .sidebar-issues-button").click();
         await notice.hover();
         await notice
           .getByRole("button", { name: "Dismiss Mira Example used a recovery kit" })
           .click();
         await expect.poll(() => notice.count()).toBe(0);
         expect(await history.textContent()).toContain("Browser added: Firefox on Linux");
-        await page.locator("o-sidebar-attention:visible .sidebar-issues-button").click();
+        await page.locator("aurotrone-sidebar-attention:visible .sidebar-issues-button").click();
         await capture("history-after-member-removal");
         expect(await surface.textContent()).toContain(
           "This member has been removed. Their devices no longer have access.",
@@ -301,10 +301,10 @@ suite.define(() => {
         expect(
           await surface.getByRole("button", { name: "Remove device", exact: true }).count(),
         ).toBe(0);
-        expect((await gateway.getRequests("oId.authority")).length).toBe(1);
+        expect((await gateway.getRequests("aurotroneId.authority")).length).toBe(1);
         const mailLink = { ...ownerLink, seq: 12, recoveryUses: [use] };
         await page.evaluate(() => {
-          const key = "o.oId.account";
+          const key = "aurotrone.aurotroneId.account";
           localStorage.setItem(
             key,
             JSON.stringify({
@@ -363,7 +363,7 @@ suite.define(() => {
             await expect.poll(() => toast.count()).toBe(0);
           }
           expect(
-            await gateway.getRequests("oId.authority", { action: "submit" }),
+            await gateway.getRequests("aurotroneId.authority", { action: "submit" }),
           ).toHaveLength(1);
         } finally {
           receiveMail?.({ status: 410, body: "{}" });

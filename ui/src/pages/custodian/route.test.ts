@@ -59,12 +59,12 @@ describe("custodian route", () => {
       { wrapper: provider.wrapper },
     );
     flush();
-    expect(container.querySelector("o-custodian-page")).toBeNull();
+    expect(container.querySelector("aurotrone-custodian-page")).toBeNull();
 
     setData({ onboarding: false, intent: null });
     flush();
     const normalPage = container.querySelector<HTMLElement & { updateComplete: Promise<boolean> }>(
-      "o-custodian-page",
+      "aurotrone-custodian-page",
     );
     await normalPage?.updateComplete;
     expect(normalPage?.querySelector(".custodian__header .btn")).toBeNull();
@@ -76,7 +76,7 @@ describe("custodian route", () => {
     flush();
     const onboardingPage = container.querySelector<
       HTMLElement & { updateComplete: Promise<boolean> }
-    >("o-custodian-page");
+    >("aurotrone-custodian-page");
     await onboardingPage?.updateComplete;
     expect(onboardingPage?.querySelector(".custodian__header .btn")).not.toBeNull();
     expect(onboardingPage?.querySelector(".custodian__header--minimal")).not.toBeNull();

@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PresenceEntry } from "../../../packages/gateway-protocol/src/schema/snapshot.js";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { dispatchAuthorizationRequest } from "../server-methods.authorization.test-support.js";
 import { roleClient, rolePolicyConfig } from "../session-sharing.test-utils.js";
 import { clearSessionTypingState } from "./session-typing-state.js";
@@ -32,7 +32,7 @@ function client(profileId: string, connId: string): GatewayClient {
   return result;
 }
 
-function context(broadcast = vi.fn(), cfg: OConfig = {}): GatewayRequestContext {
+function context(broadcast = vi.fn(), cfg: AurotroneConfig = {}): GatewayRequestContext {
   return {
     getRuntimeConfig: () => cfg,
     getPresenceSnapshot: () => mocks.presence,
@@ -84,12 +84,12 @@ afterEach(() => {
   clearSessionTypingState();
   vi.useRealTimers();
   vi.restoreAllMocks();
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
 });
 
 describe("session typing handler", () => {
   it("admits session-only typing for its creator without granting foreign-session writes", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const cfg = rolePolicyConfig();
       setRuntimeConfigSnapshot(cfg);
       const owner = roleClient("view", "typing-scoped-owner");
@@ -197,7 +197,7 @@ describe("session typing handler", () => {
       expected: false,
     },
   ])("$name", async ({ name, presence, expected }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const sessionKey = `agent:main:typing-namespace-${name.replaceAll(" ", "-")}`;
       const sessionId = "typing-namespace";
@@ -227,7 +227,7 @@ describe("session typing handler", () => {
   });
 
   it("broadcasts bounded draft previews and never includes previews after typing stops", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       vi.useFakeTimers();
       vi.setSystemTime(30_000);
@@ -286,7 +286,7 @@ describe("session typing handler", () => {
   });
 
   it("keeps a draft beside boolean-only typing until its connection stops", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       vi.useFakeTimers();
       vi.setSystemTime(40_000);
@@ -343,7 +343,7 @@ describe("session typing handler", () => {
   ])(
     "replaces a stopped connection's $state preview with the live draft",
     async ({ state, delayMs }) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         vi.useFakeTimers();
         vi.setSystemTime(50_000);
@@ -378,10 +378,10 @@ describe("session typing handler", () => {
     { agentId: "main", expected: ["agent:main:global"] },
     { agentId: "work", expected: ["agent:work:global"] },
   ])("uses the canonical global subscription keys for $agentId", async ({ agentId, expected }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const cfg = {
         agents: { entries: { main: {}, work: {} } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       setRuntimeConfigSnapshot(cfg);
       await seedSharedProfileSession("global", `session-${agentId}`, "owner", agentId);
       mocks.presence = [
@@ -409,7 +409,7 @@ describe("session typing handler", () => {
   });
 
   it("keeps an identity typing until its last active connection stops", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       vi.useFakeTimers();
       vi.setSystemTime(10_000);
@@ -455,7 +455,7 @@ describe("session typing handler", () => {
   });
 
   it("does not carry active connections across a session replacement", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       vi.useFakeTimers();
       vi.setSystemTime(15_000);
@@ -531,7 +531,7 @@ describe("session typing handler", () => {
   it.each(["disconnected", "invalidated", "authority revoked", "sharing withdrawn", "replaced"])(
     "drops a delayed refresh after its connection or session is %s",
     async (change) => {
-      await withOTestState({ scenario: "minimal" }, async () => {
+      await withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         vi.useFakeTimers();
         vi.setSystemTime(20_000);
@@ -596,7 +596,7 @@ describe("session typing handler", () => {
   );
 
   it("does not record malformed, hidden, or unauthorized typing", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const sessionKey = "agent:main:typing-activity-authorization";
       const scope = { agentId: "main", sessionKey };

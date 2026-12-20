@@ -3,12 +3,12 @@ import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execu
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.sqlite-entry.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createShouldEmitVerboseProgress } from "./dispatch-from-config.harness-defaults.js";
 
 it("uses prepared verbose policy and committed receipts without querying", async () => {
-  await withOTestState({ label: "dispatch-verbose-worker" }, async ({ env }) => {
+  await withAurotroneTestState({ label: "dispatch-verbose-worker" }, async ({ env }) => {
     setRuntimeConfigSnapshot({});
     const sessionKey = "agent:main:verbose-worker";
     const scope = { agentId: "main", sessionKey, env };
@@ -17,7 +17,7 @@ it("uses prepared verbose policy and committed receipts without querying", async
       updatedAt: 1,
       verboseLevel: "off",
     });
-    const database = openOAgentDatabase({ agentId: "main", env });
+    const database = openAurotroneAgentDatabase({ agentId: "main", env });
     let current = true;
     const entry = await readSessionEntryReadOnlyInWorker({
       agentId: "main",

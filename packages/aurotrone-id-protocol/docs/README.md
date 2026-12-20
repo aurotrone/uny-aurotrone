@@ -18,15 +18,15 @@ against it. It runs unchanged in Node (>= 24), browsers and Workers: WebCrypto o
 | Document                       | Linear  | What it defines                                                                                     |
 | ------------------------------ | ------- | --------------------------------------------------------------------------------------------------- |
 | [statements.md](statements.md) | OCF-190 | Keys, signed statement envelope, the allowlist model, pin verification, rollback rules              |
-| [tunnel.md](tunnel.md)         | OCF-189 | `o/tunnel/1` over iroh: framing, limits, close codes, headers                                |
-| [discovery.md](discovery.md)   | OCF-191 | Discovery API v1: descriptor, devices, assistants, snapshot mirror, mailbox, relay admission, enrollment |
+| [tunnel.md](tunnel.md)         | OCF-189 | `aurotrone/tunnel/1` over iroh: framing, limits, close codes, headers                                |
+| [discovery.md](discovery.md)   | OCF-191 | Discovery API v1: descriptor, devices, auros, snapshot mirror, mailbox, relay admission, enrollment |
 | [enrollment.md](enrollment.md) | OCF-190 | Invites, SAS device approval, kit enrollment, reference membership authority rules                  |
 | [acceptance.md](acceptance.md) | OCF-274 | Spec section 11 acceptance tests: which run here, which need the full system                        |
 | [versioning.md](versioning.md) | -       | Version markers, unsupported versions, unknown fields, bootstrap, support window                    |
 
 Source material: the owner-key spec v0.2 ("Aurotrone ID remote access: owner key and device
 approval protocol", 2026-10-29) and the iroh spike (`tailcat-spike/docs/iroh/`). Spec
-vocabulary maps to iroh as follows: W -> device iroh endpoint key, K_srv -> assistant iroh
+vocabulary maps to iroh as follows: W -> device iroh endpoint key, K_srv -> auro iroh
 endpoint key held by the tunnel child, sidecar -> tunnel child process, DERP -> iroh-relay.
 
 ## Invariants every consumer relies on
@@ -60,7 +60,7 @@ These invariants describe the v1 draft.
 
 The invariants above hold against a hostile Discovery and a hostile relay. They assume that
 the code a client runs is trustworthy: for browsers, the loader and Service Worker served at
-the assistant origin, and every update to them. Code delivery is trusted, like the Gateway host.
+the auro origin, and every update to them. Code delivery is trusted, like the Gateway host.
 Whoever can replace that code can skip pin verification, read stored tokens and the
 extractable peer key W, sign with the device key D (a non-extractable key cannot be exported,
 but code running in its origin can still use it), and read a recovery kit typed into the page.
@@ -68,7 +68,7 @@ The protocol cannot detect this.
 
 The loader integration must therefore document, before remote access is on by default, who
 serves the initial loader and its updates, how that path is separated from Discovery's
-deployment and credentials, and how assistant origins are isolated from each other.
+deployment and credentials, and how auro origins are isolated from each other.
 
 ## Layout
 
@@ -79,10 +79,10 @@ fixtures/v1-draft/  JSON test vectors for other languages and repositories
 docs/           these documents
 ```
 
-Run the tests: `pnpm test packages/o-id-protocol`.
+Run the tests: `pnpm test packages/aurotrone-id-protocol`.
 
 Check portable source types without Node ambient types or `DOM.Iterable`:
-`node scripts/run-tsgo.mjs -p packages/o-id-protocol/tsconfig.portable.json`.
+`node scripts/run-tsgo.mjs -p packages/aurotrone-id-protocol/tsconfig.portable.json`.
 The language library is ES2023 because canonicalization and snapshots use `Array.toSorted`.
 Avoid DOM iterators even when the local compiler exposes them in `DOM`: vendored Discovery
 and loader consumers may use DOM declarations that require a separate `DOM.Iterable` library.

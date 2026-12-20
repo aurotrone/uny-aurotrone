@@ -1,11 +1,11 @@
-import { describeAccountSnapshot } from "o/plugin-sdk/account-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { describeAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createSetupTranslator,
   parseMentionOrPrefixedId,
   patchChannelConfigForAccount,
-} from "o/plugin-sdk/setup-runtime";
-import { formatDocsLink } from "o/plugin-sdk/setup-tools";
+} from "aurotrone/plugin-sdk/setup-runtime";
+import { formatDocsLink } from "aurotrone/plugin-sdk/setup-tools";
 import { isSlackSetupAccountConfigured } from "./account-configured.js";
 import type { ResolvedSlackAccount } from "./accounts.js";
 import { DEFAULT_SLACK_SUGGESTED_PROMPTS } from "./channel-meta.js";
@@ -60,7 +60,7 @@ export function buildSlackManifest() {
       },
       slash_commands: [
         {
-          command: "/o",
+          command: "/aurotrone",
           description: "Send a message to Aurotrone",
           should_escape: false,
         },
@@ -138,10 +138,10 @@ export function buildSlackSetupLines(): string[] {
 }
 
 export function setSlackChannelAllowlist(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string,
   channelKeys: string[],
-): OConfig {
+): AurotroneConfig {
   const channels = Object.fromEntries(channelKeys.map((key) => [key, { enabled: true }]));
   return patchChannelConfigForAccount({
     cfg,

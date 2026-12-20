@@ -2,16 +2,16 @@ import { ComponentType } from "discord-api-types/v10";
 import {
   resolveApprovalOverGateway,
   type ApprovalResolveResult,
-} from "o/plugin-sdk/approval-gateway-runtime";
-import type { PendingApprovalView } from "o/plugin-sdk/approval-handler-runtime";
+} from "aurotrone/plugin-sdk/approval-gateway-runtime";
+import type { PendingApprovalView } from "aurotrone/plugin-sdk/approval-handler-runtime";
 import {
   formatApprovalDecisionLabel,
   type ExecApprovalDecision,
-} from "o/plugin-sdk/approval-runtime";
+} from "aurotrone/plugin-sdk/approval-runtime";
 import type {
   DiscordExecApprovalConfig,
-  OConfig,
-} from "o/plugin-sdk/config-contracts";
+  AurotroneConfig,
+} from "aurotrone/plugin-sdk/config-contracts";
 import { DISCORD_APPROVAL_DECISIONS, parseExecApprovalData } from "../approval-custom-id.js";
 import {
   DISCORD_APPROVAL_ALLOWED_MENTIONS,
@@ -184,7 +184,7 @@ export function createExecApprovalButton(
 }
 
 export function createDiscordExecApprovalButtonContext(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   config: DiscordExecApprovalConfig;
 }): ExecApprovalButtonContext {

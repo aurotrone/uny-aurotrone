@@ -3,7 +3,7 @@ import {
   assertConfigWriteAllowedInCurrentMode,
   readConfigFileSnapshot,
 } from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { retainCurrentDeferredUpdateWarnings } from "../../infra/deferred-update-warnings.js";
 import { readInstallOwner } from "../../infra/install-owner.js";
 import { tryProcessCwd } from "../../infra/safe-cwd.js";
@@ -34,8 +34,8 @@ import { withPluginLifecycleLease } from "../../plugins/plugin-lifecycle-lease.j
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import { withCommandProcessScope } from "../../process/exec-spawn.js";
 import { createNonExitingRuntime, defaultRuntime } from "../../runtime.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { assertOStateWriteAllowedAtPath } from "../../state/o-state-ownership-preflight.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { assertAurotroneStateWriteAllowedAtPath } from "../../state/aurotrone-state-ownership-preflight.js";
 import { formatCliCommand } from "../command-format.js";
 import { exitCliAfterOutput } from "../one-shot-exit.js";
 import { retainCliProcessJobUntilExit } from "../runtime-cleanup-scope.js";
@@ -177,8 +177,8 @@ async function finalizeUpdate(
               lifecycle.run("preflight", async (phase) => {
                 await assertUpdateRecoveryAdmission({ env: process.env });
                 assertConfigWriteAllowedInCurrentMode();
-                await assertOStateWriteAllowedAtPath({
-                  databasePath: resolveOStateSqlitePath(process.env),
+                await assertAurotroneStateWriteAllowedAtPath({
+                  databasePath: resolveAurotroneStateSqlitePath(process.env),
                   recoverOrphanedSidecars: false,
                 });
                 await retainCliProcessJobUntilExit();
@@ -395,7 +395,7 @@ async function updateFinalizeCommandInternal(
     lifecycle.serviceUpdateVerdict = maintenance?.serviceUpdateVerdict;
     await maintenance?.releaseState();
   };
-  const restoreMaintenance = async (cfg: OConfig) => {
+  const restoreMaintenance = async (cfg: AurotroneConfig) => {
     const owned = maintenance;
     maintenance = undefined;
     await owned?.finish(cfg);

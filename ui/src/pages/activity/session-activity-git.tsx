@@ -128,9 +128,9 @@ function SessionGit(
   const visible = () => Boolean(branch() || pullRequests().length);
   const stale = () => snapshot()?.status !== "ready" || connection().phase !== "connected";
   return (
-    <o-activity-session-git>
+    <aurotrone-activity-session-git>
       <Show when={visible()}>
-        <o-link-reader-hovercard-provider
+        <aurotrone-link-reader-hovercard-provider
           prop:client={connection().client}
           prop:readers={availableLinkPreviewReaders(connection())}
           prop:agentId={props.agentId ?? ""}
@@ -175,16 +175,16 @@ function SessionGit(
               </span>
             </Show>
           </div>
-        </o-link-reader-hovercard-provider>
+        </aurotrone-link-reader-hovercard-provider>
       </Show>
-    </o-activity-session-git>
+    </aurotrone-activity-session-git>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-activity-session-git": HTMLAttributes<HTMLElement>;
+      "aurotrone-activity-session-git": HTMLAttributes<HTMLElement>;
     }
   }
 }

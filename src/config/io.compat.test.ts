@@ -11,15 +11,15 @@ import {
 } from "../agents/local-model-lean.js";
 import { prepareCandidateModelProfile } from "../agents/model-profile-selection.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { createPathResolutionEnv, withEnvAsync } from "../test-utils/env.js";
 import { VERSION } from "../version.js";
 import { createConfigIO } from "./io.factory.js";
 import type { ConfigIoFactoryOptions } from "./io.types.js";
 import { normalizeExecSafeBinProfilesInConfig } from "./normalize-exec-safe-bin.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 vi.mock("../commands/doctor/shared/legacy-config-compat.js", () => ({
   applyLegacyDoctorMigrations: () => {
@@ -38,7 +38,7 @@ const roots = createTempDirTracker();
 afterEach(() => roots.cleanup());
 
 async function fixture(authored: unknown, extra: ConfigIoFactoryOptions = {}) {
-  const home = roots.make("o-config-compat-");
+  const home = roots.make("aurotrone-config-compat-");
   const configPath = path.join(home, "aurotrone.json");
   const logger = { error: vi.fn(), warn: vi.fn() };
   const options = {
@@ -173,7 +173,7 @@ it("preserves selector-free config and Lean behavior when model profile selectio
         inherited: { name: "Inherited" },
       },
     },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   const { configPath, options } = await fixture(authored, {
     observe: false,
     pluginValidation: "core-only",
@@ -188,7 +188,7 @@ it("preserves selector-free config and Lean behavior when model profile selectio
     parameters: Type.Object({}),
     execute: async () => ({ content: [], details: {} }),
   }));
-  const assertBehavior = (config: OConfig, hasSelection: boolean) => {
+  const assertBehavior = (config: AurotroneConfig, hasSelection: boolean) => {
     for (const [agentId, lean] of [
       ["main", false],
       ["worker", true],
@@ -204,14 +204,14 @@ it("preserves selector-free config and Lean behavior when model profile selectio
       });
       const automatic = !hasSelection || agentId === "worker";
       expect(prepared.modelProfile.resolved.profileId).toBe(
-        automatic ? "o/gpt-5" : "o/base",
+        automatic ? "aurotrone/gpt-5" : "aurotrone/base",
       );
       expect(prepared.modelProfile.resolved.selection.source).toBe(
         automatic ? "class" : "defaults-explicit",
       );
       expect(prepared.selection).toEqual(
         hasSelection
-          ? { defaults: "o/base", agent: agentId === "worker" ? "auto" : undefined }
+          ? { defaults: "aurotrone/base", agent: agentId === "worker" ? "auto" : undefined }
           : undefined,
       );
       expect(isLocalModelLeanEnabled({ config, agentId })).toBe(lean);
@@ -244,7 +244,7 @@ it("preserves selector-free config and Lean behavior when model profile selectio
         ...authored,
         agents: {
           ...authored.agents,
-          defaults: { ...authored.agents.defaults, modelProfile: "o/base" },
+          defaults: { ...authored.agents.defaults, modelProfile: "aurotrone/base" },
           entries: {
             ...authored.agents.entries,
             worker: { ...authored.agents.entries.worker, modelProfile: "auto" },
@@ -265,8 +265,8 @@ it("preserves selector-free config and Lean behavior when model profile selectio
       ]);
       assertBehavior(after.config, true);
     } finally {
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
     }
   });
 });

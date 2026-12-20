@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import * as discordApi from "@aurotrone/discord/api.js";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { useAutoCleanupTempDirTracker, withServer } from "o/plugin-sdk/test-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { useAutoCleanupTempDirTracker, withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createFlowInput,
@@ -64,7 +64,7 @@ function stubFetch(...responses: Response[]) {
   return fetcher;
 }
 
-function expectChannelUsers(patch: OConfig | undefined, voiceUser: string) {
+function expectChannelUsers(patch: AurotroneConfig | undefined, voiceUser: string) {
   expect(patch?.channels?.discord?.accounts?.sut?.guilds?.[guildId]).toMatchObject({
     users: [driverId],
     channels: { [channelId]: { users: [driverId] }, [voiceChannelId]: { users: [voiceUser] } },
@@ -72,7 +72,7 @@ function expectChannelUsers(patch: OConfig | undefined, voiceUser: string) {
 }
 
 async function prepareScenario(voiceDestination?: string) {
-  const patches: OConfig[] = [];
+  const patches: AurotroneConfig[] = [];
   const call = vi.fn(async (method: string, params?: unknown) => {
     if (method === "config.get") {
       return {
@@ -83,7 +83,7 @@ async function prepareScenario(voiceDestination?: string) {
       };
     }
     if (method === "config.patch") {
-      patches.push(JSON.parse((params as { raw: string }).raw) as OConfig);
+      patches.push(JSON.parse((params as { raw: string }).raw) as AurotroneConfig);
       return { hash: "config-hash" };
     }
     if (method === "channels.status") {
@@ -221,7 +221,7 @@ describe("discord live qa runtime", () => {
   });
 
   it.each([false, true])("configures a QA account (tool-only: %s)", (toolOnly) => {
-    const base: OConfig = {
+    const base: AurotroneConfig = {
       plugins: { allow: ["qa-channel"], entries: { "qa-channel": { enabled: true } } },
       channels: { "qa-channel": { enabled: true } },
     };

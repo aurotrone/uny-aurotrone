@@ -1,8 +1,8 @@
-import { definePluginEntry, type OPluginApi } from "o/plugin-sdk/core";
-import type { OpenKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
+import { definePluginEntry, type AurotronePluginApi } from "aurotrone/plugin-sdk/core";
+import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import type { MemoryCoreRuntimeHost } from "./src/memory/runtime-host.js";
 
-export function registerMemoryCoreCli(api: OPluginApi, host?: MemoryCoreRuntimeHost) {
+export function registerMemoryCoreCli(api: AurotronePluginApi, host?: MemoryCoreRuntimeHost) {
   api.registerCli(
     async ({ program }) => {
       const { registerMemoryCli } = await import("./cli.js");

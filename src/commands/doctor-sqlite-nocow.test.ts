@@ -17,11 +17,11 @@ import {
 } from "../infra/session-sqlite-migration-manifest.js";
 import { admitSqliteSchema } from "../infra/sqlite-schema-facts.js";
 import { isSqlitePathOnBtrfs } from "../infra/sqlite-wal-filesystem.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { restoreAndClearMocks } from "../test-utils/mock-cleanup.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareDoctorDatabasePreflight } from "./doctor-database-preflight.js";
 import { beginDoctorMaintenance } from "./doctor-maintenance.js";
 import {
@@ -64,10 +64,10 @@ let fixture: ReturnType<typeof createDoctorNoCowToolFixture>;
 const nativeStatfs = fs.statfsSync;
 
 beforeEach(() => {
-  root = tempDirs.make("o-nocow-");
+  root = tempDirs.make("aurotrone-nocow-");
   directory = path.join(root, "state");
   fs.mkdirSync(directory);
-  sqlitePath = path.join(directory, "o.sqlite");
+  sqlitePath = path.join(directory, "aurotrone.sqlite");
   fixture = createDoctorNoCowToolFixture(root);
 });
 afterEach(restoreAndClearMocks);
@@ -168,7 +168,7 @@ it("refuses a store opened after copying before the real exchange", async () => 
 it.skipIf(process.platform !== "linux").each([false, true])(
   "rewrites stores after Doctor drains native, admission and retained reader descriptors (close fails: %s)",
   async (closeFails) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "external-service", label: "doctor-nocow-owner" },
       async () => {
         await useNativeTools(
@@ -182,9 +182,9 @@ it.skipIf(process.platform !== "linux").each([false, true])(
         let unregister = () => {};
         try {
           const paths = await maintenance!.run(async () => {
-            const state = openOStateDatabase();
+            const state = openAurotroneStateDatabase();
             const agents = ["main", "secondary", "unconfigured"].map((agentId) =>
-              openOAgentDatabase({ agentId }),
+              openAurotroneAgentDatabase({ agentId }),
             );
             for (const agent of agents) {
               loadPersistedAuthProfileStore(path.dirname(agent.path));
@@ -325,12 +325,12 @@ it.each(["exchange-timeout", "different-owner"] as const)(
       vi.mocked(spawnSync).mock.calls.filter(([command]) => command === "getfacl").length,
     ).toBeLessThanOrEqual(2);
     const backup = fs.readdirSync(root).find((name) => name.startsWith("state.nocow-backup-"))!;
-    expect(fs.statSync(path.join(root, backup, "o.sqlite")).ino).toBe(original.ino);
+    expect(fs.statSync(path.join(root, backup, "aurotrone.sqlite")).ino).toBe(original.ino);
     expect(fs.readFileSync(path.join(directory, "sibling.txt"), "utf8")).toBe("preserve me");
     expectDatabaseValue(sqlitePath, "payload", "in the WAL");
     if (outcome === "different-owner") {
       const targetCall = chown.mock.calls.findIndex(([pathname]) =>
-        String(pathname).endsWith("o.sqlite"),
+        String(pathname).endsWith("aurotrone.sqlite"),
       );
       expect(targetCall).toBeGreaterThanOrEqual(0);
       const target = chown.mock.calls[targetCall]?.[0];
@@ -396,7 +396,7 @@ it.skipIf(process.platform === "win32").each(["access", "default", "denied-grant
     expect(fixture.acls.get(directory)).toBe(directoryAcl);
     if (kind !== "denied-grant") {
       const stagedFile = [...fixture.acls.keys()].find(
-        (pathname) => pathname.includes(".nocow-backup-") && pathname.endsWith("o.sqlite"),
+        (pathname) => pathname.includes(".nocow-backup-") && pathname.endsWith("aurotrone.sqlite"),
       )!;
       expect(fixture.acls.get(stagedFile)).toBe(fileAcl);
     }
@@ -455,7 +455,7 @@ it.each([false, true])(
     const interrupted = fs
       .readdirSync(root)
       .find((name) => name.startsWith("state.nocow-backup-") && !name.endsWith("unknown"))!;
-    const retained = path.join(root, interrupted, "o.sqlite");
+    const retained = path.join(root, interrupted, "aurotrone.sqlite");
     const original = fs.statSync(retained).ino;
     fixture.beforeExchange = undefined;
     const progress = vi.fn();
@@ -466,7 +466,7 @@ it.each([false, true])(
     expect(result.warnings).toEqual([]);
     expect(fs.statSync(sqlitePath).ino).toBe(installed);
     expect(fs.statSync(retained).ino).toBe(original);
-    expect(fs.existsSync(path.join(root, interrupted, "o.sqlite-wal"))).toBe(false);
+    expect(fs.existsSync(path.join(root, interrupted, "aurotrone.sqlite-wal"))).toBe(false);
     expect(fs.readFileSync(path.join(unknown, "keep"), "utf8")).toBe("unknown data");
     if (!checkpoint) {
       expect(progress.mock.calls.some(([message]) => message.includes("(0/2)"))).toBe(true);
@@ -547,7 +547,7 @@ describe("Doctor NOCOW recovery identities", () => {
   }
 
   async function prepareCompletedBackup() {
-    const maintenance = createODatabaseMaintenanceScope({
+    const maintenance = createAurotroneDatabaseMaintenanceScope({
       schemaMaintenance: true,
       assertOwnerCurrent: () => {},
     });
@@ -594,7 +594,7 @@ describe("Doctor NOCOW recovery identities", () => {
   });
 
   it("has backup completion pending only under schema maintenance until it is recorded", async () => {
-    const maintenance = createODatabaseMaintenanceScope({
+    const maintenance = createAurotroneDatabaseMaintenanceScope({
       schemaMaintenance: true,
       assertOwnerCurrent: () => {},
     });

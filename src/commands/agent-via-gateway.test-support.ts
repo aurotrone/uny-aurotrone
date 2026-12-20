@@ -1,6 +1,6 @@
 import { GatewayPendingRequests } from "../../packages/gateway-client/src/pending-request.js";
 import type { GatewayProtocolRequestError } from "../../packages/gateway-client/src/protocol-request.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export async function settleGatewayAgentRequest(params: {
   response: Pick<
@@ -36,7 +36,7 @@ export async function settleGatewayAgentRequest(params: {
 export function createExplicitSystemAgentConfig(
   agentId: string,
   agentIds: string[],
-): OConfig {
+): AurotroneConfig {
   return {
     agents: {
       ownership: "explicit",

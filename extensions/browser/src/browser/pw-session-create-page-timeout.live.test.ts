@@ -28,7 +28,7 @@ describe.skipIf(!isLiveTestEnabled())(
     });
 
     beforeAll(async () => {
-      rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-create-page-timeout-"));
+      rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-create-page-timeout-"));
       const profileDir = path.join(rootDir, "chromium-profile");
       admin = await chromium.launchPersistentContext(profileDir, {
         headless: true,

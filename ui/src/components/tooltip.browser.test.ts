@@ -56,7 +56,7 @@ function tooltipBody(tooltip: TooltipElement) {
 
 async function fixture(props: Partial<TooltipElement> = {}, rich?: HTMLElement) {
   const host = document.createElement("div");
-  const tooltip = element("o-tooltip", {
+  const tooltip = element("aurotrone-tooltip", {
     content: "More information about this action",
     delay: 0,
     ...props,
@@ -127,8 +127,8 @@ function frame() {
 
 function withoutTooltipMotion(f: Fixture) {
   const body = tooltipBody(f.tooltip);
-  body.style.setProperty("--o-tooltip-popup-show-duration", "0ms");
-  body.style.setProperty("--o-tooltip-popup-hide-duration", "0ms");
+  body.style.setProperty("--aurotrone-tooltip-popup-show-duration", "0ms");
+  body.style.setProperty("--aurotrone-tooltip-popup-hide-duration", "0ms");
 }
 
 function actionAt(bounds: Pick<DOMRect, "left" | "top" | "width" | "height">) {

@@ -71,7 +71,7 @@ export async function seed(
                 : [],
               stopReason: hasPriorOutput ? "stop" : "error",
               errorMessage: hasPriorOutput ? undefined : "Provider failed",
-              __o: { runId: assistantBranch === "other-run" ? "previous-run" : runId },
+              __aurotrone: { runId: assistantBranch === "other-run" ? "previous-run" : runId },
             },
           },
         ]

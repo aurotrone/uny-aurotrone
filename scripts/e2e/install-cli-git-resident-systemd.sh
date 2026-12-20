@@ -8,11 +8,11 @@ second="${3:?expected the next Git SHA}"
 installer="$(dirname "$0")/../install-cli.sh"
 prefix="$HOME/private-cli"
 checkout="$HOME/checkout"
-auro="$prefix/bin/o"
-unit=o-gateway.service
-if [[ $(id -un) != o-e2e || -e "$prefix" || -e "$checkout" || -e "$HOME/.aurotrone" ||
+auro="$prefix/bin/aurotrone"
+unit=aurotrone-gateway.service
+if [[ $(id -un) != aurotrone-e2e || -e "$prefix" || -e "$checkout" || -e "$HOME/.aurotrone" ||
   $(systemctl --user show "$unit" --property=LoadState --value) != not-found ]]; then
-  echo 'Expected a fresh disposable o-e2e account with no Gateway.' >&2
+  echo 'Expected a fresh disposable aurotrone-e2e account with no Gateway.' >&2
   exit 1
 fi
 export PATH="$prefix/bin:$prefix/tools/node/bin:$PATH"
@@ -27,7 +27,7 @@ install_git "$driver"
 ready
 update_to() { "$auro" update --channel dev --sha "$1" --yes --json | jq -e --arg sha "$1" '.status == "succeeded" and .target.sha == $sha'; }
 update_to "$target"
-selected=$(realpath "$HOME/.aurotrone/git-install/o")
+selected=$(realpath "$HOME/.aurotrone/git-install/aurotrone")
 "$auro" gateway status --json | jq -e --arg checkout "$checkout/dist/index.js" --arg selected "$selected" '
   (.service.command.programArguments | index($checkout) != null) and .service.layout.packageRootReal == $selected and .rpc.ok'
 before=$(invocation)
@@ -39,7 +39,7 @@ test "$(invocation)" != "$before"
 
 update_to "$second"
 ready
-current=$(realpath "$HOME/.aurotrone/git-install/o")
+current=$(realpath "$HOME/.aurotrone/git-install/aurotrone")
 test "$current" != "$selected"
 before=$(invocation)
 test -n "$before"

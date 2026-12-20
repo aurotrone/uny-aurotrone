@@ -1,5 +1,5 @@
 import { normalizeSortedUniqueStringEntries } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   normalizePluginsConfigWithResolverCore,
   type NormalizedPluginsConfig,
@@ -165,7 +165,7 @@ export function loadPluginManifestRegistryForPluginRegistry(
 }
 
 export function normalizePluginsConfigWithRegistry(
-  config: OConfig["plugins"] | undefined,
+  config: AurotroneConfig["plugins"] | undefined,
   index: PluginRegistrySnapshot,
   options: PluginRegistryIdNormalizerOptions = {},
 ): NormalizedPluginsConfig {

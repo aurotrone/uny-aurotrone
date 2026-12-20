@@ -132,7 +132,7 @@ describe("gateway server chat", () => {
       provider: "aurotrone",
       model: "delivery-mirror",
       content: [{ type: "text", text: "Sanitized publication." }, image],
-      oDeliveryMirror: { kind: "message-tool-source-reply", toolCallId: "different-call" },
+      aurotroneDeliveryMirror: { kind: "message-tool-source-reply", toolCallId: "different-call" },
       timestamp: index + 3,
     }));
     const result = createGatewayHistoryMessageToolResult("reused-call", { ok: true }, 5);
@@ -168,7 +168,7 @@ describe("gateway server chat", () => {
       ),
       {
         ...createGatewayHistoryText("assistant", "Private old arguments.", 2),
-        oMessageToolMirror: { toolName: "message", toolCallId: "reused-call" },
+        aurotroneMessageToolMirror: { toolName: "message", toolCallId: "reused-call" },
       },
       createGatewayHistoryDeliveryMirror("Published reply.", 3),
       {

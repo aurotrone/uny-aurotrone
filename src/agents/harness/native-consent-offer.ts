@@ -5,7 +5,7 @@ import {
   rememberNativeRuntimeConsent,
 } from "../../config/native-runtime-consent.js";
 import { readRuntimeConfig } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { DEFAULT_PLUGIN_APPROVAL_TIMEOUT_MS } from "../../infra/plugin-approvals.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import type { AdmittedRunContext } from "../admitted-run-context.js";
@@ -27,7 +27,7 @@ const asked = new Set<string>();
  * re-runs preflight.
  */
 export async function offerNativeRuntimeConsent(params: {
-  config: OConfig | undefined;
+  config: AurotroneConfig | undefined;
   harness: Readonly<{ id: string; label: string }>;
   ownerPluginId: string;
   agentId: string;

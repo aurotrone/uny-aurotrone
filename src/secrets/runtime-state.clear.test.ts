@@ -34,7 +34,7 @@ function preparedSnapshot(
 }
 
 it("retires migration refusals and the provider publisher before the resolver runtime loads", async () => {
-  const agentDir = path.join(tempDirs.make("o-secrets-reset-"), "agent");
+  const agentDir = path.join(tempDirs.make("aurotrone-secrets-reset-"), "agent");
   const refusal = new diagnostics.AuthProfileMigrationRequiredError({ agentDir, sources: [] });
   diagnostics.markAuthProfileMigrationRequired(agentDir, refusal);
   const published = vi.fn(async () => {});

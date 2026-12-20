@@ -100,7 +100,7 @@ function PickerDialog(props: {
   let searchInput: HTMLInputElement | undefined;
   const current = createMemo(() => props.current);
   return (
-    <o-modal-dialog
+    <aurotrone-modal-dialog
       prop:initialFocus={() => (searchInput?.isConnected ? searchInput : null)}
       label={current().provider?.label ?? t("modelProviders.login.title")}
       onModal-cancel={() => current().onClose()}
@@ -290,7 +290,7 @@ function PickerDialog(props: {
           </Show>
         </div>
         <Show when={(current().provider && current().showBack) || current().showDiscover}>
-          <o-modal-actions class="oc-dialog__footer model-setup-wizard__footer">
+          <aurotrone-modal-actions class="oc-dialog__footer model-setup-wizard__footer">
             <Show
               when={current().provider}
               fallback={
@@ -312,10 +312,10 @@ function PickerDialog(props: {
                 {t("common.back")}
               </button>
             </Show>
-          </o-modal-actions>
+          </aurotrone-modal-actions>
         </Show>
       </div>
-    </o-modal-dialog>
+    </aurotrone-modal-dialog>
   );
 }
 

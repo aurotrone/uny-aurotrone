@@ -2,10 +2,10 @@ import { setTimeout as nextPublicationWindow } from "node:timers/promises";
 import { describe, expect, it, vi } from "vitest";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import * as transcriptResources from "../config/sessions/session-transcript-worker-resources.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import { createAgentCreationWitnessSource } from "../state/o-agent-execution.creation-fixture.test-support.js";
-import * as agentExecution from "../state/o-agent-execution.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { createAgentCreationWitnessSource } from "../state/aurotrone-agent-execution.creation-fixture.test-support.js";
+import * as agentExecution from "../state/aurotrone-agent-execution.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import {
   captureClientVoiceEntrySource,
   captureClientVoiceSessionSourceOptions,
@@ -26,8 +26,8 @@ describe("Talk entry source preparation", () => {
     "joins pending agent initialization when capturing the Talk %s writer",
     async (kind) => {
       const options = captureClientVoiceSessionSourceOptions(target.agentId);
-      openOStateDatabase({ env: options.env });
-      const creator = agentExecution.captureOAgentDatabaseExecution(options);
+      openAurotroneStateDatabase({ env: options.env });
+      const creator = agentExecution.captureAurotroneAgentDatabaseExecution(options);
       let operation: Promise<unknown> | undefined;
       let release: (() => Promise<void>) | undefined;
       const source = createAgentCreationWitnessSource((request) => {
@@ -87,7 +87,7 @@ describe("Talk entry source preparation", () => {
       ...target,
       sessionKey: "agent:main:selector-warmup",
     });
-    const canonical = resolveOAgentSqlitePath(target);
+    const canonical = resolveAurotroneAgentSqlitePath(target);
     const storePath = canonical;
     const gate = createEnteredGate();
     const prepare = transcriptResources.prepareSessionStoreCandidatesInWorker;

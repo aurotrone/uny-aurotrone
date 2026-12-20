@@ -14,7 +14,7 @@ afterEach(() => {
 
 const store = createDatabaseStoreDiagnostic({
   family: "state",
-  path: "/fixture/o-state.sqlite",
+  path: "/fixture/aurotrone-state.sqlite",
   configured: { default: "postgres", override: null, effective: "postgres", fixedLocal: false },
 });
 

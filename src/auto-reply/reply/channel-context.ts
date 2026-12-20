@@ -3,7 +3,7 @@ import {
   normalizeOptionalString,
 } from "@aurotrone/normalization-core/string-coerce";
 import { getLoadedChannelPluginById } from "../../channels/plugins/registry-loaded.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 type CommandSurfaceParams = {
   ctx: {
@@ -18,7 +18,7 @@ type CommandSurfaceParams = {
 };
 
 type ChannelAccountParams = CommandSurfaceParams & {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 };
 
 export function resolveCommandSurfaceChannel(params: CommandSurfaceParams): string {

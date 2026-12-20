@@ -56,7 +56,7 @@ Troubleshooting and beacon details: [Bonjour](/gateway/bonjour).
 
 #### Service beacon details
 
-- Service type: `_o-gw._tcp` (Gateway transport beacon).
+- Service type: `_aurotrone-gw._tcp` (Gateway transport beacon).
 - TXT keys (non-secret):
 
   | Key                         | Notes                                                                                                                                                            |

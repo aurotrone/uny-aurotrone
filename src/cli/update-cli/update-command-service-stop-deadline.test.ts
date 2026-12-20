@@ -52,8 +52,8 @@ async function nativeStopFixture(home: string, expireDuring: "transport" | "sett
   });
   const service = createMockGatewayService({
     readCommand: async () => ({
-      programArguments: [process.execPath, path.join(process.cwd(), "o.mjs"), "gateway"],
-      environment: { HOME: home, AUROTRONE_SYSTEMD_UNIT: "o-stop-deadline" },
+      programArguments: [process.execPath, path.join(process.cwd(), "aurotrone.mjs"), "gateway"],
+      environment: { HOME: home, AUROTRONE_SYSTEMD_UNIT: "aurotrone-stop-deadline" },
     }),
     readRuntime: async () => ({
       status: "running",
@@ -109,7 +109,7 @@ it("retains the stop receipt and native restoration after an admitted stop cross
       "systemctl",
       "--user",
       "stop",
-      "o-stop-deadline.service",
+      "aurotrone-stop-deadline.service",
     ]);
     expect(stopped?.stopped).toBe(true);
     expect(onStopped).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ stopped: true }));
@@ -121,8 +121,8 @@ it("retains the stop receipt and native restoration after an admitted stop cross
     });
     expect(assertCurrent).toHaveBeenCalled();
     expect(dispatch.mock.calls.map(([argv]) => argv)).toEqual([
-      ["systemctl", "--user", "stop", "o-stop-deadline.service"],
-      ["systemctl", "--user", "reset-failed", "o-stop-deadline.service"],
-      ["systemctl", "--user", "start", "o-stop-deadline.service"],
+      ["systemctl", "--user", "stop", "aurotrone-stop-deadline.service"],
+      ["systemctl", "--user", "reset-failed", "aurotrone-stop-deadline.service"],
+      ["systemctl", "--user", "start", "aurotrone-stop-deadline.service"],
     ]);
   }));

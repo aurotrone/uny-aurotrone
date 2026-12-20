@@ -11,13 +11,13 @@ mkdirSync(stateDir, { mode: 0o700 });
 process.env.AUROTRONE_STATE_DIR = stateDir;
 process.env.AUROTRONE_HOME = stateDir;
 process.env.HOME = stateDir;
-const { openOStateDatabase, closeOStateDatabaseAsync } =
-  await import("../../src/state/o-state-db.ts");
+const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
+  await import("../../src/state/aurotrone-state-db.ts");
 const { createWorkerSessionPlacementStore } =
   await import("../../src/gateway/worker-environments/placement-store.ts");
 const { writeConfigMachineStateAsync } =
   await import("../../src/state/config-machine-state-async.ts");
-const database = openOStateDatabase();
+const database = openAurotroneStateDatabase();
 const placements = createWorkerSessionPlacementStore({ database });
 const identity = {
   sessionId: "lease-probe",
@@ -117,6 +117,6 @@ try {
     DatabaseSync.prototype.exec = originalExec;
     StatementSync.prototype.run = originalRun;
     StatementSync.prototype.all = originalAll;
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
 }

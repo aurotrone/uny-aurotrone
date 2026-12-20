@@ -1,4 +1,4 @@
-import { createLazyRuntimeMethod, createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeMethod, createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 
 export type { MatrixAuth } from "./client/types.js";
 export { getMatrixScopedEnvVarNames } from "../env-vars.js";

@@ -1,24 +1,24 @@
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   prepareSandboxProcessCleanup,
   SANDBOX_COMMAND_MAX_BUFFER_BYTES,
-} from "o/plugin-sdk/sandbox";
-import { SsrFBlockedError, isBlockedHostnameOrIp } from "o/plugin-sdk/ssrf-runtime";
-import { sliceUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/sandbox";
+import { SsrFBlockedError, isBlockedHostnameOrIp } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { JsonObject, JsonValue } from "../protocol.js";
 import { readHttpHeaders, requireNumber, requireObject, requireString } from "./json-rpc.js";
 import { spawnSandboxChild, type SandboxPipeChildOwner } from "./sandbox-child.js";
 import type {
   CodexSandboxExecSessionNotifications,
   HttpHeader,
-  OExecServer,
+  AurotroneExecServer,
 } from "./types.js";
 
 const SANDBOX_HTTP_STREAM_LINE_MAX_CHARS = 256 * 1024;
 
 export async function httpRequest(
-  execServer: OExecServer,
+  execServer: AurotroneExecServer,
   notifications: CodexSandboxExecSessionNotifications,
   params: JsonValue | undefined,
   operations: Set<Promise<void>>,
@@ -86,7 +86,7 @@ function assertSandboxHttpRequestTargetAllowed(url: string): void {
 }
 
 async function runSandboxHttpRequest(
-  execServer: OExecServer,
+  execServer: AurotroneExecServer,
   notifications: CodexSandboxExecSessionNotifications,
   requestId: string,
   params: SandboxHttpRequest,
@@ -321,7 +321,7 @@ async function runSandboxHttpRequest(
 }
 
 const SANDBOX_HTTP_REQUEST_SCRIPT = String.raw`
-tmp=$(mktemp "$TMPDIR/o-http.XXXXXX.py" 2>/dev/null || mktemp "/tmp/o-http.XXXXXX.py") || exit 1
+tmp=$(mktemp "$TMPDIR/aurotrone-http.XXXXXX.py" 2>/dev/null || mktemp "/tmp/aurotrone-http.XXXXXX.py") || exit 1
 trap 'rm -f "$tmp"' EXIT
 cat > "$tmp" <<'PY'
 import base64

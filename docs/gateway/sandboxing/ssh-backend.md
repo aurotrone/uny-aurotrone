@@ -46,7 +46,7 @@ continue to be adopted without reseeding.
         workspaceAccess: "rw",
         ssh: {
           target: "user@gateway-host:22",
-          workspaceRoot: "/tmp/o-sandboxes",
+          workspaceRoot: "/tmp/aurotrone-sandboxes",
           strictHostKeyChecking: true,
           updateHostKeys: true,
           identityFile: "~/.ssh/id_ed25519",
@@ -63,7 +63,7 @@ continue to be adopted without reseeding.
 }
 ```
 
-Defaults: `command: "ssh"`, `workspaceRoot: "/tmp/o-sandboxes"`, `strictHostKeyChecking: true`, `updateHostKeys: true`.
+Defaults: `command: "ssh"`, `workspaceRoot: "/tmp/aurotrone-sandboxes"`, `strictHostKeyChecking: true`, `updateHostKeys: true`.
 
 - **Lifecycle**: Aurotrone creates a per-scope remote root under `sandbox.ssh.workspaceRoot`. On first use after create or recreate, it seeds that remote workspace from the local workspace once. After that, `exec`, `read`, `write`, `edit`, `apply_patch`, prompt media reads, and inbound media staging run directly against the remote workspace over SSH. Aurotrone does not sync remote changes back to the local workspace automatically.
 - **Workspace ownership**: the remote workspace root and its ancestors must belong to root or the SSH account. Group- or world-writable ancestors need sticky protection, and the per-scope root must be a real directory without group or other write access. Aurotrone creates missing parent directories with mode `0700` and removes group and other write access from workspace and per-scope roots owned by the SSH account. Existing workspace contents remain intact. If a path is unsafe, the tool fails with `unsafe remote sandbox workspace path` and identifies the directory to repair. You can also configure a `workspaceRoot` that only root and the SSH account control.

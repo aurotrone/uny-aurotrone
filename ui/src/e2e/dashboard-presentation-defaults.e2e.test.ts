@@ -66,7 +66,7 @@ async function openDashboard(page: Page, providerReview?: typeof review) {
   const url = new URL(controlUiSessionUrl(suite.server.baseUrl, key, "dashboard"));
   url.searchParams.set("dashboard", "expanded");
   await page.goto(url.href);
-  await page.locator("o-board-view").waitFor();
+  await page.locator("aurotrone-board-view").waitFor();
   return gateway;
 }
 
@@ -124,7 +124,7 @@ suite.define(() => {
           hasText: "Synthetic dashboard save refusal",
         });
         await notice.waitFor();
-        const failureToast = page.locator('o-toast-host [role="alert"]');
+        const failureToast = page.locator('aurotrone-toast-host [role="alert"]');
         expect(await failureToast.count()).toBe(0);
         expect(await notice.count()).toBe(1);
         await page.mouse.move(2, 898);
@@ -178,7 +178,7 @@ suite.define(() => {
         });
         await notice.waitFor({ timeout: 5000 });
         expect(await notice.count()).toBe(1);
-        expect(await page.locator('o-toast-host [role="alert"]').count()).toBe(0);
+        expect(await page.locator('aurotrone-toast-host [role="alert"]').count()).toBe(0);
         await notice.locator("details > summary").press("Enter");
         await notice.getByText("synthetic-paused-dashboard-reference", { exact: false }).waitFor();
         expect(
@@ -197,7 +197,7 @@ suite.define(() => {
       const gateway = await openDashboard(page);
       const chat = page.locator(".sidebar-region__primary");
       await chat.waitFor({ state: "visible" });
-      await page.locator(".chat-mobile-host o-board-view").waitFor();
+      await page.locator(".chat-mobile-host aurotrone-board-view").waitFor();
       expect(await presentationOverride(page)).toBeUndefined();
       await selectChatLayoutAction(page, "Focus");
       await page

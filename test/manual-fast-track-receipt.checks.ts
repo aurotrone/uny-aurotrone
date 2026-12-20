@@ -24,7 +24,7 @@ const roots = useAutoCleanupTempDirTracker(afterEach);
 const sha = "a".repeat(40);
 const target = "b".repeat(40);
 const releaseTag = "v2026.11.9-beta.1";
-const workflow = ".github/workflows/o-release-publish.yml";
+const workflow = ".github/workflows/aurotrone-release-publish.yml";
 const jobName = "Publish plugins, then Aurotrone";
 afterEach(() => {
   vi.useRealTimers();
@@ -36,7 +36,7 @@ function fixture() {
     schemaVersion: 1,
     policy: "approved-fast-track-v1",
     action: "Approve skipping release validation",
-    repository: "o/o",
+    repository: "aurotrone/aurotrone",
     releaseTag,
     channel: "beta",
     candidateSha: target,
@@ -51,14 +51,14 @@ function fixture() {
     digest: fastTrackRequestDigest(request),
   };
   const env = {
-    GITHUB_REPOSITORY: "o/o",
+    GITHUB_REPOSITORY: "aurotrone/aurotrone",
     GITHUB_RUN_ID: "10",
     GITHUB_RUN_ATTEMPT: "2",
     GITHUB_REF_NAME: "main",
     GITHUB_REF: "refs/heads/main",
     GITHUB_WORKFLOW_SHA: sha,
     GITHUB_EVENT_NAME: "workflow_dispatch",
-    GITHUB_WORKFLOW_REF: `o/o/${workflow}@refs/heads/main`,
+    GITHUB_WORKFLOW_REF: `aurotrone/aurotrone/${workflow}@refs/heads/main`,
     RELEASE_TAG: releaseTag,
     TARGET_SHA: target,
     RELEASE_NPM_DIST_TAG: "beta",
@@ -69,7 +69,7 @@ function fixture() {
   ];
   const receipt = createReleaseApprovalReceipt(env, () => approvals);
   const expected = {
-    repository: "o/o",
+    repository: "aurotrone/aurotrone",
     parentRunId: "10",
     parentRunAttempt: "2",
     toolingRef: "main",
@@ -84,7 +84,7 @@ function fixture() {
     id: 10,
     run_attempt: 2,
     event: "workflow_dispatch",
-    repository: { full_name: "o/o" },
+    repository: { full_name: "aurotrone/aurotrone" },
     head_branch: "main",
     head_sha: sha,
     path: workflow,
@@ -109,7 +109,7 @@ function fixture() {
   };
   const artifact = {
     id: 50,
-    name: "o-release-approval-v1-10-2",
+    name: "aurotrone-release-approval-v1-10-2",
     expired: false,
     workflow_run: { id: 10, head_sha: sha, repository_id: 99, head_repository_id: 99 },
   };
@@ -204,7 +204,7 @@ it("returns the verified original approval-job timestamp for active and complete
     expires_at: "2099-01-01T00:00:00Z",
   };
   const responses: Record<string, unknown> = {
-    "actions/runs/10/artifacts?name=o-release-approval-v1-10-2&per_page=100": {
+    "actions/runs/10/artifacts?name=aurotrone-release-approval-v1-10-2&per_page=100": {
       total_count: 1,
       artifacts: [artifact],
     },
@@ -267,7 +267,7 @@ it("returns the verified original approval-job timestamp for active and complete
 });
 
 it("carries the successful admission attempt into Docker and resolves closeout from the receipt-writing job", () => {
-  const publisher = parse(readFileSync(".github/workflows/o-release-publish.yml", "utf8"));
+  const publisher = parse(readFileSync(".github/workflows/aurotrone-release-publish.yml", "utf8"));
   const docker = parse(readFileSync(".github/workflows/docker-release.yml", "utf8"));
   expect(publisher.jobs.publish_docker.with.release_publish_run_attempt).toBe(
     "${{ needs.publish.outputs.publication_attempt }}",
@@ -275,7 +275,7 @@ it("carries the successful admission attempt into Docker and resolves closeout f
   expect(publisher.jobs.publish_docker.with.release_publish_run_id).toBe("${{ github.run_id }}");
   expect(docker.env.RELEASE_PUBLISH_RUN_ATTEMPT).toBe("${{ inputs.release_publish_run_attempt }}");
   const closeout = parse(
-    readFileSync(".github/workflows/o-stable-main-closeout.yml", "utf8"),
+    readFileSync(".github/workflows/aurotrone-stable-main-closeout.yml", "utf8"),
   );
   const step =
     closeout.jobs.closeout?.steps?.find(
@@ -313,7 +313,7 @@ it("carries the successful admission attempt into Docker and resolves closeout f
       `
     set -euo pipefail
     gh_with_retry() {
-      if [[ "$*" != "api repos/o/o/actions/jobs/101 --jq .run_attempt" ]]; then exit 3; fi
+      if [[ "$*" != "api repos/aurotrone/aurotrone/actions/jobs/101 --jq .run_attempt" ]]; then exit 3; fi
       printf '2'
     }
     ${step.run.slice(start, end)}
@@ -322,7 +322,7 @@ it("carries the successful admission attempt into Docker and resolves closeout f
     ],
     {
       encoding: "utf8",
-      env: { ...process.env, RUNNER_TEMP: root, GITHUB_REPOSITORY: "o/o" },
+      env: { ...process.env, RUNNER_TEMP: root, GITHUB_REPOSITORY: "aurotrone/aurotrone" },
     },
   );
   expect(output).toBe("2");

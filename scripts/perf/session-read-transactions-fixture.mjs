@@ -37,7 +37,7 @@ const root = path.resolve(values.root);
 if (values["workspace-only"]) {
   const manifest = path.join(root, "fixture.json");
   const summary = JSON.parse(readFileSync(manifest, "utf8"));
-  assert.equal(summary.format, "o-session-read-transactions-v1");
+  assert.equal(summary.format, "aurotrone-session-read-transactions-v1");
   summary.workspace = createSyntheticWorkspace(path.join(root, "workspace"));
   writeFileSync(manifest, `${JSON.stringify(summary, null, 2)}\n`);
   console.log(JSON.stringify(summary.workspace));
@@ -63,10 +63,10 @@ writeFileSync(
     cron: { enabled: false },
   }),
 );
-const owner = await import("../../src/state/o-agent-db.ts");
-const state = await import("../../src/state/o-state-db.ts");
+const owner = await import("../../src/state/aurotrone-agent-db.ts");
+const state = await import("../../src/state/aurotrone-state-db.ts");
 const options = { agentId: "main" };
-const database = owner.openOAgentDatabase(options);
+const database = owner.openAurotroneAgentDatabase(options);
 const db = database.db;
 const timestamp = "2026-01-01T00:00:00.000Z";
 const now = Date.parse(timestamp);
@@ -105,7 +105,7 @@ try {
     (session_id,indexed_seq,leaf_event_id,needs_rebuild,active_event_count,
      active_message_count,updated_at) VALUES(?,?,?,0,?,?,?)`);
   const snapshotJson = JSON.stringify({ prompt: "s".repeat(snapshotBytes), skills: [] });
-  owner.runOAgentWriteTransaction(() => {
+  owner.runAurotroneAgentWriteTransaction(() => {
     for (let index = 0; index < sessionCount; index++) {
       const displayName = `Synthetic read benchmark ${index}`;
       node.run(
@@ -139,7 +139,7 @@ try {
         ? targetEvents
         : Math.floor(others / (sessionCount - 1)) + Number(index <= others % (sessionCount - 1));
     for (let start = 0; start < count; start += 2000) {
-      owner.runOAgentWriteTransaction(() => {
+      owner.runAurotroneAgentWriteTransaction(() => {
         for (let seq = start; seq < Math.min(count, start + 2000); seq++) {
           const role = seq % 2 === 0 ? "assistant" : "user";
           const parentId = seq > 1 ? id(seq - 1) : null;
@@ -210,7 +210,7 @@ try {
     ? undefined
     : createSyntheticWorkspace(path.join(root, "workspace"));
   const summary = {
-    format: "o-session-read-transactions-v1",
+    format: "aurotrone-session-read-transactions-v1",
     root,
     databasePath: database.path,
     schemaVersion: owner.AUROTRONE_AGENT_SCHEMA_VERSION,
@@ -232,8 +232,8 @@ try {
   writeFileSync(path.join(root, "fixture.json"), `${JSON.stringify(summary, null, 2)}\n`);
   console.log(JSON.stringify(summary));
 } finally {
-  await owner.closeOAgentDatabasesAsync();
-  await state.closeOStateDatabaseAsync();
+  await owner.closeAurotroneAgentDatabasesAsync();
+  await state.closeAurotroneStateDatabaseAsync();
 }
 
 function createSyntheticWorkspace(workspace) {

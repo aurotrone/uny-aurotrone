@@ -6,7 +6,7 @@ import { replaceSessionEntrySync } from "../config/sessions/session-accessor.ent
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import { closeOAgentDatabaseByPathAsync } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { boardStore } from "./board-store.js";
 import { onceMessage, rpcReq, testState, writeSessionStore } from "./test-helpers.js";
@@ -67,7 +67,7 @@ test("dashboard defaults persist for another client and clear without changing t
   });
 
   const target = resolveSqliteTargetFromSessionStorePath(storePath, { agentId: "main" });
-  await closeOAgentDatabaseByPathAsync(target.path);
+  await closeAurotroneAgentDatabaseByPathAsync(target.path);
   await withClient(["operator.read"], async (ws) => {
     const described = await request<{ session: BoardSession }>(ws, "sessions.describe", { key });
     expect(described.session.boardPresentation).toBe("expanded");
@@ -93,7 +93,7 @@ test("dashboard defaults persist for another client and clear without changing t
     });
     expect(cleared.entry.boardFace).toBe("dashboard");
     expect(cleared.entry.boardPresentation).toBeUndefined();
-    await closeOAgentDatabaseByPathAsync(target.path);
+    await closeAurotroneAgentDatabaseByPathAsync(target.path);
     const entry = loadSessionEntry({ agentId: "main", sessionKey: key, storePath });
     expect(entry?.boardFace).toBe("dashboard");
     expect(entry).not.toHaveProperty("boardPresentation");

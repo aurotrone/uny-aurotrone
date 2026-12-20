@@ -1,6 +1,6 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.ui.SettingsRoute
+import ai.aurotrone.app.ui.SettingsRoute
 import android.content.Intent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -67,10 +67,10 @@ class AndroidScreenshotModeTest {
   }
 
   @Test
-  fun AurotroneSceneTargetsSystemAgentSettings() {
+  fun openAuroSceneTargetsSystemAgentSettings() {
     val scene = AndroidScreenshotScene.fromRawValue("aurotrone")
 
-    assertEquals(AndroidScreenshotScene.O, scene)
+    assertEquals(AndroidScreenshotScene.Aurotrone, scene)
     assertEquals(HomeDestination.Settings, scene.homeDestination)
     assertEquals(SettingsRoute.SystemAgent, scene.settingsRoute)
   }

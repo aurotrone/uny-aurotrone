@@ -1,7 +1,7 @@
 import { parseAgentProfileV2Yaml, type AgentProfileV2Resource } from "agentprofiles";
 import { assert, describe, expect, it, vi } from "vitest";
 import { isProviderThinkLevel, type ThinkLevel } from "../auto-reply/thinking.shared.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { Model } from "../llm/types.js";
 import { createAssistantMessageEventStream } from "../llm/utils/event-stream.js";
 import { loadPluginRegistryHandle } from "../plugins/loader.js";
@@ -9,24 +9,24 @@ import { loadPluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { resolveDirectBundledProviderPolicySurface } from "../plugins/provider-policy-surface.js";
 import { disposePluginRegistryInstances } from "../plugins/runtime.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveInitialThinkLevel } from "./embedded-agent-runner/run/runtime-resolution.js";
 import { configFor, modelDefinition } from "./model-auth.fixtures.test-support.js";
 import type { ModelCatalogEntry } from "./model-catalog.types.js";
 import { prepareCandidateModelProfile } from "./model-profile-selection.js";
 import { prepareThinkingProfileFixture } from "./model-profile-thinking.test-support.js";
-import { prepareOModelProfiles } from "./model-profile.js";
+import { prepareAurotroneModelProfiles } from "./model-profile.js";
 import { BASE_MODEL_PROFILE_YAML } from "./model-profiles/base.generated.js";
 import { PLUGIN_MODEL_PROFILE_BINDINGS } from "./model-profiles/plugin-bindings.generated.js";
 import { resolveThinkingDefault, resolveThinkingSelection } from "./model-thinking-default.js";
 import type { StreamFn } from "./runtime/index.js";
 
 const metadataSnapshot = createPluginMetadataSnapshotFixture({ plugins: [] });
-type Agents = NonNullable<OConfig["agents"]>;
+type Agents = NonNullable<AurotroneConfig["agents"]>;
 const config = (
   defaults: Agents["defaults"],
   alpha?: NonNullable<Agents["entries"]>[string],
-): OConfig => ({ agents: { defaults, ...(alpha ? { entries: { alpha } } : {}) } });
+): AurotroneConfig => ({ agents: { defaults, ...(alpha ? { entries: { alpha } } : {}) } });
 const modelThinking = (key: string, thinking?: string | boolean) => ({
   [key]: { params: { thinking } },
 });
@@ -36,7 +36,7 @@ const resolveFor =
     model: string,
     options: Partial<Parameters<typeof resolveThinkingDefault>[0]> = {},
   ) =>
-  (cfg: OConfig) =>
+  (cfg: AurotroneConfig) =>
     resolveThinkingDefault({ ...options, cfg, provider, model });
 
 vi.mock("../plugins/current-plugin-metadata-snapshot.js", async (importOriginal) => ({
@@ -161,7 +161,7 @@ describe("Gemini 3.5 Flash profile default", () => {
   const cases: Array<{
     name: string;
     row: Partial<ModelCatalogEntry>;
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     level?: ThinkLevel;
     reply: ThinkLevel;
     standalone: ThinkLevel;
@@ -233,7 +233,7 @@ describe("Gemini 3.5 Flash profile default", () => {
         runtime: "aurotrone",
       });
       expect(preparedModelProfile.modelProfile.resolved).toMatchObject({
-        profileId: "o/google-gemini-3-5-flash",
+        profileId: "aurotrone/google-gemini-3-5-flash",
         selection: { source: "model" },
         context: {
           providerId: "google",
@@ -285,7 +285,7 @@ describe("Gemini 3.5 Flash profile default", () => {
       wireModelId: id,
       runtime,
     });
-    expect(profile.modelProfile.resolved.profileId).toBe("o/base");
+    expect(profile.modelProfile.resolved.profileId).toBe("aurotrone/base");
     expect(profile.modelProfile.resolved.context.wireModelId).toBe(id);
   });
 });
@@ -304,7 +304,7 @@ describe.each(["glm-5.3", "glm-5.3-flash", "glm-5.3-flashx", "glm-5.3-flashx-leg
     const cases: Array<{
       name: string;
       row?: Partial<ModelCatalogEntry>;
-      cfg?: OConfig;
+      cfg?: AurotroneConfig;
       level?: ThinkLevel;
       wireModelId?: string;
       expected: { requestedLevel: ThinkLevel; level: ThinkLevel; supported: boolean };
@@ -407,8 +407,8 @@ describe.each(["glm-5.3", "glm-5.3-flash", "glm-5.3-flashx", "glm-5.3-flashx-leg
 );
 
 it("keeps the Meta owner's Muse Spark default and existing precedence", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: OConfig = {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: AurotroneConfig = {
       plugins: {
         enabled: true,
         allow: ["meta"],
@@ -452,14 +452,14 @@ it("keeps the Meta owner's Muse Spark default and existing precedence", async ()
         runtime: agentRuntime,
       });
       expect(preparedModelProfile.modelProfile.resolved).toMatchObject({
-        profileId: "o/meta-muse-spark-1-3",
+        profileId: "aurotrone/meta-muse-spark-1-3",
         selection: { source: "model" },
         common: { behavior: { chat: { defaults: { reasoning: { level: "high" } } } } },
       });
       const cases: Array<{
         name: string;
         row?: Partial<ModelCatalogEntry>;
-        cfg?: OConfig;
+        cfg?: AurotroneConfig;
         level?: ThinkLevel;
         requested: ThinkLevel;
         effective: ThinkLevel;
@@ -530,7 +530,7 @@ it("keeps the Meta owner's Muse Spark default and existing precedence", async ()
           runtime: agentRuntime,
         });
         expect(sibling.modelProfile.resolved.profileId, modelId).toBe(
-          "o/meta-muse-spark-standard",
+          "aurotrone/meta-muse-spark-standard",
         );
       }
       for (const route of [
@@ -539,7 +539,7 @@ it("keeps the Meta owner's Muse Spark default and existing precedence", async ()
       ]) {
         const profile = prepareCandidateModelProfile({ ...route, wireModelId: route.modelId });
         expect(profile.modelProfile.resolved.profileId, JSON.stringify(route)).toBe(
-          "o/base",
+          "aurotrone/base",
         );
       }
     } finally {
@@ -561,7 +561,7 @@ describe("GLM 5.2 profile default", () => {
   const cases: Array<{
     name: string;
     row?: Partial<ModelCatalogEntry>;
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     explicit?: ThinkLevel;
     profileLevel?: "low";
     wireModelId?: string;
@@ -681,8 +681,8 @@ describe("GLM 5.2 profile default", () => {
 });
 
 it("uses the registered Qwen owner for the selected profile defaults", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: OConfig = {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: AurotroneConfig = {
       plugins: { enabled: true, allow: ["qwen"], entries: { qwen: { enabled: true } } },
     };
     const loaderOptions = { config: cfg, env: state.env, workspaceDir: state.workspaceDir };
@@ -958,7 +958,7 @@ it("uses the registered Qwen owner for the selected profile defaults", async () 
 
       const modelId = "qwen3.8-max";
       const physicalModelId = "proxy/selected-qwen";
-      const profileId = "o/qwen-3-8-max";
+      const profileId = "aurotrone/qwen-3-8-max";
       const authoredProfile = PLUGIN_MODEL_PROFILE_BINDINGS.find(
         ([resource]) => `${resource.metadata.namespace}/${resource.metadata.name}` === profileId,
       )?.[0];
@@ -990,13 +990,13 @@ it("uses the registered Qwen owner for the selected profile defaults", async () 
           },
         },
       };
-      const resolveProfile = prepareOModelProfiles(
+      const resolveProfile = prepareAurotroneModelProfiles(
         {
           schemaVersion: 2,
           profiles: [parseAgentProfileV2Yaml(BASE_MODEL_PROFILE_YAML), profile],
           bindings: [{ selector: { canonicalModelId: modelId }, profileId }],
         },
-        { fallbackProfileId: "o/base", baseProfileIds: ["o/base"] },
+        { fallbackProfileId: "aurotrone/base", baseProfileIds: ["aurotrone/base"] },
       );
       const preparedModelProfile = {
         modelProfile: resolveProfile({
@@ -1089,7 +1089,7 @@ it("uses the registered Qwen owner for the selected profile defaults", async () 
       {
         const qwen4ModelId = "qwen4-max";
         const qwen4PhysicalModelId = "proxy/selected-qwen4";
-        const qwen4ProfileId = "o/qwen-4-max";
+        const qwen4ProfileId = "aurotrone/qwen-4-max";
         const authoredQwen4Profile = PLUGIN_MODEL_PROFILE_BINDINGS.find(
           ([resource]) =>
             `${resource.metadata.namespace}/${resource.metadata.name}` === qwen4ProfileId,
@@ -1122,13 +1122,13 @@ it("uses the registered Qwen owner for the selected profile defaults", async () 
             },
           },
         };
-        const resolveQwen4Profile = prepareOModelProfiles(
+        const resolveQwen4Profile = prepareAurotroneModelProfiles(
           {
             schemaVersion: 2,
             profiles: [parseAgentProfileV2Yaml(BASE_MODEL_PROFILE_YAML), qwen4Profile],
             bindings: [{ selector: { canonicalModelId: qwen4ModelId }, profileId: qwen4ProfileId }],
           },
-          { fallbackProfileId: "o/base", baseProfileIds: ["o/base"] },
+          { fallbackProfileId: "aurotrone/base", baseProfileIds: ["aurotrone/base"] },
         );
         const qwen4PreparedModelProfile = {
           modelProfile: resolveQwen4Profile({

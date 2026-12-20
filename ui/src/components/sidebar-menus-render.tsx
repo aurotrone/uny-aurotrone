@@ -74,8 +74,8 @@ import type { MenuEntry } from "./solid/menu.tsx";
 export { SidebarCatalogMenu as CatalogSessionMenu } from "./app-sidebar-catalog-menu.runtime.tsx";
 export { createSessionMenuWork } from "./session-menu-work.ts";
 
-const OIdIdentityMenu = lazy(() => import("./o-id/identity-menu.tsx"), {
-  export: "OIdIdentityMenu",
+const AurotroneIdIdentityMenu = lazy(() => import("./aurotrone-id/identity-menu.tsx"), {
+  export: "AurotroneIdIdentityMenu",
 });
 
 const AgentCreateDialog = lazy(() => import("./agent-create-dialog.tsx"), {
@@ -318,7 +318,7 @@ function renderSidebarMenus(
         const config =
           view.sessionDataContext && projectApplicationConfig(view.sessionDataContext.config);
         const IdentityMenu = dynamic(() =>
-          config?.read().oIdEnabled ? OIdIdentityMenu : SidebarIdentityMenu,
+          config?.read().aurotroneIdEnabled ? AurotroneIdIdentityMenu : SidebarIdentityMenu,
         );
         const updateAvailable = createMemo(
           () =>

@@ -2,7 +2,7 @@ import AppKit
 import CoreLocation
 import Foundation
 import Observation
-import OKit
+import AurotroneKit
 import ServiceManagement
 import SwiftUI
 
@@ -127,7 +127,7 @@ final class AppState {
                 guard let self else { return }
                 self.hydrateLaunchAtLogin(enabled ?? previous)
                 self.launchAtLoginError = error
-                NotificationCenter.default.post(name: .oDeviceSettingsChanged, object: nil)
+                NotificationCenter.default.post(name: .aurotroneDeviceSettingsChanged, object: nil)
             }
             self.launchAtLoginTask = Task { @MainActor in
                 _ = await operation.value
@@ -479,7 +479,7 @@ final class AppState {
     init(
         preview: Bool = false,
         gatewayConfigSaver: @escaping ([String: Any], Bool) -> Bool = {
-            OConfigFile.saveDict($0, allowGatewayModeRemoval: $1)
+            AurotroneConfigFile.saveDict($0, allowGatewayModeRemoval: $1)
         },
         voiceEnvironment: AppVoiceRuntime.Environment = .live,
         launchAtLoginManager: LaunchAgentManager? = nil)
@@ -533,7 +533,7 @@ final class AppState {
             AppDefaults.standard.set(IconOverrideSelection.system.rawValue, forKey: iconOverrideKey)
         }
 
-        let configRoot = OConfigFile.loadDict()
+        let configRoot = AurotroneConfigFile.loadDict()
         self.lastConfigFingerprint = Self.configFingerprint(configRoot)
         self.lastObservedGatewayConfig = Self.gatewayConfigSnapshot(configRoot)
         self.lastObservedGatewayFingerprint = Self.gatewayRoutingFingerprint(configRoot)
@@ -673,8 +673,8 @@ final class AppState {
         let preservePort: Bool = if LoopbackHost.isLoopbackHost(host) {
             true
         } else if let expectedRemoteHost {
-            OConfigFile.canonicalHostForComparison(host) ==
-                OConfigFile.canonicalHostForComparison(expectedRemoteHost)
+            AurotroneConfigFile.canonicalHostForComparison(host) ==
+                AurotroneConfigFile.canonicalHostForComparison(expectedRemoteHost)
         } else {
             false
         }
@@ -756,7 +756,7 @@ extension AppState {
     }
 
     private func startConfigWatcher() {
-        self.configWatcher = ConfigFileWatcher(url: OPaths.configURL) { [weak self] in
+        self.configWatcher = ConfigFileWatcher(url: AurotronePaths.configURL) { [weak self] in
             Task { @MainActor in
                 self?.applyConfigFromDisk()
             }
@@ -765,13 +765,13 @@ extension AppState {
     }
 
     func applyConfigFromDisk() {
-        let root = OConfigFile.loadDict()
+        let root = AurotroneConfigFile.loadDict()
         let fingerprint = Self.configFingerprint(root)
         guard fingerprint != self.lastConfigFingerprint else { return }
         self.lastConfigFingerprint = fingerprint
         self.applyConfigOverrides(root)
         MacNodeModeCoordinator.shared.refresh()
-        NotificationCenter.default.post(name: .oConfigDidChange, object: nil)
+        NotificationCenter.default.post(name: .aurotroneConfigDidChange, object: nil)
     }
 
     static func configFingerprint(_ root: [String: Any]) -> Data? {
@@ -1046,7 +1046,7 @@ extension AppState {
     }
 
     func setLocationMode(
-        _ mode: OLocationMode, requestIsCurrent: @escaping @MainActor () -> Bool) async
+        _ mode: AurotroneLocationMode, requestIsCurrent: @escaping @MainActor () -> Bool) async
     {
         guard !self.isPreview, !Task.isCancelled, requestIsCurrent() else { return }
         self.locationModeGeneration &+= 1
@@ -1153,7 +1153,7 @@ extension AppState {
     private func updatePrimaryGatewayDeferral() {
         guard !self.isInitializing, !self.isApplyingGatewayConfig else { return }
         if self.connectionMode == .unconfigured {
-            let fingerprint = Self.gatewayRoutingFingerprint(OConfigFile.loadDict())
+            let fingerprint = Self.gatewayRoutingFingerprint(AurotroneConfigFile.loadDict())
             self.primaryGatewayDeferredFingerprint = fingerprint
             self.ifNotPreview {
                 AppDefaults.standard.set(fingerprint, forKey: primaryGatewayDeferredFingerprintKey)
@@ -1305,7 +1305,7 @@ extension AppState {
     }
 
     func primaryGatewaySnapshot() -> PrimaryGatewaySnapshot {
-        let root = OConfigFile.loadDict()
+        let root = AurotroneConfigFile.loadDict()
         return PrimaryGatewaySnapshot(
             root: root,
             routingGeneration: self.gatewayRoutingGeneration,
@@ -1318,7 +1318,7 @@ extension AppState {
 
     func isCurrentPrimaryGateway(_ snapshot: PrimaryGatewaySnapshot) -> Bool {
         self.gatewayRoutingGeneration == snapshot.routingGeneration &&
-            Self.gatewayRoutingFingerprint(OConfigFile.loadDict()) == snapshot.gatewayFingerprint
+            Self.gatewayRoutingFingerprint(AurotroneConfigFile.loadDict()) == snapshot.gatewayFingerprint
     }
 
     func setPrimaryGateway(
@@ -1330,7 +1330,7 @@ extension AppState {
             throw PrimaryGatewayControlError.unavailable
         }
         let previousSyncState = self.gatewayConfigSyncState
-        let currentRoot = OConfigFile.loadDict()
+        let currentRoot = AurotroneConfigFile.loadDict()
         if let snapshot {
             // File watcher delivery can lag an external edit. Validate the same
             // canonical Gateway bundle that this write will replace, not only UI state.
@@ -1359,7 +1359,7 @@ extension AppState {
                   self.gatewayConfigSyncIsEnabled, !self.isInitializing
             else { throw PrimaryGatewayControlError.unavailable }
             guard self.syncGatewayConfigNow() else { throw PrimaryGatewayControlError.conflictingEdits }
-            let currentRoot = OConfigFile.loadDict()
+            let currentRoot = AurotroneConfigFile.loadDict()
             let replacement = try PrimaryGatewayControlConfiguration.separatingLocalGatewayPort(
                 currentRoot,
                 preferredLocalPort: AppProfile.current.defaultGatewayPort,
@@ -1432,7 +1432,7 @@ extension AppState {
             }
         }
         if self.connectionMode != .unconfigured {
-            self.ifNotPreview { MacOIDDeviceStore.shared.clearRemoval() }
+            self.ifNotPreview { MacAurotroneIDDeviceStore.shared.clearRemoval() }
         }
         self.onboardingSeen = self.connectionMode != .unconfigured
         if self.onboardingSeen {
@@ -1445,7 +1445,7 @@ extension AppState {
         if changed {
             GatewayDiscoveryPreferences.setPreferredStableID(nil)
             WebChatManager.shared.resetPrimaryConnections()
-            NotificationCenter.default.post(name: .oConfigDidChange, object: nil)
+            NotificationCenter.default.post(name: .aurotroneConfigDidChange, object: nil)
         }
     }
 
@@ -1454,7 +1454,7 @@ extension AppState {
         guard self.gatewayConfigSyncIsEnabled, !self.isInitializing else { return true }
         self.setGatewayConfigSyncState(.pending)
 
-        let currentRoot = OConfigFile.loadDict()
+        let currentRoot = AurotroneConfigFile.loadDict()
         self.applyConfigOverrides(currentRoot)
         guard self.conflictedGatewayConfigFields.isEmpty else { return false }
 
@@ -1475,7 +1475,7 @@ extension AppState {
         }
         self.acknowledgeGatewayConfigPersistence(draft, root: synced.root)
         if draft.connectionMode != .unconfigured {
-            self.ifNotPreview { MacOIDDeviceStore.shared.clearRemoval() }
+            self.ifNotPreview { MacAurotroneIDDeviceStore.shared.clearRemoval() }
         }
         if draft.clearsPrimaryGateway {
             // The cleared selection is recorded in the app's defaults; the file is untouched.
@@ -1487,7 +1487,7 @@ extension AppState {
         self.lastConfigFingerprint = Self.configFingerprint(synced.root)
         self.setGatewayConfigSyncState(.current)
         if synced.changed {
-            NotificationCenter.default.post(name: .oConfigDidChange, object: nil)
+            NotificationCenter.default.post(name: .aurotroneConfigDidChange, object: nil)
         }
         return true
     }
@@ -1510,7 +1510,7 @@ extension AppState {
 
         let priorDraft = self.gatewayConfigDraft()
         let priorRemoteTokenUnsupported = self.remoteTokenUnsupported
-        let root = OConfigFile.loadDict()
+        let root = AurotroneConfigFile.loadDict()
         self.dirtyGatewayConfigFields.subtract(fields)
         self.conflictedGatewayConfigFields.subtract(fields)
         self.applyGatewayConfigView(root, forcing: fields)

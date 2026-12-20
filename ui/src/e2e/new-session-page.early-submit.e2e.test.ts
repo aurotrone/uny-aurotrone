@@ -33,7 +33,7 @@ suite.define(() => {
                   JSON.stringify({ agents: { main: { model: "openai/gpt-5.5" } } }),
                 );
               },
-              `o.new-session.preferences.v1:${gatewayOriginScope(controlUiBundledGatewayUrl(suite.server.baseUrl))}`,
+              `aurotrone.new-session.preferences.v1:${gatewayOriginScope(controlUiBundledGatewayUrl(suite.server.baseUrl))}`,
             );
           }
           const gateway = await installMockGateway(page, {
@@ -117,7 +117,7 @@ suite.define(() => {
         await page.goto(`${suite.server.baseUrl}new?agent=main`);
         await page.locator(".new-session-page__message").waitFor({ state: "visible" });
         await page.keyboard.press("ControlOrMeta+K");
-        const palette = page.locator("o-command-palette");
+        const palette = page.locator("aurotrone-command-palette");
         const input = palette.locator(".cmd-palette__input");
         await input.press("Tab");
         await input.fill("Keep preparation out of errors");

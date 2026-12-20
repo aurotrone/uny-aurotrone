@@ -1,8 +1,8 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 
-public enum OChatSessionKey {
+public enum AurotroneChatSessionKey {
     public static func matchesIncludingDefaultMainAlias(_ incoming: String, _ current: String) -> Bool {
         let incoming = self.comparisonKey(incoming)
         let current = self.comparisonKey(current)
@@ -72,7 +72,7 @@ public enum OChatSessionKey {
 }
 
 /// Canonical gateway payload mapping shared by the native Apple chat transports.
-public enum OChatGatewayPayloadCodec {
+public enum AurotroneChatGatewayPayloadCodec {
     private enum SpeechError: LocalizedError {
         case emptyAudio
 
@@ -81,45 +81,45 @@ public enum OChatGatewayPayloadCodec {
         }
     }
 
-    public static func decodeSpeechClip(_ data: Data) throws -> OChatSpeechClip {
+    public static func decodeSpeechClip(_ data: Data) throws -> AurotroneChatSpeechClip {
         let response = try JSONDecoder().decode(TtsSpeakResult.self, from: data)
         guard let audioData = Data(base64Encoded: response.audiobase64), !audioData.isEmpty else {
             throw SpeechError.emptyAudio
         }
-        return OChatSpeechClip(
+        return AurotroneChatSpeechClip(
             data: audioData,
             outputFormat: response.outputformat,
             mimeType: response.mimetype,
             fileExtension: response.fileextension)
     }
 
-    public static func decodeReactionsList(_ data: Data) throws -> OChatReactionsListResult {
+    public static func decodeReactionsList(_ data: Data) throws -> AurotroneChatReactionsListResult {
         struct Response: Decodable {
             let sessionId: String
-            let reactions: [String: [OChatReactionSummary]]
+            let reactions: [String: [AurotroneChatReactionSummary]]
         }
         let result = try JSONDecoder().decode(Response.self, from: data)
-        return OChatReactionsListResult(sessionID: result.sessionId, reactions: result.reactions)
+        return AurotroneChatReactionsListResult(sessionID: result.sessionId, reactions: result.reactions)
     }
 
-    public static func decodeReactionsSet(_ data: Data) throws -> OChatReactionsSetResult {
+    public static func decodeReactionsSet(_ data: Data) throws -> AurotroneChatReactionsSetResult {
         let result = try JSONDecoder().decode(SessionReactionsSetResult.self, from: data)
-        return try OChatReactionsSetResult(
+        return try AurotroneChatReactionsSetResult(
             messageID: result.messageid,
             reactions: result.reactions.map(self.reactionSummary))
     }
 
-    private static func reactionSummary(_ summary: MessageReactionSummary) throws -> OChatReactionSummary {
-        try OChatReactionSummary(
+    private static func reactionSummary(_ summary: MessageReactionSummary) throws -> AurotroneChatReactionSummary {
+        try AurotroneChatReactionSummary(
             emoji: summary.emoji,
             count: summary.count,
             identities: summary.identities.map {
-                try GatewayPayloadDecoding.decode(AnyCodable($0), as: OChatReactionIdentity.self)
+                try GatewayPayloadDecoding.decode(AnyCodable($0), as: AurotroneChatReactionIdentity.self)
             })
     }
 
-    private static func reactionEvent(_ event: SessionReactionEvent) throws -> OChatReactionEvent {
-        try OChatReactionEvent(
+    private static func reactionEvent(_ event: SessionReactionEvent) throws -> AurotroneChatReactionEvent {
+        try AurotroneChatReactionEvent(
             sessionKey: event.sessionkey,
             agentID: event.agentid,
             sessionID: event.sessionid,
@@ -127,33 +127,33 @@ public enum OChatGatewayPayloadCodec {
             reactions: event.reactions.map(self.reactionSummary))
     }
 
-    public static func decodeSessionsList(_ data: Data, agentID: String?) throws -> OChatSessionsListResponse {
-        var decoded = try JSONDecoder().decode(OChatSessionsListResponse.self, from: data)
+    public static func decodeSessionsList(_ data: Data, agentID: String?) throws -> AurotroneChatSessionsListResponse {
+        var decoded = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: data)
         decoded.sessions = decoded.sessions.map { row in
             var row = row
-            row.agentId = OChatSessionKey.agentID(from: row.key) ?? row.agentId ?? agentID
+            row.agentId = AurotroneChatSessionKey.agentID(from: row.key) ?? row.agentId ?? agentID
             return row
         }
         return decoded
     }
 
-    public static func decodeAgentsList(_ data: Data) throws -> OChatAgentsListResponse {
+    public static func decodeAgentsList(_ data: Data) throws -> AurotroneChatAgentsListResponse {
         let result = try JSONDecoder().decode(AgentsListResult.self, from: data)
-        return OChatAgentsListResponse(
+        return AurotroneChatAgentsListResponse(
             defaultId: result.defaultid,
             agents: result.agents.filter(\.isSelectableAgent).map {
-                OChatAgentChoice(
+                AurotroneChatAgentChoice(
                     id: $0.id,
-                    name: OChatAgentChoice.normalizedName($0.name)
-                        ?? OChatAgentChoice.normalizedName($0.identity?["name"]?.value as? String),
-                    emoji: OChatAgentChoice.textAvatar($0.identity?["emoji"]?.value as? String)
-                        ?? OChatAgentChoice.textAvatar($0.identity?["avatar"]?.value as? String),
-                    avatar: OChatAgentChoice.imageAvatar($0.identity?["avatarUrl"]?.value as? String)
-                        ?? OChatAgentChoice.imageAvatar($0.identity?["avatar"]?.value as? String),
+                    name: AurotroneChatAgentChoice.normalizedName($0.name)
+                        ?? AurotroneChatAgentChoice.normalizedName($0.identity?["name"]?.value as? String),
+                    emoji: AurotroneChatAgentChoice.textAvatar($0.identity?["emoji"]?.value as? String)
+                        ?? AurotroneChatAgentChoice.textAvatar($0.identity?["avatar"]?.value as? String),
+                    avatar: AurotroneChatAgentChoice.imageAvatar($0.identity?["avatarUrl"]?.value as? String)
+                        ?? AurotroneChatAgentChoice.imageAvatar($0.identity?["avatar"]?.value as? String),
                     workspaceGit: $0.workspacegit,
                     workspace: $0.workspace)
             },
-            sessionRoutingContract: OChatSessionRoutingContract.make(
+            sessionRoutingContract: AurotroneChatSessionRoutingContract.make(
                 scope: result.scope.value as? String,
                 mainKey: result.mainkey,
                 defaultAgentID: result.defaultid))
@@ -164,17 +164,17 @@ public enum OChatGatewayPayloadCodec {
         guard !(result.card.value is NSNull) else { return nil }
         let card = try GatewayPayloadDecoding.decode(result.card, as: ProgressCard.self)
         if let agentID,
-           OChatSessionKey.agentID(from: card.sessionkey)?.lowercased() != agentID.lowercased()
+           AurotroneChatSessionKey.agentID(from: card.sessionkey)?.lowercased() != agentID.lowercased()
         {
-            throw NSError(domain: "OChatTransport", code: 0, userInfo: [
+            throw NSError(domain: "AurotroneChatTransport", code: 0, userInfo: [
                 NSLocalizedDescriptionKey: "Progress card response belongs to another agent.",
             ])
         }
         return card
     }
 
-    public static func decodeProgressCardRefresh(_ data: Data) throws -> OChatProgressCardRefreshResult {
-        let result = try JSONDecoder().decode(OChatProgressCardRefreshResult.self, from: data)
+    public static func decodeProgressCardRefresh(_ data: Data) throws -> AurotroneChatProgressCardRefreshResult {
+        let result = try JSONDecoder().decode(AurotroneChatProgressCardRefreshResult.self, from: data)
         guard !result.runId.isEmpty, result.revision >= 1 else {
             throw DecodingError.dataCorrupted(.init(
                 codingPath: [], debugDescription: "Progress refresh receipt was invalid"))
@@ -215,7 +215,7 @@ public enum OChatGatewayPayloadCodec {
         private let providerStarted: Bool?
         private let aborted: Bool?
 
-        public var observation: OChatRunObservation {
+        public var observation: AurotroneChatRunObservation {
             .fromWaitResponse(
                 status: self.status,
                 endedAt: self.endedAt,
@@ -238,18 +238,18 @@ public enum OChatGatewayPayloadCodec {
         }
     }
 
-    public static func decodeAgentWaitObservation(_ data: Data) throws -> OChatRunObservation {
+    public static func decodeAgentWaitObservation(_ data: Data) throws -> AurotroneChatRunObservation {
         try JSONDecoder().decode(AgentWaitResponse.self, from: data).observation
     }
 
-    public static func decodeModelChoices(_ data: Data) throws -> [OChatModelChoice] {
+    public static func decodeModelChoices(_ data: Data) throws -> [AurotroneChatModelChoice] {
         let decoded = try JSONDecoder().decode(ModelsListResult.self, from: data)
         return try decoded.models.map(self.modelChoice)
     }
 
-    public static func decodeModelCatalog(_ data: Data) throws -> OChatModelCatalogSnapshot {
+    public static func decodeModelCatalog(_ data: Data) throws -> AurotroneChatModelCatalogSnapshot {
         let decoded = try JSONDecoder().decode(ModelsListResult.self, from: data)
-        return try OChatModelCatalogSnapshot(
+        return try AurotroneChatModelCatalogSnapshot(
             choices: decoded.models.map(self.modelChoice),
             availabilityIsSessionScoped: true,
             refreshFailed: decoded.refreshfailed == true,
@@ -258,9 +258,9 @@ public enum OChatGatewayPayloadCodec {
             })
     }
 
-    public static func decodeSessionRoutingIdentity(_ data: Data) throws -> OChatSessionRoutingIdentity {
+    public static func decodeSessionRoutingIdentity(_ data: Data) throws -> AurotroneChatSessionRoutingIdentity {
         let decoded = try JSONDecoder().decode(AgentsListResult.self, from: data)
-        guard let identity = OChatSessionRoutingIdentity(
+        guard let identity = AurotroneChatSessionRoutingIdentity(
             scope: decoded.scope.value as? String,
             mainSessionKey: decoded.mainkey,
             defaultAgentID: decoded.defaultid)
@@ -268,9 +268,9 @@ public enum OChatGatewayPayloadCodec {
         return identity
     }
 
-    public static func modelChoice(_ model: ModelChoice) throws -> OChatModelChoice {
+    public static func modelChoice(_ model: ModelChoice) throws -> AurotroneChatModelChoice {
         let name = model.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return try OChatModelChoice(
+        return try AurotroneChatModelChoice(
             modelID: model.id,
             name: name.isEmpty ? model.id : model.name,
             provider: model.provider,
@@ -290,11 +290,11 @@ public enum OChatGatewayPayloadCodec {
             serviceTiers: model.servicetiers)
     }
 
-    public static func commandChoice(_ entry: CommandEntry) -> OChatCommandChoice {
+    public static func commandChoice(_ entry: CommandEntry) -> AurotroneChatCommandChoice {
         let sourceValue = (entry.source.value as? String)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased()
-        let source: OChatCommandChoice.Source = switch sourceValue {
+        let source: AurotroneChatCommandChoice.Source = switch sourceValue {
         case "native":
             .command
         case "skill":
@@ -312,7 +312,7 @@ public enum OChatGatewayPayloadCodec {
             entry.name.trimmingCharacters(in: .whitespacesAndNewlines),
             aliases.first ?? "",
         ].joined(separator: ":")
-        return OChatCommandChoice(
+        return AurotroneChatCommandChoice(
             id: id,
             name: entry.name,
             textAliases: aliases,
@@ -325,7 +325,7 @@ public enum OChatGatewayPayloadCodec {
     #if os(iOS)
     private struct ConfigChangedPayload: Decodable { let changedPaths: [String] }
 
-    private static func configChangeEvent(_ payload: ConfigChangedPayload?) -> OChatTransportEvent? {
+    private static func configChangeEvent(_ payload: ConfigChangedPayload?) -> AurotroneChatTransportEvent? {
         // Both native Chat and Usage can keep their catalogs after a verbosity-only change.
         guard let paths = payload?.changedPaths, !paths.isEmpty,
               paths.allSatisfy({ $0 == "logging.level" || $0 == "logging.consoleLevel" })
@@ -376,7 +376,7 @@ public enum OChatGatewayPayloadCodec {
         EventKind(rawValue: frame.event) != nil
     }
 
-    public static func event(from frame: EventFrame) -> OChatTransportEvent? {
+    public static func event(from frame: EventFrame) -> AurotroneChatTransportEvent? {
         guard let kind = EventKind(rawValue: frame.event) else { return nil }
         func decode<T: Decodable>(_ type: T.Type) -> T? {
             frame.payload.flatMap { try? GatewayPayloadDecoding.decode($0, as: type) }
@@ -400,45 +400,45 @@ public enum OChatGatewayPayloadCodec {
             return .modelSelectionChanged
             #endif
         case .sessionsChanged:
-            return decode(OChatSessionsChangedEvent.self).map(OChatTransportEvent.sessionsChanged)
+            return decode(AurotroneChatSessionsChangedEvent.self).map(AurotroneChatTransportEvent.sessionsChanged)
         case .sessionReaction:
             guard let event = decode(SessionReactionEvent.self),
                   let reaction = try? self.reactionEvent(event) else { return nil }
             return .sessionReaction(reaction)
         case .sessionObserver:
-            return decode(SessionObserverDigest.self).map(OChatTransportEvent.sessionObserver)
+            return decode(SessionObserverDigest.self).map(AurotroneChatTransportEvent.sessionObserver)
         case .seqGap:
             return .seqGap
         case .health:
             guard let payload = frame.payload else { return nil }
             let ok = (try? GatewayPayloadDecoding.decode(
                 payload,
-                as: OGatewayHealthOK.self))?.ok ?? true
+                as: AurotroneGatewayHealthOK.self))?.ok ?? true
             return .health(ok: ok)
         case .chat:
-            let event = self.chatDelta(frame.payload) ?? decode(OChatEventPayload.self)
-            return event.map(OChatTransportEvent.chat)
+            let event = self.chatDelta(frame.payload) ?? decode(AurotroneChatEventPayload.self)
+            return event.map(AurotroneChatTransportEvent.chat)
         case .sessionMessage:
-            return decode(OSessionMessageEventPayload.self).map { .sessionMessage(self.canonicalized($0)) }
+            return decode(AurotroneSessionMessageEventPayload.self).map { .sessionMessage(self.canonicalized($0)) }
         // The Gateway mirrors the same tool payload under session.tool for attached viewers.
         case .agent, .sessionTool:
-            let event = self.agentEvent(frame.payload) ?? decode(OAgentEventPayload.self)
-            return event.map(OChatTransportEvent.agent)
+            let event = self.agentEvent(frame.payload) ?? decode(AurotroneAgentEventPayload.self)
+            return event.map(AurotroneChatTransportEvent.agent)
         case .progressCardChanged:
-            return decode(ProgressCardChangedEvent.self).map(OChatTransportEvent.progressCardChanged)
+            return decode(ProgressCardChangedEvent.self).map(AurotroneChatTransportEvent.progressCardChanged)
         case .sessionPullRequestsChanged:
-            return decode(OSessionPullRequestsChangedEvent.self)
-                .map(OChatTransportEvent.sessionPullRequestsChanged)
+            return decode(AurotroneSessionPullRequestsChangedEvent.self)
+                .map(AurotroneChatTransportEvent.sessionPullRequestsChanged)
         case .questionRequested:
-            return decode(QuestionRecord.self).map(OChatTransportEvent.questionRequested)
+            return decode(QuestionRecord.self).map(AurotroneChatTransportEvent.questionRequested)
         case .questionResolved:
-            return decode(OQuestionResolvedEvent.self).map(OChatTransportEvent.questionResolved)
+            return decode(AurotroneQuestionResolvedEvent.self).map(AurotroneChatTransportEvent.questionResolved)
         case .presence, .sessionTyping, .sessionApproval, .sessionSuggestion:
             return self.peopleEvent(kind, frame)
         }
     }
 
-    private static func chatDelta(_ payload: AnyCodable?) -> OChatEventPayload? {
+    private static func chatDelta(_ payload: AnyCodable?) -> AurotroneChatEventPayload? {
         guard let fields = payload?.value as? [String: AnyCodable],
               fields["state"]?.stringValue == "delta",
               let runID = fields["runId"]?.stringValue,
@@ -449,7 +449,7 @@ public enum OChatGatewayPayloadCodec {
         let agentID = fields["agentId"]?.stringValue
         let seq = fields["seq"]?.value as? Int
         guard agentID != nil || fields["agentId"] == nil, seq != nil || fields["seq"] == nil else { return nil }
-        var event = OChatEventPayload(
+        var event = AurotroneChatEventPayload(
             runId: runID,
             sessionKey: sessionKey,
             agentId: agentID,
@@ -460,7 +460,7 @@ public enum OChatGatewayPayloadCodec {
         return event
     }
 
-    private static func agentEvent(_ payload: AnyCodable?) -> OAgentEventPayload? {
+    private static func agentEvent(_ payload: AnyCodable?) -> AurotroneAgentEventPayload? {
         guard let fields = payload?.value as? [String: AnyCodable],
               let runID = fields["runId"]?.stringValue,
               let seq = fields["seq"]?.value as? Int,
@@ -468,34 +468,34 @@ public enum OChatGatewayPayloadCodec {
               let ts = fields["ts"]?.value as? Int,
               let data = fields["data"]?.value as? [String: AnyCodable]
         else { return nil }
-        return OAgentEventPayload(runId: runID, seq: seq, stream: stream, ts: ts, data: data)
+        return AurotroneAgentEventPayload(runId: runID, seq: seq, stream: stream, ts: ts, data: data)
     }
 
     /// Presence, typing, approvals, and suggestions for shared chats.
-    private static func peopleEvent(_ kind: EventKind, _ frame: EventFrame) -> OChatTransportEvent? {
+    private static func peopleEvent(_ kind: EventKind, _ frame: EventFrame) -> AurotroneChatTransportEvent? {
         guard let payload = frame.payload else { return nil }
         func decode<T: Decodable>(_ type: T.Type) -> T? {
             try? GatewayPayloadDecoding.decode(payload, as: type)
         }
         switch kind {
         case .sessionTyping:
-            return decode(OSessionTypingEvent.self).map(OChatTransportEvent.sessionTyping)
+            return decode(AurotroneSessionTypingEvent.self).map(AurotroneChatTransportEvent.sessionTyping)
         case .sessionApproval:
             // Only your own turn's waiting status; the creator's review keeps its own events.
             guard decode(ApprovalPhase.self)?.phase == "participant" else { return nil }
-            return decode(OSessionParticipantApproval.self)
-                .map(OChatTransportEvent.sessionParticipantApproval)
+            return decode(AurotroneSessionParticipantApproval.self)
+                .map(AurotroneChatTransportEvent.sessionParticipantApproval)
         case .sessionSuggestion:
-            return decode(OSessionSuggestionEvent.self).map(OChatTransportEvent.sessionSuggestion)
+            return decode(AurotroneSessionSuggestionEvent.self).map(AurotroneChatTransportEvent.sessionSuggestion)
         default:
-            return (try? JSONEncoder().encode(payload)).map(OChatTransportEvent.presence)
+            return (try? JSONEncoder().encode(payload)).map(AurotroneChatTransportEvent.presence)
         }
     }
 
     /// Live events carry durable transcript identity on their envelope. Preserve it on the row so history
     /// cannot replay the same message.
     private static func canonicalized(
-        _ message: OSessionMessageEventPayload) -> OSessionMessageEventPayload
+        _ message: AurotroneSessionMessageEventPayload) -> AurotroneSessionMessageEventPayload
     {
         guard var canonicalMessage = message.message,
               canonicalMessage.transcriptMessageID?
@@ -504,7 +504,7 @@ public enum OChatGatewayPayloadCodec {
                   !messageID.isEmpty
         else { return message }
         canonicalMessage.transcriptMessageID = messageID
-        return OSessionMessageEventPayload(
+        return AurotroneSessionMessageEventPayload(
             sessionKey: message.sessionKey,
             agentId: message.agentId,
             message: canonicalMessage,

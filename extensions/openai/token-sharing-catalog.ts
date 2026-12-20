@@ -1,19 +1,19 @@
-import { isNonSecretApiKeyMarker } from "o/plugin-sdk/provider-auth-markers";
+import { isNonSecretApiKeyMarker } from "aurotrone/plugin-sdk/provider-auth-markers";
 import {
   getCachedLiveProviderModelRows,
   LiveModelCatalogHttpError,
-} from "o/plugin-sdk/provider-catalog-live-runtime";
+} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import type {
   ProviderCatalogContext,
   ProviderCatalogOutcome,
   ProviderCatalogResult,
-} from "o/plugin-sdk/provider-catalog-shared";
-import { DEFAULT_CONTEXT_TOKENS } from "o/plugin-sdk/provider-model-metadata";
-import type { ModelDefinitionConfig } from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { DEFAULT_CONTEXT_TOKENS } from "aurotrone/plugin-sdk/provider-model-metadata";
+import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { TOKEN_SHARING_AUTH_FLOW, TOKEN_SHARING_RESOURCE } from "./token-sharing.js";
 
 export async function buildTokenSharingCatalog(params: {

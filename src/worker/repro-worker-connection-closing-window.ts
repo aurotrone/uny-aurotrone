@@ -19,7 +19,7 @@ const admission = {
   rpcSetVersion: WORKER_RPC_SET_VERSION,
   handshake: {
     bundleHash: "a".repeat(64),
-    oVersion: "closing-window-test",
+    aurotroneVersion: "closing-window-test",
     protocolFeatures: [...WORKER_PROTOCOL_FEATURES],
   },
   sessionId: "closing-window-session",

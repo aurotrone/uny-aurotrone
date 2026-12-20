@@ -4,7 +4,7 @@ import type {
   ChannelDoctorLegacyConfigRule,
 } from "../plugin-sdk/channel-contract.js";
 import { normalizeChannelConfigEntries } from "./channel-doctor-helpers.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 export function hasLegacyFlatAllowPrivateNetworkAlias(value: unknown): boolean {
   const entry = asNullableRecord(value);
@@ -58,7 +58,7 @@ function hasLegacyAllowPrivateNetworkInAccounts(value: unknown): boolean {
 
 export function createLegacyPrivateNetworkDoctorContract(params: { channelKey: string }): {
   legacyConfigRules: ChannelDoctorLegacyConfigRule[];
-  normalizeCompatibilityConfig: (params: { cfg: OConfig }) => ChannelDoctorConfigMutation;
+  normalizeCompatibilityConfig: (params: { cfg: AurotroneConfig }) => ChannelDoctorConfigMutation;
 } {
   const pathPrefix = `channels.${params.channelKey}`;
   return {

@@ -20,8 +20,8 @@ import {
 import type { AuthProfileCredential, AuthProfileStore } from "../agents/auth-profiles/types.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
 import { UnresolvedSecretInputError } from "../config/types.secrets.js";
-import { closeOAgentDatabases } from "../state/o-agent-db-lifecycle.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneAgentDatabases } from "../state/aurotrone-agent-db-lifecycle.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { getEmbeddingProvider } from "./embedding-provider-runtime.js";
 import type { EmbeddingProviderCreateOptions } from "./embedding-provider-types.js";
 import { openAICompatibleEmbeddingProviderAdapter } from "./openai-compatible-embedding-provider.js";
@@ -36,7 +36,7 @@ let fixtureAgentDir: string;
 let requests: Array<{ url?: string; headers: IncomingHttpHeaders }>;
 
 beforeEach(async () => {
-  fixtureAgentDir = await mkdtemp(path.join(os.tmpdir(), "o-embedding-"));
+  fixtureAgentDir = await mkdtemp(path.join(os.tmpdir(), "aurotrone-embedding-"));
   vi.stubEnv("NO_PROXY", "127.0.0.1");
   vi.stubEnv("no_proxy", "127.0.0.1");
   vi.stubEnv("AUROTRONE_TEST_EMBEDDING_LITERAL_KEY", "ambient-key-bait");
@@ -54,7 +54,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   closeAuthProfileReadPool({ kind: "root", rootPath: fixtureAgentDir });
-  closeOAgentDatabases(fixtureAgentDir);
+  closeAurotroneAgentDatabases(fixtureAgentDir);
   await rm(fixtureAgentDir, { force: true, recursive: true });
   vi.unstubAllEnvs();
   await closeHttpServer(server);
@@ -253,7 +253,7 @@ it.each([
 ])(
   "honors recreated legacy auth with $cache cache and populated SQLite = $populated",
   async ({ cache, populated }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { layout: "state-only", label: "embedding-auth-migration" },
       async (state) => {
         const agentDir = state.agentDir("worker");
@@ -292,7 +292,7 @@ it.each([
         } finally {
           clearAuthProfileMigrationDiagnostics();
           clearRuntimeAuthProfileStoreSnapshots();
-          closeOAgentDatabases(agentDir);
+          closeAurotroneAgentDatabases(agentDir);
         }
       },
     );

@@ -1,7 +1,7 @@
-import { createPluginConfigParser } from "o/plugin-sdk/plugin-config-runtime";
-import { buildSecretInputSchema } from "o/plugin-sdk/secret-input";
-import { asNullableRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { detectWindowsSpawnCommandInlineArgs } from "o/plugin-sdk/windows-spawn";
+import { createPluginConfigParser } from "aurotrone/plugin-sdk/plugin-config-runtime";
+import { buildSecretInputSchema } from "aurotrone/plugin-sdk/secret-input";
+import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { detectWindowsSpawnCommandInlineArgs } from "aurotrone/plugin-sdk/windows-spawn";
 import { z } from "zod";
 import {
   CODEX_PLUGIN_MARKETPLACE_NAME_PATTERN,
@@ -23,7 +23,7 @@ export const DEFAULT_CODEX_COMPUTER_USE_MARKETPLACE_DISCOVERY_TIMEOUT_MS = 60_00
 export const DEFAULT_CODEX_COMPUTER_USE_LIVE_TEST_TIMEOUT_MS = 60_000;
 export const DEFAULT_CODEX_COMPUTER_USE_TOOL_CALL_TIMEOUT_MS = 60_000;
 export const DEFAULT_CODEX_COMPUTER_USE_HEALTH_CHECK_INTERVAL_MINUTES = 60;
-export const DEFAULT_CODEX_APP_SERVER_NETWORK_PROXY_PROFILE_PREFIX = "o-network";
+export const DEFAULT_CODEX_APP_SERVER_NETWORK_PROXY_PROFILE_PREFIX = "aurotrone-network";
 
 const SecretInputSchema = buildSecretInputSchema();
 const codexAppServerApprovalPolicySchema = z.preprocess(

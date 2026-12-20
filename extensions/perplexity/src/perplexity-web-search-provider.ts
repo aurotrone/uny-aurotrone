@@ -1,11 +1,11 @@
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import {
   createWebSearchProviderContractFields,
   mergeScopedSearchConfig,
   resolveProviderWebSearchPluginConfig,
   WEB_SEARCH_QUERY_COUNT_PROPERTIES,
   type WebSearchProviderPlugin,
-} from "o/plugin-sdk/provider-web-search-config-contract";
+} from "aurotrone/plugin-sdk/provider-web-search-config-contract";
 import {
   hasPerplexityLegacyOverride,
   resolvePerplexityConfig,
@@ -81,7 +81,7 @@ export function createPerplexityWebSearchProvider(): WebSearchProviderPlugin {
     envVars: ["PERPLEXITY_API_KEY", "OPENROUTER_API_KEY"],
     placeholder: "pplx-...",
     signupUrl: "https://www.perplexity.ai/settings/api",
-    docsUrl: "https://docs.o.ai/tools/perplexity-search",
+    docsUrl: "https://docs.aurotrone.ai/tools/perplexity-search",
     autoDetectOrder: 50,
     credentialPath: PERPLEXITY_CREDENTIAL_PATH,
     ...createWebSearchProviderContractFields({

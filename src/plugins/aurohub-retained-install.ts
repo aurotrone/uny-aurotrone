@@ -8,7 +8,7 @@ import type {
   PackageInstallCommonParams,
   PluginInstallPolicyRequest,
 } from "./install-types.js";
-import { auditDeclaredOHostDependency } from "./plugin-peer-link.js";
+import { auditDeclaredAurotroneHostDependency } from "./plugin-peer-link.js";
 import {
   buildManagedPluginDependencyStatus,
   normalizePluginDependencySpecs,
@@ -51,7 +51,7 @@ export async function prepareAuroHubInstalledRetention(params: {
     retained.record.version === params.version &&
     retained.record.artifactKind === params.artifactKind &&
     normalizeAuroHubSha256Integrity(retained.record.integrity ?? "") === params.integrity &&
-    !(await auditDeclaredOHostDependency({
+    !(await auditDeclaredAurotroneHostDependency({
       packageDir: retained.installPath,
       packageName: params.canonicalPackageName,
     }))

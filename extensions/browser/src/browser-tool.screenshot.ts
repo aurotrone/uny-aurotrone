@@ -1,15 +1,15 @@
-import type { AgentToolResult } from "o/plugin-sdk/agent-core";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
 import {
   imageResultFromFile,
   jsonResult,
   readStringParam,
-} from "o/plugin-sdk/channel-actions";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { getImageMetadata } from "o/plugin-sdk/media-runtime";
-import { readRuntimeConfig as getRuntimeConfig } from "o/plugin-sdk/runtime-config-snapshot";
-import { readStringValue } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
-import { textResult } from "o/plugin-sdk/tool-results";
+} from "aurotrone/plugin-sdk/channel-actions";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { getImageMetadata } from "aurotrone/plugin-sdk/media-runtime";
+import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { readStringValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { textResult } from "aurotrone/plugin-sdk/tool-results";
 import { resolveRuntimeImageSanitization } from "./browser-tool.runtime.js";
 import { wrapBrowserExternalContent } from "./browser-tool.snapshot.js";
 import { browserScreenshotAction } from "./browser/client-actions.js";
@@ -43,7 +43,7 @@ export async function executeScreenshotAction({
   opts,
   getConfig = getRuntimeConfig,
 }: {
-  getConfig?: () => OConfig;
+  getConfig?: () => AurotroneConfig;
   input: Record<string, unknown>;
   target: BrowserClientTarget;
   profile?: string;

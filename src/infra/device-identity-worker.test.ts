@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it, vi } from "vitest";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   loadChatRequestIdentityKeyAsync,
   loadDeviceIdentityIfPresentAsync,
@@ -17,7 +17,7 @@ import { StartupMaintenanceRequiredError } from "./startup-maintenance-required.
 async function withIdentityWorkerState(
   run: (options: DeviceIdentityStoreOptions & { path: string }, stateDir: string) => Promise<void>,
 ): Promise<void> {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "device-identity-worker",
     layout: "state-only",
     applyEnv: false,

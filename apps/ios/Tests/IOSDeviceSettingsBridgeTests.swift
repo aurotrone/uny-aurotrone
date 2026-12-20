@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 import UserNotifications
 import WebKit
@@ -181,7 +181,7 @@ struct IOSDeviceSettingsBridgeTests {
         let event;
         const capture = e => { event = e.detail; };
         window.addEventListener('aurotrone:native-device-settings-changed', capture);
-        const reply = await window.webkit.messageHandlers.oDeviceSettings.postMessage(
+        const reply = await window.webkit.messageHandlers.aurotroneDeviceSettings.postMessage(
             { type: 'set', key: 'app.appearance', value: 'dark' });
         window.removeEventListener('aurotrone:native-device-settings-changed', capture);
         return { event, reply, current: window.__AUROTRONE_NATIVE_DEVICE_SETTINGS__ };
@@ -281,7 +281,7 @@ struct IOSDeviceSettingsBridgeTests {
     @Test func `changed control UI authentication rejects ownership and recreates the browser`() throws {
         let original = try Self.controlUIConfig()
         var replacements = try [
-            Self.controlUIConfig(url: "wss://replacement.example/o"),
+            Self.controlUIConfig(url: "wss://replacement.example/aurotrone"),
             Self.controlUIConfig(stableID: "gateway-e\u{301}"),
             Self.controlUIConfig(tls: nil),
             Self.controlUIConfig(tls: GatewayTLSParams(
@@ -330,7 +330,7 @@ struct IOSDeviceSettingsBridgeTests {
     }
 
     private static func controlUIConfig(
-        url: String = "wss://gateway.example/o",
+        url: String = "wss://gateway.example/aurotrone",
         stableID: String = "gateway-\u{e9}",
         tls: GatewayTLSParams? = GatewayTLSParams(
             required: true, expectedFingerprint: "pin-a", allowTOFU: false, storeKey: "gateway"),
@@ -352,14 +352,14 @@ struct IOSDeviceSettingsBridgeTests {
                 caps: [],
                 commands: [],
                 permissions: [:],
-                clientId: "o-ios",
+                clientId: "aurotrone-ios",
                 clientMode: "node",
                 clientDisplayName: "Synthetic device"))
     }
 
     @Test func `device settings trust requires the hosting main frame and gateway authority`() throws {
-        let gateway = try #require(URL(string: "https://gateway.example:8443/o/"))
-        let settings = try #require(URL(string: "https://gateway.example:8443/o/settings/device"))
+        let gateway = try #require(URL(string: "https://gateway.example:8443/aurotrone/"))
+        let settings = try #require(URL(string: "https://gateway.example:8443/aurotrone/settings/device"))
         func trusted(_ source: URL?, mainFrame: Bool = true, hostingView: Bool = true) -> Bool {
             IOSDeviceSettingsBridge.isTrustedSource(
                 source,
@@ -373,11 +373,11 @@ struct IOSDeviceSettingsBridgeTests {
         #expect(!trusted(settings, hostingView: false))
         #expect(!trusted(nil))
         for value in [
-            "https://other.example:8443/o/settings",
-            "http://gateway.example:8443/o/settings",
-            "https://gateway.example/o/settings",
-            "https://gateway.example:8443/o-other/settings",
-            "https://gateway.example:8443/o%2Fsettings",
+            "https://other.example:8443/aurotrone/settings",
+            "http://gateway.example:8443/aurotrone/settings",
+            "https://gateway.example/aurotrone/settings",
+            "https://gateway.example:8443/aurotrone-other/settings",
+            "https://gateway.example:8443/aurotrone%2Fsettings",
             "about:blank",
         ] {
             #expect(!trusted(URL(string: value)))

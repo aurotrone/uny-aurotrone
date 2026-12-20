@@ -62,7 +62,7 @@ export function pendingCliExclusions(bootstrap?: string): Set<string> {
 
 export function appCliSearchDirs(dirs: string[], excluded: Set<string>) {
   return excluded.size
-    ? dirs.filter((dir) => !excluded.has(cliFileId(`${dir}/o`) ?? ""))
+    ? dirs.filter((dir) => !excluded.has(cliFileId(`${dir}/aurotrone`) ?? ""))
     : dirs;
 }
 
@@ -83,7 +83,7 @@ export function resolveAppPathBootstrap(
       ids.add(id);
     }
   }
-  const saved = new Set(dirs.map((dir) => cliFileId(`${dir}/o`)));
+  const saved = new Set(dirs.map((dir) => cliFileId(`${dir}/aurotrone`)));
   for (const file of [path.join(bin, "aurotrone"), ...runtimeCliPaths(runtime)]) {
     saved.delete(cliFileId(file));
   }
@@ -96,7 +96,7 @@ export function resolveAppPathBootstrap(
 export function hasNonRuntimeCli(dirs: string[], runtime: string, bootstrap?: string): boolean {
   const siblings = new Set(runtimeCliPaths(runtime).map(cliFileId));
   return appCliSearchDirs(dirs, pendingCliExclusions(bootstrap)).some((dir) => {
-    const file = `${dir}/o`;
+    const file = `${dir}/aurotrone`;
     return isExecutableFile(file) && !siblings.has(cliFileId(file));
   });
 }

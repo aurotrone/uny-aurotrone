@@ -36,7 +36,7 @@ import {
   runBuiltGatewayCli,
   runLiveUpdaterMain,
   verifyGatewayReadiness,
-} from "../../.agents/skills/o-live-updater/scripts/update-main.mjs";
+} from "../../.agents/skills/aurotrone-live-updater/scripts/update-main.mjs";
 import { LAUNCH_AGENT_EXIT_TIMEOUT_SECONDS } from "../../gateway-shutdown-budget.mjs";
 import {
   BUILD_STAMP_FILE,
@@ -76,7 +76,7 @@ vi.mock("node:fs", async (importOriginal) => {
 });
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const script = path.join(repoRoot, ".agents/skills/o-live-updater/scripts/update-main.mjs");
+const script = path.join(repoRoot, ".agents/skills/aurotrone-live-updater/scripts/update-main.mjs");
 const updaterLoaderArgs = [
   "--import",
   pathToFileURL(path.join(repoRoot, "scripts", "tsx.mjs")).href,
@@ -93,13 +93,13 @@ const gatewayChecks = [
 const rebuildMac =
   "env AUROTRONE_MAC_REUSE_BUILD=1 SKIP_PNPM_INSTALL=1 bash scripts/restart-mac.sh --sign --wait --target-only";
 const uid = process.getuid?.() ?? 501;
-const bootout = `/bin/launchctl bootout gui/${uid}/ai.o.gateway`;
+const bootout = `/bin/launchctl bootout gui/${uid}/ai.aurotrone.gateway`;
 const traceOn = "/bin/launchctl setenv AUROTRONE_GATEWAY_STARTUP_TRACE 1";
 const traceOff = "/bin/launchctl unsetenv AUROTRONE_GATEWAY_STARTUP_TRACE";
 
 function launchAgentStart(plistPath: string) {
   return [
-    `/bin/launchctl enable gui/${uid}/ai.o.gateway`,
+    `/bin/launchctl enable gui/${uid}/ai.aurotrone.gateway`,
     `/bin/launchctl bootstrap gui/${uid} ${plistPath}`,
   ];
 }
@@ -140,13 +140,13 @@ function privateCommandFailure(operation: string, status: number) {
 }
 
 function signedMacBundle(mirror: string) {
-  const bundle = path.join(mirror, "dist/O.app");
+  const bundle = path.join(mirror, "dist/Aurotrone.app");
   const marker = writeFixtureFile(path.join(bundle, "Contents/signature-marker"), "signed\n");
   return { bundle, marker };
 }
 
 const preservedMacBundles = (mirror: string) =>
-  readdirSync(path.join(mirror, ".git")).filter((entry) => entry.startsWith(".o-live-mac-"));
+  readdirSync(path.join(mirror, ".git")).filter((entry) => entry.startsWith(".aurotrone-live-mac-"));
 
 function rejectWith(message: string) {
   return () => {
@@ -182,7 +182,7 @@ function writeManagedPlist(plist: string, state: string, programArguments: strin
   writeFixtureFile(
     plist,
     buildLaunchAgentPlist({
-      label: "ai.o.gateway",
+      label: "ai.aurotrone.gateway",
       programArguments,
       workingDirectory: state,
       stdoutPath: path.join(state, "gateway.log"),
@@ -329,7 +329,7 @@ function makeFixture(options: FixtureOptions = {}) {
   if (!fixtureTemplate) {
     throw new Error("fixture template is not initialized");
   }
-  const root = realpathSync(tempDirs.make("o-live-updater-"));
+  const root = realpathSync(tempDirs.make("aurotrone-live-updater-"));
   const origin = path.join(root, "origin.git");
   const seed = path.join(root, "seed");
   const mirror = path.join(root, "mirror");
@@ -419,7 +419,7 @@ function managedTimeoutError() {
 function gatewayCliDeployment(root: string, checkout: string) {
   const entrypoint = path.join(checkout, "dist/index.js");
   return {
-    configPath: path.join(root, "o.json"),
+    configPath: path.join(root, "aurotrone.json"),
     entrypoint,
     executable: process.execPath,
     invocationPrefix: [entrypoint],
@@ -429,7 +429,7 @@ function gatewayCliDeployment(root: string, checkout: string) {
 }
 
 function createManagedLaunchAgentFixture(root: string, mirror: string) {
-  const plistPath = path.join(root, "ai.o.gateway.plist");
+  const plistPath = path.join(root, "ai.aurotrone.gateway.plist");
   writeFileSync(plistPath, "plist\n", { mode: 0o600 });
   return {
     lockPath: path.join(root, "maintenance.lock"),
@@ -437,7 +437,7 @@ function createManagedLaunchAgentFixture(root: string, mirror: string) {
     deployment: {
       ...gatewayCliDeployment(root, mirror),
       entrypointIndex: 1,
-      label: "ai.o.gateway",
+      label: "ai.aurotrone.gateway",
       plistPath,
     },
   };
@@ -517,7 +517,7 @@ function createGatewaySuspensionCliStub(
 ) {
   const checkout = path.join(root, "checkout");
   const entrypoint = path.join(checkout, "dist/index.js");
-  const configPath = path.join(root, "o.json");
+  const configPath = path.join(root, "aurotrone.json");
   const capturePath = path.join(root, "gateway-call-stub.mjs");
   const callsPath = path.join(root, "gateway-call-params.jsonl");
   writeFixtureFile(entrypoint, "// built\n");
@@ -555,7 +555,7 @@ test("admits the installed Gateway shutdown budget while rejecting unbounded sto
 
 describe("aurotrone live updater", () => {
   beforeAll(() => {
-    const root = realpathSync(mkdtempSync(path.join(tmpdir(), "o-live-updater-template-")));
+    const root = realpathSync(mkdtempSync(path.join(tmpdir(), "aurotrone-live-updater-template-")));
     fixtureTemplate = initializeFixture(root);
   });
 
@@ -582,7 +582,7 @@ describe("aurotrone live updater", () => {
         throw Object.assign(new Error("read failed"), { code });
       });
       const check = () =>
-        assertNoSystemLaunchDaemonOwnership("ai.o.gateway", {
+        assertNoSystemLaunchDaemonOwnership("ai.aurotrone.gateway", {
           readdirSync: () => ["com.vendor.plist"],
           spawnSync: (command: string) =>
             command === "/bin/launchctl"
@@ -596,7 +596,7 @@ describe("aurotrone live updater", () => {
         expect(check).toThrow("could not read system LaunchDaemon plist");
         expect(probes).toBe(1);
       } else if (loadedAfterRead) {
-        expect(check).toThrow("system/ai.o.gateway already owns");
+        expect(check).toThrow("system/ai.aurotrone.gateway already owns");
         expect(probes).toBe(2);
       } else {
         expect(check).not.toThrow();
@@ -607,7 +607,7 @@ describe("aurotrone live updater", () => {
 
   test("rejects incomplete ownership queries", () => {
     expect(() =>
-      assertNoSystemLaunchDaemonOwnership("ai.o.gateway", {
+      assertNoSystemLaunchDaemonOwnership("ai.aurotrone.gateway", {
         readdirSync: () => [],
         spawnSync: () => ({
           status: 113,
@@ -624,7 +624,7 @@ describe("aurotrone live updater", () => {
   ] as const)("refuses incomplete native %s", (phase, result) => {
     const entry = writeSystemLaunchDaemonFixture("captured plist bytes");
     expect(() =>
-      assertNoSystemLaunchDaemonOwnership("ai.o.gateway", {
+      assertNoSystemLaunchDaemonOwnership("ai.aurotrone.gateway", {
         readdirSync: () => [entry],
         spawnSync: (command: string, args: string[]) => {
           if (command === "/bin/launchctl") {
@@ -647,7 +647,7 @@ describe("aurotrone live updater", () => {
     () => {
       const file = path.join(tempDirs.make("updater-plist-proof-"), "fixture.plist");
       const check = () =>
-        assertNoSystemLaunchDaemonOwnership("ai.o.gateway", {
+        assertNoSystemLaunchDaemonOwnership("ai.aurotrone.gateway", {
           readdirSync: () => [path.relative("/Library/LaunchDaemons", file)],
           spawnSync: (command: string, args: string[], options: object) => {
             if (command === "/bin/launchctl") {
@@ -657,9 +657,9 @@ describe("aurotrone live updater", () => {
           },
         });
       for (const [label, ownsGateway] of [
-        ["<key>Label</key><string>ai.o.gateway</string>", true],
-        ["<key>Label</key><string>ai.o.gateway\n</string>", false],
-        ["<key>Label</key><dict><key>ai.o.gateway</key><true/></dict>", false],
+        ["<key>Label</key><string>ai.aurotrone.gateway</string>", true],
+        ["<key>Label</key><string>ai.aurotrone.gateway\n</string>", false],
+        ["<key>Label</key><dict><key>ai.aurotrone.gateway</key><true/></dict>", false],
       ] as const) {
         for (const format of ["xml1", "binary1"]) {
           writeFileSync(
@@ -682,7 +682,7 @@ describe("aurotrone live updater", () => {
   );
 
   test("attributes raw and RPC logs through symlinked roots without hiding plugin errors", () => {
-    const root = tempDirs.make("o-log-attribution-");
+    const root = tempDirs.make("aurotrone-log-attribution-");
     const managed = path.join(root, "managed");
     const linked = path.join(root, "current");
     const foreign = path.join(root, "foreign");
@@ -824,7 +824,7 @@ console.log(JSON.stringify({ ok: true, channels: {} }));
       }),
     ).toThrow();
     expect(
-      readdirSync(root).filter((name) => name.startsWith(".o-live-updater-config-")),
+      readdirSync(root).filter((name) => name.startsWith(".aurotrone-live-updater-config-")),
     ).toEqual([]);
   });
 
@@ -836,7 +836,7 @@ console.log(JSON.stringify({ ok: true, channels: {} }));
     },
     { code: "UNAVAILABLE", message: "gateway scheduler recovery is pending", retryable: true },
   ])("retries only the exact legacy suspension error: $code", (requestError) => {
-    const root = realpathSync(tempDirs.make("o-legacy-gateway-suspension-"));
+    const root = realpathSync(tempDirs.make("aurotrone-legacy-gateway-suspension-"));
     const stub = createGatewaySuspensionCliStub(root, {
       type: "gateway_request_error",
       ...requestError,
@@ -855,7 +855,7 @@ console.log(JSON.stringify({ ok: true, channels: {} }));
       }[];
       expect(calls).toHaveLength(2);
       expect(calls[0]).toEqual({
-        requestId: expect.stringMatching(/^o-live-updater-/u),
+        requestId: expect.stringMatching(/^aurotrone-live-updater-/u),
         terminalPolicy: "terminate",
       });
       expect(calls[1]).toEqual({ requestId: calls[0]?.requestId });
@@ -881,11 +881,11 @@ console.log(JSON.stringify({ ok: true, channels: {} }));
   test.each(["direct", "shell", "executable"])(
     "pins managed Gateway calls with a backward-compatible local overlay (%s)",
     (layout) => {
-      const root = realpathSync(tempDirs.make("o-gateway-call-"));
+      const root = realpathSync(tempDirs.make("aurotrone-gateway-call-"));
       const checkout = path.join(root, "checkout");
       const entrypoint = path.join(checkout, "dist/index.js");
       const capture = path.join(root, "capture.mjs");
-      const configPath = path.join(root, "o.json");
+      const configPath = path.join(root, "aurotrone.json");
       mkdirSync(path.dirname(entrypoint), { recursive: true });
       writeFileSync(configPath, "{}\n");
       writeFileSync(
@@ -953,7 +953,7 @@ console.log(JSON.stringify({ ok: true, channels: {} }));
       "a foreign origin",
       "unexpected_origin",
       ({ mirror }) =>
-        git(mirror, "remote", "set-url", "origin", "https://github.com/example/o.git"),
+        git(mirror, "remote", "set-url", "origin", "https://github.com/example/aurotrone.git"),
     ],
     [
       "a symlinked Git directory",
@@ -986,7 +986,7 @@ console.log(JSON.stringify({ ok: true, channels: {} }));
     const { root, mirror, origin } = makeFixture();
     const head = git(mirror, "rev-parse", "HEAD");
     const home = path.join(root, "home");
-    const runtimeRoot = path.join(home, ".o/runtime");
+    const runtimeRoot = path.join(home, ".aurotrone/runtime");
     const snapshot = path.join(runtimeRoot, `gateway-${head.slice(0, 7)}`);
     mkdirSync(runtimeRoot, { recursive: true });
     git(runtimeRoot, "clone", origin, snapshot);
@@ -1034,7 +1034,7 @@ console.log(JSON.stringify({ ok: true, channels: {} }));
       sourceEntrypoint,
       `import fs from "node:fs"; fs.writeFileSync(${JSON.stringify(sourceExecutionMarker)}, "ran"); console.log("{}");\n`,
     );
-    const configPath = path.join(root, "o.json");
+    const configPath = path.join(root, "aurotrone.json");
     writeFileSync(configPath, "{}\n");
     expect(
       runBuiltGatewayCall(
@@ -1056,11 +1056,11 @@ console.log(JSON.stringify({ ok: true, channels: {} }));
     () => {
       const home = realpathSync(tempDirs.make("updater-generated-wrapper-"));
       const checkout = path.join(home, "checkout");
-      const state = path.join(home, ".o");
+      const state = path.join(home, ".aurotrone");
       const entrypoint = path.join(checkout, "dist/index.js");
-      const wrapper = path.join(state, "service-env/ai.o.gateway-env-wrapper.sh");
-      const envFile = path.join(state, "service-env/ai.o.gateway.env");
-      const plist = path.join(home, "Library/LaunchAgents/ai.o.gateway.plist");
+      const wrapper = path.join(state, "service-env/ai.aurotrone.gateway-env-wrapper.sh");
+      const envFile = path.join(state, "service-env/ai.aurotrone.gateway.env");
+      const plist = path.join(home, "Library/LaunchAgents/ai.aurotrone.gateway.plist");
       for (const file of [entrypoint, wrapper, plist]) {
         mkdirSync(path.dirname(file), { recursive: true });
       }
@@ -1068,11 +1068,11 @@ console.log(JSON.stringify({ ok: true, channels: {} }));
         entrypoint,
         "console.log(JSON.stringify({execArgv: process.execArgv, port: process.env.AUROTRONE_GATEWAY_PORT}));\n",
       );
-      writeFileSync(path.join(state, "o.json"), "{}\n");
+      writeFileSync(path.join(state, "aurotrone.json"), "{}\n");
       writeFileSync(wrapper, buildLaunchAgentEnvironmentWrapper(), { mode: 0o700 });
       writeFileSync(
         envFile,
-        "# Generated by O. Do not edit while the gateway service is installed.\n",
+        "# Generated by Aurotrone. Do not edit while the gateway service is installed.\n",
         { mode: 0o600 },
       );
       writeManagedPlist(plist, state, [
@@ -1108,10 +1108,10 @@ console.log(JSON.stringify({ ok: true, channels: {} }));
       const fixture = makeFixture({ dependencies: true, built: true });
       const { root, mirror } = fixture;
       const home = path.join(root, "home");
-      const stateDir = path.join(home, ".o");
+      const stateDir = path.join(home, ".aurotrone");
       const entrypoint = path.join(mirror, "dist/index.js");
-      const plistPath = path.join(home, "Library/LaunchAgents/ai.o.gateway.plist");
-      const configPath = path.join(stateDir, "o.json");
+      const plistPath = path.join(home, "Library/LaunchAgents/ai.aurotrone.gateway.plist");
+      const configPath = path.join(stateDir, "aurotrone.json");
       const calls = path.join(root, "resident-calls.jsonl");
       const expiresAtMs = Date.now() + 45_000;
       mkdirSync(path.dirname(plistPath), { recursive: true });
@@ -1229,15 +1229,15 @@ console.log(JSON.stringify(result));
 
   test("accepts supported LaunchAgent layouts and rejects foreign commands", () => {
     const home = "/Users/test";
-    const entrypoint = "/Users/test/.o/runtime/gateway-1234567/dist/index.js";
-    const wrapper = `${home}/.o/service-env/ai.o.gateway-env-wrapper.sh`;
-    const foreignWrapper = `${home}/.o/service-env/foreign-wrapper.sh`;
-    const envFile = `${home}/.o/service-env/ai.o.gateway.env`;
+    const entrypoint = "/Users/test/.aurotrone/runtime/gateway-1234567/dist/index.js";
+    const wrapper = `${home}/.aurotrone/service-env/ai.aurotrone.gateway-env-wrapper.sh`;
+    const foreignWrapper = `${home}/.aurotrone/service-env/foreign-wrapper.sh`;
+    const envFile = `${home}/.aurotrone/service-env/ai.aurotrone.gateway.env`;
     const nodeCommand = ["/opt/homebrew/bin/node", entrypoint, "gateway", "--port", "18789"];
 
     const customState = "/Users/test/state";
-    const customWrapper = `${customState}/service-env/ai.o.gateway-env-wrapper.sh`;
-    const customEnvFile = `${customState}/service-env/ai.o.gateway.env`;
+    const customWrapper = `${customState}/service-env/ai.aurotrone.gateway-env-wrapper.sh`;
+    const customEnvFile = `${customState}/service-env/ai.aurotrone.gateway.env`;
     const layouts: [string[], string | null][] = [
       [nodeCommand, entrypoint],
       [[nodeCommand[0]!, "--max-old-space-size=131072", ...nodeCommand.slice(1)], entrypoint],
@@ -1268,12 +1268,12 @@ console.log(JSON.stringify(result));
   });
 
   test("replaces a wrapped LaunchAgent entrypoint without inserting another argument", () => {
-    const snapshot = "/Users/test/.o/runtime/gateway-1234567/dist/index.js";
-    const source = "/Users/test/o/dist/index.js";
+    const snapshot = "/Users/test/.aurotrone/runtime/gateway-1234567/dist/index.js";
+    const source = "/Users/test/aurotrone/dist/index.js";
     const original = [
       "/bin/sh",
-      "/Users/test/.o/service-env/ai.o.gateway-env-wrapper.sh",
-      "/Users/test/.o/service-env/ai.o.gateway.env",
+      "/Users/test/.aurotrone/service-env/ai.aurotrone.gateway-env-wrapper.sh",
+      "/Users/test/.aurotrone/service-env/ai.aurotrone.gateway.env",
       "/opt/homebrew/bin/node",
       snapshot,
       "gateway",
@@ -1291,11 +1291,11 @@ console.log(JSON.stringify(result));
   });
 
   test("fails closed when Gateway service retargeting does not stick", () => {
-    const checkout = "/Users/test/o";
+    const checkout = "/Users/test/aurotrone";
     const deployment = {
-      configPath: "/Users/test/.o/o.json",
-      entrypoint: "/Users/test/.o/runtime/gateway-1234567/dist/index.js",
-      label: "ai.o.gateway",
+      configPath: "/Users/test/.aurotrone/aurotrone.json",
+      entrypoint: "/Users/test/.aurotrone/runtime/gateway-1234567/dist/index.js",
+      label: "ai.aurotrone.gateway",
       port: 18789,
     };
     expect(() =>
@@ -1365,14 +1365,14 @@ console.log(JSON.stringify(result));
     execFileSync("git", ["-C", seed, "update-index", "--index-info"], {
       input: catchupPaths.map((file) => `100644 ${emptyBlob}\t${file}\n`).join(""),
     });
-    const changedPath = "apps/shared/OKit/Sources/OProtocol/GatewayModels.swift";
+    const changedPath = "apps/shared/AurotroneKit/Sources/AurotroneProtocol/GatewayModels.swift";
     pushFixtureChange(seed, changedPath);
     const commands = fakeCommands(mirror);
 
     const output = await run({
       runCommand: commands.runCommand,
       verifyMacTarget: () => ({
-        executable: path.join(mirror, "dist/O.app/Contents/MacOS/O"),
+        executable: path.join(mirror, "dist/Aurotrone.app/Contents/MacOS/Aurotrone"),
         pid: 123,
       }),
     });
@@ -1638,7 +1638,7 @@ console.log(JSON.stringify(result));
     const { root, mirror, run } = makeFixture({ dependencies: true });
     const { bundle: appBundle, marker: appMarker } = signedMacBundle(mirror);
     const commands = fakeCommands(mirror);
-    const delayedBundle = path.join(root, "delayed-o.app");
+    const delayedBundle = path.join(root, "delayed-aurotrone.app");
     let restored = false;
 
     await expect(
@@ -1770,7 +1770,7 @@ console.log(JSON.stringify(result));
         },
         assertNoSystemLaunchDaemonOwnership: () => {
           commands.calls.push("assert system ownership");
-          assertNoSystemLaunchDaemonOwnership("ai.o.gateway", {
+          assertNoSystemLaunchDaemonOwnership("ai.aurotrone.gateway", {
             readdirSync: () => [systemPlist],
             spawnSync: (command: string, args: string[]) =>
               command === "/bin/launchctl"
@@ -1991,7 +1991,7 @@ console.log(JSON.stringify(result));
         seed,
         options: fixtureOptions,
       } = makeFixture({ includeSeed: true, dependencies: true });
-      pushFixtureChange(seed, "apps/macos/Sources/O/App.swift");
+      pushFixtureChange(seed, "apps/macos/Sources/Aurotrone/App.swift");
       const statePath = path.join(root, "maintenance-state.json");
       const options = { ...fixtureOptions, statePath };
       const commands = fakeCommands(mirror);

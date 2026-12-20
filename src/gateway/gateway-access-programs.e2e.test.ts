@@ -4,11 +4,11 @@ import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixture.js";
 import { modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import {
   connectGatewayClient,
@@ -42,13 +42,13 @@ it(
   "honors admin authority and explicit ceilings through authenticated session RPCs",
   { timeout: 90_000 },
   () =>
-    withOTestState(
+    withAurotroneTestState(
       { label: "daybreak-role-rpc", env: createAuthorityGatewayTestEnv() },
       async (state) => {
         for (const role of Object.keys(roleGrants)) {
           setUserProfileRole(ensureProfileForEmail(email(role)).id, role);
         }
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: {
             entries: { main: {} },
             defaults: {

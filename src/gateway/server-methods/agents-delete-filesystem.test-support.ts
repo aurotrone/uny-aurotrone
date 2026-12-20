@@ -66,7 +66,7 @@ export function registerAgentDeleteFilesystemTests(harness: AgentDeleteFilesyste
   it.skipIf(process.platform === "win32")(
     "does not trash a lexical decoy for a dangling workspace symlink",
     async () => {
-      const base = await actualFs.realpath(tempDirs.make("o-agent-delete-dangling-"));
+      const base = await actualFs.realpath(tempDirs.make("aurotrone-agent-delete-dangling-"));
       const workspaceLink = path.join(base, "workspace-link");
       const decoy = path.join(base, "missing");
       await actualFs.mkdir(path.join(base, "physical", "child"), { recursive: true });
@@ -95,7 +95,7 @@ export function registerAgentDeleteFilesystemTests(harness: AgentDeleteFilesyste
 
   it("reports trash failures without deleting the retained directory", async () => {
     const workspaceDir = await actualFs.realpath(
-      tempDirs.make("o-agent-delete-trash-failure-"),
+      tempDirs.make("aurotrone-agent-delete-trash-failure-"),
     );
     mocks.resolveAgentWorkspaceDir.mockImplementation((_cfg, agentId) =>
       agentId === "test-agent" ? workspaceDir : `/workspace/${agentId ?? "unknown"}`,

@@ -1,5 +1,5 @@
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatMarkdownStreamingOracleTests {
     @Test(arguments: [1, 7, 31])

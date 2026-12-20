@@ -29,7 +29,7 @@ export function ApprovalCountdown(
 ) {
   const now = createMemo(() => readApprovalTime(props.expiresAtMs));
   return (
-    <o-approval-countdown
+    <aurotrone-approval-countdown
       style={{ display: "contents" }}
       class={props.class}
       data-urgent={props.expiresAtMs - now() < 60_000 ? "true" : undefined}
@@ -44,6 +44,6 @@ export function ApprovalCountdown(
       {props.compact
         ? formatCountdown(props.expiresAtMs, now())
         : approvalRemainingLabel(props.expiresAtMs, now())}
-    </o-approval-countdown>
+    </aurotrone-approval-countdown>
   );
 }

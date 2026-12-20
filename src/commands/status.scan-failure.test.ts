@@ -38,15 +38,15 @@ vi.mock("../daemon/node-service.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../daemon/node-service.js")>()),
   resolveNodeService: mocks.node,
 }));
-vi.mock("../infra/o-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/o-root.js")>()),
-  resolveOPackageRoot: async () => "/prefix-b/lib/node_modules/o",
+vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: async () => "/prefix-b/lib/node_modules/aurotrone",
 }));
 vi.mock("../daemon/service-layout.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../daemon/service-layout.js")>()),
   inspectGatewayServiceInstallationDrift: vi.fn(async () => ({
-    serviceRoot: "/prefix-a/lib/node_modules/o",
-    activeRoot: "/prefix-b/lib/node_modules/o",
+    serviceRoot: "/prefix-a/lib/node_modules/aurotrone",
+    activeRoot: "/prefix-b/lib/node_modules/aurotrone",
     serviceVersion: "2026.9.4",
     activeVersion: "2026.9.17",
   })),
@@ -57,7 +57,7 @@ vi.mock("../cli/daemon-cli/shared.js", async (importOriginal) => ({
 }));
 
 const installationDrift =
-  "Gateway service targets a different Aurotrone install: /prefix-a/lib/node_modules/o (2026.9.4); active CLI: /prefix-b/lib/node_modules/o (2026.9.17). Run `aurotrone doctor --fix` or `aurotrone gateway install --force` from the active CLI.";
+  "Gateway service targets a different Aurotrone install: /prefix-a/lib/node_modules/aurotrone (2026.9.4); active CLI: /prefix-b/lib/node_modules/aurotrone (2026.9.17). Run `aurotrone doctor --fix` or `aurotrone gateway install --force` from the active CLI.";
 
 beforeEach(() => vi.clearAllMocks());
 

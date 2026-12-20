@@ -124,7 +124,7 @@ it.for([
       USERPROFILE: at("home"),
       AUROTRONE_HOME: at("home"),
       AUROTRONE_STATE_DIR: at("state"),
-      AUROTRONE_CONFIG_PATH: at("state/o.json"),
+      AUROTRONE_CONFIG_PATH: at("state/aurotrone.json"),
       TMPDIR: at("tmp"),
       TMP: at("tmp"),
       TEMP: at("tmp"),

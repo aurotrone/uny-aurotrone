@@ -11,7 +11,7 @@ import { replaceSessionEntry } from "../config/sessions/session-accessor.sqlite-
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { readPersistedMediaFacts } from "../media/media-facts.js";
 import { resolveMediaReferenceLocalPath } from "../media/media-reference.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import type { GatewayClient } from "./client.js";
 import { startGatewayServer } from "./server.js";
@@ -19,7 +19,7 @@ import { KERNEL_TEST_ENV } from "./test-helpers.env.js";
 import { startClaimedGateway } from "./test-helpers.listener.js";
 
 test("posts one caption with the original large video after a retried upload", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       label: "chat-video-upload",
       env: { ...KERNEL_TEST_ENV, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
@@ -57,7 +57,7 @@ test("posts one caption with the original large video after a retried upload", a
             }),
           );
           const cert = await readFile(certPath, "utf8");
-          dispatcher = new Agent({ connect: { ca: cert, servername: "o-gateway" } });
+          dispatcher = new Agent({ connect: { ca: cert, servername: "aurotrone-gateway" } });
           const sender = (client = await acquireGatewayTestClient(
             {
               url: "wss://127.0.0.1:" + claim.port,
@@ -93,7 +93,7 @@ test("posts one caption with the original large video after a retried upload", a
               method: "PUT",
               headers: {
                 Authorization: "Basic cHJveHk6cGFzcw==",
-                "X-O-Gateway-Authorization": "Bearer " + ticket,
+                "X-Aurotrone-Gateway-Authorization": "Bearer " + ticket,
               },
               body,
               dispatcher,
@@ -104,7 +104,7 @@ test("posts one caption with the original large video after a retried upload", a
             const req = httpsRequest({
               host: "127.0.0.1",
               port: claim.port,
-              servername: "o-gateway",
+              servername: "aurotrone-gateway",
               ca: cert,
               method: "PUT",
               path: "/gateway/api/chat/video-upload",

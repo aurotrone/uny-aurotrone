@@ -8,7 +8,7 @@ import {
   closeHttpServer,
   listenLoopback,
 } from "../../../test/helpers/gateway-integration-fixtures.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import * as contentExtractors from "../../plugins/web-content-extractors.runtime.js";
 import { setActiveDegradedSecretOwners } from "../../secrets/runtime-degraded-state.js";
 import { wrapExternalContent, wrapWebContent } from "../../security/external-content.js";
@@ -52,7 +52,7 @@ type FetchDetails = {
   finalUrl?: string;
   cached?: boolean;
 };
-type FetchConfig = NonNullable<NonNullable<OConfig["tools"]>["web"]>["fetch"];
+type FetchConfig = NonNullable<NonNullable<AurotroneConfig["tools"]>["web"]>["fetch"];
 function fallbackTool(fetch: FetchConfig = {}, spillOwner?: SpillOwner) {
   return createWebFetchTool({
     config: { tools: { web: { fetch } } },
@@ -782,15 +782,15 @@ describe("web_fetch", () => {
       mockHttpResponse((init) => new Headers(init?.headers).get("User-Agent") ?? "");
       const fetchAs = (userAgent: string) =>
         fetchContract("user-agent-cache-contract", { cacheTtlMinutes: 1, userAgent });
-      const first = await fetchAs("O-Test-UA-A");
-      const second = await fetchAs("O-Test-UA-B");
+      const first = await fetchAs("Aurotrone-Test-UA-A");
+      const second = await fetchAs("Aurotrone-Test-UA-B");
       expect(first.externalContent).not.toHaveProperty("provider");
       for (const key of ["title", "warning", "spill"]) {
         expect(Object.hasOwn(first, key)).toBe(false);
       }
       expect(Object.values(first)).not.toContain(undefined);
-      expect(first.text).toContain("O-Test-UA-A");
-      expect(second.text).toContain("O-Test-UA-B");
+      expect(first.text).toContain("Aurotrone-Test-UA-A");
+      expect(second.text).toContain("Aurotrone-Test-UA-B");
       expect(second.cached).toBeUndefined();
       expect(fetchWithWebToolsNetworkGuardMock).toHaveBeenCalledTimes(2);
     });

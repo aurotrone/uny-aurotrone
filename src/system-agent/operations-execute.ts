@@ -325,7 +325,7 @@ export async function executeSystemAgentOperation(
                 ? "aurotrone configure --section web"
                 : "aurotrone configure --section gateway";
       runtime.log(
-        `This session cannot host an interactive wizard. Run \`${command}\` on the machine running O.`,
+        `This session cannot host an interactive wizard. Run \`${command}\` on the machine running Aurotrone.`,
       );
       return { applied: false };
     }

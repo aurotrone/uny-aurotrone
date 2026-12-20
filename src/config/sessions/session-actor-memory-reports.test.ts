@@ -5,7 +5,7 @@ import {
   createRequest,
   createTranscriptCommitIdentity,
 } from "../../gateway/worker-environments/transcript-commit.test-support.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import {
   appendSessionTranscriptReport,
   readLatestSessionTranscriptReport,
@@ -35,7 +35,7 @@ const env = { AUROTRONE_STATE_DIR: "/synthetic/reports" };
 const scope = {
   env,
   agentId: "main",
-  storePath: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+  storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
   sessionKey: "agent:main:dashboard:incognito-reports",
   sessionId: "reports-1",
 };
@@ -185,15 +185,15 @@ describe("memory transcript reports and edits", () => {
     });
     const projected = {
       ...user.message,
-      __o: {
+      __aurotrone: {
         steerTargetRunId: "running-turn",
         modelPromptProjection: { version: 1, text: "question" },
       },
     };
     const changedProjection = {
       ...projected,
-      __o: {
-        ...projected["__o"],
+      __aurotrone: {
+        ...projected["__aurotrone"],
         modelPromptProjection: { version: 1, text: "changed" },
       },
     };

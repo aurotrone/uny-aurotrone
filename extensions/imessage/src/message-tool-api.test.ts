@@ -44,7 +44,7 @@ describe("iMessage message-tool artifact", () => {
   });
 
   it("uses an already-cached legacy wrapper host for synchronous poll guidance", async () => {
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-imessage-tool-host-"));
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-imessage-tool-host-"));
     tempDirs.push(dir);
     const cliPath = path.join(dir, "imsg-ssh");
     await fs.writeFile(cliPath, '#!/bin/sh\nexec ssh bot@messages-mac imsg "$@"\n');

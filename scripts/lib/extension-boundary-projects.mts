@@ -120,7 +120,7 @@ export function prepareExtensionBoundaryProjects(rootDir: string, extensionIds: 
     if (!fs.existsSync(configPath) || fs.readFileSync(configPath, "utf8") !== contents) {
       fs.writeFileSync(configPath, contents);
     }
-    const metadataInputs = ["package.json", "o.plugin.json"]
+    const metadataInputs = ["package.json", "aurotrone.plugin.json"]
       .map((file) => path.join(pluginRoot, file))
       .filter((file) => fs.existsSync(file))
       .map((file) => portableRelativePath(rootDir, file));

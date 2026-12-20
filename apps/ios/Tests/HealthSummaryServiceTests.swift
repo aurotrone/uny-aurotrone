@@ -1,6 +1,6 @@
 import Foundation
 import HealthKit
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -21,7 +21,7 @@ struct HealthSummaryServiceTests {
         #expect(!HealthAuthorization.isEnabled)
 
         do {
-            _ = try await service.summary(params: OHealthSummaryParams(period: .today))
+            _ = try await service.summary(params: AurotroneHealthSummaryParams(period: .today))
             Issue.record("Disabled health summaries must reject the request")
         } catch {
             let error = error as NSError

@@ -5,7 +5,7 @@ import type { AuditRunInspectResult } from "../../../packages/gateway-protocol/s
 import type { GatewayFrame } from "../../../packages/gateway-protocol/src/schema/frames.js";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.js";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.ts";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { pairControlUiPage } from "../test-helpers/control-ui-browser-pairing.ts";
 import {
@@ -25,7 +25,7 @@ import {
 } from "./control-ui-e2e-suite.test-support.ts";
 
 const replyText = "Inspector pairing fixture completed.";
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 let client: Awaited<ReturnType<typeof connectChatGateway>> | undefined;
 const suite = createControlUiE2eSuite({
   name: "Run Inspector with real browser pairing",

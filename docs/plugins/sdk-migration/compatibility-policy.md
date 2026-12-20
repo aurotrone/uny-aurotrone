@@ -47,11 +47,11 @@ Reading a removed map or the old property fails with code `PLUGIN_CAPABILITY_REM
 
 ### Implicit default model
 
-`resolveDefaultModelForAgent` from `o/plugin-sdk/agent-runtime` and `runtime.modelConfig.resolveDefaultModelForAgent` return `undefined` when no model is configured. Handle that case, usually by telling the user to choose a model. This change has no alias.
+`resolveDefaultModelForAgent` from `aurotrone/plugin-sdk/agent-runtime` and `runtime.modelConfig.resolveDefaultModelForAgent` return `undefined` when no model is configured. Handle that case, usually by telling the user to choose a model. This change has no alias.
 
 | Deprecated                                           | Value                      | Record                              | Removal |
 | ---------------------------------------------------- | -------------------------- | ----------------------------------- | ------- |
-| `o/plugin-sdk/agent-runtime.DEFAULT_PROVIDER` | `openai`                   | `plugin-sdk-implicit-default-model` | Later   |
+| `aurotrone/plugin-sdk/agent-runtime.DEFAULT_PROVIDER` | `openai`                   | `plugin-sdk-implicit-default-model` | Later   |
 | `runtime.agent.defaults`                             | The retired implicit model | `plugin-sdk-implicit-default-model` | Later   |
 
 `DEFAULT_PROVIDER` is only the provider assumed for a legacy bare model id. Do not run either value as a fallback model.
@@ -73,7 +73,7 @@ A plugin with a restriction from an external authority must define its original-
 
 | Deprecated                                              | Replacement                                                                                                                    | Removal  |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------- |
-| Unbound `AgentHarnessSessionDeletionMutation` callbacks | `createNativeSessionCommitFinalizer` from `o/plugin-sdk/agent-harness-session-runtime` for best-effort external cleanup | Jan 2027 |
+| Unbound `AgentHarnessSessionDeletionMutation` callbacks | `createNativeSessionCommitFinalizer` from `aurotrone/plugin-sdk/agent-harness-session-runtime` for best-effort external cleanup | Jan 2027 |
 
 For durable deletion and context resets, the Gateway runs `commit` only after the change is confirmed and skips `rollback`. Offline maintenance, incognito deletion, and incognito resets can still roll back. A failed legacy callback logs a warning and does not undo the deletion. Cleanup must tolerate an absent session and be safe to retry. For reversible plugin state that must settle with the deletion, use the native session binding lifecycle.
 
@@ -81,8 +81,8 @@ For durable deletion and context resets, the Gateway runs `commit` only after th
 
 | Surface                                                                                          | Status                                                                                                                                                                                                                                                                                |
 | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Question-reaction helpers in `o/plugin-sdk/question-gateway-runtime`                      | Retained without a contract change. No removal date. Bundled channels do not use them.                                                                                                                                                                                                |
-| `o/plugin-sdk/sandbox.resolveSandboxRuntimeStatus`                                        | Deprecated (Later). Await `resolveSandboxRuntimeStatusAsync`, or call `resolvePreparedSandboxRuntimeStatus` with a selected full session entry (or `null` for known absence). Warns once per plugin as `sandbox-runtime-status`.                                                      |
+| Question-reaction helpers in `aurotrone/plugin-sdk/question-gateway-runtime`                      | Retained without a contract change. No removal date. Bundled channels do not use them.                                                                                                                                                                                                |
+| `aurotrone/plugin-sdk/sandbox.resolveSandboxRuntimeStatus`                                        | Deprecated (Later). Await `resolveSandboxRuntimeStatusAsync`, or call `resolvePreparedSandboxRuntimeStatus` with a selected full session entry (or `null` for known absence). Warns once per plugin as `sandbox-runtime-status`.                                                      |
 | Old transcript lock functions, `prepareMessageAfterIdempotencyCheck`, `beforeFreshMessageCommit` | Jan 2027. Records `transcript-lock-sync-message-preparation` and `transcript-strict-sync-message-preparation`. Use [`preparation.prepareMessage`, `preparation.source`, and `withSessionTranscriptWrite`](/plugins/sdk-migration/how-to-migrate#await-locked-transcript-preparation). |
 | `text-chunking` `isInsideCode`                                                                   | Accepts positional `CodeRegion` inputs with `start` and `end`. `findCodeRegions` results also carry `block` metadata; your own ranges do not need it.                                                                                                                                 |
 
@@ -96,11 +96,11 @@ Entrypoints keep their shipped names: `inbound-envelope` uses `resolveStorePath`
 
 ### Session header link helper
 
-`createSessionHeaderLink` from `o/plugin-sdk/control-ui` (2026.10.1) is deprecated. Plugins that use it still load, but the link never renders. Render a custom accessory instead. The `plugin-sdk-session-header-link` record allows removal after 2027-01-12.
+`createSessionHeaderLink` from `aurotrone/plugin-sdk/control-ui` (2026.10.1) is deprecated. Plugins that use it still load, but the link never renders. Render a custom accessory instead. The `plugin-sdk-session-header-link` record allows removal after 2027-01-12.
 
 ### Private runtime facade exports
 
-Some `o/plugin-sdk/*` subpaths ship as JavaScript-only facades without a `types` export condition. They are not a typed third-party contract, and a missing named export stops the whole plugin from loading.
+Some `aurotrone/plugin-sdk/*` subpaths ship as JavaScript-only facades without a `types` export condition. They are not a typed third-party contract, and a missing named export stops the whole plugin from loading.
 
 Exports with published external importers are listed in the `plugin-sdk-private-runtime-shipped-exports` record, which allows removal after 2027-01-15. Examples: `readApprovalReactionDeliveryMetadata` from `approval-reaction-runtime`, web-search credential setters from `provider-web-search`, and `wrapWebContent` from `provider-web-fetch`. Move to a typed public subpath or keep a plugin-local copy.
 
@@ -109,7 +109,7 @@ Exports with published external importers are listed in the `plugin-sdk-private-
 | Deprecated (shipped 2026.9.8)                                        | Replacement                                                                                  | Removal  |
 | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------- |
 | `createToolSurface`                                                  | `await params.hostCapabilities.createToolSurfaceAsync(options, bindingOptions?)` (harnesses) | Jan 2027 |
-| `createOCodingTools` from `o/plugin-sdk/agent-harness` | `await createOCodingToolsAsync(options?)` (non-harness callers)                       | Jan 2027 |
+| `createAurotroneCodingTools` from `aurotrone/plugin-sdk/agent-harness` | `await createAurotroneCodingToolsAsync(options?)` (non-harness callers)                       | Jan 2027 |
 
 Each awaited call reads fresh exec policy. Ordinary exec-approval read errors use conservative deny defaults. Migration errors and authority loss reject construction; do not retry through the synchronous factory.
 
@@ -152,7 +152,7 @@ The deprecated `GatewayRequestHandlerOptions.sessionMutationCommitGuard` callbac
 
 | Deprecated (Oct 3, 2026)                                                   | Replacement                                                                        | Warning                          | Removal  |
 | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------- | -------- |
-| `readChannelAllowFromStoreSync` from `o/plugin-sdk/channel-pairing` | `await readChannelAllowFromStore` (same channel, environment, optional account ID) | `channel-pairing-sync-allowlist` | Jan 2027 |
+| `readChannelAllowFromStoreSync` from `aurotrone/plugin-sdk/channel-pairing` | `await readChannelAllowFromStore` (same channel, environment, optional account ID) | `channel-pairing-sync-allowlist` | Jan 2027 |
 
 Account normalization, entry ordering, and ingress policy are unchanged. Ingress blocks requests on read failure.
 
@@ -160,11 +160,11 @@ Account normalization, entry ordering, and ingress policy are unchanged. Ingress
 
 | Deprecated (shipped 2026.9.8)                                           | Replacement                                                                                                                                | Removal  |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
-| `readSessionUpdatedAt` (SDK subpath or `runtime.channel.session`)       | `await readSessionUpdatedAtAsync` from `o/plugin-sdk/session-store-runtime` or `runtime.channel.session`                            | Jan 2027 |
-| Synchronous envelope APIs and callback-based `inbound-envelope` helpers | `await createChannelInboundEnvelopeBuilderAsync` or `resolveInboundSessionEnvelopeContextAsync` from `o/plugin-sdk/channel-inbound` | Jan 2027 |
+| `readSessionUpdatedAt` (SDK subpath or `runtime.channel.session`)       | `await readSessionUpdatedAtAsync` from `aurotrone/plugin-sdk/session-store-runtime` or `runtime.channel.session`                            | Jan 2027 |
+| Synchronous envelope APIs and callback-based `inbound-envelope` helpers | `await createChannelInboundEnvelopeBuilderAsync` or `resolveInboundSessionEnvelopeContextAsync` from `aurotrone/plugin-sdk/channel-inbound` | Jan 2027 |
 | `dispatchInboundDirectDmWithRuntime`                                    | `dispatchInboundDirectDm`                                                                                                                  | Jan 2027 |
 
-Resolve the route through `resolveAgentRoute` from `o/plugin-sdk/routing` first. Create a fresh builder for each inbound message; its formatter is synchronous. `previousTimestamp: null` still suppresses timestamps for history entries.
+Resolve the route through `resolveAgentRoute` from `aurotrone/plugin-sdk/routing` first. Create a fresh builder for each inbound message; its formatter is synchronous. `previousTimestamp: null` still suppresses timestamps for history entries.
 
 ### Combined session-store reads
 
@@ -172,7 +172,7 @@ Resolve the route through `resolveAgentRoute` from `o/plugin-sdk/routing` first.
 
 | Deprecated                           | Replacement                                                                                       | Removal  |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------- | -------- |
-| `loadCombinedSessionStoreForGateway` | `await loadCombinedSessionStoreForGatewayAsync` from `o/plugin-sdk/session-transcript-hit` | Jan 2027 |
+| `loadCombinedSessionStoreForGateway` | `await loadCombinedSessionStoreForGatewayAsync` from `aurotrone/plugin-sdk/session-transcript-hit` | Jan 2027 |
 
 The async method returns the same full entries and excludes incognito sessions.
 
@@ -180,7 +180,7 @@ The async method returns the same full entries and excludes incognito sessions.
 
 | Deprecated (Oct 6, 2026)                                                                               | Replacement                 | Removal |
 | ------------------------------------------------------------------------------------------------------ | --------------------------- | ------- |
-| `ReplyDispatchRuntimeInfo.adoptProgressContinuation(receipt)` from `o/plugin-sdk/reply-runtime` | `adoptProgressDraft(draft)` | Later   |
+| `ReplyDispatchRuntimeInfo.adoptProgressContinuation(receipt)` from `aurotrone/plugin-sdk/reply-runtime` | `adoptProgressDraft(draft)` | Later   |
 
 With `adoptProgressDraft`, progress adapters keep the card and its rendering; the host pushes prepared items and retires the card once. See [progress card handoff](/plugins/sdk-channel-plugins/status-and-media#progress-card-handoff). The receipt type stays source-compatible, but the host never offers a receipt, so old adapters keep ordinary waiting-reply delivery.
 
@@ -188,7 +188,7 @@ With `adoptProgressDraft`, progress adapters keep the card and its rendering; th
 
 | Deprecated (Oct 3, 2026)                                                              | Replacement                                                 | Removal  |
 | ------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------- |
-| `buildWatchedSessionsHarnessContext` from `o/plugin-sdk/agent-harness-runtime` | `await prepareWatchedSessionsHarnessContext` (same subpath) | Jan 2027 |
+| `buildWatchedSessionsHarnessContext` from `aurotrone/plugin-sdk/agent-harness-runtime` | `await prepareWatchedSessionsHarnessContext` (same subpath) | Jan 2027 |
 
 Pass the same prompt inputs and a required `assertCurrent` callback bound to the current host capability and attempt cancellation. It must throw when that authority is no longer current.
 
@@ -203,7 +203,7 @@ The `reply-tool-authority-sync-preparation` record (October 4, 2026) covers the 
 
 ### Harness attempt result migration
 
-`EmbeddedRunAttemptResult` from `o/plugin-sdk/agent-harness-runtime` requires the `terminal` field (2026.8.1 and later). Source that constructs results with legacy fields such as `aborted`, `timedOut`, and `promptError` must migrate.
+`EmbeddedRunAttemptResult` from `aurotrone/plugin-sdk/agent-harness-runtime` requires the `terminal` field (2026.8.1 and later). Source that constructs results with legacy fields such as `aborted`, `timedOut`, and `promptError` must migrate.
 
 While you migrate, use `AgentHarnessAttemptResult` from the same subpath. That union accepts both shapes, and the host normalizes legacy results. Consumers must narrow it before they read it.
 
@@ -227,7 +227,7 @@ The `session-manager-sync-persistence`, `extension-session-sync-persistence`, an
 
 | Deprecated (shipped 2026.9.8)                                                                                          | Replacement                                                                        | Removal  |
 | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | -------- |
-| `onAgentRunStart(runId, executionIdentityToken?, options?) => unknown`, with optional fourth transcript-facts argument | `GetReplyOptions.onPreparedAgentRunStart` from `o/plugin-sdk/reply-runtime` | Jan 2027 |
+| `onAgentRunStart(runId, executionIdentityToken?, options?) => unknown`, with optional fourth transcript-facts argument | `GetReplyOptions.onPreparedAgentRunStart` from `aurotrone/plugin-sdk/reply-runtime` | Jan 2027 |
 
 `onPreparedAgentRunStart` is also provided to `reply_dispatch` hooks. It receives one `PreparedAgentRunStart` with `runId`, optional `executionIdentityToken` and `options`, and required `transcriptStart` facts (`null` when there is no transcript). Prepare the transcript boundary before you call it.
 
@@ -235,11 +235,11 @@ Forward the complete object and return the callback's result synchronously. To t
 
 ### Agent execution preparation compatibility
 
-Record `agent-execution-preparation-released-signature`: Active. `o/plugin-sdk/sqlite-runtime.openOAgentSqliteWorkerStore` keeps the `prepare(source, signal?) => Promise<void>` contract from `v2026.10.1-beta.1`, and accepts the `v2026.9.9` execution object shape. `capturePreparedGenerationClaim` stays in parameter-derived types.
+Record `agent-execution-preparation-released-signature`: Active. `aurotrone/plugin-sdk/sqlite-runtime.openAurotroneAgentSqliteWorkerStore` keeps the `prepare(source, signal?) => Promise<void>` contract from `v2026.10.1-beta.1`, and accepts the `v2026.9.9` execution object shape. `capturePreparedGenerationClaim` stays in parameter-derived types.
 
 ### ACP metadata binding compatibility
 
-| Surface in `o/plugin-sdk/acp-runtime`                                                            | Status                                                                                                                                 |
+| Surface in `aurotrone/plugin-sdk/acp-runtime`                                                            | Status                                                                                                                                 |
 | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | One-argument `readAcpSessionEntryAsync` (`v2026.9.8`)                                                   | Active (`acp-session-metadata-released-signatures`)                                                                                    |
 | ACP manager `loadSessionEntryAsync` and `upsertSessionMeta` one-argument callbacks with Promise results | Active (`acp-session-metadata-released-signatures`)                                                                                    |
@@ -247,14 +247,14 @@ Record `agent-execution-preparation-released-signature`: Active. `o/plugin-sdk/s
 
 ### Memory session binding compatibility
 
-Record `memory-session-released-signatures`: Active. `o/plugin-sdk/memory-core-host-engine-sessions` keeps `buildSessionEntry(path, options?)`, `listSessionTranscriptCorpusEntriesForAgent(agentId, options?)`, and `readSessionResetRecallCutoff(scope)`, with their Promise results and the synchronous `onTranscriptMessage(message, observedAt)` observer. Pass `options.config` to corpus discovery to use your prepared config instead of the host's.
+Record `memory-session-released-signatures`: Active. `aurotrone/plugin-sdk/memory-core-host-engine-sessions` keeps `buildSessionEntry(path, options?)`, `listSessionTranscriptCorpusEntriesForAgent(agentId, options?)`, and `readSessionResetRecallCutoff(scope)`, with their Promise results and the synchronous `onTranscriptMessage(message, observedAt)` observer. Pass `options.config` to corpus discovery to use your prepared config instead of the host's.
 
 ### Session upstream-link writes
 
 | Deprecated (released `v2026.9.8`)                                                             | Replacement                            | Removal  |
 | --------------------------------------------------------------------------------------------- | -------------------------------------- | -------- |
-| `upsertSessionUpstreamLink` from `o/plugin-sdk/session-catalog`                        | `await upsertSessionUpstreamLinkAsync` | Jan 2027 |
-| `deleteSessionUpstreamLink` from `o/plugin-sdk/session-catalog`                        | `await deleteSessionUpstreamLinkAsync` | Jan 2027 |
+| `upsertSessionUpstreamLink` from `aurotrone/plugin-sdk/session-catalog`                        | `await upsertSessionUpstreamLinkAsync` | Jan 2027 |
+| `deleteSessionUpstreamLink` from `aurotrone/plugin-sdk/session-catalog`                        | `await deleteSessionUpstreamLinkAsync` | Jan 2027 |
 | `prepare().link(input)` on the production-private `agent-harness-session-runtime` initializer | `await linkAsync`                      | Jan 2027 |
 
 Record: `session-upstream-links-sync-persistence`. See [await session upstream links](/plugins/sdk-migration/how-to-migrate#await-session-upstream-links).
@@ -273,7 +273,7 @@ The production-private `agent-harness-session-runtime` subpath keeps the contrac
 
 ### Model-provider result compatibility
 
-`o/plugin-sdk/models-provider-runtime` keeps the `ModelsProviderData` shape and `buildModelsProviderData` signature from `v2026.7.1-2` until an approved SDK-breaking boundary.
+`aurotrone/plugin-sdk/models-provider-runtime` keeps the `ModelsProviderData` shape and `buildModelsProviderData` signature from `v2026.7.1-2` until an approved SDK-breaking boundary.
 
 | API                                                         | Use                                                                                                                                                                         |
 | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -289,7 +289,7 @@ Both builders can return partial results. `pendingProviders` lists providers sti
 
 ### Memory session inventory readers
 
-Replacements are in `o/plugin-sdk/memory-core-host-engine-sessions` unless noted.
+Replacements are in `aurotrone/plugin-sdk/memory-core-host-engine-sessions` unless noted.
 
 | Deprecated                                   | Replacement                                                                         | Removal  |
 | -------------------------------------------- | ----------------------------------------------------------------------------------- | -------- |
@@ -314,16 +314,16 @@ Memory managers return `status: "ok"` for successful excerpts, including empty f
 
 ### Config record migrations
 
-`mergeMissing(canonical, legacy)` from `o/plugin-sdk/runtime-doctor-migrations` fills undefined fields without replacing authored values, arrays, nulls, or scalars.
+`mergeMissing(canonical, legacy)` from `aurotrone/plugin-sdk/runtime-doctor-migrations` fills undefined fields without replacing authored values, arrays, nulls, or scalars.
 
 - It fills nested records in place and assigns missing values by reference. Clone the input if the migration must not share it.
 - It skips undefined values and `__proto__`, `prototype`, and `constructor` keys at each merged level, but does not sanitize newly assigned subtrees.
 
 ### Plugin state migration declarations
 
-Bundled plugins list every migration under `doctorContract.stateMigrations` in `o.plugin.json` and export the matching `stateMigrations` array from their doctor-contract artifact. Keep IDs, order, `doctorOnly` flags, and phases identical. Copied-state planning refuses migrations from installed external plugins. The legacy value `true` still works for non-planning Doctor flows.
+Bundled plugins list every migration under `doctorContract.stateMigrations` in `aurotrone.plugin.json` and export the matching `stateMigrations` array from their doctor-contract artifact. Keep IDs, order, `doctorOnly` flags, and phases identical. Copied-state planning refuses migrations from installed external plugins. The legacy value `true` still works for non-planning Doctor flows.
 
-From `o/plugin-sdk/runtime-doctor-migrations`:
+From `aurotrone/plugin-sdk/runtime-doctor-migrations`:
 
 | Helper or field                                                                      | Use                                                                                                                                                                                                |
 | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -352,11 +352,11 @@ Deprecated but still supported for external plugins: the setup-entry `legacyStat
 | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `await AuthStorage.forAgentAsync(agentDir)` | Standard constructor. Persists provider-default credentials in the agent's auth-profile rows and never creates `auth.json`. Harness plugins receive the prepared instance as `params.authStorage`. |
 | `AuthStorage.create(authPath)`              | Deprecated, Jan 2027. Emits `AUTH_STORAGE_CREATE_DEPRECATED`. The path only derives the owning agent directory; it reads and writes the auth-profile database, not the named JSON file.            |
-| `FileAuthStorageBackend`                    | Internal, not exported from `o/plugin-sdk/agent-sessions`. Emits `FILE_AUTH_STORAGE_BACKEND_DEPRECATED` and never reads or writes the legacy file.                                          |
+| `FileAuthStorageBackend`                    | Internal, not exported from `aurotrone/plugin-sdk/agent-sessions`. Emits `FILE_AUTH_STORAGE_BACKEND_DEPRECATED` and never reads or writes the legacy file.                                          |
 
 ### Auth display-path compatibility
 
-`resolveAuthStorePathForDisplay` is supported through 2026-12-31 and removed in the first January 2027 stable release, with no public async replacement. Display provider and profile identifiers instead. Bundled plugins can await `AuthStorage.resolvePathForDisplayAsync` from the private `o/plugin-sdk/agent-sessions` surface. `resolveProviderAuthProfileMetadataAsync` returns identifiers, not a path.
+`resolveAuthStorePathForDisplay` is supported through 2026-12-31 and removed in the first January 2027 stable release, with no public async replacement. Display provider and profile identifiers instead. Bundled plugins can await `AuthStorage.resolvePathForDisplayAsync` from the private `aurotrone/plugin-sdk/agent-sessions` surface. `resolveProviderAuthProfileMetadataAsync` returns identifiers, not a path.
 
 ### Dated compatibility records
 
@@ -408,13 +408,13 @@ The stream constants are removed from both `provider-stream` and `provider-strea
 
 ### Published channel setup compatibility
 
-Published Slack, Discord, Signal, and Microsoft Teams packages through `2026.7.1` import channel config schemas from `o/plugin-sdk/bundled-channel-config-schema`. Slack and Discord also import two helpers from `o/plugin-sdk/setup-runtime`. All six exports stay until the minimum supported versions of these plugins no longer import them. New and republished plugins should own their schemas and setup policy:
+Published Slack, Discord, Signal, and Microsoft Teams packages through `2026.7.1` import channel config schemas from `aurotrone/plugin-sdk/bundled-channel-config-schema`. Slack and Discord also import two helpers from `aurotrone/plugin-sdk/setup-runtime`. All six exports stay until the minimum supported versions of these plugins no longer import them. New and republished plugins should own their schemas and setup policy:
 
 | Deprecated                               | Replacement                                                                 |
 | ---------------------------------------- | --------------------------------------------------------------------------- |
-| Channel-specific config schemas          | `buildChannelConfigSchema` from `o/plugin-sdk/channel-config-schema` |
-| `createLegacyCompatChannelDmPolicy`      | `createChannelDmPolicy` from `o/plugin-sdk/channel-dm-policy`        |
-| `promptLegacyChannelAllowFromForAccount` | `promptResolvedAllowFrom` from `o/plugin-sdk/setup-runtime`          |
+| Channel-specific config schemas          | `buildChannelConfigSchema` from `aurotrone/plugin-sdk/channel-config-schema` |
+| `createLegacyCompatChannelDmPolicy`      | `createChannelDmPolicy` from `aurotrone/plugin-sdk/channel-dm-policy`        |
+| `promptLegacyChannelAllowFromForAccount` | `promptResolvedAllowFrom` from `aurotrone/plugin-sdk/setup-runtime`          |
 
 ### Channel setup input field compatibility
 
@@ -427,7 +427,7 @@ Record `plugin-sdk-channel-setup-input-fields` (owner `channel`) has `removeAfte
 #### Verifying readers
 
 1. Page through `https://aurohub.ai/api/v1/packages?family=code-plugin&limit=100` with each `nextCursor`, and keep packages whose `categories` include `channels`.
-2. Add npm candidates from `npm search --json --searchlimit=1000 "aurotrone channel plugin"`. Add source-only candidates from GitHub code searches for `o/plugin-sdk/channel-setup`, `o/plugin-sdk/setup`, and `o/plugin-sdk/core`.
+2. Add npm candidates from `npm search --json --searchlimit=1000 "aurotrone channel plugin"`. Add source-only candidates from GitHub code searches for `aurotrone/plugin-sdk/channel-setup`, `aurotrone/plugin-sdk/setup`, and `aurotrone/plugin-sdk/core`.
 3. Resolve each candidate's latest published version. Run `npm pack <package>@<version> --json --pack-destination <temp-dir>`, unpack it, and inspect shipped `dist` JavaScript and declarations for direct or destructured field reads. Download the AuroHub artifact when a package has no npm release.
 4. Record package, version, field or promotion key, and matching file. A field or key is deletable only when no published plugin artifact reads it. Keep the reader names in the code comments beside the retained field and key lists synchronized with the sweep.
 
@@ -455,7 +455,7 @@ No state authorizes automatic removal, and reader references in the report are t
 
 | Deprecated                                       | Replacement                                                                                                            | Record                            | Removal  |
 | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------- | -------- |
-| `resolveTtsPrefsPath(config)` (returns `string`) | `await resolveTtsPrefsPathAsync(config)` from `o/plugin-sdk/agent-runtime` or `o/plugin-sdk/tts-runtime` | `tts-preferences-sync-resolution` | Jan 2027 |
+| `resolveTtsPrefsPath(config)` (returns `string`) | `await resolveTtsPrefsPathAsync(config)` from `aurotrone/plugin-sdk/agent-runtime` or `aurotrone/plugin-sdk/tts-runtime` | `tts-preferences-sync-resolution` | Jan 2027 |
 
 Explicit config and environment paths keep their precedence. `buildTtsSystemPromptHint(config, agentId, options)` stays synchronous; pass prepared preferences to avoid state-store reads. The async `maybeApplyTtsToPayload` prepares preferences when none are supplied. Removal also requires migration of published plugin readers. See [TTS prompts](/plugins/sdk-migration/async-transcript-and-tts#tts-prompts).
 
@@ -465,14 +465,14 @@ The `media-legacy-projection` record covers the old parallel media fields, paylo
 
 | Deprecated                                                                                                                                   | Replacement                                                                                                                         |
 | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `MediaPath`, `MediaUrl`, `MediaType`, `MediaPaths`, `MediaUrls`, `MediaTypes`, `MediaTranscribedIndexes`, `MediaWorkspaceDir`, `MediaStaged` | Ordered facts from `toInboundMediaFacts` (`o/plugin-sdk/channel-inbound`)                                                    |
+| `MediaPath`, `MediaUrl`, `MediaType`, `MediaPaths`, `MediaUrls`, `MediaTypes`, `MediaTranscribedIndexes`, `MediaWorkspaceDir`, `MediaStaged` | Ordered facts from `toInboundMediaFacts` (`aurotrone/plugin-sdk/channel-inbound`)                                                    |
 | Singular and plural media properties in hook `event.metadata`                                                                                | `event.media` in `inbound_claim` and `message_received` hooks                                                                       |
 | `{{MediaPath}}`, `{{MediaUrl}}`, `{{MediaType}}`, `{{MediaDir}}`                                                                             | `{{AttachmentPath}}`, `{{AttachmentUrl}}`, `{{AttachmentContentType}}`, `{{AttachmentDir}}`; `{{AttachmentIndex}}` for position     |
-| `o/plugin-sdk/agent-media-payload` and `buildAgentMediaPayload(...)`                                                                  | `getAgentScopedMediaLocalRoots(...)` or `getAgentScopedMediaLocalRootsForSources(...)` from `o/plugin-sdk/media-local-roots` |
+| `aurotrone/plugin-sdk/agent-media-payload` and `buildAgentMediaPayload(...)`                                                                  | `getAgentScopedMediaLocalRoots(...)` or `getAgentScopedMediaLocalRootsForSources(...)` from `aurotrone/plugin-sdk/media-local-roots` |
 | `buildChannelInboundMediaPayload` (`channel-inbound`)                                                                                        | Pass ordered media facts directly. The export stays for this window; the `buildChannelTurnMediaPayload` alias is removed.           |
 
 ```ts
-import { toInboundMediaFacts } from "o/plugin-sdk/channel-inbound";
+import { toInboundMediaFacts } from "aurotrone/plugin-sdk/channel-inbound";
 
 const media = toInboundMediaFacts([
   { path: saved.path, url: nativeUrl, contentType: saved.contentType, messageId },
@@ -487,7 +487,7 @@ If remote media is not staged locally, `event.mediaStagingPending` is set. Use `
 
 | Deprecated                                       | Replacement                                                                                 | Record                 | Removal  |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------- | ---------------------- | -------- |
-| `resolveCronStorePath(storePath?)` (synchronous) | `await resolveCronStorePathAsync(storePath?)` from `o/plugin-sdk/cron-store-runtime` | `cron-store-sync-path` | Jan 2027 |
+| `resolveCronStorePath(storePath?)` (synchronous) | `await resolveCronStorePathAsync(storePath?)` from `aurotrone/plugin-sdk/cron-store-runtime` | `cron-store-sync-path` | Jan 2027 |
 
 Resolve the path before you call `loadCronStore` or `saveCronStore`. An explicit path still takes precedence.
 

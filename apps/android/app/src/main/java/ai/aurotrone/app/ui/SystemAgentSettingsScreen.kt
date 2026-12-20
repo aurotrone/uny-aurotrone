@@ -1,20 +1,20 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.MainViewModel
-import ai.o.app.i18n.nativeString
-import ai.o.app.systemagent.SystemAgentChatAccess
-import ai.o.app.systemagent.SystemAgentChatMessage
-import ai.o.app.systemagent.SystemAgentChatQuestion
-import ai.o.app.systemagent.SystemAgentChatQuestionOption
-import ai.o.app.systemagent.SystemAgentChatState
-import ai.o.app.ui.design.AuroIcons
-import ai.o.app.ui.design.AuroPanel
-import ai.o.app.ui.design.AuroPlainIconButton
-import ai.o.app.ui.design.AuroPrimaryButton
-import ai.o.app.ui.design.AuroScaffold
-import ai.o.app.ui.design.AuroSecondaryButton
-import ai.o.app.ui.design.AuroTextField
-import ai.o.app.ui.design.AuroTheme
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.systemagent.SystemAgentChatAccess
+import ai.aurotrone.app.systemagent.SystemAgentChatMessage
+import ai.aurotrone.app.systemagent.SystemAgentChatQuestion
+import ai.aurotrone.app.systemagent.SystemAgentChatQuestionOption
+import ai.aurotrone.app.systemagent.SystemAgentChatState
+import ai.aurotrone.app.ui.design.AuroIcons
+import ai.aurotrone.app.ui.design.AuroPanel
+import ai.aurotrone.app.ui.design.AuroPlainIconButton
+import ai.aurotrone.app.ui.design.AuroPrimaryButton
+import ai.aurotrone.app.ui.design.AuroScaffold
+import ai.aurotrone.app.ui.design.AuroSecondaryButton
+import ai.aurotrone.app.ui.design.AuroTextField
+import ai.aurotrone.app.ui.design.AuroTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -92,7 +92,7 @@ internal fun SystemAgentSettingsScreen(
           modifier = Modifier.weight(1f),
         )
         Icon(
-          imageVector = AuroIcons.O,
+          imageVector = AuroIcons.Aurotrone,
           contentDescription = null,
           tint = AuroTheme.colors.primary,
           modifier = Modifier.size(24.dp),
@@ -134,7 +134,7 @@ private fun SystemAgentAccessGate(access: SystemAgentChatAccess) {
     }
   val detail =
     when (access) {
-      SystemAgentChatAccess.Disconnected -> nativeString("Connect this phone to a Gateway before opening O.")
+      SystemAgentChatAccess.Disconnected -> nativeString("Connect this phone to a Gateway before opening Aurotrone.")
       SystemAgentChatAccess.MissingAdminScope -> nativeString("Reconnect with operator.admin access to review and change Gateway settings.")
       SystemAgentChatAccess.CheckingGateway -> nativeString("Checking whether this Gateway supports the Aurotrone settings assistant.")
       SystemAgentChatAccess.GatewayUpdateRequired -> nativeString("Update this Gateway to use the Aurotrone settings assistant.")
@@ -147,7 +147,7 @@ private fun SystemAgentAccessGate(access: SystemAgentChatAccess) {
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       Icon(
-        imageVector = if (access == SystemAgentChatAccess.Disconnected) Icons.Default.Lock else AuroIcons.O,
+        imageVector = if (access == SystemAgentChatAccess.Disconnected) Icons.Default.Lock else AuroIcons.Aurotrone,
         contentDescription = null,
         tint = AuroTheme.colors.warning,
         modifier = Modifier.size(42.dp),

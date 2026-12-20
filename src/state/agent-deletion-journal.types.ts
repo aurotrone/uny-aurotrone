@@ -1,4 +1,4 @@
-import type { ORegisteredAgentDatabase } from "./o-agent-db-contract.js";
+import type { AurotroneRegisteredAgentDatabase } from "./aurotrone-agent-db-contract.js";
 
 export type RetainedAgentDeletion = {
   agentId: string;
@@ -27,7 +27,7 @@ export type AgentDeletionJournalDisposition =
 
 export type AgentDatabaseDeletionSnapshot = {
   retainedDeletions: AgentDeletionJournalDisposition;
-  registeredAgentDatabases: ORegisteredAgentDatabase[];
+  registeredAgentDatabases: AurotroneRegisteredAgentDatabase[];
 };
 
 export type AgentDatabaseDeletionWorkerSnapshot = AgentDatabaseDeletionSnapshot & {

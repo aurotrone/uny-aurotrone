@@ -6,9 +6,9 @@ import { bindSessionMcpRuntimeTestScheduler } from "../agents/agent-bundle-mcp-m
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../agents/prepared-model-runtime.test-support.js";
 import { createProviderLocalServiceTestFixture } from "../agents/provider-local-service.test-support.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import "../agents/ai-transport-runtime-host.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   completedSse,
   listenLoopbackProvider,
@@ -31,7 +31,7 @@ afterEach(async () => {
 });
 
 it("starts a cold local service through the model request instead of using a fallback", async () => {
-  await withOTestState({ label: "cron-local-service" }, async (state) => {
+  await withAurotroneTestState({ label: "cron-local-service" }, async (state) => {
     installPrivateUpdateHandoffStore(state.root);
     const service = createProviderLocalServiceTestFixture();
     const port = await service.claimPort();
@@ -56,7 +56,7 @@ it("starts a cold local service through the model request instead of using a fal
           model: "gpt-4.1",
         }),
       ).toMatchObject({ status: "unavailable", reason: expect.stringContaining("ECONNREFUSED") });
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         plugins: { allow: ["openai"], slots: { memory: "none" } },
         skills: { load: { watch: false } },
         tools: { deny: ["*"] },

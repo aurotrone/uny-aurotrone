@@ -9,36 +9,36 @@ import {
 } from "../agents/prepared-model-runtime.lifecycle.js";
 import { installDatabaseProcessRole } from "../infra/database-engine/admission-scope.js";
 import { closeDefaultRetainedNativeWorkerSource } from "../infra/worker-native-lifecycle.js";
-import { createCurrentOAgentDatabaseFixtures } from "../state/o-agent-db.test-support.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
+import { createCurrentAurotroneAgentDatabaseFixtures } from "../state/aurotrone-agent-db.test-support.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { withCliCommandCleanup, withCliProcessScope } from "./runtime-cleanup-scope.js";
 
 const directories = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await closeDefaultRetainedNativeWorkerSource();
     cleanup();
   }),
 );
 
 it("joins shared-state workers after executable cleanup while preserving borrowed lifetimes", async () => {
-  const root = directories.make("o-cli-worker-exit-");
+  const root = directories.make("aurotrone-cli-worker-exit-");
   const options = {
-    path: path.join(root, "state", "o.sqlite"),
+    path: path.join(root, "state", "aurotrone.sqlite"),
     env: { AUROTRONE_STATE_DIR: root, AUROTRONE_TEST_FAST: "1" },
   };
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await closeDefaultRetainedNativeWorkerSource();
   installDatabaseProcessRole("cli-oneshot");
   const agentDir = path.join(root, "agents", "main", "agent");
-  createCurrentOAgentDatabaseFixtures(path.join(root, "template.sqlite"), [
-    { path: path.join(agentDir, "o-agent.sqlite"), agentId: "main" },
+  createCurrentAurotroneAgentDatabaseFixtures(path.join(root, "template.sqlite"), [
+    { path: path.join(agentDir, "aurotrone-agent.sqlite"), agentId: "main" },
   ]);
-  const database = openOStateDatabase(options);
+  const database = openAurotroneStateDatabase(options);
   const stateKey = "cli.worker-exit.fixture";
   database.db
     .prepare(
@@ -46,7 +46,7 @@ it("joins shared-state workers after executable cleanup while preserving borrowe
     )
     .run(stateKey, '"retained for disposal"', 1);
   const read = () =>
-    executeExistingOStateRead(options, { type: "tui.lastSession.read", stateKey });
+    executeExistingAurotroneStateRead(options, { type: "tui.lastSession.read", stateKey });
 
   const assertModelsCurrent = capturePreparedModelRuntimeLifetime();
   await withCliCommandCleanup(false, async () => {});

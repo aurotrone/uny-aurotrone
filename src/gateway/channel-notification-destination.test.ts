@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { CHANNEL_NOTIFICATION_PREFERENCES_KEY } from "../infra/notification-channel-preferences.js";
 import { WEB_PUSH_USER_PREFERENCES_KEY } from "../infra/push-web-preferences.js";
 import { createChannelNotificationDestination } from "./channel-notification-destination.js";
 import { readChannelNotificationUnreachableReason } from "./channel-notification-reachability.js";
 import type { ExecApprovalRecord } from "./exec-approval-manager.js";
 import { createNotificationDelivery } from "./notification-delivery.js";
-import { oIdAttentionIntent, type NotificationIntent } from "./notification-intent.js";
-import { setOIdMemberAccountLookup } from "./o-id/tunnel-principal.js";
+import { aurotroneIdAttentionIntent, type NotificationIntent } from "./notification-intent.js";
+import { setAurotroneIdMemberAccountLookup } from "./aurotrone-id/tunnel-principal.js";
 import { startPeerApprovalForNotification } from "./session-communication-approval.test-support.js";
 
 const mocks = vi.hoisted(() => ({
@@ -54,7 +54,7 @@ vi.mock("../state/user-profile-list.js", () => ({
         ? {
             profileId,
             role: mocks.memberAccountId ? "member" : null,
-            oIdAccountIds: mocks.memberAccountId ? [mocks.memberAccountId] : undefined,
+            aurotroneIdAccountIds: mocks.memberAccountId ? [mocks.memberAccountId] : undefined,
             githubLogin: null,
             aliases: new Set([profileId]),
           }
@@ -120,7 +120,7 @@ const cfg = {
       },
     },
   },
-} as unknown as OConfig;
+} as unknown as AurotroneConfig;
 
 function link(profileId: string, ...identities: Array<typeof SLACK>) {
   mocks.links.set(profileId, identities);
@@ -150,7 +150,7 @@ function finishedIntent(overrides: Partial<NotificationIntent> = {}): Notificati
     title: "Agent finished",
     body: "An agent completed its response.",
     identifiedBody: "Finished its response.",
-    tag: "o-agent-finished-run-1",
+    tag: "aurotrone-agent-finished-run-1",
     agentId: "research",
     sessionKeys: ["agent:research:thread.1"],
     requiredScopes: ["operator.read"],
@@ -177,7 +177,7 @@ function labelSession(label: string) {
 
 async function deliver(
   intent: NotificationIntent,
-  options: { getRuntimeConfig?: () => OConfig; viewed?: boolean } = {},
+  options: { getRuntimeConfig?: () => AurotroneConfig; viewed?: boolean } = {},
 ) {
   const destination = createChannelNotificationDestination({
     getRuntimeConfig: options.getRuntimeConfig ?? (() => cfg),
@@ -258,8 +258,8 @@ describe("channel notification destination", () => {
       link("alice", SLACK);
       const memberAccountId = "synthetic-peer-approver";
       mocks.memberAccountId = memberAccountId;
-      setOIdMemberAccountLookup((id) => id === memberAccountId);
-      onTestFinished(() => setOIdMemberAccountLookup(undefined));
+      setAurotroneIdMemberAccountLookup((id) => id === memberAccountId);
+      onTestFinished(() => setAurotroneIdMemberAccountLookup(undefined));
       enable("alice", [
         [
           SLACK,
@@ -273,7 +273,7 @@ describe("channel notification destination", () => {
       ]);
       const preparing = createDeferred();
       const summary = createDeferred<string>();
-      const questionConfig: OConfig = {
+      const questionConfig: AurotroneConfig = {
         gateway: {
           publicOrigin: "https://auro.example",
           roles: {
@@ -421,7 +421,7 @@ describe("channel notification destination", () => {
   it("fails closed without a named role that grants the scopes", async () => {
     link("alice", SLACK);
     enable("alice", [[SLACK, { enabled: true, categories: agentFinishedOn }]]);
-    const unenforced = { gateway: { publicOrigin: "https://auro.example" } } as OConfig;
+    const unenforced = { gateway: { publicOrigin: "https://auro.example" } } as AurotroneConfig;
 
     await deliver(finishedIntent(), { getRuntimeConfig: () => unenforced });
     await deliver(finishedIntent({ requiredScopes: ["operator.admin"] }));
@@ -615,7 +615,7 @@ describe("channel notification destination", () => {
       const named = {
         ...cfg,
         agents: { entries: { research: { identity: { name: "Caius" } } } },
-      } as OConfig;
+      } as AurotroneConfig;
 
       await deliver(finishedIntent({ labelsSession: true }), { getRuntimeConfig: () => named });
       labelSession("Fix login");
@@ -707,7 +707,7 @@ describe("channel notification destination", () => {
         request: { agentId: "research", sessionKey: "agent:research:thread.1" },
         requestedByProfileId: "alice",
         requestedByDeviceId: "alice-laptop",
-        requestedByClientId: "o-control-ui",
+        requestedByClientId: "aurotrone-control-ui",
         createdAtMs: Date.now(),
         expiresAtMs: Date.now() + 60_000,
         ...overrides,
@@ -723,7 +723,7 @@ describe("channel notification destination", () => {
 
       expect(await destination.handleApprovalRequested(record(), "exec")).toBe(true);
       expect(mocks.send.mock.calls[0]![0].payloads[0].text).toBe(
-        "Approval requested\nReview this request in O.\nhttps://auro.example/approve/approval-1",
+        "Approval requested\nReview this request in Aurotrone.\nhttps://auro.example/approve/approval-1",
       );
     });
 
@@ -758,7 +758,7 @@ describe("channel notification destination", () => {
             },
           },
         },
-      } as unknown as OConfig;
+      } as unknown as AurotroneConfig;
       const adminDestination = createChannelNotificationDestination({
         getRuntimeConfig: () => admins,
       });
@@ -772,7 +772,7 @@ describe("channel notification destination", () => {
 
     it("skips a DM that approval forwarding already targets", async () => {
       const forwarding = (exec: Record<string, unknown>) =>
-        ({ ...cfg, approvals: { exec: { enabled: true, ...exec } } }) as OConfig;
+        ({ ...cfg, approvals: { exec: { enabled: true, ...exec } } }) as AurotroneConfig;
       const send = async (exec: Record<string, unknown>) =>
         createChannelNotificationDestination({
           getRuntimeConfig: () => forwarding(exec),
@@ -852,10 +852,10 @@ describe("channel notification destination", () => {
       email: "josh@example.test",
     } as const;
     const ownerIntent = (
-      item: Parameters<typeof oIdAttentionIntent>[0]["item"] = browserRequest,
+      item: Parameters<typeof aurotroneIdAttentionIntent>[0]["item"] = browserRequest,
       state: { owner?: boolean; current?: boolean } = {},
     ) =>
-      oIdAttentionIntent({
+      aurotroneIdAttentionIntent({
         item,
         ownerProfileId: "alice",
         isOwnerCurrent: () => state.owner !== false,
@@ -877,7 +877,7 @@ describe("channel notification destination", () => {
         channel: "slack",
         payloads: [
           {
-            text: "Browser sign-in waiting for approval\nO ID needs your approval.\nhttps://auro.example/?oId=approve-browser",
+            text: "Browser sign-in waiting for approval\nAurotrone ID needs your approval.\nhttps://auro.example/?aurotroneId=approve-browser",
           },
         ],
       });
@@ -899,7 +899,7 @@ describe("channel notification destination", () => {
         item: browserRequest,
         title: "Aurotrone ID: Review browser sign-in requests",
         body: "Josh (josh@example.test) is asking to sign in from Safari on iOS.",
-        url: "https://auro.example/?oId=approve-browser",
+        url: "https://auro.example/?aurotroneId=approve-browser",
       },
       {
         item: {
@@ -947,7 +947,7 @@ describe("channel notification destination", () => {
           senderId: "@owner:example.test",
         };
         link("alice", matrix);
-        const titleUrl = "https://auro.example/?oId=move-keys";
+        const titleUrl = "https://auro.example/?aurotroneId=move-keys";
         for (const detailLevel of ["private", "identified", "detailed"]) {
           enable("alice", [[matrix, { enabled: true, detailLevel }]]);
           mocks.send.mockClear();
@@ -980,7 +980,7 @@ describe("channel notification destination", () => {
       await deliver(ownerIntent(browserRequest, { owner: false }));
       await deliver(ownerIntent(browserRequest, { current: false }));
       await deliver(
-        oIdAttentionIntent({
+        aurotroneIdAttentionIntent({
           item: browserRequest,
           ownerProfileId: undefined,
           isOwnerCurrent: () => true,

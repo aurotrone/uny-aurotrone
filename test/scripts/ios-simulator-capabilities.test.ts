@@ -11,7 +11,7 @@ function passingResults() {
     testNodes: [
       {
         nodeType: "UI test bundle",
-        name: "OUITests",
+        name: "AurotroneUITests",
         children: IOS_SIMULATOR_CAPABILITY_TESTS.map((test) => ({
           nodeType: "Test Case",
           nodeIdentifier: `${test.split("/").slice(1).join("/")}()`,

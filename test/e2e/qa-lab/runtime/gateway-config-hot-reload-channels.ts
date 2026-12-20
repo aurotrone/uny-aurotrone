@@ -11,7 +11,7 @@ import {
   type MockOpenAiRequestSnapshot,
 } from "../../../../extensions/qa-lab/api.js";
 import type { ChannelAccountSnapshot } from "../../../../src/channels/plugins/types.core.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import type { HeartbeatEventPayload } from "../../../../src/infra/heartbeat-events.js";
 import { runQaGatewayFixture, stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import {
@@ -161,7 +161,7 @@ export async function proveHotReloadChannels({
       };
       const patch = async (change: unknown, replacePaths?: string[], refreshChannel = true) => {
         const previous = await ready("default");
-        const snapshot = await rpc<{ hash: string; config: OConfig }>("config.get");
+        const snapshot = await rpc<{ hash: string; config: AurotroneConfig }>("config.get");
         const result = await rpc<{
           sentinel: { payload: { stats: { requiresRestart: boolean } } };
         }>("config.patch", { baseHash: snapshot.hash, raw: JSON.stringify(change), replacePaths });

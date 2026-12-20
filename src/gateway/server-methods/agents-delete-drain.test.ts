@@ -40,7 +40,7 @@ import {
 import type { AgentDeletionInput } from "../../state/agent-deletion-journal-transport.js";
 import * as deletionJournals from "../../state/agent-deletion-journal.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { registerChatAbortController } from "../chat-abort.js";
 import { resumeAgentDeletions } from "../server-agent-deletion-recovery.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
@@ -76,7 +76,7 @@ async function rollbackDeletion(journal: AgentDeletionInput) {
 it.each(["commits", "rolls back", "retries failed rollback persistence"] as const)(
   "%s deletion after its refused terminal projection and raw execution have settled",
   async (outcome) =>
-    withOTestState({ label: "deletion-terminal-drain" }, async (state) => {
+    withAurotroneTestState({ label: "deletion-terminal-drain" }, async (state) => {
       await configureDeletionAgents(state);
       const cleanupError = Object.assign(new Error("unreadable"), { code: "EACCES" });
       const sessionKey = "agent:doomed:dashboard:ending";
@@ -205,7 +205,7 @@ it.each(["commits", "rolls back", "retries failed rollback persistence"] as cons
 it.each(["rollback", "rollback during recovery"] as const)(
   "keeps session writes fenced after a draining deletion fails until %s",
   async (rollbackPath) =>
-    withOTestState({ label: "deletion-pending-write" }, async (state) => {
+    withAurotroneTestState({ label: "deletion-pending-write" }, async (state) => {
       await configureDeletionAgents(state);
       const scope = { agentId: "doomed", env: state.env, sessionKey: "agent:doomed:pending" };
       await expect(
@@ -266,7 +266,7 @@ it.each(["rollback", "rollback during recovery"] as const)(
 );
 
 it("preserves another agent's replacement run and admissions in a shared store during inventory", async () =>
-  withOTestState({ label: "deletion-run-identity" }, async (state) => {
+  withAurotroneTestState({ label: "deletion-run-identity" }, async (state) => {
     const storePath = state.path("shared-sessions.sqlite");
     const cfg = {
       agents: { entries: { keeper: {}, doomed: {} } },
@@ -332,7 +332,7 @@ it("preserves another agent's replacement run and admissions in a shared store d
 it.each([false, true])(
   "coalesces physical session aliases while draining every terminal (placement: %s)",
   async (placed) =>
-    withOTestState({ label: "deletion-session-aliases" }, async (state) => {
+    withAurotroneTestState({ label: "deletion-session-aliases" }, async (state) => {
       const cfg = { agents: { entries: { doomed: {}, keeper: {} } } };
       setRuntimeConfigSnapshot(cfg);
       const sessionId = "cron-shared-session";
@@ -414,7 +414,7 @@ async function openTerminal(
 }
 
 it("keeps deletion draining until every connection terminal exits, without touching a survivor", () =>
-  withOTestState({ label: "agent-delete-terminals" }, async (state) => {
+  withAurotroneTestState({ label: "agent-delete-terminals" }, async (state) => {
     const workspace = state.path("workspace-doomed");
     const witness = "still owned by terminal work";
     await fs.mkdir(workspace);
@@ -515,7 +515,7 @@ it("keeps deletion draining until every connection terminal exits, without touch
 it.each(["keyed", "unkeyed"])(
   "joins an idle %s MCP transport without a session row, preserving a surviving agent",
   (kind) =>
-    withOTestState({ label: "agent-delete-mcp" }, async (state) => {
+    withAurotroneTestState({ label: "agent-delete-mcp" }, async (state) => {
       const termination = createDeferred();
       const doomed = await startCatalogRecoveryMcpServer("doomed", {
         holdTermination: termination.promise,

@@ -27,7 +27,7 @@ owns local login state, or as a fallback when API providers are unavailable.
 | Contract             | File                   | Purpose                                                   |
 | -------------------- | ---------------------- | --------------------------------------------------------- |
 | Package entry        | `package.json`         | Points Aurotrone at the plugin runtime module              |
-| Manifest ownership   | `o.plugin.json` | Declares the backend id before runtime loads              |
+| Manifest ownership   | `aurotrone.plugin.json` | Declares the backend id before runtime loads              |
 | Runtime registration | `index.ts`             | Calls `api.registerCliBackend(...)` with command defaults |
 
 ## Minimal backend plugin
@@ -36,7 +36,7 @@ owns local login state, or as a fallback when API providers are unavailable.
   <Step title="Create package metadata">
     ```json package.json
     {
-      "name": "@acme/o-acme-cli",
+      "name": "@acme/aurotrone-acme-cli",
       "version": "1.0.0",
       "type": "module",
       "aurotrone": {
@@ -46,7 +46,7 @@ owns local login state, or as a fallback when API providers are unavailable.
           "minGatewayVersion": "2026.3.24-beta.2"
         },
         "build": {
-          "oVersion": "2026.3.24-beta.2",
+          "aurotroneVersion": "2026.3.24-beta.2",
           "pluginSdkVersion": "2026.3.24-beta.2"
         }
       },
@@ -60,13 +60,13 @@ owns local login state, or as a fallback when API providers are unavailable.
     ```
 
     Published packages must ship built JavaScript runtime files. If your source
-    entry is `./src/index.ts`, add `o.runtimeExtensions` pointing at the
+    entry is `./src/index.ts`, add `aurotrone.runtimeExtensions` pointing at the
     built JavaScript peer. See [Entry points](/plugins/sdk-entrypoints).
 
   </Step>
 
   <Step title="Declare backend ownership">
-    ```json o.plugin.json
+    ```json aurotrone.plugin.json
     {
       "id": "acme-cli",
       "name": "Acme CLI",
@@ -96,9 +96,9 @@ owns local login state, or as a fallback when API providers are unavailable.
 
   <Step title="Register the backend">
     ```typescript index.ts
-    import { definePluginEntry, type OPluginApi } from "o/plugin-sdk/plugin-entry";
+    import { definePluginEntry, type AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 
-    function buildAcmeCliBackend(): Parameters<OPluginApi["registerCliBackend"]>[0] {
+    function buildAcmeCliBackend(): Parameters<AurotronePluginApi["registerCliBackend"]>[0] {
       return {
         id: "acme-cli",
         modelProvider: "acme-cli",
@@ -272,7 +272,7 @@ host-managed process path.
   `worktrees.remove`. Before each inherited Aurotrone MCP tool call, pass the native
   working directory and tool input to `worktrees.bindMcpToolCall` and forward the
   returned input unchanged; refuse the call if binding fails. Expected refusals use
-  `CliBackendWorktreeRefusalError` from `o/plugin-sdk/cli-backend`; its
+  `CliBackendWorktreeRefusalError` from `aurotrone/plugin-sdk/cli-backend`; its
   `message` is safe to return. Use a generic fallback for other errors, and do not
   forward raw Git output.
 - **Reusable sessions:** before creating an initial or replacement process, await
@@ -339,7 +339,7 @@ chat instead and use a CLI backend only when it declares `subscriptionAuthDispat
 
 Set `nativeToolMode: "selectable"` only when the backend can disable every native
 tool for an individual run. `ctx.toolAvailability.native` is then the exact
-backend-native list, and `ctx.toolAvailability.Aurotrone` the exact list of
+backend-native list, and `ctx.toolAvailability.openAuro` the exact list of
 Aurotrone tool names. Declare how the backend enforces it:
 
 - `toolAvailabilityEnforcement: "execution-args"` requires
@@ -505,8 +505,8 @@ static inspection.
 
 ## Checklist
 
-<Check>`package.json` has `o.extensions` and built runtime entries for published packages</Check>
-<Check>`o.plugin.json` declares `cliBackends` and intentional `activation.onStartup`</Check>
+<Check>`package.json` has `aurotrone.extensions` and built runtime entries for published packages</Check>
+<Check>`aurotrone.plugin.json` declares `cliBackends` and intentional `activation.onStartup`</Check>
 <Check>`setup.cliBackends` is present when setup/model discovery should see the backend cold</Check>
 <Check>`api.registerCliBackend(...)` uses the same backend id as the manifest</Check>
 <Check>Session, system prompt, image, and output parser settings match the real CLI contract</Check>

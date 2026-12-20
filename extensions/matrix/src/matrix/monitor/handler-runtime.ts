@@ -1,4 +1,4 @@
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import type { MatrixClient } from "../sdk.js";
 
 export type MatrixDraftStreamHandle = ReturnType<
@@ -8,11 +8,11 @@ export type MatrixDraftStreamHandle = ReturnType<
 export const loadMatrixSendModule = createLazyRuntimeModule(() => import("../send.js"));
 
 export const loadAcpBindingRuntime = createLazyRuntimeModule(
-  () => import("o/plugin-sdk/acp-binding-runtime"),
+  () => import("aurotrone/plugin-sdk/acp-binding-runtime"),
 );
 
 export const loadSessionBindingRuntime = createLazyRuntimeModule(
-  () => import("o/plugin-sdk/session-binding-runtime"),
+  () => import("aurotrone/plugin-sdk/session-binding-runtime"),
 );
 
 export const loadMatrixReactionEvents = createLazyRuntimeModule(

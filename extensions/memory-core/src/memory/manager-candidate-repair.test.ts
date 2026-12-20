@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { MemorySyncParams } from "o/plugin-sdk/memory-core-host-engine-storage";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { MemorySyncParams } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { describe, expect, it, vi } from "vitest";
 import {
   createManagerIndexFixture,

@@ -357,7 +357,7 @@ function resolveCompletionsMaxTokens(
 export function buildOpenAICompletionsRequest(
   model: OpenAIModeModel,
   context: ProviderContext,
-  options: (OpenAICompletionsOptions & { oThinkingExplicit?: boolean }) | undefined,
+  options: (OpenAICompletionsOptions & { aurotroneThinkingExplicit?: boolean }) | undefined,
   policy:
     | { mode: "managed" }
     | {
@@ -539,7 +539,7 @@ export function buildOpenAICompletionsRequest(
             )) ??
         (usesBinaryOpenRouterThinking ? undefined : "high"));
   const thinkingExplicit =
-    options?.oThinkingExplicit ??
+    options?.aurotroneThinkingExplicit ??
     (options?.reasoningEffort !== undefined || options?.reasoning !== undefined);
   const { effort, thinkingEnabled } = resolveOpenAIRequestReasoning(model, requestedEffort);
   const direct = policy.mode === "direct";

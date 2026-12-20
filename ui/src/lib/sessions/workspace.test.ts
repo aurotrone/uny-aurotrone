@@ -26,7 +26,7 @@ describe("repository session workspace", () => {
           repositoryWorkspaceId: "repository-1",
           repository: {
             url: "https://github.com/aurotrone/aurotrone.git",
-            branch: "o/cloud-task",
+            branch: "aurotrone/cloud-task",
           },
         },
         agentWorkspace: "/gateway/workspace",

@@ -7,8 +7,8 @@ import { applySessionEntryExactReplacements } from "../config/sessions/session-a
 import { runWithGatewayIndependentRootWorkAdmission } from "../process/gateway-work-admission.js";
 import { runOutsideAsyncWorkScope } from "../shared/async-work-scope.js";
 import * as writerQueue from "../shared/store-writer-queue.js";
-import * as executionOwner from "../state/o-agent-execution.js";
-import { SQLITE_SESSION_WRITER_QUEUES } from "../state/o-agent-write-admission-state.js";
+import * as executionOwner from "../state/aurotrone-agent-execution.js";
+import { SQLITE_SESSION_WRITER_QUEUES } from "../state/aurotrone-agent-write-admission-state.js";
 
 export function holdMetadataThroughSubagentStop(target: {
   sessionKey: string;
@@ -83,9 +83,9 @@ export function holdMetadataThroughSubagentStop(target: {
     return pending;
   });
 
-  const captureExecution = executionOwner.captureOAgentDatabaseExecutionAsync;
+  const captureExecution = executionOwner.captureAurotroneAgentDatabaseExecutionAsync;
   const executionSpy = vi
-    .spyOn(executionOwner, "captureOAgentDatabaseExecutionAsync")
+    .spyOn(executionOwner, "captureAurotroneAgentDatabaseExecutionAsync")
     .mockImplementation(async (...args) => {
       const execution = await captureExecution(...args);
       if (producerScope.getStore() !== true) {

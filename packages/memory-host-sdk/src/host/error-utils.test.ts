@@ -13,7 +13,7 @@ const TOKEN_CASES = [
 ] as const;
 
 function writeConfig(source: string): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "o-memory-redact-config-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-memory-redact-config-"));
   onTestFinished(() => fs.rmSync(dir, { force: true, recursive: true }));
   const configPath = path.join(dir, "aurotrone.json");
   fs.writeFileSync(configPath, source);

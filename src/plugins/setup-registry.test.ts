@@ -28,12 +28,12 @@ vi.mock("./plugin-instance-module-loader.js", async (importOriginal) => {
   };
 });
 
-const makeTempDir = usePluginTempDir(afterEach, "o-setup-registry", () => {
+const makeTempDir = usePluginTempDir(afterEach, "aurotrone-setup-registry", () => {
   clearPluginSetupRegistryCache();
 });
 const mocks = getRegistryJitiMocks();
 
-type SetupRegistryApi = import("./types.js").OPluginApi;
+type SetupRegistryApi = import("./types.js").AurotronePluginApi;
 type ManifestRecord = import("./manifest-registry.js").PluginManifestRecord;
 
 let clearPluginSetupRegistryCache: typeof import("./setup-registry.test-fixtures.js").clearPluginSetupRegistryCache;

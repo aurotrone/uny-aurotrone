@@ -4,10 +4,10 @@ import {
   type ModelAliasIndex,
   resolveDefaultModelForAgent,
 } from "../../agents/model-selection.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getCurrentPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-snapshot.js";
 
-export function resolveDefaultModel(params: { cfg: OConfig; agentId?: string }): {
+export function resolveDefaultModel(params: { cfg: AurotroneConfig; agentId?: string }): {
   defaultProvider: string;
   defaultModel: string | undefined;
   aliasIndex: ModelAliasIndex;

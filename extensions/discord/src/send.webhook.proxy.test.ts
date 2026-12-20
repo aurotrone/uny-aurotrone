@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { cancelTrackedTextResponse } from "../../test-support/streaming-error-response.js";
 import { DiscordError } from "./internal/rest-errors.js";
@@ -6,16 +6,16 @@ import { DISCORD_REST_TIMEOUT_MS } from "./internal/rest.js";
 import { sendWebhookMessageDiscord as sendWebhook } from "./send.webhook.js";
 
 const makeProxyFetchMock = vi.hoisted(() => vi.fn());
-vi.mock("o/plugin-sdk/fetch-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/fetch-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/fetch-runtime")>()),
   makeProxyFetch: makeProxyFetchMock,
 }));
-vi.mock("o/plugin-sdk/channel-activity-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/channel-activity-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/channel-activity-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-activity-runtime")>()),
   recordChannelActivity: vi.fn(),
 }));
 
-const cfg: OConfig = { channels: { discord: { token: "Bot test-token" } } };
+const cfg: AurotroneConfig = { channels: { discord: { token: "Bot test-token" } } };
 const opts = { cfg, webhookId: "123", webhookToken: "abc" };
 let fetchMock: MockInstance<typeof fetch>;
 

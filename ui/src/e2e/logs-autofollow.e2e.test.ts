@@ -27,7 +27,7 @@ function logLine(index: number, level = "info") {
 }
 const logLines = Array.from({ length: 200 }, (_, index) => logLine(index + 1));
 function tail(cursor: number, lines: string[], reset = false) {
-  return { cursor, lines, reset, file: "/tmp/o.log" };
+  return { cursor, lines, reset, file: "/tmp/aurotrone.log" };
 }
 async function visibility(page: Page, value: "hidden" | "visible", repeats = 1) {
   await page.evaluate(
@@ -74,7 +74,7 @@ suite.define(() => {
 
       await evaluateControlUiContext(page, (context) => context.navigate("about"));
       await waitForControlUiRoute(page, { routeId: "about" });
-      await page.locator("o-logs-page").waitFor({ state: "detached" });
+      await page.locator("aurotrone-logs-page").waitFor({ state: "detached" });
       await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
       await page.clock.runFor(2_000);
       expect(await gateway.getRequests("logs.tail")).toHaveLength(reads + 1);

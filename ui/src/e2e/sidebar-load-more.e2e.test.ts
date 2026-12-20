@@ -79,7 +79,7 @@ suite.define(() => {
               match: { source: "sidebar", involvingMe: true },
             });
           }
-          const sidebar = page.locator("o-app-sidebar");
+          const sidebar = page.locator("aurotrone-app-sidebar");
           const inboxGroup = sidebar.locator('[data-session-section="category:Inbox"]');
           const designGroup = sidebar.locator('[data-session-section="category:Design"]');
           const more = (group: typeof inboxGroup) =>
@@ -166,7 +166,7 @@ suite.define(() => {
           ({ navigation }, entry) => navigation.update({ sidebarEntries: [entry] }),
           `session:${rows[1]!.key}`,
         );
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         const pinned = sidebar
           .locator('[data-session-section="pinned"]')
           .getByText("Conversation 1", { exact: true });
@@ -246,7 +246,7 @@ suite.define(() => {
         },
       });
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, rows[0]!.key));
-      const sidebar = page.locator("o-app-sidebar");
+      const sidebar = page.locator("aurotrone-app-sidebar");
       const design = sidebar.locator('[data-session-section="category:Design"]');
       const heading = design.getByRole("button", { name: "Design", exact: true });
       await heading.click();
@@ -352,7 +352,7 @@ suite.define(() => {
         }, grouping);
         await page.setViewportSize({ width: 1280, height: 600 });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, rows[0]!.key));
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         const section = sidebar.locator(
           autoLoads
             ? '[data-session-section="ungrouped"]'

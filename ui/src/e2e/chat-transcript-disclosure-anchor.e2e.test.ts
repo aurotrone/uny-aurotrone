@@ -178,7 +178,7 @@ suite.define(() => {
                   ? "Assistant preview awaiting full text."
                   : `Transcript message ${index}. ${"Keep this conversation scrollable. ".repeat(6)}`,
               timestamp: 1000 + index,
-              __o: {
+              __aurotrone: {
                 id: `sizing-message-${index}`,
                 seq: index + 1,
                 ...(index % 2 === 1 ? { truncated: true, reason: "display-cap" } : {}),

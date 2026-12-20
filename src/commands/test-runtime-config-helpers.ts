@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import type { ConfigMutationResult } from "../config/mutate.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import type { InstallOwner } from "../infra/install-owner.js";
 import type { RuntimeEnv } from "../runtime.js";
 import type { MockFn } from "../test-utils/vitest-mock-fn.js";
@@ -10,8 +10,8 @@ export function createMacosAppInstallOwner(): InstallOwner {
   return {
     schemaVersion: 1,
     owner: "macos-app",
-    displayName: "O.app",
-    updateHint: "Update O.app to update this Gateway.",
+    displayName: "Aurotrone.app",
+    updateHint: "Update Aurotrone.app to update this Gateway.",
   };
 }
 
@@ -61,8 +61,8 @@ export function createTestModelDefinition(
 }
 
 export function createTestConfigSnapshot(
-  sourceConfig: OConfig,
-  runtimeConfig: OConfig = sourceConfig,
+  sourceConfig: AurotroneConfig,
+  runtimeConfig: AurotroneConfig = sourceConfig,
   configPath = "/tmp/aurotrone.json",
 ): ConfigFileSnapshot {
   // SAFETY: Snapshot source branding preserves the exact caller-owned authored config object.
@@ -88,7 +88,7 @@ export function createTestConfigSnapshot(
 export function createTestConfigFileStore() {
   const snapshots = new Map<string, ConfigFileSnapshot>();
   return {
-    write(next: OConfig, configPath = "/tmp/aurotrone.json"): ConfigMutationResult<void> {
+    write(next: AurotroneConfig, configPath = "/tmp/aurotrone.json"): ConfigMutationResult<void> {
       const nextConfig = structuredClone(next);
       const snapshot = createTestConfigSnapshot(nextConfig, nextConfig, configPath);
       snapshots.set(configPath, snapshot);

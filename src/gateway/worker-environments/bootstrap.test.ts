@@ -24,12 +24,12 @@ const NPM_INTEGRITY = `sha512-${Buffer.alloc(64).toString("base64")}`;
 const OUTPUT_TAG = "AUROTRONE_WORKER_BOOTSTRAP_V1";
 const OPERATION_ID = "provision-operation-1";
 const OPERATION_TOKEN = createHash("sha256").update(OPERATION_ID).digest("hex");
-const UPLOAD_FILENAME = `o-upload-${BUNDLE_HASH}.tgz.${OPERATION_TOKEN}`;
+const UPLOAD_FILENAME = `aurotrone-upload-${BUNDLE_HASH}.tgz.${OPERATION_TOKEN}`;
 const REMOTE_TARBALL = `/home/worker/.aurotrone-worker/.incoming/${UPLOAD_FILENAME}`;
 const HOST_KEY = ["ssh-ed25519", "AAAA"].join(" ");
 const RECEIPT = {
   bundleHash: BUNDLE_HASH,
-  oVersion: VERSION,
+  aurotroneVersion: VERSION,
   protocolFeatures: ["admission-v1"],
 };
 const RECEIPT_JSON = JSON.stringify(RECEIPT);
@@ -128,7 +128,7 @@ async function prepareBundle(root: string, protocolFeatures: string[] = []) {
   return createWorkerBundleProducer({
     packageRoot,
     cacheDir: path.join(root, "cache"),
-    oVersion: VERSION,
+    aurotroneVersion: VERSION,
     protocolFeatures,
   }).prepare();
 }
@@ -193,8 +193,8 @@ describe("bootstrapWorker", () => {
     expect(runner.calls).toHaveLength(1);
     expect(runner.calls[0]?.argv[0]).toBe("ssh");
     expect(runner.calls[0]?.argv).toContain("StrictHostKeyChecking=yes");
-    expect(runner.calls[0]?.options.input).toContain("actual.oVersion");
-    expect(runner.calls[0]?.options.input).toContain("o-worker-bundle-v1");
+    expect(runner.calls[0]?.options.input).toContain("actual.aurotroneVersion");
+    expect(runner.calls[0]?.options.input).toContain("aurotrone-worker-bundle-v1");
     expect(runner.calls[0]?.options.input).not.toContain("$root/current");
     expect(knownHosts).toBe(`[worker.example.com]:2222 ${HOST_KEY}\n`);
   });
@@ -405,7 +405,7 @@ describe("bootstrapWorker", () => {
   });
 
   it.each([
-    { version: VERSION, error: `exact package o@${VERSION}` },
+    { version: VERSION, error: `exact package aurotrone@${VERSION}` },
     { version: "latest", error: "must use exact package" },
   ])(
     "rejects the latest npm tag even with version $version before opening SSH",
@@ -413,10 +413,10 @@ describe("bootstrapWorker", () => {
       const artifact: WorkerInstallationArtifact = {
         install: "npm",
         bundleHash: BUNDLE_HASH,
-        oVersion: version,
+        aurotroneVersion: version,
         protocolFeatures: [],
         packageIntegrity: NPM_INTEGRITY,
-        packageSpec: "o@latest",
+        packageSpec: "aurotrone@latest",
       };
 
       return rejectBeforeSsh({ artifact }, error);
@@ -457,7 +457,7 @@ describe("bootstrapWorker", () => {
   });
 
   it("rejects a stale remote receipt instead of synthesizing the expected fields", async () => {
-    const staleReceipt = JSON.stringify({ ...RECEIPT, oVersion: "2026.7.10" });
+    const staleReceipt = JSON.stringify({ ...RECEIPT, aurotroneVersion: "2026.7.10" });
     const runner = fakeRunner([result({ stdout: tagged("current", staleReceipt) }), result()]);
 
     await expect(bootstrapWith(runner)).rejects.toThrow("receipt does not match");
@@ -516,7 +516,7 @@ describe("bootstrapWorker", () => {
   it.skipIf(process.platform === "win32")(
     "reuses and finally cleans the operation upload across ambiguous candidate attempts",
     () =>
-      withTestDir({ prefix: "o-worker-bootstrap-script-" }, async (root) => {
+      withTestDir({ prefix: "aurotrone-worker-bootstrap-script-" }, async (root) => {
         const remoteHome = path.join(root, "remote-home");
         const artifact = await prepareBundle(root, ["admission-v1"]);
         const bootstrapRoot = path.join(remoteHome, ".aurotrone-worker");
@@ -604,7 +604,7 @@ describe("bootstrapWorker", () => {
         const operationUpload = preflightPaths[0]!;
         const staleUpload = path.join(
           path.dirname(operationUpload),
-          `o-upload-${"c".repeat(64)}.tgz.${"d".repeat(64)}`,
+          `aurotrone-upload-${"c".repeat(64)}.tgz.${"d".repeat(64)}`,
         );
         await fs.writeFile(operationUpload, "ambiguous prior upload");
         await fs.writeFile(staleUpload, "stale upload");
@@ -618,7 +618,7 @@ describe("bootstrapWorker", () => {
         expect(preflightPaths).toHaveLength(5);
         expect(new Set(preflightPaths).size).toBe(1);
         expect(path.basename(preflightPaths[0]!)).toBe(
-          `o-upload-${artifact.bundleHash}.tgz.${OPERATION_TOKEN}`,
+          `aurotrone-upload-${artifact.bundleHash}.tgz.${OPERATION_TOKEN}`,
         );
         expect(installAttempts).toBe(3);
         expect(uploadSurvivedAmbiguousInstall).toBe(true);
@@ -634,7 +634,7 @@ describe("bootstrapWorker", () => {
   it.skipIf(process.platform === "win32").each(["incoming", "root"] as const)(
     "refuses a poisoned bootstrap %s without modifying its target",
     (poisoned) =>
-      withTestDir({ prefix: "o-worker-bootstrap-path-" }, async (root) => {
+      withTestDir({ prefix: "aurotrone-worker-bootstrap-path-" }, async (root) => {
         const remoteHome = path.join(root, "remote-home");
         const unrelated = path.join(root, "unrelated");
         const bootstrapRoot = path.join(remoteHome, ".aurotrone-worker");
@@ -660,7 +660,7 @@ describe("bootstrapWorker", () => {
   it.skipIf(process.platform === "win32")(
     "installs, reuses, and repairs split worker artifacts from an integrity-pinned npm archive",
     () =>
-      withTestDir({ prefix: "o-worker-bootstrap-npm-artifact-" }, async (root) => {
+      withTestDir({ prefix: "aurotrone-worker-bootstrap-npm-artifact-" }, async (root) => {
         const packageRoot = path.join(root, "package");
         const remoteHome = path.join(root, "remote-home");
         await fs.mkdir(remoteHome);
@@ -691,14 +691,14 @@ console.log(JSON.stringify([{ filename: "package.tgz" }]));`,
         );
         const receipt = {
           bundleHash: bundle.bundleHash,
-          oVersion: VERSION,
+          aurotroneVersion: VERSION,
           protocolFeatures: [],
         };
         const artifact: WorkerInstallationArtifact = {
           install: "npm",
           ...receipt,
           packageIntegrity,
-          packageSpec: `o@${VERSION}`,
+          packageSpec: `aurotrone@${VERSION}`,
         };
         const receiptJson = JSON.stringify(receipt);
         const installRoot = path.join(remoteHome, ".aurotrone-worker", bundle.bundleHash);

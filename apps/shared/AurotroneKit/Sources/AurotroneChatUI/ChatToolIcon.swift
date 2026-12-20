@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 enum ChatToolIcon {
     private static let fallbackSymbol = "puzzlepiece.extension"
@@ -164,7 +164,7 @@ enum ChatToolIcon {
         "node_inference": "server",
         "onepassword": "key",
         "aurotrone": "settings",
-        "o_end_call": "audioLines",
+        "aurotrone_end_call": "audioLines",
         "personal_instructions": "fileText",
         "portal": "panelsTopLeft",
         "qa_restart_unsafe_probe": "bug",

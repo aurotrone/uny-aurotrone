@@ -1,9 +1,9 @@
 import {
   createAcceptedChannelDeliveryResult,
   createChannelPartialDeliveryError,
-} from "o/plugin-sdk/channel-inbound";
-import type { MessageReceipt, MessageReceiptPartKind } from "o/plugin-sdk/channel-outbound";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import type { MessageReceipt, MessageReceiptPartKind } from "aurotrone/plugin-sdk/channel-outbound";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 
 export type FeishuReplyDeliverySource = {
   messageId?: string;

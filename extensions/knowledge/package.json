@@ -89,7 +89,7 @@
       "build": "cd ../.. && node --import ./scripts/tsx.mjs scripts/build-plugin-control-ui.mts extensions/knowledge",
       "copy": "cd ../.. && node --import ./scripts/tsx.mjs scripts/build-plugin-control-ui.mts extensions/knowledge --copy",
       "buildOutputs": [
-        "dist/o.plugin.json"
+        "dist/aurotrone.plugin.json"
       ]
     }
   }

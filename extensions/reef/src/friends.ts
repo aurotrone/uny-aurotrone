@@ -1,4 +1,4 @@
-import { createAsyncLock } from "o/plugin-sdk/async-lock-runtime";
+import { createAsyncLock } from "aurotrone/plugin-sdk/async-lock-runtime";
 import { fingerprint } from "../protocol/index.js";
 import { normalizeReefTarget } from "./config-schema.js";
 import type { ReefAutonomy, ReefPeerTrust } from "./friend-types.js";

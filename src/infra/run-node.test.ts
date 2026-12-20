@@ -77,7 +77,7 @@ describe("run-node script", () => {
     const child = Object.assign(new EventEmitter(), { kill: vi.fn(() => true) });
     const { promise: childSpawned, resolve: markChildSpawned } = createDeferred();
     const spawn = vi.fn((_cmd: string, childArgs: string[], _options: unknown) => {
-      if (!childArgs.includes("o.mjs")) {
+      if (!childArgs.includes("aurotrone.mjs")) {
         return createExitedProcess(0);
       }
       markChildSpawned();
@@ -149,7 +149,7 @@ describe("run-node script", () => {
         [
           runtime === "node" ? process.execPath : bunPath,
           "--trace-sync-io",
-          "o.mjs",
+          "aurotrone.mjs",
           "status",
         ],
       ]);
@@ -211,7 +211,7 @@ describe("run-node script", () => {
     ].join("");
     const spawn = (_cmd: string, args: string[]) =>
       createPipedExitedProcess({
-        stderr: args[0] === "o.mjs" ? childStderr : "",
+        stderr: args[0] === "aurotrone.mjs" ? childStderr : "",
       });
     const stderrChunks: string[] = [];
     const exitCode = await runNodeCommand(tmp, {
@@ -283,7 +283,7 @@ describe("run-node script", () => {
       expect(exitCode).toBe(0);
       expect(spawn.mock.calls.map(([, args]) => args)).toEqual([
         ...(mode === "build" ? [expectedBuildSpawn().slice(1)] : []),
-        ["o.mjs", "qa", "suite"],
+        ["aurotrone.mjs", "qa", "suite"],
       ]);
       const expectedEnv = {
         AUROTRONE_BUILD_PRIVATE_QA: "1",
@@ -443,7 +443,7 @@ describe("run-node script", () => {
       const spawnCall = firstMockCall(spawn);
       expect(spawnCall?.[0]).toBe(rebuild ? process.execPath : bunPath);
       expect(spawnCall?.[1]).toEqual(
-        rebuild ? expectedBuildSpawn().slice(1) : ["o.mjs", "status"],
+        rebuild ? expectedBuildSpawn().slice(1) : ["aurotrone.mjs", "status"],
       );
       expect(spawnCall?.[2]).toMatchObject({
         detached: true,
@@ -485,7 +485,7 @@ describe("run-node script", () => {
       expectedBuildSpawn(),
       [
         process.execPath,
-        "o.mjs",
+        "aurotrone.mjs",
         "qa",
         "suite",
         "--transport",
@@ -601,7 +601,7 @@ describe("run-node script", () => {
 
     await expect(clientRun).resolves.toBe(0);
     expect(spawnCalls).toEqual([
-      [process.execPath, "o.mjs", "dashboard", "--no-open", "--yes"],
+      [process.execPath, "aurotrone.mjs", "dashboard", "--no-open", "--yes"],
     ]);
     expect(runRuntimePostBuild).not.toHaveBeenCalled();
   });
@@ -642,7 +642,7 @@ describe("run-node script", () => {
         }),
       ).toBe(0);
       expect(spawnCalls).toEqual([
-        [process.execPath, "o.mjs", "gateway", "status", "--deep"],
+        [process.execPath, "aurotrone.mjs", "gateway", "status", "--deep"],
       ]);
       expect(runRuntimePostBuild).toHaveBeenCalledTimes(changed ? 1 : 0);
     },
@@ -681,7 +681,7 @@ describe("run-node script", () => {
       ).toBe(0);
       expect(spawnCalls).toEqual([
         ...(changed ? [expectedBuildSpawn()] : []),
-        [process.execPath, "o.mjs", "node", "run"],
+        [process.execPath, "aurotrone.mjs", "node", "run"],
       ]);
     },
   );

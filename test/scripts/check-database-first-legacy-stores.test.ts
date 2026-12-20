@@ -68,7 +68,7 @@ const filesystemImport = 'import { promises as fs } from "node:fs";';
 const promisesImport = 'import fs from "node:fs/promises";';
 const writeFileImport = 'import { writeFile } from "node:fs/promises";';
 const privateStoreImport =
-  'import { privateFileStore } from "o/plugin-sdk/security-runtime";';
+  'import { privateFileStore } from "aurotrone/plugin-sdk/security-runtime";';
 
 const fsCase = importedSourceCase(filesystemImport);
 const fsPromisesCase = importedSourceCase(promisesImport);
@@ -81,7 +81,7 @@ const writeFileOptionsCase = importedSourceCase(writeFileImport, [
 ]);
 
 async function collectFixtureSources(filenames: string[], roots: string[]) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-db-first-guard-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-db-first-guard-"));
   try {
     for (const filename of filenames) {
       const filePath = path.join(root, filename);
@@ -99,7 +99,7 @@ async function collectFixtureSources(filenames: string[], roots: string[]) {
 
 describe("check-database-first-legacy-stores", () => {
   it("checks committed production changes and scans the full tree for analysis changes or unavailable diffs", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-legacy-store-diff-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-legacy-store-diff-"));
     try {
       const env = {
         ...createNestedGitEnv(),
@@ -296,7 +296,7 @@ describe("check-database-first-legacy-stores", () => {
         await fs.writeFile(path.join(stateDir, "crestodian", "rescue-pending", "old.json"), "{}\\n");
       `(filesystemWriteViolations(4, 5), "src/system-agent/rescue-writer.ts"),
       "flags fs-safe factory aliases writing legacy paths": privateStoreCase`
-        import * as fsSafe from "o/plugin-sdk/security-runtime";
+        import * as fsSafe from "aurotrone/plugin-sdk/security-runtime";
         const makePrivateStore = privateFileStore;
         const makeRoot = fsSafe.root;
         const { privateFileStore: makeFromNamespace } = fsSafe;
@@ -335,7 +335,7 @@ describe("check-database-first-legacy-stores", () => {
         await fs.open("sessions.json", "w");
       `(filesystemWriteViolations(5)),
       "allows fs copy calls reading from legacy store paths": fsPromisesCase`
-        await fs.copyFile("sessions.json", "state/o.sqlite.import");
+        await fs.copyFile("sessions.json", "state/aurotrone.sqlite.import");
       `(),
       "flags only the exact retired trajectory events filename": sourceCase`
         import { root } from "../infra/fs-safe.js";
@@ -362,7 +362,7 @@ describe("check-database-first-legacy-stores", () => {
         );
       `(filesystemWriteViolations(3)),
       "flags legacy paths written through regular-file helpers": sourceCase`
-        import { appendRegularFile as appendSafe } from "o/plugin-sdk/security-runtime";
+        import { appendRegularFile as appendSafe } from "aurotrone/plugin-sdk/security-runtime";
         const filePath = "session.trajectory.jsonl";
         await appendSafe({ filePath, content: "{}\\n" });
       `(filesystemWriteViolations(4)),
@@ -435,7 +435,7 @@ describe("check-database-first-legacy-stores", () => {
     const check = (file: string) =>
       collectDatabaseFirstNativeLegacyStoreViolations(
         source,
-        `apps/macos/Sources/O/${file}.swift`,
+        `apps/macos/Sources/Aurotrone/${file}.swift`,
       );
     expect(check("PortGuardian")).toEqual([
       { kind: "legacy PortGuardian file reference", line: 1 },

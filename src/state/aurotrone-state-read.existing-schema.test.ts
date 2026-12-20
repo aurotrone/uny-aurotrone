@@ -9,10 +9,10 @@ import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
-import * as reads from "./o-state-db-readonly.js";
-import { withExistingOStateSchema } from "./o-state-db-schema-policy.js";
-import * as state from "./o-state-db.js";
-import { readSessionRowsSharedFacts } from "./o-state-read-session-rows.worker.js";
+import * as reads from "./aurotrone-state-db-readonly.js";
+import { withExistingAurotroneStateSchema } from "./aurotrone-state-db-schema-policy.js";
+import * as state from "./aurotrone-state-db.js";
+import { readSessionRowsSharedFacts } from "./aurotrone-state-read-session-rows.worker.js";
 import { createSessionRepositoryWorkspaceInDatabase } from "./session-repository-workspaces.kernel.js";
 
 const tempDirs = useStateDatabaseTempDirs();
@@ -27,7 +27,7 @@ async function fixture() {
     status: "ok",
     kind: "archive",
   } as const;
-  const database = state.openOStateDatabase({ env });
+  const database = state.openAurotroneStateDatabase({ env });
   database.db
     .prepare(`INSERT INTO backup_runs
     (id, created_at, archive_path, status, manifest_json)
@@ -37,12 +37,12 @@ async function fixture() {
     .prepare("UPDATE schema_meta SET app_version = ? WHERE meta_key = 'primary'")
     .run("synthetic-installed-runtime");
   const options = { path: database.path, env };
-  await state.closeOStateDatabaseAsync();
+  await state.closeAurotroneStateDatabaseAsync();
   replaceFile(options.path, "seed");
   return {
     options,
     record,
-    read: async () => reads.executeExistingOStateRead({ env }, { type: "backup.runs" }),
+    read: async () => reads.executeExistingAurotroneStateRead({ env }, { type: "backup.runs" }),
   };
 }
 
@@ -69,7 +69,7 @@ async function withoutHostSql<T>(run: () => Promise<T>) {
 
 it("reads requested worktrees once and preserves sparse session row order and duplicates", () => {
   const env = { AUROTRONE_STATE_DIR: tempDirs.make("row-shared-worktrees-") };
-  const { db } = state.openOStateDatabase({ env });
+  const { db } = state.openAurotroneStateDatabase({ env });
   const insert = db.prepare(`INSERT INTO worktrees
     (id, repo_fingerprint, repo_root, path, branch, base_ref, owner_kind, owner_id,
      created_at, last_active_at, removed_at)
@@ -113,7 +113,7 @@ it("reads requested worktrees once and preserves sparse session row order and du
 it("prepares ACP and workspace facets together and observes foreign changes at each new phase", async () => {
   const root = tempDirs.make("row-shared-facts-");
   const env = { AUROTRONE_STATE_DIR: root };
-  const database = state.openOStateDatabase({ env });
+  const database = state.openAurotroneStateDatabase({ env });
   const owner = { agentId: "main", sessionKey: "agent:main:shared-facts" };
   const workspace = createSessionRepositoryWorkspaceInDatabase(
     database.db,
@@ -138,7 +138,7 @@ it("prepares ACP and workspace facets together and observes foreign changes at e
   };
   const read = async () => {
     const result = await withoutHostSql(() =>
-      reads.executeExistingOStateRead({ env, path: database.path }, command),
+      reads.executeExistingAurotroneStateRead({ env, path: database.path }, command),
     );
     assert(result?.ok && result.type === command.type, "Expected the row shared-state cohort");
     return result.rows;
@@ -170,17 +170,17 @@ it.each(["fresh", "cached", "artifact"] as const)(
       withoutHostSql(() =>
         mode === "artifact" ? reads.withArtifactPreservingStateReads(readRows) : readRows(),
       );
-    await withExistingOStateSchema(options, async () => {
+    await withExistingAurotroneStateSchema(options, async () => {
       if (mode === "cached") {
-        state.openOStateDatabase(options);
+        state.openAurotroneStateDatabase(options);
       }
       expect(await read()).toEqual(backupReply(record));
-      await state.closeOStateDatabaseAsync();
+      await state.closeAurotroneStateDatabaseAsync();
       replaceFile(options.path, "previous");
       dropListingIndex(options.path);
       await expect(read()).rejects.toThrow(/idx_plugin_state_listing|schema/i);
     });
-    await state.closeOStateDatabaseAsync();
+    await state.closeAurotroneStateDatabaseAsync();
     using persisted = new (requireNodeSqlite().DatabaseSync)(options.path, { readOnly: true });
     expect(
       persisted
@@ -194,14 +194,14 @@ it.each(["fresh", "cached", "artifact"] as const)(
 
 it("refuses fixed-read custody of a restricted cached handle outside its scope", async () => {
   const { options, record, read } = await fixture();
-  const database = withExistingOStateSchema(options, () =>
-    state.openOStateDatabase(options),
+  const database = withExistingAurotroneStateSchema(options, () =>
+    state.openAurotroneStateDatabase(options),
   );
   await withoutHostSql(async () => {
     await expect(read()).rejects.toThrow(/without schema repair/i);
   });
   expect(database.db.isOpen).toBe(true);
-  await state.closeOStateDatabaseAsync();
+  await state.closeAurotroneStateDatabaseAsync();
   await withoutHostSql(async () => {
     expect(await read()).toEqual(backupReply(record));
   });
@@ -210,7 +210,7 @@ it("refuses fixed-read custody of a restricted cached handle outside its scope",
 it("rejects detached fixed reads after their existing-schema scope ends", async () => {
   const { options, read } = await fixture();
   const gate = createDeferred();
-  const { pending } = await withExistingOStateSchema(options, async () => ({
+  const { pending } = await withExistingAurotroneStateSchema(options, async () => ({
     pending: gate.promise.then(read),
   }));
   await withoutHostSql(async () => {
@@ -222,10 +222,10 @@ it("rejects detached fixed reads after their existing-schema scope ends", async 
 
 it("validates existing runtime shape before a fresh native read callback", async () => {
   const { options } = await fixture();
-  await withExistingOStateSchema(options, async () => {
+  await withExistingAurotroneStateSchema(options, async () => {
     dropListingIndex(options.path);
     const read = vi.fn(() => "must not run");
-    expect(() => reads.withExistingOStateDatabaseReadOnly(read, options)).toThrow(
+    expect(() => reads.withExistingAurotroneStateDatabaseReadOnly(read, options)).toThrow(
       /idx_plugin_state_listing|schema/i,
     );
     expect(read).not.toHaveBeenCalled();

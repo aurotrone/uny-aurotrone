@@ -1,6 +1,6 @@
-import { createChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import type { LivePreviewDeliveryResult } from "o/plugin-sdk/channel-outbound";
-import type { GetReplyOptions, ReplyPayload } from "o/plugin-sdk/reply-runtime";
+import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import type { LivePreviewDeliveryResult } from "aurotrone/plugin-sdk/channel-outbound";
+import type { GetReplyOptions, ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
 import { expect, it, vi, type Mock } from "vitest";
 import type { MatrixConfig } from "../../types.js";
 import { MATRIX_AUROTRONE_FINALIZED_PREVIEW_KEY } from "../send/types.js";

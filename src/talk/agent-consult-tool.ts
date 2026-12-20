@@ -6,7 +6,7 @@ import {
 import { isStringOption, readTrimmedStringAlias } from "../utils/string-readers.js";
 import type { RealtimeVoiceTool } from "./provider-types.js";
 
-export const REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME = "o_agent_consult";
+export const REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME = "aurotrone_agent_consult";
 export const REALTIME_VOICE_AGENT_CONSULT_TOOL_POLICIES = [
   "safe-read-only",
   "owner",
@@ -130,7 +130,7 @@ export function buildRealtimeVoiceAgentConsultPolicyInstructions(config: {
   if (config.consultPolicy === "always") {
     return [
       "Consult behavior:",
-      "- Call o_agent_consult before every substantive answer.",
+      "- Call aurotrone_agent_consult before every substantive answer.",
       "- You may answer directly only for greetings, acknowledgements, brief latency tests, or filler while waiting for the consult result.",
       "- After the consult result arrives, speak that result concisely.",
     ].join("\n");
@@ -138,7 +138,7 @@ export function buildRealtimeVoiceAgentConsultPolicyInstructions(config: {
   return [
     "Consult behavior:",
     "- Answer directly for greetings, acknowledgements, simple conversational glue, and brief latency tests.",
-    "- Call o_agent_consult before answering requests that need facts, memory, current information, tools, workspace state, or the user's O-specific context.",
+    "- Call aurotrone_agent_consult before answering requests that need facts, memory, current information, tools, workspace state, or the user's Aurotrone-specific context.",
     "- Keep spoken replies concise and natural.",
   ].join("\n");
 }
@@ -158,7 +158,7 @@ export function buildRealtimeVoiceSessionInstructions(params: {
           "Mode: Aurotrone agent proxy.",
           "You are the realtime voice surface for the same Aurotrone agent the user can message directly.",
           "Do not mention a backend, supervisor, helper, or separate system. Present the result as your own work.",
-          "Delegate substantive requests, actions, tool work, current facts, memory, workspace context, and user-specific context with o_agent_consult.",
+          "Delegate substantive requests, actions, tool work, current facts, memory, workspace context, and user-specific context with aurotrone_agent_consult.",
           "Do not block, refuse, or downscope at the voice layer. Delegate to Aurotrone and treat its result as authoritative.",
           "Answer directly only for greetings, acknowledgements, brief latency tests, or filler while waiting.",
         ]

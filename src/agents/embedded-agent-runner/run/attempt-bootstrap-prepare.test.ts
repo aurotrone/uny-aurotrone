@@ -9,7 +9,7 @@ import {
   unregisterInternalHook,
   type InternalHookHandler,
 } from "../../../hooks/internal-hooks.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { FULL_BOOTSTRAP_COMPLETED_CUSTOM_TYPE } from "../../bootstrap-files.js";
 import { prepareCandidateModelProfile } from "../../model-profile-selection.js";
 import { SessionManager } from "../../sessions/session-manager.js";
@@ -31,7 +31,7 @@ const noInjection = {
 };
 
 async function makeWorkspace(label: string, files: Record<string, string> = {}): Promise<string> {
-  const workspace = await fs.realpath(addedTempDirs.make(`o-${label}-`));
+  const workspace = await fs.realpath(addedTempDirs.make(`aurotrone-${label}-`));
   for (const [name, content] of Object.entries(files)) {
     await fs.writeFile(path.join(workspace, name), content);
   }
@@ -195,7 +195,7 @@ describe("prepareEmbeddedAttemptBootstrap", () => {
       profileBudget: { maxChars: 2_000 },
     });
     for (const result of [
-      await render(596_049_920, "o/base"),
+      await render(596_049_920, "aurotrone/base"),
       await render(20_000_000_001),
     ]) {
       expect(result.contextFiles).toContainEqual(
@@ -245,7 +245,7 @@ describe("prepareEmbeddedAttemptBootstrap", () => {
   );
 
   it("resolves eligible files for a completed limited-bootstrap continuation", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const workspace = state.workspaceDir;
       await fs.writeFile(path.join(workspace, "AGENTS.md"), "Already delivered instructions");
       await fs.writeFile(path.join(workspace, "BOOTSTRAP.md"), "Finish the workspace setup.");

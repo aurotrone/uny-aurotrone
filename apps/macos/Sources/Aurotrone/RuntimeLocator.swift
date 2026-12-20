@@ -77,7 +77,7 @@ enum RuntimeLocator {
             [
                 "Found node \(found) at \(path) but need \(self.supportedNodeRange).",
                 "PATH searched: \(searchPaths.joined(separator: ":"))",
-                "Upgrade Node and rerun o.",
+                "Upgrade Node and rerun aurotrone.",
             ].joined(separator: "\n")
         case let .versionParse(raw, path, searchPaths):
             [

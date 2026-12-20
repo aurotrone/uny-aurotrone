@@ -85,7 +85,7 @@ async function capturePolicyConfig(capturePath: string) {
 const tempDirs = createTempDirTracker();
 let root: string, workspaceDir: string, sourceDir: string;
 beforeEach(() => {
-  root = tempDirs.make("o-skill-source-");
+  root = tempDirs.make("aurotrone-skill-source-");
   workspaceDir = path.join(root, "workspace");
   sourceDir = path.join(root, "source");
 });

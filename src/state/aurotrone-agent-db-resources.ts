@@ -14,11 +14,11 @@ import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { reserveAgentCreationClaimAdmission } from "./agent-creation-claim.js";
 import { AgentDatabaseExecutionAdmissionClosedError } from "./agent-database-admission-error.js";
 import { captureAgentDeletionResourceOwner } from "./agent-deletion-cleanup.js";
-import type { OAgentDatabaseOptions } from "./o-agent-db-contract.js";
-import type { AgentDatabaseExecutionFileIdentity } from "./o-agent-execution-identity.types.js";
-import { getODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
+import type { AurotroneAgentDatabaseOptions } from "./aurotrone-agent-db-contract.js";
+import type { AgentDatabaseExecutionFileIdentity } from "./aurotrone-agent-execution-identity.types.js";
+import { getAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
 
-export type OAgentDatabaseAsyncResource = {
+export type AurotroneAgentDatabaseAsyncResource = {
   agentId: string;
   path: string;
   revoke: () => void;
@@ -26,13 +26,13 @@ export type OAgentDatabaseAsyncResource = {
   retireBeforeIdleWriter?: true;
   retireAfterResources?: true;
 };
-export type OAgentDatabaseReadCandidateResource = Omit<
-  OAgentDatabaseAsyncResource,
+export type AurotroneAgentDatabaseReadCandidateResource = Omit<
+  AurotroneAgentDatabaseAsyncResource,
   "agentId"
 > & { scope?: "sibling-family" };
 type AgentDatabaseResource = (
-  | (OAgentDatabaseAsyncResource & { ownership: "known"; closeSync?: () => void })
-  | (OAgentDatabaseReadCandidateResource & {
+  | (AurotroneAgentDatabaseAsyncResource & { ownership: "known"; closeSync?: () => void })
+  | (AurotroneAgentDatabaseReadCandidateResource & {
       ownership: "unresolved";
       agentId?: never;
     })
@@ -49,13 +49,13 @@ const resources = resolveGlobalSingleton<{
   selections: Map<AgentDatabaseCloseSelection, Promise<unknown> | undefined>;
   shutdowns?: WeakMap<AbortSignal, Map<string, PendingCheckpoint>>;
   onRelease?: (resource: AgentDatabaseResource) => void;
-}>(Symbol.for("o.agentDatabaseAsyncResources"), () => ({
+}>(Symbol.for("aurotrone.agentDatabaseAsyncResources"), () => ({
   active: new Set<AgentDatabaseResource>(),
   closing: new Map<AgentDatabaseResource, Promise<void> | undefined>(),
   selections: new Map<AgentDatabaseCloseSelection, Promise<unknown> | undefined>(),
 }));
 
-export function hasOAgentDatabaseAsyncResources(
+export function hasAurotroneAgentDatabaseAsyncResources(
   selection?: AgentDatabaseCloseSelection,
   options?: { beforeIdleWriter: true },
 ): boolean {
@@ -75,7 +75,7 @@ export function registerAgentDatabaseResourceReleaseHandler(
 }
 
 export function isAgentDatabaseClosing(
-  target: Pick<OAgentDatabaseAsyncResource, "agentId" | "path">,
+  target: Pick<AurotroneAgentDatabaseAsyncResource, "agentId" | "path">,
 ): boolean {
   const owned = { agentId: normalizeAgentId(target.agentId), path: path.resolve(target.path) };
   return [...resources.selections.keys()].some((selection) =>
@@ -145,7 +145,7 @@ export function matchesAgentDatabaseClose(
   selection: AgentDatabaseCloseSelection,
   resource:
     | { agentId: string; path: string; ownership?: "known" }
-    | (Pick<OAgentDatabaseReadCandidateResource, "path" | "scope"> & {
+    | (Pick<AurotroneAgentDatabaseReadCandidateResource, "path" | "scope"> & {
         agentId?: never;
         ownership: "unresolved";
       }),
@@ -165,9 +165,9 @@ export function matchesAgentDatabaseClose(
   );
 }
 
-export function registerOAgentDatabaseAsyncResource(
-  resource: OAgentDatabaseAsyncResource,
-  creationOptions?: OAgentDatabaseOptions,
+export function registerAurotroneAgentDatabaseAsyncResource(
+  resource: AurotroneAgentDatabaseAsyncResource,
+  creationOptions?: AurotroneAgentDatabaseOptions,
 ): () => void {
   return registerAgentDatabaseResource(
     { ...resource, ownership: "known", agentId: normalizeAgentId(resource.agentId) },
@@ -175,8 +175,8 @@ export function registerOAgentDatabaseAsyncResource(
   );
 }
 
-export function registerOAgentDatabaseSyncResource(
-  resource: Omit<OAgentDatabaseAsyncResource, "close"> & { close: () => void },
+export function registerAurotroneAgentDatabaseSyncResource(
+  resource: Omit<AurotroneAgentDatabaseAsyncResource, "close"> & { close: () => void },
 ): () => void {
   return registerAgentDatabaseResource({
     ...resource,
@@ -187,15 +187,15 @@ export function registerOAgentDatabaseSyncResource(
   });
 }
 
-export function registerOAgentDatabaseReadCandidateResource(
-  resource: OAgentDatabaseReadCandidateResource,
+export function registerAurotroneAgentDatabaseReadCandidateResource(
+  resource: AurotroneAgentDatabaseReadCandidateResource,
 ): () => void {
   return registerAgentDatabaseResource({ ...resource, ownership: "unresolved" });
 }
 
 function registerAgentDatabaseResource(
   resource: AgentDatabaseResource,
-  creationOptions?: OAgentDatabaseOptions,
+  creationOptions?: AurotroneAgentDatabaseOptions,
 ): () => void {
   const owned: AgentDatabaseResource = {
     ...resource,
@@ -216,7 +216,7 @@ function registerAgentDatabaseResource(
     releaseCreation?.();
     resources.onRelease?.(owned);
   };
-  getODatabaseMaintenanceScope()?.own(unregister, "agent-resources", () =>
+  getAurotroneDatabaseMaintenanceScope()?.own(unregister, "agent-resources", () =>
     closeAgentDatabaseResource(owned),
   );
   resources.active.add(owned);

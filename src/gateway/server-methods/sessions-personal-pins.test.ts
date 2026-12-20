@@ -6,11 +6,11 @@ import {
   persistSessionTranscriptTurn,
   replaceSessionEntrySync,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { sessionToolListPages } from "../../shared/session-tool-list-page.js";
-import * as stateReads from "../../state/o-state-db-readonly.js";
+import * as stateReads from "../../state/aurotrone-state-db-readonly.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { serializeGatewayFrame } from "../serialized-json.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { handleGatewayRequest } from "../server-methods.js";
@@ -21,8 +21,8 @@ import {
 import type { GatewayClient, GatewayRequestHandlerOptions, RespondFn } from "./types.js";
 
 it("shares ordered sidebar pins with session RPCs, not rail-only shortcuts, legacy flags or other people", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
-    let cfg: OConfig = { agents: { entries: { main: {} } } };
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    let cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const alice = identifiedClient(ensureProfileForEmail("alice@pins.test").id);
     const bob = identifiedClient(ensureProfileForEmail("bob@pins.test").id);
@@ -187,7 +187,7 @@ it("shares ordered sidebar pins with session RPCs, not rail-only shortcuts, lega
       ...alice,
       connect: {
         ...alice.connect,
-        client: { ...alice.connect.client, id: "o-macos", mode: "ui" },
+        client: { ...alice.connect.client, id: "aurotrone-macos", mode: "ui" },
         caps: [],
       },
     };
@@ -311,7 +311,7 @@ it("shares ordered sidebar pins with session RPCs, not rail-only shortcuts, lega
       /profile|requester/i,
     );
     await rpc(bob, "users.prefs.set", { entries: { "ui.theme": "dark" } });
-    const preferenceReads = vi.spyOn(stateReads, "executeExistingOStateRead");
+    const preferenceReads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
     try {
       await expect(list(alice, { pinned: true })).resolves.toMatchObject({
         totalCount: 2,

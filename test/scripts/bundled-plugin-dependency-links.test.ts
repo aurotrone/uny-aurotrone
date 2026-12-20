@@ -9,7 +9,7 @@ const { createTempDir } = createScriptTestHarness();
 
 describe("linkSourcePluginDependencies", () => {
   it.each([true, false])("preserves plugin dependencies (checkout host: %s)", (checkoutHost) => {
-    const root = fs.realpathSync(createTempDir("o-plugin-dependency-links-"));
+    const root = fs.realpathSync(createTempDir("aurotrone-plugin-dependency-links-"));
     const plugin = path.join(root, "extensions", "x");
     const modules = path.join(plugin, "node_modules");
     const destination = path.join(root, "dist", "extensions", "x", "node_modules");
@@ -48,7 +48,7 @@ describe("linkSourcePluginDependencies", () => {
   it.each(["optionalDependencies", "peerDependenciesMeta"])(
     "warns for an unavailable declared optional dependency (%s), preserving usable siblings",
     (field) => {
-      const root = fs.realpathSync(createTempDir("o-optional-dependency-link-"));
+      const root = fs.realpathSync(createTempDir("aurotrone-optional-dependency-link-"));
       const plugin = path.join(root, "extensions/x");
       const modules = path.join(plugin, "node_modules");
       const destination = path.join(root, "dist/extensions/x/node_modules");
@@ -79,7 +79,7 @@ describe("linkSourcePluginDependencies", () => {
   );
 
   it("does not hide unknown filesystem corruption for optional dependencies", () => {
-    const root = fs.realpathSync(createTempDir("o-invalid-dependency-link-"));
+    const root = fs.realpathSync(createTempDir("aurotrone-invalid-dependency-link-"));
     const plugin = path.join(root, "extensions/x");
     const modules = path.join(plugin, "node_modules");
     fs.mkdirSync(modules, { recursive: true });

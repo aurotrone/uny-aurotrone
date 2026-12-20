@@ -1,4 +1,4 @@
-import { resolveAgentModelPrimaryValue } from "o/plugin-sdk/provider-onboard";
+import { resolveAgentModelPrimaryValue } from "aurotrone/plugin-sdk/provider-onboard";
 import { describe, expect, it } from "vitest";
 import { getStaticRequestyModelCatalog, REQUESTY_BASE_URL } from "./api.js";
 import { applyRequestyConfig, REQUESTY_DEFAULT_MODEL_REF } from "./onboard.js";

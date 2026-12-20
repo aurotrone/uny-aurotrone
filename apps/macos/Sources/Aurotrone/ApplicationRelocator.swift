@@ -160,7 +160,7 @@ enum ApplicationRelocator {
         "AUROTRONE_REPLACEMENT_SUPERVISOR_LABEL"
     private nonisolated static let replacementSupervisorPlistEnvironmentKey =
         "AUROTRONE_REPLACEMENT_SUPERVISOR_PLIST"
-    nonisolated static let relocationRelaunchArgument = "--o-relocation-relaunch"
+    nonisolated static let relocationRelaunchArgument = "--aurotrone-relocation-relaunch"
 
     static func recommendation(for environment: Environment) -> Recommendation {
         guard !environment.isDebugOrTesting,
@@ -649,7 +649,7 @@ extension ApplicationRelocator {
         let descendantPrefix = bundlePath + "/"
         return CoalescingFSEventsWatcher(
             paths: [parentPath],
-            queue: DispatchQueue(label: "ai.o.app-replacement"),
+            queue: DispatchQueue(label: "ai.aurotrone.app-replacement"),
             shouldNotify: { eventPath, mustScanSubdirectories in
                 let path = comparisonPath(eventPath)
                 if path == bundlePath || path.hasPrefix(descendantPrefix) { return true }
@@ -977,7 +977,7 @@ extension ApplicationRelocator {
             "-c",
             "while /bin/kill -0 \"$1\" 2>/dev/null; do /bin/sleep 0.1; done; " +
                 "shift; exec /usr/bin/open \"$@\"",
-            "o-relocation",
+            "aurotrone-relocation",
             String(processInfo.processIdentifier),
             "-n",
         ]
@@ -1008,7 +1008,7 @@ extension ApplicationRelocator {
             "while /bin/kill -0 \"$1\" 2>/dev/null; do /bin/sleep 0.1; done; " +
                 "/bin/launchctl bootstrap \"$2\" \"$3\" 2>/dev/null || true; " +
                 "/bin/launchctl kickstart \"$4\"",
-            "o-supervisor-restoration",
+            "aurotrone-supervisor-restoration",
             String(processIdentifier),
             domain,
             supervisor.plistURL.path,

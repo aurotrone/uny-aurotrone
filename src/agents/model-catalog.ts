@@ -1,7 +1,7 @@
 import { resolveClaudeFable5ModelIdentity } from "@aurotrone/llm-core";
 import { buildModelCatalogMergeKey } from "@aurotrone/model-catalog-core/model-catalog-refs";
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isDiagnosticFlagEnabled } from "../infra/diagnostic-flags.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { planEffectiveModelCatalogRows } from "../model-catalog/index.js";
@@ -31,7 +31,7 @@ export type BuildPreparedModelCatalogParams = {
   agentDir: string;
   authCredentials: Readonly<AuthStorageData>;
   selectedProfileIds?: ReadonlyMap<string, string>;
-  config: OConfig;
+  config: AurotroneConfig;
   models: ReadonlyArray<Parameters<typeof modelCatalogRowToEntry>[0]>;
   readOnly?: boolean;
   includeProviderPluginAugmentation?: boolean;
@@ -46,7 +46,7 @@ type ManifestModelCatalogCacheEntry = {
   snapshot: PluginMetadataSnapshot;
   rowsBySource: WeakMap<object, ModelCatalogEntry[]>;
 };
-let manifestModelCatalogCache = new WeakMap<OConfig, ManifestModelCatalogCacheEntry>();
+let manifestModelCatalogCache = new WeakMap<AurotroneConfig, ManifestModelCatalogCacheEntry>();
 const loadModelSuppression = createLazyPromise(() => import("./model-suppression.js"));
 const loadProviderApiKeyResolver = createLazyPromise(
   () => import("./models-config.providers.secrets.js"),
@@ -57,7 +57,7 @@ function resetModelCatalogBuilderCacheForTest() {
 }
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
-  Reflect.set(globalThis, Symbol.for("o.modelCatalogTestApi"), {
+  Reflect.set(globalThis, Symbol.for("aurotrone.modelCatalogTestApi"), {
     resetModelCatalogBuilderCacheForTest,
   });
 }
@@ -181,7 +181,7 @@ function createModelCatalogSnapshot(
 }
 
 export function loadManifestModelCatalog(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   workspaceDir?: string;
   fallbackToMetadataScan?: boolean;
   metadataSnapshot?: PluginMetadataSnapshot;
@@ -208,7 +208,7 @@ export function loadManifestModelCatalog(params: {
 
 export function overlayConfiguredModelCatalog(params: {
   catalog: readonly ModelCatalogEntry[];
-  config: OConfig;
+  config: AurotroneConfig;
   workspaceDir?: string;
 }): ModelCatalogEntry[] {
   const models = params.config.models?.mode === "replace" ? [] : [...params.catalog];
@@ -225,7 +225,7 @@ export function overlayConfiguredModelCatalog(params: {
 }
 
 function loadManifestModelCatalogRows(
-  config: OConfig,
+  config: AurotroneConfig,
   snapshot: PluginMetadataSnapshot,
   preparedPlan?: ReturnType<typeof planEffectiveModelCatalogRows>,
 ): ModelCatalogEntry[] {

@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { hostProxy, publicCa, startProxy, useEgressProxyMock } from "./egress.test-support.js";
 import { resolveSecretSentinel } from "./sentinel.js";
 import { inspectSetupSecretMigration } from "./setup-secret-migration.js";
@@ -14,7 +14,7 @@ import { writeSecretStoreEntries } from "./store/secret-store.js";
 const { withSetupSecretEgress } = await import("../plugin-sdk/secret-egress-runtime.js");
 const { proxy, revoke } = useEgressProxyMock();
 const stop = proxy.stop;
-let state: OTestState;
+let state: AurotroneTestState;
 const protectedEntry = (name: string, value: string, ...allowedHosts: string[]) => ({
   name,
   value,
@@ -23,7 +23,7 @@ const protectedEntry = (name: string, value: string, ...allowedHosts: string[]) 
 });
 
 beforeAll(async () => {
-  state = await createOTestState({ prefix: "job-egress-", applyEnv: true });
+  state = await createAurotroneTestState({ prefix: "job-egress-", applyEnv: true });
   await writeSecretStoreEntries({
     scope: { kind: "team" },
     updatedBy: "fixture",
@@ -37,7 +37,7 @@ beforeAll(async () => {
   });
 });
 afterAll(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await state.cleanup();
 });
 

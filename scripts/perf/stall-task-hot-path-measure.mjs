@@ -178,7 +178,7 @@ async function measure(name, count, work) {
   let storeEntries = 0;
   const hook = createHook({
     init(_id, type) {
-      if (type === "OAsyncStore" && getMainThreadTaskName() === name) {
+      if (type === "AurotroneAsyncStore" && getMainThreadTaskName() === name) {
         storeEntries++;
       }
     },

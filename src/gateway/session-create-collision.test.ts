@@ -8,8 +8,8 @@ import {
 } from "../config/sessions/session-accessor.js";
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createGatewaySession } from "./session-create-service.js";
 
 afterEach(() => memorySessionActorOwners.reset());
@@ -17,7 +17,7 @@ afterEach(() => memorySessionActorOwners.reset());
 it.each(["durable", "incognito", "shared durable"] as const)(
   "rejects collisions in %s storage without decoding unrelated durable entries",
   async (collisionStore) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const shared = collisionStore === "shared durable";
       const agentId = shared ? "work" : "main";
       const storePath = shared
@@ -25,7 +25,7 @@ it.each(["durable", "incognito", "shared durable"] as const)(
         : resolveSessionStorePathCore(undefined, { agentId });
       const target = resolveSqliteTargetFromSessionStorePath(storePath, { agentId });
       const readSource = { agentId: target.agentId ?? agentId, path: target.path };
-      const { db } = openOAgentDatabase(readSource);
+      const { db } = openAurotroneAgentDatabase(readSource);
       const key = `agent:${agentId}:dashboard:incognito-collision`;
       const unrelatedLabel = `unrelated-durable-row-must-not-be-decoded-${randomUUID()}`;
       replaceSessionEntrySync(

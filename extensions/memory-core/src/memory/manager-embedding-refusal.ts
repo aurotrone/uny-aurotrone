@@ -1,4 +1,4 @@
-import { asNullableRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export const EMBEDDING_REFUSAL_META_KEY = "memory_embedding_refusal_v1";
 

@@ -1,7 +1,7 @@
-import OKit
+import AurotroneKit
 import SwiftUI
 
-extension OChatComposer {
+extension AurotroneChatComposer {
     /// The composer's primary control. On iOS one button that is Talk, Send or Stop; elsewhere the
     /// iMessage-style Talk affordance while the draft is empty, swapping to Send once the user types.
     @ViewBuilder
@@ -47,9 +47,9 @@ extension OChatComposer {
 
     var stopButtonFill: Color {
         #if os(iOS)
-        OChatTheme.accent
+        AurotroneChatTheme.accent
         #else
-        OChatTheme.danger
+        AurotroneChatTheme.danger
         #endif
     }
 
@@ -57,7 +57,7 @@ extension OChatComposer {
         #if os(iOS)
         CleanChatComposerMetrics.sendFill
         #else
-        self.userAccent ?? OChatTheme.userBubble
+        self.userAccent ?? AurotroneChatTheme.userBubble
         #endif
     }
 
@@ -75,7 +75,7 @@ extension OChatComposer {
         return CleanChatComposerMetrics.sendInk(enabled: self.canSendMessage || self.composerChrome == .full)
         #else
         let disabledInk: Color = self.composerChrome == .full ? .white : .secondary.opacity(0.55)
-        return self.canSendMessage ? OChatTheme.userText(on: self.userAccent) : disabledInk
+        return self.canSendMessage ? AurotroneChatTheme.userText(on: self.userAccent) : disabledInk
         #endif
     }
 
@@ -110,7 +110,7 @@ extension OChatComposer {
             stop: .init(
                 canStop: self.viewModel.hasAbortableRun,
                 isAborting: self.viewModel.isAborting,
-                ink: Color(uiColor: OIOSBrand.danger),
+                ink: Color(uiColor: AurotroneIOSBrand.danger),
                 action: { self.viewModel.abort() }),
             talkControl: self.talkControl,
             sessionKey: self.viewModel.sessionKey,
@@ -196,8 +196,8 @@ struct ChatComposerPrimaryButton: View {
         let disabledFill: Color
         let ink: Color
         let borderOpacity: Double
-        let queueModes: [OChatQueueMode]
-        let action: (OChatQueueMode?) -> Void
+        let queueModes: [AurotroneChatQueueMode]
+        let action: (AurotroneChatQueueMode?) -> Void
     }
 
     struct Stop {
@@ -211,7 +211,7 @@ struct ChatComposerPrimaryButton: View {
     let role: ChatComposerPrimaryRole
     let send: Send
     let stop: Stop
-    let talkControl: OChatTalkControl?
+    let talkControl: AurotroneChatTalkControl?
     let sessionKey: String
     let controlSize: CGFloat
     let visualSize: CGFloat
@@ -298,10 +298,10 @@ struct ChatComposerPrimaryButton: View {
                     switch mode {
                     case .steer:
                         Label("Steer Now", systemImage: "arrow.turn.up.right")
-                            .font(OChatTypography.body)
+                            .font(AurotroneChatTypography.body)
                     case .followup:
                         Label("Queue Next", systemImage: "clock")
-                            .font(OChatTypography.body)
+                            .font(AurotroneChatTypography.body)
                     }
                 }
             }
@@ -382,9 +382,9 @@ struct ChatComposerPrimaryButton: View {
 
     private func symbolFont(for role: ChatComposerPrimaryRole) -> Font {
         switch role {
-        case .talk: OChatTypography.composerPrimaryGlyph
-        case .send: .system(size: OChatTypography.scaled(18), weight: .semibold)
-        case .stop: .system(size: OChatTypography.scaled(17), weight: .semibold)
+        case .talk: AurotroneChatTypography.composerPrimaryGlyph
+        case .send: .system(size: AurotroneChatTypography.scaled(18), weight: .semibold)
+        case .stop: .system(size: AurotroneChatTypography.scaled(17), weight: .semibold)
         }
     }
 
@@ -399,7 +399,7 @@ struct ChatComposerPrimaryButton: View {
     private func fill(for role: ChatComposerPrimaryRole) -> AnyShapeStyle {
         switch role {
         case .talk:
-            AnyShapeStyle(OChatTheme.accent.opacity(self.talkControl?.isGatewayConnected == true ? 1 : 0.4))
+            AnyShapeStyle(AurotroneChatTheme.accent.opacity(self.talkControl?.isGatewayConnected == true ? 1 : 0.4))
         case .send:
             AnyShapeStyle(self.send.isEnabled ? self.send.fill : self.send.disabledFill)
         case .stop:

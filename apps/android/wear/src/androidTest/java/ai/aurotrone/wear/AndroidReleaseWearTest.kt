@@ -1,7 +1,7 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
-import ai.o.releasevalidation.ReleaseValidationUi
-import ai.o.releasevalidation.ReleaseValidationUi.Companion.marker
+import ai.aurotrone.releasevalidation.ReleaseValidationUi
+import ai.aurotrone.releasevalidation.ReleaseValidationUi.Companion.marker
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry

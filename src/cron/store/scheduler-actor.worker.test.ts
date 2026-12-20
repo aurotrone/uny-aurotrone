@@ -4,14 +4,14 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vite
 import { DEFAULT_CRON_MAX_CONCURRENT_RUNS } from "../../config/cron-limits.js";
 import { runWithSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { resolveStaleCronDeliveryError } from "../isolated-agent/delivery-dispatch-policy.js";
 import { projectCronRunHistoryPage } from "../run-history.js";
 import type { CronJob, CronJobPatch } from "../types.js";
@@ -33,8 +33,8 @@ const minute = 60_000;
 const snapshot: CronSchedulerSnapshot = {
   config: { cronEnabled: true, defaultAgentId: "main" },
 };
-let fixture: OTestState;
-let database: ReturnType<typeof openOStateDatabase>;
+let fixture: AurotroneTestState;
+let database: ReturnType<typeof openAurotroneStateDatabase>;
 const active = new Map<string, string>();
 type StartOptions = Partial<CronSchedulerOperations["cron.schedulerStart"]["input"]>;
 type TickInput = Omit<
@@ -52,8 +52,8 @@ const jobSeries = (prefix: string, count: number, due: (index: number) => number
   Array.from({ length: count }, (_, index) => job(`${prefix}-${index}`, due(index)));
 
 beforeAll(async () => {
-  fixture = await createOTestState({ label: "cron-scheduler-actor" });
-  database = openOStateDatabase();
+  fixture = await createAurotroneTestState({ label: "cron-scheduler-actor" });
+  database = openAurotroneStateDatabase();
   ensureCronRunReceiptSchema(database.db);
 });
 
@@ -127,7 +127,7 @@ function finishRun(
 
 function save(storeKey: string, jobs: CronJob[]) {
   withinWorker(() =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       () => saveCronStoreInDatabase(database, storeKey, { version: 1, jobs }),
       { database, path: database.path, env: fixture.env },
     ),
@@ -180,8 +180,8 @@ function storedScheduler(label: string, jobs: CronJob[]) {
     restart: async (atMs: number, options: StartOptions = {}) => {
       stopCronSchedulerInWorker({ storeKey, channelName });
       active.delete(channelName);
-      await closeOStateDatabaseAsync();
-      database = openOStateDatabase();
+      await closeAurotroneStateDatabaseAsync();
+      database = openAurotroneStateDatabase();
       return start(atMs, options);
     },
   };

@@ -10,23 +10,23 @@ import { writeAcpSessionMetaForMigration } from "../acp/runtime/session-meta.js"
 import { noteSessionTranscriptHealth } from "../commands/doctor-session-transcripts.js";
 import { loadSessionTranscriptEvents } from "../config/sessions/session-transcript-events.js";
 import type { SessionAcpMeta } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { migrateLegacyAcpSessionMetadata } from "./state-migrations.acp-session-metadata.js";
 
 it.each(["plugin", "none", "matching", "different", "unbound"] as const)(
   "migrates ACP ownership with %s canonical metadata",
   (currentBinding) =>
-    withOTestState({ label: "acp-owner-import" }, async (state) => {
+    withAurotroneTestState({ label: "acp-owner-import" }, async (state) => {
       const plugin = currentBinding === "plugin";
       const agentId = "ops";
       const sessionId = "session";
       const sessionKey = plugin
         ? "agent:ops:acp:session"
         : "agent:ops:acp:binding:discord:default:af00112233445566";
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           entries: plugin ? { main: {} } : { [agentId]: { workspace: state.workspaceDir } },
         },
@@ -50,7 +50,7 @@ it.each(["plugin", "none", "matching", "different", "unbound"] as const)(
       );
       const databaseKey = buildAcpDatabaseSessionKey(sessionKey, agentId);
       const row = (key = databaseKey) =>
-        selectAcpSessionRow(openOStateDatabase({ env: state.env }).db, key);
+        selectAcpSessionRow(openAurotroneStateDatabase({ env: state.env }).db, key);
       const run = () =>
         migrateLegacyAcpSessionMetadata({
           cfg,

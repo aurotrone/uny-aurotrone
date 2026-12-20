@@ -2,7 +2,7 @@ import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
 import { createChannelIngressDrain } from "../channels/message/ingress-drain.js";
 import { createChannelIngressQueue } from "../channels/message/ingress-queue.js";
 import { readRuntimeConfig } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { DecisionEvaluateOptions } from "../decisions/execution-types.js";
 import {
   createPluginBlobStore,
@@ -135,7 +135,7 @@ export function createPluginRuntimeResolver(state: PluginRegistryState) {
       run: (
         runtime: typeof import("../decisions/runtime.js"),
         registry: PluginRegistry,
-        config: OConfig,
+        config: AurotroneConfig,
         isAdmissible: () => boolean,
       ) => Promise<Evaluation>,
       complete: (
@@ -300,7 +300,7 @@ export function createPluginRuntimeResolver(state: PluginRegistryState) {
         if (prop === "config") {
           const config: PluginRuntime["config"] = getRuntimeProperty();
           const readCurrent = () => runWithPluginScope(() => config.current(), false);
-          function current(options: { clone: true }): OConfig;
+          function current(options: { clone: true }): AurotroneConfig;
           function current(): ReturnType<typeof readCurrent>;
           function current(options?: { clone: true }) {
             return options

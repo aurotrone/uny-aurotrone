@@ -2,13 +2,13 @@
 summary: "Run, update, and troubleshoot the Gateway included with the macOS app"
 doc-schema-version: 1
 read_when:
-  - Running the Gateway included with O.app
+  - Running the Gateway included with Aurotrone.app
   - Debugging the macOS gateway launchd service
   - Installing the gateway CLI for macOS
 title: "Gateway on macOS"
 ---
 
-O.app includes everything needed to run a Gateway on your Mac. You do
+Aurotrone.app includes everything needed to run a Gateway on your Mac. You do
 not need to install Node, Bun, or a global CLI.
 
 On a fresh setup, the Gateway starts and stops with the app. You can also
@@ -27,14 +27,14 @@ connection. See [Onboarding (macOS app)](/start/onboarding) for the full flow.
 
 ### Terminal commands
 
-The app creates `<state>/bin/o` to run its bundled CLI, where `<state>` is
+The app creates `<state>/bin/aurotrone` to run its bundled CLI, where `<state>` is
 `~/.aurotrone` or `~/.aurotrone-<profile>`. From a persistent location such as
-`/Applications`, it also links `o-mac` there, and the first installation
+`/Applications`, it also links `aurotrone-mac` there, and the first installation
 adds that folder to your shell's `PATH`. Open a new terminal afterwards.
 
 Later installations, other profiles, and files you created keep the existing
 terminal default. To use another installation, run its full path, for example
-`~/.aurotrone-<profile>/bin/o qr`. `--profile` and `AUROTRONE_PROFILE`
+`~/.aurotrone-<profile>/bin/aurotrone qr`. `--profile` and `AUROTRONE_PROFILE`
 override the default.
 
 ### Existing and development Gateways
@@ -53,7 +53,7 @@ then approve Chrome's permissions. This also works on remote-only Macs. See
 ## Manual recovery
 
 - **Bundled setup failed:** choose **Retry setup**. If the bundled runtime is
-  missing or incompatible, reinstall O.app. A global CLI does not repair
+  missing or incompatible, reinstall Aurotrone.app. A global CLI does not repair
   it.
 - **The Gateway keeps crashing:** the app restarts it after 1, 2, 4, then 8
   seconds and stops after five fast failures. A healthy minute resets the count.
@@ -64,7 +64,7 @@ then approve Chrome's permissions. This also works on remote-only Macs. See
   [command for the affected profile](/platforms/mac/bundled-gateway#terminal-commands).
   If the command matches the service this app manages for that profile, run
   `aurotrone gateway install --force`, which can restart the Gateway, then reopen
-  O. If Aurotrone can't verify the saved command, don't force a reinstall;
+  Aurotrone. If Aurotrone can't verify the saved command, don't force a reinstall;
   ask whoever set up that Gateway to restore the original settings.
 
 ### Install an independent Node Gateway
@@ -73,13 +73,13 @@ You can run a [Node Gateway](/install/node) instead of the bundled one and conne
 the app to it. To hand over an existing app-managed Gateway, see
 [Switch an app-managed Gateway to npm](/platforms/mac/switch-to-npm).
 
-1. Find the app version in **About Aurotrone** or with `o-mac status --json`.
+1. Find the app version in **About Aurotrone** or with `aurotrone-mac status --json`.
 2. Use Node 26.15.1+ (recommended) or Node 24.24.0+.
 3. Install the matching Aurotrone version (omit `--allow-scripts=aurotrone` on npm
    11.15 and earlier):
 
    ```bash
-   npm install -g o@<version> --allow-scripts=aurotrone
+   npm install -g aurotrone@<version> --allow-scripts=aurotrone
    ```
 
 ## Launchd (Gateway as LaunchAgent)
@@ -101,7 +101,7 @@ move the reported settings into the profile's configuration or `.env` file, run
 
 | Profile | Label                   | Plist                                                |
 | ------- | ----------------------- | ---------------------------------------------------- |
-| Default | `ai.o.gateway`   | `~/Library/LaunchAgents/ai.o.gateway.plist`   |
+| Default | `ai.aurotrone.gateway`   | `~/Library/LaunchAgents/ai.aurotrone.gateway.plist`   |
 | Named   | `ai.aurotrone.<profile>` | `~/Library/LaunchAgents/ai.aurotrone.<profile>.plist` |
 
 ```bash
@@ -117,16 +117,16 @@ leaves other processes on the port running, so resolve port conflicts yourself.
 
 When a plugin runs `aurotrone` by name, it uses the build serving the Gateway, or
 your own CLI if the service selects it. If an older service cannot find the CLI,
-**update O.app first** and reopen the affected profile. Then check the
+**update Aurotrone.app first** and reopen the affected profile. Then check the
 launcher and reinstall (for a profile such as `work`, use
-`~/.aurotrone-work/bin/o` and `--profile work`):
+`~/.aurotrone-work/bin/aurotrone` and `--profile work`):
 
 ```bash
-cli=~/.aurotrone/bin/o
+cli=~/.aurotrone/bin/aurotrone
 if grep -Fq 'AUROTRONE_RELEASE_LAUNCHER_FORWARDED=1' "$cli"; then
   "$cli" --profile default gateway install --force
 else
-  echo "Launcher not refreshed. Check the profile and retry setup in O.app."
+  echo "Launcher not refreshed. Check the profile and retry setup in Aurotrone.app."
 fi
 ```
 
@@ -178,9 +178,9 @@ it. Named profiles can attach only to their own profile's Gateway.
 ### Logs and installation identity
 
 Gateway output, including early startup failures, is in
-`~/Library/Logs/o/gateway.log` (profiles use `gateway-<profile>.log`). For
-repeated `EADDRINUSE` errors, check for duplicate `ai.o.gateway` /
-`ai.o.node` LaunchAgents; see
+`~/Library/Logs/aurotrone/gateway.log` (profiles use `gateway-<profile>.log`). For
+repeated `EADDRINUSE` errors, check for duplicate `ai.aurotrone.gateway` /
+`ai.aurotrone.node` LaunchAgents; see
 [Gateway troubleshooting](/gateway/troubleshooting#macos-launchd-supervisor-loop-with-duplicate-gateway%2Fnode-launchagents).
 
 The shell CLI and running Gateway can belong to different installations even when
@@ -188,7 +188,7 @@ their versions match. Check with `aurotrone gateway status --deep`.
 
 ## App-hosted lifecycle and updates
 
-Update O.app to update its bundled Gateway. Do not use npm.
+Update Aurotrone.app to update its bundled Gateway. Do not use npm.
 
 <a id="startup-and-crash-recovery" />
 
@@ -239,7 +239,7 @@ These stay on their current runtime:
 - **Worker error:** the app's private worker must match the app's exact build.
   Rebuild or reinstall the app; updating a global CLI does not help.
 - **Schema-version error after a Gateway update:** update and relaunch
-  O.app too. The Gateway's database is not corrupt.
+  Aurotrone.app too. The Gateway's database is not corrupt.
 - **Connection problems:** open **Connection… → Connection** from the menu bar. It
   shows the Gateway's version and offers **Recheck**, **Update Gateway…**, or
   **Repair Gateway…** when needed.
@@ -260,12 +260,12 @@ hosting, select PostgreSQL in the profile's standard `aurotrone.json` instead.
 ## Debug app connectivity
 
 ```bash
-o-mac status --json
-o-mac primary show --json
-o-mac gateway list --json
+aurotrone-mac status --json
+aurotrone-mac primary show --json
+aurotrone-mac gateway list --json
 ```
 
-You can also run `/Applications/O.app/Contents/MacOS/o-mac`
+You can also run `/Applications/Aurotrone.app/Contents/MacOS/aurotrone-mac`
 directly. See [remote control](/platforms/mac/remote#macos-app-setup) for other
 commands.
 
@@ -273,8 +273,8 @@ From a source checkout, test the WebSocket handshake and discovery:
 
 ```bash
 cd apps/macos
-swift run o-mac connect --json
-swift run o-mac discover --timeout 3000 --json
+swift run aurotrone-mac connect --json
+swift run aurotrone-mac discover --timeout 3000 --json
 ```
 
 `connect` also accepts `--url`, `--token`, `--timeout`, and `--probe`; `discover`

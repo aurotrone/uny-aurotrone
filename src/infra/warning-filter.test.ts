@@ -23,7 +23,7 @@ function probe(source: string, env: NodeJS.ProcessEnv = {}, runtime = resolveTes
 
 describe("warning filter", () => {
   it("routes only Node's warning printer at WARN across repeated capture setup", () => {
-    const tempDir = tempDirs.make("o-warning-filter-");
+    const tempDir = tempDirs.make("aurotrone-warning-filter-");
     const logFile = path.join(tempDir, "warning.log");
     const marker = "AUROTRONE_WARNING_LEVEL_PROBE";
     const applicationMarker = "AUROTRONE_FORGED_WARNING_PREFIX_ERROR";

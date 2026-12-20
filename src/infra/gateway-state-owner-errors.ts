@@ -17,7 +17,7 @@ export function createGatewayStateProcessOwnerRetiredError(): Error {
 }
 
 export const StateDatabaseAccessError = resolveGlobalSingleton(
-  Symbol.for("o.stateDatabaseAccessError"),
+  Symbol.for("aurotrone.stateDatabaseAccessError"),
   () =>
     class extends Error {
       override name = "StateDatabaseAccessError";
@@ -26,7 +26,7 @@ export const StateDatabaseAccessError = resolveGlobalSingleton(
 export type StateDatabaseAccessError = InstanceType<typeof StateDatabaseAccessError>;
 
 export const GatewayStateOwnerContentionError = resolveGlobalSingleton(
-  Symbol.for("o.gatewayStateOwnerContentionError"),
+  Symbol.for("aurotrone.gatewayStateOwnerContentionError"),
   () =>
     class StateOwnerContentionError extends Error {
       constructor(
@@ -61,7 +61,7 @@ export type GatewayStateOwnerContentionError = InstanceType<
 >;
 
 export const StateDatabaseMaintenanceScopeError = resolveGlobalSingleton(
-  Symbol.for("o.stateDatabaseMaintenanceScopeError"),
+  Symbol.for("aurotrone.stateDatabaseMaintenanceScopeError"),
   () =>
     class extends StateDatabaseAccessError {
       override name = "StateDatabaseMaintenanceScopeError";
@@ -75,7 +75,7 @@ export const StateDatabaseMaintenanceScopeError = resolveGlobalSingleton(
 );
 
 export const StateDatabaseAdmissionPendingError = resolveGlobalSingleton(
-  Symbol.for("o.stateDatabaseAdmissionPendingError"),
+  Symbol.for("aurotrone.stateDatabaseAdmissionPendingError"),
   () =>
     class extends StateDatabaseAccessError {
       constructor(
@@ -90,7 +90,7 @@ export const StateDatabaseAdmissionPendingError = resolveGlobalSingleton(
 );
 
 export const StateDatabaseOfflineMaintenanceError = resolveGlobalSingleton(
-  Symbol.for("o.stateDatabaseOfflineMaintenanceError"),
+  Symbol.for("aurotrone.stateDatabaseOfflineMaintenanceError"),
   () =>
     class extends StateDatabaseAccessError {
       constructor(

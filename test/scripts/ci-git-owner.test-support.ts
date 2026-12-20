@@ -24,7 +24,7 @@ import {
 import {
   preparePerformanceFixture,
   type PerformanceFixtureOptions,
-} from "./o-performance-workflow.test-support.js";
+} from "./aurotrone-performance-workflow.test-support.js";
 
 type Step = {
   name?: string;

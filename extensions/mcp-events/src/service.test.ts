@@ -5,18 +5,18 @@ import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { createChannelIngressDrain } from "o/plugin-sdk/channel-outbound";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type * as Plugin from "o/plugin-sdk/plugin-entry";
+import { createChannelIngressDrain } from "aurotrone/plugin-sdk/channel-outbound";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type * as Plugin from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   OpenAsyncKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
-import * as state from "o/plugin-sdk/plugin-state-test-runtime";
-import * as pluginTest from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { resolvePinnedHostnameWithPolicy } from "o/plugin-sdk/ssrf-runtime";
-import { asOptionalRecord as record } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
+import * as state from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import * as pluginTest from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolvePinnedHostnameWithPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { asOptionalRecord as record } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import plugin, { getMcpEventsDiagnostics } from "../index.js";
 import { createCallbackHandler } from "./http.js";
@@ -25,8 +25,8 @@ import { McpEventsService } from "./service.js";
 import type { QueuedEvent, SubscriptionBinding } from "./state.js";
 import type { EventCron, EventSourceSnapshot, McpEventsDependencies } from "./types.js";
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   resolvePinnedHostnameWithPolicy: vi.fn(async () => ({
     hostname: "receiver.example.com",
     addresses: ["93.184.216.34"],
@@ -107,7 +107,7 @@ describe("MCP Events callback and subscription lifecycle", () => {
   let rejectedDeletes: number;
   let beforeReply: (() => Promise<void>) | undefined;
   let beforeUnsubscribe: (() => void) | undefined;
-  let callback: Plugin.OPluginHttpRouteHandler;
+  let callback: Plugin.AurotronePluginHttpRouteHandler;
 
   function createScheduler(): McpEventsDependencies["scheduler"] {
     const controller = new AbortController();
@@ -147,7 +147,7 @@ describe("MCP Events callback and subscription lifecycle", () => {
   afterAll(async () => promisify(server.close.bind(server))());
   beforeEach(async () => {
     callback = createCallbackHandler(() => current);
-    directory = await mkdtemp(join(tmpdir(), "o-mcp-events-"));
+    directory = await mkdtemp(join(tmpdir(), "aurotrone-mcp-events-"));
     vi.stubEnv("AUROTRONE_STATE_DIR", directory);
     now = epoch;
     authorizationId = 1;
@@ -300,7 +300,7 @@ describe("MCP Events callback and subscription lifecycle", () => {
   afterEach(async () => {
     await current?.stop();
     current = undefined;
-    state.closeOStateDatabaseForTest();
+    state.closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
     await rm(directory, { recursive: true, force: true });
   });
@@ -350,7 +350,7 @@ describe("MCP Events callback and subscription lifecycle", () => {
 
   it("registers a ready callback and reacts to Cron replacement/removal through its real hooks", async () => {
     current = undefined;
-    let registered: Plugin.OPluginServiceV2 | undefined;
+    let registered: Plugin.AurotronePluginServiceV2 | undefined;
     const hooks = vi.fn();
     const api = pluginTest.createTestPluginApi({
       id: "mcp-events",
@@ -376,7 +376,7 @@ describe("MCP Events callback and subscription lifecycle", () => {
       removeStaleJobFamily: async () => 0,
     };
     const scheduler = pluginTest.createTestPluginServiceScheduler();
-    const context: Plugin.OPluginServiceContextV2 = {
+    const context: Plugin.AurotronePluginServiceContextV2 = {
       config: { plugins: { entries: { "mcp-events": { enabled: true, config: deps.config } } } },
       stateDir: directory,
       logger: deps.logger,

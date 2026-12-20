@@ -8,18 +8,18 @@ fi
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-source "$ROOT_DIR/scripts/lib/o-e2e-instance.sh"
+source "$ROOT_DIR/scripts/lib/aurotrone-e2e-instance.sh"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-IMAGE_NAME="$(docker_e2e_resolve_image "o-live-plugin-tool-e2e" AUROTRONE_LIVE_PLUGIN_TOOL_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-live-plugin-tool-e2e" AUROTRONE_LIVE_PLUGIN_TOOL_E2E_IMAGE)"
 DOCKER_TARGET="${AUROTRONE_LIVE_PLUGIN_TOOL_DOCKER_TARGET:-bare}"
 HOST_BUILD="${AUROTRONE_LIVE_PLUGIN_TOOL_HOST_BUILD:-1}"
 PACKAGE_TGZ="${AUROTRONE_CURRENT_PACKAGE_TGZ:-}"
 PROFILE_FILE="${AUROTRONE_LIVE_PLUGIN_TOOL_PROFILE_FILE:-${AUROTRONE_TESTBOX_PROFILE_FILE:-$HOME/.aurotrone-testbox-live.profile}}"
-AGENT_TURN_TIMEOUT_SECONDS="$(o_e2e_read_positive_int_env AUROTRONE_LIVE_PLUGIN_TOOL_TIMEOUT_SECONDS 300)"
-AGENT_OUTPUT_MAX_BYTES="$(o_e2e_read_positive_int_env AUROTRONE_LIVE_PLUGIN_TOOL_AGENT_OUTPUT_MAX_BYTES 1048576)"
-AGENT_OUTPUT_DUMP_BYTES="$(o_e2e_read_nonnegative_int_env AUROTRONE_LIVE_PLUGIN_TOOL_AGENT_OUTPUT_DUMP_BYTES 16384)"
-SESSION_SCAN_MAX_ENTRIES="$(o_e2e_read_positive_int_env AUROTRONE_LIVE_PLUGIN_TOOL_SESSION_SCAN_MAX_ENTRIES 50000)"
+AGENT_TURN_TIMEOUT_SECONDS="$(aurotrone_e2e_read_positive_int_env AUROTRONE_LIVE_PLUGIN_TOOL_TIMEOUT_SECONDS 300)"
+AGENT_OUTPUT_MAX_BYTES="$(aurotrone_e2e_read_positive_int_env AUROTRONE_LIVE_PLUGIN_TOOL_AGENT_OUTPUT_MAX_BYTES 1048576)"
+AGENT_OUTPUT_DUMP_BYTES="$(aurotrone_e2e_read_nonnegative_int_env AUROTRONE_LIVE_PLUGIN_TOOL_AGENT_OUTPUT_DUMP_BYTES 16384)"
+SESSION_SCAN_MAX_ENTRIES="$(aurotrone_e2e_read_positive_int_env AUROTRONE_LIVE_PLUGIN_TOOL_SESSION_SCAN_MAX_ENTRIES 50000)"
 run_log=""
 
 trap 'docker_e2e_cleanup_package_run "${PACKAGE_TGZ:-}" "${run_log:-}"' EXIT
@@ -46,7 +46,7 @@ if [ -f "$PROFILE_FILE" ] && [ -r "$PROFILE_FILE" ]; then
   PROFILE_MOUNT=(-v "$PROFILE_FILE":/home/appuser/.profile:ro)
   PROFILE_STATUS="$PROFILE_FILE"
 fi
-AGENT_TURN_TIMEOUT_SECONDS="$(o_e2e_read_positive_int_env AUROTRONE_LIVE_PLUGIN_TOOL_TIMEOUT_SECONDS "$AGENT_TURN_TIMEOUT_SECONDS")"
+AGENT_TURN_TIMEOUT_SECONDS="$(aurotrone_e2e_read_positive_int_env AUROTRONE_LIVE_PLUGIN_TOOL_TIMEOUT_SECONDS "$AGENT_TURN_TIMEOUT_SECONDS")"
 COMMAND_TIMEOUT="${AUROTRONE_E2E_COMMAND_TIMEOUT:-$((10#$AGENT_TURN_TIMEOUT_SECONDS + 60))s}"
 
 docker_e2e_package_mount_args "$PACKAGE_TGZ"
@@ -71,8 +71,8 @@ if ! docker_e2e_run_with_harness \
   -i "$IMAGE_NAME" bash -s >"$run_log" 2>&1 <<'EOF'; then
 set -euo pipefail
 
-source scripts/lib/o-e2e-instance.sh
-o_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
+source scripts/lib/aurotrone-e2e-instance.sh
+aurotrone_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
 export NPM_CONFIG_PREFIX="$HOME/.npm-global"
 export npm_config_prefix="$NPM_CONFIG_PREFIX"
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
@@ -111,52 +111,52 @@ dump_debug_logs() {
   local status="$1"
   local agent_output_dump_bytes="${AUROTRONE_LIVE_PLUGIN_TOOL_AGENT_OUTPUT_DUMP_BYTES:-16384}"
   echo "Live plugin tool scenario failed with exit code $status" >&2
-  if [ -f /tmp/o-agent.json ]; then
-    echo "--- /tmp/o-agent.json (last ${agent_output_dump_bytes} bytes) ---" >&2
-    tail -c "$agent_output_dump_bytes" /tmp/o-agent.json >&2 || true
+  if [ -f /tmp/aurotrone-agent.json ]; then
+    echo "--- /tmp/aurotrone-agent.json (last ${agent_output_dump_bytes} bytes) ---" >&2
+    tail -c "$agent_output_dump_bytes" /tmp/aurotrone-agent.json >&2 || true
     echo >&2
   fi
-  o_e2e_dump_logs \
-    /tmp/o-install.log \
-    /tmp/o-plugin-install.log \
-    /tmp/o-plugin-enable.log \
-    /tmp/o-plugins-list.json \
-    /tmp/o-plugin-inspect.json \
-    /tmp/o-live-plugin-tool-pack.log \
-    /tmp/o-agent.err
+  aurotrone_e2e_dump_logs \
+    /tmp/aurotrone-install.log \
+    /tmp/aurotrone-plugin-install.log \
+    /tmp/aurotrone-plugin-enable.log \
+    /tmp/aurotrone-plugins-list.json \
+    /tmp/aurotrone-plugin-inspect.json \
+    /tmp/aurotrone-live-plugin-tool-pack.log \
+    /tmp/aurotrone-agent.err
 }
 trap 'status=$?; dump_debug_logs "$status"; exit "$status"' ERR
 
 mkdir -p "$NPM_CONFIG_PREFIX" "$XDG_CACHE_HOME" "$NPM_CONFIG_CACHE"
 chmod 700 "$XDG_CACHE_HOME" "$NPM_CONFIG_CACHE" || true
 
-o_e2e_install_package /tmp/o-install.log
+aurotrone_e2e_install_package /tmp/aurotrone-install.log
 command -v aurotrone >/dev/null
-o_e2e_enable_o_cli_timeout
+aurotrone_e2e_enable_aurotrone_cli_timeout
 
-fixture_dir="$(mktemp -d /tmp/o-live-plugin-tool.XXXXXX)"
+fixture_dir="$(mktemp -d /tmp/aurotrone-live-plugin-tool.XXXXXX)"
 plugin_dir="$fixture_dir/package"
 mkdir -p "$plugin_dir"
 node --disable-warning=ExperimentalWarning scripts/e2e/lib/live-plugin-tool/assertions.mjs write-fixture "$plugin_dir"
 (cd "$plugin_dir" && npm pack --pack-destination "$fixture_dir" --silent) \
-  >/tmp/o-live-plugin-tool-pack.log 2>&1
+  >/tmp/aurotrone-live-plugin-tool-pack.log 2>&1
 plugin_tgzs=()
 while IFS= read -r packed_file; do
   plugin_tgzs+=("$packed_file")
 done < <(find "$fixture_dir" -maxdepth 1 -type f -name '*.tgz' | sort)
 if [ "${#plugin_tgzs[@]}" -ne 1 ]; then
   echo "Expected one packed fixture plugin tarball; found ${#plugin_tgzs[@]}." >&2
-  o_e2e_dump_logs /tmp/o-live-plugin-tool-pack.log
+  aurotrone_e2e_dump_logs /tmp/aurotrone-live-plugin-tool-pack.log
   exit 1
 fi
 plugin_tgz="${plugin_tgzs[0]}"
 
 echo "Installing fixture plugin from npm-pack: $plugin_tgz"
-o_e2e_fixture_plugin_command aurotrone -- plugins install "npm-pack:$plugin_tgz" --force >/tmp/o-plugin-install.log 2>&1
+aurotrone_e2e_fixture_plugin_command aurotrone -- plugins install "npm-pack:$plugin_tgz" --force >/tmp/aurotrone-plugin-install.log 2>&1
 node --disable-warning=ExperimentalWarning scripts/e2e/lib/live-plugin-tool/assertions.mjs configure
-aurotrone plugins enable "$PLUGIN_ID" >/tmp/o-plugin-enable.log 2>&1
-aurotrone plugins list --json >/tmp/o-plugins-list.json
-aurotrone plugins inspect "$PLUGIN_ID" --runtime --json >/tmp/o-plugin-inspect.json
+aurotrone plugins enable "$PLUGIN_ID" >/tmp/aurotrone-plugin-enable.log 2>&1
+aurotrone plugins list --json >/tmp/aurotrone-plugins-list.json
+aurotrone plugins inspect "$PLUGIN_ID" --runtime --json >/tmp/aurotrone-plugin-inspect.json
 node --disable-warning=ExperimentalWarning scripts/e2e/lib/live-plugin-tool/assertions.mjs assert-installed
 
 echo "Running live OpenAI agent turn that must call $TOOL_NAME..."
@@ -167,7 +167,7 @@ aurotrone agent --local \
   --message "Call the tool named ${TOOL_NAME}. Reply with only the exact text returned by that tool. Do not compute, transform, or explain it." \
   --thinking off \
   --timeout "${AUROTRONE_LIVE_PLUGIN_TOOL_TIMEOUT_SECONDS:-300}" \
-  --json >/tmp/o-agent.json 2>/tmp/o-agent.err
+  --json >/tmp/aurotrone-agent.json 2>/tmp/aurotrone-agent.err
 
 node --disable-warning=ExperimentalWarning scripts/e2e/lib/live-plugin-tool/assertions.mjs assert-agent-turn
 

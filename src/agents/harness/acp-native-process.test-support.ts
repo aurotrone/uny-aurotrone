@@ -10,7 +10,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createTestPluginApi } from "../../plugin-sdk/plugin-test-api.js";
 import { createPluginRuntimeMock } from "../../plugin-sdk/plugin-test-runtime.js";
 import { upsertSessionEntry } from "../../plugin-sdk/session-store-runtime.js";
@@ -21,10 +21,10 @@ import {
   restoreActivePluginRegistrySnapshot,
   setActivePluginRegistry,
 } from "../../plugins/runtime.js";
-import type { OPluginDefinition, OPluginService } from "../../plugins/types.js";
+import type { AurotronePluginDefinition, AurotronePluginService } from "../../plugins/types.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { createEmptyAgentDiscoveryStores } from "../embedded-agent-runner/model.js";
 import type { EmbeddedRunAttemptParams } from "../embedded-agent-runner/run/types.js";
@@ -62,8 +62,8 @@ export function useNativeProcessFixture() {
 }
 
 export async function registerNative(
-  state: OTestState,
-  config: OConfig,
+  state: AurotroneTestState,
+  config: AurotroneConfig,
   peerName: "owner-agent.mjs" | "approval-effect-agent.mjs",
   peerOptions: {
     agentArgs?: Partial<Record<(typeof nativeFixtureAgents)[number], readonly string[]>>;
@@ -85,7 +85,7 @@ export async function registerNative(
       `${fixtureReceiptClientSource(peerOptions.receiptEndpoint)}\nexport { sendReceipt };\n`,
     );
   }
-  const { default: plugin } = await loadBundledPluginFacade<{ default: OPluginDefinition }>({
+  const { default: plugin } = await loadBundledPluginFacade<{ default: AurotronePluginDefinition }>({
     pluginId: "acpx",
     artifactBasename: "index.js",
   });
@@ -100,7 +100,7 @@ export async function registerNative(
     ...(peerOptions.allowAlwaysOnly ? ["--allow-always-only"] : []),
     ...(peerOptions.receiptEndpoint ? [`--receipt-module=${receiptModule}`] : []),
   ];
-  let service: OPluginService | undefined;
+  let service: AurotronePluginService | undefined;
   const api = createTestPluginApi({
     id: "acpx",
     config,
@@ -143,8 +143,8 @@ export async function registerNative(
 }
 
 export async function attemptFor(
-  state: OTestState,
-  config: OConfig,
+  state: AurotroneTestState,
+  config: AurotroneConfig,
   agent: string,
   permissionMode?: EmbeddedRunAttemptParams["permissionMode"],
 ) {

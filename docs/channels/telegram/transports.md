@@ -37,7 +37,7 @@ Long polling is the default. Webhook mode is the alternative when an HTTPS ingre
 
     Accounts may share a Gateway route when their webhook secrets differ. Requests matching more than one account are rejected; assign distinct secrets or paths before moving traffic to the Gateway port. Migrated legacy endpoints preserve account selection for accounts that previously shared a secret and path on separate explicit ports.
 
-    Webhook mode validates request guards, the Telegram secret token, and the JSON body, then commits the update to its durable ingress queue before returning an empty `200`. Successful durable adoption includes `x-o-delivery-accepted: durable`; health, routing, authentication, validation, and storage-error responses omit this header. Reverse proxies and host controllers can require the header to distinguish Aurotrone adoption from a generic empty `200` without inferring acceptance from response timing.
+    Webhook mode validates request guards, the Telegram secret token, and the JSON body, then commits the update to its durable ingress queue before returning an empty `200`. Successful durable adoption includes `x-aurotrone-delivery-accepted: durable`; health, routing, authentication, validation, and storage-error responses omit this header. Reverse proxies and host controllers can require the header to distinguish Aurotrone adoption from a generic empty `200` without inferring acceptance from response timing.
 
     After the durable write, Aurotrone claims and processes updates through the core channel-ingress drain (per-chat/per-topic lanes, complete at turn adoption, pre-adoption stall timeout). Slow agent turns do not hold Telegram's delivery ACK.
 
@@ -52,7 +52,7 @@ above; long polling uses this sequence:
 
 1. The polling worker receives a batch of Telegram updates and waits.
 2. Aurotrone transactionally enqueues that response's raw updates in the account-scoped
-   `channel_ingress_events` queue in `state/o.sqlite`.
+   `channel_ingress_events` queue in `state/aurotrone.sqlite`.
 3. After the batch is durable, Aurotrone schedules persistence of its highest update ID
    and acknowledges the worker, allowing polling to continue.
 4. The shared drain processes the queued updates separately. If admission fails,

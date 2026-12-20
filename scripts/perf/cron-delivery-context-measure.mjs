@@ -60,8 +60,8 @@ const hook = registerHooks({
     };
   },
 });
-const agentDb = await import("../../src/state/o-agent-db.js");
-const stateDb = await import("../../src/state/o-state-db.js");
+const agentDb = await import("../../src/state/aurotrone-agent-db.js");
+const stateDb = await import("../../src/state/aurotrone-state-db.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
 const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
@@ -74,7 +74,7 @@ try {
     const count =
       Math.floor(sessions / agents.length) + (agentIndex < sessions % agents.length ? 1 : 0);
     for (let start = 0; start < count; start += 100) {
-      agentDb.runOAgentWriteTransaction(
+      agentDb.runAurotroneAgentWriteTransaction(
         (database) => {
           for (let index = start; index < Math.min(count, start + 100); index++) {
             const key = `agent:${agentId}:${index === 0 ? "main" : `subagent:synthetic-${index}`}`;
@@ -204,7 +204,7 @@ try {
   console.log(JSON.stringify(report));
 } finally {
   hook.deregister();
-  await agentDb.closeOAgentDatabasesAsync();
-  await stateDb.closeOStateDatabaseAsync();
+  await agentDb.closeAurotroneAgentDatabasesAsync();
+  await stateDb.closeAurotroneStateDatabaseAsync();
   await rm(root, { recursive: true, force: true });
 }

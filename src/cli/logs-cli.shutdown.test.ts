@@ -45,7 +45,7 @@ vi.mock("../logging/log-tail.js", () => ({ readConfiguredLogTail: mocks.readTail
 vi.mock("./logs-cli.runtime.js", () => ({
   readSystemdServiceRuntime: mocks.readService,
   execFileUtf8Tail: mocks.readJournal,
-  resolveGatewaySystemdServiceName: () => "o-gateway",
+  resolveGatewaySystemdServiceName: () => "aurotrone-gateway",
 }));
 
 vi.mock("./gateway-rpc.js", async (importOriginal) => ({

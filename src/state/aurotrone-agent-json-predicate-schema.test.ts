@@ -9,25 +9,25 @@ import {
 import { deriveTranscriptPredicateFields } from "../config/sessions/transcript-predicate-fields.js";
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { captureSqliteSchemaFacts } from "../infra/sqlite-schema-admission.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { hasPendingAgentStartupColumns } from "./o-agent-db-additive-columns.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { hasPendingAgentStartupColumns } from "./aurotrone-agent-db-additive-columns.js";
 import {
   AGENT_JSON_PREDICATE_SCHEMA_VERSION,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "./o-agent-db-contract.js";
-import { withAgentDatabaseMaintenanceLease } from "./o-agent-db-maintenance-lease.js";
-import { ensureOAgentDatabaseSchema } from "./o-agent-db-schema.js";
-import type { DB } from "./o-agent-db.generated.js";
-import { removeCanonicalValidationFromHistoricalAgentFixture } from "./o-agent-db.test-support.js";
-import { migrateAgentJsonPredicatesInTransaction } from "./o-agent-json-predicate-schema.js";
+} from "./aurotrone-agent-db-contract.js";
+import { withAgentDatabaseMaintenanceLease } from "./aurotrone-agent-db-maintenance-lease.js";
+import { ensureAurotroneAgentDatabaseSchema } from "./aurotrone-agent-db-schema.js";
+import type { DB } from "./aurotrone-agent-db.generated.js";
+import { removeCanonicalValidationFromHistoricalAgentFixture } from "./aurotrone-agent-db.test-support.js";
+import { migrateAgentJsonPredicatesInTransaction } from "./aurotrone-agent-json-predicate-schema.js";
 import {
   AUROTRONE_AGENT_SCHEMA_V21_SQL,
   restoreEmptyV21StorageForHistoricalFixture,
-} from "./o-agent-schema-v21.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "./o-agent-schema-v24.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "./o-agent-schema-v25.test-support.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
-import { assertOMigrationWitnessPreserved } from "./o-migration-witness.js";
+} from "./aurotrone-agent-schema-v21.test-support.js";
+import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "./aurotrone-agent-schema-v24.test-support.js";
+import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "./aurotrone-agent-schema-v25.test-support.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
+import { assertAurotroneMigrationWitnessPreserved } from "./aurotrone-migration-witness.js";
 import {
   agentWitness as witness,
   expectVersion as expectSchemaVersion,
@@ -42,7 +42,7 @@ function expectVersion(database: DatabaseSync, version = AUROTRONE_AGENT_SCHEMA_
   expectSchemaVersion(database, version);
 }
 function admit(database: DatabaseSync, path: string, env: NodeJS.ProcessEnv, register?: boolean) {
-  return ensureOAgentDatabaseSchema(database, { agentId: "main", path, env, register });
+  return ensureAurotroneAgentDatabaseSchema(database, { agentId: "main", path, env, register });
 }
 function migrateLegacyStore(database: DatabaseSync, pathname: string, env: NodeJS.ProcessEnv) {
   return withAgentDatabaseMaintenanceLease({ env }, async () =>
@@ -113,14 +113,14 @@ describe("agent JSON predicate migration", () => {
       '{"type":"reset","targetId":"prior"}',
       '{"type":"compaction","firstKeptEntryId":"kept"}',
       '{"type":"message","message":{"role":"assistant"}}',
-      '{"type":"custom_message","customType":"o.runtime-context","display":true}',
-      '{"type":"custom","customType":"o.cache-ttl","display":1}',
+      '{"type":"custom_message","customType":"aurotrone.runtime-context","display":true}',
+      '{"type":"custom","customType":"aurotrone.cache-ttl","display":1}',
       '{"type":"message","type":"reset","message":{"role":"user","role":"system"}}',
       '{"type":"message","message":{"role":"toolResult"},"message":{"role":"user"}}',
-      '{"type":"custom","customType":"o.cache-ttl","customType":"o.runtime-context","display":false}',
+      '{"type":"custom","customType":"aurotrone.cache-ttl","customType":"aurotrone.runtime-context","display":false}',
       '{"t\\u0079pe":"message","type":"reset","message":{"role":"user","r\\u006fle":"system"}}',
       '{"type\\u0000suffix":"message","type":"reset","message\\u0000suffix":{"role\\u0000suffix":"user","role":"assistant"}}',
-      '{"customType\\u0000suffix":"o.cache-ttl","customType":"o.runtime-context","display\\u0000suffix":true,"display":false}',
+      '{"customType\\u0000suffix":"aurotrone.cache-ttl","customType":"aurotrone.runtime-context","display\\u0000suffix":true,"display":false}',
       '{"type":"unknown","customType":12,"message":{"role":"unknown"}}',
       '{"type":"message\\u0000","message":{"role":"assistant\\ud800"}}',
       "[]",
@@ -136,7 +136,7 @@ describe("agent JSON predicate migration", () => {
     for (const [index, event] of events.entries()) {
       insertEvent.run(index + 1, event);
     }
-    const compressedEvent = `{"type":"message","type":"custom_message","customType":"o.cache-ttl","customType":"o.runtime-context","display":true,"message":{"role":"user"},"padding":"${"x".repeat(4096)}"}`;
+    const compressedEvent = `{"type":"message","type":"custom_message","customType":"aurotrone.cache-ttl","customType":"aurotrone.runtime-context","display":true,"message":{"role":"user"},"padding":"${"x".repeat(4096)}"}`;
     const compressed = prepareTranscriptPayload(database, compressedEvent, undefined, "UTF-8");
     expect(compressed.event_json).toBeNull();
     expect(compressed.event_zstd).toBeInstanceOf(Uint8Array);
@@ -247,7 +247,7 @@ describe("agent JSON predicate migration", () => {
   it.each([false, true])(
     "preserves stable-v24 transcripts through admission (rollback=%s)",
     async (rollback) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const pathname = state.path("predicates-v24.sqlite");
         using database = new DatabaseSync(pathname);
         seedSchema(database, 24);
@@ -273,7 +273,7 @@ describe("agent JSON predicate migration", () => {
         });
         database.setAuthorizer(null);
         expectVersion(database, rollback ? 24 : AUROTRONE_AGENT_SCHEMA_VERSION);
-        expect(assertOMigrationWitnessPreserved(original, witness(database))).toEqual({
+        expect(assertAurotroneMigrationWitnessPreserved(original, witness(database))).toEqual({
           warnings: [],
         });
         expect(readRow(database, "SELECT event_json FROM transcript_events")?.event_json).toBe(
@@ -285,7 +285,7 @@ describe("agent JSON predicate migration", () => {
           ).toEqual({ navigation_type: null, message_role: null });
           database.exec("DROP INDEX local_cache_updated");
           expect(() =>
-            assertOMigrationWitnessPreserved(original, witness(database)),
+            assertAurotroneMigrationWitnessPreserved(original, witness(database)),
           ).toThrow("Migration changed or lost retained database schema");
           database.exec(`
             CREATE INDEX local_cache_updated ON cache_entries(updated_at);
@@ -319,7 +319,7 @@ describe("agent JSON predicate migration", () => {
         await migrate(outcome);
         const expectedVersion = outcome === "rollback" ? 25 : AGENT_JSON_PREDICATE_SCHEMA_VERSION;
         expectVersion(database, expectedVersion);
-        expect(assertOMigrationWitnessPreserved(original, witness(database))).toEqual({
+        expect(assertAurotroneMigrationWitnessPreserved(original, witness(database))).toEqual({
           warnings: [],
         });
         const columns = readRows(database, "PRAGMA table_info(transcript_events)").map(
@@ -357,7 +357,7 @@ describe("agent outbox sequence migration", () => {
   it.each(["frozen", "restored"] as const)(
     "preserves a v17 outbox through schema admission from %s storage",
     async (source) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const pathname = state.path("outbox-v17.sqlite");
         using database = new DatabaseSync(pathname);
         database.exec(
@@ -414,13 +414,13 @@ describe("agent outbox sequence migration", () => {
   );
 
   it("preserves the previous rowids, payloads and FIFO across migration, vacuum and reopen", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const pathname = state.path("outbox-v26.sqlite");
       {
         using database = new DatabaseSync(pathname);
         database.exec(
           fs.readFileSync(
-            new URL("../../test/fixtures/sqlite/o-agent-schema-v26.sql", import.meta.url),
+            new URL("../../test/fixtures/sqlite/aurotrone-agent-schema-v26.sql", import.meta.url),
             "utf8",
           ),
         );
@@ -438,7 +438,7 @@ describe("agent outbox sequence migration", () => {
         const original = witness(database);
         await migrateLegacyStore(database, pathname, state.env);
         expectVersion(database);
-        expect(assertOMigrationWitnessPreserved(original, witness(database))).toEqual({
+        expect(assertAurotroneMigrationWitnessPreserved(original, witness(database))).toEqual({
           warnings: [],
         });
         database.exec("VACUUM");

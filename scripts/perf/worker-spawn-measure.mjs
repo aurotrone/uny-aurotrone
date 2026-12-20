@@ -14,7 +14,7 @@ import { isMainThread, MessageChannel, parentPort, Worker, workerData } from "no
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const entries = {
   "session-transcript": "src/config/sessions/session-transcript.worker.ts",
-  "o-state-read": "src/state/o-state-read.worker.ts",
+  "aurotrone-state-read": "src/state/aurotrone-state-read.worker.ts",
   "git-operation": "src/infra/git-operation.worker.ts",
   "code-mode-node": "src/agents/code-mode-node.worker.ts",
   "cron-stream-matcher": "src/gateway/cron-stream-matcher.worker.ts",
@@ -327,11 +327,11 @@ if (!isMainThread) {
         remainingRows: 100,
       };
     }
-    if (name === "o-state-read") {
+    if (name === "aurotrone-state-read") {
       return {
         command: { type: "admit" },
         checkFreshAdmission: false,
-        databasePath: path.join(state, "o.db"),
+        databasePath: path.join(state, "aurotrone.db"),
         location: state,
         context: { environment },
       };
@@ -357,10 +357,10 @@ if (!isMainThread) {
     }
     const bytes = Buffer.from(
       JSON.stringify({
-        __oCatalog: [],
-        __oNamespaces: [],
-        __oApiFiles: [],
-        __oSwarmEnabled: false,
+        __aurotroneCatalog: [],
+        __aurotroneNamespaces: [],
+        __aurotroneApiFiles: [],
+        __aurotroneSwarmEnabled: false,
       }),
     );
     const initialization = new SharedArrayBuffer(bytes.length);
@@ -417,7 +417,7 @@ if (!isMainThread) {
       assert.equal(reply.value.json, "8128");
     } else {
       assert.equal(reply.ok, true, JSON.stringify(reply));
-      if (name === "o-state-read") {
+      if (name === "aurotrone-state-read") {
         assert.equal(reply.type, "admit");
       } else if (name === "git-operation") {
         assert.equal(reply.value.headBranch, "main");
@@ -433,20 +433,20 @@ if (!isMainThread) {
     if (name === "session-transcript-reconcile" && !releaseTask) {
       Object.assign(process.env, environment);
       reconcile ??= await Promise.all([
-        import("../../src/state/o-agent-db-lease.js"),
-        import("../../src/state/o-state-db.js"),
-        import("../../src/state/o-state-worker-context.js"),
+        import("../../src/state/aurotrone-agent-db-lease.js"),
+        import("../../src/state/aurotrone-state-db.js"),
+        import("../../src/state/aurotrone-state-worker-context.js"),
         import("../../src/config/sessions/session-accessor.sqlite-worker-coordination.js"),
       ]);
       const [lease, database, contextOwner, coordinationOwner] = reconcile;
       const agentPath = path.join(state, "agents", "benchmark", "agent.sqlite");
-      const leaseId = lease.claimOAgentDatabaseLease({
+      const leaseId = lease.claimAurotroneAgentDatabaseLease({
         agentId: "benchmark",
         path: agentPath,
         env: environment,
       });
-      database.closeOStateDatabase();
-      const context = contextOwner.captureOStateWorkerContext({ env: environment });
+      database.closeAurotroneStateDatabase();
+      const context = contextOwner.captureAurotroneStateWorkerContext({ env: environment });
       return await coordinationOwner.withSqliteWorkerLifecycleCoordination(
         context,
         `worker-spawn:${leaseId}`,
@@ -469,7 +469,7 @@ if (!isMainThread) {
           );
           assert.equal(
             database
-              .openOStateDatabase({ env: environment })
+              .openAurotroneStateDatabase({ env: environment })
               .db.prepare("SELECT lease_id FROM agent_database_leases WHERE lease_id = ?")
               .get(leaseId),
             undefined,
@@ -567,7 +567,7 @@ if (!isMainThread) {
     );
     try {
       const coldResult = await cold.promise;
-      worker.postMessage({ type: "o.worker-task-port", port: channel.port2 }, [
+      worker.postMessage({ type: "aurotrone.worker-task-port", port: channel.port2 }, [
         channel.port2,
       ]);
       await ready.promise;
@@ -702,7 +702,7 @@ if (!isMainThread) {
       );
     }
   } finally {
-    await reconcile?.[1].closeOStateDatabaseAsync();
+    await reconcile?.[1].closeAurotroneStateDatabaseAsync();
     fs.rmSync(scratch, { recursive: true, force: true });
   }
 }

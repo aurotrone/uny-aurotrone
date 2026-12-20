@@ -32,7 +32,7 @@ const pluginManifest = (name: string, packageVersion: string) => ({
   version: packageVersion,
   dependencies: { "fixture-dependency": "1.0.0" },
   aurotrone: {
-    build: { oVersion: packageVersion, bundledDist: false },
+    build: { aurotroneVersion: packageVersion, bundledDist: false },
     compat: { pluginApi: ">=2026.10.5" },
     schemaVersions: { state: 1, agent: 1 },
   },
@@ -76,7 +76,7 @@ async function fixture() {
   }
   const manifest = path.join(registry, "prepublish-plugin-registry.json");
   json(manifest, {
-    schema: "o.prepublish-plugin-registry/v1",
+    schema: "aurotrone.prepublish-plugin-registry/v1",
     schemaVersion: 1,
     sourceSha,
     candidateVersion: version,
@@ -142,13 +142,13 @@ it.skipIf(process.platform === "win32")(
 set -euo pipefail
 exec 3>&1
 source scripts/e2e/lib/prepublish-plugin-registry.sh
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 phase() { shift; "$@"; }
 prepare_candidate_tarball() { :; }
-o_e2e_fixture_plugin_command() { printf '%s\n' "$*" >>"$ARTIFACT_ROOT/restart-plugin-selectors.log"; }
+aurotrone_e2e_fixture_plugin_command() { printf '%s\n' "$*" >>"$ARTIFACT_ROOT/restart-plugin-selectors.log"; }
 COMMAND_TIMEOUT=10s
 candidate_version=${version}
-candidate_tarball="$AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR/o.tgz"
+candidate_tarball="$AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR/aurotrone.tgz"
 restart_registry_pid=""
 trap 'kill "$restart_registry_pid" 2>/dev/null || true; wait 2>/dev/null || true' EXIT
 ${prepare}
@@ -171,7 +171,7 @@ for (const name of ["@aurotrone/codex", "@aurotrone/discord", "@aurotrone/whatsa
     assert.equal(response.status, 200, name + "@" + version + " must converge");
     const metadata = await response.json();
     assert.equal(metadata.version, version);
-    assert.equal(metadata.o.build.oVersion, version);
+    assert.equal(metadata.aurotrone.build.aurotroneVersion, version);
     const archive = await fetch(metadata.dist.tarball);
     assert.equal(archive.status, 200);
     const file = path.join(root, name.split("/").at(-1) + "-" + version + ".tgz");
@@ -179,7 +179,7 @@ for (const name of ["@aurotrone/codex", "@aurotrone/discord", "@aurotrone/whatsa
   }
 }
 const redirected = await fetch(
-  "https://registry.npmjs.org/%40o%2Fdiscord/2026.10.6-first-hop.0",
+  "https://registry.npmjs.org/%40aurotrone%2Fdiscord/2026.10.6-first-hop.0",
 );
 assert.equal(redirected.status, 200, "public npm diagnostics must use the synthetic cohort");
 assert.equal((await redirected.json()).version, "2026.10.6-first-hop.0");
@@ -232,7 +232,7 @@ NODE
           name: "@aurotrone/" + id,
           sourceVersion: version,
           targetVersion: futureVersion,
-          sourceSha256: sealed.get(path.join(registry, "o-" + id + ".tgz")),
+          sourceSha256: sealed.get(path.join(registry, "aurotrone-" + id + ".tgz")),
           targetSha256: hash(output),
           members: {
             changes: [
@@ -262,7 +262,7 @@ it.skipIf(process.platform === "win32")(
         [
           "scripts/e2e/lib/update-first-hop-package-fixtures.mjs",
           "future-runtime-tarball",
-          path.join(registry, "o-" + id + ".tgz"),
+          path.join(registry, "aurotrone-" + id + ".tgz"),
           output,
         ],
         { encoding: "utf8", env: { PATH: process.env.PATH, TMPDIR: root } },

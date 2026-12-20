@@ -1,10 +1,10 @@
 import {
   defineBundledChannelEntry,
-  type OPluginApi,
-} from "o/plugin-sdk/channel-entry-contract";
+  type AurotronePluginApi,
+} from "aurotrone/plugin-sdk/channel-entry-contract";
 import { registerReefCliMetadata } from "./cli-metadata.js";
 
-function registerReefFullRuntime(api: OPluginApi): void {
+function registerReefFullRuntime(api: AurotronePluginApi): void {
   api.registerCommand({
     name: "reef",
     description: "Manage Reef friends and owner review approvals",

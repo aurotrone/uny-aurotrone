@@ -129,7 +129,7 @@ it("releases decoded tree entries while their encoded worker operation is pendin
         type: "workspace.manifest.parse",
         input: { raw: new TextEncoder().encode(JSON.stringify({ version: 1, baseCommit: null, entries: [] })) },
       });
-      const pool = globalThis[Symbol.for("o.gitOperations")].workspace;
+      const pool = globalThis[Symbol.for("aurotrone.gitOperations")].workspace;
       const deferred = Promise.withResolvers();
       let submitted;
       // Hold execution after real broker admission so collection is independent of filesystem speed.

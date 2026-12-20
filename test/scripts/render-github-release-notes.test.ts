@@ -15,7 +15,7 @@ import {
 } from "../../scripts/render-github-release-notes.mts";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
-const repository = "o/o";
+const repository = "aurotrone/aurotrone";
 const tag = "v2026.7.1-beta.3";
 const version = "2026.7.1";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -47,12 +47,12 @@ function verifyNotes(
 }
 
 function releaseRepo() {
-  const rootDir = tempDirs.make("o-release-render-");
+  const rootDir = tempDirs.make("aurotrone-release-render-");
   const git = (...args: string[]) =>
     execFileSync("git", args, { cwd: rootDir, encoding: "utf8" }).trim();
   git("init", "-q");
   git("config", "user.name", "Release Fixture");
-  git("config", "user.email", "release-fixture@o.invalid");
+  git("config", "user.email", "release-fixture@aurotrone.invalid");
   git("config", "commit.gpgsign", "false");
   const commit = () => {
     git("add", ".");
@@ -83,7 +83,7 @@ describe("GitHub release-note rendering", () => {
   it("refuses docs-mirror source in the initial renderer", () => {
     expect(() =>
       renderNotes(
-        `## ${version}\n\n<!-- o-docs-mirror-v1 {} -->\n\nPublished reader prose.\n`,
+        `## ${version}\n\n<!-- aurotrone-docs-mirror-v1 {} -->\n\nPublished reader prose.\n`,
       ),
     ).toThrow("docs-publication renderer");
   });
@@ -111,10 +111,10 @@ describe("GitHub release-note rendering", () => {
     expect(splitBody).not.toContain("Uncommitted drift");
     expect(legacyBody).toContain(`/blob/${tag}/CHANGELOG.md#complete-contribution-record`);
     expect(splitBody).toContain(
-      `/blob/${tag}/CHANGELOG.md${version}.md#complete-contribution-record`,
+      `/blob/${tag}/CHANGELOG/records/${version}.md#complete-contribution-record`,
     );
     expect(splitBody).toBe(
-      legacyBody.replace("/CHANGELOG.md#", `/CHANGELOG.md${version}.md#`),
+      legacyBody.replace("/CHANGELOG.md#", `/CHANGELOG/records/${version}.md#`),
     );
   });
 

@@ -5,14 +5,14 @@ import { getAdmittedSqlSchemaFacts } from "../infra/sqlite-schema-facts.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { notifyListeners, registerListener } from "../shared/listeners.js";
-import { isStateSchemaVersionAtLeast } from "./o-state-db-admission.js";
-import type { OStateDatabaseReadAdmission } from "./o-state-db-async-lifecycle.js";
+import { isStateSchemaVersionAtLeast } from "./aurotrone-state-db-admission.js";
+import type { AurotroneStateDatabaseReadAdmission } from "./aurotrone-state-db-async-lifecycle.js";
 import {
-  captureOStateDatabaseReadAdmission,
-  registerOStateDatabaseLifecycleListener,
-  registerOStateDatabaseAsyncResource,
-} from "./o-state-db-cache.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
+  captureAurotroneStateDatabaseReadAdmission,
+  registerAurotroneStateDatabaseLifecycleListener,
+  registerAurotroneStateDatabaseAsyncResource,
+} from "./aurotrone-state-db-cache.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
 import {
   prepareProfileAuthorityRead,
   readProfileAuthority,
@@ -48,7 +48,7 @@ type ProfileAuthorityBinding = (() => boolean) & {
   readonly transferable: ProfileAuthorityDescriptor;
 };
 type ProfileAuthorityStore = {
-  admission: OStateDatabaseReadAdmission;
+  admission: AurotroneStateDatabaseReadAdmission;
   identityKey: string;
   lifetime: { revision: BigInt64Array<SharedArrayBuffer>; epoch: bigint };
   generation: Int32Array<SharedArrayBuffer>;
@@ -84,7 +84,7 @@ function isAuthorityStoreCurrent(store: ProfileAuthorityStore): boolean {
   return changes.authorityStores.get(store.admission.coordinationKey) === store;
 }
 
-function authorityStore(admission: OStateDatabaseReadAdmission): ProfileAuthorityStore {
+function authorityStore(admission: AurotroneStateDatabaseReadAdmission): ProfileAuthorityStore {
   let store = changes.authorityStores.get(admission.coordinationKey);
   if (store && !isAuthorityStoreCurrent(store)) {
     store = undefined;
@@ -128,16 +128,16 @@ function observeAuthorityLifecycle(): void {
     return;
   }
   changes.authorityLifecycleRegistered = true;
-  registerOStateDatabaseAsyncResource({
+  registerAurotroneStateDatabaseAsyncResource({
     async close(identity) {
       retireAuthorityStores(identity?.key);
     },
   });
-  registerOStateDatabaseLifecycleListener((event) => {
+  registerAurotroneStateDatabaseLifecycleListener((event) => {
     if (event.kind === "opened") {
       changes.authorityHandles.set(
         event.database.db,
-        authorityStore(captureOStateDatabaseReadAdmission(event.database.path)),
+        authorityStore(captureAurotroneStateDatabaseReadAdmission(event.database.path)),
       );
     } else if (event.identity) {
       retireAuthorityStores(event.identity.key);
@@ -191,7 +191,7 @@ function authorityDescriptor(
 }
 
 function authorityBinding(
-  admission: OStateDatabaseReadAdmission,
+  admission: AurotroneStateDatabaseReadAdmission,
   store: ProfileAuthorityStore,
   descriptor: ProfileAuthorityDescriptor,
 ): ProfileAuthorityBinding {
@@ -244,7 +244,7 @@ export function publishUserProfileModelAccountLinksChange(
 }
 
 export function captureUserProfileModelAccountLinksAuthority(
-  admission: OStateDatabaseReadAdmission,
+  admission: AurotroneStateDatabaseReadAdmission,
   profileId: string,
 ): ProfileAuthorityBinding {
   observeAuthorityLifecycle();
@@ -316,7 +316,7 @@ function fenceAuthorityEntries(
 }
 
 export function fenceUserProfileModelAccountLinks(
-  admission: OStateDatabaseReadAdmission,
+  admission: AurotroneStateDatabaseReadAdmission,
   profileId: string,
 ): { settle: (known: boolean) => void } {
   observeAuthorityLifecycle();
@@ -397,7 +397,7 @@ function publishAuthorityStoreChange(
 }
 
 export function fenceUserProfileMutationAuthority(
-  admission: OStateDatabaseReadAdmission,
+  admission: AurotroneStateDatabaseReadAdmission,
   changed: UserProfileMutationChanges,
 ): { settle: (known: boolean) => void } {
   observeAuthorityLifecycle();
@@ -427,7 +427,7 @@ export function fenceUserProfileMutationAuthority(
 }
 
 export async function captureUserProfileAuthorityRead(
-  admission: OStateDatabaseReadAdmission,
+  admission: AurotroneStateDatabaseReadAdmission,
   subject?: string,
   dependency: "authority" | "identity" = "authority",
 ) {

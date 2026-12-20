@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 const { tryLoadActivatedBundledPluginPublicSurfaceModuleMock } = vi.hoisted(() => ({
   tryLoadActivatedBundledPluginPublicSurfaceModuleMock: vi.fn(
     async ({ artifactBasename, dirName }: { artifactBasename: string; dirName: string }) => {
       if (dirName === "mattermost" && artifactBasename === "gateway-auth-api.js") {
         return {
-          resolveGatewayAuthBypassPaths: ({ cfg }: { cfg: OConfig }) => [
+          resolveGatewayAuthBypassPaths: ({ cfg }: { cfg: AurotroneConfig }) => [
             cfg.channels?.mattermost?.commands?.callbackPath,
             "",
             null,

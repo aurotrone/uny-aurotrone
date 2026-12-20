@@ -30,7 +30,7 @@ import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import { withCommandProcessScope } from "../process/exec-spawn.js";
 import { defaultRuntime } from "../runtime.js";
 import * as databaseBackup from "../snapshot/database-backup.js";
-import { OAgentDatabaseLeaseActiveError } from "../state/o-agent-db-lease.js";
+import { AurotroneAgentDatabaseLeaseActiveError } from "../state/aurotrone-agent-db-lease.js";
 import { beginDoctorMaintenance } from "./doctor-maintenance.js";
 import * as nocow from "./doctor-sqlite-nocow.js";
 
@@ -228,7 +228,7 @@ it.each([
   "joins database $phase workers before releasing state custody ($cleanup)",
   async ({ phase, cleanup }) => {
     const barrier = cleanupBarrier();
-    const databaseGenerations = { "/synthetic/doctor-state/state/o.sqlite": null };
+    const databaseGenerations = { "/synthetic/doctor-state/state/aurotrone.sqlite": null };
     let reads = 0;
     vi.spyOn(updateState, "readUpdateDatabaseGenerationPairIsolated").mockImplementation(
       async () => {
@@ -374,7 +374,7 @@ it("preserves caller cancellation after a settled maintenance inspection", async
     };
   });
   boundary.gatewayAcquire.mockImplementation(() => {
-    throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/o.sqlite");
+    throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/aurotrone.sqlite");
   });
   await expect(withCommandProcessScope(() => begin(), controller.signal)).rejects.toBe(cancelled);
   expectCalls(1, "stop");
@@ -494,7 +494,7 @@ it("waits for the stopped Gateway to release lifecycle ownership", async () => {
   const acquire = boundary.gatewayAcquire.getMockImplementation()!;
   boundary.gatewayAcquire.mockImplementation(() => {
     if (ticks < 3) {
-      throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/o.sqlite");
+      throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/aurotrone.sqlite");
     }
     return acquire();
   });
@@ -557,10 +557,10 @@ it("restores a stopped service when post-stop ownership admission exceeds the pa
   const acquire = boundary.gatewayAcquire.getMockImplementation()!;
   boundary.gatewayAcquire
     .mockImplementationOnce(() => {
-      throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/o.sqlite");
+      throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/aurotrone.sqlite");
     })
     .mockImplementationOnce(() => {
-      throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/o.sqlite");
+      throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/aurotrone.sqlite");
     })
     .mockImplementationOnce(acquire);
   boundary.sleep.mockImplementation(async () => {
@@ -601,7 +601,7 @@ it("restores a service after state ownership fails without retaining a partial m
       };
     })
     .mockImplementationOnce(() => {
-      throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/o.sqlite");
+      throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/aurotrone.sqlite");
     });
   boundary.ownerAssert.mockImplementation(() => {
     throw new Error("state ownership changed before repair");
@@ -636,7 +636,7 @@ it.each(["acquired", "native-revoked", "install-drift"] as const)(
     const acquire = boundary.gatewayAcquire.getMockImplementation()!;
     boundary.gatewayAcquire.mockImplementation(() => {
       if (ticks < 2) {
-        throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/o.sqlite");
+        throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/aurotrone.sqlite");
       }
       gatewayHeld = true;
       return {
@@ -706,7 +706,7 @@ it.each([false, true])(
       parked ? undefined : { state: "live", mode: "supervised" },
     );
     boundary.gatewayAcquire.mockImplementation(() => {
-      throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/o.sqlite");
+      throw new GatewayStateOwnerContentionError("/synthetic/doctor-state/state/aurotrone.sqlite");
     });
     boundary.sleep.mockImplementation(async (ms: number) => {
       expect(parked).toBe(true);
@@ -823,7 +823,7 @@ it("does not use an empty external lease observation to bypass coordinator conte
 it("rechecks external leases under the process owner after an empty observation", async () => {
   boundary.external.mockReturnValue(true);
   boundary.lease.mockImplementation(() => {
-    throw new OAgentDatabaseLeaseActiveError(privateCause);
+    throw new AurotroneAgentDatabaseLeaseActiveError(privateCause);
   });
   const refusal: unknown = await begin().catch((error: unknown) => error);
   expect(collectUpdateDoctorFailureFacts(refusal)).toEqual([leaseFact]);
@@ -843,7 +843,7 @@ it.each(["unknown", "unreadable"] as const)(
     const cause =
       schema === "unknown"
         ? Object.assign(new Error(privateCause), {
-            name: "OAgentDatabaseLeaseActiveError",
+            name: "AurotroneAgentDatabaseLeaseActiveError",
             code: leaseCode,
           })
         : new Error("synthetic unreadable schema");
@@ -854,7 +854,7 @@ it.each(["unknown", "unreadable"] as const)(
         indeterminate: [
           {
             kind: "state",
-            path: "/synthetic/doctor-state/state/o.sqlite",
+            path: "/synthetic/doctor-state/state/aurotrone.sqlite",
             reason: "not a database",
           },
         ],
@@ -885,7 +885,7 @@ it.each(["unknown", "unreadable"] as const)(
 );
 
 it("carries an actual typed lease refusal through Doctor IPC, finalization and public projection", async () => {
-  const cause = new OAgentDatabaseLeaseActiveError(privateCause);
+  const cause = new AurotroneAgentDatabaseLeaseActiveError(privateCause);
   fail("lease", cause);
   const refusal: unknown = await begin().catch((error: unknown) => error);
   expect(refusal).toBeInstanceOf(UpdateDoctorError);
@@ -899,7 +899,7 @@ it("carries an actual typed lease refusal through Doctor IPC, finalization and p
 
   const facts = collectUpdateDoctorFailureFacts(refusal);
   expect(facts).toEqual([leaseFact]);
-  vi.stubEnv("AUROTRONE_TMP_DIR", tempDirs.make("o-typed-refusal-"));
+  vi.stubEnv("AUROTRONE_TMP_DIR", tempDirs.make("aurotrone-typed-refusal-"));
   const resultPath = createUpdatePostInstallDoctorResultPath();
   await writeUpdatePostInstallDoctorResult({
     resultPath,
@@ -951,7 +951,7 @@ it("carries an actual typed lease refusal through Doctor IPC, finalization and p
 });
 
 it("retains the typed refusal and restoration failure in the aggregate", async () => {
-  const cause = new OAgentDatabaseLeaseActiveError(privateCause);
+  const cause = new AurotroneAgentDatabaseLeaseActiveError(privateCause);
   const restore = new Error("synthetic restoration failure");
   fail("lease", cause);
   boundary.resume.mockRejectedValue(restore);
@@ -969,7 +969,7 @@ it("retains the typed refusal and restoration failure in the aggregate", async (
 
 it("does not settle a typed refusal while command cleanup remains uncertain", async () => {
   const barrier = cleanupBarrier();
-  const cause = new OAgentDatabaseLeaseActiveError(privateCause);
+  const cause = new AurotroneAgentDatabaseLeaseActiveError(privateCause);
   boundary.lease.mockImplementation(() => {
     barrier.retain();
     throw cause;

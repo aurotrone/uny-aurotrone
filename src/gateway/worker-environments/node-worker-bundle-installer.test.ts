@@ -16,7 +16,7 @@ const node = createNodeWorkerBundleTestNode();
 const artifact = {
   install: "bundle" as const,
   bundleHash: "a".repeat(64),
-  oVersion: "2026.8.1",
+  aurotroneVersion: "2026.8.1",
   protocolFeatures: [],
   tarballBytes: 123,
   tarballSha256: "b".repeat(64),
@@ -25,7 +25,7 @@ const artifact = {
 
 const receipt = {
   bundleHash: artifact.bundleHash,
-  oVersion: artifact.oVersion,
+  aurotroneVersion: artifact.aurotroneVersion,
   protocolFeatures: artifact.protocolFeatures,
 };
 

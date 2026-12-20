@@ -5,8 +5,8 @@ import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { writeConfigMachineState } from "./config-machine-state-write.js";
 import { readConfigMachineState } from "./config-machine-state.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { openOStateDatabase } from "./o-state-db.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 import { hashSqliteSchema } from "./sqlite-schema-shape.test-support.js";
 
 const directories = useAutoCleanupTempDirTracker((cleanup) =>
@@ -21,7 +21,7 @@ it("creates current state without historical DDL and preserves its first write o
   const sql = observeHostDataSql();
   let database;
   try {
-    database = openOStateDatabase(options);
+    database = openAurotroneStateDatabase(options);
     expect(sql.queries.filter((query) => /\bDROP\s+(?:TABLE|INDEX)\b/iu.test(query))).toEqual([]);
   } finally {
     sql.restore();
@@ -40,7 +40,7 @@ it("creates current state without historical DDL and preserves its first write o
   writeConfigMachineState("fresh.retained", { value: "first write" }, options);
   expect(readConfigMachineState("fresh.retained", options)).toEqual({ value: "first write" });
   await closeStateDatabaseForTest();
-  const reopened = openOStateDatabase(options);
+  const reopened = openAurotroneStateDatabase(options);
   expect(hashSqliteSchema(requireNativeSqliteDatabase(reopened.db))).toBe(schema);
   expect(readConfigMachineState("fresh.retained", options)).toEqual({ value: "first write" });
 });

@@ -12,7 +12,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let fixtureRoot: string;
 let extensionsRoot: string;
 beforeEach(() => {
-  fixtureRoot = tempDirs.make("o-docker-plugin-selection-");
+  fixtureRoot = tempDirs.make("aurotrone-docker-plugin-selection-");
   extensionsRoot = path.join(fixtureRoot, "extensions");
   fs.mkdirSync(extensionsRoot);
 });
@@ -33,7 +33,7 @@ function writePlugin(
   fs.mkdirSync(pluginDir, { recursive: true });
   writeJson(path.join(pluginDir, "package.json"), { name: dirName, ...pkg });
   if (manifest) {
-    writeJson(path.join(pluginDir, "o.plugin.json"), manifest);
+    writeJson(path.join(pluginDir, "aurotrone.plugin.json"), manifest);
   }
 }
 

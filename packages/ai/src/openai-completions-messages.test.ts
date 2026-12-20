@@ -398,7 +398,7 @@ describe("convertMessages relocatable region", () => {
     const notice = [
       "<!-- aurotrone:attempt:PERMISSION -->",
       "Permissions changed. Inspect interrupted actions; do not repeat completed ones.",
-      "<!-- /o:attempt:PERMISSION -->",
+      "<!-- /aurotrone:attempt:PERMISSION -->",
     ].join("\n");
     const context: Context = {
       systemPrompt: `Stable prefix${marked("Runtime: session=alpha")}\n${notice}`,

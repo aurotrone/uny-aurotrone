@@ -8,7 +8,7 @@ import { resolveChannelDefaultAccountId } from "../channels/plugins/helpers.js";
 import { getChannelPlugin } from "../channels/plugins/index.js";
 import { resolveSessionThreadInfo } from "../channels/plugins/session-conversation.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SessionDeliveryRoute } from "../infra/session-delivery-queue.records.js";
 import type { UpdateRunRecord } from "../infra/update-run-record.js";
 import { recordUpdateRunVerificationAsync as recordUpdateRunVerification } from "../infra/update-run-write.async.js";
@@ -45,14 +45,14 @@ type NoticeTarget =
     })
   | Exclude<NoticeDestination, { kind: "route" }>;
 
-function resolveUpdateNoticeAccount(cfg: OConfig, route: SessionDeliveryRoute): string {
+function resolveUpdateNoticeAccount(cfg: AurotroneConfig, route: SessionDeliveryRoute): string {
   const plugin = route.accountId ? undefined : getChannelPlugin(route.channel);
   return normalizeAccountId(
     route.accountId ?? (plugin ? resolveChannelDefaultAccountId({ plugin, cfg }) : undefined),
   );
 }
 
-function isUpdateNoticeSendEnabled(cfg: OConfig, route: SessionDeliveryRoute): boolean {
+function isUpdateNoticeSendEnabled(cfg: AurotroneConfig, route: SessionDeliveryRoute): boolean {
   const channel = asOptionalRecord(cfg.channels?.[route.channel]);
   const accountId = resolveUpdateNoticeAccount(cfg, route);
   const account = asOptionalRecord(
@@ -76,7 +76,7 @@ function isUpdateNoticeSendEnabled(cfg: OConfig, route: SessionDeliveryRoute): b
 }
 
 async function prepareUpdateNoticeOwner(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   route: SessionDeliveryRoute,
   env?: NodeJS.ProcessEnv,
 ) {
@@ -119,7 +119,7 @@ async function prepareUpdateNoticeOwner(
 }
 
 async function prepareUpdateRunNoticeTarget(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   target: NoticeDestination,
   env?: NodeJS.ProcessEnv,
 ): Promise<NoticeTarget> {
@@ -145,7 +145,7 @@ async function prepareUpdateRunNoticeTarget(
 }
 
 export function authorizeUpdateRunNoticeTarget(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   target: NoticeTarget,
 ): NoticeTarget {
   if (target.kind === "route" && !isUpdateNoticeSendEnabled(cfg, target.route)) {
@@ -175,7 +175,7 @@ export async function recordUpdateRunNoticeSkipped(
 }
 
 export async function resolveUpdateRunNoticeTarget(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey?: string;
   explicitDeliveryContext?: DeliveryContext;
   threadId?: string;

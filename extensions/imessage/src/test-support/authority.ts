@@ -1,4 +1,4 @@
-type FetchRuntime = typeof import("o/plugin-sdk/fetch-runtime");
+type FetchRuntime = typeof import("aurotrone/plugin-sdk/fetch-runtime");
 type PreparationGate = { prepare: (() => Promise<void>) | undefined };
 
 export function withEffectPreparation(actual: FetchRuntime, gate: PreparationGate) {

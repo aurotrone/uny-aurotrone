@@ -10,7 +10,7 @@ export type ClientRecoveryContext = {
   accountId: string;
 };
 
-const DOMAIN = "o/client-recovery/v2";
+const DOMAIN = "aurotrone/client-recovery/v2";
 const SECRET_BYTES = 32;
 
 export function kitIdentity({

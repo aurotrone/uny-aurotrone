@@ -1,9 +1,9 @@
-import * as channelInbound from "o/plugin-sdk/channel-inbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import * as conversationRuntime from "o/plugin-sdk/conversation-binding-runtime";
-import * as registry from "o/plugin-sdk/plugin-test-runtime";
-import * as transcriptRuntime from "o/plugin-sdk/session-transcript-runtime";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+import * as channelInbound from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import * as conversationRuntime from "aurotrone/plugin-sdk/conversation-binding-runtime";
+import * as registry from "aurotrone/plugin-sdk/plugin-test-runtime";
+import * as transcriptRuntime from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { discordPlugin } from "../../api.js";
 import { installDiscordIngressTestRuntime } from "../test-support/ingress-runtime.js";
@@ -11,14 +11,14 @@ import { nativeCommandContext } from "./native-command.dispatch.test-support.js"
 import { createDiscordNativeCommand } from "./native-command.js";
 import { createMockCommandInteraction } from "./native-command.test-helpers.js";
 
-vi.mock("o/plugin-sdk/conversation-binding-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/conversation-binding-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof conversationRuntime>()),
   ensureConfiguredBindingRouteReady: vi.fn(async () => ({ ok: true })),
 }));
 
 const userId = "123456789012345678";
 const channelId = "234567890123456789";
-const acpBinding: NonNullable<OConfig["bindings"]>[number] = {
+const acpBinding: NonNullable<AurotroneConfig["bindings"]>[number] = {
   type: "acp",
   agentId: "target",
   match: { channel: "discord", accountId: "default", peer: { kind: "direct", id: channelId } },
@@ -29,9 +29,9 @@ const replies = {
   unavailable: "Configured ACP binding is unavailable right now. Please try again.",
   unauthorized: "You are not authorized to use this command.",
 };
-let state: OTestState;
+let state: AurotroneTestState;
 beforeEach(async () => {
-  state = await createOTestState({ label: "discord-verbose-menu" });
+  state = await createAurotroneTestState({ label: "discord-verbose-menu" });
   registry.setActivePluginRegistry(
     registry.createTestRegistry([{ pluginId: "discord", plugin: discordPlugin, source: "test" }]),
   );
@@ -45,7 +45,7 @@ afterEach(async () => {
 it.each(["ready", "unavailable", "unauthorized"] as const)(
   "preserves the %s command route",
   async (mode) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { target: { verboseDefault: "full" } } },
       commands: { allowFrom: { discord: [`user:${userId}`] } },
       channels: { discord: { dmPolicy: "allowlist", allowFrom: [userId], dm: { enabled: true } } },

@@ -7,8 +7,8 @@ export { DEFAULT_SANDBOX_BROWSER_NETWORK } from "./browser-network.js";
 
 export const DEFAULT_SANDBOX_WORKSPACE_ROOT = path.join(STATE_DIR, "sandboxes");
 
-export const DEFAULT_SANDBOX_IMAGE = "o-sandbox:trixie-slim";
-export const DEFAULT_SANDBOX_CONTAINER_PREFIX = "o-sbx-";
+export const DEFAULT_SANDBOX_IMAGE = "aurotrone-sandbox:trixie-slim";
+export const DEFAULT_SANDBOX_CONTAINER_PREFIX = "aurotrone-sbx-";
 export const DEFAULT_SANDBOX_WORKDIR = "/workspace";
 export const DEFAULT_SANDBOX_IDLE_HOURS = 24;
 export const DEFAULT_SANDBOX_MAX_AGE_DAYS = 7;
@@ -52,21 +52,21 @@ export const DEFAULT_TOOL_DENY = [
   ...CHANNEL_IDS,
 ] as const;
 
-export const DEFAULT_SANDBOX_BROWSER_IMAGE = "o-sandbox-browser:trixie-slim";
-export const DEFAULT_SANDBOX_COMMON_IMAGE = "o-sandbox-common:trixie-slim";
+export const DEFAULT_SANDBOX_BROWSER_IMAGE = "aurotrone-sandbox-browser:trixie-slim";
+export const DEFAULT_SANDBOX_COMMON_IMAGE = "aurotrone-sandbox-common:trixie-slim";
 export const SANDBOX_BROWSER_SECURITY_HASH_EPOCH = "2026-05-12-cdp-relay-auth";
 export const SANDBOX_BROWSER_IMAGE_CONTRACT_EPOCH = "2026-05-12-cdp-relay-auth";
 
 export const SANDBOX_DOCKER_CREATE_ARGS_EPOCH = "2026-11-09-bounded-tmpfs";
 
-export const DEFAULT_SANDBOX_BROWSER_PREFIX = "o-sbx-browser-";
+export const DEFAULT_SANDBOX_BROWSER_PREFIX = "aurotrone-sbx-browser-";
 export const DEFAULT_SANDBOX_BROWSER_CDP_PORT = 9222;
 export const DEFAULT_SANDBOX_BROWSER_VNC_PORT = 5900;
 export const DEFAULT_SANDBOX_BROWSER_NOVNC_PORT = 6080;
 export const DEFAULT_SANDBOX_BROWSER_AUTOSTART_TIMEOUT_MS = 12_000;
 
 export const SANDBOX_AGENT_WORKSPACE_MOUNT = "/agent";
-export const SANDBOX_GITHUB_CONFIG_DIR = "/o/github";
+export const SANDBOX_GITHUB_CONFIG_DIR = "/aurotrone/github";
 
 export const SANDBOX_STATE_DIR = path.join(STATE_DIR, "sandbox");
 export const SANDBOX_REGISTRY_PATH = path.join(SANDBOX_STATE_DIR, "containers.json");

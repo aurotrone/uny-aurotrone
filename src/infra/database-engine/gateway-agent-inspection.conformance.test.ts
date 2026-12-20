@@ -6,14 +6,14 @@ import {
   recordAgentDatabaseAdmissions,
 } from "../../state/agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../../state/agent-database-startup.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION as version } from "../../state/o-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION as version } from "../../state/aurotrone-agent-db-contract.js";
 import {
-  closeOAgentDatabaseByPath,
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { prepareOAgentDatabaseExecution } from "../../state/o-agent-execution.js";
-import { createAgentSchemaInspectionWorker } from "../../state/o-agent-schema-inspection-worker.js";
+  closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { prepareAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
+import { createAgentSchemaInspectionWorker } from "../../state/aurotrone-agent-schema-inspection-worker.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
 
@@ -25,10 +25,10 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
     it("inspects a pending agent before preparing and publishing its runtime admission", async () => {
       const env = { ...process.env };
       const options = { agentId: "qa", env };
-      const open = () => withEngineStoreAdmission(() => openOAgentDatabase(options));
+      const open = () => withEngineStoreAdmission(() => openAurotroneAgentDatabase(options));
       const { path: pathname } = open();
-      withEngineStoreAdmission(() => closeOAgentDatabaseByPath(pathname));
-      await closeOAgentDatabaseByPathAsync(pathname);
+      withEngineStoreAdmission(() => closeAurotroneAgentDatabaseByPath(pathname));
+      await closeAurotroneAgentDatabaseByPathAsync(pathname);
       await using inspector = createAgentSchemaInspectionWorker();
       await withAgentDatabaseStartupAdmission(async (admission) => {
         const owner = admission.adopt();
@@ -64,7 +64,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
             isCurrent: () => true,
             preparationReady: Promise.resolve(),
             openAgent: ({ assertCurrent, signal }) =>
-              prepareOAgentDatabaseExecution(options, assertCurrent, signal),
+              prepareAurotroneAgentDatabaseExecution(options, assertCurrent, signal),
             migrateAgent: async ({ assertCurrent }) => {
               await prepareGatewayStartupSessions({
                 cfg: { agents: { entries: { qa: {} } } },

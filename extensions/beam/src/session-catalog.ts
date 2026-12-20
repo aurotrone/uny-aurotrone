@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import type { SessionCatalogProvider } from "o/plugin-sdk/session-catalog";
-import { isControlUiCatalogShareId } from "o/plugin-sdk/session-catalog-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { SessionCatalogProvider } from "aurotrone/plugin-sdk/session-catalog";
+import { isControlUiCatalogShareId } from "aurotrone/plugin-sdk/session-catalog-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { describeBeamDocument } from "./screenshot.js";
 import type { BeamStore } from "./store.js";
 import { BEAM_HOST_ID, BEAM_SESSION_SHARE_ROUTE, type BeamStoredSession } from "./types.js";

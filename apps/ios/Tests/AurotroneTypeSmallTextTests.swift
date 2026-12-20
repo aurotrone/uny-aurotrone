@@ -3,14 +3,14 @@ import UIKit
 import XCTest
 @testable import Aurotrone
 
-final class OTypeSmallTextTests: XCTestCase {
+final class AurotroneTypeSmallTextTests: XCTestCase {
     func testSubheadNamesGrowOnlyBelowTheDefaultTextSize() {
         let weightAxis = NSNumber(value: 2_003_265_652) // "wght"
         let categories: [UIContentSizeCategory] = [
             .extraSmall, .small, .medium, .large, .extraExtraExtraLarge, .accessibilityMedium,
         ]
         let defaultSize = UITraitCollection(preferredContentSizeCategory: .large).performAsCurrentReturning {
-            OType.subheadSemiBoldUIFont(growingBelowDefaultBy: 0).pointSize
+            AurotroneType.subheadSemiBoldUIFont(growingBelowDefaultBy: 0).pointSize
         }
         for points: CGFloat in [1, 2] {
             var previous: CGFloat = 0
@@ -18,8 +18,8 @@ final class OTypeSmallTextTests: XCTestCase {
                 let (base, grown) = UITraitCollection(preferredContentSizeCategory: category)
                     .performAsCurrentReturning {
                         (
-                            OType.subheadSemiBoldUIFont(growingBelowDefaultBy: 0),
-                            OType.subheadSemiBoldUIFont(growingBelowDefaultBy: points))
+                            AurotroneType.subheadSemiBoldUIFont(growingBelowDefaultBy: 0),
+                            AurotroneType.subheadSemiBoldUIFont(growingBelowDefaultBy: points))
                     }
                 let expected = base.pointSize < defaultSize ? min(base.pointSize + points, defaultSize) : base.pointSize
                 XCTAssertEqual(grown.pointSize, expected, accuracy: 0.01, "\(category.rawValue) +\(points)")

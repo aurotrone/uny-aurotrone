@@ -38,7 +38,7 @@
       "build": "cd ../.. && node --import ./scripts/tsx.mjs scripts/build-plugin-control-ui.mts extensions/memory-core",
       "copy": "cd ../.. && node --import ./scripts/tsx.mjs scripts/build-plugin-control-ui.mts extensions/memory-core --copy",
       "buildOutputs": [
-        "dist/o.plugin.json"
+        "dist/aurotrone.plugin.json"
       ]
     },
     "build": {

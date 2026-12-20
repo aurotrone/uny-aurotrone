@@ -1,4 +1,4 @@
-import { createResolverContext } from "o/plugin-sdk/secret-ref-runtime";
+import { createResolverContext } from "aurotrone/plugin-sdk/secret-ref-runtime";
 import { describe, expect, it, vi } from "vitest";
 import type { BuzzConfigInput } from "./config-schema.js";
 import { collectRuntimeConfigAssignments, secretTargetRegistryEntries } from "./secret-contract.js";

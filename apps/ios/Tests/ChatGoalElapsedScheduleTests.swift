@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatGoalElapsedScheduleTests {
     @Test func `ticks at displayed second and minute boundaries`() {

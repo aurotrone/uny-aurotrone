@@ -1,5 +1,5 @@
 import path from "node:path";
-import type { SUBAGENT_COMPLETION_DIRECT_DELIVERY_KIND } from "../../shared/transcript-only-o-assistant.js";
+import type { SUBAGENT_COMPLETION_DIRECT_DELIVERY_KIND } from "../../shared/transcript-only-aurotrone-assistant.js";
 
 export type SessionTranscriptDeliveryMirror =
   | {

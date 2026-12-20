@@ -5,14 +5,14 @@ import {
   executeSqliteQueryTakeFirstSync,
   iterateSqliteQuerySync,
 } from "../../infra/kysely-sync.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import {
   ensureSessionInputCompletionsSchema,
   ensureSessionPendingInputsSchema,
   SESSION_INPUT_COMPLETIONS_TABLE,
   SESSION_PENDING_INPUTS_TABLE,
-} from "../../state/o-agent-pending-inputs-schema.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
+} from "../../state/aurotrone-agent-pending-inputs-schema.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
 import { readSessionPendingInputByKey } from "./session-accessor.sqlite-pending-inputs.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
 import {
@@ -20,7 +20,7 @@ import {
   isRetryableSessionPendingInputEndCause,
 } from "./session-pending-input-value.js";
 
-type PendingInputDatabase = Pick<OAgentDatabase, "db" | "path">;
+type PendingInputDatabase = Pick<AurotroneAgentDatabase, "db" | "path">;
 
 export function copySessionPendingInputsForRepair(
   source: PendingInputDatabase,
@@ -207,7 +207,7 @@ export function copySessionInputCompletionsForRepair(
 }
 
 export function readSessionInputArtifactRows(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
 ) {
   const db = getSessionKysely(database.db);

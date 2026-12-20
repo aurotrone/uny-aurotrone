@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { EngineConnection } from "o/plugin-sdk/database-engine-worker-runtime";
+import type { EngineConnection } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
 import {
   executeSqliteQuerySync,
   getNodeSqliteKysely,
@@ -8,7 +8,7 @@ import {
   runSqliteImmediateTransactionSync,
   tableExists,
   type SqliteDatabaseAdmissionKey,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { advanceMemoryIndexRevision } from "./memory-index-revision.worker.js";
 
 const tombstoneAdmission: SqliteDatabaseAdmissionKey<ReadonlyMap<string, string>> = {

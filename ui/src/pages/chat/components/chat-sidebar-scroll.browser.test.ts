@@ -31,11 +31,11 @@ it.runIf(browserMode).each([
   const container = createChatSidebarContainer();
   container.className = "side-panel__panel";
   container.style.cssText = "width:480px;height:320px;";
-  const panel = document.createElement("o-chat-detail-panel");
+  const panel = document.createElement("aurotrone-chat-detail-panel");
   panel.className = "chat-sidebar";
   panel.embedded = true;
   panel.content = content;
-  const files = host === "Files" ? document.createElement("o-chat-files-panel") : null;
+  const files = host === "Files" ? document.createElement("aurotrone-chat-files-panel") : null;
   if (files) {
     files.previews = [{ id: "preview", label: "Long preview", content }];
     files.activeId = "preview";

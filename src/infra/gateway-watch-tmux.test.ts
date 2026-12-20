@@ -127,11 +127,11 @@ describe("gateway-watch tmux wrapper", () => {
       args: ["gateway", "--force"],
       cwd: "/repo",
       nodePath: "/opt/node",
-      sessionName: "o-gateway-watch-main",
+      sessionName: "aurotrone-gateway-watch-main",
       ...overrides,
     });
   const expectTmux = (index: number, args: string[]) => expectSpawn(spawnSync, index, "tmux", args);
-  const mainSession = "o-gateway-watch-main";
+  const mainSession = "aurotrone-gateway-watch-main";
   const expectRemain = (index: number, session = mainSession) =>
     expectTmux(index, ["set-option", "-w", "-t", session, "remain-on-exit", "on"]);
   const expectPane = (
@@ -159,7 +159,7 @@ describe("gateway-watch tmux wrapper", () => {
   it("builds a login-shell command that runs the raw watcher in the repo", () => {
     const command = buildCommand({
       args: ["gateway", "--force", "--raw-stream-path", "a b.jsonl"],
-      cwd: "/repo with spaces/o",
+      cwd: "/repo with spaces/aurotrone",
       env: {
         AUROTRONE_DEV_SOURCE_ROOT: "/selected checkout",
         AUROTRONE_GATEWAY_PORT: "19001",
@@ -173,9 +173,9 @@ describe("gateway-watch tmux wrapper", () => {
     });
 
     expect(command).toContain("exec '/bin/zsh' -lc");
-    expect(command).toContain("/repo with spaces/o");
+    expect(command).toContain("/repo with spaces/aurotrone");
     expect(command).toContain("'AUROTRONE_GATEWAY_WATCH_TMUX_CHILD=1'");
-    expect(command).toContain("'AUROTRONE_GATEWAY_WATCH_SESSION=o-gateway-watch-main'");
+    expect(command).toContain("'AUROTRONE_GATEWAY_WATCH_SESSION=aurotrone-gateway-watch-main'");
     expect(command).toContain("'\\''-u'\\'' '\\''NO_COLOR'\\''");
     expect(command).toContain("'FORCE_COLOR=1'");
     expect(command).toContain("'AUROTRONE_DEV_SOURCE_ROOT=/selected checkout'");
@@ -367,14 +367,14 @@ describe("gateway-watch tmux wrapper", () => {
     expect(code).toBe(0);
     if (action) {
       expect(
-        expectTmux(existing ? 5 : 6, [action, "-t", "o-gateway-watch-main"]).stdio,
+        expectTmux(existing ? 5 : 6, [action, "-t", "aurotrone-gateway-watch-main"]).stdio,
       ).toBe("inherit");
       if (!existing) {
         expect(stdout.text()).not.toContain("tmux attach -t");
       }
     } else {
       expect(spawnSync).toHaveBeenCalledTimes(6);
-      expect(stdout.text()).toContain("tmux attach -t o-gateway-watch-main");
+      expect(stdout.text()).toContain("tmux attach -t aurotrone-gateway-watch-main");
     }
   });
 
@@ -392,7 +392,7 @@ describe("gateway-watch tmux wrapper", () => {
     [["gateway", "--force", "--port=19001"], { AUROTRONE_PROFILE: "dev" }, "dev-19001"],
   ] as const)("respawns the selected profile/port session: %j %j", (args, env, suffix) => {
     spawnSync = vi.fn().mockReturnValue({ status: 0, stdout: "", stderr: "" });
-    const session = `o-gateway-watch-${suffix}`;
+    const session = `aurotrone-gateway-watch-${suffix}`;
     const code = run({
       args: [...args],
       env: { AUROTRONE_GATEWAY_WATCH_AUTO_DOCTOR: "0", SHELL: "/bin/zsh", ...env },
@@ -417,7 +417,7 @@ describe("gateway-watch tmux wrapper", () => {
 
     expect(code).toBe(0);
     expectRemain(1);
-    expect(expectTmux(2, ["kill-session", "-t", "o-gateway-watch-main"]).encoding).toBe(
+    expect(expectTmux(2, ["kill-session", "-t", "aurotrone-gateway-watch-main"]).encoding).toBe(
       "utf8",
     );
     expectPane(3, "new-session");

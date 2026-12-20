@@ -3,7 +3,7 @@ import {
   resolveSessionIdentityFromMeta,
 } from "@aurotrone/acp-core/runtime/session-identity";
 import type { AcpRuntime } from "@aurotrone/acp-core/runtime/types";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { logVerbose } from "../../globals.js";
 import { formatErrorMessage, toErrorObject } from "../../infra/errors.js";
 import {
@@ -30,7 +30,7 @@ export function isRecoverableManagerAcpxExitError(message: string): boolean {
 
 export async function prepareFreshManagerRuntimeHandleRetry(params: {
   attempt: number;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   agentId: string;
   error: AcpRuntimeError;
@@ -110,7 +110,7 @@ export async function prepareFreshManagerRuntimeHandleRetry(params: {
 async function clearPersistedRuntimeResumeState(params: {
   assertCommitAllowed?: () => void;
   expectedControlBinding?: AcpSessionControlBinding;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   agentId: string;
   writeSessionMeta: WriteManagerSessionMeta;
@@ -188,7 +188,7 @@ async function clearPersistedRuntimeResumeState(params: {
 export async function discardPersistedManagerRuntimeState(params: {
   assertCommitAllowed?: () => void;
   expectedControlBinding?: AcpSessionControlBinding;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   agentId: string;
   writeSessionMeta: WriteManagerSessionMeta;
@@ -199,7 +199,7 @@ export async function discardPersistedManagerRuntimeState(params: {
 
 export async function tryPrepareFreshManagerRuntimeSession(params: {
   deps: Pick<AcpSessionManagerDeps, "getRuntimeBackend">;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   meta: SessionAcpMeta;
   sessionKey: string;
   agentId: string;

@@ -1,5 +1,5 @@
 import type { CliSessionBinding } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { resolveAuthProfileOrderWithMetadata } from "./auth-profiles/order.js";
 import type { loadAuthProfileStoreForRuntimeAsync } from "./auth-profiles/store-runtime.js";
@@ -17,7 +17,7 @@ export class CliExecutionAuthProfileError extends Error {
 
 export function cliBackendAcceptsAuthProfileForwarding(params: {
   provider: string;
-  config: OConfig;
+  config: AurotroneConfig;
   agentId?: string;
 }): boolean {
   const backend = resolveCliBackendConfig(params.provider, params.config, {
@@ -29,7 +29,7 @@ export function cliBackendAcceptsAuthProfileForwarding(params: {
 export function selectCliExecutionAuthProfile(params: {
   cliExecutionProvider: string;
   authProfileProvider: string;
-  config: OConfig;
+  config: AurotroneConfig;
   store: AuthProfileStore;
   selected?: {
     authProfileId?: string;

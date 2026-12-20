@@ -2,10 +2,10 @@
 <data-extraction-rules>
     <cloud-backup disableIfNoEncryptionCapabilities="true">
         <exclude domain="root" path="." />
-        <exclude domain="sharedpref" path="o.node.secure.xml" />
+        <exclude domain="sharedpref" path="aurotrone.node.secure.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="root" path="." />
-        <exclude domain="sharedpref" path="o.node.secure.xml" />
+        <exclude domain="sharedpref" path="aurotrone.node.secure.xml" />
     </device-transfer>
 </data-extraction-rules>

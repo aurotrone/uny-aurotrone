@@ -1,4 +1,4 @@
-import type { ChannelDoctorEmptyAllowlistAccountContext } from "o/plugin-sdk/channel-contract";
+import type { ChannelDoctorEmptyAllowlistAccountContext } from "aurotrone/plugin-sdk/channel-contract";
 import { describe, expect, it } from "vitest";
 import { lineDoctor } from "./doctor.js";
 

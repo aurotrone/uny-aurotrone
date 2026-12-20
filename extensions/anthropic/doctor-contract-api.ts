@@ -1,14 +1,14 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { normalizeAnthropicProviderId, parseAnthropicModelRef } from "./claude-model-refs.js";
 import { CLAUDE_CLI_BACKEND_ID, CLAUDE_CLI_PROFILE_ID } from "./cli-constants.js";
 
 const CLAUDE_CLI_WILDCARD_REF = "anthropic/*";
 
-function hasAnthropicCredential(cfg: OConfig): boolean {
+function hasAnthropicCredential(cfg: AurotroneConfig): boolean {
   if (
     Object.values(cfg.auth?.profiles ?? {}).some(
       (profile) => normalizeAnthropicProviderId(profile.provider) === "anthropic",
@@ -22,8 +22,8 @@ function hasAnthropicCredential(cfg: OConfig): boolean {
   });
 }
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: OConfig }): {
-  config: OConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
+  config: AurotroneConfig;
   changes: string[];
 } {
   const models = cfg.agents?.defaults?.models ?? {};

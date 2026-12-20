@@ -1,5 +1,5 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginRuntime, RuntimeEnv } from "../../../runtime-api.js";
 import { prepareMatrixReplyPayload } from "../../outbound.js";
@@ -55,7 +55,7 @@ function sendOptions(index: number) {
 }
 
 describe("Matrix reply dispatcher delivery", () => {
-  const PRESENTATION_KEY = "com.o.presentation";
+  const PRESENTATION_KEY = "com.aurotrone.presentation";
   const cfg = { channels: { matrix: {} } };
 
   const runtimeEnv: RuntimeEnv = {

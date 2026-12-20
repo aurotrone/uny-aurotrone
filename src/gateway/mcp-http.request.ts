@@ -6,7 +6,7 @@ import type {
 } from "../auto-reply/get-reply-options.types.js";
 import type { InboundEventKind } from "../channels/inbound-event/kind.js";
 import { resolveMainSessionKey } from "../config/sessions.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { writeJsonWithoutCharset } from "../infra/http-json.js";
 import { safeEqualSecret } from "../security/secret-equal.js";
@@ -52,7 +52,7 @@ type McpLoopbackRequestAuth = {
   boundClientGrant?: NonNullable<ReturnType<typeof resolveMcpLoopbackClientGrant>>;
 };
 
-function resolveScopedSessionKey(cfg: OConfig, rawSessionKey: string | undefined): string {
+function resolveScopedSessionKey(cfg: AurotroneConfig, rawSessionKey: string | undefined): string {
   const trimmed = normalizeOptionalString(rawSessionKey);
   return !trimmed || trimmed === "main" ? resolveMainSessionKey(cfg) : trimmed;
 }
@@ -102,7 +102,7 @@ function resolveMcpSender(params: {
     return { senderIsOwner: LOCAL_HOST.grant.owner };
   }
   const grantToken = authHeader.startsWith("Bearer ") ? authHeader.slice("Bearer ".length) : "";
-  const captureKey = normalizeOptionalString(getHeader(params.req, "x-o-cli-capture-key"));
+  const captureKey = normalizeOptionalString(getHeader(params.req, "x-aurotrone-cli-capture-key"));
   const clientGrant =
     grantToken && captureKey
       ? resolveMcpLoopbackClientGrant({
@@ -242,7 +242,7 @@ export function resolveMcpCliCaptureKey(
   if (auth.boundClientGrant || auth.boundSessionKey) {
     return auth.boundClientGrant?.captureKey;
   }
-  return normalizeOptionalString(getHeader(req, "x-o-cli-capture-key"));
+  return normalizeOptionalString(getHeader(req, "x-aurotrone-cli-capture-key"));
 }
 
 function normalizeMcpClientCapsHeader(value: string | undefined): string[] | undefined {
@@ -254,7 +254,7 @@ function normalizeMcpClientCapsHeader(value: string | undefined): string[] | und
 
 export function resolveMcpRequestContext(
   req: IncomingMessage,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   auth: McpLoopbackRequestAuth,
 ): McpLoopbackRequestContext {
   if (auth.boundClientGrant) {
@@ -285,27 +285,27 @@ export function resolveMcpRequestContext(
   }
   return {
     sessionKey: resolveScopedSessionKey(cfg, getHeader(req, "x-session-key")),
-    sessionId: normalizeOptionalString(getHeader(req, "x-o-session-id")),
+    sessionId: normalizeOptionalString(getHeader(req, "x-aurotrone-session-id")),
     messageProvider:
-      normalizeMessageChannel(getHeader(req, "x-o-message-channel")) ?? undefined,
-    clientCaps: normalizeMcpClientCapsHeader(getHeader(req, "x-o-client-caps")),
-    currentChannelId: normalizeOptionalString(getHeader(req, "x-o-current-channel-id")),
-    currentThreadTs: normalizeOptionalString(getHeader(req, "x-o-current-thread-ts")),
-    currentMessageId: normalizeOptionalString(getHeader(req, "x-o-current-message-id")),
+      normalizeMessageChannel(getHeader(req, "x-aurotrone-message-channel")) ?? undefined,
+    clientCaps: normalizeMcpClientCapsHeader(getHeader(req, "x-aurotrone-client-caps")),
+    currentChannelId: normalizeOptionalString(getHeader(req, "x-aurotrone-current-channel-id")),
+    currentThreadTs: normalizeOptionalString(getHeader(req, "x-aurotrone-current-thread-ts")),
+    currentMessageId: normalizeOptionalString(getHeader(req, "x-aurotrone-current-message-id")),
     currentConversationOrigin: "caller-token",
     currentInboundAudio: normalizeMcpBooleanHeader(
-      getHeader(req, "x-o-current-inbound-audio"),
+      getHeader(req, "x-aurotrone-current-inbound-audio"),
     ),
-    accountId: normalizeOptionalString(getHeader(req, "x-o-account-id")),
-    inboundEventKind: normalizeMcpInboundEventKind(getHeader(req, "x-o-inbound-event-kind")),
+    accountId: normalizeOptionalString(getHeader(req, "x-aurotrone-account-id")),
+    inboundEventKind: normalizeMcpInboundEventKind(getHeader(req, "x-aurotrone-inbound-event-kind")),
     sourceReplyDeliveryMode: normalizeMcpSourceReplyDeliveryMode(
-      getHeader(req, "x-o-source-reply-delivery-mode"),
+      getHeader(req, "x-aurotrone-source-reply-delivery-mode"),
     ),
     taskSuggestionDeliveryMode: normalizeMcpTaskSuggestionDeliveryMode(
-      getHeader(req, "x-o-task-suggestion-delivery-mode"),
+      getHeader(req, "x-aurotrone-task-suggestion-delivery-mode"),
     ),
     requireExplicitMessageTarget: normalizeMcpBooleanHeader(
-      getHeader(req, "x-o-require-explicit-message-target"),
+      getHeader(req, "x-aurotrone-require-explicit-message-target"),
     ),
     senderIsOwner: auth.senderIsOwner,
   };

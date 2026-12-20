@@ -16,28 +16,28 @@ import { readDatabasePathIdentitySync } from "../infra/sqlite-worker-identity.js
 import { createDeferredCore } from "../shared/deferred.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import {
-  closeOStateDatabaseAsync,
-  AurotroneStateDatabaseCache,
-} from "./o-state-db-cache.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+  closeAurotroneStateDatabaseAsync,
+  openAuroStateDatabaseCache,
+} from "./aurotrone-state-db-cache.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import {
-  closeRetainedOStateReadConnections,
-  withOStateReadOnlyLocation,
-} from "./o-state-db-read-connection.js";
+  closeRetainedAurotroneStateReadConnections,
+  withAurotroneStateReadOnlyLocation,
+} from "./aurotrone-state-db-read-connection.js";
 import {
   CONTENT_VERSION_KEY,
   readStateSchemaContentVersion,
-} from "./o-state-db-schema-version.js";
+} from "./aurotrone-state-db-schema-version.js";
 import type {
-  OStateReadOnlyDatabase,
-  OStateReadReply,
-  OStateReadRequest,
-} from "./o-state-read.types.js";
+  AurotroneStateReadOnlyDatabase,
+  AurotroneStateReadReply,
+  AurotroneStateReadRequest,
+} from "./aurotrone-state-read.types.js";
 
 vi.hoisted(() => vi.resetModules());
 const worker = vi.hoisted(() => ({
   releaseRetainedResources: vi.fn<() => void>(),
-  read: vi.fn<(input: OStateReadRequest) => Promise<OStateReadReply>>(),
+  read: vi.fn<(input: AurotroneStateReadRequest) => Promise<AurotroneStateReadReply>>(),
   explicitSqliteCloseReleasesNativeResources: true,
   decided: true,
 }));
@@ -53,21 +53,21 @@ vi.mock("../infra/bun-sqlite-library.js", async (importOriginal) => ({
 vi.mock("../infra/worker-task-server.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/worker-task-server.js")>()),
   serveOwnedWorkerTasks(
-    handler: (input: OStateReadRequest) => Promise<OStateReadReply>,
+    handler: (input: AurotroneStateReadRequest) => Promise<AurotroneStateReadReply>,
     options: { releaseRetainedResources: () => void },
   ) {
     worker.read.mockImplementation(handler);
     worker.releaseRetainedResources.mockImplementation(options.releaseRetainedResources);
   },
 }));
-import "./o-state-read.worker.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+import "./aurotrone-state-read.worker.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    closeRetainedOStateReadConnections();
-    await closeOStateDatabaseAsync();
-    AurotroneStateDatabaseCache.closeOStateDatabaseForTest();
+    closeRetainedAurotroneStateReadConnections();
+    await closeAurotroneStateDatabaseAsync();
+    openAuroStateDatabaseCache.closeAurotroneStateDatabaseForTest();
     vi.useRealTimers();
     vi.restoreAllMocks();
     cleanup();
@@ -81,15 +81,15 @@ beforeEach(() => {
 });
 
 function fixture() {
-  const root = tempDirs.make("o-retained-state-reader-");
+  const root = tempDirs.make("aurotrone-retained-state-reader-");
   const pathname = path.join(root, "state.sqlite");
   seed(pathname, 1, true);
   const opens = vi.spyOn(sqlite, "openNodeSqliteDatabase");
   const read = <T>(
-    operation: (database: OStateReadOnlyDatabase) => T,
+    operation: (database: AurotroneStateReadOnlyDatabase) => T,
     location = pathname,
   ) =>
-    withOStateReadOnlyLocation(
+    withAurotroneStateReadOnlyLocation(
       operation,
       pathname,
       location,
@@ -100,7 +100,7 @@ function fixture() {
     );
   const value = () => read(({ db }) => db.prepare("SELECT value FROM sample").get()?.value);
   const countOpens = () => opens.mock.calls.filter(([location]) => location === pathname).length;
-  const workerRead = (command: OStateReadRequest["command"], expectedIdentity?: string) =>
+  const workerRead = (command: AurotroneStateReadRequest["command"], expectedIdentity?: string) =>
     worker.read({
       context: { environment: { AUROTRONE_STATE_DIR: root } },
       databasePath: pathname,
@@ -221,7 +221,7 @@ it("rejects a replacement content marker with a newer version after warm reads",
   const version = () => read(({ db }) => readStateSchemaContentVersion(db));
   expect(version()).toBe(1);
   expect(version()).toBe(1);
-  closeRetainedOStateReadConnections();
+  closeRetainedAurotroneStateReadConnections();
   const replacement = `${pathname}.replacement`;
   fs.copyFileSync(pathname, replacement);
   {
@@ -249,7 +249,7 @@ it("observes peer commits and closes only the invalidated physical identity", ()
     expect(first.read(({ db }) => db)).toBe(reader);
     expect(peer.prepare("PRAGMA wal_checkpoint(TRUNCATE)").get()?.busy).toBe(0);
   }
-  closeRetainedOStateReadConnections(readDatabasePathIdentitySync(first.pathname).key);
+  closeRetainedAurotroneStateReadConnections(readDatabasePathIdentitySync(first.pathname).key);
   expect(reader.isOpen).toBe(false);
   expect(siblingReader.isOpen).toBe(true);
   expect(first.value()).toBe(2);

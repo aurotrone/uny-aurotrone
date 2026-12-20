@@ -26,9 +26,9 @@ import {
 } from "../infra/sqlite-error-diagnostics.js";
 import {
   SqliteCoordinatorError,
-  OStateExternalOwnershipError,
-  OStateOwnershipError,
-  OStateOwnershipMetadataError,
+  AurotroneStateExternalOwnershipError,
+  AurotroneStateOwnershipError,
+  AurotroneStateOwnershipMetadataError,
 } from "../infra/sqlite-lifecycle-errors.js";
 import { SqliteSchemaVersionError } from "../infra/sqlite-user-version.js";
 import { receiveSqliteWorkerReply } from "../infra/sqlite-worker-broker-reply.js";
@@ -53,32 +53,32 @@ import { PluginBlobStoreError } from "../plugin-state/plugin-blob-store.types.js
 import { PluginStateStoreError } from "../plugin-state/plugin-state-store.types.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { SkillUploadRequestError } from "../skills/lifecycle/upload-store-error.js";
-import { OAgentDatabaseMediaMigrationRequiredError } from "./o-agent-db-migration-required.js";
-import { DATABASE_QUARANTINE_READ_CLEANUP_ERROR_NAME } from "./o-quarantine-error.js";
+import { AurotroneAgentDatabaseMediaMigrationRequiredError } from "./aurotrone-agent-db-migration-required.js";
+import { DATABASE_QUARANTINE_READ_CLEANUP_ERROR_NAME } from "./aurotrone-quarantine-error.js";
 import {
-  findOStateDatabaseFailure,
-  markOStateDatabaseFailure,
-} from "./o-state-db-failure.js";
-import { OStateDatabaseSchemaMigrationRequiredError } from "./o-state-db-schema-migration-required.js";
-import { toOStateLeaseVerificationError } from "./o-state-lease-error.js";
+  findAurotroneStateDatabaseFailure,
+  markAurotroneStateDatabaseFailure,
+} from "./aurotrone-state-db-failure.js";
+import { AurotroneStateDatabaseSchemaMigrationRequiredError } from "./aurotrone-state-db-schema-migration-required.js";
+import { toAurotroneStateLeaseVerificationError } from "./aurotrone-state-lease-error.js";
 import {
-  encodeOStateWorkerError,
-  hydrateOStateWorkerError,
-  retainOStateWorkerErrorPayload,
-  type OStateWorkerErrorPayload,
-} from "./o-state-worker-error.js";
+  encodeAurotroneStateWorkerError,
+  hydrateAurotroneStateWorkerError,
+  retainAurotroneStateWorkerErrorPayload,
+  type AurotroneStateWorkerErrorPayload,
+} from "./aurotrone-state-worker-error.js";
 
-function remoteError(payload: OStateWorkerErrorPayload | undefined): Error {
+function remoteError(payload: AurotroneStateWorkerErrorPayload | undefined): Error {
   const retained = new Error("remote error");
-  retainOStateWorkerErrorPayload(retained, payload);
+  retainAurotroneStateWorkerErrorPayload(retained, payload);
   return retained;
 }
 
 function roundTrip(error: Error): Error {
-  const payload = encodeOStateWorkerError(error);
+  const payload = encodeAurotroneStateWorkerError(error);
   assert(payload, "expected a canonical shared-state error payload");
   const retained = remoteError(structuredClone(payload));
-  const decoded = hydrateOStateWorkerError(retained);
+  const decoded = hydrateAurotroneStateWorkerError(retained);
   expect(decoded).not.toBe(retained);
   expect(decoded).toBeInstanceOf(error.constructor);
   expect(decoded).toMatchObject({ name: error.name, message: error.message });
@@ -129,9 +129,9 @@ it("retains canonical uncertainty on an ordinary diagnostic wrapper", () => {
     new Error("Synthetic wrapper"),
     new SqliteWorkerError("Synthetic outcome", "outcome-unknown"),
   );
-  const payload = encodeOStateWorkerError(error);
+  const payload = encodeAurotroneStateWorkerError(error);
   expect(payload).toBeDefined();
-  const decoded = hydrateOStateWorkerError(remoteError(structuredClone(payload)));
+  const decoded = hydrateAurotroneStateWorkerError(remoteError(structuredClone(payload)));
   expect(isSqliteWorkerError(decoded, "outcome-unknown")).toBe(true);
 });
 
@@ -150,7 +150,7 @@ it("preserves pre-execution admission-relay unavailability through the broker re
   }
   assert(original instanceof Error);
   expect(isSqliteWorkerError(original, "unavailable")).toBe(true);
-  const sharedState = encodeOStateWorkerError(original, { includeOrdinary: true });
+  const sharedState = encodeAurotroneStateWorkerError(original, { includeOrdinary: true });
   assert(sharedState);
   const custody = new SqliteWorkerSlotCustody().createRequest();
   custody.activate();
@@ -214,9 +214,9 @@ it.each([
       new SqliteWorkerError("Synthetic outcome", code),
     );
     const options = { includeOrdinary };
-    const payload = encodeOStateWorkerError(original, options);
+    const payload = encodeAurotroneStateWorkerError(original, options);
     assert(payload);
-    const decoded = hydrateOStateWorkerError(remoteError(structuredClone(payload)), options);
+    const decoded = hydrateAurotroneStateWorkerError(remoteError(structuredClone(payload)), options);
     expect(decoded).toBeInstanceOf(AggregateError);
     expect(hasSqliteWorkerOutcomeUnknown(decoded)).toBe(code === "outcome-unknown");
     expect(hasSqliteWorkerErrorCode(decoded, code)).toBe(true);
@@ -258,9 +258,9 @@ it.each([
         : new Error("Synthetic provider failure"),
       { name: "SqliteWorkerError", code },
     );
-    const payload = encodeOStateWorkerError(ordinary, { includeOrdinary: true });
+    const payload = encodeAurotroneStateWorkerError(ordinary, { includeOrdinary: true });
     assert(payload);
-    const decoded = hydrateOStateWorkerError(remoteError(structuredClone(payload)), {
+    const decoded = hydrateAurotroneStateWorkerError(remoteError(structuredClone(payload)), {
       includeOrdinary: true,
     });
     expect(hasSqliteWorkerOutcomeUnknown(decoded)).toBe(false);
@@ -275,7 +275,7 @@ describe("shared-state worker error transport", () => {
   const path = "/fixture/state.sqlite";
   const verificationCause = new Error("Synthetic read failure");
   const identity = { scope: "test", key: "read", leaseLabel: "test lease" };
-  const verification = toOStateLeaseVerificationError(identity, verificationCause);
+  const verification = toAurotroneStateLeaseVerificationError(identity, verificationCause);
   const transcriptRefusals = [
     {
       code: "session-entry-missing",
@@ -364,13 +364,13 @@ describe("shared-state worker error transport", () => {
       },
       causeType: Error,
     },
-    { error: new OStateOwnershipError("owner refused") },
+    { error: new AurotroneStateOwnershipError("owner refused") },
     {
-      error: new OStateOwnershipMetadataError(path, "invalid metadata"),
+      error: new AurotroneStateOwnershipMetadataError(path, "invalid metadata"),
       fields: { databasePath: path },
     },
     {
-      error: new OStateExternalOwnershipError(path, "fixture-manager"),
+      error: new AurotroneStateExternalOwnershipError(path, "fixture-manager"),
       fields: { databasePath: path, managerId: "fixture-manager" },
     },
     {
@@ -387,11 +387,11 @@ describe("shared-state worker error transport", () => {
         ["legacy-cron-run-logs", "cron run history migration"],
       ] as const
     ).map(([kind, reason]) => ({
-      error: new OStateDatabaseSchemaMigrationRequiredError(kind, path),
+      error: new AurotroneStateDatabaseSchemaMigrationRequiredError(kind, path),
       fields: { kind, pathname: path, reason },
     })),
     {
-      error: new OAgentDatabaseMediaMigrationRequiredError("/fixture/agent.sqlite", 11),
+      error: new AurotroneAgentDatabaseMediaMigrationRequiredError("/fixture/agent.sqlite", 11),
       fields: {
         kind: "agent-media",
         pathname: "/fixture/agent.sqlite",
@@ -423,7 +423,7 @@ describe("shared-state worker error transport", () => {
       }
       if (error === verification) {
         expect(error.cause).toBe(verificationCause);
-        expect(toOStateLeaseVerificationError(identity, error)).toBe(error);
+        expect(toAurotroneStateLeaseVerificationError(identity, error)).toBe(error);
       }
       const decoded = roundTrip(error);
       expect(decoded).not.toBe(error);
@@ -439,14 +439,14 @@ describe("shared-state worker error transport", () => {
         );
         expect(isSqliteNativeOpenFailure(decoded)).toBe(true);
       }
-      if (error instanceof OStateOwnershipError) {
-        expect(decoded).toBeInstanceOf(OStateOwnershipError);
+      if (error instanceof AurotroneStateOwnershipError) {
+        expect(decoded).toBeInstanceOf(AurotroneStateOwnershipError);
       }
       if (error instanceof StartupMaintenanceRequiredError) {
         expect(findStartupMaintenanceRequiredError(decoded)).toBe(decoded);
         expect(decoded).toMatchObject({ code: "gateway.maintenance_required" });
       }
-      expect(hydrateOStateWorkerError(decoded)).toBe(decoded);
+      expect(hydrateAurotroneStateWorkerError(decoded)).toBe(decoded);
     },
   );
 
@@ -489,7 +489,7 @@ describe("shared-state worker error transport", () => {
         { type: "aggregate", name: "AggregateError", message: "wrapper", errors: [{ ref: 0 }] },
       ],
     });
-    const hydrated = hydrateOStateWorkerError(retained);
+    const hydrated = hydrateAurotroneStateWorkerError(retained);
     expect(hydrated).toBeInstanceOf(AggregateError);
     expect(findStartupMaintenanceRequiredError(hydrated)).toBeInstanceOf(SqliteSchemaVersionError);
   });
@@ -498,7 +498,7 @@ describe("shared-state worker error transport", () => {
     new SqliteSchemaVersionError("newer schema"),
     Object.assign(new Error("native lock contention"), { code: "ERR_SQLITE_ERROR", errcode: 5 }),
   ])("keeps outcome-unknown explicit instead of hydrating %s", (original) => {
-    const payload = encodeOStateWorkerError(original);
+    const payload = encodeAurotroneStateWorkerError(original);
     assert(payload);
     const custody = new SqliteWorkerSlotCustody().createRequest();
     custody.activate();
@@ -553,13 +553,13 @@ describe("shared-state worker error transport", () => {
       },
     );
     assert(failure instanceof Error, "Expected the broker to settle the original failure");
-    expect(hydrateOStateWorkerError(failure)).toBe(failure);
+    expect(hydrateAurotroneStateWorkerError(failure)).toBe(failure);
     expect(failure).toMatchObject({ code: "outcome-unknown" });
     expect(findStartupMaintenanceRequiredError(failure)).toBeUndefined();
   });
 
   it("hydrates a cached rejection independently for each caller without rewriting its graph", () => {
-    const payload = encodeOStateWorkerError(new SqliteSchemaVersionError("newer schema"));
+    const payload = encodeAurotroneStateWorkerError(new SqliteSchemaVersionError("newer schema"));
     assert(payload);
     const remote = remoteError(payload);
     expect(Object.keys(remote)).toEqual([]);
@@ -569,8 +569,8 @@ describe("shared-state worker error transport", () => {
       cause: remote,
     });
     original.errors.push(original);
-    const first = hydrateOStateWorkerError(original);
-    const second = hydrateOStateWorkerError(original);
+    const first = hydrateAurotroneStateWorkerError(original);
+    const second = hydrateAurotroneStateWorkerError(original);
     assert(first instanceof AggregateError && second instanceof AggregateError);
     expect(first).not.toBe(second);
     expect(first.errors[0]).not.toBe(second.errors[0]);
@@ -589,15 +589,15 @@ describe("shared-state worker error transport", () => {
     const local = new Error("caller rejected");
     const ordinary = new AggregateError([local], "caller and cleanup", { cause: local });
     local.cause = ordinary;
-    expect(hydrateOStateWorkerError(ordinary)).toBe(ordinary);
+    expect(hydrateAurotroneStateWorkerError(ordinary)).toBe(ordinary);
     const current = roundTrip(new SqliteSchemaVersionError("current caller"));
     const wrapped = new AggregateError([current], "current graph", { cause: current });
-    expect(hydrateOStateWorkerError(wrapped)).toBe(wrapped);
-    expect(hydrateOStateWorkerError("caller rejection")).toBe("caller rejection");
+    expect(hydrateAurotroneStateWorkerError(wrapped)).toBe(wrapped);
+    expect(hydrateAurotroneStateWorkerError("caller rejection")).toBe("caller rejection");
   });
 
   it("preserves shared causes, cycles, and newer-schema precedence through aggregate wrappers", () => {
-    const repair = new OStateDatabaseSchemaMigrationRequiredError(
+    const repair = new AurotroneStateDatabaseSchemaMigrationRequiredError(
       "audit-events-v2",
       "/fixture/state.sqlite",
     );
@@ -632,7 +632,7 @@ describe("shared-state worker error transport", () => {
     });
     const original = new AggregateError(
       [
-        new OStateOwnershipError("canonical refusal"),
+        new AurotroneStateOwnershipError("canonical refusal"),
         custom,
         "plain failure",
         2,
@@ -643,7 +643,7 @@ describe("shared-state worker error transport", () => {
       ],
       "multiple errors",
     );
-    const payload = encodeOStateWorkerError(original);
+    const payload = encodeAurotroneStateWorkerError(original);
     expect(JSON.stringify(payload)).not.toContain("fixture-not-for-transport");
     expect(payload?.nodes.every((node) => !("stack" in node))).toBe(true);
     const decoded = roundTrip(original);
@@ -673,7 +673,7 @@ describe("shared-state worker error transport", () => {
       ],
       "typed metadata",
     );
-    expect(JSON.stringify(encodeOStateWorkerError(original))).not.toContain(
+    expect(JSON.stringify(encodeAurotroneStateWorkerError(original))).not.toContain(
       "not-for-transport",
     );
     const restored = roundTrip(original);
@@ -692,7 +692,7 @@ describe("shared-state worker error transport", () => {
       [primary, new Error("ordinary wrapper", { cause }), unredacted],
       "transcript failures",
     );
-    const payload = encodeOStateWorkerError(original);
+    const payload = encodeAurotroneStateWorkerError(original);
     expect(JSON.stringify(payload)).not.toContain("fixture-not-for-transport");
     const decoded = roundTrip(original);
     assert(decoded instanceof AggregateError);
@@ -723,9 +723,9 @@ describe("shared-state worker error transport", () => {
       Object.assign(new AggregateError([], "cleanup aggregate imitation"), {
         name: DATABASE_QUARANTINE_READ_CLEANUP_ERROR_NAME,
       }),
-      { cause: new OStateOwnershipError("nested object") },
+      { cause: new AurotroneStateOwnershipError("nested object") },
     ]) {
-      expect(encodeOStateWorkerError(error)).toBeUndefined();
+      expect(encodeAurotroneStateWorkerError(error)).toBeUndefined();
     }
   });
 
@@ -734,17 +734,17 @@ describe("shared-state worker error transport", () => {
     const failure = Object.assign(new Error("integrity admission refused", { cause: native }), {
       name: "SqliteIntegrityError",
     });
-    markOStateDatabaseFailure(failure, "/isolated/state.sqlite");
+    markAurotroneStateDatabaseFailure(failure, "/isolated/state.sqlite");
     const original = new AggregateError([failure, new Error("cleanup failed")], "open failed", {
       cause: failure,
     });
     const decoded = roundTrip(original);
-    expect(findOStateDatabaseFailure(decoded, "/isolated/other.sqlite")).toBeUndefined();
-    expect(findOStateDatabaseFailure(decoded, "/isolated/state.sqlite")).toMatchObject({
+    expect(findAurotroneStateDatabaseFailure(decoded, "/isolated/other.sqlite")).toBeUndefined();
+    expect(findAurotroneStateDatabaseFailure(decoded, "/isolated/state.sqlite")).toMatchObject({
       name: "SqliteIntegrityError",
       cause: { errcode: 11 },
     });
-    expect(findOStateDatabaseFailure(decoded, "/isolated/state.sqlite")).toBe(decoded.cause);
+    expect(findAurotroneStateDatabaseFailure(decoded, "/isolated/state.sqlite")).toBe(decoded.cause);
   });
 
   it("opts into complete ordinary graphs without promoting name-only classifications", () => {
@@ -762,14 +762,14 @@ describe("shared-state worker error transport", () => {
     });
     original.errors.push(original);
     const options = { includeOrdinary: true };
-    expect(encodeOStateWorkerError(original)).toBeUndefined();
-    const payload = encodeOStateWorkerError(original, options);
+    expect(encodeAurotroneStateWorkerError(original)).toBeUndefined();
+    const payload = encodeAurotroneStateWorkerError(original, options);
     expect(payload).toBeDefined();
     expect(JSON.stringify(payload)).not.toContain("fixture-not-for-transport");
     const retained = remoteError(structuredClone(payload));
-    expect(hydrateOStateWorkerError(retained)).toBe(retained);
+    expect(hydrateAurotroneStateWorkerError(retained)).toBe(retained);
 
-    const decoded = hydrateOStateWorkerError(retained, options);
+    const decoded = hydrateAurotroneStateWorkerError(retained, options);
     assert(decoded instanceof AggregateError);
     expect(decoded.cause).toBe(decoded.errors[0]);
     expect(decoded.errors[0]).toMatchObject({ name: "SqliteIntegrityError" });
@@ -778,7 +778,7 @@ describe("shared-state worker error transport", () => {
     expect(decoded.errors[2]).not.toBeInstanceOf(SqliteSchemaVersionError);
     expect(decoded.errors[3]).toBe(decoded);
     expect(findStartupMaintenanceRequiredError(decoded)).toBeUndefined();
-    expect(hydrateOStateWorkerError(retained, options)).not.toBe(decoded);
+    expect(hydrateAurotroneStateWorkerError(retained, options)).not.toBe(decoded);
   });
 
   it("does not admit a cleanup name on a non-aggregate wire node", () => {
@@ -789,6 +789,6 @@ describe("shared-state worker error transport", () => {
         { type: "error", name: DATABASE_QUARANTINE_READ_CLEANUP_ERROR_NAME, message: "imitation" },
       ],
     });
-    expect(hydrateOStateWorkerError(retained)).toBe(retained);
+    expect(hydrateAurotroneStateWorkerError(retained)).toBe(retained);
   });
 });

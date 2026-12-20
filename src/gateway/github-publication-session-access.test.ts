@@ -314,21 +314,21 @@ describe("local checkout publication", () => {
     }
     let managed: string | undefined;
     if (outcome === "unowned managed worktree") {
-      const managedRoot = tempDirs.make("o-managed-worktrees-");
+      const managedRoot = tempDirs.make("aurotrone-managed-worktrees-");
       const { fingerprint } = await actual.managedWorktrees.resolveRepositoryIdentity(source.cwd);
       for (const [name, ownerKind] of [
         ["unowned-task", "manual"],
         ["another-chat", "session"],
       ] as const) {
         const checkout = path.join(managedRoot, name);
-        await source.git("worktree", "add", "-q", "-b", `o/${name}`, checkout, "HEAD");
+        await source.git("worktree", "add", "-q", "-b", `aurotrone/${name}`, checkout, "HEAD");
         await insertRegistryWorktree(process.env, {
           id: name,
           name,
           repoFingerprint: fingerprint,
           repoRoot: source.cwd,
           path: checkout,
-          branch: `o/${name}`,
+          branch: `aurotrone/${name}`,
           baseRef: "main",
           ownerKind,
           ...(ownerKind === "session" ? { ownerId: "agent:main:dashboard:another-chat" } : {}),
@@ -362,7 +362,7 @@ describe("local checkout publication", () => {
         vi.fn<typeof fetch>(async (input) => {
           const url =
             typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-          expect(new URL(url).pathname).toBe("/repos/o/o");
+          expect(new URL(url).pathname).toBe("/repos/aurotrone/aurotrone");
           return Response.json({ visibility: projectVisibility });
         }),
       );
@@ -822,7 +822,7 @@ describe("local checkout publication", () => {
     await source.git("-C", other, "commit", "-m", "Implement the next task");
     overrideCommands(async (argv) => {
       const commit = argv
-        .find((arg) => arg.startsWith("repos/o/o/git/commits/"))
+        .find((arg) => arg.startsWith("repos/aurotrone/aurotrone/git/commits/"))
         ?.split("/")
         .at(-1);
       return commit

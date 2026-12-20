@@ -64,7 +64,7 @@ it.each([
     hint: "deployment owner",
   },
 ] as const)("preserves $reason from native probe through repair and status", async (scenario) => {
-  const home = tempDirs.make("o-service-inspection-");
+  const home = tempDirs.make("aurotrone-service-inspection-");
   mockProcessPlatform(scenario.platform);
   mockSystemAccountHome();
   for (const key of [
@@ -91,17 +91,17 @@ it.each([
     const unitDir = path.join(home, ".config/systemd/user");
     await fs.mkdir(unitDir, { recursive: true });
     await fs.writeFile(
-      path.join(unitDir, "o-gateway.service"),
-      "[Service]\nExecStart=/usr/bin/node /opt/o/o.mjs gateway\n",
+      path.join(unitDir, "aurotrone-gateway.service"),
+      "[Service]\nExecStart=/usr/bin/node /opt/aurotrone/aurotrone.mjs gateway\n",
     );
   } else {
     const plistDir = path.join(home, "Library/LaunchAgents");
     await fs.mkdir(plistDir, { recursive: true });
     await fs.writeFile(
-      path.join(plistDir, "ai.o.gateway.plist"),
-      `<plist><dict><key>Label</key><string>ai.o.gateway</string>
+      path.join(plistDir, "ai.aurotrone.gateway.plist"),
+      `<plist><dict><key>Label</key><string>ai.aurotrone.gateway</string>
       <key>ProgramArguments</key><array><string>/usr/bin/node</string>
-      <string>/opt/o/o.mjs</string><string>gateway</string></array></dict></plist>`,
+      <string>/opt/aurotrone/aurotrone.mjs</string><string>gateway</string></array></dict></plist>`,
     );
   }
   vi.mocked(execFileUtf8).mockImplementation(async (command, args) => {
@@ -131,7 +131,7 @@ it.each([
     await expect.soft(command).rejects.toMatchObject({ reason: scenario.reason });
   } else {
     await expect(command).resolves.toMatchObject({
-      programArguments: ["/usr/bin/node", "/opt/o/o.mjs", "gateway"],
+      programArguments: ["/usr/bin/node", "/opt/aurotrone/aurotrone.mjs", "gateway"],
     });
   }
   const inspection = await maybeStopManagedServiceBeforeMutableUpdate({
@@ -188,7 +188,7 @@ it.each([
     "AUROTRONE_SERVICE_REPAIR_POLICY=external",
     "skips native maintenance inspection and service mutations",
     "Gateway/state coordinators and agent-database lease checks",
-    "https://docs.o.ai/gateway#existing-system-launchdaemons",
+    "https://docs.aurotrone.ai/gateway#existing-system-launchdaemons",
   ]) {
     expect.soft(output).toContain(hint);
   }

@@ -11,7 +11,7 @@ import { trackAsyncWork } from "../shared/async-work-scope.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
 const oneShotCleanup = resolveGlobalSingleton(
-  Symbol.for("o.oneShotCleanupOutcome"),
+  Symbol.for("aurotrone.oneShotCleanupOutcome"),
   () => new AsyncLocalStorage<{ uncertain: boolean }>(),
 );
 
@@ -128,7 +128,7 @@ async function settleAgentCleanupStep(
   if (timeoutMs === undefined) {
     const env = params.env ?? process.env;
     timeoutMs =
-      (params.step === "o-trajectory-flush"
+      (params.step === "aurotrone-trajectory-flush"
         ? parseStrictPositiveInteger(env[TRAJECTORY_FLUSH_TIMEOUT_ENV])
         : undefined) ??
       parseStrictPositiveInteger(env[AGENT_CLEANUP_STEP_TIMEOUT_ENV]) ??

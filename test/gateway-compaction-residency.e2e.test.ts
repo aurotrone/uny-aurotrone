@@ -234,8 +234,8 @@ if (gateway) {
     for (const [file] of observers) {
       instrument(root, file);
     }
-    const { createOTestInstance }: typeof import("./helpers/o-test-instance.js") =
-      await source("test/helpers/o-test-instance.ts");
+    const { createAurotroneTestInstance }: typeof import("./helpers/aurotrone-test-instance.js") =
+      await source("test/helpers/aurotrone-test-instance.ts");
     const {
       BASE_GATEWAY_BENCH_CONFIG,
       createGatewayBenchEnv,
@@ -334,7 +334,7 @@ if (gateway) {
           });
         });
         const baseUrl = await listenLoopback(provider);
-        const instance = await createOTestInstance({
+        const instance = await createAurotroneTestInstance({
           name: `compaction-residency-${size}`,
           cwd: root,
           gatewayCommandPrefix: ["node"],
@@ -421,7 +421,7 @@ if (gateway) {
             sessionId,
             sessionKey: key,
             env: safeEnv,
-            storePath: path.join(instance.state.agentDir("main"), "o-agent.sqlite"),
+            storePath: path.join(instance.state.agentDir("main"), "aurotrone-agent.sqlite"),
           };
           let seeded = fixture(size * MiB);
           const payloadBytes = seeded.payloadBytes;

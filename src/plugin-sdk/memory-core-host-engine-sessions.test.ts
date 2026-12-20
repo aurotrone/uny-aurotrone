@@ -16,10 +16,10 @@ import { recordSessionParticipant } from "../config/sessions/session-accessor.sq
 import * as sessionHistory from "../config/sessions/session-history.js";
 import * as historyReaders from "../config/sessions/session-transcript-worker-readers.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   loadArchivedSessions,
   loadArchivedSessionsAsync,
@@ -33,7 +33,7 @@ describe("memory source sessions", () => {
   it.each(["default", "custom", "shared"])(
     "resolves metadata and deletion selectors in the %s session store",
     async (layout) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         setRuntimeConfigSnapshot({});
         const storePath =
           layout === "default"
@@ -63,8 +63,8 @@ describe("memory source sessions", () => {
           { ...scope, sessionKey },
           { identity: { type: "profile", id: "profile-source" } },
         );
-        await closeOAgentDatabasesAsync();
-        closeOAgentDatabasesForTest();
+        await closeAurotroneAgentDatabasesAsync();
+        closeAurotroneAgentDatabasesForTest();
 
         const metadataSql = observeHostDataSql();
         try {
@@ -156,8 +156,8 @@ describe("memory source sessions", () => {
           target: { canonicalKey: sessionKey, storeKeys: [sessionKey] },
           archiveTranscript: true,
         });
-        await closeOAgentDatabasesAsync();
-        closeOAgentDatabasesForTest();
+        await closeAurotroneAgentDatabasesAsync();
+        closeAurotroneAgentDatabasesForTest();
         const archiveName = path.basename(deletion.archivedTranscripts[0]?.archivedPath ?? "");
         expect(loadArchivedSessions({ ...scope, sessionIds: [sessionKey] })).toEqual([
           expect.objectContaining({ sessionId, sessionKey }),
@@ -186,7 +186,7 @@ describe("memory source sessions", () => {
   );
 
   it("keeps another agent's live and archived sources out of a shared store selection", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       setRuntimeConfigSnapshot({});
       const storePath = path.join(state.root, "shared.sqlite");
       const mainScope = { agentId: "main", storePath };
@@ -232,7 +232,7 @@ describe("memory source sessions", () => {
   });
 
   it("selects the exact recorded email source without conflating webhooks", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       for (const source of ["email", "webhook"] as const) {
         await upsertSessionEntryCore(
@@ -240,8 +240,8 @@ describe("memory source sessions", () => {
           { sessionId: source, updatedAt: 1_000, hookExternalContentSource: source },
         );
       }
-      await closeOAgentDatabasesAsync();
-      closeOAgentDatabasesForTest();
+      await closeAurotroneAgentDatabasesAsync();
+      closeAurotroneAgentDatabasesForTest();
       for (const source of ["email", "webhook"] as const) {
         expect(
           await loadMemorySessionMetadataAsync({ agentId: "main", sessionId: source }),
@@ -300,7 +300,7 @@ describe("memory source sessions", () => {
   });
 
   it("does not create an absent configured session store while inspecting sources", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       setRuntimeConfigSnapshot({});
       const storePath = path.join(state.root, "absent", "sessions.json");
       const scope = { agentId: "main", storePath, sessionId: "missing" };
@@ -313,7 +313,7 @@ describe("memory source sessions", () => {
     });
   });
   it("refuses archive inventory after its retained database closes", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       setRuntimeConfigSnapshot({});
       const scope = { agentId: "main", storePath: resolveDefaultSessionStorePath("main") };
       await upsertSessionEntryCore(
@@ -348,7 +348,7 @@ describe("memory source sessions", () => {
           outcome,
           "Inventory settled before the retained read",
         );
-        closing = closeOAgentDatabasesAsync(state.stateDir);
+        closing = closeAurotroneAgentDatabasesAsync(state.stateDir);
         release.resolve();
         expect(await outcome).toMatchObject({
           error: { message: expect.stringMatching(/revoked/) },

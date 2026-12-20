@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
 import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
 import { isTruthyEnvValue, isVitestRuntimeEnv } from "../infra/env.js";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import { isPathInside } from "../infra/path-guards.js";
 import { tryProcessCwd } from "../infra/safe-cwd.js";
 import { resolveUserPath } from "../utils.js";
@@ -21,7 +21,7 @@ import {
   type PluginRuntimeArtifactPreference,
 } from "./plugin-runtime-artifact-selection.js";
 
-const DISABLED_BUNDLED_PLUGINS_DIR = path.join(os.tmpdir(), "o-empty-bundled-plugins");
+const DISABLED_BUNDLED_PLUGINS_DIR = path.join(os.tmpdir(), "aurotrone-empty-bundled-plugins");
 const TEST_TRUST_BUNDLED_PLUGINS_DIR_ENV = "AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR";
 
 type SourceCheckoutDependencyDiagnostic = {
@@ -73,7 +73,7 @@ export function hasUsableBundledPluginTree(pluginsDir: string): boolean {
       const pluginDir = path.join(pluginsDir, entry.name);
       return (
         pluginCacheExistsSync(path.join(pluginDir, "package.json")) ||
-        pluginCacheExistsSync(path.join(pluginDir, "o.plugin.json"))
+        pluginCacheExistsSync(path.join(pluginDir, "aurotrone.plugin.json"))
       );
     });
   } catch {
@@ -97,14 +97,14 @@ function trustedBundledPluginRootsForPackageRoot(packageRoot: string): string[] 
 }
 
 function resolvePackageRootsForBundledPlugins(rejectedOverride?: string | null): string[] {
-  const argvRoot = resolveOPackageRootSync({ argv1: process.argv[1] });
+  const argvRoot = resolveAurotronePackageRootSync({ argv1: process.argv[1] });
   const safeArgvRoot =
     argvRoot &&
     rejectedOverride &&
     isPluginInPackageBundledRoots({ rootDir: rejectedOverride, packageRoot: argvRoot })
       ? null
       : argvRoot;
-  const moduleRoot = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+  const moduleRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
   return uniqueStrings(
     [safeArgvRoot, moduleRoot].filter((entry): entry is string => Boolean(entry)),
   );
@@ -145,7 +145,7 @@ function resolveTrustedExistingOverride(resolvedOverride: string): string | null
     return null;
   }
 
-  const modulePackageRoot = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+  const modulePackageRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
   if (
     !modulePackageRoot ||
     !isPluginInPackageBundledRoots({ rootDir: realOverride, packageRoot: modulePackageRoot })
@@ -198,7 +198,7 @@ export function isForeignBundledPluginRoot(
   }
   const packageRoot = path.dirname(compiledDir);
   if (
-    resolveOPackageRootSync({ cwd: packageRoot }) !== packageRoot ||
+    resolveAurotronePackageRootSync({ cwd: packageRoot }) !== packageRoot ||
     !isPluginInPackageBundledRoots({ rootDir: realRootDir, packageRoot })
   ) {
     return false;

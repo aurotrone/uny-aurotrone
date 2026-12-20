@@ -10,9 +10,9 @@ import { createWarnLogCapture } from "../../logging/test-helpers/warn-log-captur
 import { createImageProcessor } from "../../media/media-services.js";
 import { loadWebMedia } from "../../media/web-media.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { COMMAND_OWNER_OUTBOUND_DELIVERY_QUEUE_NAME } from "./delivery-queue-namespaces.js";
 import { loadPendingDeliveries } from "./delivery-queue.test-helpers.js";
@@ -114,7 +114,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await fs.rm(stateDir, { recursive: true, force: true });
   await fs.rm(sourceDir, { recursive: true, force: true });
 });
@@ -134,7 +134,7 @@ it("reclaims expired custody off-thread and preserves pending media across reope
     stateDir,
   });
   await pruneOrphanedDeliveryQueueMedia({ stateDir });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 
   const mainSql = observeMainThreadSql();
   try {
@@ -143,7 +143,7 @@ it("reclaims expired custody off-thread and preserves pending media across reope
     mainSql.expectIdle();
   } finally {
     mainSql.restore();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
 
   expect(await loadPendingDeliveries(stateDir)).toMatchObject([{ id }]);
@@ -281,7 +281,7 @@ it("reports failed releases, continues cleanup, and ignores missing or outside p
   }
 });
 it("stages local media while a competing writer needs the host to release its lock", async () => {
-  const database = openOStateDatabase({
+  const database = openAurotroneStateDatabase({
     env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
   });
   const writer = new DatabaseSync(database.path);
@@ -299,7 +299,7 @@ it("stages local media while a competing writer needs the host to release its lo
     if (writer.isTransaction) {
       writer.exec("ROLLBACK");
     }
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     writer.close();
   }
 });

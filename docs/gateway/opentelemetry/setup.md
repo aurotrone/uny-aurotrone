@@ -28,7 +28,7 @@ aurotrone plugins install @aurotrone/diagnostics-otel
       enabled: true,
       endpoint: "http://otel-collector:4318",
       protocol: "http/protobuf",
-      serviceName: "o-gateway",
+      serviceName: "aurotrone-gateway",
       traces: true,
       metrics: true,
       logs: true,
@@ -127,7 +127,7 @@ categories rather than raw errors.
 The snapshot never includes endpoint values, headers, certificates, payloads,
 or raw error messages. Transport is retained only in this local health
 projection. It is not added to the existing
-`o.telemetry.exporter.events` metric attributes, and existing Prometheus
+`aurotrone.telemetry.exporter.events` metric attributes, and existing Prometheus
 label sets are unchanged.
 
 ## Without an exporter

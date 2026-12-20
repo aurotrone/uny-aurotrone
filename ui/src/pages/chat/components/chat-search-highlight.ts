@@ -8,7 +8,7 @@ import type {
 import { subscribeTranscriptScroll } from "./chat-transcript-scroll-events.ts";
 import type { TranscriptSearchState } from "./chat-transcript-search-state.ts";
 
-const CHAT_SEARCH_HIGHLIGHT = "o-chat-search";
+const CHAT_SEARCH_HIGHLIGHT = "aurotrone-chat-search";
 
 type BlockHighlight = { ranges: Set<Range>; result?: HighlightBlockMatches };
 type PaneHighlight = {

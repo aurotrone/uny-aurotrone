@@ -21,7 +21,7 @@ const PACKAGE_LIFECYCLE_LOCK_RELATIVE_PATH = ".aurotrone-lifecycle-lock";
 const DEFAULT_PACKAGE_LIFECYCLE_SCRIPT_TIMEOUT_MS = 20 * 60_000;
 const PACKAGE_LIFECYCLE_LOCK_POLL_MS = 100;
 const PACKAGE_LIFECYCLE_LOCK_WAIT_GRACE_MS = 20 * 60_000;
-const lifecycleLocks = createFileLockManager("o.package-lifecycle");
+const lifecycleLocks = createFileLockManager("aurotrone.package-lifecycle");
 
 export class PackageLifecycleOwnershipError extends Error {
   readonly packageRoot: string;
@@ -43,7 +43,7 @@ type LifecycleLockOwner = { pid: number; starttime: number };
 function parseLifecycleLockOwner(raw: string): LifecycleLockOwner | null {
   try {
     const owner = asNullableRecord(JSON.parse(raw));
-    return owner?.kind === "o-package-lifecycle" &&
+    return owner?.kind === "aurotrone-package-lifecycle" &&
       owner.version === 1 &&
       typeof owner.pid === "number" &&
       Number.isSafeInteger(owner.pid) &&
@@ -170,7 +170,7 @@ async function acquireLifecycleLock(
         shouldReclaim: () => false,
         retainOnExit: true,
         payload: () => ({
-          kind: "o-package-lifecycle",
+          kind: "aurotrone-package-lifecycle",
           version: 1,
           pid: process.pid,
           starttime: getFileLockProcessStartTime(process.pid),

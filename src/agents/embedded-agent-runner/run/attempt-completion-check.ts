@@ -67,7 +67,7 @@ export function prepareAttemptCompletionCheck(
         return notice
           ? {
               message: {
-                customType: "o.unchecked-file-changes",
+                customType: "aurotrone.unchecked-file-changes",
                 display: false,
                 content: notice,
               },
@@ -79,7 +79,7 @@ export function prepareAttemptCompletionCheck(
       }
       return {
         message: {
-          customType: "o.scribe-remainder-check",
+          customType: "aurotrone.scribe-remainder-check",
           display: false,
           content: remaining,
         },

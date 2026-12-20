@@ -1,6 +1,6 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
-export function createFixtureRouteModels(): OConfig["models"] {
+export function createFixtureRouteModels(): AurotroneConfig["models"] {
   return {
     providers: {
       "fixture-route": {
@@ -12,7 +12,7 @@ export function createFixtureRouteModels(): OConfig["models"] {
   };
 }
 
-export function makeModelFallbackCfg(overrides: Partial<OConfig> = {}): OConfig {
+export function makeModelFallbackCfg(overrides: Partial<AurotroneConfig> = {}): AurotroneConfig {
   return {
     agents: {
       defaults: {
@@ -23,10 +23,10 @@ export function makeModelFallbackCfg(overrides: Partial<OConfig> = {}): OConfig 
       },
     },
     ...overrides,
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
-export function createModelFallbackConfig(primary: string, fallbacks: string[]): OConfig {
+export function createModelFallbackConfig(primary: string, fallbacks: string[]): AurotroneConfig {
   return {
     agents: {
       defaults: {
@@ -36,6 +36,6 @@ export function createModelFallbackConfig(primary: string, fallbacks: string[]):
   };
 }
 
-export function createFixtureProviderModels(baseUrl: string): OConfig["models"] {
+export function createFixtureProviderModels(baseUrl: string): AurotroneConfig["models"] {
   return { providers: { fixture: { api: "openai-completions", baseUrl, models: [] } } };
 }

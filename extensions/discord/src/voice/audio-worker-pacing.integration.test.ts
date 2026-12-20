@@ -1,9 +1,9 @@
 import { MessageChannel, Worker } from "node:worker_threads";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
-} from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
 import { expect, it } from "vitest";
 import {
   startDiscordPacingReceiver,

@@ -51,7 +51,7 @@ it.skipIf(process.platform === "win32")(
   "keeps generated node commands runnable after npm removes its exec cache",
   async () => {
     const nodePath = resolveTestNodeExecPath();
-    const home = tempDirs.make("o-npx-node-");
+    const home = tempDirs.make("aurotrone-npx-node-");
     const sourceRoot = path.join(home, ".npm", "_npx", "hash", "node_modules", "aurotrone");
     const state = path.join(home, "profile-state");
     const env = {
@@ -72,7 +72,7 @@ it.skipIf(process.platform === "win32")(
       path.join(sourceRoot, "package.json"),
       JSON.stringify({ name: "aurotrone", version: "2026.3.1" }),
     );
-    await fs.writeFile(path.join(sourceRoot, "o.mjs"), 'import "./dist/index.js";');
+    await fs.writeFile(path.join(sourceRoot, "aurotrone.mjs"), 'import "./dist/index.js";');
     await fs.writeFile(
       path.join(sourceRoot, "dist", "index.js"),
       'console.log("node service fixture");',
@@ -100,7 +100,7 @@ it.skipIf(process.platform === "win32")(
       "lib",
       "node_modules",
       "aurotrone",
-      "o.mjs",
+      "aurotrone.mjs",
     );
     expect(plan.programArguments[1]).toBe(expectedEntrypoint);
     expect(writeJson).toHaveBeenCalledWith(
@@ -108,7 +108,7 @@ it.skipIf(process.platform === "win32")(
         ok: true,
         result: "installed",
         message: expect.stringContaining(
-          "npx -y o@latest --profile npx-test node install --force",
+          "npx -y aurotrone@latest --profile npx-test node install --force",
         ),
       }),
     );

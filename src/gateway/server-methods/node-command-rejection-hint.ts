@@ -1,11 +1,11 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { DEFAULT_DANGEROUS_NODE_COMMANDS } from "../node-command-policy.js";
 
 export function buildNodeCommandRejectionHint(
   reason: string,
   command: string,
   node: { platform?: string; declaredCommands?: readonly string[] } | undefined,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): string {
   const platform = node?.platform ?? "unknown";
   if (reason === "command not declared by node") {

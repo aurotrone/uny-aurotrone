@@ -2,10 +2,10 @@ import type { SessionControllerInput } from "../../sessions/session-controller.c
 import type { TurnAdoptionLifecycle } from "../get-reply-options.types.js";
 import type { ReplyInputLane } from "../reply-payload.js";
 
-export const replySource = Symbol.for("o.replySourceInput");
+export const replySource = Symbol.for("aurotrone.replySourceInput");
 export type ReplySourceBinding = { [replySource]?: SessionControllerInput };
 
-const inputLane = Symbol.for("o.replyInputLane");
+const inputLane = Symbol.for("aurotrone.replyInputLane");
 
 export function bindReplyInputLane(
   release: (() => void) | undefined,

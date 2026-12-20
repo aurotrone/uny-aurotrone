@@ -6,9 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { subscribeNativeOverlayOcclusion } from "../../lib/native-overlay-occlusion.ts";
 import { createFrameClock } from "../../test-helpers/animation-frame-clock.ts";
 import { installDialogPolyfill } from "../../test-helpers/modal-dialog.ts";
-import { ModalDialog, OModalDialog, type ModalDialogProperties } from "../modal-dialog.tsx";
+import { ModalDialog, AurotroneModalDialog, type ModalDialogProperties } from "../modal-dialog.tsx";
 
-function modalDialog(host: OModalDialog): HTMLDialogElement {
+function modalDialog(host: AurotroneModalDialog): HTMLDialogElement {
   const dialog = host.querySelector<HTMLDialogElement>(":scope > .oc-modal-dialog");
   if (!dialog) {
     throw new Error("Expected native modal dialog");
@@ -29,7 +29,7 @@ function mount(
   props: Partial<ModalDialogProperties> & { onCancel?: (event: Event) => void } = {},
   container?: HTMLElement,
 ) {
-  let handle!: OModalDialog;
+  let handle!: AurotroneModalDialog;
   let confirm!: HTMLButtonElement;
   const view = render(
     () => (
@@ -71,7 +71,7 @@ beforeEach(() => {
     frameClock.request(callback),
   );
   vi.stubGlobal("cancelAnimationFrame", (frame: number) => frameClock.cancel(frame));
-  vi.stubGlobal("webkit", { messageHandlers: { oBrowser: { postMessage: vi.fn() } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: { postMessage: vi.fn() } } });
 });
 
 afterEach(() => {
@@ -85,7 +85,7 @@ describe("Solid native modal policy", () => {
   it("opens a labelled dialog and updates controlled attributes without replacing content", () => {
     const [description, setDescription] = createSignal("Review the operation");
     const [open, setOpen] = createSignal(true);
-    let handle!: OModalDialog;
+    let handle!: AurotroneModalDialog;
     let draftInput!: HTMLTextAreaElement;
     render(() => (
       <ModalDialog
@@ -102,19 +102,19 @@ describe("Solid native modal policy", () => {
     ));
     flush();
     const draft = modalDialog(handle).querySelector("textarea");
-    expect(handle).toBeInstanceOf(OModalDialog);
+    expect(handle).toBeInstanceOf(AurotroneModalDialog);
     expect(modalDialog(handle).open).toBe(true);
     expect(modalDialog(handle).getAttribute("role")).toBe("dialog");
     expect(modalDialog(handle).getAttribute("aria-modal")).toBe("true");
     expect(modalDialog(handle).getAttribute("aria-label")).toBe("Confirm action");
     expect(modalDialog(handle).getAttribute("aria-description")).toBe("Review the operation");
-    expect(document.AurotroneModalLayers?.has(handle)).toBe(true);
+    expect(document.openAuroModalLayers?.has(handle)).toBe(true);
     setDescription("");
     setOpen(false);
     flush();
     expect(modalDialog(handle).hasAttribute("aria-description")).toBe(false);
     expect(modalDialog(handle).open).toBe(false);
-    expect(document.AurotroneModalLayers?.has(handle)).toBe(false);
+    expect(document.openAuroModalLayers?.has(handle)).toBe(false);
     setOpen(true);
     flush();
     expect(modalDialog(handle).open).toBe(true);
@@ -253,7 +253,7 @@ describe("Solid native modal policy", () => {
         expect(modalDialog(handle).dataset.phase).toBe("open");
         expect(modalDialog(handle).inert).toBe(false);
         expect(document.activeElement).toBe(active);
-        expect(document.AurotroneModalLayers?.has(handle)).toBe(true);
+        expect(document.openAuroModalLayers?.has(handle)).toBe(true);
       } finally {
         document.removeEventListener("modal-cancel", veto);
       }
@@ -296,7 +296,7 @@ describe("Solid native modal policy", () => {
       expect(inner.handle.open).toBe(false);
       expect(modalDialog(outer.handle).open).toBe(false);
       expect(modalDialog(inner.handle).open).toBe(false);
-      expect(document.AurotroneModalLayers?.size).toBe(0);
+      expect(document.openAuroModalLayers?.size).toBe(0);
       expect(document.activeElement).toBe(trigger);
       await completeFrames();
       expect(document.activeElement).toBe(trigger);
@@ -334,7 +334,7 @@ describe("Solid native modal policy", () => {
     expect(shown).not.toHaveBeenCalled();
     expect(dialog.open).toBe(false);
     expect(handle.querySelector(".oc-modal-dialog")).toBeNull();
-    expect(document.AurotroneModalLayers?.has(handle)).toBe(false);
+    expect(document.openAuroModalLayers?.has(handle)).toBe(false);
     expect(document.documentElement.classList.contains("oc-modal-scroll-lock")).toBe(false);
   });
 });

@@ -16,7 +16,7 @@ import {
   sessionChangeAffectsStoredRow,
 } from "../../../sessions/session-row-facts.js";
 import { isIncognitoSessionKey } from "../../../shared/incognito-session-key.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
 import {
   assertOperatorModelAllowed,
   readRunOperatorAuthority,
@@ -88,7 +88,7 @@ async function prepareNativeSessionRuntime(
     const publication = prepareSessionRowPublicationScope([
       admission.storePath,
       ...(isIncognitoSessionKey(admission.sessionKey)
-        ? [resolveIncognitoOAgentSqlitePath({ agentId: sessionAgentId })]
+        ? [resolveIncognitoAurotroneAgentSqlitePath({ agentId: sessionAgentId })]
         : []),
     ]);
     const consume = async (current: SessionEntry | undefined, assertReadCurrent: () => void) => {

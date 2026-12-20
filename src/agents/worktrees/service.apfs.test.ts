@@ -42,7 +42,7 @@ describe.skipIf(process.platform !== "darwin")("managed worktrees on native APFS
   let root: string, repo: string, env: NodeJS.ProcessEnv, service: ManagedWorktreeService;
   beforeEach(async () => {
     vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
-    root = tempDirs.make("o-service-apfs-");
+    root = tempDirs.make("aurotrone-service-apfs-");
     repo = await initializeRepository(root);
     env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
     service = new ManagedWorktreeService({ env, getConfig: () => ({}) });

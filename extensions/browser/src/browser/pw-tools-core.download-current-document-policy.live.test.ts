@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import { createServer } from "node:http";
 import os from "node:os";
 import path from "node:path";
-import type { SsrFPolicy } from "o/plugin-sdk/security-runtime";
+import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
 import { chromium, type BrowserContext, type Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../../test-support/hanging-loopback-server.js";
@@ -12,8 +12,8 @@ import { readTargetId } from "./pw-chromium.test-support.js";
 import { closePlaywrightBrowserConnection, getPageForTargetId } from "./pw-session.js";
 import { downloadCurrentDocumentViaPlaywright } from "./pw-tools-core.downloads.js";
 
-vi.mock("o/plugin-sdk/security-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/security-runtime")>();
+vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/security-runtime")>();
   return {
     ...actual,
     resolvePinnedHostnameWithPolicy: (
@@ -92,7 +92,7 @@ describe.skipIf(!isLiveTestEnabled())("uninspectable download policy (real Chrom
   });
 
   beforeAll(async () => {
-    rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-download-policy-live-"));
+    rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-download-policy-live-"));
     bytes = await fs.readFile(new URL("../../assets/icon.png", import.meta.url));
     const destinationPort = await listenOnLoopback(destination);
     const sourcePort = await listenOnLoopback(source);

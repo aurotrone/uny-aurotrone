@@ -13,7 +13,7 @@ import { sessionStoreLane } from "../config/sessions/session-transcript-worker-r
 import { withSessionHistoryWorkerDatabases } from "../config/sessions/session-transcript-worker-runtime.js";
 import type { SessionRowChange } from "../sessions/session-row-changes.js";
 import { notifyListeners } from "../shared/listeners.js";
-import { retainOAgentDatabaseReadCandidates } from "../state/o-agent-db.js";
+import { retainAurotroneAgentDatabaseReadCandidates } from "../state/aurotrone-agent-db.js";
 
 type SessionMembershipProjectionTarget = {
   agentId: string;
@@ -295,7 +295,7 @@ export function createSessionMembershipProjection(options: { env?: NodeJS.Proces
         store.read = read;
         return { store, read, keys: store.all ? undefined : [...store.dirty] };
       });
-      const nativeReaders = retainOAgentDatabaseReadCandidates(
+      const nativeReaders = retainAurotroneAgentDatabaseReadCandidates(
         selected.flatMap(({ target }) => [
           { path: target.storePath },
           ...(target.filename ? [{ path: target.filename }] : []),

@@ -5,29 +5,29 @@ import Observation
 @Observable
 final class ChatMessageReactionState {
     struct Target: Equatable {
-        let session: OChatViewModel.SessionSnapshot
+        let session: AurotroneChatViewModel.SessionSnapshot
         let sessionID: String
     }
 
     @MainActor
     @Observable
     final class Message {
-        var summaries: [OChatReactionSummary] = []
+        var summaries: [AurotroneChatReactionSummary] = []
         var error: String?
         var pendingEmojis: Set<String> = []
         @ObservationIgnored var writeTail: Task<Void, Never>?
         @ObservationIgnored var revision: UInt64 = 0
 
-        func updateSummaries(_ summaries: [OChatReactionSummary]) {
+        func updateSummaries(_ summaries: [AurotroneChatReactionSummary]) {
             guard self.summaries != summaries else { return }
             self.summaries = summaries
         }
     }
 
     @ObservationIgnored private var messages: [String: Message] = [:]
-    var lease: OChatReactionsRouteLease?
+    var lease: AurotroneChatReactionsRouteLease?
     var target: Target?
-    @ObservationIgnored var readUpdates: [String: [OChatReactionSummary]]?
+    @ObservationIgnored var readUpdates: [String: [AurotroneChatReactionSummary]]?
     let refreshID = UUID()
     @ObservationIgnored var refreshTask: Task<Void, Never>?
 
@@ -38,7 +38,7 @@ final class ChatMessageReactionState {
         return message
     }
 
-    func applySnapshot(_ summaries: [String: [OChatReactionSummary]]) {
+    func applySnapshot(_ summaries: [String: [AurotroneChatReactionSummary]]) {
         let active = self.messages.compactMap { id, message in
             !message.summaries.isEmpty || !message.pendingEmojis.isEmpty ? id : nil
         }
@@ -50,7 +50,7 @@ final class ChatMessageReactionState {
     }
 }
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     public var reactionContextID: UUID {
         self.reactionState.refreshID
     }
@@ -59,7 +59,7 @@ extension OChatViewModel {
         self.reactionState.lease?.access.userID
     }
 
-    public func messageReactions(for message: OChatMessage) -> [OChatReactionSummary] {
+    public func messageReactions(for message: AurotroneChatMessage) -> [AurotroneChatReactionSummary] {
         guard let target = self.reactionState.target,
               let messageID = ChatPayloadDecoding.trimmedNonEmptyString(message.transcriptMessageID)
         else { return [] }
@@ -70,18 +70,18 @@ extension OChatViewModel {
         return summaries
     }
 
-    public func isReactionPending(for message: OChatMessage, emoji: String) -> Bool {
+    public func isReactionPending(for message: AurotroneChatMessage, emoji: String) -> Bool {
         message.transcriptMessageID.map {
             self.reactionState.message($0).pendingEmojis.contains(emoji)
         } ?? false
     }
 
-    public func reactionError(for message: OChatMessage) -> String? {
+    public func reactionError(for message: AurotroneChatMessage) -> String? {
         guard self.reactionState.target != nil else { return nil }
         return message.transcriptMessageID.flatMap { self.reactionState.message($0).error }
     }
 
-    public func canReact(to message: OChatMessage) -> Bool {
+    public func canReact(to message: AurotroneChatMessage) -> Bool {
         guard self.savedReactionMessageID(message) != nil,
               self.hasCurrentSessionMetadata,
               let target = self.reactionState.target,
@@ -90,7 +90,7 @@ extension OChatViewModel {
         return self.sessionAllowsReactions
     }
 
-    func reactionPill(for message: OChatMessage) -> (reactions: [OChatReactionSummary], canReact: Bool)? {
+    func reactionPill(for message: AurotroneChatMessage) -> (reactions: [AurotroneChatReactionSummary], canReact: Bool)? {
         let reactions = self.messageReactions(for: message)
         guard !reactions.isEmpty else { return nil }
         return (reactions, self.hasCurrentSessionMetadata && self.sessionAllowsReactions)
@@ -104,11 +104,11 @@ extension OChatViewModel {
             sharingRole: session.sharingRole?.rawValue,
             visibility: session.visibility?.rawValue,
             archived: session.isArchived,
-            catalog: OChatSessionKey.catalogSource(self.sessionKey) != nil)
+            catalog: AurotroneChatSessionKey.catalogSource(self.sessionKey) != nil)
     }
 
-    public func toggleMessageReaction(message: OChatMessage, emoji: String) async {
-        guard OChatReactionEmoji.isValid(emoji),
+    public func toggleMessageReaction(message: AurotroneChatMessage, emoji: String) async {
+        guard AurotroneChatReactionEmoji.isValid(emoji),
               self.canReact(to: message),
               let messageID = self.savedReactionMessageID(message),
               let target = self.reactionState.target,
@@ -175,7 +175,7 @@ extension OChatViewModel {
         self.syncSessionSuggestions()
         guard !self.usesWebConversation, self.healthOK, !self.isTransportDetached,
               self.hasAppliedLiveHistory,
-              OChatSessionKey.catalogSource(self.sessionKey) == nil,
+              AurotroneChatSessionKey.catalogSource(self.sessionKey) == nil,
               let sessionID = self.reactionSessionID
         else {
             self.resetSessionReactions()
@@ -196,7 +196,7 @@ extension OChatViewModel {
         }
     }
 
-    func handleSessionReactionEvent(_ event: OChatReactionEvent) {
+    func handleSessionReactionEvent(_ event: AurotroneChatReactionEvent) {
         guard self.healthOK,
               self.currentSessionSnapshot().deliveryAgentID.map({
                   $0 == event.agentID.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -204,7 +204,7 @@ extension OChatViewModel {
               self.matchesCurrentSessionKey(
                   incoming: event.sessionKey, agentId: event.agentID, current: self.sessionKey),
               event.sessionID == self.reactionSessionID,
-              OChatSessionKey.catalogSource(self.sessionKey) == nil
+              AurotroneChatSessionKey.catalogSource(self.sessionKey) == nil
         else { return }
         self.syncSessionReactions()
         guard let target = self.reactionState.target, self.isCurrentReactionTarget(target) else { return }
@@ -220,7 +220,7 @@ extension OChatViewModel {
         return ChatPayloadDecoding.trimmedNonEmptyString(sessionID)
     }
 
-    private func savedReactionMessageID(_ message: OChatMessage) -> String? {
+    private func savedReactionMessageID(_ message: AurotroneChatMessage) -> String? {
         let role = message.role.lowercased()
         guard role == "user" || role == "assistant",
               let messageID = ChatPayloadDecoding.trimmedNonEmptyString(message.transcriptMessageID),

@@ -348,7 +348,7 @@ export function TemplateContentsSkeleton() {
 
 export function TemplatesDetailView(props: { view: TemplatesCatalogViewProps }) {
   return (
-    <o-templates-detail-view>
+    <aurotrone-templates-detail-view>
       <Show when={props.view.selected}>
         {(selected) => {
           const view = () => props.view!;
@@ -434,14 +434,14 @@ export function TemplatesDetailView(props: { view: TemplatesCatalogViewProps }) 
           );
         }}
       </Show>
-    </o-templates-detail-view>
+    </aurotrone-templates-detail-view>
   );
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-templates-detail-view": HTMLAttributes<HTMLElement>;
+      "aurotrone-templates-detail-view": HTMLAttributes<HTMLElement>;
     }
   }
 }

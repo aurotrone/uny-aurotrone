@@ -183,9 +183,9 @@ export async function proveStoppedSandboxAuthority(
   testSignal?: AbortSignal,
 ) {
   const [state, lease, paths, users, auth, server, cfg, workspaces, backends] = await Promise.all([
-    import("../../test-utils/o-test-state.js"),
+    import("../../test-utils/aurotrone-test-state.js"),
     import("../../infra/gateway-state-owner.js"),
-    import("../../state/o-state-db.paths.js"),
+    import("../../state/aurotrone-state-db.paths.js"),
     import("../../state/user-profile-writes.js"),
     import("../operator-run-authority.js"),
     import("../server-plugin-in-process-dispatch.test-support.js"),
@@ -193,9 +193,9 @@ export async function proveStoppedSandboxAuthority(
     import("../../agents/workspace-sandbox.js"),
     import("../../agents/sandbox/backend.js"),
   ]);
-  await state.withOTestState({ scenario: "minimal" }, async ({ configPath }) => {
+  await state.withAurotroneTestState({ scenario: "minimal" }, async ({ configPath }) => {
     const gateway = lease.acquireGatewayStateOwner({
-      databasePath: paths.resolveOStateSqlitePath(),
+      databasePath: paths.resolveAurotroneStateSqlitePath(),
       payload: {
         pid: process.pid,
         createdAt: new Date().toISOString(),
@@ -205,7 +205,7 @@ export async function proveStoppedSandboxAuthority(
       },
     });
     try {
-      const config: import("../../config/types.o.js").OConfig = {
+      const config: import("../../config/types.aurotrone.js").AurotroneConfig = {
         worktreeAcceleration: false,
         agents: {
           defaults: {

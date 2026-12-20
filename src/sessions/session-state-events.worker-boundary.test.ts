@@ -24,18 +24,18 @@ import {
   peekSystemEventEntries,
   resetSystemEventsForTest,
 } from "../infra/system-events.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
-  getOStateRuntimeSchema,
+  getAurotroneStateRuntimeSchema,
   STATE_RUNTIME_SCHEMA_COMPATIBILITY,
-} from "../state/o-state-schema-compatibility.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+} from "../state/aurotrone-state-schema-compatibility.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { recordSessionCreated } from "./session-created.js";
@@ -74,7 +74,7 @@ import { readSessionUpstreamLinkInDatabase } from "./session-upstream-links.kern
 
 type Database = ReturnType<typeof createDatabaseOptions>;
 let database: Database;
-const query = (sql: string) => openOStateDatabase(database).db.prepare(sql);
+const query = (sql: string) => openAurotroneStateDatabase(database).db.prepare(sql);
 const stateEvents = async (options = database) =>
   (await listSessionStateEventsSince(child, "main", 0, 200, options)).events;
 const seedWatcher = (sessionKey = nestedWatcher, storePath?: string, updatedAt = Date.now()) =>
@@ -125,8 +125,8 @@ function expectCursor(values: [number, number, number], key = nestedWatcher, tar
 function holdWorker() {
   const entered = createDeferred();
   const release = createDeferred();
-  const blocking = runOStateWorkerOperation(
-    captureOStateWorkerContext(database),
+  const blocking = runAurotroneStateWorkerOperation(
+    captureAurotroneStateWorkerContext(database),
     async () => {
       entered.resolve();
       await release.promise;
@@ -152,7 +152,7 @@ it("keeps queued signal cleanup on its captured store and removes newly committe
 }) => {
   await seedChild(database);
   const lateTarget = "agent:main:late-target";
-  const { db } = openOStateDatabase(database);
+  const { db } = openAurotroneStateDatabase(database);
   const { entered, release, blocking } = holdWorker();
   let resetting: Promise<void> | undefined;
   let deleting: Promise<void> | undefined;
@@ -163,7 +163,7 @@ it("keeps queued signal cleanup on its captured store and removes newly committe
     deleting = handleSessionStateSessionDeleted(child, "main");
     expect(read.isCurrent()).toBe(false);
     const replacement = createDatabaseOptions();
-    const replacementDb = openOStateDatabase(replacement).db;
+    const replacementDb = openAurotroneStateDatabase(replacement).db;
     for (const connection of [db, replacementDb]) {
       connection
         .prepare(
@@ -212,11 +212,11 @@ it("revokes ambient reads through signal cleanup and overlapping pruning", async
     expect(await before.read()).toEqual([group]);
     let finishPrune =
       operation === "reset-with-prune"
-        ? beginAmbientWatchPrune(captureOStateWorkerContext(database).admission.identity.key)
+        ? beginAmbientWatchPrune(captureAurotroneStateWorkerContext(database).admission.identity.key)
         : undefined;
     const during: ReturnType<typeof prepareAmbientGroupWatchTargetsRead>[] = [];
     const stages: string[] = [];
-    using writer = probe.writerLock(openOStateDatabase(database).path);
+    using writer = probe.writerLock(openAurotroneStateDatabase(database).path);
     const admission = probe.admission(workerAdmission, (request, grant, admit) => {
       stages.push(request.stage);
       writer.observe(request.stage);
@@ -268,7 +268,7 @@ it("keeps the writer free during session signal admission and commits current cu
   await seedWatcher();
   const storePath = watcherStore();
   publishSystemEventStoreResolver(() => storePath);
-  using writer = probe.writerLock(openOStateDatabase(database).path);
+  using writer = probe.writerLock(openAurotroneStateDatabase(database).path);
   let acceptingAcknowledgment = false;
   const admission = probe.admission(workerAdmission, (request, grant, admit) => {
     writer.observe(request.stage);
@@ -324,16 +324,16 @@ it("preserves older readers and version markers when watcher provenance is first
   const now = Date.now();
   const event = (await recordSessionStateEventAsync(eventInput(), { ...database, now }))!;
   resetSystemEventsForTest();
-  await closeOStateDatabaseAsync();
-  const before = openOStateDatabase(database);
+  await closeAurotroneStateDatabaseAsync();
+  const before = openAurotroneStateDatabase(database);
   before.db
     .prepare("UPDATE session_state_events SET occurred_at = ? WHERE sequence = ?")
     .run(now - 30 * 24 * 60 * 60_000 - 1, event.sequence);
   before.db.exec("UPDATE session_watch_cursors SET notified_sequence = 0");
   before.db.exec("ALTER TABLE session_watch_cursors DROP COLUMN watcher_store_path");
   const userVersion = before.db.prepare("PRAGMA user_version").get();
-  closeOStateDatabaseForTest();
-  const reopened = openOStateDatabase(database);
+  closeAurotroneStateDatabaseForTest();
+  const reopened = openAurotroneStateDatabase(database);
   const pragma = (name: string) => query(`PRAGMA ${name}`).get();
   const schemaBeforeRead = pragma("schema_version");
   expect(await getSessionStateVersion(child, "main", database)).toBe(event.sequence);
@@ -355,7 +355,7 @@ it("preserves older readers and version markers when watcher provenance is first
   assertSqliteSchemaContains(
     requireNativeSqliteDatabase(reopened.db),
     reopened.path,
-    getOStateRuntimeSchema({ includeVersionLazyAdditiveTables: false }).replace(
+    getAurotroneStateRuntimeSchema({ includeVersionLazyAdditiveTables: false }).replace(
       /^ {2}(?:watcher_store_path|requester_store_path|controller_store_path) TEXT,\n/gm,
       "",
     ),
@@ -409,7 +409,7 @@ it("discovers a cold custom watcher store without caller-thread SQL", async () =
     sql.restore();
   }
   expect(query("SELECT DISTINCT watcher_store_path FROM session_watch_cursors").all()).toEqual([
-    { watcher_store_path: path.join(path.dirname(storePath), "o-agent.sqlite") },
+    { watcher_store_path: path.join(path.dirname(storePath), "aurotrone-agent.sqlite") },
   ]);
 });
 
@@ -456,7 +456,7 @@ it.each([
       expect(peekSystemEventEntries(nestedWatcher)).toHaveLength(0);
       if (replaced) {
         currentStore = `${originalStore}.replacement`;
-        openOStateDatabase(database)
+        openAurotroneStateDatabase(database)
           .db.prepare(
             "UPDATE session_watch_cursors SET watcher_store_path = ? WHERE watcher_session_key = ?",
           )
@@ -523,9 +523,9 @@ it("rechecks acknowledged, rebound, and advanced cursors after sweep discovery",
   }
   const discovered = createDeferred();
   const release = createDeferred();
-  const executeRead = stateReads.executeExistingOStateRead;
+  const executeRead = stateReads.executeExistingAurotroneStateRead;
   const read = vi
-    .spyOn(stateReads, "executeExistingOStateRead")
+    .spyOn(stateReads, "executeExistingAurotroneStateRead")
     .mockImplementation(async (...args) => {
       const result = await executeRead(...args);
       if (args[1].type === "sessionState.pendingNotices") {
@@ -726,7 +726,7 @@ it("rolls back watch writes when the system-event store changes at transaction o
 });
 
 it("refuses a replaced owner before invoking its cold store discovery at commit", async () => {
-  openOStateDatabase(database);
+  openAurotroneStateDatabase(database);
   const originalStore = watcherStore();
   publishSystemEventStoreResolver(() => originalStore);
   const replacementDiscovery = vi.fn(() => {

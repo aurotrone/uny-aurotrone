@@ -9,7 +9,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 let base: string;
 let root: string;
 const retainedNames = async () =>
-  (await fs.readdir(base)).filter((name) => name.startsWith("o-update-runtime-"));
+  (await fs.readdir(base)).filter((name) => name.startsWith("aurotrone-update-runtime-"));
 
 function run(script: string, level = "warn") {
   return spawnNodeEvalSync(script, {
@@ -48,7 +48,7 @@ const exitImports = `${runtimeImports}
 it.each([false, true])(
   "keeps cold workers runnable and restores the invoking directory when available (removed=%s)",
   async (removed) => {
-    const install = path.join(tempDirs.make("o-retained-cwd-"), "install");
+    const install = path.join(tempDirs.make("aurotrone-retained-cwd-"), "install");
     await fs.cp(root, install, { recursive: true });
     const launch = path.join(install, "invocation");
     await fs.mkdir(launch);
@@ -96,7 +96,7 @@ it.each([false, true])(
 );
 
 beforeAll(async () => {
-  base = tempDirs.make("o-retained-runtime-exit-");
+  base = tempDirs.make("aurotrone-retained-runtime-exit-");
   root = path.join(base, "aurotrone");
   await fs.mkdir(path.join(root, "dist"), { recursive: true });
   await fs.mkdir(path.join(root, ".git"));
@@ -185,7 +185,7 @@ it.skipIf(process.platform === "win32").each([
            input: { channel: databasePath, delayClose: !threadStall, failClose: scenario.startsWith("failed-close") } });
          if (signalExit) {
          await store.execute({ type: "append", input: "owned write settled" });
-         const retained = (await fs.readdir(path.dirname(root))).filter(name => name.startsWith("o-update-runtime-"));
+         const retained = (await fs.readdir(path.dirname(root))).filter(name => name.startsWith("aurotrone-update-runtime-"));
          process.stdout.write(JSON.stringify({ retained }) + "\\n");
          if (scenario === "failure-report") {
            defaultRuntime.error("Update failure reported");
@@ -260,7 +260,7 @@ it.skipIf(process.platform === "win32").each([
     const retained = await retainedNames();
     expect(retained).toHaveLength(1);
     if (signalExit) {
-      expect(result.stdout).toMatch(/"retained":\["o-update-runtime-[A-Za-z0-9]{6}"\]/u);
+      expect(result.stdout).toMatch(/"retained":\["aurotrone-update-runtime-[A-Za-z0-9]{6}"\]/u);
       if (scenario === "failure-report") {
         expect(result.stderr).toContain("Update failure reported");
         expect(result.stderr).not.toContain("Unexpected error:");

@@ -1,4 +1,4 @@
-import OChatUI
+import AurotroneChatUI
 import Testing
 @testable import Aurotrone
 
@@ -32,7 +32,7 @@ struct TalkChatPhaseTests {
         manager.enterChatFixture(state)
         manager.setEnabled(true)
         defer { manager.stop() }
-        let expected: OChatTalkPhase = switch state {
+        let expected: AurotroneChatTalkPhase = switch state {
         case .connecting: .connecting
         case .listening, .hearing, .muted: .listening
         case .thinking: .thinking

@@ -14,11 +14,11 @@ it("records agent folders under canonical ids for the recovery manifest", async 
   const backupRoot = path.join(root, "retained");
   const stagingRoot = path.join(root, "scratch");
   const database = (folder: string) =>
-    path.join(stateDir, "agents", folder, "agent", "o-agent.sqlite");
+    path.join(stateDir, "agents", folder, "agent", "aurotrone-agent.sqlite");
   for (const parent of [path.join(stateDir, "state"), `${backupRoot}.databases`, stagingRoot]) {
     await fs.mkdir(parent, { recursive: true, mode: 0o700 });
   }
-  using shared = new DatabaseSync(path.join(stateDir, "state/o.sqlite"));
+  using shared = new DatabaseSync(path.join(stateDir, "state/aurotrone.sqlite"));
   shared.exec("PRAGMA user_version=17; CREATE TABLE agent_databases(path TEXT)");
   for (const [folder, agentId] of [
     ["BA-EA", "ba-ea"],

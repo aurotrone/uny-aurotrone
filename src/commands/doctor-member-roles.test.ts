@@ -4,7 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { readConfigFileSnapshot } from "../config/io.js";
 import type { GatewayOperatorRoleDefinition } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   createDoctorHealthFlowContext,
   createDoctorPrompterFixture,
@@ -17,12 +17,12 @@ import {
   readStoredAuro,
   writeStoredAuro,
   type StoredAuro,
-} from "../gateway/o-id/auro-store.js";
+} from "../gateway/aurotrone-id/auro-store.js";
 import { stateTest } from "../plugin-state/plugin-state-fixtures.test-support.js";
 import { createCorePluginStateKeyedStore } from "../plugin-state/plugin-state-store.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { ensureOIdUserProfile } from "../state/user-profile-o-id.worker.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { ensureAurotroneIdUserProfile } from "../state/user-profile-aurotrone-id.worker.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 
 const { spawnCommand } = vi.hoisted(() => ({ spawnCommand: vi.fn() }));
@@ -62,8 +62,8 @@ const definitions = {
   viewer,
   guest: { ...viewer, sandbox: "required" as const },
 };
-const cfg = (enabled = true): OConfig => ({
-  gateway: { oId: { enabled }, roles: { definitions } },
+const cfg = (enabled = true): AurotroneConfig => ({
+  gateway: { aurotroneId: { enabled }, roles: { definitions } },
 });
 
 function contribution() {
@@ -110,7 +110,7 @@ function auro(members: Record<string, string>): StoredAuro {
     },
   };
 }
-async function detect(config: OConfig) {
+async function detect(config: AurotroneConfig) {
   return contribution()
     .healthChecks.find(({ id }) => id === "core/doctor/member-roles")!
     .detect({
@@ -126,7 +126,7 @@ it("reads every undefined member role from the local auro with the Gateway stopp
   state.applyEnv();
   await writeStoredAuro(auro({ alice: "researcher", carol: "viewer" }));
   await auroStore().register("members:1", auro({ bob: "retired" }).authority!.members);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const findings = await detect(cfg());
   expect(findings.map(({ message }) => message)).toEqual([
     expect.stringMatching(/alice.*researcher.*cannot connect/),
@@ -149,7 +149,7 @@ it("does not warn for a fresh enabled install or an unlinked auro", async ({ sta
 
 const auroStore = () =>
   createCorePluginStateKeyedStore<unknown>({
-    ownerId: "core:o-id",
+    ownerId: "core:aurotrone-id",
     namespace: "auro",
     retention: "retained",
   });
@@ -215,13 +215,13 @@ for (const key of ["members", "members:1"]) {
 it("never includes corrupt record secrets in membership diagnostics", async ({ state }) => {
   state.applyEnv();
   await writeStoredAuro(auro({ alice: "viewer" }));
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const secret = "abcdef0123456789".repeat(4);
-  const db = new DatabaseSync(resolveOStateSqlitePath());
+  const db = new DatabaseSync(resolveAurotroneStateSqlitePath());
   try {
     db.prepare(
       "UPDATE plugin_state_entries SET value_json = ? WHERE plugin_id = ? AND namespace = ? AND entry_key = ?",
-    ).run(`{"invite":{"proof_key":${secret}"}}`, "core:o-id", "@retained.auro", "invites");
+    ).run(`{"invite":{"proof_key":${secret}"}}`, "core:aurotrone-id", "@retained.auro", "invites");
   } finally {
     db.close();
   }
@@ -238,7 +238,7 @@ it("never includes corrupt record secrets in membership diagnostics", async ({ s
 
 it("does not mistake an unreadable existing store for an unlinked install", async ({ state }) => {
   state.applyEnv();
-  const databasePath = resolveOStateSqlitePath();
+  const databasePath = resolveAurotroneStateSqlitePath();
   await fs.mkdir(path.dirname(databasePath), { recursive: true });
   await fs.writeFile(databasePath, "not a SQLite database");
   const config = cfg();
@@ -253,11 +253,11 @@ for (const enabled of [false, true]) {
     state,
   }) => {
     state.applyEnv();
-    expect(await detect({ gateway: { oId: { enabled } } })).toEqual([]);
+    expect(await detect({ gateway: { aurotroneId: { enabled } } })).toEqual([]);
     expect(spawnCommand).not.toHaveBeenCalled();
   });
 }
-it("preserves default-set, O-ID-off output even for a required sandbox", async ({
+it("preserves default-set, Aurotrone-ID-off output even for a required sandbox", async ({
   state,
 }) => {
   state.applyEnv();
@@ -312,7 +312,7 @@ it("warns when a required-sandbox member's image is missing", async ({ state }) 
   expect(await detect(cfg())).toEqual([
     expect.objectContaining({
       requirement: "sandbox-image-missing",
-      message: expect.stringMatching(/alice.*o-sandbox:trixie-slim is missing/),
+      message: expect.stringMatching(/alice.*aurotrone-sandbox:trixie-slim is missing/),
       fixHint: expect.stringContaining("aurotrone doctor --fix"),
       target: "guest",
     }),
@@ -337,10 +337,10 @@ it("warns for inactive non-member assignments but not catalog-enforced members",
   state,
 }) => {
   state.applyEnv();
-  const profile = ensureOIdUserProfile({ accountId: "alice" }, {});
+  const profile = ensureAurotroneIdUserProfile({ accountId: "alice" }, {});
   setUserProfileRole(profile.id, "viewer");
   await writeStoredAuro(auro({ alice: "viewer" }));
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect(await detect(cfg(false))).toEqual([
     expect.objectContaining({
       requirement: "assignments-inactive",
@@ -402,7 +402,7 @@ for (const accepted of [false, true]) {
     }
     await expect(decideDoctorContributionPending(check, ctx)).resolves.toBe("none");
     expect(await runWriteConfigHealth(ctx, { runPostWriteRepairs: false })).toBe(true);
-    const saved = JSON.parse(await fs.readFile(state.configPath, "utf8")) as OConfig;
+    const saved = JSON.parse(await fs.readFile(state.configPath, "utf8")) as AurotroneConfig;
     expect(saved.gateway?.roles).toEqual({
       definitions: {
         operator: viewer,

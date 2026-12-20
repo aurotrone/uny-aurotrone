@@ -11,7 +11,7 @@ import {
   randomBytes,
   signStatement,
   type IrohEndpointKey,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -25,7 +25,7 @@ import {
   redemptionMail,
   serviceFor,
   type LinkedAuro,
-} from "./o-id.test-support.js";
+} from "./aurotrone-id.test-support.js";
 
 let server: http.Server | undefined;
 
@@ -50,7 +50,7 @@ async function tunnelApi(auro: LinkedAuro) {
   });
   const port = (server.address() as AddressInfo).port;
   const call = async (peer: string, method: string, route: string, body?: unknown) => {
-    const response = await fetch(`http://127.0.0.1:${port}/_o-id/v1/${route}`, {
+    const response = await fetch(`http://127.0.0.1:${port}/_aurotrone-id/v1/${route}`, {
       method,
       headers: { "x-test-peer": peer, "content-type": "application/json" },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -444,7 +444,7 @@ describe("Aurotrone ID tunnel API", () => {
           email: null,
           display_name: null,
           device_fp: null,
-          reported_by: "o-id",
+          reported_by: "aurotrone-id",
         },
         location_hint: null,
         payload: { kind: "root_statement", statements: [enroll] },

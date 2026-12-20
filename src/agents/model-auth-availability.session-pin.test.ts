@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   createApiKeyCredential as apiKey,
   createOAuthRefreshCredential as oauth,
@@ -26,7 +26,7 @@ const subscription = (overrides: Parameters<typeof oauth>[0] = {}) =>
   });
 
 function readiness(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   store: AuthProfileStore,
   preparedRuntimeAuthStore = authStore(),
 ) {
@@ -78,7 +78,7 @@ describe.each(["acme", "openai"])("%s session account readiness", (provider) => 
   ])("matches runtime shared failover for $state (personal=$personal)", ({ personal, state }) => {
     const pin = personal ? "personal:owner:account" : `${provider}:selected`;
     const shared = `${provider}:shared`;
-    const config: OConfig = { auth: { order: { [provider]: [shared] } } };
+    const config: AurotroneConfig = { auth: { order: { [provider]: [shared] } } };
     const store = authStore({
       [pin]: oauth({
         provider,
@@ -119,7 +119,7 @@ describe.each(["acme", "openai"])("%s session account readiness", (provider) => 
     (state) => {
       const pin = `${provider}:selected`;
       const shared = `${provider}:shared`;
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         auth: {
           profiles: {
             [pin]: { provider, mode: state === "unresolved-oauth" ? "oauth" : "token" },
@@ -188,7 +188,7 @@ describe("session account pin admission", () => {
     "reports an authoritative route rejection for %s OAuth on a Platform-only model",
     (selection) => {
       const pin = "openai:chatgpt";
-      const cfg: OConfig =
+      const cfg: AurotroneConfig =
         selection === "ordered"
           ? { auth: { order: { openai: [pin] } } }
           : selection === "configured"
@@ -245,7 +245,7 @@ describe("session account pin admission", () => {
       if (state === "cooldown") {
         store.usageStats = { "openai:platform": { cooldownUntil: Date.now() + 600_000 } };
       }
-      const cfg: OConfig =
+      const cfg: AurotroneConfig =
         state === "direct-fallback" ? providerConfig("openai", { apiKey: "synthetic-direct" }) : {};
       const result = readiness(cfg, store).evaluateModelAuth("openai", {
         modelId: "chat-latest",
@@ -306,7 +306,7 @@ describe("session account pin admission", () => {
     (state) => {
       const provider = "acme";
       const pin = "acme:sdk";
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         auth: {
           profiles: { [pin]: { provider, mode: "aws-sdk" } },
           order: { [provider]: ["acme:shared"] },
@@ -364,7 +364,7 @@ describe("session account pin admission", () => {
   it("admits a pinned OAuth reference from its prepared runtime credential", () => {
     const provider = "acme";
     const pin = "acme:hydrated";
-    const config: OConfig = {};
+    const config: AurotroneConfig = {};
     const store = authStore({ [pin]: unresolvedOAuth(provider) });
     const runtimeStore = authStore({ [pin]: subscription({ provider }) });
     expect(
@@ -439,7 +439,7 @@ describe("declared OpenAI fallback routing", () => {
     "keeps planner and availability aligned for %s",
     (shape) => {
       const explicitApi = shape === "explicit-api-auth";
-      const config: OConfig =
+      const config: AurotroneConfig =
         shape === "profile-only"
           ? {}
           : providerConfig("openai", {

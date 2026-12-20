@@ -4,7 +4,7 @@ import {
   type KeyFingerprint,
   type OwnerCapability,
   type SignedStatement,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 
 export type OwnerDeviceView = {
   cert: SignedStatement<"OwnerDeviceCert">;

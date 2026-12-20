@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { afterAll, expect, it } from "vitest";
 import { createFixtureLifetime } from "../../test/helpers/fixture-lifetime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   generateStoredDeviceIdentity,
   insertStoredDeviceIdentityIfAbsent,
@@ -18,16 +18,16 @@ import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-syn
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { revokeSqliteDatabaseAdmissionsForPath } from "../infra/sqlite-database-admission.js";
 import { hasActiveStartupMigrationLeaseForTest } from "../infra/startup-migration-checkpoint.test-support.js";
-import { ensureOAgentDatabaseSchema } from "../state/o-agent-db.js";
-import { repairAuditEventsSchema } from "../state/o-state-db-audit-migration.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import type { DB as StateDatabase } from "../state/o-state-db.generated.js";
+import { ensureAurotroneAgentDatabaseSchema } from "../state/aurotrone-agent-db.js";
+import { repairAuditEventsSchema } from "../state/aurotrone-state-db-audit-migration.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import type { DB as StateDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
   createBuiltRuntime,
   createSourceRuntime,
@@ -56,7 +56,7 @@ function manifest(root: string): Record<string, string> {
 }
 
 function schemaMetadata(databasePath: string) {
-  const root = tempDirs.createTempDir("o-admission-schema-");
+  const root = tempDirs.createTempDir("aurotrone-admission-schema-");
   const copy = path.join(root, "database.sqlite");
   for (const suffix of ["", "-wal", "-shm"]) {
     if (fs.existsSync(`${databasePath}${suffix}`)) {
@@ -146,7 +146,7 @@ it.each<[string, AdmissionCase]>([
       canonicalIdentity,
     },
   ) => {
-    const root = fs.realpathSync(tempDirs.createTempDir("o-startup-admission-"));
+    const root = fs.realpathSync(tempDirs.createTempDir("aurotrone-startup-admission-"));
     const preparedPreflightUrl = resolveRuntimeWorkerUrl(doctorConfigRuntimeEntrypoints.preflight);
     const compiled = preparedPreflightUrl.pathname.endsWith(".js");
     const runtimeRoot = compiled
@@ -169,18 +169,18 @@ it.each<[string, AdmissionCase]>([
     const configPath = path.join(stateDir, "aurotrone.json");
     const baseEnv = fixtureEnv(root, stateDir, configPath);
     const admitted = restored || canonicalIdentity || (unavailablePlugin && !repairable);
-    const databasePath = path.join(stateDir, "state", "o.sqlite");
+    const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
     fs.mkdirSync(stateDir, { mode: 0o700 });
     fs.mkdirSync(path.dirname(databasePath), { recursive: true });
     fs.mkdirSync(path.join(stateDir, "agents", "main", "agent"), { recursive: true });
     fs.mkdirSync(workspaceDir);
     if (selectedSession || admitted) {
-      openOStateDatabase({ path: databasePath, env: baseEnv });
-      await closeOStateDatabaseByPathAsync(databasePath);
+      openAurotroneStateDatabase({ path: databasePath, env: baseEnv });
+      await closeAurotroneStateDatabaseByPathAsync(databasePath);
     } else {
       fs.writeFileSync(
         databasePath,
-        gunzipSync(fs.readFileSync("test/fixtures/sqlite/o-state-v2026.7.1-2.sqlite.gz")),
+        gunzipSync(fs.readFileSync("test/fixtures/sqlite/aurotrone-state-v2026.7.1-2.sqlite.gz")),
       );
     }
     const prepared = new DatabaseSync(databasePath);
@@ -238,7 +238,7 @@ it.each<[string, AdmissionCase]>([
         );
       }
       if (workspace) {
-        writeJson(path.join(workspaceDir, "o-workspace-state.json"), {
+        writeJson(path.join(workspaceDir, "aurotrone-workspace-state.json"), {
           version: 1,
           bootstrapSeededAt: "2026-07-02T00:00:00.000Z",
           setupCompletedAt: "2026-07-02T00:00:00.000Z",
@@ -261,7 +261,7 @@ it.each<[string, AdmissionCase]>([
         selectedSession || admitted ? AUROTRONE_STATE_SCHEMA_VERSION : 1,
       );
       if (!selectedSession && !admitted) {
-        expect(Boolean(before[path.join("state", "o.sqlite-wal")])).toBe(!consolidated);
+        expect(Boolean(before[path.join("state", "aurotrone.sqlite-wal")])).toBe(!consolidated);
       }
       const entry = `
         const { ensureConfigReady } = await import(${JSON.stringify(runtimeUrl(doctorConfigRuntimeEntrypoints.configGuard))});
@@ -361,7 +361,7 @@ it.each<[string, AdmissionCase]>([
         );
         const after = manifest(stateDir);
         for (const [file, hash] of Object.entries(before)) {
-          if (!file.startsWith(path.join("state", "o.sqlite"))) {
+          if (!file.startsWith(path.join("state", "aurotrone.sqlite"))) {
             expect(after[file], file).toBe(hash);
           }
         }
@@ -369,7 +369,7 @@ it.each<[string, AdmissionCase]>([
         expect(fs.readFileSync(configPath, "utf8")).toBe(configBefore);
         const after = manifest(stateDir);
         for (const [file, hash] of Object.entries(before)) {
-          if (!file.startsWith(path.join("state", "o.sqlite"))) {
+          if (!file.startsWith(path.join("state", "aurotrone.sqlite"))) {
             expect(after[file], file).toBe(hash);
           }
         }
@@ -377,7 +377,7 @@ it.each<[string, AdmissionCase]>([
           .readdirSync(path.dirname(databasePath))
           .filter(
             (name) =>
-              name.startsWith("o.sqlite.pre-startup-migration-") &&
+              name.startsWith("aurotrone.sqlite.pre-startup-migration-") &&
               name.endsWith(".bak") &&
               !name.endsWith(".scoped.bak"),
           );
@@ -405,7 +405,7 @@ it.each<[string, AdmissionCase]>([
           expect(added).toHaveLength(1);
           const logFile = added[0]!;
           expect(path.dirname(logFile)).toBe("logs");
-          expect(path.basename(logFile)).toMatch(/^o-\d{4}-\d{2}-\d{2}\.log$/u);
+          expect(path.basename(logFile)).toMatch(/^aurotrone-\d{4}-\d{2}-\d{2}\.log$/u);
           const warning =
             `Configured plugin load path is unavailable: ${path.join(root, "missing-plugin")}. ` +
             "Uninspected plugin configuration is preserved. Restore access to the path, " +
@@ -457,17 +457,17 @@ async function seedMalformedDatabase(
   shared = false,
 ): Promise<string> {
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-  const statePath = openOStateDatabase({ env }).path;
-  closeOStateDatabaseForTest();
-  await closeOStateDatabaseAsync();
+  const statePath = openAurotroneStateDatabase({ env }).path;
+  closeAurotroneStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
   const databasePath = shared
     ? statePath
-    : path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+    : path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   const database = new DatabaseSync(databasePath);
   try {
     if (!shared) {
-      ensureOAgentDatabaseSchema(database, {
+      ensureAurotroneAgentDatabaseSchema(database, {
         agentId: "main",
         env,
         path: databasePath,
@@ -500,7 +500,7 @@ it.each<[string, string, boolean, string?]>([
   "preserves unused legacy state but refuses an unsafe required store: %s",
   async (reason, mutation, shared, recovery = "aurotrone doctor --fix") => {
     const database = mutation !== "";
-    const root = fs.realpathSync(tempDirs.createTempDir("o-legacy-owner-refusal-"));
+    const root = fs.realpathSync(tempDirs.createTempDir("aurotrone-legacy-owner-refusal-"));
     const stateDir = path.join(root, "state");
     const configPath = path.join(root, "aurotrone.json");
     const config = {
@@ -511,7 +511,7 @@ it.each<[string, string, boolean, string?]>([
         ...(database ? { defaults: { systemAgent: { agentId: "main" } } } : {}),
         entries: { main: {}, blocker: {}, digest: {} },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const env: NodeJS.ProcessEnv = {
       ...process.env,
       ...fixtureEnv(root, stateDir, configPath),
@@ -572,7 +572,7 @@ it.each<[string, string, boolean, string?]>([
       if (process.platform !== "win32") {
         expect(fs.statSync(archivePath).mode & 0o777).toBe(0o600);
       }
-      using migrated = new DatabaseSync(path.join(stateDir, "state", "o.sqlite"), {
+      using migrated = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
         readOnly: true,
       });
       const query =

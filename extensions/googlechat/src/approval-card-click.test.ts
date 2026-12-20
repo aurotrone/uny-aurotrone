@@ -1,6 +1,6 @@
-import type { ApprovalResolveResult } from "o/plugin-sdk/approval-gateway-runtime";
-import type { ChannelApprovalKind } from "o/plugin-sdk/approval-handler-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { ApprovalResolveResult } from "aurotrone/plugin-sdk/approval-gateway-runtime";
+import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   buildGoogleChatApprovalActionParameters,
@@ -15,7 +15,7 @@ import type { GoogleChatEvent } from "./types.js";
 const resolveApprovalOverGateway = vi.hoisted(() => vi.fn());
 const updateGoogleChatMessage = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/approval-gateway-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/approval-gateway-runtime", () => ({
   resolveApprovalOverGateway,
 }));
 vi.mock("./api.js", () => ({ updateGoogleChatMessage }));
@@ -90,7 +90,7 @@ function createCardClickEvent(token: string, userName = "users/123"): GoogleChat
     message: { name: "spaces/AAA/messages/msg-1" },
     user: { name: userName },
     action: {
-      actionMethodName: "o.approval",
+      actionMethodName: "aurotrone.approval",
       parameters: buildGoogleChatApprovalActionParameters(token),
     },
   };
@@ -145,12 +145,12 @@ function click(event: GoogleChatEvent | string, target = createTarget()) {
 function commonEvent(
   token: string,
   field: "common" | "commonEventObject",
-  invokedFunction = "o.approval",
+  invokedFunction = "aurotrone.approval",
 ): GoogleChatEvent {
   return {
     ...createCardClickEvent(token),
     action: undefined,
-    [field]: { invokedFunction, parameters: { o_action: "approval", token } },
+    [field]: { invokedFunction, parameters: { aurotrone_action: "approval", token } },
   };
 }
 
@@ -188,7 +188,7 @@ beforeEach(() => {
 afterEach(() => googleChatApprovalControls.unregister(tokens.splice(0)));
 
 it.each([
-  ["common", "o.approval", "plugin", "deny"],
+  ["common", "aurotrone.approval", "plugin", "deny"],
   ["commonEventObject", "https://chat-app.example.test/googlechat", "exec", "allow-once"],
 ] as const)("accepts %s card actions", async (field, action, approvalKind, decision) => {
   registerCardBinding("token-common", "approval-common", { approvalKind, decision });

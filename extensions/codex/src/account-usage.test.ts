@@ -1,14 +1,14 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { GatewayRequestHandlerOptions } from "o/plugin-sdk/gateway-runtime";
-import type { AuthProfileStore } from "o/plugin-sdk/provider-auth";
-import { withAuthProfileStoreAtEffect } from "o/plugin-sdk/provider-auth-runtime";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { AuthProfileStore } from "aurotrone/plugin-sdk/provider-auth";
+import { withAuthProfileStoreAtEffect } from "aurotrone/plugin-sdk/provider-auth-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { handleCodexAccountUsage } from "./account-usage-runtime.js";
 import { readCodexAppServerUsage } from "./app-server/request.js";
 
-vi.mock("o/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>()),
   withAuthProfileStoreAtEffect: vi.fn(),
 }));
 vi.mock("./app-server/request.js", () => ({ readCodexAppServerUsage: vi.fn() }));
@@ -26,7 +26,7 @@ function usage(usedPercent: number) {
 }
 
 describe("codex.accountUsage", () => {
-  let config: OConfig;
+  let config: AurotroneConfig;
   let store: AuthProfileStore;
 
   beforeEach(() => {

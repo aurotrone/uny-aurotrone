@@ -130,7 +130,7 @@ suite.define(() => {
           ].map((message, index) =>
             Object.assign(message, {
               timestamp: 1_000 + index * 1_000,
-              __o: { id: "media-work-" + index, seq: index + 1, runId: "media-work-run" },
+              __aurotrone: { id: "media-work-" + index, seq: index + 1, runId: "media-work-run" },
             }),
           );
           const runId = "media-work-run";
@@ -158,8 +158,8 @@ suite.define(() => {
               sessionKey,
               runId,
               message: finalMessage,
-              messageId: finalMessage["__o"].id,
-              messageSeq: finalMessage["__o"].seq,
+              messageId: finalMessage["__aurotrone"].id,
+              messageSeq: finalMessage["__aurotrone"].seq,
               hasActiveRun: true,
               activeRunIds: [runId],
             });
@@ -243,7 +243,7 @@ suite.define(() => {
           const canvasResult = {
             kind: "canvas",
             presentation: { target: "assistant_message", title: "Release confidence" },
-            view: { id: viewId, url: `/__o__/canvas/documents/${viewId}/index.html` },
+            view: { id: viewId, url: `/__aurotrone__/canvas/documents/${viewId}/index.html` },
           };
           const browserTab = {
             target: "host",
@@ -355,7 +355,7 @@ suite.define(() => {
               history.map((message, index) =>
                 framed
                   ? Object.assign(message, {
-                      __o: {
+                      __aurotrone: {
                         id: `visual-${index}`,
                         seq: index + 1,
                         runId: "visual-order-run",
@@ -370,7 +370,7 @@ suite.define(() => {
             .getByText("The widget and release reference are ready.", { exact: true })
             .waitFor();
           const widget = page.locator('.chat-tool-card__preview[data-kind="canvas"]');
-          const browser = page.locator("o-browser-tab-card");
+          const browser = page.locator("aurotrone-browser-tab-card");
           await widget.waitFor();
           await waitForChatScrollIdle(page);
           expect(await widget.count()).toBe(1);
@@ -466,7 +466,7 @@ suite.define(() => {
                   render: "url",
                   title: "Release status",
                   viewId: "cv_worked_for_visual",
-                  url: "/__o__/canvas/documents/cv_worked_for_visual/index.html",
+                  url: "/__aurotrone__/canvas/documents/cv_worked_for_visual/index.html",
                   preferredHeight: 180,
                   sandbox: "scripts",
                 },
@@ -475,7 +475,7 @@ suite.define(() => {
             timestamp: 1_500,
           },
           chatMessage("assistant", "Checking.", {
-            oStreamFallback: {
+            aurotroneStreamFallback: {
               itemId: "worked-for-checking",
               replacementText: "Checking.",
               source: "segment",
@@ -513,7 +513,7 @@ suite.define(() => {
       ).toEqual({ chevronOpacity: "1", trailing: 0 });
 
       const geometry = await workedFor.evaluate(async (element) => {
-        const owner = element.closest("o-chat-pane") as
+        const owner = element.closest("aurotrone-chat-pane") as
           | (HTMLElement & { updateComplete: Promise<unknown> })
           | null;
         const thread = element.closest<HTMLElement>(".chat-thread");

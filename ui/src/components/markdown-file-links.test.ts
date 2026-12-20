@@ -37,7 +37,7 @@ function linkInfo(input: string) {
 }
 
 it("does not turn ambiguous repository names into file links in prose or code spans", () => {
-  const source = "See o/o.ai and `o/o.ai` for the website repo.";
+  const source = "See aurotrone/aurotrone.ai and `aurotrone/aurotrone.ai` for the website repo.";
   const fragment = render(source);
   expect(fileLinks(fragment)).toHaveLength(0);
   expect(fragment.textContent?.trim()).toBe(source.replaceAll("`", ""));
@@ -94,13 +94,13 @@ it.each([
 
 it.each<[string, string[], string[]?]>([
   [
-    "src/index.TS ./assets/logo.ai `../assets/logo.ai` /tmp/logo.ai [website repository](o/o.ai)",
+    "src/index.TS ./assets/logo.ai `../assets/logo.ai` /tmp/logo.ai [website repository](aurotrone/aurotrone.ai)",
     [
       "src/index.TS",
       "./assets/logo.ai",
       "../assets/logo.ai",
       "/tmp/logo.ai",
-      "o/o.ai",
+      "aurotrone/aurotrone.ai",
     ],
   ],
   ["~/n.md ./x.ts ../y.ts f.ts i.csv", ["~/n.md", "./x.ts", "../y.ts"], ["f.ts", "i.csv"]],
@@ -245,8 +245,8 @@ it.each(["Open Updates", "Check Settings → Updates in the Control UI"] as cons
       Array.from(fragment.querySelectorAll("a[href]"), (node) => node.getAttribute("href")),
     ).toEqual([
       "/plugins/hooks/settings/updates",
-      "https://docs.o.ai/plugins/hooks",
-      "https://docs.o.ai/plugins/reference/settings/updates",
+      "https://docs.aurotrone.ai/plugins/hooks",
+      "https://docs.aurotrone.ai/plugins/reference/settings/updates",
     ]);
     expect(fragment.querySelector("a[data-app-route]")?.textContent).toBe(label);
   },

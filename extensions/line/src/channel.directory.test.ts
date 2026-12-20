@@ -1,4 +1,4 @@
-import { createRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
+import { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { expect, it } from "vitest";
 import type { ChannelAccountSnapshot } from "../api.js";
 import { linePlugin } from "../channel-plugin-api.js";

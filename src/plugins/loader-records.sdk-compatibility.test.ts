@@ -20,12 +20,12 @@ it.each([
   ["channel setup classification", true, false, "channel-setup-failure", undefined],
   ["plugin id requiring quoting", false, false, undefined, "custom plugin"],
 ] as const)("diagnoses %s", (_name, nestedSdk, wrapped, diagnosticCode, pluginId) => {
-  const project = tempDirs.make("o-sdk-skew-");
+  const project = tempDirs.make("aurotrone-sdk-skew-");
   const id = pluginId ?? (nestedSdk ? "third-party-fixture" : "whatsapp");
   const packageName = nestedSdk ? "@fixture/third-party" : "@aurotrone/whatsapp";
   const rootDir = path.join(project, "node_modules", packageName);
   const sdkRoot = path.join(nestedSdk ? rootDir : project, "node_modules", "aurotrone");
-  const seam = `o/plugin-sdk/${nestedSdk ? "channel-runtime" : "agent-harness-runtime"}`;
+  const seam = `aurotrone/plugin-sdk/${nestedSdk ? "channel-runtime" : "agent-harness-runtime"}`;
   writeArtifacts(sdkRoot, {
     "package.json": {
       exports: nestedSdk ? {} : { "./plugin-sdk/agent-harness-runtime": "./runtime.mjs" },
@@ -45,7 +45,7 @@ it.each([
   const record = createOwnershipRecord(id, {
     source,
     rootDir,
-    builtWithOVersion: "2026.7.1",
+    builtWithAurotroneVersion: "2026.7.1",
   });
   const registry = createEmptyPluginRegistry();
   recordPluginError({
@@ -62,7 +62,7 @@ it.each([
     sdkCompatibility: {
       seam,
       coreVersion: VERSION,
-      builtWithOVersion: "2026.7.1",
+      builtWithAurotroneVersion: "2026.7.1",
       nestedSdk,
     },
   });

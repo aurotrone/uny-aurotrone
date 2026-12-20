@@ -6,7 +6,7 @@ import { isWithinDir } from "@aurotrone/fs-safe/path";
 import { isControlUiFocusPath } from "@aurotrone/session-url-contract";
 import { isSelfContainedSvg } from "../../packages/gateway-protocol/src/svg-image.js";
 import { resolveGatewayPublicOrigin } from "../config/gateway-public-origin.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { HttpRepresentationEncoding } from "../infra/http-content-encoding.js";
 import { resolveAvatarMime } from "../shared/avatar-policy.js";
 import { createLazyRuntimeModule } from "../shared/lazy-runtime.js";
@@ -66,7 +66,7 @@ const loadAvatarThumbnail = createLazyRuntimeModule(
 
 type ControlUiRequestOptions = Partial<GatewayHttpRequestAuthOptions> & {
   basePath?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   terminalEnabled?: boolean;
   agentId?: string;
   root?: ControlUiRootState;
@@ -75,7 +75,7 @@ type ControlUiRequestOptions = Partial<GatewayHttpRequestAuthOptions> & {
   onUnavailableDocument?: () => boolean;
 };
 
-const CONTROL_UI_NAMESPACE_PREFIX = "/__o__/";
+const CONTROL_UI_NAMESPACE_PREFIX = "/__aurotrone__/";
 
 function isValidAgentPathSegment(agentId: string): boolean {
   return /^[a-z0-9][a-z0-9_-]{0,63}$/i.test(agentId);
@@ -86,7 +86,7 @@ export async function handleControlUiAvatarRequest(
   res: ServerResponse,
   opts: Partial<GatewayHttpRequestAuthOptions> & {
     basePath?: string;
-    config: OConfig;
+    config: AurotroneConfig;
   },
 ): Promise<boolean> {
   const urlRaw = req.url;

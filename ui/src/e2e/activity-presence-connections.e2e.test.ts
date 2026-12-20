@@ -49,7 +49,7 @@ suite.define(() => {
         const entries = Array.from({ length: 4 }, (_, i) => ({
           user: person,
           instanceId: "tab-" + i,
-          clientId: "o-control-ui",
+          clientId: "aurotrone-control-ui",
           mode: "webchat",
           deviceFamily: "Mac",
           platform: "MacIntel",

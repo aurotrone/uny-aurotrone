@@ -1,10 +1,10 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { expect, it, vi } from "vitest";
 import { createDeferredCore } from "../shared/deferred.js";
-import { assertNoOAgentDatabaseLeasesReadOnly } from "../state/o-agent-db-lease-inspection.js";
-import { OAgentDatabaseLeaseActiveError } from "../state/o-agent-db-lease.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { assertNoAurotroneAgentDatabaseLeasesReadOnly } from "../state/aurotrone-agent-db-lease-inspection.js";
+import { AurotroneAgentDatabaseLeaseActiveError } from "../state/aurotrone-agent-db-lease.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { createGatewayMetadataCloseFixture } from "./server-close.metadata.test-support.js";
 
 it("joins rejected question publication before closing Gateway databases and leases", async () => {
@@ -17,8 +17,8 @@ it("joins rejected question publication before closing Gateway databases and lea
     const port = await fixture.reservePort();
     const server = await fixture.start(port);
     const manager = expectDefined(fixture.kernels.get(port)?.questionManager, "question owner");
-    const agent = openOAgentDatabase({ agentId: "main", env: fixture.state.env });
-    const shared = openOStateDatabase({ env: fixture.state.env }).db;
+    const agent = openAurotroneAgentDatabase({ agentId: "main", env: fixture.state.env });
+    const shared = openAurotroneStateDatabase({ env: fixture.state.env }).db;
     const onResolved = vi.fn(async () => {
       await release.promise;
       throw new Error("Question publication fixture failure");
@@ -65,8 +65,8 @@ it("joins rejected question publication before closing Gateway databases and lea
     expect(agent.db.isOpen).toBe(true);
     expect(shared.isOpen).toBe(true);
     await expect(
-      assertNoOAgentDatabaseLeasesReadOnly({ env: fixture.state.env }),
-    ).rejects.toThrow(OAgentDatabaseLeaseActiveError);
+      assertNoAurotroneAgentDatabaseLeasesReadOnly({ env: fixture.state.env }),
+    ).rejects.toThrow(AurotroneAgentDatabaseLeaseActiveError);
     release.resolve();
     await closing;
     expect(closed).toBe(true);
@@ -74,7 +74,7 @@ it("joins rejected question publication before closing Gateway databases and lea
     expect(agent.db.isOpen).toBe(false);
     expect(shared.isOpen).toBe(false);
     await expect(
-      assertNoOAgentDatabaseLeasesReadOnly({ env: fixture.state.env }),
+      assertNoAurotroneAgentDatabaseLeasesReadOnly({ env: fixture.state.env }),
     ).resolves.toBeUndefined();
   } finally {
     release.resolve();

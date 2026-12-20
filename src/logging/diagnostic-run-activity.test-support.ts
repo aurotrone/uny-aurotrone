@@ -19,7 +19,7 @@ type DiagnosticRunActivityTestApi = {
 
 function getTestApi(): DiagnosticRunActivityTestApi {
   return (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.diagnosticRunActivityTestApi")
+    Symbol.for("aurotrone.diagnosticRunActivityTestApi")
   ] as DiagnosticRunActivityTestApi;
 }
 

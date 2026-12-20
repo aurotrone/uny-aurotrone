@@ -22,14 +22,14 @@ import { resolveCommandProcessSignal, withCommandProcessScope } from "../process
 import { createDeferredCore } from "../shared/deferred.js";
 import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
 import { stateNativeProcessEntrypoints } from "../state/native-process-runtime.test-support.js";
-import * as stateReadonly from "../state/o-state-db-readonly.js";
+import * as stateReadonly from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { acquireOStateLeaseInTransaction } from "../state/o-state-lease-store.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { acquireAurotroneStateLeaseInTransaction } from "../state/aurotrone-state-lease-store.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as updateAdmission from "./doctor-maintenance-admission.js";
 import * as inspection from "./doctor-maintenance-inspection.js";
 import * as staleService from "./doctor-maintenance-stale-service.js";
@@ -62,7 +62,7 @@ const directories = useAutoCleanupTempDirTracker(afterEach);
 useDoctorMaintenanceRuntimeDirectory(() => directories.make("doctor-serving-owner-runtime-"));
 afterEach(async () => {
   tty.restore();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
@@ -86,7 +86,7 @@ it.each([
       await once(servingProcess, "spawn");
     }
     const servingPid = servingProcess?.pid ?? process.pid;
-    await withOTestState(
+    await withAurotroneTestState(
       { layout: "home", scenario: "minimal", label: "doctor-serving-owner" },
       async (state) => {
         mockSystemAccountHome();
@@ -97,13 +97,13 @@ it.each([
         }
         vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", undefined);
         vi.stubEnv("AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION", undefined);
-        const databasePath = state.statePath("state", "o.sqlite");
+        const databasePath = state.statePath("state", "aurotrone.sqlite");
         if (kind !== "missing") {
-          const { db } = openOStateDatabase({ env: state.env, path: databasePath });
+          const { db } = openAurotroneStateDatabase({ env: state.env, path: databasePath });
           const startedAt = getFileLockProcessStartTime(servingPid);
           expect(startedAt).not.toBeNull();
           runSqliteImmediateTransactionSync(db, () => {
-            acquireOStateLeaseInTransaction(
+            acquireAurotroneStateLeaseInTransaction(
               db,
               { scope: "gateway-owner", key: "global", owner: "serving-gateway" },
               600_000,
@@ -120,7 +120,7 @@ it.each([
               }),
             );
           });
-          await closeOStateDatabaseAsync();
+          await closeAurotroneStateDatabaseAsync();
         }
         const before = fs.existsSync(databasePath) ? fs.readFileSync(databasePath) : undefined;
         const predecessor = acquireGatewayStateOwner({
@@ -173,8 +173,8 @@ it.each([
           const refused = new Error(`Doctor observation ${kind}`);
           let authorized = true;
           if (held) {
-            const execute = stateReadonly.executeExistingOStateRead;
-            vi.spyOn(stateReadonly, "executeExistingOStateRead").mockImplementation(
+            const execute = stateReadonly.executeExistingAurotroneStateRead;
+            vi.spyOn(stateReadonly, "executeExistingAurotroneStateRead").mockImplementation(
               async (...args) => {
                 if (args[1].type !== "gatewayOwnerLease.read") {
                   return execute(...args);
@@ -295,7 +295,7 @@ it.for([
 ])(
   "admits repair after startup maintenance only for its updating Gateway: %j",
   async (mode, { signal }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { layout: "home", scenario: "minimal", label: "doctor-startup-admission" },
       async (state) => {
         mockSystemAccountHome();
@@ -303,9 +303,9 @@ it.for([
         vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", mode.update ? "1" : undefined);
         vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", undefined);
         vi.stubEnv("AUROTRONE_UPDATE_PARENT_ALLOWS_GATEWAY_ACTIVATION", undefined);
-        const databasePath = state.statePath("state", "o.sqlite");
-        openOStateDatabase({ env: state.env, path: databasePath });
-        await closeOStateDatabaseAsync();
+        const databasePath = state.statePath("state", "aurotrone.sqlite");
+        openAurotroneStateDatabase({ env: state.env, path: databasePath });
+        await closeAurotroneStateDatabaseAsync();
         const before = fs.readFileSync(databasePath);
         const executable = resolveTestNodeExecPath();
         const ownerUrl = resolveRuntimeWorkerUrl(stateNativeProcessEntrypoints.gatewayStateOwner);

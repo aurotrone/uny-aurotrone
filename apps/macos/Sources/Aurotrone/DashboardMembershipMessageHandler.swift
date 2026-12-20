@@ -5,7 +5,7 @@ typealias DashboardMembershipSigner = @MainActor @Sendable (Data) throws -> Data
 
 @MainActor
 final class DashboardMembershipMessageHandler: NSObject, WKScriptMessageHandlerWithReply {
-    static let name = "oIdSignMembership"
+    static let name = "aurotroneIdSignMembership"
     weak var owner: DashboardWindowController?
     private let url: URL
     private let sign: DashboardMembershipSigner

@@ -1,30 +1,30 @@
-import { adaptScopedAccountAccessor } from "o/plugin-sdk/channel-config-helpers";
+import { adaptScopedAccountAccessor } from "aurotrone/plugin-sdk/channel-config-helpers";
 import type {
   ChannelThreadingContext,
   ChannelThreadingToolContext,
-} from "o/plugin-sdk/channel-contract";
-import { missingTargetError } from "o/plugin-sdk/channel-feedback";
-import { identityEntryAuthenticationClassifier } from "o/plugin-sdk/channel-ingress-runtime";
+} from "aurotrone/plugin-sdk/channel-contract";
+import { missingTargetError } from "aurotrone/plugin-sdk/channel-feedback";
+import { identityEntryAuthenticationClassifier } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 import {
   createMessageReceiptFromOutboundResults,
   defineChannelMessageAdapter,
   type ChannelMessageSendTextContext,
-} from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-outbound";
 import {
   createAllowlistProviderOpenWarningCollector,
   createConditionalWarningCollector,
-} from "o/plugin-sdk/channel-policy";
-import { PAIRING_APPROVED_MESSAGE } from "o/plugin-sdk/channel-status";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-policy";
+import { PAIRING_APPROVED_MESSAGE } from "aurotrone/plugin-sdk/channel-status";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createChannelDirectoryAdapter,
   listResolvedDirectoryGroupEntriesFromMapKeys,
   listResolvedDirectoryUserEntriesFromAllowFrom,
-} from "o/plugin-sdk/directory-runtime";
-import { createLazyRuntimeNamedExport } from "o/plugin-sdk/lazy-runtime";
-import { resolveSendableOutboundReplyParts } from "o/plugin-sdk/reply-payload";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/directory-runtime";
+import { createLazyRuntimeNamedExport } from "aurotrone/plugin-sdk/lazy-runtime";
+import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveGoogleChatAccount, type ResolvedGoogleChatAccount } from "./accounts.js";
 import { shouldSuppressGoogleChatManualExecApprovalFollowupPayload } from "./approval-card-actions.js";
 import { formatGoogleChatAllowFromEntry } from "./channel-base.js";
@@ -66,7 +66,7 @@ const collectGoogleChatOpenGroupFindings = createConditionalWarningCollector.fin
 });
 
 const collectGoogleChatSecurityWarnings = (params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   account: ResolvedGoogleChatAccount;
 }) => [
   ...collectGoogleChatOpenGroupFindings(params),
@@ -122,7 +122,7 @@ export const googlechatThreadingAdapter = {
     context,
     hasRepliedRef,
   }: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     context: ChannelThreadingContext;
     hasRepliedRef?: { value: boolean };
@@ -151,7 +151,7 @@ export const googlechatPairingTextAdapter = {
     message,
     accountId,
   }: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     id: string;
     message: string;
     accountId?: string | null;

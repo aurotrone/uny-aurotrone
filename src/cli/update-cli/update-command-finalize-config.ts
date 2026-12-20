@@ -6,8 +6,8 @@ import {
 } from "../../infra/update-channels.js";
 import { POST_CORE_UPDATE_SOURCE_CONFIG_PATH_ENV } from "../../infra/update-post-core-context.js";
 import { withPluginLifecycleLease } from "../../plugins/plugin-lifecycle-lease.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { assertOStateWriteAllowedAtPath } from "../../state/o-state-ownership-preflight.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { assertAurotroneStateWriteAllowedAtPath } from "../../state/aurotrone-state-ownership-preflight.js";
 import type { UpdateFinalizeOptions } from "./shared.js";
 import { reportPreMutationUpdateResult } from "./update-command-admission-report.js";
 import {
@@ -25,8 +25,8 @@ export async function prepareUpdateFinalization(
   requestedChannel: UpdateChannel | null,
   phase: UpdateFinalizationPhase,
 ) {
-  await assertOStateWriteAllowedAtPath({
-    databasePath: resolveOStateSqlitePath(process.env),
+  await assertAurotroneStateWriteAllowedAtPath({
+    databasePath: resolveAurotroneStateSqlitePath(process.env),
   });
   const configSnapshot = await readUpdateConfigFileSnapshot({
     skipPluginValidation: true,

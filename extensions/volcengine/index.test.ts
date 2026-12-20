@@ -1,4 +1,4 @@
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it } from "vitest";
 import { VOLCENGINE_UNSUPPORTED_TOOL_SCHEMA_KEYWORDS } from "./api.js";
 import plugin from "./index.js";
@@ -7,7 +7,7 @@ import {
   DOUBAO_MODEL_CATALOG,
   VOLCENGINE_PROVIDER_CATALOG,
 } from "./models.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 describe("volcengine plugin", () => {
   it("preserves both provider-owned static catalogs and paired ordering", async () => {

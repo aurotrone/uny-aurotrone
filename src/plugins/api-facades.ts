@@ -1,21 +1,21 @@
 import { bindPluginCliProgram } from "./cli-callback-binding.js";
 import { pluginInstanceState, type PluginInstanceHandle } from "./plugin-instance-scope.js";
-import type { OPluginCliRegistrar } from "./plugin-registration.types.js";
-import type { OPluginApi } from "./types.js";
+import type { AurotronePluginCliRegistrar } from "./plugin-registration.types.js";
+import type { AurotronePluginApi } from "./types.js";
 
 type PluginApiFacadeFields = Pick<
-  OPluginApi,
+  AurotronePluginApi,
   "agent" | "lifecycle" | "runContext" | "session"
 >;
-type PluginApiFacadeSource = OPluginApi["session"]["state"] &
-  OPluginApi["session"]["workflow"] &
-  OPluginApi["session"]["controls"] &
-  OPluginApi["agent"]["events"] &
-  Pick<OPluginApi["agent"], "registerSubagentProfile"> &
-  OPluginApi["runContext"] &
-  Pick<OPluginApi["lifecycle"], "registerRuntimeLifecycle">;
+type PluginApiFacadeSource = AurotronePluginApi["session"]["state"] &
+  AurotronePluginApi["session"]["workflow"] &
+  AurotronePluginApi["session"]["controls"] &
+  AurotronePluginApi["agent"]["events"] &
+  Pick<AurotronePluginApi["agent"], "registerSubagentProfile"> &
+  AurotronePluginApi["runContext"] &
+  Pick<AurotronePluginApi["lifecycle"], "registerRuntimeLifecycle">;
 
-export type OPluginApiWithoutFacades = Omit<OPluginApi, keyof PluginApiFacadeFields> &
+export type AurotronePluginApiWithoutFacades = Omit<AurotronePluginApi, keyof PluginApiFacadeFields> &
   PluginApiFacadeSource;
 
 const identitySensitiveRegistrations = new Set([
@@ -36,7 +36,7 @@ const identitySensitiveRegistrations = new Set([
   "registerWebSearchProvider",
 ]);
 
-export function attachPluginApiFacades(api: OPluginApiWithoutFacades): OPluginApi {
+export function attachPluginApiFacades(api: AurotronePluginApiWithoutFacades): AurotronePluginApi {
   const {
     emitAgentEvent,
     registerSubagentProfile,
@@ -80,9 +80,9 @@ export function attachPluginApiFacades(api: OPluginApiWithoutFacades): OPluginAp
 }
 
 export function proxyPluginApiMethods(
-  api: OPluginApi,
+  api: AurotronePluginApi,
   handler: Pick<ProxyHandler<object>, "get">,
-): OPluginApi {
+): AurotronePluginApi {
   const proxy = <T extends object>(target: T): T => new Proxy<T>(target, handler);
   return proxy({
     ...api,
@@ -101,9 +101,9 @@ export function proxyPluginApiMethods(
 }
 
 export function instrumentPluginInstanceApi(
-  api: OPluginApi,
+  api: AurotronePluginApi,
   instance?: PluginInstanceHandle,
-): OPluginApi {
+): AurotronePluginApi {
   if (!instance) {
     return api;
   }
@@ -119,10 +119,10 @@ export function instrumentPluginInstanceApi(
         return value;
       }
       if (key === "registerCli" || key === "registerNodeCliFeature") {
-        return (registrar: OPluginCliRegistrar, ...options: unknown[]) =>
+        return (registrar: AurotronePluginCliRegistrar, ...options: unknown[]) =>
           instance.run(() =>
             Reflect.apply(value, target, [
-              instance.wrap(async (context: Parameters<OPluginCliRegistrar>[0]) => {
+              instance.wrap(async (context: Parameters<AurotronePluginCliRegistrar>[0]) => {
                 const [{ withPluginCliServiceScheduler }, { toPluginCommandFailure }] =
                   await Promise.all([
                     import("./cli-service-scheduler.js"),

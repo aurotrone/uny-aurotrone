@@ -85,13 +85,13 @@ suite.define(() => {
       expect(await page.evaluate(() => typeof crypto.getRandomValues)).toBe("function");
       await gateway.waitForRequest("agents.list");
       await gateway.waitForRequest("config.get");
-      const agentSelect = page.locator(".settings-sidebar__agent o-agent-select");
+      const agentSelect = page.locator(".settings-sidebar__agent aurotrone-agent-select");
       await agentSelect.locator(".agent-select__trigger").click();
       await agentSelect.getByRole("option", { name: "Rocket", exact: true }).click();
       await expect.poll(() => new URL(page.url()).pathname).toBe("/settings/agents/emoji/tools");
       await page.getByRole("tab", { name: "Overview", exact: true }).click();
       await expect.poll(() => new URL(page.url()).pathname).toBe("/settings/agents/emoji/overview");
-      const picker = page.locator("o-agent-emoji-picker");
+      const picker = page.locator("aurotrone-agent-emoji-picker");
       const emojiInput = page.locator(".agent-identity-editor__emoji").getByRole("textbox", {
         name: "Emoji",
       });

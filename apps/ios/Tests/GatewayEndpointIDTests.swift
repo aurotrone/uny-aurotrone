@@ -1,4 +1,4 @@
-import OKit
+import AurotroneKit
 import Network
 import Testing
 @testable import Aurotrone
@@ -7,11 +7,11 @@ import Testing
     @Test func stableIDForServiceDecodesAndNormalizesName() {
         let endpoint = NWEndpoint.service(
             name: "Aurotrone\\032Gateway   \\032  Node\n",
-            type: "_o-gw._tcp",
+            type: "_aurotrone-gw._tcp",
             domain: "local.",
             interface: nil)
 
-        #expect(GatewayEndpointID.stableID(endpoint) == "_o-gw._tcp|local.|Aurotrone Gateway Node")
+        #expect(GatewayEndpointID.stableID(endpoint) == "_aurotrone-gw._tcp|local.|Aurotrone Gateway Node")
     }
 
     @Test func stableIDForNonServiceUsesEndpointDescription() {
@@ -22,7 +22,7 @@ import Testing
     @Test func prettyDescriptionDecodesBonjourEscapes() {
         let endpoint = NWEndpoint.service(
             name: "Aurotrone\\032Gateway",
-            type: "_o-gw._tcp",
+            type: "_aurotrone-gw._tcp",
             domain: "local.",
             interface: nil)
 

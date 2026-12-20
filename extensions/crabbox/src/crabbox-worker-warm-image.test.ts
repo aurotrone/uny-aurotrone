@@ -110,7 +110,7 @@ it("scrubs every worker identity and workspace before capturing an enrolled leas
   ]);
   const scrub = captureCalls[0];
   expect(scrub?.argv).toContain("--script-stdin");
-  const home = tempDirs.make("o-crabbox-warm-scrub-");
+  const home = tempDirs.make("aurotrone-crabbox-warm-scrub-");
   const at = (relative: string) => path.join(home, relative);
   const bin = at("bin");
   const workdir = at("crabbox-workdir");
@@ -132,8 +132,8 @@ it("scrubs every worker identity and workspace before capturing an enrolled leas
     ".aurotrone/cloud-workers",
     ".aurotrone-worker/workspaces",
     "crabbox-workdir/.crabbox/env",
-    "tmp/o-setup-egress.fixture",
-    "fixed-tmp/o-setup-egress.fixed",
+    "tmp/aurotrone-setup-egress.fixture",
+    "fixed-tmp/aurotrone-setup-egress.fixed",
     "crabbox-workdir/.crabbox/scripts",
   ].map(at);
   const write = (file: string, contents = "synthetic retained bytes") => {
@@ -165,7 +165,7 @@ it("scrubs every worker identity and workspace before capturing an enrolled leas
           process.execPath,
           [
             "-e",
-            'process.title = "o-node"; process.stdout.write("ready"); setInterval(() => {}, 60000);',
+            'process.title = "aurotrone-node"; process.stdout.write("ready"); setInterval(() => {}, 60000);',
           ],
           {
             cwd: runtime,
@@ -238,7 +238,7 @@ it.each([
   ["SIGKILL", "ESRCH"],
   ["mismatch", ""],
 ])("scrubs stale node PIDs but refuses live mismatches (%s %s)", (failure, code) => {
-  const home = tempDirs.make("o-crabbox-scrub-race-");
+  const home = tempDirs.make("aurotrone-crabbox-scrub-race-");
   const state = path.join(home, ".aurotrone/cloud-workers/worker");
   const runtime = path.join(home, ".aurotrone-worker/node-runtimes/runtime");
   const runtimeNode = path.join(home, ".aurotrone-worker/runtime-node/node");

@@ -1,5 +1,5 @@
 import { S3Client } from "@aws-sdk/client-s3";
-import type { StorageBackend, StorageProviderOpenParams } from "o/plugin-sdk/plugin-entry";
+import type { StorageBackend, StorageProviderOpenParams } from "aurotrone/plugin-sdk/plugin-entry";
 import { createR2Backend } from "./s3-backend.js";
 import { parseR2Settings, r2Endpoint } from "./settings.js";
 

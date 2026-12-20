@@ -121,7 +121,7 @@ Workboard and two isolated native modules: a neutral CSS theme with a header
 accessory, and a board-like module that awaits two lazy chunks before registering
 a page, navigation, panel, accessory, widget, and unselected transcript replacement.
 Bundled assets use `/assets/plugins/`; synthetic native assets use
-`/__o__/plugins/control-ui/`. The fixture does not copy installed plugins,
+`/__aurotrone__/plugins/control-ui/`. The fixture does not copy installed plugins,
 private styles, or stored surface selections. Before interpreting results, verify
 successful asset responses from both routes, complete `pluginStates` with zero
 errors, and the expected contribution counts. `pluginMarks` records synthetic
@@ -315,7 +315,7 @@ The report distinguishes these boundaries:
 - `auditedPaint` in the audited report: first visually verified delivered frames
   for app, main content, and dashboard. Their timestamps bound the observed frame
   sequence; the preceding frames remain linked for boundary verification.
-- `firstPaintedRowsMs`: Chromium Element Timing for `o-transcript`, when
+- `firstPaintedRowsMs`: Chromium Element Timing for `aurotrone-transcript`, when
   emitted. The probe annotates transcript text owners before paint, as the existing
   benchmark does. The first eligible text entry can be later than the first visible
   rows; use `auditedPaint.main` for the inspected pixel boundary.

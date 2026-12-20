@@ -9,7 +9,7 @@ import {
   registerRuntimeConfigWriteListener,
 } from "../../config/runtime-snapshot.js";
 import { getRuntimeConfigWriteApplication } from "../../config/runtime-write-application.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { listGatewayAgentsBasic } from "../agent-list.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { callAgentHandler } from "./agents-mutate.test-support.js";
@@ -18,7 +18,7 @@ import { agentsHandlers } from "./agents.js";
 it.each([false, true])(
   "sets the fresh implicit agent's name before its first task (stock workspace seeded: %s)",
   async (seeded) => {
-    await withOTestState({ label: "native-implicit-identity" }, async (state) => {
+    await withAurotroneTestState({ label: "native-implicit-identity" }, async (state) => {
       await state.writeConfig({ gateway: { mode: "local" } });
       const snapshot = await readConfigFileSnapshot();
       const cfg = snapshot.runtimeConfig;

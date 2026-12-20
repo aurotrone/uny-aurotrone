@@ -18,9 +18,9 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const sha = "a".repeat(40);
 const targetSha = "b".repeat(40);
-const repository = "o/o";
-const workflow = ".github/workflows/o-release-publish.yml";
-const artifactName = "o-release-approval-v1-10-2";
+const repository = "aurotrone/aurotrone";
+const workflow = ".github/workflows/aurotrone-release-publish.yml";
+const artifactName = "aurotrone-release-approval-v1-10-2";
 const approvalJob = "Publish plugins, then Aurotrone";
 const receiptStep = "Write release approval receipt";
 const releaseTag = "v2026.9.24-beta.1";
@@ -68,7 +68,7 @@ function fixture() {
   };
   const receipt = {
     version: 1,
-    kind: "o-release-approval",
+    kind: "aurotrone-release-approval",
     repository,
     parentWorkflow: workflow,
     ...identity,
@@ -298,7 +298,7 @@ describe("release approval receipt", () => {
     const directory = tempDirs.make("release-approval-cli-");
     writeGh(
       directory,
-      `if (JSON.stringify(process.argv.slice(2)) !== JSON.stringify(["api", "repos/o/o/actions/runs/10/approvals", "--method", "GET"])) process.exit(1);
+      `if (JSON.stringify(process.argv.slice(2)) !== JSON.stringify(["api", "repos/aurotrone/aurotrone/actions/runs/10/approvals", "--method", "GET"])) process.exit(1);
 console.log(${JSON.stringify(JSON.stringify([approved()]))});
 `,
     );
@@ -358,7 +358,7 @@ describe("release approval artifact download", () => {
           if (count !== 1) {
             throw new Error("unexpected download");
           }
-          const base = "https://api.github.com/repos/o/o/actions/artifacts/50";
+          const base = "https://api.github.com/repos/aurotrone/aurotrone/actions/artifacts/50";
           if (url === base) {
             return Response.json(artifact);
           }
@@ -476,7 +476,7 @@ it.each([
     "completed",
     "success",
     0,
-    "o-aurohub-parent-authorization-v2-10-2-30-1",
+    "aurotrone-aurohub-parent-authorization-v2-10-2-30-1",
   ],
 ] as const)(
   "%s checks its exact artifact with parent %s/%s",
@@ -484,9 +484,9 @@ it.each([
     const directory = tempDirs.make("parent-authorization-cli-");
     const artifact = { ...fixture().artifact, name };
     const responses = {
-      [`repos/o/o/actions/runs/10/artifacts?name=${name}&per_page=100`]:
+      [`repos/aurotrone/aurotrone/actions/runs/10/artifacts?name=${name}&per_page=100`]:
         artifactListing(artifact),
-      "repos/o/o/actions/runs/10/attempts/2": { status, conclusion },
+      "repos/aurotrone/aurotrone/actions/runs/10/attempts/2": { status, conclusion },
     };
     writeGh(
       directory,
@@ -522,11 +522,11 @@ it.skipIf(process.platform === "win32")(
     mkdirSync(join(directory, "scripts"));
     writeFileSync(join(directory, "package.json"), JSON.stringify({ version: "2026.9.37" }));
     writeFileSync(
-      join(directory, "scripts/o-npm-extended-stable-release.mjs"),
+      join(directory, "scripts/aurotrone-npm-extended-stable-release.mjs"),
       "throw new Error('frozen candidate policy must not run');",
     );
     cpSync(resolve("scripts"), join(directory, "trusted-workflow/scripts"), { recursive: true });
-    const coreWorkflow = parse(readFileSync(".github/workflows/o-npm-release.yml", "utf8"));
+    const coreWorkflow = parse(readFileSync(".github/workflows/aurotrone-npm-release.yml", "utf8"));
     const steps = coreWorkflow.jobs.validate_publish_request.steps as {
       name?: string;
       run?: string;
@@ -550,7 +550,7 @@ it.skipIf(process.platform === "win32")(
     );
     writeGh(
       bin,
-      "const fs = require('node:fs'); const responses = JSON.parse(fs.readFileSync(process.env.TEST_RESPONSES, 'utf8')).responses; const key = process.argv[3].replace('repos/o/o/', ''); if (!(key in responses)) throw new Error(key); console.log(JSON.stringify(responses[key]));",
+      "const fs = require('node:fs'); const responses = JSON.parse(fs.readFileSync(process.env.TEST_RESPONSES, 'utf8')).responses; const key = process.argv[3].replace('repos/aurotrone/aurotrone/', ''); if (!(key in responses)) throw new Error(key); console.log(JSON.stringify(responses[key]));",
     );
     writeFileSync(
       join(bin, "git"),

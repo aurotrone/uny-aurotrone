@@ -32,7 +32,7 @@ const cjsPackage = (name: string, extra: Record<string, unknown> = {}) => ({
 });
 
 async function runNode(root: string) {
-  const { stdout } = await promisify(execFile)(process.execPath, [path.join(root, "o.mjs")]);
+  const { stdout } = await promisify(execFile)(process.execPath, [path.join(root, "aurotrone.mjs")]);
   return stdout.trim();
 }
 
@@ -120,7 +120,7 @@ describe("node bootstrap bundled dependency ownership", () => {
       windowsVerbatimArguments: npm.windowsVerbatimArguments,
       timeout: 30_000,
     });
-    expect(await runNode(path.join(installRoot, "node_modules/o"))).toBe(
+    expect(await runNode(path.join(installRoot, "node_modules/aurotrone"))).toBe(
       "bundle-transitive",
     );
   });
@@ -171,7 +171,7 @@ describe("node bootstrap bundled dependency ownership", () => {
           dependencies: { [name]: "1.2.3" },
           aurotrone: { extensions: ["./index.js"] },
         },
-        "o.plugin.json": { id: "ordinary-runtime" },
+        "aurotrone.plugin.json": { id: "ordinary-runtime" },
         "index.js": "export {};",
         [`node_modules/${name}/package.json`]: dependencyManifest,
         [`node_modules/${name}/index.js`]: 'export const value = "ordinary-codec";',

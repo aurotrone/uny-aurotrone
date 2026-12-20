@@ -10,7 +10,7 @@ it(
   async () => {
     const modelRef = "fixture/catalog-model";
     await withRpcGateway(
-      tempDirs.make("o-rpc-models-"),
+      tempDirs.make("aurotrone-rpc-models-"),
       {
         name: "rpc-models",
         config: (workspace) => ({

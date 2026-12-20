@@ -7,9 +7,9 @@ import {
 import { trackAsyncWork } from "../shared/async-work-scope.js";
 import { captureChannelReadAuthority } from "../shared/channel-read-authority.js";
 import { createKeyedFifoLeaseRegistry } from "../shared/keyed-fifo-lease.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import type { ManagedImageRecordMutation } from "./managed-image-record-store.kernel.js";
 import type {
   ManagedImageRecord,
@@ -28,14 +28,14 @@ export type {
 } from "./managed-image-record-store.types.js";
 export const MANAGED_OUTGOING_ORIGINALS_SUBDIR = "outgoing/originals";
 
-const mutations = createKeyedFifoLeaseRegistry(Symbol.for("o.managedImageRecordMutations"));
+const mutations = createKeyedFifoLeaseRegistry(Symbol.for("aurotrone.managedImageRecordMutations"));
 
 export function captureManagedImageContext(stateDir?: string) {
   const env = cloneEnvWithPlatformSemantics(process.env);
   if (stateDir) {
     env.AUROTRONE_STATE_DIR = stateDir;
   }
-  return captureOStateWorkerContext({ env });
+  return captureAurotroneStateWorkerContext({ env });
 }
 
 export async function readManagedImageRecord(
@@ -43,7 +43,7 @@ export async function readManagedImageRecord(
   stateDir?: string,
   context = captureManagedImageContext(stateDir),
 ): Promise<ManagedImageRecord | null> {
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "managedImages.read", input: { attachmentId } },
     { context, current: true },
@@ -58,7 +58,7 @@ export async function listManagedImageRecordEntries(params: {
 }): Promise<ManagedImageRecordEntry[]> {
   const context = captureManagedImageContext(params.stateDir);
   const sessionKey = params.sessionKey;
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "managedImages.entries", input: { sessionKey } },
     { context, current: true },
@@ -69,7 +69,7 @@ export async function listManagedImageRecordEntries(params: {
 
 export async function listManagedImageOriginalMediaIds(stateDir?: string): Promise<string[]> {
   const context = captureManagedImageContext(stateDir);
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "managedImages.originalMediaIds", input: undefined },
     { context, current: true },
@@ -80,7 +80,7 @@ export async function listManagedImageOriginalMediaIds(stateDir?: string): Promi
 
 function mutateManagedImageRecords(
   commands: readonly ManagedImageRecordMutation[],
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   assertCurrent?: () => void,
 ): Promise<boolean> {
   const prepared = structuredClone(commands);
@@ -92,8 +92,8 @@ function mutateManagedImageRecords(
     );
     try {
       await lease?.wait();
-      const { runOStateWorkerOperation } =
-        await import("../state/o-state-worker-store.js");
+      const { runAurotroneStateWorkerOperation } =
+        await import("../state/aurotrone-state-worker-store.js");
       let result = true;
       for (const command of prepared) {
         let admission: SqliteWorkerOperationAdmission | undefined;
@@ -103,7 +103,7 @@ function mutateManagedImageRecords(
         };
         let applied: boolean;
         try {
-          applied = await runOStateWorkerOperation(
+          applied = await runAurotroneStateWorkerOperation(
             context,
             (scope) => scope.execute(command),
             {

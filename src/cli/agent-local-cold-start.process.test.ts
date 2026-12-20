@@ -33,7 +33,7 @@ import childProcess from "node:child_process";
 import workerThreads from "node:worker_threads";
 import { registerHooks, syncBuiltinESMExports } from "node:module";
 const ledger = process.env.AUROTRONE_TEST_COLD_START_LEDGER;
-const marker = Symbol.for("o.test.coldStartLedger");
+const marker = Symbol.for("aurotrone.test.coldStartLedger");
 if (ledger && !globalThis[marker]) {
   globalThis[marker] = true;
   const record = (kind) => fs.appendFileSync(ledger, Date.now() + " " + kind + "\\n");
@@ -81,7 +81,7 @@ it.skipIf(process.platform === "win32")(
   "agent --local stays within its process and worker budget before the first request",
   { timeout: 120_000 },
   async () => {
-    const root = tempDirs.make("o-local-cold-start-");
+    const root = tempDirs.make("aurotrone-local-cold-start-");
     const ledger = path.join(root, "ledger.txt");
     const preload = path.join(root, "ledger-preload.mjs");
     await fs.writeFile(preload, LEDGER_PRELOAD);

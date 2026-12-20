@@ -17,13 +17,13 @@ Choose the integration for the work you want Aurotrone to do:
 ## Laguna model provider
 
 Install the external
-[`@poolside/o-provider` plugin](https://hub.o.ai/poolside/plugins/o-provider):
+[`@poolside/aurotrone-provider` plugin](https://hub.aurotrone.ai/poolside/plugins/aurotrone-provider):
 
 ```bash
-aurotrone plugins install @poolside/o-provider
+aurotrone plugins install @poolside/aurotrone-provider
 ```
 
-Follow [Poolside's Aurotrone guide](https://docs.poolside.ai/tools/o) for
+Follow [Poolside's Aurotrone guide](https://docs.poolside.ai/tools/aurotrone) for
 authentication, model selection, and hosted or self-managed endpoints. The plugin
 owns Poolside's model catalog and request compatibility.
 
@@ -48,4 +48,4 @@ Enable the ACP runtime plugin as described in
 ```
 
 See [ACP setup](/tools/acp-agents-setup) for permissions and
-[Poolside's Aurotrone guide](https://docs.poolside.ai/tools/o) for CLI setup.
+[Poolside's Aurotrone guide](https://docs.poolside.ai/tools/aurotrone) for CLI setup.

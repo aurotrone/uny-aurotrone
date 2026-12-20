@@ -1,5 +1,5 @@
-import type { DiscordAccountConfig } from "o/plugin-sdk/config-contracts";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import type { DiscordAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { Activity, UpdatePresenceData } from "../internal/plugin-contract.js";
 
 const DEFAULT_CUSTOM_ACTIVITY_TYPE = 4;

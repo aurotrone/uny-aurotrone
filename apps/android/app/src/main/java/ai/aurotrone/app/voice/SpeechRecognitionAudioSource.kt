@@ -1,4 +1,4 @@
-package ai.o.app.voice
+package ai.aurotrone.app.voice
 
 import android.annotation.SuppressLint
 import android.media.AudioFormat
@@ -97,7 +97,7 @@ internal fun openSpeechRecognitionAudioSource(scope: CoroutineScope): SpeechReco
             activeWriteStream.write(buffer, 0, bytesRead)
           }
         } catch (err: IOException) {
-          Log.d("OSpeechRecognition", "Audio pipe closed: ${err.message}")
+          Log.d("AurotroneSpeechRecognition", "Audio pipe closed: ${err.message}")
         } finally {
           source.finishFromPump()
         }

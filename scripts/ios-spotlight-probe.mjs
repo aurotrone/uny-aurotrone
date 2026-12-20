@@ -168,7 +168,7 @@ async function main() {
     if (!report.payload.files || free.bavail * free.bsize < report.payload.bytes + 1024 ** 3) {
       throw new Error("Missing payload or insufficient copy space.");
     }
-    root = await mkdtemp(path.join(path.dirname(source), "o-spotlight-probe-"));
+    root = await mkdtemp(path.join(path.dirname(source), "aurotrone-spotlight-probe-"));
     await save();
     for (let pair = 1; pair <= pairs; pair += 1) {
       for (const arm of ["normal", "noindex"]) {
@@ -182,7 +182,7 @@ async function main() {
         stage = "copy";
         await writeFile(
           path.join(directory, "spotlight-probe.txt"),
-          "OSpotlightProbeSentinel\n",
+          "AurotroneSpotlightProbeSentinel\n",
         );
         if ((await command("/bin/cp", ["-cRP", source, destination], windowMs)) === null) {
           throw new Error("Copy failed or timed out.");
@@ -196,7 +196,7 @@ async function main() {
         const indexedEntries = await indexedCount(destination, 'kMDItemFSName == "*"');
         const indexedSentinels = await indexedCount(
           directory,
-          'kMDItemTextContent == "OSpotlightProbeSentinel"',
+          'kMDItemTextContent == "AurotroneSpotlightProbeSentinel"',
         );
         stage = "copy-verification";
         const copied = await inventory(destination);

@@ -56,7 +56,7 @@ export function registerServiceCollectionTests() {
         const command = {
           programArguments: [process.execPath, path.join(root, "dist", "index.js"), "gateway"],
           environment: { HOME: home },
-          sourcePath: path.join(home, ".config", "systemd", "user", "o-gateway.service"),
+          sourcePath: path.join(home, ".config", "systemd", "user", "aurotrone-gateway.service"),
         };
         const params = {
           ...executionParams("package"),

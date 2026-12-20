@@ -237,12 +237,12 @@ function seed() {
     }) + "\\n");`;
   const files = {
     [path.join(pluginRoot, "package.json")]: JSON.stringify({
-      name: "@o-test/survivor-sibling-memory",
+      name: "@aurotrone-test/survivor-sibling-memory",
       version: "1.0.0",
       type: "module",
       aurotrone: { extensions: ["./index.mjs"] },
     }),
-    [path.join(pluginRoot, "o.plugin.json")]: JSON.stringify({
+    [path.join(pluginRoot, "aurotrone.plugin.json")]: JSON.stringify({
       id: pluginId,
       kind: ["memory", "context-engine"],
       doctorContract: { configRepair: true },
@@ -276,7 +276,7 @@ export default {
         throw new Error("Survivor context engine is not selected");
       }
       const seeded = seedActivationHealth(
-        path.join(process.env.AUROTRONE_STATE_DIR, "state", "o.sqlite"),
+        path.join(process.env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite"),
         ${JSON.stringify(pluginId)},
       );
       fs.writeFileSync(${JSON.stringify(activationSeed)}, JSON.stringify(seeded), { flag: "wx" });
@@ -304,7 +304,7 @@ if (isMainThread &&
     fs.existsSync(${JSON.stringify(refusalArm)}) &&
     path.isAbsolute(privateRoot ?? "") &&
     privateRoot !== ${JSON.stringify(stateDir)} &&
-    path.basename(privateRoot ?? "").startsWith("o-update-canary-") &&
+    path.basename(privateRoot ?? "").startsWith("aurotrone-update-canary-") &&
     process.env.AUROTRONE_CONFIG_PATH === path.join(privateRoot, "aurotrone.json") &&
     process.env.AUROTRONE_UPDATE_IN_PROGRESS === "0" &&
     process.argv[1]?.endsWith("/dist/commands/doctor-lint.worker.js")) {
@@ -422,7 +422,7 @@ function assertUpdateImports(updatePath) {
     (passed("update-driver-handoff") ||
       update.steps.some((step) => step.name === "activated-gateway-startup"));
   const canary = events.filter(
-    (event) => event.stateDir !== stateDir && event.stateDir?.includes("o-update-canary-"),
+    (event) => event.stateDir !== stateDir && event.stateDir?.includes("aurotrone-update-canary-"),
   );
   if (activated) {
     assert(passed("aurotrone doctor"), "Activated upgrade did not complete installed Doctor");
@@ -475,7 +475,7 @@ function assertUpdateImports(updatePath) {
 
 function assertActivation() {
   const activation = readJson(activationSeed);
-  assert.equal(activation.databasePath, path.join(stateDir, "state", "o.sqlite"));
+  assert.equal(activation.databasePath, path.join(stateDir, "state", "aurotrone.sqlite"));
   assert.equal(activation.entries.length, 3, "Activation did not author all fixture records");
   process.kill(activation.processId, 0);
   const runtime = readRegistrations().find(

@@ -1,7 +1,7 @@
 import type {
   SignedStatement,
   StatementSigner,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { StoredAuro } from "./auro-store.js";
 import { createDiscoveryClient, DiscoveryRequestError } from "./discovery-client.js";
 import { PUBLICATION_RETRY_INITIAL_MS, PUBLICATION_RETRY_MAX_MS } from "./publication-retry.js";
@@ -100,15 +100,15 @@ export function createPendingUnlinkSender(params: PendingUnlinkParams) {
       }
       outcome = outcomeOf(error);
       if (outcome.kind === "retry") {
-        params.log.warn(`o-id: unlink of ${label} not sent yet: ${String(error)}`);
+        params.log.warn(`aurotrone-id: unlink of ${label} not sent yet: ${String(error)}`);
         return true;
       }
     }
     if (outcome.kind === "confirmed") {
-      params.log.info(`o-id: Discovery unlinked ${label}`);
+      params.log.info(`aurotrone-id: Discovery unlinked ${label}`);
     } else {
       params.log.warn(
-        `o-id: Discovery refused the unlink of ${label} (${outcome.code}); it is not sent again`,
+        `aurotrone-id: Discovery refused the unlink of ${label} (${outcome.code}); it is not sent again`,
       );
     }
     await params.settle(pending.statement, outcome);
@@ -133,7 +133,7 @@ export function createPendingUnlinkSender(params: PendingUnlinkParams) {
     try {
       return await sendAll(signal);
     } catch (error) {
-      params.log.warn(`o-id: pending unlink failed: ${String(error)}`);
+      params.log.warn(`aurotrone-id: pending unlink failed: ${String(error)}`);
       return true;
     }
   };
@@ -190,7 +190,7 @@ export function createPendingUnlinkSender(params: PendingUnlinkParams) {
       try {
         again = (await sendOne(pending, signal)) || signal.aborted;
       } catch (error) {
-        params.log.warn(`o-id: pending unlink failed: ${String(error)}`);
+        params.log.warn(`aurotrone-id: pending unlink failed: ${String(error)}`);
       } finally {
         flushing.delete(statement.sig);
       }

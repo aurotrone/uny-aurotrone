@@ -68,7 +68,7 @@ export function useChatAbortRegistryFixture() {
       throw new Error("Previous chat abort registry fixture cleanup is incomplete");
     }
     schedulerWork = observeSwarmSchedulerWork();
-    stateDir = await realpath(await mkdtemp(path.join(os.tmpdir(), "o-abort-errors-")));
+    stateDir = await realpath(await mkdtemp(path.join(os.tmpdir(), "aurotrone-abort-errors-")));
     const config = { agents: { defaults: { workspace: stateDir } }, browser: { enabled: false } };
     setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
     setTestEnvValue("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));

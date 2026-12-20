@@ -1,6 +1,6 @@
 import type { ActiveMediaModel } from "../../../packages/media-understanding-common/src/active-model.js";
 import type { MsgContext } from "../../auto-reply/templating.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { MediaExecutionContext } from "../../media-understanding/provider-execution.js";
 import type { MediaFact } from "../../media/media-facts.js";
 import type { InputProvenance } from "../../sessions/input-provenance.js";
@@ -18,7 +18,7 @@ function isGeneratedImageCompletion(provenance: InputProvenance | undefined): bo
 export async function prepareAgentImageUnderstanding(params: {
   message: string;
   media: MediaFact[];
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   agentDir: string;
   workspaceDir: string;

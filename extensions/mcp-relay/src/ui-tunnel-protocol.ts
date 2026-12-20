@@ -1,9 +1,9 @@
 import {
   GatewayControlUiIngressError,
   type GatewayPluginReadCookieV1,
-} from "o/plugin-sdk/gateway-ingress";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { containsAsciiControlCharacter } from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/gateway-ingress";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { containsAsciiControlCharacter } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import { MAX_FRAME_BYTES, RelayError } from "./protocol.js";
 
 export const UI_CHUNK_BYTES = 512 * 1024;

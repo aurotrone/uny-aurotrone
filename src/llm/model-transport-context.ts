@@ -11,7 +11,7 @@ type ModelTransportContext = {
 };
 
 const modelTransportContext = new AsyncContext<ModelTransportContext>(
-  Symbol.for("o.modelTransportContext"),
+  Symbol.for("aurotrone.modelTransportContext"),
 );
 
 export function withModelTransportContext<T>(context: ModelTransportContext, run: () => T): T {

@@ -7,13 +7,13 @@ import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import {
-  closeOAgentDatabaseByPath,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase as openDatabase,
-  runOAgentWriteTransaction as writeTransaction,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+  closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase as openDatabase,
+  runAurotroneAgentWriteTransaction as writeTransaction,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
   listSessionEntriesReadOnly as listEntries,
@@ -46,12 +46,12 @@ const autoTempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(() => {
   vi.restoreAllMocks();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 function fixture() {
-  const env = { AUROTRONE_STATE_DIR: autoTempDirs.make("o-exact-read-") };
+  const env = { AUROTRONE_STATE_DIR: autoTempDirs.make("aurotrone-exact-read-") };
   return { agentId: "main", env };
 }
 
@@ -69,7 +69,7 @@ const sessionEntry = (sessionId: string, label?: string) => ({
 describe("exact SQLite session reads", () => {
   it("checks captured database birthtime even without an open owner handle", () => {
     const filename = path.join(
-      autoTempDirs.make("o-read-source-identity-"),
+      autoTempDirs.make("aurotrone-read-source-identity-"),
       "source.sqlite",
     );
     new DatabaseSync(filename).close();
@@ -96,7 +96,7 @@ describe("exact SQLite session reads", () => {
       const entry = sessionEntry("snapshot", "before");
       putEntry(scope, entry);
       const original = openDatabase(scope);
-      closeOAgentDatabaseByPath(original.path);
+      closeAurotroneAgentDatabaseByPath(original.path);
       const database = openDatabase(scope);
       const read = (sessionKey = scope.sessionKey) => readEntry({ ...scope, sessionKey });
       if (admission !== "cold") {
@@ -458,7 +458,7 @@ describe("exact SQLite session reads", () => {
 });
 
 function excludedRowsFixture(encoding?: "UTF-8" | "UTF-16le" | "UTF-16be") {
-  const stateDir = autoTempDirs.make("o-excluded-rows-");
+  const stateDir = autoTempDirs.make("aurotrone-excluded-rows-");
   const pathname = path.join(stateDir, "agent.sqlite");
   if (encoding) {
     const seed = new DatabaseSync(pathname);
@@ -518,7 +518,7 @@ function excludedRowsFixture(encoding?: "UTF-8" | "UTF-16le" | "UTF-16be") {
   };
 }
 
-function trackMaterializedKeys(database: OAgentDatabase) {
+function trackMaterializedKeys(database: AurotroneAgentDatabase) {
   const materializedKeys: string[] = [];
   const nativeDb = requireNativeSqliteDatabase(database.db);
   const prepare = nativeDb.prepare.bind(nativeDb);

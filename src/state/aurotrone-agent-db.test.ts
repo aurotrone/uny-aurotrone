@@ -25,60 +25,60 @@ import { VERSION } from "../version.js";
 import { runWithAgentCreationClaim as withCreation } from "./agent-creation-claim.js";
 import { completeAgentDeletionJournalInDatabase } from "./agent-deletion-journal.js";
 import { stateNativeProcessEntrypoints } from "./native-process-runtime.test-support.js";
-import { disposeOAgentDatabaseByPath } from "./o-agent-db-disposal.js";
+import { disposeAurotroneAgentDatabaseByPath } from "./aurotrone-agent-db-disposal.js";
 import {
-  assertNoOAgentDatabaseLeases as assertNoAgentLeases,
-  claimOAgentDatabaseLease as claimAgentLease,
-  releaseOAgentDatabaseLease as releaseAgentLease,
-} from "./o-agent-db-lease.js";
-import { withAgentDatabaseMaintenanceLease as withMaintenance } from "./o-agent-db-maintenance-lease.js";
+  assertNoAurotroneAgentDatabaseLeases as assertNoAgentLeases,
+  claimAurotroneAgentDatabaseLease as claimAgentLease,
+  releaseAurotroneAgentDatabaseLease as releaseAgentLease,
+} from "./aurotrone-agent-db-lease.js";
+import { withAgentDatabaseMaintenanceLease as withMaintenance } from "./aurotrone-agent-db-maintenance-lease.js";
 import {
-  assertOAgentDatabaseForMaintenance as assertMaintenanceDb,
-  migrateOAgentDatabaseForMaintenance as migrateMaintenanceDb,
-} from "./o-agent-db-maintenance.js";
-import { withOAgentDatabaseReadOnly as readAgentDb } from "./o-agent-db-readonly.js";
+  assertAurotroneAgentDatabaseForMaintenance as assertMaintenanceDb,
+  migrateAurotroneAgentDatabaseForMaintenance as migrateMaintenanceDb,
+} from "./aurotrone-agent-db-maintenance.js";
+import { withAurotroneAgentDatabaseReadOnly as readAgentDb } from "./aurotrone-agent-db-readonly.js";
 import {
-  registerOAgentDatabase,
-  unregisterOAgentDatabase,
-  unregisterOAgentDatabases as unregisterAgent,
-} from "./o-agent-db-registry.js";
+  registerAurotroneAgentDatabase,
+  unregisterAurotroneAgentDatabase,
+  unregisterAurotroneAgentDatabases as unregisterAgent,
+} from "./aurotrone-agent-db-registry.js";
 import {
-  clearOAgentDatabaseOpenFailure as clearOpenFailure,
-  closeOAgentDatabaseByPath as closeAgentDb,
-  closeOAgentDatabasesForTest as closeAgentDbs,
-  ensureOAgentDatabaseSchema as ensureSchema,
-  inspectOAgentDatabaseOwner as inspectOwner,
-  isOAgentDatabaseOpen as isAgentDbOpen,
-  listORegisteredAgentDatabases as registeredAgentDbs,
+  clearAurotroneAgentDatabaseOpenFailure as clearOpenFailure,
+  closeAurotroneAgentDatabaseByPath as closeAgentDb,
+  closeAurotroneAgentDatabasesForTest as closeAgentDbs,
+  ensureAurotroneAgentDatabaseSchema as ensureSchema,
+  inspectAurotroneAgentDatabaseOwner as inspectOwner,
+  isAurotroneAgentDatabaseOpen as isAgentDbOpen,
+  listAurotroneRegisteredAgentDatabases as registeredAgentDbs,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  openOAgentDatabase as openAgentDbRuntime,
-  readOAgentDatabaseRegistryToken as registryToken,
-  resolveOAgentSqlitePath as agentDbPath,
-  runOAgentWriteTransaction as writeAgent,
-  settleOAgentDatabaseWorkerClose as settleWorkerClose,
-  withOAgentDatabaseAsync as withAgentDb,
-} from "./o-agent-db.js";
+  openAurotroneAgentDatabase as openAgentDbRuntime,
+  readAurotroneAgentDatabaseRegistryToken as registryToken,
+  resolveAurotroneAgentSqlitePath as agentDbPath,
+  runAurotroneAgentWriteTransaction as writeAgent,
+  settleAurotroneAgentDatabaseWorkerClose as settleWorkerClose,
+  withAurotroneAgentDatabaseAsync as withAgentDb,
+} from "./aurotrone-agent-db.js";
 import {
-  createOAgentDatabasePathMatcher as createPathMatcher,
-  isSameOAgentDatabasePath as isSamePath,
-} from "./o-agent-db.paths.js";
+  createAurotroneAgentDatabasePathMatcher as createPathMatcher,
+  isSameAurotroneAgentDatabasePath as isSamePath,
+} from "./aurotrone-agent-db.paths.js";
 import {
   fixtureVolumeHasFileAlias,
   removeCanonicalValidationFromHistoricalAgentFixture,
   seedSchema19SessionKeyRepairFixture,
-} from "./o-agent-db.test-support.js";
+} from "./aurotrone-agent-db.test-support.js";
 import {
   materializeV21WorkerAgentDatabase,
   AUROTRONE_AGENT_SCHEMA_V21_SQL,
-} from "./o-agent-schema-v21.test-support.js";
-import { SESSION_TRANSCRIPT_COLD_CLEANUP_MARKS_TABLE } from "./o-agent-session-transcript-archive-schema.js";
-import { createODatabaseMaintenanceScope as createMaintenanceScope } from "./o-state-db-async-lifecycle.js";
+} from "./aurotrone-agent-schema-v21.test-support.js";
+import { SESSION_TRANSCRIPT_COLD_CLEANUP_MARKS_TABLE } from "./aurotrone-agent-session-transcript-archive-schema.js";
+import { createAurotroneDatabaseMaintenanceScope as createMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
 import {
-  closeOStateDatabaseForTest as closeStateDb,
-  openOStateDatabase as openState,
-  runOStateWriteTransaction as writeState,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest as closeStateDb,
+  openAurotroneStateDatabase as openState,
+  runAurotroneStateWriteTransaction as writeState,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 import {
   createCacheExpiryIndexPhysicalDrift,
   createCanonicalAgentIndexDrift,
@@ -98,7 +98,7 @@ let currentWorkerAgentDatabaseTemplatePath: string | undefined;
 let v13WorkerAgentDatabaseTemplatePath: string | undefined;
 
 function createTempStateDir(): string {
-  return makeTempDir(agentDbTempDirs, "o-agent-db-");
+  return makeTempDir(agentDbTempDirs, "aurotrone-agent-db-");
 }
 
 function createState() {
@@ -110,9 +110,9 @@ function createState() {
     env,
     options,
     registerDb: (agentId: string, pathname: string) =>
-      registerOAgentDatabase({ agentId, path: pathname, env }),
+      registerAurotroneAgentDatabase({ agentId, path: pathname, env }),
     unregisterDb: (agentId: string, pathname: string) =>
-      unregisterOAgentDatabase({ agentId, path: pathname, env }),
+      unregisterAurotroneAgentDatabase({ agentId, path: pathname, env }),
     claimLease: (agentId: string, pathname: string) =>
       claimAgentLease({ agentId, path: pathname, env }),
     releaseLease: (leaseId: string) => releaseAgentLease(leaseId, { env }),
@@ -237,7 +237,7 @@ function ensureSharedStateDatabaseTemplate(): string {
   if (sharedStateDatabaseTemplatePath) {
     return sharedStateDatabaseTemplatePath;
   }
-  const stateDir = makeTempDir(agentDbTempDirs, "o-agent-db-shared-state-");
+  const stateDir = makeTempDir(agentDbTempDirs, "aurotrone-agent-db-shared-state-");
   const env = { AUROTRONE_STATE_DIR: stateDir };
   const database = openState({ env });
   sharedStateDatabaseTemplatePath = database.path;
@@ -246,7 +246,7 @@ function ensureSharedStateDatabaseTemplate(): string {
 }
 
 function materializeSharedStateDatabase(env: NodeJS.ProcessEnv | undefined): void {
-  const stateDatabasePath = resolveOStateSqlitePath(env);
+  const stateDatabasePath = resolveAurotroneStateSqlitePath(env);
   if (!fs.existsSync(stateDatabasePath)) {
     fs.mkdirSync(path.dirname(stateDatabasePath), { recursive: true });
     fs.copyFileSync(ensureSharedStateDatabaseTemplate(), stateDatabasePath);
@@ -462,10 +462,10 @@ function launchAgentSchemaOpener(params: { agentId: string; dbPath: string; stat
       `
         import { openNodeSqliteDatabase } from ${JSON.stringify(sqliteModuleUrl.href)};
         import {
-          ensureOAgentDatabaseSchema,
+          ensureAurotroneAgentDatabaseSchema,
         } from ${JSON.stringify(agentModuleUrl.href)};
         import {
-          closeOStateDatabaseForTest,
+          closeAurotroneStateDatabaseForTest,
         } from ${JSON.stringify(stateModuleUrl.href)};
 
         const db = openNodeSqliteDatabase(process.env.AUROTRONE_AGENT_DB_RACE_PATH);
@@ -491,7 +491,7 @@ function launchAgentSchemaOpener(params: { agentId: string; dbPath: string; stat
         process.stdin.once("data", () => {
           let result;
           try {
-            ensureOAgentDatabaseSchema(observedDb, {
+            ensureAurotroneAgentDatabaseSchema(observedDb, {
               agentId: process.env.AUROTRONE_AGENT_DB_RACE_AGENT,
               env: { AUROTRONE_STATE_DIR: process.env.AUROTRONE_AGENT_DB_RACE_STATE_DIR },
               path: process.env.AUROTRONE_AGENT_DB_RACE_PATH,
@@ -505,7 +505,7 @@ function launchAgentSchemaOpener(params: { agentId: string; dbPath: string; stat
               error: error instanceof Error ? error.message : String(error),
             };
           } finally {
-            closeOStateDatabaseForTest();
+            closeAurotroneStateDatabaseForTest();
             db.close();
           }
           console.log(JSON.stringify(result));
@@ -628,7 +628,7 @@ it("uses the canonical state schema for deletion journal reads and updates", () 
     sessionsDir: path.join(stateDir, "sessions-deleted"),
   };
   const deletion = beginDeletion(env, entry);
-  const databasePaths = [path.join(entry.agentDir, "o-agent.sqlite")];
+  const databasePaths = [path.join(entry.agentDir, "aurotrone-agent.sqlite")];
   const cleanupPaths = [
     {
       path: entry.agentDir,
@@ -700,12 +700,12 @@ it("opens the agent and its shared registry under the default HOME state owner",
   const env = { HOME: home, NODE_ENV: "test" };
   const options = { agentId: "main", env };
   const stateDir = path.join(home, ".aurotrone");
-  const agentPath = path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+  const agentPath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
   expect(agentDbPath(options)).toBe(agentPath);
   const agent = openAgentDbRuntime(options);
   const shared = openState({ env });
   expect(agent.path).toBe(agentPath);
-  expect(shared.path).toBe(path.join(stateDir, "state", "o.sqlite"));
+  expect(shared.path).toBe(path.join(stateDir, "state", "aurotrone.sqlite"));
   expectRegistered(env, [{ agentId: "main", path: agentPath }]);
 });
 
@@ -750,7 +750,7 @@ it("opens extension-capable reads separately from the owner without enabling wri
 it("rotates the registry token on pathname switches and committed writes", () => {
   const { stateDir, env, registerDb, unregisterDb } = createState();
   const otherEnv = { AUROTRONE_STATE_DIR: createTempStateDir() };
-  const dbPath = path.join(stateDir, "agents", "worker-1", "agent", "o-agent.sqlite");
+  const dbPath = path.join(stateDir, "agents", "worker-1", "agent", "aurotrone-agent.sqlite");
   const firstToken = registryToken({ env });
   expectRegistered(env, []);
   expect(registryToken({ env })).toBe(firstToken);
@@ -771,16 +771,16 @@ it("stores state-owned registrations relative while preserving external paths", 
   const stateDir = createTempStateDir();
   const externalStateDir = createTempStateDir();
   const env = { AUROTRONE_STATE_DIR: stateDir };
-  const inRootPath = path.join(stateDir, "agents", "worker-1", "agent", "o-agent.sqlite");
+  const inRootPath = path.join(stateDir, "agents", "worker-1", "agent", "aurotrone-agent.sqlite");
   const externalPath = path.join(externalStateDir, "external.sqlite");
-  registerOAgentDatabase({ agentId: "worker-1", path: inRootPath, env });
-  registerOAgentDatabase({ agentId: "external", path: externalPath, env });
+  registerAurotroneAgentDatabase({ agentId: "worker-1", path: inRootPath, env });
+  registerAurotroneAgentDatabase({ agentId: "external", path: externalPath, env });
   const stateDatabase = openState({ env });
   expectRows(stateDatabase.db, "SELECT agent_id, path FROM agent_databases ORDER BY agent_id", [
     { agent_id: "external", path: externalPath },
     {
       agent_id: "worker-1",
-      path: path.join("agents", "worker-1", "agent", "o-agent.sqlite"),
+      path: path.join("agents", "worker-1", "agent", "aurotrone-agent.sqlite"),
     },
   ]);
   expectRegistered(env, [
@@ -796,21 +796,21 @@ it("stores state-owned registrations relative while preserving external paths", 
     inRootPath,
     AUROTRONE_AGENT_SCHEMA_VERSION,
   );
-  unregisterOAgentDatabase({ agentId: "worker-1", path: inRootPath, env });
+  unregisterAurotroneAgentDatabase({ agentId: "worker-1", path: inRootPath, env });
   expectRows(
     stateDatabase.db,
     "SELECT path FROM agent_databases WHERE agent_id = ?",
     [],
     "worker-1",
   );
-  unregisterOAgentDatabase({ agentId: "external", path: externalPath, env });
+  unregisterAurotroneAgentDatabase({ agentId: "external", path: externalPath, env });
   expectRegistered(env, []);
 });
 
 it("keeps incompatible schema versions maintenance-only", () => {
   const { stateDir, env } = createState();
-  const dbPath = path.join(stateDir, "agents", "legacy", "agent", "o-agent.sqlite");
-  registerOAgentDatabase({
+  const dbPath = path.join(stateDir, "agents", "legacy", "agent", "aurotrone-agent.sqlite");
+  registerAurotroneAgentDatabase({
     agentId: "legacy",
     path: dbPath,
     env,
@@ -1111,7 +1111,7 @@ it("refuses unreleased version 1 session tables with none cache without changing
     expect(readPragma(candidate, "user_version")).toBe(1);
   }
   expect(fs.readFileSync(dbPath)).toEqual(before);
-  expect(fs.existsSync(resolveOStateSqlitePath(env))).toBe(false);
+  expect(fs.existsSync(resolveAurotroneStateSqlitePath(env))).toBe(false);
 });
 
 it("migrates version 8 tables to STRICT without losing agent state", async () => {
@@ -1215,7 +1215,7 @@ it("retains a failed-open handle and lease when initialization cleanup also fail
       path: database.path,
     }),
   ).toThrow("belongs to agent worker-1; requested agent worker-2");
-  expect(await disposeOAgentDatabaseByPath(database.path, { env })).toBe(true);
+  expect(await disposeAurotroneAgentDatabaseByPath(database.path, { env })).toBe(true);
   expect(() => assertNoAgentLeases("worker-2", { env })).not.toThrow();
 });
 
@@ -1370,8 +1370,8 @@ it.runIf(process.platform !== "win32")(
       );
     }
     const database = openAgentDb({ agentId: "worker", env, path: realPath });
-    unregisterOAgentDatabase({ agentId: "worker", env, path: database.path });
-    registerOAgentDatabase({ agentId: "worker", env, path: aliasPath });
+    unregisterAurotroneAgentDatabase({ agentId: "worker", env, path: database.path });
+    registerAurotroneAgentDatabase({ agentId: "worker", env, path: aliasPath });
   },
 );
 
@@ -1432,19 +1432,19 @@ it("keys explicit relative paths by resolved database pathname", () => {
           try {
             const [first, second] = ["first", "second"].map((name) => {
               process.chdir(path.join(root, name));
-              return agent.openOAgentDatabase({ agentId: "worker-1", env, path: "agent.sqlite" });
+              return agent.openAurotroneAgentDatabase({ agentId: "worker-1", env, path: "agent.sqlite" });
             });
             console.log(JSON.stringify({
               sameHandle: first === second,
               firstFileExists: fs.existsSync(path.join(root, "first", "agent.sqlite")),
               secondFileExists: fs.existsSync(path.join(root, "second", "agent.sqlite")),
-              registeredPaths: agent.listORegisteredAgentDatabases({ env })
+              registeredPaths: agent.listAurotroneRegisteredAgentDatabases({ env })
                 .filter((entry) => entry.agentId === "worker-1").map((entry) => entry.path),
               expectedPaths: [first.path, second.path].toSorted(),
             }));
           } finally {
-            agent.closeOAgentDatabasesForTest();
-            state.closeOStateDatabaseForTest();
+            agent.closeAurotroneAgentDatabasesForTest();
+            state.closeAurotroneStateDatabaseForTest();
           }
         `,
     { ...env, AUROTRONE_AGENT_TEST_ROOT: root },
@@ -1574,7 +1574,7 @@ it("keeps creation-claimed handles private and closes them when the claim settle
     outsideCreation(() =>
       openAgentDb({
         agentId: "worker-1",
-        path: path.join(aliasDir, "o-agent.sqlite"),
+        path: path.join(aliasDir, "aurotrone-agent.sqlite"),
         env: aliasStateEnv,
       }),
     );
@@ -1619,7 +1619,7 @@ it("keeps creation-claimed handles private and closes them when the claim settle
 
 it("serializes database leases with the durable deletion fence", () => {
   const { stateDir, env, claimLease, releaseLease } = createState();
-  const dbPath = path.join(stateDir, "agents", "worker-1", "o-agent.sqlite");
+  const dbPath = path.join(stateDir, "agents", "worker-1", "aurotrone-agent.sqlite");
   const leaseId = claimLease("worker-1", dbPath);
   const deletion = beginDeletion(env, { agentDir: path.dirname(dbPath) });
   try {
@@ -2024,7 +2024,7 @@ it("rejects same-name transcript index drift when duplicate rows block repair", 
   );
   expectRows(
     after,
-    "SELECT name FROM sqlite_schema WHERE type = 'index' AND name LIKE 'o_probe_%'",
+    "SELECT name FROM sqlite_schema WHERE type = 'index' AND name LIKE 'aurotrone_probe_%'",
     [],
   );
 });
@@ -2330,7 +2330,7 @@ it("latches newer per-agent schema failures on a validated physical reopen", () 
   }
   expect(firstFailure).toMatchObject({
     name: "SqliteSchemaVersionError",
-    message: expect.stringContaining("https://docs.o.ai/reference/database-schemas"),
+    message: expect.stringContaining("https://docs.aurotrone.ai/reference/database-schemas"),
   });
   expectAgentClosed(env, dbPath);
   {
@@ -2367,7 +2367,7 @@ it("closes cached handles on normal process exit so no stale WAL remains", () =>
   const stateDir = createTempStateDir();
   const output = runAgentScript(
     `
-          const database = agent.openOAgentDatabase({
+          const database = agent.openAurotroneAgentDatabase({
             agentId: "worker-1",
             env: { AUROTRONE_STATE_DIR: process.env.AUROTRONE_AGENT_DB_EXIT_TEST_DIR },
           });

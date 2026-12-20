@@ -1,7 +1,7 @@
 import { afterAll, afterEach, expect, it } from "vitest";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { computeDeclaredSurfaceHash } from "./declared-surface-hash.js";
-import { loadOPlugins } from "./loader.js";
+import { loadAurotronePlugins } from "./loader.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   resetPluginLoaderTestStateForTest,
@@ -54,7 +54,7 @@ it.each([
       acceptedSurfaceHash: computeDeclaredSurfaceHash(acceptedSurface),
       ...recordPatch,
     };
-    const registry = loadOPlugins({
+    const registry = loadAurotronePlugins({
       config: {
         plugins: {
           load: { paths: [plugin.file] },

@@ -1,19 +1,19 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { WebAPIHTTPError, WebAPIPlatformError } from "@slack/web-api";
-import type { PluginRuntime } from "o/plugin-sdk/channel-core";
-import type { OConfig, SlackAccountConfig } from "o/plugin-sdk/config-contracts";
-import { getSessionBindingService } from "o/plugin-sdk/conversation-binding-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-core";
+import type { AurotroneConfig, SlackAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { getSessionBindingService } from "aurotrone/plugin-sdk/conversation-binding-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { getSlackRuntime } from "../../runtime.js";
 import { createMonitorTestContext } from "../monitor-context.test-support.js";
@@ -339,7 +339,7 @@ describe("Slack interaction lifecycle", () => {
       await started.promise;
       expect(captureInteraction).toHaveBeenCalledOnce();
       expect(respond).not.toHaveBeenCalled();
-      const reloaded: OConfig =
+      const reloaded: AurotroneConfig =
         state === "revoked"
           ? { channels: { slack: { enabled: false } } }
           : { ...cfg, logging: { level: "debug" } };
@@ -426,7 +426,7 @@ describe("Slack interaction lifecycle", () => {
   it("keeps a Bolt fork submission without a channel in its bound session", async () => {
     const { createSlackShortcut } = await import("../../../interaction.test-api.js");
     const { installSlackTestRuntime } = await import("../../test-runtime.test-support.js");
-    await withOTestState({ label: "slack-fork-modal" }, async ({ stateDir }) => {
+    await withAurotroneTestState({ label: "slack-fork-modal" }, async ({ stateDir }) => {
       const sessionKey = "agent:main:fork:556fdd5d-4e49-4099-8fa4-33527b988d57";
       const threadId = "1712345678.123456";
       const conversation = {
@@ -933,12 +933,12 @@ describe("Slack interaction lifecycle", () => {
       );
       onTestFinished(resetPluginRuntimeStateForTest);
       const address = { channel: "slack", accountId: "default" };
-      const initial: OConfig = {
+      const initial: AurotroneConfig = {
         agents: { ownership: "explicit", entries: { main: {}, work: {} } },
         channels: { slack: { enabled: true, groupPolicy: "open" } },
         bindings: [{ agentId: "main", match: address }],
       };
-      const configured: OConfig = {
+      const configured: AurotroneConfig = {
         ...initial,
         bindings: [
           ...(initial.bindings ?? []),
@@ -998,7 +998,7 @@ describe("Slack interaction lifecycle", () => {
     },
   );
 
-  async function captureAccountButton(accountId: string, cfg: OConfig) {
+  async function captureAccountButton(accountId: string, cfg: AurotroneConfig) {
     setRuntimeConfigSnapshot(cfg, cfg);
     onTestFinished(() => clearRuntimeConfigSnapshot());
     const { ctx, getHandler } = createContext({ cfg });
@@ -1011,7 +1011,7 @@ describe("Slack interaction lifecycle", () => {
     const source = captureInteraction.mock.calls[0]?.[2];
     expect(source?.context.AccountId).toBe(accountId);
     await expect(source?.reauthorize()).resolves.toBeTruthy();
-    return async (reloaded: OConfig) => {
+    return async (reloaded: AurotroneConfig) => {
       setRuntimeConfigSnapshot(reloaded, reloaded);
       expect(monitor.isInstallationCurrent()).toBe(true);
       return source?.reauthorize();
@@ -1025,7 +1025,7 @@ describe("Slack interaction lifecycle", () => {
       const account = { botToken: "xoxb-fixture", appToken: "xapp-fixture" };
       const slack = { groupPolicy: "open" as const, accounts: { [accountId]: account } };
       const recheck = await captureAccountButton(accountId, { channels: { slack } });
-      const reloaded: OConfig = {
+      const reloaded: AurotroneConfig = {
         channels: {
           slack: {
             ...slack,
@@ -1071,7 +1071,7 @@ describe("Slack interaction lifecycle", () => {
   ] satisfies { change: string; before: SlackAccountConfig; after: SlackAccountConfig }[])(
     "binds the interaction to the monitor installation across a same-account reload ($change)",
     async ({ change, before, after }) => {
-      const config = (account: SlackAccountConfig): OConfig => ({
+      const config = (account: SlackAccountConfig): AurotroneConfig => ({
         channels: { slack: { groupPolicy: "open", accounts: { team: account } } },
       });
       const recheck = await captureAccountButton("team", config(before));
@@ -1431,7 +1431,7 @@ describe("Slack interaction lifecycle", () => {
     const { createSlackShortcut } = await import("../../../interaction.test-api.js");
     const { installSlackTestRuntime } = await import("../../test-runtime.test-support.js");
     const { slackPlugin } = await import("../../../channel-plugin-api.js");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         slack: {
           groupPolicy: "open",
@@ -1445,7 +1445,7 @@ describe("Slack interaction lifecycle", () => {
         },
       },
     };
-    await withOTestState({ label: "slack-bound-shortcut" }, async ({ stateDir }) => {
+    await withAurotroneTestState({ label: "slack-bound-shortcut" }, async ({ stateDir }) => {
       const sessionKey = "agent:main:slack:channel:c2";
       using inspected = inspectRoomBinding("C1", () => sessionKey);
       using touched = vi

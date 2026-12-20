@@ -1,5 +1,5 @@
-import { sleepWithAbort, toErrorObject } from "o/plugin-sdk/realtime-voice-provider";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+import { sleepWithAbort, toErrorObject } from "aurotrone/plugin-sdk/realtime-voice-provider";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import type { RawData } from "ws";
 import type { OpenAIRealtimeHost } from "./realtime-host.js";
 import type {

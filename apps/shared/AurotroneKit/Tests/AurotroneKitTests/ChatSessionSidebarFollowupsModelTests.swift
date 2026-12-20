@@ -1,12 +1,12 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatSessionSidebarFollowupsModelTests {
     @Test(arguments: ["global", "main"])
     func `sidebar projection keeps same named roots and descendants with their owning agents`(key: String) throws {
-        let sessions = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data("""
+        let sessions = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data("""
         {"sessions":[
           {"key":"\(key)","agentId":"research","sessionId":"research-root","childSessions":["agent:research:child"]},
           {"key":"\(key)","agentId":"ops","sessionId":"ops-root","childSessions":["agent:ops:child"]},
@@ -47,7 +47,7 @@ struct ChatSessionSidebarFollowupsModelTests {
         #expect(Set(homeOmitted.compactMap(\.session.sessionId)) == ["research-child", "ops-child"])
         #endif
         var order = ChatSessionSidebarModel.ObservedOrder()
-        order.observe(sessions.map(OChatSessionSidebarData.identity))
+        order.observe(sessions.map(AurotroneChatSessionSidebarData.identity))
         let refreshed = ChatSessionSidebarModel.sections(
             sessions: sessions.reversed(), currentSessionKey: "", query: "", viewOptions: .init(), observedOrder: order)
             .flatMap(\.nodes)
@@ -56,13 +56,13 @@ struct ChatSessionSidebarFollowupsModelTests {
         let roots = ChatSidebarSelection.visibleRoots(
             in: [.init(id: "recent", title: nil, nodes: nodes)], searching: false, isCollapsed: { _ in false })
         var selection = ChatSidebarSelection()
-        let researchID = OChatSessionSidebarData.identity(research.session)
+        let researchID = AurotroneChatSessionSidebarData.identity(research.session)
         #expect(selection.update(
             [researchID],
-            roots: Set(roots.map(OChatSessionSidebarData.identity)),
+            roots: Set(roots.map(AurotroneChatSessionSidebarData.identity)),
             multiple: false) == researchID)
-        let target = try #require(roots.first { OChatSessionSidebarData.identity($0) == researchID })
-        let request = OChatGatewayRequests.sessionMenu("sessions.patch", session: target, fields: [:])
+        let target = try #require(roots.first { AurotroneChatSessionSidebarData.identity($0) == researchID })
+        let request = AurotroneChatGatewayRequests.sessionMenu("sessions.patch", session: target, fields: [:])
         #expect(request.params["key"]?.value as? String == key)
         #expect(request.params["agentId"]?.value as? String == "research")
         #expect(request.params["expectedSessionId"]?.value as? String == "research-root")
@@ -72,7 +72,7 @@ struct ChatSessionSidebarFollowupsModelTests {
     #if os(macOS)
     @Test(arguments: ["research", "ops"])
     func `selected child reveal and automatic expansion retain only the current owner`(owner: String) throws {
-        let rows = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let rows = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"global","agentId":"research","sessionId":"research"},
           {"key":"global","agentId":"ops","sessionId":"ops"}
@@ -96,7 +96,7 @@ struct ChatSessionSidebarFollowupsModelTests {
 
     @Test(arguments: ["research", "ops"], [false, true])
     func `all agent sidebar selected visibility preserves the current global owner`(owner: String, bare: Bool) throws {
-        let sessions = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let sessions = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"sessions":[
           {"key":"global","agentId":"research","sessionId":"research","createdVia":"internal"},
           {"key":"global","agentId":"ops","sessionId":"ops","createdVia":"internal"},
@@ -118,7 +118,7 @@ struct ChatSessionSidebarFollowupsModelTests {
 
     @Test(arguments: [false, true], ["global", "agent:ops:main"])
     func `empty active and archived sidebar rosters omit the selected home`(archived: Bool, key: String) throws {
-        let sessions = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(#"""
+        let sessions = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(#"""
         {"count":0,"sessions":[]}
         """#.utf8)).sessions
         let sidebar = ChatSessionSidebarModel.sections(

@@ -18,7 +18,7 @@ export function runWatcher(
   parentEnv: NodeJS.ProcessEnv = process.env,
 ) {
   const nodeExecPath = requireNodeTool("node");
-  return withTempDir("o-watch-pr-ci-", async (binDir) => {
+  return withTempDir("aurotrone-watch-pr-ci-", async (binDir) => {
     const ghPath = join(binDir, "gh");
     writeFileSync(ghPath, ghScript);
     chmodSync(ghPath, 0o755);

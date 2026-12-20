@@ -19,7 +19,7 @@ async function fixture() {
       stateDir,
       ...Array<string>(24).fill("a".repeat(80)),
       `agent-${i}`,
-      "o-agent.sqlite",
+      "aurotrone-agent.sqlite",
     ),
   );
   return {

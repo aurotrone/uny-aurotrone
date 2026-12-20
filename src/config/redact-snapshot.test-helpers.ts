@@ -1,7 +1,7 @@
 import { expect } from "vitest";
 import { createSnapshot } from "./mutate.test-support.js";
 import { restoreRedactedValues as restoreRedactedValues_orig } from "./redact-snapshot.js";
-import type { ConfigFileSnapshot } from "./types.o.js";
+import type { ConfigFileSnapshot } from "./types.aurotrone.js";
 
 type ConfigUiHints = NonNullable<Parameters<typeof restoreRedactedValues_orig>[2]>;
 

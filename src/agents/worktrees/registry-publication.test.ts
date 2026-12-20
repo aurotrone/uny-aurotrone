@@ -1,9 +1,9 @@
 import { expect, it, onTestFinished } from "vitest";
 import { deferSqlitePostCommitPublication } from "../../infra/sqlite-post-commit.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { worktreeRegistryPublication } from "./registry-publication.js";
 import {
   insertRegistryWorktreeInDatabase,
@@ -17,7 +17,7 @@ const dirs = useWorktreeStateRoots();
 
 it("installs the whole committed registry batch before observers and discards savepoint/outer rollback", () => {
   const env = { ...process.env, AUROTRONE_STATE_DIR: dirs.make("worktree-publication-") };
-  const database = openOStateDatabase({ env });
+  const database = openAurotroneStateDatabase({ env });
   const record = makeWorktreeRecord(env.AUROTRONE_STATE_DIR, "first", {
     path: `${env.AUROTRONE_STATE_DIR}/first`,
     ownerId: "agent:main:first",
@@ -34,7 +34,7 @@ it("installs the whole committed registry batch before observers and discards sa
   onTestFinished(unsubscribeFacts);
   const observe = () =>
     deferSqlitePostCommitPublication(database.db, () => observed.push([...installed.keys()]));
-  const write = (run: () => void) => runOStateWriteTransaction(run, { env, database });
+  const write = (run: () => void) => runAurotroneStateWriteTransaction(run, { env, database });
   const update = (patch: WorktreeRegistryPatch) =>
     updateRegistryWorktreeInDatabase(database.db, { id: "first", patch });
   const expectFact = (value: object) =>
@@ -74,8 +74,8 @@ it("installs the whole committed registry batch before observers and discards sa
   write(() => update({ lastActiveAt: 1, removedAt: undefined, snapshotRef: undefined }));
   expect(database.db.prepare("SELECT total_changes() AS count").get()).toEqual(before);
   expect(installed.size).toBe(0);
-  write(() => update({ snapshotRef: "refs/o/snapshots/first" }));
-  expectFact({ snapshot_ref: "refs/o/snapshots/first" });
+  write(() => update({ snapshotRef: "refs/aurotrone/snapshots/first" }));
+  expectFact({ snapshot_ref: "refs/aurotrone/snapshots/first" });
   write(() => update({ snapshotRef: undefined }));
   expectFact({ snapshot_ref: null });
 });

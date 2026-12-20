@@ -4,15 +4,15 @@ import { afterAll, expect, it, vi } from "vitest";
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { openNodeSqliteDatabase } from "../../infra/node-sqlite.js";
 import type { SqlConnection } from "../../infra/sql-connection.js";
-import { invalidateOAgentCanonicalValidation } from "../../state/o-agent-db-validation-cache.js";
+import { invalidateAurotroneAgentCanonicalValidation } from "../../state/aurotrone-agent-db-validation-cache.js";
 import {
-  closeOAgentDatabaseByPath,
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+  closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import {
   assignSessionOwner,
@@ -35,11 +35,11 @@ import {
 } from "./session-canonical-key.js";
 import type { SessionEntry } from "./types.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-cold-session-keys-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cold-session-keys-");
 
 function closeColdDatabases() {
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
 }
 
 function createScope(entry?: Partial<SessionEntry>, sessionKey = "agent:main:cold-key") {
@@ -47,7 +47,7 @@ function createScope(entry?: Partial<SessionEntry>, sessionKey = "agent:main:col
   const scope = {
     agentId: "main",
     env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
-    storePath: path.join(stateDir, "agents/main/agent/o-agent.sqlite"),
+    storePath: path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite"),
     sessionKey,
   };
   if (entry) {
@@ -83,7 +83,7 @@ function rootRows(db: SqlConnection) {
 }
 
 function open(scope: ReturnType<typeof createScope>) {
-  return openOAgentDatabase({ ...scope, path: scope.storePath });
+  return openAurotroneAgentDatabase({ ...scope, path: scope.storePath });
 }
 
 function list(scope: ReturnType<typeof createScope>, clone?: boolean) {
@@ -121,7 +121,7 @@ it("keeps timestamp-mismatched keys without strengthening Doctor validation", ()
   const scope = createScope({});
   const database = open(scope);
   updateRow(database.db, scope.sessionKey, "updated_at = 2, entry_valid = 1");
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   const held = open(scope);
   expect(list(scope)).toEqual([]);
   const cached = readSessionEntryCache(held, { cache: true });
@@ -142,10 +142,10 @@ it.each([false, true])(
         "UPDATE session_nodes SET entry_json = entry_json || ' '; UPDATE session_nodes SET entry_valid = 1",
       );
       markCanonicalSessionValidationPending(pending, [scope.sessionKey]);
-      closeOAgentDatabaseByPath(scope.storePath);
+      closeAurotroneAgentDatabaseByPath(scope.storePath);
     } else {
-      invalidateOAgentCanonicalValidation(pending);
-      closeOAgentDatabasesForTest();
+      invalidateAurotroneAgentCanonicalValidation(pending);
+      closeAurotroneAgentDatabasesForTest();
     }
     open(scope);
     using writer = openNodeSqliteDatabase(scope.storePath);
@@ -187,7 +187,7 @@ it("does not publish a partial snapshot after a later malformed row", () => {
   const database = open(scope);
   markCanonicalSessionValidationPending(database, [otherKey]);
   updateRow(database.db, otherKey, "entry_json = '{'");
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   const held = open(scope);
   expect(() => list(scope)).toThrow("aurotrone doctor --fix");
   expect(() => list(scope)).toThrow("aurotrone doctor --fix");
@@ -222,12 +222,12 @@ it("revalidates a changed policy before writing a literal main transcript root",
   const otherEntry = { sessionId: "later", updatedAt: 1 };
   seed(scope, otherEntry, otherKey);
   const database = open(scope);
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (writer) => ensureTranscriptSessionRoot(writer, { ...scope, sessionId: "cold-key" }, 1),
     { ...scope, path: scope.storePath },
   );
   const append = () =>
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (writer) =>
         appendTranscriptEventInTransaction(
           writer,
@@ -255,7 +255,7 @@ it("revalidates a changed policy before writing a literal main transcript root",
 it("limits window lookups to placeholders during scans and keeps every binding for certification", () => {
   const scope = createScope({ updatedAt: 1 });
   const placeholder = "agent:main:retained";
-  runOAgentWriteTransaction((database) => {
+  runAurotroneAgentWriteTransaction((database) => {
     ensureTranscriptSessionRoot(database, { ...scope, sessionId: "cold-key" }, 1);
     ensureTranscriptSessionRoot(
       database,
@@ -296,7 +296,7 @@ it("decodes cold list metadata once and preserves projected values with a retain
     promptedAt: 3,
   });
   const placeholderKey = "agent:main:retained";
-  runOAgentWriteTransaction((database) => {
+  runAurotroneAgentWriteTransaction((database) => {
     ensureTranscriptSessionRoot(
       database,
       { ...scope, sessionKey: placeholderKey, sessionId: "retained" },
@@ -341,7 +341,7 @@ it("omits saved prompts before decoding keys but retains them for Doctor", async
     { ...scope, sessionKey: "agent:main:unrelated" },
     { sessionId: "unrelated", updatedAt: 2, skillsSnapshot: { prompt, skills: [] } },
   );
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   closeColdDatabases();
 
   {

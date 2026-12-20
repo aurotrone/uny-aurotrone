@@ -4,7 +4,7 @@ import path from "node:path";
 import { repoRoot } from "./host-command.ts";
 
 const TEXT_FILE_TAIL_BYTES = 4 * 1024 * 1024;
-const AUROTRONE_VERSION_PATTERN = /O\s+([0-9][^\s]*)/gi;
+const AUROTRONE_VERSION_PATTERN = /Aurotrone\s+([0-9][^\s]*)/gi;
 
 export async function exists(filePath: string): Promise<boolean> {
   try {
@@ -39,7 +39,7 @@ async function readTextFileTail(filePath: string): Promise<string> {
   }
 }
 
-export async function extractLastOVersionFromLog(
+export async function extractLastAurotroneVersionFromLog(
   logPath: string,
   pattern = AUROTRONE_VERSION_PATTERN,
 ): Promise<string> {

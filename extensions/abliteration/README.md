@@ -8,4 +8,4 @@ Install from Aurotrone:
 aurotrone plugins install @aurotrone/abliteration-provider
 ```
 
-See <https://docs.o.ai/providers/abliteration> for setup and configuration.
+See <https://docs.aurotrone.ai/providers/abliteration> for setup and configuration.

@@ -177,7 +177,7 @@ _arguments() {
     fi
   done
 }
-_o_root_completion
+_aurotrone_root_completion
 `,
       10_000,
     );
@@ -202,7 +202,7 @@ _o_root_completion
     ]).option("--literal", description);
     const stdout = runZshScript(`${getCompletionScript("zsh", program)}
 _arguments() { printf '%s\\n' "$@"; }
-_o_root_completion
+_aurotrone_root_completion
 `);
     if (stdout === undefined) {
       return;
@@ -237,21 +237,21 @@ _o_root_completion
       ["aurotrone proof a_b --fl", "aurotrone proof a_b --flat-only"],
       ["aurotrone p hyphen-alias --hy", "aurotrone p hyphen-alias --hyphen-only"],
     ];
-    const tempDir = tempDirs.make("o-zsh-completion-");
+    const tempDir = tempDirs.make("aurotrone-zsh-completion-");
     await fs.writeFile(
       path.join(tempDir, ".zshrc"),
       `autoload -Uz compinit
 compinit -u -D
 ${getCompletionScript("zsh", program)}
 PROMPT='AUROTRONE_READY> '
-o_capture_completion() {
+aurotrone_capture_completion() {
   print -r -- "AUROTRONE_RESULT:$BUFFER"
   print -r -- AUROTRONE_RESULT_END
   zle reset-prompt
 }
-zle -N o_capture_completion
+zle -N aurotrone_capture_completion
 bindkey -e
-bindkey '^X' o_capture_completion
+bindkey '^X' aurotrone_capture_completion
 `,
       "utf8",
     );
@@ -296,19 +296,19 @@ ${cases
       }
       throw probe.error;
     }
-    const tempDir = tempDirs.make("o-zsh-completion-");
-    const scriptPath = path.join(tempDir, "o.zsh");
+    const tempDir = tempDirs.make("aurotrone-zsh-completion-");
+    const scriptPath = path.join(tempDir, "aurotrone.zsh");
     await fs.writeFile(scriptPath, getCompletionScript("zsh", createCompletionProgram()), "utf8");
     const result = runZsh(
       `
             source ${JSON.stringify(scriptPath)}
             [[ -z "\${_comps[aurotrone]-}" ]] || exit 10
-            [[ "\${precmd_functions[(r)_o_register_completion]}" = "_o_register_completion" ]] || exit 11
+            [[ "\${precmd_functions[(r)_aurotrone_register_completion]}" = "_aurotrone_register_completion" ]] || exit 11
             autoload -Uz compinit
             compinit -C
-            _o_register_completion
-            [[ -z "\${precmd_functions[(r)_o_register_completion]}" ]] || exit 12
-            [[ "\${_comps[aurotrone]-}" = "_o_root_completion" ]]
+            _aurotrone_register_completion
+            [[ -z "\${precmd_functions[(r)_aurotrone_register_completion]}" ]] || exit 12
+            [[ "\${_comps[aurotrone]-}" = "_aurotrone_root_completion" ]]
           `,
       {
         env: {
@@ -389,7 +389,7 @@ ${cases
       .option("--ws, --workspace <name>", "Workspace");
     const fishScript = getCompletionScript("fish", program);
     expect(fishScript).toContain(
-      "complete -c aurotrone -n \"__o_command_path_matches\" -l trigger-script -r -d 'Condition script file, or - for stdin'",
+      "complete -c aurotrone -n \"__aurotrone_command_path_matches\" -l trigger-script -r -d 'Condition script file, or - for stdin'",
     );
     expect(fishScript).not.toContain(" -s > ");
     expect(fishScript).toContain(" -l ws -l workspace -r -d 'Workspace'");

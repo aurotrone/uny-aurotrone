@@ -17,7 +17,7 @@ afterEach(() => document.body.replaceChildren());
 describe.runIf("__vitest_browser__" in globalThis)("navigation rail menus", () => {
   it("opens all three menus beside the rail and restores their real trigger on Escape", async () => {
     await import("./app-sidebar.tsx");
-    if (!customElements.get("o-sidebar-attention")) {
+    if (!customElements.get("aurotrone-sidebar-attention")) {
       await vi.importActual("./sidebar-attention.tsx");
     }
     const { page, userEvent } = await import("vitest/browser");
@@ -136,7 +136,7 @@ describe.runIf("__vitest_browser__" in globalThis)("navigation rail menus", () =
       onTestFinished(stop);
       try {
         await page.elementLocator(pointerParking).hover();
-        await expect.poll(() => document.querySelector("o-tooltip[open]")).toBeNull();
+        await expect.poll(() => document.querySelector("aurotrone-tooltip[open]")).toBeNull();
         escape = undefined;
         record("before-keyboard");
         await userEvent.keyboard("{Escape}");

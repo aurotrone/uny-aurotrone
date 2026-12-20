@@ -1,5 +1,5 @@
 import path from "node:path";
-import { loadUserTurnTranscriptRecorderFactoryForTest } from "o/plugin-sdk/plugin-test-runtime";
+import { loadUserTurnTranscriptRecorderFactoryForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { expect, it, vi } from "vitest";
 import {
   createParams,
@@ -18,7 +18,7 @@ const { createSqliteMirrorTarget: createTarget } = createTranscriptMirrorTestHar
 registerCodexEventProjectorTestLifecycle();
 
 it("records private input consumption once after the accepted native prompt is mirrored", async () => {
-  const target = await createTarget("o-codex-private-consumption-");
+  const target = await createTarget("aurotrone-codex-private-consumption-");
   const createRecorder = await loadUserTurnTranscriptRecorderFactoryForTest();
   const consumed = vi.fn();
   const recorder = createRecorder({

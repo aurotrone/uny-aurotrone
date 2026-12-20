@@ -1,8 +1,8 @@
 import Foundation
-import OKit
+import AurotroneKit
 import SwiftUI
 
-private struct OChatPreviewTransport: OChatTransport {
+private struct AurotroneChatPreviewTransport: AurotroneChatTransport {
     enum Scenario {
         case connected
         case empty
@@ -17,30 +17,30 @@ private struct OChatPreviewTransport: OChatTransport {
         self.scenario = scenario
     }
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
         switch self.scenario {
         case .connected:
             break
         case .empty:
-            return OChatHistoryPayload(
+            return AurotroneChatHistoryPayload(
                 sessionKey: sessionKey,
                 sessionId: "preview-empty-session",
                 messages: [],
                 thinkingLevel: "medium")
         case .loading:
             try await Task.sleep(nanoseconds: 60_000_000_000)
-            return OChatHistoryPayload(
+            return AurotroneChatHistoryPayload(
                 sessionKey: sessionKey,
                 sessionId: "preview-loading-session",
                 messages: [],
                 thinkingLevel: "medium")
         case .error:
             throw NSError(
-                domain: "OChatPreviewTransport",
+                domain: "AurotroneChatPreviewTransport",
                 code: 1,
                 userInfo: [NSLocalizedDescriptionKey: "Gateway not connected. Check Tailscale and retry."])
         case .systemNotices:
-            return OChatHistoryPayload(
+            return AurotroneChatHistoryPayload(
                 sessionKey: sessionKey,
                 sessionId: "preview-system-notices",
                 messages: [
@@ -66,7 +66,7 @@ private struct OChatPreviewTransport: OChatTransport {
                 thinkingLevel: "medium")
         }
 
-        return OChatHistoryPayload(
+        return AurotroneChatHistoryPayload(
             sessionKey: sessionKey,
             sessionId: "preview-session",
             messages: [
@@ -94,14 +94,14 @@ private struct OChatPreviewTransport: OChatTransport {
             thinkingLevel: "medium")
     }
 
-    func listModels(agentID _: String?) async throws -> [OChatModelChoice] {
+    func listModels(agentID _: String?) async throws -> [AurotroneChatModelChoice] {
         [
-            OChatModelChoice(
+            AurotroneChatModelChoice(
                 modelID: "gpt-5.6-luna",
                 name: "GPT-5.6 Luna",
                 provider: "openai",
                 contextWindow: 400_000),
-            OChatModelChoice(
+            AurotroneChatModelChoice(
                 modelID: "sonnet-4.6",
                 name: "Claude Sonnet 4.6",
                 provider: "anthropic",
@@ -114,28 +114,28 @@ private struct OChatPreviewTransport: OChatTransport {
         message _: String,
         thinking _: String,
         idempotencyKey: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
-        OChatSendResponse(runId: idempotencyKey, status: "ok")
+        AurotroneChatSendResponse(runId: idempotencyKey, status: "ok")
     }
 
     func listSessions(
         limit _: Int?,
         search _: String?,
-        archived _: Bool) async throws -> OChatSessionsListResponse
+        archived _: Bool) async throws -> AurotroneChatSessionsListResponse
     {
-        OChatSessionsListResponse(
+        AurotroneChatSessionsListResponse(
             ts: 0,
             path: nil,
             count: 2,
-            defaults: OChatSessionsDefaults(
+            defaults: AurotroneChatSessionsDefaults(
                 modelProvider: "openai",
                 model: "gpt-5.6-luna",
                 contextTokens: 400_000,
                 thinkingLevels: [
-                    OChatThinkingLevelOption(id: "off", label: "off"),
-                    OChatThinkingLevelOption(id: "medium", label: "medium"),
-                    OChatThinkingLevelOption(id: "high", label: "high"),
+                    AurotroneChatThinkingLevelOption(id: "off", label: "off"),
+                    AurotroneChatThinkingLevelOption(id: "medium", label: "medium"),
+                    AurotroneChatThinkingLevelOption(id: "high", label: "high"),
                 ],
                 thinkingDefault: "medium",
                 mainSessionKey: "main"),
@@ -154,7 +154,7 @@ private struct OChatPreviewTransport: OChatTransport {
         }
     }
 
-    func events() -> AsyncStream<OChatTransportEvent> {
+    func events() -> AsyncStream<AurotroneChatTransportEvent> {
         AsyncStream { continuation in
             continuation.finish()
         }
@@ -196,7 +196,7 @@ private struct OChatPreviewTransport: OChatTransport {
             "role": "system",
             "content": [],
             "timestamp": timestamp,
-            "__o": marker,
+            "__aurotrone": marker,
         ])
     }
 
@@ -238,9 +238,9 @@ private struct OChatPreviewTransport: OChatTransport {
     private static func session(
         key: String,
         displayName: String,
-        updatedAt: Double) -> OChatSessionEntry
+        updatedAt: Double) -> AurotroneChatSessionEntry
     {
-        OChatSessionEntry(
+        AurotroneChatSessionEntry(
             key: key,
             displayName: displayName,
             surface: "ios",
@@ -257,73 +257,73 @@ private struct OChatPreviewTransport: OChatTransport {
 
 #if os(iOS)
 #Preview("Chat") {
-    OChatPreview(scenario: .connected)
+    AurotroneChatPreview(scenario: .connected)
 }
 
 #Preview("Chat connected") {
-    OChatPreview(scenario: .connected)
+    AurotroneChatPreview(scenario: .connected)
 }
 
 #Preview("Chat empty") {
-    OChatPreview(
+    AurotroneChatPreview(
         scenario: .empty,
         sessionKey: "empty-preview")
 }
 
 #Preview("Chat loading") {
-    OChatPreview(
+    AurotroneChatPreview(
         scenario: .loading,
         sessionKey: "loading-preview")
 }
 
 #Preview("Chat gateway error") {
-    OChatPreview(
+    AurotroneChatPreview(
         scenario: .error,
         sessionKey: "error-preview")
 }
 
 #Preview("System notices") {
-    OChatPreview(
+    AurotroneChatPreview(
         scenario: .systemNotices,
         sessionKey: "system-notices-preview")
 }
 
 #Preview("Onboarding chat") {
-    OOnboardingChatPreview()
+    AurotroneOnboardingChatPreview()
 }
 #endif
 
-private struct OOnboardingChatPreview: View {
-    @State private var viewModel = OChatViewModel(
+private struct AurotroneOnboardingChatPreview: View {
+    @State private var viewModel = AurotroneChatViewModel(
         sessionKey: "ios-preview",
-        transport: OChatPreviewTransport())
+        transport: AurotroneChatPreviewTransport())
 
     var body: some View {
-        OChatView(
+        AurotroneChatView(
             viewModel: self.viewModel,
             showsSessionSwitcher: false,
             style: .onboarding,
             markdownVariant: .standard,
-            userAccent: OChatTheme.accent)
+            userAccent: AurotroneChatTheme.accent)
     }
 }
 
-private struct OChatPreview: View {
-    @State private var viewModel: OChatViewModel
+private struct AurotroneChatPreview: View {
+    @State private var viewModel: AurotroneChatViewModel
 
-    init(scenario: OChatPreviewTransport.Scenario, sessionKey: String = "main") {
-        _viewModel = State(initialValue: OChatViewModel(
+    init(scenario: AurotroneChatPreviewTransport.Scenario, sessionKey: String = "main") {
+        _viewModel = State(initialValue: AurotroneChatViewModel(
             sessionKey: sessionKey,
-            transport: OChatPreviewTransport(scenario: scenario)))
+            transport: AurotroneChatPreviewTransport(scenario: scenario)))
     }
 
     var body: some View {
-        OChatView(
+        AurotroneChatView(
             viewModel: self.viewModel,
             showsSessionSwitcher: true,
             style: .standard,
             markdownVariant: .standard,
-            userAccent: OChatTheme.accent,
+            userAccent: AurotroneChatTheme.accent,
             showsAssistantTrace: true)
     }
 }

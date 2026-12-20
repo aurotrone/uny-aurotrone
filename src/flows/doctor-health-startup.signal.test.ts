@@ -59,7 +59,7 @@ it
         },
       };
       const overrides = new Map([
-        ['/infra/o-root.fs.runtime.js', 'export const AurotroneRootFs = { ...original.AurotroneRootFs, readFile: (...args) => globalThis.startupFixture.readPackage(...args) };'],
+        ['/infra/aurotrone-root.fs.runtime.js', 'export const openAuroRootFs = { ...original.openAuroRootFs, readFile: (...args) => globalThis.startupFixture.readPackage(...args) };'],
         ['/config/io.runtime.js', 'export const readSourceConfigBestEffort = () => globalThis.startupFixture.readConfig();'],
         ['/process/exec.js', 'export const runUtf8CommandWithTimeout = (...args) => globalThis.startupFixture.command(...args);'],
       ]);

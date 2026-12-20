@@ -15,7 +15,7 @@ import {
   type TranscriptLease,
 } from "../config/sessions/transcript-lease.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { admitScheduledRequesterGrant } from "../gateway/operator-admission.js";
 import { chatRef } from "../sessions/chat-ref.js";
 import type { ToolGrant } from "../shared/tool-grant.js";
@@ -46,7 +46,7 @@ import { resolveCronSessionTargetSessionKey } from "./session-target.js";
 import type { CronParentUnavailable, CronStoredJob } from "./types.js";
 
 type OccurrenceAdmissionParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   job: CronStoredJob;
   agentId: string;
   trigger: "cron" | "event";
@@ -65,7 +65,7 @@ export function scheduledParentOf(job: CronStoredJob, agentId: string) {
   return "parent" in principal ? principal.parent : undefined;
 }
 
-async function readParent(cfg: OConfig, parent: { agentId: string; sessionKey: string }) {
+async function readParent(cfg: AurotroneConfig, parent: { agentId: string; sessionKey: string }) {
   const storePath = resolveSessionStorePathCore(cfg.session?.store, { agentId: parent.agentId });
   const entry = await readSessionEntryInWorker({
     sessionKey: parent.sessionKey,
@@ -125,7 +125,7 @@ export function parentRowFactsFromEntry(
 
 export function assembleScheduledAdmissionFacts(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     job: CronStoredJob;
     trigger: "cron" | "event";
     ingressBoundary?: string;

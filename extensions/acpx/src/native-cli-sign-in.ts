@@ -1,4 +1,4 @@
-import { spawnOomScoreAdjusted } from "o/plugin-sdk/process-runtime";
+import { spawnOomScoreAdjusted } from "aurotrone/plugin-sdk/process-runtime";
 
 type SignInContext = {
   openUrl: (url: string) => Promise<void>;

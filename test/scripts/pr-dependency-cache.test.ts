@@ -131,7 +131,7 @@ function dependencyIdentityFixture() {
 
 function fixture(initialize = true, creatorPid = process.pid) {
   const home = realpathSync(tempDirs.make("pr-dependency-cache-"));
-  const cache = join(home, ".cache/o/pr-dependencies/v3");
+  const cache = join(home, ".cache/aurotrone/pr-dependencies/v3");
   if (initialize) {
     withDependencyCacheLock(cache, () => {});
   }

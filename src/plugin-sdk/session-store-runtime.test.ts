@@ -13,9 +13,9 @@ import {
 import { observeSessionMaintenanceCompletion } from "../config/sessions/session-accessor.sqlite-maintenance-completion.test-support.js";
 import { prepareSessionEntryReplacementDatabase } from "../config/sessions/session-accessor.sqlite-replacement-worker.js";
 import type * as ConfigSessionTypes from "../config/sessions/types.js";
-import { captureOAgentDatabaseExecution } from "../state/o-agent-execution.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { captureAurotroneAgentDatabaseExecution } from "../state/aurotrone-agent-execution.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import {
   cleanupSessionLifecycleArtifacts,
@@ -43,7 +43,7 @@ const configSessionEntryKeepsResumeMarkerPrivate: "resumeAfterRestart" extends k
 void sessionEntryKeepsResumeMarkerPrivate;
 void configSessionEntryKeepsResumeMarkerPrivate;
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-sdk-session-store-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-sdk-session-store-");
 
 describe("session-store-runtime", () => {
   let tempDir: string;
@@ -298,7 +298,7 @@ describe("session-store-runtime", () => {
       await seedSessionEntry(activeSessionKey, { sessionId: "session-active", updatedAt: now });
       assignOwner(staleSessionKey);
 
-      const done = observeSessionMaintenanceCompletion(path.join(tempDir, "o-agent.sqlite"));
+      const done = observeSessionMaintenanceCompletion(path.join(tempDir, "aurotrone-agent.sqlite"));
       await patchSessionEntry({
         sessionKey: activeSessionKey,
         storePath,
@@ -402,7 +402,7 @@ describe("session-store-runtime", () => {
         agentId: "support",
         storePath: customStorePath,
       }),
-    ).toContain(path.join(tempDir, "custom", "o-agent.support.sqlite"));
+    ).toContain(path.join(tempDir, "custom", "aurotrone-agent.support.sqlite"));
   });
 
   it("cleans lifecycle artifacts through the accessor-backed SDK wrapper", async () => {
@@ -447,7 +447,7 @@ describe("session-store-runtime", () => {
 });
 
 describe("plugin session store maintenance", () => {
-  const maintenanceSessionDirs = useSessionStoreTempDirs(afterAll, "o-sdk-maintenance-");
+  const maintenanceSessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-sdk-maintenance-");
 
   beforeEach(() => {
     setRuntimeConfigSnapshot({});
@@ -458,8 +458,8 @@ describe("plugin session store maintenance", () => {
   });
 
   it("keeps lifecycle cleanup in the explicit environment while its executor is live", async () => {
-    await withOTestState({ layout: "state-only", applyEnv: false }, async ({ env }) => {
-      expect(resolveOStateSqlitePath(env)).not.toBe(resolveOStateSqlitePath());
+    await withAurotroneTestState({ layout: "state-only", applyEnv: false }, async ({ env }) => {
+      expect(resolveAurotroneStateSqlitePath(env)).not.toBe(resolveAurotroneStateSqlitePath());
       const scope = { agentId: "main", env };
       const expiredKey = "agent:main:sdk-cleanup-env-expired";
       const retainedKey = "agent:main:retained";
@@ -476,7 +476,7 @@ describe("plugin session store maintenance", () => {
         });
       };
       await seed(expiredKey, "expired");
-      const execution = captureOAgentDatabaseExecution(scope);
+      const execution = captureAurotroneAgentDatabaseExecution(scope);
       try {
         await seed(retainedKey, "retained");
         await prepareSessionEntryReplacementDatabase(
@@ -527,7 +527,7 @@ describe("plugin session store maintenance", () => {
       seed(activeSessionKey, "session-active", now);
 
       const done = observeSessionMaintenanceCompletion(
-        path.join(path.dirname(storePath), "o-agent.sqlite"),
+        path.join(path.dirname(storePath), "aurotrone-agent.sqlite"),
       );
       await patchSessionEntry({
         sessionKey: activeSessionKey,

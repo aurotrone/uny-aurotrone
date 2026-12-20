@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { CONTROL_UI_BOOTSTRAP_CONFIG_PATH } from "../../../src/gateway/control-ui-bootstrap-contract.ts";
-import type { OIdStatusResult } from "../lib/o-id/types.ts";
+import type { AurotroneIdStatusResult } from "../lib/aurotrone-id/types.ts";
 import {
   createControlUiMockBootstrapConfig,
   defaultControlUiFeatureMethods,
@@ -20,7 +20,7 @@ suite.define(() => {
     { owner: true, action: "Signed-in devices", view: null },
   ])("opens $action for owner=$owner through the correct device surface", async (test) => {
     await suite.withPage(createControlUiE2eContextOptions(), async ({ page }) => {
-      const status: OIdStatusResult = {
+      const status: AurotroneIdStatusResult = {
         status: { state: "on" },
         channel: "tunnel",
         remoteAccessSetup: null,
@@ -39,10 +39,10 @@ suite.define(() => {
         services: { issuerUrl: null, discoveryUrl: null, loaderDomain: null },
       };
       const scenario = {
-        featureMethods: [...defaultControlUiFeatureMethods, "oId.status"],
+        featureMethods: [...defaultControlUiFeatureMethods, "aurotroneId.status"],
         methodResponses: {
-          "oId.status": status,
-          "oId.people": { link: { ...status.link, ownerDevices: [] } },
+          "aurotroneId.status": status,
+          "aurotroneId.people": { link: { ...status.link, ownerDevices: [] } },
         },
       };
       const gateway = await installMockGateway(page, scenario);
@@ -51,7 +51,7 @@ suite.define(() => {
           contentType: "application/json",
           body: JSON.stringify({
             ...createControlUiMockBootstrapConfig(scenario),
-            oIdEnabled: true,
+            aurotroneIdEnabled: true,
           }),
         }),
       );
@@ -59,9 +59,9 @@ suite.define(() => {
         route.fulfill({ contentType: "text/html", body: "<h1>Loader device management</h1>" }),
       );
       await page.goto(new URL("new", suite.server.baseUrl).href);
-      await page.waitForFunction(() => window.oControlUi?.snapshot().ready);
+      await page.waitForFunction(() => window.aurotroneControlUi?.snapshot().ready);
       const originalUrl = page.url();
-      await page.locator("o-app-sidebar:visible .sidebar-identity-card").click();
+      await page.locator("aurotrone-app-sidebar:visible .sidebar-identity-card").click();
       const menu = page.locator('.sidebar-identity-menu[data-phase="open"]');
       await menu.getByRole("menuitem", { name: "Signed-in devices", exact: true }).waitFor();
       expect(
@@ -70,7 +70,7 @@ suite.define(() => {
       await menu.getByRole("menuitem", { name: test.action, exact: true }).click();
       if (test.owner) {
         await page.getByRole("dialog", { name: "Signed-in devices", exact: true }).waitFor();
-        await gateway.waitForRequest("oId.people");
+        await gateway.waitForRequest("aurotroneId.people");
         expect(page.url()).toBe(originalUrl);
       } else {
         const destination = new URL(`/_loader/?stay=1&view=${test.view}`, originalUrl).href;

@@ -29,7 +29,7 @@ if (import.meta.main) {
     throw new Error("the thinking probe spends personal API keys and never runs in CI");
   }
   const { model, routes } = parseThinkingProbeArgs(process.argv.slice(2));
-  const home = mkdtempSync(path.join(os.tmpdir(), "o-thinking-probe-home-"));
+  const home = mkdtempSync(path.join(os.tmpdir(), "aurotrone-thinking-probe-home-"));
   const env = { ...process.env };
   delete env.AUROTRONE_STATE_DIR;
   delete env.AUROTRONE_CONFIG_PATH;

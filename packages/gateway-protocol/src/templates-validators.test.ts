@@ -25,7 +25,7 @@ const catalogEntry = {
   updatedAtMs: 0,
 };
 const basePlan = {
-  schemaVersion: "o.templatesGatewayPlan.v1",
+  schemaVersion: "aurotrone.templatesGatewayPlan.v1",
   operation: "add",
   planIntegrity: "sha256:reviewed-plan",
   target: { agentId: "demo" },
@@ -224,10 +224,10 @@ describe("Templates Gateway contract", () => {
       },
     };
     const pluginReview = {
-      actionId: "plugin:@aurotrone/lobster-plugin",
+      actionId: "plugin:@aurotrone/lobster",
       pluginId: "lobster",
       source: "aurohub",
-      ref: "@aurotrone/lobster-plugin",
+      ref: "@aurotrone/lobster",
       version: "2026.9.7",
       ownerAction: "install",
       integrity: `sha256-${"A".repeat(43)}=`,

@@ -28,7 +28,7 @@ suite.define(() => {
           },
         });
         await page.goto(suite.server.baseUrl + "settings/plugins/workboard?view=settings");
-        const editor = page.locator("o-plugin-settings-editor");
+        const editor = page.locator("aurotrone-plugin-settings-editor");
         const error = editor.getByRole("alert").filter({ hasText: message });
         await error.waitFor();
         await page.evaluate(

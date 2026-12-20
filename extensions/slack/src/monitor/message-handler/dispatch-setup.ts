@@ -3,15 +3,15 @@ import {
   logAckFailure,
   logTypingFailure,
   type StatusReactionAdapter,
-} from "o/plugin-sdk/channel-feedback";
+} from "aurotrone/plugin-sdk/channel-feedback";
 import {
   createChannelMessageReplyPipeline,
   resolveAgentOutboundIdentity,
   resolveChannelMessageSourceReplyDeliveryMode,
   resolveChannelStreamingBlockEnabled,
-} from "o/plugin-sdk/channel-outbound";
-import { getGlobalHookRunner } from "o/plugin-sdk/plugin-runtime";
-import { danger, logVerbose } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { getGlobalHookRunner } from "aurotrone/plugin-sdk/plugin-runtime";
+import { danger, logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import { reactSlackMessage, removeSlackReaction } from "../../actions.js";
 import { formatSlackError } from "../../errors.js";
 import { hasSlackMessageIdentity } from "../../post-message-identity.js";

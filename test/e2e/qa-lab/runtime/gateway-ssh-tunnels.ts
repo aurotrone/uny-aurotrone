@@ -390,7 +390,7 @@ exec "$@"
     "/bin/sh",
     "-c",
     shellScript,
-    "o-qa-ssh-namespace",
+    "aurotrone-qa-ssh-namespace",
     ssh,
     realSshPath,
     wrapperPath,
@@ -538,12 +538,12 @@ export async function runGatewaySshTunnels(
     return await runInSshNamespace(options);
   }
   const startedAt = Date.now();
-  // o-temp-dir: normal runs remove the fixture root; the SIGKILL test tracks its injected root
+  // aurotrone-temp-dir: normal runs remove the fixture root; the SIGKILL test tracks its injected root
   const root =
-    options.fixtureRoot ?? (await fs.mkdtemp(path.join(os.tmpdir(), "o-gateway-ssh-")));
+    options.fixtureRoot ?? (await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-gateway-ssh-")));
   const homeDir = path.join(root, "home");
   const stateDir = path.join(root, "state");
-  const configPath = path.join(root, "o.json");
+  const configPath = path.join(root, "aurotrone.json");
   const summaryPath = path.join(options.artifactBase, "gateway-ssh-tunnels-summary.json");
   let sshd: IsolatedSshd | undefined;
   let gateway: Awaited<ReturnType<typeof startGatewayServer>> | undefined;

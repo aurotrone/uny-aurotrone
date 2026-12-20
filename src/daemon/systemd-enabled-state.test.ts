@@ -13,7 +13,7 @@ it.each(
   "accepts $state output only after a completed is-enabled command ($termination)",
   async ({ state, termination }) => {
     const env = { HOME: "/synthetic/systemd-enabled" };
-    const unitName = "o-gateway.service";
+    const unitName = "aurotrone-gateway.service";
     vi.spyOn(systemdScope, "findInstalledSystemdGatewayScope").mockResolvedValue({
       scope: "user",
       unitName,

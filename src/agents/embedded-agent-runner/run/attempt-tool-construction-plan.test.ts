@@ -62,7 +62,7 @@ describe("applyEmbeddedAttemptToolsAllow", () => {
     expect(resolveEmbeddedAttemptToolConstructionPlan({ toolsAllow })).toMatchObject({
       constructTools: true,
       includeCoreTools: true,
-      codingToolConstructionPlan: { includeOTools: true },
+      codingToolConstructionPlan: { includeAurotroneTools: true },
     });
   });
 
@@ -173,7 +173,7 @@ describe("resolveEmbeddedAttemptToolConstructionPlan", () => {
         includeBaseCodingTools: true,
         includeShellTools: true,
         includeChannelTools: true,
-        includeOTools: true,
+        includeAurotroneTools: true,
         includePluginTools: true,
       },
     });
@@ -194,7 +194,7 @@ describe("resolveEmbeddedAttemptToolConstructionPlan", () => {
           includeBaseCodingTools: false,
           includeShellTools: false,
           includeChannelTools: false,
-          includeOTools: false,
+          includeAurotroneTools: false,
           includePluginTools: false,
         },
       },
@@ -205,7 +205,7 @@ describe("resolveEmbeddedAttemptToolConstructionPlan", () => {
     "constructs the installed skill tool for %s",
     (name) => {
       expectConstructionPlan(resolveEmbeddedAttemptToolConstructionPlan({ toolsAllow: [name] }), {
-        coding: { includeOTools: true, includeBaseCodingTools: false },
+        coding: { includeAurotroneTools: true, includeBaseCodingTools: false },
       });
     },
   );
@@ -224,7 +224,7 @@ describe("resolveEmbeddedAttemptToolConstructionPlan", () => {
           includeBaseCodingTools: false,
           includeShellTools: false,
           includeChannelTools: true,
-          includeOTools: true,
+          includeAurotroneTools: true,
           includePluginTools: true,
         },
       },
@@ -237,7 +237,7 @@ describe("resolveEmbeddedAttemptToolConstructionPlan", () => {
       coding: {
         includeBaseCodingTools: true,
         includeShellTools: false,
-        includeOTools: false,
+        includeAurotroneTools: false,
       },
     });
 
@@ -249,7 +249,7 @@ describe("resolveEmbeddedAttemptToolConstructionPlan", () => {
         coding: {
           includeBaseCodingTools: true,
           includeShellTools: false,
-          includeOTools: false,
+          includeAurotroneTools: false,
         },
       },
     );
@@ -262,7 +262,7 @@ describe("resolveEmbeddedAttemptToolConstructionPlan", () => {
         coding: {
           includeBaseCodingTools: false,
           includeShellTools: true,
-          includeOTools: false,
+          includeAurotroneTools: false,
         },
       },
     );

@@ -4,8 +4,8 @@ import path from "node:path";
 import { getEnvironmentData } from "node:worker_threads";
 import { Client } from "pg";
 import { assert, expect, it } from "vitest";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { refreshCostUsageCacheForAgent } from "../session-cost-usage-aggregation.js";
 import {
   acquireUsageLock,
@@ -23,7 +23,7 @@ import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import { getPostgresPhysicalFactsForPath } from "./physical-facts.js";
 import { resolveDatabaseFamilyEngines } from "./registry.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 it.skipIf(!connection)(
@@ -47,7 +47,7 @@ it.skipIf(!connection)(
         }),
         postgres: { connection: databaseUrl.href, schemaPrefix: prefix },
       });
-      await withOTestState(
+      await withAurotroneTestState(
         { scenario: "minimal", prepareProfileCatalog: false },
         async (state) => {
           const agentId = "usage-partitions";
@@ -101,7 +101,7 @@ it.skipIf(!connection)(
           expect((await read(sibling, 9)).summaries[0]?.totalTokens).toBe(3);
 
           const facts = getPostgresPhysicalFactsForPath(
-            resolveOAgentSqlitePath({ agentId }),
+            resolveAurotroneAgentSqlitePath({ agentId }),
           );
           assert(facts, "Expected the admitted PostgreSQL usage owner");
           const namespace = `"${facts.namespace.replaceAll('"', '""')}"`;

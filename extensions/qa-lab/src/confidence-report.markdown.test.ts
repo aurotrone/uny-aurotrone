@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { markdownToIRWithMeta } from "o/plugin-sdk/text-chunking";
+import { markdownToIRWithMeta } from "aurotrone/plugin-sdk/text-chunking";
 import { afterEach, expect, it } from "vitest";
 import { buildQaConfidenceReport, renderQaConfidenceMarkdownReport } from "./confidence-report.js";
 import { createTempDirHarness } from "./temp-dir.test-helper.js";

@@ -193,7 +193,7 @@ function sha256(input: string | Uint8Array): string {
 function cacheKey(segmentId: string, textHash: string, targetLocale: string): string {
   return sha256(
     [
-      `wf=${CONTROL_UI_I18N_WORKFLOW}|engine=o-llm`,
+      `wf=${CONTROL_UI_I18N_WORKFLOW}|engine=aurotrone-llm`,
       SOURCE_LOCALE,
       targetLocale,
       segmentId,
@@ -992,7 +992,7 @@ async function main() {
     let manifestChanged = false;
     if (args.write) {
       const pluginRoot = path.join(ROOT, "extensions", catalog.id);
-      const manifestPath = path.join(pluginRoot, "o.plugin.json");
+      const manifestPath = path.join(pluginRoot, "aurotrone.plugin.json");
       const before = await readFile(manifestPath, "utf8");
       execFileSync(
         process.execPath,

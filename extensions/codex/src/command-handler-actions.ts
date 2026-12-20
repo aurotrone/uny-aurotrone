@@ -2,15 +2,15 @@ import { isDeepStrictEqual } from "node:util";
 import {
   MODEL_SELECTION_LOCKED_MESSAGE,
   resolvePersistedSessionRuntimeId,
-} from "o/plugin-sdk/model-session-runtime";
-import type { PluginCommandContext } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/model-session-runtime";
+import type { PluginCommandContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   captureSessionEntryCurrentCheckAsync,
   composeSessionEntryCommitGuards,
   type PreparedSessionSourceAssertion,
-} from "o/plugin-sdk/session-binding-runtime";
-import { getSessionEntryAsync, resolveStorePath } from "o/plugin-sdk/session-store-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-binding-runtime";
+import { getSessionEntryAsync, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveCodexBindingAppServerConnection } from "./app-server/binding-connection.js";
 import { CODEX_CONTROL_METHODS } from "./app-server/capabilities.js";
 import {

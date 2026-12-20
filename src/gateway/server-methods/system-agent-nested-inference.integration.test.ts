@@ -14,7 +14,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { ConfigFileSnapshot, OConfig } from "../../config/types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../../config/types.js";
 import { getPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import {
   enqueueCommandInLane,
@@ -24,13 +24,13 @@ import {
 import { resetCommandQueueStateForTest } from "../../process/command-queue.test-support.js";
 import { CommandLane } from "../../process/lanes.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import { runSystemAgentTurn } from "../../system-agent/agent-turn.js";
 import { SystemAgentChatEngine } from "../../system-agent/chat-engine.js";
 import * as operations from "../../system-agent/operations.js";
@@ -101,10 +101,10 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     for (const engine of engines.splice(0)) {
       await engine.dispose();
     }
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
     resetCommandQueueStateForTest();
     vi.unstubAllEnvs();
@@ -120,9 +120,9 @@ function completedResult(): EmbeddedAgentRunResult {
 
 async function createConversation() {
   resetCommandQueueStateForTest();
-  const root = tempDirs.make("o-nested-inference-integration-");
+  const root = tempDirs.make("aurotrone-nested-inference-integration-");
   vi.stubEnv("AUROTRONE_STATE_DIR", root);
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       defaults: {
         model: "openai/gpt-5.5",
@@ -174,7 +174,7 @@ async function createConversation() {
     },
     gateway: { url: "ws://127.0.0.1:18789", source: "test", reachable: false },
     references: {
-      docsUrl: "https://docs.o.ai",
+      docsUrl: "https://docs.aurotrone.ai",
       sourceUrl: "https://github.com/aurotrone/aurotrone",
     },
   };
@@ -232,8 +232,8 @@ async function createConversation() {
           );
           context.systemAgentSessions = sessions;
           const params = { sessionId, message: "What is the next setup step?" };
-          return systemAgentHandlers["o.chat"]!({
-            req: { type: "req", id: "nested-inference", method: "o.chat", params },
+          return systemAgentHandlers["aurotrone.chat"]!({
+            req: { type: "req", id: "nested-inference", method: "aurotrone.chat", params },
             params,
             client,
             context,

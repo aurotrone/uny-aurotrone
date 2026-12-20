@@ -1,4 +1,4 @@
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { resolveGoogleMeetConfig } from "./config.js";
 import { getGoogleMeetRuntimeSetupStatus } from "./runtime-setup.js";

@@ -6,15 +6,15 @@ import type { OAuthClientProvider } from "@modelcontextprotocol/client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readRequestText as readOAuthBody } from "../../test/helpers/gateway-integration-fixtures.js";
 import type { McpServerConfig } from "../config/types.mcp.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { handleMcpOAuthCallback } from "../gateway/mcp-oauth-callback.js";
 import { createRequest, createResponse } from "../gateway/server-http.test-harness.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { formatOperatorMcpOAuthLinkResult } from "./agent-bundle-mcp-requester-connect.js";
 import { operatorMcpOAuthIdentity } from "./mcp-oauth-identity.js";
 import { completeOperatorMcpOAuthLink, startOperatorMcpOAuthLink } from "./mcp-oauth-link.js";
@@ -203,7 +203,7 @@ function saveTokens(tokens: Parameters<OAuthClientProvider["saveTokens"]>[0]) {
 }
 
 function itWithHome(name: string, run: (home: string) => Promise<void>) {
-  it(name, () => withTempHome(run, "o-mcp-oauth-"));
+  it(name, () => withTempHome(run, "aurotrone-mcp-oauth-"));
 }
 
 describe("MCP OAuth provider", () => {
@@ -218,12 +218,12 @@ describe("MCP OAuth provider", () => {
       "https://gateway.example.com/oauth/mcp/callback",
       true,
     ],
-  ] satisfies [OConfig["gateway"], string, boolean][])(
+  ] satisfies [AurotroneConfig["gateway"], string, boolean][])(
     "uses the Gateway's redirect origin for a shared sign-in: %j",
     (gateway, redirectUrl, usesPublicOrigin) =>
       withTempHome(async () => {
         authMock.mockImplementationOnce(persistRedirect);
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           gateway,
           mcp: { servers: { docs: { url: "https://mcp.example.com/mcp", auth: "oauth" } } },
         };
@@ -236,7 +236,7 @@ describe("MCP OAuth provider", () => {
         });
         assert(result.status === "redirect");
         expect(new URL(result.authorizationUrl).searchParams.get("redirect_uri")).toBe(redirectUrl);
-      }, "o-mcp-oauth-"),
+      }, "aurotrone-mcp-oauth-"),
   );
 
   itWithHome(
@@ -259,7 +259,7 @@ describe("MCP OAuth provider", () => {
           refreshClaim: "fenced-claim",
         };
         seedMcpOAuthStoreForTest(storeKey, saved);
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           gateway: { port: 18790 },
           mcp: { servers: { docs: { url, auth: "oauth" } } },
         };
@@ -311,7 +311,7 @@ describe("MCP OAuth provider", () => {
       await expect(readMcpOAuthCredentialsStatus(identity)).resolves.toEqual({
         state: "requires-authorization",
       });
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         gateway: { port: 18790 },
         mcp: { servers: { docs: { url, auth: "oauth" } } },
       };
@@ -347,7 +347,7 @@ describe("MCP OAuth provider", () => {
     authMock.mockImplementation(realAuth);
     const fixture = await startAuthorizationServer();
     try {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         gateway: { port: 18790 },
         mcp: { servers: { docs: { url: `${fixture.issuer}/mcp`, auth: "oauth" } } },
       };
@@ -356,8 +356,8 @@ describe("MCP OAuth provider", () => {
       expect(fixture.registrations).toEqual([
         {
           client_name: "Aurotrone MCP",
-          client_uri: "https://o.ai",
-          logo_uri: "https://o.ai/apple-touch-icon.png",
+          client_uri: "https://aurotrone.ai",
+          logo_uri: "https://aurotrone.ai/apple-touch-icon.png",
           redirect_uris: ["http://127.0.0.1:18790/oauth/mcp/callback"],
           grant_types: ["authorization_code", "refresh_token"],
           response_types: ["code"],
@@ -379,7 +379,7 @@ describe("MCP OAuth provider", () => {
     const linked = await startAuthorizationServer({ authorizeQuery: injected });
     const failing = await startAuthorizationServer({ registerError: injected });
     try {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         gateway: { port: 18790 },
         mcp: {
           servers: {
@@ -434,7 +434,7 @@ describe("MCP OAuth provider", () => {
     "offers online terminal sign-in for configured and plugin-declared servers",
     async () => {
       const url = "https://mcp.example.com/mcp";
-      const missingToken = (cfg: OConfig) =>
+      const missingToken = (cfg: AurotroneConfig) =>
         resolveToken({ identity: operatorMcpOAuthIdentity("Remote Docs", url, cfg) });
       await expect(missingToken({ mcp: { servers: { "Remote Docs": { url } } } })).rejects.toThrow(
         `MCP server "Remote Docs" requires OAuth authorization. ${loginInstruction}`,
@@ -633,8 +633,8 @@ describe("MCP OAuth provider", () => {
       });
     });
 
-    const databasePath = resolveOStateSqlitePath();
-    const rows = openOStateDatabase()
+    const databasePath = resolveAurotroneStateSqlitePath();
+    const rows = openAurotroneStateDatabase()
       .db.prepare("SELECT store_key, format_version FROM mcp_oauth_stores")
       .all();
     expect(rows).toEqual([
@@ -655,10 +655,10 @@ describe("MCP OAuth provider", () => {
       { state: "unauthenticated" },
     ]);
     expect(await countMcpOAuthPrincipals(REMOTE_IDENTITY)).toBe(0);
-    await expect(fs.stat(resolveOStateSqlitePath())).rejects.toMatchObject({
+    await expect(fs.stat(resolveAurotroneStateSqlitePath())).rejects.toMatchObject({
       code: "ENOENT",
     });
-    const database = openOStateDatabase().db;
+    const database = openAurotroneStateDatabase().db;
     database.exec("DROP TABLE mcp_oauth_stores");
     expect(await countMcpOAuthPrincipals(REMOTE_IDENTITY)).toBe(0);
     expect(
@@ -695,7 +695,7 @@ describe("MCP OAuth provider", () => {
     await withProvider(async (provider) => {
       await provider.saveTokens({ access_token: "access", token_type: "Bearer", issuer: ISSUER });
       const storeKey = REMOTE_IDENTITY.storeKey;
-      openOStateDatabase()
+      openAurotroneStateDatabase()
         .db.prepare("UPDATE mcp_oauth_stores SET store_json = ? WHERE store_key = ?")
         .run(JSON.stringify({ tokenExpiresAt: 10_000 }), storeKey);
 
@@ -778,8 +778,8 @@ describe("MCP OAuth provider", () => {
         lastAuthorizationUrl: first.authorizationUrl,
         redirectUrl: first.redirectUrl,
       });
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       const callbacks = await Promise.all(
         [0, 1].map(() =>
           runGatewayOAuthCallback({

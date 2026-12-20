@@ -24,12 +24,12 @@ import { connectGatewayClient } from "../../../../src/gateway/test-helpers.e2e.j
 import { readActiveGatewayLockIdentity } from "../../../../src/infra/gateway-lock.js";
 import { openNodeSqliteDatabase } from "../../../../src/infra/node-sqlite.js";
 import { createDeferredCore, type Deferred } from "../../../../src/shared/deferred.js";
-import { resolveOStateSqlitePath } from "../../../../src/state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../../../src/state/aurotrone-state-db.paths.js";
 import {
-  createOTestInstance,
+  createAurotroneTestInstance,
   formatGatewayReadinessDiagnostic,
-  type OTestInstance,
-} from "../../../helpers/o-test-instance.js";
+  type AurotroneTestInstance,
+} from "../../../helpers/aurotrone-test-instance.js";
 import { useAutoCleanupTempDirTracker } from "../../../helpers/temp-dir.js";
 import { quotaPublicDiagnostics, quotaRequestMode } from "./quota-reset-diagnostics.mjs";
 
@@ -605,7 +605,7 @@ export async function createQuotaResetFixture(
   },
 ) {
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) => context.onTestFinished(cleanup));
-  const root = tempDirs.make("o-quota-reset-");
+  const root = tempDirs.make("aurotrone-quota-reset-");
   const caPath = path.join(root, "provider-ca.pem");
   const keyPath = path.join(root, "provider-key.pem");
   let tls: { key: Buffer; cert: Buffer } | undefined;
@@ -672,7 +672,7 @@ export async function createQuotaResetFixture(
   const noProxy = [process.env.no_proxy ?? process.env.NO_PROXY, "127.0.0.1", "localhost", "::1"]
     .filter(Boolean)
     .join(",");
-  const gateway = await createOTestInstance({
+  const gateway = await createAurotroneTestInstance({
     name: `quota-reset-${source}`,
     gatewayCommandPrefix: limitGatewayFileSize
       ? [
@@ -974,12 +974,12 @@ export async function createQuotaResetFixture(
 }
 
 export async function installQuotaStateWriteFault(
-  gateway: OTestInstance,
+  gateway: AurotroneTestInstance,
   storageFaultFile: string,
   write: "claim" | "result",
   failure: "io" | "constraint",
 ) {
-  const databasePath = resolveOStateSqlitePath(gateway.env);
+  const databasePath = resolveAurotroneStateSqlitePath(gateway.env);
   await fs.writeFile(`${storageFaultFile}.next`, JSON.stringify({ write, failure }));
   await fs.rename(`${storageFaultFile}.next`, storageFaultFile);
   return {

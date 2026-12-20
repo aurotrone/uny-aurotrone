@@ -21,15 +21,15 @@ import * as admission from "../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
 import { sessionChanges, type SessionRowChange } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { readOAgentDatabaseIdentity } from "../state/o-agent-db-identity.js";
+import { readAurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import * as workerStore from "../state/o-agent-worker-store.js";
-import { runOAgentWorkerWrite } from "../state/o-agent-write-admission.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import * as workerStore from "../state/aurotrone-agent-worker-store.js";
+import { runAurotroneAgentWorkerWrite } from "../state/aurotrone-agent-write-admission.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
 import { BoardValidationError } from "./board-layout.js";
 import { boardFixture, htmlWidget, mcpContent } from "./board-store.fixtures.test-support.js";
@@ -130,9 +130,9 @@ function interceptSnapshotRead(
   });
 }
 
-async function holdWriter(options: Parameters<typeof runOAgentWorkerWrite>[0]) {
+async function holdWriter(options: Parameters<typeof runAurotroneAgentWorkerWrite>[0]) {
   const enteredGate = createEnteredGate();
-  const held = runOAgentWorkerWrite(options, enteredGate.wait);
+  const held = runAurotroneAgentWorkerWrite(options, enteredGate.wait);
   await enteredGate.entered;
   const pending: Promise<unknown>[] = [held];
   return {
@@ -216,7 +216,7 @@ it("preserves committed Boards and admits followers after publication cleanup is
     expect(final.widgets.map(({ name }) => name).toSorted()).toEqual(["first", "later", "queued"]);
     const change = { sessionKey: target.sessionKey, storePath: database.path };
     expect(observed.changes).toEqual([change, change, change]);
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     const { resolvedWidgetName: _, ...snapshot } = final;
     expect(await store.getSnapshot(target)).toEqual(snapshot);
   } finally {
@@ -268,7 +268,7 @@ it.each(["snapshot", "document"] as const)(
     });
     const read = operation === "snapshot" ? snapshot() : document("status");
     const outcome = read.catch((error: unknown) => error);
-    const following = runOAgentWorkerWrite(options, async () => writerSettled.resolve());
+    const following = runAurotroneAgentWorkerWrite(options, async () => writerSettled.resolve());
     try {
       const result = await Promise.race([outcome, historyRetiring.promise]);
       expect(result).toBeInstanceOf(BoardValidationError);
@@ -322,7 +322,7 @@ it.each(["mutation", "document"] as const)(
     await putHtml("initial", "original");
     const home = tempDirs.make("board-windows-env-home-");
     const laterRoot = path.join(home, "later-state");
-    const mixedEnv = { HOME: home, USERPROFILE: home, O_State_Dir: env.AUROTRONE_STATE_DIR };
+    const mixedEnv = { HOME: home, USERPROFILE: home, Aurotrone_State_Dir: env.AUROTRONE_STATE_DIR };
     const cloneEnv = configEnv.cloneEnvWithPlatformSemantics;
     using _ = vi
       .spyOn(configEnv, "cloneEnvWithPlatformSemantics")
@@ -343,7 +343,7 @@ it.each(["mutation", "document"] as const)(
     );
     const settled = vi.fn();
     void pending.then(settled, settled);
-    mixedEnv.O_State_Dir = laterRoot;
+    mixedEnv.Aurotrone_State_Dir = laterRoot;
     await setImmediate();
     expect(settled).not.toHaveBeenCalled();
     await writer.release();
@@ -376,10 +376,10 @@ it.each([
       }),
       env: options.env,
     });
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     expect(database.db.isOpen).toBe(false);
     using publication = vi
-      .spyOn(workerStore, "openOAgentSqliteWorkerStoreV2")
+      .spyOn(workerStore, "openAurotroneAgentSqliteWorkerStoreV2")
       .mockImplementation(() => {
         throw new Error("Board read acquired a write-capable publication");
       });
@@ -396,7 +396,7 @@ it.each([
           new BoardValidationError("invalid_operation", "board session changed; retry"),
         );
       } else {
-        await closeOAgentDatabaseByPathAsync(physicalPath);
+        await closeAurotroneAgentDatabaseByPathAsync(physicalPath);
       }
     });
     const consume = vi.fn();
@@ -510,7 +510,7 @@ describe("Board source authority", () => {
   }
 
   function withFixture(run: (context: Awaited<ReturnType<typeof sourceFixture>>) => Promise<void>) {
-    return withOTestState({ scenario: "minimal" }, async () => {
+    return withAurotroneTestState({ scenario: "minimal" }, async () => {
       const context = await sourceFixture();
       using _ = { [Symbol.dispose]: () => context.authorization.release?.() };
       await run(context);
@@ -537,7 +537,7 @@ describe("Board source authority", () => {
   it("publishes authorized mutations off host and agrees with cold authorization after revocation", () =>
     withFixture(async ({ source, target, store, memberId, authorize, options, write }) => {
       {
-        const database = openOAgentDatabase({ agentId: target.agentId });
+        const database = openAurotroneAgentDatabase({ agentId: target.agentId });
         using observed = observePublications(database, target.sessionKey);
         const put = await write("allowed", { tools: ["health"] });
         observed.expectRevision(1);
@@ -577,11 +577,11 @@ describe("Board source authority", () => {
 
   it("denies new Board admissions while a source revocation is pending and after unknown settlement", () =>
     withFixture(async ({ source, target, store, write }) => {
-      const database = openOAgentDatabase({ agentId: source.agentId });
+      const database = openAurotroneAgentDatabase({ agentId: source.agentId });
       const publication = retainSessionEntryWorkerPublication({
         agentId: source.agentId,
         storePath: database.path,
-        databaseIdentity: readOAgentDatabaseIdentity(database).identity,
+        databaseIdentity: readAurotroneAgentDatabaseIdentity(database).identity,
       });
       using _ = { [Symbol.dispose]: () => publication.settle(undefined, false) };
       publication.begin([source.sessionKey], [source.sessionKey], []);

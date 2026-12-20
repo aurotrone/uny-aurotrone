@@ -105,7 +105,7 @@ export type ReportedSender = {
   email: string | null;
   display_name: string | null;
   device_fp: KeyFingerprint | null;
-  reported_by: "o-id";
+  reported_by: "aurotrone-id";
 };
 
 export type ReportedNodeSender = {
@@ -113,7 +113,7 @@ export type ReportedNodeSender = {
   email: null;
   display_name: null;
   device_fp: KeyFingerprint;
-  reported_by: "o-id";
+  reported_by: "aurotrone-id";
 };
 
 export type MailboxMessage = {

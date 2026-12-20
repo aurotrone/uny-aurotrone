@@ -1,11 +1,11 @@
-import type { BaseProbeResult } from "o/plugin-sdk/channel-contract";
-import type { TelegramNetworkConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage, toErrorObject } from "o/plugin-sdk/error-runtime";
-import { makeProxyFetch } from "o/plugin-sdk/fetch-runtime";
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
-import { asBoolean } from "o/plugin-sdk/string-coerce-runtime";
-import { fetchWithTimeout, runChannelProbe } from "o/plugin-sdk/text-utility-runtime";
+import type { BaseProbeResult } from "aurotrone/plugin-sdk/channel-contract";
+import type { TelegramNetworkConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage, toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { makeProxyFetch } from "aurotrone/plugin-sdk/fetch-runtime";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+import { asBoolean } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { fetchWithTimeout, runChannelProbe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { normalizeTelegramBotInfo, type TelegramBotInfo } from "./bot-info.js";
 import {
   resolveTelegramApiBase,

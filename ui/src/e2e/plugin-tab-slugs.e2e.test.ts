@@ -53,13 +53,13 @@ async function installReports(page: Page, holdHello = false) {
 
 async function expectReports(page: Page) {
   await page
-    .frameLocator("o-plugin-page iframe")
+    .frameLocator("aurotrone-plugin-page iframe")
     .getByRole("heading", { name: "Synthetic reports" })
     .waitFor();
   expect(new URL(page.url()).pathname).toBe("/reports");
   expect(
     await page
-      .locator("o-plugin-page")
+      .locator("aurotrone-plugin-page")
       .evaluate(({ pluginId: plugin, tabId: tab }: PluginPageElement) => ({
         pluginId: plugin,
         id: tab,
@@ -110,7 +110,7 @@ suite.define(() => {
         await page.goto(`${suite.server.baseUrl}${path}`);
         await gateway.waitForRequest("connect");
         expect(new URL(page.url()).pathname).toBe(`/${path}`);
-        expect(await page.locator("o-plugin-page").count()).toBe(0);
+        expect(await page.locator("aurotrone-plugin-page").count()).toBe(0);
         await gateway.resolveDeferred("connect");
         await expectReports(page);
         expect(paths).not.toContain("/chat");
@@ -135,7 +135,7 @@ suite.define(() => {
       await gateway.resolveDeferred("connect");
       await notice.waitFor({ state: "visible" });
       expect(page.url()).toBe(requested);
-      expect(await page.locator("o-plugin-page").count()).toBe(0);
+      expect(await page.locator("aurotrone-plugin-page").count()).toBe(0);
       expect(
         await page.getByRole("textbox", { name: "Chat composer", exact: true }).isVisible(),
       ).toBe(false);
@@ -172,9 +172,9 @@ suite.define(() => {
           )
           .toBe("scripts");
         await openReports(page);
-        const sandbox = await page.locator("o-plugin-page iframe").getAttribute("sandbox");
+        const sandbox = await page.locator("aurotrone-plugin-page iframe").getAttribute("sandbox");
         expect(sandbox?.split(/\s+/u)).toContain("allow-scripts");
-        const frame = page.frameLocator("o-plugin-page iframe");
+        const frame = page.frameLocator("aurotrone-plugin-page iframe");
         const receivedTheme = frame.getByLabel("Received Aurotrone theme");
         const readTheme = async (after?: number) => {
           const received = JSON.parse((await receivedTheme.textContent()) ?? "{}");
@@ -198,7 +198,7 @@ suite.define(() => {
         expect(await page.evaluate(() => matchMedia("(prefers-color-scheme: light)").matches)).toBe(
           true,
         );
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         const modeItem = (mode: string) =>
           sidebar.getByRole("menuitem", { name: `Color mode: ${mode}`, exact: true });
         const identityMenu = sidebar.getByRole("button", { name: /^Identity and app menu for / });

@@ -16,7 +16,7 @@ import { summarizeSessionListForWsLog } from "../ws-log.js";
 import { sessionLog } from "./sessions-shared.js";
 import type { RespondFn } from "./types.js";
 
-const sessionListDiagnostics = channel("o.session.list");
+const sessionListDiagnostics = channel("aurotrone.session.list");
 
 export function startSessionListDiagnostics(
   respond: RespondFn,

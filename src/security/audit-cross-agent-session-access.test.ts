@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { createCanonicalAgentConfigFixture } from "../test-utils/config-roster.js";
 import { collectCrossAgentSessionAccessFindings } from "./audit-extra.summary.js";
 import { collectSecurityAuditFindings } from "./audit.test-support.js";
@@ -15,7 +15,7 @@ const sessionTools = [
 ];
 
 describe("security audit cross-agent session access", () => {
-  it.each<{ name: string; cfg: OConfig }>([
+  it.each<{ name: string; cfg: AurotroneConfig }>([
     { name: "one implicit agent", cfg: {} },
     { name: "one explicit agent", cfg: { agents: { entries: { home: {} } } } },
     ...(["agent", "tree", "self"] as const).map((visibility) => ({
@@ -66,9 +66,9 @@ describe("security audit cross-agent session access", () => {
     },
     {
       name: "invalid visibility resolving to all",
-      cfg: { agents, tools: { sessions: { visibility: "invalid" } } } as unknown as OConfig,
+      cfg: { agents, tools: { sessions: { visibility: "invalid" } } } as unknown as AurotroneConfig,
     },
-  ] satisfies Array<{ name: string; cfg: OConfig }>)(
+  ] satisfies Array<{ name: string; cfg: AurotroneConfig }>)(
     "reports one informational finding for $name",
     ({ cfg }) => {
       const findings = collectCrossAgentSessionAccessFindings(cfg);
@@ -98,8 +98,8 @@ describe("security audit cross-agent session access", () => {
         "tools.agentToAgent.allow",
         "requester and target ids",
         "tools.agentToAgent.enabled: false",
-        "https://docs.o.ai/gateway/config-tools#tools-agenttoagent",
-        "https://docs.o.ai/gateway/security#scope-one-trust-boundary-per-gateway",
+        "https://docs.aurotrone.ai/gateway/config-tools#tools-agenttoagent",
+        "https://docs.aurotrone.ai/gateway/security#scope-one-trust-boundary-per-gateway",
       ]) {
         expect(finding.remediation).toContain(remediation);
       }
@@ -135,7 +135,7 @@ describe("security audit cross-agent session access", () => {
         'channels.slack.dmPolicy="open"',
       ],
     },
-  ] satisfies Array<{ name: string; cfg: OConfig; signals: string[] }>)(
+  ] satisfies Array<{ name: string; cfg: AurotroneConfig; signals: string[] }>)(
     "warns for $name",
     ({ cfg, signals }) => {
       const findings = collectCrossAgentSessionAccessFindings(cfg);
@@ -216,7 +216,7 @@ describe("security audit cross-agent session access", () => {
           "- home: session tools removed by agent tool policy; its chat history remains readable by the agents above.",
       ],
     },
-  ] satisfies Array<{ name: string; cfg: OConfig; detail: string[]; absent?: string }>)(
+  ] satisfies Array<{ name: string; cfg: AurotroneConfig; detail: string[]; absent?: string }>)(
     "renders session reach for $name",
     ({ cfg, detail, absent }) => {
       const findings = collectCrossAgentSessionAccessFindings(cfg);

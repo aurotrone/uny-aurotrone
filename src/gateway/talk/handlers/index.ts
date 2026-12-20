@@ -22,7 +22,7 @@ import type {
   TalkProviderConfig,
   TalkRealtimeConfig,
 } from "../../../config/types.gateway.js";
-import type { OConfig } from "../../../config/types.js";
+import type { AurotroneConfig } from "../../../config/types.js";
 import type { RealtimeVoicePublicClientHints } from "../../../plugins/provider-policy-surface.js";
 import {
   assertSecretOwnerAvailable,
@@ -91,8 +91,8 @@ function resolveTalkSpeed(params: TalkSpeakParams): number | undefined {
 
 async function resolveTalkResponseFromConfig(params: {
   includeSecrets: boolean;
-  sourceConfig: OConfig;
-  runtimeConfig: OConfig;
+  sourceConfig: AurotroneConfig;
+  runtimeConfig: AurotroneConfig;
 }): Promise<
   { talk: TalkConfigResponse; realtimeClientHints?: RealtimeVoicePublicClientHints } | undefined
 > {

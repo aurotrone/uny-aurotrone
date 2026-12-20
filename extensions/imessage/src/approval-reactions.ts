@@ -1,5 +1,5 @@
-import type { ApprovalResolveResult } from "o/plugin-sdk/approval-gateway-runtime";
-import type { ChannelApprovalKind } from "o/plugin-sdk/approval-handler-runtime";
+import type { ApprovalResolveResult } from "aurotrone/plugin-sdk/approval-gateway-runtime";
+import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
 import {
   addApprovalReactionHintToText,
   approvalReactionDecisionSetsMatch,
@@ -15,14 +15,14 @@ import {
   resolveTypedApprovalReactionTarget,
   type ApprovalReactionDeliveryBinding,
   type ApprovalReactionTargetRecord,
-} from "o/plugin-sdk/approval-reaction-runtime";
-import type { ExecApprovalReplyDecision } from "o/plugin-sdk/approval-reply-runtime";
-import type { OutboundDeliveryResult } from "o/plugin-sdk/channel-send-result";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createLazyRuntimeSurface } from "o/plugin-sdk/lazy-runtime";
-import { createPluginStateErrorReporter } from "o/plugin-sdk/plugin-state-runtime";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/approval-reaction-runtime";
+import type { ExecApprovalReplyDecision } from "aurotrone/plugin-sdk/approval-reply-runtime";
+import type { OutboundDeliveryResult } from "aurotrone/plugin-sdk/channel-send-result";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createLazyRuntimeSurface } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createPluginStateErrorReporter } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import { getIMessageApprovalApprovers, imessageApprovalAuth } from "./approval-auth.js";
 import type { IMessageApprovalGatewayRuntime } from "./approval-gateway-types.js";
 import {
@@ -62,7 +62,7 @@ type IMessageApprovalReactionTarget = ApprovalReactionTargetRecord & {
 export type { IMessageApprovalConversationKey } from "./approval-target-keys.js";
 
 const loadResolveApprovalOverGateway = createLazyRuntimeSurface(
-  () => import("o/plugin-sdk/approval-gateway-runtime"),
+  () => import("aurotrone/plugin-sdk/approval-gateway-runtime"),
   (runtime) => runtime.resolveApprovalOverGateway,
 );
 const reportPersistentApprovalReactionError = createPluginStateErrorReporter(
@@ -403,7 +403,7 @@ function readApprovalReactionEvent(
 }
 
 export async function handleIMessageApprovalReaction(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   message: IMessagePayload;
   bodyText: string;

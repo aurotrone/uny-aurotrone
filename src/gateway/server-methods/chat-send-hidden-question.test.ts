@@ -20,7 +20,7 @@ import {
 import { captureCurrentReplyMessageInjectionTarget } from "../../sessions/session-controller.message-injection.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { createTestUserTurnTranscriptTarget } from "../../sessions/user-turn-transcript.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createChatSendMessageInjectionStarter } from "./chat-send-message-injection.js";
 
 type Injection = Parameters<typeof attachSteerBackend>[2];
@@ -34,7 +34,7 @@ it.each([
   "projects Gateway caller authority before question settlement (caller=$caller, image=$image, replacement=$replacement)",
   async ({ caller, image, replacement }) => {
     const compatible = caller === "compatible";
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const sessionKey = "agent:main:gateway-hidden-question";
       const sessionId = "gateway-hidden-question-session";
       const runId = "gateway-hidden-question-owner";

@@ -15,11 +15,11 @@ import { recordAgentDatabaseAdmissions } from "../state/agent-database-admission
 import * as agentDeletionDiscovery from "../state/agent-deletion-discovery.js";
 import { completeAgentDeletionJournalInDatabase } from "../state/agent-deletion-journal.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import * as agentWriteAdmission from "../state/o-agent-write-admission.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import * as agentWriteAdmission from "../state/aurotrone-agent-write-admission.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { beginAgentDeletionJournal } from "../test-utils/agent-deletion-journal.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
@@ -33,7 +33,7 @@ type Harness = PluginRegistry["agentHarnesses"][number];
 
 describe("plugin host cleanup session stores", () => {
   const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-host-cleanup-noop-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-host-cleanup-noop-");
   const updatedAt = 100;
   let stateDir: string;
   beforeEach(() => {
@@ -155,8 +155,8 @@ describe("plugin host cleanup session stores", () => {
       const retired = scope("retired");
       const active = scope("main");
       const retiredDb = shared
-        ? openOAgentDatabase({ agentId: "retired", env: process.env }).path
-        : path.join(stateDir, "agents", "retired", "agent", "o-agent.sqlite");
+        ? openAurotroneAgentDatabase({ agentId: "retired", env: process.env }).path
+        : path.join(stateDir, "agents", "retired", "agent", "aurotrone-agent.sqlite");
       for (const target of completed ? [active, retired] : [retired]) {
         await replaceSessionEntry(target, {
           sessionId: `${target.agentId}-${shared ? "shared" : "session"}`,
@@ -164,7 +164,7 @@ describe("plugin host cleanup session stores", () => {
           pluginExtensions: { fixture: { active: true } },
         });
       }
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
       const before = shared ? loadSessionEntry(retired) : await fs.readFile(retiredDb);
       const operationId = randomUUID();
       beginAgentDeletionJournal(
@@ -180,7 +180,7 @@ describe("plugin host cleanup session stores", () => {
         { env: process.env },
       );
       if (completed) {
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           (database) => completeAgentDeletionJournalInDatabase(database, "retired", operationId),
           { env: process.env },
         );
@@ -254,9 +254,9 @@ describe("plugin host cleanup session stores", () => {
       await entered.promise;
       const queued = createDeferredCore();
       let cleanupAdmitted = false;
-      const admit = agentWriteAdmission.runOAgentWriteAdmission;
+      const admit = agentWriteAdmission.runAurotroneAgentWriteAdmission;
       const admission = vi
-        .spyOn(agentWriteAdmission, "runOAgentWriteAdmission")
+        .spyOn(agentWriteAdmission, "runAurotroneAgentWriteAdmission")
         .mockImplementation((options, run, ...rest) => {
           const result = admit(
             options,
@@ -351,7 +351,7 @@ describe("plugin host cleanup session stores", () => {
       expect(siblingBefore?.sessionId).toBe("sibling");
 
       await clean({ pluginId: "cleanup", reason: "delete", sessionKey: filter });
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
       const after = read(targetKey);
       expect(after?.pluginExtensions).toEqual(preserved);
       expect(after?.pluginNextTurnInjections).toBeUndefined();

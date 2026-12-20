@@ -6,18 +6,18 @@ import {
   makeRegistry,
   resetPluginAutoEnableTestState,
 } from "./plugin-auto-enable.test-helpers.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 const env = makeIsolatedEnv();
 type ManifestPlugin = Parameters<typeof makeRegistry>[0][number];
-function autoEnable(config: OConfig, plugins?: ManifestPlugin[]) {
+function autoEnable(config: AurotroneConfig, plugins?: ManifestPlugin[]) {
   return applyPluginAutoEnable({
     config,
     env,
     ...(plugins ? { manifestRegistry: makeRegistry(plugins) } : {}),
   });
 }
-const restricted = (config: OConfig, plugins?: ManifestPlugin[]) =>
+const restricted = (config: AurotroneConfig, plugins?: ManifestPlugin[]) =>
   autoEnable({ ...config, plugins: { allow: ["telegram"] } }, plugins);
 function expectEnabled(result: ReturnType<typeof autoEnable>, id: string) {
   expect(result.config.plugins).toMatchObject({
@@ -40,7 +40,7 @@ const storage = {
 
 afterAll(resetPluginAutoEnableTestState);
 
-it.each<[string, OConfig]>([
+it.each<[string, AurotroneConfig]>([
   [
     "OpenAI model selection",
     {
@@ -62,7 +62,7 @@ it.each<[string, OConfig]>([
   expect(candidate.plugins).toBeUndefined();
 });
 
-it.each<[string, OConfig, ManifestPlugin["contracts"]]>([
+it.each<[string, AurotroneConfig, ManifestPlugin["contracts"]]>([
   [
     "decision-plugin",
     { agents: { defaults: { decisionModel: "judge/fast" } } },
@@ -80,7 +80,7 @@ it.each<[string, OConfig, ManifestPlugin["contracts"]]>([
   expect(result.autoEnabledReasons[id]).toHaveLength(1);
 });
 
-it.each<OConfig>([
+it.each<AurotroneConfig>([
   { auth: { profiles: { "google:default": { provider: "google", mode: "api_key" } } } },
   { models: { providers: { google: { baseUrl: "https://example.test", models: [] } } } },
 ])("auto-enables Google from auth or provider config: %j", (config) => {
@@ -90,7 +90,7 @@ it.each<OConfig>([
 it("reads configured models once across provider claims and skips auth profiles without claims", () => {
   let modelReads = 0;
   let profileReads = 0;
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: { allow: ["primary"], entries: { primary: { enabled: true } } },
     agents: {
       defaults: {

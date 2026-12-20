@@ -9,9 +9,9 @@ import {
 } from "../../../src/gateway/test-helpers.e2e.js";
 import { acquireGatewayE2ePortBlock } from "../../../src/gateway/test-helpers.listener.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../src/test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../src/test-utils/aurotrone-test-state.js";
 import { createDeferred, withinTest, withTestTimeout } from "../../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.js";
 import { createRequireRecord } from "../../../test/helpers/record.js";
@@ -23,7 +23,7 @@ import {
 } from "./control-ui-e2e-suite.test-support.ts";
 
 const token = "synthetic-catalog-mutation-token";
-let state: OTestState | undefined;
+let state: AurotroneTestState | undefined;
 let gatewayStartup: ReturnType<typeof startGatewayWithClient> | undefined;
 let realGateway: Awaited<ReturnType<typeof startGatewayWithClient>>;
 const suite = createControlUiE2eSuite({
@@ -35,7 +35,7 @@ const suite = createControlUiE2eSuite({
     retainedState: () => state?.root,
     async run(signal) {
       const cronBindingsLoaded = createDeferred();
-      state = await createOTestState({
+      state = await createAurotroneTestState({
         label: "chat-catalog-mutation",
         env: {
           AUROTRONE_SKIP_CHANNELS: "1",
@@ -247,7 +247,7 @@ suite.define(() => {
         url.hash = `token=${token}`;
         await page.goto(url.href);
         await page
-          .locator("o-gateway-url-confirmation")
+          .locator("aurotrone-gateway-url-confirmation")
           .getByRole("button", { name: `Switch to 127.0.0.1:${port}`, exact: true })
           .click();
         const initial = await withTestTimeout(
@@ -261,7 +261,7 @@ suite.define(() => {
           authProfileId: "fixture:account-a",
         });
         const picker = page.locator(
-          'o-chat-pane[aria-hidden="false"] .chat-controls__model-picker',
+          'aurotrone-chat-pane[aria-hidden="false"] .chat-controls__model-picker',
         );
         const trigger = picker.locator('[data-chat-model-select][aria-disabled="false"]');
         const account = picker.locator(".chat-controls__account-trigger");
@@ -269,7 +269,7 @@ suite.define(() => {
         await expect.poll(() => account.isVisible()).toBe(true);
         await expect.poll(() => account.textContent()).toContain("Account A");
         if (replacementState === "reconnect" || replacementState === "ordinary-reconnect") {
-          const mountedShell = await page.locator("o-app-shell").elementHandle();
+          const mountedShell = await page.locator("aurotrone-app-shell").elementHandle();
           assert.ok(mountedShell);
           await trigger.click();
           initialSnapshot = createDeferred<{ deliver: () => void; payload: unknown }>();
@@ -352,7 +352,7 @@ suite.define(() => {
         await expect
           .poll(() =>
             page
-              .locator('o-chat-pane[aria-hidden="false"]')
+              .locator('aurotrone-chat-pane[aria-hidden="false"]')
               .evaluate(
                 (pane) => (pane as HTMLElement & { transcriptReady: boolean }).transcriptReady,
               ),
@@ -366,7 +366,7 @@ suite.define(() => {
           await withTimeout(
             page.evaluate(() => {
               const pickerElement = document.querySelector(
-                'o-chat-pane[aria-hidden="false"] .chat-controls__model-picker',
+                'aurotrone-chat-pane[aria-hidden="false"] .chat-controls__model-picker',
               );
               const accountElement = pickerElement?.querySelector(
                 ".chat-controls__account-trigger",
@@ -406,7 +406,7 @@ suite.define(() => {
           .poll(() =>
             page
               .locator(
-                'o-chat-pane[aria-hidden="false"] [data-composer-catalog-state="stale"]',
+                'aurotrone-chat-pane[aria-hidden="false"] [data-composer-catalog-state="stale"]',
               )
               .count(),
           )

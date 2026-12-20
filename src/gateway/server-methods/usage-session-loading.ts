@@ -1,7 +1,7 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { racePromiseWithAbortSignal } from "../../../packages/retry/src/index.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { UsageOverviewLoad } from "../../infra/session-cost-usage-overview-load.js";
 import { createSessionCostSummaryAccumulator } from "../../infra/session-cost-usage-rollup.js";
 import {
@@ -55,7 +55,7 @@ export async function runUsageAgentTasks<T>(tasks: Array<() => Promise<T>>): Pro
 }
 
 export async function discoverAllSessionsForUsage(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId?: string;
   startMs: number;
   endMs: number;
@@ -107,7 +107,7 @@ export function mergeUsageCacheStatus(
 export async function loadUsageSessionSummaries(params: {
   entries: UsageSessionSummaryTarget[];
   read: <T>(load: () => Promise<T>, partial: () => T) => Promise<T>;
-  config: OConfig;
+  config: AurotroneConfig;
   startMs: number;
   endMs: number;
   includeUntimestamped?: boolean;
@@ -212,7 +212,7 @@ export async function loadUsageSessionSummaries(params: {
 export async function loadUsageOverviewSummaries(params: {
   entries: Array<UsageSessionSummaryTarget & { key: string }>;
   read: <T>(load: () => Promise<T>, partial: () => T) => Promise<T>;
-  config: OConfig;
+  config: AurotroneConfig;
   startMs: number;
   endMs: number;
   includeUntimestamped?: boolean;

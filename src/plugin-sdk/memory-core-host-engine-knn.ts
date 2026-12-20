@@ -9,14 +9,14 @@ export {
 } from "../infra/node-sqlite.js";
 
 export {
-  openOAgentDatabaseReadOnly,
-  withFreshOAgentDatabaseReadOnly,
-} from "../state/o-agent-db-readonly-open.js";
+  openAurotroneAgentDatabaseReadOnly,
+  withFreshAurotroneAgentDatabaseReadOnly,
+} from "../state/aurotrone-agent-db-readonly-open.js";
 export {
-  retainOAgentDatabaseReadOnly,
-  withOAgentDatabaseReadOnly,
-} from "../state/o-agent-db-readonly.js";
-export { readOAgentDatabaseIdentity } from "../state/o-agent-db-identity.js";
+  retainAurotroneAgentDatabaseReadOnly,
+  withAurotroneAgentDatabaseReadOnly,
+} from "../state/aurotrone-agent-db-readonly.js";
+export { readAurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
 export {
   decodeMemoryEmbedding,
   parseEmbedding,

@@ -1,6 +1,6 @@
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import type { DB as OStateKyselyDatabase } from "../../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
 import { readNativeHookRelayBridgeRow } from "./native-hook-relay-bridge-query.js";
 import {
   readNativeHookRelayBridgeRecordRow,
@@ -13,9 +13,9 @@ export type NativeHookRelayBridgePruneResult = {
   reason: "dead-pid" | "expired";
 };
 
-type NativeHookRelayBridgeDatabase = Pick<OStateKyselyDatabase, "native_hook_relay_bridges">;
+type NativeHookRelayBridgeDatabase = Pick<AurotroneStateKyselyDatabase, "native_hook_relay_bridges">;
 
-type NativeHookRelayBridgeRow = OStateKyselyDatabase["native_hook_relay_bridges"];
+type NativeHookRelayBridgeRow = AurotroneStateKyselyDatabase["native_hook_relay_bridges"];
 
 export type NativeHookRelayBridgePruneCandidate = {
   record: NativeHookRelayBridgeRecord;

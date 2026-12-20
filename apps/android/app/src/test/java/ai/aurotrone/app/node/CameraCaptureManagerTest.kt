@@ -1,4 +1,4 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
 import android.Manifest
 import android.app.Application
@@ -560,7 +560,7 @@ class CameraCaptureManagerTest {
       .cacheDir
       .listFiles()
       .orEmpty()
-      .filter { it.name.startsWith("o-snap-") || it.name.startsWith("o-clip-") }
+      .filter { it.name.startsWith("aurotrone-snap-") || it.name.startsWith("aurotrone-clip-") }
       .toSet()
 
   private class Owner : LifecycleOwner {

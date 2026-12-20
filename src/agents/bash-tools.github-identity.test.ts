@@ -5,11 +5,11 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GitHubToolIdentityConfig } from "../config/types.tools.js";
 import { gitNullConfigPath } from "../infra/git-exec.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
-import { createOCodingTools } from "./agent-tools.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
 import { resolvePreparedExecEnvironment } from "./bash-tools.exec-request-preparation.js";
 import { createExecTool } from "./bash-tools.exec-run.js";
 import { prepareGitHubToolEnvironment } from "./github-tool-identity.js";
@@ -51,7 +51,7 @@ function appIdentity(digit: number, source: "env" | "store", id: string): GitHub
     },
   };
 }
-const githubConfig = (github: GitHubToolIdentityConfig): OConfig => ({ tools: { github } });
+const githubConfig = (github: GitHubToolIdentityConfig): AurotroneConfig => ({ tools: { github } });
 afterEach(() => {
   snapshot.restore();
   vi.unstubAllEnvs();
@@ -102,7 +102,7 @@ describe("exec GitHub identity", () => {
     vi.stubEnv("AUROTRONE_STATE_DIR", root);
     vi.stubEnv("FACTORY_APP_PEM", "synthetic-system-signing-key");
     vi.stubEnv("SIBLING_APP_PEM", "synthetic-sibling-signing-key");
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       tools: {
         exec: { host: "gateway", mode: "full" },
         github: appIdentity(3, "env", "FACTORY_APP_PEM"),
@@ -126,7 +126,7 @@ describe("exec GitHub identity", () => {
       "github.com:\n  oauth_token: synthetic-executing-agent\n",
       { mode: 0o600 },
     );
-    const tools = createOCodingTools({
+    const tools = createAurotroneCodingTools({
       agentId: "worker",
       policyAgentId: "policy",
       sessionKey: "agent:policy:main",
@@ -138,7 +138,7 @@ describe("exec GitHub identity", () => {
         includeBaseCodingTools: false,
         includeShellTools: true,
         includeChannelTools: false,
-        includeOTools: false,
+        includeAurotroneTools: false,
         includePluginTools: false,
       },
     });

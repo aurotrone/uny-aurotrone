@@ -36,7 +36,7 @@ Custom GGUF models remain supported through `params.modelPath`. Rerun llama.cpp
 setup after changing the model so Aurotrone can verify the file and regenerate
 the managed router preset.
 
-See the [llama.cpp provider guide](https://docs.o.ai/plugins/llama-cpp)
+See the [llama.cpp provider guide](https://docs.aurotrone.ai/plugins/llama-cpp)
 for platform requirements, custom GGUF configuration, diagnostics, and repair.
 
 ## Connect to an existing server
@@ -45,7 +45,7 @@ Choose **Existing llama-server** during setup and enter the endpoint and
 optional API key. Aurotrone passively discovers single-model and router catalogs.
 It never installs, starts, stops, or reconfigures the external process.
 
-See the [llama.cpp provider guide](https://docs.o.ai/plugins/llama-cpp)
+See the [llama.cpp provider guide](https://docs.aurotrone.ai/plugins/llama-cpp)
 for authentication, router behavior, manual configuration, and troubleshooting.
 
 ## Configure embeddings

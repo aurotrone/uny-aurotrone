@@ -3,7 +3,7 @@ import { request as httpsRequest } from "node:https";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { downloadUrl } from "../../scripts/resolve-o-package-candidate.mts";
+import { downloadUrl } from "../../scripts/resolve-aurotrone-package-candidate.mts";
 
 vi.mock("node:https", () => ({
   request: vi.fn(() => {
@@ -39,12 +39,12 @@ describe("package URL IPv6 transition address blocking", () => {
     ["Teredo embedded loopback", "2001:0:0:0:0:0:80ff:fffe"],
     ["ISATAP embedded RFC1918", "fe80::5efe:a00:1"],
   ])("rejects %s DNS result before fetch", async (_name, address) => {
-    const dir = await mkdtemp(path.join(tmpdir(), "o-package-ip-bypass-"));
+    const dir = await mkdtemp(path.join(tmpdir(), "aurotrone-package-ip-bypass-"));
     tempDirs.push(dir);
-    const target = path.join(dir, "o.tgz");
+    const target = path.join(dir, "aurotrone.tgz");
 
     await expect(
-      downloadUrl("https://packages.example/o.tgz", target, {
+      downloadUrl("https://packages.example/aurotrone.tgz", target, {
         lookupHost: lookupAddresses([{ address, family: 6 }]),
       }),
     ).rejects.toThrow(/private\/internal\/special-use/iu);
@@ -52,12 +52,12 @@ describe("package URL IPv6 transition address blocking", () => {
   });
 
   it.each([
-    ["IPv4-mapped loopback dotted", `https://[::ffff:${dotted(127, 0, 0, 1)}]/o.tgz`],
-    ["IPv4-compatible loopback dotted", `https://[::${dotted(127, 0, 0, 1)}]/o.tgz`],
+    ["IPv4-mapped loopback dotted", `https://[::ffff:${dotted(127, 0, 0, 1)}]/aurotrone.tgz`],
+    ["IPv4-compatible loopback dotted", `https://[::${dotted(127, 0, 0, 1)}]/aurotrone.tgz`],
   ])("rejects %s URL literals before fetch", async (_name, url) => {
-    const dir = await mkdtemp(path.join(tmpdir(), "o-package-ip-bypass-"));
+    const dir = await mkdtemp(path.join(tmpdir(), "aurotrone-package-ip-bypass-"));
     tempDirs.push(dir);
-    const target = path.join(dir, "o.tgz");
+    const target = path.join(dir, "aurotrone.tgz");
 
     await expect(
       downloadUrl(url, target, {

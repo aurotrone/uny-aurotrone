@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 source scripts/lib/docker-e2e-logs.sh
 
 if [ -f dist/index.mjs ]; then
@@ -15,7 +15,7 @@ else
 fi
 export AUROTRONE_ENTRY
 
-o_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
+aurotrone_e2e_eval_test_state_from_b64 "${AUROTRONE_TEST_STATE_SCRIPT_B64:?missing AUROTRONE_TEST_STATE_SCRIPT_B64}"
 
 probe="scripts/e2e/lib/bundled-plugin-install-uninstall/probe.mjs"
 runtime_smoke="scripts/e2e/lib/bundled-plugin-install-uninstall/runtime-smoke.mjs"
@@ -30,7 +30,7 @@ run_logged_sweep_command() {
   local label="$1"
   local log_file="$2"
   shift 2
-  if o_e2e_maybe_timeout "$sweep_command_timeout" "$@" >"$log_file" 2>&1; then
+  if aurotrone_e2e_maybe_timeout "$sweep_command_timeout" "$@" >"$log_file" 2>&1; then
     return 0
   else
     local status=$?
@@ -58,8 +58,8 @@ echo "Selected ${#plugin_entries[@]} bundled plugins for shard ${AUROTRONE_BUNDL
 plugin_index=0
 for plugin_entry in "${plugin_entries[@]}"; do
   IFS=$'\t' read -r plugin_id plugin_dir requires_config plugin_root <<<"$plugin_entry"
-  install_log="/tmp/o-install-${plugin_index}.log"
-  uninstall_log="/tmp/o-uninstall-${plugin_index}.log"
+  install_log="/tmp/aurotrone-install-${plugin_index}.log"
+  uninstall_log="/tmp/aurotrone-uninstall-${plugin_index}.log"
   plugin_started_at="$(now_ms)"
   echo "Installing bundled plugin: $plugin_id ($plugin_dir)"
   run_logged_sweep_command "install $plugin_id" "$install_log" \

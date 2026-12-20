@@ -6,7 +6,7 @@ import { registerAgentWorkspaceAccess } from "../../agents/workspace-access.js";
 import { mergeNativeCommandSpecs } from "../../auto-reply/commands-registry.js";
 import { createSkillCommandLoaders } from "../../auto-reply/reply/skill-command-loaders.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { readWorkspaceSkillSources } from "../loading/workspace-skill-source-reader.js";
 import { resolveWorkspaceSkillSourcePlan } from "../loading/workspace-skill-sources.js";
@@ -28,9 +28,9 @@ function putSkill(dir: string, name: string, description = name, metadata?: stri
 }
 
 function configFor(
-  entries: NonNullable<OConfig["agents"]>["entries"],
-  skills?: OConfig["skills"],
-): OConfig {
+  entries: NonNullable<AurotroneConfig["agents"]>["entries"],
+  skills?: AurotroneConfig["skills"],
+): AurotroneConfig {
   return {
     plugins: { allow: ["skill-workshop"] },
     agents: { entries },
@@ -76,7 +76,7 @@ async function withBundledDir(root: string, run: () => Promise<void>) {
   );
 }
 
-function menuNames(cfg: OConfig, workspace: string) {
+function menuNames(cfg: AurotroneConfig, workspace: string) {
   const agentMenu = listSkillCommandsForAgents({ cfg, agentIds: ["main"] });
   const workspaceMenu = listSkillCommandsForWorkspace({
     cfg,
@@ -102,7 +102,7 @@ describe("skill command discovery through workspace loading", () => {
     ] as const) {
       await Promise.all(names.map((name) => putSkill(path.join(workspace, "skills"), name)));
     }
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         entries: { first: { workspace: first }, second: { workspace: second } },
@@ -154,7 +154,7 @@ describe("skill command discovery through workspace loading", () => {
     await putSkill(common, "code-review");
     await putSkill(path.join(first, "skills"), "code_review");
     await fs.mkdir(second);
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         entries: { first: { workspace: first }, second: { workspace: second } },
@@ -257,7 +257,7 @@ describe("skill command discovery through workspace loading", () => {
   it.each(["workspace", "workshop"] as const)(
     "applies the allowlist to %s skills without loading another agent's skills",
     async (source) => {
-      const root = tempDirs.make("o-skill-command-discovery-");
+      const root = tempDirs.make("aurotrone-skill-command-discovery-");
       const workspaceDir = path.join(root, "workspace");
       const config = configFor(
         {
@@ -366,7 +366,7 @@ describe("skill command discovery through workspace loading", () => {
   });
 
   it("invokes a session's project skills through the reply-path loaders", async () => {
-    const root = tempDirs.make("o-session-project-invocation-");
+    const root = tempDirs.make("aurotrone-session-project-invocation-");
     const workspaceDir = path.join(root, "workspace");
     const project = path.join(root, "project");
     await putSkill(path.join(workspaceDir, "skills"), "agent-fixture");

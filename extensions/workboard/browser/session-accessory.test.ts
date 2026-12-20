@@ -1,6 +1,6 @@
 import "./test/dom.setup.ts";
 import { GatewayProtocolRequestError } from "@aurotrone/gateway-client/browser";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { createWorkboardCard } from "./lib/workboard/test/index-helpers.ts";
 import { mountPage } from "./pages/workboard/workboard-page.test-support.ts";

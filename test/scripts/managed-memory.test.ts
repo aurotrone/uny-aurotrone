@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 const command = { bin: "fixture", memoryLimitBytes: 256 * 1024 ** 2 };
-const memoryScope = "o-check-abcd.scope";
+const memoryScope = "aurotrone-check-abcd.scope";
 const response = (stdout: string) => ({ stdout, stderr: "", status: 0 });
 beforeEach(() => mocks.control.mockReset().mockReturnValue(response("LoadState=not-found\n")));
 function probeCleanup(probe: unknown) {
@@ -148,7 +148,7 @@ it("isolates concurrent cleanup identities", async () => {
   await Promise.all(
     [0, 1].map(() => contained(run, { onMemoryScope: (unit) => scopes.push(unit) })),
   );
-  expect(scopes).toEqual(["o-check-aaaa.scope", "o-check-bbbb.scope"]);
+  expect(scopes).toEqual(["aurotrone-check-aaaa.scope", "aurotrone-check-bbbb.scope"]);
   expect(run.mock.calls).toHaveLength(2);
   for (const unit of scopes) {
     expect(mocks.control).toHaveBeenCalledWith(
@@ -200,7 +200,7 @@ it.each([false, true])("preserves failure after extinction (unjoined=%s)", async
 });
 
 const failedScope = response(
-  "LoadState=loaded\nActiveState=failed\nControlGroup=/user.slice/o-check-abcd.scope\n",
+  "LoadState=loaded\nActiveState=failed\nControlGroup=/user.slice/aurotrone-check-abcd.scope\n",
 );
 it.each<[string, unknown, string?, Error?]>([
   ["populated kernel group", failedScope, "1"],

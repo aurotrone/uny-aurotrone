@@ -13,20 +13,20 @@ import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { openNodeSqliteDatabase, requireNodeSqlite } from "../../infra/node-sqlite.js";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as workerProbe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import { drainAgentDatabaseResources } from "../../state/o-agent-db-resources.js";
+import { drainAgentDatabaseResources } from "../../state/aurotrone-agent-db-resources.js";
 import {
-  closeOAgentDatabaseByPath,
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import * as writeAdmission from "../../state/o-agent-write-admission.js";
-import { createODatabaseMaintenanceScope } from "../../state/o-state-db-async-lifecycle.js";
+  closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import * as writeAdmission from "../../state/aurotrone-agent-write-admission.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import * as diskBudgetFiles from "./disk-budget-files.js";
 import * as diskBudget from "./disk-budget.js";
 import { createAdmissionWork } from "./session-accessor.sqlite-admission.test-support.js";
@@ -52,12 +52,12 @@ import { withSessionHistoryBudgetSweepsForTest } from "./session-history-budget.
 import { enforceSqliteSessionHistoryDiskBudget } from "./session-history-eviction.js";
 import { resolveSqliteTargetFromSessionStorePath } from "./session-sqlite-target.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 const { releases, own, releaseAndSettle } = createAdmissionWork();
 const realOpen = openNodeSqliteDatabase;
 
 beforeEach(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     prefix: "archive-pruning-admission-",
     layout: "state-only",
   });
@@ -66,16 +66,16 @@ beforeEach(async () => {
 afterEach(async () => {
   await releaseAndSettle();
   vi.restoreAllMocks();
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   await state.cleanup();
 });
 
-function freePages(database: ReturnType<typeof openOAgentDatabase>) {
+function freePages(database: ReturnType<typeof openAurotroneAgentDatabase>) {
   return Number(database.db.prepare("PRAGMA freelist_count").get()?.freelist_count);
 }
 
 function seedFreePages(
-  database: ReturnType<typeof openOAgentDatabase>,
+  database: ReturnType<typeof openAurotroneAgentDatabase>,
   scope: string,
   bytes: number,
 ) {
@@ -133,10 +133,10 @@ it("keeps native page cleanup outside archive admission", async () => {
     agentId: "main",
     env: state.env,
   };
-  const database = openOAgentDatabase(options);
+  const database = openAurotroneAgentDatabase(options);
   const nativeReclaim = vi.spyOn(database.walMaintenance, "reclaimFreePages");
   const schemaLease = acquireStateDatabaseSchemaLease(database.path);
-  const maintenance = createODatabaseMaintenanceScope({
+  const maintenance = createAurotroneDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent: () => schemaLease.assertCurrent(),
     assertDatabaseAccess: schemaLease.assertDatabaseAccess,
@@ -240,7 +240,7 @@ async function publishedArchive(content = "synthetic retained archive payload") 
   const options = { agentId: target.agentId ?? "main", path: target.path, env: state.env };
   const query = <T>(
     build: (db: ReturnType<typeof getSessionKysely>) => Compilable<T>,
-    connection = openOAgentDatabase(options).db,
+    connection = openAurotroneAgentDatabase(options).db,
   ) => executeSqliteQuerySync(connection, build(getSessionKysely(connection))).rows;
   const readArchive = () =>
     query((db) =>
@@ -337,8 +337,8 @@ it("enforces a physical archive budget without ordinary host SQLite calls", asyn
   );
   const retained = { sessionKey: "agent:main:guard-retained", storePath: fixture.storePath };
   replaceSessionEntrySync(retained, { sessionId: "guard-retained", updatedAt: 1 });
-  await closeOAgentDatabaseByPathAsync(fixture.options.path);
-  const database = openOAgentDatabase(fixture.options);
+  await closeAurotroneAgentDatabaseByPathAsync(fixture.options.path);
+  const database = openAurotroneAgentDatabase(fixture.options);
   database.walMaintenance.checkpoint();
   database.db.exec("PRAGMA incremental_vacuum;");
   database.walMaintenance.checkpoint();
@@ -403,7 +403,7 @@ it("rejects another agent's archive without changing its canonical row or file",
 it.each(["reader", "writer"] as const)(
   "native page reclamation defers without waiting for a pinned %s",
   (peerKind) => {
-    const database = openOAgentDatabase({ agentId: "main", env: state.env });
+    const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
     database.db.exec("PRAGMA wal_autocheckpoint = 0");
     expect(seedFreePages(database, "checkpoint-proof", 4 * 1024 * 1024)).toBe(true);
     const busyTimeout = database.db.prepare("PRAGMA busy_timeout").get();
@@ -476,7 +476,7 @@ it.each(["reader", "writer"] as const)(
 
 it("admits queued foreground writes before the next archive page reclaim pass", async () => {
   const options = { agentId: "main", env: state.env };
-  const database = openOAgentDatabase(options);
+  const database = openAurotroneAgentDatabase(options);
   seedFreePages(database, "page-priority", 4 * 1024 * 1024);
   const before = freePages(database);
   const order: string[] = [];
@@ -498,8 +498,8 @@ it("admits queued foreground writes before the next archive page reclaim pass", 
         );
         await entered.promise;
         const requested = createDeferred();
-        const write = writeAdmission.runOAgentWorkerWrite;
-        vi.spyOn(writeAdmission, "runOAgentWorkerWrite").mockImplementation(
+        const write = writeAdmission.runAurotroneAgentWorkerWrite;
+        vi.spyOn(writeAdmission, "runAurotroneAgentWorkerWrite").mockImplementation(
           <T>(...args: Parameters<typeof write<T>>) => {
             if (args[2]?.operationLabel === "session.history.free-pages") {
               const run = args[1];
@@ -537,7 +537,7 @@ it("admits queued foreground writes before the next archive page reclaim pass", 
 
 it("bounds broker page reclamation and stops when its owner is revoked between units", async () => {
   const options = { agentId: "main", env: state.env };
-  const database = openOAgentDatabase(options);
+  const database = openAurotroneAgentDatabase(options);
   seedFreePages(database, "page-revocation", 4 * 1024 * 1024);
   const before = freePages(database);
   expect(before).toBeGreaterThan(512);
@@ -551,12 +551,12 @@ it("bounds broker page reclamation and stops when its owner is revoked between u
       remaining = first.remainingFreePages;
       expect(remaining).toBeGreaterThan(0);
       expect(remaining).toBeLessThan(before);
-      closeOAgentDatabaseByPath(database.path);
+      closeAurotroneAgentDatabaseByPath(database.path);
       await expect(reclaim(1)).rejects.toThrow(/revoked|closed/);
     }),
   );
-  await closeOAgentDatabaseByPathAsync(database.path);
-  const reopened = openOAgentDatabase(options);
+  await closeAurotroneAgentDatabaseByPathAsync(database.path);
+  const reopened = openAurotroneAgentDatabase(options);
   expect(freePages(reopened)).toBe(remaining);
 });
 
@@ -624,7 +624,7 @@ it.each([
     changedPublicationAt = fixture.originalArchive.published_at + 1;
   }
   if (outcome === "revoked") {
-    closeOAgentDatabaseByPath(fixture.options.path);
+    closeAurotroneAgentDatabaseByPath(fixture.options.path);
   } else if (outcome === "unpublished" || outcome === "republished") {
     using peer = realOpen(fixture.options.path);
     fixture.query(
@@ -647,7 +647,7 @@ it.each([
   await later;
   expect(laterWriterRan).toBe(true);
   if (outcome === "revoked") {
-    await closeOAgentDatabaseByPathAsync(fixture.options.path);
+    await closeAurotroneAgentDatabaseByPathAsync(fixture.options.path);
   }
   const row = fixture.readArchive();
   if (outcome === "complete") {

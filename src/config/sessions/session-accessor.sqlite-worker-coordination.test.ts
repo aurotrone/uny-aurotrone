@@ -12,36 +12,36 @@ import { waitForGate, createTestCheckpoint } from "../../agents/entered-gate.tes
 import * as sqliteTransactions from "../../infra/sqlite-transaction.js";
 import { holdCreatedFileCallback } from "../../infra/sqlite-worker-fixture.test-support.js";
 import * as operationAdmissions from "../../infra/sqlite-worker-operation-admission.js";
-import { seedODatabaseQuarantine } from "../../state/o-quarantine-store.test-support.js";
-import { registerOStateDatabaseAsyncResource } from "../../state/o-state-db-cache.js";
+import { seedAurotroneDatabaseQuarantine } from "../../state/aurotrone-quarantine-store.test-support.js";
+import { registerAurotroneStateDatabaseAsyncResource } from "../../state/aurotrone-state-db-cache.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { resolveQuarantineStorePath } from "../../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { resolveQuarantineStorePath } from "../../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import {
   withSqliteMutationWorkerCoordination as coordinateWorker,
   withSqliteWorkerLifecycleCoordination as coordinateLifecycle,
 } from "./session-accessor.sqlite-worker-coordination.js";
 
-function withWorkerState(label: string, run: (state: OTestState) => Promise<void>) {
-  return withOTestState({ scenario: "external-service", label }, async (state) => {
-    openOStateDatabase();
+function withWorkerState(label: string, run: (state: AurotroneTestState) => Promise<void>) {
+  return withAurotroneTestState({ scenario: "external-service", label }, async (state) => {
+    openAurotroneStateDatabase();
     await run(state);
   });
 }
 
 function createCoordinationWorker(
-  state: OTestState,
+  state: AurotroneTestState,
   operation: string,
   release: Int32Array,
-  agentPath = state.path(operation, "o-agent.sqlite"),
+  agentPath = state.path(operation, "aurotrone-agent.sqlite"),
 ) {
   return new Worker(
     new URL(
@@ -62,12 +62,12 @@ function createCoordinationWorker(
 
 it("admits a host profile write while reconciliation publishes a cold quarantine fact", async () => {
   await withWorkerState("reconcile-cold-quarantine", async (state) => {
-    seedODatabaseQuarantine({
+    seedAurotroneDatabaseQuarantine({
       path: state.path("unrelated.sqlite"),
       kind: "agent",
       reason: "synthetic unrelated damage",
     });
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     const release = new Int32Array(new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT));
     const fallback = operationAdmissions.createSqliteDatabaseAdmissionRelay(() => {});
     const worker = createCoordinationWorker(
@@ -93,7 +93,7 @@ it("admits a host profile write while reconciliation publishes a cold quarantine
           Atomics.notify(release, 0);
           const profile = ensureProfileForEmail("concurrent@example.test");
           expect(
-            openOStateDatabase()
+            openAurotroneStateDatabase()
               .db.prepare("SELECT profile_id FROM user_profile_emails WHERE email = ?")
               .get("concurrent@example.test"),
           ).toEqual({ profile_id: profile.id });
@@ -116,10 +116,10 @@ it("admits a host profile write while reconciliation publishes a cold quarantine
 
 it("allows accepted cleanup after the close owner revokes new reads", async () => {
   await withWorkerState("mutation-worker-retained-close", async () => {
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     const close = vi.fn(async () => "closed");
     let attempted = false;
-    const unregister = registerOStateDatabaseAsyncResource({
+    const unregister = registerAurotroneStateDatabaseAsyncResource({
       close: async () => {
         if (attempted) {
           return;
@@ -132,7 +132,7 @@ it("allows accepted cleanup after the close owner revokes new reads", async () =
       },
     });
     try {
-      await closeOStateDatabaseByPathAsync(context.admission.databasePath);
+      await closeAurotroneStateDatabaseByPathAsync(context.admission.databasePath);
       expect(close).toHaveBeenCalledOnce();
     } finally {
       unregister();
@@ -142,7 +142,7 @@ it("allows accepted cleanup after the close owner revokes new reads", async () =
 
 it("admits another agent lease while a sibling worker retains process ownership", async () => {
   await withWorkerState("mutation-worker-parallel-leases", async (state) => {
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     const release = new Int32Array(new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT));
     const holder = createCoordinationWorker(state, "hold", release);
     const claimant = createCoordinationWorker(state, "lease", release);
@@ -159,7 +159,7 @@ it("admits another agent lease while a sibling worker retains process ownership"
       expect(await held).toEqual(["held"]);
       await dispatch(claimant, "claimed");
       expect(
-        openOStateDatabase()
+        openAurotroneStateDatabase()
           .db.prepare("SELECT count(*) AS count FROM agent_database_leases")
           .get(),
       ).toEqual({ count: 0 });
@@ -177,7 +177,7 @@ it("admits another agent lease while a sibling worker retains process ownership"
 
 it("joins native worker exit before rejecting failed dispatch", async () => {
   await withWorkerState("mutation-worker-preparation", async () => {
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     const worker = new Worker(
       'require("node:worker_threads").parentPort.on("message", () => {});',
       { eval: true, execArgv: [] },
@@ -201,7 +201,7 @@ it.for([false, true])(
   "joins an accepted companion CREATE after worker exit (run fails: %s)",
   async (failRun, { signal }) => {
     await withWorkerState("coordination-accepted-create", async (state) => {
-      const context = captureOStateWorkerContext();
+      const context = captureAurotroneStateWorkerContext();
       const quarantinePath = resolveQuarantineStorePath(context.environment);
       expect(fs.existsSync(quarantinePath)).toBe(false);
       using creation = holdCreatedFileCallback(quarantinePath);

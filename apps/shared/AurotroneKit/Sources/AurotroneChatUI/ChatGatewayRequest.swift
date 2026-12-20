@@ -1,8 +1,8 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 
-public struct OChatGatewayRequest: Sendable, Equatable {
+public struct AurotroneChatGatewayRequest: Sendable, Equatable {
     public let method: String
     public let params: [String: AnyCodable]
     public let timeoutMs: Double
@@ -14,7 +14,7 @@ public struct OChatGatewayRequest: Sendable, Equatable {
     }
 }
 
-public enum OChatSessionUnreadPatch: Sendable, Equatable {
+public enum AurotroneChatSessionUnreadPatch: Sendable, Equatable {
     case markUnread
     case read
     case automaticRead(expectedMarkedUnreadAt: Double?)
@@ -34,12 +34,12 @@ public enum OChatSessionUnreadPatch: Sendable, Equatable {
     }
 }
 
-public enum OChatSessionTargetPolicy: Sendable {
+public enum AurotroneChatSessionTargetPolicy: Sendable {
     case preserveBareKeys
     case scopeBareKeysToSelectedAgent
 }
 
-public struct OChatSessionTarget: Sendable, Hashable {
+public struct AurotroneChatSessionTarget: Sendable, Hashable {
     public let sessionKey: String
     public let agentID: String?
 
@@ -52,13 +52,13 @@ public struct OChatSessionTarget: Sendable, Hashable {
         _ rawSessionKey: String,
         selectedAgentID: String?,
         overrideAgentID: String? = nil,
-        policy: OChatSessionTargetPolicy) -> Self
+        policy: AurotroneChatSessionTargetPolicy) -> Self
     {
         let sessionKey = rawSessionKey.trimmingCharacters(in: .whitespacesAndNewlines)
         let selected = selectedAgentID?.trimmedNonEmpty?.lowercased()
         let override = overrideAgentID?.trimmedNonEmpty?.lowercased()
 
-        if OChatSessionKey.agentID(from: sessionKey) != nil {
+        if AurotroneChatSessionKey.agentID(from: sessionKey) != nil {
             return Self(sessionKey: sessionKey, agentID: override)
         }
         let lowercasedKey = sessionKey.lowercased()
@@ -81,25 +81,25 @@ public struct OChatSessionTarget: Sendable, Hashable {
     }
 }
 
-public enum OChatGatewayRequests {
+public enum AurotroneChatGatewayRequests {
     private static let defaultTimeoutMs: Double = 15000
     private static let mutationTimeoutMs: Double = 15000
     private static let archiveMutationTimeoutMs: Double = 10 * 60 * 1000
     private static let shortTimeoutMs: Double = 10000
     private static let compactionTimeoutMs: Double = 0
 
-    public static func agentsList(timeoutMs: Double = 15000) -> OChatGatewayRequest {
-        OChatGatewayRequest(method: "agents.list", timeoutMs: timeoutMs)
+    public static func agentsList(timeoutMs: Double = 15000) -> AurotroneChatGatewayRequest {
+        AurotroneChatGatewayRequest(method: "agents.list", timeoutMs: timeoutMs)
     }
 
-    public static func agentIdentity(agentID: String) -> OChatGatewayRequest {
-        OChatGatewayRequest(
+    public static func agentIdentity(agentID: String) -> AurotroneChatGatewayRequest {
+        AurotroneChatGatewayRequest(
             method: "agent.identity.get",
             params: ["agentId": AnyCodable(agentID.trimmingCharacters(in: .whitespacesAndNewlines))],
             timeoutMs: self.shortTimeoutMs)
     }
 
-    public static func modelsList(agentID: String?, sessionKey: String? = nil) -> OChatGatewayRequest {
+    public static func modelsList(agentID: String?, sessionKey: String? = nil) -> AurotroneChatGatewayRequest {
         var params: [String: AnyCodable] = [:]
         self.add(agentID, to: &params, key: "agentId")
         self.add(sessionKey, to: &params, key: "sessionKey")
@@ -107,34 +107,34 @@ public enum OChatGatewayRequests {
             params["view"] = AnyCodable("configured")
             params["includeDetails"] = AnyCodable(true)
         }
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "models.list",
             params: params,
             timeoutMs: self.defaultTimeoutMs)
     }
 
-    public static func composerSkillsStatus(agentID: String?) -> OChatGatewayRequest {
+    public static func composerSkillsStatus(agentID: String?) -> AurotroneChatGatewayRequest {
         var params: [String: AnyCodable] = [:]
         self.add(agentID, to: &params, key: "agentId")
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "skills.status",
             params: params,
             timeoutMs: self.defaultTimeoutMs)
     }
 
-    public static func composerConfigGet() -> OChatGatewayRequest {
-        OChatGatewayRequest(method: "config.get", timeoutMs: self.defaultTimeoutMs)
+    public static func composerConfigGet() -> AurotroneChatGatewayRequest {
+        AurotroneChatGatewayRequest(method: "config.get", timeoutMs: self.defaultTimeoutMs)
     }
 
-    public static func composerMcpAuthStatus() -> OChatGatewayRequest {
-        OChatGatewayRequest(method: "mcp.authStatus", timeoutMs: self.defaultTimeoutMs)
+    public static func composerMcpAuthStatus() -> AurotroneChatGatewayRequest {
+        AurotroneChatGatewayRequest(method: "mcp.authStatus", timeoutMs: self.defaultTimeoutMs)
     }
 
     public static func composerToolsEffective(
         sessionKey: String,
-        agentID: String?) -> OChatGatewayRequest
+        agentID: String?) -> AurotroneChatGatewayRequest
     {
-        OChatGatewayRequest(
+        AurotroneChatGatewayRequest(
             method: "tools.effective",
             params: self.sessionParams(sessionKey: sessionKey, agentID: agentID, key: "sessionKey"),
             timeoutMs: self.defaultTimeoutMs)
@@ -144,12 +144,12 @@ public enum OChatGatewayRequests {
         sessionKey: String,
         agentID: String?,
         artifactId: String,
-        previewWidth: Int? = nil) -> OChatGatewayRequest
+        previewWidth: Int? = nil) -> AurotroneChatGatewayRequest
     {
         var params = self.sessionParams(sessionKey: sessionKey, agentID: agentID, key: "sessionKey")
         params["artifactId"] = AnyCodable(artifactId)
         if let previewWidth { params["previewWidth"] = AnyCodable(previewWidth) }
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "artifacts.download",
             params: params,
             timeoutMs: self.defaultTimeoutMs)
@@ -159,11 +159,11 @@ public enum OChatGatewayRequests {
         sessionKey: String,
         fallbackAgentID: String?,
         includeSessionKey: Bool = false,
-        includeModels: Bool = true) -> OChatGatewayRequest
+        includeModels: Bool = true) -> AurotroneChatGatewayRequest
     {
         var params: [String: AnyCodable] = [:]
         self.add(
-            OChatSessionKey.agentID(from: sessionKey) ?? fallbackAgentID,
+            AurotroneChatSessionKey.agentID(from: sessionKey) ?? fallbackAgentID,
             to: &params,
             key: "agentId")
         if includeSessionKey {
@@ -172,18 +172,18 @@ public enum OChatGatewayRequests {
         if !includeModels {
             params["includeModels"] = AnyCodable(false)
         }
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "chat.metadata",
             params: params,
             timeoutMs: self.defaultTimeoutMs)
     }
 
-    public static func questionList() -> OChatGatewayRequest {
-        OChatGatewayRequest(method: "question.list", timeoutMs: self.defaultTimeoutMs)
+    public static func questionList() -> AurotroneChatGatewayRequest {
+        AurotroneChatGatewayRequest(method: "question.list", timeoutMs: self.defaultTimeoutMs)
     }
 
-    public static func questionGet(id: String) -> OChatGatewayRequest {
-        OChatGatewayRequest(
+    public static func questionGet(id: String) -> AurotroneChatGatewayRequest {
+        AurotroneChatGatewayRequest(
             method: "question.get",
             params: ["id": AnyCodable(id)],
             timeoutMs: self.defaultTimeoutMs)
@@ -192,21 +192,21 @@ public enum OChatGatewayRequests {
     public static func resolveQuestion(
         id: String,
         answers: [String: [String]],
-        secretStoreAllowedHosts: [String]? = nil) -> OChatGatewayRequest
+        secretStoreAllowedHosts: [String]? = nil) -> AurotroneChatGatewayRequest
     {
         var params: [String: AnyCodable] = [
             "id": AnyCodable(id),
             "answers": AnyCodable(["answers": answers]),
         ]
         params["secretStoreAllowedHosts"] = secretStoreAllowedHosts.map(AnyCodable.init)
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "question.resolve",
             params: params,
             timeoutMs: self.mutationTimeoutMs)
     }
 
-    public static func cancelQuestion(id: String) -> OChatGatewayRequest {
-        OChatGatewayRequest(
+    public static func cancelQuestion(id: String) -> AurotroneChatGatewayRequest {
+        AurotroneChatGatewayRequest(
             method: "question.resolve",
             params: [
                 "id": AnyCodable(id),
@@ -227,7 +227,7 @@ public enum OChatGatewayRequests {
         includeDerivedTitles: Bool = false,
         offset: Int? = nil,
         configuredAgentsOnly: Bool? = nil,
-        timeoutMs: Double = 15000) -> OChatGatewayRequest
+        timeoutMs: Double = 15000) -> AurotroneChatGatewayRequest
     {
         var params: [String: AnyCodable] = [
             "includeGlobal": AnyCodable(includeGlobal),
@@ -244,20 +244,20 @@ public enum OChatGatewayRequests {
         if archived {
             params["archived"] = AnyCodable(true)
         }
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "sessions.list",
             params: params,
             timeoutMs: timeoutMs)
     }
 
-    public static func sessionGroupsList() -> OChatGatewayRequest {
-        OChatGatewayRequest(
+    public static func sessionGroupsList() -> AurotroneChatGatewayRequest {
+        AurotroneChatGatewayRequest(
             method: "sessions.groups.list",
             timeoutMs: self.defaultTimeoutMs)
     }
 
-    public static func sessionGroupsPut(names: [String]) -> OChatGatewayRequest {
-        OChatGatewayRequest(
+    public static func sessionGroupsPut(names: [String]) -> AurotroneChatGatewayRequest {
+        AurotroneChatGatewayRequest(
             method: "sessions.groups.put",
             params: ["names": AnyCodable(names)],
             timeoutMs: self.mutationTimeoutMs)
@@ -265,9 +265,9 @@ public enum OChatGatewayRequests {
 
     public static func sessionGroupsRename(
         name: String,
-        to: String) -> OChatGatewayRequest
+        to: String) -> AurotroneChatGatewayRequest
     {
-        OChatGatewayRequest(
+        AurotroneChatGatewayRequest(
             method: "sessions.groups.rename",
             params: [
                 "name": AnyCodable(name),
@@ -276,8 +276,8 @@ public enum OChatGatewayRequests {
             timeoutMs: self.mutationTimeoutMs)
     }
 
-    public static func sessionGroupsDelete(name: String) -> OChatGatewayRequest {
-        OChatGatewayRequest(
+    public static func sessionGroupsDelete(name: String) -> AurotroneChatGatewayRequest {
+        AurotroneChatGatewayRequest(
             method: "sessions.groups.delete",
             params: ["name": AnyCodable(name)],
             timeoutMs: self.mutationTimeoutMs)
@@ -291,7 +291,7 @@ public enum OChatGatewayRequests {
         worktree: Bool?,
         worktreeBaseRef: String? = nil,
         category: String? = nil,
-        cwd: String? = nil) -> OChatGatewayRequest
+        cwd: String? = nil) -> AurotroneChatGatewayRequest
     {
         var params = ["key": AnyCodable(key)]
         self.add(cwd, to: &params, key: "cwd")
@@ -301,7 +301,7 @@ public enum OChatGatewayRequests {
         self.add(parentSessionKey, to: &params, key: "parentSessionKey", trim: false)
         params["worktree"] = worktree.map(AnyCodable.init)
         self.add(worktreeBaseRef, to: &params, key: "worktreeBaseRef")
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "sessions.create",
             params: params,
             timeoutMs: self.mutationTimeoutMs)
@@ -311,11 +311,11 @@ public enum OChatGatewayRequests {
         sessionKey: String,
         agentID: String?,
         runID: String,
-        requestTimeoutMs: Int = 10000) -> OChatGatewayRequest
+        requestTimeoutMs: Int = 10000) -> AurotroneChatGatewayRequest
     {
         var params = self.sessionParams(sessionKey: sessionKey, agentID: agentID, key: "sessionKey")
         params["runId"] = AnyCodable(runID)
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "chat.abort",
             params: params,
             timeoutMs: Double(requestTimeoutMs))
@@ -324,13 +324,13 @@ public enum OChatGatewayRequests {
     public static func patchSessionSettings(
         sessionKey: String,
         agentID: String?,
-        patch: OChatSessionSettingsPatch,
+        patch: AurotroneChatSessionSettingsPatch,
         supportsSessionSettingsContract: Bool,
-        supportsSessionSettingsCAS: Bool) throws -> OChatGatewayRequest
+        supportsSessionSettingsCAS: Bool) throws -> AurotroneChatGatewayRequest
     {
         guard !patch.requiresSessionSettingsContract || supportsSessionSettingsContract,
               !patch.requiresSessionSettingsCAS || supportsSessionSettingsCAS
-        else { throw OChatTransportSendError.notDispatched }
+        else { throw AurotroneChatTransportSendError.notDispatched }
         return self.patchSessionSettings(
             sessionKey: sessionKey,
             agentID: agentID,
@@ -351,16 +351,16 @@ public enum OChatGatewayRequests {
         sessionKey: String,
         agentID: String?,
         expectedSessionID: String? = nil,
-        expectedPermissionMode: OChatPermissionMode?? = nil,
-        expectedToolOverrides: OChatSessionToolOverrides?? = nil,
+        expectedPermissionMode: AurotroneChatPermissionMode?? = nil,
+        expectedToolOverrides: AurotroneChatSessionToolOverrides?? = nil,
         model: String?? = nil,
         thinkingLevel: String?? = nil,
-        fastMode: OChatFastMode?? = nil,
+        fastMode: AurotroneChatFastMode?? = nil,
         verboseLevel: String?? = nil,
-        permissionMode: OChatPermissionMode?? = nil,
-        toolOverrides: OChatSessionToolOverrides?? = nil,
+        permissionMode: AurotroneChatPermissionMode?? = nil,
+        toolOverrides: AurotroneChatSessionToolOverrides?? = nil,
         supportsSessionSettingsContract: Bool = false,
-        supportsSessionSettingsCAS: Bool = false) -> OChatGatewayRequest
+        supportsSessionSettingsCAS: Bool = false) -> AurotroneChatGatewayRequest
     {
         var params = self.sessionParams(sessionKey: sessionKey, agentID: agentID)
         params["model"] = self.patchValue(model)
@@ -376,13 +376,13 @@ public enum OChatGatewayRequests {
             params["expectedToolOverrides"] = self.patchValue(expectedToolOverrides, encode: self.toolOverridesValue)
             params["expectedPermissionMode"] = self.patchValue(expectedPermissionMode) { AnyCodable($0.rawValue) }
         }
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "sessions.patch",
             params: params,
             timeoutMs: self.mutationTimeoutMs)
     }
 
-    private static func fastModeValue(_ mode: OChatFastMode) -> AnyCodable {
+    private static func fastModeValue(_ mode: AurotroneChatFastMode) -> AnyCodable {
         switch mode {
         case .off: AnyCodable(false)
         case .on: AnyCodable(true)
@@ -391,7 +391,7 @@ public enum OChatGatewayRequests {
         }
     }
 
-    private static func toolOverridesValue(_ overrides: OChatSessionToolOverrides) -> AnyCodable {
+    private static func toolOverridesValue(_ overrides: AurotroneChatSessionToolOverrides) -> AnyCodable {
         var value: [String: AnyCodable] = [:]
         if let webSearch = overrides.webSearch {
             value["webSearch"] = AnyCodable(webSearch)
@@ -417,8 +417,8 @@ public enum OChatGatewayRequests {
         color: String?? = nil,
         pinned: Bool?,
         archived: Bool?,
-        snoozedUntil: OChatSnoozePatch? = nil,
-        unreadPatch: OChatSessionUnreadPatch?) -> OChatGatewayRequest
+        snoozedUntil: AurotroneChatSnoozePatch? = nil,
+        unreadPatch: AurotroneChatSessionUnreadPatch?) -> AurotroneChatGatewayRequest
     {
         var params = self.sessionParams(sessionKey: sessionKey, agentID: agentID)
         self.add(expectedSessionID, to: &params, key: "expectedSessionId")
@@ -446,7 +446,7 @@ public enum OChatGatewayRequests {
         case nil:
             break
         }
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "sessions.patch",
             params: params,
             timeoutMs: archived == true ? self.archiveMutationTimeoutMs : self.mutationTimeoutMs)
@@ -454,11 +454,11 @@ public enum OChatGatewayRequests {
 
     public static func deleteSession(
         sessionKey: String,
-        agentID: String?) -> OChatGatewayRequest
+        agentID: String?) -> AurotroneChatGatewayRequest
     {
         var params = self.sessionParams(sessionKey: sessionKey, agentID: agentID)
         params["deleteTranscript"] = AnyCodable(true)
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "sessions.delete",
             params: params,
             timeoutMs: self.archiveMutationTimeoutMs)
@@ -467,7 +467,7 @@ public enum OChatGatewayRequests {
     public static func forkSession(
         parentSessionKey: String,
         agentID: String?,
-        fromLastCompleted: Bool = false) -> OChatGatewayRequest
+        fromLastCompleted: Bool = false) -> AurotroneChatGatewayRequest
     {
         var params: [String: AnyCodable] = [
             "parentSessionKey": AnyCodable(parentSessionKey),
@@ -477,7 +477,7 @@ public enum OChatGatewayRequests {
             params["forkFrom"] = AnyCodable("last-completed")
         }
         self.add(agentID, to: &params, key: "agentId")
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "sessions.create",
             params: params,
             timeoutMs: self.mutationTimeoutMs)
@@ -486,14 +486,14 @@ public enum OChatGatewayRequests {
     public static func rewindSession(
         sessionKey: String,
         agentID: String?,
-        entryId: String) -> OChatGatewayRequest
+        entryId: String) -> AurotroneChatGatewayRequest
     {
         var params = self.sessionParams(
             sessionKey: sessionKey,
             agentID: agentID,
             key: "sessionKey")
         self.add(entryId, to: &params, key: "entryId")
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "sessions.rewind",
             params: params,
             timeoutMs: self.mutationTimeoutMs)
@@ -502,14 +502,14 @@ public enum OChatGatewayRequests {
     public static func forkAtMessage(
         sessionKey: String,
         agentID: String?,
-        entryId: String) -> OChatGatewayRequest
+        entryId: String) -> AurotroneChatGatewayRequest
     {
         var params = self.sessionParams(
             sessionKey: sessionKey,
             agentID: agentID,
             key: "sessionKey")
         self.add(entryId, to: &params, key: "entryId")
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "sessions.fork",
             params: params,
             timeoutMs: self.mutationTimeoutMs)
@@ -517,13 +517,13 @@ public enum OChatGatewayRequests {
 
     public static func listSessionBranches(
         sessionKey: String,
-        agentID: String?) -> OChatGatewayRequest
+        agentID: String?) -> AurotroneChatGatewayRequest
     {
         let params = self.sessionParams(
             sessionKey: sessionKey,
             agentID: agentID,
             key: "sessionKey")
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "sessions.branches.list",
             params: params,
             timeoutMs: self.defaultTimeoutMs)
@@ -532,30 +532,30 @@ public enum OChatGatewayRequests {
     public static func switchSessionBranch(
         sessionKey: String,
         agentID: String?,
-        leafEntryId: String) -> OChatGatewayRequest
+        leafEntryId: String) -> AurotroneChatGatewayRequest
     {
         var params = self.sessionParams(
             sessionKey: sessionKey,
             agentID: agentID,
             key: "sessionKey")
         self.add(leafEntryId, to: &params, key: "leafEntryId")
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "sessions.branches.switch",
             params: params,
             timeoutMs: self.mutationTimeoutMs)
     }
 
-    public static func subscribeSessions(timeoutMs: Double = 10000) -> OChatGatewayRequest {
-        OChatGatewayRequest(
+    public static func subscribeSessions(timeoutMs: Double = 10000) -> AurotroneChatGatewayRequest {
+        AurotroneChatGatewayRequest(
             method: "sessions.subscribe",
             timeoutMs: timeoutMs)
     }
 
     public static func setSessionObserverVisibility(
         _ visible: Bool,
-        timeoutMs: Double = 10000) -> OChatGatewayRequest
+        timeoutMs: Double = 10000) -> AurotroneChatGatewayRequest
     {
-        OChatGatewayRequest(
+        AurotroneChatGatewayRequest(
             method: "sessions.observer.visibility",
             params: ["visible": AnyCodable(visible)],
             timeoutMs: timeoutMs)
@@ -563,9 +563,9 @@ public enum OChatGatewayRequests {
 
     public static func subscribeSessionMessages(
         sessionKey: String,
-        agentID: String?) -> OChatGatewayRequest
+        agentID: String?) -> AurotroneChatGatewayRequest
     {
-        OChatGatewayRequest(
+        AurotroneChatGatewayRequest(
             method: "sessions.messages.subscribe",
             params: self.sessionParams(sessionKey: sessionKey, agentID: agentID),
             timeoutMs: self.shortTimeoutMs)
@@ -573,9 +573,9 @@ public enum OChatGatewayRequests {
 
     public static func resetSession(
         sessionKey: String,
-        agentID: String?) -> OChatGatewayRequest
+        agentID: String?) -> AurotroneChatGatewayRequest
     {
-        OChatGatewayRequest(
+        AurotroneChatGatewayRequest(
             method: "sessions.reset",
             params: self.sessionParams(sessionKey: sessionKey, agentID: agentID),
             timeoutMs: self.shortTimeoutMs)
@@ -584,18 +584,18 @@ public enum OChatGatewayRequests {
     public static func compactSession(
         sessionKey: String,
         agentID: String?,
-        maxLines: Int? = nil) -> OChatGatewayRequest
+        maxLines: Int? = nil) -> AurotroneChatGatewayRequest
     {
         var params = self.sessionParams(sessionKey: sessionKey, agentID: agentID)
         params["maxLines"] = maxLines.map(AnyCodable.init)
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "sessions.compact",
             params: params,
             timeoutMs: self.compactionTimeoutMs)
     }
 
-    public static func sessionPreview(sessionKey: String) -> OChatGatewayRequest {
-        OChatGatewayRequest(
+    public static func sessionPreview(sessionKey: String) -> AurotroneChatGatewayRequest {
+        AurotroneChatGatewayRequest(
             method: "sessions.preview",
             params: ["keys": AnyCodable([sessionKey]), "limit": AnyCodable(6), "maxChars": AnyCodable(1200)],
             timeoutMs: 4000)
@@ -604,12 +604,12 @@ public enum OChatGatewayRequests {
     public static func fullMessage(
         sessionKey: String,
         agentID: String?,
-        messageID: String) -> OChatGatewayRequest
+        messageID: String) -> AurotroneChatGatewayRequest
     {
         var params = self.sessionParams(sessionKey: sessionKey, agentID: agentID, key: "sessionKey")
         params["messageId"] = AnyCodable(messageID)
         params["maxChars"] = AnyCodable(500_000)
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "chat.message.get",
             params: params,
             timeoutMs: self.defaultTimeoutMs)
@@ -623,7 +623,7 @@ public enum OChatGatewayRequests {
         inputRunIDs: [String]? = nil,
         cursor: String? = nil,
         maxBytes: Int? = nil,
-        timeoutMs: Int? = nil) -> OChatGatewayRequest
+        timeoutMs: Int? = nil) -> AurotroneChatGatewayRequest
     {
         var params = self.sessionParams(sessionKey: sessionKey, agentID: agentID, key: "sessionKey")
         params["limit"] = limit.map(AnyCodable.init)
@@ -633,14 +633,14 @@ public enum OChatGatewayRequests {
         if let inputRunIDs, !inputRunIDs.isEmpty {
             params["inputRunIds"] = AnyCodable(inputRunIDs)
         }
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "chat.history",
             params: params,
             timeoutMs: timeoutMs.map(Double.init) ?? self.defaultTimeoutMs)
     }
 
-    public static func reactionsList(sessionKey: String, agentID: String?) -> OChatGatewayRequest {
-        OChatGatewayRequest(
+    public static func reactionsList(sessionKey: String, agentID: String?) -> AurotroneChatGatewayRequest {
+        AurotroneChatGatewayRequest(
             method: "session.reactions.list",
             params: self.sessionParams(sessionKey: sessionKey, agentID: agentID, key: "sessionKey"),
             timeoutMs: self.defaultTimeoutMs)
@@ -651,27 +651,27 @@ public enum OChatGatewayRequests {
         agentID: String?,
         messageID: String,
         emoji: String,
-        remove: Bool) -> OChatGatewayRequest
+        remove: Bool) -> AurotroneChatGatewayRequest
     {
         var params = self.sessionParams(sessionKey: sessionKey, agentID: agentID, key: "sessionKey")
         params["messageId"] = AnyCodable(messageID)
         params["emoji"] = AnyCodable(emoji)
         params["remove"] = AnyCodable(remove)
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "session.reactions.set",
             params: params,
             timeoutMs: self.defaultTimeoutMs)
     }
 
     /// Replaces the set of sessions whose PRs this connection watches (src/gateway/server-methods/control-ui.ts).
-    public static func sessionPullRequestsSubscribe(sessionKeys: [String]) -> OChatGatewayRequest {
-        OChatGatewayRequest(
+    public static func sessionPullRequestsSubscribe(sessionKeys: [String]) -> AurotroneChatGatewayRequest {
+        AurotroneChatGatewayRequest(
             method: "controlUi.sessionPullRequests.subscribe",
             params: ["sessionKeys": AnyCodable(sessionKeys)],
             timeoutMs: self.defaultTimeoutMs)
     }
 
-    public static func progressCardGet(sessionKey: String, agentID: String?) -> OChatGatewayRequest {
+    public static func progressCardGet(sessionKey: String, agentID: String?) -> AurotroneChatGatewayRequest {
         self.progressCardRequest("progressCard.get", sessionKey: sessionKey, agentID: agentID)
     }
 
@@ -679,7 +679,7 @@ public enum OChatGatewayRequests {
     public static func progressCardClear(
         sessionKey: String,
         agentID: String?,
-        expectedRevision: Int) -> OChatGatewayRequest
+        expectedRevision: Int) -> AurotroneChatGatewayRequest
     {
         self.progressCardRequest(
             "progressCard.put",
@@ -691,7 +691,7 @@ public enum OChatGatewayRequests {
     public static func progressCardRefresh(
         sessionKey: String,
         agentID: String?,
-        idempotencyKey: String) -> OChatGatewayRequest
+        idempotencyKey: String) -> AurotroneChatGatewayRequest
     {
         self.progressCardRequest(
             "progressCard.refresh",
@@ -704,9 +704,9 @@ public enum OChatGatewayRequests {
         _ method: String,
         sessionKey: String,
         agentID: String?,
-        extra: [String: AnyCodable] = [:]) -> OChatGatewayRequest
+        extra: [String: AnyCodable] = [:]) -> AurotroneChatGatewayRequest
     {
-        let target = OChatSessionTarget.resolve(
+        let target = AurotroneChatSessionTarget.resolve(
             sessionKey,
             selectedAgentID: nil,
             overrideAgentID: agentID,
@@ -714,10 +714,10 @@ public enum OChatGatewayRequests {
         var params = extra
         params["sessionKey"] = AnyCodable(target.sessionKey)
         // Released gateways reject extra fields; qualified keys already carry their owner.
-        if target.agentID != OChatSessionKey.agentID(from: target.sessionKey)?.lowercased() {
+        if target.agentID != AurotroneChatSessionKey.agentID(from: target.sessionKey)?.lowercased() {
             self.add(target.agentID, to: &params, key: "agentId")
         }
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: method,
             params: params,
             timeoutMs: self.defaultTimeoutMs)
@@ -725,17 +725,17 @@ public enum OChatGatewayRequests {
 
     public static func commandsList(
         sessionKey: String?,
-        fallbackAgentID: String?) -> OChatGatewayRequest
+        fallbackAgentID: String?) -> AurotroneChatGatewayRequest
     {
         var params: [String: AnyCodable] = [
             "scope": AnyCodable("text"),
             "includeArgs": AnyCodable(true),
         ]
         self.add(
-            sessionKey.flatMap(OChatSessionKey.agentID) ?? fallbackAgentID,
+            sessionKey.flatMap(AurotroneChatSessionKey.agentID) ?? fallbackAgentID,
             to: &params,
             key: "agentId")
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "commands.list",
             params: params,
             timeoutMs: self.defaultTimeoutMs)
@@ -745,18 +745,18 @@ public enum OChatGatewayRequests {
         sessionKey: String,
         agentID: String?,
         expectedSessionRoutingContract: String?,
-        expectedSessionSettings: OChatSessionSettingsExpectation? = nil,
+        expectedSessionSettings: AurotroneChatSessionSettingsExpectation? = nil,
         supportsSessionSettingsCAS: Bool = false,
-        queueMode: OChatQueueMode? = nil,
+        queueMode: AurotroneChatQueueMode? = nil,
         message: String,
         thinking: String?,
         idempotencyKey: String,
-        attachments: [OChatAttachmentPayload],
+        attachments: [AurotroneChatAttachmentPayload],
         useTalkSettings: Bool = false,
         runTimeoutMs: Int? = nil,
         requestTimeoutMs: Int? = nil,
         replyToId: String? = nil,
-        mentions: [OChatHumanMention] = []) -> OChatGatewayRequest
+        mentions: [AurotroneChatHumanMention] = []) -> AurotroneChatGatewayRequest
     {
         var params: [String: AnyCodable] = [
             "sessionKey": AnyCodable(sessionKey),
@@ -796,13 +796,13 @@ public enum OChatGatewayRequests {
             }
             params["attachments"] = AnyCodable(encoded)
         }
-        return OChatGatewayRequest(
+        return AurotroneChatGatewayRequest(
             method: "chat.send",
             params: params,
             timeoutMs: Double(requestTimeoutMs ?? self.sendTimeoutMs(attachments)))
     }
 
-    private static func sendTimeoutMs(_ attachments: [OChatAttachmentPayload]) -> Int {
+    private static func sendTimeoutMs(_ attachments: [AurotroneChatAttachmentPayload]) -> Int {
         // Admission includes audio transcription; zero waits until the
         // captured connection closes, the caller cancels, or the ACK arrives.
         if attachments.contains(where: { $0.mimeType.lowercased().hasPrefix("audio/") }) { return 0 }
@@ -814,9 +814,9 @@ public enum OChatGatewayRequests {
     public static func agentWait(
         runID: String,
         timeoutMs: Int,
-        requestGraceMs: Int = 5000) -> OChatGatewayRequest
+        requestGraceMs: Int = 5000) -> AurotroneChatGatewayRequest
     {
-        OChatGatewayRequest(
+        AurotroneChatGatewayRequest(
             method: "agent.wait",
             params: [
                 "runId": AnyCodable(runID),
@@ -825,8 +825,8 @@ public enum OChatGatewayRequests {
             timeoutMs: Double(timeoutMs + requestGraceMs))
     }
 
-    public static func health(timeoutMs: Int) -> OChatGatewayRequest {
-        OChatGatewayRequest(
+    public static func health(timeoutMs: Int) -> AurotroneChatGatewayRequest {
+        AurotroneChatGatewayRequest(
             method: "health",
             timeoutMs: Double(max(1, timeoutMs)))
     }
@@ -863,7 +863,7 @@ public enum OChatGatewayRequests {
 
 extension GatewayNodeSession {
     public func request(
-        _ request: OChatGatewayRequest,
+        _ request: AurotroneChatGatewayRequest,
         ifCurrentRoute expectedRoute: GatewayNodeSessionRoute? = nil,
         distinguishPreDispatchRouteChange: Bool = false,
         reportSocketLoss: Bool = false) async throws -> Data

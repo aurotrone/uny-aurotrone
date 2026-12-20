@@ -4,11 +4,11 @@ import { uniqueStrings } from "@aurotrone/normalization-core/string-normalizatio
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import {
-  openOAgentDatabase,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { supportsOAgentDatabaseExecution } from "../../state/o-agent-execution.js";
+  openAurotroneAgentDatabase,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { supportsAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
 import { invalidateSessionBranchCache } from "./session-accessor.sqlite-branches.js";
 import {
   runSqliteSessionDeletionTransaction,
@@ -278,8 +278,8 @@ export async function mutateSqliteSessionAtMessage(
     ...(params.storePath ? { storePath: params.storePath } : {}),
   });
   const options = toDatabaseOptions(resolved);
-  if (isMainThread && supportsOAgentDatabaseExecution(options)) {
-    const pathname = resolveOAgentSqlitePath(options);
+  if (isMainThread && supportsAurotroneAgentDatabaseExecution(options)) {
+    const pathname = resolveAurotroneAgentSqlitePath(options);
     const source = readDatabasePathIdentitySync(pathname);
     const env = captureSessionTranscriptStorageEnvironment(resolved.env ?? process.env);
     const selection =
@@ -312,7 +312,7 @@ export async function mutateSqliteSessionAtMessage(
       selection?.release();
     }
   }
-  const database = openOAgentDatabase(toDatabaseOptions(resolved));
+  const database = openAurotroneAgentDatabase(toDatabaseOptions(resolved));
   const preparedEntry = readSessionEntryRow(database, sourceKey)?.entry;
   const preparedExpectedState =
     expectedState ??
@@ -444,7 +444,7 @@ function mutatePreparedSqliteSessionAtMessage(
 }
 
 export function mutateSqliteSessionAtMessageInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   resolved: ResolvedSqliteScope,
   params: SessionMessageCutIntent,
   projection?: {

@@ -6,7 +6,7 @@ import {
   desktopProofTestReport,
   withDesktopProofCleanup,
 } from "../../scripts/lib/desktop-resize-proof.mts";
-import { testing, type GatewayReadinessDiagnostic } from "../helpers/o-test-instance.ts";
+import { testing, type GatewayReadinessDiagnostic } from "../helpers/aurotrone-test-instance.ts";
 const processState = () =>
   Object.assign(new EventEmitter(), {
     pid: 12345,

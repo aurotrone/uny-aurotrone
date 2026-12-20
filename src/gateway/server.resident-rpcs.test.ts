@@ -6,8 +6,8 @@ import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js"
 import * as sessionReaders from "../config/sessions/session-transcript-worker-resources.js";
 import { stopCronMaintenance } from "../cron/maintenance.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import * as stateRead from "../state/o-state-db-readonly.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import * as stateRead from "../state/aurotrone-state-db-readonly.js";
 import * as maintenanceRuntime from "./server-maintenance.js";
 import * as backgroundHealth from "./server/health-refresh-admission.js";
 import { watchRowFacts } from "./session-row-projection.read-fixture.test-support.js";
@@ -87,7 +87,7 @@ it("returns passive health, clean session descriptions, and PR subscription ackn
     sessionChanges.emit({
       agentId: "main",
       sessionKey: otherKey,
-      storePath: resolveOAgentSqlitePath({ agentId: "main" }),
+      storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
       factsInvalidated: true,
     });
     const dirtyDescribe = rpcReq(ws, "sessions.describe", { key: otherKey }, signal);
@@ -142,9 +142,9 @@ it("returns passive health, clean session descriptions, and PR subscription ackn
     const readingGate = createEnteredGate();
     let probeStarted = false;
     let readBeforeProbe = false;
-    const execute = stateRead.executeExistingOStateRead;
+    const execute = stateRead.executeExistingAurotroneStateRead;
     const read = vi
-      .spyOn(stateRead, "executeExistingOStateRead")
+      .spyOn(stateRead, "executeExistingAurotroneStateRead")
       .mockImplementation(async (...args) => {
         if (args[1].type === "channelIngress.health") {
           readBeforeProbe ||= !probeStarted;

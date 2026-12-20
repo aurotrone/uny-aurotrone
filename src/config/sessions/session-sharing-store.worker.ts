@@ -15,13 +15,13 @@ import type { SqliteWorkerDatabaseContext } from "../../infra/sqlite-worker-data
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import { deferSqliteWorkerCommitReceipt } from "../../infra/sqlite-worker-operation-admission.js";
 import { captureSessionRowChanges } from "../../sessions/session-row-changes.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import {
-  getOAgentDatabaseIfOpen,
-  resolveOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
-import type { AgentDatabaseAdmissionRestriction } from "../../state/o-agent-execution-domain.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../../state/o-state-db-contract.js";
+  getAurotroneAgentDatabaseIfOpen,
+  resolveAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
+import type { AgentDatabaseAdmissionRestriction } from "../../state/aurotrone-agent-execution-domain.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../../state/aurotrone-state-db-contract.js";
 import type { SessionAccessScope } from "./session-accessor.sqlite-contract.js";
 import { updatePreparedSessionProfileInvolvement } from "./session-accessor.sqlite-involvement.worker.js";
 import { assignSessionOwner } from "./session-accessor.sqlite-owner.js";
@@ -61,7 +61,7 @@ export function bindSqliteWorkerBackend(
   },
 ): SqliteWorkerBackend<SessionSharingWorkerOperations> {
   const db = context.database;
-  const source = readOAgentDatabaseIdentity({ db });
+  const source = readAurotroneAgentDatabaseIdentity({ db });
   let categoryPlan:
     | {
         from: string;
@@ -70,7 +70,7 @@ export function bindSqliteWorkerBackend(
       }
     | undefined;
   const workerDatabase = (scope: SessionAccessScope) => {
-    const database = getOAgentDatabaseIfOpen(toDatabaseOptions(resolveSqliteScope(scope)));
+    const database = getAurotroneAgentDatabaseIfOpen(toDatabaseOptions(resolveSqliteScope(scope)));
     if (!database || database.db !== db || database.path !== context.databasePath) {
       throw new Error("Session collaboration write lost its physical store owner");
     }
@@ -79,11 +79,11 @@ export function bindSqliteWorkerBackend(
   return bindSqliteWorkerDatabase<SessionSharingWorkerOperations>(db, {
     execute(command) {
       const scope = { ...command.input.scope };
-      const target = resolveOAgentSqlitePath(toDatabaseOptions(resolveSqliteScope(scope)));
+      const target = resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolveSqliteScope(scope)));
       const sameOwner = sqlPublicationAnchor(db).location()
         ? readDatabasePathIdentitySync(target).canonicalPath === context.databasePath
         : target === context.databasePath &&
-          getOAgentDatabaseIfOpen(toDatabaseOptions(resolveSqliteScope(scope)))?.db === db;
+          getAurotroneAgentDatabaseIfOpen(toDatabaseOptions(resolveSqliteScope(scope)))?.db === db;
       if (!sameOwner) {
         throw new Error("Session collaboration target changed its database owner");
       }

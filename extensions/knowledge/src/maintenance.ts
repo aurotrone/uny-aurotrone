@@ -1,5 +1,5 @@
-import type { PluginServiceSchedulerV1 } from "o/plugin-sdk/plugin-entry";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { Check } from "typebox/value";
 import { nextRun, parseCron, type Cron } from "./cron.js";
 import {

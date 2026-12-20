@@ -2,8 +2,8 @@ import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
   runUtf8CommandWithTimeout,
-} from "o/plugin-sdk/process-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   legacyMemorySchemaError,
   memoryAgentPredicate,

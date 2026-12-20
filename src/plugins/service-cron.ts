@@ -4,10 +4,10 @@ import type { GatewayCronServiceContract } from "../gateway/server-cron-contract
 import type { GatewayContextResolver } from "../gateway/server-methods/types.js";
 import type { PluginRuntimeCapabilityLease } from "./capability-lease.js";
 import type { PluginHookGatewayCronService } from "./hook-gateway.types.js";
-import type { OPluginServiceContext } from "./plugin-registration.types.js";
+import type { AurotronePluginServiceContext } from "./plugin-registration.types.js";
 
 type PluginServiceCron = NonNullable<
-  ReturnType<NonNullable<OPluginServiceContext["getCron"]>>
+  ReturnType<NonNullable<AurotronePluginServiceContext["getCron"]>>
 >;
 
 export type PluginServiceCronHost = Pick<

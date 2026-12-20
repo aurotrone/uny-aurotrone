@@ -30,7 +30,7 @@ export const runNodeSourceRoots = [
 ];
 export const runNodeConfigFiles = ["tsconfig.json", "package.json", "tsdown.config.ts"];
 export const runNodeWatchedPaths = [...runNodeSourceRoots, ...runNodeConfigFiles];
-export const extensionRestartMetadataFiles = new Set(["o.plugin.json", "package.json"]);
+export const extensionRestartMetadataFiles = new Set(["aurotrone.plugin.json", "package.json"]);
 
 const ignoredRunNodeRepoPathPatterns = [
   /^extensions\/[^/]+\/src\/host\/.+\/\.bundle\.hash$/u,

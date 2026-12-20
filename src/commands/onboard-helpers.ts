@@ -16,7 +16,7 @@ import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
 import { resolveConfigPath, resolveStateDir } from "../config/paths.js";
 import { resolveSessionTranscriptsDirForAgent } from "../config/sessions/paths.js";
 import type { OptionalBootstrapFileName } from "../config/types.agent-defaults.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeControlUiBasePath } from "../gateway/control-ui-shared.js";
 import { isInvalidGatewaySecret } from "../gateway/known-weak-gateway-secrets.js";
 import { probeGateway, type GatewayProbeResult } from "../gateway/probe.js";
@@ -48,7 +48,7 @@ export function guardCancel<T>(
   return value;
 }
 
-export function summarizeExistingConfig(config: OConfig): string {
+export function summarizeExistingConfig(config: AurotroneConfig): string {
   const rows: string[] = [];
   const defaults = config.agents?.defaults;
   if (defaults?.workspace) {
@@ -72,7 +72,7 @@ export function summarizeExistingConfig(config: OConfig): string {
   return rows.length ? rows.join("\n") : "No key settings detected.";
 }
 
-function summarizeGatewayConfig(config: OConfig): string | null {
+function summarizeGatewayConfig(config: AurotroneConfig): string | null {
   const gateway = config.gateway;
   if (
     !gateway?.mode &&
@@ -143,9 +143,9 @@ export async function printWizardHeader(runtime: RuntimeEnv): Promise<void> {
 }
 
 export function applyWizardMetadata(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: { command: string; mode: OnboardMode },
-): OConfig {
+): AurotroneConfig {
   const commit =
     normalizeOptionalString(process.env.GIT_COMMIT) ?? normalizeOptionalString(process.env.GIT_SHA);
   return {
@@ -178,8 +178,8 @@ export function formatControlUiSshHint(params: {
     "BYOH note: lan, tailnet, and custom bind are currently IPv4-only.",
     "If your host is IPv6-only, use an IPv4 sidecar or proxy in front of the Gateway.",
     "Docs:",
-    "https://docs.o.ai/gateway/remote",
-    "https://docs.o.ai/web/control-ui",
+    "https://docs.aurotrone.ai/gateway/remote",
+    "https://docs.aurotrone.ai/web/control-ui",
   ].join("\n");
 }
 
@@ -271,7 +271,7 @@ function throwIfResetFailed(failures: string[]): void {
 
 type OnboardingGatewayProbeParams = {
   url: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   originScopedDeviceAuth?: boolean;
   configuredRemote?: boolean;
   token?: string;
@@ -353,7 +353,7 @@ export async function probeGatewayConfiguredModel(
     return "reachable-unverified";
   }
   try {
-    const config = configCandidate as OConfig;
+    const config = configCandidate as AurotroneConfig;
     const model = resolveAgentEffectiveModelPrimary(config, resolveDefaultAgentId(config));
     return model ? "configured" : "missing-configured-model";
   } catch {

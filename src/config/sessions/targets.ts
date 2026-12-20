@@ -14,15 +14,15 @@ import {
   normalizeAgentIdStrict,
 } from "../../routing/session-key.js";
 import {
-  includesOAgentDatabasePath,
-  isSameOAgentDatabasePath,
-} from "../../state/o-agent-db.paths.js";
+  includesAurotroneAgentDatabasePath,
+  isSameAurotroneAgentDatabasePath,
+} from "../../state/aurotrone-agent-db.paths.js";
 import {
   resolveSessionStoreCompatibilityAgentId,
   tryResolveLegacyCompatibilityAgentId,
 } from "../legacy.default-agent-owner.js";
 import { resolveStateDir } from "../paths.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { resolveAgentsDirFromSessionStorePath, resolveSessionStorePathCore } from "./paths.js";
 import {
   listSqliteTargetCandidatePathsForSessionStorePath,
@@ -87,7 +87,7 @@ export type SessionStoreTargetReadOptions = {
 };
 
 export function resolveConfiguredSessionStoreTargets(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   readPaths?: CapturedSessionStorePaths,
 ): SessionStoreTarget[] {
@@ -98,7 +98,7 @@ export function resolveConfiguredSessionStoreTargets(
 }
 
 function resolveSessionStoreDiscoveryState(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: SessionStoreTargetReadOptions & {
     agentIds?: ReadonlySet<string>;
     fixedStoreAgentIds?: ReadonlySet<string>;
@@ -144,7 +144,7 @@ function resolveSessionStoreDiscoveryState(
 }
 
 export function resolveAllAgentSessionStoreTargetsSync(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: {
     env?: NodeJS.ProcessEnv;
     agentIds?: ReadonlySet<string>;
@@ -161,7 +161,7 @@ export function resolveAllAgentSessionStoreTargetsSync(
 }
 
 export function resolveAllAgentSessionStoreCandidateTargetsSync(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: {
     env?: NodeJS.ProcessEnv;
     registeredDatabases?: SessionStoreRegistryRead;
@@ -175,7 +175,7 @@ export function resolveAllAgentSessionStoreCandidateTargetsSync(
 }
 
 function resolveAllAgentSessionStoreTargets(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: NonNullable<Parameters<typeof resolveAllAgentSessionStoreTargetsSync>[1]>,
   recoveryCandidates: boolean,
 ): SessionStoreTarget[] {
@@ -283,7 +283,7 @@ export type ExistingAgentSessionStoreTargetResolver = (
 ) => SessionStoreTarget[];
 
 export function resolveAgentSessionStoreTargetsSync(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   params: Pick<SessionStoreTargetReadOptions, "env" | "registeredDatabases" | "excludeTarget"> = {},
 ): SessionStoreTarget[] {
@@ -291,7 +291,7 @@ export function resolveAgentSessionStoreTargetsSync(
 }
 
 export function resolveAgentSessionStoreTargets(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   params: SessionStoreTargetReadOptions & { sqliteOnly?: boolean },
 ): SessionStoreTarget[] {
@@ -393,7 +393,7 @@ export function resolveAgentSessionStoreTargets(
 }
 
 export function resolveConfiguredAgentDatabaseCandidatePaths(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: { env: NodeJS.ProcessEnv },
 ): string[] {
   return resolveConfiguredAgentDatabaseCandidates(cfg, params)
@@ -401,7 +401,7 @@ export function resolveConfiguredAgentDatabaseCandidatePaths(
 }
 
 export function resolveConfiguredAgentDatabaseCandidates(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: { env: NodeJS.ProcessEnv },
 ) {
   const nativeAgentDatabaseOwners = resolveConfiguredAgentDatabaseOwners(cfg, params.env, true);
@@ -412,7 +412,7 @@ export function resolveConfiguredAgentDatabaseCandidates(
 }
 
 function resolveConfiguredAgentDatabaseOwners(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   includeSiblings: boolean,
 ) {
@@ -444,7 +444,7 @@ export function selectConfiguredAgentDatabaseOwner(
 ): string | undefined {
   const owners = new Set(
     targets
-      .filter((target) => includesOAgentDatabasePath([target.path], pathname))
+      .filter((target) => includesAurotroneAgentDatabasePath([target.path], pathname))
       .map((target) => target.agentId),
   );
   if (owners.size > 0) {
@@ -458,12 +458,12 @@ export function selectConfiguredAgentDatabaseOwner(
     : undefined;
 }
 
-function nativeAgentDatabasePath(cfg: OConfig, agentId: string, env: NodeJS.ProcessEnv) {
-  return path.join(resolveAgentDir(cfg, agentId, env), "o-agent.sqlite");
+function nativeAgentDatabasePath(cfg: AurotroneConfig, agentId: string, env: NodeJS.ProcessEnv) {
+  return path.join(resolveAgentDir(cfg, agentId, env), "aurotrone-agent.sqlite");
 }
 
 export function assertAgentDatabaseConfiguration(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   paths: readonly string[],
   env: NodeJS.ProcessEnv,
@@ -481,7 +481,7 @@ export function assertAgentDatabaseConfiguration(
 }
 
 export function resolveConfiguredAgentDatabaseTargets(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: {
     env: NodeJS.ProcessEnv;
     registeredDatabases?: SessionStoreRegistryRead;
@@ -540,12 +540,12 @@ export function isConfiguredAgentDatabaseTarget(
         matchesAgent(target) &&
         fsSync.statSync(target.path, { throwIfNoEntry: false }) &&
         fsSync.statSync(pathname, { throwIfNoEntry: false }) &&
-        isSameOAgentDatabasePath(target.path, pathname),
+        isSameAurotroneAgentDatabasePath(target.path, pathname),
     )
   );
 }
 
-function normalizeExplicitAgentId(cfg: OConfig, requestedAgent: string): string {
+function normalizeExplicitAgentId(cfg: AurotroneConfig, requestedAgent: string): string {
   const normalized = normalizeAgentIdSelectorStrict(requestedAgent);
   if (!normalized.ok) {
     return resolveConfiguredAgentId(cfg, requestedAgent);
@@ -554,7 +554,7 @@ function normalizeExplicitAgentId(cfg: OConfig, requestedAgent: string): string 
 }
 
 export function resolveSessionStoreTargets(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   opts: SessionStoreSelectionOptions,
   params: SessionStoreTargetReadOptions & { diagnostics?: string[] } = {},
 ): SessionStoreTarget[] {

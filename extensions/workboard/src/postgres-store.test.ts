@@ -4,9 +4,9 @@ import { DatabaseSync } from "node:sqlite";
 import {
   openEngineStore,
   withEngineStoreAdmission,
-} from "o/plugin-sdk/database-engine-worker-runtime";
-import { readSqliteDatabaseWriteTokenForPath } from "o/plugin-sdk/sqlite-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
+import { readSqliteDatabaseWriteTokenForPath } from "aurotrone/plugin-sdk/sqlite-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { Client, type QueryResultRow } from "pg";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { unwrapWorkboardSqliteResult } from "./sqlite-store-errors.js";
@@ -47,7 +47,7 @@ describe.skipIf(!postgresUrl)("experimental PostgreSQL workboard admission and r
   });
 
   function databasePath(): string {
-    return path.join(tempDirs.make("o-workboard-postgres-"), "workboard.sqlite");
+    return path.join(tempDirs.make("aurotrone-workboard-postgres-"), "workboard.sqlite");
   }
 
   async function openDatabase(dbPath: string) {
@@ -249,7 +249,7 @@ describe.skipIf(!postgresUrl)("experimental PostgreSQL workboard admission and r
       using anchor = new DatabaseSync(dbPath, { readOnly: true });
       return {
         schema: anchor.prepare("SELECT type, name, sql FROM sqlite_schema ORDER BY name").all(),
-        rows: anchor.prepare("SELECT * FROM o_engine_anchor").all(),
+        rows: anchor.prepare("SELECT * FROM aurotrone_engine_anchor").all(),
         workboardTables: anchor
           .prepare(
             "SELECT name FROM sqlite_schema WHERE type = 'table' AND name LIKE 'workboard_%'",
@@ -292,7 +292,7 @@ describe.skipIf(!postgresUrl)("experimental PostgreSQL workboard admission and r
         db.prepare(
           "INSERT INTO workboard_boards (id, name, created_at, updated_at) VALUES (?, ?, ?, ?)",
         ).run("retained", "Retained board", 1, 2);
-        return String(anchor.prepare("SELECT schema FROM o_engine_anchor").get()?.schema);
+        return String(anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get()?.schema);
       } finally {
         db.close();
       }
@@ -317,7 +317,7 @@ describe.skipIf(!postgresUrl)("experimental PostgreSQL workboard admission and r
       { name: "Retained board" },
     ]);
     expect(
-      await rows(`SELECT version::integer FROM ${quoteIdentifier(schema)}.o_schema_meta`),
+      await rows(`SELECT version::integer FROM ${quoteIdentifier(schema)}.aurotrone_schema_meta`),
     ).toEqual([{ version: SCHEMA_VERSION }]);
     await (await openDatabase(dbPath)).close();
     expect(await indexRows()).toEqual(after);
@@ -329,7 +329,7 @@ describe.skipIf(!postgresUrl)("experimental PostgreSQL workboard admission and r
     const schema = opened.schema;
     await opened.close();
     await observer.query(
-      `UPDATE ${quoteIdentifier(schema)}.o_schema_meta SET version = ${SCHEMA_VERSION + 1} WHERE store = 'workboard'`,
+      `UPDATE ${quoteIdentifier(schema)}.aurotrone_schema_meta SET version = ${SCHEMA_VERSION + 1} WHERE store = 'workboard'`,
     );
     replaceAnchorForFreshAdmission(dbPath);
     expect(() => createWorkboardDatabase(dbPath, undefined, postgresInput)).toThrow(
@@ -337,7 +337,7 @@ describe.skipIf(!postgresUrl)("experimental PostgreSQL workboard admission and r
     );
     expect(
       await rows<{ version: number }>(
-        `SELECT version::integer FROM ${quoteIdentifier(schema)}.o_schema_meta WHERE store = 'workboard'`,
+        `SELECT version::integer FROM ${quoteIdentifier(schema)}.aurotrone_schema_meta WHERE store = 'workboard'`,
       ),
     ).toEqual([{ version: SCHEMA_VERSION + 1 }]);
   });
@@ -348,13 +348,13 @@ describe.skipIf(!postgresUrl)("experimental PostgreSQL workboard admission and r
     const schema = opened.schema;
     await opened.close();
     const metadata = await observer.query<{ store_id: string }>(
-      `SELECT store_id FROM ${quoteIdentifier(schema)}.o_schema_meta WHERE store = 'workboard'`,
+      `SELECT store_id FROM ${quoteIdentifier(schema)}.aurotrone_schema_meta WHERE store = 'workboard'`,
     );
     expect(metadata.rows).toHaveLength(1);
     const originalId = metadata.rows[0]!.store_id;
     const otherId = "00000000-0000-4000-8000-000000000001";
     await observer.query(
-      `UPDATE ${quoteIdentifier(schema)}.o_schema_meta SET store_id = $1 WHERE store = 'workboard'`,
+      `UPDATE ${quoteIdentifier(schema)}.aurotrone_schema_meta SET store_id = $1 WHERE store = 'workboard'`,
       [otherId],
     );
     replaceAnchorForFreshAdmission(dbPath);
@@ -363,7 +363,7 @@ describe.skipIf(!postgresUrl)("experimental PostgreSQL workboard admission and r
     );
     expect(
       await rows<{ store_id: string }>(
-        `SELECT store_id FROM ${quoteIdentifier(schema)}.o_schema_meta WHERE store = 'workboard'`,
+        `SELECT store_id FROM ${quoteIdentifier(schema)}.aurotrone_schema_meta WHERE store = 'workboard'`,
       ),
     ).toEqual([{ store_id: otherId }]);
   });

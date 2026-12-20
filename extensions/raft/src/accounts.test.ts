@@ -1,5 +1,5 @@
-import type { ChannelSetupInput } from "o/plugin-sdk/channel-setup";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { ChannelSetupInput } from "aurotrone/plugin-sdk/channel-setup";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, describe, expect, it } from "vitest";
 import { listRaftAccountIds, resolveRaftAccount } from "./accounts.js";
 import { raftChannelConfigSchema } from "./config-schema.js";
@@ -34,7 +34,7 @@ describe("Raft account resolution", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(listRaftAccountIds(cfg)).toEqual(["default", "support"]);
     expect(resolveRaftAccount({ cfg })).toMatchObject({
@@ -56,14 +56,14 @@ describe("Raft account resolution", () => {
           profile: "configured-profile",
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(resolveRaftAccount({ cfg }).profile).toBe("configured-profile");
   });
 
   it("keeps named account setup scoped to that account", () => {
     const next = raftSetupPlugin.setupContract!.applyAccountConfig({
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       accountId: "support",
       input: {
         profile: "support-profile",

@@ -25,7 +25,7 @@ import {
   captureSessionControllerSettlement,
 } from "../../sessions/session-controller.lifecycle.js";
 import type { UserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import { gatewayConnect, gatewayProfile } from "../server/client-fixtures.test-support.js";
@@ -48,7 +48,7 @@ export function setClientProfile(
 
 export function setNativeIosClient(client: GatewayClient) {
   client.connect.client = {
-    id: "o-ios",
+    id: "aurotrone-ios",
     version: "test",
     platform: "ios",
     mode: "ui",
@@ -83,7 +83,7 @@ export function useBrowserFollowupFixture() {
       await loadOrCreateProcessDeviceIdentityAsync();
     }
     const active = options.active !== false;
-    const storePath = path.join(temporaryDirs.make("o-chat-custody-"), "sessions.json");
+    const storePath = path.join(temporaryDirs.make("aurotrone-chat-custody-"), "sessions.json");
     testState.sessionStorePath = storePath;
     const memoryIncognito = options.storage === "memory";
     const scope = {
@@ -120,7 +120,7 @@ export function useBrowserFollowupFixture() {
       }
     };
     if (memoryIncognito) {
-      scope.storePath = resolveIncognitoOAgentSqlitePath({ agentId: scope.agentId });
+      scope.storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: scope.agentId });
       await withSessionActorStorage(
         scope,
         {

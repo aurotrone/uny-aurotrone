@@ -39,7 +39,7 @@ function storeWith(profileId: string, overrides: Partial<OAuthCredential>): Auth
 }
 
 const oauthRef = {
-  source: "o-credentials",
+  source: "aurotrone-credentials",
   provider: "openai-codex",
   id: "0123456789abcdef0123456789abcdef",
 } as const;
@@ -91,7 +91,7 @@ describe("stale OAuth profile shadow doctor repair", () => {
 
   beforeEach(async () => {
     clearRuntimeAuthProfileStoreSnapshots();
-    tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-stale-oauth-shadow-"));
+    tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-stale-oauth-shadow-"));
     stateDir = path.join(tempRoot, "state");
     childAgentDir = path.join(stateDir, "agents", "telegram", "agent");
     now = Date.now();

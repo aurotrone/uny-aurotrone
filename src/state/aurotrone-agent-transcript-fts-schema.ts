@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { assertSqliteSchemaContains } from "../infra/sqlite-schema-contract.js";
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
-import { DEPLOYED_FTS_ROWS_SCHEMA } from "./o-agent-transcript-fts-schema-source.js";
+import { DEPLOYED_FTS_ROWS_SCHEMA } from "./aurotrone-agent-transcript-fts-schema-source.js";
 
 const RETIRED_FTS_ROWS = "session_transcript_fts_rows_legacy22";
 

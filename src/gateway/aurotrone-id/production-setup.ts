@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
-import type { OIdAccount } from "./auro-store.js";
+import type { AurotroneIdAccount } from "./auro-store.js";
 import type { BindingApproval } from "./joint-binding.js";
 import { ownerScopeDigest } from "./live-authority-inventory.js";
 import type {
@@ -44,7 +44,7 @@ export function createProductionSetup(
   domain: string,
   live: () => Live | undefined,
 ) {
-  const accounts = new WeakMap<object, Pick<OIdAccount, "sub" | "exp">>();
+  const accounts = new WeakMap<object, Pick<AurotroneIdAccount, "sub" | "exp">>();
   let attempt: Attempt | undefined;
   let confirming = false;
   let confirmed: { auroId: string; code: string; assertCurrent: () => void } | undefined;
@@ -86,7 +86,7 @@ export function createProductionSetup(
       return null;
     },
     api: {
-      signedIn(connection: AbortSignal, { sub, exp }: OIdAccount) {
+      signedIn(connection: AbortSignal, { sub, exp }: AurotroneIdAccount) {
         accounts.set(connection, { sub, exp });
       },
       async run(connection: AbortSignal, raw: unknown, guard: () => void) {

@@ -1,40 +1,40 @@
-import { resolveSessionAgentIdStrict } from "o/plugin-sdk/agent-scope-runtime";
+import { resolveSessionAgentIdStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
 import {
   readSessionResetRecallCutoff,
   loadArchivedSessionsAsync,
   loadMemorySearchSessionStore,
   parseUsageCountedSessionIdFromFileName,
-} from "o/plugin-sdk/memory-core-host-engine-sessions";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-sessions";
 import {
   resolveCanonicalMainSessionKey,
-  type OConfig,
-} from "o/plugin-sdk/memory-core-host-runtime-core";
-import type { MemorySearchResult } from "o/plugin-sdk/memory-core-host-runtime-files";
-import type { OPluginToolContext } from "o/plugin-sdk/plugin-entry";
-import { resolveStorePath } from "o/plugin-sdk/session-store-paths";
-import { sessionDeliveryOrigin } from "o/plugin-sdk/session-store-runtime";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+import type { MemorySearchResult } from "aurotrone/plugin-sdk/memory-core-host-runtime-files";
+import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-paths";
+import { sessionDeliveryOrigin } from "aurotrone/plugin-sdk/session-store-runtime";
 import {
   extractTranscriptIdentityFromSessionsMemoryHit,
   resolveTranscriptStemToSessionKeys,
-} from "o/plugin-sdk/session-transcript-hit";
+} from "aurotrone/plugin-sdk/session-transcript-hit";
 import {
   createAgentToAgentPolicy,
   createSessionVisibilityGuard,
   resolveEffectiveSessionToolsVisibility,
   resolveSandboxSessionToolsVisibility,
-} from "o/plugin-sdk/session-visibility";
-import { normalizeOptionalLowercaseString as normalizeAgentIdForCompare } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-visibility";
+import { normalizeOptionalLowercaseString as normalizeAgentIdForCompare } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { isActiveMemoryRecallSessionKey } from "./active-memory-recall-session.js";
 import {
   readSessionArchiveReasonFromHitPath,
   type SessionResetRecallCutoff,
 } from "./session-reset-recall-metadata.js";
 
-function isGlobalSessionKeyForSharedScope(cfg: OConfig, key: string): boolean {
+function isGlobalSessionKeyForSharedScope(cfg: AurotroneConfig, key: string): boolean {
   return cfg.session?.scope === "global" && key.trim().toLowerCase() === "global";
 }
 
-type ConversationRecallContext = NonNullable<OPluginToolContext["conversationRecall"]>;
+type ConversationRecallContext = NonNullable<AurotronePluginToolContext["conversationRecall"]>;
 
 type SessionStore = Awaited<ReturnType<typeof loadMemorySearchSessionStore>>["store"];
 
@@ -111,7 +111,7 @@ function isTrustedRecallRequester(params: {
 }
 
 function filterSessionKeysByScopedAgent(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   keys: string[];
   scopedAgentId: string | undefined;
 }): string[] {
@@ -132,7 +132,7 @@ function filterSessionKeysByScopedAgent(params: {
 }
 
 export async function filterMemorySearchHitsBySessionVisibility(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   requesterSessionKey: string | undefined;
   sandboxed: boolean;

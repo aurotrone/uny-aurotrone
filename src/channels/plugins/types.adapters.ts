@@ -3,7 +3,7 @@ import type { LegacyConfigRule } from "../../config/legacy.shared.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import type { AgentBinding } from "../../config/types.agents.js";
 import type { DmScope } from "../../config/types.base.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { GroupToolPolicyConfig } from "../../config/types.tools.js";
 import type {
   ChannelApprovalNativeRuntimeAdapter,
@@ -78,55 +78,55 @@ export type ChannelCapabilitiesDiagnostics = {
 export type ChannelAccountLinkState = "linked" | "not-linked" | "unknown";
 
 export type ChannelConfigAdapter<ResolvedAccount> = {
-  listAccountIds: (cfg: OConfig) => string[];
-  resolveAccount: (cfg: OConfig, accountId?: string | null) => ResolvedAccount;
+  listAccountIds: (cfg: AurotroneConfig) => string[];
+  resolveAccount: (cfg: AurotroneConfig, accountId?: string | null) => ResolvedAccount;
   resolveAccountAsync?: (
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     accountId?: string | null,
   ) => Promise<ResolvedAccount>;
-  inspectAccount?: (cfg: OConfig, accountId?: string | null) => unknown;
-  defaultAccountId?: (cfg: OConfig) => string;
+  inspectAccount?: (cfg: AurotroneConfig, accountId?: string | null) => unknown;
+  defaultAccountId?: (cfg: AurotroneConfig) => string;
   setAccountEnabled?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId: string;
     enabled: boolean;
-  }) => OConfig;
-  deleteAccount?: (params: { cfg: OConfig; accountId: string }) => OConfig;
-  isEnabled?: (account: ResolvedAccount, cfg: OConfig) => boolean;
-  disabledReason?: (account: ResolvedAccount, cfg: OConfig) => string;
-  isConfigured?: (account: ResolvedAccount, cfg: OConfig) => boolean | Promise<boolean>;
+  }) => AurotroneConfig;
+  deleteAccount?: (params: { cfg: AurotroneConfig; accountId: string }) => AurotroneConfig;
+  isEnabled?: (account: ResolvedAccount, cfg: AurotroneConfig) => boolean;
+  disabledReason?: (account: ResolvedAccount, cfg: AurotroneConfig) => string;
+  isConfigured?: (account: ResolvedAccount, cfg: AurotroneConfig) => boolean | Promise<boolean>;
   isLinked?: (
     account: ResolvedAccount,
-    cfg: OConfig,
+    cfg: AurotroneConfig,
   ) => ChannelAccountLinkState | Promise<ChannelAccountLinkState>;
-  unconfiguredReason?: (account: ResolvedAccount, cfg: OConfig) => string;
-  unlinkedReason?: (account: ResolvedAccount, cfg: OConfig) => string;
-  describeAccount?: (account: ResolvedAccount, cfg: OConfig) => ChannelAccountSnapshot;
+  unconfiguredReason?: (account: ResolvedAccount, cfg: AurotroneConfig) => string;
+  unlinkedReason?: (account: ResolvedAccount, cfg: AurotroneConfig) => string;
+  describeAccount?: (account: ResolvedAccount, cfg: AurotroneConfig) => ChannelAccountSnapshot;
   describeAccountAsync?: (
     account: ResolvedAccount,
-    cfg: OConfig,
+    cfg: AurotroneConfig,
   ) => Promise<ChannelAccountSnapshot>;
   resolveAllowFrom?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
   }) => Array<string | number> | undefined;
   resolveAllowFromAsync?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
   }) => Promise<Array<string | number> | undefined>;
   formatAllowFrom?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     allowFrom: Array<string | number>;
   }) => string[];
-  hasConfiguredState?: (params: { cfg: OConfig; env?: NodeJS.ProcessEnv }) => boolean;
+  hasConfiguredState?: (params: { cfg: AurotroneConfig; env?: NodeJS.ProcessEnv }) => boolean;
   hasConfiguredStateAsync?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     env?: NodeJS.ProcessEnv;
   }) => Promise<boolean>;
-  hasPersistedAuthState?: (params: { cfg: OConfig; env?: NodeJS.ProcessEnv }) => boolean;
+  hasPersistedAuthState?: (params: { cfg: AurotroneConfig; env?: NodeJS.ProcessEnv }) => boolean;
   resolveDefaultTo?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
   }) => string | undefined;
 };
@@ -139,7 +139,7 @@ export type ChannelSecretsAdapter = {
     value: unknown;
   }>;
   collectRuntimeConfigAssignments?: (params: {
-    config: OConfig;
+    config: AurotroneConfig;
     defaults: SecretDefaults | undefined;
     context: ResolverContext;
   }) => void;
@@ -153,46 +153,46 @@ export type ChannelStatusAdapter<ResolvedAccount, Probe = unknown, Audit = unkno
   defaultRuntime?: ChannelAccountSnapshot;
   buildChannelSummary?: (params: {
     account: ResolvedAccount;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     defaultAccountId: string;
     snapshot: ChannelAccountSnapshot;
   }) => Record<string, unknown> | Promise<Record<string, unknown>>;
   probeAccount?: (params: {
     account: ResolvedAccount;
     timeoutMs: number;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
   }) => Promise<Probe>;
   formatCapabilitiesProbe?: (params: { probe: Probe }) => ChannelCapabilitiesDisplayLine[];
   auditAccount?: (params: {
     account: ResolvedAccount;
     timeoutMs: number;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     probe?: Probe;
   }) => Promise<Audit>;
   buildCapabilitiesDiagnostics?: (params: {
     account: ResolvedAccount;
     timeoutMs: number;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     probe?: Probe;
     audit?: Audit;
     target?: string;
   }) => Promise<ChannelCapabilitiesDiagnostics | undefined>;
   buildAccountSnapshot?: (params: {
     account: ResolvedAccount;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     runtime?: ChannelAccountSnapshot;
     probe?: Probe;
     audit?: Audit;
   }) => ChannelAccountSnapshot | Promise<ChannelAccountSnapshot>;
   logSelfId?: (params: {
     account: ResolvedAccount;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     runtime: RuntimeEnv;
     includeChannelPrefix?: boolean;
   }) => void;
   resolveAccountState?: (params: {
     account: ResolvedAccount;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     configured: boolean;
     enabled: boolean;
   }) => ChannelAccountState;
@@ -200,7 +200,7 @@ export type ChannelStatusAdapter<ResolvedAccount, Probe = unknown, Audit = unkno
 };
 
 export type ChannelGatewayContext<ResolvedAccount = unknown> = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   account: ResolvedAccount;
   runtime: RuntimeEnv;
@@ -221,7 +221,7 @@ export type ChannelGatewayAdapter<ResolvedAccount = unknown> = {
   apiVersion?: 1;
   startAccount?: (ctx: ChannelGatewayContext<ResolvedAccount>) => Promise<unknown>;
   stopAccount?: (ctx: ChannelGatewayContext<ResolvedAccount>) => Promise<void>;
-  resolveGatewayAuthBypassPaths?: (params: { cfg: OConfig }) => string[];
+  resolveGatewayAuthBypassPaths?: (params: { cfg: AurotroneConfig }) => string[];
   loginWithQrStart?: (params: {
     accountId?: string;
     assertCredentialPersistenceCurrent?: () => void;
@@ -245,7 +245,7 @@ export type ChannelGatewayAdapter<ResolvedAccount = unknown> = {
     qrDataUrl?: string;
   }>;
   logoutAccount?: (ctx: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId: string;
     account: ResolvedAccount;
     runtime: RuntimeEnv;
@@ -268,7 +268,7 @@ export type ChannelGatewayAdapterV2<ResolvedAccount = unknown> = Omit<
 
 export type ChannelAuthAdapter = {
   login?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     runtime: RuntimeEnv;
     verbose?: boolean;
@@ -278,19 +278,19 @@ export type ChannelAuthAdapter = {
 
 export type ChannelHeartbeatAdapter = {
   checkReady?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     deps?: ChannelHeartbeatDeps;
   }) => Promise<{ ok: boolean; reason: string }>;
   sendTyping?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     to: string;
     accountId?: string | null;
     threadId?: string | number | null;
     deps?: ChannelHeartbeatDeps;
   }) => Promise<void> | void;
   sendTypingGuarded?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     to: string;
     accountId?: string | null;
     threadId?: string | number | null;
@@ -301,7 +301,7 @@ export type ChannelHeartbeatAdapter = {
 };
 
 type ChannelDirectoryListParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   query?: string | null;
   limit?: number | null;
@@ -310,7 +310,7 @@ type ChannelDirectoryListParams = {
 
 export type ChannelDirectoryAdapter = {
   self?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     runtime: RuntimeEnv;
   }) => Promise<ChannelDirectoryEntry | null>;
@@ -319,7 +319,7 @@ export type ChannelDirectoryAdapter = {
   listGroups?: (params: ChannelDirectoryListParams) => Promise<ChannelDirectoryEntry[]>;
   listGroupsLive?: (params: ChannelDirectoryListParams) => Promise<ChannelDirectoryEntry[]>;
   listGroupMembers?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     groupId: string;
     limit?: number | null;
@@ -339,7 +339,7 @@ export type ChannelResolveResult = {
 
 export type ChannelResolverAdapter = {
   resolveTargets: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     inputs: string[];
     kind: ChannelResolveKind;
@@ -349,7 +349,7 @@ export type ChannelResolverAdapter = {
 
 export type ChannelElevatedAdapter = {
   allowFromFallback?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
   }) => Array<string | number> | undefined;
 };
@@ -390,7 +390,7 @@ export type ChannelCommandAdapter = {
 };
 
 export type ChannelDoctorConfigMutation = {
-  config: OConfig;
+  config: AurotroneConfig;
   changes: string[];
   warnings?: string[];
   historicalWebhookAccountIds?: readonly (string | undefined)[] | null;
@@ -419,29 +419,29 @@ export type ChannelDoctorAdapter = {
   groupAllowFromFallbackToAllowFrom?: boolean;
   warnOnEmptyGroupSenderAllowlist?: boolean;
   legacyConfigRules?: LegacyConfigRule[];
-  normalizeCompatibilityConfig?: (params: { cfg: OConfig }) => ChannelDoctorConfigMutation;
+  normalizeCompatibilityConfig?: (params: { cfg: AurotroneConfig }) => ChannelDoctorConfigMutation;
   collectPreviewWarnings?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     doctorFixCommand: string;
     env?: NodeJS.ProcessEnv;
   }) => string[] | Promise<string[]>;
   collectMutableAllowlistWarnings?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
   }) => string[] | Promise<string[]>;
   repairConfig?: (params: {
     /** Collect an operator-entered value during interactive repair only. */
     requestText?: (message: string) => Promise<string | undefined>;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     doctorFixCommand: string;
     env?: NodeJS.ProcessEnv;
   }) => ChannelDoctorConfigMutation | Promise<ChannelDoctorConfigMutation>;
   runConfigSequence?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     env: NodeJS.ProcessEnv;
     shouldRepair: boolean;
   }) => ChannelDoctorSequenceResult | Promise<ChannelDoctorSequenceResult>;
   cleanStaleConfig?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
   }) => ChannelDoctorConfigMutation | Promise<ChannelDoctorConfigMutation>;
   collectEmptyAllowlistExtraWarnings?: (
     params: ChannelDoctorEmptyAllowlistAccountContext,
@@ -453,18 +453,18 @@ export type ChannelDoctorAdapter = {
 
 export type ChannelLifecycleAdapter = {
   onAccountConfigChanged?: (params: {
-    prevCfg: OConfig;
-    nextCfg: OConfig;
+    prevCfg: AurotroneConfig;
+    nextCfg: AurotroneConfig;
     accountId: string;
     runtime: RuntimeEnv;
   }) => Promise<void> | void;
   onAccountRemoved?: (params: {
-    prevCfg: OConfig;
+    prevCfg: AurotroneConfig;
     accountId: string;
     runtime: RuntimeEnv;
   }) => Promise<void> | void;
   runStartupMaintenance?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     env?: NodeJS.ProcessEnv;
     log: {
       info?: (message: string) => void;
@@ -478,7 +478,7 @@ export type ChannelLifecycleAdapter = {
    * Removal plan: remove the lifecycle adapter after the 2027.1 external-plugin migration window.
    */
   detectLegacyStateMigrations?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     env: NodeJS.ProcessEnv;
     stateDir: string;
     oauthDir: string;
@@ -486,7 +486,7 @@ export type ChannelLifecycleAdapter = {
 };
 
 type ChannelApprovalForwardingFallbackParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   approvalKind: ChannelApprovalKind;
   target: ChannelApprovalForwardTarget;
   request: ExecApprovalRequest | PluginApprovalRequest | SystemAgentApprovalRequest;
@@ -499,13 +499,13 @@ export type {
 
 type ChannelApprovalRenderHandlers<Request, Resolved> = {
   buildPendingPayload?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     request: Request;
     target: ChannelApprovalForwardTarget;
     nowMs: number;
   }) => ReplyPayload | null;
   buildResolvedPayload?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     resolved: Resolved;
     target: ChannelApprovalForwardTarget;
   }) => ReplyPayload | null;
@@ -513,8 +513,8 @@ type ChannelApprovalRenderHandlers<Request, Resolved> = {
 
 export type ChannelApprovalAdapter = {
   delivery?: {
-    hasConfiguredDmRoute?: (params: { cfg: OConfig }) => boolean;
-    hasConfiguredDmRouteAsync?: (params: { cfg: OConfig }) => Promise<boolean>;
+    hasConfiguredDmRoute?: (params: { cfg: AurotroneConfig }) => boolean;
+    hasConfiguredDmRouteAsync?: (params: { cfg: AurotroneConfig }) => Promise<boolean>;
     shouldBlockForwardingFallback?: (params: ChannelApprovalForwardingFallbackParams) => boolean;
     shouldSuppressForwardingFallback?: (params: ChannelApprovalForwardingFallbackParams) => boolean;
     shouldSuppressForwardingFallbackAsync?: (
@@ -541,7 +541,7 @@ export type ChannelApprovalCapability = ChannelApprovalAdapter & {
   supportsScopedPluginApprovalApprovers?: true;
   /** @deprecated Prefer authorizeActorActionAsync for worker-owned approval routing. */
   authorizeActorAction?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     senderId?: string | null;
     action: "approve";
@@ -558,13 +558,13 @@ export type ChannelApprovalCapability = ChannelApprovalAdapter & {
     },
   ) => Promise<ReturnType<NonNullable<ChannelApprovalCapability["authorizeActorAction"]>>>;
   resolveReviewerSenderId?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     senderId?: string | null;
     spaceId?: string | null;
   }) => string | undefined;
   getActionAvailabilityState?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     action: "approve";
     approvalKind?: ChannelApprovalKind;
@@ -576,17 +576,17 @@ export type ChannelApprovalCapability = ChannelApprovalAdapter & {
     },
   ) => Promise<ChannelActionAvailabilityState>;
   getExecInitiatingSurfaceState?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     action: "approve";
   }) => ChannelActionAvailabilityState;
   getExecInitiatingSurfaceStateAsync?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     action: "approve";
   }) => Promise<ChannelActionAvailabilityState>;
   resolveApproveCommandBehavior?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     senderId?: string | null;
     approvalKind: ChannelApprovalKind;
@@ -607,7 +607,7 @@ type ChannelAllowlistConfig = {
 
 export type ChannelAllowlistAdapter = {
   applyConfigEdit?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     parsedConfig: Record<string, unknown>;
     accountId?: string | null;
     scope: "dm" | "group";
@@ -615,11 +615,11 @@ export type ChannelAllowlistAdapter = {
     entry: string;
   }) => ChannelAllowlistConfigEditResult | Promise<ChannelAllowlistConfigEditResult> | null;
   readConfig?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
   }) => ChannelAllowlistConfig | Promise<ChannelAllowlistConfig>;
   resolveNames?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     scope: "dm" | "group";
     entries: string[];
@@ -684,7 +684,7 @@ export type ChannelSecurityAdapter<ResolvedAccount = unknown> = {
     ctx: ChannelDirectToolPolicyContext,
   ) => GroupToolPolicyConfig | undefined;
   applyConfigFixes?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     env: NodeJS.ProcessEnv;
   }) => ChannelDoctorConfigMutation | Promise<ChannelDoctorConfigMutation>;
   resolveDmPolicy?: (
@@ -704,7 +704,7 @@ export type ChannelSecurityAdapter<ResolvedAccount = unknown> = {
   ) => Promise<Array<string | SecurityAuditFinding>> | Array<string | SecurityAuditFinding>;
   collectAuditFindings?: (
     ctx: ChannelSecurityContext<ResolvedAccount> & {
-      sourceConfig: OConfig;
+      sourceConfig: AurotroneConfig;
       orderedAccountIds: string[];
       hasExplicitAccountPath: boolean;
     },

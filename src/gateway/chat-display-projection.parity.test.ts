@@ -3,7 +3,7 @@ import { HEARTBEAT_PROMPT } from "../auto-reply/heartbeat.js";
 import { projectChatDisplayMessagesWithState } from "./chat-display-projection.js";
 import { projectSessionMessagePayload } from "./session-transcript-message.js";
 
-const META = "__o";
+const META = "__aurotrone";
 const meta = (seq: number) => ({ [META]: { seq, id: `m${seq}` } });
 const user = (seq: number, text: string, provenance?: Record<string, unknown>) => ({
   role: "user",
@@ -114,5 +114,5 @@ it("refreshes the chat when a silent ending retires earlier activity from its ru
     includeCommentaryFallbacks: true,
   });
   expect(page.messages).toMatchObject([{ content: [text("Release chart"), { type: "image" }] }]);
-  expect(page.messages[0]).not.toHaveProperty("__o.silentTurnActivity");
+  expect(page.messages[0]).not.toHaveProperty("__aurotrone.silentTurnActivity");
 });

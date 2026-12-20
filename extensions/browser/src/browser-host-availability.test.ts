@@ -1,19 +1,19 @@
 import { ChildProcess } from "node:child_process";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { BrowserExecutable } from "./browser/chrome.executables.js";
 import type { BrowserServerState } from "./browser/server-context.types.js";
 
 const { getState, getSource, isReachable, resolveExecutable } = vi.hoisted(() => ({
   getState: vi.fn<() => BrowserServerState | null>(() => null),
-  getSource: vi.fn<() => OConfig | null>(() => null),
+  getSource: vi.fn<() => AurotroneConfig | null>(() => null),
   isReachable: vi.fn(async () => false),
   resolveExecutable: vi.fn<() => BrowserExecutable | null>(() => null),
 }));
 vi.mock("./browser-control-state.js", () => ({ getBrowserControlState: getState }));
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
   getRuntimeConfigSourceSnapshot: getSource,
 }));
 vi.mock("./browser/chrome.js", () => ({ isChromeReachable: isReachable }));

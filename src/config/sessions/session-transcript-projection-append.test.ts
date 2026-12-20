@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { STOPPED_PARTIAL_MODEL_TAG } from "../../shared/transcript-only-o-assistant.js";
+import { STOPPED_PARTIAL_MODEL_TAG } from "../../shared/transcript-only-aurotrone-assistant.js";
 import { extractTranscriptIndexEntry } from "./session-transcript-projection-append.js";
 
 const abort = { aborted: true, origin: "rpc", runId: "run-1" };
@@ -12,8 +12,8 @@ it.each([
         { type: "text", text: "partial answer" },
         { type: "text", text: STOPPED_PARTIAL_MODEL_TAG },
       ],
-      oDisplayContent: [{ type: "text", text: "partial answer" }],
-      oAbort: abort,
+      aurotroneDisplayContent: [{ type: "text", text: "partial answer" }],
+      aurotroneAbort: abort,
     },
     expected: "partial answer",
   },
@@ -21,8 +21,8 @@ it.each([
     name: "a stopped media-only partial is not indexed",
     message: {
       content: [{ type: "text", text: STOPPED_PARTIAL_MODEL_TAG }],
-      oDisplayContent: [{ type: "image", url: "/media/partial.png" }],
-      oAbort: abort,
+      aurotroneDisplayContent: [{ type: "image", url: "/media/partial.png" }],
+      aurotroneAbort: abort,
     },
     expected: undefined,
   },

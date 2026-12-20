@@ -1,21 +1,21 @@
 import process from "node:process";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
 import {
   parseDateFirstTimestampMs,
   timestampMsToIsoString,
-} from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
 import type {
   SessionCatalogListProviderParams,
   SessionCatalogSession,
   SessionCatalogTranscriptItem,
   SessionsCatalogReadResult,
-} from "o/plugin-sdk/session-catalog";
-import { sessionCatalogPaging } from "o/plugin-sdk/session-catalog-paging";
+} from "aurotrone/plugin-sdk/session-catalog";
+import { sessionCatalogPaging } from "aurotrone/plugin-sdk/session-catalog-paging";
 import {
   isRecord,
   normalizeBoundedOptionalString as optionalPiString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   PI_LOCAL_SESSION_HOST_ID as LOCAL_HOST_ID,
   PI_SESSION_ID_PATTERN as SESSION_ID_PATTERN,

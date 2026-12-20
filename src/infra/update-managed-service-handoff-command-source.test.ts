@@ -84,8 +84,8 @@ it.each([9_000, 1024 * 1024 + 1])(
   "preserves complete launchd inspections or refuses overflow (%i characters)",
   async (size) => {
     const helper = createHelper(0);
-    const completed = helper.run("launchctl", ["print", "gui/501/ai.o.gateway"]);
-    const header = "gui/501/ai.o.gateway = {\n";
+    const completed = helper.run("launchctl", ["print", "gui/501/ai.aurotrone.gateway"]);
+    const header = "gui/501/ai.aurotrone.gateway = {\n";
     const body = "x".repeat(size);
     helper.child.stdout.emit("data", header);
     helper.child.stdout.emit("data", body);

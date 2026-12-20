@@ -34,7 +34,7 @@ export function resolveInheritedCliForkReplay(
 }
 
 export function readCliTranscriptRunMetadata(message: object) {
-  return asOptionalRecord(asOptionalRecord(message)?.["__o"]);
+  return asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"]);
 }
 
 export function matchCliTranscriptRun(

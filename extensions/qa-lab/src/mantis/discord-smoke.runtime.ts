@@ -1,11 +1,11 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { readResponseWithLimit } from "o/plugin-sdk/response-limit-runtime";
-import { readSecretFileSync } from "o/plugin-sdk/secret-file-runtime";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { normalizeOptionalString as trimToValue } from "o/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { readResponseWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
+import { readSecretFileSync } from "aurotrone/plugin-sdk/secret-file-runtime";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { normalizeOptionalString as trimToValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { ensureRepoBoundDirectory, resolveTimestampedQaOutputDir } from "../cli-paths.js";
 import { isTruthyOptIn } from "../mantis-options.runtime.js";
 

@@ -18,7 +18,7 @@ import { waitForSolid } from "../../test-helpers/solid-settle.ts";
 import { questionPanelIn } from "../chat/components/chat-question-card.test-support.ts";
 import "./question-page.tsx";
 
-type QuestionPage = HTMLElementTagNameMap["o-question-page"];
+type QuestionPage = HTMLElementTagNameMap["aurotrone-question-page"];
 const answers = { answers: { audience: ["The design team"] } };
 const reply = (id = "q1") => ({
   question: {
@@ -40,7 +40,7 @@ async function mount(request: GatewayRequestHandler) {
     hello: gatewayHelloForMethods([], ["operator.questions"]),
   });
   const provider = createApplicationContextProvider({ gateway } as ApplicationContext);
-  const page = document.createElement("o-question-page");
+  const page = document.createElement("aurotrone-question-page");
   page.questionId = "q1";
   provider.append(page);
   document.body.append(provider);

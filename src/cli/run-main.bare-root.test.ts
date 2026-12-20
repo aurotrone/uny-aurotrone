@@ -25,7 +25,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withSecureTestNodeExecPath } from "../secrets/test-node-command.test-support.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { registerBareRootArgumentTests, withCliTty } from "./run-main.bare-root.test-support.js";
@@ -252,7 +252,7 @@ describe("runCli exit behavior", () => {
   });
 
   it("resolves only the configured auth-mode SecretRef for bare root preflight", async () => {
-    const tempDir = tempDirs.make("o-bare-auth-mode-");
+    const tempDir = tempDirs.make("aurotrone-bare-auth-mode-");
     const tokenMarker = path.join(tempDir, "token-provider-ran");
     const passwordMarker = path.join(tempDir, "password-provider-ran");
     const tokenProgram = [
@@ -427,7 +427,7 @@ describe("runCli exit behavior", () => {
       auth: { token: "private-remote-auth" },
     },
   ])("preserves $name through the probe and TUI handoff", async ({ url, remote, env, auth }) => {
-    const config: OConfig = { gateway: { mode: "remote", remote: { url, ...remote } } };
+    const config: AurotroneConfig = { gateway: { mode: "remote", remote: { url, ...remote } } };
     primeBareRootConfig(config);
     await withEnvAsync(env, runBareCli);
     expect(probeGatewayConfiguredModelMock).toHaveBeenCalledWith({

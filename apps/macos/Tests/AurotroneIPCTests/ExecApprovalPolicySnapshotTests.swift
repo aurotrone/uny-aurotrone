@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -20,15 +20,15 @@ struct ExecApprovalPolicySnapshotTests {
                     argPattern: "^ok$"),
             ])
 
-        let portable = OSystemRunApprovalPolicySnapshot(
+        let portable = AurotroneSystemRunApprovalPolicySnapshot(
             security: .allowlist,
             ask: .onMiss,
             askFallback: .deny,
             autoAllowSkills: true,
             allowAlways: false,
             allowlistRules: [
-                OSystemRunApprovalPolicySnapshot.Rule(pattern: "/usr/bin/tool"),
-                OSystemRunApprovalPolicySnapshot.Rule(
+                AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/usr/bin/tool"),
+                AurotroneSystemRunApprovalPolicySnapshot.Rule(
                     pattern: "/usr/bin/tool",
                     argPattern: "^ok$",
                     source: .allowAlways),
@@ -59,18 +59,18 @@ struct ExecApprovalPolicySnapshotTests {
         """#.utf8)
 
         let portable = try JSONDecoder().decode(
-            OSystemRunApprovalPolicySnapshot.self,
+            AurotroneSystemRunApprovalPolicySnapshot.self,
             from: data)
 
         #expect(portable.allowlistRules == [
-            OSystemRunApprovalPolicySnapshot.Rule(pattern: "/"),
-            OSystemRunApprovalPolicySnapshot.Rule(pattern: "/", argPattern: "A"),
-            OSystemRunApprovalPolicySnapshot.Rule(pattern: "/", argPattern: "é"),
-            OSystemRunApprovalPolicySnapshot.Rule(pattern: "/A"),
-            OSystemRunApprovalPolicySnapshot.Rule(pattern: "/A", source: .allowAlways),
-            OSystemRunApprovalPolicySnapshot.Rule(pattern: "/e\u{0301}"),
-            OSystemRunApprovalPolicySnapshot.Rule(pattern: "/ä"),
-            OSystemRunApprovalPolicySnapshot.Rule(pattern: "/é"),
+            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/"),
+            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/", argPattern: "A"),
+            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/", argPattern: "é"),
+            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/A"),
+            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/A", source: .allowAlways),
+            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/e\u{0301}"),
+            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/ä"),
+            AurotroneSystemRunApprovalPolicySnapshot.Rule(pattern: "/é"),
         ])
         #expect(ExecApprovalPolicySnapshot(portable: portable) == ExecApprovalPolicySnapshot(
             security: .allowlist,

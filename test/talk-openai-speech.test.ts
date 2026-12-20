@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { buildOpenAISpeechProvider } from "../extensions/openai/api.js";
-import type { OConfig } from "../src/config/types.js";
+import type { AurotroneConfig } from "../src/config/types.js";
 import { callGatewayHandler } from "../src/gateway/server-methods/skills.test-helpers.js";
 import { talkHandlers } from "../src/gateway/talk/handlers/index.js";
 import {
@@ -25,7 +25,7 @@ it.each([
   "speaks with persona=%s and overrides=%j using %s/%s",
   async (active, overrides, model, voice) => {
     installSpeechProviders([buildOpenAISpeechProvider()]);
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...createTtsConfig("talk-openai-persona", {
         provider: "openai",
         persona: active ? "reader" : undefined,

@@ -59,7 +59,7 @@ function installedPlugin(
     pluginId,
     origin,
     rootDir,
-    manifestPath: `${rootDir}/o.plugin.json`,
+    manifestPath: `${rootDir}/aurotrone.plugin.json`,
     manifestHash: "hash",
     enabled: true,
     startup: { sidecar: false, memory: false, agentHarnesses: [] },
@@ -250,15 +250,15 @@ describe("provider install catalog", () => {
     mockInstalled([vllmPluginWithPackageInstall()], {
       vllm: {
         source: "aurohub",
-        spec: "aurohub:o/vllm@2026.5.2",
+        spec: "aurohub:aurotrone/vllm@2026.5.2",
         integrity: "sha256-auropack",
-        aurohubPackage: "o/vllm",
+        aurohubPackage: "aurotrone/vllm",
       },
     });
     resolveManifestProviderAuthChoices.mockReturnValue([vllmChoice]);
 
     expect(resolveProviderInstallCatalogEntry("vllm")?.install).toEqual({
-      aurohubSpec: "aurohub:o/vllm@2026.5.2",
+      aurohubSpec: "aurohub:aurotrone/vllm@2026.5.2",
       defaultChoice: "aurohub",
     });
   });

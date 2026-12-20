@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import {
   createGatewaySchedulerClock,
@@ -13,7 +13,7 @@ type RuntimeParams = Parameters<
   ReturnType<typeof createSessionMcpRuntimeManager>["getOrCreate"]
 >[0];
 
-function idleConfig(sessionIdleTtlMs?: number): OConfig {
+function idleConfig(sessionIdleTtlMs?: number): AurotroneConfig {
   return {
     plugins: { enabled: false },
     mcp: {

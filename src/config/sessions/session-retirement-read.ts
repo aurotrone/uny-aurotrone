@@ -2,8 +2,8 @@ import {
   assertDatabasePathIdentity,
   readDatabasePathIdentitySync,
 } from "../../infra/sqlite-worker-identity.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { runOAgentWriteAdmissions } from "../../state/o-agent-write-admission.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { runAurotroneAgentWriteAdmissions } from "../../state/aurotrone-agent-write-admission.js";
 import type { PhysicalStore } from "./legacy-main-session-migration.contract.js";
 import type { SessionAccessScope } from "./session-accessor.sqlite-contract.js";
 import { resolveSqliteScope, toDatabaseOptions } from "./session-accessor.sqlite-scope.js";
@@ -21,7 +21,7 @@ export async function listSessionEntryKeysReadOnly(
 ): Promise<string[]> {
   const resolved = resolveSqliteScope({ ...scope, sessionKey: "" });
   const options = toDatabaseOptions(resolved);
-  const pathname = resolveOAgentSqlitePath(options);
+  const pathname = resolveAurotroneAgentSqlitePath(options);
   const reader = captureSessionRetirementReader(
     {
       databaseAgentId: resolved.databaseAgentId ?? resolved.agentId,
@@ -86,7 +86,7 @@ export function withSessionRetirementReaders<T>(
   read: () => Promise<T>,
 ): Promise<T> {
   const databases = readers.map((reader) => reader.database);
-  return runOAgentWriteAdmissions(databases, async () => {
+  return runAurotroneAgentWriteAdmissions(databases, async () => {
     const assertNativeCurrent = captureSessionEntryNativeMutationWitness(databases);
     const result = await read();
     assertNativeCurrent();

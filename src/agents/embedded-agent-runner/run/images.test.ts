@@ -9,7 +9,7 @@ import {
 } from "../../../../test/helpers/image-fixtures.js";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
 import { buildInboundMediaNoteProjection } from "../../../auto-reply/media-note.js";
-import { resolvePreferredOTmpDir } from "../../../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../../../infra/tmp-aurotrone-dir.js";
 import type { UserMessage } from "../../../llm/types.js";
 import * as mediaLocalRoots from "../../../media/local-roots.js";
 import {
@@ -87,8 +87,8 @@ describe("prompt image preparation", () => {
   });
 
   it("resolves roots once for several files and still rejects a file outside them", async () => {
-    const workspaceDir = tempDirs.make("o-prompt-images-");
-    const deniedDir = tempDirs.make("o-prompt-denied-");
+    const workspaceDir = tempDirs.make("aurotrone-prompt-images-");
+    const deniedDir = tempDirs.make("aurotrone-prompt-denied-");
     const paths = [
       path.join(workspaceDir, "one.png"),
       path.join(workspaceDir, "two.png"),
@@ -116,7 +116,7 @@ describe("prompt image preparation", () => {
 });
 
 async function imageWorkspace(files: Record<string, Uint8Array | undefined>) {
-  const dir = tempDirs.make("o-images-");
+  const dir = tempDirs.make("aurotrone-images-");
   for (const [name, data] of Object.entries(files)) {
     const file = path.join(dir, name);
     await fs.mkdir(path.dirname(file), { recursive: true });
@@ -171,14 +171,14 @@ function pathRef(raw: string, resolved = raw) {
 }
 
 describe("detectImageReferences", () => {
-  const stale = path.join(resolvePreferredOTmpDir(), "o-cli-images", "stale.jpg");
+  const stale = path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-cli-images", "stale.jpg");
   it.each([
     [
       "~/Pictures/vacation.png",
       path.join(process.env.HOME ?? os.homedir(), "Pictures/vacation.png"),
       false,
     ],
-    ["/workspace/o-cli-images/current.png", undefined, false],
+    ["/workspace/aurotrone-cli-images/current.png", undefined, false],
     ["/path/image.png", undefined, true],
     [String.raw`C:\Users\Ada\Pictures\screenshot.png`, undefined, false],
   ] as const)("parses local reference %s", (raw, resolved, duplicate) => {
@@ -199,15 +199,15 @@ describe("detectImageReferences", () => {
       [
         `Prior turn wrote ${stale}`,
         `[media attached: ${stale} (image/jpeg)]`,
-        `Prior turn wrote ${path.join(os.tmpdir(), "aurotrone", "o-cli-images", "stale.jpg")}`,
-        `Prior turn wrote ${path.join(os.tmpdir(), "o-501", "o-cli-images", "stale.jpg")}`,
+        `Prior turn wrote ${path.join(os.tmpdir(), "aurotrone", "aurotrone-cli-images", "stale.jpg")}`,
+        `Prior turn wrote ${path.join(os.tmpdir(), "aurotrone-501", "aurotrone-cli-images", "stale.jpg")}`,
       ],
       [],
     ],
     [
       "cache file URLs",
       [
-        `Prior turn wrote ${pathToFileURL(path.join(os.tmpdir(), "aurotrone", "o-cli-images", "stale.png")).href}`,
+        `Prior turn wrote ${pathToFileURL(path.join(os.tmpdir(), "aurotrone", "aurotrone-cli-images", "stale.png")).href}`,
       ],
       [],
     ],
@@ -434,7 +434,7 @@ describe("detectAndLoadPromptImages", () => {
   });
 
   it("blocks prompt image refs outside workspace when sandbox workspaceOnly is enabled", async () => {
-    const stateDir = tempDirs.make("o-native-image-sandbox-");
+    const stateDir = tempDirs.make("aurotrone-native-image-sandbox-");
     const sandboxRoot = path.join(stateDir, "sandbox");
     const agentRoot = path.join(stateDir, "agent");
     await fs.mkdir(sandboxRoot, { recursive: true });
@@ -470,7 +470,7 @@ describe("detectAndLoadPromptImages", () => {
   });
 
   it("loads managed inbound absolute paths when workspaceOnly is enabled", async () => {
-    const stateDir = tempDirs.make("o-native-image-managed-");
+    const stateDir = tempDirs.make("aurotrone-native-image-managed-");
     const workspaceDir = path.join(stateDir, "workspace-agent");
     const inboundDir = path.join(stateDir, "media", "inbound");
     await fs.mkdir(workspaceDir, { recursive: true });
@@ -515,10 +515,10 @@ describe("detectAndLoadPromptImages", () => {
       expected: "reason=invalid-path, ref=media-uri",
     },
   ])("logs why $label failed to load, without its path", async ({ fact, options, expected }) => {
-    const stateDir = tempDirs.make("o-native-image-reason-");
+    const stateDir = tempDirs.make("aurotrone-native-image-reason-");
     setTestEnvValue("AUROTRONE_STATE_DIR", stateDir);
     const inside = path.join(stateDir, "workspace-reason");
-    const outside = tempDirs.make("o-native-image-reason-outside-");
+    const outside = tempDirs.make("aurotrone-native-image-reason-outside-");
     await fs.mkdir(inside, { recursive: true });
     await writePng(path.join(outside, "synthetic-private-denied.png"));
     const warn = vi.spyOn(log, "warn").mockImplementation(() => {});
@@ -561,7 +561,7 @@ describe("detectAndLoadPromptImages", () => {
   });
 
   it("drops a header-valid truncated image and keeps a complete one", async () => {
-    const workspaceDir = tempDirs.make("o-truncated-image-");
+    const workspaceDir = tempDirs.make("aurotrone-truncated-image-");
     const png = createNoisyPngBuffer(64, 64);
     const truncatedPath = path.join(workspaceDir, "truncated.png");
     const validPath = path.join(workspaceDir, "valid.png");
@@ -625,7 +625,7 @@ describe("hydratePromptMediaMessages", () => {
   it.each(["runtime", "recorder"] as const)(
     "preserves offloaded-before-inline order across %s serialize and restore",
     async (owner) => {
-      const workspaceDir = tempDirs.make("o-replay-order-");
+      const workspaceDir = tempDirs.make("aurotrone-replay-order-");
       const offloadedPath = path.join(workspaceDir, "offloaded.png");
       const inlinePath = path.join(workspaceDir, "inline.gif");
       await writePng(offloadedPath);
@@ -691,7 +691,7 @@ describe("admitted media references", () => {
     return target;
   }
   it("hydrates sandbox-staged paths while retaining the inbound media identity", async () => {
-    const sandboxRoot = tempDirs.make("o-native-image-sbx-uri-");
+    const sandboxRoot = tempDirs.make("aurotrone-native-image-sbx-uri-");
     const mediaId = "telegram-photo.png";
     await writeImage(sandboxRoot, `media/inbound/${mediaId}`);
 
@@ -725,9 +725,9 @@ describe("admitted media references", () => {
     },
   );
   it("hydrates a path-less transcript image from the staged sandbox twin", async () => {
-    const sandboxRoot = tempDirs.make("o-staged-transcript-");
+    const sandboxRoot = tempDirs.make("aurotrone-staged-transcript-");
     const stagedPath =
-      "media/inbound/o-staged-abc/input-photo---11111111-1111-1111-1111-111111111111.png";
+      "media/inbound/aurotrone-staged-abc/input-photo---11111111-1111-1111-1111-111111111111.png";
     const mediaUri = "media://inbound/photo---11111111-1111-1111-1111-111111111111.png";
     const hostPath = path.join(sandboxRoot, "outside-store", "photo.png");
     await writeImage(sandboxRoot, stagedPath);
@@ -748,7 +748,7 @@ describe("admitted media references", () => {
           ({
             role: "user",
             content: "inspect",
-            __o: {
+            __aurotrone: {
               media: [{ url: mediaUri, contentType: "image/png", kind: "image" }],
             },
           }) as never,
@@ -762,9 +762,9 @@ describe("admitted media references", () => {
     expect(result).toMatchObject({ failedMediaCount: 0, images: [{ data: TINY_PNG_BASE64 }] });
   });
   it("keeps a recorded inline image when only its managed staged copy is suppressed", async () => {
-    const sandboxRoot = tempDirs.make("o-staged-inline-");
+    const sandboxRoot = tempDirs.make("aurotrone-staged-inline-");
     const stagedPath =
-      "media/inbound/o-staged-abc/input-photo---22222222-2222-2222-2222-222222222222.png";
+      "media/inbound/aurotrone-staged-abc/input-photo---22222222-2222-2222-2222-222222222222.png";
     const mediaUri = "media://inbound/photo---22222222-2222-2222-2222-222222222222.png";
     await writeImage(sandboxRoot, stagedPath);
     const load = (media?: Parameters<typeof loadImages>[0]["media"]) =>
@@ -778,7 +778,7 @@ describe("admitted media references", () => {
             ({
               role: "user",
               content: "inspect",
-              __o: {
+              __aurotrone: {
                 media: [{ url: mediaUri, contentType: "image/png", kind: "image" }],
                 mediaImageLayout: { slots: [{ kind: "inline", factIndex: 0 }] },
               },
@@ -836,14 +836,14 @@ describe("persisted image replay", () => {
     return target;
   }
   const persistedMessage = (content: UserMessage["content"], media: MediaFact[]) =>
-    ({ role: "user", content, __o: { media } }) as unknown as AgentMessage;
+    ({ role: "user", content, __aurotrone: { media } }) as unknown as AgentMessage;
   const layout = (slots: MediaImageLayout["slots"], suppressedFactIndexes: number[] = []) => ({
     slots,
     suppressedFactIndexes,
   });
   afterEach(() => vi.restoreAllMocks());
   beforeEach(() => {
-    workspaceDir = tempDirs.make("o-replay-");
+    workspaceDir = tempDirs.make("aurotrone-replay-");
   });
   it("keeps omitted images omitted and resized inline images included on later requests", async () => {
     const imagePath = path.join(workspaceDir, "late.png");
@@ -893,7 +893,7 @@ describe("persisted image replay", () => {
     const message = {
       role: "user",
       content: "here",
-      __o: { media, mediaImageLayout: { slots: [{ kind: "offloaded", factIndex: 0 }] } },
+      __aurotrone: { media, mediaImageLayout: { slots: [{ kind: "offloaded", factIndex: 0 }] } },
     } as unknown as AgentMessage;
     const onCurrentTurnImageFailure = vi.fn();
     const result = await hydratePromptMediaMessages([message], {
@@ -902,7 +902,7 @@ describe("persisted image replay", () => {
       onCurrentTurnImageFailure,
     });
     expect(onCurrentTurnImageFailure).toHaveBeenCalledExactlyOnceWith(1);
-    expect(result[0]).toMatchObject({ __o: { media } });
+    expect(result[0]).toMatchObject({ __aurotrone: { media } });
     expect(result[0]).toHaveProperty("content", [
       { type: "text", text: "here" },
       { type: "text", text: buildPromptImageFailureNotice(1) },

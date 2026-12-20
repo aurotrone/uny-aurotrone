@@ -81,7 +81,7 @@ export function createGatewayLoadResources(parent: string, memoryLimitBytes?: nu
   if (process.platform !== "linux") {
     throw new Error("Control UI resource accounting requires Linux cgroup v2");
   }
-  const directory = path.join(parent, `o-bench-${randomUUID()}`);
+  const directory = path.join(parent, `aurotrone-bench-${randomUUID()}`);
   mkdirSync(directory);
   const threads = new Map<string, Thread>();
   const errors: string[] = [];

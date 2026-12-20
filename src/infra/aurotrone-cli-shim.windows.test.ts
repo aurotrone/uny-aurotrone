@@ -9,13 +9,13 @@ import {
 } from "../process/windows-command.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { withTempDir } from "../test-utils/temp-dir.js";
-import { resolveCurrentOCliInvocation } from "./o-cli-invocation.js";
+import { resolveCurrentAurotroneCliInvocation } from "./aurotrone-cli-invocation.js";
 import {
   createSourceCliFixture,
   runSourceCliProbe,
   withSourceCliParent,
-} from "./o-cli-invocation.test-support.js";
-import { clearGatewayAgentCliShim, prepareGatewayAgentCliShim } from "./o-cli-shim.js";
+} from "./aurotrone-cli-invocation.test-support.js";
+import { clearGatewayAgentCliShim, prepareGatewayAgentCliShim } from "./aurotrone-cli-shim.js";
 
 async function sourceFixture(root: string) {
   const f = await createSourceCliFixture(root);
@@ -36,7 +36,7 @@ async function sourceFixture(root: string) {
       await withEnvAsync({ ...env, AUROTRONE_STATE_DIR: stateDir }, () =>
         withSourceCliParent(f, prepareGatewayAgentCliShim),
       );
-      return path.join(stateDir, "tmp", "agent-cli", "o.cmd");
+      return path.join(stateDir, "tmp", "agent-cli", "aurotrone.cmd");
     },
     cmd(file: string, args: string[], expansion = "on") {
       return runSourceCliProbe(
@@ -54,7 +54,7 @@ describe.skipIf(process.platform !== "win32")("native Windows source CLI shim", 
   it.each(["off", "on"])(
     "preserves source paths and caller cwd with delayed expansion %s",
     (expansion) =>
-      withTempDir("o-source-cli-win-", async (root) => {
+      withTempDir("aurotrone-source-cli-win-", async (root) => {
         const f = await sourceFixture(root);
         const args = ["--profile", "work", "probe"];
         const shim = await f.shim({ AUROTRONE_PROFILE: "work" });
@@ -67,7 +67,7 @@ describe.skipIf(process.platform !== "win32")("native Windows source CLI shim", 
   );
 
   it("preserves literal forwarded bangs and percent signs", () =>
-    withTempDir("o-source-cli-args-win-", async (root) => {
+    withTempDir("aurotrone-source-cli-args-win-", async (root) => {
       const f = await sourceFixture(root);
       const shim = await f.shim();
       const caller = path.join(root, "caller.cmd");
@@ -86,7 +86,7 @@ describe.skipIf(process.platform !== "win32")("native Windows source CLI shim", 
   it.each(["generic Node host", "bare TSX source parent"])(
     "launches source mode outside the checkout from a %s",
     (parent) =>
-      withTempDir("o-source-cli-host-win-", async (root) => {
+      withTempDir("aurotrone-source-cli-host-win-", async (root) => {
         const f = await sourceFixture(root);
         const modulesDir = path.join(f.checkout, "node_modules");
         await fs.mkdir(modulesDir);
@@ -105,7 +105,7 @@ describe.skipIf(process.platform !== "win32")("native Windows source CLI shim", 
             entryPath: sourceParent ? f.entryPath : hostEntry,
             execArgv: sourceParent ? execArgv : [],
           },
-          () => resolveCurrentOCliInvocation(["probe"]),
+          () => resolveCurrentAurotroneCliInvocation(["probe"]),
         );
         f.check(
           runSourceCliProbe(invocation.command, invocation.args, f.callerCwd, {

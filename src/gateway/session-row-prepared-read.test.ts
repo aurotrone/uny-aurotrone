@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { clearRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import * as sqliteTarget from "../config/sessions/session-sqlite-target.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -136,7 +136,7 @@ async function withPendingStartupInspection(
 }
 
 function useSharedStore(context: ReturnType<typeof requestContext>, databasePath: string) {
-  const sharedConfig: OConfig = {
+  const sharedConfig: AurotroneConfig = {
     agents: {
       ownership: "explicit",
       entries: { main: {}, ops: {} },
@@ -272,7 +272,7 @@ it.each(["ready", "revoked", "changed config", "timeout", "cancelled"] as const)
   async (outcome) => {
     await withPendingStartupInspection(
       async ({ authorize, context, client, databasePath, complete }) => {
-        let liveConfig: OConfig = cfg;
+        let liveConfig: AurotroneConfig = cfg;
         context.getRuntimeConfig = () => liveConfig;
         const discovery =
           createDeferredCore<
@@ -472,7 +472,7 @@ it("shares captured metadata during consumption while reading current policy", (
   const owner = createSessionRowProjectionFixture({ cfg, store: {} });
   const initial = owner.state;
   let current = initial;
-  let policy: OConfig = cfg;
+  let policy: AurotroneConfig = cfg;
   vi.spyOn(owner, "getPolicyConfig").mockImplementation(() => policy);
   const state = vi.fn(() => current);
   Object.defineProperty(owner, "state", { get: state });

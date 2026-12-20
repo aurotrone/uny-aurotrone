@@ -1,5 +1,5 @@
 import { expect } from "vitest";
-import vector from "../../../packages/o-id-protocol/fixtures/v2/grant-publication.json" with { type: "json" };
+import vector from "../../../packages/aurotrone-id-protocol/fixtures/v2/grant-publication.json" with { type: "json" };
 import {
   bytesToBase64url,
   createBrowserDevice,
@@ -11,9 +11,9 @@ import {
   prepareGrantSnapshot,
   proveDeviceEnrollment,
   randomBytes,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { stateTest } from "../../plugin-state/plugin-state-fixtures.test-support.js";
-import { createOIdAuthority } from "./authority.js";
+import { createAurotroneIdAuthority } from "./authority.js";
 import { emptyRecord, readStoredAuro, writeStoredAuro } from "./auro-store.js";
 import { advance } from "./client-recovery-operations.js";
 import type { V2Node } from "./client-trust.js";
@@ -25,7 +25,7 @@ import {
 } from "./live-authority-inventory.js";
 import type { MembershipActor } from "./live-membership.js";
 
-const it = stateTest("o-id-owner-devices");
+const it = stateTest("aurotrone-id-owner-devices");
 
 async function fixture() {
   const initial = { ...vector.request.initial, role: "owner" as const };
@@ -139,7 +139,7 @@ async function fixture() {
   const run = Symbol("run");
   const instance = Symbol("instance");
   const open = () =>
-    createOIdAuthority(
+    createAurotroneIdAuthority(
       {
         read: readStoredAuro,
         write: writeStoredAuro,

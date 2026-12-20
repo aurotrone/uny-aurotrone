@@ -64,7 +64,7 @@ type ParkedGoal = {
 };
 
 const { goalStarters, parkedGoals, commandInputs, resultRuns } = resolveGlobalSingleton(
-  Symbol.for("o.goalContinuation"),
+  Symbol.for("aurotrone.goalContinuation"),
   () => ({
     goalStarters: new Map<string, AdmittedRunOperatorAuthority>(),
     parkedGoals: new Map<string, ParkedGoal>(),

@@ -1,7 +1,7 @@
 import Foundation
-import ONativeState
+import AurotroneNativeState
 
-public struct OIDNodeSavedEnrollment: Sendable {
+public struct AurotroneIDNodeSavedEnrollment: Sendable {
     public let enrollmentID: UUID
     public let discoveryOrigin: URL
     public let relayURL: URL
@@ -10,16 +10,16 @@ public struct OIDNodeSavedEnrollment: Sendable {
     public let evidence: Data
 }
 
-public actor OIDNodeNativeTrustStore: OIDNodeTrustStore {
+public actor AurotroneIDNodeNativeTrustStore: AurotroneIDNodeTrustStore {
     private let databaseURL: URL
     private let enrollmentID: UUID
     private let assertCurrent: @Sendable () throws -> Void
-    private var connection: ONativeStateSQLite?
+    private var connection: AurotroneNativeStateSQLite?
     private var closed = false
 
     public init(
         databaseURL: URL = URL.applicationSupportDirectory
-            .appendingPathComponent("O/node-enrollment.sqlite"),
+            .appendingPathComponent("Aurotrone/node-enrollment.sqlite"),
         enrollmentID: UUID,
         assertCurrent: @escaping @Sendable () throws -> Void)
     {
@@ -33,32 +33,32 @@ public actor OIDNodeNativeTrustStore: OIDNodeTrustStore {
         self.connection = nil
     }
 
-    public func load(hostname: String) throws -> OIDNodeTrustState? {
+    public func load(hostname: String) throws -> AurotroneIDNodeTrustState? {
         let database = try database()
         let state = try Self.load(hostname: hostname, database: database)
         try self.checkAuthority()
         return state
     }
 
-    public func savedEnrollment(hostname: String) throws -> OIDNodeSavedEnrollment? {
+    public func savedEnrollment(hostname: String) throws -> AurotroneIDNodeSavedEnrollment? {
         let database = try database()
         let query = try database.prepare("""
         SELECT enrollment_id, discovery_origin, relay_url, server_key, peer_key, evidence_json
-        FROM o_id_node_enrollments WHERE hostname = ? AND enrollment_id = ?
+        FROM aurotrone_id_node_enrollments WHERE hostname = ? AND enrollment_id = ?
         """)
         try query.bindText(hostname, at: 1)
         try query.bindText(self.enrollmentID.uuidString, at: 2)
         guard try query.step() == .row else { return nil }
         guard let id = try UUID(uuidString: query.requiredText(at: 0, field: "enrollment ID")) else {
-            throw ONativeStateError("Invalid saved node enrollment identity")
+            throw AurotroneNativeStateError("Invalid saved node enrollment identity")
         }
-        let record = try OIDNodeSavedEnrollment(
+        let record = try AurotroneIDNodeSavedEnrollment(
             enrollmentID: id,
-            discoveryOrigin: OIDNodeEnrollmentLink
+            discoveryOrigin: AurotroneIDNodeEnrollmentLink
                 .discoveryOrigin(query.requiredText(
                     at: 1,
                     field: "Discovery origin")),
-            relayURL: OIDNodeEnrollmentLink.routingURL(
+            relayURL: AurotroneIDNodeEnrollmentLink.routingURL(
                 query.requiredText(at: 2, field: "relay URL"),
                 originOnly: false),
             serverKey: query.requiredText(at: 3, field: "server key"),
@@ -74,10 +74,10 @@ public actor OIDNodeNativeTrustStore: OIDNodeTrustStore {
         try database.withImmediateTransaction {
             try self.checkAuthority()
             let query = try database.prepare("""
-            INSERT INTO o_id_node_enrollments
+            INSERT INTO aurotrone_id_node_enrollments
               (enrollment_id, discovery_origin, relay_url, server_key, peer_key, evidence_json, hostname)
             SELECT ?, discovery_origin, relay_url, server_key, ?, evidence_json, hostname
-              FROM o_id_node_enrollments WHERE hostname = ? AND enrollment_id = ?
+              FROM aurotrone_id_node_enrollments WHERE hostname = ? AND enrollment_id = ?
             """)
             for (offset, value) in [self.enrollmentID.uuidString, peerKey, hostname, source.uuidString].enumerated() {
                 try query.bindText(value, at: Int32(offset + 1))
@@ -87,11 +87,11 @@ public actor OIDNodeNativeTrustStore: OIDNodeTrustStore {
         }
     }
 
-    public func observe(hostname: String, state: OIDNodeTrustState) throws {
+    public func observe(hostname: String, state: AurotroneIDNodeTrustState) throws {
         let database = try database()
         try database.withImmediateTransaction {
             try self.checkAuthority()
-            let merged = try OIDNodeTrust.mergeObservation(
+            let merged = try AurotroneIDNodeTrust.mergeObservation(
                 state,
                 with: Self.load(
                     hostname: hostname,
@@ -101,13 +101,13 @@ public actor OIDNodeNativeTrustStore: OIDNodeTrustStore {
         }
     }
 
-    public func prepareEnrollment(_ request: OIDEnrollmentTrustRequest) throws {
+    public func prepareEnrollment(_ request: AurotroneIDEnrollmentTrustRequest) throws {
         let database = try database()
         try database.withImmediateTransaction {
             try self.checkAuthority()
             guard let replacement = try request.replacement(for: Self.load(
                 hostname: request.hostname, database: database)) else { return }
-            for table in ["o_id_node_enrollments", "o_id_node_targets"] {
+            for table in ["aurotrone_id_node_enrollments", "aurotrone_id_node_targets"] {
                 let delete = try database.prepare("DELETE FROM \(table) WHERE hostname = ?")
                 try delete.bindText(request.hostname, at: 1)
                 _ = try delete.step()
@@ -117,13 +117,13 @@ public actor OIDNodeNativeTrustStore: OIDNodeTrustStore {
         }
     }
 
-    public func commit(_ target: OIDNodeTrustTarget) throws {
+    public func commit(_ target: AurotroneIDNodeTrustTarget) throws {
         let database = try database()
         try database.withImmediateTransaction {
             try self.checkAuthority()
             let current = try Self.load(hostname: target.hostname, database: database)
-            try OIDNodeTrust.validateCommit(target.state, replacing: current)
-            let merged = try OIDNodeTrust.mergeObservation(target.state, with: current)
+            try AurotroneIDNodeTrust.validateCommit(target.state, replacing: current)
+            let merged = try AurotroneIDNodeTrust.mergeObservation(target.state, with: current)
             try Self.write(hostname: target.hostname, state: merged, database: database)
             try self.saveEvidence(
                 .init(
@@ -139,7 +139,7 @@ public actor OIDNodeNativeTrustStore: OIDNodeTrustStore {
         }
     }
 
-    func saveV2Evidence(_ target: OIDNodeSavedEnrollment, hostname: String) throws {
+    func saveV2Evidence(_ target: AurotroneIDNodeSavedEnrollment, hostname: String) throws {
         let database = try database()
         try database.withImmediateTransaction {
             try self.saveEvidence(target, hostname: hostname, database: database)
@@ -148,15 +148,15 @@ public actor OIDNodeNativeTrustStore: OIDNodeTrustStore {
     }
 
     private func saveEvidence(
-        _ target: OIDNodeSavedEnrollment,
+        _ target: AurotroneIDNodeSavedEnrollment,
         hostname: String,
-        database: ONativeStateSQLite) throws
+        database: AurotroneNativeStateSQLite) throws
     {
         guard let evidence = String(bytes: target.evidence, encoding: .utf8) else {
-            throw OIDNodeEnrollmentError.malformed
+            throw AurotroneIDNodeEnrollmentError.malformed
         }
         let query = try database.prepare("""
-        INSERT INTO o_id_node_enrollments
+        INSERT INTO aurotrone_id_node_enrollments
           (enrollment_id, discovery_origin, relay_url, server_key, peer_key, evidence_json, hostname)
           VALUES (?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT (hostname, enrollment_id) DO UPDATE SET discovery_origin = excluded.discovery_origin,
@@ -179,14 +179,14 @@ public actor OIDNodeNativeTrustStore: OIDNodeTrustStore {
 
     private func checkAuthority() throws {
         try Task.checkCancellation()
-        guard !self.closed else { throw ONativeStateError("Node enrollment store is closed") }
+        guard !self.closed else { throw AurotroneNativeStateError("Node enrollment store is closed") }
         try self.assertCurrent()
     }
 
-    private func database() throws -> ONativeStateSQLite {
+    private func database() throws -> AurotroneNativeStateSQLite {
         try self.checkAuthority()
         if let connection { return connection }
-        let database = try OIDNodeStateSchema.open(databaseURL: self.databaseURL)
+        let database = try AurotroneIDNodeStateSchema.open(databaseURL: self.databaseURL)
         try self.checkAuthority()
         connection = database
         return database
@@ -194,12 +194,12 @@ public actor OIDNodeNativeTrustStore: OIDNodeTrustStore {
 
     private static func load(
         hostname: String,
-        database: ONativeStateSQLite) throws -> OIDNodeTrustState?
+        database: AurotroneNativeStateSQLite) throws -> AurotroneIDNodeTrustState?
     {
         let query = try database.prepare("""
         SELECT auro_id, root_fingerprint, binding_sequence, snapshot_sequence, snapshot_issued_at,
           snapshot_binding_sequence, snapshot_gateway_key, binding_gateway_key
-        FROM o_id_node_targets WHERE hostname = ?
+        FROM aurotrone_id_node_targets WHERE hostname = ?
         """)
         try query.bindText(hostname, at: 1)
         guard try query.step() == .row else { return nil }
@@ -218,11 +218,11 @@ public actor OIDNodeNativeTrustStore: OIDNodeTrustStore {
 
     private static func write(
         hostname: String,
-        state: OIDNodeTrustState,
-        database: ONativeStateSQLite) throws
+        state: AurotroneIDNodeTrustState,
+        database: AurotroneNativeStateSQLite) throws
     {
         let query = try database.prepare("""
-        INSERT INTO o_id_node_targets
+        INSERT INTO aurotrone_id_node_targets
           (hostname, auro_id, root_fingerprint, binding_sequence, snapshot_sequence, snapshot_issued_at,
            snapshot_binding_sequence, snapshot_gateway_key, binding_gateway_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(hostname) DO UPDATE SET binding_sequence = excluded.binding_sequence,

@@ -3,7 +3,7 @@ import path from "node:path";
 import type { Locator } from "playwright";
 import { expect, it } from "vitest";
 import { CONTROL_UI_BOOTSTRAP_CONFIG_PATH } from "../../../src/gateway/control-ui-bootstrap-contract.ts";
-import type { OIdStatusResult } from "../lib/o-id/types.ts";
+import type { AurotroneIdStatusResult } from "../lib/aurotrone-id/types.ts";
 import { takeControlUiScreenshotFrame } from "../test-helpers/control-ui-e2e-screenshot.ts";
 import {
   createControlUiMockBootstrapConfig,
@@ -27,7 +27,7 @@ suite.define(() => {
       await suite.withPage(
         { ...createControlUiE2eContextOptions(), viewport, hasTouch: viewport.width === 390 },
         async ({ page }) => {
-          const status: OIdStatusResult = {
+          const status: AurotroneIdStatusResult = {
             status: { state: "on", tunnel: { state: "running", relayOnline: true } },
             channel: "tunnel",
             remoteAccessSetup: null,
@@ -47,10 +47,10 @@ suite.define(() => {
           const scenario = {
             featureMethods: [
               ...defaultControlUiFeatureMethods,
-              "oId.status",
+              "aurotroneId.status",
               "users.setAvatar",
             ],
-            methodResponses: { "oId.status": status },
+            methodResponses: { "aurotroneId.status": status },
             presenceUsers: [{ id: "profile-member", name: "sam.rivera", self: true }],
           };
           const gateway = await installMockGateway(page, scenario, {
@@ -88,7 +88,7 @@ suite.define(() => {
               contentType: "application/json",
               body: JSON.stringify({
                 ...createControlUiMockBootstrapConfig(scenario),
-                oIdEnabled: true,
+                aurotroneIdEnabled: true,
               }),
             }),
           );
@@ -229,7 +229,7 @@ suite.define(() => {
           await capture("3-composer");
           expect(await gateway.getRequests("chat.send")).toHaveLength(0);
           await page.reload();
-          await gateway.waitForRequest("oId.status");
+          await gateway.waitForRequest("aurotroneId.status");
           await composer.first().waitFor();
           expect(await step.count()).toBe(0);
         },

@@ -15,8 +15,8 @@ import {
   handleSessionStateSessionReset,
   registerMainSessionGroupWatch,
 } from "../../sessions/session-state-events.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { closePostgresPool } from "../postgres-sync/pool.js";
 import { isPostgresSqlConnection } from "../sql-connection.js";
@@ -29,7 +29,7 @@ import {
 async function probeMain({ stateDir }: { stateDir: string }) {
   process.env.AUROTRONE_STATE_DIR = stateDir;
   process.env.AUROTRONE_CONFIG_PATH = path.join(stateDir, "aurotrone.json");
-  const statements = channel("o.database.statement");
+  const statements = channel("aurotrone.database.statement");
   let hostStatements = 0;
   const observe = (message: unknown) => {
     if ((message as { engine: string }).engine === "postgres") {
@@ -51,8 +51,8 @@ async function probeMain({ stateDir }: { stateDir: string }) {
       { sessionId: "watched-session", displayName: "Watched room", updatedAt: 1 },
     );
     const stores = withEngineStoreAdmission(() => ({
-      state: openOStateDatabase().db,
-      agent: openOAgentDatabase({ agentId: "main" }).db,
+      state: openAurotroneStateDatabase().db,
+      agent: openAurotroneAgentDatabase({ agentId: "main" }).db,
     }));
 
     statements.subscribe(observe);

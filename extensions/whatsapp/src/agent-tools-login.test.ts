@@ -1,9 +1,9 @@
 import type {
   AnyAgentTool,
-  OPluginApi,
-  OPluginToolContext,
-} from "o/plugin-sdk/core";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+  AurotronePluginApi,
+  AurotronePluginToolContext,
+} from "aurotrone/plugin-sdk/core";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { startWebLoginWithQr, waitForWebLogin } from "../login-qr-api.js";
 import { registerWhatsAppLoginTool } from "./agent-tools-login.js";
@@ -18,8 +18,8 @@ const waitForWebLoginMock = vi.mocked(waitForWebLogin);
 const cyclicAction: Record<string, unknown> = {};
 cyclicAction.self = cyclicAction;
 
-function resolveRegisteredLoginTool(context: OPluginToolContext): AnyAgentTool | null {
-  const registerTool = vi.fn<OPluginApi["registerTool"]>();
+function resolveRegisteredLoginTool(context: AurotronePluginToolContext): AnyAgentTool | null {
+  const registerTool = vi.fn<AurotronePluginApi["registerTool"]>();
   const api = createTestPluginApi({ registerTool });
   registerWhatsAppLoginTool(api);
   const factory = registerTool.mock.calls[0]?.[0];
@@ -38,7 +38,7 @@ function resolveRegisteredLoginTool(context: OPluginToolContext): AnyAgentTool |
   return tool ?? null;
 }
 
-function createOwnerLoginTool(context: OPluginToolContext = { senderIsOwner: true }) {
+function createOwnerLoginTool(context: AurotronePluginToolContext = { senderIsOwner: true }) {
   const tool = resolveRegisteredLoginTool(context);
   if (!tool) {
     throw new Error("expected WhatsApp login tool for owner sender");

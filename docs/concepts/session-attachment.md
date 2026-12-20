@@ -86,9 +86,9 @@ it or use a full session key.
 The CLI accepts three target syntaxes:
 
 - A complete Control UI URL, such as
-  `https://assistant.example.com/dashboard/main/deploy-monitor-6db92d48`.
+  `https://auro.example.com/dashboard/main/deploy-monitor-6db92d48`.
 - Gateway shorthand, such as
-  `assistant.example.com/main/deploy-monitor-6db92d48`.
+  `auro.example.com/main/deploy-monitor-6db92d48`.
 - A bare short reference or full key, such as `deploy-monitor-6db92d48` or
   `agent:main:telegram:12345`. Bare references use the configured or default
   Gateway.
@@ -125,14 +125,14 @@ For Gateway-backed continuation from a URL or short reference, pass the target
 to `aurotrone tui`:
 
 ```bash
-aurotrone tui https://assistant.example.com/dashboard/main/deploy-monitor-6db92d48
+aurotrone tui https://auro.example.com/dashboard/main/deploy-monitor-6db92d48
 aurotrone tui deploy-monitor-6db92d48
 ```
 
 You can also paste a complete session URL directly at the CLI root:
 
 ```bash
-aurotrone https://assistant.example.com/dashboard/main/deploy-monitor-6db92d48
+aurotrone https://auro.example.com/dashboard/main/deploy-monitor-6db92d48
 ```
 
 This opens the TUI on the normalized session key returned by the Gateway. It does
@@ -144,7 +144,7 @@ conflicts, supported bare-URL options, and examples.
 Pass the same URL or reference to `aurotrone attach`:
 
 ```bash
-aurotrone attach https://assistant.example.com/dashboard/main/deploy-monitor-6db92d48
+aurotrone attach https://auro.example.com/dashboard/main/deploy-monitor-6db92d48
 aurotrone attach deploy-monitor-6db92d48
 ```
 

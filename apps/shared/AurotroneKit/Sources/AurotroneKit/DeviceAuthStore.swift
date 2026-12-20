@@ -1,5 +1,5 @@
 import Foundation
-import ONativeState
+import AurotroneNativeState
 
 public struct DeviceAuthEntry: Codable, Sendable, Equatable {
     public let token: String
@@ -207,7 +207,7 @@ public enum DeviceAuthStore {
     }
 
     static func prepareLegacy(
-        owner: OClientCredentialStore,
+        owner: AurotroneClientCredentialStore,
         profile: GatewayDeviceIdentityProfile,
         stateDirectoryURL: URL,
         fallback: DeviceAuthStoreFile? = nil) throws
@@ -217,7 +217,7 @@ public enum DeviceAuthStore {
         let url = self.legacyFileURL(stateDirectoryURL: stateDirectoryURL, profile: profile)
         let store = try self.readLegacyFile(url) ?? fallback
         let tokens = try store?.tokens.map { key, entry in
-            try OClientCredentialStore.Token(
+            try AurotroneClientCredentialStore.Token(
                 deviceID: store!.deviceId,
                 role: key,
                 token: entry.token,

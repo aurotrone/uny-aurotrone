@@ -34,7 +34,7 @@ it.skipIf(process.platform === "win32").each([
       "-c",
       `set -euo pipefail
 exec 3>&1
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 ARTIFACT_ROOT="$1"
 RUNTIME_ROOT="$1"
 FAULT="$2"
@@ -56,7 +56,7 @@ json_event() { :; }
 cleanup() { :; }
 write_summary() { :; }
 prepare_candidate_tarball() { :; }
-o_prepublish_plugin_registry_start() { :; }
+aurotrone_prepublish_plugin_registry_start() { :; }
 timeout() {
   [ "$1" != --kill-after=1s ] || return 0
   shift
@@ -145,9 +145,9 @@ systemctl() {
     *) return 99 ;;
   esac
 }
-o_e2e_maybe_timeout() { shift; "$@"; }
-o_e2e_probe_tcp() { [ "$FAULT" = listener ]; }
-o_e2e_print_log() { cat "$1"; }
+aurotrone_e2e_maybe_timeout() { shift; "$@"; }
+aurotrone_e2e_probe_tcp() { [ "$FAULT" = listener ]; }
+aurotrone_e2e_print_log() { cat "$1"; }
 prepare_restart_inference() { printf 'inference\n'; }
 prepare_restart_plugin_release_selectors() { printf 'selectors\n'; }
 prepare_restart_fixture() { printf 'fixture\n'; }
@@ -286,8 +286,8 @@ RECOVERY_PLUGIN_MAINTENANCE_TIMEOUT_SECONDS=0
 STATUS="$2"
 last_update_restart_route="$3"
 UPDATE_RESTART_MODE="$4"
-o_e2e_print_log() { cat "$1"; }
-o_e2e_maybe_timeout() {
+aurotrone_e2e_print_log() { cat "$1"; }
+aurotrone_e2e_maybe_timeout() {
   if [ "$STATUS" = wrong-run ]; then
     printf '{"lastRun":{"runId":"other","steps":[{"step":"plugins","status":"completed"}]}}'
   else
@@ -360,7 +360,7 @@ it.skipIf(process.platform === "win32").each([
         "-c",
         `set -euo pipefail
 exec 3>&1
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 GATEWAY_AUTH_TOKEN_REF=fixture-token
 ARTIFACT_ROOT="$1"
 SUMMARY_JSON="$1/summary.json"
@@ -371,7 +371,7 @@ ROOT_MANAGED_VPS=0
 COMMAND_TIMEOUT=unchanged
 candidate_version=2026.9.7
 baseline_version=2026.9.6
-baseline_spec=o@2026.9.6
+baseline_spec=aurotrone@2026.9.6
 CANDIDATE_KIND=tarball
 UPDATE_JSON="$1/update.json"
 UPDATE_ERR="$1/update.err"
@@ -392,11 +392,11 @@ update_repair_required=0
 json_event() { printf 'event\t%s\t%s\n' "$1" "$2" >&3; }
 cleanup() { printf 'cleanup\n' >&3; }
 write_summary() { printf 'summary\t%s\t%s\t%s\n' "$1" "$FAILURE_PHASE" "$FAILURE_SIGNAL" >&3; }
-o_e2e_print_log() { :; }
+aurotrone_e2e_print_log() { :; }
 read_installed_version() {
   if [ "$FAULT" = version ]; then printf 'wrong'; else printf '2026.9.7'; fi
 }
-o_e2e_maybe_timeout() {
+aurotrone_e2e_maybe_timeout() {
   if [ "$2" = aurotrone ] && [ "$3" = gateway ]; then cat "$ARTIFACT_ROOT/serving.json"; return; fi
   if [ "$2" = aurotrone ]; then printf 'validate\n' >&3; return 0; fi
   printf 'command\n' >&3

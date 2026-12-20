@@ -23,7 +23,7 @@ async function bootstrap({
   sessionKey?: string;
   packageName?: string;
 }) {
-  const tempDir = await makeTempWorkspace("o-bootstrap-extra-");
+  const tempDir = await makeTempWorkspace("aurotrone-bootstrap-extra-");
   const extraDir = path.join(tempDir, "packages", packageName);
   await fs.mkdir(extraDir, { recursive: true });
   await fs.writeFile(path.join(extraDir, extraName), "extra context", "utf-8");

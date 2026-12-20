@@ -3,7 +3,7 @@ import {
   projectModelProviderConfig,
   resolveMergedModelProviderConfig,
 } from "../config/model-provider-config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createProviderModelCatalogIdNormalizer } from "../plugins/provider-model-routes.js";
 import {
   resolveProviderIdForAuth,
@@ -17,14 +17,14 @@ type ModelProviderAuthConfigParams = ProviderAuthAliasLookupParams & {
 };
 
 export function resolveModelProviderAuthConfig(
-  params: ModelProviderAuthConfigParams & { config: OConfig },
-): OConfig;
+  params: ModelProviderAuthConfigParams & { config: AurotroneConfig },
+): AurotroneConfig;
 export function resolveModelProviderAuthConfig(
   params: ModelProviderAuthConfigParams,
-): OConfig | undefined;
+): AurotroneConfig | undefined;
 export function resolveModelProviderAuthConfig(
   params: ModelProviderAuthConfigParams,
-): OConfig | undefined {
+): AurotroneConfig | undefined {
   let modelBaseUrl = params.modelBaseUrl;
   if (modelBaseUrl == null && params.modelId) {
     const configured = resolveMergedModelProviderConfig(params.config, params.provider);

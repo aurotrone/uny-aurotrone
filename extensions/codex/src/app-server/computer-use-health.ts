@@ -1,4 +1,4 @@
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { defineCodexBuildState } from "../build-state.js";
 import type { CodexAppServerClient } from "./client.js";
 import { createComputerUseRequest, runCodexComputerUseLiveTest } from "./computer-use-readiness.js";
@@ -16,7 +16,7 @@ type ComputerUseHealthMonitorState = {
 };
 
 const getComputerUseHealthMonitorState = defineCodexBuildState(
-  "o.codexComputerUseHealthMonitorState",
+  "aurotrone.codexComputerUseHealthMonitorState",
   (): ComputerUseHealthMonitorState => ({ monitors: new WeakMap() }),
 );
 

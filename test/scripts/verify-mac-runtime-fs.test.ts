@@ -17,7 +17,7 @@ const testNodeExecPath = resolveTestNodeExecPath();
 describe.skipIf(process.platform !== "darwin")("Mac runtime bundled filesystem proof", () => {
   let compiled: string;
   beforeAll(async () => {
-    compiled = builds.make("o-runtime-fs-build-");
+    compiled = builds.make("aurotrone-runtime-fs-build-");
     const selected = buildConfigs.find((config) => config.name === TSDOWN_UNIFIED_CONFIG_GROUP);
     expect(selected).toBeDefined();
     const { bundles } = await build({
@@ -64,9 +64,9 @@ describe.skipIf(process.platform !== "darwin")("Mac runtime bundled filesystem p
   });
 
   function fixture() {
-    const directory = fixtures.make("o-runtime-fs-proof-");
+    const directory = fixtures.make("aurotrone-runtime-fs-proof-");
     const runtime = path.join(directory, "runtime");
-    const packageRoot = path.join(runtime, "lib/node_modules/o");
+    const packageRoot = path.join(runtime, "lib/node_modules/aurotrone");
     fs.cpSync(compiled, packageRoot, { recursive: true });
     const home = path.join(directory, "home");
     fs.mkdirSync(home);

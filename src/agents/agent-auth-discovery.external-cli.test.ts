@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 const m = vi.hoisted(() => ({
   store: vi.fn(() => ({ version: 1, profiles: {} })),
@@ -51,7 +51,7 @@ const emptyLookup = {
   setupProviderFallbackRefs: [],
 };
 const discover = (options: Parameters<typeof resolveAgentDiscoveryAuthFacts>[1]) =>
-  resolveAgentDiscoveryAuthFacts("/tmp/o-agent", { env: {}, ...options });
+  resolveAgentDiscoveryAuthFacts("/tmp/aurotrone-agent", { env: {}, ...options });
 beforeEach(() => {
   vi.clearAllMocks();
   m.credentials.mockReturnValue({});
@@ -60,10 +60,10 @@ beforeEach(() => {
 });
 
 it("scopes external CLI discovery without prompting for credentials", async () => {
-  const cfg: OConfig = {};
+  const cfg: AurotroneConfig = {};
   const externalCli = externalCliDiscoveryForProviders({ cfg, providers: ["fireworks"] });
   await discover({ config: cfg, externalCli });
-  expect(m.store).toHaveBeenCalledWith("/tmp/o-agent", {
+  expect(m.store).toHaveBeenCalledWith("/tmp/aurotrone-agent", {
     allowKeychainPrompt: false,
     config: cfg,
     externalCli,
@@ -93,7 +93,7 @@ it("skips external overlays and scopes synthetic auth discovery", async () => {
     skipExternalAuthProfiles: true,
     syntheticAuthProviderRefs: ["fireworks"],
   });
-  expect(m.localStore).toHaveBeenCalledWith("/tmp/o-agent", { allowKeychainPrompt: false });
+  expect(m.localStore).toHaveBeenCalledWith("/tmp/aurotrone-agent", { allowKeychainPrompt: false });
   expect(m.store).not.toHaveBeenCalled();
   expect(m.refs).not.toHaveBeenCalled();
   expect(credentials).toEqual({ fireworks: { type: "api_key", key: "synthetic-key" } });
@@ -126,7 +126,7 @@ it.each(["read", "prepare"])("keeps native auth separate from aliases during %s"
 
 it.each(["oauth", "token"] as const)("rejects API keys under %s pins", async (auth) => {
   m.synthetic.mockReturnValue({ apiKey: "synthetic-key" });
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     models: {
       providers: { fireworks: { auth, baseUrl: "https://example.invalid", models: [] } },
     },

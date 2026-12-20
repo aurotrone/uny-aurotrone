@@ -17,7 +17,7 @@ import {
   takeSqliteWorkerOperationAdmissionAttachment,
 } from "./sqlite-worker-operation-admission.js";
 
-export const FENCE_FIXTURE_ENV = "o.test.sqliteSourceFence";
+export const FENCE_FIXTURE_ENV = "aurotrone.test.sqliteSourceFence";
 
 export type FenceFixtureInput = {
   destination: SqliteSourceFenceIdentity;

@@ -6,20 +6,20 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "./o-agent-db.js";
-import { openOStateDatabase } from "./o-state-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "./aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   await closeStateDatabaseForTest();
 });
 
 it("prepares both store directories before SQLite creates files and skips existing stores", async () => {
-  const root = fs.realpathSync(tempDirs.make("o-nocow-open-"));
+  const root = fs.realpathSync(tempDirs.make("aurotrone-nocow-open-"));
   await withEnvAsync({ AUROTRONE_STATE_DIR: root }, async () => {
     vi.spyOn(process, "platform", "get").mockReturnValue("linux");
     const nativeStatfs = fs.statfsSync(root);
@@ -34,16 +34,16 @@ it("prepares both store directories before SQLite creates files and skips existi
       prepared.add(directory);
       return { pid: 1, output: [], stdout: "", stderr: "", status: 0, signal: null };
     });
-    const state = openOStateDatabase();
-    const agent = openOAgentDatabase({ agentId: "main" });
+    const state = openAurotroneStateDatabase();
+    const agent = openAurotroneAgentDatabase({ agentId: "main" });
     expect(prepared).toEqual(new Set([path.dirname(state.path), path.dirname(agent.path)]));
     expect(state.db.prepare("PRAGMA quick_check").get()).toEqual({ quick_check: "ok" });
     expect(agent.db.prepare("PRAGMA quick_check").get()).toEqual({ quick_check: "ok" });
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     await closeStateDatabaseForTest();
     chattr.mockClear();
-    openOStateDatabase();
-    openOAgentDatabase({ agentId: "main" });
+    openAurotroneStateDatabase();
+    openAurotroneAgentDatabase({ agentId: "main" });
     expect(chattr).not.toHaveBeenCalled();
   });
 });

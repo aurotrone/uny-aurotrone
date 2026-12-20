@@ -2,11 +2,11 @@ import {
   nonNegativeSecondsToSafeMilliseconds,
   positiveSecondsToSafeMilliseconds,
   resolveTimerTimeoutMs,
-} from "o/plugin-sdk/number-runtime";
-import { ProviderAuthFailure } from "o/plugin-sdk/provider-auth";
-import { readProviderJsonResponse } from "o/plugin-sdk/provider-http";
-import { sleepWithAbort } from "o/plugin-sdk/retry-runtime";
-import { fetchWithSsrFGuard, type SsrFPolicy } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { ProviderAuthFailure } from "aurotrone/plugin-sdk/provider-auth";
+import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/retry-runtime";
+import { fetchWithSsrFGuard, type SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { normalizeGithubCopilotDomain, PUBLIC_GITHUB_COPILOT_DOMAIN } from "./domain.js";
 
 const CLIENT_ID = "Iv1.b507a08c87ecfe98";

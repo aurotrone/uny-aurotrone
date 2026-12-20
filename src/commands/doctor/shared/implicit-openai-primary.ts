@@ -12,7 +12,7 @@ import { resolveDefaultModelForAgent } from "../../../agents/model-selection-con
 import { resolveConfiguredPrimaryProviderFallback } from "../../../agents/model-selection-shared.js";
 import { isImplicitPrimaryEraConfig } from "../../../config/implicit-primary-era.js";
 import { resolveAgentModelPrimaryValue } from "../../../config/model-input.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { LEGACY_IMPLICIT_PRIMARY_MODEL_REF } from "../../../config/utility-model-separation-migration.js";
 import { collectNestedErrorCandidates } from "../../../infra/error-graph-internal.js";
 import { SqliteSnapshotCleanupError } from "../../../infra/sqlite-lifecycle-errors.js";
@@ -20,9 +20,9 @@ import { SqliteSnapshotCleanupError } from "../../../infra/sqlite-lifecycle-erro
 const LEGACY_MODEL_ID = LEGACY_IMPLICIT_PRIMARY_MODEL_REF.slice("openai/".length);
 
 export async function preserveImplicitOpenAIPrimary(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: { env: NodeJS.ProcessEnv },
-): Promise<{ config: OConfig; changes: string[] }> {
+): Promise<{ config: AurotroneConfig; changes: string[] }> {
   const unchanged = { config: cfg, changes: [] };
   const defaultsModel = cfg.agents?.defaults?.model;
   const affected = listAgentIds(cfg).filter(
@@ -98,7 +98,7 @@ export async function preserveImplicitOpenAIPrimary(
   return { config: { ...cfg, agents: { ...cfg.agents, entries } }, changes };
 }
 
-async function hasOpenAIAuth(cfg: OConfig, agentId: string, env: NodeJS.ProcessEnv) {
+async function hasOpenAIAuth(cfg: AurotroneConfig, agentId: string, env: NodeJS.ProcessEnv) {
   const agentDir = resolveAgentDir(cfg, agentId, env);
   const authStore = await loadAuthProfileStoreForSecretsRuntimeAsync(agentDir, {
     config: cfg,

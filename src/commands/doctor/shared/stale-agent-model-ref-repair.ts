@@ -15,8 +15,8 @@ import { splitTrailingAuthProfile } from "../../../agents/model-ref-profile.js";
 import { resolveModelRuntimePolicy } from "../../../agents/model-runtime-policy.js";
 import { isCliProvider } from "../../../agents/model-selection-cli.js";
 import { normalizeProviderId } from "../../../agents/model-selection.js";
-import type { OConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { hasIncompletePluginDiscovery } from "../../../plugins/discovery-availability.js";
 import { resolvePluginMetadataSnapshot } from "../../../plugins/plugin-metadata-snapshot.js";
 import type { PluginMetadataSnapshot } from "../../../plugins/plugin-metadata-snapshot.types.js";
@@ -30,7 +30,7 @@ import {
 } from "./retired-model-ref-repair.js";
 
 type StaleAgentModelRefRepair = {
-  config: OConfigWithLegacyRoster;
+  config: AurotroneConfigWithLegacyRoster;
   changes: string[];
   warnings: string[];
   retiredModelRefConfig?: Record<string, unknown>;
@@ -52,7 +52,7 @@ function providerFromModelRef(ref: string): string | undefined {
 }
 
 function collectPluginProviderIds(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: RepairOptions,
 ): { providerIds?: Set<string>; snapshot?: PluginMetadataSnapshot; warnings: string[] } {
   const defaultAgentId = tryResolveDefaultAgentId(cfg);
@@ -99,7 +99,7 @@ function collectPluginProviderIds(
 }
 
 function collectPersistedProviderIds(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   env: NodeJS.ProcessEnv;
 }): { providerIds?: Set<string>; warning?: string } {
@@ -173,7 +173,7 @@ function repairModelMap(params: {
   }
 }
 
-function firstExplicitModelRef(cfg: OConfig): string | undefined {
+function firstExplicitModelRef(cfg: AurotroneConfig): string | undefined {
   if (!isRecord(cfg.models?.providers)) {
     return undefined;
   }
@@ -278,7 +278,7 @@ export function repairStaleAgentModelRefs(
       aggregation,
     );
   };
-  const defaultRuntimeConfig: OConfig = {
+  const defaultRuntimeConfig: AurotroneConfig = {
     ...cfg,
     agents: { defaults: asOptionalRecord(asOptionalRecord(cfg.agents)?.defaults) },
   };

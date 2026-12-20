@@ -7,7 +7,7 @@ import {
   transformConfigFile,
   writeConfigFile,
 } from "../../config/config.js";
-import type { AgentDefaultsConfig, OConfig } from "../../config/types.js";
+import type { AgentDefaultsConfig, AurotroneConfig } from "../../config/types.js";
 import { readUpdateStateSchemaVersionsInProcess } from "../../infra/update-candidate-state.js";
 import {
   captureUpdateDoctorConfigWrites,
@@ -16,7 +16,7 @@ import {
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import { CommandProcessCleanupError } from "../../process/exec-result.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { printResult } from "./progress.js";
 import { resultFixture, stepFixture } from "./update-command-fixtures.test-support.js";
 import { rollbackFailedUpdate } from "./update-command-rollback.js";
@@ -26,12 +26,12 @@ type SchemaInput = Parameters<typeof readUpdateStateSchemaVersionsInProcess>[0];
 const doctorMetadata = {
   meta: { migrations: { modelPolicyAllowlist: true }, lastTouchedVersion: "2026.9.3" },
   wizard: { lastRunVersion: "2026.9.3", lastRunCommand: "doctor" },
-} satisfies Pick<OConfig, "meta" | "wizard">;
+} satisfies Pick<AurotroneConfig, "meta" | "wizard">;
 
 export async function readRollbackFixtureSchemaVersions(
   input: Pick<SchemaInput, "stateDir" | "config" | "env">,
 ) {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   return readUpdateStateSchemaVersionsInProcess({ ...input, env: input.env ?? process.env });
 }
 
@@ -97,7 +97,7 @@ export async function writeDoctorRollbackReceipt(params: {
       });
       expect(fs.readFileSync(configPath, "utf8")).toBe(originalRaw);
     } else if (change !== "doctor-unchanged") {
-      const nextConfig: OConfig = {
+      const nextConfig: AurotroneConfig = {
         ...(input.sourceConfigBeforeMigrations ?? input.sourceConfig),
         ...doctorMetadata,
         agents: {

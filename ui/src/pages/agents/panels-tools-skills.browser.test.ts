@@ -89,7 +89,7 @@ async function settleGitHubIdentity(container: HTMLElement) {
   if (!container.isConnected) {
     mountConnected(() => container);
   }
-  const bridge = container.querySelector<SolidBridgeElement<object>>("o-github-identity");
+  const bridge = container.querySelector<SolidBridgeElement<object>>("aurotrone-github-identity");
   assert(bridge, "Missing GitHub identity bridge");
   await bridge.updateComplete;
 }
@@ -286,7 +286,7 @@ describe("agents tools panel (browser)", () => {
       });
       await settleGitHubIdentity(container);
 
-      const section = container.querySelector("o-github-identity");
+      const section = container.querySelector("aurotrone-github-identity");
       assert(section, "Missing GitHub identity section");
       expect(section.textContent).toContain(inherited ? "@system-user" : "@octocat");
       expect(content(section, ".settings-status")).toBe("Verified");

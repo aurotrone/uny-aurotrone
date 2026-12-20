@@ -115,7 +115,7 @@ export function controlUiNavigationPreloadsPlugin(): Plugin {
           ? [
               {
                 tag: "meta",
-                attrs: { id: "o-navigation-preloads", content: fileName },
+                attrs: { id: "aurotrone-navigation-preloads", content: fileName },
                 injectTo: "head",
               },
             ]

@@ -1,10 +1,10 @@
-import type { OAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import type { AurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 
 export type SessionEntryReadSource = Readonly<{ agentId: string; path: string }>;
 
 export type CapturedSessionEntryReadSource = SessionEntryReadSource &
   Readonly<{
-    databaseIdentity: OAgentDatabaseIdentity;
+    databaseIdentity: AurotroneAgentDatabaseIdentity;
     databaseBirthtime?: string;
   }>;
 

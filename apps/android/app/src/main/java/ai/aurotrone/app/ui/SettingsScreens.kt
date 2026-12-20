@@ -1,83 +1,83 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.AndroidLicenseNotice
-import ai.o.app.AppLanguage
-import ai.o.app.AppearanceTextScale
-import ai.o.app.AppearanceThemeFamily
-import ai.o.app.AppearanceThemeMode
-import ai.o.app.BuildConfig
-import ai.o.app.CronEditorDraftState
-import ai.o.app.GatewayAgentSummary
-import ai.o.app.GatewayApprovalKind
-import ai.o.app.GatewayCronActionState
-import ai.o.app.GatewayCronJobDetail
-import ai.o.app.GatewayCronJobDetailState
-import ai.o.app.GatewayCronJobSummary
-import ai.o.app.GatewayExecApprovalNotice
-import ai.o.app.GatewayExecApprovalSummary
-import ai.o.app.GatewaySummaryState
-import ai.o.app.GatewayTalkSetupReadiness
-import ai.o.app.GatewayTalkSetupState
-import ai.o.app.GatewayUsageProviderSummary
-import ai.o.app.LocationMode
-import ai.o.app.MainViewModel
-import ai.o.app.NotificationPackageFilterMode
-import ai.o.app.SensitiveFeatureConfig
-import ai.o.app.TalkLaunchRoute
-import ai.o.app.VoiceCaptureMode
-import ai.o.app.appLanguageRowSubtitle
-import ai.o.app.appearanceAccentPalette
-import ai.o.app.appearanceAccentPreferenceValue
-import ai.o.app.chat.ChatPendingToolCall
-import ai.o.app.chat.ChatSessionEntry
-import ai.o.app.currentAppLanguage
-import ai.o.app.currentSystemLanguageTag
-import ai.o.app.gateway.GatewayEndpoint
-import ai.o.app.gateway.GatewayProxyCredentials
-import ai.o.app.gateway.GatewayProxySaveResult
-import ai.o.app.gatewayExecApprovalTextForDisplay
-import ai.o.app.gatewayTalkSetupDescription
-import ai.o.app.gatewayTalkSetupStatusText
-import ai.o.app.hasPermission
-import ai.o.app.hasPhotoReadPermission
-import ai.o.app.i18n.NativeText
-import ai.o.app.i18n.nativeString
-import ai.o.app.i18n.resolveNativeText
-import ai.o.app.i18n.resolveNativeTextResource
-import ai.o.app.isReady
-import ai.o.app.loadAndroidLicenseNotices
-import ai.o.app.locationModeAfterBackgroundSettings
-import ai.o.app.node.DeviceNotificationListenerService
-import ai.o.app.photoReadPermissionsForRequest
-import ai.o.app.reconcileRestoredAction
-import ai.o.app.setAppLanguage
-import ai.o.app.ui.chat.isOnDeviceDictationAvailable
-import ai.o.app.ui.design.AuroAgentAvatar
-import ai.o.app.ui.design.AuroIconBadge
-import ai.o.app.ui.design.AuroListItem
-import ai.o.app.ui.design.AuroListPanel
-import ai.o.app.ui.design.AuroPanel
-import ai.o.app.ui.design.AuroPlainIconButton
-import ai.o.app.ui.design.AuroPrimaryButton
-import ai.o.app.ui.design.AuroScaffold
-import ai.o.app.ui.design.AuroSecondaryButton
-import ai.o.app.ui.design.AuroSegmentedControl
-import ai.o.app.ui.design.AuroSeparatedColumn
-import ai.o.app.ui.design.AuroStatus
-import ai.o.app.ui.design.AuroStatusPill
-import ai.o.app.ui.design.AuroTextBadge
-import ai.o.app.ui.design.AuroTextField
-import ai.o.app.ui.design.AuroTheme
-import ai.o.app.ui.design.OMascot
-import ai.o.app.ui.design.TalkWaveform
-import ai.o.app.ui.design.TalkWaveformPhase
-import ai.o.app.ui.design.agentAvatarSource
-import ai.o.app.ui.design.badgeInitials
-import ai.o.app.uppercaseFirstGraphemeOrNull
-import ai.o.app.voice.AudioInputDeviceOption
-import ai.o.app.voice.TalkChime
-import ai.o.app.voice.VoiceWakePreferences
-import ai.o.app.voice.audioInputDeviceOptionFromKey
+import ai.aurotrone.app.AndroidLicenseNotice
+import ai.aurotrone.app.AppLanguage
+import ai.aurotrone.app.AppearanceTextScale
+import ai.aurotrone.app.AppearanceThemeFamily
+import ai.aurotrone.app.AppearanceThemeMode
+import ai.aurotrone.app.BuildConfig
+import ai.aurotrone.app.CronEditorDraftState
+import ai.aurotrone.app.GatewayAgentSummary
+import ai.aurotrone.app.GatewayApprovalKind
+import ai.aurotrone.app.GatewayCronActionState
+import ai.aurotrone.app.GatewayCronJobDetail
+import ai.aurotrone.app.GatewayCronJobDetailState
+import ai.aurotrone.app.GatewayCronJobSummary
+import ai.aurotrone.app.GatewayExecApprovalNotice
+import ai.aurotrone.app.GatewayExecApprovalSummary
+import ai.aurotrone.app.GatewaySummaryState
+import ai.aurotrone.app.GatewayTalkSetupReadiness
+import ai.aurotrone.app.GatewayTalkSetupState
+import ai.aurotrone.app.GatewayUsageProviderSummary
+import ai.aurotrone.app.LocationMode
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.NotificationPackageFilterMode
+import ai.aurotrone.app.SensitiveFeatureConfig
+import ai.aurotrone.app.TalkLaunchRoute
+import ai.aurotrone.app.VoiceCaptureMode
+import ai.aurotrone.app.appLanguageRowSubtitle
+import ai.aurotrone.app.appearanceAccentPalette
+import ai.aurotrone.app.appearanceAccentPreferenceValue
+import ai.aurotrone.app.chat.ChatPendingToolCall
+import ai.aurotrone.app.chat.ChatSessionEntry
+import ai.aurotrone.app.currentAppLanguage
+import ai.aurotrone.app.currentSystemLanguageTag
+import ai.aurotrone.app.gateway.GatewayEndpoint
+import ai.aurotrone.app.gateway.GatewayProxyCredentials
+import ai.aurotrone.app.gateway.GatewayProxySaveResult
+import ai.aurotrone.app.gatewayExecApprovalTextForDisplay
+import ai.aurotrone.app.gatewayTalkSetupDescription
+import ai.aurotrone.app.gatewayTalkSetupStatusText
+import ai.aurotrone.app.hasPermission
+import ai.aurotrone.app.hasPhotoReadPermission
+import ai.aurotrone.app.i18n.NativeText
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.i18n.resolveNativeText
+import ai.aurotrone.app.i18n.resolveNativeTextResource
+import ai.aurotrone.app.isReady
+import ai.aurotrone.app.loadAndroidLicenseNotices
+import ai.aurotrone.app.locationModeAfterBackgroundSettings
+import ai.aurotrone.app.node.DeviceNotificationListenerService
+import ai.aurotrone.app.photoReadPermissionsForRequest
+import ai.aurotrone.app.reconcileRestoredAction
+import ai.aurotrone.app.setAppLanguage
+import ai.aurotrone.app.ui.chat.isOnDeviceDictationAvailable
+import ai.aurotrone.app.ui.design.AuroAgentAvatar
+import ai.aurotrone.app.ui.design.AuroIconBadge
+import ai.aurotrone.app.ui.design.AuroListItem
+import ai.aurotrone.app.ui.design.AuroListPanel
+import ai.aurotrone.app.ui.design.AuroPanel
+import ai.aurotrone.app.ui.design.AuroPlainIconButton
+import ai.aurotrone.app.ui.design.AuroPrimaryButton
+import ai.aurotrone.app.ui.design.AuroScaffold
+import ai.aurotrone.app.ui.design.AuroSecondaryButton
+import ai.aurotrone.app.ui.design.AuroSegmentedControl
+import ai.aurotrone.app.ui.design.AuroSeparatedColumn
+import ai.aurotrone.app.ui.design.AuroStatus
+import ai.aurotrone.app.ui.design.AuroStatusPill
+import ai.aurotrone.app.ui.design.AuroTextBadge
+import ai.aurotrone.app.ui.design.AuroTextField
+import ai.aurotrone.app.ui.design.AuroTheme
+import ai.aurotrone.app.ui.design.AurotroneMascot
+import ai.aurotrone.app.ui.design.TalkWaveform
+import ai.aurotrone.app.ui.design.TalkWaveformPhase
+import ai.aurotrone.app.ui.design.agentAvatarSource
+import ai.aurotrone.app.ui.design.badgeInitials
+import ai.aurotrone.app.uppercaseFirstGraphemeOrNull
+import ai.aurotrone.app.voice.AudioInputDeviceOption
+import ai.aurotrone.app.voice.TalkChime
+import ai.aurotrone.app.voice.VoiceWakePreferences
+import ai.aurotrone.app.voice.audioInputDeviceOptionFromKey
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -634,7 +634,7 @@ private fun ProfileSettingsScreen(
   val displayName by viewModel.displayName.collectAsState()
   var draft by remember(displayName) { mutableStateOf(displayName.ifBlank { "Aurotrone" }) }
 
-  SettingsDetailFrame(subtitle = nativeString("How this phone appears to O."), route = SettingsRoute.Profile, onBack = onBack) {
+  SettingsDetailFrame(subtitle = nativeString("How this phone appears to Aurotrone."), route = SettingsRoute.Profile, onBack = onBack) {
     AuroPanel(verticalArrangement = Arrangement.spacedBy(AuroTheme.spacing.xxs)) {
       AuroTextField(value = draft, onValueChange = { draft = it }, placeholder = nativeString("Device name"))
       AuroPrimaryButton(text = nativeString("Save Profile"), onClick = { viewModel.setDisplayName(draft) }, enabled = draft.isNotBlank())
@@ -1087,14 +1087,14 @@ private fun NotificationSettingsScreen(
     }
   }
 
-  SettingsDetailFrame(subtitle = nativeString("Choose what reaches O."), route = SettingsRoute.Notifications, onBack = onBack) {
+  SettingsDetailFrame(subtitle = nativeString("Choose what reaches Aurotrone."), route = SettingsRoute.Notifications, onBack = onBack) {
     SettingsTogglePanel(
       rows =
         listOf(
           SettingsToggleRow(
             nativeString("Forward Notifications"),
             when (mode) {
-              NotificationPackageFilterMode.Blocklist -> nativeString("Send alert previews from unblocked apps to O.")
+              NotificationPackageFilterMode.Blocklist -> nativeString("Send alert previews from unblocked apps to Aurotrone.")
               NotificationPackageFilterMode.Allowlist -> nativeString("Send alert previews only from apps you choose.")
             },
             Icons.Default.Notifications,
@@ -1600,7 +1600,7 @@ private fun InstalledAppsDisclosureDialog(
           nativeString("Aurotrone collects and sends the names, package IDs, and status of apps visible on this phone when your paired Aurotrone Gateway asks for them. This lets your assistant answer questions and take actions using installed apps."),
         )
         Text(
-          nativeString("Your phone sends this information to your Gateway, not to a server run by O. Your Gateway may include it in requests to the AI provider you chose."),
+          nativeString("Your phone sends this information to your Gateway, not to a server run by Aurotrone. Your Gateway may include it in requests to the AI provider you chose."),
         )
       }
     },
@@ -1853,7 +1853,7 @@ private fun GatewaySettingsScreen(
   }
 
   SettingsDetailFrame(
-    subtitle = nativeString("Connection between this phone and O."),
+    subtitle = nativeString("Connection between this phone and Aurotrone."),
     route = SettingsRoute.Gateway,
     onBack = onBack,
     trailingAction = {
@@ -2481,7 +2481,7 @@ private fun AboutHeroPanel() {
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.spacedBy(AuroTheme.spacing.xxs),
     ) {
-      OMascot(contentDescription = nativeString("Aurotrone logo"), modifier = Modifier.size(96.dp))
+      AurotroneMascot(contentDescription = nativeString("Aurotrone logo"), modifier = Modifier.size(96.dp))
       Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(text = nativeString("Aurotrone"), style = AuroTheme.type.section, color = AuroTheme.colors.text)
         Text(text = nativeString("Personal AI on your devices"), style = AuroTheme.type.caption, color = AuroTheme.colors.textMuted)
@@ -2499,11 +2499,11 @@ private data class AboutLink(
 
 private val aboutLinks =
   listOf(
-    AboutLink("Support", "community.o.ai", "https://community.o.ai/"),
-    AboutLink("Website", "o.ai", "https://o.ai"),
-    AboutLink("Docs", "docs.o.ai", "https://docs.o.ai"),
+    AboutLink("Support", "community.aurotrone.ai", "https://community.aurotrone.ai/"),
+    AboutLink("Website", "aurotrone.ai", "https://aurotrone.ai"),
+    AboutLink("Docs", "docs.aurotrone.ai", "https://docs.aurotrone.ai"),
     AboutLink("GitHub", "github.com/aurotrone/aurotrone", "https://github.com/aurotrone/aurotrone"),
-    AboutLink("Discord", "discord.gg/aurod", "https://o.ai/discord?from=o-app-android-about"),
+    AboutLink("Discord", "discord.gg/aurod", "https://aurotrone.ai/discord?from=aurotrone-app-android-about"),
   )
 
 @Composable

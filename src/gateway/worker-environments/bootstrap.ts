@@ -70,7 +70,7 @@ try {
   const actual = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
   const expected = JSON.parse(process.argv[2]);
   const shapeMatches =
-    Object.keys(actual).sort().join(",") === "bundleHash,oVersion,protocolFeatures";
+    Object.keys(actual).sort().join(",") === "bundleHash,aurotroneVersion,protocolFeatures";
   const featuresMatch =
     Array.isArray(actual.protocolFeatures) &&
     Array.isArray(expected.protocolFeatures) &&
@@ -79,7 +79,7 @@ try {
   process.exitCode =
     shapeMatches &&
       actual.bundleHash === expected.bundleHash &&
-      actual.oVersion === expected.oVersion &&
+      actual.aurotroneVersion === expected.aurotroneVersion &&
       featuresMatch
       ? 0
       : 1;
@@ -230,8 +230,8 @@ fi
 incoming=$root/.incoming
 ensure_private_directory "$incoming"
 incoming=$(cd "$incoming" && pwd -P)
-find "$incoming" -type f -name 'o-upload-*.tgz.*' -mmin +60 -exec rm -f -- {} + 2>/dev/null || true
-upload=$incoming/o-upload-$hash.tgz.$operation_token
+find "$incoming" -type f -name 'aurotrone-upload-*.tgz.*' -mmin +60 -exec rm -f -- {} + 2>/dev/null || true
+upload=$incoming/aurotrone-upload-$hash.tgz.$operation_token
 
 if [ -d "$install_dir" ] && [ ! -L "$install_dir" ] && [ -f "$receipt" ] &&
   node -e '${RECEIPT_MATCH_JS}' "$receipt" "$expected_receipt" &&
@@ -456,12 +456,12 @@ type WorkerBootstrapDependencies = {
 
 function normalizeHandshake(artifact: WorkerInstallationArtifact): WorkerAdmissionHandshake {
   const bundleHash = artifact.bundleHash.trim();
-  const oVersion = artifact.oVersion.trim();
+  const aurotroneVersion = artifact.aurotroneVersion.trim();
   const protocolFeatures = artifact.protocolFeatures.map((feature) => feature.trim());
   if (!BUNDLE_HASH_PATTERN.test(bundleHash)) {
     throw new Error("Worker bundle hash must be a lowercase SHA-256 digest");
   }
-  if (!oVersion) {
+  if (!aurotroneVersion) {
     throw new Error("Worker Aurotrone version must be non-empty");
   }
   if (
@@ -474,10 +474,10 @@ function normalizeHandshake(artifact: WorkerInstallationArtifact): WorkerAdmissi
   }
   if (artifact.install === "npm") {
     if (
-      !isExactSemverVersion(oVersion) ||
-      artifact.packageSpec !== `o@${oVersion}`
+      !isExactSemverVersion(aurotroneVersion) ||
+      artifact.packageSpec !== `aurotrone@${aurotroneVersion}`
     ) {
-      throw new Error(`Worker npm install must use exact package o@${oVersion}`);
+      throw new Error(`Worker npm install must use exact package aurotrone@${aurotroneVersion}`);
     }
     if (!NPM_INTEGRITY_PATTERN.test(artifact.packageIntegrity)) {
       throw new Error("Worker npm install requires a pinned SHA-512 package integrity");
@@ -485,7 +485,7 @@ function normalizeHandshake(artifact: WorkerInstallationArtifact): WorkerAdmissi
   } else if (!BUNDLE_HASH_PATTERN.test(artifact.tarballSha256)) {
     throw new Error("Worker bundle archive digest must be a lowercase SHA-256 digest");
   }
-  return { bundleHash, oVersion, protocolFeatures };
+  return { bundleHash, aurotroneVersion, protocolFeatures };
 }
 
 function parseReceiptJson(
@@ -503,7 +503,7 @@ function parseReceiptJson(
   }
   if (
     parsed.bundleHash !== expected.bundleHash ||
-    parsed.oVersion !== expected.oVersion ||
+    parsed.aurotroneVersion !== expected.aurotroneVersion ||
     parsed.protocolFeatures.length !== expected.protocolFeatures.length ||
     parsed.protocolFeatures.some((feature, index) => feature !== expected.protocolFeatures[index])
   ) {
@@ -536,7 +536,7 @@ if [ ! -d "$incoming" ] || [ -L "$incoming" ]; then
   exit 0
 fi
 incoming=$(cd "$incoming" && pwd -P)
-rm -f -- "$incoming/o-upload-$hash.tgz.$operation_token"
+rm -f -- "$incoming/aurotrone-upload-$hash.tgz.$operation_token"
 `;
 
 async function cleanupRemoteUpload(params: {
@@ -621,7 +621,7 @@ export async function bootstrapWorker(
       : timeoutMs;
   const receipt = normalizeHandshake(artifact);
   const operationToken = createHash("sha256").update(request.operationId).digest("hex");
-  const uploadFilename = `o-upload-${receipt.bundleHash}.tgz.${operationToken}`;
+  const uploadFilename = `aurotrone-upload-${receipt.bundleHash}.tgz.${operationToken}`;
   const run = dependencies.runCommand ?? runCommandWithTimeout;
   let needsUploadCleanup = false;
   const assertCurrent = () => {
@@ -638,7 +638,7 @@ export async function bootstrapWorker(
     ssh: request.ssh,
     pinnedHostKey: request.pinnedHostKey,
     resolveIdentity: dependencies.resolveIdentity,
-    temporaryDirectoryPrefix: "o-worker-bootstrap-",
+    temporaryDirectoryPrefix: "aurotrone-worker-bootstrap-",
   });
   try {
     const preflightResult = await runWorkerSshCandidates(

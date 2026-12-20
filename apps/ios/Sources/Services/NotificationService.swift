@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 /// Keeps notification failures Sendable across the system prompt and timeout tasks.
 struct NotificationCallError: Error {

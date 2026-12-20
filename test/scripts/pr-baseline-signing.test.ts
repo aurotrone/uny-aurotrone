@@ -257,7 +257,7 @@ if (process.argv[1]?.endsWith('/baseline-refresh.mjs') && process.argv[2] === 'c
       loseLock,
       `import { execFileSync } from 'node:child_process';
 if (process.argv[1]?.endsWith('/baseline-refresh.mjs') && process.argv[2] === 'check-signing') {
-  execFileSync('git', ['update-ref', 'refs/o/pr-operation-locks/42', '${baseline}']);
+  execFileSync('git', ['update-ref', 'refs/aurotrone/pr-operation-locks/42', '${baseline}']);
 }
 `,
     );
@@ -267,8 +267,8 @@ if (process.argv[1]?.endsWith('/baseline-refresh.mjs') && process.argv[2] === 'c
     expect(lockDrift.status, lockDrift.stdout + lockDrift.stderr).not.toBe(0);
     expect(f.prepGit("rev-parse", "HEAD")).toBe(source);
     expect(existsSync(f.local("review-transition.json"))).toBe(false);
-    expect(f.git(f.repo, "rev-parse", "refs/o/pr-operation-locks/42")).toBe(baseline);
-    f.git(f.repo, "update-ref", "-d", "refs/o/pr-operation-locks/42", baseline);
+    expect(f.git(f.repo, "rev-parse", "refs/aurotrone/pr-operation-locks/42")).toBe(baseline);
+    f.git(f.repo, "update-ref", "-d", "refs/aurotrone/pr-operation-locks/42", baseline);
   });
   it("recovers and republishes the same signed candidate", () => {
     const { f, source, baseline, before, signed, args, requestPath, requestBytes } =

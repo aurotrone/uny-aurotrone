@@ -15,7 +15,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as pluginConfig from "../plugins/config-state.js";
 import { withPluginMetadataSnapshotScope } from "../plugins/current-plugin-metadata-snapshot.js";
 import { resolveInstalledPluginIndexStorePath } from "../plugins/installed-plugin-index-store-path.js";
@@ -31,7 +31,7 @@ import {
 import * as pluginMetadata from "../plugins/plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { StateDatabaseReadAdmissionInvalidatedError } from "../state/o-state-db-async-lifecycle.js";
+import { StateDatabaseReadAdmissionInvalidatedError } from "../state/aurotrone-state-db-async-lifecycle.js";
 import { buildStatusMessageParts, statusModelRefs } from "../status/status-message.test-support.js";
 import { estimateAggregateUsageCost } from "../utils/usage-format.js";
 import { prepareModelPricingContext, resolveModelPricing } from "./pricing.js";
@@ -55,7 +55,7 @@ function tokenRates(input: number, output: number, cacheRead = 0, cacheWrite = 0
 function storedCatalog(bundle: Record<string, unknown>) {
   return {
     id: 1,
-    source_url: "https://catalog.o.ai/models/v2/catalog.json",
+    source_url: "https://catalog.aurotrone.ai/models/v2/catalog.json",
     bundle_json: JSON.stringify({
       schemaVersion: 1,
       generatedAt: 200,
@@ -89,12 +89,12 @@ function configFor(
   baseUrl = hostedUrl,
   models: PricingModel[] = [{ id: "gpt-external", name: "External GPT" }],
   provider = "openai",
-): OConfig {
+): AurotroneConfig {
   return {
     models: { providers: { [provider]: { baseUrl, models } } },
-  } as unknown as OConfig;
+  } as unknown as AurotroneConfig;
 }
-function costFor(config: OConfig, model: string, agentDir?: string, provider = "openai") {
+function costFor(config: AurotroneConfig, model: string, agentDir?: string, provider = "openai") {
   return resolveModelCostConfig({ config, model, agentDir, provider });
 }
 describe("hosted model pricing", () => {
@@ -145,7 +145,7 @@ describe("hosted model pricing", () => {
     await using cache = createPluginCache();
     await withPluginCache(cache, async () => {
       const prepare = (enabled: boolean) => {
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           plugins: { entries: { fixture: { enabled } } },
           models: { catalogRefresh: { enabled: false } },
         };
@@ -191,7 +191,7 @@ describe("hosted model pricing", () => {
   });
 
   it("keeps normalized indexes scoped to their policy and observes model-file prices", async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-prepared-pricing-"));
+    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-prepared-pricing-"));
     const model = {
       id: "alias",
       name: "Alias",
@@ -201,8 +201,8 @@ describe("hosted model pricing", () => {
       maxTokens: 8192,
     };
     const providers = { fixture: { baseUrl: "https://fixture.invalid", models: [model] } };
-    const firstConfig: OConfig = { models: { providers } };
-    const secondConfig: OConfig = { models: { providers } };
+    const firstConfig: AurotroneConfig = { models: { providers } };
+    const secondConfig: AurotroneConfig = { models: { providers } };
     const enumeratePolicies = vi.fn(Reflect.ownKeys);
     const snapshotFor = (canonicalModel: string) =>
       createPluginMetadataSnapshotFixture({
@@ -226,7 +226,7 @@ describe("hosted model pricing", () => {
     await prepareModelPricingContext(firstConfig);
     await prepareModelPricingContext(secondConfig);
     enumeratePolicies.mockClear();
-    const agentDir = tempDirs.make("o-policy-pricing-");
+    const agentDir = tempDirs.make("aurotrone-policy-pricing-");
     const lookup = () =>
       Promise.all(
         [firstConfig, secondConfig].flatMap((config) =>
@@ -262,7 +262,7 @@ describe("hosted model pricing", () => {
 
   it("keeps optional metadata read failures nonfatal", async () => {
     readStoredCatalog.mockClear();
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-prepared-pricing-"));
+    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-prepared-pricing-"));
     const config = configFor(hostedUrl);
     const cache = createPluginCache();
     const reading = createDeferredCore();
@@ -288,7 +288,7 @@ describe("hosted model pricing", () => {
 
   it("rejects native metadata admission refusal without caching fallback absence", async () => {
     readStoredCatalog.mockClear();
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-refused-pricing-"));
+    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-refused-pricing-"));
     const config = configFor(hostedUrl);
     const refusal = new StateDatabaseReadAdmissionInvalidatedError("Metadata scope closed");
     const metadata = vi
@@ -303,9 +303,9 @@ describe("hosted model pricing", () => {
   });
 
   it("accepts exact free pricing from an authoritative native source", async () => {
-    const agentDir = tempDirs.make("o-native-zero-policy-");
+    const agentDir = tempDirs.make("aurotrone-native-zero-policy-");
     vi.stubEnv("AUROTRONE_STATE_DIR", agentDir);
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { allow: ["venice"], entries: { venice: { enabled: true } } },
     };
     const snapshot = pluginMetadata.resolvePluginMetadataSnapshot({ config, env: process.env });
@@ -332,9 +332,9 @@ describe("hosted model pricing", () => {
   });
 
   async function resolveClaudeCliCost(pricing: Record<string, unknown>) {
-    const agentDir = tempDirs.make("o-price-as-");
+    const agentDir = tempDirs.make("aurotrone-price-as-");
     vi.stubEnv("AUROTRONE_STATE_DIR", agentDir);
-    const config: OConfig = {};
+    const config: AurotroneConfig = {};
     await prepareCatalog({ pricing });
     await prepareModelPricingContext(config);
     const resolve = (provider: string) => costFor(config, "claude-opus-5-5", agentDir, provider);
@@ -350,7 +350,7 @@ describe("hosted model pricing", () => {
   it("never follows priceAs past the source provider's pricing exclusions", () => {
     const rates = { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 };
     const contextFor = (
-      config: OConfig,
+      config: AurotroneConfig,
       external: boolean,
     ): Parameters<typeof resolveModelPricing>[0] => ({
       config,
@@ -377,7 +377,7 @@ describe("hosted model pricing", () => {
   });
 
   it("prices a proxy serving a vendor's exact model id at the vendor's rate", async () => {
-    const agentDir = tempDirs.make("o-vendor-price-");
+    const agentDir = tempDirs.make("aurotrone-vendor-price-");
     vi.stubEnv("AUROTRONE_STATE_DIR", agentDir);
     const ids = ["claude-opus-5-5", "claude-opus-5-5-unpublished"].map((id) => ({ id, name: id }));
     const [config, local] = [
@@ -433,7 +433,7 @@ describe("hosted model pricing", () => {
     async ({ cost, expected, display }) => {
       const allowPluginNormalization = !display;
       const [total, price] = display ?? [];
-      const source: OConfig = {
+      const source: AurotroneConfig = {
         ...configFor(hostedUrl, [
           {
             id: "gpt-authored",
@@ -454,7 +454,7 @@ describe("hosted model pricing", () => {
         tieredPricing: [{ ...preparedRates, range: [0] }],
       };
       setRuntimeConfigSnapshot(runtime, source);
-      const agentDir = tempDirs.make("o-authored-pricing-");
+      const agentDir = tempDirs.make("aurotrone-authored-pricing-");
       vi.stubEnv("AUROTRONE_STATE_DIR", agentDir);
       const fetch = vi.fn(() => {
         throw new Error("pricing display must not use the network");
@@ -534,12 +534,12 @@ describe("hosted model pricing", () => {
   );
 
   it("preserves independent configured pricing with an incompatible runtime snapshot", async () => {
-    const runtime = { agents: { defaults: {} } } satisfies OConfig;
+    const runtime = { agents: { defaults: {} } } satisfies AurotroneConfig;
     setRuntimeConfigSnapshot(runtime, {});
     const config = configFor(hostedUrl, [
       { id: "gpt-authored", name: "Authored GPT", cost: { output: 3 } },
     ]);
-    const agentDir = tempDirs.make("o-independent-pricing-");
+    const agentDir = tempDirs.make("aurotrone-independent-pricing-");
     expect(await costFor(config, "gpt-authored", agentDir)).toEqual({ ...catalogRates, output: 3 });
     const preparedCost = (model: string) =>
       resolveModelCostConfig({
@@ -556,7 +556,7 @@ describe("hosted model pricing", () => {
   it("invalidates pricing fingerprints when authored empty tiers replace inherited tiers", async () => {
     const cost = {} as ModelDefinitionConfig["cost"];
     const config = configFor(hostedUrl, [{ id: "gpt-authored", name: "Authored GPT", cost }]);
-    const agentDir = tempDirs.make("o-empty-tier-pricing-");
+    const agentDir = tempDirs.make("aurotrone-empty-tier-pricing-");
     expect(await costFor(config, "gpt-authored", agentDir)).toEqual({
       ...catalogRates,
       tieredPricing: catalogTiers,
@@ -568,7 +568,7 @@ describe("hosted model pricing", () => {
   });
 
   it("does not apply hosted pricing to private endpoints or unknown models", async () => {
-    const agentDir = tempDirs.make("o-private-pricing-");
+    const agentDir = tempDirs.make("aurotrone-private-pricing-");
     expect(await costFor(configFor(privateUrl), "gpt-external", agentDir)).toBeUndefined();
     expect(await resolveModelCostConfigFingerprint(configFor(hostedUrl))).not.toBe(
       await resolveModelCostConfigFingerprint(configFor(privateUrl)),
@@ -601,12 +601,12 @@ describe("hosted model pricing", () => {
   it("fingerprints provider overlays without explicit model rows", async () => {
     const config = {
       models: { providers: { openai: { baseUrl: "https://api.openai.com/v1" } } },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     await expect(resolveModelCostConfigFingerprint(config)).resolves.toEqual(expect.any(String));
   });
 
   it("keeps optional pricing non-throwing without an ambient agent owner", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...configFor(
         "https://fixture.invalid",
         [{ id: "priced", name: "Priced", cost: tokenRates(1, 2) }],
@@ -678,7 +678,7 @@ describe("OpenRouter routing shortcut estimates", () => {
 
   it("prices the OpenRouter :nitro shortcut after endpoint checks", async () => {
     await prepareRemoteModelCatalogStartupSnapshot();
-    const agentDir = tempDirs.make("o-routing-pricing-");
+    const agentDir = tempDirs.make("aurotrone-routing-pricing-");
     const model = "openai/gpt-catalog:nitro";
     const rates = { input: 1, output: 2 };
     const entry: ModelDefinitionConfig = {
@@ -691,7 +691,7 @@ describe("OpenRouter routing shortcut estimates", () => {
     };
     const configWith = (baseUrl: string, modelEntry = entry) =>
       configFor(baseUrl, [modelEntry], "openrouter");
-    const resolve = async (config: OConfig) => {
+    const resolve = async (config: AurotroneConfig) => {
       const context = await prepareModelPricingContext(config);
       return resolveModelPricing(context, context.normalizeKey("openrouter", model));
     };
@@ -728,7 +728,7 @@ describe("OpenRouter routing shortcut estimates", () => {
   });
 
   it("retains exact shortcut prices and does not strip distinct or nested variants", async () => {
-    const agentDir = tempDirs.make("o-routing-variants-");
+    const agentDir = tempDirs.make("aurotrone-routing-variants-");
     hostedPricing["openrouter/openai/gpt-catalog:nitro"] = { input: 7, output: 8 };
     hostedPricing["openrouter/openai/gpt-catalog:free"] = { input: 3, output: 4 };
     await prepareRemoteModelCatalogStartupSnapshot();
@@ -757,7 +757,7 @@ describe("standalone v2 pricing", () => {
   const passthrough = { passthroughProviderModel: true } as const;
 
   beforeEach(async () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-v2-standalone-"));
+    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-v2-standalone-"));
     MODELS_JSON_STATE.costCache.clear();
     vi.spyOn(pluginMetadata, "resolvePluginMetadataSnapshotAsync").mockResolvedValue(
       createPluginMetadataSnapshotFixture({
@@ -839,7 +839,7 @@ describe("inline v2 pricing", () => {
   let pricing: RemoteModelCatalogPricingV2;
 
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-v2-pricing-"));
+    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-v2-pricing-"));
     MODELS_JSON_STATE.costCache.clear();
     pricing = { ...known, input: 0, output: 0, source: "models.dev" };
     const metadata = createPluginMetadataSnapshotFixture({
@@ -905,7 +905,7 @@ describe("inline v2 pricing", () => {
 
   it("does not let known zero bypass disabled external pricing", async () => {
     await prepareRemoteModelCatalogStartupSnapshot();
-    const config: OConfig = {};
+    const config: AurotroneConfig = {};
     const snapshot = await pluginMetadata.resolvePluginMetadataSnapshotAsync({
       config,
       env: process.env,

@@ -24,10 +24,10 @@ import type { UpdateRunResult } from "../../infra/update-runner-types.js";
 import type { UpdateStepResult } from "../../infra/update-step-result.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  prepareOStateDatabaseRemoval,
-} from "../../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  prepareAurotroneStateDatabaseRemoval,
+} from "../../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import type { MutableUpdateExecutionParams } from "./update-command-execution.types.js";
 import {
   readUpdateCandidateSource,
@@ -42,7 +42,7 @@ async function acquireUpdateCaptureOwnership(env: NodeJS.ProcessEnv | undefined)
   let maintenance: Awaited<ReturnType<typeof acquireGatewayLock>> = null;
   let unavailable: string | undefined;
   try {
-    if (hasActiveGatewayStateOwner(resolveOStateSqlitePath(env))) {
+    if (hasActiveGatewayStateOwner(resolveAurotroneStateSqlitePath(env))) {
       throw new Error("This process still owns a running Gateway");
     }
     maintenance = await acquireGatewayLock({
@@ -151,12 +151,12 @@ export async function captureUpdateDatabases(params: {
   params.assertCurrent();
   const source = await readUpdateCandidateSource(env, execution.legacyConfigPlan);
   params.assertCurrent();
-  const [{ captureRetainedNativeWorkerSource }, { retireIdleOStateReadWorkers }] =
+  const [{ captureRetainedNativeWorkerSource }, { retireIdleAurotroneStateReadWorkers }] =
     await Promise.all([
       import("../../infra/worker-native-lifecycle.js"),
-      import("../../state/o-state-read-worker.js"),
+      import("../../state/aurotrone-state-read-worker.js"),
     ]);
-  await retireIdleOStateReadWorkers(captureRetainedNativeWorkerSource());
+  await retireIdleAurotroneStateReadWorkers(captureRetainedNativeWorkerSource());
   params.assertCurrent();
   const ownership = await acquireUpdateCaptureOwnership(env);
   const maintenance = ownership.maintenance;
@@ -169,8 +169,8 @@ export async function captureUpdateDatabases(params: {
       if (maintenance) {
         if (process.platform === "win32") {
           try {
-            const exclusion = await prepareOStateDatabaseRemoval(
-              resolveOStateSqlitePath(env),
+            const exclusion = await prepareAurotroneStateDatabaseRemoval(
+              resolveAurotroneStateSqlitePath(env),
               params.assertCurrent,
             );
             exclusion.release();
@@ -185,7 +185,7 @@ export async function captureUpdateDatabases(params: {
             unavailable = "another SQLite connection is active";
           }
         } else {
-          await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(env));
+          await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(env));
         }
         params.assertCurrent();
         maintenance.assertCurrent();

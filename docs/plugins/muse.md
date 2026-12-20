@@ -22,7 +22,7 @@ For the broader model/provider/runtime split, start with
 
 ## Requirements
 
-- O. Models can install and enable the `@aurotrone/muse` plugin.
+- Aurotrone. Models can install and enable the `@aurotrone/muse` plugin.
 - If your config uses `plugins.allow`, allow `muse` (the manifest id), not the
   npm package name.
 - The Muse Code CLI installed separately, with a `muse` binary on `PATH` or a
@@ -170,7 +170,7 @@ native permissions. Continuing remembers this choice for that agent, so future
 Muse chats do not ask again, including your own channel chats. Other senders
 still need a chat set to Full access. Muse runs on the Gateway host with its own tools;
 Aurotrone's optional native tool and sandbox restrictions do not apply to it.
-O-hosted tools retain their policy checks. Revoke consent by removing
+Aurotrone-hosted tools retain their policy checks. Revoke consent by removing
 `muse` from the agent's **Remembered native runtime permissions** setting.
 
 Alternatively, run `muse login` on the Gateway host and approve the browser

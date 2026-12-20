@@ -68,7 +68,7 @@ export function createRuntimeUpdateRecoverySteps(params: {
       : {
           kind: "continue-update",
           instruction:
-            "Run this installation's absolute o.mjs launcher with the selected Node and the update command to recheck package and service ownership before installation.",
+            "Run this installation's absolute aurotrone.mjs launcher with the selected Node and the update command to recheck package and service ownership before installation.",
         },
   ];
 }

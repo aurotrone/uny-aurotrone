@@ -3,7 +3,7 @@ import path from "node:path";
 import type { Locator, Page } from "playwright";
 import { expect, it } from "vitest";
 import { CONTROL_UI_BOOTSTRAP_CONFIG_PATH } from "../../../src/gateway/control-ui-bootstrap-contract.ts";
-import type { OIdSignedIn } from "../lib/o-id/types.ts";
+import type { AurotroneIdSignedIn } from "../lib/aurotrone-id/types.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import {
   controlUiBundledGatewayUrl,
@@ -24,9 +24,9 @@ const suite = createControlUiE2eSuite({ name: "Aurotrone ID off-state parity" })
 const sessionKey = "agent:main:off-parity";
 const labTitle = "Aurotrone ID remote access";
 const idCopy =
-  /O ID|Turn on remote access|Make reachable|recovery kit|Reset owner access|Approve new browser|1Password|stale-owner@example\.test/iu;
+  /Aurotrone ID|Turn on remote access|Make reachable|recovery kit|Reset owner access|Approve new browser|1Password|stale-owner@example\.test/iu;
 const idElements =
-  '[class*="o-id"], [id^="o-id-"], [id^="o-recovery-kit"], onepassword-save-button';
+  '[class*="aurotrone-id"], [id^="aurotrone-id-"], [id^="aurotrone-recovery-kit"], onepassword-save-button';
 
 async function expectNoIdUi(surface: Locator, omitLabsRow = false) {
   const content = await surface.evaluate((element, omitRow) => {
@@ -52,7 +52,7 @@ async function expectNoIdUi(surface: Locator, omitLabsRow = false) {
 }
 
 async function seedStaleAccount(page: Page) {
-  const account: OIdSignedIn = {
+  const account: AurotroneIdSignedIn = {
     sub: "synthetic-stale-owner",
     email: "stale-owner@example.test",
     name: "Stale owner",
@@ -60,7 +60,7 @@ async function seedStaleAccount(page: Page) {
     idToken: "synthetic-off-state-id-token",
   };
   await page.addInitScript((value) => {
-    localStorage.setItem("o.oId.account", JSON.stringify(value));
+    localStorage.setItem("aurotrone.aurotroneId.account", JSON.stringify(value));
   }, account);
 }
 
@@ -71,33 +71,33 @@ suite.define(() => {
       async ({ page }) => {
         await page.addInitScript((gatewayUrl) => {
           localStorage.setItem(
-            `o.control.settings.v1:${gatewayUrl}`,
+            `aurotrone.control.settings.v1:${gatewayUrl}`,
             JSON.stringify({ gatewayUrl, theme: "absolutely", themeMode: "system" }),
           );
         }, controlUiBundledGatewayUrl(suite.server.baseUrl));
-        await page.route("**/o-id/callback?*", async (route) => {
+        await page.route("**/aurotrone-id/callback?*", async (route) => {
           const response = await page.request.get(suite.server.baseUrl);
           const body = (await response.text()).replace(
             /<html\b/i,
-            '<html data-o-id-enabled="true" data-o-control-ui-base-path=""',
+            '<html data-aurotrone-id-enabled="true" data-aurotrone-control-ui-base-path=""',
           );
           await route.fulfill({ response, body });
         });
         const sockets: string[] = [];
         page.on("websocket", (socket) => sockets.push(socket.url()));
         await page.goto(
-          `${suite.server.baseUrl}o-id/callback?state=synthetic-callback&code=synthetic-code`,
+          `${suite.server.baseUrl}aurotrone-id/callback?state=synthetic-callback&code=synthetic-code`,
         );
         await page.getByText("Signed in. You can close this window.", { exact: true }).waitFor();
         expect(
           await page.evaluate(() =>
-            document.documentElement.hasAttribute("data-o-bootstrap-config"),
+            document.documentElement.hasAttribute("data-aurotrone-bootstrap-config"),
           ),
         ).toBe(false);
         expect(
           await page.evaluate(() =>
             JSON.parse(
-              localStorage.getItem("o.oId.callback.synthetic-callback") ?? "null",
+              localStorage.getItem("aurotrone.aurotroneId.callback.synthetic-callback") ?? "null",
             ),
           ),
         ).toEqual({ state: "synthetic-callback", code: "synthetic-code", error: null });
@@ -113,10 +113,10 @@ suite.define(() => {
     );
   });
   it.each(["absent", "false"] as const)(
-    "keeps ordinary surfaces and traffic unchanged with gateway.oId.enabled %s",
+    "keeps ordinary surfaces and traffic unchanged with gateway.aurotroneId.enabled %s",
     async (mode) => {
       await suite.withPage(createControlUiE2eContextOptions(), async ({ page }) => {
-        const config = { gateway: mode === "false" ? { oId: { enabled: false } } : {} };
+        const config = { gateway: mode === "false" ? { aurotroneId: { enabled: false } } : {} };
         const scenario = {
           sessionKey,
           assistantName: "Parity assistant",
@@ -142,7 +142,7 @@ suite.define(() => {
             },
             "plugins.controlUi.list": { revision: "id-off", plugins: [], diagnostics: [] },
             "sessions.search": { results: [], sessions: [] },
-            "oId.status": {
+            "aurotroneId.status": {
               status: { state: "off" },
               channel: "local_operator",
               owner: false,
@@ -154,11 +154,11 @@ suite.define(() => {
         const gateway = await installMockGateway(page, scenario);
         await seedStaleAccount(page);
         const bootstrap: ReturnType<typeof createControlUiMockBootstrapConfig> & {
-          oIdEnabled?: boolean;
+          aurotroneIdEnabled?: boolean;
         } = createControlUiMockBootstrapConfig(scenario);
-        delete bootstrap.oIdEnabled;
+        delete bootstrap.aurotroneIdEnabled;
         if (mode === "false") {
-          bootstrap.oIdEnabled = false;
+          bootstrap.aurotroneIdEnabled = false;
         }
         await page.route(`**${CONTROL_UI_BOOTSTRAP_CONFIG_PATH}`, (route) =>
           route.fulfill({
@@ -168,9 +168,9 @@ suite.define(() => {
           }),
         );
         const forbiddenModules = [
-          "ui/src/components/o-id/recovery-kit-form.tsx",
-          "ui/src/lib/o-id/onepassword-save.ts",
-          "ui/src/lib/o-id/onepassword-payload.js",
+          "ui/src/components/aurotrone-id/recovery-kit-form.tsx",
+          "ui/src/lib/aurotrone-id/onepassword-save.ts",
+          "ui/src/lib/aurotrone-id/onepassword-payload.js",
         ].map((source) => controlUiE2eBuiltModuleRequest(source));
         const assetRequests: string[] = [];
         page.on("request", (request) => {
@@ -184,7 +184,7 @@ suite.define(() => {
           checkpoints.push({ surface, methods });
           expect
             .soft(
-              methods.filter((method) => method.startsWith("oId.")),
+              methods.filter((method) => method.startsWith("aurotroneId.")),
               surface,
             )
             .toEqual([]);
@@ -211,7 +211,7 @@ suite.define(() => {
           await expectNoIdUi(pages);
           await checkpoint("sidebar Pages");
 
-          const sidebar = page.locator("o-app-sidebar:visible");
+          const sidebar = page.locator("aurotrone-app-sidebar:visible");
           await sidebar.locator(".sidebar-identity-card").click();
           const menu = sidebar.getByRole("menu");
           const settings = menu.getByRole("menuitem", { name: "Settings", exact: true });
@@ -243,7 +243,7 @@ suite.define(() => {
             .soft(
               await evaluateControlUiContext(
                 page,
-                (context) => context.config.current.oIdEnabled,
+                (context) => context.config.current.aurotroneIdEnabled,
               ),
             )
             .toBe(false);
@@ -255,7 +255,7 @@ suite.define(() => {
           await expectNoIdUi(page.locator("body"));
           await checkpoint("chat");
           await page.keyboard.press("ControlOrMeta+K");
-          const palette = page.locator("o-command-palette");
+          const palette = page.locator("aurotrone-command-palette");
           const input = palette.locator(".cmd-palette__input");
           await input.waitFor();
           const results = palette.locator(".cmd-palette__results");
@@ -273,7 +273,7 @@ suite.define(() => {
           await input.waitFor({ state: "hidden" });
           expect.soft(await composer.inputValue()).toBe("Keep this unsent draft");
 
-          await page.goto(`${suite.server.baseUrl}plugin?plugin=o-id-access&id=access`);
+          await page.goto(`${suite.server.baseUrl}plugin?plugin=aurotrone-id-access&id=access`);
           await page.getByText("Page not found", { exact: true }).waitFor();
           expect.soft(new URL(page.url()).pathname).toMatch(/\/access$/u);
           expect

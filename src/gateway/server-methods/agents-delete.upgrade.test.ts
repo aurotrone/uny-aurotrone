@@ -16,12 +16,12 @@ import { readRecentUserAssistantTextForSession } from "../../config/sessions/tra
 import { runInitialConfigWriteHealth } from "../../flows/doctor-health-contribution-runners.config.js";
 import { createSqliteReadOnlyWorkerScope } from "../../infra/sqlite-readonly-worker.js";
 import { withAgentDatabaseStartupAdmission } from "../../state/agent-database-startup.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/o-agent-db.js";
-import { assertODatabasesReady } from "../../state/o-database-preflight.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db.js";
+import { assertAurotroneDatabasesReady } from "../../state/aurotrone-database-preflight.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
 import { getUserPreferences } from "../../state/user-preferences.test-support.js";
 import { readAgentDeletionJournal } from "../../test-utils/agent-deletion-journal.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { resumeAgentDeletions } from "../server-agent-deletion-recovery.js";
 import { loadGatewayStartupConfigSnapshot } from "../server-startup-config-helpers.js";
@@ -69,7 +69,7 @@ it.for([true, false])(
       console.error(`Agent deletion upgrade interrupted during ${phase}`);
     };
     signal.addEventListener("abort", onAbort, { once: true });
-    await (scenarioWork = withOTestState(
+    await (scenarioWork = withAurotroneTestState(
       {
         label: "agent-delete-stable-upgrade",
         layout: "split",
@@ -229,7 +229,7 @@ it.for([true, false])(
 
             phase = "startup database admission";
             await withAgentDatabaseStartupAdmission(async (admission) => {
-              await assertODatabasesReady({
+              await assertAurotroneDatabasesReady({
                 env: state.env,
                 operation: "gateway-startup",
                 config: getRuntimeConfig(),

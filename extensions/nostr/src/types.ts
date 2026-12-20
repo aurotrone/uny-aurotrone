@@ -1,10 +1,10 @@
-import { createAccountListHelpers } from "o/plugin-sdk/account-helpers";
+import { createAccountListHelpers } from "aurotrone/plugin-sdk/account-helpers";
 import {
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
   normalizeOptionalAccountId,
-} from "o/plugin-sdk/account-id";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/account-id";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   getNostrConfig,
   resolveNostrAccountBase,

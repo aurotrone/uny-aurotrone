@@ -3,7 +3,7 @@ import type {
   TranscriptsGetParams,
   TranscriptsListParams,
 } from "../../packages/gateway-protocol/src/schema/transcripts.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { ensureTranscriptSummary } from "./capture-summary.js";
 import { resolveSourceProvider } from "./capture.js";
 import { resolveTranscriptsConfig } from "./config.js";
@@ -19,7 +19,7 @@ export function openTranscriptLibrary({
   assertCurrent,
 }: {
   stateDir: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   assertCurrent: () => void;
 }) {
   const store = createTranscriptsStore(stateDir);

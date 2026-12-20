@@ -6,7 +6,7 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { withLocalWorkspaceStore } from "../../gateway/worker-environments/local-workspace-store.js";
 import * as backoff from "../../infra/backoff.js";
 import { runCommandBuffered } from "../../process/exec.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import type { SandboxBackendHandle } from "./backend-handle.types.js";
 import { createSandboxFsBridge } from "./fs-bridge.js";
@@ -79,7 +79,7 @@ const finalization = (status: "completed" | "failed", token: unknown) => ({
 });
 
 it("hands a workspace lease to a waiting sandbox call before later checkpoints", async () => {
-  await withOTestState({ label: "sandbox-lease-handoff" }, async ({ env, workspaceDir }) => {
+  await withAurotroneTestState({ label: "sandbox-lease-handoff" }, async ({ env, workspaceDir }) => {
     const params = { worktreeId: "own-worktree", env };
     const enteredGate = createEnteredGate();
     const retry = createDeferred();
@@ -117,7 +117,7 @@ it("hands a workspace lease to a waiting sandbox call before later checkpoints",
 });
 
 it("reports a tool-triggered checkpoint waiting on its own lease immediately", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "sandbox-lease-self-wait" },
     async ({ env, workspaceDir }) => {
       const controller = new AbortController();
@@ -144,7 +144,7 @@ it("reports a tool-triggered checkpoint waiting on its own lease immediately", a
 it.each(["timeout", "abort"])(
   "bounds a sandbox lease waiter and removes its queue slot: %s",
   async (ending) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "sandbox-lease-deadline" },
       async ({ env, workspaceDir }) => {
         const params = { worktreeId: "own-worktree", env };
@@ -195,7 +195,7 @@ it.each(["timeout", "abort"])(
 it.runIf(process.platform !== "win32")(
   "keeps real bridge reads, path identity, and writes while checkpointing mutations",
   async () => {
-    const root = dirs.make("o-bound-local-bridge-");
+    const root = dirs.make("aurotrone-bound-local-bridge-");
     let authority = new AbortController();
     let revokeDuringBuild = false;
     let waitForAdmission: Promise<void> | undefined;
@@ -279,7 +279,7 @@ it.runIf(process.platform !== "win32")(
 it.runIf(process.platform !== "win32")(
   "rejects a filesystem mutation when authority closes during path preparation",
   async () => {
-    const root = dirs.make("o-bound-revocation-");
+    const root = dirs.make("aurotrone-bound-revocation-");
     const authority = new AbortController();
     const assertCurrent = () => authority.signal.throwIfAborted();
     const { bridge, bind } = createLocalSandbox(root, assertCurrent, {}, (params) => {

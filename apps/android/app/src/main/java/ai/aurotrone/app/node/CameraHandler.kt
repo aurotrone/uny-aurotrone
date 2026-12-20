@@ -1,8 +1,8 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
-import ai.o.app.BuildConfig
-import ai.o.app.gateway.InvokeResult
-import ai.o.app.takeUtf16Safe
+import ai.aurotrone.app.BuildConfig
+import ai.aurotrone.app.gateway.InvokeResult
+import ai.aurotrone.app.takeUtf16Safe
 import android.content.Context
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers

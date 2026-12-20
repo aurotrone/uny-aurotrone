@@ -40,7 +40,7 @@ export function resolveTheme(theme: ThemeName, mode: ThemeMode): ResolvedTheme {
 export function syncThemePaletteStylesheet(theme: ThemeName, ready: () => void): void {
   const nativeIOS =
     typeof document !== "undefined" &&
-    document.documentElement.classList.contains("o-native-ios");
+    document.documentElement.classList.contains("aurotrone-native-ios");
   if (
     typeof document === "undefined" ||
     (!nativeIOS && (theme === "auro" || !isBuiltinThemeId(theme)))
@@ -49,7 +49,7 @@ export function syncThemePaletteStylesheet(theme: ThemeName, ready: () => void):
     return;
   }
   const palette = nativeIOS ? "native-ios" : theme;
-  const id = `o-theme-palette-${palette}`;
+  const id = `aurotrone-theme-palette-${palette}`;
   const existing = document.getElementById(id);
   if (existing instanceof HTMLLinkElement && existing.sheet) {
     ready();

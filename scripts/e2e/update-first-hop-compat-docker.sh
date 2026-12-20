@@ -16,7 +16,7 @@ fi
 
 IMAGE_NAME="$(
   docker_e2e_resolve_image \
-    "o-update-first-hop-compat-e2e" \
+    "aurotrone-update-first-hop-compat-e2e" \
     AUROTRONE_UPDATE_FIRST_HOP_E2E_IMAGE
 )"
 SKIP_BUILD="${AUROTRONE_UPDATE_FIRST_HOP_E2E_SKIP_BUILD:-0}"
@@ -28,7 +28,7 @@ SOURCE_VERSION_FILTER="${AUROTRONE_UPDATE_FIRST_HOP_SOURCE_VERSIONS:-}"
 SCENARIO="${AUROTRONE_UPDATE_FIRST_HOP_SCENARIO:-all}"
 ARTIFACT_DIR="${AUROTRONE_UPDATE_FIRST_HOP_ARTIFACT_DIR:-$ROOT_DIR/.artifacts/update-first-hop-compat${SOURCE_VERSION_FILTER:+-${SOURCE_VERSION_FILTER//[ ,]/-}}}"
 SOURCE_PACKAGE="${AUROTRONE_UPDATE_FIRST_HOP_SOURCE_PACKAGE_TGZ:-}"
-FIXTURE_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/o-update-first-hop.XXXXXX")"
+FIXTURE_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-update-first-hop.XXXXXX")"
 PACKAGE_TGZ=""
 FIXTURE_HELPER="$ROOT_DIR/scripts/e2e/lib/update-first-hop-package-fixtures.mjs"
 
@@ -81,9 +81,9 @@ if [ "$ADMISSION_PROTOCOL" = "1" ] && [ "$SCENARIO" != "missing-load-path" ]; th
   node "$FIXTURE_HELPER" unsupported-admission-tarball "$FIXTURE_ROOT/future.tgz" \
     "$FIXTURE_ROOT/unsupported-admission.tgz" 2 >"$ARTIFACT_DIR/unsupported-admission-fixture.json"
 fi
-docker_e2e_package_mount_args "$FIRST_HOP_TGZ" /tmp/o-update-first-hop-candidate.tgz
+docker_e2e_package_mount_args "$FIRST_HOP_TGZ" /tmp/aurotrone-update-first-hop-candidate.tgz
 if [ "$ADMISSION_PROTOCOL" = "1" ] && [ "$SCENARIO" != "missing-load-path" ]; then
-  DOCKER_E2E_PACKAGE_ARGS+=(-v "$FIXTURE_ROOT/unsupported-admission.tgz:/tmp/o-update-first-hop-unsupported-admission.tgz:ro")
+  DOCKER_E2E_PACKAGE_ARGS+=(-v "$FIXTURE_ROOT/unsupported-admission.tgz:/tmp/aurotrone-update-first-hop-unsupported-admission.tgz:ro")
 fi
 
 mkdir -p "$FIXTURE_ROOT/packages/original"
@@ -117,7 +117,7 @@ for version in "${SOURCE_VERSIONS[@]}"; do
       lane_artifact_dir="$ARTIFACT_DIR/$version"
       mkdir -p "$lane_artifact_dir"
       cp "$ARTIFACT_DIR/second-hop-fixture.json" "$lane_artifact_dir/second-hop-fixture.json"
-      npm pack "o@$version" --ignore-scripts --json --min-release-age=0 \
+      npm pack "aurotrone@$version" --ignore-scripts --json --min-release-age=0 \
         --pack-destination "$FIXTURE_ROOT/source" >"$lane_artifact_dir/source-pack.json"
       source_package="$FIXTURE_ROOT/source/$(
         node "$FIXTURE_HELPER" pack-filename "$lane_artifact_dir/source-pack.json"
@@ -155,16 +155,16 @@ for version in "${SOURCE_VERSIONS[@]}"; do
     --init \
     --cgroupns private \
     -e AUROTRONE_QA_ALLOW_UPDATE_FIRST_HOP=1 \
-    -e AUROTRONE_UPDATE_FIRST_HOP_ARTIFACT_DIR=/tmp/o-update-first-hop-artifacts \
+    -e AUROTRONE_UPDATE_FIRST_HOP_ARTIFACT_DIR=/tmp/aurotrone-update-first-hop-artifacts \
     -e AUROTRONE_UPDATE_FIRST_HOP_EXPECTED_MISSING_CHUNK="$expected_missing_chunk" \
     -e AUROTRONE_UPDATE_FIRST_HOP_ADMISSION_PROTOCOL="$ADMISSION_PROTOCOL" \
     -e AUROTRONE_UPDATE_FIRST_HOP_SCENARIO="$SCENARIO" \
-    -v "$lane_artifact_dir:/tmp/o-update-first-hop-artifacts" \
-    -v "$(docker_e2e_abs_path "$source_package"):/tmp/o-update-first-hop-source.tgz:ro" \
+    -v "$lane_artifact_dir:/tmp/aurotrone-update-first-hop-artifacts" \
+    -v "$(docker_e2e_abs_path "$source_package"):/tmp/aurotrone-update-first-hop-source.tgz:ro" \
     "${DOCKER_E2E_PACKAGE_ARGS[@]}" \
-    -v "$PACKAGE_TGZ:/tmp/o-update-first-hop-original.tgz:ro" \
-    -v "$negative_tgz:/tmp/o-update-first-hop-negative.tgz:ro" \
-    -v "$FIXTURE_ROOT/future.tgz:/tmp/o-update-first-hop-future.tgz:ro" \
+    -v "$PACKAGE_TGZ:/tmp/aurotrone-update-first-hop-original.tgz:ro" \
+    -v "$negative_tgz:/tmp/aurotrone-update-first-hop-negative.tgz:ro" \
+    -v "$FIXTURE_ROOT/future.tgz:/tmp/aurotrone-update-first-hop-future.tgz:ro" \
     "$IMAGE_NAME" \
     timeout --kill-after=30s "$DOCKER_RUN_TIMEOUT" \
     bash scripts/e2e/lib/upgrade-survivor/update-first-hop-compat.sh

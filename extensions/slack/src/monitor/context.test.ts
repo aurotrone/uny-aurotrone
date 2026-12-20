@@ -1,9 +1,9 @@
 import type { App } from "@slack/bolt";
 import { WebAPIPlatformError, WebAPIRateLimitedError, WebAPIRequestError } from "@slack/web-api";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import * as runtimeEnv from "o/plugin-sdk/runtime-env";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import * as runtimeEnv from "aurotrone/plugin-sdk/runtime-env";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setSlackRuntime } from "../runtime.js";
 import type { SlackEventScope } from "./event-scope.js";
@@ -11,8 +11,8 @@ import { createMonitorTestContext } from "./monitor-context.test-support.js";
 
 const saveRemoteMediaMock = vi.hoisted(() => vi.fn());
 const logVerboseMock = vi.hoisted(() => vi.fn());
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-env")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
   logVerbose: logVerboseMock,
 }));
 
@@ -35,7 +35,7 @@ function createTestContext({
   channelsConfig?: Record<string, { enabled?: boolean }>;
 } = {}) {
   return createMonitorTestContext({
-    cfg: { channels: { slack: { enabled: true } }, session: { dmScope } } as OConfig,
+    cfg: { channels: { slack: { enabled: true } }, session: { dmScope } } as AurotroneConfig,
     app: { client: appClient ?? {} } as App,
     ...overrides,
   });
@@ -480,7 +480,7 @@ describe("Slack monitor context", () => {
     }
     expect(log).toHaveBeenCalledExactlyOnceWith(
       expect.stringContaining(
-        "https://docs.o.ai/channels/slack#additional-manifest-settings",
+        "https://docs.aurotrone.ai/channels/slack#additional-manifest-settings",
       ),
     );
   });

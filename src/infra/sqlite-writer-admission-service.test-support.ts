@@ -1,5 +1,5 @@
 import { MessageChannel, type MessagePort } from "node:worker_threads";
-import { readAgentDatabaseExecutionAuthority } from "../state/o-agent-execution-authority.js";
+import { readAgentDatabaseExecutionAuthority } from "../state/aurotrone-agent-execution-authority.js";
 import type { ProfileAuthorityDescriptor } from "../state/user-profile-authority.js";
 import { resolveRuntimeProcessEntrypointUrl } from "./runtime-process-url.js";
 import {

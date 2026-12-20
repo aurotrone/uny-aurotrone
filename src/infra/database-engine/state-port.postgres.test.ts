@@ -16,14 +16,14 @@ import {
   preparePostgresRestore,
   readBackupEngine,
 } from "../../snapshot/database-backup.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { admitDatabasePortDescriptor } from "./port-descriptor.js";
 import { sqliteDatabasePortProvider } from "./port-provider.js";
 import { inspectDatabasePort, materializeDatabasePort } from "./port.worker.js";
 import { statePortProvider } from "./state-port.js";
 
-const configured = getEnvironmentData("o.test.state.conformance.connection");
+const configured = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 
@@ -169,10 +169,10 @@ describe.skipIf(!connection)("shared-state database port", () => {
     {
       using anchor = openNodeSqliteDatabase(anchorPath);
       anchor.exec(
-        "CREATE TABLE o_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
+        "CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL, schema TEXT NOT NULL)",
       );
       anchor
-        .prepare("INSERT INTO o_engine_anchor VALUES (?, 'postgres', ?)")
+        .prepare("INSERT INTO aurotrone_engine_anchor VALUES (?, 'postgres', ?)")
         .run(storeId, namespace);
     }
     await descriptor.admit!(anchorPath, { connection: connection!, schemaPrefix: "test" });

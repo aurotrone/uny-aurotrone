@@ -1,13 +1,13 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  setOIdMemberAccountLookup,
-  setOIdTunnelPrincipalLookup,
-} from "../../gateway/o-id/tunnel-principal.js";
+  setAurotroneIdMemberAccountLookup,
+  setAurotroneIdTunnelPrincipalLookup,
+} from "../../gateway/aurotrone-id/tunnel-principal.js";
 import { restoreGatewayOperatorSource } from "../../gateway/operator-run-recovery.js";
 import { createScheduledGatewayRunner } from "../../gateway/scheduled-run-gateway-context.js";
 import { createContext } from "../../gateway/server-plugin-in-process-dispatch.test-support.js";
-import { linkOIdUserProfile } from "../../state/user-profile-o-id.worker.js";
+import { linkAurotroneIdUserProfile } from "../../state/user-profile-aurotrone-id.worker.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -37,15 +37,15 @@ function memberSourceCase(name: (typeof memberSourceCases)[number]) {
   const scenario = createMemberSourceCase(name);
   const { profileId } = scenario.operatorSource.source.snapshot;
   const principal = expectDefined(
-    scenario.operatorSource.source.snapshot.oIdPrincipal,
+    scenario.operatorSource.source.snapshot.aurotroneIdPrincipal,
     "scheduled member principal",
   );
   if (principal.kind !== "member") {
     throw new Error("Expected a scheduled member principal");
   }
-  scenario.cfg.gateway!.oId = { enabled: true };
-  linkOIdUserProfile({ profileId, accountId: principal.accountId, email: null }, {});
-  setOIdMemberAccountLookup(
+  scenario.cfg.gateway!.aurotroneId = { enabled: true };
+  linkAurotroneIdUserProfile({ profileId, accountId: principal.accountId, email: null }, {});
+  setAurotroneIdMemberAccountLookup(
     (accountId) =>
       name !== "removed member" &&
       name !== "disabled membership lookup" &&
@@ -62,8 +62,8 @@ describe("undecodable scheduled authority", () => {
   });
 
   afterEach(() => {
-    setOIdTunnelPrincipalLookup(undefined);
-    setOIdMemberAccountLookup(undefined);
+    setAurotroneIdTunnelPrincipalLookup(undefined);
+    setAurotroneIdMemberAccountLookup(undefined);
   });
 
   it.each([undefined, { version: 1 }, { version: 1, snapshot: null }])(
@@ -99,11 +99,11 @@ describe("undecodable scheduled authority", () => {
     const role = expectDefined(scenario.cfg.gateway?.roles?.definitions.guest, "guest role");
     role.scopes = [...role.scopes, "operator.read"];
     let hydrated = false;
-    setOIdMemberAccountLookup(
+    setAurotroneIdMemberAccountLookup(
       (accountId) => hydrated && accountId === scenario.principal.accountId,
     );
-    setOIdTunnelPrincipalLookup(
-      () => (hydrated ? scenario.operatorSource.source.snapshot.oIdPrincipal : undefined),
+    setAurotroneIdTunnelPrincipalLookup(
+      () => (hydrated ? scenario.operatorSource.source.snapshot.aurotroneIdPrincipal : undefined),
       async () => {
         hydrated = true;
       },
@@ -126,7 +126,7 @@ describe("undecodable scheduled authority", () => {
   it("does not turn aborted membership hydration into an authority refusal", async () => {
     const scenario = memberSourceCase("removed member");
     const controller = new AbortController();
-    setOIdTunnelPrincipalLookup(
+    setAurotroneIdTunnelPrincipalLookup(
       () => undefined,
       async () => controller.abort(),
     );
@@ -151,10 +151,10 @@ describe("undecodable scheduled authority", () => {
       let memberActive = true;
       if (revokeWhileParked && scenario) {
         const principal = scenario.principal;
-        setOIdMemberAccountLookup(
+        setAurotroneIdMemberAccountLookup(
           (accountId) => memberActive && accountId === principal.accountId,
         );
-        setOIdTunnelPrincipalLookup(() => (memberActive ? principal : undefined));
+        setAurotroneIdTunnelPrincipalLookup(() => (memberActive ? principal : undefined));
       }
       const unavailable =
         Boolean(scenario?.transientError) || name === "disabled membership lookup";

@@ -1,6 +1,6 @@
-# Tunnel protocol `o/tunnel/1` (v1-draft, OCF-189)
+# Tunnel protocol `aurotrone/tunnel/1` (v1-draft, OCF-189)
 
-**Status: v1-draft.** Successor of the spike's `o/tunnel/0` (TUNNEL.md), with the
+**Status: v1-draft.** Successor of the spike's `aurotrone/tunnel/0` (TUNNEL.md), with the
 coordinator decisions of 2026-10-30 folded in. Code: `src/tunnel/` (constants, HEAD shapes,
 framing codecs, ingress header rules). The transports themselves (iroh endpoint, tunnel
 child, Service Worker client) live with their owners.
@@ -8,7 +8,7 @@ child, Service Worker client) live with their owners.
 ## Roles
 
 - **Client**: the browser Service Worker (Rust/WASM iroh, relay-only) a headless node host, or a native app.
-- **Server**: the assistant's **tunnel child**, a Gateway-supervised child process that owns the
+- **Server**: the auro's **tunnel child**, a Gateway-supervised child process that owns the
   iroh endpoint key K_srv and proxies to the Gateway over a trusted local hop.
 - The client dials **only** `binding.k_srv` from a ServerBinding it verified against its pin
   (statements.md, "Pins and rollback"). The relay URL in the descriptor is an untrusted
@@ -16,7 +16,7 @@ child, Service Worker client) live with their owners.
 
 ## Connection
 
-- ALPN `o/tunnel/1` (UTF-8). A breaking wire change bumps the number.
+- ALPN `aurotrone/tunnel/1` (UTF-8). A breaking wire change bumps the number.
 - Endpoint config on both sides: iroh Minimal preset, a relay map with only our relay, no
   pkarr, no n0 DNS, no n0 relays. Browsers are relay-only.
 - Endpoint ids are lowercase hex everywhere (`iroh:<64 hex>` in statements and APIs).
@@ -107,9 +107,9 @@ proxy token passed over the supervisor IPC channel, or a Unix socket; the Gatewa
 contract decides). Data stays on HTTP/WS; IPC is control only.
 
 Client-supplied headers that are **always stripped**: hop-by-hop headers and `Host`; names
-listed in `Connection`; `Forwarded`; every `X-Forwarded-*`, `X-O-Id-*` and
+listed in `Connection`; `Forwarded`; every `X-Forwarded-*`, `X-Aurotrone-Id-*` and
 `X-Tcid-*`; the identity headers `X-Forwarded-User`, `X-Forwarded-Email`,
-`X-Forwarded-Groups`, `X-Forwarded-Preferred-Username`, `X-O-Scopes`, `Remote-User`,
+`X-Forwarded-Groups`, `X-Forwarded-Preferred-Username`, `X-Aurotrone-Scopes`, `Remote-User`,
 `X-Remote-User`; for WebSockets the `Sec-WebSocket-*` handshake headers. `Origin` is preserved.
 The child also strips client `Content-Length` and uses chunked transfer encoding for HTTP
 requests so each DATA frame and FIN determine the body sent to the Gateway.
@@ -118,8 +118,8 @@ Headers the child **sets** (proposal; final names belong to the Gateway ingress 
 
 | Header                      | Value                                                                                  |
 | --------------------------- | -------------------------------------------------------------------------------------- |
-| `X-O-Id-Peer-Key`    | the authenticated peer key W (`iroh:<hex>`) from the QUIC handshake                    |
-| `X-O-Id-Proxy-Token` | per-boot token proving the request came through the supervised child                   |
+| `X-Aurotrone-Id-Peer-Key`    | the authenticated peer key W (`iroh:<hex>`) from the QUIC handshake                    |
+| `X-Aurotrone-Id-Proxy-Token` | per-boot token proving the request came through the supervised child                   |
 | `X-Forwarded-For`           | synthetic per-device address: `fd69:726f:6800::/48` + first 80 bits of SHA-256(hex id) |
 | `X-Forwarded-Proto`         | `https` when the loader origin is HTTPS (configured), else `http`                      |
 | `X-Forwarded-Host`          | the client's `Host`                                                                    |
@@ -136,9 +136,9 @@ Headless clients use the same tunnel framing for the node WebSocket, worker WebS
 HTTP transfers. There is no wire change or TCP loopback proxy: transport stays in process or
 behind a private owner-only Unix socket. The existing admission and liveness rules apply.
 
-## Changes from `o/tunnel/0`
+## Changes from `aurotrone/tunnel/0`
 
-- ALPN `o/tunnel/1`.
+- ALPN `aurotrone/tunnel/1`.
 - The descriptor no longer carries `endpointId`: the client dials the K_srv of the verified
   ServerBinding (discovery.md, AuroDescriptor).
 - Admission reads the Gateway's membership, not a Discovery-signed policy.

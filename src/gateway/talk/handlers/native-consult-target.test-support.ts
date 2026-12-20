@@ -3,14 +3,14 @@ import {
   createEmbeddedRunHandle,
   registerTestEmbeddedRun as setActiveEmbeddedRun,
 } from "../../../agents/embedded-agent-runner/runs.test-support.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { captureSessionTarget } from "../../../sessions/session-controller.lifecycle.js";
 import { registerChatAbortController } from "../../chat-abort.js";
 import { claimRpcSourceForTest } from "../../test-helpers.rpc-source.js";
 import { prepareTalkSessionTarget } from "../session-target.js";
 
 export async function registerOwnedNativeConsultRun(
-  config: OConfig,
+  config: AurotroneConfig,
   ownerConnId: string,
   runId: string,
   sessionId: string,

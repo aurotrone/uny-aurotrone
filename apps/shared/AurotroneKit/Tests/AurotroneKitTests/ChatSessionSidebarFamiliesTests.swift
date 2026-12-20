@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 extension ChatSessionSidebarModel.Section {
     var outline: [(id: String, depth: Int)] {
@@ -20,9 +20,9 @@ struct ChatSessionSidebarFamiliesTests {
         pinned: Bool? = nil,
         parent: String? = nil,
         spawnedBy: String? = nil,
-        children: [String]? = nil) -> OChatSessionEntry
+        children: [String]? = nil) -> AurotroneChatSessionEntry
     {
-        var row = OChatSessionEntry(key: key, updatedAt: time, label: key)
+        var row = AurotroneChatSessionEntry(key: key, updatedAt: time, label: key)
         row.category = category
         row.pinned = pinned
         row.parentSessionKey = parent
@@ -38,7 +38,7 @@ struct ChatSessionSidebarFamiliesTests {
         }
     }
 
-    private func sections(_ sessions: [OChatSessionEntry], groups: [String] = []) -> [String] {
+    private func sections(_ sessions: [AurotroneChatSessionEntry], groups: [String] = []) -> [String] {
         self.outline(ChatSessionSidebarModel.sections(
             sessions: sessions,
             currentSessionKey: "",

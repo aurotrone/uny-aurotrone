@@ -19,7 +19,7 @@ import {
   resolveSessionStorePathForScope,
 } from "../../../config/sessions/session-store-path.js";
 import type { InternalSessionEntry, SessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { buildDashboardSessionTitleSource } from "../../../gateway/dashboard-session-title.js";
 import { deriveTaskSessionTitle } from "../../../gateway/derive-goal-session-title.js";
 import type { FreshChildSession } from "../../../gateway/in-process-session-run.js";
@@ -41,7 +41,7 @@ import {
   captureSessionTarget,
   type SessionTarget,
 } from "../../../sessions/session-controller.target.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../../state/o-agent-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.js";
 import { resolveUserPath } from "../../../utils.js";
 import {
   normalizeSessionDeliveryState,
@@ -73,7 +73,7 @@ type InitialSubagentSession = {
 };
 
 export async function createInitialSubagentSession(input: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   projectRequester: ProjectRequester;
   requesterAgentId: string;
   targetAgentId: string;
@@ -243,7 +243,7 @@ export async function createInitialSubagentSession(input: {
             sessionKey: params.childSessionKey,
           };
           const storePath = params.incognito
-            ? (childMemory?.path ?? resolveIncognitoOAgentSqlitePath(childScope))
+            ? (childMemory?.path ?? resolveIncognitoAurotroneAgentSqlitePath(childScope))
             : resolveSessionStorePathForScope(childScope, params.cfg);
           const physicalStorePath = params.incognito
             ? storePath

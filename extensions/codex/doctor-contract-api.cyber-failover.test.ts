@@ -1,8 +1,8 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { validateJsonSchemaValue } from "o/plugin-sdk/json-schema-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
 import { describe, expect, it } from "vitest";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./doctor-contract-api.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { readCodexPluginConfig } from "./src/app-server/config-parsing.js";
 
 function createConfig(cyberFailover: unknown) {
@@ -33,7 +33,7 @@ function createConfig(cyberFailover: unknown) {
         unrelated: { enabled: false, config: { model: "keep-me" } },
       },
     },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 }
 
 describe("Codex cyber failover target retirement", () => {

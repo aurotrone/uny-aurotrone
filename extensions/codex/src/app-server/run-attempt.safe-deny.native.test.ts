@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { describe, expect, it, vi } from "vitest";
 import { CODEX_TOOL_POLICY_SAFE_DENY_NAMES } from "../../native-tool-policy.js";
 import type { CodexAppServerClient } from "./client.js";
@@ -32,8 +32,8 @@ const upstream = vi.hoisted(() => ({
 }));
 
 vi.unmock("node:child_process");
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     async fetchWithSsrFGuard(args: Parameters<typeof actual.fetchWithSsrFGuard>[0]) {

@@ -18,7 +18,7 @@ const seed = (action: "apply" | "store", sessionId = identity.sessionId) =>
   runtime.exec({
     ...identity,
     sessionId,
-    argv: ["o-internal-workspace-seed"],
+    argv: ["aurotrone-internal-workspace-seed"],
     seed: action === "store" ? { action, key, maxAgeMs } : { action, key },
   });
 const write = (name: string, text: string, dir = workspace) =>

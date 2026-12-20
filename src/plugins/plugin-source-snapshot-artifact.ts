@@ -64,7 +64,7 @@ type Manifest = PluginSourceSnapshotBinding & {
   entries: Entry[];
 };
 const readers = resolveGlobalSingleton(
-  Symbol.for("o.pluginSourceSnapshotReaders"),
+  Symbol.for("aurotrone.pluginSourceSnapshotReaders"),
   () => new Map<string, { token: SqliteStagingToken; tokenIdentity: string; references: number }>(),
 );
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");

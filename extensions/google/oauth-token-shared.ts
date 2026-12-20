@@ -1,4 +1,4 @@
-import { readStringValue } from "o/plugin-sdk/string-coerce-runtime";
+import { readStringValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export function parseGoogleOauthApiKey(apiKey: string): {
   token?: string;

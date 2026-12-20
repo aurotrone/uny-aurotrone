@@ -14,7 +14,7 @@ import { assertChannelEnabled } from "../../channels/account-config-enabled.js";
 import { resolveChannelDefaultAccountId } from "../../channels/plugins/helpers.js";
 import type { CliDeps } from "../../cli/deps.types.js";
 import { getRuntimeConfig } from "../../config/io.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { admitEventOccurrence } from "../../cron/event-occurrence-admission.js";
 import type {
   CronAgentAdmissionDisposition,
@@ -144,7 +144,7 @@ function createSessionKeyedHookDispatchQueue() {
 }
 
 async function validateHookAgentDeliveryAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   value: HookAgentDispatchPayload;
 }): Promise<HookAgentDispatchPayload> {
   if (params.value.delivery.mode !== "announce" || params.value.delivery.channel === "last") {
@@ -411,7 +411,7 @@ export function createGatewayHookDispatcher(params: {
         });
       }
     };
-    let dispatchCfg: OConfig;
+    let dispatchCfg: AurotroneConfig;
     try {
       dispatchCfg = getRuntimeConfig();
     } catch (err) {

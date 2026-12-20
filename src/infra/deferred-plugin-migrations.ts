@@ -4,27 +4,27 @@ import { isDeepStrictEqual } from "node:util";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { z } from "zod";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import { AurotroneStateDatabaseCache } from "../state/o-state-db-cache.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/o-state-db-contract.js";
-import { runExistingOStateWriteTransaction } from "../state/o-state-db-existing-write.js";
+import { openAuroStateDatabaseCache } from "../state/aurotrone-state-db-cache.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db-contract.js";
+import { runExistingAurotroneStateWriteTransaction } from "../state/aurotrone-state-db-existing-write.js";
 import {
   closeTrackedStateDatabase,
   openTrackedStateDatabase,
-} from "../state/o-state-db-handle.js";
-import { assertStateReadSchema } from "../state/o-state-db-read-connection.js";
+} from "../state/aurotrone-state-db-handle.js";
+import { assertStateReadSchema } from "../state/aurotrone-state-db-read-connection.js";
 import {
-  executeExistingOStateRead,
+  executeExistingAurotroneStateRead,
   withArtifactPreservingStateReads,
-  withExistingOStateDatabaseArtifactPreservingReadOnly,
-  withExistingOStateDatabaseReadOnly,
-} from "../state/o-state-db-readonly.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import { runManagedStateTransaction } from "../state/o-state-db-transaction.js";
-import type { DB } from "../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { getOStateFeatureSchemaSql } from "../state/o-state-feature-schema.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+  withExistingAurotroneStateDatabaseArtifactPreservingReadOnly,
+  withExistingAurotroneStateDatabaseReadOnly,
+} from "../state/aurotrone-state-db-readonly.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import { runManagedStateTransaction } from "../state/aurotrone-state-db-transaction.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { getAurotroneStateFeatureSchemaSql } from "../state/aurotrone-state-feature-schema.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import {
   capturePluginCohortMigrationRowsBeforeWrite,
   captureCohortMigrationContext,
@@ -112,7 +112,7 @@ export function withDeferredPluginConfigRollback(
   }
   let failure: { error: unknown } | undefined;
   const pluginCohort = cohortMigrationBinding(captureCohortMigrationContext(params.env));
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       params.assertCurrent();
       recordDeferredPluginMigrationsInTransaction(
@@ -273,18 +273,18 @@ export function readDeferredPluginMigrations(
 ): readonly DeferredPluginMigration[] {
   const read =
     options.artifactPreservingReadOnly === false
-      ? withExistingOStateDatabaseReadOnly
-      : withExistingOStateDatabaseArtifactPreservingReadOnly;
+      ? withExistingAurotroneStateDatabaseReadOnly
+      : withExistingAurotroneStateDatabaseArtifactPreservingReadOnly;
   return read(({ db }) => readPendingMigrationRecords(db, options.includeDeferred), options) ?? [];
 }
 
 export async function prepareDeferredPluginMigrationRuntime(): Promise<void> {
-  const { prepareOStateLeaseWorkerRuntime } =
-    await import("../state/o-state-lease-worker-operation.js");
+  const { prepareAurotroneStateLeaseWorkerRuntime } =
+    await import("../state/aurotrone-state-lease-worker-operation.js");
   await Promise.all([
-    import("../state/o-state-worker-store.js"),
+    import("../state/aurotrone-state-worker-store.js"),
     import("../plugins/plugin-lifecycle-lease.js"),
-    prepareOStateLeaseWorkerRuntime(),
+    prepareAurotroneStateLeaseWorkerRuntime(),
   ]);
 }
 
@@ -292,7 +292,7 @@ export async function readDeferredPluginMigrationsAsync(
   options: Parameters<typeof readDeferredPluginMigrations>[0] = {},
 ): Promise<readonly DeferredPluginMigration[]> {
   const read = () =>
-    executeExistingOStateRead(options, {
+    executeExistingAurotroneStateRead(options, {
       type: "plugins.deferredMigrations.read",
       input: options.includeDeferred ? { includeDeferred: true } : undefined,
     });
@@ -340,7 +340,7 @@ export function readDeferredPluginMigrationCompletions(
   options: Parameters<typeof readDeferredPluginMigrations>[0] = {},
 ) {
   return (
-    withExistingOStateDatabaseArtifactPreservingReadOnly(({ db }) => {
+    withExistingAurotroneStateDatabaseArtifactPreservingReadOnly(({ db }) => {
       if (!tableExists(db, "migration_runs")) {
         return [];
       }
@@ -384,9 +384,9 @@ export function withDeferredPluginMigrationsCurrent<T>(
   if (expectedPending === undefined) {
     return publish();
   }
-  const databasePath = resolveOStateSqlitePath(params.env);
+  const databasePath = resolveAurotroneStateSqlitePath(params.env);
   const pluginCohort = cohortMigrationBinding(captureCohortMigrationContext(params.env));
-  const existing = AurotroneStateDatabaseCache.getOStateDatabaseIfOpenAtPath(databasePath);
+  const existing = openAuroStateDatabaseCache.getAurotroneStateDatabaseIfOpenAtPath(databasePath);
   if (expectedPending.length === 0 && !existing) {
     if (!existsSync(databasePath)) {
       return withStateDatabaseSchemaMaintenance({ databasePath }, () =>
@@ -437,7 +437,7 @@ export function withDeferredPluginMigrationsCurrent<T>(
       return publication.value;
     }
   }
-  const result = runOStateWriteTransaction(
+  const result = runAurotroneStateWriteTransaction(
     ({ db }) => {
       const pending = pendingMigrationRecords(readPendingMigrationRows(db));
       if (params.onConflict && !sameDeferredPluginMigrationInputs(pending, expectedPending)) {
@@ -591,7 +591,7 @@ export async function restorePluginCohortMigrationPublications(
     return [];
   }
   const rows = foldPluginCohortMigrationPublications(publications);
-  const present = withExistingOStateDatabaseArtifactPreservingReadOnly(
+  const present = withExistingAurotroneStateDatabaseArtifactPreservingReadOnly(
     ({ db }) => tableExists(db, "migration_runs"),
     { env: authority.env },
   );
@@ -607,7 +607,7 @@ export async function restorePluginCohortMigrationPublications(
         authority.assertCurrent();
         lease.assertOwned();
       };
-      return runExistingOStateWriteTransaction(
+      return runExistingAurotroneStateWriteTransaction(
         ({ db }) =>
           restorePluginCohortMigrationRowsInDatabase(db, rows, assertCurrent, (database) => {
             invalidatePinnedMigrationReads();
@@ -618,7 +618,7 @@ export async function restorePluginCohortMigrationPublications(
         {
           operationLabel: "state.plugin-migration-cohort-rollback",
           schemaSql: ["schema_meta", "migration_runs"]
-            .map((table) => getOStateFeatureSchemaSql(table))
+            .map((table) => getAurotroneStateFeatureSchemaSql(table))
             .join("\n"),
         },
       );
@@ -644,16 +644,16 @@ export async function recordDeferredPluginMigrations(
     expectedPending: params.expectedPending,
   });
   const { withPluginLifecycleLeaseAsync } = await import("../plugins/plugin-lifecycle-lease.js");
-  const { runWithOStateLeaseWorker } =
-    await import("../state/o-state-lease-worker-operation.js");
+  const { runWithAurotroneStateLeaseWorker } =
+    await import("../state/aurotrone-state-lease-worker-operation.js");
   return withPluginLifecycleLeaseAsync({ env: params.env }, async (lease) => {
-    const context = captureOStateWorkerContext({
+    const context = captureAurotroneStateWorkerContext({
       env: params.env,
       path: lease.databasePath,
     });
     const cohort = captureCohortMigrationContext(params.env);
     const pluginCohort = cohortMigrationBinding(cohort);
-    const result = await runWithOStateLeaseWorker(
+    const result = await runWithAurotroneStateLeaseWorker(
       lease.stateLease,
       context,
       (scope, identity) =>

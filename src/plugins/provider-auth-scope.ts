@@ -1,6 +1,6 @@
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { ProviderAuthError } from "../agents/model-auth-runtime-shared.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getActiveSecretsRuntimeSnapshotRevisionState } from "../secrets/runtime-state.js";
 import { getCurrentPluginMetadataSnapshot } from "./current-plugin-metadata-snapshot.js";
 import { getPluginValueInstance } from "./plugin-instance-scope.js";
@@ -15,7 +15,7 @@ import { getPluginRuntimeLoadContext } from "./runtime/load-context.js";
 
 export type ProviderAuthScopeLookup = {
   provider: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   pluginMetadataSnapshot?: PluginMetadataRegistryView;

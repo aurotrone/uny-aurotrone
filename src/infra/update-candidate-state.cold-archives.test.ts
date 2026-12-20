@@ -12,9 +12,9 @@ import {
   createSessionColdStorageFixture,
   maintenanceConfig,
 } from "../config/sessions/session-cold-storage.test-support.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { copyColdArchives } from "./update-candidate-cold-archives.worker.js";
 import { measureUpdateStateFiles } from "./update-candidate-io.js";
@@ -30,8 +30,8 @@ const archiveConditions = ["valid", "missing", "corrupt"] as const;
 it.each(process.platform === "win32" ? archiveConditions : [...archiveConditions, "dangling"])(
   "rehearses file-backed cold history while preserving live %s archive diagnostics",
   async (condition) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
-      const relative = path.join("agents", "main", "agent", "o-agent.sqlite");
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      const relative = path.join("agents", "main", "agent", "aurotrone-agent.sqlite");
       const fixture = await createSessionColdStorageFixture(state.statePath(relative));
       const events = await loadTranscriptEvents(fixture.scope);
       await expect(
@@ -62,8 +62,8 @@ it.each(process.platform === "win32" ? archiveConditions : [...archiveConditions
       if (condition !== "valid") {
         await expect(restoreSessionColdTranscript(fixture.scope)).rejects.toThrow(error);
       }
-      await closeOAgentDatabasesAsync();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneAgentDatabasesAsync();
+      await closeAurotroneStateDatabaseAsync();
       const original = await fs.readFile(fixture.scope.storePath);
       const targetStateDir = state.path("rehearsal");
       await runUpdateCandidateSnapshotWorker(
@@ -110,8 +110,8 @@ it.each(process.platform === "win32" ? archiveConditions : [...archiveConditions
       }
       await restoreSessionColdTranscript(scope);
       expect(await loadTranscriptEvents(scope)).toEqual(events);
-      await closeOAgentDatabasesAsync();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneAgentDatabasesAsync();
+      await closeAurotroneStateDatabaseAsync();
       using database = openNodeSqliteDatabase(scope.storePath, { readOnly: true });
       expect(fixture.snapshot(database)).toEqual(fixture.original);
     });
@@ -119,17 +119,17 @@ it.each(process.platform === "win32" ? archiveConditions : [...archiveConditions
 );
 
 it("includes cold payload bytes in the released parent's capacity allowance", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const fixture = await createSessionColdStorageFixture(
-      state.statePath("agents", "main", "agent", "o-agent.sqlite"),
+      state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite"),
     );
     await runSessionColdStorageMaintenance({ config: maintenanceConfig(fixture.scope.storePath) });
     const archive = readSessionColdTranscript(fixture.database(), fixture.scope.sessionId)!;
     const payload = await fs.stat(
       resolveSessionColdArchivePath(fixture.scope.storePath, archive.archive_name),
     );
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     const candidateRoot = state.path("candidate");
     await materializeUpdateCandidateStateWorker(candidateRoot);
     const env = { ...state.env, TMPDIR: state.root, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" };
@@ -156,15 +156,15 @@ it("includes cold payload bytes in the released parent's capacity allowance", as
 });
 
 it("reports referenced cold payloads already missing from live state instead of refusing", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const fixture = await createSessionColdStorageFixture(
-      state.statePath("agents", "main", "agent", "o-agent.sqlite"),
+      state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite"),
     );
     await runSessionColdStorageMaintenance({ config: maintenanceConfig(fixture.scope.storePath) });
     const archive = readSessionColdTranscript(fixture.database(), fixture.scope.sessionId)!;
     await fs.unlink(resolveSessionColdArchivePath(fixture.scope.storePath, archive.archive_name));
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     const candidateRoot = state.path("candidate");
     await materializeUpdateCandidateStateWorker(candidateRoot);
     const env = { ...state.env, TMPDIR: state.root, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" };
@@ -183,9 +183,9 @@ it("reports referenced cold payloads already missing from live state instead of 
 });
 
 it("copies cold payloads on Windows so link removal cannot chmod the live file", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const fixture = await createSessionColdStorageFixture(
-      state.statePath("agents", "main", "agent", "o-agent.sqlite"),
+      state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite"),
     );
     await runSessionColdStorageMaintenance({ config: maintenanceConfig(fixture.scope.storePath) });
     const archive = readSessionColdTranscript(fixture.database(), fixture.scope.sessionId)!;
@@ -195,7 +195,7 @@ it("copies cold payloads on Windows so link removal cannot chmod the live file",
       "agents",
       "main",
       "agent",
-      "o-agent.sqlite",
+      "aurotrone-agent.sqlite",
     );
     const platform = Object.getOwnPropertyDescriptor(process, "platform")!;
     Object.defineProperty(process, "platform", { ...platform, value: "win32" });
@@ -211,7 +211,7 @@ it("copies cold payloads on Windows so link removal cannot chmod the live file",
     ]);
     expect(copied.ino).not.toBe(live.ino);
     expect(await fs.readFile(target)).toEqual(await fs.readFile(source));
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
   });
 });

@@ -35,7 +35,7 @@ function replaceFile(pathname: string) {
 }
 
 it("shares prospective and existing file identities between sync capture and async admission", async () => {
-  const pathname = path.join(dirs.make("o-worker-identity-"), "state.sqlite");
+  const pathname = path.join(dirs.make("aurotrone-worker-identity-"), "state.sqlite");
   const nativePath = path.toNamespacedPath(pathname);
   const prospective = readIdentity(nativePath);
   expect(prospective.key).toBe(`path:${prospective.canonicalPath}`);
@@ -72,7 +72,7 @@ it("shares prospective and existing file identities between sync capture and asy
 it.each(["linux", "android"] as const)(
   "keeps the %s database identity when Node reports ctime as birthtime",
   async (platform) => {
-    const pathname = path.join(dirs.make("o-worker-identity-ctime-"), "state.sqlite");
+    const pathname = path.join(dirs.make("aurotrone-worker-identity-ctime-"), "state.sqlite");
     writeFileSync(pathname, "");
     const paths = new Set([pathname, fs.realpathSync.native(pathname)]);
     const stat = fs.statSync;
@@ -104,7 +104,7 @@ it.each(["linux", "android"] as const)(
 it.each(["before", "after"] as const)(
   "refuses a database removed %s canonical path resolution during admission",
   async (removal) => {
-    const pathname = path.join(dirs.make("o-worker-identity-race-"), "state.sqlite");
+    const pathname = path.join(dirs.make("aurotrone-worker-identity-race-"), "state.sqlite");
     writeFileSync(pathname, "");
     const { realpath } = fs.promises;
     vi.mocked(fsPromises.realpath).mockImplementationOnce(async () => {

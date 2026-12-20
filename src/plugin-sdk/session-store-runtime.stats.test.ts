@@ -5,7 +5,7 @@ import { observeHostDataSql } from "../../test/helpers/sqlite-statement-executio
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { appendTranscriptEvent } from "../config/sessions/session-accessor.sqlite-transcript-write.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { readTranscriptStatsBatchReadOnlyAsync } from "./memory-core-host-engine-sessions.js";
 import { readTranscriptStatsAsync } from "./session-store-runtime.js";
@@ -24,7 +24,7 @@ it("reads current ordered statistics off the host after transcript writes withou
   };
   const absent = { ...scope, agentId: "absent", sessionKey: "agent:absent:stats" };
   await expect(readTranscriptStatsBatchReadOnlyAsync([absent])).resolves.toEqual([null]);
-  expect(existsSync(resolveOAgentSqlitePath(absent))).toBe(false);
+  expect(existsSync(resolveAurotroneAgentSqlitePath(absent))).toBe(false);
   replaceSessionEntrySync(scope, { sessionId: scope.sessionId, updatedAt: 1 });
   const first = { type: "custom", id: "stats-first", timestamp: 1 };
   await appendTranscriptEvent(scope, first);
@@ -63,5 +63,5 @@ it("reads current ordered statistics off the host after transcript writes withou
     maxSeq: 1,
     sizeBytes: Buffer.byteLength([first, second].map((event) => JSON.stringify(event)).join("\n")),
   });
-  expect(existsSync(resolveOAgentSqlitePath(absent))).toBe(false);
+  expect(existsSync(resolveAurotroneAgentSqlitePath(absent))).toBe(false);
 });

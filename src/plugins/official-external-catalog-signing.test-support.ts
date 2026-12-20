@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 
-const CATALOG_PAYLOAD_TYPE = "o.official-external-plugin-catalog-feed.v1";
+const CATALOG_PAYLOAD_TYPE = "aurotrone.official-external-plugin-catalog-feed.v1";
 
 export function createSigningKey(keyId: string, privateKeyPem?: string) {
   const privateKey = privateKeyPem

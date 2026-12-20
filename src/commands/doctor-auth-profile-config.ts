@@ -6,7 +6,7 @@ import {
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
 import { splitTrailingAuthProfile } from "../agents/model-ref-profile.js";
 import type { AuthProfileConfig } from "../config/types.auth.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isRecord } from "../utils.js";
 
 function normalizeMode(value: unknown): AuthProfileConfig["mode"] | null {
@@ -20,7 +20,7 @@ function extractProviderPrefix(value: string, separator: ":" | "/"): string | nu
   return index > 0 ? normalizeProviderId(value.slice(0, index)) || null : null;
 }
 
-function collectActiveAuthHints(config: OConfig) {
+function collectActiveAuthHints(config: AurotroneConfig) {
   const activeProviders = new Set<string>();
   const explicitProfileIds = new Set<string>();
   const explicitProfileProviders = new Map<string, Set<string>>();
@@ -76,7 +76,7 @@ function isValidProfileMetadata(value: unknown): value is AuthProfileConfig {
 }
 
 export function ensureConfigAuthProfiles(
-  config: OConfig,
+  config: AurotroneConfig,
 ): Record<string, AuthProfileConfig> {
   const root = config as Record<string, unknown>;
   const auth: Record<string, unknown> = isRecord(root.auth) ? root.auth : {};
@@ -90,8 +90,8 @@ export function ensureConfigAuthProfiles(
 }
 
 export function protectActiveAuthProfileConfig(params: {
-  before: OConfig;
-  after: OConfig;
+  before: AurotroneConfig;
+  after: AurotroneConfig;
 }) {
   const { activeProviders, explicitProfileIds, explicitProfileProviders } = collectActiveAuthHints(
     params.before,
@@ -154,7 +154,7 @@ export function protectActiveAuthProfileConfig(params: {
 }
 
 export function stripImportedConfigAuthProfileCredentials(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   store: AuthProfileStore,
 ): boolean {
   const profiles = ensureConfigAuthProfiles(cfg);

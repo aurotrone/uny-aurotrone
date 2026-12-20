@@ -65,7 +65,7 @@ suite.define(() => {
         await row
           .getByRole("button", { name: "Remove saved access: Tencent TokenHub", exact: true })
           .click();
-        const dialog = page.locator("o-modal-dialog");
+        const dialog = page.locator("aurotrone-modal-dialog");
         const confirm = dialog.getByRole("button", { name: "Remove saved access", exact: true });
         await confirm.waitFor();
         const shot = async (name: string, content: Locator) => {

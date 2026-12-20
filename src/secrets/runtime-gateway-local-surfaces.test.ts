@@ -9,7 +9,7 @@ function prepare(config: unknown, env: NodeJS.ProcessEnv = {}) {
   return prepareSecretsRuntimeSnapshot({
     config: asConfig(config),
     env,
-    agentDirs: ["/tmp/o-agent-main"],
+    agentDirs: ["/tmp/aurotrone-agent-main"],
     loadAuthStore: () => ({ version: 1, profiles: {} }),
   });
 }

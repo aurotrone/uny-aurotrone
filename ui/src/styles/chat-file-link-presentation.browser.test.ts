@@ -38,7 +38,7 @@ const LINK_FORMS = (
   [
     ["issue", "issue", "#123309", "then follow-up tracked in ", true],
     ["pull", "pull", "#3434", "then the fix is in ", true],
-    ["repository-ref", "pull", "o/o#3434", "then see ", false],
+    ["repository-ref", "pull", "aurotrone/aurotrone#3434", "then see ", false],
     ["bare-url", "", "text.css", "then the owning rule lives at ", true],
     ["authored", "", "the sibling chip rule", "then see ", false],
   ] as const
@@ -420,8 +420,8 @@ fixture.describe("chat GitHub link presentation", () => {
 
 const HEADING_LINKS = `
   <a class="markdown-file-link" data-file-kind="code" data-file-path="src/app.ts">app.ts:366</a>
-  <a class="markdown-github-link markdown-github-item" data-github-kind="pull" href="https://github.com/aurotrone/aurotrone/pull/1">o/o#1</a>
-  <a class="markdown-github-link" href="https://github.com/o">github.com/o</a>
+  <a class="markdown-github-link markdown-github-item" data-github-kind="pull" href="https://github.com/aurotrone/aurotrone/pull/1">aurotrone/aurotrone#1</a>
+  <a class="markdown-github-link" href="https://github.com/aurotrone">github.com/aurotrone</a>
   <a href="https://example.com"><img class="markdown-link-favicon is-loaded" width="16" height="16" alt="">example</a>
 `;
 

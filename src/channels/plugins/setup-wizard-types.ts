@@ -1,5 +1,5 @@
 import type { DmPolicy } from "../../config/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { RuntimeEnv } from "../../runtime.js";
 import type { WizardPrompter } from "../../wizard/prompts.js";
 import type { ChannelOwnedSetupContract } from "./setup-contract.js";
@@ -26,11 +26,11 @@ export type ChannelSetupWizardStatus = {
   configuredScore?: number;
   unconfiguredScore?: number;
   resolveConfigured: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string;
   }) => boolean | Promise<boolean>;
   resolveStatusLines?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string;
     configured: boolean;
   }) => string[] | Promise<string[]>;
@@ -52,7 +52,7 @@ type ChannelSetupWizardCredentialState = {
 export type ChannelSetupWizardCredentialValues = Partial<Record<string, string>>;
 
 type ChannelSetupWizardAccountContext = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
 };
 
@@ -70,7 +70,7 @@ type ChannelSetupWizardEnvShortcut = {
   prompt: string;
   preferredEnvVar?: string;
   isAvailable: (params: ChannelSetupWizardAccountContext) => boolean;
-  apply: (params: ChannelSetupWizardAccountContext) => OConfig | Promise<OConfig>;
+  apply: (params: ChannelSetupWizardAccountContext) => AurotroneConfig | Promise<AurotroneConfig>;
 };
 
 export type ChannelSetupWizardCredential = {
@@ -97,7 +97,7 @@ export type ChannelSetupWizardCredential = {
       value: unknown;
       resolvedValue: string;
     },
-  ) => OConfig | Promise<OConfig>;
+  ) => AurotroneConfig | Promise<AurotroneConfig>;
 };
 
 export type ChannelSetupWizardTextInput = {
@@ -127,7 +127,7 @@ export type ChannelSetupWizardTextInput = {
     params: ChannelSetupWizardAccountContext & {
       value: string;
     },
-  ) => OConfig | Promise<OConfig>;
+  ) => AurotroneConfig | Promise<AurotroneConfig>;
 };
 
 export type ChannelSetupWizardAllowFromEntry = {
@@ -143,7 +143,7 @@ type ChannelSetupWizardHookContext = ChannelSetupWizardStepContext & {
 };
 
 type ChannelSetupWizardHookResult = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   credentialValues?: ChannelSetupWizardCredentialValues;
 } | void;
 
@@ -153,7 +153,7 @@ export type ChannelSetupWizard = {
   introNote?: ChannelSetupWizardNote;
   envShortcut?: ChannelSetupWizardEnvShortcut;
   resolveAccountIdForConfigure?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     prompter: WizardPrompter;
     options?: ChannelSetupConfigureContext["options"];
     accountOverride?: string;
@@ -162,7 +162,7 @@ export type ChannelSetupWizard = {
     defaultAccountId: string;
   }) => string | Promise<string>;
   resolveShouldPromptAccountIds?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     options?: ChannelSetupConfigureContext["options"];
     shouldPromptAccountIds: boolean;
   }) => boolean;
@@ -197,7 +197,7 @@ export type ChannelSetupWizard = {
       params: ChannelSetupWizardAccountContext & {
         allowFrom: string[];
       },
-    ) => OConfig | Promise<OConfig>;
+    ) => AurotroneConfig | Promise<AurotroneConfig>;
   };
   groupAccess?: {
     label: string;
@@ -212,7 +212,7 @@ export type ChannelSetupWizard = {
       params: ChannelSetupWizardAccountContext & {
         policy: ChannelAccessPolicy;
       },
-    ) => OConfig;
+    ) => AurotroneConfig;
     resolveAllowlist?: (
       params: ChannelSetupWizardStepContext & {
         entries: string[];
@@ -223,9 +223,9 @@ export type ChannelSetupWizard = {
       params: ChannelSetupWizardAccountContext & {
         resolved: unknown;
       },
-    ) => OConfig;
+    ) => AurotroneConfig;
   };
-  disable?: (cfg: OConfig) => OConfig;
+  disable?: (cfg: AurotroneConfig) => AurotroneConfig;
   onAccountRecorded?: ChannelSetupWizardAdapter["onAccountRecorded"];
 };
 
@@ -259,11 +259,11 @@ export type SetupChannelsOptions = {
 };
 
 export type PromptAccountIdParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   prompter: WizardPrompter;
   label: string;
   currentId?: string;
-  listAccountIds: (cfg: OConfig) => string[];
+  listAccountIds: (cfg: AurotroneConfig) => string[];
   defaultAccountId: string;
 };
 
@@ -278,7 +278,7 @@ export type ChannelSetupStatus = {
 };
 
 export type ChannelSetupStatusContext = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   options?: SetupChannelsOptions;
   accountOverrides: Partial<Record<ChannelId, string>>;
 };
@@ -293,17 +293,17 @@ type ChannelSetupConfigureContext = ChannelSetupStatusContext & {
 export type ChannelOnboardingPostWriteHook = {
   channel: ChannelId;
   accountId: string;
-  run: (ctx: { cfg: OConfig; runtime: RuntimeEnv }) => Promise<void> | void;
+  run: (ctx: { cfg: AurotroneConfig; runtime: RuntimeEnv }) => Promise<void> | void;
 };
 
 export type ChannelSetupResult =
   | {
-      cfg: OConfig;
+      cfg: AurotroneConfig;
       accountId?: string;
       completion?: "configured";
     }
   | {
-      cfg: OConfig;
+      cfg: AurotroneConfig;
       completion: "paused";
       accountId?: never;
     };
@@ -316,16 +316,16 @@ export type ChannelSetupDmPolicy = {
   policyKey: string;
   allowFromKey: string;
   resolveConfigKeys?: (
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     accountId?: string,
   ) => { policyKey: string; allowFromKey: string };
-  getCurrent: (cfg: OConfig, accountId?: string) => DmPolicy;
-  setPolicy: (cfg: OConfig, policy: DmPolicy, accountId?: string) => OConfig;
+  getCurrent: (cfg: AurotroneConfig, accountId?: string) => DmPolicy;
+  setPolicy: (cfg: AurotroneConfig, policy: DmPolicy, accountId?: string) => AurotroneConfig;
   promptAllowFrom?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     prompter: WizardPrompter;
     accountId?: string;
-  }) => Promise<OConfig>;
+  }) => Promise<AurotroneConfig>;
 };
 
 export type ChannelSetupWizardAdapter = {
@@ -341,11 +341,11 @@ export type ChannelSetupWizardAdapter = {
   configureWhenConfigured?: NonNullable<ChannelSetupWizardAdapter["configureInteractive"]>;
   afterConfigWritten?: (
     ctx: ChannelSetupWizardAccountContext & {
-      previousCfg: OConfig;
+      previousCfg: AurotroneConfig;
       runtime: RuntimeEnv;
     },
   ) => Promise<void> | void;
   dmPolicy?: ChannelSetupDmPolicy;
   onAccountRecorded?: (accountId: string, options?: SetupChannelsOptions) => void;
-  disable?: (cfg: OConfig) => OConfig;
+  disable?: (cfg: AurotroneConfig) => AurotroneConfig;
 };

@@ -67,7 +67,7 @@ suite.define(() => {
         await page.goto(`${loginOrigin}/settings/model-providers`);
         await connectPairedGateway(page, fixture.instance);
         const selectedAgent = page.locator(
-          ".settings-sidebar o-agent-select .agent-select__trigger",
+          ".settings-sidebar aurotrone-agent-select .agent-select__trigger",
         );
         await selectedAgent.filter({ hasText: "Atlas" }).waitFor();
 
@@ -92,7 +92,7 @@ suite.define(() => {
             expect(new URL(page.url()).searchParams.get("provider")).toBeNull();
             if (scenario.entry === "override") {
               await page
-                .locator(".settings-sidebar o-agent-select .agent-select__trigger")
+                .locator(".settings-sidebar aurotrone-agent-select .agent-select__trigger")
                 .click();
               await page
                 .locator(".settings-sidebar [data-agent-option]")
@@ -116,10 +116,10 @@ suite.define(() => {
             expect(await selectedAgent.filter({ hasText: "Research" }).isVisible()).toBe(true);
           }
           await page
-            .locator("o-modal-dialog")
+            .locator("aurotrone-modal-dialog")
             .getByRole("button", { name: "Cancel sign-in", exact: true })
             .click();
-          await expect.poll(() => page.locator("o-modal-dialog").count()).toBe(0);
+          await expect.poll(() => page.locator("aurotrone-modal-dialog").count()).toBe(0);
           await providerPage.close();
           expect(fixture.requests).not.toContain("/token");
           console.info("Real provider authorization target", scenario.entry, scenario.expected);

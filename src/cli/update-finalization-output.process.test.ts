@@ -33,7 +33,7 @@ function expectText(text: string, failure: string, ...markers: string[]) {
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const testNodeExecPath = resolveTestNodeExecPath();
-const childTempDir = useAutoCleanupTempDirTracker(afterAll).make("o-update-child-tmp-");
+const childTempDir = useAutoCleanupTempDirTracker(afterAll).make("aurotrone-update-child-tmp-");
 const fixture = resolveRuntimeWorkerUrl(updateFinalizationOutputEntrypoint);
 const doctorDiagnostics = [
   "Aurotrone doctor",
@@ -76,7 +76,7 @@ describe.each(["repair", "finalize"])("update %s process output", (command) => {
     "%s preserves the output and exit contract",
     async (scenario) => {
       const repairDeadline = Object.values(repairDeadlineScenarios).includes(scenario);
-      const root = tempDirs.make("o-update-json-");
+      const root = tempDirs.make("aurotrone-update-json-");
       const state = path.join(root, "state");
       const config = path.join(root, "aurotrone.json");
       const workspace = path.join(root, "workspace");
@@ -99,7 +99,7 @@ describe.each(["repair", "finalize"])("update %s process output", (command) => {
         gateway: { mode: "local", port: address.port, auth: { mode: "none" } },
         plugins: { enabled: false, allow: [] },
         agents: { defaults: { workspace } },
-        logging: { file: path.join(root, "o.log") },
+        logging: { file: path.join(root, "aurotrone.log") },
       });
       const json = !scenario.startsWith("human");
       const traceExit =

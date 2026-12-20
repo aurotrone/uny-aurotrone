@@ -4,7 +4,7 @@ import type { SecretEgressProxyWorkerHandle } from "./proxy-worker.js";
 
 type RegisteredProxy = SecretEgressProxyHandle | SecretEgressProxyWorkerHandle;
 type SecretEgressProxyRegistryState = { activeProxy?: RegisteredProxy };
-const SECRET_EGRESS_PROXY_REGISTRY_KEY = Symbol.for("o.secretEgressProxy.registry");
+const SECRET_EGRESS_PROXY_REGISTRY_KEY = Symbol.for("aurotrone.secretEgressProxy.registry");
 
 function getSecretEgressProxyRegistry(): SecretEgressProxyRegistryState {
   return resolveGlobalSingleton<SecretEgressProxyRegistryState>(

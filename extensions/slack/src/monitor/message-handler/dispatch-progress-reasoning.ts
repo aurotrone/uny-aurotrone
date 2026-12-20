@@ -1,8 +1,8 @@
 import type {
   ChannelProgressDraftCompositorSnapshot,
   ChannelProgressDraftLine,
-} from "o/plugin-sdk/channel-outbound";
-import type { SlackAccountConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import type { SlackAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createSlackReasoningCardState,
   formatReasoningSummaryTitle,

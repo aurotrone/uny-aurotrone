@@ -14,7 +14,7 @@ type TranscriptImageReference = {
 };
 
 function imageReference(message: Record<string, unknown>, contentIndex: number) {
-  const metadata = asOptionalRecord(message["__o"]);
+  const metadata = asOptionalRecord(message["__aurotrone"]);
   const position = readTranscriptDisplayPosition(metadata?.transcriptPosition);
   const messageId = metadata?.id;
   const messageSeq = asPositiveSafeInteger(metadata?.seq);

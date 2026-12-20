@@ -33,7 +33,7 @@ vi.mock("../plugins/manifest-registry.js", () => {
         hooks: [],
         rootDir: `/tmp/plugins/${pluginId}`,
         source: "test",
-        manifestPath: `/tmp/plugins/${pluginId}/o.plugin.json`,
+        manifestPath: `/tmp/plugins/${pluginId}/aurotrone.plugin.json`,
         schemaCacheKey: `test:${pluginId}`,
         configSchema,
       })),

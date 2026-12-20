@@ -4,7 +4,7 @@ import { persistCodexContextCompactionActivity } from "./context-compaction-acti
 const appendMessage = vi.hoisted(() => vi.fn());
 const publishUpdate = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/session-transcript-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", () => ({
   appendSessionTranscriptMessageByIdentity: appendMessage,
   publishSessionTranscriptUpdateByIdentity: publishUpdate,
 }));
@@ -36,7 +36,7 @@ describe("persistCodexContextCompactionActivity", () => {
         agentId: "main",
         sessionId: "session-1",
         sessionKey: "agent:main:dashboard:session-1",
-        storePath: "/state/o-agent.sqlite",
+        storePath: "/state/aurotrone-agent.sqlite",
       },
       threadId: "thread-1",
       turnId: "turn-1",
@@ -52,12 +52,12 @@ describe("persistCodexContextCompactionActivity", () => {
       eventId: "codex-context-compaction:thread-1:turn-1:compact-1",
       message: {
         role: "custom",
-        customType: "o.context-compaction",
+        customType: "aurotrone.context-compaction",
         content: "Context compacted",
         display: true,
         excludeFromContext: true,
         idempotencyKey: "codex-context-compaction:thread-1:turn-1:compact-1",
-        __o: { runId: "run-1", itemId: "compact-1" },
+        __aurotrone: { runId: "run-1", itemId: "compact-1" },
       },
     });
     expect(publishUpdate).toHaveBeenCalledOnce();
@@ -80,7 +80,7 @@ describe("persistCodexContextCompactionActivity", () => {
           agentId: "main",
           sessionId: "session-1",
           sessionKey: "agent:main:session-1",
-          storePath: "/state/o-agent.sqlite",
+          storePath: "/state/aurotrone-agent.sqlite",
         },
         threadId: "thread-1",
         turnId: "turn-1",

@@ -24,7 +24,7 @@ const mocks = vi.hoisted(() => {
 });
 
 // mock-isolation: Keep plugin discovery outside the tool-factory lineage contract.
-vi.mock("../o-plugin-tools.js", () => ({ resolveOPluginToolsForOptions: () => [] }));
+vi.mock("../aurotrone-plugin-tools.js", () => ({ resolveAurotronePluginToolsForOptions: () => [] }));
 
 // mock-isolation: Capture tool-constructor ownership without initializing unrelated tool runtimes.
 vi.mock("./sessions-send-tool.js", () => ({ createSessionsSendTool: mocks.sendToolOptions }));
@@ -35,12 +35,12 @@ vi.mock("./sessions-spawn-tool.js", () => ({ createSessionsSpawnTool: mocks.spaw
 // mock-isolation: Capture tool-constructor ownership without initializing unrelated tool runtimes.
 vi.mock("./subagents-tool.js", () => ({ createSubagentsTool: mocks.subagentsToolOptions }));
 
-import { createOTools } from "../o-tools.js";
+import { createAurotroneTools } from "../aurotrone-tools.js";
 
 const policyKey = "agent:main:telegram:default:direct:456";
 const durableKey = "agent:main:telegram:direct:456";
 const createTools = (runSessionKey?: string) =>
-  createOTools({
+  createAurotroneTools({
     agentSessionKey: policyKey,
     runSessionKey,
     disableMessageTool: true,

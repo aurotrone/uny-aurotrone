@@ -1,14 +1,14 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveSlackConversationInfo } from "./channel-type.js";
 
-function slackConfig(slack: NonNullable<OConfig["channels"]>["slack"]): OConfig {
+function slackConfig(slack: NonNullable<AurotroneConfig["channels"]>["slack"]): AurotroneConfig {
   return { channels: { slack } };
 }
 
 function conversation(
   channelId: string,
-  slack: NonNullable<OConfig["channels"]>["slack"] = { botToken: "xoxb-test" },
+  slack: NonNullable<AurotroneConfig["channels"]>["slack"] = { botToken: "xoxb-test" },
   options: Partial<Parameters<typeof resolveSlackConversationInfo>[0]> = {},
 ) {
   return resolveSlackConversationInfo({ cfg: slackConfig(slack), channelId, ...options });

@@ -181,8 +181,8 @@ function createManifestPluginRecord(params: {
     nativeSessionCatalog:
       manifestRecord.setup?.nativeSessionCatalog ??
       shippedNativeSessionCatalogs.find(({ pluginId }) => pluginId === manifestRecord.id),
-    builtWithOVersion: normalizeOptionalString(
-      candidate.packageManifest?.build?.oVersion,
+    builtWithAurotroneVersion: normalizeOptionalString(
+      candidate.packageManifest?.build?.aurotroneVersion,
     ),
     source: candidate.source,
     rootDir: candidate.rootDir,

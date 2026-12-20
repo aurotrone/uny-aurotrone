@@ -9,15 +9,15 @@ import {
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { resolveStateDir } from "../config/state-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasErrnoCode } from "../infra/errno.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { resolveIdentityPathViaExistingAncestor } from "../infra/path-existence.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { isProviderCatalogSourceAllowed } from "../plugins/provider-config-owner.js";
-import { withOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
-import type { DB as OAgentKyselyDatabase } from "../state/o-agent-db.generated.js";
-import { runOAgentWriteTransaction } from "../state/o-agent-db.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../state/aurotrone-agent-db.generated.js";
+import { runAurotroneAgentWriteTransaction } from "../state/aurotrone-agent-db.js";
 import {
   resolveAuthProfileDatabaseOwnerId,
   resolveAuthProfileDatabasePath,
@@ -57,7 +57,7 @@ export { isGeneratedPluginModelCatalog };
 export { PLUGIN_MODEL_CATALOG_GENERATED_BY } from "./plugin-model-catalog-repair.js";
 export type { PersistedPluginModelCatalog } from "./plugin-model-catalog.kernel.js";
 
-type PluginModelCatalogDatabase = Pick<OAgentKyselyDatabase, "cache_entries">;
+type PluginModelCatalogDatabase = Pick<AurotroneAgentKyselyDatabase, "cache_entries">;
 
 function pluginModelCatalogDatabaseOptions(agentDir: string) {
   return {
@@ -71,7 +71,7 @@ function readPersistedPluginModelCatalogEntries(
   scope: string,
   pluginIds?: readonly string[],
 ): PersistedPluginModelCatalog[] {
-  const result = withOAgentDatabaseReadOnly(
+  const result = withAurotroneAgentDatabaseReadOnly(
     ({ db }) => readPluginModelCatalogEntries(db, scope, pluginIds),
     pluginModelCatalogDatabaseOptions(agentDir),
   );
@@ -114,7 +114,7 @@ export function repairPersistedPluginModelCatalogs(params: {
   }
 
   const updatedAt = Date.now();
-  const applied = runOAgentWriteTransaction(
+  const applied = runAurotroneAgentWriteTransaction(
     (database) => {
       const kysely = getNodeSqliteKysely<PluginModelCatalogDatabase>(database.db);
       return repairs.flatMap((repair) => {
@@ -155,7 +155,7 @@ function replacePersistedPluginModelCatalogEntries(
   catalog: PersistedPluginModelCatalog,
 ): boolean {
   const migrationPayloads = new Map([[catalog.pluginId, catalog.contents]]);
-  return runOAgentWriteTransaction(
+  return runAurotroneAgentWriteTransaction(
     ({ db }) =>
       replacePluginModelCatalogEntriesInDatabase({
         database: db,
@@ -213,7 +213,7 @@ function retireCommittedPluginModelCatalogMigration(params: {
   pluginId: string;
   contents: string;
 }): boolean {
-  return runOAgentWriteTransaction(
+  return runAurotroneAgentWriteTransaction(
     (database) => {
       const kysely = getNodeSqliteKysely<PluginModelCatalogDatabase>(database.db);
       const committed = executeSqliteQuerySync(
@@ -541,7 +541,7 @@ export function resolvePluginModelCatalogOwnerPluginId(params: {
 export function filterGeneratedPluginModelCatalogProviders<T>(params: {
   catalogPluginId?: string;
   isProviderAvailable?: (providerId: string) => boolean;
-  config?: OConfig;
+  config?: AurotroneConfig;
   parsedCatalog?: unknown;
   pluginMetadataSnapshot?: PluginModelCatalogMetadataSnapshot;
   providers: Record<string, T>;

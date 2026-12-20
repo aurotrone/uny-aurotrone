@@ -12,11 +12,11 @@ import { ensureSessionEntrySync } from "../config/sessions/session-accessor.sqli
 import { runSqliteSessionReclamation } from "../config/sessions/session-accessor.sqlite-reclamation-run.js";
 import { createLifecycleArtifactReclamationPlan } from "../config/sessions/session-accessor.sqlite-reclamation.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import * as agentDb from "../state/o-agent-db.js";
-import * as stateCache from "../state/o-state-db-cache.js";
-import * as stateDb from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import * as stateReader from "../state/o-state-read-worker.js";
+import * as agentDb from "../state/aurotrone-agent-db.js";
+import * as stateCache from "../state/aurotrone-state-db-cache.js";
+import * as stateDb from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import * as stateReader from "../state/aurotrone-state-read-worker.js";
 import { setTestEnvValue } from "../test-utils/env.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { initializeSessionReadContext } from "./server-methods/sessions-read-cache.test-support.js";
@@ -28,11 +28,11 @@ let externalRoot: string | undefined;
 let externalStatePath: string | undefined;
 afterAll(async () => {
   if (externalRoot) {
-    await agentDb.closeOAgentDatabasesAsync(externalRoot);
-    agentDb.closeOAgentDatabasesForTest(externalRoot);
+    await agentDb.closeAurotroneAgentDatabasesAsync(externalRoot);
+    agentDb.closeAurotroneAgentDatabasesForTest(externalRoot);
   }
   if (externalStatePath) {
-    await stateDb.closeOStateDatabaseByPathAsync(externalStatePath);
+    await stateDb.closeAurotroneStateDatabaseByPathAsync(externalStatePath);
   }
 });
 installGatewayTestHooks();
@@ -40,14 +40,14 @@ installGatewayTestHooks();
 test("joins a direct history projection's accepted read before retiring the Gateway home", async () => {
   setRuntimeConfigSnapshot({});
   const scope = { agentId: "main", sessionKey: "agent:main:fixture-history" };
-  const shared = stateDb.openOStateDatabase();
+  const shared = stateDb.openAurotroneStateDatabase();
   const context = createDirectChatContext();
   await initializeSessionReadContext(context);
   const projection = getSessionRowProjection(context)!;
   await projection.ensureMaterialized();
   const gate = createEnteredGate();
-  const captureSource = stateReader.captureOStateReadSource;
-  const reader = vi.spyOn(stateReader, "captureOStateReadSource").mockImplementation(() => {
+  const captureSource = stateReader.captureAurotroneStateReadSource;
+  const reader = vi.spyOn(stateReader, "captureAurotroneStateReadSource").mockImplementation(() => {
     const source = captureSource();
     return {
       own: (close) => source.own(close),
@@ -92,7 +92,7 @@ test("joins a direct history projection's accepted read before retiring the Gate
 test("joins external-store workers before deleting their Gateway lease coordinator", async () => {
   externalRoot = fs.realpathSync(roots.make("gateway-external-store-"));
   const env = { AUROTRONE_STATE_DIR: process.env.AUROTRONE_STATE_DIR };
-  const sharedStatePath = resolveOStateSqlitePath(env);
+  const sharedStatePath = resolveAurotroneStateSqlitePath(env);
   const databaseOptions = {
     agentId: "main",
     env,
@@ -111,7 +111,7 @@ test("joins external-store workers before deleting their Gateway lease coordinat
     entries: [{ sessionKey: scope.sessionKey, expectedEntry: loadSessionEntryReadOnly(scope) }],
     materializedPlans: [],
   });
-  await agentDb.closeOAgentDatabasesAsync(externalRoot);
+  await agentDb.closeAurotroneAgentDatabasesAsync(externalRoot);
   using spawned = vi.spyOn(archiveWorker, "createSqliteTranscriptArchiveWorker");
   await expect(runSqliteSessionReclamation({ plan })).resolves.toMatchObject({
     kind: "lifecycle-artifacts",
@@ -123,15 +123,15 @@ test("joins external-store workers before deleting their Gateway lease coordinat
   expect(worker?.threadId).toBeGreaterThan(0);
   expect(fs.existsSync(sharedStatePath)).toBe(true);
   const otherStateDir = path.join(externalRoot, "other-state");
-  externalStatePath = stateDb.openOStateDatabase({
+  externalStatePath = stateDb.openAurotroneStateDatabase({
     env: { AUROTRONE_STATE_DIR: otherStateDir },
   }).path;
-  const identity = stateCache.captureOStateDatabaseReadAdmission(sharedStatePath).identity;
-  const sharedState = stateDb.openOStateDatabase({ env });
-  let retained = stateCache.retainOStateDatabaseForIndependentRead(sharedState.path);
+  const identity = stateCache.captureAurotroneStateDatabaseReadAdmission(sharedStatePath).identity;
+  const sharedState = stateDb.openAurotroneStateDatabase({ env });
+  let retained = stateCache.retainAurotroneStateDatabaseForIndependentRead(sharedState.path);
   assert(retained, "Expected the fixture shared-state owner to be open");
   const closedOwners: Array<string | undefined> = [];
-  const unregister = stateCache.registerOStateDatabaseAsyncResource({
+  const unregister = stateCache.registerAurotroneStateDatabaseAsyncResource({
     close: async (closedIdentity) => {
       closedOwners.push(closedIdentity?.key);
       if (closedIdentity?.key === identity.key) {

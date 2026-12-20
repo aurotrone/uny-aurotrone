@@ -44,8 +44,8 @@ suite.define(() => {
     const { page, gateway } = await openThemedChat("dash", "dark");
     await page.goto(`${suite.server.baseUrl}settings/appearance`);
     await waitForControlUiSettingsTakeover(page);
-    const ui = page.locator("o-select-picker:has(#settings-font-ui)");
-    const chat = page.locator("o-select-picker:has(#settings-font-chat)");
+    const ui = page.locator("aurotrone-select-picker:has(#settings-font-ui)");
+    const chat = page.locator("aurotrone-select-picker:has(#settings-font-chat)");
     const preview = page.locator(".settings-typography-preview");
     await preview.waitFor();
     expect(
@@ -229,7 +229,7 @@ suite.define(() => {
         await page.route("**/assets/**.js", (route) => route.abort());
         await page.goto(`${suite.server.baseUrl}chat`);
         const report = await page.evaluate(() => ({
-          buildId: document.documentElement.getAttribute("data-o-control-ui-build-id"),
+          buildId: document.documentElement.getAttribute("data-aurotrone-control-ui-build-id"),
           background: getComputedStyle(document.documentElement).getPropertyValue("--bg").trim(),
           resolvedTheme: document.documentElement.dataset.theme,
           palette: performance
@@ -334,7 +334,7 @@ suite.define(() => {
     await navigationDrawerToggle(page).click();
     await expectChrome(dimmed);
     await page
-      .locator("o-app-sidebar .sidebar-session-toolbar .sidebar-new-session")
+      .locator("aurotrone-app-sidebar .sidebar-session-toolbar .sidebar-new-session")
       .click();
     await page.locator(".new-session-page__message").waitFor();
     await expectChrome(canvasColor);
@@ -349,7 +349,7 @@ suite.define(() => {
       await expectChrome(color);
     }
 
-    const reconnect = await page.locator("o-app-shell").evaluate((element) => {
+    const reconnect = await page.locator("aurotrone-app-shell").evaluate((element) => {
       const shell = element;
       const parent = shell.parentNode!;
       const next = shell.nextSibling;
@@ -362,7 +362,7 @@ suite.define(() => {
         return {
           removed,
           reconnected: color(),
-          sameShell: document.querySelector("o-app-shell") === shell,
+          sameShell: document.querySelector("aurotrone-app-shell") === shell,
         };
       } finally {
         if (!shell.isConnected) {
@@ -456,7 +456,7 @@ suite.define(() => {
   });
 
   it("resolves the font stylesheet against a configured mount path", async () => {
-    const basePath = "/o";
+    const basePath = "/aurotrone";
     const { page } = await openThemedChat("absolutely", "dark", { basePath });
     const fontRequests: URL[] = [];
     await page.route("**/*", async (route) => {
@@ -470,7 +470,7 @@ suite.define(() => {
       const response = await route.fetch();
       const html = (await response.text()).replace(
         /<html\b/u,
-        `<html data-o-control-ui-base-path="${basePath}"`,
+        `<html data-aurotrone-control-ui-base-path="${basePath}"`,
       );
       await route.fulfill({ response, body: html });
     });
@@ -489,7 +489,7 @@ suite.define(() => {
       .locator(".agent-chat__composer-combobox textarea")
       .waitFor({ state: "visible", timeout: 30_000 });
 
-    const buildId = await attribute(page, "data-o-control-ui-build-id");
+    const buildId = await attribute(page, "data-aurotrone-control-ui-build-id");
     expect(buildId).toMatch(/-[a-f0-9]{64}$/u);
     const publicAssetVersion = buildId?.slice(-64);
     await expect
@@ -498,10 +498,10 @@ suite.define(() => {
     const fontUrl = fontRequests.find((url) => url.pathname.endsWith("/space-grotesk.css"));
     expect(fontUrl?.pathname).toBe(`${basePath}/fonts/space-grotesk.css`);
     expect(fontUrl?.searchParams.get("v")).toBe(publicAssetVersion);
-    await expect.poll(() => page.locator("#o-typeface-space-grotesk").count()).toBe(0);
+    await expect.poll(() => page.locator("#aurotrone-typeface-space-grotesk").count()).toBe(0);
     const paletteHref = await page.evaluate(
       () =>
-        document.getElementById("o-theme-palette-absolutely")?.getAttribute("href") ?? null,
+        document.getElementById("aurotrone-theme-palette-absolutely")?.getAttribute("href") ?? null,
     );
     const paletteUrl = new URL(paletteHref ?? "", suite.server.baseUrl);
     expect(paletteUrl.pathname).toBe(`${basePath}/themes/absolutely.css`);

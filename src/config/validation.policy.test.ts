@@ -92,7 +92,7 @@ it("replaces hooks.token schema errors with SecretRef policy guidance", () => {
   const issues = invalid({ hooks: { token: secretRef("HOOK_TOKEN") } });
   const message = issueMessage(issues, "hooks.token");
   expect(message).toContain("SecretRef objects are not supported at hooks.token");
-  expect(message).toContain("https://docs.o.ai/reference/secretref-credential-surface");
+  expect(message).toContain("https://docs.aurotrone.ai/reference/secretref-credential-surface");
   expect(
     issues.some((issue) => issue.path === "hooks.token" && issue.message.includes(schemaError)),
   ).toBe(false);

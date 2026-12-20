@@ -1,6 +1,6 @@
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import type { Mock } from "vitest";
 import { expect, it, vi } from "vitest";
 import { getReplyPayloadMetadata, type ReplyPayload } from "../auto-reply/reply-payload.js";
@@ -8,7 +8,7 @@ import { mirrorDeliveredReplyToTranscript } from "../auto-reply/reply/dispatch-f
 import type { SessionEntry } from "../config/sessions.js";
 import * as sessionAccessor from "../config/sessions/session-accessor.js";
 import { loadSessionCostSummary } from "../infra/session-cost-usage.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { agentCommand } from "./agent-command.js";
 import type { CommandSessionEntryFixture } from "./agent-command.live-model-switch.test-helpers.js";
 import { buildPreparedCliRunContext } from "./cli-runner.test-helpers.js";
@@ -49,7 +49,7 @@ export async function withStoredAgentCommandRecoverySession(
   run: (scope: { agentId: string; sessionKey: string; storePath: string }) => Promise<void>,
   overrides: CommandSessionEntryFixture = {},
 ): Promise<void> {
-  await withOTestState({ label: "command-recovery-delivery" }, async (testState) => {
+  await withAurotroneTestState({ label: "command-recovery-delivery" }, async (testState) => {
     const scope = {
       agentId: "default",
       sessionKey: "agent:default:main",

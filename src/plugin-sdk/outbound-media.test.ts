@@ -1,7 +1,7 @@
 import { setImmediate } from "node:timers/promises";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type {
   HostedOutboundMediaChunkRecord as MediaChunk,
   HostedOutboundMediaMetaRecord as MediaMetadata,
@@ -12,9 +12,9 @@ import {
   createPluginStateSyncKeyedStoreForTests,
   executeSqliteQuerySync,
   getNodeSqliteKysely,
-  openOStateDatabase,
+  openAurotroneStateDatabase,
   resetPluginStateStoreForTests,
-  type OStateKyselyDatabaseForTests,
+  type AurotroneStateKyselyDatabaseForTests,
 } from "./plugin-state-test-runtime.js";
 const MEDIA_ID = "abc123abc123abc123abc123";
 const FIRST_ID = "111111111111111111111111";
@@ -272,8 +272,8 @@ describe("createHostedOutboundMediaStore", () => {
     });
 
     await prepare(store);
-    const { db } = openOStateDatabase();
-    const sql = getNodeSqliteKysely<OStateKyselyDatabaseForTests>(db);
+    const { db } = openAurotroneStateDatabase();
+    const sql = getNodeSqliteKysely<AurotroneStateKyselyDatabaseForTests>(db);
     const persistedRows = sql
       .selectFrom("plugin_state_entries")
       .select("namespace")
@@ -454,7 +454,7 @@ describe("createHostedOutboundMediaStore", () => {
 describe("hosted media bulk read error order", () => {
   it("preserves early exits, cleanup, and reached errors", async () => {
     loadWebMediaMock.mockReset();
-    await withOTestState({ label: "hosted-media-bulk-errors" }, async () => {
+    await withAurotroneTestState({ label: "hosted-media-bulk-errors" }, async () => {
       for (const early of ["missing", "invalid-index", "invalid-bytes", "valid"]) {
         const { metadataStore, chunkStore } = createStores(`bulk-${early}`, 10, 10);
         const id = MEDIA_ID;
@@ -474,7 +474,7 @@ describe("hosted media bulk read error order", () => {
             dataBase64: Buffer.from(early === "invalid-bytes" ? "x" : "1234").toString("base64"),
           });
         }
-        const { db } = openOStateDatabase();
+        const { db } = openAurotroneStateDatabase();
         db.prepare(
           "INSERT INTO plugin_state_entries (plugin_id, namespace, entry_key, value_json, created_at, expires_at) VALUES (?, ?, ?, ?, ?, NULL)",
         ).run("fixture-plugin", `bulk-${early}-chunks`, key(1), "invalid JSON", Date.now());

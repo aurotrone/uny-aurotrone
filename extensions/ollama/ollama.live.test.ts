@@ -86,8 +86,8 @@ function ollamaModelNameMatches(candidate: unknown, expected: string): boolean {
   return normalize(candidate) === normalize(expected);
 }
 
-async function withTempOState<T>(run: (paths: { root: string }) => Promise<T>): Promise<T> {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-ollama-cli-live-"));
+async function withTempAurotroneState<T>(run: (paths: { root: string }) => Promise<T>): Promise<T> {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-ollama-cli-live-"));
   try {
     await fs.writeFile(
       path.join(root, "aurotrone.json"),
@@ -114,15 +114,15 @@ async function withTempOState<T>(run: (paths: { root: string }) => Promise<T>): 
   }
 }
 
-async function runOCli(args: string[], env: NodeJS.ProcessEnv) {
+async function runAurotroneCli(args: string[], env: NodeJS.ProcessEnv) {
   const hasBuiltEntry = ["entry.js", "entry.mjs"].some((entry) =>
     fsSync.existsSync(path.join(process.cwd(), "dist", entry)),
   );
   const sourceRunnerAvailable = !hasBuiltEntry;
   const commandArgs = sourceRunnerAvailable
     ? ["scripts/run-node.mjs", ...args]
-    : ["o.mjs", ...args];
-  const outputRoot = fsSync.mkdtempSync(path.join(os.tmpdir(), "o-ollama-cli-output-"));
+    : ["aurotrone.mjs", ...args];
+  const outputRoot = fsSync.mkdtempSync(path.join(os.tmpdir(), "aurotrone-ollama-cli-output-"));
   const stdoutPath = path.join(outputRoot, "stdout.txt");
   const stderrPath = path.join(outputRoot, "stderr.txt");
   const stdoutFd = fsSync.openSync(stdoutPath, "w");
@@ -235,8 +235,8 @@ describe.skipIf(!LIVE)("ollama live", () => {
   );
 
   it("runs infer model run through the local CLI path without static model discovery", async () => {
-    await withTempOState(async ({ root }) => {
-      const result = await runOCli(
+    await withTempAurotroneState(async ({ root }) => {
+      const result = await runAurotroneCli(
         [
           "infer",
           "model",

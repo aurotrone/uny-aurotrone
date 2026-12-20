@@ -1,6 +1,6 @@
-import type { ChannelIngressQueue } from "o/plugin-sdk/channel-outbound";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { ChannelIngressQueue } from "aurotrone/plugin-sdk/channel-outbound";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   eventIdFor,
   laneKeyFor,

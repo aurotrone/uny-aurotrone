@@ -8,18 +8,18 @@ import { withDoctorSqliteMaintenanceLock } from "../commands/doctor-sqlite-maint
 import { loadExactSessionEntryReadOnly } from "../config/sessions/session-accessor.sqlite-exact-read.js";
 import { resolveSqliteTranscriptArchiveDirectory } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
-import { registerOAgentDatabase } from "../state/o-agent-db-registry.js";
+import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
 import {
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
-import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "../state/o-agent-schema-v25.test-support.js";
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
+import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "../state/aurotrone-agent-schema-v25.test-support.js";
 import {
   readPersistedQuarantineRow,
-  seedODatabaseQuarantine,
-} from "../state/o-quarantine-store.test-support.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+  seedAurotroneDatabaseQuarantine,
+} from "../state/aurotrone-quarantine-store.test-support.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { corruptSqliteIndexKey } from "./sqlite-index-corruption.test-support.js";
 import { prepareAgentDatabaseMigrationDiscovery } from "./state-migrations.media-persistence-targets.js";
@@ -50,15 +50,15 @@ const makeEvent = (id: string, extra: Record<string, unknown> = {}, text = id) =
 function retainedDatabase(version: 25 | 26) {
   const stateDir = makeTempDir(tempDirs, `media-bounded-v${version}-`);
   const env = { AUROTRONE_STATE_DIR: stateDir };
-  openOStateDatabase({ env });
-  const pathname = resolveOAgentSqlitePath({ agentId: "main", env });
+  openAurotroneStateDatabase({ env });
+  const pathname = resolveAurotroneAgentSqlitePath({ agentId: "main", env });
   fs.mkdirSync(path.dirname(pathname), { recursive: true });
   using database = openNodeSqliteDatabase(pathname);
   database.exec(
     version === 25
       ? AUROTRONE_AGENT_SCHEMA_V25_SQL
       : fs.readFileSync(
-          new URL("../../test/fixtures/sqlite/o-agent-schema-v26.sql", import.meta.url),
+          new URL("../../test/fixtures/sqlite/aurotrone-agent-schema-v26.sql", import.meta.url),
           "utf8",
         ),
   );
@@ -86,7 +86,7 @@ function withMaintenance<T>(env: NodeJS.ProcessEnv, run: () => Promise<T>) {
     env,
     operation: "bounded agent migration",
     run: async (authority) => {
-      const scope = createODatabaseMaintenanceScope({
+      const scope = createAurotroneDatabaseMaintenanceScope({
         schemaMaintenance: true,
         assertOwnerCurrent: () => authority.assertCurrent(),
       });
@@ -241,7 +241,7 @@ it.each([
     `media-bounded-quarantine-${malformedMedia ? "refusal" : "success"}-`,
   );
   const env = { AUROTRONE_STATE_DIR: stateDir };
-  openOStateDatabase({ env });
+  openAurotroneStateDatabase({ env });
   const pathname = createLegacyDatabaseFixture({
     agentId: "main",
     env,
@@ -267,7 +267,7 @@ it.each([
   }
   const index = "sqlite_autoindex_session_nodes_1";
   corruptSqliteIndexKey(pathname, index, "index-original", "index-damaged!");
-  seedODatabaseQuarantine({
+  seedAurotroneDatabaseQuarantine({
     env,
     kind: "agent",
     path: pathname,
@@ -318,7 +318,7 @@ it.each([
   ]);
   const message = JSON.parse(String(migratedEvent)).message;
   expect(message).not.toHaveProperty("MediaPath");
-  expect(message["__o"]).toMatchObject({
+  expect(message["__aurotrone"]).toMatchObject({
     media: [expect.objectContaining({ path: "/media/recovered.png" })],
   });
 });
@@ -363,7 +363,7 @@ it("keeps unrelated legacy content and planner maintenance outside a version mig
       UPDATE sqlite_stat1 SET stat = '7 1 1 1' WHERE idx = 'idx_agent_cache_updated';
     `);
   }
-  registerOAgentDatabase({ agentId: "main", env, path: pathname, schemaVersion: 25 });
+  registerAurotroneAgentDatabase({ agentId: "main", env, path: pathname, schemaVersion: 25 });
   const currentEvent = makeEvent("current");
   const currentPath = createLegacyDatabaseFixture({
     agentId: "current",
@@ -394,7 +394,7 @@ it("keeps unrelated legacy content and planner maintenance outside a version mig
       `Upgraded agent database schema in ${pathname}: v25 -> v${AUROTRONE_AGENT_SCHEMA_VERSION}.`,
       "Canonicalized entry state for 1 durable session row(s).",
       expect.stringMatching(
-        /^Saved pre-repair SQLite backup: .*o-transcript-directives-recovery-/,
+        /^Saved pre-repair SQLite backup: .*aurotrone-transcript-directives-recovery-/,
       ),
       `Repaired historical transcripts in ${currentPath}: 1 active session(s), 0 archived transcript(s).`,
     ],
@@ -414,7 +414,7 @@ it("keeps unrelated legacy content and planner maintenance outside a version mig
     expect(
       fs
         .readdirSync(path.dirname(databasePath))
-        .filter((name) => name.startsWith("o-media-persistence-recovery-")),
+        .filter((name) => name.startsWith("aurotrone-media-persistence-recovery-")),
     ).toEqual([]);
   }
   expect(fs.readFileSync(archivePath)).toEqual(archive);

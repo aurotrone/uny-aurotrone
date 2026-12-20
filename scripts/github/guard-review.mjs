@@ -20,7 +20,7 @@ const requestMarker = "<!-- aurotrone:approval-request ";
 
 export const securityReviewContracts = {
   dependency: {
-    context: "o/dependency-review",
+    context: "aurotrone/dependency-review",
     commentMarker: "<!-- aurotrone:dependency-graph-guard -->",
     approvalCommand: "/allow-dependencies-change",
     success: {
@@ -33,7 +33,7 @@ export const securityReviewContracts = {
     },
   },
   sensitive: {
-    context: "o/security-sensitive-review",
+    context: "aurotrone/security-sensitive-review",
     commentMarker: "<!-- aurotrone:security-sensitive-guard -->",
     approvalCommand: "/allow-security-sensitive-change",
     success: {
@@ -45,7 +45,7 @@ export const securityReviewContracts = {
     },
   },
   combined: {
-    context: "o/ci-gate",
+    context: "aurotrone/ci-gate",
     success: "CI and applicable security review requirements passed",
     failure: "CI must complete successfully; review updates automatically",
     waiting: "Waiting for CI; review updates automatically",
@@ -296,7 +296,7 @@ export async function readGuardReview(previousReview) {
   let review = null;
   let checkedAt = Date.now();
   const apiOptions = {
-    userAgent: "o-security-review",
+    userAgent: "aurotrone-security-review",
     beforeRead: async (path) => {
       if (
         !review ||
@@ -506,9 +506,9 @@ async function approverRole(guard, user, { author = false } = {}) {
     }
     try {
       const membership = await guard.membershipApi.request(
-        `/orgs/${guard.owner}/teams/o-secops/memberships/${encodeURIComponent(user.login)}`,
+        `/orgs/${guard.owner}/teams/aurotrone-secops/memberships/${encodeURIComponent(user.login)}`,
       );
-      return membership.state === "active" ? "o-secops" : null;
+      return membership.state === "active" ? "aurotrone-secops" : null;
     } catch (error) {
       if (error?.status === 404) {
         return null;

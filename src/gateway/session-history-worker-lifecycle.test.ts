@@ -32,23 +32,23 @@ import {
 } from "../config/sessions/session-transcript-worker-runtime.js";
 import { getSqliteRuntimeCapabilities } from "../infra/bun-sqlite-library.js";
 import { DEFAULT_WORKER_PENDING_BYTES } from "../infra/worker-task-capacity.js";
-import { closeOAgentDatabaseByPathAsync } from "../state/o-agent-db-lifecycle.js";
-import { withOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
 import {
-  captureOAgentDatabaseRegistration,
+  captureAurotroneAgentDatabaseRegistration,
   invalidateRegisteredAgentDatabasesMemo,
-} from "../state/o-agent-db-registry-listing.js";
-import { registerOAgentDatabase } from "../state/o-agent-db-registry.js";
+} from "../state/aurotrone-agent-db-registry-listing.js";
+import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
 import {
-  resolveIncognitoOAgentSqlitePath,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.paths.js";
+  resolveIncognitoAurotroneAgentSqlitePath,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.paths.js";
 import {
-  captureOStateDatabaseReadAdmission,
-  closeOStateDatabaseAsync,
-} from "../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
+  captureAurotroneStateDatabaseReadAdmission,
+  closeAurotroneStateDatabaseAsync,
+} from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { readChatHistoryPage } from "./server-methods/chat-history-pages.js";
 import { createArchivedSessionTranscriptSource } from "./session-end-transcript-reader.js";
 import {
@@ -120,7 +120,7 @@ it.each([false, true])(
         env: { ...state.env },
       };
       const databasePath = incognito
-        ? resolveIncognitoOAgentSqlitePath(target)
+        ? resolveIncognitoAurotroneAgentSqlitePath(target)
         : target.storePath;
       const { read } = prepareSessionEntryPresenceRead(target);
       const workersBefore = observed.workers.length;
@@ -211,11 +211,11 @@ it("keeps fresh fixture roots isolated while reusing idle reader execution", asy
       previousWorker = worker;
     });
   }
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect(previousWorker?.threadId).toBe(-1);
 });
 
-async function seed(state: OTestState, agentId: string, sessionId: string) {
+async function seed(state: AurotroneTestState, agentId: string, sessionId: string) {
   const target = {
     agentId,
     sessionId,
@@ -236,7 +236,7 @@ async function seed(state: OTestState, agentId: string, sessionId: string) {
   const params = { ...historyParams(target, entry), max: 20 };
   return {
     target,
-    path: resolveOAgentSqlitePath({ agentId, env: state.env }),
+    path: resolveAurotroneAgentSqlitePath({ agentId, env: state.env }),
     read: () => readChatHistoryPage(params),
   };
 }
@@ -279,7 +279,7 @@ it("preserves pages as discovery targets change and their reader workers restart
 it("settles cancelled message reads before later reads and closes their database handles", async () => {
   await withHistoryState(async (state) => {
     const fixture = await seed(state, "main", "cancel-message-read");
-    await closeOAgentDatabaseByPathAsync(fixture.path, "main");
+    await closeAurotroneAgentDatabaseByPathAsync(fixture.path, "main");
     await prewarmSessionHistoryWorker({ agentId: "main", path: fixture.path, env: state.env });
     const controller = new AbortController();
     const cancelled = new Error("history consumer closed");
@@ -319,7 +319,7 @@ it("settles cancelled message reads before later reads and closes their database
     expectMessageIds((await fixture.read()).messages, ["cancel-message-read-message"]);
     expect(cancelledRead.worker.threadId).toBe(cancelledRead.threadId);
     const dispatchedWorkers = new Map(reads.map(({ worker, threadId }) => [worker, threadId]));
-    await closeOAgentDatabaseByPathAsync(fixture.path, "main");
+    await closeAurotroneAgentDatabaseByPathAsync(fixture.path, "main");
     for (const [worker, threadId] of dispatchedWorkers) {
       const keepsWorker = observed.idleCloseKeepsWorker.get(worker) === true;
       expect(worker.threadId).toBe(keepsWorker ? threadId : -1);
@@ -336,17 +336,17 @@ it.each(["no-commit", "metadata-refresh"] as const)(
       const b = await seed(state, "other", "registration-b");
       await a.read();
       await b.read();
-      const registryPath = openOStateDatabase().path;
-      const registration = captureOAgentDatabaseRegistration({
+      const registryPath = openAurotroneStateDatabase().path;
+      const registration = captureAurotroneAgentDatabaseRegistration({
         agentId: "other",
         agentPath: b.path,
-        admission: captureOStateDatabaseReadAdmission(registryPath),
+        admission: captureAurotroneStateDatabaseReadAdmission(registryPath),
       });
       invalidateRegisteredAgentDatabasesMemo({ path: registryPath });
       registration.begin();
       try {
         if (mode === "metadata-refresh") {
-          registerOAgentDatabase(
+          registerAurotroneAgentDatabase(
             { agentId: "other", path: b.path, env: state.env },
             { committed: (receipt) => registration.recordCommitted(receipt) },
           );
@@ -375,7 +375,7 @@ it("closes idle A while active and queued B pages survive, then reads replaced A
       const params = asOptionalRecord(asOptionalRecord(input?.request)?.params);
       if (params?.sessionId === "active-b") {
         observed.dispatch = undefined;
-        closing = closeOAgentDatabaseByPathAsync(a.path, "main");
+        closing = closeAurotroneAgentDatabaseByPathAsync(a.path, "main");
       }
     };
     const results = await Promise.all([b.read(), c.read()]);
@@ -425,10 +425,10 @@ it("evicts the least recently used of 64 retained targets without charging missi
     const keepsWorker = observed.idleCloseKeepsWorker.get(worker) === true;
     const closeResources = vi.spyOn(historyLane.pool, "closeResources");
     try {
-      await closeOAgentDatabaseByPathAsync(targets[1]!.path, "retained-1");
+      await closeAurotroneAgentDatabaseByPathAsync(targets[1]!.path, "retained-1");
       expect(worker.threadId).toBe(threadId);
       expect(closeResources).not.toHaveBeenCalled();
-      await closeOAgentDatabaseByPathAsync(targets[0]!.path, "retained-0");
+      await closeAurotroneAgentDatabaseByPathAsync(targets[0]!.path, "retained-0");
       expect(worker.threadId).toBe(keepsWorker ? threadId : -1);
       if (keepsWorker) {
         expect(closeResources).toHaveBeenCalledWith(JSON.stringify([{ path: targets[0]!.path }]));
@@ -442,7 +442,7 @@ it("evicts the least recently used of 64 retained targets without charging missi
 
 it("revokes a cold history read before replacing its database without changing archived navigation", async () => {
   await withHistoryState(async (state) => {
-    const databasePath = resolveOAgentSqlitePath({ agentId: "main", env: state.env });
+    const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
     const fixture = await createSessionColdStorageFixture(databasePath);
     const unrelated = await seed(state, "other", "unrelated-b");
     await unrelated.read();
@@ -453,7 +453,7 @@ it("revokes a cold history read before replacing its database without changing a
       externalizedTranscripts: 0,
     });
     const readStoredTranscript = () =>
-      withOAgentDatabaseReadOnly(
+      withAurotroneAgentDatabaseReadOnly(
         ({ db }) => ({
           cold: readSessionColdTranscript(db, fixture.scope.sessionId),
           events: db
@@ -478,7 +478,7 @@ it("revokes a cold history read before replacing its database without changing a
       const params = asOptionalRecord(asOptionalRecord(input?.request)?.params);
       if (input?.kind === "history-page" && params?.sessionId === fixture.scope.sessionId) {
         observed.dispatch = undefined;
-        closing = closeOAgentDatabaseByPathAsync(databasePath, "main");
+        closing = closeAurotroneAgentDatabaseByPathAsync(databasePath, "main");
       }
     };
     const read = () => readChatHistoryPage({ ...historyParams(fixture.scope), max: 20 });
@@ -506,7 +506,7 @@ it("leaves the unrelated warm worker running when admission rejects a request be
       withSessionHistoryWorkerDatabase(
         {
           agentId: "main",
-          path: resolveOAgentSqlitePath({ agentId: "main", env: state.env }),
+          path: resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
         },
         (owner) =>
           owner.run(() => {

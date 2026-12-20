@@ -2,7 +2,7 @@ import type {
   ControlUiSettingsContext,
   ControlUiSettingsSnapshot,
   ControlUiSettingsView,
-} from "o/plugin-sdk/control-ui";
+} from "aurotrone/plugin-sdk/control-ui";
 import { flush } from "solid-js";
 import { expect, vi } from "vitest";
 

@@ -108,7 +108,7 @@ it.each(["current", "terminal", "replacement"] as const)("stop errors: %s", asyn
 });
 
 it.each([
-  { key: "agent:main:o-weixin:direct:wechat-user", scope: "per-sender", connected: true },
+  { key: "agent:main:aurotrone-weixin:direct:wechat-user", scope: "per-sender", connected: true },
   { key: "global", scope: "global", connected: true },
   { key: "agent:work:main", scope: "per-sender", connected: true },
   { key: "agent:work:main", scope: "global", connected: true },

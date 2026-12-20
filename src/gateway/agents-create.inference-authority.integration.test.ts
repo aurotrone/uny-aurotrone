@@ -10,7 +10,7 @@ import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import * as configJournal from "../config/config-journal-snapshot.js";
 import { getRuntimeConfig } from "../config/config.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { resetGatewayTestState } from "./gateway.test-support.js";
 import { pairOperatorDeviceFixture } from "./paired-device.test-support.js";
@@ -151,7 +151,7 @@ it(
         `http://127.0.0.1:${address.port}/v1`,
         "agent-creation-authority",
       );
-      await withOTestState(
+      await withAurotroneTestState(
         {
           label: "agent-create-inference-authority",
           env: createAuthorityGatewayTestEnv(),

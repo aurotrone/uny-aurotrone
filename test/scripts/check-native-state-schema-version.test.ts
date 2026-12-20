@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import * as schema from "../../scripts/check-native-state-schema-version.mjs";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../src/state/o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../src/state/aurotrone-state-db-contract.js";
 
 it("keeps the checked-in Swift fixture and production contracts aligned", () => {
   expect(schema.checkNativeStateSchemaVersion()).toBe(AUROTRONE_STATE_SCHEMA_VERSION);

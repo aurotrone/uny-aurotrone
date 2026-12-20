@@ -1,14 +1,14 @@
 import path from "node:path";
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-registration";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-registration";
 import {
   resolveLaunchableNodePath,
   trySpawnDetachedBrokerStdio,
-} from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
 import {
   materializeWindowsSpawnProgram,
   resolveWindowsSpawnProgram,
   type WindowsSpawnInvocation,
-} from "o/plugin-sdk/windows-spawn";
+} from "aurotrone/plugin-sdk/windows-spawn";
 import { appendCodexGitConfigParameters } from "./config-utils.js";
 import type { CodexAppServerStartOptions } from "./config.js";
 import { normalizeCodexAppServerArgs } from "./launch-args.js";

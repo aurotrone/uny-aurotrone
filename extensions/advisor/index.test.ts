@@ -1,12 +1,12 @@
 import { setImmediate } from "node:timers/promises";
-import type { OPluginApi as Api, PluginJsonValue } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi as Api, PluginJsonValue } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import plugin, { DEFAULT_REVIEW_INSTRUCTIONS } from "./index.js";
 

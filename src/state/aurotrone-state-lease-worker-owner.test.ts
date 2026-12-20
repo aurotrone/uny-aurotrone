@@ -4,15 +4,15 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { SqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
 import type { SqliteWorkerOperationSettlement } from "../infra/sqlite-worker-operation-settlement.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { requestLeaseAdmission } from "./o-state-lease-admission.test-support.js";
-import type { OStateLeaseContext } from "./o-state-lease-context.js";
-import { OStateLeaseError } from "./o-state-lease-error.js";
+import { requestLeaseAdmission } from "./aurotrone-state-lease-admission.test-support.js";
+import type { AurotroneStateLeaseContext } from "./aurotrone-state-lease-context.js";
+import { AurotroneStateLeaseError } from "./aurotrone-state-lease-error.js";
 import {
-  createOStateLeaseWorkerOwner,
-  withOStateLeaseWorkerAdmission,
-  type OStateLeaseWorkerAuthority,
+  createAurotroneStateLeaseWorkerOwner,
+  withAurotroneStateLeaseWorkerAdmission,
+  type AurotroneStateLeaseWorkerAuthority,
   type WorkerLeaseScope,
-} from "./o-state-lease-worker-owner.js";
+} from "./aurotrone-state-lease-worker-owner.js";
 
 const forbiddenSqlite = vi.hoisted(() =>
   vi.fn(() => {
@@ -28,13 +28,13 @@ afterEach(() => {
 
 function fixture(uncertain = false) {
   const databasePath = "/synthetic-state/lease.sqlite";
-  const lease: OStateLeaseContext = {
+  const lease: AurotroneStateLeaseContext = {
     signal: new AbortController().signal,
     assertCurrent() {},
     assertOwned() {},
     assertOwnedInTransaction() {},
   };
-  const owner = createOStateLeaseWorkerOwner({
+  const owner = createAurotroneStateLeaseWorkerOwner({
     lease,
     identity: { scope: "core:test", key: "result-boundary", owner: "synthetic-owner" },
     databasePath,
@@ -55,9 +55,9 @@ function fixture(uncertain = false) {
     },
     run<T>(
       operation: (scope: WorkerLeaseScope) => Promise<T>,
-      authority?: OStateLeaseWorkerAuthority,
+      authority?: AurotroneStateLeaseWorkerAuthority,
     ): Promise<T> {
-      return withOStateLeaseWorkerAdmission(lease, databasePath, operation, authority);
+      return withAurotroneStateLeaseWorkerAdmission(lease, databasePath, operation, authority);
     },
     async admitted<T>(
       operation: (admission: SqliteWorkerOperationAdmission) => T,
@@ -179,7 +179,7 @@ it.each(["reject", "handled failure"] as const)(
     });
     expect(nextOperation).not.toHaveBeenCalled();
 
-    const authorityError = new OStateLeaseError("Synthetic lease authority was lost", {
+    const authorityError = new AurotroneStateLeaseError("Synthetic lease authority was lost", {
       code: "AUROTRONE_STATE_LEASE_LOST",
     });
     let combined: unknown;

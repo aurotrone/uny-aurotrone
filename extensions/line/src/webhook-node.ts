@@ -1,16 +1,16 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { webhook } from "@line/bot-sdk";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { sendJsonWithoutCharset as sendLineWebhookJson } from "o/plugin-sdk/http-response-runtime";
-import { danger, logVerbose, type RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { safeParseJson } from "o/plugin-sdk/text-utility-runtime";
-import { resolveSingleWebhookTarget } from "o/plugin-sdk/webhook-ingress";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { sendJsonWithoutCharset as sendLineWebhookJson } from "aurotrone/plugin-sdk/http-response-runtime";
+import { danger, logVerbose, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { safeParseJson } from "aurotrone/plugin-sdk/text-utility-runtime";
+import { resolveSingleWebhookTarget } from "aurotrone/plugin-sdk/webhook-ingress";
 import {
   isRequestBodyLimitError,
   readRequestBodyWithLimit,
   requestBodyErrorToText,
   sendHttpRequestRejection,
-} from "o/plugin-sdk/webhook-request-guards";
+} from "aurotrone/plugin-sdk/webhook-request-guards";
 import type { createLineBot } from "./bot.js";
 import { validateLineSignature } from "./signature.js";
 
@@ -96,7 +96,7 @@ export function createLineNodeWebhookHandler(params: {
 
       if (body.events && body.events.length > 0) {
         if ((await match.target.bot.handleWebhook(body)) === "durable") {
-          res.setHeader("x-o-delivery-accepted", "durable");
+          res.setHeader("x-aurotrone-delivery-accepted", "durable");
         }
       }
       sendLineWebhookJson(res, 200, { status: "ok" });

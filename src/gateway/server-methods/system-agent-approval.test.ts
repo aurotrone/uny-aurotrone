@@ -12,7 +12,7 @@ import { createSystemAgentTool } from "../../agents/tools/system-agent-tool.js";
 import { runConfigSet as runConfigSetCommand } from "../../cli/config-cli.js";
 import * as configModule from "../../config/config.js";
 import { createSnapshot } from "../../config/mutate.test-support.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   claimAgentRunDelegatedAuthority,
   releaseAgentRunDelegatedAuthority,
@@ -30,7 +30,7 @@ import { installManagedPlugin } from "../../plugins/management-mutations.js";
 import { writeArtifacts } from "../../plugins/public-surface.test-support.js";
 import { resetCommandQueueStateForTest } from "../../process/command-queue.test-support.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
-import { closeOStateDatabaseByPathAsync } from "../../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
 import { listSystemAgentAuditEntriesForTests } from "../../system-agent/audit.test-support.js";
 import { SystemAgentChatEngine } from "../../system-agent/chat-engine.js";
 import {
@@ -80,7 +80,7 @@ afterEach(() => {
 });
 
 describe("Full Access delegated chat", () => {
-  const verifiedConfig: OConfig = {
+  const verifiedConfig: AurotroneConfig = {
     commands: { plugins: false },
     agents: { defaults: { model: "openai/gpt-5.5@openai:verified" } },
     auth: { profiles: { "openai:verified": { provider: "openai", mode: "api_key" } } },
@@ -95,7 +95,7 @@ describe("Full Access delegated chat", () => {
   afterEach(async () => {
     for (const { manager, databasePath } of approvalManagers.splice(0)) {
       await manager.drain();
-      await closeOStateDatabaseByPathAsync(databasePath);
+      await closeAurotroneStateDatabaseByPathAsync(databasePath);
     }
     vi.restoreAllMocks();
     vi.resetAllMocks();
@@ -111,7 +111,7 @@ describe("Full Access delegated chat", () => {
     source: "typed" | "model tool" | "repair" | "plugin" = "typed",
     previousRun = "live",
   ) {
-    const stateDir = systemAgentTempDirs.make("o-full-access-change-");
+    const stateDir = systemAgentTempDirs.make("aurotrone-full-access-change-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     vi.stubEnv("AUROTRONE_CONFIG_PATH", path.join(stateDir, "aurotrone.json"));
     fs.writeFileSync(path.join(stateDir, "aurotrone.json"), JSON.stringify(verifiedConfig));
@@ -198,7 +198,7 @@ describe("Full Access delegated chat", () => {
     const authority = claimAgentRunDelegatedAuthority(operationalRunInstance);
     const requested = createDeferred();
     const broadcast = vi.fn<GatewayRequestContext["broadcast"]>((event) => {
-      if (event === "o.approval.requested") {
+      if (event === "aurotrone.approval.requested") {
         requested.resolve();
       }
     });
@@ -212,11 +212,11 @@ describe("Full Access delegated chat", () => {
     } as unknown as GatewayRequestContext;
     const invokeChat = async (message: string) => {
       const respond = vi.fn<(ok: boolean, payload?: unknown, error?: unknown) => void>();
-      const handler = expectDefined(systemAgentHandlers["o.chat"], "chat handler");
+      const handler = expectDefined(systemAgentHandlers["aurotrone.chat"], "chat handler");
       const params = { sessionId: "delegate-full", message, delegation };
       await metadata.run(() =>
         handler({
-          req: { type: "req", id: "delegate-full", method: "o.chat", params },
+          req: { type: "req", id: "delegate-full", method: "aurotrone.chat", params },
           params,
           respond,
           context,
@@ -253,14 +253,14 @@ describe("Full Access delegated chat", () => {
         getOperatorApprovalDetailed({ id, databaseOptions: { path: approvalDatabasePath } }),
       expectRequests: (count: number) =>
         expect(
-          broadcast.mock.calls.filter(([event]) => event === "o.approval.requested"),
+          broadcast.mock.calls.filter(([event]) => event === "aurotrone.approval.requested"),
         ).toHaveLength(count),
     };
   }
 
   it("uses explicit session consent for the requested standing-policy edit", async () => {
     const fixture = await createDelegatedChatFixture(createTestGatewayScheduler(), "typed");
-    const pending = fixture.callChat("config set tools.o.autoApproveChanges true", {
+    const pending = fixture.callChat("config set tools.aurotrone.autoApproveChanges true", {
       fullPermission: true,
       sessionFullAccessConsent: true,
       assertAutoApproveChangesCurrent: () => {},
@@ -275,7 +275,7 @@ describe("Full Access delegated chat", () => {
       expectReplyParts((await pending).payload, "[aurotrone] done: config.set");
       expect(fixture.runConfigSet).toHaveBeenCalledOnce();
       expect(fixture.runConfigSet).toHaveBeenCalledWith(
-        expect.objectContaining({ path: "tools.o.autoApproveChanges", value: "true" }),
+        expect.objectContaining({ path: "tools.aurotrone.autoApproveChanges", value: "true" }),
       );
       fixture.expectRequests(0);
     } finally {
@@ -299,7 +299,7 @@ describe("Full Access delegated chat", () => {
     "keeps delegated Git installation behind admitted source and capability consent decisions: %s",
     async (outcome) => {
       const fixture = await createDelegatedChatFixture(createTestGatewayScheduler(), "plugin");
-      const stage = systemAgentTempDirs.make("o-delegated-plugin-stage-");
+      const stage = systemAgentTempDirs.make("aurotrone-delegated-plugin-stage-");
       const manifest = {
         id: "consent-fixture",
         configSchema: {},
@@ -312,7 +312,7 @@ describe("Full Access delegated chat", () => {
       };
       writeArtifacts(stage, {
         "package.json": { name: "consent-fixture", aurotrone: { extensions: ["./index.js"] } },
-        "o.plugin.json": manifest,
+        "aurotrone.plugin.json": manifest,
         "index.js": "throw new Error('capability review must not execute plugin code');",
       });
       const committed = vi.fn();
@@ -415,11 +415,11 @@ describe("Full Access delegated chat", () => {
         const capabilitiesRequested = createDeferred();
         const sourceApplied = createDeferred();
         fixture.broadcast.mockImplementation((event, payload) => {
-          if (event === "o.approval.requested") {
+          if (event === "aurotrone.approval.requested") {
             capabilitiesRequested.resolve();
           }
           if (
-            event === "o.approval.resolved" &&
+            event === "aurotrone.approval.resolved" &&
             expect
               .objectContaining({ id: source.id, applicationStatus: "applied" })
               .asymmetricMatch(payload)
@@ -447,7 +447,7 @@ describe("Full Access delegated chat", () => {
         expect(
           fixture.broadcast.mock.calls.some(
             ([event, payload]) =>
-              event === "o.approval.resolved" &&
+              event === "aurotrone.approval.resolved" &&
               expect
                 .objectContaining({ id: source.id, applicationStatus: "not-applied" })
                 .asymmetricMatch(payload),
@@ -464,7 +464,7 @@ describe("Full Access delegated chat", () => {
         } else {
           if (outcome === "changed-surface") {
             writeArtifacts(stage, {
-              "o.plugin.json": {
+              "aurotrone.plugin.json": {
                 ...manifest,
                 contracts: { tools: ["fixture_read", "fixture_write"] },
               },
@@ -550,7 +550,7 @@ describe("Full Access delegated chat", () => {
         );
         const correctionRequested = createDeferred();
         fixture.broadcast.mockImplementation((event) => {
-          if (event === "o.approval.requested") {
+          if (event === "aurotrone.approval.requested") {
             correctionRequested.resolve();
           }
         });

@@ -52,7 +52,7 @@ describe("Browser panel downloads", () => {
   it("saves the Browser-prepared bytes and filename through authenticated same-origin media", async () => {
     const panel = makePanel();
     Object.defineProperties(panel.host, {
-      resourceBasePath: { value: "/o" },
+      resourceBasePath: { value: "/aurotrone" },
       authToken: { value: "fixture-token" },
     });
     const view = panel.view;
@@ -70,7 +70,7 @@ describe("Browser panel downloads", () => {
       },
     });
     expect(fetchFile).toHaveBeenCalledWith(
-      "/o/__o__/assistant-media?source=%2Fmanaged%2Fvideo.mp4",
+      "/aurotrone/__aurotrone__/assistant-media?source=%2Fmanaged%2Fvideo.mp4",
       {
         headers: expect.any(Headers),
         signal: expect.any(AbortSignal),
@@ -144,7 +144,7 @@ describe("Browser panel downloads", () => {
       const body = createDeferred<Blob>();
       const mediaRequests = () =>
         fetchFile.mock.calls.filter(
-          ([url]) => url === "/__o__/assistant-media?source=%2Fmanaged%2Fvideo.mp4",
+          ([url]) => url === "/__aurotrone__/assistant-media?source=%2Fmanaged%2Fvideo.mp4",
         );
       fetchFile.mockResolvedValue({ ...response(), blob: () => body.promise });
       const saving = panel.download.save();

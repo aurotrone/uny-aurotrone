@@ -11,13 +11,13 @@ import type {
 import { createDeferred } from "../../test/helpers/promise.js";
 import { assertSqliteSchemaContains } from "../infra/sqlite-schema-contract.test-support.js";
 import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js";
-import { FIRST_USE_STATE_TABLES, FIRST_USE_STATE_INDEXES } from "./o-state-db-contract.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
+import { FIRST_USE_STATE_TABLES, FIRST_USE_STATE_INDEXES } from "./aurotrone-state-db-contract.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "./o-state-db.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "./aurotrone-state-db.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 import { normalizeUserBackgroundImage } from "./user-background-image.js";
 import {
   getUserBackground,
@@ -35,7 +35,7 @@ vi.mock("./user-background-image.js", async (importOriginal) => ({
   normalizeUserBackgroundImage: vi.fn(),
 }));
 const normalized = { image: Buffer.from([255, 216, 255, 217]), width: 1, height: 1 };
-const stateOptions = useUserStateFixture("o-background-");
+const stateOptions = useUserStateFixture("aurotrone-background-");
 beforeEach(() => vi.mocked(normalizeUserBackgroundImage).mockReset().mockResolvedValue(normalized));
 const empty = { expectedAssetId: null, expectedPreference: null };
 const conflict = { status: "conflict" };
@@ -47,7 +47,7 @@ function setup() {
   const options = stateOptions();
   const first = ensureProfileForEmail("first@example.test", options);
   const second = ensureProfileForEmail("second@example.test", options);
-  const db = openOStateDatabase(options).db;
+  const db = openAurotroneStateDatabase(options).db;
   return {
     options,
     first: first.id,
@@ -320,7 +320,7 @@ describe("private profile backgrounds", () => {
     const { options, first, db, upload, read } = setup();
     const version = db.prepare("PRAGMA user_version").get();
     const initial = await upload();
-    await closeOStateDatabaseByPathAsync(options.path);
+    await closeAurotroneStateDatabaseByPathAsync(options.path);
     const olderReader = new DatabaseSync(options.path);
     try {
       const previousSchema = AUROTRONE_STATE_SCHEMA_SQL.replace(
@@ -340,7 +340,7 @@ describe("private profile backgrounds", () => {
       olderReader.close();
     }
     expect(await read()).toEqual(initial);
-    expect(openOStateDatabase(options).db.prepare("PRAGMA user_version").get()).toEqual(
+    expect(openAurotroneStateDatabase(options).db.prepare("PRAGMA user_version").get()).toEqual(
       version,
     );
   });

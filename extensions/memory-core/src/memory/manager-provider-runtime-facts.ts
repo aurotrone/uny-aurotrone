@@ -1,6 +1,6 @@
-import type { MemoryEmbeddingProvider } from "o/plugin-sdk/memory-core-host-engine-embeddings";
+import type { MemoryEmbeddingProvider } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
 
-const LOCAL_EMBEDDING_RUNTIME_FACTS = Symbol.for("o.localEmbeddingRuntimeFacts");
+const LOCAL_EMBEDDING_RUNTIME_FACTS = Symbol.for("aurotrone.localEmbeddingRuntimeFacts");
 
 export function getLocalEmbeddingRuntimeFacts(provider: MemoryEmbeddingProvider | null): unknown {
   if (!provider) {

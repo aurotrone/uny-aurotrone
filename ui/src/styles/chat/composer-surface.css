@@ -61,17 +61,17 @@
       > :not(
         .agent-chat__composer-notices,
         .chat-composer-lit-content,
-        o-plugin-contributions,
-        o-chat-outbox-recovery
+        aurotrone-plugin-contributions,
+        aurotrone-chat-outbox-recovery
       ),
       > .agent-chat__composer-notices > :not(.chat-composer-lit-content),
       > .agent-chat__composer-notices > .chat-composer-lit-content > *,
       > .chat-composer-lit-content
-        > :not(o-plugin-contributions, o-chat-outbox-recovery),
-      > .chat-composer-lit-content > o-plugin-contributions > *,
-      > .chat-composer-lit-content > o-chat-outbox-recovery > *,
-      > o-plugin-contributions > *,
-      > o-chat-outbox-recovery > *
+        > :not(aurotrone-plugin-contributions, aurotrone-chat-outbox-recovery),
+      > .chat-composer-lit-content > aurotrone-plugin-contributions > *,
+      > .chat-composer-lit-content > aurotrone-chat-outbox-recovery > *,
+      > aurotrone-plugin-contributions > *,
+      > aurotrone-chat-outbox-recovery > *
     )
   ) {
     display: none;
@@ -99,7 +99,7 @@
   box-shadow: inset 0 0 0 1px var(--chat-composer-light-outline);
 }
 
-.chat-footer > o-plugin-view > .chat-footer__context {
+.chat-footer > aurotrone-plugin-view > .chat-footer__context {
   width: calc(100% - var(--chat-composer-side-inset));
   max-width: var(--chat-thread-max-width);
   margin: var(--chat-composer-top-margin) auto 0;
@@ -1122,7 +1122,7 @@
 
   .agent-chat__composer-shell,
   .new-session-page__blocked-submit.agent-chat__composer-status,
-  .chat-footer > o-plugin-view > .chat-footer__context {
+  .chat-footer > aurotrone-plugin-view > .chat-footer__context {
     position: relative;
     width: calc(100% - 2 * var(--chat-mobile-edge-inset));
     margin-inline: auto;

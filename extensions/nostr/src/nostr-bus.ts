@@ -1,9 +1,9 @@
 import { SimplePool, finalizeEvent, getPublicKey, verifyEvent, type Event } from "nostr-tools";
 import { decrypt, encrypt } from "nostr-tools/nip04";
-import type { ChannelOutboundContext } from "o/plugin-sdk/channel-contract";
-import { createDirectDmPreCryptoGuardPolicy } from "o/plugin-sdk/direct-dm-guard-policy";
-import { captureEffectAuthority } from "o/plugin-sdk/fetch-runtime";
-import { createFixedWindowRateLimiter } from "o/plugin-sdk/webhook-ingress";
+import type { ChannelOutboundContext } from "aurotrone/plugin-sdk/channel-contract";
+import { createDirectDmPreCryptoGuardPolicy } from "aurotrone/plugin-sdk/direct-dm-guard-policy";
+import { captureEffectAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
+import { createFixedWindowRateLimiter } from "aurotrone/plugin-sdk/webhook-ingress";
 import type { NostrProfile } from "./config-schema.js";
 import { DEFAULT_RELAYS } from "./default-relays.js";
 import { createNostrCursorStateWriter, createNostrDurableCursor } from "./nostr-cursor.js";

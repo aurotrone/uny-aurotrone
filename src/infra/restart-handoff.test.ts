@@ -6,13 +6,13 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseForTest,
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
   executeSqliteQuerySync,
   executeSqliteQueryTakeFirstSync,
@@ -29,10 +29,10 @@ import type { GatewayRestartHandoff } from "./restart-handoff.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const handoffConsumerCleanups: Array<() => Promise<void>> = [];
-type GatewayRestartHandoffDatabase = Pick<OStateKyselyDatabase, "gateway_restart_handoff">;
+type GatewayRestartHandoffDatabase = Pick<AurotroneStateKyselyDatabase, "gateway_restart_handoff">;
 let env: NodeJS.ProcessEnv;
 beforeEach(() => {
-  env = { ...process.env, AUROTRONE_STATE_DIR: tempDirs.make("o-restart-handoff-") };
+  env = { ...process.env, AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-restart-handoff-") };
 });
 const consumeHandoff = (expectedPid = 12_345) => {
   vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR);
@@ -40,7 +40,7 @@ const consumeHandoff = (expectedPid = 12_345) => {
 };
 
 function readHandoffRow() {
-  const { db } = openOStateDatabase({ env });
+  const { db } = openAurotroneStateDatabase({ env });
   const stateDb = getNodeSqliteKysely<GatewayRestartHandoffDatabase>(db);
   return executeSqliteQueryTakeFirstSync(
     db,
@@ -52,7 +52,7 @@ async function corruptHandoffRow(
   values: Partial<GatewayRestartHandoffDatabase["gateway_restart_handoff"]>,
 ) {
   await expectWrittenHandoff();
-  const { db } = openOStateDatabase({ env });
+  const { db } = openAurotroneStateDatabase({ env });
   const stateDb = getNodeSqliteKysely<GatewayRestartHandoffDatabase>(db);
   executeSqliteQuerySync(
     db,
@@ -123,12 +123,12 @@ describe("gateway restart handoff", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
     await Promise.all(handoffConsumerCleanups.splice(0).map((cleanup) => cleanup()));
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
   });
 
   it("does not create shared state when no restart handoff database exists", async () => {
-    const databasePath = path.join(env.AUROTRONE_STATE_DIR ?? "", "state", "o.sqlite");
+    const databasePath = path.join(env.AUROTRONE_STATE_DIR ?? "", "state", "aurotrone.sqlite");
 
     expect(readGatewayRestartHandoffSync(env)).toBeNull();
     await expect(readGatewayRestartHandoff(env)).resolves.toBeNull();
@@ -176,9 +176,9 @@ describe("gateway restart handoff", () => {
 
   it("reads a restart handoff without advancing an older shared schema", async () => {
     const handoff = await expectWrittenHandoff();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
-    const databasePath = path.join(env.AUROTRONE_STATE_DIR ?? "", "state", "o.sqlite");
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
+    const databasePath = path.join(env.AUROTRONE_STATE_DIR ?? "", "state", "aurotrone.sqlite");
     const olderVersion = AUROTRONE_STATE_SCHEMA_VERSION - 1;
     const writable = new DatabaseSync(databasePath);
     writable.exec(`
@@ -189,7 +189,7 @@ describe("gateway restart handoff", () => {
 
     expect(readGatewayRestartHandoffSync(env, 1_500)).toStrictEqual(handoff);
     await expect(readGatewayRestartHandoff(env, 1_500)).resolves.toStrictEqual(handoff);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
 
     using readOnly = new DatabaseSync(databasePath, { readOnly: true });
     expect(readOnly.prepare("PRAGMA user_version").get()).toEqual({ user_version: olderVersion });
@@ -281,7 +281,7 @@ describe("gateway restart handoff", () => {
       expect(readGatewayRestartHandoffSync(env, createdAt + 1)?.restartTrace).toStrictEqual(
         expected,
       );
-      const { db } = openOStateDatabase({ env });
+      const { db } = openAurotroneStateDatabase({ env });
       expect(
         db
           .prepare(
@@ -332,8 +332,8 @@ describe("gateway restart handoff", () => {
 
   it("accepts a handoff exactly once across concurrent consumers", async ({ signal }) => {
     const handoff = await expectWrittenHandoff();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     const consumers = [0, 1].map(() =>
       spawnHandoffConsumer({ env, expectedPid: 12_345, now: 1_500, signal }),
     );
@@ -383,7 +383,7 @@ describe("gateway restart handoff", () => {
 
   it("samples the default time after beginning the write transaction", async () => {
     await expectWrittenHandoff({ ttlMs: 1_000 });
-    const { db } = openOStateDatabase({ env });
+    const { db } = openAurotroneStateDatabase({ env });
     const originalExec = db.exec.bind(db);
     let transactionBegan = false;
     const execSpy = vi.spyOn(db, "exec").mockImplementation((sql) => {

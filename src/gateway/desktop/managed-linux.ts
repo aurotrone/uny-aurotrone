@@ -280,7 +280,7 @@ export function createManagedLinuxDesktop(
   };
 
   const prepareResources = async (): Promise<ManagedResources> => {
-    const tempDir = await fs.mkdtemp(path.join(tempRoot, "o-managed-desktop-"));
+    const tempDir = await fs.mkdtemp(path.join(tempRoot, "aurotrone-managed-desktop-"));
     await fs.chmod(tempDir, 0o700);
     const passwordFile = path.join(tempDir, "passwd");
     const xauthorityFile = path.join(tempDir, "Xauthority");

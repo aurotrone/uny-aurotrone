@@ -11,7 +11,7 @@ import {
 
 const GIT_RELEASE_DIR = "git-install";
 
-export const GIT_RELEASE_LAUNCHER = "o-launcher.mjs";
+export const GIT_RELEASE_LAUNCHER = "aurotrone-launcher.mjs";
 export const GIT_RELEASE_TRIAL = ".trial";
 
 export function appLauncherNeedsRepair(prefix: string): Promise<boolean> {
@@ -35,7 +35,7 @@ export function gitReleaseForwardingEntry(launcher: string): string {
 export function isGitReleaseForwardingPackage(root: string, prefix: string): boolean {
   try {
     return (
-      fs.readFileSync(path.join(root, "o.mjs"), "utf8") ===
+      fs.readFileSync(path.join(root, "aurotrone.mjs"), "utf8") ===
       gitReleaseForwardingEntry(path.join(prefix, GIT_RELEASE_LAUNCHER))
     );
   } catch {
@@ -96,7 +96,7 @@ export function resolveServingGitReleasePrefix(root: string): string | null {
   return slot?.releaseRoot === root ? slot.prefix : null;
 }
 
-/** O.app copies its package to `<state>/runtime/<build>`; returns that state's Git release prefix. */
+/** Aurotrone.app copies its package to `<state>/runtime/<build>`; returns that state's Git release prefix. */
 export function resolveAppRuntimeGitReleasePrefix(root: string): string | null {
   const build = path.resolve(root, "../../..");
   const runtimeDir = path.dirname(build);
@@ -134,7 +134,7 @@ export function resolveGitReleaseEntrypointForForwardingTree(
 ): string | null {
   const resolved = path.resolve(entrypoint);
   const tree =
-    path.basename(resolved) === "o.mjs"
+    path.basename(resolved) === "aurotrone.mjs"
       ? path.dirname(resolved)
       : path.basename(resolved) === "index.js" && path.basename(path.dirname(resolved)) === "dist"
         ? path.dirname(path.dirname(resolved))
@@ -154,7 +154,7 @@ export function resolveGitReleaseEntrypointForForwardingTree(
   }
   for (const marker of [
     path.join(root, ".aurotrone-launcher"),
-    path.join(root, ".git", "o-launcher"),
+    path.join(root, ".git", "aurotrone-launcher"),
   ]) {
     checkDeadline?.();
     let launcher: string;

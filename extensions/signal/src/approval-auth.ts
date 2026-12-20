@@ -1,5 +1,5 @@
-import { createChannelApprovalAuth } from "o/plugin-sdk/approval-auth-runtime";
-import { normalizeE164 } from "o/plugin-sdk/text-utility-runtime";
+import { createChannelApprovalAuth } from "aurotrone/plugin-sdk/approval-auth-runtime";
+import { normalizeE164 } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { resolveSignalAccount } from "./accounts.js";
 import { resolveSignalTarget } from "./aliases.js";
 import { normalizeSignalMessagingTarget } from "./normalize.js";

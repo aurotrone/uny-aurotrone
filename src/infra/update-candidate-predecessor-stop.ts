@@ -12,9 +12,9 @@ import { GatewayServiceAuthorityError } from "../daemon/service-update-authority
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
 import { defaultRuntime } from "../runtime.js";
 import {
-  captureOStateWorkerContext,
-  prepareOStateReadSource,
-} from "../state/o-state-worker-context.js";
+  captureAurotroneStateWorkerContext,
+  prepareAurotroneStateReadSource,
+} from "../state/aurotrone-state-worker-context.js";
 import { GATEWAY_SERVICE_STOP_TIMEOUT_MS } from "./gateway-shutdown-budget.js";
 import {
   createSqliteLifecycleAggregateError,
@@ -119,20 +119,20 @@ async function recordCapturedPredecessorStop(
   try {
     const [
       { acquireDoctorGatewayMaintenanceOwner },
-      { createODatabaseMaintenanceScope },
-      { closeOStateDatabaseWorkersByPathAsync },
-      { resolveOStateSqlitePath },
+      { createAurotroneDatabaseMaintenanceScope },
+      { closeAurotroneStateDatabaseWorkersByPathAsync },
+      { resolveAurotroneStateSqlitePath },
       { withStateDatabaseSchemaMaintenance },
       { recordUpdateRunStep },
     ] = await Promise.all([
       import("../commands/doctor-maintenance-foreground.js"),
-      import("../state/o-state-db-async-lifecycle.js"),
-      import("../state/o-state-db-cache.js"),
-      import("../state/o-state-db.paths.js"),
+      import("../state/aurotrone-state-db-async-lifecycle.js"),
+      import("../state/aurotrone-state-db-cache.js"),
+      import("../state/aurotrone-state-db.paths.js"),
       import("./state-database-maintenance.js"),
       import("./update-run-ledger.js"),
     ]);
-    const pathname = resolveOStateSqlitePath(env);
+    const pathname = resolveAurotroneStateSqlitePath(env);
     const remaining = params.serviceInspectionBudget?.();
     const owner = await acquireDoctorGatewayMaintenanceOwner(pathname, env, {
       options: { repair: true },
@@ -141,17 +141,17 @@ async function recordCapturedPredecessorStop(
       deadlineMs: remaining === undefined ? undefined : performance.now() + remaining,
     });
     const errors: unknown[] = [];
-    let resources: ReturnType<typeof createODatabaseMaintenanceScope> | undefined;
+    let resources: ReturnType<typeof createAurotroneDatabaseMaintenanceScope> | undefined;
     let result: UpdateRunRecord | undefined;
     try {
-      resources = createODatabaseMaintenanceScope({
+      resources = createAurotroneDatabaseMaintenanceScope({
         schemaMaintenance: true,
         assertOwnerCurrent: () => owner.assertCurrent(params.assertCurrent),
         assertDatabaseAccess: owner.assertDatabaseAccess,
       });
       const scope = resources;
       await owner.run(() => scope.run(() => capture.admit("predecessor-stop")));
-      await owner.run(() => closeOStateDatabaseWorkersByPathAsync(pathname));
+      await owner.run(() => closeAurotroneStateDatabaseWorkersByPathAsync(pathname));
       result = owner.run(() =>
         withStateDatabaseSchemaMaintenance({ databasePath: pathname }, () =>
           scope.run(() =>
@@ -206,9 +206,9 @@ export async function stopSupervisedPredecessorGateway(
   params.assertCurrent();
   const runId = input.runId;
   const env = cloneEnvWithPlatformSemantics(process.env);
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   const source = params.databaseWriteCapture
-    ? prepareOStateReadSource({ path: context.admission.databasePath, env })
+    ? prepareAurotroneStateReadSource({ path: context.admission.databasePath, env })
     : undefined;
   let recorded = false;
   let receipt: Promise<void> | undefined;

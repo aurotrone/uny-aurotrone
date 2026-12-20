@@ -36,7 +36,7 @@ const READ_ONLY_GATEWAY_CLI_METHODS: Readonly<Record<string, true>> = {
   "exec.approval.list": true,
   "exec.approval.grants.list": true,
   "plugin.approval.list": true,
-  "o.approval.list": true,
+  "aurotrone.approval.list": true,
   "approval.get": true,
   "cron.status": true,
   "cron.list": true,

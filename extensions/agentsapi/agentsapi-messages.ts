@@ -1,5 +1,5 @@
 import type { Turn as SDKTurn } from "openai/resources/beta/agents/sessions/turns";
-import { createAgentHarnessAssistantMessage } from "o/plugin-sdk/agent-harness-attempt-runtime";
+import { createAgentHarnessAssistantMessage } from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
 import {
   classifyAgentHarnessTerminalOutcome,
   embeddedAgentLog,
@@ -8,8 +8,8 @@ import {
   type AgentHarnessAttemptResult,
   type AgentMessage,
   type NormalizedUsage,
-} from "o/plugin-sdk/agent-harness-runtime";
-import type { AssistantMessage } from "o/plugin-sdk/llm";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
 import {
   isAgentsApiTerminalTurn,
   type AgentsApiEvent,
@@ -402,7 +402,7 @@ export class AgentsApiMessageProjection {
             aborted: false,
             timestamp: this.nextTimestamp(),
           }),
-          oStreamFallback: {
+          aurotroneStreamFallback: {
             replacementText: joinTextParts(state.texts),
             source: "segment",
             itemId: id,

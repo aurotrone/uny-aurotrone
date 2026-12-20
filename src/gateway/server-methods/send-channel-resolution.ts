@@ -1,7 +1,7 @@
 import { readStringValue } from "@aurotrone/normalization-core/string-coerce";
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
 import { channelDisabledReason } from "../../channels/account-config-enabled.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveMessageChannelSelection } from "../../infra/outbound/channel-selection.js";
 import { resolveOutboundTarget } from "../../infra/outbound/targets.js";
 import { INTERNAL_MESSAGE_CHANNEL, normalizeMessageChannel } from "../../utils/message-channel.js";
@@ -11,7 +11,7 @@ export async function resolveRequestedChannel(params: {
   requestChannel: unknown;
   unsupportedMessage: (input: string) => string;
   context: GatewayRequestContext;
-  config?: OConfig;
+  config?: AurotroneConfig;
   rejectWebchatAsInternalOnly?: boolean;
 }) {
   const channelInput = readStringValue(params.requestChannel);
@@ -48,7 +48,7 @@ export async function resolveRequestedChannel(params: {
 export async function resolveGatewayOutboundTarget(params: {
   channel: string;
   to: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string;
 }) {
   const resolved = await resolveOutboundTarget({

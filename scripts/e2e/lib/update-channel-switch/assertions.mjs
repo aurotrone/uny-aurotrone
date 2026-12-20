@@ -380,7 +380,7 @@ function assertDirtyExit(statusRaw) {
 const commands = {
   "read-source-pnpm-pin": readSourcePnpmPin,
   "prepare-git-fixture": prepareGitFixture,
-  "write-control-ui": (root = "/tmp/o-git") => writeControlUi(root),
+  "write-control-ui": (root = "/tmp/aurotrone-git") => writeControlUi(root),
   "assert-update": assertUpdate,
   "assert-activated-update": assertActivatedUpdate,
   "assert-main-refusal": assertMainRefusal,

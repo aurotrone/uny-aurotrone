@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/sandbox";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/sandbox";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveOpenShellPluginConfig } from "./config.js";
 import {
@@ -112,7 +112,7 @@ describe("OpenShell creation-source admission", () => {
           ? { code: 0, stdout: "  --detach", stderr: "" }
           : { code: 1, stdout: "", stderr: "sandbox not found" },
       );
-      const config: OConfig = { agents: { entries: { other: { workspace: other } } } };
+      const config: AurotroneConfig = { agents: { entries: { other: { workspace: other } } } };
       const factory = createOpenShellSandboxBackendFactory({
         config,
         pluginConfig: resolveOpenShellPluginConfig({

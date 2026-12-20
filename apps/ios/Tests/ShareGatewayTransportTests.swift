@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -10,7 +10,7 @@ struct ShareGatewayTransportTests {
     func `share uses approved TLS and required service headers`(scenario: String) async throws {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryOState()
+        let state = try TemporaryAurotroneState()
         defer { state.restore() }
         let server = try await NativeGatewayWebSocketFixture.start(
             issuedDeviceTokens: [], tls: true, requiredWebSocketHeaders: ["x-share-service": "fixture-secret"])
@@ -36,7 +36,7 @@ struct ShareGatewayTransportTests {
                     caps: [],
                     commands: [],
                     permissions: [:],
-                    clientId: "o-ios",
+                    clientId: "aurotrone-ios",
                     clientMode: "node",
                     clientDisplayName: "Aurotrone Share",
                     deviceIdentityProfile: .shareExtension,
@@ -84,7 +84,7 @@ struct ShareGatewayTransportTests {
         let loaded = try #require(ShareGatewayRelaySettings.loadConfig())
         #expect(loaded == config)
         #expect(try ShareGatewayRelaySettings.currentCustomHeaders(for: loaded) == ["X-Service": secret])
-        let defaults = try #require(UserDefaults(suiteName: OAppGroup.identifier))
+        let defaults = try #require(UserDefaults(suiteName: AurotroneAppGroup.identifier))
         let metadata = try #require(defaults.data(forKey: "share.gatewayRelay.config.v1"))
         #expect(metadata.range(of: Data(secret.utf8)) == nil)
         let other = ShareGatewayRelayConfig(

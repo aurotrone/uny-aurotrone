@@ -16,7 +16,7 @@ export function writeIosFixture(params: {
   packageVersion?: string;
   prefix?: string;
 }): string {
-  const rootDir = makeTempDir(tempDirs, params.prefix ?? "o-ios-version-");
+  const rootDir = makeTempDir(tempDirs, params.prefix ?? "aurotrone-ios-version-");
   const { write } = fixtureFiles(rootDir);
   write(
     "package.json",

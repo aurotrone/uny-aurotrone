@@ -27,9 +27,9 @@ it.each([1280, 390])(
     );
     const [current, setCurrent] = createSignal(buildProps(result));
     const view = mountSolid(() => (
-      <o-sessions-page>
+      <aurotrone-sessions-page>
         <SessionsView {...current()} />
-      </o-sessions-page>
+      </aurotrone-sessions-page>
     ));
     const rows = () => [...view.container.querySelectorAll<HTMLElement>(".session-row")];
     await expect.poll(() => rows().length).toBe(40);

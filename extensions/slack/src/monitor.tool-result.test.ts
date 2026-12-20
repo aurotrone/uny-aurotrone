@@ -1,16 +1,16 @@
-import { expectPairingReplyText } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { expectPairingReplyText } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type {
   OpenAsyncKeyedStoreOptions,
   PluginStateActionAuthority,
-} from "o/plugin-sdk/plugin-state-runtime";
-import { createPluginStateKeyedStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { setReplyPayloadMetadata } from "o/plugin-sdk/reply-payload-testing";
-import { resetInboundDedupe, type GetReplyOptions } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { setReplyPayloadMetadata } from "aurotrone/plugin-sdk/reply-payload-testing";
+import { resetInboundDedupe, type GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   defaultSlackTestConfig,
@@ -45,8 +45,8 @@ const slackTestState = getSlackTestState();
 const { sendMock, replyMock, reactMock, reactionAddMock, upsertPairingRequestMock } =
   slackTestState;
 
-type SlackConfig = NonNullable<NonNullable<OConfig["channels"]>["slack"]>;
-function configure(slack: SlackConfig, messages?: OConfig["messages"]) {
+type SlackConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["slack"]>;
+function configure(slack: SlackConfig, messages?: AurotroneConfig["messages"]) {
   const base = defaultSlackTestConfig();
   slackTestState.config = {
     ...base,
@@ -167,7 +167,7 @@ describe("Slack monitor dispatch", () => {
   it("accepts mention patterns even when another user is mentioned", async () => {
     configure(
       { groupPolicy: "allowlist", channels: { C1: { requireMention: true } } },
-      { groupChat: { mentionPatterns: ["\\bo\\b"] } },
+      { groupChat: { mentionPatterns: ["\\baurotrone\\b"] } },
     );
     replyMock.mockResolvedValue({ text: "hi" });
     await run({ text: "aurotrone: hello <@U2>", channel_type: "channel" });
@@ -248,7 +248,7 @@ describe("Slack monitor dispatch", () => {
   });
 
   it("applies acknowledgement scope changes without reconnecting", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       messages: { ackReaction: "eyes", ackReactionScope: "off" },
       channels: { slack: { dmPolicy: "open", allowFrom: ["*"] } },
     };
@@ -259,7 +259,7 @@ describe("Slack monitor dispatch", () => {
     try {
       const handler = await getSlackHandlerOrThrow("message");
       for (const [index, scope] of (["off", "all", "off"] as const).entries()) {
-        const next: OConfig = {
+        const next: AurotroneConfig = {
           ...config,
           messages: { ...config.messages, ackReactionScope: scope },
         };
@@ -418,8 +418,8 @@ describe("Slack monitor dispatch", () => {
 it("matches only the configured slash command, with an optional leading slash", () => {
   const matcher = buildSlackSlashCommandMatcher("aurotrone");
   expect(matcher.test("aurotrone")).toBe(true);
-  expect(matcher.test("/o")).toBe(true);
-  expect(matcher.test("/o-bot")).toBe(false);
+  expect(matcher.test("/aurotrone")).toBe(true);
+  expect(matcher.test("/aurotrone-bot")).toBe(false);
 });
 
 it.each([false, true])(

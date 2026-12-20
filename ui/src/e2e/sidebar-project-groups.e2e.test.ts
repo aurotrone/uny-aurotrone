@@ -26,18 +26,18 @@ suite.define(() => {
               key: "agent:main:release-checks",
               label: "Release checks",
               category: group,
-              spawnedWorkspaceDir: "/workspace/O",
+              spawnedWorkspaceDir: "/workspace/Aurotrone",
             },
             {
               key: "agent:main:sidebar-polish",
               label: "Sidebar polish",
               category: group,
-              spawnedWorkspaceDir: "/workspace/O",
+              spawnedWorkspaceDir: "/workspace/Aurotrone",
             },
             {
               key: "agent:main:triage-notes",
               label: "Triage notes",
-              spawnedWorkspaceDir: "/workspace/O",
+              spawnedWorkspaceDir: "/workspace/Aurotrone",
             },
             {
               key: "agent:main:box-proof",
@@ -49,46 +49,46 @@ suite.define(() => {
         });
         await page.goto(new URL("chat", suite.server.baseUrl).href);
         await waitForControlUiRoute(page, { routeId: "chat" });
-        const sidebar = page.locator("o-app-sidebar:visible");
-        const aurotrone = sidebar.locator('[data-session-section="project:/workspace/O"]');
+        const sidebar = page.locator("aurotrone-app-sidebar:visible");
+        const aurotrone = sidebar.locator('[data-session-section="project:/workspace/Aurotrone"]');
         const crabbox = sidebar.locator('[data-session-section="project:/workspace/Crabbox"]');
-        const oGroup = o.getByRole("button", { name: group, exact: true });
+        const aurotroneGroup = aurotrone.getByRole("button", { name: group, exact: true });
         const crabboxGroup = crabbox.getByRole("button", { name: group, exact: true });
-        const oChat = o.getByRole("link", { name: "Release checks" });
+        const aurotroneChat = aurotrone.getByRole("link", { name: "Release checks" });
         const crabboxChat = crabbox.getByRole("link", { name: "Verify screenshot capture" });
         const toggle = page.getByRole("switch", { name: "Nest custom groups" });
         await chooseSidebarMenuOption(page, "Group by", "Project");
         await closeSidebarMenu(page);
-        await oChat.waitFor();
+        await aurotroneChat.waitFor();
         await crabboxChat.waitFor();
-        expect(await oGroup.count()).toBe(0);
+        expect(await aurotroneGroup.count()).toBe(0);
         await captureSidebarUiProof(suite, page, "project-flat.png");
 
         await openSidebarMenu(page);
         await toggle.click({ timeout: 5000 });
         await closeSidebarMenu(page);
-        await oGroup.waitFor();
+        await aurotroneGroup.waitFor();
         await crabboxGroup.waitFor();
-        await o.getByRole("link", { name: "Triage notes" }).waitFor();
+        await aurotrone.getByRole("link", { name: "Triage notes" }).waitFor();
         await captureSidebarUiProof(suite, page, "project-nested.png");
         await openSidebarMenu(page);
         await captureSidebarUiProof(suite, page, "project-toggle.png");
         await closeSidebarMenu(page);
 
-        await oGroup.click();
-        await oChat.waitFor({ state: "hidden" });
+        await aurotroneGroup.click();
+        await aurotroneChat.waitFor({ state: "hidden" });
         expect(await crabboxChat.isVisible()).toBe(true);
-        await oGroup.click();
-        await oChat.waitFor();
+        await aurotroneGroup.click();
+        await aurotroneChat.waitFor();
         await page.reload();
-        await oGroup.waitFor();
+        await aurotroneGroup.waitFor();
         await crabboxGroup.waitFor();
         await openSidebarMenu(page);
         expect(await toggle.getAttribute("aria-checked")).toBe("true");
         await toggle.click();
         await closeSidebarMenu(page);
-        await oGroup.waitFor({ state: "detached" });
-        await oChat.waitFor();
+        await aurotroneGroup.waitFor({ state: "detached" });
+        await aurotroneChat.waitFor();
       },
     );
   });

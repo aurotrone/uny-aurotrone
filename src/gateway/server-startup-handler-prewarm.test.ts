@@ -2,7 +2,7 @@ import os from "node:os";
 import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as resourceProfile from "../infra/gateway-resource-profile.js";
 import * as hostIo from "../infra/host-io-pressure.js";
 import * as hostMemory from "../infra/host-memory.js";
@@ -126,7 +126,7 @@ afterEach(async () => {
 
 it("prewarms handlers and Memory Core without executing requests", async () => {
   mocks.getMemoryCapabilityRegistration.mockReturnValue({ pluginId: "memory-core" });
-  const cfg: OConfig = { agents: { entries: { main: {} } } };
+  const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
 
   schedule({ getConfig: () => cfg });
   await drainPrewarm();
@@ -141,7 +141,7 @@ it("prewarms handlers and Memory Core without executing requests", async () => {
 });
 
 it("leaves browser handlers cold when Control UI is explicitly disabled", async () => {
-  const cfg: OConfig = { gateway: { controlUi: { enabled: false } } };
+  const cfg: AurotroneConfig = { gateway: { controlUi: { enabled: false } } };
   schedule({ getConfig: () => cfg });
   await drainPrewarm();
 

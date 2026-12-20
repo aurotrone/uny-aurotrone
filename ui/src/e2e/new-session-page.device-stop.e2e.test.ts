@@ -92,7 +92,7 @@ suite.define(() => {
       await stop.waitFor({ state: "visible" });
       const menuText = (await stop.textContent())?.trim();
       await stop.click();
-      const workerStopConfirmation = page.locator("o-modal-dialog").filter({
+      const workerStopConfirmation = page.locator("aurotrone-modal-dialog").filter({
         has: page.getByRole("dialog", { name: "Stop this session on the device?", exact: true }),
       });
       const dialog = await waitForConfirmModal(page, workerStopConfirmation);

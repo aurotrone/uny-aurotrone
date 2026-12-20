@@ -17,7 +17,7 @@ import { requestDevicePairing } from "../infra/device-pairing.js";
 import { configureNodeHost } from "../node-host/config.js";
 import type { NodeListNode } from "../shared/node-list-types.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import { resolveRuntimeServiceVersion } from "../version.js";
 import { connectGatewayClient } from "./test-helpers.e2e.js";
@@ -124,7 +124,7 @@ describe("node host version mismatch guard", () => {
   );
 
   test("list and describe mark only the same-install device despite copied instance metadata", async () => {
-    const independent = await createOTestState({
+    const independent = await createAurotroneTestState({
       label: "node-independent",
       applyEnv: false,
     });

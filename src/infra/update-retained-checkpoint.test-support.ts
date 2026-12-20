@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
   createRetainedUpdateRecovery,
   storeRetainedUpdateRecovery,
@@ -73,9 +73,9 @@ export function createRetainedCheckpointFixture(root: string, sealed = true) {
   };
   fs.writeFileSync(record.restore.planPath, "retained unsupported plan\n");
   storeRetainedUpdateRecovery(record, options);
-  const database = openOStateDatabase(options);
+  const database = openAurotroneStateDatabase(options);
   const file = database.path;
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   const displaced = path.join(path.dirname(file), `.aurotrone-restore-${restoreId}-0`, "displaced");
   return {
     root,
@@ -89,7 +89,7 @@ export function createRetainedCheckpointFixture(root: string, sealed = true) {
     file,
     displaced,
     displace() {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       fs.mkdirSync(path.dirname(displaced), { recursive: true });
       fs.renameSync(file, displaced);
     },

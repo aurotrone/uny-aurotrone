@@ -12,7 +12,7 @@ import { assertNoRetainedSessionSharingReads } from "../../config/sessions/sessi
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.sqlite-entry.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { clearAgentRunContext } from "../../infra/agent-run-registry.js";
 import { loadOrCreateProcessDeviceIdentityAsync } from "../../infra/device-identity-async.js";
 import { setGatewayPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-snapshot.js";
@@ -20,12 +20,12 @@ import { retainGatewayPluginMetadata } from "../../plugins/plugin-metadata-lifec
 import { resolvePluginMetadataSnapshotAsync } from "../../plugins/plugin-metadata-snapshot.js";
 import * as sessionControllerLifecycle from "../../sessions/session-controller.lifecycle.js";
 import { getRpcSource } from "../../sessions/session-controller.rpc-sources.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { prepareOAgentDatabaseExecution } from "../../state/o-agent-execution.js";
-import * as agentWriteAdmission from "../../state/o-agent-write-admission.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { prepareAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
+import * as agentWriteAdmission from "../../state/aurotrone-agent-write-admission.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { pendingChatSendDedupeKey } from "../server-shared.js";
 import { resolveSessionMutationAuthorizationAsync } from "../session-sharing-authorization-async.js";
@@ -55,7 +55,7 @@ function submittedInputReader(message: SubmittedInput) {
   }
   return read;
 }
-function admissionFixture(cfg: OConfig, runId: string) {
+function admissionFixture(cfg: AurotroneConfig, runId: string) {
   const scope = { agentId: "main", sessionKey: `agent:main:dashboard:${runId}` };
   const context = createDirectChatContext({ getRuntimeConfig: () => cfg });
   return {
@@ -104,11 +104,11 @@ async function withoutHostSql(run: () => Promise<void>) {
 async function withAdmissionTest(
   label: string,
   run: (fixture: ReturnType<typeof admissionFixture>) => Promise<void>,
-  overrides: OConfig = {},
+  overrides: AurotroneConfig = {},
 ) {
-  await withOTestState({ label }, async () => {
+  await withAurotroneTestState({ label }, async () => {
     await loadOrCreateProcessDeviceIdentityAsync();
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { main: {} } },
       ...overrides,
     };
@@ -117,7 +117,7 @@ async function withAdmissionTest(
   });
 }
 
-async function withServingMetadata(cfg: OConfig, run: () => Promise<void>) {
+async function withServingMetadata(cfg: AurotroneConfig, run: () => Promise<void>) {
   const scheduler = createTestGatewayScheduler();
   const metadataOwner = retainGatewayPluginMetadata(scheduler);
   let profiles: Awaited<ReturnType<typeof prepareUserProfileCatalog>> | undefined;
@@ -160,15 +160,15 @@ it.each(["absent", "admitted", "cold-registration"] as const)(
         });
         assert(request.ok, "Request normalization failed");
         await withServingMetadata(cfg, async () => {
-          expect(existsSync(resolveOAgentSqlitePath({ agentId: "main" }))).toBe(
+          expect(existsSync(resolveAurotroneAgentSqlitePath({ agentId: "main" }))).toBe(
             store === "admitted",
           );
           if (store === "cold-registration") {
             const publish = createDeferred();
             let pending = true;
             const opening = publish.promise.then(async () => {
-              await prepareOAgentDatabaseExecution(
-                { agentId: "main", path: resolveOAgentSqlitePath({ agentId: "main" }) },
+              await prepareAurotroneAgentDatabaseExecution(
+                { agentId: "main", path: resolveAurotroneAgentSqlitePath({ agentId: "main" }) },
                 () => {},
               );
               pending = false;
@@ -416,7 +416,7 @@ it.for([
       await readSessionEntryReadOnlyInWorker(scope);
       const held = createDeferred();
       const release = createDeferred();
-      const holder = agentWriteAdmission.runOAgentWriteAdmission(
+      const holder = agentWriteAdmission.runAurotroneAgentWriteAdmission(
         { agentId: scope.agentId },
         async () => {
           held.resolve();
@@ -451,8 +451,8 @@ it.for([
         }
         return result;
       });
-      const readOrdered = agentWriteAdmission.runOAgentWriteAdmissions;
-      using ordered = vi.spyOn(agentWriteAdmission, "runOAgentWriteAdmissions");
+      const readOrdered = agentWriteAdmission.runAurotroneAgentWriteAdmissions;
+      using ordered = vi.spyOn(agentWriteAdmission, "runAurotroneAgentWriteAdmissions");
       ordered.mockImplementation((options, consume, abortSignal) => {
         firstPreparation.resolve("writer admission");
         orderedRequested.resolve();
@@ -578,7 +578,7 @@ it("refuses an unprepared receipt after admission waits", () =>
         role: "user",
         timestamp: 100,
         content: "Hello",
-        __o: { humanMentions: [{ profileId: "bob", start: 0, end: 5 }] },
+        __aurotrone: { humanMentions: [{ profileId: "bob", start: 0, end: 5 }] },
       }),
     );
     const begin = sessionControllerLifecycle.beginSessionEffect;

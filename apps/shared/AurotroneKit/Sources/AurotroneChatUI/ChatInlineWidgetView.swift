@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-import OKit
+import AurotroneKit
 import SwiftUI
 
 #if canImport(WebKit) && (os(iOS) || os(macOS))
@@ -15,17 +15,17 @@ import UniformTypeIdentifiers
 #endif
 #endif
 
-enum OChatWidgetSurfaceRole: Sendable, Hashable {
+enum AurotroneChatWidgetSurfaceRole: Sendable, Hashable {
     case node
     case operatorSurface
     case legacy
 }
 
-public struct OChatWidgetResource: Sendable, Equatable {
+public struct AurotroneChatWidgetResource: Sendable, Equatable {
     public let url: URL
     public let tlsFingerprintSHA256: String?
-    let surfaceRole: OChatWidgetSurfaceRole
-    let attemptedSurfaceRoles: Set<OChatWidgetSurfaceRole>
+    let surfaceRole: AurotroneChatWidgetSurfaceRole
+    let attemptedSurfaceRoles: Set<AurotroneChatWidgetSurfaceRole>
 
     public init(url: URL, tlsFingerprintSHA256: String? = nil) {
         self.url = url
@@ -37,8 +37,8 @@ public struct OChatWidgetResource: Sendable, Equatable {
     init(
         url: URL,
         tlsFingerprintSHA256: String?,
-        surfaceRole: OChatWidgetSurfaceRole,
-        attemptedSurfaceRoles: Set<OChatWidgetSurfaceRole>)
+        surfaceRole: AurotroneChatWidgetSurfaceRole,
+        attemptedSurfaceRoles: Set<AurotroneChatWidgetSurfaceRole>)
     {
         self.url = url
         self.tlsFingerprintSHA256 = tlsFingerprintSHA256
@@ -51,8 +51,8 @@ public struct OChatWidgetResource: Sendable, Equatable {
     }
 }
 
-public enum OChatWidgetURLResolver {
-    private static let documentsPath = "/__o__/canvas/documents"
+public enum AurotroneChatWidgetURLResolver {
+    private static let documentsPath = "/__aurotrone__/canvas/documents"
 
     public static func resolve(surfaceURL rawSurfaceURL: String?, target rawTarget: String) -> URL? {
         guard let target = self.relativeWidgetTarget(rawTarget) else { return nil }
@@ -65,13 +65,13 @@ public enum OChatWidgetURLResolver {
 
     public static func resolveResource(
         target: String,
-        replacing failedResource: OChatWidgetResource?,
+        replacing failedResource: AurotroneChatWidgetResource?,
         currentSurfaceRoutes: @Sendable () async -> (
             node: GatewayCanvasHostRoute?,
             operatorSurface: GatewayCanvasHostRoute?),
         refreshNodeSurfaceRoute: @Sendable (GatewayCanvasHostRoute?) async -> GatewayCanvasHostRoute?,
         refreshOperatorSurfaceRoute: @Sendable (GatewayCanvasHostRoute?) async -> GatewayCanvasHostRoute?) async
-        -> OChatWidgetResource?
+        -> AurotroneChatWidgetResource?
     {
         let observed = await currentSurfaceRoutes()
         guard let failedResource else {
@@ -162,12 +162,12 @@ public enum OChatWidgetURLResolver {
 
     private static func resolve(
         surface: GatewayCanvasHostRoute,
-        role: OChatWidgetSurfaceRole,
+        role: AurotroneChatWidgetSurfaceRole,
         target: String,
-        attemptedRoles: Set<OChatWidgetSurfaceRole>) -> OChatWidgetResource?
+        attemptedRoles: Set<AurotroneChatWidgetSurfaceRole>) -> AurotroneChatWidgetResource?
     {
         guard let url = resolve(surfaceURL: surface.url, target: target) else { return nil }
-        let resource = OChatWidgetResource(
+        let resource = AurotroneChatWidgetResource(
             url: url,
             tlsFingerprintSHA256: surface.tlsFingerprintSHA256,
             surfaceRole: role,
@@ -178,13 +178,13 @@ public enum OChatWidgetURLResolver {
     private static func resolvePreferred(
         surfaces: (node: GatewayCanvasHostRoute?, operatorSurface: GatewayCanvasHostRoute?),
         target: String,
-        excluding failedResource: OChatWidgetResource?,
-        blockedRoles: Set<OChatWidgetSurfaceRole>,
-        attemptedRoles: Set<OChatWidgetSurfaceRole>) -> OChatWidgetResource?
+        excluding failedResource: AurotroneChatWidgetResource?,
+        blockedRoles: Set<AurotroneChatWidgetSurfaceRole>,
+        attemptedRoles: Set<AurotroneChatWidgetSurfaceRole>) -> AurotroneChatWidgetResource?
     {
         [
-            (role: OChatWidgetSurfaceRole.node, surface: surfaces.node),
-            (role: OChatWidgetSurfaceRole.operatorSurface, surface: surfaces.operatorSurface),
+            (role: AurotroneChatWidgetSurfaceRole.node, surface: surfaces.node),
+            (role: AurotroneChatWidgetSurfaceRole.operatorSurface, surface: surfaces.operatorSurface),
         ]
             .lazy
             .filter { !blockedRoles.contains($0.role) }
@@ -201,8 +201,8 @@ public enum OChatWidgetURLResolver {
     }
 
     private static func isReplacement(
-        _ candidate: OChatWidgetResource,
-        for failedResource: OChatWidgetResource?) -> Bool
+        _ candidate: AurotroneChatWidgetResource,
+        for failedResource: AurotroneChatWidgetResource?) -> Bool
     {
         guard let failedResource else { return true }
         // Legacy URL-only callers cannot express trust identity, so retain
@@ -258,12 +258,12 @@ enum ChatInlineWidgetExport {
 
 extension EnvironmentValues {
     /// Apps can retire embedded browser content while native transport remains usable.
-    @Entry public var AurotroneEmbeddedBrowserUnavailableReason: String?
+    @Entry public var openAuroEmbeddedBrowserUnavailableReason: String?
 }
 
 struct ChatInlineWidgetScope: Hashable {
     let modelID: ObjectIdentifier
-    let sessionTarget: OChatSessionTarget
+    let sessionTarget: AurotroneChatSessionTarget
     let sessionGeneration: UInt64
 }
 
@@ -277,7 +277,7 @@ struct ChatInlineWidgetID: Hashable {
 /// Resource equality describes navigation identity, not the latest recovery route.
 /// SwiftUI must also deliver role/attempt changes to a retained coordinator.
 private struct ChatInlineWidgetResolution: Equatable {
-    let resource: OChatWidgetResource
+    let resource: AurotroneChatWidgetResource
 
     static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.resource == rhs.resource &&
@@ -288,12 +288,12 @@ private struct ChatInlineWidgetResolution: Equatable {
 
 @MainActor
 struct ChatInlineWidgetView: View {
-    @Environment(\.AurotroneEmbeddedBrowserUnavailableReason) private var browserUnavailableReason
+    @Environment(\.openAuroEmbeddedBrowserUnavailableReason) private var browserUnavailableReason
     /// Read here rather than passed in, so a health flip restarts this widget's load without
     /// changing the row that holds it.
-    @Environment(\.AurotroneChatGateway) private var gateway
-    @Environment(\.AurotroneToastPresenter) private var toastPresenter
-    let preview: OChatCanvasPreview
+    @Environment(\.openAuroChatGateway) private var gateway
+    @Environment(\.openAuroToastPresenter) private var toastPresenter
+    let preview: AurotroneChatCanvasPreview
     let widgetID: ChatInlineWidgetID
     #if os(iOS)
     @Environment(\.chatWidgetPages) private var widgetPages
@@ -308,13 +308,13 @@ struct ChatInlineWidgetView: View {
     @State private var resolution: ChatInlineWidgetResolution?
     @State private var recoveryAttempts = 0
     @State private var resolutionInFlight = false
-    @State private var pendingFailure: OChatWidgetResource?
+    @State private var pendingFailure: AurotroneChatWidgetResource?
     @State private var unavailable = false
     @State private var activePath: String?
     /// Each revalidation retires earlier resolver and snapshot completions, even when the browser stays mounted.
     @State private var loadGeneration = UUID()
 
-    private var resolvedResource: OChatWidgetResource? {
+    private var resolvedResource: AurotroneChatWidgetResource? {
         self.resolution?.resource
     }
 
@@ -338,17 +338,17 @@ struct ChatInlineWidgetView: View {
             #if !os(iOS)
             if let title = self.preview.title?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty {
                 Text(title)
-                    .font(OChatTypography.footnote)
+                    .font(AurotroneChatTypography.footnote)
                     .fontWeight(.semibold)
-                    .foregroundStyle(OChatTheme.muted)
+                    .foregroundStyle(AurotroneChatTheme.muted)
             }
 
             #endif
             #if canImport(WebKit) && (os(iOS) || os(macOS))
             if let browserUnavailableReason {
                 Text(browserUnavailableReason)
-                    .font(OChatTypography.footnote)
-                    .foregroundStyle(OChatTheme.muted)
+                    .font(AurotroneChatTypography.footnote)
+                    .foregroundStyle(AurotroneChatTheme.muted)
             } else if let resolvedResource {
                 #if os(iOS)
                 self.interactiveWidget(resource: resolvedResource)
@@ -360,8 +360,8 @@ struct ChatInlineWidgetView: View {
                 self.unavailableLine
                 #else
                 Text("Widget unavailable")
-                    .font(OChatTypography.footnote)
-                    .foregroundStyle(OChatTheme.muted)
+                    .font(AurotroneChatTypography.footnote)
+                    .foregroundStyle(AurotroneChatTheme.muted)
                 #endif
             } else {
                 ProgressView()
@@ -371,7 +371,7 @@ struct ChatInlineWidgetView: View {
                     .frame(height: self.preview.inlineWidgetHeight)
                     .overlay {
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .strokeBorder(OChatTheme.muted.opacity(0.24))
+                            .strokeBorder(AurotroneChatTheme.muted.opacity(0.24))
                             .allowsHitTesting(false)
                     }
                     #else
@@ -380,8 +380,8 @@ struct ChatInlineWidgetView: View {
             }
             #else
             Text("Widget unavailable")
-                .font(OChatTypography.footnote)
-                .foregroundStyle(OChatTheme.muted)
+                .font(AurotroneChatTypography.footnote)
+                .foregroundStyle(AurotroneChatTheme.muted)
             #endif
         }
         .task(id: LoadID(
@@ -406,12 +406,12 @@ struct ChatInlineWidgetView: View {
                     self.exportErrorMessage = nil
                 } label: {
                     Text("OK")
-                        .font(OChatTypography.body)
+                        .font(AurotroneChatTypography.body)
                 }
             } message: {
                 if let exportErrorMessage {
                     Text(exportErrorMessage)
-                        .font(OChatTypography.body)
+                        .font(AurotroneChatTypography.body)
                 }
             }
             #if os(iOS)
@@ -436,43 +436,43 @@ struct ChatInlineWidgetView: View {
     private var unavailableLine: some View {
         HStack(spacing: 8) {
             Image(systemName: "square.grid.2x2")
-                .font(OChatTypography.footnote)
+                .font(AurotroneChatTypography.footnote)
                 .accessibilityHidden(true)
             if let widgetTitle {
                 Text(verbatim: widgetTitle)
-                    .font(OChatTypography.footnote)
+                    .font(AurotroneChatTypography.footnote)
                     .lineLimit(1)
                 Spacer(minLength: 8)
                 Text("Unavailable")
-                    .font(OChatTypography.footnote)
+                    .font(AurotroneChatTypography.footnote)
             } else {
                 Text("Widget unavailable")
-                    .font(OChatTypography.footnote)
+                    .font(AurotroneChatTypography.footnote)
                 Spacer(minLength: 0)
             }
         }
-        .foregroundStyle(OChatTheme.muted)
+        .foregroundStyle(AurotroneChatTheme.muted)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("chat-widget-unavailable")
     }
 
     /// The preview is the widget's own content. The expand control floats over its corner so the
     /// document keeps the full row width; everything else in the preview stays interactive.
-    private func interactiveWidget(resource: OChatWidgetResource) -> some View {
+    private func interactiveWidget(resource: AurotroneChatWidgetResource) -> some View {
         self.renderedWidget(resource: resource)
             .overlay(alignment: .topTrailing) {
                 Button {
                     self.expandedHost = self.presentation.host
                 } label: {
                     Image(systemName: "arrow.up.left.and.arrow.down.right")
-                        .font(OChatTypography.captionSemiBold)
+                        .font(AurotroneChatTypography.captionSemiBold)
                         .frame(width: 28, height: 28)
                         .modifier(ChatImageViewerGlass())
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(OChatTheme.assistantText)
+                .foregroundStyle(AurotroneChatTheme.assistantText)
                 .accessibilityLabel("Expand widget")
                 .accessibilityValue(Text(verbatim: self.widgetTitle ?? ""))
                 .accessibilityIdentifier("chat-widget-expand")
@@ -506,7 +506,7 @@ struct ChatInlineWidgetView: View {
     }
     #endif
 
-    private func renderedWidget(resource: OChatWidgetResource) -> some View {
+    private func renderedWidget(resource: AurotroneChatWidgetResource) -> some View {
         ChatInlineWidgetWebView(
             widgetID: self.widgetID,
             resource: resource,
@@ -527,7 +527,7 @@ struct ChatInlineWidgetView: View {
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(OChatTheme.muted.opacity(0.24), lineWidth: 1)
+                    .stroke(AurotroneChatTheme.muted.opacity(0.24), lineWidth: 1)
                     .allowsHitTesting(false)
             }
             .contentShape(Rectangle())
@@ -540,7 +540,7 @@ struct ChatInlineWidgetView: View {
             self.requestSnapshot(for: .copy)
         } label: {
             Text("Copy image")
-                .font(OChatTypography.body)
+                .font(AurotroneChatTypography.body)
         }
 
         Button {
@@ -548,10 +548,10 @@ struct ChatInlineWidgetView: View {
         } label: {
             #if os(macOS)
             Text("Save image…")
-                .font(OChatTypography.body)
+                .font(AurotroneChatTypography.body)
             #else
             Text("Save image")
-                .font(OChatTypography.body)
+                .font(AurotroneChatTypography.body)
             #endif
         }
     }
@@ -597,16 +597,16 @@ struct ChatInlineWidgetView: View {
     }
 
     #if os(iOS)
-    private func copySnapshot(_ image: OPlatformImage) {
+    private func copySnapshot(_ image: AurotronePlatformImage) {
         UIPasteboard.general.image = image
         self.toastPresenter?.post(.copied(String(localized: "Image copied")))
     }
 
-    private func saveSnapshot(_ image: OPlatformImage) {
+    private func saveSnapshot(_ image: AurotronePlatformImage) {
         self.sharedImage = ChatInlineWidgetSharedImage(image: image)
     }
     #elseif os(macOS)
-    private func copySnapshot(_ image: OPlatformImage) {
+    private func copySnapshot(_ image: AurotronePlatformImage) {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         guard pasteboard.writeObjects([image]) else {
@@ -615,7 +615,7 @@ struct ChatInlineWidgetView: View {
         }
     }
 
-    private func saveSnapshot(_ image: OPlatformImage) {
+    private func saveSnapshot(_ image: AurotronePlatformImage) {
         guard let pngData = image.chatInlineWidgetPNGData else {
             self.exportErrorMessage = String(localized: "The widget image could not be encoded as PNG.")
             return
@@ -659,7 +659,7 @@ struct ChatInlineWidgetView: View {
 
     private func load(
         path: String,
-        replacing failedResource: OChatWidgetResource?,
+        replacing failedResource: AurotroneChatWidgetResource?,
         generation: UUID) async
     {
         guard self.browserUnavailableReason == nil, !Task.isCancelled,
@@ -688,7 +688,7 @@ struct ChatInlineWidgetView: View {
         }
     }
 
-    private func setResolvedResource(_ resource: OChatWidgetResource?) {
+    private func setResolvedResource(_ resource: AurotroneChatWidgetResource?) {
         #if canImport(WebKit) && (os(iOS) || os(macOS))
         if self.resolvedResource != resource || resource == nil {
             #if os(iOS)
@@ -700,7 +700,7 @@ struct ChatInlineWidgetView: View {
         self.resolution = resource.map(ChatInlineWidgetResolution.init)
     }
 
-    private func handleLoadFailure(resource: OChatWidgetResource) {
+    private func handleLoadFailure(resource: AurotroneChatWidgetResource) {
         guard let currentResource = self.resolvedResource, currentResource == resource,
               let path = self.activePath
         else { return }
@@ -722,7 +722,7 @@ struct ChatInlineWidgetView: View {
     }
 }
 
-extension OChatWidgetResource {
+extension AurotroneChatWidgetResource {
     fileprivate var hasValidTLSBinding: Bool {
         self.tlsFingerprintSHA256 == nil || self.url.scheme?.lowercased() == "https"
     }
@@ -785,7 +785,7 @@ struct ChatInlineWidgetContentProcessRecovery {
 
 @MainActor
 private final class ChatInlineWidgetNavigationDelegate: NSObject, WKNavigationDelegate {
-    var resource: OChatWidgetResource {
+    var resource: AurotroneChatWidgetResource {
         didSet {
             if self.resource != oldValue {
                 self.allowsStaticResources = false
@@ -815,7 +815,7 @@ private final class ChatInlineWidgetNavigationDelegate: NSObject, WKNavigationDe
     let snapshotCapture = ChatInlineWidgetSnapshotCapture()
 
     init(
-        resource: OChatWidgetResource,
+        resource: AurotroneChatWidgetResource,
         onFailure: @escaping @MainActor @Sendable () -> Void,
         onSnapshot: @escaping @MainActor @Sendable (ChatInlineWidgetSnapshotOutcome) -> Void)
     {
@@ -936,7 +936,7 @@ private struct ChatInlineWidgetWebView {
     @Environment(\.chatWidgetPages) var pages
     @Environment(\.chatWidgetPresentation) var presentation
     #endif
-    let resource: OChatWidgetResource
+    let resource: AurotroneChatWidgetResource
     let loadGeneration: UUID
     let allowsScripts: Bool
     let snapshotRequest: ChatInlineWidgetSnapshotRequest?

@@ -9,7 +9,7 @@ import {
 } from "../../test/helpers/fixture-receipts.js";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
 import { cleanupTempDirs } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginManifestRecordFixture } from "../plugins/plugin-metadata.test-support.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import {
@@ -53,7 +53,7 @@ function hold() {
   return gate;
 }
 
-function mcpConfig(servers: NonNullable<OConfig["mcp"]>["servers"]): OConfig {
+function mcpConfig(servers: NonNullable<AurotroneConfig["mcp"]>["servers"]): AurotroneConfig {
   return { plugins: { enabled: false }, mcp: { servers } };
 }
 
@@ -144,7 +144,7 @@ async function fixture(
     config,
     manager,
     get: (cfg = config()) => manager.getOrCreate({ ...params, cfg }),
-    publish: (cfg: OConfig, reloadPlugins = false) =>
+    publish: (cfg: AurotroneConfig, reloadPlugins = false) =>
       manager.reloadConfig({ cfg, manifestRegistry, reloadPlugins }),
   };
 }
@@ -337,7 +337,7 @@ it.each(["removal", "public origin change", "plugin replacement with explicit sh
   "revokes a retained connect callback on %s",
   async (change) => {
     const { manager, params } = await fixture();
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...mcpConfig({ calendar: { ...oauthServer(), cwd: params.workspaceDir } }),
       gateway: { publicOrigin: "https://gateway.example.test" },
     };
@@ -426,7 +426,7 @@ it.each(["shadow at publication", "shadow before transfer"])(
       cwd: params.workspaceDir,
     };
     const manifestRegistry = pluginRegistry(params.workspaceDir, { bundled: bundledServer });
-    const cfg = (label: string): OConfig => {
+    const cfg = (label: string): AurotroneConfig => {
       const next = {
         ...config(label),
         plugins: enabledPlugin(),

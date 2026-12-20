@@ -77,7 +77,7 @@ it.each([
   ["retained-sync", "sync failure", "export {};\n"],
   ["published-sync", "sync failure", "export {};\n"],
 ])("preserves newer bytes or restores the original after %s", (scenario, markerText, contents) =>
-  withTestDir({ prefix: "o-override-publication-" }, async (base) => {
+  withTestDir({ prefix: "aurotrone-override-publication-" }, async (base) => {
     const { packageRoot, indexPath, plan } = await prepareOverride(base, true);
     const marker = path.join(base, "injected");
     const preload = `data:text/javascript,${encodeURIComponent(publicationFaultPreload(packageRoot, marker, scenario))}`;
@@ -107,7 +107,7 @@ it.each([
 );
 
 it("publishes with the worker and dependencies captured before its runtime tree moves", () =>
-  withTestDir({ prefix: "o-override-retained-runtime-" }, async (base) => {
+  withTestDir({ prefix: "aurotrone-override-retained-runtime-" }, async (base) => {
     const { packageRoot, indexPath, plan } = await prepareOverride(base);
     const requestedRuntimeRoot = path.join(base, "runtime");
     await fs.mkdir(requestedRuntimeRoot);

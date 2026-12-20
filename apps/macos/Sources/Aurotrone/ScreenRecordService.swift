@@ -1,6 +1,6 @@
 import AVFoundation
 import Foundation
-import OKit
+import AurotroneKit
 import OSLog
 @preconcurrency import ScreenCaptureKit
 
@@ -42,7 +42,7 @@ final class ScreenRecordService {
         let includeAudio = includeAudio ?? false
 
         let outURL = FileManager().temporaryDirectory
-            .appendingPathComponent("o-screen-record-\(UUID().uuidString).mp4")
+            .appendingPathComponent("aurotrone-screen-record-\(UUID().uuidString).mp4")
         var completed = false
         defer {
             if !completed {
@@ -100,7 +100,7 @@ final class ScreenRecordService {
 }
 
 private final class StreamRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @unchecked Sendable {
-    let queue = DispatchQueue(label: "ai.o.screenRecord.writer")
+    let queue = DispatchQueue(label: "ai.aurotrone.screenRecord.writer")
 
     private let logger: Logger
     private let writer: AVAssetWriter

@@ -12,7 +12,7 @@ import {
   createTestConfigFileStore,
   createThrowingTestRuntime,
 } from "../commands/test-runtime-config-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveClientCredentialStorePath } from "../infra/client-credential-paths.js";
 import {
   readClientCredentialReceipt,
@@ -33,9 +33,9 @@ import type {
   MigrationProviderPlugin,
 } from "../plugins/types.js";
 import {
-  listORegisteredAgentDatabases,
-  registerOAgentDatabase,
-} from "../state/o-agent-db-registry.js";
+  listAurotroneRegisteredAgentDatabases,
+  registerAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db-registry.js";
 import { captureEnv } from "../test-utils/env.js";
 import { WizardNavigationError, type WizardPrompter, type WizardSelectParams } from "./prompts.js";
 
@@ -86,7 +86,7 @@ function importedCredential(database: string) {
 
 async function mutateConfig(
   ctx: MigrationProviderContext,
-  mutate: (draft: OConfig) => void,
+  mutate: (draft: AurotroneConfig) => void,
 ) {
   assert(ctx.configRuntime, "missing config runtime");
   await ctx.configRuntime.mutateConfigFile({
@@ -174,13 +174,13 @@ function provider(params: {
 }
 
 async function createImportFixture() {
-  const root = await fs.realpath(tempRoots.make("o-migration-transaction-"));
-  const stateDir = path.join(root, "o-state");
+  const root = await fs.realpath(tempRoots.make("aurotrone-migration-transaction-"));
+  const stateDir = path.join(root, "aurotrone-state");
   const workspace = path.join(stateDir, "workspace");
   const memoryFile = path.join(workspace, "MEMORY.md");
   const source = path.join(root, "source-memory.md");
   await fs.writeFile(source, "remember this\n", "utf8");
-  const currentConfig: { value: OConfig } = { value: {} };
+  const currentConfig: { value: AurotroneConfig } = { value: {} };
   process.env.AUROTRONE_STATE_DIR = stateDir;
   mocks.provider = provider({ source });
   return {
@@ -222,7 +222,7 @@ async function readImportReport(root: string): Promise<{
   report: MigrationApplyResult;
   journal: { status: string };
 }> {
-  const reportRoot = path.join(root, "o-state", "migration", "claude");
+  const reportRoot = path.join(root, "aurotrone-state", "migration", "claude");
   const [reportDir] = await fs.readdir(reportRoot);
   const read = async (file: string) =>
     JSON.parse(await fs.readFile(path.join(reportRoot, reportDir!, file), "utf8"));
@@ -253,13 +253,13 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-  const [{ closeOAgentDatabasesForTest }, { closeOStateDatabaseForTest }] =
+  const [{ closeAurotroneAgentDatabasesForTest }, { closeAurotroneStateDatabaseForTest }] =
     await Promise.all([
-      import("../state/o-agent-db.js"),
-      import("../state/o-state-db.js"),
+      import("../state/aurotrone-agent-db.js"),
+      import("../state/aurotrone-state-db.js"),
     ]);
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   mocks.provider = undefined;
   environment.restore();
   tempRoots.cleanup();
@@ -309,7 +309,7 @@ it.each([true, false])(
         ).not.toBeNull();
       },
     });
-    const liveDatabase = path.join(root, "o-state/agents/main/agent/o-agent.sqlite");
+    const liveDatabase = path.join(root, "aurotrone-state/agents/main/agent/aurotrone-agent.sqlite");
     let admitted = false;
     mocks.runEmbedded.mockImplementation(async (params) => {
       await fixture.unpromoted();
@@ -325,7 +325,7 @@ it.each([true, false])(
       });
       expect(params.agentHarnessRuntimeOverride).toBeUndefined();
       expect(resolveRunWorkspaceDir(params).agentId).toBe("main");
-      expect(importedCredential(path.join(params.agentDir!, "o-agent.sqlite"))).toEqual(
+      expect(importedCredential(path.join(params.agentDir!, "aurotrone-agent.sqlite"))).toEqual(
         credential,
       );
       await assertAgentHarnessRunAdmission(params);
@@ -396,7 +396,7 @@ it.each(["source", "target"] as const)(
 
 it("promotes while the live runtime state database changes during staged apply", async () => {
   const { root, currentConfig } = fixture;
-  const stateDir = path.join(root, "o-state");
+  const stateDir = path.join(root, "aurotrone-state");
   const liveEnv = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
   const runtimeDatabasePath = path.join(root, "runtime-agent.sqlite");
   let liveClientBytes: Buffer | undefined;
@@ -411,7 +411,7 @@ it("promotes while the live runtime state database changes during staged apply",
         phase: "complete",
         receipt: { source: { kind: "canonical", engine: "sqlite" }, legacyImports: {} },
       });
-      registerOAgentDatabase({
+      registerAurotroneAgentDatabase({
         agentId: "runtime",
         path: runtimeDatabasePath,
         env: liveEnv,
@@ -434,7 +434,7 @@ it("promotes while the live runtime state database changes during staged apply",
   expect(liveClientBytes).toBeDefined();
   expect(await fs.readFile(resolveClientCredentialStorePath(liveEnv))).toEqual(liveClientBytes);
   await fixture.cleaned();
-  expect(listORegisteredAgentDatabases({ env: liveEnv })).toEqual(
+  expect(listAurotroneRegisteredAgentDatabases({ env: liveEnv })).toEqual(
     expect.arrayContaining([
       expect.objectContaining({ agentId: "main" }),
       expect.objectContaining({ agentId: "runtime", path: runtimeDatabasePath }),
@@ -519,7 +519,7 @@ it.each([
     await expect(fixture.run()).rejects.toThrow("unsupported staged client credentials");
     await fixture.unpromoted();
     await expect(
-      fs.access(path.join(root, "o-state", "client", "credentials.sqlite")),
+      fs.access(path.join(root, "aurotrone-state", "client", "credentials.sqlite")),
     ).rejects.toThrow();
     await fixture.cleaned();
   },

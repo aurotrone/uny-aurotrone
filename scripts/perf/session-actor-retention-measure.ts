@@ -48,16 +48,16 @@ process.env = {
     : {}),
 };
 await import("./worker-retained-heap-preload.ts");
-const databaseOwner = await import("../../src/state/o-agent-db.js");
-const { readOAgentDatabaseIdentity } =
-  await import("../../src/state/o-agent-db-identity.js");
+const databaseOwner = await import("../../src/state/aurotrone-agent-db.js");
+const { readAurotroneAgentDatabaseIdentity } =
+  await import("../../src/state/aurotrone-agent-db-identity.js");
 const { createSessionActorFactory } =
   await import("../../src/config/sessions/session-actor-durable.js");
 const { createSessionActorReplica } =
   await import("../../src/config/sessions/session-actor-replica.js");
 const options = { agentId: "main", env: process.env };
-const database = databaseOwner.openOAgentDatabase(options);
-const identity = readOAgentDatabaseIdentity(database);
+const database = databaseOwner.openAurotroneAgentDatabase(options);
+const identity = readAurotroneAgentDatabaseIdentity(database);
 assert(typeof identity.identity === "string");
 const factory = createSessionActorFactory({ ...options, path: database.path });
 const actors: Array<Awaited<ReturnType<typeof factory.acquire>>> = [];
@@ -218,9 +218,9 @@ try {
   for (const actor of actors) {
     await actor.release();
   }
-  await databaseOwner.closeOAgentDatabasesAsync();
-  const state = await import("../../src/state/o-state-db.js");
-  await state.closeOStateDatabaseAsync();
+  await databaseOwner.closeAurotroneAgentDatabasesAsync();
+  const state = await import("../../src/state/aurotrone-state-db.js");
+  await state.closeAurotroneStateDatabaseAsync();
   const lifecycle = await import("../../src/shared/global-singleton.js");
   await lifecycle.drainGlobalSingletonLifecycleState();
 }

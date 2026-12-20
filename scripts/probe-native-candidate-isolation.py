@@ -24,7 +24,7 @@ def main():
         raise RuntimeError("Q's pinned Node toolchain is required before the probe")
     npm = Path(subprocess.check_output([node, "-p", "require.resolve('npm/package.json')"], cwd=repo, text=True).strip()).parent
     version = json.loads((repo / "package.json").read_text())["packageManager"].split("@", 1)[1].split("+", 1)[0]
-    root = Path(tempfile.mkdtemp(prefix="o-isolation-proof-",
+    root = Path(tempfile.mkdtemp(prefix="aurotrone-isolation-proof-",
                                  dir="/private/tmp" if sys.platform == "darwin" else None)).resolve()
     root.chmod(0o755)
     boundary = root / "boundary"
@@ -138,7 +138,7 @@ async function request(port, host = "127.0.0.1") {
 })().catch(error => { console.error(error); process.exitCode = 1; });
 '''
         (fixture / "boundary.cjs").write_text(payload)
-        (fixture / "o.mjs").write_text('import "./boundary.cjs";\n')
+        (fixture / "aurotrone.mjs").write_text('import "./boundary.cjs";\n')
         (fixture / "probe.json").write_text(json.dumps({"canary": str(canary), "parent": os.getpid(), "unrelated": unrelated, "host": host_address}))
         (fixture / "package.json").write_text(json.dumps({"name": "native-isolation-hostile-fixture", "version": "1.0.0", "private": True,
             "scripts": {"postinstall": "node boundary.cjs install", "build:runtime": "node boundary.cjs build"}}))

@@ -1,5 +1,5 @@
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { runWithGatewayIndependentRootWorkContinuation } from "../../process/gateway-work-admission.js";
 import {
   buildDashboardSessionTitleSource,
@@ -16,7 +16,7 @@ import type { GatewayRequestContext } from "./types.js";
 type DashboardSessionTitleRequest = {
   admittedSessionId: string;
   agentId: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   context: GatewayRequestContext;
   request: Pick<NormalizedChatSendRequest, "normalizedAttachments" | "rawMessage">;
   sessionKey: string;
@@ -50,7 +50,7 @@ export function scheduleCreatedDashboardSessionTitle(
     storePath: string;
     isNew: boolean;
   },
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   context: GatewayRequestContext,
   titleSource?: string,
 ): void {

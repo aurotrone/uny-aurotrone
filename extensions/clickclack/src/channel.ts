@@ -2,17 +2,17 @@ import {
   buildChannelOutboundSessionRoute,
   buildThreadAwareOutboundSessionRoute,
   createChatChannelPlugin,
-} from "o/plugin-sdk/channel-core";
-import type { ChannelPlugin } from "o/plugin-sdk/channel-core";
+} from "aurotrone/plugin-sdk/channel-core";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
 import {
   createChannelMessageAdapterFromOutbound,
   createMessageReceiptFromOutboundResults,
   defineChannelMessageAdapter,
-} from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-outbound";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "o/plugin-sdk/status-helpers";
+} from "aurotrone/plugin-sdk/status-helpers";
 import {
   CLICKCLACK_CHANNEL_ID,
   clickClackConfigAdapter,

@@ -19,12 +19,12 @@ export async function prepareCronSessionWorktree(params: {
   if (!binding) {
     return { workspaceDir: params.workspaceDir, cwd: params.cwd };
   }
-  const { captureOStateWorkerContext } =
-    await import("../state/o-state-worker-context.js");
+  const { captureAurotroneStateWorkerContext } =
+    await import("../state/aurotrone-state-worker-context.js");
   const { readRegistryWorktree } = await import("../agents/worktrees/registry-read.js");
   const { acquireWorktreeRunLease } = await import("../agents/worktrees/run-lease.js");
   params.assertCurrent();
-  const state = captureOStateWorkerContext();
+  const state = captureAurotroneStateWorkerContext();
   const missing = "Bound automation worktree is missing, retired, or mismatched.";
   const mismatch = "Bound automation workspace does not match its managed worktree.";
   const realpath = async (dir: string, message: string) => {

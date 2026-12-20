@@ -24,7 +24,7 @@ import {
 } from "./package-tarball-fixture.js";
 
 const require = createRequire(import.meta.url);
-const CHECK_SCRIPT = resolve("scripts/check-o-package-tarball.mts");
+const CHECK_SCRIPT = resolve("scripts/check-aurotrone-package-tarball.mts");
 const MCP_NAME = "chrome-devtools-mcp";
 const MCP_PREFIX = `node_modules/${MCP_NAME}`;
 const MCP_CLI = "build/src/bin/chrome-devtools-mcp.js";
@@ -192,7 +192,7 @@ describe("bundled browser MCP package", () => {
           });
           expectPackageCommandSuccess(installed, "install bundled browser MCP consumer");
           const consumerRequire = createRequire(
-            join(consumer, "node_modules/o/package.json"),
+            join(consumer, "node_modules/aurotrone/package.json"),
           );
           const installedRoot = dirname(consumerRequire.resolve(`${MCP_NAME}/package.json`));
           expect(packageBytes(installedRoot)).toEqual(packageBytes(source));
@@ -270,7 +270,7 @@ describe("bundled browser MCP package", () => {
     let templateTarball: string;
 
     beforeAll(() => {
-      templateTarball = join(fixtureDirs.make("o-mcp-tarball-template-"), "template.tgz");
+      templateTarball = join(fixtureDirs.make("aurotrone-mcp-tarball-template-"), "template.tgz");
       withTarball(
         ["dist/index.js"],
         { "dist/index.js": "export {};\n" },
@@ -314,8 +314,8 @@ describe("bundled browser MCP package", () => {
     ])(
       "rejects $change of bundled $file",
       ({ file, change, error }) => {
-        const root = mutationDirs.make("o-mcp-tarball-mutation-");
-        const tarball = join(root, "o.tgz");
+        const root = mutationDirs.make("aurotrone-mcp-tarball-mutation-");
+        const tarball = join(root, "aurotrone.tgz");
         const target = `package/${MCP_PREFIX}/${file}`;
         if (change === "modify") {
           const replacement = join(root, target);

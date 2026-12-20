@@ -5,12 +5,12 @@ import { afterAll, afterEach, expect, it, vi } from "vitest";
 import { ensureCliPluginRegistryLoaded } from "../cli/plugin-registry-loader.js";
 import { readConfigFileSnapshot, writeConfigFile } from "../config/config.js";
 import { hashConfigRaw } from "../config/io.read-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { repairGatewayMaintenanceStartupFailures } from "../infra/gateway-boot-lifecycle.js";
 import { SQLITE_READONLY_CHILD_ARG } from "../infra/runtime-process-entrypoints.js";
 import { createSqliteReadOnlyWorkerScope } from "../infra/sqlite-readonly-worker.js";
 import { withLegacyMigrationStateLock } from "../infra/state-migrations.lock.js";
-import * as temporaryState from "../infra/tmp-o-dir.js";
+import * as temporaryState from "../infra/tmp-aurotrone-dir.js";
 import { captureUpdateDoctorConfigWrites } from "../infra/update-doctor-result.js";
 import { readUpdatePhysicalDatabaseGenerations } from "../infra/update-physical-database-generations.js";
 import {
@@ -19,17 +19,17 @@ import {
 } from "../infra/update-requester-authority.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   linkUserChannelIdentity,
   unlinkUserChannelIdentity,
 } from "../state/user-channel-identities.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { beginDoctorRepair } from "./doctor-maintenance.admission.test-support.js";
 import { createDoctorWriteAuthority } from "./doctor-policy-custody.js";
 
@@ -57,11 +57,11 @@ it.each(["configured-owner", "profile"] as const)(
   "keeps %s requester authority live through maintenance and revocation",
   async (source) => {
     await workers.run(() =>
-      withOTestState({ scenario: "external-service" }, async (state) => {
+      withAurotroneTestState({ scenario: "external-service" }, async (state) => {
         const control = state.path("control");
         await fs.mkdir(control);
-        vi.spyOn(temporaryState, "resolvePreferredOTmpDir").mockReturnValue(control);
-        const config: OConfig = {
+        vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
+        const config: AurotroneConfig = {
           plugins: { enabled: false },
           commands: { ownerAllowFrom: source === "configured-owner" ? ["owner"] : [] },
           gateway: {
@@ -76,17 +76,17 @@ it.each(["configured-owner", "profile"] as const)(
           },
         };
         await state.writeConfig(config);
-        openOStateDatabase();
+        openAurotroneStateDatabase();
         const profile = ensureProfileForEmail("owner@example.test");
         setUserProfileRole(profile.id, "admin");
         const identity = { channelId: "telegram", senderId: "owner", accountId: "default" };
         linkUserChannelIdentity(profile.id, identity);
-        await closeOStateDatabaseAsync();
-        const databasePath = resolveOStateSqlitePath(state.env);
+        await closeAurotroneStateDatabaseAsync();
+        const databasePath = resolveAurotroneStateSqlitePath(state.env);
         const files = [databasePath];
         const generation = await readUpdatePhysicalDatabaseGenerations(files);
         const foreignEnv = { ...state.env, AUROTRONE_STATE_DIR: state.path("foreign-state") };
-        const foreignDatabase = resolveOStateSqlitePath(foreignEnv);
+        const foreignDatabase = resolveAurotroneStateSqlitePath(foreignEnv);
         await fs.mkdir(state.path("foreign-state", "state"), { recursive: true });
         await fs.copyFile(databasePath, foreignDatabase);
         const replacement = state.path("replacement.sqlite");
@@ -125,7 +125,7 @@ it.each(["configured-owner", "profile"] as const)(
           }
         };
         assertCurrent();
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         authorityWorkerLaunches.clear();
         const policy = createDoctorWriteAuthority({ inputHash: "", assertCurrent });
         const maintenance = await beginDoctorRepair({
@@ -148,7 +148,7 @@ it.each(["configured-owner", "profile"] as const)(
               label: "requester state",
               releaseLabel: "Requester state",
               run: async () => {
-                openOStateDatabase();
+                openAurotroneStateDatabase();
                 return { changes: [], warnings: [] };
               },
             });

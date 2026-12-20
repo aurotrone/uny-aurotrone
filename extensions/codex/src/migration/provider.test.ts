@@ -15,7 +15,7 @@ import {
 } from "./provider.test-support.js";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { MigrationProviderContext } from "o/plugin-sdk/plugin-entry";
+import type { MigrationProviderContext } from "aurotrone/plugin-sdk/plugin-entry";
 import { describe, expect, it, vi } from "vitest";
 import { defaultCodexAppInventoryCache } from "../app-server/app-inventory-cache.js";
 import { codexAppInventoryResponse } from "../app-server/app-inventory.test-helpers.js";

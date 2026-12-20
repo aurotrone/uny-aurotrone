@@ -3,7 +3,7 @@ import {
   readConfigMachineState,
   readConfigMachineStateRowInDatabase,
 } from "../../state/config-machine-state.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
 
 export function readCronStoreStatePathInDatabase(db: EngineConnection): string | undefined {
   const row = readConfigMachineStateRowInDatabase(db, "cron.store");
@@ -19,7 +19,7 @@ export function readCronStoreStatePath(env: NodeJS.ProcessEnv = process.env): st
 export async function readCronStoreStatePathAsync(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<string | undefined> {
-  const result = await executeExistingOStateRead({ env }, { type: "cron.store" });
+  const result = await executeExistingAurotroneStateRead({ env }, { type: "cron.store" });
   if (!result) {
     return undefined;
   }

@@ -5,9 +5,9 @@ import {
   type MemoryCallerContext,
   type MemoryCitation,
   type MemoryReference,
-} from "o/plugin-sdk/memory-host-search";
-import type { OPluginToolContext } from "o/plugin-sdk/plugin-entry";
-import type { OConfig } from "../api.js";
+} from "aurotrone/plugin-sdk/memory-host-search";
+import type { AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
+import type { AurotroneConfig } from "../api.js";
 import {
   memoryReferenceLookup,
   resolveActiveMemoryAgentId,
@@ -15,7 +15,7 @@ import {
   withActiveMemoryProvider,
 } from "./query-memory-provider.js";
 
-type ConversationRecallContext = NonNullable<OPluginToolContext["conversationRecall"]>;
+type ConversationRecallContext = NonNullable<AurotronePluginToolContext["conversationRecall"]>;
 
 type SharedMemoryResultSource =
   | { corpus: "memory"; path: string; reference?: never; lookup?: never }
@@ -62,7 +62,7 @@ export function shouldEnforceSessionVisibility(params: {
 }
 
 async function resolveActiveMemoryManager(params: {
-  appConfig?: OConfig;
+  appConfig?: AurotroneConfig;
   agentId?: string;
   agentSessionKey?: string;
 }) {
@@ -94,7 +94,7 @@ function buildMemorySearchTitle(resultPath: string): string {
 }
 
 export type SharedMemorySearchParams = {
-  appConfig?: OConfig;
+  appConfig?: AurotroneConfig;
   agentId?: string;
   agentSessionKey?: string;
   sandboxed?: boolean;

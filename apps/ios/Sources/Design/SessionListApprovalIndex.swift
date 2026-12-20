@@ -1,4 +1,4 @@
-import OChatUI
+import AurotroneChatUI
 
 @MainActor
 final class SessionListApprovalIndex {
@@ -6,7 +6,7 @@ final class SessionListApprovalIndex {
         let key: String
         let agentID: String?
 
-        init(_ session: OChatSessionEntry) {
+        init(_ session: AurotroneChatSessionEntry) {
             self.key = session.key
             self.agentID = session.agentId
         }
@@ -14,7 +14,7 @@ final class SessionListApprovalIndex {
 
     @MainActor
     final class Snapshot {
-        let requests: [OChatAttentionRequest]
+        let requests: [AurotroneChatAttentionRequest]
         let matches: [Target: Int]
         private let mainSessionKey: String
         private let defaultAgentID: String?
@@ -23,7 +23,7 @@ final class SessionListApprovalIndex {
         private var hasUncoveredApproval = false
 
         init(
-            requests: [OChatAttentionRequest] = [],
+            requests: [AurotroneChatAttentionRequest] = [],
             matches: [Target: Int] = [:],
             mainSessionKey: String = "",
             defaultAgentID: String? = nil,
@@ -36,7 +36,7 @@ final class SessionListApprovalIndex {
             self.routingContract = routingContract
         }
 
-        subscript(_ session: OChatSessionEntry) -> OChatAttentionRequest? {
+        subscript(_ session: AurotroneChatSessionEntry) -> AurotroneChatAttentionRequest? {
             guard let i = self.matches[Target(session)] else { return nil }
             return self.requests[i]
         }
@@ -68,7 +68,7 @@ final class SessionListApprovalIndex {
     }
 
     private struct Inputs: Equatable {
-        let requests: [OChatAttentionRequest]
+        let requests: [AurotroneChatAttentionRequest]
         let targets: [Target]
         let mainSessionKey: String
         let defaultAgentID: String?
@@ -79,8 +79,8 @@ final class SessionListApprovalIndex {
     private var snapshot = Snapshot()
 
     func resolve(
-        _ requests: [OChatAttentionRequest],
-        sessions: [OChatSessionEntry],
+        _ requests: [AurotroneChatAttentionRequest],
+        sessions: [AurotroneChatSessionEntry],
         mainSessionKey: String,
         defaultAgentID: String?,
         routingContract: String?) -> Snapshot

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import * as stateReads from "../../state/o-state-db-readonly.js";
+import * as stateReads from "../../state/aurotrone-state-db-readonly.js";
 import { installWorkerPlacementReconcileGuard } from "../server-worker-placement-reconcile-guard.js";
 import { coordinateWorkerPlacementDispatch } from "./placement-dispatch-coordinator.js";
 import {
@@ -83,7 +83,7 @@ describe("targeted worker placement recovery", () => {
     const environments = support.createService(support.createProvider());
     const dispatch = await createDispatch(environments);
     const before = await placements.getAsync(REQUEST.sessionId);
-    using reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+    using reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
 
     for (let sweep = 0; sweep < 3; sweep++) {
       await dispatch.reconcileActive(environmentId);

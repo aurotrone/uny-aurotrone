@@ -15,7 +15,7 @@ import { createUpdateRun, recordUpdateRunPhase } from "./update-run-ledger.js";
 
 let dir: string;
 beforeEach(() => {
-  dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-interrupted-release-")));
+  dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-interrupted-release-")));
   vi.stubEnv("AUROTRONE_STATE_DIR", path.join(dir, "state"));
 });
 afterEach(async () => {

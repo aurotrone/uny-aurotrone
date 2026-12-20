@@ -96,7 +96,7 @@ export async function readPlainCanvas(shell: Locator) {
     return {
       backgroundImage: shellStyle.backgroundImage,
       paintedPanes: [
-        ...element.querySelectorAll("o-session-background[data-painted]"),
+        ...element.querySelectorAll("aurotrone-session-background[data-painted]"),
       ].filter(visible).length,
       canvasOwner: nativeCanvas ? "native-mobile" : "shell",
       nativeImage: nativeStyle?.backgroundImage ?? "none",

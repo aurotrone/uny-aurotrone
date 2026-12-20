@@ -12,9 +12,9 @@ import {
 import { dirname, join } from "node:path";
 
 const prefix = realpathSync(process.argv[2]);
-const installed = join(prefix, "lib/node_modules/o");
+const installed = join(prefix, "lib/node_modules/aurotrone");
 const fixture = mkdtempSync(join(prefix, "managed-onepassword-"));
-const managed = join(fixture, "git-install/releases/candidate/o");
+const managed = join(fixture, "git-install/releases/candidate/aurotrone");
 const id = "op://qa/item/password";
 
 try {
@@ -29,7 +29,7 @@ try {
       join(managed, "dist/extensions/onepassword/onepassword-secret-ref-resolver.js"),
     );
     for (let dir = dirname(resolver); ; dir = dirname(dir)) {
-      assert(!existsSync(join(dir, "node_modules/o")), `Aurotrone alias in ${dir}`);
+      assert(!existsSync(join(dir, "node_modules/aurotrone")), `Aurotrone alias in ${dir}`);
       if (dir === dirname(dir)) {
         break;
       }

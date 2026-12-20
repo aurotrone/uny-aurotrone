@@ -26,7 +26,7 @@ type ModuleWithResolver = typeof Module & {
   _resolveFilename?: ResolveFilename;
 };
 
-type InstallOPluginSdkNativeResolverOptions = {
+type InstallAurotronePluginSdkNativeResolverOptions = {
   pluginModulePath?: string;
   allowedParentRoots?: readonly string[];
   argv1?: string;
@@ -92,7 +92,7 @@ const INTERNAL_CORE_EXPORTED_PACKAGE_DIRS = [
 ] as const;
 const BUN_NATIVE_ALIAS_FILTER = new RegExp(
   `^(?:${[
-    "o/plugin-sdk",
+    "aurotrone/plugin-sdk",
     "@aurotrone/plugin-sdk",
     ...INTERNAL_CORE_PACKAGE_ALIASES.map((entry) => entry.packageName),
     ...INTERNAL_CORE_EXPORTED_PACKAGE_DIRS.map((packageDir) => `@aurotrone/${packageDir}`),
@@ -103,7 +103,7 @@ const BUN_NATIVE_ALIAS_FILTER = new RegExp(
 );
 let installed = false;
 
-function resolveLoaderModulePath(options: InstallOPluginSdkNativeResolverOptions): string {
+function resolveLoaderModulePath(options: InstallAurotronePluginSdkNativeResolverOptions): string {
   return fileURLToPath(options.moduleUrl ?? import.meta.url);
 }
 
@@ -144,14 +144,14 @@ function isNativeHostPackage(packageRoot: string): boolean {
       facts.nativePackage = isRecord(parsed)
         ? {
             ...(typeof parsed.name === "string" ? { name: parsed.name } : {}),
-            hasOBin: isRecord(parsed.bin) && typeof parsed.bin.aurotrone === "string",
+            hasAurotroneBin: isRecord(parsed.bin) && typeof parsed.bin.aurotrone === "string",
           }
         : null;
     } catch {
       facts.nativePackage = null;
     }
   }
-  return facts.nativePackage?.name === "aurotrone" || facts.nativePackage?.hasOBin === true;
+  return facts.nativePackage?.name === "aurotrone" || facts.nativePackage?.hasAurotroneBin === true;
 }
 
 function findPackageRoot(modulePath: string, kind: "nearest" | "host" = "nearest"): string {
@@ -208,7 +208,7 @@ function resolveAllowedParentRoot(modulePath: string): string {
 }
 
 function resolveAllowedParentRoots(
-  options: InstallOPluginSdkNativeResolverOptions,
+  options: InstallAurotronePluginSdkNativeResolverOptions,
 ): string[] {
   const roots = new Set<string>();
   if (options.pluginModulePath) {
@@ -364,7 +364,7 @@ function installResolver(): void {
   const bun = (globalThis as typeof globalThis & { Bun?: BunPluginRuntime }).Bun;
   if (bun) {
     bun.plugin({
-      name: "o-plugin-sdk-alias",
+      name: "aurotrone-plugin-sdk-alias",
       setup(builder) {
         builder.onResolve(
           { filter: BUN_NATIVE_ALIAS_FILTER, namespace: "file" },
@@ -400,7 +400,7 @@ function installResolver(): void {
           const filename = fileURLToPath(resolved.url);
           const sdkRoot = path.dirname(filename);
           const sdkRequest = getPluginCache().sdk.roots.has(sdkRoot)
-            ? `o/plugin-sdk/${path.basename(filename, path.extname(filename))}`
+            ? `aurotrone/plugin-sdk/${path.basename(filename, path.extname(filename))}`
             : undefined;
           const pluginSdkTarget = isPluginSdkAliasSpecifier(specifier)
             ? aliasTarget
@@ -475,7 +475,7 @@ function clearNativeAliasesForParentRoots(parentRoots: readonly string[]): void 
 }
 
 function registerInternalCorePackageNativeAliases(
-  options: InstallOPluginSdkNativeResolverOptions,
+  options: InstallAurotronePluginSdkNativeResolverOptions,
 ): void {
   const packageRoot = resolveInternalCorePackageHostRoot(resolveLoaderModulePath(options));
   const registeredInternalCorePackageHosts = getPluginCache().sdk.native.registeredHosts;
@@ -488,8 +488,8 @@ function registerInternalCorePackageNativeAliases(
   registeredInternalCorePackageHosts.add(packageRoot);
 }
 
-export function installOPluginSdkNativeResolver(
-  options: InstallOPluginSdkNativeResolverOptions = {},
+export function installAurotronePluginSdkNativeResolver(
+  options: InstallAurotronePluginSdkNativeResolverOptions = {},
 ): void {
   const parentRoots = resolveAllowedParentRoots(options);
   clearNativeAliasesForParentRoots(parentRoots);
@@ -508,8 +508,8 @@ export function installOPluginSdkNativeResolver(
   installResolver();
 }
 
-export function installOInternalCorePackageNativeResolver(
-  options: Pick<InstallOPluginSdkNativeResolverOptions, "moduleUrl"> = {},
+export function installAurotroneInternalCorePackageNativeResolver(
+  options: Pick<InstallAurotronePluginSdkNativeResolverOptions, "moduleUrl"> = {},
 ): string[] {
   registerInternalCorePackageNativeAliases(options);
   installResolver();

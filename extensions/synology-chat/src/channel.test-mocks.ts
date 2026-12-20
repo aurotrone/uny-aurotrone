@@ -1,6 +1,6 @@
 import type { IncomingMessage } from "node:http";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { registerPluginHttpRoute } from "o/plugin-sdk/webhook-ingress";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { registerPluginHttpRoute } from "aurotrone/plugin-sdk/webhook-ingress";
 import type { Mock } from "vitest";
 import { vi } from "vitest";
 
@@ -114,8 +114,8 @@ async function readRequestBodyWithLimitForTest(req: IncomingMessage): Promise<st
   });
 }
 
-vi.mock("o/plugin-sdk/webhook-ingress", async () => {
-  const actual = await vi.importActual<object>("o/plugin-sdk/webhook-ingress");
+vi.mock("aurotrone/plugin-sdk/webhook-ingress", async () => {
+  const actual = await vi.importActual<object>("aurotrone/plugin-sdk/webhook-ingress");
   return {
     ...actual,
     registerPluginHttpRoute: registerPluginHttpRouteMock,
@@ -145,7 +145,7 @@ vi.mock("./outbound-media.js", async () => {
   return {
     ...actual,
     prepareSynologyHostedMedia: vi.fn(async () => ({
-      url: "https://gateway.example.com/webhook/synology?__o_synology_media_token_test=value",
+      url: "https://gateway.example.com/webhook/synology?__aurotrone_synology_media_token_test=value",
       cleanup: vi.fn(async () => undefined),
     })),
     tryHandleSynologyHostedMediaRequest: tryHandleSynologyHostedMediaRequestMock,

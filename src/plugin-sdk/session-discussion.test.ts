@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveSessionStoreIdentity } from "../gateway/session-store-key.js";
 import {
   parseControlUiSessionPath,
   prepareStoredSessionControlUiPathResolver,
 } from "./session-discussion.js";
 
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: { entries: { research: {} } },
   session: { mainKey: "workspace", scope: "per-sender" },
 };
@@ -62,7 +62,7 @@ describe("stored-session source links", () => {
         sessionKey,
       }),
     ).toBeDefined();
-    const changed: OConfig = { ...config, session: { mainKey: rest, scope: "global" } };
+    const changed: AurotroneConfig = { ...config, session: { mainKey: rest, scope: "global" } };
     expect(
       resolveSessionStoreIdentity({ cfg: changed, agentId: "research", sessionKey }).canonicalKey,
     ).toBe("global");

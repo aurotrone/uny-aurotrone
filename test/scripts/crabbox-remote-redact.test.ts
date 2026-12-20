@@ -14,7 +14,7 @@ afterEach(() => cleanupTempDirs(tempDirs));
 function fixture(profile?: string) {
   const home = makeTempDir(tempDirs, "crabbox-remote-redact-");
   if (profile !== undefined) {
-    writeFileSync(join(home, ".o-testbox-live.profile"), profile);
+    writeFileSync(join(home, ".aurotrone-testbox-live.profile"), profile);
   }
   return {
     home,

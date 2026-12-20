@@ -32,15 +32,15 @@ import {
 import type { RetainedWorkerTransactionAdmission } from "../infra/sqlite-worker-operation-settlement.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
-import type { OAgentDatabaseOptions } from "../state/o-agent-db-contract.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import type { AgentDatabaseRequestExecutionSource } from "../state/o-agent-execution-admission-contract.js";
-import { toAgentExecutionConstraints } from "../state/o-agent-execution-scope.js";
-import { captureOAgentDatabaseExecutionAsync } from "../state/o-agent-execution.js";
+import type { AurotroneAgentDatabaseOptions } from "../state/aurotrone-agent-db-contract.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import type { AgentDatabaseRequestExecutionSource } from "../state/aurotrone-agent-execution-admission-contract.js";
+import { toAgentExecutionConstraints } from "../state/aurotrone-agent-execution-scope.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../state/aurotrone-agent-execution.js";
 import {
-  runOAgentWorkerWrite,
-  runOAgentWriteAdmission,
-} from "../state/o-agent-write-admission.js";
+  runAurotroneAgentWorkerWrite,
+  runAurotroneAgentWriteAdmission,
+} from "../state/aurotrone-agent-write-admission.js";
 import { appendTrajectoryLog, retainTrajectorySession } from "./runtime-log-store.js";
 import { trajectoryLogPath, trajectoryLogQueue } from "./runtime-log.js";
 import type { TrajectoryRuntimeRetentionPolicy } from "./runtime-retention.contract.js";
@@ -149,7 +149,7 @@ export async function createSqliteTrajectoryRuntimeSink(input: TrajectoryRuntime
 function buildSqliteTrajectoryRuntimeSink(
   params: TrajectoryRuntimeSinkParams,
   readEntry: typeof loadSessionEntry,
-  preparedDatabase?: OAgentDatabaseOptions,
+  preparedDatabase?: AurotroneAgentDatabaseOptions,
 ) {
   const target = captureTrajectoryTarget(params);
   const legacyMarker = parseSqliteSessionFileMarker(params.sessionFile);
@@ -212,7 +212,7 @@ function buildSqliteTrajectoryRuntimeSink(
     preparedDatabase ?? toDatabaseOptions(resolveSqliteReadScope({ ...marker, env }));
   const postgres = getDatabaseEngineSelection()?.effectiveEngines.agent === "postgres";
   if (!postgres && !preparedDatabase) {
-    databaseOptions.path = resolveDatabasePathKey(resolveOAgentSqlitePath(databaseOptions));
+    databaseOptions.path = resolveDatabasePathKey(resolveAurotroneAgentSqlitePath(databaseOptions));
   }
   const sharedStore = resolveUnsuffixedSqliteTargetFromSessionStorePath(marker.storePath).shared;
   const readRetentionPolicy = (): TrajectoryRuntimeRetentionPolicy => {
@@ -255,9 +255,9 @@ function buildSqliteTrajectoryRuntimeSink(
   };
   const serialize = (task: () => Promise<void>) =>
     postgres
-      ? runOAgentWriteAdmission(databaseOptions, task, true)
+      ? runAurotroneAgentWriteAdmission(databaseOptions, task, true)
       : trajectoryLogQueue.enqueue(
-          trajectoryLogPath(resolveOAgentSqlitePath(databaseOptions), marker.sessionId),
+          trajectoryLogPath(resolveAurotroneAgentSqlitePath(databaseOptions), marker.sessionId),
           task,
         );
   const flushPending = async () => {
@@ -288,7 +288,7 @@ function buildSqliteTrajectoryRuntimeSink(
           sessionId: marker.sessionId,
         };
         if (!postgres) {
-          const execution = await captureOAgentDatabaseExecutionAsync(databaseOptions);
+          const execution = await captureAurotroneAgentDatabaseExecutionAsync(databaseOptions);
           try {
             using session = retainTrajectorySession(execution.path, input.sessionId, () => {
               execution.assertCurrent();
@@ -399,12 +399,12 @@ function buildSqliteTrajectoryRuntimeSink(
 }
 
 async function appendPostgresTrajectoryRuntimeEvents(
-  options: OAgentDatabaseOptions,
+  options: AurotroneAgentDatabaseOptions,
   input: SqliteTrajectoryRuntimeAppend,
   assertCommitAllowed: (() => void) | undefined,
   settle: (outcome: "committed" | "unknown") => void,
 ): Promise<void> {
-  const execution = await captureOAgentDatabaseExecutionAsync(options);
+  const execution = await captureAurotroneAgentDatabaseExecutionAsync(options);
   const assertCurrent = () => {
     execution.assertCurrent();
     assertCommitAllowed?.();
@@ -431,7 +431,7 @@ async function appendPostgresTrajectoryRuntimeEvents(
     },
   };
   try {
-    await runOAgentWorkerWrite(options, async () => {
+    await runAurotroneAgentWorkerWrite(options, async () => {
       const written = await execution.runExisting(source, async (worker) => {
         const fileIdentity = execution.fileIdentity;
         const windowFacts = fileIdentity

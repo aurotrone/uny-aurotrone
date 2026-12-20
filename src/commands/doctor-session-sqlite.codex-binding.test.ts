@@ -10,7 +10,7 @@ import {
 import { createPluginDoctorStateMigrationContext } from "../infra/state-migrations.plugin-doctor-context.js";
 import type { PluginDoctorStateMigration } from "../plugins/doctor-contract-module.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { seedDeferredPluginSessionSource } from "./doctor-session-sqlite.deferred-plugin.test-support.js";
 import { runDoctorSessionSqlite } from "./doctor-session-sqlite.js";
 
@@ -29,7 +29,7 @@ describe("resumed Codex session binding migration", () => {
   }
 
   it("honors canonical deletion during plugin migration after deferred import", async () => {
-    await withOTestState({ label: "codex-deferred-deletion-during" }, async (state) => {
+    await withAurotroneTestState({ label: "codex-deferred-deletion-during" }, async (state) => {
       const { cfg, scope, originals } = await seedDeferredPluginSessionSource(
         state,
         "default",
@@ -118,7 +118,7 @@ describe("resumed Codex session binding migration", () => {
   });
 
   it("does not resurrect an imported session because an unrelated configured source is unimported", async () => {
-    await withOTestState({ label: "codex-mixed-source-configured" }, async (state) => {
+    await withAurotroneTestState({ label: "codex-mixed-source-configured" }, async (state) => {
       const { cfg, scope } = await seedDeferredPluginSessionSource(state, "default", "codex");
       cfg.session = { store: state.path("configured-sessions/{agentId}/sessions.json") };
       await runDoctorSessionSqlite({
@@ -179,7 +179,7 @@ describe("resumed Codex session binding migration", () => {
   });
 
   it("imports retained legacy Codex sidecars with an existing explicit SQLite session store", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "codex-first-sidecar-import-explicit-sqlite" },
       async (state) => {
         const { cfg, scope, storePath, originals } = await seedDeferredPluginSessionSource(
@@ -193,7 +193,7 @@ describe("resumed Codex session binding migration", () => {
         );
         const config = {
           ...cfg,
-          session: { store: path.join(state.agentDir(), "o-agent.sqlite") },
+          session: { store: path.join(state.agentDir(), "aurotrone-agent.sqlite") },
         };
         const configuredScope = { ...scope, storePath: config.session?.store ?? scope.storePath };
         expect(

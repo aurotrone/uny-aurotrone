@@ -1,6 +1,6 @@
 /** @jsxImportSource @solidjs/web */
 import { render } from "@solidjs/web";
-import type { ControlUiHost, ControlUiWidget } from "o/plugin-sdk/control-ui";
+import type { ControlUiHost, ControlUiWidget } from "aurotrone/plugin-sdk/control-ui";
 import { createSignal, Show } from "solid-js";
 import {
   WorkboardBoardWidget,

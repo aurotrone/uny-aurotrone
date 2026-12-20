@@ -60,10 +60,10 @@ function Frame(props: {
   children: JSX.Element;
 }) {
   return (
-    <o-modal-dialog
+    <aurotrone-modal-dialog
       label={props.title}
       description={props.description}
-      style={{ "--o-modal-width": props.wide ? "600px" : "520px" }}
+      style={{ "--aurotrone-modal-width": props.wide ? "600px" : "520px" }}
       onModal-cancel={(event: Event) => {
         if (props.busy) {
           event.preventDefault();
@@ -88,7 +88,7 @@ function Frame(props: {
           onClose={() => props.onClose()}
         />
         <div class="oc-dialog__body roles-dialog__body">{props.children}</div>
-        <o-modal-actions class="oc-dialog__footer">
+        <aurotrone-modal-actions class="oc-dialog__footer">
           <button type="button" class="btn" disabled={props.busy} onClick={() => props.onClose()}>
             {t("rolesPage.cancel")}
           </button>
@@ -103,9 +103,9 @@ function Frame(props: {
             </Show>
             {props.busy ? (props.busyLabel ?? props.submitLabel) : props.submitLabel}
           </button>
-        </o-modal-actions>
+        </aurotrone-modal-actions>
       </form>
-    </o-modal-dialog>
+    </aurotrone-modal-dialog>
   );
 }
 

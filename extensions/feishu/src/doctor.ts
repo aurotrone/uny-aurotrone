@@ -4,11 +4,11 @@ import path from "node:path";
 import type {
   ChannelDoctorAdapter,
   ChannelDoctorSequenceResult,
-} from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { isPathStrictlyInside } from "o/plugin-sdk/file-access-runtime";
-import { readDirectoryEntriesSync, safeStatSync } from "o/plugin-sdk/path-existence-runtime";
-import { normalizeAgentId } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { isPathStrictlyInside } from "aurotrone/plugin-sdk/file-access-runtime";
+import { readDirectoryEntriesSync, safeStatSync } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
 import {
   isValidAgentHarnessSessionStoreEntry,
   deleteSessionEntry,
@@ -16,12 +16,12 @@ import {
   listSessionEntriesAsync,
   loadTranscriptEvents,
   resolveStorePath,
-} from "o/plugin-sdk/session-store-runtime";
-import { resolveStateDir } from "o/plugin-sdk/state-paths";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
 import {
   isRecord,
   normalizeLowercaseStringOrEmpty,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { collectFeishuDoctorAgentIds } from "./doctor-agent-roster.js";
 import { legacyConfigRules, normalizeCompatibilityConfig } from "./doctor-contract.js";
 import { collectFeishuWebhookNotes } from "./webhook-route.js";
@@ -168,7 +168,7 @@ function isFeishuSessionEntry(key: string, value: unknown): boolean {
 }
 
 function collectFeishuSessionTargets(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
 }): FeishuSessionTarget[] {
@@ -493,7 +493,7 @@ function collectRepairSessionEntries(
   );
 }
 
-async function inspectFeishuDoctorState(params: { cfg: OConfig; env?: NodeJS.ProcessEnv }) {
+async function inspectFeishuDoctorState(params: { cfg: AurotroneConfig; env?: NodeJS.ProcessEnv }) {
   const env = params.env ?? process.env;
   const stateDir = resolveStateDir(env, os.homedir);
   const feishuStateDir = path.join(stateDir, FEISHU_STATE_DIR);
@@ -750,7 +750,7 @@ function formatRepairChange(report: FeishuDoctorRepairReport): string {
 }
 
 async function runFeishuDoctorSequence(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   shouldRepair: boolean;
 }): Promise<ChannelDoctorSequenceResult> {

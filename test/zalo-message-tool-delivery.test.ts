@@ -7,13 +7,13 @@ import { OutboundDeliveryError } from "../src/infra/outbound/deliver-types.js";
 import { runMessageAction } from "../src/infra/outbound/message-action-runner.js";
 import { setActivePluginRegistry } from "../src/plugins/runtime.js";
 import { createTestRegistry } from "../src/test-utils/channel-plugins.js";
-import { withOTestState } from "../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../src/test-utils/port-claims.js";
 import { respondJson } from "./helpers/gateway-integration-fixtures.js";
 
 const { resolvePhotoHost } = vi.hoisted(() => ({ resolvePhotoHost: vi.fn() }));
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   resolvePinnedHostnameWithPolicy: resolvePhotoHost,
 }));
 
@@ -46,7 +46,7 @@ function send(message: string, media: string, assertDirectAdapterHandoff: () => 
 it.each([false, true])(
   "sends whitespace-media text and propagates API rejection (%s)",
   async (fail) => {
-    await withOTestState({ prefix: "zalo-message-delivery-" }, async () => {
+    await withAurotroneTestState({ prefix: "zalo-message-delivery-" }, async () => {
       const requests: Array<{ path: string | undefined; body: string }> = [];
       const assertDirectAdapterHandoff = vi.fn();
       const fixture = await reserveTestPortListener({
@@ -100,7 +100,7 @@ it.each([false, true])(
 );
 
 it("rechecks message-action authority after awaiting photo preparation", async () => {
-  await withOTestState({ prefix: "zalo-message-authority-" }, async () => {
+  await withAurotroneTestState({ prefix: "zalo-message-authority-" }, async () => {
     const started = Promise.withResolvers<void>();
     const prepared = Promise.withResolvers<void>();
     resolvePhotoHost.mockImplementationOnce(async () => {

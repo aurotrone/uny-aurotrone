@@ -14,7 +14,7 @@ const tempDirs: string[] = [];
 const scriptExecPath = process.platform === "win32" ? resolveTestNodeExecPath() : process.execPath;
 
 function makePackage(fields: Record<string, unknown> = {}) {
-  const root = fs.realpathSync.native(makeTempDir(tempDirs, "o-cli-artifact-"));
+  const root = fs.realpathSync.native(makeTempDir(tempDirs, "aurotrone-cli-artifact-"));
   const entrypoint = path.join(root, "bin", "cli.js");
   const implementation = path.join(root, "dist", "main.js");
   fs.mkdirSync(path.dirname(entrypoint), { recursive: true });
@@ -161,7 +161,7 @@ describe("CLI executable implementation identity", () => {
       const artifactRoot = path.join(process.cwd(), ".artifacts");
       fs.mkdirSync(artifactRoot, { recursive: true });
       const root = fs.realpathSync.native(
-        makeTempDir(tempDirs, "o-cli-path-case-", artifactRoot),
+        makeTempDir(tempDirs, "aurotrone-cli-path-case-", artifactRoot),
       );
       const binDir = path.join(root, "bin");
       const executable = path.join(binDir, "mixed-identity.exe");
@@ -231,7 +231,7 @@ describe("CLI executable implementation identity", () => {
         fs.symlinkSync(path.dirname(entrypoint), path.dirname(shimEntrypoint), "junction");
       } else {
         const hookRoot = fs.realpathSync.native(
-          makeTempDir(tempDirs, "o-cli-unbound-hook-"),
+          makeTempDir(tempDirs, "aurotrone-cli-unbound-hook-"),
         );
         const hook = path.join(hookRoot, "unbound-hook.cjs");
         fs.writeFileSync(hook, 'throw new Error("unbound-hook-loaded");\n');
@@ -297,7 +297,7 @@ describe("CLI executable implementation identity", () => {
     it("does not bind a missing PATH command to an executable in the current directory", async () => {
       const fixture = makePackage();
       const emptyPath = path.join(fixture.root, "empty-path");
-      const command = `o-cli-missing-owner-${randomUUID()}.exe`;
+      const command = `aurotrone-cli-missing-owner-${randomUUID()}.exe`;
       const executable = path.join(process.cwd(), command);
       fs.mkdirSync(emptyPath);
       fs.copyFileSync(process.execPath, executable, fs.constants.COPYFILE_EXCL);
@@ -379,7 +379,7 @@ describe("CLI executable implementation identity", () => {
   });
 
   it("requires a positive native executable name under a backend package policy", async () => {
-    const root = makeTempDir(tempDirs, "o-cli-native-policy-");
+    const root = makeTempDir(tempDirs, "aurotrone-cli-native-policy-");
     const executable = path.join(root, "claude");
     copyExecutable(executable);
 

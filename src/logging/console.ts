@@ -85,7 +85,7 @@ export async function withConsoleSubsystemsSuppressed<T>(work: () => Promise<T>)
   const previousFilter = loggingState.consoleSubsystemFilter
     ? [...loggingState.consoleSubsystemFilter]
     : null;
-  setConsoleSubsystemFilter(["__o_tui_quiet__"]);
+  setConsoleSubsystemFilter(["__aurotrone_tui_quiet__"]);
   try {
     return await work();
   } finally {
@@ -160,7 +160,7 @@ function hasTimestampPrefix(value: string): boolean {
 }
 
 const consoleReports = resolveGlobalSingleton(
-  Symbol.for("o.consoleReports"),
+  Symbol.for("aurotrone.consoleReports"),
   () => new WeakMap<object, string>(),
 );
 

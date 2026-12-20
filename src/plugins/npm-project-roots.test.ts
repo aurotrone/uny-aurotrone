@@ -19,7 +19,7 @@ let stateDir: string;
 let npmRoot: string;
 let projectsDir: string;
 beforeEach(() => {
-  stateDir = tempDirs.make("o-npm-project-roots-");
+  stateDir = tempDirs.make("aurotrone-npm-project-roots-");
   npmRoot = path.join(stateDir, "npm");
   projectsDir = resolvePluginNpmProjectsDir(npmRoot);
 });
@@ -114,7 +114,7 @@ it("retains legacy recovery and excludes complete custody directories and substi
   const projectRoot = projectDir(packageName);
   for (const name of [
     ".aurotrone-install-backup-fixture",
-    "_o-quarantined-npm-projects",
+    "_aurotrone-quarantined-npm-projects",
     "arbitrary",
   ]) {
     fs.cpSync(projectRoot, path.join(projectsDir, name), { recursive: true });

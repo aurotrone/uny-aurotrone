@@ -1,10 +1,10 @@
-import { normalizeDiagnosticValue } from "o/plugin-sdk/diagnostic-runtime";
-import { asNonNegativeFiniteNumber as numericValue } from "o/plugin-sdk/number-runtime";
+import { normalizeDiagnosticValue } from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { asNonNegativeFiniteNumber as numericValue } from "aurotrone/plugin-sdk/number-runtime";
 import type { DiagnosticEventMetadata, DiagnosticEventPayload } from "../api.js";
 import { seconds } from "./prometheus-format.js";
 import type { PrometheusMetricStore } from "./prometheus-metric-store.js";
 
-const GC_DURATION_NAME = "o_gc_duration_seconds";
+const GC_DURATION_NAME = "aurotrone_gc_duration_seconds";
 const GC_DURATION_HELP =
   "Elapsed garbage collection duration in seconds by collection kind, callback flags, and isolate role.";
 
@@ -111,14 +111,14 @@ export function recordOperationTimingEvent(
         )?.[1] ?? "unknown";
       const labels = { lane };
       store.gauge(
-        "o_queue_lane_size",
+        "aurotrone_queue_lane_size",
         "Current diagnostic queue lane size.",
         labels,
         numericValue(evt.queueSize),
       );
       if (evt.type === "queue.lane.dequeue") {
         store.histogram(
-          "o_queue_lane_wait_seconds",
+          "aurotrone_queue_lane_wait_seconds",
           "Queue lane wait time in seconds.",
           labels,
           seconds(evt.waitMs),
@@ -129,7 +129,7 @@ export function recordOperationTimingEvent(
     case "sessions.list.baseline.retired":
       if (metadata.trusted) {
         store.counter(
-          "o_sessions_list_baseline_retirements_total",
+          "aurotrone_sessions_list_baseline_retirements_total",
           "Session list baseline retirement events by cause, not rows or views retired.",
           { cause: evt.cause },
         );
@@ -137,16 +137,16 @@ export function recordOperationTimingEvent(
       return;
     case "secret.egress":
       store.counter(
-        "o_secret_egress_requests_total",
+        "aurotrone_secret_egress_requests_total",
         "Secret egress proxy requests by outcome and credential substitution.",
         { outcome: evt.outcome, substituted: String(evt.substituted) },
       );
       return;
     case "tool.catalog": {
       const labels = { source: evt.source, mode: evt.mode };
-      store.counter("o_tool_catalog_total", "Tool catalogs prepared.", labels);
+      store.counter("aurotrone_tool_catalog_total", "Tool catalogs prepared.", labels);
       store.counter(
-        "o_tool_catalog_tools_total",
+        "aurotrone_tool_catalog_tools_total",
         "Tools cataloged during preparation.",
         labels,
         evt.toolCount,
@@ -155,7 +155,7 @@ export function recordOperationTimingEvent(
     }
     case "gateway.http.cancelled":
       store.counter(
-        "o_gateway_http_cancelled_total",
+        "aurotrone_gateway_http_cancelled_total",
         "Gateway HTTP requests cancelled before completion.",
         { source: evt.source },
       );
@@ -164,13 +164,13 @@ export function recordOperationTimingEvent(
       if (evt.kind === "mark_sweep_compact") {
         const labels = { thread: evt.thread ?? "main" };
         store.gauge(
-          "o_heap_used_after_major_gc_bytes",
+          "aurotrone_heap_used_after_major_gc_bytes",
           "Native used heap after the latest received major collection by isolate role.",
           labels,
           evt.heapUsedAfterMajorGcBytes,
         );
         store.gauge(
-          "o_heap_used_after_major_gc_timestamp_seconds",
+          "aurotrone_heap_used_after_major_gc_timestamp_seconds",
           "Unix observation time of the latest received native major-GC heap sample.",
           labels,
           evt.heapUsedAfterMajorGcTimestampSeconds,
@@ -191,7 +191,7 @@ export function recordOperationTimingEvent(
     case "gateway.main_thread.stall":
       for (const stall of evt.stalls) {
         store.histogram(
-          "o_gateway_main_thread_stall_seconds",
+          "aurotrone_gateway_main_thread_stall_seconds",
           "Elapsed main-thread tasks lasting at least 250 milliseconds, by work scope.",
           { task: normalizeDiagnosticValue(stall.task) },
           seconds(stall.durationMs),
@@ -199,7 +199,7 @@ export function recordOperationTimingEvent(
         );
       }
       store.counter(
-        "o_gateway_main_thread_stalls_dropped_total",
+        "aurotrone_gateway_main_thread_stalls_dropped_total",
         "Main-thread stall records dropped because the attribution buffer was full.",
         {},
         evt.dropped,
@@ -207,13 +207,13 @@ export function recordOperationTimingEvent(
       return;
     case "gateway.event_loop.sample":
       store.histogram(
-        "o_gateway_event_loop_delay_max_seconds",
+        "aurotrone_gateway_event_loop_delay_max_seconds",
         "Maximum event-loop delay per completed Gateway observation window in seconds.",
         {},
         seconds(evt.delayMaxMs),
       );
       store.counter(
-        "o_gateway_event_loop_observed_seconds_total",
+        "aurotrone_gateway_event_loop_observed_seconds_total",
         "Elapsed seconds covered by completed Gateway event-loop observation windows.",
         {},
         evt.intervalMs / 1000,
@@ -226,7 +226,7 @@ export function recordOperationTimingEvent(
       const documentStage = CONTROL_UI_DOCUMENT_STAGE.exec(evt.name)?.[1];
       if (documentStage) {
         store.histogram(
-          "o_control_ui_document_duration_seconds",
+          "aurotrone_control_ui_document_duration_seconds",
           "Elapsed Control UI HTML document handler stages in seconds; stages can overlap.",
           { stage: documentStage },
           seconds(evt.durationMs),
@@ -245,7 +245,7 @@ export function recordOperationTimingEvent(
           DIFF_CACHE_MISS_REASONS.has(reason)
         ) {
           store.counter(
-            "o_diff_cache_misses_total",
+            "aurotrone_diff_cache_misses_total",
             "Local diff cache misses by bounded reason; pending reads join an existing load.",
             { method: evt.name, reason },
           );
@@ -260,7 +260,7 @@ export function recordOperationTimingEvent(
         ]) {
           const elapsed = evt.details?.[stage];
           store.histogram(
-            "o_diff_stage_seconds",
+            "aurotrone_diff_stage_seconds",
             "Elapsed local diff stages; cache validation includes its worker queue and Git wall time.",
             { method: evt.name, stage, outcome },
             typeof elapsed === "number" ? seconds(elapsed) : undefined,
@@ -294,7 +294,7 @@ export function recordOperationTimingEvent(
           const elapsed =
             preparationPhase === "total" ? evt.durationMs : evt.details?.[preparationPhase];
           store.histogram(
-            "o_worktree_preparation_seconds",
+            "aurotrone_worktree_preparation_seconds",
             "Elapsed managed worktree preparation time; nested phases are inclusive.",
             { kind, template: String(template), outcome, phase: preparationPhase },
             typeof elapsed === "number" ? seconds(elapsed) : undefined,
@@ -307,7 +307,7 @@ export function recordOperationTimingEvent(
         const stage = evt.details?.stage;
         if (stage === "request" || stage === "startup" || stage === "steer" || stage === "queued") {
           store.histogram(
-            "o_chat_send_phase_seconds",
+            "aurotrone_chat_send_phase_seconds",
             "Elapsed chat.send owner phases before acknowledgement, during startup, or awaiting steering and queued follow-up delivery.",
             { phase: sendPhase, stage },
             seconds(evt.durationMs),
@@ -318,7 +318,7 @@ export function recordOperationTimingEvent(
       const startupPhase = CHAT_STARTUP_PHASE.exec(evt.name)?.[1];
       if (startupPhase) {
         store.histogram(
-          "o_gateway_rpc_stage_seconds",
+          "aurotrone_gateway_rpc_stage_seconds",
           "Elapsed time for completed Gateway RPC owner stages.",
           { method: "chat.startup", phase: startupPhase },
           seconds(evt.durationMs),
@@ -335,7 +335,7 @@ export function recordOperationTimingEvent(
       }
       const labels = { method: CATALOG_LIST_METHOD, phase };
       store.histogram(
-        "o_gateway_rpc_stage_seconds",
+        "aurotrone_gateway_rpc_stage_seconds",
         "Elapsed time for completed Gateway RPC owner stages.",
         labels,
         duration,
@@ -343,7 +343,7 @@ export function recordOperationTimingEvent(
       const cpu = evt.details?.threadCpuMs;
       if ((phase === "planning" || phase === "delivery") && typeof cpu === "number") {
         store.histogram(
-          "o_gateway_rpc_stage_thread_cpu_seconds",
+          "aurotrone_gateway_rpc_stage_thread_cpu_seconds",
           "Current-thread CPU for synchronous Gateway RPC owner stages.",
           labels,
           seconds(cpu),
@@ -355,19 +355,19 @@ export function recordOperationTimingEvent(
       const labels = { method: evt.method };
       if (evt.phase === "received") {
         store.counter(
-          "o_gateway_rpc_requests_total",
+          "aurotrone_gateway_rpc_requests_total",
           "Authenticated Gateway WebSocket requests received.",
           labels,
         );
         store.counter(
-          "o_gateway_rpc_client_requests_total",
+          "aurotrone_gateway_rpc_client_requests_total",
           "Gateway RPC requests by bounded handshake client kind.",
           { method: evt.method, client_kind: evt.clientKind ?? "other" },
         );
         if (evt.method === "models.list" && evt.modelsList) {
           const catalog = evt.modelsList;
           store.counter(
-            "o_models_list_requests_total",
+            "aurotrone_models_list_requests_total",
             "Model catalog requests by source, view, and scope.",
             {
               source: catalog.source,
@@ -379,7 +379,7 @@ export function recordOperationTimingEvent(
         if (evt.method === "sessions.list" && evt.sessionsList) {
           const sessions = evt.sessionsList;
           store.counter(
-            "o_sessions_list_requests_total",
+            "aurotrone_sessions_list_requests_total",
             "Session list requests by client kind and bounded request shape.",
             {
               client_kind: sessions.clientKind,
@@ -393,7 +393,7 @@ export function recordOperationTimingEvent(
         if (evt.method === "cron.list" && evt.cronList) {
           const cron = evt.cronList;
           store.counter(
-            "o_cron_list_requests_total",
+            "aurotrone_cron_list_requests_total",
             "Cron list requests by source and bounded request shape.",
             {
               source: cron.source,
@@ -412,13 +412,13 @@ export function recordOperationTimingEvent(
           evt.sessionsList?.baseMissReason
         ) {
           store.counter(
-            "o_sessions_list_base_misses_total",
+            "aurotrone_sessions_list_base_misses_total",
             "Successful full sidebar responses with a supplied base, by miss reason.",
             { reason: evt.sessionsList.baseMissReason },
           );
         }
         store.histogram(
-          "o_gateway_rpc_response_bytes",
+          "aurotrone_gateway_rpc_response_bytes",
           "Encoded Gateway RPC response frame size in bytes, including later frames.",
           labels,
           evt.responseBytes,
@@ -427,7 +427,7 @@ export function recordOperationTimingEvent(
         if (evt.responseBytes !== undefined && evt.sessionsList) {
           const sessions = evt.sessionsList;
           store.counter(
-            "o_sessions_list_response_bytes_total",
+            "aurotrone_sessions_list_response_bytes_total",
             "Encoded successful session list response bytes by request shape and row outcome.",
             {
               client_kind: sessions.clientKind,
@@ -451,14 +451,14 @@ export function recordOperationTimingEvent(
           };
           if (evt.firstResponse !== false) {
             store.counter(
-              "o_chat_history_requests_total",
+              "aurotrone_chat_history_requests_total",
               "Successful chat history requests by request shape and response outcome.",
               historyLabels,
             );
           }
           if (evt.responseBytes !== undefined) {
             store.counter(
-              "o_chat_history_response_bytes_total",
+              "aurotrone_chat_history_response_bytes_total",
               "Encoded successful chat history response bytes by request shape and response outcome.",
               historyLabels,
               evt.responseBytes,
@@ -470,13 +470,13 @@ export function recordOperationTimingEvent(
         }
       }
       store.counter(
-        "o_gateway_rpc_outcomes_total",
+        "aurotrone_gateway_rpc_outcomes_total",
         "Gateway RPC observations by phase and outcome.",
         { phase: evt.phase, outcome: evt.outcome },
       );
       if (evt.phase === "response" && (evt.outcome === "ok" || evt.outcome === "error")) {
         store.histogram(
-          "o_gateway_rpc_first_response_seconds",
+          "aurotrone_gateway_rpc_first_response_seconds",
           "Elapsed time until the first Gateway RPC response is sent.",
           labels,
           seconds(evt.durationMs),
@@ -485,27 +485,27 @@ export function recordOperationTimingEvent(
       } else if (evt.phase === "handler") {
         if (evt.heapDeltaBytes !== undefined) {
           store.counter(
-            "o_gateway_rpc_handler_heap_delta_exclusive_total",
+            "aurotrone_gateway_rpc_handler_heap_delta_exclusive_total",
             "Gateway RPC handlers with an exclusive main-thread heap-change sample.",
             labels,
           );
         }
         store.histogram(
-          "o_gateway_rpc_handler_heap_delta_bytes",
+          "aurotrone_gateway_rpc_handler_heap_delta_bytes",
           "Exclusive RPC handler heap change; background work and GC can affect signed samples.",
           labels,
           evt.heapDeltaBytes,
           HEAP_DELTA_BYTE_BUCKETS,
         );
         store.histogram(
-          "o_gateway_rpc_handler_seconds",
+          "aurotrone_gateway_rpc_handler_seconds",
           "Gateway RPC handler duration until return or throw.",
           labels,
           seconds(evt.durationMs),
           RPC_DURATION_BUCKETS_SECONDS,
         );
         store.histogram(
-          "o_gateway_rpc_admission_seconds",
+          "aurotrone_gateway_rpc_admission_seconds",
           "Elapsed time from Gateway RPC receipt until handler invocation.",
           labels,
           seconds(evt.admissionMs),
@@ -513,7 +513,7 @@ export function recordOperationTimingEvent(
         );
       } else if (evt.phase === "dispatch") {
         store.histogram(
-          "o_gateway_rpc_queue_wait_seconds",
+          "aurotrone_gateway_rpc_queue_wait_seconds",
           "Gateway operator request start queue wait.",
           labels,
           seconds(evt.queueWaitMs),

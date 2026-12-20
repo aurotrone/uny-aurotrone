@@ -1,6 +1,6 @@
 import type { ChildProcess } from "node:child_process";
 import { resolveGatewayStartupTiming } from "../../commands/gateway-startup-timing.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveGatewayServiceProbeHosts } from "../../daemon/gateway-service-probe-hosts.js";
 import type { GatewayService } from "../../daemon/service.js";
 import { createGatewayCredentialPlan } from "../../gateway/credential-planner.js";
@@ -83,7 +83,7 @@ type GatewayRestartWaitOptions = {
   deadlineOutcome?: "throw" | "snapshot";
   phase?: string;
   env?: NodeJS.ProcessEnv;
-  config?: OConfig;
+  config?: AurotroneConfig;
   expectedVersion?: string | null;
   expectedBuildId?: string | null;
   requireRunningService?: boolean;

@@ -10,7 +10,7 @@ function readUserMessage(
 ) {
   return readTuiSessionUserMessage({
     ...envelope,
-    message: { role: "user", content, __o: metadata },
+    message: { role: "user", content, __aurotrone: metadata },
   });
 }
 

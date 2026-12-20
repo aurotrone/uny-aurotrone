@@ -32,7 +32,7 @@ import {
   type PostgresBridgeCounter,
 } from "./worker-postgres-bridge-census.js";
 
-const gcStorm = channel("o.code-mode.gc-storm");
+const gcStorm = channel("aurotrone.code-mode.gc-storm");
 
 type WorkerSource = {
   script: string;
@@ -62,7 +62,7 @@ type WorkerSource = {
 
 export type { WorkerRetirementReason } from "@aurotrone/worker-runtime";
 
-const trackedWorkers = resolveGlobalSingleton(Symbol.for("o.workerCpuSources"), () => {
+const trackedWorkers = resolveGlobalSingleton(Symbol.for("aurotrone.workerCpuSources"), () => {
   process.on("worker", trackWorker);
   return {
     // SAFETY: The optional callback starts unset and only receives the typed observer below.
@@ -131,7 +131,7 @@ export function trackNativeWorkerForCpu(
     }
   }
   source.lifecycleMessages =
-    source.script === "o-state-lease-heartbeat.worker.js" ||
+    source.script === "aurotrone-state-lease-heartbeat.worker.js" ||
     source.script === "gateway-state-owner-heartbeat.worker.js";
 }
 

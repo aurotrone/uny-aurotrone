@@ -17,7 +17,7 @@ with `aurotrone models list --provider huggingface`, then choose a model your
 account can access.
 
 Model availability and supported inputs depend on the selected inference
-provider. See the [Hugging Face guide](https://docs.o.ai/providers/huggingface)
+provider. See the [Hugging Face guide](https://docs.aurotrone.ai/providers/huggingface)
 for token setup, routing, and model configuration.
 
 ## Optional Hub tools

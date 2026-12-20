@@ -21,7 +21,7 @@ const makeNodeConnectParams = (overrides?: Partial<ConnectParams>): ConnectParam
   minProtocol: 1,
   maxProtocol: 1,
   client: {
-    id: "o-ios",
+    id: "aurotrone-ios",
     version: "test",
     platform: "ios",
     mode: "node",
@@ -70,7 +70,7 @@ const effectiveDesktop = (result: Awaited<ReturnType<typeof reconcile>>) =>
   });
 
 const makePairedNode = (overrides?: Partial<PairedDeviceNode>): PairedDeviceNode => ({
-  nodeId: "o-ios",
+  nodeId: "aurotrone-ios",
   createdAtMs: 1,
   approvedAtMs: 1,
   ...overrides,
@@ -204,7 +204,7 @@ it.each([
   const { result } = await reconcilePending("req-mismatch", {
     connectParams: makeNodeConnectParams({
       client: {
-        id: "o-ios",
+        id: "aurotrone-ios",
         version: "test",
         platform: "macos",
         mode: "node",

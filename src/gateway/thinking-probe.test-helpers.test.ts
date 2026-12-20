@@ -38,7 +38,7 @@ async function makeRoot(): Promise<string> {
   rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "thinking-probe-"));
   await fs.mkdir(path.join(rootDir, "extensions", "example"), { recursive: true });
   await fs.writeFile(
-    path.join(rootDir, "extensions", "example", "o.plugin.json"),
+    path.join(rootDir, "extensions", "example", "aurotrone.plugin.json"),
     JSON.stringify({
       providers: ["example"],
       setup: { providers: [{ id: "example", envVars: ["EXAMPLE_API_KEY"] }] },

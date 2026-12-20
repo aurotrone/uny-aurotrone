@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { RunningChrome } from "./chrome.js";
 import type { ExtensionRelayHandle } from "./extension-relay/relay-server.js";
@@ -12,7 +12,7 @@ import {
 } from "./server-context.lifecycle.js";
 import type { BrowserServerState } from "./server-context.types.js";
 
-type TestProfileConfig = NonNullable<NonNullable<OConfig["browser"]>["profiles"]>[string];
+type TestProfileConfig = NonNullable<NonNullable<AurotroneConfig["browser"]>["profiles"]>[string];
 const mockState = vi.hoisted((): { cfgProfiles: Record<string, TestProfileConfig> } => ({
   cfgProfiles: {},
 }));
@@ -22,7 +22,7 @@ const { closePlaywright, retirePlaywright, stopChrome } = vi.hoisted(() => ({
   stopChrome: vi.fn(async () => {}),
 }));
 
-function buildConfig(): OConfig {
+function buildConfig(): AurotroneConfig {
   return { browser: { headless: true, profiles: { ...mockState.cfgProfiles } } };
 }
 
@@ -31,7 +31,7 @@ vi.mock("./config-refresh-source.js", () => ({
 }));
 
 // mock-isolation: Exercise lifecycle ownership without starting a browser process.
-vi.mock("./chrome.js", () => ({ stopOChrome: stopChrome }));
+vi.mock("./chrome.js", () => ({ stopAurotroneChrome: stopChrome }));
 
 // mock-isolation: MCP transport is outside this profile lifecycle fixture.
 vi.mock("./chrome-mcp.js", () => ({ closeChromeMcpSession: async () => false }));

@@ -42,7 +42,7 @@ export async function readPostgresStoreMetadata(
 ): Promise<{ store: string; version: number; minReader: number }> {
   const rows = await client
     .query<{ store: string; store_id: string; version: string; min_reader?: string | null }>(
-      `SELECT * FROM ${quote(anchor.namespace)}.o_schema_meta`,
+      `SELECT * FROM ${quote(anchor.namespace)}.aurotrone_schema_meta`,
     )
     .then(
       (result) => result.rows,

@@ -20,7 +20,7 @@ const REMOVED_EXPORT_SEEDS = [
     subpath: "computer-use",
     names: ["compileComputerUseValidator"],
     replacement:
-      "Use Compile(schema).Check from `typebox/compile` with the schemas exported by `o/plugin-sdk/computer-use`.",
+      "Use Compile(schema).Check from `typebox/compile` with the schemas exported by `aurotrone/plugin-sdk/computer-use`.",
   },
   {
     code: "plugin-sdk-stoppable-passive-monitor",
@@ -29,7 +29,7 @@ const REMOVED_EXPORT_SEEDS = [
     subpath: "extension-shared",
     names: ["runStoppablePassiveMonitor"],
     replacement:
-      "Use `o/plugin-sdk/channel-outbound.runPassiveAccountLifecycle` with stop: (monitor) => monitor.stop().",
+      "Use `aurotrone/plugin-sdk/channel-outbound.runPassiveAccountLifecycle` with stop: (monitor) => monitor.stop().",
   },
   {
     code: "plugin-sdk-advertised-lan-host",
@@ -96,7 +96,7 @@ function buildRemovedExportRecord(seed: (typeof REMOVED_EXPORT_SEEDS)[number]) {
     removeAfter: seed.removeAfter,
     replacement: seed.replacement,
     docsPath: "/plugins/sdk-migration/removed-surfaces#retroactively-recorded-shipped-exports",
-    surfaces: seed.names.map((name) => `o/plugin-sdk/${seed.subpath}.${name}`),
+    surfaces: seed.names.map((name) => `aurotrone/plugin-sdk/${seed.subpath}.${name}`),
     diagnostics: ["plugin SDK shipped-surface guard and migration guide"],
   } satisfies PluginCompatRecord;
 }
@@ -109,15 +109,15 @@ export const PLUGIN_SDK_REMOVED_EXPORT_RECORDS = [
     owner: "agent-runtime",
     removeAfter: "2026-10-03",
     replacement:
-      "Use ordinary Automations and the producer-owned terminal reply contract from o/plugin-sdk/agent-harness-runtime; heartbeat-specific prompt and reply normalization no longer applies.",
+      "Use ordinary Automations and the producer-owned terminal reply contract from aurotrone/plugin-sdk/agent-harness-runtime; heartbeat-specific prompt and reply normalization no longer applies.",
     docsPath: "/plugins/sdk-migration/removed-surfaces#heartbeat-executor-and-wake-helpers",
     surfaces: [
-      "o/plugin-sdk/reply-runtime.HEARTBEAT_PROMPT",
-      "o/plugin-sdk/reply-runtime.DEFAULT_HEARTBEAT_ACK_MAX_CHARS",
-      "o/plugin-sdk/reply-runtime.resolveHeartbeatPromptCore",
-      "o/plugin-sdk/reply-runtime.stripHeartbeatToken",
-      "o/plugin-sdk/reply-runtime.resolveHeartbeatReplyPayload",
-      "o/plugin-sdk/reply-runtime.HEARTBEAT_TOKEN",
+      "aurotrone/plugin-sdk/reply-runtime.HEARTBEAT_PROMPT",
+      "aurotrone/plugin-sdk/reply-runtime.DEFAULT_HEARTBEAT_ACK_MAX_CHARS",
+      "aurotrone/plugin-sdk/reply-runtime.resolveHeartbeatPromptCore",
+      "aurotrone/plugin-sdk/reply-runtime.stripHeartbeatToken",
+      "aurotrone/plugin-sdk/reply-runtime.resolveHeartbeatReplyPayload",
+      "aurotrone/plugin-sdk/reply-runtime.HEARTBEAT_TOKEN",
     ],
     diagnostics: ["plugin SDK shipped-surface guard and migration guide"],
   },
@@ -130,9 +130,9 @@ export const PLUGIN_SDK_REMOVED_EXPORT_RECORDS = [
       "Use ordinary reply text and the standard silent reply convention; the heartbeat response SDK helpers are no longer exported.",
     docsPath: "/plugins/sdk-migration/removed-surfaces#heartbeat-executor-and-wake-helpers",
     surfaces: [
-      "o/plugin-sdk/agent-harness-runtime.HeartbeatToolResponse",
-      "o/plugin-sdk/agent-harness-runtime.HEARTBEAT_RESPONSE_TOOL_NAME",
-      "o/plugin-sdk/agent-harness-runtime.normalizeHeartbeatToolResponse",
+      "aurotrone/plugin-sdk/agent-harness-runtime.HeartbeatToolResponse",
+      "aurotrone/plugin-sdk/agent-harness-runtime.HEARTBEAT_RESPONSE_TOOL_NAME",
+      "aurotrone/plugin-sdk/agent-harness-runtime.normalizeHeartbeatToolResponse",
     ],
     diagnostics: ["plugin SDK shipped-surface guard and migration guide"],
   },
@@ -142,12 +142,12 @@ export const PLUGIN_SDK_REMOVED_EXPORT_RECORDS = [
     owner: "agent-runtime",
     removeAfter: "2026-10-12",
     replacement:
-      "Delivery plugins forward prepared text without parsing it. Harness producers use prepareAgentRunTerminalReply from o/plugin-sdk/agent-harness-runtime once and publish its terminalReply. Import SILENT_REPLY_TOKEN from o/plugin-sdk/reply-runtime instead of reply-chunking.",
+      "Delivery plugins forward prepared text without parsing it. Harness producers use prepareAgentRunTerminalReply from aurotrone/plugin-sdk/agent-harness-runtime once and publish its terminalReply. Import SILENT_REPLY_TOKEN from aurotrone/plugin-sdk/reply-runtime instead of reply-chunking.",
     docsPath: "/plugins/sdk-migration/removed-surfaces#reply-silence-parsing",
     surfaces: [
-      "o/plugin-sdk/reply-chunking.isSilentReplyText",
-      "o/plugin-sdk/reply-chunking.isSilentReplyPayloadText",
-      "o/plugin-sdk/reply-chunking.SILENT_REPLY_TOKEN",
+      "aurotrone/plugin-sdk/reply-chunking.isSilentReplyText",
+      "aurotrone/plugin-sdk/reply-chunking.isSilentReplyPayloadText",
+      "aurotrone/plugin-sdk/reply-chunking.SILENT_REPLY_TOKEN",
     ],
     diagnostics: ["plugin SDK shipped-surface guard and migration guide"],
   },

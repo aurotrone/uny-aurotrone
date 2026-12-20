@@ -3,7 +3,7 @@ import { readTranscriptDisplayPosition } from "../../../../src/chat/transcript-d
 
 export function nativeHistoryMessagePosition(message: unknown) {
   return readTranscriptDisplayPosition(
-    asNullableRecord(asNullableRecord(message)?.["__o"])?.transcriptPosition,
+    asNullableRecord(asNullableRecord(message)?.["__aurotrone"])?.transcriptPosition,
   );
 }
 

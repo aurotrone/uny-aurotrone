@@ -1,5 +1,5 @@
 import { isMainGitContributorScope } from "../config/sessions/session-entry-provenance.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import { parseCronRunScopeSuffix } from "../sessions/session-key-utils.js";
@@ -8,7 +8,7 @@ import { resolveGitCoauthorAttribution } from "./git-coauthor-attribution.js";
 const log = createSubsystemLogger("agents/system-prompt");
 
 export async function resolveRequestGitCoauthorPrompt(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   sessionKey?: string;
   requesterProfileId?: string;
@@ -34,7 +34,7 @@ export async function resolveRequestGitCoauthorPrompt(params: {
 }
 
 export async function resolveSessionGitCoauthorPrompt(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   sessionKey?: string;
   sessionId?: string;

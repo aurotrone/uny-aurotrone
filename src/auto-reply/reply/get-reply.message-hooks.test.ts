@@ -2,14 +2,14 @@ import fs from "node:fs/promises";
 import { beforeAll, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { logVerbose } from "../../globals.js";
 import { waitForAbortSignal } from "../../infra/abort-signal.js";
 import type { ApplyMediaUnderstandingResult } from "../../media-understanding/apply.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import type { MsgContext } from "../templating.js";
 import { withFastReplyConfig } from "./get-reply-fast-path.test-support.js";
 import {
@@ -122,7 +122,7 @@ function buildCtx(overrides: Partial<MsgContext> = {}): MsgContext {
 
 function reply(
   ctx: MsgContext,
-  cfg: OConfig = {},
+  cfg: AurotroneConfig = {},
   opts?: Parameters<typeof getReplyFromConfig>[1],
 ) {
   return getReplyFromConfig(ctx, opts, withFastReplyConfig(cfg));
@@ -179,7 +179,7 @@ async function resetMocks() {
 
 async function runLocalPathSelfServeCase(params: {
   ctx: Partial<MsgContext>;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   opts?: Parameters<typeof getReplyFromConfig>[1];
   provider?: string;
   model?: string;
@@ -270,7 +270,7 @@ describe("getReplyFromConfig message hooks", () => {
     SenderId: "42",
   } as const;
   const sandboxDocumentPolicyKey = "agent:main:telegram:default:direct:42";
-  const sandboxDocumentConfig: OConfig = {
+  const sandboxDocumentConfig: AurotroneConfig = {
     agents: { defaults: { sandbox: { mode: "non-main", scope: "agent" } }, entries: { main: {} } },
   };
 
@@ -479,7 +479,7 @@ describe("getReplyFromConfig message hooks", () => {
 
   it("continues dispatching when media understanding fails before reply routing", async () => {
     mocks.applyMediaUnderstanding.mockRejectedValueOnce(
-      new Error("Cannot find module '/tmp/o/dist/media-understanding/apply.runtime-old.js'"),
+      new Error("Cannot find module '/tmp/aurotrone/dist/media-understanding/apply.runtime-old.js'"),
     );
 
     expect(await reply(buildCtx())).toEqual({ text: "ok" });
@@ -577,7 +577,7 @@ describe("getReplyFromConfig message hooks", () => {
       CommandInterpretationSuppressed: true,
     });
     mocks.applyLinkUnderstanding.mockRejectedValueOnce(
-      new Error("Cannot find module '/tmp/o/dist/link-understanding/apply.runtime-old.js'"),
+      new Error("Cannot find module '/tmp/aurotrone/dist/link-understanding/apply.runtime-old.js'"),
     );
 
     expect(await reply(ctx)).toEqual({ text: "ok" });
@@ -596,7 +596,7 @@ describe("getReplyFromConfig media staging", () => {
 
   function prepareMediaReply(
     ctx: MsgContext,
-    state: OTestState,
+    state: AurotroneTestState,
     sessionEntry?: SessionEntry,
   ) {
     Object.values(mocks).forEach((mock) => mock.mockReset());
@@ -637,7 +637,7 @@ describe("getReplyFromConfig media staging", () => {
   it.each(["remote preprocessing", "local staging"] as const)(
     "cancels %s before downstream work and waits for staging cleanup",
     async (phase) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { label: "reply-media-staging", env: { AUROTRONE_TEST_FAST: undefined } },
         async (state) => {
           const controller = new AbortController();
@@ -703,7 +703,7 @@ describe("getReplyFromConfig media staging", () => {
   );
 
   it("stages inbound media in the ordinary session cwd", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "reply-media-workspace", env: { AUROTRONE_TEST_FAST: undefined } },
       async (state) => {
         const configuredWorkspace = state.path("configured-workspace");

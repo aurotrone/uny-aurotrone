@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createConfigIO } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as officialCatalog from "../plugins/official-external-plugin-catalog.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import * as pluginRuntime from "../plugins/runtime.js";
@@ -8,14 +8,14 @@ import { createPluginRecord } from "../plugins/status.test-helpers.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import * as workerStore from "../state/o-state-worker-store.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import * as workerStore from "../state/aurotrone-state-worker-store.js";
 import { setTestEnvValue } from "../test-utils/env.js";
 import { useMockHttp } from "../test-utils/mock-http.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { VERSION } from "../version.js";
 import { sqliteWorkerOwnerProbe } from "./sqlite-worker-owner-probe.test-support.js";
 import { installationCountStateKey } from "./telemetry-installation-count.js";
@@ -28,7 +28,7 @@ import { blockTelemetryPersistence } from "./telemetry.test-support.js";
 
 const NOW = Date.parse("2026-08-23T12:00:00.000Z");
 const DAY_MS = 24 * 60 * 60 * 1000;
-const TELEMETRY_URL = "https://telemetry.o.ai/api/latest-version";
+const TELEMETRY_URL = "https://telemetry.aurotrone.ai/api/latest-version";
 const TELEMETRY_STATE_KEY = "telemetry.updateCheck";
 const mockHttp = useMockHttp();
 const update = { version: "2026.8.24" };
@@ -39,9 +39,9 @@ function respond(version = update.version, url = TELEMETRY_URL) {
 
 function createCountingReceiver(getDay = () => 20688) {
   return vi.fn<typeof fetch>(async (_url, init) =>
-    new Headers(init?.headers).has("O-Installation-Count")
+    new Headers(init?.headers).has("Aurotrone-Installation-Count")
       ? new Response(null, { status: 204 })
-      : Response.json(update, { headers: { "O-Installation-Count": "1;" + getDay() } }),
+      : Response.json(update, { headers: { "Aurotrone-Installation-Count": "1;" + getDay() } }),
   );
 }
 
@@ -49,11 +49,11 @@ function readState() {
   return readConfigMachineState(TELEMETRY_STATE_KEY);
 }
 
-function payloadFor(config: OConfig = {}, surface: "gateway" | "cli" = "gateway") {
+function payloadFor(config: AurotroneConfig = {}, surface: "gateway" | "cli" = "gateway") {
   return buildTelemetryPayload(config, { surface });
 }
 
-function checkUpdate(config: OConfig = {}, nowMs = NOW, fetchImpl?: typeof fetch) {
+function checkUpdate(config: AurotroneConfig = {}, nowMs = NOW, fetchImpl?: typeof fetch) {
   vi.spyOn(Date, "now").mockReturnValue(nowMs);
   if (fetchImpl) {
     vi.spyOn(globalThis, "fetch").mockImplementation(fetchImpl);
@@ -79,7 +79,7 @@ function installPluginRegistry(...plugins: Parameters<typeof createPluginRecord>
   pluginRuntime.setActivePluginRegistry(registry);
 }
 
-function createFeatureConfig(enabled = true): OConfig {
+function createFeatureConfig(enabled = true): AurotroneConfig {
   return {
     telemetry: { enabled },
     auth: {
@@ -121,12 +121,12 @@ function createFeatureConfig(enabled = true): OConfig {
 }
 
 describe("anonymous telemetry", () => {
-  let testState: OTestState;
+  let testState: AurotroneTestState;
 
   beforeEach(async () => {
-    testState = await createOTestState({
+    testState = await createAurotroneTestState({
       layout: "state-only",
-      prefix: "o-telemetry-",
+      prefix: "aurotrone-telemetry-",
       env: {
         CI: undefined,
         DO_NOT_TRACK: undefined,
@@ -152,7 +152,7 @@ describe("anonymous telemetry", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
     await pluginRuntime.clearActivePluginRegistry();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await testState.cleanup();
   });
 
@@ -166,15 +166,15 @@ describe("anonymous telemetry", () => {
       await expect(checkUpdate(config, NOW + DAY_MS - 1)).resolves.toEqual(update);
       expect(fetchImpl).toHaveBeenCalledTimes(2);
       const [updateRequest, countRequest] = fetchImpl.mock.calls.map(([, init]) => init);
-      expect(new Headers(updateRequest?.headers).has("O-Installation-Count")).toBe(false);
+      expect(new Headers(updateRequest?.headers).has("Aurotrone-Installation-Count")).toBe(false);
       expect(updateRequest?.method).toBe(featureStats ? "POST" : "GET");
       expect(countRequest).toEqual({
         method: "POST",
         redirect: "error",
         signal: expect.any(AbortSignal),
         headers: {
-          "User-Agent": "o-installation-count/1",
-          "O-Installation-Count": "1;20688;31",
+          "User-Agent": "aurotrone-installation-count/1",
+          "Aurotrone-Installation-Count": "1;20688;31",
         },
       });
       expect(readConfigMachineState(installationCountStateKey(TELEMETRY_URL))).toBe(20688);
@@ -182,7 +182,7 @@ describe("anonymous telemetry", () => {
       await expect(checkUpdate({}, NOW + DAY_MS)).resolves.toEqual(update);
       expect(fetchImpl).toHaveBeenCalledTimes(4);
       expect(
-        new Headers(fetchImpl.mock.calls[3]?.[1]?.headers).get("O-Installation-Count"),
+        new Headers(fetchImpl.mock.calls[3]?.[1]?.headers).get("Aurotrone-Installation-Count"),
       ).toBe("1;20689;1");
     },
   );
@@ -192,7 +192,7 @@ describe("anonymous telemetry", () => {
     await expect(checkUpdate({}, NOW, fetchImpl)).resolves.toEqual(update);
     expect(fetchImpl).toHaveBeenCalledOnce();
     expect(
-      new Headers(fetchImpl.mock.calls[0]?.[1]?.headers).has("O-Installation-Count"),
+      new Headers(fetchImpl.mock.calls[0]?.[1]?.headers).has("Aurotrone-Installation-Count"),
     ).toBe(false);
     expect(readConfigMachineState(installationCountStateKey(TELEMETRY_URL))).toBeUndefined();
   });
@@ -203,7 +203,7 @@ describe("anonymous telemetry", () => {
       const response = createDeferredCore<Response>();
       const started = createDeferredCore();
       const fetchImpl = vi.fn<typeof fetch>(async (_url, init) => {
-        if (new Headers(init?.headers).has("O-Installation-Count")) {
+        if (new Headers(init?.headers).has("Aurotrone-Installation-Count")) {
           return new Response(null, { status: 204 });
         }
         started.resolve();
@@ -221,13 +221,13 @@ describe("anonymous telemetry", () => {
       }
       const second = checkTelemetryUpdate(() => ({}));
       response.resolve(
-        Response.json(update, { headers: { "O-Installation-Count": "1;20688" } }),
+        Response.json(update, { headers: { "Aurotrone-Installation-Count": "1;20688" } }),
       );
       expect(await Promise.all([first, second])).toEqual([update, update]);
       expect(fetchImpl).toHaveBeenCalledTimes(4);
       expect(
         fetchImpl.mock.calls
-          .map(([, init]) => new Headers(init?.headers).get("O-Installation-Count"))
+          .map(([, init]) => new Headers(init?.headers).get("Aurotrone-Installation-Count"))
           .filter(Boolean),
       ).toEqual(["1;20688;31", "1;20688;31"]);
       testState.applyEnv();
@@ -238,7 +238,7 @@ describe("anonymous telemetry", () => {
     let canceled = false;
     const receiver = createCountingReceiver();
     const fetchImpl = vi.fn<typeof fetch>(async (...args) =>
-      new Headers(args[1]?.headers).has("O-Installation-Count")
+      new Headers(args[1]?.headers).has("Aurotrone-Installation-Count")
         ? new Response(
             new ReadableStream({
               cancel() {
@@ -260,7 +260,7 @@ describe("anonymous telemetry", () => {
       const receiver = createCountingReceiver(() => serverDay);
       const fetchImpl = vi.fn<typeof fetch>(async (...args) => {
         const init = args[1];
-        if (new Headers(init?.headers).has("O-Installation-Count")) {
+        if (new Headers(init?.headers).has("Aurotrone-Installation-Count")) {
           if (failure === "HTTP error") {
             return new Response(null, { status: 503 });
           }
@@ -275,7 +275,7 @@ describe("anonymous telemetry", () => {
       await expect(checkUpdate({}, NOW + 50 * DAY_MS)).resolves.toEqual(update);
       expect(
         fetchImpl.mock.calls.map(([, init]) =>
-          new Headers(init?.headers).get("O-Installation-Count"),
+          new Headers(init?.headers).get("Aurotrone-Installation-Count"),
         ),
       ).toEqual([null, "1;20688;31", null, null, "1;20738;31"]);
     },
@@ -297,7 +297,7 @@ describe("anonymous telemetry", () => {
       method: "GET",
       reply: {
         json: update,
-        headers: { "O-Installation-Count": "1;20688" },
+        headers: { "Aurotrone-Installation-Count": "1;20688" },
       },
     });
     await expect(checkUpdate()).resolves.toEqual(update);
@@ -312,7 +312,7 @@ describe("anonymous telemetry", () => {
       method: "GET",
       reply: {
         json: update,
-        headers: { "O-Installation-Count": "1;20688" },
+        headers: { "Aurotrone-Installation-Count": "1;20688" },
       },
     });
     mockHttp.intercept({
@@ -334,7 +334,7 @@ describe("anonymous telemetry", () => {
     async (capability) => {
       const fetchImpl = vi.fn<typeof fetch>(async () =>
         Response.json(update, {
-          headers: capability === null ? {} : { "O-Installation-Count": capability },
+          headers: capability === null ? {} : { "Aurotrone-Installation-Count": capability },
         }),
       );
       await expect(checkUpdate({}, NOW, fetchImpl)).resolves.toEqual(update);
@@ -347,7 +347,7 @@ describe("anonymous telemetry", () => {
     const fetchImpl = vi.fn<typeof fetch>(async () =>
       Response.json(status === 200 ? { noVersion: true } : update, {
         status,
-        headers: { "O-Installation-Count": "1;20688" },
+        headers: { "Aurotrone-Installation-Count": "1;20688" },
       }),
     );
     await expect(checkUpdate({}, NOW, fetchImpl)).resolves.toBeNull();
@@ -360,7 +360,7 @@ describe("anonymous telemetry", () => {
     { config: { telemetry: { consentedAt: "2026-08-01T00:00:00Z" } }, dnt: undefined },
     { config: { telemetry: { enabled: true } }, dnt: "1" },
     { config: {}, dnt: "true" },
-  ] satisfies { config: OConfig; dnt: string | undefined }[])(
+  ] satisfies { config: AurotroneConfig; dnt: string | undefined }[])(
     "omits counts and feature inventory for declined policy %j",
     async ({ config, dnt }) => {
       if (dnt !== undefined) {
@@ -371,7 +371,7 @@ describe("anonymous telemetry", () => {
       const init = fetchImpl.mock.calls[0]?.[1];
       expect(init?.method).toBe("GET");
       expect(init?.body).toBeUndefined();
-      expect(new Headers(init?.headers).get("O-Installation-Count")).toBeNull();
+      expect(new Headers(init?.headers).get("Aurotrone-Installation-Count")).toBeNull();
       expect(readConfigMachineState(installationCountStateKey(TELEMETRY_URL))).toBeUndefined();
     },
   );
@@ -678,8 +678,8 @@ describe("anonymous telemetry", () => {
     unblock();
 
     const newerState = { lastPingAt: NOW + DAY_MS - 60_000, latestVersion: "2026.8.25" };
-    const originalRead = workerStore.runOStateWorkerOperation;
-    vi.spyOn(workerStore, "runOStateWorkerOperation").mockImplementationOnce(
+    const originalRead = workerStore.runAurotroneStateWorkerOperation;
+    vi.spyOn(workerStore, "runAurotroneStateWorkerOperation").mockImplementationOnce(
       async (...args) => {
         const snapshot = await originalRead(...args);
         writeConfigMachineState(TELEMETRY_STATE_KEY, newerState);
@@ -702,7 +702,7 @@ describe("anonymous telemetry", () => {
       url: TELEMETRY_URL,
       method: "GET",
       requestHeaders: {
-        "user-agent": `o/${VERSION} (${process.platform}; node/${process.versions.node}; ${process.arch}; gateway)`,
+        "user-agent": `aurotrone/${VERSION} (${process.platform}; node/${process.versions.node}; ${process.arch}; gateway)`,
       },
       reply: { json: update },
     });

@@ -1,11 +1,11 @@
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { castAgentMessage } from "o/plugin-sdk/test-fixtures";
+import { castAgentMessage } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { makeUserMessage } from "../../test/helpers/user-message.js";
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
-import { BUILTIN_AGENT_HARNESS_METADATA } from "../agents/harness/builtin-o-metadata.js";
+import { BUILTIN_AGENT_HARNESS_METADATA } from "../agents/harness/builtin-aurotrone-metadata.js";
 import { runAgentHarnessLifecycleAttempt } from "../agents/harness/lifecycle.js";
 import {
   createAttemptParams,
@@ -67,7 +67,7 @@ describe("user turn transcript persistence", () => {
         await cleanup();
         clearRuntimeConfigSnapshot();
       }),
-    "o-user-turn-persist-",
+    "aurotrone-user-turn-persist-",
   );
   const makeTarget = (sessionId?: string, dir = sessionDirs.make()) =>
     createSqliteTranscriptTarget({ dir, sessionId });
@@ -208,7 +208,7 @@ describe("user turn transcript persistence", () => {
       const recorders = [recorder, copied];
       requesterOrigin.senderId = "alice";
       requesterOrigin.sessionKey = "agent:main:replacement";
-      exposedMessage["__o"] = { requesterOrigin: { ...original, senderId: "alice" } };
+      exposedMessage["__aurotrone"] = { requesterOrigin: { ...original, senderId: "alice" } };
       expect(readUserTurnRequesterOrigin(recorder)).toMatchObject(original);
       expect(readUserTurnRequesterOrigin({ ...recorder })).toBeUndefined();
       expect(readUserTurnRequesterOrigin(copied)).toBeUndefined();
@@ -218,11 +218,11 @@ describe("user turn transcript persistence", () => {
           assertCurrent: () => {},
         });
         await resolvingTarget.waitBefore(staging, "staging settled before resolving its target");
-        exposedMessage["__o"] = { requesterOrigin: { ...original, senderId: "carol" } };
+        exposedMessage["__aurotrone"] = { requesterOrigin: { ...original, senderId: "carol" } };
         releaseTarget.resolve();
         expect(await staging).toBe(true);
         expect(readUserTurnRequesterOrigin(recorder)).toMatchObject(original);
-        expect(recorder.getPendingInputMessage?.()?.["__o"]?.requesterOrigin).toMatchObject(
+        expect(recorder.getPendingInputMessage?.()?.["__aurotrone"]?.requesterOrigin).toMatchObject(
           original,
         );
 
@@ -230,7 +230,7 @@ describe("user turn transcript persistence", () => {
           await copied.stageApproved!({ runId: "copied-custody", assertCurrent: () => {} }),
         ).toBe(true);
         expect(readUserTurnRequesterOrigin(copied)).toBeUndefined();
-        expect(copied.getPendingInputMessage?.()).not.toHaveProperty("__o.requesterOrigin");
+        expect(copied.getPendingInputMessage?.()).not.toHaveProperty("__aurotrone.requesterOrigin");
         await copied.persistApproved();
 
         const aggregate = createUserTurnTranscriptRecorder({
@@ -243,15 +243,15 @@ describe("user turn transcript persistence", () => {
           target,
         });
         recorders.push(aggregate);
-        expectDefined(aggregate.message, "collected message")["__o"] = {
+        expectDefined(aggregate.message, "collected message")["__aurotrone"] = {
           requesterOrigin: { ...original, senderId: "alice" },
         };
         const result = await aggregate.persistApproved();
-        expect(result?.message["__o"]?.requesterOrigin).toMatchObject(original);
+        expect(result?.message["__aurotrone"]?.requesterOrigin).toMatchObject(original);
         const messages = await readTranscriptMessages(target);
         expect(messages).toHaveLength(2);
-        expect(messages[0]).not.toHaveProperty("__o.requesterOrigin");
-        expect(messages[1]).toHaveProperty("__o.requesterOrigin", original);
+        expect(messages[0]).not.toHaveProperty("__aurotrone.requesterOrigin");
+        expect(messages[1]).toHaveProperty("__aurotrone.requesterOrigin", original);
       } finally {
         releaseTarget.resolve();
         for (const current of recorders) {
@@ -275,14 +275,14 @@ describe("user turn transcript persistence", () => {
         }),
       });
       expect(recorder.message).toMatchObject({
-        __o: { senderIsOwner: true, senderIdentity: sender.identity },
+        __aurotrone: { senderIsOwner: true, senderIdentity: sender.identity },
       });
       const resolved = await recorder.resolveMessage();
       expect(resolved).toMatchObject({
         provenance,
-        __o: { senderIsOwner: false },
+        __aurotrone: { senderIsOwner: false },
       });
-      expect(resolved).not.toHaveProperty("__o.senderIdentity");
+      expect(resolved).not.toHaveProperty("__aurotrone.senderIdentity");
     });
   });
 
@@ -310,7 +310,7 @@ describe("user turn transcript persistence", () => {
               role: "user",
               content: runtimeContent,
               provenance,
-              __o: { mirrorIdentity: "run-1:prompt" },
+              __aurotrone: { mirrorIdentity: "run-1:prompt" },
             }),
             preparedMessage: prepared,
           }),
@@ -319,7 +319,7 @@ describe("user turn transcript persistence", () => {
           content: expectedContent,
           timestamp: 123,
           provenance,
-          __o: {
+          __aurotrone: {
             mirrorIdentity: "run-1:prompt",
             senderId: "user-42",
             senderName: "Ada",
@@ -333,7 +333,7 @@ describe("user turn transcript persistence", () => {
       const blocked = castAgentMessage({
         role: "user",
         content: "[blocked]",
-        __o: { beforeAgentRunBlocked: true },
+        __aurotrone: { beforeAgentRunBlocked: true },
       });
 
       expect(
@@ -360,7 +360,7 @@ describe("user turn transcript persistence", () => {
         readModelPromptProjection({
           role: "user",
           content: "original",
-          __o: { modelPromptProjection },
+          __aurotrone: { modelPromptProjection },
         }),
       ).toThrow("update Aurotrone to a compatible version or start a new session");
     },
@@ -561,7 +561,7 @@ describe("user turn transcript persistence", () => {
         const { dir, target, recorder, persistence, admitted, mediaInput, committedEntries } =
           await startLateMedia(admittedInput, {
             beforeMessageWrite: ({ message }) =>
-              castAgentMessage({ ...message, __o: { hookOwned: true } }),
+              castAgentMessage({ ...message, __aurotrone: { hookOwned: true } }),
           });
         recorder.markRuntimePersisted(recorder.message, admitted?.admission, {
           appended: admitted?.appended === true,
@@ -598,7 +598,7 @@ describe("user turn transcript persistence", () => {
           expect.objectContaining({
             content: "describe @Ada",
             idempotencyKey: "chat-run-late:user",
-            __o: {
+            __aurotrone: {
               humanMentions: admittedInput.mentions,
               modelPromptProjection: { version: 1, text: "enriched describe @Ada" },
             },
@@ -606,7 +606,7 @@ describe("user turn transcript persistence", () => {
           expect.objectContaining({
             content: "",
             idempotencyKey: "chat-run-late:user:late-media",
-            __o: {
+            __aurotrone: {
               hookOwned: true,
               lateMedia: true,
               media: [expect.objectContaining({ path: path.join(dir, "image.png") })],
@@ -666,7 +666,7 @@ describe("user turn transcript persistence", () => {
 
       expect(recorder.getAdmissionReceipt()?.generation).toBe(initialGeneration);
       const expected = {
-        __o: {
+        __aurotrone: {
           senderId: "operator-1",
           senderName: "Operator",
           steerTargetRunId: "active-run",
@@ -687,11 +687,11 @@ describe("user turn transcript persistence", () => {
       await recorder.resolveMessage();
       await recorder.confirmSteerTargetRunIdForPersistence?.("active-run");
       const persisted = await persistUserTurnTranscript({ ...target, input });
-      expect(persisted?.message["__o"]?.steerTargetRunId).toBeUndefined();
+      expect(persisted?.message["__aurotrone"]?.steerTargetRunId).toBeUndefined();
       recorder.markRuntimePersisted(persisted?.message, persisted?.admission);
 
       const expected = {
-        __o: {
+        __aurotrone: {
           senderId: "operator-1",
           senderName: "Operator",
           steerTargetRunId: "active-run",
@@ -755,7 +755,7 @@ describe("user turn transcript persistence", () => {
         expect.objectContaining({ content: "describe this" }),
         expect.objectContaining({
           content: "resolved subtitle",
-          __o: {
+          __aurotrone: {
             lateMedia: true,
             media: [{ path: path.join(dir, "image.png"), contentType: "image/png" }],
           },

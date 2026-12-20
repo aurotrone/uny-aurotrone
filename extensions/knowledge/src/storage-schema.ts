@@ -5,7 +5,7 @@ import {
   getNodeSqliteKysely,
   runSqliteImmediateTransactionSync,
   tableExists,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 
 type SchemaStep = { version: number; apply: (db: DatabaseSync) => void };
 export type KnowledgeSchema = {

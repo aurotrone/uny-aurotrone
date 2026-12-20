@@ -1,4 +1,4 @@
-import type { Agent, AgentMessage } from "o/plugin-sdk/agent-core";
+import type { Agent, AgentMessage } from "aurotrone/plugin-sdk/agent-core";
 import { expect } from "vitest";
 import { makeTextToolResult } from "../../../test/helpers/text-tool-result.js";
 import { castAgentMessage } from "../test-helpers/agent-message-fixtures.js";
@@ -52,7 +52,7 @@ export async function applyGuardToContext(
   return await agent.transformContext?.(contextForNextCall, new AbortController().signal);
 }
 
-export function expectOTruncation(text: string): void {
+export function expectAurotroneTruncation(text: string): void {
   expect(text).toContain(CONTEXT_LIMIT_TRUNCATION_NOTICE);
   expect(text).toMatch(/\[\.\.\. \d+ chars omitted\]/);
   expect(text).not.toContain("[compacted: tool output removed to free context]");

@@ -26,7 +26,7 @@ let compactQueued: Awaited<
 >["compactEmbeddedAgentSession"];
 let sessions: typeof import("../sessions/index.js");
 let accessor: typeof import("../../config/sessions/session-accessor.js");
-let databases: typeof import("../../state/o-agent-db.js");
+let databases: typeof import("../../state/aurotrone-agent-db.js");
 let streamResolution: typeof import("./stream-resolution.js");
 let accounting: typeof import("./run/compaction-accounting-bridge.js");
 let compactionHooks: typeof CompactionHooks;
@@ -34,8 +34,8 @@ let configRuntime: typeof ConfigRuntime;
 let requestBudgets: typeof import("../sessions/compaction/request-budget.js");
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await databases.closeOAgentDatabasesAsync();
-    databases.closeOAgentDatabasesForTest();
+    await databases.closeAurotroneAgentDatabasesAsync();
+    databases.closeAurotroneAgentDatabasesForTest();
     configRuntime.clearRuntimeConfigSnapshot();
     cleanup();
   }),
@@ -68,7 +68,7 @@ beforeAll(async () => {
     import("../../context-engine/delegate.js"),
     import("../sessions/index.js"),
     import("../../config/sessions/session-accessor.js"),
-    import("../../state/o-agent-db.js"),
+    import("../../state/aurotrone-agent-db.js"),
     import("./stream-resolution.js"),
     import("./run/compaction-accounting-bridge.js"),
     import("./compaction-hooks.js"),
@@ -78,7 +78,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  workspaceDir = tempDirs.make("o-compaction-delegate-");
+  workspaceDir = tempDirs.make("aurotrone-compaction-delegate-");
   resetCompactHooksHarnessMocks(workspaceDir);
   const actualScope =
     await vi.importActual<typeof import("../agent-scope.js")>("../agent-scope.js");
@@ -212,8 +212,8 @@ describe("direct compactor through the context-engine delegate", () => {
         expect(hookRunner.runBeforeCompaction).not.toHaveBeenCalled();
         expect(hookRunner.runAfterCompaction).not.toHaveBeenCalled();
         expect(fixture.recordCompaction).not.toHaveBeenCalled();
-        await databases.closeOAgentDatabasesAsync();
-        databases.closeOAgentDatabasesForTest();
+        await databases.closeAurotroneAgentDatabasesAsync();
+        databases.closeAurotroneAgentDatabasesForTest();
         expect(sessions.SessionManager.open(fixture.target).getEntries()).toEqual(
           fixture.originalEntries,
         );
@@ -290,8 +290,8 @@ describe("direct compactor through the context-engine delegate", () => {
     expect(fixture.stream).not.toHaveBeenCalled();
     expect(resolveModelMock).not.toHaveBeenCalled();
     expect(hookRunner.runBeforeCompaction).not.toHaveBeenCalled();
-    await databases.closeOAgentDatabasesAsync();
-    databases.closeOAgentDatabasesForTest();
+    await databases.closeAurotroneAgentDatabasesAsync();
+    databases.closeAurotroneAgentDatabasesForTest();
     expect(sessions.SessionManager.open(fixture.target).getEntries()).toEqual(
       fixture.originalEntries,
     );

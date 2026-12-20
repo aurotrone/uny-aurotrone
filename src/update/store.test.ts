@@ -27,7 +27,7 @@ afterEach(async () => {
   }
 });
 async function prefix() {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-store-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-store-"));
   directories.push(dir);
   return dir;
 }
@@ -271,7 +271,7 @@ it("publishes the prepared tree by rename and replaces only an unstarted trial",
   const input = {
     runId: "trial",
     target: path.relative(dir, releaseRoot),
-    previous: "releases/old/o",
+    previous: "releases/old/aurotrone",
     version: "2.0.0",
   };
   const trial = await createTrialPending(input, dir);

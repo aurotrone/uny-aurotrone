@@ -6,8 +6,8 @@ import {
   type DecisionBatchV2,
   type DecisionProviderContextV2,
   type ProviderDecisionOutcomeV2,
-} from "o/plugin-sdk/decisions";
-import { evaluateDecisionHttp } from "o/plugin-sdk/decisions-http-runtime";
+} from "aurotrone/plugin-sdk/decisions";
+import { evaluateDecisionHttp } from "aurotrone/plugin-sdk/decisions-http-runtime";
 
 export async function evaluatePerplexityDecision(
   batch: DecisionBatchV2,

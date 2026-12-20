@@ -7,11 +7,11 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { listAgentEntriesWithSource, readAgentRosterProperty } from "../agents/agent-roster.js";
 import { resolveConfiguredProviderFallback } from "../agents/configured-provider-fallback.js";
 import { splitTrailingAuthProfile } from "../agents/model-ref-profile.js";
-import type { OConfigWithLegacyRoster } from "./legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "./legacy.roster.js";
 import { resolveAgentModelPrimaryValue } from "./model-input.js";
 import { getConfigResolutionFacts } from "./resolution-facts.js";
 import type { AgentModelConfig } from "./types.agents-shared.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 export function hasUtilityModelSeparationMigrationMarker(raw: unknown): boolean {
   return (
@@ -24,7 +24,7 @@ export function hasUtilityModelSeparationMigrationMarker(raw: unknown): boolean 
 
 export const LEGACY_IMPLICIT_PRIMARY_MODEL_REF = "openai/gpt-6-astra";
 
-export function resolveLegacyImplicitPrimaryModelRef(cfg: OConfig): string {
+export function resolveLegacyImplicitPrimaryModelRef(cfg: AurotroneConfig): string {
   const legacyModelId = LEGACY_IMPLICIT_PRIMARY_MODEL_REF.slice("openai/".length);
   const listsLegacyDefault = findNormalizedProviderValue(
     cfg.models?.providers,
@@ -90,7 +90,7 @@ function withPrimary(model: AgentModelConfig | undefined, primary: string): Agen
   return { ...(isRecord(model) ? model : {}), primary };
 }
 
-function hasCatalogRoute(config: OConfig, primary: string): boolean {
+function hasCatalogRoute(config: AurotroneConfig, primary: string): boolean {
   return Object.entries(config.models?.providers ?? {}).some(
     ([provider, value]) =>
       Array.isArray(value?.models) &&
@@ -102,7 +102,7 @@ function hasCatalogRoute(config: OConfig, primary: string): boolean {
   );
 }
 
-function canPinLegacyPrimary(previous: OConfig, primary: string): boolean {
+function canPinLegacyPrimary(previous: AurotroneConfig, primary: string): boolean {
   if (
     getConfigResolutionFacts(previous) !== null ||
     primary.includes("${") ||
@@ -117,8 +117,8 @@ function canPinLegacyPrimary(previous: OConfig, primary: string): boolean {
   );
 }
 
-function deferSeparation(cfg: OConfigWithLegacyRoster): {
-  config: OConfigWithLegacyRoster;
+function deferSeparation(cfg: AurotroneConfigWithLegacyRoster): {
+  config: AurotroneConfigWithLegacyRoster;
   changes: string[];
 } {
   if (!hasUtilityModelSeparationMigrationMarker(cfg)) {
@@ -130,16 +130,16 @@ function deferSeparation(cfg: OConfigWithLegacyRoster): {
 }
 
 export function materializeUtilityModelSeparation(
-  cfg: OConfigWithLegacyRoster,
+  cfg: AurotroneConfigWithLegacyRoster,
   previousConfig: unknown = cfg,
-): { config: OConfigWithLegacyRoster; changes: string[] } {
+): { config: AurotroneConfigWithLegacyRoster; changes: string[] } {
   if (!canMaterialize(cfg)) {
     return { config: cfg, changes: [] };
   }
   let config = cfg;
   const changes: string[] = [];
   if (isRecord(previousConfig) && !hasUtilityModelSeparationMigrationMarker(previousConfig)) {
-    const previous: OConfigWithLegacyRoster = previousConfig;
+    const previous: AurotroneConfigWithLegacyRoster = previousConfig;
     if (!canMaterialize(previous)) {
       return { config: cfg, changes: [] };
     }
@@ -254,7 +254,7 @@ export function materializeUtilityModelSeparation(
   return { config, changes };
 }
 
-export function resolveUtilityModelSeparationError(config: OConfig): string | undefined {
+export function resolveUtilityModelSeparationError(config: AurotroneConfig): string | undefined {
   if (hasUtilityModelSeparationMigrationMarker(config)) {
     return undefined;
   }

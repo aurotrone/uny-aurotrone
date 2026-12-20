@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { MSTeamsConfig, OConfig } from "../runtime-api.js";
+import type { MSTeamsConfig, AurotroneConfig } from "../runtime-api.js";
 import { resolveMSTeamsAccountConfig } from "./accounts.js";
 import { msteamsSetupWizard } from "./setup-surface.js";
 
@@ -14,7 +14,7 @@ vi.mock("./resolve-allowlist.js", async (importOriginal) => ({
   resolveMSTeamsUserAllowlist,
 }));
 
-function teamsConfig(msteams: MSTeamsConfig): OConfig {
+function teamsConfig(msteams: MSTeamsConfig): AurotroneConfig {
   return { channels: { msteams } };
 }
 

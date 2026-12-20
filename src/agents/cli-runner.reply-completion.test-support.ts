@@ -7,7 +7,7 @@ import type { ChannelPlugin } from "../channels/plugins/types.public.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import type { SessionEntry } from "../config/sessions.js";
 import type { SessionTranscriptRuntimeTarget } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { markMcpLoopbackToolCallStarted } from "../gateway/mcp-http.loopback-runtime.js";
 import type { RunExit } from "../process/supervisor/types.js";
 import { readAssistantDisplayContent } from "../shared/assistant-display-content.js";
@@ -81,7 +81,7 @@ export function registerCliReplyCompletionTests({
     const { dir } = createSessionFixture({ sessionKey });
     const mediaUrl = path.join(dir, "report.pdf");
     fs.writeFileSync(mediaUrl, "%PDF-1.4\nsynthetic report\n%%EOF");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         whatsapp: {
           accounts: { default: { authDir: path.join(dir, "auth") } },
@@ -269,7 +269,7 @@ export function registerCliReplyCompletionTests({
         runId: "run-delivered-interruption",
       });
       context.reusableCliSession = { mode: "reuse", sessionId: "retained-cli-session" };
-      context.AurotroneHistoryPrompt = "Earlier conversation history";
+      context.openAuroHistoryPrompt = "Earlier conversation history";
       const binding = { sessionId: "retained-cli-session", resumeCheckpointId: "prior-answer" };
       const entry: SessionEntry = {
         sessionId: "s1",
@@ -378,7 +378,7 @@ export function registerCliReplyCompletionTests({
   it("does not mistake internal CLI WebChat progress for a final result", async () => {
     const sessionKey = "agent:main:webchat:dm:cli-internal-source";
     const { dir, sessionTarget } = createSessionFixture({ sessionKey });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { entries: { main: { workspace: dir } } },
     };
     setRuntimeConfigSnapshot(config);
@@ -434,7 +434,7 @@ export function registerCliReplyCompletionTests({
   it("ends a Control UI child-result turn at its final message-tool answer", async () => {
     const sessionKey = "agent:main:dashboard:cli-child-result";
     const { dir, sessionTarget } = createSessionFixture({ sessionKey });
-    const config: OConfig = { agents: { entries: { main: { workspace: dir } } } };
+    const config: AurotroneConfig = { agents: { entries: { main: { workspace: dir } } } };
     setRuntimeConfigSnapshot(config);
     const inputProvenance = {
       kind: "inter_session" as const,
@@ -493,7 +493,7 @@ export function registerCliReplyCompletionTests({
   it("keeps the final answer after WebChat progress in message_tool_only", async () => {
     const sessionKey = "agent:main:main";
     const { dir, sessionTarget } = createSessionFixture({ sessionKey });
-    const config: OConfig = { agents: { entries: { main: { workspace: dir } } } };
+    const config: AurotroneConfig = { agents: { entries: { main: { workspace: dir } } } };
     setRuntimeConfigSnapshot(config);
     const context = createContext({
       sessionKey,

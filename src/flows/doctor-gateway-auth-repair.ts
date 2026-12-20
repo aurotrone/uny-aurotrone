@@ -59,13 +59,13 @@ export async function checkGatewayAuthRepairPending(
   if (source !== "store") {
     return decide();
   }
-  const [{ decideDoctorPendingFromLiveStores }, { resolveOStateSqlitePath }] =
+  const [{ decideDoctorPendingFromLiveStores }, { resolveAurotroneStateSqlitePath }] =
     await Promise.all([
       import("../commands/doctor-live-store-pending.js"),
-      import("../state/o-state-db.paths.js"),
+      import("../state/aurotrone-state-db.paths.js"),
     ]);
   return decideDoctorPendingFromLiveStores(
-    [resolveOStateSqlitePath(ctx.env ?? process.env)],
+    [resolveAurotroneStateSqlitePath(ctx.env ?? process.env)],
     decide,
   );
 }
@@ -96,8 +96,8 @@ export async function runGatewayAuthHealth(ctx: DoctorHealthFlowContext): Promis
       const { readSecretStoreValue, writeSecretStoreEntry } =
         await import("../secrets/store/secret-store.js");
       const { createVerifiedSqliteSnapshot } = await import("../infra/sqlite-snapshot.js");
-      const { resolveOStateSqlitePath } =
-        await import("../state/o-state-db.paths.js");
+      const { resolveAurotroneStateSqlitePath } =
+        await import("../state/aurotrone-state-db.paths.js");
       const { randomToken } = await import("../commands/onboard-helpers.js");
       const database = { env: ctx.env ?? process.env };
       const entry = { scope: { kind: "team" as const }, name: gatewayTokenRef.id, database };
@@ -110,7 +110,7 @@ export async function runGatewayAuthHealth(ctx: DoctorHealthFlowContext): Promis
           );
           return;
         }
-        const databasePath = resolveOStateSqlitePath(database.env);
+        const databasePath = resolveAurotroneStateSqlitePath(database.env);
         const backup = await createVerifiedSqliteSnapshot({
           sourcePath: databasePath,
           targetPath: `${databasePath}.doctor-gateway-token.${randomUUID()}.bak`,

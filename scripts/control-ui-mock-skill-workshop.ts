@@ -396,8 +396,8 @@ function buildSkillWorkshopMocks(baseTime: number): SkillWorkshopMockSeed {
 }
 
 function installSkillWorkshopMock(seed: SkillWorkshopMockSeed): void {
-  const gateway = (window as Window & { oControlUiE2eGateway?: ControlUiMockGateway })
-    .oControlUiE2eGateway;
+  const gateway = (window as Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway })
+    .aurotroneControlUiE2eGateway;
   if (!gateway) {
     return;
   }

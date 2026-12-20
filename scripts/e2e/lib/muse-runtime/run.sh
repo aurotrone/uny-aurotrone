@@ -3,9 +3,9 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 MODE="${1:?expected deterministic, consent or live}"
-IMAGE_NAME="$(docker_e2e_resolve_image o-muse-e2e AUROTRONE_MUSE_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image aurotrone-muse-e2e AUROTRONE_MUSE_E2E_IMAGE)"
 PACKAGE_TGZ="${AUROTRONE_CURRENT_PACKAGE_TGZ:-}"
-CONTAINER="o-muse-${MODE}-$$"
+CONTAINER="aurotrone-muse-${MODE}-$$"
 cleanup() {
   docker_e2e_docker_cmd rm -f "$CONTAINER" >/dev/null 2>&1 || true
   if [ -n "$PACKAGE_TGZ" ]; then docker_e2e_cleanup_package_tgz "$PACKAGE_TGZ"; fi
@@ -44,6 +44,6 @@ docker_e2e_docker_run_cmd exec "$CONTAINER" bash -c '
   export PATH="$HOME/.npm-global/bin:$HOME/.local/bin:$PATH"
   if [ "$1" = live ] && [ "$AUROTRONE_MUSE_LIVE_AUTH" = device ]; then unset META_API_KEY; fi
   if [ "$1" != live ]; then export META_API_KEY=fixture-meta-key; fi
-  root="$(npm root -g)/o"
+  root="$(npm root -g)/aurotrone"
   node scripts/e2e/lib/muse-runtime/"$1".mjs "$root"
 ' bash "$MODE"

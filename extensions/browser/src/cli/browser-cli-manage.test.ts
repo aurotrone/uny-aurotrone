@@ -1,4 +1,4 @@
-import { AsyncWorkScope } from "o/plugin-sdk/concurrency-runtime";
+import { AsyncWorkScope } from "aurotrone/plugin-sdk/concurrency-runtime";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { BrowserStatus, ProfileStatus } from "../browser/client.js";
 import {

@@ -126,7 +126,7 @@ describe("candidate-owned publish consumer chain", () => {
     const selected = f.plan.children.find((child) => child.key === "normalCi");
     assert(selected);
     const originalJobs = await f.client.getRunAttemptJobs(selected.runId);
-    const gate = originalJobs.find((job) => job.name === "o/ci-gate");
+    const gate = originalJobs.find((job) => job.name === "aurotrone/ci-gate");
     assert(gate);
     const jobs = [
       ...originalJobs,
@@ -167,7 +167,7 @@ describe("candidate-owned publish consumer chain", () => {
         if (path === "scripts/lib/release-validation-waivers.json") {
           expect(sha).toBe(f.q);
           return JSON.stringify({
-            schema: "o.release-validation-waivers/v1",
+            schema: "aurotrone.release-validation-waivers/v1",
             waivers: grants,
           });
         }
@@ -222,7 +222,7 @@ describe("candidate-owned publish consumer chain", () => {
       ...f.client,
       getWorkflowSource: (sha: string, path?: string) =>
         path === "scripts/lib/release-validation-waivers.json"
-          ? JSON.stringify({ schema: "o.release-validation-waivers/v1", waivers })
+          ? JSON.stringify({ schema: "aurotrone.release-validation-waivers/v1", waivers })
           : f.client.getWorkflowSource(sha, path),
     };
     const result = await validateReleaseRunEvidence(verifier(f), client);
@@ -271,7 +271,7 @@ describe("candidate-owned publish consumer chain", () => {
     const version = "2099.1.1-beta.1";
     const changedPaths = promotion
       ? ["package.json", "extensions/discord/package.json", "docs/plugins/plugin-inventory.md"]
-      : [`CHANGELOG/${version.split("-")[0]}.md`, `CHANGELOG.md${version.split("-")[0]}.md`];
+      : [`CHANGELOG/${version.split("-")[0]}.md`, `CHANGELOG/records/${version.split("-")[0]}.md`];
     const root = candidatePublicationFixture({
       candidateVersion: version,
       preflightFirst: scenario.includes("preflight-first root"),
@@ -283,7 +283,7 @@ describe("candidate-owned publish consumer chain", () => {
       const child = root.plan.children.find((entry) => entry.key === "normalCi");
       assert(child);
       const originalJobs = await root.client.getRunAttemptJobs(child.runId);
-      const gate = originalJobs.find((job) => job.name === "o/ci-gate");
+      const gate = originalJobs.find((job) => job.name === "aurotrone/ci-gate");
       assert(gate);
       const jobs = [
         ...originalJobs,
@@ -328,7 +328,7 @@ describe("candidate-owned publish consumer chain", () => {
         }),
         getWorkflowSource: (sha: string, path?: string) =>
           path === "scripts/lib/release-validation-waivers.json"
-            ? JSON.stringify({ schema: "o.release-validation-waivers/v1", waivers: grants })
+            ? JSON.stringify({ schema: "aurotrone.release-validation-waivers/v1", waivers: grants })
             : original.getWorkflowSource(sha, path),
       };
     }
@@ -514,8 +514,8 @@ describe("candidate-owned publish consumer chain", () => {
           status: "ahead",
           merge_base_commit: { sha: root.q },
           files: [
-            { filename: "CHANGELOG.md", status: "modified" },
-            { filename: "CHANGELOG.md2026.8.28.md", status: "modified" },
+            { filename: "CHANGELOG/2026.8.28.md", status: "modified" },
+            { filename: "CHANGELOG/records/2026.8.28.md", status: "modified" },
           ],
         }),
         compareCommitLineage: (base: string, head: string) => {
@@ -792,7 +792,7 @@ describe("candidate-owned publish consumer chain", () => {
                 ? {
                     peerDependencies: { aurotrone: ">=" + version },
                     aurotrone: {
-                      build: { oVersion: version },
+                      build: { aurotroneVersion: version },
                       compat: { pluginApi: ">=" + version },
                     },
                   }
@@ -889,7 +889,7 @@ describe("candidate-owned publish consumer chain", () => {
     expect(readFileSync(join(outputDir, "preflight-manifest.json"), "utf8")).toBe(
       f.npmManifestBytes,
     );
-    expect(readFileSync(join(outputDir, "o.tgz"), "utf8")).toBe(f.npmBytes);
+    expect(readFileSync(join(outputDir, "aurotrone.tgz"), "utf8")).toBe(f.npmBytes);
     validateDockerReleaseManifest(f.docker, {
       repository: f.repository,
       sourceSha: f.q,

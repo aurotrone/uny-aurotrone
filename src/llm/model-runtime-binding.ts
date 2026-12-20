@@ -1,7 +1,7 @@
 import type { LlmRuntime } from "@aurotrone/ai";
 import type { Model } from "./types.js";
 
-const MODEL_LLM_RUNTIME = Symbol("o.modelLlmRuntime");
+const MODEL_LLM_RUNTIME = Symbol("aurotrone.modelLlmRuntime");
 const streamLlmRuntimes = new WeakMap<object, LlmRuntime>();
 
 type ModelCompletionOwner = {

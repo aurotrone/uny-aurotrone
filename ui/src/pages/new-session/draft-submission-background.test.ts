@@ -9,7 +9,7 @@ afterEach(resetSubmissionMocks);
 
 function nativeBackgroundFixture(options: Parameters<typeof createDraftFixture>[0] = {}) {
   const postMessage = vi.fn();
-  vi.stubGlobal("webkit", { messageHandlers: { oNotifications: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneNotifications: { postMessage } } });
   const nativeNotifications = createNativeNotificationsCapability();
   const fixture = createDraftFixture(options);
   Object.assign(fixture.context, { nativeNotifications, basePath: "" });

@@ -20,6 +20,6 @@ writeJson(path.join(root, ".claude-plugin", "marketplace.json"), {
 writeJson(path.join(process.env.HOME, ".claude", "plugins", "known_marketplaces.json"), {
   [alias]: {
     installLocation: root,
-    source: { type: "github", repo: "o/release-fixture-marketplace" },
+    source: { type: "github", repo: "aurotrone/release-fixture-marketplace" },
   },
 });

@@ -1,4 +1,4 @@
-import { translateControlUiMessage } from "o/plugin-sdk/control-ui";
+import { translateControlUiMessage } from "aurotrone/plugin-sdk/control-ui";
 import { messages } from "./locales.js";
 
 let locale = (): string => "en";

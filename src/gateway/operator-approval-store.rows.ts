@@ -4,7 +4,7 @@ import { validateApprovalPresentation } from "../../packages/gateway-protocol/sr
 import { isWellFormedApprovalId } from "../../packages/gateway-protocol/src/schema/approval-id.js";
 import type { ApprovalPresentation } from "../../packages/gateway-protocol/src/schema/approvals.js";
 import { buildApprovalResolutionRef } from "../infra/approval-resolution-ref.js";
-import { getOStateFeatureSchemaSql } from "../state/o-state-feature-schema.js";
+import { getAurotroneStateFeatureSchemaSql } from "../state/aurotrone-state-feature-schema.js";
 import type {
   NewOperatorApproval,
   OperatorApprovalDecision,
@@ -50,7 +50,7 @@ export function parseOperatorApprovalKind(value: string): OperatorApprovalKind |
   return value === "exec" || value === "plugin" || value === "system-agent" ? value : null;
 }
 
-export const OPERATOR_APPROVAL_EXECUTION_IDENTITY_SCHEMA_SQL = getOStateFeatureSchemaSql(
+export const OPERATOR_APPROVAL_EXECUTION_IDENTITY_SCHEMA_SQL = getAurotroneStateFeatureSchemaSql(
   "operator_approval_execution_identities",
 );
 

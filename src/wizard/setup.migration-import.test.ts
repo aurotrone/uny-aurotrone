@@ -26,7 +26,7 @@ describe("setup migration import freshness", () => {
   const tempRoots = useAutoCleanupTempDirTracker(afterEach);
 
   it("allows first-launch security and telemetry consent before import", async () => {
-    const root = tempRoots.make("o-setup-migration-");
+    const root = tempRoots.make("aurotrone-setup-migration-");
     const result = await inspectSetupMigrationFreshness({
       baseConfig: {
         wizard: { securityAcknowledgedAt: "2026-06-30T00:00:00.000Z" },
@@ -55,7 +55,7 @@ describe("setup migration import freshness", () => {
   });
 
   it("binds source symlink contents while keeping target snapshots scoped to the link", async () => {
-    const root = tempRoots.make("o-setup-migration-");
+    const root = tempRoots.make("aurotrone-setup-migration-");
     const source = path.join(root, "source");
     const workspaceDir = path.join(root, "workspace");
     await writeFile(path.join(source, "memory.md"), "before\n");
@@ -79,7 +79,7 @@ describe("setup migration import freshness", () => {
   });
 
   it("rejects other wizard config during import freshness checks", async () => {
-    const root = tempRoots.make("o-setup-migration-");
+    const root = tempRoots.make("aurotrone-setup-migration-");
     const result = await inspectSetupMigrationFreshness({
       baseConfig: {
         wizard: {
@@ -96,7 +96,7 @@ describe("setup migration import freshness", () => {
   });
 
   it("rejects existing config, workspace files, credentials, sessions, and agents", async () => {
-    const root = tempRoots.make("o-setup-migration-");
+    const root = tempRoots.make("aurotrone-setup-migration-");
     const stateDir = path.join(root, "state");
     const workspaceDir = path.join(root, "workspace");
     await writeFile(path.join(workspaceDir, "MEMORY.md"), "existing memory\n");

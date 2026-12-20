@@ -8,7 +8,7 @@ import {
   transformConfigFileWithRetry,
   withConfigMutationExclusive,
 } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { readAgentDeletionJournalForCreation } from "../state/agent-deletion-journal.read.js";
@@ -24,7 +24,7 @@ type TeamResult =
       coordinatorId: string;
       ambientOwnerId: string;
       agents: CreateAgentSuccess[];
-      config: OConfig;
+      config: AurotroneConfig;
       configHash?: string;
     }
   | { status: "error"; message: string; retainedAgents?: CreateAgentSuccess[] };

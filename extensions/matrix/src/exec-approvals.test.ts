@@ -1,12 +1,12 @@
 import path from "node:path";
-import type { ExecApprovalRequest } from "o/plugin-sdk/approval-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { ExecApprovalRequest } from "aurotrone/plugin-sdk/approval-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   normalizeSessionDeliveryState,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { closeOAgentDatabasesAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { closeAurotroneAgentDatabasesAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, describe, expect, it } from "vitest";
 import { matrixApprovalCapability as capability } from "./approval-native.js";
 import {
@@ -21,11 +21,11 @@ import type { MatrixAccountConfig } from "./types.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterAll(async () => {
-    await closeOAgentDatabasesAsync(sessionRoot);
+    await closeAurotroneAgentDatabasesAsync(sessionRoot);
     cleanup();
   });
 });
-const sessionRoot = tempDirs.make("o-matrix-exec-approvals-");
+const sessionRoot = tempDirs.make("aurotrone-matrix-exec-approvals-");
 const enabled = { enabled: true, approvers: ["@owner:example.org"] };
 const context = { accountId: "default", action: "approve" as const };
 const account = (
@@ -40,11 +40,11 @@ const account = (
 function config(
   execApprovals?: MatrixAccountConfig["execApprovals"],
   allowFrom?: string[],
-): OConfig {
+): AurotroneConfig {
   const matrix = account("default", { execApprovals, ...(allowFrom ? { dm: { allowFrom } } : {}) });
-  return { channels: { matrix } } as OConfig;
+  return { channels: { matrix } } as AurotroneConfig;
 }
-function multiConfig(store?: string, ops: Partial<MatrixAccountConfig> = {}): OConfig {
+function multiConfig(store?: string, ops: Partial<MatrixAccountConfig> = {}): AurotroneConfig {
   const accounts = {
     default: account("default", { execApprovals: enabled }),
     ops: account("ops", { ...ops, execApprovals: enabled }),
@@ -52,7 +52,7 @@ function multiConfig(store?: string, ops: Partial<MatrixAccountConfig> = {}): OC
   return {
     channels: { matrix: { accounts } },
     ...(store ? { session: { store } } : {}),
-  } as OConfig;
+  } as AurotroneConfig;
 }
 const makeRequest = <T>(request: T, id: string) => ({
   id,
@@ -74,7 +74,7 @@ function channelRequest(id: string, overrides: Partial<ExecApprovalRequest["requ
   );
 }
 async function expectEligibility(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   request: ExecApprovalRequest,
   defaultEnabled: boolean,
 ) {
@@ -82,7 +82,7 @@ async function expectEligibility(
   expect(await check("default")).toBe(defaultEnabled);
   expect(await check("ops")).toBe(!defaultEnabled);
 }
-const authorization = (cfg: OConfig, ...senders: string[]) =>
+const authorization = (cfg: AurotroneConfig, ...senders: string[]) =>
   senders.map((senderId) => isAuthorized({ cfg, senderId }));
 
 describe("matrix exec approvals", () => {

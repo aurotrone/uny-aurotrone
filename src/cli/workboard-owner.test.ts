@@ -6,7 +6,7 @@ import { expect, it, vi } from "vitest";
 import { readActiveGatewayLockIdentity } from "../infra/gateway-lock.js";
 import { createTestPluginApi } from "../plugin-sdk/plugin-test-api.js";
 import { createPluginRuntimeMock } from "../plugin-sdk/test-helpers/plugin-runtime-mock.js";
-import type { OPluginApi } from "../plugins/plugin-api.types.js";
+import type { AurotronePluginApi } from "../plugins/plugin-api.types.js";
 import {
   loadBundledPluginFacade,
   resolveBundledPluginPublicModulePath,
@@ -17,14 +17,14 @@ const { invoke, transport: ownerTransport } = fixture;
 const facade = { pluginId: "workboard", artifactBasename: "index.js" };
 const runtimeSource = resolveBundledPluginPublicModulePath(facade);
 const { default: workboard } = await loadBundledPluginFacade<{
-  default: { register(api: OPluginApi): void };
+  default: { register(api: AurotronePluginApi): void };
 }>(facade);
 const { registerWorkboardGatewayMethods } = await loadBundledPluginFacade<{
-  registerWorkboardGatewayMethods: (params: { api: OPluginApi }) => void;
+  registerWorkboardGatewayMethods: (params: { api: AurotronePluginApi }) => void;
 }>({ pluginId: "workboard", artifactBasename: "runtime-api.js" });
 async function createProgram() {
   const program = new Command().exitOverride();
-  const registerCli = vi.fn<OPluginApi["registerCli"]>();
+  const registerCli = vi.fn<AurotronePluginApi["registerCli"]>();
   const api = createTestPluginApi({
     registrationMode: "cli-metadata",
     runtimeSource,
@@ -42,7 +42,7 @@ async function expectCards(...expected: Record<string, unknown>[]) {
   expect(cards).toEqual(expected.map((card) => expect.objectContaining(card)));
   return cards;
 }
-async function startOwner(runtime: OPluginApi["runtime"] = createPluginRuntimeMock()) {
+async function startOwner(runtime: AurotronePluginApi["runtime"] = createPluginRuntimeMock()) {
   await fixture.startOwner();
   registerWorkboardGatewayMethods({
     api: createTestPluginApi({

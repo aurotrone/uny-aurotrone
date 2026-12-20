@@ -13,7 +13,7 @@ import { parseArgs } from "node:util";
 import { MessageChannel } from "node:worker_threads";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { SqliteTranscriptSnapshotState } from "../../src/config/sessions/session-accessor.sqlite-read.js";
-import type { AgentWorkerOperationContext } from "../../src/state/o-agent-operation-context.js";
+import type { AgentWorkerOperationContext } from "../../src/state/aurotrone-agent-operation-context.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -58,8 +58,8 @@ const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snap
 setRuntimeConfigSnapshot({
   logging: { level: "silent", consoleLevel: "silent", file: path.join(root, "run.log") },
 });
-const agent = await import("../../src/state/o-agent-db.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+const agent = await import("../../src/state/aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
 const { replaceSessionEntryInDatabase } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-mutation.js");
 const { replaceSqliteTranscriptEventsInTransaction } =
@@ -100,14 +100,14 @@ const { port1, port2 } = new MessageChannel();
 try {
   await runWithSqliteWorkerStateContext({ environment: env }, async () => {
     const options = { agentId: "main", env, path: path.join(root, "agent.sqlite") };
-    const database = agent.openOAgentDatabase(options);
+    const database = agent.openAurotroneAgentDatabase(options);
     const scope = (sessionId: string) => ({
       agentId: "main",
       path: database.path,
       sessionKey: `agent:main:${sessionId}`,
       sessionId,
     });
-    agent.runOAgentWriteTransaction(() => {
+    agent.runAurotroneAgentWriteTransaction(() => {
       for (let index = 0; index < sessions; index++) {
         replaceSessionEntryInDatabase(database, scope(`background-${index}`).sessionKey, {
           sessionId: `background-${index}`,
@@ -134,7 +134,7 @@ try {
     );
     for (const length of lengths) {
       const target = scope(`history-${length}`);
-      agent.runOAgentWriteTransaction(() => {
+      agent.runAurotroneAgentWriteTransaction(() => {
         replaceSessionEntryInDatabase(database, target.sessionKey, {
           sessionId: target.sessionId,
           updatedAt: 1,
@@ -240,7 +240,7 @@ try {
         entry.durationMs += value.durationMs;
         sql.set(value.sql, entry);
       };
-      const statements = channel("o.database.statement");
+      const statements = channel("aurotrone.database.statement");
       statements.subscribe(observe);
       const stop = startSqliteStatementTiming();
       try {
@@ -384,7 +384,7 @@ try {
             open: () => database,
             admit() {},
             writeTransaction(operationLabel, _owner, write) {
-              return agent.runOAgentWriteTransaction(
+              return agent.runAurotroneAgentWriteTransaction(
                 () => {
                   const before = performance.now();
                   try {
@@ -476,7 +476,7 @@ try {
 } finally {
   port1.close();
   port2.close();
-  await agent.closeOAgentDatabasesAsync(root);
-  await closeOStateDatabaseAsync();
+  await agent.closeAurotroneAgentDatabasesAsync(root);
+  await closeAurotroneStateDatabaseAsync();
   await rm(root, { recursive: true, force: true });
 }

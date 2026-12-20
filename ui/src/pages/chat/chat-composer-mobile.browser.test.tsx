@@ -162,7 +162,7 @@ it("keeps attachment chips at the editing inset in the one-line mobile composer"
     mobileComposer: true,
     draft: "",
     attachments: [
-      { id: "diagnostics", fileName: "o-diagnostics.txt", mimeType: "text/plain" },
+      { id: "diagnostics", fileName: "aurotrone-diagnostics.txt", mimeType: "text/plain" },
     ],
   });
   document.body.append(container);

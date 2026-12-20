@@ -22,11 +22,11 @@ import {
   type SessionTranscriptUpdate,
 } from "../sessions/transcript-events.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { persistInternalSourceReply } from "./internal-source-reply-persistence.js";
 import {
   MANAGED_OUTGOING_IMAGE_ARTIFACT_ID_PREFIX,
@@ -42,7 +42,7 @@ import { managedImageRecordReadOperations } from "./managed-image-record-store.k
 const TINY_PNG_BASE64 =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9ZQmcAAAAASUVORK5CYII=";
 
-async function createSourceReplyFixture(state: OTestState) {
+async function createSourceReplyFixture(state: AurotroneTestState) {
   setRuntimeConfigSnapshot({});
   const sessionKey = "agent:main:webchat:dm:partial-promotion";
   const sessionId = "partial-promotion-session";
@@ -64,7 +64,7 @@ async function createSourceReplyFixture(state: OTestState) {
     imagePaths.map((file) => fs.writeFile(file, Buffer.from(TINY_PNG_BASE64, "base64"))),
   );
   await replaceSessionEntry(scope, entry);
-  const database = openOStateDatabase({
+  const database = openAurotroneStateDatabase({
     env: { ...process.env, AUROTRONE_STATE_DIR: state.stateDir },
   });
   const records = () => listManagedImageRecordEntries({ stateDir: state.stateDir, sessionKey });
@@ -194,8 +194,8 @@ async function createSourceReplyFixture(state: OTestState) {
 type Fixture = Awaited<ReturnType<typeof createSourceReplyFixture>>;
 type Records = Awaited<ReturnType<Fixture["records"]>>;
 
-function withFixture(run: (fixture: Fixture, state: OTestState) => Promise<void>) {
-  return withOTestState({ layout: "state-only", prefix: "source-reply-" }, async (state) => {
+function withFixture(run: (fixture: Fixture, state: AurotroneTestState) => Promise<void>) {
+  return withAurotroneTestState({ layout: "state-only", prefix: "source-reply-" }, async (state) => {
     await using fixture = await createSourceReplyFixture(state);
     await run(fixture, state);
   });
@@ -276,7 +276,7 @@ it.each(["partial-promotion", "owned-drain", "canonical-key", "text-only"] as co
       const events = await readEvents();
       const assistant = onlyAssistant(events);
       expect(readTranscriptEventMessage(assistant)).toMatchObject({
-        __o: { runId: "original-run" },
+        __aurotrone: { runId: "original-run" },
       });
       const messageId = readTranscriptEventId(assistant);
       const originalIds = (await readRecords()).map(({ record }) => record.attachmentId).toSorted();

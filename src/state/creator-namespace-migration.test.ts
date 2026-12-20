@@ -6,28 +6,28 @@ import { makeCronJob } from "../cron/delivery.test-helpers.js";
 import { loadCronStore, saveCronStore } from "../cron/store.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { withAgentDatabaseMaintenanceLease } from "./o-agent-db-maintenance-lease.js";
-import { persistAgentSchemaMetadata } from "./o-agent-db-metadata-write.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { withAgentDatabaseMaintenanceLease } from "./aurotrone-agent-db-maintenance-lease.js";
+import { persistAgentSchemaMetadata } from "./aurotrone-agent-db-metadata-write.js";
 import {
-  closeOAgentDatabasesForTest,
-  ensureOAgentDatabaseSchema,
+  closeAurotroneAgentDatabasesForTest,
+  ensureAurotroneAgentDatabaseSchema,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  openOAgentDatabase,
-} from "./o-agent-db.js";
-import { removeCanonicalValidationFromHistoricalAgentFixture } from "./o-agent-db.test-support.js";
-import { restoreEmptyV21StorageForHistoricalFixture } from "./o-agent-schema-v21.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { openOStateDatabase } from "./o-state-db.js";
+  openAurotroneAgentDatabase,
+} from "./aurotrone-agent-db.js";
+import { removeCanonicalValidationFromHistoricalAgentFixture } from "./aurotrone-agent-db.test-support.js";
+import { restoreEmptyV21StorageForHistoricalFixture } from "./aurotrone-agent-schema-v21.test-support.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
   withStateMigrationBackupForTest,
-} from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-schema.test-support.js";
 
 describe("creator namespace upgrades", () => {
   it("qualifies only proven historical seams atomically and keeps a restorable backup", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       setRuntimeConfigSnapshot({});
       const options = { agentId: "main", env: state.env };
       const cases = [
@@ -59,12 +59,12 @@ describe("creator namespace upgrades", () => {
           createdVia: "operator",
         },
       );
-      const databasePath = openOAgentDatabase(options).path;
-      closeOAgentDatabasesForTest();
+      const databasePath = openAurotroneAgentDatabase(options).path;
+      closeAurotroneAgentDatabasesForTest();
       const db = openNodeSqliteDatabase(databasePath);
       const backupPath = state.path("before.sqlite");
       const migrate = () =>
-        ensureOAgentDatabaseSchema(db, { ...options, path: databasePath });
+        ensureAurotroneAgentDatabaseSchema(db, { ...options, path: databasePath });
       try {
         restoreEmptyV21StorageForHistoricalFixture(db);
         removeCanonicalValidationFromHistoricalAgentFixture(db);
@@ -139,7 +139,7 @@ describe("creator namespace upgrades", () => {
   });
 
   it("retains historical cron attribution as unknown through the actual store upgrade", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       setRuntimeConfigSnapshot({});
       const storePath = state.statePath("cron", "jobs.json");
       await saveCronStore(storePath, {
@@ -156,7 +156,7 @@ describe("creator namespace upgrades", () => {
           },
         ],
       });
-      const initial = openOStateDatabase({ env: state.env });
+      const initial = openAurotroneStateDatabase({ env: state.env });
       restorePreTemplateStateIdentifiersForTest(initial.db);
       addPreCutoverClientCredentialTablesForTest(initial.db);
       initial.db
@@ -164,9 +164,9 @@ describe("creator namespace upgrades", () => {
         PRAGMA user_version = 13; UPDATE schema_meta SET schema_version = 13;`);
       await closeStateDatabaseForTest();
       await withStateMigrationBackupForTest({ env: state.env }, () =>
-        openOStateDatabase({ env: state.env }),
+        openAurotroneStateDatabase({ env: state.env }),
       );
-      const reopened = openOStateDatabase({ env: state.env });
+      const reopened = openAurotroneStateDatabase({ env: state.env });
       expect(reopened.db.prepare("PRAGMA user_version").get()?.user_version).toBe(
         AUROTRONE_STATE_SCHEMA_VERSION,
       );

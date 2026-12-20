@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createGatewayCronReconciliation } from "./server-cron-reconciled.js";
 
 type RunHook = Parameters<typeof createGatewayCronReconciliation>[0]["runHook"];
@@ -14,7 +14,7 @@ describe("gateway cron reconciliation lifecycle", () => {
     closing = false;
     reconciliation = createGatewayCronReconciliation({
       port: 18789,
-      workspaceDir: "/tmp/o-workspace",
+      workspaceDir: "/tmp/aurotrone-workspace",
       isClosing: () => closing,
       runHook,
     });
@@ -27,7 +27,7 @@ describe("gateway cron reconciliation lifecycle", () => {
     });
   it("emits only the public snapshot fields and captures the reconciled service", async () => {
     const cron = { id: "startup-cron" };
-    const config = { cron: { enabled: true } } as OConfig;
+    const config = { cron: { enabled: true } } as AurotroneConfig;
     const cronState = {
       cron,
       storePath: "/private/cron.json",
@@ -47,7 +47,7 @@ describe("gateway cron reconciliation lifecycle", () => {
     expect(event).toEqual({ reason: "startup", enabled: false });
     expect(ctx).toMatchObject({
       port: 18789,
-      workspaceDir: "/tmp/o-workspace",
+      workspaceDir: "/tmp/aurotrone-workspace",
       config,
       abortSignal: expect.objectContaining({ aborted: false }),
     });

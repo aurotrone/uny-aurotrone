@@ -20,7 +20,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const windows = process.platform === "win32";
 
 function installerTempFiles(dir: string) {
-  return readdirSync(dir).filter((entry) => entry.startsWith("o-installer-"));
+  return readdirSync(dir).filter((entry) => entry.startsWith("aurotrone-installer-"));
 }
 
 function installer(baseUrl: string, route: string) {
@@ -48,7 +48,7 @@ function runShell(script: string, cwd: string, env: NodeJS.ProcessEnv, logPath: 
 }
 
 it("buffers installers before execution and cleans up timed-out downloads", async () => {
-  const dir = tempDirs.make("o-cross-os-installer-");
+  const dir = tempDirs.make("aurotrone-cross-os-installer-");
   const healthyMarker = join(dir, "healthy.txt");
   const stalledMarker = join(dir, "stalled.txt");
   const logPath = join(dir, "installer.log");
@@ -120,7 +120,7 @@ it("buffers installers before execution and cleans up timed-out downloads", asyn
 it.runIf(windows)(
   "keeps the real command result when exit delivery is late",
   async () => {
-    const dir = tempDirs.make("o-command-late-exit-");
+    const dir = tempDirs.make("aurotrone-command-late-exit-");
     await nextCheckPhase();
     const result = runCommand(
       process.execPath,
@@ -147,7 +147,7 @@ it.runIf(windows)(
 it.runIf(!windows)(
   "preserves the provisioned Node PATH for installation but still verifies a fresh login shell",
   async () => {
-    const dir = tempDirs.make("o-installer-path-");
+    const dir = tempDirs.make("aurotrone-installer-path-");
     const provisionedBin = join(dir, "setup-node");
     const staleBin = join(dir, "homebrew");
     const installedBin = join(dir, "installed");
@@ -208,8 +208,8 @@ it.runIf(!windows)(
           'version="$(node --version)"',
           'printf "%s\\n" "$version" > "$AUROTRONE_PROOF_NODE_MARKER"',
           '[ "$version" = v24.22.1 ] || exit 42',
-          'printf \'#!/bin/sh\nprintf "Aurotrone proof-target\\n"\n\' > "$AUROTRONE_PROOF_INSTALLED_BIN/o"',
-          'chmod +x "$AUROTRONE_PROOF_INSTALLED_BIN/o"',
+          'printf \'#!/bin/sh\nprintf "Aurotrone proof-target\\n"\n\' > "$AUROTRONE_PROOF_INSTALLED_BIN/aurotrone"',
+          'chmod +x "$AUROTRONE_PROOF_INSTALLED_BIN/aurotrone"',
         ].join("\n"),
       );
     });

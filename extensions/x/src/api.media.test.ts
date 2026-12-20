@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { createXApiClient } from "./api.js";
 import { createXTestApi, type XFetch } from "./test-support/api-client.js";

@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { createReadStream } from "node:fs";
 import path from "node:path";
-import type { OPluginApi } from "o/plugin-sdk/core";
-import { saveMediaStream } from "o/plugin-sdk/media-store";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/core";
+import { saveMediaStream } from "aurotrone/plugin-sdk/media-store";
 import {
   getReplyFromConfig,
   dispatchInboundMessageWithBufferedDispatcher,
-} from "o/plugin-sdk/reply-runtime";
-import { getChildLogger } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/reply-runtime";
+import { getChildLogger } from "aurotrone/plugin-sdk/runtime-env";
 import {
   createInboundDecisionParams,
   buildIMessageInboundContext,
@@ -26,7 +26,7 @@ assert(root, "The fixture runs with the prepared repo CLI");
 const clip = path.join(root, "ui/src/e2e/fixtures/video-poster.mp4");
 export default {
   id: "channel-video-ingress",
-  register(api: OPluginApi) {
+  register(api: AurotronePluginApi) {
     api.registerGatewayMethod(
       "channel-video-ingress.receive",
       async ({ params, respond }) => {

@@ -27,7 +27,7 @@ it("the canonical CI scripts selection rejects unsafe test and root-script inven
   if (!selected) {
     throw new Error("missing resource-safety lane");
   }
-  const args = selected.args.filter((arg) => arg !== "--o-focused-config");
+  const args = selected.args.filter((arg) => arg !== "--aurotrone-focused-config");
   const config = JSON.parse(readFileSync(args[1]!, "utf8"));
   const configPath = path.join(root, args[1]!);
   mkdirSync(path.dirname(configPath), { recursive: true });
@@ -52,7 +52,7 @@ it("the canonical CI scripts selection rejects unsafe test and root-script inven
   ).toEqual(violations.toSorted());
   expect(
     report.diagnostics.every(
-      (diagnostic) => diagnostic.code === "o-boundaries(no-recursive-readdir)",
+      (diagnostic) => diagnostic.code === "aurotrone-boundaries(no-recursive-readdir)",
     ),
   ).toBe(true);
 });

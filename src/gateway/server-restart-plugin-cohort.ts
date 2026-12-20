@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { UpdatePluginCohortCommitInput } from "../cli/update-cli/update-command-migrated-types.js";
 import { stripGatewayServiceMarkerEnv } from "../cli/update-cli/update-command-service-env.js";
 import { ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS_ENV } from "../config/future-version-guard.js";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import { runtimeProcessEntrypoints } from "../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { UPDATE_RUN_ID_ENV } from "../infra/update-control-plane-sentinel.js";
@@ -35,7 +35,7 @@ export async function commitRestartPluginCohort(
   if (!pluginCohortRecoveryMatchesSource(pair, { env: params.env })) {
     throw new Error("Plugin cohort commit selected a different Gateway state or configuration.");
   }
-  const root = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+  const root = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
   if (!root) {
     throw new Error("Plugin cohort commit cannot locate the installed Gateway runtime.");
   }

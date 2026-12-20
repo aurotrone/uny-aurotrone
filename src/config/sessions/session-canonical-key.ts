@@ -35,25 +35,25 @@ import { readSqliteUserVersion } from "../../infra/sqlite-user-version.js";
 import { normalizeMainKey } from "../../routing/session-key.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import {
-  hasOAgentCanonicalValidationReceiptColumn,
-  loadOAgentCanonicalValidationReceipt,
-} from "../../state/o-agent-canonical-validation-receipt.js";
-import { assertCanonicalSessionValidationSchema } from "../../state/o-agent-canonical-validation-schema.js";
-import { CANONICAL_SESSION_VALIDATION_SCHEMA_VERSION } from "../../state/o-agent-db-contract.js";
+  hasAurotroneAgentCanonicalValidationReceiptColumn,
+  loadAurotroneAgentCanonicalValidationReceipt,
+} from "../../state/aurotrone-agent-canonical-validation-receipt.js";
+import { assertCanonicalSessionValidationSchema } from "../../state/aurotrone-agent-canonical-validation-schema.js";
+import { CANONICAL_SESSION_VALIDATION_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
 import {
-  findOAgentDatabaseIdentity,
-  isOAgentDatabasePathCurrent,
-  isOAgentDatabasePathCurrentAsync,
-} from "../../state/o-agent-db-identity.js";
+  findAurotroneAgentDatabaseIdentity,
+  isAurotroneAgentDatabasePathCurrent,
+  isAurotroneAgentDatabasePathCurrentAsync,
+} from "../../state/aurotrone-agent-db-identity.js";
 import {
-  adoptOAgentDatabaseValidation,
-  getOAgentDatabaseValidation,
-  type OAgentDatabaseValidation,
-  hasOAgentCanonicalValidation,
-  invalidateOAgentCanonicalValidation,
-  markOAgentCanonicalValidation,
-} from "../../state/o-agent-db-validation-cache.js";
-import type { DB as OAgentKyselyDatabase } from "../../state/o-agent-db.generated.js";
+  adoptAurotroneAgentDatabaseValidation,
+  getAurotroneAgentDatabaseValidation,
+  type AurotroneAgentDatabaseValidation,
+  hasAurotroneAgentCanonicalValidation,
+  invalidateAurotroneAgentCanonicalValidation,
+  markAurotroneAgentCanonicalValidation,
+} from "../../state/aurotrone-agent-db-validation-cache.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
 import {
   hasSqliteSessionOwnerColumns,
   projectSqliteSessionOwner,
@@ -70,7 +70,7 @@ import type { SessionEntry } from "./types.js";
 export { canonicalSessionKeyMigrationRequiredError } from "./session-canonical-row.js";
 
 type CanonicalSessionDatabase = Pick<
-  OAgentKyselyDatabase,
+  AurotroneAgentKyselyDatabase,
   | "session_key_contract"
   | "session_nodes"
   | "session_windows"
@@ -109,7 +109,7 @@ const mainKeyPublication: SqliteDatabaseAdmissionKey<string> = {
 type ReaderAdmission = {
   mainKey: string;
   canonicalReady: boolean;
-  physicalValidation?: OAgentDatabaseValidation;
+  physicalValidation?: AurotroneAgentDatabaseValidation;
 };
 type ReaderAdmissionCell = {
   proof?: ReaderAdmission;
@@ -119,7 +119,7 @@ type ReaderAdmissionCell = {
   continuations: Set<SharedArrayBuffer>;
 };
 const readerAdmissions = resolveGlobalSingleton(
-  Symbol.for("o.canonicalSessionReaderAdmissions"),
+  Symbol.for("aurotrone.canonicalSessionReaderAdmissions"),
   () => new WeakMap<EngineConnection, ReaderAdmissionCell>(),
 );
 export type CanonicalSessionReaderContinuation = {
@@ -128,7 +128,7 @@ export type CanonicalSessionReaderContinuation = {
   birthtime: string | undefined;
   mainKey: string;
   canonicalReady: boolean;
-  validation: OAgentDatabaseValidation;
+  validation: AurotroneAgentDatabaseValidation;
   live: SharedArrayBuffer;
 };
 type CanonicalReadScope = {
@@ -138,7 +138,7 @@ type CanonicalReadScope = {
   usedContinuation?: boolean;
 };
 const canonicalReadScope = resolveGlobalSingleton<{ current?: CanonicalReadScope }>(
-  Symbol.for("o.canonicalSessionReadScope"),
+  Symbol.for("aurotrone.canonicalSessionReadScope"),
   () => ({}),
 );
 
@@ -242,7 +242,7 @@ function matchesReaderContinuationIdentity(
   database: { agentId: string; db: EngineConnection; path?: string },
   receipt: CanonicalSessionReaderContinuation,
 ): boolean {
-  const identity = findOAgentDatabaseIdentity(database);
+  const identity = findAurotroneAgentDatabaseIdentity(database);
   return (
     database.db.isOpen &&
     database.agentId === receipt.agentId &&
@@ -258,11 +258,11 @@ function matchesReaderContinuationDatabase(
   database: { agentId: string; db: EngineConnection; path?: string },
   receipt: CanonicalSessionReaderContinuation,
 ): boolean {
-  const identity = findOAgentDatabaseIdentity(database);
+  const identity = findAurotroneAgentDatabaseIdentity(database);
   return (
     identity !== undefined &&
     matchesReaderContinuationIdentity(database, receipt) &&
-    isOAgentDatabasePathCurrent({
+    isAurotroneAgentDatabasePathCurrent({
       db: database.db,
       path: database.path ?? identity.filename,
     })
@@ -284,8 +284,8 @@ function captureCanonicalSessionReaderAdmission(
   if (!database.db.isOpen || database.db.isTransaction || !cell?.committed || !proof) {
     return undefined;
   }
-  const validation = getOAgentDatabaseValidation(database);
-  const identity = findOAgentDatabaseIdentity(database);
+  const validation = getAurotroneAgentDatabaseValidation(database);
+  const identity = findAurotroneAgentDatabaseIdentity(database);
   if (
     !validation ||
     validation !== proof.physicalValidation ||
@@ -309,9 +309,9 @@ function captureCanonicalSessionReaderAdmission(
     readerAdmissions.get(database.db) === cell &&
     cell.proof === proof &&
     cell.committed &&
-    getOAgentDatabaseValidation(database) === validation &&
+    getAurotroneAgentDatabaseValidation(database) === validation &&
     matchesReaderContinuationIdentity(database, receipt) &&
-    (pathCheck === "async" || isOAgentDatabasePathCurrent(database));
+    (pathCheck === "async" || isAurotroneAgentDatabasePathCurrent(database));
   if (!isCurrent()) {
     return undefined;
   }
@@ -345,13 +345,13 @@ export async function prepareCanonicalSessionReaderContinuation(
   }
   const prepareCurrent = async () => {
     owner.assertCurrent();
-    if (!(await isOAgentDatabasePathCurrentAsync(database))) {
+    if (!(await isAurotroneAgentDatabasePathCurrentAsync(database))) {
       throw new Error("Canonical session reader continuation is no longer current");
     }
     owner.assertCurrent();
   };
   try {
-    if (!(await isOAgentDatabasePathCurrentAsync(database))) {
+    if (!(await isAurotroneAgentDatabasePathCurrentAsync(database))) {
       owner.release();
       return undefined;
     }
@@ -368,13 +368,13 @@ export function readWithCanonicalSessionReaderContinuation<T>(
   receipt: CanonicalSessionReaderContinuation | undefined,
   read: () => T,
 ): T {
-  const identity = findOAgentDatabaseIdentity(database);
+  const identity = findAurotroneAgentDatabaseIdentity(database);
   if (
     !receipt ||
     database.db.isTransaction ||
     !identity ||
     !matchesReaderContinuationDatabase(database, receipt) ||
-    !adoptOAgentDatabaseValidation(
+    !adoptAurotroneAgentDatabaseValidation(
       { ...database, path: database.path ?? identity.filename },
       receipt.validation,
     )
@@ -444,10 +444,10 @@ export function readStoredCanonicalSessionMainKey(
   let stored: string | null;
   if (
     startupAgentId !== undefined &&
-    hasOAgentCanonicalValidationReceiptColumn(database.db)
+    hasAurotroneAgentCanonicalValidationReceiptColumn(database.db)
   ) {
     const contract = startupContractReader(database.db)();
-    loadOAgentCanonicalValidationReceipt(
+    loadAurotroneAgentCanonicalValidationReceipt(
       { db: database.db, agentId: startupAgentId },
       { canonicalReady: contract?.canonical_ready ?? null },
     );
@@ -592,10 +592,10 @@ export function assertCanonicalSqliteSessionKeysCurrent(
   collectMetadata = false,
 ): ValidatedSessionMetadata | undefined {
   const readScope = canonicalReadScope.current;
-  const identity = findOAgentDatabaseIdentity(database);
+  const identity = findAurotroneAgentDatabaseIdentity(database);
   const pathname = database.path ?? identity?.filename;
   const physicalValidation = pathname
-    ? getOAgentDatabaseValidation({ ...database, path: pathname })
+    ? getAurotroneAgentDatabaseValidation({ ...database, path: pathname })
     : undefined;
   if (
     physicalValidation &&
@@ -607,7 +607,7 @@ export function assertCanonicalSqliteSessionKeysCurrent(
   }
   const incremental = hasCanonicalSessionValidationProjection(database);
   const storedMainKey = readCanonicalSessionMainKey(database);
-  const canonicalReady = hasOAgentCanonicalValidation(database);
+  const canonicalReady = hasAurotroneAgentCanonicalValidation(database);
   const continuation = readScope?.database === database.db ? readScope.continuation : undefined;
   if (
     readScope &&
@@ -635,7 +635,7 @@ export function assertCanonicalSqliteSessionKeysCurrent(
     rememberReaderAdmission(database.db, {
       mainKey: storedMainKey,
       physicalValidation,
-      canonicalReady: hasOAgentCanonicalValidation(database),
+      canonicalReady: hasAurotroneAgentCanonicalValidation(database),
     });
   if (incremental) {
     if (canonicalReady) {
@@ -648,7 +648,7 @@ export function assertCanonicalSqliteSessionKeysCurrent(
     : undefined;
   scanCanonicalSqliteSessionEntries(database, undefined, metadata);
   if (incremental) {
-    markOAgentCanonicalValidation(database);
+    markAurotroneAgentCanonicalValidation(database);
   }
   remember();
   return metadata;
@@ -667,7 +667,7 @@ export function markCanonicalSessionValidationPending(
     database.db,
     pending.onConflict((conflict) => conflict.column("session_key").doNothing()),
   );
-  invalidateOAgentCanonicalValidation(database);
+  invalidateAurotroneAgentCanonicalValidation(database);
 }
 
 export function setCanonicalSqliteSessionMainKey(

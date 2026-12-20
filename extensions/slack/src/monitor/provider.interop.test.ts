@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WebSocketServer, type WebSocket } from "ws";
 import {

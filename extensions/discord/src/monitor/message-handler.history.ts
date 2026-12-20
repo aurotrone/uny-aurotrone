@@ -1,6 +1,6 @@
-import type { ContextVisibilityMode } from "o/plugin-sdk/config-contracts";
-import type { HistoryEntry } from "o/plugin-sdk/reply-history";
-import { filterSupplementalContextItems } from "o/plugin-sdk/security-runtime";
+import type { ContextVisibilityMode } from "aurotrone/plugin-sdk/config-contracts";
+import type { HistoryEntry } from "aurotrone/plugin-sdk/reply-history";
+import { filterSupplementalContextItems } from "aurotrone/plugin-sdk/security-runtime";
 import type { Message } from "../internal/discord.js";
 import { resolveDiscordMessageStickers } from "./message-forwarded.js";
 import type { DiscordSenderIdentity } from "./sender-identity.js";

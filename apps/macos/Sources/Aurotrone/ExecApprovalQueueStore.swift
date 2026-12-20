@@ -1,8 +1,8 @@
 import Foundation
 import Observation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 import OSLog
 
 struct ExecApprovalQueueItem: Decodable, Identifiable {
@@ -15,7 +15,7 @@ struct ExecApprovalQueueItem: Decodable, Identifiable {
             switch self {
             case .exec: "exec.approval.list"
             case .plugin: "plugin.approval.list"
-            case .systemAgent: "o.approval.list"
+            case .systemAgent: "aurotrone.approval.list"
             }
         }
     }
@@ -36,7 +36,7 @@ struct ExecApprovalQueueItem: Decodable, Identifiable {
         Data(self.id.utf8)
     }
 
-    func attentionRequest(ownerID: String) -> OChatAttentionRequest {
+    func attentionRequest(ownerID: String) -> AurotroneChatAttentionRequest {
         .init(
             id: self.id,
             kind: .approval,
@@ -135,7 +135,7 @@ final class ExecApprovalQueueStore {
 
     private var attentionOwnerID = UUID()
 
-    var attentionRequests: [OChatAttentionRequest] {
+    var attentionRequests: [AurotroneChatAttentionRequest] {
         self.requests.map { $0.attentionRequest(ownerID: self.attentionOwnerID.uuidString) }
     }
 
@@ -353,7 +353,7 @@ final class ExecApprovalQueueStore {
         }
         guard case let .event(event) = push, let payload = event.payload else { return }
         switch event.event {
-        case "exec.approval.requested", "plugin.approval.requested", "o.approval.requested":
+        case "exec.approval.requested", "plugin.approval.requested", "aurotrone.approval.requested":
             do {
                 let request = try GatewayPayloadDecoding.decode(payload, as: ExecApprovalQueueItem.self)
                 let kind = Self.kind(for: event.event)
@@ -369,7 +369,7 @@ final class ExecApprovalQueueStore {
             } catch {
                 self.logger.error("exec approval event decode failed \(error.localizedDescription, privacy: .public)")
             }
-        case "exec.approval.resolved", "plugin.approval.resolved", "o.approval.resolved":
+        case "exec.approval.resolved", "plugin.approval.resolved", "aurotrone.approval.resolved":
             guard let resolved = try? GatewayPayloadDecoding.decode(payload, as: ResolvedApproval.self) else {
                 return
             }
@@ -387,7 +387,7 @@ final class ExecApprovalQueueStore {
 
     private static func kind(for event: String) -> ExecApprovalQueueItem.ApprovalKind {
         if event.hasPrefix("plugin.") { return .plugin }
-        return event.hasPrefix("o.") ? .systemAgent : .exec
+        return event.hasPrefix("aurotrone.") ? .systemAgent : .exec
     }
 
     private static func oldestFirst(_ lhs: ExecApprovalQueueItem, _ rhs: ExecApprovalQueueItem) -> Bool {

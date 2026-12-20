@@ -1,4 +1,4 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -186,8 +186,8 @@ class ChatControllerTranscriptCacheTest {
   @Test
   fun fullHistoryClearsOmittedRunUsageIndependentlyOfTranscriptRows() =
     runTest {
-      val boundary = """{"role":"system","content":[],"__o":{"kind":"compaction"}}"""
-      val reset = """{"role":"system","content":[],"__o":{"kind":"reset"}}"""
+      val boundary = """{"role":"system","content":[],"__aurotrone":{"kind":"compaction"}}"""
+      val reset = """{"role":"system","content":[],"__aurotrone":{"kind":"reset"}}"""
       val assistant = """{"role":"assistant","content":"reply without usage"}"""
       val transcripts = listOf("", assistant, "$boundary,$assistant", "$reset,$assistant", boundary, reset)
       for (messages in transcripts) {
@@ -239,7 +239,7 @@ class ChatControllerTranscriptCacheTest {
         createChatController { method, _ ->
           when (method) {
             "chat.history" -> {
-              """{"sessionId":"session-1","messages":[{"role":"system","content":[],"__o":{"kind":"compaction"}}],"sessionInfo":{"key":"main","inputTokens":2100,"outputTokens":160,"estimatedCostUsd":0.0045}}"""
+              """{"sessionId":"session-1","messages":[{"role":"system","content":[],"__aurotrone":{"kind":"compaction"}}],"sessionInfo":{"key":"main","inputTokens":2100,"outputTokens":160,"estimatedCostUsd":0.0045}}"""
             }
 
             "sessions.list" -> {
@@ -312,7 +312,7 @@ class ChatControllerTranscriptCacheTest {
       )
 
       usage = ""
-      messages = """{"role":"system","content":[],"__o":{"kind":"compaction"}}"""
+      messages = """{"role":"system","content":[],"__aurotrone":{"kind":"compaction"}}"""
       // Real compact notifications have a flattened session projection but omit cleared usage.
       controller.handleGatewayEvent(
         "sessions.changed",
@@ -386,7 +386,7 @@ class ChatControllerTranscriptCacheTest {
             key = "global",
             updatedAtMs = 5,
             observerDigest =
-              ai.o.app.gateway.SessionObserverDigest(
+              ai.aurotrone.app.gateway.SessionObserverDigest(
                 sessionKey = "global",
                 agentId = "main",
                 runId = "run-main",

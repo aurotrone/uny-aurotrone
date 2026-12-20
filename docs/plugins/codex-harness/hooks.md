@@ -160,7 +160,7 @@ storage work does not close those children.
 A dedicated Codex app-server cannot read the Gateway's SQLite locator or reach
 its loopback listener. Set `plugins.entries.codex.config.appServer.nativeHookRelay`
 with `url` and `credentialDirectory` to use a restricted HTTPS callback instead.
-`url` is the externally routed base for `/__o__/native-hook`; the adapter
+`url` is the externally routed base for `/__aurotrone__/native-hook`; the adapter
 appends the relay ID. OCE generates this configuration for dedicated Codex Agents.
 
 The deployment must supply a private directory outside the model workspace and
@@ -225,7 +225,7 @@ Aurotrone policy does not see that hook's input.
 
 Codex app-server report-mode `PreToolUse` events defer plugin approval to the
 matching app-server approval. If an Aurotrone `before_tool_call` hook returns
-`requireApproval` while the native payload sets `o_approval_mode:
+`requireApproval` while the native payload sets `aurotrone_approval_mode:
 "report"`, the native hook relay records the plugin approval requirement and
 returns no native decision. When Codex later sends the app-server approval
 request for the same tool use, Aurotrone opens the plugin approval prompt and

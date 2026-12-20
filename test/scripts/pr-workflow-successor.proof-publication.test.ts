@@ -551,7 +551,7 @@ process.exit(result.status??1);
       );
     }
     if (fault === "outcome") {
-      f.git(f.repo, "update-ref", "refs/o/pr-merge-outcomes/42", f.head);
+      f.git(f.repo, "update-ref", "refs/aurotrone/pr-merge-outcomes/42", f.head);
     }
     if (fault === "capture") {
       f.writeLocal("merge-output.log", "retained merge attempt\n");
@@ -586,7 +586,7 @@ process.exit(result.status??1);
     expect(f.git(f.repo, "rev-parse", "topic")).toBe(hosted);
     f.expectAbsent("prepare-push-result.env", "prep.env", "gates.env");
     if (fault === "outcome") {
-      expect(f.git(f.repo, "rev-parse", "refs/o/pr-merge-outcomes/42")).toBe(f.head);
+      expect(f.git(f.repo, "rev-parse", "refs/aurotrone/pr-merge-outcomes/42")).toBe(f.head);
     }
     if (fault === "capture") {
       expect(f.readLocal("merge-output.log").toString()).toContain("retained merge attempt");
@@ -669,7 +669,7 @@ if(args.includes('graphql') && !fs.existsSync(${JSON.stringify(marker)}) && publ
  if(fault==='review') fs.appendFileSync(${JSON.stringify(f.local("correction-review.json"))},'\\n');
  if(fault==='branch') cp.execFileSync(${JSON.stringify(realGit)},['-C',${JSON.stringify(f.worktree)},'switch','-qc','different-preparation-owner']);
  if(fault==='capture') fs.writeFileSync(${JSON.stringify(f.local("merge-output.log"))},'');
- if(fault==='outcome') git(['update-ref','refs/o/pr-merge-outcomes/42',${JSON.stringify(f.head)}]);
+ if(fault==='outcome') git(['update-ref','refs/aurotrone/pr-merge-outcomes/42',${JSON.stringify(f.head)}]);
  if(fault==='binding' || fault==='lock') {
   record.ref=fault==='binding'?${JSON.stringify(bindingRef)}:${JSON.stringify(lockRef)};
   record.admitted=git(['rev-parse',record.ref]);
@@ -710,7 +710,7 @@ process.exit(result.status??1);
         expect(f.git(f.repo, "rev-parse", trace.ref)).toBe(trace.replacement);
       }
       if (fault === "outcome") {
-        expect(f.git(f.repo, "rev-parse", "refs/o/pr-merge-outcomes/42")).toBe(f.head);
+        expect(f.git(f.repo, "rev-parse", "refs/aurotrone/pr-merge-outcomes/42")).toBe(f.head);
       }
       if (fault === "capture") {
         expect(f.readLocal("merge-output.log").length).toBe(0);

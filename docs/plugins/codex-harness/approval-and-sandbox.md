@@ -216,7 +216,7 @@ This preview path uses the pinned Codex `0.162.1` app-server.
 When the flag is on and the current Aurotrone session is sandboxed, Aurotrone
 starts a local loopback exec-server backed by the active sandbox, registers it
 with Codex app-server, and starts the Codex thread and turn with that
-O-owned environment. If the app-server cannot register the environment,
+Aurotrone-owned environment. If the app-server cannot register the environment,
 the run stops with an error instead of silently falling back to host execution.
 
 Sandboxed process output streams as ordered stdout, stderr, or PTY

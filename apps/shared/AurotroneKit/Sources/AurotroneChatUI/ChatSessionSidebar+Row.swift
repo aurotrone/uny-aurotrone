@@ -1,5 +1,5 @@
 #if os(macOS)
-import OKit
+import AurotroneKit
 import SwiftUI
 
 extension ChatSessionSidebar {
@@ -21,7 +21,7 @@ extension ChatSessionSidebar {
             agentID: self.sessionAgentID(session),
             now: now)
         let targetID = "session:\(self.interactionIdentity(session))"
-        let agentID = OChatSessionKey.agentID(from: session.key) ??
+        let agentID = AurotroneChatSessionKey.agentID(from: session.key) ??
             self.viewModel.sessionMutationTarget(key: session.key, agentID: session.agentId).agentID
         let facts = ChatSessionSidebarRowFacts(
             node: node,
@@ -52,7 +52,7 @@ extension ChatSessionSidebar {
             attribution: attribution,
             wakeDescription: (self.sessionStatus == .snoozed || self.sessionStatus == .all) &&
                 session.isSnoozed(at: now) ? session.snoozedUntil.map {
-                    OChatSessionSnooze.wakeDescription(Date(timeIntervalSince1970: $0 / 1000), now: now)
+                    AurotroneChatSessionSnooze.wakeDescription(Date(timeIntervalSince1970: $0 / 1000), now: now)
                 } : nil,
             attention: attention,
             pageAgent: pageAgent,
@@ -80,7 +80,7 @@ extension ChatSessionSidebar {
             }
         }
         .overlay(alignment: .leading) {
-            OSessionColorStripe(color: session.color)
+            AurotroneSessionColorStripe(color: session.color)
                 .offset(x: -6)
         }
         .tag(self.interactionIdentity(session))
@@ -113,9 +113,9 @@ extension ChatSessionSidebar {
     }
 
     func attentionSummary(
-        sessions: [OChatSessionEntry],
+        sessions: [AurotroneChatSessionEntry],
         agentID: String? = nil,
-        now: Date) -> OChatAttentionSummary?
+        now: Date) -> AurotroneChatAttentionSummary?
     {
         let requests = self.viewModel.pendingQuestionAttentionRequests + self.additionalAttentionRequests
         return ChatSessionSidebarModel.attentionSummary(
@@ -130,15 +130,15 @@ extension ChatSessionSidebar {
     }
 
     @ViewBuilder
-    func attentionBadge(summary: OChatAttentionSummary?, targetID: String) -> some View {
+    func attentionBadge(summary: AurotroneChatAttentionSummary?, targetID: String) -> some View {
         if let summary {
-            OChatAttentionBadge(
+            AurotroneChatAttentionBadge(
                 summary: summary, targetID: targetID, presentation: self.$presentedAttention)
         }
     }
 
     private func rowPreview(
-        for session: OChatSessionEntry,
+        for session: AurotroneChatSessionEntry,
         previewRequest: ChatSessionSidebarPreviews.Request) -> String?
     {
         if let preview = ChatPayloadDecoding.trimmedNonEmptyString(session.lastMessagePreview) { return preview }
@@ -151,15 +151,15 @@ extension ChatSessionSidebar {
 }
 
 private struct ChatSidebarRow: View {
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     let node: ChatSessionSidebarModel.Node
     let isChild: Bool
     let targetID: String
     let facts: ChatSessionSidebarRowFacts
     let attribution: ChatSidebarOwnership.Attribution?
     let wakeDescription: String?
-    let attention: OChatAttentionSummary?
-    let pageAgent: OChatAgentChoice?
+    let attention: AurotroneChatAttentionSummary?
+    let pageAgent: AurotroneChatAgentChoice?
     let pageSummary: ChatSidebarTreeSummary?
     let now: Date
     let connected: Bool
@@ -169,7 +169,7 @@ private struct ChatSidebarRow: View {
     let pin: () -> Void
     let archive: () -> Void
     let archiving: Bool
-    @Binding var presentedAttention: OChatAttentionPresentation?
+    @Binding var presentedAttention: AurotroneChatAttentionPresentation?
     @State private var hovered = false
     @FocusState private var focus: Focus?
     private enum Focus: Hashable { case row, pin, archive }
@@ -179,7 +179,7 @@ private struct ChatSidebarRow: View {
             self.leading.frame(width: 22, height: 22)
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: ChatSessionSidebarModel.sidebarDisplayName(for: self.node.session))
-                    .font(OChatTypography.body(
+                    .font(AurotroneChatTypography.body(
                         size: 13, weight: self.node.session.unread == true ? .medium : .regular, relativeTo: .body))
                     .lineLimit(1)
                 // ui/src/components/app-sidebar-session-row-render.ts:480 keeps
@@ -187,7 +187,7 @@ private struct ChatSidebarRow: View {
                 if self.facts.channelLabel != nil || self.facts.subtitle != nil {
                     Text(verbatim: [self.facts.channelLabel, self.facts.subtitle].compactMap(\.self)
                         .joined(separator: " · "))
-                        .font(OChatTypography.caption)
+                        .font(AurotroneChatTypography.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -208,7 +208,7 @@ private struct ChatSidebarRow: View {
                 if self.pageAgent == nil, self.facts.unreadDescendants { self.unreadDot }
                 if self.pageAgent == nil, self.facts.failedDescendants {
                     Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(OChatTheme.danger)
+                        .foregroundStyle(AurotroneChatTheme.danger)
                         .help(String(localized: "Thread failed"))
                         .accessibilityLabel(String(localized: "Thread failed"))
                 }
@@ -232,7 +232,7 @@ private struct ChatSidebarRow: View {
                         .lineLimit(1)
                 }
             }
-            .font(OChatTypography.caption)
+            .font(AurotroneChatTypography.caption)
             self.actions
         }
         .padding(.vertical, 4)
@@ -268,7 +268,7 @@ private struct ChatSidebarRow: View {
                 // app-sidebar-session-row-render.ts:226,307 keeps roster-mode avatar and activity in separate slots.
                 ChatSidebarAgentAvatar(agent: pageAgent, size: 22).help(pageAgent.displayName)
             } else if let attention = self.attention, !self.node.session.isArchived {
-                OChatAttentionBadge(
+                AurotroneChatAttentionBadge(
                     summary: attention, targetID: self.targetID, presentation: self.$presentedAttention)
                     .accessibilityValue(self.leadingUnreadValue)
             } else if let glyph = self.facts.glyph {
@@ -292,7 +292,7 @@ private struct ChatSidebarRow: View {
     }
 
     private var unreadDot: some View {
-        Circle().fill(OChatTheme.unreadMark).frame(width: 7, height: 7)
+        Circle().fill(AurotroneChatTheme.unreadMark).frame(width: 7, height: 7)
             .accessibilityLabel(String(localized: "Unread"))
     }
 
@@ -338,16 +338,16 @@ private struct ChatSidebarRow: View {
     private func color(_ tone: ChatSessionSidebarRowFacts.Tone) -> Color {
         switch tone {
         case .secondary: .secondary
-        case .accent: OChatTheme.accent
-        case .success: OChatTheme.success
-        case .warning: OChatTheme.warning
-        case .danger: OChatTheme.danger
+        case .accent: AurotroneChatTheme.accent
+        case .success: AurotroneChatTheme.success
+        case .warning: AurotroneChatTheme.warning
+        case .danger: AurotroneChatTheme.danger
         }
     }
 }
 
 private struct ChatSidebarRuntime: View {
-    let session: OChatSessionEntry
+    let session: AurotroneChatSessionEntry
     let isConnected: Bool
     @State private var sampledAt = Date()
 
@@ -374,7 +374,7 @@ struct ChatSessionRowPresentation {
     let subtitle: String?
 
     init(
-        session: OChatSessionEntry,
+        session: AurotroneChatSessionEntry,
         isConnected: Bool,
         preview: @autoclosure () -> String?,
         showPreview: Bool = true,
@@ -423,7 +423,7 @@ struct ChatSidebarSessionBadges: View {
     var body: some View {
         if self.isConnected, self.node.badges.queuedCount > 0 {
             Image(systemName: "hourglass")
-                .foregroundStyle(OChatTheme.warning)
+                .foregroundStyle(AurotroneChatTheme.warning)
                 .accessibilityLabel(String(localized: "Thread queued"))
         }
         if self.isConnected, self.node.badges.runningCount > 0 {
@@ -433,14 +433,14 @@ struct ChatSidebarSessionBadges: View {
         }
         if self.node.badges.failedCount > 0 {
             Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(OChatTheme.warning)
+                .foregroundStyle(AurotroneChatTheme.warning)
                 .accessibilityLabel(String(localized: "Thread failed"))
         }
         if self.node.children.contains(where: \.badges.hasUnread) ||
             (self.node.session.unread == true && !self.isCurrentSession)
         {
             Circle()
-                .fill(OChatTheme.unreadMark)
+                .fill(AurotroneChatTheme.unreadMark)
                 .frame(width: 7, height: 7)
                 .accessibilityLabel(String(localized: "Unread"))
         }
@@ -450,9 +450,9 @@ struct ChatSidebarSessionBadges: View {
 struct ChatSidebarAttentionAccessibility: ViewModifier {
     let title: String
     let targetID: String
-    let summary: OChatAttentionSummary?
+    let summary: AurotroneChatAttentionSummary?
     let metadata: [String]
-    @Binding var presentation: OChatAttentionPresentation?
+    @Binding var presentation: AurotroneChatAttentionPresentation?
     var isOutlineHeading = true
 
     func body(content: Content) -> some View {
@@ -466,7 +466,7 @@ struct ChatSidebarAttentionAccessibility: ViewModifier {
                 .accessibilityActions {
                     if let summary = self.summary {
                         Button("Show pending request details") {
-                            self.presentation = OChatAttentionPresentation(
+                            self.presentation = AurotroneChatAttentionPresentation(
                                 targetID: self.targetID, requestID: summary.disclosureIdentity)
                         }
                     }
@@ -519,9 +519,9 @@ private struct ChatSidebarAttribution: View {
 }
 
 private struct ChatSidebarOwnerAvatar: View {
-    @Environment(\.AurotroneSidebarPeopleActions) private var actions
+    @Environment(\.openAuroSidebarPeopleActions) private var actions
     @State private var image: NSImage?
-    let actor: OChatSessionEntry.CreatedActor
+    let actor: AurotroneChatSessionEntry.CreatedActor
 
     var body: some View {
         Group {

@@ -1,14 +1,14 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   isNonSecretApiKeyMarker,
   normalizeOptionalSecretInput,
-} from "o/plugin-sdk/provider-auth";
-import { resolveEnvApiKey } from "o/plugin-sdk/provider-auth-runtime";
+} from "aurotrone/plugin-sdk/provider-auth";
+import { resolveEnvApiKey } from "aurotrone/plugin-sdk/provider-auth-runtime";
 import {
   ProviderHttpError,
   readProviderJsonResponse,
   redactProviderResponseErrorText,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import {
   externalContentStamp,
   readPositiveIntegerParam,
@@ -23,10 +23,10 @@ import {
   wrapWebContent,
   type SearchConfigRecord,
   type WebSearchProviderPlugin,
-} from "o/plugin-sdk/provider-web-search";
-import { coerceSecretRef } from "o/plugin-sdk/secret-input";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-web-search";
+import { coerceSecretRef } from "aurotrone/plugin-sdk/secret-input";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { OLLAMA_CLOUD_BASE_URL, OLLAMA_DEFAULT_BASE_URL } from "./defaults.js";
 import { readProviderBaseUrl } from "./provider-base-url.js";
 import {
@@ -85,7 +85,7 @@ function createOllamaWebSearchCredentialError(ref: { source: string; id: string 
   );
 }
 
-function resolveConfiguredOllamaWebSearchApiKey(config?: OConfig): string | undefined {
+function resolveConfiguredOllamaWebSearchApiKey(config?: AurotroneConfig): string | undefined {
   const credentialValue = config?.models?.providers?.ollama?.apiKey;
   const credentialRef = coerceSecretRef(credentialValue);
   const resolvedValue = normalizeOllamaWebSearchApiKey(
@@ -101,7 +101,7 @@ function resolveConfiguredOllamaWebSearchApiKey(config?: OConfig): string | unde
   return resolvedValue;
 }
 
-function resolveOllamaWebSearchBaseUrl(config?: OConfig): string {
+function resolveOllamaWebSearchBaseUrl(config?: AurotroneConfig): string {
   const pluginBaseUrl = normalizeOptionalString(
     resolveProviderWebSearchPluginConfig(config, "ollama")?.baseUrl,
   );
@@ -130,11 +130,11 @@ function normalizeOllamaWebSearchResult(
 }
 
 async function warnOllamaWebSearchPrereqs(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   prompter: {
     note: (message: string, title?: string) => Promise<void>;
   };
-}): Promise<OConfig> {
+}): Promise<AurotroneConfig> {
   const baseUrl = resolveOllamaWebSearchBaseUrl(params.config);
   if (isOllamaCloudBaseUrl(baseUrl)) {
     if (

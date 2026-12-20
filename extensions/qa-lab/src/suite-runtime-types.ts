@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type { QaGatewayChild } from "./gateway-child.js";
 import type { QaProviderMode } from "./model-selection.js";
 import type { QaMockProviderServer } from "./providers/shared/types.js";
@@ -43,7 +43,7 @@ export type QaSuiteRuntimeEnv = {
   primaryModel: string;
   alternateModel: string;
   mock: Pick<QaMockProviderServer, "baseUrl" | "holdNextContinuation"> | null;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 };
 
 export type QaSkillStatusEntry = {

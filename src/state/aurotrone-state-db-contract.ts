@@ -4,13 +4,13 @@ import type { SqliteTransactionOptions } from "../infra/sqlite-transaction.js";
 import type { SqliteWalMaintenance } from "../infra/sqlite-wal.js";
 import type { DatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
 
-export const STATE_DATABASE_LIFECYCLE_KEY = Symbol.for("o.stateDatabaseLifecycle");
+export const STATE_DATABASE_LIFECYCLE_KEY = Symbol.for("aurotrone.stateDatabaseLifecycle");
 
-export type OStateSchemaReadAdmission = (database: DatabaseSync) => (() => void) | undefined;
+export type AurotroneStateSchemaReadAdmission = (database: DatabaseSync) => (() => void) | undefined;
 
 export const MEETING_TRANSCRIPT_START_TIME_SCHEMA_VERSION = 23;
 export const CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION = 29;
-export { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-schema-versions.js";
+export { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-schema-versions.js";
 export const AUROTRONE_STATE_STRICT_SCHEMA_VERSION = 3;
 export const STATE_MIGRATION_VERSIONS = [
   5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28,
@@ -111,30 +111,30 @@ export const LAZY_ADDITIVE_STATE_INDEXES = [
 ] as const;
 export const AUROTRONE_SQLITE_BUSY_TIMEOUT_MS = 5_000;
 export const AUROTRONE_DATABASE_SCHEMA_DOCS_URL =
-  "https://docs.o.ai/reference/database-schemas";
+  "https://docs.aurotrone.ai/reference/database-schemas";
 
-export type OStateDatabase = {
+export type AurotroneStateDatabase = {
   db: EngineConnection;
   path: string;
   walMaintenance: SqliteWalMaintenance;
 };
-export type StateDatabaseHandle = Pick<OStateDatabase, "db" | "path"> &
-  Partial<Pick<OStateDatabase, "walMaintenance">> & {
+export type StateDatabaseHandle = Pick<AurotroneStateDatabase, "db" | "path"> &
+  Partial<Pick<AurotroneStateDatabase, "walMaintenance">> & {
     afterClose?: () => undefined;
   };
-export type OStateDatabaseCloseOptions = NonNullable<
-  Parameters<OStateDatabase["walMaintenance"]["close"]>[0]
+export type AurotroneStateDatabaseCloseOptions = NonNullable<
+  Parameters<AurotroneStateDatabase["walMaintenance"]["close"]>[0]
 > & { busyTimeoutMs?: number };
-export type OStateDatabaseLifecycleEvent =
-  | { kind: "opened"; database: OStateDatabase; identity: DatabasePathIdentity }
+export type AurotroneStateDatabaseLifecycleEvent =
+  | { kind: "opened"; database: AurotroneStateDatabase; identity: DatabasePathIdentity }
   | { kind: "closed"; path: string; identity: DatabasePathIdentity }
   | { kind: "failure-cleared"; path: string; identity?: DatabasePathIdentity }
   | { kind: "terminal-failure"; path: string; identity?: DatabasePathIdentity; error: Error }
   | { kind: "open-error"; path: string; identity?: DatabasePathIdentity; error: unknown };
-export type OStateDatabaseOptions = {
+export type AurotroneStateDatabaseOptions = {
   env?: NodeJS.ProcessEnv;
   path?: string;
-  database?: OStateDatabase;
+  database?: AurotroneStateDatabase;
   readOnly?: boolean;
   initializationAgentPaths?: readonly string[];
 };
@@ -178,7 +178,7 @@ export const STATE_SCHEMA_MIGRATION_DESCRIPTIONS = {
   "strict-tables-v3": "tables → SQLite STRICT typing",
 } as const;
 
-export type OStateDatabaseSchemaMigration = {
+export type AurotroneStateDatabaseSchemaMigration = {
   kind: keyof typeof STATE_SCHEMA_MIGRATION_DESCRIPTIONS;
   path: string;
 };

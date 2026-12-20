@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer, type Server } from "node:http";
 import { promisify } from "node:util";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { chromium, type Browser } from "playwright-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { closeQaWebSessions, createQaWebPageOpener, qaWebSnapshot } from "./web-runtime.js";

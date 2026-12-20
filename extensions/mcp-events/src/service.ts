@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { CHANNEL_INGRESS_RETENTION_DEFAULTS } from "o/plugin-sdk/channel-outbound";
-import { validateJsonSchemaValue } from "o/plugin-sdk/json-schema-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { asOptionalRecord as record } from "o/plugin-sdk/string-coerce-runtime";
+import { CHANNEL_INGRESS_RETENTION_DEFAULTS } from "aurotrone/plugin-sdk/channel-outbound";
+import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { asOptionalRecord as record } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { preflightCallbackOrigin, resolveMcpEventSourceOptions } from "./config.js";
 import {
   CALLBACK_PREFIX,
@@ -34,7 +34,7 @@ const ROTATION_WINDOW_MS = 5 * 60_000;
 const MAX_CLEANUP_RETRIES = 8;
 
 type Queue = ReturnType<McpEventsState["openQueue"]>;
-type Drain = ReturnType<OPluginApi["runtime"]["state"]["openChannelIngressDrain"]>;
+type Drain = ReturnType<AurotronePluginApi["runtime"]["state"]["openChannelIngressDrain"]>;
 type AccountQueue = { queue: Queue; drain: Drain; admission: Promise<void>; lastPrunedAt?: number };
 const DRAIN_RETRY_MS = 1_000;
 

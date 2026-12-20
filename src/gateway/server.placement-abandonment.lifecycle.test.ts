@@ -75,7 +75,7 @@ test("abandonment fixture joins canceled startup and teardown before admitting a
     "node:child_process",
     "../../scripts/lib/gateway-bench-child.js",
     "../../scripts/lib/managed-child-process.mts",
-    "../test-utils/o-test-state.js",
+    "../test-utils/aurotrone-test-state.js",
     "./test-helpers.e2e.js",
     "./test-openai-responses-model.js",
     "./worker-environments/node-worker-tunnel.js",
@@ -83,7 +83,7 @@ test("abandonment fixture joins canceled startup and teardown before admitting a
     "../agents/worktrees/registry.js",
     "../config/sessions/archive-compression.js",
     "../config/sessions/session-accessor.js",
-    "../state/o-state-db.js",
+    "../state/aurotrone-state-db.js",
     "./session-utils.js",
     "./worker-environments/placement-dispatch-test-fixtures.js",
     "./worker-environments/placement-record.js",
@@ -112,8 +112,8 @@ test("abandonment fixture joins canceled startup and teardown before admitting a
         )),
         inspectManagedProcessGroup: () => "dead",
       }));
-      vi.doMock("../test-utils/o-test-state.js", () => ({
-        createOTestState: createState,
+      vi.doMock("../test-utils/aurotrone-test-state.js", () => ({
+        createAurotroneTestState: createState,
       }));
       vi.doMock("./worker-environments/node-worker-tunnel.js", () => ({
         createNodeWorkerTunnelManager: createTunnel,
@@ -144,10 +144,10 @@ test("abandonment fixture joins canceled startup and teardown before admitting a
           return { client: {}, port: 2, server: { startupSettled: Promise.resolve(), close } };
         },
       }));
-      vi.doMock("../state/o-state-db.js", () => ({
-        closeOStateDatabaseAsync: async () => {},
-        closeOStateDatabaseForTest: closeDatabase,
-        openOStateDatabase: vi.fn(),
+      vi.doMock("../state/aurotrone-state-db.js", () => ({
+        closeAurotroneStateDatabaseAsync: async () => {},
+        closeAurotroneStateDatabaseForTest: closeDatabase,
+        openAurotroneStateDatabase: vi.fn(),
       }));
       for (const [id, names] of [
         ["../agents/worktrees/registry.js", ["insertRegistryWorktree"]],

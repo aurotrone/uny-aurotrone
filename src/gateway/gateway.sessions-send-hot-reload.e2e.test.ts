@@ -6,7 +6,7 @@ import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-ss
 import { createDeferred, withTestTimeout } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { readSessionStoreSummaryReadOnly } from "../config/sessions/session-accessor.sqlite-summary.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getActiveGatewayRootWorkHolders } from "../process/gateway-work-admission.js";
 import { deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
@@ -158,7 +158,7 @@ describe("sessions_send across prepared runtime reload", () => {
         workspaceDir: workspace,
         envSnapshot,
       } = await setupGatewayTempHome({
-        prefix: "o-sessions-reload-",
+        prefix: "aurotrone-sessions-reload-",
       });
       cleanups.push(() => fs.rm(home, { recursive: true, force: true }));
       cleanups.push(async () => envSnapshot.restore());
@@ -199,7 +199,7 @@ describe("sessions_send across prepared runtime reload", () => {
           sessions: { visibility: "all" },
           agentToAgent: { enabled: true, allow: ["*"] },
         },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const gateway = await startGatewayWithClient({
         cfg,
         configPath,

@@ -24,7 +24,7 @@ import {
   buildBootstrapTruncationReportMeta,
 } from "../../bootstrap-budget.js";
 import { buildCodeModeCatalogPrompt, hasCallableCodeModeShell } from "../../code-mode.js";
-import { resolveOReferencePaths } from "../../docs-path.js";
+import { resolveAurotroneReferencePaths } from "../../docs-path.js";
 import {
   buildCurrentTurnInstructions,
   splitExtraSystemPrompt,
@@ -100,7 +100,7 @@ export async function prepareEmbeddedAttemptSystemPrompt(params: {
     recordPrepWait?: EmbeddedAttemptSetup["recordPrepWait"];
     getProviderRuntimeHandle: () => import("../../../plugins/provider-hook-runtime.js").ProviderRuntimePluginHandle;
   };
-  referencePaths?: Awaited<ReturnType<typeof resolveOReferencePaths>>;
+  referencePaths?: Awaited<ReturnType<typeof resolveAurotroneReferencePaths>>;
   remoteWorkspace?: boolean;
   workerPlacement?: boolean;
   toolSchemaDirectoryPrompt?: () => string | undefined;
@@ -233,7 +233,7 @@ export async function prepareEmbeddedAttemptSystemPrompt(params: {
     : undefined;
   phases.mark("attempt.system-prompt.runtime-and-references");
   const runtimeStartedAt = Date.now();
-  const [{ runtimeChannel, runtimeCapabilities, ...runtimePrompt }, AurotroneReferences] =
+  const [{ runtimeChannel, runtimeCapabilities, ...runtimePrompt }, openAuroReferences] =
     await settleCurrentReadPreparations([
       resolveAgentRuntimePrompt({
         remoteWorkspace: params.remoteWorkspace,
@@ -266,7 +266,7 @@ export async function prepareEmbeddedAttemptSystemPrompt(params: {
         blind: attempt.blindPrompt,
       }),
       params.referencePaths ??
-        resolveOReferencePaths({
+        resolveAurotroneReferencePaths({
           sandbox: params.setup.sandbox,
           workspaceDir: params.setup.effectiveWorkspace,
           argv1: process.argv[1],
@@ -466,8 +466,8 @@ export async function prepareEmbeddedAttemptSystemPrompt(params: {
       skillsPrompt: params.skillsPrompt,
       codeModeActive: params.codeModeActive,
       webSearchUnconfigured: params.webSearchUnconfigured?.(),
-      docsPath: AurotroneReferences.docsPath ?? undefined,
-      sourcePath: AurotroneReferences.sourcePath ?? undefined,
+      docsPath: openAuroReferences.docsPath ?? undefined,
+      sourcePath: openAuroReferences.sourcePath ?? undefined,
       workspaceNotes: params.bootstrap.workspaceNotes.length
         ? params.bootstrap.workspaceNotes
         : undefined,

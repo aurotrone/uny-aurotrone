@@ -23,7 +23,7 @@ vi.mock("../../agents/agent-scope.js", () => ({
     const match = sessionKey?.match(/^agent:([^:]+)/i);
     return match?.[1] ?? "main";
   },
-  resolveAgentWorkspaceDir: () => "/tmp/o-test-workspace",
+  resolveAgentWorkspaceDir: () => "/tmp/aurotrone-test-workspace",
 }));
 
 vi.mock("../../config/plugin-auto-enable.js", () => ({

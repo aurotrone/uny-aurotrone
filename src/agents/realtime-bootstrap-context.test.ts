@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as bootstrapFiles from "./bootstrap-files.js";
 import * as identity from "./identity.js";
 import {
@@ -13,7 +13,7 @@ import { REALTIME_VOICE_AGENT_CONTEXT_INSTRUCTIONS as framing } from "./realtime
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let workspaceDir: string;
-let config: OConfig;
+let config: AurotroneConfig;
 type ContextOptions = Omit<
   Parameters<typeof resolveRealtimeVoiceAgentContextInstructions>[0],
   "config" | "agentId"
@@ -23,7 +23,7 @@ const bootstrap = (options: ContextOptions = {}) =>
 const voice = (options: ContextOptions = {}) =>
   resolveRealtimeVoiceAgentContextInstructions({ config, agentId: "main", ...options });
 beforeEach(() => {
-  workspaceDir = tempDirs.make("o-realtime-bootstrap-");
+  workspaceDir = tempDirs.make("aurotrone-realtime-bootstrap-");
   config = {
     agents: { defaults: { workspace: workspaceDir }, entries: { main: {} } },
   };
@@ -57,7 +57,7 @@ it.each([1, 1_000])("bounds %i-line profiles without leaking paths", async (line
   ]) {
     expect(instructions).toContain(text);
   }
-  expect(instructions).not.toMatch(/AGENTS\.md|Do not load me here\.|o_agent_consult/u);
+  expect(instructions).not.toMatch(/AGENTS\.md|Do not load me here\.|aurotrone_agent_consult/u);
   expect(instructions).not.toContain(workspaceDir);
   expect(instructions?.length).toBeLessThanOrEqual(12_000);
 });
@@ -111,7 +111,7 @@ it.each([false, true])(
       expect(instructions).not.toContain("Configured identity:");
       expect(warn).toHaveBeenCalledWith(expect.stringContaining("identity unavailable"));
     } else {
-      const prefix = `${framing}\n\nConfigured identity:\n- Name: Wilfred\n- Emoji: 🦞\n- Vibe: dry\n- Theme: friendly\n- Creature/persona: lobster\n\nO realtime voice profile context:`;
+      const prefix = `${framing}\n\nConfigured identity:\n- Name: Wilfred\n- Emoji: 🦞\n- Vibe: dry\n- Theme: friendly\n- Creature/persona: lobster\n\nAurotrone realtime voice profile context:`;
       expect(instructions.startsWith(prefix)).toBe(true);
     }
   },

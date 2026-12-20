@@ -6,7 +6,7 @@ import { installProcessFailureListener, withCliFailureContext } from "./failure-
 it.each(["uncaughtException", "unhandledRejection"] as const)(
   "routes %s to the active invocation and uses the latest reporter after cleanup",
   async (event) => {
-    const key = Symbol.for(`o.processFailureListener.${event}`);
+    const key = Symbol.for(`aurotrone.processFailureListener.${event}`);
     const previous = readGlobalSingleton(key) as { handle: (reason: unknown) => void } | undefined;
     const previousHandler = previous?.handle;
     const before = process.listeners(event);

@@ -32,7 +32,7 @@ import {
   emitReasoningEnd,
   shouldSuppressSourceReplyOutput,
   isResponsesApiAssistantMessage,
-  isSubscribeTranscriptOnlyOAssistantMessage,
+  isSubscribeTranscriptOnlyAurotroneAssistantMessage,
   openReasoningStream,
   resolveAssistantStreamBlockIndex,
   resolveAssistantStreamContentIndex,
@@ -63,7 +63,7 @@ export function handleMessageUpdate(
   evt: Extract<AgentEvent, { type: "message_update" }>,
 ): Promise<void> | undefined {
   const msg = evt.message;
-  if (msg?.role !== "assistant" || isSubscribeTranscriptOnlyOAssistantMessage(msg)) {
+  if (msg?.role !== "assistant" || isSubscribeTranscriptOnlyAurotroneAssistantMessage(msg)) {
     return undefined;
   }
 

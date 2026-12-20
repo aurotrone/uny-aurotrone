@@ -128,7 +128,7 @@ describe("getShellConfig", () => {
       } else {
         process.env.SHELL = envShell;
       }
-      const binDir = tempDirs.make("o-shell-");
+      const binDir = tempDirs.make("aurotrone-shell-");
       for (const binary of binaries) {
         writeCommand(binDir, binary, true);
       }
@@ -142,7 +142,7 @@ describe("getShellConfig", () => {
 
 describe.skipIf(isWin)("getBashShellConfig POSIX discovery", () => {
   it("matches which cwd discovery for empty PATH entries without spawning a resolver", () => {
-    const root = tempDirs.make("o-shell-cwd-");
+    const root = tempDirs.make("aurotrone-shell-cwd-");
     fs.writeFileSync(path.join(root, "bash"), "", { mode: 0o755 });
     const expected = execFileSync("/usr/bin/which", ["bash"], {
       cwd: root,
@@ -158,7 +158,7 @@ describe.skipIf(isWin)("getBashShellConfig POSIX discovery", () => {
   });
 
   it("falls back to sh without spawning which when bash is unavailable", () => {
-    const root = tempDirs.make("o-shell-no-bash-");
+    const root = tempDirs.make("aurotrone-shell-no-bash-");
     fs.writeFileSync(path.join(root, "sh"), "", { mode: 0o755 });
     vi.stubEnv("PATH", root);
     const existsSync = fs.existsSync.bind(fs);
@@ -181,7 +181,7 @@ describe("getBashShellConfig", () => {
   });
 
   it("finds Git Bash under ProgramFiles", () => {
-    const programFiles = tempDirs.make("o-git-bash-");
+    const programFiles = tempDirs.make("aurotrone-git-bash-");
     const bashPath = writeCommand(programFiles, "Git/bin/bash.exe");
 
     process.env.ProgramFiles = programFiles;
@@ -195,7 +195,7 @@ describe("getBashShellConfig", () => {
   });
 
   it.each(["bin", "usr/bin"])("prepends coreutils for Git Bash installed in %s", (shellDir) => {
-    const programFiles = tempDirs.make("o-git-bash-env-");
+    const programFiles = tempDirs.make("aurotrone-git-bash-env-");
     const gitRoot = path.join(programFiles, "Git");
     const bashPath = writeCommand(gitRoot, `${shellDir}/bash.exe`);
     const usrBin = path.join(gitRoot, "usr", "bin");
@@ -211,7 +211,7 @@ describe("getBashShellConfig", () => {
   });
 
   it("leaves unrelated MSYS2 installs unchanged", () => {
-    const msysRoot = tempDirs.make("o-msys2-");
+    const msysRoot = tempDirs.make("aurotrone-msys2-");
     const bashPath = writeCommand(msysRoot, "usr/bin/bash.exe");
     process.env.PATH = path.join(msysRoot, "ucrt64", "bin");
 
@@ -225,7 +225,7 @@ describe("getBashShellConfig", () => {
     "uses stdin transport for the legacy %s WSL launcher",
     (systemDirectory) => {
       const shellPath = writeCommand(
-        tempDirs.make("o-wsl-bash-"),
+        tempDirs.make("aurotrone-wsl-bash-"),
         `Windows/${systemDirectory}/bash.exe`,
         true,
       );
@@ -333,7 +333,7 @@ it.each([
   },
 ])("getShellConfig on Windows selects $name", async ({ files, expected, inaccessibleAlias }) => {
   vi.spyOn(process, "platform", "get").mockReturnValue("win32");
-  const root = tempDirs.make("o-powershell-");
+  const root = tempDirs.make("aurotrone-powershell-");
   for (const file of files) {
     writeCommand(root, file, /^(?:aliases|shims|bin)\//.test(file));
   }

@@ -1,8 +1,8 @@
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { upsertAuthProfileAsync } from "o/plugin-sdk/provider-auth";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import { resolveStorePath, upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { upsertAuthProfileAsync } from "aurotrone/plugin-sdk/provider-auth";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { resolveStorePath, upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { CodexAppInventoryCache } from "./app-server/app-inventory-cache.js";
 import { applyCodexAppServerAuthProfile } from "./app-server/auth-bridge.js";

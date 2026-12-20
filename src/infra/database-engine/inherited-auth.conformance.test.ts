@@ -27,7 +27,7 @@ import {
 import { resetPreparedModelCatalogStateForTest } from "../../agents/prepared-model-runtime.test-support.js";
 import { getRuntimeConfig, setRuntimeConfigSnapshot } from "../../config/io.js";
 import { resetConfigRuntimeState } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { installGatewayDatabaseEngine } from "../../gateway/server-database-engine.js";
 import {
   catalogReply,
@@ -47,11 +47,11 @@ import { createDeferredCore } from "../../shared/deferred.js";
 import { readAgentDatabaseAdmissionRefusal } from "../../state/agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../../state/agent-database-startup.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
-import { assertODatabasesReady } from "../../state/o-database-preflight.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
+import { assertAurotroneDatabasesReady } from "../../state/aurotrone-database-preflight.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { acquireStateDatabaseSchemaLease } from "../gateway-state-owner.js";
 import { dropPostgresTestSchemas } from "../postgres-sync/schema-cleanup.test-support.js";
@@ -60,7 +60,7 @@ import { sqliteWorkerPreloadEnv } from "../sqlite-worker-preload.test-support.js
 import { withEngineStoreAdmission as admit } from "./admission-scope.js";
 import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const localProvider = "inheritauth-local";
 const inheritedProvider = "inheritauth-owner";
@@ -83,8 +83,8 @@ function currentAgentSnapshot(agentId = "main") {
 }
 
 async function closeDatabases() {
-  admit(() => closeOAgentDatabasesForTest());
-  await closeOAgentDatabasesAsync();
+  admit(() => closeAurotroneAgentDatabasesForTest());
+  await closeAurotroneAgentDatabasesAsync();
   await closeStateDatabaseForTest();
 }
 
@@ -177,7 +177,7 @@ process.emit = function(event, ...args) {
         ...createCatalogModel("fixture", "Inherited auth fixture"),
         maxTokens: 1_024,
       };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         database: {
           engine: "postgres",
           postgres: {
@@ -231,7 +231,7 @@ process.emit = function(event, ...args) {
       setRuntimeConfigSnapshot(cfg);
       await installGatewayDatabaseEngine();
       admit(() => {
-        const lease = acquireStateDatabaseSchemaLease(resolveOStateSqlitePath(state.env));
+        const lease = acquireStateDatabaseSchemaLease(resolveAurotroneStateSqlitePath(state.env));
         try {
           lease.run(() => {
             for (const [agentId, profileId, provider, key] of [
@@ -261,7 +261,7 @@ process.emit = function(event, ...args) {
       await resetPreparedModelCatalogStateForTest();
 
       await withAgentDatabaseStartupAdmission(async (admission) => {
-        await assertODatabasesReady({
+        await assertAurotroneDatabasesReady({
           env: state.env,
           operation: "gateway-startup",
           config: cfg,

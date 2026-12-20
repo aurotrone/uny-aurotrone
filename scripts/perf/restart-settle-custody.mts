@@ -199,10 +199,10 @@ writeFileSync(
 );
 subagentRuns.clear();
 hook.deregister();
-const { closeOAgentDatabasesAsync } = await import("../../src/state/o-agent-db.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+const { closeAurotroneAgentDatabasesAsync } = await import("../../src/state/aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
 const { closeDefaultRetainedNativeWorkerSource } =
   await import("../../src/infra/worker-native-lifecycle.js");
-await closeOAgentDatabasesAsync();
-await closeOStateDatabaseAsync();
+await closeAurotroneAgentDatabasesAsync();
+await closeAurotroneStateDatabaseAsync();
 await closeDefaultRetainedNativeWorkerSource();

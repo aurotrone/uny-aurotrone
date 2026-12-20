@@ -1,5 +1,5 @@
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 import SwiftUI
 import UIKit
 import XCTest
@@ -109,7 +109,7 @@ final class RootSidebarAgentMenuTests: XCTestCase {
         // UIKit can copy the menu actions, so the address of a returned UIImage is not a rendering receipt.
         cacheMainPortrait(replacement)
         XCTAssertEqual(row("Main")?.image?.pngData(), initial)
-        let session = OChatSessionEntry(
+        let session = AurotroneChatSessionEntry(
             key: "agent:main:draft", kind: "direct", sessionId: "draft", label: "Draft")
         await withCheckedContinuation { continuation in
             withAnimation(nil, completionCriteria: .removed) {

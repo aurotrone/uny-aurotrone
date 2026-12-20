@@ -49,7 +49,7 @@ delete cfg.agents.defaults.models;
 cfg.agents.ownership = "explicit";
 cfg.agents.entries = { main: { workspace } };
 const PLUGIN_SOURCE =
-  'import { AsyncLocalStorage } from "node:async_hooks";\nimport { definePluginEntry } from "o/plugin-sdk/plugin-entry";\nconst frames = [];\nexport default definePluginEntry({id:"lease-retention-capture",name:"Synthetic bounded async-context cache",register(api){\n api.registerTool({name:"capture_context",label:"Capture synthetic context",description:"Retain a bounded native async callback for this synthetic test",parameters:{type:"object",properties:{},additionalProperties:false},async execute(){if(frames.length<36)frames.push(AsyncLocalStorage.snapshot());console.info("SYNTHETIC_CAPTURE_FRAME",frames.length);return {content:[{type:"text",text:"Synthetic context captured"}]};}});\n api.registerService({id:"lease-retention-capture",start(){},stop(){frames.length=0;}});\n}});\n';
+  'import { AsyncLocalStorage } from "node:async_hooks";\nimport { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";\nconst frames = [];\nexport default definePluginEntry({id:"lease-retention-capture",name:"Synthetic bounded async-context cache",register(api){\n api.registerTool({name:"capture_context",label:"Capture synthetic context",description:"Retain a bounded native async callback for this synthetic test",parameters:{type:"object",properties:{},additionalProperties:false},async execute(){if(frames.length<36)frames.push(AsyncLocalStorage.snapshot());console.info("SYNTHETIC_CAPTURE_FRAME",frames.length);return {content:[{type:"text",text:"Synthetic context captured"}]};}});\n api.registerService({id:"lease-retention-capture",start(){},stop(){frames.length=0;}});\n}});\n';
 const pluginDir = path.join(root, "plugins", "lease-retention-capture");
 mkdirSync(pluginDir, { recursive: true });
 writeFileSync(path.join(pluginDir, "index.mjs"), PLUGIN_SOURCE);
@@ -64,7 +64,7 @@ writeFileSync(
   }),
 );
 writeFileSync(
-  path.join(pluginDir, "o.plugin.json"),
+  path.join(pluginDir, "aurotrone.plugin.json"),
   JSON.stringify({
     id: "lease-retention-capture",
     contracts: { tools: ["capture_context"] },
@@ -92,7 +92,7 @@ const env = createGatewayBenchEnv(root, configPath, {
     OPENAI_API_KEY: "synthetic-not-a-key",
     AUROTRONE_PROFILE: "memory-150955",
     AUROTRONE_GATEWAY_PORT: String(port),
-    AUROTRONE_SYSTEMD_UNIT: "o-memory-150955",
+    AUROTRONE_SYSTEMD_UNIT: "aurotrone-memory-150955",
     TMPDIR: root,
   },
 });

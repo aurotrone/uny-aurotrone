@@ -38,7 +38,7 @@ import {
   PLACED_SESSIONS_SEND_DESCRIPTION,
   PLACED_SESSIONS_SPAWN_DESCRIPTION,
 } from "../agents/tools/sessions-placement-tool-contract.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createWorkerComputerTool } from "./computer-runtime.js";
 import { buildWorkerConnectParams, type WorkerLaunchDescriptor } from "./launch-descriptor.js";
 import { runWorkerCommand } from "./worker-command.runtime.js";
@@ -156,7 +156,7 @@ function createEmptyWorkerToolSurfaceForTest(): WorkerToolSurface {
 
 type WorkerToolFixture = {
   assignment: WorkerLaunchDescriptor["assignment"];
-  config?: OConfig;
+  config?: AurotroneConfig;
   sessionId: string;
   runId?: string;
 };

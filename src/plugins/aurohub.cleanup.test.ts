@@ -25,7 +25,7 @@ vi.mock("../infra/aurohub-artifacts.js", async (importOriginal) => ({
 }));
 
 const homes = useAutoCleanupTempDirTracker(afterAll);
-const home = homes.make("o-aurohub-cleanup-home-");
+const home = homes.make("aurotrone-aurohub-cleanup-home-");
 const createArchive = createAuroHubArchiveFactory(afterEach);
 let installPluginFromAuroHub: typeof import("./aurohub.js").installPluginFromAuroHub;
 beforeAll(async () => {

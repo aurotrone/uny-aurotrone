@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { INGRESS_CLAIM_LEASE_MS } from "../../channels/message/ingress-claim-owner.js";
 import { countChannelIngressQueueHealth } from "../../channels/message/ingress-queue-health.js";
 import { createChannelIngressQueue } from "../../channels/message/ingress-queue.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { isPostgresSqlConnection } from "../sql-connection.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
@@ -11,7 +11,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL channel ingress health", () =
   const state = useMixedAgentPair("postgres", "sqlite");
 
   it("reports numeric counts for a blocked lane", async () => {
-    const database = withEngineStoreAdmission(() => openOStateDatabase());
+    const database = withEngineStoreAdmission(() => openAurotroneStateDatabase());
     expect(isPostgresSqlConnection(database.db)).toBe(true);
     const claimedAt = 10 * INGRESS_CLAIM_LEASE_MS;
     const queue = createChannelIngressQueue({

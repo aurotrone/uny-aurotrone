@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { getEnvironmentData } from "node:worker_threads";
 import * as fsSafe from "@aurotrone/fs-safe/advanced";
 import { expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   assertEngineStoreExecutionAllowed,
   installDatabaseProcessRole,
@@ -17,18 +17,18 @@ import {
 } from "../infra/deferred-plugin-migrations.js";
 import { dropPostgresTestSchemas } from "../infra/postgres-sync/schema-cleanup.test-support.js";
 import { writeArtifacts } from "../plugins/public-surface.test-support.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareSecretsRuntimeSnapshot } from "./runtime.js";
 
 vi.mock("@aurotrone/fs-safe/advanced", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@aurotrone/fs-safe/advanced")>()),
 }));
 
-async function checkWebProvider(database: OConfig["database"], publishReceipt: boolean) {
-  await withOTestState(
+async function checkWebProvider(database: AurotroneConfig["database"], publishReceipt: boolean) {
+  await withAurotroneTestState(
     {
       label: "web-provider-secrets",
       env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1", FIXTURE_SEARCH_API_KEY: "fixture-key" },
@@ -40,7 +40,7 @@ async function checkWebProvider(database: OConfig["database"], publishReceipt: b
           name: "fixture-search",
           aurotrone: { extensions: ["./index.cjs"], setupEntry: "./setup.cjs" },
         },
-        "o.plugin.json": {
+        "aurotrone.plugin.json": {
           id: "fixture-search",
           contracts: { webSearchProviders: ["fixture-search"] },
           configSchema: { type: "object", properties: { useSearch: { type: "boolean" } } },
@@ -60,7 +60,7 @@ async function checkWebProvider(database: OConfig["database"], publishReceipt: b
           });
         } };`,
       });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         database,
         plugins: {
           allow: ["other-plugin"],
@@ -76,7 +76,7 @@ async function checkWebProvider(database: OConfig["database"], publishReceipt: b
         },
       };
       try {
-        withEngineStoreAdmission(() => openOStateDatabase({ env }));
+        withEngineStoreAdmission(() => openAurotroneStateDatabase({ env }));
         if (publishReceipt) {
           await recordDeferredPluginMigrations({
             env,
@@ -91,7 +91,7 @@ async function checkWebProvider(database: OConfig["database"], publishReceipt: b
           });
         }
         expect(
-          Boolean(readDeferredPluginMigrationReceipt(resolveOStateSqlitePath(env))),
+          Boolean(readDeferredPluginMigrationReceipt(resolveAurotroneStateSqlitePath(env))),
         ).toBe(publishReceipt);
 
         using copies = vi.spyOn(fsSafe, "copyFileDescriptorSync");
@@ -114,7 +114,7 @@ async function checkWebProvider(database: OConfig["database"], publishReceipt: b
   );
 }
 
-const configured = getEnvironmentData("o.test.state.conformance.connection");
+const configured = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 it.skipIf(!connection).each([false, true])(

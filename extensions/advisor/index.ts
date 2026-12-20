@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { definePluginEntry, type PluginServiceSchedulerV1 } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry, type PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
 
 const REVIEW_TIMEOUT_MS = 120_000;
 const RUN_CONTEXT_NAMESPACE = "advisor:admitted-run";

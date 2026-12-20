@@ -9,7 +9,7 @@ import {
   MAX_TEMPLATE_UPLOAD_ENTRIES,
 } from "../../packages/gateway-protocol/src/template-source-limits.js";
 import { withExtractedArchiveRoot } from "../infra/install-flow.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import {
   AuroHubSourceError,
   persistExtractedSource,
@@ -69,8 +69,8 @@ export async function withResolvedTemplateAddSource<T>(
       throw invalidUpload();
     }
     await using staging = await tempWorkspace({
-      rootDir: resolvePreferredOTmpDir(),
-      prefix: "o-template-upload-",
+      rootDir: resolvePreferredAurotroneTmpDir(),
+      prefix: "aurotrone-template-upload-",
     });
     const archivePath = staging.path("template.tgz");
     await writeFile(archivePath, bytes, { mode: 0o600 });
@@ -78,7 +78,7 @@ export async function withResolvedTemplateAddSource<T>(
     params.onStage?.("upload_extraction");
     const resolved = await withExtractedArchiveRoot({
       archivePath,
-      tempDirPrefix: "o-template-upload-extract-",
+      tempDirPrefix: "aurotrone-template-upload-extract-",
       timeoutMs: 30_000,
       rootMarkers: ["package.json", "AURO.md"],
       limits: {
@@ -142,8 +142,8 @@ export async function withResolvedTemplateAddSource<T>(
     throw new Error("Local Template project paths must be absolute paths on the Gateway host.");
   }
   await using staging = await tempWorkspace({
-    rootDir: resolvePreferredOTmpDir(),
-    prefix: "o-template-local-",
+    rootDir: resolvePreferredAurotroneTmpDir(),
+    prefix: "aurotrone-template-local-",
   });
   const built = await buildTemplateProject(params.coordinate.path, staging.path("template.tgz"));
   await using extracted = await extractBuiltTemplateArtifact(built.artifact);

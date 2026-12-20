@@ -21,24 +21,24 @@ it.each(["silent", "delivered", "error"] as const)(
       stopReason: "end_turn",
       content: "NO_REPLY",
       timestamp: ts + offset,
-      __o: native(id, turn),
+      __aurotrone: native(id, turn),
     });
     const sent = {
       role: "assistant",
       stopReason: "toolUse",
       timestamp: ts + 1,
-      __o: native("sent", "send-wake"),
+      __aurotrone: native("sent", "send-wake"),
       content: [
         {
           type: "toolcall",
           id: "send",
-          name: "mcp__o__message",
+          name: "mcp__aurotrone__message",
           arguments: { action: "send", final: false, message: "Delivered answer" },
         },
         {
           type: "tool_result",
           tool_use_id: "send",
-          name: "mcp__o__message",
+          name: "mcp__aurotrone__message",
           is_error: false,
           content: [
             {
@@ -55,13 +55,13 @@ it.each(["silent", "delivered", "error"] as const)(
       timestamp: ts + 2,
       provider: "aurotrone",
       model: "delivery-mirror",
-      __o: { id: "delivered", runId: "delivery-run" },
+      __aurotrone: { id: "delivered", runId: "delivery-run" },
     };
     const command = (turn: string) => ({
       role: "assistant",
       stopReason: "toolUse",
       timestamp: ts + 6,
-      __o: native("cmd", turn),
+      __aurotrone: native("cmd", turn),
       content: [
         { type: "toolcall", id: "check", name: "exec", arguments: { command: "git status" } },
         {
@@ -103,12 +103,12 @@ it.each(["silent", "delivered", "error"] as const)(
     };
 
     const messageId = (message: unknown) =>
-      asOptionalRecord(asOptionalRecord(message)?.["__o"])?.externalId;
+      asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.externalId;
     const commandOf = (rows: readonly unknown[]) => rows.find((row) => messageId(row) === "cmd");
     const silent = response("silent");
     const control = response(neighbor);
-    expect(commandOf(silent.messages)).toMatchObject({ __o: { silentTurnActivity: true } });
-    expect(commandOf(silent.messages)).not.toHaveProperty("__o.runId");
+    expect(commandOf(silent.messages)).toMatchObject({ __aurotrone: { silentTurnActivity: true } });
+    expect(commandOf(silent.messages)).not.toHaveProperty("__aurotrone.runId");
     expect(silent.activity).toEqual(
       expect.arrayContaining([expect.objectContaining({ messageId: "cmd" })]),
     );
@@ -125,17 +125,17 @@ it.each(["silent", "delivered", "error"] as const)(
           }),
         ]),
       );
-      expect(commandOf(control.messages)).not.toHaveProperty("__o.silentTurnActivity");
+      expect(commandOf(control.messages)).not.toHaveProperty("__aurotrone.silentTurnActivity");
       expect(commandOf(shown)).toBeDefined();
     }
     if (neighbor === "delivered") {
       const legacyMessages = silent.messages.map((row) => {
-        const meta = asOptionalRecord(row["__o"]);
+        const meta = asOptionalRecord(row["__aurotrone"]);
         if (!meta?.silentTurnActivity) {
           return row;
         }
         const { silentTurnActivity: _marker, ...rest } = meta;
-        return { ...row, __o: rest };
+        return { ...row, __aurotrone: rest };
       });
       expect({ ...silent, messages: legacyMessages }).toEqual(control);
     }

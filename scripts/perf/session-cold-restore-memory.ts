@@ -15,8 +15,8 @@ import type { SessionColdRecord } from "../../src/config/sessions/session-cold-s
 import type { SessionColdMutationPlan } from "../../src/config/sessions/session-cold-storage-worker.js";
 import type { SessionColdMutationResult } from "../../src/config/sessions/session-cold-storage.types.js";
 import { isPostgresSqlConnection, type SqlConnection } from "../../src/infra/sql-connection.js";
-import type { DB } from "../../src/state/o-agent-db.generated.js";
-import type { OAgentDatabase } from "../../src/state/o-agent-db.js";
+import type { DB } from "../../src/state/aurotrone-agent-db.generated.js";
+import type { AurotroneAgentDatabase } from "../../src/state/aurotrone-agent-db.js";
 import { startCollectedHeapSampling, sumHeapSamples } from "../lib/heap-sampling.ts";
 
 const MiB = 1024 * 1024;
@@ -64,10 +64,10 @@ function isolateEnvironment() {
 
 async function owners() {
   return Promise.all([
-    import("../../src/state/o-agent-db.js"),
+    import("../../src/state/aurotrone-agent-db.js"),
     import("../../src/infra/kysely-sync.js"),
     import("../../src/config/sessions/session-cold-storage-codec.js"),
-    import("../../src/state/o-state-db.js"),
+    import("../../src/state/aurotrone-state-db.js"),
   ]);
 }
 
@@ -216,7 +216,7 @@ async function prepare() {
         manifest.envelopeBytes.push(envelopeBytes);
       }
       const hash = hashSessionColdChunks(chunks);
-      agent.runOAgentWriteTransaction(({ db }) => {
+      agent.runAurotroneAgentWriteTransaction(({ db }) => {
         const sql = queries.getNodeSqliteKysely<DB>(db);
         queries.executeSqliteQuerySync(
           db,
@@ -254,8 +254,8 @@ async function prepare() {
       });
     }
   } finally {
-    await agent.closeOAgentDatabasesAsync();
-    await state.closeOStateDatabaseAsync();
+    await agent.closeAurotroneAgentDatabasesAsync();
+    await state.closeAurotroneStateDatabaseAsync();
   }
   writeFileSync(manifestPath, JSON.stringify(manifest));
   console.log(JSON.stringify({ prepared: stateDir, ...manifest }));
@@ -404,14 +404,14 @@ async function measureWorker() {
   const { runExclusiveSqliteTranscriptArchiveWorker } =
     await import("../../src/config/sessions/session-accessor.sqlite-archive.js");
   type RestorePlan = Extract<SessionColdMutationPlan, { kind: "cold-restore" }>;
-  type LegacyRecords = (database: OAgentDatabase) => Iterable<SessionColdRecord>;
+  type LegacyRecords = (database: AurotroneAgentDatabase) => Iterable<SessionColdRecord>;
   const legacyOwner:
     | {
         prepareSessionColdRestoreInWorker(plan: RestorePlan): Promise<LegacyRecords>;
         mutateSessionColdTranscriptInWorker(
           plan: RestorePlan,
           records: LegacyRecords,
-          onCommit: (database: OAgentDatabase) => void,
+          onCommit: (database: AurotroneAgentDatabase) => void,
         ): SessionColdMutationResult;
       }
     | undefined = values["owner-module"]
@@ -422,7 +422,7 @@ async function measureWorker() {
   const manifest: Fixture = JSON.parse(readFileSync(manifestPath, "utf8"));
   const count = positive(values.requests, "requests");
   assert(count <= manifest.sessions.length, "requests exceeds prepared sessions");
-  const database = agent.openOAgentDatabase(options);
+  const database = agent.openAurotroneAgentDatabase(options);
   assert(!isPostgresSqlConnection(database.db), "This benchmark requires SQLite");
   const unchanged = unchangedRows(database.db);
   const pragmas = Object.fromEntries(
@@ -613,8 +613,8 @@ async function measureWorker() {
     },
     [],
   );
-  await agent.closeOAgentDatabasesAsync();
-  await state.closeOStateDatabaseAsync();
+  await agent.closeAurotroneAgentDatabasesAsync();
+  await state.closeAurotroneStateDatabaseAsync();
   parentPort!.close();
 }
 

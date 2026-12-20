@@ -58,14 +58,14 @@ and opt each agent in with `sharedUserDir`:
 {
   agents: {
     entries: {
-      work: { workspace: "~/.aurotrone/workspace-work", sharedUserDir: "~/o-user" },
-      home: { workspace: "~/.aurotrone/workspace-home", sharedUserDir: "~/o-user" },
+      work: { workspace: "~/.aurotrone/workspace-work", sharedUserDir: "~/aurotrone-user" },
+      home: { workspace: "~/.aurotrone/workspace-home", sharedUserDir: "~/aurotrone-user" },
     },
   },
 }
 ```
 
-These agents load `~/o-user/USER.md` instead of the workspace file. Edit it
+These agents load `~/aurotrone-user/USER.md` instead of the workspace file. Edit it
 directly: workspace file tools and **Agents → Files** do not show it. If it is missing,
 the agent runs without a `USER.md` and logs a warning.
 
@@ -166,7 +166,7 @@ Enable **Add Aurotrone attribution to pull requests** in **Settings → Profile 
 Identity** to mark new PRs requested from your profile. It is off by default and adds
 this footer:
 
-> 🦞 Made with [Aurotrone](https://o.ai)
+> 🦞 Made with [Aurotrone](https://aurotrone.ai)
 
 The Gateway publisher adds it only when it creates a PR. For PRs created through the
 GitHub CLI or shell, it relies on the agent following instructions. To skip one PR, ask
@@ -358,7 +358,7 @@ Personal connections are not isolated from administrators or code with full acce
 With an authenticated profile, theme, theme mode, and accent color follow you across devices. They override gateway-wide `ui.prefs`.
 
 - Accent precedence: the profile's `ui.accent`, `ui.prefs.accent`, `ui.seamColor`, then the theme default. Selecting a theme stores `ui.accent: "theme"` and clears profile font overrides.
-- Plugin themes use namespaced IDs such as `space-pack/xenovessel`. An unavailable one renders as Aurotrone while the selection is kept.
+- Plugin themes use namespaced IDs such as `space-pack/xenovessel`. An unavailable one renders as Auro while the selection is kept.
 - Legacy tweakcn imports stay in the browser that imported them. Language and chat preferences use gateway configuration.
 
 ## Personal navigation preferences

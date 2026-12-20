@@ -1,9 +1,9 @@
 #if os(iOS)
-import OKit
+import AurotroneKit
 import SwiftUI
 
 /// The fonts of an empty state. The app passes its own type scale; an empty chat uses the chat's.
-public struct OEmptyStateTypography {
+public struct AurotroneEmptyStateTypography {
     public var title: Font
     public var message: Font
     public var action: Font
@@ -16,9 +16,9 @@ public struct OEmptyStateTypography {
 
     static var chat: Self {
         Self(
-            title: OChatTypography.display(size: 22, weight: .semibold, relativeTo: .title2),
-            message: OChatTypography.body(size: 16, weight: .regular, relativeTo: .callout),
-            action: OChatTypography.display(size: 15, weight: .semibold, relativeTo: .subheadline))
+            title: AurotroneChatTypography.display(size: 22, weight: .semibold, relativeTo: .title2),
+            message: AurotroneChatTypography.body(size: 16, weight: .regular, relativeTo: .callout),
+            action: AurotroneChatTypography.display(size: 15, weight: .semibold, relativeTo: .subheadline))
     }
 }
 
@@ -27,7 +27,7 @@ public struct OEmptyStateTypography {
 ///
 /// `ContentUnavailableView` owns the layout and Dynamic Type; this sets the colors and one rhythm for the actions:
 /// the same gap below the text whether or not there is a line of help.
-public struct OEmptyState<Actions: View>: View {
+public struct AurotroneEmptyState<Actions: View>: View {
     /// `ContentUnavailableView` sets its actions about 30 pt under a line of help but only 10 under a bare title.
     /// These even both out to one gap, a little tighter than the system's, so the text and its actions read as one
     /// group. They stay fixed: the system's own gap already grows with Dynamic Type.
@@ -43,7 +43,7 @@ public struct OEmptyState<Actions: View>: View {
     private let title: String
     private let message: String?
     private let isWorking: Bool
-    private let typography: OEmptyStateTypography
+    private let typography: AurotroneEmptyStateTypography
     private let actionsInset: CGFloat
     private let actions: Actions
     /// Red Hat Display's line height sets the title lower under the symbol than the system font would.
@@ -59,7 +59,7 @@ public struct OEmptyState<Actions: View>: View {
         title: String,
         message: String? = nil,
         isWorking: Bool = false,
-        typography: OEmptyStateTypography,
+        typography: AurotroneEmptyStateTypography,
         actionsInset: CGFloat = 0,
         @ViewBuilder actions: () -> Actions)
     {
@@ -77,7 +77,7 @@ public struct OEmptyState<Actions: View>: View {
             Label {
                 Text(verbatim: self.title)
                     .font(self.typography.title)
-                    .foregroundStyle(self.isWorking ? Self.secondaryText : Color(uiColor: OIOSBrand.strongText))
+                    .foregroundStyle(self.isWorking ? Self.secondaryText : Color(uiColor: AurotroneIOSBrand.strongText))
                     .padding(.top, -self.titleLift)
                     .accessibilityAddTraits(.isHeader)
             } icon: {
@@ -88,7 +88,7 @@ public struct OEmptyState<Actions: View>: View {
                 } else {
                     Image(systemName: self.systemImage)
                         .symbolVariant(.fill)
-                        .foregroundStyle(Color(uiColor: OIOSBrand.tertiaryText))
+                        .foregroundStyle(Color(uiColor: AurotroneIOSBrand.tertiaryText))
                 }
             }
         } description: {
@@ -106,16 +106,16 @@ public struct OEmptyState<Actions: View>: View {
     }
 
     private static var secondaryText: Color {
-        Color(uiColor: OIOSBrand.secondaryText)
+        Color(uiColor: AurotroneIOSBrand.secondaryText)
     }
 }
 
 /// The title inside an empty state's capsule, with the room the capsule keeps around it.
-public struct OEmptyStateActionTitle: View {
+public struct AurotroneEmptyStateActionTitle: View {
     private let title: String
-    private let typography: OEmptyStateTypography
+    private let typography: AurotroneEmptyStateTypography
 
-    public init(_ title: String, typography: OEmptyStateTypography) {
+    public init(_ title: String, typography: AurotroneEmptyStateTypography) {
         self.title = title
         self.typography = typography
     }
@@ -129,11 +129,11 @@ public struct OEmptyStateActionTitle: View {
 
 extension View {
     /// An empty state's main action: a bordered capsule in the text color.
-    public func AurotroneEmptyStateCapsule() -> some View {
+    public func openAuroEmptyStateCapsule() -> some View {
         self
             .buttonStyle(.bordered)
             .buttonBorderShape(.capsule)
-            .tint(Color(uiColor: OIOSBrand.text))
+            .tint(Color(uiColor: AurotroneIOSBrand.text))
     }
 }
 #endif

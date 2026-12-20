@@ -54,7 +54,7 @@ const state = {
 function seed(
   version: 1 | 2 | 3 | 4,
   sessions: Record<string, unknown>,
-  key = `o.control.chatComposer.v${version}:${encodeURIComponent(gatewayUrl)}`,
+  key = `aurotrone.control.chatComposer.v${version}:${encodeURIComponent(gatewayUrl)}`,
   recovery?: Record<string, unknown>,
 ) {
   const raw = JSON.stringify({ version, gatewayOwner: gatewayUrl, sessions, recovery });

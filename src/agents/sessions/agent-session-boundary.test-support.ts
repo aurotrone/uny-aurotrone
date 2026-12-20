@@ -1,4 +1,4 @@
-import type { AssistantMessage, Model } from "o/plugin-sdk/llm";
+import type { AssistantMessage, Model } from "aurotrone/plugin-sdk/llm";
 import {
   createAssistant,
   createAssistantResultStream,

@@ -12,10 +12,10 @@ import {
   resolveBackupRunTarget,
   type BackupRunRecord,
 } from "./backup-run-records.contract.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import type { DB as OStateDatabase } from "./o-state-db.generated.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateDatabase } from "./aurotrone-state-db.generated.js";
 
-type BackupRunDatabase = Pick<OStateDatabase, "backup_runs">;
+type BackupRunDatabase = Pick<AurotroneStateDatabase, "backup_runs">;
 export type PreparedBackupRunRecord = Insertable<BackupRunDatabase["backup_runs"]>;
 
 export function recordBackupRunInDatabase(

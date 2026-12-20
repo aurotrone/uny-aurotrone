@@ -16,7 +16,7 @@ export function createMeetingRoutingOwnershipSource(params: {
         restoreAudioBridgeSource(source);
         // A direct sink change can finish after ownership moved; return that exact source's playback.
         if (bridgeSourceMatches(source.element, source) && source.element.sinkId !== source.sinkId) {
-          const pending = (window.__oMeetingSinkRestores ||= new Set());
+          const pending = (window.__aurotroneMeetingSinkRestores ||= new Set());
           const restore = source.element
             .setSinkId(source.sinkId)
             .catch(() => {})
@@ -32,8 +32,8 @@ export function createMeetingRoutingOwnershipSource(params: {
   };
   // Restores from an earlier ownership loss stay in flight until they settle, so every overlapping
   // pass waits for them before routing again.
-  if (window.__oMeetingSinkRestores?.size) {
-    await Promise.allSettled([...window.__oMeetingSinkRestores]);
+  if (window.__aurotroneMeetingSinkRestores?.size) {
+    await Promise.allSettled([...window.__aurotroneMeetingSinkRestores]);
   }
   audioOutputRouting: {`;
 }

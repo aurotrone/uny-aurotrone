@@ -1,15 +1,15 @@
 import { existsSync } from "node:fs";
 import { expect, it } from "vitest";
-import { closeOStateDatabaseAsync } from "./o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db.js";
 import {
-  ensureCanonicalUserProfileForOIdIdentity as ensureIdentity,
-  linkCanonicalOIdUserProfile as link,
-  readOIdLinkedProfile,
-  readOIdInviteProfiles,
-  readOIdLinksOfProfile,
-  readOIdUserProfiles,
-  unlinkCanonicalOIdUserProfile as unlink,
-} from "./user-profile-o-id.js";
+  ensureCanonicalUserProfileForAurotroneIdIdentity as ensureIdentity,
+  linkCanonicalAurotroneIdUserProfile as link,
+  readAurotroneIdLinkedProfile,
+  readAurotroneIdInviteProfiles,
+  readAurotroneIdLinksOfProfile,
+  readAurotroneIdUserProfiles,
+  unlinkCanonicalAurotroneIdUserProfile as unlink,
+} from "./user-profile-aurotrone-id.js";
 import { listProfiles } from "./user-profile-reads.js";
 import {
   ensureCanonicalDelegatedUserProfile,
@@ -22,7 +22,7 @@ import {
 } from "./user-profile-writes.js";
 import { useProfileDatabase } from "./user-profiles-fixture.test-support.js";
 
-const { options, hydrate } = useProfileDatabase("user-profile-o-id-");
+const { options, hydrate } = useProfileDatabase("user-profile-aurotrone-id-");
 
 it("keys profiles by exact OCID, without email merging, aliases, or inherited roles", async () => {
   const emailOwner = await ensureCanonicalUserProfileForEmail("shared@example.test", options);
@@ -37,7 +37,7 @@ it("keys profiles by exact OCID, without email merging, aliases, or inherited ro
   );
   const caseDistinct = await ensureIdentity({ accountId: "account-a" }, options);
   const tailscale = await ensureCanonicalUserProfileForTailscaleIdentity(
-    { login: "Account-A@o-id" },
+    { login: "Account-A@aurotrone-id" },
     options,
   );
   expect(new Set([emailOwner.id, first.id, second.id, caseDistinct.id, tailscale.id]).size).toBe(5);
@@ -78,8 +78,8 @@ it("persists bounded display metadata, preserves user edits, and adopts only emp
     options,
   );
   expect(limited.displayName).toBe("n".repeat(255));
-  await closeOStateDatabaseAsync();
-  expect(await readOIdUserProfiles(["saved", "bounded"], options)).toEqual({
+  await closeAurotroneStateDatabaseAsync();
+  expect(await readAurotroneIdUserProfiles(["saved", "bounded"], options)).toEqual({
     saved: { id: first.id, displayName: "My Name", email: "updated@example.test" },
     bounded: { id: limited.id, displayName: "n".repeat(255), email: "e".repeat(255) },
   });
@@ -87,15 +87,15 @@ it("persists bounded display metadata, preserves user edits, and adopts only emp
   expect(
     await ensureIdentity({ accountId: "saved", name: " Adopted ", email: null }, options),
   ).toMatchObject({ id: first.id, displayName: "Adopted" });
-  expect(await readOIdUserProfiles(["saved"], options)).toEqual({
+  expect(await readAurotroneIdUserProfiles(["saved"], options)).toEqual({
     saved: { id: first.id, displayName: "Adopted", email: null },
   });
 });
 
 it("does not create state on reads and preserves explicit profile merges", async () => {
-  expect(await readOIdInviteProfiles(options)).toEqual([]);
-  expect(await readOIdUserProfiles(["unknown"], options)).toEqual({});
-  expect(await readOIdUserProfiles([], options)).toEqual({});
+  expect(await readAurotroneIdInviteProfiles(options)).toEqual([]);
+  expect(await readAurotroneIdUserProfiles(["unknown"], options)).toEqual({});
+  expect(await readAurotroneIdUserProfiles([], options)).toEqual({});
   expect(existsSync(options.path)).toBe(false);
   const source = await ensureIdentity(
     { accountId: "source", name: "Source", email: "source@example.test" },
@@ -107,7 +107,7 @@ it("does not create state on reads and preserves explicit profile merges", async
     id: target.id,
     displayName: "Target",
   });
-  expect(await readOIdUserProfiles(["source", "target", "unknown"], options)).toEqual({
+  expect(await readAurotroneIdUserProfiles(["source", "target", "unknown"], options)).toEqual({
     source: { id: target.id, displayName: "Target", email: "source@example.test" },
     target: { id: target.id, displayName: "Target", email: null },
   });
@@ -124,13 +124,13 @@ it("links one OCID account to one personal profile, carried by merge and removed
     { authority: "oce", subject: `oce:v1:${"a".repeat(64)}` },
     options,
   );
-  expect((await readOIdInviteProfiles(options)).map(({ id }) => id).toSorted()).toEqual(
+  expect((await readAurotroneIdInviteProfiles(options)).map(({ id }) => id).toSorted()).toEqual(
     [person.id, other.id].toSorted(),
   );
   expect(
     await link({ profileId: "deleted-profile", accountId: "acct-missing", email: null }, options),
   ).toEqual({ ok: false, code: "profile_changed" });
-  expect(await readOIdLinkedProfile("acct-josh", options)).toBeNull();
+  expect(await readAurotroneIdLinkedProfile("acct-josh", options)).toBeNull();
 
   expect(
     await link({ profileId: person.id, accountId: "acct-josh", email: "josh@id.test" }, options),
@@ -149,13 +149,13 @@ it("links one OCID account to one personal profile, carried by merge and removed
     await link({ profileId: other.id, accountId: "acct-member", email: null }, options),
   ).toEqual({ ok: false, code: "linked_elsewhere" });
 
-  expect(await readOIdLinkedProfile("acct-josh", options)).toMatchObject({
+  expect(await readAurotroneIdLinkedProfile("acct-josh", options)).toMatchObject({
     profileId: person.id,
   });
-  expect(await readOIdLinksOfProfile(person.id, options)).toEqual([
+  expect(await readAurotroneIdLinksOfProfile(person.id, options)).toEqual([
     { accountId: "acct-josh", email: "josh@id.test" },
   ]);
-  expect((await readOIdInviteProfiles(options)).map(({ id }) => id)).toEqual([other.id]);
+  expect((await readAurotroneIdInviteProfiles(options)).map(({ id }) => id)).toEqual([other.id]);
   expect((await ensureIdentity({ accountId: "acct-josh" }, options)).id).toBe(person.id);
 
   expect(
@@ -165,19 +165,19 @@ it("links one OCID account to one personal profile, carried by merge and removed
   await link({ profileId: other.id, accountId: "acct-second", email: "second@id.test" }, options);
   await mergeCanonicalUserProfiles(person.id, other.id, options);
   expect(
-    (await readOIdLinksOfProfile(other.id, options)).map((l) => l.accountId).toSorted(),
+    (await readAurotroneIdLinksOfProfile(other.id, options)).map((l) => l.accountId).toSorted(),
   ).toEqual(["acct-josh", "acct-second"]);
-  expect(await readOIdLinkedProfile("acct-josh", options)).toMatchObject({
+  expect(await readAurotroneIdLinkedProfile("acct-josh", options)).toMatchObject({
     profileId: other.id,
   });
   expect(
     await link({ profileId: person.id, accountId: "acct-third", email: null }, options),
   ).toEqual({ ok: false, code: "profile_changed" });
   expect(await unlink({ profileId: other.id }, options)).toEqual({ unlinked: true });
-  expect((await readOIdInviteProfiles(options)).map(({ id }) => id).toSorted()).toEqual(
+  expect((await readAurotroneIdInviteProfiles(options)).map(({ id }) => id).toSorted()).toEqual(
     [other.id].toSorted(),
   );
-  expect(await readOIdLinkedProfile("acct-josh", options)).toBeNull();
+  expect(await readAurotroneIdLinkedProfile("acct-josh", options)).toBeNull();
   expect(await unlink({ profileId: other.id }, options)).toEqual({ unlinked: false });
 });
 

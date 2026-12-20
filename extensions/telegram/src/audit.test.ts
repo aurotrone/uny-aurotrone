@@ -1,4 +1,4 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import { Agent } from "undici/index.js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { auditTelegramGroupMembership, collectTelegramUnmentionedGroupIds } from "./audit.js";

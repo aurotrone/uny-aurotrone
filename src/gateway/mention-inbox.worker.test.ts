@@ -8,13 +8,13 @@ import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { withSqlitePostCommitPublications } from "../infra/sqlite-post-commit.js";
 import { admitSqliteSchema } from "../infra/sqlite-schema-facts.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import * as stateReader from "../state/o-state-db-readonly.js";
+import * as stateReader from "../state/aurotrone-state-db-readonly.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as mentionStore from "./mention-inbox-store.js";
 import type { MentionStoreSource } from "./mention-inbox-store.js";
 import { writeMentionStoreChanges } from "./mention-inbox-store.worker.js";
@@ -75,9 +75,9 @@ describe("Mention Inbox worker snapshots", () => {
   }
 
   it("uses only published heads to skip async snapshot reads without filesystem discovery", async () => {
-    await withOTestState({ label: "mention-receipt" }, async () => {
-      const context = captureOStateWorkerContext();
-      const reads = vi.spyOn(stateReader, "executeExistingOStateRead");
+    await withAurotroneTestState({ label: "mention-receipt" }, async () => {
+      const context = captureAurotroneStateWorkerContext();
+      const reads = vi.spyOn(stateReader, "executeExistingAurotroneStateRead");
       const discoveries: string[] = [];
       const readHead = mentionStore.getMentionStoreHeadAdmission;
       let checkingHead = false;
@@ -111,20 +111,20 @@ describe("Mention Inbox worker snapshots", () => {
       expect(reads).toHaveBeenCalledOnce();
       expect(fs.existsSync(context.admission.databasePath)).toBe(false);
 
-      openOStateDatabase();
-      runOStateWriteTransaction(({ db }) =>
+      openAurotroneStateDatabase();
+      runAurotroneStateWriteTransaction(({ db }) =>
         writeMentionStoreChanges(
           db,
           { revision: 0, nextSequence: 1 },
           new Map([[first.key, first]]),
         ),
       );
-      const current = captureOStateWorkerContext();
+      const current = captureAurotroneStateWorkerContext();
       reads.mockClear();
       expect(await readMentionSnapshot(current, 1)).toBeUndefined();
       expect(reads).not.toHaveBeenCalled();
 
-      runOStateWriteTransaction(({ db }) =>
+      runAurotroneStateWriteTransaction(({ db }) =>
         writeMentionStoreChanges(
           db,
           { revision: 1, nextSequence: 2 },

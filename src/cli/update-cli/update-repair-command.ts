@@ -56,8 +56,8 @@ import type { UpdateRecoveryFence } from "../../infra/update-run-recovery-types.
 import { DEFAULT_UPDATE_STEP_TIMEOUT_MS } from "../../infra/update-run-timeouts.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import { defaultRuntime } from "../../runtime.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { assertOStateWriteAllowedAtPath } from "../../state/o-state-ownership-preflight.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { assertAurotroneStateWriteAllowedAtPath } from "../../state/aurotrone-state-ownership-preflight.js";
 import { formatCliCommand } from "../command-format.js";
 import { getGatewayChannelWarnings } from "../daemon-cli/restart-health-diagnostics.js";
 import {
@@ -101,8 +101,8 @@ async function repairUpdate(opts: UpdateFinalizeOptions): Promise<void> {
   const env = resolveServiceRefreshEnv(process.env, tryProcessCwd());
   const options = { env, busyTimeoutMs: timeoutMs ?? DEFAULT_UPDATE_STEP_TIMEOUT_MS };
   assertConfigWriteAllowedInCurrentMode({ env });
-  await assertOStateWriteAllowedAtPath({
-    databasePath: resolveOStateSqlitePath(env),
+  await assertAurotroneStateWriteAllowedAtPath({
+    databasePath: resolveAurotroneStateSqlitePath(env),
     env,
     recoverOrphanedSidecars: false,
   });

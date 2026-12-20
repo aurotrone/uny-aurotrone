@@ -1018,7 +1018,7 @@ export function detachActiveEmbeddedRun(
 
 if (process.env.VITEST || process.env.NODE_ENV === "test") {
   Object.assign(globalThis, {
-    [Symbol.for("o.embeddedRunsTestApi")]:
+    [Symbol.for("aurotrone.embeddedRunsTestApi")]:
       createEmbeddedRunsTestApi(detachActiveEmbeddedRun),
   });
 }

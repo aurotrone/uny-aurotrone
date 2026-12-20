@@ -18,7 +18,7 @@ export function useChatPageFixture(restoreMocks = false) {
 }
 
 export function createChatPageFixture(sessionKey = "agent:main:current") {
-  const page = document.createElement("o-chat-page");
+  const page = document.createElement("aurotrone-chat-page");
   const navigation = setNavigationContext(page);
   page.data = { sessionKey };
   const settle = () => settleChatPage(page);

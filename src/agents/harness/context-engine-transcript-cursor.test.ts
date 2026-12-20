@@ -1,9 +1,9 @@
 import path from "node:path";
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
 import {
   readSessionTranscriptVisibleMessageDelta,
   type SessionTranscriptTargetParams,
-} from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../../config/config.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
@@ -22,7 +22,7 @@ import {
   finalizeTurn,
 } from "./context-engine-turn.test-support.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-context-terminal-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-context-terminal-");
 
 function requireTranscriptTarget(params: {
   sessionId: string;

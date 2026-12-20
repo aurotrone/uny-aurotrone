@@ -1,10 +1,10 @@
-import { buildManifestModelProviderConfig } from "o/plugin-sdk/provider-model-metadata";
+import { buildManifestModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-metadata";
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-model-shared";
 import { DEEPINFRA_BASE_URL } from "./media-models.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 const DEEPINFRA_MANIFEST_PROVIDER = buildManifestModelProviderConfig({
   providerId: "deepinfra",

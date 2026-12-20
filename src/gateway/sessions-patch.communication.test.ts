@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   type ApplySessionsPatchArgs,
   MAIN_SESSION_KEY,
@@ -9,7 +9,7 @@ import {
 } from "./sessions-patch.test-support.js";
 
 it("preserves the other communication direction and resets back to inheritance", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const store = mainStoreEntry({ communication: { send: "never", receive: "ask" } });
     const patch = async (communication: ApplySessionsPatchArgs["patch"]["communication"]) =>
       expectPatchOk(await runPatch({ store, patch: { key: MAIN_SESSION_KEY, communication } }));

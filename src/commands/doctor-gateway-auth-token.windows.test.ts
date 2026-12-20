@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 const mocks = vi.hoisted(() => ({
   resolveGatewayAuthToken: vi.fn(),
@@ -20,7 +20,7 @@ describe("resolveGatewayAuthTokenForService Windows diagnostics", () => {
     const privateCommand = String.raw`C:\private\gateway-token-provider.cmd`;
     const recovery =
       "Windows path security could not be verified. Restore Windows path security verification, or use an existing provider command whose owner and ACLs Aurotrone can verify.";
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         auth: {
           token: {

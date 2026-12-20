@@ -44,7 +44,7 @@ function captureGatewayConnection(fields: () => object, revision?: () => number)
   };
 }
 
-const BOOT_RECORD_PREFIX = "o.control.bootRecord.v1:";
+const BOOT_RECORD_PREFIX = "aurotrone.control.bootRecord.v1:";
 
 function seedBootRecord(overrides: Partial<BootRecord> = {}): BootRecord {
   const record = makeBootRecord(gatewayCredentialScope(loadSettings().gatewayUrl), overrides);

@@ -10,7 +10,7 @@ const harness = createScriptTestHarness();
 
 describe("docker E2E watchdog entrypoint", () => {
   it("dispatches once through a path alias in both Node symlink modes and stays inert when imported", () => {
-    const root = harness.createTempDir("o-watchdog-entrypoint-");
+    const root = harness.createTempDir("aurotrone-watchdog-entrypoint-");
     const physicalRoot = path.join(root, "physical");
     const logicalRoot = path.join(root, "logical");
     const physicalLib = path.join(physicalRoot, "scripts", "lib");
@@ -74,7 +74,7 @@ describe("docker E2E watchdog entrypoint", () => {
 
   it("arms the timeout the CLI duration names", () => {
     const watchdogUrl = pathToFileURL(path.resolve("scripts/lib/docker-e2e-watchdog.mjs")).href;
-    const root = harness.createTempDir("o-watchdog-durations-");
+    const root = harness.createTempDir("aurotrone-watchdog-durations-");
     const child = path.join(root, "child.mjs");
     const probe = path.join(root, "probe.mjs");
     fs.writeFileSync(child, "");

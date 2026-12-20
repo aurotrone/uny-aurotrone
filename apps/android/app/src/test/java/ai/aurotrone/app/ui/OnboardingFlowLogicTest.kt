@@ -1,12 +1,12 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.GatewayConnectionProblem
-import ai.o.app.GatewayNodeCapabilityApproval
-import ai.o.app.LocationMode
-import ai.o.app.gateway.GatewayEndpoint
-import ai.o.app.i18n.nativeText
-import ai.o.app.i18n.resolveNativeText
-import ai.o.app.ui.design.MascotMood
+import ai.aurotrone.app.GatewayConnectionProblem
+import ai.aurotrone.app.GatewayNodeCapabilityApproval
+import ai.aurotrone.app.LocationMode
+import ai.aurotrone.app.gateway.GatewayEndpoint
+import ai.aurotrone.app.i18n.nativeText
+import ai.aurotrone.app.i18n.resolveNativeText
+import ai.aurotrone.app.ui.design.MascotMood
 import android.Manifest
 import androidx.compose.runtime.saveable.SaverScope
 import kotlinx.coroutines.CompletableDeferred
@@ -266,7 +266,7 @@ class OnboardingFlowLogicTest {
   fun nearbyGatewayManualPortUsesResolvedDiscoveryEndpointPort() {
     val endpoint =
       GatewayEndpoint(
-        stableId = "_o-gw._tcp.|local.|Home",
+        stableId = "_aurotrone-gw._tcp.|local.|Home",
         name = "Home",
         host = "192.168.1.12",
         port = 53122,
@@ -937,7 +937,7 @@ class OnboardingFlowLogicTest {
     tlsFingerprintSha256: String? = null,
   ): GatewayEndpoint =
     GatewayEndpoint(
-      stableId = "_o-gw._tcp.|local.|$name",
+      stableId = "_aurotrone-gw._tcp.|local.|$name",
       name = name,
       host = host,
       port = port,

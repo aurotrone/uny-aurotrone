@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { trackAsyncWork } from "../../shared/async-work-scope.js";
 import { gatewayConnect, gatewayProfile } from "../server/client-fixtures.test-support.js";
 import type { GatewayClient, GatewayRequestContext } from "./types.js";
@@ -16,7 +16,7 @@ export function createSessionMutationTestClient(profileId?: string): GatewayClie
   };
 }
 
-export function createSessionMutationTestContext(cfg: OConfig) {
+export function createSessionMutationTestContext(cfg: AurotroneConfig) {
   return {
     trackExecution: trackAsyncWork,
     getRuntimeConfig: () => cfg,

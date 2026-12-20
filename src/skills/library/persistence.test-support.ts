@@ -168,9 +168,9 @@ export async function withPersistenceChild(
 }
 
 export function readPersistenceDisk(root: string) {
-  using state = new DatabaseSync(path.join(root, "state", "o.sqlite"), { readOnly: true });
+  using state = new DatabaseSync(path.join(root, "state", "aurotrone.sqlite"), { readOnly: true });
   using agent = new DatabaseSync(
-    path.join(root, "agents", "main", "agent", "o-agent.sqlite"),
+    path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite"),
     { readOnly: true },
   );
   const row = agent
@@ -219,7 +219,7 @@ export async function assertPersistenceBundle(
         executable: file.executable === true,
       };
     });
-  assert.equal(hash(JSON.stringify(["o.skill-library.tree.v1", manifest])), pin.revision);
+  assert.equal(hash(JSON.stringify(["aurotrone.skill-library.tree.v1", manifest])), pin.revision);
   if (recorded) {
     const row = readPersistenceDisk(root).revisions.find(
       (item) => item.skill_id === pin.skillId && item.revision === pin.revision,

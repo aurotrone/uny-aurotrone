@@ -121,7 +121,7 @@ approval. Additional commands, capabilities, or newly granted OS permissions use
 the normal `node.pair` approval flow. Gateway command policy, node-local execution
 approvals, and OS permissions still apply.
 
-The approval records `approvedVia: "o-id-node"` and its tunnel-key
+The approval records `approvedVia: "aurotrone-id-node"` and its tunnel-key
 provenance. Removing the pairing with `aurotrone nodes remove` keeps subsequent
 pairing requests for that key manual, including after a Gateway restart. It does
 not silently repeat the invitation's one-time approval. A second device using the
@@ -137,13 +137,13 @@ tunnel-bound device tokens, and removes node-role pairings and approved surfaces
 associated with that key. Unrelated device roles remain intact. Synthetic tunnel
 addresses are never evidence for trusted-CIDR or SSH-verified auto-approval.
 
-For connection setup, see [Aurotrone ID nodes](/gateway/remote#o-id-nodes-labs).
+For connection setup, see [Aurotrone ID nodes](/gateway/remote#aurotrone-id-nodes-labs).
 
 ### Gateway API for owner clients
 
-- Register the signed cap with `oId.authority`, action
+- Register the signed cap with `aurotroneId.authority`, action
   `register_node_invite`, using `{cap, proofKey}`; `proofKey` is base64url.
-  Owner tunnel clients can also use `POST /_o-id/v1/node-invites` with
+  Owner tunnel clients can also use `POST /_aurotrone-id/v1/node-invites` with
   `{cap, proof_key}`. The RPC response includes `discoveryUrl` (null when not
   configured) and `version` so the UI can build ready-to-paste commands locally.
   The secret-bearing join link stays in the browser and is never sent to this
@@ -152,12 +152,12 @@ For connection setup, see [Aurotrone ID nodes](/gateway/remote#o-id-nodes-labs).
 - Approve, remove, or deny through the same authority RPC's `submit` action,
   carrying an owner-signed `MembershipChange` (`add_node`, `remove_node`, or
   `deny_invite`). The Gateway verifies the signer, capability, and sequence.
-- Read `oId.people` for the owner-only `{link}` projection. `link.nodes`
+- Read `aurotroneId.people` for the owner-only `{link}` projection. `link.nodes`
   lists admitted nodes; `link.nodeInvites` includes each pending description,
   `verificationCode`, `peerKey`, `requestedAt`, and `decideBy`. Proof keys are
   never returned. Tunnel membership uses the field names `nodes` and
   `node_invites`.
-- Refetch this view on the existing keyless `oId.people.changed` event.
+- Refetch this view on the existing keyless `aurotroneId.people.changed` event.
   Receiving an event or opening the view must not submit an approval.
 
 ## CLI workflow (headless friendly)
@@ -563,7 +563,7 @@ operator auth.
 Pairing state lives on the paired device records in the shared SQLite state
 database under the Gateway state directory (default `~/.aurotrone`):
 
-- `~/.aurotrone/state/o.sqlite` (paired devices with device auth,
+- `~/.aurotrone/state/aurotrone.sqlite` (paired devices with device auth,
   approved node surfaces, pending surface requests, pending device pairing
   requests, and bootstrap tokens)
 

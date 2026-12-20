@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { createDeferredCore } from "../shared/deferred.js";
-import * as leaseAcquisition from "../state/o-state-lease-acquisition.js";
+import * as leaseAcquisition from "../state/aurotrone-state-lease-acquisition.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
 import {
   refreshPersistedInstalledPluginIndex as refreshIndex,
@@ -31,8 +31,8 @@ it.each(["manual", "committed-config", "committed-config-default"] as const)(
       AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
     };
     const queued = createDeferredCore();
-    const acquire = leaseAcquisition.acquireOStateLease;
-    vi.spyOn(leaseAcquisition, "acquireOStateLease").mockImplementation((params) =>
+    const acquire = leaseAcquisition.acquireAurotroneStateLease;
+    vi.spyOn(leaseAcquisition, "acquireAurotroneStateLease").mockImplementation((params) =>
       acquire({
         ...params,
         acquire: async (...args) => {

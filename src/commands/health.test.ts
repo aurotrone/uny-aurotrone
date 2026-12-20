@@ -9,7 +9,7 @@ import { stripAnsi } from "../../packages/terminal-core/src/ansi.js";
 import { waitForGatewayDiagnosticReadiness } from "../cli/daemon-cli/diagnostic-readiness.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { ExitError } from "../runtime.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   buildRateLimitedHealthDiagnostic,
   GATEWAY_HEALTH_CREDENTIALS_REQUIRED_MESSAGE,
@@ -263,7 +263,7 @@ describe("healthCommand", () => {
   });
 
   it("shows each explicit fleet owner's sessions with missing agent summaries", async () => {
-    await withOTestState({ layout: "state-only" }, async (state) => {
+    await withAurotroneTestState({ layout: "state-only" }, async (state) => {
       const storePath = state.statePath("shared.sqlite");
       const updatedAt = Date.now();
       const entries = [
@@ -611,13 +611,13 @@ describe("formatHealthCheckFailure", () => {
     const err = new Error(`gateway closed (1006 abnormal closure (no close frame)): no close reason
 Gateway target: ws://127.0.0.1:19001
 Source: local loopback
-Config: /Users/aarav/.aurotrone-dev/aurotrone.json
+Config: /Users/aurotrone/.aurotrone-dev/aurotrone.json
 Bind: loopback`);
     expect(stripAnsi(formatHealthCheckFailure(err, { rich: true })))
       .toBe(`Health check failed: gateway closed (1006 abnormal closure (no close frame)): no close reason
   Gateway target: ws://127.0.0.1:19001
   Source: local loopback
-  Config: /Users/aarav/.aurotrone-dev/aurotrone.json
+  Config: /Users/aurotrone/.aurotrone-dev/aurotrone.json
   Bind: loopback`);
   });
 });

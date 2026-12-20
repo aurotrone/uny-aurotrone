@@ -4,7 +4,7 @@ import {
   type ReplyPayload,
 } from "../../auto-reply/reply-payload.js";
 import { bindNormalizeReplyTransformOwner } from "../../auto-reply/reply/normalize-reply.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getOrCreateWeakOwnerMap } from "../../shared/weak-owner-map.js";
 import type { ChannelMessagingAdapter } from "../plugins/types.public.js";
 
@@ -35,7 +35,7 @@ export function bindChannelReplyTransformOwner<
 
 export function createChannelReplyTransform(params: {
   messaging: ChannelMessagingAdapter | undefined;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): ((payload: ReplyPayload) => ReplyPayload | null) | undefined {
   if (!params.messaging?.transformReplyPayload) {
@@ -48,7 +48,7 @@ export function createChannelReplyTransform(params: {
 export function applyChannelReplyTransform(params: {
   messaging: ChannelMessagingAdapter | undefined;
   payload: ReplyPayload;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): ReplyPayload | null {
   const transform = params.messaging?.transformReplyPayload;

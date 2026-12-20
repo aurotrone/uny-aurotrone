@@ -5,7 +5,7 @@ import {
   purgeExpiredSecretStoreEntries,
   subscribeSecretStoreChanges,
 } from "../secrets/store/secret-store.js";
-import { registerOStateDatabaseLifecycleListener } from "../state/o-state-db-cache.js";
+import { registerAurotroneStateDatabaseLifecycleListener } from "../state/aurotrone-state-db-cache.js";
 import {
   createGitHubOAuthLifecycle,
   installActiveGitHubOAuthLifecycle,
@@ -135,7 +135,7 @@ export async function attachInitialGatewayLifetimeSidecars(params: {
       }
     };
     const unsubscribe = subscribeSecretStoreChanges(() => scheduleExpiry(expiryScheduler.now()));
-    const unsubscribeLifecycle = registerOStateDatabaseLifecycleListener((event) => {
+    const unsubscribeLifecycle = registerAurotroneStateDatabaseLifecycleListener((event) => {
       if (event.kind !== "opened") {
         scheduleExpiry(expiryScheduler.now());
       }

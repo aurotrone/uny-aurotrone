@@ -7,7 +7,7 @@ import { ApplicationShell } from "./app-shell-view.tsx";
 
 export function createShellOwner(): ShellOwner {
   const { shell, dispose } = createRoot((disposeRoot) => ({
-    shell: new ShellOwner(document.createElement("o-app-shell")),
+    shell: new ShellOwner(document.createElement("aurotrone-app-shell")),
     dispose: disposeRoot,
   }));
   onTestFinished(() => {

@@ -35,7 +35,7 @@ function openReader(options: ReaderOptions) {
       latestUrl: "/control/chat/main/private",
       cardUrl: "https://gateway.test/control/share/card.png",
       assetBasePath: basePath,
-      entryUrl: `${basePath}/__o__/session-entry?path=${encodeURIComponent(`${basePath}/chat/main/private`)}`,
+      entryUrl: `${basePath}/__aurotrone__/session-entry?path=${encodeURIComponent(`${basePath}/chat/main/private`)}`,
       ...(options.clientAuth !== false ? { clientAuthBasePath: basePath } : {}),
     }),
     { url: options.url ?? "https://gateway.test/control/chat/main/private" },
@@ -46,10 +46,10 @@ function openReader(options: ReaderOptions) {
     options.storedScope ??
     `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}${basePath}`;
   if (options.token !== undefined) {
-    sessionStorage.setItem(`o.control.token.v1:${scope}`, options.token);
+    sessionStorage.setItem(`aurotrone.control.token.v1:${scope}`, options.token);
   }
   if (options.device !== undefined) {
-    localStorage.setItem(`o.device.auth.v1:${scope}`, options.device);
+    localStorage.setItem(`aurotrone.device.auth.v1:${scope}`, options.device);
   }
   const replace = vi.fn();
   const fetch = vi.fn().mockReturnValue(options.probe ?? Promise.resolve({ status: 401 }));
@@ -82,7 +82,7 @@ const device = JSON.stringify({
   tokens: { operator: { token: "synthetic-device-token" } },
 });
 const entry =
-  "https://gateway.test/control/__o__/session-entry?path=%2Fcontrol%2Fchat%2Fmain%2Fprivate";
+  "https://gateway.test/control/__aurotrone__/session-entry?path=%2Fcontrol%2Fchat%2Fmain%2Fprivate";
 
 function expectUnavailable(f: ReturnType<typeof openReader>) {
   expect(f.document.querySelector("main")!.hasAttribute("data-entry-pending")).toBe(false);
@@ -189,7 +189,7 @@ describe("public reader operator handoff", () => {
     [
       "root mount",
       { basePath: "", url: "http://127.0.0.1:12345/chat/main/private", device },
-      "http://127.0.0.1:12345/__o__/session-entry?path=%2Fchat%2Fmain%2Fprivate",
+      "http://127.0.0.1:12345/__aurotrone__/session-entry?path=%2Fchat%2Fmain%2Fprivate",
     ],
     ["authenticated proxy", { clientAuth: false }, entry, { status: 204 }],
     ["empty token", { token: " " }],

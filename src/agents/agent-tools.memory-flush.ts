@@ -8,7 +8,7 @@ import { isAgentToolExecutionAvailable } from "./agent-tool-availability.js";
 import { copyAgentToolMetadata } from "./agent-tool-metadata.js";
 import type { MemoryFlushToolRunContext } from "./agent-tools.memory-flush.types.js";
 import { messageProviderExcludesTool } from "./agent-tools.message-provider-policy.js";
-import type { OCodingToolsOptions } from "./agent-tools.options.js";
+import type { AurotroneCodingToolsOptions } from "./agent-tools.options.js";
 import {
   REQUIRED_PARAM_GROUPS,
   assertRequiredParams,
@@ -26,7 +26,7 @@ import { isToolResultError } from "./tool-result-error.js";
 
 type MemoryFlushToolProjection = MemoryFlushAppendOnlyWriteOptions | MemoryFlushToolRunContext;
 
-export function resolveMemoryFlushToolSetup(options?: OCodingToolsOptions) {
+export function resolveMemoryFlushToolSetup(options?: AurotroneCodingToolsOptions) {
   const isMemoryFlushRun = options?.trigger === "memory";
   if (isMemoryFlushRun && !options?.memoryFlushWritePath && !options?.memoryFlushTools) {
     throw new Error("Memory flush requires memoryFlushWritePath or memoryFlushTools");

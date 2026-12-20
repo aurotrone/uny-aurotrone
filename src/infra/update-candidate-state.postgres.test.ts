@@ -9,15 +9,15 @@ import { expectBytesEqual } from "../../test/helpers/file-snapshots.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { checkTargetDatabaseSchemasForContexts as checkSchemas } from "../cli/update-cli/schema-preflight.js";
 import { prepareDoctorDatabasePreflight } from "../commands/doctor-database-preflight.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readBackupEngine } from "../snapshot/database-backup.js";
 import { withArtifactPreservingStateReads as preserveArtifacts } from "../state/artifact-preserving-state-reads.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION as AGENT_VERSION } from "../state/o-agent-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION as STATE_VERSION } from "../state/o-state-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION as AGENT_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION as STATE_VERSION } from "../state/aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { agentPortProvider } from "./database-engine/agent-port.js";
 import { getDatabaseEngineSelection } from "./database-engine/context.js";
@@ -38,7 +38,7 @@ import {
 import { buildUpdateRehearsalPathEnv } from "./update-rehearsal-paths.js";
 import { buildUpdateDoctorEnv } from "./update-runner-doctor.js";
 
-const configured = getEnvironmentData("o.test.state.conformance.connection");
+const configured = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const directories = useAutoCleanupTempDirTracker(afterAll);
 const choices = [
@@ -49,7 +49,7 @@ const choices = [
   "retained-sqlite-agent",
 ] as const;
 const schemaVersions = { state: STATE_VERSION, agent: AGENT_VERSION };
-type Fixture = { stateDir: string; shared: string; agent: string; config: OConfig };
+type Fixture = { stateDir: string; shared: string; agent: string; config: AurotroneConfig };
 const contextFor = ({ stateDir, config }: Fixture) => ({
   config,
   env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
@@ -105,14 +105,14 @@ describe.skipIf(!connection)("mixed-engine update inventory", () => {
     const agentDescriptor = await agentPortProvider.loadDescriptor();
     for (const choice of choices) {
       const stateDir = directories.make(`update-${choice}-`);
-      const shared = path.join(stateDir, "state", "o.sqlite");
+      const shared = path.join(stateDir, "state", "aurotrone.sqlite");
       const agent = path.join(stateDir, "retained", "agent.sqlite");
       await fs.mkdir(path.dirname(shared));
       await fs.mkdir(path.dirname(agent));
       const defaultPg = choice === "retained-sqlite-agent";
       const statePg = choice === "postgres-state" || choice === "postgres-agents" || defaultPg;
       const agentPg = choice === "postgres-agents" || choice === "retained-postgres-agent";
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         database: {
           engine: defaultPg ? "postgres" : "sqlite",
           families: defaultPg
@@ -220,7 +220,7 @@ describe.skipIf(!connection)("mixed-engine update inventory", () => {
       const before = await fs.readFile(fixture.agent);
       const setVersion = (physicalVersion: number) =>
         client.query(
-          `UPDATE "${anchor.namespace}".o_schema_meta SET version = $1 WHERE store = 'agent'`,
+          `UPDATE "${anchor.namespace}".aurotrone_schema_meta SET version = $1 WHERE store = 'agent'`,
           [physicalVersion],
         );
       await setVersion(version);
@@ -241,13 +241,13 @@ describe.skipIf(!connection)("mixed-engine update inventory", () => {
     const stateDir = path.join(root, "source");
     const targetStateDir = path.join(root, "snapshot");
     const input = createStateSnapshotInput(root, stateDir, targetStateDir);
-    const shared = openOStateDatabase({ env: input.env }).path;
-    await closeOStateDatabaseByPathAsync(shared);
+    const shared = openAurotroneStateDatabase({ env: input.env }).path;
+    await closeAurotroneStateDatabaseByPathAsync(shared);
     const workboard = path.join(stateDir, "plugins", "workboard", "workboard.sqlite");
     await fs.mkdir(path.dirname(workboard), { recursive: true });
     const descriptor = await workboardPortProvider.loadDescriptor();
     const storeId = randomUUID();
-    const namespace = `o_workboard_${storeId.replaceAll("-", "")}`;
+    const namespace = `aurotrone_workboard_${storeId.replaceAll("-", "")}`;
     namespaces.add(namespace);
     {
       using source = openDatabase(":memory:");

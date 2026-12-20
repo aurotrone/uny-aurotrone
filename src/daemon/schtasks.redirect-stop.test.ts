@@ -55,7 +55,7 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 it("refuses shortened argv from an unquoted redirect expansion during restart", async () => {
-  await withWindowsEnv("o-win-redirect-", async ({ env }) => {
+  await withWindowsEnv("aurotrone-win-redirect-", async ({ env }) => {
     const commandLine =
       '"C:\\Program Files\\nodejs\\node.exe" "C:\\Aurotrone\\gateway.js" gateway --port 18789';
     const scriptPath = resolveTaskScriptPath(env);

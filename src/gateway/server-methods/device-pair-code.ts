@@ -11,7 +11,7 @@ import {
   BROWSER_PAIR_IDENTITY_REQUIRED_MESSAGE,
   normalizeBrowserPairCode,
 } from "../../shared/browser-pair.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { broadcastRejectedDevicePairing } from "../pairing-events.js";
 import { resolveDeviceSessionAuthz } from "./device-management-authz.js";
 import { respondUnavailableOnThrow } from "./response.js";
@@ -47,7 +47,7 @@ export const devicePairCodeHandlers: GatewayRequestHandlers = {
           return;
         }
         const authority = {
-          context: captureOStateWorkerContext(),
+          context: captureAurotroneStateWorkerContext(),
           assertCurrent: readGatewayRequestMutationAuthority(options).assertCurrent,
         };
         const refuse = (message: string) =>

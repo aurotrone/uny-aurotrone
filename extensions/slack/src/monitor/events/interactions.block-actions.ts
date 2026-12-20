@@ -2,19 +2,19 @@ import type { Block, KnownBlock } from "@slack/web-api";
 import {
   resolveApprovalOverGateway,
   type ApprovalResolveResult,
-} from "o/plugin-sdk/approval-gateway-runtime";
-import type { ChannelApprovalKind } from "o/plugin-sdk/approval-handler-runtime";
-import { parseExecApprovalCommandText } from "o/plugin-sdk/approval-reply-runtime";
-import { formatApprovalDecisionLabel } from "o/plugin-sdk/approval-runtime";
-import { resolveCommandAuthorizationAsync } from "o/plugin-sdk/command-auth-native";
+} from "aurotrone/plugin-sdk/approval-gateway-runtime";
+import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
+import { parseExecApprovalCommandText } from "aurotrone/plugin-sdk/approval-reply-runtime";
+import { formatApprovalDecisionLabel } from "aurotrone/plugin-sdk/approval-runtime";
+import { resolveCommandAuthorizationAsync } from "aurotrone/plugin-sdk/command-auth-native";
 import {
   buildPluginBindingResolvedText,
   parsePluginBindingApprovalCustomId,
   resolvePluginConversationBindingApproval,
-} from "o/plugin-sdk/conversation-runtime";
-import { isApprovalNotFoundError } from "o/plugin-sdk/error-runtime";
-import { agentControlText } from "o/plugin-sdk/interactive-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/conversation-runtime";
+import { isApprovalNotFoundError } from "aurotrone/plugin-sdk/error-runtime";
+import { agentControlText } from "aurotrone/plugin-sdk/interactive-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   decodeSlackApprovalAction,
   SLACK_APPROVAL_HEADER_BLOCK_ID,

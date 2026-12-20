@@ -6,7 +6,7 @@ type SecretRedactionRegistryTestApi = {
 
 function getTestApi(): SecretRedactionRegistryTestApi {
   return (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.secretRedactionRegistryTestApi")
+    Symbol.for("aurotrone.secretRedactionRegistryTestApi")
   ] as SecretRedactionRegistryTestApi;
 }
 

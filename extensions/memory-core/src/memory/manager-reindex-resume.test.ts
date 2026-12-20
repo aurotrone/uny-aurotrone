@@ -4,10 +4,10 @@ import { createServer, type ServerResponse } from "node:http";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { json } from "node:stream/consumers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { EmbeddingBatchUnavailableError } from "o/plugin-sdk/memory-core-host-engine-embeddings";
-import { resolveSessionTranscriptsDirForAgent } from "o/plugin-sdk/memory-core-host-engine-foundation";
-import { publishSessionTranscriptUpdateByIdentity } from "o/plugin-sdk/session-transcript-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { EmbeddingBatchUnavailableError } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+import { resolveSessionTranscriptsDirForAgent } from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import { publishSessionTranscriptUpdateByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { listenOnLoopback } from "../../../test-support/hanging-loopback-server.js";
 import { MemoryIndexDatabase } from "./manager-database-context.js";
@@ -26,8 +26,8 @@ const observer = await vi.hoisted(async () => {
   const { createMemoryObservationHarness } = await import("./watcher-test-support.js");
   return createMemoryObservationHarness();
 });
-vi.mock("o/plugin-sdk/file-access-runtime", async (original) => ({
-  ...(await original<typeof import("o/plugin-sdk/file-access-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/file-access-runtime", async (original) => ({
+  ...(await original<typeof import("aurotrone/plugin-sdk/file-access-runtime")>()),
   watch: observer.watch,
 }));
 

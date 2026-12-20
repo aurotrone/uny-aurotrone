@@ -9,7 +9,7 @@ import { untimedMessage } from "./chat-thread-fixtures.test-support.ts";
 import { flushDeferredRowPrune } from "./components/chat-transcript.test-support.ts";
 
 const sourceId = "source-message";
-const message = { role: "assistant", content: "Original answer", __o: { id: sourceId } };
+const message = { role: "assistant", content: "Original answer", __aurotrone: { id: sourceId } };
 const pair = (last: number) => [last - 1, last].map((seq) => nativeHistoryMessage(seq));
 const page = (messages: unknown[], totalMessages = 4, hasMore = false, nextOffset?: number) => ({
   messages,
@@ -59,7 +59,7 @@ it.each([true, false])(
   async (found) => {
     const target = {
       ...nativeHistoryMessage(1, "Original answer"),
-      __o: { id: sourceId, seq: 1 },
+      __aurotrone: { id: sourceId, seq: 1 },
     };
     const request = vi.fn();
     if (found) {

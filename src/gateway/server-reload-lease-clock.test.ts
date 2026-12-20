@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
-import * as leaseStorage from "../state/o-state-lease-worker-storage.js";
+import * as leaseStorage from "../state/aurotrone-state-lease-worker-storage.js";
 import { createPluginLifecycleLeaseTestClock } from "./config-reload.test-support.js";
 
 afterEach(() => vi.useRealTimers());

@@ -19,7 +19,7 @@ function writePluginDemo([dir]) {
     path.join(requireArg(dir, "dir"), "index.js"),
     'module.exports = { id: "demo-plugin", name: "Demo Plugin", description: "Docker E2E demo plugin", register(api) { api.registerTool(() => null, { name: "demo_tool" }); api.registerGatewayMethod("demo.ping", async () => ({ ok: true })); api.registerCli(() => {}, { commands: ["demo"] }); api.registerService({ id: "demo-service", start: () => {} }); }, };\n',
   );
-  writePluginManifest(path.join(dir, "o.plugin.json"), "demo-plugin", {
+  writePluginManifest(path.join(dir, "aurotrone.plugin.json"), "demo-plugin", {
     contracts: { tools: ["demo_tool"] },
   });
 }
@@ -43,7 +43,7 @@ function writePlugin([dir, id, version, method, name]) {
     path.join(dir, "index.js"),
     `module.exports = { id: ${JSON.stringify(id)}, name: ${JSON.stringify(name)}, register(api) { api.registerGatewayMethod(${JSON.stringify(method)}, async () => ({ ok: true })); }, };\n`,
   );
-  writePluginManifest(path.join(dir, "o.plugin.json"), id);
+  writePluginManifest(path.join(dir, "aurotrone.plugin.json"), id);
 }
 
 function writePluginPack([dir, id, version, entryList]) {
@@ -75,7 +75,7 @@ function writePluginPack([dir, id, version, entryList]) {
       `module.exports = { id: ${JSON.stringify(childId)}, name: ${JSON.stringify(childId)}, register(api) { api.registerGatewayMethod(${JSON.stringify(`${id}.${entry}`)}, async () => ({ version: ${JSON.stringify(version)} })); }, };\n`,
     );
   }
-  writePluginManifest(path.join(dir, "o.plugin.json"), id);
+  writePluginManifest(path.join(dir, "aurotrone.plugin.json"), id);
 }
 
 function writePluginWithVendoredDependency([dir, id, version, method, name]) {
@@ -113,7 +113,7 @@ export function writeCliPlugin(
     path.join(dir, "index.js"),
     `module.exports = { id: ${JSON.stringify(id)}, name: ${JSON.stringify(name)}, register(api) { api.registerGatewayMethod(${JSON.stringify(method)}, async () => ({ ok: true${gatewayReplyVersion === null ? "" : `, version: ${JSON.stringify(gatewayReplyVersion)}`} })); api.registerCli(({ program }) => { const root = program.command(${JSON.stringify(cliRoot)}).description(${JSON.stringify(`${name} fixture command`)}); root.command("ping").description("Print fixture ping output").action(() => { console.log(${JSON.stringify(cliOutput)}); }); }, { descriptors: [{ name: ${JSON.stringify(cliRoot)}, description: ${JSON.stringify(`${name} fixture command`)}, hasSubcommands: true }] }); }, };\n`,
   );
-  writePluginManifest(path.join(dir, "o.plugin.json"), id);
+  writePluginManifest(path.join(dir, "aurotrone.plugin.json"), id);
 }
 
 function writePluginWithCli(
@@ -144,7 +144,7 @@ function writePluginWithCli(
     path.join(dir, "index.js"),
     `const isNumber = require("is-number");\nmodule.exports = { id: ${JSON.stringify(id)}, name: ${JSON.stringify(name)}, register(api) { api.registerGatewayMethod(${JSON.stringify(method)}, async () => ({ ok: isNumber(42) })); api.registerCli(({ program }) => { const root = program.command(${JSON.stringify(cliRoot)}).description(${JSON.stringify(`${name} fixture command`)}); root.command("ping").description("Print fixture ping output").action(() => { console.log(${JSON.stringify(cliOutput)}); }); }, { descriptors: [{ name: ${JSON.stringify(cliRoot)}, description: ${JSON.stringify(`${name} fixture command`)}, hasSubcommands: true }] }); }, };\n`,
   );
-  writePluginManifest(path.join(dir, "o.plugin.json"), id);
+  writePluginManifest(path.join(dir, "aurotrone.plugin.json"), id);
 }
 
 function writePluginWithCliRegistryDependency(args) {
@@ -162,7 +162,7 @@ function writeBravePlugin() {
     version,
     aurotrone: { extensions: ["./index.js"] },
   });
-  writeJson(path.join(root, "o.plugin.json"), {
+  writeJson(path.join(root, "aurotrone.plugin.json"), {
     id: "brave",
     activation: { onStartup: false },
     setup: { providers: [{ id: "brave", envVars: ["BRAVE_API_KEY"] }] },
@@ -221,7 +221,7 @@ function writePluginMarketplace(args) {
   writeJson(path.join(process.env.HOME, ".claude", "plugins", "known_marketplaces.json"), {
     "claude-fixtures": {
       installLocation: root,
-      source: { type: "github", repo: "o/fixture-marketplace" },
+      source: { type: "github", repo: "aurotrone/fixture-marketplace" },
     },
   });
 }

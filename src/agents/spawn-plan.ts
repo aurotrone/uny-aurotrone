@@ -16,7 +16,7 @@ import {
   DEFAULT_SUBAGENT_MAX_CHILDREN_PER_AGENT,
   DEFAULT_SUBAGENT_MAX_SPAWN_DEPTH,
 } from "../config/agent-limits.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   getSessionBindingService,
   listSessionBindingsBySessionAsync,
@@ -65,7 +65,7 @@ export function mintSpawnSessionKey(params: {
 }
 
 export function resolveSpawnChannelAccountId(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel?: string;
   accountId?: string;
 }): string | undefined {
@@ -145,7 +145,7 @@ function buildThreadBindingUnavailableError(kind: SpawnBackendKind, mode: SpawnM
 }
 
 export async function prepareSpawnThreadBinding(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   kind: SpawnBackendKind;
   mode: SpawnMode;
   bindingService: SessionBindingService;
@@ -258,7 +258,7 @@ export async function prepareSpawnThreadBinding(params: {
 }
 
 type SpawnAdmissionParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   inheritedToolPolicySource?: "sender";
   enabled?: boolean;
   collector?: {

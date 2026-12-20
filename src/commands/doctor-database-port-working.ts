@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { runDatabasePortTask } from "../infra/database-engine/port-command.worker.js";
 import { syncDatabasePortPath } from "../infra/database-port-recovery.js";
 import {
@@ -41,7 +41,7 @@ async function copyPortArtifact(
 async function privateMigrate(
   ctx: Context,
   index: number,
-  config: OConfig,
+  config: AurotroneConfig,
   localPath: string,
 ) {
   ctx.phase = "private migrate";
@@ -80,7 +80,7 @@ async function privateMigrate(
 export async function withDatabasePortWorkingCopy<T>(
   ctx: Context,
   index: number,
-  config: OConfig,
+  config: AurotroneConfig,
   run: (working: string) => Promise<T>,
 ): Promise<T> {
   const root = resolvePrivateSqliteSnapshotStagingRoot(ctx.env);

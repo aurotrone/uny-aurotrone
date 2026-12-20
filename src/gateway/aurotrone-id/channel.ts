@@ -1,26 +1,26 @@
-import type { Channel } from "../../../packages/o-id-protocol/src/index.js";
+import type { Channel } from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { GatewayClient } from "../server-methods/client-types.js";
 import { resolveAuthenticatedPersonalGatewayProfileId } from "../server-methods/gateway-personal-caller.js";
 
-export function resolveOIdClientChannel(
+export function resolveAurotroneIdClientChannel(
   client: Pick<GatewayClient, "internal"> | null | undefined,
 ): Exclude<Channel, "mailbox"> | undefined {
-  if (client?.internal?.oIdPeerKey) {
+  if (client?.internal?.aurotroneIdPeerKey) {
     return "tunnel";
   }
   return client?.internal?.isLocalClient === true ? "local_operator" : undefined;
 }
 
-export function resolveOIdClientPeerKey(
+export function resolveAurotroneIdClientPeerKey(
   client: Pick<GatewayClient, "internal"> | null | undefined,
 ): string | undefined {
-  return client?.internal?.oIdPeerKey;
+  return client?.internal?.aurotroneIdPeerKey;
 }
 
-export function resolveOIdSignInRoute(
+export function resolveAurotroneIdSignInRoute(
   client: GatewayClient | null | undefined,
 ): "popup" | "device" | null {
-  const channel = resolveOIdClientChannel(client);
+  const channel = resolveAurotroneIdClientChannel(client);
   if (channel === "local_operator") {
     return "popup";
   }

@@ -2,17 +2,17 @@ import fs from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
-import { OStateExternalOwnershipError } from "../infra/sqlite-lifecycle-errors.js";
+import { AurotroneStateExternalOwnershipError } from "../infra/sqlite-lifecycle-errors.js";
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
 import * as operationAdmission from "../infra/sqlite-worker-operation-admission.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { claimOStateOwnership } from "../state/o-state-ownership-operations.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/o-state-schema.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { claimAurotroneStateOwnership } from "../state/aurotrone-state-ownership-operations.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../state/aurotrone-state-schema.js";
 import { NodeWorkerJournalWorker } from "./node-worker-journal-worker.js";
 import { NodeWorkerLaunchStore } from "./node-worker-launch-store.js";
 import {
@@ -31,7 +31,7 @@ import { writeNodeWorkerFixture } from "./node-worker-supervisor.test-support.js
 
 const DAY_MS = 24 * 60 * 60 * 1_000;
 const NOW_MS = 10 * DAY_MS;
-type Database = ReturnType<typeof openOStateDatabase>["db"];
+type Database = ReturnType<typeof openAurotroneStateDatabase>["db"];
 const containerIdentity = {
   engine: "docker",
   containerId: "a".repeat(64),
@@ -48,8 +48,8 @@ const launchClaim = (launchId: string, planHash = "a".repeat(64)) => ({
   runId: "run-1",
 });
 async function closeDatabase() {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 }
 function schema(database: Database, name: string) {
   return database.prepare("SELECT sql FROM sqlite_schema WHERE name = ?").get(name);
@@ -74,7 +74,7 @@ async function fixture() {
   const journal = new NodeWorkerJournalWorker({ env });
   const store = new NodeWorkerLaunchStore(journal);
   await store.get("schema-probe");
-  return { database: openOStateDatabase({ env }).db, env, journal, store };
+  return { database: openAurotroneStateDatabase({ env }).db, env, journal, store };
 }
 
 function insertLaunch(
@@ -126,7 +126,7 @@ const launchIds = (database: Database) => tableIds(database, "node_worker_launch
 describe("node worker launch admitted schema", () => {
   function kernelFixture(seed = true) {
     const env = { AUROTRONE_STATE_DIR: tempDirs.make("node-worker-launch-schema-") };
-    const opened = openOStateDatabase({ env });
+    const opened = openAurotroneStateDatabase({ env });
     const kernel = new NodeWorkerLaunchKernel({ database: opened, env });
     const admission = vi
       .spyOn(operationAdmission, "requestSqliteWorkerOperationAdmission")
@@ -151,7 +151,7 @@ describe("node worker launch admitted schema", () => {
         });
       const rollback = new Error("roll back first-use companion DDL");
       expect(() =>
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           () => {
             expect(start()).toMatchObject({
               workerCleanupMode: "linux-subreaper",
@@ -329,7 +329,7 @@ describe("node worker launch store pruning", () => {
 
     const reopenedStore = new NodeWorkerLaunchStore(new NodeWorkerJournalWorker({ env }));
     expect(await reopenedStore.get("released-worker")).toEqual(releasedReceipt);
-    const reopened = openOStateDatabase({ env }).db;
+    const reopened = openAurotroneStateDatabase({ env }).db;
 
     expect(hasExpiryIndex(reopened)).toBe(true);
     expect(reopened.prepare("PRAGMA user_version").get()).toEqual(versionBefore);
@@ -446,7 +446,7 @@ describe("node worker launch store pruning", () => {
       new NodeWorkerJournalWorker({ env: workerFixture.env }),
     );
     await store.get("schema-probe");
-    const database = openOStateDatabase({ env: workerFixture.env }).db;
+    const database = openAurotroneStateDatabase({ env: workerFixture.env }).db;
     insertLaunch(database, "expired-after-restart", "completed", 1);
     const supervisor = createNodeWorkerSupervisor({
       bundleRoot: workerFixture.bundleRoot,
@@ -552,13 +552,13 @@ describe("node worker launch store container identity", () => {
         expect(Object.hasOwn(receipt, "container")).toBe(false);
         expect(await store.get(launchId)).toEqual(receipt);
       }
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
 
       const reopened = new NodeWorkerLaunchStore(new NodeWorkerJournalWorker({ env }));
       expect(await reopened.get(launchId)).toEqual(receipt);
       if (!withContainer) {
-        expect(hasContainers(openOStateDatabase({ env }).db)).toBe(false);
+        expect(hasContainers(openAurotroneStateDatabase({ env }).db)).toBe(false);
         return;
       }
       const completed = await reopened.finish({
@@ -656,7 +656,7 @@ describe("node worker cleanup journal", () => {
       ...receipt,
       workerDescendantsReaped: true,
     });
-    const db = openOStateDatabase({ env }).db;
+    const db = openAurotroneStateDatabase({ env }).db;
     expect(db.prepare("PRAGMA user_version").get()).toEqual(version);
     await reopened.finish({
       ...binding,
@@ -674,13 +674,13 @@ describe("node worker cleanup journal", () => {
 
   it("does not broaden a cleanup binding when ambient external mode changes", async () => {
     const { database, env, binding } = await runningAnchor();
-    claimOStateOwnership("node-recovery-test", {
+    claimAurotroneStateOwnership("node-recovery-test", {
       env: { ...env, AUROTRONE_SUPERVISOR_MODE: "external" },
     });
     vi.stubEnv("AUROTRONE_SUPERVISOR_MODE", "external");
     try {
       expect(() => recordNodeWorkerLineageSettled(binding)).toThrow(
-        OStateExternalOwnershipError,
+        AurotroneStateExternalOwnershipError,
       );
       expect(
         database
@@ -704,7 +704,7 @@ describe("node worker cleanup journal", () => {
 
   it("persists positive lineage completion on the exact database without releasing its slot or changing the wire receipt", async () => {
     const { env, store, binding, receipt } = await runningAnchor();
-    expect(binding.databasePath).toBe(openOStateDatabase({ env }).path);
+    expect(binding.databasePath).toBe(openAurotroneStateDatabase({ env }).path);
     expect(receipt.workerCleanupMode).toBe("owned-anchor");
     expect(receipt.workerLineageSettled).toBe(false);
     expect(recordNodeWorkerLineageSettled(binding)).toBe(true);

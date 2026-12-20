@@ -1,11 +1,11 @@
 import { createOpenAICompletionsTransportStreamFn } from "@aurotrone/ai/transports";
-import { streamSimple, resolveOpenAIRequestReasoning, type Model } from "o/plugin-sdk/llm";
-import { capturePluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import { buildManifestModelProviderConfig } from "o/plugin-sdk/provider-model-metadata";
-import { buildOpenAICompletionsParams } from "o/plugin-sdk/provider-transport-runtime";
+import { streamSimple, resolveOpenAIRequestReasoning, type Model } from "aurotrone/plugin-sdk/llm";
+import { capturePluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { buildManifestModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-metadata";
+import { buildOpenAICompletionsParams } from "aurotrone/plugin-sdk/provider-transport-runtime";
 import { assert, expect, it, onTestFinished, vi } from "vitest";
 import plugin from "./index.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 const catalog = buildManifestModelProviderConfig({
   providerId: "groq",

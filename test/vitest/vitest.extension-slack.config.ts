@@ -8,7 +8,7 @@ export function createExtensionSlackVitestConfig(
     dir: "extensions",
     env,
     exclude: databaseWorkerExtensionTestFiles,
-    includeORuntimeSetup: false,
+    includeAurotroneRuntimeSetup: false,
     isolate: false,
     name: "extension-slack",
     pool: "forks",

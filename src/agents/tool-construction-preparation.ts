@@ -4,12 +4,12 @@ import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
 import type { SessionEntryCohortReader } from "../config/sessions/session-entry-read-runtime.types.js";
 import { captureSessionTranscriptStorageEnvironment } from "../config/sessions/transcript-target-binding.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ExecApprovalsFile } from "../infra/exec-approvals-core.js";
 import { loadExecApprovalsReadOnlyAsync } from "../infra/exec-approvals-store.js";
 import { resolveRequiredHomeDir } from "../infra/home-dir.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import {
   captureTemplateInstallSchemaVersionFacts,
   prepareTemplateInstallSchemaVersions,
@@ -25,7 +25,7 @@ export type ToolConstructionPreparationOptions = {
 };
 
 type CapturedToolConstruction = {
-  config: OConfig | undefined;
+  config: AurotroneConfig | undefined;
   env: NodeJS.ProcessEnv;
   cwd: string;
   statePath: string;
@@ -42,7 +42,7 @@ export type PreparedToolConstruction = Omit<
 };
 
 function captureToolConstructionScope(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   options: ToolConstructionPreparationOptions,
 ): CapturedToolConstruction {
   const env = cloneEnvWithPlatformSemantics(options.env ?? process.env);
@@ -64,7 +64,7 @@ function captureToolConstructionScope(
   }
   Object.assign(env, captureSessionTranscriptStorageEnvironment(env));
   const capturedConfig = config ? captureRuntimeConfig(config) : undefined;
-  const statePath = path.resolve(cwd, resolveOStateSqlitePath(env));
+  const statePath = path.resolve(cwd, resolveAurotroneStateSqlitePath(env));
   let assertStateCurrent: (() => void) | undefined;
   const assertCurrent = () => {
     options.signal?.throwIfAborted();
@@ -80,7 +80,7 @@ function captureToolConstructionScope(
     statePath,
     admitStateRead: () => {
       assertCurrent();
-      assertStateCurrent ??= captureOStateWorkerContext({ path: statePath, env }).admission
+      assertStateCurrent ??= captureAurotroneStateWorkerContext({ path: statePath, env }).admission
         .assertCurrent;
       assertCurrent();
     },
@@ -99,7 +99,7 @@ async function loadToolConstructionExecApprovals(
 }
 
 export async function withPreparedToolConstruction<T>(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   options: ToolConstructionPreparationOptions,
   consume: (facts: PreparedToolConstruction) => T | Promise<T>,
 ): Promise<T> {

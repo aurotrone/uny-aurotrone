@@ -45,7 +45,7 @@ if (argv[0] === 'view' && process.argv[5] === 'first-metadata-miss' && fs.readFi
     fs.mkdirSync(dir, {recursive:true});
     fs.writeFileSync(path.join(process.cwd(), 'package-lock.json'), JSON.stringify({lockfileVersion:3, packages:{'':{dependencies:{'budget-fixture':'2.0.0'}},'node_modules/budget-fixture':{version:'2.0.0'}}}));
     fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(pkg));
-    fs.writeFileSync(path.join(dir, 'o.plugin.json'), ${JSON.stringify(JSON.stringify(manifest))});
+    fs.writeFileSync(path.join(dir, 'aurotrone.plugin.json'), ${JSON.stringify(JSON.stringify(manifest))});
     fs.writeFileSync(path.join(dir, 'index.js'), 'export default {};\n');
     event('complete');
   };
@@ -133,7 +133,7 @@ it.each([
       ...packageInfo,
       version: "1.0.0",
     });
-    await state.writeJson("extensions/budget-fixture/o.plugin.json", manifest);
+    await state.writeJson("extensions/budget-fixture/aurotrone.plugin.json", manifest);
     await state.writeText("extensions/budget-fixture/index.js", "export default {};\n");
     await state.writeJson(
       path.relative(state.stateDir, path.join(state.workspaceDir, "package.json")),

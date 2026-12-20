@@ -17,7 +17,7 @@ import {
 } from "../agents/provider-request-config.js";
 import type { MsgContext } from "../auto-reply/templating.js";
 import { normalizeChatType } from "../channels/chat-type.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { assertSecretInputResolved } from "../config/types.secrets.js";
 import type {
   MediaUnderstandingConfig,
@@ -97,7 +97,7 @@ export function resolveMediaRuntimeTimeoutMs(timeoutMs: number | undefined): num
 type MediaEntryRunParams = {
   capability: MediaUnderstandingCapability;
   entry: MediaUnderstandingModelConfig;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   config?: MediaUnderstandingConfig;
   request?: { timeoutMs?: number; prompt?: string };
 };
@@ -265,7 +265,7 @@ export function resolveScopeDecision(params: {
 }
 
 export function resolveModelEntries(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   capability: MediaUnderstandingCapability;
   config?: MediaUnderstandingConfig;
   providerRegistry: Map<string, { capabilities?: MediaUnderstandingCapability[] }>;
@@ -329,6 +329,6 @@ export function resolveModelEntries(params: {
   return entries;
 }
 
-export function resolveConcurrency(cfg: OConfig): number {
+export function resolveConcurrency(cfg: AurotroneConfig): number {
   return cfg.tools?.media?.concurrency ?? DEFAULT_MEDIA_CONCURRENCY;
 }

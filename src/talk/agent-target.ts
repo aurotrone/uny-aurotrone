@@ -1,11 +1,11 @@
 import { resolveAmbientOwnerAgentId } from "../agents/agent-scope-config.js";
 import { resolveSessionAgentId } from "../agents/agent-scope.js";
 import { resolvePersistedSessionStoreOwnerForKey } from "../config/sessions/session-store-owner.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeAgentId, parseAgentSessionKey } from "../routing/session-key.js";
 
 export function resolveTalkSessionAgentId(
-  config: OConfig,
+  config: AurotroneConfig,
   sessionKey?: string | null,
 ): string {
   const normalizedSessionKey = sessionKey ?? undefined;

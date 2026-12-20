@@ -19,11 +19,11 @@ describePosix("native merge completion", () => {
     expect(f.state().posts).toBe(1);
     expect(f.git(["--git-dir=" + f.remote, "rev-parse", nested])).toBe(f.head);
     expect(
-      f.git(["for-each-ref", "--format=%(refname)", "refs/o/pr-workflow-bindings/123"]),
+      f.git(["for-each-ref", "--format=%(refname)", "refs/aurotrone/pr-workflow-bindings/123"]),
     ).toBe("");
     expectExit(f.run());
     expect(
-      f.git(["for-each-ref", "--format=%(refname)", "refs/o/pr-workflow-bindings/123"]),
+      f.git(["for-each-ref", "--format=%(refname)", "refs/aurotrone/pr-workflow-bindings/123"]),
     ).toBe("");
     expect(f.state().mutations).toBe(1);
   });
@@ -33,12 +33,12 @@ describePosix("native merge completion", () => {
     f.bindWorkflow();
     configureMerge(f, { comment: "rejected" });
     expectExit(f.complete(f.git(["rev-parse", outcomeRef])), 1);
-    const ref = "refs/o/pr-workflow-bindings/123";
+    const ref = "refs/aurotrone/pr-workflow-bindings/123";
     const binding = f.git(["rev-parse", ref]);
     expect(f.git(["rev-parse", `${binding}^`])).toBe(f.base);
     f.recover();
     configureMerge(f, {
-      comments: [{ body: `<!-- o-merge:${f.record().attempt} -->`, html_url: "fixture" }],
+      comments: [{ body: `<!-- aurotrone-merge:${f.record().attempt} -->`, html_url: "fixture" }],
     });
     expectExit(f.complete(f.git(["rev-parse", outcomeRef])));
     expect(f.record().phase).toBe("complete");
@@ -93,7 +93,7 @@ describePosix("native merge completion", () => {
     if (fault === "admin-audit" || fault === "ambiguous-marker") {
       configureMerge(f, {
         comments: (fault === "admin-audit" ? [1] : [1, 2]).map((id) => ({
-          body: `<!-- o-merge:${f.record().attempt} -->`,
+          body: `<!-- aurotrone-merge:${f.record().attempt} -->`,
           html_url: `${f.state().pr.url}#issuecomment-${id}`,
         })),
       });

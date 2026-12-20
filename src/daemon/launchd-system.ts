@@ -33,7 +33,7 @@ type SystemLaunchDaemonOwnership =
 type SystemLaunchDaemonConflict = Exclude<SystemLaunchDaemonOwnership, { status: "absent" }>;
 
 export function renderSystemLaunchDaemonOwnershipShellProbe(label: string): string {
-  return `o_system_launchd_label=${quoteCliArg(label)}\n${systemLaunchDaemonShellProbe}`;
+  return `aurotrone_system_launchd_label=${quoteCliArg(label)}\n${systemLaunchDaemonShellProbe}`;
 }
 
 function classifySystemLaunchDaemonQuery(

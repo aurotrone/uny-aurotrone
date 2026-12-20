@@ -1,8 +1,8 @@
 import { expect, it, vi } from "vitest";
 import { sqliteWorkerOwnerProbe as probe } from "../../../infra/sqlite-worker-owner-probe.test-support.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { createEnteredGate } from "../../entered-gate.test-support.js";
 import { createSubagentRunRecord } from "../../subagent-test-fixtures.test-helpers.js";
 import { mutateRequesterCompletionBatch } from "../completion/subagent-completion-admission.store.js";
@@ -12,7 +12,7 @@ import { loadSubagentRegistryFromSqlite } from "./subagent-registry-state.fixtur
 import { withSubagentRunReadSnapshot } from "./subagent-registry-state.js";
 
 it("publishes a selected requester wake before an overlapping row mutation plans", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const entry = createSubagentRunRecord({
       runId: "selected-wake",
       childSessionKey: "agent:main:subagent:selected-wake",
@@ -23,7 +23,7 @@ it("publishes a selected requester wake before an overlapping row mutation plans
       delivery: { status: "pending" },
       requesterSettleWake: { status: "pending", attemptCount: 0, rearmGeneration: 1 },
     });
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     await mutateSubagentRuns(
       [entry.runId],
       () => ({ value: undefined, postimages: new Map([[entry.runId, entry]]) }),

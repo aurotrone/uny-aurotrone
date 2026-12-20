@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import type { QaRunnerCliContribution } from "o/plugin-sdk/qa-runner-runtime";
+import type { QaRunnerCliContribution } from "aurotrone/plugin-sdk/qa-runner-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const TEST_QA_RUNNER = {
@@ -84,8 +84,8 @@ function requireQaSuiteOptions() {
   return options;
 }
 
-vi.mock("o/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/qa-runner-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/qa-runner-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/qa-runner-runtime")>()),
   listQaRunnerCliContributions,
 }));
 
@@ -272,7 +272,7 @@ describe("qa cli registration", () => {
 
   it("routes mantis discord-smoke flags into the mantis runtime command", async () => {
     await parseQa(["mantis", "discord-smoke"], {
-      "repo-root": "/tmp/o-repo",
+      "repo-root": "/tmp/aurotrone-repo",
       "output-dir": ".artifacts/qa-e2e/mantis/discord-smoke",
       "guild-id": "123456789012345678",
       "channel-id": "223456789012345678",
@@ -282,7 +282,7 @@ describe("qa cli registration", () => {
     });
 
     expect(runMantisDiscordSmokeCommand).toHaveBeenCalledWith({
-      repoRoot: "/tmp/o-repo",
+      repoRoot: "/tmp/aurotrone-repo",
       outputDir: ".artifacts/qa-e2e/mantis/discord-smoke",
       guildId: "123456789012345678",
       channelId: "223456789012345678",
@@ -300,7 +300,7 @@ describe("qa cli registration", () => {
       scenario: "discord-status-reactions-tool-only",
       baseline: "origin/main",
       candidate: "HEAD",
-      "repo-root": "/tmp/o-repo",
+      "repo-root": "/tmp/aurotrone-repo",
       "output-dir": ".artifacts/qa-e2e/mantis/local-discord-status-reactions",
       "credential-source": "convex",
       "credential-role": "maintainer",
@@ -316,7 +316,7 @@ describe("qa cli registration", () => {
       fastMode: true,
       outputDir: ".artifacts/qa-e2e/mantis/local-discord-status-reactions",
       providerMode: "live-frontier",
-      repoRoot: "/tmp/o-repo",
+      repoRoot: "/tmp/aurotrone-repo",
       scenario: "discord-status-reactions-tool-only",
       signal: expect.any(AbortSignal),
       skipBuild: true,
@@ -327,9 +327,9 @@ describe("qa cli registration", () => {
 
   it("routes mantis desktop browser smoke flags into the mantis runtime command", async () => {
     await parseQa(["mantis", "desktop-browser-smoke"], {
-      "repo-root": "/tmp/o-repo",
+      "repo-root": "/tmp/aurotrone-repo",
       "output-dir": ".artifacts/qa-e2e/mantis/desktop-browser",
-      "browser-url": "https://o.ai/docs",
+      "browser-url": "https://aurotrone.ai/docs",
       "html-file": "qa-artifacts/timeline.html",
       "crabbox-bin": "/tmp/crabbox",
       provider: "hetzner",
@@ -341,7 +341,7 @@ describe("qa cli registration", () => {
     });
 
     expect(runMantisDesktopBrowserSmokeCommand).toHaveBeenCalledWith({
-      browserUrl: "https://o.ai/docs",
+      browserUrl: "https://aurotrone.ai/docs",
       crabboxBin: "/tmp/crabbox",
       htmlFile: "qa-artifacts/timeline.html",
       idleTimeout: "30m",
@@ -350,13 +350,13 @@ describe("qa cli registration", () => {
       machineClass: "beast",
       outputDir: ".artifacts/qa-e2e/mantis/desktop-browser",
       provider: "hetzner",
-      repoRoot: "/tmp/o-repo",
+      repoRoot: "/tmp/aurotrone-repo",
       ttl: "90m",
     });
   });
 
   it("does not shadow mantis desktop browser runtime env defaults", async () => {
-    await parseQa(["mantis", "desktop-browser-smoke", "--repo-root", "/tmp/o-repo"]);
+    await parseQa(["mantis", "desktop-browser-smoke", "--repo-root", "/tmp/aurotrone-repo"]);
 
     expect(runMantisDesktopBrowserSmokeCommand).toHaveBeenCalledWith({
       browserUrl: undefined,
@@ -368,21 +368,21 @@ describe("qa cli registration", () => {
       machineClass: undefined,
       outputDir: undefined,
       provider: undefined,
-      repoRoot: "/tmp/o-repo",
+      repoRoot: "/tmp/aurotrone-repo",
       ttl: undefined,
     });
   });
 
   it("routes mantis Slack desktop smoke flags into the mantis runtime command", async () => {
     await parseQa(["mantis", "slack-desktop-smoke"], {
-      "repo-root": "/tmp/o-repo",
+      "repo-root": "/tmp/aurotrone-repo",
       "output-dir": ".artifacts/qa-e2e/mantis/slack-desktop",
       "crabbox-bin": "/tmp/crabbox",
       provider: "hetzner",
       market: "on-demand",
       "machine-class": "beast",
       "lease-id": "cbx_123abc",
-      "fresh-pr": "o/o#85141",
+      "fresh-pr": "aurotrone/aurotrone#85141",
       "idle-timeout": "45m",
       ttl: "120m",
       "slack-url": "https://app.slack.com/client/T123/C123",
@@ -402,7 +402,7 @@ describe("qa cli registration", () => {
       credentialRole: "maintainer",
       credentialSource: "env",
       fastMode: true,
-      freshPr: "o/o#85141",
+      freshPr: "aurotrone/aurotrone#85141",
       gatewaySetup: undefined,
       idleTimeout: "45m",
       keepLease: true,
@@ -413,7 +413,7 @@ describe("qa cli registration", () => {
       primaryModel: "openai/gpt-5.6-luna",
       provider: "hetzner",
       providerMode: "live-frontier",
-      repoRoot: "/tmp/o-repo",
+      repoRoot: "/tmp/aurotrone-repo",
       scenarioIds: ["slack-canary"],
       slackChannelId: undefined,
       slackUrl: "https://app.slack.com/client/T123/C123",
@@ -544,7 +544,7 @@ describe("qa cli registration", () => {
     await parseQa(["credentials", "add"], {
       kind: "telegram",
       "payload-file": "qa/payload.json",
-      "repo-root": "/tmp/o-repo",
+      "repo-root": "/tmp/aurotrone-repo",
       note: "shared lane",
       "site-url": "https://first-schnauzer-821.convex.site",
       "endpoint-prefix": "/qa-credentials/v1",
@@ -555,7 +555,7 @@ describe("qa cli registration", () => {
     expect(runQaCredentialsAddCommand).toHaveBeenCalledWith({
       kind: "telegram",
       payloadFile: "qa/payload.json",
-      repoRoot: "/tmp/o-repo",
+      repoRoot: "/tmp/aurotrone-repo",
       note: "shared lane",
       siteUrl: "https://first-schnauzer-821.convex.site",
       endpointPrefix: "/qa-credentials/v1",

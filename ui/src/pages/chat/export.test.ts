@@ -21,7 +21,7 @@ it("exports the canonical form of a requester-private command reply", () => {
   const content = textBlock("Setup code: [redacted]");
   const markdown = transcript([
     msg("assistant", textBlock("synthetic-private-code"), {
-      oPrivateCommand: { content, text: "Setup code: [redacted]" },
+      aurotronePrivateCommand: { content, text: "Setup code: [redacted]" },
     }),
   ]);
   expect(markdown).toContain("Setup code: [redacted]");
@@ -107,7 +107,7 @@ it("uses transcript speaker normalization and preserves prepared literal control
       senderLabel: "Kai (123e4567-e89b-12d3-a456-426614174000)",
     }),
     msg("ASSISTANT", textBlock("The build passed."), {
-      __o: { senderName: "Build assistant" },
+      __aurotrone: { senderName: "Build assistant" },
       timestamp: 1_000,
     }),
     { ...toolCall, timestamp: 2_000 },
@@ -141,7 +141,7 @@ it("preserves imported content and attribution", () => {
   const message = {
     role: "assistant",
     senderLabel: "Imported assistant (123e4567-e89b-12d3-a456-426614174000)",
-    __o: { idempotencyKey: "fixture-catalog:thread:message", senderName: "Other name" },
+    __aurotrone: { idempotencyKey: "fixture-catalog:thread:message", senderName: "Other name" },
     timestamp: "1000",
     content: framed,
   };

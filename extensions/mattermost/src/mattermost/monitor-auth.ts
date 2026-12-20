@@ -2,17 +2,17 @@ import type {
   ChannelIngressContextBinding,
   ChannelIngressDecision,
   ChannelIngressEventInput,
-} from "o/plugin-sdk/channel-ingress-runtime";
+} from "aurotrone/plugin-sdk/channel-ingress-runtime";
 import {
   resolveChannelContextVisibilityMode,
   shouldIncludeSupplementalContext,
-} from "o/plugin-sdk/context-visibility-runtime";
-import { uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/context-visibility-runtime";
+import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { getMattermostRuntime } from "../runtime.js";
 import type { ResolvedMattermostAccount } from "./accounts.js";
 import type { MattermostChannel } from "./client.js";
 import { mattermostIngressIdentity, normalizeMattermostAllowEntry } from "./ingress-identity.js";
-import type { ChatType, OConfig } from "./runtime-api.js";
+import type { ChatType, AurotroneConfig } from "./runtime-api.js";
 import { isDangerousNameMatchingEnabled, resolveAllowlistMatchSimple } from "./runtime-api.js";
 
 export const MATTERMOST_PAIRING_QUEUE_FULL_TEXT =
@@ -79,7 +79,7 @@ type MattermostCommandDenyReason =
 
 export async function resolveMattermostMonitorInboundAccess(params: {
   account: ResolvedMattermostAccount;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   senderId: string;
   senderName: string;
   channelId: string;
@@ -152,7 +152,7 @@ export async function resolveMattermostMonitorInboundAccess(params: {
 }
 
 export function shouldRetainMattermostSenderHistory(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   kind: ChatType;
   ingress: ChannelIngressDecision;
@@ -212,7 +212,7 @@ export type MattermostCommandTurn = {
 
 export async function authorizeMattermostCommandInvocation(params: {
   account: ResolvedMattermostAccount;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   senderId: string;
   senderName: string;
   channelId: string;

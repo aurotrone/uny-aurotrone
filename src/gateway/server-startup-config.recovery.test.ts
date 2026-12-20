@@ -1,12 +1,12 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.js";
 import type { ModelProviderConfigInput } from "../config/types.models.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { loadGatewayStartupConfigSnapshot } from "./server-startup-config.js";
 import { buildTestConfigSnapshot } from "./test-helpers.config-snapshots.js";
 
 const applyPluginAutoEnable = vi.hoisted(() =>
-  vi.fn((params: { config: OConfig }) => ({
+  vi.fn((params: { config: AurotroneConfig }) => ({
     config: params.config,
     changes: [] as string[],
     autoEnabledReasons: {} as Record<string, string[]>,
@@ -23,25 +23,25 @@ vi.mock("../config/paths.js", () => ({
   get isNixMode() {
     return configMode.nix;
   },
-  resolveStateDir: vi.fn(() => "/tmp/o-state"),
+  resolveStateDir: vi.fn(() => "/tmp/aurotrone-state"),
 }));
 vi.mock("../config/runtime-overrides.js", () => ({
-  applyConfigOverrides: vi.fn((config: OConfig) => config),
+  applyConfigOverrides: vi.fn((config: AurotroneConfig) => config),
 }));
 vi.mock("../config/mutate.js", () => ({ replaceConfigFile: vi.fn() }));
 vi.mock("../config/plugin-auto-enable.js", () => ({
-  applyPluginAutoEnable: (params: { config: OConfig }) => applyPluginAutoEnable(params),
+  applyPluginAutoEnable: (params: { config: AurotroneConfig }) => applyPluginAutoEnable(params),
 }));
 
 let configIo: typeof import("../config/io.js");
 let configMutate: typeof import("../config/mutate.js");
 const pluginMetadataSnapshot = createPluginMetadataSnapshotFixture();
-const configPath = "/tmp/o-startup-recovery.json";
-const validConfig: OConfig = { gateway: { mode: "local" } };
+const configPath = "/tmp/aurotrone-startup-recovery.json";
+const validConfig: AurotroneConfig = { gateway: { mode: "local" } };
 const autoEnableChange = "Telegram configured, enabled automatically.";
 
 function snapshot(
-  config: OConfig = validConfig,
+  config: AurotroneConfig = validConfig,
   overrides: Partial<ConfigFileSnapshot> = {},
 ): ConfigFileSnapshot {
   return {
@@ -66,7 +66,7 @@ function mockSnapshot(value: ConfigFileSnapshot) {
   });
 }
 
-function autoEnable(config: OConfig) {
+function autoEnable(config: AurotroneConfig) {
   applyPluginAutoEnable.mockReturnValueOnce({
     config,
     changes: [autoEnableChange],
@@ -85,7 +85,7 @@ function loadStartup(
   });
 }
 
-function expectAutoEnableSource(config: OConfig) {
+function expectAutoEnableSource(config: AurotroneConfig) {
   expect(applyPluginAutoEnable).toHaveBeenCalledWith({
     config,
     env: process.env,
@@ -144,8 +144,8 @@ describe("gateway startup config validation", () => {
       },
       models: { providers: { anthropic: overlay } },
       channels: { telegram: { botToken: "test-token" } },
-    } as OConfig;
-    const runtimeConfig: OConfig = {
+    } as AurotroneConfig;
+    const runtimeConfig: AurotroneConfig = {
       ...sourceConfig,
       agents: { defaults: { ...sourceConfig.agents?.defaults, compaction: { enabled: true } } },
       models: { providers: { anthropic: { baseUrl: "", models: [], apiKey: "test-api-key" } } },
@@ -204,7 +204,7 @@ describe("gateway startup config validation", () => {
   it.each([false, true])(
     "selects packaging recovery guidance (core invalidity: %s)",
     async (coreInvalid) => {
-      const config: OConfig = { plugins: { slots: { memory: "source-only-pack" } } };
+      const config: AurotroneConfig = { plugins: { slots: { memory: "source-only-pack" } } };
       mockSnapshot(
         snapshot(config, {
           valid: false,

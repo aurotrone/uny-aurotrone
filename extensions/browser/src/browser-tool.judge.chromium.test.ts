@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
-import type { DecisionRuntimeV2 } from "o/plugin-sdk/decisions";
+import type { DecisionRuntimeV2 } from "aurotrone/plugin-sdk/decisions";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createBrowserTool } from "./browser-tool.js";
 import { startBrowserBridgeServer, stopBrowserBridgeServer } from "./browser/bridge-server.js";

@@ -76,7 +76,7 @@ it.each([
     const params = {
       config: { plugins: { allow: ["local-provider"] } },
       workspaceDir: "/tmp/workspace",
-      env: { AUROTRONE_HOME: "/tmp/o-home" },
+      env: { AUROTRONE_HOME: "/tmp/aurotrone-home" },
     };
     expect(resolveRuntimeSyntheticAuthProviderRefState(params)).toEqual({ refs, complete });
     expect(loadSnapshot).toHaveBeenCalledWith(params);

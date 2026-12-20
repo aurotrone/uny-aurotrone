@@ -3,7 +3,7 @@ import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { sendDurableMessageBatchCore } from "../../channels/message/send.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withPluginMetadataSnapshotScope } from "../../plugins/current-plugin-metadata-snapshot.js";
 import * as loader from "../../plugins/loader.test-fixtures.js";
 import * as cache from "../../plugins/plugin-cache.js";
@@ -12,7 +12,7 @@ import { finalizePluginMetadataSnapshot } from "../../plugins/plugin-metadata-sn
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import type { PluginRegistry } from "../../plugins/registry-types.js";
 import { getActivePluginRegistry, setActivePluginRegistry } from "../../plugins/runtime.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { bootstrapOutboundChannelPluginAsync } from "./channel-bootstrap.runtime.js";
 import { runOutboundDeliveryInternal } from "./deliver-queue.js";
 import { PlatformMessageNotDispatchedError } from "./deliver-types.js";
@@ -93,7 +93,7 @@ function createFixture({
   if (!deferInstall) {
     write(pluginDir, "first");
   }
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: {
       allow: [id],
       ...(global ? {} : { load: { paths: [plugin.file] } }),
@@ -126,7 +126,7 @@ describe("outbound bootstrap lifetime", () => {
   it.each(["warm", "cold"])(
     "retains the %s sender account across durable recovery",
     async (mode) => {
-      await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
         const fixture = createFixture({ accountCustody: true, stateDir });
         await using lifetime = cache.createPluginCache();
         await cache.withPluginCache(lifetime, async () => {

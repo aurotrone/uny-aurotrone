@@ -40,7 +40,7 @@ fi
 }
 
 function makeRepo(manifests: Record<string, unknown> = { "package.json": {} }, workspace?: string) {
-  const dir = tempDirs.make("o-dependency-pins-");
+  const dir = tempDirs.make("aurotrone-dependency-pins-");
   git(dir, ["init", "-q", "--initial-branch=main"]);
   for (const [file, value] of Object.entries(manifests)) {
     const target = path.join(dir, file);
@@ -147,7 +147,7 @@ it("reads tracked package manifests from the index when sparse checkout omits th
 });
 
 itUnix.each(["ls-files", "show"] as const)("terminates SIGTERM-resistant git %s", (command) => {
-  const dir = command === "show" ? makeRepo() : tempDirs.make("o-dependency-pins-timeout-");
+  const dir = command === "show" ? makeRepo() : tempDirs.make("aurotrone-dependency-pins-timeout-");
   if (command === "show") {
     rmSync(path.join(dir, "package.json"));
   }

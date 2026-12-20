@@ -11,7 +11,7 @@ import {
   captureSessionTarget,
   runSessionMutation,
 } from "../../sessions/session-controller.lifecycle.js";
-import { registerOAgentDatabaseAsyncResource } from "../../state/o-agent-db-resources.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
 import { assertRepositoryWorkspaceDiskIdentity } from "../../state/session-repository-workspaces.authority.js";
 import { getSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import {
@@ -490,7 +490,7 @@ export async function resolveRepositoryWorkspaceAccess(
             sessionKey: loaded.canonicalKey,
             acquiring: true,
           });
-          unregister = registerOAgentDatabaseAsyncResource({
+          unregister = registerAurotroneAgentDatabaseAsyncResource({
             ...database,
             revoke: release,
             close: async () => release(),

@@ -3,14 +3,14 @@ import { once } from "node:events";
 import { createServer } from "node:http";
 import type { Socket } from "node:net";
 import { normalizeModelCatalog } from "@aurotrone/model-catalog-core/model-catalog-normalize";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import type { DecisionProviderContextV2 } from "../src/decisions/provider-context.js";
 import type { ProviderDecisionOutcomeV2 } from "../src/decisions/provider-outcomes.js";
 import type { DecisionProviderV2 } from "../src/decisions/provider-types.js";
 import type { DecisionBatchV2 } from "../src/decisions/types-v2.js";
 import type { DecisionBatch, DecisionBatchResult } from "../src/decisions/types.js";
 import { decideTurnGrant } from "../src/gateway/operator-admission.js";
-import type { OPluginApi } from "../src/plugins/types.js";
+import type { AurotronePluginApi } from "../src/plugins/types.js";
 import { parseBenchmarkInteger, runBenchmarkEntrypoint } from "./lib/benchmark-harness.mts";
 import { listenOnLoopback } from "./lib/loopback-listen.ts";
 
@@ -19,7 +19,7 @@ export async function benchmarkDecisionTransport(requests: number) {
   const [{ default: plugin }, { default: manifest }, { closeProviderTransportDispatcherPool }] =
     await Promise.all([
       import("../extensions/typesafe/index.js"),
-      import("../extensions/typesafe/o.plugin.json", { with: { type: "json" } }),
+      import("../extensions/typesafe/aurotrone.plugin.json", { with: { type: "json" } }),
       import("../src/agents/provider-transport-dispatcher-pool.js"),
     ]);
   const sockets = new Set<Socket>();
@@ -104,10 +104,10 @@ export async function benchmarkDecisionTransport(requests: number) {
         provider = registered;
       },
     } satisfies {
-      runtime: { config: Pick<OPluginApi["runtime"]["config"], "current"> };
-      registerDecisionProvider: OPluginApi["registerDecisionProvider"];
+      runtime: { config: Pick<AurotronePluginApi["runtime"]["config"], "current"> };
+      registerDecisionProvider: AurotronePluginApi["registerDecisionProvider"];
     };
-    plugin.register(fixtureApi as unknown as OPluginApi);
+    plugin.register(fixtureApi as unknown as AurotronePluginApi);
     assert(provider);
     const catalog = normalizeModelCatalog(manifest.modelCatalog, {
       ownedProviders: new Set(manifest.providers),
@@ -365,7 +365,7 @@ async function benchmarkRegisteredV1(evaluations: number, fixture: string, mode:
     model: "fixture-v1",
     answers: { truth: { type: "boolean", probabilityTrue: 0.7 } },
   };
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { defaults: { decisionModel: "fixture/fixture-v1" } },
   };
   setRuntimeConfigSnapshot(config);

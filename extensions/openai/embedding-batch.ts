@@ -1,4 +1,4 @@
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   buildBatchHeaders,
   buildEmbeddingBatchGroupOptions,
@@ -15,8 +15,8 @@ import {
   uploadBatchJsonlFile,
   waitForEmbeddingBatch,
   withRemoteHttpResponse,
-} from "o/plugin-sdk/memory-core-host-engine-embeddings";
-import { resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
 import {
   assertOkOrThrowProviderError,
   createProviderOperationDeadline,
@@ -24,8 +24,8 @@ import {
   readProviderTextResponse,
   resolveProviderOperationTimeoutMs,
   waitProviderOperationPollInterval,
-} from "o/plugin-sdk/provider-http";
-import { normalizeStringEntries } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { OpenAiEmbeddingClient } from "./embedding-provider.js";
 
 type OpenAiBatchRequest = {
@@ -96,7 +96,7 @@ async function submitOpenAiBatch(params: {
       endpoint: OPENAI_BATCH_ENDPOINT,
       completion_window: OPENAI_BATCH_COMPLETION_WINDOW,
       metadata: {
-        source: "o-memory",
+        source: "aurotrone-memory",
         agent: params.agentId,
       },
     },

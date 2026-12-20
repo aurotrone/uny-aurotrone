@@ -36,7 +36,7 @@ describe("isContainerEnvironment", () => {
   it("returns true on Fly Machines without Docker sentinel files", () => {
     mockCgroup("10:cpuset:/\n9:perf_event:/\n8:memory:/\n0::/\n");
     vi.stubEnv("FLY_MACHINE_ID", "3d8d5459a03038");
-    vi.stubEnv("FLY_APP_NAME", "o-test");
+    vi.stubEnv("FLY_APP_NAME", "aurotrone-test");
     expect(isContainerEnvironment()).toBe(true);
   });
 

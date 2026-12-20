@@ -5,11 +5,11 @@ import { hasErrnoCode } from "../infra/errno.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { normalizeDatabasePath } from "../infra/sqlite-worker-identity.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { resolveDatabasePath } from "./o-state-db.paths.js";
+import { resolveDatabasePath } from "./aurotrone-state-db.paths.js";
 
 type ExistingSchemaScope = { path: string; canonicalPath: string; active: boolean };
 const schemaPolicies = resolveGlobalSingleton(
-  Symbol.for("o.stateDatabaseSchemaPolicies"),
+  Symbol.for("aurotrone.stateDatabaseSchemaPolicies"),
   () => ({
     scopes: new AsyncLocalStorage<ExistingSchemaScope>(),
     existingDatabases: new WeakMap<EngineConnection, string>(),
@@ -29,16 +29,16 @@ function canonicalPath(pathname: string): string {
   }
 }
 
-export function withExistingOStateSchema<T>(
+export function withExistingAurotroneStateSchema<T>(
   options: { path: string },
   run: () => Promise<T>,
 ): Promise<T>;
-export function withExistingOStateSchema<T>(options: { path: string }, run: () => T): T;
-export function withExistingOStateSchema<T>(
+export function withExistingAurotroneStateSchema<T>(options: { path: string }, run: () => T): T;
+export function withExistingAurotroneStateSchema<T>(
   options: { path: string },
   run: () => T | Promise<T>,
 ): T | Promise<T> {
-  getExistingOStateSchemaPath();
+  getExistingAurotroneStateSchemaPath();
   const parent = schemaPolicies.scopes.getStore();
   const scope = {
     path: resolveDatabasePath(options),
@@ -69,18 +69,18 @@ function assertSchemaScopeActive(scope: ExistingSchemaScope | undefined): void {
   }
 }
 
-export function getExistingOStateSchemaPath(): string | undefined {
+export function getExistingAurotroneStateSchemaPath(): string | undefined {
   const scope = schemaPolicies.scopes.getStore();
   assertSchemaScopeActive(scope);
   return scope?.path;
 }
 
-export function captureOStateSchemaReadAdmission(pathname: string) {
+export function captureAurotroneStateSchemaReadAdmission(pathname: string) {
   const scope = schemaPolicies.scopes.getStore();
   if (!scope) {
     return undefined;
   }
-  isExistingOStateSchema(pathname);
+  isExistingAurotroneStateSchema(pathname);
   return {
     path: scope.path,
     isCurrent: () => scope.active,
@@ -88,11 +88,11 @@ export function captureOStateSchemaReadAdmission(pathname: string) {
   };
 }
 
-export function isExistingOStateSchema(
+export function isExistingAurotroneStateSchema(
   pathname: string,
   database?: EngineConnection,
 ): boolean {
-  const scopedPath = getExistingOStateSchemaPath();
+  const scopedPath = getExistingAurotroneStateSchemaPath();
   const scope = schemaPolicies.scopes.getStore();
   const admittedPath = database && schemaPolicies.existingDatabases.get(database);
   if (!scope && !admittedPath) {
@@ -117,26 +117,26 @@ export function isExistingOStateSchema(
   return existing;
 }
 
-export function recordExistingOStateSchemaDatabase(
+export function recordExistingAurotroneStateSchemaDatabase(
   database: EngineConnection,
   pathname: string,
 ): void {
   const scope = schemaPolicies.scopes.getStore();
-  if (!scope || !isExistingOStateSchema(pathname, database)) {
+  if (!scope || !isExistingAurotroneStateSchema(pathname, database)) {
     throw new Error("Existing shared-state schema admission requires its active path scope.");
   }
   schemaPolicies.existingDatabases.set(database, scope.canonicalPath);
   schemaPolicies.hasAdmittedExistingDatabase = true;
 }
 
-export function assertExistingOStateSchemaCacheAdmission(
+export function assertExistingAurotroneStateSchemaCacheAdmission(
   pathname: string,
   cache: {
     cachedDatabases: ReadonlyMap<string, { db: EngineConnection }>;
     retainedDatabaseHandles: ReadonlyMap<EngineConnection, { db: EngineConnection }>;
   },
 ): void {
-  const scopedPath = getExistingOStateSchemaPath();
+  const scopedPath = getExistingAurotroneStateSchemaPath();
   if (!schemaPolicies.hasAdmittedExistingDatabase) {
     return;
   }
@@ -152,15 +152,15 @@ export function assertExistingOStateSchemaCacheAdmission(
       if (admittedPath && db.isOpen) {
         resolved ??= canonicalPath(pathname);
         if (admittedPath === resolved) {
-          isExistingOStateSchema(pathname, db);
+          isExistingAurotroneStateSchema(pathname, db);
         }
       }
     }
   }
 }
 
-export function assertOStateSchemaRepairAllowed(pathname: string): void {
-  if (isExistingOStateSchema(pathname)) {
+export function assertAurotroneStateSchemaRepairAllowed(pathname: string): void {
+  if (isExistingAurotroneStateSchema(pathname)) {
     throw new Error(
       `Shared-state schema repair is owned by the existing installation at ${pathname}; run aurotrone doctor --fix with that installation. The managed node retries automatically.`,
     );

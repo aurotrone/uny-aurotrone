@@ -11,12 +11,12 @@ import * as workerCpu from "../infra/worker-cpu.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
 import { createAgentDatabaseInspectionRefusal } from "../state/agent-database-admission.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
-import { createCurrentOAgentDatabaseFixtures } from "../state/o-agent-db.test-support.js";
-import { clearODatabaseQuarantine } from "../state/o-quarantine-store.js";
-import { seedODatabaseQuarantine } from "../state/o-quarantine-store.test-support.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { createCurrentAurotroneAgentDatabaseFixtures } from "../state/aurotrone-agent-db.test-support.js";
+import { clearAurotroneDatabaseQuarantine } from "../state/aurotrone-quarantine-store.js";
+import { seedAurotroneDatabaseQuarantine } from "../state/aurotrone-quarantine-store.test-support.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { withMockedWindowsPlatform } from "../test-utils/vitest-spies.js";
 import { loadPersistedPluginModelCatalogs } from "./plugin-model-catalog-execution.js";
 import * as catalogReads from "./plugin-model-catalog-read.js";
@@ -28,8 +28,8 @@ import {
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     await drainGlobalSingletonLifecycleState();
     vi.restoreAllMocks();
     cleanup();
@@ -44,11 +44,11 @@ function catalogContents(name: string): string {
 }
 
 function createFixture(contents: string) {
-  const root = tempDirs.make("o-plugin-catalog-read-");
+  const root = tempDirs.make("aurotrone-plugin-catalog-read-");
   const env = { ...process.env, AUROTRONE_STATE_DIR: root };
   const agentDir = path.join(root, "agents", "main", "agent");
-  const databasePath = path.join(agentDir, "o-agent.sqlite");
-  createCurrentOAgentDatabaseFixtures(path.join(root, "template.sqlite"), [
+  const databasePath = path.join(agentDir, "aurotrone-agent.sqlite");
+  createCurrentAurotroneAgentDatabaseFixtures(path.join(root, "template.sqlite"), [
     { path: databasePath, agentId: "main" },
   ]);
   using database = openNodeSqliteDatabase(databasePath);
@@ -97,7 +97,7 @@ it.each(["read", "write"] as const)(
     const fixture = createFixture(first);
     const clone = configEnv.cloneEnvWithPlatformSemantics;
     using _ = vi.spyOn(configEnv, "cloneEnvWithPlatformSemantics").mockImplementation((env) => {
-      const source: NodeJS.ProcessEnv = { ...env, o_state_dir: env.AUROTRONE_STATE_DIR };
+      const source: NodeJS.ProcessEnv = { ...env, aurotrone_state_dir: env.AUROTRONE_STATE_DIR };
       delete source.AUROTRONE_STATE_DIR;
       return withMockedWindowsPlatform(() => clone(source));
     });
@@ -158,7 +158,7 @@ it("reads without creating shared state and observes canonical replacements on t
   } finally {
     sql.restore();
   }
-  expect(fs.existsSync(resolveOStateSqlitePath(fixture.env))).toBe(false);
+  expect(fs.existsSync(resolveAurotroneStateSqlitePath(fixture.env))).toBe(false);
   expect(observation).toHaveLength(1);
   const reader = observation[0];
 
@@ -174,7 +174,7 @@ it("refuses a catalog result after its captured root admission closes", async ()
   vi.spyOn(catalogReads, "readPluginModelCatalogsInWorker").mockReturnValueOnce(held.promise);
 
   const reading = fixture.read();
-  const closing = closeOStateDatabaseAsync();
+  const closing = closeAurotroneStateDatabaseAsync();
   held.resolve([]);
   const results = await Promise.allSettled([reading, closing]);
 
@@ -185,7 +185,7 @@ it("rejects quarantine and tracked schema damage after warm reads, then accepts 
   const contents = catalogContents("quarantine fixture");
   const fixture = createFixture(contents);
   await fixture.expectContents(contents);
-  seedODatabaseQuarantine({
+  seedAurotroneDatabaseQuarantine({
     env: fixture.env,
     path: fixture.databasePath,
     kind: "agent",
@@ -193,7 +193,7 @@ it("rejects quarantine and tracked schema damage after warm reads, then accepts 
   });
   await expect(fixture.read()).rejects.toThrow(/quarantined.*synthetic verified damage/);
 
-  expect(clearODatabaseQuarantine(fixture.databasePath, { env: fixture.env })).toBe(true);
+  expect(clearAurotroneDatabaseQuarantine(fixture.databasePath, { env: fixture.env })).toBe(true);
   await fixture.expectContents(contents);
   {
     using database = openNodeSqliteDatabase(fixture.databasePath);

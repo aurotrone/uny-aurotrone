@@ -1,6 +1,6 @@
 import Foundation
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import SwiftUI
 import Testing
 import UIKit
@@ -160,10 +160,10 @@ struct SettingsHubTests {
             }
         }
         _ = try await WKContentRuleListStore.default().compileContentRuleList(
-            forIdentifier: "o.access.cookie.boundary.test",
+            forIdentifier: "aurotrone.access.cookie.boundary.test",
             encodedContentRuleList: rules)
         _ = try await WKContentRuleListStore.default().compileContentRuleList(
-            forIdentifier: "o.access.cookie.boundary.custom-port.test",
+            forIdentifier: "aurotrone.access.cookie.boundary.custom-port.test",
             encodedContentRuleList: customRules)
     }
 
@@ -210,7 +210,7 @@ struct SettingsHubTests {
             .dashboardCookie(for: dashboardURL))
         let rules = try #require(AuthenticatedControlUIAccessCookieBoundary.rules(for: dashboardURL))
         let compiledRule = try await WKContentRuleListStore.default().compileContentRuleList(
-            forIdentifier: "o.access.cookie.live-boundary.\(UUID().uuidString)",
+            forIdentifier: "aurotrone.access.cookie.live-boundary.\(UUID().uuidString)",
             encodedContentRuleList: rules)
         let rule = try #require(compiledRule)
         let userContentController = WKUserContentController()
@@ -449,7 +449,7 @@ struct SettingsHubTests {
         await Task.yield()
         _ = try await fixture.webView.evaluateJavaScript("document.readyState")
         _ = try await fixture.webView.evaluateJavaScript(
-            "document.querySelector('main').classList.add('o-native-embed')")
+            "document.querySelector('main').classList.add('aurotrone-native-embed')")
         compatibility.didReceiveStatusRequest()
 
         try await waitForDashboardCondition { !compatibility.needsGatewayUpgrade }
@@ -680,7 +680,7 @@ final class SettingsHubVisualProofTests: XCTestCase {
         let registryIsolation = await GatewayRegistryTestIsolation()
         defer { registryIsolation.restore() }
         let instanceID = "settings-ingress-\(UUID().uuidString)"
-        let state = try TemporaryOState(instanceID: instanceID)
+        let state = try TemporaryAurotroneState(instanceID: instanceID)
         defer { state.restore() }
         let previousAutoConnect = UserDefaults.standard.object(forKey: "gateway.autoconnect")
         defer { UserDefaults.standard.set(previousAutoConnect, forKey: "gateway.autoconnect") }
@@ -693,8 +693,8 @@ final class SettingsHubVisualProofTests: XCTestCase {
         let bodyMarker = "Aurosweeper ingress settings fixture"
         let html = """
         <!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
-        <body><main class="o-native-embed">\(bodyMarker)</main><script>
-        addEventListener('load', () => window.webkit.messageHandlers.oDeviceSettings?.postMessage({type: 'status'}));
+        <body><main class="aurotrone-native-embed">\(bodyMarker)</main><script>
+        addEventListener('load', () => window.webkit.messageHandlers.aurotroneDeviceSettings?.postMessage({type: 'status'}));
         </script></body></html>
         """
         gateway.httpResponse = { request in
@@ -737,7 +737,7 @@ final class SettingsHubVisualProofTests: XCTestCase {
                 caps: [],
                 commands: [],
                 permissions: [:],
-                clientId: "o-ios",
+                clientId: "aurotrone-ios",
                 clientMode: "node",
                 clientDisplayName: "Settings fixture",
                 includeDeviceIdentity: true,
@@ -768,7 +768,7 @@ final class SettingsHubVisualProofTests: XCTestCase {
         let model = NodeAppModel(audioAdmissionInitiallyAllowed: false)
         var proofStage = "foreground admission"
         do {
-            // Match OApp's initial foreground delivery before its Gateway controller connects.
+            // Match AurotroneApp's initial foreground delivery before its Gateway controller connects.
             model.setScenePhase(.active)
             XCTAssertFalse(model.isBackgrounded)
             // Trusted-proxy operator admission can grant admin without issuing a reusable device token.
@@ -927,7 +927,7 @@ final class SettingsHubVisualProofTests: XCTestCase {
             }
             let reply = try await webView.callAsyncJavaScript(
                 """
-                const reply = await window.webkit.messageHandlers.ONativeGatewayAuth.postMessage({
+                const reply = await window.webkit.messageHandlers.AurotroneNativeGatewayAuth.postMessage({
                   id: 'native-settings-fixture', nonce: 'settings-nonce', signedAt: 1700000000000
                 });
                 return reply.result;
@@ -1107,7 +1107,7 @@ private final class DashboardDocumentFixture: NSObject, WKNavigationDelegate {
 
         return try await withCheckedThrowingContinuation { continuation in
             self.loaded = continuation
-            let marker = hasEmbedMarker ? "o-native-embed" : "legacy-dashboard"
+            let marker = hasEmbedMarker ? "aurotrone-native-embed" : "legacy-dashboard"
             self.webView.loadHTMLString(
                 "<html><body><main class='\(marker)'>Settings</main></body></html>",
                 baseURL: self.url)

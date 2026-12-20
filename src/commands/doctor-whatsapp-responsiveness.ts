@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import type { StatusSummary } from "../status/summary.js";
 
@@ -14,7 +14,7 @@ const LOCAL_TUI_PROCESS_PROBE_TIMEOUT_MS = 1_000;
 function isLocalTuiCommand(command: string): boolean {
   const argv = command.trim().split(/\s+/u).filter(Boolean);
   const executable = path.basename(argv[0] ?? "").replace(/\.exe$/iu, "");
-  if (executable === "o-tui") {
+  if (executable === "aurotrone-tui") {
     return true;
   }
   return executable === "aurotrone" && LOCAL_TUI_SUBCOMMANDS.has(argv[1] ?? "");
@@ -58,7 +58,7 @@ function listLocalTuiProcesses(): LocalTuiProcess[] {
   return [...processes.values()];
 }
 
-function hasWhatsappEnabled(cfg: OConfig): boolean {
+function hasWhatsappEnabled(cfg: AurotroneConfig): boolean {
   const whatsapp = cfg.channels?.whatsapp;
   if (!whatsapp || whatsapp.enabled === false) {
     return false;
@@ -68,7 +68,7 @@ function hasWhatsappEnabled(cfg: OConfig): boolean {
 }
 
 export function collectWhatsappResponsivenessHealthFindings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   status?: Pick<StatusSummary, "eventLoop"> | null;
   listLocalTuiProcesses?: () => LocalTuiProcess[];
 }): readonly HealthFinding[] {
@@ -86,7 +86,7 @@ export function collectWhatsappResponsivenessHealthFindings(params: {
       checkId: WHATSAPP_RESPONSIVENESS_CHECK_ID,
       severity: "warning",
       category: "recommended",
-      docsUrl: "https://docs.o.ai/gateway/diagnostics",
+      docsUrl: "https://docs.aurotrone.ai/gateway/diagnostics",
       message:
         "Gateway reports pressure, and local TUI clients were detected. This snapshot does not identify the source of the pressure.",
       path: "channels.whatsapp",

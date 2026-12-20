@@ -16,10 +16,10 @@ struct StatusMenuDescriptor {
         var mainSessionKey = "main"
         var approvals: [ExecApprovalQueueItem] = []
         var gateways: [DashboardGatewayMenuItem] = []
-        var removal: MacOIDRemoval?
-        var AurotroneIDAvailable = false
+        var removal: MacAurotroneIDRemoval?
+        var openAuroIDAvailable = false
         /// This Mac's Aurotrone ID auro needs a new sign-in before it can reconnect.
-        var AurotroneIDSignInEnded = false
+        var openAuroIDSignInEnded = false
         var now = Date()
     }
 
@@ -82,8 +82,8 @@ struct StatusMenuDescriptor {
 
     enum Action: String {
         case dashboard
-        case AurotroneIDSignIn
-        case AurotroneIDSignInAgain
+        case openAuroIDSignIn
+        case openAuroIDSignInAgain
         case quickChat
         case talkMode
         case allSessions
@@ -190,11 +190,11 @@ struct StatusMenuDescriptor {
 
     private static func actionSection(from snapshot: Snapshot) -> Section {
         var entries: [Entry] = []
-        if snapshot.connection == .unconfigured, snapshot.AurotroneIDAvailable {
-            entries.append(Entry(.action(.AurotroneIDSignIn)))
+        if snapshot.connection == .unconfigured, snapshot.openAuroIDAvailable {
+            entries.append(Entry(.action(.openAuroIDSignIn)))
         }
-        if snapshot.connection != .unconfigured, snapshot.AurotroneIDSignInEnded {
-            entries.append(Entry(.action(.AurotroneIDSignInAgain)))
+        if snapshot.connection != .unconfigured, snapshot.openAuroIDSignInEnded {
+            entries.append(Entry(.action(.openAuroIDSignInAgain)))
         }
         entries.append(Entry(.action(.dashboard)))
         if snapshot.quickChatEnabled {

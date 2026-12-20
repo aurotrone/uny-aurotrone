@@ -1,12 +1,12 @@
-import { hasGatewayToolRoutingContext, listNodes } from "o/plugin-sdk/agent-harness-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { readRuntimeConfig as getRuntimeConfig } from "o/plugin-sdk/runtime-config-snapshot";
+import { hasGatewayToolRoutingContext, listNodes } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { readRuntimeConfig as getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { BROWSER_PROXY_COMMAND } from "./browser-node-commands.js";
 import { resolveBrowserNodeTarget } from "./browser-node-routing.js";
 import { resolveBrowserConfig } from "./browser/config.js";
 
 export async function discoverBrowserNodeRoutes(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   allowHostControl?: boolean;
   nodeSelected: boolean;
   signal?: AbortSignal;
@@ -52,7 +52,7 @@ export async function resolveBrowserToolNodeTarget(
     allowHostControl?: boolean;
     signal?: AbortSignal;
   },
-  getConfig: () => OConfig = getRuntimeConfig,
+  getConfig: () => AurotroneConfig = getRuntimeConfig,
 ) {
   if (params.allowHostControl === false) {
     if (params.target === "node" || params.requestedNode) {
@@ -113,7 +113,7 @@ export function resolveBrowserBaseUrl(
     sandboxBridgeUrl?: string;
     allowHostControl?: boolean;
   },
-  getConfig: () => OConfig = getRuntimeConfig,
+  getConfig: () => AurotroneConfig = getRuntimeConfig,
 ): string | undefined {
   const cfg = getConfig();
   const resolved = resolveBrowserConfig(cfg.browser, cfg);

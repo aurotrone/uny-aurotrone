@@ -49,7 +49,7 @@ beforeEach(() => {
 });
 
 function createDatabase(sql = ""): string {
-  const source = path.join(tempDirs.make("o-snapshot-budget-"), "source.sqlite");
+  const source = path.join(tempDirs.make("aurotrone-snapshot-budget-"), "source.sqlite");
   using database = openDatabase(source);
   if (sql) {
     database.exec(sql);
@@ -72,7 +72,7 @@ async function withWorker<T>(
 }
 
 async function readSnapshotVersion(source: string) {
-  const stagingRoot = tempDirs.make("o-scoped-snapshot-");
+  const stagingRoot = tempDirs.make("aurotrone-scoped-snapshot-");
   const location = await runSqliteReadOnlyWorker(source, { mode: "sync", stagingRoot });
   return readQueries(location, "PRAGMA user_version")[0]?.user_version;
 }
@@ -88,7 +88,7 @@ it.for(["caller", "shutdown"] as const)(
   async (ending, { signal }) => {
     const source = createDatabase();
     const sourceBefore = fs.readFileSync(source);
-    const root = tempDirs.make("o-snapshot-cancel-allocation-");
+    const root = tempDirs.make("aurotrone-snapshot-cancel-allocation-");
     const preload = path.join(root, "hold-allocation.mjs");
     const ready = path.join(root, "ready");
     fs.writeFileSync(
@@ -181,7 +181,7 @@ fs.openSync = (pathname, ...args) => {
 describe("scoped SQLite read-only children", () => {
   it("preserves selected Node compiler flags in scoped snapshot children", async () => {
     const source = createDatabase(witnessSql("preserved"));
-    const root = tempDirs.make("o-scoped-compiler-policy-");
+    const root = tempDirs.make("aurotrone-scoped-compiler-policy-");
     const observed = path.join(root, "exec-argv.json");
     const preload = path.join(root, "compiler-policy.mjs");
     fs.writeFileSync(
@@ -286,7 +286,7 @@ fs.writeFileSync(${JSON.stringify(observed)}, JSON.stringify(process.execArgv));
   it.each(["callback", "throw"])(
     "joins a staging IPC send %s failure before admitting another request",
     async (failureMode) => {
-      const stagingRoot = tempDirs.make("o-staging-send-failure-");
+      const stagingRoot = tempDirs.make("aurotrone-staging-send-failure-");
       const actual =
         await vi.importActual<typeof import("node:child_process")>("node:child_process");
       const failure = new Error("fixture IPC channel closed");
@@ -422,7 +422,7 @@ it("sums serial size-aware schema inspection budgets without giant fixtures", ()
 
 it("preserves an intermittent failed launch without parsing absent worker output", async () => {
   const source = createDatabase();
-  const stagingRoot = tempDirs.make("o-snapshot-launch-");
+  const stagingRoot = tempDirs.make("aurotrone-snapshot-launch-");
   const run = () => runSqliteReadOnlyWorkerSync(source, stagingRoot);
   expect(fs.existsSync(run())).toBe(true);
 
@@ -443,7 +443,7 @@ it("preserves an intermittent failed launch without parsing absent worker output
 
 describe.each(["async", "sync"] as const)("SQLite read-only snapshot worker (%s)", (mode) => {
   async function run(source: string): Promise<string> {
-    const stagingRoot = tempDirs.make("o-snapshot-budget-staging-");
+    const stagingRoot = tempDirs.make("aurotrone-snapshot-budget-staging-");
     return mode === "sync"
       ? runSqliteReadOnlyWorkerSync(source, stagingRoot)
       : runSqliteReadOnlyWorker(source, { mode: "async", stagingRoot });
@@ -484,7 +484,7 @@ describe.each(["async", "sync"] as const)("SQLite read-only snapshot worker (%s)
     "copies a snapshot when the invoking cwd cannot be entered",
     async () => {
       const source = createDatabase(witnessSql("preserved"));
-      const inaccessibleCwd = tempDirs.make("o-snapshot-inaccessible-cwd-");
+      const inaccessibleCwd = tempDirs.make("aurotrone-snapshot-inaccessible-cwd-");
       fs.chmodSync(inaccessibleCwd, 0o000);
       const cwd = vi.spyOn(process, "cwd").mockReturnValue(inaccessibleCwd);
       try {
@@ -500,7 +500,7 @@ describe.each(["async", "sync"] as const)("SQLite read-only snapshot worker (%s)
   );
 
   it("uses the base budget on stat failure and retains the child's source error", async () => {
-    const source = path.join(tempDirs.make("o-snapshot-budget-missing-"), "missing.sqlite");
+    const source = path.join(tempDirs.make("aurotrone-snapshot-budget-missing-"), "missing.sqlite");
     await expect(run(source)).rejects.toThrow(/SQLite read-only worker.*ENOENT/);
     expectBudget(300_000);
   });
@@ -511,7 +511,7 @@ it.each(
     ? ["unavailable", "inaccessible"]
     : ["unavailable"],
 )("cold-starts an absolute SQLite snapshot when the invoking cwd is %s", async (condition) => {
-  const root = tempDirs.make("o-sqlite-unavailable-cwd-");
+  const root = tempDirs.make("aurotrone-sqlite-unavailable-cwd-");
   const source = createDatabase(witnessSql("preserved"));
   const stagingRoot = path.join(root, "staging");
   fs.mkdirSync(stagingRoot);
@@ -546,7 +546,7 @@ it.each(
 it.each(["source", "allocation", "staging"] as const)(
   "refuses unresolved relative %s paths instead of rebasing them after cwd loss",
   async (input) => {
-    const source = path.join(tempDirs.make("o-sqlite-relative-cwd-"), "source.sqlite");
+    const source = path.join(tempDirs.make("aurotrone-sqlite-relative-cwd-"), "source.sqlite");
     const unavailable = new Error("ENOENT: invoking directory was removed");
     const cwd = vi.spyOn(process, "cwd").mockImplementation(() => {
       throw unavailable;
@@ -575,7 +575,7 @@ it.each(["source", "allocation", "staging"] as const)(
 it.runIf(process.platform !== "win32")(
   "reports the real SQLite write errcode across the isolated worker boundary",
   () => {
-    const cacheRoot = tempDirs.make("o-sqlite-snapshot-worker-full-");
+    const cacheRoot = tempDirs.make("aurotrone-sqlite-snapshot-worker-full-");
     const databasePath = createDatabase("CREATE TABLE probe AS SELECT zeroblob(8192) AS payload");
     const workerUrl = resolveRuntimeWorkerUrl(runtimeProcessEntrypoints.sqliteReadOnly);
     const extension = workerUrl.pathname.endsWith(".ts") ? ".ts" : ".js";
@@ -594,7 +594,7 @@ it.runIf(process.platform !== "win32")(
       [
         "-c",
         'ulimit -f 1; exec "$@"',
-        "o-sqlite-snapshot-quota",
+        "aurotrone-sqlite-snapshot-quota",
         process.execPath,
         ...resolveRuntimeWorkerArgv(workerUrl).slice(0, -1),
         "--input-type=module",
@@ -618,7 +618,7 @@ it.runIf(process.platform !== "win32")(
 );
 
 it("reports the missing cwd for an actual worker startup failure", async () => {
-  const root = tempDirs.make("o-sqlite-worker-diagnostics-");
+  const root = tempDirs.make("aurotrone-sqlite-worker-diagnostics-");
   const cwd = path.join(root, "missing-cwd");
   await withWorker(
     async (worker) => {

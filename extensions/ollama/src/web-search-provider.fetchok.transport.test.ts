@@ -1,7 +1,7 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { withServer } from "o/plugin-sdk/test-env";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createModelProviderConfig } from "../../test-support/model-provider-config.test-support.js";
 
@@ -20,8 +20,8 @@ async function waitForSocketClose(closed: Promise<void> | undefined): Promise<vo
   });
 }
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     fetchWithSsrFGuard: async (...args: Parameters<typeof actual.fetchWithSsrFGuard>) => {

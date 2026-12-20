@@ -90,7 +90,7 @@ type PluginSettings = { manifest: string; roots: string[]; ids: Set<string> };
 function pluginSettings(root: string) {
   const plugins = new Map<string, PluginSettings>();
   for (const source of PLUGIN_UI_SOURCE_ROOTS) {
-    const manifest = `${source.split("/").slice(0, 2).join("/")}/o.plugin.json`;
+    const manifest = `${source.split("/").slice(0, 2).join("/")}/aurotrone.plugin.json`;
     const file = path.join(root, manifest);
     if (!fs.existsSync(file)) {
       continue;

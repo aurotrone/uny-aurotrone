@@ -59,7 +59,7 @@ suite.define(() => {
       const url = `${suite.server.baseUrl}cron?job=${job.id}`;
       await page.goto(url);
       await gateway.waitForRequest("cron.get", { match });
-      const error = page.locator("o-cron-page .callout.danger");
+      const error = page.locator("aurotrone-cron-page .callout.danger");
       const message = (await error.textContent())?.trim();
       expect(page.url()).toBe(url);
       await gateway.setMethodResponse("cron.get", job);
@@ -118,7 +118,7 @@ suite.define(() => {
       const editor = page.locator("fieldset.cron-editor");
       await expect.poll(() => name.inputValue()).toBe(b.name);
       expect(page.url()).toBe(bEditorUrl);
-      const instance = await page.locator("o-cron-page").elementHandle();
+      const instance = await page.locator("aurotrone-cron-page").elementHandle();
       if (!instance) {
         throw new Error("The automation page did not mount");
       }
@@ -129,7 +129,7 @@ suite.define(() => {
         busy: await editor.getAttribute("aria-busy"),
         samePage: await instance.evaluate(
           (element) =>
-            element.isConnected && element === document.querySelector("o-cron-page"),
+            element.isConnected && element === document.querySelector("aurotrone-cron-page"),
         ),
       });
       try {

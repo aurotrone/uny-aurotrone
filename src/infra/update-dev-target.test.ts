@@ -8,7 +8,7 @@ import {
 } from "./update-dev-target.js";
 
 const TRACKED_VALUE =
-  "o-dev-target:v1:eyJ1cHN0cmVhbVJlZiI6Im9yaWdpbi9tYWluIiwidXBzdHJlYW1TaGEiOiJmcm96ZW4tc2hhIn0";
+  "aurotrone-dev-target:v1:eyJ1cHN0cmVhbVJlZiI6Im9yaWdpbi9tYWluIiwidXBzdHJlYW1TaGEiOiJmcm96ZW4tc2hhIn0";
 
 const INVALID_TARGET_MESSAGE =
   "Invalid internal AUROTRONE_UPDATE_DEV_TARGET_REF contract; expected a plain Git ref or a supported tracked-target encoding.";
@@ -63,15 +63,15 @@ describe("dev update target environment", () => {
 
   it.each([
     "other-dev-target:v1:payload",
-    "o-dev-target:v2:payload",
-    "o-dev-target:v1:",
-    "o-dev-target:v1:not+base64url",
-    `o-dev-target:v1:${"a".repeat(4097)}`,
-    `o-dev-target:v1:${Buffer.from("not-json").toString("base64url")}`,
-    `o-dev-target:v1:${Buffer.from(JSON.stringify(["ref", "origin/main"])).toString("base64url")}`,
-    `o-dev-target:v1:${Buffer.from(JSON.stringify({ mode: "tracked", upstreamRef: "origin/main", upstreamSha: "ref" })).toString("base64url")}`,
-    `o-dev-target:v1:${Buffer.from(JSON.stringify({ upstreamRef: " upstream ", upstreamSha: "ref" })).toString("base64url")}`,
-    `o-dev-target:v1:${Buffer.from(JSON.stringify({ upstreamRef: "origin/main", upstreamSha: "ref\0" })).toString("base64url")}`,
+    "aurotrone-dev-target:v2:payload",
+    "aurotrone-dev-target:v1:",
+    "aurotrone-dev-target:v1:not+base64url",
+    `aurotrone-dev-target:v1:${"a".repeat(4097)}`,
+    `aurotrone-dev-target:v1:${Buffer.from("not-json").toString("base64url")}`,
+    `aurotrone-dev-target:v1:${Buffer.from(JSON.stringify(["ref", "origin/main"])).toString("base64url")}`,
+    `aurotrone-dev-target:v1:${Buffer.from(JSON.stringify({ mode: "tracked", upstreamRef: "origin/main", upstreamSha: "ref" })).toString("base64url")}`,
+    `aurotrone-dev-target:v1:${Buffer.from(JSON.stringify({ upstreamRef: " upstream ", upstreamSha: "ref" })).toString("base64url")}`,
+    `aurotrone-dev-target:v1:${Buffer.from(JSON.stringify({ upstreamRef: "origin/main", upstreamSha: "ref\0" })).toString("base64url")}`,
   ])("fails closed for malformed or unsupported tracked value %s", (value) => {
     withEnv({ AUROTRONE_UPDATE_DEV_TARGET_REF: value }, () => {
       expect(readDevUpdateTarget).toThrow(INVALID_TARGET_MESSAGE);

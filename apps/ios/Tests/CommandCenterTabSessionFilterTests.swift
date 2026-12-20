@@ -1,5 +1,5 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 import Testing
 @testable import Aurotrone
 
@@ -13,7 +13,7 @@ struct CommandCenterTabSessionFilterTests {
     @Test @MainActor
     func `automation scope preserves selection without leaking archived sessions into active`() throws {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
-        let entries = try JSONDecoder().decode([OChatSessionEntry].self, from: Data("""
+        let entries = try JSONDecoder().decode([AurotroneChatSessionEntry].self, from: Data("""
         [
           {"key":"agent:main:cron:daily"},
           {"key":"agent:main:cron:archived","archived":true},
@@ -39,7 +39,7 @@ struct CommandCenterTabSessionFilterTests {
 
     @Test func `status scopes separate future snoozes and archives while expired snoozes return to active`() throws {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
-        let entries = try JSONDecoder().decode([OChatSessionEntry].self, from: Data("""
+        let entries = try JSONDecoder().decode([AurotroneChatSessionEntry].self, from: Data("""
         [
           {"key":"awake"},
           {"key":"later","snoozedUntil":1800000060000},
@@ -68,15 +68,15 @@ struct CommandCenterTabSessionFilterTests {
     {
         let mainKey = "agent:one:\(base)"
         let configuredMain = qualifiedMain ? mainKey : base
-        var main = OChatSessionEntry(key: mainKey, label: "Original topic")
+        var main = AurotroneChatSessionEntry(key: mainKey, label: "Original topic")
         main.sessionId = "existing-main-history"
-        let other = OChatSessionEntry(key: "agent:one:conversation", label: "Packing")
+        let other = AurotroneChatSessionEntry(key: "agent:one:conversation", label: "Packing")
         let sessions = [
             main, other,
-            OChatSessionEntry(key: "agent:two:\(base)"),
-            OChatSessionEntry(key: "agent:one:\(base):thread:42"),
-            OChatSessionEntry(key: "agent:one:node-device"),
-        ] + (qualifiedMain ? [OChatSessionEntry(key: base)] : [])
+            AurotroneChatSessionEntry(key: "agent:two:\(base)"),
+            AurotroneChatSessionEntry(key: "agent:one:\(base):thread:42"),
+            AurotroneChatSessionEntry(key: "agent:one:node-device"),
+        ] + (qualifiedMain ? [AurotroneChatSessionEntry(key: base)] : [])
         // The configured canonical row wins over its bare alias when both are present.
         let resolvedMain = ChatSessionSidebarModel.selectedSessionKey(
             sessions: sessions,
@@ -101,11 +101,11 @@ struct CommandCenterTabSessionFilterTests {
 
     @Test(arguments: [true, false]) @MainActor
     func `custom main filtering retains the configured base with an incomplete roster`(mainPresent: Bool) {
-        let main = OChatSessionEntry(key: "agent:one:work")
-        let other = OChatSessionEntry(key: "agent:one:conversation")
+        let main = AurotroneChatSessionEntry(key: "agent:one:work")
+        let other = AurotroneChatSessionEntry(key: "agent:one:conversation")
         let sessions = (mainPresent ? [main] : []) + [
-            other, OChatSessionEntry(key: "agent:one:work:thread:42"),
-            OChatSessionEntry(key: "agent:two:work"),
+            other, AurotroneChatSessionEntry(key: "agent:one:work:thread:42"),
+            AurotroneChatSessionEntry(key: "agent:two:work"),
         ]
         let resolvedMain = ChatSessionSidebarModel.selectedSessionKey(
             sessions: sessions, currentSessionKey: main.key, mainSessionKey: main.key, activeAgentID: "one")
@@ -166,9 +166,9 @@ struct CommandCenterTabSessionFilterTests {
             key: String,
             displayName: String? = nil,
             label: String? = nil,
-            autoLabel: String? = nil) -> OChatSessionEntry
+            autoLabel: String? = nil) -> AurotroneChatSessionEntry
         {
-            OChatSessionEntry(
+            AurotroneChatSessionEntry(
                 key: key,
                 kind: nil,
                 displayName: displayName,
@@ -239,7 +239,7 @@ struct CommandCenterTabSessionFilterTests {
         ]
         for key in mainKeys + otherKeys {
             let isMain = mainKeys.contains(key)
-            var session = OChatSessionEntry(key: key)
+            var session = AurotroneChatSessionEntry(key: key)
             session.derivedTitle = "Derived topic"
             #expect(
                 SessionPresentation.title(session, includesRoutingFallback: false) ==
@@ -255,44 +255,44 @@ struct CommandCenterTabSessionFilterTests {
     }
 
     @Test func `the main session and pending dashboard sessions never show their raw key`() {
-        #expect(SessionPresentation.title(OChatSessionEntry(key: "agent:main:main")) == "Main chat")
-        #expect(SessionPresentation.title(OChatSessionEntry(key: "main")) == "Main chat")
-        #expect(SessionPresentation.title(OChatSessionEntry(key: "agent:work:main")) == "Main chat")
-        #expect(SessionPresentation.title(OChatSessionEntry(key: "agent:main:main:thread:1")) != "Main chat")
+        #expect(SessionPresentation.title(AurotroneChatSessionEntry(key: "agent:main:main")) == "Main chat")
+        #expect(SessionPresentation.title(AurotroneChatSessionEntry(key: "main")) == "Main chat")
+        #expect(SessionPresentation.title(AurotroneChatSessionEntry(key: "agent:work:main")) == "Main chat")
+        #expect(SessionPresentation.title(AurotroneChatSessionEntry(key: "agent:main:main:thread:1")) != "Main chat")
         #expect(SessionPresentation.title(
-            OChatSessionEntry(key: "agent:main:dashboard:0f3c2b7e-1111-4222-8333-444455556666")) ==
+            AurotroneChatSessionEntry(key: "agent:main:dashboard:0f3c2b7e-1111-4222-8333-444455556666")) ==
             "New session")
         // The chat header keeps its own fallback (the agent's name) for an untitled main session.
         #expect(SessionPresentation.title(
-            OChatSessionEntry(key: "agent:main:main"), includesRoutingFallback: false) == nil)
+            AurotroneChatSessionEntry(key: "agent:main:main"), includesRoutingFallback: false) == nil)
         // A real title still wins.
         #expect(SessionPresentation.title(
-            OChatSessionEntry(key: "agent:main:main", label: "Daily standup")) == "Daily standup")
+            AurotroneChatSessionEntry(key: "agent:main:main", label: "Daily standup")) == "Daily standup")
     }
 
     @Test func `an untitled session reads as its derived title, its given name, or Untitled session`() {
-        var derived = OChatSessionEntry(key: "agent:main:ios-7d2ab138-a982-4b1a-8ecc-fd334a61f76a")
+        var derived = AurotroneChatSessionEntry(key: "agent:main:ios-7d2ab138-a982-4b1a-8ecc-fd334a61f76a")
         derived.derivedTitle = "Plan a weekend in Porto"
         #expect(SessionPresentation.title(derived) == "Plan a weekend in Porto")
-        var mainWithDerived = OChatSessionEntry(key: "agent:main:main")
+        var mainWithDerived = AurotroneChatSessionEntry(key: "agent:main:main")
         mainWithDerived.derivedTitle = "A friendly greeting"
         #expect(SessionPresentation.title(mainWithDerived) == "Main chat")
         // A tail someone named reads as the name, as on the web.
-        #expect(SessionPresentation.title(OChatSessionEntry(key: "agent:main:iv-lane-1")) == "iv-lane-1")
-        #expect(SessionPresentation.title(OChatSessionEntry(key: "agent:main:explicit:release-notes")) ==
+        #expect(SessionPresentation.title(AurotroneChatSessionEntry(key: "agent:main:iv-lane-1")) == "iv-lane-1")
+        #expect(SessionPresentation.title(AurotroneChatSessionEntry(key: "agent:main:explicit:release-notes")) ==
             "release-notes")
         // An opaque id is not a name: never a fragment, never the key.
         #expect(SessionPresentation.title(
-            OChatSessionEntry(key: "agent:main:run-0f3c2b7e-1111-4222-8333-444455556666")) == "Untitled session")
-        #expect(SessionPresentation.title(OChatSessionEntry(key: "agent:main:node-1234567890ab")) ==
+            AurotroneChatSessionEntry(key: "agent:main:run-0f3c2b7e-1111-4222-8333-444455556666")) == "Untitled session")
+        #expect(SessionPresentation.title(AurotroneChatSessionEntry(key: "agent:main:node-1234567890ab")) ==
             "Untitled session")
-        #expect(SessionPresentation.title(OChatSessionEntry(key: "agent:main:abc123def4")) ==
+        #expect(SessionPresentation.title(AurotroneChatSessionEntry(key: "agent:main:abc123def4")) ==
             "Untitled session")
-        #expect(SessionPresentation.title(OChatSessionEntry(key: "agent:main:abc123def")) == "abc123def")
+        #expect(SessionPresentation.title(AurotroneChatSessionEntry(key: "agent:main:abc123def")) == "abc123def")
     }
 
     @Test func `a key copied into the label or display name never becomes the session title`() throws {
-        let sessions = try JSONDecoder().decode([OChatSessionEntry].self, from: Data("""
+        let sessions = try JSONDecoder().decode([AurotroneChatSessionEntry].self, from: Data("""
         [
           {"key":"agent:main:work","label":"agent:main:work","displayName":"Release prep"},
           {"key":"agent:main:fresh","displayName":"agent:main:fresh","autoLabel":"Fix the flaky test"}

@@ -311,7 +311,7 @@ suite.define(() => {
         await transcript.waitFor();
         await page.waitForFunction(() =>
           Object.keys(localStorage).some((key) =>
-            key.startsWith("o.control.bootRecord.v1:"),
+            key.startsWith("aurotrone.control.bootRecord.v1:"),
           ),
         );
         await page.evaluate(async () => {

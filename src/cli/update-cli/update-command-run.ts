@@ -8,7 +8,7 @@ import {
 } from "../../../node-version.mjs";
 import { assertConfigWriteAllowedInCurrentMode } from "../../config/config.js";
 import { resolveGatewayNativeServiceIdentityConflict } from "../../daemon/constants.js";
-import { disableCurrentOUpdateLaunchdJob } from "../../daemon/launchd.js";
+import { disableCurrentAurotroneUpdateLaunchdJob } from "../../daemon/launchd.js";
 import { mergeGatewayServiceEnv } from "../../daemon/service-env-merge.js";
 import { resolveManagedGatewayServiceCommand } from "../../daemon/service-types.js";
 import { formatErrorMessage } from "../../infra/errors.js";
@@ -17,7 +17,7 @@ import {
   isGatewayExternallySupervised,
 } from "../../infra/gateway-supervision.js";
 import { readInstallOwner } from "../../infra/install-owner.js";
-import { resolveOPackageRootSync } from "../../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../../infra/aurotrone-root.js";
 import { settlePendingPackageActivation } from "../../infra/package-update-activation.js";
 import { withUpdateStateCorruptionContext } from "../../infra/state-repair-message.js";
 import { resolveUpdateInstallKind } from "../../infra/update-check.js";
@@ -83,8 +83,8 @@ import {
 import { loadInstalledPluginIndexInstallRecords } from "../../plugins/installed-plugin-index-records.js";
 import { defaultRuntime } from "../../runtime.js";
 import { readConfigMachineStateRowInDatabase } from "../../state/config-machine-state-row.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { assertOStateWriteAllowedAtPath } from "../../state/o-state-ownership-preflight.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { assertAurotroneStateWriteAllowedAtPath } from "../../state/aurotrone-state-ownership-preflight.js";
 import { readNodeOnlyPendingTrial } from "../../update/installation-identity.js";
 import { readTrial, resolvePrefix, type Trial } from "../../update/store.js";
 import { VERSION } from "../../version.js";
@@ -499,9 +499,9 @@ export function completeUpdateCommandRun(
 }
 
 function assertUpdateStateWritable(env: NodeJS.ProcessEnv): Promise<void> {
-  const databasePath = resolveOStateSqlitePath(env);
+  const databasePath = resolveAurotroneStateSqlitePath(env);
   return withUpdateStateCorruptionContext(databasePath, () =>
-    assertOStateWriteAllowedAtPath({ databasePath, env, recoverOrphanedSidecars: false }),
+    assertAurotroneStateWriteAllowedAtPath({ databasePath, env, recoverOrphanedSidecars: false }),
   );
 }
 
@@ -517,7 +517,7 @@ export async function prepareUpdateCommand(opts: UpdateCommandOptions) {
       required: `Node ${SUPPORTED_NODE_VERSION_RANGE}`,
       detected: `Node ${process.versions.node} at ${process.execPath}`,
       installRoot: root,
-      binaryPath: path.join(root, "o.mjs"),
+      binaryPath: path.join(root, "aurotrone.mjs"),
       remedy: `${formatUnsupportedNodeVersionMessage(process.versions.node)}\n${runtimeFailure}`,
     });
     const error = diagnostics.message;
@@ -551,7 +551,7 @@ export async function prepareUpdateCommand(opts: UpdateCommandOptions) {
   const requestedChannel = parseUpdateChannel(opts.channel);
   const devTarget = requestedChannel === "dev" ? readDevUpdateTarget() : undefined;
 
-  const executingRoot = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+  const executingRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
   const discoveredRoot = opts.sourceUpdate?.root ?? (await resolveUpdateRoot());
   const installKind = await resolveUpdateInstallKind(discoveredRoot, { timeoutMs });
   if (installKind === "host") {
@@ -672,7 +672,7 @@ export async function prepareUpdateCommand(opts: UpdateCommandOptions) {
     try {
       assertConfigWriteAllowedInCurrentMode();
     } catch (err) {
-      await disableCurrentOUpdateLaunchdJob().catch(() => undefined);
+      await disableCurrentAurotroneUpdateLaunchdJob().catch(() => undefined);
       throw err;
     }
   }
@@ -701,11 +701,11 @@ export async function prepareMutableUpdateRuntime(
 ) {
   return await withOwnedManagedUpdateEnv(env, async () => {
     fence.assertCurrent();
-    await assertOStateWriteAllowedAtPath({
-      databasePath: resolveOStateSqlitePath(process.env),
+    await assertAurotroneStateWriteAllowedAtPath({
+      databasePath: resolveAurotroneStateSqlitePath(process.env),
     });
     fence.assertCurrent();
-    await disableCurrentOUpdateLaunchdJob().catch(() => undefined);
+    await disableCurrentAurotroneUpdateLaunchdJob().catch(() => undefined);
     fence.assertCurrent();
     const records = await loadInstalledPluginIndexInstallRecords();
     fence.assertCurrent();

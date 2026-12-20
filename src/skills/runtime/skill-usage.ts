@@ -6,9 +6,9 @@ import {
 } from "../../infra/diagnostic-events.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
-import type { OStateDatabaseOptions } from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
+import type { AurotroneStateDatabaseOptions } from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
 import { normalizeSkillIndexName } from "../discovery/skill-index.js";
 
 const log = createSubsystemLogger("skills/usage");
@@ -16,7 +16,7 @@ const log = createSubsystemLogger("skills/usage");
 export type SkillUsage = { useCount: number; lastUsedAtMs: number };
 
 export async function readSkillUsage(
-  options: Pick<OStateDatabaseOptions, "path" | "env">,
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env">,
   skillFiles: readonly string[],
 ): Promise<Map<string, SkillUsage>> {
   const filesByCanonical = new Map<string, string[]>();
@@ -28,9 +28,9 @@ export async function readSkillUsage(
   if (filesByCanonical.size === 0) {
     return usage;
   }
-  const context = captureOStateWorkerContext(options);
-  const { executeOStateWorker } = await import("../../state/o-state-worker-store.js");
-  const rows = await executeOStateWorker(context, {
+  const context = captureAurotroneStateWorkerContext(options);
+  const { executeAurotroneStateWorker } = await import("../../state/aurotrone-state-worker-store.js");
+  const rows = await executeAurotroneStateWorker(context, {
     type: "skills.usage.read",
     input: { skillFiles: [...filesByCanonical.keys()] },
   });
@@ -46,7 +46,7 @@ async function recordSkillUsage(
   event: Pick<DiagnosticSkillUsedEvent, "agentId" | "skillName" | "skillSource" | "ts"> & {
     skillFile?: string;
   },
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<void> {
   const rawSkillFile = event.skillFile?.trim();
   if (!rawSkillFile || !path.isAbsolute(rawSkillFile)) {
@@ -58,8 +58,8 @@ async function recordSkillUsage(
   if (!skillKey) {
     throw new Error(`Invalid skill name: ${event.skillName}`);
   }
-  const { executeOStateWorker } = await import("../../state/o-state-worker-store.js");
-  await executeOStateWorker(context, {
+  const { executeAurotroneStateWorker } = await import("../../state/aurotrone-state-worker-store.js");
+  await executeAurotroneStateWorker(context, {
     type: "skills.usage.record",
     input: { ...event, skillFile, skillKey },
   });
@@ -72,9 +72,9 @@ export function isSkillUsageTracked(): boolean {
 }
 
 export function registerSkillUsageTracking(
-  options: Pick<OStateDatabaseOptions, "path" | "env"> = {},
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
 ): () => Promise<void> {
-  const context = captureOStateWorkerContext(options);
+  const context = captureAurotroneStateWorkerContext(options);
   const work = new AsyncWorkScope();
   activeTrackers += 1;
   let closing: Promise<void> | undefined;

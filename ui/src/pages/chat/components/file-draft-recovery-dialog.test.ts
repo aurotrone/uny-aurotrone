@@ -21,7 +21,7 @@ beforeEach(async () => {
   restoreDialog = installDialogPolyfill();
 });
 afterEach(() => {
-  document.querySelector("o-modal-dialog")?.dispatchEvent(new CustomEvent("modal-cancel"));
+  document.querySelector("aurotrone-modal-dialog")?.dispatchEvent(new CustomEvent("modal-cancel"));
   restoreDialog();
   clipboard.copy.mockReset();
   document.body.replaceChildren();
@@ -69,7 +69,7 @@ it.each(["discard", "same draft", "other draft"])(
     button("Keep drafts").click();
     await result;
     pending.resolve(true);
-    await waitForSolid(() => expect(document.querySelector("o-modal-dialog")).toBeNull());
+    await waitForSolid(() => expect(document.querySelector("aurotrone-modal-dialog")).toBeNull());
     expect(second.discard).not.toHaveBeenCalled();
   },
 );

@@ -1,5 +1,5 @@
-import type { AuthProfileStore } from "o/plugin-sdk/agent-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { AuthProfileStore } from "aurotrone/plugin-sdk/agent-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ resolveAuthHandoff: vi.fn(), runBoundedTurn: vi.fn() }));

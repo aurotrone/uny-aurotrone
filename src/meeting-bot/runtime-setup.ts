@@ -1,5 +1,5 @@
 import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { PluginRuntime } from "../plugins/runtime/types.js";
 import { resolveMeetingAudioRuntimeForFormat, type MeetingAudioRuntime } from "./audio-backend.js";
@@ -38,7 +38,7 @@ export function createMeetingRuntimeSetup<Config extends MeetingPluginConfig, Mo
 ) {
   return async (params: {
     config: Config;
-    fullConfig: OConfig;
+    fullConfig: AurotroneConfig;
     runtime: PluginRuntime;
     options?: { mode?: Mode; transport?: "chrome" | "chrome-node" };
   }) => {

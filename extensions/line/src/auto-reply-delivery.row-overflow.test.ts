@@ -1,4 +1,4 @@
-import { chunkMarkdownText } from "o/plugin-sdk/reply-runtime";
+import { chunkMarkdownText } from "aurotrone/plugin-sdk/reply-runtime";
 import { describe, expect, it } from "vitest";
 import { createDeps } from "./auto-reply-delivery.test-helpers.js";
 import { deliver } from "./delivery.test-support.js";

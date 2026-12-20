@@ -3,14 +3,14 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as processExec from "../process/exec.js";
 import { expectedNpmCommand } from "../test-utils/npm-command.js";
-import { repairManagedNpmRootOPeer } from "./npm-managed-root.js";
+import { repairManagedNpmRootAurotronePeer } from "./npm-managed-root.js";
 import {
   readManifest,
   successfulSpawn,
   useManagedNpmRootFixture,
   writeFixtureJson,
 } from "./npm-managed-root.test-support.js";
-import * as oRoot from "./o-root.js";
+import * as aurotroneRoot from "./aurotrone-root.js";
 
 const makeTempRoot = useManagedNpmRootFixture();
 afterEach(() => vi.restoreAllMocks());
@@ -33,7 +33,7 @@ async function writeManagedPeerMetadata(
     lockfileVersion: 3,
     packages: {
       "": { dependencies },
-      "node_modules/o": { version },
+      "node_modules/aurotrone": { version },
       [`node_modules/${peerName}`]: { version: peerVersion },
     },
     dependencies: { aurotrone: { version } },
@@ -43,7 +43,7 @@ async function writeManagedPeerMetadata(
 async function writePeerShims(npmRoot: string): Promise<void> {
   const modules = path.join(npmRoot, "node_modules");
   await fs.mkdir(path.join(modules, ".bin"), { recursive: true });
-  for (const name of ["aurotrone", "o.cmd", "o.ps1"]) {
+  for (const name of ["aurotrone", "aurotrone.cmd", "aurotrone.ps1"]) {
     await fs.writeFile(path.join(modules, ".bin", name), "shim");
   }
   await fs.writeFile(path.join(modules, ".package-lock.json"), "hidden lockfile");
@@ -67,7 +67,7 @@ async function expectPeerMetadataRemoved(
     },
     dependencies: {},
   });
-  for (const binName of ["aurotrone", "o.cmd", "o.ps1"]) {
+  for (const binName of ["aurotrone", "aurotrone.cmd", "aurotrone.ps1"]) {
     await expectPathMissing(path.join(npmRoot, "node_modules", ".bin", binName));
   }
   await expectPathMissing(path.join(npmRoot, "node_modules", ".package-lock.json"));
@@ -93,7 +93,7 @@ describe("managed npm root peer repair", () => {
       const runCommand = vi
         .spyOn(processExec, "runCommandWithTimeout")
         .mockResolvedValue(successfulSpawn);
-      await expect(repairManagedNpmRootOPeer({ npmRoot, workTimeoutMs })).resolves.toBe(
+      await expect(repairManagedNpmRootAurotronePeer({ npmRoot, workTimeoutMs })).resolves.toBe(
         true,
       );
       expect(runCommand).toHaveBeenCalledExactlyOnceWith(
@@ -124,7 +124,7 @@ describe("managed npm root peer repair", () => {
     const hostPackageRoot = linked ? await makeTempRoot() : managedPackageRoot;
     await fs.mkdir(path.join(hostPackageRoot, "dist"), { recursive: true });
     const version = "2026.5.12-beta.6";
-    const peerName = "@xdarkicex/o-memory-libravdb";
+    const peerName = "@xdarkicex/aurotrone-memory-libravdb";
     await writeManagedPeerMetadata(npmRoot, version, peerName, "1.4.69");
     await writeFixtureJson(path.join(hostPackageRoot, "package.json"), {
       name: "aurotrone",
@@ -137,8 +137,8 @@ describe("managed npm root peer repair", () => {
     const runCommand = vi
       .spyOn(processExec, "runCommandWithTimeout")
       .mockResolvedValue(successfulSpawn);
-    vi.spyOn(oRoot, "resolveOPackageRootSync").mockReturnValue(hostPackageRoot);
-    await expect(repairManagedNpmRootOPeer({ npmRoot })).resolves.toBe(linked);
+    vi.spyOn(aurotroneRoot, "resolveAurotronePackageRootSync").mockReturnValue(hostPackageRoot);
+    await expect(repairManagedNpmRootAurotronePeer({ npmRoot })).resolves.toBe(linked);
     expect(runCommand).not.toHaveBeenCalled();
     await expect(readManifest(hostPackageRoot)).resolves.toEqual({ name: "aurotrone", version });
     if (linked) {

@@ -222,7 +222,7 @@ describe.skipIf(process.platform === "win32")("watchOS direct-node survivor", ()
       minProtocol: 4,
       maxProtocol: 4,
       client: {
-        id: "o-watchos",
+        id: "aurotrone-watchos",
         version: "2026.8.10",
         platform: "watchOS 11.5.0",
         deviceFamily: "Apple Watch",
@@ -237,7 +237,7 @@ describe.skipIf(process.platform === "win32")("watchOS direct-node survivor", ()
       auth: { bootstrapToken },
     });
     expect(reconnect).toMatchObject({
-      client: { id: "o-watchos", mode: "node", instanceId: "watchos-upgrade-survivor" },
+      client: { id: "aurotrone-watchos", mode: "node", instanceId: "watchos-upgrade-survivor" },
       auth: { deviceToken },
       device: { id: bootstrap.device.id, publicKey: bootstrap.device.publicKey },
     });
@@ -291,7 +291,7 @@ describe.skipIf(process.platform === "win32")("watchOS direct-node survivor", ()
           connectStatus: 200,
           protocol: 4,
           protocolRange: [4, 4],
-          clientId: "o-watchos",
+          clientId: "aurotrone-watchos",
           clientMode: "node",
           instanceId: "watchos-upgrade-survivor",
           endpointSource: index === 0 ? "setupCode" : "persistedState",
@@ -314,7 +314,7 @@ describe.skipIf(process.platform === "win32")("watchOS direct-node survivor", ()
       nodes: [
         {
           nodeId: "watch-device",
-          clientId: "o-watchos",
+          clientId: "aurotrone-watchos",
           clientMode: "node",
         },
       ],
@@ -339,7 +339,7 @@ describe.skipIf(process.platform === "win32")("watchOS direct-node survivor", ()
       pendingTotal: 0,
       pendingForWatch: 0,
       pairedForWatch: 1,
-      clientId: "o-watchos",
+      clientId: "aurotrone-watchos",
       clientMode: "node",
       nodeId: "watch-device",
       instanceId: "watchos-upgrade-survivor",

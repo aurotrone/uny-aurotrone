@@ -10,19 +10,19 @@ struct ChatActivityPullRequest: Equatable {
     let url: String
     let title: String?
     let branch: String
-    let details: OSessionPullRequestSnapshot.PullRequest?
+    let details: AurotroneSessionPullRequestSnapshot.PullRequest?
 
     var id: String {
         "\(self.owner)/\(self.repo)#\(self.number)"
     }
 
     /// Checks describe an open PR's head, and only when the last read reached GitHub.
-    func liveChecks(status: String) -> OSessionPullRequestSnapshot.Checks? {
+    func liveChecks(status: String) -> AurotroneSessionPullRequestSnapshot.Checks? {
         guard let details, ["open", "draft"].contains(details.state), status == "ready" else { return nil }
         return details.checks
     }
 
-    static func list(_ snapshot: OSessionPullRequestSnapshot) -> [Self] {
+    static func list(_ snapshot: AurotroneSessionPullRequestSnapshot) -> [Self] {
         var byURL: [String: Self] = [:]
         var order: [String] = []
         func put(_ pr: Self) {
@@ -80,7 +80,7 @@ struct ChatActivityCheckRow: Equatable {
         }
     }
 
-    static func rows(_ checks: OSessionPullRequestSnapshot.Checks) -> [Self] {
+    static func rows(_ checks: AurotroneSessionPullRequestSnapshot.Checks) -> [Self] {
         [
             Self(kind: .failed, count: checks.failed),
             Self(kind: .running, count: checks.running),
@@ -92,7 +92,7 @@ struct ChatActivityCheckRow: Equatable {
 
 /// The PR pill's look lives here alone, so its shape can change without touching the row or the sheet.
 extension ChatActivityRules {
-    static func pullRequestPills(_ snapshot: OSessionPullRequestSnapshot) -> [ChatActivityPill] {
+    static func pullRequestPills(_ snapshot: AurotroneSessionPullRequestSnapshot) -> [ChatActivityPill] {
         ChatActivityPullRequest.list(snapshot).map { self.pullRequest($0, status: snapshot.status) }
     }
 
@@ -106,7 +106,7 @@ extension ChatActivityRules {
         }
     }
 
-    static func checksLabel(_ checks: OSessionPullRequestSnapshot.Checks) -> String {
+    static func checksLabel(_ checks: AurotroneSessionPullRequestSnapshot.Checks) -> String {
         switch checks.state {
         case "passing": String(localized: "Checks passed")
         case "failing": String(localized: "Checks failed")

@@ -7,7 +7,7 @@ import {
 import { runPluginCleanup } from "./plugin-instance-scope.js";
 import type { PluginRuntime } from "./runtime/types.js";
 import type { SessionCatalogProvider } from "./session-catalog.js";
-import type { OPluginNodeHostCommand } from "./types.node-host.js";
+import type { AurotronePluginNodeHostCommand } from "./types.node-host.js";
 
 function hasReadableNativeCatalogConfig(): boolean {
   try {
@@ -128,7 +128,7 @@ export function createNativeSessionCatalogGate(params: {
           : {}),
       };
     },
-    node(command: OPluginNodeHostCommand): OPluginNodeHostCommand {
+    node(command: AurotronePluginNodeHostCommand): AurotronePluginNodeHostCommand {
       const { prepare, watchAvailability } = command;
       return {
         ...command,

@@ -1,4 +1,4 @@
-import type { OStateDatabase } from "../state/o-state-db-contract.js";
+import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
 import { loadDeliveryQueueEntryInDatabase } from "./delivery-queue-sqlite-bound.js";
 import { upsertDeliveryQueueEntryInDatabase } from "./delivery-queue-sqlite.kernel.js";
 import {
@@ -32,14 +32,14 @@ export function createInitialDeliveryProducerClaim(now = Date.now()) {
 export type InitialDeliveryProducerClaim = ReturnType<typeof createInitialDeliveryProducerClaim>;
 
 export function transitionOwnedDeliveryQueueEntryInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   params: {
     queueName: string;
     id: string;
     platformSendAttemptId: string | null;
     allowMissingEntry?: boolean;
   },
-  transition: (entry: DeliveryQueueEntryState, database: OStateDatabase) => undefined,
+  transition: (entry: DeliveryQueueEntryState, database: AurotroneStateDatabase) => undefined,
 ): boolean {
   return runSqliteImmediateTransactionSync(
     database.db,
@@ -72,7 +72,7 @@ export function transitionOwnedDeliveryQueueEntryInDatabase(
 }
 
 function transitionDeliveryQueueEntryPlatformSendInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   params: PlatformClaimParams,
   operation: "claim" | "promote" | "dispatch" | "renew",
   transition: (entry: DeliveryQueueEntryState, now: number) => DeliveryQueueEntryState | undefined,
@@ -119,7 +119,7 @@ function transitionDeliveryQueueEntryPlatformSendInDatabase(
 }
 
 export function claimDeliveryQueueEntryPlatformSendInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   params: PlatformClaimParams,
   claimId = generateSecureUuid(),
 ): string | undefined {
@@ -164,7 +164,7 @@ export function claimDeliveryQueueEntryPlatformSendInDatabase(
 }
 
 export function renewDeliveryQueueEntryPlatformSendLeaseInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   params: Pick<PlatformClaimParams, "queueName" | "id"> & {
     claimId: string;
   },
@@ -191,7 +191,7 @@ export function renewDeliveryQueueEntryPlatformSendLeaseInDatabase(
 
 function platformSendTransition(operation: "promote" | "dispatch") {
   return (
-    database: OStateDatabase,
+    database: AurotroneStateDatabase,
     params: PlatformClaimParams & {
       claimId: string;
       route?: { replyToId?: string | null };

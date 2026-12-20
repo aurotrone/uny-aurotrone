@@ -1,10 +1,10 @@
-import type { GatewayOIdConfig } from "../../config/types.gateway.js";
+import type { GatewayAurotroneIdConfig } from "../../config/types.gateway.js";
 import type { TunnelRuntimeSettings } from "./tunnel-runtime.js";
 
 export function resolveSettings(
-  config: GatewayOIdConfig,
+  config: GatewayAurotroneIdConfig,
   stateDir: string,
-): TunnelRuntimeSettings | { missing: Array<keyof GatewayOIdConfig> } {
+): TunnelRuntimeSettings | { missing: Array<keyof GatewayAurotroneIdConfig> } {
   const relayUrl = config.relayUrls?.[0] ?? config.relayUrl;
   if (!relayUrl) {
     return { missing: ["relayUrl"] };
@@ -26,7 +26,7 @@ export function sameSettings(a: TunnelRuntimeSettings, b: TunnelRuntimeSettings)
   );
 }
 
-export function appliedConfigKey(config: GatewayOIdConfig): string {
+export function appliedConfigKey(config: GatewayAurotroneIdConfig): string {
   return JSON.stringify([
     config.discoveryUrl ?? null,
     config.loaderDomain ?? null,

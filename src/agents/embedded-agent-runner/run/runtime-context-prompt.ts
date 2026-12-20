@@ -7,7 +7,7 @@ import {
   type UserMessage,
 } from "../../../llm/types.js";
 import {
-  isOSystemUpdateMessage,
+  isAurotroneSystemUpdateMessage,
   AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE,
   STEERING_RUNTIME_CONTEXT,
   SYSTEM_UPDATE_MESSAGE_CUSTOM_TYPE,
@@ -27,7 +27,7 @@ export type RuntimeContextCustomMessage = {
   display: false;
   details:
     | {
-        source: "o-runtime-context";
+        source: "aurotrone-runtime-context";
         runtimeContextCarrier: true;
         beforeUserIdempotencyKey?: string;
         fragments?: RuntimeContextFragment[];
@@ -225,7 +225,7 @@ export function buildRuntimeContextCustomMessage(
     return undefined;
   }
   return buildContextCustomMessage(trimmedRuntimeContext, AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE, {
-    source: "o-runtime-context",
+    source: "aurotrone-runtime-context",
     runtimeContextCarrier: true,
     ...(fragments?.length ? { fragments } : {}),
   });
@@ -260,7 +260,7 @@ const systemUpdateDetailsSchema = z.object({
 });
 
 export function projectSystemUpdateMessage(message: AgentMessage): AgentMessage | undefined {
-  if (message.role !== "custom" || !isOSystemUpdateMessage(message)) {
+  if (message.role !== "custom" || !isAurotroneSystemUpdateMessage(message)) {
     return undefined;
   }
   const details = systemUpdateDetailsSchema.safeParse(message.details);

@@ -128,7 +128,7 @@ it to create a fresh temporary directory. The scenario retains `observations.jso
 and per-process logs there and stops its child processes on completion or failure.
 Collect the proof before stopping the remote lease. This scenario proves Linux
 behavior; it does not establish Windows or macOS activation coverage. See
-[Node auto-updates](https://docs.aurotrone.eu.cc/cli/node#automatic-updates) for the operator contract.
+[Node auto-updates](https://docs.aurotrone.ai/cli/node#automatic-updates) for the operator contract.
 
 ## Saved system-event account upgrade proof
 
@@ -176,7 +176,7 @@ Important lanes:
   moving-ref updates, npm registry installs with hoisted transitive
   dependencies, npm update no-ops, malformed npm package metadata rejection,
   local AuroHub fixture installs and update no-ops, marketplace update behavior,
-  and Claude-bundle enable/inspect. Set `aurotrone_PLUGINS_E2E_AUROHUB=0` to
+  and Claude-bundle enable/inspect. Set `AUROTRONE_PLUGINS_E2E_AUROHUB=0` to
   keep the AuroHub block hermetic/offline.
 - `test:docker:plugin-lifecycle-matrix` installs the candidate package in a bare
   container, runs an npm plugin through install, inspect, disable, enable,
@@ -243,7 +243,7 @@ summary. The harness stops each owned service on success or failure. Collect
 artifacts and release the lease after the matrix; never run this root fixture on
 an operator host or against an existing account.
 
-Set `aurotrone_UPGRADE_SURVIVOR_LIVE_MODELS` to a whitespace-separated list of
+Set `AUROTRONE_UPGRADE_SURVIVOR_LIVE_MODELS` to a whitespace-separated list of
 model refs to run one `aurotrone agent --local` marker turn per model after the
 update. Anthropic uses `ANTHROPIC_API_KEY`, Google uses `GEMINI_API_KEY`, and
 OpenAI uses `OPENAI_API_KEY`; missing selected keys fail the lane. Docker forwards
@@ -313,9 +313,9 @@ Available scenarios: `base`, `acpx-aurotrone-tools-bridge`, `feishu-channel`,
 `configured-plugin-installs`, `custom-plugin-siblings`, `stale-source-plugin-shadow`, `tilde-log-path`,
 `meeting-transcripts-sqlite`, `versioned-runtime-deps`, `cron-scheduled-authority`,
 `legacy-operator-state`, and `sqlite-volume`. In aggregate runs,
-`aurotrone_UPGRADE_SURVIVOR_SCENARIOS=reported-issues` expands the release-soak
+`AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS=reported-issues` expands the release-soak
 fixtures but excludes the expensive `sqlite-volume` scenario. Use
-`aurotrone_UPGRADE_SURVIVOR_SCENARIOS=far-reaching` to include it.
+`AUROTRONE_UPGRADE_SURVIVOR_SCENARIOS=far-reaching` to include it.
 
 The opt-in `backup-schedule` scenario uses the published `aurotrone@2026.9.7`
 CLI to initialize a Git backup repository, enable its Gateway-owned 24-hour
@@ -438,7 +438,7 @@ can lag completed migrations by the legacy updater's five-minute
 terminal grace period; requiring the published number immediately would reject a
 healthy upgrade. Agent schemas still use their published version. The observer
 opens databases read-only and never triggers migrations or publication. See
-[Schema bumps and older updaters](https://docs.aurotrone.eu.cc/reference/database-schemas#schema-bumps-and-older-updaters).
+[Schema bumps and older updaters](https://docs.aurotrone.ai/reference/database-schemas#schema-bumps-and-older-updaters).
 
 The before snapshot also records the baseline's configured agent roster and
 agent-scoped legacy specimens, including session rows, transcript and trajectory
@@ -449,7 +449,7 @@ a store at the candidate agent schema. The observer verifies imported session
 identities and transcript events, completed archive receipts and retained source
 bytes, and unchanged prompt blobs. An unused agent with no legacy history may
 still create its store lazily. These checks follow the [Doctor session SQLite
-migration contract](https://docs.aurotrone.eu.cc/cli/doctor#session-sqlite-migration); the observer never
+migration contract](https://docs.aurotrone.ai/cli/doctor#session-sqlite-migration); the observer never
 imports files or opens a writable database.
 
 Every supported baseline, including `2026.9.2`, must complete the update and
@@ -484,7 +484,7 @@ sampled conversations through Gateway RPC, reruns Doctor to check that it makes 
 repeats the history and preservation checks after a Gateway restart.
 
 This is a package-update test inside Docker. It does not prove container image
-replacement or background update campaigns; see [Updating](https://docs.aurotrone.eu.cc/install/updating)
+replacement or background update campaigns; see [Updating](https://docs.aurotrone.ai/install/updating)
 for those separate entry points. A required plugin capability consent remains
 an explicit recovery step and is recorded in the survivor summary.
 
@@ -492,7 +492,7 @@ The `2026.9.2` to `2026.9.3` survivor transition exercises the installed updater
 Shared-state migration content can be current while the published schema version
 remains at 15 until the old updater clears its publication grace period. Schema
 proof records both values and requires current content; it does not wait for or
-force publication. See [older updater schema handling](https://docs.aurotrone.eu.cc/reference/database-schemas#schema-bumps-and-older-updaters).
+force publication. See [older updater schema handling](https://docs.aurotrone.ai/reference/database-schemas#schema-bumps-and-older-updaters).
 
 `test:docker:release-upgrade-user-journey` separately covers the explicit external
 package-manager and fresh Doctor procedure, with an owner-stopped Gateway,
@@ -502,9 +502,9 @@ status; external installation is not evidence of an internal updater outcome.
 Agent-schema and unsupported shared-state migration refusals remain covered by
 the Doctor owner tests.
 
-Scale the fixture with `aurotrone_UPGRADE_SURVIVOR_VOLUME_SESSIONS`,
-`aurotrone_UPGRADE_SURVIVOR_VOLUME_EVENTS_PER_SESSION`, and
-`aurotrone_UPGRADE_SURVIVOR_VOLUME_CRON_JOBS`. Before the repeat Doctor pass,
+Scale the fixture with `AUROTRONE_UPGRADE_SURVIVOR_VOLUME_SESSIONS`,
+`AUROTRONE_UPGRADE_SURVIVOR_VOLUME_EVENTS_PER_SESSION`, and
+`AUROTRONE_UPGRADE_SURVIVOR_VOLUME_CRON_JOBS`. Before the repeat Doctor pass,
 the harness counts persisted sessions, transcript events, cron jobs, and distinct
 enabled plugin roots. Its budget is 60 seconds of fixed overhead plus 80 ms per
 session, 2 ms per event, 20 ms per cron job, and 20 seconds per plugin root,
@@ -516,7 +516,7 @@ appear in the scenario output and `volume-doctor-budget.json`; the summary also
 records `timings.idempotenceBudgetSeconds`. The existing
 `AUROTRONE_UPGRADE_SURVIVOR_VOLUME_IDEMPOTENCE_BUDGET_SECONDS` override remains
 available for explicit host calibration. The independent
-`aurotrone_UPGRADE_SURVIVOR_COMMAND_TIMEOUT` watchdog still defaults to 900 seconds;
+`AUROTRONE_UPGRADE_SURVIVOR_COMMAND_TIMEOUT` watchdog still defaults to 900 seconds;
 increase it explicitly when scaling a fixture beyond that duration.
 
 The `Update Migration` workflow runs weekly and supports manual dispatch. Its
@@ -618,7 +618,7 @@ npm-published releases. Exact versions, `all-since-2026.6.1`, and
 Current tooling executes baselines from `2026.6.1` onward. `release-history`
 selects the six most recent supported stable releases without adding older
 March or April anchors. To replay pre-June upgrades, select matching historical
-tooling; for an old installation, [upgrade through `2026.9.5`](https://docs.aurotrone.eu.cc/install/updating#upgrading-very-old-versions)
+tooling; for an old installation, [upgrade through `2026.9.5`](https://docs.aurotrone.ai/install/updating#upgrading-very-old-versions)
 before installing the latest release.
 Use those overrides when replaying migrations outside the bounded supported
 baseline set.
@@ -675,7 +675,7 @@ historical candidates requires their historical `workflow_ref` tooling.
 For retained upgrade contracts, keep migrations in Doctor and prove changes with
 `upgrade-survivor`, `published-upgrade-survivor`, or `update-restart-auth` when the
 update command owns the restart. Pre-June task and flow sidecar imports are
-retired; use the [intermediate upgrade procedure](https://docs.aurotrone.eu.cc/install/updating) to preserve
+retired; use the [intermediate upgrade procedure](https://docs.aurotrone.ai/install/updating) to preserve
 those records.
 
 ## Adding coverage

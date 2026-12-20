@@ -5,14 +5,14 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createChannelIngressQueue } from "../channels/message/ingress-queue.js";
 import { createConfigIO } from "../config/io.factory.js";
 import { replaceConfigFile } from "../config/mutate.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { beginGatewayBootLifecycle } from "../infra/gateway-boot-lifecycle.js";
 import { buildUpdateRehearsalPathEnv } from "../infra/update-rehearsal-paths.js";
 import { createUpdateRun } from "../infra/update-run-ledger.js";
 import { buildUpdateDoctorEnv } from "../infra/update-runner-doctor.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import {
   applyResolvedPluginDoctorCompatibilityMigrations,
@@ -40,7 +40,7 @@ async function fixture(
   } = {},
 ) {
   const channelId = options.channelId ?? "nextcloud-talk";
-  const root = tempDirs.make("o-doctor-webhook-pins-");
+  const root = tempDirs.make("aurotrone-doctor-webhook-pins-");
   const configPath = path.join(root, "aurotrone.json");
   const env = {
     HOME: root,
@@ -70,7 +70,7 @@ async function fixture(
   });
   const manifestRegistry = { plugins: [owner], diagnostics: [] };
   const migrate = async (
-    config: OConfig,
+    config: AurotroneConfig,
     migrationEnv: NodeJS.ProcessEnv = env,
     historicalWebhookListeners: boolean | "preserve-configured" = true,
   ) => {
@@ -89,14 +89,14 @@ async function fixture(
     env,
     migrate,
     owner,
-    update: (config: OConfig) =>
+    update: (config: AurotroneConfig) =>
       migrate(config, { ...env, AUROTRONE_UPDATE_IN_PROGRESS: "1" }),
   };
 }
 
 function channelConfig(
   accounts: Record<string, Record<string, unknown>> = { work: { enabled: true } },
-): OConfig {
+): AurotroneConfig {
   return { channels: { "nextcloud-talk": { accounts } } };
 }
 
@@ -116,7 +116,7 @@ const workChannel = (legacyWebhook?: typeof endpoint) => ({
   accounts: { work: { enabled: true, ...(legacyWebhook ? { legacyWebhook } : {}) } },
 });
 
-function expectUnchanged(result: PluginDoctorCompatibilityResult, config: OConfig) {
+function expectUnchanged(result: PluginDoctorCompatibilityResult, config: AurotroneConfig) {
   expect(result).toEqual({ config, changes: [] });
 }
 
@@ -129,25 +129,25 @@ it("preserves each rehearsal write across plugins", async () => {
     rules: [],
     providerRenames: [],
     historicalWebhookListener: { channelId: pluginId, ...endpoint },
-    normalizeCompatibilityConfig: ({ cfg }: { cfg: OConfig }) => ({
+    normalizeCompatibilityConfig: ({ cfg }: { cfg: AurotroneConfig }) => ({
       config: cfg,
       changes: [],
       historicalWebhookAccountIds: accountIds,
     }),
   }));
-  const migrate = (config: OConfig) =>
+  const migrate = (config: AurotroneConfig) =>
     applyResolvedPluginDoctorCompatibilityMigrations(config, entries, {
       env: migrationEnv,
       historicalWebhookListeners: true,
       isDeferred: () => false,
     });
-  openOStateDatabase({ env: migrationEnv });
+  openAurotroneStateDatabase({ env: migrationEnv });
   expectUnchanged(migrate({}), {});
   expect(readConfigMachineState(`webhookListeners:${configPath}`, { env: migrationEnv })).toEqual({
     "nextcloud-talk": [],
     msteams: [],
   });
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     channels: { "nextcloud-talk": { accounts: { work: {} } }, msteams: {} },
   };
   accountIds = ["work"];
@@ -211,7 +211,7 @@ it.each([
         }
       };\n`,
     );
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       gateway: { port: 16666 },
       channels: { "nextcloud-talk": { enabled: true, ...workChannel() } },
       plugins,
@@ -260,7 +260,7 @@ it.each(["previous boot", "channel ingress", "update ledger", "published updater
         stateDir: env.AUROTRONE_STATE_DIR,
       }).enqueue("old-event", { text: "previous installation" });
     } else if (evidence === "update ledger") {
-      openOStateDatabase({ env });
+      openAurotroneStateDatabase({ env });
       createUpdateRun({ trigger: "cli" }, { env });
     }
     const io = createConfigIO({
@@ -322,7 +322,7 @@ it.each(["no database", "empty database"])(
   async (state) => {
     const { env, migrate } = await fixture();
     if (state === "empty database") {
-      openOStateDatabase({ env });
+      openAurotroneStateDatabase({ env });
       await closeStateDatabaseForTest();
     }
     const config = channelConfig();
@@ -363,7 +363,7 @@ it("keeps read-only completion when a managed config symlink selects a new gener
 
   await fs.unlink(configPath);
   await fs.symlink(nextGeneration, configPath, "file");
-  const redeployed: OConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
+  const redeployed: AurotroneConfig = JSON.parse(await fs.readFile(configPath, "utf8"));
   expectUnchanged(await migrate(redeployed, readOnlyEnv), redeployed);
   expect(await fs.readFile(firstGeneration, "utf8")).toBe(bytes);
   expect(await fs.readFile(nextGeneration, "utf8")).toBe(bytes);
@@ -444,6 +444,6 @@ it("keeps a Teams decision startup recorded after Doctor left it pending", async
     { ...doctorRecord, msteams: [] },
     { env },
   );
-  const config: OConfig = { meta: { migrations: { webhookListeners: doctorRecord } } };
+  const config: AurotroneConfig = { meta: { migrations: { webhookListeners: doctorRecord } } };
   expectUnchanged(await update(config), config);
 });

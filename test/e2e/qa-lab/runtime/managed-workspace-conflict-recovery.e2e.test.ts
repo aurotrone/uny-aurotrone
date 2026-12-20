@@ -33,7 +33,7 @@ async function initializeRepository(root: string) {
   await fs.mkdir(repo, { recursive: true });
   await git(repo, "init", "-b", "main");
   await git(repo, "config", "user.name", "Aurotrone Test");
-  await git(repo, "config", "user.email", "o-test@example.invalid");
+  await git(repo, "config", "user.email", "aurotrone-test@example.invalid");
   await fs.writeFile(path.join(repo, "README.md"), "base\n");
   await fs.writeFile(path.join(repo, "preview.html"), "base preview\n");
   await git(repo, "add", "README.md", "preview.html");
@@ -96,7 +96,7 @@ describe("managed workspace conflict recovery product proof", () => {
     { timeout: 300_000 },
     async () => {
       const fixtureRoot = tempDirs.make(
-        "o-managed-conflict-",
+        "aurotrone-managed-conflict-",
         await fs.realpath(os.tmpdir()),
       );
       const repo = await initializeRepository(fixtureRoot);
@@ -121,7 +121,7 @@ describe("managed workspace conflict recovery product proof", () => {
                 ...MANAGED_SANDBOX,
                 workspaceRoot: path.join(fixtureRoot, "sandboxes"),
                 docker: {
-                  image: process.env.AUROTRONE_SANDBOX_TEST_IMAGE ?? "o-sandbox:trixie-slim",
+                  image: process.env.AUROTRONE_SANDBOX_TEST_IMAGE ?? "aurotrone-sandbox:trixie-slim",
                   containerPrefix: prefix,
                 },
               },

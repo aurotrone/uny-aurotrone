@@ -91,11 +91,11 @@ const mocks = vi.hoisted(() => ({
   claimCompletedAgentDeletion: vi.fn(() => true),
   readAgentDeletionJournal: vi.fn<() => Record<string, unknown> | undefined>(),
   listPendingAgentDeletionJournals: vi.fn<() => Record<string, unknown>[]>(),
-  resolveOAgentSqlitePath: vi.fn<(params?: { path?: string }) => string>(),
-  closeOAgentDatabaseByPath:
+  resolveAurotroneAgentSqlitePath: vi.fn<(params?: { path?: string }) => string>(),
+  closeAurotroneAgentDatabaseByPath:
     vi.fn<(pathname?: string, expectedAgentId?: string) => boolean>(),
-  listORegisteredAgentDatabases: vi.fn<() => Array<Record<string, unknown>>>(),
-  assertNoOAgentDatabaseLeases: vi.fn(),
+  listAurotroneRegisteredAgentDatabases: vi.fn<() => Array<Record<string, unknown>>>(),
+  assertNoAurotroneAgentDatabaseLeases: vi.fn(),
   registerResolvedAgentDir: vi.fn(),
   resolveRegisteredAgentIdForDir: vi.fn<(pathname?: string) => string | undefined>(),
   isPathOwnedByAnotherRegisteredAgent:
@@ -145,7 +145,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("../../config/config.js", async (importOriginal) => {
   const context = () => ({
-    snapshot: { path: "/tmp/o/config.json" },
+    snapshot: { path: "/tmp/aurotrone/config.json" },
     previousHash: "test-hash",
     attempt: 0,
   });
@@ -190,7 +190,7 @@ vi.mock("../../config/config.js", async (importOriginal) => {
       mocks.loadConfigReturn = transformed.nextConfig;
       settleApplication(params.writeOptions);
       return {
-        path: "/tmp/o/config.json",
+        path: "/tmp/aurotrone/config.json",
         persistedHash: "persisted-hash",
         nextConfig: transformed.nextConfig,
         result: transformed.result,
@@ -216,7 +216,7 @@ vi.mock("../operator-run-authority.js", async (importOriginal) => ({
 vi.mock("../../agents/auth-profiles/path-resolve.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../agents/auth-profiles/path-resolve.js")>()),
   resolveSharedAuthStoreOwnership: () => mocks.sharedAuthStoreOwnership,
-  resolveSharedAuthStorePath: () => "/resolved/agents/main/agent/o-agent.sqlite",
+  resolveSharedAuthStorePath: () => "/resolved/agents/main/agent/aurotrone-agent.sqlite",
 }));
 
 vi.mock("../../agents/auth-profiles/path-resolve.async.js", async (importOriginal) => ({
@@ -298,13 +298,13 @@ vi.mock("../../agents/agent-lifecycle-registry.js", () => ({
       rollback: mocks.beginAgentDeletionRollback,
       runDatabaseCleanup: mocks.runAgentDatabaseCleanup,
       runWithWorker: async (operation: (scope: { execute: () => void }) => unknown) =>
-        operation({ execute: () => mocks.assertNoOAgentDatabaseLeases(_agentId, {}) }),
+        operation({ execute: () => mocks.assertNoAurotroneAgentDatabaseLeases(_agentId, {}) }),
     })),
   claimCompletedAgentDeletion: mocks.claimCompletedAgentDeletion,
   isAgentDeletionBlocked: () => false,
 }));
 
-vi.mock("../../state/o-agent-db-readers.js", () => ({
+vi.mock("../../state/aurotrone-agent-db-readers.js", () => ({
   closeDeletedAgentDatabases: mocks.closeDeletedAgentDatabases,
   reviveAgentDatabases: mocks.reviveAgentDatabases,
 }));
@@ -319,14 +319,14 @@ vi.mock("../../infra/exec-approvals.js", async (importOriginal) => ({
   withAgentExecApprovalsRemoved: mocks.withAgentExecApprovalsRemoved,
 }));
 
-vi.mock("../../state/o-agent-db.js", () => ({
-  closeOAgentDatabaseByPath: mocks.closeOAgentDatabaseByPath,
-  closeOAgentDatabaseByPathAsync: async (pathname?: string, expectedAgentId?: string) =>
-    mocks.closeOAgentDatabaseByPath(pathname, expectedAgentId),
-  listORegisteredAgentDatabases: mocks.listORegisteredAgentDatabases,
-  resolveOAgentSqlitePath: mocks.resolveOAgentSqlitePath,
-  resolveIncognitoOAgentSqlitePath: () =>
-    "/agents/test-agent/incognito-o-agent.sqlite",
+vi.mock("../../state/aurotrone-agent-db.js", () => ({
+  closeAurotroneAgentDatabaseByPath: mocks.closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabaseByPathAsync: async (pathname?: string, expectedAgentId?: string) =>
+    mocks.closeAurotroneAgentDatabaseByPath(pathname, expectedAgentId),
+  listAurotroneRegisteredAgentDatabases: mocks.listAurotroneRegisteredAgentDatabases,
+  resolveAurotroneAgentSqlitePath: mocks.resolveAurotroneAgentSqlitePath,
+  resolveIncognitoAurotroneAgentSqlitePath: () =>
+    "/agents/test-agent/incognito-aurotrone-agent.sqlite",
 }));
 
 // mock-isolation: Handler scenarios consume staged journal outcomes without shared-state storage.
@@ -349,8 +349,8 @@ vi.mock("../../state/agent-deletion-journal.read.js", () => ({
 }));
 
 // mock-isolation: Handler fixtures stage storage outcomes without owning an agent database worker.
-vi.mock("../../state/o-agent-execution.js", () => ({
-  prepareOAgentDatabaseExecution: async () => {},
+vi.mock("../../state/aurotrone-agent-execution.js", () => ({
+  prepareAurotroneAgentDatabaseExecution: async () => {},
 }));
 
 vi.mock("../../state/agent-provenance.js", async (importOriginal) => ({
@@ -359,24 +359,24 @@ vi.mock("../../state/agent-provenance.js", async (importOriginal) => ({
 }));
 
 // mock-isolation: Registered-path fixtures own discovery and invalidation without the global SQLite memo.
-vi.mock("../../state/o-agent-db-registry-listing.js", () => ({
+vi.mock("../../state/aurotrone-agent-db-registry-listing.js", () => ({
   invalidateRegisteredAgentDatabasesMemo: () => {},
-  prepareOAgentDatabaseRegistrySnapshotRead: () => ({
+  prepareAurotroneAgentDatabaseRegistrySnapshotRead: () => ({
     read: async () => ({
       assertCurrent: () => {},
-      result: { status: "available", entries: mocks.listORegisteredAgentDatabases() },
+      result: { status: "available", entries: mocks.listAurotroneRegisteredAgentDatabases() },
     }),
   }),
 }));
 
-vi.mock("../../state/o-agent-db.paths.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../state/o-agent-db.paths.js")>()),
-  isSameOAgentDatabasePath: (left: string, right: string) =>
+vi.mock("../../state/aurotrone-agent-db.paths.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../state/aurotrone-agent-db.paths.js")>()),
+  isSameAurotroneAgentDatabasePath: (left: string, right: string) =>
     path.resolve(left) === path.resolve(right),
 }));
 
-vi.mock("../../state/o-agent-db-lease.js", () => ({
-  assertNoOAgentDatabaseLeases: mocks.assertNoOAgentDatabaseLeases,
+vi.mock("../../state/aurotrone-agent-db-lease.js", () => ({
+  assertNoAurotroneAgentDatabaseLeases: mocks.assertNoAurotroneAgentDatabaseLeases,
 }));
 
 vi.mock("../../agents/workspace.js", async (importOriginal) => ({
@@ -509,13 +509,13 @@ beforeEach(() => {
   mocks.readSessionEntrySummariesInWorker.mockReset().mockResolvedValue([]);
   mocks.readAgentDeletionJournal.mockReset().mockReturnValue(undefined);
   mocks.listPendingAgentDeletionJournals.mockReset().mockReturnValue([]);
-  mocks.resolveOAgentSqlitePath
+  mocks.resolveAurotroneAgentSqlitePath
     .mockReset()
     .mockImplementation(
-      (params?: { path?: string }) => params?.path ?? "/agents/test-agent/o-agent.sqlite",
+      (params?: { path?: string }) => params?.path ?? "/agents/test-agent/aurotrone-agent.sqlite",
     );
-  mocks.closeOAgentDatabaseByPath.mockReset().mockReturnValue(true);
-  mocks.listORegisteredAgentDatabases.mockReset().mockReturnValue([]);
+  mocks.closeAurotroneAgentDatabaseByPath.mockReset().mockReturnValue(true);
+  mocks.listAurotroneRegisteredAgentDatabases.mockReset().mockReturnValue([]);
   mocks.registerResolvedAgentDir.mockReset();
   mocks.resolveRegisteredAgentIdForDir
     .mockReset()
@@ -816,7 +816,7 @@ describe("agents.delete", () => {
       if (committed) {
         expect(mocks.beginAgentDeletionRollback).not.toHaveBeenCalled();
       } else {
-        expect(mocks.closeOAgentDatabaseByPath).toHaveBeenCalledTimes(1);
+        expect(mocks.closeAurotroneAgentDatabaseByPath).toHaveBeenCalledTimes(1);
         expect(mocks.beginAgentDeletionRollback).toHaveBeenCalledOnce();
       }
     },
@@ -1266,8 +1266,8 @@ describe("agents.delete", () => {
       agentId: "test-agent",
       agentDir: "/journal/agent",
     });
-    expect(mocks.closeOAgentDatabaseByPath).toHaveBeenCalledWith(
-      "/journal/agent/o-agent.sqlite",
+    expect(mocks.closeAurotroneAgentDatabaseByPath).toHaveBeenCalledWith(
+      "/journal/agent/aurotrone-agent.sqlite",
       "test-agent",
     );
     expectTrashedWithinParent("/journal/agent");
@@ -1277,18 +1277,18 @@ describe("agents.delete", () => {
   it("revalidates database ownership after earlier filesystem cleanup", async () => {
     let claimed = false;
     stageDeletionJournal(deletionJournal());
-    mocks.listORegisteredAgentDatabases.mockImplementation(() =>
+    mocks.listAurotroneRegisteredAgentDatabases.mockImplementation(() =>
       claimed ? [{ agentId: "other-agent", path: "/journal/agent/survivor.sqlite" }] : [],
     );
     mocks.movePathToTrash.mockImplementation(async (pathname?: string) => {
-      if (pathname === "/journal/agent/o-agent.sqlite") {
+      if (pathname === "/journal/agent/aurotrone-agent.sqlite") {
         claimed = true;
       }
       return "/trashed";
     });
 
     await deleteAgent();
-    expectTrashedWithinParent("/journal/agent/o-agent.sqlite");
+    expectTrashedWithinParent("/journal/agent/aurotrone-agent.sqlite");
     expectTrashedWithinParent("/journal/workspace");
     expectNotTrashed("/journal/agent", "/journal/agent/survivor.sqlite");
   });
@@ -1303,22 +1303,22 @@ describe("agents.delete", () => {
         ? pathname.replace("/linked/shared/", "/real/shared/")
         : path.resolve(pathname),
     );
-    mocks.listORegisteredAgentDatabases.mockImplementation(() => databaseRows);
+    mocks.listAurotroneRegisteredAgentDatabases.mockImplementation(() => databaseRows);
 
     await deleteAgent();
-    expect(mocks.closeOAgentDatabaseByPath).toHaveBeenCalledTimes(2);
-    expect(mocks.closeOAgentDatabaseByPath).toHaveBeenCalledWith(
-      "/agents/test-agent/o-agent.sqlite",
+    expect(mocks.closeAurotroneAgentDatabaseByPath).toHaveBeenCalledTimes(2);
+    expect(mocks.closeAurotroneAgentDatabaseByPath).toHaveBeenCalledWith(
+      "/agents/test-agent/aurotrone-agent.sqlite",
       "test-agent",
     );
-    expect(mocks.closeOAgentDatabaseByPath).toHaveBeenCalledWith(
+    expect(mocks.closeAurotroneAgentDatabaseByPath).toHaveBeenCalledWith(
       "/linked/shared/agent.sqlite",
       "test-agent",
     );
     expectNotTrashed("/linked/shared/agent.sqlite", "/linked/shared/agent.sqlite-wal");
     expect(mocks.closeDeletedAgentDatabases).toHaveBeenCalledWith(
       "test-agent",
-      ["/agents/test-agent/o-agent.sqlite"],
+      ["/agents/test-agent/aurotrone-agent.sqlite"],
       expect.objectContaining({
         assertCurrentFinal: mocks.assertAgentDeletionCurrentFinal,
         assertCurrentAsync: mocks.assertAgentDeletionCurrentAsync,
@@ -1356,7 +1356,7 @@ describe("agents.delete", () => {
 
   it("reports failed session cleanup and retains its journal and files for retry", async () => {
     const failure = {
-      path: "/agents/test-agent/o-agent.sqlite",
+      path: "/agents/test-agent/aurotrone-agent.sqlite",
       reason: "admit session-store cleanup: agent database is still open",
     };
     mocks.purgeAgentSessionStoreEntries.mockImplementationOnce(async (_cfg, _agentId, options) => {
@@ -1374,8 +1374,8 @@ describe("agents.delete", () => {
 
   it("sweeps WAL sidecars recreated between deletion preparation and cleanup", async () => {
     const agentDir = "/agents/test-agent";
-    const walPath = `${agentDir}/o-agent.sqlite-wal`;
-    const shmPath = `${agentDir}/o-agent.sqlite-shm`;
+    const walPath = `${agentDir}/aurotrone-agent.sqlite-wal`;
+    const shmPath = `${agentDir}/aurotrone-agent.sqlite-shm`;
     const presentStats = new Map<string, { dev: number; ino: number; file: boolean }>([
       [agentDir, { dev: 1, ino: 10, file: false }],
       ["/workspace/test-agent", { dev: 1, ino: 20, file: false }],

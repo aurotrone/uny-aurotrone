@@ -2,11 +2,11 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
 import type { LocalWorkspaceProjection } from "./local-workspace-store.js";
 
 export async function readLocalWorkspaceProjection(id: string, env?: NodeJS.ProcessEnv) {
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { env },
     { type: "localWorkspace.get", input: { id } },
     { current: true, live: true },

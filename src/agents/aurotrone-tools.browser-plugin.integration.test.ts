@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../test/helpers/promise.js";
 import type { ChannelOutboundContext } from "../channels/plugins/outbound.types.js";
 import type { ChannelOutboundAdapter } from "../channels/plugins/types.public.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/config.js";
 import {
   mintMessageActionTurnCapability,
@@ -21,7 +21,7 @@ import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
-import type { OPluginToolDelivery } from "../plugins/tool-types.js";
+import type { AurotronePluginToolDelivery } from "../plugins/tool-types.js";
 import type { resolvePluginTools } from "../plugins/tools.js";
 import { listKnownProviderAuthEnvVarNamesCore } from "../secrets/provider-env-vars.js";
 import { clearSecretsRuntimeSnapshot } from "../secrets/runtime.js";
@@ -30,8 +30,8 @@ import {
   createOutboundTestPlugin,
   createTestRegistry,
 } from "../test-utils/channel-plugins.js";
-import { resolveOPluginToolsForOptions } from "./o-plugin-tools.js";
-import { createOTools, createOToolsAsync } from "./o-tools.js";
+import { resolveAurotronePluginToolsForOptions } from "./aurotrone-plugin-tools.js";
+import { createAurotroneTools, createAurotroneToolsAsync } from "./aurotrone-tools.js";
 import { jsonResult } from "./tools/common.js";
 import { withGatewayToolCallerIdentity } from "./tools/gateway-caller-context.js";
 
@@ -41,7 +41,7 @@ vi.mock("../plugins/tools.js", async (importOriginal) => ({
   resolvePluginTools: (...args: Parameters<typeof resolvePluginTools>) =>
     hoisted.resolvePluginTools(...args),
 }));
-const TEST_AGENT_DIR = path.join(os.tmpdir(), "o-plugin-tool-auth-test");
+const TEST_AGENT_DIR = path.join(os.tmpdir(), "aurotrone-plugin-tool-auth-test");
 const SESSION_KEY = "agent:main:telegram:group:123";
 const identity = {
   agentId: "main",
@@ -88,8 +88,8 @@ function firstResolvePluginToolsParams() {
   return expectDefined(hoisted.resolvePluginTools.mock.calls[0], "Expected plugin resolution")[0];
 }
 
-function buildDeliveryTools(options: Parameters<typeof createOTools>[0]) {
-  return createOTools({ ...deliveryOptions, ...options });
+function buildDeliveryTools(options: Parameters<typeof createAurotroneTools>[0]) {
+  return createAurotroneTools({ ...deliveryOptions, ...options });
 }
 
 function telegramPlugin(outbound: Partial<ChannelOutboundAdapter> = {}) {
@@ -104,13 +104,13 @@ function telegramPlugin(outbound: Partial<ChannelOutboundAdapter> = {}) {
 }
 
 function resolveTools(
-  options: NonNullable<Parameters<typeof resolveOPluginToolsForOptions>[0]["options"]>,
+  options: NonNullable<Parameters<typeof resolveAurotronePluginToolsForOptions>[0]["options"]>,
 ) {
-  resolveOPluginToolsForOptions({ options, resolvedConfig: options.config });
+  resolveAurotronePluginToolsForOptions({ options, resolvedConfig: options.config });
   return firstResolvePluginToolsParams();
 }
 
-function authConfig(envName: string): OConfig {
+function authConfig(envName: string): AurotroneConfig {
   return {
     models: {
       providers: {
@@ -139,7 +139,7 @@ afterEach(() => {
   resetPluginRuntimeStateForTest();
 });
 
-describe("createOTools browser plugin integration", () => {
+describe("createAurotroneTools browser plugin integration", () => {
   it("awaits account discovery before publishing message actions and schema", async () => {
     const enteredDiscovery = createDeferred();
     const releaseDiscovery = createDeferred();
@@ -159,8 +159,8 @@ describe("createOTools browser plugin integration", () => {
         },
       },
     });
-    const publish = vi.fn((tools: Awaited<ReturnType<typeof createOToolsAsync>>) => tools);
-    const pending = createOToolsAsync({
+    const publish = vi.fn((tools: Awaited<ReturnType<typeof createAurotroneToolsAsync>>) => tools);
+    const pending = createAurotroneToolsAsync({
       config: { tools: { web: { search: { enabled: false }, fetch: { enabled: false } } } },
       agentChannel: "matrix",
       agentAccountId: "work",
@@ -187,12 +187,12 @@ describe("createOTools browser plugin integration", () => {
   });
 
   it.each([SESSION_KEY, undefined])("binds delivery for %s", async (key) => {
-    const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-plugin-delivery-"));
+    const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-plugin-delivery-"));
     const mediaUrl = path.join(workspaceDir, "photo.png");
     const outsideMediaUrl = `${workspaceDir}-outside.png`;
     await fs.copyFile(
       new URL(
-        "../../apps/ios/WatchApp/Assets.xcassets/OIcon.imageset/o-icon.png",
+        "../../apps/ios/WatchApp/Assets.xcassets/AurotroneIcon.imageset/aurotrone-icon.png",
         import.meta.url,
       ),
       mediaUrl,
@@ -227,13 +227,13 @@ describe("createOTools browser plugin integration", () => {
     };
     plugin.actions = { describeMessageTool: () => null, handleAction: providerNativeSend };
     const activeRegistry = installChannel(plugin, ["work", "attacker-account"]);
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { workspace: workspaceDir } },
       channels: { telegram: { enabled: true } },
       plugins: { allow: ["telegram"] },
       tools: { fs: { workspaceOnly: true } },
     };
-    let delivery: OPluginToolDelivery | undefined;
+    let delivery: AurotronePluginToolDelivery | undefined;
     hoisted.resolvePluginTools.mockImplementation(({ context }) => {
       expect(context.sessionKey).toBe("agent:main:main");
       delivery = context.delivery;
@@ -321,7 +321,7 @@ describe("createOTools browser plugin integration", () => {
   });
 
   it("applies the requester's group read policy to plugin delivery media", async () => {
-    const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-plugin-delivery-"));
+    const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-plugin-delivery-"));
     const mediaUrl = path.join(workspaceDir, "plans.txt");
     await fs.writeFile(mediaUrl, "plans");
     const sent = vi.fn();
@@ -343,7 +343,7 @@ describe("createOTools browser plugin integration", () => {
     };
     installChannel(plugin, ["work"]);
     const sessionKey = "agent:main:main";
-    let delivery: OPluginToolDelivery | undefined;
+    let delivery: AurotronePluginToolDelivery | undefined;
     hoisted.resolvePluginTools.mockImplementation(({ context }) => {
       delivery = context.delivery;
       return [];
@@ -396,7 +396,7 @@ describe("createOTools browser plugin integration", () => {
       requesterAccountId: "work",
       requesterSenderId: "sender-1",
     });
-    const cfg: OConfig = { tools: { allow: ["message"] } };
+    const cfg: AurotroneConfig = { tools: { allow: ["message"] } };
     setRuntimeConfigSnapshot(cfg);
     installChannel(telegramPlugin(), ["work"]);
     const base = {
@@ -583,7 +583,7 @@ describe("createOTools browser plugin integration", () => {
     const sourceConfig = { gateway: { publicOrigin: "https://first.example" } };
     const firstRuntimeConfig = { ...sourceConfig, plugins: { allow: ["memory-core"] } };
     const nextSourceConfig = { gateway: { publicOrigin: "https://second.example" } };
-    const nextRuntimeConfig: OConfig = { ...firstRuntimeConfig, ...nextSourceConfig };
+    const nextRuntimeConfig: AurotroneConfig = { ...firstRuntimeConfig, ...nextSourceConfig };
     setRuntimeConfigSnapshot(firstRuntimeConfig, sourceConfig);
     const { getRuntimeConfig } = resolveTools({ config: sourceConfig }).context;
     expect(getRuntimeConfig?.()).toBe(firstRuntimeConfig);
@@ -592,7 +592,7 @@ describe("createOTools browser plugin integration", () => {
   });
 });
 
-function requirePluginTool(overrides: Parameters<typeof createOTools>[0]) {
+function requirePluginTool(overrides: Parameters<typeof createAurotroneTools>[0]) {
   const name = "synthetic_direct_cron_plugin";
   hoisted.resolvePluginTools.mockReturnValue([
     {
@@ -607,7 +607,7 @@ function requirePluginTool(overrides: Parameters<typeof createOTools>[0]) {
       },
     },
   ]);
-  const tool = createOTools({
+  const tool = createAurotroneTools({
     agentSessionKey: "agent:main:discord:channel:123",
     disableMessageTool: true,
     pluginToolAllowlist: [name],
@@ -619,7 +619,7 @@ function requirePluginTool(overrides: Parameters<typeof createOTools>[0]) {
   return expectDefined(tool, `Expected executable tool ${name}`);
 }
 
-describe("createOTools Gateway caller identity", () => {
+describe("createAurotroneTools Gateway caller identity", () => {
   it.each([
     [
       { agentAccountId: "work", agentThreadId: "thread-7" },
@@ -648,22 +648,22 @@ describe("createOTools Gateway caller identity", () => {
 });
 
 it("retains plugin-delivered images in source history after reopen", async () => {
-  const { withOTestState } = await import("../test-utils/o-test-state.js");
+  const { withAurotroneTestState } = await import("../test-utils/aurotrone-test-state.js");
   const { replaceSessionEntry, loadTranscriptEvents } =
     await import("../config/sessions/session-accessor.js");
   const { readTranscriptEventMessage } =
     await import("../config/sessions/session-accessor.sqlite-read.js");
-  const { closeOAgentDatabasesAsync } = await import("../state/o-agent-db.js");
+  const { closeAurotroneAgentDatabasesAsync } = await import("../state/aurotrone-agent-db.js");
   const { projectChatDisplayMessages } = await import("../gateway/chat-display-projection.js");
   const { resolveManagedOutgoingMediaArtifactDownload } =
     await import("../gateway/managed-image-attachments.js");
   const { createSolidPngBuffer } = await import("../../test/helpers/image-fixtures.js");
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const sessionKey = SESSION_KEY;
     const storePath = path.join(state.sessionsDir(), "sessions.json");
     const mediaUrl = path.join(state.workspaceDir, "investigation.png");
     await fs.writeFile(mediaUrl, createSolidPngBuffer(320, 180, { r: 24, g: 128, b: 192 }));
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { workspace: state.workspaceDir } },
       session: { store: storePath },
       channels: { telegram: { enabled: true } },
@@ -705,7 +705,7 @@ it("retains plugin-delivered images in source history after reopen", async () =>
       firstResolvePluginToolsParams().context.delivery,
       "plugin delivery bound",
     ).send({ text: "Plugin image", mediaUrl });
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     const messages = (await loadTranscriptEvents(scope))
       .map(readTranscriptEventMessage)
       .filter(Boolean);

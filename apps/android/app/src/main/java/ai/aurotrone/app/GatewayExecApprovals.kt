@@ -1,9 +1,9 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.i18n.NativeText
-import ai.o.app.i18n.nativeText
-import ai.o.app.i18n.resolveNativeText
-import ai.o.app.i18n.verbatimText
+import ai.aurotrone.app.i18n.NativeText
+import ai.aurotrone.app.i18n.nativeText
+import ai.aurotrone.app.i18n.resolveNativeText
+import ai.aurotrone.app.i18n.verbatimText
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement

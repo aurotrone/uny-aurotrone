@@ -72,9 +72,9 @@ async function open(
     { container },
   );
   await vi.waitFor(() =>
-    expect(container?.querySelector("o-chat-video-player")).not.toBeNull(),
+    expect(container?.querySelector("aurotrone-chat-video-player")).not.toBeNull(),
   );
-  const player = container.querySelector("o-chat-video-player")!;
+  const player = container.querySelector("aurotrone-chat-video-player")!;
   await player.updateComplete;
   player.onExpand?.(attachment.attachment.url);
   expect(opened?.connectVideo).toBeTypeOf("function");

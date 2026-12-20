@@ -15,7 +15,7 @@ import { loadCliSessionHistoryMessages } from "../agents/cli-runner/session-hist
 import { isLiveTestEnabled, useLiveTestRuntimeConfig } from "../agents/live-test-helpers.js";
 import { shouldSkipLiveProviderDrift } from "../agents/live-test-provider-drift.js";
 import { parseModelRef } from "../agents/model-selection.js";
-import { clearRuntimeConfigSnapshot, type OConfig } from "../config/config.js";
+import { clearRuntimeConfigSnapshot, type AurotroneConfig } from "../config/config.js";
 import { resolveSessionTranscriptRuntimeTarget } from "../config/sessions/session-accessor.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { resetGlobalHookRunner } from "../plugins/hook-runner-global.js";
@@ -156,7 +156,7 @@ function resolveCliBackendAgentAttemptTimeouts(): CliBackendAgentAttemptTimeouts
 
 function openAiProviderConfigForCodexCli(
   modelKey: string,
-): NonNullable<NonNullable<OConfig["models"]>["providers"]>["openai"] {
+): NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>["openai"] {
   const parsed = parseModelRef(modelKey, DEFAULT_PROVIDER);
   const modelId = parsed?.model?.trim() || "gpt-5.6-luna";
   return {
@@ -385,7 +385,7 @@ describeLive("gateway live (cli backend)", () => {
       if (!backendResolved || !providerDefaults) {
         throw new Error(`missing CLI backend metadata for ${providerId}`);
       }
-      const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-live-cli-"));
+      const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-live-cli-"));
       const stateDir = path.join(tempDir, "state");
       await fs.mkdir(stateDir, { recursive: true });
       const enableMcpSchemaProbe = CLI_MCP_SCHEMA_PROBE || CLI_CACHE_PROBE;
@@ -448,8 +448,8 @@ describeLive("gateway live (cli backend)", () => {
         });
       }
 
-      const cfg: OConfig = {};
-      const nextCfg: OConfig = {
+      const cfg: AurotroneConfig = {};
+      const nextCfg: AurotroneConfig = {
         ...cfg,
         ...(CLI_CACHE_PROBE
           ? {

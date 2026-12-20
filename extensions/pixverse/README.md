@@ -1,6 +1,6 @@
 # @aurotrone/pixverse-provider
 
-Official PixVerse video generation provider plugin for O.
+Official PixVerse video generation provider plugin for Aurotrone.
 
 This plugin registers PixVerse as a `video_generate` provider for text-to-video and image-to-video workflows.
 
@@ -18,7 +18,7 @@ Store your PixVerse API key in Aurotrone config or expose the supported environm
 
 Full setup and model/provider examples:
 
-- https://docs.o.ai/providers/pixverse
+- https://docs.aurotrone.ai/providers/pixverse
 
 ## Package
 

@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import type { WorkerOptions } from "node:worker_threads";
-import { resolveRuntimeProcessEntrypointUrl } from "o/plugin-sdk/test-env";
+import { resolveRuntimeProcessEntrypointUrl } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const workerHarness = await vi.hoisted(async () => {

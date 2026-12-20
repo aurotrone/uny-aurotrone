@@ -1,8 +1,8 @@
 /* @vitest-environment jsdom */
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
-import { startOIdFeatureLifetime } from "../../lib/o-id/feature-lifetime.ts";
-import type { RebindCommitResult } from "../../lib/o-id/rebind.ts";
+import { startAurotroneIdFeatureLifetime } from "../../lib/aurotrone-id/feature-lifetime.ts";
+import type { RebindCommitResult } from "../../lib/aurotrone-id/rebind.ts";
 import * as toast from "../../lib/toast.ts";
 import { cleanupSolid } from "../../test-helpers/mount-solid.ts";
 import { showMoveKeysDialog } from "./move-keys-dialog.tsx";
@@ -18,8 +18,8 @@ const commit = vi.hoisted(() => ({
   release: (_result: RebindCommitResult) => {},
   calls: [] as string[],
 }));
-vi.mock("../../lib/o-id/rebind.ts", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../lib/o-id/rebind.ts")>()),
+vi.mock("../../lib/aurotrone-id/rebind.ts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../lib/aurotrone-id/rebind.ts")>()),
   prepareRebind: async ({ kitText }: { kitText: string }) => {
     if (kitText === invalidRecoveryCode) {
       return { ok: false, code: "bad_kit" };
@@ -62,9 +62,9 @@ let endFeature = () => {};
 beforeEach(() => {
   commit.calls.length = 0;
   localStorage.clear();
-  localStorage.setItem("o.oId.account", JSON.stringify(signedIn));
-  window.dispatchEvent(new StorageEvent("storage", { key: "o.oId.account" }));
-  endFeature = startOIdFeatureLifetime();
+  localStorage.setItem("aurotrone.aurotroneId.account", JSON.stringify(signedIn));
+  window.dispatchEvent(new StorageEvent("storage", { key: "aurotrone.aurotroneId.account" }));
+  endFeature = startAurotroneIdFeatureLifetime();
 });
 afterEach(() => {
   endFeature();
@@ -152,7 +152,7 @@ it.each(["success", "follow-up-failed", "retired-follow-up-failed"])(
     await click("Move to new keys");
     await vi.waitFor(() => expect(commit.calls).toEqual(["commit"]));
     const dismissal = new Event("modal-cancel", { cancelable: true });
-    document.querySelector("o-modal-dialog")!.dispatchEvent(dismissal);
+    document.querySelector("aurotrone-modal-dialog")!.dispatchEvent(dismissal);
     expect(dismissal.defaultPrevented).toBe(true);
     if (outcome === "retired-follow-up-failed") {
       endFeature();
@@ -178,7 +178,7 @@ it.each(["success", "follow-up-failed", "retired-follow-up-failed"])(
             severity: "warning",
             message: "This auro now uses new keys.",
             description:
-              "Aurotrone couldn’t restart remote access with the new keys. Run aurotrone id status on the computer running O. Don’t move to new keys again.",
+              "Aurotrone couldn’t restart remote access with the new keys. Run aurotrone id status on the computer running Aurotrone. Don’t move to new keys again.",
           },
     );
   },
@@ -197,13 +197,13 @@ it("discards the confirmation on another tab's account replacement", async () =>
   await click("Check");
   await vi.waitFor(() => expect(document.body.textContent).toContain("ROOT"));
   localStorage.setItem(
-    "o.oId.account",
+    "aurotrone.aurotroneId.account",
     JSON.stringify({ ...signedIn, sub: "other", idToken: "other" }),
   );
-  window.dispatchEvent(new StorageEvent("storage", { key: "o.oId.account" }));
+  window.dispatchEvent(new StorageEvent("storage", { key: "aurotrone.aurotroneId.account" }));
   expect(await result).toBe(false);
   expect(input.value).toBe("");
-  expect(document.querySelector("o-modal-dialog")).toBeNull();
+  expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
   expect(commit.calls).toEqual([]);
 });
 

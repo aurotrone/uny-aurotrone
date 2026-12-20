@@ -1,5 +1,5 @@
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { GatewayRequestContext } from "../../gateway/server-methods/types.js";
 import { formatAllowFromLowercase } from "../../plugin-sdk/allow-from.js";
 import { linkUserChannelIdentity } from "../../state/user-channel-identities.js";
@@ -8,9 +8,9 @@ import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { createChannelTestPluginBase } from "../../test-utils/channel-plugins.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import type { BuildChannelInboundEventContextParams } from "../inbound-event/context.js";
 import {
   createHostIngressFixture,
@@ -19,7 +19,7 @@ import {
   withTestChannelRegistry,
 } from "./host-ingress.test-support.js";
 
-export const createCommandOwnerTestRoles = (): NonNullable<OConfig["gateway"]>["roles"] => ({
+export const createCommandOwnerTestRoles = (): NonNullable<AurotroneConfig["gateway"]>["roles"] => ({
   default: "member",
   definitions: {
     admin: { scopes: ["operator.admin"], agents: "*", sessions: { others: "write" } },
@@ -44,7 +44,7 @@ export async function withAdminIngress(
         })
       : undefined;
   await withTestChannelRegistry(plugin, () =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const fixture = await createAdminIngressFixture(state, authority, channelId);
       using _ = { [Symbol.dispose]: () => fixture.unregister() };
       await run(fixture);
@@ -53,11 +53,11 @@ export async function withAdminIngress(
 }
 
 export async function createAdminIngressFixture(
-  state: OTestState,
+  state: AurotroneTestState,
   authority: "role" | "identity-grant",
   channelId: "discord" | "slack",
 ) {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     channels: { [channelId]: { accounts: { team: { allowFrom: ["*"] } } } },
     commands: { ownerAllowFrom: ["whatsapp:15550000000"] },
     gateway:
@@ -83,7 +83,7 @@ export async function createAdminIngressFixture(
     linkUserChannelIdentity(profile.id, identity);
     return { profile, identity };
   });
-  const activatePolicy = async (update: Partial<NonNullable<OConfig["gateway"]>>) => {
+  const activatePolicy = async (update: Partial<NonNullable<AurotroneConfig["gateway"]>>) => {
     const gateway = { ...cfg.gateway, ...update };
     await publishCanonicalUserChannelPolicy(gateway, cfg.commands?.ownerAllowFrom);
     cfg.gateway = gateway;

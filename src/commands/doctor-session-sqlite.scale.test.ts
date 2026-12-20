@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import * as legacyInspection from "../config/sessions/legacy-store-inspection.js";
 import * as migrationReaders from "../infra/session-sqlite-migration-readers.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createCanonicalRepairFixture } from "./doctor-session-repair-fixture.test-support.js";
 import { appendLegacyHistoricalTranscripts } from "./doctor-session-sqlite-discovery.js";
 import * as retirement from "./doctor-session-sqlite-retirement.js";
@@ -15,7 +15,7 @@ const ENTRY_COUNT = 500_000;
 afterEach(() => vi.restoreAllMocks());
 
 it("preserves archived ownership with half a million metadata entries", async () => {
-  await withOTestState({ label: "doctor-archive-scale" }, async (state) => {
+  await withAurotroneTestState({ label: "doctor-archive-scale" }, async (state) => {
     const directory = state.sessionsDir();
     fs.mkdirSync(directory, { recursive: true });
     const target = { agentId: "main", storePath: path.join(directory, "sessions.json") };
@@ -65,7 +65,7 @@ it("preserves archived ownership with half a million metadata entries", async ()
 });
 
 it("reports half a million retained archive failures without aborting session repair", async () => {
-  await withOTestState({ label: "doctor-settlement-scale" }, async (state) => {
+  await withAurotroneTestState({ label: "doctor-settlement-scale" }, async (state) => {
     const fixture = createCanonicalRepairFixture(state.stateDir);
     const database = fixture.database();
     const target = {

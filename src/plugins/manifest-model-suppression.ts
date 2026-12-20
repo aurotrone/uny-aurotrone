@@ -5,7 +5,7 @@ import {
   projectModelProviderConfig,
 } from "../config/model-provider-config.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   planManifestModelCatalogSuppressions,
   type ManifestModelCatalogSuppressionEntry,
@@ -32,7 +32,7 @@ type PreparedManifestSuppression = {
 };
 
 function listManifestModelCatalogSuppressions(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   snapshot: PluginMetadataSnapshot;
 }) {
   const snapshot = params.snapshot;
@@ -111,7 +111,7 @@ function manifestSuppressionMatchesConditions(params: {
   provider: string;
   baseUrl?: string | null;
   api?: ModelProviderConfig["api"];
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): boolean {
   const { entry, allowedApis, allowedHosts } = params.suppression;
   const when = entry.when;
@@ -152,7 +152,7 @@ function manifestSuppressionMatchesConditions(params: {
 }
 
 export function buildManifestBuiltInModelSuppressionResolver(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   metadataSnapshot?: PluginMetadataSnapshot;
@@ -216,7 +216,7 @@ export function buildManifestBuiltInModelSuppressionResolver(params: {
     provider: string,
     id: string,
     baseUrl: string | null | undefined,
-    config: OConfig | undefined,
+    config: AurotroneConfig | undefined,
     api?: ModelProviderConfig["api"],
   ) => {
     if (!baseUrl || declaredProviders.has(provider)) {

@@ -1,8 +1,8 @@
-package ai.o.app.chat
+package ai.aurotrone.app.chat
 
-import ai.o.app.gateway.GatewayRequestNotEnqueued
-import ai.o.app.gateway.GatewaySession
-import ai.o.app.ui.awaitSessionStatusExpiry
+import ai.aurotrone.app.gateway.GatewayRequestNotEnqueued
+import ai.aurotrone.app.gateway.GatewaySession
+import ai.aurotrone.app.ui.awaitSessionStatusExpiry
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async

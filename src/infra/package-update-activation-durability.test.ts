@@ -438,8 +438,8 @@ describe.skipIf(process.platform === "win32")("package preparation durability", 
 
 it("refuses foreign or aliased handoff and state paths before opening any store", () => {
   for (const livePath of [
-    "/tmp/o/managed-update-handoffs.sqlite",
-    "/private/tmp/o/managed-update-handoffs.sqlite",
+    "/tmp/aurotrone/managed-update-handoffs.sqlite",
+    "/private/tmp/aurotrone/managed-update-handoffs.sqlite",
   ]) {
     expect(() => assertDatabasePath(livePath)).toThrow();
   }
@@ -449,7 +449,7 @@ it("refuses foreign or aliased handoff and state paths before opening any store"
   const foreignDirectory = fs.realpathSync(
     fixture.lifetime.createTempDir("package-activation-foreign-state-"),
   );
-  const foreignState = path.join(foreignDirectory, "o-state.sqlite");
+  const foreignState = path.join(foreignDirectory, "aurotrone-state.sqlite");
   const alias = path.join(root, "foreign-state");
   fs.symlinkSync(foreignDirectory, alias, "junction");
   const danglingTarget = path.join(foreignDirectory, "dangling-state.sqlite");
@@ -463,16 +463,16 @@ it("refuses foreign or aliased handoff and state paths before opening any store"
   fs.symlinkSync(foreignNested, nestedAlias, "junction");
   const traversedState = `${nestedAlias}${path.sep}..${path.sep}traversed-state.sqlite`;
   const refusedPaths = [
-    "/tmp/o/managed-update-handoffs.sqlite",
-    "/private/tmp/o/managed-update-handoffs.sqlite",
+    "/tmp/aurotrone/managed-update-handoffs.sqlite",
+    "/private/tmp/aurotrone/managed-update-handoffs.sqlite",
     foreignState,
-    path.join(alias, "o-state.sqlite"),
+    path.join(alias, "aurotrone-state.sqlite"),
     ...(process.platform !== "win32" ? [danglingAlias] : []),
     traversedState,
     `file:${traversedState}`,
     `file:${traversedState.replace(`${path.sep}..${path.sep}`, `${path.sep}%2e%2e${path.sep}`)}`,
   ];
-  const requireGuard = `require('node:assert/strict').equal(globalThis[Symbol.for('o.test.privateHandoffGuard')], ${JSON.stringify(privatePath)});`;
+  const requireGuard = `require('node:assert/strict').equal(globalThis[Symbol.for('aurotrone.test.privateHandoffGuard')], ${JSON.stringify(privatePath)});`;
   const probe = (file: string, close = false) =>
     spawnSync(
       process.execPath,
@@ -495,7 +495,7 @@ it("refuses foreign or aliased handoff and state paths before opening any store"
   ]) {
     expect(fs.existsSync(foreignPath)).toBe(false);
   }
-  for (const privateDatabase of [privatePath, path.join(root, "o-state.sqlite")]) {
+  for (const privateDatabase of [privatePath, path.join(root, "aurotrone-state.sqlite")]) {
     const accepted = probe(privateDatabase, true);
     expect(accepted.error).toBeUndefined();
     expect(accepted.status, accepted.stderr).toBe(0);

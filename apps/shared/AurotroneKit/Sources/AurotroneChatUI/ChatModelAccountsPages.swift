@@ -1,7 +1,7 @@
 #if os(iOS)
 import AuthenticationServices
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import SwiftUI
 
 /// Where the model sheet can go: a provider's models, the accounts page, or one provider's account.
@@ -27,7 +27,7 @@ final class ChatModelAccountsOwner {
     private(set) var phase: Phase = .connecting
     private var opening = false
 
-    func open(_ viewModel: OChatViewModel) async {
+    func open(_ viewModel: AurotroneChatViewModel) async {
         guard case .connecting = self.phase, !self.opening else { return }
         self.opening = true
         defer { self.opening = false }
@@ -49,7 +49,7 @@ final class ChatModelAccountsOwner {
 
 /// Providers whose every model the catalog reports as sign-in failed; the status read alone can't tell.
 @MainActor
-func chatModelFailedProviders(_ viewModel: OChatViewModel) -> Set<String> {
+func chatModelFailedProviders(_ viewModel: AurotroneChatViewModel) -> Set<String> {
     guard viewModel.modelAvailabilityIsSessionScoped else { return [] }
     return Set(viewModel.modelPickerCatalog().providers.filter { $0.signInNeed == .authFailed }.map(\.id))
 }
@@ -60,7 +60,7 @@ func chatModelFailedProviders(_ viewModel: OChatViewModel) -> Set<String> {
 /// something needs attention.
 struct ChatModelAccountsPage: View {
     let owner: ChatModelAccountsOwner
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
 
     var body: some View {
         List {
@@ -100,14 +100,14 @@ struct ChatModelAccountsPage: View {
                 Section {
                     ForEach(groups.signedIn) { ChatModelAccountRow(account: $0) }
                 } header: {
-                    Text(ChatModelAccountsCopy.signedIn).font(OChatTypography.settingsSectionHeader)
+                    Text(ChatModelAccountsCopy.signedIn).font(AurotroneChatTypography.settingsSectionHeader)
                 }
             }
             if !groups.notSignedIn.isEmpty {
                 Section {
                     ForEach(groups.notSignedIn) { ChatModelAccountRow(account: $0) }
                 } header: {
-                    Text(ChatModelAccountsCopy.notSignedIn).font(OChatTypography.settingsSectionHeader)
+                    Text(ChatModelAccountsCopy.notSignedIn).font(AurotroneChatTypography.settingsSectionHeader)
                 }
             }
         } else if model.outcome == .connectionChanged {
@@ -130,13 +130,13 @@ private struct ChatModelAccountRow: View {
                 ChatProviderMark(providerID: self.account.id)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: self.account.displayTitle)
-                        .font(OChatTypography.settingsBody)
+                        .font(AurotroneChatTypography.settingsBody)
                         .foregroundStyle(Color.primary)
                     if let notice = self.account.notice {
                         Text(ChatModelAccountsCopy.notice(notice))
-                            .font(OChatTypography.settingsFootnote)
+                            .font(AurotroneChatTypography.settingsFootnote)
                             .foregroundStyle(ChatModelAccountsCopy.isProblem(notice)
-                                ? AnyShapeStyle(OChatTheme.warning)
+                                ? AnyShapeStyle(AurotroneChatTheme.warning)
                                 : AnyShapeStyle(.secondary))
                     }
                 }
@@ -153,7 +153,7 @@ private struct ChatModelAccountRow: View {
 /// way, and signing out when the server can remove the sign-in.
 struct ChatModelAccountPage: View {
     let owner: ChatModelAccountsOwner
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     let accountID: String
     let onNeedsRoom: () -> Void
 
@@ -182,7 +182,7 @@ struct ChatModelAccountPage: View {
                     ChatProviderMark(providerID: self.accountID)
                         // Compensate for the extra inset in the AuroRouter artwork without moving the title.
                             .scaleEffect(self.accountID == "aurorouter" ? 1.06 : 1)
-                    Text(verbatim: self.title).font(OChatTypography.settingsBody.weight(.semibold))
+                    Text(verbatim: self.title).font(AurotroneChatTypography.settingsBody.weight(.semibold))
                 }
                 .accessibilityAddTraits(.isHeader)
             }
@@ -259,7 +259,7 @@ private func chatModelRunningSignInStep(_ model: ChatModelSignInModel, account: 
 private struct ChatModelAccountSections: View {
     let model: ChatModelSignInModel
     let account: ChatModelAccount
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     let onNeedsRoom: () -> Void
 
     var body: some View {
@@ -298,11 +298,11 @@ private struct ChatModelAccountSections: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: option.label)
-                            .font(OChatTypography.settingsBody)
+                            .font(AurotroneChatTypography.settingsBody)
                             .foregroundStyle(Color.primary)
                         if let hint = option.hint?.trimmedNonEmpty {
                             Text(verbatim: hint)
-                                .font(OChatTypography.settingsFootnote)
+                                .font(AurotroneChatTypography.settingsFootnote)
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -325,11 +325,11 @@ private struct ChatModelAccountSections: View {
         } header: {
             Text(!self.account.isSignedIn ? ChatModelAccountsCopy.signInWith
                 : self.account.notice == nil ? ChatModelAccountsCopy.signInOptions : ChatModelAccountsCopy.signInAgain)
-                .font(OChatTypography.settingsSectionHeader)
+                .font(AurotroneChatTypography.settingsSectionHeader)
         } footer: {
             if !self.model.canStartSignIn {
                 Text("You need administrator access to sign in from here.")
-                    .font(OChatTypography.settingsFootnote)
+                    .font(AurotroneChatTypography.settingsFootnote)
             }
             if let problem, let attempt {
                 ChatModelSignInProblem(text: problem) {
@@ -363,17 +363,17 @@ private struct ChatModelSignInStepSection: View {
         Section {
             if redirect == nil, let message = self.step.message?.trimmedNonEmpty {
                 Text(verbatim: message)
-                    .font(OChatTypography.settingsBody)
+                    .font(AurotroneChatTypography.settingsBody)
                     .textSelection(.enabled)
             }
             if let code = parseWizardDeviceCode(self.step.devicecode) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: code.code)
-                        .font(OChatTypography.mono(size: 24, weight: .semibold, relativeTo: .title2))
+                        .font(AurotroneChatTypography.mono(size: 24, weight: .semibold, relativeTo: .title2))
                         .textSelection(.enabled)
                     if let message = code.message?.trimmedNonEmpty {
                         Text(verbatim: message)
-                            .font(OChatTypography.settingsFootnote)
+                            .font(AurotroneChatTypography.settingsFootnote)
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -390,10 +390,10 @@ private struct ChatModelSignInStepSection: View {
                 .accessibilityIdentifier("model-auth-external-url")
                 VStack(alignment: .leading, spacing: 4) {
                     Text(ChatModelAccountsCopy.pasteFallback)
-                        .font(OChatTypography.settingsFootnote)
+                        .font(AurotroneChatTypography.settingsFootnote)
                         .foregroundStyle(.secondary)
                     Link(destination: redirect.url) {
-                        Text(ChatModelAccountsCopy.openInBrowser).font(OChatTypography.settingsFootnote)
+                        Text(ChatModelAccountsCopy.openInBrowser).font(AurotroneChatTypography.settingsFootnote)
                     }
                     .accessibilityIdentifier("model-auth-browser-fallback")
                 }
@@ -430,7 +430,7 @@ private struct ChatModelSignInStepSection: View {
             .disabled(self.model.cancelling)
         } header: {
             Text(verbatim: self.step.title?.trimmedNonEmpty ?? self.model.attempt?.label ?? "")
-                .font(OChatTypography.settingsSectionHeader)
+                .font(AurotroneChatTypography.settingsSectionHeader)
         } footer: {
             if let problem = ChatModelAccountsCopy.stepProblem(self.model.outcome) {
                 ChatModelSignInProblem(text: problem, retry: self.retry)
@@ -445,7 +445,7 @@ private struct ChatModelSignInStepSection: View {
 
     private var openSignInPageLabel: some View {
         HStack {
-            Text(ChatModelAccountsCopy.openSignInPage).font(OChatTypography.settingsBody)
+            Text(ChatModelAccountsCopy.openSignInPage).font(AurotroneChatTypography.settingsBody)
             Spacer(minLength: 8)
             Image(systemName: "arrow.up.forward").foregroundStyle(.secondary)
         }
@@ -501,12 +501,12 @@ private struct ChatModelSignInStepSection: View {
             Group {
                 // The server marks keys and passwords sensitive; those never show as typed.
                 if self.step.sensitive == true {
-                    SecureField(text: model.text) { prompt.font(OChatTypography.settingsBody) }
+                    SecureField(text: model.text) { prompt.font(AurotroneChatTypography.settingsBody) }
                 } else {
-                    TextField(text: model.text) { prompt.font(OChatTypography.settingsBody) }
+                    TextField(text: model.text) { prompt.font(AurotroneChatTypography.settingsBody) }
                 }
             }
-            .font(OChatTypography.settingsBody)
+            .font(AurotroneChatTypography.settingsBody)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .focused(self.$fieldFocused)
@@ -515,16 +515,16 @@ private struct ChatModelSignInStepSection: View {
             .accessibilityIdentifier("model-auth-field")
         case "confirm":
             Toggle(isOn: model.confirmation) {
-                Text(ChatModelAccountsCopy.confirm).font(OChatTypography.settingsBody)
+                Text(ChatModelAccountsCopy.confirm).font(AurotroneChatTypography.settingsBody)
             }
-            .tint(OChatTheme.switchOn)
+            .tint(AurotroneChatTheme.switchOn)
         case "select":
             Picker(selection: model.selection) {
                 ForEach(Array(parseWizardOptions(self.step.options).enumerated()), id: \.offset) { index, option in
-                    Text(verbatim: option.label).font(OChatTypography.settingsBody).tag(index)
+                    Text(verbatim: option.label).font(AurotroneChatTypography.settingsBody).tag(index)
                 }
             } label: {
-                Text(ChatModelAccountsCopy.option).font(OChatTypography.settingsBody)
+                Text(ChatModelAccountsCopy.option).font(AurotroneChatTypography.settingsBody)
             }
             .pickerStyle(.navigationLink)
         default:
@@ -555,14 +555,14 @@ struct ChatModelSignInButtonRow: View {
         } label: {
             ZStack(alignment: .leading) {
                 Text(self.title)
-                    .font(OChatTypography.settingsBody)
+                    .font(AurotroneChatTypography.settingsBody)
                     .opacity(self.isBusy ? 0 : 1)
                 if self.isBusy {
                     HStack(spacing: 10) {
                         ProgressView()
                         if let busyTitle = self.busyTitle {
                             Text(verbatim: busyTitle)
-                                .font(OChatTypography.settingsBody)
+                                .font(AurotroneChatTypography.settingsBody)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
                         }
@@ -585,14 +585,14 @@ private struct ChatModelSignInProblem: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(verbatim: self.text)
-                .font(OChatTypography.settingsFootnote)
-                .foregroundStyle(OChatTheme.warning)
+                .font(AurotroneChatTypography.settingsFootnote)
+                .foregroundStyle(AurotroneChatTheme.warning)
                 .textSelection(.enabled)
             if let retry = self.retry {
                 Button {
                     Task { await retry() }
                 } label: {
-                    Text(ChatModelAccountsCopy.tryAgain).font(OChatTypography.settingsFootnote.weight(.semibold))
+                    Text(ChatModelAccountsCopy.tryAgain).font(AurotroneChatTypography.settingsFootnote.weight(.semibold))
                 }
                 .buttonStyle(.borderless)
                 .foregroundStyle(Color.primary)
@@ -612,7 +612,7 @@ private struct ChatModelAccountsMessageSection: View {
     var body: some View {
         Section {
             Text(verbatim: self.text)
-                .font(OChatTypography.settingsBody)
+                .font(AurotroneChatTypography.settingsBody)
                 .foregroundStyle(.secondary)
                 .accessibilityIdentifier("model-auth-message")
             if let retry = self.retry {
@@ -641,7 +641,7 @@ private struct ChatModelAccountsLoadingSection: View {
 extension WizardStep {
     /// Stands in for the first step while the server starts the sign-in.
     fileprivate static let starting = WizardStep(
-        id: "o.sign-in.starting",
+        id: "aurotrone.sign-in.starting",
         type: AnyCodable("progress"),
         executor: AnyCodable("gateway"))
 }

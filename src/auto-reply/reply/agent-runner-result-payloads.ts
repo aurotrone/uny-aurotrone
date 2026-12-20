@@ -32,7 +32,7 @@ import {
 import { hasUnansweredSteeredUserInput } from "../../sessions/reply-operation-steered-input.js";
 import { getReplyOperationSessionReader } from "../../sessions/session-controller.state.js";
 import { formatUltrafastFallbackNotice } from "../../shared/fast-mode.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { isInternalMessageChannel } from "../../utils/message-channel.js";
 import { estimateAggregateUsageCostAsync } from "../../utils/usage-format.js";
 import {
@@ -180,7 +180,7 @@ export async function prepareReplyAgentPayloads(state: {
   const continuationOwner =
     implicitContinuation && hasCompletionMessageSessionSpawn(runResult.acceptedSessionSpawns)
       ? {
-          stateContext: captureOStateWorkerContext(),
+          stateContext: captureAurotroneStateWorkerContext(),
           operationKey: replyOperation.key,
           operationSessionId: replyOperation.sessionId,
         }

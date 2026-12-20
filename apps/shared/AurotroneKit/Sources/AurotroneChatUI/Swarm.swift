@@ -5,7 +5,7 @@ private let maxTrackedSwarmChildren = 100_000
 private let maxRenderedSwarmDotsPerPhase = 256
 private let swarmRefreshRetryDelays = [1.0, 2.0, 4.0]
 
-struct OChatSwarmActivityState: Equatable {
+struct AurotroneChatSwarmActivityState: Equatable {
     private var currentPhaseByGroup: [String: String] = [:]
     private var phaseRankByGroupPhase: [String: Int] = [:]
     private var nextPhaseRank = 0
@@ -13,10 +13,10 @@ struct OChatSwarmActivityState: Equatable {
     private var phaseByChild: [String: String] = [:]
 
     mutating func clear() {
-        self = OChatSwarmActivityState()
+        self = AurotroneChatSwarmActivityState()
     }
 
-    mutating func observe(_ event: OChatSessionsChangedEvent) -> Bool {
+    mutating func observe(_ event: AurotroneChatSessionsChangedEvent) -> Bool {
         guard let groupID = ChatPayloadDecoding.trimmedNonEmptyString(event.swarmGroupId) else { return false }
         let kind = ChatPayloadDecoding.trimmedNonEmptyString(event.kind)
         let text = ChatPayloadDecoding.trimmedNonEmptyString(event.text)
@@ -51,7 +51,7 @@ struct OChatSwarmActivityState: Equatable {
         return true
     }
 
-    func decorate(_ sessions: [OChatSessionEntry]) -> [OChatSessionEntry] {
+    func decorate(_ sessions: [AurotroneChatSessionEntry]) -> [AurotroneChatSessionEntry] {
         sessions.map { row in
             guard let groupID = ChatPayloadDecoding.trimmedNonEmptyString(row.swarmGroupId) else { return row }
             let phase = self.phaseByChild[row.key] ?? row.swarmPhase
@@ -83,7 +83,7 @@ struct OChatSwarmActivityState: Equatable {
     }
 }
 
-enum OChatSwarmDotStatus: Int, CaseIterable, Sendable {
+enum AurotroneChatSwarmDotStatus: Int, CaseIterable, Sendable {
     case running
     case queued
     case failed
@@ -99,20 +99,20 @@ enum OChatSwarmDotStatus: Int, CaseIterable, Sendable {
     }
 }
 
-struct OChatSwarmDot: Identifiable, Equatable, Sendable {
+struct AurotroneChatSwarmDot: Identifiable, Equatable, Sendable {
     let id: String
     let label: String
-    let status: OChatSwarmDotStatus
+    let status: AurotroneChatSwarmDotStatus
 }
 
-struct OChatSwarmPhase: Identifiable, Equatable, Sendable {
+struct AurotroneChatSwarmPhase: Identifiable, Equatable, Sendable {
     let id: String
     let title: String?
-    let dots: [OChatSwarmDot]
+    let dots: [AurotroneChatSwarmDot]
     let hidden: Int
 }
 
-struct OChatSwarmGroup: Identifiable, Equatable, Sendable {
+struct AurotroneChatSwarmGroup: Identifiable, Equatable, Sendable {
     let id: String
     let label: String
     let running: Int
@@ -120,17 +120,17 @@ struct OChatSwarmGroup: Identifiable, Equatable, Sendable {
     let done: Int
     let failed: Int
     let narrator: String?
-    let phases: [OChatSwarmPhase]
+    let phases: [AurotroneChatSwarmPhase]
 }
 
-func buildOChatSwarmGroups(
-    sessions: [OChatSessionEntry],
+func buildAurotroneChatSwarmGroups(
+    sessions: [AurotroneChatSessionEntry],
     phaseLimit: Int = maxRenderedSwarmDotsPerPhase,
-    matchesParent: (String) -> Bool) -> [OChatSwarmGroup]
+    matchesParent: (String) -> Bool) -> [AurotroneChatSwarmGroup]
 {
     struct Entry {
         let index: Int
-        let status: OChatSwarmDotStatus
+        let status: AurotroneChatSwarmDotStatus
     }
 
     var byGroup: [String: [Entry]] = [:]
@@ -142,7 +142,7 @@ func buildOChatSwarmGroups(
         byGroup[groupID, default: []].append(Entry(index: index, status: status))
     }
 
-    return byGroup.compactMap { groupID, entries -> OChatSwarmGroup? in
+    return byGroup.compactMap { groupID, entries -> AurotroneChatSwarmGroup? in
         guard entries.contains(where: { $0.status == .queued || $0.status == .running }) else { return nil }
         var phaseBuckets: [String: (title: String?, rank: Int, entries: [Entry])] = [:]
         for entry in entries {
@@ -154,10 +154,10 @@ func buildOChatSwarmGroups(
             let minimumRank = min(phaseBuckets[phaseKey]?.rank ?? .max, rank)
             phaseBuckets[phaseKey]?.rank = minimumRank
         }
-        let phases = phaseBuckets.map { key, bucket -> OChatSwarmPhase in
+        let phases = phaseBuckets.map { key, bucket -> AurotroneChatSwarmPhase in
             var visible: [Entry] = []
             if bucket.entries.count > phaseLimit {
-                for status in OChatSwarmDotStatus.allCases {
+                for status in AurotroneChatSwarmDotStatus.allCases {
                     for entry in bucket.entries where entry.status == status {
                         visible.append(entry)
                         if visible.count == phaseLimit { break }
@@ -172,9 +172,9 @@ func buildOChatSwarmGroups(
                 let label = [row.label, row.displayName, row.derivedTitle, row.key]
                     .compactMap(ChatPayloadDecoding.trimmedNonEmptyString)
                     .first ?? row.key
-                return OChatSwarmDot(id: row.key, label: label, status: entry.status)
+                return AurotroneChatSwarmDot(id: row.key, label: label, status: entry.status)
             }
-            return OChatSwarmPhase(
+            return AurotroneChatSwarmPhase(
                 id: key,
                 title: bucket.title,
                 dots: dots,
@@ -187,7 +187,7 @@ func buildOChatSwarmGroups(
             }
             return lhs.id < rhs.id
         }
-        return OChatSwarmGroup(
+        return AurotroneChatSwarmGroup(
             id: groupID,
             label: groupID.split(separator: ":").last.map(String.init) ?? groupID,
             running: entries.count { $0.status == .running },
@@ -202,7 +202,7 @@ func buildOChatSwarmGroups(
 }
 
 enum SelfContainedSwarmHelpers {
-    static func status(_ row: OChatSessionEntry) -> OChatSwarmDotStatus? {
+    static func status(_ row: AurotroneChatSessionEntry) -> AurotroneChatSwarmDotStatus? {
         if row.status == "queued" {
             return .queued
         }
@@ -219,7 +219,7 @@ enum SelfContainedSwarmHelpers {
     }
 
     static func belongsToParent(
-        _ row: OChatSessionEntry,
+        _ row: AurotroneChatSessionEntry,
         groupID: String,
         matchesParent: (String) -> Bool) -> Bool
     {
@@ -232,13 +232,13 @@ enum SelfContainedSwarmHelpers {
         return self.generatedGroupBelongsToParent(groupID, matchesParent: matchesParent)
     }
 
-    static func isActivityNote(_ event: OChatSessionsChangedEvent) -> Bool {
+    static func isActivityNote(_ event: AurotroneChatSessionsChangedEvent) -> Bool {
         let kind = ChatPayloadDecoding.trimmedNonEmptyString(event.kind)
         return kind == "phase" || kind == "log"
     }
 
     static func eventBelongsToParent(
-        _ event: OChatSessionsChangedEvent,
+        _ event: AurotroneChatSessionsChangedEvent,
         matchesParent: (String) -> Bool) -> Bool
     {
         if let parent = ChatPayloadDecoding.trimmedNonEmptyString(event.parentSessionKey)
@@ -264,14 +264,14 @@ enum SelfContainedSwarmHelpers {
     }
 }
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     func updateSwarmProjection() {
-        self.activeSwarmGroups = buildOChatSwarmGroups(sessions: self.swarmSessions) { candidate in
+        self.activeSwarmGroups = buildAurotroneChatSwarmGroups(sessions: self.swarmSessions) { candidate in
             self.matchesCurrentSessionKey(incoming: candidate, current: self.sessionKey)
         }
     }
 
-    func observeSwarmEvent(_ event: OChatSessionsChangedEvent) -> Bool {
+    func observeSwarmEvent(_ event: AurotroneChatSessionsChangedEvent) -> Bool {
         guard swarmEnabled,
               SelfContainedSwarmHelpers.eventBelongsToParent(event, matchesParent: { candidate in
                   self.matchesCurrentSessionKey(
@@ -382,15 +382,15 @@ extension OChatViewModel {
     }
 }
 
-struct OChatSwarmProgressView: View {
-    let groups: [OChatSwarmGroup]
+struct AurotroneChatSwarmProgressView: View {
+    let groups: [AurotroneChatSwarmGroup]
 
     var body: some View {
         if !self.groups.isEmpty {
             ScrollView(.vertical) {
                 VStack(spacing: 6) {
                     ForEach(self.groups) { group in
-                        OChatSwarmGroupView(group: group)
+                        AurotroneChatSwarmGroupView(group: group)
                     }
                 }
                 .padding(.trailing, 2)
@@ -402,35 +402,35 @@ struct OChatSwarmProgressView: View {
     }
 }
 
-private struct OChatSwarmGroupView: View {
-    let group: OChatSwarmGroup
+private struct AurotroneChatSwarmGroupView: View {
+    let group: AurotroneChatSwarmGroup
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(verbatim: self.group.label)
-                    .font(OChatTypography.captionSemiBold)
+                    .font(AurotroneChatTypography.captionSemiBold)
                     .lineLimit(1)
                 Text(verbatim: String(
                     format: String(localized: "%1$lld Running · %2$lld Done · %3$lld Failed"),
                     Int64(self.group.running),
                     Int64(self.group.done),
                     Int64(self.group.failed)))
-                    .font(OChatTypography.caption2)
+                    .font(AurotroneChatTypography.caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 Spacer(minLength: 0)
             }
             if let narrator = self.group.narrator, !narrator.isEmpty {
                 Text(verbatim: narrator)
-                    .font(OChatTypography.caption2)
+                    .font(AurotroneChatTypography.caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
             }
             ForEach(self.group.phases) { phase in
                 HStack(alignment: .top, spacing: 8) {
                     Text(verbatim: phase.title ?? String(localized: "Unphased"))
-                        .font(OChatTypography.caption2)
+                        .font(AurotroneChatTypography.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .frame(minWidth: 56, alignment: .leading)
@@ -440,11 +440,11 @@ private struct OChatSwarmGroupView: View {
                         spacing: 6)
                     {
                         ForEach(phase.dots) { dot in
-                            OChatSwarmDotView(dot: dot)
+                            AurotroneChatSwarmDotView(dot: dot)
                         }
                         if phase.hidden > 0 {
                             Text(verbatim: "+\(phase.hidden)")
-                                .font(OChatTypography.caption2)
+                                .font(AurotroneChatTypography.caption2)
                                 .foregroundStyle(.secondary)
                                 .accessibilityLabel(Text(
                                     verbatim: phase.hidden == 1
@@ -459,16 +459,16 @@ private struct OChatSwarmGroupView: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
-        .background(OChatTheme.assistantBubble.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
+        .background(AurotroneChatTheme.assistantBubble.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
         .overlay {
             RoundedRectangle(cornerRadius: 10)
-                .stroke(OChatTheme.accent.opacity(0.2), lineWidth: 1)
+                .stroke(AurotroneChatTheme.accent.opacity(0.2), lineWidth: 1)
         }
     }
 }
 
-private struct OChatSwarmDotView: View {
-    let dot: OChatSwarmDot
+private struct AurotroneChatSwarmDotView: View {
+    let dot: AurotroneChatSwarmDot
 
     var body: some View {
         self.shape
@@ -481,14 +481,14 @@ private struct OChatSwarmDotView: View {
     private var shape: some View {
         switch self.dot.status {
         case .queued:
-            Circle().stroke(OChatTheme.muted, lineWidth: 1)
+            Circle().stroke(AurotroneChatTheme.muted, lineWidth: 1)
         case .running:
-            Circle().fill(OChatTheme.accent)
+            Circle().fill(AurotroneChatTheme.accent)
         case .done:
-            Circle().fill(OChatTheme.success)
+            Circle().fill(AurotroneChatTheme.success)
         case .failed:
             RoundedRectangle(cornerRadius: 2)
-                .fill(OChatTheme.danger)
+                .fill(AurotroneChatTheme.danger)
                 .rotationEffect(.degrees(45))
                 .scaleEffect(0.82)
         }

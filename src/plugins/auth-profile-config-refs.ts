@@ -1,9 +1,9 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { isChannelConfigMetadataKey } from "../channels/config-metadata.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export function rewritePluginAuthProfileRefs(
-  config: OConfig,
+  config: AurotroneConfig,
   profileIdMap: ReadonlyMap<string, string>,
 ): boolean {
   let changed = false;

@@ -174,7 +174,7 @@ export function extractAgentIdFromSessionPath(absPath: string): string | null {
   }
 }
 
-export { isDreamingNarrativeSessionStoreKey } from "./o-runtime-paths.js";
+export { isDreamingNarrativeSessionStoreKey } from "./aurotrone-runtime-paths.js";
 
 export const readSessionResetRecallCutoffInWorker = bindTranscriptRead(
   (runtime) => runtime.readSessionResetRecallCutoffInWorker,

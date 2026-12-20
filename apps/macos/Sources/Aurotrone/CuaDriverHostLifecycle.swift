@@ -51,9 +51,9 @@ extension CuaDriverHostCoordinator {
     private static func ownedSocketDirectories(
         in applicationSupportURL: URL) -> [CuaDriverSocketDirectory]
     {
-        let AurotroneRoot = applicationSupportURL.appendingPathComponent("Aurotrone", isDirectory: true)
-        let root = AurotroneRoot.appendingPathComponent("cua", isDirectory: true)
-        for ancestor in [applicationSupportURL, AurotroneRoot, root] {
+        let openAuroRoot = applicationSupportURL.appendingPathComponent("Aurotrone", isDirectory: true)
+        let root = openAuroRoot.appendingPathComponent("cua", isDirectory: true)
+        for ancestor in [applicationSupportURL, openAuroRoot, root] {
             var status = stat()
             guard lstat(ancestor.path, &status) == 0,
                   status.st_mode & mode_t(S_IFMT) == mode_t(S_IFDIR),

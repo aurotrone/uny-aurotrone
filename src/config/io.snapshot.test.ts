@@ -7,7 +7,7 @@ import * as channelPresence from "../plugins/channel-presence-policy.js";
 import * as pluginIndexState from "../plugins/installed-plugin-index-record-state.js";
 import * as manifestRegistry from "../plugins/manifest-registry.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { createConfigIoContext } from "./io.context.js";
 import { createConfigIO } from "./io.factory.js";
@@ -29,14 +29,14 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
   vi.restoreAllMocks();
   clearPluginMetadataLifecycleCaches();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 function fixture(
   config?: unknown,
   options: { root?: string; configPath?: string; pluginValidation?: "core-only" | "full" } = {},
 ) {
-  const root = options.root ?? tempDirs.make("o-config-snapshot-");
+  const root = options.root ?? tempDirs.make("aurotrone-config-snapshot-");
   const configPath = options.configPath ?? path.join(root, "aurotrone.json");
   if (config !== undefined) {
     fs.writeFileSync(configPath, JSON.stringify(config));
@@ -53,7 +53,7 @@ function fixture(
 it.skipIf(process.platform === "win32")(
   "reads captured root bytes with relative includes without following the live config alias",
   async () => {
-    const root = tempDirs.make("o-captured-config-");
+    const root = tempDirs.make("aurotrone-captured-config-");
     const context = fixture(undefined, { root });
     fs.symlinkSync(path.join(root, "missing-live-config.json"), context.configPath);
     fs.writeFileSync(path.join(root, "settings.json5"), '{ gateway: { mode: "local" } }');
@@ -101,7 +101,7 @@ it.each(["file", "includes", "validate"])("keeps %s errors private", async (phas
 it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
   "retains an inaccessible config parent as a read failure rather than a missing config",
   async () => {
-    const root = tempDirs.make("o-config-inaccessible-parent-");
+    const root = tempDirs.make("aurotrone-config-inaccessible-parent-");
     const parent = path.join(root, "restricted");
     fs.mkdirSync(parent);
     const configPath = path.join(parent, "aurotrone.json");

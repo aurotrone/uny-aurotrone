@@ -47,42 +47,42 @@ import { migrateDaemonRuntimePins } from "../infra/state-migrations.daemon-runti
 import { createUpdateDoctorDatabaseWriteCapture } from "../infra/update-doctor-result.js";
 import { createUpdateRunAsync, recordUpdateRunStepAsync } from "../infra/update-run-write.async.js";
 import { stateNativeProcessEntrypoints } from "./native-process-runtime.test-support.js";
-import { repairOAgentDatabasePaths } from "./o-agent-db-path-repair.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { stateEngineSchema } from "./o-state-db-engine.js";
+import { repairAurotroneAgentDatabasePaths } from "./aurotrone-agent-db-path-repair.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { stateEngineSchema } from "./aurotrone-state-db-engine.js";
 import {
-  executeExistingOStateRead,
-  withExistingOStateDatabaseReadOnly,
-  withOStateDatabaseReadSnapshot,
-} from "./o-state-db-readonly.js";
+  executeExistingAurotroneStateRead,
+  withExistingAurotroneStateDatabaseReadOnly,
+  withAurotroneStateDatabaseReadSnapshot,
+} from "./aurotrone-state-db-readonly.js";
 import {
   ensureGitHubPublicationSchema,
   ensurePersonalGitHubPublicationSchema,
   ensureRepositoryGitHubPublicationSchema,
   ensureAgentDeletionJournalPhaseSchema,
-} from "./o-state-db-schema-additive.js";
-import { withLegacyPublicationDraft } from "./o-state-db-schema-v28-publication.js";
-import { TEMPLATE_STATE_TABLE_RENAMES } from "./o-state-db-schema-v36-template-names.js";
+} from "./aurotrone-state-db-schema-additive.js";
+import { withLegacyPublicationDraft } from "./aurotrone-state-db-schema-v28-publication.js";
+import { TEMPLATE_STATE_TABLE_RENAMES } from "./aurotrone-state-db-schema-v36-template-names.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-  repairOStateDatabaseIndexesForDoctor,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseIndexesForDoctor,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 import {
   cleanupPostgresStateFixture,
   installPostgresStateFixture,
   readPostgresStateFixtureArtifacts as readStateArtifacts,
-} from "./o-state-db.postgres-fixture.test-support.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
-import { executeOStateWorker } from "./o-state-worker-store.js";
+} from "./aurotrone-state-db.postgres-fixture.test-support.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
+import { executeAurotroneStateWorker } from "./aurotrone-state-worker-store.js";
 import { statePostgresRuntime } from "./postgres-schema.generated/runtime.js";
 import { ensureUserBackgroundSchema } from "./user-background.store.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 type Result = { namespace: string; admissionId: string; catalogReads: number; threadId: number };
@@ -204,7 +204,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
       const runId = "00000000-0000-4000-8000-000000000001";
       const write = (value: string) =>
         writer === "shared-state"
-          ? executeOStateWorker(captureOStateWorkerContext(options), {
+          ? executeAurotroneStateWorker(captureAurotroneStateWorkerContext(options), {
               type: "machineState.write",
               input: { key: "reconnect.fixture", value },
             })
@@ -222,13 +222,13 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
         ).rows;
       try {
         namespace = withEngineStoreAdmission(
-          () => getPostgresPhysicalFacts(openOStateDatabase(options).db)?.namespace,
+          () => getPostgresPhysicalFacts(openAurotroneStateDatabase(options).db)?.namespace,
         );
         expect(namespace).toBeDefined();
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         let prior: Awaited<ReturnType<typeof backends>> = [];
         if (writer === "update-bookkeeping") {
-          await executeOStateWorker(captureOStateWorkerContext(options), {
+          await executeAurotroneStateWorker(captureAurotroneStateWorkerContext(options), {
             type: "machineState.write",
             input: { key: "reconnect.primary", value: "retained" },
           });
@@ -283,7 +283,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
         await write("recovered");
         expect(await read()).toBe("recovered");
       } finally {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         await cleanupPostgresStateFixture(client, pathname, namespace);
       }
     },
@@ -301,7 +301,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
     const laterId = "worker-\u{10000}";
     const firstId = "worker-\ue000";
     try {
-      const database = withEngineStoreAdmission(() => openOStateDatabase(options));
+      const database = withEngineStoreAdmission(() => openAurotroneStateDatabase(options));
       namespace = getPostgresPhysicalFacts(database.db)?.namespace;
       expect(namespace).toBeDefined();
       let store = await createWorkerEnvironmentStore({ database, now: () => 1_000 });
@@ -317,7 +317,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
       }
       await store.close();
       withEngineStoreAdmission(() =>
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           ({ db }) => {
             db.prepare(`INSERT INTO worker_session_placements (
               session_id, agent_id, session_key, state, environment_id, recovery_error,
@@ -340,7 +340,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
         (await client.query(`SELECT environment_id FROM "${namespace}".worker_environments`)).rows,
       ).toEqual([{ environment_id: referencedId }]);
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await cleanupPostgresStateFixture(client, pathname, namespace);
     }
   });
@@ -348,7 +348,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
   it("retains one discovery generation across awaited, nested and native reads", async () => {
     const directory = tempDirs.make("state-composite-snapshot-postgres-");
     const env = { ...process.env, AUROTRONE_STATE_DIR: directory };
-    const pathname = resolveOStateSqlitePath(env);
+    const pathname = resolveAurotroneStateSqlitePath(env);
     const options = { path: pathname, env };
     installPostgresStateFixture(connection!, "state_composite_snapshot");
     const writer = new pg.Client({ connectionString: connection });
@@ -357,7 +357,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
     const stateKey = "discovery.generation";
     const read = async (current = false) =>
       (
-        await executeExistingOStateRead(
+        await executeExistingAurotroneStateRead(
           options,
           { type: "tui.lastSession.read", stateKey },
           { current },
@@ -365,7 +365,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
       )?.row?.value_json;
     try {
       namespace = withEngineStoreAdmission(() =>
-        runOStateWriteTransaction(({ db }) => {
+        runAurotroneStateWriteTransaction(({ db }) => {
           db.prepare("INSERT INTO config_machine_state VALUES (?, ?, ?)").run(
             stateKey,
             "before",
@@ -375,18 +375,18 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
         }, options),
       );
       const artifacts = readStateArtifacts(directory, pathname);
-      await withOStateDatabaseReadSnapshot(async () => {
+      await withAurotroneStateDatabaseReadSnapshot(async () => {
         expect(await read()).toBe("before");
         await writer.query(
           `UPDATE "${namespace}".config_machine_state SET value_json = $1 WHERE state_key = $2`,
           ["after", stateKey],
         );
         expect(await read()).toBe("before");
-        await withOStateDatabaseReadSnapshot(async () => {
+        await withAurotroneStateDatabaseReadSnapshot(async () => {
           expect(await read()).toBe("before");
           expect(
             withEngineStoreAdmission(() =>
-              withExistingOStateDatabaseReadOnly(
+              withExistingAurotroneStateDatabaseReadOnly(
                 ({ db }) =>
                   db
                     .prepare("SELECT value_json FROM config_machine_state WHERE state_key = ?")
@@ -401,7 +401,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
       expect(await read()).toBe("after");
       expect(readStateArtifacts(directory, pathname)).toEqual(artifacts);
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await cleanupPostgresStateFixture(writer, pathname, namespace);
     }
   });
@@ -416,15 +416,15 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
     let namespace: string | undefined;
     try {
       namespace = withEngineStoreAdmission(
-        () => getPostgresPhysicalFacts(openOStateDatabase(options).db)?.namespace,
+        () => getPostgresPhysicalFacts(openAurotroneStateDatabase(options).db)?.namespace,
       );
       expect(namespace).toBeDefined();
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       retireSqliteDatabaseAdmissionForPath(pathname);
       using writer = openNodeSqliteDatabase(pathname);
       writer.exec("BEGIN IMMEDIATE");
       try {
-        const read = await executeExistingOStateRead(
+        const read = await executeExistingAurotroneStateRead(
           options,
           { type: "agentDatabaseRegistry.read" },
           { current: true },
@@ -434,7 +434,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
         writer.exec("ROLLBACK");
       }
     } finally {
-      await closeOStateDatabaseByPathAsync(pathname);
+      await closeAurotroneStateDatabaseByPathAsync(pathname);
       await cleanupPostgresStateFixture(client, pathname, namespace);
     }
   });
@@ -443,8 +443,8 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
     const directory = tempDirs.make("state-doctor-postgres-");
     const env = { ...process.env, AUROTRONE_STATE_DIR: directory };
     const options = { env };
-    const pathname = resolveOStateSqlitePath(env);
-    const ordinary = path.join(directory, "agents", "main", "agent", "o-agent.sqlite");
+    const pathname = resolveAurotroneStateSqlitePath(env);
+    const ordinary = path.join(directory, "agents", "main", "agent", "aurotrone-agent.sqlite");
     const sentinel = path.join(directory, "(multiple).sqlite");
     const client = new pg.Client({ connectionString: connection });
     await client.connect();
@@ -459,7 +459,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
     };
     try {
       namespace = withEngineStoreAdmission(() =>
-        runOStateWriteTransaction(({ db }) => {
+        runAurotroneStateWriteTransaction(({ db }) => {
           ensureAgentDeletionJournalPhaseSchema(db);
           db.prepare(`INSERT INTO agent_deletion_journal
             (agent_id, operation_id, agent_dir, workspace_dir, sessions_dir, created_at)
@@ -477,7 +477,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
       await expect(inspectJournal()).resolves.toBeUndefined();
       expect(
         withEngineStoreAdmission(() =>
-          runOStateWriteTransaction(repairOAgentDatabasePaths, options),
+          runAurotroneStateWriteTransaction(repairAurotroneAgentDatabasePaths, options),
         ),
       ).toEqual({ repaired: 0, warnings: [] });
 
@@ -489,7 +489,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
       const registrations = await client.query(`SELECT * FROM "${namespace}".agent_databases`);
       expect(() =>
         withEngineStoreAdmission(() =>
-          runOStateWriteTransaction(repairOAgentDatabasePaths, options),
+          runAurotroneStateWriteTransaction(repairAurotroneAgentDatabasePaths, options),
         ),
       ).toThrow("PostgreSQL cannot use SQLite repair");
       expect(fs.readFileSync(sentinel, "utf8")).toBe("preserved native repair candidate");
@@ -508,7 +508,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
       expect(fs.readFileSync(pathname)).toEqual(anchorBytes);
       expect(fs.existsSync(path.join(directory, "agents"))).toBe(false);
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       await cleanupPostgresStateFixture(client, pathname, namespace);
     }
   });
@@ -523,7 +523,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
     "migrates version $previousVersion through $mode while preserving heads, leases, lazy fragments and publication intent",
     async ({ previousVersion, mode }) => {
       const directory = tempDirs.make("state-layout-postgres-");
-      const pathname = path.join(directory, "state", "o.sqlite");
+      const pathname = path.join(directory, "state", "aurotrone.sqlite");
       const env = {
         ...process.env,
         AUROTRONE_STATE_DIR: directory,
@@ -540,7 +540,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
       let namespace: string | undefined;
       try {
         const facts = withEngineStoreAdmission(() =>
-          runOStateWriteTransaction(({ db }) => {
+          runAurotroneStateWriteTransaction(({ db }) => {
             ensureUserBackgroundSchema(options);
             ensureGitHubPublicationSchema(db);
             ensurePersonalGitHubPublicationSchema(db);
@@ -573,7 +573,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
           AND tablename IN ('acp_replay_events', 'skill_usage', 'state_leases') ORDER BY indexname`,
           [namespace],
         );
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
         retireSqliteDatabaseAdmissionForPath(pathname);
         await client.query(`BEGIN; SET LOCAL search_path TO "${namespace}";`);
         await restoreEmptyPredecessorTables(client, previousVersion);
@@ -588,7 +588,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
         UPDATE schema_meta SET schema_version = ${previousVersion};
         UPDATE config_machine_state SET value_json = '${previousVersion}'
           WHERE state_key = 'state.schema.contentVersion';
-        UPDATE o_schema_meta
+        UPDATE aurotrone_schema_meta
           SET version = ${previousVersion}, fingerprint = NULL, ddl_hash = NULL, server_major = NULL;
         COMMIT;`);
         const retainedPublication = await client.query(
@@ -646,7 +646,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
               );
               await capture.admit();
               const result = await capture.run(() =>
-                repairOStateDatabaseIndexesForDoctor(options),
+                repairAurotroneStateDatabaseIndexesForDoctor(options),
               );
               await capture.settle();
               expect(capture.receipt?.unchanged).toBe(true);
@@ -686,7 +686,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
           await lock!.release();
         }
         withEngineStoreAdmission(() => {
-          const upgraded = openOStateDatabase(options);
+          const upgraded = openAurotroneStateDatabase(options);
           for (const table of [
             "github_publication_requests",
             "github_personal_publication_requests",
@@ -712,7 +712,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
           expect(
             upgraded.db
               .prepare(
-                "SELECT version, fingerprint, ddl_hash, server_major FROM o_schema_meta",
+                "SELECT version, fingerprint, ddl_hash, server_major FROM aurotrone_schema_meta",
               )
               .get(),
           ).toEqual({
@@ -752,16 +752,16 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
         expect(
           (await client.query(`SELECT * FROM "${namespace}".user_background_images`)).rows,
         ).toEqual([]);
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
         retireSqliteDatabaseAdmissionForPath(pathname);
         withEngineStoreAdmission(() => {
-          const reopened = openOStateDatabase(options);
+          const reopened = openAurotroneStateDatabase(options);
           expect(getPostgresPhysicalFacts(reopened.db)?.version).toBe(
             AUROTRONE_STATE_SCHEMA_VERSION,
           );
         });
       } finally {
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
         await cleanupPostgresStateFixture(client, pathname, namespace);
       }
     },
@@ -769,7 +769,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
 
   it("bootstraps, migrates authority metadata, retains lazy fragments, reuses admission and closes paired handles", async () => {
     const directory = tempDirs.make("state-postgres-");
-    const pathname = path.join(directory, "state", "o.sqlite");
+    const pathname = path.join(directory, "state", "aurotrone.sqlite");
     fs.mkdirSync(path.dirname(pathname), { recursive: true });
     const env = {
       ...process.env,
@@ -784,10 +784,10 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
       const anchor = openNodeSqliteDatabase(pathname);
       admitSqliteSchema(anchor);
       const url = resolveRuntimeWorkerUrl(stateNativeProcessEntrypoints.postgresStateDatabase);
-      const previous = getEnvironmentData("o.test.state.connection");
+      const previous = getEnvironmentData("aurotrone.test.state.connection");
       let worker: Worker;
       try {
-        setEnvironmentData("o.test.state.connection", connection);
+        setEnvironmentData("aurotrone.test.state.connection", connection);
         worker = createConformanceWorker(
           url,
           {
@@ -799,7 +799,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
           { connection: connection! },
         );
       } finally {
-        setEnvironmentData("o.test.state.connection", previous);
+        setEnvironmentData("aurotrone.test.state.connection", previous);
       }
       try {
         return await conformanceWorkerResult<Result>(worker, "State");
@@ -824,7 +824,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
         ${statePostgresRuntime.clientCredentialSource.sql}
         ${legacyIndexOrderingSql}
         ${legacyWriteIndexesSql}
-        UPDATE o_schema_meta
+        UPDATE aurotrone_schema_meta
           SET version = 24, fingerprint = NULL, ddl_hash = NULL, server_major = NULL
           WHERE store = 'state';
         UPDATE schema_meta SET schema_version = 24 WHERE meta_key = 'primary';
@@ -841,7 +841,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
       expect(
         (
           await client.query(
-            "SELECT version::int AS version FROM o_schema_meta WHERE store = 'state'",
+            "SELECT version::int AS version FROM aurotrone_schema_meta WHERE store = 'state'",
           )
         ).rows,
       ).toEqual([{ version: AUROTRONE_STATE_SCHEMA_VERSION }]);
@@ -859,10 +859,10 @@ describe.skipIf(!connection)("PostgreSQL shared-state owner", () => {
         const anchor = openNodeSqliteDatabase(pathname);
         try {
           const present = anchor
-            .prepare("SELECT 1 FROM sqlite_master WHERE name = 'o_engine_anchor'")
+            .prepare("SELECT 1 FROM sqlite_master WHERE name = 'aurotrone_engine_anchor'")
             .get();
           const value = present
-            ? anchor.prepare("SELECT schema FROM o_engine_anchor").get()?.schema
+            ? anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get()?.schema
             : undefined;
           if (typeof value === "string") {
             namespace = value;
@@ -890,7 +890,7 @@ describe.skipIf(!connection)("PostgreSQL local runtime pins", () => {
     env = { ...process.env, AUROTRONE_STATE_DIR: directories.make("pin-postgres-") };
     installPostgresStateFixture(connection!, "pin_conformance");
     namespace = withEngineStoreAdmission(() =>
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db }) => {
           const facts = getPostgresPhysicalFacts(db);
           if (!facts) {
@@ -904,7 +904,7 @@ describe.skipIf(!connection)("PostgreSQL local runtime pins", () => {
   });
 
   afterAll(async () => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     resetDatabaseEngineSelectionForTest();
     try {
       if (namespace) {
@@ -917,7 +917,7 @@ describe.skipIf(!connection)("PostgreSQL local runtime pins", () => {
 
   it("keeps status, install and update intent local without accessing PostgreSQL pins", async () => {
     const statements: { engine: string; sql: string }[] = [];
-    const observation = channel("o.database.statement");
+    const observation = channel("aurotrone.database.statement");
     const observe = (event: unknown) => {
       if (
         event &&
@@ -933,7 +933,7 @@ describe.skipIf(!connection)("PostgreSQL local runtime pins", () => {
     observation.subscribe(observe);
     try {
       withEngineStoreAdmission(() =>
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           ({ db }) =>
             db
               .prepare("SELECT state_key FROM config_machine_state WHERE state_key = ?")
@@ -950,7 +950,7 @@ describe.skipIf(!connection)("PostgreSQL local runtime pins", () => {
 
       const scope = { kind: "gateway" as const, env };
       const pin = { runtime: "node" as const, path: "/runtime tools/node" };
-      const command = { programArguments: [pin.path, "/app/o.mjs", "gateway"] };
+      const command = { programArguments: [pin.path, "/app/aurotrone.mjs", "gateway"] };
       expect(readDaemonRuntimePinMigrationPending(env)).toBe(false);
       expect(readDaemonRuntimePin(scope, command).stored).toBe(false);
       expect(

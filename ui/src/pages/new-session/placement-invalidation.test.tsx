@@ -112,7 +112,7 @@ function notificationFixture(surface: "web" | "native") {
     }
   });
   if (surface === "native") {
-    vi.stubGlobal("webkit", { messageHandlers: { oNotifications: { postMessage } } });
+    vi.stubGlobal("webkit", { messageHandlers: { aurotroneNotifications: { postMessage } } });
     vi.stubGlobal("__AUROTRONE_NATIVE_NOTIFICATIONS__", { permission: "notDetermined", test: null });
   }
   const nativeNotifications = surface === "native" ? createNativeNotificationsCapability() : null;

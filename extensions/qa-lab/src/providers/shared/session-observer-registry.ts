@@ -1,4 +1,4 @@
-export const QA_SESSION_OBSERVER_HEADER = "x-o-qa-session-observer";
+export const QA_SESSION_OBSERVER_HEADER = "x-aurotrone-qa-session-observer";
 
 const sessionObservers = new Map<string, string>();
 

@@ -7,7 +7,7 @@ import {
 } from "@aurotrone/ai/transports";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { resolveProviderThinkingLevel, type ThinkLevel } from "../auto-reply/thinking.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasInternalDiagnosticEventListeners } from "../infra/diagnostic-event-listener-presence.js";
 import { areDiagnosticsEnabledForProcess } from "../infra/diagnostic-events.js";
 import {
@@ -63,7 +63,7 @@ type PreparedCompletionParams = {
   model: Model;
   auth: ResolvedProviderAuth;
   context: Parameters<typeof completeSimple>[1];
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   options?: SimpleCompletionModelOptions;
 };
 

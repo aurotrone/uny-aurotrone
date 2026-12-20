@@ -1,15 +1,15 @@
-import type { EngineConnection } from "o/plugin-sdk/database-engine-worker-runtime";
+import type { EngineConnection } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
 import {
   encodeMemoryEmbedding,
   type MemoryChunk,
   type MemoryEntryProvenance,
   type MemorySource,
-} from "o/plugin-sdk/memory-core-host-engine-indexing";
-import { isPostgresSqlConnection } from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-indexing";
+import { isPostgresSqlConnection } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
   executeSqliteQuerySync,
   getNodeSqliteKysely,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 
 export type IndexedMemoryChunk = MemoryChunk & {
   importance: number | null;

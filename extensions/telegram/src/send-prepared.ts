@@ -1,8 +1,8 @@
 import type { InputFile } from "grammy";
 import type { InlineKeyboardMarkup, Message, MessageEntity } from "grammy/types";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { createChannelApiRetryRunner } from "o/plugin-sdk/retry-runtime";
-import { logVerbose, type RuntimeEnv } from "o/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { createChannelApiRetryRunner } from "aurotrone/plugin-sdk/retry-runtime";
+import { logVerbose, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
 import { runAuthorizedTelegramRequest } from "./account-throttler.js";
 import { withTelegramApiErrorLogging } from "./api-logging.js";
 import {

@@ -115,7 +115,7 @@ merge_outcome_repo_identity() {
 merge_outcome_init() {
   local pr="$1" authority identities
   is_canonical_pr_number "$pr" || return 1
-  MERGE_OUTCOME_REF="refs/o/pr-merge-outcomes/$pr"
+  MERGE_OUTCOME_REF="refs/aurotrone/pr-merge-outcomes/$pr"
   pr_observe "$pr" || return 1
   MERGE_ENTRY_OBSERVATION="$PR_OBSERVATION"
   authority=$(printf '%s\n' "$MERGE_ENTRY_OBSERVATION" | jq -ce '.baseRepository' |
@@ -190,7 +190,7 @@ merge_retention_transition() {
 merge_outcome_load_local() {
   local pr="$1" expected_repo="${2:-null}"
   is_canonical_pr_number "$pr" || return 1
-  MERGE_OUTCOME_REF="refs/o/pr-merge-outcomes/$pr"
+  MERGE_OUTCOME_REF="refs/aurotrone/pr-merge-outcomes/$pr"
   MERGE_OUTCOME_OID=""
   MERGE_OUTCOME_RECORD=""
   if GIT_NO_LAZY_FETCH=1 pr_git symbolic-ref -q "$MERGE_OUTCOME_REF" >/dev/null 2>&1; then
@@ -248,7 +248,7 @@ merge_outcome_load_local() {
             .nativeHead == $record.localHead and (.nativeTree | oid) and
             (.nativeIdentity | type == "string" and test("^[0-9]+:[0-9]+$")) and
             (.binding | keys == ["oid","ref"] and (.oid | oid) and
-              .ref == ("refs/o/pr-workflow-bindings/" + ($record.pr | tostring))) and
+              .ref == ("refs/aurotrone/pr-workflow-bindings/" + ($record.pr | tostring))) and
             (.localRefs | keys == ["pr-\($record.pr)","pr-\($record.pr)-prep","temp/pr-\($record.pr)"] and
               all(.[]; . == null or oid)) and
             (.remote | keys == ["head","protection","ref","repository"] and .head == $record.head and
@@ -556,7 +556,7 @@ merge_outcome_fork_refusal_guidance() {
 merge_outcome_verify_fork_intent() {
   local record="$1" pr="$2" attempt="$3" proof="$4" version=1 head resources reader=retention-select
   [ -n "$proof" ] || version=2
-  [ "$MERGE_OUTCOME_REF" = "refs/o/pr-merge-outcomes/$pr" ] &&
+  [ "$MERGE_OUTCOME_REF" = "refs/aurotrone/pr-merge-outcomes/$pr" ] &&
     head=$(jq -er --argjson pr "$pr" --arg attempt "$attempt" --argjson version "$version" --argjson entry "$MERGE_ENTRY_OBSERVATION" '
       select($entry.isCrossRepository == true and .pr == $pr and .head == $entry.headRefOid and
         .version == $version and .phase == "intent" and .accepted == false and .attempt == $attempt and
@@ -1633,7 +1633,7 @@ merge_outcome_cancel_auto() {
 merge_outcome_find_comment() {
   local pr="$1" comments marker matches
   MERGE_COMPLETION_COMMENT_URL=""
-  marker="<!-- o-merge:$(printf '%s\n' "$MERGE_OUTCOME_RECORD" | jq -r .attempt) -->"
+  marker="<!-- aurotrone-merge:$(printf '%s\n' "$MERGE_OUTCOME_RECORD" | jq -r .attempt) -->"
   comments=$(pr_gh_plain issue-comments "$MERGE_REPO_NAME" "$MERGE_REPO_HOST" "$pr") || return 1
   matches=$(printf '%s\n' "$comments" | jq -ce --arg marker "$marker" \
     '[.[][] | select(.body | contains($marker))] | if length <= 1 then . else error("ambiguous completion marker") end') || return 1
@@ -1709,7 +1709,7 @@ merge_outcome_comment_body() {
 
 merge_outcome_post_comment() {
   local pr="$1" body="$2" response comment_status=0
-  body+=$'\n\n'"<!-- o-merge:$(printf '%s\n' "$MERGE_OUTCOME_RECORD" | jq -r .attempt) -->"
+  body+=$'\n\n'"<!-- aurotrone-merge:$(printf '%s\n' "$MERGE_OUTCOME_RECORD" | jq -r .attempt) -->"
   # Persist intent before POST: an interrupted or lost reply is lookup-only on recovery.
   merge_outcome_write "$(printf '%s\n' "$MERGE_OUTCOME_RECORD" | jq -c '.phase="commenting"')" || return 1
   # Use the successful receipt observation's transport. Never replay a lost write
@@ -1801,7 +1801,7 @@ merge_retention_resources() {
   native_identity=$(pr_worktree_state "$path" | jq -er .identity) || return 1
   native_head=$(pr_git -C "$path" rev-parse HEAD) || return 1
   native_tree=$(pr_git -C "$path" rev-parse HEAD^{tree}) || return 1
-  binding=$(pr_git rev-parse --verify "refs/o/pr-workflow-bindings/$pr") || return 1
+  binding=$(pr_git rev-parse --verify "refs/aurotrone/pr-workflow-bindings/$pr") || return 1
   for branch in "pr-$pr" "pr-$pr-prep" "temp/pr-$pr"; do
     status=0
     oid=""
@@ -1813,7 +1813,7 @@ merge_retention_resources() {
   remote=$(merge_rest "${3:-retention}" "$pr" "$head") || return 1
   merge_outcome_matches_acquired_head "$remote" || { merge_outcome_stop "retention no longer matches the acquired PR head repository or ref"; return 1; }
   jq -cn --argjson remote "$remote" --argjson refs "$refs" --arg head "$native_head" --arg tree "$native_tree" \
-    --arg identity "$native_identity" --arg binding "$binding" --arg ref "refs/o/pr-workflow-bindings/$pr" \
+    --arg identity "$native_identity" --arg binding "$binding" --arg ref "refs/aurotrone/pr-workflow-bindings/$pr" \
     '{remote:($remote | del(.repositoryNodeId)),localRefs:$refs,nativeHead:$head,nativeTree:$tree,nativeIdentity:$identity,binding:{ref:$ref,oid:$binding}}'
 }
 
@@ -1957,7 +1957,7 @@ merge_outcome_print_cleanup_guidance() {
   echo "After checking ownership and releasing the checkout's session cwd, run from the persistent checkout with a qualified wrapper."
   echo "Replace the placeholder path with its absolute path. See contributing/reference/scripts/merge-recovery.md#delayed-completion."
   printf '/path/to/qualified-checkout/scripts/pr gc --pr %s &&\n' "$pr"
-  printf '%s\n' "  pr_cleanup_outcome=\$(git rev-parse --verify refs/o/pr-merge-outcomes/$pr) &&"
+  printf '%s\n' "  pr_cleanup_outcome=\$(git rev-parse --verify refs/aurotrone/pr-merge-outcomes/$pr) &&"
   printf '%s\n' "  /path/to/qualified-checkout/scripts/pr merge-complete $pr \"\$pr_cleanup_outcome\" --confirmed-operator-completion"
 }
 

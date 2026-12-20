@@ -1,7 +1,7 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
-import { danger, logVerbose, type RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { enqueueRoutedSystemEvent } from "o/plugin-sdk/system-event-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { danger, logVerbose, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { enqueueRoutedSystemEvent } from "aurotrone/plugin-sdk/system-event-runtime";
 import {
   ChannelType,
   type Client,
@@ -29,7 +29,7 @@ type DiscordReactionEvent = ListenerDataByEvent[GatewayDispatchEvents.MessageRea
 
 type DiscordReactionListenerParams = {
   readPolicy?: DiscordLivePolicyReader;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   runtime: RuntimeEnv;
   logger: DiscordListenerLogger;
   onEvent?: () => void;

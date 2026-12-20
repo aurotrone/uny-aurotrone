@@ -41,7 +41,7 @@ const failure = (file: string, tests: string[] = [], classification = "new") => 
   reason: "Matching main job passed",
 });
 const file = "src/gateway/server.sessions.abort-authorization.test.ts";
-const repo = "o/o";
+const repo = "aurotrone/aurotrone";
 const job = (id: number, name: string, conclusion = "failure", checkRun?: number) => ({
   id,
   name,
@@ -79,7 +79,7 @@ function failureApi(
 it.each(["modern", "legacy"])(
   "reads current failures and colored logs through the CLI (%s)",
   (mode) => {
-    const directory = tempDirs.make("o-ci-failures-");
+    const directory = tempDirs.make("aurotrone-ci-failures-");
     const executable = path.join(directory, "gh");
     writeFileSync(
       executable,
@@ -185,7 +185,7 @@ it("replays annotated failures when oversized logs are unavailable outside CI", 
       if (args[1] === "--help") {
         return "--allow-escape-sequences";
       }
-      if (args[1] === "repos/o/o/actions/runs/100") {
+      if (args[1] === "repos/aurotrone/aurotrone/actions/runs/100") {
         return JSON.stringify(run);
       }
       if (args[1] === `repos/${repo}/check-runs/501/annotations?per_page=100&page=1`) {
@@ -197,7 +197,7 @@ it("replays annotated failures when oversized logs are unavailable outside CI", 
           },
         ]);
       }
-      const result = await api(args[1]!.replace(/^repos\/o\/o/, ""));
+      const result = await api(args[1]!.replace(/^repos\/aurotrone\/aurotrone/, ""));
       return typeof result === "string" ? result : JSON.stringify(result);
     },
   }));
@@ -337,7 +337,7 @@ it("shares classifier evidence, excludes control jobs, and explains non-Vitest f
     steppedJob(2, "check-docs"),
     steppedJob(3, "custom-e2e", "timed_out"),
     steppedJob(4, "pr-failure-report"),
-    steppedJob(5, "o/ci-gate"),
+    steppedJob(5, "aurotrone/ci-gate"),
     steppedJob(6, "checks-node-old"),
   ];
   const main = {

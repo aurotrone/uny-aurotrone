@@ -99,7 +99,7 @@ function createClient() {
           rpcSetVersion: WORKER_RPC_SET_VERSION,
           handshake: {
             bundleHash: "a".repeat(64),
-            oVersion: "test",
+            aurotroneVersion: "test",
             protocolFeatures: [...WORKER_PROTOCOL_FEATURES],
           },
           sessionId: "session-1",

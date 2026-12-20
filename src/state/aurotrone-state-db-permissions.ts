@@ -17,7 +17,7 @@ import { hasErrnoCode } from "../infra/errno.js";
 import { applyPrivateModeSync, applyPrivateModeToFdSync } from "../infra/private-mode.js";
 import { resolveSqliteDatabaseFilePaths } from "../infra/sqlite-files.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 
 const AUROTRONE_STATE_DIR_MODE = 0o700;
 const AUROTRONE_STATE_FILE_MODE = 0o600;
@@ -255,7 +255,7 @@ export function restorePrivateStateStoreModes(env: NodeJS.ProcessEnv): void {
 
 function resolveStatePermissionDirectory(pathname: string, env: NodeJS.ProcessEnv) {
   const dir = path.dirname(pathname);
-  const defaultPath = resolveOStateSqlitePath(env);
+  const defaultPath = resolveAurotroneStateSqlitePath(env);
   const isDefaultStateDatabase = path.resolve(pathname) === path.resolve(defaultPath);
   if (isDefaultStateDatabase && dir !== path.dirname(defaultPath)) {
     throw new Error(`Aurotrone state database path resolved outside its state dir: ${pathname}`);
@@ -263,7 +263,7 @@ function resolveStatePermissionDirectory(pathname: string, env: NodeJS.ProcessEn
   return { dir, isDefaultStateDatabase };
 }
 
-export function ensureOStatePermissions(
+export function ensureAurotroneStatePermissions(
   pathname: string,
   env: NodeJS.ProcessEnv,
   options: { createDirectory?: boolean } = {},
@@ -289,7 +289,7 @@ export function ensureOStatePermissions(
   }
 }
 
-export function hasOStatePermissionDrift(pathname: string, env: NodeJS.ProcessEnv): boolean {
+export function hasAurotroneStatePermissionDrift(pathname: string, env: NodeJS.ProcessEnv): boolean {
   const { dir, isDefaultStateDatabase } = resolveStatePermissionDirectory(pathname, env);
   const targets: Array<[string, number]> = resolveSqliteDatabaseFilePaths(pathname).map(
     (candidate) => [candidate, AUROTRONE_STATE_FILE_MODE],

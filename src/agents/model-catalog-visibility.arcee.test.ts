@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { projectModelCatalogEntryForRoute } from "./model-catalog-route.js";
 import {
   resolveLogicalModelCatalogEntryState,
@@ -16,7 +16,7 @@ const authored: ModelCatalogEntry = {
   api: "openai-completions",
   baseUrl: "https://openrouter.ai/api/v1",
 };
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   plugins: { allow: ["arcee"] },
   models: {
     mode: "replace",

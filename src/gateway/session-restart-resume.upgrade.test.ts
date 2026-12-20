@@ -9,16 +9,16 @@ import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sqlite-entry.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { loadSessionTranscriptEvents } from "../config/sessions/session-transcript-events.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createContext } from "./server-plugin-in-process-dispatch.test-support.js";
 import { resumeMarkedSessions } from "./session-restart-resume.js";
 
 it.for(["message", "interrupted", "shared-message"] as const)(
   "refuses source-less v2026.11.2 yields while retaining saved results (%s)",
   (source) =>
-    withOTestState(
+    withAurotroneTestState(
       { scenario: "minimal", env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
       async (state) => {
         const storePath =
@@ -30,7 +30,7 @@ it.for(["message", "interrupted", "shared-message"] as const)(
           ...(storePath ? { session: { store: storePath } } : {}),
         };
         setRuntimeConfigSnapshot(cfg);
-        const database = openOAgentDatabase({ agentId: "main", path: storePath });
+        const database = openAurotroneAgentDatabase({ agentId: "main", path: storePath });
         const target = { agentId, sessionKey: `agent:${agentId}:dashboard:stable-root`, storePath };
         const runId = "stable-root-run";
         const childRunId = "stable-child-run";
@@ -53,7 +53,7 @@ it.for(["message", "interrupted", "shared-message"] as const)(
         database.db
           .prepare("UPDATE session_nodes SET entry_json = ? WHERE session_key = ?")
           .run(JSON.stringify(session), target.sessionKey);
-        runOStateWriteTransaction((stateDatabase) =>
+        runAurotroneStateWriteTransaction((stateDatabase) =>
           writeSubagentRunValuesInDatabase(
             stateDatabase,
             [
@@ -153,7 +153,7 @@ it.for(["message", "interrupted", "shared-message"] as const)(
             (event) =>
               isRecord(event) &&
               event.type === "custom_message" &&
-              event.customType === "o.system-note" &&
+              event.customType === "aurotrone.system-note" &&
               event.content ===
                 "Aurotrone did not deliver a background task's result. The original requester's sign-in was not saved, so its permissions cannot be checked. Send a new message to start the task with your current permissions.",
           );

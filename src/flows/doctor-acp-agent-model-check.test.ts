@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { createTestRuntime } from "../commands/test-runtime-config-helpers.js";
-import type { OConfigWithLegacyRoster } from "../config/legacy.roster.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { CORE_HEALTH_CHECKS } from "./doctor-core-checks.js";
 
-type AgentEntry = NonNullable<NonNullable<OConfig["agents"]>["entries"]>[string];
+type AgentEntry = NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>[string];
 const ACP_RUNTIME = {
   type: "acp",
   acp: { agent: "cursor", backend: "acpx" },
@@ -12,7 +12,7 @@ const ACP_RUNTIME = {
 const NATIVE_MODEL = "anthropic/claude-sonnet-4-6";
 const HARNESS_MODEL = "harness-only[context=272k,reasoning=medium,fast=false]";
 
-async function detect(cfg: OConfigWithLegacyRoster) {
+async function detect(cfg: AurotroneConfigWithLegacyRoster) {
   const check = CORE_HEALTH_CHECKS.find((entry) => entry.id === "core/doctor/acp-agent-model");
   if (!check) {
     throw new Error("missing registered ACP agent model check");

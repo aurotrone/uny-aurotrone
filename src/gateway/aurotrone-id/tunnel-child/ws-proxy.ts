@@ -6,7 +6,7 @@ import {
   encodeWsMessage,
   STREAM_RESET,
   type WsRequestHead,
-} from "../../../../packages/o-id-protocol/src/index.js";
+} from "../../../../packages/aurotrone-id-protocol/src/index.js";
 import type { IrohSendStream } from "./addon.js";
 import { FrameReader, writeFrame } from "./frames.js";
 import { responseHeaders } from "./headers.js";

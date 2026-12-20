@@ -5,13 +5,13 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 import { git as repoGit, initGit } from "./mobile-release-git.test-support.js";
 
-const SCRIPT_PATH = "scripts/github/resolve-o-ref.sh";
+const SCRIPT_PATH = "scripts/github/resolve-aurotrone-ref.sh";
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
 let remoteRepo: string;
 let remoteSha: string;
 
 beforeAll(() => {
-  const repo = tempDirs.make("o-ref-remote-");
+  const repo = tempDirs.make("aurotrone-ref-remote-");
   const git = (...args: string[]) => repoGit(repo, ...args);
   initGit(repo, { name: "Test User", email: "test-user" });
   git("commit", "--allow-empty", "-qm", "seed");
@@ -64,7 +64,7 @@ it.each([
 });
 
 it("writes fallback outputs for unresolved refs when a caller supplies an expected SHA", () => {
-  const outputPath = join(tempDirs.make("o-ref-output-"), "github-output.txt");
+  const outputPath = join(tempDirs.make("aurotrone-ref-output-"), "github-output.txt");
   const result = runResolver(remoteRepo, [
     "--ref",
     "missing-ref",
@@ -80,7 +80,7 @@ it("writes fallback outputs for unresolved refs when a caller supplies an expect
 });
 
 it("does not let fallback mode hide remote lookup failures", () => {
-  const missingRemote = join(tempDirs.make("o-ref-missing-"), "missing.git");
+  const missingRemote = join(tempDirs.make("aurotrone-ref-missing-"), "missing.git");
   const result = runResolver(missingRemote, [
     "--ref",
     "missing-ref",

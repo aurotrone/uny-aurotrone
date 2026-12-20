@@ -1,7 +1,7 @@
 import {
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "../state/o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import type { WorkerOperationContext } from "../state/worker-operation-registry.js";
 import { prepareDevicePairingBinding } from "./device-pairing-binding.js";
 import {
@@ -19,7 +19,7 @@ import { deferSqliteWorkerCommitReceipt } from "./sqlite-worker-operation-admiss
 import { getSqliteWorkerStateContext } from "./sqlite-worker-state-context.js";
 
 type DevicePairingMutationContext = {
-  database: OStateDatabase;
+  database: AurotroneStateDatabase;
   recordTokenReplacement: (
     facts: NonNullable<DevicePairingCommitReceipt["tokensReplaced"]>,
   ) => void;
@@ -41,7 +41,7 @@ export function devicePairingMutation<Input, Result>(
 ) {
   return (input: Input, { open }: WorkerOperationContext): Result => {
     const database = open();
-    return runOStateWriteTransaction(
+    return runAurotroneStateWriteTransaction(
       () =>
         withDevicePairingMutationAdmission(() => {
           const snapshot = publishPairing

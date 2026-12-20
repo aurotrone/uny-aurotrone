@@ -6,7 +6,7 @@ import type {
   ChatInputReceipts,
   ChatPendingInputsPage,
 } from "../../../packages/gateway-protocol/src/schema/logs-chat.ts";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.ts";
@@ -78,7 +78,7 @@ async function rpc(page: Page, method: string, params: Record<string, unknown>) 
 }
 
 describe.skipIf(!variant)("Task proof: actual deferred steering custody", () => {
-  let instance: OTestInstance;
+  let instance: AurotroneTestInstance;
   let provider: Awaited<ReturnType<typeof startScrollInferenceFixture>>;
   const suite = createControlUiE2eSuite({
     name: "Mobile deferred steering through a real Gateway",

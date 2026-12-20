@@ -103,7 +103,7 @@ suite.define(() => {
         await gateway.closeLatest(4000, "session subscription recovery failed");
         await gateway.waitForRequest("connect", { after: previousConnects });
         if (navigateAway) {
-          await page.locator('o-app-sidebar [data-navigation-view="online"]').click();
+          await page.locator('aurotrone-app-sidebar [data-navigation-view="online"]').click();
           await expect.poll(() => new URL(page.url()).pathname).toBe("/activity");
         }
         await gateway.resolveDeferred("connect");
@@ -111,10 +111,10 @@ suite.define(() => {
         await gateway.resolveDeferred("sessions.resolve");
 
         if (navigateAway) {
-          await page.locator("o-activity-page").waitFor({ state: "visible" });
+          await page.locator("aurotrone-activity-page").waitFor({ state: "visible" });
         } else {
           await page
-            .locator('o-chat-pane[aria-hidden="false"]')
+            .locator('aurotrone-chat-pane[aria-hidden="false"]')
             .getByText(destinationText, { exact: true })
             .waitFor({ state: "visible" });
         }

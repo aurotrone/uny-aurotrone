@@ -20,7 +20,7 @@ function renderEditor(form: Partial<CronFormState> = {}, props: Partial<CronProp
 }
 
 function picker(container: Element, id: string) {
-  return getElement(container, `o-select-picker:has(#${id})`, HTMLElement);
+  return getElement(container, `aurotrone-select-picker:has(#${id})`, HTMLElement);
 }
 
 function selectSchedule(container: Element, kind: string) {

@@ -2,10 +2,10 @@ import type { DatabaseSync } from "node:sqlite";
 import {
   LEGACY_CANONICAL_VALIDATION_TRIGGER_NAMES,
   LEGACY_ENTRY_VALIDITY_TRIGGERS_SQL,
-} from "./o-agent-schema-history.js";
-import { ensureColumn } from "./o-state-db-schema-helpers.js";
+} from "./aurotrone-agent-schema-history.js";
+import { ensureColumn } from "./aurotrone-state-db-schema-helpers.js";
 
-export { LEGACY_CANONICAL_VALIDATION_TRIGGER_NAMES } from "./o-agent-schema-history.js";
+export { LEGACY_CANONICAL_VALIDATION_TRIGGER_NAMES } from "./aurotrone-agent-schema-history.js";
 
 export function ensureLegacySessionEntryValidityTriggers(db: DatabaseSync): void {
   db.exec(LEGACY_ENTRY_VALIDITY_TRIGGERS_SQL);

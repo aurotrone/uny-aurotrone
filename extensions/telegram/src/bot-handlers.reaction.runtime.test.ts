@@ -1,19 +1,19 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig, TelegramDirectConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig, TelegramDirectConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { getChildLogger } from "o/plugin-sdk/runtime-env";
-import * as runtimeEnv from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { getChildLogger } from "aurotrone/plugin-sdk/runtime-env";
+import * as runtimeEnv from "aurotrone/plugin-sdk/runtime-env";
 import {
   registerSessionBindingAdapter,
   testing as sessionBindingTesting,
-} from "o/plugin-sdk/session-binding-runtime";
-import { peekSystemEventEntries } from "o/plugin-sdk/system-event-runtime";
-import { resetSystemEventsForTest } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/session-binding-runtime";
+import { peekSystemEventEntries } from "aurotrone/plugin-sdk/system-event-runtime";
+import { resetSystemEventsForTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTelegramEventBindings } from "./bot-handlers.event-bindings.js";
 import { createTelegramHandlerAuthorization } from "./bot-handlers.inbound-authorization.js";
@@ -25,21 +25,21 @@ import { setTelegramRuntime } from "./runtime.js";
 
 const FIRE_EMOJI = "\u{1F525}";
 const { enqueueRoutedSystemEvent: enqueueActualSystemEvent } = await vi.importActual<
-  typeof import("o/plugin-sdk/system-event-runtime")
->("o/plugin-sdk/system-event-runtime");
+  typeof import("aurotrone/plugin-sdk/system-event-runtime")
+>("aurotrone/plugin-sdk/system-event-runtime");
 const FORUM_CHAT_ID = -1005678;
 const FORUM_TOPIC_ID = 77;
 const REACTED_MESSAGE_ID = 100;
 
 type ReactionHandler = (ctx: Record<string, unknown>) => Promise<void>;
-type TelegramConfig = NonNullable<NonNullable<OConfig["channels"]>["telegram"]>;
+type TelegramConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["telegram"]>;
 
 const { enqueueRoutedSystemEvent, wasSentByBotMock } = vi.hoisted(() => ({
   enqueueRoutedSystemEvent: vi.fn(),
   wasSentByBotMock: vi.fn<() => boolean | Promise<boolean>>(),
 }));
-vi.mock("o/plugin-sdk/system-event-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/system-event-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/system-event-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/system-event-runtime")>()),
   enqueueRoutedSystemEvent,
 }));
 vi.mock("./sent-message-cache.js", async (importOriginal) => ({
@@ -56,7 +56,7 @@ function buildTelegramConfig({
   ...telegram
 }: {
   topics?: Record<string, { enabled?: boolean; agentId?: string }>;
-} & TelegramConfig = {}): OConfig {
+} & TelegramConfig = {}): AurotroneConfig {
   return makeTelegramConfig({
     dmPolicy: "open",
     allowFrom: ["*"],
@@ -75,7 +75,7 @@ function buildPrivateTopicConfig({
   direct?: Omit<TelegramDirectConfig, "topics" | "requireTopic">;
   requireTopic?: boolean;
   topicEnabled?: boolean;
-} = {}): OConfig {
+} = {}): AurotroneConfig {
   return makeTelegramConfig(
     {
       dmPolicy: "open",
@@ -94,7 +94,7 @@ function buildPrivateTopicConfig({
 }
 
 function registerHandler(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   wasSentByBot: () => boolean | Promise<boolean> = () => true,
 ): ReactionHandler {
   setRuntimeConfigSnapshot(cfg);

@@ -4,7 +4,7 @@ import { normalizeUniqueStringEntries } from "@aurotrone/normalization-core/stri
 import { resolveChannelDmAllowFrom } from "../../../channels/plugins/dm-access.js";
 import { normalizeAnyChannelId } from "../../../channels/registry.js";
 import { GENERATED_BUNDLED_CHANNEL_CONFIG_METADATA } from "../../../config/bundled-channel-config-metadata.generated.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { getDoctorChannelCapabilities } from "../channel-capabilities.js";
 
 const PSEUDO_CHANNEL_KEYS = new Set(["defaults", "modelByChannel", "tools"]);
@@ -116,8 +116,8 @@ function migrateRecord(params: {
   );
 }
 
-export function maybeRepairGroupAllowFromFallback(cfg: OConfig): {
-  config: OConfig;
+export function maybeRepairGroupAllowFromFallback(cfg: AurotroneConfig): {
+  config: AurotroneConfig;
   changes: string[];
 } {
   const channels = asNullableRecord(cfg.channels);

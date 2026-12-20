@@ -133,7 +133,7 @@ posixIt.for(["SIGTERM", "SIGUSR2", "historical-SIGTERM"] as const)(
   { timeout: 60_000 },
   async (stopSignal, { signal }) => {
     const historical = stopSignal === "historical-SIGTERM";
-    const env = createFixtureEnv("o-retained-shutdown-", historical);
+    const env = createFixtureEnv("aurotrone-retained-shutdown-", historical);
     if (historical) {
       fs.writeFileSync(
         env.AUROTRONE_CONFIG_PATH,
@@ -198,14 +198,14 @@ posixIt(
   "exits through the stop watchdog with a borrowed native read and admits a successor",
   { timeout: 60_000 },
   async ({ signal, onTestFailed }) => {
-    const env = createFixtureEnv("o-borrowed-stop-", true);
+    const env = createFixtureEnv("aurotrone-borrowed-stop-", true);
     const script = `
       import assert from "node:assert/strict";
       import { AsyncResource } from "node:async_hooks";
       import { writeSync } from "node:fs";
       import { runGatewayLoop } from ${JSON.stringify(moduleUrl(gatewayDirectStopEntrypoints.runLoop))};
-      import { openOStateDatabase } from ${JSON.stringify(moduleUrl(gatewayDirectStopEntrypoints.stateDatabase))};
-      import { borrowOStateDatabaseForAsyncRead } from ${JSON.stringify(moduleUrl(gatewayDirectStopEntrypoints.stateDatabaseCache))};
+      import { openAurotroneStateDatabase } from ${JSON.stringify(moduleUrl(gatewayDirectStopEntrypoints.stateDatabase))};
+      import { borrowAurotroneStateDatabaseForAsyncRead } from ${JSON.stringify(moduleUrl(gatewayDirectStopEntrypoints.stateDatabaseCache))};
       import { startFinalizationFixtureClock, advanceFinalizationFixtureClock } from ${JSON.stringify(finalizationFixtureClockUrl)};
 
       const trace = (line) => writeSync(1, "process proof: " + line + "\\n");
@@ -228,8 +228,8 @@ posixIt(
         ownsProcessLifecycle: true,
         start: async () => {
           if (!successor) {
-            const database = openOStateDatabase();
-            read = readOwner.runInAsyncScope(() => borrowOStateDatabaseForAsyncRead(database.path));
+            const database = openAurotroneStateDatabase();
+            read = readOwner.runInAsyncScope(() => borrowAurotroneStateDatabaseForAsyncRead(database.path));
             assert(read);
             startFinalizationFixtureClock();
           }
@@ -274,7 +274,7 @@ posixIt(
       "Waiting for 1 active native borrower(s) before retiring Aurotrone state database:",
     );
     expect(predecessor.output.stderr + predecessor.output.stdout).toContain(
-      path.join(env.AUROTRONE_STATE_DIR, "state", "o.sqlite"),
+      path.join(env.AUROTRONE_STATE_DIR, "state", "aurotrone.sqlite"),
     );
     predecessor.child.send("inspect");
     await waitForFixture("process proof: borrow-retained\n", predecessor, signal);

@@ -15,7 +15,7 @@ import { updateRunStepsFromResultStep } from "./update-run-step.js";
 import { normalizeFallbackFailureReason } from "./update-runner-command.js";
 
 it.each(["package-install", "package-verify"])("reports EBUSY from %s", async (operation) => {
-  await withTestDir({ prefix: "o-update-operation-" }, async (base) => {
+  await withTestDir({ prefix: "aurotrone-update-operation-" }, async (base) => {
     const root = path.join(base, "lib", "node_modules");
     const live = path.join(root, "aurotrone");
     await writePackageRoot(live, "1.0.0");
@@ -30,7 +30,7 @@ it.each(["package-install", "package-verify"])("reports EBUSY from %s", async (o
           throw failure;
         }
         await writePackageRoot(
-          path.join(stagedNpmPrefix(step.argv), "lib/node_modules/o"),
+          path.join(stagedNpmPrefix(step.argv), "lib/node_modules/aurotrone"),
           "2.0.0",
         );
         return packageUpdateStepResult(step);

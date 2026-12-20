@@ -127,10 +127,10 @@ async function evictOldestSession(
 }
 
 export const systemAgentHandlers: GatewayRequestHandlers = {
-  "o.setup.welcome": openFirstRunWelcome,
-  "o.setup.welcome.start": startFirstRunWelcome,
-  "o.chat.history": defineValidatedGatewayHandler(
-    "o.chat.history",
+  "aurotrone.setup.welcome": openFirstRunWelcome,
+  "aurotrone.setup.welcome.start": startFirstRunWelcome,
+  "aurotrone.chat.history": defineValidatedGatewayHandler(
+    "aurotrone.chat.history",
     validateSystemAgentChatHistoryParams,
     async (options) => {
       const { params, respond } = options;
@@ -143,16 +143,16 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
       respond(true, { turns }, undefined);
     },
   ),
-  "o.setup.detect": defineValidatedGatewayHandler(
-    "o.setup.detect",
+  "aurotrone.setup.detect": defineValidatedGatewayHandler(
+    "aurotrone.setup.detect",
     validateSystemAgentSetupDetectParams,
     async ({ params, respond }) => {
       const { detectSetupInference } = await import("../../system-agent/setup-inference.js");
       respond(true, await detectSetupInference(params.agentId), undefined);
     },
   ),
-  "o.setup.options": defineValidatedGatewayHandler(
-    "o.setup.options",
+  "aurotrone.setup.options": defineValidatedGatewayHandler(
+    "aurotrone.setup.options",
     validateSystemAgentSetupDetectParams,
     async ({ params, respond }) => {
       const { listManualSetupInferenceDetection } =
@@ -160,8 +160,8 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
       respond(true, await listManualSetupInferenceDetection(params.agentId), undefined);
     },
   ),
-  "o.setup.auto": defineValidatedGatewayHandler(
-    "o.setup.auto",
+  "aurotrone.setup.auto": defineValidatedGatewayHandler(
+    "aurotrone.setup.auto",
     validateSystemAgentSetupAutoParams,
     async ({ context, respond }) => {
       try {
@@ -175,8 +175,8 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
       }
     },
   ),
-  "o.setup.verify": defineValidatedGatewayHandler(
-    "o.setup.verify",
+  "aurotrone.setup.verify": defineValidatedGatewayHandler(
+    "aurotrone.setup.verify",
     validateSystemAgentSetupVerifyParams,
     async ({ params, respond, context }) => {
       await runSystemAgentGatewayTask(async () => {
@@ -189,8 +189,8 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
       });
     },
   ),
-  "o.setup.runtime.start": defineValidatedGatewayHandler(
-    "o.setup.runtime.start",
+  "aurotrone.setup.runtime.start": defineValidatedGatewayHandler(
+    "aurotrone.setup.runtime.start",
     validateSystemAgentSetupRuntimeStartParams,
     async (request) => {
       const { params } = request;
@@ -216,8 +216,8 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
       });
     },
   ),
-  "o.setup.auth.start": defineValidatedGatewayHandler(
-    "o.setup.auth.start",
+  "aurotrone.setup.auth.start": defineValidatedGatewayHandler(
+    "aurotrone.setup.auth.start",
     validateSystemAgentSetupAuthStartParams,
     async (request) => {
       const { sessionId, ...activation } = request.params;
@@ -231,8 +231,8 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
       });
     },
   ),
-  "o.setup.activate.start": defineValidatedGatewayHandler(
-    "o.setup.activate.start",
+  "aurotrone.setup.activate.start": defineValidatedGatewayHandler(
+    "aurotrone.setup.activate.start",
     validateSystemAgentSetupActivateStartParams,
     async (request) => {
       const { sessionId, ...activation } = request.params;
@@ -244,8 +244,8 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
       });
     },
   ),
-  "o.setup.prepare.start": defineValidatedGatewayHandler(
-    "o.setup.prepare.start",
+  "aurotrone.setup.prepare.start": defineValidatedGatewayHandler(
+    "aurotrone.setup.prepare.start",
     validateSystemAgentSetupAuthStartParams,
     async (request) => {
       const { sessionId, ...activation } = request.params;
@@ -280,8 +280,8 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
       });
     },
   ),
-  "o.setup.activate": defineValidatedGatewayHandler(
-    "o.setup.activate",
+  "aurotrone.setup.activate": defineValidatedGatewayHandler(
+    "aurotrone.setup.activate",
     validateSystemAgentSetupActivateParams,
     async ({ params, respond }) => {
       try {
@@ -301,13 +301,13 @@ export const systemAgentHandlers: GatewayRequestHandlers = {
       }
     },
   ),
-  "o.chat": withSystemAgentTemplateRequests(async (options) => {
+  "aurotrone.chat": withSystemAgentTemplateRequests(async (options) => {
     const { params: rawParams, respond, client, context } = options;
     const reject = (error: ReturnType<typeof errorShape>) => respond(false, undefined, error);
     const authority = readGatewayRequestMutationAuthority(options);
     const approvalSignals = getGatewayToolCallerIdentity()?.approvalSignals;
     const params = sanitizeSystemAgentChatParams(rawParams);
-    if (!assertValidParams(params, validateSystemAgentChatParams, "o.chat", respond)) {
+    if (!assertValidParams(params, validateSystemAgentChatParams, "aurotrone.chat", respond)) {
       return;
     }
     const inputError = getSystemAgentChatInputError(params);

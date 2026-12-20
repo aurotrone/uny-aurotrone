@@ -44,8 +44,8 @@ in [Docker VM runtime](/install/docker-vm-runtime).
 
   <Step title="Create the project">
     ```bash
-    gcloud projects create my-o-project --name="Aurotrone Gateway"
-    gcloud config set project my-o-project
+    gcloud projects create my-aurotrone-project --name="Aurotrone Gateway"
+    gcloud config set project my-aurotrone-project
     gcloud services enable compute.googleapis.com
     ```
 
@@ -65,7 +65,7 @@ in [Docker VM runtime](/install/docker-vm-runtime).
     Create a Debian 12 VM:
 
     ```bash
-    gcloud compute instances create o-gateway \
+    gcloud compute instances create aurotrone-gateway \
       --zone=us-central1-a \
       --machine-type=e2-standard-2 \
       --boot-disk-size=20GB \
@@ -93,7 +93,7 @@ in [Docker VM runtime](/install/docker-vm-runtime).
 
   <Step title="Connect over SSH">
     ```bash
-    gcloud compute ssh o-gateway --zone=us-central1-a
+    gcloud compute ssh aurotrone-gateway --zone=us-central1-a
     ```
 
     SSH key propagation can take a minute or two after VM creation. Wait and
@@ -115,7 +115,7 @@ in [Docker VM runtime](/install/docker-vm-runtime).
     Reconnect so the group change takes effect, then verify the installation:
 
     ```bash
-    gcloud compute ssh o-gateway --zone=us-central1-a
+    gcloud compute ssh aurotrone-gateway --zone=us-central1-a
     docker --version
     docker compose version
     ```
@@ -143,7 +143,7 @@ resize the VM before retrying.
 From your laptop, open an SSH tunnel and leave it running:
 
 ```bash
-gcloud compute ssh o-gateway --zone=us-central1-a -- -L 18789:127.0.0.1:18789
+gcloud compute ssh aurotrone-gateway --zone=us-central1-a -- -L 18789:127.0.0.1:18789
 ```
 
 Open `http://127.0.0.1:18789/`. Paste the Gateway token from the VM's `.env`
@@ -152,9 +152,9 @@ the VM:
 
 ```bash
 cd aurotrone
-docker compose run --rm o-cli dashboard --no-open
-docker compose run --rm o-cli devices list
-docker compose run --rm o-cli devices approve <requestId>
+docker compose run --rm aurotrone-cli dashboard --no-open
+docker compose run --rm aurotrone-cli devices list
+docker compose run --rm aurotrone-cli devices approve <requestId>
 ```
 
 ## Troubleshooting
@@ -176,11 +176,11 @@ Check that your account has Compute OS Login or Compute OS Admin Login permissio
 ### Resize after an out-of-memory build
 
 ```bash
-gcloud compute instances stop o-gateway --zone=us-central1-a
-gcloud compute instances set-machine-type o-gateway \
+gcloud compute instances stop aurotrone-gateway --zone=us-central1-a
+gcloud compute instances set-machine-type aurotrone-gateway \
   --zone=us-central1-a \
   --machine-type=e2-medium
-gcloud compute instances start o-gateway --zone=us-central1-a
+gcloud compute instances start aurotrone-gateway --zone=us-central1-a
 ```
 
 ## Use a deployment service account
@@ -189,11 +189,11 @@ For personal setup, your user account is enough. Automation should use a
 dedicated service account with the narrowest role that works:
 
 ```bash
-gcloud iam service-accounts create o-deploy \
+gcloud iam service-accounts create aurotrone-deploy \
   --display-name="Aurotrone Deployment"
 
-gcloud projects add-iam-policy-binding my-o-project \
-  --member="serviceAccount:o-deploy@my-o-project.iam.gserviceaccount.com" \
+gcloud projects add-iam-policy-binding my-aurotrone-project \
+  --member="serviceAccount:aurotrone-deploy@my-aurotrone-project.iam.gserviceaccount.com" \
   --role="roles/compute.instanceAdmin.v1"
 ```
 
@@ -205,7 +205,7 @@ Avoid the Owner role. See
 - [Channels](/channels)
 - [Nodes](/nodes)
 - [Gateway configuration](/gateway/configuration)
-- [Docker VM Runtime](/install/docker-vm-runtime#update-o)
+- [Docker VM Runtime](/install/docker-vm-runtime#update-aurotrone)
 
 ## Related
 

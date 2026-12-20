@@ -1,10 +1,10 @@
-import { jsonResult, readStringParam } from "o/plugin-sdk/channel-actions";
+import { jsonResult, readStringParam } from "aurotrone/plugin-sdk/channel-actions";
 import type {
   ChannelMessageActionAdapter,
   ChannelMessageActionName,
-} from "o/plugin-sdk/channel-contract";
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
-import { extractToolSend } from "o/plugin-sdk/tool-send";
+} from "aurotrone/plugin-sdk/channel-contract";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
+import { extractToolSend } from "aurotrone/plugin-sdk/tool-send";
 import { Type } from "typebox";
 import { resolveQaChannelAccount } from "./accounts.js";
 import {

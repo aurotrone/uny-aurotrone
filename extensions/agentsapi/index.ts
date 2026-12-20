@@ -1,4 +1,4 @@
-import { buildPluginConfigSchema, definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { buildPluginConfigSchema, definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 import { createAgentsApiHarness } from "./agentsapi-harness.js";
 import { agentsApiConfigSchema } from "./config.js";
 

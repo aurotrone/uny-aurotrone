@@ -2,7 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import type { StagedAdmissionFact } from "./sqlite-database-admission-record.js";
 
-const state = resolveGlobalSingleton(Symbol.for("o.sqliteNativeAdmissions"), () => ({
+const state = resolveGlobalSingleton(Symbol.for("aurotrone.sqliteNativeAdmissions"), () => ({
   operations: new WeakMap<
     DatabaseSync,
     { depth: number; facts: Map<string, StagedAdmissionFact> }

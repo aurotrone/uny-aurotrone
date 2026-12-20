@@ -548,7 +548,7 @@ export async function executePluginOwnedProcess(params: {
       const before = params.parsedTerminalCount?.();
       params.consumeStdout(`${JSON.stringify(next.value)}\n`);
       const accepted = before === undefined || params.parsedTerminalCount?.() !== before;
-      if (next.value.type === "result" && next.value.o_interim_result !== true && accepted) {
+      if (next.value.type === "result" && next.value.aurotrone_interim_result !== true && accepted) {
         terminalResult =
           terminalResult === "error" ||
           next.value.is_error === true ||

@@ -3,20 +3,20 @@ import {
   createRuntimeEnv,
   requireRegisteredProvider,
   resolveProviderPluginChoice,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   getProviderHttpMocks,
   installProviderHttpMockCleanup,
   requireFirstPostJsonRecordRequest,
-} from "o/plugin-sdk/provider-http-test-mocks";
-import { omitNullRequestHeaders } from "o/plugin-sdk/provider-request-headers";
+} from "aurotrone/plugin-sdk/provider-http-test-mocks";
+import { omitNullRequestHeaders } from "aurotrone/plugin-sdk/provider-request-headers";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-  type OConfig,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import type { VideoGenerationRequest } from "o/plugin-sdk/video-generation";
-import { generateVideo as generateVideoRuntime } from "o/plugin-sdk/video-generation-runtime";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import type { VideoGenerationRequest } from "aurotrone/plugin-sdk/video-generation";
+import { generateVideo as generateVideoRuntime } from "aurotrone/plugin-sdk/video-generation-runtime";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import { testVideoGenerationDeadlines } from "../test-support/video-generation-deadline.test-support.js";
 import plugin from "./index.js";
@@ -74,7 +74,7 @@ function mockSuccessfulTask(
 }
 
 type ApiKey = string | { source: "file"; provider: string; id: string };
-function providerConfig(apiKey: ApiKey): OConfig {
+function providerConfig(apiKey: ApiKey): AurotroneConfig {
   return { models: { providers: { runway: { baseUrl: "", models: [], apiKey } } } };
 }
 
@@ -159,6 +159,41 @@ it.each([
     audio !== undefined && expectedAudio === undefined ? [{ key: "audio", value: audio }] : [],
   );
 });
+
+it.each([
+  ["gen4.5", true, 1],
+  ["gen4_turbo", true, 1],
+  ["gen4.5", false, 1],
+  ["gen4.5", true, 1.2],
+  ["gen4.5", true, 2],
+] as const)(
+  "reports the submitted duration for %s (image: %s, requested: %ss)",
+  async (model, image, durationSeconds) => {
+    mockSuccessfulTask();
+    const result = await generateVideoRuntime(
+      {
+        cfg: {},
+        prompt,
+        modelOverride: `runway/${model}`,
+        durationSeconds,
+        ...(image ? { inputImages: [{ url: "https://example.com/frame.png" }] } : {}),
+      },
+      { getProvider: () => provider, listProviders: () => [provider] },
+    );
+    expect(requireFirstPostJsonRecordRequest(postJsonRequestMock, "Runway").body).toMatchObject({
+      duration: 2,
+    });
+    expect(result.normalization?.durationSeconds).toEqual(
+      durationSeconds === 2 ? undefined : { requested: durationSeconds, applied: 2 },
+    );
+    if (durationSeconds !== 2) {
+      expect(result.metadata).toMatchObject({
+        requestedDurationSeconds: durationSeconds,
+        normalizedDurationSeconds: 2,
+      });
+    }
+  },
+);
 
 it("reports the requested duration as ignored for Aleph 2 edits", async () => {
   mockSuccessfulTask();
@@ -336,9 +371,9 @@ it.each([4, 6])("rejects %i seconds for legacy veo3 before egress", async (durat
 it("authenticates video generation with a resolved file SecretRef provider overlay", async () => {
   const sourceConfig = providerConfig({ source: "file", provider: "x", id: "/runway" });
   setRuntimeConfigSnapshot(providerConfig("runway-resolved-test-key"), sourceConfig);
-  const providerAuth = await import("o/plugin-sdk/provider-auth-runtime");
+  const providerAuth = await import("aurotrone/plugin-sdk/provider-auth-runtime");
   const realAuth = await vi.importActual<typeof providerAuth>(
-    "o/plugin-sdk/provider-auth-runtime",
+    "aurotrone/plugin-sdk/provider-auth-runtime",
   );
   await vi
     .mocked(providerAuth.resolveApiKeyForProvider)
@@ -367,7 +402,7 @@ it("keeps the resolved proxy and private-network route while polling", async () 
 
   await generateVideo();
 
-  const { fetchWithSsrFGuard } = await import("o/plugin-sdk/ssrf-runtime");
+  const { fetchWithSsrFGuard } = await import("aurotrone/plugin-sdk/ssrf-runtime");
   expect(fetchWithSsrFGuard).toHaveBeenCalledWith(
     expect.objectContaining({
       url: "https://api.dev.runwayml.com/v1/tasks/task-1",

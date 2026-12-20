@@ -9,8 +9,8 @@ import type { IMessagePrivateApiStatus } from "./private-api-status.js";
 const spawnMock = vi.hoisted(() => vi.fn());
 const effectGate = vi.hoisted(() => ({ prepare: undefined as (() => Promise<void>) | undefined }));
 // mock-isolation: gate effect preparation through the export-preserving test helper.
-vi.mock("o/plugin-sdk/fetch-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/fetch-runtime")>();
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/fetch-runtime")>();
   const { withEffectPreparation } = await import("./test-support/authority.js");
   return withEffectPreparation(actual, effectGate);
 });
@@ -21,8 +21,8 @@ const contactsChangeDiagnostic =
 
 vi.mock("node:child_process", () => ({ spawn: spawnMock }));
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-env")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
   logVerbose: logVerboseMock,
 }));
 
@@ -392,7 +392,7 @@ describe("IMessageRpcClient child stream error handling", () => {
   });
 
   it("classifies real child stderr for the documented reconciliation line and a framework error", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-imessage-rpc-stderr-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-imessage-rpc-stderr-"));
     tempDirs.push(root);
     const wrapperPath = path.join(root, "imsg");
     const documented = `2026-08-04 00:32:38.518 imsg[88305:38969629] ${contactsChangeDiagnostic}`;
@@ -423,7 +423,7 @@ describe("IMessageRpcClient child stream error handling", () => {
   });
 
   it("expands cliPath locally while preserving remote dbPath and JSON data", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-imessage-rpc-boundary-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-imessage-rpc-boundary-"));
     tempDirs.push(root);
     const wrapperDir = path.join(root, ".aurotrone");
     const wrapperPath = path.join(wrapperDir, "imsg remote");

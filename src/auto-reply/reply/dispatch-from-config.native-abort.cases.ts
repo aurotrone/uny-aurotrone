@@ -4,7 +4,7 @@ import {
   createDeferred,
   withinTest,
 } from "../../../test/helpers/promise.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { captureSessionControllerSourceSettlement } from "../../sessions/session-controller.mailbox.js";
 import { createDispatcher, hookMocks } from "./dispatch-from-config.shared.test-harness.js";
 import { expectedNoQueuedReplyResult } from "./dispatch-result-expectations.test-support.js";
@@ -18,7 +18,7 @@ export function registerNativeDispatchAbortCases(
     getSessionControllerOperation: typeof import("../../sessions/session-controller.js").getSessionControllerOperation;
     createReplyOperation: typeof import("../../sessions/session-controller.js").createReplyOperation;
     listActiveSessionRunKeys: typeof import("../../sessions/session-controller.queries.js").listActiveSessionRunKeys;
-    createDispatchConfig: (diagnostics?: boolean) => OConfig;
+    createDispatchConfig: (diagnostics?: boolean) => AurotroneConfig;
     expectNoReplies: (dispatcher: ReturnType<typeof createDispatcher>) => void;
   },
 ) {

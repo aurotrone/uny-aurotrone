@@ -1,4 +1,4 @@
-import type { MemorySource } from "o/plugin-sdk/memory-core-host-engine-storage";
+import type { MemorySource } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 
 export type MemorySourceFilter = {
   sql: string;

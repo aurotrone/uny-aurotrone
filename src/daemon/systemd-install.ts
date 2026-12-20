@@ -710,7 +710,7 @@ export async function uninstallSystemdService({
   const profileUnit =
     implicitGateway && !fragmentPath && (!installed || defaultProfile)
       ? defaultProfile
-        ? "o.service"
+        ? "aurotrone.service"
         : resolveLegacyGatewayProfileUnit(env.AUROTRONE_PROFILE)
       : undefined;
   const legacy = profileUnit && (await resolveLegacySystemdUninstallTarget(env, profileUnit));

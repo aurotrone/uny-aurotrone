@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -30,14 +30,14 @@ describe("captured configured pricing policies", () => {
       cost: staleCost,
     };
     const providerConfig = { baseUrl: "https://models.example/v1", models: [model] };
-    const runtime: OConfig = { models: { providers: { [provider]: providerConfig } } };
+    const runtime: AurotroneConfig = { models: { providers: { [provider]: providerConfig } } };
     const source = {
       models: {
         providers: {
           [provider]: { ...providerConfig, models: [sourceRow("latest", { input: 7 })] },
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     setRuntimeConfigSnapshot(runtime, source);
     const cfg = structuredClone(runtime);
     const captured = createPluginMetadataSnapshotFixture({

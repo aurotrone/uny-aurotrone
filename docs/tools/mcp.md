@@ -17,7 +17,7 @@ calling the tool. Aurotrone keeps the first 2,000 characters per server; native
 Claude CLI connections receive the complete guidance.
 
 <Note>
-This guide is about connecting third-party MCP servers **to Aurotrone**. For the reverse — exposing Aurotrone channel conversations to another MCP client — use [`aurotrone mcp serve`](/cli/mcp#o-as-an-mcp-server).
+This guide is about connecting third-party MCP servers **to Aurotrone**. For the reverse — exposing Aurotrone channel conversations to another MCP client — use [`aurotrone mcp serve`](/cli/mcp#aurotrone-as-an-mcp-server).
 </Note>
 
 ## Add a server from Settings
@@ -75,7 +75,7 @@ A local stdio server:
 aurotrone mcp add local-tools \
   --command node \
   --arg ./dist/mcp-server.js \
-  --cwd /srv/o-tools
+  --cwd /srv/aurotrone-tools
 aurotrone mcp doctor local-tools --probe
 ```
 
@@ -120,7 +120,7 @@ Local `claude-cli` turns receive configured server tools through the Gateway's
 MCP bridge as `<server>__<tool>`, including when `tools.exec.host` is `"node"`,
 so Claude does not start duplicate stdio servers. See [CLI backend MCP overlays](/gateway/cli-backends#bundle-mcp-overlays).
 Native ACP chats, such as Antigravity, get the same tools inside the turn's
-`aurotrone` server; see [Aurotrone tools in native chat](/tools/acp-agents-setup#o-tools-in-native-chat).
+`aurotrone` server; see [Aurotrone tools in native chat](/tools/acp-agents-setup#aurotrone-tools-in-native-chat).
 
 ## Interactive apps and plugin extensions
 
@@ -176,7 +176,7 @@ Set `auth: "oauth"` plus any required `oauth` metadata. In **Settings → MCP**,
 
 **Authentication saved** means credentials were saved on the Gateway; it does not prove the server is reachable. Run a check or use the server next. A Gateway restart ends an unfinished browser sign-in but keeps saved credentials.
 
-Browser sign-in requires Settings on the Gateway's own HTTPS address (including an operator-managed reverse proxy or Tailscale Serve route), its local loopback address, its published Tailscale address, or the linked assistant's address when reached through [Aurotrone ID](/gateway/remote#o-id-alongside-existing-access). A separately hosted UI cannot receive the Gateway's callback; use the terminal instructions instead. Servers with an existing auth-profile mapping or per-requester identity use that account's sign-in path.
+Browser sign-in requires Settings on the Gateway's own HTTPS address (including an operator-managed reverse proxy or Tailscale Serve route), its local loopback address, its published Tailscale address, or the linked auro's address when reached through [Aurotrone ID](/gateway/remote#aurotrone-id-alongside-existing-access). A separately hosted UI cannot receive the Gateway's callback; use the terminal instructions instead. Servers with an existing auth-profile mapping or per-requester identity use that account's sign-in path.
 
 You can also sign in from the terminal of the installation that owns the server. The running Gateway owns the shared sign-in; no stop or restart is needed:
 

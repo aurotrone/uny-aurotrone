@@ -73,7 +73,7 @@ export function useFirstRunFixtures(privateKey: string, restoreTimers = false, s
     if (session) {
       vi.stubGlobal("sessionStorage", createStorageMock());
     }
-    localStorage.setItem("o-device-identity-v1", JSON.stringify({ version: 1, privateKey }));
+    localStorage.setItem("aurotrone-device-identity-v1", JSON.stringify({ version: 1, privateKey }));
     await i18n.setLocale("en");
   });
   afterEach(() => {
@@ -87,7 +87,7 @@ export function useFirstRunFixtures(privateKey: string, restoreTimers = false, s
 }
 
 export const pendingReceipt = () =>
-  localStorage.getItem("o.modelSetup.pendingActivation.v1");
+  localStorage.getItem("aurotrone.modelSetup.pendingActivation.v1");
 
 export function mockRequests(
   request: {
@@ -111,7 +111,7 @@ export function createFirstRunContext(refreshError?: string, beforeRefresh?: () 
   base.runtimeConfig.dispose();
   const { request, setupOptions } = base;
   const client = createTestGatewayClient((...args) =>
-    (args[0] === "o.setup.options" ? setupOptions : request)(...args),
+    (args[0] === "aurotrone.setup.options" ? setupOptions : request)(...args),
   );
   const snapshot = {
     ...base.snapshot,
@@ -186,7 +186,7 @@ export function mountDetection(
 }
 
 export function modalButton(page: ParentNode, label: string) {
-  return [...page.querySelectorAll<HTMLButtonElement>("o-modal-dialog button")].find(
+  return [...page.querySelectorAll<HTMLButtonElement>("aurotrone-modal-dialog button")].find(
     (button) => (button.getAttribute("aria-label") ?? button.textContent?.trim()) === label,
   );
 }
@@ -234,7 +234,7 @@ export async function answerWizard(
   setInput(page, selector, value);
   await page.updateComplete;
   page
-    .querySelector<HTMLFormElement>("o-modal-dialog form")!
+    .querySelector<HTMLFormElement>("aurotrone-modal-dialog form")!
     .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
 }
 

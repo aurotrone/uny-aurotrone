@@ -446,7 +446,7 @@ describeBrowserLayout("form controls and app chrome styles", () => {
       expect(
         await readStyles(
           page,
-          ["#o-mount-retry", '.mount-fallback__panel a[href^="https://"]'],
+          ["#aurotrone-mount-retry", '.mount-fallback__panel a[href^="https://"]'],
           "cursor",
         ),
       ).toEqual(["default", "pointer"]);

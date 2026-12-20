@@ -105,7 +105,7 @@ async function killAt(point, prefix, out, stdout, stderr, argv) {
         record.missed = "the link moved before the release smoke was seen";
         break;
       }
-      const smoke = path.join(root, "o.mjs");
+      const smoke = path.join(root, "aurotrone.mjs");
       for (const pid of readdir("/proc").filter((name) => /^\d+$/u.test(name))) {
         const args = processArgv(pid);
         const at = args.indexOf(smoke);

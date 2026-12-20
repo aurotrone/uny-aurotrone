@@ -4,7 +4,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   claimAgentRunDelegatedAuthority,
   clearAgentRunContext,
@@ -90,7 +90,7 @@ export async function callQuestionRpc(
   options?: {
     client?: GatewayClient;
     clients?: readonly GatewayClient[];
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     registered?: true;
     projection?: SessionRowProjection;
   } & Pick<GatewayRequestOptions, "hasCurrentClientAuthority">,

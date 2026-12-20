@@ -15,7 +15,7 @@ import { reserveTestPortListener } from "../../../../src/test-utils/port-claims.
 import { connectGatewayStatusClient } from "../../../helpers/gateway-e2e-harness.js";
 import { withNativeSecretService } from "../../../helpers/native-secret-service.js";
 import { writeOpenAiResponsesText } from "../../../helpers/openai-responses-sse.js";
-import { createOTestInstance } from "../../../helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../../../helpers/aurotrone-test-instance.js";
 import { runQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 
 const PROVIDER = "command-fixture";
@@ -117,7 +117,7 @@ for (const combined of [false, true]) {
         });
         const baseUrl = "https://127.0.0.1:" + reserved.claim.port + "/v1";
         const profile = "p5-native-command-proof";
-        const instance = await createOTestInstance({
+        const instance = await createAurotroneTestInstance({
           name: profile,
           signal,
           entrypoint: ["dist/index.js", "--profile", profile],

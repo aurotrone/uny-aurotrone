@@ -3,10 +3,10 @@ import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { createAuditEventWriter } from "./audit-event-writer.js";
 import { pageExecutionDecisionFactsForContextInDatabase } from "./execution-decision-facts.js";
@@ -70,8 +70,8 @@ function decisionWork(params: {
 }
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 });
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -104,7 +104,7 @@ describe("private execution decision work", () => {
   it.each(["raw ref", "represented subject", "complete envelope"] as const)(
     "rejects an oversized %s before the FIFO clone boundary",
     async (oversizedPart) => {
-      const stateDir = tempDirs.make("o-audit-private-decision-bounds-");
+      const stateDir = tempDirs.make("aurotrone-audit-private-decision-bounds-");
       const errors: string[] = [];
       const writer = createAuditEventWriter({
         scheduler: createTestGatewayScheduler(),
@@ -149,7 +149,7 @@ describe("private execution decision work", () => {
   );
 
   it("projects private refs inside the admission FIFO without retaining raw owners", async () => {
-    const stateDir = tempDirs.make("o-audit-private-decision-");
+    const stateDir = tempDirs.make("aurotrone-audit-private-decision-");
     const database = { env: { AUROTRONE_STATE_DIR: stateDir } };
     const errors: string[] = [];
     const writer = createAuditEventWriter({
@@ -198,7 +198,7 @@ describe("private execution decision work", () => {
 
     expect(errors).toEqual([]);
     const [receipt] = pageExecutionDecisionFactsForContextInDatabase(
-      openOStateDatabase(database).db,
+      openAurotroneStateDatabase(database).db,
       { context: token, limit: 10, now: admittedAt + 1 },
     ).receipts;
     expect(receipt).toMatchObject({
@@ -220,7 +220,7 @@ describe("private execution decision work", () => {
       },
     });
     expect(receipt?.action.resourceRef).not.toBe(receipt?.action.targetRef);
-    const sqlite = new DatabaseSync(path.join(stateDir, "state", "o.sqlite"), {
+    const sqlite = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
       readOnly: true,
     });
     try {
@@ -239,7 +239,7 @@ describe("private execution decision work", () => {
 
   it("keeps refs restart-stable, namespace-separated, and installation-local", async () => {
     const rawRef = "same-private-owner-ref";
-    const firstStateDir = tempDirs.make("o-audit-private-stability-");
+    const firstStateDir = tempDirs.make("aurotrone-audit-private-stability-");
     const write = async (params: {
       stateDir: string;
       suffix: string;
@@ -286,24 +286,24 @@ describe("private execution decision work", () => {
       clearAdmissionSink();
       await writer.stop();
       return pageExecutionDecisionFactsForContextInDatabase(
-        openOStateDatabase(database).db,
+        openAurotroneStateDatabase(database).db,
         { context: token, limit: 1, now: now + 1 },
       ).receipts[0]!;
     };
 
     const first = await write({ stateDir: firstStateDir, suffix: "first" });
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     const restarted = await write({ stateDir: firstStateDir, suffix: "restart" });
     const sessionScoped = await write({
       stateDir: firstStateDir,
       suffix: "session",
       targetNamespace: "session",
     });
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     const otherInstallation = await write({
-      stateDir: tempDirs.make("o-audit-private-other-installation-"),
+      stateDir: tempDirs.make("aurotrone-audit-private-other-installation-"),
       suffix: "other",
     });
 

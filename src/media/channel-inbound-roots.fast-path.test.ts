@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MsgContext } from "../auto-reply/templating.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 
 const publicSurfaceLoaderMocks = vi.hoisted(() => ({
   loadBundledPluginPublicArtifactModuleFromCandidatesSync: vi.fn(),
@@ -20,7 +20,7 @@ import {
   resolveChannelRemoteInboundAttachmentRoots,
 } from "./channel-inbound-roots.js";
 
-const cfg: OConfig = { channels: {} };
+const cfg: AurotroneConfig = { channels: {} };
 const loader = publicSurfaceLoaderMocks.loadBundledPluginPublicArtifactModuleFromCandidatesSync;
 const requestFor = (dirName: string) => ({
   dirName,
@@ -44,7 +44,7 @@ function installContract(
   );
 }
 
-const contextFor = (Provider: string): { cfg: OConfig; ctx: MsgContext } => ({
+const contextFor = (Provider: string): { cfg: AurotroneConfig; ctx: MsgContext } => ({
   cfg,
   ctx: { Provider, AccountId: "work" },
 });

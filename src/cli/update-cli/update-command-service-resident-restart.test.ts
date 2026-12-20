@@ -12,7 +12,7 @@ import * as processAncestry from "../../infra/restart-stale-pids.js";
 import { stopSupervisedPredecessorGateway } from "../../infra/update-candidate-predecessor-stop.js";
 import { UPDATE_RUN_ID_ENV } from "../../infra/update-control-plane-sentinel.js";
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { mockProcessPlatform } from "../../test-utils/vitest-spies.js";
@@ -88,7 +88,7 @@ async function runPredecessorStop(
 ) {
   const env = { ...process.env };
   const run = createUpdateRun({ trigger: "cli" }, { env });
-  const state = openOStateDatabase({ env });
+  const state = openAurotroneStateDatabase({ env });
   const lifecycle = { open: () => state, stateOptions: () => ({ path: state.path, env }) };
   const beginBoot = (pid: number) => {
     const ownPid = vi.spyOn(process, "pid", "get").mockReturnValue(pid);

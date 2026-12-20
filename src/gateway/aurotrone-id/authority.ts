@@ -22,8 +22,8 @@ import {
   parseStatement,
   registerInvite,
   ROOT_EPOCH,
-} from "../../../packages/o-id-protocol/src/index.js";
-import type { ScheduledWorkImpact } from "../../cron/service/o-id-impact.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import type { ScheduledWorkImpact } from "../../cron/service/aurotrone-id-impact.js";
 import { notifyListeners, registerListener } from "../../shared/listeners.js";
 import type { AuthorityAccepted, AuthorityRefusal } from "./authority-result.js";
 import { verifyBinding } from "./binding-check.js";
@@ -41,7 +41,7 @@ import {
   writeStoredAuro,
   storedOwnerProfile,
   type InviteReport,
-  type OIdAccount,
+  type AurotroneIdAccount,
   type StoredAuro,
 } from "./auro-store.js";
 import {
@@ -62,7 +62,7 @@ import { recordLiveActivity, expireLivePeers, nextLiveExpiry } from "./live-acti
 import { createLiveMembership } from "./live-membership.js";
 import { createBrowserRequestHandler, retainBrowserRequests } from "./member-browser-requests.js";
 import type { PreparedMemberRole } from "./member-profile-role-contract.js";
-import { createCanonicalMemberProfiles, type OIdMemberProfiles } from "./member-profiles.js";
+import { createCanonicalMemberProfiles, type AurotroneIdMemberProfiles } from "./member-profiles.js";
 import { retainMemberRecoveryUses } from "./member-recovery-uses.js";
 import {
   assertMemberRoleDefined,
@@ -82,7 +82,7 @@ import { createRebindOperations } from "./rebind-operations.js";
 import { clientResetImpact, resetImpact } from "./remote-access-inventory.js";
 import { createTokenBindingOperations, type DeviceTokenRef } from "./token-binding-operations.js";
 import { sameAuthority } from "./tunnel-principal.js";
-import type { OIdTunnelPrincipal } from "./tunnel-principal.js";
+import type { AurotroneIdTunnelPrincipal } from "./tunnel-principal.js";
 import { createUnlinkOperations } from "./unlink-operations.js";
 
 export type LinkPreparation = {
@@ -109,7 +109,7 @@ export type RedemptionSender = {
   location_hint?: string | null;
 };
 
-export function createOIdAuthority(
+export function createAurotroneIdAuthority(
   store: {
     read: () => Promise<StoredAuro | undefined>;
     clear?: (assertCurrent: () => void) => Promise<void>;
@@ -119,7 +119,7 @@ export function createOIdAuthority(
       roles?: readonly PreparedMemberRole[],
       onCommitted?: () => void,
     ) => Promise<void>;
-    profiles?: OIdMemberProfiles;
+    profiles?: AurotroneIdMemberProfiles;
     clientRecovery?: ClientRecoveryTrustSource;
   } = {
     read: readStoredAuro,
@@ -300,7 +300,7 @@ export function createOIdAuthority(
     }
   };
 
-  function currentV2Peer(peerKey: string): OIdTunnelPrincipal | undefined {
+  function currentV2Peer(peerKey: string): AurotroneIdTunnelPrincipal | undefined {
     const trust = record?.client_trust;
     if (!trust || trust.pendingReset) {
       return undefined;
@@ -326,7 +326,7 @@ export function createOIdAuthority(
         }
       : { kind: "owner", peerKey, authority: lineage(grantId) };
   }
-  const currentPeer = (peerKey: string): OIdTunnelPrincipal | undefined => {
+  const currentPeer = (peerKey: string): AurotroneIdTunnelPrincipal | undefined => {
     if (!isIrohEndpointKey(peerKey)) {
       return undefined;
     }
@@ -440,7 +440,7 @@ export function createOIdAuthority(
     onPeopleChanged: (listener: () => void): (() => void) =>
       registerListener(peopleListeners, listener),
 
-    recordVerifiedAccount(account: OIdAccount): Promise<void> {
+    recordVerifiedAccount(account: AurotroneIdAccount): Promise<void> {
       return serialize(async () => {
         const current = (await load()) ?? emptyRecord(bytesToHex(randomBytes(16)));
         const owner = current.discovery.owner_account_id;
@@ -746,7 +746,7 @@ export function createOIdAuthority(
       return record === current ? view : undefined;
     },
 
-    async resolvePeer(peerKey: string): Promise<OIdTunnelPrincipal | undefined> {
+    async resolvePeer(peerKey: string): Promise<AurotroneIdTunnelPrincipal | undefined> {
       await load();
       return currentPeer(peerKey);
     },
@@ -818,7 +818,7 @@ export function createOIdAuthority(
 
     isCurrentNodeListing(source: {
       peerKey: string;
-      authority: NonNullable<Extract<OIdTunnelPrincipal, { kind: "node" }>["authority"]>;
+      authority: NonNullable<Extract<AurotroneIdTunnelPrincipal, { kind: "node" }>["authority"]>;
     }): boolean {
       const current = record?.client_trust
         ? currentV2Peer(source.peerKey)
@@ -907,7 +907,7 @@ export function createOIdAuthority(
   };
 }
 
-export type OIdAuthority = ReturnType<typeof createOIdAuthority>;
+export type AurotroneIdAuthority = ReturnType<typeof createAurotroneIdAuthority>;
 
 function withDefaults(windows: Partial<InactivityWindows>): InactivityWindows {
   return { ...DEFAULT_INACTIVITY_WINDOWS, ...windows };

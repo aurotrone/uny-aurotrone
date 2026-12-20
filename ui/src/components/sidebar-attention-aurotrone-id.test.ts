@@ -7,22 +7,22 @@ import {
 } from "../app/config.ts";
 import { client, createGatewayHarness } from "../app/overlays-access.test-support.ts";
 import type { SidebarAttentionStore } from "../app/sidebar-attention-store.ts";
-import { startOIdFeatureLifetime } from "../lib/o-id/feature-lifetime.ts";
+import { startAurotroneIdFeatureLifetime } from "../lib/aurotrone-id/feature-lifetime.ts";
 import type {
-  OIdPeopleLink,
-  OIdPublication,
-  OIdStatusResult,
-} from "../lib/o-id/types.ts";
+  AurotroneIdPeopleLink,
+  AurotroneIdPublication,
+  AurotroneIdStatusResult,
+} from "../lib/aurotrone-id/types.ts";
 import { waitForFast } from "../test-helpers/wait-for.ts";
-import { bindJoinRequestPrompt } from "./o-id/join-request-prompt.tsx";
+import { bindJoinRequestPrompt } from "./aurotrone-id/join-request-prompt.tsx";
 import {
   createStore,
   cronPage,
-  readSidebarOIdAttention,
+  readSidebarAurotroneIdAttention,
 } from "./sidebar-attention-store.test-support.ts";
 import { SidebarAttentionStoreOwner } from "./sidebar-attention-store.ts";
 
-const status: OIdStatusResult = {
+const status: AurotroneIdStatusResult = {
   status: { state: "keys_refused", key: "gateway", reason: "keys_missing" },
   channel: "local_operator",
   remoteAccessSetup: "local",
@@ -41,7 +41,7 @@ let store: SidebarAttentionStore | undefined;
 let endFeature = () => {};
 let unbindPrompt = () => {};
 beforeEach(() => {
-  endFeature = startOIdFeatureLifetime();
+  endFeature = startAurotroneIdFeatureLifetime();
 });
 afterEach(() => {
   unbindPrompt();
@@ -54,20 +54,20 @@ afterEach(() => {
 });
 
 function setup(
-  read: () => Promise<OIdStatusResult>,
+  read: () => Promise<AurotroneIdStatusResult>,
   requests: Pick<
-    OIdPeopleLink,
+    AurotroneIdPeopleLink,
     "invites" | "nodeInvites" | "browserRequests" | "recoveryUses"
   > = {},
 ) {
   let enabled = true;
-  let publication: OIdPublication = superseded;
+  let publication: AurotroneIdPublication = superseded;
   let listed = requests;
   const changes = new Set<Parameters<ApplicationConfigCapability["subscribe"]>[0]>();
   const defaults = createApplicationConfigCapability({ resourceBasePath: "" }).current;
   const config = {
     get current() {
-      return { ...defaults, oIdEnabled: enabled };
+      return { ...defaults, aurotroneIdEnabled: enabled };
     },
     subscribe(listener: Parameters<ApplicationConfigCapability["subscribe"]>[0]) {
       changes.add(listener);
@@ -75,10 +75,10 @@ function setup(
     },
   } satisfies Pick<ApplicationConfigCapability, "current" | "subscribe">;
   const request = vi.fn(async (method: string) => {
-    if (method === "oId.status") {
+    if (method === "aurotroneId.status") {
       return read();
     }
-    if (method === "oId.people") {
+    if (method === "aurotroneId.people") {
       return { link: { publication, ...listed } };
     }
     if (method === "cron.list") {
@@ -98,7 +98,7 @@ function setup(
     request,
     recovered() {
       publication = { state: "published", ownerAccountId: "fixture", snapshotSeq: 1 };
-      harness.emitEvent("oId.people.changed", {});
+      harness.emitEvent("aurotroneId.people.changed", {});
     },
     disable() {
       enabled = false;
@@ -106,7 +106,7 @@ function setup(
     },
     requestsChanged(next: typeof requests) {
       listed = next;
-      harness.emitEvent("oId.people.changed", {});
+      harness.emitEvent("aurotroneId.people.changed", {});
     },
   };
 }
@@ -147,14 +147,14 @@ it.each(["keys_missing", "key_mismatch"] as const)(
       expect(store?.entries).toMatchObject([
         {
           type: "attention",
-          kind: "AurotroneIdKeys",
+          kind: "openAuroIdKeys",
           category: "system",
           severity: "error",
-          action: { kind: "AurotroneIdRecovery", label: "Move to new keys" },
+          action: { kind: "openAuroIdRecovery", label: "Move to new keys" },
         },
       ]),
     );
-    expect(h.request.mock.calls.some(([method]) => method === "oId.people")).toBe(false);
+    expect(h.request.mock.calls.some(([method]) => method === "aurotroneId.people")).toBe(false);
   },
 );
 
@@ -175,12 +175,12 @@ it.each([
     expect(store?.entries).toMatchObject([
       {
         type: "attention",
-        kind: "AurotroneIdStandby",
+        kind: "openAuroIdStandby",
         severity: "error",
         requiresAction: true,
         dismissal: null,
         label,
-        action: { kind: "AurotroneIdStandby" },
+        action: { kind: "openAuroIdStandby" },
       },
     ]),
   );
@@ -192,11 +192,11 @@ it.each([
 it("does not alarm while the first registration answer is pending", async () => {
   const h = setup(async () => ({ ...status, status: { state: "standby", reason: "checking" } }));
   await waitForFast(() =>
-    expect(h.request.mock.calls.some(([method]) => method === "oId.status")).toBe(true),
+    expect(h.request.mock.calls.some(([method]) => method === "aurotroneId.status")).toBe(true),
   );
   expect(
     store?.entries.some(
-      (entry) => entry.type === "attention" && entry.kind === "AurotroneIdStandby",
+      (entry) => entry.type === "attention" && entry.kind === "openAuroIdStandby",
     ),
   ).toBe(false);
 });
@@ -211,9 +211,9 @@ it("shows binding_superseded and clears after recovery", async () => {
         "Moving the Auro or restoring a backup can leave its keys out of sync with Aurotrone ID. If you didn’t move the keys, use your recovery kit to move to new keys on the computer running the Auro.",
     }),
   );
-  store?.refreshOId();
+  store?.refreshAurotroneId();
   await waitForFast(() =>
-    expect(h.request.mock.calls.filter(([method]) => method === "oId.people")).toHaveLength(
+    expect(h.request.mock.calls.filter(([method]) => method === "aurotroneId.people")).toHaveLength(
       2,
     ),
   );
@@ -222,12 +222,12 @@ it("shows binding_superseded and clears after recovery", async () => {
 });
 
 it("clears on Labs disable and rejects its pending reply", async () => {
-  const pending = createDeferred<OIdStatusResult>();
+  const pending = createDeferred<AurotroneIdStatusResult>();
   let read = async () => status;
   const h = setup(() => read());
   await waitForFast(() => expect(store?.entries).toHaveLength(1));
   read = () => pending.promise;
-  store?.refreshOId();
+  store?.refreshAurotroneId();
   const changed = vi.fn();
   const stop = store!.subscribe(changed);
   h.disable();
@@ -236,7 +236,7 @@ it("clears on Labs disable and rejects its pending reply", async () => {
   changed.mockClear();
   h.request.mockClear();
   h.disable();
-  store?.refreshOId();
+  store?.refreshAurotroneId();
   expect(changed).not.toHaveBeenCalled();
   expect(h.request).not.toHaveBeenCalled();
   stop();
@@ -247,14 +247,14 @@ it("clears on Labs disable and rejects its pending reply", async () => {
 });
 
 it("rejects an old connection reply", async () => {
-  const pending = createDeferred<OIdStatusResult>();
+  const pending = createDeferred<AurotroneIdStatusResult>();
   const h = setup(() => pending.promise);
   h.update({ phase: "stopped", client: null });
   pending.resolve(status);
   await pending.promise;
   await Promise.resolve();
   expect(store?.entries).toEqual([]);
-  expect(h.request.mock.calls.some(([method]) => method === "oId.people")).toBe(false);
+  expect(h.request.mock.calls.some(([method]) => method === "aurotroneId.people")).toBe(false);
 });
 
 it("never offers local key recovery to a tunnel caller or an off feature", async () => {
@@ -263,7 +263,7 @@ it("never offers local key recovery to a tunnel caller or an off feature", async
     { ...status, status: { state: "off" as const } },
   ]) {
     const gateway = client(vi.fn(async () => unavailable));
-    expect((await readSidebarOIdAttention(gateway))?.items(Date.now())).toEqual([]);
+    expect((await readSidebarAurotroneIdAttention(gateway))?.items(Date.now())).toEqual([]);
   }
 });
 
@@ -282,11 +282,11 @@ it("tells an owner about join requests and a non-owner nothing", async () => {
   };
   const member = setup(async () => ({ ...tunnelOwner, owner: false }), requests);
   unbindPrompt = bindJoinRequestPrompt({ ...member, sidebarAttention: store!, navigate });
-  await waitForFast(() => expect(member.request).toHaveBeenCalledWith("oId.status", {}));
+  await waitForFast(() => expect(member.request).toHaveBeenCalledWith("aurotroneId.status", {}));
   await Promise.resolve();
   expect(store?.entries).toEqual([]);
-  expect(member.request.mock.calls.some(([method]) => method === "oId.people")).toBe(false);
-  expect(document.querySelector("o-modal-dialog")).toBeNull();
+  expect(member.request.mock.calls.some(([method]) => method === "aurotroneId.people")).toBe(false);
+  expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
   unbindPrompt();
   store?.dispose();
 
@@ -295,7 +295,7 @@ it("tells an owner about join requests and a non-owner nothing", async () => {
   await waitForFast(() =>
     expect(store?.entries).toMatchObject([
       {
-        kind: "AurotroneIdRequest",
+        kind: "openAuroIdRequest",
         label: "Ada asked to join",
         detail: "Review this request in Remote access.",
         meta: { status: "2d left to decide" },
@@ -306,7 +306,7 @@ it("tells an owner about join requests and a non-owner nothing", async () => {
         },
       },
       {
-        kind: "AurotroneIdRequest",
+        kind: "openAuroIdRequest",
         label: "Mac mini asked to join as a node",
         detail: "Review this request in Remote access.",
         action: { search: "?request=node%3Amini" },
@@ -328,7 +328,7 @@ it("prompts once per new request and clears when requests resolve or expire", as
   await waitForFast(() => expect(promptTitle()).toBeNull());
   h.requestsChanged({ invites: [ada] });
   await waitForFast(() =>
-    expect(h.request.mock.calls.filter(([method]) => method === "oId.people")).toHaveLength(
+    expect(h.request.mock.calls.filter(([method]) => method === "aurotroneId.people")).toHaveLength(
       2,
     ),
   );
@@ -367,10 +367,10 @@ it("schedules the next time-left change, not only the expiry", async () => {
   const ada = memberRequest("ada", "Ada", now + 216_000_000);
   const gateway = client(
     vi.fn(async (method: string) =>
-      method === "oId.status" ? tunnelOwner : { link: { invites: [ada] } },
+      method === "aurotroneId.status" ? tunnelOwner : { link: { invites: [ada] } },
     ),
   );
-  const attention = await readSidebarOIdAttention(gateway);
+  const attention = await readSidebarAurotroneIdAttention(gateway);
   expect(attention?.nextChangeAt(now)).toBe(now + 3_600_000);
   const lastHour = now + 216_000_000 - 1_800_000;
   expect(attention?.nextChangeAt(lastHour)).toBe(lastHour + 5_000);
@@ -393,20 +393,20 @@ it.each(["local_operator", "tunnel"] as const)(
     };
     const gateway = client(
       vi.fn(async (method: string) =>
-        method === "oId.status"
+        method === "aurotroneId.status"
           ? { ...tunnelOwner, channel }
           : { link: { browserRequests: [request] } },
       ),
     );
-    const attention = await readSidebarOIdAttention(gateway);
+    const attention = await readSidebarAurotroneIdAttention(gateway);
     expect(attention?.items(now)).toMatchObject([
       {
-        kind: "AurotroneIdBrowserRequest",
+        kind: "openAuroIdBrowserRequest",
         label: "Browser request from Alice Example",
         detail:
           "Safari on iOS · 30m left\nalice@example.test\nLocation reported by Aurotrone ID: Example City",
         arrivedAtMs: request.requestedAt * 1000,
-        action: { kind: "AurotroneIdBrowserApproval", remote: channel === "tunnel" },
+        action: { kind: "openAuroIdBrowserApproval", remote: channel === "tunnel" },
       },
     ]);
     expect(JSON.stringify(attention?.items(now))).not.toContain("raw-account-id");
@@ -418,9 +418,9 @@ it.each(["local_operator", "tunnel"] as const)(
 
 it("does not read browser requests for a non-owner, even with administrative scopes", async () => {
   const request = vi.fn(async () => ({ ...tunnelOwner, owner: false }));
-  const attention = await readSidebarOIdAttention(client(request));
+  const attention = await readSidebarAurotroneIdAttention(client(request));
   expect(attention?.items(Date.now())).toEqual([]);
-  expect(request.mock.calls).toEqual([["oId.status", {}]]);
+  expect(request.mock.calls).toEqual([["aurotroneId.status", {}]]);
 });
 
 it.each(["tunnel", null] as const)(
@@ -429,9 +429,9 @@ it.each(["tunnel", null] as const)(
     const h = setup(async () => ({ ...tunnelOwner, channel, owner: false }), {
       recoveryUses: [recoveryUse],
     });
-    await waitForFast(() => expect(h.request).toHaveBeenCalledWith("oId.status", {}));
+    await waitForFast(() => expect(h.request).toHaveBeenCalledWith("aurotroneId.status", {}));
     expect(store?.entries).toEqual([]);
-    expect(h.request).not.toHaveBeenCalledWith("oId.people", {});
+    expect(h.request).not.toHaveBeenCalledWith("aurotroneId.people", {});
   },
 );
 
@@ -442,7 +442,7 @@ it("shows each recovery use with a literal time and dismisses only that use acro
   const entry = store!.entries[0]!;
   expect(entry).toMatchObject({
     type: "attention",
-    kind: "AurotroneIdRecoveryUse",
+    kind: "openAuroIdRecoveryUse",
     severity: "warning",
     requiresAction: true,
     label: "Mira Example used a recovery kit",
@@ -456,7 +456,7 @@ it("shows each recovery use with a literal time and dismisses only that use acro
     },
   });
   expect(entry.dismissal).toEqual({
-    kind: "AurotroneIdRecoveryUse",
+    kind: "openAuroIdRecoveryUse",
     signature: JSON.stringify(["test-auro", 9]),
   });
   store!.dismiss(entry.dismissal!);
@@ -466,7 +466,7 @@ it("shows each recovery use with a literal time and dismisses only that use acro
   expect(store!.entries[0]!.dismissal?.signature).toBe(JSON.stringify(["test-auro", 10]));
   store!.dispose();
   const reloaded = setup(async () => tunnelOwner, uses);
-  await waitForFast(() => expect(reloaded.request).toHaveBeenCalledWith("oId.people", {}));
+  await waitForFast(() => expect(reloaded.request).toHaveBeenCalledWith("aurotroneId.people", {}));
   await Promise.resolve();
   expect(store!.entries).toEqual([]);
 });
@@ -474,13 +474,13 @@ it("shows each recovery use with a literal time and dismisses only that use acro
 it("routes v2 member and node reviews to Access without persisting codes or reading legacy People", async () => {
   const now = Date.now();
   const request = vi.fn(async (method: string) => {
-    if (method === "oId.status") {
+    if (method === "aurotroneId.status") {
       return { ...tunnelOwner, link: { linked: true, auroId: "v2" } };
     }
-    if (method === "oId.enrollment.pending") {
+    if (method === "aurotroneId.enrollment.pending") {
       return { pending: null };
     }
-    if (method !== "oId.membership") {
+    if (method !== "aurotroneId.membership") {
       throw new Error("Unexpected read");
     }
     return {
@@ -497,12 +497,12 @@ it("routes v2 member and node reviews to Access without persisting codes or read
       })),
     };
   });
-  const attention = await readSidebarOIdAttention(client(request));
+  const attention = await readSidebarAurotroneIdAttention(client(request));
   expect(attention?.items(now).map((item) => item.action)).toMatchObject([
     { routeId: "access", search: "?request=member%3Amember" },
     { routeId: "access", search: "?request=node%3Anode" },
   ]);
   expect(JSON.stringify(attention?.items(now))).not.toContain("private-code");
   expect(attention?.items(now + 60000)).toEqual([]);
-  expect(request.mock.calls.flat()).not.toContain("oId.people");
+  expect(request.mock.calls.flat()).not.toContain("aurotroneId.people");
 });

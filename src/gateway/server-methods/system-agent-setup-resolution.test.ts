@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { buildPluginCapabilityConsentReview } from "../../plugins/capability-summary.js";
 import { resetCommandQueueStateForTest } from "../../process/command-queue.test-support.js";
 import { createDeferredCore } from "../../shared/deferred.js";
@@ -43,7 +43,7 @@ vi.mock("../../plugins/provider-auth-config.js", async (importOriginal) => ({
   writeProviderAuthConfig: mocks.writeConfig,
 }));
 
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: { defaults: { model: "openai/gpt-5.6-luna" } },
 };
 const activation = { ok: true as const, latencyMs: 1 };
@@ -56,7 +56,7 @@ const capabilityReview = () =>
     record: { source: "npm", spec: "@example/runtime@1.0.0", integrity: "sha512-fixture" },
   });
 
-describe("o.setup provider resolution", () => {
+describe("aurotrone.setup provider resolution", () => {
   const sessionId = "setup-resolution";
   let context: ReturnType<typeof makeContext>["context"];
   let wizardSessions: ReturnType<typeof makeContext>["wizardSessions"];
@@ -81,13 +81,13 @@ describe("o.setup provider resolution", () => {
 
   it.each([
     [
-      "o.setup.activate.start",
+      "aurotrone.setup.activate.start",
       { sessionId: "retained-session", kind: "codex-cli", modelRef: "example/model" },
     ],
-    ["o.setup.auth.start", { sessionId: "retained-session", authChoice: "github-copilot" }],
-    ["o.setup.prepare.start", { sessionId: "retained-session", authChoice: "ollama" }],
+    ["aurotrone.setup.auth.start", { sessionId: "retained-session", authChoice: "github-copilot" }],
+    ["aurotrone.setup.prepare.start", { sessionId: "retained-session", authChoice: "ollama" }],
     [
-      "o.setup.runtime.start",
+      "aurotrone.setup.runtime.start",
       { sessionId: "retained-session", agentId: "main", runtimeId: "fixture", configPatch: {} },
     ],
   ] as const)("does not replace a retained wizard session through %s", async (method, params) => {
@@ -295,7 +295,7 @@ describe("o.setup provider resolution", () => {
       return calls[0]?.payload;
     };
     try {
-      await invoke("o.setup.auth.start", context, {
+      await invoke("aurotrone.setup.auth.start", context, {
         sessionId,
         authChoice: "fixture-provider",
       });
@@ -408,7 +408,7 @@ describe("o.setup provider resolution", () => {
       };
     });
 
-    const calls = await invoke("o.setup.auth.start", context, {
+    const calls = await invoke("aurotrone.setup.auth.start", context, {
       sessionId,
       agentId: "research",
       authChoice: "github-copilot",
@@ -632,7 +632,7 @@ describe("o.setup provider resolution", () => {
           ...(outcome === "rejected" ? { disposition: "rejected-before-promotion" } : {}),
         };
       });
-      await invoke("o.setup.auth.start", context, {
+      await invoke("aurotrone.setup.auth.start", context, {
         sessionId,
         authChoice: "github-copilot",
       });

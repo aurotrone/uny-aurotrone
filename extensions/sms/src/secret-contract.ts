@@ -2,7 +2,7 @@ import {
   collectConditionalChannelFieldAssignments,
   createChannelSecretContract,
   hasOwnProperty,
-} from "o/plugin-sdk/channel-secret-basic-runtime";
+} from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
 
 const DEFAULT_ACCOUNT_ID = "default";
 

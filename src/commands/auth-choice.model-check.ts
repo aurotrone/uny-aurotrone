@@ -8,7 +8,7 @@ import {
 } from "../agents/model-selection.js";
 import { buildProviderAuthRecoveryHint } from "../agents/provider-auth-recovery-hint.js";
 import { canonicalizeProviderModelId } from "../agents/provider-model-route.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   ProviderModelRouteAuthRequirement,
   ProviderModelRouteSource as ModelRouteObservation,
@@ -40,7 +40,7 @@ type DefaultModelAuthStatus =
     ));
 
 export async function resolveDefaultModelAuthStatus(
-  config: OConfig,
+  config: AurotroneConfig,
   options?: DefaultModelAuthOptions,
 ): Promise<DefaultModelAuthStatus> {
   const ref = resolveDefaultModelForAgent({
@@ -118,7 +118,7 @@ type DefaultModelCatalogFacts = {
 };
 
 export function resolveDefaultModelCatalogFacts(
-  config: OConfig,
+  config: AurotroneConfig,
   catalog: readonly ModelCatalogEntry[],
   options?: { agentId?: string; routeVariants?: readonly ModelCatalogEntry[] },
 ): DefaultModelCatalogFacts {
@@ -140,7 +140,7 @@ export function resolveDefaultModelCatalogFacts(
 }
 
 export async function warnIfModelConfigLooksOff(
-  config: OConfig,
+  config: AurotroneConfig,
   prompter: WizardPrompter,
   options?: DefaultModelAuthOptions,
 ) {

@@ -1,4 +1,4 @@
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { buildFileInfoCard } from "./file-consent.js";
 import type { DriveItemProperties } from "./graph-upload.js";
 

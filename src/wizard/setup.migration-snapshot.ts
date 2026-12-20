@@ -4,7 +4,7 @@ import { createReadStream } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isNotFoundPathError } from "@aurotrone/fs-safe/path";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { FILE_LOCK_TIMEOUT_ERROR_CODE, withFileLock } from "../infra/file-lock.js";
 import { pathExists } from "../infra/fs-safe.js";
 import { readJsonFile } from "../infra/json-files.js";
@@ -49,7 +49,7 @@ async function hasDirectoryEntries(candidate: string): Promise<boolean> {
   }
 }
 
-function buildSetupMigrationSnapshotConfig(config: OConfig): Record<string, unknown> {
+function buildSetupMigrationSnapshotConfig(config: AurotroneConfig): Record<string, unknown> {
   const snapshot: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(config as Record<string, unknown>)) {
     if (MEANINGFUL_CONFIG_IGNORED_KEYS.has(key)) {
@@ -70,7 +70,7 @@ function buildSetupMigrationSnapshotConfig(config: OConfig): Record<string, unkn
 }
 
 export async function inspectSetupMigrationFreshness(params: {
-  baseConfig: OConfig;
+  baseConfig: AurotroneConfig;
   stateDir: string;
   workspaceDir: string;
 }): Promise<{ fresh: boolean; reasons: string[] }> {
@@ -98,9 +98,9 @@ export async function inspectSetupMigrationFreshness(params: {
 }
 
 export function preserveSetupMigrationOnboardingConsents(
-  config: OConfig,
-  inMemoryConfig: OConfig,
-): OConfig {
+  config: AurotroneConfig,
+  inMemoryConfig: AurotroneConfig,
+): AurotroneConfig {
   const securityAcknowledgedAt = inMemoryConfig.wizard?.securityAcknowledgedAt;
   const preserveSecurity = securityAcknowledgedAt && !config.wizard?.securityAcknowledgedAt;
   const preserveTelemetry = inMemoryConfig.telemetry?.consentedAt && !config.telemetry?.consentedAt;
@@ -177,7 +177,7 @@ async function hashSnapshotPath(
 }
 
 export async function buildSetupMigrationTargetSnapshot(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   stateDir: string;
   workspaceDir: string;
 }): Promise<string> {
@@ -214,7 +214,7 @@ export async function buildSetupMigrationPlanSourceSnapshot(plan: MigrationPlan)
 }
 
 export async function prepareSetupMigrationAttemptBoundary(params: {
-  currentConfig: OConfig;
+  currentConfig: AurotroneConfig;
   stateDir: string;
   workspaceDir: string;
   plan: MigrationPlan;

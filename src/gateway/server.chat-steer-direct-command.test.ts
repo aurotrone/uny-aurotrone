@@ -1,7 +1,7 @@
 import path from "node:path";
 import { isGatewayResponseFrame } from "@aurotrone/gateway-protocol/frame-guards";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { createAssistantMessageEventStream } from "o/plugin-sdk/llm";
+import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
 import { expect, it, onTestFinished, vi } from "vitest";
 import type { RawData } from "ws";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
@@ -70,7 +70,7 @@ installGatewayTestHooks({
         token: gatewayToken,
         browserOrigin,
         prePairDevice: true,
-        client: { id: "o-control-ui", version: "test", platform: "web", mode: "webchat" },
+        client: { id: "aurotrone-control-ui", version: "test", platform: "web", mode: "webchat" },
         scopes: ["operator.read", "operator.write", "operator.admin"],
       });
     });

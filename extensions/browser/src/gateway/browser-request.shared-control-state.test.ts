@@ -1,18 +1,18 @@
 import { createServer } from "node:http";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, expect, it, vi } from "vitest";
 import { makeRequest, deferredOperation } from "./browser-request.test-support.js";
 
 const mocks = vi.hoisted(() => ({
-  runtimeConfig: {} as OConfig,
-  runtimeSourceConfig: null as OConfig | null,
+  runtimeConfig: {} as AurotroneConfig,
+  runtimeSourceConfig: null as AurotroneConfig | null,
   ensureBrowserControlAuth: vi.fn(async () => ({ auth: {} })),
   stopKnownBrowserProfiles: vi.fn(async () => {}),
 }));
 
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: () => mocks.runtimeConfig,
   captureRuntimeConfigAsyncReader: () => async () => mocks.runtimeConfig,
   getRuntimeConfigSourceSnapshot: () => mocks.runtimeSourceConfig,
@@ -40,11 +40,11 @@ vi.mock("../browser/chrome.js", () => ({
   formatChromeCdpDiagnostic: vi.fn(() => "not reachable"),
   isChromeCdpReady: vi.fn(async () => false),
   isChromeReachable: vi.fn(async () => false),
-  launchOChrome: vi.fn(async () => {
+  launchAurotroneChrome: vi.fn(async () => {
     throw new Error("launch should not be needed for status");
   }),
-  resolveOUserDataDir: vi.fn(() => "/tmp/o-browser"),
-  stopOChrome: vi.fn(async () => {}),
+  resolveAurotroneUserDataDir: vi.fn(() => "/tmp/aurotrone-browser"),
+  stopAurotroneChrome: vi.fn(async () => {}),
 }));
 
 const { startBrowserControlServerFromConfig, stopBrowserControlServer } =
@@ -57,7 +57,7 @@ const { browserHandlers } = await import("./browser-request.js");
 const controlPort = 18_791;
 const activePlugins = { allow: ["telegram", "browser"], entries: { browser: { enabled: true } } };
 const browserStatus = { enabled: true, profile: "aurotrone" };
-function browserConfig(browser: OConfig["browser"] = {}): OConfig {
+function browserConfig(browser: AurotroneConfig["browser"] = {}): AurotroneConfig {
   return {
     gateway: { port: controlPort - 2 },
     browser: {
@@ -69,7 +69,7 @@ function browserConfig(browser: OConfig["browser"] = {}): OConfig {
   };
 }
 
-function setConfig(source: OConfig, runtime = source) {
+function setConfig(source: AurotroneConfig, runtime = source) {
   mocks.runtimeSourceConfig = source;
   mocks.runtimeConfig = runtime;
 }

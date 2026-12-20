@@ -4,7 +4,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, it, onTestFailed } from "vitest";
-import { closeOAgentDatabasesForTest } from "../../../../src/state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../../../src/state/aurotrone-agent-db.js";
 import { loadBundledPluginFacade } from "../../../../src/test-utils/bundled-plugin-public-surface.js";
 import {
   GATEWAY_CLIENT_MODES,
@@ -12,9 +12,9 @@ import {
 } from "../../../../src/utils/message-channel.js";
 import { acquireGatewayTestClient } from "../../../helpers/gateway-client.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../helpers/aurotrone-test-instance.js";
 import { runCodexAuthDoctorMigrationProof } from "./codex-auth-product-proof.test-support.js";
 
 const SESSION_KEY = "agent:main:main";
@@ -28,10 +28,10 @@ type Session = {
   lastRunError?: string;
   providerReview?: { id: string; canContinue: boolean };
 };
-let instance: OTestInstance | undefined;
+let instance: AurotroneTestInstance | undefined;
 
 afterEach(async () => {
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   await instance?.cleanup();
   instance = undefined;
 });
@@ -46,7 +46,7 @@ it(
       CODEX_APP_SERVER_VERSION: string;
     }>({ pluginId: "codex", artifactBasename: "test-api.js" });
     const nativeRuntime = { agentRuntime: { id: "codex" } };
-    instance = await createOTestInstance({
+    instance = await createAurotroneTestInstance({
       name: "qa-codex-provider-review-reset",
       env: {
         AUROTRONE_QA_CODEX_APP_SERVER_VERSION: CODEX_APP_SERVER_VERSION,
@@ -154,7 +154,7 @@ it(
 
       client.stop();
       await instance.stopGateway();
-      const db = new DatabaseSync(path.join(instance.stateDir, "state", "o.sqlite"));
+      const db = new DatabaseSync(path.join(instance.stateDir, "state", "aurotrone.sqlite"));
       try {
         const replaced = db
           .prepare(

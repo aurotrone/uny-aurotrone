@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { isPathInside } from "o/plugin-sdk/file-access-runtime";
-import { hasNodeErrorCode } from "o/plugin-sdk/path-existence-runtime";
-import { resolveRequiredHomeDir, resolveStateDir } from "o/plugin-sdk/state-paths";
+import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
+import { hasNodeErrorCode } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { resolveRequiredHomeDir, resolveStateDir } from "aurotrone/plugin-sdk/state-paths";
 import type { CodexAppServerClient } from "./client.js";
 import type { CodexSkillsListResponse } from "./protocol-control-plane.js";
 import type { JsonObject, JsonValue } from "./protocol.js";

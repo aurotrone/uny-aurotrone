@@ -10,7 +10,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const docsListScriptPath = path.resolve(import.meta.dirname, "../../scripts/docs-list.js");
 
 function makeDocs(contents: Record<string, string>) {
-  const root = tempDirs.make("o-docs-list-");
+  const root = tempDirs.make("aurotrone-docs-list-");
   const docs = path.join(root, "docs");
   for (const [file, content] of Object.entries(contents)) {
     files(docs).write(file, content);

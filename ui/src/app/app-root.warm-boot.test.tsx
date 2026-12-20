@@ -18,28 +18,28 @@ import { createTestGatewayClient } from "../test-helpers/gateway-client.ts";
 import { mountSolid } from "../test-helpers/mount-solid.ts";
 import { createStorageMock } from "../test-helpers/storage.ts";
 import { createLegacyFocusEscape } from "./app-root-lit.ts";
-import { mountOApp } from "./app-root.tsx";
+import { mountAurotroneApp } from "./app-root.tsx";
 import type { BootRecord } from "./boot-record.ts";
 import { bootstrapApplication, type ApplicationRuntime } from "./bootstrap.ts";
 import { loadSettings, persistSessionToken } from "./settings.ts";
 
 // mock-isolation: root admission tests isolate shell rendering while exercising the real bootstrap owner.
 vi.mock("./app-host.tsx", () => ({
-  OShell: () => document.createElement("o-app-shell"),
+  AurotroneShell: () => document.createElement("aurotrone-app-shell"),
 }));
 
 type NativeProps<Props> = Props & { ref?: JSX.Ref<HTMLElement> };
 
 // mock-isolation: exercise root-to-panel inputs without board RPCs or terminal emulator custody.
 vi.mock("../components/board/board-document.tsx", () => ({
-  OBoardDocument: (props: NativeProps<BoardDocumentProps>) => (
-    <o-board-document ref={props.ref} prop:sessionKey={props.sessionKey} />
+  AurotroneBoardDocument: (props: NativeProps<BoardDocumentProps>) => (
+    <aurotrone-board-document ref={props.ref} prop:sessionKey={props.sessionKey} />
   ),
 }));
 // mock-isolation: root panel inputs do not require an emulator or terminal session owner.
 vi.mock("../components/terminal/terminal-panel-registration.tsx", () => ({
   TerminalPanelHost: (props: NativeProps<Partial<TerminalInputs>>) => (
-    <o-terminal-panel
+    <aurotrone-terminal-panel
       ref={props.ref}
       prop:client={props.client}
       prop:gatewayConnected={props.gatewayConnected}
@@ -53,7 +53,7 @@ vi.mock("../pages/chat/route-loader.ts", async (importOriginal) => ({
   loadChatRoute: vi.fn(),
 }));
 
-const BOOT_RECORD_PREFIX = "o.control.bootRecord.v1:";
+const BOOT_RECORD_PREFIX = "aurotrone.control.bootRecord.v1:";
 const focusSource = "/dashboard/main/12345678";
 const focusDestination = "/dashboard/main/deploy-12345678";
 const focusedSession: ChatRouteData = {
@@ -136,10 +136,10 @@ async function createWarmSurface(warm = true, startup?: Promise<void>, authMetho
     listeners.add(listener);
     return () => listeners.delete(listener);
   });
-  host = document.createElement("o-app");
-  host.innerHTML = '<main id="o-boot-shell">Loading…</main>';
+  host = document.createElement("aurotrone-app");
+  host.innerHTML = '<main id="aurotrone-boot-shell">Loading…</main>';
   document.body.append(host);
-  dispose = mountOApp(host, runtime);
+  dispose = mountAurotroneApp(host, runtime);
   const publish = () => {
     for (const listener of listeners) {
       listener(snapshot);
@@ -158,7 +158,7 @@ type LoginGateElement = HTMLElement & { props: LoginGateProps };
 
 function loginGate(container: HTMLElement) {
   return expectDefined(
-    container.querySelector<LoginGateElement>("o-login-gate"),
+    container.querySelector<LoginGateElement>("aurotrone-login-gate"),
     "login gate",
   );
 }
@@ -179,7 +179,7 @@ describe("warm boot app root", () => {
 
     const { container } = await createWarmSurface();
     expect(runtime!.warmBoot).toBe(true);
-    expect(container.querySelector("o-app-shell")).not.toBeNull();
+    expect(container.querySelector("aurotrone-app-shell")).not.toBeNull();
   });
 
   it("loads a focused dashboard after startup and reports its committed result to automation", async () => {
@@ -191,19 +191,19 @@ describe("warm boot app root", () => {
     expect(container.querySelector(".connect-splash")).not.toBeNull();
     expect(loadChatRoute).not.toHaveBeenCalled();
 
-    expect(window.oControlUi).toBeUndefined();
+    expect(window.aurotroneControlUi).toBeUndefined();
     await settleImports();
-    const readiness = expectDefined(window.oControlUi, "focus readiness");
+    const readiness = expectDefined(window.aurotroneControlUi, "focus readiness");
     starting.resolve();
     await settleImports();
     expect(start).toHaveBeenCalledOnce();
     expect(loadChatRoute).toHaveBeenCalledOnce();
-    expectSurface([".connect-splash"], ["o-board-document"]);
+    expectSurface([".connect-splash"], ["aurotrone-board-document"]);
     const generation = readiness.snapshot().generation;
 
     loading.resolve(focusedSession);
     await settleImports();
-    const board = expectDefined(container.querySelector("o-board-document"), "dashboard");
+    const board = expectDefined(container.querySelector("aurotrone-board-document"), "dashboard");
     expect(board.sessionKey).toBe(focusedSession.sessionKey);
     expect(window.location.pathname).toBe(`/focus${focusDestination}`);
     expect(readiness.snapshot().generation).toBeGreaterThan(generation);
@@ -221,9 +221,9 @@ describe("warm boot app root", () => {
     expect(signal.aborted).toBe(true);
     loading.resolve(focusedSession);
     await settleImports();
-    expect(container.querySelector("o-board-document")).toBeNull();
+    expect(container.querySelector("aurotrone-board-document")).toBeNull();
     expect(window.location.pathname).toBe(`/focus${focusSource}`);
-    expect(window.oControlUi).toBeUndefined();
+    expect(window.aurotroneControlUi).toBeUndefined();
   });
 
   it("retains the focused Terminal client across transport loss while disabling live actions", async () => {
@@ -245,7 +245,7 @@ describe("warm boot app root", () => {
     } satisfies GatewayHelloOk;
     await draw({ phase: "connected", client, hello });
     const panel = expectDefined(
-      container.querySelector("o-terminal-panel"),
+      container.querySelector("aurotrone-terminal-panel"),
       "focused Terminal panel",
     );
     const replacement = createTestGatewayClient(vi.fn());
@@ -259,14 +259,14 @@ describe("warm boot app root", () => {
       if (patch) {
         await draw(patch);
       }
-      expect(container.querySelector("o-terminal-panel")).toBe(panel);
+      expect(container.querySelector("aurotrone-terminal-panel")).toBe(panel);
       expect(panel.client).toBe(owner);
       expect(panel).toMatchObject({ gatewayConnected: connected, available });
     }
   });
 
   it("pins embedded ingress to its serving Gateway and never offers a shared-credential login", async () => {
-    document.documentElement.dataset.oRemoteIngress = "true";
+    document.documentElement.dataset.aurotroneRemoteIngress = "true";
     vi.stubGlobal("AUROTRONE_UI_DEV_GATEWAY", {
       gatewayUrl: "wss://dev-gateway.example",
       proxyPath: "/dev-gateway",
@@ -281,11 +281,11 @@ describe("warm boot app root", () => {
       token: "synthetic-native-token",
     };
     onTestFinished(() => {
-      delete document.documentElement.dataset.oRemoteIngress;
+      delete document.documentElement.dataset.aurotroneRemoteIngress;
       delete window["__AUROTRONE_NATIVE_CONTROL_AUTH__"];
     });
     localStorage.setItem(
-      "o-device-identity-v1",
+      "aurotrone-device-identity-v1",
       JSON.stringify({
         version: 1,
         deviceId: "previous-visitor",
@@ -312,15 +312,15 @@ describe("warm boot app root", () => {
     });
     expect(runtime!.pendingGatewayConnection).toBeNull();
     await draw();
-    expect(container.querySelector("o-login-gate")).toBeNull();
+    expect(container.querySelector("aurotrone-login-gate")).toBeNull();
     await draw({
       phase: "offline",
       lastError: "Ingress unavailable",
       lastErrorCode: "AUTH_DEVICE_TOKEN_MISMATCH",
     });
-    expect(container.querySelector("o-login-gate")).toBeNull();
+    expect(container.querySelector("aurotrone-login-gate")).toBeNull();
     await settleImports();
-    expect(container.querySelector("o-app-shell")).not.toBeNull();
+    expect(container.querySelector("aurotrone-app-shell")).not.toBeNull();
   });
 
   it("preserves browser escape focus when the document rerenders its label", () => {
@@ -346,20 +346,20 @@ describe("warm boot app root", () => {
     const starting = Promise.withResolvers<void>();
     const { container, start } = await createWarmSurface(false, starting.promise);
     expect(start).toHaveBeenCalledOnce();
-    expect(container.querySelector("#o-boot-shell")).toBeNull();
-    expect(container.querySelectorAll("o-app-shell")).toHaveLength(1);
-    expectSurface(["o-app-shell"], [".connect-splash", "o-login-gate"]);
+    expect(container.querySelector("#aurotrone-boot-shell")).toBeNull();
+    expect(container.querySelectorAll("aurotrone-app-shell")).toHaveLength(1);
+    expectSurface(["aurotrone-app-shell"], [".connect-splash", "aurotrone-login-gate"]);
     starting.resolve();
     await starting.promise;
     await settleImports();
-    expect(container.querySelector("o-login-gate")).not.toBeNull();
+    expect(container.querySelector("aurotrone-login-gate")).not.toBeNull();
   });
 
   it("shows one no-access state instead of the shell for a connection without read access", async () => {
     const { container, draw } = await createWarmSurface();
     const hello = (scopes: string[]) => ({ auth: { role: "operator", scopes } }) as GatewayHelloOk;
     await draw({ phase: "connected", hello: hello([]) });
-    expectSurface([".connect-splash[role='alert']"], ["o-app-shell", "o-login-gate"]);
+    expectSurface([".connect-splash[role='alert']"], ["aurotrone-app-shell", "aurotrone-login-gate"]);
     expect(container.textContent).toContain(
       "Your account can’t view anything on this Gateway. Ask an admin for access.",
     );
@@ -369,27 +369,27 @@ describe("warm boot app root", () => {
     navigation.mockRestore();
     expect(runtime!.context.router.getState().matches[0]?.routeId).toBe("connection");
     await draw();
-    expectSurface(["o-app-shell"], [".connect-splash"]);
+    expectSurface(["aurotrone-app-shell"], [".connect-splash"]);
   });
 
   it("keeps the credential-scoped warm shell after an unreachable connection retries", async () => {
     const { container, draw } = await createWarmSurface();
     await settleImports();
-    const shell = container.querySelector("o-app-shell");
+    const shell = container.querySelector("aurotrone-app-shell");
     expect(shell).not.toBeNull();
-    expectSurface([], [".connect-splash", "o-login-gate"]);
+    expectSurface([], [".connect-splash", "aurotrone-login-gate"]);
     await draw({ lastError: "Connection interrupted; retrying", lastErrorCode: null });
-    expect(container.querySelector("o-app-shell")).toBe(shell);
-    expect(container.querySelector("o-login-gate")).toBeNull();
+    expect(container.querySelector("aurotrone-app-shell")).toBe(shell);
+    expect(container.querySelector("aurotrone-login-gate")).toBeNull();
     vi.spyOn(runtime!.context.gateway, "connectionRevision", "get").mockReturnValue(1);
     await draw();
-    expect(container.querySelector("o-app-shell")).toBeNull();
+    expect(container.querySelector("aurotrone-app-shell")).toBeNull();
   });
 
   it("keeps saved-sign-in recovery reachable after auth fails without admitting other routes", async () => {
     const { container, draw } = await createWarmSurface();
     await settleImports();
-    expect(container.querySelector("o-app-shell")).not.toBeNull();
+    expect(container.querySelector("aurotrone-app-shell")).not.toBeNull();
     const gateway = runtime!.context.gateway;
     let stored = true;
     gateway.hasStoredDeviceToken = () => stored;
@@ -399,35 +399,35 @@ describe("warm boot app root", () => {
       lastErrorCode: "AUTH_TOKEN_MISMATCH",
     });
     const gate = loginGate(container);
-    expect(container.querySelector("o-app-shell")).toBeNull();
+    expect(container.querySelector("aurotrone-app-shell")).toBeNull();
     const navigation = vi.spyOn(runtime!.router, "navigate");
     gate.props.onOpenGatewaySettings?.();
     await expectDefined(navigation.mock.results[0], "Gateway settings navigation").value;
     navigation.mockRestore();
     expect(runtime!.context.router.getState().matches[0]?.routeId).toBe("connection");
     await draw();
-    expectSurface(["o-app-shell"], ["o-login-gate"]);
+    expectSurface(["aurotrone-app-shell"], ["aurotrone-login-gate"]);
     stored = false;
     await draw();
-    expect(container.querySelector("o-login-gate")).not.toBeNull();
+    expect(container.querySelector("aurotrone-login-gate")).not.toBeNull();
   });
 
   it.each([
-    ["cold connection", false, null, null, "o-app-shell"],
-    ["pairing rejection", true, "Pairing required", "PAIRING_REQUIRED", "o-login-gate"],
+    ["cold connection", false, null, null, "aurotrone-app-shell"],
+    ["pairing rejection", true, "Pairing required", "PAIRING_REQUIRED", "aurotrone-login-gate"],
   ] as const)("selects the correct surface for %s", async (_name, warm, error, code, surface) => {
     const { draw } = await createWarmSurface(warm);
     await draw({ lastError: error, lastErrorCode: code });
     expectSurface(
       [surface],
-      [surface === "o-app-shell" ? ".connect-splash" : "o-app-shell"],
+      [surface === "aurotrone-app-shell" ? ".connect-splash" : "aurotrone-app-shell"],
     );
   });
 
   it("retains the cold shell during automatic retries but still admits genuine auth failures", async () => {
     const { container, draw } = await createWarmSurface(false);
     await draw();
-    const shell = container.querySelector("o-app-shell");
+    const shell = container.querySelector("aurotrone-app-shell");
     expect(shell).not.toBeNull();
     await draw({
       phase: "offline",
@@ -435,17 +435,17 @@ describe("warm boot app root", () => {
       lastErrorCode: null,
       reconnectAt: Date.now() + 1000,
     });
-    expect(container.querySelector("o-app-shell")).toBe(shell);
-    expect(container.querySelector("o-login-gate")).toBeNull();
+    expect(container.querySelector("aurotrone-app-shell")).toBe(shell);
+    expect(container.querySelector("aurotrone-login-gate")).toBeNull();
     await draw({ phase: "connecting", reconnectAt: undefined });
-    expect(container.querySelector("o-app-shell")).toBe(shell);
+    expect(container.querySelector("aurotrone-app-shell")).toBe(shell);
     await draw({
       phase: "offline",
       lastError: "Invalid token",
       lastErrorCode: "AUTH_TOKEN_MISMATCH",
       reconnectAt: undefined,
     });
-    expectSurface(["o-login-gate"], ["o-app-shell"]);
+    expectSurface(["aurotrone-login-gate"], ["aurotrone-app-shell"]);
   });
 
   it("pins a manual login attempt and releases it only after connection admission", async () => {
@@ -456,9 +456,9 @@ describe("warm boot app root", () => {
     loginGate(container).props.onConnect();
     await settleRootContent();
     expect(connect).toHaveBeenCalledOnce();
-    expectSurface(["o-login-gate"], ["o-app-shell"]);
+    expectSurface(["aurotrone-login-gate"], ["aurotrone-app-shell"]);
     await draw({ phase: "starting" });
-    expect(container.querySelector("o-app-shell")).not.toBeNull();
+    expect(container.querySelector("aurotrone-app-shell")).not.toBeNull();
     snapshot.phase = "connected";
     publish();
     const nested = document.createElement("div");
@@ -468,7 +468,7 @@ describe("warm boot app root", () => {
     nestedView.unmount();
     nested.remove();
     await settleImports();
-    expect(container.querySelector("o-app-shell")).not.toBeNull();
+    expect(container.querySelector("aurotrone-app-shell")).not.toBeNull();
   });
 
   it("hides revealed login credentials when the application epoch is replaced", async () => {
@@ -526,7 +526,7 @@ describe("warm boot app root", () => {
     const { container } = await createWarmSurface();
     await settleImports();
     const descendant = document.createElement("span");
-    container.querySelector("o-app-shell")!.append(descendant);
+    container.querySelector("aurotrone-app-shell")!.append(descendant);
     const received = vi.fn();
     requestApplicationContext(descendant, received, true);
     expect(received.mock.calls[0]?.[0]).toBe(runtime!.context);
@@ -541,28 +541,28 @@ describe("warm boot app root", () => {
     const { container, start, rosterSubscriptions } = await createOfflineSurface();
     const gate = loginGate(container);
     expect(rosterSubscriptions).not.toHaveBeenCalled();
-    expect(container.hasAttribute("data-o-ready")).toBe(false);
+    expect(container.hasAttribute("data-aurotrone-ready")).toBe(false);
 
-    expect(window.oControlUi).toBeUndefined();
+    expect(window.aurotroneControlUi).toBeUndefined();
     await settleImports();
-    const hook = window.oControlUi;
+    const hook = window.aurotroneControlUi;
     expect(hook?.snapshot()).toMatchObject({ booted: true, ready: true, gatewayPhase: "offline" });
     expect(rosterSubscriptions).toHaveBeenCalledOnce();
-    expect(window.oControlUi).toBe(hook);
+    expect(window.aurotroneControlUi).toBe(hook);
     expect(loginGate(container)).toBe(gate);
     expect(start).toHaveBeenCalledOnce();
 
     disposeApp();
-    expect(Object.getOwnPropertyDescriptor(window, "oControlUi")).toBeUndefined();
+    expect(Object.getOwnPropertyDescriptor(window, "aurotroneControlUi")).toBeUndefined();
   });
 
   it("does not install requested readiness after the application is disposed", async () => {
     const { rosterSubscriptions } = await createOfflineSurface();
-    expect(window.oControlUi).toBeUndefined();
+    expect(window.aurotroneControlUi).toBeUndefined();
     disposeApp();
     await settleImports();
     expect(rosterSubscriptions).not.toHaveBeenCalled();
-    expect(Object.getOwnPropertyDescriptor(window, "oControlUi")).toBeUndefined();
+    expect(Object.getOwnPropertyDescriptor(window, "aurotroneControlUi")).toBeUndefined();
   });
 
   it("releases the keyboard viewport when the mounted application is disposed", async () => {

@@ -5,29 +5,29 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createTestOperatorAuthority } from "./admitted-run-context.test-support.js";
-import { createOCodingToolsInternal } from "./agent-tools.js";
+import { createAurotroneCodingToolsInternal } from "./agent-tools.js";
 import { resolveConversationCapabilityProfile } from "./conversation-capability-profile.js";
 import { resolveSandboxToolPolicyForAgent } from "./sandbox/tool-policy.js";
 import type { SandboxContext } from "./sandbox/types.js";
 import { createAgentToolsSandboxContext } from "./test-helpers/agent-tools-sandbox-context.js";
-import { createOOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
+import { createAurotroneOnlyToolConstructionPlan } from "./test-helpers/tool-construction-plan.js";
 import { withGatewayToolCallerIdentity } from "./tools/gateway-caller-context.js";
 
 const parentKey = "agent:main:dashboard:parent";
 const childKey = "agent:main:dashboard:child";
 const allowed = ["sessions_spawn", "github_publish", "github_identity_status"];
-const plan = createOOnlyToolConstructionPlan();
-type ToolOptions = Parameters<typeof createOCodingToolsInternal>[0];
+const plan = createAurotroneOnlyToolConstructionPlan();
+type ToolOptions = Parameters<typeof createAurotroneCodingToolsInternal>[0];
 type CapabilityStore = Parameters<
   typeof resolveConversationCapabilityProfile
 >[0]["preparedSessionCapabilityStore"];
 function buildTools(
-  options: ToolOptions & { config: OConfig; sessionKey: string },
+  options: ToolOptions & { config: AurotroneConfig; sessionKey: string },
   preparedSessionCapabilityStore: CapabilityStore = {},
 ) {
-  return createOCodingToolsInternal({
+  return createAurotroneCodingToolsInternal({
     ...options,
     toolConstructionPlan: plan,
     wrapBeforeToolCallHook: false,
@@ -55,7 +55,7 @@ describe("publication policy inherited by a managed child", () => {
   afterEach(() => clearRuntimeConfigSnapshot());
 
   it("keeps inherited publication separate from the parent's permitted PR actions", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { entries: { main: {} } },
       tools: {
         allow: ["github_publish"],
@@ -106,7 +106,7 @@ describe("publication policy inherited by a managed child", () => {
     });
   });
 
-  it.each<[string, NonNullable<OConfig["tools"]>, boolean, string[]?, string[]?]>([
+  it.each<[string, NonNullable<AurotroneConfig["tools"]>, boolean, string[]?, string[]?]>([
     ["permitted publication", { allow: allowed }, true],
     [
       "preparation-only deployment policy",
@@ -148,7 +148,7 @@ describe("publication policy inherited by a managed child", () => {
   ])(
     "preserves %s when the parent has no publishable repository",
     (_name, tools, expected, runtime, inheritedDeny) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { entries: { main: {} } },
         tools: { ...tools, sandbox: { tools: { alsoAllow: ["github_publish"] } } },
       };
@@ -188,7 +188,7 @@ describe("publication policy inherited by a managed child", () => {
         expected || tools.gatewayPolicy?.actions?.github_publish?.includes("inspect") === true,
       );
 
-      const childConfig: OConfig = {
+      const childConfig: AurotroneConfig = {
         agents: config.agents,
         tools: { allow: allowed, gatewayPolicy: tools.gatewayPolicy },
       };

@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { modelsAuthActivateCommand } from "./auth-activate.js";
 
 const mocks = vi.hoisted(() => ({ callGateway: vi.fn() }));
@@ -25,7 +25,7 @@ it.each([
 ])(
   "reports the saved sign-in accurately with $name",
   async ({ appliedHash, profile, activated }) => {
-    const state = await createOTestState({ label: "activate-saved-sign-in" });
+    const state = await createAurotroneTestState({ label: "activate-saved-sign-in" });
     try {
       await state.writeConfig({ agents: { entries: { main: { workspace: state.workspaceDir } } } });
       const runtime = { log: vi.fn(), error: vi.fn(), exit: vi.fn() };

@@ -1,15 +1,15 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginEntryConfig } from "../config/types.plugins.js";
 import { readBundledDiscoveryModeMemoized } from "./bundled-discovery-state.js";
 import { normalizePluginId } from "./config-state.js";
 
 export function withBundledPluginEnablementCompat(params: {
-  config: OConfig | undefined;
+  config: AurotroneConfig | undefined;
   pluginIds: readonly string[];
   env?: NodeJS.ProcessEnv;
   activation?: "defaults" | "selected";
   artifactPreservingReadOnly?: boolean;
-}): OConfig | undefined {
+}): AurotroneConfig | undefined {
   if (params.pluginIds.length === 0) {
     return params.config;
   }

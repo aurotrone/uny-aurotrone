@@ -64,7 +64,7 @@ const waitOneTask = () =>
   });
 
 async function makeVerificationContext() {
-  const stateDir = systemAgentTempDirs.make("o-setup-verification-");
+  const stateDir = systemAgentTempDirs.make("aurotrone-setup-verification-");
   const configPath = path.join(stateDir, "aurotrone.json");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
@@ -97,13 +97,13 @@ function stubEngineOverview() {
     },
     gateway: { url: "ws://127.0.0.1:18789", source: "test", reachable: true },
     references: {
-      docsUrl: "https://docs.o.ai",
+      docsUrl: "https://docs.aurotrone.ai",
       sourceUrl: "https://github.com/aurotrone/aurotrone",
     },
   } as never);
 }
 
-describe("o.setup", () => {
+describe("aurotrone.setup", () => {
   it.each([undefined, false, true])(
     "uses verified client locality for custom auth (%s)",
     async (isLocalClient) => {
@@ -115,7 +115,7 @@ describe("o.setup", () => {
       const { wizardSessions, context } = makeWizardContext();
       const { calls, respond } = makeRespond();
       const sessionId = `custom-auth-${String(isLocalClient)}`;
-      await systemAgentHandler("o.setup.auth.start")({
+      await systemAgentHandler("aurotrone.setup.auth.start")({
         params: {
           sessionId,
           authChoice: "custom-api-key",
@@ -149,8 +149,8 @@ describe("o.setup", () => {
     const result = { ok: true, modelRef: "openai/fixture", latencyMs: 1, lines: [] };
     setupInferenceMocks.activateSetupInference.mockResolvedValue(result);
     const { calls, respond } = makeRespond();
-    const pending = systemAgentHandler("o.setup.activate")({
-      req: { type: "req", id: "setup-completion", method: "o.setup.activate" },
+    const pending = systemAgentHandler("aurotrone.setup.activate")({
+      req: { type: "req", id: "setup-completion", method: "aurotrone.setup.activate" },
       params: { kind: "claude-cli" },
       client: null,
       isWebchatConnect: () => false,
@@ -175,7 +175,7 @@ describe("o.setup", () => {
 
     try {
       const { calls, respond } = makeRespond();
-      await systemAgentHandler("o.setup.activate")({
+      await systemAgentHandler("aurotrone.setup.activate")({
         params: { kind: "claude-cli" },
         respond,
       } as never);
@@ -199,12 +199,12 @@ describe("o.setup", () => {
   });
 
   it.each([
-    ["o.setup.activate.start" as const, { sessionId: "busy-activation", kind: "codex-cli" }],
+    ["aurotrone.setup.activate.start" as const, { sessionId: "busy-activation", kind: "codex-cli" }],
     [
-      "o.setup.auth.start" as const,
+      "aurotrone.setup.auth.start" as const,
       { sessionId: "busy-auth", authChoice: "github-copilot" },
     ],
-    ["o.setup.prepare.start" as const, { sessionId: "busy-prepare", authChoice: "ollama" }],
+    ["aurotrone.setup.prepare.start" as const, { sessionId: "busy-prepare", authChoice: "ollama" }],
   ])("rejects %s before creating a wizard session when setup is busy", async (method, params) => {
     const ownerStartedGate = createEnteredGate();
     const owner = setupAdmission.runExclusiveSystemAgentSetupActivation(ownerStartedGate.wait);
@@ -235,7 +235,7 @@ describe("o.setup", () => {
   });
 });
 
-describe("o.chat", () => {
+describe("aurotrone.chat", () => {
   let pendingDiscovery: Promise<void> | undefined;
 
   afterEach(async () => {
@@ -284,7 +284,7 @@ describe("o.chat", () => {
         },
       },
     });
-    vi.stubEnv("AUROTRONE_STATE_DIR", systemAgentTempDirs.make("o-worker-probe-"));
+    vi.stubEnv("AUROTRONE_STATE_DIR", systemAgentTempDirs.make("aurotrone-worker-probe-"));
     let captured: SystemAgentWorkerRunTarget | undefined;
     vi.spyOn(workerConversation, "runSystemAgentWorkerConversation").mockImplementationOnce(
       async ({ worker }) => {
@@ -326,7 +326,7 @@ describe("o.chat", () => {
         profiles: { dedicated: { provider: "device", settings } },
       },
     });
-    vi.stubEnv("AUROTRONE_STATE_DIR", systemAgentTempDirs.make("o-worker-chat-"));
+    vi.stubEnv("AUROTRONE_STATE_DIR", systemAgentTempDirs.make("aurotrone-worker-chat-"));
     vi.spyOn(configModule, "getRuntimeConfig").mockImplementation(context.getRuntimeConfig);
     const nodeSandbox = { backendId: "node" } as SandboxContext;
     const prepareSandbox = vi.fn(async (_params: SessionPlacementSandboxParams) => ({
@@ -424,7 +424,7 @@ describe("o.chat", () => {
     "returns unchecked discovery through selected-agent detection after %s metadata",
     (metadataCommand) => {
       pendingDiscovery = (async () => {
-        const stateDir = systemAgentTempDirs.make("o-native-catalog-consent-");
+        const stateDir = systemAgentTempDirs.make("aurotrone-native-catalog-consent-");
         const configPath = path.join(stateDir, "aurotrone.json");
         vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
         vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
@@ -460,7 +460,7 @@ describe("o.chat", () => {
           async (params) => detectSetupInference(params?.agentId),
         );
         const { calls, respond } = makeRespond();
-        await systemAgentHandler("o.setup.detect")({
+        await systemAgentHandler("aurotrone.setup.detect")({
           params: { agentId: "research" },
           respond,
         } as never);
@@ -496,7 +496,7 @@ describe("o.chat", () => {
     });
     const activeAtResponse: number[] = [];
 
-    const pending = systemAgentHandler("o.setup.detect")({
+    const pending = systemAgentHandler("aurotrone.setup.detect")({
       params: { agentId: "research" },
       respond: () => {
         activeAtResponse.push(systemAgentLane().activeCount);
@@ -544,7 +544,7 @@ describe("o.chat", () => {
     }
     const { calls, respond } = makeRespond();
 
-    await systemAgentHandler("o.setup.verify")({ params: {}, respond, context } as never);
+    await systemAgentHandler("aurotrone.setup.verify")({ params: {}, respond, context } as never);
 
     expect(calls).toEqual([
       {
@@ -657,7 +657,7 @@ describe("o.chat", () => {
         },
       );
       const { calls, respond } = makeRespond();
-      const pending = systemAgentHandler("o.setup.activate")({
+      const pending = systemAgentHandler("aurotrone.setup.activate")({
         params: { kind: "codex-cli" },
         respond,
       } as never);
@@ -668,7 +668,7 @@ describe("o.chat", () => {
         await waitOneTask();
         expect(calls).toEqual([]);
         expect(systemAgentLane().activeCount).toBe(0);
-        await systemAgentHandler("o.setup.verify")({
+        await systemAgentHandler("aurotrone.setup.verify")({
           params: { agentId: "research" },
           respond: () => {},
           context: await makeVerificationContext(),
@@ -731,7 +731,7 @@ describe("o.chat", () => {
       const { calls, respond } = makeRespond();
       const activeAtResponse: number[] = [];
 
-      const pending = systemAgentHandler("o.setup.activate")({
+      const pending = systemAgentHandler("aurotrone.setup.activate")({
         params: {
           kind: "api-key",
           agentId: "research",
@@ -946,8 +946,8 @@ describe("o.chat", () => {
     );
     const invoke = async (params: Record<string, unknown>) => {
       const { calls, respond } = makeRespond();
-      await systemAgentHandler("o.chat.history")({
-        req: { type: "req", id: "system-agent-history", method: "o.chat.history" },
+      await systemAgentHandler("aurotrone.chat.history")({
+        req: { type: "req", id: "system-agent-history", method: "aurotrone.chat.history" },
         params,
         respond,
       } as never);
@@ -969,8 +969,8 @@ describe("o.chat", () => {
       createDeferred<Awaited<ReturnType<typeof transcriptStoreMocks.readTranscriptTailAsync>>>();
     transcriptStoreMocks.readTranscriptTailAsync.mockReturnValueOnce(read.promise);
     const { calls, respond } = makeRespond();
-    const pending = systemAgentHandler("o.chat.history")({
-      req: { type: "req", id: "system-agent-history-read", method: "o.chat.history" },
+    const pending = systemAgentHandler("aurotrone.chat.history")({
+      req: { type: "req", id: "system-agent-history-read", method: "aurotrone.chat.history" },
       params: {},
       respond,
     } as never);

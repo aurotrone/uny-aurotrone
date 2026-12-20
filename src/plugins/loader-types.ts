@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import type { GatewayRequestHandler } from "../gateway/server-methods/types.js";
 import type { DeferredPluginMigration } from "../infra/deferred-plugin-migrations.contract.js";
@@ -24,9 +24,9 @@ export type PluginRuntimeRecovery = {
 };
 
 export type PluginLoadOptions = {
-  config?: OConfig;
-  registrationConfigOrigin?: OConfig;
-  activationSourceConfig?: OConfig;
+  config?: AurotroneConfig;
+  registrationConfigOrigin?: AurotroneConfig;
+  activationSourceConfig?: AurotroneConfig;
   autoEnabledReasons?: Readonly<Record<string, string[]>>;
   workspaceDir?: string;
   installRecords?: Record<string, PluginInstallRecord>;

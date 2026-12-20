@@ -125,7 +125,7 @@ function analyzeSourceModule(sourceText: string): {
     }
     specifiers.add(specifier);
 
-    if (specifier === "o/plugin-sdk/core" && importsDefinePluginEntry(importClause)) {
+    if (specifier === "aurotrone/plugin-sdk/core" && importsDefinePluginEntry(importClause)) {
       importsDefinePluginEntryFromCore = true;
     }
   }
@@ -265,7 +265,7 @@ describe("plugin entry guardrails", () => {
         const pkg = JSON.parse(readFileSync(packageJsonPath, "utf8")) as {
           aurotrone?: { extensions?: unknown };
         };
-        const extensions = Array.isArray(pkg.aurotrone?.extensions) ? pkg.o.extensions : [];
+        const extensions = Array.isArray(pkg.aurotrone?.extensions) ? pkg.aurotrone.extensions : [];
         if (
           extensions.some(
             (candidate) => typeof candidate === "string" && RUNTIME_ENTRY_HELPER_RE.test(candidate),
@@ -298,7 +298,7 @@ describe("plugin entry guardrails", () => {
         import "./setup.js";
         export { x };
         export * from "./barrel.js";
-        import { y } from "o/plugin-sdk/core";
+        import { y } from "aurotrone/plugin-sdk/core";
       `).relativeSpecifiers.toSorted(),
     ).toEqual(["./barrel.js", "./safe.js", "./setup.js"]);
   });
@@ -325,8 +325,8 @@ describe("plugin entry guardrails", () => {
   it("detects aliased definePluginEntry imports from core", () => {
     expect(
       analyzeSourceModule(`
-          import { definePluginEntry as dpe } from "o/plugin-sdk/core";
-          import { somethingElse } from "o/plugin-sdk/core";
+          import { definePluginEntry as dpe } from "aurotrone/plugin-sdk/core";
+          import { somethingElse } from "aurotrone/plugin-sdk/core";
         `).importsDefinePluginEntryFromCore,
     ).toBe(true);
   });

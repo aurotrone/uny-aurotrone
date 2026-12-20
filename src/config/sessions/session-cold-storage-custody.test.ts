@@ -2,8 +2,8 @@ import { setImmediate } from "node:timers/promises";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import * as workerCpu from "../../infra/worker-cpu.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as archiveWorkers from "./session-accessor.sqlite-archive.js";
 import { readSessionColdTranscript } from "./session-cold-storage-state.js";
 import {
@@ -42,8 +42,8 @@ if (fixture) {
 it.each(["before acceptance", "accepted close", "accepted cancellation"] as const)(
   "retains cold mutation custody through a physical stall: %s",
   async (phase) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
-      const storePath = state.statePath("agents", "main", "agent", "o-agent.sqlite");
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      const storePath = state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite");
       const gate = new Int32Array(new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT));
       const createWorker = workerCpu.createCpuTrackedWorker;
       const spawn = vi
@@ -131,7 +131,7 @@ it.each(["before acceptance", "accepted close", "accepted cancellation"] as cons
         if (phase === "accepted cancellation") {
           controller.abort(new Error("Cold request canceled"));
         } else {
-          closing = closeOAgentDatabaseByPathAsync(storePath).finally(() => {
+          closing = closeAurotroneAgentDatabaseByPathAsync(storePath).finally(() => {
             closed = true;
           });
         }

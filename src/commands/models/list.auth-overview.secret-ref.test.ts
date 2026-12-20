@@ -3,7 +3,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { NON_ENV_SECRETREF_MARKER } from "../../secrets/provider-credential-values.js";
 import { resolveProviderAuthOverview } from "./list.auth-overview.js";
 
@@ -26,7 +26,7 @@ function sourceConfig(id = "provider-key") {
         diagnostic: { source: "exec", command: "/synthetic/credential-provider" },
       },
     },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 }
 
 function publishResolvedConfig(source: ReturnType<typeof sourceConfig>) {
@@ -42,7 +42,7 @@ function publishResolvedConfig(source: ReturnType<typeof sourceConfig>) {
   return resolved;
 }
 
-function overview(cfg: OConfig) {
+function overview(cfg: AurotroneConfig) {
   return resolveProviderAuthOverview({
     provider: "diagnostic",
     cfg,

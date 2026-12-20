@@ -1,5 +1,5 @@
 import path from "node:path";
-import { withServer, withTempDir } from "o/plugin-sdk/test-env";
+import { withServer, withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { expect, test } from "vitest";
 import {
   type MockOpenAiRequestSnapshot,
@@ -63,7 +63,7 @@ test.each(["allowlist", "open"] as const)(
     await withServer(
       telegramRequestHandler(api.handle.bind(api)),
       async (apiRoot) =>
-        await withTempDir("o-telegram-policy-", async (workspace) => {
+        await withTempDir("aurotrone-telegram-policy-", async (workspace) => {
           const mock = await startQaMockOpenAiServer();
           const gatewayOwner = createQaGatewayChild();
           let gateway: QaGatewayChild | undefined;
@@ -170,7 +170,7 @@ test("hot-reloads a healthy Telegram account beside a disabled denied env refere
   await withServer(
     telegramRequestHandler(api.handle.bind(api)),
     async (apiRoot) =>
-      await withTempDir("o-telegram-secret-reload-", async (workspace) => {
+      await withTempDir("aurotrone-telegram-secret-reload-", async (workspace) => {
         const mock = await startQaMockOpenAiServer();
         const gatewayOwner = createQaGatewayChild();
         let primary: HotReloadConnection | undefined;

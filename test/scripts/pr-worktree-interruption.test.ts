@@ -14,7 +14,7 @@ const describePosix = process.platform === "win32" ? describe.skip : describe;
 const read = (...parts: string[]) => readFileSync(join(...parts), "utf8");
 const readJson = (...parts: string[]) => JSON.parse(read(...parts));
 function fixture(mode: "native" | "managed" = "native", files = 128) {
-  return createProvisionOwnerFixture(tempDirs.make("o-pr-owner-"), mode, files);
+  return createProvisionOwnerFixture(tempDirs.make("aurotrone-pr-owner-"), mode, files);
 }
 describePosix("PR worktree interruption", () => {
   it("scales the native checkout deadline with the tree and survives five minutes of progress", () => {
@@ -31,7 +31,7 @@ describePosix("PR worktree interruption", () => {
       expect(f.git(f.worktree, "write-tree")).toBe(
         f.git(f.canonical, "rev-parse", `${f.main}^{tree}`),
       );
-      expect(f.git(f.canonical, "for-each-ref", "refs/o/pr-operation-locks")).toBe("");
+      expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
     }
     expect(deadlines[1]).toBeGreaterThan(deadlines[0]!);
   });
@@ -68,7 +68,7 @@ describePosix("PR worktree interruption", () => {
           expect(observed.elapsed).toBe(5001);
           expect(observed.grace).toBeGreaterThan(5001);
           expect(existsSync(f.worktree)).toBe(false);
-          expect(f.git(f.canonical, "rev-parse", "refs/o/pr-operation-locks/42")).toMatch(
+          expect(f.git(f.canonical, "rev-parse", "refs/aurotrone/pr-operation-locks/42")).toMatch(
             /^[0-9a-f]{40}$/,
           );
         }
@@ -77,7 +77,7 @@ describePosix("PR worktree interruption", () => {
           [f.worktree, join(f.canonical, ".git", "worktrees", "pr-42")].map(existsSync),
         ).toEqual([false, false]);
         expect(result.stderr).toContain("Released the operation lock for PR #42 after exit code");
-        expect(f.git(f.canonical, "for-each-ref", "refs/o/pr-operation-locks")).toBe("");
+        expect(f.git(f.canonical, "for-each-ref", "refs/aurotrone/pr-operation-locks")).toBe("");
         delete f.env.NODE_OPTIONS;
         const retried = f.run();
         expect(retried.status, retried.stderr).toBe(0);

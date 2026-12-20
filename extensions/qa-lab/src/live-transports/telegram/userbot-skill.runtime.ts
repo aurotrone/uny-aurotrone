@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 
 type TelegramUserCredential = {
   testerUserId: string;
@@ -131,7 +131,7 @@ export async function loadTelegramUserbotSkillRuntime(params?: {
   return {
     userDriverPath,
     createStateRoot: () =>
-      fs.mkdtempSync(path.join(resolvePreferredOTmpDir(), "o-qa-telegram-")),
+      fs.mkdtempSync(path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-qa-telegram-")),
     parseCredential(value) {
       const normalized: unknown = Reflect.apply(parseCredential, undefined, [value]);
       const credential = parseCredentialResult(normalized);

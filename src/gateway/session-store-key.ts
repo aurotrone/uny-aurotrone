@@ -22,7 +22,7 @@ import {
 } from "../config/sessions/main-session.js";
 import { isPerAgentSessionStoreConfig } from "../config/sessions/session-store-config.js";
 import { resolvePersistedSessionStoreOwnerForKey } from "../config/sessions/session-store-owner.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import {
   DEFAULT_AGENT_ID,
@@ -43,7 +43,7 @@ import {
 export type SessionRoutingTarget = Omit<Parameters<typeof resolveSessionStoreIdentity>[0], "cfg">;
 
 export function readSessionRoutingFacts(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   targets?: readonly SessionRoutingTarget[],
 ) {
   const agents = listAgentIds(cfg);
@@ -71,7 +71,7 @@ export function canonicalizeSessionKeyForAgent(agentId: string, key: string): st
     : `agent:${normalizeAgentId(agentId)}:${normalized}`;
 }
 
-function resolveLogicalSessionStoreAgentId(cfg: OConfig, sessionKey: string): string {
+function resolveLogicalSessionStoreAgentId(cfg: AurotroneConfig, sessionKey: string): string {
   const agentId = tryResolveSessionCompatibilityOwnerAgentId(cfg, sessionKey);
   if (agentId) {
     return agentId;
@@ -87,7 +87,7 @@ function resolveLogicalSessionStoreAgentId(cfg: OConfig, sessionKey: string): st
 }
 
 function resolveParsedSessionStoreKey(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   normalizedKey: string,
   parsed: ParsedAgentSessionKey,
   storeAgentId?: string,
@@ -111,7 +111,7 @@ function resolveParsedSessionStoreKey(
 }
 
 function canonicalizeParsedSessionStoreKey(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   normalizedKey: string,
   parsed: ParsedAgentSessionKey,
   storeAgentId?: string,
@@ -129,7 +129,7 @@ function canonicalizeParsedSessionStoreKey(
 }
 
 export function resolveSessionStoreKey(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   storeAgentId?: string;
 }): string {
@@ -166,7 +166,7 @@ export function resolveSessionStoreKey(params: {
 }
 
 export function resolveRequestedSessionStoreTarget(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   sessionKey: string,
   explicitAgentId?: string,
   admission: "read" | "write" = "write",
@@ -182,7 +182,7 @@ export function resolveRequestedSessionStoreTarget(
 }
 
 export function resolveSessionStoreAgentId(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   canonicalKey: string,
   explicitAgentId?: string,
 ): string {
@@ -200,7 +200,7 @@ export function resolveSessionStoreAgentId(
 }
 
 type SessionStoreIdentityParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   agentId?: string;
   preserveQualifiedAddress?: boolean;
@@ -268,7 +268,7 @@ function deriveSessionStoreIdentity(params: SessionStoreIdentityParams): Session
 }
 
 export function resolveStoredSessionKeyForAgentStore(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   preserveQualifiedAddress?: boolean;
@@ -307,7 +307,7 @@ export function resolveStoredSessionKeyForAgentStore(params: {
 }
 
 export function resolveIncognitoSessionStoreKey(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   sessionKey: string,
 ): string | undefined {
@@ -319,7 +319,7 @@ export function resolveIncognitoSessionStoreKey(
 }
 
 export function selectStoredSessionLineage<T>(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   read: (agentId: string, sessionKey: string) => T | undefined;
@@ -349,7 +349,7 @@ export function selectStoredSessionLineage<T>(params: {
 }
 
 export function resolveStoredSessionOwnerAgentId(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
 }): string | null {

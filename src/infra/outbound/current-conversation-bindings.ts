@@ -14,17 +14,17 @@ import {
 } from "../../plugins/runtime-channel-state.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
 import {
-  executeExistingOStateRead,
-  withExistingOStateDatabaseReadOnly,
-} from "../../state/o-state-db-readonly.js";
-import type { DB as OStateKyselyDatabase } from "../../state/o-state-db.generated.js";
+  executeExistingAurotroneStateRead,
+  withExistingAurotroneStateDatabaseReadOnly,
+} from "../../state/aurotrone-state-db-readonly.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import { INTERNAL_MESSAGE_CHANNEL } from "../../utils/message-channel-constants.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../kysely-sync.js";
 import { createSqliteWorkerWriteAdmission } from "../sqlite-worker-store.js";
@@ -69,7 +69,7 @@ import type {
 } from "./session-binding.types.js";
 
 const resolvedBindings = resolveGlobalSingleton(
-  Symbol.for("o.resolvedCurrentConversationBindings"),
+  Symbol.for("aurotrone.resolvedCurrentConversationBindings"),
   () => {
     const records = new Map<string, Promise<SessionBindingRecord | null>>();
     currentConversationBindingPublication.subscribeFacts((change) => {
@@ -105,7 +105,7 @@ const resolvedBindings = resolveGlobalSingleton(
 );
 
 function bindingWriteOptions(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   assertCurrent?: () => void,
   assertAgentResolved?: () => void,
 ) {
@@ -133,7 +133,7 @@ export function updateCurrentConversationBindingRecord(
   update: (current: SessionBindingRecord | null) => SessionBindingRecord | null | undefined,
 ): { previous: SessionBindingRecord | null; current: SessionBindingRecord | null } {
   const conversation = normalizeConversationRef(ref);
-  return runOStateWriteTransaction(({ db }) =>
+  return runAurotroneStateWriteTransaction(({ db }) =>
     updateCurrentConversationBindingRecordInDatabase(db, conversation, update),
   );
 }
@@ -149,7 +149,7 @@ export function inspectCurrentConversationBindingRecords(
 ): Array<SessionBindingRecord | null> {
   const conversations = refs.map(captureConversationRef);
   return conversations.length
-    ? (withExistingOStateDatabaseReadOnly(({ db }) =>
+    ? (withExistingAurotroneStateDatabaseReadOnly(({ db }) =>
         inspectCurrentConversationBindingRecordsInDatabase(db, conversations),
       ) ?? conversations.map(() => null))
     : [];
@@ -158,7 +158,7 @@ export function inspectCurrentConversationBindingRecords(
 export function resolveCurrentConversationBindingRecord(
   ref: ConversationRef,
 ): SessionBindingRecord | null {
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   const conversation = normalizeConversationRef(ref);
   const result = readCurrentConversationBindingResolutionInDatabase(db, conversation);
   return result.repair
@@ -170,10 +170,10 @@ export function listCurrentConversationBindingRecordsBySession(
   targetSessionKey: string,
   scope?: CurrentConversationBindingScope,
 ): SessionBindingRecord[] {
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   const prepared = readCurrentConversationBindingListInDatabase(db, targetSessionKey, scope);
   return prepared.requiresPrune
-    ? runOStateWriteTransaction(({ db: transactionDb }) =>
+    ? runAurotroneStateWriteTransaction(({ db: transactionDb }) =>
         pruneCurrentConversationBindingListInTransaction(transactionDb, targetSessionKey, scope),
       )
     : prepared.records;
@@ -183,11 +183,11 @@ export async function listCurrentConversationBindingRecordsBySessionsAsync(
   targetSessionKeys: readonly string[],
   scope?: CurrentConversationBindingScope,
   assertCurrent?: () => void,
-  context = captureOStateWorkerContext(),
+  context = captureAurotroneStateWorkerContext(),
 ): Promise<SessionBindingRecord[][]> {
   const capturedScope = scope ? { channel: scope.channel, accountId: scope.accountId } : undefined;
   const keys = [...targetSessionKeys];
-  const records = await runOStateWorkerOperation(
+  const records = await runAurotroneStateWorkerOperation(
     context,
     (worker) =>
       worker.execute({
@@ -206,7 +206,7 @@ export function deleteCurrentConversationBindingRecordsBySession(
   scope?: CurrentConversationBindingScope,
   genericOnly = !scope,
 ): SessionBindingRecord[] {
-  return runOStateWriteTransaction(({ db }) =>
+  return runAurotroneStateWriteTransaction(({ db }) =>
     removeCurrentConversationBindingsInDatabase(db, { targetSessionKey, scope, genericOnly }),
   );
 }
@@ -436,7 +436,7 @@ export function bindCurrentConversationRecordAsync(
   assertCurrent?: () => void,
   assertAgentResolved?: () => void,
 ): Promise<SessionBindingRecord | null> {
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const captured: CurrentConversationBindingBind = {
     metadataKeys: Object.keys(input.record.metadata ?? {}),
     record: {
@@ -451,7 +451,7 @@ export function bindCurrentConversationRecordAsync(
       ? { expected: input.expected === null ? null : structuredClone(input.expected) }
       : {}),
   };
-  return runOStateWorkerOperation(
+  return runAurotroneStateWorkerOperation(
     context,
     (worker) => worker.execute({ type: "conversationBindings.bind", input: captured }),
     bindingWriteOptions(context, assertCurrent, assertAgentResolved),
@@ -462,7 +462,7 @@ export function removeCurrentConversationBindingsAsync(
   input: CurrentConversationBindingRemove,
   assertCurrent?: () => void,
 ): Promise<SessionBindingRecord[]> {
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const captured: CurrentConversationBindingRemove =
     "conversation" in input
       ? {
@@ -471,7 +471,7 @@ export function removeCurrentConversationBindingsAsync(
           expected: input.expected === undefined ? undefined : structuredClone(input.expected),
         }
       : { ...input, scope: input.scope ? { ...input.scope } : undefined };
-  return runOStateWorkerOperation(
+  return runAurotroneStateWorkerOperation(
     context,
     (worker) => worker.execute({ type: "conversationBindings.remove", input: captured }),
     bindingWriteOptions(context, assertCurrent),
@@ -482,7 +482,7 @@ export async function inspectCurrentConversationBindingRecordAsync(
   ref: ConversationRef,
 ): Promise<SessionBindingRecord | null> {
   const conversation = captureConversationRef(ref);
-  const result = await executeExistingOStateRead(
+  const result = await executeExistingAurotroneStateRead(
     {},
     { type: "conversationBindings.inspect", conversation },
   );
@@ -497,7 +497,7 @@ export async function resolveCurrentConversationBindingRecordAsync(
   assertCurrent?: () => void,
 ): Promise<SessionBindingRecord | null> {
   const conversation = captureConversationRef(ref);
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const key = `${context.admission.identity.key}\u0000${buildBindingId(conversation)}`;
   let pending = resolvedBindings.get(key);
   if (pending) {
@@ -508,7 +508,7 @@ export async function resolveCurrentConversationBindingRecordAsync(
     }
   }
   if (!pending) {
-    pending = runOStateWorkerOperation(
+    pending = runAurotroneStateWorkerOperation(
       context,
       (scope) => scope.execute({ type: "conversationBindings.resolve", input: conversation }),
       bindingWriteOptions(context, assertCurrent),
@@ -534,8 +534,8 @@ export async function readCurrentConversationBindingSelectionAsync(
   assertCurrent?: () => void,
 ): Promise<ReadonlyArray<SessionBindingRecord | null>> {
   const conversations = refs.map(captureConversationRef);
-  const context = captureOStateWorkerContext();
-  const result = await runOStateWorkerOperation(
+  const context = captureAurotroneStateWorkerContext();
+  const result = await runAurotroneStateWorkerOperation(
     context,
     (scope) => scope.execute({ type: "conversationBindings.readSelection", input: conversations }),
     { assertCurrent, existingOnly: true },
@@ -566,8 +566,8 @@ export async function touchCurrentConversationBindingRecordAsync(
         }
       : {}),
   };
-  const context = captureOStateWorkerContext();
-  return runOStateWorkerOperation(
+  const context = captureAurotroneStateWorkerContext();
+  return runAurotroneStateWorkerOperation(
     context,
     (scope) => scope.execute({ type: "conversationBindings.touch", input: captured }),
     bindingWriteOptions(context, assertCurrent),
@@ -655,7 +655,7 @@ export async function readGenericCurrentConversationBindingSelectionAsync(
 
 export async function listGenericCurrentConversationBindingsBySessionsAsync(
   targetSessionKeys: readonly string[],
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<SessionBindingRecord[][]> {
   const records = await listCurrentConversationBindingRecordsBySessionsAsync(
     targetSessionKeys,
@@ -696,9 +696,9 @@ export async function touchGenericCurrentConversationBindingAsync(
 
 export const testing = {
   clearPersistedCurrentConversationBindingsForTests() {
-    runOStateWriteTransaction(({ db }) => {
+    runAurotroneStateWriteTransaction(({ db }) => {
       const bindingDb =
-        getNodeSqliteKysely<Pick<OStateKyselyDatabase, "current_conversation_bindings">>(db);
+        getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "current_conversation_bindings">>(db);
       executeSqliteQuerySync(db, bindingDb.deleteFrom("current_conversation_bindings"));
     });
     resolvedBindings.clear();

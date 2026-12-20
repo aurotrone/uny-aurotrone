@@ -67,7 +67,7 @@ it.each([
       const verification = runVerification([client, "main", modelTarget]);
       void verification.then(settled, settled);
       const request: RequestFrame = JSON.parse(socket.sent.at(-1)!);
-      expect(request.method).toBe("o.setup.verify");
+      expect(request.method).toBe("aurotrone.setup.verify");
       expect(request.params).toEqual(
         modelTarget ? { agentId: "main", modelTarget: "utility" } : { agentId: "main" },
       );

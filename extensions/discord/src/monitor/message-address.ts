@@ -2,7 +2,7 @@ import {
   buildMentionRegexes,
   resolveGroupThreadMentionFacts,
   resolveInboundMentionDecision,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import { MessageType, type User } from "../internal/discord.js";
 import type { resolveDiscordMentionPolicy } from "./allow-list.js";
 import type { DiscordMessageHydrationOutcome } from "./message-handler.hydration.js";

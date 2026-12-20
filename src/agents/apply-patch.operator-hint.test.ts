@@ -14,7 +14,7 @@ const sandboxEscape = "Path escapes sandbox root (/local/workspace): escaped.md"
 type PatchTool = ReturnType<typeof createApplyPatchTool>;
 
 async function makeWorkspace(withOutside = false) {
-  const dir = tempDirs.make("o-patch-hint-");
+  const dir = tempDirs.make("aurotrone-patch-hint-");
   const root = path.join(dir, "workspace");
   const outside = path.join(dir, "outside");
   await fs.mkdir(root);

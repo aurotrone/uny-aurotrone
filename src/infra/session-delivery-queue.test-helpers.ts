@@ -1,7 +1,7 @@
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { sha256Hex } from "./crypto-digest.js";
 import { bindDeliveryQueueEntry } from "./delivery-queue-sqlite-bound.js";
@@ -23,7 +23,7 @@ function buildEntryId(idempotencyKey?: string): string {
 
 export async function enqueueUnclaimedSessionDeliveryFixture(
   params: QueuedSessionDeliveryPayload,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<string> {
   const entry: QueuedSessionDelivery = {
     ...params,
@@ -38,7 +38,7 @@ export async function enqueueUnclaimedSessionDeliveryFixture(
     insertOnly: true,
   });
   await withSessionDeliveryEnqueueAdmission(entry, context, (assertCurrent) =>
-    runOStateWorkerOperation(
+    runAurotroneStateWorkerOperation(
       context,
       (scope) => scope.execute({ type: "sessionDelivery.enqueue", input }),
       {
@@ -54,7 +54,7 @@ export async function enqueueUnclaimedSessionDeliveryFixture(
 
 export async function observeSessionDeliveryPublications(): Promise<string[]> {
   const { sqliteWorkerOwnerProbe } = await import("./sqlite-worker-owner-probe.test-support.js");
-  const stateWorker = await import("../state/o-state-worker-store.js");
+  const stateWorker = await import("../state/aurotrone-state-worker-store.js");
   const publications: string[] = [];
   sqliteWorkerOwnerProbe.command(stateWorker, (command, args, scope) => {
     if (
@@ -70,16 +70,16 @@ export async function observeSessionDeliveryPublications(): Promise<string[]> {
 }
 
 export async function withSessionDeliveryQueue(
-  run: (stateDir: string, queueContext: OStateWorkerContext) => Promise<void>,
+  run: (stateDir: string, queueContext: AurotroneStateWorkerContext) => Promise<void>,
 ): Promise<void> {
-  await withTestDir({ prefix: "o-session-delivery-" }, async (stateDir) => {
-    const queueContext = captureOStateWorkerContext({
+  await withTestDir({ prefix: "aurotrone-session-delivery-" }, async (stateDir) => {
+    const queueContext = captureAurotroneStateWorkerContext({
       env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
     });
     try {
       await run(stateDir, queueContext);
     } finally {
-      await closeOStateDatabaseByPathAsync(queueContext.admission.databasePath);
+      await closeAurotroneStateDatabaseByPathAsync(queueContext.admission.databasePath);
     }
   });
 }

@@ -155,13 +155,13 @@ export function prepareSessionTranscriptHydration(...args: Parameters<typeof sca
   console.log("SCALE_DOCTOR", JSON.stringify(report));
   assert.equal(report.totals.importedEntries, Number(process.env.COMPACTION_SCALE_TURNS ?? 1));
   assert.equal(report.totals.issues, 0);
-  await (await importSource("src/state/o-agent-db.ts")).closeOAgentDatabasesAsync();
+  await (await importSource("src/state/aurotrone-agent-db.ts")).closeAurotroneAgentDatabasesAsync();
   await (
-    await importSource("src/state/o-state-db-cache.ts")
-  ).closeOStateDatabaseAsync();
+    await importSource("src/state/aurotrone-state-db-cache.ts")
+  ).closeAurotroneStateDatabaseAsync();
 } else {
-  const { createOTestInstance } = await importSource(
-    "test/helpers/o-test-instance.ts",
+  const { createAurotroneTestInstance } = await importSource(
+    "test/helpers/aurotrone-test-instance.ts",
   );
   const { BASE_GATEWAY_BENCH_CONFIG, createGatewayBenchEnv } = await importSource(
     "scripts/lib/gateway-bench-runtime.ts",
@@ -285,7 +285,7 @@ export function prepareSessionTranscriptHydration(...args: Parameters<typeof sca
       );
     });
     const baseUrl = await listenLoopback(provider);
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: `compaction-throughput-${size}`,
       cwd: root,
       gatewayCommandPrefix: [process.execPath],

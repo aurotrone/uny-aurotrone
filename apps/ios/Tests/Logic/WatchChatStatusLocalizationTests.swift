@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 
 struct WatchChatStatusLocalizationTests {
@@ -247,13 +247,13 @@ struct WatchChatStatusLocalizationTests {
     }
 
     @Test func `gateway presentation localizes key and keeps backend override verbatim`() {
-        let localized = OWatchAppStatus(
+        let localized = AurotroneWatchAppStatus(
             code: .gatewayProblem,
             localizationKey: "Gateway update required")
-        let backendOverride = OWatchAppStatus(
+        let backendOverride = AurotroneWatchAppStatus(
             code: .gatewayProblem,
             verbatim: "Gateway says update channel beta")
-        let localizedTalkFailure = OWatchAppStatus(
+        let localizedTalkFailure = AurotroneWatchAppStatus(
             code: .talkFailure,
             localizationKey: "Paused")
 
@@ -270,9 +270,9 @@ struct WatchChatStatusLocalizationTests {
 
     private static func semanticPayload() -> [String: Any] {
         [
-            "type": OWatchPayloadType.appSnapshot.rawValue,
+            "type": AurotroneWatchPayloadType.appSnapshot.rawValue,
             "gatewayStatus": [
-                "code": OWatchAppStatusCode.gatewayProblem.rawValue,
+                "code": AurotroneWatchAppStatusCode.gatewayProblem.rawValue,
                 "localizationKey": "Gateway update required",
             ],
             "gatewayConnected": false,
@@ -280,14 +280,14 @@ struct WatchChatStatusLocalizationTests {
             "agentAvatarUrl": "https://example.com/avatar.png",
             "sessionKey": "main",
             "talkStatus": [
-                "code": OWatchAppStatusCode.talkOff.rawValue,
+                "code": AurotroneWatchAppStatusCode.talkOff.rawValue,
             ],
             "talkEnabled": false,
             "talkListening": false,
             "talkSpeaking": false,
             "pendingApprovalCount": 0,
             "chatStatus": [
-                "code": OWatchAppStatusCode.chatConnectIPhone.rawValue,
+                "code": AurotroneWatchAppStatusCode.chatConnectIPhone.rawValue,
             ],
         ]
     }

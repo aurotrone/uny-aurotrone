@@ -546,7 +546,7 @@ export function SessionDiffMenu(props: SessionDiffMenuProps) {
     ];
   }
   return (
-    <o-session-diff-menu>
+    <aurotrone-session-diff-menu>
       <Show when={props.menu} keyed>
         {(menu) => {
           let handle: MenuHandle | undefined;
@@ -695,6 +695,6 @@ export function SessionDiffMenu(props: SessionDiffMenuProps) {
           );
         }}
       </Show>
-    </o-session-diff-menu>
+    </aurotrone-session-diff-menu>
   );
 }

@@ -8,7 +8,7 @@ import {
 } from "../../packages/gateway-protocol/src/client-info.js";
 import { GATEWAY_SERVER_CAPS } from "../../packages/gateway-protocol/src/server-capabilities.js";
 import { resolveConfigPath, resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { GatewayRequestFunction } from "../gateway/call.js";
 import { MODEL_RUN_OUTPUT } from "../gateway/events.js";
 import type { OperatorScope } from "../gateway/operator-scopes.js";
@@ -36,14 +36,14 @@ export function holdsOfflineLocalState(methods: readonly string[]): boolean {
   const selected = resolveStateDir(process.env);
   const root = resolveIdentityPathViaExistingAncestorSync(selected);
   return scope.holdsOfflineTarget(
-    path.join(root, "state", "o.sqlite"),
+    path.join(root, "state", "aurotrone.sqlite"),
     resolveConfigPath(process.env, selected),
   );
 }
 
 type LocalMutationScope = {
   env: NodeJS.ProcessEnv;
-  config: OConfig;
+  config: AurotroneConfig;
   signal: AbortSignal;
   assertCurrent: () => void;
   localGatewayAbsent?: true;
@@ -132,16 +132,16 @@ export async function runWithLocalStateOwner<T>(params: {
         resolveGatewayLockPaths,
       },
       { captureGatewayStateOwner, tryBorrowGatewayStateOwner },
-      { createODatabaseMaintenanceScope },
+      { createAurotroneDatabaseMaintenanceScope },
       { getScopedDatabaseEngineSelection, withDatabaseEngineSelection },
     ] = await Promise.all([
       import("../infra/gateway-lock.js"),
       import("../infra/gateway-state-owner.js"),
-      import("../state/o-state-db-async-lifecycle.js"),
+      import("../state/aurotrone-state-db-async-lifecycle.js"),
       import("../infra/database-engine/context.js"),
     ]);
     const paths = resolveGatewayLockPaths(env);
-    const databasePath = path.join(paths.stateDir, "state", "o.sqlite");
+    const databasePath = path.join(paths.stateDir, "state", "aurotrone.sqlite");
     const assertTargetCurrent = () => {
       controller.signal.throwIfAborted();
       params.assertTargetCurrent?.();
@@ -184,7 +184,7 @@ export async function runWithLocalStateOwner<T>(params: {
       assertCurrent();
       const { loadConfig } = await import("../config/config.js");
       assertCurrent();
-      let config: OConfig | undefined;
+      let config: AurotroneConfig | undefined;
       let active = true;
       const holdsOfflineTarget = acquiredOffline
         ? (selectedDatabasePath: string, selectedConfigPath: string) => {
@@ -448,7 +448,7 @@ export async function runWithLocalStateOwner<T>(params: {
       const resources =
         params.databasePortMaintenance || params.databaseAccess === "none"
           ? undefined
-          : createODatabaseMaintenanceScope({
+          : createAurotroneDatabaseMaintenanceScope({
               assertOwnerCurrent: () => lock.assertCurrent(),
               assertDatabaseAccess: lock.assertDatabaseAccess,
             });

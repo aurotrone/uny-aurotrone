@@ -9,13 +9,13 @@ assert(
   fs.existsSync("/.dockerenv") || fs.existsSync("/run/.containerenv"),
   "requires an isolated container",
 );
-const sourceRoot = "/tmp/o-release-fixtures";
+const sourceRoot = "/tmp/aurotrone-release-fixtures";
 const source = JSON.parse(fs.readFileSync(path.join(sourceRoot, "downgrade-source.json"), "utf8"));
 assert(source.selected, "downgrade was not selected by the schema/migration diff");
 const artifacts = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
 assert(artifacts && process.env.AUROTRONE_CURRENT_PACKAGE_TGZ, "missing release artifacts");
-// o-temp-dir: allow isolated container owns the complete fixture until removal.
-const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-schema-downgrade-"));
+// aurotrone-temp-dir: allow isolated container owns the complete fixture until removal.
+const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-schema-downgrade-"));
 const env = Object.fromEntries(
   Object.entries(process.env).filter(
     ([key]) =>

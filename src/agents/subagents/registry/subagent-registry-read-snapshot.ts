@@ -1,10 +1,10 @@
 import { getAsyncWorkSignal } from "../../../shared/async-work-scope.js";
 import {
-  executeExistingOStateRead,
-  getActiveOStateDatabaseReadSnapshot,
-} from "../../../state/o-state-db-readonly.js";
-import { captureOStateReadWorkerContext } from "../../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../../state/o-state-worker-context.types.js";
+  executeExistingAurotroneStateRead,
+  getActiveAurotroneStateDatabaseReadSnapshot,
+} from "../../../state/aurotrone-state-db-readonly.js";
+import { captureAurotroneStateReadWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.types.js";
 import { shouldPreserveSubagentForMaintenance } from "./subagent-delivery-state.js";
 import {
   getSubagentActivationRuns,
@@ -139,13 +139,13 @@ export async function prepareSubagentRunReadSnapshot<S extends SubagentRunReadSe
 }): Promise<PreparedSubagentRunRead<S>> {
   const { inMemoryRuns, fullCache, compactCache, select, readScope } = params;
   const requestSignal = getAsyncWorkSignal();
-  const privateSnapshot = getActiveOStateDatabaseReadSnapshot();
+  const privateSnapshot = getActiveAurotroneStateDatabaseReadSnapshot();
   const readPersisted = shouldReadPersistedSubagentRuns();
-  let context = readPersisted ? captureOStateReadWorkerContext() : undefined;
+  let context = readPersisted ? captureAurotroneStateReadWorkerContext() : undefined;
   const assertCurrent = () => {
     requestSignal?.throwIfAborted();
     getAsyncWorkSignal()?.throwIfAborted();
-    if (getActiveOStateDatabaseReadSnapshot() !== privateSnapshot) {
+    if (getActiveAurotroneStateDatabaseReadSnapshot() !== privateSnapshot) {
       throw new Error("Prepared subagent read left its database snapshot scope");
     }
     if (context) {
@@ -179,7 +179,7 @@ export async function prepareSubagentRunReadSnapshot<S extends SubagentRunReadSe
     }
   }
   if (evicted.size) {
-    context ??= captureOStateReadWorkerContext();
+    context ??= captureAurotroneStateReadWorkerContext();
   }
   if (context) {
     const scopes = [
@@ -271,16 +271,16 @@ export async function prepareSubagentSessionRunReadSnapshot(params: {
   inMemoryRuns: Map<string, SubagentRunRecord>;
   fullCache: SubagentRunsCache<SubagentRunRecord>;
   sessionKeys: readonly string[];
-  context?: OStateWorkerContext;
+  context?: AurotroneStateWorkerContext;
 }): Promise<PreparedSubagentRunsRead> {
   const { inMemoryRuns, fullCache } = params;
-  const context = params.context ?? captureOStateReadWorkerContext();
+  const context = params.context ?? captureAurotroneStateReadWorkerContext();
   const signal = getAsyncWorkSignal();
   const roots = [
     ...new Set(params.sessionKeys.map((key) => key.trim()).filter(Boolean)),
   ].toSorted();
   const links = getSubagentSessionReadLookup(inMemoryRuns).captureTopology();
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     {
       type: "subagents.runs",
@@ -334,7 +334,7 @@ export async function prepareSubagentMaintenanceReadSnapshot(
   options?: { live?: true },
 ) {
   const context = shouldReadPersistedSubagentRuns()
-    ? captureOStateReadWorkerContext()
+    ? captureAurotroneStateReadWorkerContext()
     : undefined;
   const signal = getAsyncWorkSignal();
   function* capture(persisted: ReadonlyMap<string, SubagentRunMaintenanceRecord>) {
@@ -368,7 +368,7 @@ export async function prepareSubagentMaintenanceReadSnapshot(
   const persisted = await prepareSubagentRunsCache(
     cache,
     async () => {
-      const reply = await executeExistingOStateRead(
+      const reply = await executeExistingAurotroneStateRead(
         { path: context.admission.databasePath, env: context.environment },
         { type: "subagents.runs", scope: { kind: "maintenance" } },
         { context, current: true, live: options?.live },

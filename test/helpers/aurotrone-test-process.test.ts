@@ -10,7 +10,7 @@ import {
   GATEWAY_RESTART_TEST_KILL_MS,
   GATEWAY_RESTART_TEST_STOP_MS,
 } from "./gateway-restart-budget.js";
-import { createOTestProcess } from "./o-test-process.js";
+import { createAurotroneTestProcess } from "./aurotrone-test-process.js";
 
 afterEach(() => {
   createChildAdapter.mockReset();
@@ -55,7 +55,7 @@ it.for([
   async (receipt) => {
     const startup = completedAdapter(Promise.resolve(receipt));
     createChildAdapter.mockResolvedValue(startup);
-    const owner = await createOTestProcess(processOptions);
+    const owner = await createAurotroneTestProcess(processOptions);
     owner.process.stdout.resume();
     owner.process.stderr.resume();
     const stopped = owner.stop(Date.now() + 1_000, () => {});
@@ -80,7 +80,7 @@ it("retains failed extinction alongside construction failure", async () => {
     params.onSpawnCleanup(Promise.resolve(receipt));
     throw failure;
   });
-  const result = createOTestProcess({ ...processOptions, onSpawnCleanup });
+  const result = createAurotroneTestProcess({ ...processOptions, onSpawnCleanup });
   await expect(result).rejects.toMatchObject({
     errors: [failure, expect.objectContaining({ cause: receipt })],
   });
@@ -106,7 +106,7 @@ it.for(["construction", "readiness"] as const)(
       }
       return { ...startup, ready: admitted.promise };
     });
-    const created = createOTestProcess({
+    const created = createAurotroneTestProcess({
       ...processOptions,
       startDeadline: Date.now() + 25,
     });
@@ -134,7 +134,7 @@ it("releases the startup deadline after admission without cancelling the running
   vi.useFakeTimers();
   const startup = completedAdapter(Promise.resolve());
   createChildAdapter.mockResolvedValue(startup);
-  const owner = await createOTestProcess({
+  const owner = await createAurotroneTestProcess({
     ...processOptions,
     startDeadline: Date.now() + 25,
   });
@@ -154,7 +154,7 @@ it("keeps caller cancellation first when readiness cleanup crosses the deadline"
   const ready = createDeferred();
   const startup = completedAdapter(Promise.resolve());
   createChildAdapter.mockResolvedValue({ ...startup, ready: ready.promise });
-  const owner = await createOTestProcess({
+  const owner = await createAurotroneTestProcess({
     ...processOptions,
     signal: caller.signal,
     startDeadline: Date.now() + 25,
@@ -196,7 +196,7 @@ it.for([false, true])(
       },
     });
     const signal = vi.spyOn(process, "kill").mockReturnValue(true);
-    const owner = await createOTestProcess({
+    const owner = await createAurotroneTestProcess({
       argv: [process.execPath],
       cwd: process.cwd(),
       env: {},

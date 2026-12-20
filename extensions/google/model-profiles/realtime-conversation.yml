@@ -6,7 +6,7 @@ metadata:
   sources:
     - uri: https://github.com/aurotrone/aurotrone/blob/93ed1ed07dcef725a2b5197204098efe704c8aa9/extensions/google/realtime-voice-provider.ts
       revision: 93ed1ed07dcef725a2b5197204098efe704c8aa9
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [google]
   runtimes: [embedded]

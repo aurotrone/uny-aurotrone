@@ -65,9 +65,9 @@ suite.define(() => {
       ).toBe(200);
       await gateway.waitForRequest("agents.list");
       await gateway.waitForRequest("config.get");
-      const agentsPage = page.locator("o-agents-page");
-      const primary = agentsPage.locator("o-select-picker:has(#agent-primary-model)");
-      const decision = agentsPage.locator("o-select-picker:has(#agent-decision-model)");
+      const agentsPage = page.locator("aurotrone-agents-page");
+      const primary = agentsPage.locator("aurotrone-select-picker:has(#agent-primary-model)");
+      const decision = agentsPage.locator("aurotrone-select-picker:has(#agent-decision-model)");
       const trigger = primary.locator(".picker-select__trigger");
       const error = agentsPage
         .getByRole("alert")
@@ -86,8 +86,8 @@ suite.define(() => {
       await expect.poll(() => trigger.getAttribute("disabled")).toBeNull();
 
       await openMoreModelSettings(agentsPage);
-      expect(await pickerValue(decision)).toBe("__o_inherit_decision__");
-      const indicator = page.locator("o-settings-save-indicator");
+      expect(await pickerValue(decision)).toBe("__aurotrone_inherit_decision__");
+      const indicator = page.locator("aurotrone-settings-save-indicator");
       const writesBeforeReconnect = (await gateway.getRequests("config.set")).length;
       await gateway.deferNext("config.set");
       await selectPickerValue(primary, "openai/reconnect-draft");
@@ -147,7 +147,7 @@ suite.define(() => {
       });
       await expect.poll(() => pickerValue(primary)).toBe("openai/after-reload");
       await openMoreModelSettings(agentsPage);
-      expect(await pickerValue(decision)).toBe("__o_inherit_decision__");
+      expect(await pickerValue(decision)).toBe("__aurotrone_inherit_decision__");
       await expect.poll(() => indicator.textContent()).toContain("Apply changes");
     });
   });
@@ -272,7 +272,7 @@ suite.define(() => {
         createSkill({
           name: skillName,
           description: `${skillName} skill`,
-          source: "o-managed",
+          source: "aurotrone-managed",
           skillKey: skillName,
           blockedByAgentFilter,
         });

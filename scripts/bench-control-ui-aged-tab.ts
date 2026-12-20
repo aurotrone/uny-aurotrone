@@ -477,7 +477,7 @@ const actions = [
 async function countRequests(page: Page, method: string) {
   return page.evaluate(
     (requestMethod) =>
-      (window as MockGatewayWindow).oControlUiE2eGateway!.requests.reduce(
+      (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.requests.reduce(
         (count, request) => count + Number(request.method === requestMethod),
         0,
       ),
@@ -670,7 +670,7 @@ async function inPageSample(
         );
       };
       const routeReady = (pathname: string) => {
-        const state = window.oControlUi!.snapshot();
+        const state = window.aurotroneControlUi!.snapshot();
         return (
           location.pathname === pathname &&
           state.routeReady &&
@@ -693,7 +693,7 @@ async function inPageSample(
             () => click(selector),
             () =>
               routeReady(pathname) &&
-              window.oControlUi!.snapshot().sessionKey === key &&
+              window.aurotroneControlUi!.snapshot().sessionKey === key &&
               Reflect.get(element(active), "sessionKey") === key &&
               Reflect.get(element(active), "transcriptReady") === true &&
               [...document.querySelectorAll(`${active} .chat-text`)].some(
@@ -863,7 +863,7 @@ async function checkpoint(tab: Tab, engine: ControlUiEngine, stage: string) {
       checkpoints.push({ engine, stage, role, ...(await census(current.page)), memory, graph });
       await current.page.evaluate(() => {
         // SAFETY: Every tab installs the typed synthetic Gateway before navigation.
-        (window as MockGatewayWindow).oControlUiE2eGateway!.requests.length = 0;
+        (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.requests.length = 0;
       });
       await current.page.screenshot({ path: path.join(output, `${engine}-${stage}-${role}.png`) });
     }

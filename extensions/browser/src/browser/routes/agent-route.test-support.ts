@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { expect } from "vitest";
 import { createBrowserRouteResponse } from "./test-helpers.js";
 import type { BrowserRequest, BrowserRouteRegistrar } from "./types.js";

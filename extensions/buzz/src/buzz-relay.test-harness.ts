@@ -13,9 +13,9 @@ import {
   type Event,
   type Filter,
 } from "nostr-tools";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
 import { afterEach, beforeEach, vi } from "vitest";
 import { WebSocketServer, WebSocket } from "ws";
 import { startBuzzBus, type BuzzBus } from "./buzz-bus.js";
@@ -33,8 +33,8 @@ export function useBuzzRelayTestHarness(
   const messages: string[] = [];
   const fatal: Error[] = [];
   beforeEach(async () => {
-    // o-temp-dir: allow extension tests cannot import root test helpers.
-    stateDir = mkdtempSync(path.join(tmpdir(), "o-buzz-socket-"));
+    // aurotrone-temp-dir: allow extension tests cannot import root test helpers.
+    stateDir = mkdtempSync(path.join(tmpdir(), "aurotrone-buzz-socket-"));
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     bus = undefined;
     messages.length = fatal.length = 0;

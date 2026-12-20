@@ -14,7 +14,7 @@ import { getChannelPlugin, getLoadedChannelPlugin } from "../../channels/plugins
 import { resolveChannelSetupExecutionAdapter } from "../../channels/plugins/setup-contract.js";
 import type { ChannelSetupPlugin } from "../../channels/plugins/setup-wizard-types.js";
 import { formatUnknownChannelMessage } from "../../cli/error-format.js";
-import { readConfigFileSnapshotForWrite, type OConfig } from "../../config/config.js";
+import { readConfigFileSnapshotForWrite, type AurotroneConfig } from "../../config/config.js";
 import { readCurrentConfigForPolicyCheckAsync } from "../../config/io.runtime.js";
 import {
   attachRuntimeConfigWriteApplication,
@@ -78,7 +78,7 @@ export async function selectChannelSetupOwner(
 
 export async function resolveInitialWizardChannelTarget(
   raw: string | undefined,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   workspaceDir?: string,
 ): Promise<InitialWizardChannelTarget> {
   if (raw === undefined) {
@@ -207,7 +207,7 @@ export async function runChannelsAddWizardFlow(params: ChannelsAddWizardFlowPara
         }
       : {}),
   });
-  const commitWizardConfig = async (config: OConfig) => {
+  const commitWizardConfig = async (config: AurotroneConfig) => {
     const application =
       clientHosted && selection.includes("whatsapp")
         ? createRuntimeConfigWriteApplication(

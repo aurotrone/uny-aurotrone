@@ -51,7 +51,7 @@ export const operatorClient = (): GatewayClient => ({
   connect: {
     minProtocol: 1,
     maxProtocol: 1,
-    client: { id: "o-control-ui", version: "test", platform: "test", mode: "webchat" },
+    client: { id: "aurotrone-control-ui", version: "test", platform: "test", mode: "webchat" },
     role: "operator",
     scopes: ["operator.admin"],
     caps: [GATEWAY_CLIENT_CAPS.TASK_SUGGESTIONS],

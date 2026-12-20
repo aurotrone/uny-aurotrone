@@ -126,7 +126,7 @@ describe("chat submission handoff", () => {
         {
           message: {
             ...input.message,
-            __o: {
+            __aurotrone: {
               id: input.id,
               seq: index + 1,
               idempotencyKey: input.runId + ":user",

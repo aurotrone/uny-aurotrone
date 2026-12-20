@@ -4,7 +4,7 @@ import {
 } from "@aurotrone/model-catalog-core/provider-id";
 import { parseStrictNonNegativeInteger } from "@aurotrone/normalization-core/number-coercion";
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { Model } from "../../llm/types.js";
 import { withBundledPluginEnablementCompat } from "../../plugins/bundled-compat.js";
 import { resolveProviderRuntimePlugin } from "../../plugins/provider-hook-runtime.js";
@@ -307,10 +307,10 @@ export function resolveLiveProviderDiscoveryProviderIds(params: {
 }
 
 export function applyLiveProviderPluginDiscoveryCompat(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   providers: readonly string[] | undefined;
   env?: NodeJS.ProcessEnv;
-}): OConfig {
+}): AurotroneConfig {
   const pluginIds = new Set<string>();
   for (const provider of params.providers ?? []) {
     const owners =

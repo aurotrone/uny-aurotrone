@@ -2,7 +2,7 @@ import { mkdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import { loadPluginManifest } from "../plugins/manifest.js";
 import { createPluginManifestRecordFixture } from "../plugins/plugin-metadata.test-support.js";
@@ -87,7 +87,7 @@ function manifests(...plugins: PluginManifestRegistry["plugins"]) {
 
 let workspaceDir: string;
 function register(
-  cfg: OConfig = {},
+  cfg: AurotroneConfig = {},
   options: Omit<Parameters<typeof registerBundledHealthChecks>[0], "cfg" | "cwd"> = {},
 ) {
   return registerBundledHealthChecks({ cfg, cwd: workspaceDir, ...options });
@@ -208,7 +208,7 @@ it("loads configured worker-provider health through its bundled manifest owner",
   });
 });
 
-const codexConfig: OConfig = {
+const codexConfig: AurotroneConfig = {
   agents: {
     defaults: {
       model: { primary: "openai/gpt-5.6-sol" },
@@ -217,7 +217,7 @@ const codexConfig: OConfig = {
   },
 };
 
-const implicitCodexConfig: OConfig = {
+const implicitCodexConfig: AurotroneConfig = {
   agents: { defaults: { model: { primary: "openai/gpt-5.6-luna" } } },
   plugins: { entries: { codex: { enabled: true }, policy: { enabled: true } } },
 };
@@ -233,7 +233,7 @@ function codexRecord(
   trustedOfficialInstall?: boolean,
   healthChecks = true,
 ) {
-  const manifestPath = join(workspaceDir, "o.plugin.json");
+  const manifestPath = join(workspaceDir, "aurotrone.plugin.json");
   writeFileSync(
     manifestPath,
     JSON.stringify({

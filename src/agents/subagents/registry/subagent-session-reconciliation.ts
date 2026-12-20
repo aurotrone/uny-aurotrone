@@ -5,7 +5,7 @@ import {
   readSessionEntryReadOnlyInWorker,
   withSessionEntryReadOnlyInWorker,
 } from "../../../config/sessions/session-entry-read-runtime.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { isIncognitoSessionKey } from "../../../routing/session-key.js";
 import type { AgentRunTerminalReplySnapshot } from "../../agent-run-terminal-reply.types.js";
 import { withSubagentSessionSource } from "../spawn/subagent-session-source.js";
@@ -55,7 +55,7 @@ function freshSessionStartedAt(
 export async function loadSubagentSessionEntry(params: {
   childSessionKey: string;
   childAgentId?: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   assertCurrent?: () => void;
 }): Promise<SessionEntry | undefined> {
   const key = params.childSessionKey.trim();
@@ -118,7 +118,7 @@ export async function resolveSubagentSessionCompletion(params: {
   childAgentId?: string;
   fallbackEndedAt: number;
   notBeforeMs?: number;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   assertCurrent?: () => void;
 }): Promise<SubagentSessionCompletion | null> {
   return withSubagentSessionEntry(params, (entry) =>
@@ -132,7 +132,7 @@ export async function withSubagentSessionEntry<T>(
   params: {
     childSessionKey: string;
     childAgentId?: string;
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     assertCurrent?: () => void;
   },
   consume: (entry: SessionEntry | undefined) => T | Promise<T>,
@@ -166,7 +166,7 @@ export async function resolveSubagentSessionStartedAt(params: {
   childSessionKey: string;
   childAgentId?: string;
   notBeforeMs?: number;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   assertCurrent?: () => void;
 }): Promise<number | undefined> {
   return withSubagentSessionEntry(params, (entry) =>

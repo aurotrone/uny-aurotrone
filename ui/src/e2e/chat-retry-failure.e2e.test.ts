@@ -39,7 +39,7 @@ function message(
   extra: Payload = {},
 ) {
   const identity = role === "user" ? { idempotencyKey: runId + ":user" } : { runId };
-  return { role, content, timestamp, __o: { id, seq, ...identity }, ...extra };
+  return { role, content, timestamp, __aurotrone: { id, seq, ...identity }, ...extra };
 }
 function chat(gateway: Gateway, runId: string, state: string, payload: Payload) {
   return gateway.emitGatewayEvent("chat", { sessionKey, runId, state, ...payload });
@@ -82,7 +82,7 @@ suite.define(() => {
         const setLocalItem = localStorage.setItem.bind(localStorage);
         const setSessionItem = sessionStorage.setItem.bind(sessionStorage);
         Storage.prototype.setItem = function (key: string, value: string) {
-          if (key.startsWith("o.control.chatComposer.v4:")) {
+          if (key.startsWith("aurotrone.control.chatComposer.v4:")) {
             throw new DOMException("Synthetic outbox quota", "QuotaExceededError");
           }
           (this === localStorage ? setLocalItem : setSessionItem)(key, value);
@@ -98,7 +98,7 @@ suite.define(() => {
           message("assistant", partial, now - 1, ["partial", 2, runId]),
           message("custom", summary, now, ["failure", 3, runId], {
             customType: "run-failed-before-reply",
-            oRunError: { runId, summary },
+            aurotroneRunError: { runId, summary },
           }),
         ],
       });
@@ -142,7 +142,7 @@ suite.define(() => {
         const runId = "chunk-recovery";
         const failedMessage = message("custom", summary, now, ["failure", 3, runId], {
           customType: "run-failed-before-reply",
-          oRunError: { runId, summary },
+          aurotroneRunError: { runId, summary },
         });
         const gateway = await installMockGateway(page, {
           sessionKey,
@@ -264,7 +264,7 @@ suite.define(() => {
               [runId, seq, runId],
               {
                 customType: "run-failed-before-reply",
-                oRunError: {
+                aurotroneRunError: {
                   runId,
                   summary: "Private synthetic provider diagnostic",
                   presentation,
@@ -457,7 +457,7 @@ suite.define(() => {
             message("assistant", partial, now + 1, ["partial", 2, runId]),
             message("custom", freeTierTitle, now + 2, ["failure", 3, runId], {
               customType: "run-failed-before-reply",
-              oRunError: {
+              aurotroneRunError: {
                 runId,
                 summary: freeTierTitle,
                 presentation: { title: freeTierTitle },
@@ -485,7 +485,7 @@ suite.define(() => {
               ({ run, privateScope }) => {
                 const marker = JSON.stringify(privateScope ? run : { runId: run, inline: true });
                 return Object.keys(sessionStorage)
-                  .filter((entry) => entry.startsWith("o.control.chatComposer.v4:"))
+                  .filter((entry) => entry.startsWith("aurotrone.control.chatComposer.v4:"))
                   .reduce(
                     (count, entry) =>
                       count + (sessionStorage.getItem(entry) ?? "").split(marker).length - 1,
@@ -516,7 +516,7 @@ suite.define(() => {
             await gateway.closeLatest(1001, "Synthetic access change");
             await action.waitFor({ state: "detached" });
             await page.waitForFunction(
-              () => window.oControlUi?.snapshot().gatewayPhase === "connected",
+              () => window.aurotroneControlUi?.snapshot().gatewayPhase === "connected",
             );
           }
           if (kind !== "unknown") {
@@ -562,7 +562,7 @@ suite.define(() => {
               document.addEventListener(
                 "DOMContentLoaded",
                 () => {
-                  const mock = (window as MockGatewayWindow).oControlUiE2eGateway;
+                  const mock = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
                   mock?.setOperatorScopes(scopes);
                   mock?.setHistoryMessages(messages);
                   mock?.setSessionRow(session);
@@ -622,7 +622,7 @@ suite.define(() => {
             message("assistant", partial, now + 1, ["partial", 2, runId]),
             message("custom", freeTierTitle, now + 2, ["failure", 3, runId], {
               customType: "run-failed-before-reply",
-              oRunError: {
+              aurotroneRunError: {
                 runId,
                 summary: freeTierTitle,
                 presentation: { title: freeTierTitle },
@@ -652,7 +652,7 @@ suite.define(() => {
             await gateway.closeLatest(1001, "Synthetic access change");
             await openModels.waitFor({ state: "detached" });
             await page.waitForFunction(
-              () => window.oControlUi?.snapshot().gatewayPhase === "connected",
+              () => window.aurotroneControlUi?.snapshot().gatewayPhase === "connected",
             );
           }
           if (kind === "picker" || kind === "continue") {
@@ -686,7 +686,7 @@ suite.define(() => {
             ? [
                 ...history,
                 message("user", text, now + 3, ["next", 4, next], {
-                  __o: { id: "next", seq: 4, idempotencyKey: next },
+                  __aurotrone: { id: "next", seq: 4, idempotencyKey: next },
                 }),
               ]
             : history;
@@ -715,7 +715,7 @@ suite.define(() => {
               document.addEventListener(
                 "DOMContentLoaded",
                 () => {
-                  const mock = (window as MockGatewayWindow).oControlUiE2eGateway;
+                  const mock = (window as MockGatewayWindow).aurotroneControlUiE2eGateway;
                   mock?.setOperatorScopes(scopes);
                   mock?.setHistoryMessages(messages);
                   mock?.setSessionRow(session);
@@ -746,14 +746,14 @@ suite.define(() => {
         content: pluginText,
         timestamp: now + 4,
         provenance: { kind: "internal_system", sourceTool: "plugin" },
-        __o: { id: "plugin", seq: 4 },
+        __aurotrone: { id: "plugin", seq: 4 },
       };
       const messages = [
         message("user", prompt, now - 3, ["input", 1, runId]),
         message("assistant", partial, now - 2, ["partial", 2, runId]),
         message("custom", summary, now - 1, ["failure", 3, runId], {
           customType: "run-failed-before-reply",
-          oRunError: { runId, summary },
+          aurotroneRunError: { runId, summary },
         }),
       ];
       const gateway = await installMockGateway(page, {
@@ -835,7 +835,7 @@ suite.define(() => {
         const failure = (runId: string, seq: number, text: string, extra: Payload = {}) => ({
           ...message("custom", text, now + seq, [runId, seq, runId]),
           customType: "run-failed-before-reply",
-          oRunError: { runId, summary: text, ...extra },
+          aurotroneRunError: { runId, summary: text, ...extra },
         });
         const auth = failure(authRunId, 3, title, {
           cause: { code: "auth_unavailable" },
@@ -883,12 +883,12 @@ suite.define(() => {
             runId,
             clientRunId: runId,
             message: entry,
-            messageId: entry["__o"].id,
-            messageSeq: entry["__o"].seq,
+            messageId: entry["__aurotrone"].id,
+            messageSeq: entry["__aurotrone"].seq,
             hasActiveRun: false,
             activeRunIds: [],
           });
-          await chat(gateway, runId, "error", { errorMessage: entry.oRunError.summary });
+          await chat(gateway, runId, "error", { errorMessage: entry.aurotroneRunError.summary });
         };
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
         await retries(authRunId).waitFor();
@@ -920,7 +920,7 @@ suite.define(() => {
             .locator(".chat-thread")
             .getByRole("status")
             .filter({
-              hasText: /O couldn’t check your sign-in|The background reply stopped/,
+              hasText: /Aurotrone couldn’t check your sign-in|The background reply stopped/,
             });
           expect.soft(await statuses.count(), stage).toBe(0);
         };
@@ -961,7 +961,7 @@ suite.define(() => {
         const replay = {
           ...background,
           timestamp: now + 6,
-          __o: { ...background["__o"], id: "replayed-background-receipt", seq: 6 },
+          __aurotrone: { ...background["__aurotrone"], id: "replayed-background-receipt", seq: 6 },
         };
         await gateway.setMethodResponse("chat.history", {
           messages: [...combined, later, replay],
@@ -982,7 +982,7 @@ suite.define(() => {
       const failure = (runId: string, seq: number) =>
         message("custom", summary, now + seq, ["failure-" + seq, seq, runId], {
           customType: "run-failed-before-reply",
-          oRunError: { runId, summary },
+          aurotroneRunError: { runId, summary },
         });
       const reply = message("assistant", partial, now, ["partial", 1, "latest-failure"]);
       const latest = failure("latest-failure", 4);
@@ -1059,7 +1059,7 @@ suite.define(() => {
             message("assistant", partial, now - 2, ["partial", 2, runId]),
             message("custom", title, now - 1, ["failure", 3, runId], {
               customType: "run-failed-before-reply",
-              oRunError: inline
+              aurotroneRunError: inline
                 ? { runId, summary: title, presentation: { title }, cause: freeTierCause }
                 : { runId, summary: title },
             }),
@@ -1074,7 +1074,7 @@ suite.define(() => {
           page.evaluate(
             ({ failedRun, chatKey }) => {
               const raw = Object.keys(sessionStorage)
-                .filter((entry) => entry.startsWith("o.control.chatComposer.v4:"))
+                .filter((entry) => entry.startsWith("aurotrone.control.chatComposer.v4:"))
                 .map((entry) => sessionStorage.getItem(entry) ?? "");
               const retirement = raw.some((value) =>
                 [failedRun, "legacy-private-hidden", "legacy-private-inline"].some((id) =>
@@ -1110,7 +1110,7 @@ suite.define(() => {
         await page.evaluate((chatKey) => {
           const storeKey = Object.keys(sessionStorage).find(
             (entry) =>
-              entry.startsWith("o.control.chatComposer.v4:") &&
+              entry.startsWith("aurotrone.control.chatComposer.v4:") &&
               sessionStorage.getItem(entry)?.includes(chatKey),
           );
           if (!storeKey) {
@@ -1171,7 +1171,7 @@ suite.define(() => {
                 message("assistant", partial, now - 2, ["partial", 2, lastRunId]),
                 message("custom", summary, now - 1, ["failure", 3, lastRunId], {
                   customType: "run-failed-before-reply",
-                  oRunError: { runId: lastRunId, summary },
+                  aurotroneRunError: { runId: lastRunId, summary },
                 }),
               ],
             },
@@ -1236,7 +1236,7 @@ suite.define(() => {
         message("user", prompt, now, ["input", 1, runId]),
         message("custom", summary, failedAt, ["failure", 2, runId], {
           customType: "run-failed-before-reply",
-          oRunError: {
+          aurotroneRunError: {
             runId,
             summary,
             cause: { provider: "fixture", failoverReason: "rate_limit", rateLimitResetAt: resetAt },
@@ -1342,7 +1342,7 @@ suite.define(() => {
           message("assistant", partial, now - 1, ["partial", 2, runId]),
           message("custom", summary, now, ["failure", 3, runId], {
             customType: "run-failed-before-reply",
-            oRunError: { runId, summary, cause },
+            aurotroneRunError: { runId, summary, cause },
           }),
         ];
         await gateway.setHistoryMessages(historyMessages);
@@ -1515,7 +1515,7 @@ suite.define(() => {
         message("assistant", partial, now - 1, ["partial", 2, runId]),
         message("custom", summary, now, ["failure", 3, runId], {
           customType: "run-failed-before-reply",
-          oRunError: {
+          aurotroneRunError: {
             runId,
             summary,
             cause: { provider: "fixture", failoverReason: "rate_limit", rateLimitResetAt: resetAt },
@@ -1787,7 +1787,7 @@ suite.define(() => {
         now + 24_000,
         ["switch-1", 2, runId],
         {
-          oDeliveryMirror: {
+          aurotroneDeliveryMirror: {
             kind: "model-fallback",
             fromModel: "example/primary",
             toModel: "example/fallback",
@@ -1865,7 +1865,7 @@ suite.define(() => {
             ]),
             message("custom", title, updatedAt, ["rewrite-failure", 3, runId], {
               customType: "run-failed-before-reply",
-              oRunError: {
+              aurotroneRunError: {
                 runId,
                 summary: title,
                 summaryAsTitle: true,
@@ -1970,7 +1970,7 @@ suite.define(() => {
           message("assistant", partial, now - 2, ["partial", 2, runId]),
           message("custom", summary, now - 1, ["failure", 3, runId], {
             customType: "run-failed-before-reply",
-            oRunError: { runId, summary },
+            aurotroneRunError: { runId, summary },
           }),
         ];
         await gateway.setHistoryMessages(historyMessages.slice(0, 2));
@@ -2113,7 +2113,7 @@ suite.define(() => {
           await assertDismissed();
           await gateway.setOnline(false);
           await page.waitForFunction(
-            () => window.oControlUi?.snapshot().gatewayPhase === "reconnecting",
+            () => window.aurotroneControlUi?.snapshot().gatewayPhase === "reconnecting",
           );
           await paragraph(page, partial).waitFor();
           await page.screenshot({
@@ -2124,7 +2124,7 @@ suite.define(() => {
           await assertDismissed();
           await gateway.setOnline(true);
           await page.waitForFunction(
-            () => window.oControlUi?.snapshot().gatewayPhase === "connected",
+            () => window.aurotroneControlUi?.snapshot().gatewayPhase === "connected",
           );
           await assertDismissed();
           await page.reload();
@@ -2158,11 +2158,11 @@ suite.define(() => {
           const laterHistory = [
             ...historyMessages,
             message("user", laterText, laterFailedAt - 1, ["later-input", 4, laterRunId], {
-              __o: { id: "later-input", seq: 4, idempotencyKey: laterRunId },
+              __aurotrone: { id: "later-input", seq: 4, idempotencyKey: laterRunId },
             }),
             message("custom", summary, laterFailedAt, ["later-failure", 5, laterRunId], {
               customType: "run-failed-before-reply",
-              oRunError: { runId: laterRunId, summary },
+              aurotroneRunError: { runId: laterRunId, summary },
             }),
           ];
           await gateway.setSessionsListResponse({ sessions: [laterFailed] });

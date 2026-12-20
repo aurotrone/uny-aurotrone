@@ -8,7 +8,7 @@ import { getRuntimeConfigCapture } from "../config/runtime-config-capture-state.
 import { assignSessionOwner, patchSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { recordSessionParticipant } from "../config/sessions/session-accessor.sqlite-participants.native.js";
 import { SESSION_TOTAL_TOKENS_VERSION, type SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import {
@@ -82,7 +82,7 @@ async function readSessionsText(store: string) {
 
 function configureModels(
   primary: string,
-  models: NonNullable<NonNullable<OConfig["agents"]>["defaults"]>["models"],
+  models: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["models"],
   providers?: Record<
     string,
     { models: Array<{ id: string; contextTokens: number; contextWindow?: number }> }
@@ -147,7 +147,7 @@ describe("sessionsCommand", () => {
         },
       },
     );
-    const store = await writeSession("stale-o-window", {
+    const store = await writeSession("stale-aurotrone-window", {
       modelProvider: "openai",
       model: "gpt-5.6-luna",
       agentHarnessId: "aurotrone",
@@ -600,7 +600,7 @@ describe("sessionsCommand", () => {
     let active = 0;
     let peak = 0;
     const requests: Array<string | undefined> = [];
-    const configs = new Set<OConfig | undefined>();
+    const configs = new Set<AurotroneConfig | undefined>();
     await vi.mocked(loadPreparedModelCatalogSnapshot).withImplementation(
       async (options) => {
         requests.push(options?.workspaceDir);

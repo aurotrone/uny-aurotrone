@@ -22,7 +22,7 @@ describe("build-stamp script", () => {
     { name: "ignored test", gitStatus: " M src/index.test.ts\0", inputsClean: true },
     { name: "unknown", gitStatus: null, inputsClean: null },
   ])("records $name build inputs with the current git head", async ({ gitStatus, inputsClean }) => {
-    await withTestDir({ prefix: "o-build-stamp-" }, async (tmp) => {
+    await withTestDir({ prefix: "aurotrone-build-stamp-" }, async (tmp) => {
       const stampPath = writeBuildStamp({
         cwd: tmp,
         now: () => 1_700_000_000_000,
@@ -39,7 +39,7 @@ describe("build-stamp script", () => {
 });
 
 it("reuses built dirty inputs but rejects changed production, dependencies and missing output", async () => {
-  await withTestDir({ prefix: "o-dirty-build-" }, async (cwd) => {
+  await withTestDir({ prefix: "aurotrone-dirty-build-" }, async (cwd) => {
     const at = (file: string) => path.join(cwd, file);
     const write = async (file: string, value: string) => {
       await fs.mkdir(path.dirname(at(file)), { recursive: true });
@@ -136,21 +136,21 @@ it("reuses built dirty inputs but rejects changed production, dependencies and m
     await writeJson("extensions/example/package.json", {
       aurotrone: {
         controlUi: "./browser/index.ts",
-        assetScripts: { build: "build-ui", buildOutputs: ["o.plugin.json"] },
+        assetScripts: { build: "build-ui", buildOutputs: ["aurotrone.plugin.json"] },
       },
     });
     const manifest = (entry: string, enabled = true) =>
       JSON.stringify({ id: "example", configSchema: { enabled }, controlUi: { entry } });
-    await write("extensions/example/o.plugin.json", manifest("old.js"));
+    await write("extensions/example/aurotrone.plugin.json", manifest("old.js"));
     await write("extensions/example/browser/index.css", "body { color: red; }");
     const assetsBefore = resolveRunNodeInputSignature(deps, "build");
-    await write("extensions/example/o.plugin.json", manifest("new.js"));
+    await write("extensions/example/aurotrone.plugin.json", manifest("new.js"));
     expect(resolveRunNodeInputSignature(deps, "build")).toEqual(assetsBefore);
     await write("extensions/example/browser/index.test.ts", "fixture correction");
     expect(resolveRunNodeInputSignature(deps, "build")).toEqual(assetsBefore);
-    await write("extensions/example/o.plugin.json", manifest("new.js", false));
+    await write("extensions/example/aurotrone.plugin.json", manifest("new.js", false));
     expect(resolveRunNodeInputSignature(deps, "build")).not.toBe(assetsBefore);
-    await write("extensions/example/o.plugin.json", manifest("new.js"));
+    await write("extensions/example/aurotrone.plugin.json", manifest("new.js"));
     await write("extensions/example/browser/index.css", "body { color: blue; }");
     expect(resolveRunNodeInputSignature(deps, "build")).not.toBe(assetsBefore);
     await fs.unlink(deps.distEntry);
@@ -159,7 +159,7 @@ it("reuses built dirty inputs but rejects changed production, dependencies and m
 });
 
 it("reuses clean test capsules across carrier commits but preserves strict CLI and deployment heads", async () => {
-  await withTestDir({ prefix: "o-carrier-build-" }, async (cwd) => {
+  await withTestDir({ prefix: "aurotrone-carrier-build-" }, async (cwd) => {
     const at = (file: string) => path.join(cwd, file);
     const write = (file: string, value: string) => fs.writeFile(at(file), value);
     await setupStampedProject(cwd, {

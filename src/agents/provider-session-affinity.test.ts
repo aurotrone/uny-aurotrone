@@ -89,9 +89,9 @@ describe("registered managed completion API session affinity", () => {
         if (!streamFn) {
           throw new Error("Managed completion provider did not register");
         }
-        ensureCustomApiRegistered(registry, "o-openai-completions-transport", streamFn);
+        ensureCustomApiRegistered(registry, "aurotrone-openai-completions-transport", streamFn);
         const runtime = createLlmRuntime(registry);
-        for (const api of ["openai-completions", "o-openai-completions-transport"]) {
+        for (const api of ["openai-completions", "aurotrone-openai-completions-transport"]) {
           const dispatchModel: Model = { ...model, api };
           const response = await runtime.complete(
             dispatchModel,

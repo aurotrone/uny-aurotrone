@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import * as nodeSqlite from "../infra/node-sqlite.js";
 import * as sqliteSource from "../infra/sqlite-source-handle.js";
-import { verifyODatabase } from "./o-database-verify.worker.js";
+import { verifyAurotroneDatabase } from "./aurotrone-database-verify.worker.js";
 
 const target = { path: "synthetic.sqlite", label: "fixture", check: "quick" } as const;
 afterEach(() => vi.restoreAllMocks());
@@ -60,7 +60,7 @@ it.each([
   })),
 ])("preserves $name", async ({ failure, expected }) => {
   throwOnRead(failure);
-  await expect(verifyODatabase(target)).resolves.toEqual(failed(expected));
+  await expect(verifyAurotroneDatabase(target)).resolves.toEqual(failed(expected));
 });
 
 it("bounds cyclic and deep causes without serializing their prose", async () => {
@@ -73,7 +73,7 @@ it("bounds cyclic and deep causes without serializing their prose", async () => 
   throwOnRead(cycle);
   throwOnRead(deep);
 
-  const results = [await verifyODatabase(target), await verifyODatabase(target)];
+  const results = [await verifyAurotroneDatabase(target), await verifyAurotroneDatabase(target)];
   expect(results).toEqual([
     failed("Error: cyclic failure (code=EIO, errcode=10)"),
     failed(
@@ -98,7 +98,7 @@ it.each([
   });
   const expected = `SqliteIntegrityError: SQLite quick_check failed for fixture: scan failed (code=ERR_SQLITE_ERROR, errcode=${errcode})`;
   try {
-    expect(await verifyODatabase(target)).toEqual(failed(expected, terminal));
+    expect(await verifyAurotroneDatabase(target)).toEqual(failed(expected, terminal));
     expect(database.isOpen).toBe(false);
   } finally {
     if (database.isOpen) {

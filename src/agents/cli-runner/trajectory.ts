@@ -177,7 +177,7 @@ export async function settlePreparedCliRunWithTrajectory(
         await runAgentCleanupStep({
           runId: context.params.runId,
           sessionId: context.params.sessionId,
-          step: "o-trajectory-flush",
+          step: "aurotrone-trajectory-flush",
           log: cliBackendLog,
           getTimeoutDetails: () => {
             try {

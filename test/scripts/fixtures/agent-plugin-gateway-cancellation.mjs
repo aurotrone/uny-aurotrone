@@ -26,7 +26,7 @@ fsPromises.writeFile = async (file, ...args) => {
       ? path.basename(name) === "server.mjs" &&
         path.basename(path.dirname(name)) === "weather-helper"
       : phase === "config" &&
-        path.basename(name) === "o.json" &&
+        path.basename(name) === "aurotrone.json" &&
         path.basename(path.dirname(name)) === "state";
   if (!matches || heldWrite) {
     return;

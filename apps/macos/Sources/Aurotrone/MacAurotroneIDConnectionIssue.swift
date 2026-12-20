@@ -1,9 +1,9 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 /// How a failed Aurotrone ID route reads in the dashboard, alerts, Settings and connection status,
 /// and whether signing in again fixes it. Display data only; the device store owns the state.
-enum MacOIDConnectionIssue: Equatable {
+enum MacAurotroneIDConnectionIssue: Equatable {
     /// The sign-in ended: signed out at Aurotrone ID, its refresh token revoked, or never renewed.
     case signInEnded(auro: String)
     /// Renewal failed for now; it retries on the next check without asking the person.
@@ -13,9 +13,9 @@ enum MacOIDConnectionIssue: Equatable {
 
     init?(_ error: Error, auro: String) {
         switch error {
-        case OIDDeviceRouteError.signInRequired: self = .signInEnded(auro: auro)
-        case OIDDeviceRouteError.renewalUnavailable: self = .renewalUnavailable(auro: auro)
-        case OIDDeviceRouteError.trustUnavailable: self = .trustUnavailable(auro: auro)
+        case AurotroneIDDeviceRouteError.signInRequired: self = .signInEnded(auro: auro)
+        case AurotroneIDDeviceRouteError.renewalUnavailable: self = .renewalUnavailable(auro: auro)
+        case AurotroneIDDeviceRouteError.trustUnavailable: self = .trustUnavailable(auro: auro)
         default: return nil
         }
     }
@@ -23,8 +23,8 @@ enum MacOIDConnectionIssue: Equatable {
     /// The issue for this Mac's Aurotrone ID auro, if `error` is one.
     @MainActor
     static func current(_ error: Error) -> Self? {
-        guard error is OIDDeviceRouteError else { return nil }
-        return Self(error, auro: MacOIDDeviceStore.shared.load()?.hostname ?? String(localized: "your auro"))
+        guard error is AurotroneIDDeviceRouteError else { return nil }
+        return Self(error, auro: MacAurotroneIDDeviceStore.shared.load()?.hostname ?? String(localized: "your auro"))
     }
 
     var offersSignIn: Bool {
@@ -66,9 +66,9 @@ enum MacOIDConnectionIssue: Equatable {
     /// cancelled it.
     static func signInFailure(_ error: Error) -> String? {
         switch error {
-        case MacOIDSignInError.cancelled, is CancellationError:
+        case MacAurotroneIDSignInError.cancelled, is CancellationError:
             nil
-        case let MacOIDSignInAgainError.differentAccount(auro):
+        case let MacAurotroneIDSignInAgainError.differentAccount(auro):
             String(
                 format: String(localized: "Sign in with the Aurotrone ID account this Mac joined %@ with."),
                 auro)

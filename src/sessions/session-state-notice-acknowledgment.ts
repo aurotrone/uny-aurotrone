@@ -1,6 +1,6 @@
 import { captureSystemEventStoreCurrentCheck } from "../infra/system-event-ownership.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import type { SessionStateNotice } from "./session-state-events.kernel.js";
 import {
   runSessionWatchOperation,
@@ -17,7 +17,7 @@ export async function acknowledgeSessionStateNoticesInWorker(
   options: SessionWatchOptions = {},
 ): Promise<void> {
   try {
-    const context = captureOStateWorkerContext(options);
+    const context = captureAurotroneStateWorkerContext(options);
     const now = options.now ?? Date.now();
     const isStoreCurrent = captureSystemEventStoreCurrentCheck(watcherSessionKey);
     const cursors = [

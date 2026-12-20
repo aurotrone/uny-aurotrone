@@ -1,11 +1,11 @@
 import { executeSqliteQuerySync, sqliteStringSet } from "../../infra/kysely-sync.js";
 import { runSqliteDeferredTransactionSync } from "../../infra/sqlite-transaction.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import {
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import {
   claimUnchanged,
   claimsMatch,
@@ -38,7 +38,7 @@ import { normalizeStoreSessionKey } from "./store-entry.js";
 import type { SessionEntry } from "./types.js";
 
 export function writeSessionClaimForRepair(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionKey: string,
   entry: SessionEntry,
 ): void {
@@ -68,7 +68,7 @@ export async function copySessionClaimForRepair(params: {
     destinationOptions,
     async () => {
       params.beforePersistentApply?.();
-      return runOAgentWriteTransaction(
+      return runAurotroneAgentWriteTransaction(
         (destinationDatabase) => {
           const current = readClaim(
             destinationDatabase,
@@ -83,7 +83,7 @@ export async function copySessionClaimForRepair(params: {
           ) {
             return undefined;
           }
-          const source = withOAgentDatabaseReadOnly(
+          const source = withAurotroneAgentDatabaseReadOnly(
             (sourceDatabase) =>
               runSqliteDeferredTransactionSync(sourceDatabase.db, () => {
                 const fresh = readClaim(
@@ -96,7 +96,7 @@ export async function copySessionClaimForRepair(params: {
                   !fresh ||
                   !claimUnchanged(fresh, params.source) ||
                   fresh.databaseIdentity ===
-                    readOAgentDatabaseIdentity(destinationDatabase).identity
+                    readAurotroneAgentDatabaseIdentity(destinationDatabase).identity
                 ) {
                   return undefined;
                 }

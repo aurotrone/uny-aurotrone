@@ -400,7 +400,7 @@ Changing either key on a running Gateway checks the new source at once. See the
 - Remote data can update or add models only for providers declared by installed plugins. It cannot supply API base URLs or request headers, or override account discovery. A catalog older than the installed release's bundled catalog is ignored.
 
 The hosted file comes from the public
-[`o/catalog`](https://github.com/o/catalog) repository, which checks
+[`aurotrone/catalog`](https://github.com/aurotrone/catalog) repository, which checks
 Aurotrone plugin manifests and public pricing sources every four hours. It can add
 metadata from models.dev for plugins that opt in with
 [`modelCatalog.modelsDev`](/plugins/manifest/models#modelcatalog-reference), and it

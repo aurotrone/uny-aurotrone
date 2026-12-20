@@ -51,7 +51,7 @@ suite.define(() => {
         const pane = page
           .locator(".chat-split-view__cell")
           .nth(1)
-          .locator('o-chat-pane[aria-hidden="false"]');
+          .locator('aurotrone-chat-pane[aria-hidden="false"]');
         const card = pane.locator('[data-progress-card-placement="details"]');
         const open = () => card.evaluate((element) => (element as HTMLDetailsElement).open);
         const paneKey = () =>

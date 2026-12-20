@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { lowercasePreservingWhitespace } from "o/plugin-sdk/string-coerce-runtime";
+import { lowercasePreservingWhitespace } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export async function resolveArtifactKey(absolutePath: string): Promise<string> {
   const canonicalPath = await fs.realpath(absolutePath).catch(() => path.resolve(absolutePath));

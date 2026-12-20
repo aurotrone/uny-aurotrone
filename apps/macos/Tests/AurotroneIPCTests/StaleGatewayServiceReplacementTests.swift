@@ -59,7 +59,7 @@ struct StaleGatewayServiceReplacementTests {
         #expect(await needsHandoff() == false)
         let releases = state.appendingPathComponent("git-install/releases")
         try FileManager.default.createDirectory(at: releases, withIntermediateDirectories: true)
-        let pending = #"{"phase":"pending","target":"releases/current-build/o"}"#
+        let pending = #"{"phase":"pending","target":"releases/current-build/aurotrone"}"#
         try Data(pending.utf8).write(to: releases.appendingPathComponent(".trial"))
         #expect(await needsHandoff())
     }
@@ -82,11 +82,11 @@ struct StaleGatewayServiceReplacementTests {
             """
             return GatewayLaunchAgentManager.runsDirectGateway(job, authority: authority, stateDirectory: root)
         }
-        let direct = root.appendingPathComponent("git-install/releases/build/o/dist/index.js").path
+        let direct = root.appendingPathComponent("git-install/releases/build/aurotrone/dist/index.js").path
         #expect(needsRetry(direct, executable: bun))
-        #expect(!needsRetry(root.appendingPathComponent("git-install/o-launcher.mjs").path, executable: bun))
+        #expect(!needsRetry(root.appendingPathComponent("git-install/aurotrone-launcher.mjs").path, executable: bun))
         #expect(!needsRetry(direct, executable: "/opt/bin/bun"))
-        #expect(!needsRetry("/opt/o/dist/index.js", executable: bun))
+        #expect(!needsRetry("/opt/aurotrone/dist/index.js", executable: bun))
     }
 
     @Test func `a restart error is left to the trial settlement`() async throws {

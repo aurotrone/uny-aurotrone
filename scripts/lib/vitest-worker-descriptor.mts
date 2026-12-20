@@ -5,7 +5,7 @@ export type VitestWorkerDescriptor = {
   sourceDependencies?: unknown;
 };
 
-const descriptorKey = Symbol.for("o.vitest.compiled-subprocess-descriptor");
+const descriptorKey = Symbol.for("aurotrone.vitest.compiled-subprocess-descriptor");
 const bootstrapProcess = process as NodeJS.Process & {
   [descriptorKey]?: VitestWorkerDescriptor;
 };

@@ -80,7 +80,7 @@ suite.define(() => {
               "sessions.list": responseFor(researchInventory),
             },
           });
-          const sidebar = page.locator("o-app-sidebar");
+          const sidebar = page.locator("aurotrone-app-sidebar");
           const rowFor = ui.sessionRows(sidebar);
           const waitForList = (match: Record<string, unknown>, after?: number) =>
             gateway.waitForRequest("sessions.list", { match, after });
@@ -140,7 +140,7 @@ suite.define(() => {
             }
             const input = page.locator(
               filter === "All"
-                ? 'o-modal-dialog[label="Rename session"] input'
+                ? 'aurotrone-modal-dialog[label="Rename session"] input'
                 : ".chat-pane__session-title-input",
             );
             await input.fill("Renamed original");
@@ -161,7 +161,7 @@ suite.define(() => {
               await rowFor(row.key).click({ modifiers: ["Alt"] });
             }
             await rowFor(original.key).click({ button: "right" });
-            await ui.visible(ui.menuItem(page.locator("o-session-menu"), "Archive 2"));
+            await ui.visible(ui.menuItem(page.locator("aurotrone-session-menu"), "Archive 2"));
             await page.keyboard.press("A");
             await ui.closeArchiveUndoToast(page);
             const request = await gateway.waitForRequest(method);
@@ -206,7 +206,7 @@ suite.define(() => {
           await gateway.resolveDeferred("sessions.list");
           if (researchHistory) {
             await page
-              .locator('o-modal-dialog[label="Rename session"]')
+              .locator('aurotrone-modal-dialog[label="Rename session"]')
               .waitFor({ state: "hidden" });
             expect(await gateway.getRequests("connect")).toHaveLength(researchHistory.connections);
           }

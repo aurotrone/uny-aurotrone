@@ -14,7 +14,7 @@ import type { RequesterOrigin } from "../../agents/requester-origin.js";
 import type { ResolvedToolPromptFinalizer } from "../../agents/resolved-tool-prompt.types.js";
 import type { SessionEntryCreationOperation } from "../../config/sessions/session-accessor.sqlite-entry-cache.types.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type {
   CronAgentExecutionPhaseUpdate,
   CronJobExecutionResult,
@@ -180,7 +180,7 @@ export type ScheduledSessionAutomation = {
     | null;
   assertCurrent: () => void;
   prepare?: () => Promise<void>;
-  preparePrompt?: (cfg: OConfig) => Promise<string>;
+  preparePrompt?: (cfg: AurotroneConfig) => Promise<string>;
   bindSessionCreation?: (operation: SessionEntryCreationOperation) => () => void;
   providerRunSlot?: import("../../cron/service/timer-execution-timeout.js").CronProviderRunSlot;
   beforeModelRun?: (provider: string) => boolean;

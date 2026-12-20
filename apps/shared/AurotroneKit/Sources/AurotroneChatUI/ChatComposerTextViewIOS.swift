@@ -1,6 +1,6 @@
 #if os(iOS)
 import ImageIO
-import OKit
+import AurotroneKit
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -194,7 +194,7 @@ final class ChatComposerUITextView: UITextView {
                 string: String(shown.prefix(text.count)),
                 attributes: draftAttributes)
             var dictationAttributes = draftAttributes
-            dictationAttributes[.foregroundColor] = OIOSBrand.secondaryText
+            dictationAttributes[.foregroundColor] = AurotroneIOSBrand.secondaryText
             attributed.append(NSAttributedString(
                 string: String(shown.dropFirst(text.count)),
                 attributes: dictationAttributes))
@@ -219,7 +219,7 @@ final class ChatComposerUITextView: UITextView {
 
     private var draftAttributes: [NSAttributedString.Key: Any] {
         [
-            .font: OChatTypography.bodyUIFont,
+            .font: AurotroneChatTypography.bodyUIFont,
             .foregroundColor: UIColor.label,
         ]
     }
@@ -322,7 +322,7 @@ enum ChatComposerPasteSupport {
                       !data.isEmpty
                 else { continue }
                 let fileExtension = type.preferredFilenameExtension ?? "img"
-                let fileName = "\(OChatGeneratedAttachmentName.pasted(index: index)).\(fileExtension)"
+                let fileName = "\(AurotroneChatGeneratedAttachmentName.pasted(index: index)).\(fileExtension)"
                 return (data: data, fileName: fileName, mimeType: mimeType)
             }
             return nil
@@ -336,7 +336,7 @@ enum ChatComposerTextViewIOSFactory {
     static func makeConfiguredTextView() -> ChatComposerUITextView {
         let textView = ChatComposerUITextView()
         textView.backgroundColor = .clear
-        textView.font = OChatTypography.bodyUIFont
+        textView.font = AurotroneChatTypography.bodyUIFont
         textView.adjustsFontForContentSizeCategory = true
         textView.allowsEditingTextAttributes = false
         textView.isScrollEnabled = true

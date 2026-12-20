@@ -3,12 +3,12 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { onAgentEvent } from "../infra/agent-events.js";
 import { saveExecApprovals } from "../infra/exec-approvals-store.test-support.js";
 import type { ExecAutoReviewer } from "../infra/exec-auto-review.js";
 import * as logger from "../logger.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
 import { createExecTool as createExecToolImpl } from "./bash-tools.exec-run.js";
@@ -115,7 +115,7 @@ beforeEach(() => {
     "AUROTRONE_STATE_DIR",
     "SHELL",
   ]);
-  tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "o-exec-security-floor-"));
+  tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-exec-security-floor-"));
   setTestEnvValue("HOME", tempRoot);
   setTestEnvValue("USERPROFILE", tempRoot);
   setTestEnvValue("AUROTRONE_HOME", tempRoot);
@@ -135,7 +135,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   envSnapshot.restore();
   if (tempRoot) {
     fs.rmSync(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 20 });
@@ -444,7 +444,7 @@ it("honors normalized auto mode before elevated full bypass", async () => {
 
 it("keeps default reviewer settings and cancellation scoped to each execution", async () => {
   const reviewer = { model: "synthetic/reviewer-first" };
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     tools: { exec: { reviewer: { model: "synthetic/reviewer-global" } } },
     agents: { entries: { main: { tools: { exec: { reviewer } } } } },
   };

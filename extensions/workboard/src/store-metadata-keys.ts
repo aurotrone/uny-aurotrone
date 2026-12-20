@@ -1,5 +1,5 @@
 import type { WorkboardMetadata } from "@aurotrone/workboard-contract";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const SUPPORTED_METADATA_KEYS: Record<keyof WorkboardMetadata, true> = {
   archivedAt: true,

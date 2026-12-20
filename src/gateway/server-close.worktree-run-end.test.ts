@@ -19,15 +19,15 @@ import {
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { createGatewayMetadataCloseFixture } from "./server-close.metadata.test-support.js";
 
 const initializeRepository = useManagedWorktreeTestRepository();
 function expectNoRunLeases(env: NodeJS.ProcessEnv) {
-  using database = new DatabaseSync(resolveOStateSqlitePath(env), { readOnly: true });
+  using database = new DatabaseSync(resolveAurotroneStateSqlitePath(env), { readOnly: true });
   expect(
     database
       .prepare("SELECT COUNT(*) AS count FROM state_leases WHERE scope LIKE 'worktree-run:%'")
@@ -149,10 +149,10 @@ it("joins accepted worktree removals across scheduler cancellation before closin
     runLease = await acquireWorktreeRunLease(running.id, { env: fixture.state.env });
     const first = expectDefined(records[0], "First worktree");
     const assertPreparedEffect = await prepareWorktreeRegistryGuard(
-      captureOStateWorkerContext({ env: fixture.state.env }),
+      captureAurotroneStateWorkerContext({ env: fixture.state.env }),
       { predicates: [{ kind: "exact-owner", record: first }] },
     );
-    const shared = openOStateDatabase({ env: fixture.state.env }).db;
+    const shared = openAurotroneStateDatabase({ env: fixture.state.env }).db;
     let acceptedSignal: AbortSignal | undefined;
     let claimPaused = false;
     let holdRunLeaseRelease = false;
@@ -228,7 +228,7 @@ it("joins accepted worktree removals across scheduler cancellation before closin
     releaseLease.resolve();
     await withinTest(Promise.all([releasing, closing]), signal);
     expect(shared.isOpen).toBe(false);
-    using database = new DatabaseSync(resolveOStateSqlitePath(fixture.state.env), {
+    using database = new DatabaseSync(resolveAurotroneStateSqlitePath(fixture.state.env), {
       readOnly: true,
     });
     expect(database.prepare("SELECT id, removed_at FROM worktrees ORDER BY id").all()).toEqual(

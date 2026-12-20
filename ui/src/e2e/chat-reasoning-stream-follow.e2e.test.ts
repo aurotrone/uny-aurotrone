@@ -19,7 +19,7 @@ suite.define(() => {
           historyMessages: [],
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
-        const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+        const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
         await pane.locator(".agent-chat__composer-combobox textarea").fill("Think it through.");
         await page.getByRole("button", { name: "Send message" }).click();
         const send = await gateway.waitForRequest("chat.send");

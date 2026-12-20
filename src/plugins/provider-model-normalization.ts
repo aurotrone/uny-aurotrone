@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   ensureProviderRuntimePluginHandle,
   resolveProviderPluginsForHooks,
@@ -13,7 +13,7 @@ import {
 import type { ProviderNormalizeResolvedModelContext, ProviderPlugin } from "./types.js";
 
 function createProviderModelNormalizationContext(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 }) {

@@ -1,6 +1,6 @@
-import type { ChannelCommandSource } from "o/plugin-sdk/channel-inbound";
-import type { MessageReceipt } from "o/plugin-sdk/channel-outbound";
-import type { BaseProbeResult } from "o/plugin-sdk/core";
+import type { ChannelCommandSource } from "aurotrone/plugin-sdk/channel-inbound";
+import type { MessageReceipt } from "aurotrone/plugin-sdk/channel-outbound";
+import type { BaseProbeResult } from "aurotrone/plugin-sdk/core";
 import type {
   DynamicAgentCreationSchema,
   FeishuAccountConfigSchema,
@@ -105,7 +105,7 @@ export interface FeishuProbeResult extends BaseProbeResult {
 export type FeishuMediaInfo = {
   path?: string;
   contentType?: string;
-  kind: Exclude<import("o/plugin-sdk/media-runtime").MediaKind, "unknown">;
+  kind: Exclude<import("aurotrone/plugin-sdk/media-runtime").MediaKind, "unknown">;
 };
 
 export type FeishuToolsConfig = NonNullable<z.infer<typeof FeishuToolsConfigSchema>>;

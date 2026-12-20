@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { expect, it } from "vitest";
 import { findSourceImportBackedges } from "../../test/helpers/source-import-closure.js";
 import {
-  encodeOStateWorkerError,
-  hydrateOStateWorkerError,
-  retainOStateWorkerErrorPayload,
-} from "./o-state-worker-error.js";
+  encodeAurotroneStateWorkerError,
+  hydrateAurotroneStateWorkerError,
+  retainAurotroneStateWorkerErrorPayload,
+} from "./aurotrone-state-worker-error.js";
 import { SessionMetadataUnavailableError } from "./session-metadata-unavailable-error.js";
 
 it("preserves canonical metadata unavailability and SQLite causes through cleanup", () => {
@@ -17,13 +17,13 @@ it("preserves canonical metadata unavailability and SQLite causes through cleanu
     "session_nodes",
   ]);
   const cleanup = new Error("synthetic database close failure");
-  const payload = encodeOStateWorkerError(
+  const payload = encodeAurotroneStateWorkerError(
     new AggregateError([unavailable, cleanup], "read and close failed", { cause: cleanup }),
   );
   expect(payload).toBeDefined();
   const carrier = new Error("remote error");
-  retainOStateWorkerErrorPayload(carrier, structuredClone(payload));
-  const decoded = hydrateOStateWorkerError(carrier);
+  retainAurotroneStateWorkerErrorPayload(carrier, structuredClone(payload));
+  const decoded = hydrateAurotroneStateWorkerError(carrier);
   assert(decoded instanceof AggregateError);
   const restored = decoded.errors[0];
   expect(restored).toBeInstanceOf(SessionMetadataUnavailableError);
@@ -38,11 +38,11 @@ it("preserves canonical metadata unavailability and SQLite causes through cleanu
 
 it("keeps shared error transport independent of lease and agent schema classification", () => {
   expect(
-    findSourceImportBackedges("src/state/o-state-worker-error.ts", [
+    findSourceImportBackedges("src/state/aurotrone-state-worker-error.ts", [
       "src/shared/state-lease-loss.ts",
-      "src/state/o-agent-db-read-error.ts",
-      "src/state/o-agent-schema.ts",
-      "src/state/o-agent-db-schema-compatibility.ts",
+      "src/state/aurotrone-agent-db-read-error.ts",
+      "src/state/aurotrone-agent-schema.ts",
+      "src/state/aurotrone-agent-db-schema-compatibility.ts",
     ]),
   ).toEqual([]);
 });

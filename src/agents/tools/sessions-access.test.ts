@@ -7,7 +7,7 @@ import {
   enqueueExecutionIdentityContextAtAdmission,
 } from "../../audit/execution-identity-admission.js";
 import { startAgentLocalAuditWriter } from "../../commands/agent-local-audit.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { GatewayClientRequestError } from "../../gateway/client.js";
 import {
   createAgentToAgentPolicy,
@@ -18,10 +18,10 @@ import {
   resolveSessionToolsVisibility,
 } from "../../plugin-sdk/session-visibility.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { withGatewayToolCallerIdentity } from "./gateway-caller-context.js";
 import {
   formatSessionToolAccessDenial,
@@ -45,8 +45,8 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 });
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -175,7 +175,7 @@ it.each(["parentSessionKey", "spawnedBy"] as const)(
   async (lineageField) => {
     const parentKey = "agent:main:subagent:parent";
     const targetSessionKey = "agent:main:subagent:old-child";
-    const config: OConfig = { tools: { sessions: { visibility: "tree" } } };
+    const config: AurotroneConfig = { tools: { sessions: { visibility: "tree" } } };
     let described = {
       key: targetSessionKey,
       agentId: "main",
@@ -226,12 +226,12 @@ it("resolveSessionToolsVisibility defaults to all when unset or invalid", () => 
   expect(
     resolveSessionToolsVisibility({
       tools: { sessions: { visibility: "invalid" } },
-    } as unknown as OConfig),
+    } as unknown as AurotroneConfig),
   ).toBe("all");
 });
 
 it("restricts non-subagent sandboxed sessions to spawned visibility", () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     tools: { sessions: { visibility: "all" } },
     agents: { defaults: { sandbox: { sessionToolsVisibility: "spawned" } } },
   };
@@ -381,7 +381,7 @@ it.each(["tree", "all"] as const)(
     const parentKey = "agent:main:dashboard:parent";
     const controllerKey = "agent:main:dashboard:controller";
     const targetSessionKey = "agent:worker:subagent:child";
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: {}, worker: {} } },
       tools: { sessions: { visibility }, agentToAgent: { enabled: true } },
     };
@@ -415,7 +415,7 @@ it.each(["tree", "all"] as const)(
 
 it("persists unknown ownership evidence with an opaque target through the local writer", async () => {
   const now = Date.now();
-  const stateDir = tempDirs.make("o-session-access-audit-");
+  const stateDir = tempDirs.make("aurotrone-session-access-audit-");
   const database = { env: { AUROTRONE_STATE_DIR: stateDir } };
   const stopWriter = startAgentLocalAuditWriter(
     { logging: { audit: { executionIdentity: true } } },
@@ -469,7 +469,7 @@ it("persists unknown ownership evidence with an opaque target through the local 
   }
 
   const page = pageExecutionDecisionFactsForContextInDatabase(
-    openOStateDatabase(database).db,
+    openAurotroneStateDatabase(database).db,
     { context: token, limit: 10, now: now + 1 },
   );
   expect(page.receipts).toHaveLength(1);

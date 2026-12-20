@@ -29,8 +29,8 @@ function readJson(file: string) {
 
 describe("onboard config fixture helpers", () => {
   it("writes configured guided skip-UI fixtures with a local mock model", () => {
-    const root = makeTempDir(tempDirs, "o-onboard-config-guided-");
-    const configPath = path.join(root, "o.json");
+    const root = makeTempDir(tempDirs, "aurotrone-onboard-config-guided-");
+    const configPath = path.join(root, "aurotrone.json");
     const workspace = path.join(root, "workspace");
 
     const writeResult = runScript(WRITE_CONFIG_SCRIPT, [
@@ -45,7 +45,7 @@ describe("onboard config fixture helpers", () => {
     expect(config.gateway).toEqual({
       mode: "local",
       bind: "loopback",
-      auth: { mode: "token", token: "o-onboard-health-e2e-token" },
+      auth: { mode: "token", token: "aurotrone-onboard-health-e2e-token" },
       controlUi: { enabled: false },
     });
     expect(config.agents.defaults.workspace).toBe(workspace);
@@ -65,12 +65,12 @@ describe("onboard config fixture helpers", () => {
   });
 
   it("accepts password Gateway fixtures", () => {
-    const root = makeTempDir(tempDirs, "o-onboard-config-password-");
+    const root = makeTempDir(tempDirs, "aurotrone-onboard-config-password-");
     const passwordConfigPath = path.join(root, "password.json");
     writeJson(passwordConfigPath, {
       gateway: {
         mode: "local",
-        auth: { mode: "password", password: "o-onboard-password-e2e" },
+        auth: { mode: "password", password: "aurotrone-onboard-password-e2e" },
       },
       wizard: { lastRunMode: "local" },
     });

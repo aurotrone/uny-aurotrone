@@ -16,14 +16,14 @@ AUROTRONE_DOCKER_LIVE_AUTH_FILES_ALL=(
   .gemini/settings.json
 )
 
-o_live_trim() {
+aurotrone_live_trim() {
   local value="${1:-}"
   value="${value#"${value%%[![:space:]]*}"}"
   value="${value%"${value##*[![:space:]]}"}"
   printf '%s' "$value"
 }
 
-o_live_truthy() {
+aurotrone_live_truthy() {
   case "${1:-}" in
     1 | true | TRUE | yes | YES | on | ON)
       return 0
@@ -34,7 +34,7 @@ o_live_truthy() {
   esac
 }
 
-o_live_read_positive_int_env() {
+aurotrone_live_read_positive_int_env() {
   local name="${1:?missing environment variable name}"
   local fallback="${2:?missing fallback value}"
   local value="${!name-}"
@@ -48,19 +48,19 @@ o_live_read_positive_int_env() {
   printf '%s\n' "$value"
 }
 
-o_live_is_ci() {
-  o_live_truthy "${CI:-}" \
-    || o_live_truthy "${GITHUB_ACTIONS:-}" \
-    || o_live_truthy "${AUROTRONE_TESTBOX:-}"
+aurotrone_live_is_ci() {
+  aurotrone_live_truthy "${CI:-}" \
+    || aurotrone_live_truthy "${GITHUB_ACTIONS:-}" \
+    || aurotrone_live_truthy "${AUROTRONE_TESTBOX:-}"
 }
 
-o_live_uses_managed_bind_dirs() {
-  o_live_is_ci \
+aurotrone_live_uses_managed_bind_dirs() {
+  aurotrone_live_is_ci \
     || [[ -n "${AUROTRONE_DOCKER_CACHE_HOME_DIR:-}" ]] \
     || [[ -n "${AUROTRONE_DOCKER_CLI_TOOLS_DIR:-}" ]]
 }
 
-o_live_default_profile_file() {
+aurotrone_live_default_profile_file() {
   if [[ -n "${AUROTRONE_PROFILE_FILE:-}" ]]; then
     printf '%s\n' "$AUROTRONE_PROFILE_FILE"
     return 0
@@ -75,7 +75,7 @@ o_live_default_profile_file() {
 
 
 
-o_live_init_temp_dirs() {
+aurotrone_live_init_temp_dirs() {
   TEMP_DIRS=()
   cleanup_temp_dirs() {
     if ((${#TEMP_DIRS[@]} > 0)); then
@@ -85,49 +85,49 @@ o_live_init_temp_dirs() {
   trap cleanup_temp_dirs EXIT
 }
 
-o_live_init_cli_tools_dir() {
+aurotrone_live_init_cli_tools_dir() {
   if [[ -n "${AUROTRONE_DOCKER_CLI_TOOLS_DIR:-}" ]]; then
     CLI_TOOLS_DIR="$AUROTRONE_DOCKER_CLI_TOOLS_DIR"
-  elif o_live_is_ci; then
-    CLI_TOOLS_DIR="$(mktemp -d "${RUNNER_TEMP:-/tmp}/o-docker-cli-tools.XXXXXX")"
+  elif aurotrone_live_is_ci; then
+    CLI_TOOLS_DIR="$(mktemp -d "${RUNNER_TEMP:-/tmp}/aurotrone-docker-cli-tools.XXXXXX")"
     TEMP_DIRS+=("$CLI_TOOLS_DIR")
   else
-    CLI_TOOLS_DIR="$HOME/.cache/o/docker-cli-tools"
+    CLI_TOOLS_DIR="$HOME/.cache/aurotrone/docker-cli-tools"
   fi
-  o_live_prepare_bind_dir_for_container_user "$CLI_TOOLS_DIR"
+  aurotrone_live_prepare_bind_dir_for_container_user "$CLI_TOOLS_DIR"
 }
 
-o_live_init_cache_home_dir() {
+aurotrone_live_init_cache_home_dir() {
   if [[ -n "${AUROTRONE_DOCKER_CACHE_HOME_DIR:-}" ]]; then
     CACHE_HOME_DIR="$AUROTRONE_DOCKER_CACHE_HOME_DIR"
-  elif o_live_is_ci; then
-    CACHE_HOME_DIR="$(mktemp -d "${RUNNER_TEMP:-/tmp}/o-docker-cache.XXXXXX")"
+  elif aurotrone_live_is_ci; then
+    CACHE_HOME_DIR="$(mktemp -d "${RUNNER_TEMP:-/tmp}/aurotrone-docker-cache.XXXXXX")"
     TEMP_DIRS+=("$CACHE_HOME_DIR")
   else
-    CACHE_HOME_DIR="$HOME/.cache/o/docker-cache"
+    CACHE_HOME_DIR="$HOME/.cache/aurotrone/docker-cache"
   fi
-  o_live_prepare_bind_dir_for_container_user "$CACHE_HOME_DIR"
+  aurotrone_live_prepare_bind_dir_for_container_user "$CACHE_HOME_DIR"
 }
 
-o_live_init_managed_home() {
+aurotrone_live_init_managed_home() {
   DOCKER_USER="${AUROTRONE_DOCKER_USER:-node}"
   DOCKER_HOME_MOUNT=()
   unset DOCKER_HOME_DIR
-  if o_live_uses_managed_bind_dirs; then
+  if aurotrone_live_uses_managed_bind_dirs; then
     DOCKER_USER="$(id -u):$(id -g)"
-    DOCKER_HOME_DIR="$(mktemp -d "${RUNNER_TEMP:-/tmp}/o-docker-home.XXXXXX")"
+    DOCKER_HOME_DIR="$(mktemp -d "${RUNNER_TEMP:-/tmp}/aurotrone-docker-home.XXXXXX")"
     TEMP_DIRS+=("$DOCKER_HOME_DIR")
-    o_live_prepare_bind_dir_for_container_user "$DOCKER_HOME_DIR"
+    aurotrone_live_prepare_bind_dir_for_container_user "$DOCKER_HOME_DIR"
     DOCKER_HOME_MOUNT=(-v "$DOCKER_HOME_DIR:/home/node")
   fi
 }
 
-o_live_init_profile_mount() {
+aurotrone_live_init_profile_mount() {
   PROFILE_MOUNT=()
   PROFILE_STATUS="none"
   if [[ -f "$PROFILE_FILE" && -r "$PROFILE_FILE" ]]; then
     if [[ -n "${DOCKER_HOME_DIR:-}" ]]; then
-      o_live_stage_profile_into_home "$DOCKER_HOME_DIR" "$PROFILE_FILE"
+      aurotrone_live_stage_profile_into_home "$DOCKER_HOME_DIR" "$PROFILE_FILE"
     else
       PROFILE_MOUNT=(-v "$PROFILE_FILE:/home/node/.profile:ro")
     fi
@@ -135,9 +135,9 @@ o_live_init_profile_mount() {
   fi
 }
 
-o_live_validate_relative_home_path() {
+aurotrone_live_validate_relative_home_path() {
   local value
-  value="$(o_live_trim "${1:-}")"
+  value="$(aurotrone_live_trim "${1:-}")"
   [[ -n "$value" ]] || {
     echo "ERROR: empty auth path." >&2
     return 1
@@ -151,20 +151,20 @@ o_live_validate_relative_home_path() {
   printf '%s' "$value"
 }
 
-o_live_normalize_auth_dir() {
+aurotrone_live_normalize_auth_dir() {
   local value
-  value="$(o_live_trim "${1:-}")"
+  value="$(aurotrone_live_trim "${1:-}")"
   [[ -n "$value" ]] || return 1
   if [[ "$value" != .* ]]; then
     value=".$value"
   fi
-  value="$(o_live_validate_relative_home_path "$value")" || return 1
+  value="$(aurotrone_live_validate_relative_home_path "$value")" || return 1
   printf '%s' "$value"
 }
 
-o_live_should_include_auth_dir_for_provider() {
+aurotrone_live_should_include_auth_dir_for_provider() {
   local provider
-  provider="$(o_live_trim "${1:-}")"
+  provider="$(aurotrone_live_trim "${1:-}")"
   case "$provider" in
     droid | factory | factory-droid)
       printf '%s\n' ".factory"
@@ -178,9 +178,9 @@ o_live_should_include_auth_dir_for_provider() {
   esac
 }
 
-o_live_should_include_auth_file_for_provider() {
+aurotrone_live_should_include_auth_file_for_provider() {
   local provider
-  provider="$(o_live_trim "${1:-}")"
+  provider="$(aurotrone_live_trim "${1:-}")"
   case "$provider" in
     codex-cli | openai)
       printf '%s\n' ".codex/auth.json"
@@ -195,19 +195,19 @@ o_live_should_include_auth_file_for_provider() {
   esac
 }
 
-o_live_collect_auth_dirs_from_csv() {
+aurotrone_live_collect_auth_dirs_from_csv() {
   local raw="${1:-}"
   local token
-  [[ -n "$(o_live_trim "$raw")" ]] || return 0
+  [[ -n "$(aurotrone_live_trim "$raw")" ]] || return 0
   IFS=',' read -r -a tokens <<<"$raw"
   for token in "${tokens[@]}"; do
-    o_live_should_include_auth_dir_for_provider "$token"
+    aurotrone_live_should_include_auth_dir_for_provider "$token"
   done | awk 'NF && !seen[$0]++'
 }
 
-o_live_collect_auth_dirs_from_override() {
+aurotrone_live_collect_auth_dirs_from_override() {
   local raw token normalized
-  raw="$(o_live_trim "${AUROTRONE_DOCKER_AUTH_DIRS:-}")"
+  raw="$(aurotrone_live_trim "${AUROTRONE_DOCKER_AUTH_DIRS:-}")"
   [[ -n "$raw" ]] || return 1
   case "$raw" in
     all)
@@ -220,32 +220,32 @@ o_live_collect_auth_dirs_from_override() {
   esac
   IFS=',' read -r -a tokens <<<"$raw"
   for token in "${tokens[@]}"; do
-    normalized="$(o_live_normalize_auth_dir "$token")" || continue
+    normalized="$(aurotrone_live_normalize_auth_dir "$token")" || continue
     printf '%s\n' "$normalized"
   done | awk '!seen[$0]++'
   return 0
 }
 
-o_live_collect_auth_dirs() {
-  if o_live_collect_auth_dirs_from_override; then
+aurotrone_live_collect_auth_dirs() {
+  if aurotrone_live_collect_auth_dirs_from_override; then
     return 0
   fi
   printf '%s\n' "${AUROTRONE_DOCKER_LIVE_AUTH_ALL[@]}"
 }
 
-o_live_collect_auth_files_from_csv() {
+aurotrone_live_collect_auth_files_from_csv() {
   local raw="${1:-}"
   local token
-  [[ -n "$(o_live_trim "$raw")" ]] || return 0
+  [[ -n "$(aurotrone_live_trim "$raw")" ]] || return 0
   IFS=',' read -r -a tokens <<<"$raw"
   for token in "${tokens[@]}"; do
-    o_live_should_include_auth_file_for_provider "$token"
+    aurotrone_live_should_include_auth_file_for_provider "$token"
   done | awk 'NF && !seen[$0]++'
 }
 
-o_live_collect_auth_files_from_override() {
+aurotrone_live_collect_auth_files_from_override() {
   local raw
-  raw="$(o_live_trim "${AUROTRONE_DOCKER_AUTH_DIRS:-}")"
+  raw="$(aurotrone_live_trim "${AUROTRONE_DOCKER_AUTH_DIRS:-}")"
   [[ -n "$raw" ]] || return 1
   case "$raw" in
     all)
@@ -259,14 +259,14 @@ o_live_collect_auth_files_from_override() {
   return 0
 }
 
-o_live_collect_auth_files() {
-  if o_live_collect_auth_files_from_override; then
+aurotrone_live_collect_auth_files() {
+  if aurotrone_live_collect_auth_files_from_override; then
     return 0
   fi
   printf '%s\n' "${AUROTRONE_DOCKER_LIVE_AUTH_FILES_ALL[@]}"
 }
 
-o_live_join_csv() {
+aurotrone_live_join_csv() {
   local first=1 value
   for value in "$@"; do
     [[ -n "$value" ]] || continue
@@ -279,45 +279,45 @@ o_live_join_csv() {
   done
 }
 
-o_live_collect_auth_for_providers() {
+aurotrone_live_collect_auth_for_providers() {
   local providers="${1:-}"
   local provider_names
-  provider_names="$(o_live_trim "${providers//,/}")"
+  provider_names="$(aurotrone_live_trim "${providers//,/}")"
   AUTH_DIRS=()
   AUTH_FILES=()
   local auth_path
   if [[ -n "${AUROTRONE_DOCKER_AUTH_DIRS:-}" || -z "$provider_names" ]]; then
     while IFS= read -r auth_path; do
       [[ -n "$auth_path" ]] && AUTH_DIRS+=("$auth_path")
-    done < <(o_live_collect_auth_dirs)
+    done < <(aurotrone_live_collect_auth_dirs)
     while IFS= read -r auth_path; do
       [[ -n "$auth_path" ]] && AUTH_FILES+=("$auth_path")
-    done < <(o_live_collect_auth_files)
+    done < <(aurotrone_live_collect_auth_files)
     return
   fi
   while IFS= read -r auth_path; do
     [[ -n "$auth_path" ]] && AUTH_DIRS+=("$auth_path")
-  done < <(o_live_collect_auth_dirs_from_csv "$providers")
+  done < <(aurotrone_live_collect_auth_dirs_from_csv "$providers")
   while IFS= read -r auth_path; do
     [[ -n "$auth_path" ]] && AUTH_FILES+=("$auth_path")
-  done < <(o_live_collect_auth_files_from_csv "$providers")
+  done < <(aurotrone_live_collect_auth_files_from_csv "$providers")
 }
 
-o_live_finalize_auth_mounts() {
+aurotrone_live_finalize_auth_mounts() {
   AUTH_DIRS_CSV=""
   if ((${#AUTH_DIRS[@]} > 0)); then
-    AUTH_DIRS_CSV="$(o_live_join_csv "${AUTH_DIRS[@]}")"
+    AUTH_DIRS_CSV="$(aurotrone_live_join_csv "${AUTH_DIRS[@]}")"
   fi
   AUTH_FILES_CSV=""
   if ((${#AUTH_FILES[@]} > 0)); then
-    AUTH_FILES_CSV="$(o_live_join_csv "${AUTH_FILES[@]}")"
+    AUTH_FILES_CSV="$(aurotrone_live_join_csv "${AUTH_FILES[@]}")"
   fi
   if [[ -n "${DOCKER_HOME_DIR:-}" ]]; then
     if ((${#AUTH_DIRS[@]} > 0)); then
-      o_live_stage_auth_into_home "$DOCKER_HOME_DIR" "${AUTH_DIRS[@]}"
+      aurotrone_live_stage_auth_into_home "$DOCKER_HOME_DIR" "${AUTH_DIRS[@]}"
     fi
     if ((${#AUTH_FILES[@]} > 0)); then
-      o_live_stage_auth_into_home "$DOCKER_HOME_DIR" --files "${AUTH_FILES[@]}"
+      aurotrone_live_stage_auth_into_home "$DOCKER_HOME_DIR" --files "${AUTH_FILES[@]}"
     fi
     DOCKER_AUTH_PRESTAGED=1
   fi
@@ -326,14 +326,14 @@ o_live_finalize_auth_mounts() {
   local auth_path host_path
   if ((${#AUTH_DIRS[@]} > 0)); then
     for auth_path in "${AUTH_DIRS[@]}"; do
-      auth_path="$(o_live_validate_relative_home_path "$auth_path")" || return 1
+      auth_path="$(aurotrone_live_validate_relative_home_path "$auth_path")" || return 1
       host_path="$HOME/$auth_path"
       [[ -d "$host_path" ]] && EXTERNAL_AUTH_MOUNTS+=(-v "$host_path:/host-auth/$auth_path:ro")
     done
   fi
   if ((${#AUTH_FILES[@]} > 0)); then
     for auth_path in "${AUTH_FILES[@]}"; do
-      auth_path="$(o_live_validate_relative_home_path "$auth_path")" || return 1
+      auth_path="$(aurotrone_live_validate_relative_home_path "$auth_path")" || return 1
       host_path="$HOME/$auth_path"
       [[ -f "$host_path" ]] && EXTERNAL_AUTH_MOUNTS+=(-v "$host_path:/host-auth-files/$auth_path:ro")
     done
@@ -341,7 +341,7 @@ o_live_finalize_auth_mounts() {
   return 0
 }
 
-o_live_append_array() {
+aurotrone_live_append_array() {
   local target_array="${1:?target array required}"
   local source_array="${2:?source array required}"
   local count
@@ -353,7 +353,7 @@ o_live_append_array() {
   eval "${target_array}+=(\"\${${source_array}[@]}\")"
 }
 
-o_live_append_default_env() {
+aurotrone_live_append_default_env() {
   local prefix="$1" setting name fallback
   shift
   for setting in "$@"; do
@@ -363,7 +363,7 @@ o_live_append_default_env() {
   done
 }
 
-o_live_require_build_extension() {
+aurotrone_live_require_build_extension() {
   local extension="${1:?extension required}"
   local current="${AUROTRONE_DOCKER_BUILD_EXTENSIONS:-${AUROTRONE_EXTENSIONS:-}}"
   case " $current " in
@@ -375,19 +375,19 @@ o_live_require_build_extension() {
   esac
 }
 
-o_live_timeout_supports_kill_after() {
+aurotrone_live_timeout_supports_kill_after() {
   local timeout_bin="${1:?timeout binary required}"
   "$timeout_bin" --kill-after=1s 1s true >/dev/null 2>&1
 }
 
-o_live_resource_limits_disabled() {
-  o_live_truthy "${AUROTRONE_LIVE_DOCKER_DISABLE_RESOURCE_LIMITS:-${AUROTRONE_DOCKER_E2E_DISABLE_RESOURCE_LIMITS:-}}"
+aurotrone_live_resource_limits_disabled() {
+  aurotrone_live_truthy "${AUROTRONE_LIVE_DOCKER_DISABLE_RESOURCE_LIMITS:-${AUROTRONE_DOCKER_E2E_DISABLE_RESOURCE_LIMITS:-}}"
 }
 
-o_live_docker_run_resource_args() {
+aurotrone_live_docker_run_resource_args() {
   local target_array="${1:?target array required}"
   eval "${target_array}=()"
-  if o_live_resource_limits_disabled; then
+  if aurotrone_live_resource_limits_disabled; then
     return 0
   fi
 
@@ -412,7 +412,7 @@ o_live_docker_run_resource_args() {
   fi
 }
 
-o_live_init_docker_run_args() {
+aurotrone_live_init_docker_run_args() {
   local target_array="${1:?target array required}"
   local timeout_value="${2:-${AUROTRONE_LIVE_DOCKER_RUN_TIMEOUT:-2700s}}"
   local resource_args=()
@@ -426,18 +426,18 @@ o_live_init_docker_run_args() {
   quoted_timeout="$(printf '%q' "$timeout_value")"
 
 
-  if o_live_timeout_supports_kill_after "$timeout_bin"; then
+  if aurotrone_live_timeout_supports_kill_after "$timeout_bin"; then
     eval "${target_array}=(${timeout_bin} --kill-after=30s ${quoted_timeout} docker run --init)"
   else
     eval "${target_array}=(${timeout_bin} ${quoted_timeout} docker run --init)"
   fi
-  o_live_docker_run_resource_args resource_args || return $?
-  o_live_append_array "$target_array" resource_args
+  aurotrone_live_docker_run_resource_args resource_args || return $?
+  aurotrone_live_append_array "$target_array" resource_args
 }
 
-o_live_container_node_options() {
+aurotrone_live_container_node_options() {
   local value
-  value="$(o_live_trim "${AUROTRONE_DOCKER_NODE_OPTIONS:-${NODE_OPTIONS:-}}")"
+  value="$(aurotrone_live_trim "${AUROTRONE_DOCKER_NODE_OPTIONS:-${NODE_OPTIONS:-}}")"
   if [[ -z "$value" ]]; then
     value="--max-old-space-size=4096"
   fi
@@ -461,7 +461,7 @@ o_live_container_node_options() {
   printf '%s\n' "$value"
 }
 
-o_live_stage_auth_into_home() {
+aurotrone_live_stage_auth_into_home() {
   local dest_home="${1:?destination home directory required}"
   shift
 
@@ -480,7 +480,7 @@ o_live_stage_auth_into_home() {
         ;;
     esac
 
-    relative_path="$(o_live_validate_relative_home_path "$1")" || return 1
+    relative_path="$(aurotrone_live_validate_relative_home_path "$1")" || return 1
     source_path="$HOME/$relative_path"
     dest_path="$dest_home/$relative_path"
 
@@ -502,14 +502,14 @@ o_live_stage_auth_into_home() {
   done
 }
 
-o_live_prepare_bind_dir_for_container_user() {
+aurotrone_live_prepare_bind_dir_for_container_user() {
   local dir="${1:?directory required}"
 
   mkdir -p "$dir"
   chmod u+rwx "$dir" || true
 }
 
-o_live_stage_profile_into_home() {
+aurotrone_live_stage_profile_into_home() {
   local dest_home="${1:?destination home directory required}"
   local profile_file="${2:?profile file required}"
 
@@ -519,7 +519,7 @@ o_live_stage_profile_into_home() {
   chmod u+rw "$dest_home/.profile" || true
 }
 
-o_live_chown_bind_dirs_for_container_user() {
+aurotrone_live_chown_bind_dirs_for_container_user() {
   local image_name="${1:?image name required}"
   local container_user="${2:?container user required}"
   shift 2
@@ -530,13 +530,13 @@ o_live_chown_bind_dirs_for_container_user() {
   for dir in "$@"; do
     [[ -n "$dir" ]] || continue
     mkdir -p "$dir"
-    mount_args+=(-v "$dir:/o-bind-dir-$index")
+    mount_args+=(-v "$dir:/aurotrone-bind-dir-$index")
     index=$((index + 1))
   done
   ((index > 0)) || return 0
 
   local resource_args=()
-  o_live_docker_run_resource_args resource_args || return $?
+  aurotrone_live_docker_run_resource_args resource_args || return $?
 
   docker run --rm \
     ${resource_args[@]+"${resource_args[@]}"} \
@@ -545,5 +545,5 @@ o_live_chown_bind_dirs_for_container_user() {
     -e AUROTRONE_BIND_DIR_USER="$container_user" \
     "${mount_args[@]}" \
     "$image_name" \
-    -c 'for dir in /o-bind-dir-*; do chown -R "$AUROTRONE_BIND_DIR_USER" "$dir"; done'
+    -c 'for dir in /aurotrone-bind-dir-*; do chown -R "$AUROTRONE_BIND_DIR_USER" "$dir"; done'
 }

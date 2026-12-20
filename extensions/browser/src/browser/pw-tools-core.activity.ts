@@ -1,5 +1,5 @@
-import type { SsrFPolicy } from "o/plugin-sdk/security-runtime";
-import { truncateUtf16Safe, withTimeout } from "o/plugin-sdk/text-utility-runtime";
+import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
+import { truncateUtf16Safe, withTimeout } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { CurrentDocumentPolicy } from "./cdp-page-session.js";
 import { DEFAULT_AI_SNAPSHOT_MAX_CHARS, DEFAULT_BROWSER_SNAPSHOT_TIMEOUT_MS } from "./constants.js";
 import { withPageDocumentRead } from "./pw-document-policy.js";

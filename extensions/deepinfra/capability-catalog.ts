@@ -1,4 +1,4 @@
-import type { PluginCapabilityCatalog } from "o/plugin-sdk/plugin-entry";
+import type { PluginCapabilityCatalog } from "aurotrone/plugin-sdk/plugin-entry";
 import { buildDeepInfraSpeechProvider } from "./speech-provider.js";
 
 export default {

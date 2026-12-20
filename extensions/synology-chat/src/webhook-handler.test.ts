@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { postRawWebhook, withServer } from "o/plugin-sdk/test-env";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { postRawWebhook, withServer } from "aurotrone/plugin-sdk/test-env";
 import { describe, it, expect, vi, beforeEach, onTestFinished } from "vitest";
 import { setSynologyRuntime } from "./runtime.js";
 import {
@@ -134,11 +134,11 @@ describe("createWebhookHandler", () => {
     const pending = handler(makeReq("POST", validBody), res);
     await vi.waitFor(() => expect(receive).toHaveBeenCalledTimes(1));
     expect(res.status).toBe(0);
-    expect(res.headers["x-o-delivery-accepted"]).toBeUndefined();
+    expect(res.headers["x-aurotrone-delivery-accepted"]).toBeUndefined();
     resolve({ kind: "durable" });
     await pending;
     expect(res.status).toBe(204);
-    expect(res.headers["x-o-delivery-accepted"]).toBe("durable");
+    expect(res.headers["x-aurotrone-delivery-accepted"]).toBe("durable");
   });
 
   it("returns 503 without acknowledging when durable admission fails", async () => {
@@ -146,7 +146,7 @@ describe("createWebhookHandler", () => {
       admissionHandler(vi.fn().mockRejectedValue(new Error("sqlite unavailable"))),
     );
     expect(res.status).toBe(503);
-    expect(res.headers["x-o-delivery-accepted"]).toBeUndefined();
+    expect(res.headers["x-aurotrone-delivery-accepted"]).toBeUndefined();
     expect(res.body).toContain("Webhook admission failed");
   });
 
@@ -161,7 +161,7 @@ describe("createWebhookHandler", () => {
     await pending;
     expect(res.status).toBe(400);
     expect(res.body).toBe(JSON.stringify({ error: "Invalid request body" }));
-    expect(res.headers["x-o-delivery-accepted"]).toBeUndefined();
+    expect(res.headers["x-aurotrone-delivery-accepted"]).toBeUndefined();
     expect(receive).not.toHaveBeenCalled();
   });
 

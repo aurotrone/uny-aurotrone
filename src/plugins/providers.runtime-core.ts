@@ -57,14 +57,14 @@ import {
 import type { ProviderPlugin } from "./types.js";
 
 export function createProviderRegistryResolver(dependencies: {
-  loadOPlugins: (options: PluginLoadOptions) => PluginRegistry;
+  loadAurotronePlugins: (options: PluginLoadOptions) => PluginRegistry;
   acquirePluginRegistryForInspection: (
     options: PluginLoadOptions,
   ) => Promise<{ registry: PluginRegistry; release: () => Promise<void> }>;
   resolveRuntimePluginRegistry: (options?: PluginLoadOptions) => PluginRegistry | undefined;
   isPluginRegistryLoadInFlight: (options?: PluginLoadOptions) => boolean;
 }) {
-  const { loadOPlugins, resolveRuntimePluginRegistry, isPluginRegistryLoadInFlight } =
+  const { loadAurotronePlugins, resolveRuntimePluginRegistry, isPluginRegistryLoadInFlight } =
     dependencies;
   type ProviderResolutionInputs = Parameters<typeof resolvePluginProviderRegistryCore>[0] & {
     env: NodeJS.ProcessEnv;
@@ -587,7 +587,7 @@ export function createProviderRegistryResolver(dependencies: {
     }
     const registry =
       params.mode === "setup" || params.registryScope === "exact"
-        ? loadOPlugins(loadOptions)
+        ? loadAurotronePlugins(loadOptions)
         : resolveRuntimePluginRegistry(loadOptions);
     if (!registry) {
       return undefined;

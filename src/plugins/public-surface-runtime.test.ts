@@ -42,7 +42,7 @@ function resolveSource(sourceRoot: string, artifactBasename: string, dirName = "
 
 describe("bundled plugin public surface runtime", () => {
   it("resolves bundled source fallbacks to built artifacts behind a node_modules release link", () => {
-    const root = fs.realpathSync(tempDirs.make("o-public-surface-node-modules-"));
+    const root = fs.realpathSync(tempDirs.make("aurotrone-public-surface-node-modules-"));
     const packageRoot = path.join(root, "lib", "node_modules", "aurotrone");
     const pluginRoot = path.join(packageRoot, "extensions", "demo");
     writeArtifact(path.join(pluginRoot, "api.ts"), 'export const marker = "source";');
@@ -70,7 +70,7 @@ describe("bundled plugin public surface runtime", () => {
   it.each([false, true])(
     "loads sidecars from the selected artifact (runtime registered: %s)",
     async (runtimeRegistrationComplete) => {
-      const root = tempDirs.make("o-public-surface-selected-");
+      const root = tempDirs.make("aurotrone-public-surface-selected-");
       const sourceRoot = path.join(root, "extensions/demo");
       const builtRoot = path.join(root, "dist/extensions/demo");
       const source = writeArtifact(path.join(sourceRoot, "index.ts"));
@@ -140,7 +140,7 @@ describe("bundled plugin public surface runtime", () => {
   ])(
     "checks captured artifact paths once while preserving precedence (%s)",
     async (_name, entry, artifacts, expected) => {
-      const rootDir = tempDirs.make("o-public-surface-probes-");
+      const rootDir = tempDirs.make("aurotrone-public-surface-probes-");
       const source = path.join(rootDir, entry);
       for (const relativePath of [entry, ...artifacts]) {
         writeArtifact(path.join(rootDir, relativePath), "export default {};\n");
@@ -190,7 +190,7 @@ describe("bundled plugin public surface runtime", () => {
     ["dist", "state-retention"],
     ["dist-runtime", "state-retention"],
   ])("retains %s/%s entrypoints after externalization", (dist, surface) => {
-    const rootDir = tempDirs.make("o-retained-doctor-");
+    const rootDir = tempDirs.make("aurotrone-retained-doctor-");
     const retained = writeArtifact(path.join(rootDir, dist, surface, "demo.js"));
     const params = { artifactBasename: `${surface}-api.js`, env: noBundledPluginOverrideEnv };
     const resolve = (overrides: Partial<Parameters<typeof resolveBundled>[1]> = {}) =>
@@ -200,7 +200,7 @@ describe("bundled plugin public surface runtime", () => {
     for (const artifactBasename of ["doctor-contract-api.js", "api.js"]) {
       expect(resolve({ artifactBasename })).toBeNull();
     }
-    expect(resolve({ bundledPluginsDir: tempDirs.make("o-foreign-plugins-") })).toBeNull();
+    expect(resolve({ bundledPluginsDir: tempDirs.make("aurotrone-foreign-plugins-") })).toBeNull();
     const disabled = { ...noBundledPluginOverrideEnv, AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" };
     expect(resolve({ env: disabled })).toBeNull();
   });
@@ -217,7 +217,7 @@ describe("bundled plugin public surface runtime", () => {
   });
 
   it("accepts a public surface whose Windows root and entry use physical aliases", () => {
-    const parent = fs.realpathSync(tempDirs.make("o-public-surface-alias-"));
+    const parent = fs.realpathSync(tempDirs.make("aurotrone-public-surface-alias-"));
     const root = path.join(parent, "canonical-root");
     const alias = path.join(parent, "root-alias");
     const entrySource = path.join(root, "index.js");
@@ -237,14 +237,14 @@ describe("bundled plugin public surface runtime", () => {
   it.each(["my-ngc:nvidia", "../outside", "..\\outside", ".", ".."])(
     "continues rejecting %s as an actual bundled plugin directory",
     (dirName) => {
-      const rootDir = tempDirs.make("o-public-surface-runtime-");
+      const rootDir = tempDirs.make("aurotrone-public-surface-runtime-");
       expect(() => resolveSource(rootDir, "api.js", dirName)).toThrow(/must be a single directory/);
       expect(() => resolveBundled(rootDir, { dirName })).toThrow(/must be a single directory/);
     },
   );
 
   it("resolves source public surfaces from the shared extension list", () => {
-    const sourceRoot = tempDirs.make("o-public-surface-runtime-");
+    const sourceRoot = tempDirs.make("aurotrone-public-surface-runtime-");
     const modulePath = path.join(sourceRoot, "demo", "api.mts");
     fs.mkdirSync(path.dirname(modulePath), { recursive: true });
     fs.writeFileSync(modulePath, "export {};\n", "utf8");
@@ -259,7 +259,7 @@ describe("bundled plugin public surface runtime", () => {
   });
 
   it("falls back from package dist overrides to the source extension tree", () => {
-    const packageRoot = tempDirs.make("o-public-surface-runtime-");
+    const packageRoot = tempDirs.make("aurotrone-public-surface-runtime-");
     const sourceModulePath = path.join(packageRoot, "extensions", "demo", "api.ts");
     fs.mkdirSync(path.dirname(sourceModulePath), { recursive: true });
     fs.writeFileSync(sourceModulePath, "export const marker = 'source';\n", "utf8");
@@ -278,7 +278,7 @@ describe("bundled plugin public surface runtime", () => {
   });
 
   it("prefers package-local dist artifacts before source artifacts in source plugin trees", () => {
-    const packageRoot = tempDirs.make("o-public-surface-runtime-");
+    const packageRoot = tempDirs.make("aurotrone-public-surface-runtime-");
     const sourceModulePath = path.join(packageRoot, "extensions", "demo", "api.ts");
     const packageLocalDistModulePath = path.join(
       packageRoot,
@@ -303,7 +303,7 @@ describe("bundled plugin public surface runtime", () => {
   });
 
   it("prefers source public surfaces over stale auto-resolved dist artifacts in source checkouts", () => {
-    const packageRoot = tempDirs.make("o-public-surface-runtime-");
+    const packageRoot = tempDirs.make("aurotrone-public-surface-runtime-");
     const sourceModulePath = writeArtifact(path.join(packageRoot, "extensions", "demo", "api.ts"));
     writeArtifact(path.join(packageRoot, "dist", "extensions", "demo", "api.js"));
     expect(
@@ -316,7 +316,7 @@ describe("bundled plugin public surface runtime", () => {
   });
 
   it("keeps explicit bundled dist roots ahead of source public surfaces", () => {
-    const packageRoot = tempDirs.make("o-public-surface-runtime-");
+    const packageRoot = tempDirs.make("aurotrone-public-surface-runtime-");
     const sourceModulePath = path.join(packageRoot, "extensions", "demo", "api.ts");
     const distModulePath = path.join(packageRoot, "dist", "extensions", "demo", "api.js");
     fs.mkdirSync(path.dirname(sourceModulePath), { recursive: true });
@@ -335,7 +335,7 @@ describe("bundled plugin public surface runtime", () => {
   });
 
   it("falls back from an incomplete package dist-runtime override to packaged dist", () => {
-    const packageRoot = tempDirs.make("o-public-surface-runtime-");
+    const packageRoot = tempDirs.make("aurotrone-public-surface-runtime-");
     const distModulePath = writeArtifact(
       path.join(packageRoot, "dist", "extensions", "demo", "api.js"),
     );
@@ -349,7 +349,7 @@ describe("bundled plugin public surface runtime", () => {
   });
 
   it("allows plugin-local nested artifact paths", () => {
-    const sourceRoot = tempDirs.make("o-local-public-surface-");
+    const sourceRoot = tempDirs.make("aurotrone-local-public-surface-");
     for (const artifactBasename of ["src/outbound-adapter.js", "./test-api.js"]) {
       const modulePath = writeArtifact(path.resolve(sourceRoot, "demo", artifactBasename));
       expect(resolveSource(sourceRoot, artifactBasename)).toBe(modulePath);
@@ -357,7 +357,7 @@ describe("bundled plugin public surface runtime", () => {
   });
 
   it("rejects artifact paths that escape the plugin root", () => {
-    const sourceRoot = tempDirs.make("o-local-public-surface-");
+    const sourceRoot = tempDirs.make("aurotrone-local-public-surface-");
     for (const artifactBasename of [
       "../outside.js",
       "src/../outside.js",

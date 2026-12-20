@@ -50,7 +50,7 @@ beforeEach(() => {
   process.execArgv = [];
   vi.stubEnv("NODE_OPTIONS", "");
   vi.stubEnv("BUN_BE_BUN", undefined);
-  vi.stubGlobal("__oStandaloneRootUrl", undefined);
+  vi.stubGlobal("__aurotroneStandaloneRootUrl", undefined);
 });
 afterEach(() => {
   process.execArgv = execArgv;

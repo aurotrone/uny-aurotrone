@@ -67,7 +67,7 @@ it.skipIf(process.platform === "win32")(
     mkdirSync(path.join(pkg, "dist"), { recursive: true });
     writeFileSync(manifestPath, manifest);
     writeFileSync(path.join(pkg, "dist/build-info.json"), JSON.stringify({ version, commit }));
-    writeFileSync(path.join(pkg, "o.mjs"), "export {};");
+    writeFileSync(path.join(pkg, "aurotrone.mjs"), "export {};");
     execFileSync("tar", ["-czf", tarball, "-C", root, "package"]);
     const script = fileURLToPath(
       new URL("../../scripts/e2e/lib/upgrade-survivor/worker-cell-package.mjs", import.meta.url),
@@ -96,7 +96,7 @@ it.skipIf(process.platform === "win32")(
       "Installed application payload differs from the frozen tarball",
     );
     writeFileSync(manifestPath, manifest);
-    writeFileSync(path.join(pkg, "o.mjs"), "export const modified = true;");
+    writeFileSync(path.join(pkg, "aurotrone.mjs"), "export const modified = true;");
     expect(run("installed-resident").stderr).toContain(
       "Installed application payload differs from the frozen tarball",
     );

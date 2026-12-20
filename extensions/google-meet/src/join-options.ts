@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { GoogleMeetMode, GoogleMeetModeInput, GoogleMeetTransport } from "./config.js";
 
 export class InvalidGoogleMeetRequest extends Error {}

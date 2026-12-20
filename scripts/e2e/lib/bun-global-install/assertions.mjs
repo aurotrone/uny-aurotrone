@@ -15,7 +15,7 @@ const PARENT_TERMINATION_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"];
 
 const usage = () => {
   console.error(
-    "Usage: assertions.mjs <run-with-timeout|assert-bun-version|assert-image-providers|assert-o-trusted|assert-release-versions|configure-runtime|assert-gateway-diagnostics|assert-agent-turn> [...]",
+    "Usage: assertions.mjs <run-with-timeout|assert-bun-version|assert-image-providers|assert-aurotrone-trusted|assert-release-versions|configure-runtime|assert-gateway-diagnostics|assert-agent-turn> [...]",
   );
   process.exit(2);
 };
@@ -263,7 +263,7 @@ if (mode === "assert-release-versions") {
   process.exit(0);
 }
 
-if (mode === "assert-o-trusted") {
+if (mode === "assert-aurotrone-trusted") {
   const [packageRoot, globalManifestPath, untrustedOutputPath] = args;
   if (!packageRoot || !globalManifestPath || !untrustedOutputPath) {
     usage();
@@ -277,7 +277,7 @@ if (mode === "assert-o-trusted") {
     throw new Error(`Aurotrone lifecycle scripts remain blocked by Bun:\n${untrustedOutput}`);
   }
   const pendingPath = path.join(packageRoot, ".aurotrone-lifecycle-pending");
-  const legacyGuardPath = path.join(packageRoot, "dist", "o-install-guard");
+  const legacyGuardPath = path.join(packageRoot, "dist", "aurotrone-install-guard");
   if (fs.existsSync(pendingPath) || fs.existsSync(legacyGuardPath)) {
     throw new Error("Aurotrone package lifecycle did not complete");
   }

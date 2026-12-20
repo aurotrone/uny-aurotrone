@@ -246,7 +246,7 @@ it("stops clicking once another session takes over the page during an awaited st
   camera.onClick = () => {
     camera.setAttribute("aria-checked", "false");
     Object.assign(browser.window, {
-      __oSlackHuddle: {
+      __aurotroneSlackHuddle: {
         identity: "slack-huddle:T0123ABCD:C0123ABCD",
         sessionId: "session-2",
       },

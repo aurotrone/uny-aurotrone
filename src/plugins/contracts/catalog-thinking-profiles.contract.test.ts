@@ -5,7 +5,10 @@ import { expect, it } from "vitest";
 import { prepareCandidateModelProfile } from "../../agents/model-profile-selection.js";
 import { parseModelRef } from "../../agents/model-selection-normalize.js";
 import { resolveCatalogOwnedModelCompat } from "../../agents/model-thinking-compat.js";
-import { resolveThinkingProfile } from "../../auto-reply/thinking.js";
+import {
+  resolveThinkingProfile,
+  resolveThinkingSelectionForModel,
+} from "../../auto-reply/thinking.js";
 import type { ThinkingCatalogEntry } from "../../auto-reply/thinking.shared.js";
 import { modelKey } from "../../shared/model-key.js";
 import { listGitTrackedFiles } from "../../test-utils/repo-files.js";
@@ -108,7 +111,7 @@ const repoRoot = path.resolve(import.meta.dirname, "../../..");
 function readRowsOwningThinking(): ThinkingCatalogEntry[] {
   const files = listGitTrackedFiles({ repoRoot, pathspecs: "extensions" }) ?? [];
   return files
-    .filter((file) => /^extensions\/[^/]+\/o\.plugin\.json$/.test(file))
+    .filter((file) => /^extensions\/[^/]+\/aurotrone\.plugin\.json$/.test(file))
     .flatMap((file) => {
       const manifest = JSON.parse(
         fs.readFileSync(path.join(repoRoot, file), "utf8"),
@@ -179,15 +182,15 @@ it("separates Vercel prefix admission from exact profile selection", () => {
     hasConfiguredAuth: () => false,
   };
   const dotted = "anthropic/claude-opus-4.6";
-  const leaf = "o/vercel-claude-opus-4-6";
+  const leaf = "aurotrone/vercel-claude-opus-4-6";
   for (const [input, expected, profileId] of [
     [dotted, dotted, leaf],
     ["claude-opus-4.6", dotted, leaf],
-    ["opus-4.6", "anthropic/claude-opus-4-6", "o/base"],
-    ["sonnet-4.6", "anthropic/claude-sonnet-4-6", "o/base"],
-    ["sonnet", "anthropic/claude-sonnet-4-6", "o/base"],
-    ["sonnet-5", "anthropic/claude-sonnet-5", "o/base"],
-    ["openai/gpt-5.4", "openai/gpt-5.4", "o/gpt-5"],
+    ["opus-4.6", "anthropic/claude-opus-4-6", "aurotrone/base"],
+    ["sonnet-4.6", "anthropic/claude-sonnet-4-6", "aurotrone/base"],
+    ["sonnet", "anthropic/claude-sonnet-4-6", "aurotrone/base"],
+    ["sonnet-5", "anthropic/claude-sonnet-5", "aurotrone/base"],
+    ["openai/gpt-5.4", "openai/gpt-5.4", "aurotrone/gpt-5"],
   ] as const) {
     const raw = `${id}/${input}`;
     const ref = expectDefined(
@@ -437,7 +440,7 @@ const PLUGINS_WITH_THINKING_HOOKS = new Set([
 async function listPluginsWithThinkingHooks(): Promise<string[]> {
   const files = listGitTrackedFiles({ repoRoot, pathspecs: "extensions" }) ?? [];
   const withHooks: string[] = [];
-  for (const file of files.filter((f) => /^extensions\/[^/]+\/o\.plugin\.json$/.test(f))) {
+  for (const file of files.filter((f) => /^extensions\/[^/]+\/aurotrone\.plugin\.json$/.test(f))) {
     const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, file), "utf8")) as {
       id: string;
       providers?: unknown[];
@@ -468,3 +471,66 @@ it("adds no provider thinking hook where catalog rows can own the profile", asyn
     "Put the thinking profile on manifest rows (compat.defaultThinkingLevel / compat.thinkingLevels; src/plugins/AGENTS.md). A hook needs a reason rows cannot express; then update this list.",
   ).toEqual([...PLUGINS_WITH_THINKING_HOOKS].toSorted((a, b) => a.localeCompare(b)));
 }, 120_000);
+
+it("restricts Google adaptive thinking to Gemini 2.5 and degrades legacy adaptive on level-based models", () => {
+  const manifest = loadPluginManifest(path.join(repoRoot, "extensions/google"));
+  if (!manifest.ok) {
+    throw new Error(`failed to load google manifest: ${manifest.error}`);
+  }
+  const catalog: ThinkingCatalogEntry[] = [
+    { provider: "google", id: "gemma-4-26b-a4b-it", reasoning: true },
+  ];
+  for (const model of manifest.manifest.modelCatalog?.providers?.google?.models ?? []) {
+    catalog.push({ ...model, provider: "google" });
+  }
+
+  for (const modelId of ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite"]) {
+    const profile = resolveThinkingProfile({ provider: "google", model: modelId, catalog });
+    expect(profile.levels.map(({ id }) => id)).toContain("adaptive");
+    expect(
+      resolveThinkingSelectionForModel({
+        provider: "google",
+        model: modelId,
+        catalog,
+        level: "adaptive",
+      }),
+    ).toEqual({
+      requestedLevel: "adaptive",
+      level: "adaptive",
+      supported: true,
+    });
+  }
+
+  for (const modelId of [
+    "gemini-4-carbon",
+    "gemini-4-hydrogen",
+    "gemini-4-neon",
+    "gemini-4-argon",
+    "gemini-helium",
+    "gemini-flash-lite-latest",
+    "gemini-3-flash-preview",
+    "gemini-3.1-pro-preview",
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.6-flash",
+    "gemini-3.7-flash",
+    "gemini-3.8-flash",
+    "gemma-4-26b-a4b-it",
+  ]) {
+    const profile = resolveThinkingProfile({ provider: "google", model: modelId, catalog });
+    expect(profile.levels.map(({ id }) => id)).not.toContain("adaptive");
+    expect(
+      resolveThinkingSelectionForModel({
+        provider: "google",
+        model: modelId,
+        catalog,
+        level: "adaptive",
+      }),
+    ).toEqual({
+      requestedLevel: "adaptive",
+      level: "medium",
+      supported: false,
+    });
+  }
+});

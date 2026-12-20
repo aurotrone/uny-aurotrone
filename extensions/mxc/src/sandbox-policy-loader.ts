@@ -1,6 +1,6 @@
 import { readFileSync, statSync } from "node:fs";
 import { win32 } from "node:path";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import { z } from "zod";
 
 type SandboxPolicyLoaderOptions = {

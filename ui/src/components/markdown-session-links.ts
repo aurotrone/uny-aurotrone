@@ -206,7 +206,7 @@ export function markdownSessionLinkFromEvent(
     return parseSessionLinkKey(sessionKey);
   }
   const context = anchor.closest<HTMLElement & { context?: ApplicationContext | null }>(
-    "o-session-progress-hovercard-provider",
+    "aurotrone-session-progress-hovercard-provider",
   )?.context;
   const path = parseLocalMarkdownSessionUrl(
     anchor.getAttribute("href") ?? anchor.dataset.sessionHref ?? "",

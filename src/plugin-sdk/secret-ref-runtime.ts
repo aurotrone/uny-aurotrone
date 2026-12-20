@@ -5,7 +5,7 @@ import { FsSafeError } from "@aurotrone/fs-safe/errors";
 import { createSecretFileAtomic } from "@aurotrone/fs-safe/secret";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginIntegrationSecretProviderConfig } from "../config/types.secrets.js";
 import {
   assertValidPluginModelProviderId,
@@ -154,7 +154,7 @@ function renderSecretRefApplyCommands(
 }
 
 function readSecretRefProviderStatus(
-  config: OConfig,
+  config: AurotroneConfig,
   providerAlias: string,
 ): SecretRefProviderStatus {
   const provider = config.secrets?.providers?.[providerAlias];
@@ -192,7 +192,7 @@ export function createPluginSecretRefSetupCli(params: PluginSecretRefSetupCliPar
     value.pluginIntegration.pluginId === params.pluginIntegration.pluginId &&
     value.pluginIntegration.integrationId === params.pluginIntegration.integrationId;
 
-  const inspectProvider = (config: OConfig, requestedAlias?: string) => {
+  const inspectProvider = (config: AurotroneConfig, requestedAlias?: string) => {
     const explicitAlias = normalizeOptionalString(requestedAlias);
     let providerAlias: string;
     if (explicitAlias) {
@@ -241,7 +241,7 @@ export function createPluginSecretRefSetupCli(params: PluginSecretRefSetupCliPar
     values: string[] | undefined,
   ): SecretRefConfigTargetMapping[] =>
     (values ?? []).map((value) => {
-      const [targetPath, valueId] = parseMapping(value, "--target", "o-config-path");
+      const [targetPath, valueId] = parseMapping(value, "--target", "aurotrone-config-path");
       const target = parsePluginSecretTargetSpecifier(params.productName, targetPath);
       const secretId = params.normalizeSecretId(`--target ${target.path}`, valueId);
       return Object.assign(

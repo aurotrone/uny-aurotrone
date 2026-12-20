@@ -26,14 +26,14 @@ describe("npm invocation", () => {
     "resolves standalone npm and its Bun environment for %s artifacts",
     async (mode) => {
       vi.resetModules();
-      vi.stubGlobal("__oStandaloneBuildInfo", { mode });
+      vi.stubGlobal("__aurotroneStandaloneBuildInfo", { mode });
       const { resolveNpmCommand: resolveStandaloneNpmCommand } = await import("./npm-command.js");
       const root = fs.mkdtempSync(path.join(os.tmpdir(), "standalone-npm-command-"));
       try {
         const entry = path.join(root, "npm", "bin", "npm-cli.js");
         fs.mkdirSync(path.dirname(entry), { recursive: true });
         fs.writeFileSync(entry, "// packaged npm entry");
-        vi.stubGlobal("__oStandaloneRootUrl", pathToFileURL(root + path.sep).href);
+        vi.stubGlobal("__aurotroneStandaloneRootUrl", pathToFileURL(root + path.sep).href);
         Object.defineProperty(process, "versions", {
           value: { ...originalVersions, bun: "1.4.3" },
         });

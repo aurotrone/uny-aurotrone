@@ -7,7 +7,7 @@ import {
 } from "../../agents/internal-runtime-context.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   registerMemoryCapability,
   type MemoryFlushPlanResolver,
@@ -47,7 +47,7 @@ export function createTestQueueSettings(overrides: Partial<QueueSettings> = {}):
 }
 
 export function createTestFollowupRun(overrides: Partial<FollowupRun["run"]> = {}): FollowupRun {
-  const rootDir = useAutoCleanupTempDirTracker(onTestFinished).make("o-followup-run-");
+  const rootDir = useAutoCleanupTempDirTracker(onTestFinished).make("aurotrone-followup-run-");
   return {
     prompt: "hello",
     summaryLine: "hello",
@@ -88,11 +88,11 @@ export function createTestQueuedFollowupRun(fixture: FollowupRunFixture): Follow
 }
 
 export function withTestModelContextTokens(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   followupRun: FollowupRun;
   defaultModel: string;
   contextTokens?: number;
-}): OConfig {
+}): AurotroneConfig {
   if (params.contextTokens === undefined) {
     return params.cfg;
   }
@@ -116,7 +116,7 @@ export function withTestModelContextTokens(params: {
         },
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 export async function writeTestSessionStore(

@@ -41,8 +41,8 @@ export async function disableComposerStorage(page: Page) {
     const originalSetItem = sessionStorage.setItem.bind(sessionStorage);
     Storage.prototype.setItem = function (key: string, value: string) {
       if (
-        key.startsWith("o.new-session.session-placement-recovery.v1:") ||
-        key.startsWith("o.control-ui-e2e.")
+        key.startsWith("aurotrone.new-session.session-placement-recovery.v1:") ||
+        key.startsWith("aurotrone.control-ui-e2e.")
       ) {
         originalSetItem(key, value);
         return;

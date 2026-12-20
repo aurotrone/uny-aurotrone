@@ -49,7 +49,7 @@ export type PluginRuntimeChannel = {
   reply: {
     dispatchReplyWithBufferedBlockDispatcher: DispatchReplyWithBufferedBlockDispatcher;
     /**
-     * @deprecated Prefer `o/plugin-sdk/channel-outbound` adapters plus
+     * @deprecated Prefer `aurotrone/plugin-sdk/channel-outbound` adapters plus
      * `dispatchReplyWithBufferedBlockDispatcher` or channel turn helpers.
      * This is a low-level legacy dispatcher escape hatch.
      */

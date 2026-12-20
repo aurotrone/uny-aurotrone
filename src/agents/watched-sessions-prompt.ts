@@ -4,14 +4,14 @@ import { loadExactSessionEntryReadOnly } from "../config/sessions/session-access
 import { withSessionStoreReaderInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import { resolveStateDir } from "../config/state-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { deriveSessionTitle } from "../gateway/session-utils-core.js";
 import { readDatabasePathIdentitySync } from "../infra/sqlite-worker-identity.js";
 import { resolveSandboxSessionToolsVisibility } from "../plugin-sdk/session-visibility.js";
 import { buildAgentMainSessionKey, parseAgentSessionKey } from "../routing/session-key.js";
 import { prepareAmbientGroupWatchTargetsRead } from "../sessions/session-state-events.ambient-read.js";
 import { listAmbientGroupWatchTargets } from "../sessions/session-state-events.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { sanitizeForPromptLiteral } from "./sanitize-for-prompt.js";
 
 export type PreparedWatchedSessionsPrompt = {
@@ -28,7 +28,7 @@ const WATCHED_SESSION_READ_TOOLS = ["sessions_history", "sessions_search"];
 
 type WatchedSessionsPromptParams = {
   enabled: boolean;
-  config?: OConfig;
+  config?: AurotroneConfig;
   sessionKey?: string;
   sandboxed?: boolean;
   toolNames: Iterable<string>;
@@ -115,7 +115,7 @@ export async function prepareWatchedSessionsPromptAsync(
   assertCallerCurrent();
   const env = cloneEnvWithPlatformSemantics(process.env);
   env.AUROTRONE_STATE_DIR = resolveStateDir(env);
-  const storePath = resolveOAgentSqlitePath({ agentId: access.agentId, env });
+  const storePath = resolveAurotroneAgentSqlitePath({ agentId: access.agentId, env });
   const identity = readDatabasePathIdentitySync(storePath);
   const assertCurrent = () => {
     assertCallerCurrent();

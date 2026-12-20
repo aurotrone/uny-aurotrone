@@ -11,7 +11,7 @@ enum DashboardWindowLayout {
     static let titlebarControlsGap: CGFloat = 8
     static let windowSize = NSSize(width: 1240, height: 860)
     static let windowMinSize = NSSize(width: 922, height: 620)
-    static let windowFrameAutosaveName = "ODashboardWindow"
+    static let windowFrameAutosaveName = "AurotroneDashboardWindow"
 }
 
 /// Raw values are window event names the Control UI handles. `newSession`

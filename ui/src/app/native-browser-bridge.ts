@@ -56,7 +56,7 @@ type NativeBrowserWindow = Window & {
   __AUROTRONE_NATIVE_BROWSER__?: unknown;
   webkit?: {
     messageHandlers?: {
-      oBrowser?: { postMessage(message: NativeBrowserMessage): Promise<unknown> };
+      aurotroneBrowser?: { postMessage(message: NativeBrowserMessage): Promise<unknown> };
     };
   };
 };
@@ -143,7 +143,7 @@ function isNode(value: unknown): value is BrowserInspectedNode | null {
 export async function postNativeBrowserMessage(
   message: NativeBrowserMessage,
 ): Promise<NativeBrowserReply | null> {
-  const bridge = nativeWindow()?.webkit?.messageHandlers?.oBrowser;
+  const bridge = nativeWindow()?.webkit?.messageHandlers?.aurotroneBrowser;
   if (typeof bridge?.postMessage !== "function") {
     return null;
   }

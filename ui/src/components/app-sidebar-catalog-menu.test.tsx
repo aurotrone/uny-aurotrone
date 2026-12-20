@@ -8,7 +8,7 @@ import { createSidebarCatalogMenu } from "./app-sidebar-catalog-menu.tsx";
 import type { CatalogSessionMenuRequest } from "./app-sidebar-session-catalogs.ts";
 import { SESSION_MENU_OPEN_EVENT } from "./session-progress-hovercard-target.ts";
 
-const popupSelector = "o-catalog-session-menu";
+const popupSelector = "aurotrone-catalog-session-menu";
 const item = (menu: Element, action: string) =>
   menu.querySelector<HTMLButtonElement>(`[data-value="${action}"]`)!;
 const expectOpen = (view: ReturnType<typeof mountSolid>) =>

@@ -174,7 +174,7 @@ it.runIf(process.platform !== "win32").each([
   "executes assigned root partitions serially through %s",
   async (_label, args, indices) => {
     await lifetime.run(async () => {
-      const { file, write, read, run } = compilerFixture("o-root-shards-", [
+      const { file, write, read, run } = compilerFixture("aurotrone-root-shards-", [
         "run-tsgo-core-test-shards.mts",
       ]);
       const driver = file("scripts/run-tsgo-core-test-shards.mts");
@@ -236,7 +236,7 @@ it.runIf(process.platform !== "win32")(
         read,
         json,
         run: runScript,
-      } = compilerFixture("o-changed-types-", [
+      } = compilerFixture("aurotrone-changed-types-", [
         "check-tsgo-core-boundary.mts",
         "run-tsgo-core-test-shards.mts",
         "run-tsgo.mts",

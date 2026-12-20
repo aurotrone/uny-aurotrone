@@ -6,13 +6,13 @@ import { readMcpOAuthStoreReadOnly } from "../agents/mcp-oauth-store.js";
 import { withMcpOAuthProviderForTest } from "../agents/mcp-oauth.test-support.js";
 import { createCoreHealthChecks } from "../flows/doctor-core-checks.js";
 import { clearHealthChecksForTest } from "../flows/health-check-registry.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { collectDoctorFindings } from "./doctor-lint-runner.js";
 import { runDoctorLintCli } from "./doctor-lint.js";
 import { snapshotDoctorLintSqliteFamily } from "./doctor-lint.test-support.js";
@@ -28,7 +28,7 @@ vi.mock("../agents/prepared-model-catalog.js", () => ({
   readPreparedModelCatalog: async () => [],
 }));
 vi.mock("../agents/agent-tools.js", () => ({
-  createOCodingTools: () => [],
+  createAurotroneCodingTools: () => [],
 }));
 vi.mock("../plugins/provider-runtime.js", () => ({
   inspectProviderToolSchemasWithPlugin: () => [],
@@ -130,8 +130,8 @@ describe("Doctor OAuth snapshot isolation", () => {
     mocks.fetch.mockReset();
   });
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     vi.restoreAllMocks();
   });
 
@@ -141,7 +141,7 @@ describe("Doctor OAuth snapshot isolation", () => {
   ] as const)(
     "$lane leaves server refresh authority for the live owner",
     async ({ lane, rejected }) => {
-      await withOTestState({ prefix: "o-doctor-oauth-" }, async (state) => {
+      await withAurotroneTestState({ prefix: "aurotrone-doctor-oauth-" }, async (state) => {
         const cfg = {
           agents: {
             entries: { main: { workspace: state.workspaceDir, model: "openai/gpt-6-astra" } },
@@ -170,8 +170,8 @@ describe("Doctor OAuth snapshot isolation", () => {
             issuer: ISSUER,
           });
         });
-        const databasePath = resolveOStateSqlitePath(process.env);
-        await closeOStateDatabaseByPathAsync(databasePath);
+        const databasePath = resolveAurotroneStateSqlitePath(process.env);
+        await closeAurotroneStateDatabaseByPathAsync(databasePath);
         const before = snapshotDoctorLintSqliteFamily(databasePath);
         const runtime = createTestRuntime();
         const stdout = vi.spyOn(process.stdout, "write").mockImplementation(() => true);

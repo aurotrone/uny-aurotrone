@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { collectPluginConfigContractMatches } from "../plugins/config-contract-matches.js";
 import type { PluginConfigContractMetadata } from "../plugins/config-contracts.js";
 import { getCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
@@ -6,7 +6,7 @@ import { isRecord } from "../utils.js";
 import { collectEnabledInsecureOrDangerousFlagsFromContracts } from "./dangerous-config-flags-core.js";
 
 export function collectEnabledInsecureOrDangerousFlagsFromCurrentSnapshot(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): string[] | undefined {
   const pluginEntries = cfg.plugins?.entries;
   if (!isRecord(pluginEntries)) {

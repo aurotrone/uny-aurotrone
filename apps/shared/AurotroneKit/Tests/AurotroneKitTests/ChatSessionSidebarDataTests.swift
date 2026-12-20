@@ -1,7 +1,7 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatSessionSidebarDataTests {
@@ -12,14 +12,14 @@ struct ChatSessionSidebarDataTests {
      "revision":1,"updatedAt":10,"headline":"Working","health":"on-track"}}
     """#
 
-    private func rows(_ json: String) throws -> [OChatSessionEntry] {
+    private func rows(_ json: String) throws -> [AurotroneChatSessionEntry] {
         try JSONDecoder().decode(
-            OChatSessionsListResponse.self,
+            AurotroneChatSessionsListResponse.self,
             from: Data(#"{"sessions":[\#(json)]}"#.utf8)).sessions
     }
 
-    private func receipt(_ json: String, agentID: String = "main") throws -> OChatSessionPatchReceipt {
-        var receipt = try JSONDecoder().decode(OChatSessionPatchReceipt.self, from: Data(json.utf8))
+    private func receipt(_ json: String, agentID: String = "main") throws -> AurotroneChatSessionPatchReceipt {
+        var receipt = try JSONDecoder().decode(AurotroneChatSessionPatchReceipt.self, from: Data(json.utf8))
         receipt.agentID = agentID
         return receipt
     }
@@ -32,9 +32,9 @@ struct ChatSessionSidebarDataTests {
     }
 
     @Test func `unchanged roster projections compute once per scope and refresh after mutations`() throws {
-        let owner = OChatSessionSidebarData()
+        let owner = AurotroneChatSessionSidebarData()
         let ids = try owner.receive(self.rows(self.original), read: owner.beginRead(), replacingAgent: "main")
-        var counts: [OChatSessionSidebarData.Projection: Int] = [:]
+        var counts: [AurotroneChatSessionSidebarData.Projection: Int] = [:]
         owner.onProjectionComputed = { counts[$0, default: 0] += 1 }
         for _ in 0..<20 {
             #expect(owner.conversationRows(agentID: "main").first?.label == "Original")
@@ -58,7 +58,7 @@ struct ChatSessionSidebarDataTests {
     }
 
     @Test func `authoritative refresh replaces membership without invalidating transient references`() throws {
-        let owner = OChatSessionSidebarData()
+        let owner = AurotroneChatSessionSidebarData()
         let initial = try self.rows(self.original + #",{"key":"agent:main:removed","sessionId":"removed"}"#)
         let initialIDs = owner.receive(initial, read: owner.beginRead(), replacingAgent: "main")
         let transient = try owner.receive(self.rows(
@@ -83,7 +83,7 @@ struct ChatSessionSidebarDataTests {
     }
 
     @Test func `older roster responses cannot restore superseded membership or local settings`() throws {
-        let owner = OChatSessionSidebarData()
+        let owner = AurotroneChatSessionSidebarData()
         let initial = try self.rows(self.original)
         owner.receive(initial, read: owner.beginRead(), replacingAgent: "main")
         let oldRead = owner.beginRead()
@@ -107,7 +107,7 @@ struct ChatSessionSidebarDataTests {
     }
 
     @Test func `observer facts survive older snapshots only within the same active incarnation`() throws {
-        let owner = OChatSessionSidebarData()
+        let owner = AurotroneChatSessionSidebarData()
         let initial = try self.rows(self.original)
         owner.receive(initial, read: owner.beginRead(), replacingAgent: "main")
         let delayedRead = owner.beginRead()
@@ -131,7 +131,7 @@ struct ChatSessionSidebarDataTests {
     }
 
     @Test func `failed edits reveal observer and settings facts without committing the overlay`() throws {
-        let owner = OChatSessionSidebarData()
+        let owner = AurotroneChatSessionSidebarData()
         let references = try owner.receive(self.rows(self.original), read: owner.beginRead(), replacingAgent: "main")
         let target = try #require(owner.project(references).first)
         let token = owner.beginMutation(target: target, field: .label) { $0.label = "Pending" }
@@ -151,7 +151,7 @@ struct ChatSessionSidebarDataTests {
     }
 
     @Test func `older reads and failed newer intents preserve acknowledged fields`() throws {
-        let owner = OChatSessionSidebarData()
+        let owner = AurotroneChatSessionSidebarData()
         let initial = try self.rows(self.original)
         let ids = owner.receive(initial, read: owner.beginRead(), replacingAgent: "main")
         let target = try #require(owner.project(ids).first)
@@ -175,7 +175,7 @@ struct ChatSessionSidebarDataTests {
     }
 
     @Test func `snooze preserves a pin and failed wake reveals the acknowledgement despite a stale read`() throws {
-        let owner = OChatSessionSidebarData()
+        let owner = AurotroneChatSessionSidebarData()
         let initial = try self.rows(#"""
         {"key":"agent:main:thread","sessionId":"thread","pinned":true,"pinnedAt":5,"updatedAt":10}
         """#)
@@ -212,7 +212,7 @@ struct ChatSessionSidebarDataTests {
 
     @Test(arguments: [ChatSessionBatchAction.archive, .pin])
     func `only archive clears snooze optimistically and on acknowledgement`(action: ChatSessionBatchAction) throws {
-        let owner = OChatSessionSidebarData()
+        let owner = AurotroneChatSessionSidebarData()
         let initial = try self.rows(#"""
         {"key":"agent:main:thread","sessionId":"thread","snoozedUntil":101000,"snoozedAt":100000,"updatedAt":10}
         """#)
@@ -244,7 +244,7 @@ struct ChatSessionSidebarDataTests {
     func `pin and snooze keep independent fields in either acknowledgement order`(
         snoozeFirst: Bool, newerAckFirst: Bool) throws
     {
-        let owner = OChatSessionSidebarData()
+        let owner = AurotroneChatSessionSidebarData()
         let ids = try owner.receive(
             self.rows(#"""
             {"key":"agent:main:thread","sessionId":"thread","pinned":false,"updatedAt":10}
@@ -293,7 +293,7 @@ struct ChatSessionSidebarDataTests {
     }
 
     @Test func `delayed rename acknowledgement changes only its field after a newer lifecycle update`() throws {
-        let owner = OChatSessionSidebarData()
+        let owner = AurotroneChatSessionSidebarData()
         let ids = try owner.receive(self.rows(self.original), read: owner.beginRead(), replacingAgent: "main")
         let target = try #require(owner.project(ids).first)
         let token = owner.beginMutation(target: target, field: .label) { $0.label = "Pending rename" }
@@ -315,7 +315,7 @@ struct ChatSessionSidebarDataTests {
     }
 
     @Test func `foreign and archived transient rows remain scoped and share canonical mutation facts`() throws {
-        let owner = OChatSessionSidebarData()
+        let owner = AurotroneChatSessionSidebarData()
         try owner.receive(self.rows(self.original), read: owner.beginRead(), replacingAgent: "main")
         let refs = try owner.receive(self.rows(#"""
         {"key":"global","agentId":"alpha","sessionId":"alpha","label":"Archived alpha","archived":true,"archivedAt":5},
@@ -345,7 +345,7 @@ struct ChatSessionSidebarDataTests {
     }
 
     @Test func `failed archive restores membership after an unrelated local settings write`() throws {
-        let owner = OChatSessionSidebarData()
+        let owner = AurotroneChatSessionSidebarData()
         let rows = try self
             .rows(self.original + #",{"key":"agent:main:other","sessionId":"other","model":"fixture-before"}"#)
         owner.receive(rows, read: owner.beginRead(), replacingAgent: "main")
@@ -363,7 +363,7 @@ struct ChatSessionSidebarDataTests {
     }
 
     @Test func `ordinary reads preserve omitted enrichment only for the same incarnation`() throws {
-        let owner = OChatSessionSidebarData()
+        let owner = AurotroneChatSessionSidebarData()
         let ids = try owner.receive(
             self.rows(#"""
             {"key":"agent:main:thread","sessionId":"thread","derivedTitle":"Derived before",
@@ -397,7 +397,7 @@ struct ChatSessionSidebarDataTests {
     func `retired reads and mutation callbacks cannot populate a new scope or incarnation`(
         invalidateScope: Bool) throws
     {
-        let owner = OChatSessionSidebarData()
+        let owner = AurotroneChatSessionSidebarData()
         let original = try self.rows(self.original)
         let ids = owner.receive(original, read: owner.beginRead(), replacingAgent: "main")
         let target = try #require(owner.project(ids).first)

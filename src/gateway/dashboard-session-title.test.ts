@@ -44,7 +44,7 @@ vi.mock("./session-transcript-title-reader.js", () => ({
 import { clearAgentHarnesses, registerAgentHarness } from "../agents/harness/registry.js";
 import type { WorktreeSourceStage } from "../agents/worktrees/types.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { runWithAsyncWorkResources } from "../shared/async-work-resources.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
@@ -58,7 +58,7 @@ import {
 } from "./dashboard-session-title.js";
 import { deriveGoalSessionTitle } from "./derive-goal-session-title.js";
 
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   agents: { defaults: { model: { primary: "openai/gpt-5.5" } } },
 };
 const baseEntry: SessionEntry = { sessionId: "session-1", updatedAt: 1 };
@@ -67,7 +67,7 @@ const titleDefaults = {
   agentId: "main",
   sessionId: "session-1",
   sessionKey: "agent:main:dashboard:chat-1",
-  storePath: "/tmp/o/sessions.json",
+  storePath: "/tmp/aurotrone/sessions.json",
   userMessage: "Help me plan the release",
 };
 

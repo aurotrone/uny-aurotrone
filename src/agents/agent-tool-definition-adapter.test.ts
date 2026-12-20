@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { AgentTool } from "o/plugin-sdk/agent-core";
+import type { AgentTool } from "aurotrone/plugin-sdk/agent-core";
 import { Type } from "typebox";
 import { assert, describe, expect, it, vi } from "vitest";
 import {
@@ -82,7 +82,7 @@ function sandboxOptions(validateWorkdir: (workdir: string) => Promise<string>) {
 
 describe("agent tool definition adapter", () => {
   it("returns the invalid replacement index in native edit tool result text", async () => {
-    await withTestDir({ prefix: "o-edit-retry-" }, async (dir) => {
+    await withTestDir({ prefix: "aurotrone-edit-retry-" }, async (dir) => {
       const file = path.join(dir, "notes.txt");
       const original = "one two\n";
       await fs.writeFile(file, original);
@@ -238,7 +238,7 @@ describe("agent tool definition adapter", () => {
   ] as const)(
     "finishes the started $route invocation when its owner is $owner",
     async ({ route, owner }, { signal }) => {
-      await withTestDir({ prefix: "o-adapter-authority-" }, async (dir) => {
+      await withTestDir({ prefix: "aurotrone-adapter-authority-" }, async (dir) => {
         const runId = `adapter-${route}-${owner}`;
         const prepareAdmission = () =>
           prepareAgentRunAdmission({
@@ -333,7 +333,7 @@ describe("agent tool definition adapter", () => {
         ? "/remote/workspace/generated"
         : kind === "existing"
           ? process.cwd()
-          : path.join(os.tmpdir(), `o-missing-denied-cwd-${Date.now()}`);
+          : path.join(os.tmpdir(), `aurotrone-missing-denied-cwd-${Date.now()}`);
       const result = await executeExec(
         {
           security: "deny",

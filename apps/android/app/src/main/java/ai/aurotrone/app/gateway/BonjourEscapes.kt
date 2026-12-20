@@ -1,4 +1,4 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
 /**
  * Decoder for Bonjour DNS-SD service names returned with decimal byte escapes.

@@ -24,7 +24,7 @@ const roomId = "!room:example";
 const target = { roomId, messageId: "$msg" };
 const account = { accountId: "ops" };
 const authorizedOpts = { cfg: enabledCfg, ...account, client: mocks.matrixClient };
-const mediaLocalRoots = ["/tmp/o-matrix-test"];
+const mediaLocalRoots = ["/tmp/aurotrone-matrix-test"];
 const blockedMessage = "Matrix read target is not allowed.";
 type BlockedCase = [
   action: Parameters<typeof runMatrixAction>[0],

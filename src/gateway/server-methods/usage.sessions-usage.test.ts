@@ -18,7 +18,7 @@ import {
 import { getAsyncWorkSignal, trackAsyncWork } from "../../shared/async-work-scope.js";
 import type { SessionsUsageResult } from "../../shared/usage-types.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { bumpGatewayAccessRevision } from "../gateway-access-revision.js";
 import { GatewayConnectionWork } from "../server-connection-work.js";
 import { bindSessionRowProjection } from "../session-row-projection-access.js";
@@ -169,7 +169,7 @@ it.each(["sharing", "configuration"])(
 );
 
 it("answers from the admitted config when its session store changes during the read", async () => {
-  await withOTestState({ label: "usage-store-reload" }, async (state) => {
+  await withAurotroneTestState({ label: "usage-store-reload" }, async (state) => {
     const initialConfig = TEST_RUNTIME_CONFIG;
     summaryLoader.mockImplementationOnce(async () => {
       TEST_RUNTIME_CONFIG = {
@@ -648,7 +648,7 @@ it("reports the overview of more than 20,000 session instances", async () => {
 });
 
 it("applies the usage size budget to the selected creator", async () => {
-  await withOTestState({ label: "usage-creator-budget" }, async (state) => {
+  await withAurotroneTestState({ label: "usage-creator-budget" }, async (state) => {
     const unrelated = discoveredRows("other-creator", 20_001);
     const selected = {
       sessionId: "selected-creator",
@@ -661,7 +661,7 @@ it("applies the usage size budget to the selected creator", async () => {
       updatedAt: selected.mtime,
       createdActor: { type: "system" },
     };
-    const storePath = state.statePath("agents", "main", "agent", "o-agent.sqlite");
+    const storePath = state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite");
     replaceSessionEntrySync({ agentId: "main", sessionKey: key, storePath }, entry);
     projectionFixture = createUsageSessionStoreFixture(
       { [key]: entry },
@@ -679,8 +679,8 @@ it("applies the usage size budget to the selected creator", async () => {
 it.each(["available", "time budget"])(
   "uses resident authority when missing authority is %s",
   async (mode) => {
-    await withOTestState({ label: "usage-context-resident" }, async (state) => {
-      const storePath = state.statePath("agents", "main", "agent", "o-agent.sqlite");
+    await withAurotroneTestState({ label: "usage-context-resident" }, async (state) => {
+      const storePath = state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite");
       const store: Record<string, SessionEntry> = {};
       const report = contextReport(1);
       const discovered = Array.from({ length: 61 }, (_, index) => {
@@ -809,7 +809,7 @@ it.each([
 );
 
 it("does not resolve specific usage keys through out-of-scope sessionId matches", async () => {
-  await withOTestState({ label: "usage" }, async (state) => {
+  await withAurotroneTestState({ label: "usage" }, async (state) => {
     const sessionFile = path.join(state.sessionsDir("opus"), "shared.jsonl");
     fs.mkdirSync(path.dirname(sessionFile), { recursive: true });
     fs.writeFileSync(sessionFile, "");
@@ -1098,7 +1098,7 @@ it("fails closed when a canonical stored target no longer matches", async () => 
     canonicalKey: key,
     store: { [key]: { sessionId: "stale", updatedAt: 1_000 } },
     storeKeys: [key],
-    storePath: "/tmp/agents/opus/agent/o-agent.sqlite",
+    storePath: "/tmp/agents/opus/agent/aurotrone-agent.sqlite",
   });
   vi.mocked(resolveUsageSessionSource).mockResolvedValueOnce(undefined);
   const respond = await runSessionsUsageMethod("sessions.usage.timeseries", { key });

@@ -7,7 +7,7 @@ import {
   getNodeSqliteKysely,
   runSqliteImmediateTransactionSync,
   sqliteStringSet,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { Check } from "typebox/value";
 import type { VaultAccess } from "./access.js";
 import { annotationEvidence } from "./annotations.js";

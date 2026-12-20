@@ -5,7 +5,7 @@ import {
   type BundledPluginPathPair,
 } from "./bundled-plugin-scan.js";
 import type { PluginManifestRecord } from "./manifest-registry.js";
-import type { OPackageManifest } from "./manifest.js";
+import type { AurotronePackageManifest } from "./manifest.js";
 import { pluginCacheExistsSync } from "./plugin-cache-files.js";
 import { resolvePluginMetadataSnapshot } from "./plugin-metadata-snapshot.js";
 
@@ -19,7 +19,7 @@ export type BundledChannelPluginMetadata = {
     id: string;
     channels?: readonly string[];
   };
-  packageManifest?: OPackageManifest;
+  packageManifest?: AurotronePackageManifest;
   rootDir: string;
 };
 

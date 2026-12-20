@@ -34,7 +34,7 @@ export type ShellNavigationSurfaces = {
 
 export function dismissNavigationTransientSurfaces(host: ShellNavigationSurfaces): boolean {
   const dismissedPanel = host
-    .queryRenderedElements("o-sidebar-attention")
+    .queryRenderedElements("aurotrone-sidebar-attention")
     .map((attention) => attention.dismissPanel())
     .some((dismissed) => dismissed);
   const sidebar = host.navigationSidebar;

@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import { vi } from "vitest";
 import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "../../plugins/installed-plugin-index-records.js";
 import { createColdPluginFixture } from "../../plugins/test-helpers/cold-plugin-fixtures.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { GatewayRequestContext } from "./types.js";
 
 export async function coldPlugin(
-  state: OTestState,
+  state: AurotroneTestState,
   pluginId: string,
   contracts?: { tools: string[] },
 ) {
@@ -26,7 +26,7 @@ export async function coldPlugin(
   return { rootDir, plugins: { allow: [pluginId], load: { paths: [rootDir] } } };
 }
 
-export async function readPluginState(state: OTestState, ...extraPaths: string[]) {
+export async function readPluginState(state: AurotroneTestState, ...extraPaths: string[]) {
   return {
     files: await Promise.all(
       [state.configPath, ...extraPaths].map((file) => fs.readFile(file, "utf8")),

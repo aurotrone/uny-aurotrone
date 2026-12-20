@@ -65,7 +65,7 @@ it("releases closed invocation signals from retained transport resources and fra
 
 it("preserves released deadline callbacks and callers while runtime chunks drain", () => {
   const { context } = resolveGlobalSingleton(
-    Symbol.for("o.diagnosticToolExecutionLiveness"),
+    Symbol.for("aurotrone.diagnosticToolExecutionLiveness"),
     () => ({ context: new AsyncLocalStorage<(deadline: number | undefined) => void>() }),
   );
   const releasedRecord = vi.fn();

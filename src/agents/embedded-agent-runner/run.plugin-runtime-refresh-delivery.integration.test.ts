@@ -13,7 +13,7 @@ import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { loadTranscriptEventsSync } from "../../config/sessions/session-accessor.sqlite-read.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   mintMessageActionTurnCapability,
   revokeMessageActionTurnCapability,
@@ -28,9 +28,9 @@ import {
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { prepareSystemAgentRunAdmission } from "../admitted-run-context.js";
 import { disposeAllSessionMcpRuntimes } from "../agent-bundle-mcp-manager-api.js";
 import { bindSessionMcpRuntimeTestScheduler } from "../agent-bundle-mcp-manager.test-support.js";
@@ -90,7 +90,7 @@ const attemptResults: EmbeddedRunAttemptResult[] = [];
 const events: string[] = [];
 let beforeBuildMessage: () => void;
 let requestRefresh: (signal?: AbortSignal) => Promise<void>;
-let state: OTestState;
+let state: AurotroneTestState;
 
 function diagnosticText(value: unknown): string | undefined {
   const text =
@@ -193,7 +193,7 @@ vi.doMock("../../plugins/tools.js", async () => ({
 const { runEmbeddedAgent } = await import("./run.js");
 
 beforeEach(async () => {
-  state = await createOTestState({ label: "reply-refresh" });
+  state = await createAurotroneTestState({ label: "reply-refresh" });
   await bindSessionMcpRuntimeTestScheduler();
   messageTools.length = 0;
   messageExecutions.length = 0;
@@ -247,9 +247,9 @@ describe("ordinary source reply across deferred plugin refresh", () => {
       };
       const scope = {
         ...identity,
-        storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+        storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
       };
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         ...createEmbeddedAgentRunnerOpenAiConfig(["mock-1"]),
         channels: { refreshchat: { enabled: true } },
         session: { store: scope.storePath },

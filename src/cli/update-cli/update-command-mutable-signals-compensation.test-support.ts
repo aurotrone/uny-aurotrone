@@ -20,7 +20,7 @@ export async function createMutableInterruptionService(packageRoot: string, sign
         import fs from 'node:fs';
         import {createServer} from 'node:http';
         import {WebSocketServer} from ${JSON.stringify(import.meta.resolve("ws"))};
-        process.title='o-gateway';
+        process.title='aurotrone-gateway';
         const version=()=>JSON.parse(fs.readFileSync(${JSON.stringify(path.join(packageRoot, "package.json"))},'utf8')).version;
         const gateway=createServer((_request,response)=>{
           response.setHeader('content-type','application/json');
@@ -174,11 +174,11 @@ export function mutableCompensationFixtureSource(): string {
           const manifest=JSON.parse(fs.readFileSync(packageRoot + '/package.json','utf8'));
           fs.writeFileSync(packageRoot + '/package.json',JSON.stringify({...manifest,type:'module'}));
           fs.writeFileSync(packageRoot + '/dist/index.js',source);
-          fs.writeFileSync(packageRoot + '/o.mjs',"import './dist/index.js';");
+          fs.writeFileSync(packageRoot + '/aurotrone.mjs',"import './dist/index.js';");
         }
       } else {
         fs.writeFileSync(root + '/package.json', JSON.stringify({name:'aurotrone',version:'2026.9.1',type:'module'}));
-        fs.writeFileSync(root + '/o.mjs', '// synthetic service entry');
+        fs.writeFileSync(root + '/aurotrone.mjs', '// synthetic service entry');
       }
       const installRoot = packageFixture?.packageRoot ?? root;
       fs.mkdirSync(stateDir, {recursive:true});
@@ -200,7 +200,7 @@ export function mutableCompensationFixtureSource(): string {
         label:'fixture service',loadedText:'loaded',notLoadedText:'not loaded',
         isLoaded:async()=>true, isEnabled:async()=>true,
         readCommand:async()=>({
-          programArguments:[process.execPath,installRoot+'/o.mjs','gateway','--port',String(gatewayPort ?? 19101)],
+          programArguments:[process.execPath,installRoot+'/aurotrone.mjs','gateway','--port',String(gatewayPort ?? 19101)],
           environment:{HOME:root,AUROTRONE_STATE_DIR:stateDir,AUROTRONE_CONFIG_PATH:configPath},
         }),
         readRuntime:async()=>{
@@ -329,7 +329,7 @@ export function mutableCompensationFixtureSource(): string {
         });
         let rollbackChecked=false;
         const beginReceipt = () => {
-          writer=new NativeDatabase(path.join(stateDir,'state','o.sqlite'));
+          writer=new NativeDatabase(path.join(stateDir,'state','aurotrone.sqlite'));
           writer.exec('BEGIN IMMEDIATE');
         };
         const nativeFs = await import('node:fs/promises');

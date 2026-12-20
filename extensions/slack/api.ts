@@ -95,9 +95,9 @@ export {
   type SlackTargetParseOptions,
 } from "./src/targets.js";
 export { buildSlackThreadingToolContext } from "./src/threading-tool-context.js";
-export { resolveOpenProviderRuntimeGroupPolicy as resolveSlackRuntimeGroupPolicy } from "o/plugin-sdk/runtime-group-policy";
+export { resolveOpenProviderRuntimeGroupPolicy as resolveSlackRuntimeGroupPolicy } from "aurotrone/plugin-sdk/runtime-group-policy";
 
 export {
   normalizeStringEntries as normalizeAllowList,
   normalizeStringEntriesLower as normalizeAllowListLower,
-} from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/string-normalization-runtime";

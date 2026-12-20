@@ -6,7 +6,7 @@ metadata:
   sources:
     - uri: https://github.com/aurotrone/aurotrone/blob/c51ec788f22a4e8239e53e2f73a40a257bd9ddc9/extensions/anthropic/config-defaults.ts#L225-L259
       revision: c51ec788f22a4e8239e53e2f73a40a257bd9ddc9
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [anthropic]
   runtimes: [embedded]

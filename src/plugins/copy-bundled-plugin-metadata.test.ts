@@ -37,7 +37,7 @@ function createPlugin(
   withoutEntry = false,
 ) {
   const pluginDir = path.join(repoRoot, "extensions", id);
-  writeJsonFile(path.join(pluginDir, "o.plugin.json"), {
+  writeJsonFile(path.join(pluginDir, "aurotrone.plugin.json"), {
     id,
     configSchema: { type: "object" },
     ...manifest,
@@ -51,7 +51,7 @@ function createPlugin(
 
 function readBundledManifest(repoRoot: string, pluginId: string): Record<string, unknown> {
   return JSON.parse(
-    readText(bundledPluginDir(repoRoot, pluginId), "o.plugin.json"),
+    readText(bundledPluginDir(repoRoot, pluginId), "aurotrone.plugin.json"),
   ) as Record<string, unknown>;
 }
 
@@ -64,7 +64,7 @@ function expectBundledSkills(repoRoot: string, pluginId: string, skills: string[
 }
 
 function fixture(id: string, manifest: Record<string, unknown> = {}) {
-  const repoRoot = makeRepoRoot("o-bundled-plugin-");
+  const repoRoot = makeRepoRoot("aurotrone-bundled-plugin-");
   const pluginDir = createPlugin(repoRoot, id, manifest);
   return { repoRoot, pluginDir, distDir: bundledPluginDir(repoRoot, id) };
 }
@@ -108,7 +108,7 @@ describe("copyBundledPluginMetadata", () => {
           name: "@aurotrone/panel-fixture",
           aurotrone: { extensions: ["./index.ts"], controlUi: "./browser.ts" },
         });
-        writeJsonFile(path.join(pluginDir, "dist/o.plugin.json"), { controlUi });
+        writeJsonFile(path.join(pluginDir, "dist/aurotrone.plugin.json"), { controlUi });
       }
 
       copyBundledPluginMetadata({ repoRoot });
@@ -150,12 +150,12 @@ describe("copyBundledPluginMetadata", () => {
           name: "@aurotrone/profile-fixture",
           aurotrone: { extensions: ["./index.ts"], controlUi: "./browser.ts" },
         });
-        writeJsonFile(path.join(pluginDir, "dist/o.plugin.json"), { controlUi });
+        writeJsonFile(path.join(pluginDir, "dist/aurotrone.plugin.json"), { controlUi });
       }
       const sibling = bundledPluginDir(repoRoot, "sibling");
       const siblingFiles = {
         "index.js": "preserve runtime",
-        "o.plugin.json": '{"id":"sibling"}',
+        "aurotrone.plugin.json": '{"id":"sibling"}',
       };
       writeFiles(sibling, siblingFiles);
       copyBundledPluginMetadata({ repoRoot, pluginIds: new Set(["profile-fixture"]) });
@@ -337,7 +337,7 @@ describe("copyBundledPluginMetadata", () => {
   });
 
   it.each(["removed", "manifestless", "runtime support"])("reconciles %s dist outputs", (kind) => {
-    const repoRoot = makeRepoRoot("o-bundled-plugin-output-");
+    const repoRoot = makeRepoRoot("aurotrone-bundled-plugin-output-");
     const id = "fixture";
     const pluginDir = path.join(repoRoot, "extensions", id);
     const distDir = bundledPluginDir(repoRoot, id);
@@ -358,7 +358,7 @@ describe("copyBundledPluginMetadata", () => {
         "index.js": "export default {}\n",
       });
       fs.mkdirSync(path.join(distDir, "node_modules"), { recursive: true });
-      writeJsonFile(path.join(distDir, "o.plugin.json"), {
+      writeJsonFile(path.join(distDir, "aurotrone.plugin.json"), {
         id,
         configSchema: { type: "object" },
         skills: ["./bundled-skills/@scope/skill"],
@@ -372,13 +372,13 @@ describe("copyBundledPluginMetadata", () => {
     expect(fs.existsSync(distDir)).toBe(kind === "runtime support");
     if (kind === "runtime support") {
       expectFiles(distDir, { "runtime-api.js": "export {};\n" });
-      expect(fs.existsSync(path.join(distDir, "o.plugin.json"))).toBe(false);
+      expect(fs.existsSync(path.join(distDir, "aurotrone.plugin.json"))).toBe(false);
       expect(JSON.parse(readText(distDir, "package.json"))).toEqual(packageJson);
     }
   });
 
   it("refuses to remove dist plugin trees through a symlinked dist root", () => {
-    const repoRoot = makeRepoRoot("o-bundled-plugin-meta-symlink-");
+    const repoRoot = makeRepoRoot("aurotrone-bundled-plugin-meta-symlink-");
     const targetDir = path.join(repoRoot, "gateway-dist");
     writeFiles(targetDir, { "extensions/acpx/index.js": "export {};\n" });
     createPlugin(repoRoot, "acpx", {}, true);

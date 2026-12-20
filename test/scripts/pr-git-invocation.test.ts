@@ -24,7 +24,7 @@ const describePosix = process.platform === "win32" ? describe.skip : describe;
 
 describePosix("selected Git invocation context", () => {
   function fixture() {
-    const root = tempDirs.make("o-pr-git-context-");
+    const root = tempDirs.make("aurotrone-pr-git-context-");
     const backend = join(root, "backend's bin");
     const adapter = join(root, "adapter");
     const poison = join(root, "alternate");
@@ -127,12 +127,12 @@ process.exit(result.status ?? 1);
   it.skipIf(process.platform !== "darwin")(
     "uses actual native GH with the selected policy for offline lookup in each child cwd",
     async () => {
-      const root = tempDirs.make("o-pr-posix-native-gh-");
+      const root = tempDirs.make("aurotrone-pr-posix-native-gh-");
       const env = createIndependentPrFixtureEnv();
       for (const key of Object.keys(env)) {
         if (
           /^(?:GH_|GITHUB_|GIT_|GCM_|AUROTRONE_PR_)/i.test(key) ||
-          ["o_gh_bin", "home", "xdg_config_home", "godebug"].includes(key.toLowerCase())
+          ["aurotrone_gh_bin", "home", "xdg_config_home", "godebug"].includes(key.toLowerCase())
         ) {
           delete env[key];
         }
@@ -325,7 +325,7 @@ process.exit(99);
 const describeWindows = process.platform === "win32" ? describe : describe.skip;
 describeWindows("native Windows selected Git admission", () => {
   function fixture() {
-    const root = tempDirs.make("o-pr-native-git-");
+    const root = tempDirs.make("aurotrone-pr-native-git-");
     const env = createIndependentPrFixtureEnv();
     const where = spawnSync(resolveWindowsSystem32Path("where.exe"), ["git.exe"], {
       env,
@@ -368,7 +368,7 @@ process.exit(git.status ?? 1);
       if (
         /^(?:GH_|GITHUB_|GIT_|GCM_|AUROTRONE_PR_)/i.test(key) ||
         [
-          "o_gh_bin",
+          "aurotrone_gh_bin",
           "home",
           "userprofile",
           "appdata",
@@ -666,7 +666,7 @@ process.exit(git.status ?? 1);
 
   it("resolves relative and root-relative child cwd before drive-relative Git lookup", () => {
     const f = fixture();
-    const root = tempDirs.make("o-pr-relative-git-", process.cwd());
+    const root = tempDirs.make("aurotrone-pr-relative-git-", process.cwd());
     const work = join(root, "work");
     mkdirSync(work);
     const wanted = join(work, "git.exe");

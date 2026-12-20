@@ -1,8 +1,8 @@
 import type { TranslationMap } from "../lib/types.ts";
 import { en } from "./en.ts";
 
-const enOIdDialogs = {
-  oId: {
+const enAurotroneIdDialogs = {
+  aurotroneId: {
     enrollmentEmpty:
       "No device is waiting for approval. Once the new device shows a code, refresh to check again.",
     enrollmentScope: "Owner access",
@@ -194,7 +194,7 @@ const enOIdDialogs = {
     done: "Done",
     setupRetrying: "This auro will keep trying to finish remote access setup.",
     publicationStopped:
-      "Aurotrone couldn’t publish this Auro’s address. Check the remote access settings on the computer running O.",
+      "Aurotrone couldn’t publish this Auro’s address. Check the remote access settings on the computer running Aurotrone.",
     securityDetails: "Security details",
     moveKeysBody:
       "This computer gets new keys for {host}. Signed-in devices, people, nodes and invites stay. Connected devices disconnect for a moment and reconnect by themselves.",
@@ -218,7 +218,7 @@ const enOIdDialogs = {
       "Aurotrone couldn’t read that recovery code. Paste the full code from your recovery kit and select Check.",
     moveKeysDone: "This auro now uses new keys.",
     moveKeysFollowUpFailed:
-      "Aurotrone couldn’t restart remote access with the new keys. Run {command} on the computer running O. Don’t move to new keys again.",
+      "Aurotrone couldn’t restart remote access with the new keys. Run {command} on the computer running Aurotrone. Don’t move to new keys again.",
     unlinkTitle: "Unlink {host} from Aurotrone ID?",
     unlinkLoading: "Checking who has access…",
     unlinkLosesAccess:
@@ -250,7 +250,7 @@ const enOIdDialogs = {
   },
 } satisfies TranslationMap;
 
-export const registerOIdDialogsEnglish = Object.assign(
-  () => Object.assign(en.oId, enOIdDialogs.oId),
-  { catalog: enOIdDialogs },
+export const registerAurotroneIdDialogsEnglish = Object.assign(
+  () => Object.assign(en.aurotroneId, enAurotroneIdDialogs.aurotroneId),
+  { catalog: enAurotroneIdDialogs },
 );

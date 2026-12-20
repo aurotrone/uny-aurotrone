@@ -19,7 +19,7 @@ type NativeControlNode = {
 
 async function nativeVideoControlBox(cdp: CDPSession, control: string) {
   const { result } = await cdp.send("Runtime.evaluate", {
-    expression: 'document.querySelector("o-image-lightbox").querySelector("video")',
+    expression: 'document.querySelector("aurotrone-image-lightbox").querySelector("video")',
   });
   if (!result.objectId) {
     throw new Error("Missing expanded native player");
@@ -121,7 +121,7 @@ suite.define(() => {
             await page.screenshot({ path: `${dir}/inline.png` });
           }
           await expand.click();
-          const viewer = page.locator("o-image-lightbox");
+          const viewer = page.locator("aurotrone-image-lightbox");
           const player = viewer.locator("video");
           const counter = viewer.locator(".gallery-counter");
           await expect

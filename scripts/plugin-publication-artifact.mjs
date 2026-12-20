@@ -34,7 +34,7 @@ export {
 };
 
 const MANIFEST_FILENAME = "plugin-publication-manifest.json";
-const MANIFEST_SCHEMA = "o.plugin-publication-artifact/v1";
+const MANIFEST_SCHEMA = "aurotrone.plugin-publication-artifact/v1";
 const TAR_BLOCK_BYTES = 512;
 const TAR_END_MARKER_BYTES = TAR_BLOCK_BYTES * 2;
 const TAR_USTAR_MAGIC = Buffer.from("ustar\0", "ascii");
@@ -567,10 +567,10 @@ export function inspectPackageTarballBytes(inputBytes, options = {}) {
         );
       }
       packageManifestBytes = Buffer.from(content);
-    } else if (safePath === "package/o.plugin.json") {
+    } else if (safePath === "package/aurotrone.plugin.json") {
       if (content.length === 0 || content.length > MAX_PLUGIN_MANIFEST_BYTES) {
         throw new Error(
-          `Packed o.plugin.json size is outside the allowed range: ${content.length}.`,
+          `Packed aurotrone.plugin.json size is outside the allowed range: ${content.length}.`,
         );
       }
       pluginManifestBytes = Buffer.from(content);
@@ -584,11 +584,11 @@ export function inspectPackageTarballBytes(inputBytes, options = {}) {
     throw new Error("Plugin tarball must contain exactly one package/package.json.");
   }
   if (!pluginManifestBytes) {
-    throw new Error("Plugin tarball must contain exactly one package/o.plugin.json.");
+    throw new Error("Plugin tarball must contain exactly one package/aurotrone.plugin.json.");
   }
   inventory.sort((left, right) => compareCodeUnits(left.path, right.path));
   const packageManifest = parsePackedJson(packageManifestBytes, "Packed package.json");
-  const pluginManifest = parsePackedJson(pluginManifestBytes, "Packed o.plugin.json");
+  const pluginManifest = parsePackedJson(pluginManifestBytes, "Packed aurotrone.plugin.json");
   return {
     inventory,
     packageManifest,

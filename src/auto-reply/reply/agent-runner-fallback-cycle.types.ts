@@ -7,7 +7,7 @@ import type { RunEmbeddedAgentParams } from "../../agents/embedded-agent-runner/
 import type { FastModeAutoProgressState } from "../../agents/fast-mode.js";
 import type { PreparedCandidateModelProfile } from "../../agents/model-profile.types.js";
 import type { SessionEntry } from "../../config/sessions.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PreparedReplyTranscriptStart } from "../get-reply-options.types.js";
 import type { ThinkLevel } from "../thinking.js";
 import type { AgentLifecycleTerminalBackstop } from "./agent-lifecycle-terminal.js";
@@ -29,7 +29,7 @@ type AgentFallbackRunContext = {
   preparedRunAdmission: PreparedAgentRunAdmission;
   scheduledMessageActionTurnCapability?: string;
   turn: AgentTurnParams;
-  runtimeConfig: OConfig;
+  runtimeConfig: AurotroneConfig;
   runId: string;
   runAbortSignal?: AbortSignal;
   currentTurnImages: CurrentTurnImages;

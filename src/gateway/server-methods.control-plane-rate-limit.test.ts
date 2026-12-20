@@ -58,7 +58,7 @@ function expectBudgetResult(respond: ReturnType<typeof vi.fn>, allowed = false) 
 it.each([
   ["config.patch", false],
   ["cron.add", false],
-  ["o.setup.activate", true],
+  ["aurotrone.setup.activate", true],
 ] as const)("applies the control-plane budget to %s (exempt=%s)", async (method, exempt) => {
   const { handler, exhaust } = setup();
   expectBudgetResult(await exhaust(method), exempt);
@@ -67,7 +67,7 @@ it.each([
 
 it("keeps reset status and impact readable without consuming the start and cancel budget", async () => {
   const { request } = setup();
-  const reset = (action: string) => request("oId.reset", { action });
+  const reset = (action: string) => request("aurotroneId.reset", { action });
   for (let i = 0; i < CONTROL_PLANE_RATE_LIMIT_MAX_REQUESTS; i++) {
     expectBudgetResult(await reset("status"), true);
     expectBudgetResult(await reset(i % 2 ? "start" : "cancel"), true);
@@ -146,7 +146,7 @@ it("admits current run tools during startup", async () => {
 
 it("keeps membership reads and exact approval preparation outside the mutation budget", async () => {
   const { request } = setup();
-  const run = (action: string) => request("oId.membership", { action });
+  const run = (action: string) => request("aurotroneId.membership", { action });
   for (let i = 0; i < CONTROL_PLANE_RATE_LIMIT_MAX_REQUESTS; i++) {
     expectBudgetResult(await run("list"), true);
     expectBudgetResult(await run("prepare"), true);

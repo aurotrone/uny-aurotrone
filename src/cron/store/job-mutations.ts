@@ -31,10 +31,10 @@ import {
 } from "../service/jobs-tool-policy.js";
 import { applyDeclarativeJobSpec, applyJobPatch, createJob } from "../service/jobs.js";
 import {
-  matchesOIdJob,
+  matchesAurotroneIdJob,
   requiresCronRecreation,
   suspendedCronProfile,
-} from "../service/o-id-impact.js";
+} from "../service/aurotrone-id-impact.js";
 import { cronUpdateRequiresStreamExecAuthority } from "../stream-exec-authority.js";
 import { decodeCronStreamOperatorSource } from "../stream-operator-source.js";
 import type { CronStoredJob, CronStoreFile } from "../types.js";
@@ -88,7 +88,7 @@ export function planCronJobMutation(
   const next: CronStoreFile = { version: 1, jobs: [...previous.jobs] };
   const plan: CronJobMutationPlan = { previous, next, notifications: [], logs: [] };
   const { nowMs: now, defaultAgentId, cronConfig, configuredChannels, userTimezone } = snapshot;
-  if (mutation.kind === "reauthorize-o-id") {
+  if (mutation.kind === "reauthorize-aurotrone-id") {
     const result: NonNullable<CronJobMutationPlan["reauthorization"]> = {
       restored: [],
       skipped: [],
@@ -100,7 +100,7 @@ export function planCronJobMutation(
       const job = index === undefined ? undefined : next.jobs[index];
       if (
         index === undefined ||
-        !job?.AurotroneIdSuspension ||
+        !job?.openAuroIdSuspension ||
         suspendedCronProfile(job) !== source.operatorSource.snapshot.profileId
       ) {
         result.skipped.push({ id, reason: "unavailable" });
@@ -122,12 +122,12 @@ export function planCronJobMutation(
                 ...source,
                 captured: false,
                 operatorSourceCaptured: true,
-                reauthorizeOId: true,
+                reauthorizeAurotroneId: true,
               },
             },
             snapshot,
           ).job;
-          if (!updated || updated.enabled !== job.AurotroneIdSuspension.wasEnabled) {
+          if (!updated || updated.enabled !== job.openAuroIdSuspension.wasEnabled) {
             throw new TypeError("This automation requires separate approval.");
           }
           next.jobs[index] = updated;
@@ -142,12 +142,12 @@ export function planCronJobMutation(
     }
     return plan;
   }
-  if (mutation.kind === "suspend-o-id") {
+  if (mutation.kind === "suspend-aurotrone-id") {
     next.jobs = previous.jobs.map((job) => {
-      if (job.AurotroneIdSuspension) {
+      if (job.openAuroIdSuspension) {
         return job;
       }
-      const affected = matchesOIdJob(job, mutation.lineage);
+      const affected = matchesAurotroneIdJob(job, mutation.lineage);
       if (affected === null) {
         throw new Error(
           "Cannot determine automation authority. Reauthorize the missing source before reset.",
@@ -157,7 +157,7 @@ export function planCronJobMutation(
         return job;
       }
       const nextJob = cloneCronJobForMutation(job);
-      nextJob.AurotroneIdSuspension = { ...mutation.lineage, wasEnabled: job.enabled ?? true };
+      nextJob.openAuroIdSuspension = { ...mutation.lineage, wasEnabled: job.enabled ?? true };
       nextJob.enabled = false;
       finalizeUpdatedJob({
         job,
@@ -214,7 +214,7 @@ export function planCronJobMutation(
         throw new Error(`cron declarationKey is ambiguous within caller scope: ${key}`);
       }
       previousJob = matches[0];
-      if (previousJob?.AurotroneIdSuspension) {
+      if (previousJob?.openAuroIdSuspension) {
         throw new TypeError(
           "Reauthorize this automation after the Aurotrone ID reset before replacing it.",
         );
@@ -367,11 +367,11 @@ export function planCronJobMutation(
         throw new TypeError("This automation is no longer offered to you. Refresh and try again.");
       }
       nextJob = cloneCronJobForMutation(previousJob);
-      if (previousJob.AurotroneIdSuspension) {
+      if (previousJob.openAuroIdSuspension) {
         const captured = options.operatorSource;
         const profileId = suspendedCronProfile(previousJob);
         if (
-          !options.reauthorizeOId ||
+          !options.reauthorizeAurotroneId ||
           !options.operatorSourceCaptured ||
           !captured ||
           mutation.patch.enabled !== true ||
@@ -386,7 +386,7 @@ export function planCronJobMutation(
             "Reauthorize this automation from its original account with the current revision after the Aurotrone ID reset.",
           );
         }
-        delete nextJob.AurotroneIdSuspension;
+        delete nextJob.openAuroIdSuspension;
       }
       if (options.offerOwnerProfileId !== undefined) {
         if (options.offerOwnerProfileId) {
@@ -400,8 +400,8 @@ export function planCronJobMutation(
       }
       const destination = mutation.patch.ownerProfileId;
       const changingOwner = destination !== undefined && destination !== previousJob.ownerProfileId;
-      let patch = previousJob.AurotroneIdSuspension
-        ? { enabled: previousJob.AurotroneIdSuspension.wasEnabled }
+      let patch = previousJob.openAuroIdSuspension
+        ? { enabled: previousJob.openAuroIdSuspension.wasEnabled }
         : mutation.patch;
       if (
         changingOwner &&
@@ -543,10 +543,10 @@ export function planCronJobMutation(
       });
     }
     if (
-      previousJob?.AurotroneIdSuspension &&
+      previousJob?.openAuroIdSuspension &&
       (!nextJob.operatorSource ||
         !isDeepStrictEqual(nextJob.operatorSource.source, options.operatorSource) ||
-        matchesOIdJob(nextJob, previousJob.AurotroneIdSuspension) !== false)
+        matchesAurotroneIdJob(nextJob, previousJob.openAuroIdSuspension) !== false)
     ) {
       throw new TypeError(
         "Reauthorize this automation with a new source after the Aurotrone ID reset.",
@@ -631,8 +631,8 @@ export function planCronJobMutation(
       nextJob.schedule.kind === "stream" &&
       !nextJob.streamSandbox &&
       !nextJob.streamOperatorSource &&
-      previousJob?.operatorSource?.source.snapshot.oIdPrincipal &&
-      !nextJob.operatorSource?.source.snapshot.oIdPrincipal
+      previousJob?.operatorSource?.source.snapshot.aurotroneIdPrincipal &&
+      !nextJob.operatorSource?.source.snapshot.aurotroneIdPrincipal
     ) {
       throw new TypeError(
         "Re-enable this stream from an authenticated turn before editing its source.",

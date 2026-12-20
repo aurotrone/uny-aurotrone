@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { createGatewayPortalService } from "../portals/portal-service.js";
 import * as httpListen from "../server/http-listen.js";
@@ -28,7 +28,7 @@ const WORKER = { environmentId: SOURCE.environmentId, ownerEpoch: SOURCE.ownerEp
 const PORTAL = {
   id: "worker-source-4321",
   port: 4321,
-  url: "http://127.0.0.1:54321/?o_portal=test-token",
+  url: "http://127.0.0.1:54321/?aurotrone_portal=test-token",
   publicUrl: "http://127.0.0.1:54321/",
   origin: "cloud-profile",
 };
@@ -114,8 +114,8 @@ function useActualPortalService() {
 }
 
 beforeEach(async () => {
-  root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "o-worker-portal-"));
-  const database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+  root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "aurotrone-worker-portal-"));
+  const database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
   placements = createWorkerSessionPlacementStore({ database });
   await advancePlacementFixtureToActive(
     placements,
@@ -237,7 +237,7 @@ it("never exposes local or other-worker portal bearer URLs to a delegated worker
     ...portalWorkerList(),
     ...["local", "foreign"].map((scope) => ({
       id: `${scope}-portal`,
-      url: `http://127.0.0.1:54322/?o_portal=${scope}-secret`,
+      url: `http://127.0.0.1:54322/?aurotrone_portal=${scope}-secret`,
     })),
   ]);
   portalWorkerList.mockClear();

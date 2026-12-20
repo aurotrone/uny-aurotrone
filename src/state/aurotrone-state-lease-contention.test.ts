@@ -11,11 +11,11 @@ import { defaultPayload } from "../infra/gateway-state-owner-record.js";
 import { resolveGatewayStateOwnerPath } from "../infra/gateway-state-owner.js";
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { openOStateDatabase } from "./o-state-db.js";
-import { withOStateLease, withOStateLeaseAsync } from "./o-state-lease.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
-import * as stateWorker from "./o-state-worker-store.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
+import { withAurotroneStateLease, withAurotroneStateLeaseAsync } from "./aurotrone-state-lease.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
+import * as stateWorker from "./aurotrone-state-worker-store.js";
 
 it.each([
   { schemaPolicy: undefined, ending: "release" },
@@ -26,8 +26,8 @@ it.each([
   { schemaPolicy: "existing", ending: "release" },
   { schemaPolicy: "existing", ending: "cleanup" },
 ] as const)("handles $ending contention ($schemaPolicy)", ({ schemaPolicy, ending }) =>
-  withOTestState({ label: "lease-native-contention" }, async (state) => {
-    const database = openOStateDatabase({ env: state.env });
+  withAurotroneTestState({ label: "lease-native-contention" }, async (state) => {
+    const database = openAurotroneStateDatabase({ env: state.env });
     const takeWriter = () => {
       const held = new DatabaseSync(database.path);
       held.exec("PRAGMA busy_timeout = 0; BEGIN IMMEDIATE");
@@ -56,7 +56,7 @@ it.each([
       }
     });
     try {
-      const operation = withOStateLease(
+      const operation = withAurotroneStateLease(
         {
           scope: "core:test",
           key: "contending-writer",
@@ -108,8 +108,8 @@ it.each([
 );
 
 it("releases a lease after its cleanup met another process's offline maintenance", async () => {
-  await withOTestState({ label: "lease-maintenance-release" }, async (state) => {
-    const database = openOStateDatabase({ env: state.env });
+  await withAurotroneTestState({ label: "lease-maintenance-release" }, async (state) => {
+    const database = openAurotroneStateDatabase({ env: state.env });
     const ownerPath = resolveGatewayStateOwnerPath(database.path);
     const holder = spawn(process.execPath, ["--eval", "setInterval(() => {}, 1000)"], {
       stdio: "ignore",
@@ -127,7 +127,7 @@ it("releases a lease after its cleanup met another process's offline maintenance
     };
     try {
       await expect(
-        withOStateLease({ ...options, waitMs: 0 }, async () => {
+        withAurotroneStateLease({ ...options, waitMs: 0 }, async () => {
           fs.mkdirSync(path.dirname(ownerPath), { recursive: true });
           fs.writeFileSync(
             ownerPath,
@@ -142,7 +142,7 @@ it("releases a lease after its cleanup met another process's offline maintenance
       expect(leaseOwners()).toHaveLength(1);
       endMaintenance();
       await expect(
-        withOStateLease({ ...options, waitMs: 10_000 }, async () => leaseOwners()),
+        withAurotroneStateLease({ ...options, waitMs: 10_000 }, async () => leaseOwners()),
       ).resolves.toHaveLength(1);
       expect(leaseOwners()).toEqual([]);
     } finally {
@@ -153,7 +153,7 @@ it("releases a lease after its cleanup met another process's offline maintenance
 });
 
 it("renews behind its own workspace writes without SQLite BUSY or reacquisition", async () => {
-  await withOTestState({ label: "workspace-own-write-renewal" }, async ({ env, root }) => {
+  await withAurotroneTestState({ label: "workspace-own-write-renewal" }, async ({ env, root }) => {
     await withLocalWorkspaceStore({ worktreeId: "own-worktree", env }, async (store) => {
       const lease = store.workerAuthority.leaseSet!.leases.at(-1)!;
       const outcomes: string[] = [];
@@ -184,9 +184,9 @@ it("renews behind its own workspace writes without SQLite BUSY or reacquisition"
 });
 
 it("retries real SQLite BUSY renewal before the next heartbeat without surrendering exclusion", async () => {
-  await withOTestState({ label: "async-lease-busy-renewal" }, async ({ env }) => {
-    const database = openOStateDatabase({ env });
-    const context = captureOStateWorkerContext({ env });
+  await withAurotroneTestState({ label: "async-lease-busy-renewal" }, async ({ env }) => {
+    const database = openAurotroneStateDatabase({ env });
+    const context = captureAurotroneStateWorkerContext({ env });
     const writer = new DatabaseSync(database.path);
     const busy = createDeferredCore<unknown>();
     const renewed = createDeferredCore();
@@ -213,7 +213,7 @@ it("retries real SQLite BUSY renewal before the next heartbeat without surrender
     };
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
     try {
-      await withOStateLeaseAsync(options, context, async (lease, identity) => {
+      await withAurotroneStateLeaseAsync(options, context, async (lease, identity) => {
         writer.exec("PRAGMA busy_timeout = 0; BEGIN IMMEDIATE");
         await vi.advanceTimersByTimeAsync(10_000);
         expect(await busy.promise).toMatchObject({ errcode: 5 });
@@ -224,7 +224,7 @@ it("retries real SQLite BUSY renewal before the next heartbeat without surrender
         await lease.assertOwned();
         expect(lease.signal.aborted).toBe(false);
         await expect(
-          withOStateLeaseAsync(options, context, async () => {}),
+          withAurotroneStateLeaseAsync(options, context, async () => {}),
         ).rejects.toMatchObject({ code: "AUROTRONE_STATE_LEASE_HELD" });
         expect(
           writer
@@ -244,8 +244,8 @@ it("retries real SQLite BUSY renewal before the next heartbeat without surrender
 });
 
 it("releases a lease after another writer holds the lock longer than two seconds (#197083)", async () => {
-  await withOTestState({ label: "lease-long-writer-release" }, async (state) => {
-    const database = openOStateDatabase({ env: state.env });
+  await withAurotroneTestState({ label: "lease-long-writer-release" }, async (state) => {
+    const database = openAurotroneStateDatabase({ env: state.env });
     let held: DatabaseSync | undefined;
     const releaseWriter = () => {
       if (held?.isOpen) {
@@ -264,7 +264,7 @@ it("releases a lease after another writer holds the lock longer than two seconds
     });
     try {
       await expect(
-        withOStateLease(
+        withAurotroneStateLease(
           {
             scope: "core:test",
             key: "long-writer-release",
@@ -293,8 +293,8 @@ it("releases a lease after another writer holds the lock longer than two seconds
 });
 
 it("retries a lock-contended lease release after the writer commits", async () => {
-  await withOTestState({ label: "lease-exhausted-release" }, async (state) => {
-    const database = openOStateDatabase({ env: state.env });
+  await withAurotroneTestState({ label: "lease-exhausted-release" }, async (state) => {
+    const database = openAurotroneStateDatabase({ env: state.env });
     const held = new DatabaseSync(database.path);
     const leaseOwners = () =>
       database.db
@@ -314,7 +314,7 @@ it("retries a lock-contended lease release after the writer commits", async () =
     });
     try {
       await expect(
-        withOStateLease({ ...options, waitMs: 0 }, async () => {
+        withAurotroneStateLease({ ...options, waitMs: 0 }, async () => {
           held.exec("PRAGMA busy_timeout = 0; BEGIN IMMEDIATE");
         }),
       ).rejects.toThrow("database is locked");
@@ -323,7 +323,7 @@ it("retries a lock-contended lease release after the writer commits", async () =
       expect(leaseOwners()).toHaveLength(1);
       held.exec("ROLLBACK");
       await expect(
-        withOStateLease({ ...options, waitMs: 10_000 }, async () => leaseOwners()),
+        withAurotroneStateLease({ ...options, waitMs: 10_000 }, async () => leaseOwners()),
       ).resolves.toHaveLength(1);
       expect(leaseOwners()).toEqual([]);
     } finally {

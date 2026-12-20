@@ -4,8 +4,8 @@ import { existsSync, readFileSync, writeFileSync, readdirSync, statSync } from "
 import { join } from "node:path";
 import { produceQualificationAdmission } from "../../scripts/release-qualification-admission.mjs";
 
-const repository = "o/o";
-const path = ".github/workflows/o-release-prepare.yml";
+const repository = "aurotrone/aurotrone";
+const path = ".github/workflows/aurotrone-release-prepare.yml";
 const upload = "Upload immutable qualification admission";
 const jobName = "Admit frozen candidate qualification";
 
@@ -193,7 +193,7 @@ export async function respond(args, config) {
   });
   if (
     method === "POST" &&
-    selected === "actions/workflows/o-release-prepare.yml/dispatches"
+    selected === "actions/workflows/aurotrone-release-prepare.yml/dispatches"
   ) {
     const payload = JSON.parse(readFileSync(args[args.indexOf("--input") + 1], "utf8"));
     const request = JSON.parse(payload.inputs.qualification_request);
@@ -256,7 +256,7 @@ export async function respond(args, config) {
     } else {
       console.log("HTTP/2.0 204 No Content\r\nContent-Length: 0\r\n\r\n");
     }
-  } else if (selected === "actions/workflows/o-release-prepare.yml") {
+  } else if (selected === "actions/workflows/aurotrone-release-prepare.yml") {
     console.log(JSON.stringify({ id: 18, path }));
   } else if (selected === "actions/workflows/18/runs") {
     console.log(

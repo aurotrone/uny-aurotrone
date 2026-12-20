@@ -6,9 +6,9 @@ import {
   startLocalOtlpReceiver,
 } from "../../../test/e2e/qa-lab/runtime/otel-test-support.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { waitForControlUiGatewayReady } from "../test-helpers/control-ui-e2e-readiness.js";
 import { chatControls } from "./chat-lifecycle.test-support.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
@@ -18,7 +18,7 @@ const prompt = "control-ui-tracing-private-prompt";
 const replyDelayMs = 1_500;
 const longTaskMs = 150;
 const errorMarker = "control-ui-tracing-browser-error";
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 let receiver: ReturnType<typeof startLocalOtlpReceiver>;
 
 const suite = createControlUiE2eSuite({
@@ -43,7 +43,7 @@ const suite = createControlUiE2eSuite({
       }
     };
     try {
-      instance = await createOTestInstance({
+      instance = await createAurotroneTestInstance({
         name: "control-ui-tracing",
         reserveIdlePort: false,
         env: {
@@ -129,7 +129,7 @@ function findSendTrace(spans: CapturedSpan[], traceId: string) {
     }
     const interaction = spans.find((span) => span.spanId === rpc.parentSpanId);
     const server = spans.find(
-      (span) => span.parentSpanId === rpc.spanId && span.name.startsWith("o.gateway.rpc"),
+      (span) => span.parentSpanId === rpc.spanId && span.name.startsWith("aurotrone.gateway.rpc"),
     );
     const reply = spans.find(
       (span) => span.name === "ui.chat.reply" && span.parentSpanId === interaction?.spanId,
@@ -247,7 +247,7 @@ suite.define(() => {
                   span.name === "ui.click" ||
                   span.name === "gateway.rpc chat.send" ||
                   span.name === "ui.chat.reply" ||
-                  span.name.startsWith("o.gateway.rpc")),
+                  span.name.startsWith("aurotrone.gateway.rpc")),
             );
             process.stderr.write(
               `${JSON.stringify({

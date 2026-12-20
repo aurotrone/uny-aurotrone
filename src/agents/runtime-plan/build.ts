@@ -1,6 +1,6 @@
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { TSchema } from "typebox";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import {
   resolveProviderRuntimePluginHandle,
@@ -39,8 +39,8 @@ import type {
   BuildAgentRuntimePlanParams,
 } from "./types.js";
 
-function asOConfig(value: unknown): OConfig | undefined {
-  return asOptionalRecord(value) as OConfig | undefined;
+function asAurotroneConfig(value: unknown): AurotroneConfig | undefined {
+  return asOptionalRecord(value) as AurotroneConfig | undefined;
 }
 
 function asProviderRuntimeModel(
@@ -79,7 +79,7 @@ export function resolvePreparedProviderRuntimeHandle(
     ...resolveProviderRuntimePluginHandle({
       provider: params.provider,
       modelId: params.modelId,
-      config: asOConfig(params.config),
+      config: asAurotroneConfig(params.config),
       workspaceDir: params.workspaceDir,
       env: process.env,
       ...(metadataSnapshot ? { pluginMetadataSnapshot: metadataSnapshot } : {}),
@@ -92,7 +92,7 @@ export function resolvePreparedProviderRuntimeHandle(
 export function buildAgentRuntimeDeliveryPlan(
   params: BuildAgentRuntimeDeliveryPlanParams,
 ): AgentRuntimeDeliveryPlan {
-  const config = asOConfig(params.config);
+  const config = asAurotroneConfig(params.config);
   const providerRuntimeHandle = resolvePreparedProviderRuntimeHandle(params);
   return {
     resolveFollowupRoute(routeParams) {
@@ -119,7 +119,7 @@ export function buildAgentRuntimeDeliveryPlan(
 }
 
 export function buildAgentRuntimePlan(params: BuildAgentRuntimePlanParams): AgentRuntimePlan {
-  const config = asOConfig(params.config);
+  const config = asAurotroneConfig(params.config);
   const model = asProviderRuntimeModel(params.model);
   const modelApi = params.modelApi ?? params.model?.api ?? undefined;
   const wireModelId = params.model?.id;
@@ -226,7 +226,7 @@ export function buildAgentRuntimePlan(params: BuildAgentRuntimePlanParams): Agen
   ) => {
     const extraParams = resolvePreparedExtraParams({
       cfg: config,
-      transportConfig: asOConfig(params.transportConfig),
+      transportConfig: asAurotroneConfig(params.transportConfig),
       provider: params.provider,
       modelId: params.modelId,
       agentDir: params.agentDir,
@@ -289,7 +289,7 @@ export function buildAgentRuntimePlan(params: BuildAgentRuntimePlanParams): Agen
     config,
     workspaceDir: context.workspaceDir ?? params.workspaceDir,
     runtimeHandle: providerRuntimeHandleForPlugins,
-    context: { ...context, config: asOConfig(context.config) },
+    context: { ...context, config: asAurotroneConfig(context.config) },
   });
 
   return {

@@ -20,21 +20,21 @@ import {
 } from "../config/sessions/session-sharing-store.native.js";
 import * as inventoryRuntime from "../config/sessions/session-store-target-runtime.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readGatewayLockProcessNamespace } from "../infra/gateway-lock-payload.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import { sessionChanges, type SessionRowChange } from "../sessions/session-row-changes.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-  resolveIncognitoOAgentSqlitePath,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
-import { SQLITE_SESSION_WRITER_QUEUES } from "../state/o-agent-write-admission-state.js";
-import { runOAgentWriteAdmission } from "../state/o-agent-write-admission.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+  resolveIncognitoAurotroneAgentSqlitePath,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
+import { SQLITE_SESSION_WRITER_QUEUES } from "../state/aurotrone-agent-write-admission-state.js";
+import { runAurotroneAgentWriteAdmission } from "../state/aurotrone-agent-write-admission.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareCurrentGitHubPublicationOptionsIdentity } from "./github-publication-availability.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { handleGatewayRequest } from "./server-methods.js";
@@ -138,9 +138,9 @@ async function expectModelViews(
 function configureStores(
   stateDir: string,
   agentIds: string[],
-  session: OConfig["session"] = {},
+  session: AurotroneConfig["session"] = {},
 ) {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { ownership: "explicit", entries: Object.fromEntries(agentIds.map((id) => [id, {}])) },
     session: {
       store: path.join(stateDir, "agents", "{agentId}", "sessions", "sessions.json"),
@@ -151,7 +151,7 @@ function configureStores(
   return cfg;
 }
 
-async function withGlobalSessions(mainKey: string, run: (cfg: OConfig) => Promise<void>) {
+async function withGlobalSessions(mainKey: string, run: (cfg: AurotroneConfig) => Promise<void>) {
   await withStateDirEnv("gateway-global-lookup-", async ({ stateDir }) => {
     const cfg = configureStores(stateDir, ["main", "research"], { scope: "global", mainKey });
     for (const agentId of ["main", "research"]) {
@@ -167,10 +167,10 @@ describe("global session lookup ownership", () => {
   it.each(["target", "entry"] as const)(
     "reads a first database created during %s discovery",
     async (kind) => {
-      await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
         const agentId = "cold";
         const key = `agent:${agentId}:first-session`;
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: { ownership: "explicit", entries: { [agentId]: {} } },
         };
         setRuntimeConfigSnapshot(cfg, cfg);
@@ -212,8 +212,8 @@ describe("global session lookup ownership", () => {
       const alias = "agent:main:main";
       await seedEntry(alias, "retained-alias");
       await resolveGatewaySessionStoreTargetWithStoreAsync({ cfg, key: "agent:main:global" });
-      await runOAgentWriteAdmission({ agentId: "main" }, () => {
-        openOAgentDatabase({ agentId: "main" })
+      await runAurotroneAgentWriteAdmission({ agentId: "main" }, () => {
+        openAurotroneAgentDatabase({ agentId: "main" })
           .db.prepare("UPDATE session_nodes SET entry_json = ? WHERE session_key = ?")
           .run("{", "global");
       });
@@ -248,7 +248,7 @@ describe("global session lookup ownership", () => {
         storeKeys: [key],
         storePath: path.join(stateDir, "agents", "retired", "sessions", "sessions.json"),
       });
-      expect(existsSync(resolveOAgentSqlitePath({ agentId: "retired" }))).toBe(false);
+      expect(existsSync(resolveAurotroneAgentSqlitePath({ agentId: "retired" }))).toBe(false);
     });
   });
 
@@ -302,7 +302,7 @@ describe("global session lookup ownership", () => {
 
   it("rejects contradictory key and fixed-store owners", async () => {
     await withGlobalSessions("main", async (cfg) => {
-      const read = async (config: OConfig, key: string, agentId?: string) => {
+      const read = async (config: AurotroneConfig, key: string, agentId?: string) => {
         setRuntimeConfigSnapshot(config, config);
         return await resolveGatewaySessionStoreTargetWithStoreAsync({ cfg: config, key, agentId });
       };
@@ -310,7 +310,7 @@ describe("global session lookup ownership", () => {
         await expect.soft(read(cfg, key, "research")).rejects.toThrow('belongs to "main"');
       }
       for (const owner of ["main", "retired"]) {
-        const fixed: OConfig = {
+        const fixed: AurotroneConfig = {
           ...cfg,
           agents: { ...cfg.agents, defaults: { sessionStore: { agentId: owner } } },
           session: {
@@ -385,9 +385,9 @@ describe("retained exact row publications", () => {
   it.each(["lookup", "qualified"] as const)(
     "keeps %s rows through non-row events but fences members, aliases and topology",
     async (mode) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const gateway = acquireGatewayStateOwner({
-          databasePath: resolveOStateSqlitePath(state.env),
+          databasePath: resolveAurotroneStateSqlitePath(state.env),
           payload: {
             pid: process.pid,
             createdAt: new Date().toISOString(),
@@ -397,7 +397,7 @@ describe("retained exact row publications", () => {
           },
         });
         try {
-          const cfg: OConfig = {
+          const cfg: AurotroneConfig = {
             agents: { entries: { main: {}, research: {} } },
             session: { scope: "global" },
           };
@@ -405,7 +405,7 @@ describe("retained exact row publications", () => {
           const key = "global";
           await seedEntry(key, "retained-row");
           await seedEntry(key, "unrelated-row", {}, "research");
-          const unrelatedDatabase = openOAgentDatabase({ agentId: "research" });
+          const unrelatedDatabase = openAurotroneAgentDatabase({ agentId: "research" });
           const selected = await (async () => {
             using filesystem = observeMainThreadFs();
             const target = await withGatewaySessionStoreTarget(
@@ -480,14 +480,14 @@ describe("retained exact row publications", () => {
             expect(removeSessionMember(scope, "revoked-member")?.identityId).toBe("revoked-member");
             expect(assertCurrent).toThrow("Session sharing facts changed during read");
           });
-          const database = openOAgentDatabase({ agentId: "main" });
+          const database = openAurotroneAgentDatabase({ agentId: "main" });
           const aliasDirectory = path.join(
             path.dirname(path.dirname(database.path)),
             "membership-alias",
           );
           symlinkSync(path.dirname(database.path), aliasDirectory, "junction");
           const aliasPath = path.join(aliasDirectory, path.basename(database.path));
-          openOAgentDatabase({ agentId: "main", path: aliasPath });
+          openAurotroneAgentDatabase({ agentId: "main", path: aliasPath });
           await read((assertCurrent) => {
             addSessionMember(
               { agentId: "main", sessionKey: key, storePath: aliasPath },
@@ -509,7 +509,7 @@ describe("retained exact row publications", () => {
           }
         } finally {
           try {
-            await closeOAgentDatabasesAsync();
+            await closeAurotroneAgentDatabasesAsync();
           } finally {
             gateway.release();
           }
@@ -519,11 +519,11 @@ describe("retained exact row publications", () => {
   );
 
   it("reads current incognito snapshots without SQL and rejects released consumers and closed owners", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
-      const cfg: OConfig = { agents: { entries: { main: {} } } };
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+      const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
       setRuntimeConfigSnapshot(cfg, cfg);
       const key = "agent:main:dashboard:incognito-retained";
-      const storePath = resolveIncognitoOAgentSqlitePath({ agentId: "main" });
+      const storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" });
       await withGatewaySessionStoreTarget(
         { cfg, key, includeMembership: true },
         (target, members, assertCurrent) => {
@@ -575,8 +575,8 @@ describe("retained exact row publications", () => {
 });
 
 it("keeps inherited model selection aligned across list, exact rows and events", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
-    const cfg: OConfig = {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const cfg: AurotroneConfig = {
       agents: {
         entries: { main: {} },
         defaults: { model: { primary: "openai/gpt-5.4" } },
@@ -645,11 +645,11 @@ it.each([
 ] as const)(
   "keeps $selection selection on the physical parent across all-agent lists ($layout)",
   async ({ selection, layout, model, source }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const shared = layout === "shared";
       const storePath = shared ? state.statePath("shared.sqlite") : undefined;
       const parentAgent = shared ? "ops" : "work";
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         session: { scope: "global", ...(storePath ? { store: storePath } : {}) },
         agents: {
           ...(shared ? { ownership: "explicit" } : {}),
@@ -662,7 +662,7 @@ it.each([
       };
       setRuntimeConfigSnapshot(cfg, cfg);
       if (storePath) {
-        openOAgentDatabase({ agentId: "main", path: storePath });
+        openAurotroneAgentDatabase({ agentId: "main", path: storePath });
       }
       const catalog = ["llama3.1:8b", "qwen3:8b", "qwen3:14b"].map((id) => ({
         id,
@@ -781,17 +781,17 @@ function interceptRead(wrap: (read: WorkerRead) => WorkerRead) {
 }
 
 function makeSession(env: NodeJS.ProcessEnv) {
-  const cfg: OConfig = { agents: { entries: { main: {} } } };
+  const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
   setRuntimeConfigSnapshot(cfg);
   const key = "agent:main:freshness";
   const scope = { agentId: "main", sessionKey: key, env };
-  const database = openOAgentDatabase({ agentId: "main", env });
+  const database = openAurotroneAgentDatabase({ agentId: "main", env });
   return {
     lookup: { cfg, key, env },
     scope,
     database,
     commit: (write: () => void) =>
-      runOAgentWriteAdmission({ agentId: "main", path: database.path, env }, write),
+      runAurotroneAgentWriteAdmission({ agentId: "main", path: database.path, env }, write),
     write: (label: string, updatedAt: number) =>
       writeSessionEntry(database, key, { ...sessionEntry, label, updatedAt }),
     member: (identityId: string, addedAt = 1) =>
@@ -800,7 +800,7 @@ function makeSession(env: NodeJS.ProcessEnv) {
 }
 
 async function withSession(run: (fixture: ReturnType<typeof makeSession>) => Promise<void>) {
-  await withOTestState({ scenario: "minimal" }, ({ env }) => run(makeSession(env)));
+  await withAurotroneTestState({ scenario: "minimal" }, ({ env }) => run(makeSession(env)));
 }
 
 async function qualify(lookup: ReturnType<typeof makeSession>["lookup"]) {

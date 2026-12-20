@@ -24,7 +24,7 @@ const { values } = parseArgs({
 if (values["pad-fixture"]) {
   const fixture = path.resolve(values["pad-fixture"]);
   await readFile(path.join(fixture, "team-shape-summary.json"));
-  const databasePath = path.join(fixture, "agents/main/agent/o-agent.sqlite");
+  const databasePath = path.join(fixture, "agents/main/agent/aurotrone-agent.sqlite");
   const initialBytes = (await stat(databasePath)).size;
   const { DatabaseSync } = await import("node:sqlite");
   const database = new DatabaseSync(databasePath);

@@ -1,6 +1,6 @@
 import { ChildProcess } from "node:child_process";
 import { afterEach, beforeEach, expect, it, vi, type MockInstance } from "vitest";
-import { resolveOCliRespawn } from "../../cli-invocation.mjs";
+import { resolveAurotroneCliRespawn } from "../../cli-invocation.mjs";
 import { CLI_PARENT_BOUND_PRELOAD } from "../../cli-parent-lifetime.mjs";
 import { runRespawnedChild } from "../../node-runtime-recovery.mjs";
 
@@ -35,13 +35,13 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-function respawn(options: Parameters<typeof resolveOCliRespawn>[0]) {
-  return (completion = runRespawnedChild(resolveOCliRespawn(options)));
+function respawn(options: Parameters<typeof resolveAurotroneCliRespawn>[0]) {
+  return (completion = runRespawnedChild(resolveAurotroneCliRespawn(options)));
 }
 
 function start(platform: NodeJS.Platform, args: readonly string[], env: NodeJS.ProcessEnv = {}) {
   vi.spyOn(process, "platform", "get").mockReturnValue(platform);
-  vi.spyOn(process, "argv", "get").mockReturnValue(["node", "o.mjs", ...args]);
+  vi.spyOn(process, "argv", "get").mockReturnValue(["node", "aurotrone.mjs", ...args]);
   const previous = process.listeners("SIGTERM");
   const done = respawn({ execPath: "node", entryPath: "child.mjs", execArgv: [], args: [], env });
   return {
@@ -125,10 +125,10 @@ it("records spawn failure only after its close notification", async () => {
 });
 
 it("passes standalone CLI args and parent binding unchanged to the launcher child", async () => {
-  vi.stubGlobal("__oStandaloneRootUrl", "file:///app/runtime/");
+  vi.stubGlobal("__aurotroneStandaloneRootUrl", "file:///app/runtime/");
   completion = runRespawnedChild(
-    resolveOCliRespawn({
-      entryPath: "/app/runtime/o.mjs",
+    resolveAurotroneCliRespawn({
+      entryPath: "/app/runtime/aurotrone.mjs",
       args: ["doctor", "--fix"],
       env: {},
     }),

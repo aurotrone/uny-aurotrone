@@ -532,7 +532,7 @@ type GitReadRuntime = { caches?: ReturnType<typeof createReadCaches>; closing?: 
 
 function runtime(): GitReadRuntime {
   return resolveGlobalSingleton<GitReadRuntime>(
-    Symbol.for("o.gitReadCache"),
+    Symbol.for("aurotrone.gitReadCache"),
     () => ({}),
     (state) => {
       state.closing ??= Promise.resolve()

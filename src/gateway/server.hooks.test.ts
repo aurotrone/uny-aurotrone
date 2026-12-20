@@ -316,7 +316,7 @@ test("handles auth, wake, and agent flows", async ({ signal }) => {
     await post(
       "wake",
       { text: "Header auth", mode: "next-heartbeat" },
-      { token: null, headers: { "x-o-token": HOOK_TOKEN } },
+      { token: null, headers: { "x-aurotrone-token": HOOK_TOKEN } },
     );
     expect(peekSystemEvents(resolveMainKey()).join("\n")).toContain("Header auth");
     drainSystemEvents(resolveMainKey());

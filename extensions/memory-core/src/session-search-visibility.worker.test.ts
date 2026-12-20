@@ -1,8 +1,8 @@
 import { Worker } from "node:worker_threads";
-import { captureRuntimeConfigAsyncReader } from "o/plugin-sdk/runtime-config-snapshot";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { withOTestState } from "o/plugin-sdk/test-state";
+import { captureRuntimeConfigAsyncReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it, vi } from "vitest";
 import { filterMemorySearchHitsBySessionVisibility } from "./session-search-visibility.js";
 import { searchHit } from "./session-search-visibility.test-support.js";
@@ -23,7 +23,7 @@ function seed(
 it.each([false, true])(
   "reads only hit identities and required aliases (recall=%s)",
   async (recall) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       await captureRuntimeConfigAsyncReader()();
       const anchor = "agent:main:telegram:direct:owner";
       const visible = "agent:main:telegram:direct:friend";

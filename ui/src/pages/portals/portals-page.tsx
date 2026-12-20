@@ -693,7 +693,7 @@ function PortalContent(props: { model: PortalsModel; mobile?: boolean }) {
                   wide={Boolean(headerPortal())}
                   title={headerPortal()?.title}
                   subtitle={headerSubtitle()}
-                  docsUrl={headerPortal() ? undefined : "https://docs.o.ai/gateway/portals"}
+                  docsUrl={headerPortal() ? undefined : "https://docs.aurotrone.ai/gateway/portals"}
                 />
               </Show>
               <PortalReadiness model={props.model} readReady={readReady}>
@@ -855,7 +855,7 @@ function PortalContent(props: { model: PortalsModel; mobile?: boolean }) {
 }
 
 export const PortalsPage = defineSolidBridge<PortalsPageProps, PortalsPageMethods>(
-  "o-portals-page",
+  "aurotrone-portals-page",
   PortalsPageContent,
   {
     properties: {
@@ -906,6 +906,6 @@ export function PortalsRoutePage(props: { routeData: string | undefined }) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-portals-page": PortalsPageElement;
+    "aurotrone-portals-page": PortalsPageElement;
   }
 }

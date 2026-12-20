@@ -137,7 +137,7 @@ export function recoveryConsumptionFixture(
   const sourceFile = (sha: string, path = ".github/workflows/full-release-validation.yml") =>
     path === "scripts/lib/release-validation-waivers.json"
       ? JSON.stringify({
-          schema: "o.release-validation-waivers/v1",
+          schema: "aurotrone.release-validation-waivers/v1",
           waivers: sha === (fixtureOptions.waiverPolicySha ?? q) ? waiverPolicy : [],
         })
       : readFileSync(path, "utf8");
@@ -305,7 +305,7 @@ export function recoveryConsumptionFixture(
     });
     composite.compositeJobsSha256 = releaseCompositeJobsSha256(composite);
     const payload = canonicalizeJsonValue({
-      schema: "o.full-release-child-evidence/v1",
+      schema: "aurotrone.full-release-child-evidence/v1",
       repository,
       role,
       targetSha: c,
@@ -397,15 +397,15 @@ export function recoveryConsumptionFixture(
     runAttempt: "1",
     jobId: "801",
     jobName: "Prepare npm artifacts / Prepare publishable npm package",
-    producerWorkflowPath: ".github/workflows/o-npm-preflight.yml",
+    producerWorkflowPath: ".github/workflows/aurotrone-npm-preflight.yml",
   };
   const raw = {
-    schema: "o.prepared-npm-bundle/v1",
+    schema: "aurotrone.prepared-npm-bundle/v1",
     source: { sha: c },
     producer: npmProducer,
     artifact: {
       id: "401",
-      name: "o-npm-package-81-1",
+      name: "aurotrone-npm-package-81-1",
       digest: "a".repeat(64),
       runId: "81",
       runAttempt: "1",
@@ -421,7 +421,7 @@ export function recoveryConsumptionFixture(
     manifestSha256: "a".repeat(64),
   };
   const packageManifest = JSON.stringify({
-    schema: "o.npm-package-bundle/v1",
+    schema: "aurotrone.npm-package-bundle/v1",
     packageName: raw.package.name,
     packageVersion: raw.package.version,
     releaseSha: c,
@@ -433,14 +433,14 @@ export function recoveryConsumptionFixture(
   });
   raw.manifestSha256 = hash(packageManifest);
   const qualified = {
-    schema: "o.qualified-npm-preflight/v1",
+    schema: "aurotrone.qualified-npm-preflight/v1",
     source: raw.source,
     producer: {
       ...npmProducer,
       jobId: "802",
       jobName: "Prepare npm artifacts / Qualify prepared npm package",
     },
-    artifact: { ...raw.artifact, id: "402", name: "o-npm-preflight-" + c },
+    artifact: { ...raw.artifact, id: "402", name: "aurotrone-npm-preflight-" + c },
     preparedBundle: raw,
     manifestSha256: hash(direct.npmManifestBytes),
   };
@@ -486,7 +486,7 @@ export function recoveryConsumptionFixture(
     preparedManifestSha256: hash(dockerBytes),
   };
   const artifactReceipt = (stage: string, id: string, outputs: Record<string, string>) => ({
-    schema: "o.full-release-artifact-receipt/v1",
+    schema: "aurotrone.full-release-artifact-receipt/v1",
     stage,
     dispatchId: "full-release-validation-" + direct.runId + "-1-artifacts-" + stage,
     repository,
@@ -535,7 +535,7 @@ export function recoveryConsumptionFixture(
     { "plugin.tgz": "retained plugin" },
   );
   const pluginManifest = {
-    schema: "o.plugin-npm-prepared/v1",
+    schema: "aurotrone.plugin-npm-prepared/v1",
     runtimeQualification: "packed-runtime-v1",
     sourceSha: c,
     npmDistTag: extended ? "extended-stable" : "default",

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 actor TestIsolationLock {
     static let shared = TestIsolationLock()
@@ -76,7 +76,7 @@ enum TestIsolation {
                                            !env.keys.contains("AUROTRONE_STATE_DIR")
         {
             temporaryDirectoryForTests()
-                .appendingPathComponent("o-config-state-\(UUID().uuidString)", isDirectory: true)
+                .appendingPathComponent("aurotrone-config-state-\(UUID().uuidString)", isDirectory: true)
         } else {
             nil
         }
@@ -142,7 +142,7 @@ enum TestIsolation {
 
     nonisolated static func tempConfigPath() -> String {
         temporaryDirectoryForTests()
-            .appendingPathComponent("o-test-config-\(UUID().uuidString).json")
+            .appendingPathComponent("aurotrone-test-config-\(UUID().uuidString).json")
             .path
     }
 }
@@ -154,7 +154,7 @@ struct ExecApprovalsStateIsolationTrait: TestTrait, TestScoping {
         performing function: @Sendable () async throws -> Void) async throws
     {
         let stateDirectory = temporaryDirectoryForTests()
-            .appendingPathComponent("o-approvals-state-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-approvals-state-\(UUID().uuidString)", isDirectory: true)
         try FileManager().createDirectory(at: stateDirectory, withIntermediateDirectories: true)
         defer { try? FileManager().removeItem(at: stateDirectory) }
         // Native policy calls also read the process-wide CLI selection and environment.

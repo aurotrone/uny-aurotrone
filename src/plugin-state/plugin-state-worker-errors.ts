@@ -1,9 +1,9 @@
 import {
-  encodeOStateWorkerError,
-  hydrateOStateWorkerError,
-  retainOStateWorkerErrorPayload,
-  type OStateWorkerErrorPayload,
-} from "../state/o-state-worker-error.js";
+  encodeAurotroneStateWorkerError,
+  hydrateAurotroneStateWorkerError,
+  retainAurotroneStateWorkerErrorPayload,
+  type AurotroneStateWorkerErrorPayload,
+} from "../state/aurotrone-state-worker-error.js";
 import {
   capturePluginStateErrorCause,
   type PluginStateErrorCause,
@@ -20,7 +20,7 @@ export type PluginStateWorkerFailure = {
   operation: PluginStateStoreOperation;
   path?: string;
   owner: PluginStateStoreError["owner"];
-  cause?: PluginStateErrorCause<OStateWorkerErrorPayload>;
+  cause?: PluginStateErrorCause<AurotroneStateWorkerErrorPayload>;
 };
 
 const errorConstructors = new Map<string, ErrorConstructor>([
@@ -34,12 +34,12 @@ const errorConstructors = new Map<string, ErrorConstructor>([
 ]);
 
 function restoreCause(
-  value: PluginStateErrorCause<OStateWorkerErrorPayload> | undefined,
+  value: PluginStateErrorCause<AurotroneStateWorkerErrorPayload> | undefined,
 ): Error | undefined {
   if (value && "canonical" in value) {
     const retained = new Error("SQLite worker error cause");
-    retainOStateWorkerErrorPayload(retained, value.canonical);
-    return hydrateOStateWorkerError(retained, { includeOrdinary: true });
+    retainAurotroneStateWorkerErrorPayload(retained, value.canonical);
+    return hydrateAurotroneStateWorkerError(retained, { includeOrdinary: true });
   }
   const Constructor = value ? (errorConstructors.get(value.name) ?? Error) : Error;
   return value
@@ -56,7 +56,7 @@ export function capturePluginStateWorkerFailure(
   error: PluginStateStoreError,
 ): PluginStateWorkerFailure {
   const cause = capturePluginStateErrorCause(error.cause, (value) =>
-    encodeOStateWorkerError(value, { includeOrdinary: value instanceof AggregateError }),
+    encodeAurotroneStateWorkerError(value, { includeOrdinary: value instanceof AggregateError }),
   );
   return {
     message: error.message,

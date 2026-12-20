@@ -1,17 +1,17 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createPluginRuntimeMock,
   resetPluginRuntimeStateForTest,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createCodexSessionCatalogControl } from "../session-catalog-control.js";
 import { CodexAppServerClient } from "./client.js";
@@ -44,7 +44,7 @@ const boundary = {
   lastRetainedTurnId: "turn-1",
 } as const;
 
-vi.mock("o/plugin-sdk/session-catalog", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/session-catalog", async (importOriginal) => ({
   ...(await importOriginal()),
   deleteSessionUpstreamLinkAsync: linkMocks.delete,
   upsertSessionUpstreamLinkAsync: linkMocks.upsert,
@@ -112,10 +112,10 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   resetPluginRuntimeStateForTest();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();

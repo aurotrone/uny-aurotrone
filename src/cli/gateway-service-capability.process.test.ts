@@ -15,11 +15,11 @@ import { acquireFileLockSync } from "../infra/file-lock-manager.js";
 import { resolveGatewayStateOwnerPath } from "../infra/gateway-state-owner.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { cliRecoveryEntrypoints } from "./cli-entrypoint.test-support.js";
 import { getCliProcessTestTimeout } from "./cli-process-child.test-helpers.js";
 
@@ -28,7 +28,7 @@ const tempDirs = createFixtureLifetime();
 afterEach(() => tempDirs.cleanup());
 
 function createFixture() {
-  const root = tempDirs.createTempDir("o-service-capability-");
+  const root = tempDirs.createTempDir("aurotrone-service-capability-");
   const stateDir = path.join(root, "state");
   const configPath = path.join(root, "aurotrone.json");
   fs.writeFileSync(configPath, '{"gateway":{"mode":"local"}}\n');
@@ -46,8 +46,8 @@ function createFixture() {
     AUROTRONE_DEBUG_PROXY_ENABLED: "1",
     AUROTRONE_UPDATE_IN_PROGRESS: "1",
   };
-  const databasePath = openOStateDatabase({ env }).path;
-  closeOStateDatabaseForTest();
+  const databasePath = openAurotroneStateDatabase({ env }).path;
+  closeAurotroneStateDatabaseForTest();
   const legacy = new DatabaseSync(databasePath);
   legacy.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION - 1};
     UPDATE schema_meta SET schema_version = ${AUROTRONE_STATE_SCHEMA_VERSION - 1};`);

@@ -23,7 +23,7 @@ import {
   redactAuthProbeError,
   runAuthProbes,
 } from "../../commands/models/list.probe.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatForLog } from "../ws-log.js";
 import { resolveModelAuthAgentScope } from "./model-auth-agent-scope.js";
 import type { GatewayRequestHandlers } from "./types.js";
@@ -95,7 +95,7 @@ function safeProbeTargetError(result: AuthProbeResult): string | undefined {
   );
 }
 
-function modelCandidatesFromConfig(cfg: OConfig, agentId: string): string[] {
+function modelCandidatesFromConfig(cfg: AurotroneConfig, agentId: string): string[] {
   const selection = {
     cfg,
     agentId,

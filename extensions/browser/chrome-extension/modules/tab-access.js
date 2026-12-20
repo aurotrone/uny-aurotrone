@@ -1,5 +1,5 @@
 import { ACCESS_MODE_ALL, ACCESS_MODE_SELECTED } from "./relay-core.js";
-import { addTabToOGroup, isTabSelected } from "./relay-tab-groups.js";
+import { addTabToAurotroneGroup, isTabSelected } from "./relay-tab-groups.js";
 import { createSerialQueue } from "./serial-queue.js";
 import { TAB_SCOPED_COMMANDS } from "./tab-access-command-scope.js";
 import { createTabDocumentProvenance } from "./tab-document-provenance.js";
@@ -36,7 +36,7 @@ export function createTabAccessPolicy({ getGroupColor }) {
   let initialized = null;
   const mutateStorage = createSerialQueue();
   const addTabToGroup = (tabId, created) =>
-    addTabToOGroup(tabId, { chromeApi: chrome, getGroupColor, created });
+    addTabToAurotroneGroup(tabId, { chromeApi: chrome, getGroupColor, created });
 
   const documents = createTabDocumentProvenance({
     access: {

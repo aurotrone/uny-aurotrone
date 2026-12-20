@@ -26,7 +26,7 @@ const ownerUrl = (name) =>
 assert(["safe-bin", "command", "shell"].includes(values.owner), "Unknown filesystem owner");
 const shellFixture =
   values.owner === "shell"
-    ? await fsp.mkdtemp(path.join(tmpdir(), "o-shell-io-"))
+    ? await fsp.mkdtemp(path.join(tmpdir(), "aurotrone-shell-io-"))
     : undefined;
 if (shellFixture) {
   for (const key of ["HOME", "USERPROFILE", "AUROTRONE_HOME"]) {

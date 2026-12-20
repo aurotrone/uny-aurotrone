@@ -1,26 +1,26 @@
 import fs from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { DatabasePortError } from "../infra/database-engine/port-command.worker.js";
 import { listDirectoryTreeStrict } from "../infra/directory-walk.js";
 import { createPluginCache, retirePluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { doctorDatabasePort, type DatabasePortOptions } from "./doctor-database-port.js";
 
 async function checkSelection(
-  config: OConfig,
+  config: AurotroneConfig,
   options: DatabasePortOptions,
   expected: RegExp | { phase: string; engine: string; stores: never[] },
   preserveStore = false,
 ) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     await state.writeConfig(config);
     const before = await fs.readFile(state.configPath);
-    const store = preserveStore && (await state.writeText("state/o.sqlite", retained));
+    const store = preserveStore && (await state.writeText("state/aurotrone.sqlite", retained));
     const filesBefore = store && (await tree(state.stateDir));
     const result = expect(doctorDatabasePort(options));
     if (expected instanceof RegExp) {
@@ -49,9 +49,9 @@ describe("native Windows database port", () => {
   ] satisfies DatabasePortOptions[])(
     "refuses with supported alternatives before touching files (%j)",
     async (options) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         await state.writeConfig({ database: { engine: "sqlite" } });
-        const database = await state.writeText("state/o.sqlite", retained);
+        const database = await state.writeText("state/aurotrone.sqlite", retained);
         const configBefore = await fs.readFile(state.configPath);
         const filesBefore = await tree(state.stateDir);
         const platform = vi.spyOn(process, "platform", "get").mockReturnValue("win32");
@@ -124,12 +124,12 @@ describe.skipIf(process.platform === "win32")("database port Doctor contract pre
     { status: "healthy", source: "module.exports = {};" },
     { status: "unavailable", source: 'throw new Error("fixture contract load failed");' },
   ])("handles the $status Doctor contract of an undeclared plugin", async ({ status, source }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "minimal", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         const plugin = "port-fixture";
         const root = `extensions/${plugin}`;
-        await state.writeJson(`${root}/o.plugin.json`, {
+        await state.writeJson(`${root}/aurotrone.plugin.json`, {
           id: plugin,
           configSchema: { type: "object" },
         });
@@ -155,9 +155,9 @@ describe.skipIf(process.platform === "win32")("database port Doctor contract pre
           return;
         }
 
-        openOStateDatabase({ env: state.env });
-        await closeOStateDatabaseAsync();
-        const database = state.statePath("state", "o.sqlite");
+        openAurotroneStateDatabase({ env: state.env });
+        await closeAurotroneStateDatabaseAsync();
+        const database = state.statePath("state", "aurotrone.sqlite");
         const before = await fs.readFile(database);
         const configBefore = await fs.readFile(state.configPath);
         const port = runPort({ family: "state", to: "postgres" });

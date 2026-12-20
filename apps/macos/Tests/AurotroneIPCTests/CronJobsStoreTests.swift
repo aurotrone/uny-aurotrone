@@ -3,7 +3,7 @@ import Foundation
 import Observation
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @Suite(.serialized, .testWaitLimit)
 @MainActor

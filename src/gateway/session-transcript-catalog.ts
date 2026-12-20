@@ -132,7 +132,7 @@ function projectMessageItems(
     ReturnType<typeof prepareSessionCatalogSourceParticipantProjector>
   >["project"],
 ): SessionCatalogTranscriptItem[] {
-  const metadata = asOptionalRecord(message["__o"]);
+  const metadata = asOptionalRecord(message["__aurotrone"]);
   const identity =
     message.role === "user" ? readTranscriptSenderIdentity(metadata?.senderIdentity) : undefined;
   const senderName = metadata?.senderName ?? message.senderLabel;
@@ -271,7 +271,7 @@ async function readCatalogPageFromEntry(
       resolveCronJobName: () => undefined,
     });
     const identities = projected.flatMap((message) => {
-      const metadata = asOptionalRecord(message["__o"]);
+      const metadata = asOptionalRecord(message["__aurotrone"]);
       const identity =
         message.role === "user"
           ? readTranscriptSenderIdentity(metadata?.senderIdentity)
@@ -292,7 +292,7 @@ async function readCatalogPageFromEntry(
         : preparedSender.project(sender);
     const bySequence = new Map<unknown, SessionCatalogTranscriptItem[]>();
     for (const message of projected.toReversed()) {
-      const seq = asOptionalRecord(message["__o"])?.seq;
+      const seq = asOptionalRecord(message["__aurotrone"])?.seq;
       const previous = bySequence.get(seq) ?? [];
       previous.push(...projectMessageItems(message, params, projectSender));
       bySequence.set(seq, previous);

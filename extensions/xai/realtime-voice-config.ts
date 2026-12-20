@@ -2,15 +2,15 @@ import type {
   OpenAICompatibleRealtimeAudioFormat,
   RealtimeVoiceBridgeCreateRequest,
   RealtimeVoiceProviderConfig,
-} from "o/plugin-sdk/realtime-voice";
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
 import {
   asFiniteNumberInRange,
   asOptionalObjectRecord as readXaiObjectRecord,
   asSafeIntegerInRange,
   normalizeOptionalString,
   parseBooleanValue,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { XAI_BASE_URL } from "./model-definitions.js";
 
 type XaiRealtimeVoice = (typeof XAI_REALTIME_VOICES)[number];

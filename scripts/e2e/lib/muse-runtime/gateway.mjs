@@ -12,7 +12,7 @@ export async function createHarness() {
   const packageDir = process.argv[2];
   const require = createRequire(path.join(packageDir, "package.json"));
   const { GatewayClient } = await import(
-    pathToFileURL(require.resolve("o/plugin-sdk/gateway-runtime"))
+    pathToFileURL(require.resolve("aurotrone/plugin-sdk/gateway-runtime"))
   );
   const root = "/tmp/muse-proof";
   fs.mkdirSync(root, { recursive: true });
@@ -72,7 +72,7 @@ export async function createHarness() {
   async function start() {
     await stop();
     const output = fs.openSync(path.join(root, "gateway.log"), "a");
-    child = spawn(process.execPath, [path.join(packageDir, "o.mjs"), "gateway", "run"], {
+    child = spawn(process.execPath, [path.join(packageDir, "aurotrone.mjs"), "gateway", "run"], {
       env: { ...process.env, AUROTRONE_DISABLE_BONJOUR: "1", AUROTRONE_NO_AUTO_UPDATE: "1" },
       detached: true,
       stdio: ["ignore", output, output],

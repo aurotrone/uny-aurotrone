@@ -1,11 +1,11 @@
 import {
   createChannelPartialDeliveryError,
   isChannelPartialDeliveryError,
-} from "o/plugin-sdk/channel-inbound";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { setReplyPayloadMetadata } from "o/plugin-sdk/reply-payload-testing";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { loadWebMedia } from "o/plugin-sdk/web-media";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { setReplyPayloadMetadata } from "aurotrone/plugin-sdk/reply-payload-testing";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { loadWebMedia } from "aurotrone/plugin-sdk/web-media";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAcceptedWhatsAppSendResult } from "../inbound/send-result.test-helper.js";
 import { createTestWebInboundMessage } from "../inbound/test-message.test-helper.js";
@@ -21,25 +21,25 @@ const hoisted = vi.hoisted(() => ({
   resolveFfmpegBin: vi.fn(() => "/usr/bin/ffmpeg"),
 }));
 
-vi.mock("o/plugin-sdk/channel-activity-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/channel-activity-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/channel-activity-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-activity-runtime")>()),
   recordChannelActivity: (...args: unknown[]) => hoisted.recordChannelActivity(...args),
 }));
 
-vi.mock("o/plugin-sdk/media-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/media-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-runtime")>()),
   transcodeAudioBufferToOpus: hoisted.transcodeAudioBufferToOpus,
   resolveFfmpegBin: hoisted.resolveFfmpegBin,
 }));
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-env")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
   shouldLogVerbose: vi.fn(() => true),
   logVerbose: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/web-media", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/web-media")>()),
+vi.mock("aurotrone/plugin-sdk/web-media", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/web-media")>()),
   loadWebMedia: vi.fn(),
 }));
 

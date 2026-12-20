@@ -5,8 +5,8 @@ import type { SqliteWorkerCommand } from "../infra/sqlite-worker-contract.js";
 import type { SqliteWorkerAdmissionFactory } from "../infra/sqlite-worker-operation-admission.js";
 import { normalizeLegacySessionEntryDelivery } from "../infra/state-migrations.legacy-session-store.js";
 import { parseAgentSessionKey } from "../routing/session-key.js";
-import type { OStateWorkerOperations } from "../state/o-state-worker-contract.js";
-import type { DomainScope } from "../state/o-state-worker-store.types.js";
+import type { AurotroneStateWorkerOperations } from "../state/aurotrone-state-worker-contract.js";
+import type { DomainScope } from "../state/aurotrone-state-worker-store.types.js";
 import type { DeliveryContext } from "../utils/delivery-context.types.js";
 import type { AgentInternalEvent } from "./internal-events.js";
 import { projectSubagentRunForSessionList } from "./subagents/registry/subagent-delivery-state.js";
@@ -14,7 +14,7 @@ import type { RegisterSubagentRunParams } from "./subagents/registry/subagent-re
 import type * as RegistryState from "./subagents/registry/subagent-registry-state.js";
 import type { SubagentRunRecord } from "./subagents/registry/subagent-registry.types.js";
 
-type WorkerCommand = SqliteWorkerCommand<OStateWorkerOperations>;
+type WorkerCommand = SqliteWorkerCommand<AurotroneStateWorkerOperations>;
 export function isSubagentRegistryWriteCommand(
   command: Parameters<DomainScope["execute"]>[0],
 ): command is Extract<WorkerCommand, { type: "subagents.persistChanges" }> {
@@ -67,12 +67,12 @@ export async function acknowledgeMockSubagentRegistryWrite(
 export async function configureMockSubagentRegistryPersistence(methods: {
   persistRegistryRows: MockSubagentRegistryRows;
 }) {
-  const worker = await import("../state/o-state-worker-store.js");
+  const worker = await import("../state/aurotrone-state-worker-store.js");
   const { rowToSubagentRunRecord } =
     await import("./subagents/registry/subagent-registry.store.codec.js");
-  const original = worker.runOStateWorkerOperation;
+  const original = worker.runAurotroneStateWorkerOperation;
   const spy = vi
-    .spyOn(worker, "runOStateWorkerOperation")
+    .spyOn(worker, "runAurotroneStateWorkerOperation")
     .mockImplementation(async (context, operation, options) => {
       context.admission.assertCurrent();
       options?.assertCurrent?.();

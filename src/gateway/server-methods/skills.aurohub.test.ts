@@ -133,7 +133,7 @@ describe("skills gateway handlers (aurohub)", () => {
     });
     expect(ok).toBe(true);
     expect(response).toEqual({
-      schema: "o.skills.security-verdicts.v1",
+      schema: "aurotrone.skills.security-verdicts.v1",
       items: ["alice", "bob"].map((owner) =>
         expect.objectContaining({
           requestedSlug: "weather",
@@ -152,7 +152,7 @@ describe("skills gateway handlers (aurohub)", () => {
     expect(await callSkillsHandler("skills.securityVerdicts", {})).toEqual({
       ok: true,
       error: undefined,
-      response: { schema: "o.skills.security-verdicts.v1", items: [] },
+      response: { schema: "aurotrone.skills.security-verdicts.v1", items: [] },
     });
     expect(fetchExactAuroHubSkillSecurityVerdictsMock).not.toHaveBeenCalled();
   });

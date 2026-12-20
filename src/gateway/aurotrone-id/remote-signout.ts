@@ -1,4 +1,4 @@
-import type { OIdAuthority } from "./authority.js";
+import type { AurotroneIdAuthority } from "./authority.js";
 
 type SignOutEffects = {
   captureConnections: (peerKeys: readonly string[]) => string[];
@@ -7,7 +7,7 @@ type SignOutEffects = {
 
 export async function signOutTunnelPeer(
   peerKey: string,
-  authority: OIdAuthority,
+  authority: AurotroneIdAuthority,
   effects: SignOutEffects | undefined,
   stateDir: string,
 ): Promise<boolean> {

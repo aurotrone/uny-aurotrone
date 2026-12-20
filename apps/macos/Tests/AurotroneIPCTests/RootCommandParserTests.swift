@@ -1,5 +1,5 @@
 import Testing
-@testable import OMacCLI
+@testable import AurotroneMacCLI
 
 struct RootCommandParserTests {
     @Test func `empty args resolve to app control`() {

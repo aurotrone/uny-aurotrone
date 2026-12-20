@@ -1,14 +1,14 @@
 import { PermissionFlagsBits } from "discord-api-types/v10";
-import type { AgentToolResult } from "o/plugin-sdk/agent-core";
-import type { ActionGate } from "o/plugin-sdk/channel-actions";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
+import type { ActionGate } from "aurotrone/plugin-sdk/channel-actions";
 import {
   jsonResult,
   readNonNegativeIntegerParam,
   readPositiveIntegerParam,
   readStringArrayParam,
   readStringParam,
-} from "o/plugin-sdk/channel-actions";
-import type { DiscordActionConfig, OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-actions";
+import type { DiscordActionConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { resolveDefaultDiscordAccountId } from "../accounts.js";
 import { isDiscordThreadChannelType } from "../channel-type.js";
 import { getGateway } from "../monitor/gateway-registry.js";
@@ -37,7 +37,7 @@ type GuildActionParams = {
   action: string;
   values: Record<string, unknown>;
   accountId?: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   callerSignal?: AbortSignal;
 };
 
@@ -271,7 +271,7 @@ export async function handleDiscordGuildAction(
   action: string,
   params: Record<string, unknown>,
   isActionEnabled: ActionGate<DiscordActionConfig>,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options?: DiscordMessagingActionOptions,
 ): Promise<AgentToolResult<unknown>> {
   const accountId = readStringParam(params, "accountId");

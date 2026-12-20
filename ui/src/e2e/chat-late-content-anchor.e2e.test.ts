@@ -79,7 +79,7 @@ suite.define(() => {
           expect(Math.abs(before - threadTop - 40)).toBeLessThan(2);
 
           held.release();
-          await page.locator("o-mermaid img").first().waitFor({ state: "attached" });
+          await page.locator("aurotrone-mermaid img").first().waitFor({ state: "attached" });
           await settle(thread);
           expect(await text.count()).toBe(1);
           expect(Math.abs((await text.boundingBox())!.y - before)).toBeLessThan(1);

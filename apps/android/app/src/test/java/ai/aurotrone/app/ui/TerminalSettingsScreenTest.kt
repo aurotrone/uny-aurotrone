@@ -1,4 +1,4 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -15,8 +15,8 @@ class TerminalSettingsScreenTest {
       listOf(
         "https://gateway.example.com:8443" to
           "https://gateway.example.com:8443/focus/terminal",
-        "https://gateway.example.com:8443/o/" to
-          "https://gateway.example.com:8443/o/focus/terminal",
+        "https://gateway.example.com:8443/aurotrone/" to
+          "https://gateway.example.com:8443/aurotrone/focus/terminal",
       )
 
     cases.forEach { (baseUrl, expected) ->

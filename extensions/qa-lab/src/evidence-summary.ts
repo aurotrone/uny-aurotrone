@@ -1,4 +1,4 @@
-import { normalizeSortedUniqueTrimmedStringList } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeSortedUniqueTrimmedStringList } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveQaEvidenceEnvironment } from "./evidence-environment.js";
 import {
   QA_EVIDENCE_SUMMARY_KIND,

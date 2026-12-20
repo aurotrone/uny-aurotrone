@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { clearHealthChecksForTest, getHealthCheck } from "../flows/health-check-registry.js";
 import { createPluginManifestRecordFixture } from "../plugins/plugin-metadata.test-support.js";
 import * as pluginRegistry from "../plugins/plugin-registry.js";
@@ -25,7 +25,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 it("keeps update lint advisory as a configured plugin disappears and recovers", async () => {
-  const root = tempDirs.make("o-lint-plugin-availability-");
+  const root = tempDirs.make("aurotrone-lint-plugin-availability-");
   const healthy = path.join(root, "healthy");
   const broken = path.join(root, "broken");
   for (const directory of [healthy, broken]) {
@@ -50,7 +50,7 @@ it("keeps update lint advisory as a configured plugin disappears and recovers", 
         });
       };\n`,
   );
-  const defaults: NonNullable<OConfig["agents"]>["defaults"] = {
+  const defaults: NonNullable<AurotroneConfig["agents"]>["defaults"] = {
     workspace: root,
     model: { primary: "openai/gpt-5.5" },
     models: { "openai/gpt-5.5": { agentRuntime: { id: "codex" } } },

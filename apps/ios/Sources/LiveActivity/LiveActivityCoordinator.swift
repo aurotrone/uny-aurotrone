@@ -1,8 +1,8 @@
 import Foundation
 import Observation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 
 /// Feeds the Live Activity from the app: the open chat's turn, its approval, voice chat, the
 /// connection and the agent's identity. No view owns this, because chat, Control and iPad can all
@@ -15,7 +15,7 @@ final class LiveActivityCoordinator {
     func start(appModel: NodeAppModel) {
         guard self.appModel == nil else { return }
         self.appModel = appModel
-        OActivityIntentRouter.handler = { [weak appModel] command in
+        AurotroneActivityIntentRouter.handler = { [weak appModel] command in
             guard let appModel else { return }
             await Self.perform(command, appModel: appModel)
         }
@@ -129,7 +129,7 @@ final class LiveActivityCoordinator {
 
     // MARK: - Buttons
 
-    static func perform(_ command: OActivityIntentRouter.Command, appModel: NodeAppModel) async {
+    static func perform(_ command: AurotroneActivityIntentRouter.Command, appModel: NodeAppModel) async {
         switch command {
         case let .approval(id, decision):
             guard let item = appModel.pendingExecApprovalInboxItems.first(where: {

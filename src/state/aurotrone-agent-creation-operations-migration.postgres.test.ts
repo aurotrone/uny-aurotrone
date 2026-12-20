@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { withEngineStoreAdmission } from "../infra/database-engine/admission-scope.js";
 import { createPostgresEngineTestFixture } from "../infra/database-engine/engine-store.test-support.js";
-import { agentEngineSchema } from "./o-agent-db-engine.js";
+import { agentEngineSchema } from "./aurotrone-agent-db-engine.js";
 
-const configured: unknown = getEnvironmentData("o.test.workboard.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 
@@ -59,7 +59,7 @@ describe.skipIf(!connection)("PostgreSQL creation receipt migration", () => {
       fixture.invalidate();
       const upgraded = fixture.open(target);
       expect(
-        upgraded.prepare("SELECT version FROM o_schema_meta WHERE store='agent'").get(),
+        upgraded.prepare("SELECT version FROM aurotrone_schema_meta WHERE store='agent'").get(),
       ).toEqual({ version: 40 });
       expect(upgraded.prepare("SELECT schema_version FROM schema_meta").get()).toEqual({
         schema_version: 40,

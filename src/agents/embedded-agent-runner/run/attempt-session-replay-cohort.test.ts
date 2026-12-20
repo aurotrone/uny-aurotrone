@@ -23,13 +23,13 @@ import type { ContextEngine } from "../../../context-engine/types.js";
 import type { Context } from "../../../llm/types.js";
 import { recordGatewaySessionRunFailure } from "../../../sessions/session-run-error.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { withOAgentDatabaseReadOnly } from "../../../state/o-agent-db-readonly.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../../state/aurotrone-agent-db-readonly.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "../../../state/o-agent-db.js";
-import { runOAgentWriteAdmission } from "../../../state/o-agent-write-admission.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "../../../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWriteAdmission } from "../../../state/aurotrone-agent-write-admission.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import {
   createTestAdmittedRunContext,
   withTestRunAdmission,
@@ -71,7 +71,7 @@ describe("transcript replay cohorts", () => {
         false,
         async (fixture) => {
           const readStoredBytes = () => {
-            const rows = withOAgentDatabaseReadOnly(
+            const rows = withAurotroneAgentDatabaseReadOnly(
               (database) =>
                 readTranscriptEventRows(database, fixture.target.sessionId).map(
                   (row) => row.eventJson,
@@ -111,12 +111,12 @@ describe("transcript replay cohorts", () => {
                 if (!selected) {
                   return readCohort(...args);
                 }
-                openOAgentDatabase(database);
+                openAurotroneAgentDatabase(database);
                 const entered = createDeferredCore();
                 const release = createDeferredCore();
                 const hydrated = createDeferredCore();
                 let writerSettled = false;
-                const writer = runOAgentWriteAdmission(database, async () => {
+                const writer = runAurotroneAgentWriteAdmission(database, async () => {
                   entered.resolve();
                   await release.promise;
                   writerSettled = true;
@@ -346,7 +346,7 @@ describe("transcript replay cohorts", () => {
                           ],
                           "toolUse",
                         ),
-                        { __o: { runId: fixture.attempt.runId } },
+                        { __aurotrone: { runId: fixture.attempt.runId } },
                       ),
                     );
                   } else {
@@ -719,7 +719,7 @@ describe("transcript replay cohorts", () => {
           const consume = vi.fn();
           const preparation = phase === "selected-initial" ? fixture.prepare() : undefined;
           const pending = preparation ?? admit!(consume);
-          let closing: ReturnType<typeof closeOAgentDatabaseByPathAsync> | undefined;
+          let closing: ReturnType<typeof closeAurotroneAgentDatabaseByPathAsync> | undefined;
           try {
             await awaitGateBeforeSettlement(
               validated.promise,
@@ -729,7 +729,7 @@ describe("transcript replay cohorts", () => {
             if (change === "rewrite") {
               expect(original.removeTrailingEntries(() => true)).toBeGreaterThan(0);
             } else if (change === "close") {
-              closing = closeOAgentDatabaseByPathAsync(fixture.target.storePath!);
+              closing = closeAurotroneAgentDatabaseByPathAsync(fixture.target.storePath!);
             } else {
               fixture.revoke();
             }
@@ -762,7 +762,7 @@ describe("transcript replay cohorts", () => {
 });
 
 it("preserves prompt and transcript bytes when the context engine needs no presence read", async () => {
-  await withOTestState({ label: "attempt-message-presence" }, async (state) => {
+  await withAurotroneTestState({ label: "attempt-message-presence" }, async (state) => {
     for (const shape of ["fresh", "resumed", "compacted", "long"]) {
       const scope = {
         agentId: "main",

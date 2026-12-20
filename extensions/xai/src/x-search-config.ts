@@ -1,6 +1,6 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveProviderWebSearchPluginConfig } from "o/plugin-sdk/provider-web-search-config-contract";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveProviderWebSearchPluginConfig } from "aurotrone/plugin-sdk/provider-web-search-config-contract";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 type JsonRecord = Record<string, unknown>;
 
@@ -10,7 +10,7 @@ function baseUrlFallback(config?: JsonRecord): JsonRecord | undefined {
     : undefined;
 }
 
-export function resolveEffectiveXSearchConfig(config?: OConfig): JsonRecord | undefined {
+export function resolveEffectiveXSearchConfig(config?: AurotroneConfig): JsonRecord | undefined {
   const pluginWebSearchBaseUrl = baseUrlFallback(
     resolveProviderWebSearchPluginConfig(config, "xai"),
   );
@@ -26,7 +26,7 @@ export function resolveEffectiveXSearchConfig(config?: OConfig): JsonRecord | un
 }
 
 export function setPluginXSearchConfigValue(
-  configTarget: OConfig,
+  configTarget: AurotroneConfig,
   key: string,
   value: unknown,
 ): void {

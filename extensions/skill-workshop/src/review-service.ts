@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { OPluginApi, PluginServiceSchedulerV1 } from "o/plugin-sdk/plugin-entry";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { AurotronePluginApi, PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   hasActiveSessionRuns,
   listWorkshopChanges,
-} from "o/plugin-sdk/skill-workshop-host-runtime";
+} from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
 import { resolveSkillWorkshopConfig } from "./config.js";
 import {
   createSkillExperienceReviewScheduler,
@@ -76,7 +76,7 @@ function stopSkillExperienceReview(params: {
   }
 }
 
-function scheduleDailyWorkshopMaintenance(config: OConfig, agentId: string): void {
+function scheduleDailyWorkshopMaintenance(config: AurotroneConfig, agentId: string): void {
   if (resolveSkillWorkshopConfig(config).autonomous.mode !== "auto") {
     return;
   }
@@ -99,7 +99,7 @@ function scheduleDailyWorkshopMaintenance(config: OConfig, agentId: string): voi
 }
 
 async function runDailyWorkshopMaintenance(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   nowMs: number,
   abortSignal: AbortSignal,
@@ -143,7 +143,7 @@ async function runDailyWorkshopMaintenance(
   }
 }
 
-export function registerSkillWorkshopReview(api: OPluginApi): void {
+export function registerSkillWorkshopReview(api: AurotronePluginApi): void {
   api.registerService({
     apiVersion: 2,
     id: "skill-workshop-maintenance",

@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect } from "vitest";
 import { listDirectoryTreeStrictSync } from "../infra/directory-walk.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 
 export function writeUnreadableNewerStateSchema(databasePath: string) {
   const { DatabaseSync } = requireNodeSqlite();

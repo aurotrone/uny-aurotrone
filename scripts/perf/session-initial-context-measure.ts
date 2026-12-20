@@ -60,7 +60,7 @@ assert(!tracing || values.mode === "cost", "Retention is not a promotion measure
 assert(global.gc, "--expose-gc is required for retention or post-capture release checks");
 const stateDir = process.env.AUROTRONE_STATE_DIR;
 assert(stateDir && path.isAbsolute(stateDir), "Set AUROTRONE_STATE_DIR to prepared synthetic state");
-const storePath = path.join(stateDir, "agents/main/agent/o-agent.sqlite");
+const storePath = path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite");
 assert(
   existsSync(storePath),
   "Prepared synthetic database is missing; this script never seeds fixtures",
@@ -96,8 +96,8 @@ const { SessionManager } = await import("../../src/agents/sessions/session-manag
 const sessionManagerReadInitialContext: typeof import("../../src/agents/sessions/session-manager-current-turn.js").sessionManagerReadInitialContext =
   (await import("../../src/agents/sessions/session-manager-current-turn.js"))
     .sessionManagerReadInitialContext;
-const { closeOAgentDatabaseByPathAsync } =
-  await import("../../src/state/o-agent-db.js");
+const { closeAurotroneAgentDatabaseByPathAsync } =
+  await import("../../src/state/aurotrone-agent-db.js");
 type Manager = Awaited<ReturnType<typeof SessionManager.openBoundedAsync>>;
 type Context = Awaited<ReturnType<Manager[typeof sessionManagerReadInitialContext]>>;
 type Root = { manager: Manager; context?: Context };
@@ -430,5 +430,5 @@ try {
   await writeFile(output, `${JSON.stringify(result, null, 2)}\n`, { flag: "wx" });
   console.log(JSON.stringify(result));
 } finally {
-  await closeOAgentDatabaseByPathAsync(storePath, target.agentId);
+  await closeAurotroneAgentDatabaseByPathAsync(storePath, target.agentId);
 }

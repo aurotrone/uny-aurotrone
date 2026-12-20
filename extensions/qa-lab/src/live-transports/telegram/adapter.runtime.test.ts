@@ -272,7 +272,7 @@ it("maps, filters, edits, and resets native messages under lease health", async 
   expect(sutConfig(adapter)?.apiRoot).toBe("http://127.0.0.1:3210");
   expect(mocks.proxyDrainUpdates).toHaveBeenCalledWith("sut-token");
   const sent = await adapter.sendInbound(
-    inbound("logical-room", "@o reply exactly: QA-MARKER", { senderId: "driver" }),
+    inbound("logical-room", "@aurotrone reply exactly: QA-MARKER", { senderId: "driver" }),
   );
   expect(mocks.userbotSend).toHaveBeenCalledWith({
     text: "@sut_bot reply exactly: QA-MARKER",
@@ -463,7 +463,7 @@ it("uses local Telegram.app participants without acquiring a shared credential",
     expect(sutConfig(adapter)).not.toHaveProperty("apiRoot");
 
     const sent = await adapter.sendInbound(
-      inbound("forum", "@o Reply exactly: synthetic-marker", {
+      inbound("forum", "@aurotrone Reply exactly: synthetic-marker", {
         senderId: "second",
         threadId: "42",
       }),

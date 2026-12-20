@@ -3,14 +3,14 @@ import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { isSqliteSchemaVersionError } from "../../../infra/sqlite-user-version.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../../state/o-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../../state/aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
 import { collectLegacyCronStoreHealthFindings, maybeRepairLegacyCronStore } from "./index.js";
 import {
   applyLegacyCronStoreRepair,
@@ -33,8 +33,8 @@ const futureSchemaSql = `
 afterEach(async () => {
   fixtureDatabase?.close();
   fixtureDatabase = undefined;
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
   if (tempRoot) {
     await fs.rm(tempRoot, { recursive: true, force: true });
@@ -49,20 +49,20 @@ async function writeFutureSchema(databasePath: string): Promise<void> {
 }
 
 async function createFixture(futureSchema = true) {
-  tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-doctor-cron-schema-"));
+  tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-doctor-cron-schema-"));
   vi.stubEnv("AUROTRONE_STATE_DIR", tempRoot);
   const storePath = path.join(tempRoot, "cron", "jobs.json");
   const quarantinePath = path.join(tempRoot, "cron", "jobs-quarantine.json");
   await fs.mkdir(path.dirname(storePath), { recursive: true });
   await fs.writeFile(quarantinePath, JSON.stringify({ version: 1, jobs: [] }), "utf8");
 
-  const databasePath = resolveOStateSqlitePath();
+  const databasePath = resolveAurotroneStateSqlitePath();
   if (futureSchema) {
     await writeFutureSchema(databasePath);
   }
 
   return {
-    cfg: { cron: { store: storePath } } as OConfig,
+    cfg: { cron: { store: storePath } } as AurotroneConfig,
     databasePath,
     storePath,
     quarantinePath,
@@ -93,7 +93,7 @@ async function expectSchemaRefusalWithoutMutation(
   await expect(snapshotFixture(fixture)).resolves.toEqual(before);
 }
 
-const entrypoints: Record<string, (cfg: OConfig) => Promise<unknown>> = {
+const entrypoints: Record<string, (cfg: AurotroneConfig) => Promise<unknown>> = {
   health: (cfg) => collectLegacyCronStoreHealthFindings({ cfg }),
   interactive: (cfg) =>
     maybeRepairLegacyCronStore({ cfg, options: {}, prompter: { confirm: vi.fn() } }),
@@ -142,8 +142,8 @@ it("fails closed if the schema advances between inspection and repair", async ()
   const fixture = await createFixture(false);
   const state = await loadLegacyCronRepairState({ cfg: fixture.cfg });
   expect(state).not.toBeNull();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   await writeFutureSchema(fixture.databasePath);
 
   await expectSchemaRefusalWithoutMutation(fixture, () =>

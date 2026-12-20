@@ -15,7 +15,7 @@ import { resolveConfigWriteFollowUp } from "../config/runtime-snapshot.js";
 import type { RuntimeConfigSnapshotRefreshOptions } from "../config/runtime-snapshot.js";
 import { getRuntimeConfigWriteApplication } from "../config/runtime-write-application.js";
 import { createConfigSource, configSourceSnapshotsMatch } from "../config/source.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayScheduledJob } from "../infra/gateway-scheduler.js";
 import { loadInstalledPluginIndexInstallRecords } from "../plugins/installed-plugin-index-records.js";
 import { artifactKey } from "../plugins/installs.js";
@@ -31,7 +31,7 @@ import {
   runOutsidePluginLifecycleLease,
   withPluginLifecycleLeaseAsync,
 } from "../plugins/plugin-lifecycle-lease.js";
-import { OStateLeaseAcquisitionError } from "../state/o-state-lease-error.js";
+import { AurotroneStateLeaseAcquisitionError } from "../state/aurotrone-state-lease-error.js";
 import { createConfigAppliedRevisionTracker } from "./config-applied-revision.js";
 import { diffConfigPaths } from "./config-diff.js";
 import {
@@ -105,9 +105,9 @@ export function startGatewayConfigReloader(
   let lastObservedRawHash = opts.initialSnapshotRawHash;
   let currentFingerprintedAuthoredConfig: unknown;
   let currentRuntimeEnvSourceConfig = initialSourceConfig;
-  let currentReapplyRuntimeOverlays = (config: OConfig) => config;
+  let currentReapplyRuntimeOverlays = (config: AurotroneConfig) => config;
   let currentRuntimeRefresh: RuntimeConfigSnapshotRefreshOptions | undefined;
-  const resolveSettings = (config: OConfig) =>
+  const resolveSettings = (config: AurotroneConfig) =>
     resolveGatewayReloadSettings(config, opts.testDebounceMs);
   let settings = resolveSettings(currentConfig);
   let reloadJob: GatewayScheduledJob | null = null;
@@ -157,8 +157,8 @@ export function startGatewayConfigReloader(
   let lastSourceOnly:
     | {
         hash: string | null;
-        config: OConfig;
-        sourceConfig: OConfig;
+        config: AurotroneConfig;
+        sourceConfig: AurotroneConfig;
         reapplyRuntimeOverlays: GatewayConfigReloadTransactionOwnership["reapplyRuntimeOverlays"];
         runtimeRefresh?: RuntimeConfigSnapshotRefreshOptions;
       }
@@ -276,7 +276,7 @@ export function startGatewayConfigReloader(
       );
     };
     let observedInstallRecords: PluginInstallRecords | undefined;
-    let committedRuntimeConfig: OConfig | null = null;
+    let committedRuntimeConfig: AurotroneConfig | null = null;
     const isCurrent = () => {
       if (stopped) {
         return false;
@@ -377,7 +377,7 @@ export function startGatewayConfigReloader(
       publishedRuntimeEnv?.commit();
       publishedRuntimeEnv = undefined;
     };
-    const publishRuntimeBaseline = (config: OConfig, next = resolveSettings(config)) => {
+    const publishRuntimeBaseline = (config: AurotroneConfig, next = resolveSettings(config)) => {
       currentConfig = config;
       currentCompareConfig = nextCompareConfig;
       currentRuntimeEnvSourceConfig = nextSourceConfig;
@@ -945,7 +945,7 @@ export function startGatewayConfigReloader(
       if (
         !enteredReload &&
         leaseRetryDelayMs < LEASE_RETRY_MAX_DELAY_MS &&
-        error instanceof OStateLeaseAcquisitionError &&
+        error instanceof AurotroneStateLeaseAcquisitionError &&
         error.outcome.kind === "store-unavailable" &&
         (error.outcome.reason === "lifecycle-busy" || error.outcome.reason === "sqlite-busy")
       ) {

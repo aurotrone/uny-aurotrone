@@ -85,7 +85,7 @@ plugins from plugins you install separately:
 
 ### Realtime transcription
 
-<!-- o-plugin-inventory:realtime-transcription-start -->
+<!-- aurotrone-plugin-inventory:realtime-transcription-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
@@ -100,11 +100,11 @@ These repository plugins serve realtime transcription, and availability on your 
 | `openai`     | [openai](/plugins/reference/openai)         | Included in Aurotrone                                          |
 | `xai`        | [xai](/plugins/reference/xai)               | Included in Aurotrone                                          |
 
-<!-- o-plugin-inventory:realtime-transcription-end -->
+<!-- aurotrone-plugin-inventory:realtime-transcription-end -->
 
 ### Realtime voice
 
-<!-- o-plugin-inventory:realtime-voice-start -->
+<!-- aurotrone-plugin-inventory:realtime-voice-start -->
 
 <!-- Generated from plugin manifests. Run `pnpm plugins:inventory:gen` to rebuild. -->
 
@@ -119,7 +119,7 @@ These repository plugins serve realtime voice, and availability on your host dep
 | `xai`                | [xai](/plugins/reference/xai)       | Included in Aurotrone |
 | `xai-realtime-voice` | [xai](/plugins/reference/xai)       | Included in Aurotrone |
 
-<!-- o-plugin-inventory:realtime-voice-end -->
+<!-- aurotrone-plugin-inventory:realtime-voice-end -->
 
 Realtime voice means provider-native bidirectional audio for Talk `realtime` mode.
 Realtime transcription is one-way audio-to-text, including Voice Call streaming STT.

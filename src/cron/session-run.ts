@@ -6,7 +6,7 @@ import {
 } from "../auto-reply/reply/session-event-handoff.js";
 import { getLoadedChannelPluginForRead } from "../channels/plugins/registry-loaded.js";
 import { getRuntimeConfig } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isOperatorAuthorityUnavailable } from "../infra/operator-authority-error.js";
 import { GatewayDispatchUnavailableError } from "../infra/restart-recovery-errors.js";
 import { scheduledNoticeBatches, scheduledNoticePreparations } from "../infra/scheduled-notice.js";
@@ -60,7 +60,7 @@ function sameDeliveryThread(
 
 export async function runCronSessionTurn(
   params: Parameters<SessionRun>[0] & {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     agentId: string;
     sessionKey: string;
     cronStorePath?: string;
@@ -173,7 +173,7 @@ export async function runCronSessionTurn(
         ? delivery.resolvedDelivery
         : undefined
       : params.deliveryContext;
-    let checkedDeliveryConfig: OConfig | undefined;
+    let checkedDeliveryConfig: AurotroneConfig | undefined;
     const assertDeliveryCurrent = () => {
       if (checkedDeliveryConfig && checkedDeliveryConfig !== getRuntimeConfig()) {
         throw new Error("Automation delivery policy changed before send");

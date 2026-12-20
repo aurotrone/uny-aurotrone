@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, vi } from "vitest";
-import type { OStateDatabaseAsyncResource } from "./o-state-db-async-lifecycle.js";
+import type { AurotroneStateDatabaseAsyncResource } from "./aurotrone-state-db-async-lifecycle.js";
 
 const leaseMocks = vi.hoisted(() => ({
-  registerResource: vi.fn<(resource: OStateDatabaseAsyncResource) => () => void>(),
+  registerResource: vi.fn<(resource: AurotroneStateDatabaseAsyncResource) => () => void>(),
   isWriteContention: vi.fn<(_error: unknown) => boolean>(() => false),
   forbidden: vi.fn(() => {
     throw new Error("Controlled lease test reached native storage, identity lookup, or transport");
@@ -10,28 +10,28 @@ const leaseMocks = vi.hoisted(() => ({
 }));
 export { leaseMocks };
 // mock-isolation: Track resource ownership without opening a native database cache.
-vi.mock("./o-state-db-cache.js", () => ({
-  registerOStateDatabaseAsyncResource: leaseMocks.registerResource,
+vi.mock("./aurotrone-state-db-cache.js", () => ({
+  registerAurotroneStateDatabaseAsyncResource: leaseMocks.registerResource,
 }));
 // mock-isolation: Controlled lease tests must not register real process-exit handlers.
-vi.mock("./o-state-lease-process-exit.js", () => ({
+vi.mock("./aurotrone-state-lease-process-exit.js", () => ({
   registerProcessExitLeaseCleanup: () => () => {},
 }));
 // mock-isolation: Native storage is forbidden; the fixture drives lease outcomes explicitly.
-vi.mock("./o-state-lease-storage.js", () => ({
+vi.mock("./aurotrone-state-lease-storage.js", () => ({
   STATE_LEASE_WRITE_BACKOFF: { initialMs: 25, maxMs: 250, factor: 1.5, jitter: 0.25 },
-  createOStateLeaseLostErrorFromDatabase: leaseMocks.forbidden,
-  isOStateLeaseWriteContention: leaseMocks.isWriteContention,
-  releaseOStateLeaseBestEffort: async (_params: unknown, execute?: () => Promise<void>) =>
+  createAurotroneStateLeaseLostErrorFromDatabase: leaseMocks.forbidden,
+  isAurotroneStateLeaseWriteContention: leaseMocks.isWriteContention,
+  releaseAurotroneStateLeaseBestEffort: async (_params: unknown, execute?: () => Promise<void>) =>
     execute?.(),
   resolveLeaseDatabasePath: leaseMocks.forbidden,
-  renewOStateLease: leaseMocks.forbidden,
-  verifyOStateLeaseOwnership: leaseMocks.forbidden,
-  releaseOStateLease: leaseMocks.forbidden,
+  renewAurotroneStateLease: leaseMocks.forbidden,
+  verifyAurotroneStateLeaseOwnership: leaseMocks.forbidden,
+  releaseAurotroneStateLease: leaseMocks.forbidden,
 }));
 // mock-isolation: Reject unexpected native database reads from the controlled lease owner.
-vi.mock("./o-state-db-readonly.js", () => ({
-  withExistingOStateDatabaseArtifactPreservingReadOnly: leaseMocks.forbidden,
+vi.mock("./aurotrone-state-db-readonly.js", () => ({
+  withExistingAurotroneStateDatabaseArtifactPreservingReadOnly: leaseMocks.forbidden,
 }));
 vi.mock("../infra/sqlite-worker-identity.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/sqlite-worker-identity.js")>()),

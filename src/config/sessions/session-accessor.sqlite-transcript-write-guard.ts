@@ -1,6 +1,6 @@
 import { redactIdentifier } from "@aurotrone/normalization-core/node-crypto";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type {
   SessionTranscriptWriteScope,
   TranscriptAppendRefusal,
@@ -50,7 +50,7 @@ export function resolveTranscriptAppendRefusal(
 }
 
 export function assertLockedTranscriptWriteAllowed(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   resolved: ResolvedTranscriptScope,
   scope: SessionTranscriptWriteScope,
 ): Pick<InternalSessionEntry, "sessionId" | "lifecycleRevision"> | undefined {

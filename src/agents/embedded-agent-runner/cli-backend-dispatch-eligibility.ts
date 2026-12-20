@@ -1,5 +1,5 @@
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveRuntimeCliBackends } from "../../plugins/cli-backends.runtime.js";
 import type { AuthProfileStore } from "../auth-profiles/types.js";
 import {
@@ -15,7 +15,7 @@ type EmbeddedCliBackendDispatchEligibilityParams = {
   model?: string;
   agentId?: string;
   authProfileId?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
   preparedAuthStore?: AuthProfileStore;

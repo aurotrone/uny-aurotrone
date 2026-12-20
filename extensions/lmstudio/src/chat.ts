@@ -1,19 +1,19 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
 import {
   resolveOpenAIRequestReasoning,
   streamSimple,
   type Context,
   type Model,
-} from "o/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createPlainTextToolCallCompatWrapper,
   resolveOpenAICompletionsResponseFormat,
   streamWithPayloadPatch,
   wrapProviderPayloadHook,
-} from "o/plugin-sdk/provider-stream-shared";
-import { stripUnsupportedSchemaKeywords } from "o/plugin-sdk/provider-tools";
-import { asRecord, filterStringEntries } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-stream-shared";
+import { stripUnsupportedSchemaKeywords } from "aurotrone/plugin-sdk/provider-tools";
+import { asRecord, filterStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveLmstudioInferenceBase, resolveLmstudioServerBase } from "./models.js";
 
 export type LmstudioStreamOptions = NonNullable<Parameters<StreamFn>[2]> & {

@@ -3,7 +3,7 @@ import {
   normalizeOptionalString,
 } from "@aurotrone/normalization-core/string-coerce";
 import type { ChannelModelByChannelConfig } from "../config/types.channels.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   parseRawSessionConversationRef,
   parseThreadSessionSuffix,
@@ -30,7 +30,7 @@ type ChannelModelOverride = {
 };
 
 type ChannelModelOverrideParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel?: string | null;
   groupId?: string | null;
   groupChatType?: string | null;

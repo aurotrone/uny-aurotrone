@@ -58,7 +58,7 @@ struct RootSidebarSessionSkeleton: View {
     private func row(_ width: CGFloat) -> some View {
         // A blank title in the title's font gives the bar the row's real line box and baseline.
         Text(verbatim: " ")
-            .font(OType.subheadMedium)
+            .font(AurotroneType.subheadMedium)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .overlay(alignment: Alignment(horizontal: .leading, vertical: .firstTextBaseline)) {
                 RoundedRectangle(cornerRadius: self.capHeight / 2.5, style: .continuous)

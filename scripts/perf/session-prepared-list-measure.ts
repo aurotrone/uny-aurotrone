@@ -14,7 +14,7 @@ import { getHeapSpaceStatistics, getHeapStatistics } from "node:v8";
 import type { SessionsListParams } from "../../packages/gateway-protocol/src/index.js";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.js";
 import type { SubagentRunRecord } from "../../src/agents/subagents/registry/subagent-registry.types.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { GatewayClient } from "../../src/gateway/server-methods/types.js";
 import type { SessionListDiagnostics } from "../../src/gateway/session-list-diagnostics.types.js";
 import type {
@@ -205,7 +205,7 @@ const fixture = values["reuse-fixture"]
       transcriptMiB: 0,
     });
 process.env = { ...fixture.env };
-const cfg: OConfig = JSON.parse(readFileSync(process.env.AUROTRONE_CONFIG_PATH!, "utf8"));
+const cfg: AurotroneConfig = JSON.parse(readFileSync(process.env.AUROTRONE_CONFIG_PATH!, "utf8"));
 const siblings = Array.from(
   { length: agents - 1 },
   (_, index) =>
@@ -245,8 +245,8 @@ const [
   import("../../src/gateway/session-projection-work.js"),
   import("../../src/plugins/runtime.js"),
   import("../../src/plugins/registry-empty.js"),
-  import("../../src/state/o-agent-db.js"),
-  import("../../src/state/o-state-db.js"),
+  import("../../src/state/aurotrone-agent-db.js"),
+  import("../../src/state/aurotrone-state-db.js"),
   import("../../src/infra/gateway-work-metrics.js"),
 ]);
 const { filterSessionEntries } = await import("../../src/gateway/session-list-filters.js");
@@ -294,7 +294,7 @@ if (siblingSessions && !values["reuse-fixture"]) {
   const { writeSessionEntry } =
     await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
   for (const agentId of siblings) {
-    agentDb.runOAgentWriteTransaction(
+    agentDb.runAurotroneAgentWriteTransaction(
       (database) => {
         for (let index = 0; index < siblingSessions; index++) {
           writeSessionEntry(database, `agent:${agentId}:dashboard:fixture-${index}`, {
@@ -315,7 +315,7 @@ if (archivedSessions !== undefined && !values["reuse-fixture"]) {
     await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
   let index = 0;
   for (const agentId of ["main", ...siblings]) {
-    agentDb.runOAgentWriteTransaction(
+    agentDb.runAurotroneAgentWriteTransaction(
       (database) => {
         for (const [key, entry] of Object.entries(readSessionEntryStore(database))) {
           const archived =
@@ -337,7 +337,7 @@ if (values["search-fts"] && !values["reuse-fixture"]) {
   const { appendTranscriptMessage } =
     await import("../../src/config/sessions/session-accessor.sqlite-transcript-write.js");
   for (const agentId of ["main", ...siblings]) {
-    const entries = agentDb.runOAgentWriteTransaction(
+    const entries = agentDb.runAurotroneAgentWriteTransaction(
       (database) => Object.entries(readSessionEntryStore(database)),
       { agentId },
     );
@@ -383,7 +383,7 @@ const viewer: GatewayClient | undefined =
           minProtocol: PROTOCOL_VERSION,
           maxProtocol: PROTOCOL_VERSION,
           client: {
-            id: "o-control-ui",
+            id: "aurotrone-control-ui",
             version: "bench",
             platform: "bench",
             mode: "webchat",
@@ -636,9 +636,9 @@ try {
   if (values["search-discovery"] || values["runtime-auth-snapshots"]) {
     const { acquireGatewayStateOwner } = await import("../../src/infra/gateway-state-owner.js");
     const { defaultPayload } = await import("../../src/infra/gateway-state-owner-record.js");
-    const { resolveOStateSqlitePath } =
-      await import("../../src/state/o-state-db.paths.js");
-    const databasePath = resolveOStateSqlitePath();
+    const { resolveAurotroneStateSqlitePath } =
+      await import("../../src/state/aurotrone-state-db.paths.js");
+    const databasePath = resolveAurotroneStateSqlitePath();
     stateOwner = acquireGatewayStateOwner({
       databasePath,
       payload: { ...defaultPayload(databasePath), role: "gateway" },
@@ -652,7 +652,7 @@ try {
     const { buildAcpDatabaseSessionKey } =
       await import("../../src/acp/runtime/session-meta-keys.js");
     const entries = projection.selectEntries().toSorted((a, b) => a.key.localeCompare(b.key));
-    stateDb.runOStateWriteTransaction((database) => {
+    stateDb.runAurotroneStateWriteTransaction((database) => {
       for (const [index, row] of entries.entries()) {
         if (index % 3 || !row.entry) {
           continue;
@@ -1544,8 +1544,8 @@ try {
   }
   config.clearRuntimeConfigSnapshot();
   try {
-    await agentDb.closeOAgentDatabasesAsync();
-    await stateDb.closeOStateDatabaseAsync();
+    await agentDb.closeAurotroneAgentDatabasesAsync();
+    await stateDb.closeAurotroneStateDatabaseAsync();
   } finally {
     stateOwner?.release();
   }

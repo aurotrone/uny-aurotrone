@@ -4,7 +4,7 @@ import { registerAgentHarness } from "../agents/harness/registry.js";
 import { notifyPreparedModelRuntimePublication } from "../agents/prepared-model-runtime.publication-events.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import { filterSessionEntries } from "./session-list-filters.js";
@@ -17,7 +17,7 @@ import * as sessionModels from "./session-utils-model.js";
 it("projects thinking only for selected rows across repeated session lists", async () => {
   await withPluginRuntimeRegistryScope(createEmptyPluginRegistry(), () =>
     withSessionRowProjectionState(async (create) => {
-      let cfg: OConfig = { agents: { defaults: { model: "fixture/first" } } };
+      let cfg: AurotroneConfig = { agents: { defaults: { model: "fixture/first" } } };
       setRuntimeConfigSnapshot(cfg);
       const key = "agent:main:archived-0";
       const entry = { archivedAt: 1, updatedAt: 2, thinkingLevel: "low" };
@@ -90,7 +90,7 @@ it("projects thinking only for selected rows across repeated session lists", asy
 it("shares runtime decisions while projecting a cold page in one materialization slice", async () => {
   await withPluginRuntimeRegistryScope(createEmptyPluginRegistry(), () =>
     withSessionRowProjectionState(async (create) => {
-      const cfg: OConfig = { agents: { defaults: { model: "fixture/first" } } };
+      const cfg: AurotroneConfig = { agents: { defaults: { model: "fixture/first" } } };
       setRuntimeConfigSnapshot(cfg);
       const queries = Array.from({ length: 12 }, (_, index) => ({
         agentId: "main",
@@ -133,7 +133,7 @@ it("resolves cold search runtimes per agent and selection, observing later runti
         "fixture/first": { agentRuntime: { id: first } },
         "fixture/second": { agentRuntime: { id: second } },
       });
-      let cfg: OConfig = {
+      let cfg: AurotroneConfig = {
         agents: {
           defaults: { model: "fixture/first" },
           entries: {
@@ -215,7 +215,7 @@ it("resolves cold search runtimes per agent and selection, observing later runti
 it("deduplicates cold search model facts per distinct signature while preserving parent inheritance", async () => {
   await withPluginRuntimeRegistryScope(createEmptyPluginRegistry(), () =>
     withSessionRowProjectionState(async (create) => {
-      const cfg: OConfig = { agents: { defaults: { model: "fixture/first" } } };
+      const cfg: AurotroneConfig = { agents: { defaults: { model: "fixture/first" } } };
       setRuntimeConfigSnapshot(cfg);
       for (let index = 0; index < 20; index++) {
         writeRow(`agent:main:default-${index}`, { archivedAt: 1 });

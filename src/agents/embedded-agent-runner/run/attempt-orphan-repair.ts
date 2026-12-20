@@ -103,7 +103,7 @@ export function resolveOrphanRepairPlan(params: {
   if (
     !candidate ||
     !isUserSessionMessageEntry(candidate.messageEntry) ||
-    candidate.messageEntry.message["__o"]?.humanAddressed === true ||
+    candidate.messageEntry.message["__aurotrone"]?.humanAddressed === true ||
     !params.sessionManager.hasLoadedTranscriptTail(
       candidate.messageEntry.id,
       candidate.messageEntry.parentId,

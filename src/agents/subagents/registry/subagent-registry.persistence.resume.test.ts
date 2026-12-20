@@ -30,8 +30,8 @@ let callGatewayModule: typeof import("../../../gateway/call.js");
 let agentEventsModule: typeof import("../../../infra/agent-events.js");
 let registryConfigModule: typeof import("../../../config/config.js");
 let registrySessionCleanupModule: typeof import("../../../test-utils/session-state-cleanup.js");
-let registryAgentDbTestModule: typeof import("../../../state/o-agent-db.test-support.js");
-let registryStateDbModule: typeof import("../../../state/o-state-db.js");
+let registryAgentDbTestModule: typeof import("../../../state/aurotrone-agent-db.test-support.js");
+let registryStateDbModule: typeof import("../../../state/aurotrone-state-db.js");
 let observeRootWork: typeof import("./subagent-registry.browser-cleanup.test-support.js").observeRootWork;
 let settleOwnedWork: ReturnType<typeof observeRootWork> | undefined;
 
@@ -43,9 +43,9 @@ describe("subagent registry metadata hydration", () => {
     mod = await import("./subagent-registry.test-helpers.js");
     callGatewayModule = await import("../../../gateway/call.js");
     agentEventsModule = await import("../../../infra/agent-events.js");
-    registryStateDbModule = await import("../../../state/o-state-db.js");
+    registryStateDbModule = await import("../../../state/aurotrone-state-db.js");
     registryConfigModule = await import("../../../config/config.js");
-    registryAgentDbTestModule = await import("../../../state/o-agent-db.test-support.js");
+    registryAgentDbTestModule = await import("../../../state/aurotrone-agent-db.test-support.js");
     registrySessionCleanupModule = await import("../../../test-utils/session-state-cleanup.js");
     ({ observeRootWork } = await import("./subagent-registry.browser-cleanup.test-support.js"));
   });
@@ -74,7 +74,7 @@ describe("subagent registry metadata hydration", () => {
   });
 
   const withRegistryState = <T>(run: (stateDir: string) => Promise<T>) => {
-    const stateDir = tempDirs.make("o-subagent-");
+    const stateDir = tempDirs.make("aurotrone-subagent-");
     return withSubagentRegistryPersistenceState(
       {
         stateDir,
@@ -84,8 +84,8 @@ describe("subagent registry metadata hydration", () => {
           closeSubagentPersistenceFixtureDatabases({
             stateDir,
             cleanupSessionState: registrySessionCleanupModule.cleanupSessionStateForTest,
-            listAgentDatabases: registryAgentDbTestModule.listOAgentDatabasesForTest,
-            closeStateDatabase: registryStateDbModule.closeOStateDatabaseForTest,
+            listAgentDatabases: registryAgentDbTestModule.listAurotroneAgentDatabasesForTest,
+            closeStateDatabase: registryStateDbModule.closeAurotroneStateDatabaseForTest,
           }),
       },
       () => run(stateDir),

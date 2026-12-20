@@ -3,19 +3,19 @@ import { sqlPublicationAnchor } from "../infra/sql-connection.js";
 import { isTerminalSqliteIntegrityError } from "../infra/sqlite-integrity.js";
 import { stageSqliteTransactionState } from "../infra/sqlite-post-commit.js";
 import { isSqliteSchemaVersionError } from "../infra/sqlite-user-version.js";
-import { readTrackedStateDatabaseIdentity } from "../state/o-state-db-handle.js";
-import { withExistingOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
-import { hasOStateTablesBeyondStartupCheckpoint } from "../state/o-state-db-schema-helpers.js";
+import { readTrackedStateDatabaseIdentity } from "../state/aurotrone-state-db-handle.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import { hasAurotroneStateTablesBeyondStartupCheckpoint } from "../state/aurotrone-state-db-schema-helpers.js";
 import {
-  isOStateDatabaseOpen,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "../state/o-state-db.js";
+  isAurotroneStateDatabaseOpen,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db.js";
 import {
   resolveDatabasePath,
-  resolveOStateSqlitePath,
-} from "../state/o-state-db.paths.js";
+  resolveAurotroneStateSqlitePath,
+} from "../state/aurotrone-state-db.paths.js";
 import { beginPluginStatePublication } from "./plugin-state-publication.js";
 import { createPluginStateError, type PluginStateDatabase } from "./plugin-state-store.kernel.js";
 import {
@@ -28,7 +28,7 @@ export function wrapPluginStateError(
   operation: PluginStateStoreOperation,
   fallbackCode: PluginStateStoreErrorCode,
   message: string,
-  pathname = resolveOStateSqlitePath(process.env),
+  pathname = resolveAurotroneStateSqlitePath(process.env),
 ): PluginStateStoreError {
   if (error instanceof PluginStateStoreError) {
     return error;
@@ -54,12 +54,12 @@ export function wrapPluginStateError(
 
 function openPluginStateDatabase(
   operation: PluginStateStoreOperation = "open",
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): PluginStateDatabase {
   const env = options.env ?? process.env;
-  const pathname = resolveOStateSqlitePath(env);
+  const pathname = resolveAurotroneStateSqlitePath(env);
   try {
-    return openOStateDatabase(options);
+    return openAurotroneStateDatabase(options);
   } catch (error) {
     throw wrapPluginStateError(
       error,
@@ -84,18 +84,18 @@ export function isMissingPluginStateTableError(error: unknown): boolean {
 export function withPluginStateDatabaseReadOnly<T>(
   operationName: PluginStateStoreOperation,
   operation: (store: PluginStateDatabase) => T,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): T | undefined {
   const pathname = resolveDatabasePath(options);
   let operationStarted = false;
   try {
-    return withExistingOStateDatabaseReadOnly(({ db, path }) => {
+    return withExistingAurotroneStateDatabaseReadOnly(({ db, path }) => {
       operationStarted = true;
       try {
         return operation({ db, path });
       } catch (error) {
         if (isMissingPluginStateTableError(error)) {
-          if (!hasOStateTablesBeyondStartupCheckpoint(db)) {
+          if (!hasAurotroneStateTablesBeyondStartupCheckpoint(db)) {
             return undefined;
           }
         }
@@ -118,12 +118,12 @@ export function withPluginStateDatabaseReadOnly<T>(
 export function runWriteTransaction<T>(
   operation: PluginStateStoreOperation,
   write: (store: PluginStateDatabase) => T,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): T {
-  if (!isOStateDatabaseOpen(resolveOStateSqlitePath(options.env ?? process.env))) {
+  if (!isAurotroneStateDatabaseOpen(resolveAurotroneStateSqlitePath(options.env ?? process.env))) {
     openPluginStateDatabase(operation, options);
   }
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     (store) => {
       const identity = readTrackedStateDatabaseIdentity(sqlPublicationAnchor(store.db))?.key;
       if (!identity) {

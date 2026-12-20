@@ -152,11 +152,11 @@ export async function runOpenAiCompatibleAgentCommand(params: {
   const client = createSyntheticPluginRuntimeClient({
     authenticatedUserProfile: params.requestAuth.authenticatedUserProfile,
     operatorRoleActor: params.requestAuth.operatorRoleActor,
-    oIdPrincipal: params.requestAuth.oIdPrincipal,
+    aurotroneIdPrincipal: params.requestAuth.aurotroneIdPrincipal,
     scopes: [...params.operatorScopes],
   });
   const requiresOperatorContext = Boolean(
-    params.requestAuth.authenticatedUserProfile || params.requestAuth.oIdPrincipal,
+    params.requestAuth.authenticatedUserProfile || params.requestAuth.aurotroneIdPrincipal,
   );
   const gatewayContext = requiresOperatorContext ? params.resolveGatewayContext?.() : undefined;
   if (requiresOperatorContext && !gatewayContext) {

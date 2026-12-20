@@ -8,7 +8,7 @@ import {
 import { resolveWorkspaceStateIdentity } from "../agents/workspace-state-identity.js";
 import { readWorkspaceStateSnapshot } from "../agents/workspace-state-store.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../plugins/legacy-session-surfaces.types.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import { autoMigrateLegacyState } from "./state-migrations.doctor.js";
 import { readReceipt } from "./state-migrations.workspace-setup-receipts.js";
 import { useWorkspaceMigrationTestFixture } from "./state-migrations.workspace-setup.test-support.js";
@@ -42,7 +42,7 @@ describe("Doctor workspace move ordering", () => {
       setupCompletedAt: "2026-07-15T10:01:00.000Z",
     };
     const raw = JSON.stringify(milestones);
-    const sourceName = "o-workspace-state.json";
+    const sourceName = "aurotrone-workspace-state.json";
     fs.writeFileSync(path.join(context.workspaceDir, sourceName), raw);
     const source = (await detect(configured)).sources.find((entry) => entry.kind === "setup")!;
     expect((await migrate(configured)).warnings).toEqual([]);
@@ -89,7 +89,7 @@ describe("Doctor workspace move ordering", () => {
         )?.removedSource,
       ).toBe(true);
     } finally {
-      closeOAgentDatabasesForTest();
+      closeAurotroneAgentDatabasesForTest();
     }
   });
 });

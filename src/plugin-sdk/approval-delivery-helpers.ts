@@ -26,7 +26,7 @@ import {
   type NativeApprovalTarget,
 } from "./approval-native-helpers.js";
 import type { ChannelApprovalCapability } from "./channel-contract.js";
-import type { OConfig } from "./config-contracts.js";
+import type { AurotroneConfig } from "./config-contracts.js";
 import { normalizeMessageChannel } from "./routing.js";
 import { normalizeOptionalString } from "./string-coerce-runtime.js";
 
@@ -105,16 +105,16 @@ type ApproverRestrictedNativeApprovalRoutedParams = {
 
 type StandardNativeApprovalRoutingParams = {
   defaultForwardingMode: "session" | "targets" | "both";
-  isTransportEnabled: (params: { cfg: OConfig; accountId?: string | null }) => boolean;
-  listAccountIds: (cfg: OConfig) => readonly string[];
-  resolveDefaultAccountId: (cfg: OConfig) => string;
+  isTransportEnabled: (params: { cfg: AurotroneConfig; accountId?: string | null }) => boolean;
+  listAccountIds: (cfg: AurotroneConfig) => readonly string[];
+  resolveDefaultAccountId: (cfg: AurotroneConfig) => string;
   normalizeTo: (to: string) => string | null | undefined;
   resolveApprovers: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
   }) => readonly string[];
   isOriginTargetAllowed?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     approvalKind?: ChannelApprovalKind;
     request: NativeApprovalRequest;
@@ -293,7 +293,7 @@ export function createApproverRestrictedNativeApprovalCapability(
     cfg,
     accountId,
   }: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
   }) =>
     params.hasApprovers({ cfg, accountId }) && params.isNativeDeliveryEnabled({ cfg, accountId });
@@ -346,7 +346,7 @@ export function createApproverRestrictedNativeApprovalCapabilityAsync(
     ApproverRestrictedNativeApprovalAsyncParams,
 ): ChannelApprovalCapability {
   const isEnabled = async (input: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     approvalKind?: ChannelApprovalKind;
   }) => params.hasApprovers(input) && (await params.isNativeDeliveryEnabled(input));

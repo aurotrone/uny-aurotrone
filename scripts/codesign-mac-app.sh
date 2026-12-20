@@ -4,7 +4,7 @@ set -euo pipefail
 
 export PYTHONDONTWRITEBYTECODE=1
 
-APP_BUNDLE="dist/O.app"
+APP_BUNDLE="dist/Aurotrone.app"
 SIGNING_VARIANT="${AUROTRONE_MAC_SIGNING_VARIANT:-standard}"
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/mac-signing-identity.sh"
 ELEVATION_TEAM_ID="FWJYW4S8P8"
@@ -147,7 +147,7 @@ if [[ ! "$CODESIGN_TIMESTAMP_RETRY_DELAY_SECONDS" =~ ^[0-9]+$ ]]; then
   exit 1
 fi
 
-ENT_TMP_DIR=$(mktemp -d -t o-entitlements.XXXXXX)
+ENT_TMP_DIR=$(mktemp -d -t aurotrone-entitlements.XXXXXX)
 trap cleanup EXIT
 ENT_TMP_DIR="$(cd -P -- "$ENT_TMP_DIR" && pwd -P)"
 ENT_TMP_APP="$ENT_TMP_DIR/app.plist"
@@ -388,12 +388,12 @@ fi
 run_bundle_mutation xattr -cr "$APP_BUNDLE" 2>/dev/null || true
 
 
-MAC_CONTROL_CLI="$APP_BUNDLE/Contents/MacOS/o-mac"
+MAC_CONTROL_CLI="$APP_BUNDLE/Contents/MacOS/aurotrone-mac"
 if [ -f "$MAC_CONTROL_CLI" ]; then
   echo "Signing macOS control CLI"; sign_plain_item "$MAC_CONTROL_CLI"
 fi
 
-MLX_TTS_HELPER="$APP_BUNDLE/Contents/MacOS/o-mlx-tts"
+MLX_TTS_HELPER="$APP_BUNDLE/Contents/MacOS/aurotrone-mlx-tts"
 if [ -f "$MLX_TTS_HELPER" ]; then
   echo "Signing MLX TTS helper"; sign_plain_item "$MLX_TTS_HELPER"
 fi

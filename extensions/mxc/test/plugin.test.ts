@@ -1,9 +1,9 @@
 import path from "node:path";
-import type * as plugin from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRegistryFixture } from "o/plugin-sdk/plugin-test-contracts";
-import * as registryApi from "o/plugin-sdk/plugin-test-runtime";
-import * as sandbox from "o/plugin-sdk/sandbox";
+import type * as plugin from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRegistryFixture } from "aurotrone/plugin-sdk/plugin-test-contracts";
+import * as registryApi from "aurotrone/plugin-sdk/plugin-test-runtime";
+import * as sandbox from "aurotrone/plugin-sdk/sandbox";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ resolveBinary: vi.fn(() => "mxc-test-binary"), probe: vi.fn() }));
@@ -54,7 +54,7 @@ type CleanupContext = Parameters<
 >[0];
 const stops: Array<() => Promise<void>> = [];
 
-function createApi(options: Partial<plugin.OPluginApi> = {}) {
+function createApi(options: Partial<plugin.AurotronePluginApi> = {}) {
   const original = readBackend();
   const lifecycles: plugin.PluginRuntimeLifecycleRegistration[] = [];
   const api = createTestPluginApi({

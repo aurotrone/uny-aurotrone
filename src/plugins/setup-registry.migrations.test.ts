@@ -1,9 +1,9 @@
 import path from "node:path";
 import { describe, expect, test } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { runPluginSetupConfigMigrations } from "./setup-registry.js";
 
-function runMigration(config: OConfig) {
+function runMigration(config: AurotroneConfig) {
   return runPluginSetupConfigMigrations({
     env: {
       ...process.env,
@@ -40,7 +40,7 @@ describe("bundled setup config migrations", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const before = structuredClone(config);
     const result = await runMigration(config);
 

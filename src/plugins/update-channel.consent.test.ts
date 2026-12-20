@@ -39,7 +39,7 @@ it.each([
 ] as const)(
   "$source with $review consent protects payload and acceptance",
   async ({ source, review }) => {
-    const root = makeTrackedTempDir("o-channel-consent", tempDirs);
+    const root = makeTrackedTempDir("aurotrone-channel-consent", tempDirs);
     const pluginId = "channel-consent-fixture";
     const packageName = `@aurotrone/${pluginId}`;
     const installedDir = path.join(root, "extensions", pluginId);
@@ -48,7 +48,7 @@ it.each([
       writeArtifacts(dir, {
         "package.json": { name: packageName, version, aurotrone: { extensions: ["./index.js"] } },
         "index.js": `export default () => ${JSON.stringify(version)};`,
-        "o.plugin.json": {
+        "aurotrone.plugin.json": {
           id: pluginId,
           providers,
           kind: "context-engine",

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import { writeOConfig } from "../config/test-helpers.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
 import { runSessionTranscriptsHealth } from "../flows/doctor-health-contribution-runners.state.js";
 import { prepareLivePluginDoctorStateMigrationInventory as resolveMigrations } from "../plugins/doctor-contract-preparation.js";
 import { clearPluginDoctorContractRegistryCache } from "../plugins/doctor-contract-registry.test-fixtures.js";
@@ -11,8 +11,8 @@ import {
   writePersistedInstalledPluginIndexInstallRecordsWithLease as writeInstallRecords,
 } from "../plugins/installed-plugin-index-records.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
 import { useDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
@@ -22,8 +22,8 @@ const withHome = useDoctorConfigPreflightHome();
 afterEach(() => {
   vi.restoreAllMocks();
   clearPluginDoctorContractRegistryCache();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 it.each([false, true])(
@@ -39,7 +39,7 @@ it.each([false, true])(
         fs.mkdirSync(root, { recursive: true });
         const files = {
           "package.json": JSON.stringify({ aurotrone: { extensions: ["./index.cjs"] } }),
-          "o.plugin.json": JSON.stringify({
+          "aurotrone.plugin.json": JSON.stringify({
             id: pluginId,
             configSchema: {},
             doctorContract: { stateMigrations: [action] },
@@ -73,7 +73,7 @@ module.exports = { stateMigrations: [{
         AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR: "1",
       };
       await withEnvAsync(fixtureEnv, async () => {
-        const configPath = await writeOConfig(home, {
+        const configPath = await writeAurotroneConfig(home, {
           gateway: { mode: "local" },
           agents: { entries: { main: { workspace: path.join(home, "workspace") } } },
           plugins: { allow: pluginIds },

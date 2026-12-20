@@ -3,7 +3,7 @@ import {
   InteractionResponseType,
   type APIContainerComponent,
 } from "discord-api-types/v10";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
 import { describe, expect, it } from "vitest";
 import { buildDiscordComponentMessage, createDiscordFormModal } from "./components.js";
 import type { DiscordComponentBlock, DiscordComponentSelectSpec } from "./components.types.js";

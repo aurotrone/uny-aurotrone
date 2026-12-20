@@ -14,12 +14,12 @@ import {
   registerProjectRegistry,
   selectStoredProjectRegistry,
 } from "../../projects/project-registry.js";
-import type { DB } from "../../state/o-state-db.generated.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseAsync,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
-import * as stateLease from "../../state/o-state-lease.js";
+  closeAurotroneStateDatabaseAsync,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
+import * as stateLease from "../../state/aurotrone-state-lease.js";
 import {
   createTestCheckpoint,
   createEnteredGate,
@@ -44,7 +44,7 @@ describe("managed worktree pending slots", () => {
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
     afterEach(async () => {
       vi.restoreAllMocks();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       cleanup();
     });
   });
@@ -55,7 +55,7 @@ describe("managed worktree pending slots", () => {
 
   beforeEach(async () => {
     config.worktreeMaxCount = 2;
-    const root = tempDirs.make("o-worktree-pending-");
+    const root = tempDirs.make("aurotrone-worktree-pending-");
     repoRoot = await initializeRepository(root);
     env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
     service = new ManagedWorktreeService({ env, getConfig: () => config });
@@ -66,7 +66,7 @@ describe("managed worktree pending slots", () => {
   }
 
   function probeAllocationLease() {
-    return stateLease.withOStateLeaseAsync(
+    return stateLease.withAurotroneStateLeaseAsync(
       { scope: WORKTREE_CREATE_LEASE_SCOPE, key: "capacity", leaseMs: 60_000, waitMs: 0 },
       captureWorktreeRunEndContext(env),
       async () => {},
@@ -102,8 +102,8 @@ describe("managed worktree pending slots", () => {
 
   function observeLeaseWait(scope: string, key: string) {
     const waiting = createDeferred();
-    const acquire = stateLease.withOStateLeaseAsync;
-    vi.spyOn(stateLease, "withOStateLeaseAsync").mockImplementation(
+    const acquire = stateLease.withAurotroneStateLeaseAsync;
+    vi.spyOn(stateLease, "withAurotroneStateLeaseAsync").mockImplementation(
       (options, context, run) => {
         if (options.scope === scope && options.key === key) {
           waiting.resolve();
@@ -115,15 +115,15 @@ describe("managed worktree pending slots", () => {
   }
 
   it("offers a generated name when a requested branch already has a checkout", async () => {
-    const branch = "o/occupied";
-    const checkout = tempDirs.make("o-occupied-checkout-");
+    const branch = "aurotrone/occupied";
+    const checkout = tempDirs.make("aurotrone-occupied-checkout-");
     await requireGit(repoRoot, ["worktree", "add", "-b", branch, checkout, "HEAD"]);
     const tip = await requireGit(repoRoot, ["rev-parse", branch]);
     const readme = path.join(checkout, "README.md");
     await fs.writeFile(readme, "local edit\n");
 
     await expect(createFromHead("occupied")).rejects.toThrow(
-      "branch already exists: o/occupied. Choose an unused worktree name or omit the name to generate one.",
+      "branch already exists: aurotrone/occupied. Choose an unused worktree name or omit the name to generate one.",
     );
     expect(await readPendingWorktrees(env)).toEqual([]);
     const generated = await service.create({ repoRoot, baseRef: "HEAD" });
@@ -157,7 +157,7 @@ describe("managed worktree pending slots", () => {
 
   async function holdLease(scope: string, key: string) {
     const gate = createEnteredGate();
-    const holder = stateLease.withOStateLeaseAsync(
+    const holder = stateLease.withAurotroneStateLeaseAsync(
       { scope, key, leaseMs: 60_000, waitMs: 0 },
       captureWorktreeRunEndContext(env),
       gate.wait,
@@ -187,7 +187,7 @@ describe("managed worktree pending slots", () => {
   }
 
   function markPendingOwnerDead(record: ManagedWorktreeRecord) {
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         executeSqliteQuerySync(
           db,
@@ -327,7 +327,7 @@ describe("managed worktree pending slots", () => {
 
   it("releases allocation while a registered source waits behind Git work", async ({ signal }) => {
     config.worktreeMaxCount = 3;
-    const otherRepo = await initializeRepository(tempDirs.make("o-other-project-"));
+    const otherRepo = await initializeRepository(tempDirs.make("aurotrone-other-project-"));
     const projects = await Promise.all(
       [repoRoot, otherRepo].map((root) => registerProjectRegistry({ path: root }, { env })),
     );
@@ -543,7 +543,7 @@ describe("managed worktree pending slots", () => {
       }
       expect(await service.listRegistryRecords()).toEqual([]);
       expect(await readPendingWorktrees(env)).toEqual([]);
-      expect(await requireGit(repoRoot, ["branch", "--list", "o/stopped-project"])).toBe("");
+      expect(await requireGit(repoRoot, ["branch", "--list", "aurotrone/stopped-project"])).toBe("");
     },
   );
 
@@ -618,7 +618,7 @@ describe("managed worktree pending slots", () => {
         await fs.rename(replacingPath, checkoutPath);
       }
       expect(await readPendingWorktrees(env)).toEqual(pending);
-      expect(await requireGit(repoRoot, ["branch", "--list", "o/overflow"])).toBe("");
+      expect(await requireGit(repoRoot, ["branch", "--list", "aurotrone/overflow"])).toBe("");
     } finally {
       held.release.resolve();
       await Promise.allSettled(operations);
@@ -676,7 +676,7 @@ describe("managed worktree pending slots", () => {
       const first = await creating;
       if (collision === "owner") {
         expect(await operations[1]).toEqual(first);
-        expect(await requireGit(repoRoot, ["branch", "--list", "o/second"])).toBe("");
+        expect(await requireGit(repoRoot, ["branch", "--list", "aurotrone/second"])).toBe("");
       }
       expect((await service.listRegistryRecords()).map(({ id }) => id)).toEqual([first.id]);
       expect(await readPendingWorktrees(env)).toEqual([]);
@@ -698,10 +698,10 @@ describe("managed worktree pending slots", () => {
       }
       return await execute(cwd, args, options);
     });
-    const acquire = stateLease.withOStateLeaseAsync;
+    const acquire = stateLease.withAurotroneStateLeaseAsync;
     let firstMutation = true;
     let pendingId: string | undefined;
-    vi.spyOn(stateLease, "withOStateLeaseAsync").mockImplementation(
+    vi.spyOn(stateLease, "withAurotroneStateLeaseAsync").mockImplementation(
       (options, context, run) => {
         const initial = options.scope === WORKTREE_MUTATION_LEASE_SCOPE && firstMutation;
         if (initial) {
@@ -825,7 +825,7 @@ describe("managed worktree pending slots", () => {
       expect(await service.listRegistryRecords()).toEqual([]);
       expect(failedPath).toBeDefined();
       await expect(fs.stat(failedPath!)).rejects.toMatchObject({ code: "ENOENT" });
-      expect(await requireGit(repoRoot, ["branch", "--list", "o/retry"])).toBe("");
+      expect(await requireGit(repoRoot, ["branch", "--list", "aurotrone/retry"])).toBe("");
       const retry = await createFromHead("retry");
       expect(await fs.readFile(path.join(retry.path, "README.md"), "utf8")).toBe("base\n");
     },

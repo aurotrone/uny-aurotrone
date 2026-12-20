@@ -1,8 +1,8 @@
-import { STARTUP_ADDITIVE_AGENT_COLUMN_DEFINITIONS } from "./o-agent-db-additive-columns.js";
+import { STARTUP_ADDITIVE_AGENT_COLUMN_DEFINITIONS } from "./aurotrone-agent-db-additive-columns.js";
 import {
   AURO_STARTUP_ADDITIVE_STATE_COLUMN_DEFINITIONS,
   ORDERED_STARTUP_ADDITIVE_STATE_COLUMNS,
-} from "./o-state-db-additive-columns.js";
+} from "./aurotrone-state-db-additive-columns.js";
 import { SCHEMA_MIGRATION_BACKUP_TABLES } from "./schema-migration-backup-tables.js";
 
 type SchemaMigration = {

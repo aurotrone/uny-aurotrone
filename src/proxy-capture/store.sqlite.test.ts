@@ -5,9 +5,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanupTempDirs, makeTempDir } from "../../test/helpers/temp-dir.js";
 import { resolveSqliteDatabaseFilePaths } from "../infra/sqlite-files.js";
 import { SQLITE_IDLE_HANDLE_TTL_MS } from "../infra/sqlite-handle-lifecycle.js";
-import { OStateOwnershipError } from "../infra/sqlite-lifecycle-errors.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
-import { claimOStateOwnership } from "../state/o-state-ownership-operations.js";
+import { AurotroneStateOwnershipError } from "../infra/sqlite-lifecycle-errors.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { claimAurotroneStateOwnership } from "../state/aurotrone-state-ownership-operations.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import {
   acquireDebugProxyCaptureStore,
@@ -26,7 +26,7 @@ afterEach(() => {
     cleanups.pop()!();
   }
   closeDebugProxyCaptureStore();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.useRealTimers();
   vi.restoreAllMocks();
   cleanupTempDirs(cleanupDirs);
@@ -222,7 +222,7 @@ describe("DebugProxyCaptureStore", () => {
     const stale = getDebugProxyCaptureStore(options);
     upsertSession(stale, { id: "exit-session", sourceProcess: "cli" });
 
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     expect(stale.isClosed).toBe(true);
 
     const rebound = getDebugProxyCaptureStore(options);
@@ -234,11 +234,11 @@ describe("DebugProxyCaptureStore", () => {
     const env = makeStateEnv();
     const store = new DebugProxyCaptureStore({ env });
     env.AUROTRONE_SUPERVISOR_MODE = "external";
-    claimOStateOwnership("gateway-supervisor", { env });
+    claimAurotroneStateOwnership("gateway-supervisor", { env });
     delete env.AUROTRONE_SUPERVISOR_MODE;
 
     expect(() => upsertSession(store, { id: "preclaim-session", sourceProcess: "cli" })).toThrow(
-      OStateOwnershipError,
+      AurotroneStateOwnershipError,
     );
   });
 
@@ -424,7 +424,7 @@ describe("DebugProxyCaptureStore", () => {
         blob.blobId,
       ) as { data: Uint8Array; encoding: string; sha256: string; sizeBytes: number } | undefined;
 
-      expect(store.dbPath).toBe(path.join(root, "state", "o.sqlite"));
+      expect(store.dbPath).toBe(path.join(root, "state", "aurotrone.sqlite"));
       expect(fs.existsSync(path.join(root, "debug-proxy", "capture.sqlite"))).toBe(false);
       expect(fs.existsSync(path.join(root, "debug-proxy", "blobs"))).toBe(false);
       expect(row).toMatchObject({

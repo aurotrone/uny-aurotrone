@@ -26,7 +26,7 @@ export function assertNativeProtocolContract(
   const source =
     language === "swift"
       ? output["GatewayModels.swift"]
-      : output["ai/o/app/gateway/GatewayProtocol.kt"];
+      : output["ai/aurotrone/app/gateway/GatewayProtocol.kt"];
   if (!source) {
     throw new Error(`Missing ${language} protocol models`);
   }

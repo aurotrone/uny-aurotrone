@@ -1,4 +1,4 @@
-import type { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
+import type { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
 import type { VoiceCallConfig, VoiceCallCoreSessionConfig } from "../config.js";
 import type { VoiceCallProvider } from "../providers/base.js";
 import type { VoiceCallStateRuntime } from "../runtime-state.js";

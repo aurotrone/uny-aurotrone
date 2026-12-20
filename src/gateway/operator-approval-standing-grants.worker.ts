@@ -19,16 +19,16 @@ import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-con
 import { createSqliteSchemaEnsurer } from "../infra/sqlite-schema-ensure.js";
 import { getAdmittedSqliteSchemaFacts } from "../infra/sqlite-schema-facts.js";
 import { runSqliteDeferredTransactionSync } from "../infra/sqlite-transaction.js";
-import { ensureStatePostgresFragment } from "../state/o-state-db-engine.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import { ensureStatePostgresFragment } from "../state/aurotrone-state-db-engine.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabase,
-  type OStateDatabaseOptions,
-} from "../state/o-state-db.js";
-import { getOStateFeatureSchemaSql } from "../state/o-state-feature-schema.js";
-import type { LegacyOIdMemberRoleImport } from "./o-id/member-source-role-import.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+  type AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db.js";
+import { getAurotroneStateFeatureSchemaSql } from "../state/aurotrone-state-feature-schema.js";
+import type { LegacyAurotroneIdMemberRoleImport } from "./aurotrone-id/member-source-role-import.js";
 import type {
   CronStandingGrantMintSpec,
   CronStandingGrantLookupInput,
@@ -42,10 +42,10 @@ import { operatorStandingGrantPublication } from "./operator-approval-store.publ
 const STANDING_GRANT_TABLE = "operator_approval_standing_grants";
 const STANDING_GRANT_GENERATION_TABLE = "operator_approval_standing_grant_generations";
 
-const STANDING_GRANT_SCHEMA_SQL = getOStateFeatureSchemaSql(STANDING_GRANT_TABLE);
+const STANDING_GRANT_SCHEMA_SQL = getAurotroneStateFeatureSchemaSql(STANDING_GRANT_TABLE);
 
 type StandingGrantDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   | "operator_approval_standing_grants"
   | "operator_approval_standing_grant_generations"
   | "operator_approvals"
@@ -94,7 +94,7 @@ export function migrateCronMemberSourceRoleStandingGrantReferences(
   previous: CronStoredJob,
   next: CronStoredJob,
   generation: number,
-  input: LegacyOIdMemberRoleImport,
+  input: LegacyAurotroneIdMemberRoleImport,
 ): void {
   if (
     previous === next ||
@@ -147,7 +147,7 @@ function migrateCronStandingGrantReferences(
 }
 
 export function mintCronStandingGrantLocked(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   params: CronStandingGrantMintSpec & {
     approvalId: string;
     nowMs: number;
@@ -180,7 +180,7 @@ export function mintCronStandingGrantLocked(
   const job = loaded.store.jobs.find((entry) => entry.id === params.cronJobId);
   if (
     !job ||
-    job.AurotroneIdSuspension ||
+    job.openAuroIdSuspension ||
     resolveCronJobConfigRevision(job) !== params.jobConfigRevision
   ) {
     return;
@@ -311,7 +311,7 @@ export function lookupCronStandingGrantInDatabase(
       return { outcome: "job-missing" };
     }
     if (
-      job.AurotroneIdSuspension ||
+      job.openAuroIdSuspension ||
       resolveCronJobConfigRevision(job) !== grant.job_config_revision
     ) {
       return { outcome: "job-revision-changed" };
@@ -410,10 +410,10 @@ export function lookupCronStandingGrantInDatabase(
 export function consumeCronStandingGrantInDatabase(
   params: CronStandingGrantLookupInput & {
     recordUse: boolean;
-    databaseOptions?: OStateDatabaseOptions;
+    databaseOptions?: AurotroneStateDatabaseOptions;
   },
 ): ConsumeCronStandingGrantResult {
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => lookupCronStandingGrantInDatabase(db, params, params.recordUse),
     params.databaseOptions,
   );
@@ -452,9 +452,9 @@ export function revokeCronStandingGrantInDatabase(params: {
   grantId: string;
   revokedBy: string;
   nowMs?: number;
-  databaseOptions?: OStateDatabaseOptions;
+  databaseOptions?: AurotroneStateDatabaseOptions;
 }): RevokeCronStandingGrantResult {
-  return runOStateWriteTransaction((database) => {
+  return runAurotroneStateWriteTransaction((database) => {
     if (!tableExists(database.db, STANDING_GRANT_TABLE)) {
       return { outcome: "not-found" };
     }

@@ -8,20 +8,20 @@ import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { sqliteDatabaseAdmissionState } from "../infra/sqlite-database-admission-context.js";
 import { captureSqliteDatabaseDescriptorCustodyLocations } from "../infra/sqlite-database-admission.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { createODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
+import { createAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
 import {
-  closeOStateDatabaseAsync,
-  AurotroneStateDatabaseCache as cache,
-  readOStateWalHealth,
-  releaseOStateDatabaseCustody,
-  retainOStateDatabase,
-} from "./o-state-db-cache.js";
-import { openOStateDatabase } from "./o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAuroStateDatabaseCache as cache,
+  readAurotroneStateWalHealth,
+  releaseAurotroneStateDatabaseCustody,
+  retainAurotroneStateDatabase,
+} from "./aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(() => {
     vi.restoreAllMocks();
-    cache.closeOStateDatabaseForTest();
+    cache.closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
     cleanup();
   });
@@ -29,8 +29,8 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
 
 describe("shared-state disposal ownership", () => {
   it("retires without waiting for a peer snapshot and leaves its WAL unsealed", () => {
-    const root = tempDirs.make("o-state-pinned-close-");
-    const owner = openOStateDatabase({ path: path.join(root, "state.sqlite") });
+    const root = tempDirs.make("aurotrone-state-pinned-close-");
+    const owner = openAurotroneStateDatabase({ path: path.join(root, "state.sqlite") });
     owner.db.exec(
       "INSERT INTO state_leases(scope, lease_key, owner, created_at, updated_at) VALUES ('close', 'fixture', 'before', 1, 1)",
     );
@@ -41,31 +41,31 @@ describe("shared-state disposal ownership", () => {
     owner.db.exec("UPDATE state_leases SET owner='after' WHERE scope='close'");
 
     const started = performance.now();
-    cache.closeOStateDatabaseByPath(owner.path);
+    cache.closeAurotroneStateDatabaseByPath(owner.path);
     const elapsed = performance.now() - started;
     expect(owner.db.isOpen).toBe(false);
     expect(read()).toEqual({ owner: "before" });
     expect(fs.statSync(`${owner.path}-wal`).size).toBeGreaterThan(0);
     reader.close();
-    const reopened = openOStateDatabase({ path: owner.path });
+    const reopened = openAurotroneStateDatabase({ path: owner.path });
     expect(reopened.db.prepare("SELECT owner FROM state_leases WHERE scope='close'").get()).toEqual(
       { owner: "after" },
     );
-    cache.closeOStateDatabaseByPath(owner.path);
+    cache.closeAurotroneStateDatabaseByPath(owner.path);
     expect(elapsed).toBeLessThan(1_000);
   });
 
   it.skipIf(process.platform === "win32")(
     "releases registered descriptor custody after the closed database path is unlinked",
     async () => {
-      const root = tempDirs.make("o-state-unlinked-custody-");
-      const owner = openOStateDatabase({ path: path.join(root, "old.sqlite") });
+      const root = tempDirs.make("aurotrone-state-unlinked-custody-");
+      const owner = openAurotroneStateDatabase({ path: path.join(root, "old.sqlite") });
       const descriptor = fs.openSync(owner.path, "r");
       const originalFile = fs.fstatSync(descriptor, { bigint: true });
       await using heldFile = await fs.promises.open(owner.path, "r");
       const registry = sqliteDatabaseAdmissionState.registry;
       registry.retainDescriptorCustody(owner.path, descriptor, originalFile);
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       expect(owner.db.isOpen).toBe(false);
       expect(
         [...registry.records.values()].filter((record) => record.location === owner.path),
@@ -77,7 +77,7 @@ describe("shared-state disposal ownership", () => {
       expect(fs.existsSync(owner.path)).toBe(false);
       expect(fs.fstatSync(descriptor).nlink).toBe(0);
 
-      await expect(releaseOStateDatabaseCustody()).resolves.toBeUndefined();
+      await expect(releaseAurotroneStateDatabaseCustody()).resolves.toBeUndefined();
       expect([...captureSqliteDatabaseDescriptorCustodyLocations()]).toEqual([]);
       let remaining: fs.BigIntStats | undefined;
       try {
@@ -92,13 +92,13 @@ describe("shared-state disposal ownership", () => {
 
   it("disposes a revoked owner's exact handle without changing a successor SQLite family", async () => {
     await using cleanup = new AsyncDisposableStack();
-    const root = tempDirs.make("o-state-revoked-disposal-");
-    const databasePath = path.join(root, "state", "o.sqlite");
+    const root = tempDirs.make("aurotrone-state-revoked-disposal-");
+    const databasePath = path.join(root, "state", "aurotrone.sqlite");
     const retiredPath = path.join(root, "retired.sqlite");
     const physical = acquireGatewayStateOwner({ databasePath });
     cleanup.defer(() => physical.release());
     let live = true;
-    const scope = createODatabaseMaintenanceScope({
+    const scope = createAurotroneDatabaseMaintenanceScope({
       schemaMaintenance: true,
       assertDatabaseAccess: physical.assertDatabaseAccess,
       assertOwnerCurrent() {
@@ -125,8 +125,8 @@ describe("shared-state disposal ownership", () => {
       await scope.close();
     });
     const owner = scope.run(() => {
-      const database = openOStateDatabase({ path: databasePath });
-      retainOStateDatabase(database);
+      const database = openAurotroneStateDatabase({ path: databasePath });
+      retainAurotroneStateDatabase(database);
       database.db.exec("CREATE TABLE original(value TEXT); INSERT INTO original VALUES ('kept')");
       return database;
     });
@@ -162,9 +162,9 @@ describe("shared-state disposal ownership", () => {
   it.each(["canonical", "borrow"] as const)(
     "retries released-borrow cleanup through the %s owner without closing its replacement",
     (retry) => {
-      const root = tempDirs.make("o-state-borrow-cleanup-");
-      const owner = openOStateDatabase({ path: path.join(root, "state.sqlite") });
-      const borrow = retainOStateDatabase(owner);
+      const root = tempDirs.make("aurotrone-state-borrow-cleanup-");
+      const owner = openAurotroneStateDatabase({ path: path.join(root, "state.sqlite") });
+      const borrow = retainAurotroneStateDatabase(owner);
       using _ = { [Symbol.dispose]: () => borrow.release() };
       const failure = new Error("maintenance cleanup callback failed");
       const closeMaintenance = owner.walMaintenance.close;
@@ -176,61 +176,61 @@ describe("shared-state disposal ownership", () => {
       expect(() => borrow.release()).toThrow(failure);
       expect(owner.db.isOpen).toBe(false);
       if (retry === "canonical") {
-        expect(cache.closeOStateDatabaseByPath(owner.path)).toBe(true);
+        expect(cache.closeAurotroneStateDatabaseByPath(owner.path)).toBe(true);
       } else {
         expect(() => borrow.release()).not.toThrow();
       }
-      const replacement = openOStateDatabase({ path: owner.path });
+      const replacement = openAurotroneStateDatabase({ path: owner.path });
       borrow.release();
       expect(replacement.db.isOpen).toBe(true);
     },
   );
 
   it("reads only recorded WAL health and forgets it when the database retires", () => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-state-wal-health-"));
-    expect(readOStateWalHealth()).toBeUndefined();
-    const owner = openOStateDatabase();
-    expect(readOStateWalHealth()).toBeUndefined();
+    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-state-wal-health-"));
+    expect(readAurotroneStateWalHealth()).toBeUndefined();
+    const owner = openAurotroneStateDatabase();
+    expect(readAurotroneStateWalHealth()).toBeUndefined();
     expect(owner.walMaintenance.checkpoint()).toBe(true);
     const prepare = vi.spyOn(owner.db, "prepare");
-    const recorded = readOStateWalHealth();
+    const recorded = readAurotroneStateWalHealth();
     expect(recorded).toMatchObject({ state: "complete", warning: false });
     expect(prepare).not.toHaveBeenCalled();
     if (recorded) {
       recorded.warning = true;
     }
-    expect(readOStateWalHealth()?.warning).toBe(false);
-    cache.closeOStateDatabaseByPath(owner.path);
-    expect(readOStateWalHealth()).toBeUndefined();
+    expect(readAurotroneStateWalHealth()?.warning).toBe(false);
+    cache.closeAurotroneStateDatabaseByPath(owner.path);
+    expect(readAurotroneStateWalHealth()).toBeUndefined();
   });
   it.each(["path", "all", "corruption"] as const)(
     "retains a failed native close for disposal without a cache hit after %s retirement",
     (scope) => {
-      const root = tempDirs.make("o-state-disposal-");
-      const owner = openOStateDatabase({ path: path.join(root, "failed.sqlite") });
-      const healthy = openOStateDatabase({ path: path.join(root, "healthy.sqlite") });
+      const root = tempDirs.make("aurotrone-state-disposal-");
+      const owner = openAurotroneStateDatabase({ path: path.join(root, "failed.sqlite") });
+      const healthy = openAurotroneStateDatabase({ path: path.join(root, "healthy.sqlite") });
       owner.db.exec("CREATE TABLE retained(value TEXT); INSERT INTO retained VALUES ('original')");
       const failure = new Error("native close refused");
       const close = vi.spyOn(owner.db, "close").mockImplementation(() => {
         throw failure;
       });
       if (scope === "corruption") {
-        expect(cache.evictCachedOStateDatabase(owner)).toBe(true);
+        expect(cache.evictCachedAurotroneStateDatabase(owner)).toBe(true);
       } else {
         expect(() =>
           scope === "path"
-            ? cache.closeOStateDatabaseByPath(owner.path)
-            : cache.closeOStateDatabase(),
+            ? cache.closeAurotroneStateDatabaseByPath(owner.path)
+            : cache.closeAurotroneStateDatabase(),
         ).toThrow(failure);
       }
       expect(owner.db.isOpen).toBe(true);
-      expect(cache.getOStateDatabaseIfOpenAtPath(owner.path)).toBeUndefined();
+      expect(cache.getAurotroneStateDatabaseIfOpenAtPath(owner.path)).toBeUndefined();
       expect(kyselyCache.kyselyByDatabase.has(requireNativeSqliteDatabase(owner.db))).toBe(false);
       expect(healthy.db.isOpen).toBe(scope !== "all");
       close.mockRestore();
-      expect(cache.closeOStateDatabaseByPath(owner.path)).toBe(true);
+      expect(cache.closeAurotroneStateDatabaseByPath(owner.path)).toBe(true);
       expect(owner.db.isOpen).toBe(false);
-      const reopened = openOStateDatabase({ path: owner.path });
+      const reopened = openAurotroneStateDatabase({ path: owner.path });
       expect(reopened.db.prepare("SELECT value FROM retained").all()).toEqual([
         { value: "original" },
       ]);
@@ -238,9 +238,9 @@ describe("shared-state disposal ownership", () => {
   );
 
   it("attempts native close and other owners after maintenance and Kysely cleanup failures", () => {
-    const root = tempDirs.make("o-state-cleanup-failures-");
-    const owner = openOStateDatabase({ path: path.join(root, "failed.sqlite") });
-    const healthy = openOStateDatabase({ path: path.join(root, "healthy.sqlite") });
+    const root = tempDirs.make("aurotrone-state-cleanup-failures-");
+    const owner = openAurotroneStateDatabase({ path: path.join(root, "failed.sqlite") });
+    const healthy = openAurotroneStateDatabase({ path: path.join(root, "healthy.sqlite") });
     const maintenanceFailure = new Error("maintenance failed");
     const cacheFailure = new Error("Kysely disposal failed");
     const closeMaintenance = owner.walMaintenance.close;
@@ -251,7 +251,7 @@ describe("shared-state disposal ownership", () => {
     vi.spyOn(kyselyCache, "clearNodeSqliteKyselyCacheForDatabase").mockImplementationOnce(() => {
       throw cacheFailure;
     });
-    expect(() => cache.closeOStateDatabase()).toThrow(
+    expect(() => cache.closeAurotroneStateDatabase()).toThrow(
       expect.objectContaining({
         cause: maintenanceFailure,
         errors: [maintenanceFailure, cacheFailure],
@@ -259,6 +259,6 @@ describe("shared-state disposal ownership", () => {
     );
     expect(owner.db.isOpen).toBe(false);
     expect(healthy.db.isOpen).toBe(false);
-    expect(cache.getOStateDatabaseIfOpenAtPath(owner.path)).toBeUndefined();
+    expect(cache.getAurotroneStateDatabaseIfOpenAtPath(owner.path)).toBeUndefined();
   });
 });

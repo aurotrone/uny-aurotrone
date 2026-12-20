@@ -4,7 +4,7 @@ import type {
   ChannelPlugin,
   ChannelThreadingAdapter,
 } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { isRetryableDeliveryNotSentError } from "../../infra/delivery-recovery.shared.js";
 import {
   OutboundDeliveryError,
@@ -266,7 +266,7 @@ describe("routeReply", () => {
           },
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     await routeTestReply(
       { text: "hi" },
       {

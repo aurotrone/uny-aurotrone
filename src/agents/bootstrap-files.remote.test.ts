@@ -2,9 +2,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { clearInternalHooks, registerInternalHook } from "../hooks/internal-hooks.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveBootstrapFilesForRun } from "./bootstrap-files.js";
 import { createRemoteShellSandboxFsBridge } from "./sandbox/remote-fs-bridge.js";
 import { createLocalRemoteShellScriptRunner } from "./sandbox/remote-fs-bridge.test-helpers.js";
@@ -13,7 +13,7 @@ import { registerAgentWorkspaceAccess } from "./workspace-access.js";
 import { resetLegacyWorkspaceStateCheckForTest } from "./workspace-legacy-state.test-support.js";
 import { loadExtraBootstrapFilesWithDiagnostics } from "./workspace.js";
 
-let testState: Awaited<ReturnType<typeof createOTestState>> | undefined;
+let testState: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
 let workspaceDir: string;
 let remoteDir: string;
 let release: (() => void) | undefined;
@@ -50,7 +50,7 @@ describe.runIf(process.platform !== "win32")("remote bootstrap read provenance",
     clearInternalHooks();
     release = undefined;
     resetLegacyWorkspaceStateCheckForTest();
-    testState = await createOTestState({ layout: "state-only" });
+    testState = await createAurotroneTestState({ layout: "state-only" });
     workspaceDir = testState.workspaceDir;
     remoteDir = testState.path("remote");
     await fs.mkdir(remoteDir);
@@ -59,7 +59,7 @@ describe.runIf(process.platform !== "win32")("remote bootstrap read provenance",
   afterEach(async () => {
     release?.();
     clearInternalHooks();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     resetLegacyWorkspaceStateCheckForTest();
     await testState?.cleanup();
     testState = undefined;

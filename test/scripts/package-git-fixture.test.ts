@@ -33,7 +33,7 @@ describe("package git fixture", () => {
   }
 
   it("installs the packed runtime without resolving checkout-only development dependencies", () => {
-    const root = tempDirs.make("o-package-git-fixture-install-");
+    const root = tempDirs.make("aurotrone-package-git-fixture-install-");
     const runtimeDir = path.join(root, "runtime");
     write(runtimeDir, "package.json", {
       name: "fixture-runtime",
@@ -50,7 +50,7 @@ describe("package git fixture", () => {
     });
     prepare(root);
     const packageJson = readJson(root);
-    expect(packageJson.scripts).toEqual({ lint: "node lint.mjs", aurotrone: "node o.mjs" });
+    expect(packageJson.scripts).toEqual({ lint: "node lint.mjs", aurotrone: "node aurotrone.mjs" });
     expect(packageJson.dependencies).not.toHaveProperty("@aurotrone/ai");
     const npm = resolveNpmRunner({
       npmArgs: "install --omit=dev --offline --ignore-scripts --no-fund --no-audit".split(" "),
@@ -70,7 +70,7 @@ describe("package git fixture", () => {
   });
 
   it("stages bundled ai runtime as a local file dependency", () => {
-    const root = tempDirs.make("o-package-git-fixture-");
+    const root = tempDirs.make("aurotrone-package-git-fixture-");
     write(root, ".gitignore", "dist/\n");
     write(root, "package.json", {
       dependencies: { "@aurotrone/ai": "2026.6.11", chalk: "5.6.2" },
@@ -90,21 +90,21 @@ describe("package git fixture", () => {
     });
     prepare(root);
     const packageJson = readJson(root);
-    expect(packageJson.dependencies["@aurotrone/ai"]).toBe("file:.o-fixture/packages/ai");
+    expect(packageJson.dependencies["@aurotrone/ai"]).toBe("file:.aurotrone-fixture/packages/ai");
     expect(packageJson.bundleDependencies).toEqual(["chalk"]);
-    expect(packageJson.scripts).toEqual({ build: "node build.mjs", aurotrone: "node o.mjs" });
-    const relocatedAiPackage = readJson(root, ".o-fixture/packages/ai/package.json");
+    expect(packageJson.scripts).toEqual({ build: "node build.mjs", aurotrone: "node aurotrone.mjs" });
+    const relocatedAiPackage = readJson(root, ".aurotrone-fixture/packages/ai/package.json");
     expect(relocatedAiPackage).toMatchObject(aiPackage);
     expect(relocatedAiPackage).not.toHaveProperty("devDependencies");
 
     write(root, "dist/kept.js", "ignored by the existing rule\n");
     write(root, "node_modules/chalk/package.json", "{}\n");
-    write(root, ".o-fixture/packages/ai/node_modules/zod/package.json", "{}\n");
+    write(root, ".aurotrone-fixture/packages/ai/node_modules/zod/package.json", "{}\n");
     write(root, "pnpm-lock.yaml", "lockfileVersion: '9.0'\n");
     for (const destination of ["dist", "node_modules"]) {
       const staging = path.join(
         root,
-        `${destination}.o-update-00000000-0000-4000-8000-000000000000.tmp`,
+        `${destination}.aurotrone-update-00000000-0000-4000-8000-000000000000.tmp`,
       );
       mkdirSync(staging);
       writeFileSync(path.join(staging, "candidate"), "staged runtime");
@@ -116,7 +116,7 @@ describe("package git fixture", () => {
     expect(staged).not.toContain("node_modules");
     expect(staged).not.toContain("dist/kept.js");
     expect(staged).not.toContain("pnpm-lock.yaml");
-    expect(staged).not.toContain(".o-update-");
+    expect(staged).not.toContain(".aurotrone-update-");
     expect(staged).toContain("operator-notes.tmp");
   });
 });

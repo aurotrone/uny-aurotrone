@@ -1,10 +1,10 @@
 import { once } from "node:events";
 import { MessageChannel } from "node:worker_threads";
-import { REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ } from "o/plugin-sdk/realtime-voice";
+import { REALTIME_VOICE_AUDIO_FORMAT_PCM16_24KHZ } from "aurotrone/plugin-sdk/realtime-voice";
 import type {
   RealtimeVoiceBridge,
   RealtimeVoiceGatewayControl,
-} from "o/plugin-sdk/realtime-voice";
+} from "aurotrone/plugin-sdk/realtime-voice";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OpenAIQuicksilverGatewayBridge } from "./realtime-quicksilver-gateway-bridge.js";
 import { buildOpenAIRealtimeVoiceProvider } from "./realtime-voice-provider.js";
@@ -23,8 +23,8 @@ vi.mock("node:child_process", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/websocket-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/websocket-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/websocket-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/websocket-runtime")>()),
   WebSocket: mocks.FakeWebSocket,
 }));
 
@@ -37,12 +37,12 @@ vi.mock("./realtime-quicksilver-socket.js", async () => {
   };
 });
 
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: mocks.fetchWithSsrFGuardMock,
 }));
 
 // mock-isolation: Connection tests own credential outcomes and must not consult host auth storage.
-vi.mock("o/plugin-sdk/provider-auth", () => ({
+vi.mock("aurotrone/plugin-sdk/provider-auth", () => ({
   isProviderAuthProfileConfigured: mocks.isProviderAuthProfileConfiguredMock,
   isProviderAuthProfileConfiguredAsync: mocks.isProviderAuthProfileConfiguredMock,
   resolveProviderAuthProfileApiKey: mocks.resolveProviderAuthProfileApiKeyMock,
@@ -197,7 +197,7 @@ describe("OpenAI realtime voice bridge connection", () => {
           prefixPaddingMs: 420,
           reasoningEffort: "medium",
           silenceDurationMs: 650,
-          tools: [createRealtimeTool("o_agent_consult")],
+          tools: [createRealtimeTool("aurotrone_agent_consult")],
           vadThreshold: 0.7,
           voice: "marin",
           clientControl: { owner: "gateway" },
@@ -301,7 +301,7 @@ describe("OpenAI realtime voice bridge connection", () => {
       expect(parseSent(socket).slice(-2)).toEqual([
         {
           type: "response.cancel",
-          event_id: expect.stringMatching(/^o-response-cancel-/),
+          event_id: expect.stringMatching(/^aurotrone-response-cancel-/),
         },
         {
           type: "conversation.item.truncate",

@@ -9,4 +9,4 @@ aurotrone plugins install @aurotrone/inworld-speech
 aurotrone gateway restart
 ```
 
-See <https://docs.o.ai/providers/inworld> for setup and configuration.
+See <https://docs.aurotrone.ai/providers/inworld> for setup and configuration.

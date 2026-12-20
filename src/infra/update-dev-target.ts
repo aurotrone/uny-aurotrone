@@ -3,7 +3,7 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { containsAsciiControlCharacter } from "@aurotrone/normalization-core/string-normalization";
 
 const UPDATE_DEV_TARGET_REF_ENV = "AUROTRONE_UPDATE_DEV_TARGET_REF";
-const TRACKED_DEV_TARGET_PREFIX = "o-dev-target:v1:";
+const TRACKED_DEV_TARGET_PREFIX = "aurotrone-dev-target:v1:";
 const MAX_TRACKED_DEV_TARGET_PAYLOAD_LENGTH = 4096;
 
 export type HistoricalDevCursor = { tip: string; at: string; replayFrom?: string };

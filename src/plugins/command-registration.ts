@@ -17,7 +17,7 @@ import {
   type AgentPromptGuidance,
   type AgentPromptGuidanceEntry,
   type AgentPromptSurfaceKind,
-  type OPluginCommandDefinition,
+  type AurotronePluginCommandDefinition,
 } from "./types.js";
 
 let reservedCommands: Set<string> | undefined;
@@ -120,7 +120,7 @@ const commandCapabilityRules = {
 >;
 
 function validatePluginCommandDefinition(
-  command: OPluginCommandDefinition,
+  command: AurotronePluginCommandDefinition,
   opts?: { allowReservedCommandNames?: boolean },
 ): string | null {
   const activeRunSafe: unknown = command.activeRunSafe;
@@ -311,7 +311,7 @@ function normalizeAgentPromptGuidance(
   });
 }
 
-function listPluginInvocationKeys(command: OPluginCommandDefinition): string[] {
+function listPluginInvocationKeys(command: AurotronePluginCommandDefinition): string[] {
   const names = [command.name, ...Object.values(command.nativeNames ?? {})];
   const keys = names.flatMap((name) => {
     const normalized = normalizeOptionalLowercaseString(name);
@@ -322,7 +322,7 @@ function listPluginInvocationKeys(command: OPluginCommandDefinition): string[] {
 
 export function registerPluginCommand(
   pluginId: string,
-  command: OPluginCommandDefinition,
+  command: AurotronePluginCommandDefinition,
   opts?: {
     pluginName?: string;
     pluginRoot?: string;
@@ -340,7 +340,7 @@ export function registerPluginCommand(
 }
 
 export function snapshotPluginCommandRuntimeCapabilities<
-  T extends Pick<OPluginCommandDefinition, "runtimeCapabilities">,
+  T extends Pick<AurotronePluginCommandDefinition, "runtimeCapabilities">,
 >(command: T): T {
   return Array.isArray(command.runtimeCapabilities)
     ? { ...command, runtimeCapabilities: Array.from(command.runtimeCapabilities) }
@@ -350,7 +350,7 @@ export function snapshotPluginCommandRuntimeCapabilities<
 export function registerPluginCommandInRegistry(
   registry: PluginRegistry,
   pluginId: string,
-  callerCommand: OPluginCommandDefinition,
+  callerCommand: AurotronePluginCommandDefinition,
   opts?: Parameters<typeof registerPluginCommand>[2],
   commandRuntimeCapabilities?: readonly string[],
 ): CommandRegistrationResult {

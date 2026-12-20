@@ -24,7 +24,7 @@ export type {
 };
 
 const PRESENTATION_FALLBACK_CONTINUATION = Symbol.for(
-  "o.presentation.fallback-continuation",
+  "aurotrone.presentation.fallback-continuation",
 );
 
 export type InteractiveButtonStyle = "primary" | "secondary" | "success" | "danger";

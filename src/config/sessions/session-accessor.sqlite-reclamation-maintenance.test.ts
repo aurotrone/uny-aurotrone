@@ -11,12 +11,12 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { sessionNativeProcessEntrypoints } from "./native-process-runtime.test-support.js";
 import { ensureSessionEntrySync } from "./session-accessor.sqlite-initial-entry.js";
 import { runSqliteSessionReclamation } from "./session-accessor.sqlite-reclamation-run.js";
@@ -59,8 +59,8 @@ const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
     Object.assign(nativePreload, { path: "", moduleUrl: "", worker: undefined, gate: undefined });
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -81,8 +81,8 @@ it.each([
     { ...options, sessionKey: "agent:main:fixture" },
     { sessionId: "fixture", updatedAt: 1 },
   );
-  const state = openOStateDatabase({ env });
-  const source = openOAgentDatabase(options);
+  const state = openAurotroneStateDatabase({ env });
+  const source = openAurotroneAgentDatabase(options);
   const databaseOptions = { ...options, path: source.path };
   const reclaim = () =>
     runSqliteSessionReclamation({
@@ -128,7 +128,7 @@ it.each([
       };
       const tick = () => {
         if (triggered) return;
-        const admissions = globalThis[Symbol.for('o.sqliteWalWriteAdmissions')];
+        const admissions = globalThis[Symbol.for('aurotrone.sqliteWalWriteAdmissions')];
         const admission = admissions?.get(lastDatabase);
         if (!admission?.admit) throw new Error('Expected the retained deferred maintenance owner');
         const admit = admission.admit;
@@ -277,7 +277,7 @@ it.each([
       );
       expect([settled, exited, leases()]).toEqual([false, false, retainedLeases]);
       let followed = false;
-      follower = runOAgentWriteAdmission(databaseOptions, () => {
+      follower = runAurotroneAgentWriteAdmission(databaseOptions, () => {
         expect(exited).toBe(true);
         followed = true;
       });

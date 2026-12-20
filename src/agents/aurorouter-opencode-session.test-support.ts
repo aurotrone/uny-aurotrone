@@ -5,12 +5,12 @@ import {
   completedResponse,
   wireMessage,
 } from "../../packages/ai/src/transports/openai-stream-cases.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { stream as streamRaw } from "../llm/stream.js";
 import type { Model } from "../llm/types.js";
 import { registerSingleProviderPlugin } from "../plugin-sdk/plugin-test-runtime.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { StreamFn } from "./runtime/index.js";
 import { completionChunk } from "./simple-completion.test-support.js";
 
@@ -196,17 +196,17 @@ export async function fixture(
     default: Parameters<typeof registerSingleProviderPlugin>[0];
   }>({ pluginId: "aurorouter", artifactBasename: "index.js" });
   const plugin = await registerSingleProviderPlugin(entry.default);
-  await withOTestState({ label: "aurorouter-opencode-session" }, async (state) => {
+  await withAurotroneTestState({ label: "aurorouter-opencode-session" }, async (state) => {
     const config = {
       models: {
         providers: {
           aurorouter: {
             apiKey: "synthetic-router-key",
-            baseUrl: "https://aurorouter.o.ai/tenant/v1",
+            baseUrl: "https://aurorouter.aurotrone.ai/tenant/v1",
           },
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     const result = await plugin.catalog?.run({
       config,
       env: {},
@@ -247,7 +247,7 @@ export async function fixture(
       plugin,
       requests,
       catalogKeys,
-      expectedUrl: "https://aurorouter.o.ai/tenant" + publicPath,
+      expectedUrl: "https://aurorouter.aurotrone.ai/tenant" + publicPath,
     });
   });
 }

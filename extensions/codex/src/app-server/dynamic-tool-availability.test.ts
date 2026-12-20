@@ -1,5 +1,5 @@
-import { createOCodingTools } from "o/plugin-sdk/agent-harness";
-import { createAgentHarnessToolSurfaceRuntimeAsync } from "o/plugin-sdk/agent-harness-tool-runtime";
+import { createAurotroneCodingTools } from "aurotrone/plugin-sdk/agent-harness";
+import { createAgentHarnessToolSurfaceRuntimeAsync } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { createCodexDynamicToolBridge } from "./dynamic-tools.js";
 import { parseCodexNativeToolCatalog } from "./native-tool-catalog.js";
@@ -7,7 +7,7 @@ import { flattenCodexDynamicToolFunctions as functions } from "./protocol.js";
 import { codexDynamicToolsFingerprint } from "./thread-fingerprints.js";
 
 function createCollectorTools(swarm?: false) {
-  return createOCodingTools({
+  return createAurotroneCodingTools({
     sessionKey: "agent:main:main",
     runId: "parent",
     config: {

@@ -1,4 +1,4 @@
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
 import { describe, expect, it } from "vitest";
 import { castAgentMessages } from "../test-helpers/agent-message-fixtures.js";
 import { wrapAnthropicStreamWithRecovery } from "./thinking.js";

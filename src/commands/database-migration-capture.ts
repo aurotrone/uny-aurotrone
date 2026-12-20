@@ -44,7 +44,7 @@ const artifact = z.strictObject({
 });
 const captured = artifact.extend({ sourcePath: absolute });
 const manifestSchema = z.strictObject({
-  schema: z.literal("o.database-migration-capture.v1"),
+  schema: z.literal("aurotrone.database-migration-capture.v1"),
   profile: z.literal("exact-sqlite-migration"),
   captureId: z.uuid(),
   createdAt: z.string().datetime(),
@@ -101,7 +101,7 @@ function assertLogicalPaths(manifest: Manifest): void {
   if (
     manifest.sourceSharedFile &&
     (manifest.sourceSharedFile.path !==
-      path.join(manifest.sourceStateDir, "state/o.sqlite") ||
+      path.join(manifest.sourceStateDir, "state/aurotrone.sqlite") ||
       !manifest.databases.some((entry) => entry.sourcePath === manifest.sourceSharedFile?.path))
   ) {
     throw new Error(
@@ -142,7 +142,7 @@ export async function createDatabaseMigrationCapture(options: {
     options.requestId && options.suspensionId
       ? { requestId: options.requestId, suspensionId: options.suspensionId }
       : undefined;
-  if (hasActiveGatewayStateOwner(path.join(resolveStateDir(), "state/o.sqlite"))) {
+  if (hasActiveGatewayStateOwner(path.join(resolveStateDir(), "state/aurotrone.sqlite"))) {
     throw new Error(
       "Exact migration capture requires the Gateway stopped through its service owner.",
     );
@@ -270,7 +270,7 @@ export async function createDatabaseMigrationCapture(options: {
     assertCurrent();
     const baseIdentity = await entry(stateDir, base);
     const manifest: Manifest = {
-      schema: "o.database-migration-capture.v1",
+      schema: "aurotrone.database-migration-capture.v1",
       profile: "exact-sqlite-migration",
       captureId: randomUUID(),
       createdAt: new Date().toISOString(),
@@ -286,7 +286,7 @@ export async function createDatabaseMigrationCapture(options: {
       configs,
       ...(quiescence ? { quiescence: quiescence() } : {}),
       sourceSharedFile:
-        readClientCredentialFileIdentity(path.join(stateDir, "state/o.sqlite")) ?? null,
+        readClientCredentialFileIdentity(path.join(stateDir, "state/aurotrone.sqlite")) ?? null,
     };
     assertLogicalPaths(manifest);
     await revalidate();

@@ -7,7 +7,7 @@ import type {
   ValidationRequest,
 } from "./io.snapshot-preparation.types.js";
 import { materializeRuntimeConfig } from "./materialize.js";
-import type { OConfig, RuntimeConfig } from "./types.js";
+import type { AurotroneConfig, RuntimeConfig } from "./types.js";
 import {
   validateConfigObjectWithPluginsAsync,
   validateConfigObjectWithStrictFactsAsync,
@@ -15,7 +15,7 @@ import {
 
 export function materializeConfigSnapshotDefaults(
   context: ConfigSnapshotPreparationContext,
-  config: OConfig,
+  config: AurotroneConfig,
   metadata: ConfigSnapshotMetadataLoader,
 ): RuntimeConfig {
   return materializeRuntimeConfig(config, {
@@ -28,7 +28,7 @@ export function materializeConfigSnapshotDefaults(
 
 export async function materializeConfigSnapshotDefaultsAsync(
   context: ConfigSnapshotPreparationContext,
-  config: OConfig,
+  config: AurotroneConfig,
   metadata: ConfigSnapshotMetadataLoader,
 ): Promise<RuntimeConfig> {
   if (

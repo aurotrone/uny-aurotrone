@@ -198,7 +198,7 @@
 
 @media not all and (max-width: 640px) {
   @container sessions-hub (max-width: 720px) {
-    o-sessions-page .sessions-search {
+    aurotrone-sessions-page .sessions-search {
       flex: 0 0 100%;
       max-width: none;
     }
@@ -1295,7 +1295,7 @@ a.worktree-row__owner:focus-visible {
 }
 
 @media (max-width: 640px) {
-  :is(o-sessions-page, o-worktrees-page, o-projects-page) {
+  :is(aurotrone-sessions-page, aurotrone-worktrees-page, aurotrone-projects-page) {
     .content-header.hub-page-header--stacked.sessions-hub-header .hub-page-header__tabs {
       min-width: 0;
       margin-block-start: 0;
@@ -1313,7 +1313,7 @@ a.worktree-row__owner:focus-visible {
     }
   }
 
-  :is(o-sessions-page, o-projects-page) {
+  :is(aurotrone-sessions-page, aurotrone-projects-page) {
     .content-header.hub-page-header--stacked {
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
@@ -1326,7 +1326,7 @@ a.worktree-row__owner:focus-visible {
     }
   }
 
-  o-sessions-page .session-row input.oc-checkbox.oc-checkbox {
+  aurotrone-sessions-page .session-row input.oc-checkbox.oc-checkbox {
     inline-size: 24px;
     block-size: 24px;
     border-radius: 6px;
@@ -1441,7 +1441,7 @@ a.worktree-row__owner:focus-visible {
     font-size: 12.5px;
   }
 
-  o-projects-page .sessions-search__input {
+  aurotrone-projects-page .sessions-search__input {
     padding-inline-end: 12px;
   }
 

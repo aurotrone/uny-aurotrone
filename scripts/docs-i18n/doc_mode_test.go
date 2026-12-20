@@ -1198,8 +1198,8 @@ func TestValidateDocChunkTranslationPreservesEmbeddedAnglePlaceholders(t *testin
 		},
 		{
 			name:       "version token",
-			source:     "```text\nO v<version>\n```\n",
-			translated: "```text\nO v<versión>\n```\n",
+			source:     "```text\nAurotrone v<version>\n```\n",
+			translated: "```text\nAurotrone v<versión>\n```\n",
 		},
 		{
 			name:       "assignment token",

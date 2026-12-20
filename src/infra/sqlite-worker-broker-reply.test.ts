@@ -6,7 +6,7 @@ import { getEnvironmentData, setEnvironmentData } from "node:worker_threads";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import { createDeferredCore } from "../shared/deferred.js";
-import { encodeOStateWorkerError } from "../state/o-state-worker-error.js";
+import { encodeAurotroneStateWorkerError } from "../state/aurotrone-state-worker-error.js";
 import * as mainThreadStall from "./main-thread-stall.js";
 import { classifyGatewayStorageFailure } from "./sqlite-error-diagnostics.js";
 import { onSqliteWalCheckpoint } from "./sqlite-wal-checkpoint.js";
@@ -87,7 +87,7 @@ it("settles ordinary replies without an additional wrapper crossing the decode b
 });
 
 it.each(["framed", "close"])("publishes receipts before settling: %s", async (kind) => {
-  const key = "o.sqliteNativeRuntimeAdmission";
+  const key = "aurotrone.sqliteNativeRuntimeAdmission";
   const previous = getEnvironmentData(key);
   try {
     setEnvironmentData(key, undefined);
@@ -187,7 +187,7 @@ it("hydrates cached-context execute-frame failures and their uncertain ordinary 
     new AggregateError([primary], "Synthetic cleanup failure", { cause: primary }),
     new SqliteWorkerError("Synthetic unknown write", "outcome-unknown"),
   );
-  const sharedState = encodeOStateWorkerError(original, { includeOrdinary: true });
+  const sharedState = encodeAurotroneStateWorkerError(original, { includeOrdinary: true });
   assert(sharedState);
   const job = createJob({ type: "execute-frame", id: 1, actor: 1, input: new Uint8Array() });
   let failure: unknown;

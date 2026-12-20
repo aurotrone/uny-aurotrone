@@ -3,7 +3,7 @@ import {
   ensureMediaDir,
   getImageMetadata,
   saveMediaBuffer,
-} from "o/plugin-sdk/media-runtime";
+} from "aurotrone/plugin-sdk/media-runtime";
 import { resolveBrowserNavigationTimeoutMs } from "../act-policy.js";
 import { assertCdpDocumentAllowed, type CdpDocumentIdentities } from "../cdp-page-session.js";
 import { resolveCdpControlPolicy } from "../cdp-reachability-policy.js";

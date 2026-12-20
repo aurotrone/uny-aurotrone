@@ -47,10 +47,10 @@ function createNativeGatewaysCapability(): NativeGatewaysCapability | null {
   const nativeWindow = window as NativeGatewaysWindow;
   const parent = window.parent;
   const embedded = isRemoteControlUiIngress() && parent !== window;
-  const handler = webKitHostWindow()?.webkit?.messageHandlers?.oGateways;
+  const handler = webKitHostWindow()?.webkit?.messageHandlers?.aurotroneGateways;
   const post = embedded
-    ? (message: WebKitHostMessages["oGateways"]) =>
-        parent.postMessage({ ...message, type: `o.embedder.${message.type}` }, "*")
+    ? (message: WebKitHostMessages["aurotroneGateways"]) =>
+        parent.postMessage({ ...message, type: `aurotrone.embedder.${message.type}` }, "*")
     : handler?.postMessage.bind(handler);
   if (!post) {
     return null;
@@ -68,7 +68,7 @@ function createNativeGatewaysCapability(): NativeGatewaysCapability | null {
       const value = message.data;
       if (
         !isRecord(value) ||
-        value.type !== "o.embedder.gateways" ||
+        value.type !== "aurotrone.embedder.gateways" ||
         value.version !== 1 ||
         !isRecord(value.snapshot)
       ) {
@@ -103,7 +103,7 @@ function createNativeGatewaysCapability(): NativeGatewaysCapability | null {
     }
   });
   if (embedded) {
-    parent.postMessage({ type: "o.embedder.hello", version: 1 }, "*");
+    parent.postMessage({ type: "aurotrone.embedder.hello", version: 1 }, "*");
   }
   return {
     select: (id) => post({ type: "select", id }),

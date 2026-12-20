@@ -5,7 +5,7 @@ import {
   normalizeOptionalString,
 } from "../../packages/normalization-core/src/string-coerce.js";
 import { selectLiveRuntimeConfig } from "../config/runtime-snapshot.js";
-import type { OConfig, ResolvedTtsPersona, TtsProvider } from "../config/types.js";
+import type { AurotroneConfig, ResolvedTtsPersona, TtsProvider } from "../config/types.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import type { SpeechProviderPlugin } from "../plugins/types.js";
 import { compareSpeechProviderOrder } from "./provider-registry-core.js";
@@ -39,7 +39,7 @@ import {
 } from "./voice-models.js";
 
 export type TtsProviderRegistry = {
-  runtimeConfig?: OConfig;
+  runtimeConfig?: AurotroneConfig;
   canonicalizeSpeechProviderId: typeof canonicalizeSpeechProviderId;
   getSpeechProvider: typeof getSpeechProvider;
   listSpeechProviders: typeof listSpeechProviders;
@@ -52,9 +52,9 @@ const defaultProviderRegistry: TtsProviderRegistry = {
 };
 
 function resolveProviderRuntimeConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   registry: TtsProviderRegistry,
-): OConfig {
+): AurotroneConfig {
   return registry.runtimeConfig ?? selectLiveRuntimeConfig(cfg);
 }
 
@@ -79,7 +79,7 @@ export function resolveSpeechProviderTimeoutMs(params: {
 }
 
 function sortSpeechProvidersForAutoSelection(
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   providers?: readonly SpeechProviderPlugin[],
   registry: TtsProviderRegistry = defaultProviderRegistry,
 ) {
@@ -88,7 +88,7 @@ function sortSpeechProvidersForAutoSelection(
 
 function canonicalizeSpeechProviderIdFromInventory(
   providerId: string | undefined,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   providers?: readonly SpeechProviderPlugin[],
 ): string | undefined {
   const normalized = normalizeSpeechProviderId(providerId);
@@ -149,7 +149,7 @@ function normalizeSpeechVoiceModelConfig(
 }
 
 function resolveConfiguredSpeechVoiceModelRefs(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   providers?: readonly SpeechProviderPlugin[],
   registry: TtsProviderRegistry = defaultProviderRegistry,
 ): VoiceModelRef[] {
@@ -212,7 +212,7 @@ export function resolveSpeechProviderRawConfig(params: {
   rawConfig?: Record<string, unknown>;
   providerId: string;
   provider?: SpeechProviderPlugin;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   voiceModel?: VoiceModelRef;
   isModelFallback?: boolean;
 }) {
@@ -293,7 +293,7 @@ export function resolveSpeechProviderRawConfig(params: {
 function resolveLazyProviderConfig(
   config: ResolvedTtsConfig,
   providerId: string,
-  effectiveCfg: OConfig | undefined,
+  effectiveCfg: AurotroneConfig | undefined,
   voiceModel?: VoiceModelRef,
   provider?: SpeechProviderPlugin,
   registry: TtsProviderRegistry = defaultProviderRegistry,
@@ -340,7 +340,7 @@ function resolveLazyProviderConfig(
 export function getResolvedSpeechProviderConfig(
   config: ResolvedTtsConfig,
   providerId: string,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ): SpeechProviderConfig {
   const effectiveCfg = cfg
     ? resolveProviderRuntimeConfig(cfg, defaultProviderRegistry)
@@ -355,7 +355,7 @@ export function getResolvedSpeechProviderConfig(
 export function getResolvedSpeechProviderConfigForVoiceModel(params: {
   config: ResolvedTtsConfig;
   provider: SpeechProviderPlugin;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   voiceModel?: VoiceModelRef;
   isModelFallback?: boolean;
   registry?: TtsProviderRegistry;
@@ -460,7 +460,7 @@ export function resolvePreparedTtsProvider(params: {
 
 export function resolveTtsProviderOrder(
   primary: TtsProvider,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   providers?: readonly SpeechProviderPlugin[],
 ): TtsProvider[] {
   const effectiveCfg = cfg ? selectLiveRuntimeConfig(cfg) : undefined;
@@ -490,7 +490,7 @@ export function resolveTtsProviderOrder(
 
 export function resolveTtsProviderCandidates(
   primary: TtsProvider,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   registry: TtsProviderRegistry = defaultProviderRegistry,
 ): VoiceProviderCandidate[] {
   const effectiveCfg = cfg ? resolveProviderRuntimeConfig(cfg, registry) : undefined;
@@ -508,7 +508,7 @@ export function resolveTtsProviderCandidates(
 
 export function resolvePrimaryTtsProviderCandidate(
   primary: TtsProvider,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   registry: TtsProviderRegistry = defaultProviderRegistry,
 ): VoiceProviderCandidate {
   const effectiveCfg = cfg ? resolveProviderRuntimeConfig(cfg, registry) : undefined;
@@ -527,7 +527,7 @@ export function resolvePrimaryTtsProviderCandidate(
 export function isTtsProviderConfigured(
   config: ResolvedTtsConfig,
   provider: TtsProvider | SpeechProviderPlugin,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ): boolean {
   warnPluginSdkDeprecation({
     family: "tts",
@@ -540,7 +540,7 @@ export function isTtsProviderConfigured(
 function resolveSpeechProviderConfiguration(
   config: ResolvedTtsConfig,
   provider: TtsProvider | SpeechProviderPlugin,
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   registry: TtsProviderRegistry,
 ) {
   const effectiveCfg = cfg ? resolveProviderRuntimeConfig(cfg, registry) : config.sourceConfig;
@@ -569,7 +569,7 @@ function resolveSpeechProviderConfiguration(
 function isSpeechProviderConfigured(
   config: ResolvedTtsConfig,
   provider: TtsProvider | SpeechProviderPlugin,
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   registry: TtsProviderRegistry,
 ): boolean {
   try {
@@ -583,7 +583,7 @@ function isSpeechProviderConfigured(
 export async function isTtsProviderConfiguredAsync(
   config: ResolvedTtsConfig,
   provider: TtsProvider | SpeechProviderPlugin,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   onError?: (error: unknown) => void,
 ): Promise<boolean> {
   return await isSpeechProviderConfiguredAsync(
@@ -598,7 +598,7 @@ export async function isTtsProviderConfiguredAsync(
 async function isSpeechProviderConfiguredAsync(
   config: ResolvedTtsConfig,
   provider: TtsProvider | SpeechProviderPlugin,
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
   registry: TtsProviderRegistry,
   onError?: (error: unknown) => void,
 ): Promise<boolean> {

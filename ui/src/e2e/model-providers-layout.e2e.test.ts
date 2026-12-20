@@ -183,10 +183,10 @@ suite.define(() => {
             );
           expect(rows.every((row) => (width > 640 ? row.sideBySide : row.stacked))).toBe(true);
           await page
-            .locator(".settings-sidebar o-agent-select")
+            .locator(".settings-sidebar aurotrone-agent-select")
             .waitFor({ state: "attached" });
-          expect(await page.locator(".content o-agent-select").count()).toBe(0);
-          expect(await page.locator(".settings-sidebar o-agent-select").count()).toBe(1);
+          expect(await page.locator(".content aurotrone-agent-select").count()).toBe(0);
+          expect(await page.locator(".settings-sidebar aurotrone-agent-select").count()).toBe(1);
           const bounds = await page
             .locator("[data-models-login-discover], .model-providers__refresh-button")
             .evaluateAll((buttons) =>

@@ -1,4 +1,4 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestWebInboundMessage } from "../../inbound/test-message.test-helper.js";
 
@@ -33,8 +33,8 @@ const {
   })),
 }));
 
-vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/channel-inbound")>();
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>();
   return {
     ...actual,
     runChannelInboundEvent: async (params: Parameters<typeof actual.runChannelInboundEvent>[0]) => {
@@ -71,7 +71,7 @@ vi.mock("./inbound-dispatch.js", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/plugin-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/plugin-runtime", () => ({
   getGlobalHookRunner: () => ({
     hasHooks: (hookName: string) => hookName === "message_received",
     runMessageReceived: runMessageReceivedMock,
@@ -123,8 +123,8 @@ vi.mock("./runtime-api.js", async (importOriginal) => ({
   shouldLogVerbose: shouldLogVerboseMock,
 }));
 
-import { clearInternalHooks, registerInternalHook } from "o/plugin-sdk/hook-runtime";
-import type { MsgContext } from "o/plugin-sdk/reply-runtime";
+import { clearInternalHooks, registerInternalHook } from "aurotrone/plugin-sdk/hook-runtime";
+import type { MsgContext } from "aurotrone/plugin-sdk/reply-runtime";
 import { resolveWhatsAppGroupToolPolicy } from "../../group-policy.js";
 import { attachWhatsAppIngressLifecycle } from "../../inbound/ingress-lifecycle.js";
 import { prepareWhatsAppInboundContext } from "./inbound-dispatch.js";

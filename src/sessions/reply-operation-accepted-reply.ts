@@ -4,7 +4,7 @@ import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 type AcceptedUserReply = Exclude<ReplyExpectation, "optional">;
 
 const acceptedUserReplyByOperation = resolveGlobalSingleton(
-  Symbol.for("o.replyOperationAcceptedUserReply"),
+  Symbol.for("aurotrone.replyOperationAcceptedUserReply"),
   () => new WeakMap<object, AcceptedUserReply>(),
 );
 

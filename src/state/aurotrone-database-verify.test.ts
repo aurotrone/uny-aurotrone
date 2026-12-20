@@ -9,58 +9,58 @@ import { readSqliteDatabaseIntegrityVerification } from "../infra/sqlite-databas
 import { readStableSqliteFileGeneration } from "../infra/sqlite-file-generation.js";
 import { assertSqliteDatabaseHeader } from "../infra/sqlite-integrity.js";
 import { readSqliteNumberPragma } from "../infra/sqlite-pragma.test-support.js";
-import { recordOAgentDatabaseOpenFailure } from "./o-agent-db-lifecycle.js";
+import { recordAurotroneAgentDatabaseOpenFailure } from "./aurotrone-agent-db-lifecycle.js";
 import {
-  clearOAgentDatabaseOpenFailure,
-  closeOAgentDatabasesForTest,
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "./o-agent-db.js";
+  clearAurotroneAgentDatabaseOpenFailure,
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "./aurotrone-agent-db.js";
 import {
-  clearODatabaseQuarantine,
-  readODatabaseQuarantineFailure,
-  recordODatabaseQuarantine,
-} from "./o-quarantine-store.js";
+  clearAurotroneDatabaseQuarantine,
+  readAurotroneDatabaseQuarantineFailure,
+  recordAurotroneDatabaseQuarantine,
+} from "./aurotrone-quarantine-store.js";
 import {
   readPersistedQuarantineRow,
-  seedODatabaseQuarantine,
-} from "./o-quarantine-store.test-support.js";
-import { recordOStateDatabaseOpenFailure } from "./o-state-db-cache.js";
+  seedAurotroneDatabaseQuarantine,
+} from "./aurotrone-quarantine-store.test-support.js";
+import { recordAurotroneStateDatabaseOpenFailure } from "./aurotrone-state-db-cache.js";
 import {
-  closeOStateDatabaseForTest,
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  repairOStateDatabaseSchema,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseSchema,
+} from "./aurotrone-state-db.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     clearRuntimeConfigSnapshot();
     vi.unstubAllEnvs();
     using teardown = new DisposableStack();
     teardown.defer(cleanup);
-    teardown.defer(closeOStateDatabaseForTest);
-    teardown.defer(closeOAgentDatabasesForTest);
+    teardown.defer(closeAurotroneStateDatabaseForTest);
+    teardown.defer(closeAurotroneAgentDatabasesForTest);
   });
 });
 
 function fixture() {
-  const stateDir = tempDirs.make("o-database-verify-");
+  const stateDir = tempDirs.make("aurotrone-database-verify-");
   const env = { AUROTRONE_STATE_DIR: stateDir };
   const databasePath = path.join(stateDir, "agent.sqlite");
   return {
     env,
     databasePath,
-    storePath: path.join(stateDir, "state", "o-quarantine.sqlite"),
-    agent: () => openOAgentDatabase({ agentId: "worker-1", env }),
-    state: () => openOStateDatabase({ env }),
-    read: () => readODatabaseQuarantineFailure("agent", databasePath, { env }),
+    storePath: path.join(stateDir, "state", "aurotrone-quarantine.sqlite"),
+    agent: () => openAurotroneAgentDatabase({ agentId: "worker-1", env }),
+    state: () => openAurotroneStateDatabase({ env }),
+    read: () => readAurotroneDatabaseQuarantineFailure("agent", databasePath, { env }),
     row: (pathname = databasePath) => readPersistedQuarantineRow(pathname, { env }),
-    clear: (pathname = databasePath) => clearODatabaseQuarantine(pathname, { env }),
+    clear: (pathname = databasePath) => clearAurotroneDatabaseQuarantine(pathname, { env }),
     seed: (pathname = databasePath, reason = "corrupt index", kind: "agent" | "state" = "agent") =>
-      seedODatabaseQuarantine({ env, kind, path: pathname, reason }),
+      seedAurotroneDatabaseQuarantine({ env, kind, path: pathname, reason }),
   };
 }
 
@@ -87,8 +87,8 @@ beforeEach(() => {
 });
 it("revalidates a latched integrity failure after external repair", () => {
   const agentPath = f.agent().path;
-  closeOAgentDatabasesForTest();
-  recordOAgentDatabaseOpenFailure(agentPath, integrityError("corrupt generation"));
+  closeAurotroneAgentDatabasesForTest();
+  recordAurotroneAgentDatabaseOpenFailure(agentPath, integrityError("corrupt generation"));
   execDatabase(agentPath, "CREATE TABLE generation_change (id INTEGER PRIMARY KEY) STRICT;");
 
   expect(f.agent().db.isOpen).toBe(true);
@@ -97,19 +97,19 @@ it("revalidates a latched integrity failure after external repair", () => {
 it("retains a recorded corruption verdict across writes until verified Doctor recovery", () => {
   const database = f.agent();
   expect(
-    readODatabaseQuarantineFailure("agent", database.path, { env: f.env }),
+    readAurotroneDatabaseQuarantineFailure("agent", database.path, { env: f.env }),
   ).toBeUndefined();
-  recordODatabaseQuarantine(database.path, "corrupt index", {
+  recordAurotroneDatabaseQuarantine(database.path, "corrupt index", {
     env: f.env,
     assertCurrent() {},
   });
   database.db.exec("CREATE TABLE later_write (id INTEGER PRIMARY KEY) STRICT");
   expect(
-    readODatabaseQuarantineFailure("agent", database.path, { env: f.env }),
+    readAurotroneDatabaseQuarantineFailure("agent", database.path, { env: f.env }),
   ).toMatchObject(damage);
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   expect(f.agent).toThrow(damage);
-  expect(clearOAgentDatabaseOpenFailure(database.path, { env: f.env })).toBe(true);
+  expect(clearAurotroneAgentDatabaseOpenFailure(database.path, { env: f.env })).toBe(true);
   expect(f.agent().db.isOpen).toBe(true);
 });
 
@@ -130,11 +130,11 @@ it("rejects an impossible freelist header without a full database scan", () => {
 it("reports an uncleared quarantine row instead of claiming repair success", () => {
   const agentPath = f.agent().path;
   f.state();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   f.seed(agentPath);
-  recordOAgentDatabaseOpenFailure(agentPath, integrityError());
-  closeOStateDatabaseForTest();
+  recordAurotroneAgentDatabaseOpenFailure(agentPath, integrityError());
+  closeAurotroneStateDatabaseForTest();
 
   const before = f.row(agentPath);
   expect(before).toMatchObject({ kind: "agent", reason: "corrupt index" });
@@ -144,14 +144,14 @@ it("reports an uncleared quarantine row instead of claiming repair success", () 
         CREATE TRIGGER refuse_quarantine_clear BEFORE DELETE ON quarantined_databases
         BEGIN SELECT RAISE(ABORT, 'quarantine store is read-only'); END;
       `);
-    expect(clearOAgentDatabaseOpenFailure(agentPath, { env: f.env })).toBe(false);
+    expect(clearAurotroneAgentDatabaseOpenFailure(agentPath, { env: f.env })).toBe(false);
     expect(f.row(agentPath)).toEqual(before);
     expect(f.clear(agentPath)).toBe(false);
     expect(f.row(agentPath)).toEqual(before);
     expect(f.agent).toThrow(damage);
     quarantine.exec("DROP TRIGGER refuse_quarantine_clear;");
   }
-  expect(clearOAgentDatabaseOpenFailure(agentPath, { env: f.env })).toBe(true);
+  expect(clearAurotroneAgentDatabaseOpenFailure(agentPath, { env: f.env })).toBe(true);
   expect(f.row(agentPath)).toBeUndefined();
   expect(f.agent().db.isOpen).toBe(true);
 });
@@ -197,7 +197,7 @@ it("expires a persisted quarantine when the verified database generation changes
   execDatabase(databasePath, "CREATE TABLE records (id INTEGER PRIMARY KEY) STRICT;");
   const generation = readStableSqliteFileGeneration(databasePath);
 
-  seedODatabaseQuarantine({
+  seedAurotroneDatabaseQuarantine({
     env,
     generation,
     kind: "agent",
@@ -288,15 +288,15 @@ it.skipIf(process.platform === "win32")(
 
 it("persists state failure quarantine across restart until doctor repair", () => {
   const statePath = f.state().path;
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 
   f.seed(statePath, "corrupt index", "state");
-  recordOStateDatabaseOpenFailure(statePath, integrityError());
+  recordAurotroneStateDatabaseOpenFailure(statePath, integrityError());
 
   expect(f.row(statePath)).toMatchObject({ kind: "state", reason: "corrupt index" });
   expect(f.state).toThrow(damage);
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   expect(f.state).toThrow(damage);
-  expect(repairOStateDatabaseSchema({ env: f.env }).warnings).toEqual([]);
+  expect(repairAurotroneStateDatabaseSchema({ env: f.env }).warnings).toEqual([]);
   expect(f.state().db.isOpen).toBe(true);
 });

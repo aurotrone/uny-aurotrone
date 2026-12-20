@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { MemoryReadResult } from "o/plugin-sdk/memory-core-host-engine-storage";
+import type { MemoryReadResult } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../api.js";
+import type { AurotroneConfig } from "../api.js";
 import { compileMemoryWikiVault } from "./compile.js";
 import type { MemoryWikiPluginConfig } from "./config.js";
 import type { WikiClaim } from "./markdown.js";
@@ -30,23 +30,23 @@ const {
   }),
 }));
 
-vi.mock("o/plugin-sdk/memory-host-search", () => ({
+vi.mock("aurotrone/plugin-sdk/memory-host-search", () => ({
   getActiveMemorySearchManager: getActiveMemorySearchManagerMock,
   getActiveMemoryProvider: getActiveMemoryProviderMock,
   isActiveMemoryProviderNative: isActiveMemoryProviderNativeMock,
 }));
 
-vi.mock("o/plugin-sdk/agent-scope-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/agent-scope-runtime", () => ({
   resolveSessionAgentIdStrict: resolveSessionAgentIdMock,
 }));
 
-vi.mock("o/plugin-sdk/memory-host-core", () => ({
+vi.mock("aurotrone/plugin-sdk/memory-host-core", () => ({
   resolveDefaultAgentId: resolveDefaultAgentIdMock,
 }));
 
-vi.mock("o/plugin-sdk/memory-core-host-engine-sessions", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-sessions", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/memory-core-host-engine-sessions")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/memory-core-host-engine-sessions")>();
   return {
     ...actual,
     loadMemorySearchSessionStore: loadMemorySearchSessionStoreMock,
@@ -138,25 +138,25 @@ function createSharedVault(corpus: "all" | "wiki" | "memory") {
   return createQueryVault({ config: { search: { backend: "shared", corpus } } });
 }
 
-function createAppConfig(): OConfig {
-  return { agents: { entries: { main: {} } } } as OConfig;
+function createAppConfig(): AurotroneConfig {
+  return { agents: { entries: { main: {} } } } as AurotroneConfig;
 }
 
-function createSessionVisibilityAppConfig(): OConfig {
+function createSessionVisibilityAppConfig(): AurotroneConfig {
   return {
     agents: {
       ...createAppConfig().agents,
       defaults: { sandbox: { sessionToolsVisibility: "all" } },
     },
     tools: { sessions: { visibility: "self" } },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
-function createAgentSessionVisibilityAppConfig(): OConfig {
+function createAgentSessionVisibilityAppConfig(): AurotroneConfig {
   return {
     agents: { entries: { main: {}, secondary: {} } },
     tools: { sessions: { visibility: "agent" } },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 function mockSessionStore(
@@ -273,13 +273,13 @@ describe("searchMemoryWiki", () => {
     expect(evidenceResults.map((result) => result.path)).toEqual(["entities/evidence.md"]);
     expect(evidenceResults[0]?.snippet).toBe("Readable release evidence summary.");
 
-    const AurotroneResults = await search("aurotrone");
-    const paths = AurotroneResults.map((result) => result.path);
+    const openAuroResults = await search("aurotrone");
+    const paths = openAuroResults.map((result) => result.path);
     expect(paths).not.toContain("entities/marker-only.md");
     expect(
-      AurotroneResults.find((result) => result.path === "entities/clean.md")?.score,
+      openAuroResults.find((result) => result.path === "entities/clean.md")?.score,
     ).toBeGreaterThan(
-      AurotroneResults.find((result) => result.path === "entities/marker-heavy.md")?.score ?? 0,
+      openAuroResults.find((result) => result.path === "entities/marker-heavy.md")?.score ?? 0,
     );
     expect(await search("cobalt")).toMatchObject([
       { path: "entities/managed-content.md", snippet: "Cobalt content remains searchable." },
@@ -650,7 +650,7 @@ describe("getMemoryWikiPage", () => {
       "agent:main:child-session": {
         sessionId: "child-session",
         updatedAt: 1,
-        sessionFile: "/tmp/o/child-session.jsonl",
+        sessionFile: "/tmp/aurotrone/child-session.jsonl",
       },
     });
     const manager = useMemoryManager();

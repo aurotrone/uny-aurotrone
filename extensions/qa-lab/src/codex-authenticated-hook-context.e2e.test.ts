@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, expect, it } from "vitest";
 import { startQaBusServer } from "./bus-server.js";
 import { createQaBusState } from "./bus-state.js";
@@ -19,7 +19,7 @@ const CONVERSATION = { id: "authenticated-team-room", kind: "direct" as const };
 const HOOKS = ["beforePromptBuild", "beforeCompaction", "afterCompaction"] as const;
 type HookCaptures = Record<(typeof HOOKS)[number], (typeof authenticatedContext)[]>;
 
-function withFixturePlugin(config: OConfig): OConfig {
+function withFixturePlugin(config: AurotroneConfig): AurotroneConfig {
   const plugins = (config.plugins ??= {});
   plugins.enabled = true;
   plugins.allow = [...new Set([...(plugins.allow ?? []), PLUGIN_ID])];

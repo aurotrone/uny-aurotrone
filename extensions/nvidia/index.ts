@@ -1,10 +1,10 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
-import { wrapProviderPayloadHook } from "o/plugin-sdk/provider-stream-shared";
-import { asOptionalObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+import { wrapProviderPayloadHook } from "aurotrone/plugin-sdk/provider-stream-shared";
+import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { applyNvidiaConnectionConfig, NVIDIA_DEFAULT_MODEL_REF } from "./onboard.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import {
   buildLiveNvidiaProvider,
   buildNvidiaProvider,
@@ -33,8 +33,8 @@ function wrapNvidiaUltra(ctx: ProviderWrapStreamFnContext): StreamFn | undefined
     const level = options?.reasoning ?? ctx.thinkingLevel;
     const implicit =
       options !== undefined &&
-      "oThinkingExplicit" in options &&
-      options.oThinkingExplicit === false;
+      "aurotroneThinkingExplicit" in options &&
+      options.aurotroneThinkingExplicit === false;
     const row = asOptionalObjectRecord(model.params?.chat_template_kwargs);
     const defaults = NVIDIA_ULTRA_DEFAULT_PARAMS.chat_template_kwargs;
     const enabledByDefault =

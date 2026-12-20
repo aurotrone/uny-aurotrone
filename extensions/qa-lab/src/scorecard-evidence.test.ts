@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { createQaEvidenceInvocation } from "./evidence-invocation.js";
 import {
@@ -57,7 +57,7 @@ function historicalPlan() {
 
 function evidenceSummary(entries: QaEvidenceSummaryEntry[]): QaEvidenceSummaryJson {
   return {
-    kind: "o.qa.evidence-summary",
+    kind: "aurotrone.qa.evidence-summary",
     schemaVersion: 2,
     generatedAt: "2026-06-24T00:00:00.000Z",
     evidenceMode: "full",

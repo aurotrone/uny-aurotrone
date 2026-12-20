@@ -1,6 +1,6 @@
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { fetchChannelMessage, stripHtmlFromTeamsMessage } from "./graph-thread.js";
 import type { GraphThreadMessage } from "./graph-thread.js";
 import type { MSTeamsGraphToken } from "./graph.js";

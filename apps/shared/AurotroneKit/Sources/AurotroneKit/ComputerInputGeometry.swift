@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-public struct OComputerDisplayGeometry: Sendable, Equatable {
+public struct AurotroneComputerDisplayGeometry: Sendable, Equatable {
     public var originX: Double
     public var originY: Double
     public var widthPoints: Double
@@ -15,13 +15,13 @@ public struct OComputerDisplayGeometry: Sendable, Equatable {
     }
 }
 
-public enum OComputerInputGeometry {
+public enum AurotroneComputerInputGeometry {
     public static func displayFrameId(
         displayID: UInt32,
         sourceWidth: Double,
         sourceHeight: Double,
         referenceWidth: Int,
-        display: OComputerDisplayGeometry) -> String
+        display: AurotroneComputerDisplayGeometry) -> String
     {
         let descriptor = [
             String(displayID),
@@ -42,7 +42,7 @@ public enum OComputerInputGeometry {
     public static func isValidMappingGeometry(
         sourceWidth: Double,
         sourceHeight: Double,
-        display: OComputerDisplayGeometry) -> Bool
+        display: AurotroneComputerDisplayGeometry) -> Bool
     {
         guard sourceWidth.isFinite,
               sourceHeight.isFinite,
@@ -78,7 +78,7 @@ public enum OComputerInputGeometry {
         x: Double,
         y: Double,
         capturedWidthPixels: Double,
-        display: OComputerDisplayGeometry) -> (x: Double, y: Double)
+        display: AurotroneComputerDisplayGeometry) -> (x: Double, y: Double)
     {
         guard capturedWidthPixels > 0, display.widthPoints > 0 else {
             return (x: display.originX, y: display.originY)
@@ -92,7 +92,7 @@ public enum OComputerInputGeometry {
     public static func clampToDisplay(
         x: Double,
         y: Double,
-        display: OComputerDisplayGeometry) -> (x: Double, y: Double)
+        display: AurotroneComputerDisplayGeometry) -> (x: Double, y: Double)
     {
         let maxX = display.originX + max(0, display.widthPoints - 1)
         let maxY = display.originY + max(0, display.heightPoints - 1)

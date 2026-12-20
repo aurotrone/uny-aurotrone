@@ -35,8 +35,8 @@ const portal = {
   title: "Seeded app",
   port: 3000,
   listenPort: 43_123,
-  tokenQuery: "o_portal=secret-token",
-  url: "https://preview.example.test:8443/context/app?view=one%2Ftwo&o_portal=secret-token#section",
+  tokenQuery: "aurotrone_portal=secret-token",
+  url: "https://preview.example.test:8443/context/app?view=one%2Ftwo&aurotrone_portal=secret-token#section",
   publicUrl: "https://preview.example.test:8443/context/app?view=one%2Ftwo#section",
   description: "Use the seeded test account.",
   createdAtMs: 1_000,
@@ -85,7 +85,7 @@ function createContext(methods: string[] | null, request: Request, scopes = ["op
   };
 }
 type Source = ReturnType<typeof createContext>;
-type Page = HTMLElementTagNameMap["o-portals-page"];
+type Page = HTMLElementTagNameMap["aurotrone-portals-page"];
 const frameOf = (page: Page) => page.querySelector("iframe");
 const expectText = (page: Page) => expect(page.textContent);
 const buttonOf = (page: Page, label: string) =>
@@ -136,7 +136,7 @@ async function mountPage(
     expanded: false,
   },
 ) {
-  const page = Object.assign(document.createElement("o-portals-page"), {
+  const page = Object.assign(document.createElement("aurotrone-portals-page"), {
     embedded: Boolean(portalId || environmentId),
     requestedPortalId: portalId ?? null,
     requestedEnvironmentId: environmentId ?? null,
@@ -356,7 +356,7 @@ it("refreshes the embedded frame and keeps Portal actions scoped across desktop 
     await openOptions();
     menuItem(page, "Copy link")!.click();
     await waitForSolid(() => expect(writeText).toHaveBeenCalledExactlyOnceWith(portal.publicUrl));
-    expect(writeText.mock.calls[0]?.[0]).not.toContain("o_portal");
+    expect(writeText.mock.calls[0]?.[0]).not.toContain("aurotrone_portal");
     page.mobile = true;
     await page.updateComplete;
     expect(buttonOf(page, "Refresh")).toBeNull();
@@ -721,7 +721,7 @@ it.each([
   probePortalReachable.mockResolvedValue(probe);
   const source = createContext(["portal.list", "ui.command.result"], async (method) =>
     method === "portal.list"
-      ? portalResponse({ ...portal, publicUrl: url, url: url + "?o_portal=synthetic" })
+      ? portalResponse({ ...portal, publicUrl: url, url: url + "?aurotrone_portal=synthetic" })
       : { ok: true },
   );
   const { page } = await mountPage(source.context, portal.id);
@@ -819,7 +819,7 @@ describe("expanded view", () => {
   it("keeps the new-tab decision when expanded", async () => {
     const http = {
       ...portal,
-      url: "http://preview.example.test:43123/?o_portal=synthetic",
+      url: "http://preview.example.test:43123/?aurotrone_portal=synthetic",
       publicUrl: "http://preview.example.test:43123/",
     };
     const source = expandedSource([http]);
@@ -889,7 +889,7 @@ describe("expanded view", () => {
       kind === "new-tab"
         ? {
             ...other,
-            url: "http://preview.example.test:43123/?o_portal=synthetic",
+            url: "http://preview.example.test:43123/?aurotrone_portal=synthetic",
             publicUrl: "http://preview.example.test:43123/",
           }
         : kind === "write"

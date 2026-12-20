@@ -1,14 +1,14 @@
 import path from "node:path";
-import { runUtf8CommandWithTimeout } from "o/plugin-sdk/process-runtime";
+import { runUtf8CommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
 import {
   filterStringEntries,
   isRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   materializeWindowsSpawnProgram,
   resolveWindowsSpawnProgram,
-} from "o/plugin-sdk/windows-spawn";
+} from "aurotrone/plugin-sdk/windows-spawn";
 import { CLAUDE_CLI_CLEAR_ENV } from "./cli-constants.js";
 
 const CLAUDE_CLI_AUTH_TIMEOUT_MS = 10_000;

@@ -42,7 +42,7 @@ it("admits the actual destination before creating, returning, or restoring a che
   );
   expect(target).toMatchObject({ repoRoot, name: "native-task", ownerId: "native-task-owner" });
   await expect(fs.stat(target!.path)).rejects.toMatchObject({ code: "ENOENT" });
-  expect(await git(repoRoot, "for-each-ref", "--format=%(refname)", "refs/heads/o/")).toBe(
+  expect(await git(repoRoot, "for-each-ref", "--format=%(refname)", "refs/heads/aurotrone/")).toBe(
     "",
   );
 
@@ -57,7 +57,7 @@ it("admits the actual destination before creating, returning, or restoring a che
       admitCreation: async () => controller.abort(stopped),
     }),
   ).rejects.toMatchObject({ code: "AUROTRONE_STATE_LEASE_ABORTED", cause: stopped });
-  expect(await git(repoRoot, "for-each-ref", "--format=%(refname)", "refs/heads/o/")).toBe(
+  expect(await git(repoRoot, "for-each-ref", "--format=%(refname)", "refs/heads/aurotrone/")).toBe(
     "",
   );
 

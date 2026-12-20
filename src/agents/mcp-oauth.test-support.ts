@@ -1,16 +1,16 @@
 import type { OAuthClientProvider } from "@modelcontextprotocol/client";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-import { ensureMcpOAuthPendingSchema } from "../state/o-state-db-schema-additive.js";
+import { ensureMcpOAuthPendingSchema } from "../state/aurotrone-state-db-schema-additive.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import {
-  withOStateLeaseAsync,
-  type OStateAsyncLeaseContext,
-} from "../state/o-state-lease.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+  withAurotroneStateLeaseAsync,
+  type AurotroneStateAsyncLeaseContext,
+} from "../state/aurotrone-state-lease.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import type { McpOAuthIdentity } from "./mcp-oauth-identity.js";
 import { createMcpOAuthClientProvider } from "./mcp-oauth-provider.js";
 import type { McpOAuthStore } from "./mcp-oauth-store.js";
@@ -21,11 +21,11 @@ export function seedMcpOAuthStoreForTest(
   store: McpOAuthStore,
   pendingState?: string,
 ): void {
-  const database = openOStateDatabase();
+  const database = openAurotroneStateDatabase();
   if (pendingState !== undefined) {
     ensureMcpOAuthPendingSchema(database.db);
   }
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       replaceMcpOAuthStoreInDatabase(db, storeKey, store);
       if (pendingState !== undefined) {
@@ -48,10 +48,10 @@ export function seedMcpOAuthStoreForTest(
 
 export function withMcpOAuthTestLease<T>(
   storeKey: string,
-  run: (lease: OStateAsyncLeaseContext, context: OStateWorkerContext) => Promise<T>,
+  run: (lease: AurotroneStateAsyncLeaseContext, context: AurotroneStateWorkerContext) => Promise<T>,
 ): Promise<T> {
-  const context = captureOStateWorkerContext();
-  return withOStateLeaseAsync(
+  const context = captureAurotroneStateWorkerContext();
+  return withAurotroneStateLeaseAsync(
     { scope: "core:mcp-oauth", key: storeKey, leaseMs: 60_000, waitMs: 30_000 },
     context,
     (lease) => run(lease, context),

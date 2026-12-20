@@ -17,15 +17,15 @@ import * as logging from "../logging/subsystem.js";
 import { spawnCommand } from "../process/exec-spawn.js";
 import { readBackupRunFreshness } from "../state/backup-run-records.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseForTest,
-  closeOStateDatabaseAsync,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  closeAurotroneStateDatabaseAsync,
+} from "../state/aurotrone-state-db.js";
 import { createPathResolutionEnv } from "../test-utils/env.js";
 import { dumpGitBackupDatabase, restoreGitBackupDirectory } from "./git-backup-codec.js";
 import { gitBackupCommandRuntimeEntrypoint } from "./git-backup-command-runtime.test-support.js";
@@ -58,15 +58,15 @@ function failGit(command: "log" | "push", diagnostic: { stdout: string; stderr: 
 }
 
 const roots = createTempDirTracker();
-const tempRoot = () => roots.make("o-git-backup-test-");
+const tempRoot = () => roots.make("aurotrone-git-backup-test-");
 
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneAgentDatabasesForTest();
   clearRuntimeConfigSnapshot();
   vi.restoreAllMocks();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   roots.cleanup();
 });
 
@@ -97,14 +97,14 @@ async function repositoryFixture(name = "repository") {
 
 async function agentFixture(stateDir: string, agentId: string, agentDir: string) {
   await fs.mkdir(agentDir, { recursive: true });
-  const { closeOAgentDatabaseByPath, openOAgentDatabase } =
-    await import("../state/o-agent-db.js");
-  const database = openOAgentDatabase({
+  const { closeAurotroneAgentDatabaseByPath, openAurotroneAgentDatabase } =
+    await import("../state/aurotrone-agent-db.js");
+  const database = openAurotroneAgentDatabase({
     agentId,
     env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
-    path: path.join(agentDir, "o-agent.sqlite"),
+    path: path.join(agentDir, "aurotrone-agent.sqlite"),
   });
-  closeOAgentDatabaseByPath(database.path);
+  closeAurotroneAgentDatabaseByPath(database.path);
   return { agentDir };
 }
 
@@ -234,7 +234,7 @@ it.each(["missing", "old-schema", "removed"] as const)(
         JSON.stringify({ agents: { ownership: "explicit", entries: selected } }),
       );
     await writeConfig(entries);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
 
     await withBackupStateEnv(
       { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_CONFIG_PATH: configPath },
@@ -259,10 +259,10 @@ it.each(["missing", "old-schema", "removed"] as const)(
         await expect(fs.stat(file("global/manifest.json"))).resolves.toBeDefined();
         const opsTree = await git("rev-parse", "HEAD:agents/ops");
         const mainTree = await git("rev-parse", "HEAD:agents/main");
-        withDatabase(path.join(entries.main.agentDir, "o-agent.sqlite"), (main) => {
+        withDatabase(path.join(entries.main.agentDir, "aurotrone-agent.sqlite"), (main) => {
           main.exec("UPDATE schema_meta SET updated_at = updated_at + 1");
         });
-        const opsPath = path.join(entries.ops.agentDir, "o-agent.sqlite");
+        const opsPath = path.join(entries.ops.agentDir, "aurotrone-agent.sqlite");
         if (condition === "missing") {
           await fs.rm(opsPath);
         } else if (condition === "old-schema") {
@@ -435,7 +435,7 @@ it("uses a commit-scoped fallback identity when Git has no configured email", as
   expect(result.commit).toMatch(/^[a-f0-9]{40}$/u);
   expect(
     await requireGit(repositoryPath, ["log", "-1", "--format=%an <%ae>"], { env: gitEnv }),
-  ).toBe("Aurotrone <backup@o.local>");
+  ).toBe("Aurotrone <backup@aurotrone.local>");
   expect(
     await requireGit(repositoryPath, ["config", "--local", "--get", "user.email"], {
       env: gitEnv,
@@ -645,7 +645,7 @@ it.each([false, true])(
       .split("\n")
       .map((line) => JSON.parse(line));
     const redactedCatalog = (ids: string[]) => ({
-      generatedBy: "o-plugin-model-catalog-v1",
+      generatedBy: "aurotrone-plugin-model-catalog-v1",
       providers: { fixture: { api: "openai-completions", models: ids.map((id) => ({ id })) } },
     });
     for (const scope of scopes) {
@@ -737,7 +737,7 @@ it("redacts secret machine-state keys while retaining ordinary machine state", a
   writeConfigMachineState("authProfiles.store", { profiles: { openai: authSecret } }, { env });
   writeConfigMachineState("authProfiles.state", { active: authSecret }, { env });
   writeConfigMachineState("sidebar.sectionOrder", ["first", "second"], { env });
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 
   const manifest = await dumpDatabase();
   const rows = await read("tables/config_machine_state.jsonl");

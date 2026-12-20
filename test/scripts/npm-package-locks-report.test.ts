@@ -27,7 +27,7 @@ const nestedPath = `${npmPath}/node_modules/foo/node_modules/bar`;
 type Lock = ReturnType<typeof lockFor>;
 
 function sourceFixture(packages: Record<string, Record<string, unknown>>) {
-  const root = tempDirs.make("o-npm-lock-report-");
+  const root = tempDirs.make("aurotrone-npm-lock-report-");
   mkdirSync(path.join(root, "extensions"));
   mkdirSync(path.join(root, "packages"));
   writeFileSync(path.join(root, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");

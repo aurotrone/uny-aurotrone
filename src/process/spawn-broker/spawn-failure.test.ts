@@ -45,7 +45,7 @@ describe.skipIf(process.platform !== "linux" && process.platform !== "darwin")(
     it.skipIf(!supportsSpawnBrokerCommandTransport())(
       "releases native descriptors after missing executable and cwd failures",
       async () => {
-        const missing = path.join(tmpdir(), `o-missing-spawn-${process.pid}`);
+        const missing = path.join(tmpdir(), `aurotrone-missing-spawn-${process.pid}`);
         const before = await openDescriptorCount(host.pid!);
         for (let attempt = 0; attempt < 24; attempt += 1) {
           const invalidCwd = attempt % 2 === 1;

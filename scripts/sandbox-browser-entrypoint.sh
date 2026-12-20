@@ -4,7 +4,7 @@ set -Eeuo pipefail
 export DBUS_SESSION_BUS_ADDRESS=/dev/null
 
 export DISPLAY=:1
-export HOME=/tmp/o-home
+export HOME=/tmp/aurotrone-home
 export XDG_CONFIG_HOME="${HOME}/.config"
 export XDG_CACHE_HOME="${HOME}/.cache"
 

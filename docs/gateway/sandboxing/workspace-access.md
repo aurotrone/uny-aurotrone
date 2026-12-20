@@ -56,7 +56,7 @@ publication. Changes from a completed command are saved to it automatically.
 - Host credentials are never copied in. Use the session's managed GitHub publication action to publish.
 
 On copy-on-write filesystems, Aurotrone can clone a prepared pnpm dependency tree. The
-default store is in the container's disposable `/tmp/o-deps`. An explicit
+default store is in the container's disposable `/tmp/aurotrone-deps`. An explicit
 `PNPM_CONFIG_STORE_DIR` (or the older `npm_config_store_dir`) or command-line store
 takes precedence. Package lifecycle scripts still run.
 
@@ -67,9 +67,9 @@ attachments. These paths stay in the sandbox and are not synchronized, recovered
 published:
 
 - Git metadata (`.git`) at the root or in nested repositories
-- ignored build outputs under root `dist/` and `.cache/o-bun/`; tracked or previously accepted files stay protected
+- ignored build outputs under root `dist/` and `.cache/aurotrone-bun/`; tracked or previously accepted files stay protected
 - `.aurotrone/tmp/`, `.aurotrone/tools/`, `.aurotrone/.pnpm-store/`, `.aurotrone/sandbox-skills`
-- `.cache/vitest/`, `.cache/bun-transpiler/`, `.cache/o/bun/`, `.cache/ms-playwright/`
+- `.cache/vitest/`, `.cache/bun-transpiler/`, `.cache/aurotrone/bun/`, `.cache/ms-playwright/`
 - `.local/share/pnpm/store/`, `artifacts/task-environment/local/share/pnpm/store/`
 - `.artifacts/vitest-workers/`, `.artifacts/vitest-worker-cache/`, `.artifacts/vitest-shard-timings.json`, `.artifacts/dist-artifacts.lock/`, `.artifacts/build-all-cache/`, `.artifacts/build-cache-inputs/`
 
@@ -85,7 +85,7 @@ is 768 MiB. Remote-worker results, host-to-sandbox imports, and GitHub publicati
 reject oversized files instead.
 
 Archive and expiry refuse to remove a workspace with uncopied changes. A Gateway
-administrator can use [`aurotrone sandbox recover`](/cli/sandbox#o-sandbox-recover)
+administrator can use [`aurotrone sandbox recover`](/cli/sandbox#aurotrone-sandbox-recover)
 to preserve a newly created sandbox file.
 
 For Git-backed native-node and SSH workspaces, captures include tracked and non-ignored

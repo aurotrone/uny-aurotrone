@@ -1,5 +1,5 @@
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
-import { formatErrorMessage, type SsrFPolicy } from "o/plugin-sdk/security-runtime";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+import { formatErrorMessage, type SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
 import { assertChromeMcpCdpTransportAllowed } from "./cdp-reachability-policy.js";
 import { isOperatorOnlyBrowserPageUrl } from "./cdp-target-filter.js";
 import { fetchOk, normalizeCdpHttpBaseForJsonEndpoints } from "./cdp.helpers.js";

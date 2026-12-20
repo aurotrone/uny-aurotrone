@@ -57,7 +57,7 @@ export function registerControlUiOwnerBootstrapSuite(): void {
     const { server, port, prevToken } = await startProxiedControlUiServer("secret");
 
     const { identityPath, identity } = await createOperatorIdentityFixture(
-      "o-bootstrap-control-ui-",
+      "aurotrone-bootstrap-control-ui-",
     );
 
     try {
@@ -101,7 +101,7 @@ export function registerControlUiOwnerBootstrapSuite(): void {
       wsBootstrap.close();
 
       const iconResponse = await fetch(
-        `http://127.0.0.1:${port}/__o__/workspace-icon/${encodeURIComponent(sessionKey)}`,
+        `http://127.0.0.1:${port}/__aurotrone__/workspace-icon/${encodeURIComponent(sessionKey)}`,
         { headers: { Authorization: `Bearer ${deviceToken}` } },
       );
       expect(iconResponse.status).toBe(200);
@@ -178,7 +178,7 @@ export function registerControlUiOwnerBootstrapSuite(): void {
     testState.gatewayControlUi = { allowedOrigins: ["https://localhost"] };
     const { server, port, prevToken } = await startProxiedControlUiServer("secret");
     const { identityPath, identity } = await createOperatorIdentityFixture(
-      "o-bootstrap-control-ui-bounded-",
+      "aurotrone-bootstrap-control-ui-bounded-",
     );
 
     try {
@@ -237,7 +237,7 @@ export function registerControlUiOwnerBootstrapSuite(): void {
     const { CONTROL_UI_OWNER_BOOTSTRAP_OPERATOR_SCOPES, CONTROL_UI_OWNER_BOOTSTRAP_PROFILE } =
       await import("../shared/device-bootstrap-profile.js");
     const { identity, identityPath } = await seedApprovedOperatorReadPairing({
-      identityPrefix: "o-control-ui-owner-upgrade-",
+      identityPrefix: "aurotrone-control-ui-owner-upgrade-",
       clientId: CONTROL_UI_CLIENT.id,
       clientMode: CONTROL_UI_CLIENT.mode,
       displayName: "control-ui-owner-upgrade",
@@ -252,7 +252,7 @@ export function registerControlUiOwnerBootstrapSuite(): void {
     testState.gatewayControlUi = { allowedOrigins: ["https://localhost"] };
     const { server, port, prevToken } = await startProxiedControlUiServer("secret");
     const { identityPath: secondIdentityPath } = await createOperatorIdentityFixture(
-      "o-control-ui-owner-upgrade-second-browser-",
+      "aurotrone-control-ui-owner-upgrade-second-browser-",
     );
 
     try {
@@ -345,7 +345,7 @@ export function registerControlUiOwnerBootstrapSuite(): void {
     const { server, port, prevToken } = await startProxiedControlUiServer("secret");
 
     const { identityPath, identity } = await createOperatorIdentityFixture(
-      "o-bootstrap-control-ui-missing-purpose-",
+      "aurotrone-bootstrap-control-ui-missing-purpose-",
     );
 
     try {
@@ -390,7 +390,7 @@ export function registerControlUiOwnerBootstrapSuite(): void {
     const { server, port, prevToken } = await startProxiedControlUiServer("secret");
 
     const { identityPath, identity } = await createOperatorIdentityFixture(
-      "o-bootstrap-control-ui-node-profile-",
+      "aurotrone-bootstrap-control-ui-node-profile-",
     );
 
     try {

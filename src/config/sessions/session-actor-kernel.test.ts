@@ -1,13 +1,13 @@
 import { assert, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { buildAgentRunTerminalOutcome } from "../../agents/agent-run-terminal-outcome.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
-import type { AgentWorkerOperationContext } from "../../state/o-agent-operation-context.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
+import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
 import {
   ensureSessionInputCompletionsSchema,
   ensureSessionPendingInputsSchema,
-} from "../../state/o-agent-pending-inputs-schema.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+} from "../../state/aurotrone-agent-pending-inputs-schema.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { readSessionTranscriptBoundedActiveContextCore } from "./session-accessor.sqlite-active-context.js";
 import { readSessionEntryCache } from "./session-accessor.sqlite-entry-cache.js";
 import {
@@ -64,7 +64,7 @@ function kernelFixture() {
   const options = { agentId: database.agentId, path: database.path };
   const scope = { ...f.scope, path: database.path };
   const target = sessionActorFileTarget(database, f.scope.sessionKey);
-  const write = <T>(run: () => T) => runOAgentWriteTransaction(run, options);
+  const write = <T>(run: () => T) => runAurotroneAgentWriteTransaction(run, options);
   const writeContext = (
     admit: AgentWorkerOperationContext["admit"] = () => {},
   ): Pick<AgentWorkerOperationContext, "admit" | "writeTransaction"> => ({
@@ -107,7 +107,7 @@ function kernelFixture() {
 }
 
 const withKernel = (run: (fixture: ReturnType<typeof kernelFixture>) => void | Promise<void>) =>
-  withOTestState({ scenario: "minimal" }, async () => await run(kernelFixture()));
+  withAurotroneTestState({ scenario: "minimal" }, async () => await run(kernelFixture()));
 
 it("leaves unrequested actor snapshots unread and returns detached projected entries", () =>
   withKernel((f) => {
@@ -752,6 +752,33 @@ it("preserves historical replay and branch ancestry outside the actor's retained
     const events = f.events();
     expect(events).toHaveLength(526);
     expect(events.at(-1)).toMatchObject({ id: "next", parentId: "answer" });
+  }));
+
+it("validates prepared assistants from the retained window without rescanning newer messages", () =>
+  withKernel((f) => {
+    const { transcriptScope: scope } = f;
+    f.seedWindow([
+      { type: "session", id: scope.sessionId, version: 3, cwd: "/synthetic" },
+      messageEvent("first", null, user("first")),
+      ...sideEvents("first"),
+      messageEvent("tail-user", "side-519", user("tail")),
+    ]);
+    const state = f.hydrate();
+    expect(state.transcript.complete).toBe(false);
+    expect(state.transcript.identities.has("tail-user")).toBe(true);
+    const newer = trackSqliteStatementExecutions(f.database.db, ["newer"], (query) =>
+      query.includes('"serialized_bytes"') && query.includes('"identity"."seq" >') ? "newer" : null,
+    );
+    try {
+      f.inState(state, () => {
+        expect(f.canRebase("tail-user")).toBe(true);
+        expect(newer.counts.newer).toBe(0);
+        expect(f.canRebase("side-500")).toBe(false);
+        expect(newer.counts.newer).toBe(1);
+      });
+    } finally {
+      newer.restore();
+    }
   }));
 
 it("keeps partial actor appends after a reset when a leaf targets older history", () =>

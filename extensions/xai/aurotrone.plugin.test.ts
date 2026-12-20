@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const manifest = JSON.parse(
-  readFileSync(new URL("./o.plugin.json", import.meta.url), "utf8"),
+  readFileSync(new URL("./aurotrone.plugin.json", import.meta.url), "utf8"),
 ) as {
   providerAuthAliases?: Record<string, string>;
   providerAuthChoices?: Array<{ choiceId: string; method: string; deprecatedChoiceIds?: string[] }>;

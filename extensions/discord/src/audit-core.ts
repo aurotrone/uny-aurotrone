@@ -2,10 +2,10 @@ import { ChannelType } from "discord-api-types/v10";
 import type {
   DiscordGuildChannelConfig,
   DiscordGuildEntry,
-  OConfig,
-} from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+  AurotroneConfig,
+} from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { isDiscordThreadChannelType } from "./channel-type.js";
 
 type DiscordChannelPermissionsAuditEntry = {
@@ -83,14 +83,14 @@ export function collectDiscordAuditChannelIdsForAccount(config: {
 }
 
 export async function auditDiscordChannelPermissionsWithFetcher(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   token: string;
   accountId?: string | null;
   channelIds: string[];
   timeoutMs: number;
   fetchChannelPermissions: (
     channelId: string,
-    params: { cfg: OConfig; token: string; accountId?: string },
+    params: { cfg: AurotroneConfig; token: string; accountId?: string },
   ) => Promise<{
     permissions: string[];
     channelType?: number;

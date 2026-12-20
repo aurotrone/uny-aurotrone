@@ -170,7 +170,7 @@ export function removeLaneQueueEntry(queue: LaneQueue, entry: QueueEntry): boole
   return true;
 }
 
-const COMMAND_QUEUE_STATE_KEY = Symbol.for("o.commandQueueState");
+const COMMAND_QUEUE_STATE_KEY = Symbol.for("aurotrone.commandQueueState");
 const queueState = resolveGlobalSingleton(COMMAND_QUEUE_STATE_KEY, () => ({
   lanes: new Map<string, LaneState>(),
   nextTaskId: 1,

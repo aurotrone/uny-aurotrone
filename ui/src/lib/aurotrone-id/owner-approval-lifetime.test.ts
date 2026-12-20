@@ -11,8 +11,8 @@ const held = vi.hoisted(() => ({
 }));
 // mock-isolation: the signed-in account and device key come from fixtures instead of browser storage.
 vi.mock("./account.ts", () => ({
-  AurotroneIdAccount: () => held.account,
-  subscribeOIdAccount: (listener: (value: unknown) => void) => {
+  openAuroIdAccount: () => held.account,
+  subscribeAurotroneIdAccount: (listener: (value: unknown) => void) => {
     held.accountListeners.push(listener);
     return () => {};
   },
@@ -40,7 +40,7 @@ const fakeClient = (gatewayUrl = "ws://127.0.0.1:18789") =>
   ({
     gatewayUrl,
     request: async (method: string) =>
-      method === "oId.status"
+      method === "aurotroneId.status"
         ? { channel: status.channel, owner: status.owner, link: { linked: true } }
         : { link: { linked: true, auroId: status.auroId } },
   }) as unknown as GatewayBrowserClient;

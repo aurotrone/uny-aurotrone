@@ -1,4 +1,4 @@
-import type { OAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import type { AurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import type {
   SqliteSessionGenerationClaim,
   SqliteSessionGenerationComparison,
@@ -55,7 +55,7 @@ export type SessionComparisonClaim = {
 };
 
 export type SessionClaim = Omit<SessionComparisonClaim, "generations"> & {
-  databaseIdentity: OAgentDatabaseIdentity;
+  databaseIdentity: AurotroneAgentDatabaseIdentity;
   generations: SqliteSessionGenerationClaim[];
   nodeArtifactFingerprint: string;
 };

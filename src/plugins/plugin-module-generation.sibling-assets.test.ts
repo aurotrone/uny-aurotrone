@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { resolveStateDir } from "../config/state-dir.js";
 import { listDirectoryTreeStrictSync } from "../infra/directory-walk.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createPluginCache, retirePluginCache } from "./plugin-cache.js";
 import { capturePluginGenerationArtifact } from "./plugin-generation-artifact.js";
 import { createPluginModuleGenerationTestHarness } from "./plugin-module-generation.test-support.js";
@@ -74,8 +74,8 @@ it("does not require dependencies of a dependency's unused nested subproject", (
       "node_modules/dep/package.json": '{"name":"dep","main":"index.cjs"}',
       "node_modules/dep/index.cjs": "exports.value = 'dep';",
       "node_modules/dep/benchmark/package.json":
-        '{"private":true,"dependencies":{"o-absent-benchmark-fixture":"1.0.0"}}',
-      "node_modules/dep/benchmark/bench.mjs": "import 'o-absent-benchmark-fixture';",
+        '{"private":true,"dependencies":{"aurotrone-absent-benchmark-fixture":"1.0.0"}}',
+      "node_modules/dep/benchmark/bench.mjs": "import 'aurotrone-absent-benchmark-fixture';",
     },
     "[require('dep').value, fs.readFileSync(path.join(path.dirname(native), 'helper.dat'), 'utf8')]",
   );
@@ -84,7 +84,7 @@ it("does not require dependencies of a dependency's unused nested subproject", (
 });
 
 it("keeps computed source siblings beside the admitted native realpath", async () => {
-  await withOTestState({ label: "native-lazy-companion" }, async () => {
+  await withAurotroneTestState({ label: "native-lazy-companion" }, async () => {
     const helper = 'exports.value = "late";';
     const root = fixture({
       "package.json": '{"name":"native-lazy-fixture"}',

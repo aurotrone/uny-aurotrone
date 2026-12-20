@@ -54,7 +54,7 @@ describe("viewer runtime resolution", () => {
       if (index < 0) {
         throw missingFile(candidate);
       }
-      return Buffer.from(`window.oDiffsReady = ${index};\n`);
+      return Buffer.from(`window.aurotroneDiffsReady = ${index};\n`);
     });
     const { getServedViewerAsset, getServedLanguagePackViewerAsset } =
       await import("./viewer-assets.js");
@@ -65,7 +65,7 @@ describe("viewer runtime resolution", () => {
     expect(loader?.contentType).toBe("text/javascript; charset=utf-8");
     expect(String(loader?.body)).toMatch(/^import "\.\/viewer-runtime\.js\?v=[a-f0-9]{12}";\n$/);
     expect(runtime?.contentType).toBe("text/javascript; charset=utf-8");
-    expect(runtime?.body).toEqual(Buffer.from("window.oDiffsReady = 0;\n"));
+    expect(runtime?.body).toEqual(Buffer.from("window.aurotroneDiffsReady = 0;\n"));
   });
 
   it("treats only the missing language pack as optional", async () => {

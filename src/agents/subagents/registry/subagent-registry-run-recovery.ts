@@ -12,7 +12,7 @@ import {
   getGatewayContextResolver,
 } from "../../../plugins/runtime/gateway-request-scope.js";
 import { runWithGatewayDetachedWorkContinuation } from "../../../process/gateway-work-admission.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
 import { mergeAcceptedSessionSpawnsForRun } from "../../accepted-session-spawn.js";
 import { adoptCliMcpStartup } from "../../cli-runner/completion-mcp-startup.js";
 import { removeInternalSessionEffectsSession } from "../../internal-session-effects.js";
@@ -97,7 +97,7 @@ export class SubagentRecoveryManager extends SubagentWaitManager {
   ): SubagentAdmissionRejection {
     const { runId, generation, createdAt } = entry;
     const lifecycleGeneration = getAgentEventLifecycleGeneration();
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     const resolver = getGatewayContextResolver(entry);
     const gateway = resolver?.();
     const isCurrent = () => {

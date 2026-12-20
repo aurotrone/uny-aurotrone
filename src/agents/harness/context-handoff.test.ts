@@ -263,7 +263,7 @@ it("keeps a fallback turn whole on later turns when the user steered after a too
     reply(A, "reading", "call-1"),
     toolResult("call-1", "log line ".repeat(1_000)),
     Object.assign(userTurn("STEER: only errors"), {
-      __o: { steerTargetRunId: "run-a" },
+      __aurotrone: { steerTargetRunId: "run-a" },
     }),
   ];
   const fallback = viewOf([...history, ...pending], B, history.length)!;
@@ -283,7 +283,7 @@ it("keeps a late attachment in its admitted turn on the switched model's later t
     }),
     Object.assign(userTurn("[attachment]"), {
       idempotencyKey: "k-1:late-media",
-      __o: { lateMedia: true },
+      __aurotrone: { lateMedia: true },
     }),
   ];
   const first = viewOf([...history, ...pending], B, history.length)!;
@@ -931,8 +931,8 @@ describe("idle return", () => {
 
 it("never gives a quoted scheduler notice the latest user pin under a tight cap", () => {
   const mirror = {
-    ...reply("o/delivery-mirror", "PAUSED_FLEET_JOB was paused."),
-    oDeliveryMirror: { kind: "plugin-notice", pluginId: "cron", type: "system-notice" },
+    ...reply("aurotrone/delivery-mirror", "PAUSED_FLEET_JOB was paused."),
+    aurotroneDeliveryMirror: { kind: "plugin-notice", pluginId: "cron", type: "system-notice" },
   };
   const history = [
     ...projectTranscriptForModel(

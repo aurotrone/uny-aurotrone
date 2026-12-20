@@ -1,17 +1,17 @@
 ---
-summary: "CLI reference for `aurotrone id` (Aurotrone ID remote access status, moving a assistant to new keys, unlinking, publishing)"
+summary: "CLI reference for `aurotrone id` (Aurotrone ID remote access status, moving a auro to new keys, unlinking, publishing)"
 read_when:
   - Aurotrone ID remote access is off because a key file is missing or replaced
-  - You want to move a assistant to new connection keys with its recovery kit
-  - You want to take a assistant off Aurotrone ID for good
+  - You want to move a auro to new connection keys with its recovery kit
+  - You want to take a auro off Aurotrone ID for good
 title: "Aurotrone ID"
 ---
 
 # `aurotrone id`
 
 Aurotrone ID remote access of the Gateway on this machine (an experimental Lab, see
-[Remote access with Aurotrone ID](/concepts/experimental-features#make-a-assistant-reachable)).
-Run these commands on the computer that runs the assistant: the Gateway accepts `rebind`, `reset` and
+[Remote access with Aurotrone ID](/concepts/experimental-features#make-a-auro-reachable)).
+Run these commands on the computer that runs the auro: the Gateway accepts `rebind`, `reset` and
 `unlink` only from a direct-loopback client, never over the tunnel or another network.
 
 ## Common options
@@ -27,28 +27,28 @@ Run these commands on the computer that runs the assistant: the Gateway accepts 
 aurotrone id status
 ```
 
-Shows whether remote access is on, the assistant's hostname, its binding number with the one
+Shows whether remote access is on, the auro's hostname, its binding number with the one
 Discovery has, the connection keys (endpoint key and Gateway key) as short fingerprints,
 and the last publication.
 
-If another copy of this assistant is serving remote access, stop the Gateway on the old
+If another copy of this auro is serving remote access, stop the Gateway on the old
 computer. This copy takes over automatically. If the old Gateway stopped without
 releasing its registration, the wait can be up to 5 minutes.
 
 When a key file is missing or holds a different key, status says so:
 
-- `keys_missing`: "Remote access is off: this assistant's connection keys are missing from this
+- `keys_missing`: "Remote access is off: this auro's connection keys are missing from this
   computer, so your devices can't reach it."
 - `key_mismatch`: "Remote access is off: the connection key on this computer isn't the one
   your devices trust."
 
 The Gateway keeps running for everything on this computer. Only remote access is off, and
 no new key is created on its own: restore the original files under
-`<state dir>/o-id/`, or move the assistant to new keys.
+`<state dir>/aurotrone-id/`, or move the auro to new keys.
 
 ## Reset all remote access
 
-On a v2 assistant, use **Reset remote access** in the local Control UI account menu or run:
+On a v2 auro, use **Reset remote access** in the local Control UI account menu or run:
 
 ```bash
 aurotrone id reset
@@ -88,7 +88,7 @@ aurotrone id rebind --code <link-code> --kit-stdin --yes < kit.txt
 aurotrone id rebind --cancel
 ```
 
-Moves this assistant to a new endpoint key and Gateway key with its recovery kit (`OCK1-…`).
+Moves this auro to a new endpoint key and Gateway key with its recovery kit (`OCK1-…`).
 Use it when a key file was lost or may have leaked, after a move to a new computer without
 the key files, or to rotate keys. In the Control UI on this computer the same action is
 **Move to new keys** in the account menu, once you're signed in with Aurotrone ID: it takes the
@@ -98,14 +98,14 @@ menu also warns when a key file is missing or doesn't match, when Discovery list
 (`binding_superseded`), and when new keys still need publishing (`needs_link_code`, with
 **Publish new keys**).
 
-1. You give a link code from your Aurotrone ID account (the **Add a assistant** page at
-   `https://assistants.<loaderDomain>/link`), at the prompt or with `--code`. Discovery moves a assistant
+1. You give a link code from your Aurotrone ID account (the **Add a auro** page at
+   `https://auros.<loaderDomain>/link`), at the prompt or with `--code`. Discovery moves a auro
    to new keys only with a code from the owner's account.
-2. The Gateway prepares two new keys next to the current ones and reads the assistant's published
+2. The Gateway prepares two new keys next to the current ones and reads the auro's published
    binding from Discovery with the code.
 3. You type the recovery kit at a hidden prompt (or pipe it with `--kit-stdin`). The kit is
    never accepted as an argument. The CLI derives the owner root key from it, checks that the
-   kit belongs to this assistant, verifies Discovery's binding with it, shows the old and new key
+   kit belongs to this auro, verifies Discovery's binding with it, shows the old and new key
    fingerprints and asks you to confirm.
 4. The owner root key signs a new server binding for the new keys, numbered above both this
    computer's binding and Discovery's (so a computer restored from an older backup moves
@@ -113,11 +113,11 @@ menu also warns when a key file is missing or doesn't match, when Discovery list
    restarts remote access on the new keys and publishes them to Discovery.
 
 Your owner devices, people, nodes, invites and device sign-ins all stay. Connected devices
-disconnect for a moment and reconnect by themselves. Owners get a notice that the assistant moved
+disconnect for a moment and reconnect by themselves. Owners get a notice that the auro moved
 to new keys.
 
-A kit for another assistant is refused: "This recovery kit is for another assistant (`XXXXX-XXXXX-…`).
-Use the kit made for `<hostname>`." Without the kit, the assistant cannot be moved.
+A kit for another auro is refused: "This recovery kit is for another auro (`XXXXX-XXXXX-…`).
+Use the kit made for `<hostname>`." Without the kit, the auro cannot be moved.
 
 If Discovery can't be read, or what it publishes does not verify under your kit, nothing is
 signed. You can then pass `--binding-seq <n>` with a number above every binding you know of;
@@ -142,11 +142,11 @@ Run `aurotrone id status` to check the result; do not automatically repeat `rebi
 Repeating the whole command after a committed move prepares another rotation, not a replay
 of the previous commit. A refused commit still reports an error, not `moved: true`.
 
-If `aurotrone id status` says Discovery lists newer keys for this assistant that this computer
+If `aurotrone id status` says Discovery lists newer keys for this auro that this computer
 doesn't have, either this computer was restored from an older backup, or someone with your
-recovery kit moved the assistant. Either way, run `aurotrone id rebind`: it signs above the binding
+recovery kit moved the auro. Either way, run `aurotrone id rebind`: it signs above the binding
 Discovery publishes. If you didn't restore a backup, do it now. If that fails because your
-account is also compromised, relink this assistant as a new assistant from this computer. `--cancel` deletes the keys staged
+account is also compromised, relink this auro as a new auro from this computer. `--cancel` deletes the keys staged
 by a move you did not finish; running `rebind` again reuses them. If the Gateway stops after
 the move was stored but before it switched keys, it finishes the switch at its next start.
 
@@ -156,50 +156,50 @@ devices** and **People**.
 ## Unlink
 
 On v2, choose **Unlink** in your Aurotrone ID account. Sign in again and confirm the
-assistant's address. This works even if the computer is offline or you lost both the computer
+auro's address. This works even if the computer is offline or you lost both the computer
 and kit. The local **Unlink from Aurotrone ID** menu item opens the same account page.
 `aurotrone id unlink` prints the link. `--yes` cannot bypass account confirmation.
 
-The old assistant ID is retired. When the Gateway next checks its registration, it stops the
+The old auro ID is retired. When the Gateway next checks its registration, it stops the
 tunnel and forgets remote access. Local data, settings and automations stay on the
 computer. Work that needed remote access loses that access. The same account can use
-normal setup to reuse the address with a new assistant ID. Old devices and invitations no
+normal setup to reuse the address with a new auro ID. Old devices and invitations no
 longer work. Invite people and pair nodes again.
 
-### Unlink a v1 assistant
+### Unlink a v1 auro
 
 ```bash
 aurotrone id unlink
 aurotrone id unlink --yes
 ```
 
-Ends this assistant's link to Aurotrone ID for good. Before anything changes, the command shows
+Ends this auro's link to Aurotrone ID for good. Before anything changes, the command shows
 what you lose and asks you to confirm (`--yes` skips the question):
 
 - how many people and devices lose access now (owner devices, member devices and nodes).
   Every member is removed; linking again later starts with no one;
-- that the assistant's address stops working at once;
-- that the assistant's name can never be used again, by any account, including yours;
+- that the auro's address stops working at once;
+- that the auro's name can never be used again, by any account, including yours;
 - that conversations and everything else on this computer stay.
 
 The Gateway signs the unlink with this computer's Gateway key, removes every owner device,
 member, member device, node and invite, closes every remote session, revokes the device
 tokens issued over the tunnel, stops the tunnel and clears the link. Local access keeps
 working. Then it sends the unlink to Discovery, which retires the address and the name,
-drops the assistant from everyone's assistant list and stops relaying to it. A browser that opens the
-assistant's address afterwards shows "This assistant was unlinked by its owner."
+drops the auro from everyone's auro list and stops relaying to it. A browser that opens the
+auro's address afterwards shows "This auro was unlinked by its owner."
 
-If Discovery can't be reached, the assistant is still unlinked on this computer. The Gateway keeps
+If Discovery can't be reached, the auro is still unlinked on this computer. The Gateway keeps
 the signed unlink and sends it as soon as Discovery answers, also after a restart;
 `aurotrone id status` shows `Unlink pending` until then, also after you link this computer
 again. Until Discovery has it, the address may still be listed, but this computer no longer
 accepts anyone through it. If Discovery refuses the unlink for good, status shows
 `Unlink refused` with Discovery's reason and the Gateway does not send it again.
 
-A assistant that never sent its registration to Discovery (for example because Discovery couldn't be
+A auro that never sent its registration to Discovery (for example because Discovery couldn't be
 reached when it was linked) has no address to retire. Its unlink is complete on this computer:
 nothing stays pending, the command exits 0 and reports `discovery: "local_only"`. Once a
-registration has been sent, Discovery may hold the assistant even if this computer never got its
+registration has been sent, Discovery may hold the auro even if this computer never got its
 answer, so the unlink is sent and waits for Discovery as above.
 
 In the Control UI on this computer the same action is **Unlink from Aurotrone ID** in the
@@ -209,11 +209,11 @@ refuses an unlink that arrives over it (`not_local_operator`). An unlink is refu
 `binding_unpublished` while a move to new keys is not yet published: publish it first
 (`aurotrone id publish --code <link-code>`). With `--json` the command needs `--yes`, and
 reports `discovery: "confirmed"`, `"local_only"`, `"pending"`, `"refused"` or `"unconfigured"` with the counts it
-removed. If another unlink or link changes the assistant while the warning is open, the unlink is
+removed. If another unlink or link changes the auro while the warning is open, the unlink is
 refused with `auro_changed`; run it again to see the new warning.
 
 To link this computer again, use **Turn on remote access** with a new name: it becomes a new
-assistant.
+auro.
 
 ## Publish
 
@@ -222,7 +222,7 @@ aurotrone id publish
 aurotrone id publish --code <link-code>
 ```
 
-Publishes the assistant's descriptor and membership to Discovery now. The Gateway also retries on
-its own. A link code from `https://assistants.<loaderDomain>/link` is needed when the assistant is not
+Publishes the auro's descriptor and membership to Discovery now. The Gateway also retries on
+its own. A link code from `https://auros.<loaderDomain>/link` is needed when the auro is not
 registered at Discovery yet, or its replacement binding has not been published. If a restart
 loses the held code or the code expires, use a fresh code from the same owner account.

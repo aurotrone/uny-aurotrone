@@ -16,7 +16,7 @@ import {
 } from "../agents/subagents/registry/subagent-registry.test-helpers.js";
 import { hasLiveAgentRunContext } from "../infra/agent-run-registry.js";
 import { findSessionControllerOperationByRunId } from "../sessions/session-controller.queries.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
 import { createSubagentModelConfig } from "./server.subagent-stop-settlement.product.test-support.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
@@ -84,7 +84,7 @@ it.each(["ends", "yields", "yields after cleanup"] as const)(
         reply(body.includes(childTask) ? childAnswer : "NO_REPLY");
       },
     });
-    const state = await createOTestState({ label: "live-requester-expiry" });
+    const state = await createAurotroneTestState({ label: "live-requester-expiry" });
     const cfg = createSubagentModelConfig(state.workspaceDir, {
       baseUrl: `${model.baseUrl}/v1`,
       modelId: "live-expiry",

@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { expect } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { approveNodePairing, requestNodePairing } from "../infra/device-pairing-node.js";
 import {
   coerceNodeInvokePayload,
@@ -14,7 +14,7 @@ import { pairDeviceIdentity } from "./device-authz.test-helpers.js";
 import { connectGatewayClient, disconnectGatewayClient } from "./test-helpers.e2e.js";
 
 export async function createTalkParityNodeFixture(
-  config: OConfig,
+  config: AurotroneConfig,
   port: number,
   token: string,
 ) {
@@ -116,7 +116,7 @@ export async function installTalkParityProviderFixture(publicOnly = false) {
     },
   };
   if (!publicOnly) {
-    Object.defineProperty(provider, Symbol.for("o.internal.realtime-voice-provider.v1"), {
+    Object.defineProperty(provider, Symbol.for("aurotrone.internal.realtime-voice-provider.v1"), {
       value: {
         isBrowserSessionConfigured: () => true,
         resolveBrowserSessionCapabilities: () => ({

@@ -2,13 +2,13 @@ import path from "node:path";
 import {
   createPluginRegistryFixture,
   registerTestPlugin,
-} from "o/plugin-sdk/plugin-test-contracts";
+} from "aurotrone/plugin-sdk/plugin-test-contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { withTempConfig } from "../../gateway/test-temp-config.js";
 import { emitAgentEvent, resetAgentEventsForTest } from "../../infra/agent-events.js";
 import { getSessionEntry, upsertSessionEntry } from "../../plugin-sdk/session-store-runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { withPluginCommandExecution } from "../command-execution-lock.js";
 import { runPluginHostCleanup } from "../host-hook-cleanup.js";
 import {
@@ -33,11 +33,11 @@ import {
   waitForPluginRegistryRetirement,
 } from "../runtime.js";
 import { createPluginRecord } from "../status.test-helpers.js";
-import type { OPluginApi } from "../types.js";
+import type { AurotronePluginApi } from "../types.js";
 
 const PLUGIN_HOST_CLEANUP_TIMEOUT_MS = 5_000;
 
-function createRegisteredPlugin(pluginId: string, register: (api: OPluginApi) => void) {
+function createRegisteredPlugin(pluginId: string, register: (api: AurotronePluginApi) => void) {
   const fixture = createPluginRegistryFixture();
   registerTestPlugin({ ...fixture, record: createPluginRecord({ id: pluginId }), register });
   return fixture;
@@ -71,7 +71,7 @@ describe("plugin run context lifecycle", () => {
 
   it("keeps run-context APIs callable after registration closes", () => {
     const selection = { runId: "late-run", namespace: "state" };
-    let capturedApi: OPluginApi | undefined;
+    let capturedApi: AurotronePluginApi | undefined;
     const { config, registry } = createPluginRegistryFixture();
     registerTestPlugin({
       registry,
@@ -111,7 +111,7 @@ describe("plugin run context lifecycle", () => {
   it("blocks stale plugin API run-context access after registry replacement", () => {
     const readContext = contextReader("stale-run-context-plugin", "stale-run");
     const selection = { runId: "stale-run", namespace: "state" };
-    let capturedApi: OPluginApi | undefined;
+    let capturedApi: AurotronePluginApi | undefined;
     const { registry } = createRegisteredPlugin("stale-run-context-plugin", (api) => {
       capturedApi = api;
     });
@@ -139,7 +139,7 @@ describe("plugin run context lifecycle", () => {
 
   it("allows run-context mutations after a previous registry is restored active", () => {
     const selection = { runId: "restored-run", namespace: "state" };
-    let capturedApi: OPluginApi | undefined;
+    let capturedApi: AurotronePluginApi | undefined;
     const { registry } = createRegisteredPlugin("restored-run-context-plugin", (api) => {
       capturedApi = api;
     });
@@ -283,7 +283,7 @@ describe("plugin run context lifecycle", () => {
       const readContext = contextReader("filtered-terminal", "run-filtered-terminal");
       const pending = createDeferredCore();
       const handle = vi.fn<
-        Parameters<OPluginApi["registerAgentEventSubscription"]>[0]["handle"]
+        Parameters<AurotronePluginApi["registerAgentEventSubscription"]>[0]["handle"]
       >(async (_event, ctx) => {
         ctx.setRunContext("seen", { active: true });
         await pending.promise;
@@ -527,11 +527,11 @@ describe("plugin run context lifecycle", () => {
       });
     });
 
-    const AurotroneState = await createOTestState({
+    const openAuroState = await createAurotroneTestState({
       layout: "state-only",
-      prefix: "o-run-context-restart-state-",
+      prefix: "aurotrone-run-context-restart-state-",
     });
-    const storePath = path.join(AurotroneState.stateDir, "sessions.json");
+    const storePath = path.join(openAuroState.stateDir, "sessions.json");
     const tempConfig = { session: { store: storePath } };
     const pluginExtensions = {
       "restart-state-fixture": { workflow: { state: "waiting" } },
@@ -577,7 +577,7 @@ describe("plugin run context lifecycle", () => {
         },
       });
     } finally {
-      await AurotroneState.cleanup();
+      await openAuroState.cleanup();
     }
   });
 

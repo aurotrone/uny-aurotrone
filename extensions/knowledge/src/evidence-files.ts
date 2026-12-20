@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import * as fs from "node:fs";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { Evidence } from "./model.js";
 import { PublicationFiles } from "./publication-files.js";
 import { boundedPassageDigest, fileStatStamp } from "./scan-primitives.js";

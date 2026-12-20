@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type {
   AgentToolResultMiddlewareEvent,
-  OAgentToolResult,
+  AurotroneAgentToolResult,
 } from "../../plugins/agent-tool-result-middleware-types.js";
 import { createAgentToolResultMiddlewareRunner } from "./tool-result-middleware.js";
 
 type Runner = ReturnType<typeof createAgentToolResultMiddlewareRunner>;
 function apply(
   runner: Runner,
-  result: OAgentToolResult,
+  result: AurotroneAgentToolResult,
   event: Partial<Omit<AgentToolResultMiddlewareEvent, "result">> = {},
 ) {
   return runner.applyToolResultMiddleware({
@@ -20,7 +20,7 @@ function apply(
   });
 }
 function applyNative(
-  block: OAgentToolResult["content"][number],
+  block: AurotroneAgentToolResult["content"][number],
   details: unknown = {},
   toolName = "message",
 ) {
@@ -28,9 +28,9 @@ function applyNative(
   return apply(runner, resultOf([block], details), { toolName });
 }
 function resultOf(
-  content: OAgentToolResult["content"],
+  content: AurotroneAgentToolResult["content"],
   details: unknown,
-): OAgentToolResult {
+): AurotroneAgentToolResult {
   return { content, details };
 }
 const text = (value: string) => ({ type: "text" as const, text: value });

@@ -12,7 +12,7 @@ import {
   captureExternalSessionCommitGuard,
   composeSessionSourceAssertion,
 } from "../config/sessions/session-source-authority.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { AGENT_GIT_CONFIG_PARAMETERS } from "../infra/git-maintenance-env.js";
 import { runGitWorkerOperation } from "../infra/git-worker.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
@@ -325,7 +325,7 @@ export async function preparePersonalGitHubPublicationIdentity(
 }
 
 export function matchesPreparedGitHubPublicationIdentity(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   identity: PreparedGitHubPublicationIdentity;
 }): boolean {

@@ -1,6 +1,6 @@
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { AuthProfileStore } from "./types.js";
 
 export function buildAuthProfileId(params: {
@@ -18,7 +18,7 @@ export function resolveDefaultTokenProfileId(provider: string): string {
 }
 
 export function resolveAuthProfileMetadata(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   store?: AuthProfileStore;
   profileId: string;
 }): { displayName?: string; email?: string } {

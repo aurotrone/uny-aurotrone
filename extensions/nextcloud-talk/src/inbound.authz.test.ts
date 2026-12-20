@@ -1,4 +1,4 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ResolvedNextcloudTalkAccount } from "./accounts.js";
 import {
@@ -14,8 +14,8 @@ import type { NextcloudTalkInboundMessage } from "./types.js";
 const resolveNextcloudTalkAuthenticatedMediaSourceMock = vi.hoisted(() => vi.fn());
 const beforeEnvelopePreparation = vi.hoisted(() => vi.fn(async () => {}));
 
-vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/channel-inbound")>();
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>();
   return {
     ...actual,
     createChannelInboundEnvelopeBuilderAsync: async (
@@ -213,7 +213,7 @@ describe("nextcloud-talk inbound authz", () => {
         senderId: "attacker",
         senderName: "Attacker",
         isGroupChat: true,
-        text: "@o inspect this",
+        text: "@aurotrone inspect this",
         attachment: TEST_ATTACHMENT,
         ...message,
       }),

@@ -28,7 +28,7 @@ it("validates dependency recipes without source paths", async () => {
 
 it("discovers tools added to a new user bin directory in a fresh worker", async ({ signal }) => {
   const f = fixture();
-  const bin = "o-workspace-tool";
+  const bin = "aurotrone-workspace-tool";
   await fs.mkdir(f.workspace);
   const request = {
     sourcePlan: {
@@ -89,7 +89,7 @@ function fixture() {
 
 it.each([false, true])("handles one SSH policy reply (allowed=%s)", async (allowed) => {
   const f = fixture();
-  const extractedRoot = path.join(f.home, ".cache/o/skill-installs/source");
+  const extractedRoot = path.join(f.home, ".cache/aurotrone/skill-installs/source");
   const target = path.join(f.workspace, "skills/test");
   await fs.mkdir(extractedRoot, { recursive: true });
   await fs.writeFile(path.join(extractedRoot, "SKILL.md"), skill);

@@ -1,14 +1,14 @@
 import type { Request, Response } from "express";
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
-import type { ChannelAccountSnapshot } from "o/plugin-sdk/channel-contract";
-import { waitUntilAbort } from "o/plugin-sdk/channel-outbound";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
+import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
+import { waitUntilAbort } from "aurotrone/plugin-sdk/channel-outbound";
 import {
   channelBlockedPatch,
   channelReadyPatch,
   channelStoppedPatch,
-} from "o/plugin-sdk/gateway-runtime";
-import { safeEqualSecret } from "o/plugin-sdk/security-runtime";
-import { registerPluginHttpRoute } from "o/plugin-sdk/webhook-targets";
+} from "aurotrone/plugin-sdk/gateway-runtime";
+import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
+import { registerPluginHttpRoute } from "aurotrone/plugin-sdk/webhook-targets";
 import {
   DEFAULT_WEBHOOK_MAX_BODY_BYTES,
   isDangerousNameMatchingEnabled,
@@ -16,7 +16,7 @@ import {
   resolveChannelMediaMaxBytes,
   summarizeMapping,
   type MSTeamsConfig,
-  type OConfig,
+  type AurotroneConfig,
   type RuntimeEnv,
 } from "../runtime-api.js";
 import { resolveMSTeamsRuntimeAccount, withAccountScopedMSTeamsConfig } from "./accounts.js";
@@ -62,7 +62,7 @@ import {
 } from "./webhook-route.js";
 
 type MonitorMSTeamsOpts = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string;
   msteamsCfg?: MSTeamsConfig;
   runtime?: RuntimeEnv;

@@ -211,7 +211,7 @@ function installProbe() {
     );
   };
   const read = (): Observation => {
-    const snapshot = window.oControlUi?.snapshot();
+    const snapshot = window.aurotroneControlUi?.snapshot();
     const route = snapshot?.route;
     const actualRoute = route?.matches[0]?.routeId ?? null;
     const ready = snapshot?.routeReady === true && (actualRoute === routeId || redirected);
@@ -222,11 +222,11 @@ function installProbe() {
         ".agent-chat__composer-combobox textarea, .new-session-page textarea",
       ),
     ].find(visible);
-    const content = document.querySelector<HTMLElement>("o-router-outlet");
+    const content = document.querySelector<HTMLElement>("aurotrone-router-outlet");
     // eslint-disable-next-line unicorn/prefer-dom-node-text-content -- Evidence must exclude hidden parked panes; textContent includes them.
     const text = content?.innerText?.trim() ?? "";
     const states: Record<Point, boolean> = {
-      shell: visible(document.querySelector("o-app-shell")),
+      shell: visible(document.querySelector("aurotrone-app-shell")),
       route: ready,
       roster: snapshot?.rosterReady === true,
       composer: correctSession && Boolean(composer && !composer.disabled && !composer.readOnly),
@@ -237,15 +237,15 @@ function installProbe() {
       content: ready && Boolean(text),
       inventory:
         (routeId === "devices" &&
-          visible(document.querySelector("o-devices-page .device-entry[data-device-id]"))) ||
+          visible(document.querySelector("aurotrone-devices-page .device-entry[data-device-id]"))) ||
         (routeId === "systems" && visible(document.querySelector(".systems-machine"))),
       policy:
         routeId === "devices" &&
-        Boolean(document.querySelector('o-devices-page select[aria-label="Security"]')),
+        Boolean(document.querySelector('aurotrone-devices-page select[aria-label="Security"]')),
       bindings:
         routeId === "devices" &&
         Boolean(
-          document.querySelector('o-devices-page select[aria-label="Device"]:enabled'),
+          document.querySelector('aurotrone-devices-page select[aria-label="Device"]:enabled'),
         ),
     };
     for (const point of Object.keys(states) as Point[]) {
@@ -254,7 +254,7 @@ function installProbe() {
       }
     }
     const methods: Record<string, number> = {};
-    const requests = (window as MockGatewayWindow).oControlUiE2eGateway?.requests ?? [];
+    const requests = (window as MockGatewayWindow).aurotroneControlUiE2eGateway?.requests ?? [];
     for (let i = requestOffset; i < requests.length; i++) {
       const method = requests[i]!.method;
       methods[method] = (methods[method] ?? 0) + 1;
@@ -306,7 +306,7 @@ function installProbe() {
   };
   const probe: Probe = {
     matchesDestination(expected) {
-      const state = window.oControlUi?.snapshot();
+      const state = window.aurotroneControlUi?.snapshot();
       return Boolean(
         state?.routeReady &&
         state.route?.status === "success" &&
@@ -323,7 +323,7 @@ function installProbe() {
       sessionKey = expectedSession;
       redirected = isRedirect;
       requestOffset =
-        (window as MockGatewayWindow).oControlUiE2eGateway?.requests.length ?? 0;
+        (window as MockGatewayWindow).aurotroneControlUiE2eGateway?.requests.length ?? 0;
       lastInputMs = null;
       first = {
         shell: null,
@@ -414,7 +414,7 @@ async function settledBoot(page: Page, slot: Server, workboard: boolean) {
   await page.waitForFunction(
     (fromNewSession) => {
       if (fromNewSession) {
-        const state = window.oControlUi?.snapshot();
+        const state = window.aurotroneControlUi?.snapshot();
         return state?.routeReady && state.route?.matches[0]?.routeId === "new-session";
       }
       const state = window.rpcHostageProbe.read();
@@ -428,7 +428,7 @@ async function settledBoot(page: Page, slot: Server, workboard: boolean) {
 async function applyDelays(page: Page, method: string | null, delay: Delay, methodNames: string[]) {
   await page.evaluate(
     ({ target, duration, rtt, names }) => {
-      const gateway = (window as MockGatewayWindow).oControlUiE2eGateway!;
+      const gateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
       if (rtt) {
         for (const name of names) {
           gateway.setMethodDelay(name, rtt);
@@ -526,20 +526,20 @@ async function sample(
       recoveryKit: false,
     };
     Object.assign(fixture, {
-      oIdEnabled: true,
+      aurotroneIdEnabled: true,
       presenceUsers: [{ self: true, id: "owner-synthetic", name: "Synthetic Owner" }],
-      featureMethods: [...defaultControlUiFeatureMethods, "oId.status", "oId.people"],
+      featureMethods: [...defaultControlUiFeatureMethods, "aurotroneId.status", "aurotroneId.people"],
       operatorScopes: ["operator.admin", "operator.read", "operator.write"],
       methodResponses: {
         ...fixture.methodResponses,
-        "oId.status": {
+        "aurotroneId.status": {
           status: { state: "on" },
           owner: true,
           channel: "local_operator",
           link: identity,
           services: { issuerUrl: null, discoveryUrl: null, loaderDomain: null },
         },
-        "oId.people": {
+        "aurotroneId.people": {
           link: { ...identity, seq: 8, ownerDevices: [], members: [member], invites: [] },
         },
       },
@@ -608,7 +608,7 @@ async function sample(
         : undefined,
       afterInitScript: `;globalThis.__name = (fn) => fn; if (sessionStorage.getItem("rpc-hostage-warm")) {
       for (const [method, delay] of Object.entries(${JSON.stringify(scenario.methodDelays)})) {
-        window.oControlUiE2eGateway.setMethodDelay(method, delay);
+        window.aurotroneControlUiE2eGateway.setMethodDelay(method, delay);
       }
     }; (${installProbe.toString()})();`,
     },
@@ -629,7 +629,7 @@ async function sample(
             await page.evaluate(
               ({ requested, redirected, expectedRoute: target }) => {
                 window.rpcHostageProbe.reset(target, requested.sessionKey ?? undefined, redirected);
-                window.oControlUi!.navigate(requested.routeId, {
+                window.aurotroneControlUi!.navigate(requested.routeId, {
                   pathname: requested.pathname,
                   search: requested.search,
                 });
@@ -691,7 +691,7 @@ async function sample(
           await page.screenshot({ path: path.join(output, `${capturePrefix}-pending.png`) });
         }
         const navigationWorks = await page.evaluate(async () => {
-          const app = window.oControlUi;
+          const app = window.aurotroneControlUi;
           if (!app) {
             return false;
           }
@@ -709,7 +709,7 @@ async function sample(
           return false;
         });
         await page.evaluate(({ routeId: targetRoute, pathname, search }) => {
-          window.oControlUi?.navigate(targetRoute, { pathname, search });
+          window.aurotroneControlUi?.navigate(targetRoute, { pathname, search });
         }, requestedDestination);
         let nativeNavigationWorks = false;
         let nativeNavigationError: string | null = null;
@@ -738,7 +738,7 @@ async function sample(
           await newSession.click({ timeout: 1500 });
           await page.waitForFunction(
             () => {
-              const state = window.oControlUi?.snapshot();
+              const state = window.aurotroneControlUi?.snapshot();
               return state?.routeReady && state.route?.matches[0]?.routeId === "new-session";
             },
             undefined,
@@ -751,11 +751,11 @@ async function sample(
         if (method && delay === "forever") {
           await page.evaluate(
             ({ requested, name }) => {
-              window.oControlUi?.navigate(requested.routeId, {
+              window.aurotroneControlUi?.navigate(requested.routeId, {
                 pathname: requested.pathname,
                 search: requested.search,
               });
-              (window as MockGatewayWindow).oControlUiE2eGateway!.setMethodDelay(name, null);
+              (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.setMethodDelay(name, null);
             },
             {
               requested: requestedDestination,

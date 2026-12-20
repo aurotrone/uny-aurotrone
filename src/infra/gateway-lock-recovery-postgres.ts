@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Client } from "pg";
-import { stateEngineInput } from "../state/o-state-db-engine-input.js";
-import { stateEngineSchema } from "../state/o-state-db-engine.js";
+import { stateEngineInput } from "../state/aurotrone-state-db-engine-input.js";
+import { stateEngineSchema } from "../state/aurotrone-state-db-engine.js";
 import { readEngineAnchorIdentity } from "./database-engine/physical-store-inspection.js";
 import {
   readPostgresStoreMetadata,

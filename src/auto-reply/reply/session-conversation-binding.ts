@@ -9,7 +9,7 @@ import {
   resolveConversationBindingSelection,
 } from "../../channels/conversation-binding-route-facts.js";
 import { SessionWorkStartChangedError } from "../../config/sessions/lifecycle.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   getSessionBindingService,
   isSessionBindingError,
@@ -21,7 +21,7 @@ import type { MsgContext } from "../templating.js";
 import { resolveEffectiveResetTargetSessionKey } from "./acp-reset-target.js";
 import { resolveConversationBindingContextFromMessage } from "./conversation-binding-input.js";
 export function resolveSessionDefaultAccountId(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channelRaw?: string;
   accountIdRaw?: string;
   persistedLastAccountId?: string;
@@ -39,7 +39,7 @@ export function resolveSessionDefaultAccountId(params: {
 }
 
 export function resolveSessionConversationBindingContext(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   ctx: MsgContext,
 ): {
   channel: string;
@@ -58,7 +58,7 @@ export function resolveSessionConversationBindingContext(
   return conversation;
 }
 
-export async function resolveDispatchConversationBinding(cfg: OConfig, ctx: MsgContext) {
+export async function resolveDispatchConversationBinding(cfg: AurotroneConfig, ctx: MsgContext) {
   if (resolveCommandTurnTargetSessionKey(ctx)) {
     return null;
   }
@@ -72,7 +72,7 @@ export async function resolveDispatchConversationBinding(cfg: OConfig, ctx: MsgC
 }
 
 export async function resolveBoundAcpSessionForCommandReset(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   ctx: MsgContext;
   bindingContext?: ReturnType<typeof resolveSessionConversationBindingContext>;
 }): Promise<string | undefined> {
@@ -142,7 +142,7 @@ export async function assertPreparedConversationBindingRouteCurrent(
 }
 
 export async function resolveSessionConversationBinding(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   ctx: MsgContext;
   mode: "preprocessing" | "initialization";
 }) {

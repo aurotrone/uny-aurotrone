@@ -1,5 +1,5 @@
 import type { ModelApi } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildManifestBuiltInModelSuppressionResolver } from "../plugins/manifest-model-suppression.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 
@@ -8,7 +8,7 @@ export function resolveBuiltInModelSuppressionFromManifest(params: {
   id?: string | null;
   baseUrl?: string | null;
   api?: ModelApi;
-  config?: OConfig;
+  config?: AurotroneConfig;
   unconditionalOnly?: boolean;
   workspaceDir?: string;
   metadataSnapshot?: PluginMetadataSnapshot;
@@ -24,7 +24,7 @@ export function resolveBuiltInModelSuppressionFromManifest(params: {
 export function shouldUnconditionallySuppress(params: {
   provider?: string | null;
   id?: string | null;
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
 }): boolean {
   return (
@@ -37,14 +37,14 @@ export function buildSuppressedBuiltInModelError(params: {
   provider?: string | null;
   id?: string | null;
   baseUrl?: string | null;
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
 }): string | undefined {
   return resolveBuiltInModelSuppressionFromManifest(params)?.errorMessage;
 }
 
 export function buildShouldSuppressBuiltInModelCore(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   metadataSnapshot?: PluginMetadataSnapshot;
 }): (input: { provider?: string | null; id?: string | null; baseUrl?: string | null }) => boolean {
   const resolver = buildManifestBuiltInModelSuppressionResolver({

@@ -37,7 +37,7 @@ describe("copyExportHtmlTemplates", () => {
   });
 
   it("copies templates and vendor assets only to dist from a relative caller root", () => {
-    const projectRoot = tempDirs.make("o-export-html-relative-root-");
+    const projectRoot = tempDirs.make("aurotrone-export-html-relative-root-");
     const relativeRoot = path.relative(process.cwd(), projectRoot);
     const sourceDir = path.join(projectRoot, "src", "auto-reply", "reply", "export-html");
     fs.mkdirSync(sourceDir, { recursive: true });
@@ -64,7 +64,7 @@ describe("copyExportHtmlTemplates", () => {
   });
 
   it("rejects a symlinked dist root without changing its target", () => {
-    const projectRoot = tempDirs.make("o-export-html-output-root-");
+    const projectRoot = tempDirs.make("aurotrone-export-html-output-root-");
     const sourceDir = path.join(projectRoot, "src", "auto-reply", "reply", "export-html");
     const targetDir = path.join(projectRoot, "live-gateway-dist");
     fs.mkdirSync(sourceDir, { recursive: true });

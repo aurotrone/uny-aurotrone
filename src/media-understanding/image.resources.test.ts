@@ -9,7 +9,7 @@ import { acquireReadOnlyPreparedModelRuntime } from "../agents/prepared-model-ru
 import { closePreparedModelRuntimeSnapshots } from "../agents/prepared-model-runtime.lifecycle.js";
 import { closeEphemeralPreparedModelRuntimeResources } from "../agents/prepared-model-runtime.resources.js";
 import * as providerStream from "../agents/provider-stream.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { registerContextEngineInRegistry } from "../context-engine/registry.js";
 import { getModelLlmRuntime } from "../llm/model-runtime-binding.js";
 import * as llmStream from "../llm/stream.js";
@@ -184,12 +184,12 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
   });
 }};`,
   });
-  writeFixtureJson(dir, "o.plugin.json", {
+  writeFixtureJson(dir, "aurotrone.plugin.json", {
     id,
     providers: [id],
     configSchema: { type: "object", properties: {}, additionalProperties: false },
   });
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     models: {
       providers: {
         [id]: {
@@ -289,7 +289,7 @@ it("describes images without evaluating configured memory or context plugins", a
       runtimeMessage: "Image descriptions must not evaluate agent-owned plugins",
     });
   });
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     ...fixture.config,
     plugins: {
       allow: [fixture.id, ...agentOwners.map((plugin) => plugin.pluginId)],

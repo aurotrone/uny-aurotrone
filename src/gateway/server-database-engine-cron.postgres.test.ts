@@ -11,11 +11,11 @@ import {
   readRequestText,
 } from "../../test/helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
-import { createOTestInstance } from "../../test/helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { cliRecoveryEntrypoints } from "../cli/cli-entrypoint.test-support.js";
 import { resetConfigRuntimeState } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { CronRunLogEntry } from "../cron/run-log-types.js";
 import { parseCronScheduledRunId } from "../cron/store/run-request-id.js";
 import type { CronJob } from "../cron/types.js";
@@ -27,10 +27,10 @@ import { dropPostgresTestSchemas } from "../infra/postgres-sync/schema-cleanup.t
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { resetLogger } from "../logging/logger.js";
 import { clearSecretsRuntimeSnapshot } from "../secrets/runtime.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { toCronBroadcastEvent } from "./server-cron-plugin-job.js";
 import {
   expectStoredCronOneShotComplete,
@@ -41,7 +41,7 @@ import { readPostgresAnchor } from "./server-database-engine-delivery-crash.test
 import { connectGatewayClient, disconnectGatewayClient } from "./test-helpers.e2e.js";
 import { buildMockOpenAiResponsesProvider } from "./test-openai-responses-model.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const DSN_ENV = "AUROTRONE_PGPREP_BOOTSTRAP_DSN";
 const PREFIX = `pgprep_cron_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
@@ -52,7 +52,7 @@ function quoteIdentifier(value: string): string {
 
 describe.skipIf(!connection)("Gateway PostgreSQL cron lifecycle", () => {
   const client = new pg.Client({ connectionString: connection });
-  let state: OTestState | undefined;
+  let state: AurotroneTestState | undefined;
 
   beforeAll(() => client.connect());
   afterAll(() => client.end());
@@ -89,7 +89,7 @@ describe.skipIf(!connection)("Gateway PostgreSQL cron lifecycle", () => {
     const applicationName = `gateway-cron-stop-${randomUUID()}`;
     const gatewayConnection = new URL(connection!);
     gatewayConnection.searchParams.set("application_name", applicationName);
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "postgres-retained-cron",
       signal,
       entrypoint: resolveRuntimeWorkerArgv(
@@ -125,7 +125,7 @@ describe.skipIf(!connection)("Gateway PostgreSQL cron lifecycle", () => {
     state = current;
     current.applyEnv();
     const provider = buildMockOpenAiResponsesProvider(`${providerUrl}/v1`);
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...JSON.parse(await fs.readFile(current.configPath, "utf8")),
       agents: {
         defaults: {
@@ -145,7 +145,7 @@ describe.skipIf(!connection)("Gateway PostgreSQL cron lifecycle", () => {
     if (existingState) {
       const selection = await resolveDatabaseEngineSelection(config, current.env);
       withDatabaseEngineSelection(selection, () =>
-        withEngineStoreAdmission(() => openOStateDatabase({ env: current.env })),
+        withEngineStoreAdmission(() => openAurotroneStateDatabase({ env: current.env })),
       );
       await closeStateDatabaseForTest();
     }
@@ -255,7 +255,7 @@ describe.skipIf(!connection)("Gateway PostgreSQL cron lifecycle", () => {
           try {
             const response = await fetch(`http://127.0.0.1:${instance.port}/startupz`, {
               headers: {
-                "x-o-startup-boot-id": "1",
+                "x-aurotrone-startup-boot-id": "1",
               },
               signal,
             });

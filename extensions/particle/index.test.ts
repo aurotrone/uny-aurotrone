@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
-import type { Model } from "o/plugin-sdk/llm";
-import { streamSimple } from "o/plugin-sdk/llm";
+import type { Model } from "aurotrone/plugin-sdk/llm";
+import { streamSimple } from "aurotrone/plugin-sdk/llm";
 import {
   createRuntimeEnv,
   registerSingleProviderPlugin,
   resolveProviderPluginChoice,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { resolveAgentModelPrimaryValue } from "o/plugin-sdk/provider-onboard";
-import { buildOpenAICompletionsParams } from "o/plugin-sdk/provider-transport-runtime";
-import * as ssrfRuntime from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolveAgentModelPrimaryValue } from "aurotrone/plugin-sdk/provider-onboard";
+import { buildOpenAICompletionsParams } from "aurotrone/plugin-sdk/provider-transport-runtime";
+import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
 import { expect, it, vi } from "vitest";
 import { runSingleProviderCatalog } from "../test-support/provider-model-test-helpers.js";
 import plugin from "./index.js";

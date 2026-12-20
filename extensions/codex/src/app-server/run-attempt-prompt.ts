@@ -1,21 +1,21 @@
-import { IMAGE_BLOCK_TOKENS } from "o/plugin-sdk/agent-core";
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
+import { IMAGE_BLOCK_TOKENS } from "aurotrone/plugin-sdk/agent-core";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
 import {
   assembleHarnessContextEngine,
   CODEX_APP_SERVER_CONTEXT_ENGINE_HOST,
   embeddedAgentLog,
   formatErrorMessage,
   resolveAgentHarnessBeforePromptBuildResult,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   type ContextHandoffRecord,
   selectNativeSwitchHistory,
-} from "o/plugin-sdk/agent-harness-session-runtime";
-import { getSessionEntryAsync } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-session-runtime";
+import { getSessionEntryAsync } from "aurotrone/plugin-sdk/session-store-runtime";
 import {
   buildCodexSystemPromptReport,
   buildCodexThreadModelReport,
-  prependCodexOPromptContext,
+  prependCodexAurotronePromptContext,
   resolveCodexDeliveryHintPreservedInputRange,
 } from "./attempt-context.js";
 import { isNonEmptyString } from "./attempt-workspace-context.js";
@@ -62,8 +62,8 @@ export async function prepareCodexAttemptPrompt(context: CodexAttemptContext) {
     workspaceBootstrapContext,
     buildActiveContextEngineRuntimeContext,
     baseDeveloperInstructions,
-    AurotroneBaseInstructions,
-    buildOPromptContext,
+    openAuroBaseInstructions,
+    buildAurotronePromptContext,
     skillsInstructions,
     refreshableInstructions,
     promptState,
@@ -263,7 +263,7 @@ export async function prepareCodexAttemptPrompt(context: CodexAttemptContext) {
           systemPrompt: joinPresentSections(
             ...(replacedSystemPromptForBudget !== undefined
               ? [replacedSystemPromptForBudget]
-              : [AurotroneBaseInstructions, baseDeveloperInstructions]),
+              : [openAuroBaseInstructions, baseDeveloperInstructions]),
             refreshableInstructions,
             collaboration.developer_instructions ?? undefined,
             JSON.stringify(toolBridge.specs),
@@ -271,7 +271,7 @@ export async function prepareCodexAttemptPrompt(context: CodexAttemptContext) {
           prompt: joinPresentSections(
             params.prompt,
             params.currentInboundContext?.text,
-            buildOPromptContext(true),
+            buildAurotronePromptContext(true),
             inputAttachmentNote,
           ),
         }
@@ -448,9 +448,9 @@ export async function prepareCodexAttemptPrompt(context: CodexAttemptContext) {
     includeWorkspaceReferences = true,
   ) => {
     const promptBuildResult = applyFrozenPrompt(promptState.promptText, promptBuild);
-    const turnPromptText = prependCodexOPromptContext(
+    const turnPromptText = prependCodexAurotronePromptContext(
       promptBuildResult.prompt,
-      buildOPromptContext(includeWorkspaceReferences),
+      buildAurotronePromptContext(includeWorkspaceReferences),
       {
         preservePromptWithoutContext:
           params.bootstrapContextMode === "lightweight" &&
@@ -514,7 +514,7 @@ export async function prepareCodexAttemptPrompt(context: CodexAttemptContext) {
   const buildRenderedCodexDeveloperInstructions = () =>
     joinPresentSections(
       renderCodexThreadPolicy(
-        baseInDeveloperCarrier ? reportedOBaseInstructions : undefined,
+        baseInDeveloperCarrier ? reportedAurotroneBaseInstructions : undefined,
         threadDeveloperInstructions ??
           joinPresentSections(
             inferenceInstructions !== undefined
@@ -526,12 +526,12 @@ export async function prepareCodexAttemptPrompt(context: CodexAttemptContext) {
       ),
       inferenceInstructions ?? collaboration.developer_instructions ?? undefined,
     );
-  let reportedOBaseInstructions = firstPromptBuild.systemPromptReplaced
+  let reportedAurotroneBaseInstructions = firstPromptBuild.systemPromptReplaced
     ? undefined
-    : AurotroneBaseInstructions;
+    : openAuroBaseInstructions;
   const buildRenderedCodexInstructions = () =>
     joinPresentSections(
-      baseInDeveloperCarrier ? undefined : reportedOBaseInstructions,
+      baseInDeveloperCarrier ? undefined : reportedAurotroneBaseInstructions,
       buildRenderedCodexDeveloperInstructions(),
     );
   const rebuildCodexPromptBuildFromCurrentProjection = async (preserveInstructions = false) => {
@@ -765,7 +765,7 @@ export async function prepareCodexAttemptPrompt(context: CodexAttemptContext) {
     },
     adoptThreadBaseInstructions: (thread: CodexAppServerThreadLifecycleBinding) => {
       threadModel = buildCodexThreadModelReport(thread, preparedProfile);
-      reportedOBaseInstructions = thread.preparedOBaseInstructions;
+      reportedAurotroneBaseInstructions = thread.preparedAurotroneBaseInstructions;
       instructionSources = thread.preparedInstructionSources;
       instructionWorkspace = sandbox?.enabled ? thread.cwd : appServer.remoteWorkspaceRoot;
       baseInDeveloperCarrier = hasAuthoredCodexBaseInstructions({

@@ -1,4 +1,4 @@
-import { resolveAgentConfig } from "o/plugin-sdk/agent-scope-runtime";
+import { resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
 import {
   createChannelPartialDeliveryError,
   formatInboundMediaUnavailableText,
@@ -6,17 +6,17 @@ import {
   createChannelInboundEnvelopeBuilderAsync,
   toInboundMediaFactsWithMetadata,
   type ChannelInboundMediaInput,
-} from "o/plugin-sdk/channel-inbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { channelBlockedPatch, channelReadyPatch } from "o/plugin-sdk/gateway-runtime";
-import { MediaFetchError } from "o/plugin-sdk/media-runtime";
-import { parseDateStringTimestampMs as resolveGoogleChatTimestampMs } from "o/plugin-sdk/number-runtime";
-import { mergePairLoopGuardConfig } from "o/plugin-sdk/pair-loop-guard-runtime";
-import { resolveSendableOutboundReplyParts } from "o/plugin-sdk/reply-payload";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
-import { createRuntimeConfigReader } from "o/plugin-sdk/runtime-config-snapshot";
-import { resolveWebhookPath } from "o/plugin-sdk/webhook-ingress";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { channelBlockedPatch, channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
+import { MediaFetchError } from "aurotrone/plugin-sdk/media-runtime";
+import { parseDateStringTimestampMs as resolveGoogleChatTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
+import { mergePairLoopGuardConfig } from "aurotrone/plugin-sdk/pair-loop-guard-runtime";
+import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { resolveWebhookPath } from "aurotrone/plugin-sdk/webhook-ingress";
 import type { ResolvedGoogleChatAccount } from "./accounts.js";
 import {
   deleteGoogleChatMessage,
@@ -80,7 +80,7 @@ async function processGoogleChatEvent(
   event: GoogleChatEvent,
   target: WebhookTarget,
   turnAdoptionLifecycle?: GoogleChatIngressLifecycle,
-  config: OConfig = target.config,
+  config: AurotroneConfig = target.config,
 ): Promise<void> {
   const eventType = event.type ?? event.eventType;
   if (eventType === "CARD_CLICKED") {

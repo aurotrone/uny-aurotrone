@@ -1,12 +1,12 @@
-import type { AgentMessage } from "o/plugin-sdk/agent-harness-runtime";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   asOptionalRecord,
   readNonEmptyStringPreservingWhitespace,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const UPSTREAM_USER_TEXT_META_KEY = "upstreamUserText" as const;
 const MIRROR_IDENTITY_META_KEY = "mirrorIdentity" as const;
-const CODEX_META_KEY = "__o";
+const CODEX_META_KEY = "__aurotrone";
 function readCodexMeta(message: AgentMessage | undefined) {
   return message && CODEX_META_KEY in message
     ? asOptionalRecord(message[CODEX_META_KEY])
@@ -33,7 +33,7 @@ export function takeCodexAssistantItemIds(
 function attachCodexMeta<T extends AgentMessage>(message: T, key: string, value: string): T {
   return {
     ...message,
-    __o: { ...readCodexMeta(message), [key]: value },
+    __aurotrone: { ...readCodexMeta(message), [key]: value },
   };
 }
 

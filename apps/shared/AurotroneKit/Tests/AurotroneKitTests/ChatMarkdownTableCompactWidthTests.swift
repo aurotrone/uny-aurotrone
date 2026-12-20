@@ -4,7 +4,7 @@ import Testing
 #if os(macOS)
 import AppKit
 #endif
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 /// Rendered coverage for the shared chat table: every case here measures what a reply actually
 /// draws, so a layout that clips the reported table or keeps the compact cell size fails.
@@ -49,7 +49,7 @@ struct ChatMarkdownTableCompactWidthTests {
             width: wide)
         let cellPitch = twoRowInkHeight - oneRowInkHeight
         let prosePitch = try Self.probePitch(font: ChatMarkdownRenderer.Typography.response.proseFont)
-        let footnotePitch = try Self.probePitch(font: OChatTypography.footnote)
+        let footnotePitch = try Self.probePitch(font: AurotroneChatTypography.footnote)
         // One extra body row adds one cell line plus the grid's vertical spacing, and the probes are
         // built with that same spacing, so all three pitches measure the cell's rendered line height.
         #expect(prosePitch > footnotePitch + 1.5)
@@ -72,7 +72,7 @@ struct ChatMarkdownTableCompactWidthTests {
             text: markdown,
             context: .assistant,
             variant: .standard,
-            textColor: OChatTheme.assistantText)
+            textColor: AurotroneChatTheme.assistantText)
     }
 
     /// Plain text rows carrying the grid's own vertical spacing, so their ink pitch is directly

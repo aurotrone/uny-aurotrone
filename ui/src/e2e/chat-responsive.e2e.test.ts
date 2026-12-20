@@ -92,7 +92,7 @@ function messageContextState(group: Element) {
   const summary = group.querySelector(".msg-meta__summary")!;
   const details = group.querySelector(".msg-meta__details")!;
   const popup = group
-    .querySelector("o-tooltip.msg-meta")!
+    .querySelector("aurotrone-tooltip.msg-meta")!
     .shadowRoot?.querySelector(".tooltip-surface[popover]");
   const rect = details.getBoundingClientRect();
   const target = document.elementFromPoint(rect.left + 8, rect.top + rect.height / 2);
@@ -160,7 +160,7 @@ async function createSharedAppPage(): Promise<Page> {
       assistantName: "Auro",
       historyMessages: [
         {
-          __o: { runId: "context-fixture-run" },
+          __aurotrone: { runId: "context-fixture-run" },
           content: [{ text: SHARED_APP_CONTEXT_TEXT, type: "text" }],
           model: "openai/gpt-5.5",
           role: "assistant",
@@ -274,7 +274,7 @@ suite.define(() => {
         await page.setViewportSize(DESKTOP_VIEWPORT);
         await scrollChatThreadToTop(page);
         const group = page.locator(".chat-group").filter({ hasText: SHARED_APP_CONTEXT_TEXT });
-        const tooltip = group.locator("o-tooltip.msg-meta");
+        const tooltip = group.locator("aurotrone-tooltip.msg-meta");
         const context = tooltip.locator(".msg-meta__details");
         const summary = tooltip.locator(".msg-meta__summary");
         const messageText = group.locator(".chat-text").first();
@@ -351,7 +351,7 @@ suite.define(() => {
     expect(await page.getByText(/MEDIA:/u).count()).toBe(0);
     for (const [fileName, type, , playback] of SHARED_APP_PLAYBACK_MEDIA) {
       const player = page
-        .locator(type === "audio" ? "o-chat-audio-player" : "o-chat-video-player")
+        .locator(type === "audio" ? "aurotrone-chat-audio-player" : "aurotrone-chat-video-player")
         .filter({ hasText: fileName });
       await player.waitFor({ state: "attached", timeout: 10_000 });
       expect(await player.evaluate((element) => (element as { playback?: unknown }).playback)).toBe(

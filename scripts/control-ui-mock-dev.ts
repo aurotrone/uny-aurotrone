@@ -309,7 +309,7 @@ async function buildUpdateFixture(
   const result: UpdateRunResult = {
     status: "error",
     mode: "git",
-    root: "/mock/o",
+    root: "/mock/aurotrone",
     reason: "build-failed",
     before: { version: available.currentVersion, sha: currentSha },
     after: { version: available.latestVersion, sha: upstreamSha },
@@ -317,7 +317,7 @@ async function buildUpdateFixture(
       {
         name: "build",
         command: "pnpm build",
-        cwd: "/mock/o",
+        cwd: "/mock/aurotrone",
         durationMs: 8_420,
         stdoutTail: "",
         stderrTail: "tsc: error TS2345",
@@ -649,7 +649,7 @@ function buildSessionCatalogMocks(baseTime: number) {
         {
           threadId: "codex-thread-1",
           name: "Release checklist sweep",
-          cwd: "/Users/demo/projects/o",
+          cwd: "/Users/demo/projects/aurotrone",
           updatedAt: baseTime - 10 * 60_000,
           items: [
             {
@@ -667,7 +667,7 @@ function buildSessionCatalogMocks(baseTime: number) {
         {
           threadId: "codex-thread-2",
           name: "Sidebar context-menu proof",
-          cwd: "/Users/demo/projects/o",
+          cwd: "/Users/demo/projects/aurotrone",
           updatedAt: baseTime - 45 * 60_000,
           items: [
             {
@@ -1428,7 +1428,7 @@ function buildApprovalChatHistory(baseTime: number): unknown[] {
         },
       ],
       timestamp: baseTime + 20_000,
-      __o: { id: "approval-analysis", runId, seq: 1 },
+      __aurotrone: { id: "approval-analysis", runId, seq: 1 },
     },
     {
       ...chatHistoryMessage(
@@ -1436,7 +1436,7 @@ function buildApprovalChatHistory(baseTime: number): unknown[] {
         "The export requires operator approval before it can leave the mock workstation.",
         baseTime + 45_000,
       ),
-      __o: { id: "approval-wait", runId, seq: 2 },
+      __aurotrone: { id: "approval-wait", runId, seq: 2 },
     },
     {
       role: "assistant",
@@ -1446,7 +1446,7 @@ function buildApprovalChatHistory(baseTime: number): unknown[] {
       stopReason: "error",
       errorMessage: "Preview process exited with status 1.",
       timestamp: baseTime + 90_000,
-      __o: { id: "approval-error", runId, seq: 3 },
+      __aurotrone: { id: "approval-error", runId, seq: 3 },
     },
   ];
 }
@@ -1465,7 +1465,7 @@ function buildCancelledChatHistory(baseTime: number): unknown[] {
         "I collected the usage window and started comparing the configured default.",
         baseTime + 15_000,
       ),
-      __o: { id: "cancelled-partial", runId, seq: 1 },
+      __aurotrone: { id: "cancelled-partial", runId, seq: 1 },
     },
     {
       ...chatHistoryMessage(
@@ -1474,8 +1474,8 @@ function buildCancelledChatHistory(baseTime: number): unknown[] {
         baseTime + 35_000,
       ),
       stopReason: "stop",
-      oAbort: { aborted: true, origin: "operator", runId },
-      __o: { id: "cancelled-terminal", runId, seq: 2 },
+      aurotroneAbort: { aborted: true, origin: "operator", runId },
+      __aurotrone: { id: "cancelled-terminal", runId, seq: 2 },
     },
   ];
 }
@@ -1491,7 +1491,7 @@ function buildAvatarChatHistory(baseTime: number): unknown[] {
   return [
     ...MOCK_AVATAR_PROFILES.map(({ id, label, name }, index) => ({
       ...chatHistoryMessage("user", label, baseTime + index * 60_000),
-      __o: {
+      __aurotrone: {
         senderId: id,
         senderIdentity: { type: "profile", id },
         senderName: name,
@@ -1500,7 +1500,7 @@ function buildAvatarChatHistory(baseTime: number): unknown[] {
     })),
     {
       ...chatHistoryMessage("user", "Attributed initials", baseTime + 180_000),
-      __o: {
+      __aurotrone: {
         senderId: "profile-avatar-initials",
         senderIdentity: { type: "profile", id: "profile-avatar-initials" },
         senderName: "Alex Morgan",
@@ -1649,7 +1649,7 @@ async function createChatPickerScenario(
         "# Context notes\n\nThe right rail should feel like workspace context, not a modal pasted beside the chat.\n\n## Current focus\n\n- Markdown previews need readable dark-mode chrome.\n- Empty or unavailable content should show a quiet state instead of an empty card.\n- File previews should load from the same mock scenario as the file list.\n",
     },
   ];
-  const workspaceListCases = ["main", "alpha", "o-mock"].map((agentId) => ({
+  const workspaceListCases = ["main", "alpha", "aurotrone-mock"].map((agentId) => ({
     match: { agentId },
     response: {
       agentId,
@@ -1657,7 +1657,7 @@ async function createChatPickerScenario(
       workspace: "/mock/workspace",
     },
   }));
-  const workspaceFileCases = ["main", "alpha", "o-mock"].flatMap((agentId) =>
+  const workspaceFileCases = ["main", "alpha", "aurotrone-mock"].flatMap((agentId) =>
     workspaceFiles.map((file) => ({
       match: { agentId, name: file.name },
       response: {
@@ -1797,9 +1797,9 @@ async function createChatPickerScenario(
   <text x="320" y="326" text-anchor="middle" font-family="ui-sans-serif, system-ui" font-size="24" fill="#f6f7f9">aurotrone session artifact</text>
 </svg>`;
   const lobsterArtifact: ArtifactSummary = {
-    id: "artifact-o-lobster",
+    id: "artifact-aurotrone-lobster",
     type: "image",
-    title: "o-lobster-preview.svg",
+    title: "aurotrone-lobster-preview.svg",
     mimeType: "image/svg+xml",
     sizeBytes: Buffer.byteLength(lobsterSvg, "utf8"),
     source: "session-transcript",
@@ -2030,7 +2030,7 @@ async function createChatPickerScenario(
       hasActiveRun: true,
       status: "running",
       startedAt: baseTime - 3_500_000,
-      execCwd: "/workspace/o",
+      execCwd: "/workspace/aurotrone",
       placement: {
         state: "active",
         generation: 3,
@@ -2044,7 +2044,7 @@ async function createChatPickerScenario(
         activeOwnerEpoch: 4,
         workerBundleHash: "b".repeat(64),
         workspaceBaseManifestRef: "sha256:cloud-refactor-base",
-        remoteWorkspaceDir: "/workspace/o",
+        remoteWorkspaceDir: "/workspace/aurotrone",
         diskSpace: {
           status: "ok",
           availableBytes: 61 * 1024 ** 3,
@@ -2066,14 +2066,14 @@ async function createChatPickerScenario(
     ),
     sessionRow("agent:main:model-budget", "Model budget review", baseTime - 80_000, {
       category: "Research",
-      execCwd: "/Users/demo/Projects/o",
+      execCwd: "/Users/demo/Projects/aurotrone",
       owner: { actor: { type: "human", id: "presence-riley", label: "Riley" } },
       status: "failed",
       lastRunError: "Model access expired: openai/gpt-5-mini",
     }),
     sessionRow("agent:main:release-prep", "Release 2026.9.4 preparation", baseTime - 82_000, {
       createdActor: MOCK_ACTOR_PETER,
-      execCwd: "/Users/demo/Work/o",
+      execCwd: "/Users/demo/Work/aurotrone",
       hasActiveRun: true,
       owner: { actor: MOCK_ACTOR_PETER },
       participantCount: 1,
@@ -2082,16 +2082,16 @@ async function createChatPickerScenario(
     }),
     sessionRow("agent:main:release-notes", "Release notes review", baseTime - 83_000, {
       createdActor: MOCK_ACTOR_MIRA,
-      execCwd: "/Users/demo/Work/o",
+      execCwd: "/Users/demo/Work/aurotrone",
       hasActiveRun: true,
       owner: { actor: MOCK_ACTOR_MIRA },
       participantCount: 2,
       participants: [MOCK_PROFILE_PARTICIPANTS.riley, MOCK_PROFILE_PARTICIPANTS.sam],
       status: "running",
     }),
-    sessionRow("agent:main:work-o", "Aurotrone work checkout", baseTime - 85_000, {
+    sessionRow("agent:main:work-aurotrone", "Aurotrone work checkout", baseTime - 85_000, {
       createdActor: MOCK_ACTOR_PETER,
-      execCwd: "/Users/demo/Work/o",
+      execCwd: "/Users/demo/Work/aurotrone",
       lastReadAt: baseTime - 120_000,
       owner: { actor: MOCK_ACTOR_PETER },
       participantCount: 4,
@@ -2122,7 +2122,7 @@ async function createChatPickerScenario(
       channel: "whatsapp",
       unread: true,
     }),
-    sessionRow("agent:main:discord:channel:o-dev", "#o-dev", baseTime - 300_000, {
+    sessionRow("agent:main:discord:channel:aurotrone-dev", "#aurotrone-dev", baseTime - 300_000, {
       kind: "group",
       channel: "discord",
     }),
@@ -2130,18 +2130,18 @@ async function createChatPickerScenario(
       worktree: {
         id: "wt-sidebar-zones",
         branch: "claude/sidebar-agent-zones",
-        repoRoot: "~/Projects/o",
+        repoRoot: "~/Projects/aurotrone",
       },
     }),
     sessionRow("agent:main:aurotrone-vite", "Vite upgrade spike", baseTime - 160_000, {
       worktree: {
         id: "wt-aurotrone-vite",
-        branch: "o/vite-upgrade",
+        branch: "aurotrone/vite-upgrade",
         repoRoot: "~/Projects/aurotrone",
       },
     }),
     sessionRow("agent:main:project-grouping", "Sidebar project grouping", baseTime - 170_000, {
-      spawnedCwd: "~/Projects/o/.claude/worktrees/groups-c7c338",
+      spawnedCwd: "~/Projects/aurotrone/.claude/worktrees/groups-c7c338",
     }),
     ...buildSessionRows({
       baseTime: baseTime - 400_000,
@@ -2271,7 +2271,7 @@ async function createChatPickerScenario(
           "Let's keep the launch checklist short and share the final draft here.",
           baseTime,
         ),
-        __o: {
+        __aurotrone: {
           id: "mock-reactions-riley",
           seq: 1,
           senderName: "Riley",
@@ -2284,7 +2284,7 @@ async function createChatPickerScenario(
           "I'll keep the checklist focused on the launch decisions, owners, and next steps.",
           baseTime + 30_000,
         ),
-        __o: { id: "mock-reactions-assistant", seq: 2 },
+        __aurotrone: { id: "mock-reactions-assistant", seq: 2 },
       },
     ],
     "sidebar-roster": [
@@ -2392,9 +2392,9 @@ async function createChatPickerScenario(
       "chat.metadata",
       "chat.startup",
       "question.list",
-      "o.changes.list",
-      "o.chat",
-      "o.chat.history",
+      "aurotrone.changes.list",
+      "aurotrone.chat",
+      "aurotrone.chat.history",
       "progressCard.get",
       "plugins.inspect",
       "plugins.install",
@@ -2658,7 +2658,7 @@ async function createChatPickerScenario(
       },
       "fs.listDir": {
         cases: [
-          directoryListCase("/Users/demo/Projects/o", ["ui", "src", "docs", "packages"]),
+          directoryListCase("/Users/demo/Projects/aurotrone", ["ui", "src", "docs", "packages"]),
           directoryListCase("/Users/demo/Projects", [
             "aurotrone",
             "aurotrone",
@@ -2670,8 +2670,8 @@ async function createChatPickerScenario(
       },
       "worktrees.branches": {
         cases: [
-          { repoRoot: "/Users/demo/Projects/o", branch: "aarav/place-picker" },
-          { repoRoot: "/Users/demo/Projects/aurotrone", branch: "aarav/storage-selector-design" },
+          { repoRoot: "/Users/demo/Projects/aurotrone", branch: "aurotrone/place-picker" },
+          { repoRoot: "/Users/demo/Projects/aurotrone", branch: "aurotrone/storage-selector-design" },
         ].map(({ repoRoot: repositoryRoot, branch }) => ({
           match: { repoRoot: repositoryRoot },
           response: {
@@ -2752,8 +2752,8 @@ async function createChatPickerScenario(
       "config.apply": configMocks.apply,
       "config.schema": configMocks.schema,
       "tools.effective": MCP_EFFECTIVE_TOOLS,
-      "o.chat.history": custodianHistory,
-      "o.changes.list": custodianChanges,
+      "aurotrone.chat.history": custodianHistory,
+      "aurotrone.changes.list": custodianChanges,
       "question.list": {
         questions: [
           {
@@ -2778,7 +2778,7 @@ async function createChatPickerScenario(
         ],
       },
       "plugin.approval.list": [],
-      "o.approval.list": [],
+      "aurotrone.approval.list": [],
       "plugin.approval.resolve": { ok: true },
       "sessions.patch": { ok: true },
       "sessions.diff": buildSessionDiffMock(),
@@ -2788,9 +2788,9 @@ async function createChatPickerScenario(
             id: "wt-mock-1",
             name: "fix-session-icons",
             repoFingerprint: "a1b2c3d4e5f60718",
-            repoRoot: "/Users/demo/Projects/o",
-            path: "/Users/demo/Projects/o/.aurotrone/worktrees/fix-session-icons",
-            branch: "o/fix-session-icons",
+            repoRoot: "/Users/demo/Projects/aurotrone",
+            path: "/Users/demo/Projects/aurotrone/.aurotrone/worktrees/fix-session-icons",
+            branch: "aurotrone/fix-session-icons",
             baseRef: "origin/main",
             ownerKind: "session",
             createdAt: baseTime - 3 * 86_400_000,
@@ -2800,9 +2800,9 @@ async function createChatPickerScenario(
             id: "wt-mock-2",
             name: "dashboard-polish",
             repoFingerprint: "a1b2c3d4e5f60718",
-            repoRoot: "/Users/demo/Projects/o",
-            path: "/Users/demo/Projects/o/.aurotrone/worktrees/dashboard-polish",
-            branch: "o/dashboard-polish",
+            repoRoot: "/Users/demo/Projects/aurotrone",
+            path: "/Users/demo/Projects/aurotrone/.aurotrone/worktrees/dashboard-polish",
+            branch: "aurotrone/dashboard-polish",
             baseRef: "origin/main",
             ownerKind: "manual",
             createdAt: baseTime - 9 * 86_400_000,
@@ -2819,7 +2819,7 @@ async function createChatPickerScenario(
         installedCopies: fixture === "plugins-dense" ? 10 : 1,
       }),
       "skills.status": {
-        workspaceDir: "/Users/demo/Projects/o",
+        workspaceDir: "/Users/demo/Projects/aurotrone",
         managedSkillsDir: "/Users/demo/.aurotrone/skills",
         skills: [],
       },
@@ -2929,7 +2929,7 @@ async function createChatPickerScenario(
             deviceId: "11223344556677889900aabbccddeeff11223344556677889900aabbccddeeff",
             displayName: "iPhone",
             platform: "iOS 26.4",
-            clientId: "o-ios",
+            clientId: "aurotrone-ios",
             clientMode: "ui",
             roles: ["operator", "node"],
             scopes: ["operator.approvals", "operator.read", "operator.write"],
@@ -3095,14 +3095,14 @@ async function createChatPickerScenario(
           ts: baseTime - 30_000,
         },
         {
-          host: "o-control-ui",
+          host: "aurotrone-control-ui",
           version: "2026.6.11",
           platform: "macos 26.5.2",
           mode: "webchat",
           reason: "connect",
           roles: ["operator"],
           instanceId: "mock-unpaired-webchat",
-          text: "Node: o-control-ui · mode webchat",
+          text: "Node: aurotrone-control-ui · mode webchat",
           ts: baseTime - 10_000,
         },
       ],
@@ -3389,7 +3389,7 @@ async function createChatPickerScenario(
     ],
     sessionKey: fixtureSessionKey,
     startupPendingResponses: fixture === "startup-pending" ? 4 : 0,
-    workspace: "/Users/demo/Projects/o",
+    workspace: "/Users/demo/Projects/aurotrone",
     workspaceGit: true,
   };
   if (fixture === "sidebar-roster") {
@@ -3572,7 +3572,7 @@ async function createChatPickerScenario(
           ? "The documentation review is underway. I will combine the findings when it finishes."
           : "The release checklist is ready for review.",
         timestamp: now - 150_000,
-        __o: { id: "header-answer", seq: 2, runId: "header-parent-run" },
+        __aurotrone: { id: "header-answer", seq: 2, runId: "header-parent-run" },
       },
       ...(waiting
         ? [
@@ -3582,7 +3582,7 @@ async function createChatPickerScenario(
                 { type: "toolCall", id: "header-yield", name: "sessions_yield", arguments: {} },
               ],
               timestamp: now - 120_000,
-              __o: { id: "header-yield-call", seq: 3, runId: "header-parent-run" },
+              __aurotrone: { id: "header-yield-call", seq: 3, runId: "header-parent-run" },
             },
             {
               role: "toolResult",
@@ -3590,7 +3590,7 @@ async function createChatPickerScenario(
               toolName: "sessions_yield",
               content: [{ type: "text", text: '{"status":"yielded"}' }],
               timestamp: now - 120_000,
-              __o: { id: "header-yield-result", seq: 4, runId: "header-parent-run" },
+              __aurotrone: { id: "header-yield-result", seq: 4, runId: "header-parent-run" },
             },
           ]
         : []),
@@ -3721,12 +3721,12 @@ async function createMockGatewayPlugin(
   );
   const attachmentThemeToggle =
     fixture === "attachments" || fixture === "avatars"
-      ? `    <style data-o-control-ui-mock-theme-toggle>
+      ? `    <style data-aurotrone-control-ui-mock-theme-toggle>
       .control-ui-mock-theme-toggle { position: fixed; right: 16px; bottom: 16px; z-index: 1000; display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--card); box-shadow: var(--shadow-md); }
       .control-ui-mock-theme-toggle button { min-height: 28px; padding: 0 10px; border: 0; border-radius: 999px; color: var(--muted); background: transparent; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
       .control-ui-mock-theme-toggle button[aria-pressed="true"] { color: var(--text); background: var(--bg-hover); }
     </style>
-    <script type="module" data-o-control-ui-mock-theme-toggle>
+    <script type="module" data-aurotrone-control-ui-mock-theme-toggle>
       import { syncControlUiSystemChrome } from "/src/app/control-ui-presentation.ts";
       addEventListener("DOMContentLoaded", () => {
         const control = document.createElement("div");
@@ -3761,7 +3761,7 @@ async function createMockGatewayPlugin(
     configureServer(server) {
       if (fixture === "sessions-hub") {
         server.middlewares.use((req, res, next) => {
-          const pathname = new URL(req.url ?? "/", "http://o.invalid").pathname;
+          const pathname = new URL(req.url ?? "/", "http://aurotrone.invalid").pathname;
           const image = SESSIONS_HUB_AVATAR_IMAGES[pathname];
           if (!image) {
             next();
@@ -3777,7 +3777,7 @@ async function createMockGatewayPlugin(
           MOCK_AVATAR_PROFILES.map(({ fill, id }) => [`/api/users/${id}/avatar`, fill]),
         );
         server.middlewares.use((req, res, next) => {
-          const pathname = new URL(req.url ?? "/", "http://o.invalid").pathname;
+          const pathname = new URL(req.url ?? "/", "http://aurotrone.invalid").pathname;
           const fill = avatarFills.get(pathname);
           if (!fill) {
             next();
@@ -3791,8 +3791,8 @@ async function createMockGatewayPlugin(
         });
       }
       server.middlewares.use((req, res, next) => {
-        const prefix = "/__o__/plugin-icon/";
-        const pathname = new URL(req.url ?? "/", "http://o.invalid").pathname;
+        const prefix = "/__aurotrone__/plugin-icon/";
+        const pathname = new URL(req.url ?? "/", "http://aurotrone.invalid").pathname;
         if (!pathname.startsWith(prefix)) {
           next();
           return;
@@ -3831,21 +3831,21 @@ async function createMockGatewayPlugin(
       });
     },
     enforce: "pre",
-    name: "o-control-ui-mock-gateway",
+    name: "aurotrone-control-ui-mock-gateway",
     transformIndexHtml(html) {
-      const rosterPreferenceScript = `<script data-o-sidebar-roster>
+      const rosterPreferenceScript = `<script data-aurotrone-sidebar-roster>
         ${fixture === "sidebar-roster" ? 'localStorage.setItem("aurotrone:control-ui:community-invite:v3", JSON.stringify({ dismissedAtMs: Date.now() }));' : ""}
         if (new URLSearchParams(location.search).get("sidebarAgents") === "roster") {
           const gatewayUrl = window["__AUROTRONE_NATIVE_CONTROL_AUTH__"].gatewayUrl;
-          const key = "o.control.settings.v1:" + gatewayUrl;
+          const key = "aurotrone.control.settings.v1:" + gatewayUrl;
           const prefs = JSON.parse(localStorage.getItem(key) || "{}");
           localStorage.setItem(key, JSON.stringify({ ...prefs, gatewayUrl, sidebarAgentsMode: "roster" }));
-          localStorage.setItem("o.control.currentGateway.v1:" + new URL(gatewayUrl).origin, gatewayUrl);
+          localStorage.setItem("aurotrone.control.currentGateway.v1:" + new URL(gatewayUrl).origin, gatewayUrl);
         }
       </script>`;
       return html.replace(
         "</head>",
-        `${attachmentThemeToggle}    <script data-o-control-ui-mock-storage>\n      try {\n        localStorage.setItem("o.i18n.locale", "en");\n      } catch {}\n    </script>\n    <script data-o-control-ui-mock-gateway>\n${sameOriginGatewayScript}\n${initScript}\n${statefulInitScript}\n    </script>\n${rosterPreferenceScript}\n  </head>`,
+        `${attachmentThemeToggle}    <script data-aurotrone-control-ui-mock-storage>\n      try {\n        localStorage.setItem("aurotrone.i18n.locale", "en");\n      } catch {}\n    </script>\n    <script data-aurotrone-control-ui-mock-gateway>\n${sameOriginGatewayScript}\n${initScript}\n${statefulInitScript}\n    </script>\n${rosterPreferenceScript}\n  </head>`,
       );
     },
   };
@@ -3968,7 +3968,7 @@ async function buildWorkboardStatesAssets() {
 
 function createBoardFixturePlugin(): Plugin {
   return {
-    name: "o-control-ui-board-fixture",
+    name: "aurotrone-control-ui-board-fixture",
     configureServer(server) {
       server.middlewares.use(boardFixturePath, (_req, res, next) => {
         void server

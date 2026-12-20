@@ -1,5 +1,5 @@
 import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import {
@@ -28,7 +28,7 @@ const TASKS: Record<NotificationSummarySource["kind"], string> = {
 
 export type GenerateNotificationSummary = (params: {
   source: NotificationSummarySource;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   signal: AbortSignal;
   timeoutMs: number;
 }) => Promise<string | undefined>;
@@ -123,7 +123,7 @@ const generateNotificationSummary: GenerateNotificationSummary = async ({
 };
 
 export function createNotificationSummarizer(params: {
-  getRuntimeConfig: () => OConfig;
+  getRuntimeConfig: () => AurotroneConfig;
   timeoutMs?: number;
   generate?: GenerateNotificationSummary;
 }): (source: NotificationSummarySource) => Promise<string | undefined> {

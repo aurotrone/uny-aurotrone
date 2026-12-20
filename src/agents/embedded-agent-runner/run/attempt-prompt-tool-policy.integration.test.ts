@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { setPluginToolMeta } from "../../../plugins/tool-metadata.js";
 import {
   gateAgentToolExecution,
@@ -103,10 +103,10 @@ describe("prompt tool policy with the session registry", () => {
     { mode: "tools", include: [{ source: "mcp" }] },
     { mode: "tools", include: [] },
     false,
-  ] satisfies Array<NonNullable<NonNullable<OConfig["tools"]>["toolSearch"]>>)(
+  ] satisfies Array<NonNullable<NonNullable<AurotroneConfig["tools"]>["toolSearch"]>>)(
     "does not grant a direct client shadow through its native plugin: %j",
     async (toolSearch) => {
-      const config: OConfig = { tools: { codeMode: false, toolSearch } };
+      const config: AurotroneConfig = { tools: { codeMode: false, toolSearch } };
       const catalogRef = createToolSearchCatalogRef();
       const native = ["acme_lookup", "acme_status"].map((name) => {
         const tool = createStubTool(name);

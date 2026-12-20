@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { ensureMemoryIndexSchema } from "o/plugin-sdk/memory-core-host-engine-storage";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { ensureMemoryIndexSchema } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, type TestContext, vi } from "vitest";
 import { bm25RankToScore } from "./keyword-query.js";
 import { bindKeywordSearch } from "./manager-keyword-fixture.test-support.js";
@@ -58,7 +58,7 @@ describe("memory keyword query Unicode forms", () => {
     "reads a reopened existing %s index without rewriting it",
     async (tokenizer, context) => {
       skipUnsupportedTokenizer(tokenizer, context);
-      const databasePath = join(tempDirs.make("o-memory-existing-index-"), "index.sqlite");
+      const databasePath = join(tempDirs.make("aurotrone-memory-existing-index-"), "index.sqlite");
       const documents = [
         { id: "latin", text: "München weather" },
         { id: "korean", text: "한국어 weather".normalize("NFD") },

@@ -3,9 +3,9 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
-const browserUtilsMock = vi.hoisted(() => ({ configDir: "/tmp/o-state" }));
+const browserUtilsMock = vi.hoisted(() => ({ configDir: "/tmp/aurotrone-state" }));
 
-vi.mock("o/plugin-sdk/text-utility-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/text-utility-runtime", () => ({
   get CONFIG_DIR() {
     return browserUtilsMock.configDir;
   },
@@ -19,7 +19,7 @@ beforeAll(async () => {
 });
 
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/text-utility-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/text-utility-runtime");
   vi.resetModules();
 });
 
@@ -48,7 +48,7 @@ function expectForbidden(target: string) {
 
 beforeEach(() => {
   vi.restoreAllMocks();
-  testRoot = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "o-browser-")));
+  testRoot = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-browser-")));
   configDir = path.join(testRoot, "state");
   const homeDir = path.join(testRoot, "home", "test");
   trashDir = path.join(homeDir, ".Trash");

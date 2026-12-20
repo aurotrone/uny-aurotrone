@@ -4,7 +4,7 @@ import { loadAuthProfileStoreWithoutExternalProfilesAsync } from "../agents/auth
 import { readCodexCliActiveApiKey } from "../agents/cli-credentials.js";
 import { isProviderAuthError } from "../agents/model-auth-runtime-shared.js";
 import { resolveApiKeyForProviderCore } from "../agents/model-auth.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 import type { PluginCapabilityConsentHandler } from "../plugins/capability-consent.js";
 import { normalizePluginTargetConfig } from "../plugins/config-state.js";
@@ -54,7 +54,7 @@ const acceptAutomaticCodexCapabilities: PluginCapabilityConsentHandler = async (
 };
 
 type PrepareCodexRuntimeParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   runtime: RuntimeEnv;
   workspace: string;
   beforePersistentEffect: () => void | Promise<void>;
@@ -68,7 +68,7 @@ type PrepareCodexRuntimeParams = {
 
 async function prepareCodexRuntimePlugin(
   params: PrepareCodexRuntimeParams,
-): Promise<{ config: OConfig } | StageFailure> {
+): Promise<{ config: AurotroneConfig } | StageFailure> {
   if (params.automaticSetup) {
     const { resolvePluginMetadataSnapshot: resolveMetadata } =
       await import("../plugins/plugin-metadata-snapshot.js");
@@ -148,7 +148,7 @@ async function prepareCodexRuntimePlugin(
       !(await markRetained({
         packageDir: install.installPath,
         pluginId: "codex",
-        reason: "o-inference-activation-not-committed",
+        reason: "aurotrone-inference-activation-not-committed",
       }))
     ) {
       throw new SetupInferenceActivationIndeterminateError(
@@ -160,13 +160,13 @@ async function prepareCodexRuntimePlugin(
 }
 
 export async function prepareAutomaticSetupCodex(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   runtime: RuntimeEnv;
   workspace: string;
   beforePersistentEffect: () => void | Promise<void>;
   beforePersistentApply: () => void;
   signal?: AbortSignal;
-}): Promise<{ ok: true; config: OConfig } | StageFailure> {
+}): Promise<{ ok: true; config: AurotroneConfig } | StageFailure> {
   const leaseOptions = { signal: params.signal, assertCurrent: params.beforePersistentApply };
   return await withPluginLifecycleLeaseAsync(leaseOptions, async () => {
     const { ensureCodexRuntimePluginForSupervision } =

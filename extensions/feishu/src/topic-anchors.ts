@@ -1,4 +1,4 @@
-import type { ChannelMessageActionContext } from "o/plugin-sdk/channel-contract";
+import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
 import { parseFeishuConversationId } from "./conversation-id.js";
 import { normalizeFeishuTarget } from "./targets.js";
 import { normalizeFeishuNativeMessageId } from "./threading-reply.js";

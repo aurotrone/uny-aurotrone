@@ -1,5 +1,5 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { sleep } from "o/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { sleep } from "aurotrone/plugin-sdk/runtime-env";
 import { getCurrentDiscordVoiceState } from "./discord-live.runtime.js";
 
 export async function waitForDiscordVoiceState(

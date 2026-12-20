@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/config.js";
+import type { AurotroneConfig } from "../../../config/config.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import {
   normalizePluginsConfig,
@@ -31,7 +31,7 @@ function manifest(id: string): PluginManifestRecord {
     id,
     rootDir: `/plugins/${id}`,
     source: `/plugins/${id}`,
-    manifestPath: `/plugins/${id}/o.plugin.json`,
+    manifestPath: `/plugins/${id}/aurotrone.plugin.json`,
   });
 }
 
@@ -56,7 +56,7 @@ function heartbeat(target: string, every?: string) {
   return { heartbeat: { target, ...(every ? { every } : {}) } };
 }
 
-function activation(config: OConfig, plugin: PluginManifestRecord) {
+function activation(config: AurotroneConfig, plugin: PluginManifestRecord) {
   return resolveEffectivePluginActivationState({
     ...plugin,
     channelIds: plugin.channels,
@@ -90,7 +90,7 @@ describe("doctor stale plugin config helpers", () => {
     ["mixed surviving allowlist", { allow: ["webhooks", "surviving-installed"] }, true, true],
     ["surviving deny entry", { deny: ["webhooks", "unrelated-installed"] }, true, true],
   ] as const)("preserves activation after repairing %s", (_name, policy, enabled, surviving) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       hooks: { enabled: true, token: "synthetic-gateway-hook-token" },
       plugins: {
         ...("allow" in policy ? { allow: [...policy.allow] } : { deny: [...policy.deny] }),
@@ -98,7 +98,7 @@ describe("doctor stale plugin config helpers", () => {
       },
     };
     const before = structuredClone(cfg);
-    const activations = (config: OConfig) =>
+    const activations = (config: AurotroneConfig) =>
       ["unrelated-installed", "surviving-installed"].map((id) =>
         activation(config, { ...manifest(id), origin: "global" }),
       );
@@ -121,7 +121,7 @@ describe("doctor stale plugin config helpers", () => {
   it.each<
     [
       string,
-      OConfig & { plugins: NonNullable<OConfig["plugins"]> },
+      AurotroneConfig & { plugins: NonNullable<AurotroneConfig["plugins"]> },
       string[],
       boolean?,
     ]
@@ -170,7 +170,7 @@ describe("doctor stale plugin config helpers", () => {
         plugins,
         diagnostics: [],
       });
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         ...config,
         plugins: {
           ...config.plugins,
@@ -181,7 +181,7 @@ describe("doctor stale plugin config helpers", () => {
           },
         },
       };
-      const expectActivation = (candidate: OConfig) => {
+      const expectActivation = (candidate: AurotroneConfig) => {
         for (const plugin of plugins) {
           expect(activation(candidate, plugin), plugin.id).toBe(enabledIds.includes(plugin.id));
         }
@@ -219,7 +219,7 @@ describe("doctor stale plugin config helpers", () => {
           webhooks: { enabled: false },
         },
       },
-    } as OConfig);
+    } as AurotroneConfig);
 
     expect(result.changes).toEqual([
       "- plugins.entries: removed 3 stale plugin entries (disabled-with-settings, google-antigravity-auth, webhooks)",
@@ -234,7 +234,7 @@ describe("doctor stale plugin config helpers", () => {
       plugins: [manifest("MiXeD-owner")],
       diagnostics: [],
     });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       plugins: {
         allow: ["mixed-owner"],
         deny: ["mixed-owner"],
@@ -258,7 +258,7 @@ describe("doctor stale plugin config helpers", () => {
         ],
         diagnostics: [],
       });
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         plugins: {
           allow: ["vendor-plugin", "canonical-engine"],
           deny: ["canonical-engine"],
@@ -295,7 +295,7 @@ describe("doctor stale plugin config helpers", () => {
         contextEngineIdsByPlugin: { "missing-owner": ["canonical-engine"] },
       },
     });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       plugins: { slots: { memory: "acpx", contextEngine: "canonical-engine" } },
     };
     expect(scanStalePluginConfig(cfg)).toEqual([
@@ -317,7 +317,7 @@ describe("doctor stale plugin config helpers", () => {
           entries: { codex: { enabled: false } },
           slots: { memory: "codex" },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       undefined,
       {
         surfacePreservePluginIds: {
@@ -378,7 +378,7 @@ describe("doctor stale plugin config helpers", () => {
           ops: heartbeat("telegram"),
         },
       },
-    } as OConfig);
+    } as AurotroneConfig);
 
     expect(result.changes).toEqual([
       "- plugins.allow: removed 2 stale plugin ids (missing-chat-plugin, missing-unreferenced)",
@@ -407,8 +407,8 @@ describe("doctor stale plugin config helpers", () => {
         allow: ["stale-plugin"],
         entries: enabledEntries("stale-plugin"),
       },
-      channels: { "o-weixin": { enabled: true } },
-    } as OConfig;
+      channels: { "aurotrone-weixin": { enabled: true } },
+    } as AurotroneConfig;
 
     expect(scanStalePluginConfig(cfg)).toStrictEqual([]);
     expect(maybeRepairStalePluginConfig(cfg)).toEqual({ config: cfg, changes: [] });
@@ -426,7 +426,7 @@ describe("doctor stale plugin config helpers", () => {
 
     const result = maybeRepairStalePluginConfig({
       channels: { "missing-chat-plugin": { enabled: true } },
-    } as OConfig);
+    } as AurotroneConfig);
 
     expect(result.changes).toEqual([
       "- channels: removed 1 stale channel config (missing-chat-plugin)",
@@ -447,7 +447,7 @@ describe("doctor stale plugin config helpers", () => {
         allow: ["stale-plugin"],
         entries: enabledEntries("stale-plugin"),
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     const hits = scanStalePluginConfig(cfg);
     expect(hits).toEqual([hit("stale-plugin", "allow"), hit("stale-plugin", "entries")]);

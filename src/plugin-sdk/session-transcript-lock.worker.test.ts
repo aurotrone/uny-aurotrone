@@ -36,10 +36,10 @@ import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-pr
 import { buildConversationRef } from "../routing/conversation-ref.js";
 import { onInternalSessionTranscriptUpdate } from "../sessions/transcript-events.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   withCodexSessionTranscriptMirrorWrite,
   withCodexSessionTranscriptMirrorWriteLock,
@@ -66,7 +66,7 @@ async function seed(env: NodeJS.ProcessEnv, locator: "physical" | "logical" = "p
     storePath:
       locator === "logical"
         ? resolveSessionStorePathCore(undefined, { agentId: target.agentId, env })
-        : openOAgentDatabase(target).path,
+        : openAurotroneAgentDatabase(target).path,
   };
 }
 
@@ -76,12 +76,12 @@ const messageIds = (scope: Awaited<ReturnType<typeof seed>>) =>
   );
 
 it("creates the first transcript in an absent custom store through the SDK", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const scope = {
       agentId: "main",
       sessionId: "first-transcript",
       sessionKey: "agent:main:first-transcript",
-      storePath: state.statePath("first-write", "o-agent.sqlite"),
+      storePath: state.statePath("first-write", "aurotrone-agent.sqlite"),
       env: state.env,
     };
     expect(existsSync(scope.storePath)).toBe(false);
@@ -100,7 +100,7 @@ it("creates the first transcript in an absent custom store through the SDK", asy
 it.each([false, true])(
   "preserves custom JSON across locked worker writes (prepared=%s)",
   async (prepared) => {
-    await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
       setRuntimeConfigSnapshot({});
       const scope = await seed(env);
       const message = {
@@ -140,7 +140,7 @@ it.each([false, true])(
 );
 
 it("rechecks the Codex prepared guard at the worker commit grant", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
     setRuntimeConfigSnapshot({});
     const scope = await seed(env);
     let current = true;
@@ -203,7 +203,7 @@ it("rechecks the Codex prepared guard at the worker commit grant", async () => {
 it.each(["physical", "logical"] as const)(
   "retains the prepared owner's %s target binding for writes and facts queries",
   async (locator) => {
-    await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
       setRuntimeConfigSnapshot({});
       const scope = await seed(env, locator);
       const other = { ...scope, sessionId: "other-session", sessionKey: "agent:main:other" };
@@ -228,7 +228,7 @@ it.each(["physical", "logical"] as const)(
       });
       const query = {
         idempotencyKeys: ["captured", "foreign"],
-        scope: { ...other, path: openOAgentDatabase(other).path },
+        scope: { ...other, path: openAurotroneAgentDatabase(other).path },
         sessionKey: other.sessionKey,
         sessionId: other.sessionId,
       };
@@ -265,7 +265,7 @@ it.each(["physical", "logical"] as const)(
 it.each(["locked", "mirror"] as const)(
   "persists %s through its real entry without MAIN SQL",
   async (kind) => {
-    await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
       setRuntimeConfigSnapshot({});
       const scope = await seed(env);
       const request = { ...scope, read: async () => [] };
@@ -306,10 +306,10 @@ it.each([
 ] as const)(
   "retains the $locator owner through the native $adapter adapter",
   async ({ locator, adapter }) => {
-    await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
       setRuntimeConfigSnapshot({});
       const scope = await seed(env, locator);
-      const databasePath = openOAgentDatabase(scope).path;
+      const databasePath = openAurotroneAgentDatabase(scope).path;
       const assertCurrent = () => {};
       const authority =
         adapter === "source" ? assertCurrent : composeSessionTranscriptWriteAssertion([]);
@@ -353,7 +353,7 @@ it.each([
 ] as const)(
   "uses prepared grant facts for $path (stale=$stale, replay=$replay)",
   async ({ stale, replay }) => {
-    await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
       setRuntimeConfigSnapshot({});
       const scope = await seed(env);
       const prepared = await withSessionEntryReadOnlyInWorker(
@@ -438,7 +438,7 @@ it.each([
 it.each(["owned", "fresh"] as const)(
   "accepts worker conversation matches before checking %s locked authority",
   async (authorityKind) => {
-    await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
       setRuntimeConfigSnapshot({});
       const scope = await seed(env);
       const conversationRef = buildConversationRef({
@@ -557,7 +557,7 @@ it.each(["owned", "fresh"] as const)(
 );
 
 it("refuses a read-only locked result after its database owner is revoked", async ({ signal }) => {
-  await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
     setRuntimeConfigSnapshot({});
     const scope = await seed(env);
     await appendSessionTranscriptMessageByIdentity({
@@ -580,7 +580,7 @@ it("refuses a read-only locked result after its database owner is revoked", asyn
         awaitGateBeforeSettlement(entered.promise, reading, "Locked reader did not reach its gate"),
         signal,
       );
-      closing = closeOAgentDatabaseByPathAsync(scope.storePath);
+      closing = closeAurotroneAgentDatabaseByPathAsync(scope.storePath);
       release.resolve();
       await expect(withinTest(reading, signal)).rejects.toThrow(
         "Agent database execution admission is closed",
@@ -596,7 +596,7 @@ it("refuses a read-only locked result after its database owner is revoked", asyn
 it("joins accepted appends in FIFO order before admitting feedback after the callback returns", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
     setRuntimeConfigSnapshot({});
     const scope = await seed(env);
     const entered = createDeferred();
@@ -654,7 +654,7 @@ it("joins accepted appends in FIFO order before admitting feedback after the cal
 it.each(["physical", "logical"] as const)(
   "refuses an append when its retained %s writer authority is revoked during preparation",
   async (locator) => {
-    await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
       setRuntimeConfigSnapshot({});
       const scope = await seed(env, locator);
       let current = true;
@@ -687,7 +687,7 @@ it.each(["physical", "logical"] as const)(
 it.each(["worker", "released sync callback"] as const)(
   "refreshes its own %s append snapshot without accepting an external byte rewrite",
   async (mode) => {
-    await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
       setRuntimeConfigSnapshot({});
       const scope = await seed(env);
       const prepare = mode === "released sync callback" ? (message: unknown) => message : undefined;
@@ -737,7 +737,7 @@ it.each(["worker", "released sync callback"] as const)(
 );
 
 it("retains a committed append but suppresses queued publication when its callback fails", async () => {
-  await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
     setRuntimeConfigSnapshot({});
     const scope = await seed(env);
     const updates: unknown[] = [];
@@ -778,7 +778,7 @@ it.for(["worker", "native"] as const)(
       const kernel = fixture.kernels.get(port);
       assert(kernel);
       const scope = await seed(fixture.state.env);
-      const database = openOAgentDatabase(scope);
+      const database = openAurotroneAgentDatabase(scope);
       const order: string[] = [];
       let checkedAfterAbort = false;
       const assertCurrent = () => {
@@ -889,7 +889,7 @@ it.for(["worker", "native"] as const)(
 it.each(["live", "revoked", "foreign"] as const)(
   "retains logical mirror writer binding (%s)",
   async (mode) => {
-    await withOTestState({ scenario: "minimal" }, async ({ env }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
       setRuntimeConfigSnapshot({});
       const physical = await seed(env);
       const scope = {
@@ -936,7 +936,7 @@ it.each(["live", "revoked", "foreign"] as const)(
 );
 
 it("cannot retarget owned authority by mutating a logical selector after dispatch", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
     const physical = await seed(state.env);
     const requested = {
@@ -948,7 +948,7 @@ it("cannot retarget owned authority by mutating a logical selector after dispatc
     };
     const owner = {
       ...physical,
-      storePath: state.statePath("other-owner", "o-agent.sqlite"),
+      storePath: state.statePath("other-owner", "aurotrone-agent.sqlite"),
     };
     await replaceSessionEntry(owner, { sessionId: owner.sessionId, updatedAt: 1 });
     await expect(

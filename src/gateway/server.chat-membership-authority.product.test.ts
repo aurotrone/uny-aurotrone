@@ -17,13 +17,13 @@ import {
   replaceSessionEntry,
 } from "../config/sessions/session-accessor.js";
 import { addSessionMember, removeSessionMember } from "../config/sessions/session-sharing-store.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { readPersistedMediaFacts } from "../media/media-facts.js";
 import { resolveInboundMediaReference } from "../media/media-reference.js";
 import * as messageInjection from "../sessions/session-controller.message-injection.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { captureOAgentDatabaseExecution } from "../state/o-agent-execution.js";
+import { captureAurotroneAgentDatabaseExecution } from "../state/aurotrone-agent-execution.js";
 import { readResidentUserProfileIdentity } from "../state/user-profile-list.js";
 import { linkEmail, setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
@@ -57,7 +57,7 @@ const adminScopes: Array<"operator.admin"> = ["operator.admin"];
 const resetHistory = {
   sessionKey: "global",
   messages: [
-    { role: "system", content: [{ type: "text", text: "Reset" }], __o: { kind: "reset" } },
+    { role: "system", content: [{ type: "text", text: "Reset" }], __aurotrone: { kind: "reset" } },
   ],
 };
 const profileId = async (client: Client) =>
@@ -257,7 +257,7 @@ it(
           tls: { enabled: true, autoGenerate: false, certPath, keyPath },
           roles: { default: "view", definitions: roles },
         },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const connection = {
         clientName: GATEWAY_CLIENT_NAMES.CONTROL_UI,
         mode: GATEWAY_CLIENT_MODES.WEBCHAT,
@@ -302,7 +302,7 @@ it(
           { sessionKey: "global", agentId, limit: 20 },
         );
       for (const agentId of ["main", "work"]) {
-        agentExecutions.push(captureOAgentDatabaseExecution({ agentId, env: state.env }));
+        agentExecutions.push(captureAurotroneAgentDatabaseExecution({ agentId, env: state.env }));
       }
       const administrator = await connectAs(proxyAdministrator, "administrator", "203.0.113.51");
       cleanups.push(() => disconnectGatewayClient(administrator));

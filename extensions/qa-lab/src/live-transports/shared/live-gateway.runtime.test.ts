@@ -19,7 +19,7 @@ import { createQaLiveLaneGateway } from "./live-gateway.runtime.js";
 type StartOptions = Parameters<ReturnType<typeof createQaLiveLaneGateway>["start"]>[0];
 function gatewayParams(overrides: Partial<StartOptions> = {}): StartOptions {
   return {
-    repoRoot: "/tmp/o-repo",
+    repoRoot: "/tmp/aurotrone-repo",
     transport: { requiredPluginIds: ["qa-channel"], createGatewayConfig: () => ({}) },
     transportBaseUrl: "http://127.0.0.1:43123",
     providerMode: "mock-openai",

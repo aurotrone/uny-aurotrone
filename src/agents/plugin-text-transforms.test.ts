@@ -1,5 +1,5 @@
 import { getRuntimeContextDataRanges, setRuntimeContextDataRanges } from "@aurotrone/llm-core/types";
-import type { AssistantMessageEvent, Context, Model, ToolCall } from "o/plugin-sdk/llm";
+import type { AssistantMessageEvent, Context, Model, ToolCall } from "aurotrone/plugin-sdk/llm";
 import { expect, it } from "vitest";
 import { mergePluginTextTransforms, wrapStreamFnTextTransforms } from "./plugin-text-transforms.js";
 import { makeAgentAssistantMessage } from "./test-helpers/agent-message-fixtures.js";

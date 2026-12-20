@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
-import type { OPluginToolContext } from "../plugins/tool-types.js";
+import type { AurotronePluginToolContext } from "../plugins/tool-types.js";
 import { shellEscape } from "../shared/shell-quote.js";
 import type { AdmittedRunOperatorAuthority } from "./admitted-run-context.js";
 import { isAgentToolExecutionAvailable } from "./agent-tool-availability.js";
@@ -30,7 +30,7 @@ export function bindSessionExec(params: {
   resolve: () => AnyAgentTool | undefined;
   assertCurrent: () => void;
   signals: (AbortSignal | undefined)[];
-}): NonNullable<OPluginToolContext<2>["sessionExec"]> {
+}): NonNullable<AurotronePluginToolContext<2>["sessionExec"]> {
   return async ({ argv, timeoutSeconds, signal }) => {
     const call = calls.getStore();
     if (!call?.active || call.used || call.owner !== params.owner) {

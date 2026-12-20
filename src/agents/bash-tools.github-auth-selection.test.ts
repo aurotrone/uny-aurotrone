@@ -4,9 +4,9 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { createExecTool } from "./bash-tools.exec-run.js";
 import { resolveManagedGitHubProfileDir } from "./github-tool-identity.js";
 
@@ -50,12 +50,12 @@ const lineage = process.argv[4] === "service"
 process.stdout.write(JSON.stringify({ account, source, ...lineage }) + "\n");
 `;
 
-let state: OTestState | undefined;
+let state: AurotroneTestState | undefined;
 let profileDir: string;
 let fixturePath: string;
 const profileId = "ghp_11111111111111111111111111111111";
 beforeEach(async () => {
-  state = await createOTestState({ prefix: "github-auth-repro-" });
+  state = await createAurotroneTestState({ prefix: "github-auth-repro-" });
   const home = state.home;
   for (const [key, value] of Object.entries({
     ZDOTDIR: home,

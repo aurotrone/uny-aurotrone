@@ -48,7 +48,7 @@ let camera: typeof import("./nodes-camera.js");
 let screen: typeof import("./nodes-screen.js");
 
 async function withCameraTempDir<T>(run: (dir: string) => Promise<T>): Promise<T> {
-  return await withTempDir("o-test-", run);
+  return await withTempDir("aurotrone-test-", run);
 }
 
 const cameraHost = "198.51.100.42";
@@ -455,7 +455,7 @@ describe("nodes screen helpers", () => {
   it("builds screen snapshot temp path from the reported format", () => {
     for (const ext of ["jpg", "png"]) {
       expect(screen.screenSnapshotTempPath({ ext, tmpDir: "/tmp", id: "id1" })).toBe(
-        path.join("/tmp", `o-screen-snapshot-id1.${ext}`),
+        path.join("/tmp", `aurotrone-screen-snapshot-id1.${ext}`),
       );
     }
   });

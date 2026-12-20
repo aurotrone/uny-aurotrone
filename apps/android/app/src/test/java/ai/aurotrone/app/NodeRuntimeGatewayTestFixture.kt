@@ -1,8 +1,8 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.gateway.GatewayEndpoint
-import ai.o.app.gateway.GatewaySession
-import ai.o.app.node.ConnectionManager
+import ai.aurotrone.app.gateway.GatewayEndpoint
+import ai.aurotrone.app.gateway.GatewaySession
+import ai.aurotrone.app.node.ConnectionManager
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Delay

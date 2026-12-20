@@ -69,7 +69,7 @@ function resolveDiscussionEmbedUrl(value: string | undefined): string | null {
     return null;
   }
   if (
-    url.searchParams.get("oHostTheme") !== "1" ||
+    url.searchParams.get("aurotroneHostTheme") !== "1" ||
     !/^\/embed\/(?:channel|thread)\/[^/]+\/[^/]+\/?$/u.test(url.pathname)
   ) {
     return url.href;
@@ -283,7 +283,7 @@ function DiscussionPanel(props: DiscussionProps, host: SolidBridgeElement<Discus
 }
 
 export const SessionDiscussionPanel = defineSolidBridge<DiscussionProps>(
-  "o-session-discussion",
+  "aurotrone-session-discussion",
   DiscussionPanel,
   {
     propertyChanged: (host, key) => {
@@ -311,6 +311,6 @@ export const SessionDiscussionPanel = defineSolidBridge<DiscussionProps>(
 );
 declare global {
   interface HTMLElementTagNameMap {
-    "o-session-discussion": SolidBridgeElement<DiscussionProps>;
+    "aurotrone-session-discussion": SolidBridgeElement<DiscussionProps>;
   }
 }

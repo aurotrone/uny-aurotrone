@@ -52,8 +52,8 @@ function formatDiagnosticsExportSuccess(aggregated: string): string {
     if (typeof manifest.generatedAt === "string") {
       lines.push(`Generated at: ${manifest.generatedAt}`);
     }
-    if (typeof manifest.oVersion === "string") {
-      lines.push(`Aurotrone version: ${manifest.oVersion}`);
+    if (typeof manifest.aurotroneVersion === "string") {
+      lines.push(`Aurotrone version: ${manifest.aurotroneVersion}`);
     }
     const contents = Array.isArray(manifest.contents) ? manifest.contents : [];
     if (contents.length > 0) {

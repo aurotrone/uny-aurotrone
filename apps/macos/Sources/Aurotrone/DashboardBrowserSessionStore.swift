@@ -205,7 +205,7 @@ final class DashboardBrowserSessionStore {
         // Named app profiles share a WebKit container. Match the Keychain
         // registry namespace so one process cannot replace another's cookies.
         let owner = "\(registryNamespace.utf8.count):\(registryNamespace)\(profileID)"
-        let bytes = Array(SHA256.hash(data: Data("o.dashboard.profile:\(owner)".utf8)).prefix(16))
+        let bytes = Array(SHA256.hash(data: Data("aurotrone.dashboard.profile:\(owner)".utf8)).prefix(16))
         return UUID(uuid: (
             bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
             bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]))
@@ -341,7 +341,7 @@ final class DashboardBrowserSessionStore {
             let source = try Self.cookieRules(for: session.origin, embedOrigins: origins)
             if source == self.cookieRuleSource, self.cookieRule != nil { return }
             rule = try await WKContentRuleListStore.default().compileContentRuleList(
-                forIdentifier: "o.gateway-cookie-origin", encodedContentRuleList: source)
+                forIdentifier: "aurotrone.gateway-cookie-origin", encodedContentRuleList: source)
             guard self.revision == revision else { throw GatewayBrowserSessionError.superseded }
             self.cookieRuleSource = source
         } else {

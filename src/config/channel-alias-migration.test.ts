@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { defineChannelAliasMigration } from "./channel-alias-migration.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
-function cfgWith(channelId: string, entry: Record<string, unknown>): OConfig {
+function cfgWith(channelId: string, entry: Record<string, unknown>): AurotroneConfig {
   return { channels: { [channelId]: entry } } as never;
 }
 

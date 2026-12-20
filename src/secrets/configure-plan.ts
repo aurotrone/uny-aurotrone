@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveSecretInputRef,
   type SecretProviderConfig,
@@ -49,14 +49,14 @@ function resolveAuthProfileProvider(
 }
 
 export function buildConfigureCandidatesForScope(params: {
-  config: OConfig;
-  authoredOConfig?: OConfig;
+  config: AurotroneConfig;
+  authoredAurotroneConfig?: AurotroneConfig;
   authProfiles?: {
     agentId: string;
     store: AuthProfileStore;
   };
 }): ConfigureCandidate[] {
-  const authoredConfig = params.authoredOConfig ?? params.config;
+  const authoredConfig = params.authoredAurotroneConfig ?? params.config;
   const candidates: ConfigureCandidate[] = [];
   for (const configFile of ["aurotrone.json", "auth-profile-store"] as const) {
     const authProfiles = configFile === "auth-profile-store" ? params.authProfiles : undefined;
@@ -143,8 +143,8 @@ function hasPath(root: unknown, segments: string[]): boolean {
 }
 
 export function collectConfigureProviderChanges(params: {
-  original: OConfig;
-  next: OConfig;
+  original: AurotroneConfig;
+  next: AurotroneConfig;
 }) {
   const originalProviders = params.original.secrets?.providers ?? {};
   const nextProviders = params.next.secrets?.providers ?? {};

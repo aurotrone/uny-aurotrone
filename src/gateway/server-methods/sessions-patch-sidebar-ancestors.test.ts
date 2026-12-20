@@ -5,11 +5,11 @@ import {
   replaceSessionEntry,
   replaceSessionEntrySync,
 } from "../../config/sessions/session-accessor.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareSessionPatchSidebarAncestors } from "./sessions-patch-sidebar-ancestors.js";
 
 it("checks retained ancestor placement without host SQL and rejects archival and promotion", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const root = "agent:main:dashboard:guard-root";
     const child = "agent:main:dashboard:guard-child";
@@ -54,7 +54,7 @@ it("checks retained ancestor placement without host SQL and rejects archival and
 });
 
 it("rejects an unrelated supplied ancestor without looking it up", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const child = "agent:main:dashboard:guard-child";
     replaceSessionEntrySync(

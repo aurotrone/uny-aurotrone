@@ -8,7 +8,7 @@ const PREPARATION_GRANULARITY_BYTES = 64 * 1024;
 const YOUNG_RESERVE_BYTES = 256 * 1024 * 1024;
 if (isMainThread) {
   const chunks = [];
-  globalThis[Symbol.for("o.perf.sreHeapBallast")] = chunks;
+  globalThis[Symbol.for("aurotrone.perf.sreHeapBallast")] = chunks;
   let effect;
   const sample = () => {
     const heap = getHeapStatistics();

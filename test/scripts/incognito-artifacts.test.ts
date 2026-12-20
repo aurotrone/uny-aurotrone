@@ -17,7 +17,7 @@ test.each(["plain", "gzip", "zstd", "sqlite", "archive", "database-name"])(
     const payload = Buffer.from(marker);
     const file = path.join(
       root,
-      kind === "database-name" ? "incognito-o-agent.sqlite-wal" : "snapshot",
+      kind === "database-name" ? "incognito-aurotrone-agent.sqlite-wal" : "snapshot",
     );
     if (kind === "sqlite" || kind === "archive") {
       const db = new DatabaseSync(file);

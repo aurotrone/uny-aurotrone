@@ -1,4 +1,4 @@
-import type { MemoryEmbeddingProvider } from "o/plugin-sdk/memory-core-host-engine-embeddings";
+import type { MemoryEmbeddingProvider } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { OpenAiEmbeddingClient } from "./embedding-provider.js";
 
@@ -57,7 +57,7 @@ it("keeps native cache identity independent of Aurotrone attribution and credent
       "Content-Type": "application/json",
       originator: "aurotrone",
       version,
-      "User-Agent": `o/${version}`,
+      "User-Agent": `aurotrone/${version}`,
     });
   const current = await forVersion("2026.7.2");
   expect(current).toEqual(await forVersion("2026.7.1"));

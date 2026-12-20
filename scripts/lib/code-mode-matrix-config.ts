@@ -1,6 +1,6 @@
 import path from "node:path";
 import type { CodeModeExecutorId } from "../../src/agents/code-mode-executor-types.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { mergeDeep } from "../../src/infra/deep-merge.js";
 import type { CodeModeMatrixMode } from "../code-mode-model-matrix.ts";
 import { matrixModelConfig } from "./code-mode-matrix-provider.ts";
@@ -28,7 +28,7 @@ export function createGatewayMatrixConfig(params: {
   executor: CodeModeExecutorId;
   requiredTools: readonly string[];
   allowedTools: readonly string[];
-  configPatch?: OConfig;
+  configPatch?: AurotroneConfig;
 }) {
   const { root, port, token, executor, requiredTools, allowedTools } = params;
   const provider = params.model.split("/")[0]!;

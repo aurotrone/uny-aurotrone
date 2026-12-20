@@ -13,14 +13,14 @@ import {
 import { adoptTailscaleProfileAvatar, ensureProfileForEmail } from "./user-profiles.js";
 
 const delivery = vi.hoisted(() => ({ fail: false }));
-vi.mock("./o-state-worker-store.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("./o-state-worker-store.js")>();
+vi.mock("./aurotrone-state-worker-store.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./aurotrone-state-worker-store.js")>();
   return {
     ...actual,
-    runOStateWorkerOperation: vi
-      .fn(actual.runOStateWorkerOperation)
+    runAurotroneStateWorkerOperation: vi
+      .fn(actual.runAurotroneStateWorkerOperation)
       .mockImplementation((context, operation, options) =>
-        actual.runOStateWorkerOperation(
+        actual.runAurotroneStateWorkerOperation(
           context,
           (scope) =>
             operation({

@@ -147,9 +147,9 @@ saved inactive replacements or restore the state from before setup.
 
 Agents read credentials through the shared auth store. An agent without its own
 profile uses the shared profile at runtime; secrets are not copied into its
-store (`agents/<agentId>/agent/o-agent.sqlite`). The shared store is
-`state/o.sqlite` after `aurotrone doctor --fix` relocates it. Until then,
-Doctor reports the legacy `agents/main/agent/o-agent.sqlite` owner and
+store (`agents/<agentId>/agent/aurotrone-agent.sqlite`). The shared store is
+`state/aurotrone.sqlite` after `aurotrone doctor --fix` relocates it. Until then,
+Doctor reports the legacy `agents/main/agent/aurotrone-agent.sqlite` owner and
 that agent cannot be deleted.
 
 When `agents.defaults.authInheritance.agentId` names another agent, Doctor

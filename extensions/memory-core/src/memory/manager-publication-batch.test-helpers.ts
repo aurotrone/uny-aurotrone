@@ -2,7 +2,7 @@ import { channel } from "node:diagnostics_channel";
 import {
   withEngineStoreAdmission,
   type EngineConnection,
-} from "o/plugin-sdk/database-engine-worker-runtime";
+} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
 import { expect, it } from "vitest";
 import type { MemoryPublicationState } from "./manager-publication-task.js";
 import { memoryPublicationInline } from "./manager-publication-transfer.js";
@@ -132,7 +132,7 @@ export function registerPublicationBatchTests(
         setDenyCommit(false);
 
         const insertedTables: string[] = [];
-        const observations = channel("o.database.statement");
+        const observations = channel("aurotrone.database.statement");
         const listener = (message: unknown) => {
           const event = message as { engine: string; sql: string };
           const table =
@@ -175,7 +175,7 @@ export function registerPublicationBatchTests(
         expect(
           pg()
             .prepare(
-              "SELECT path FROM memory_index_chunks WHERE o_search @@ plainto_tsquery('simple', ?) ORDER BY path",
+              "SELECT path FROM memory_index_chunks WHERE aurotrone_search @@ plainto_tsquery('simple', ?) ORDER BY path",
             )
             .all("group3"),
         ).toEqual(Array.from({ length: 10 }, () => ({ path: "memory/group-3.md" })));

@@ -31,7 +31,7 @@ async function adoptCaptions(
 }
 
 function archivedTranscript(window: Record<string, unknown>, sessionId: string, currentUrl = URL) {
-  delete window["__oTeamsCaptions"];
+  delete window["__aurotroneTeamsCaptions"];
   const read = runInNewContext(`(${teamsMeetingPageScripts.transcript(URL, sessionId, false)})`, {
     URL: globalThis.URL,
     clearTimeout,
@@ -44,13 +44,13 @@ function archivedTranscript(window: Record<string, unknown>, sessionId: string, 
 it("rotates live captions when the verified tab adopts a new session", async () => {
   const disconnect = vi.fn();
   const { old, window } = await adoptCaptions({ observer: { disconnect } });
-  const current = window["__oTeamsCaptions"] as Record<string, unknown>;
+  const current = window["__aurotroneTeamsCaptions"] as Record<string, unknown>;
 
   expect(disconnect).toHaveBeenCalledTimes(1);
   expect(old).toMatchObject({ finalized: true, lines: [{ text: "Old caption" }] });
   expect(current).not.toBe(old);
   expect(current.sessionId).toBe("session-1");
-  expect(window["__oTeamsCaptionArchive"]).toMatchObject({ "old-session": old });
+  expect(window["__aurotroneTeamsCaptionArchive"]).toMatchObject({ "old-session": old });
   expect(archivedTranscript(window, "old-session")).toMatchObject({
     sessionMatched: true,
     lines: [{ text: "Old caption" }],

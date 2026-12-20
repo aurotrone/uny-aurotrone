@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
   registerResolvedAgentDir,
   resolveRegisteredAgentIdForDir,
@@ -26,7 +26,7 @@ it("keeps maintenance directory lookups current without retaining native watches
   fs.mkdirSync(replacement);
   fs.symlinkSync(original, alias, process.platform === "win32" ? "junction" : "dir");
   const watch = vi.spyOn(fs, "watch");
-  const maintenance = createODatabaseMaintenanceScope({
+  const maintenance = createAurotroneDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent() {},
   });

@@ -53,7 +53,7 @@ describe.runIf(process.env.AUROTRONE_BROWSER_ACTION_ERRORS_E2E === "1")(
       });
       const fixturePort = await listenOnLoopback(fixture);
       ({ context, cdpUrl } = await launchChromium(
-        tempDirs.make("o-browser-action-errors-"),
+        tempDirs.make("aurotrone-browser-action-errors-"),
       ));
       page = context.pages()[0] ?? (await context.newPage());
       await page.goto(`http://127.0.0.1:${fixturePort}`);

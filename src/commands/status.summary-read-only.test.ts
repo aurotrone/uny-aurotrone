@@ -19,14 +19,14 @@ import { readSessionStoreSummaryReadOnly } from "../config/sessions/session-acce
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
 import { spyOnSessionStoreSummaries } from "../config/sessions/session-store-summary.test-support.js";
 import { SESSION_TOTAL_TOKENS_VERSION, type SessionAcpMeta } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDefaultProactiveJob } from "../cron/default-proactive-job.js";
 import { saveProactiveJobsForTest } from "../cron/proactive-job.test-support.js";
 import { getActivePluginRegistry, setActivePluginRegistry } from "../plugins/runtime.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
 import { getStatusSummary } from "../status/summary.js";
 import { statusSummaryRuntime } from "../status/summary.runtime.js";
 import {
@@ -36,14 +36,14 @@ import {
 } from "../test-utils/channel-plugins.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import { formatStatusSummary } from "../tui/tui-status-summary.js";
 import { createTestModelDefinition } from "./test-runtime-config-helpers.js";
 
 describe("getStatusSummary read-only session access", () => {
   const previousRegistry = getActivePluginRegistry();
-  const tempDirs = useSessionStoreTempDirs(afterAll, "o-status-session-stores-");
+  const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-status-session-stores-");
 
   function registerTelegramFixture() {
     const telegram = createOutboundTestPlugin({
@@ -71,8 +71,8 @@ describe("getStatusSummary read-only session access", () => {
 
   afterEach(async () => {
     cliBackendsTesting.resetDepsForTest();
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
     await closeStateDatabaseForTest();
   });
 
@@ -83,10 +83,10 @@ describe("getStatusSummary read-only session access", () => {
   });
 
   it("refreshes batched status metadata after ACP updates and removal", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "minimal", label: "status-acp-batch" },
       async (state) => {
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: { ownership: "explicit", entries: { main: {}, research: {} } },
         };
         await state.writeConfig(cfg);
@@ -132,12 +132,12 @@ describe("getStatusSummary read-only session access", () => {
   it.each([false, true])(
     "checks the automation route without writing sessions (owner DM: %s)",
     async (ownerDm) => {
-      await withOTestState({ label: "status-automation-route" }, async (state) => {
+      await withAurotroneTestState({ label: "status-automation-route" }, async (state) => {
         if (ownerDm) {
           registerTelegramFixture();
         }
-        const databasePath = state.statePath("route", "o-agent.sqlite");
-        const config: OConfig = {
+        const databasePath = state.statePath("route", "aurotrone-agent.sqlite");
+        const config: AurotroneConfig = {
           agents: { entries: { main: {} } },
           ...(ownerDm
             ? {
@@ -179,8 +179,8 @@ describe("getStatusSummary read-only session access", () => {
             { sessionId: `${agentId}-session`, updatedAt: agentId === "main" ? 10 : 20 },
           );
         }
-        await closeOAgentDatabasesAsync(tempDir);
-        closeOAgentDatabasesForTest(tempDir);
+        await closeAurotroneAgentDatabasesAsync(tempDir);
+        closeAurotroneAgentDatabasesForTest(tempDir);
 
         const expectedPaths = ["main", "ops"].map(
           (agentId) => resolveSqliteTargetFromSessionStorePath(storePath, { agentId }).path,
@@ -227,16 +227,16 @@ describe("getStatusSummary read-only session access", () => {
           now.mockRestore();
         }
       } finally {
-        await closeOAgentDatabasesAsync(tempDir);
-        closeOAgentDatabasesForTest(tempDir);
+        await closeAurotroneAgentDatabasesAsync(tempDir);
+        closeAurotroneAgentDatabasesForTest(tempDir);
         await closeStateDatabaseForTest();
       }
     },
   );
 
   it("does not reread ambient config while projecting prepared session runtime state", async () => {
-    await withOTestState(
-      { prefix: "o-status-prepared-config-", layout: "split" },
+    await withAurotroneTestState(
+      { prefix: "aurotrone-status-prepared-config-", layout: "split" },
       async (state) => {
         const storePath = state.path("sessions.json");
         const config = { session: { store: storePath } };
@@ -245,8 +245,8 @@ describe("getStatusSummary read-only session access", () => {
           { agentId: "main", sessionKey: "agent:main:main", storePath },
           { sessionId: "prepared-config", updatedAt: 10 },
         );
-        await closeOAgentDatabasesAsync(state.root);
-        closeOAgentDatabasesForTest(state.root);
+        await closeAurotroneAgentDatabasesAsync(state.root);
+        closeAurotroneAgentDatabasesForTest(state.root);
         clearRuntimeConfigSnapshot();
         const readFileSync = vi.spyOn(fs, "readFileSync");
         try {
@@ -262,7 +262,7 @@ describe("getStatusSummary read-only session access", () => {
   });
 
   it("shares one local session snapshot across the complete status scan", async () => {
-    await withOTestState({ prefix: "o-status-scan-snapshot-" }, async (state) => {
+    await withAurotroneTestState({ prefix: "aurotrone-status-scan-snapshot-" }, async (state) => {
       const config = {
         agents: { entries: { main: {} } },
         gateway: { mode: "remote" as const, remote: { url: "ws://127.0.0.1:1", token: "fixture" } },
@@ -332,7 +332,7 @@ describe("getStatusSummary read-only session access", () => {
       },
       resolveRuntimeCliBackends: () => [],
     });
-    await withOTestState({ prefix: "o-status-runtime-alias-cap-" }, async (state) => {
+    await withAurotroneTestState({ prefix: "aurotrone-status-runtime-alias-cap-" }, async (state) => {
       const storePath = resolveSessionStorePathCore(undefined, {
         agentId: "main",
         env: state.env,
@@ -372,8 +372,8 @@ describe("getStatusSummary read-only session access", () => {
           totalTokensVersion: SESSION_TOTAL_TOKENS_VERSION,
         },
       );
-      await closeOAgentDatabasesAsync(state.root);
-      closeOAgentDatabasesForTest(state.root);
+      await closeAurotroneAgentDatabasesAsync(state.root);
+      closeAurotroneAgentDatabasesForTest(state.root);
 
       const summary = await getStatusSummary({ includeChannelSummary: false, config });
       const session = summary.sessions.recent[0];
@@ -386,7 +386,7 @@ describe("getStatusSummary read-only session access", () => {
   it.each([false, true])(
     "labels archived and retired shared-store rows as stored (all archived: %s)",
     async (allArchived) => {
-      await withOTestState({ prefix: "o-status-stored-count-" }, async (state) => {
+      await withAurotroneTestState({ prefix: "aurotrone-status-stored-count-" }, async (state) => {
         const storePath = state.path("shared.sqlite");
         const config = {
           agents: {
@@ -409,8 +409,8 @@ describe("getStatusSummary read-only session access", () => {
             },
           );
         }
-        await closeOAgentDatabasesAsync(state.root);
-        closeOAgentDatabasesForTest(state.root);
+        await closeAurotroneAgentDatabasesAsync(state.root);
+        closeAurotroneAgentDatabasesForTest(state.root);
 
         const stored = readSessionStoreSummaryReadOnly(
           { agentId: "main", storePath },
@@ -439,10 +439,10 @@ describe("getStatusSummary read-only session access", () => {
   );
 
   it("surfaces warn-mode store overages in status and Doctor without enforcing", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "minimal", label: "session-limit-diagnostics" },
       async (state) => {
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           agents: { entries: { main: {}, ops: {} } },
           session: {
             maintenance: {
@@ -476,7 +476,7 @@ describe("getStatusSummary read-only session access", () => {
           },
           { sessionId: "ops-one", updatedAt: 1 },
         );
-        await closeOAgentDatabasesAsync(state.root);
+        await closeAurotroneAgentDatabasesAsync(state.root);
         const archive = path.join(
           path.dirname(storePath),
           "fixture.jsonl.deleted.2026-12-01T00-00-00.000Z",
@@ -534,7 +534,7 @@ describe("getStatusSummary read-only session access", () => {
   });
 
   it("keeps session payload hydration off the status caller", async () => {
-    await withOTestState({ prefix: "o-status-recent-window-" }, async (state) => {
+    await withAurotroneTestState({ prefix: "aurotrone-status-recent-window-" }, async (state) => {
       const config = {
         agents: { entries: { main: {} } },
       };

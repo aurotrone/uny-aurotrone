@@ -1,31 +1,31 @@
 import CryptoKit
 import Foundation
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 @MainActor
-struct OIDV2OwnerToolsTests {
-    private typealias JSON = OIDCanonicalJSON
-    private typealias Identity = OIDNodeIdentity
+struct AurotroneIDV2OwnerToolsTests {
+    private typealias JSON = AurotroneIDCanonicalJSON
+    private typealias Identity = AurotroneIDNodeIdentity
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
-    private typealias Change = OIDV2Channel.OwnerToolsChange
-    private static let method = "oId.membership"
+    private typealias Change = AurotroneIDV2Channel.OwnerToolsChange
+    private static let method = "aurotroneId.membership"
     private static let operationID = "ff4e1af4-5bd1-40e2-8d9e-a124ce6e1556"
     private static let digest = Identity.base64URL(Data(repeating: 8, count: 32))
 
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
     private struct Fixture {
-        let channel: OIDV2Channel
-        let join: OIDV2Join
+        let channel: AurotroneIDV2Channel
+        let join: AurotroneIDV2Join
         let request: JSON
         let candidate: AnyCodable
 
-        init(role: OIDClientRecoveryContext.Role = .owner) throws {
-            let target = try OIDV2RouteTests.Target()
-            let context = OIDClientRecoveryContext(
+        init(role: AurotroneIDClientRecoveryContext.Role = .owner) throws {
+            let target = try AurotroneIDV2RouteTests.Target()
+            let context = AurotroneIDClientRecoveryContext(
                 role: role, auroID: "test", generation: "g1", rootPin: target.context.rootPin, accountID: "owner")
-            self.channel = try OIDV2Channel(
-                device: OIDV2Device(
+            self.channel = try AurotroneIDV2Channel(
+                device: AurotroneIDV2Device(
                     edSeed: Data(repeating: 2, count: 32), mlSeed: Data(repeating: 3, count: 32)),
                 context: context,
                 route: target.verify(target.sign()),
@@ -33,10 +33,10 @@ struct OIDV2OwnerToolsTests {
                 scopeDigest: Identity.base64URL(Data(repeating: 4, count: 32)),
                 clientKey: "iroh:" + String(repeating: "cd", count: 32))
             let secret = Identity.base64URL(Data(repeating: 7, count: 32))
-            let link = "o-node://auro.example.test/join#v=2&auroId=test&generation=g1" +
+            let link = "aurotrone-node://auro.example.test/join#v=2&auroId=test&generation=g1" +
                 "&bindingDigest=\(target.bindingDigest)&inviteId=be6d608a-6460-4a87-83f6-7b40a3dbc31e&secret=\(secret)"
-            self.join = try OIDV2Join(
-                invitation: OIDV2Invitation(link, kind: .node),
+            self.join = try AurotroneIDV2Join(
+                invitation: AurotroneIDV2Invitation(link, kind: .node),
                 node: .init(displayName: "Fixture Mac", platform: "macos", commands: ["system.run"], caps: ["system"]))
             let fields = try self.join.proof.fields(["request", "device", "proof"])
             self.request = try #require(fields["request"])
@@ -76,9 +76,9 @@ struct OIDV2OwnerToolsTests {
             #require(pair["ed25519"]).text(), count: 32))
         let pq = try MLDSA87.PublicKey(rawRepresentation: Identity.decodeBase64URL(
             #require(pair["mlDsa87"]).text(), count: 2592))
-        guard case let .object(body) = statement else { throw OIDNodeEnrollmentError.malformed }
-        let payload = Data("o/membership-mutation/v2\0".utf8) + statement.encoded
-        let message = try Data("o/browser-device/v2\0".utf8) + JSON.object([
+        guard case let .object(body) = statement else { throw AurotroneIDNodeEnrollmentError.malformed }
+        let payload = Data("aurotrone/membership-mutation/v2\0".utf8) + statement.encoded
+        let message = try Data("aurotrone/browser-device/v2\0".utf8) + JSON.object([
             "v": .integer(2), "profile": .string("Ed25519+ML-DSA-87"), "keys": keys,
             "auroId": .string("test"), "generation": .string("g1"), "role": #require(body["role"]),
             "purpose": .string("statement"), "payload": .string(Identity.base64URL(payload)),
@@ -148,7 +148,7 @@ struct OIDV2OwnerToolsTests {
         ])
         let valid = self.statement(fixture, params: params, target: fixture.target)
         let changes: [(String, JSON)] = [
-            ("v", .integer(1)), ("kind", .string("other")), ("method", .string("oId.enrollment.approve")),
+            ("v", .integer(1)), ("kind", .string("other")), ("method", .string("aurotroneId.enrollment.approve")),
             ("params", .object(["action": .string("removeNode")])), ("role", .string("member")),
             ("accountId", .string("other")), ("grantId", .string("other")), ("peerKey", .string(fixture.join.peerKey)),
             ("bindingDigest", .string("other")), ("generation", .string("g2")), ("auroId", .string("other")),
@@ -168,7 +168,7 @@ struct OIDV2OwnerToolsTests {
         }
         for statement in statements {
             var calls = 0
-            await #expect(throws: OIDNodeEnrollmentError.notAdmitted) {
+            await #expect(throws: AurotroneIDNodeEnrollmentError.notAdmitted) {
                 try await fixture.channel.mutateOwnerTools(fixture.approval, revision: 3, digest: Self.digest) { _, _ in
                     calls += 1
                     return JSON.object(["statement": statement]).encoded
@@ -181,16 +181,16 @@ struct OIDV2OwnerToolsTests {
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
     @Test func `owner tools require the displayed join and owner channel before prepare`() async throws {
         let fixture = try Fixture()
-        guard case var .object(fields) = fixture.request else { throw OIDNodeEnrollmentError.malformed }
+        guard case var .object(fields) = fixture.request else { throw AurotroneIDNodeEnrollmentError.malformed }
         fields["target"] = .object(["role": .string("node"), "description": .object([:])])
         let changed = try JSONDecoder().decode(AnyCodable.self, from: JSON.object(fields).encoded)
-        let invalid: [(OIDV2Channel, Change)] = try [
+        let invalid: [(AurotroneIDV2Channel, Change)] = try [
             (fixture.channel, .approve(join: fixture.join, request: changed, code: fixture.join.code)),
             (fixture.channel, .approve(join: fixture.join, request: fixture.candidate, code: "different")),
             (Fixture(role: .member).channel, fixture.approval), (Fixture(role: .node).channel, fixture.approval),
         ]
         for (channel, change) in invalid {
-            await #expect(throws: OIDNodeEnrollmentError.notAdmitted) {
+            await #expect(throws: AurotroneIDNodeEnrollmentError.notAdmitted) {
                 try await channel.mutateOwnerTools(change, revision: 3, digest: Self.digest) { _, _ in
                     Issue.record("Unexpected prepare")
                     return Data()
@@ -228,7 +228,7 @@ struct OIDV2OwnerToolsTests {
         for (key, value) in changes {
             var changed = valid
             changed[key] = value
-            #expect(throws: OIDNodeEnrollmentError.self) {
+            #expect(throws: AurotroneIDNodeEnrollmentError.self) {
                 try owner.channel.dashboardMembershipProof(JSON.object(changed).encoded)
             }
         }
@@ -236,7 +236,7 @@ struct OIDV2OwnerToolsTests {
         let node = try Fixture(role: .node)
         for fixture in [member, node] {
             let forbidden = self.statement(fixture, params: approval, target: owner.target)
-            #expect(throws: OIDNodeEnrollmentError.self) {
+            #expect(throws: AurotroneIDNodeEnrollmentError.self) {
                 try fixture.channel.dashboardMembershipProof(JSON.object(forbidden).encoded)
             }
         }
@@ -250,7 +250,7 @@ struct OIDV2OwnerToolsTests {
             if action == "setRecoveryKey" || action == "removeDevice" {
                 try self.verifyDashboard(member, fields)
             } else {
-                #expect(throws: OIDNodeEnrollmentError.self) {
+                #expect(throws: AurotroneIDNodeEnrollmentError.self) {
                     try member.channel.dashboardMembershipProof(JSON.object(fields).encoded)
                 }
             }
@@ -272,17 +272,17 @@ struct OIDV2OwnerToolsTests {
                 "challenge": .string(Self.digest), "predecessorRevision": .integer(3),
                 "predecessorDigest": .string(Self.digest), "peerKey": .string(fixture.join.peerKey),
             ]
-            let digest = OIDV2Device.enrollmentDigest(request)
-            let code = try JSON.string(OIDV2Enrollment.comparisonCode(digest))
+            let digest = AurotroneIDV2Device.enrollmentDigest(request)
+            let code = try JSON.string(AurotroneIDV2Enrollment.comparisonCode(digest))
             var fields = self.statement(
                 fixture,
                 params: .object(["operationId": pending, "code": code]),
                 target: .object(["request": .object(request), "code": code]))
-            fields["method"] = .string("oId.enrollment.approve")
+            fields["method"] = .string("aurotroneId.enrollment.approve")
             try self.verifyDashboard(fixture, fields)
             request["peerKey"] = .string(channel.clientKey)
             fields["target"] = .object(["request": .object(request), "code": code])
-            #expect(throws: OIDNodeEnrollmentError.self) {
+            #expect(throws: AurotroneIDNodeEnrollmentError.self) {
                 try channel.dashboardMembershipProof(JSON.object(fields).encoded)
             }
         }

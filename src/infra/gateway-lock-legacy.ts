@@ -12,7 +12,7 @@ import { readWindowsListeningPidsOnPortSync } from "./windows-port-pids.js";
 
 export function resolveLegacyGatewayLockPath(env: NodeJS.ProcessEnv): string {
   const uid = process.getuid?.();
-  const lockDir = path.join(os.tmpdir(), uid === undefined ? "aurotrone" : `o-${uid}`);
+  const lockDir = path.join(os.tmpdir(), uid === undefined ? "aurotrone" : `aurotrone-${uid}`);
   return resolveGatewayLockPaths(env, lockDir).configLockPath;
 }
 

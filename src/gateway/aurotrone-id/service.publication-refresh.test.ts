@@ -10,14 +10,14 @@ import {
   OWNER_CAPABILITIES,
   signStatement,
   type PublishSnapshotRequest,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { invalidateOperatorRolePolicy } from "../operator-role-policy.js";
-import { createOIdAuthority } from "./authority.js";
-import { resolveOIdAuroOrigin, resolveOIdLinkOrigin } from "./auro-origin.js";
-import { memoryStore, nowSeconds, TEST_K_SRV } from "./o-id.test-support.js";
+import { createAurotroneIdAuthority } from "./authority.js";
+import { resolveAurotroneIdAuroOrigin, resolveAurotroneIdLinkOrigin } from "./auro-origin.js";
+import { memoryStore, nowSeconds, TEST_K_SRV } from "./aurotrone-id.test-support.js";
 import { PUBLICATION_REFRESH_MS } from "./publication-retry.js";
-import { createOIdService, type OIdService } from "./service.js";
+import { createAurotroneIdService, type AurotroneIdService } from "./service.js";
 import type { TunnelSupervisorStatus } from "./tunnel-supervisor.js";
 
 const tunnelEvents = vi.hoisted(() => ({
@@ -49,8 +49,8 @@ vi.mock("./mailbox-reader.js", async (importOriginal) => ({
 let enabled = true;
 let relayUrls: string[] | undefined;
 let stateDir: string;
-let service: OIdService;
-let authority: ReturnType<typeof createOIdAuthority>;
+let service: AurotroneIdService;
+let authority: ReturnType<typeof createAurotroneIdAuthority>;
 
 beforeEach(() => {
   enabled = true;
@@ -75,12 +75,12 @@ beforeEach(() => {
         : {};
     return new Response(JSON.stringify(body), { status: 200 });
   });
-  authority = createOIdAuthority(memoryStore());
+  authority = createAurotroneIdAuthority(memoryStore());
   service = startService();
 });
 
-function startService(): OIdService {
-  return createOIdService({
+function startService(): AurotroneIdService {
+  return createAurotroneIdService({
     getConfig: () => ({
       enabled,
       loaderDomain: "auros.test",
@@ -306,9 +306,9 @@ describe("service publication refresh scheduling", () => {
   });
 
   it("serves notification links from the auro origin while its binding is current", async () => {
-    expect(resolveOIdLinkOrigin()).toBeUndefined();
+    expect(resolveAurotroneIdLinkOrigin()).toBeUndefined();
     await commitLink();
-    expect(resolveOIdLinkOrigin()).toBe("https://studio-k7x2q.auros.test");
+    expect(resolveAurotroneIdLinkOrigin()).toBe("https://studio-k7x2q.auros.test");
 
     const answer = vi.mocked(fetch).getMockImplementation()!;
     vi.mocked(fetch).mockImplementation(async (input, init) =>
@@ -320,23 +320,23 @@ describe("service publication refresh scheduling", () => {
         : answer(input, init),
     );
     await expect(service.publish()).resolves.toMatchObject({ code: "binding_superseded" });
-    expect(resolveOIdAuroOrigin()).toBe("https://studio-k7x2q.auros.test");
-    expect(resolveOIdLinkOrigin()).toBeUndefined();
+    expect(resolveAurotroneIdAuroOrigin()).toBe("https://studio-k7x2q.auros.test");
+    expect(resolveAurotroneIdLinkOrigin()).toBeUndefined();
 
     vi.mocked(fetch).mockRejectedValue(new Error("Discovery unreachable"));
     await expect(service.publish()).resolves.toMatchObject({ state: "failed" });
-    expect(resolveOIdLinkOrigin()).toBeUndefined();
+    expect(resolveAurotroneIdLinkOrigin()).toBeUndefined();
 
     vi.mocked(fetch).mockImplementation(answer);
     await expect(service.publish()).resolves.toMatchObject({ state: "published" });
-    expect(resolveOIdLinkOrigin()).toBe("https://studio-k7x2q.auros.test");
+    expect(resolveAurotroneIdLinkOrigin()).toBe("https://studio-k7x2q.auros.test");
 
-    rmSync(path.join(stateDir, "o-id", "gateway.key"));
+    rmSync(path.join(stateDir, "aurotrone-id", "gateway.key"));
     await expect(service.publish()).resolves.toMatchObject({ code: "keys_missing" });
-    expect(resolveOIdLinkOrigin()).toBeUndefined();
+    expect(resolveAurotroneIdLinkOrigin()).toBeUndefined();
     enabled = false;
     await service.reconcileRuntimePolicy();
-    expect(resolveOIdLinkOrigin()).toBeUndefined();
+    expect(resolveAurotroneIdLinkOrigin()).toBeUndefined();
   });
 
   it("withholds notification links until Discovery holds the current binding", async () => {
@@ -346,8 +346,8 @@ describe("service publication refresh scheduling", () => {
       published_binding_seq: 0,
       published_snapshot_seq: 0,
     });
-    expect(resolveOIdAuroOrigin()).toBe("https://studio-k7x2q.auros.test");
-    expect(resolveOIdLinkOrigin()).toBeUndefined();
+    expect(resolveAurotroneIdAuroOrigin()).toBe("https://studio-k7x2q.auros.test");
+    expect(resolveAurotroneIdLinkOrigin()).toBeUndefined();
 
     const answer = vi.mocked(fetch).getMockImplementation()!;
     vi.mocked(fetch).mockImplementation(async (input, init) =>
@@ -356,11 +356,11 @@ describe("service publication refresh scheduling", () => {
         : answer(input, init),
     );
     await expect(service.publish("FRESH-CODE")).resolves.toMatchObject({ state: "failed" });
-    expect(resolveOIdLinkOrigin()).toBeUndefined();
+    expect(resolveAurotroneIdLinkOrigin()).toBeUndefined();
 
     vi.mocked(fetch).mockImplementation(answer);
     await expect(service.publish("FRESH-CODE")).resolves.toMatchObject({ state: "published" });
-    expect(resolveOIdLinkOrigin()).toBe("https://studio-k7x2q.auros.test");
+    expect(resolveAurotroneIdLinkOrigin()).toBe("https://studio-k7x2q.auros.test");
   });
 
   it("keeps a code given to publish for its retries after a transient failure", async () => {
@@ -461,7 +461,7 @@ describe("service publication refresh scheduling", () => {
           typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
         if (url.endsWith("/registration")) {
           lookups += 1;
-          expect(new Headers(init?.headers).get("o-signature")).toBeTruthy();
+          expect(new Headers(init?.headers).get("aurotrone-signature")).toBeTruthy();
           if (scenario === "temporary outage" && lookups === 1) {
             return Response.json(
               { error: { code: "unavailable", message: "HTTP 503" } },

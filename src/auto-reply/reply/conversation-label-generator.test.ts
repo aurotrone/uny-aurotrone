@@ -70,7 +70,7 @@ function resolveSelection({ modelRef, useUtilityModel, agentDir }: Record<string
     provider: model.slice(0, slash),
     modelId: model.slice(slash + 1),
     profileId,
-    agentDir: typeof agentDir === "string" ? agentDir : "/tmp/o-agent",
+    agentDir: typeof agentDir === "string" ? agentDir : "/tmp/aurotrone-agent",
   };
 }
 

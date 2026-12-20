@@ -11,7 +11,7 @@ export type {
   ReplyPreRunRejectionCode,
 } from "../../sessions/session-controller.contracts.js";
 
-export const REPLY_OPERATION_RUN_STATE = Symbol("o.replyOperationRunState");
+export const REPLY_OPERATION_RUN_STATE = Symbol("aurotrone.replyOperationRunState");
 
 export type ReplyOptionsWithOperationRunState = {
   [REPLY_OPERATION_RUN_STATE]?: ReplyOperationRunState;

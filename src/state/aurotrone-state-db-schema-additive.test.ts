@@ -14,23 +14,23 @@ import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.j
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { ensureMeetingTranscriptsSchema } from "../transcripts/sqlite-schema.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION as SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { expectRow, readRow, readRows } from "./o-state-db-fixtures.test-support.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION as SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { expectRow, readRow, readRows } from "./aurotrone-state-db-fixtures.test-support.js";
 import {
   assertAgentDeletionJournalAvailable,
   ensureAgentDatabaseLeaseSchema,
   ensureSecretStoreSchema,
-} from "./o-state-db-schema-additive.js";
+} from "./aurotrone-state-db-schema-additive.js";
 import {
-  openExistingOStateDatabaseReadOnly as openReadOnly,
-  openOStateDatabase as openState,
-  runOStateWriteTransaction,
-} from "./o-state-db.js";
-import { createOStateSchemaEnsurer } from "./o-state-feature-schema-ensure.js";
+  openExistingAurotroneStateDatabaseReadOnly as openReadOnly,
+  openAurotroneStateDatabase as openState,
+  runAurotroneStateWriteTransaction,
+} from "./aurotrone-state-db.js";
+import { createAurotroneStateSchemaEnsurer } from "./aurotrone-state-feature-schema-ensure.js";
 import {
-  getOStateRuntimeSchema,
+  getAurotroneStateRuntimeSchema,
   AUROTRONE_STATE_MAINTENANCE_SCHEMA_COMPATIBILITY,
-} from "./o-state-schema-compatibility.js";
+} from "./aurotrone-state-schema-compatibility.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
@@ -42,7 +42,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 const { openDatabase } = useSqliteSchemaTestFixture();
 
 const featureEnsurer = () =>
-  createOStateSchemaEnsurer({
+  createAurotroneStateSchemaEnsurer({
     table: "web_push_approval_deliveries",
     indexes: ["idx_web_push_approval_deliveries_subscription"],
     endMarker: "  ON web_push_approval_deliveries(subscription_id, approval_id);\n",
@@ -62,7 +62,7 @@ function expectRepeatedSqlAbsent(pattern: (sql: string) => boolean, run: () => v
 
 it("retries rolled-back feature DDL and publishes only its durable installation", () => {
   const database = openState({
-    env: { AUROTRONE_STATE_DIR: tempDirs.make("o-feature-rollback-") },
+    env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-feature-rollback-") },
   });
   const ensure = featureEnsurer();
   using reader = openNodeSqliteDatabase(database.path);
@@ -90,7 +90,7 @@ it("retries rolled-back feature DDL and publishes only its durable installation"
     database.db.exec("ROLLBACK");
   }
   expect(() =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       () => {
         install();
         throw new Error("installation refused");
@@ -100,7 +100,7 @@ it("retries rolled-back feature DDL and publishes only its durable installation"
   ).toThrow("installation refused");
   expect(installed()).toBe(false);
   expect(publications).toEqual([]);
-  runOStateWriteTransaction(install, { database });
+  runAurotroneStateWriteTransaction(install, { database });
   expect(publications).toEqual([true]);
   expectRepeatedSqlAbsent(
     (sql) => /^(?:BEGIN|COMMIT|ROLLBACK)\b/i.test(sql),
@@ -192,7 +192,7 @@ it("adds lease provenance without certifying legacy owners or changing their ide
 });
 
 it("adds the caption retry index to populated same-version state without changing its rows", async () => {
-  const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("o-caption-index-") } };
+  const options = { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-caption-index-") } };
   const database = openState(options);
   database.db.exec(`
     INSERT INTO meeting_transcript_sessions
@@ -222,7 +222,7 @@ it("adds the caption retry index to populated same-version state without changin
       "meeting_transcript_utterances",
       indexName,
     );
-  const previousSchema = getOStateRuntimeSchema({
+  const previousSchema = getAurotroneStateRuntimeSchema({
     includeVersionLazyAdditiveTables: false,
   }).replace(/CREATE INDEX IF NOT EXISTS idx_meeting_transcript_utterances_id\b[^;]*;/u, "");
   expect(() =>
@@ -271,7 +271,7 @@ it("adds the caption retry index to populated same-version state without changin
 
 it("reuses admitted journal columns while observing managed DDL and rollback", () => {
   const database = openState({
-    env: { AUROTRONE_STATE_DIR: tempDirs.make("o-journal-columns-") },
+    env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-journal-columns-") },
   });
   const check = () =>
     runSqliteReadOperationSync(database.db, () => assertAgentDeletionJournalAvailable(database.db));

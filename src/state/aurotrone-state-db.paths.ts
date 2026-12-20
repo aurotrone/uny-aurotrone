@@ -6,13 +6,13 @@ import { LruCache } from "../infra/lru-cache.js";
 import { resolveIdentityPathViaExistingAncestorSync } from "../infra/path-existence.js";
 import { isPathInside, normalizeWindowsPathPreservingCase } from "../infra/path-guards.js";
 import { normalizeDatabasePath } from "../infra/sqlite-worker-identity.js";
-import type { OStateDatabaseOptions } from "./o-state-db-contract.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db-contract.js";
 
 const stateSqlitePaths = new LruCache<string>(64);
 
-export function resolveDatabasePath(options: OStateDatabaseOptions = {}): string {
+export function resolveDatabasePath(options: AurotroneStateDatabaseOptions = {}): string {
   return options.path === undefined
-    ? resolveOStateSqlitePath(options.env ?? process.env)
+    ? resolveAurotroneStateSqlitePath(options.env ?? process.env)
     : normalizeDatabasePath(path.resolve(options.path));
 }
 
@@ -28,36 +28,36 @@ export function existingPathOrUndefined(pathname: string): string | undefined {
   }
 }
 
-function resolveOStateSqliteDir(env: NodeJS.ProcessEnv = process.env): string {
-  return path.dirname(resolveOStateSqlitePath(env));
+function resolveAurotroneStateSqliteDir(env: NodeJS.ProcessEnv = process.env): string {
+  return path.dirname(resolveAurotroneStateSqlitePath(env));
 }
 
-export function resolveOStateSqlitePath(env: NodeJS.ProcessEnv = process.env): string {
+export function resolveAurotroneStateSqlitePath(env: NodeJS.ProcessEnv = process.env): string {
   const stateDir = resolveStateDir(env);
   const cached = stateSqlitePaths.peek(stateDir);
   if (cached !== undefined) {
     return cached;
   }
-  const resolved = normalizeDatabasePath(path.join(stateDir, "state", "o.sqlite"));
+  const resolved = normalizeDatabasePath(path.join(stateDir, "state", "aurotrone.sqlite"));
   stateSqlitePaths.set(stateDir, resolved);
   return resolved;
 }
 
-export function resolveOStateDirForDatabasePath(databasePath: string): string {
+export function resolveAurotroneStateDirForDatabasePath(databasePath: string): string {
   const databaseDir = path.dirname(path.resolve(databasePath));
   return path.basename(databaseDir) === "state" ? path.dirname(databaseDir) : databaseDir;
 }
 
 export function resolveQuarantineStorePath(env: NodeJS.ProcessEnv): string {
-  return path.join(resolveOStateSqliteDir(env), "o-quarantine.sqlite");
+  return path.join(resolveAurotroneStateSqliteDir(env), "aurotrone-quarantine.sqlite");
 }
 
-export function resolveOAgentDatabaseStoredPath(
+export function resolveAurotroneAgentDatabaseStoredPath(
   registryDatabasePath: string,
   agentDatabasePath: string,
 ): string {
   const windows = process.platform === "win32";
-  const rawStateDir = resolveOStateDirForDatabasePath(registryDatabasePath);
+  const rawStateDir = resolveAurotroneStateDirForDatabasePath(registryDatabasePath);
   let stateDir = windows ? normalizeWindowsPathPreservingCase(rawStateDir) : rawStateDir;
   const absolutePath =
     windows && path.isAbsolute(agentDatabasePath)
@@ -97,13 +97,13 @@ export function resolveOAgentDatabaseStoredPath(
     : relativePath;
 }
 
-export function resolveORegisteredAgentDatabasePath(
+export function resolveAurotroneRegisteredAgentDatabasePath(
   registryDatabasePath: string,
   storedPath: string,
 ): string {
   return path.isAbsolute(storedPath)
     ? storedPath
-    : `${resolveOStateDirForDatabasePath(registryDatabasePath)}${path.sep}${storedPath}`;
+    : `${resolveAurotroneStateDirForDatabasePath(registryDatabasePath)}${path.sep}${storedPath}`;
 }
 
 type AgentPathMigrationObservation = {

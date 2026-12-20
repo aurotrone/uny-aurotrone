@@ -194,7 +194,7 @@ async function imageFixture(
   };
   ownedAttachments.push(...input.attachments);
   const local = expectDefined(buildLocalUserMessage(input), "submitted image message");
-  const cached = origin === "canonical" ? { ...local, __o: canonical } : local;
+  const cached = origin === "canonical" ? { ...local, __aurotrone: canonical } : local;
   const owner = {
     sessionKey: "agent:main:main",
     client: {},
@@ -267,7 +267,7 @@ async function imageFixture(
       {
         ...cached,
         content: [{ type: "text", text }, ...content],
-        __o: { ...canonical, media: nextMedia, ...metadata },
+        __aurotrone: { ...canonical, media: nextMedia, ...metadata },
       },
     ];
     if (origin === "canonical") {

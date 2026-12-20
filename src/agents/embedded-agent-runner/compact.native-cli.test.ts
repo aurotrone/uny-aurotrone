@@ -67,9 +67,9 @@ function compactParams(overrides: Record<string, unknown> = {}) {
       ] as never,
     resolvePluginSetupCliBackend: () => undefined,
   });
-  const dir = tempDirs.make("o-compact-native-cli-");
+  const dir = tempDirs.make("aurotrone-compact-native-cli-");
   return {
-    sessionId: "o-session",
+    sessionId: "aurotrone-session",
     sessionKey: "agent:main:main",
     sessionFile: "agent:main:main",
     agentId: "main",
@@ -112,7 +112,7 @@ it("resumes the bound backend session with the backend-owned command", async () 
   expect(call).toMatchObject({
     preparedRunAdmission: {
       operationalRunInstance: {
-        runId: "o-session:native-compact",
+        runId: "aurotrone-session:native-compact",
       },
     },
     prompt: "/compact keep decisions",
@@ -323,12 +323,12 @@ describe("session maintenance identity", () => {
       preparedSession: {
         sessionTarget: {
           agentId: "main",
-          sessionId: "o-session",
+          sessionId: "aurotrone-session",
           sessionKey: "agent:main:main",
           storePath: join(String(params.agentDir), "sessions.sqlite"),
         },
         entry: {
-          sessionId: "o-session",
+          sessionId: "aurotrone-session",
           updatedAt: 1,
           agentHarnessId: "claude-cli",
           modelSelectionLocked: true,

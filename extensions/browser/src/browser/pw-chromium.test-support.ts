@@ -9,7 +9,7 @@ export type ChromiumTarget = { cdpUrl: string; targetId: string };
 export async function blockPasswordMarkerSetter(page: Page, mode: "ignore" | "throw") {
   await page.evaluate((behavior) => {
     Element.prototype.setAttribute = function (name, value) {
-      if (name === "data-o-password") {
+      if (name === "data-aurotrone-password") {
         if (behavior === "throw") {
           throw new Error("Marker unavailable");
         }

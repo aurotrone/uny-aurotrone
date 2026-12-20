@@ -1,16 +1,16 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { OpenKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
+import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   createEmptyPluginRegistry,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { createReplyDispatcher } from "o/plugin-sdk/reply-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
-import { withTimeout } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { createReplyDispatcher } from "aurotrone/plugin-sdk/reply-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+import { withTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ZaloFetch } from "./api.js";
 import { setZaloRuntime } from "./runtime.js";
@@ -201,7 +201,7 @@ describe("Zalo polling media replies", () => {
       dispatchReplyWithBufferedBlockDispatcherMock.mockImplementationOnce(deliverPhoto(caption));
       const api = await vi.importActual<typeof import("./api.js")>("./api.js");
       vi.mocked((await import("./api.js")).sendPhoto).mockImplementationOnce(api.sendPhoto);
-      const ssrf = await import("o/plugin-sdk/ssrf-runtime");
+      const ssrf = await import("aurotrone/plugin-sdk/ssrf-runtime");
       const pinnedHost = await ssrf.resolvePinnedHostnameWithPolicy("example.com", {
         lookupFn: async () => [{ address: "93.184.216.34", family: 4 }],
       });

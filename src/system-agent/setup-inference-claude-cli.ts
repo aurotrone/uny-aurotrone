@@ -1,8 +1,8 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { prepareProviderSyntheticAuthWithPlugin } from "../plugins/provider-runtime.js";
 
 export async function describeClaudeCliAuthFailure(
-  config: OConfig,
+  config: AurotroneConfig,
   error: string,
   signal: AbortSignal | undefined,
 ): Promise<{ error: string; activationRecovery?: "claude-code-sign-in" }> {

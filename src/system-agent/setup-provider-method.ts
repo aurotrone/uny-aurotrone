@@ -1,5 +1,5 @@
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { enablePluginWithCapabilityConsent } from "../plugins/enable.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { withPluginLifecycleLeaseAsync } from "../plugins/plugin-lifecycle-lease.js";
@@ -15,14 +15,14 @@ import {
 } from "./setup-inference-core.js";
 
 export type SetupProviderAuthMethod = {
-  config: OConfig;
+  config: AurotroneConfig;
   provider: ProviderPlugin;
   method: ProviderAuthMethod;
 };
 
 export async function withSetupProviderAuthMethod<T>(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     workspace: string;
     choice: ProviderAuthChoiceMetadata;
     activation?: ActivateSetupInferenceParams;

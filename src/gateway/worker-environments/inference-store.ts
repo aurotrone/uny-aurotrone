@@ -1,6 +1,6 @@
 import { createSqliteWorkerWriteAdmission } from "../../infra/sqlite-worker-store.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import type { createWorkerInferenceStoreKernel } from "./inference-store.kernel.js";
 import type { WorkerInferenceRetentionPolicy } from "./inference-store.types.js";
 import type { WorkerInferenceStoreOperations } from "./inference-store.worker-contract.js";
@@ -17,7 +17,7 @@ export function createWorkerInferenceStore(
     retention?: Partial<WorkerInferenceRetentionPolicy>;
   } = {},
 ) {
-  const context = captureOStateWorkerContext(options);
+  const context = captureAurotroneStateWorkerContext(options);
   const now = options.now ?? Date.now;
   const retention = { ...options.retention };
   const execute = <Key extends keyof Operations>(
@@ -29,7 +29,7 @@ export function createWorkerInferenceStore(
       context.admission.assertCurrent();
       assertCurrent?.();
     };
-    return runOStateWorkerOperation(context, (scope) => scope.execute(captured), {
+    return runAurotroneStateWorkerOperation(context, (scope) => scope.execute(captured), {
       assertCurrent: check,
       createAdmission: createSqliteWorkerWriteAdmission(check, [context.admission.databasePath]),
     });

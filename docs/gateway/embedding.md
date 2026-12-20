@@ -29,8 +29,8 @@ import { fileURLToPath } from "node:url";
 declare const hostNodeExecutable: string;
 
 const packageEntry = fileURLToPath(import.meta.resolve("aurotrone"));
-const oEntry = resolve(dirname(packageEntry), "..", "o.mjs");
-const gateway = spawn(hostNodeExecutable, [oEntry, "gateway", "--allow-unconfigured"], {
+const aurotroneEntry = resolve(dirname(packageEntry), "..", "aurotrone.mjs");
+const gateway = spawn(hostNodeExecutable, [aurotroneEntry, "gateway", "--allow-unconfigured"], {
   env: {
     ...process.env,
     AUROTRONE_DISABLE_BONJOUR: "1",
@@ -158,7 +158,7 @@ implementation details and can move or change without protocol compatibility.
 
 The root `aurotrone` package is not a single-file vendoring target. Bundled runtime
 files under `dist/extensions` retain bare self-imports such as
-`o/plugin-sdk/*`, while the npm package intentionally excludes
+`aurotrone/plugin-sdk/*`, while the npm package intentionally excludes
 per-extension `node_modules` trees.
 
 Install Aurotrone through npm, pnpm, or another normal Node package installation so

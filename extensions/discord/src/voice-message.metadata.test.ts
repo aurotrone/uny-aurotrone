@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const media = vi.hoisted(() => ({
@@ -13,13 +13,13 @@ const media = vi.hoisted(() => ({
   onCleanup: () => {},
 }));
 
-vi.mock("o/plugin-sdk/temp-path", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/temp-path")>()),
-  resolvePreferredOTmpDir: () => media.root,
+vi.mock("aurotrone/plugin-sdk/temp-path", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/temp-path")>()),
+  resolvePreferredAurotroneTmpDir: () => media.root,
 }));
 
-vi.mock("o/plugin-sdk/media-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/media-runtime")>();
+vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/media-runtime")>();
   return {
     ...actual,
     runFfprobe: media.probe,
@@ -32,8 +32,8 @@ vi.mock("o/plugin-sdk/media-runtime", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/web-media", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/web-media")>()),
+vi.mock("aurotrone/plugin-sdk/web-media", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/web-media")>()),
   loadWebMediaRaw: vi.fn(async (source: string) => ({
     buffer: await fs.readFile(source),
     fileName: "original.ogg",
@@ -41,8 +41,8 @@ vi.mock("o/plugin-sdk/web-media", async (importOriginal) => ({
     kind: "audio",
   })),
 }));
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: vi.fn(async ({ init }: { init?: RequestInit }) => ({
     response:
       init?.method === "POST"

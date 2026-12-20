@@ -18,7 +18,7 @@ const privateTempRoot =
   process.platform === "win32" ? resolvePrivateSqliteSnapshotStagingRoot() : undefined;
 
 async function fixture(sql = "") {
-  const tempDir = tempDirs.make("o-snapshot-windows-", privateTempRoot);
+  const tempDir = tempDirs.make("aurotrone-snapshot-windows-", privateTempRoot);
   const privateRootPath = path.join(tempDir, "private");
   await createPrivateSqliteDirectory(privateRootPath);
   const sourcePath = path.join(privateRootPath, "source.sqlite");

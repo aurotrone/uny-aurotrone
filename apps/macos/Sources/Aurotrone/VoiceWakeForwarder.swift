@@ -1,5 +1,5 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 import OSLog
 
 enum VoiceWakeForwarder {
@@ -71,9 +71,9 @@ enum VoiceWakeForwarder {
         routeEntries: [SessionRouteEntry] = [],
         voiceWakeTrigger: String? = nil) -> GatewayAgentInvocation
     {
-        let comparisonKey = OChatSessionKey.comparisonKey(sessionKey)
+        let comparisonKey = AurotroneChatSessionKey.comparisonKey(sessionKey)
         let routeEntry = routeEntries.first {
-            OChatSessionKey.comparisonKey($0.key) == comparisonKey
+            AurotroneChatSessionKey.comparisonKey($0.key) == comparisonKey
         }
         let parsedRoute = self.parseSessionKeyRoute(sessionKey)
         let channelRaw = self.firstNonEmpty(
@@ -119,7 +119,7 @@ enum VoiceWakeForwarder {
 
     private static func loadSessionRouteEntries() async -> [SessionRouteEntry] {
         do {
-            let request = OChatGatewayRequests.sessionsList(
+            let request = AurotroneChatGatewayRequests.sessionsList(
                 limit: 500,
                 search: nil,
                 archived: false,

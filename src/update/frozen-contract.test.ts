@@ -183,8 +183,8 @@ it("exchanges real candidate ready and stop frames with a pinned format-4 peer",
     frames.push(message);
     announced.resolve();
     if (message && typeof message === "object" && "type" in message) {
-      if (message.type === "o.ready") {
-        child.send({ type: "o.trial", trial: active });
+      if (message.type === "aurotrone.ready") {
+        child.send({ type: "aurotrone.trial", trial: active });
       }
     }
   });
@@ -193,7 +193,7 @@ it("exchanges real candidate ready and stop frames with a pinned format-4 peer",
       awaitGateBeforeSettlement(announced.promise, prematureExit, "Missing candidate ready frame"),
       signal,
     );
-    expect(frames).toEqual([{ type: "o.ready", buildId: "wire-build" }]);
+    expect(frames).toEqual([{ type: "aurotrone.ready", buildId: "wire-build" }]);
     await withinTest(
       awaitGateBeforeSettlement(
         returned.promise,
@@ -204,7 +204,7 @@ it("exchanges real candidate ready and stop frames with a pinned format-4 peer",
     );
     expect(child.exitCode).toBeNull();
     expect(child.signalCode).toBeNull();
-    child.send({ type: "o.stop" });
+    child.send({ type: "aurotrone.stop" });
     await withinTest(exited, signal);
   } finally {
     if (child.exitCode === null && child.signalCode === null) {

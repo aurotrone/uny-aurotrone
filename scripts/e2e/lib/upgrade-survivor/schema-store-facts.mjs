@@ -7,13 +7,13 @@ import { DatabaseSync } from "node:sqlite";
 const suffixes = ["", "-wal", "-shm"];
 const positiveVersion = (value) => Number.isSafeInteger(value) && value > 0;
 function storePaths(stateDir) {
-  const result = [path.join(stateDir, "state", "o.sqlite")];
+  const result = [path.join(stateDir, "state", "aurotrone.sqlite")];
   const agents = path.join(stateDir, "agents");
   if (fs.existsSync(agents)) {
     for (const entry of fs.readdirSync(agents, { withFileTypes: true })) {
       assert(!entry.isSymbolicLink(), `Fixture agent must not be a symlink: ${entry.name}`);
       if (entry.isDirectory()) {
-        result.push(path.join(agents, entry.name, "agent", "o-agent.sqlite"));
+        result.push(path.join(agents, entry.name, "agent", "aurotrone-agent.sqlite"));
       }
     }
   }

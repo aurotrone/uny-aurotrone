@@ -75,7 +75,7 @@ suite.define(() => {
           );
         await page.goto(`${suite.server.baseUrl}chat`);
         await page.getByText("Shared planning", { exact: true }).click();
-        const pane = page.locator("o-chat-pane.chat-pane-cache__pane--visible");
+        const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--visible");
         await pane
           .getByText("The source session keeps its own queue and permissions.", { exact: true })
           .waitFor();
@@ -90,7 +90,7 @@ suite.define(() => {
           .filter({ hasText: "Shared planning" });
         await row.hover();
         await row.getByRole("button", { name: "Open session menu" }).click();
-        const menu = page.locator("o-catalog-session-menu");
+        const menu = page.locator("aurotrone-catalog-session-menu");
         await expect.poll(() => menu.getByText("Open original", { exact: true }).count()).toBe(1);
         await writeFile(
           path.join(artifacts, "menu.png"),

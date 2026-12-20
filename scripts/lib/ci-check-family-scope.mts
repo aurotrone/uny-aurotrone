@@ -17,7 +17,7 @@ const ADDITIONAL_GROUPS = [
 const CODE_PATH_RE = /\.[cm]?[jt]sx?$/u;
 const SOURCE_PATH_RE = /^(?:src|extensions|packages)\//u;
 const PROTOCOL_OUTPUT_PATH_RE =
-  /^(?:apps\/shared\/OKit\/Sources\/OProtocol\/GatewayModels\.swift|apps\/android\/app\/src\/main\/java\/ai\/o\/app\/(?:gateway\/GatewayProtocol|protocol\/OProtocolConstants)\.kt)$/u;
+  /^(?:apps\/shared\/AurotroneKit\/Sources\/AurotroneProtocol\/GatewayModels\.swift|apps\/android\/app\/src\/main\/java\/ai\/aurotrone\/app\/(?:gateway\/GatewayProtocol|protocol\/AurotroneProtocolConstants)\.kt)$/u;
 
 type CiCheckFamilyScope = {
   mode: "full" | "scoped";
@@ -47,9 +47,9 @@ export function resolveCiCheckFamilyScope(changedPaths: readonly string[]): CiCh
   const facts = changedPaths.map((path) => getChangedPathFacts(normalizeChangedPath(path)));
   const bunLauncher = changedPaths.some(
     (file) =>
-      file === "o.mjs" ||
+      file === "aurotrone.mjs" ||
       file === "cli-invocation.mjs" ||
-      file === "test/o-launcher.e2e.test.ts" ||
+      file === "test/aurotrone-launcher.e2e.test.ts" ||
       /^src\/plugins\/plugin-module-generation(?:\.|-)/u.test(file) ||
       file.startsWith("src/infra/sqlite-existing-database."),
   );
@@ -89,12 +89,12 @@ export function resolveCiCheckFamilyScope(changedPaths: readonly string[]): CiCh
       surface !== "docs" && SOURCE_PATH_RE.test(path) && !isTestFileTarget(path),
   );
   const nativeSchema = paths.includes(
-    "apps/shared/OKit/Sources/ONativeState/ONativeStateSQLite.swift",
+    "apps/shared/AurotroneKit/Sources/AurotroneNativeState/AurotroneNativeStateSQLite.swift",
   );
   const toolDisplaySnapshot = paths.includes(
-    "apps/shared/OKit/Sources/OKit/Resources/tool-display.json",
+    "apps/shared/AurotroneKit/Sources/AurotroneKit/Resources/tool-display.json",
   );
-  const nativeStorage = matches(/^apps\/macos\/Sources\/O\/.*\.swift$/u);
+  const nativeStorage = matches(/^apps\/macos\/Sources\/Aurotrone\/.*\.swift$/u);
   const schemaBaseline = paths.includes(
     "docs/.generated/sqlite-session-transcript-schema-baseline.sha256",
   );

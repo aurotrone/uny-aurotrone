@@ -1,10 +1,10 @@
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 import Testing
 
 struct MacSessionObserverDigestTests {
     @Test func `native chat sidebar accepts only the server reported run`() {
-        let session = OChatSessionEntry(
+        let session = AurotroneChatSessionEntry(
             key: "agent:main:work",
             kind: nil,
             displayName: nil,
@@ -51,7 +51,7 @@ struct MacSessionObserverDigestTests {
     }
 
     @Test func `native chat sidebar rejects another agent global digest`() {
-        let session = OChatSessionEntry(
+        let session = AurotroneChatSessionEntry(
             key: "global",
             kind: "global",
             displayName: nil,
@@ -117,7 +117,7 @@ struct MacSessionObserverDigestTests {
     }
 
     @Test func `changing the selected agent clears the previous global digest`() {
-        var session = OChatSessionEntry(
+        var session = AurotroneChatSessionEntry(
             key: "global",
             kind: "global",
             displayName: nil,
@@ -140,7 +140,7 @@ struct MacSessionObserverDigestTests {
             status: "running",
             hasActiveRun: true,
             activeRunIds: ["run-main"])
-        session.observerDigest = OChatSessionObserverDigest(
+        session.observerDigest = AurotroneChatSessionObserverDigest(
             agentId: "main",
             runId: "run-main",
             revision: 4,
@@ -158,7 +158,7 @@ struct MacSessionObserverDigestTests {
         #expect(disconnected[0].observerDigest?.headline == "Main owner")
         #expect(switched[0].observerDigest == nil)
 
-        session.observerDigest = OChatSessionObserverDigest(
+        session.observerDigest = AurotroneChatSessionObserverDigest(
             runId: "run-work",
             revision: 1,
             updatedAt: 500,

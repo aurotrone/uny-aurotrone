@@ -1,5 +1,5 @@
-import type { ChannelMentionAdapter } from "o/plugin-sdk/channel-contract";
-import { escapeRegExp } from "o/plugin-sdk/text-utility-runtime";
+import type { ChannelMentionAdapter } from "aurotrone/plugin-sdk/channel-contract";
+import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { normalizeSlackStableEntry } from "./monitor/ingress-identity.js";
 
 function readSlackDisplayMentions(text: string) {

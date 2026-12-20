@@ -7,7 +7,7 @@ import {
   isPluginCandidateInstallOwnerAmbiguous,
   resolvePluginCandidateInstallOwner,
 } from "./candidate-install-owner.js";
-import { discoverConfiguredPluginLoadPaths, discoverOPlugins } from "./discovery.js";
+import { discoverConfiguredPluginLoadPaths, discoverAurotronePlugins } from "./discovery.js";
 import { resolvePluginManifestInstallOwner } from "./manifest-install-owner.js";
 import { loadPluginManifestRegistryCore } from "./manifest-registry.js";
 import type { PackageManifest } from "./manifest.js";
@@ -35,13 +35,13 @@ vi.mock("./hardlink-policy.js", async (importOriginal) => {
         ...params,
         rootDir:
           nixStoreAliasRoot && params.rootDir === nixStoreAliasRoot
-            ? "/nix/store/o-test-plugin"
+            ? "/nix/store/aurotrone-test-plugin"
             : params.rootDir,
       }),
   };
 });
 
-const makePluginDir = usePluginTempDir(afterEach, "o-plugins", () => {
+const makePluginDir = usePluginTempDir(afterEach, "aurotrone-plugins", () => {
   vi.restoreAllMocks();
   clearPluginMetadataLifecycleCaches();
 });
@@ -49,7 +49,7 @@ let testRoot: string;
 
 const mkdirSafe = mkdirSafeDir;
 
-function withOPackageArgv<T>(packageRoot: string, fn: () => T): T {
+function withAurotronePackageArgv<T>(packageRoot: string, fn: () => T): T {
   mkdirSafe(path.join(packageRoot, "bin"));
   fs.writeFileSync(path.join(packageRoot, "package.json"), '{"name":"aurotrone"}\n', "utf-8");
   const originalArgv = process.argv;
@@ -66,7 +66,7 @@ function symlinkDirectory(target: string, linkPath: string): void {
 }
 
 const canCreateDirectorySymlinks = (() => {
-  const probeDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-symlink-probe-"));
+  const probeDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-symlink-probe-"));
   const targetDir = path.join(probeDir, "target");
   const linkDir = path.join(probeDir, "link");
   try {
@@ -93,8 +93,8 @@ function discoveryEnv(root: string, overrides: Partial<NodeJS.ProcessEnv> = {}):
   };
 }
 
-function discover(params: Parameters<typeof discoverOPlugins>[0] = {}) {
-  return discoverOPlugins({ ...params, env: discoveryEnv(testRoot) });
+function discover(params: Parameters<typeof discoverAurotronePlugins>[0] = {}) {
+  return discoverAurotronePlugins({ ...params, env: discoveryEnv(testRoot) });
 }
 
 function writeJson(filePath: string, value: unknown) {
@@ -116,7 +116,7 @@ function writePackage(packageDir: string, packageName: unknown, aurotrone: Packa
 }
 
 function writeManifest(pluginDir: string, id: string, requiresPlugins?: string[]) {
-  writeJson(path.join(pluginDir, "o.plugin.json"), {
+  writeJson(path.join(pluginDir, "aurotrone.plugin.json"), {
     id,
     ...(requiresPlugins ? { requiresPlugins } : {}),
     configSchema: { type: "object" },
@@ -229,7 +229,7 @@ beforeEach(() => {
   testRoot = makePluginDir();
 });
 
-describe("discoverOPlugins", () => {
+describe("discoverAurotronePlugins", () => {
   it("scans plugin roots while excluding helpers, non-entry scripts, and ignored directories", () => {
     const workspaceDir = path.join(testRoot, "workspace");
     const globalRoot = path.join(testRoot, "extensions");
@@ -269,8 +269,8 @@ describe("discoverOPlugins", () => {
     createPlugin(pluginDir, "@aurotrone/synology-chat", "synology-chat", "index.js");
     createPlugin(sourceDir, "@aurotrone/synology-chat", "synology-chat");
     mockLinuxMountInfo([sourceDir]);
-    const { candidates, diagnostics } = withOPackageArgv(packageRoot, () =>
-      discoverOPlugins({ env }),
+    const { candidates, diagnostics } = withAurotronePackageArgv(packageRoot, () =>
+      discoverAurotronePlugins({ env }),
     );
     expect(candidates.filter(({ idHint }) => idHint === "synology-chat")).toMatchObject(
       (
@@ -392,7 +392,7 @@ describe("discoverOPlugins", () => {
       ...(scenario.ambiguous ? { other: { ...record, installPath: aliasDir } } : {}),
     };
     const extraPaths = [aliasDir, pluginDir];
-    const result = discoverOPlugins({ env, extraPaths, installRecords });
+    const result = discoverAurotronePlugins({ env, extraPaths, installRecords });
     const owner = scenario.ambiguous ? undefined : "diffs";
     const ids = ["diffs/two", "diffs/one"];
     expectCandidateOrder(result.candidates, ids);
@@ -446,7 +446,7 @@ describe("discoverOPlugins", () => {
       );
       const registry = loadPluginManifestRegistryCore({ discovery: raw, installRecords: {}, env });
       expect(registry.plugins).toHaveLength(1);
-      expect(discoverOPlugins({ env, extraPaths: loadPaths }).candidates).toHaveLength(1);
+      expect(discoverAurotronePlugins({ env, extraPaths: loadPaths }).candidates).toHaveLength(1);
     },
   );
 
@@ -496,7 +496,7 @@ describe("discoverOPlugins", () => {
       pkg: { source: "path", installPath: packageDir },
     } satisfies Record<string, PluginInstallRecord>;
 
-    const result = discoverOPlugins({ env, installRecords });
+    const result = discoverAurotronePlugins({ env, installRecords });
 
     expectSource(result.candidates, "plain", path.join(plainDir, "index.js"));
     expectFields(requireCandidate(result.candidates, "plain"), {
@@ -511,7 +511,7 @@ describe("discoverOPlugins", () => {
       installOwner: "pkg",
     });
 
-    const ambiguous = discoverOPlugins({
+    const ambiguous = discoverAurotronePlugins({
       env,
       installRecords: {
         ...installRecords,
@@ -585,7 +585,7 @@ describe("discoverOPlugins", () => {
   ] as const)(
     "normalizes setup owner metadata for callers without a prepared owner: %j",
     (pluginMetadataId, channelMetadataId, owner) => {
-      const diagnostics: ReturnType<typeof discoverOPlugins>["diagnostics"] = [];
+      const diagnostics: ReturnType<typeof discoverAurotronePlugins>["diagnostics"] = [];
       expect(
         resolvePackageSetupSource({
           packageDir: testRoot,
@@ -623,7 +623,7 @@ describe("discoverOPlugins", () => {
     (owner, packageName, metadata, expected) => {
       const pluginDir = path.join(testRoot, "extensions", "owner-root");
       writePackage(pluginDir, packageName, { extensions: ["./index.js"], ...metadata });
-      fs.writeFileSync(path.join(pluginDir, "o.plugin.json"), '{"id":', "utf-8");
+      fs.writeFileSync(path.join(pluginDir, "aurotrone.plugin.json"), '{"id":', "utf-8");
       writeEntry(path.join(pluginDir, "index.js"));
       const discovery = discover();
       const registry = loadPluginManifestRegistryCore({ discovery, installRecords: {} });
@@ -657,7 +657,7 @@ describe("discoverOPlugins", () => {
     const discovery = discover();
     const registry = loadPluginManifestRegistryCore({ discovery, installRecords: {} });
     const errors = registry.diagnostics.filter((diagnostic) =>
-      diagnostic.message.includes("o.extensions[1]"),
+      diagnostic.message.includes("aurotrone.extensions[1]"),
     );
 
     expect(errors).toHaveLength(5);
@@ -689,7 +689,7 @@ describe("discoverOPlugins", () => {
         writeManifest(pluginDir, manifestId);
       }
 
-      const result = discoverOPlugins({
+      const result = discoverAurotronePlugins({
         env: discoveryEnv(testRoot, { AUROTRONE_COMPATIBILITY_HOST_VERSION: "2026.5.27-beta.1" }),
       });
 
@@ -697,7 +697,7 @@ describe("discoverOPlugins", () => {
       expect(result.diagnostics).toContainEqual(
         expect.objectContaining({ level: "warn", pluginId: expectedOwner }),
       );
-      expect(result.diagnostics).not.toContainEqual(matchDiagnostic("o.extensions"));
+      expect(result.diagnostics).not.toContainEqual(matchDiagnostic("aurotrone.extensions"));
     },
   );
 
@@ -711,7 +711,7 @@ describe("discoverOPlugins", () => {
     writeManifest(pluginDir, "downloadable");
     writeEntry(path.join(pluginDir, "index.js"));
 
-    const { candidates, diagnostics } = discoverOPlugins({ env });
+    const { candidates, diagnostics } = discoverAurotronePlugins({ env });
 
     expectSource(candidates, "downloadable", path.join(pluginDir, "index.js"));
     expect(diagnostics).toStrictEqual([]);
@@ -737,7 +737,7 @@ describe("discoverOPlugins", () => {
       createPlugin(root, `@aurotrone/${id}`, id, entry);
     }
 
-    const { candidates } = discoverOPlugins({
+    const { candidates } = discoverAurotronePlugins({
       env: discoveryEnv(testRoot, { AUROTRONE_BUNDLED_PLUGINS_DIR: bundledDir }),
     });
 
@@ -883,8 +883,8 @@ describe("discoverOPlugins", () => {
       const { packageRoot, bundledDir, pluginDir } = bundledFixture("repairable", true);
       createPlugin(pluginDir, "repairable", undefined, "index.js");
       fs.chmodSync(pluginDir, 0o777);
-      const result = withOPackageArgv(packageRoot, () =>
-        discoverOPlugins({
+      const result = withAurotronePackageArgv(packageRoot, () =>
+        discoverAurotronePlugins({
           env: discoveryEnv(testRoot, {
             AUROTRONE_DISABLE_BUNDLED_PLUGINS: undefined,
             AUROTRONE_BUNDLED_PLUGINS_DIR: selection === "configured" ? bundledDir : undefined,
@@ -908,7 +908,7 @@ describe("discoverOPlugins", () => {
       createPlugin(outsideDir, "@aurotrone/codex", "codex", "index.js");
       symlinkDirectory(outsideDir, path.join(bundledDir, "codex"));
       for (const extraPaths of [[], [outsideDir]]) {
-        const result = discoverOPlugins({ env, extraPaths });
+        const result = discoverAurotronePlugins({ env, extraPaths });
         expect(result.candidates).toHaveLength(extraPaths.length);
         expect(result.candidates.every((candidate) => candidate.origin === "config")).toBe(true);
         expect(result.diagnostics).toContainEqual(matchDiagnostic("escapes bundled root"));
@@ -959,7 +959,7 @@ describe("discoverOPlugins", () => {
       nixStoreAliasRoot = storeRoot ? fs.realpathSync(pluginDir) : undefined;
       using _ = vi.spyOn(process, "getuid").mockReturnValue(process.getuid!() + 1);
       try {
-        const result = discoverOPlugins({
+        const result = discoverAurotronePlugins({
           env: discoveryEnv(testRoot, { AUROTRONE_NIX_MODE: nixMode }),
         });
         expect(result.candidates).toHaveLength(blocked ? 0 : 1);
@@ -1005,7 +1005,7 @@ describe("discoverOPlugins", () => {
 
     const workspaceA = path.join(testRoot, "workspace-a");
     const workspaceB = path.join(testRoot, "workspace-b");
-    const first = discoverOPlugins({ env, workspaceDir: workspaceA });
+    const first = discoverAurotronePlugins({ env, workspaceDir: workspaceA });
     expect(requireCandidate(first.candidates, "cached").packageName).toBe("@aurotrone/cache-one");
     const originalStat = fs.statSync(packageManifestPath);
     writePackage(pluginDir, "@aurotrone/cache-two", { extensions: ["./index.js"] });
@@ -1014,14 +1014,14 @@ describe("discoverOPlugins", () => {
     expect(replacementStat.size).toBe(originalStat.size);
     expect(replacementStat.mtimeMs).toBe(originalStat.mtimeMs);
 
-    const beforeReload = discoverOPlugins({ env, workspaceDir: workspaceB });
+    const beforeReload = discoverAurotronePlugins({ env, workspaceDir: workspaceB });
     expect(requireCandidate(beforeReload.candidates, "cached").packageName).toBe(
       "@aurotrone/cache-one",
     );
 
     clearPluginMetadataLifecycleCaches();
 
-    const afterReload = discoverOPlugins({ env, workspaceDir: workspaceB });
+    const afterReload = discoverAurotronePlugins({ env, workspaceDir: workspaceB });
     expect(requireCandidate(afterReload.candidates, "cached").packageName).toBe(
       "@aurotrone/cache-two",
     );
@@ -1034,14 +1034,14 @@ describe("discoverOPlugins", () => {
       createPlugin(packageDir, "@aurotrone/shared", "shared", "index.js");
     }
     const installRecords = { "installed-owner": installedRecord(installedPlugin) };
-    withOPackageArgv(packageRoot, () => {
+    withAurotronePackageArgv(packageRoot, () => {
       const verifyRetainedSelection: Array<() => void> = [];
       for (const [workspaceDir, extraPaths, rootDir, sourcePreferred] of [
         [undefined, [], installedPlugin, undefined],
         [path.join(testRoot, "workspace-a"), [bundledPlugin], bundledPlugin, true],
         [path.join(testRoot, "workspace-b"), [], installedPlugin, undefined],
       ] as const) {
-        const discovery = discoverOPlugins({
+        const discovery = discoverAurotronePlugins({
           env,
           workspaceDir,
           extraPaths: [...extraPaths],
@@ -1085,8 +1085,8 @@ describe("discoverOPlugins", () => {
     }
 
     const env = { ...bundledEnv, HOME: testRoot };
-    const scan = (params: Parameters<typeof discoverOPlugins>[0]) =>
-      withOPackageArgv(packageRoot, () => discoverOPlugins({ ...params, env }));
+    const scan = (params: Parameters<typeof discoverAurotronePlugins>[0]) =>
+      withAurotronePackageArgv(packageRoot, () => discoverAurotronePlugins({ ...params, env }));
     for (const [workspaceDir, id] of [
       ["~/workspace-a", "workspace-a"],
       [workspaceB, "workspace-b"],

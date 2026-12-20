@@ -9,7 +9,7 @@ import type {
   UpdatePluginCohortSettlementResult,
 } from "../cli/update-cli/update-command-migrated-types.js";
 import { VERSION, resolveRuntimeServiceBuildId } from "../version.js";
-import { resolveOPackageRootSync } from "./o-root.js";
+import { resolveAurotronePackageRootSync } from "./aurotrone-root.js";
 import { readPackageVersion } from "./package-json.js";
 import { UPDATE_RUN_ID_ENV } from "./update-control-plane-sentinel.js";
 import { readBuiltGatewayBuildId } from "./update-git-runtime.js";
@@ -21,7 +21,7 @@ import { pluginCohortRecoveryMatchesSource } from "./update-run-recovery.js";
 export async function commitReadyUpdatePluginCohort(
   input: UpdatePluginCohortCommitInput,
 ): Promise<UpdatePluginCohortSettlementResult> {
-  const executingRoot = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+  const executingRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
   if (!executingRoot || process.env[UPDATE_RUN_ID_ENV] !== input.runId) {
     throw new Error("Plugin cohort commit does not match its installed runtime and run.");
   }
@@ -83,7 +83,7 @@ export async function commitReadyUpdatePluginCohort(
 export async function settleDelegatedUpdatePluginCohort(
   input: DecodedUpdatePluginCohortSettlementInput,
 ): Promise<UpdatePluginCohortSettlementResult> {
-  const executingRoot = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+  const executingRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
   if (!input.executor || !executingRoot || process.env[UPDATE_RUN_ID_ENV] !== input.runId) {
     throw new Error(
       "Plugin cohort settlement does not match its delegated run and installed runtime.",

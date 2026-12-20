@@ -1,7 +1,7 @@
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 
 const steps = [
-  "o-trajectory-flush",
+  "aurotrone-trajectory-flush",
   "embedded-abort-settle",
   "sessions_yield-abort-settle",
   "embedded-tool-preparation",
@@ -41,7 +41,7 @@ function createMetrics() {
 }
 
 const state = resolveGlobalSingleton<{ metrics?: ReturnType<typeof createMetrics> }>(
-  Symbol.for("o.agentCleanupMetrics"),
+  Symbol.for("aurotrone.agentCleanupMetrics"),
   () => ({}),
 );
 

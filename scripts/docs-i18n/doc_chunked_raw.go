@@ -552,9 +552,9 @@ var contextualProductDestinations = map[string]contextualProductDestinationRule{
 	"Runway":      {hosts: []string{"runwayml.com"}, routes: []string{"/providers/runway", "/plugins/reference/runway"}},
 	"Synthetic":   {hosts: []string{"synthetic.new"}, routes: []string{"/providers/synthetic"}},
 	"Upstash Box": {hosts: []string{"upstash.com"}, routes: []string{"/install/upstash", "/docs/box"}},
-	"Lobster":     {routes: []string{"/tools/lobster", "/o/lobster"}},
-	"Mantis":      {routes: []string{"/concepts/mantis", "/o/mantis"}},
-	"Tokenjuice":  {routes: []string{"/tools/tokenjuice", "/o/tokenjuice"}},
+	"Lobster":     {routes: []string{"/tools/lobster", "/aurotrone/lobster"}},
+	"Mantis":      {routes: []string{"/concepts/mantis", "/aurotrone/mantis"}},
+	"Tokenjuice":  {routes: []string{"/tools/tokenjuice", "/aurotrone/tokenjuice"}},
 }
 
 func destinationMentionsProductName(destination, name string) bool {

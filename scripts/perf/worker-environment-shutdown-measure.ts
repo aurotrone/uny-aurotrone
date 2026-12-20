@@ -35,7 +35,7 @@ assert(Number.isSafeInteger(ackDelayMs) && ackDelayMs > 0 && ackDelayMs < 60_000
 await fs.mkdir(stateDir, { mode: 0o700 });
 const build = {
   bundleHash: "a".repeat(64),
-  oVersion: "2026.10.18",
+  aurotroneVersion: "2026.10.18",
   protocolFeatures: [...WORKER_PROTOCOL_FEATURES],
 };
 const record: WorkerEnvironmentRecord = {

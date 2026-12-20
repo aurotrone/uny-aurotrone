@@ -20,15 +20,15 @@ assert(sourceTarball, "missing packed current checkout");
 const artifacts = process.env.AUROTRONE_UPGRADE_SURVIVOR_ARTIFACT_ROOT;
 assert(artifacts, "missing artifact directory");
 const crash = process.env.AUROTRONE_UPGRADE_SURVIVOR_RELEASE_CASE === "crash";
-const fixtureRoot = "/tmp/o-release-fixtures";
+const fixtureRoot = "/tmp/aurotrone-release-fixtures";
 const fixture = JSON.parse(fs.readFileSync(path.join(fixtureRoot, "fixture.json"), "utf8"));
 fixture.next.tarball = path.join(fixtureRoot, "next.tgz");
 const expected = crash ? fixture.previous : fixture.next;
 fs.mkdirSync(artifacts, { recursive: true });
-// o-temp-dir: allow standalone Docker lane owns its runtime until container removal.
+// aurotrone-temp-dir: allow standalone Docker lane owns its runtime until container removal.
 
 const root = fs.mkdtempSync(
-  path.join(process.geteuid?.() === 0 ? "/opt" : os.tmpdir(), "o-release-survivor-"),
+  path.join(process.geteuid?.() === 0 ? "/opt" : os.tmpdir(), "aurotrone-release-survivor-"),
 );
 const state = path.join(root, "home", ".aurotrone");
 const prefix = path.join(root, "prefix");
@@ -90,8 +90,8 @@ const ready = async () => {
     return false;
   }
 };
-const database = path.join(state, "state", "o.sqlite");
-const agentPath = path.join(state, "agents", "main", "agent", "o-agent.sqlite");
+const database = path.join(state, "state", "aurotrone.sqlite");
+const agentPath = path.join(state, "agents", "main", "agent", "aurotrone-agent.sqlite");
 const agentSession = "agent:main:release-survivor";
 const agentIdentity = () => {
   const { dev, ino } = fs.statSync(agentPath);
@@ -137,9 +137,9 @@ const seedConfig = (gatewayPort) => ({
 async function reportBackwardRead(previous, previousBuild) {
   const probeHome = path.join(root, "backward-read");
   const probeState = path.join(probeHome, ".aurotrone");
-  const snapshot = path.join(probeState, "state", "o.sqlite");
+  const snapshot = path.join(probeState, "state", "aurotrone.sqlite");
   const probePort = 28789;
-  const args = [path.join(previous, "o.mjs"), "gateway", "run", "--port", String(probePort)];
+  const args = [path.join(previous, "aurotrone.mjs"), "gateway", "run", "--port", String(probePort)];
   const receipt = {
     scope: "shared-state-database-only",
     result: "unproven",
@@ -209,7 +209,7 @@ async function reportBackwardRead(previous, previousBuild) {
       if (receipt.ready) {
         identity = startNodeFixture(
           [
-            path.join(previous, "o.mjs"),
+            path.join(previous, "aurotrone.mjs"),
             "gateway",
             "probe",
             "--url",
@@ -535,7 +535,7 @@ try {
   assert.equal(trial.phase, crash ? "rolled-back" : "committed");
   assert.equal(trial.buildId, fixture.next.buildId);
   const previous = path.resolve(releasePrefix, trial.previous);
-  assert(fs.existsSync(path.join(previous, "o.mjs")), "previous release was not retained");
+  assert(fs.existsSync(path.join(previous, "aurotrone.mjs")), "previous release was not retained");
   const previousBuild = JSON.parse(
     fs.readFileSync(path.join(previous, "dist", "build-info.json"), "utf8"),
   );

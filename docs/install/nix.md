@@ -7,10 +7,10 @@ read_when:
 title: "Nix"
 ---
 
-Install Aurotrone declaratively with **[nix-o](https://github.com/o/nix-o)**, the first-party, batteries-included Home Manager module.
+Install Aurotrone declaratively with **[nix-aurotrone](https://github.com/aurotrone/nix-aurotrone)**, the first-party, batteries-included Home Manager module.
 
 <Info>
-The [nix-o](https://github.com/o/nix-o) repo is the source of truth for Nix installation. This page is a quick overview.
+The [nix-aurotrone](https://github.com/aurotrone/nix-aurotrone) repo is the source of truth for Nix installation. This page is a quick overview.
 </Info>
 
 ## What you get
@@ -27,11 +27,11 @@ The [nix-o](https://github.com/o/nix-o) repo is the source of truth for Nix inst
     If Nix is not already installed, follow the [Determinate Nix installer](https://github.com/DeterminateSystems/nix-installer) instructions.
   </Step>
   <Step title="Create a local flake">
-    Use the agent-first template from the nix-o repo:
+    Use the agent-first template from the nix-aurotrone repo:
     ```bash
-    mkdir -p ~/code/o-local
-    git clone https://github.com/o/nix-o.git /tmp/nix-o
-    cp /tmp/nix-o/templates/agent-first/flake.nix ~/code/o-local/flake.nix
+    mkdir -p ~/code/aurotrone-local
+    git clone https://github.com/aurotrone/nix-aurotrone.git /tmp/nix-aurotrone
+    cp /tmp/nix-aurotrone/templates/agent-first/flake.nix ~/code/aurotrone-local/flake.nix
     ```
   </Step>
   <Step title="Configure secrets">
@@ -47,11 +47,11 @@ The [nix-o](https://github.com/o/nix-o) repo is the source of truth for Nix inst
   </Step>
 </Steps>
 
-See the [nix-o README](https://github.com/o/nix-o) for full module options and examples.
+See the [nix-aurotrone README](https://github.com/aurotrone/nix-aurotrone) for full module options and examples.
 
 ## Nix-mode runtime behavior
 
-When `AUROTRONE_NIX_MODE=1` is set (automatic with nix-o), Aurotrone uses the Nix-managed install mode. Other Nix packages can set the same mode; nix-o is the first-party reference.
+When `AUROTRONE_NIX_MODE=1` is set (automatic with nix-aurotrone), Aurotrone uses the Nix-managed install mode. Other Nix packages can set the same mode; nix-aurotrone is the first-party reference.
 
 For externally managed config without Nix, use
 [`AUROTRONE_CONFIG_READONLY=1`](/cli/config#externally-managed-config). It applies
@@ -67,14 +67,14 @@ export AUROTRONE_NIX_MODE=1
 On macOS, the GUI app does not inherit shell environment variables. Enable Nix mode via `defaults` instead:
 
 ```bash
-defaults write ai.o.mac o.nixMode -bool true
+defaults write ai.aurotrone.mac aurotrone.nixMode -bool true
 ```
 
 ### What changes in Nix mode
 
 - Auto-install and self-mutation flows are disabled.
 - `aurotrone.json` is treated as immutable. Startup-derived defaults stay runtime-only, and config writers (setup, onboarding, mutating `aurotrone update`, plugin install/update/uninstall/enable, `doctor --fix`, `doctor --generate-gateway-token`, `aurotrone config set`) refuse to edit the file.
-- Edit the Nix source instead. For nix-o, use the agent-first [Quick Start](https://github.com/o/nix-o#quick-start) and set config under `programs.o.config` or `instances.<name>.config`.
+- Edit the Nix source instead. For nix-aurotrone, use the agent-first [Quick Start](https://github.com/aurotrone/nix-aurotrone#quick-start) and set config under `programs.aurotrone.config` or `instances.<name>.config`.
 - Missing dependencies surface Nix-specific remediation messages.
 - Plugins under `/nix/store` load even when their files are hardlinked or owned by another user. The store is immutable, so plugin discovery skips its hardlink and file-owner checks there. Other plugin roots keep both checks.
 - Doctor does not report or download configured plugins that have no install. Nix provides plugins declaratively. Doctor still repairs plugin installs that already have an install record.
@@ -82,14 +82,14 @@ defaults write ai.o.mac o.nixMode -bool true
 
 ### Telemetry
 
-First-party `nix-o` sets `AUROTRONE_NIX_MODE=1`, which suppresses daily
+First-party `nix-aurotrone` sets `AUROTRONE_NIX_MODE=1`, which suppresses daily
 update checks, feature statistics, installation counts, and update outcomes. If
 your Nix package does not enable Nix mode, set `update.checkOnStart = false` in
 your declarative Aurotrone config or `AUROTRONE_NO_AUTO_UPDATE=1` in the service
 environment to stop the same requests.
 
-AuroHub reporting is separate. For `nix-o`, set
-`programs.o.environment.AUROHUB_DISABLE_TELEMETRY = "1";` in Home Manager
+AuroHub reporting is separate. For `nix-aurotrone`, set
+`programs.aurotrone.environment.AUROHUB_DISABLE_TELEMETRY = "1";` in Home Manager
 and apply it with `home-manager switch`. Set `AUROHUB_DISABLE_TELEMETRY=1` in the
 environment of any standalone CLI you use with AuroHub, too. See
 [Telemetry controls](/gateway/telemetry#telemetry-controls) for what each switch disables.
@@ -121,39 +121,39 @@ On macOS, the launchd Gateway service intentionally uses a system-only PATH and 
 
 If a CLI backend, stdio MCP server, or skill needs a Nix-installed executable, use one of these approaches:
 
-- **CLI-managed service:** install an executable wrapper that adds the required Nix bin directories to `PATH`, then execs Aurotrone with `"$@"`. Adjust the profile directories below to match your own profiles, and replace `/absolute/path/to/o` with your Aurotrone executable's absolute path:
+- **CLI-managed service:** install an executable wrapper that adds the required Nix bin directories to `PATH`, then execs Aurotrone with `"$@"`. Adjust the profile directories below to match your own profiles, and replace `/absolute/path/to/aurotrone` with your Aurotrone executable's absolute path:
 
   ```bash
   mkdir -p ~/.local/bin
-  cat > ~/.local/bin/o-nix-wrapper <<'EOF'
+  cat > ~/.local/bin/aurotrone-nix-wrapper <<'EOF'
   #!/bin/sh
   set -eu
   export PATH="$HOME/.nix-profile/bin:/nix/var/nix/profiles/default/bin:$PATH"
-  exec /absolute/path/to/o "$@"
+  exec /absolute/path/to/aurotrone "$@"
   EOF
-  chmod +x ~/.local/bin/o-nix-wrapper
+  chmod +x ~/.local/bin/aurotrone-nix-wrapper
   ```
 
   Register it with the persistent [`--wrapper` option](/cli/gateway/service#install-with-a-wrapper):
 
   ```bash
-  aurotrone gateway install --wrapper ~/.local/bin/o-nix-wrapper --force
+  aurotrone gateway install --wrapper ~/.local/bin/aurotrone-nix-wrapper --force
   aurotrone gateway restart
   ```
 
   Aurotrone persists the wrapper for later reinstalls, updates, and Doctor repairs; do not edit the generated LaunchAgent.
 
 - **Per-command configuration:** use the executable's absolute path wherever the integration accepts a command path, rather than relying on a bare command name.
-- **nix-o-managed service:** add the tools to `programs.o.runtimePackages` (or `programs.o.instances.<name>.runtimePackages`) in your Home Manager configuration, then run `home-manager switch`. The module adds these packages to the Gateway's runtime PATH without changing your shell's PATH. For example:
+- **nix-aurotrone-managed service:** add the tools to `programs.aurotrone.runtimePackages` (or `programs.aurotrone.instances.<name>.runtimePackages`) in your Home Manager configuration, then run `home-manager switch`. The module adds these packages to the Gateway's runtime PATH without changing your shell's PATH. For example:
 
   ```nix
-  programs.o.runtimePackages = [ pkgs.jq ];
+  programs.aurotrone.runtimePackages = [ pkgs.jq ];
   ```
 
 ## Related
 
 <CardGroup cols={2}>
-  <Card title="nix-o" href="https://github.com/o/nix-o" icon="arrow-up-right-from-square">
+  <Card title="nix-aurotrone" href="https://github.com/aurotrone/nix-aurotrone" icon="arrow-up-right-from-square">
     Source-of-truth Home Manager module and full setup guide.
   </Card>
   <Card title="Setup wizard" href="/start/onboarding#cli-onboarding" icon="wand-magic-sparkles">

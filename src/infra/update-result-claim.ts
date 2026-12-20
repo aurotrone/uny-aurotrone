@@ -1,7 +1,7 @@
 import { isRecord, isStringArray } from "@aurotrone/normalization-core/record-coerce";
 import { readConfigMachineStateRowInDatabase } from "../state/config-machine-state-row.js";
 import { writeConfigMachineStateInDatabase } from "../state/config-machine-state-write.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
 import type { EngineConnection } from "./sql-connection.js";
 import { runSqliteImmediateTransactionSync } from "./sqlite-transaction.js";
 import { buildUpdateResultPayload, type UpdateResultPayload } from "./update-result-payload.js";

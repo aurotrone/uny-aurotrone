@@ -1,8 +1,8 @@
 #if os(macOS)
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 private func nativeNodeConnectOptions(
     allowStoredDeviceAuth: Bool,
@@ -14,7 +14,7 @@ private func nativeNodeConnectOptions(
         caps: [],
         commands: [],
         permissions: [:],
-        clientId: "o-native-transport-test",
+        clientId: "aurotrone-native-transport-test",
         clientMode: "node",
         clientDisplayName: "Native Transport Test",
         includeDeviceIdentity: true,

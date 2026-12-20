@@ -1,5 +1,5 @@
-import { openEngineWorkerStore } from "o/plugin-sdk/database-engine-runtime";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
+import { openEngineWorkerStore } from "aurotrone/plugin-sdk/database-engine-runtime";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
 import { unwrapWorkboardSqliteResult } from "../sqlite-store-errors.js";
 import { createWorkboardDatabase } from "../sqlite-store-schema.js";
 import type {

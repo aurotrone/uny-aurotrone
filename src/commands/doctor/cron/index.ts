@@ -2,13 +2,13 @@ import { safeParseJsonRecord } from "@aurotrone/normalization-core/json-coercion
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { note } from "../../../../packages/terminal-core/src/note.js";
 import { formatCliCommand } from "../../../cli/command-format.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { isJobEnabled } from "../../../cron/service/jobs-scheduling.js";
 import { resolveCronJobsStorePath } from "../../../cron/store.js";
 import type { HealthFinding } from "../../../flows/health-checks.js";
 import { formatErrorMessage as errorMessage } from "../../../infra/errors.js";
-import { executeExistingOStateRead } from "../../../state/o-state-db-readonly.js";
-import { resolveOStateSqlitePath } from "../../../state/o-state-db.paths.js";
+import { executeExistingAurotroneStateRead } from "../../../state/aurotrone-state-db-readonly.js";
+import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
 import { shortenHomePath } from "../../../utils.js";
 import type { DoctorPrompter, DoctorOptions } from "../../doctor-prompter.js";
 import { countLabel as pluralize } from "../../doctor-state-integrity-format.js";
@@ -133,7 +133,7 @@ function dockerStreamInventory(state: LegacyCronRepairState): HealthFinding[] {
     );
   }
 
-  const source = { checkId: LEGACY_CRON_STORE_CHECK_ID, path: resolveOStateSqlitePath() };
+  const source = { checkId: LEGACY_CRON_STORE_CHECK_ID, path: resolveAurotroneStateSqlitePath() };
   return Array.from(inventory, ([id, status]) => ({
     ...source,
     severity: "info",
@@ -147,10 +147,10 @@ async function dockerStreamCleanupFindings(selectedStoreKey?: string): Promise<H
   const source = {
     checkId: LEGACY_CRON_STORE_CHECK_ID,
     severity: "warning" as const,
-    path: resolveOStateSqlitePath(),
+    path: resolveAurotroneStateSqlitePath(),
   };
   try {
-    const custody = await executeExistingOStateRead(
+    const custody = await executeExistingAurotroneStateRead(
       {},
       { type: "sandboxPersistentExec.uncertainOwnerKeys", input: undefined },
     );
@@ -208,7 +208,7 @@ function legacyCronStoreFinding(params: {
 }
 
 export async function collectLegacyCronStoreHealthFindings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): Promise<readonly HealthFinding[]> {
   let state: LegacyCronRepairState | null;
   let cleanup: HealthFinding[] = [];
@@ -252,7 +252,7 @@ export async function collectLegacyCronStoreHealthFindings(params: {
   }
   const findings = [...dockerStreamInventory(state), ...cleanup];
   const { legacyQuarantine, rawJobs } = state;
-  const sqliteStorePath = resolveOStateSqlitePath();
+  const sqliteStorePath = resolveAurotroneStateSqlitePath();
   const recordFinding = (
     finding: Omit<Parameters<typeof legacyCronStoreFinding>[0], "path">,
     path = sqliteStorePath,
@@ -325,7 +325,7 @@ export async function collectLegacyCronStoreHealthFindings(params: {
 }
 
 export async function maybeRepairLegacyCronStore(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   options: DoctorOptions;
   prompter: Pick<DoctorPrompter, "confirm"> & Partial<Pick<DoctorPrompter, "selectRuntimeRepair">>;
 }) {
@@ -383,7 +383,7 @@ export async function maybeRepairLegacyCronStore(params: {
   const revalidatableQuarantineCount = persistedQuarantine.filter(
     (entry) => entry.reason === "invalid-schedule" && entry.job,
   ).length;
-  const sqliteStorePath = resolveOStateSqlitePath();
+  const sqliteStorePath = resolveAurotroneStateSqlitePath();
   if (persistedQuarantine.length > 0) {
     note(
       [
@@ -511,7 +511,7 @@ export async function maybeRepairLegacyCronStore(params: {
     return;
   }
 
-  const noteHeading = `Cron store issues detected at ${shortenHomePath(resolveOStateSqlitePath())}.`;
+  const noteHeading = `Cron store issues detected at ${shortenHomePath(resolveAurotroneStateSqlitePath())}.`;
 
   note(
     [

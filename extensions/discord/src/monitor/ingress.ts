@@ -1,5 +1,5 @@
 import type { GatewayMessageCreateDispatchData } from "discord-api-types/v10";
-import { prepareChannelIngressEvent } from "o/plugin-sdk/channel-ingress-runtime";
+import { prepareChannelIngressEvent } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 import {
   createChannelIngressError,
   createChannelIngressMonitor,
@@ -7,10 +7,10 @@ import {
   type ChannelIngressQueue,
   type ChannelIngressMonitorDeliveryResult,
   type ChannelIngressMonitorLifecycle,
-} from "o/plugin-sdk/channel-outbound";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { danger, type RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { normalizeNullableString as nonEmptyString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { danger, type RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeNullableString as nonEmptyString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { Client } from "../internal/discord.js";
 import { createMessageDispatchData } from "../internal/gateway-dispatch.js";
 import { getDiscordRuntime } from "../runtime.js";

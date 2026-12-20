@@ -52,14 +52,14 @@ describe("chat history terminal recovery", () => {
   it.each([
     {
       name: "system compaction",
-      tail: { role: "system", __o: { kind: "compaction", id: "boundary" } },
+      tail: { role: "system", __aurotrone: { kind: "compaction", id: "boundary" } },
       retired: true,
     },
     {
       name: "custom compaction",
       tail: {
         role: "custom",
-        customType: "o.context-compaction",
+        customType: "aurotrone.context-compaction",
         display: true,
         content: "Context compacted",
       },
@@ -67,12 +67,12 @@ describe("chat history terminal recovery", () => {
     },
     {
       name: "reset",
-      tail: { role: "system", __o: { kind: "reset", id: "reset" } },
+      tail: { role: "system", __aurotrone: { kind: "reset", id: "reset" } },
       retired: false,
     },
     {
       name: "later input",
-      tail: { role: "user", content: "Next turn", __o: { id: "next" } },
+      tail: { role: "user", content: "Next turn", __aurotrone: { id: "next" } },
       retired: false,
     },
   ])(
@@ -114,9 +114,9 @@ describe("chat history terminal recovery", () => {
             role: "assistant",
             content,
             stopReason,
-            __o: { id: "saved-answer", runId, runTerminal },
+            __aurotrone: { id: "saved-answer", runId, runTerminal },
           },
-          { role: "system", __o: { kind: "compaction", id: "boundary" } },
+          { role: "system", __aurotrone: { kind: "compaction", id: "boundary" } },
         ],
       });
       state.chatRunId = runId;

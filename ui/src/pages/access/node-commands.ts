@@ -12,7 +12,7 @@ export function buildNodeJoinCommands(input: {
   }
   const suffix = `node join ${quote(input.joinLink)} --discovery-url ${quote(input.discoveryUrl)} --service`;
   return {
-    command: `npx -y ${quote(`o@${input.version}`)} ${suffix}`,
+    command: `npx -y ${quote(`aurotrone@${input.version}`)} ${suffix}`,
     installedCommand: `aurotrone ${suffix}`,
   };
 }

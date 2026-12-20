@@ -1,7 +1,7 @@
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
-import { registerOStateDatabaseAsyncResource } from "../state/o-state-db-cache.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { registerAurotroneStateDatabaseAsyncResource } from "../state/aurotrone-state-db-cache.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import type {
   PairedDeviceTokenIdentity,
   RevokeDeviceTokenResult,
@@ -121,7 +121,7 @@ export async function revokeDeviceToken(params: {
   );
 }
 
-const uses = resolveGlobalSingleton(Symbol.for("o.deviceTokenUses"), () => {
+const uses = resolveGlobalSingleton(Symbol.for("aurotrone.deviceTokenUses"), () => {
   const pending = new Map<
     string,
     {
@@ -129,7 +129,7 @@ const uses = resolveGlobalSingleton(Symbol.for("o.deviceTokenUses"), () => {
       done: Promise<void>;
     }
   >();
-  registerOStateDatabaseAsyncResource({
+  registerAurotroneStateDatabaseAsyncResource({
     async close(identity) {
       await Promise.all(
         [...pending].flatMap(([key, entry]) =>
@@ -146,7 +146,7 @@ function recordDeviceTokenUse(
   input: Parameters<typeof verifyPairedDeviceToken>[1] & { deviceId: string },
   baseDir?: string,
 ): void {
-  const context = captureOStateWorkerContext(
+  const context = captureAurotroneStateWorkerContext(
     baseDir ? { env: { ...process.env, AUROTRONE_STATE_DIR: baseDir } } : {},
   );
   const key = `${context.admission.identity.key}:${input.deviceId.trim()}:${input.role.trim()}`;
@@ -162,15 +162,21 @@ function recordDeviceTokenUse(
   };
   uses.set(key, entry);
   entry.done = (async () => {
-    while (entry.input) {
-      const next = entry.input;
-      entry.input = undefined;
-      await executeDevicePairingMutation(
-        { type: "devicePairing.verifyToken", input: next },
-        { context },
-      );
+    try {
+      while (entry.input) {
+        const next = entry.input;
+        entry.input = undefined;
+        try {
+          await executeDevicePairingMutation(
+            { type: "devicePairing.verifyToken", input: next },
+            { context },
+          );
+        } catch (error) {
+          log.warn(`Device token last-use recording failed: ${String(error)}`);
+        }
+      }
+    } finally {
+      uses.delete(key);
     }
-  })()
-    .catch((error: unknown) => log.warn(`Device token last-use recording failed: ${String(error)}`))
-    .finally(() => uses.delete(key));
+  })();
 }

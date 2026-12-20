@@ -1,5 +1,5 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 import Testing
 
 struct NativeConversationOwnershipTests {
@@ -9,9 +9,9 @@ struct NativeConversationOwnershipTests {
             ("global", " GLOBAL ", "research"),
             ("agent:research:slack:channel:c1:thread:abc", "Agent:Research:Slack:Channel:C1:Thread:ABC", "research"),
         ] {
-            let ownership = OChatSendOwnership()
-            let web = OChatSendOwnership.Scope(sessionKey: webKey, agentID: agentID)
-            let native = OChatSendOwnership.Scope(sessionKey: nativeKey, agentID: agentID)
+            let ownership = AurotroneChatSendOwnership()
+            let web = AurotroneChatSendOwnership.Scope(sessionKey: webKey, agentID: agentID)
+            let native = AurotroneChatSendOwnership.Scope(sessionKey: nativeKey, agentID: agentID)
             let window = UUID()
             #expect(ownership.beginWeb(web, owner: window))
             #expect(!ownership.beginNative(native))
@@ -46,10 +46,10 @@ struct NativeConversationOwnershipTests {
                 "Agent:Research:catalog:Claude:Host:AbC",
                 "agent:research:catalog:Claude:Host:abc"),
         ] {
-            let ownership = OChatSendOwnership()
-            let web = OChatSendOwnership.Scope(sessionKey: webKey, agentID: nil)
-            let alias = OChatSendOwnership.Scope(sessionKey: aliasKey, agentID: nil)
-            let distinct = OChatSendOwnership.Scope(sessionKey: distinctKey, agentID: nil)
+            let ownership = AurotroneChatSendOwnership()
+            let web = AurotroneChatSendOwnership.Scope(sessionKey: webKey, agentID: nil)
+            let alias = AurotroneChatSendOwnership.Scope(sessionKey: aliasKey, agentID: nil)
+            let distinct = AurotroneChatSendOwnership.Scope(sessionKey: distinctKey, agentID: nil)
             let window = UUID()
             #expect(ownership.beginWeb(web, owner: window))
             #expect(!ownership.beginNative(alias))
@@ -63,14 +63,14 @@ struct NativeConversationOwnershipTests {
         for routingScope in ["global", "per-sender"] {
             let canonical = routingScope == "global" ? "global" : "agent:research:workspace"
             for alias in ["MAIN", "Workspace", "Agent:Research:Main", "AGENT:Research:Workspace"] {
-                let ownership = OChatSendOwnership()
-                let web = OChatSendOwnership.Scope(
+                let ownership = AurotroneChatSendOwnership()
+                let web = AurotroneChatSendOwnership.Scope(
                     sessionKey: canonical,
                     agentID: "research",
                     scope: routingScope,
                     mainKey: "workspace",
                     defaultAgentID: "main")
-                let native = OChatSendOwnership.Scope(
+                let native = AurotroneChatSendOwnership.Scope(
                     sessionKey: alias,
                     agentID: "research",
                     scope: routingScope,
@@ -85,27 +85,27 @@ struct NativeConversationOwnershipTests {
     }
 
     @Test func `default owner resolution keeps explicit agents and qualified global sessions distinct`() {
-        let ownership = OChatSendOwnership()
+        let ownership = AurotroneChatSendOwnership()
         let window = UUID()
-        let global = OChatSendOwnership.Scope(
+        let global = AurotroneChatSendOwnership.Scope(
             sessionKey: "global",
             agentID: "research",
             scope: "global",
             mainKey: "workspace",
             defaultAgentID: "research")
-        let defaultMain = OChatSendOwnership.Scope(
+        let defaultMain = AurotroneChatSendOwnership.Scope(
             sessionKey: "main",
             agentID: nil,
             scope: "global",
             mainKey: "workspace",
             defaultAgentID: "research")
-        let qualifiedGlobal = OChatSendOwnership.Scope(
+        let qualifiedGlobal = AurotroneChatSendOwnership.Scope(
             sessionKey: "agent:research:global",
             agentID: nil,
             scope: "global",
             mainKey: "workspace",
             defaultAgentID: "research")
-        let otherAgent = OChatSendOwnership.Scope(
+        let otherAgent = AurotroneChatSendOwnership.Scope(
             sessionKey: "agent:main:workspace",
             agentID: nil,
             scope: "global",
@@ -122,14 +122,14 @@ struct NativeConversationOwnershipTests {
 
     @Test func `bare sentinels remain distinct when the custom main key has the same spelling`() {
         for sentinel in ["global", "unknown"] {
-            let ownership = OChatSendOwnership()
-            let web = OChatSendOwnership.Scope(
+            let ownership = AurotroneChatSendOwnership()
+            let web = AurotroneChatSendOwnership.Scope(
                 sessionKey: sentinel,
                 agentID: "research",
                 scope: "per-sender",
                 mainKey: sentinel,
                 defaultAgentID: "main")
-            let qualified = OChatSendOwnership.Scope(
+            let qualified = AurotroneChatSendOwnership.Scope(
                 sessionKey: "agent:research:\(sentinel)",
                 agentID: nil,
                 scope: "per-sender",
@@ -144,8 +144,8 @@ struct NativeConversationOwnershipTests {
     }
 
     @Test func `native work retains ownership until every in-flight claim settles`() {
-        let ownership = OChatSendOwnership()
-        let scope = OChatSendOwnership.Scope(sessionKey: "agent:main:thread", agentID: nil)
+        let ownership = AurotroneChatSendOwnership()
+        let scope = AurotroneChatSendOwnership.Scope(sessionKey: "agent:main:thread", agentID: nil)
         let window = UUID()
         #expect(ownership.beginNative(scope))
         #expect(ownership.beginNative(scope))
@@ -161,8 +161,8 @@ struct NativeConversationOwnershipTests {
     }
 
     @Test func `two web windows release their own claims independently`() {
-        let ownership = OChatSendOwnership()
-        let scope = OChatSendOwnership.Scope(sessionKey: "agent:main:thread", agentID: nil)
+        let ownership = AurotroneChatSendOwnership()
+        let scope = AurotroneChatSendOwnership.Scope(sessionKey: "agent:main:thread", agentID: nil)
         let first = UUID()
         let second = UUID()
         #expect(ownership.beginWeb(scope, owner: first))
@@ -180,11 +180,11 @@ struct NativeConversationOwnershipTests {
     }
 
     @Test func `global sessions remain partitioned by agent without blocking unrelated sessions`() {
-        let ownership = OChatSendOwnership()
-        let main = OChatSendOwnership.Scope(sessionKey: "global", agentID: "MAIN")
-        let same = OChatSendOwnership.Scope(sessionKey: "global", agentID: "main")
-        let research = OChatSendOwnership.Scope(sessionKey: "global", agentID: "research")
-        let otherThread = OChatSendOwnership.Scope(sessionKey: "agent:main:other", agentID: nil)
+        let ownership = AurotroneChatSendOwnership()
+        let main = AurotroneChatSendOwnership.Scope(sessionKey: "global", agentID: "MAIN")
+        let same = AurotroneChatSendOwnership.Scope(sessionKey: "global", agentID: "main")
+        let research = AurotroneChatSendOwnership.Scope(sessionKey: "global", agentID: "research")
+        let otherThread = AurotroneChatSendOwnership.Scope(sessionKey: "agent:main:other", agentID: nil)
         let window = UUID()
         #expect(ownership.beginWeb(main, owner: window))
         #expect(!ownership.beginNative(same))

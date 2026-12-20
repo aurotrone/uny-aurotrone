@@ -21,16 +21,16 @@ import {
   type MailboxMessage,
   type MembershipTarget,
   type StatementSigner,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { GatewayOIdConfig } from "../../config/types.gateway.js";
+import type { GatewayAurotroneIdConfig } from "../../config/types.gateway.js";
 import { serializePluginStoreJson } from "../../plugin-state/plugin-store-validation.js";
-import { createOIdAuthority } from "./authority.js";
+import { createAurotroneIdAuthority } from "./authority.js";
 import type { LinkCommit } from "./authority.js";
 import type { StoredAuro } from "./auro-store.js";
 import type { PreparedMemberRole } from "./member-profile-role-contract.js";
-import type { OIdMemberProfiles } from "./member-profiles.js";
-import { createOIdService, type OIdEffects } from "./service.js";
+import type { AurotroneIdMemberProfiles } from "./member-profiles.js";
+import { createAurotroneIdService, type AurotroneIdEffects } from "./service.js";
 
 export const TEST_K_SRV = formatIrohEndpointKey(randomBytes(32)) as IrohEndpointKey;
 
@@ -41,7 +41,7 @@ export const nowSeconds = () => Math.floor(Date.now() / 1000);
 
 export function memoryStore() {
   let record: StoredAuro | undefined;
-  const profiles = new Map<string, Awaited<ReturnType<OIdMemberProfiles["read"]>>[string]>();
+  const profiles = new Map<string, Awaited<ReturnType<AurotroneIdMemberProfiles["read"]>>[string]>();
   const placeholders = new Map<string, { displayName: string; role: string }>();
   return {
     placeholders,
@@ -76,7 +76,7 @@ export function memoryStore() {
         accountId: string,
         role: string,
         onlyIfUnassigned: boolean,
-        _membership: Parameters<OIdMemberProfiles["prepareRole"]>[3],
+        _membership: Parameters<AurotroneIdMemberProfiles["prepareRole"]>[3],
         isCurrent = () => true,
       ): Promise<PreparedMemberRole | undefined> => {
         const profile = profiles.get(accountId);
@@ -142,19 +142,19 @@ export async function linkedAuro(
       roles?: readonly PreparedMemberRole[],
       onCommitted?: () => void,
     ) => Promise<void>;
-    profiles?: OIdMemberProfiles;
+    profiles?: AurotroneIdMemberProfiles;
   } = memoryStore(),
   commit?: (
-    authority: ReturnType<typeof createOIdAuthority>,
+    authority: ReturnType<typeof createAurotroneIdAuthority>,
     stateDir: string,
     input: LinkCommit,
   ) => Promise<{ ok: boolean }>,
 ) {
-  const authority = createOIdAuthority(store);
-  const stateDir = stateDirs.make("o-id-auro-");
+  const authority = createAurotroneIdAuthority(store);
+  const stateDir = stateDirs.make("aurotrone-id-auro-");
   const gatewayKeySeed = Buffer.from(randomBytes(32));
-  fs.mkdirSync(path.join(stateDir, "o-id"), { mode: 0o700 });
-  fs.writeFileSync(path.join(stateDir, "o-id", "gateway.key"), gatewayKeySeed, {
+  fs.mkdirSync(path.join(stateDir, "aurotrone-id"), { mode: 0o700 });
+  fs.writeFileSync(path.join(stateDir, "aurotrone-id", "gateway.key"), gatewayKeySeed, {
     mode: 0o600,
   });
   auroStateDirs.set(authority, stateDir);
@@ -227,14 +227,14 @@ export type LinkedAuro = Awaited<ReturnType<typeof linkedAuro>>;
 
 export function serviceFor(
   authority: LinkedAuro["authority"],
-  config: GatewayOIdConfig = { enabled: true },
-  stateDir = auroStateDirs.get(authority) ?? "/nonexistent/o-id-test",
+  config: GatewayAurotroneIdConfig = { enabled: true },
+  stateDir = auroStateDirs.get(authority) ?? "/nonexistent/aurotrone-id-test",
   options: Pick<
-    Parameters<typeof createOIdService>[0],
+    Parameters<typeof createAurotroneIdService>[0],
     "onOwnerAttention" | "scheduledWorkImpact"
   > = {},
 ) {
-  const effects: OIdEffects = {
+  const effects: AurotroneIdEffects = {
     captureConnections: vi.fn((keys: readonly string[]) =>
       keys.map((key) => `conn-${key.slice(5, 9)}`),
     ),
@@ -257,7 +257,7 @@ export function serviceFor(
     ),
   };
   const log = { info: vi.fn(), warn: vi.fn() };
-  const service = createOIdService({
+  const service = createAurotroneIdService({
     getConfig: () => config,
     getStateDir: () => stateDir,
     getGatewayServer: () => undefined,
@@ -332,7 +332,7 @@ export async function redemptionMail(params: {
         email: params.email,
         display_name: "Bob",
         device_fp: null,
-        reported_by: "o-id",
+        reported_by: "aurotrone-id",
       },
       location_hint: "Lisbon, PT",
       payload: { kind: "invite_redemption", redemption },

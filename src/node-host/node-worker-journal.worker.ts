@@ -2,7 +2,7 @@ import {
   canonicalize,
   isOlderSnapshot,
   mergeFreshnessState,
-} from "../../packages/o-id-protocol/src/index.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
 import { requestSqliteWorkerOperationAdmission } from "../infra/sqlite-worker-operation-admission.js";
 import { updateConfigMachineStateInDatabase } from "../state/config-machine-state-write.js";
 import type {
@@ -20,15 +20,15 @@ import { NodeWorkerLaunchKernel } from "./node-worker-launch-store.kernel.js";
 import { NodeWorkerPreparedWorkspaceKernel } from "./node-worker-prepared-workspace-store.kernel.js";
 import { NodeWorkerTurnKernel } from "./node-worker-turn-store.kernel.js";
 import {
-  sameNodeHostOIdIdentity,
-  sameNodeHostOIdScope,
-  type SavedNodeHostOIdTarget,
-} from "./o-id-target.js";
+  sameNodeHostAurotroneIdIdentity,
+  sameNodeHostAurotroneIdScope,
+  type SavedNodeHostAurotroneIdTarget,
+} from "./aurotrone-id-target.js";
 
 function mergeTargetTrust(
-  current: SavedNodeHostOIdTarget,
-  candidate: SavedNodeHostOIdTarget,
-): SavedNodeHostOIdTarget {
+  current: SavedNodeHostAurotroneIdTarget,
+  candidate: SavedNodeHostAurotroneIdTarget,
+): SavedNodeHostAurotroneIdTarget {
   if (current.v === 2 || candidate.v === 2) {
     if (
       current.v !== 2 ||
@@ -58,21 +58,21 @@ function mergeGatewayTrust(
   candidate: NodeHostGatewayConfig | undefined,
 ): NodeHostGatewayConfig | undefined {
   if (
-    current?.kind !== "o-id" ||
-    candidate?.kind !== "o-id" ||
-    !current.oId ||
-    !candidate.oId ||
-    !sameNodeHostOIdIdentity(current.oId, candidate.oId)
+    current?.kind !== "aurotrone-id" ||
+    candidate?.kind !== "aurotrone-id" ||
+    !current.aurotroneId ||
+    !candidate.aurotroneId ||
+    !sameNodeHostAurotroneIdIdentity(current.aurotroneId, candidate.aurotroneId)
   ) {
     return candidate;
   }
   return {
-    kind: "o-id",
-    oId: {
-      ...mergeTargetTrust(current.oId, candidate.oId),
-      relayUrl: candidate.oId.relayUrl,
-      ...(candidate.oId.discoveryUrl
-        ? { discoveryUrl: candidate.oId.discoveryUrl }
+    kind: "aurotrone-id",
+    aurotroneId: {
+      ...mergeTargetTrust(current.aurotroneId, candidate.aurotroneId),
+      relayUrl: candidate.aurotroneId.relayUrl,
+      ...(candidate.aurotroneId.discoveryUrl
+        ? { discoveryUrl: candidate.aurotroneId.discoveryUrl }
         : {}),
     },
   };
@@ -115,17 +115,17 @@ function configureNodeHostInWorker(
   );
 }
 
-function refreshNodeHostOIdTargetInWorker(
+function refreshNodeHostAurotroneIdTargetInWorker(
   [input]: [
     {
       nodeId: string;
-      expected: SavedNodeHostOIdTarget;
-      target: SavedNodeHostOIdTarget;
+      expected: SavedNodeHostAurotroneIdTarget;
+      target: SavedNodeHostAurotroneIdTarget;
       updatedAtMs: number;
     },
   ],
   { write }: WorkerWriteOperationContext,
-): { target: SavedNodeHostOIdTarget; superseded: boolean } {
+): { target: SavedNodeHostAurotroneIdTarget; superseded: boolean } {
   return write(
     ({ db }) => {
       requestSqliteWorkerOperationAdmission({
@@ -138,14 +138,14 @@ function refreshNodeHostOIdTargetInWorker(
         "nodeHost.config",
         (stored) => {
           const existing = stored === undefined ? undefined : normalizeStoredNodeHostConfig(stored);
-          const current = existing?.gateway?.oId;
+          const current = existing?.gateway?.aurotroneId;
           if (
             !existing ||
             existing.nodeId !== input.nodeId ||
-            existing.gateway?.kind !== "o-id" ||
+            existing.gateway?.kind !== "aurotrone-id" ||
             !current ||
-            !sameNodeHostOIdScope(current, input.expected) ||
-            !sameNodeHostOIdScope(current, input.target)
+            !sameNodeHostAurotroneIdScope(current, input.expected) ||
+            !sameNodeHostAurotroneIdScope(current, input.target)
           ) {
             throw new Error("Aurotrone ID node configuration changed during refresh");
           }
@@ -168,14 +168,14 @@ function refreshNodeHostOIdTargetInWorker(
                 );
           return {
             ...existing,
-            gateway: { kind: "o-id", oId: target },
+            gateway: { kind: "aurotrone-id", aurotroneId: target },
           };
         },
         input.updatedAtMs,
       );
       return result;
     },
-    { operationLabel: "node-host.refresh-o-id-target" },
+    { operationLabel: "node-host.refresh-aurotrone-id-target" },
   );
 }
 
@@ -203,7 +203,7 @@ const turn = journalKernel(
 
 export const nodeWorkerJournalOperations = {
   "nodeWorker.configure": configureNodeHostInWorker,
-  "nodeWorker.refreshOIdTarget": refreshNodeHostOIdTargetInWorker,
+  "nodeWorker.refreshAurotroneIdTarget": refreshNodeHostAurotroneIdTargetInWorker,
   "nodeWorker.prepared.find": preparedRead((kernel) => kernel.find.bind(kernel)),
   "nodeWorker.prepared.list": preparedRead((kernel) => kernel.list.bind(kernel)),
   "nodeWorker.prepared.register": preparedWrite((kernel) => kernel.register.bind(kernel)),

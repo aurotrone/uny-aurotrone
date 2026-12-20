@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createFixtureLifetime } from "o/plugin-sdk/test-env";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
-import type { registerPluginHttpRoute as registerPluginHttpRouteType } from "o/plugin-sdk/webhook-ingress";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createFixtureLifetime } from "aurotrone/plugin-sdk/test-env";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
+import type { registerPluginHttpRoute as registerPluginHttpRouteType } from "aurotrone/plugin-sdk/webhook-ingress";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { collectSmsStartupWarnings, startSmsGatewayAccount } from "./gateway.js";
 import type { SmsChannelRuntime } from "./inbound.js";
@@ -47,14 +47,14 @@ const { registeredRoutes, routeUnregisters, registerPluginHttpRoute, waitUntilAb
   },
 );
 
-vi.mock("o/plugin-sdk/channel-outbound", () => ({ waitUntilAbort }));
+vi.mock("aurotrone/plugin-sdk/channel-outbound", () => ({ waitUntilAbort }));
 
 vi.mock("./ingress-spool.js", () => ({ createSmsIngressSpool }));
 vi.mock("./media.js", () => ({ tryHandleHostedSmsMediaRequest }));
 vi.mock("./webhook.js", () => ({ createSmsWebhookHandler }));
 
 // mock-isolation: Gateway fixtures control webhook registration and request admission.
-vi.mock("o/plugin-sdk/webhook-ingress", () => ({ registerPluginHttpRoute }));
+vi.mock("aurotrone/plugin-sdk/webhook-ingress", () => ({ registerPluginHttpRoute }));
 
 function createAccount(accountId: string, webhookPath = "/webhooks/sms"): ResolvedSmsAccount {
   return createSmsTestAccount({

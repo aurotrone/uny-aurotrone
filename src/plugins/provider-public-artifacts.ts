@@ -1,6 +1,6 @@
 import path from "node:path";
 import { normalizeProviderId } from "@aurotrone/model-catalog-core/provider-id";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveBundledPluginsDir } from "./bundled-dir.js";
 import { normalizePluginsConfig } from "./config-state.js";
 import { shouldRejectHardlinkedPluginFiles } from "./hardlink-policy.js";
@@ -77,7 +77,7 @@ export function resolveProviderPolicySurface(
   providerId: string,
   options: {
     manifestRegistry?: ProviderPolicyRegistry;
-    config?: OConfig;
+    config?: AurotroneConfig;
     directSurface?: BundledProviderPolicySurface | null;
   } = {},
 ): ProviderPolicySurface | null {

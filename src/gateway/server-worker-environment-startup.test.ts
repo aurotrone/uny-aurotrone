@@ -12,9 +12,9 @@ import { markPluginRegistryActive } from "../plugins/registry-lifecycle.js";
 import type { WorkerProvider } from "../plugins/types.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { createNodeDesktopStreamBroker } from "./desktop/node-stream-broker.js";
 import type {
   NodeWorkerSupervisorNodeProof,
@@ -42,18 +42,18 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     vi.restoreAllMocks();
     vi.useRealTimers();
     setActiveNodeContexts([]);
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     resetConfigRuntimeState();
     cleanup();
   }),
 );
-const preparedRoot = (label: string) => fs.realpath(tempDirs.make(`o-prepared-${label}-`));
+const preparedRoot = (label: string) => fs.realpath(tempDirs.make(`aurotrone-prepared-${label}-`));
 
 it.each([false, true])(
   "retires failed startup subscriptions and transfer scratch (cleanup failure=%s)",
   async (cleanupFails) => {
-    const stateDir = tempDirs.make("o-worker-readiness-failure-");
+    const stateDir = tempDirs.make("aurotrone-worker-readiness-failure-");
     const transferRoot = path.join(stateDir, "tmp", "node-workspace-transfer");
     const readinessFailure = new Error("inference recovery failed");
     const cleanupFailure = new Error("bootstrap artifact cleanup failed");
@@ -111,7 +111,7 @@ it.each([false, true])(
 );
 
 it("cleans transfer scratch before serving and removes it on shutdown", async () => {
-  const stateDir = tempDirs.make("o-worker-transfer-startup-");
+  const stateDir = tempDirs.make("aurotrone-worker-transfer-startup-");
   const transferRoot = path.join(stateDir, "tmp", "node-workspace-transfer");
   const staleRoot = path.join(transferRoot, "context-stale");
   await fs.mkdir(staleRoot, { recursive: true });
@@ -134,7 +134,7 @@ it("cleans transfer scratch before serving and removes it on shutdown", async ()
 
 it("composes idle provider maintenance and drains it during shutdown", async () => {
   const providerId = "maintenance-provider";
-  const stateDir = tempDirs.make("o-worker-maintenance-startup-");
+  const stateDir = tempDirs.make("aurotrone-worker-maintenance-startup-");
   await withGatewayWorkerEnvironmentStartupState(stateDir, async () => {
     type MaintenanceContext = Parameters<NonNullable<WorkerProvider["maintain"]>>[0];
     const entered = createDeferredCore<MaintenanceContext>();
@@ -202,7 +202,7 @@ it("composes idle provider maintenance and drains it during shutdown", async () 
 });
 
 it("binds device revocation to the persisted profile settings", async () => {
-  const stateDir = tempDirs.make("o-worker-startup-");
+  const stateDir = tempDirs.make("aurotrone-worker-startup-");
   await withGatewayWorkerEnvironmentStartupState(stateDir, async () => {
     const startup = await loadGatewayWorkerEnvironmentStartupState();
     await createReadyStartupWorker(startup, {
@@ -242,7 +242,7 @@ it("binds device revocation to the persisted profile settings", async () => {
 });
 
 it("composes node desktop control into the worker environment runtime", async () => {
-  const stateDir = tempDirs.make("o-worker-node-desktop-startup-");
+  const stateDir = tempDirs.make("aurotrone-worker-node-desktop-startup-");
   await withGatewayWorkerEnvironmentStartupState(stateDir, async () => {
     setRuntimeConfigSnapshot({ cloudWorkers: { desktop: true } });
     const startup = await loadGatewayWorkerEnvironmentStartupState();

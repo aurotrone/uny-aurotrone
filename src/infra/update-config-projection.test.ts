@@ -87,7 +87,7 @@ it("projects the candidate's retired Codex key without touching config or agent 
   fs.writeFileSync(configPath, original);
   const agentDir = path.join(stateDir, "agents", "controller-test-agent", "agent");
   fs.mkdirSync(agentDir, { recursive: true });
-  const agentDatabase = path.join(agentDir, "o-agent.sqlite");
+  const agentDatabase = path.join(agentDir, "aurotrone-agent.sqlite");
   fs.writeFileSync(agentDatabase, "not a database: config projection must not inspect this\n");
   const before = fs.readdirSync(stateDir);
 

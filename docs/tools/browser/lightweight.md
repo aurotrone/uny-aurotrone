@@ -263,7 +263,7 @@ Lightpanda's `fetch --dump structured_data`, `fetch --markdown-alternate`, and
 ## Verification and benchmarks
 
 A running container or a successful `Browser.getVersion` does not prove that snapshots and
-actions work through O. The synthetic benchmark checks the full path: it serves a
+actions work through Aurotrone. The synthetic benchmark checks the full path: it serves a
 local form, then navigates, takes a snapshot, types, clicks, submits exactly once, waits, and
 reads the text. It uses isolated Aurotrone state and no LLM. Run it from the repository root
 after you install development dependencies.

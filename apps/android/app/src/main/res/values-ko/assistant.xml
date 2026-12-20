@@ -1,5 +1,5 @@
 <resources>
-    <string-array name="ask_o_query_patterns">
+    <string-array name="ask_aurotrone_query_patterns">
         <item>"Aurotrone에 질문하기 %1$s"</item>
         <item>"Aurotrone에 %1$s 요청하기"</item>
         <item>"Aurotrone를 열고 %1$s 질문하기"</item>

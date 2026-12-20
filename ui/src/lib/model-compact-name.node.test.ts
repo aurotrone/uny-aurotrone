@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import CASES from "../../../apps/shared/OKit/Tests/OKitTests/Fixtures/model-compact-names.json" with { type: "json" };
+import CASES from "../../../apps/shared/AurotroneKit/Tests/AurotroneKitTests/Fixtures/model-compact-names.json" with { type: "json" };
 import { compactModelName } from "./model-compact-name.ts";
 
 describe("compact model names", () => {

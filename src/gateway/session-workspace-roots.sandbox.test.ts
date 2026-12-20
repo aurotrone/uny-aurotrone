@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { resolvePreparedSandboxRuntimeStatus } from "../agents/sandbox/runtime-status.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { freezeJsonSnapshot } from "../shared/immutable-data.js";
 import { isUnscopedSessionHostWorkspace } from "./session-workspace-roots.js";
 
 describe("host workspace sandbox classification", () => {
   it("does not prepare unused tool policy for session rows", () => {
     let policyReads = 0;
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: {} }, defaults: { sandbox: { mode: "all" } } },
       tools: {
         sandbox: {
@@ -46,7 +46,7 @@ describe("host workspace sandbox classification", () => {
       deny: next(3) ? list() : undefined,
     });
     const modes = ["off", "all", "non-main"] as const;
-    const makeConfig = (): OConfig =>
+    const makeConfig = (): AurotroneConfig =>
       freezeJsonSnapshot({
         tools: { sandbox: { tools: policy() } },
         agents: {

@@ -2,7 +2,7 @@ import type {
   ControlUiHost,
   ControlUiPage,
   ControlUiViewContext,
-} from "o/plugin-sdk/control-ui";
+} from "aurotrone/plugin-sdk/control-ui";
 import { flush } from "solid-js";
 import { expect, it, onTestFinished, vi } from "vitest";
 import type { XAllowlistSnapshot } from "../src/admin.js";

@@ -8,8 +8,8 @@ import {
   DEVICE_AUTH_STORAGE_KEY_PREFIX,
 } from "../shared/control-ui-storage.js";
 import { escapeHtml } from "../shared/html-escape.js";
-import { AurotroneMascotStyles, renderOMascot } from "../shared/o-mascot.js";
-import { AurotroneWordmarkSvg, AurotroneWordmarkTextSvg } from "../shared/o-wordmark.js";
+import { openAuroMascotStyles, renderAurotroneMascot } from "../shared/aurotrone-mascot.js";
+import { openAuroWordmarkSvg, openAuroWordmarkTextSvg } from "../shared/aurotrone-wordmark.js";
 import { PUBLIC_SESSION_COPY } from "../shared/public-session-copy.js";
 import {
   buildPublicSessionMediaUrl,
@@ -51,7 +51,7 @@ function scriptJson(value: unknown): string {
 const PUBLIC_SESSION_ENTRY_SCRIPT = `(()=>{
   const english=${scriptJson(PUBLIC_SESSION_COPY)},locales=${scriptJson(PUBLIC_SESSION_LOCALES)};
   const supported=${scriptJson(SUPPORTED_LOCALES)},rules=${scriptJson(LOCALE_MATCH_RULES)};
-  let saved;try{saved=localStorage.getItem("o.i18n.locale")}catch{}
+  let saved;try{saved=localStorage.getItem("aurotrone.i18n.locale")}catch{}
   const language=typeof navigator!=="undefined"?navigator.language||"":"";
   const locale=supported.includes(saved)?saved:(rules.find(([pattern])=>new RegExp(pattern,"i").test(language))?.[1]||"en");
   const copy={...english,...locales[locale]};
@@ -291,9 +291,9 @@ const LOBSTER_MARK = `<svg class="mark" viewBox="0 0 120 120" aria-hidden="true"
 function railIcon(paths: string): string {
   return `<svg class="icon" viewBox="0 0 24 24" focusable="false">${paths}</svg>`;
 }
-const SIDEBAR_WORDMARK = AurotroneWordmarkSvg
+const SIDEBAR_WORDMARK = openAuroWordmarkSvg
   .replace('class="wordmark" role="img" aria-label="Aurotrone"', 'class="list-brand"')
-  .replaceAll("o-wordmark-shell", "o-sidebar-shell");
+  .replaceAll("aurotrone-wordmark-shell", "aurotrone-sidebar-shell");
 function ghostRows(widths: number[]): string {
   return widths
     .map(
@@ -310,12 +310,12 @@ function renderGhostFrame(heading?: string): string {
   return `<div class="app-frame" aria-hidden="true"><div class="app-rail"><i class="rail-ghost rail-ghost-large"></i><i class="rail-ghost"></i><i class="rail-ghost"></i><i class="rail-ghost"></i><i class="rail-ghost"></i><span class="rail-spacer"></span><i class="rail-ghost"></i><i class="rail-ghost"></i><i class="rail-ghost rail-ghost-avatar"></i></div><div class="app-list"><div class="list-header">${SIDEBAR_WORDMARK}</div><div class="list-rows"><i class="ghost-bar" style="width:56px;height:8px"></i>${current}${ghostRows([148, 112, 170])}<i class="ghost-bar" style="width:72px;height:8px"></i>${ghostRows([130, 160, 96, 142, 118])}<i class="ghost-bar" style="width:48px;height:8px"></i>${ghostRows([150, 108, 136, 124])}</div></div></div>`;
 }
 
-const PUBLIC_SESSION_PITCH_HTML = `<section class="colophon" aria-labelledby="o-pitch"><span class="made-mark" aria-hidden="true">${LOBSTER_MARK}</span><div class="made-text"><span>${copyMarkup("madeWith")}</span><h2 id="o-pitch">${copyMarkup("pitchTitle")}</h2></div><div class="made-actions"><a class="button primary" href="https://docs.o.ai/start/getting-started" rel="noreferrer noopener">${copyMarkup("getStarted")}</a><a class="reader-link" href="https://docs.o.ai/start/why-o" rel="noreferrer noopener">${copyMarkup("whyO")}</a></div></section>`;
+const PUBLIC_SESSION_PITCH_HTML = `<section class="colophon" aria-labelledby="aurotrone-pitch"><span class="made-mark" aria-hidden="true">${LOBSTER_MARK}</span><div class="made-text"><span>${copyMarkup("madeWith")}</span><h2 id="aurotrone-pitch">${copyMarkup("pitchTitle")}</h2></div><div class="made-actions"><a class="button primary" href="https://docs.aurotrone.ai/start/getting-started" rel="noreferrer noopener">${copyMarkup("getStarted")}</a><a class="reader-link" href="https://docs.aurotrone.ai/start/why-aurotrone" rel="noreferrer noopener">${copyMarkup("whyAurotrone")}</a></div></section>`;
 
 const PUBLIC_SESSION_STYLES = `:root{color-scheme:dark;--bg:#0e1015;--bg-muted:#1f2330;--bg-elevated:#191c24;--hover:#1f2330;--panel:#191c24;--text:#bcbcc0;--text-strong:#f4f4f5;--muted:#8b8b94;--border:#1e2028;--border-strong:#2e3040;--accent:#ff5c5c;--bubble:rgba(255,92,92,.1);--bubble-ink:var(--text);--primary:#d13c3c;--primary-hover:#c22e2e;--link:color-mix(in srgb,#ff7070 85%,#bcbcc0);--ok:#69bf8a;--shell-light:#ff6d5a;--shell-dark:#c2372b;--eye:#050810;--mascot-ground:radial-gradient(closest-side,rgb(0 0 0/.42),rgb(0 0 0/.16) 60%,transparent);--app-content:#0e1015;--app-active-ink:#f4f4f5;--entry-ink:#bcbcc0;--entry-muted:#8e8e97;--entry-wordmark:#f4f4f5;--tile:#1c1e23;--tile-edge:#23252a;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;font-family:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);font-synthesis:none;-webkit-font-smoothing:antialiased}
 @media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#faf9f7;--bg-muted:#efebe4;--bg-elevated:#fff;--hover:#efebe4;--panel:#f4f1ec;--text:#403c35;--text-strong:#211e1a;--muted:#6e6960;--border:#e8e4dc;--border-strong:#d6d0c5;--accent:#bd4531;--bubble:color-mix(in srgb,#bd4531 15%,#faf9f7);--bubble-ink:var(--text-strong);--primary:#bd4531;--primary-hover:#a83c29;--link:color-mix(in srgb,#a83c29 85%,#403c35);--ok:#2f9b5a;--shell-light:#ff4d4d;--shell-dark:#991b1b;--app-content:#f8f8f8;--mascot-ground:radial-gradient(closest-side,rgb(32 32 32/.16),rgb(32 32 32/.06) 60%,transparent);--app-active-ink:#202020;--entry-ink:#353535;--entry-muted:#5e5e5e;--entry-wordmark:#202020;--tile:#fbfbfb;--tile-edge:#eaeaea}}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg)}a{color:var(--link);text-underline-offset:3px}a:hover{color:var(--text-strong)}a:focus-visible,.button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.defs{position:absolute;width:0;height:0;overflow:hidden}.mark .shell{fill:url(#o-shell)}.mark .feeler{fill:none;stroke:var(--shell-light);stroke-width:3;stroke-linecap:round}.mark .eye{fill:var(--eye)}.mark .pupil{fill:#00e5cc}.shell-light{stop-color:var(--shell-light)}.shell-dark{stop-color:var(--shell-dark)}
+.defs{position:absolute;width:0;height:0;overflow:hidden}.mark .shell{fill:url(#aurotrone-shell)}.mark .feeler{fill:none;stroke:var(--shell-light);stroke-width:3;stroke-linecap:round}.mark .eye{fill:var(--eye)}.mark .pupil{fill:#00e5cc}.shell-light{stop-color:var(--shell-light)}.shell-dark{stop-color:var(--shell-dark)}
 `;
 
 const PUBLIC_SESSION_ENTRY_STYLES = `.page{width:min(720px,calc(100% - 48px));margin:0 auto;padding:0 0 72px}.topbar{display:flex;align-items:center;justify-content:space-between;height:64px}.brand{display:inline-flex;align-items:center;color:var(--text-strong);text-decoration:none}.brand:hover{color:var(--text-strong)}.wordmark{display:block;width:auto;height:24px}.brand .wordmark-text{display:none}[data-public-unavailable] .brand .wordmark:not(.wordmark-text){display:none}[data-public-unavailable] .brand .wordmark-text{display:block}
@@ -326,7 +326,7 @@ h1{margin:0 0 16px;color:var(--text-strong);font-size:clamp(30px,5vw,40px);font-
 @media(max-width:640px){.page{width:calc(100% - 36px)}.topbar{height:56px}.wordmark{height:22px}.article-head{padding-top:36px;margin-bottom:32px}}
 `;
 
-const PUBLIC_SESSION_SHELL_STYLES = `[data-public-session]{--frame-radius:var(--o-corner-radius-scale,1.25);--reader-radius:var(--o-corner-radius-scale,1);--reader-ghost:color-mix(in srgb,var(--text) 7%,transparent);--reader-ghost-soft:color-mix(in srgb,var(--text) 2.5%,transparent)}.app-frame{display:none}.reader .app-frame,[data-public-unavailable] .app-frame{position:fixed;inset-block:0;inset-inline-start:0;z-index:2;display:flex;width:336px;background:var(--bg);pointer-events:none}
+const PUBLIC_SESSION_SHELL_STYLES = `[data-public-session]{--frame-radius:var(--aurotrone-corner-radius-scale,1.25);--reader-radius:var(--aurotrone-corner-radius-scale,1);--reader-ghost:color-mix(in srgb,var(--text) 7%,transparent);--reader-ghost-soft:color-mix(in srgb,var(--text) 2.5%,transparent)}.app-frame{display:none}.reader .app-frame,[data-public-unavailable] .app-frame{position:fixed;inset-block:0;inset-inline-start:0;z-index:2;display:flex;width:336px;background:var(--bg);pointer-events:none}
 .app-rail{display:flex;flex:none;flex-direction:column;align-items:center;gap:22px;width:64px;padding:14px 0 16px;background:var(--reader-ghost-soft)}.rail-ghost{display:block;width:22px;height:22px;border-radius:calc(7px * var(--frame-radius));background:var(--reader-ghost)}.rail-ghost-large{width:30px;height:30px;border-radius:calc(10px * var(--frame-radius));margin-bottom:10px}.rail-ghost-avatar{width:28px;height:28px;border-radius:50%}.rail-spacer{flex:1}
 .app-list{flex:none;width:272px;min-width:0;padding:0 16px;background:var(--reader-ghost-soft)}.list-header{display:flex;align-items:center;height:52px;padding-inline-start:6px}.list-brand{display:block;width:auto;height:21px;color:var(--text-strong)}.list-rows{display:flex;flex-direction:column;height:calc(100% - 52px);padding-top:14px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 0,#000 34%,transparent 92%);mask-image:linear-gradient(#000 0,#000 34%,transparent 92%)}.ghost-bar{display:block;flex:none;border-radius:999px;background:var(--reader-ghost)}.ghost-dot{flex:none;width:18px;height:18px;border-radius:50%;background:var(--reader-ghost)}.list-rows>.ghost-bar{margin:18px 0 10px 8px}.list-rows>.ghost-bar:first-child{margin-top:0}.list-row{display:flex;flex:none;align-items:center;gap:10px;height:36px;padding:0 8px;border-radius:calc(10px * var(--frame-radius))}.list-current{background:color-mix(in srgb,var(--text) 6%,transparent)}.list-current b{flex:1;font-size:13.5px;font-weight:500}
 @media(max-width:1080px){.app-list{display:none}.reader .app-frame,[data-public-unavailable] .app-frame{width:64px}}
@@ -344,7 +344,7 @@ const PUBLIC_SESSION_SHELL_STYLES = `[data-public-session]{--frame-radius:var(--
 @media(min-width:1081px){[data-public-unavailable] .topbar{position:absolute;top:10px;inset-inline-end:16px;z-index:1;height:auto;padding:0}[data-public-unavailable] .brand{display:none}}
 @media(max-width:900px){[data-public-unavailable] .topbar{height:56px;padding:0 12px}[data-public-unavailable] .entry-state{top:36%;left:24px;right:24px;width:auto;transform:none}[data-public-unavailable] .entry-state h1{font-size:20px;line-height:26px}}
 @media(max-width:900px),(pointer:coarse){[data-public-unavailable] .button{height:36px;padding:0 16px;border-radius:13px;font-size:14px}}
-${AurotroneMascotStyles({
+${openAuroMascotStyles({
   busy: "[data-entry-pending] .mascot",
   error:
     '[data-public-unavailable]:is(:not([data-entry-pending]),:has(.login[style*="visible"])) .mascot',
@@ -560,18 +560,18 @@ ${PUBLIC_SESSION_ENTRY_STYLES}
 ${PUBLIC_SESSION_SHELL_STYLES}
 ${PUBLIC_SESSION_READER_STYLES}
 </style>${entryPending ? "<noscript><style>[data-entry-pending] .entry-result{display:block}[data-entry-pending] .entry-status{display:none}[data-entry-pending] .login{visibility:visible}[data-entry-pending] .entry-actions{display:flex}[data-entry-pending] [data-public-reload]{display:none}[data-entry-pending] .mascot{--mascot-gy:2.8px}[data-entry-pending] .mascot *{animation:none}</style></noscript>" : ""}</head><body><main data-public-session${params.unavailable ? "" : ' class="reader"'}${params.unavailable ? " data-public-unavailable" : ""}${entryPending ? " data-entry-pending" : ""} data-public-refresh="${isLatest ? "true" : "false"}">
-<svg class="defs" aria-hidden="true" focusable="false"><linearGradient id="o-shell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="shell-light"/><stop offset="1" class="shell-dark"/></linearGradient></svg>
+<svg class="defs" aria-hidden="true" focusable="false"><linearGradient id="aurotrone-shell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="shell-light"/><stop offset="1" class="shell-dark"/></linearGradient></svg>
 ${
   params.unavailable
     ? `${renderGhostFrame()}<div class="page">
-<header class="topbar"><a class="brand" href="https://o.ai" rel="noreferrer noopener">${AurotroneWordmarkSvg}${AurotroneWordmarkTextSvg}</a></header>
-<header class="article-head"><div class="entry-state" role="status">${renderOMascot("o-mascot-shell")}
+<header class="topbar"><a class="brand" href="https://aurotrone.ai" rel="noreferrer noopener">${openAuroWordmarkSvg}${openAuroWordmarkTextSvg}</a></header>
+<header class="article-head"><div class="entry-state" role="status">${renderAurotroneMascot("aurotrone-mascot-shell")}
 ${entryPending ? `<div class="entry-status"><h1>${copyMarkup("loadingConversation")}</h1><p class="intro">${copyMarkup("checkingAccess")}</p></div>` : ""}
 <div class="entry-result"><h1 dir="auto">${copyMarkup("unavailableTitle")}</h1><p class="intro">${copyMarkup("unavailable")}</p></div>
 <div class="entry-actions">${entryPending ? `<button class="button primary" type="button" data-public-reload>${copyMarkup("reload")}</button>` : ""}${entryLink}</div></div></header>
 ${truncated ? '<aside class="notice">' + copyMarkup("omittedHistory") + "</aside>" : ""}${navigation}${navigation}</div>`
     : `${renderGhostFrame(heading)}
-<header class="reader-topbar"><a class="brand" href="https://o.ai" rel="noreferrer noopener">${AurotroneWordmarkSvg}</a><div class="reader-title"><b data-public-title dir="auto">${heading}</b>${badge}${state}</div><div class="reader-actions"><a class="reader-link reader-why" href="https://docs.o.ai/start/why-o" rel="noreferrer noopener">${copyMarkup("whyO")}</a>${entryLink}<a class="button primary" href="https://docs.o.ai/start/getting-started" rel="noreferrer noopener">${copyMarkup("getStarted")}</a></div></header>
+<header class="reader-topbar"><a class="brand" href="https://aurotrone.ai" rel="noreferrer noopener">${openAuroWordmarkSvg}</a><div class="reader-title"><b data-public-title dir="auto">${heading}</b>${badge}${state}</div><div class="reader-actions"><a class="reader-link reader-why" href="https://docs.aurotrone.ai/start/why-aurotrone" rel="noreferrer noopener">${copyMarkup("whyAurotrone")}</a>${entryLink}<a class="button primary" href="https://docs.aurotrone.ai/start/getting-started" rel="noreferrer noopener">${copyMarkup("getStarted")}</a></div></header>
 <div class="reader-main"><div class="page"><header class="article-head"><h1 id="public-session-heading" dir="auto">${heading}</h1>${state}${badge}</header>
 ${truncated ? '<aside class="notice">' + copyMarkup("omittedHistory") + "</aside>" : ""}${navigation}
 <section class="transcript" ${copyLabel("conversation")}>${preview}${rows.length ? rows.join("\n") : `<p class="empty">${copyMarkup(isLatest ? "emptyLive" : "emptyPage")}</p>`}</section>

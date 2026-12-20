@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { chromium } from "playwright-core";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import * as chromeModule from "./chrome.js";
@@ -13,7 +13,7 @@ const wsMockState = vi.hoisted(() => ({
   constructorOptions: [] as Array<{ agent?: unknown } | undefined>,
 }));
 
-vi.mock("o/plugin-sdk/websocket-runtime", () => {
+vi.mock("aurotrone/plugin-sdk/websocket-runtime", () => {
   class MockWebSocket {
     static OPEN = 1;
 

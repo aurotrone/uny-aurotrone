@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createInfoWarnErrorLogger } from "../../test/helpers/mock-logger.js";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveSecretInputString } from "../config/types.secrets.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
 import {
@@ -23,7 +23,7 @@ it.each([
   "preserves lifecycle and credential policy for a $name account",
   async ({ initiallyRunning, disabled }) => {
     const unresolvedRef = { source: "file", provider: "local", id: "/audit-token" } as const;
-    const accountConfig = (enabled: boolean, resolved = false): OConfig => {
+    const accountConfig = (enabled: boolean, resolved = false): AurotroneConfig => {
       const accounts = {
         default: { botToken: "test-default-token" },
         audit: { enabled, botToken: resolved ? "test-audit-token" : unresolvedRef },

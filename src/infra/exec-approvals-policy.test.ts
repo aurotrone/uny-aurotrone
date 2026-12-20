@@ -1,7 +1,7 @@
 import path from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import "../test-utils/prepare-compiled-subprocesses.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { LEGACY_IMPLICIT_AGENT_ID as DEFAULT_AGENT_ID } from "../routing/session-key.js";
 import { withEnv } from "../test-utils/env.js";
 import {
@@ -41,7 +41,7 @@ function snapshot(
 }
 
 function collectScopes(
-  entries: NonNullable<OConfig["agents"]>["entries"],
+  entries: NonNullable<AurotroneConfig["agents"]>["entries"],
   approvals: ExecApprovalsFile = { version: 1 },
 ) {
   return effective.collectExecPolicyScopeSnapshots({
@@ -236,7 +236,7 @@ describe("exec approvals policy helpers", () => {
     ).toBe(false);
   });
 
-  const host = "~/.aurotrone/state/o.sqlite#exec_approvals_config";
+  const host = "~/.aurotrone/state/aurotrone.sqlite#exec_approvals_config";
   const requested = (value: string, source: string, effectiveValue = value) => ({
     requested: value,
     requestedSource: source,
@@ -365,14 +365,14 @@ describe("exec approvals policy helpers", () => {
   });
 
   it("uses AUROTRONE_STATE_DIR when reporting default host sources", () => {
-    const stateDir = path.join(process.cwd(), ".tmp-o-state");
+    const stateDir = path.join(process.cwd(), ".tmp-aurotrone-state");
     withEnv({ AUROTRONE_STATE_DIR: stateDir }, () => {
       const summary = snapshot({
         approvals: { version: 1, defaults: { security: "allowlist" } },
         scopeExecConfig: { security: "full" },
       });
       expect(summary.security.hostSource).toBe(
-        path.join(stateDir, "state", "o.sqlite#exec_approvals_config") +
+        path.join(stateDir, "state", "aurotrone.sqlite#exec_approvals_config") +
           " defaults.security",
       );
     });

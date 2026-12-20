@@ -77,7 +77,7 @@ export async function withUnsafeMountedSandboxHarness(
     workspaceAccess?: "none" | "ro" | "rw";
   },
 ) {
-  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-sbx-mounts-"));
+  const stateDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-sbx-mounts-"));
   const sandboxRoot = path.join(stateDir, "sandbox");
   const agentRoot = path.join(stateDir, "agent");
   const skillsWorkspaceDir =

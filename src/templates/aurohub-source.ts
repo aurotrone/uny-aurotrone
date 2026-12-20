@@ -374,7 +374,7 @@ async function readAuroHubTemplateContents(
     const artifactByteLength = (await fs.stat(download.archivePath)).size;
     const extracted = await withExtractedArchiveRoot({
       archivePath: download.archivePath,
-      tempDirPrefix: "o-template-catalog-",
+      tempDirPrefix: "aurotrone-template-catalog-",
       timeoutMs: params.timeoutMs ?? AUROHUB_TIMEOUT_MS,
       rootMarkers: ["package.json", "AURO.md"],
       onExtracted: async (rootDir) => {
@@ -649,7 +649,7 @@ export async function withResolvedAuroHubSource<T>(
     using extraction = startTemplateAddStage("source.extract");
     const extracted = await withExtractedArchiveRoot({
       archivePath: download.archivePath,
-      tempDirPrefix: "o-template-source-",
+      tempDirPrefix: "aurotrone-template-source-",
       timeoutMs: params.timeoutMs ?? AUROHUB_TIMEOUT_MS,
       rootMarkers: ["package.json", "AURO.md"],
       onExtracted: async (rootDir) => {

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isStringArray } from "o/plugin-sdk/collection-input-runtime";
+import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
 import type { QaTestFileScenario } from "./scenario-catalog.js";
 import { readJsonFileIfExists } from "./test-file-scenario-script-evidence.js";
 

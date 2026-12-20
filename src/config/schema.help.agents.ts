@@ -231,7 +231,7 @@ export const AGENT_FIELD_HELP: Record<string, string> = {
     "Explicit owner allowlist for owner-scoped commands. Use account:<channelId>:<accountId>:<senderId> to scope an owner to one configured account. Bare and channel-prefixed IDs (like \"whatsapp:+15551234567\") grant ownership across accounts. '*' is ignored.",
   "commands.allowFrom":
     "Defines elevated command allow rules by channel and sender for owner-level command surfaces. Use narrow provider-specific identities so privileged commands are not exposed to broad chat audiences.",
-  mcp: "Global MCP server definitions managed by O. Embedded Aurotrone and other runtime adapters can consume these servers without storing them inside runtime-owned project settings.",
+  mcp: "Global MCP server definitions managed by Aurotrone. Embedded Aurotrone and other runtime adapters can consume these servers without storing them inside runtime-owned project settings.",
   "mcp.sessionIdleTtlMs":
     "Optional idle eviction for Aurotrone session MCP runtimes in milliseconds. Unset or 0 keeps runtimes alive until session cleanup or Gateway shutdown. Positive values round down; active leases and pending acquisitions prevent eviction. Run-owned runtimes still retire when their one-shot run ends.",
   "mcp.servers":

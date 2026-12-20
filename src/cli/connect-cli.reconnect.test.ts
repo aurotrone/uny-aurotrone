@@ -15,7 +15,7 @@ import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { configureNodeHost, loadNodeHostConfig } from "../node-host/config.js";
 import { encodePairingSetupCode } from "../pairing/setup-code-payload.js";
 import { restoreAndClearMocks } from "../test-utils/mock-cleanup.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { registerConnectCli } from "./connect-cli.js";
 
@@ -55,7 +55,7 @@ async function runConnect(args: string[]) {
 
 describe("connect setup-code replay", () => {
   it("reconnects an ephemeral node with its saved token without sending expired bootstrap auth", async () => {
-    await withOTestState({ label: "connect-replay" }, async (state) => {
+    await withAurotroneTestState({ label: "connect-replay" }, async (state) => {
       const claim = await acquireTestPortBlock({ offsets: [0] });
       const server = new WebSocketServer({ host: "127.0.0.1", port: claim.port });
       const on = vi.spyOn(process, "on");
@@ -149,7 +149,7 @@ describe("connect setup-code replay", () => {
   ])(
     "rejects an expired code for $name before changing the saved endpoint",
     async ({ token, wrongGateway, args }) => {
-      await withOTestState({ label: "connect-expired-refusal" }, async () => {
+      await withAurotroneTestState({ label: "connect-expired-refusal" }, async () => {
         const gateway = { host: "127.0.0.1", port: 18789, tls: false, contextPath: "/paired" };
         await configureNodeHost({ gateway, fallbackDisplayName: "Refusal fixture" });
         const identity = loadOrCreateDeviceIdentity();

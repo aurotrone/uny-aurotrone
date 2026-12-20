@@ -13,9 +13,9 @@ import {
 import { readSessionManagerReload } from "../../agents/sessions/session-manager-reload.kernel.js";
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import { isUserMessage } from "../../sessions/user-turn-transcript.message.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.js";
-import type { AgentWorkerOperationContext } from "../../state/o-agent-operation-context.js";
-import { encodeOStateWorkerError } from "../../state/o-state-worker-error.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.js";
+import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
+import { encodeAurotroneStateWorkerError } from "../../state/aurotrone-state-worker-error.js";
 import { ensureSessionEntryInTransaction } from "./session-accessor.sqlite-initial-entry.js";
 import { readSessionPendingInputWorkerReceipt } from "./session-accessor.sqlite-pending-inputs.js";
 import {
@@ -54,7 +54,7 @@ export function applySessionActorAppend(
   }
   const bindScope = (scope: SessionActorAppend["input"]["scope"]) => {
     const resolved = resolveSqliteTranscriptScope({ ...scope, env: context.options.env });
-    const requestedPath = resolveOAgentSqlitePath(toDatabaseOptions(resolved));
+    const requestedPath = resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolved));
     const sameDatabase =
       state.hot.target.database.kind === "file"
         ? readDatabasePathIdentitySync(requestedPath).canonicalPath === database.path
@@ -228,7 +228,7 @@ export function applySessionActorAppend(
       } catch (error) {
         value.reload = {
           ok: false,
-          error: encodeOStateWorkerError(error, { includeOrdinary: true }),
+          error: encodeAurotroneStateWorkerError(error, { includeOrdinary: true }),
         };
       }
     }

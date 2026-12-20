@@ -2,10 +2,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { MatrixEvent } from "matrix-js-sdk/lib/matrix.js";
-import type * as TableRuntime from "o/plugin-sdk/markdown-table-runtime";
-import type * as ChunkRuntime from "o/plugin-sdk/reply-chunking";
-import { createPluginRuntimeStore } from "o/plugin-sdk/runtime-store";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import type * as TableRuntime from "aurotrone/plugin-sdk/markdown-table-runtime";
+import type * as ChunkRuntime from "aurotrone/plugin-sdk/reply-chunking";
+import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PluginRuntime } from "../../runtime-api.js";
 import { getMatrixRuntime, setMatrixRuntime } from "../runtime.js";
@@ -52,9 +52,9 @@ const chunkMarkdownTextWithModeMock = vi.fn<
   (text: string, limit?: number, mode?: unknown) => string[]
 >((text) => (text ? [text] : []));
 
-vi.mock("o/plugin-sdk/plugin-config-runtime", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/plugin-config-runtime")>(
-    "o/plugin-sdk/plugin-config-runtime",
+vi.mock("aurotrone/plugin-sdk/plugin-config-runtime", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/plugin-config-runtime")>(
+    "aurotrone/plugin-sdk/plugin-config-runtime",
   );
   return {
     ...actual,
@@ -62,15 +62,15 @@ vi.mock("o/plugin-sdk/plugin-config-runtime", async () => {
   };
 });
 
-vi.mock("o/plugin-sdk/markdown-table-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/markdown-table-runtime", () => ({
   resolveMarkdownTableMode: resolveMarkdownTableModeMock,
 }));
 
-vi.mock("o/plugin-sdk/reply-chunking", () => ({
+vi.mock("aurotrone/plugin-sdk/reply-chunking", () => ({
   resolveTextChunkLimit: resolveTextChunkLimitMock,
 }));
 
-vi.mock("o/plugin-sdk/outbound-media", () => ({
+vi.mock("aurotrone/plugin-sdk/outbound-media", () => ({
   loadOutboundMediaFromUrl: loadOutboundMediaFromUrlMock,
 }));
 
@@ -279,7 +279,7 @@ describe("sendMessageMatrix durable delivery", () => {
   let stateDir = "";
 
   beforeEach(() => {
-    stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-matrix-send-plan-"));
+    stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-matrix-send-plan-"));
     installMatrixTestRuntime({
       stateDir,
       cfg: {},
@@ -505,7 +505,7 @@ describe("sendMessageMatrix media", () => {
       uploadContent
         .mockResolvedValueOnce("mxc://example/main")
         .mockResolvedValueOnce("mxc://example/thumb");
-      const mediaAccess = { localRoots: ["/tmp/o"], workspaceDir: "/tmp/o" };
+      const mediaAccess = { localRoots: ["/tmp/aurotrone"], workspaceDir: "/tmp/aurotrone" };
       await send("    caption @room", {
         cfg: { channels: { matrix: { mediaMaxMb: 0 } } },
         mediaUrl: "chart.png",
@@ -667,7 +667,7 @@ describe("sendMessageMatrix threads", () => {
     chunkMarkdownTextWithModeMock.mockImplementation((text: string) => text.split("|"));
 
     const result = await send("first|second|third", {
-      extraContent: { "com.o.approval": { id: "req-1" } },
+      extraContent: { "com.aurotrone.approval": { id: "req-1" } },
     });
 
     expect(result).toMatchObject({
@@ -687,11 +687,11 @@ describe("sendMessageMatrix threads", () => {
     });
     expect(sendMessage).toHaveBeenCalledTimes(3);
     expect(sentContent(0).body).toBe("first");
-    expect(sentContent(0)["com.o.approval"]).toEqual({ id: "req-1" });
+    expect(sentContent(0)["com.aurotrone.approval"]).toEqual({ id: "req-1" });
     expect(sentContent(1).body).toBe("second");
-    expect(sentContent(1)).not.toHaveProperty("com.o.approval");
+    expect(sentContent(1)).not.toHaveProperty("com.aurotrone.approval");
     expect(sentContent(2).body).toBe("third");
-    expect(sentContent(2)).not.toHaveProperty("com.o.approval");
+    expect(sentContent(2)).not.toHaveProperty("com.aurotrone.approval");
   });
 });
 
@@ -711,8 +711,8 @@ describe("sendSingleTextMessageMatrix", () => {
 
   it("supports retained partial draft sends and edits without a Matrix runtime", async () => {
     const [tableRuntime, chunkRuntime] = await Promise.all([
-      vi.importActual<typeof TableRuntime>("o/plugin-sdk/markdown-table-runtime"),
-      vi.importActual<typeof ChunkRuntime>("o/plugin-sdk/reply-chunking"),
+      vi.importActual<typeof TableRuntime>("aurotrone/plugin-sdk/markdown-table-runtime"),
+      vi.importActual<typeof ChunkRuntime>("aurotrone/plugin-sdk/reply-chunking"),
     ]);
     resolveMarkdownTableModeMock.mockImplementation(tableRuntime.resolveMarkdownTableMode);
     resolveTextChunkLimitMock.mockImplementation(chunkRuntime.resolveTextChunkLimit);

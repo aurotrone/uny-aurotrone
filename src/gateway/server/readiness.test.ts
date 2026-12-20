@@ -199,7 +199,7 @@ describe("createReadinessChecker", () => {
         refusals = [
           createAgentDatabaseInspectionRefusal({
             agentId: "main",
-            paths: ["/isolated/agents/main/o-agent.sqlite"],
+            paths: ["/isolated/agents/main/aurotrone-agent.sqlite"],
             reason: pending
               ? "Startup inspection and preparation are still running."
               : "Session identities require migration before this agent can run.",

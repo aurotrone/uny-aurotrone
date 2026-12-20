@@ -28,8 +28,8 @@ const inferenceDetails = { code: "system_agent_inference_unavailable" };
 const inferenceFailure = (message: string) =>
   new GatewayRequestError({ code: "UNAVAILABLE", message, details: inferenceDetails });
 const reloadFailure = { configReload: { hotReloadStatus: "disabled" }, channels: {} };
-const historyMethod = "o.chat.history";
-const historyMethods = ["o.chat", historyMethod];
+const historyMethod = "aurotrone.chat.history";
+const historyMethods = ["aurotrone.chat", historyMethod];
 type ChatParams = { sessionId?: string; message?: string };
 type RequestOptions = { signal?: AbortSignal };
 type RequestArgs = [method: string, params: ChatParams, options?: RequestOptions];
@@ -69,7 +69,7 @@ function chatReply<T extends string | undefined>(sessionId: T, reply = "Ready.")
 function setupStore(
   request = vi.fn().mockResolvedValue(chatReply("plugin-help-session")),
   variant: Parameters<CustodianSessionStore["connect"]>[1] = "caretaker",
-  methods = ["o.chat"],
+  methods = ["aurotrone.chat"],
   options: Parameters<typeof createContext>[2] = {},
 ) {
   const harness = createContext(request, methods, options);
@@ -158,7 +158,7 @@ async function flakyGateway() {
       harness.setGatewaySnapshot({ phase: "connected" });
       void agents.ensureList();
     },
-    chatCalls: () => request.mock.calls.filter(([method]) => method === "o.chat"),
+    chatCalls: () => request.mock.calls.filter(([method]) => method === "aurotrone.chat"),
     historyReads: () => request.mock.calls.filter(([method]) => method === historyMethod).length,
   };
 }
@@ -325,7 +325,7 @@ it("shares and persists one session across surfaces and stores", async () => {
   expect(store.hasRealUserTurn()).toBe(true);
   expect(firstSurfaceUpdates).toHaveBeenCalled();
   expect(panelSurfaceUpdates).toHaveBeenCalled();
-  expect(localStorage.getItem("o.custodian.session.v1")).toBe("shared-session");
+  expect(localStorage.getItem("aurotrone.custodian.session.v1")).toBe("shared-session");
   new CustodianSessionStore().connect(context, "caretaker");
   await waitForFast(() => expect(request).toHaveBeenCalledTimes(3));
   expect(request.mock.calls[2]?.[1].sessionId).toBe("shared-session");
@@ -353,9 +353,9 @@ it.each([false, true])("remints an invalidated session (live=%s)", async (live) 
     await waitForFast(() => expect(request).toHaveBeenCalledTimes(3));
     const replacementSessionId = request.mock.calls[2]?.[1].sessionId;
     expect(replacementSessionId).not.toBe(staleSessionId);
-    expect(localStorage.getItem("o.custodian.session.v1")).toBe(replacementSessionId);
+    expect(localStorage.getItem("aurotrone.custodian.session.v1")).toBe(replacementSessionId);
   } else {
-    expect(localStorage.getItem("o.custodian.session.v1")).not.toBe(staleSessionId);
+    expect(localStorage.getItem("aurotrone.custodian.session.v1")).not.toBe(staleSessionId);
     expect(store.canRetry()).toBe(true);
   }
 });
@@ -441,7 +441,7 @@ it("rejoins abandoned turns with authoritative history and controls", async () =
         ["user", "Finish the repair", 20],
         ["assistant", "Repair complete", 21],
       ),
-      "o.chat": {
+      "aurotrone.chat": {
         ...chatReply(params.sessionId, "Welcome back."),
         wizardInputPending: true,
         step: liveStep,
@@ -460,7 +460,7 @@ it("rejoins abandoned turns with authoritative history and controls", async () =
   await waitForFast(() => expect(store.messages.at(-1)?.step).toMatchObject({ id: "repair-step" }));
   expect(store).toMatchObject({ abandonedTurnOutcomeUnknown: false, wizardInputPending: true });
   expect(text(store)).toContain("Repair complete");
-  expect(reconnectRequest.mock.calls.some(([method]) => method === "o.chat")).toBe(true);
+  expect(reconnectRequest.mock.calls.some(([method]) => method === "aurotrone.chat")).toBe(true);
 });
 
 describe.each([
@@ -680,7 +680,7 @@ it("leaves onboarding without saving a welcome before a model is ready", async (
   const store = new CustodianSessionStore();
   store.connect(context, "onboarding");
   await store.exitSetup();
-  expect(request).not.toHaveBeenCalledWith("o.setup.welcome", expect.anything());
+  expect(request).not.toHaveBeenCalledWith("aurotrone.setup.welcome", expect.anything());
   expect(context.navigate).toHaveBeenCalledWith("chat");
 });
 

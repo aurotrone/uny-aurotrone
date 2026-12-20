@@ -1,6 +1,6 @@
 import AppKit
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 import SwiftUI
 import Testing
 @testable import Aurotrone
@@ -56,14 +56,14 @@ struct QuickChatPresentationTests {
 
     func checkConversationDisclosurePreservesOneComposerAndItsDraft() async throws {
         let application = AppKitTestSupport.application
-        let suiteName = "ai.o.quickchat-proof.\(UUID().uuidString)"
+        let suiteName = "ai.aurotrone.quickchat-proof.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
         let transport = QuickChatPresentationTransport()
         let options = ["off", "low", "medium", "high"].map {
-            OChatThinkingLevelOption(id: $0, label: $0.capitalized)
+            AurotroneChatThinkingLevelOption(id: $0, label: $0.capitalized)
         }
-        let choice = OChatModelChoice(
+        let choice = AurotroneChatModelChoice(
             modelID: "gpt-5.5", name: "GPT-5.5", provider: "openai",
             available: true, manualSelectionAllowed: true, contextWindow: 128_000,
             reasoning: true, thinkingLevels: options)
@@ -105,7 +105,7 @@ struct QuickChatPresentationTests {
                     tokens: .init(total: 0, contextTokens: 0))]
             },
             replyViewModelFactory: {
-                OChatViewModel(
+                AurotroneChatViewModel(
                     sessionKey: $0.sessionKey, transport: transport, activeAgentId: $0.agentID,
                     modelPickerStore: ChatModelPickerStore(defaults: defaults))
             })
@@ -360,9 +360,9 @@ private enum QuickChatPresentationSendEvent: Equatable, Sendable {
     case completed(Bool)
 }
 
-private actor QuickChatPresentationTransport: OChatTransport {
-    nonisolated let stream: AsyncStream<OChatTransportEvent>
-    private let continuation: AsyncStream<OChatTransportEvent>.Continuation
+private actor QuickChatPresentationTransport: AurotroneChatTransport {
+    nonisolated let stream: AsyncStream<AurotroneChatTransportEvent>
+    private let continuation: AsyncStream<AurotroneChatTransportEvent>.Continuation
     private var acceptedKey = ""
     private var heldSend: (
         entered: AsyncStream<QuickChatPresentationSendEvent>.Continuation,
@@ -393,7 +393,7 @@ private actor QuickChatPresentationTransport: OChatTransport {
         self.historyRelease = release
     }
 
-    nonisolated func events() -> AsyncStream<OChatTransportEvent> {
+    nonisolated func events() -> AsyncStream<AurotroneChatTransportEvent> {
         self.stream
     }
 
@@ -405,7 +405,7 @@ private actor QuickChatPresentationTransport: OChatTransport {
         method == "progressCard.get"
     }
 
-    func listModels(agentID _: String?) async throws -> [OChatModelChoice] {
+    func listModels(agentID _: String?) async throws -> [AurotroneChatModelChoice] {
         [.init(
             modelID: "gpt-5.5", name: "GPT-5.5", provider: "openai",
             available: true, manualSelectionAllowed: true, contextWindow: 128_000,
@@ -414,19 +414,19 @@ private actor QuickChatPresentationTransport: OChatTransport {
     }
 
     func loadModelCatalog(
-        sessionKey _: String, agentID: String?) async throws -> OChatModelCatalogSnapshot
+        sessionKey _: String, agentID: String?) async throws -> AurotroneChatModelCatalogSnapshot
     {
         try await .init(choices: self.listModels(agentID: agentID), availabilityIsSessionScoped: true)
     }
 
-    func loadAgents(onUpdate: @escaping OChatAgentCatalogUpdate) async throws {
+    func loadAgents(onUpdate: @escaping AurotroneChatAgentCatalogUpdate) async throws {
         await onUpdate(.init(defaultId: "main", agents: [.init(id: "main", name: "Auro", emoji: "🦞")]))
     }
 
     func listSessions(
-        limit _: Int?, search _: String?, archived _: Bool) async throws -> OChatSessionsListResponse
+        limit _: Int?, search _: String?, archived _: Bool) async throws -> AurotroneChatSessionsListResponse
     {
-        try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data("""
+        try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data("""
         {"defaults":{"modelProvider":"openai","model":"gpt-5.5","contextTokens":128000,"modelSelectionTarget":"session"},
          "sessions":[{"key":"agent:main:main","agentId":"main","displayName":"Today",
           "modelProvider":"openai","model":"gpt-5.5","contextTokens":128000,"totalTokens":58400,
@@ -436,12 +436,12 @@ private actor QuickChatPresentationTransport: OChatTransport {
 
     func listSessions(
         limit: Int?, search: String?, archived: Bool,
-        agentID _: String?) async throws -> OChatSessionsListResponse
+        agentID _: String?) async throws -> AurotroneChatSessionsListResponse
     {
         try await self.listSessions(limit: limit, search: search, archived: archived)
     }
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
         if let historyRelease = self.historyRelease {
             await historyRelease.wait()
         }
@@ -449,7 +449,7 @@ private actor QuickChatPresentationTransport: OChatTransport {
             AnyCodable([
                 "role": "user", "content": [["type": "text", "text": "Clean up the confirmed test sessions."]],
                 "timestamp": 1_789_859_600_000,
-                "__o": ["idempotencyKey": self.acceptedKey],
+                "__aurotrone": ["idempotencyKey": self.acceptedKey],
             ]),
             AnyCodable([
                 "role": "assistant", "content": [[
@@ -467,7 +467,7 @@ private actor QuickChatPresentationTransport: OChatTransport {
 
     func sendMessage(
         sessionKey _: String, message _: String, thinking _: String, idempotencyKey _: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         throw URLError(.unsupportedURL)
     }

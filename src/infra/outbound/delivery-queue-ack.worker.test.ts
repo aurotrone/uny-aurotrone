@@ -6,9 +6,9 @@ import { awaitGateBeforeSettlement } from "../../../test/helpers/promise.js";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { chatRef } from "../../sessions/chat-ref.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { restoreMocksAndEnvs } from "../../test-utils/mock-cleanup.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { deriveDeliveryQueueRetentionColumns } from "../delivery-queue-retention-columns.js";
@@ -60,7 +60,7 @@ describe("outbound acknowledgement worker", () => {
       }),
     });
     expect(claimId).toEqual(expect.any(String));
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const owner = createQueuedDeliveryOwner(
       { queueId: id, expectedPlatformSendAttemptId: claimId },
       captureDeliveryQueueStateContext(stateDir),
@@ -72,7 +72,7 @@ describe("outbound acknowledgement worker", () => {
       expect(sql.calls.map((call) => call.mock.calls.length)).toEqual([0, 0, 0, 0, 0, 0]);
     } finally {
       sql.restore();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
     expect(await loadPendingDelivery(id, stateDir)).toBeNull();
   });
@@ -102,7 +102,7 @@ describe("outbound acknowledgement worker", () => {
       throw new Error("Expected a claimed queue entry");
     }
     const db = requireNativeSqliteDatabase(
-      openOStateDatabase({
+      openAurotroneStateDatabase({
         env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
       }).db,
     );

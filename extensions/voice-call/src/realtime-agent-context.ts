@@ -1,12 +1,12 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { resolveRealtimeVoiceAgentContextInstructions } from "o/plugin-sdk/realtime-bootstrap-context";
-import { buildRealtimeVoiceAgentConsultPolicyInstructions } from "o/plugin-sdk/realtime-voice";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveRealtimeVoiceAgentContextInstructions } from "aurotrone/plugin-sdk/realtime-bootstrap-context";
+import { buildRealtimeVoiceAgentConsultPolicyInstructions } from "aurotrone/plugin-sdk/realtime-voice";
 import type { VoiceCallConfig } from "./config.js";
 
 export async function buildRealtimeVoiceInstructions(params: {
   baseInstructions: string;
   config: VoiceCallConfig;
-  coreConfig: OConfig;
+  coreConfig: AurotroneConfig;
   agentId: string;
   warn?: (message: string) => void;
 }): Promise<string> {

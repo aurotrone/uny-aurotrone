@@ -4,7 +4,7 @@ import {
   prepareSqliteQueryTakeFirstSync,
 } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import {
   getSessionKysely,
   type ResolvedTranscriptScope,
@@ -34,7 +34,7 @@ export const transcriptMutationStateQuery = createSqliteQueryCache((database: En
 });
 
 export function selectTranscriptSessionRoot(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   scope: ResolvedTranscriptScope,
 ) {
   const db = getSessionKysely(database.db);
@@ -72,7 +72,7 @@ export type TranscriptSessionRootRow = Awaited<
 >[number];
 
 export function selectTranscriptAppendState(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   scope: ResolvedTranscriptScope,
   withLatestIdentity = false,
 ) {
@@ -127,7 +127,7 @@ export function selectTranscriptAppendState(
 }
 
 export function selectTranscriptAppendParentIdentity(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   sessionId: string,
 ) {
   return getSessionKysely(database.db)

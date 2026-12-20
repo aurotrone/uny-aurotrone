@@ -3,7 +3,7 @@ import { captureRequesterCronAuthorityAdmissionAssertion } from "../../agents/su
 import { resolveAgentTimeoutMs } from "../../agents/timeout.js";
 import { resolveAgentIdFromSessionKey } from "../../config/sessions.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isOperatorAuthorityUnavailable } from "../../infra/operator-authority-error.js";
 import { getPluginRuntimeGatewayRequestScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { isSubagentCoordinationInputProvenance } from "../../sessions/input-provenance.js";
@@ -44,7 +44,7 @@ export async function authorizeAgentTurnSession({
   sessionKey,
   entry,
 }: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   principal: AgentTurnPrincipal | null;
   agentId: string;
   sessionKey: string;
@@ -202,7 +202,7 @@ export function registerAgentTurnRunAbort(
   },
   target: Parameters<typeof captureSessionTarget>[0] & {
     agentId: string;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     sessionId?: string;
   },
 ) {

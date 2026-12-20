@@ -33,7 +33,7 @@ if (isMainThread) {
     "workers",
     "workersCreated",
   ];
-  for (const name of ["o.gateway.rpc", "o.worker.task"]) {
+  for (const name of ["aurotrone.gateway.rpc", "aurotrone.worker.task"]) {
     channel(name).subscribe((raw) => {
       if (records.length >= 100000) {
         return;

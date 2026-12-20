@@ -1,11 +1,11 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { lstatIfExists } from "o/plugin-sdk/path-existence-runtime";
-import { replaceFileAtomic } from "o/plugin-sdk/security-runtime";
-import { asNullableRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { shellEscape as shellQuote } from "o/plugin-sdk/string-normalization-runtime";
-import { escapeRegExp } from "o/plugin-sdk/text-utility-runtime";
+import { lstatIfExists } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { replaceFileAtomic } from "aurotrone/plugin-sdk/security-runtime";
+import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { shellEscape as shellQuote } from "aurotrone/plugin-sdk/string-normalization-runtime";
+import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { hasExactKeys } from "../../chrome-extension/modules/strict-json.js";
 import {
   assertCurrentNativeHostLaunchContext,
@@ -495,7 +495,7 @@ export async function repairChromeExtensionNativeHosts(params: {
         const installed = stableChromeExtensionDir();
         if (!(await inspectInstalledCopy(installed)).owned) {
           throw new Error(
-            "stable extension copy is not O-owned; run browser extension install explicitly",
+            "stable extension copy is not Aurotrone-owned; run browser extension install explicitly",
           );
         }
         const extensionIds = (await approvedInstallRealpaths(installed, params.bundledDir)).map(

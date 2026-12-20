@@ -15,7 +15,7 @@ import {
   getRuntimeConfigCapture,
 } from "../../config/runtime-config-capture-state.js";
 import type { ModelDefinitionConfig } from "../../config/types.models.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry.js";
 import { WITHOUT_OPENAI_ENV_AUTH } from "../test-helpers.env.js";
@@ -53,7 +53,7 @@ function nativeModel(base: ModelCatalogEntry, nativeRuntime: string, windowId: s
   });
 }
 function projectorFor(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   snapshot: ModelCatalogSnapshot,
   extra: Partial<Parameters<typeof createModelCatalogDecisions>[0]>,
   provider?: string,
@@ -102,8 +102,8 @@ function pickerConfig(
   ref: string,
   runtime: string,
   pickerRuntimes: string[],
-  modelPolicy?: NonNullable<NonNullable<OConfig["agents"]>["defaults"]>["modelPolicy"],
-): OConfig {
+  modelPolicy?: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["modelPolicy"],
+): AurotroneConfig {
   return {
     agents: {
       defaults: {
@@ -117,7 +117,7 @@ function pickerConfig(
 }
 
 function preparePicker(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   snapshot: ModelCatalogSnapshot,
   extra: Partial<Parameters<typeof createModelCatalogDecisions>[0]>,
   provider?: string,
@@ -151,7 +151,7 @@ it("isolates configured picker metadata for literal provider-prefixed IDs", asyn
         api: "openai-completions" as const,
         models: ids.map((id) => modelDefinition(id)),
       };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         models: { providers: { lab } },
         agents: {
           defaults: {
@@ -237,7 +237,7 @@ it.each([false, true, "revoked"] as const)(
           contextWindow: 8192,
           contextTokens: 2048,
         }));
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: { defaults: { workspace: state.workspaceDir, model: `${provider}/model-0` } },
           models: {
             providers: {

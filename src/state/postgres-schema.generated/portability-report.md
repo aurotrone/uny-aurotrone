@@ -6,7 +6,7 @@
 - STRICT and WITHOUT ROWID options are removed. Identity sequences do not reproduce SQLite rowid/AUTOINCREMENT/sqlite_sequence allocation or rollback semantics; each rowid alias adds a PostgreSQL PK index absent from SQLite's index_list.
 - Not covered: runtime-created memory FTS5 in src/infra/database-engine/sqlite-search-schema.ts; vec0 in src/infra/database-engine/sqlite-vector.ts.
 - Not covered: plugin-owned databases, including extensions/workboard/src/sqlite-store-schema.ts, extensions/logbook/src/store-schema.ts and extensions/team-reports/src/store-schema.ts.
-- Not covered: additive/startup repair DDL in src/state/*-schema.ts and _migration_.ts, including o-agent-transcript-fts-schema.ts, o-agent-board-schema.ts and o-agent-canonical-validation-migration.ts.
+- Not covered: additive/startup repair DDL in src/state/*-schema.ts and _migration_.ts, including aurotrone-agent-transcript-fts-schema.ts, aurotrone-agent-board-schema.ts and aurotrone-agent-canonical-validation-migration.ts.
 - Agent runtime update: the preceding agent search/cutover limitation is superseded. The generated PostgreSQL-only transcript projection and engine search admission enable agent transcript text search. PostgreSQL memory search still awaits its owner cutover.
 
 ## Counts

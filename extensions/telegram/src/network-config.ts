@@ -1,8 +1,8 @@
 import * as dns from "node:dns";
 import process from "node:process";
-import type { TelegramNetworkConfig } from "o/plugin-sdk/config-contracts";
-import { isTruthyEnvValue, isWSL2Sync } from "o/plugin-sdk/runtime-env";
-import { normalizeOptionalLowercaseString } from "o/plugin-sdk/string-coerce-runtime";
+import type { TelegramNetworkConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { isTruthyEnvValue, isWSL2Sync } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const TELEGRAM_DISABLE_AUTO_SELECT_FAMILY_ENV = "AUROTRONE_TELEGRAM_DISABLE_AUTO_SELECT_FAMILY";
 const TELEGRAM_ENABLE_AUTO_SELECT_FAMILY_ENV = "AUROTRONE_TELEGRAM_ENABLE_AUTO_SELECT_FAMILY";

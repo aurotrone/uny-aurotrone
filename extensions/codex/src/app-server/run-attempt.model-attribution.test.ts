@@ -1,28 +1,28 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { EmbeddedRunAttemptParamsV2 } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { EmbeddedRunAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type {
   OpenAsyncKeyedStoreOptions,
   OpenKeyedStoreOptions,
   PluginStateActionAuthority,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateSyncKeyedStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginApi, type TestPluginApiInput } from "o/plugin-sdk/plugin-test-api";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginApi, type TestPluginApiInput } from "aurotrone/plugin-sdk/plugin-test-api";
 import {
   createPluginRuntimeMock,
   runInHarnessToolAuthorityForTest,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   ensureAuthProfileStore,
   ensureAuthProfileStoreAsync,
   resolveAuthProfileOrder,
-} from "o/plugin-sdk/provider-auth";
-import { resolveProviderIdForAuth } from "o/plugin-sdk/provider-auth-aliases";
+} from "aurotrone/plugin-sdk/provider-auth";
+import { resolveProviderIdForAuth } from "aurotrone/plugin-sdk/provider-auth-aliases";
 import { expect, it, vi } from "vitest";
 import plugin from "../../index.js";
 import { CodexAppServerClient } from "./client.js";
@@ -269,7 +269,7 @@ it("attributes completed models and refreshes their selection on warm reuse", as
           model: "gpt-5.5",
           modelProfile: expect.objectContaining({
             status: "resolved",
-            profileId: "o/openai-gpt-5",
+            profileId: "aurotrone/openai-gpt-5",
             selectionSource: "class",
           }),
         }),
@@ -315,7 +315,7 @@ it("attributes completed models and refreshes their selection on warm reuse", as
           model: nativeModel,
           modelProfile: expect.objectContaining({
             status: "resolved",
-            profileId: "o/base",
+            profileId: "aurotrone/base",
             selectionSource: "baseline",
           }),
         }),
@@ -433,7 +433,7 @@ it.each([false, true])(
           model: "gpt-5.4-codex",
           modelProfile: {
             status: "resolved",
-            profileId: "o/openai-gpt-5",
+            profileId: "aurotrone/openai-gpt-5",
             selectionSource: "class",
           },
         });

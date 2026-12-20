@@ -29,8 +29,8 @@ function runScript(args: string[], env: NodeJS.ProcessEnv = {}) {
 }
 
 it("rejects a missing staple app before notarization", () => {
-  const root = tempDirs.make("o-notary-input-");
-  const artifact = path.join(root, "O.zip");
+  const root = tempDirs.make("aurotrone-notary-input-");
+  const artifact = path.join(root, "Aurotrone.zip");
   const missingApp = path.join(root, "Missing.app");
   fs.writeFileSync(artifact, "placeholder", "utf8");
   const result = runScript([artifact], { STAPLE_APP_PATH: missingApp });
@@ -43,7 +43,7 @@ it("rejects a missing staple app before notarization", () => {
 
 it("records the accepted notarization id before stapling", () => {
   const fixture = notarizationFixture();
-  const app = path.join(path.dirname(fixture.artifact), "O.app");
+  const app = path.join(path.dirname(fixture.artifact), "Aurotrone.app");
   fs.mkdirSync(app);
   const result = expectSuccess(fixture.run(false, app));
   expectAccepted(fixture.result);
@@ -55,9 +55,9 @@ const readJson = (file: string) => JSON.parse(fs.readFileSync(file, "utf8"));
 const submissionId = accepted.id;
 
 function notarizationFixture(extension = "zip", settings: Record<string, unknown> = {}) {
-  const root = tempDirs.make("o-notary-resume-");
+  const root = tempDirs.make("aurotrone-notary-resume-");
   fs.writeFileSync(path.join(root, "package.json"), '{"type":"module"}\n');
-  const artifact = path.join(root, `O.${extension}`);
+  const artifact = path.join(root, `Aurotrone.${extension}`);
   const submission = path.join(root, "submission.json");
   const result = path.join(root, "accepted.json");
   const calls = path.join(root, "calls.jsonl");
@@ -127,7 +127,7 @@ if (args[0] === "notarytool") {
   fs.chmodSync(path.join(bin, "xcrun"), 0o755);
   return {
     artifact,
-    uploadName: `${createHash("sha256").update("signed artifact").digest("hex")}-O.${extension}`,
+    uploadName: `${createHash("sha256").update("signed artifact").digest("hex")}-Aurotrone.${extension}`,
     submission,
     result,
     configure: (value: Record<string, unknown> = {}) =>
@@ -184,7 +184,7 @@ it("exhausts the wait budget with an actionable resume command and resumes the s
     submissionId,
     "still valid at Apple",
     fixture.submission,
-    "gh workflow run o-macos-publish.yml --repo o/releases",
+    "gh workflow run aurotrone-macos-publish.yml --repo aurotrone/releases",
     "-f preflight_only=true",
     "-f tag=v2026.9.23",
     "-f resume_notarization_run_id=35959639128",
@@ -215,7 +215,7 @@ it.each(["recent matching history", "old", "different name", "failed submit with
     });
     const otherEntry = historyEntry(
       matching
-        ? `${"a".repeat(64)}-O.zip`
+        ? `${"a".repeat(64)}-Aurotrone.zip`
         : scenario === "old"
           ? fixture.uploadName
           : "Other.zip",
@@ -337,11 +337,11 @@ function recoveryFixture(archiveCase = "valid") {
       `
 import stat, sys, zipfile
 with zipfile.ZipFile(sys.argv[1], "w") as archive:
-    archive.writestr("O.app/Contents/Info.plist", "signed bundle metadata")
+    archive.writestr("Aurotrone.app/Contents/Info.plist", "signed bundle metadata")
     if sys.argv[2] == "traversal":
-        archive.writestr("O.app/../../outside", "escape")
+        archive.writestr("Aurotrone.app/../../outside", "escape")
     if sys.argv[2] in ("escaping-link", "valid"):
-        entry = zipfile.ZipInfo("O.app/Contents/Frameworks/Current")
+        entry = zipfile.ZipInfo("Aurotrone.app/Contents/Frameworks/Current")
         entry.create_system = 3
         entry.external_attr = (stat.S_IFLNK | 0o777) << 16
         archive.writestr(entry, "../../../outside" if sys.argv[2] == "escaping-link" else "VersionA")

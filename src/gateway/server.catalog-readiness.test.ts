@@ -4,7 +4,7 @@ import { waitForGate } from "../agents/entered-gate.test-support.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import {
   catalogHost,
   catalogProvider,
@@ -48,7 +48,7 @@ it("delivers catalog results and progress while unrelated session rows are being
           sessionChanges.emit({
             agentId: "main",
             sessionKey: unrelatedKey,
-            storePath: resolveOAgentSqlitePath({ agentId: "main" }),
+            storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
             factsInvalidated: true,
           });
           await reading.promise;

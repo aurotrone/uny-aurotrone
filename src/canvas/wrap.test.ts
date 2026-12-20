@@ -167,7 +167,7 @@ it("never turns script-dispatched link clicks into host.open", async () => {
   }
   void (
     frame as unknown as { aurotrone: { state: { emit: (payload: unknown) => unknown } } }
-  ).o.state.emit({ live: true });
+  ).aurotrone.state.emit({ live: true });
   await vi.waitFor(() => expect(received.at(-1)?.method).toBe("state.emit"));
   expect(received.map((message) => message.method ?? message.type)).toEqual([
     "aurotrone:widget-host-init-ack",
@@ -191,7 +191,7 @@ it("keeps its private bridge port from a widget's MessageEvent data override", a
     stolen: unknown[];
     aurotrone: { state: { emit: (payload: unknown) => Promise<unknown> } };
   };
-  const emitted = widget.o.state.emit({ live: true });
+  const emitted = widget.aurotrone.state.emit({ live: true });
   await vi.waitFor(() => expect(received.at(-1)?.method).toBe("state.emit"));
   const { id } = received.at(-1) as unknown as { id: string };
   port.postMessage({ type: "aurotrone:widget-bridge-response", id, ok: true, result: { ok: true } });

@@ -59,9 +59,9 @@ export default {
     captured: "2026-08-28",
     head: "baa73943fbcd7b47f5432d36d4d242f8170dc141",
     endpoints: [
-      "GET /repos/o/o/actions/runs/33155056361",
-      "GET /repos/o/o/actions/runs/33155056361/attempts/3/jobs?per_page=100&page={1,2,3}",
-      "GET /repos/o/o/actions/jobs/{id} for all 14 queued config-64 aliases",
+      "GET /repos/aurotrone/aurotrone/actions/runs/33155056361",
+      "GET /repos/aurotrone/aurotrone/actions/runs/33155056361/attempts/3/jobs?per_page=100&page={1,2,3}",
+      "GET /repos/aurotrone/aurotrone/actions/jobs/{id} for all 14 queued config-64 aliases",
       "GraphQL pullRequest(number:131617).statusCheckRollup.contexts(first:100,after:$cursor)",
     ],
     trimming:
@@ -135,7 +135,7 @@ export default {
                   conclusion: "SUCCESS",
                   databaseId: 98802776296,
                   kind: "CheckRun",
-                  name: "o/ci-gate",
+                  name: "aurotrone/ci-gate",
                   status: "COMPLETED",
                 },
               ],

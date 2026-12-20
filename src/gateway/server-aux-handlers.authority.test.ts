@@ -10,9 +10,9 @@ import {
 } from "../infra/agent-run-registry.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import type { AgentRuntimeDelegatedAuthority } from "./agent-runtime-identity-token.js";
 import { ApprovalObserverClosedError } from "./exec-approval-lifecycle.js";
 import type { ExecApprovalManager } from "./exec-approval-manager.js";
@@ -24,7 +24,7 @@ import { createGatewayAuxHandlerTestParams } from "./server-aux-handlers.test-su
 type GatewayAux = ReturnType<typeof createGatewayAuxHandlers>;
 type GatewayAuxParams = Parameters<typeof createGatewayAuxHandlers>[0];
 const auxiliaries: GatewayAux[] = [];
-let fixture: OTestState | undefined;
+let fixture: AurotroneTestState | undefined;
 const credentialQuestions = [
   {
     questionId: "key",
@@ -107,7 +107,7 @@ beforeEach(async () => {
   if (fixture) {
     throw new Error("Previous auxiliary owner cleanup did not finish");
   }
-  fixture = await createOTestState({ label: "gateway-aux-authority" });
+  fixture = await createAurotroneTestState({ label: "gateway-aux-authority" });
 });
 
 afterEach(async () => {

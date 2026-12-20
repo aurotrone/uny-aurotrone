@@ -16,7 +16,7 @@ import {
   fetchStatusWithRetry,
   parseNpmViewFields,
   parseReleaseVerifyBetaArgs,
-  resolveONpmPostpublishVerifier,
+  resolveAurotroneNpmPostpublishVerifier,
   runNpmViewWithRetry,
   runReleaseVerifierCommand,
   validateAuroHubBootstrapEvidence,
@@ -146,7 +146,7 @@ describe("verifyBetaRelease workflow outcomes", () => {
       label: "an optional notification failure",
       conclusion: "failure",
       overrides: {
-        jobs: [{ name: "publish_o_npm", conclusion: "success" }, notificationFailure],
+        jobs: [{ name: "publish_aurotrone_npm", conclusion: "success" }, notificationFailure],
       },
     },
     {
@@ -157,7 +157,7 @@ describe("verifyBetaRelease workflow outcomes", () => {
         jobs: [
           { name: "validate_publish_request", conclusion: "success" },
           {
-            name: "publish_o_npm",
+            name: "publish_aurotrone_npm",
             conclusion: "failure",
             steps: [
               { name: "Publish", conclusion: "success" },
@@ -185,7 +185,7 @@ describe("verifyBetaRelease workflow outcomes", () => {
       ]);
       expect(readDiagnostic(fixture.rootDir)).toMatchObject({
         children: {
-          oNpm: { runAttempt: "1", conclusion: overrides.conclusion ?? "success" },
+          aurotroneNpm: { runAttempt: "1", conclusion: overrides.conclusion ?? "success" },
         },
       });
     },
@@ -196,12 +196,12 @@ describe("verifyBetaRelease workflow outcomes", () => {
     [{ databaseId: 45 }, undefined],
     [{ headSha: "b".repeat(40) }, undefined],
     [{ conclusion: "failure" }, undefined],
-    [{ jobs: [{ name: "publish_o_npm", conclusion: "failure" }] }, undefined],
+    [{ jobs: [{ name: "publish_aurotrone_npm", conclusion: "failure" }] }, undefined],
     [
       {
         conclusion: "failure",
         jobs: [
-          { name: "publish_o_npm", conclusion: "success" },
+          { name: "publish_aurotrone_npm", conclusion: "success" },
           { name: "unrelated_failure", conclusion: "failure" },
         ],
       },
@@ -352,7 +352,7 @@ if (path.basename(process.argv[1]) === "npm" && args[0] === "view") {
       "--skip-aurohub",
       "--workflow-ref",
       "main",
-      telegram ? "--npm-telegram-run" : "--o-npm-run",
+      telegram ? "--npm-telegram-run" : "--aurotrone-npm-run",
       "44",
       "--evidence-out",
       "evidence.json",
@@ -383,7 +383,7 @@ if (path.basename(process.argv[1]) === "npm" && args[0] === "view") {
         "--skip-postpublish",
         "--skip-github-release",
         "--skip-aurohub",
-        "--o-npm-run",
+        "--aurotrone-npm-run",
         "44",
         "--evidence-out",
         "evidence.json",
@@ -506,9 +506,9 @@ if (path.basename(process.argv[1]) === "npm" && args[0] === "view") {
         stages: {
           coreNpm: { state: "failure", error: { class: "registry-not-visible", status: 7 } },
           pluginNpm: { state: "unattempted" },
-          oNpm: { state: "unattempted" },
+          aurotroneNpm: { state: "unattempted" },
         },
-        children: { oNpm: { suppliedRunId: "44", runAttempt: null } },
+        children: { aurotroneNpm: { suppliedRunId: "44", runAttempt: null } },
       });
       expect(text).not.toMatch(/synthetic-secret|private\/operator|password|token=secret/u);
       const commands = readFileSync(join(fixture.binDir, "commands.jsonl"), "utf8")
@@ -534,10 +534,10 @@ if (path.basename(process.argv[1]) === "npm" && args[0] === "view") {
         verification: "failure",
         stages: {
           coreNpm: { state: "success", publication: "observed" },
-          oNpm: { state: "failure" },
+          aurotroneNpm: { state: "failure" },
           evidence: { state: "unattempted" },
         },
-        children: { oNpm: { suppliedRunId: "44", runAttempt: null } },
+        children: { aurotroneNpm: { suppliedRunId: "44", runAttempt: null } },
       });
     } else {
       expect(result.stderr).toContain("diagnostics unavailable");
@@ -633,7 +633,7 @@ if (path.basename(process.argv[1]) === "npm" && args[0] === "view") {
         { name: "@aurotrone/middle", state: "unattempted", publication: "unknown" },
       ]);
       expect(diagnostic.stages.coreNpm.state).toBe("success");
-      expect(diagnostic.stages.oNpm.state).toBe("unattempted");
+      expect(diagnostic.stages.aurotroneNpm.state).toBe("unattempted");
       expect(existsSync(join(fixture.rootDir, "evidence.json"))).toBe(false);
     },
   );
@@ -945,15 +945,15 @@ syncBuiltinESMExports();`,
         id: 44,
         run_attempt: 1,
         workflow_id: 2,
-        repository: { full_name: "o/o" },
+        repository: { full_name: "aurotrone/aurotrone" },
         head_sha: "a".repeat(40),
         head_branch: "main",
-        path: ".github/workflows/o-release-publish.yml",
+        path: ".github/workflows/aurotrone-release-publish.yml",
         event: "workflow_dispatch",
         status: "completed",
         conclusion: "failure",
       },
-      "o/o",
+      "aurotrone/aurotrone",
       "44",
     );
     expect(parsePublicationDiagnostic(diagnostic, run)).toBeNull();
@@ -965,7 +965,7 @@ syncBuiltinESMExports();`,
       const fixture = workflowFixture(
         {
           jobs: [
-            { name: "publish_o_npm", conclusion: "success" },
+            { name: "publish_aurotrone_npm", conclusion: "success" },
             { ...notificationFailure, conclusion },
           ],
         },
@@ -979,7 +979,7 @@ syncBuiltinESMExports();`,
         );
         expect(readDiagnostic(fixture.rootDir)).toMatchObject({
           verification: "success",
-          children: { oNpm: { failedJobCount: 1 } },
+          children: { aurotroneNpm: { failedJobCount: 1 } },
         });
       } finally {
         warning.mockRestore();
@@ -998,9 +998,9 @@ syncBuiltinESMExports();`,
     [
       false,
       {
-        jobs: [notificationFailure, { name: "publish_o_npm", conclusion: "failure" }],
+        jobs: [notificationFailure, { name: "publish_aurotrone_npm", conclusion: "failure" }],
       },
-      "failed jobs: publish_o_npm",
+      "failed jobs: publish_aurotrone_npm",
     ],
     [
       true,
@@ -1038,7 +1038,7 @@ describe("parseReleaseVerifyBetaArgs", () => {
       version: "2026.5.10-beta.3",
       tag: "v2026.5.10-beta.3",
       distTag: "beta",
-      repo: "o/o",
+      repo: "aurotrone/aurotrone",
       registry: "https://aurohub.ai",
       releaseSha: undefined,
       workflowRef: undefined,
@@ -1056,15 +1056,15 @@ describe("parseReleaseVerifyBetaArgs", () => {
   });
 
   it("only accepts the trusted tooling postpublish verifier override", () => {
-    expect(resolveONpmPostpublishVerifier("/tmp/release")).toBe(
-      "/tmp/release/scripts/o-npm-postpublish-verify.ts",
+    expect(resolveAurotroneNpmPostpublishVerifier("/tmp/release")).toBe(
+      "/tmp/release/scripts/aurotrone-npm-postpublish-verify.ts",
     );
-    const trustedVerifier = resolve("scripts/o-npm-postpublish-verify.ts");
-    expect(resolveONpmPostpublishVerifier("/tmp/release", trustedVerifier)).toBe(
+    const trustedVerifier = resolve("scripts/aurotrone-npm-postpublish-verify.ts");
+    expect(resolveAurotroneNpmPostpublishVerifier("/tmp/release", trustedVerifier)).toBe(
       trustedVerifier,
     );
     expect(() =>
-      resolveONpmPostpublishVerifier("/tmp/release", "/tmp/untrusted-verifier.ts"),
+      resolveAurotroneNpmPostpublishVerifier("/tmp/release", "/tmp/untrusted-verifier.ts"),
     ).toThrow("must select the trusted tooling verifier");
     expect(() =>
       parseReleaseVerifyBetaArgs([
@@ -1146,7 +1146,7 @@ describe("validateAuroHubBootstrapEvidence", () => {
   };
   const evidence = {
     schemaVersion: 2,
-    repository: "o/o",
+    repository: "aurotrone/aurotrone",
     targetSha: releaseSha,
     workflowSha,
     runId: "34",
@@ -1193,7 +1193,7 @@ describe("validateAuroHubBootstrapEvidence", () => {
     } = {},
   ) {
     return validateAuroHubBootstrapEvidence({
-      repo: "o/o",
+      repo: "aurotrone/aurotrone",
       runId: "34",
       releaseSha,
       expectedVersion: "2026.7.1-beta.3",
@@ -1321,8 +1321,8 @@ describe("downloadAuroHubBootstrapReadback", () => {
     path: ".github/workflows/plugin-aurohub-new.yml",
     status: "completed",
     conclusion: "success",
-    repository: { full_name: "o/o" },
-    head_repository: { full_name: "o/o" },
+    repository: { full_name: "aurotrone/aurotrone" },
+    head_repository: { full_name: "aurotrone/aurotrone" },
   };
 
   function createFixture(
@@ -1379,7 +1379,7 @@ describe("downloadAuroHubBootstrapReadback", () => {
   }> {
     const fixture = createFixture(archive, overrides);
     const result = await downloadAuroHubBootstrapReadback({
-      repo: "o/o",
+      repo: "aurotrone/aurotrone",
       runId: "34",
       run,
       readbackArtifact: fixture.readbackArtifact,
@@ -1454,7 +1454,7 @@ describe("parseNpmViewFields", () => {
           "dist-tags": { beta: "2026.5.10-beta.3" },
           dist: {
             integrity: "sha512-test",
-            tarball: "https://registry.example/o.tgz",
+            tarball: "https://registry.example/aurotrone.tgz",
           },
         }),
         "beta",
@@ -1463,7 +1463,7 @@ describe("parseNpmViewFields", () => {
       version: "2026.5.10-beta.3",
       distTagVersion: "2026.5.10-beta.3",
       integrity: "sha512-test",
-      tarball: "https://registry.example/o.tgz",
+      tarball: "https://registry.example/aurotrone.tgz",
     });
   });
 });
@@ -1474,7 +1474,7 @@ describe("runNpmViewWithRetry", () => {
     const delays: number[] = [];
 
     await expect(
-      runNpmViewWithRetry(["view", "o@2026.5.10-beta.3", "version", "--json"], {
+      runNpmViewWithRetry(["view", "aurotrone@2026.5.10-beta.3", "version", "--json"], {
         attempts: 3,
         delay: async (delayMs) => {
           delays.push(delayMs);
@@ -1515,7 +1515,7 @@ describe("runNpmViewWithRetry", () => {
         }
         return "2026.5.10";
       });
-      const result = runNpmViewWithRetry(["view", "o@2026.5.10", "version"], { run });
+      const result = runNpmViewWithRetry(["view", "aurotrone@2026.5.10", "version"], { run });
       const verified = succeeds
         ? expect(result).resolves.toBe("2026.5.10")
         : expect(result).rejects.toThrow("Retry readback, not publication.");

@@ -22,7 +22,7 @@ import {
   summarizeModelCatalogBundle,
 } from "../../scripts/publish-model-catalog.mts";
 import { MODELS_JSON_STATE } from "../../src/agents/models-config-state.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { prepareRemoteModelCatalogStartupSnapshot } from "../../src/model-catalog/remote-overlay.js";
 import { setRemoteModelCatalogOverlaySourcesForTest } from "../../src/model-catalog/remote-overlay.test-support.js";
 import { resolveModelCostConfig } from "../../src/model-catalog/usage-pricing.js";
@@ -100,14 +100,14 @@ function modelsDevCatalog(
 }
 
 async function publishedPricingParams(bundle: RemoteModelCatalogBundle, provider: string) {
-  const agentDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-native-pricing-"));
+  const agentDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-native-pricing-"));
   tempDirs.push(agentDir);
   vi.stubEnv("AUROTRONE_STATE_DIR", agentDir);
   setRemoteModelCatalogOverlaySourcesForTest({
     bundledGeneratedAt: () => 1,
     readStoredCatalog: () => ({
       id: 1,
-      source_url: "https://catalog.o.ai/models/v1/catalog.json",
+      source_url: "https://catalog.aurotrone.ai/models/v1/catalog.json",
       bundle_json: serializeModelCatalogBundle(bundle),
       generated_at: bundle.generatedAt,
       min_version: bundle.minVersion ?? null,
@@ -116,8 +116,8 @@ async function publishedPricingParams(bundle: RemoteModelCatalogBundle, provider
       checked_at: bundle.generatedAt,
     }),
   });
-  const config: OConfig = {
-    models: { catalogRefresh: { url: "https://catalog.o.ai/models/v1/catalog.json" } },
+  const config: AurotroneConfig = {
+    models: { catalogRefresh: { url: "https://catalog.aurotrone.ai/models/v1/catalog.json" } },
     plugins: { allow: [provider], entries: { [provider]: { enabled: true } } },
   };
   await prepareRemoteModelCatalogStartupSnapshot();
@@ -1198,7 +1198,7 @@ describe("publish model catalog", () => {
 
   it("publishes only verified source data: Venice unreachable", () => {
     const root = fs.realpathSync(
-      fs.mkdtempSync(path.join(os.tmpdir(), "o-publish-failure-")),
+      fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-publish-failure-")),
     );
     tempDirs.push(root);
     const out = path.join(root, "catalog.json");

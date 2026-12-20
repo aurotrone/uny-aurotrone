@@ -6,7 +6,7 @@ import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
 import { expect, it, type TestContext } from "vitest";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
 import { createQaGatewayChild } from "../../../../extensions/qa-lab/api.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { loadOrCreateDeviceIdentity } from "../../../../src/infra/device-identity.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { runQaGatewayTestFixture } from "../../../helpers/qa-gateway-test-lifetime.js";
@@ -365,7 +365,7 @@ async function openControlUi(
     });
   });
   await pairing.pairControlUiPage(page, (args) => gateway.runCli(args));
-  const pane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+  const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
   return {
     browser,
     page,
@@ -620,7 +620,7 @@ it.skipIf(process.platform === "win32").for(RUN_SCENARIOS)(
             models: [nativeModel(modelId!, { maxTokens: 128 })],
           },
         };
-        const nodeConfig: OConfig = { models: { providers: providerConfig } };
+        const nodeConfig: AurotroneConfig = { models: { providers: providerConfig } };
         const gateway = await startPairedNodeWorkerGateway({
           owner: gatewayOwner,
           providerBaseUrl: "http://127.0.0.1:1",

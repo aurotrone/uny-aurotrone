@@ -3,7 +3,7 @@ import { resolveCronJobConfigRevision } from "../config-revision.js";
 import { pluginCommandSchedule } from "../plugin-command-schedule.test-support.js";
 import { PLUGIN_COMMAND_SCHEDULE_MESSAGE } from "../plugin-command-schedule.types.js";
 import { resolveCronOperatorExecutionRevision } from "../service/jobs-tool-policy.js";
-import { requiresCronRecreation } from "../service/o-id-impact.js";
+import { requiresCronRecreation } from "../service/aurotrone-id-impact.js";
 import {
   makeCronStreamOperatorSnapshot,
   makeCronStreamSandboxTarget,
@@ -24,7 +24,7 @@ it("checks each reviewed definition again inside the recovery transaction", () =
     ...source,
     sourceRunId: "old",
     snapshot: makeCronStreamOperatorSnapshot({
-      oIdPrincipal: {
+      aurotroneIdPrincipal: {
         kind: "owner",
         peerKey: `iroh:${"af".repeat(32)}`,
         authority: { ...lineage, grantId: "old" },
@@ -44,7 +44,7 @@ it("checks each reviewed definition again inside the recovery transaction", () =
     schedule: { kind: "every", everyMs: 60000 },
     state: {},
     operatorSource: { source: previousSource, executionRevision: "old" },
-    AurotroneIdSuspension: { ...lineage, wasEnabled: true },
+    openAuroIdSuspension: { ...lineage, wasEnabled: true },
   };
   const jobs: CronStoredJob[] = [
     original,
@@ -80,7 +80,7 @@ it("checks each reviewed definition again inside the recovery transaction", () =
       streamSandbox: makeCronStreamSandboxTarget(),
     },
     { ...original, id: "no-process-source", schedule: { kind: "stream", command: ["echo"] } },
-    { ...original, id: "disabled", AurotroneIdSuspension: { ...lineage, wasEnabled: false } },
+    { ...original, id: "disabled", openAuroIdSuspension: { ...lineage, wasEnabled: false } },
   ];
   expect(jobs.filter(requiresCronRecreation).map((job) => job.id)).toEqual(["sandbox"]);
   const reviewed = jobs.map((job) => ({
@@ -97,7 +97,7 @@ it("checks each reviewed definition again inside the recovery transaction", () =
   }
   const plan = planCronJobMutation(
     { version: 1, jobs: current },
-    { kind: "reauthorize-o-id", jobs: reviewed },
+    { kind: "reauthorize-aurotrone-id", jobs: reviewed },
     { nowMs: 10, defaultAgentId: "main", cronConfig: { triggers: { enabled: false } } },
   );
   expect(plan.reauthorization).toEqual({
@@ -118,5 +118,5 @@ it("checks each reviewed definition again inside the recovery transaction", () =
   expect(plan.next.jobs[0]?.state.nextRunAtMs).toBeGreaterThan(10);
   expect(plan.next.jobs.at(-1)?.state.nextRunAtMs).toBeUndefined();
   expect(plan.next.jobs.slice(1, -1)).toEqual(current.slice(1, -1));
-  expect(original.AurotroneIdSuspension).toBeDefined();
+  expect(original.openAuroIdSuspension).toBeDefined();
 });

@@ -1,5 +1,5 @@
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export default definePluginEntry({
   id: "xai",

@@ -66,7 +66,7 @@ export async function cleanupTerminatedHandoffStage(
       stat.ino !== stage.identity.ino ||
       stat.birthtimeMs !== stage.identity.birthtimeMs ||
       (await fs.realpath(stage.prefix)) !== stage.prefix ||
-      !path.basename(stage.prefix).startsWith(".o.update-stage-")
+      !path.basename(stage.prefix).startsWith(".aurotrone.update-stage-")
     ) {
       throw new Error("The recorded package stage identity changed; it was retained.");
     }
@@ -74,8 +74,8 @@ export async function cleanupTerminatedHandoffStage(
     if (path.dirname(stage.packageRoot) !== layout.globalRoot) {
       throw new Error("The recorded package stage layout changed; it was retained.");
     }
-    const { inspectOtherOProcesses } = await import("./o-process-census.js");
-    const census = inspectOtherOProcesses({
+    const { inspectOtherAurotroneProcesses } = await import("./aurotrone-process-census.js");
+    const census = inspectOtherAurotroneProcesses({
       runId: run.runId,
       artifactPaths: [stage.prefix],
       artifactPathsOnly: true,

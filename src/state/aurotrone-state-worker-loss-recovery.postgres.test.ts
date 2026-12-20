@@ -4,10 +4,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { withEngineStoreAdmission } from "../infra/database-engine/admission-scope.js";
 import { createPostgresEngineTestFixture } from "../infra/database-engine/engine-store.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-schema-versions.js";
-import { stateEngineSchema } from "./o-state-db-engine.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-schema-versions.js";
+import { stateEngineSchema } from "./aurotrone-state-db-engine.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const directories = useAutoCleanupTempDirTracker(afterEach);
 const repository = "session_repository_workspaces";
@@ -78,7 +78,7 @@ describe.skipIf(!connection)("PostgreSQL shared-state v42 migration", () => {
         expect(() => fixture.open(stateEngineSchema)).toThrow(refusal);
         refuseCommit = false;
         const rolledBack = fixture.open(source);
-        expect(rolledBack.prepare("SELECT version FROM o_schema_meta").get()).toEqual({
+        expect(rolledBack.prepare("SELECT version FROM aurotrone_schema_meta").get()).toEqual({
           version: 41,
         });
         expect(rolledBack.prepare("SELECT schema_version FROM schema_meta").get()).toEqual({

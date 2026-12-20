@@ -16,7 +16,7 @@ import { renderSolid as Route } from "./new-session-page-entry.ts";
 import type { PageHost } from "./new-session-page-owner.ts";
 
 const pageHost = (container: Element) =>
-  container.querySelector<PageHost>("o-new-session-page");
+  container.querySelector<PageHost>("aurotrone-new-session-page");
 
 function mountRoute(initial: NewSessionRouteData) {
   const [data, setData] = createSignal<NewSessionRouteData | undefined>(initial);
@@ -57,7 +57,7 @@ afterEach(resetSubmissionMocks);
 it("does not subscribe a discarded native draft to document visibility", () => {
   const subscribe = vi.spyOn(document, "addEventListener");
   onTestFinished(() => subscribe.mockRestore());
-  const Page = expectDefined(customElements.get("o-new-session-page"), "registered page");
+  const Page = expectDefined(customElements.get("aurotrone-new-session-page"), "registered page");
   const renderPage: unknown = Reflect.get(Page, "render");
   if (typeof renderPage !== "function") {
     throw new Error("Expected the native bridge renderer");
@@ -74,7 +74,7 @@ it("does not subscribe a discarded native draft to document visibility", () => {
 
 it("offers an in-page retry after a native draft render fails", async () => {
   // SAFETY: The registered native bridge exposes PageHost properties and updateComplete.
-  const page = document.createElement("o-new-session-page") as PageHost;
+  const page = document.createElement("aurotrone-new-session-page") as PageHost;
   const data = routeData();
   let fail = true;
   Object.defineProperty(page, "data", {

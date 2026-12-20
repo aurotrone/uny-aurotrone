@@ -1,4 +1,4 @@
-import type { AgentToolResult } from "o/plugin-sdk/agent-core";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
 import {
   createActionGate,
   jsonResult,
@@ -7,13 +7,13 @@ import {
   readStringArrayParam,
   readStringParam,
   ToolAuthorizationError,
-} from "o/plugin-sdk/channel-actions";
-import type { ChannelMessageActionContext } from "o/plugin-sdk/channel-contract";
-import { timestampMsToIsoString } from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/channel-actions";
+import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
+import { timestampMsToIsoString } from "aurotrone/plugin-sdk/number-runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalLowercaseString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveMatrixAccountConfig } from "./matrix/accounts.js";
 import {
   deleteMatrixMessage,

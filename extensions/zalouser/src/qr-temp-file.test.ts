@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import { afterEach, describe, expect, it } from "vitest";
 import { writeQrDataUrlToTempFile } from "./qr-temp-file.js";
 
 describe("writeQrDataUrlToTempFile", () => {
   const profile = `test/profile-${process.pid}`;
   const expectedPath = path.join(
-    resolvePreferredOTmpDir(),
-    `o-zalouser-qr-test-profile-${process.pid}.png`,
+    resolvePreferredAurotroneTmpDir(),
+    `aurotrone-zalouser-qr-test-profile-${process.pid}.png`,
   );
 
   afterEach(async () => {

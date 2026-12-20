@@ -13,9 +13,9 @@ import { replaceSessionEntry } from "../config/sessions/session-accessor.sqlite-
 import { memorySessionActorOwners } from "../config/sessions/session-actor-memory-owner.js";
 import { withSessionActorStorage } from "../config/sessions/session-actor-storage-acquisition.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db-lifecycle.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { useUserProfileCatalogForTest } from "../test-utils/user-profile-catalog.js";
@@ -28,7 +28,7 @@ import { handleSessionHistoryHttpRequest } from "./sessions-history-http.js";
 import { invokeGatewayTool } from "./tools-invoke-shared.js";
 
 const runtime = vi.hoisted(() => ({
-  cfg: { agents: { entries: { main: {} } } } as OConfig,
+  cfg: { agents: { entries: { main: {} } } } as AurotroneConfig,
   current: true,
   beforeMedia: undefined as (() => Promise<void>) | undefined,
   beforeHook: undefined as (() => Promise<void>) | undefined,
@@ -149,7 +149,7 @@ beforeAll(async () => {
   env = { AUROTRONE_STATE_DIR: tempDirs.make("http-incognito-authority-") };
   location = {
     agentId: "main",
-    path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
   };
   baseUrl = await listenLoopback(server);
 });
@@ -168,7 +168,7 @@ afterAll(async () => {
   await closeHttpServer(server);
   await lastHandled;
   memorySessionActorOwners.closeDatabase(location);
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   vi.unstubAllEnvs();
 });
 async function seed() {

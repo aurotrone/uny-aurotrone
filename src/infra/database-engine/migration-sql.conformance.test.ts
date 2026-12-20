@@ -5,9 +5,9 @@ import { gzipSync } from "node:zlib";
 import { describe, expect, it, vi } from "vitest";
 import { CONFIG_AUDIT_SCOPE } from "../../config/io.audit.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { SYSTEM_AGENT_AUDIT_SCOPE } from "../../system-agent/audit.js";
 import * as nodeSqlite from "../node-sqlite.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
@@ -128,7 +128,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
       it("witnesses only case-sensitive literal legacy prefixes and all raw checkpoints", () =>
         withEngineStoreAdmission(() => {
-          const database = openOStateDatabase();
+          const database = openAurotroneStateDatabase();
           const rows = [
             [CONFIG_AUDIT_SCOPE, "legacy:"],
             [CONFIG_AUDIT_SCOPE, "legacy:%_literal"],
@@ -140,7 +140,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
             ["unrelated", "legacy:other"],
             ["migration.legacy-audit-raw", "checkpoint"],
           ] as const;
-          runOStateWriteTransaction(
+          runAurotroneStateWriteTransaction(
             () => {
               const insert = database.db.prepare(
                 "INSERT INTO diagnostic_events (scope, event_key, payload_json, created_at, sequence) VALUES (?, ?, '{}', 10, 0)",
@@ -165,7 +165,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
       it("reimports capture sidecars without duplicating equal NULL-bearing or distinct events", () =>
         withEngineStoreAdmission(() => {
-          const database = openOStateDatabase();
+          const database = openAurotroneStateDatabase();
           const sourcePath = path.join(pair.root, "debug-proxy", "capture.sqlite");
           writeLegacyCapture(sourcePath);
           const expected = [
@@ -193,7 +193,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
       it("falls back to the detected blob directory after stored session paths", () =>
         withEngineStoreAdmission(() => {
-          const database = openOStateDatabase();
+          const database = openAurotroneStateDatabase();
           const sourcePath = path.join(pair.root, "debug-proxy-fallback-test", "capture.sqlite");
           const blobDir = path.join(path.dirname(sourcePath), "blobs");
           const staleBlobDir = path.join(path.dirname(sourcePath), "old-blobs");
@@ -228,7 +228,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
       it("streams distinct blob references in one pass", () =>
         withEngineStoreAdmission(() => {
-          const database = openOStateDatabase();
+          const database = openAurotroneStateDatabase();
           const sourcePath = path.join(
             pair.root,
             "debug-proxy-reference-scan-test",
@@ -268,7 +268,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
       it("keeps a large legacy sidecar until its streamed blob batch verifies", () =>
         withEngineStoreAdmission(() => {
-          const database = openOStateDatabase();
+          const database = openAurotroneStateDatabase();
           const sourcePath = path.join(pair.root, "debug-proxy", "capture.sqlite");
           const blobDir = path.join(path.dirname(sourcePath), "blobs");
           const sessionId = "large-migration-session";

@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listLineAccountIds } from "./accounts.js";
 import { lineConfigAdapter } from "./config-adapter.js";
@@ -29,7 +29,7 @@ describe("LINE config adapter", () => {
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     const nextCfg = lineConfigAdapter.deleteAccount!({ cfg, accountId: "default" });
 

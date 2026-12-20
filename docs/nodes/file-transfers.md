@@ -80,7 +80,7 @@ remain Gateway-owned; there is no separate remote Memory switch.
 
 | Host        | Responsibility                                      | Example workspace path         |
 | ----------- | --------------------------------------------------- | ------------------------------ |
-| Gateway     | Maps the agent workspace and authorizes node access | `/srv/o/workspace-main` |
+| Gateway     | Maps the agent workspace and authorizes node access | `/srv/aurotrone/workspace-main` |
 | Paired node | Stores files and runs the workspace file services   | `/workspace`                   |
 
 These paths can differ. The Gateway path identifies the workspace binding;
@@ -168,7 +168,7 @@ with the same approved node ID:
 ```json5
 {
   agents: {
-    entries: { main: { workspace: "/srv/o/workspace-main" } },
+    entries: { main: { workspace: "/srv/aurotrone/workspace-main" } },
   },
   gateway: {
     nodes: {
@@ -219,13 +219,13 @@ The grants cover these operations:
 | Workspace documents                | `file.fetch`, `file.write`, `dir.list`, `file.stat` | Owner documents and workspace files                                       |
 | Memory file access and maintenance | `workspace.memory`                                  | Workspace root, Memory source files, and maintenance output               |
 | Workspace Skills                   | `workspace.skills`, `file.create`                   | `skills`, `.agents/skills`, installation records, and source staging      |
-| Input attachment staging           | `file.create`, `file.stat`, `file.fetch`            | `media/inbound/o-staged-*` directories and their ownership markers |
+| Input attachment staging           | `file.create`, `file.stat`, `file.fetch`            | `media/inbound/aurotrone-staged-*` directories and their ownership markers |
 
 To narrow the policy, retain the paths needed by each enabled operation. See
 [Workspace Skill installation](#workspace-skill-installation) for installation
 paths. Gateway-installed bundled, managed, and plugin Skills remain on the
 Gateway; this mapping does not copy them to the node. Explicit additional remote
-roots need their own grants. Do not pre-create the `o-staged-*` directories;
+roots need their own grants. Do not pre-create the `aurotrone-staged-*` directories;
 Aurotrone creates and checks their ownership markers.
 
 `policyVersion: 2` is required for these positive path rules. Without a matching

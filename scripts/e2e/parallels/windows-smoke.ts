@@ -42,7 +42,7 @@ import {
   windowsAgentTurnConfigPatchScript,
   windowsAgentTurnScript,
   windowsFreshShellVersionScript,
-  windowsOResolver,
+  windowsAurotroneResolver,
   windowsPackageInstallScript,
   windowsScopedEnvFunction,
 } from "./powershell.ts";
@@ -51,7 +51,7 @@ import {
   buildCommonSmokeSummary,
   expectedPackageBuildCommit,
   expectedPackageTargetVersion,
-  extractLastOVersion,
+  extractLastAurotroneVersion,
   installSmokeRuntimeCompanions,
   npmRegistryEnv,
   packAndServeSmokeArtifact,
@@ -75,9 +75,9 @@ const WINDOWS_PACKAGE_INSTALL_TIMEOUT_MS = WINDOWS_PACKAGE_INSTALL_TIMEOUT_SECON
 const defaultOptions = (): WindowsOptions => ({
   ...smokeDefaultOptions,
   hostPort: 18426,
-  installUrl: "https://o.ai/install.ps1",
+  installUrl: "https://aurotrone.ai/install.ps1",
   skipLatestRefCheck: false,
-  snapshotHint: "pre-o-native-e2e-",
+  snapshotHint: "pre-aurotrone-native-e2e-",
   upgradeFromPackedMain: false,
   vmName: "Windows 11",
 });
@@ -92,13 +92,13 @@ function usage(): string {
 Options:
   --vm <name>                Parallels VM name. Default: "Windows 11"
   --snapshot-hint <name>     Snapshot name substring/fuzzy match.
-                             Default: newest "pre-o-native-e2e-*" snapshot
+                             Default: newest "pre-aurotrone-native-e2e-*" snapshot
   --mode <fresh|upgrade|both>
   --provider <openai|anthropic|minimax>
   --model <provider/model>    Override the model used for the agent-turn smoke.
   --api-key-env <var>        Host env var name for provider API key.
   --openai-api-key-env <var> Alias for --api-key-env (backward compatible)
-  --install-url <url>        Installer URL for latest release. Default: https://o.ai/install.ps1
+  --install-url <url>        Installer URL for latest release. Default: https://aurotrone.ai/install.ps1
   --host-port <port>         Host HTTP port for current-main tgz. Default: 18426
   --host-ip <ip>             Override Parallels host IP.
   --latest-version <ver>     Override npm latest version lookup.
@@ -170,10 +170,10 @@ class WindowsSmoke extends SmokeRunController<WindowsOptions> {
   }
 
   async run(): Promise<void> {
-    this.runDir = await makeTempDir("o-parallels-windows.");
+    this.runDir = await makeTempDir("aurotrone-parallels-windows.");
     this.phases = new PhaseRunner(this.runDir);
     this.guest = new WindowsGuest(this.options.vmName, this.phases, () => this.guestEnv);
-    this.tgzDir = await makeTempDir("o-parallels-windows-tgz.");
+    this.tgzDir = await makeTempDir("aurotrone-parallels-windows-tgz.");
     try {
       validateSnapshotRestoreMode(this.options.mode, "Windows smoke");
       this.snapshot = shouldSkipSnapshotRestore()
@@ -253,7 +253,7 @@ class WindowsSmoke extends SmokeRunController<WindowsOptions> {
     );
     await this.phases.phase("fresh.preflight", 120, () => this.logGuestPreflight(true));
     await this.phases.phase("fresh.install-main", WINDOWS_PACKAGE_INSTALL_TIMEOUT_SECONDS, () =>
-      this.installMain("o-main-fresh.tgz"),
+      this.installMain("aurotrone-main-fresh.tgz"),
     );
     this.status.freshVersion = await this.extractLastVersion("fresh.install-main");
     await this.phases.phase("fresh.verify-main-version", 120, () => this.verifyTargetVersion());
@@ -261,13 +261,13 @@ class WindowsSmoke extends SmokeRunController<WindowsOptions> {
       installSmokeRuntimeCompanions({
         provider: this.options.provider,
         readCli: (args) =>
-          this.guestPowerShell(`Invoke-O ${args.map(psSingleQuote).join(" ")}`, {
+          this.guestPowerShell(`Invoke-Aurotrone ${args.map(psSingleQuote).join(" ")}`, {
             readOnly: true,
           }),
         installCli: (args) =>
           this.guestPowerShellBackground(
             "install-companion",
-            `Invoke-O ${args.map(psSingleQuote).join(" ")}\nif ($LASTEXITCODE -ne 0) { throw "runtime companion install failed with exit code $LASTEXITCODE" }`,
+            `Invoke-Aurotrone ${args.map(psSingleQuote).join(" ")}\nif ($LASTEXITCODE -ne 0) { throw "runtime companion install failed with exit code $LASTEXITCODE" }`,
             600_000,
           ),
       }),
@@ -294,7 +294,7 @@ class WindowsSmoke extends SmokeRunController<WindowsOptions> {
       `upgrade.install-${baseline}`,
       WINDOWS_PACKAGE_INSTALL_TIMEOUT_SECONDS,
       () =>
-        fromPackage ? this.installMain("o-main-upgrade.tgz") : this.installLatestRelease(),
+        fromPackage ? this.installMain("aurotrone-main-upgrade.tgz") : this.installLatestRelease(),
     );
     this.status.latestInstalledVersion = await this.extractLastVersion(
       `upgrade.install-${baseline}`,
@@ -343,7 +343,7 @@ class WindowsSmoke extends SmokeRunController<WindowsOptions> {
     script: string,
     options: { check?: boolean; timeoutMs?: number; readOnly?: boolean } = {},
   ): string {
-    return this.guest.powershell(`${windowsOResolver}\n${script}`, options);
+    return this.guest.powershell(`${windowsAurotroneResolver}\n${script}`, options);
   }
 
   private restoreSnapshot(): void {
@@ -421,8 +421,8 @@ class WindowsSmoke extends SmokeRunController<WindowsOptions> {
     throw new Error("Windows guest did not become ready");
   }
 
-  private logGuestPreflight(cleanO: boolean): void {
-    const cleanScript = cleanO
+  private logGuestPreflight(cleanAurotrone: boolean): void {
+    const cleanScript = cleanAurotrone
       ? "npm.cmd uninstall -g aurotrone --no-fund --no-audit --loglevel=error 2>$null; $global:LASTEXITCODE = 0"
       : "";
     this.guestPowerShell(
@@ -444,7 +444,7 @@ ${cleanScript}`,
 $script = Invoke-RestMethod -Uri ${psSingleQuote(this.options.installUrl)} -TimeoutSec 120
 & ([scriptblock]::Create($script))${versionArg} -NoOnboard
 if ($LASTEXITCODE -ne 0) { throw "installer failed with exit code $LASTEXITCODE" }
-Invoke-O --version
+Invoke-Aurotrone --version
       if ($LASTEXITCODE -ne 0) { throw "aurotrone --version failed with exit code $LASTEXITCODE" }`,
       this.phases.remainingTimeoutMs(WINDOWS_PACKAGE_INSTALL_TIMEOUT_MS) ??
         WINDOWS_PACKAGE_INSTALL_TIMEOUT_MS,
@@ -497,7 +497,7 @@ Invoke-O --version
       `$ErrorActionPreference = 'Continue'
 $PSNativeCommandUseErrorActionPreference = $false
 Set-Item -Path ('Env:' + ${psSingleQuote(this.auth.apiKeyEnv)}) -Value ${psSingleQuote(this.auth.apiKeyValue)}
-Invoke-O onboard --non-interactive --mode local --auth-choice ${psSingleQuote(this.auth.authChoice)}${tokenProviderArg} --secret-input-mode ref --gateway-port 18789 --gateway-bind loopback --install-daemon --skip-skills --skip-health --accept-risk --json
+Invoke-Aurotrone onboard --non-interactive --mode local --auth-choice ${psSingleQuote(this.auth.authChoice)}${tokenProviderArg} --secret-input-mode ref --gateway-port 18789 --gateway-bind loopback --install-daemon --skip-skills --skip-health --accept-risk --json
 if ($LASTEXITCODE -ne 0) { throw "aurotrone onboard failed with exit code $LASTEXITCODE" }
 ${this.windowsPluginIsolationScript()}`,
       720_000,
@@ -528,7 +528,7 @@ ${this.windowsPluginIsolationScript()}`,
       commandTimeoutMs,
       env: this.guestEnv,
       onLaunchRetry: warn,
-      script: `${windowsOResolver}\n${script}`,
+      script: `${windowsAurotroneResolver}\n${script}`,
       timeoutMs: this.phases.remainingTimeoutMs(timeoutMs) ?? timeoutMs,
       vmName: this.options.vmName,
     });
@@ -555,12 +555,12 @@ if ($null -eq $config.update) {
 $config.update | Add-Member -Force -MemberType NoteProperty -Name channel -Value 'dev'
 $config | ConvertTo-Json -Depth 100 | Set-Content -Path $configPath -Encoding utf8
 ${windowsScopedEnvFunction}
-$script:OUpdateExit = 0
+$script:AurotroneUpdateExit = 0
 Invoke-WithScopedEnv @{ AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS = '1'${devTargetEntry} } {
-  Invoke-O update --channel dev --yes --json --no-restart --timeout ${this.updateTimeoutSeconds}
-  $script:OUpdateExit = $LASTEXITCODE
+  Invoke-Aurotrone update --channel dev --yes --json --no-restart --timeout ${this.updateTimeoutSeconds}
+  $script:AurotroneUpdateExit = $LASTEXITCODE
 }
-if ($script:OUpdateExit -ne 0) { throw "aurotrone update failed with exit code $script:OUpdateExit" }
+if ($script:AurotroneUpdateExit -ne 0) { throw "aurotrone update failed with exit code $script:AurotroneUpdateExit" }
 `,
       this.updatePhaseTimeoutMs,
       this.updateTimeoutSeconds * 1000 + 60_000,
@@ -575,7 +575,7 @@ if ($script:OUpdateExit -ne 0) { throw "aurotrone update failed with exit code $
     this.guestPowerShell(windowsFreshShellVersionScript, { readOnly: true });
     const status = this.guestPowerShell(
       `${windowsPortableGitPathScript}
-Invoke-O update status --json`,
+Invoke-Aurotrone update status --json`,
       { readOnly: true },
     );
     assertDevChannelUpdate(status, this.devTargetCommit, () =>
@@ -592,7 +592,7 @@ git.exe -C $checkoutPath rev-parse HEAD`,
     const gatewayArgs =
       action === "stop"
         ? `$gatewayArgs = @('gateway', 'stop')
-$stopHelp = (Invoke-O gateway stop --help 2>&1 | Out-String)
+$stopHelp = (Invoke-Aurotrone gateway stop --help 2>&1 | Out-String)
 if ($stopHelp -match '(?m)^\\s+--force(?:\\s|$)') {
   $gatewayArgs += '--force'
 }`
@@ -602,7 +602,7 @@ if ($stopHelp -match '(?m)^\\s+--force(?:\\s|$)') {
       `$ErrorActionPreference = 'Continue'
 $PSNativeCommandUseErrorActionPreference = $false
 ${gatewayArgs}
-Invoke-O @gatewayArgs
+Invoke-Aurotrone @gatewayArgs
 if ($LASTEXITCODE -ne 0) { throw "gateway ${action} failed with exit code $LASTEXITCODE" }`,
       420_000,
     );
@@ -615,7 +615,7 @@ if ($LASTEXITCODE -ne 0) { throw "gateway ${action} failed with exit code $LASTE
     const start = Date.now();
     while (Date.now() < deadline) {
       const probe = this.guestPowerShell(
-        "Invoke-O gateway status --deep --require-rpc --timeout 30000 --json",
+        "Invoke-Aurotrone gateway status --deep --require-rpc --timeout 30000 --json",
         { check: false, timeoutMs: 60_000, readOnly: true },
       );
       const status = JSON.parse(probe || "{}") as { rpc?: { ok?: boolean } };
@@ -626,7 +626,7 @@ if ($LASTEXITCODE -ne 0) { throw "gateway ${action} failed with exit code $LASTE
         warn(
           `gateway-reachable recovery: gateway start after ${Math.floor((Date.now() - start) / 1000)}s`,
         );
-        this.guestPowerShell("Invoke-O gateway start", {
+        this.guestPowerShell("Invoke-Aurotrone gateway start", {
           check: false,
           timeoutMs: 120_000,
         });
@@ -640,12 +640,12 @@ if ($LASTEXITCODE -ne 0) { throw "gateway ${action} failed with exit code $LASTE
   }
 
   private showGatewayStatusCompat(): void {
-    const help = this.guestPowerShell("Invoke-O gateway status --help", {
+    const help = this.guestPowerShell("Invoke-Aurotrone gateway status --help", {
       check: false,
       readOnly: true,
     });
     const suffix = help.includes("--require-rpc") ? "--deep --require-rpc" : "--deep";
-    this.guestPowerShell(`Invoke-O gateway status ${suffix}`, { readOnly: true });
+    this.guestPowerShell(`Invoke-Aurotrone gateway status ${suffix}`, { readOnly: true });
   }
 
   private verifyTurn(): Promise<void> {
@@ -674,7 +674,7 @@ ${windowsAgentTurnScript({
     '${resolveParallelsModelTimeoutSeconds("windows")}',
     '--json'
   )
-  $output = Invoke-O @args 2>&1`,
+  $output = Invoke-Aurotrone @args 2>&1`,
   sessionId: "parallels-windows-smoke",
   retryOnCommandFailure: true,
 })}`,
@@ -683,7 +683,7 @@ ${windowsAgentTurnScript({
   }
 
   private async extractLastVersion(phaseName: string): Promise<string> {
-    return await extractLastOVersion(this.runDir, phaseName, /O\s+([0-9][^\s]*)/gi);
+    return await extractLastAurotroneVersion(this.runDir, phaseName, /Aurotrone\s+([0-9][^\s]*)/gi);
   }
 
   protected async writeSummary(): Promise<string> {

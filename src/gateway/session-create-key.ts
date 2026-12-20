@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
 import type { SessionCatalogLocator } from "../../packages/gateway-protocol/src/index.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { toAgentStoreSessionKey } from "../routing/session-key.js";
 
 export function buildSessionCatalogImportKey(
@@ -30,7 +30,7 @@ export function buildDashboardSessionKey(
 }
 
 export function resolveSessionCreateTargetKey(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   requestedKey?: string;
 }): string | undefined {

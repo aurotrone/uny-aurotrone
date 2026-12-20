@@ -1,7 +1,7 @@
 import type { Message } from "grammy/types";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import type { MsgContext } from "o/plugin-sdk/reply-runtime";
-import { asFiniteNumber, isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import type { MsgContext } from "aurotrone/plugin-sdk/reply-runtime";
+import { asFiniteNumber, isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   resolveTelegramNonTextBody,
   resolveTelegramPrimaryMedia,
@@ -44,7 +44,7 @@ export type TelegramCachedMessageNode = Omit<TelegramReplyChainEntry, "messageId
 };
 
 type MessageWithPromptContextTimestamp = Message & {
-  o_prompt_context_timestamp_ms?: unknown;
+  aurotrone_prompt_context_timestamp_ms?: unknown;
 };
 
 export type TelegramMessageObservationMode = "authoritative" | "partial";
@@ -81,7 +81,7 @@ export function isTelegramMessageFromCurrentBot(msg: Message, botUserId?: number
 
 function resolveMessageTimestamp(msg: MessageWithPromptContextTimestamp): number | undefined {
   return (
-    asFiniteNumber(msg.o_prompt_context_timestamp_ms) ??
+    asFiniteNumber(msg.aurotrone_prompt_context_timestamp_ms) ??
     (msg.date ? msg.date * 1000 : undefined)
   );
 }

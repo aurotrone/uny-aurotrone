@@ -1,6 +1,6 @@
 import XCTest
 
-extension OSnapshotUITests {
+extension AurotroneSnapshotUITests {
     func testKnownSettingsAccountSurvivesReopeningAndRelaunch() async throws {
         let raw = ProcessInfo.processInfo.environment["AUROTRONE_IOS_SETTINGS_ACCOUNT_URL"]
         try XCTSkipUnless(raw != nil, "Requires --settings-account loopback Gateway")
@@ -20,8 +20,8 @@ extension OSnapshotUITests {
         let app = XCUIApplication()
         self.app = app
         app.launchArguments = [
-            "--o-reset-onboarding", "--o-initial-tab", "chat", "--o-initial-destination", "chat",
-            "--o-appearance", "dark", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+            "--aurotrone-reset-onboarding", "--aurotrone-initial-tab", "chat", "--aurotrone-initial-destination", "chat",
+            "--aurotrone-appearance", "dark", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
         ]
         app.launch()
         submitGatewaySetupLink(in: app) { $0.typeText(setupCode) }
@@ -80,7 +80,7 @@ extension OSnapshotUITests {
             _ = try await control(visit == 4 ? "reconnect" : "hold")
             if visit == 5 {
                 app.terminate()
-                app.launchArguments.removeAll { $0 == "--o-reset-onboarding" }
+                app.launchArguments.removeAll { $0 == "--aurotrone-reset-onboarding" }
                 app.launch()
             }
             try openSettings()

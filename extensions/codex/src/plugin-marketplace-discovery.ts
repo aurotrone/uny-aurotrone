@@ -1,5 +1,5 @@
-import { asOptionalRecord as readRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { asOptionalRecord as readRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { CODEX_PLUGIN_MARKETPLACE_NAME_PATTERN } from "./app-server/config-contracts.shared.js";
 import type { v2 } from "./app-server/protocol.js";
 

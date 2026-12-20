@@ -1,4 +1,4 @@
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 import { VOICE_CALL_CLI_DESCRIPTOR } from "./cli-output-mode.js";
 
 export default definePluginEntry({

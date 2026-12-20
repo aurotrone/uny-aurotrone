@@ -1,5 +1,5 @@
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { getSmsRuntime } from "./runtime.js";
 import { resolveTwilioMessageSid } from "./twilio.js";
 import type { ResolvedSmsAccount, SmsSendResult } from "./types.js";

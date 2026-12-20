@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { prepareReplyWorkspace } from "../auto-reply/reply/reply-workspace.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { resolveBootstrapFilesForRun } from "./bootstrap-files.js";
 import { fileDiffersFromTemplate } from "./workspace-template-load.js";
 
@@ -16,14 +16,14 @@ vi.mock("./workspace-templates.js", async (importOriginal) => ({
   resolveWorkspaceTemplateSearchDirs: async () => [templates.dir],
 }));
 
-let state: OTestState;
+let state: AurotroneTestState;
 beforeEach(async () => {
-  state = await createOTestState({ layout: "state-only", prefix: "workspace-templates-" });
+  state = await createAurotroneTestState({ layout: "state-only", prefix: "workspace-templates-" });
   templates.dir = state.path("templates");
   await fs.mkdir(templates.dir);
 });
 afterEach(async () => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   await state.cleanup();
 });
 

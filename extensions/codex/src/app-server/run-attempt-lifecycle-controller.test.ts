@@ -217,7 +217,7 @@ describe("Codex terminal dynamic-tool release", () => {
       if (pending === "native-item") {
         harness.activeTurnItemIds.add("native-item");
       } else if (pending === "tool-response") {
-        harness.pendingODynamicToolCompletionIds.add("tool-response");
+        harness.pendingAurotroneDynamicToolCompletionIds.add("tool-response");
       }
       try {
         harness.controller.recordDynamicToolResult(terminalYieldResult(true));
@@ -229,7 +229,7 @@ describe("Codex terminal dynamic-tool release", () => {
 
         harness.state.activeAppServerTurnRequests = 0;
         harness.activeTurnItemIds.clear();
-        harness.pendingODynamicToolCompletionIds.clear();
+        harness.pendingAurotroneDynamicToolCompletionIds.clear();
         harness.controller.scheduleTerminalDynamicToolReleaseCheck();
         await vi.runOnlyPendingTimersAsync();
         expect(harness.request).toHaveBeenCalledOnce();
@@ -248,8 +248,8 @@ describe("Codex terminal dynamic-tool release", () => {
     async (first) => {
       await using harness = createTerminalReleaseHarness();
       await harness.observeResponse(["reply", "sibling"]);
-      harness.pendingODynamicToolCompletionIds.add("reply");
-      harness.pendingODynamicToolCompletionIds.add("sibling");
+      harness.pendingAurotroneDynamicToolCompletionIds.add("reply");
+      harness.pendingAurotroneDynamicToolCompletionIds.add("sibling");
       const results = {
         reply: dynamicToolResult("reply", {
           success: false,
@@ -259,12 +259,12 @@ describe("Codex terminal dynamic-tool release", () => {
         sibling: dynamicToolResult("sibling", { success: false }),
       };
       for (const name of [first, first === "reply" ? "sibling" : "reply"] as const) {
-        harness.pendingODynamicToolCompletionIds.delete(name);
+        harness.pendingAurotroneDynamicToolCompletionIds.delete(name);
         harness.controller.recordDynamicToolResult(results[name]);
         harness.controller.scheduleTerminalDynamicToolReleaseCheck();
         await yieldImmediate();
         expect(harness.state.completed).toBe(
-          harness.pendingODynamicToolCompletionIds.size === 0,
+          harness.pendingAurotroneDynamicToolCompletionIds.size === 0,
         );
       }
       expect(harness.request).toHaveBeenCalledWith(
@@ -287,11 +287,11 @@ describe("Codex terminal dynamic-tool release", () => {
       };
       await harness.observeResponse([results.yield.call.callId, results.read.call.callId]);
       for (const result of Object.values(results)) {
-        harness.pendingODynamicToolCompletionIds.add(result.call.callId);
+        harness.pendingAurotroneDynamicToolCompletionIds.add(result.call.callId);
       }
       for (const name of [first, first === "yield" ? "read" : "yield"] as const) {
         const result = results[name];
-        harness.pendingODynamicToolCompletionIds.delete(result.call.callId);
+        harness.pendingAurotroneDynamicToolCompletionIds.delete(result.call.callId);
         harness.controller.recordDynamicToolResult(result);
         harness.controller.scheduleTerminalDynamicToolReleaseCheck();
         await yieldImmediate();
@@ -350,11 +350,11 @@ async function settleBatch(
     }),
   };
   await harness.observeResponse(["call-reply", "call-note"]);
-  harness.pendingODynamicToolCompletionIds.add("call-reply");
-  harness.pendingODynamicToolCompletionIds.add("call-note");
+  harness.pendingAurotroneDynamicToolCompletionIds.add("call-reply");
+  harness.pendingAurotroneDynamicToolCompletionIds.add("call-note");
   const releasedAfter: string[] = [];
   for (const name of order) {
-    harness.pendingODynamicToolCompletionIds.delete(results[name].call.callId);
+    harness.pendingAurotroneDynamicToolCompletionIds.delete(results[name].call.callId);
     harness.controller.recordDynamicToolResult(results[name] as never);
     harness.controller.scheduleTerminalDynamicToolReleaseCheck();
     await yieldImmediate();
@@ -374,10 +374,10 @@ describe("Codex batch release after a tool-authored final reply", () => {
     async ({ first, status, exitCode }) => {
       const harness = createTerminalReleaseHarness();
       await harness.observeResponse(["native", "reply"]);
-      harness.pendingODynamicToolCompletionIds.add("reply");
+      harness.pendingAurotroneDynamicToolCompletionIds.add("reply");
       await harness.notifyNativeItem("item/started", "inProgress");
       const completeReply = () => {
-        harness.pendingODynamicToolCompletionIds.delete("reply");
+        harness.pendingAurotroneDynamicToolCompletionIds.delete("reply");
         harness.controller.recordDynamicToolResult(
           dynamicToolResult("reply", {
             success: true,
@@ -429,12 +429,12 @@ describe("Codex batch release after a tool-authored final reply", () => {
     await using harness = createTerminalReleaseHarness();
     await harness.observeResponse(sameBatch ? ["native", "reply"] : ["native"]);
     if (sameBatch) {
-      harness.pendingODynamicToolCompletionIds.add("reply");
+      harness.pendingAurotroneDynamicToolCompletionIds.add("reply");
     }
     await harness.notifyNativeItem("item/started", "inProgress");
     await harness.notifyNativeItem("item/completed", "failed", 1);
     await yieldImmediate();
-    harness.pendingODynamicToolCompletionIds.delete("reply");
+    harness.pendingAurotroneDynamicToolCompletionIds.delete("reply");
     if (!sameBatch) {
       await harness.observeResponse(["reply"]);
     }
@@ -459,7 +459,7 @@ describe("Codex batch release after a tool-authored final reply", () => {
   it("commits all final replies together after every sibling settles", async () => {
     const harness = createTerminalReleaseHarness();
     await harness.observeResponse(["first", "second"]);
-    harness.pendingODynamicToolCompletionIds.add("second");
+    harness.pendingAurotroneDynamicToolCompletionIds.add("second");
     try {
       harness.controller.recordDynamicToolResult(
         dynamicToolResult("first", {
@@ -471,7 +471,7 @@ describe("Codex batch release after a tool-authored final reply", () => {
       await yieldImmediate();
       expect(harness.sourceReplies).toEqual([]);
       expect(harness.request).not.toHaveBeenCalled();
-      harness.pendingODynamicToolCompletionIds.delete("second");
+      harness.pendingAurotroneDynamicToolCompletionIds.delete("second");
       harness.controller.recordDynamicToolResult(
         dynamicToolResult("second", {
           success: true,
@@ -631,11 +631,11 @@ describe("Codex authored model response boundary", () => {
         await yieldImmediate();
       }
       expectUnreleased(h);
-      h.pendingODynamicToolCompletionIds.add("reply");
+      h.pendingAurotroneDynamicToolCompletionIds.add("reply");
       h.controller.scheduleTerminalDynamicToolReleaseCheck();
       await yieldImmediate();
       expect(h.state.completed).toBe(false);
-      h.pendingODynamicToolCompletionIds.delete("reply");
+      h.pendingAurotroneDynamicToolCompletionIds.delete("reply");
       h.controller.recordDynamicToolResult(authored("reply"));
       await yieldImmediate();
       expect(h.sourceReplies.map((reply) => reply.text)).toEqual(["reply"]);

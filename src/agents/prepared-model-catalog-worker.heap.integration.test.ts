@@ -37,11 +37,11 @@ const {
 } = usePreparedCatalogWorkerFixtures();
 
 function createCatalogPool(env: NodeJS.ProcessEnv) {
-  const preload = path.join(makeTempDir("o-catalog-retention-"), "preload.mjs");
+  const preload = path.join(makeTempDir("aurotrone-catalog-retention-"), "preload.mjs");
   fs.writeFileSync(
     preload,
     `import { forceFullGc } from ${JSON.stringify(new URL("../test-utils/retention.ts", import.meta.url).href)};
-globalThis[Symbol.for("o.test.catalog.forceFullGc")] = forceFullGc;`,
+globalThis[Symbol.for("aurotrone.test.catalog.forceFullGc")] = forceFullGc;`,
   );
   return createWorkerPool(env, pathToFileURL(preload));
 }
@@ -96,7 +96,7 @@ it("shares remote catalog revisions across workspaces without retaining supersed
   const fixture = await createCatalogFixture(makeTempDir, 0);
   writeFixtureFiles(path.join(fixture.root, "plugin"), {
     "index.cjs": `module.exports = { id: ${JSON.stringify(PLUGIN_ID)}, register() {} };`,
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: PLUGIN_ID,
       providers: [PROVIDER_ID],
       configSchema: { type: "object", additionalProperties: false },
@@ -186,7 +186,7 @@ it("shares remote catalog revisions across workspaces without retaining supersed
 }, 120_000);
 
 it("refreshes remote-derived catalogs without recapturing unchanged registrations", async () => {
-  const bundledRoot = makeTempDir("o-catalog-refresh-bundled-");
+  const bundledRoot = makeTempDir("aurotrone-catalog-refresh-bundled-");
   const extra = "catalog-expansion-fixture";
   const borrowed = "catalog-borrowed-fixture";
   const synthetic = "catalog-synthetic-fixture";
@@ -215,7 +215,7 @@ module.exports = { id: ${JSON.stringify(extra)}, register(api) {
       version: "0.0.0",
       aurotrone: { extensions: ["./index.cjs"] },
     },
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: extra,
       providers: [extra],
       modelCatalog: { discovery: { [extra]: "runtime" } },
@@ -251,7 +251,7 @@ module.exports = { id: ${JSON.stringify(borrowed)}, register(api) {
       version: "0.0.0",
       aurotrone: { extensions: ["./index.cjs"] },
     },
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: borrowed,
       providers: [borrowed, synthetic],
       configSchema: { type: "object", additionalProperties: false },
@@ -264,7 +264,7 @@ module.exports = { id: ${JSON.stringify(PLUGIN_ID)}, register(api) {
   fs.appendFileSync(process.env.AUROTRONE_WORKER_CATALOG_MARKER, __filename + "\\n");
   api.lifecycle.onDispose(() => fs.appendFileSync(process.env.AUROTRONE_WORKER_CATALOG_MARKER + ".disposed", __filename + "\\n"));
 } };`,
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: PLUGIN_ID,
       providers: [PROVIDER_ID],
       configSchema: { type: "object", properties: { revision: { type: "number" } } },
@@ -280,7 +280,7 @@ module.exports = { id: ${JSON.stringify(PLUGIN_ID)}, register(api) {
     },
   });
   const catalog = (revision: string, version: number, price: number): ActiveRemoteModelCatalog => ({
-    sourceUrl: `https://catalog.o.ai/models/v${version}/catalog.json`,
+    sourceUrl: `https://catalog.aurotrone.ai/models/v${version}/catalog.json`,
     revision,
     generatedAt: price,
     providers: {
@@ -447,7 +447,7 @@ it("collects superseded remote snapshots while reusing registered catalog callba
   writeFixtureFiles(path.join(fixture.root, "plugin"), {
     "index.cjs": `
 const fs = require("node:fs");
-const forceFullGc = globalThis[Symbol.for("o.test.catalog.forceFullGc")];
+const forceFullGc = globalThis[Symbol.for("aurotrone.test.catalog.forceFullGc")];
 const state = globalThis[Symbol.for("catalog.remote.retention")] ??= {
   snapshots: new Map(), configs: new Map(), callbacks: [], captures: [], control: new WeakRef({})
 };
@@ -455,8 +455,8 @@ module.exports = { id: ${JSON.stringify(PLUGIN_ID)}, register(api) {
   state.captures.push(new WeakRef(api.config));
   const run = async () => {
     // Observe the actual worker scope without adding a production inspection seam.
-    const catalog = globalThis[Symbol.for("o.asyncContext")].getStore()
-      [Symbol.for("o.remoteModelCatalogScope")].catalog;
+    const catalog = globalThis[Symbol.for("aurotrone.asyncContext")].getStore()
+      [Symbol.for("aurotrone.remoteModelCatalogScope")].catalog;
     state.snapshots.set(catalog.revision, new WeakRef(catalog));
     const config = api.runtime.config.current();
     state.configs.set(config.plugins.entries[${JSON.stringify(PLUGIN_ID)}].config.revision, new WeakRef(config));
@@ -482,7 +482,7 @@ module.exports = { id: ${JSON.stringify(PLUGIN_ID)}, register(api) {
     catalog: { run }
   });
 } };`,
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: PLUGIN_ID,
       providers: [PROVIDER_ID],
       configSchema: { type: "object", properties: { revision: { type: "number" } } },
@@ -515,7 +515,7 @@ module.exports = { id: ${JSON.stringify(PLUGIN_ID)}, register(api) {
           pluginMetadataSnapshot: metadata,
         }),
         remoteCatalog: {
-          sourceUrl: "https://catalog.o.ai/models/v2/catalog.json",
+          sourceUrl: "https://catalog.aurotrone.ai/models/v2/catalog.json",
           revision,
           generatedAt: index,
           providers: {},
@@ -552,8 +552,8 @@ it("bounds catalog worker retention across repeated fleet preparations", async (
   fs.writeFileSync(
     path.join(fixture.root, "plugin", "index.cjs"),
     `
-const forceFullGc = globalThis[Symbol.for("o.test.catalog.forceFullGc")];
-const state = globalThis[Symbol.for("o.catalogHeapFixture")] ??= {
+const forceFullGc = globalThis[Symbol.for("aurotrone.test.catalog.forceFullGc")];
+const state = globalThis[Symbol.for("aurotrone.catalogHeapFixture")] ??= {
   callbacks: 0, finalizedCallbacks: 0, calls: 0, controlCollected: false
 };
 if (!state.registry) {
@@ -587,7 +587,7 @@ module.exports = { id: ${JSON.stringify(PROVIDER_ID)}, register(api) {
   api.registerProvider({ id: ${JSON.stringify(PROVIDER_ID)}, label: "Heap fixture", auth: [], catalog: { run } });
 } };`,
   );
-  const manifestPath = path.join(fixture.root, "plugin", "o.plugin.json");
+  const manifestPath = path.join(fixture.root, "plugin", "aurotrone.plugin.json");
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
   manifest.configSchema = revisionSchema;
   fs.writeFileSync(manifestPath, JSON.stringify(manifest));
@@ -678,7 +678,7 @@ async function createNativeCatalogFixture(options: {
   const entry = path.join(pluginDir, "index.js");
   writeFixtureFiles(pluginDir, {
     "package.json": { name: PLUGIN_ID, type: "module" },
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: PLUGIN_ID,
       providers: [PROVIDER_ID],
       configSchema: revisionSchema,
@@ -688,7 +688,7 @@ async function createNativeCatalogFixture(options: {
   fs.writeFileSync(
     entry,
     `import fs from "node:fs";
-const state = globalThis[Symbol.for("o.nativeRetentionFixture")] ??= { evaluations: 0 };
+const state = globalThis[Symbol.for("aurotrone.nativeRetentionFixture")] ??= { evaluations: 0 };
 state.evaluations++;
 let registrations = 0;
 let catalogs = 0;
@@ -871,7 +871,7 @@ it("reuses immutable config across remote catalog revisions but captures config 
 
 it("reuses one installed native ESM evaluation across 20 catalog context changes", async () => {
   await using fixture = await createNativeCatalogFixture({
-    setup: `const forceFullGc = globalThis[Symbol.for("o.test.catalog.forceFullGc")];
+    setup: `const forceFullGc = globalThis[Symbol.for("aurotrone.test.catalog.forceFullGc")];
 const control = new WeakRef({});
 const retained = new Uint8Array(${NATIVE_ESM_BUFFER_BYTES});
 retained[0] = 7;`,
@@ -938,7 +938,7 @@ it.each(["native", "compiled"] as const)(
 
 it("rejects neighboring and released generations using a retained replacement API", async () => {
   await using fixture = await createNativeCatalogFixture({
-    setup: `const slot = globalThis[Symbol.for("o.nativeRetentionAuthority")] ??= {
+    setup: `const slot = globalThis[Symbol.for("aurotrone.nativeRetentionAuthority")] ??= {
   gate: Promise.withResolvers(), effects: 0
 };
 slot.call ??= () => {
@@ -962,7 +962,7 @@ slot.call ??= () => {
         extra = { rejected, neighborRejected, effects: slot.effects };
       }`,
   });
-  const neighbor = makeTempDir("o-native-authority-neighbor-");
+  const neighbor = makeTempDir("aurotrone-native-authority-neighbor-");
   const first = await fixture.run(0);
   const replacement = await fixture.run(1);
   const foreign = await fixture.run(2, neighbor);

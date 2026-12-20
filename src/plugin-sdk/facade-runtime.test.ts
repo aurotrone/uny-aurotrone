@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata.test-support.js";
 import { resolveInstalledPluginIndexPolicyHash } from "../plugins/installed-plugin-index-policy.js";
 import { createEmptyPluginMetadataSnapshot } from "../plugins/plugin-metadata-empty.test-support.js";
@@ -69,10 +69,10 @@ afterEach(() => {
 });
 
 it("keeps bundled browser SDK surfaces process-stable across plugin metadata generations", async () => {
-  const dir = createTrustedBundledFixtureRoot("o-browser-generation-");
+  const dir = createTrustedBundledFixtureRoot("aurotrone-browser-generation-");
   const pluginDir = writeFacadeFiles(path.join(dir, "browser"), {
     "package.json": { type: "commonjs" },
-    "o.plugin.json": { id: "browser", enabledByDefault: true },
+    "aurotrone.plugin.json": { id: "browser", enabledByDefault: true },
   });
   setRuntimeConfigSnapshot({});
   testing.setFacadeActivationCheckRuntimeForTest(facadeActivationRuntime);
@@ -106,7 +106,7 @@ it("keeps bundled browser SDK surfaces process-stable across plugin metadata gen
 });
 
 it("does not reuse enabled facade locations when bundled plugins are disabled", () => {
-  const dir = createBundledPluginDir("o-facade-location-disabled-", "enabled");
+  const dir = createBundledPluginDir("aurotrone-facade-location-disabled-", "enabled");
   expect(testing.resolveFacadeModuleLocation(demoParams)).toEqual({
     ...location(dir),
     origin: "bundled",
@@ -123,7 +123,7 @@ it("does not reuse enabled facade locations when bundled plugins are disabled", 
 it("does not reuse installed facade locations across custom environment profiles", () => {
   const profiles = ["a", "b"].map((id): NodeJS.ProcessEnv => ({
     AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
-    AUROTRONE_STATE_DIR: path.join(path.sep, `o-facade-profile-${id}`),
+    AUROTRONE_STATE_DIR: path.join(path.sep, `aurotrone-facade-profile-${id}`),
   }));
   const resolveRegistryPluginModuleLocation = vi.fn(({ env }: { env?: NodeJS.ProcessEnv }) => {
     const stateDir = env?.AUROTRONE_STATE_DIR;
@@ -147,7 +147,7 @@ it("does not reuse installed facade locations across custom environment profiles
 });
 
 it("memoizes missing facade locations until the plugin lifecycle clears", () => {
-  const dir = createTrustedBundledFixtureRoot("o-facade-location-retry-");
+  const dir = createTrustedBundledFixtureRoot("aurotrone-facade-location-retry-");
   let registryProbes = 0;
   testing.setFacadeActivationCheckRuntimeForTest({
     resolveRegistryPluginModuleLocation: () => {
@@ -177,7 +177,7 @@ it("memoizes missing facade locations until the plugin lifecycle clears", () => 
 });
 
 it("back-fills the sentinel before post-load facade tracking re-enters", () => {
-  const dir = createBundledPluginDir("o-facade-post-load-", "post-load-ok");
+  const dir = createBundledPluginDir("aurotrone-facade-post-load-", "post-load-ok");
   const moduleLocation = location(dir);
   const reentryMarkers: Array<string | undefined> = [];
   const loader = vi.fn(() => ({ marker: "post-load-ok" }));
@@ -204,10 +204,10 @@ it("back-fills the sentinel before post-load facade tracking re-enters", () => {
 });
 
 it("loads a disabled-by-default facade only while it is explicitly enabled", () => {
-  const dir = createTrustedBundledFixtureRoot("o-facade-runtime-enabled-");
+  const dir = createTrustedBundledFixtureRoot("aurotrone-facade-runtime-enabled-");
   writeFacadeFiles(path.join(dir, "fixture"), {
     "package.json": { type: "commonjs" },
-    "o.plugin.json": { id: "fixture", enabledByDefault: false },
+    "aurotrone.plugin.json": { id: "fixture", enabledByDefault: false },
     "runtime-api.js": 'exports.marker = "runtime-api-enabled";',
   });
   testing.setFacadeActivationCheckRuntimeForTest(facadeActivationRuntime);
@@ -231,7 +231,7 @@ it("loads a disabled-by-default facade only while it is explicitly enabled", () 
 });
 
 it("rejects hardlinked artifacts under installed plugin roots", () => {
-  const installedDir = createTempDirSync("o-facade-hardlink-");
+  const installedDir = createTempDirSync("aurotrone-facade-hardlink-");
   const originalPath = path.join(installedDir, "original.js");
   fs.writeFileSync(originalPath, 'export const marker = "hardlinked";\n', "utf8");
   const artifactPath = path.join(installedDir, "runtime-api.js");
@@ -246,7 +246,7 @@ it("rejects hardlinked artifacts under installed plugin roots", () => {
 });
 
 it("resolves a globally-installed plugin whose rootDir basename matches the dirName", () => {
-  const lineDir = path.join(createTempDirSync("o-facade-global-line-"), "line");
+  const lineDir = path.join(createTempDirSync("aurotrone-facade-global-line-"), "line");
   writeFacadeFiles(lineDir, {
     "runtime-api.js": 'export const marker = "global-line";',
   });
@@ -282,7 +282,7 @@ it.each([
 );
 
 it("validates current snapshot against facade boundary config and ignores on mismatch", () => {
-  const dir = createTempDirSync("o-facade-snapshot-validate-");
+  const dir = createTempDirSync("aurotrone-facade-snapshot-validate-");
   writeFacadeFiles(path.join(dir, "demo"), {
     "runtime-api.js": 'export const marker = "snapshot-validate";',
   });
@@ -296,7 +296,7 @@ it("validates current snapshot against facade boundary config and ignores on mis
         demo: { enabled: true },
       },
     },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   const matchedSnapshot = createEmptyPluginMetadataSnapshot();
   matchedSnapshot.policyHash = resolveInstalledPluginIndexPolicyHash(configWithPaths);
   matchedSnapshot.index.policyHash = matchedSnapshot.policyHash;

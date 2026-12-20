@@ -39,7 +39,7 @@ function createTool(name: string, execute: AnyAgentTool["execute"]): AnyAgentToo
 const ok = () => ({ content: [{ type: "text" as const, text: "ok" }], details: undefined });
 const fulfilledText = (text: unknown) => ({ status: "fulfilled", value: { content: [{ text }] } });
 async function tempDir() {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "o-skills-policy-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-skills-policy-"));
   tempPaths.push(dir);
   return dir;
 }
@@ -69,7 +69,7 @@ it("keeps draft-review skill reads gated without changing source bytes", async (
   await fs.writeFile(storeFile, store);
   const execute = vi.fn(async () => ok());
   enableSkills();
-  hoisted.createOCodingToolsMock.mockReturnValue(
+  hoisted.createAurotroneCodingToolsMock.mockReturnValue(
     ["skill_workshop", "message", "read"].map((name) => createTool(name, execute)),
   );
   const session = resolveInternalSessionEffectsIdentity({
@@ -111,7 +111,7 @@ it("keeps draft-review skill reads gated without changing source bytes", async (
 });
 it("denies Code Mode skill listing outside the execution allowlist", async () => {
   enableSkills();
-  hoisted.createOCodingToolsMock.mockImplementation((options) =>
+  hoisted.createAurotroneCodingToolsMock.mockImplementation((options) =>
     createInstalledSkillTools(options?.installedSkills ?? []),
   );
   let result: unknown;
@@ -137,7 +137,7 @@ it("denies Code Mode skill listing outside the execution allowlist", async () =>
 it("gates catalog-hidden tools during review while skill_workshop stays callable", async () => {
   const sessionManager = SessionManager.inMemory();
   const executed: string[] = [];
-  hoisted.createOCodingToolsMock.mockImplementation((options) => {
+  hoisted.createAurotroneCodingToolsMock.mockImplementation((options) => {
     return [
       ...createToolSearchTools({
         config: options?.config,
@@ -205,7 +205,7 @@ it.each([
     native.prepareBeforeToolCallParams = prepare;
     const source = wrapToolWithBeforeToolCallHook(native);
     expect(getInternalToolExecutionPreparer(source)).toBeDefined();
-    hoisted.createOCodingToolsMock.mockReturnValue([source]);
+    hoisted.createAurotroneCodingToolsMock.mockReturnValue([source]);
     const outcomes: Extract<AgentEvent, { type: "tool_execution_end" }>[] = [];
     const call = {
       type: "toolCall" as const,

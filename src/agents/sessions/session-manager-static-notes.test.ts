@@ -30,21 +30,21 @@ import { resetSecretRedactionRegistryForTest } from "../../logging/secret-redact
 import { SessionManager as Sdk } from "../../plugin-sdk/agent-sessions.js";
 import * as asyncWork from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import * as agentResources from "../../state/o-agent-db-resources.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db.js";
-import * as writeAdmission from "../../state/o-agent-write-admission.js";
-import * as stateResources from "../../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import * as agentResources from "../../state/aurotrone-agent-db-resources.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
+import * as writeAdmission from "../../state/aurotrone-agent-write-admission.js";
+import * as stateResources from "../../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import type { BashExecutionMessage, CustomMessage } from "./messages.js";
 import { appendSessionTranscriptNote as appendNote } from "./session-manager-write-admission.js";
 import { SessionManager } from "./session-manager.js";
 
-async function linkExternalStore(state: OTestState, link: string) {
+async function linkExternalStore(state: AurotroneTestState, link: string) {
   const external = state.path("external.sqlite");
   await upsertSessionEntryCore(
     { agentId: "main", sessionKey: "agent:main:other", storePath: external },
@@ -54,7 +54,7 @@ async function linkExternalStore(state: OTestState, link: string) {
 }
 
 async function createTarget(
-  state: OTestState,
+  state: AurotroneTestState,
   sessionId: string,
   sessionKey = sessionId,
   revision = false,
@@ -63,7 +63,7 @@ async function createTarget(
     agentId: "main",
     sessionId,
     sessionKey: `agent:main:${sessionKey}`,
-    storePath: path.join(state.agentDir("main"), "o-agent.sqlite"),
+    storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
     env: { AUROTRONE_STATE_DIR: state.stateDir },
   };
   await upsertSessionEntryCore(target, {
@@ -77,7 +77,7 @@ async function createTarget(
 function makeNote(
   content: string,
   timestamp = 1,
-  customType = "o.system-note",
+  customType = "aurotrone.system-note",
 ): CustomMessage {
   return { role: "custom", customType, content, display: true, timestamp };
 }
@@ -96,9 +96,9 @@ function settled<T>(pending: Promise<T>, onSettled = () => {}): Promise<PromiseS
 }
 
 function watchAdmission(onAdmission: (path: string | undefined, reentrant?: boolean) => void) {
-  const admit = writeAdmission.runOAgentWriteAdmission;
+  const admit = writeAdmission.runAurotroneAgentWriteAdmission;
   return vi
-    .spyOn(writeAdmission, "runOAgentWriteAdmission")
+    .spyOn(writeAdmission, "runAurotroneAgentWriteAdmission")
     .mockImplementation(<T>(...args: Parameters<typeof admit<T>>) => {
       const pending = admit<T>(...args);
       onAdmission(args[0].path, args[2]);
@@ -119,7 +119,7 @@ const cases: Array<Message | CustomMessage | BashExecutionMessage> = [
   },
 ];
 it.each(cases)("returns a synchronous ID with immediately persisted $role content", (message) =>
-  withOTestState({ label: "sdk-static-append-contract" }, async (state) => {
+  withAurotroneTestState({ label: "sdk-static-append-contract" }, async (state) => {
     const target = await createTarget(state, "sdk-static");
     const id: string = Sdk.appendMessageToTranscript(target, message);
     try {
@@ -136,7 +136,7 @@ it.each(cases)("returns a synchronous ID with immediately persisted $role conten
 );
 
 it("awaits direct static writes while preserving keyed custom replay and admitted user custody", () =>
-  withOTestState({ label: "sdk-static-async-parity" }, async (state) => {
+  withAurotroneTestState({ label: "sdk-static-async-parity" }, async (state) => {
     const target = await createTarget(state, "sdk-static-parity");
     const custom = {
       ...makeNote("Synthetic keyed SDK note", 1, "sdk-keyed-note"),
@@ -185,7 +185,7 @@ it("awaits direct static writes while preserving keyed custom replay and admitte
   }));
 
 it("keeps incognito instance and static async appends in invocation order", () =>
-  withOTestState({ label: "sdk-static-incognito-fifo" }, async (state) => {
+  withAurotroneTestState({ label: "sdk-static-incognito-fifo" }, async (state) => {
     const scope = {
       agentId: "main",
       sessionKey: "agent:main:dashboard:incognito-static-order",
@@ -223,7 +223,7 @@ it("keeps incognito instance and static async appends in invocation order", () =
 it.each(["agent", "shared-state"] as const)(
   "retains pre-import append custody through canonical %s close",
   (owner) =>
-    withOTestState({ label: "static-note-pre-import-close" }, async (state) => {
+    withAurotroneTestState({ label: "static-note-pre-import-close" }, async (state) => {
       const target = await createTarget(state, "closing-note", "closing-note", true);
       SessionManager.open(target).appendMessage(makeUserMessage("seed", 1));
       await waitForSessionTranscriptProjection(target);
@@ -243,13 +243,13 @@ it.each(["agent", "shared-state"] as const)(
           },
         };
       };
-      const registerAgent = agentResources.registerOAgentDatabaseAsyncResource;
+      const registerAgent = agentResources.registerAurotroneAgentDatabaseAsyncResource;
       const agentSpy = vi
-        .spyOn(agentResources, "registerOAgentDatabaseAsyncResource")
+        .spyOn(agentResources, "registerAurotroneAgentDatabaseAsyncResource")
         .mockImplementation((resource) => registerAgent(watchRevoke(resource)));
-      const registerState = stateResources.registerOStateDatabaseAsyncResource;
+      const registerState = stateResources.registerAurotroneStateDatabaseAsyncResource;
       const stateSpy = vi
-        .spyOn(stateResources, "registerOStateDatabaseAsyncResource")
+        .spyOn(stateResources, "registerAurotroneStateDatabaseAsyncResource")
         .mockImplementation((resource) => {
           const early = collectEarlyResources;
           return registerState({
@@ -280,9 +280,9 @@ it.each(["agent", "shared-state"] as const)(
         await awaitGate(enteredGate.entered, append, "Pre-import gate bypassed");
         const close =
           owner === "agent"
-            ? closeOAgentDatabaseByPathAsync(target.storePath)
-            : stateResources.closeOStateDatabaseByPathAsync(
-                resolveOStateSqlitePath(target.env),
+            ? closeAurotroneAgentDatabaseByPathAsync(target.storePath)
+            : stateResources.closeAurotroneStateDatabaseByPathAsync(
+                resolveAurotroneStateSqlitePath(target.env),
               );
         closing = settled(close, () => {
           closeCompleted = true;
@@ -322,7 +322,7 @@ it.each(["agent", "shared-state"] as const)(
 it.each(["canonical", "custom-family"] as const)(
   "keeps invocation order while the first %s target preparation waits",
   (layout) =>
-    withOTestState({ label: "static-note-preparation-order" }, async (state) => {
+    withAurotroneTestState({ label: "static-note-preparation-order" }, async (state) => {
       const agentId = layout === "custom-family" ? "worker" : "main";
       const target = {
         agentId,
@@ -330,7 +330,7 @@ it.each(["canonical", "custom-family"] as const)(
         sessionKey: `agent:${agentId}:ordered-notes`,
         storePath:
           layout === "canonical"
-            ? path.join(state.agentDir("main"), "o-agent.sqlite")
+            ? path.join(state.agentDir("main"), "aurotrone-agent.sqlite")
             : state.path("shared.json"),
       };
       if (layout === "custom-family") {
@@ -382,7 +382,7 @@ it.each(["canonical", "custom-family"] as const)(
 );
 
 it("refuses a replaced custom family after awaited note preparation", () =>
-  withOTestState({ label: "static-note-family-replacement" }, async (state) => {
+  withAurotroneTestState({ label: "static-note-family-replacement" }, async (state) => {
     const original = state.path("original");
     const replacement = state.path("replacement");
     const alias = state.path("selected");
@@ -420,7 +420,7 @@ it("refuses a replaced custom family after awaited note preparation", () =>
   }));
 
 it("captures static note inputs before waiting and retains FIFO custody through idempotent replay", () =>
-  withOTestState({ label: "static-note-capture" }, async (state) => {
+  withAurotroneTestState({ label: "static-note-capture" }, async (state) => {
     const target = await createTarget(state, "original", "static-original", true);
     const originalTarget = structuredClone(target);
     const replacement = await createTarget(state, "other", "static-other", true);
@@ -539,7 +539,7 @@ it("captures static note inputs before waiting and retains FIFO custody through 
 it.each(["registry", "pattern"] as const)(
   "preserves a static note when %s logging redaction changes before commit",
   (policy) =>
-    withOTestState({ label: "static-note-redaction" }, async (state) => {
+    withAurotroneTestState({ label: "static-note-redaction" }, async (state) => {
       const target = await createTarget(state, "redaction", "static-redaction", true);
       SessionManager.open(target).appendMessage(makeUserMessage("Retained prefix", 1));
       await waitForSessionTranscriptProjection(target);

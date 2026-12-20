@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { isPluginInPackageBundledRoots } from "../plugins/bundled-dir.js";
 import { discoverConfiguredPluginLoadPaths } from "../plugins/discovery.js";
@@ -9,7 +9,7 @@ import { inspectPluginSourceDependenciesAsync } from "../plugins/plugin-generati
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { resolvePathViaExistingAncestorSync } from "./boundary-path.js";
 import { ignoreMissingPath as ignoreMissingUpdateCandidateFile } from "./errno.js";
-import { resolveOPackageRootSync } from "./o-root.js";
+import { resolveAurotronePackageRootSync } from "./aurotrone-root.js";
 import { isPathInside } from "./path-guards.js";
 import {
   resolveUpdateCandidatePluginPath,
@@ -28,7 +28,7 @@ import { resolveUpdateRehearsalRoot } from "./update-rehearsal-paths.js";
 import { UPDATE_RUN_DIAGNOSTIC_LIMIT, UPDATE_RUN_TEXT_LIMIT } from "./update-run-limits.js";
 
 export async function completeUpdateCandidatePluginRehearsal(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   candidateRoot?: string;
   installRecords?: Record<string, PluginInstallRecord>;
@@ -73,7 +73,7 @@ export async function completeUpdateCandidatePluginRehearsal(params: {
     return { copiedFiles: 0, warnings };
   }
   const candidateRoot =
-    params.candidateRoot ?? resolveOPackageRootSync({ moduleUrl: import.meta.url });
+    params.candidateRoot ?? resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
   if (!candidateRoot) {
     throw new Error("Cannot locate the staged Aurotrone installation for plugin setup");
   }

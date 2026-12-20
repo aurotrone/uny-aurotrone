@@ -49,7 +49,7 @@ it("admits the canonical model-account profile, then Refresh updates its label a
   await waitForSolid(() =>
     expect(page.querySelector(".profile-auth-account-picker")).not.toBeNull(),
   );
-  const accounts = page.querySelector("o-model-accounts");
+  const accounts = page.querySelector("aurotrone-model-accounts");
   expect(request).toHaveBeenCalledWith("users.listModelAccounts", { profileId: profile.id });
   const account = accounts?.querySelector(".profile-auth-account-picker");
   accounts?.querySelector<HTMLButtonElement>(".profile-auth-add-account")?.click();

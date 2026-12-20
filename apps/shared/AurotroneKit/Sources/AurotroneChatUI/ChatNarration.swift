@@ -9,7 +9,7 @@ struct ChatNarration {
         let eventID: String
         let followingCallID: String?
         let sequence: Int?
-        let message: OChatMessage
+        let message: AurotroneChatMessage
     }
 
     private var segments: [Segment] = []
@@ -19,7 +19,7 @@ struct ChatNarration {
     }
 
     @discardableResult
-    mutating func receive(_ event: OAgentEventPayload, history: [OChatMessage]) -> Bool {
+    mutating func receive(_ event: AurotroneAgentEventPayload, history: [AurotroneChatMessage]) -> Bool {
         let text = (event.data["progressText"]?.value as? String ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         let phase = event.data["phase"]?.value as? String
@@ -38,7 +38,7 @@ struct ChatNarration {
         let previous = index.map { self.segments[$0] }
         if let sequence = event.seq, let previousSequence = previous?.sequence,
            sequence <= previousSequence { return false }
-        let message = OChatMessage(
+        let message = AurotroneChatMessage(
             id: previous?.message.id ?? UUID(),
             role: "assistant",
             content: [.init(type: "text", text: text, mimeType: nil, fileName: nil, content: nil)],
@@ -65,8 +65,8 @@ struct ChatNarration {
         return true
     }
 
-    mutating func appendCLICommentary(_ text: String, before tool: OChatPendingToolCall, runID: String) {
-        let message = OChatMessage(
+    mutating func appendCLICommentary(_ text: String, before tool: AurotroneChatPendingToolCall, runID: String) {
+        let message = AurotroneChatMessage(
             role: "assistant",
             content: [.init(type: "text", text: text)],
             timestamp: tool.startedAt,
@@ -76,7 +76,7 @@ struct ChatNarration {
             runID: runID, itemID: nil, eventID: tool.id, followingCallID: tool.id, sequence: nil, message: message))
     }
 
-    func projecting(_ messages: [OChatMessage]) -> [OChatMessage] {
+    func projecting(_ messages: [AurotroneChatMessage]) -> [AurotroneChatMessage] {
         var result = messages
         var currentRunID: String?
         var start = result.startIndex
@@ -103,8 +103,8 @@ struct ChatNarration {
     }
 
     mutating func reconcile(
-        _ messages: [OChatMessage],
-        settled: Bool) -> (messages: [OChatMessage], changed: Bool)
+        _ messages: [AurotroneChatMessage],
+        settled: Bool) -> (messages: [AurotroneChatMessage], changed: Bool)
     {
         var messages = messages
         let previousCount = self.segments.count
@@ -138,7 +138,7 @@ struct ChatNarration {
     }
 }
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     /// The CLI streams one cumulative assistant item across tool calls. Only its unsealed
     /// suffix belongs in the trailing bubble; a terminal replacement starts its own text.
     func updateCLIAssistantText(_ text: String, runID: String) {
@@ -158,7 +158,7 @@ extension OChatViewModel {
         self.updateStreamingAssistantText(suffix.isEmpty ? nil : suffix, runID: runID)
     }
 
-    func sealCLIAssistantText(before tool: OChatPendingToolCall) {
+    func sealCLIAssistantText(before tool: AurotroneChatPendingToolCall) {
         guard var source = self.cliAssistantStream, source.runID == tool.runID,
               self.streamingAssistantRunID == source.runID, let text = self.streamingAssistantText
         else { return }
@@ -170,7 +170,7 @@ extension OChatViewModel {
         self.updateStreamingAssistantText(nil)
     }
 
-    func handleAgentNarration(_ event: OAgentEventPayload) {
+    func handleAgentNarration(_ event: AurotroneAgentEventPayload) {
         guard event.stream == "item", event.data["kind"]?.value as? String == "preamble",
               self.ownsLiveTelemetryRun(event.runId)
         else { return }
@@ -182,7 +182,7 @@ extension OChatViewModel {
     }
 }
 
-extension OChatMessage {
+extension AurotroneChatMessage {
     /// Text blocks as sent, without Markdown parsing, for comparing transcript and streaming sources.
     var rawText: String {
         self.content.compactMap {

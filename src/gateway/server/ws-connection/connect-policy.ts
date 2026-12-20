@@ -16,7 +16,7 @@ export function isPersonalCredentialUi(state: {
     state.isWebchat ||
     (state.isNativeAppUi &&
       state.authResult.method === "trusted-proxy" &&
-      !state.authResult.oId &&
+      !state.authResult.aurotroneId &&
       !state.authResult.delegation),
   );
 }

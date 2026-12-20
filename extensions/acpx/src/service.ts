@@ -2,17 +2,17 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import path from "node:path";
-import { createAgentRegistry, createFileSessionStore } from "@aurotrone/acpx-cli/runtime";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { finiteSecondsToTimerSafeMilliseconds } from "o/plugin-sdk/number-runtime";
+import { createAgentRegistry, createFileSessionStore } from "acpx/runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { finiteSecondsToTimerSafeMilliseconds } from "aurotrone/plugin-sdk/number-runtime";
 import type {
   OpenKeyedStoreOptions,
   PluginStateKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
-import { resolveSessionMaintenanceConfig } from "o/plugin-sdk/session-store-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
-import type { OPluginService, OPluginServiceContext } from "../runtime-api.js";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { resolveSessionMaintenanceConfig } from "aurotrone/plugin-sdk/session-store-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
+import type { AurotronePluginService, AurotronePluginServiceContext } from "../runtime-api.js";
 import { prepareAcpxCodexAuthConfig } from "./codex-auth-bridge.js";
 import { DEFAULT_ACPX_TIMEOUT_SECONDS } from "./config-schema.js";
 import { resolveAcpxPluginConfig, toAcpMcpServers } from "./config.js";
@@ -24,9 +24,9 @@ import {
   type AcpxProcessLeaseStore,
 } from "./process-lease.js";
 import {
-  cleanupOOwnedAcpxPendingLease,
-  cleanupOOwnedAcpxProcessTree,
-  reapStaleOOwnedAcpxOrphans,
+  cleanupAurotroneOwnedAcpxPendingLease,
+  cleanupAurotroneOwnedAcpxProcessTree,
+  reapStaleAurotroneOwnedAcpxOrphans,
 } from "./process-reaper.js";
 import type { CompleteAcpRuntime } from "./runtime-proxy.js";
 import { AcpxRuntime } from "./runtime.js";
@@ -88,7 +88,7 @@ function formatDoctorFailureMessage(report: { message: string; details?: string[
 }
 
 async function measureAcpxStartup<T>(
-  ctx: OPluginServiceContext,
+  ctx: AurotronePluginServiceContext,
   name: string,
   run: () => T | Promise<T>,
 ): Promise<T> {
@@ -136,14 +136,14 @@ async function reapOpenAcpxProcessLeases(params: {
     }
     await params.leaseStore.markState(lease.leaseId, "closing");
     const result = pending
-      ? await cleanupOOwnedAcpxPendingLease({
+      ? await cleanupAurotroneOwnedAcpxPendingLease({
           leaseId: lease.leaseId,
           gatewayInstanceId: lease.gatewayInstanceId,
           wrapperRoot: lease.wrapperRoot,
           wrapperPath: lease.wrapperPath,
           assertCurrent,
         })
-      : await cleanupOOwnedAcpxProcessTree({
+      : await cleanupAurotroneOwnedAcpxProcessTree({
           rootPid: lease.rootPid,
           expectedLeaseId: lease.leaseId,
           expectedGatewayInstanceId: lease.gatewayInstanceId,
@@ -165,7 +165,7 @@ async function reapOpenAcpxProcessLeases(params: {
     );
   }
   for (const wrapperRoot of legacyWrapperRoots) {
-    const legacyResult = await reapStaleOOwnedAcpxOrphans({
+    const legacyResult = await reapStaleAurotroneOwnedAcpxOrphans({
       wrapperRoot,
       assertCurrent,
     });
@@ -176,8 +176,8 @@ async function reapOpenAcpxProcessLeases(params: {
 
 export function createAcpxRuntimeService(
   params: CreateAcpxRuntimeServiceParams,
-): OPluginService & {
-  promote(ctx: OPluginServiceContext, assertCurrent?: () => void): Promise<void>;
+): AurotronePluginService & {
+  promote(ctx: AurotronePluginServiceContext, assertCurrent?: () => void): Promise<void>;
 } {
   let runtime: AcpxRuntimeLike | null = null;
   let recoverProcesses:
@@ -187,7 +187,7 @@ export function createAcpxRuntimeService(
   let pruneOnPromotion: (() => void) | undefined;
   let lifecycleRevision = 0;
 
-  const promote = async (ctx: OPluginServiceContext, assertOwner = params.assertCurrent) => {
+  const promote = async (ctx: AurotronePluginServiceContext, assertOwner = params.assertCurrent) => {
     const recover = recoverProcesses;
     if (!recover) {
       throw new Error("ACPX runtime service is not initialized");
@@ -204,7 +204,7 @@ export function createAcpxRuntimeService(
       const result = await recover(assertCurrent);
       if (result.terminatedPids.length > 0) {
         ctx.logger.info(
-          `reaped ${result.terminatedPids.length} stale O-owned ACPX processes`,
+          `reaped ${result.terminatedPids.length} stale Aurotrone-owned ACPX processes`,
         );
       }
     });
@@ -217,7 +217,7 @@ export function createAcpxRuntimeService(
   return {
     id: "acpx-runtime",
     promote,
-    async start(ctx: OPluginServiceContext): Promise<void> {
+    async start(ctx: AurotronePluginServiceContext): Promise<void> {
       if (process.env.AUROTRONE_SKIP_ACPX_RUNTIME === "1") {
         ctx.logger.info("skipping embedded acpx runtime backend (AUROTRONE_SKIP_ACPX_RUNTIME=1)");
         return;
@@ -309,10 +309,10 @@ export function createAcpxRuntimeService(
           agentProcessEnv: resolveAgentProcessEnv(),
           agentProcessEnvAllow: pluginConfig.agentProcessEnvAllow,
           agentProcessEnvBlock: pluginConfig.agentProcessEnvBlock,
-          oLegacyBareSessionKeys: legacyBareSessionKeys,
-          oGatewayInstanceId: gatewayInstanceId,
-          oProcessLeaseStore: processLeaseStore,
-          oWrapperRoot: wrapperRoot,
+          aurotroneLegacyBareSessionKeys: legacyBareSessionKeys,
+          aurotroneGatewayInstanceId: gatewayInstanceId,
+          aurotroneProcessLeaseStore: processLeaseStore,
+          aurotroneWrapperRoot: wrapperRoot,
           sessionStore,
           agentRegistry: createAgentRegistry({
             overrides: withNativeCliLaunches(pluginConfig.agents),
@@ -320,7 +320,7 @@ export function createAcpxRuntimeService(
           getProbeAgent,
           mcpServers: toAcpMcpServers(pluginConfig.mcpServers),
           pluginToolsMcpBridgeEnabled: pluginConfig.pluginToolsMcpBridge,
-          oToolsMcpBridgeEnabled: pluginConfig.AurotroneToolsMcpBridge,
+          aurotroneToolsMcpBridgeEnabled: pluginConfig.openAuroToolsMcpBridge,
           permissionMode: pluginConfig.permissionMode,
           nonInteractivePermissions: pluginConfig.nonInteractivePermissions,
           elicitationModes: ["form", "url"],
@@ -400,7 +400,7 @@ export function createAcpxRuntimeService(
         ctx.logger.warn(`embedded acpx runtime setup failed: ${formatErrorMessage(err)}`);
       }
     },
-    async stop(_ctx: OPluginServiceContext): Promise<void> {
+    async stop(_ctx: AurotronePluginServiceContext): Promise<void> {
       lifecycleRevision += 1;
       if (runtime) {
         params.backendLifecycle.retract(runtime);

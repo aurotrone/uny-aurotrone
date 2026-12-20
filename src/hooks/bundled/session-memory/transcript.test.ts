@@ -60,9 +60,9 @@ describe("session-memory transcript extraction", () => {
     expect(
       getRecentSessionProjectionFromEvents(
         [
-          message("user", "restricted", { __o: { senderIsOwner: false } }),
+          message("user", "restricted", { __aurotrone: { senderIsOwner: false } }),
           message("assistant", "restricted response"),
-          message("user", "owner", { __o: { senderIsOwner: true } }),
+          message("user", "owner", { __aurotrone: { senderIsOwner: true } }),
           { type: "tool_use", tool: "test" },
           { type: "tool_result", result: "result" },
           message("assistant", "response"),

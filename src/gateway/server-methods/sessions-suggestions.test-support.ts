@@ -2,8 +2,8 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   identifiedClient,
   initializeSessionReadContext,
@@ -29,10 +29,10 @@ export const upsertDefaultSuggestionSession = (
   );
 
 export const withSuggestionState = (
-  run: Parameters<typeof withOTestState>[1],
+  run: Parameters<typeof withAurotroneTestState>[1],
   options: { prepareProfileCatalog?: boolean } = {},
 ) =>
-  withOTestState({ scenario: "minimal", ...options }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal", ...options }, async (state) => {
     setRuntimeConfigSnapshot({});
     await run(state);
   });
@@ -108,6 +108,6 @@ export function registerSessionSuggestionTestLifecycle(mocks: {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
   });
 }

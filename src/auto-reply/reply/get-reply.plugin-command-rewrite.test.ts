@@ -7,8 +7,8 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
-import { loadOPlugins } from "../../plugins/loader.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { loadAurotronePlugins } from "../../plugins/loader.js";
 import { waitForPluginCacheRetirement } from "../../plugins/plugin-cache.js";
 import type { PluginRegistry } from "../../plugins/registry-types.js";
 import {
@@ -16,9 +16,9 @@ import {
   resetPluginRuntimeStateForTest,
 } from "../../plugins/runtime.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { withFullRuntimeReplyConfig } from "./get-reply-fast-path.js";
 import { getReplyFromConfig } from "./get-reply.js";
 import { finalizeInboundContext } from "./inbound-context.js";
@@ -50,7 +50,7 @@ const PLUGIN_SOURCE = `module.exports = { id: "${PLUGIN_ID}", register(api) {
   });
 } };`;
 
-let state: OTestState | undefined;
+let state: AurotroneTestState | undefined;
 let registry: PluginRegistry | undefined;
 
 afterEach(async () => {
@@ -66,8 +66,8 @@ afterEach(async () => {
   vi.clearAllMocks();
 });
 
-async function loadPromptCommandPlugin(): Promise<OConfig> {
-  const fixture = await createOTestState({
+async function loadPromptCommandPlugin(): Promise<AurotroneConfig> {
+  const fixture = await createAurotroneTestState({
     label: "plugin-command-rewrite",
     env: { AUROTRONE_TEST_FAST: "0", AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
   });
@@ -76,7 +76,7 @@ async function loadPromptCommandPlugin(): Promise<OConfig> {
   const pluginFile = path.join(pluginDir, "index.cjs");
   await fs.mkdir(pluginDir, { recursive: true });
   await fs.writeFile(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: PLUGIN_ID,
       configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -101,7 +101,7 @@ async function loadPromptCommandPlugin(): Promise<OConfig> {
   });
   await fixture.writeConfig(cfg);
   setRuntimeConfigSnapshot(cfg);
-  registry = loadOPlugins({
+  registry = loadAurotronePlugins({
     config: cfg,
     workspaceDir: fixture.workspaceDir,
     cache: false,
@@ -111,7 +111,7 @@ async function loadPromptCommandPlugin(): Promise<OConfig> {
   return cfg;
 }
 
-async function send(cfg: OConfig, body: string, sessionKey: string) {
+async function send(cfg: AurotroneConfig, body: string, sessionKey: string) {
   return [
     await getReplyFromConfig(
       finalizeInboundContext({

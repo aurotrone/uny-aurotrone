@@ -1,5 +1,5 @@
 import type { Worker } from "node:worker_threads";
-import type { DocumentExtractionRequest } from "o/plugin-sdk/document-extractor";
+import type { DocumentExtractionRequest } from "aurotrone/plugin-sdk/document-extractor";
 import { afterAll, expect, it, vi } from "vitest";
 import { createPdfFixture } from "./document-extractor.test-support.js";
 

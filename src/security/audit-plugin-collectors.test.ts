@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { shareVitestModuleGraphWithBundledPlugin } from "../plugins/test-helpers/vitest-plugin-host-graph.js";
 import { runSecurityAuditCore } from "./audit.js";
 
-function auditCollectors(config: OConfig, options?: { stateDir: string; envDir: string }) {
+function auditCollectors(config: AurotroneConfig, options?: { stateDir: string; envDir: string }) {
   return runSecurityAuditCore({
     config,
     env: {
@@ -57,7 +57,7 @@ describe("deep security audit plugin collectors", () => {
   });
 
   it("loads installed and workspace collectors from the selected audit profile", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-audit-collector-profiles-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-audit-collector-profiles-"));
     const stateA = path.join(root, "a");
     const stateB = path.join(root, "b");
     try {
@@ -71,7 +71,7 @@ describe("deep security audit plugin collectors", () => {
         const dir = path.join(rootDir, "extensions", id);
         await fs.mkdir(dir, { recursive: true });
         await fs.writeFile(
-          path.join(dir, "o.plugin.json"),
+          path.join(dir, "aurotrone.plugin.json"),
           JSON.stringify({ id, configSchema: { type: "object", additionalProperties: false } }),
         );
         await fs.writeFile(

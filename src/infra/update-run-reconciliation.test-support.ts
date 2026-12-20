@@ -1,4 +1,4 @@
-import { withExistingOStateDatabaseArtifactPreservingReadOnly } from "../state/o-state-db-readonly.js";
+import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnly } from "../state/aurotrone-state-db-readonly.js";
 import { canReconcileUpdateRunCandidates } from "./update-run-read.kernel.js";
 import type { reconcileAbandonedUpdateRunsAsync } from "./update-run-reconciliation.js";
 import { readUpdateRunReconciliationCandidates } from "./update-run-reconciliation.read.js";
@@ -13,7 +13,7 @@ export function reconcileUpdateRunsInNativeKernelForTest(
   };
   assertCurrent();
   const candidates =
-    withExistingOStateDatabaseArtifactPreservingReadOnly(
+    withExistingAurotroneStateDatabaseArtifactPreservingReadOnly(
       ({ db }) => readUpdateRunReconciliationCandidates(db, input),
       options,
     ) ?? [];

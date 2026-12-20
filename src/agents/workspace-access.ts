@@ -4,7 +4,7 @@ import {
   extractErrorCode,
 } from "@aurotrone/normalization-core/error-coercion";
 import type { MemoryWorkspaceFiles } from "../../packages/memory-host-sdk/src/host/workspace-files.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveIdentityPathViaExistingAncestorSync } from "../infra/path-existence.js";
 import {
   isWorkspaceMediaCandidate,
@@ -24,7 +24,7 @@ import type { LocalAttachmentExecutionContext } from "./workspace-attachments.lo
 
 type WorkspaceAttachmentTurn = {
   abortSignal?: AbortSignal;
-  config?: OConfig;
+  config?: AurotroneConfig;
   media?: MediaFact[];
   timeoutMs: number;
   requirePreparation?: boolean;

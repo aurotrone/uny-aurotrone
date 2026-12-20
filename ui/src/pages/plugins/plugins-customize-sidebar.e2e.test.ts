@@ -171,8 +171,8 @@ async function openShopify(
           })),
       },
       "skills.status": {
-        workspaceDir: "/tmp/o-e2e/workspace",
-        managedSkillsDir: "/tmp/o-e2e/skills",
+        workspaceDir: "/tmp/aurotrone-e2e/workspace",
+        managedSkillsDir: "/tmp/aurotrone-e2e/skills",
         skills: [],
       },
     },
@@ -191,7 +191,7 @@ async function openShopify(
     knowledge: "knowledge",
     "lobster-theme": "lobster",
   };
-  await setup.page.route("**/__o__/plugin-icon/**", async (route) => {
+  await setup.page.route("**/__aurotrone__/plugin-icon/**", async (route) => {
     const id = decodeURIComponent(new URL(route.request().url()).pathname.split("/").at(-1) ?? "");
     const owner = artwork[id];
     await (owner
@@ -206,7 +206,7 @@ async function openShopify(
 }
 
 function customize(page: Page) {
-  return page.locator("o-app-sidebar .sidebar-customize");
+  return page.locator("aurotrone-app-sidebar .sidebar-customize");
 }
 
 const pluginRows = (page: Page) =>
@@ -267,7 +267,7 @@ describeControlUiE2e("Customize sidebar plugins", () => {
       viewport: shortViewport,
       methodDelays: { "plugins.list": "forever" },
     });
-    const sidebar = page.locator("o-app-sidebar");
+    const sidebar = page.locator("aurotrone-app-sidebar");
     const body = sidebar.locator(".sidebar-shell__body");
     const header = sidebar.locator(".sidebar-panel-header");
     const rail = sidebar.locator(".sidebar-rail");
@@ -346,7 +346,7 @@ describeControlUiE2e("Customize sidebar plugins", () => {
       "Linear",
       "Knowledge",
     ]);
-    const body = page.locator("o-app-sidebar .sidebar-shell__body");
+    const body = page.locator("aurotrone-app-sidebar .sidebar-shell__body");
     await expect
       .poll(() => body.evaluate((element) => element.scrollHeight - element.clientHeight))
       .toBeLessThanOrEqual(0);

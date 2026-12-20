@@ -257,7 +257,7 @@ describe("plugin-owned CLI execution host boundary", () => {
         resumeArgs: mode === "no-resume" ? [] : ["--resume", "{sessionId}"],
       });
       if (mode === "reseed") {
-        context.AurotroneHistoryPrompt = "Previously recorded conversation.";
+        context.openAuroHistoryPrompt = "Previously recorded conversation.";
       }
       const session = registerOwnerSession(context, "previous-session");
       await runTurn(
@@ -407,7 +407,7 @@ describe("plugin-owned CLI execution host boundary", () => {
     });
     expect(replacement.close).not.toHaveBeenCalled();
 
-    context.AurotroneHistoryPrompt = "Recovered conversation history.";
+    context.openAuroHistoryPrompt = "Recovered conversation history.";
     await expect(
       runPlugin(context, requireCurrentSession, {
         liveSession: true,
@@ -613,7 +613,7 @@ describe("plugin-owned CLI execution host boundary", () => {
 
     await expect(
       runPlugin(context, async function* () {
-        yield { ...SUCCESS_RESULT, o_interim_result: true };
+        yield { ...SUCCESS_RESULT, aurotrone_interim_result: true };
       }),
     ).rejects.toThrow("without a terminal result");
   });

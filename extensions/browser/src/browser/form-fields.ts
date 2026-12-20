@@ -1,4 +1,4 @@
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { BrowserFormField } from "./client-actions.types.js";
 
 const DEFAULT_FILL_FIELD_TYPE = "text";

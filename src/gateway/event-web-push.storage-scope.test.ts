@@ -24,10 +24,10 @@ import { SQLITE_WORKER_MAX_REQUESTS_PER_WORKER } from "../infra/sqlite-worker-br
 import type { SqliteWorkerCommand } from "../infra/sqlite-worker-contract.js";
 import { createWarnLogCapture } from "../logging/test-helpers/warn-log-capture.js";
 import {
-  captureOStateDatabaseReadAdmission,
-  closeOStateDatabaseByPathAsync,
-} from "../state/o-state-db-cache.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+  captureAurotroneStateDatabaseReadAdmission,
+  closeAurotroneStateDatabaseByPathAsync,
+} from "../state/aurotrone-state-db-cache.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { createWebPushNotificationDestination } from "./event-web-push.js";
 import { createNotificationDelivery } from "./notification-delivery.js";
 import { withCurrentWebPushAuthority } from "./web-push-authority.js";
@@ -54,7 +54,7 @@ vi.mock("../shared/keyed-fifo-lease.js", async (importOriginal) => {
     ...actual,
     createKeyedFifoLeaseRegistry: (key: symbol) => {
       const registry = actual.createKeyedFifoLeaseRegistry(key);
-      if (key !== Symbol.for("o.webPushStoreLeases")) {
+      if (key !== Symbol.for("aurotrone.webPushStoreLeases")) {
         return registry;
       }
       return {
@@ -85,16 +85,16 @@ vi.mock("node:sqlite", async (importOriginal) => ({
   },
 }));
 
-vi.mock("../state/o-state-worker-context.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/o-state-worker-context.js")>()),
-  captureOStateWorkerContext: mocks.captureContext,
-  captureOStateReadContext: mocks.captureContext,
+vi.mock("../state/aurotrone-state-worker-context.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/aurotrone-state-worker-context.js")>()),
+  captureAurotroneStateWorkerContext: mocks.captureContext,
+  captureAurotroneStateReadContext: mocks.captureContext,
 }));
 // mock-isolation: Exercise ordering with a synthetic worker context and no real state database.
-vi.mock("../state/o-state-worker-store.js", () => ({
-  executeOStateWorker: mocks.executeWorker,
-  runOStateWorkerOperation: async (
-    captured: OStateWorkerContext,
+vi.mock("../state/aurotrone-state-worker-store.js", () => ({
+  executeAurotroneStateWorker: mocks.executeWorker,
+  runAurotroneStateWorkerOperation: async (
+    captured: AurotroneStateWorkerContext,
     operation: (scope: { execute: (command: WebPushCommand) => Promise<unknown> }) => unknown,
   ) =>
     operation({
@@ -160,8 +160,8 @@ afterEach(() => expect(mocks.nativeDatabaseOpen).not.toHaveBeenCalled());
 
 function mockCapturedContext() {
   const stateDir = `/synthetic/webpush-storage-scope-${randomUUID()}`;
-  const databasePath = `${stateDir}/o.sqlite`;
-  const context: OStateWorkerContext = {
+  const databasePath = `${stateDir}/aurotrone.sqlite`;
+  const context: AurotroneStateWorkerContext = {
     environment: { AUROTRONE_STATE_DIR: stateDir },
     admission: {
       coordinationKey: `path:${databasePath}`,
@@ -210,7 +210,7 @@ function mockStore(
     return current;
   });
   mocks.executeWorker.mockImplementation(
-    async (_context: OStateWorkerContext, command: WebPushCommand) => {
+    async (_context: AurotroneStateWorkerContext, command: WebPushCommand) => {
       const read = reads[command.type];
       if (!read) {
         throw new Error(`unexpected synthetic worker command: ${command.type}`);
@@ -590,11 +590,11 @@ it.each(["read rejection", "preparation exception"] as const)(
 
 it("canonical close seals retained and new admissions and joins the held binding read", async () => {
   const { selected, releaseReply } = prepareQueuedRead();
-  const stateDir = path.join(os.tmpdir(), `o-webpush-close-${randomUUID()}`);
+  const stateDir = path.join(os.tmpdir(), `aurotrone-webpush-close-${randomUUID()}`);
   const databasePath = path.join(stateDir, "state.sqlite");
-  mocks.captureContext.mockImplementation((): OStateWorkerContext => ({
+  mocks.captureContext.mockImplementation((): AurotroneStateWorkerContext => ({
     environment: { AUROTRONE_STATE_DIR: stateDir },
-    admission: captureOStateDatabaseReadAdmission(databasePath),
+    admission: captureAurotroneStateDatabaseReadAdmission(databasePath),
   }));
   const start = vi.fn();
   const read = withBoundWebPushSubscriptions(stateDir, () => ({ start }));
@@ -603,7 +603,7 @@ it("canonical close seals retained and new admissions and joins the held binding
   const queuedMutation = upsertBinding(stateDir, "profile-b", 2);
   const mutationResult = outcome(queuedMutation);
   const closed = vi.fn();
-  const closing = closeOStateDatabaseByPathAsync(databasePath).then(closed);
+  const closing = closeAurotroneStateDatabaseByPathAsync(databasePath).then(closed);
   const postSealMutation = upsertBinding(stateDir, "profile-c", 3);
   try {
     await expect(postSealMutation).rejects.toMatchObject({

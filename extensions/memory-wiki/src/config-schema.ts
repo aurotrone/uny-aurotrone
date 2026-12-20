@@ -1,4 +1,4 @@
-import { mapPluginConfigIssues } from "o/plugin-sdk/extension-shared";
+import { mapPluginConfigIssues } from "aurotrone/plugin-sdk/extension-shared";
 import { buildPluginConfigSchema } from "../api.js";
 import { MemoryWikiConfigSource, resolveMemoryWikiConfig } from "./config.js";
 

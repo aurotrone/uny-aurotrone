@@ -15,7 +15,7 @@ import {
   prepareGrantSnapshot,
   proveJoin,
   randomBytes,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import {
   clearRuntimeConfigSnapshot,
   getRuntimeConfigSnapshot,
@@ -27,21 +27,21 @@ import {
 } from "../../config/sessions/session-sharing-store.js";
 import { stateTest } from "../../plugin-state/plugin-state-fixtures.test-support.js";
 import { prepareUserProfileRoleAuthority } from "../../state/user-channel-identity-operations.js";
-import { readOIdLinkedProfile } from "../../state/user-profile-o-id.js";
+import { readAurotroneIdLinkedProfile } from "../../state/user-profile-aurotrone-id.js";
 import {
   ensureCanonicalUserProfileForEmail,
-  ensureCanonicalUserProfileForOIdIdentity,
+  ensureCanonicalUserProfileForAurotroneIdIdentity,
 } from "../../state/user-profile-writes.js";
 import { mentionRoles, SESSION_KEY, withMentionInbox } from "../mention-inbox.test-support.js";
 import { identifiedClient } from "../server-methods/sessions-sharing.test-support.js";
 import { projectSessionMemberProfiles } from "../session-member-profile.js";
-import { createOIdAuthority } from "./authority.js";
+import { createAurotroneIdAuthority } from "./authority.js";
 import { emptyRecord, readStoredAuro, writeStoredAuro } from "./auro-store.js";
 import { advance, type ClientRecoveryTrustSource } from "./client-recovery-operations.js";
 import { ownerScopeDigest } from "./live-authority-inventory.js";
 import type { MembershipActor } from "./live-membership.js";
 
-const it = stateTest("o-id-reinvite");
+const it = stateTest("aurotrone-id-reinvite");
 const peer = () => formatIrohEndpointKey(randomBytes(32));
 const randomDigest = () => bytesToBase64url(randomBytes(32));
 const accountId = "repeat-member";
@@ -140,7 +140,7 @@ async function setup(config?: ReturnType<typeof mentionRoles>) {
   };
   const reduced = vi.fn(async (_profileId: string) => {});
   const open = () =>
-    createOIdAuthority(
+    createAurotroneIdAuthority(
       { read: readStoredAuro, write: writeStoredAuro, clientRecovery },
       () => true,
       reduced,
@@ -219,7 +219,7 @@ for (const existing of [false, true]) {
     await withMentionInbox(async (f) => {
       const { invite } = await setup(config);
       const holder = existing
-        ? await ensureCanonicalUserProfileForOIdIdentity({ accountId })
+        ? await ensureCanonicalUserProfileForAurotroneIdIdentity({ accountId })
         : undefined;
       const invitation = await invite("writer", { email: "invited@example.test" });
       const identityId = invitation.profileId!;
@@ -227,7 +227,7 @@ for (const existing of [false, true]) {
       await addSessionMember(scope, { identityId, addedBy: f.alice.id, access: "send" });
       await f.post("invitation", { recipientProfileIds: [identityId] });
       await invitation.approve();
-      const linked = (await readOIdLinkedProfile(accountId))!;
+      const linked = (await readAurotroneIdLinkedProfile(accountId))!;
       expect.soft(linked.profileId).toBe(holder?.id ?? identityId);
       const { members } = await readSessionMembersInWorker(scope);
       expect
@@ -251,7 +251,7 @@ it("shows the selected profile only to the owner and keeps it when a re-invite r
     { inviteId: first.inviteId, profileId: profile.id },
   ]);
   await first.approve();
-  expect(await readOIdLinkedProfile(accountId)).toMatchObject({ profileId: profile.id });
+  expect(await readAurotroneIdLinkedProfile(accountId)).toMatchObject({ profileId: profile.id });
   const member = { kind: "member" as const, peerKey: first.peerKey, accountId };
   const recoveryKey = bytesToBase64url((await nativeMlDsa87.generate()).publicKey);
   await change({ action: "setRecoveryKey", recoveryKey }, member);
@@ -264,7 +264,7 @@ it("shows the selected profile only to the owner and keeps it when a re-invite r
   await second.approve();
   expect(reduced.mock.calls).toEqual([[profile.id]]);
   expect((await prepareUserProfileRoleAuthority(profile.id))?.role).toBe("reader");
-  expect(await readOIdLinkedProfile(accountId)).toMatchObject({ profileId: profile.id });
+  expect(await readAurotroneIdLinkedProfile(accountId)).toMatchObject({ profileId: profile.id });
   const scopeDigest = await memberScopeDigest("reader");
   expect(subject().registration).toEqual(before.registration);
   expect(subject().devices).toEqual([

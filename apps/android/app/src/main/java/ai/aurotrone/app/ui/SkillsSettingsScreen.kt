@@ -1,29 +1,29 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.AUROHUB_SKILL_GATEWAY_UNAVAILABLE
-import ai.o.app.GatewayAuroHubInstallReview
-import ai.o.app.GatewayAuroHubSkillSearchState
-import ai.o.app.GatewayAuroHubSkillSummary
-import ai.o.app.GatewaySkillSummary
-import ai.o.app.MainViewModel
-import ai.o.app.i18n.NativeText
-import ai.o.app.i18n.nativeString
-import ai.o.app.i18n.resolveNativeTextResource
-import ai.o.app.isAuroHubSkillInstalled
-import ai.o.app.isAuroHubSkillOperationActive
-import ai.o.app.ui.design.AuroIconButton
-import ai.o.app.ui.design.AuroListItem
-import ai.o.app.ui.design.AuroListPanel
-import ai.o.app.ui.design.AuroPanel
-import ai.o.app.ui.design.AuroPill
-import ai.o.app.ui.design.AuroSecondaryButton
-import ai.o.app.ui.design.AuroSegmentedControl
-import ai.o.app.ui.design.AuroStatus
-import ai.o.app.ui.design.AuroStatusPill
-import ai.o.app.ui.design.AuroTextBadge
-import ai.o.app.ui.design.AuroTextField
-import ai.o.app.ui.design.AuroTheme
-import ai.o.app.ui.design.badgeInitials
+import ai.aurotrone.app.AUROHUB_SKILL_GATEWAY_UNAVAILABLE
+import ai.aurotrone.app.GatewayAuroHubInstallReview
+import ai.aurotrone.app.GatewayAuroHubSkillSearchState
+import ai.aurotrone.app.GatewayAuroHubSkillSummary
+import ai.aurotrone.app.GatewaySkillSummary
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.i18n.NativeText
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.i18n.resolveNativeTextResource
+import ai.aurotrone.app.isAuroHubSkillInstalled
+import ai.aurotrone.app.isAuroHubSkillOperationActive
+import ai.aurotrone.app.ui.design.AuroIconButton
+import ai.aurotrone.app.ui.design.AuroListItem
+import ai.aurotrone.app.ui.design.AuroListPanel
+import ai.aurotrone.app.ui.design.AuroPanel
+import ai.aurotrone.app.ui.design.AuroPill
+import ai.aurotrone.app.ui.design.AuroSecondaryButton
+import ai.aurotrone.app.ui.design.AuroSegmentedControl
+import ai.aurotrone.app.ui.design.AuroStatus
+import ai.aurotrone.app.ui.design.AuroStatusPill
+import ai.aurotrone.app.ui.design.AuroTextBadge
+import ai.aurotrone.app.ui.design.AuroTextField
+import ai.aurotrone.app.ui.design.AuroTheme
+import ai.aurotrone.app.ui.design.badgeInitials
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -722,9 +722,9 @@ internal fun skillMissingConfigurationText(count: Int): String =
 
 private fun skillSourceLabel(skill: GatewaySkillSummary): String =
   when (skill.source) {
-    "o-bundled" -> if (skill.bundled) nativeString("Built-in") else nativeString("Bundled")
-    "o-managed" -> nativeString("Installed")
-    "o-workspace" -> nativeString("Workspace")
-    "o-extra" -> nativeString("Extra")
+    "aurotrone-bundled" -> if (skill.bundled) nativeString("Built-in") else nativeString("Bundled")
+    "aurotrone-managed" -> nativeString("Installed")
+    "aurotrone-workspace" -> nativeString("Workspace")
+    "aurotrone-extra" -> nativeString("Extra")
     else -> nativeString("Skill")
   }

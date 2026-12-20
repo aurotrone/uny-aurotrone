@@ -1,13 +1,13 @@
-import { recordChannelActivity } from "o/plugin-sdk/channel-activity-runtime";
-import type { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import type { OConfig, TelegramAccountConfig } from "o/plugin-sdk/config-contracts";
-import { upsertChannelPairingRequest } from "o/plugin-sdk/conversation-runtime";
-import { resolvePromptHistoryLimit } from "o/plugin-sdk/number-runtime";
-import { resolveTextChunkLimit } from "o/plugin-sdk/reply-chunking";
-import { bindReplyInputLane } from "o/plugin-sdk/reply-reference";
-import { danger, sleepWithAbort } from "o/plugin-sdk/runtime-env";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime-env";
-import { runDetachedWebhookWork } from "o/plugin-sdk/webhook-request-guards";
+import { recordChannelActivity } from "aurotrone/plugin-sdk/channel-activity-runtime";
+import type { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig, TelegramAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { upsertChannelPairingRequest } from "aurotrone/plugin-sdk/conversation-runtime";
+import { resolvePromptHistoryLimit } from "aurotrone/plugin-sdk/number-runtime";
+import { resolveTextChunkLimit } from "aurotrone/plugin-sdk/reply-chunking";
+import { bindReplyInputLane } from "aurotrone/plugin-sdk/reply-reference";
+import { danger, sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime-env";
+import { runDetachedWebhookWork } from "aurotrone/plugin-sdk/webhook-request-guards";
 import type {
   RegisterTelegramHandlerParams,
   TelegramTurnAdoptionLifecycle,
@@ -80,7 +80,7 @@ type TelegramMessageProcessorDeps = Omit<
 export function resolveTelegramMessageTurnSettings(params: {
   accountId: string;
   senderId?: string | number;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   telegramCfg: TelegramAccountConfig;
   opts: Pick<TelegramBotOptions, "allowFrom" | "groupAllowFrom" | "replyToMode">;
 }) {

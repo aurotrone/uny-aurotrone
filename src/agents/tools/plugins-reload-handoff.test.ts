@@ -46,7 +46,7 @@ import {
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import {
   prepareSystemAgentRunAdmission,
@@ -104,7 +104,7 @@ it.each([
   ["personal permission denied", "operator.admin"],
   ["cron run", "Plugin reload did not start. This automation run ends when this turn ends"],
 ])("ends the turn before reload and resumes once: %s", async (outcome, expectedText) => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const sessionKey = outcome === "cron run" ? "agent:main:cron:j:run:s" : "agent:main:reload";
     const sessionId = "reload-session";
     const runId = "reload-run";
@@ -360,7 +360,7 @@ it.for([
           version: "1.0.0",
           aurotrone: { extensions: ["./index.cjs"] },
         });
-        await state.writeJson("owner-probe/o.plugin.json", {
+        await state.writeJson("owner-probe/aurotrone.plugin.json", {
           id: "owner-probe",
           contracts: { tools: ["owner_probe"] },
           configSchema: { type: "object", additionalProperties: false },
@@ -897,7 +897,7 @@ it.for([
         messageProvider = params.messageProvider;
         messageTo = params.messageTo;
         const { tools, close } = await openEventToolHost(params, "reload resume", {
-          includeOTools: true,
+          includeAurotroneTools: true,
         });
         try {
           const message = expectDefined(

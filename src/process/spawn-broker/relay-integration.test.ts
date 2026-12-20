@@ -75,7 +75,7 @@ it("publishes retained cleanup before a broker transport fails readiness", async
 });
 
 it("launches the stable Homebrew Node after an upgrade removed the running Cellar keg", async () => {
-  await withTestDir({ prefix: "o-relay-node-" }, async (prefix) => {
+  await withTestDir({ prefix: "aurotrone-relay-node-" }, async (prefix) => {
     const stableNode = path.join(prefix, "opt", "node", "bin", "node");
     const workerPath = path.join(prefix, "relay-worker.js");
     await fs.mkdir(path.dirname(stableNode), { recursive: true });
@@ -101,7 +101,7 @@ it("keeps an embedded relay out of its downloaded worker's generic runtime mode"
   const workerUrl = pathToFileURL(path.resolve("runtime/dist/service-child-relay.mjs"));
   const env = { BUN_BE_BUN: "1", HOME: "/synthetic-worker-home" };
   vi.stubGlobal(
-    "__oStandaloneIsEmbeddedModule",
+    "__aurotroneStandaloneIsEmbeddedModule",
     (filename: string) => filename === path.resolve("runtime/dist/service-child-relay.mjs"),
   );
   vi.mocked(spawnProcess).mockReturnValue(new ChildProcess());
@@ -122,7 +122,7 @@ it("dispatches a direct native owner without generic mode or image inventory", (
   const env = { BUN_BE_BUN: "1", HOME: "/synthetic-worker-home" };
   const platform = Object.getOwnPropertyDescriptor(process, "platform")!;
   const release = bindInheritedNativeProcessOwner(workerUrl.href);
-  vi.stubGlobal("__oStandaloneIsEmbeddedModule", undefined);
+  vi.stubGlobal("__aurotroneStandaloneIsEmbeddedModule", undefined);
   vi.mocked(spawnProcess).mockReturnValue(new ChildProcess());
   try {
     Object.defineProperty(process, "platform", { configurable: true, value: "linux" });
@@ -150,7 +150,7 @@ it.each([undefined, "file:///different/native-anchor.mjs"])(
   (nativeProcessOwner) => {
     const workerUrl = pathToFileURL(path.resolve("downloaded-worker.mjs"));
     const env = { BUN_BE_BUN: "1", HOME: "/synthetic-worker-home" };
-    vi.stubGlobal("__oStandaloneIsEmbeddedModule", undefined);
+    vi.stubGlobal("__aurotroneStandaloneIsEmbeddedModule", undefined);
     vi.mocked(spawnProcess).mockReturnValue(new ChildProcess());
     try {
       const input = {

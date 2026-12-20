@@ -1,5 +1,5 @@
 import { createServer, type Server } from "node:http";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { captureFirecrawlTools } from "./firecrawl-tools.test-support.js";

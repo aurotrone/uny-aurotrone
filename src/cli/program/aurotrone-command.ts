@@ -18,9 +18,9 @@ declare module "commander" {
   }
 }
 
-export class OCommand extends Command {
+export class AurotroneCommand extends Command {
   override createCommand(name?: string): Command {
-    return new OCommand(name);
+    return new AurotroneCommand(name);
   }
 
   override action(fn: Parameters<Command["action"]>[0]): this {

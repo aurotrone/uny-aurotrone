@@ -7,13 +7,13 @@ import { loadAuthProfileStoreWithoutExternalProfilesAsync } from "../agents/auth
 import { createTestCheckpoint } from "../agents/entered-gate.test-support.js";
 import type { AgentHarness } from "../agents/harness/types.js";
 import * as runtimePluginInstall from "../commands/runtime-plugin-install.js";
-import type { OConfig } from "../config/types.o.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   fixture,
   modelRef,
@@ -29,8 +29,8 @@ import { saveSetupCredential } from "./setup-inference-credentials.js";
 afterEach(() => vi.restoreAllMocks());
 
 it.each([false, true])("fences credential writes after OAuth lock (revoked=%s)", (revoke) =>
-  withOTestState({ label: "setup-credential-authority" }, async (state) => {
-    const config: OConfig = { agents: { entries: { main: {} } } };
+  withAurotroneTestState({ label: "setup-credential-authority" }, async (state) => {
+    const config: AurotroneConfig = { agents: { entries: { main: {} } } };
     const existing = { type: "api_key" as const, provider: "fixture", key: "existing-fixture-key" };
     await state.writeAuthProfiles({ version: 1, profiles: { "fixture:existing": existing } });
     const lockEntered = createTestCheckpoint();
@@ -95,9 +95,9 @@ it.each([false, true])("fences credential writes after OAuth lock (revoked=%s)",
 
 describe("native setup authority", () => {
   afterEach(async () => {
-    closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     tempDirs.cleanup();
     vi.unstubAllEnvs();
   });

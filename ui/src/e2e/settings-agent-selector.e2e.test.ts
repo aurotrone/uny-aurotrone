@@ -48,14 +48,14 @@ function installSettingsGateway(page: Page, holdAgentRoster = false) {
 async function expectSelectedAgent(page: Page, name: string) {
   await expect
     .poll(async () =>
-      (await page.locator("o-agent-select .agent-select__label").textContent())?.trim(),
+      (await page.locator("aurotrone-agent-select .agent-select__label").textContent())?.trim(),
     )
     .toBe(name);
 }
 
 async function expectSidebarPickerOnly(page: Page) {
-  expect(await page.locator(".settings-sidebar o-agent-select").count()).toBe(1);
-  expect(await page.locator(".content o-agent-select").count()).toBe(0);
+  expect(await page.locator(".settings-sidebar aurotrone-agent-select").count()).toBe(1);
+  expect(await page.locator(".content aurotrone-agent-select").count()).toBe(0);
 }
 
 function withSettingsPage(
@@ -91,7 +91,7 @@ async function expectAgentRoute(page: Page, agentId: "main" | "research") {
 }
 
 async function chooseAgent(page: Page, name: string | RegExp) {
-  const picker = page.locator(".settings-sidebar o-agent-select");
+  const picker = page.locator(".settings-sidebar aurotrone-agent-select");
   await picker.locator(".agent-select__trigger").click();
   await picker.getByRole("option", { name, exact: true }).click();
 }
@@ -105,7 +105,7 @@ suite.define(() => {
         if (width === 390) {
           await page.locator(".topbar-nav-toggle").press("Enter");
         }
-        const picker = page.locator(".settings-sidebar o-agent-select");
+        const picker = page.locator(".settings-sidebar aurotrone-agent-select");
         const trigger = picker.locator(".agent-select__trigger");
         await gateway.waitForRequest("agents.list");
         await trigger.focus();
@@ -166,7 +166,7 @@ suite.define(() => {
       const primaryModel = page.locator(".model-providers__defaults .model-picker").first();
       await primaryModel.getByRole("button", { name: "Model: GPT-4.1", exact: true }).waitFor();
 
-      const picker = page.locator("o-agent-select");
+      const picker = page.locator("aurotrone-agent-select");
       await picker.locator(".agent-select__trigger").press("Enter");
       const selectedOption = picker.getByRole("option", { name: /^Aurod(?:,|$)/ });
       await expect
@@ -240,7 +240,7 @@ suite.define(() => {
       "model-providers",
       async (page, gateway) => {
         await page.locator(".topbar-nav-toggle").tap();
-        const picker = page.locator(".settings-sidebar o-agent-select");
+        const picker = page.locator(".settings-sidebar aurotrone-agent-select");
         await picker.locator(".agent-select__trigger").tap();
         await picker.getByRole("option", { name: "Research", exact: true }).tap();
         await expectSelectedAgent(page, "Research");

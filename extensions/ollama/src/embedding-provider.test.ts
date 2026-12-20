@@ -1,5 +1,5 @@
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { OConfig } from "o/plugin-sdk/provider-auth";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createOllamaEmbeddingProvider } from "./embedding-provider.js";
 import { ollamaMemoryEmbeddingProviderAdapter } from "./memory-embedding-adapter.js";
@@ -8,7 +8,7 @@ const { fetchConfiguredLocalOriginWithSsrFGuardMock } = vi.hoisted(() => ({
   fetchConfiguredLocalOriginWithSsrFGuardMock: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: vi.fn(),
   formatErrorMessage: coerceErrorMessage,
   ssrfPolicyFromHttpBaseUrlAllowedOrigin: (baseUrl: string) => {
@@ -17,7 +17,7 @@ vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
   },
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime-internal", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime-internal", () => ({
   fetchConfiguredLocalOriginWithSsrFGuard: fetchConfiguredLocalOriginWithSsrFGuardMock,
 }));
 
@@ -43,8 +43,8 @@ type AuthCase = [
 function createProviderConfig(
   provider: Record<string, unknown>,
   providerId = "ollama",
-): OConfig {
-  return { models: { providers: { [providerId]: provider } } } as unknown as OConfig;
+): AurotroneConfig {
+  return { models: { providers: { [providerId]: provider } } } as unknown as AurotroneConfig;
 }
 
 const PRIVATE_HOST = "https://selected-private-host.invalid";
@@ -100,7 +100,7 @@ function embeddingOptions<T extends EmbeddingProviderOptions | MemoryEmbeddingOp
   overrides: Partial<T> = {},
 ): T {
   return {
-    config: {} as OConfig,
+    config: {} as AurotroneConfig,
     provider: "ollama",
     model: "nomic-embed-text",
     fallback: "none",

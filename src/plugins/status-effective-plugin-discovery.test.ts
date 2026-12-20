@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 import * as configMetadata from "../config/io.plugin-metadata.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as discovery from "./discovery.js";
 import { resolveEffectivePluginIds } from "./effective-plugin-ids.js";
 import { clearPluginMetadataLifecycleCaches } from "./plugin-metadata-lifecycle.js";
@@ -12,7 +12,7 @@ import type { PluginMetadataSnapshot } from "./plugin-metadata-snapshot.types.js
 import { buildPluginSnapshotReportAsync, withPluginDiagnosticsReport } from "./status.js";
 import { createColdPluginFixture } from "./test-helpers/cold-plugin-fixtures.js";
 
-const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "o-effective-plugin-ids-"));
+const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-effective-plugin-ids-"));
 
 const pluginIds = ["cold-plugin", "other-plugin"];
 const roots = pluginIds.map((pluginId) => {
@@ -28,18 +28,18 @@ const roots = pluginIds.map((pluginId) => {
   return rootDir;
 });
 
-const config: OConfig = {
+const config: AurotroneConfig = {
   channels: { "cold-channel": { enabled: true } },
   plugins: {
     load: { paths: roots },
     entries: Object.fromEntries(pluginIds.map((id) => [id, { enabled: true }])),
   },
-} as OConfig;
+} as AurotroneConfig;
 
 function counts(ids: string[]) {
   return {
     rebuilds: vi.mocked(configMetadata.resolveConfigWidePluginManifestRegistry).mock.calls.length,
-    scans: vi.mocked(discovery.discoverOPlugins).mock.calls.length,
+    scans: vi.mocked(discovery.discoverAurotronePlugins).mock.calls.length,
     ids,
   };
 }
@@ -58,7 +58,7 @@ function countResolve(metadataSnapshot: PluginMetadataSnapshot) {
 
 beforeEach(() => {
   vi.spyOn(configMetadata, "resolveConfigWidePluginManifestRegistry");
-  vi.spyOn(discovery, "discoverOPlugins");
+  vi.spyOn(discovery, "discoverAurotronePlugins");
   clearPluginMetadataLifecycleCaches();
   vi.stubEnv("AUROTRONE_DISABLE_BUNDLED_PLUGINS", "1");
   vi.stubEnv("AUROTRONE_HOME", path.join(tempRoot, "home"));

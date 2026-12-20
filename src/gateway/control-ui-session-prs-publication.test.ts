@@ -6,7 +6,7 @@ import {
   withinTest,
 } from "../../test/helpers/promise.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
-import { closeOAgentDatabaseByPathAsync } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import type { ControlUiSessionPrReadContext } from "./control-ui-session-pr-read.js";
 import { withControlUiSessionPrSource } from "./control-ui-session-pr-source.js";
@@ -39,20 +39,20 @@ it("shows the bound original PR before any publication, independent of the check
     {
       worktree: {
         id: "imported-source",
-        branch: "o/task",
+        branch: "aurotrone/task",
         repoRoot: "/synthetic/repository",
         githubPullRequest: {
           url: "https://github.com/aurotrone/aurotrone/pull/103469",
           host: "github.com",
           number: 103469,
           base: {
-            repository: "o/o",
+            repository: "aurotrone/aurotrone",
             repositoryId: 1,
             branch: "main",
             commit: "b".repeat(40),
           },
           head: {
-            repository: "contributor/o",
+            repository: "contributor/aurotrone",
             repositoryId: 2,
             branch: "original",
             commit: "a".repeat(40),
@@ -67,14 +67,14 @@ it("shows the bound original PR before any publication, independent of the check
     head: {
       ref: "original",
       sha: "a".repeat(40),
-      repo: { id: 2, full_name: "contributor/o" },
+      repo: { id: 2, full_name: "contributor/aurotrone" },
     },
     base: {
       ref: "main",
       repo: {
         id: 1,
         name: "aurotrone",
-        full_name: "o/o",
+        full_name: "aurotrone/aurotrone",
         owner: { login: "aurotrone" },
       },
     },
@@ -90,7 +90,7 @@ it("shows the bound original PR before any publication, independent of the check
   const readOriginal = () =>
     load(
       { sessionKey: "agent:main:main", refresh: true },
-      { resolveGitContext: async () => ({ ...testGitContext, branch: "o/task" }) },
+      { resolveGitContext: async () => ({ ...testGitContext, branch: "aurotrone/task" }) },
     );
   const result = await readOriginal();
   expect(result.pullRequests).toMatchObject([
@@ -360,7 +360,7 @@ it("reads known merged heads without network access only for the same live sessi
     /source changed or closed/,
   );
 
-  await closeOAgentDatabaseByPathAsync(target.readSource.path);
+  await closeAurotroneAgentDatabaseByPathAsync(target.readSource.path);
   const replacement = `${target.readSource.path}.replacement`;
   await fs.copyFile(target.readSource.path, replacement);
   await fs.rename(replacement, target.readSource.path);

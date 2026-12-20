@@ -8,12 +8,12 @@ import * as loggingConfig from "../logging/config.js";
 import { withPluginRuntimePluginScope } from "../plugins/runtime/gateway-request-scope.js";
 import { githubPublicationReceipts } from "../state/github-publication-receipts.js";
 import { holdNextReply } from "../state/github-publication.worker.test-support.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { createPersonalPublicationFixture } from "./github-personal-publication.test-support.js";
 import { publicationPullRequestResponse } from "./github-publication-git.test-support.js";
@@ -50,15 +50,15 @@ import { seedAttachedPlacementEnvironment } from "./worker-environments/placemen
 const mocks = githubPublicationTestMocks();
 const PULL_URL = "https://github.com/aurotrone/aurotrone/pull/125200";
 const POST_PULL =
-  "gh api --hostname github.com --method POST repos/o/o/pulls --input -";
+  "gh api --hostname github.com --method POST repos/aurotrone/aurotrone/pulls --input -";
 const SHOW_HEAD = "git show -s --no-show-signature --format=%H%n%T%n%P%n%B HEAD";
 const repository = {
   checkoutRoot: "/repo/worktree",
   repoRoot: "/repo",
-  originUrl: "git@github.com:o/o.git",
+  originUrl: "git@github.com:aurotrone/aurotrone.git",
   fingerprint: "fingerprint-1",
 };
-const openDatabase = () => openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+const openDatabase = () => openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
 const coordinatorFor = (database: ReturnType<typeof openDatabase>) =>
   createGitHubPublicationCoordinator({
     placements: createWorkerSessionPlacementStore({ database }),
@@ -70,7 +70,7 @@ const commandMatches = (...args: string[]) =>
 const commandMatchesAny = (...args: string[]) =>
   commands.filter((argv) => args.some((arg) => argv.includes(arg)));
 const githubPosts = () => commandMatches("POST").filter(([program]) => program === "gh");
-const pullLookup = (command: string) => command.includes("repos/o/o/pulls?head=");
+const pullLookup = (command: string) => command.includes("repos/aurotrone/aurotrone/pulls?head=");
 
 function overrideCommands(
   reply: (
@@ -122,7 +122,7 @@ const publishedResult = (requestId: string) => ({
   requestId,
   status: "published",
   url: PULL_URL,
-  repository: "o/o",
+  repository: "aurotrone/aurotrone",
   branch: BRANCH,
   headCommit: NEW_HEAD,
 });
@@ -160,7 +160,7 @@ describe("Gateway GitHub publication", () => {
   });
 
   it("does not create publication state when reading an absent receipt", async () => {
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     database.db.exec("DROP TABLE IF EXISTS github_publication_requests");
     const coordinator = coordinatorFor(database);
     expect(await coordinator.readAsync("absent")).toBeUndefined();
@@ -202,7 +202,7 @@ describe("Gateway GitHub publication", () => {
     expect(post?.argv).toEqual(POST_PULL.split(" "));
     expect(JSON.parse(post?.input ?? "null")).toEqual({
       title: "Publish the reconciled fix",
-      body: `Published from an Aurotrone session.\n\n## Worked on by\n\n- @alice\n\n<!-- o-publication:${first.requestId} -->`,
+      body: `Published from an Aurotrone session.\n\n## Worked on by\n\n- @alice\n\n<!-- aurotrone-publication:${first.requestId} -->`,
       head: `aurotrone:${BRANCH}`,
       base: "main",
       draft: false,
@@ -236,19 +236,19 @@ describe("Gateway GitHub publication", () => {
       if (fork) {
         mocks.resolveRepository.mockResolvedValue({
           ...repository,
-          originUrl: "git@github.com:roboauro-bot/o.git",
+          originUrl: "git@github.com:roboauro-bot/aurotrone.git",
         });
       }
       overrideCommands((command) => {
         if (
           fork &&
-          command.startsWith("gh api --hostname github.com repos/roboauro-bot/o --jq")
+          command.startsWith("gh api --hostname github.com repos/roboauro-bot/aurotrone --jq")
         ) {
           return commandResult(
             '{"fork":true,"default_branch":"main","parent":{"name":"aurotrone","default_branch":"main","owner":{"login":"aurotrone"}}}\n',
           );
         }
-        if (command.includes("repos/o/o/pulls?head=")) {
+        if (command.includes("repos/aurotrone/aurotrone/pulls?head=")) {
           return commandResult(JSON.stringify([{ html_url: resultUrl, state: "open" }]));
         }
         return undefined;
@@ -256,7 +256,7 @@ describe("Gateway GitHub publication", () => {
       const result = await publish(scenario);
       expect(result).toMatchObject({
         status: "published",
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         url: resultUrl,
       });
       expect(commandMatchesAny("POST")).toEqual([]);
@@ -265,7 +265,7 @@ describe("Gateway GitHub publication", () => {
         commands.some((argv) =>
           argv.some(
             (arg) =>
-              arg.includes(`head=${owner}%3Ao%2Fpublication`) && arg.includes("state=open"),
+              arg.includes(`head=${owner}%3Aaurotrone%2Fpublication`) && arg.includes("state=open"),
           ),
         ),
       ).toBe(true);
@@ -425,7 +425,7 @@ describe("Gateway GitHub publication", () => {
         (phase === "empty marker"
           ? "Signed-off-by: roboauro-bot <42+roboauro-bot@users.noreply.github.com>\n"
           : "") +
-        `O-Publication: ${requestId}\n`;
+        `Aurotrone-Publication: ${requestId}\n`;
       overrideCommands((command, argv) => {
         if (command === "git rev-parse --verify HEAD^{commit}") {
           return commandResult(`${NEW_HEAD}\n`);
@@ -445,7 +445,7 @@ describe("Gateway GitHub publication", () => {
         if (argv.includes(`${NEW_HEAD}^{tree}`)) {
           return commandResult(`${WORKSPACE_TREE}\n`);
         }
-        if (argv.includes(`repos/o/o/git/commits/${NEW_HEAD}`)) {
+        if (argv.includes(`repos/aurotrone/aurotrone/git/commits/${NEW_HEAD}`)) {
           if (!remotePublished) {
             return commandResult("", 1);
           }
@@ -530,7 +530,7 @@ describe("Gateway GitHub publication", () => {
     expect(publicationTranscriptMessages(events, result.requestId)).toEqual([
       expect.objectContaining({
         message: expect.objectContaining({
-          __o: expect.objectContaining({ runId: "run-publishing" }),
+          __aurotrone: expect.objectContaining({ runId: "run-publishing" }),
         }),
       }),
     ]);
@@ -593,9 +593,9 @@ describe("Gateway GitHub publication", () => {
     let events = await workerTranscript();
     expect(publicationTranscriptMessages(events, requested.requestId)).toHaveLength(1);
 
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     const reopened = openDatabase();
     const restarted = createGitHubPublicationRuntime({
       placements: createWorkerSessionPlacementStore({ database: reopened }),

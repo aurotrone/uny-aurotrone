@@ -4,7 +4,7 @@ import { isInternalSessionEffectsKey } from "../config/sessions/internal-session
 import { resolveCanonicalMainSessionKey } from "../config/sessions/main-session-key.js";
 import { resolveSessionCreatorActor } from "../config/sessions/session-entry-provenance.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   prepareSystemEventStorePath,
   withSystemEventOwner,
@@ -13,8 +13,8 @@ import { enqueueSystemEvent, peekSystemEventEntries } from "../infra/system-even
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { resolveAgentIdFromSessionKey } from "../routing/session-key.js";
 import { isIncognitoSessionKey } from "../shared/incognito-session-key.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import { SESSION_CREATED_NOTICE_CONTEXT_PREFIX } from "./session-state-event-kinds.js";
 import {
   createSubagentSpawnedEvent,
@@ -32,7 +32,7 @@ function reportCreationSignalFailure(error: unknown): void {
 }
 
 export async function recordSessionCreated(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   params: {
     sessionKey: string;
     entry: SessionEntry;
@@ -65,10 +65,10 @@ export async function recordSessionCreated(
       }),
     );
   }
-  let context: OStateWorkerContext | undefined;
+  let context: AurotroneStateWorkerContext | undefined;
   if (events.length > 0) {
     try {
-      context = captureOStateWorkerContext();
+      context = captureAurotroneStateWorkerContext();
     } catch (error) {
       reportCreationSignalFailure(error);
     }
@@ -89,7 +89,7 @@ function noticeLabel(value: string | undefined): string | undefined {
 }
 
 async function enqueueSessionCreatedNotice(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   agentId: string;
   entry: SessionEntry;

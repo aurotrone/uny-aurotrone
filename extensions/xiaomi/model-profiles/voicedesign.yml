@@ -6,7 +6,7 @@ metadata:
   sources:
     - uri: https://github.com/aurotrone/aurotrone/blob/f94512cd7f76f4b360a88ff3758dffaf1a12bab4/extensions/xiaomi/speech-provider.ts
       revision: f94512cd7f76f4b360a88ff3758dffaf1a12bab4
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [xiaomi]
   runtimes: [embedded]

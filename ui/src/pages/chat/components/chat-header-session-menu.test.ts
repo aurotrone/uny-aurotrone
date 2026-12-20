@@ -33,7 +33,7 @@ import "./chat-header-session-menu.ts";
 import type { ChatSessionSharingProps } from "./chat-session-sharing-shared.tsx";
 import { openNativeSessionMenu } from "./native-session-menu.runtime.ts";
 
-type HeaderMenuElement = HTMLElementTagNameMap["o-chat-header-session-menu"];
+type HeaderMenuElement = HTMLElementTagNameMap["aurotrone-chat-header-session-menu"];
 const containers: HTMLElement[] = [];
 const shortcut = (menuItem: Element, compact = false) => {
   const text = menuItem.querySelector(".session-menu__shortcut")?.textContent;
@@ -96,7 +96,7 @@ async function mountMenu(
     : document.createElement("div");
   containers.push(container);
   document.body.append(container);
-  const menu = document.createElement("o-chat-header-session-menu");
+  const menu = document.createElement("aurotrone-chat-header-session-menu");
   Object.assign(menu, {
     copyMarkdownAllowed: true,
     archiveAllowed: true,
@@ -356,7 +356,7 @@ it("preserves row-discovered groups when the gateway catalog lags", async () => 
     container,
   );
   const menu = expectDefined(
-    container.querySelector<HeaderMenuElement>("o-chat-header-session-menu"),
+    container.querySelector<HeaderMenuElement>("aurotrone-chat-header-session-menu"),
     "session menu",
   );
   await menu.updateComplete;
@@ -397,7 +397,7 @@ it.each([false, true])("closes Versions on account replacement, compact=%s", asy
     );
   render();
   const menu = expectDefined(
-    container.querySelector<HeaderMenuElement>("o-chat-header-session-menu"),
+    container.querySelector<HeaderMenuElement>("aurotrone-chat-header-session-menu"),
     "session menu",
   );
   await menu.updateComplete;

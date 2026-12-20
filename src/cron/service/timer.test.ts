@@ -7,7 +7,7 @@ import { onTimer } from "../../cron/service/timer.test-support.js";
 import { loadCronStore } from "../../cron/store.js";
 import { cronStoreKey } from "../../cron/store/key.js";
 import type { CronJob } from "../../cron/types.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { advanceCronActiveJobGeneration } from "../active-jobs.js";
 import { start, stop } from "./ops-lifecycle.js";
@@ -449,7 +449,7 @@ describe("cron quiet outcome finalization", () => {
         job.state.pacedNextRunAtMs = job.state.nextRunAtMs;
       }
       await writeJobs(job);
-      const database = openOStateDatabase().db;
+      const database = openAurotroneStateDatabase().db;
       const state = createCronServiceState({
         cronConfig: { triggers: { enabled: true } },
         evaluateCronTrigger: vi.fn(async () => {

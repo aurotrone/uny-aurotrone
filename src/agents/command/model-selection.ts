@@ -10,7 +10,7 @@ import { hasSessionAutoModelSelection } from "../../config/sessions/model-overri
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import type { InternalSessionEntry as SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import { resolveProviderModelProfilePolicy } from "../../plugins/provider-model-profiles.js";
 import { requireActivePluginRegistry } from "../../plugins/runtime.js";
@@ -87,7 +87,7 @@ import { prepareCommandModelCatalog } from "./model-selection-catalog.js";
 import type { AgentCommandOpts, AgentRunContext } from "./types.js";
 
 export async function resolveEmbeddedModelSelection(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   opts: AgentCommandOpts;
   sessionEntry?: SessionEntry;
   sessionStore: Record<string, SessionEntry>;

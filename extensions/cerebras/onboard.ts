@@ -1,6 +1,6 @@
-import { readManifestProviderDefaultModelRef } from "o/plugin-sdk/provider-catalog-shared";
-import { createProviderConnectionPresetAppliers } from "o/plugin-sdk/provider-onboard";
-import manifest from "./o.plugin.json" with { type: "json" };
+import { readManifestProviderDefaultModelRef } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { createProviderConnectionPresetAppliers } from "aurotrone/plugin-sdk/provider-onboard";
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { buildCerebrasCatalogModels, CEREBRAS_BASE_URL } from "./provider-catalog.js";
 
 export const CEREBRAS_DEFAULT_MODEL_REF = readManifestProviderDefaultModelRef(

@@ -1,46 +1,46 @@
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "o/plugin-sdk/account-id";
-import { createScopedDmSecurityResolver } from "o/plugin-sdk/channel-config-helpers";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { createScopedDmSecurityResolver } from "aurotrone/plugin-sdk/channel-config-helpers";
 import type {
   ChannelDirectoryEntry,
   ChannelGroupContext,
-} from "o/plugin-sdk/channel-contract";
-import { createChatChannelPlugin, type ChannelPlugin } from "o/plugin-sdk/channel-core";
+} from "aurotrone/plugin-sdk/channel-contract";
+import { createChatChannelPlugin, type ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
 import {
   createAccountStatusSink,
   defineChannelMessageAdapter,
   type ChannelMessageSendResult,
   type ChannelMessageSendTextContext,
-} from "o/plugin-sdk/channel-outbound";
-import { createPairingPrefixStripper } from "o/plugin-sdk/channel-pairing";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { createPairingPrefixStripper } from "aurotrone/plugin-sdk/channel-pairing";
 import {
   resolveScopeRequireMention,
   resolveScopeToolsPolicy,
-} from "o/plugin-sdk/channel-policy";
+} from "aurotrone/plugin-sdk/channel-policy";
 import {
   createEmptyChannelResult,
   type ChannelOutboundAdapter,
   type OutboundDeliveryResult,
-} from "o/plugin-sdk/channel-send-result";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createStaticReplyToModeResolver } from "o/plugin-sdk/conversation-runtime";
-import { isDangerousNameMatchingEnabled } from "o/plugin-sdk/dangerous-name-runtime";
-import { formatErrorMessage, toStringifiedError } from "o/plugin-sdk/error-runtime";
-import { buildPassiveProbedChannelStatusSummary } from "o/plugin-sdk/extension-shared";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+} from "aurotrone/plugin-sdk/channel-send-result";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createStaticReplyToModeResolver } from "aurotrone/plugin-sdk/conversation-runtime";
+import { isDangerousNameMatchingEnabled } from "aurotrone/plugin-sdk/dangerous-name-runtime";
+import { formatErrorMessage, toStringifiedError } from "aurotrone/plugin-sdk/error-runtime";
+import { buildPassiveProbedChannelStatusSummary } from "aurotrone/plugin-sdk/extension-shared";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import {
   isNumericTargetId,
   sendPayloadWithChunkedTextAndMedia,
-} from "o/plugin-sdk/reply-payload";
+} from "aurotrone/plugin-sdk/reply-payload";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "o/plugin-sdk/status-helpers";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/status-helpers";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   chunkTextForOutbound,
   sanitizeAssistantVisibleText,
-} from "o/plugin-sdk/text-chunking";
-import { textResult } from "o/plugin-sdk/tool-results";
+} from "aurotrone/plugin-sdk/text-chunking";
+import { textResult } from "aurotrone/plugin-sdk/tool-results";
 import {
   checkZcaAuthenticated,
   listZalouserAccountIds,
@@ -525,7 +525,7 @@ export const zalouserPlugin: ChannelPlugin<ResolvedZalouserAccount, ZalouserProb
     security: {
       resolveDmPolicy: resolveZalouserDmPolicy,
       dmRouting: {
-        resolveDmScope: ({ cfg }: { cfg: OConfig }) => resolveZalouserDmSessionScope(cfg),
+        resolveDmScope: ({ cfg }: { cfg: AurotroneConfig }) => resolveZalouserDmSessionScope(cfg),
       },
       collectAuditFindings: async (params: {
         accountId?: string | null;

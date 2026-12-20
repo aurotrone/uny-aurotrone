@@ -14,7 +14,7 @@ import * as harnessRegistry from "../agents/harness/registry.js";
 import * as modelAuth from "../agents/model-auth.js";
 import { resolveCliRuntimeExecutionProvider } from "../agents/model-runtime-aliases.js";
 import { resolveSimpleCompletionSelectionForAgent } from "../agents/simple-completion-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withPluginMetadataSnapshotScope } from "../plugins/current-plugin-metadata-snapshot.js";
 import { resolveInstalledPluginIndexPolicyHash } from "../plugins/installed-plugin-index-policy.js";
 import {
@@ -41,7 +41,7 @@ import {
 } from "./verified-inference.test-support.js";
 
 export async function createSystemAgentSelectedProfileTestBinding(
-  config: OConfig,
+  config: AurotroneConfig,
   profileId: string,
   agentHarnessId?: string,
 ) {
@@ -75,10 +75,10 @@ export type SystemAgentPluginMetadataTestSnapshot = {
     params: Parameters<typeof resolvePluginMetadataSnapshot>[0],
   ) => ReturnType<typeof resolvePluginMetadataSnapshot>;
   bindForConfig: (
-    config: OConfig,
+    config: AurotroneConfig,
     workspaceDir?: string,
   ) => ReturnType<typeof resolvePluginMetadataSnapshot>;
-  run: <T>(run: () => T, config?: OConfig) => T;
+  run: <T>(run: () => T, config?: AurotroneConfig) => T;
 };
 
 export function installSystemAgentClaudeCliBackendTestFixture(): () => void {
@@ -110,7 +110,7 @@ export function installSystemAgentClaudeCliBackendTestFixture(): () => void {
 }
 
 export function createSystemAgentPluginMetadataTestSnapshot(
-  config: OConfig = {},
+  config: AurotroneConfig = {},
 ): SystemAgentPluginMetadataTestSnapshot {
   const prepared = loadPluginMetadataSnapshot({ config, env: process.env, allowCurrent: false });
   let boundParams: Parameters<typeof resolvePluginMetadataSnapshot>[0] = {
@@ -183,7 +183,7 @@ export function expectSystemAgentAuditRecord(
 }
 
 export async function createSystemAgentVerifiedInferenceTestFixture(
-  config: OConfig,
+  config: AurotroneConfig,
   snapshot?: SystemAgentConfigSnapshot,
 ) {
   const routeAgentId = resolveAmbientOwnerAgentId(config);
@@ -291,7 +291,7 @@ export async function createSystemAgentVerifiedInferenceTestFixture(
     const authProfileOwnerFingerprint = profileId
       ? fingerprintAuthProfileOwnerShape({ profileId, credential })
       : undefined;
-    const resolveRuntimeOwnerFingerprint = (currentConfig: OConfig) => {
+    const resolveRuntimeOwnerFingerprint = (currentConfig: AurotroneConfig) => {
       const backend = resolveCliBackendConfig(configuredRoute.provider, currentConfig, {
         agentId: "aurotrone",
       });

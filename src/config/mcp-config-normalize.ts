@@ -4,11 +4,11 @@ import {
   normalizeLowercaseStringOrEmpty as normalizeMcpString,
 } from "@aurotrone/normalization-core/string-coerce";
 import { isRecord } from "../utils.js";
-import type { ConfigValidationIssue, OConfig } from "./types.js";
+import type { ConfigValidationIssue, AurotroneConfig } from "./types.js";
 
-type OMcpHttpTransport = "sse" | "streamable-http";
+type AurotroneMcpHttpTransport = "sse" | "streamable-http";
 
-const CLI_MCP_TYPE_TO_AUROTRONE_TRANSPORT: Record<string, OMcpHttpTransport | "stdio"> = {
+const CLI_MCP_TYPE_TO_AUROTRONE_TRANSPORT: Record<string, AurotroneMcpHttpTransport | "stdio"> = {
   http: "streamable-http",
   "streamable-http": "streamable-http",
   sse: "sse",
@@ -22,8 +22,8 @@ export const MCP_SERVER_TIMEOUT_ALIASES = [
 ] as const;
 
 export function collectMcpTransportIssues(
-  config: OConfig,
-  baseline?: OConfig,
+  config: AurotroneConfig,
+  baseline?: AurotroneConfig,
 ): ConfigValidationIssue[] {
   return (
     [
@@ -60,9 +60,9 @@ export function resolveConfiguredMcpTransport(server: unknown): string | undefin
   return isRecord(server) ? normalizeMcpString(server.transport) || undefined : undefined;
 }
 
-export function resolveOMcpTransportAlias(
+export function resolveAurotroneMcpTransportAlias(
   value: unknown,
-): OMcpHttpTransport | undefined {
+): AurotroneMcpHttpTransport | undefined {
   const mapped = CLI_MCP_TYPE_TO_AUROTRONE_TRANSPORT[normalizeMcpString(value)];
   return mapped === "sse" || mapped === "streamable-http" ? mapped : undefined;
 }
@@ -75,7 +75,7 @@ export function canonicalizeConfiguredMcpServer(
   server: Record<string, unknown>,
 ): Record<string, unknown> {
   const next = { ...server };
-  const transportAlias = resolveOMcpTransportAlias(next.type);
+  const transportAlias = resolveAurotroneMcpTransportAlias(next.type);
   if (typeof next.transport !== "string" && transportAlias) {
     next.transport = transportAlias;
   }

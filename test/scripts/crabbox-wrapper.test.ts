@@ -153,7 +153,7 @@ function makeFakeCrabbox(helpText: string): string {
   if (cached) {
     return cached;
   }
-  const binDir = mkdtempSync(path.join(tmpdir(), "o-fake-crabbox-"));
+  const binDir = mkdtempSync(path.join(tmpdir(), "aurotrone-fake-crabbox-"));
   tempDirs.push(binDir);
   writeFakeCrabbox(binDir, helpText);
   fakeCrabboxBinDirs.set(helpText, binDir);
@@ -374,7 +374,7 @@ async function main() {
       await startLeaseMaster(process.env.AUROTRONE_FAKE_CRABBOX_LEASE_MASTER_PID_PATH);
     }
   }
-  const bundlePath = ".o-crabbox-changed-gate.bundle";
+  const bundlePath = ".aurotrone-crabbox-changed-gate.bundle";
   if (process.env.AUROTRONE_FAKE_CRABBOX_NATIVE_SYNC_CAPTURE) {
     const git = (args) => execFileSync("git", args, { encoding: "utf8" }).trim();
     const changed = git(["diff", "--name-only", "--no-renames", "main"]).split("\n").filter(Boolean);
@@ -444,7 +444,7 @@ main().catch((error) => { process.stderr.write(String(error?.stack || error) + "
 }
 
 function makeSlowHelpCrabbox(helpText: string, delayMs: number): string {
-  const binDir = mkdtempSync(path.join(tmpdir(), "o-slow-help-crabbox-"));
+  const binDir = mkdtempSync(path.join(tmpdir(), "aurotrone-slow-help-crabbox-"));
   tempDirs.push(binDir);
   const crabboxPath = path.join(binDir, "crabbox");
   const runHelpText = `${helpText}${fakeRunValueOptionHelp}`;
@@ -465,7 +465,7 @@ function testTimingPreload(options: { clockScale?: number; spawnTimeoutMs?: numb
   const key = JSON.stringify(options);
   let preloadPath = timingPreloads.get(key);
   if (!preloadPath) {
-    const dir = mkdtempSync(path.join(tmpdir(), "o-crabbox-timing-"));
+    const dir = mkdtempSync(path.join(tmpdir(), "aurotrone-crabbox-timing-"));
     tempDirs.push(dir);
     preloadPath = path.join(dir, "preload.cjs");
     const script: string[] = [];
@@ -564,7 +564,7 @@ function makeFakeGit(
   if (cached) {
     return cached;
   }
-  const binDir = mkdtempSync(path.join(tmpdir(), "o-fake-git-"));
+  const binDir = mkdtempSync(path.join(tmpdir(), "aurotrone-fake-git-"));
   tempDirs.push(binDir);
   const gitPath = path.join(binDir, "git");
   const script = String.raw`
@@ -664,7 +664,7 @@ function wrapperEnv(helpText: string, options: WrapperOptions): NodeJS.ProcessEn
     CRABBOX_CONFIG: "",
     AUROTRONE_CRABBOX_ALLOW_DIRECT_AWS: "",
     AUROTRONE_CRABBOX_SYNC_MIN_FREE_BYTES: "0",
-    AUROTRONE_CRABBOX_SYNC_TMPDIR: artifactTempDirs.make("o-crabbox-wrapper-sync-"),
+    AUROTRONE_CRABBOX_SYNC_TMPDIR: artifactTempDirs.make("aurotrone-crabbox-wrapper-sync-"),
     AUROTRONE_CRABBOX_WRAPPER_IGNORE_REPO_BINARY: "1",
     ...(options.configJson
       ? fakeCrabboxEnv({
@@ -704,7 +704,7 @@ function parseFakeCrabboxOutput(result: ReturnType<typeof runWrapper>): FakeCrab
 }
 
 function makeInvocationLog(): string {
-  const dir = invocationLogTempDirs.make("o-crabbox-invocations-");
+  const dir = invocationLogTempDirs.make("aurotrone-crabbox-invocations-");
   return path.join(dir, "invocations.jsonl");
 }
 
@@ -825,7 +825,7 @@ function directBrokerConfig(provider: string): Record<string, unknown> {
 }
 
 function makeClaimFixture() {
-  const home = makeTempDir(tempDirs, "o-crabbox-home-", tmpdir());
+  const home = makeTempDir(tempDirs, "aurotrone-crabbox-home-", tmpdir());
   const stateRoot = path.join(home, ".local", "state");
   const claimsDir = path.join(stateRoot, "crabbox", "claims");
   mkdirSync(claimsDir, { recursive: true });
@@ -948,7 +948,7 @@ function expectMirrorDirectories(syncRoot: string, repository: string, allocatio
   const id = readFileSync(path.join(slot, "stage"), "utf8").trim();
   expect(id).toMatch(/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u);
   if (allocation) {
-    expect(path.basename(allocation)).toBe(`o-crabbox-sync-${id}`);
+    expect(path.basename(allocation)).toBe(`aurotrone-crabbox-sync-${id}`);
   }
   expect(readdirSync(syncRoot).toSorted()).toEqual(
     ["mirrors", ...(allocation ? [path.basename(allocation)] : [])].toSorted(),
@@ -1122,7 +1122,11 @@ if (entry === ${JSON.stringify(implementationPath)}) {
     const child = spawn(command, args, options);
     if (${checkoutMissing} && args?.[0]?.endsWith("crabbox-staging-writer-owner.js")) {
       child.on("message", (message) => {
-        if (message !== "ready") setImmediate(() => fs.writeFileSync(${JSON.stringify(nativeExitPath)}, JSON.stringify(message)));
+        if (message !== "ready") setImmediate(() => {
+          const temporary = ${JSON.stringify(nativeExitPath)} + "." + process.pid;
+          fs.writeFileSync(temporary, JSON.stringify(message));
+          fs.renameSync(temporary, ${JSON.stringify(nativeExitPath)});
+        });
       });
     }
     if (${receiptFailure} && args?.[0]?.endsWith("crabbox-staging-writer-owner.js")) {
@@ -1171,8 +1175,8 @@ if (entry === ${JSON.stringify(implementationPath)}) {
       const selected = ${Boolean(preparationCleanupFailure)}
         ? fs.existsSync(${JSON.stringify(preparationPath)}) && target === path.dirname(JSON.parse(fs.readFileSync(${JSON.stringify(preparationPath)}, "utf8")).cwd)
         : ${scriptRemoval}
-          ? path.dirname(target) === ${JSON.stringify(scriptTmpRoot)} && path.basename(target).startsWith("o-crabbox-source-script-")
-          : (path.basename(target) === "payload" && path.dirname(path.dirname(target)) === ${JSON.stringify(syncRoot)} && path.basename(path.dirname(target)).startsWith("o-crabbox-sync-")) || (path.dirname(target) === ${JSON.stringify(syncRoot)} && path.basename(target).startsWith("o-crabbox-sync-"));
+          ? path.dirname(target) === ${JSON.stringify(scriptTmpRoot)} && path.basename(target).startsWith("aurotrone-crabbox-source-script-")
+          : (path.basename(target) === "payload" && path.dirname(path.dirname(target)) === ${JSON.stringify(syncRoot)} && path.basename(path.dirname(target)).startsWith("aurotrone-crabbox-sync-")) || (path.dirname(target) === ${JSON.stringify(syncRoot)} && path.basename(target).startsWith("aurotrone-crabbox-sync-"));
       if (selected) {
         fs.writeFileSync(${JSON.stringify(removalFailurePath)}, JSON.stringify({ path: target }));
         throw Object.assign(new Error("fixture removal denied"), { code: "EACCES", path: target });
@@ -1350,7 +1354,7 @@ if (child.pid) {
 }
 child.once("error", (error) => { console.error(error); process.exit(1); });
 child.once("exit", (code, signal) => {
-  process.stdout.write("\\no-pnpm-exit:" + JSON.stringify({ status: code, signal }) + "\\n");
+  process.stdout.write("\\naurotrone-pnpm-exit:" + JSON.stringify({ status: code, signal }) + "\\n");
 });
 `,
         );
@@ -1381,7 +1385,7 @@ child.once("exit", (code, signal) => {
           });
           terminal.onData((data) => {
             output += data;
-            const receipt = /\r?\no-pnpm-exit:(\{[^\r\n]+\})\r?\n/u.exec(output);
+            const receipt = /\r?\naurotrone-pnpm-exit:(\{[^\r\n]+\})\r?\n/u.exec(output);
             if (receipt?.[1]) {
               output = output.replace(receipt[0], "");
               reportExit(JSON.parse(receipt[1]));
@@ -1647,7 +1651,7 @@ child.once("exit", (code, signal) => {
             expect(existsSync(syncRoot) ? readdirSync(syncRoot) : []).toEqual([]);
           }
           expect(
-            readdirSync(scriptTmpRoot).filter((name) => name.startsWith("o-crabbox-")),
+            readdirSync(scriptTmpRoot).filter((name) => name.startsWith("aurotrone-crabbox-")),
           ).toEqual([]);
           if (preparationIdentity) {
             expect(isProcessAlive(preparationIdentity.pid)).toBe(false);
@@ -1748,7 +1752,7 @@ child.once("exit", (code, signal) => {
             } else {
               expect(output).toContain("remote script cleanup failed");
               expect(
-                readdirSync(scriptTmpRoot).filter((name) => name.startsWith("o-crabbox-")),
+                readdirSync(scriptTmpRoot).filter((name) => name.startsWith("aurotrone-crabbox-")),
               ).toEqual([path.basename(failedPath)]);
               expectOnlySourceMirror(syncRoot, producer);
             }
@@ -1954,7 +1958,7 @@ function expectGroupedShellCommand(remoteCommand: string, command: string): void
 }
 
 function expectMacosJsBootstrap(remoteCommand: string, command: string): void {
-  expect(remoteCommand).toContain("o_crabbox_bootstrap_macos_js");
+  expect(remoteCommand).toContain("aurotrone_crabbox_bootstrap_macos_js");
   expectGroupedShellCommand(remoteCommand, command);
 }
 
@@ -1964,9 +1968,9 @@ function expectMacosPackageCommand(
   beforeGrouped?: (remoteCommand: string) => void,
 ): void {
   expect(output.args).toContain("--shell");
-  expect(remoteCommand).toContain("o_crabbox_bootstrap_macos_js");
+  expect(remoteCommand).toContain("aurotrone_crabbox_bootstrap_macos_js");
   expect(remoteCommand).toContain("pnpm --version >&2");
-  expect(remoteCommand).toContain("o_crabbox_require_macos_swift_63");
+  expect(remoteCommand).toContain("aurotrone_crabbox_require_macos_swift_63");
   beforeGrouped?.(remoteCommand);
   expectGroupedShellCommand(remoteCommand, command);
 }
@@ -2040,7 +2044,7 @@ function runDelegatedClaim(args: string[], env: Record<string, string>) {
   if (process.platform === "win32") {
     return runDefaultWrapper(args, { ...cleanSparseSyncOptions, env });
   }
-  const physicalSyncRoot = mkdtempSync(path.join(tmpdir(), "o-crabbox-sync-physical-"));
+  const physicalSyncRoot = mkdtempSync(path.join(tmpdir(), "aurotrone-crabbox-sync-physical-"));
   const syncRootAlias = `${physicalSyncRoot}-alias`;
   symlinkSync(physicalSyncRoot, syncRootAlias, "dir");
   tempDirs.push(syncRootAlias, physicalSyncRoot);
@@ -2080,7 +2084,7 @@ function withSparseSyncRoot(
   env: Record<string, string>,
   check: (fixture: { result: ReturnType<typeof runWrapper>; syncRoot: string }) => void,
 ): void {
-  const syncRoot = path.join(artifactTempDirs.make("o-crabbox-sparse-sync-"), name);
+  const syncRoot = path.join(artifactTempDirs.make("aurotrone-crabbox-sparse-sync-"), name);
   const result = runDefaultWrapper(runArgs("aws", "--", "echo ok"), {
     ...cleanSparseSyncOptions,
     env: { ...env, AUROTRONE_CRABBOX_SYNC_TMPDIR: syncRoot },
@@ -2097,7 +2101,7 @@ function runSparseShell(shellScript: string) {
 
 function expectChangedGateGitBootstrap(remoteCommand: string): void {
   expect(remoteCommand).toContain("node -e");
-  expect(remoteCommand).toContain(".o-crabbox-changed-gate.bundle");
+  expect(remoteCommand).toContain(".aurotrone-crabbox-changed-gate.bundle");
   expect(remoteCommand).toContain('"baseSha":"abc123"');
   expect(remoteCommand).not.toMatch(/git (?:reset|clean|restore|commit) /u);
   expect(remoteCommand).not.toContain("remote-testbox-sync");
@@ -2153,7 +2157,7 @@ describe("scripts/crabbox-wrapper", () => {
     const wrapperEntry = path.join(repoRoot, "scripts/crabbox-wrapper.mts");
     const stubNamespace = "crabbox-wrapper-fixture";
     const producerStub = path.join(
-      makeTempDir(tempDirs, "o-source-owner-stub-"),
+      makeTempDir(tempDirs, "aurotrone-source-owner-stub-"),
       "producer.mjs",
     );
     writeFileSync(
@@ -2163,8 +2167,8 @@ describe("scripts/crabbox-wrapper", () => {
       import path from "node:path";
       export function prepareCrabboxSourceCapsule({syncRoot, base}) {
         fs.mkdirSync(syncRoot, {recursive:true});
-        const directory = fs.mkdtempSync(path.join(syncRoot,"o-crabbox-sync-"));
-        const bundlePath = ".o-crabbox-changed-gate.bundle";
+        const directory = fs.mkdtempSync(path.join(syncRoot,"aurotrone-crabbox-sync-"));
+        const bundlePath = ".aurotrone-crabbox-changed-gate.bundle";
         fs.writeFileSync(path.join(directory,bundlePath), "fixture capsule");
         return {directory,bundlePath,staging:{admitted(){},settled(){},preserved(){},hold(){}},sourceSha:"d".repeat(40),baseSha:base === "origin/main" ? process.env.AUROTRONE_FAKE_GIT_BASE_SHA || "abc123" : base,tree:"e".repeat(40),carrier:"f".repeat(40),digest:"a".repeat(64),cleanup(){fs.rmSync(directory,{recursive:true,force:true});}};
       }
@@ -2200,7 +2204,7 @@ describe("scripts/crabbox-wrapper", () => {
           name: "package-asset-source-owner",
           setup(builder) {
             builder.onResolve(
-              { filter: /^(?:@o\/(?:fs-safe|proc-safe)(?:\/|$)|@resvg\/resvg-js$)/ },
+              { filter: /^(?:@aurotrone\/(?:fs-safe|proc-safe)(?:\/|$)|@resvg\/resvg-js$)/ },
               (args) => ({
                 path: pathToFileURL(require.resolve(args.path)).href,
                 external: true,
@@ -2212,7 +2216,7 @@ describe("scripts/crabbox-wrapper", () => {
           name: "canonical-state-schemas",
           setup(builder) {
             const schemas = createStateSchemaInlinePlugin(repoRoot);
-            builder.onLoad({ filter: /o-(agent|state)-schema\.ts$/ }, ({ path: id }) => {
+            builder.onLoad({ filter: /aurotrone-(agent|state)-schema\.ts$/ }, ({ path: id }) => {
               const watchFiles: string[] = [];
               const source = schemas.load.handler.call(
                 { addWatchFile: (file) => watchFiles.push(file) },
@@ -2265,15 +2269,15 @@ describe("scripts/crabbox-wrapper", () => {
         ),
     );
     bundledSetupPath = path.join(
-      makeTempDir(tempDirs, "o-crabbox-setup-"),
-      "o/scripts/crabbox-setup.mjs",
+      makeTempDir(tempDirs, "aurotrone-crabbox-setup-"),
+      "aurotrone/scripts/crabbox-setup.mjs",
     );
     mkdirSync(path.dirname(bundledSetupPath), { recursive: true });
     copyBundledScript(bundledSetupPath, setupOutput);
   });
 
   it("prepares the supported executable for later workflow steps", () => {
-    const directory = invocationLogTempDirs.make("o-crabbox-setup-path-");
+    const directory = invocationLogTempDirs.make("aurotrone-crabbox-setup-path-");
     const githubPath = path.join(directory, "github-path");
     const invocationLog = makeInvocationLog();
     const result = spawnSync(process.execPath, [bundledSetupPath], {
@@ -2303,7 +2307,7 @@ describe("scripts/crabbox-wrapper", () => {
   it.skipIf(process.platform === "win32").each(["blacksmith-testbox"])(
     "upgrades an old binary before metadata and lease commands for %s",
     (provider) => {
-      const root = invocationLogTempDirs.make("o-crabbox-version-");
+      const root = invocationLogTempDirs.make("aurotrone-crabbox-version-");
       const stateDir = path.join(root, "state");
       const platform = process.platform;
       const arch = process.arch === "x64" ? "amd64" : process.arch;
@@ -2415,7 +2419,7 @@ describe("scripts/crabbox-wrapper", () => {
       includes: [
         "provider=aws requires managed Crabbox broker authentication for Aurotrone proof",
         "provider (failed): class=broker_auth hint=crabbox_login",
-        "login --url https://crabbox.o.ai",
+        "login --url https://crabbox.aurotrone.ai",
       ],
     },
     {
@@ -2948,7 +2952,7 @@ describe("scripts/crabbox-wrapper", () => {
   it.each(
     [
       {
-        flags: ["--fresh-pr=o/o#1", "--apply-local-patch"],
+        flags: ["--fresh-pr=aurotrone/aurotrone#1", "--apply-local-patch"],
         command: ["node", "scripts/check-changed.mjs"],
       },
       { flags: ["--no-sync"], command: ["node", "scripts/source-fixture.mjs"] },
@@ -2965,7 +2969,7 @@ describe("scripts/crabbox-wrapper", () => {
         },
       },
     );
-    expect(remoteCommand).not.toContain(".o-crabbox-changed-gate.bundle");
+    expect(remoteCommand).not.toContain(".aurotrone-crabbox-changed-gate.bundle");
     if (flags.some((flag) => flag.startsWith("--fresh-pr")) || flags.includes("--no-sync")) {
       expect(output.cwd).toBe(repoRoot);
     }
@@ -2980,7 +2984,7 @@ describe("scripts/crabbox-wrapper", () => {
     ["boat", "command"],
     ["boat", "script"],
   ] as const)("runs native %s no-hydrate %s payloads without Node or pnpm", (provider, mode) => {
-    const cwd = invocationLogTempDirs.make("o-raw-aws-");
+    const cwd = invocationLogTempDirs.make("aurotrone-raw-aws-");
     const emptyPath = path.join(cwd, "empty-path");
     mkdirSync(emptyPath);
     const script =
@@ -3020,7 +3024,7 @@ describe("scripts/crabbox-wrapper", () => {
       const { output, remoteCommand } = runSuccessfulDefaultWrapper(
         runArgs(provider, ...flags, "--", "echo", "--no-hydrate"),
       );
-      expect(remoteCommand.includes(".o-crabbox-changed-gate.bundle")).toBe(capsule);
+      expect(remoteCommand.includes(".aurotrone-crabbox-changed-gate.bundle")).toBe(capsule);
       expect(remoteCommand).not.toContain("AUROTRONE_CHECK_CHANGED_REMOTE_CHILD=1");
       const index = output.args.indexOf(flags[0]!);
       expect(output.args.slice(index, index + flags.length)).toEqual(flags);
@@ -3065,7 +3069,7 @@ describe("scripts/crabbox-wrapper", () => {
         runArgs("aws", ...args, "--", "echo", "ok"),
         options,
       );
-      expect(remoteCommand.includes(".o-crabbox-changed-gate.bundle")).toBe(capsule);
+      expect(remoteCommand.includes(".aurotrone-crabbox-changed-gate.bundle")).toBe(capsule);
       expect(remoteCommand).not.toContain("AUROTRONE_CHECK_CHANGED_REMOTE_CHILD=1");
       if (!capsule) {
         expect(output.args.slice(-2)).toEqual(["echo", "ok"]);
@@ -3079,7 +3083,7 @@ describe("scripts/crabbox-wrapper", () => {
       const { remoteCommand } = runSuccessfulDefaultWrapper(
         runArgs("blacksmith-testbox", "--", "echo", "payload-ran"),
       );
-      const cwd = realpathSync(invocationLogTempDirs.make("o-unprepared-testbox-"));
+      const cwd = realpathSync(invocationLogTempDirs.make("aurotrone-unprepared-testbox-"));
       if (binding === "overlapping") {
         mkdirSync(path.join(cwd, ".git"));
         symlinkSync(cwd, path.join(cwd, ".git", "crabbox-artifact-root"), "dir");
@@ -3099,7 +3103,7 @@ describe("scripts/crabbox-wrapper", () => {
   it.each([false, true])(
     "rejects reused Testboxes without a key at the selected root (custom state=%s)",
     (customState) => {
-      const home = invocationLogTempDirs.make("o-crabbox-home-");
+      const home = invocationLogTempDirs.make("aurotrone-crabbox-home-");
       const env = testHomeEnv(home);
       if (customState) {
         env.XDG_STATE_HOME = path.join(home, "selected state");
@@ -3161,7 +3165,7 @@ describe("scripts/crabbox-wrapper", () => {
   ])(
     "delegates reusable Testbox identity $id to Crabbox $version",
     ({ id, createKey, state, version, selectedKey }) => {
-      const home = invocationLogTempDirs.make("o-crabbox-home-");
+      const home = invocationLogTempDirs.make("aurotrone-crabbox-home-");
       const directory = path.join(home, state);
       const env = {
         ...testHomeEnv(home),
@@ -3203,7 +3207,7 @@ describe("scripts/crabbox-wrapper", () => {
     "relative-state",
     ...(process.platform === "win32" ? ["C:state", "\\state", "/state"] : []),
   ])("rejects the relative lease key root %j before running a reused Testbox", (stateRoot) => {
-    const home = invocationLogTempDirs.make("o-crabbox-home-");
+    const home = invocationLogTempDirs.make("aurotrone-crabbox-home-");
     const id = "tbx_relative";
     const legacyKey = path.join(testCrabboxConfigDir(home), "testboxes", id, "id_ed25519");
     mkdirSync(path.dirname(legacyKey), { recursive: true });
@@ -3222,7 +3226,7 @@ describe("scripts/crabbox-wrapper", () => {
   it.each([{ version: fakeCrabboxVersion, stateDirectory: "state " }])(
     "fails before reuse when a Blacksmith Testbox is claimed by another repo ($version, $stateDirectory)",
     ({ version, stateDirectory }) => {
-      const home = invocationLogTempDirs.make("o-crabbox-home-");
+      const home = invocationLogTempDirs.make("aurotrone-crabbox-home-");
       const id = "tbx_claimed";
       const stateRoot = path.join(home, ".local", stateDirectory);
       const keyRoot = path.join(stateRoot, "crabbox");
@@ -3353,7 +3357,7 @@ describe("scripts/crabbox-wrapper", () => {
       retained: false,
     },
   ])("records retained allocation for $args with exit $status", ({ args, status, retained }) => {
-    const home = invocationLogTempDirs.make("o-testbox-allocation-");
+    const home = invocationLogTempDirs.make("aurotrone-testbox-allocation-");
     const id = "tbx_allocation_fixture";
     const stateRoot = path.join(home, "state");
     const stateDir = path.join(home, "receipts");
@@ -3663,28 +3667,28 @@ console.error = function (...args) {
       name: "preflights Swift 6.3 for raw AWS macOS Swift app builds",
       input: ["swift", "build", "--package-path", "apps/macos", "--product", "Aurotrone"],
       includes: [
-        "o_crabbox_require_macos_swift_63",
+        "aurotrone_crabbox_require_macos_swift_63",
         "/Applications/Xcode_26*.app",
         "/Applications/Xcode-26*.app",
         "/Applications/Xcode_2[7-9]*.app",
-        'sudo xcode-select -s "$o_developer"',
+        'sudo xcode-select -s "$aurotrone_developer"',
         "Aurotrone macOS app proof requires Swift tools 6.3+",
         "xcodebuild -version",
         "Aurotrone macOS app proof requires Xcode 26.4+",
       ],
-      excludes: ["o_crabbox_bootstrap_macos_js"],
+      excludes: ["aurotrone_crabbox_bootstrap_macos_js"],
       argsIncludes: ["--shell"],
       grouped: "swift build --package-path apps/macos --product Aurotrone",
     },
     {
       name: "does not bootstrap JS tooling for env package scripts behind command",
       input: ["command", "env", "-i", "PATH=/usr/bin:/bin", "bash", "scripts/package-mac-app.sh"],
-      excludes: ["o_crabbox_bootstrap_macos_js"],
+      excludes: ["aurotrone_crabbox_bootstrap_macos_js"],
     },
     {
       name: "does not treat node script arguments as changed-gate commands",
       input: ["node", "--trace-warnings", "scripts/other.mjs", "scripts/check-changed.mjs"],
-      includes: ["o_crabbox_bootstrap_macos_js"],
+      includes: ["aurotrone_crabbox_bootstrap_macos_js"],
       excludes: ["AUROTRONE_CHECK_CHANGED_REMOTE_CHILD=1"],
       grouped: "node --trace-warnings scripts/other.mjs scripts/check-changed.mjs",
     },
@@ -3727,13 +3731,13 @@ console.error = function (...args) {
     expect(output.args).toContain("--no-hydrate");
     expect(output.args).toContain("--script");
     expect(output.args).not.toContain("--shell");
-    expect(output.args.join(" ")).not.toContain("o_crabbox_bootstrap_wsl2_js");
-    expect(remoteCommand).toContain("o_crabbox_bootstrap_wsl2_js");
+    expect(output.args.join(" ")).not.toContain("aurotrone_crabbox_bootstrap_wsl2_js");
+    expect(remoteCommand).toContain("aurotrone_crabbox_bootstrap_wsl2_js");
     expect(remoteCommand).toContain("node-v${node_version}-linux-${node_arch}.tar.gz");
     expect(remoteCommand).toContain("sha256sum -c -");
     expect(remoteCommand).toContain("corepack enable --install-directory");
     expect(remoteCommand).toContain("install-dependencies.sh");
-    expect(remoteCommand).toContain("o_crabbox_bootstrap_wsl2_js || exit $?");
+    expect(remoteCommand).toContain("aurotrone_crabbox_bootstrap_wsl2_js || exit $?");
     expectChangedGateGitBootstrap(remoteCommand);
     expect(remoteCommand.indexOf("node --version >&2 || return 1")).toBeLessThan(
       remoteCommand.indexOf("node -e"),
@@ -3745,9 +3749,9 @@ console.error = function (...args) {
       remoteCommand.indexOf("pnpm --version >&2"),
     );
     expect(remoteCommand).toContain(
-      `{ o_crabbox_env ${remoteChangedGateEnvPrefix} corepack pnpm check:changed\n}`,
+      `{ aurotrone_crabbox_env ${remoteChangedGateEnvPrefix} corepack pnpm check:changed\n}`,
     );
-    expect(output.cwd).toContain("o-crabbox-sync-");
+    expect(output.cwd).toContain("aurotrone-crabbox-sync-");
     expect(result.stderr).toContain("overlaying the local worktree as changes from abc123");
     expect(result.stderr).toContain("provider=azure");
   });
@@ -3872,35 +3876,35 @@ console.error = function (...args) {
       const { remoteCommand } = runSuccessfulDefaultWrapper(
         runArgs("aws", "--target", "macos", ...args),
       );
-      expect(remoteCommand).not.toContain("o_crabbox_bootstrap_macos_js");
-      expect(remoteCommand).toContain("o_crabbox_require_macos_swift_63");
+      expect(remoteCommand).not.toContain("aurotrone_crabbox_bootstrap_macos_js");
+      expect(remoteCommand).toContain("aurotrone_crabbox_require_macos_swift_63");
     }
   });
 
   it.each([
     [
       "env -i bash scripts/package-mac-app.sh >out.log 2>&1",
-      "o_crabbox_env -i bash scripts/package-mac-app.sh >out.log 2>&1",
+      "aurotrone_crabbox_env -i bash scripts/package-mac-app.sh >out.log 2>&1",
     ],
     [
       "env -i bash scripts/package-mac-app.sh && echo done",
-      "o_crabbox_env -i bash scripts/package-mac-app.sh && echo done",
+      "aurotrone_crabbox_env -i bash scripts/package-mac-app.sh && echo done",
     ],
     [
       "set -e; env -i bash scripts/package-mac-app.sh",
-      "set -e; o_crabbox_env -i bash scripts/package-mac-app.sh",
+      "set -e; aurotrone_crabbox_env -i bash scripts/package-mac-app.sh",
     ],
     [
       "time env -i bash scripts/package-mac-app.sh",
-      "time o_crabbox_env -i bash scripts/package-mac-app.sh",
+      "time aurotrone_crabbox_env -i bash scripts/package-mac-app.sh",
     ],
     [
       "(env -i bash scripts/package-mac-app.sh)",
-      "(o_crabbox_env -i bash scripts/package-mac-app.sh)",
+      "(aurotrone_crabbox_env -i bash scripts/package-mac-app.sh)",
     ],
     [
       "if true; then env -i bash scripts/package-mac-app.sh; fi",
-      "if true; then o_crabbox_env -i bash scripts/package-mac-app.sh; fi",
+      "if true; then aurotrone_crabbox_env -i bash scripts/package-mac-app.sh; fi",
     ],
   ])("preserves package-script shell syntax when rewriting %s", (command, expected) => {
     expectMacosPackageCommand(runSuccessfulMacosShell(command), expected, (remoteCommand) => {
@@ -3917,14 +3921,14 @@ console.error = function (...args) {
       "EOF",
     ].join("\n");
     const expectedCommand = [
-      "o_crabbox_env -i bash scripts/package-mac-app.sh",
+      "aurotrone_crabbox_env -i bash scripts/package-mac-app.sh",
       "cat <<EOF",
       "env -i bash scripts/package-mac-app.sh",
       "EOF",
     ].join("\n");
     const run = runSuccessfulMacosShell(shellCommand);
     expectMacosPackageCommand(run, expectedCommand);
-    expect(run.remoteCommand).not.toContain("cat <<EOF\no_crabbox_env");
+    expect(run.remoteCommand).not.toContain("cat <<EOF\naurotrone_crabbox_env");
   });
 
   it.each([
@@ -3951,14 +3955,14 @@ console.error = function (...args) {
     {
       name: "does not shadow unrelated env calls in AWS macOS shell commands",
       input: "node --version; env -i PATH=/usr/bin:/bin printenv PATH",
-      includes: ["o_crabbox_bootstrap_macos_js", "o_crabbox_env"],
-      excludes: ['env() { o_crabbox_env "$@"; };'],
+      includes: ["aurotrone_crabbox_bootstrap_macos_js", "aurotrone_crabbox_env"],
+      excludes: ['env() { aurotrone_crabbox_env "$@"; };'],
       grouped: "node --version; env -i PATH=/usr/bin:/bin printenv PATH",
     },
     {
       name: "groups shell commands so fallbacks cannot mask AWS macOS bootstrap failures",
       input: "pnpm check:changed || true",
-      includes: ["o_crabbox_bootstrap_macos_js"],
+      includes: ["aurotrone_crabbox_bootstrap_macos_js"],
       grouped: `${remoteChangedGateExport} pnpm check:changed || true`,
     },
     {
@@ -3971,19 +3975,19 @@ console.error = function (...args) {
     {
       name: "detects JavaScript commands after hyphenated heredoc delimiters",
       input: "cat <<EOF-JSON\nnode is literal\nEOF-JSON\npnpm --version",
-      includes: ["o_crabbox_bootstrap_macos_js"],
+      includes: ["aurotrone_crabbox_bootstrap_macos_js"],
       grouped: "cat <<EOF-JSON\nnode is literal\nEOF-JSON\npnpm --version",
     },
     {
       name: "bootstraps raw AWS macOS shell scripts for unquoted heredoc command substitutions",
       input: "cat <<EOF\n$(pnpm --version)\nEOF",
-      includes: ["o_crabbox_bootstrap_macos_js"],
+      includes: ["aurotrone_crabbox_bootstrap_macos_js"],
       grouped: "cat <<EOF\n$(pnpm --version)\nEOF",
     },
     {
       name: "keeps quoted heredoc command substitutions literal",
       input: "cat <<'EOF'\n$(pnpm --version)\nEOF",
-      excludes: ["o_crabbox_bootstrap_macos_js"],
+      excludes: ["aurotrone_crabbox_bootstrap_macos_js"],
     },
   ])("$name", (entry) => {
     expectMacosBootstrap(runSuccessfulMacosShell(entry.input, entry.options), entry);
@@ -4019,7 +4023,7 @@ console.error = function (...args) {
       expect(manager).toBeGreaterThan(receiver);
       expect(remoteCommand).toContain("install-dependencies.sh");
       const payload =
-        "o_crabbox_env " + remoteChangedGateEnvPrefix + " node scripts/check-changed.mjs";
+        "aurotrone_crabbox_env " + remoteChangedGateEnvPrefix + " node scripts/check-changed.mjs";
       if (provider === "aws") {
         expectGroupedShellCommand(remoteCommand, payload);
       } else {
@@ -4033,9 +4037,9 @@ console.error = function (...args) {
       name: "bootstraps AWS macOS script-stdin runs before the uploaded script body",
       input: ["set -euo pipefail", "node -v", "pnpm --version"].join("\n"),
       includes: [
-        "o_crabbox_bootstrap_macos_js",
+        "aurotrone_crabbox_bootstrap_macos_js",
         'if [ ! -d "$TMPDIR" ]; then mkdir -p "$TMPDIR"',
-        "o_crabbox_bootstrap_macos_js || exit $?",
+        "aurotrone_crabbox_bootstrap_macos_js || exit $?",
         'corepack enable --install-directory "$PNPM_HOME"',
         "pnpm --version >&2",
         `\n${["set -euo pipefail", "node -v", "pnpm --version"].join("\n")}`,
@@ -4049,7 +4053,7 @@ console.error = function (...args) {
       input: ["#!/usr/bin/env node", "console.log(process.version);"].join("\n"),
       options: ["--", "arg1"],
       includes: [
-        "o_crabbox_bootstrap_macos_js || exit $?",
+        "aurotrone_crabbox_bootstrap_macos_js || exit $?",
         "cat >\"$tmp_script\" <<'AUROTRONE_CRABBOX_SCRIPT_0'",
         `\n${["#!/usr/bin/env node", "console.log(process.version);"].join("\n")}\nAUROTRONE_CRABBOX_SCRIPT_0\n`,
         'chmod 700 "$tmp_script" || exit $?',
@@ -4066,7 +4070,7 @@ console.error = function (...args) {
         "\n",
       ),
       includes: [
-        "o_crabbox_bootstrap_macos_js || exit $?",
+        "aurotrone_crabbox_bootstrap_macos_js || exit $?",
         'corepack enable --install-directory "$PNPM_HOME"',
         "pnpm --version >&2",
         "bun --version >&2 || return 1",
@@ -4079,9 +4083,9 @@ console.error = function (...args) {
         "\n",
       ),
       includes: [
-        "o_crabbox_bootstrap_macos_js",
-        "o_crabbox_require_macos_swift_63",
-        "o_crabbox_require_macos_swift_63 || exit $?",
+        "aurotrone_crabbox_bootstrap_macos_js",
+        "aurotrone_crabbox_require_macos_swift_63",
+        "aurotrone_crabbox_require_macos_swift_63 || exit $?",
         "Aurotrone macOS app proof requires Swift tools 6.3+",
         "Aurotrone macOS app proof requires Xcode 26.4+",
         `\n${["set -euo pipefail", "swift build --package-path apps/macos --product Aurotrone"].join("\n")}`,
@@ -4091,7 +4095,7 @@ console.error = function (...args) {
       name: "bootstraps Corepack for AWS macOS script-stdin env shebangs with option values",
       input: ["#!/usr/bin/env -C /tmp -u AUROTRONE_FAKE_VAR pnpm", "--version"].join("\n"),
       includes: [
-        "o_crabbox_bootstrap_macos_js || exit $?",
+        "aurotrone_crabbox_bootstrap_macos_js || exit $?",
         'corepack enable --install-directory "$PNPM_HOME"',
         "pnpm --version >&2",
         `\n${["#!/usr/bin/env -C /tmp -u AUROTRONE_FAKE_VAR pnpm", "--version"].join("\n")}\n`,
@@ -4136,16 +4140,16 @@ console.error = function (...args) {
     if (expectSingleShell) {
       expect(output.args.filter((arg) => arg === "--shell")).toHaveLength(1);
     }
-    expect(remoteCommand).not.toContain("o_crabbox_bootstrap_macos_js");
+    expect(remoteCommand).not.toContain("aurotrone_crabbox_bootstrap_macos_js");
   });
 
   it("does not bootstrap non-macOS AWS JavaScript commands", () => {
     const { output, remoteCommand } = runSuccessfulDefaultWrapper(
       runArgs("aws", "--target", "linux", "--", "pnpm", "--version"),
     );
-    expect(remoteCommand).not.toContain("o_crabbox_bootstrap_macos_js");
+    expect(remoteCommand).not.toContain("aurotrone_crabbox_bootstrap_macos_js");
     expect(output.args.slice(0, 5)).toEqual(["run", "--provider", "aws", "--target", "linux"]);
-    expect(remoteCommand).toContain(".o-crabbox-changed-gate.bundle");
+    expect(remoteCommand).toContain(".aurotrone-crabbox-changed-gate.bundle");
     expect(remoteCommand).not.toContain("AUROTRONE_CHECK_CHANGED_REMOTE_CHILD=1");
     expect(sourceReceiverPayload(remoteCommand)).toBe("pnpm --version");
   });
@@ -4214,9 +4218,9 @@ console.error = function (...args) {
         "$env:CRABBOX_PNPM_MODULES_DIR) { $env:CRABBOX_PNPM_MODULES_DIR } else { $env:PNPM_CONFIG_MODULES_DIR }",
       );
       expect(run.remoteCommand).toContain("hydrated pnpm modules directory does not exist");
-      expect(run.remoteCommand).toContain('mklink /J "$oSelfModules" "$oModulesDir"');
+      expect(run.remoteCommand).toContain('mklink /J "$aurotroneSelfModules" "$aurotroneModulesDir"');
       expect(run.remoteCommand).toContain(
-        'mklink /J "$oWorkspaceModules" "$oModulesDir"',
+        'mklink /J "$aurotroneWorkspaceModules" "$aurotroneModulesDir"',
       );
       expect(run.remoteCommand).toContain(expected);
     },
@@ -4254,7 +4258,7 @@ console.error = function (...args) {
 
     expect(output.args).toContain("--script");
     expect(output.args).not.toContain("--shell");
-    expect(output.scriptContent).toContain("o_crabbox_bootstrap_wsl2_js");
+    expect(output.scriptContent).toContain("aurotrone_crabbox_bootstrap_wsl2_js");
   });
 
   const itWithPosixLinkedWorktreeFixture = process.platform === "win32" ? it.skip : it;
@@ -4262,7 +4266,7 @@ console.error = function (...args) {
   itWithPosixLinkedWorktreeFixture(
     "finds a Crabbox checkout next to the Git common dir in linked worktrees",
     () => {
-      const fakeWorkspaceParent = mkdtempSync(path.join(tmpdir(), "o-linked-worktree-"));
+      const fakeWorkspaceParent = mkdtempSync(path.join(tmpdir(), "aurotrone-linked-worktree-"));
       tempDirs.push(fakeWorkspaceParent);
       const gitCommonDir = path.join(fakeWorkspaceParent, "aurotrone", ".git");
       const crabboxBinDir = path.join(fakeWorkspaceParent, "crabbox", "bin");
@@ -4313,7 +4317,7 @@ console.error = function (...args) {
 
   if (process.platform !== "win32") {
     it("keeps POSIX PATH lookup semantics for non-executable entries", () => {
-      const staleBinDir = mkdtempSync(path.join(tmpdir(), "o-stale-crabbox-"));
+      const staleBinDir = mkdtempSync(path.join(tmpdir(), "aurotrone-stale-crabbox-"));
       tempDirs.push(staleBinDir);
       writeFileSync(path.join(staleBinDir, "crabbox"), "not executable\n", "utf8");
       const result = runWrapper("provider: aws\n", runArgs("aws", "--", "echo ok"), {
@@ -4437,7 +4441,7 @@ console.error = function (...args) {
         cleanSparseSyncOptions,
       );
       expect(result.stderr).toContain("syncing from temporary full checkout");
-      expect(output.cwd).toContain("o-crabbox-sync-");
+      expect(output.cwd).toContain("aurotrone-crabbox-sync-");
       expect(output.args).not.toContain("--no-sync");
       if (reclaim) {
         expect(output.args).toContain("--reclaim");
@@ -4544,8 +4548,8 @@ console.error = function (...args) {
       );
       const stage = "exec node scripts/crabbox-remote-redact.mjs -- bash -c ";
       if (provider === "blacksmith-testbox") {
-        expect(remoteCommand).toMatch(/^export CI=true; o_source_root=/u);
-        expect(remoteCommand).toContain(`cd "$o_source_root" || exit $?; ${stage}`);
+        expect(remoteCommand).toMatch(/^export CI=true; aurotrone_source_root=/u);
+        expect(remoteCommand).toContain(`cd "$aurotrone_source_root" || exit $?; ${stage}`);
         expect(remoteCommand).toMatch(/-- bash -c '.*corepack pnpm check:changed'$/u);
       } else {
         expect(remoteCommand).toContain('"baseSha":"abc123"');
@@ -4649,7 +4653,7 @@ console.error = function (...args) {
   ] as const)(
     "handles source capsule %s without publishing partial source",
     (fault, operation, method, code, errno) => {
-      const root = invocationLogTempDirs.make("o-capsule-write-failure-");
+      const root = invocationLogTempDirs.make("aurotrone-capsule-write-failure-");
       const producer = path.join(root, "producer");
       const syncRoot = path.join(root, "sync");
       const invocationLog = path.join(root, "invocations.jsonl");
@@ -4959,7 +4963,7 @@ process.on("exit", () => {
   ] as const)(
     "transports verified source and dependencies (provider=%s, shallow=%s, scenario=%s)",
     (provider, shallow, scenario) => {
-      const root = makeTempDir(tempDirs, "o-changed-gate-real-git-");
+      const root = makeTempDir(tempDirs, "aurotrone-changed-gate-real-git-");
       const installsDependencies =
         scenario === "graph" || scenario === "frozen" || scenario.startsWith("lifecycle");
       const origin = path.join(root, "origin");
@@ -5241,7 +5245,7 @@ require('node:module').syncBuiltinESMExports();`,
             source,
             head: source,
           });
-          expect(native.changed).toContain(".o-crabbox-changed-gate.bundle");
+          expect(native.changed).toContain(".aurotrone-crabbox-changed-gate.bundle");
           changed = native.changed;
         }
         if (provider === "boat") {
@@ -5348,7 +5352,7 @@ require('node:module').syncBuiltinESMExports();`,
           );
         }
         if (bundle) {
-          writeFileSync(path.join(transport, ".o-crabbox-changed-gate.bundle"), bundle);
+          writeFileSync(path.join(transport, ".aurotrone-crabbox-changed-gate.bundle"), bundle);
         }
         const scriptFile = path.join(root, name + "-command.sh");
         if (sourceFlags.length) {
@@ -5477,7 +5481,7 @@ require('node:module').syncBuiltinESMExports();`,
         const transport = readJson(env.AUROTRONE_FAKE_CRABBOX_NATIVE_SYNC_CAPTURE);
         if (provider === "blacksmith-testbox") {
           expect(transport).toMatchObject({ base: source, source, head: source });
-          expect(transport.changed).toEqual([".o-crabbox-changed-gate.bundle", "owner.txt"]);
+          expect(transport.changed).toEqual([".aurotrone-crabbox-changed-gate.bundle", "owner.txt"]);
         } else {
           expect(transport).toMatchObject({ base, source: base, head: base });
         }
@@ -5643,7 +5647,7 @@ require('node:module').syncBuiltinESMExports();`,
             expectFileText(nativeGit, "crabbox/manifest", "native sync receipt\n");
           }
           expect(
-            readdirSync(receiver).filter((name) => name.startsWith(".o-source-")),
+            readdirSync(receiver).filter((name) => name.startsWith(".aurotrone-source-")),
           ).toEqual([]);
         }
         const exactBytes =
@@ -5754,7 +5758,7 @@ require('node:module').syncBuiltinESMExports();`,
           const childPid = Number(/payload-ready (\d+)/u.exec(observed.result.stdout)?.[1]);
           const receiverPid = Number(/receiver-pid=(\d+)/u.exec(observed.result.stdout)?.[1]);
           const backups = readdirSync(receiver).filter((name) =>
-            name.startsWith(".o-source-"),
+            name.startsWith(".aurotrone-source-"),
           );
           const head = runCommand("git", ["rev-parse", "HEAD"], { cwd: receiver });
           const index = path.join(nativeGit, "index");
@@ -5881,7 +5885,7 @@ require('node:module').syncBuiltinESMExports();`,
           readFileSync(path.join(repoRoot, "pnpm-lock.yaml"), "utf8"),
         );
         const dependencyRoot =
-          preparedDependencyRoot ?? dependencyTempDirs.make("o-capsule-dependencies-");
+          preparedDependencyRoot ?? dependencyTempDirs.make("aurotrone-capsule-dependencies-");
         const hydratedSource = path.join(dependencyRoot, "a");
         const selectedSource = path.join(dependencyRoot, "b");
         const dependencyBin = path.join(dependencyRoot, "bin");
@@ -6529,7 +6533,7 @@ require('node:module').syncBuiltinESMExports();`,
           expect(rejected.result.status, failureDetail(rejected.result)).toBe(2);
           expect(rejected.result.stdout).not.toContain("transport fixture reached");
           expect(
-            readdirSync(rejected.receiver).filter((file) => file.startsWith(".o-source-")),
+            readdirSync(rejected.receiver).filter((file) => file.startsWith(".aurotrone-source-")),
           ).toEqual([]);
         }
         return;
@@ -6825,7 +6829,7 @@ cp.spawnSync = (command, args, options) => {
             expectFileText(rejected.receiver, "owner.txt", "native stale bytes\n");
           }
           expect(
-            readdirSync(rejected.receiver).filter((file) => file.startsWith(".o-source-")),
+            readdirSync(rejected.receiver).filter((file) => file.startsWith(".aurotrone-source-")),
           ).toEqual([]);
         }
         for (const [fault, file, message] of [
@@ -6903,13 +6907,13 @@ cp.spawnSync = (command, args, options) => {
           "-m",
           "empty source fixture",
         ]);
-        git(imported.receiver, ["update-ref", "refs/o/source-capsule", emptyCarrier]);
+        git(imported.receiver, ["update-ref", "refs/aurotrone/source-capsule", emptyCarrier]);
         const emptyTreeBundle = path.join(root, "empty-tree.bundle");
         git(imported.receiver, [
           "bundle",
           "create",
           emptyTreeBundle,
-          "refs/o/source-capsule",
+          "refs/aurotrone/source-capsule",
           `^${base}`,
         ]);
         const wrongBundle = path.join(root, "wrong-base.bundle");
@@ -6975,7 +6979,7 @@ cp.spawnSync = (command, args, options) => {
           expect(git(rejected.receiver, ["rev-parse", "HEAD"])).toBe(base);
           expect(readFileSync(path.join(rejected.receiver, ".git", "index"))).toEqual(priorIndex);
         }
-        const reserved = path.join(producer, ".o-crabbox-changed-gate.bundle");
+        const reserved = path.join(producer, ".aurotrone-crabbox-changed-gate.bundle");
         const victim = path.join(external, "canary.txt");
         symlinkSync(victim, reserved);
         rmSync(capturedBundle, { force: true });
@@ -7018,7 +7022,7 @@ cp.spawnSync = (command, args, options) => {
   it.runIf(process.platform === "win32")(
     "selects a real source capsule through a Crabbox .cmd shim",
     () => {
-      const root = invocationLogTempDirs.make("o-capsule-cmd-");
+      const root = invocationLogTempDirs.make("aurotrone-capsule-cmd-");
       const producer = path.join(root, "producer");
       const capturedBundle = path.join(root, "captured.bundle");
       const invocationLog = path.join(root, "invocations.jsonl");
@@ -7072,7 +7076,7 @@ cp.spawnSync = (command, args, options) => {
       ]);
       expect(readFileSync(capturedBundle).length).toBeGreaterThan(0);
       expect(git(["bundle", "list-heads", capturedBundle])).toMatch(
-        / refs\/o\/source-capsule$/u,
+        / refs\/aurotrone\/source-capsule$/u,
       );
       expect(existsSync(run.output.cwd)).toBe(false);
       expect(readdirSync(path.join(root, "sync"))).toEqual([]);
@@ -7197,7 +7201,7 @@ cp.spawnSync = (command, args, options) => {
 
     expect(result.status).toBe(0);
     expect(renderedCommand).not.toContain("AUROTRONE_CHECK_CHANGED_REMOTE_CHILD=1");
-    expect(renderedCommand).toContain(".o-crabbox-changed-gate.bundle");
+    expect(renderedCommand).toContain(".aurotrone-crabbox-changed-gate.bundle");
     const payload = sourceReceiverPayload(renderedCommand);
     expect(payload).not.toContain("AUROTRONE_CHECK_CHANGED_REMOTE_CHILD=1");
     expect(payload).toBe(shell ? command.at(-1) : command.join(" "));
@@ -7211,7 +7215,7 @@ cp.spawnSync = (command, args, options) => {
   ])("$name", ({ shellScript }) => {
     const { remoteCommand } = runSparseShell(shellScript);
 
-    expect(remoteCommand).toContain(".o-crabbox-changed-gate.bundle");
+    expect(remoteCommand).toContain(".aurotrone-crabbox-changed-gate.bundle");
     expect(remoteCommand).not.toContain("AUROTRONE_CHECK_CHANGED_REMOTE_CHILD=1");
     expect(sourceReceiverPayload(remoteCommand)).toBe(shellScript);
   });
@@ -7252,7 +7256,7 @@ cp.spawnSync = (command, args, options) => {
     { kind: "capsule", args: [] },
     { kind: "full checkout", args: ["--no-hydrate"] },
   ])("cleans idle mirrors before the $kind disk guard refuses admission", ({ args }) => {
-    const syncRoot = artifactTempDirs.make("o-crabbox-admission-");
+    const syncRoot = artifactTempDirs.make("aurotrone-crabbox-admission-");
     const owner = createMirrorStaging(syncRoot, repoRoot);
     expect(owner).toBeDefined();
     const source = path.join(owner!.staging.payload, "source");
@@ -7320,7 +7324,7 @@ cp.spawnSync = (command, args, options) => {
   it.skipIf(process.platform === "win32")(
     "reports a pnpm-path failure and disposes the unlaunched fixture",
     async ({ signal }) => {
-      const dir = makeTempDir(tempDirs, "o-pnpm-probe-");
+      const dir = makeTempDir(tempDirs, "aurotrone-pnpm-probe-");
       const pnpm = path.join(dir, "pnpm.cjs");
       const checkout = path.join(dir, "checkout-path");
       writeFileSync(
@@ -7494,7 +7498,7 @@ console.error("pnpm-path unavailable"); process.exitCode = 1;`,
       cleanSparseSyncOptions,
     );
 
-    expect(output.cwd).toContain("o-crabbox-sync-");
+    expect(output.cwd).toContain("aurotrone-crabbox-sync-");
     expect(output.args).toContain(
       `--capture-stdout=${path.join(repoRoot, ".artifacts/stdout.log")}`,
     );
@@ -7528,7 +7532,7 @@ console.error("pnpm-path unavailable"); process.exitCode = 1;`,
   ])(
     "retains native artifacts through the wrapper ($mode, $artifacts, exit=$exitCode, fault=$fault)",
     ({ mode, artifacts, exitCode, fault }) => {
-      const root = realpathSync(artifactTempDirs.make("o-wrapper-artifacts-"));
+      const root = realpathSync(artifactTempDirs.make("aurotrone-wrapper-artifacts-"));
       const producer = path.join(root, "repo");
       const syncRoot = path.join(root, "sync");
       const fixtureWrapper = path.join(producer, ".tmp", "crabbox-wrapper.mjs");
@@ -7781,7 +7785,7 @@ console.error("pnpm-path unavailable"); process.exitCode = 1;`,
     ({ provider, lease, ownerSupported }) => {
       const retained = provider === "aws" && lease.length > 0;
       const masters = provider === "aws" && ownerSupported;
-      const root = realpathSync(artifactTempDirs.make("o-wrapper-transport-"));
+      const root = realpathSync(artifactTempDirs.make("aurotrone-wrapper-transport-"));
       const producer = path.join(root, "repo");
       const fixtureWrapper = path.join(producer, ".tmp", "crabbox-wrapper.mjs");
       mkdirSync(path.dirname(fixtureWrapper), { recursive: true });
@@ -7864,6 +7868,6 @@ console.error("pnpm-path unavailable"); process.exitCode = 1;`,
     );
 
     expect(result.stderr).toContain("syncing from temporary full checkout");
-    expect(output.cwd).toContain("o-crabbox-sync-");
+    expect(output.cwd).toContain("aurotrone-crabbox-sync-");
   });
 });

@@ -25,7 +25,7 @@ describe("measureCliCommandStartup", () => {
   });
 
   it("records the command startup stage without changing the result", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "o-cli-command-startup-"));
+    const dir = await mkdtemp(join(tmpdir(), "aurotrone-cli-command-startup-"));
     tempDirs.push(dir);
     const path = join(dir, "timeline.jsonl");
     const env = {

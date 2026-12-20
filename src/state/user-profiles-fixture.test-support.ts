@@ -2,11 +2,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "./aurotrone-state-db.js";
 import { prepareUserProfileCatalog } from "./user-profile-list.js";
 import { syncGitHubIdentity } from "./user-profile-writes.worker.js";
 
@@ -19,13 +19,13 @@ export function useProfileDatabase(prefix: string) {
       for (const release of releases.splice(0)) {
         release();
       }
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       cleanup();
     });
   });
   beforeEach(() => {
-    options.path = join(tempDirs.make(prefix), "o.sqlite");
+    options.path = join(tempDirs.make(prefix), "aurotrone.sqlite");
   });
   return {
     options,
@@ -53,14 +53,14 @@ export function useProfileDatabase(prefix: string) {
 }
 
 export function useProfileState(
-  options: Parameters<typeof createOTestState>[0] = { layout: "state-only" },
+  options: Parameters<typeof createAurotroneTestState>[0] = { layout: "state-only" },
   beforeCleanup = () => {},
 ) {
-  let state: Awaited<ReturnType<typeof createOTestState>> | undefined;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
   let release = () => {};
   beforeEach(async () => {
     state = undefined;
-    state = await createOTestState(options);
+    state = await createAurotroneTestState(options);
   });
   afterEach(async () => {
     beforeCleanup();

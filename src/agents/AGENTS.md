@@ -3,7 +3,7 @@
 ## Guardrails
 
 - Describe enabled capabilities, next actions and optional feature discovery without extra turns. Derive references from enabled tools. Drop stale arguments.
-- Test performance: [o-test-performance](../../.agents/skills/o-test-performance/SKILL.md).
+- Test performance: [aurotrone-test-performance](../../.agents/skills/aurotrone-test-performance/SKILL.md).
 - Test schemas, capabilities, routing and discovery with light typed public artifacts, not direct plugin imports or cold runtimes. Isolate expensive bootstrap and runners while preserving runtime fallbacks.
 - Spawn/session/requester-origin normalization: deterministic, runtime-free; test channel-prefix parsing. Channel descriptors: [channels](../channels/AGENTS.md).
 - Model/tool selection: [availability and selection](../plugins/AGENTS.md#availability-and-selection).

@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveEffectivePluginActivationState,
   type NormalizedPluginsConfig,
@@ -70,7 +70,7 @@ export function resolveManifestOwnerBasePolicyBlock(params: {
 export function isActivatedManifestOwner(params: {
   plugin: OwnerPlugin;
   normalizedConfig: NormalizedPluginsConfig;
-  rootConfig?: OConfig;
+  rootConfig?: AurotroneConfig;
 }): boolean {
   return resolveEffectivePluginActivationState({
     id: params.plugin.id,

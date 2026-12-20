@@ -1,12 +1,12 @@
 import { resolveIsConfigReadOnly } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
-import { isOIdEnabled } from "../shared/o-id-policy.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { isAurotroneIdEnabled } from "../shared/aurotrone-id-policy.js";
 import type { ControlUiBootstrapConfig } from "./control-ui-bootstrap-contract.js";
 
-export function resolveControlUiBootstrapPresentation(config: OConfig | undefined) {
+export function resolveControlUiBootstrapPresentation(config: AurotroneConfig | undefined) {
   const configReadOnly = resolveIsConfigReadOnly();
   return {
-    ...(isOIdEnabled(config?.gateway?.oId) ? { oIdEnabled: true } : {}),
+    ...(isAurotroneIdEnabled(config?.gateway?.aurotroneId) ? { aurotroneIdEnabled: true } : {}),
     embedSandbox: config?.gateway?.controlUi?.embedSandbox ?? "scripts",
     allowExternalEmbedUrls: config?.gateway?.controlUi?.allowExternalEmbedUrls === true,
     automaticallyFetchFavicons: config?.gateway?.controlUi?.automaticallyFetchFavicons !== false,

@@ -1,15 +1,15 @@
 import { expect, it } from "vitest";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createSessionEntryWithTranscript, loadSessionEntry } from "./session-accessor.js";
 import { readSessionCreationReceiptInWorker } from "./session-creation-receipt-read.js";
 
 it("commits the receipt with its original incarnation and rolls back a competing creation", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
-    const { path: storePath } = openOAgentDatabase({ agentId: "main" });
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const { path: storePath } = openAurotroneAgentDatabase({ agentId: "main" });
     const operation = {
       digest: "creation-once",
       fingerprint: "original",
@@ -29,7 +29,7 @@ it("commits the receipt with its original incarnation and rolls back a competing
       );
     const key = "agent:main:receipt-original";
     expect(await create(key, "original-id")).toMatchObject({ ok: true });
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     expect(await lookup()).toMatchObject({
       receipt: { sessionKey: key, sessionId: "original-id", lifecycleRevision: "incarnation-one" },
       entry: { sessionId: "original-id" },

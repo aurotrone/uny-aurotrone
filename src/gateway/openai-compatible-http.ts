@@ -191,7 +191,7 @@ export function startOpenAiCompatibleStream(params: {
       }
       const text = textStream.complete(
         resolveAssistantResultText(settled.result),
-        settled.toolCalls ? "" : "No response from O.",
+        settled.toolCalls ? "" : "No response from Aurotrone.",
       );
       if (!text.startsWith(textStream.streamedText)) {
         fail(

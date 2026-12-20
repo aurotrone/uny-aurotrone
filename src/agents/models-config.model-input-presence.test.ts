@@ -4,12 +4,12 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import type { ProviderPlugin } from "../plugins/types.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { modelDefinition } from "./model-auth.fixtures.test-support.js";
-import { planOModelsJsonSourceWithInput } from "./models-config.core.js";
+import { planAurotroneModelsJsonSourceWithInput } from "./models-config.core.js";
 import { planModelsJsonForTest } from "./models-config.plan.test-support.js";
 import type { ProviderConfig } from "./models-config.providers.secrets.js";
 import { createPreparedModelCatalogWorkerInput } from "./prepared-model-catalog-worker.js";
@@ -85,7 +85,7 @@ it.each(["merge", "replace"] as const)(
     const cfg = {
       ...configFor(providerId, authoredProvider, mode),
       agents: { defaults: { models: { "custom/latest": {} } } },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     const original = structuredClone(cfg);
     const discovered = {
       ...connection,
@@ -117,7 +117,7 @@ it.each(["merge", "replace"] as const)(
       ...(merged ? [["discovered-only", ["text", "image"], rates]] : []),
     ];
     const discovery = discoveryOptions(providerId, discovered);
-    await withOTestState({ label: "catalog-authored-fields" }, async (state) => {
+    await withAurotroneTestState({ label: "catalog-authored-fields" }, async (state) => {
       let existingRaw = "";
       let existingParsed: unknown = {};
       let pluginCatalogs: Array<{ pluginId: string; contents: string }> = [];
@@ -177,13 +177,13 @@ it.each<[string, Partial<Cost> | undefined, Cost, boolean?, Partial<Cost>?]>([
       apiKey: "CATALOG_FIXTURE_KEY",
       models: [configuredModel],
     };
-    const cfg: OConfig = configFor(providerId, configuredProvider);
+    const cfg: AurotroneConfig = configFor(providerId, configuredProvider);
     const { cost: _materializedCost, ...sourceModel } = configuredModel;
     const authored = { ...sourceModel, ...(cost === undefined ? {} : { cost }) };
     const sourceConfigForSecrets = configFor(" Catalog-Price-Fixture ", {
       ...configuredProvider,
       models: [authored, ...(duplicateCost ? [{ ...configuredModel, cost: duplicateCost }] : [])],
-    }) as unknown as OConfig;
+    }) as unknown as AurotroneConfig;
     const discovered = {
       ...configuredProvider,
       models: [
@@ -200,8 +200,8 @@ it.each<[string, Partial<Cost> | undefined, Cost, boolean?, Partial<Cost>?]>([
     const expectedModels = [{ ...configuredModel, cost: expected }, model("discovered-only")];
     if (independent) {
       setRuntimeConfigSnapshot({ ...cfg, gateway: { mode: "local" } }, sourceConfigForSecrets);
-      await withOTestState({ label: "independent-model-cost" }, async (state) => {
-        const plan = await planOModelsJsonSourceWithInput(cfg, state.agentDir(), {
+      await withAurotroneTestState({ label: "independent-model-cost" }, async (state) => {
+        const plan = await planAurotroneModelsJsonSourceWithInput(cfg, state.agentDir(), {
           ...options,
           env: state.env,
         });
@@ -215,7 +215,7 @@ it.each<[string, Partial<Cost> | undefined, Cost, boolean?, Partial<Cost>?]>([
     const cloned = structuredClone(
       createPreparedModelCatalogWorkerInput({
         agentFacts: {
-          input: { config: cfg, agentDir: "/tmp/o-model-cost-presence" },
+          input: { config: cfg, agentDir: "/tmp/aurotrone-model-cost-presence" },
           env: {},
           authStore: options.authStore,
           credentials: {},

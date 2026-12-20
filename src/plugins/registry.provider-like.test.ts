@@ -4,7 +4,7 @@ import { registryContainsRuntimePluginIds } from "./active-runtime-registry.js";
 import { createOwnershipRecord } from "./registry-ownership.test-support.js";
 import { createTestPluginRegistry as createTestRegistry } from "./registry-runtime.test-helpers.js";
 import type {
-  OPluginApi,
+  AurotronePluginApi,
   ProviderPluginCatalog,
   UnifiedModelCatalogProviderContext,
 } from "./types.js";
@@ -42,7 +42,7 @@ const reservationCases = [
 ] as const;
 
 function registerReservedProvider(
-  api: OPluginApi,
+  api: AurotronePluginApi,
   family: (typeof reservationCases)[number][0] | "media",
   id: string,
   run: ProviderPluginCatalog["run"],

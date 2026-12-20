@@ -13,7 +13,7 @@ it.for(["native", "broker"] as const)(
     if (transport === "broker" && process.platform === "win32") {
       skip();
     }
-    const root = fixture.createTempDir("o-sqlite-read-retention-");
+    const root = fixture.createTempDir("aurotrone-sqlite-read-retention-");
     const result = await fixture.track(
       runNodeScript(
         (workerArgv) => [

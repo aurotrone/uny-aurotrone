@@ -9,8 +9,8 @@ import { resolvePluginNpmGenerationProjectDir } from "../plugins/install-paths.j
 import * as installRecordsOwner from "../plugins/installed-plugin-index-records.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import {
-  listPluginOHostLinkIssues,
-  maybeRepairPluginOHostLinks,
+  listPluginAurotroneHostLinkIssues,
+  maybeRepairPluginAurotroneHostLinks,
 } from "./doctor-plugin-host-links.js";
 import {
   detectPluginRegistryHealthIssues,
@@ -35,7 +35,7 @@ afterEach(() => {
 });
 
 function makePlugin({
-  stateDir = tempDirs.make("o-doctor-plugin-host-links-"),
+  stateDir = tempDirs.make("aurotrone-doctor-plugin-host-links-"),
   pluginId = "email",
   packageDir = path.join(stateDir, "extensions", pluginId),
 }: {
@@ -52,7 +52,7 @@ function makePlugin({
     aurotrone: { extensions: ["./index.js"] },
   });
   fs.writeFileSync(path.join(packageDir, "index.js"), "export default {};\n");
-  writeJson(packageDir, { id: pluginId, configSchema: { type: "object" } }, "o.plugin.json");
+  writeJson(packageDir, { id: pluginId, configSchema: { type: "object" } }, "aurotrone.plugin.json");
   writeJson(staleHostDir, { name: "aurotrone", version: "2026.7.1-beta.2" });
   return { stateDir, packageDir, staleHostDir };
 }
@@ -74,7 +74,7 @@ function doctorParams(stateDir: string, shouldRepair: boolean) {
 }
 
 it("audits and repairs only the selected managed npm generations", async () => {
-  const stateDir = tempDirs.make("o-active-host-links-");
+  const stateDir = tempDirs.make("aurotrone-active-host-links-");
   const records: Record<string, PluginInstallRecord> = {};
   const activePackages: string[] = [];
   const stalePackages: string[] = [];
@@ -107,8 +107,8 @@ it("audits and repairs only the selected managed npm generations", async () => {
   const reads = vi.spyOn(fs.promises, "readdir");
   const syncReads = vi.spyOn(fs, "readdirSync");
   const params = doctorParams(stateDir, false);
-  const audit = await listPluginOHostLinkIssues(params);
-  await maybeRepairPluginOHostLinks({ ...params, prompter: { shouldRepair: true } });
+  const audit = await listPluginAurotroneHostLinkIssues(params);
+  await maybeRepairPluginAurotroneHostLinks({ ...params, prompter: { shouldRepair: true } });
 
   expect(note).not.toHaveBeenCalledWith(
     expect.stringContaining("outside the extensions root"),
@@ -137,7 +137,7 @@ it("audits and repairs only the selected managed npm generations", async () => {
 });
 
 it("warns and falls back for unreadable records without swallowing invalid records", async () => {
-  const stateDir = tempDirs.make("o-host-record-failure-");
+  const stateDir = tempDirs.make("aurotrone-host-record-failure-");
   const read = vi.spyOn(
     installRecordsOwner,
     "readPersistedInstalledPluginIndexInstallRecordsAsync",
@@ -145,20 +145,20 @@ it("warns and falls back for unreadable records without swallowing invalid recor
   const load = vi.spyOn(installRecordsOwner, "loadInstalledPluginIndexInstallRecords");
   const warning = vi.spyOn(process, "emitWarning").mockImplementation(() => undefined);
   read.mockRejectedValueOnce(Object.assign(new Error("permission denied"), { code: "EACCES" }));
-  await expect(listPluginOHostLinkIssues({ stateDir })).resolves.toMatchObject({
+  await expect(listPluginAurotroneHostLinkIssues({ stateDir })).resolves.toMatchObject({
     peerLinkIssues: [],
   });
   expect(warning).toHaveBeenCalledOnce();
   const invalid = new Error("Persisted plugin install records are invalid");
   read.mockResolvedValueOnce(null);
   load.mockRejectedValueOnce(invalid);
-  await expect(listPluginOHostLinkIssues({ stateDir })).rejects.toBe(invalid);
+  await expect(listPluginAurotroneHostLinkIssues({ stateDir })).rejects.toBe(invalid);
   expect(warning).toHaveBeenCalledOnce();
 });
 
 it("relinks a cloned plugin without changing the source host link or package", async () => {
   const { stateDir: sourceState, packageDir, staleHostDir } = makePlugin();
-  const clonedState = tempDirs.make("o-cloned-plugin-host-");
+  const clonedState = tempDirs.make("aurotrone-cloned-plugin-host-");
   const oldHost = path.join(sourceState, "old-host");
   fs.renameSync(staleHostDir, oldHost);
   fs.symlinkSync(oldHost, staleHostDir, "junction");
@@ -189,7 +189,7 @@ it("reports a stale registered extensions-root host without changing it in read-
   await maybeRepairPluginRegistryState(params);
 
   const issue = expectDefined(
-    issues.find((entry) => entry.kind === "registered-npm-o-host-link"),
+    issues.find((entry) => entry.kind === "registered-npm-aurotrone-host-link"),
     "registered host-link issue",
   );
   expect(issue).toMatchObject({ packageDir, packageName: "email" });
@@ -200,7 +200,7 @@ it("reports a stale registered extensions-root host without changing it in read-
   });
   expect(pluginRegistryIssueToRepairEffect(issue)).toEqual({
     kind: "package",
-    action: "would-relink-registered-npm-o-host",
+    action: "would-relink-registered-npm-aurotrone-host",
     target: packageDir,
     dryRunSafe: false,
   });
@@ -212,7 +212,7 @@ it.each([
   ["an external registry-owned install", "external-owner/email", "aurohub"],
   ["a developer-controlled path install", "extensions/email", "path"],
 ] as const)("does not repair %s", async (_name, relativePath, source) => {
-  const stateDir = tempDirs.make("o-doctor-plugin-host-links-");
+  const stateDir = tempDirs.make("aurotrone-doctor-plugin-host-links-");
   const { packageDir, staleHostDir } = makePlugin({
     stateDir,
     packageDir: path.join(stateDir, relativePath),
@@ -234,7 +234,7 @@ it.runIf(process.platform !== "win32").each([
   ["outside its owner root", "external-owner/email"],
   ["to a developer-owned sibling", "extensions/local-project"],
 ])("does not follow a registered package alias %s", async (_name, target) => {
-  const stateDir = tempDirs.make("o-doctor-plugin-host-links-");
+  const stateDir = tempDirs.make("aurotrone-doctor-plugin-host-links-");
   const targetDir = path.join(stateDir, target);
   const { staleHostDir } = makePlugin({ stateDir, packageDir: targetDir });
   const packageDir = path.join(stateDir, "extensions", "email");
@@ -262,7 +262,7 @@ it("reports a malformed registered package and still repairs its valid sibling",
 
   for (const [kind, packageDir] of [
     ["registered-npm-package-unreadable", broken.packageDir],
-    ["registered-npm-o-host-link", email.packageDir],
+    ["registered-npm-aurotrone-host-link", email.packageDir],
   ]) {
     expect(issues).toContainEqual(expect.objectContaining({ kind, packageDir }));
   }

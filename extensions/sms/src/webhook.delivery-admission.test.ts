@@ -68,7 +68,7 @@ describe("SMS delivery callback admission", () => {
 
     expect(rejectedRes.statusCode).toBe(503);
     expect(rejectedRes.setHeader).not.toHaveBeenCalledWith(
-      "x-o-delivery-accepted",
+      "x-aurotrone-delivery-accepted",
       "durable",
     );
     expect(delivery.record).toHaveBeenCalledTimes(3_000);
@@ -90,7 +90,7 @@ describe("SMS delivery callback admission", () => {
     const reopenedRes = await submit(3_000);
 
     expect(reopenedRes.statusCode).toBe(200);
-    expect(reopenedRes.setHeader).toHaveBeenCalledWith("x-o-delivery-accepted", "durable");
+    expect(reopenedRes.setHeader).toHaveBeenCalledWith("x-aurotrone-delivery-accepted", "durable");
     expect(delivery.record).toHaveBeenCalledTimes(3_001);
   });
 });

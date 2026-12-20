@@ -8,7 +8,7 @@ import { createPostCorePluginUpdateResult } from "../cli/update-cli/update-comma
 import { applyPostPluginUpdateReadiness } from "../cli/update-cli/update-command-post-plugin-readiness.js";
 import { createConfigIO } from "../config/config.js";
 import { applyPluginAutoEnable } from "../config/plugin-auto-enable.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { clearHealthChecksForTest } from "../flows/health-check-registry.js";
 import { parseUpdateDoctorLintReport } from "../infra/update-doctor-lint.js";
 import { discoverConfiguredPluginLoadPaths } from "../plugins/discovery.js";
@@ -57,12 +57,12 @@ function fixture(prefix: string, publishConfig = false) {
       AUROTRONE_CONFIG_PATH: configPath,
       ...(publishConfig ? { AUROTRONE_UPDATE_PARENT_SUPPORTS_DOCTOR_CONFIG_WRITE: "1" } : {}),
     },
-    config: (plugins: OConfig["plugins"]): OConfig => ({
+    config: (plugins: AurotroneConfig["plugins"]): AurotroneConfig => ({
       gateway: { mode: "local" },
       agents: { defaults: { workspace: root } },
       plugins,
     }),
-    write: (config: OConfig) => {
+    write: (config: AurotroneConfig) => {
       const authored = `// Preserve authored formatting.\n${JSON.stringify(config, null, 4)}\n`;
       fs.writeFileSync(configPath, authored);
       return authored;
@@ -78,10 +78,10 @@ function writePlugin(
   source = "throw new Error('must not execute');\n",
 ) {
   fs.mkdirSync(directory);
-  writeFixtureJsonSync(path.join(directory, "o.plugin.json"), manifest);
+  writeFixtureJsonSync(path.join(directory, "aurotrone.plugin.json"), manifest);
   fs.writeFileSync(path.join(directory, "index.js"), source);
 }
-async function expectUninspectedConfig(config: OConfig) {
+async function expectUninspectedConfig(config: AurotroneConfig) {
   expect(maybeRepairStalePluginConfig(config).config).toEqual(config);
   expect((await maybeRepairInvalidPluginConfig(config)).config).toEqual(config);
   expect(applyPluginAutoEnable({ config }).config).toEqual(config);
@@ -107,7 +107,7 @@ it.each([
   { pluginApi: 20260905, phase: "discovery" },
   { pluginApi: "=2026.9.5", phase: "manifest registry" },
 ])("preserves rejected plugin policy ($phase, $pluginApi)", async ({ pluginApi, phase }) => {
-  const { root, env } = fixture("o-plugin-compatibility-");
+  const { root, env } = fixture("aurotrone-plugin-compatibility-");
   const pluginPath = path.join(root, "local-plugin");
   const pluginId = "compatibility-fixture";
   writePlugin(pluginPath, { id: pluginId, configSchema: { type: "object" } });
@@ -117,7 +117,7 @@ it.each([
     type: "module",
     aurotrone: { extensions: ["./index.js"], compat: { pluginApi } },
   });
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: {
       allow: [pluginId],
       load: { paths: [pluginPath] },
@@ -151,7 +151,7 @@ if (process.getuid && process.getuid() !== 0) {
 it.skipIf(process.platform === "win32").each(blockedPaths)(
   "preserves blocked plugin policy through publication (%s)",
   async (block) => {
-    const f = fixture("o-blocked-plugin-publication-");
+    const f = fixture("aurotrone-blocked-plugin-publication-");
     const pluginId = "blocked-fixture";
     const pluginPath = path.join(f.root, "directory-alias");
     writePlugin(pluginPath, { id: pluginId, configSchema: { type: "object" } });
@@ -196,7 +196,7 @@ it.skipIf(process.platform === "win32").each(blockedPaths)(
           command: "aurotrone doctor --fix",
         });
         const repaired = maybeRepairStalePluginConfig(config);
-        const expectPolicy = (plugins: OConfig["plugins"]) => {
+        const expectPolicy = (plugins: AurotroneConfig["plugins"]) => {
           expect(plugins).toMatchObject({ allow: [pluginId], deny: [pluginId] });
           expect(plugins?.entries?.[pluginId]).toEqual(entry);
           expect(plugins?.entries?.["genuinely-absent"]).toBeUndefined();
@@ -216,7 +216,7 @@ it.skipIf(process.platform === "win32").each(blockedPaths)(
 
 const pathFailures = process.platform === "win32" ? ["missing"] : ["missing", "unreadable"];
 it.each(pathFailures)("preserves custom settings through a %s load path", async (mode) => {
-  const f = fixture("o-missing-load-path-", true);
+  const f = fixture("aurotrone-missing-load-path-", true);
   const missingPath = path.join(f.root, "unmounted-plugins");
   const unreadable = mode === "unreadable";
   const code = unreadable
@@ -298,7 +298,7 @@ it.each(pathFailures)("preserves custom settings through a %s load path", async 
           expect(
             await applyPostPluginUpdateReadiness({
               root: f.root,
-              entryPath: path.join(f.root, "o.mjs"),
+              entryPath: path.join(f.root, "aurotrone.mjs"),
               timeoutMs: 1_000,
               pluginUpdate: createPostCorePluginUpdateResult({ status: "ok" }),
             }),

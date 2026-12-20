@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
 import { migrateLegacyConfigForTest } from "./legacy-config-migrate.apply.test-support.js";
 
 describe("legacy model compat migrate", () => {
@@ -38,7 +38,7 @@ describe("legacy model compat migrate", () => {
   );
 
   it("moves media selections without replacing model choices", () => {
-    const raw: OConfigWithLegacyRoster = {
+    const raw: AurotroneConfigWithLegacyRoster = {
       agents: {
         defaults: {
           imageGenerationModel: {

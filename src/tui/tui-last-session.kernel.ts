@@ -9,11 +9,11 @@ import {
   type ConfigMachineStateDatabase,
 } from "../state/config-machine-state.js";
 import type {
-  OStateDatabase,
-  OStateDatabaseOptions,
-} from "../state/o-state-db-contract.js";
-import { withExistingOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
-import type { OStateReadCommand } from "../state/o-state-read.types.js";
+  AurotroneStateDatabase,
+  AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db-contract.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateReadCommand } from "../state/aurotrone-state-read.types.js";
 import type { WorkerWriteOperationContext } from "../state/worker-operation-registry.js";
 import {
   TUI_LAST_SESSION_STATE_KEY_PREFIX,
@@ -62,10 +62,10 @@ function listRetiredTuiPointersInDatabase(
 
 export function clearRetiredTuiPointers(
   retiredSessionKeys: ReadonlySet<string>,
-  options: OStateDatabaseOptions,
-  open: () => OStateDatabase,
+  options: AurotroneStateDatabaseOptions,
+  open: () => AurotroneStateDatabase,
 ): number {
-  const stateKeys = withExistingOStateDatabaseReadOnly(
+  const stateKeys = withExistingAurotroneStateDatabaseReadOnly(
     ({ db }) => listRetiredTuiPointersInDatabase(db, retiredSessionKeys),
     options,
   );
@@ -92,7 +92,7 @@ export function clearRetiredTuiPointers(
 
 export function readTuiLastSessionCommand(
   database: EngineConnection,
-  command: Extract<OStateReadCommand, { type: "tui.lastSession.read" }>,
+  command: Extract<AurotroneStateReadCommand, { type: "tui.lastSession.read" }>,
 ) {
   return {
     ok: true as const,

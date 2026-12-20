@@ -12,7 +12,7 @@ import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sam
 
 const { values } = parseArgs({
   options: {
-    source: { type: "string", default: "src/state/o-agent-db-lease.ts" },
+    source: { type: "string", default: "src/state/aurotrone-agent-db-lease.ts" },
     mode: { type: "string", default: "timing" },
     iterations: { type: "string", default: "2000" },
   },
@@ -27,7 +27,7 @@ registerHooks({
   load(url, context, nextLoad) {
     if (
       url.startsWith("file:") &&
-      new URL(url).pathname.endsWith("/src/state/o-agent-db-lease.ts")
+      new URL(url).pathname.endsWith("/src/state/aurotrone-agent-db-lease.ts")
     ) {
       ownerLoaded = true;
       return {
@@ -50,22 +50,22 @@ const { setConsoleSubsystemFilter } = await import("../../src/logging/console.ts
 applyLoggingConfig({ level: "info", file: logFile, consoleLevel: "silent" });
 setConsoleSubsystemFilter(["__synthetic_measurement__"]);
 const {
-  openOAgentDatabase,
-  closeOAgentDatabaseByPath,
-  closeOAgentDatabasesAsync,
-  runOAgentWriteTransaction,
-} = await import("../../src/state/o-agent-db.ts");
-const { claimOAgentDatabaseLease, releaseOAgentDatabaseLease } =
-  await import("../../src/state/o-agent-db-lease.ts");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.ts");
+  openAurotroneAgentDatabase,
+  closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabasesAsync,
+  runAurotroneAgentWriteTransaction,
+} = await import("../../src/state/aurotrone-agent-db.ts");
+const { claimAurotroneAgentDatabaseLease, releaseAurotroneAgentDatabaseLease } =
+  await import("../../src/state/aurotrone-agent-db-lease.ts");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.ts");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.ts");
 assert(ownerLoaded, "Source replacement must load the requested lease owner");
 const options = { agentId: "synthetic", env };
-const seeded = openOAgentDatabase(options);
+const seeded = openAurotroneAgentDatabase(options);
 const peerLeases = [];
 try {
-  runOAgentWriteTransaction((database) => {
+  runAurotroneAgentWriteTransaction((database) => {
     for (let i = 0; i < 10_000; i++) {
       writeSessionEntry(database, `agent:synthetic:subagent:session-${i}`, {
         sessionId: `session-${i}`,
@@ -74,13 +74,13 @@ try {
     }
   }, options);
   for (let i = 0; i < 40; i++) {
-    peerLeases.push(claimOAgentDatabaseLease({ ...options, path: seeded.path }));
+    peerLeases.push(claimAurotroneAgentDatabaseLease({ ...options, path: seeded.path }));
   }
-  closeOAgentDatabaseByPath(seeded.path);
+  closeAurotroneAgentDatabaseByPath(seeded.path);
   const cycle = () => {
-    const opened = openOAgentDatabase(options);
+    const opened = openAurotroneAgentDatabase(options);
     assert(opened.db.isOpen);
-    closeOAgentDatabaseByPath(opened.path);
+    closeAurotroneAgentDatabaseByPath(opened.path);
     assert(!opened.db.isOpen);
   };
   for (let i = 0; i < 20; i++) {
@@ -114,12 +114,12 @@ try {
   globalThis.gc();
   const retainedAfter = process.memoryUsage();
   const logs = fs.readFileSync(logFile).subarray(initialLogBytes).toString();
-  const reopened = openOAgentDatabase(options);
+  const reopened = openAurotroneAgentDatabase(options);
   assert.equal(reopened.db.prepare("SELECT count(*) AS n FROM session_nodes").get().n, 10_000);
   for (const lease of peerLeases.splice(0)) {
-    releaseOAgentDatabaseLease(lease, { env }, "read-only");
+    releaseAurotroneAgentDatabaseLease(lease, { env }, "read-only");
   }
-  closeOAgentDatabaseByPath(reopened.path);
+  closeAurotroneAgentDatabaseByPath(reopened.path);
   assert.equal(
     fs.existsSync(`${reopened.path}-wal`) ? fs.statSync(`${reopened.path}-wal`).size : 0,
     0,
@@ -152,10 +152,10 @@ try {
   );
 } finally {
   for (const lease of peerLeases) {
-    releaseOAgentDatabaseLease(lease, { env }, "read-only");
+    releaseAurotroneAgentDatabaseLease(lease, { env }, "read-only");
   }
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   await flushLogger();
   fs.rmSync(root, { recursive: true, force: true });
 }

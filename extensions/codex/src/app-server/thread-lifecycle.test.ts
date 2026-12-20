@@ -4,8 +4,8 @@ import path from "node:path";
 import {
   embeddedAgentLog,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "o/plugin-sdk/agent-harness-runtime";
-import type { ModelCompatConfig } from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { ModelCompatConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { codexCatalogHomeId } from "../session-catalog-home-id.js";
 import { CODEX_APP_SERVER_UNSUBSCRIBE_TIMEOUT_MS } from "./attempt-client-cleanup.js";
@@ -94,7 +94,7 @@ it("uses direct Aurotrone functions and hosted web search for subscription shari
     webSearchAllowed: true,
   });
   expect(start.environments).toEqual([]);
-  expect(start.modelProvider).toBe("o_token_sharing");
+  expect(start.modelProvider).toBe("aurotrone_token_sharing");
   expect(
     (
       await buildThreadResumeParams(params, {
@@ -102,7 +102,7 @@ it("uses direct Aurotrone functions and hosted web search for subscription shari
         threadId: "thread-1",
       })
     ).modelProvider,
-  ).toBe("o_token_sharing");
+  ).toBe("aurotrone_token_sharing");
   expect(start.config).toMatchObject({
     "features.code_mode": false,
     "features.apps": false,
@@ -285,7 +285,7 @@ const finalThreadId = "thread-final";
 
 function installLifecycleHooks() {
   beforeEach(async () => {
-    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-codex-lifecycle-"));
+    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-lifecycle-"));
     workspaceDir = path.join(tempDir, "workspace");
     resetCodexTestBindingStore();
   });
@@ -1609,7 +1609,7 @@ describe("Codex app-server supervised branch lifecycle", () => {
       environments: [{ environmentId: "local", cwd: workspaceDir }],
     });
     expect(startParams.baseInstructions).toEqual(expect.stringContaining("## Codex Runtime"));
-    expect(materialized.preparedOBaseInstructions).toBe(startParams.baseInstructions);
+    expect(materialized.preparedAurotroneBaseInstructions).toBe(startParams.baseInstructions);
     for (const config of [forkParams.config, startParams.config] as Array<
       Record<string, unknown>
     >) {

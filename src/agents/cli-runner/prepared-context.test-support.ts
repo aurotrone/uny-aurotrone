@@ -43,7 +43,7 @@ export type PreparedContextOverrides = Partial<{
   cliSessionId: string;
   runId: string;
   lane: string;
-  AurotroneHistoryPrompt: string;
+  openAuroHistoryPrompt: string;
   provider: string;
   model: string;
   executionMode: PreparedCliRunContext["params"]["executionMode"];
@@ -91,8 +91,8 @@ export function buildPreparedContext(params: PreparedContextOverrides = {}): Pre
         source: "modelsConfig",
       },
       systemPrompt: "You are a helpful assistant.",
-      ...(params?.AurotroneHistoryPrompt
-        ? { AurotroneHistoryPrompt: params.AurotroneHistoryPrompt }
+      ...(params?.openAuroHistoryPrompt
+        ? { openAuroHistoryPrompt: params.openAuroHistoryPrompt }
         : {}),
     },
   );

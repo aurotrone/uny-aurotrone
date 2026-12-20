@@ -2,8 +2,8 @@ export * from "./session-binding.js";
 import type {
   inspectConversationBindingAsync,
   prepareConversationBindingInspections,
-} from "o/plugin-sdk/conversation-binding-inspection-runtime";
-import type { PluginStateSyncKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/conversation-binding-inspection-runtime";
+import type { PluginStateSyncKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import { legacyCodexConversationBindingId } from "../conversation-binding-data.js";
 import {
   readCodexPluginConfig,

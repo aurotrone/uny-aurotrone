@@ -1,5 +1,5 @@
 import { posix } from "node:path";
-import { buildControlUiCatalogSharePath } from "o/plugin-sdk/session-catalog-runtime";
+import { buildControlUiCatalogSharePath } from "aurotrone/plugin-sdk/session-catalog-runtime";
 import { snapshotRevision } from "./packet-state.js";
 import { BEAM_SESSION_SHARE_ROUTE, type BeamStoredSession } from "./types.js";
 

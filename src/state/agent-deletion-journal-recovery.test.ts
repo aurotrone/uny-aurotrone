@@ -16,14 +16,14 @@ import {
   readReport,
   type RecoveryDatabase,
 } from "./agent-deletion-journal-recovery.kernel.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let database: RecoveryDatabase;
 let root: string;
 const target = (agentId: string) => ({
   agentId,
-  path: path.join(root, "agents", agentId, "agent", "o-agent.sqlite"),
+  path: path.join(root, "agents", agentId, "agent", "aurotrone-agent.sqlite"),
 });
 let main: ReturnType<typeof target>;
 let other: ReturnType<typeof target>;
@@ -31,7 +31,7 @@ beforeEach(() => {
   root = tempDirs.make("deletion-journal-provenance-");
   database = {
     db: new DatabaseSync(":memory:"),
-    path: path.join(root, "state", "o.sqlite"),
+    path: path.join(root, "state", "aurotrone.sqlite"),
   };
   database.db.exec(AUROTRONE_STATE_SCHEMA_SQL);
   [main, other] = [target("main"), target("other")];

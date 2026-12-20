@@ -250,7 +250,7 @@ function resolveReasoningOnlyRetryInstruction(params: IncompleteTurnRecoveryPara
     assistant &&
     assistant.stopReason !== "error" &&
     !isReasoningOnlyLengthAssistantTurn(assistant) &&
-    !assistant.oDelivery?.tts?.text?.trim() &&
+    !assistant.aurotroneDelivery?.tts?.text?.trim() &&
     Array.isArray(assistant.content) &&
     assistant.content.length > 0 &&
     assessLastAssistantMessage(assistant) !== "valid"

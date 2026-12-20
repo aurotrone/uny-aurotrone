@@ -1,4 +1,4 @@
-import type { HealthFinding } from "o/plugin-sdk/health";
+import type { HealthFinding } from "aurotrone/plugin-sdk/health";
 import type { PolicyEvidence } from "../policy-state.js";
 
 export type PolicyEvaluation = {

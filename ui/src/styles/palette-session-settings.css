@@ -129,7 +129,7 @@
 }
 
 .palette-session-settings__reason {
-  --o-tooltip-max-width: min(280px, calc(100vw - 24px));
+  --aurotrone-tooltip-max-width: min(280px, calc(100vw - 24px));
 }
 
 .palette-session-settings__icon,
@@ -159,7 +159,7 @@
 }
 
 .palette-session-settings__agent .new-session-page__select,
-.palette-session-settings__agent o-agent-select {
+.palette-session-settings__agent aurotrone-agent-select {
   display: block;
   width: 100%;
   max-width: none;

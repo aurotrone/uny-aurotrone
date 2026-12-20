@@ -14,7 +14,7 @@ async function connect(page: GatewayPage, scenario: ControlUiMockGatewayScenario
   page.execute(createControlUiMockGatewayInitScript(scenario));
   const socket = page.connect();
   await flushMockTimers();
-  const gateway = (page.window as MockGatewayWindow).oControlUiE2eGateway;
+  const gateway = (page.window as MockGatewayWindow).aurotroneControlUiE2eGateway;
   if (!gateway) {
     throw new Error("Mock Gateway was not installed");
   }
@@ -28,7 +28,7 @@ it.for([false, true])(
   async (attachment, { gatewayPage }) => {
     const { request, frames, readHistory } = await connect(gatewayPage, {
       historyMessages: [
-        { role: "assistant", content: "Ready", __o: { id: "ready", seq: 4 } },
+        { role: "assistant", content: "Ready", __aurotrone: { id: "ready", seq: 4 } },
       ],
     });
     const file = { type: "file", fileName: "a.txt", mimeType: "text/plain", content: "aA==" };
@@ -49,7 +49,7 @@ it.for([false, true])(
         role: "user",
         content: params.message,
         idempotencyKey: "source-run:user",
-        __o: expect.objectContaining({
+        __aurotrone: expect.objectContaining({
           id: "mock-user:source-run",
           seq: 5,
           ...(attachment ? { media: [expect.objectContaining(media)] } : {}),

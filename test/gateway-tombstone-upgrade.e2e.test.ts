@@ -5,14 +5,14 @@ import {
   appendTranscriptMessageSync,
 } from "../src/config/sessions/session-accessor.js";
 import { buildMockOpenAiResponsesProvider } from "../src/gateway/test-openai-responses-model.js";
-import { openOAgentDatabase } from "../src/state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../src/state/aurotrone-agent-db.js";
 import { ensureGatewayOwnerProfile } from "../src/state/user-profiles.js";
 import { cleanupSessionStateForTest } from "../src/test-utils/session-state-cleanup.js";
 import { restartResumeConfig } from "./gateway-restart-resume.test-support.js";
 import { connectRestartClient, restartEnv } from "./gateway-restart.test-support.js";
 import { startOpenAiResponsesModelServer } from "./helpers/openai-responses-model-fixture.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 import { withinTest } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -38,7 +38,7 @@ it("refuses a tombstoned root without its requester and completes a fresh Gatewa
   });
   const model = buildMockOpenAiResponsesProvider(`${provider.baseUrl}/v1`, "synthetic-model");
   const config = restartResumeConfig(model);
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name: "tombstone-upgrade",
     signal,
     config: { ...config, agents: { ...config.agents, entries: { legacy: {} } } },
@@ -61,7 +61,7 @@ it("refuses a tombstoned root without its requester and completes a fresh Gatewa
           { message: { role: "user", content: "Keep this original transcript" } },
         ).ok,
       ).toBe(true);
-      const database = openOAgentDatabase(scope);
+      const database = openAurotroneAgentDatabase(scope);
       database.db
         .prepare(
           "UPDATE session_nodes SET entry_json = json_set(entry_json, '$.mainRestartRecovery', json(?), '$.pendingFinalDelivery', json(?), '$.restartRecoveryRuns', json(?)) WHERE session_key = ?",

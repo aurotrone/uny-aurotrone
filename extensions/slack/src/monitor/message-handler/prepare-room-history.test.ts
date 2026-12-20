@@ -3,18 +3,18 @@ import type { ServerResponse } from "node:http";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { App } from "@slack/bolt";
 import { WebClient } from "@slack/web-api";
-import type { ContextVisibilityMode, OConfig } from "o/plugin-sdk/config-contracts";
+import type { ContextVisibilityMode, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import {
   appendSessionTranscriptMessageByIdentity,
   filterAnsweredChannelHistory,
-} from "o/plugin-sdk/session-transcript-runtime";
-import type * as SystemEventRuntime from "o/plugin-sdk/system-event-runtime";
-import { withServer } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/session-transcript-runtime";
+import type * as SystemEventRuntime from "aurotrone/plugin-sdk/system-event-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SlackMessageEvent } from "../../types.js";
 import { registerSlackMessageEvents } from "../events/messages.js";
@@ -27,7 +27,7 @@ import {
   createSlackTestAccount,
 } from "./prepare.test-helpers.js";
 
-vi.mock("o/plugin-sdk/system-event-runtime", async (importOriginal) => ({
+vi.mock("aurotrone/plugin-sdk/system-event-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof SystemEventRuntime>()),
   enqueueRoutedSystemEvent: vi.fn(),
 }));
@@ -50,7 +50,7 @@ const imageResponse = (status = 200) =>
   new Response(Buffer.from("image data"), { status, headers: { "content-type": "image/png" } });
 
 describe("Slack platform-authoritative automatic room history", () => {
-  const storeFixture = createSlackSessionStoreFixture("o-slack-room-history-");
+  const storeFixture = createSlackSessionStoreFixture("aurotrone-slack-room-history-");
   const mediaPaths = new Set<string>();
   beforeEach(() => mediaFetchMock.mockReset());
   afterEach(async () => {
@@ -64,7 +64,7 @@ describe("Slack platform-authoritative automatic room history", () => {
     const { storePath } = storeFixture.makeTmpStorePath();
     const history = vi.fn().mockResolvedValue({ messages: [] });
     const replies = vi.fn().mockResolvedValue({ messages: [] });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       session: { store: storePath },
       channels: { slack: { enabled: true, groupPolicy: "open", contextVisibility } },
     };
@@ -577,7 +577,7 @@ describe("Slack platform-authoritative automatic room history", () => {
         role: "user",
         content: "ask <@U2> (Alice) about Friday\n  thread history two",
         timestamp: now,
-        __o: {
+        __aurotrone: {
           transport: {
             channel: "slack",
             messageId: "19.000",

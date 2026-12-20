@@ -4,7 +4,7 @@ import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/s
 import { listAgentEntries, resolveEffectiveAgentDir } from "../agents/agent-scope-config.js";
 import { isPathCaseInsensitive } from "../infra/path-case.js";
 import { normalizeAgentId } from "../routing/session-key.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
 type DuplicateAgentDir = {
   agentDir: string;
@@ -31,7 +31,7 @@ function resolveAgentDirIdentity(agentDir: string): string {
   }
 }
 
-function collectReferencedAgentIds(cfg: OConfig): string[] {
+function collectReferencedAgentIds(cfg: AurotroneConfig): string[] {
   const ids = new Set<string>();
 
   const agents = listAgentEntries(cfg);
@@ -55,7 +55,7 @@ function collectReferencedAgentIds(cfg: OConfig): string[] {
 }
 
 export function findDuplicateAgentDirs(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   deps?: { env?: NodeJS.ProcessEnv; homedir?: () => string },
 ): DuplicateAgentDir[] {
   const agentIds = collectReferencedAgentIds(cfg);

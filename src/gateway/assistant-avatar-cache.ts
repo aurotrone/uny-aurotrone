@@ -1,7 +1,7 @@
 import { sha256HexPrefixCore } from "@aurotrone/normalization-core/node-crypto";
 import { resolveMutableAgentEntry } from "../agents/agent-scope-config.js";
 import type { PreparedLocalAgentAvatarFile } from "../agents/identity-avatar-file.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isRenderableAvatarImageDataUrl } from "../shared/avatar-limits.js";
 
 export type GatewayAvatarImageSource =
@@ -29,7 +29,7 @@ export function prepareGatewayAvatarFile(
 }
 
 export function prepareGatewayAvatarDataUrl(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   dataUrl: string,
 ): GatewayAvatarImageSource | undefined {

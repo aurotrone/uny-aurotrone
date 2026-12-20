@@ -71,11 +71,11 @@ Disable it on the node if needed:
 
 ## Join with Aurotrone ID
 
-Use an `o-node://` invitation from the Gateway owner's browser to enroll
+Use an `aurotrone-node://` invitation from the Gateway owner's browser to enroll
 without an account on the node or a Gateway token:
 
 ```bash
-aurotrone node join "o-node://join#<invitation>" --display-name "Build Node"
+aurotrone node join "aurotrone-node://join#<invitation>" --display-name "Build Node"
 ```
 
 Keep the full link quoted: its fragment contains a single-use secret. The node
@@ -107,21 +107,21 @@ Options:
 
 - `--service`: Install and run the node host as an OS service after approval.
 - `--discovery-url <url>`: Discovery API origin. For a v2 link, the node uses
-  this override, the configured Discovery URL, or the assistant's loader configuration.
+  this override, the configured Discovery URL, or the auro's loader configuration.
   The relay URL comes from the node's configuration or the loader. V1 invitations from a Gateway with
   a configured Discovery origin carry it, so the flag is usually unnecessary.
   The node uses this flag first, then the invitation's origin, then the saved
   target's origin. There is no default origin; provide this flag when none of
   those exists. Use HTTPS (HTTP is
   permitted only for localhost testbeds), without credentials, path, query, or
-  fragment. Aurotrone never infers Discovery from the assistant hostname or relay URL.
+  fragment. Aurotrone never infers Discovery from the auro hostname or relay URL.
 - `--display-name <name>`: Set the self-reported node name shown during approval.
 - `--commands <ids>`: Select exact comma-separated command IDs (repeatable), with
   the same restrictions as `node run`. Omitting it preserves the saved allowlist.
 - `--all-commands`: Forget the saved command allowlist and advertise the full
   default surface. Cannot be combined with `--commands`.
 
-[`aurotrone connect <o-node-link>`](/cli/connect#o-id-invitations)
+[`aurotrone connect <aurotrone-node-link>`](/cli/connect#aurotrone-id-invitations)
 uses the same enrollment flow. Neither flow supports `--ephemeral` or
 `--session-host` for Aurotrone ID invitations.
 
@@ -154,7 +154,7 @@ Options:
   prefer the saved device token when present. A supervisor can restart the same
   command after pairing. Cannot be combined with `--pair`.
 - `--port <port>`: Gateway WebSocket port (default: `18789`)
-- `--context-path <path>`: Gateway WebSocket context path (e.g. `/o-gw`). Appended to the WebSocket URL.
+- `--context-path <path>`: Gateway WebSocket context path (e.g. `/aurotrone-gw`). Appended to the WebSocket URL.
 - `--tls`: Use TLS for the gateway connection
 - `--no-tls`: Force a plaintext Gateway connection even when the local Gateway config enables TLS
 - `--tls-fingerprint <sha256>`: Expected TLS certificate fingerprint (sha256)
@@ -258,7 +258,7 @@ Options:
 
 - `--host <host>`: Gateway WebSocket host (default: `127.0.0.1`)
 - `--port <port>`: Gateway WebSocket port (default: `18789`)
-- `--context-path <path>`: Gateway WebSocket context path (e.g. `/o-gw`). Appended to the WebSocket URL.
+- `--context-path <path>`: Gateway WebSocket context path (e.g. `/aurotrone-gw`). Appended to the WebSocket URL.
 - `--tls`: Use TLS for the gateway connection
 - `--no-tls`: Force a plaintext Gateway connection even when the local Gateway config enables TLS
 - `--tls-fingerprint <sha256>`: Expected TLS certificate fingerprint (sha256)
@@ -318,7 +318,7 @@ an absent service remains a successful no-op.
 
 Profile node commands leave conflicting Gateway service definitions unchanged.
 On Linux, a profile's node name can match another profile's legacy Gateway name
-(for example, profile `work` uses `o-node-work.service`). If a command
+(for example, profile `work` uses `aurotrone-node-work.service`). If a command
 reports that the selected service is not a node service, move the conflicting
 Gateway service to its current name before installing or managing the node.
 
@@ -441,7 +441,7 @@ Run `aurotrone devices list` again before approval.
 The headless node separates its client instance ID from the signed device
 identity that the Gateway uses for pairing and routing. The node saves
 connection metadata in its configured shared-state store. With SQLite, that
-store is `state/o.sqlite` under `$AUROTRONE_STATE_DIR` (default
+store is `state/aurotrone.sqlite` under `$AUROTRONE_STATE_DIR` (default
 `~/.aurotrone`). Credential paths below are relative to the local client root.
 
 | State                                                                              | Purpose                                                                                                                          |
@@ -519,14 +519,14 @@ created are rejected instead of changing what the node executes.
 
 ## Labs: Aurotrone ID tunnel targets
 
-An Aurotrone ID node target connects through `o/tunnel/1` over iroh instead
+An Aurotrone ID node target connects through `aurotrone/tunnel/1` over iroh instead
 of a LAN address, Tailscale, or SSH. This is a Labs transport; enroll with
-[`aurotrone node join`](#join-with-o-id).
+[`aurotrone node join`](#join-with-aurotrone-id).
 After enrollment has saved an Aurotrone ID target, `aurotrone node run` without
 Gateway endpoint flags resumes that target. Explicit `--host` / `--port` options
 continue to select the existing WebSocket transport.
 
-The saved target contains the assistant id, root fingerprint, highest verified binding
+The saved target contains the auro id, root fingerprint, highest verified binding
 sequence and Gateway key, signed ServerBinding, newest verified membership snapshot
 marker, and relay hint. Before each dial or periodic connection probe, the node
 fetches a descriptor with its node key and verifies the binding, snapshot freshness,
@@ -542,14 +542,14 @@ The public target requires `discoveryUrl`, the deployment-selected Discovery
 API origin for enrollment and descriptor refresh. A preview target saved without
 it does not connect: ask the owner to remove the node on the Access page, then re-join
 with a new link and `--discovery-url`, which keeps the target's verified trust. The origin is never inferred from
-the assistant hostname or relay URL. Enrollment saves the selected origin; an explicit
+the auro hostname or relay URL. Enrollment saves the selected origin; an explicit
 `--discovery-url` overrides the invitation's origin, which overrides a saved origin.
 There is no default Discovery origin.
 The origin must use HTTPS (HTTP is allowed
 only for localhost testbeds), without credentials, a path, query, or fragment.
 
 The node's iroh secret key is generated locally and stored separately at
-`$AUROTRONE_STATE_DIR/node-o-id/endpoint.key` (32 bytes, mode `0600`). It is
+`$AUROTRONE_STATE_DIR/node-aurotrone-id/endpoint.key` (32 bytes, mode `0600`). It is
 not a Gateway token and is never written into configuration or worker descriptors.
 Do not delete or copy that key to another node: a new key requires new enrollment.
 

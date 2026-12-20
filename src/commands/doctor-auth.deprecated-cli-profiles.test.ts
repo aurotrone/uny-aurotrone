@@ -4,7 +4,7 @@ import {
   createAuthProfileStoreFixture,
 } from "../agents/auth-profiles/credential-fixtures.test-support.js";
 import type { AuthProfileStore } from "../agents/auth-profiles/types.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { createDoctorPrompterFixture as makePrompter } from "../flows/doctor-health-context.test-support.js";
 import type { ProviderPlugin } from "../plugins/types.js";
 import { maybeRepairLegacyOAuthProfileIds } from "./doctor-auth-legacy-oauth.js";
@@ -14,7 +14,7 @@ const authProfileStoreMock = vi.hoisted(() => ({
   store: { version: 1, profiles: {} } as AuthProfileStore,
 }));
 const candidateMocks = vi.hoisted(() => ({
-  candidates: [{ agentDir: undefined, authPath: "/tmp/shared/o-agent.sqlite" }] as Array<{
+  candidates: [{ agentDir: undefined, authPath: "/tmp/shared/aurotrone-agent.sqlite" }] as Array<{
     agentDir?: string;
     authPath: string;
   }>,
@@ -24,7 +24,7 @@ const repairMocks = vi.hoisted(() => ({
   repairOAuthProfileIdMismatch: vi.fn(),
 }));
 const providerPolicyMocks = vi.hoisted(() => ({
-  applyConfigDefaults: vi.fn((params: { config: OConfig }) => params.config),
+  applyConfigDefaults: vi.fn((params: { config: AurotroneConfig }) => params.config),
 }));
 
 // mock-isolation: Legacy OAuth repair uses fixture callbacks without discovering installed providers.
@@ -85,7 +85,7 @@ beforeEach(() => {
   resolvePluginProvidersMock.mockReturnValue([]);
   authProfileStoreMock.store = { version: 1, profiles: {} };
   candidateMocks.candidates = [
-    { agentDir: undefined, authPath: "/tmp/shared/o-agent.sqlite" },
+    { agentDir: undefined, authPath: "/tmp/shared/aurotrone-agent.sqlite" },
   ];
   candidateMocks.stores.clear();
   repairMocks.repairOAuthProfileIdMismatch.mockReset();
@@ -99,7 +99,7 @@ beforeEach(() => {
 });
 
 it("skips provider discovery without profile state", async () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     models: {
       providers: {
         openai: {
@@ -158,7 +158,7 @@ it("removes a provider-declared retired auth profile and config references", asy
           },
         },
       },
-    } as OConfig,
+    } as AurotroneConfig,
     makePrompter(true, true),
   );
 
@@ -179,7 +179,7 @@ it("removes a provider-declared retired auth profile and config references", asy
 });
 
 it("removes config-only retired profile references", async () => {
-  const cfg: OConfig = { auth: { order: { anthropic: ["anthropic:claude-cli"] } } };
+  const cfg: AurotroneConfig = { auth: { order: { anthropic: ["anthropic:claude-cli"] } } };
 
   useProvider({ deprecatedProfileIds: ["anthropic:claude-cli"] });
 
@@ -202,8 +202,8 @@ it.each([true, false])(
   async (accepted) => {
     const secondaryAgentDir = "/tmp/state/agents/secondary/agent";
     candidateMocks.candidates = [
-      { agentDir: undefined, authPath: "/tmp/shared/o-agent.sqlite" },
-      { agentDir: secondaryAgentDir, authPath: `${secondaryAgentDir}/o-agent.sqlite` },
+      { agentDir: undefined, authPath: "/tmp/shared/aurotrone-agent.sqlite" },
+      { agentDir: secondaryAgentDir, authPath: `${secondaryAgentDir}/aurotrone-agent.sqlite` },
     ];
     candidateMocks.stores.set(
       secondaryAgentDir,

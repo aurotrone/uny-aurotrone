@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import { SessionMembersListEvidenceResultSchema } from "../../../packages/gateway-protocol/src/index.js";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
 import { addSessionMember } from "../../config/sessions/session-sharing-store.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { setDisplayName, setUserProfileRole } from "../../state/user-profile-writes.worker.js";
@@ -84,7 +84,7 @@ it("manages bounded invitation levels without granting send members session mana
     const ordinary = ensureProfileForEmail("access-ordinary@example.test");
     setUserProfileRole(guest.id, "guest");
     setDisplayName(guest.id, "Alice Collaborator");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         roles: {
           default: "ordinary",
@@ -303,7 +303,7 @@ it.each(["session.members.setAccess", "session.members.remove"] as const)(
       const owner = ensureProfileForEmail("settlement-owner@example.test");
       const member = ensureProfileForEmail("settlement-member@example.test");
       setUserProfileRole(member.id, "guest");
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         gateway: {
           roles: {
             default: "ordinary",

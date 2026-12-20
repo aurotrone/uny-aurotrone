@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   getOfficialExternalPluginCatalogEntry,
   getOfficialExternalPluginCatalogManifest,
@@ -9,7 +9,7 @@ import type { ChannelSetupPromotionSurface } from "./setup-promotion-helpers.js"
 
 export function resolveDiscoveredChannelSetupPromotionSurface(
   channelKey: string,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): ChannelSetupPromotionSurface | null {
   const registry = loadPluginManifestRegistryForPluginRegistry({
     config: cfg,

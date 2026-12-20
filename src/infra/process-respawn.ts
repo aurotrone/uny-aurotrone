@@ -1,6 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { isSupported as isSystemdSupported } from "@aurotrone/proc-safe/systemd";
-import { resolveOCliInvocation } from "../../cli-invocation.mjs";
+import { resolveAurotroneCliInvocation } from "../../cli-invocation.mjs";
 import { scheduleDetachedLaunchdRestartHandoff } from "../daemon/launchd-restart-handoff.js";
 import { isNodeRuntime } from "../daemon/runtime-binary.js";
 import { mergeGatewayServiceEnv } from "../daemon/service-env-merge.js";
@@ -10,7 +10,7 @@ import {
   readWindowsTaskSupervisorRestartExitCode,
 } from "../daemon/windows-task-supervisor-contract.js";
 import { runWithGatewayIndependentRootWorkAdmission } from "../process/gateway-work-admission.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   probeChildRuntimeExecutable,
   registerChildRuntimeRecovery,
@@ -31,9 +31,9 @@ import {
   EXTERNAL_SUPERVISOR_UPDATE_REQUIRED_REASON,
   isGatewayExternallySupervised,
 } from "./gateway-supervision.js";
-import { rewritePnpmVersionedOEntryPath } from "./o-root.js";
+import { rewritePnpmVersionedAurotroneEntryPath } from "./aurotrone-root.js";
 import type { GatewayRestartIntent } from "./restart-lifecycle.types.js";
-import { requestGatewayRestartWithSignalAdmission, triggerORestart } from "./restart.js";
+import { requestGatewayRestartWithSignalAdmission, triggerAurotroneRestart } from "./restart.js";
 import { detectGatewayRespawnSupervisor, type RespawnSupervisor } from "./supervisor-markers.js";
 
 type GatewayRespawnResult = {
@@ -53,7 +53,7 @@ type GatewayRespawnOptions = {
 };
 
 function assertGatewayRespawnOutsideMaintenance(env: NodeJS.ProcessEnv): void {
-  const databasePath = resolveOStateSqlitePath(env);
+  const databasePath = resolveAurotroneStateSqlitePath(env);
   assertPersistedStateDatabaseAccessAllowed({
     databasePath,
     ownerPath: resolveStateOwnerIdentity(databasePath).ownerPath,
@@ -297,7 +297,7 @@ export function restartGatewayProcessWithFreshPid(
         exitCode,
       };
     }
-    const restart = triggerORestart();
+    const restart = triggerAurotroneRestart();
     if (!restart.ok) {
       return {
         mode: "failed",
@@ -318,8 +318,8 @@ export function respawnGatewayProcessForUpdate(
   try {
     const env = opts.env ? { ...process.env, ...opts.env } : process.env;
     const [entryArg, ...entryArgs] = process.argv.slice(1);
-    const invocation = resolveOCliInvocation({
-      entryPath: entryArg ? rewritePnpmVersionedOEntryPath(entryArg) : undefined,
+    const invocation = resolveAurotroneCliInvocation({
+      entryPath: entryArg ? rewritePnpmVersionedAurotroneEntryPath(entryArg) : undefined,
       args: entryArgs,
     });
     assertGatewayRespawnOutsideMaintenance(env);

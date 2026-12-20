@@ -68,7 +68,7 @@ it.skipIf(!supportsSpawnBrokerCommandTransport())(
 it.skipIf(!supportsSpawnBrokerCommandTransport()).each(["removed", "loader failure"])(
   "probes through the broker on every observation and detects a runtime %s",
   async (failure) => {
-    const directory = directories.make("o-runtime-broker-");
+    const directory = directories.make("aurotrone-runtime-broker-");
     const execPath = path.join(directory, "node");
     await fs.symlink(process.execPath, execPath);
     const broker = createSpawnBrokerHost();

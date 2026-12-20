@@ -108,7 +108,7 @@ export class ShellOwner
         | "updateComplete"
         | "findSidebarHovercardRowByKey"
       >
-    > = document.createElement("o-app-sidebar");
+    > = document.createElement("aurotrone-app-sidebar");
   lastWorkspaceLocation: ShellNavigationHost["lastWorkspaceLocation"] = null;
   custodianMinimizeRequestId = 0;
   firstUse = false;
@@ -556,12 +556,12 @@ export class ShellOwner
       navScrim:
         shell?.contains("shell--mobile-nav") === true && shell.contains("shell--nav-drawer-open"),
     });
-    const chatPage = this.routeOutlet?.renderedElement?.("o-chat-page");
+    const chatPage = this.routeOutlet?.renderedElement?.("aurotrone-chat-page");
     if (chatPage) {
       chatPage.navDrawerOpen = state.navDrawerOpen;
       chatPage.gatewayStatus = this.mobileGatewayStatus;
     }
-    const newSessionPage = this.routeOutlet?.renderedElement?.("o-new-session-page");
+    const newSessionPage = this.routeOutlet?.renderedElement?.("aurotrone-new-session-page");
     if (newSessionPage) {
       newSessionPage.navDrawerOpen = state.navDrawerOpen;
       newSessionPage.gatewayStatus = this.mobileGatewayStatus;
@@ -576,7 +576,7 @@ export class ShellOwner
   }
 }
 
-export type OShellProps = {
+export type AurotroneShellProps = {
   runtime: ApplicationRuntime;
   getReadiness?: () => ControlUiReadiness | undefined;
   onboarding?: boolean;
@@ -586,18 +586,18 @@ export type OShellProps = {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-app-shell": HTMLAttributes<HTMLElement> & {
-        "onAurotrone-route-element"?: (event: RouteElementEvent) => void;
+      "aurotrone-app-shell": HTMLAttributes<HTMLElement> & {
+        "onOpenauro-route-element"?: (event: RouteElementEvent) => void;
       };
     }
   }
 }
 
-export function OShell(props: OShellProps): SolidJSX.Element {
+export function AurotroneShell(props: AurotroneShellProps): SolidJSX.Element {
   return (
     <Show when={props.runtime} keyed>
       {(runtime): SolidJSX.Element => {
-        const element = document.createElement("o-app-shell");
+        const element = document.createElement("aurotrone-app-shell");
         const initialShellOptions = untrack(() => ({
           readiness: props.getReadiness?.(),
           onboarding: props.onboarding,
@@ -624,8 +624,8 @@ export function OShell(props: OShellProps): SolidJSX.Element {
           };
         });
         return (
-          <o-app-shell
-            onAurotrone-route-element={owner.renderedShellElements.register}
+          <aurotrone-app-shell
+            onOpenauro-route-element={owner.renderedShellElements.register}
             ref={(host) => {
               owner.element = host;
               Object.defineProperties(host, {
@@ -642,7 +642,7 @@ export function OShell(props: OShellProps): SolidJSX.Element {
             }}
           >
             {view}
-          </o-app-shell>
+          </aurotrone-app-shell>
         );
       }}
     </Show>

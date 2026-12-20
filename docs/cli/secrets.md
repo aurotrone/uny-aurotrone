@@ -24,9 +24,9 @@ Recommended operator loop:
 
 ```bash
 aurotrone secrets audit --check
-aurotrone secrets configure --plan-out /tmp/o-secrets-plan.json
-aurotrone secrets apply --from /tmp/o-secrets-plan.json --dry-run
-aurotrone secrets apply --from /tmp/o-secrets-plan.json
+aurotrone secrets configure --plan-out /tmp/aurotrone-secrets-plan.json
+aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json --dry-run
+aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json
 aurotrone secrets audit --check
 aurotrone secrets reload
 ```
@@ -126,7 +126,7 @@ Human-readable `store list` and `store get` output escapes terminal controls in 
 Team-scoped `env` entries reach Gateway-hosted commands run by Aurotrone's own exec tool, including Aurotrone Code Mode calls into `aurotrone:core:exec` and Codex `gateway_exec`. Explicit per-call env wins over store values. Sandbox, remote `node`, ACP, and Codex-native shell execution do not receive them. `secret` entries stay out of subprocesses by default. With `secrets.egressProxy.enabled: true`, Gateway-hosted exec receives only authenticated sentinels and the Gateway replaces them at HTTPS egress. See [Secret egress proxy](/gateway/secrets#secret-egress-proxy).
 
 <Warning>
-Store entries do not reach commands run inside an external agent harness. The Codex app-server and its sandbox exec-server, and ACP children such as Claude Code, build their own child environment and never pass through Aurotrone's exec preparation. In eligible Codex turns, use `gateway_exec` to enter the O-managed Gateway environment path instead.
+Store entries do not reach commands run inside an external agent harness. The Codex app-server and its sandbox exec-server, and ACP children such as Claude Code, build their own child environment and never pass through Aurotrone's exec preparation. In eligible Codex turns, use `gateway_exec` to enter the Aurotrone-managed Gateway environment path instead.
 </Warning>
 
 ### Remove values
@@ -203,7 +203,7 @@ Build provider and SecretRef changes interactively, run preflight, and optionall
 
 ```bash
 aurotrone secrets configure
-aurotrone secrets configure --plan-out /tmp/o-secrets-plan.json
+aurotrone secrets configure --plan-out /tmp/aurotrone-secrets-plan.json
 aurotrone secrets configure --apply --yes
 aurotrone secrets configure --providers-only
 aurotrone secrets configure --skip-provider-setup
@@ -243,11 +243,11 @@ Package managers often expose symlinked command paths. Resolve the real binary p
 ## Apply a saved plan
 
 ```bash
-aurotrone secrets apply --from /tmp/o-secrets-plan.json
-aurotrone secrets apply --from /tmp/o-secrets-plan.json --allow-exec
-aurotrone secrets apply --from /tmp/o-secrets-plan.json --dry-run
-aurotrone secrets apply --from /tmp/o-secrets-plan.json --dry-run --allow-exec
-aurotrone secrets apply --from /tmp/o-secrets-plan.json --json
+aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json
+aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json --allow-exec
+aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json --dry-run
+aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json --dry-run --allow-exec
+aurotrone secrets apply --from /tmp/aurotrone-secrets-plan.json --json
 ```
 
 `--dry-run` validates preflight without writing files. Exec SecretRef checks are skipped by default in dry-run. Write mode rejects plans containing exec SecretRefs/providers unless `--allow-exec`. Use `--allow-exec` to opt in to exec provider checks/execution in either mode.

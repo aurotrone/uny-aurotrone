@@ -9,7 +9,7 @@ import {
 import { AsyncWorkScope, trackAsyncWork } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { ensureGatewayOwnerProfile, ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createGatewayMethodRegistry } from "./methods/registry.js";
 import { createDirectChatContext } from "./server-chat.agent-events.test-helpers.js";
 import { dispatchGatewayRequestInProcessRaw } from "./server-in-process-dispatch.js";
@@ -143,7 +143,7 @@ async function waitForPause(f: ReturnType<typeof fixture>, pending: Promise<unkn
 
 describe("registered plugin RPC authority through the real dispatcher", () => {
   it("preserves each concurrent HTTP caller in a registered RPC and expires the nested lease", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const individual = ensureProfileForEmail("http-caller@example.test");
       const owner = ensureGatewayOwnerProfile(null);
       const { registry, config } = createPluginRegistryFixture();

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
-import { sanitizeTerminalText } from "o/plugin-sdk/text-chunking";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
+import { sanitizeTerminalText } from "aurotrone/plugin-sdk/text-chunking";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CodexThread, CodexThreadListParams } from "./app-server/protocol.js";
 import type { CodexCatalogIndexOptions } from "./session-catalog-index-contract.js";

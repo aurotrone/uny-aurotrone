@@ -1,4 +1,4 @@
-import { resolveSecretInputString } from "o/plugin-sdk/secret-input";
+import { resolveSecretInputString } from "aurotrone/plugin-sdk/secret-input";
 import type { DiscordCredentialStatus } from "./token.js";
 
 type DiscordAccountTokenState = {

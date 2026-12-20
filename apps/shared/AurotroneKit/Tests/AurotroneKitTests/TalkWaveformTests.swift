@@ -1,8 +1,8 @@
 import AVFoundation
 import Foundation
 import Testing
-@testable import OChatUI
-@testable import OKit
+@testable import AurotroneChatUI
+@testable import AurotroneKit
 
 struct TalkWaveformMathTests {
     @Test

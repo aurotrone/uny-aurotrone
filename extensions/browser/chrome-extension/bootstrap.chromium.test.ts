@@ -8,9 +8,9 @@ import { fileURLToPath } from "node:url";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { withEnvAsync } from "o/plugin-sdk/test-env";
-import { awaitGateBeforeSettlement, withinTest } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { withEnvAsync } from "aurotrone/plugin-sdk/test-env";
+import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchJson, withCdpSocket } from "../src/browser/cdp.helpers.js";
@@ -129,7 +129,7 @@ async function assertOwnedManifests(
       allowed_origins?: unknown;
       key?: unknown;
     };
-    expect(manifest.name).toBe("ai.o.browser_bootstrap");
+    expect(manifest.name).toBe("ai.aurotrone.browser_bootstrap");
     expect(Object.hasOwn(manifest, "key")).toBe(false);
     expect(manifest.allowed_origins).toEqual(expectedOrigins);
     if (typeof manifest.path !== "string") {
@@ -178,7 +178,7 @@ describe.runIf(runE2E)("Chrome native bootstrap Chromium E2E", () => {
       diagnostic.flush();
     });
     const root = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "o-extension-e2e-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-extension-e2e-")),
     );
     const existingSessionProfile = "e2e-existing-session";
     cleanups.push(async () => await fs.rm(root, { recursive: true, force: true }));
@@ -302,7 +302,7 @@ describe.runIf(runE2E)("Chrome native bootstrap Chromium E2E", () => {
         const relevantManifestPaths = chromeProductRoots(deps)
           .filter((productRoot) => productRoot.userDataDir === userDataDir)
           .map((productRoot) =>
-            path.join(productRoot.nativeManifestDir, "ai.o.browser_bootstrap.json"),
+            path.join(productRoot.nativeManifestDir, "ai.aurotrone.browser_bootstrap.json"),
           );
         const registered = Promise.withResolvers<void>();
         const installPromise = installChromeExtensionBootstrap({
@@ -388,7 +388,7 @@ describe.runIf(runE2E)("Chrome native bootstrap Chromium E2E", () => {
           throw new Error("Browser E2E state did not contain the extension profile");
         }
         const relayAuthorization = `Basic ${Buffer.from(
-          `o-internal:${relay.internalToken}`,
+          `aurotrone-internal:${relay.internalToken}`,
         ).toString("base64")}`;
         const relayVersionResponse = await fetch(`http://127.0.0.1:${relay.port}/json/version`, {
           headers: { Authorization: relayAuthorization },
@@ -403,7 +403,7 @@ describe.runIf(runE2E)("Chrome native bootstrap Chromium E2E", () => {
           ...extensionProfile,
           driver: "existing-session",
           attachOnly: true,
-          cdpUrl: `http://o-internal:${encodeURIComponent(relay.internalToken)}@127.0.0.1:${relay.port}`,
+          cdpUrl: `http://aurotrone-internal:${encodeURIComponent(relay.internalToken)}@127.0.0.1:${relay.port}`,
           mcpArgs: [
             "--wsEndpoint",
             relayVersion.webSocketDebuggerUrl,
@@ -533,7 +533,7 @@ describe.runIf(runE2E)("Chrome native bootstrap Chromium E2E", () => {
           expect(connectOverCdp).not.toHaveBeenCalled();
           const bindingSession = await relayPlaywrightContext.newCDPSession(relayPage);
           const observerSession = await relayPlaywrightContext.newCDPSession(relayPage);
-          const bindingName = "__oRelayBindingProof";
+          const bindingName = "__aurotroneRelayBindingProof";
           const bindingPayloads: string[] = [];
           const observerPayloads: string[] = [];
           const collectBinding =
@@ -548,13 +548,13 @@ describe.runIf(runE2E)("Chrome native bootstrap Chromium E2E", () => {
             await observerSession.send("Runtime.enable");
             await bindingSession.send("Runtime.addBinding", { name: bindingName });
             await bindingSession.send("Runtime.evaluate", {
-              expression: "globalThis.__oRelayBindingProof('before-enable')",
+              expression: "globalThis.__aurotroneRelayBindingProof('before-enable')",
             });
             await expect.poll(() => bindingPayloads).toEqual(["before-enable"]);
             await bindingSession.send("Runtime.enable");
             await bindingSession.send("Runtime.disable");
             await bindingSession.send("Runtime.evaluate", {
-              expression: "globalThis.__oRelayBindingProof('after-disable')",
+              expression: "globalThis.__aurotroneRelayBindingProof('after-disable')",
             });
             await expect.poll(() => bindingPayloads).toEqual(["before-enable", "after-disable"]);
             expect(observerPayloads).toEqual([]);
@@ -816,7 +816,7 @@ describe.runIf(runE2E)("Chrome native bootstrap Chromium E2E", () => {
     }) => Promise<void>,
   ) {
     const root = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "o-extension-relay-probe-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-extension-relay-probe-")),
     );
     cleanups.push(async () => await fs.rm(root, { recursive: true, force: true }));
     const stateDir = path.join(root, "state");

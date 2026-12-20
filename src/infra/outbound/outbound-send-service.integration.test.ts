@@ -2,7 +2,7 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import type { AgentToolResult } from "../../agents/runtime/index.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import {
   loadSessionEntryReadOnly,
   loadTranscriptEvents,
@@ -14,16 +14,16 @@ import {
   restoreActivePluginRegistrySnapshot,
   setActivePluginRegistry,
 } from "../../plugins/runtime.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../../test-utils/channel-plugins.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { runMessageAction } from "./message-action-runner.js";
 import { executeSendAction } from "./outbound-send-service.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     for (const dir of tempDirs.dirs) {
-      await closeOAgentDatabasesAsync(dir);
+      await closeAurotroneAgentDatabasesAsync(dir);
     }
     cleanup();
   }),
@@ -40,11 +40,11 @@ const route = {
 };
 
 async function sendThroughPluginAction(
-  handleAction: (cfg: OConfig) => Promise<AgentToolResult<unknown>>,
+  handleAction: (cfg: AurotroneConfig) => Promise<AgentToolResult<unknown>>,
   sourceReplySessionKey?: string,
 ): Promise<{ coreSends: number; history: unknown[] }> {
-  return await withOTestState({ scenario: "minimal" }, async () => {
-    const dir = tempDirs.make("o-plugin-visible-");
+  return await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const dir = tempDirs.make("aurotrone-plugin-visible-");
     const storePath = path.join(dir, "agents", "main", "sessions", "sessions.json");
     const cfg = { session: { store: storePath } };
     let coreSends = 0;
@@ -110,7 +110,7 @@ async function sendThroughPluginAction(
 
 const visibleRow = [{ type: "text", text: "Visible plugin message" }];
 
-const sendDurablyUnderPolicyKey = async (cfg: OConfig) => {
+const sendDurablyUnderPolicyKey = async (cfg: AurotroneConfig) => {
   const sent = await sendDurableMessageBatch({
     cfg,
     channel: "telegram",
@@ -145,8 +145,8 @@ it.each([
   { destination: "agent:main:main", history: [] },
   { destination: "agent:main:telegram:direct:456", history: [[{ type: "text", text: "Hi" }]] },
 ])("records a message-tool send into $destination only when it is another session", async (c) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
-    const dir = tempDirs.make("o-run-session-send-");
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const dir = tempDirs.make("aurotrone-run-session-send-");
     const storePath = path.join(dir, "agents", "main", "sessions", "sessions.json");
     const cfg = { session: { store: storePath } };
     const destinationRoute = { ...route, sessionKey: c.destination, baseSessionKey: c.destination };

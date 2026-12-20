@@ -200,7 +200,7 @@ async function worker() {
     scheduler.beginClose();
     await scheduler.stop();
     await (
-      await built(build, "closeOAgentDatabasesAsync")
+      await built(build, "closeAurotroneAgentDatabasesAsync")
     )();
   }
 }
@@ -360,7 +360,7 @@ async function main() {
       }),
     );
     await fs.writeFile(
-      path.join(plugin, "o.plugin.json"),
+      path.join(plugin, "aurotrone.plugin.json"),
       JSON.stringify({
         id: "fixture-message",
         channels: ["fixture-message"],
@@ -519,7 +519,7 @@ async function main() {
       await runChild(
         route === "configured"
           ? [
-              path.join(build, "o.mjs"),
+              path.join(build, "aurotrone.mjs"),
               "agent",
               "--local",
               "--session-key",

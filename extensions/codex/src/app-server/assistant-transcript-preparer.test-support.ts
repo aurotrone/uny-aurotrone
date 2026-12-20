@@ -1,4 +1,4 @@
-import type { EmbeddedRunAttemptParamsV2 } from "o/plugin-sdk/agent-harness-runtime";
+import type { EmbeddedRunAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { vi } from "vitest";
 
 type Preparer = NonNullable<EmbeddedRunAttemptParamsV2["prepareAssistantTranscriptMessage"]>;
@@ -8,7 +8,7 @@ export function createObservedTranscriptPreparer(mediaUrls?: string[]) {
   const prepareSpy = vi.fn();
   const prepareAssistantTranscriptMessage: Preparer = (message, sourceText) => {
     prepareSpy(message, sourceText);
-    return mediaUrls ? { ...message, oDelivery: { mediaUrls } } : message;
+    return mediaUrls ? { ...message, aurotroneDelivery: { mediaUrls } } : message;
   };
   return { prepareSpy, prepareAssistantTranscriptMessage };
 }

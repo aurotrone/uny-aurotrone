@@ -2,12 +2,12 @@ import {
   type buildChannelInboundEventContext,
   createChannelInboundEnvelopeBuilderAsync,
   recordChannelBotPairLoopAndCheckSuppression,
-} from "o/plugin-sdk/channel-inbound";
+} from "aurotrone/plugin-sdk/channel-inbound";
 import {
   createChannelMessageReplyPipeline,
   deriveDurableFinalDeliveryRequirements,
-} from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { resolveClickClackInboundAccess, type ClickClackInboundAccess } from "./access.js";
 import { createClickClackActivityPublisher, type ClickClackActivityPublisher } from "./activity.js";
 import { createClickClackClient } from "./http-client.js";
@@ -106,7 +106,7 @@ export async function handleClickClackInbound(params: {
     progress?.start();
     try {
       const modelAccount = params.account;
-      const modelConfig = params.config as OConfig;
+      const modelConfig = params.config as AurotroneConfig;
       const correlationId = params.correlationId;
       const modelRuntime = getClickClackRuntime();
       const result = await modelRuntime.llm.complete({
@@ -180,7 +180,7 @@ export async function handleClickClackInbound(params: {
   }
   const senderName = message.author?.display_name || message.author_id;
   const buildEnvelope = await createChannelInboundEnvelopeBuilderAsync({
-    cfg: params.config as OConfig,
+    cfg: params.config as AurotroneConfig,
     route,
   });
   const body = buildEnvelope({
@@ -257,7 +257,7 @@ export async function handleClickClackInbound(params: {
   progress?.start();
   const dispatch = () =>
     runtime.channel.inbound.dispatch({
-      cfg: params.config as OConfig,
+      cfg: params.config as AurotroneConfig,
       channel: CHANNEL_ID,
       accountId: params.account.accountId,
       route: { agentId: route.agentId, dmScope: route.dmScope, sessionKey: route.sessionKey },

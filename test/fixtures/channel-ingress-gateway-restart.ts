@@ -1,5 +1,5 @@
 import path from "node:path";
-import { createStandardRawEventIngressMonitor } from "o/plugin-sdk/channel-ingress-runtime";
+import { createStandardRawEventIngressMonitor } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 import { createChannelIngressQueue } from "../../src/channels/message/ingress-queue.js";
 import { runGatewayLoop } from "../../src/cli/gateway-cli/run-loop.js";
 import type { GatewayServer } from "../../src/gateway/server-public.js";
@@ -11,7 +11,7 @@ import {
   getGatewayRestartDrainSignal,
   resetGatewayWorkAdmission,
 } from "../../src/process/gateway-work-admission.js";
-import { closeOStateDatabaseForTest } from "../../src/state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../src/state/aurotrone-state-db.js";
 
 const stateDir = process.argv[2];
 if (!stateDir) {
@@ -135,7 +135,7 @@ releaseFirstClose();
 await secondStarted;
 process.emit("SIGINT");
 const exitCode = await exited;
-closeOStateDatabaseForTest();
+closeAurotroneStateDatabaseForTest();
 
 process.send?.({
   type: "ingress-restart-proof",

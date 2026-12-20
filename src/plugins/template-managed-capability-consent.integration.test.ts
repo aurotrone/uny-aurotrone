@@ -3,7 +3,7 @@ import path from "node:path";
 import { stableStringify } from "@aurotrone/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { inspectTemplatePluginCapabilities } from "../templates/plugin-capability-probe.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { auroHubSecurityResponse } from "./aurohub.test-fixtures.js";
@@ -37,7 +37,7 @@ vi.mock("./official-external-plugin-catalog.js", async (importOriginal) => ({
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 const createAuroHubArchive = createAuroHubArchiveFactory(afterEach);
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 
 async function createEnv(root: string) {
   const env = {
@@ -75,7 +75,7 @@ function packageManifest(extensions = ["./index.js"], name = "@example/auro-audi
 async function readInstalled(env: NodeJS.ProcessEnv) {
   const dir = path.join(resolveDefaultPluginExtensionsDir(env), "auro-audit");
   return {
-    artifact: await fs.readFile(path.join(dir, "o.plugin.json")),
+    artifact: await fs.readFile(path.join(dir, "aurotrone.plugin.json")),
     record: (await readPersistedInstalledPluginIndexInstallRecordsAsync({ env }))?.["auro-audit"],
   };
 }
@@ -84,7 +84,7 @@ async function writePluginSource(root: string, tool: string): Promise<string> {
   const sourceDir = path.join(root, "source");
   await fs.mkdir(sourceDir, { recursive: true });
   await writeJson(sourceDir, "package.json", packageManifest(["./index.js"]));
-  await writeJson(sourceDir, "o.plugin.json", manifest("auro-audit", [tool]));
+  await writeJson(sourceDir, "aurotrone.plugin.json", manifest("auro-audit", [tool]));
   await fs.writeFile(path.join(sourceDir, "index.js"), "export {};\n");
   return sourceDir;
 }
@@ -95,7 +95,7 @@ type InstallOptions = Omit<
 > & { mode?: "update" };
 
 async function localFixture() {
-  const root = dirs.make("o-auro-plugin-");
+  const root = dirs.make("aurotrone-auro-plugin-");
   const sourceDir = await writePluginSource(root, "audit.read");
   const env = await createEnv(root);
   const install = ({ mode, ...options }: InstallOptions = {}) =>
@@ -131,16 +131,16 @@ async function findStagedPluginArtifactDir(env: NodeJS.ProcessEnv): Promise<stri
 async function replaceStagedTools(env: NodeJS.ProcessEnv, tools: string[]) {
   await writeJson(
     await findStagedPluginArtifactDir(env),
-    "o.plugin.json",
+    "aurotrone.plugin.json",
     manifest("auro-audit", tools),
   );
 }
 
 it("denies an official AuroHub plugin before artifact and record commit, then installs after review", async () => {
-  const root = dirs.make("o-official-auro-plugin-consent-");
+  const root = dirs.make("aurotrone-official-auro-plugin-consent-");
   const archive = await createAuroHubArchive({
     "package.json": JSON.stringify(packageManifest(undefined, "@aurotrone/diffs")),
-    "o.plugin.json": JSON.stringify(manifest("diffs", ["audit.read"])),
+    "aurotrone.plugin.json": JSON.stringify(manifest("diffs", ["audit.read"])),
     "index.js": "export {};\n",
   });
   aurohub.detail.mockResolvedValue({
@@ -200,7 +200,7 @@ it("denies an official AuroHub plugin before artifact and record commit, then in
 
 it("plans the conversation-access grant that the install review approves", async () => {
   await withLocalFixture(async ({ sourceDir, env, install }) => {
-    await writeJson(sourceDir, "o.plugin.json", {
+    await writeJson(sourceDir, "aurotrone.plugin.json", {
       ...manifest("auro-audit", ["audit.read"]),
       contracts: { tools: ["audit.read"], conversationAccess: ["read"] },
     });
@@ -270,7 +270,7 @@ it("rejects sibling-entry drift even when the merged capability token is unchang
       await fs.writeFile(path.join(sourceDir, name, name + ".js"), "export {};\n");
       await writeJson(
         sourceDir,
-        name + "/o.plugin.json",
+        name + "/aurotrone.plugin.json",
         manifest("auro-audit-" + name, ["audit.child"]),
       );
     }

@@ -5,10 +5,10 @@ import { normalizeOptionalString } from "@aurotrone/normalization-core/string-co
 import { note } from "../../packages/terminal-core/src/note.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import { resolveIsNixMode, resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasConfiguredSecretInput } from "../config/types.secrets.js";
 import {
-  findStaleOUpdateLaunchdJobs,
+  findStaleAurotroneUpdateLaunchdJobs,
   isLaunchAgentEnabled,
   isLaunchAgentLoaded,
   launchAgentPlistExists,
@@ -95,7 +95,7 @@ export async function noteMacDisabledGatewayLaunchAgent(env: NodeJS.ProcessEnv =
   );
 }
 
-async function collectMacStaleOUpdateLaunchdJobsWarning(): Promise<string | null> {
+async function collectMacStaleAurotroneUpdateLaunchdJobsWarning(): Promise<string | null> {
   if (process.platform !== "darwin") {
     return null;
   }
@@ -103,9 +103,9 @@ async function collectMacStaleOUpdateLaunchdJobsWarning(): Promise<string | null
   const service = resolveGatewayService();
   const command = await service.readCommand(baseEnv).catch(() => null);
   const scanEnv = mergeGatewayServiceEnv(baseEnv, command);
-  let jobs: Awaited<ReturnType<typeof findStaleOUpdateLaunchdJobs>>;
+  let jobs: Awaited<ReturnType<typeof findStaleAurotroneUpdateLaunchdJobs>>;
   try {
-    jobs = await findStaleOUpdateLaunchdJobs(scanEnv);
+    jobs = await findStaleAurotroneUpdateLaunchdJobs(scanEnv);
   } catch (error) {
     const detail = redactSupportDiagnosticLine(formatErrorMessage(error), {
       env: scanEnv,
@@ -144,7 +144,7 @@ async function launchctlGetenv(name: string): Promise<string | undefined> {
 }
 
 async function collectMacLaunchctlGatewayEnvOverrideWarning(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Promise<string | null> {
   if (process.platform !== "darwin") {
     return null;
@@ -184,7 +184,7 @@ async function collectMacLaunchctlGatewayEnvOverrideWarning(
 }
 
 export async function noteMacGatewayPlatformWarnings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   prompter?: DoctorPrompter,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<void> {
@@ -241,7 +241,7 @@ export async function noteMacGatewayPlatformWarnings(
 }
 
 export async function collectGatewayPlatformWarnings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Promise<readonly string[]> {
   if (process.platform === "linux") {
     if (cfg.gateway?.mode === "remote" || resolveIsNixMode()) {
@@ -268,7 +268,7 @@ export async function collectGatewayPlatformWarnings(
   }
   return [
     collectMacLaunchAgentOverrideWarning(),
-    await collectMacStaleOUpdateLaunchdJobsWarning(),
+    await collectMacStaleAurotroneUpdateLaunchdJobsWarning(),
     await collectMacLaunchctlGatewayEnvOverrideWarning(cfg),
   ].filter((warning): warning is string => Boolean(warning));
 }
@@ -312,8 +312,8 @@ export function noteStartupOptimizationHints(env: NodeJS.ProcessEnv = process.en
 
   const suggestions = [
     "- Optional cache for CLI commands only (not Gateway services):",
-    "  export NODE_COMPILE_CACHE=/var/tmp/o-compile-cache",
-    "  mkdir -p /var/tmp/o-compile-cache",
+    "  export NODE_COMPILE_CACHE=/var/tmp/aurotrone-compile-cache",
+    "  mkdir -p /var/tmp/aurotrone-compile-cache",
     disableCompileCache ? "  unset NODE_DISABLE_COMPILE_CACHE" : undefined,
   ].filter((line): line is string => Boolean(line));
 

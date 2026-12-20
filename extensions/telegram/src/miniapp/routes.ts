@@ -1,20 +1,20 @@
 import crypto from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "o/plugin-sdk/account-id";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   BOOTSTRAP_HANDOFF_OPERATOR_SCOPES,
   issueDeviceBootstrapToken,
-} from "o/plugin-sdk/device-bootstrap";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/device-bootstrap";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   createFixedWindowRateLimiter,
   resolveRequestClientIp,
   WEBHOOK_RATE_LIMIT_DEFAULTS,
-} from "o/plugin-sdk/webhook-ingress";
-import { readJsonWebhookBodyOrReject } from "o/plugin-sdk/webhook-request-guards";
+} from "aurotrone/plugin-sdk/webhook-ingress";
+import { readJsonWebhookBodyOrReject } from "aurotrone/plugin-sdk/webhook-request-guards";
 import { resolveTelegramAccount } from "../accounts.js";
 import { validateTelegramMiniAppInitData } from "./init-data.js";
 import { pruneExpiredMiniAppEntries, type TelegramMiniAppLaunchTickets } from "./launch-ticket.js";
@@ -40,7 +40,7 @@ const rateLimit = createFixedWindowRateLimiter({
 });
 
 export function registerTelegramMiniAppRoutes(
-  api: OPluginApi,
+  api: AurotronePluginApi,
   launchTickets: TelegramMiniAppLaunchTickets,
 ): void {
   api.registerHttpRoute({
@@ -48,7 +48,7 @@ export function registerTelegramMiniAppRoutes(
     match: "prefix",
     auth: "plugin",
     handler: async (req, res) => {
-      const url = new URL(req.url ?? "", "http://o.local");
+      const url = new URL(req.url ?? "", "http://aurotrone.local");
       if (url.pathname === TELEGRAM_MINIAPP_PATH_PREFIX || url.pathname === PORTAL_PATH) {
         await handlePage(req, res, url);
       } else if (url.pathname === AUTH_PATH) {
@@ -80,7 +80,7 @@ async function handlePage(req: IncomingMessage, res: ServerResponse, url: URL): 
 }
 
 async function handleAuth(
-  api: OPluginApi,
+  api: AurotronePluginApi,
   launchTickets: TelegramMiniAppLaunchTickets,
   req: IncomingMessage,
   res: ServerResponse,
@@ -92,7 +92,7 @@ async function handleAuth(
   if (contentType.split(";")[0]?.trim() !== "application/json") {
     return sendResponse(res, 415, "Unsupported media type");
   }
-  const currentConfig = () => api.runtime.config.current() as OConfig;
+  const currentConfig = () => api.runtime.config.current() as AurotroneConfig;
   const requestConfig = currentConfig();
   const ip =
     resolveRequestClientIp(
@@ -209,7 +209,7 @@ async function handleAuth(
 }
 
 async function resolvePortalLaunch(
-  api: OPluginApi,
+  api: AurotronePluginApi,
   launch: { portalId: string; issuedAtMs: number },
   gatewayOrigin: string,
 ): Promise<string | undefined> {

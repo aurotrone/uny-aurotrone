@@ -1,23 +1,23 @@
-import { collectErrorGraphCandidates, extractErrorCode } from "o/plugin-sdk/error-runtime";
+import { collectErrorGraphCandidates, extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
 import {
   shouldUseEnvHttpProxyForUrl,
   withTrustedEnvProxyGuardedFetchMode,
-} from "o/plugin-sdk/fetch-runtime";
-import { positiveSecondsToSafeMilliseconds } from "o/plugin-sdk/number-runtime";
-import { ProviderAuthFailure } from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/fetch-runtime";
+import { positiveSecondsToSafeMilliseconds } from "aurotrone/plugin-sdk/number-runtime";
+import { ProviderAuthFailure } from "aurotrone/plugin-sdk/provider-auth";
 import {
   inspectTlsCertificateError,
   readResponseTextLimited,
-} from "o/plugin-sdk/provider-http";
-import type { OAuthCredentials } from "o/plugin-sdk/provider-oauth-runtime";
+} from "aurotrone/plugin-sdk/provider-http";
+import type { OAuthCredentials } from "aurotrone/plugin-sdk/provider-oauth-runtime";
 import {
   classifyTransientNetworkErrorCode,
   sleepWithAbort,
-} from "o/plugin-sdk/retry-runtime";
+} from "aurotrone/plugin-sdk/retry-runtime";
 import {
   asNullableObjectRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveOpenAICredentials } from "./openai-chatgpt-oauth-flow.runtime.js";
 import {
   createOpenAISignInFailure,
@@ -41,7 +41,7 @@ function resolveOpenAICodexDeviceCodeHeaders(contentType: string): Record<string
     "Content-Type": contentType,
     originator: "aurotrone",
     ...(version ? { version } : {}),
-    "User-Agent": version ? `o/${version}` : "aurotrone",
+    "User-Agent": version ? `aurotrone/${version}` : "aurotrone",
   };
 }
 

@@ -17,7 +17,7 @@ import {
 } from "./git-root.js";
 
 const execFileAsync = promisify(execFile);
-const tempDirs = createSuiteTempRootTracker({ prefix: "o-git-root-" });
+const tempDirs = createSuiteTempRootTracker({ prefix: "aurotrone-git-root-" });
 let root = "";
 const at = (...parts: string[]) => path.join(root, ...parts);
 const directoryLink = process.platform === "win32" ? "junction" : "dir";
@@ -125,7 +125,7 @@ it("selects literal branch remotes across loose and packed refs", async () => {
     at("packed-refs"),
     [
       "# pack-refs with: peeled fully-peeled sorted",
-      `${value} refs/o/snapshots/retained`,
+      `${value} refs/aurotrone/snapshots/retained`,
       `${value} refs/remotes/packed/${branch}`,
       `${value} refs/remotes/loose/${branch}`,
       `${value} refs/remotes/ignored/feature/releaseXv11hotfix`,
@@ -212,7 +212,7 @@ it("matches native Git storage across normal, bare, and relocated linked layouts
   const redirect = at("redirect");
   const bare = at(process.platform === "win32" ? "common store" : " common store ");
   await git(root, "init", "--template=", "-b", "main", source);
-  await initialCommit(source, "o-test@example.invalid");
+  await initialCommit(source, "aurotrone-test@example.invalid");
   await git(root, "clone", "--bare", source, bare);
   await git(bare, "worktree", "add", "-b", "linked", checkout);
   const originalAdmin = await fs.realpath(await git(checkout, "rev-parse", "--absolute-git-dir"));

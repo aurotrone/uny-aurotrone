@@ -14,7 +14,7 @@ import {
   readJsonPredicateScalar,
   scanJsonObjectFields,
 } from "../../state/json-predicate-fields.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type {
   TranscriptEvent,
   TranscriptEventAppendOptions,
@@ -45,7 +45,7 @@ import {
 } from "./transcript-tree.js";
 
 export function canRebasePreparedAssistantInTransaction(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   sessionId: string,
   preparedParentId: string | null,
   admittedUserId?: string,
@@ -86,7 +86,9 @@ export function canRebasePreparedAssistantInTransaction(
   const actor = readSessionActorTransactionState(database, { sessionId });
   const admittedIsNewer = admitted !== undefined && admitted.seq > (preparedParent?.seq ?? -1);
   if (
-    actor?.transcript.complete &&
+    actor &&
+    (actor.transcript.complete ||
+      (preparedParentId !== null && actor.transcript.identities.has(preparedParentId))) &&
     ![...actor.transcript.identities.values()].some(
       (identity) => identity.event_type === "message" && identity.seq > (preparedParent?.seq ?? -1),
     )
@@ -157,7 +159,7 @@ export function canRebasePreparedAssistantInTransaction(
             message: {
               role: true,
               excludeFromContext: true,
-              __o: { contextFreeCommand: true, humanAddressed: true },
+              __aurotrone: { contextFreeCommand: true, humanAddressed: true },
               provenance: { kind: true, sourceChannel: true },
             },
           }).as("message_json"),
@@ -177,10 +179,10 @@ export function canRebasePreparedAssistantInTransaction(
     const fields = scanJsonObjectFields(message?.kind === "object" ? message.text : "{}", [
       "role",
       "excludeFromContext",
-      "__o",
+      "__aurotrone",
       "provenance",
     ]).first;
-    const internal = fields.get("__o");
+    const internal = fields.get("__aurotrone");
     const internalFields = scanJsonObjectFields(
       internal?.kind === "object" ? internal.text : "{}",
       ["contextFreeCommand", "humanAddressed"],
@@ -222,7 +224,7 @@ export function canRebasePreparedAssistantInTransaction(
 }
 
 export function resolveTranscriptEventAppendParent(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   sessionId: string,
   event: TranscriptEvent,
   options: TranscriptEventAppendOptions,
@@ -250,7 +252,7 @@ export function resolveTranscriptEventAppendParent(
 }
 
 export function resolveTranscriptMessageAppendParent<TMessage>(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   sessionId: string,
   options: Pick<TranscriptMessageAppendOptions<TMessage>, "appendIntent" | "parentId">,
   prepared?: TranscriptAppendParentPreparation,
@@ -273,7 +275,7 @@ export type TranscriptAppendParentPreparation = {
 };
 
 export function isTranscriptEntryOnActivePathInTransaction(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   sessionId: string,
   entryId: string,
 ): boolean {
@@ -283,7 +285,7 @@ export function isTranscriptEntryOnActivePathInTransaction(
 }
 
 export function readActiveTranscriptPathInTransaction(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   sessionId: string,
 ) {
   const tree = scanSessionTranscriptTree(readTranscriptNavigationEvents(database, sessionId));
@@ -291,7 +293,7 @@ export function readActiveTranscriptPathInTransaction(
 }
 
 function transcriptEntryIsAncestor(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   sessionId: string,
   leafId: string,
   candidateId: string | null,
@@ -348,7 +350,7 @@ function transcriptEntryIsAncestor(
 }
 
 export function readTranscriptVisibleTailEntryIdInTransaction(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   sessionId: string,
   messageId: string,
 ): string | null {
@@ -421,7 +423,7 @@ export function readTranscriptVisibleTailEntryIdInTransaction(
 }
 
 function readActiveTranscriptAppendParentId(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   sessionId: string,
   prepared?: TranscriptAppendParentPreparation,
 ): string | null {
@@ -506,7 +508,7 @@ function readActiveTranscriptAppendParentId(
 }
 
 export function readTranscriptNavigationEvents(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   sessionId: string,
   throughSeq?: number,
 ): unknown[] {
@@ -536,7 +538,7 @@ export function readTranscriptNavigationEvents(
 }
 
 function readTranscriptIdentityInTransaction(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   sessionId: string,
   eventId: string,
 ): { eventId: string; parentId: string | null; seq: number } | undefined {
@@ -561,7 +563,7 @@ function readTranscriptIdentityInTransaction(
 }
 
 function transcriptTreeReferenceExists(
-  database: Pick<OAgentDatabase, "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "db" | "path">,
   sessionId: string,
   eventId: string | null,
 ): boolean {

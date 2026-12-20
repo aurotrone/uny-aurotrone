@@ -25,7 +25,7 @@ import {
   writeOpenAiResponsesSse,
   writeOpenAiResponsesText,
 } from "../../test/helpers/openai-responses-sse.js";
-import { createOTestInstance } from "../../test/helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../../test/helpers/aurotrone-test-instance.js";
 import {
   loadOrCreateDeviceIdentity,
   publicKeyRawBase64UrlFromPem,
@@ -106,7 +106,7 @@ async function relayBridgeFrames(gatewayUrl: string) {
         "x-forwarded-for": "203.0.113.10",
         "x-forwarded-proto": "https",
         "x-forwarded-user": editorIdentity,
-        "x-o-scopes": "operator.sessions.read,operator.sessions.write,operator.approvals",
+        "x-aurotrone-scopes": "operator.sessions.read,operator.sessions.write,operator.approvals",
       },
     });
     bridge = { client, upstream };
@@ -248,7 +248,7 @@ it(
         },
       },
     };
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "acp-event-fanout",
       config,
       env: { AUROTRONE_TEST_MINIMAL_GATEWAY: "0", AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },

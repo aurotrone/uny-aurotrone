@@ -54,7 +54,7 @@ export function isDesktopPanelAvailable(snapshot: GatewaySnapshot): boolean {
 export function isCustodianPanelAvailable(
   gateway: ApplicationContext["gateway"] | undefined,
 ): boolean {
-  return canPresentGatewayMethod(gateway?.snapshot, "o.chat", "operator.admin");
+  return canPresentGatewayMethod(gateway?.snapshot, "aurotrone.chat", "operator.admin");
 }
 
 export function isHomePanelAvailable(gateway: ApplicationContext["gateway"] | undefined): boolean {

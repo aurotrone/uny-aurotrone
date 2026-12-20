@@ -1,7 +1,7 @@
 import Foundation
 
-public enum OBonjour {
-    public static let gatewayServiceType = "_o-gw._tcp"
+public enum AurotroneBonjour {
+    public static let gatewayServiceType = "_aurotrone-gw._tcp"
     public static let gatewayServiceDomain = "local."
     public static var wideAreaGatewayServiceDomain: String? {
         let normalized = self.normalizeServiceDomain(ProcessInfo.processInfo.environment["AUROTRONE_WIDE_AREA_DOMAIN"])

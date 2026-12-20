@@ -8,9 +8,9 @@ import {
 } from "../../../config/sessions/session-accessor.js";
 import { readTranscriptEventRows } from "../../../config/sessions/session-accessor.sqlite-read.js";
 import { getGatewayContextResolver } from "../../../plugins/runtime/gateway-request-scope.js";
-import { openOAgentDatabase } from "../../../state/o-agent-db.js";
-import { openOStateDatabase } from "../../../state/o-state-db.js";
-import * as stateWorker from "../../../state/o-state-worker-store.js";
+import { openAurotroneAgentDatabase } from "../../../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../../../state/aurotrone-state-db.js";
+import * as stateWorker from "../../../state/aurotrone-state-worker-store.js";
 import { createSubagentRunParams } from "../../subagent-test-fixtures.test-helpers.js";
 import { createSessionsYieldTool } from "../../tools/sessions-yield-tool.js";
 import * as completionStore from "../completion/subagent-completion-admission.store.js";
@@ -107,8 +107,8 @@ function createRequesterWakeReceiptHolds(
     holds.outcome.release.resolve();
   }
   const observed = new Set<keyof typeof holds>();
-  const runWorker = stateWorker.runOStateWorkerOperation;
-  vi.spyOn(stateWorker, "runOStateWorkerOperation").mockImplementation(
+  const runWorker = stateWorker.runAurotroneStateWorkerOperation;
+  vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation").mockImplementation(
     (context, operation, workerOptions) => {
       const capturedMutation = mutationScope.getStore();
       return runWorker(
@@ -418,7 +418,7 @@ export function registerRequesterWakeReceiptBoundaryTests({
         expect(registry.getSubagentRunByRunId(beta.runId)?.requesterSettleWake).toEqual(
           member.wake,
         );
-        const database = openOStateDatabase();
+        const database = openAurotroneStateDatabase();
         database.db.exec(
           "CREATE TRIGGER reject_wake_replay BEFORE UPDATE ON subagent_runs WHEN NEW.run_id = 'run-alpha' AND json_extract(NEW.payload_json, '$.requesterSettleWake.status') = 'dispatching' BEGIN SELECT RAISE(ABORT, 'requester wake write replayed'); END",
         );
@@ -445,7 +445,7 @@ export function registerRequesterWakeReceiptBoundaryTests({
       expect(registry.getSubagentRunByRunId(beta.runId)?.requesterSettleWake).toEqual(member.wake);
       const successor = driftCompletionCleanup(member.entry);
       void successor.catch(() => {});
-      const database = openOStateDatabase();
+      const database = openAurotroneStateDatabase();
       database.db.exec(
         "CREATE TRIGGER reject_outcome_replay BEFORE UPDATE ON subagent_runs WHEN NEW.run_id = 'run-alpha' BEGIN SELECT RAISE(ABORT, 'requester outcome write replayed'); END",
       );
@@ -521,7 +521,7 @@ export function registerRequesterWakeReceiptBoundaryTests({
         scenario === "rejected newer yield"
       ) {
         const events = readTranscriptEventRows(
-          openOAgentDatabase({ agentId: "main" }),
+          openAurotroneAgentDatabase({ agentId: "main" }),
           entry!.sessionId,
         );
         expect(
@@ -607,7 +607,7 @@ export function registerRequesterWakeReceiptBoundaryTests({
         await registry.testing.sweepOnceForTests();
       }
       expect(getRequesterWakeCalls()).toHaveLength(0);
-      const database = openOStateDatabase();
+      const database = openAurotroneStateDatabase();
       let replayTrigger = false;
       try {
         held.complete.release.resolve();

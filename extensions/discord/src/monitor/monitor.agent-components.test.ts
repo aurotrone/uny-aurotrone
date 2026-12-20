@@ -1,5 +1,5 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
 import { installDiscordIngressTestRuntime } from "../test-support/ingress-runtime.js";
 
 installDiscordIngressTestRuntime();
@@ -8,9 +8,9 @@ import {
   consumeChannelAdmissionEvidence,
   readChannelContextAdmissionEvidence,
   withRegisteredChannelIngress,
-} from "o/plugin-sdk/channel-ingress-test-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { stampAgentControls } from "o/plugin-sdk/interactive-runtime";
+} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { stampAgentControls } from "aurotrone/plugin-sdk/interactive-runtime";
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { discordPlugin } from "../../channel-plugin-api.js";
 import { clearDiscordComponentEntriesForTest } from "../components-registry.test-support.js";
@@ -41,7 +41,7 @@ let lastBody: unknown;
 
 const context = (allowFrom = ["123456789"]) =>
   ({
-    cfg: { channels: { discord: {} } } satisfies OConfig,
+    cfg: { channels: { discord: {} } } satisfies AurotroneConfig,
     accountId: "default",
     dmPolicy: "allowlist",
     allowFrom,
@@ -70,7 +70,7 @@ beforeEach(() => {
   });
   recordInboundSessionMock.mockClear().mockResolvedValue(undefined);
   readSessionUpdatedAtMock.mockClear().mockReturnValue(undefined);
-  resolveStorePathMock.mockClear().mockReturnValue("/tmp/o-sessions-test.json");
+  resolveStorePathMock.mockClear().mockReturnValue("/tmp/aurotrone-sessions-test.json");
   dispatchPluginInteractiveHandlerMock.mockReset().mockResolvedValue({
     matched: false,
     handled: false,
@@ -186,7 +186,7 @@ it.each([
 
 it("routes the unrouted member's callback to the same bound subagent as text", async () => {
   const { registerSessionBindingAdapter, unregisterSessionBindingAdapter } =
-    await import("o/plugin-sdk/thread-bindings-session-runtime");
+    await import("aurotrone/plugin-sdk/thread-bindings-session-runtime");
   const { resolveDiscordPreflightRoute } = await import("./message-handler.routing-preflight.js");
   const bound = "agent:worker:subagent:bound-thread";
   const { createThreadBinding } = await import("./message-handler.preflight.test-helpers.js");
@@ -199,7 +199,7 @@ it("routes the unrouted member's callback to the same bound subagent as text", a
     resolveByConversation: (ref: { conversationId: string }) =>
       ref.conversationId === thread.id ? record : null,
   };
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { ownership: "explicit", entries: { primary: {}, worker: {} } },
     channels: { discord: { groupPolicy: "open" } },
     bindings: [

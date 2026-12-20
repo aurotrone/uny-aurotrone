@@ -11,11 +11,11 @@ import { createDeferredCore } from "../shared/deferred.js";
 import { readAgentDatabaseAdmissionRefusal } from "../state/agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-  withOAgentDatabaseAsync,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+  withAurotroneAgentDatabaseAsync,
+} from "../state/aurotrone-agent-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
 import { runStartupConfigPreflight } from "./startup-config-preflight.js";
@@ -29,8 +29,8 @@ afterEach(async () => {
 });
 
 async function closeDatabases() {
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   await closeStateDatabaseForTest();
 }
 
@@ -48,7 +48,7 @@ it("reports failed preparation without retaining pending agents as startup migra
     await fs.writeFile(logPath, "");
     vi.stubEnv("AUROTRONE_LOG_LEVEL", "warn");
     setLoggerOverride({ level: "warn", file: logPath, consoleLevel: "silent" });
-    const paths = ["main", "worker"].map((agentId) => openOAgentDatabase({ agentId }).path);
+    const paths = ["main", "worker"].map((agentId) => openAurotroneAgentDatabase({ agentId }).path);
     await closeDatabases();
     for (const pathname of paths) {
       using db = new DatabaseSync(pathname);
@@ -76,7 +76,7 @@ it("reports failed preparation without retaining pending agents as startup migra
           isCurrent: () => true,
           preparationReady: Promise.resolve(),
           openAgent: async ({ agentId, env, assertCurrent }) => {
-            await withOAgentDatabaseAsync({ agentId, env }, () => {}, assertCurrent);
+            await withAurotroneAgentDatabaseAsync({ agentId, env }, () => {}, assertCurrent);
           },
           migrateAgent: async ({ agentId }) => {
             if (agentId === "worker") {

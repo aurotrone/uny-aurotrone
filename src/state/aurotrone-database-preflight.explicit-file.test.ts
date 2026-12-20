@@ -8,57 +8,57 @@ import type { EngineConnection } from "../infra/sql-connection.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
 import { readConfigMachineState } from "./config-machine-state.js";
 import { execSql, openRawDatabase } from "./database-preflight-fixtures.test-support.js";
-import { closeOAgentDatabasesForTest } from "./o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "./aurotrone-agent-db.js";
 import {
-  assertODatabasesReady,
-  preflightOStateDatabasePath,
-} from "./o-database-preflight.js";
+  assertAurotroneDatabasesReady,
+  preflightAurotroneStateDatabasePath,
+} from "./aurotrone-database-preflight.js";
 import {
   expectLiveReadSourceFamily,
   snapshotSourceFamily,
   writeUnreadableNewerStateSchema,
-} from "./o-database-preflight.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "./o-state-db-contract.js";
+} from "./aurotrone-database-preflight.test-support.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
 import {
   expectRow,
   expectRows,
   readRow,
   readRows,
-} from "./o-state-db-fixtures.test-support.js";
-import { withLegacyLocalWorkspaceManifests } from "./o-state-db-schema-v31-workspace-manifests.js";
-import { withLegacyLocalWorkspaceCas } from "./o-state-db-schema-v35-workspace-cas.js";
+} from "./aurotrone-state-db-fixtures.test-support.js";
+import { withLegacyLocalWorkspaceManifests } from "./aurotrone-state-db-schema-v31-workspace-manifests.js";
+import { withLegacyLocalWorkspaceCas } from "./aurotrone-state-db-schema-v35-workspace-cas.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  detectOStateDatabaseSchemaMigrations,
-  openOStateDatabase,
-  repairOStateDatabaseSchema,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import { STATE_SCHEMA_13_TO_12_DOWNGRADE_SQL } from "./o-state-schema-v13-widerow.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  detectAurotroneStateDatabaseSchemaMigrations,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseSchema,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { STATE_SCHEMA_13_TO_12_DOWNGRADE_SQL } from "./aurotrone-state-schema-v13-widerow.test-support.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
   withStateMigrationBackupForTest,
-} from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-schema.test-support.js";
 import { assertSqliteMigrationScopePreserved } from "./sqlite-migration-scope.test-support.js";
 
 const templateDirs = useAutoCleanupTempDirTracker(afterAll);
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterEach(async () => {
-    closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   });
 });
 let templatePath: string;
 
 beforeAll(async () => {
-  const stateDir = templateDirs.make("o-plugin-index-template-");
-  templatePath = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } }).path;
-  await closeOStateDatabaseAsync();
+  const stateDir = templateDirs.make("aurotrone-plugin-index-template-");
+  templatePath = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: stateDir } }).path;
+  await closeAurotroneStateDatabaseAsync();
   using legacy = openRawDatabase(templatePath);
   restorePreTemplateStateIdentifiersForTest(legacy);
   addPreCutoverClientCredentialTablesForTest(legacy);
@@ -72,9 +72,9 @@ const validIndex = {
 };
 
 function createLegacyStateDatabase(values: typeof validIndex) {
-  const stateDir = tempDirs.make("o-plugin-index-migration-");
+  const stateDir = tempDirs.make("aurotrone-plugin-index-migration-");
   const options = { env: { AUROTRONE_STATE_DIR: stateDir } };
-  const databasePath = resolveOStateSqlitePath(options.env);
+  const databasePath = resolveAurotroneStateSqlitePath(options.env);
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   fs.copyFileSync(templatePath, databasePath);
   const legacy = openRawDatabase(databasePath);
@@ -113,11 +113,11 @@ it.each(
 
     await withStateMigrationBackupForTest(options, () => {
       if (migrationPath === "doctor repair") {
-        expect(repairOStateDatabaseSchema(options).warnings).toEqual([]);
+        expect(repairAurotroneStateDatabaseSchema(options).warnings).toEqual([]);
       }
-      openOStateDatabase(options);
+      openAurotroneStateDatabase(options);
     });
-    const { db } = openOStateDatabase(options);
+    const { db } = openAurotroneStateDatabase(options);
     expect(
       readRow(db, "SELECT name FROM sqlite_schema WHERE name = 'installed_plugin_index'"),
     ).toBeUndefined();
@@ -140,8 +140,8 @@ it.each(
       mask & 1 ? null : JSON.parse(validIndex.install_records_json),
     );
     expectRow(db, "PRAGMA integrity_check", { integrity_check: "ok" });
-    await closeOStateDatabaseAsync();
-    const reopened = openOStateDatabase(options).db;
+    await closeAurotroneStateDatabaseAsync();
+    const reopened = openAurotroneStateDatabase(options).db;
     expectVersion(reopened);
     expectRows(reopened, quarantine, preserved);
     expect(readConfigMachineState("plugins.installedIndex", options)).toEqual(folded);
@@ -160,9 +160,9 @@ it("keeps the legacy plugin-index row when quarantine preservation fails", async
   legacy.close();
 
   await expect(
-    withStateMigrationBackupForTest(options, () => openOStateDatabase(options)),
+    withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options)),
   ).rejects.toThrow("Audit sequence exhausted");
-  using retained = openRawDatabase(resolveOStateSqlitePath(options.env));
+  using retained = openRawDatabase(resolveAurotroneStateSqlitePath(options.env));
   expectRow(retained, "SELECT * FROM installed_plugin_index", original);
   expectVersion(retained, 12);
   expect(
@@ -175,10 +175,10 @@ it("keeps the legacy plugin-index row when quarantine preservation fails", async
 });
 
 it("repairs fractional trace timestamps while captured doctor migration advances version 2 to STRICT", async () => {
-  const stateDir = tempDirs.make("o-state-restart-handoff-");
+  const stateDir = tempDirs.make("aurotrone-state-restart-handoff-");
   const options = { env: { AUROTRONE_STATE_DIR: stateDir } };
-  const databasePath = openOStateDatabase(options).path;
-  closeOStateDatabaseForTest();
+  const databasePath = openAurotroneStateDatabase(options).path;
+  closeAurotroneStateDatabaseForTest();
 
   const legacy = openRawDatabase(databasePath);
   restorePreTemplateStateIdentifiersForTest(legacy);
@@ -231,14 +231,14 @@ it("repairs fractional trace timestamps while captured doctor migration advances
 
   expect(
     await withStateMigrationBackupForTest(options, () =>
-      repairOStateDatabaseSchema(options),
+      repairAurotroneStateDatabaseSchema(options),
     ),
   ).toMatchObject({
     changes: expect.arrayContaining(["Migrated shared state tables to SQLite STRICT typing (1)"]),
     warnings: [],
   });
 
-  const { db } = openOStateDatabase(options);
+  const { db } = openAurotroneStateDatabase(options);
   expectVersion(db);
   expectRow(db, "SELECT schema_version FROM schema_meta WHERE meta_key = 'primary'", {
     schema_version: AUROTRONE_STATE_SCHEMA_VERSION,
@@ -267,7 +267,7 @@ it("repairs fractional trace timestamps while captured doctor migration advances
 
 function predecessor(absent = false, refuse = false) {
   const env = { AUROTRONE_STATE_DIR: tempDirs.make("workspace-manifest-migration-") };
-  const pathname = resolveOStateSqlitePath(env);
+  const pathname = resolveAurotroneStateSqlitePath(env);
   fs.mkdirSync(path.dirname(pathname), { recursive: true });
   using database = openRawDatabase(pathname);
   database.exec(withLegacyLocalWorkspaceManifests(AUROTRONE_STATE_SCHEMA_SQL));
@@ -282,7 +282,7 @@ function predecessor(absent = false, refuse = false) {
       source_paths_json, baseline_json, baseline_ref, pending_ref, pending_target,
       paused_runtimes_json, journal_json, journal_pack, revision, created_at_ms)
     VALUES ('workspace', 'main', 'agent:main:workspace', 'session', '/synthetic/projection',
-      'base', '["source.txt"]', ?, ?, 'refs/o/results/pending', 'canonical',
+      'base', '["source.txt"]', ?, ?, 'refs/aurotrone/results/pending', 'canonical',
       '["paused-runtime"]', '{"pending":"rollback"}', ?, 7, 1)`)
     .run(baseline, baselineRef, new Uint8Array([0, 17, 255]));
   const before = projection(database);
@@ -316,7 +316,7 @@ it.each([false, true])(
       canonical_fingerprints: null,
       projection_fingerprints: null,
     };
-    expect(detectOStateDatabaseSchemaMigrations(options)).toEqual([
+    expect(detectAurotroneStateDatabaseSchemaMigrations(options)).toEqual([
       { kind: "local-workspace-manifests-v31", path: pathname },
       { kind: "local-workspace-cas-v35", path: pathname },
       { kind: "template-names-v36", path: pathname },
@@ -337,7 +337,7 @@ it.each([false, true])(
           "sqlite_stat1",
           "sqlite_stat4",
         ],
-        () => openOStateDatabase(options),
+        () => openAurotroneStateDatabase(options),
       );
       expectVersion(database.db);
       expect(
@@ -363,9 +363,9 @@ it.each([false, true])(
           ROLLBACK TO converted_baseline;
           RELEASE converted_baseline;`);
       }
-      await closeOStateDatabaseAsync();
-      const reopened = openOStateDatabase(options);
-      expect(detectOStateDatabaseSchemaMigrations(options)).toEqual([]);
+      await closeAurotroneStateDatabaseAsync();
+      const reopened = openAurotroneStateDatabase(options);
+      expect(detectAurotroneStateDatabaseSchemaMigrations(options)).toEqual([]);
       if (!absent) {
         expect(projection(reopened.db)).toEqual(migratedProjection);
       }
@@ -376,9 +376,9 @@ it.each([false, true])(
 it("rolls back interrupted workspace schema acceptance and retries with the original receipt", async () => {
   const { options, pathname, before } = predecessor(false, true);
   await expect(
-    withStateMigrationBackupForTest(options, () => openOStateDatabase(options)),
+    withStateMigrationBackupForTest(options, () => openAurotroneStateDatabase(options)),
   ).rejects.toThrow("workspace schema publication interrupted");
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   {
     using database = openRawDatabase(pathname);
     expectVersion(database, 30);
@@ -392,7 +392,7 @@ it("rolls back interrupted workspace schema acceptance and retries with the orig
     database.exec("DROP TRIGGER refuse_workspace_schema_publication;");
   }
   await withStateMigrationBackupForTest(options, () => {
-    const database = openOStateDatabase(options);
+    const database = openAurotroneStateDatabase(options);
     expect(projection(database.db)).toEqual({
       ...before,
       checkpoint_json: null,
@@ -406,7 +406,7 @@ it("rolls back interrupted workspace schema acceptance and retries with the orig
 });
 
 function createStateDatabase(filename = "candidate.sqlite") {
-  const stateDir = tempDirs.make("o-explicit-state-preflight-");
+  const stateDir = tempDirs.make("aurotrone-explicit-state-preflight-");
   const databasePath = path.join(stateDir, filename);
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   using database = openRawDatabase(databasePath);
@@ -477,7 +477,7 @@ it.each([
     sql(databasePath);
   }
   const before = snapshotSourceFamily(databasePath);
-  const result = await preflightOStateDatabasePath(databasePath);
+  const result = await preflightAurotroneStateDatabasePath(databasePath);
   expect(result).toMatchObject({
     foundVersion: AUROTRONE_STATE_SCHEMA_VERSION,
     issues: [],
@@ -491,17 +491,17 @@ it.each([
 });
 
 it("rejects genuine drift alongside legacy additive columns without writes", async () => {
-  const { stateDir, databasePath } = createStateDatabase("state/o.sqlite");
+  const { stateDir, databasePath } = createStateDatabase("state/aurotrone.sqlite");
   execSql(
     databasePath,
     "ALTER TABLE task_runs DROP COLUMN tool_use_count; ALTER TABLE task_runs DROP COLUMN last_tool_name; ALTER TABLE apns_registrations DROP COLUMN relay_origin; ALTER TABLE task_runs ADD COLUMN unrecognized INTEGER NOT NULL DEFAULT 0;",
   );
   const before = snapshotSourceFamily(databasePath);
-  expect(await preflightOStateDatabasePath(databasePath)).toMatchObject({
+  expect(await preflightAurotroneStateDatabasePath(databasePath)).toMatchObject({
     foundVersion: AUROTRONE_STATE_SCHEMA_VERSION,
     status: "incompatible",
   });
-  const admission = assertODatabasesReady({
+  const admission = assertAurotroneDatabasesReady({
     env: { AUROTRONE_STATE_DIR: stateDir },
     operation: "gateway-startup",
     config: {},
@@ -513,10 +513,10 @@ it("rejects genuine drift alongside legacy additive columns without writes", asy
 it.each(["gateway-startup", "gateway-restart"] as const)(
   "reports only the newer schema for an unreadable catalog at %s",
   async (operation) => {
-    const { stateDir, databasePath } = createStateDatabase("state/o.sqlite");
+    const { stateDir, databasePath } = createStateDatabase("state/aurotrone.sqlite");
     writeUnreadableNewerStateSchema(databasePath);
     const before = snapshotSourceFamily(databasePath);
-    const failure = await assertODatabasesReady({
+    const failure = await assertAurotroneDatabasesReady({
       env: { AUROTRONE_STATE_DIR: stateDir },
       operation,
       config: {},
@@ -534,7 +534,7 @@ it("rejects an explicit preflight path with sidecars without touching it", async
       INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES ('preflight.live', '{}', 1)`);
   const before = snapshotSourceFamily(databasePath);
 
-  await expect(preflightOStateDatabasePath(databasePath)).resolves.toMatchObject({
+  await expect(preflightAurotroneStateDatabasePath(databasePath)).resolves.toMatchObject({
     foundVersion: null,
     status: "indeterminate",
     requiresWrite: false,
@@ -547,7 +547,7 @@ it.each([33, 34])(
   "prepares schema 35 from v%s with DDL only, retaining online conversion inputs",
   async (previousVersion) => {
     const env = { AUROTRONE_STATE_DIR: tempDirs.make("workspace-cas-migration-") };
-    const pathname = resolveOStateSqlitePath(env);
+    const pathname = resolveAurotroneStateSqlitePath(env);
     const options = { env, path: pathname };
     fs.mkdirSync(path.dirname(pathname), { recursive: true });
     let before: Record<string, unknown> | undefined;
@@ -564,13 +564,13 @@ it.each([33, 34])(
           revision, created_at_ms)
         VALUES ('workspace', 'main', 'agent:main:workspace', 'session', '/synthetic/projection',
           'base', '["source.txt"]', 'retained-root', '{"pending":"checkpoint"}',
-          'refs/o/results/pending', 'canonical', 7, 1);`);
+          'refs/aurotrone/results/pending', 'canonical', 7, 1);`);
       source
         .prepare("INSERT INTO local_workspace_manifest_nodes VALUES (?, ?, ?)")
         .run("workspace", "source.txt", nodeJson);
       before = source.prepare("SELECT * FROM local_workspace_projections").get();
     }
-    expect(detectOStateDatabaseSchemaMigrations(options)).toEqual([
+    expect(detectAurotroneStateDatabaseSchemaMigrations(options)).toEqual([
       { kind: "local-workspace-cas-v35", path: pathname },
       { kind: "template-names-v36", path: pathname },
       { kind: "worker-resource-receipts-v37", path: pathname },
@@ -587,7 +587,7 @@ it.each([33, 34])(
           "local_workspace_tree_packs",
           "local_workspace_source_path_sets",
         ],
-        () => openOStateDatabase(options),
+        () => openAurotroneStateDatabase(options),
       );
       expect(database.db.prepare("SELECT * FROM local_workspace_projections").get()).toEqual({
         ...before,

@@ -30,7 +30,7 @@ function runCloseout(options: {
   section?: string;
 }) {
   const version = options.version ?? "2026.9.1";
-  const dir = tempDirs.make("o-pr-closeout-");
+  const dir = tempDirs.make("aurotrone-pr-closeout-");
   const repo = join(dir, "repo");
   mkdirSync(repo);
   const git = (...args: string[]) =>
@@ -111,19 +111,19 @@ if (args[0] === 'browse') {
 const endpoint = args.find(arg => arg.startsWith('repos/'));
 if (args[0] !== 'api') throw new Error('Unexpected GitHub command: ' + args.join(' '));
 const metadata = JSON.parse(readFileSync('metadata.json', 'utf8'));
-const repository = { id: 1, node_id: 'fixture-repo', full_name: 'o/o', html_url: 'https://github.com/aurotrone/aurotrone' };
+const repository = { id: 1, node_id: 'fixture-repo', full_name: 'aurotrone/aurotrone', html_url: 'https://github.com/aurotrone/aurotrone' };
 let value;
-if (endpoint === 'repos/o/o') value = repository;
-else if (endpoint === 'repos/o/o/pulls/42') {
+if (endpoint === 'repos/aurotrone/aurotrone') value = repository;
+else if (endpoint === 'repos/aurotrone/aurotrone/pulls/42') {
   appendFileSync('gh-calls.log', args.join(' ') + '\\n');
   value = {
     number: 42, title: metadata.title, state: 'open', draft: false,
     head: { ref: metadata.headRefName, sha: metadata.headRefOid, repo: repository },
     base: { ref: metadata.baseRefName, sha: ${JSON.stringify(mainSha)}, repo: { ...repository, id: metadata.isCrossRepository ? 2 : 1 } },
   };
-} else if (endpoint === 'repos/o/o/pulls/42/files?per_page=100') value = [[]];
-else if (endpoint === 'repos/o/o/commits/' + metadata.headRefOid + '/check-runs?filter=latest&per_page=100') value = [{ check_runs: [] }];
-else if (endpoint === 'repos/o/o/commits/' + metadata.headRefOid + '/status?per_page=100') value = [{ statuses: [] }];
+} else if (endpoint === 'repos/aurotrone/aurotrone/pulls/42/files?per_page=100') value = [[]];
+else if (endpoint === 'repos/aurotrone/aurotrone/commits/' + metadata.headRefOid + '/check-runs?filter=latest&per_page=100') value = [{ check_runs: [] }];
+else if (endpoint === 'repos/aurotrone/aurotrone/commits/' + metadata.headRefOid + '/status?per_page=100') value = [{ statuses: [] }];
 else throw new Error('Unexpected GitHub endpoint: ' + endpoint);
 console.log(JSON.stringify(value));
 `,
@@ -165,7 +165,7 @@ prepare_gates 42
         PATH: `${bin}:${process.env.PATH}`,
         SCRIPTS: join(repoRoot, "scripts"),
         MAIN_SHA: mainSha,
-        GH_REPO: "o/o",
+        GH_REPO: "aurotrone/aurotrone",
         AUROTRONE_GH_BIN: join(bin, "gh"),
         AUROTRONE_TESTBOX: "1",
         AUROTRONE_PR_GATES_REMOTE: "",
@@ -185,13 +185,13 @@ describe("release closeout prepare gates", () => {
     const { result, repo } = runCloseout({
       split: true,
       afterFiles: {
-        "CHANGELOG.md": releaseSection("2026.9.1") + record,
-        "CHANGELOG.md2026.9.1.md": "## 2026.9.1\n\n" + record,
+        "CHANGELOG/2026.9.1.md": releaseSection("2026.9.1") + record,
+        "CHANGELOG/records/2026.9.1.md": "## 2026.9.1\n\n" + record,
       },
     });
     expect(result.status, result.stdout + result.stderr).toBe(0);
     expect(result.stdout).toContain("changelog_only=true");
-    expect(readFileSync(join(repo, "CHANGELOG.md"), "utf8")).toBe(
+    expect(readFileSync(join(repo, "CHANGELOG/2026.9.1.md"), "utf8")).toBe(
       releaseSection("2026.9.1") + record,
     );
   });
@@ -213,14 +213,14 @@ describe("release closeout prepare gates", () => {
     ],
     [
       "older release",
-      changedFile("CHANGELOG.md", history.replace("Previous", "Changed")),
+      changedFile("CHANGELOG/2026.8.31.md", history.replace("Previous", "Changed")),
     ],
-    ["unrelated file", changedFile("CHANGELOG.md", "unrelated\n")],
+    ["unrelated file", changedFile("CHANGELOG/notes.md", "unrelated\n")],
     ["index rewrite", changedFile("CHANGELOG.md", "# Rewritten index\n")],
     [
       "mismatched record",
       changedFile(
-        "CHANGELOG.md2026.9.1.md",
+        "CHANGELOG/records/2026.9.1.md",
         "## 2026.9.1\n\n### Complete contribution record\n\n- Lost credit.\n",
       ),
     ],
@@ -230,7 +230,7 @@ describe("release closeout prepare gates", () => {
       "frozen record",
       {
         ...changedFile(
-          "CHANGELOG.md2026.9.1.md",
+          "CHANGELOG/records/2026.9.1.md",
           "## 2026.9.1\n\n" + record.replace("alice", "bob"),
         ),
         branch: "fix/record",

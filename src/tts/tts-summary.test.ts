@@ -41,11 +41,11 @@ function assistant(content: AssistantMessage["content"]): AssistantMessage {
 
 const originalText = "The original reply remains visible. ".repeat(60);
 const persistAudio = vi.fn(async () => "/tmp/synthetic-summary.ogg");
-let cfg: tts.OConfig;
+let cfg: tts.AurotroneConfig;
 
 beforeEach(() => {
   cfg = {
-    ...tts.createTtsConfig(`o-tts-summary-${randomUUID()}`),
+    ...tts.createTtsConfig(`aurotrone-tts-summary-${randomUUID()}`),
     agents: { defaults: { model: { primary: "test-provider/test-summary" } } },
     tts: { auto: "always", provider: "mock", summaryModel: "test-provider/test-summary" },
   };

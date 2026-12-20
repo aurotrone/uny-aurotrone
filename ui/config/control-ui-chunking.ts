@@ -69,7 +69,7 @@ function moduleIdIncludesPackage(id: string, packageName: string): boolean {
   const normalized = normalizeModuleId(id);
   return (
     normalized.includes(`/node_modules/${packageName}/`) ||
-    normalized.includes(`/o-pnpm-node-modules/${packageName}/`)
+    normalized.includes(`/aurotrone-pnpm-node-modules/${packageName}/`)
   );
 }
 

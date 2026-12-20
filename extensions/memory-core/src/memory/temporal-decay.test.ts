@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, expect, it } from "vitest";
 import { applyTemporalDecayToHybridResults } from "./temporal-decay.js";
 
@@ -25,7 +25,7 @@ it.each([
 ] as const)(
   "ranks %j with filesystem age %s and expected scores %j",
   async (files, age, expected, extraPath, source, indexedAge, absolute) => {
-    const workspaceDir = tempDirs.make("o-temporal-decay-");
+    const workspaceDir = tempDirs.make("aurotrone-temporal-decay-");
     for (const file of files) {
       const filename = path.join(workspaceDir, file);
       await fs.mkdir(path.dirname(filename), { recursive: true });

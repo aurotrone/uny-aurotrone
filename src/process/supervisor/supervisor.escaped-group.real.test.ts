@@ -25,7 +25,7 @@ it.skipIf(process.platform !== "darwin").each([
 ])(
   "settles a command whose descendant left the group: $name",
   async ({ ignoreTerm, shutdown }) => {
-    const cwd = tempDirs.make("o-escaped-group-");
+    const cwd = tempDirs.make("aurotrone-escaped-group-");
     const pidPath = path.join(cwd, "escapee.pid");
     const supervisor = createProcessSupervisor();
     const scopeKey = `escaped-group:${cwd}`;

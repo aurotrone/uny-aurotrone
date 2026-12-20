@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import type { Model } from "o/plugin-sdk/llm";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { makeUserMessage } from "../../../test/helpers/user-message.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import { waitForSessionTranscriptProjection } from "../../config/sessions/session-transcript-reconcile.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
 import {
   createAssistant,
   createAssistantResultStream,
@@ -29,15 +29,15 @@ registerAgentSessionLoopTestLifecycle();
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     for (const dir of tempDirs.dirs) {
-      await closeOAgentDatabasesAsync(dir);
-      closeOAgentDatabasesForTest(dir);
+      await closeAurotroneAgentDatabasesAsync(dir);
+      closeAurotroneAgentDatabasesForTest(dir);
     }
     cleanup();
   }),
 );
 
 async function seedSession(sessionId: string, withCheckpoint: boolean) {
-  const dir = tempDirs.make("o-bounded-compaction-");
+  const dir = tempDirs.make("aurotrone-bounded-compaction-");
   const scope = sessionScope(path.join(dir, "sessions.json"), sessionId);
   await upsertSessionEntryCore(scope, { sessionId, updatedAt: 1 });
   const writer = await SessionManager.openAsync(scope, dir);

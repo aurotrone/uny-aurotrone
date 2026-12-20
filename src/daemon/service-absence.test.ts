@@ -9,9 +9,9 @@ import { nativeExit } from "./systemd-exec.test-support.js";
 import { readSystemdServiceRuntime } from "./systemd-runtime.js";
 
 const serviceEnv = (scenario: string) => ({
-  HOME: `/o-service-proof/${scenario}`,
-  XDG_RUNTIME_DIR: `/o-service-proof/${scenario}/runtime`,
-  DBUS_SESSION_BUS_ADDRESS: `unix:path=/o-service-proof/${scenario}/bus`,
+  HOME: `/aurotrone-service-proof/${scenario}`,
+  XDG_RUNTIME_DIR: `/aurotrone-service-proof/${scenario}/runtime`,
+  DBUS_SESSION_BUS_ADDRESS: `unix:path=/aurotrone-service-proof/${scenario}/bus`,
   USER: "service",
   LOGNAME: "service",
   SUDO_USER: undefined,
@@ -23,7 +23,7 @@ function missingFiles(accessible?: string, readable?: string) {
     if (file !== readable) {
       throw missing();
     }
-    return "[Service]\nExecStart=/usr/bin/node /old/o/dist/index.js gateway\n";
+    return "[Service]\nExecStart=/usr/bin/node /old/aurotrone/dist/index.js gateway\n";
   });
   vi.spyOn(fs, "access").mockImplementation(async (file) => {
     if (file !== accessible) {
@@ -56,8 +56,8 @@ it.each([
   const env = serviceEnv(`${scope}-${manager}`);
   const unitPath =
     scope === "user"
-      ? `${env.HOME}/.config/systemd/user/o-gateway.service`
-      : "/etc/systemd/system/o-gateway.service";
+      ? `${env.HOME}/.config/systemd/user/aurotrone-gateway.service`
+      : "/etc/systemd/system/aurotrone-gateway.service";
   missingFiles(unitPath, unitPath);
   (await execSpy()).mockImplementation(async () => ({
     ...nativeResult(
@@ -101,8 +101,8 @@ it("retains command diagnosis after runtime failure", async () => {
   const state = await readSystemdServiceRuntime(serviceEnv("runtime-failure"), {
     systemdReadTarget: {
       scope: "user",
-      unitName: "o-gateway.service",
-      unitPath: "/o-service-proof/runtime-failure/gateway.service",
+      unitName: "aurotrone-gateway.service",
+      unitPath: "/aurotrone-service-proof/runtime-failure/gateway.service",
     },
     commandInspection: {
       kind: "unavailable",
@@ -113,7 +113,7 @@ it("retains command diagnosis after runtime failure", async () => {
 });
 
 it.each([true, false])("missing user bus with running system unit=%s", async (running) => {
-  missingFiles(running ? "/etc/systemd/system/o-gateway.service" : undefined);
+  missingFiles(running ? "/etc/systemd/system/aurotrone-gateway.service" : undefined);
   await missingUserBus(
     running
       ? "LoadState=loaded\nActiveState=active\nMainPID=42\n"
@@ -139,7 +139,7 @@ it.each(["revoked", "expired"])("absent projection: %s", async (condition) => {
   let now = 100;
   vi.spyOn(performance, "now").mockImplementation(() => now);
   const binding = {
-    unit: "o-gateway.service",
+    unit: "aurotrone-gateway.service",
     managerUid: 1000,
     destination: ":1.0",
     verify: vi.fn(() => {
@@ -160,7 +160,7 @@ it.each(["revoked", "expired"])("absent projection: %s", async (condition) => {
   });
   const service = createMockGatewayService({ isAbsent });
   const observed = readGatewayServiceState(service, {
-    env: { HOME: "/o-service-proof" },
+    env: { HOME: "/aurotrone-service-proof" },
     ...strictRead,
     systemdReadBinding: binding,
     timeoutMs: 1000,
@@ -204,8 +204,8 @@ it.each(["absent", "system-loaded", "system-unavailable"])(
       }
       if (args.includes("GetUnit")) {
         return system && condition === "system-loaded"
-          ? success("o", ["/org/freedesktop/systemd1/unit/o_2dgateway_2eservice"])
-          : failure("Call failed: Unit o-gateway.service not loaded.");
+          ? success("o", ["/org/freedesktop/systemd1/unit/aurotrone_2dgateway_2eservice"])
+          : failure("Call failed: Unit aurotrone-gateway.service not loaded.");
       }
       if (args.includes("GetUnitFileState")) {
         return failure("Call failed: No such file or directory");

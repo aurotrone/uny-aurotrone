@@ -276,7 +276,7 @@ export function buildWidgetDocument(
   const chatHostBridge =
     "<script>(()=>{if(!window.parent||window.parent===window)return;" +
     'addEventListener("message",event=>{if(event.source===window.parent&&event.data?.type==="aurotrone:widget-chat-host")' +
-    'document.documentElement.classList.add("o-chat-host");});})();</script>';
+    'document.documentElement.classList.add("aurotrone-chat-host");});})();</script>';
   const snapshotBridge =
     "<script>(()=>{if(!window.parent||window.parent===window)return;" +
     "const parent=window.parent;const post=(message,origin)=>parent.postMessage(message,origin);" +

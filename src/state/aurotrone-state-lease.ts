@@ -5,80 +5,80 @@ import { createSqliteLifecycleAggregateError } from "../infra/sqlite-lifecycle-e
 import { stageSqliteTransactionState } from "../infra/sqlite-post-commit.js";
 import { scheduleAbsoluteDeadline } from "../utils/absolute-deadline.js";
 import {
-  getODatabaseMaintenanceScope,
-  type ODatabaseMaintenanceScope,
-} from "./o-state-db-async-lifecycle.js";
-import { isManagedStateTransaction } from "./o-state-db-transaction.js";
-import { acquireOStateLease } from "./o-state-lease-acquisition.js";
-import { createOStateLeaseCleanup } from "./o-state-lease-cleanup.js";
+  getAurotroneDatabaseMaintenanceScope,
+  type AurotroneDatabaseMaintenanceScope,
+} from "./aurotrone-state-db-async-lifecycle.js";
+import { isManagedStateTransaction } from "./aurotrone-state-db-transaction.js";
+import { acquireAurotroneStateLease } from "./aurotrone-state-lease-acquisition.js";
+import { createAurotroneStateLeaseCleanup } from "./aurotrone-state-lease-cleanup.js";
 import type {
-  OStateLeaseContext,
-  OStateAsyncLeaseContext,
-} from "./o-state-lease-context.js";
+  AurotroneStateLeaseContext,
+  AurotroneStateAsyncLeaseContext,
+} from "./aurotrone-state-lease-context.js";
 import {
-  createOStateLeaseError as leaseError,
-  createOStateLeaseAbortError as abortError,
-  createOStateLeaseLostError,
+  createAurotroneStateLeaseError as leaseError,
+  createAurotroneStateLeaseAbortError as abortError,
+  createAurotroneStateLeaseLostError,
   isRetryableLeaseRenewalError,
-  resolveOStateLeaseOperationError,
-  OStateLeaseError,
-} from "./o-state-lease-error.js";
+  resolveAurotroneStateLeaseOperationError,
+  AurotroneStateLeaseError,
+} from "./aurotrone-state-lease-error.js";
 import {
   createLeaseHeartbeatState,
   readLeaseHeartbeatExpiry,
   leaseHeartbeatState,
-} from "./o-state-lease-heartbeat-shared.js";
+} from "./aurotrone-state-lease-heartbeat-shared.js";
 import {
-  startOStateLeaseHeartbeat,
-  type startOStateLeaseTimer,
+  startAurotroneStateLeaseHeartbeat,
+  type startAurotroneStateLeaseTimer,
   type LeaseHeartbeatCleanup,
-} from "./o-state-lease-heartbeat.js";
-import { startOStateLeaseNativeHeartbeat } from "./o-state-lease-native-heartbeat.js";
+} from "./aurotrone-state-lease-heartbeat.js";
+import { startAurotroneStateLeaseNativeHeartbeat } from "./aurotrone-state-lease-native-heartbeat.js";
 import {
-  validateOStateLeaseOptions,
-  type OStateLeaseOptions,
-  type OStateLeaseInvocation as LeaseInvocation,
-} from "./o-state-lease-options.js";
-import { registerProcessExitLeaseCleanup } from "./o-state-lease-process-exit.js";
+  validateAurotroneStateLeaseOptions,
+  type AurotroneStateLeaseOptions,
+  type AurotroneStateLeaseInvocation as LeaseInvocation,
+} from "./aurotrone-state-lease-options.js";
+import { registerProcessExitLeaseCleanup } from "./aurotrone-state-lease-process-exit.js";
 import {
-  createOStateLeaseLostErrorFromDatabase,
+  createAurotroneStateLeaseLostErrorFromDatabase,
   prepareLeaseDatabase,
-  prepareOStateLeaseVerification,
+  prepareAurotroneStateLeaseVerification,
   resolveLeaseDatabasePath,
-  renewOStateLease as renew,
-  renewOStateLeaseForHandoff as renewForHandoff,
-  verifyOStateLeaseOwnership as verifyLeaseOwnership,
-  releaseOStateLease as release,
-  releaseOStateLeaseBestEffort as releaseBestEffort,
-  type OStateLeaseOwnerIdentity as LeaseIdentity,
-  type OStateLeaseNativeSource,
-} from "./o-state-lease-storage.js";
-import { renewOStateLeaseUnderWriteFence } from "./o-state-lease-store.js";
-import { createOStateLeaseWorkerOwner } from "./o-state-lease-worker-owner.js";
+  renewAurotroneStateLease as renew,
+  renewAurotroneStateLeaseForHandoff as renewForHandoff,
+  verifyAurotroneStateLeaseOwnership as verifyLeaseOwnership,
+  releaseAurotroneStateLease as release,
+  releaseAurotroneStateLeaseBestEffort as releaseBestEffort,
+  type AurotroneStateLeaseOwnerIdentity as LeaseIdentity,
+  type AurotroneStateLeaseNativeSource,
+} from "./aurotrone-state-lease-storage.js";
+import { renewAurotroneStateLeaseUnderWriteFence } from "./aurotrone-state-lease-store.js";
+import { createAurotroneStateLeaseWorkerOwner } from "./aurotrone-state-lease-worker-owner.js";
 import {
   acquireLease,
-  createOStateLeaseWorkerStorage,
-} from "./o-state-lease-worker-storage.js";
-import type { OStateLeaseIdentity } from "./o-state-lease.types.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+  createAurotroneStateLeaseWorkerStorage,
+} from "./aurotrone-state-lease-worker-storage.js";
+import type { AurotroneStateLeaseIdentity } from "./aurotrone-state-lease.types.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 
 export type {
-  OStateLeaseContext,
-  OStateAsyncLeaseContext,
-} from "./o-state-lease-context.js";
-export { OStateLeaseError } from "./o-state-lease-error.js";
+  AurotroneStateLeaseContext,
+  AurotroneStateAsyncLeaseContext,
+} from "./aurotrone-state-lease-context.js";
+export { AurotroneStateLeaseError } from "./aurotrone-state-lease-error.js";
 
-export async function withOStateLease<T>(
-  options: OStateLeaseOptions,
-  run: (lease: OStateLeaseContext, identity: OStateLeaseIdentity) => Promise<T>,
+export async function withAurotroneStateLease<T>(
+  options: AurotroneStateLeaseOptions,
+  run: (lease: AurotroneStateLeaseContext, identity: AurotroneStateLeaseIdentity) => Promise<T>,
 ): Promise<T> {
   return runStateLeaseOwner({ kind: "native", options, run });
 }
 
-export async function withOStateLeaseAsync<T>(
-  options: Omit<OStateLeaseOptions, "database" | "prepareDatabase">,
-  context: OStateWorkerContext,
-  run: (lease: OStateAsyncLeaseContext, identity: OStateLeaseIdentity) => Promise<T>,
+export async function withAurotroneStateLeaseAsync<T>(
+  options: Omit<AurotroneStateLeaseOptions, "database" | "prepareDatabase">,
+  context: AurotroneStateWorkerContext,
+  run: (lease: AurotroneStateAsyncLeaseContext, identity: AurotroneStateLeaseIdentity) => Promise<T>,
 ): Promise<T> {
   return runStateLeaseOwner({
     kind: "worker",
@@ -98,16 +98,16 @@ function runStateLeaseOwner<T>(invocation: LeaseInvocation<T>): Promise<T> {
   const maintenance =
     invocation.kind === "worker"
       ? invocation.context.maintenanceScope
-      : getODatabaseMaintenanceScope();
+      : getAurotroneDatabaseMaintenanceScope();
   const run = () => runStateLeaseOwnerInScope(invocation, maintenance);
   return maintenance ? maintenance.run(() => maintenance.track(run())) : run();
 }
 
 async function runStateLeaseOwnerInScope<T>(
   invocation: LeaseInvocation<T>,
-  maintenance: ODatabaseMaintenanceScope | undefined,
+  maintenance: AurotroneDatabaseMaintenanceScope | undefined,
 ): Promise<T> {
-  const validated = validateOStateLeaseOptions(invocation.options);
+  const validated = validateAurotroneStateLeaseOptions(invocation.options);
   const renewalTimer: { dueAt?: number; lateByMs: number } = { lateByMs: 0 };
   const identity: LeaseIdentity = {
     scope: validated.scope,
@@ -121,39 +121,39 @@ async function runStateLeaseOwnerInScope<T>(
   let phase: "acquiring" | "owned" | "draining" = "acquiring";
   let heartbeatStopped = true;
   const heartbeatCleanups = new Set<LeaseHeartbeatCleanup>();
-  let workerHeartbeat: ReturnType<typeof startOStateLeaseHeartbeat> | undefined;
-  let startingHeartbeat: ReturnType<typeof startOStateLeaseHeartbeat> | undefined;
-  let timerHeartbeat: ReturnType<typeof startOStateLeaseTimer> | undefined;
+  let workerHeartbeat: ReturnType<typeof startAurotroneStateLeaseHeartbeat> | undefined;
+  let startingHeartbeat: ReturnType<typeof startAurotroneStateLeaseHeartbeat> | undefined;
+  let timerHeartbeat: ReturnType<typeof startAurotroneStateLeaseTimer> | undefined;
   let asyncOwnership: { verify(): Promise<number>; renew(): Promise<number> } | undefined;
   let expiryObservation = invocation.kind === "worker" ? createLeaseHeartbeatState() : undefined;
   const workerStorage =
     invocation.kind === "worker"
-      ? createOStateLeaseWorkerStorage(
+      ? createAurotroneStateLeaseWorkerStorage(
           invocation.context,
           validated.processBound,
           validated.prepareCommand,
         )
       : undefined;
-  let workerOperations: ReturnType<typeof createOStateLeaseWorkerOwner> | undefined;
+  let workerOperations: ReturnType<typeof createAurotroneStateLeaseWorkerOwner> | undefined;
   let assertAcquisitionCurrent: (() => void) | undefined;
   let confirmedExpiresAt: number | undefined;
-  let nativeLeaseSource: OStateLeaseNativeSource | undefined;
-  let leaseVerification: Awaited<ReturnType<typeof prepareOStateLeaseVerification>>;
+  let nativeLeaseSource: AurotroneStateLeaseNativeSource | undefined;
+  let leaseVerification: Awaited<ReturnType<typeof prepareAurotroneStateLeaseVerification>>;
   const leaseLost = new AbortController();
   const operationSignal = validated.signal
     ? AbortSignal.any([validated.signal, leaseLost.signal])
     : leaseLost.signal;
   const heartbeatMs = Math.floor(validated.leaseMs / 3);
   let cancelExpiry: (() => void) | undefined;
-  let nativeTimer: ReturnType<typeof startOStateLeaseNativeHeartbeat> | undefined;
+  let nativeTimer: ReturnType<typeof startAurotroneStateLeaseNativeHeartbeat> | undefined;
   const abortLost = (cause?: unknown) => {
     if (!leaseLost.signal.aborted) {
       leaseLost.abort(
-        cause instanceof OStateLeaseError
+        cause instanceof AurotroneStateLeaseError
           ? cause
           : invocation.kind === "native" && phase === "owned" && !closed
-            ? createOStateLeaseLostErrorFromDatabase(identity, validated.database, cause)
-            : createOStateLeaseLostError(validated, cause),
+            ? createAurotroneStateLeaseLostErrorFromDatabase(identity, validated.database, cause)
+            : createAurotroneStateLeaseLostError(validated, cause),
       );
       materializeErrorStack(leaseLost.signal.reason);
     }
@@ -193,7 +193,7 @@ async function runStateLeaseOwnerInScope<T>(
   };
   let unregisterProcessExitCleanup: (() => void) | undefined;
   if (workerStorage) {
-    workerOperations = createOStateLeaseWorkerOwner({
+    workerOperations = createAurotroneStateLeaseWorkerOwner({
       identity: { scope: identity.scope, key: identity.key, owner: identity.owner },
       databasePath: workerStorage.path,
       sourceContext: invocation.kind === "worker" ? invocation.context : undefined,
@@ -238,7 +238,7 @@ async function runStateLeaseOwnerInScope<T>(
     const cleanupStorage =
       workerStorage ??
       (nativeLeaseSource && validated.database.schemaPolicy !== "existing"
-        ? createOStateLeaseWorkerStorage(nativeLeaseSource.context)
+        ? createAurotroneStateLeaseWorkerStorage(nativeLeaseSource.context)
         : undefined);
     await releaseBestEffort(
       params,
@@ -249,7 +249,7 @@ async function runStateLeaseOwnerInScope<T>(
     await execution?.settle();
   };
   workerStorage?.assertCurrent();
-  const cleanup = createOStateLeaseCleanup({
+  const cleanup = createAurotroneStateLeaseCleanup({
     maintenanceScope: maintenance,
     context: invocation.kind === "worker" ? invocation.context : undefined,
     nativeIdentity: () => nativeLeaseSource?.identity,
@@ -299,7 +299,7 @@ async function runStateLeaseOwnerInScope<T>(
   });
   const run = async (): Promise<T> => {
     try {
-      await acquireOStateLease({
+      await acquireAurotroneStateLease({
         label: `${validated.leaseLabel} ${validated.scope}/${validated.key}`,
         waitMs: validated.waitMs,
         signal: validated.signal,
@@ -354,9 +354,9 @@ async function runStateLeaseOwnerInScope<T>(
     const acquiredAt = confirmedExpiresAt - validated.leaseMs;
     phase = "owned";
     if (nativeLeaseSource?.database) {
-      leaseVerification = await prepareOStateLeaseVerification(nativeLeaseSource, identity);
+      leaseVerification = await prepareAurotroneStateLeaseVerification(nativeLeaseSource, identity);
     }
-    workerOperations ??= createOStateLeaseWorkerOwner({
+    workerOperations ??= createAurotroneStateLeaseWorkerOwner({
       identity: { scope: identity.scope, key: identity.key, owner: identity.owner },
       databasePath: resolveLeaseDatabasePath(validated.database),
       sourceContext: nativeLeaseSource?.context,
@@ -439,11 +439,11 @@ async function runStateLeaseOwnerInScope<T>(
       verifyLeaseOwnership({ ...identity, database: validated.database, transaction });
     };
     const startWorker = async (expiresAt: number) => {
-      const start = async (startupContext?: OStateWorkerContext) => {
-        let started: ReturnType<typeof startOStateLeaseHeartbeat> | undefined;
+      const start = async (startupContext?: AurotroneStateWorkerContext) => {
+        let started: ReturnType<typeof startAurotroneStateLeaseHeartbeat> | undefined;
         let startupCleanup: LeaseHeartbeatCleanup | undefined;
         try {
-          started = startOStateLeaseHeartbeat({
+          started = startAurotroneStateLeaseHeartbeat({
             path: workerStorage?.path ?? resolveLeaseDatabasePath(validated.database),
             startupContext,
             identity,
@@ -554,7 +554,7 @@ async function runStateLeaseOwnerInScope<T>(
       } else {
         operationSignal.addEventListener("abort", stopTimer, { once: true });
         scheduleExpiry();
-        nativeTimer = startOStateLeaseNativeHeartbeat({
+        nativeTimer = startAurotroneStateLeaseNativeHeartbeat({
           heartbeatMs,
           renewalTimer,
           signal: operationSignal,
@@ -576,7 +576,7 @@ async function runStateLeaseOwnerInScope<T>(
           confirmedExpiresAt = expiresAt;
         };
         await verify();
-        const lease: OStateAsyncLeaseContext = {
+        const lease: AurotroneStateAsyncLeaseContext = {
           signal: operationSignal,
           assertCurrent: execution.assertCurrent,
           assertOwned: async () => execution.run(() => verify()),
@@ -586,7 +586,7 @@ async function runStateLeaseOwnerInScope<T>(
         result = await invocation.run(lease, identity);
       } else {
         assertNativeCurrent();
-        const lease: OStateLeaseContext = {
+        const lease: AurotroneStateLeaseContext = {
           signal: operationSignal,
           assertCurrent: usesOwnerCurrent
             ? assertOwnerCurrent
@@ -631,14 +631,14 @@ async function runStateLeaseOwnerInScope<T>(
             assertOperationOwned(database);
             return {
               renew() {
-                expiresAt = renewOStateLeaseUnderWriteFence(
+                expiresAt = renewAurotroneStateLeaseUnderWriteFence(
                   database,
                   identity,
                   acquiredAt,
                   validated.leaseMs,
                 );
                 if (expiresAt === undefined) {
-                  throw createOStateLeaseLostError(validated);
+                  throw createAurotroneStateLeaseLostError(validated);
                 }
                 fence.renewed(expiresAt);
                 const durationMs = Date.now() - startedAt;
@@ -672,7 +672,7 @@ async function runStateLeaseOwnerInScope<T>(
           ? abortError(validated.signal, "operation", validated.leaseLabel)
           : undefined;
       workerOperations?.rethrowIfUncertain(failure, authorityError);
-      throw resolveOStateLeaseOperationError(error, failure, authorityError);
+      throw resolveAurotroneStateLeaseOperationError(error, failure, authorityError);
     }
     if (workerStorage) {
       assertActive();

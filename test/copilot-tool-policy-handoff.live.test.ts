@@ -2,8 +2,8 @@ import path from "node:path";
 import type {
   AgentHarnessAttemptParamsV2,
   AgentMessage,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { isLiveTestEnabled } from "o/plugin-sdk/test-live";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createNativeCopilotPolicyHarnessFixtureForTest,
@@ -156,7 +156,7 @@ async function runLiveCopilotTurn(params: {
         agentId: "copilot-policy-live-proof",
         sessionId: params.sessionId,
         sessionKey,
-        storePath: path.join(params.workspaceDir, "o-agent.sqlite"),
+        storePath: path.join(params.workspaceDir, "aurotrone-agent.sqlite"),
       },
       thinkLevel: "low" as const,
       timeoutMs: 90_000,
@@ -174,7 +174,7 @@ describeLive("Copilot tool policy live handoff", () => {
   it("blocks native ask_user before the Gateway when an allowed session resumes deny-all", async () => {
     gatewayFixture.calls.length = 0;
     gatewayFixture.call.mockClear();
-    const workspaceDir = tempDirs.make("o-copilot-policy-live-");
+    const workspaceDir = tempDirs.make("aurotrone-copilot-policy-live-");
     const sessionId = "copilot-policy-live-session";
     const sessionKey = `agent:copilot-policy-live-proof:${sessionId}`;
     const bindings = new Map<string, CopilotSessionBindingForTest>();
@@ -196,7 +196,7 @@ describeLive("Copilot tool policy live handoff", () => {
       {
         agentId: "copilot-policy-live-proof",
         sessionKey,
-        storePath: path.join(workspaceDir, "o-agent.sqlite"),
+        storePath: path.join(workspaceDir, "aurotrone-agent.sqlite"),
       },
       { sessionId, updatedAt: Date.now() },
     );
@@ -238,7 +238,7 @@ describeLive("Copilot tool policy live handoff", () => {
       {
         agentId: "copilot-policy-live-proof",
         sessionKey: disabledCreateSessionKey,
-        storePath: path.join(workspaceDir, "o-agent.sqlite"),
+        storePath: path.join(workspaceDir, "aurotrone-agent.sqlite"),
       },
       { sessionId: disabledCreateSessionId, updatedAt: Date.now() },
     );

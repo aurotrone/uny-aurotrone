@@ -34,7 +34,7 @@
       "help": "Optional display attribution keyed by paired node id. Attribution never grants session access."
     },
     "nodes.*.controlUiOrigin": {"label": "Source Control UI Origin", "help": "Optional HTTP(S) origin for Open original, such as https://team.example.com. No credentials, path, query, or fragment. Opens a separate authenticated connection to the source."},
-    "nodes.*.controlUiBasePath": {"label": "Source Control UI Base Path", "help": "Optional source path prefix for Open original, such as /o. Defaults to root. Receiver-owned; never inferred from this Gateway or source session rows. No query, fragment, whitespace, or dot segments."},
+    "nodes.*.controlUiBasePath": {"label": "Source Control UI Base Path", "help": "Optional source path prefix for Open original, such as /aurotrone. Defaults to root. Receiver-owned; never inferred from this Gateway or source session rows. No query, fragment, whitespace, or dot segments."},
     "nodes.*.owner": {
       "label": "Default Owner",
       "help": "Local display owner for unattributed sessions: github:<login> or profile:<profileId>."

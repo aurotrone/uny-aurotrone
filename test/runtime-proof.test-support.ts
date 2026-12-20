@@ -5,7 +5,7 @@ import { clearRuntimeConfigSnapshot } from "../src/config/config.js";
 import { clearSessionStoreCacheForTest } from "../src/config/sessions/store-writer-state.js";
 import type { AgentDefaultsConfig } from "../src/config/types.agent-defaults.js";
 import type { ModelProviderConfig } from "../src/config/types.models.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { disconnectGatewayClient } from "../src/gateway/test-helpers.e2e.js";
 import type { startGatewayWithClient } from "../src/gateway/test-helpers.e2e.js";
 import { captureEnv, setTestEnvValue } from "../src/test-utils/env.js";
@@ -19,9 +19,9 @@ export function useRuntimeProofFixture(hook: Parameters<typeof useAutoCleanupTem
   const tempDirs = useAutoCleanupTempDirTracker(hook);
   return async (prefix: string, token: string, skipCron = "1") => {
     const tempHome = tempDirs.make(prefix);
-    const stateDir = path.join(tempHome, ".o");
+    const stateDir = path.join(tempHome, ".aurotrone");
     const workspace = path.join(tempHome, "workspace");
-    const configPath = path.join(stateDir, "o.json");
+    const configPath = path.join(stateDir, "aurotrone.json");
     const bundledPluginsDir = path.join(tempHome, "bundled-plugins");
     const env = {
       HOME: tempHome,
@@ -51,8 +51,8 @@ export function useRuntimeProofFixture(hook: Parameters<typeof useAutoCleanupTem
       config(
         { providerId, modelRef, config }: Provider,
         defaults: AgentDefaultsConfig = {},
-        extra: OConfig = {},
-      ): OConfig {
+        extra: AurotroneConfig = {},
+      ): AurotroneConfig {
         return {
           agents: {
             defaults: { workspace, skipBootstrap: true, model: { primary: modelRef }, ...defaults },

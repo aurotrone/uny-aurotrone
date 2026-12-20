@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.plugin.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { setActiveDegradedSecretOwners } from "../../secrets/runtime-degraded-state.js";
 import { createChannelTestPluginBase } from "../../test-utils/channel-plugins.js";
@@ -16,13 +16,13 @@ afterEach(() => {
 });
 
 describe("validateExplicitMessageAccountSelection", () => {
-  const cfg = {} as OConfig;
+  const cfg = {} as AurotroneConfig;
   const plugin = {
     id: "feishu",
     config: {
       listAccountIds: () => ["default"],
       defaultAccountId: () => "ops",
-      resolveAccount: (_cfg: OConfig, accountId?: string | null) => ({
+      resolveAccount: (_cfg: AurotroneConfig, accountId?: string | null) => ({
         accountId,
         enabled: true,
       }),
@@ -90,7 +90,7 @@ describe("resolveMessageBroadcastAccountPlan (registry-scoped channel plugins)",
       id: "scopex",
       config: {
         listAccountIds: () => ["ops"],
-        resolveAccount: (_cfg: OConfig, accountId?: string | null) => ({
+        resolveAccount: (_cfg: AurotroneConfig, accountId?: string | null) => ({
           accountId,
           enabled: true,
         }),
@@ -111,7 +111,7 @@ describe("resolveMessageBroadcastAccountPlan (registry-scoped channel plugins)",
       scopex: { enabled: true },
       "scopex-unavailable": { enabled: true },
     },
-  } as unknown as OConfig;
+  } as unknown as AurotroneConfig;
 
   it("limits broadcast candidates and secret access to the registry scope", async () => {
     const plan = await withPluginRuntimeRegistryScope(

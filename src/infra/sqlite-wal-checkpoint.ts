@@ -43,7 +43,7 @@ export type SqliteWalCheckpointSnapshot = {
 };
 export type SqliteWalCheckpointObservation = SqliteWalCheckpointSnapshot & { databasePath: string };
 const checkpointListeners = resolveGlobalSingleton(
-  Symbol.for("o.sqliteWalCheckpointListeners"),
+  Symbol.for("aurotrone.sqliteWalCheckpointListeners"),
   () => new Set<(observation: SqliteWalCheckpointObservation) => void>(),
 );
 
@@ -130,7 +130,7 @@ function readCheckpointResult(row: Record<string, SQLOutputValue> | undefined) {
 
 const MAX_RECENT_CHECKPOINTS = 32;
 const recentCheckpoints = resolveGlobalSingleton(
-  Symbol.for("o.sqliteRecentCheckpoints"),
+  Symbol.for("aurotrone.sqliteRecentCheckpoints"),
   () => [] as { start: number; end: number }[],
 );
 

@@ -1,4 +1,4 @@
-import { stampAgentControlValue } from "o/plugin-sdk/interactive-runtime";
+import { stampAgentControlValue } from "aurotrone/plugin-sdk/interactive-runtime";
 
 const TELEGRAM_NATIVE_COMMAND_CALLBACK_PREFIX = "tgcmd:";
 const TELEGRAM_OPAQUE_CALLBACK_PREFIX = "tgcb1:";

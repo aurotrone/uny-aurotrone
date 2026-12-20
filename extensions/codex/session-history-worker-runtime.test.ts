@@ -1,13 +1,13 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import {
   createCodexSessionContextReader,
   SessionTranscriptReadFenceError,
   type CodexSessionContextReader,
   type CodexSessionContextSnapshot,
-} from "o/plugin-sdk/codex-session-transcript-runtime";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import { appendSessionTranscriptMessagesByIdentity } from "o/plugin-sdk/session-transcript-runtime";
-import { observeHostDataSql } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/codex-session-transcript-runtime";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { appendSessionTranscriptMessagesByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { observeHostDataSql } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { projectCodexSettledHistoryInWorker as projectHistory } from "./session-history-worker-runtime.js";
 import {

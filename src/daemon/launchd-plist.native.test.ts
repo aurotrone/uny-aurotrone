@@ -26,7 +26,7 @@ describe.skipIf(process.platform !== "darwin")("native LaunchAgent definitions",
 <key>LITERAL</key><string>&lt;data&gt;literal&lt;/data&gt;</string>
 </dict>
 <key>Label</key><string>org.synthetic.a&amp;b</string>
-<key>ProgramArguments</key><array><string>/usr/bin/o</string><string>gateway</string></array>
+<key>ProgramArguments</key><array><string>/usr/bin/aurotrone</string><string>gateway</string></array>
 <key>Payload</key><data>c3ludGhldGlj</data>
 <key>Created</key><date>2026-09-17T00:00:00Z</date>
 </dict></plist>`,
@@ -40,7 +40,7 @@ describe.skipIf(process.platform !== "darwin")("native LaunchAgent definitions",
       await expect(
         readLaunchAgentProgramArgumentsFromFile(plistPath, { requireEffective: true }),
       ).resolves.toMatchObject({
-        programArguments: ["/usr/bin/o", "gateway"],
+        programArguments: ["/usr/bin/aurotrone", "gateway"],
         environment: { Label: "nested-label", LITERAL: "<data>literal</data>" },
       });
     },
@@ -55,7 +55,7 @@ describe.skipIf(process.platform !== "darwin")("native LaunchAgent definitions",
     await fs.writeFile(
       plistPath,
       `<plist><dict><key>Label</key><string>${label}</string>
-<key>ProgramArguments</key><array><string>/usr/bin/o</string><string>--verbose</string></array>
+<key>ProgramArguments</key><array><string>/usr/bin/aurotrone</string><string>--verbose</string></array>
 <key>Created</key><date>2026-09-17T00:00:00Z</date></dict></plist>`,
     );
     const printJob = (source: string) =>
@@ -65,9 +65,9 @@ describe.skipIf(process.platform !== "darwin")("native LaunchAgent definitions",
 /bin/cat <<'JOB'
 gui/${process.getuid?.()}/${label} = {
 \tpath = ${source}
-\tprogram = /usr/bin/o
+\tprogram = /usr/bin/aurotrone
 \targuments = {
-\t\t/usr/bin/o
+\t\t/usr/bin/aurotrone
 \t}
 }
 JOB

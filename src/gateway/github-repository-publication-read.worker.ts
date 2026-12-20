@@ -5,8 +5,8 @@ import {
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import type { RepositoryGitHubPublicationRow } from "../state/github-publication-read.types.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import {
   checkRepositoryGitHubPublication,
   matchesRepositoryGitHubPublicationInput,

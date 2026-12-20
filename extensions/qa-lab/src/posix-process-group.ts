@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { isPidDefinitelyDead } from "o/plugin-sdk/process-runtime";
+import { isPidDefinitelyDead } from "aurotrone/plugin-sdk/process-runtime";
 import { inspectLinuxProcessGroupStats } from "./posix-process-stat.js";
 
 type QaLinuxProcessGroupInspection = ReturnType<typeof inspectLinuxProcessGroupStats>;

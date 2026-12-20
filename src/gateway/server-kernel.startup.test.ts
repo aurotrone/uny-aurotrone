@@ -7,7 +7,7 @@ import { resolveCronStoreKeyAsync } from "../cron/store/paths.js";
 import { getPairedDevice, withPairedDeviceRecords } from "../infra/device-pairing.js";
 import { getActiveGatewayRootWorkCount } from "../process/gateway-work-admission.js";
 import { getActiveSecretsRuntimeConfigSnapshot } from "../secrets/runtime-state.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
 import { getDeterministicFreePortBlock } from "../test-utils/ports.js";
 import { CLI_DEFAULT_OPERATOR_SCOPES } from "./method-scopes.js";
 import * as coreRuntime from "./server-core-runtime.js";
@@ -49,7 +49,7 @@ it("projects current worker placement through registered session reads", async (
     kernel.kernel.setDispatchReady(true);
     {
       using _ = vi
-        .spyOn(stateReads, "executeExistingOStateRead")
+        .spyOn(stateReads, "executeExistingAurotroneStateRead")
         .mockRejectedValue(new Error("reader busy after startup"));
       expect(await getPairedDevice("startup-device")).toMatchObject({
         publicKey: "synthetic-startup-key",
@@ -158,7 +158,7 @@ it("refreshes health from the cron partition currently published by the kernel",
   });
   const { state } = fixture;
   let kernel: Awaited<ReturnType<typeof createGatewayKernel>> | undefined;
-  const reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+  const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
   try {
     await fixture.configure({
       agents: {

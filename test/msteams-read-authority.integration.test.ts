@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { msteamsPlugin } from "../extensions/msteams/api.js";
 import { createOperationalRunInstanceRef } from "../src/agents/admitted-run-context.js";
@@ -8,7 +8,7 @@ import { createMessageTool } from "../src/agents/tools/message-tool-execution.js
 import type { ChannelMessageActionName } from "../src/channels/plugins/message-action-names.js";
 import type { ChannelMessageActionContext } from "../src/channels/plugins/types.core.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../src/config/config.js";
-import type { OConfig } from "../src/config/types.js";
+import type { AurotroneConfig } from "../src/config/types.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../src/gateway/agent-runtime-approval-authority.js";
 import {
   mintMessageActionTurnCapability,
@@ -123,7 +123,7 @@ async function createFixture(
   } = {},
 ) {
   const origin = options.origin ?? "global";
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     channels: {
       msteams: {
         enabled: true,

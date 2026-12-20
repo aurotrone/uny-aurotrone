@@ -28,7 +28,7 @@ import * as entryReads from "../config/sessions/session-entry-read-runtime.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
 import { loadSessionTranscriptEvents } from "../config/sessions/session-transcript-events.js";
 import { sessionStoreLane } from "../config/sessions/session-transcript-worker-resources.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   beginGatewayBootLifecycle,
   completeGatewayBootLifecycle,
@@ -55,12 +55,12 @@ import {
   recordAgentDatabaseAdmissions,
 } from "../state/agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import { readUserProfileIdentity } from "../state/user-profile-list.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { setOIdTunnelPrincipalLookup } from "./o-id/tunnel-principal.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { setAurotroneIdTunnelPrincipalLookup } from "./aurotrone-id/tunnel-principal.js";
 import { recoveryFixture } from "./operator-run-recovery.test-support.js";
 import { createContext } from "./server-plugin-in-process-dispatch.test-support.js";
 import { persistGatewaySessionLifecycleEvent } from "./session-lifecycle-state.js";
@@ -85,7 +85,7 @@ const restartConfig = () => ({
 it("logs pendingShellCalls for resumed and early admission-failed turns, summing per agent without leaking call ids", ({
   signal,
 }) =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = restartConfig();
     setRuntimeConfigSnapshot(cfg);
     const seed = async (
@@ -180,7 +180,7 @@ it("logs pendingShellCalls for resumed and early admission-failed turns, summing
   }));
 
 it("recovers an interrupted run after one transient discovery worker exit", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = restartConfig();
     setRuntimeConfigSnapshot(cfg);
     const target = {
@@ -211,7 +211,7 @@ it("recovers an interrupted run after one transient discovery worker exit", () =
   }));
 
 it("processes saved restart markers after the full inventory read queue drains", async (test) =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = restartConfig();
     setRuntimeConfigSnapshot(cfg);
     const target = {
@@ -289,7 +289,7 @@ it("processes saved restart markers after the full inventory read queue drains",
 it.for(["current-writer", undefined] as const)(
   "logs the interrupted writer (%s), not a historical run, with the refusal notice",
   (runId) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const cfg = { agents: { entries: { main: {} } } };
       setRuntimeConfigSnapshot(cfg);
       const target = {
@@ -396,7 +396,7 @@ it.each([
 });
 
 it("records one refusal and ends a yielded run whose requester was not saved", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = restartConfig();
     setRuntimeConfigSnapshot(cfg);
     const target = {
@@ -463,7 +463,7 @@ it("records one refusal and ends a yielded run whose requester was not saved", (
 it.for(["aborted", "draining"] as const)(
   "retains restart custody while admission is %s by another restart",
   (mode, test) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const cfg = restartConfig();
       setRuntimeConfigSnapshot(cfg);
       const target = { agentId: "main", sessionKey: "agent:main:pending-resume" };
@@ -538,7 +538,7 @@ it.for(["aborted", "draining"] as const)(
 it.for([true, false])(
   "retains an unmarked interruption until the requester can see it (crash window: %s)",
   (hasWindow) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const cfg = restartConfig();
       setRuntimeConfigSnapshot(cfg);
       const target = {
@@ -595,11 +595,11 @@ it.for([true, false])(
 );
 
 it("records the missing-requester refusal after deferred crash recovery becomes available", async (test) =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = restartConfig();
     setRuntimeConfigSnapshot(cfg);
     const target = (name: string) => ({ agentId: "main", sessionKey: `agent:main:${name}` });
-    const database = openOAgentDatabase({ agentId: "main" });
+    const database = openAurotroneAgentDatabase({ agentId: "main" });
     await beginGatewayBootLifecycle(process.env, 100);
     for (const [name, startedAt] of [
       ["predecessor", 110],
@@ -895,7 +895,7 @@ it.each([
 it.each(["current", "revoked", "replaced"] as const)(
   "readmits the interrupted writer only through its original access grant (%s)",
   (state) =>
-    withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const original = { pluginId: "restart-access", grantId: "accepted-original" };
       let acceptNew = true;
       const grant = {
@@ -914,7 +914,7 @@ it.each(["current", "revoked", "replaced"] as const)(
       const previous = captureActivePluginRegistrySnapshot();
       stageActivePluginRegistry(registry, null, "default");
       try {
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           gateway: {
             roles: {
               default: "writer",
@@ -978,8 +978,8 @@ it.each(["current", "revoked", "replaced"] as const)(
 );
 
 it("recovers a current owner certificate independently of the linked profile's reader role", () =>
-  withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
-    const cfg: OConfig = {
+  withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    const cfg: AurotroneConfig = {
       gateway: {
         roles: {
           default: "reader",
@@ -995,14 +995,14 @@ it("recovers a current owner certificate independently of the linked profile's r
       peerKey: `iroh:${"ab".repeat(32)}`,
       authority: { auroId: "auro", rootPub: "root", listedSeq: 1, ownerDevice: "owner-device" },
     };
-    setOIdTunnelPrincipalLookup(() => principal);
+    setAurotroneIdTunnelPrincipalLookup(() => principal);
     try {
       const person = ensureProfileForEmail("restart-owner@example.test");
       setUserProfileRole(person.id, "reader");
       const fixture = await recoveryFixture(stateDir, person.id, {
         config: cfg,
         scopes: ["operator.read", "operator.write"],
-        oIdPrincipal: principal,
+        aurotroneIdPrincipal: principal,
       });
       const restored = expectDefined(
         await prepareSessionSystemTurnAuthority({
@@ -1017,7 +1017,7 @@ it("recovers a current owner certificate independently of the linked profile's r
         expect(restored.authority.profileId).toBe(person.id);
         expect(restored.authority.rolePolicy).toBeUndefined();
         setUserProfileRole(person.id, null);
-        setOIdTunnelPrincipalLookup(() => undefined);
+        setAurotroneIdTunnelPrincipalLookup(() => undefined);
         await expect(
           prepareSessionSystemTurnAuthority({
             context: fixture.context,
@@ -1029,14 +1029,14 @@ it("recovers a current owner certificate independently of the linked profile's r
         restored.release();
       }
     } finally {
-      setOIdTunnelPrincipalLookup(undefined);
+      setAurotroneIdTunnelPrincipalLookup(undefined);
     }
   }));
 
 it.for([true, false])(
   "resumes a run from a restricted sender under its saved ceiling (ceiling=%s)",
   (restricted) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const cfg = restartConfig();
       setRuntimeConfigSnapshot(cfg);
       const target = { agentId: "main", sessionKey: "agent:main:ceiling-resume" };
@@ -1158,7 +1158,7 @@ it("suppresses orphaned-run resume even when a superseded admitted marker from a
 });
 
 it("settles reply-completed runs as done with abortedLastRun=false in the session store", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = restartConfig();
     setRuntimeConfigSnapshot(cfg);
     const activeTarget = {

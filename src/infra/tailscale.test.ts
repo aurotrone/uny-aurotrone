@@ -32,7 +32,7 @@ function useTailscaleSudoFixture(
   const fixture = fileURLToPath(
     new URL("../../test/fixtures/tailscale-sudo-fixture.mjs", import.meta.url),
   );
-  const fakeBin = tempDirs.make("o-tailscale-bin-");
+  const fakeBin = tempDirs.make("aurotrone-tailscale-bin-");
   symlinkSync(fixture, path.join(fakeBin, "sudo"));
   process.env.PATH = `${fakeBin}${path.delimiter}${process.env.PATH ?? ""}`;
   process.env.AUROTRONE_TEST_TAILSCALE_BINARY = fixture;
@@ -424,7 +424,7 @@ describe("tailscale helpers", () => {
       if (!fixture) {
         throw new Error("expected synthetic Tailscale binary");
       }
-      const tempDir = tempDirs.make("o-tailscale-auth-recovery-");
+      const tempDir = tempDirs.make("aurotrone-tailscale-auth-recovery-");
       const commandLog = path.join(tempDir, "commands.jsonl");
       const pollMarker = path.join(tempDir, "recovery-poll");
       process.env.AUROTRONE_TEST_TAILSCALE_FIXTURE_COMMAND_LOG = commandLog;
@@ -490,7 +490,7 @@ describe("tailscale helpers", () => {
       const fixture = fileURLToPath(
         new URL("../../test/fixtures/tailscale-foreground-fixture.mjs", import.meta.url),
       );
-      const marker = path.join(tempDirs.make("o-tailscale-fixture-"), "ready");
+      const marker = path.join(tempDirs.make("aurotrone-tailscale-fixture-"), "ready");
       process.env.AUROTRONE_TEST_TAILSCALE_BINARY = fixture;
       process.env.AUROTRONE_TEST_TAILSCALE_FIXTURE_MARKER = marker;
       const schedule = globalThis.setTimeout;

@@ -8,7 +8,7 @@ import {
 import { enqueueFollowupRun } from "../../auto-reply/reply/queue/enqueue.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import {
   getActiveGatewayRootWorkCount,
@@ -28,7 +28,7 @@ import {
   AgentDatabaseAdmissionError,
   createAgentDatabaseInspectionRefusal,
 } from "../../state/agent-database-admission.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   captureGatewayDeviceRevocation,
   retainGatewayDeviceRevocation,
@@ -188,8 +188,8 @@ describe("retained chat work admission", () => {
 it.each(["active", "queued"] as const)(
   "refuses provider-review admission without a terminal for %s work",
   (kind) =>
-    withOTestState({ label: "exclusive-store-scope" }, async () => {
-      const cfg: OConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
+    withAurotroneTestState({ label: "exclusive-store-scope" }, async () => {
+      const cfg: AurotroneConfig = { agents: { ownership: "explicit", entries: { main: {} } } };
       setRuntimeConfigSnapshot(cfg, cfg);
       const sessionKey = "agent:main:exclusive-store-scope";
       const sessionId = "same-incarnation";

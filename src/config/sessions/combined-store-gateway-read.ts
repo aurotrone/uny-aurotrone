@@ -9,11 +9,11 @@ import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-ke
 import { readWithSessionStoreTopology } from "../../sessions/session-row-changes.js";
 import { readAgentDatabaseReadAdmissionRefusal } from "../../state/agent-database-admission.js";
 import { prepareAgentDatabaseDeletionSnapshotRead } from "../../state/agent-deletion-journal.read.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { captureRuntimeConfig } from "../runtime-source-projection.js";
 import { resolveStateDir } from "../state-dir.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import {
   applyGatewaySessionStoreAdmission,
   listMemorySessionStoreTargets,
@@ -49,7 +49,7 @@ type CombinedReadOptions = Omit<GatewaySessionStoreOptions, "loadEntries" | "onS
 };
 
 export async function loadCombinedSessionStoreForGatewayCoreAsync(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   opts: CombinedReadOptions = {},
 ): Promise<GatewayCombinedSessionStore> {
   const config = captureRuntimeConfig(cfg);
@@ -85,7 +85,7 @@ export async function loadCombinedSessionStoreForGatewayCoreAsync(
 }
 
 async function prepareCombinedSessionStoreLineage(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   prepared: PreparedCombinedSessionStore,
   readEntries: (target: SessionStoreTarget) => SessionEntrySummary[],
   discovery?: GatewaySessionStoreDiscovery,
@@ -144,7 +144,7 @@ async function prepareCombinedSessionStoreLineage(
       if (
         !owners.has(owner) &&
         !readAgentDatabaseReadAdmissionRefusal(owner, { env: discovery?.env }) &&
-        !excluded(resolveOAgentSqlitePath({ agentId: owner, env: discovery?.env }), owner)
+        !excluded(resolveAurotroneAgentSqlitePath({ agentId: owner, env: discovery?.env }), owner)
       ) {
         const storedKey = resolveStoredSessionKeyForAgentStore({
           cfg,
@@ -179,7 +179,7 @@ async function prepareCombinedSessionStoreLineage(
 }
 
 export async function prepareCombinedSessionStoreForGatewayAsync(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: CombinedReadOptions,
   scopeAgentIds?: readonly string[],
 ): Promise<CombinedSessionStoreTopologyResult> {

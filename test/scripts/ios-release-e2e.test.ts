@@ -128,8 +128,8 @@ vi.mock("../../scripts/lib/ios-simulator-headroom.js", async (importOriginal) =>
   ...(await importOriginal<typeof import("../../scripts/lib/ios-simulator-headroom.js")>()),
   waitForIOSSimulatorHeadroom: nativeMocks.headroom,
 }));
-vi.mock("../helpers/o-test-instance.js", () => ({
-  createOTestInstance: nativeMocks.gateway,
+vi.mock("../helpers/aurotrone-test-instance.js", () => ({
+  createAurotroneTestInstance: nativeMocks.gateway,
 }));
 vi.mock("../../src/gateway/call.js", () => ({ callGateway: nativeMocks.rpc }));
 
@@ -251,7 +251,7 @@ it.each([false, true])(
     const args = compatibility
       ? [
           "--candidate-root",
-          ".o/tmp/missing-candidate",
+          ".aurotrone/tmp/missing-candidate",
           "--harness-sha",
           "1".repeat(40),
           ...clientSourceArgs,
@@ -774,7 +774,7 @@ describe("release qualification workflow authority", () => {
     const output = path.join(root, "outputs");
     const sha = "a".repeat(40);
     const target = "target" in options ? options.target : sha;
-    const repository = "o/o";
+    const repository = "aurotrone/aurotrone";
     const ref = "refs/heads/main";
     const first = qualificationSteps[0];
     expect(first.id).toBe("start");
@@ -1187,7 +1187,7 @@ it.each(
               prepare: async () => {},
               testCapabilities: async () => ({ testNodes: [{
                 nodeType: "UI test bundle",
-                name: "OUITests",
+                name: "AurotroneUITests",
                 children: ["testNetworkPathAndLoopback", "testNotificationCenterDeliveryAndRemoval"]
                   .map(name => ({ nodeType: "Test Case",
                     nodeIdentifier: "SimulatorCapabilityFidelityUITests/" + name + "()",
@@ -1412,8 +1412,8 @@ it.each([
       installedGatewayPath = isolatedGateway.cwd;
       return isolatedGateway;
     }
-    installedGatewayPath = path.join(options.installDir, "node_modules/o");
-    return { cwd: installedGatewayPath, entrypoint: ["o.mjs"], identity: gatewayIdentity };
+    installedGatewayPath = path.join(options.installDir, "node_modules/aurotrone");
+    return { cwd: installedGatewayPath, entrypoint: ["aurotrone.mjs"], identity: gatewayIdentity };
   });
   const preflightCleanup = vi.fn(async () => {
     lifecycle.push("gateway-preflight-cleanup");
@@ -1437,7 +1437,7 @@ it.each([
       throw new Error("native-build-products-incomplete");
     }
     const derivedDataPath = path.join(options.buildDir, "DerivedData");
-    xctestrunPath = path.join(derivedDataPath, "Build/Products/OUITests.xctestrun");
+    xctestrunPath = path.join(derivedDataPath, "Build/Products/AurotroneUITests.xctestrun");
     await options.build(derivedDataPath);
     return { derivedDataPath, xctestrunPath, reused: false };
   });
@@ -1615,7 +1615,7 @@ it.each([
   nativeMocks.gateway.mockImplementation(async (options) => {
     expect(options).toMatchObject({
       cwd: installedGatewayPath,
-      entrypoint: separateCandidate ? isolatedGateway.entrypoint : ["o.mjs"],
+      entrypoint: separateCandidate ? isolatedGateway.entrypoint : ["aurotrone.mjs"],
     });
     if (options.name === "ios-release-e2e-preflight") {
       lifecycle.push("gateway-preflight-create");
@@ -1825,7 +1825,7 @@ it.each([
       if (capabilitySuite) {
         const products = path.join(args[args.indexOf("-derivedDataPath") + 1]!, "Build/Products");
         mkdirSync(products, { recursive: true });
-        writeFileSync(path.join(products, "OUITests.xctestrun"), "synthetic test run");
+        writeFileSync(path.join(products, "AurotroneUITests.xctestrun"), "synthetic test run");
       }
       lifecycle.push("native-build-complete");
     } else if (args.includes("test-without-building")) {
@@ -1940,11 +1940,11 @@ it.each([
               ? "IOS_RELEASE_CHAT_FAILURE second reply draft=true keyboard=true reply=false working=false jump=true foreground=true input=true transcript=true send=false"
               : "IOS_RELEASE_CHAT_FAILURE relaunch reply draft=false keyboard=true reply=false writing=false jump=true foreground=true input=true transcript=true send=false";
         stdout.write(
-          "Test Case '-[OUITests.OSnapshotUITests testLiveGatewayPairChatAndRelaunch]' started.\n" +
+          "Test Case '-[AurotroneUITests.AurotroneSnapshotUITests testLiveGatewayPairChatAndRelaunch]' started.\n" +
             (failureMessage
-              ? `/private/checkout/OSnapshotUITests+Chat.swift:1913: error: private ${failureMessage}\n`
-              : "/private/checkout/OSnapshotUITests+Helpers.swift:350: error: private\n") +
-            "Test Case '-[OUITests.OSnapshotUITests testLiveGatewayPairChatAndRelaunch]' failed (99 seconds).\n",
+              ? `/private/checkout/AurotroneSnapshotUITests+Chat.swift:1913: error: private ${failureMessage}\n`
+              : "/private/checkout/AurotroneSnapshotUITests+Helpers.swift:350: error: private\n") +
+            "Test Case '-[AurotroneUITests.AurotroneSnapshotUITests testLiveGatewayPairChatAndRelaunch]' failed (99 seconds).\n",
         );
         await Promise.resolve();
         nativeCommandActive = false;
@@ -1952,11 +1952,11 @@ it.each([
       }
       if (scenario === "test-timeout-output") {
         stdout.write(
-          "Test Case '-[OUITests.OSnapshotUITests testLiveGatewayPairChatAndRelaunch]' started.\n" +
-            "/private/checkout/OSnapshotUITests.swift:1904: error: private assertion details\n" +
-            "/private/checkout/OSnapshotUITests.swift:1904: error: repeated private details\n" +
+          "Test Case '-[AurotroneUITests.AurotroneSnapshotUITests testLiveGatewayPairChatAndRelaunch]' started.\n" +
+            "/private/checkout/AurotroneSnapshotUITests.swift:1904: error: private assertion details\n" +
+            "/private/checkout/AurotroneSnapshotUITests.swift:1904: error: repeated private details\n" +
             "/private/Other.swift:42: error: private details\n" +
-            "Test Case '-[OUITests.OSnapshotUITests testLiveGatewayPairChatAndRelaunch]' failed (39.615 seconds).\n",
+            "Test Case '-[AurotroneUITests.AurotroneSnapshotUITests testLiveGatewayPairChatAndRelaunch]' failed (39.615 seconds).\n",
         );
         throw commandFailure("ETIMEDOUT");
       }
@@ -1970,9 +1970,9 @@ it.each([
         stdout.write("IOS_RELEASE_CHECKPOINT private-credential\n");
         nativeCommandActive = true;
         stdout.write(
-          "/private/checkout/OSnapshotUITests+Helpers.swift:401: error: private assertion details\n" +
-            "/private/checkout/OSnapshotUITests+Helpers.swift:401: error: repeated private details\n" +
-            "/private/checkout/OSnapshotUITests+Private.swift:42: error: private details\n" +
+          "/private/checkout/AurotroneSnapshotUITests+Helpers.swift:401: error: private assertion details\n" +
+            "/private/checkout/AurotroneSnapshotUITests+Helpers.swift:401: error: repeated private details\n" +
+            "/private/checkout/AurotroneSnapshotUITests+Private.swift:42: error: private details\n" +
             "private teardown details\n".repeat(256),
         );
         stderr.write("TEST FAILED: private setup code and private path\n");
@@ -1999,7 +1999,7 @@ it.each([
       }
       mkdirSync(path.join(appContainer, "Library/Caches"), { recursive: true });
       writeFileSync(
-        path.join(appContainer, "Library/Caches/o-gateway.log"),
+        path.join(appContainer, "Library/Caches/aurotrone-gateway.log"),
         "[2026-09-26T00:00:00.000Z] connect attempt epochMs=123 url=private\n" +
           "[2026-09-26T00:00:00.000Z] gateway connect error: private ] gateway disconnected reason: private\n" +
           "[2026-09-26T00:00:00.000Z] operator gateway connected host=private scheme=private\n" +
@@ -2172,7 +2172,7 @@ it.each([
         expect(nativeMocks.build).toHaveBeenCalledOnce();
         expect(nativeMocks.build.mock.calls[0]?.[0].buildDir).toMatch(/capability-build$/u);
         expect(nativeMocks.build.mock.calls[0]?.[0].identity.buildArgs).toContain(
-          "-only-testing:OUITests/SimulatorCapabilityFidelityUITests",
+          "-only-testing:AurotroneUITests/SimulatorCapabilityFidelityUITests",
         );
         expect(proof.nativeBuildKind).toBe("uncached-capabilities");
         expect(proof.gateway).toEqual({
@@ -2181,9 +2181,9 @@ it.each([
         });
         const [build] = commandsWith("build-for-testing");
         expect(build?.args.filter((arg: string) => arg.startsWith("-only-testing:"))).toEqual([
-          "-only-testing:OUITests/SimulatorCapabilityFidelityUITests",
+          "-only-testing:AurotroneUITests/SimulatorCapabilityFidelityUITests",
         ]);
-        expect(build?.args[build.args.indexOf("-scheme") + 1]).toBe("OUITests");
+        expect(build?.args[build.args.indexOf("-scheme") + 1]).toBe("AurotroneUITests");
         if (!interrupted) {
           expect(proof.fixtures).toEqual(
             containing([
@@ -2301,7 +2301,7 @@ it.each([
       ...(compatibility
         ? { candidateDir: candidateRoot }
         : { selectionDir: path.join(temp, "selection") }),
-      installDir: expect.stringMatching(/\/o-ios-release-e2e-[^/]+\/gateway$/u),
+      installDir: expect.stringMatching(/\/aurotrone-ios-release-e2e-[^/]+\/gateway$/u),
       targetSha: (separateCandidate ? "3" : "1").repeat(40),
       signal: abort.signal,
     });
@@ -2493,7 +2493,7 @@ it.each([
       expect(context).toEqual(
         containing([
           ...(scenario === "reply-failure-source-only"
-            ? ["xctest-location:OSnapshotUITests+Helpers.swift:350"]
+            ? ["xctest-location:AurotroneSnapshotUITests+Helpers.swift:350"]
             : [
                 scenario === "reply-failure-stable-client"
                   ? "chat-stage:second"
@@ -2562,7 +2562,7 @@ it.each([
             context: containing([
               "xctest-started",
               "xctest-failed",
-              "xctest-location:OSnapshotUITests.swift:1904",
+              "xctest-location:AurotroneSnapshotUITests.swift:1904",
             ]),
           }),
         ],
@@ -2707,14 +2707,14 @@ it.each([
           exitCode: 65,
           context: containing([
             "test-failed",
-            "xctest-location:OSnapshotUITests+Helpers.swift:401",
+            "xctest-location:AurotroneSnapshotUITests+Helpers.swift:401",
             expect.stringMatching(/^failure-evidence-at-ms:\d+$/),
           ]),
         },
       ]);
       const context = report.trials[0]?.diagnostics[0]?.context ?? [];
       expect(context.filter((fact) => fact.startsWith("xctest-location:"))).toEqual([
-        "xctest-location:OSnapshotUITests+Helpers.swift:401",
+        "xctest-location:AurotroneSnapshotUITests+Helpers.swift:401",
       ]);
       expect(proof.phases).toEqual(
         containing([matching({ operation: "native-test", checkpoint: "second" })]),

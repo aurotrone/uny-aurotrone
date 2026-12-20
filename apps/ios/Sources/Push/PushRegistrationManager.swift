@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-import OProtocol
+import AurotroneProtocol
 
 struct PushRegistrationReceipt {
     let agentFinished: Bool?

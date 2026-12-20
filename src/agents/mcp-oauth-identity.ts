@@ -1,7 +1,7 @@
 import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
 import { formatCliCommand } from "../cli/command-format.js";
 import { quoteCliArg } from "../cli/quote-cli-arg.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { sanitizeServerName } from "./agent-bundle-mcp-names.js";
 import type { SessionMcpRequesterScope } from "./agent-bundle-mcp-types.js";
 
@@ -16,7 +16,7 @@ export type McpOAuthIdentity = {
 export function operatorMcpOAuthIdentity(
   serverName: string,
   serverUrl: string,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ): McpOAuthIdentity {
   const safeServerName = sanitizeServerName(serverName, new Set<string>());
   const hash = sha256Hex(`${serverName}\0${serverUrl}`);

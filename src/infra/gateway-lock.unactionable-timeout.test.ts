@@ -10,7 +10,7 @@ import {
 } from "./gateway-state-owner.js";
 
 const fixtureRootTracker = createSuiteTempRootTracker({
-  prefix: "o-gateway-lock-unactionable-",
+  prefix: "aurotrone-gateway-lock-unactionable-",
 });
 
 function createDeadlineClock() {
@@ -85,7 +85,7 @@ describe("Gateway lock timeout diagnostics", () => {
     async ({ kind, defaultLockDir, releaseOnWait, expectedWaits }) => {
       const { env, lockDir: caseLockDir, stateDir } = await makeCase();
       const lockDir = defaultLockDir ? undefined : caseLockDir;
-      const databasePath = path.join(stateDir, "state", "o.sqlite");
+      const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
       const holder =
         kind === "schema"
           ? acquireStateDatabaseSchemaLease(databasePath)
@@ -198,7 +198,7 @@ describe("Gateway lock timeout diagnostics", () => {
   it("names the process owner sidecar when a held owner cannot be verified", async () => {
     const { env, lockDir, stateDir, ownerLockPath, stateLockPath } = await makeCase();
     const holder = acquireGatewayStateOwner({
-      databasePath: path.join(stateDir, "state", "o.sqlite"),
+      databasePath: path.join(stateDir, "state", "aurotrone.sqlite"),
     });
     expect(await pathExists(stateLockPath)).toBe(false);
 

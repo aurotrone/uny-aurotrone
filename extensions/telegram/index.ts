@@ -1,4 +1,4 @@
-import { defineBundledChannelEntry } from "o/plugin-sdk/channel-entry-contract";
+import { defineBundledChannelEntry } from "aurotrone/plugin-sdk/channel-entry-contract";
 import { registerTelegramMiniApp } from "./miniapp-api.js";
 import { registerTelegramWidgetPresenter } from "./widget-api.js";
 

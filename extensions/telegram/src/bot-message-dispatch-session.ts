@@ -1,13 +1,13 @@
 import path from "node:path";
-import { resolveAgentConfig } from "o/plugin-sdk/agent-scope-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { getSessionEntryAsync, resolveStorePath } from "o/plugin-sdk/session-store-runtime";
+import { resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { getSessionEntryAsync, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
 import {
   appendAssistantMirrorMessageByIdentity,
   readLatestAssistantTextByIdentity,
-} from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/session-transcript-runtime";
 import type {
   CurrentTurnTranscriptFinal,
   FreshTelegramSessionEntryLoader,
@@ -17,7 +17,7 @@ import type {
 } from "./bot-message-dispatch.types.js";
 
 export function createFreshTelegramSessionEntryLoader(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): FreshTelegramSessionEntryLoader {
   const entriesByPathAndKey = new Map<string, ReturnType<typeof getSessionEntryAsync>>();
   const load = async (agentId: string, sessionKey: string) => {
@@ -39,7 +39,7 @@ export function createFreshTelegramSessionEntryLoader(params: {
 }
 
 export async function resolveTelegramReasoningLevel(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey?: string;
   agentId: string;
   loadFreshSessionEntry: FreshTelegramSessionEntryLoader;
@@ -140,7 +140,7 @@ export function createCurrentTurnTranscriptFinalResolver(params: {
       return {
         ...(latest.id ? { messageId: latest.id } : {}),
         text: latest.text,
-        ...(latest.oDelivery ? { oDelivery: latest.oDelivery } : {}),
+        ...(latest.aurotroneDelivery ? { aurotroneDelivery: latest.aurotroneDelivery } : {}),
       };
     } catch (err) {
       logVerbose(`telegram transcript final candidate lookup failed: ${formatErrorMessage(err)}`);

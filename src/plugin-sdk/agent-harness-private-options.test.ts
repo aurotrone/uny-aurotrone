@@ -1,11 +1,11 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { Type } from "typebox";
 import { expect, expectTypeOf, it, onTestFinished, vi } from "vitest";
-import { createOCodingToolsInternalAsync } from "../agents/agent-tools.async.js";
+import { createAurotroneCodingToolsInternalAsync } from "../agents/agent-tools.async.js";
 import * as toolSurfaceCore from "../agents/harness/tool-surface-bridge.js";
 import { resolveBuiltInModelProfile } from "../agents/model-profiles/built-in.js";
-import * as pluginTools from "../agents/o-plugin-tools.js";
-import type { OToolsOptions as CoreTools } from "../agents/o-tools.types.js";
+import * as pluginTools from "../agents/aurotrone-plugin-tools.js";
+import type { AurotroneToolsOptions as CoreTools } from "../agents/aurotrone-tools.types.js";
 import { createStubTool } from "../agents/test-helpers/agent-tool-stubs.js";
 import { createPluginOnlyToolConstructionPlan } from "../agents/test-helpers/tool-construction-plan.js";
 import { prepareAgentToolSurfacePresentation } from "../agents/tool-surface-model-plan.js";
@@ -24,13 +24,13 @@ import {
   type AgentHarnessToolSurfaceRuntime as Surface,
   type AgentHarnessToolSurfaceRuntimeParams as SurfaceParams,
 } from "./agent-harness-tool-runtime.js";
-import { createOCodingTools, createOCodingToolsAsync } from "./agent-harness.js";
+import { createAurotroneCodingTools, createAurotroneCodingToolsAsync } from "./agent-harness.js";
 import type { createAgentHarnessHostCapabilitiesForTest } from "./plugin-test-runtime.js";
 
 type PrivateControls = "disableToolSearch" | "sessionReadScopeKey";
 type Options<F extends (...args: never[]) => unknown> = NonNullable<Parameters<F>[0]>;
-type Tools = Options<typeof createOCodingTools>;
-type AsyncTools = Options<typeof createOCodingToolsAsync>;
+type Tools = Options<typeof createAurotroneCodingTools>;
+type AsyncTools = Options<typeof createAurotroneCodingToolsAsync>;
 type Attempts = [
   Harness.AgentHarnessAttemptParams,
   Harness.AgentHarnessAttemptParamsV2,
@@ -87,16 +87,16 @@ it("keeps host-owned controls out of public attempt and tool inputs", () => {
   expectTypeOf<ReturnType<Builders>["runtimeToolAllowlist"]>().toEqualTypeOf<
     string[] | undefined
   >();
-  type CodingFactories = typeof createOCodingTools | typeof createOCodingToolsAsync;
+  type CodingFactories = typeof createAurotroneCodingTools | typeof createAurotroneCodingToolsAsync;
   expectTypeOf<Options<CodingFactories>["runtimeToolAllowlist"]>().toEqualTypeOf<
     string[] | undefined
   >();
   type Wrapper<F extends (...args: never[]) => unknown> = (...args: Parameters<F>) => ReturnType<F>;
-  expectTypeOf<Wrapper<typeof createOCodingTools>>().toExtend<
-    typeof createOCodingTools
+  expectTypeOf<Wrapper<typeof createAurotroneCodingTools>>().toExtend<
+    typeof createAurotroneCodingTools
   >();
-  expectTypeOf<Wrapper<typeof createOCodingToolsAsync>>().toExtend<
-    typeof createOCodingToolsAsync
+  expectTypeOf<Wrapper<typeof createAurotroneCodingToolsAsync>>().toExtend<
+    typeof createAurotroneCodingToolsAsync
   >();
   type Factories = typeof createSync | typeof createAsync;
   type LegacyNames = readonly string[] | undefined;
@@ -273,11 +273,11 @@ it("keeps ordinary SDK selectors inert across tool preparation and filtering", (
   expect(filterRunTools(tools, plan.runtimeToolAllowlist)).toEqual([tools[2]]);
 });
 
-type HostOptions = Options<typeof createOCodingToolsInternalAsync>;
+type HostOptions = Options<typeof createAurotroneCodingToolsInternalAsync>;
 const steerFactories = {
-  sync: async (options: HostOptions) => createOCodingTools(options),
-  async: (options: HostOptions) => createOCodingToolsAsync(options),
-  internal: (options: HostOptions) => createOCodingToolsInternalAsync(options),
+  sync: async (options: HostOptions) => createAurotroneCodingTools(options),
+  async: (options: HostOptions) => createAurotroneCodingToolsAsync(options),
+  internal: (options: HostOptions) => createAurotroneCodingToolsInternalAsync(options),
 };
 
 it.each([
@@ -296,10 +296,10 @@ it.each([
     },
   };
   using resolveSync = vi
-    .spyOn(pluginTools, "resolveOPluginToolsForOptions")
+    .spyOn(pluginTools, "resolveAurotronePluginToolsForOptions")
     .mockReturnValue([tool]);
   using resolveAsync = vi
-    .spyOn(pluginTools, "resolveOPluginToolsForOptionsAsync")
+    .spyOn(pluginTools, "resolveAurotronePluginToolsForOptionsAsync")
     .mockResolvedValue([tool]);
   const sessionKey = "agent:main:main";
   const tools = await steerFactories[mode]({
@@ -329,11 +329,11 @@ it("reads host wake steering eligibility when the tool runs, after prompt narrow
     },
   };
   using resolveAsync = vi
-    .spyOn(pluginTools, "resolveOPluginToolsForOptionsAsync")
+    .spyOn(pluginTools, "resolveAurotronePluginToolsForOptionsAsync")
     .mockResolvedValue([tool]);
   const holder = { eligible: true };
   const sessionKey = "agent:main:main";
-  const tools = await createOCodingToolsInternalAsync({
+  const tools = await createAurotroneCodingToolsInternalAsync({
     agentId: "main",
     sessionKey,
     runSessionKey: sessionKey,

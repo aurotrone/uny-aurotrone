@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 import ImageIO
-import OChatUI
+import AurotroneChatUI
 #if DEBUG
 import Synchronization
 #endif
@@ -9,7 +9,7 @@ import UniformTypeIdentifiers
 
 /// One deterministic collection for transcript and viewer screenshots. No photo library access.
 enum PhotoAlbumFixture {
-    static var messages: [OChatMessage]? {
+    static var messages: [AurotroneChatMessage]? {
         #if DEBUG
         let now = Date().timeIntervalSince1970 * 1000
         return SinglePhotoFixture.current?.messages ?? self.markdownImage(timestamp: now).map { [$0] }
@@ -20,15 +20,15 @@ enum PhotoAlbumFixture {
     }
 
     #if DEBUG
-    static let flag = "--o-photo-album-fixture"
+    static let flag = "--aurotrone-photo-album-fixture"
     private static let prefix = "artifact_managed_image_album-"
     private static let inbound = "media://inbound/album-"
     private static let failedCover = Mutex(false)
     private static let failedOriginal = Mutex(false)
 
-    static func original(id: String) throws -> OChatMediaData? {
+    static func original(id: String) throws -> AurotroneChatMediaData? {
         if id == self.prefix + "4",
-           ProcessInfo.processInfo.arguments.contains("--o-photo-album-fail-original-once"),
+           ProcessInfo.processInfo.arguments.contains("--aurotrone-photo-album-fail-original-once"),
            self.failedOriginal.withLock({ failed in
                defer { failed = true }
                return !failed
@@ -39,8 +39,8 @@ enum PhotoAlbumFixture {
         return self.image(id: id, side: 768)
     }
 
-    static func thumbnail(id: String) throws -> OChatMediaData? {
-        if ProcessInfo.processInfo.arguments.contains("--o-photo-album-fail-cover-once"),
+    static func thumbnail(id: String) throws -> AurotroneChatMediaData? {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-photo-album-fail-cover-once"),
            [self.prefix + "1", self.inbound + "1"].contains(id),
            self.failedCover.withLock({ failed in
                guard !failed else { return false }
@@ -53,8 +53,8 @@ enum PhotoAlbumFixture {
         return self.image(id: id, side: 480)
     }
 
-    static func markdownImage(timestamp: Double) -> OChatMessage? {
-        guard ProcessInfo.processInfo.arguments.contains("--o-markdown-image-fixture") else { return nil }
+    static func markdownImage(timestamp: Double) -> AurotroneChatMessage? {
+        guard ProcessInfo.processInfo.arguments.contains("--aurotrone-markdown-image-fixture") else { return nil }
         let png = [
             "iVBORw0KGgoAAAANSUhEUgAAAKAAAABkCAIAAACO1KzYAAAAuElEQVR42u3RQQ0AIAwAselDDG/EIWVBy3SwNTkF17j51Liw",
             "ALAAC7AAC7AACzBgARZgARZgARZgwAIswAIswAIswAIMWIAFWIAFWIAFGLAAC7AAC7AACzBgARZgARZgARZgAQYswAIswAIs",
@@ -70,14 +70,14 @@ enum PhotoAlbumFixture {
             transcriptMessageID: "fixture-markdown-image")
     }
 
-    static func message(timestamp: Double) -> OChatMessage? {
+    static func message(timestamp: Double) -> AurotroneChatMessage? {
         let args = ProcessInfo.processInfo.arguments
         guard let flag = args.firstIndex(of: self.flag), args.indices.contains(flag + 1),
               let count = Int(args[flag + 1]), [5, 9, 20].contains(count) else { return nil }
-        let user = !args.contains("--o-photo-album-assistant")
-        let captioned = !user && args.contains("--o-photo-album-captions")
+        let user = !args.contains("--aurotrone-photo-album-assistant")
+        let captioned = !user && args.contains("--aurotrone-photo-album-captions")
         let photos = (1...count).map { index in
-            OChatMessageContent(
+            AurotroneChatMessageContent(
                 type: "image",
                 mimeType: "image/png",
                 fileName: "Study \(index).png",
@@ -94,7 +94,7 @@ enum PhotoAlbumFixture {
                 content.append(.init(type: "text", text: "Banner \(index + 1):"))
                 content.append(photo)
             }
-        } else if !args.contains("--o-photo-album-no-text") {
+        } else if !args.contains("--aurotrone-photo-album-no-text") {
             content.append(.init(type: "text", text: "Compare the first image with the last one."))
         }
         return .init(
@@ -104,12 +104,12 @@ enum PhotoAlbumFixture {
             transcriptMessageID: "fixture-album")
     }
 
-    static func image(id: String, side: Int) -> OChatMediaData? {
+    static func image(id: String, side: Int) -> AurotroneChatMediaData? {
         guard ProcessInfo.processInfo.arguments.contains(self.flag),
               let prefix = [self.prefix, self.inbound].first(where: { id.hasPrefix($0) }),
               let index = Int(id.dropFirst(prefix.count)), (1...20).contains(index)
         else { return nil }
-        let height = ProcessInfo.processInfo.arguments.contains("--o-photo-album-captions") ? side / 4 : side
+        let height = ProcessInfo.processInfo.arguments.contains("--aurotrone-photo-album-captions") ? side / 4 : side
         guard let context = CGContext(
             data: nil,
             width: side,
@@ -147,20 +147,20 @@ enum PhotoAlbumFixture {
 
 #if DEBUG
 extension LocalFixtureChatTransport {
-    func loadImageThumbnail(sessionKey _: String, artifactId: String) async throws -> OChatMediaData? {
+    func loadImageThumbnail(sessionKey _: String, artifactId: String) async throws -> AurotroneChatMediaData? {
         try PhotoAlbumFixture.thumbnail(id: artifactId)
     }
 
     func loadMediaArtifact(
         sessionKey _: String,
         artifactId: String,
-        kind: OChatMediaKind,
-        playback _: OChatPlaybackMode?) async throws -> OChatLoadedMedia?
+        kind: AurotroneChatMediaKind,
+        playback _: AurotroneChatPlaybackMode?) async throws -> AurotroneChatLoadedMedia?
     {
         if let media = try await ResourceTileFixture.media(id: artifactId) { return media }
         guard kind == .image else { return nil }
         let image = try SinglePhotoFixture.current?.image(id: artifactId) ?? PhotoAlbumFixture.original(id: artifactId)
-        return image.map(OChatLoadedMedia.data)
+        return image.map(AurotroneChatLoadedMedia.data)
     }
 }
 #endif

@@ -1,6 +1,6 @@
 import type { Room } from "matrix-js-sdk/lib/models/room.js";
-import { formatErrorMessage, materializeErrorStack } from "o/plugin-sdk/error-runtime";
-import { normalizeStringEntries, uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage, materializeErrorStack } from "aurotrone/plugin-sdk/error-runtime";
+import { normalizeStringEntries, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveMatrixRoomKeyBackupReadinessError } from "./backup-health.js";
 import { isMatrixNotFoundError } from "./errors.js";
 import {

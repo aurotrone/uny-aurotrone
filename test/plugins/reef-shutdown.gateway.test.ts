@@ -19,7 +19,7 @@ import {
   PROXY_FIXTURE_CERTIFICATE,
   PROXY_FIXTURE_KEY,
 } from "../../src/test-helpers/proxy-tls-fixture.js";
-import { createOTestState } from "../../src/test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
 import { acquireTestPortBlock } from "../../src/test-utils/port-claims.js";
 
 const { mocks } = await vi.hoisted(
@@ -45,7 +45,7 @@ const keys: ReefKeys = {
 };
 
 it("Gateway shutdown releases Reef TLS and timers when the relay withholds its close reply", async () => {
-  const state = await createOTestState({ label: "reef-shutdown" });
+  const state = await createAurotroneTestState({ label: "reef-shutdown" });
   const runtime = createPluginRuntimeMock();
   runtime.state.openKeyedStoreV2 = (options, authority) =>
     createPluginStateKeyedStoreV2ForTests(

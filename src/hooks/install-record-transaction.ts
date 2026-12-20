@@ -1,7 +1,7 @@
 import type { PackageDirInstallTransaction } from "../infra/install-package-dir.js";
 import type { PluginInstallTransaction } from "../plugins/install-transaction.js";
 import type { PluginLifecycleLeaseContext } from "../plugins/plugin-lifecycle-lease.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import {
   recordHookInstall,
   restoreHookInstallIfCurrent,
@@ -19,7 +19,7 @@ export async function stageHookInstall(params: {
   const storeOptions = { path: lease.databasePath };
   let receipt: HookInstallWriteReceipt;
   try {
-    receipt = runOStateWriteTransaction((database) => {
+    receipt = runAurotroneStateWriteTransaction((database) => {
       lease.assertOwnedInTransaction(database.db);
       params.beforePersistentApply?.();
       return recordHookInstall(params.update, { database });
@@ -59,7 +59,7 @@ export async function stageHookInstall(params: {
         return;
       }
       settled = true;
-      const restored = runOStateWriteTransaction((database) => {
+      const restored = runAurotroneStateWriteTransaction((database) => {
         lease.assertOwnedInTransaction(database.db);
         return restoreHookInstallIfCurrent(receipt, { database });
       }, storeOptions);

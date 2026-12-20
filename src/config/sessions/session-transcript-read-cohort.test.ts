@@ -7,22 +7,22 @@ import {
   finishSqliteDatabaseWrite,
 } from "../../infra/sqlite-database-admission.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
-import * as writeAdmission from "../../state/o-agent-write-admission.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import * as writeAdmission from "../../state/aurotrone-agent-write-admission.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { readSessionTranscriptCohort } from "./session-transcript-read-cohort.js";
 
 describe("readSessionTranscriptCohort optimistic fast path", () => {
   it("bypasses exclusive write admission when no writer reservation is active", () =>
-    withOTestState({ label: "cohort-uncontended-read" }, async (state) => {
-      const dbPath = path.join(state.agentDir("main"), "o-agent.sqlite");
+    withAurotroneTestState({ label: "cohort-uncontended-read" }, async (state) => {
+      const dbPath = path.join(state.agentDir("main"), "aurotrone-agent.sqlite");
       const database = { agentId: "main", path: dbPath, env: process.env };
-      openOAgentDatabase(database);
-      await closeOAgentDatabaseByPathAsync(dbPath, "main");
+      openAurotroneAgentDatabase(database);
+      await closeAurotroneAgentDatabaseByPathAsync(dbPath, "main");
 
-      using spy = vi.spyOn(writeAdmission, "runOAgentPreparedWriteAdmission");
+      using spy = vi.spyOn(writeAdmission, "runAurotroneAgentPreparedWriteAdmission");
       const result = await readSessionTranscriptCohort(
         database,
         { sessionId: "sess-idle", sessionKey: "agent:main:dashboard:sess-idle" },
@@ -37,24 +37,24 @@ describe("readSessionTranscriptCohort optimistic fast path", () => {
     }));
 
   it("orders behind an active writer reservation to preserve read-after-write visibility", () =>
-    withOTestState({ label: "cohort-ordered-behind-writer" }, async (state) => {
-      const dbPath = path.join(state.agentDir("main"), "o-agent.sqlite");
+    withAurotroneTestState({ label: "cohort-ordered-behind-writer" }, async (state) => {
+      const dbPath = path.join(state.agentDir("main"), "aurotrone-agent.sqlite");
       const database = { agentId: "main", path: dbPath, env: process.env };
-      openOAgentDatabase(database);
-      await closeOAgentDatabaseByPathAsync(dbPath, "main");
+      openAurotroneAgentDatabase(database);
+      await closeAurotroneAgentDatabaseByPathAsync(dbPath, "main");
 
       const writerEntered = createDeferred();
       const releaseWriter = createDeferred();
       let writerFinished = false;
       let readStarted = false;
-      const writer = writeAdmission.runOAgentWriteAdmission(database, async () => {
+      const writer = writeAdmission.runAurotroneAgentWriteAdmission(database, async () => {
         writerEntered.resolve();
         await releaseWriter.promise;
         writerFinished = true;
       });
       await writerEntered.promise;
 
-      using admitSpy = vi.spyOn(writeAdmission, "runOAgentPreparedWriteAdmission");
+      using admitSpy = vi.spyOn(writeAdmission, "runAurotroneAgentPreparedWriteAdmission");
       const pending = readSessionTranscriptCohort(
         database,
         { sessionId: "sess-contended", sessionKey: "agent:main:dashboard:sess-contended" },
@@ -80,14 +80,14 @@ describe("readSessionTranscriptCohort optimistic fast path", () => {
   it.each(["ordered", "unchanged", "changed", "aborted"] as const)(
     "handles %s replay while a write reservation is active",
     (change) =>
-      withOTestState({ label: "replay-cohort-contended" }, async (state) => {
-        const dbPath = path.join(state.agentDir("main"), "o-agent.sqlite");
+      withAurotroneTestState({ label: "replay-cohort-contended" }, async (state) => {
+        const dbPath = path.join(state.agentDir("main"), "aurotrone-agent.sqlite");
         const database = { agentId: "main", path: dbPath, env: process.env };
-        const opened = openOAgentDatabase(database);
+        const opened = openAurotroneAgentDatabase(database);
         const writerEntered = createDeferred();
         const releaseWriter = createDeferred();
         let value = "before";
-        const writer = writeAdmission.runOAgentWriteAdmission(database, async () => {
+        const writer = writeAdmission.runAurotroneAgentWriteAdmission(database, async () => {
           writerEntered.resolve();
           await releaseWriter.promise;
           if (change === "changed") {
@@ -100,7 +100,7 @@ describe("readSessionTranscriptCohort optimistic fast path", () => {
         let pending: Promise<string> | undefined;
         try {
           await awaitGateBeforeSettlement(writerEntered.promise, writer, "Writer did not enter");
-          using admit = vi.spyOn(writeAdmission, "runOAgentPreparedWriteAdmission");
+          using admit = vi.spyOn(writeAdmission, "runAurotroneAgentPreparedWriteAdmission");
           const read = vi.fn(async () => value);
           const consume = vi.fn((cohort: string) => cohort);
           const abort = new AbortController();
@@ -141,16 +141,16 @@ describe("readSessionTranscriptCohort optimistic fast path", () => {
         } finally {
           releaseWriter.resolve();
           await Promise.allSettled([writer, pending]);
-          await closeOAgentDatabaseByPathAsync(dbPath, "main");
+          await closeAurotroneAgentDatabaseByPathAsync(dbPath, "main");
         }
       }),
   );
 
   it("retries when a database write occurs during the optimistic read", () =>
-    withOTestState({ label: "cohort-retry-on-write" }, async (state) => {
-      const dbPath = path.join(state.agentDir("main"), "o-agent.sqlite");
+    withAurotroneTestState({ label: "cohort-retry-on-write" }, async (state) => {
+      const dbPath = path.join(state.agentDir("main"), "aurotrone-agent.sqlite");
       const database = { agentId: "main", path: dbPath, env: process.env };
-      const opened = openOAgentDatabase(database);
+      const opened = openAurotroneAgentDatabase(database);
       const anchor = sqlPublicationAnchor(opened.db);
 
       const readSpy = vi.fn(async () => {
@@ -175,7 +175,7 @@ describe("readSessionTranscriptCohort optimistic fast path", () => {
         expect(result).toBe("fresh-v2");
         expect(readSpy).toHaveBeenCalledTimes(2);
       } finally {
-        await closeOAgentDatabaseByPathAsync(dbPath, "main");
+        await closeAurotroneAgentDatabaseByPathAsync(dbPath, "main");
       }
     }));
 });

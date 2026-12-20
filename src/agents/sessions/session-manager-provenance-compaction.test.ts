@@ -11,7 +11,7 @@ it("persists a provenance compaction across reload and branch navigation", async
     const source = SessionManager.open(scope);
     const attributedUser = (content: string, timestamp: number, senderName: string) =>
       Object.assign(makeUserMessage(content, timestamp), {
-        __o: { senderId: `${senderName.toLowerCase()}-id`, senderName },
+        __aurotrone: { senderId: `${senderName.toLowerCase()}-id`, senderName },
       });
     source.appendMessage(attributedUser("Approve the rollout.", 1, "Alex"));
     source.appendMessage(attributedUser("Do not deploy until I review it.", 2, "Bea"));

@@ -12,11 +12,11 @@ import { stageSandboxMedia } from "../../auto-reply/reply/stage-sandbox-media.js
 import { createSandboxMediaContexts } from "../../auto-reply/stage-sandbox-media.test-harness.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { readLocalWorkspaceProjection } from "../../gateway/worker-environments/local-workspace-store.test-support.js";
 import { loadOrCreateProcessDeviceIdentityAsync } from "../../infra/device-identity-async.js";
 import * as workerAuthority from "../../infra/worker-mutation-authority.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 
 const initializeRepository = useManagedWorktreeTestRepository();
 afterEach(() => vi.restoreAllMocks());
@@ -24,7 +24,7 @@ afterEach(() => vi.restoreAllMocks());
 it.for(["staged", "read-failed", "aborted", "retired"] as const)(
   "settles managed attachment ownership after %s worker staging",
   async (outcome, { signal }) => {
-    await withOTestState({ label: "staging-workspace-lifetime" }, async (state) => {
+    await withAurotroneTestState({ label: "staging-workspace-lifetime" }, async (state) => {
       await loadOrCreateProcessDeviceIdentityAsync();
       const repoRoot = await initializeRepository(state.path("repository"));
       const sessionKey = "agent:main:dashboard:staging-lifetime";
@@ -37,7 +37,7 @@ it.for(["staged", "read-failed", "aborted", "retired"] as const)(
             sandbox: { mode: "off", backend: "docker", workspaceAccess: "none" },
           },
         },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       setRuntimeConfigSnapshot(cfg);
       const service = new ManagedWorktreeService({ env: process.env });
       const worktree = await service.create({

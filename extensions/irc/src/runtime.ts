@@ -1,4 +1,4 @@
-import { createPluginRuntimeStore, type PluginRuntime } from "o/plugin-sdk/runtime-store";
+import { createPluginRuntimeStore, type PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
 
 const {
   setRuntime: setIrcRuntime,

@@ -1,7 +1,7 @@
 import {
   createPluginRegistryFixture,
   registerVirtualTestPlugin,
-} from "o/plugin-sdk/plugin-test-contracts";
+} from "aurotrone/plugin-sdk/plugin-test-contracts";
 import { describe, expect, it } from "vitest";
 import { createChannelTestPluginBase } from "../../test-utils/channel-plugins.js";
 import { createWebSearchTestProvider } from "../../test-utils/web-provider-runtime.test-helpers.js";

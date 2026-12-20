@@ -29,12 +29,12 @@ function seed() {
   const config = readJson(configPath);
   const registrationToken = randomUUID();
   writeJson(path.join(pluginRoot, "package.json"), {
-    name: "@o-test/survivor-unavailable-path",
+    name: "@aurotrone-test/survivor-unavailable-path",
     version: "1.0.0",
     type: "module",
     aurotrone: { extensions: ["./index.mjs"] },
   });
-  writeJson(path.join(pluginRoot, "o.plugin.json"), {
+  writeJson(path.join(pluginRoot, "aurotrone.plugin.json"), {
     id: pluginId,
     activation: { onStartup: true },
     configSchema: { type: "object", additionalProperties: true },

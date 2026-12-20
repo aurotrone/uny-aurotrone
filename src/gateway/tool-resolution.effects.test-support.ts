@@ -5,12 +5,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createOperationalRunInstanceRef } from "../agents/admitted-run-context.js";
-import { createOCodingToolsAsync } from "../agents/agent-tools.js";
+import { createAurotroneCodingToolsAsync } from "../agents/agent-tools.js";
 import { createAdmittedHostCapabilityTestFixture } from "../agents/harness/host-capability.test-support.js";
 import { withGatewayToolCallerIdentity } from "../agents/tools/gateway-caller-context.js";
 import * as configCli from "../cli/config-cli.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   claimAgentRunDelegatedAuthority,
   releaseAgentRunDelegatedAuthority,
@@ -21,9 +21,9 @@ import type { SystemAgentApprovalRequestPayload } from "../infra/system-agent-ap
 import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-store.js";
 import { resetCommandQueueStateForTest } from "../process/command-queue.test-support.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseByPathAsync,
-} from "../state/o-state-db-cache.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseByPathAsync,
+} from "../state/aurotrone-state-db-cache.js";
 import { SystemAgentChatEngine } from "../system-agent/chat-engine.js";
 import * as setupInference from "../system-agent/setup-inference.js";
 import {
@@ -43,7 +43,7 @@ export function registerGatewayToolFinalEffectTests() {
   describe("Gateway-built tool final effects", () => {
     const tempDirs = useAutoCleanupTempDirTracker(afterEach);
     afterEach(async () => {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       vi.restoreAllMocks();
       resetAgentRunRegistryForTest();
       resetPluginStateStoreForTests();
@@ -56,13 +56,13 @@ export function registerGatewayToolFinalEffectTests() {
       workspaceOnly?: boolean,
       nativeDefault: false | "export" | "harness" | "sdk" = false,
     ) {
-      const stateDir = tempDirs.make("o-gateway-effects-");
+      const stateDir = tempDirs.make("aurotrone-gateway-effects-");
       const configPath = path.join(stateDir, "aurotrone.json");
       const workspaceDir = path.join(stateDir, "task");
       await fs.mkdir(workspaceDir);
       vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
       vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { defaults: { model: "openai/gpt-5.5@openai:verified" } },
         auth: { profiles: { "openai:verified": { provider: "openai", mode: "api_key" } } },
         tools: {
@@ -117,7 +117,7 @@ export function registerGatewayToolFinalEffectTests() {
           return execution;
         },
         broadcast: (event: string) => {
-          if (event === "o.approval.requested") {
+          if (event === "aurotrone.approval.requested") {
             requestCount++;
             requested.resolve();
           }
@@ -156,7 +156,7 @@ export function registerGatewayToolFinalEffectTests() {
               }),
             }
           : nativeDefault === "sdk"
-            ? { tools: await createOCodingToolsAsync({ ...toolOptions, config: cfg }) }
+            ? { tools: await createAurotroneCodingToolsAsync({ ...toolOptions, config: cfg }) }
             : resolveGatewayScopedTools({
                 ...toolOptions,
                 surface: "loopback",
@@ -211,7 +211,7 @@ export function registerGatewayToolFinalEffectTests() {
           await engine.dispose();
           host?.closeHost();
           host?.closeAdmission();
-          await closeOStateDatabaseByPathAsync(databasePath);
+          await closeAurotroneStateDatabaseByPathAsync(databasePath);
         },
       };
     }

@@ -1,9 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { resolvePositiveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { shellEscape as shellQuote } from "o/plugin-sdk/string-normalization-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { resolvePositiveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { shellEscape as shellQuote } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import { resolveQaArtifactPath, toRepoArtifactPath } from "./cli-paths.js";
 import { captureQaEvidenceLaunchIdentity } from "./evidence-environment.js";
 import { createQaEvidenceInvocation } from "./evidence-invocation.js";

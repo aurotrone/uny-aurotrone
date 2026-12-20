@@ -1,5 +1,5 @@
 import path from "node:path";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import { expect, it } from "vitest";
 import { setCodexTestToolFactory } from "./host-capability.test-support.js";
 import {

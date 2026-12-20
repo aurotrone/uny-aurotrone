@@ -1,16 +1,16 @@
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { type ClientConfig, uploadFile } from "./tlon-api.js";
 
 const mocks = vi.hoisted(() => ({
-  fetch: vi.fn<typeof import("o/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>(),
+  fetch: vi.fn<typeof import("aurotrone/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard>(),
   release: vi.fn(async () => {}),
   sign: vi.fn<typeof import("@aws-sdk/s3-request-presigner").getSignedUrl>(),
   authenticate: vi.fn<typeof import("./urbit/auth.js").authenticate>(),
   scry: vi.fn<typeof import("./urbit/channel-ops.js").scryUrbitPath>(),
 }));
-vi.mock(import("o/plugin-sdk/ssrf-runtime"), async (original) => ({
+vi.mock(import("aurotrone/plugin-sdk/ssrf-runtime"), async (original) => ({
   ...(await original()),
   fetchWithSsrFGuard: mocks.fetch,
 }));

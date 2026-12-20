@@ -2,42 +2,42 @@ import { assert, describe, expect, it, vi } from "vitest";
 import { SqliteWorkerAdmissionTimeoutError } from "../infra/sqlite-worker-contract.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  getODatabaseMaintenanceScope,
-  type OStateDatabaseAsyncResource as AsyncResource,
-} from "./o-state-db-async-lifecycle.js";
+  getAurotroneDatabaseMaintenanceScope,
+  type AurotroneStateDatabaseAsyncResource as AsyncResource,
+} from "./aurotrone-state-db-async-lifecycle.js";
 import {
   expiryAdmission,
   leaseTestContext,
   observe,
   waitUntil,
-} from "./o-state-lease-async.test-support.js";
-import type { OStateAsyncLeaseContext } from "./o-state-lease-context.js";
-import type { LeaseHeartbeatCleanup } from "./o-state-lease-heartbeat.js";
+} from "./aurotrone-state-lease-async.test-support.js";
+import type { AurotroneStateAsyncLeaseContext } from "./aurotrone-state-lease-context.js";
+import type { LeaseHeartbeatCleanup } from "./aurotrone-state-lease-heartbeat.js";
 import {
-  withOStateLeaseWorkerAdmission,
+  withAurotroneStateLeaseWorkerAdmission,
   type WorkerLeaseScope,
-} from "./o-state-lease-worker-owner.js";
-import { withOStateLeaseAsync } from "./o-state-lease.js";
-import type { OStateLeaseIdentity } from "./o-state-lease.types.js";
+} from "./aurotrone-state-lease-worker-owner.js";
+import { withAurotroneStateLeaseAsync } from "./aurotrone-state-lease.js";
+import type { AurotroneStateLeaseIdentity } from "./aurotrone-state-lease.types.js";
 
 type CreateStorage =
-  typeof import("./o-state-lease-worker-storage.js").createOStateLeaseWorkerStorage;
+  typeof import("./aurotrone-state-lease-worker-storage.js").createAurotroneStateLeaseWorkerStorage;
 type StartHeartbeat =
-  typeof import("./o-state-lease-heartbeat.js").startOStateLeaseHeartbeat;
+  typeof import("./aurotrone-state-lease-heartbeat.js").startAurotroneStateLeaseHeartbeat;
 
-const { leaseMocks } = await vi.hoisted(() => import("./o-state-lease-async.test-mocks.js"));
+const { leaseMocks } = await vi.hoisted(() => import("./aurotrone-state-lease-async.test-mocks.js"));
 const mocks = vi.hoisted(() => ({
   createStorage: vi.fn<CreateStorage>(),
   startHeartbeat: vi.fn<StartHeartbeat>(),
 }));
 
 // mock-isolation: Drive the real lease owner with controlled storage and reject native acquisition.
-vi.mock("./o-state-lease-worker-storage.js", () => ({
-  createOStateLeaseWorkerStorage: mocks.createStorage,
+vi.mock("./aurotrone-state-lease-worker-storage.js", () => ({
+  createAurotroneStateLeaseWorkerStorage: mocks.createStorage,
   acquireLease: leaseMocks.forbidden,
 }));
-vi.mock("./o-state-lease-heartbeat.js", () => ({
-  startOStateLeaseHeartbeat: mocks.startHeartbeat,
+vi.mock("./aurotrone-state-lease-heartbeat.js", () => ({
+  startAurotroneStateLeaseHeartbeat: mocks.startHeartbeat,
 }));
 function publishExpiry(scope: WorkerLeaseScope, expiresAt: number): number {
   using observation = expiryAdmission(scope);
@@ -63,8 +63,8 @@ function fixture(
     allowCleanup: createDeferredCore(),
     retryStarted: createDeferredCore(),
     allowRetry: createDeferredCore(),
-    acquired: new Array<OStateLeaseIdentity>(),
-    released: new Array<OStateLeaseIdentity>(),
+    acquired: new Array<AurotroneStateLeaseIdentity>(),
+    released: new Array<AurotroneStateLeaseIdentity>(),
     closeActor: vi.fn((): void => {
       expect(f.released).toEqual(f.acquired);
     }),
@@ -244,7 +244,7 @@ describe("async lease maintenance ownership", () => {
       f.allowCleanup.resolve();
       const callback = vi.fn(async () => "completed");
       const observed = observe(
-        withOStateLeaseAsync({ ...f.options, leaseMs }, f.context, callback),
+        withAurotroneStateLeaseAsync({ ...f.options, leaseMs }, f.context, callback),
       );
       try {
         await waitUntil(f.started.promise, observed);
@@ -268,13 +268,13 @@ describe("async lease maintenance ownership", () => {
     const entered = createDeferredCore();
     const finishCallback = createDeferredCore();
     const callback = vi.fn(async () => {
-      expect(getODatabaseMaintenanceScope()).toBe(f.maintenance);
+      expect(getAurotroneDatabaseMaintenanceScope()).toBe(f.maintenance);
       entered.resolve();
       await finishCallback.promise;
       return "completed";
     });
     const { operation } = other.run(() => ({
-      operation: withOStateLeaseAsync(f.options, f.context, callback),
+      operation: withAurotroneStateLeaseAsync(f.options, f.context, callback),
     }));
     const observed = observe(operation);
     try {
@@ -310,9 +310,9 @@ describe("async lease maintenance ownership", () => {
       const cleanupError = new Error("Synthetic cleanup failed once");
       const f = fixture({ failure: { phase, error: cleanupError } });
       const write = vi.fn();
-      const callback = vi.fn(async (lease: OStateAsyncLeaseContext) => {
+      const callback = vi.fn(async (lease: AurotroneStateAsyncLeaseContext) => {
         if (phase === "heartbeat") {
-          await withOStateLeaseWorkerAdmission(
+          await withAurotroneStateLeaseWorkerAdmission(
             lease,
             f.context.admission.databasePath,
             async (scope) => {
@@ -324,7 +324,7 @@ describe("async lease maintenance ownership", () => {
         }
         return "completed";
       });
-      const observed = observe(withOStateLeaseAsync(f.options, f.context, callback));
+      const observed = observe(withAurotroneStateLeaseAsync(f.options, f.context, callback));
       try {
         await f.started.promise;
         f.ready.resolve();
@@ -367,7 +367,7 @@ describe("async lease maintenance ownership", () => {
     async (closeKind) => {
       const f = fixture({ pauseAcquisition: true });
       const callback = vi.fn(async () => "must not enter");
-      const observed = observe(withOStateLeaseAsync(f.options, f.context, callback));
+      const observed = observe(withAurotroneStateLeaseAsync(f.options, f.context, callback));
       try {
         await f.acquiring.promise;
         expect(f.registered.size).toBe(1);

@@ -6,11 +6,11 @@ import {
 } from "../../../packages/gateway-protocol/src/schema/skill-library.js";
 import { cloneEnvWithPlatformSemantics } from "../../config/config-env-vars.js";
 import { resolveStateDir } from "../../config/paths.js";
-import type { OStateDatabaseOptions } from "../../state/o-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "../../state/aurotrone-state-db.js";
 import {
-  captureOStateReadWorkerContext,
-  captureOStateWorkerContext,
-} from "../../state/o-state-worker-context.js";
+  captureAurotroneStateReadWorkerContext,
+  captureAurotroneStateWorkerContext,
+} from "../../state/aurotrone-state-worker-context.js";
 import { runSkillLibraryFilesystemTask } from "../runtime/refresh.js";
 import { SkillLibraryError } from "../skill-library-error.js";
 import type { SkillEntry } from "../types.js";
@@ -66,7 +66,7 @@ export function captureSkillLibraryPreparation(
   assertCallerCurrent?: () => void,
 ) {
   const librarySelections = captureSkillLibrarySelection(selections);
-  const libraryContext = librarySelections.length ? captureOStateWorkerContext() : undefined;
+  const libraryContext = librarySelections.length ? captureAurotroneStateWorkerContext() : undefined;
   return {
     librarySelections,
     libraryContext,
@@ -80,7 +80,7 @@ export function captureSkillLibraryPreparation(
 
 export async function readSelectedSkillLibraryFiles(
   selection: SkillLibrarySelection,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ) {
   const directory = skillLibraryRevisionDir(selection.skillId, selection.revision, options.env);
   const metadata = (await readSkillLibrarySelectionManifests([selection], options))?.[0];
@@ -92,7 +92,7 @@ export async function readSelectedSkillLibraryFiles(
 
 export async function seedSkillLibrarySelection(
   authority: SkillLibraryAuthority,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<SkillLibrarySelection[]> {
   if (!authority.profileId) {
     return [];
@@ -107,7 +107,7 @@ export type PreparedSkillLibrarySession = SkillLibraryReadQueries["session"]["ou
 
 export async function prepareSkillLibrarySession(
   authority: SkillLibraryAuthority,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<PreparedSkillLibrarySession> {
   const prepared = await captureSkillLibraryAccess(authority, options).read("session", undefined);
   return {
@@ -124,7 +124,7 @@ export async function changeSkillLibrarySelection(
   authority: SkillLibraryAuthority,
   current: readonly SkillLibrarySelection[],
   params: SkillsLibraryActivateParams,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<SkillLibrarySelection[]> {
   if (params.action !== "refresh" && !params.skillId) {
     throw new SkillLibraryError("INVALID_BUNDLE", "attach/detach requires skillId.");
@@ -142,12 +142,12 @@ export async function changeSkillLibrarySelection(
 
 export function loadSkillLibrarySelection(
   selections: readonly SkillLibrarySelection[],
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): SkillEntry[] {
   if (!selections.length) {
     return [];
   }
-  const context = captureOStateReadWorkerContext({
+  const context = captureAurotroneStateReadWorkerContext({
     path: options.database?.path ?? options.path,
     env: options.env,
   });
@@ -178,7 +178,7 @@ export function loadSkillLibrarySelection(
 
 export async function prepareSkillLibrarySelection(
   inputSelections: readonly SkillLibrarySelection[],
-  options: Pick<OStateDatabaseOptions, "path" | "env">,
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env">,
   assertCurrent: () => void,
 ): Promise<SkillEntry[]> {
   assertCurrent();
@@ -190,7 +190,7 @@ export async function prepareSkillLibrarySelection(
     env: cloneEnvWithPlatformSemantics(options.env ?? process.env),
   };
   const selections = captureSkillLibrarySelection(inputSelections);
-  const context = captureOStateReadWorkerContext(capturedOptions);
+  const context = captureAurotroneStateReadWorkerContext(capturedOptions);
   const catalogRevision = getSkillLibraryCatalogRevision(context.admission);
   const cacheKey = JSON.stringify([
     resolveStateDir(capturedOptions.env),

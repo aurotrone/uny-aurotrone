@@ -915,7 +915,7 @@ afterEach(() => {
 });
 
 function postgresConnection(anchor: DatabaseSync): PostgresSqlConnection {
-  const configured = getEnvironmentData("o.test.workboard.connection");
+  const configured = getEnvironmentData("aurotrone.test.workboard.connection");
   if (typeof configured === "string") {
     const connection = new PostgresSyncConnection(configured, "public", anchor, "admission-test");
     postgresConnections.push(connection);
@@ -923,7 +923,7 @@ function postgresConnection(anchor: DatabaseSync): PostgresSqlConnection {
   }
   let isTransaction = false;
   return {
-    [Symbol.for("o.postgres-sync-connection")]: true,
+    [Symbol.for("aurotrone.postgres-sync-connection")]: true,
     anchor,
     advisoryLockKey: 1n,
     mutationRevision: 0,

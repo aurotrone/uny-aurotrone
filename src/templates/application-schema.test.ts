@@ -16,7 +16,7 @@ async function planApplication(
   packagePreflight?: () => Promise<TemplatePackagePreflightResult>,
   options: { defaultWorkspace?: boolean } = {},
 ) {
-  const root = tempDirs.make("o-template-application-plan-");
+  const root = tempDirs.make("aurotrone-template-application-plan-");
   await mkdir(join(root, "workspace", "schemas"), { recursive: true });
   await writeFile(join(root, "workspace", "schemas", "market.json"), "{}\n", "utf8");
   const parsed = parseTemplateManifest({ schemaVersion: 1, agent: { id: "analyst" }, ...manifest });
@@ -53,7 +53,7 @@ function extensionPreflight(
     detectedFormat: "claude",
     mapped: ["skills"],
     unavailable: [],
-    adapterIdentity: "o/test",
+    adapterIdentity: "aurotrone/test",
     declaredCapabilities: emptyPluginCapabilityEvidence.declared,
     capabilityGrants: emptyPluginCapabilityEvidence.grants,
     capabilityGrantsByPluginId: {
@@ -89,7 +89,7 @@ describe("Template application schema v1", () => {
 
 describe("Template application planning v1", () => {
   it("defaults a new agent's workspace to the state directory", async () => {
-    const stateDir = await realpath(tempDirs.make("o-template-state-"));
+    const stateDir = await realpath(tempDirs.make("aurotrone-template-state-"));
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     try {
       const plan = await planApplication({}, undefined, { defaultWorkspace: true });
@@ -130,7 +130,7 @@ describe("Template application planning v1", () => {
             id: "market-data",
             detectedFormat: "claude",
             mapped: ["commands", "skills"],
-            adapterIdentity: "o/test",
+            adapterIdentity: "aurotrone/test",
           }),
         }),
       }),

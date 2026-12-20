@@ -1,8 +1,8 @@
 import { DatabaseSync } from "node:sqlite";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import * as workerAdmission from "./sqlite-worker-operation-admission.js";
 import { runWithSqliteWorkerStateContext } from "./sqlite-worker-state-context.js";
 import { createSqliteWorkerWriteAdmission } from "./sqlite-worker-store.js";
@@ -18,7 +18,7 @@ beforeAll(() => {
 });
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 it.each([false, true])(
@@ -26,8 +26,8 @@ it.each([false, true])(
   async (revoke) => {
     const options = { env };
     const run = createUpdateRun({ trigger: "cli" }, options);
-    await closeOStateDatabaseAsync();
-    const databasePath = resolveOStateSqlitePath(env);
+    await closeAurotroneStateDatabaseAsync();
+    const databasePath = resolveAurotroneStateSqlitePath(env);
     const writer = openUpdateRunWriter(options);
     const competitor = new DatabaseSync(databasePath);
     competitor.exec("PRAGMA busy_timeout = 0");

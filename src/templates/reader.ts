@@ -102,7 +102,7 @@ function parsePackageJson(value: unknown): PackageJson | undefined {
   if (Object.hasOwn(aurotrone, "auro")) {
     return undefined;
   }
-  const template = o.template;
+  const template = aurotrone.template;
   if (
     typeof record.name !== "string" ||
     !isCanonicalAuroHubPackageName(record.name) ||
@@ -210,10 +210,10 @@ async function resolvePackageSource(
   if (!packageJson) {
     return fileFailure(
       "invalid_package_metadata",
-      "package.json must declare a valid name, version, and o.template naming a safe package-relative AURO.md without the obsolete o.auro field.",
+      "package.json must declare a valid name, version, and aurotrone.template naming a safe package-relative AURO.md without the obsolete aurotrone.auro field.",
     );
   }
-  const declaredManifestPath = resolve(packageRootReal, packageJson.o.template);
+  const declaredManifestPath = resolve(packageRootReal, packageJson.aurotrone.template);
   const manifestPath = await realpath(declaredManifestPath).catch(() => undefined);
   if (!manifestPath || !isContained(packageRootReal, manifestPath)) {
     return fileFailure(

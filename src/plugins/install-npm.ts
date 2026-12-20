@@ -9,7 +9,7 @@ import {
   parseRegistryNpmSpecResult,
   type NpmSpecResolution,
 } from "../infra/npm-registry-spec.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { resolveUserPath } from "../utils.js";
 import { resolveManagedNpmInstallPlan } from "./install-managed-npm-state.js";
 import { installPluginFromManagedNpmRoot } from "./install-managed-npm.js";
@@ -186,8 +186,8 @@ export async function installPluginFromNpmSpec(
 
   const preflightPolicyResult = await withTempWorkspace(
     {
-      rootDir: resolvePreferredOTmpDir(),
-      prefix: "o-npm-policy-",
+      rootDir: resolvePreferredAurotroneTmpDir(),
+      prefix: "aurotrone-npm-policy-",
       mode: 0o666 & ~process.umask(),
     },
     async (workspace) => {

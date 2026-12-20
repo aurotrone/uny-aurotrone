@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 import * as sessionEventHandoff from "../auto-reply/reply/session-event-handoff.js";
 import { getRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { CronServiceDeps } from "../cron/service/state.js";
 import { drainSystemEvents, peekSystemEvents } from "../infra/system-events.js";
 import { readVisibleSessionTranscriptMessageEntries } from "../plugin-sdk/session-transcript-runtime.js";
@@ -57,7 +57,7 @@ async function createNoticeFixture(deps?: Parameters<typeof createCronFixture>[2
   const config = {
     agents: { entries: { main: { model: "openai/gpt-4.1" } } },
     plugins: { enabled: false },
-  } as OConfig;
+  } as AurotroneConfig;
   setRuntimeConfigSnapshot(config);
   const { context } = createCronFixture(undefined, config, deps);
   const job = await context.cron.add({

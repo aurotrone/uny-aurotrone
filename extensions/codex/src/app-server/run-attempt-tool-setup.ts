@@ -5,15 +5,15 @@ import {
   type AgentMessage,
   type EmbeddedRunAttemptParams,
   type ExecApprovalDecision,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { applyEmbeddedToolGrant } from "o/plugin-sdk/agent-harness-tool-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { applyEmbeddedToolGrant } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
 import {
   captureFinalCodexCronCreatorToolAllowlist,
   formatMcpCodexApprovalRemedy,
   materializeStaticMcpToolsForHarnessRun,
-} from "o/plugin-sdk/codex-mcp-projection";
-import { isIncognitoSessionKey } from "o/plugin-sdk/session-key-runtime";
-import { formatStageTimings } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/codex-mcp-projection";
+import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
+import { formatStageTimings } from "aurotrone/plugin-sdk/time-runtime";
 import { isCodexAppServerStartupError } from "./attempt-timeouts.js";
 import { codexPreparedInferenceAuthKind } from "./auth-types.js";
 import { isCodexAppServerBrokenPipeError } from "./client-diagnostics.js";

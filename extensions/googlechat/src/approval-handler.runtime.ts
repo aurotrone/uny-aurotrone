@@ -4,15 +4,15 @@ import {
   type ExpiredApprovalView,
   type PendingApprovalView,
   type ResolvedApprovalView,
-} from "o/plugin-sdk/approval-handler-runtime";
-import { buildChannelApprovalNativeTargetKey } from "o/plugin-sdk/approval-native-runtime";
-import { resolveExecApprovalReviewUrl } from "o/plugin-sdk/approval-reply-runtime";
+} from "aurotrone/plugin-sdk/approval-handler-runtime";
+import { buildChannelApprovalNativeTargetKey } from "aurotrone/plugin-sdk/approval-native-runtime";
+import { resolveExecApprovalReviewUrl } from "aurotrone/plugin-sdk/approval-reply-runtime";
 import {
   formatChannelApprovalResolvedLabel,
   type ExecApprovalDecision,
-} from "o/plugin-sdk/approval-runtime";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/approval-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveGoogleChatAccount, type ResolvedGoogleChatAccount } from "./accounts.js";
 import { sendGoogleChatMessage, updateGoogleChatMessage } from "./api.js";
 import {
@@ -37,7 +37,7 @@ import { resolveGoogleChatOutboundSpace } from "./targets.js";
 import type { GoogleChatCardV2 } from "./types.js";
 
 const log = createSubsystemLogger("googlechat/approvals");
-const GOOGLECHAT_APPROVAL_CARD_ID = "o-approval";
+const GOOGLECHAT_APPROVAL_CARD_ID = "aurotrone-approval";
 
 type GoogleChatApprovalHandlerContext = {
   account?: ResolvedGoogleChatAccount;

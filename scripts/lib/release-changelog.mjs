@@ -21,7 +21,7 @@ export function changelogEntryPath(version) {
 }
 
 function changelogRecordPath(version) {
-  return `CHANGELOG.md${normalizeVersion(version)}.md`;
+  return `CHANGELOG/records/${normalizeVersion(version)}.md`;
 }
 
 export function isReleaseChangelogPath(file, { version } = {}) {
@@ -190,7 +190,7 @@ function validateEntry(section, version, sourcePath, allowDuplicates = false) {
 }
 
 export function changelogFormat(section) {
-  return section.includes("<!-- o-docs-mirror-v1") ? "docs-mirror" : "initial";
+  return section.includes("<!-- aurotrone-docs-mirror-v1") ? "docs-mirror" : "initial";
 }
 
 export function findChangelogSection(markdown, requestedVersion) {
@@ -370,7 +370,7 @@ function renderIndex(releases, hasDuplicates = false) {
     "",
     INDEX_MARKER,
     "",
-    "Release notes: https://docs.o.ai/releases",
+    "Release notes: https://docs.aurotrone.ai/releases",
     "",
     "Each release has its complete changelog below. Audited contribution records are retained separately when available.",
     "",
@@ -504,7 +504,7 @@ export function splitChangelog({ rootDir, check = false }) {
   const result = {
     sections: parsed.length,
     releases: releases.length,
-    records: [...artifacts.keys()].filter((name) => name.startsWith("CHANGELOG.md")).length,
+    records: [...artifacts.keys()].filter((name) => name.startsWith("CHANGELOG/records/")).length,
     duplicates,
   };
   if (!check) {

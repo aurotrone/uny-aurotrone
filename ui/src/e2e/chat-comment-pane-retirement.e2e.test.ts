@@ -46,7 +46,7 @@ suite.define(() => {
             },
           });
           await page.goto(`${suite.server.baseUrl}chat/main/comment-alpha`);
-          const panes = page.locator('o-chat-page o-chat-pane[aria-hidden="false"]');
+          const panes = page.locator('aurotrone-chat-page aurotrone-chat-pane[aria-hidden="false"]');
           await expect.poll(() => panes.count()).toBe(2);
           const paneA = panes.filter({ hasText: passage });
           const paneB = panes.filter({ hasText: betaPassage });

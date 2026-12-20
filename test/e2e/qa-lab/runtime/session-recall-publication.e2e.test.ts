@@ -10,7 +10,7 @@ import {
   removeSessionMember,
 } from "../../../../src/config/sessions/session-sharing-store.js";
 import * as transcriptSearch from "../../../../src/config/sessions/session-transcript-search.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import type { OperatorScope } from "../../../../src/gateway/operator-scopes.js";
 import {
   disconnectGatewayClient,
@@ -18,7 +18,7 @@ import {
 } from "../../../../src/gateway/test-helpers.e2e.js";
 import { ensureProfileForEmail } from "../../../../src/state/user-profiles.js";
 import { withEnvAsync } from "../../../../src/test-utils/env.js";
-import { withOTestState } from "../../../../src/test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../../src/test-utils/aurotrone-test-state.js";
 import {
   GATEWAY_CLIENT_MODES,
   GATEWAY_CLIENT_NAMES,
@@ -30,7 +30,7 @@ it(
   "withholds a recall hit on the wire when membership ends during its worker read",
   { timeout: 120_000 },
   async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       await withEnvAsync(isolatedGatewayEnv, async () => {
         const user = "recall-viewer@example.test";
         const origin = "https://recall.example.test";
@@ -47,7 +47,7 @@ it(
           },
           identityScopes: { [user]: scopes },
         };
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: { entries: { main: {} } },
           plugins: { enabled: false },
           discovery: { mdns: { mode: "off" } },

@@ -3,7 +3,7 @@ import type { Duplex } from "node:stream";
 import type { Result } from "@aurotrone/normalization-core/result";
 import type { Command } from "commander";
 import type { MessageReceipt } from "../channels/message/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ApprovalScope } from "../infra/approval-scope.js";
 import type { InternalDiagnosticEventInterest } from "../infra/diagnostic-event-listener-presence.js";
 import type {
@@ -18,7 +18,7 @@ import type { DeliveryContext } from "../utils/delivery-context.types.js";
 import type { PluginLogger } from "./logger-types.js";
 import type { PluginManifestCliCommand } from "./manifest-types.js";
 import type { PluginServiceSchedulerV1 } from "./service-scheduler.types.js";
-import type { OPluginNodeWorkspace } from "./types.node-host.js";
+import type { AurotronePluginNodeWorkspace } from "./types.node-host.js";
 
 export type { PluginServiceSchedulerV1 } from "./service-scheduler.types.js";
 
@@ -36,28 +36,28 @@ export type PluginInteractiveRegistration<
 
 export type PluginInteractiveHandlerRegistration = PluginInteractiveRegistration;
 
-export type OPluginHttpRouteAuth = "gateway" | "plugin";
-export type OPluginHttpRouteMatch = "exact" | "prefix";
-export type OPluginGatewayRuntimeScopeSurface = "write-default" | "trusted-operator";
+export type AurotronePluginHttpRouteAuth = "gateway" | "plugin";
+export type AurotronePluginHttpRouteMatch = "exact" | "prefix";
+export type AurotronePluginGatewayRuntimeScopeSurface = "write-default" | "trusted-operator";
 
-export type OPluginHttpRouteHandler = (
+export type AurotronePluginHttpRouteHandler = (
   req: IncomingMessage,
   res: ServerResponse,
 ) => Promise<boolean | void> | boolean | void;
 
-export type OPluginHttpRouteUpgradeHandler = (
+export type AurotronePluginHttpRouteUpgradeHandler = (
   req: IncomingMessage,
   socket: Duplex,
   head: Buffer,
 ) => Promise<boolean | void> | boolean | void;
 
-export type OPluginHttpRouteParams = {
+export type AurotronePluginHttpRouteParams = {
   path: string;
-  handler: OPluginHttpRouteHandler;
-  handleUpgrade?: OPluginHttpRouteUpgradeHandler;
-  auth: OPluginHttpRouteAuth;
-  match?: OPluginHttpRouteMatch;
-  gatewayRuntimeScopeSurface?: OPluginGatewayRuntimeScopeSurface;
+  handler: AurotronePluginHttpRouteHandler;
+  handleUpgrade?: AurotronePluginHttpRouteUpgradeHandler;
+  auth: AurotronePluginHttpRouteAuth;
+  match?: AurotronePluginHttpRouteMatch;
+  gatewayRuntimeScopeSurface?: AurotronePluginGatewayRuntimeScopeSurface;
   nodeCapability?: {
     surface: string;
     ttlMs?: number;
@@ -128,52 +128,52 @@ export type WidgetPresenter = {
     }
 );
 
-export type OPluginCliContext = {
+export type AurotronePluginCliContext = {
   program: Command;
   parentPath: readonly string[];
-  config: OConfig;
+  config: AurotroneConfig;
   workspaceDir?: string;
   logger: PluginLogger;
 };
 
-export type OPluginCliRegistrar = (ctx: OPluginCliContext) => void | Promise<void>;
+export type AurotronePluginCliRegistrar = (ctx: AurotronePluginCliContext) => void | Promise<void>;
 
-type OPluginCliCommandDescriptor = PluginManifestCliCommand;
+type AurotronePluginCliCommandDescriptor = PluginManifestCliCommand;
 
-export type OPluginCliRootCommandDescriptor = OPluginCliCommandDescriptor & {
+export type AurotronePluginCliRootCommandDescriptor = AurotronePluginCliCommandDescriptor & {
   machineOutput?: (params: { argv: readonly string[]; stdoutIsTTY: boolean }) => boolean;
 };
 
-export type OPluginCliRegistrationOptions =
+export type AurotronePluginCliRegistrationOptions =
   | {
       parentPath?: readonly [];
       commands?: readonly string[];
-      descriptors?: readonly OPluginCliRootCommandDescriptor[];
+      descriptors?: readonly AurotronePluginCliRootCommandDescriptor[];
     }
   | {
       parentPath?: readonly string[];
       commands?: readonly string[];
-      descriptors?: readonly OPluginCliCommandDescriptor[];
+      descriptors?: readonly AurotronePluginCliCommandDescriptor[];
     };
 
-export type OPluginNodeCliFeatureOptions = {
+export type AurotronePluginNodeCliFeatureOptions = {
   commands?: string[];
-  descriptors?: OPluginCliCommandDescriptor[];
+  descriptors?: AurotronePluginCliCommandDescriptor[];
 };
 
-export type OPluginReloadRegistration = {
+export type AurotronePluginReloadRegistration = {
   restartPrefixes?: string[];
   hotPrefixes?: string[];
   noopPrefixes?: string[];
 };
 
 export type {
-  OPluginNodeHostCommand,
-  OPluginNodeHostCommandAvailabilityContext,
-  OPluginNodeHostCommandIo,
+  AurotronePluginNodeHostCommand,
+  AurotronePluginNodeHostCommandAvailabilityContext,
+  AurotronePluginNodeHostCommandIo,
 } from "./types.node-host.js";
 
-export type OPluginNodeInvokeTransportResult =
+export type AurotronePluginNodeInvokeTransportResult =
   | {
       ok: true;
       payload?: unknown;
@@ -186,9 +186,9 @@ export type OPluginNodeInvokeTransportResult =
       details?: Record<string, unknown>;
     };
 
-type OPluginNodeInvokeApprovalDecision = "allow-once" | "allow-always" | "deny";
+type AurotronePluginNodeInvokeApprovalDecision = "allow-once" | "allow-always" | "deny";
 
-export type OPluginNodeInvokePolicyContext = {
+export type AurotronePluginNodeInvokePolicyContext = {
   runId?: string;
   toolCallId?: string;
   nodeId: string;
@@ -196,7 +196,7 @@ export type OPluginNodeInvokePolicyContext = {
   params: unknown;
   timeoutMs?: number;
   idempotencyKey?: string;
-  config: OConfig;
+  config: AurotroneConfig;
   pluginConfig?: Record<string, unknown>;
   node?: {
     nodeId: string;
@@ -224,33 +224,33 @@ export type OPluginNodeInvokePolicyContext = {
       toolCallId?: string;
       agentId?: string;
       sessionKey?: string;
-      allowedDecisions?: readonly OPluginNodeInvokeApprovalDecision[];
+      allowedDecisions?: readonly AurotronePluginNodeInvokeApprovalDecision[];
       timeoutMs?: number;
     }) => Promise<{
       id?: string;
-      decision?: OPluginNodeInvokeApprovalDecision | null;
+      decision?: AurotronePluginNodeInvokeApprovalDecision | null;
       reviewerId?: string;
     }>;
   };
   invokeNodeWithSessionFull?: (input: {
-    workspace: OPluginNodeWorkspace;
+    workspace: AurotronePluginNodeWorkspace;
     createParams: () => unknown;
-  }) => Promise<OPluginNodeInvokeTransportResult | undefined>;
+  }) => Promise<AurotronePluginNodeInvokeTransportResult | undefined>;
   invokeNode: (input?: {
     params?: unknown;
-    workspace?: OPluginNodeWorkspace;
+    workspace?: AurotronePluginNodeWorkspace;
     timeoutMs?: number;
     idempotencyKey?: string;
-  }) => Promise<OPluginNodeInvokeTransportResult>;
+  }) => Promise<AurotronePluginNodeInvokeTransportResult>;
 };
 
-export type OPluginNodeInvokePolicyResult =
-  | Extract<OPluginNodeInvokeTransportResult, { ok: true }>
-  | (Extract<OPluginNodeInvokeTransportResult, { ok: false }> & {
+export type AurotronePluginNodeInvokePolicyResult =
+  | Extract<AurotronePluginNodeInvokeTransportResult, { ok: true }>
+  | (Extract<AurotronePluginNodeInvokeTransportResult, { ok: false }> & {
       unavailable?: boolean;
     });
 
-export type OPluginNodeInvokePolicy = {
+export type AurotronePluginNodeInvokePolicy = {
   commands: string[];
   allowLocalMcpTool?: (ctx: {
     nodeId: string;
@@ -266,26 +266,26 @@ export type OPluginNodeInvokePolicy = {
   };
   foregroundRestrictedOnIos?: boolean;
   classifyRisk?: (
-    ctx: Pick<OPluginNodeInvokePolicyContext, "command" | "params">,
-  ) => NonNullable<OPluginNodeInvokePolicyContext["risk"]>;
+    ctx: Pick<AurotronePluginNodeInvokePolicyContext, "command" | "params">,
+  ) => NonNullable<AurotronePluginNodeInvokePolicyContext["risk"]>;
   handle: (
-    ctx: OPluginNodeInvokePolicyContext,
-  ) => Promise<OPluginNodeInvokePolicyResult> | OPluginNodeInvokePolicyResult;
+    ctx: AurotronePluginNodeInvokePolicyContext,
+  ) => Promise<AurotronePluginNodeInvokePolicyResult> | AurotronePluginNodeInvokePolicyResult;
 };
 
-export type OPluginSecurityAuditContext = {
-  config: OConfig;
-  sourceConfig: OConfig;
+export type AurotronePluginSecurityAuditContext = {
+  config: AurotroneConfig;
+  sourceConfig: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
   configPath: string;
 };
 
-export type OPluginSecurityAuditCollector = (
-  ctx: OPluginSecurityAuditContext,
+export type AurotronePluginSecurityAuditCollector = (
+  ctx: AurotronePluginSecurityAuditContext,
 ) => SecurityAuditFinding[] | Promise<SecurityAuditFinding[]>;
 
-export type OGatewayDiscoveryAdvertiseContext = {
+export type AurotroneGatewayDiscoveryAdvertiseContext = {
   machineDisplayName: string;
   gatewayPort: number;
   gatewayTlsEnabled: boolean;
@@ -297,24 +297,24 @@ export type OGatewayDiscoveryAdvertiseContext = {
   minimal: boolean;
 };
 
-export type OGatewayDiscoveryService = {
+export type AurotroneGatewayDiscoveryService = {
   id: string;
   advertise: (
-    ctx: OGatewayDiscoveryAdvertiseContext,
+    ctx: AurotroneGatewayDiscoveryAdvertiseContext,
   ) => void | Promise<void | { stop?: () => void | Promise<void> }>;
 };
 
-export type OPluginServiceHealth = {
+export type AurotronePluginServiceHealth = {
   reportFailure: (error: unknown) => void;
   clearFailure: () => void;
 };
 
-export type OPluginServiceContext = {
-  config: OConfig;
+export type AurotronePluginServiceContext = {
+  config: AurotroneConfig;
   workspaceDir?: string;
   stateDir: string;
   logger: PluginLogger;
-  serviceHealth?: OPluginServiceHealth;
+  serviceHealth?: AurotronePluginServiceHealth;
   catalogExports?: import("./service-catalog-exports.js").PluginServiceCatalogExports;
   scheduler?: PluginServiceSchedulerV1;
   controlUiIngress?: import("./gateway-ingress.types.js").GatewayControlUiIngressFactoryV2;
@@ -366,7 +366,7 @@ export type OPluginServiceContext = {
       "scopes"
     > & { assertCurrent?: () => void },
   ) => ReturnType<import("./runtime/types.js").PluginRuntime["nodes"]["openDuplex"]>;
-  gatewayEvents?: import("./gateway-events.js").OPluginGatewayEvents;
+  gatewayEvents?: import("./gateway-events.js").AurotronePluginGatewayEvents;
   startupTrace?: {
     detail?: (name: string, metrics: ReadonlyArray<readonly [string, number | string]>) => void;
     measure: <T>(name: string, run: () => T | Promise<T>) => Promise<T>;
@@ -411,30 +411,30 @@ export type OPluginServiceContext = {
   };
 };
 
-export type OPluginService = {
+export type AurotronePluginService = {
   apiVersion?: 1;
   id: string;
   validateCronEventOptions?: (options: Readonly<Record<string, unknown>>) => undefined;
   catalogExports?: { allowlistPath: readonly string[] };
   reload?: { configPrefixes: readonly string[] };
-  start: (ctx: OPluginServiceContext) => void | Promise<void>;
-  stop?: (ctx: OPluginServiceContext) => void | Promise<void>;
+  start: (ctx: AurotronePluginServiceContext) => void | Promise<void>;
+  stop?: (ctx: AurotronePluginServiceContext) => void | Promise<void>;
 };
 
-export type OPluginServiceContextV2 = OPluginServiceContext & {
+export type AurotronePluginServiceContextV2 = AurotronePluginServiceContext & {
   scheduler: PluginServiceSchedulerV1;
 };
 
-export type OPluginServiceV2 = Omit<
-  OPluginService,
+export type AurotronePluginServiceV2 = Omit<
+  AurotronePluginService,
   "apiVersion" | "start" | "stop"
 > & {
   apiVersion: 2;
-  start: (ctx: OPluginServiceContextV2) => void | Promise<void>;
-  stop?: (ctx: OPluginServiceContextV2) => void | Promise<void>;
+  start: (ctx: AurotronePluginServiceContextV2) => void | Promise<void>;
+  stop?: (ctx: AurotronePluginServiceContextV2) => void | Promise<void>;
 };
 
-export type OPluginChannelRegistration<
+export type AurotronePluginChannelRegistration<
   Plugin extends import("../channels/plugins/types.plugin.js").AnyChannelPlugin =
     import("../channels/plugins/types.plugin.js").ChannelPlugin,
 > = {
@@ -455,15 +455,15 @@ export type {
   PluginServiceSessionWorkContextV1,
 } from "./service-session-work.types.js";
 
-export type OPluginServiceContextV3 = OPluginServiceContextV2 & {
+export type AurotronePluginServiceContextV3 = AurotronePluginServiceContextV2 & {
   sessionWork: import("./service-session-work.types.js").PluginServiceSessionWorkV1;
 };
 
-export type OPluginServiceV3 = Omit<
-  OPluginService,
+export type AurotronePluginServiceV3 = Omit<
+  AurotronePluginService,
   "apiVersion" | "start" | "stop"
 > & {
   apiVersion: 3;
-  start: (ctx: OPluginServiceContextV3) => void | Promise<void>;
-  stop?: (ctx: OPluginServiceContextV3) => void | Promise<void>;
+  start: (ctx: AurotronePluginServiceContextV3) => void | Promise<void>;
+  stop?: (ctx: AurotronePluginServiceContextV3) => void | Promise<void>;
 };

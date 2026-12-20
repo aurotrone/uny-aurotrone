@@ -19,7 +19,7 @@ vi.mock("./canvas-widget-mount.tsx", async () => {
       if (modules.canvasError) {
         throw new Error("Synthetic widget renderer failed");
       }
-      return document.createElement("o-canvas-widget-view");
+      return document.createElement("aurotrone-canvas-widget-view");
     },
   };
 });
@@ -39,7 +39,7 @@ function mountWidget(kind: "canvas" | "mcp") {
         render: "url",
         sandbox: "scripts",
         viewId: "synthetic-widget",
-        url: "/__o__/canvas/documents/synthetic-widget/index.html",
+        url: "/__aurotrone__/canvas/documents/synthetic-widget/index.html",
         ...(kind === "mcp" ? { mcpApp: { viewId: "synthetic-app" } } : {}),
       }}
       surface="chat_message"
@@ -54,7 +54,7 @@ it.each(["canvas", "mcp"] as const)(
     const { container, unmount } = mountWidget(kind);
     const actionButton = () =>
       container.querySelector<HTMLButtonElement>('button[aria-label="Widget actions"]');
-    const host = kind === "canvas" ? "o-canvas-widget-view" : "mcp-app-view";
+    const host = kind === "canvas" ? "aurotrone-canvas-widget-view" : "mcp-app-view";
     try {
       const actions = actionButton();
       expect(actions).toMatchObject({ disabled: false });

@@ -3,10 +3,10 @@ import {
   createPluginSetupWizardStatus,
   createTestWizardPrompter,
   runSetupWizardConfigure,
-} from "o/plugin-sdk/plugin-test-runtime";
-import type { WizardPrompter } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { WizardPrompter } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../api.js";
+import type { AurotroneConfig } from "../api.js";
 import { tlonPlugin } from "./channel.js";
 import { tlonChannelConfigSchema } from "./config-schema.js";
 import { normalizeCompatibilityConfig } from "./doctor-contract.js";
@@ -20,7 +20,7 @@ const tlonTestPlugin = {
   setupWizard: tlonSetupWizard,
   config: tlonPlugin.config,
   setup: {
-    resolveAccountId: ({ accountId }: { cfg: OConfig; accountId?: string | null }) =>
+    resolveAccountId: ({ accountId }: { cfg: AurotroneConfig; accountId?: string | null }) =>
       accountId ?? "default",
   },
 };
@@ -35,7 +35,7 @@ const shipCredentials = {
   url: "https://urbit.example.com",
   code: "lidlut-tabwed-pillex-ridrup",
 };
-const configure = (prompter: WizardPrompter, cfg: OConfig = {}) =>
+const configure = (prompter: WizardPrompter, cfg: AurotroneConfig = {}) =>
   runSetupWizardConfigure({ configure: tlonConfigure, cfg, prompter, options: {} });
 function promptText(answers: Record<string, string>) {
   return vi.fn(async ({ message }: { message: string }) => {

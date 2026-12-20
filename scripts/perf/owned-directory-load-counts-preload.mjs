@@ -26,7 +26,7 @@ if (isMainThread && output) {
     }
   };
   const snapshots = [];
-  const database = (value) => typeof value === "string" && value.endsWith("o-agent.sqlite");
+  const database = (value) => typeof value === "string" && value.endsWith("aurotrone-agent.sqlite");
   const statSync = fs.statSync;
   fs.statSync = function (...args) {
     counts.statSync++;
@@ -82,7 +82,7 @@ if (isMainThread && output) {
   };
   syncBuiltinESMExports();
   process.on("message", (message) => {
-    if (message?.channel === "o-gateway-bench-profile" && message.kind === "cpu-usage") {
+    if (message?.channel === "aurotrone-gateway-bench-profile" && message.kind === "cpu-usage") {
       snapshots.push({ atMs: performance.now(), ...counts });
       fs.writeFileSync(
         output,

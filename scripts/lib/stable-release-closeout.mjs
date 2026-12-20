@@ -105,7 +105,7 @@ function readVerifiedAssetNames(assets) {
 }
 
 export function requiresLinuxUpdaterObservation({ release, existingManifest }) {
-  return ["latest.json", `O-${release.tagName?.slice(1)}-linux.json`].some((name) => {
+  return ["latest.json", `Aurotrone-${release.tagName?.slice(1)}-linux.json`].some((name) => {
     const selectors = readReleaseAssets(release).filter((asset) => asset.name === name);
     const recorded = existingManifest?.githubReleaseAssets?.find((asset) => asset.name === name);
     return (
@@ -137,8 +137,8 @@ function recordsEqual(actual, expected) {
 function isCloseoutEvidenceAsset(assetName, tag) {
   const releaseVersion = tag.slice(1);
   return (
-    assetName === `o-${releaseVersion}-stable-main-closeout.json` ||
-    assetName === `o-${releaseVersion}-stable-main-closeout.json.sha256`
+    assetName === `aurotrone-${releaseVersion}-stable-main-closeout.json` ||
+    assetName === `aurotrone-${releaseVersion}-stable-main-closeout.json.sha256`
   );
 }
 
@@ -211,32 +211,32 @@ export function verifyStableMainCloseout(params) {
 
   const macAssetVersion = version;
   const universalMacAssets = [
-    `O-${macAssetVersion}.zip`,
-    `O-${macAssetVersion}.dmg`,
-    `O-${macAssetVersion}.dSYM.zip`,
+    `Aurotrone-${macAssetVersion}.zip`,
+    `Aurotrone-${macAssetVersion}.dmg`,
+    `Aurotrone-${macAssetVersion}.dSYM.zip`,
   ];
   const thinMacVariants = requiresThinMacArtifacts(params.tag) ? ["arm64", "x86_64"] : [];
   const expectedMacAssets = [
     ...universalMacAssets,
     ...thinMacVariants.flatMap((arch) => [
-      `O-${macAssetVersion}-${arch}.zip`,
-      `O-${macAssetVersion}-${arch}.dmg`,
-      `O-${macAssetVersion}-${arch}.dSYM.zip`,
+      `Aurotrone-${macAssetVersion}-${arch}.zip`,
+      `Aurotrone-${macAssetVersion}-${arch}.dmg`,
+      `Aurotrone-${macAssetVersion}-${arch}.dSYM.zip`,
     ]),
   ];
   const platformAssets = {
     macos: expectedMacAssets,
-    android: ["O-Android-SHA256SUMS.txt", "O-Android.apk"],
+    android: ["Aurotrone-Android-SHA256SUMS.txt", "Aurotrone-Android.apk"],
     windows: [
-      "OCompanion-SHA256SUMS.txt",
-      "OCompanion-Setup-arm64.exe",
-      "OCompanion-Setup-x64.exe",
+      "AurotroneCompanion-SHA256SUMS.txt",
+      "AurotroneCompanion-Setup-arm64.exe",
+      "AurotroneCompanion-Setup-x64.exe",
     ],
   };
   const allowedLateAssets = new Set([
     ...Object.values(platformAssets).flat(),
-    `O-${tagVersion}-amd64.AppImage`,
-    `O-${tagVersion}-amd64.deb`,
+    `Aurotrone-${tagVersion}-amd64.AppImage`,
+    `Aurotrone-${tagVersion}-amd64.deb`,
     "SHA256SUMS.linux-app.txt",
     "latest.json",
   ]);
@@ -288,7 +288,7 @@ export function verifyStableMainCloseout(params) {
         "New or changed Linux updater selector requires a validated observation bound to this carrier and asset digest.",
       );
     }
-    const immutableName = `O-${tagVersion}-linux.json`;
+    const immutableName = `Aurotrone-${tagVersion}-linux.json`;
     const immutable = observedAssets.filter((asset) => asset.name === immutableName);
     if (immutable.length > 0) {
       const verified =
@@ -352,7 +352,7 @@ export function verifyStableMainCloseout(params) {
     ...thinMacVariants.map((arch) => ({
       name: `main appcast-${arch}.xml`,
       content: feed(`${arch === "arm64" ? "Arm64" : "X86_64"}Appcast`),
-      asset: `O-${macAssetVersion}-${arch}.zip`,
+      asset: `Aurotrone-${macAssetVersion}-${arch}.zip`,
     })),
   ];
   const appcastWithdrawnAtCloseout = existingManifest?.appcast === "withdrawn";

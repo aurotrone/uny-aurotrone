@@ -18,7 +18,7 @@ import {
   retryNpmRegistryProvenanceRead,
   verifyAttestedReleasePublishWorkflow,
   verifyNpmProvenanceAttestation,
-} from "../scripts/o-npm-postpublish-verify.ts";
+} from "../scripts/aurotrone-npm-postpublish-verify.ts";
 import {
   rewriteRootRuntimeImportsToStableAliases,
   writeStableRootRuntimeAliases,
@@ -32,7 +32,7 @@ import { createScriptTestHarness } from "./scripts/test-helpers.js";
 
 const { createTempDir } = createScriptTestHarness();
 const makeInstalledPackageRoot = (manifest?: unknown) => {
-  const root = createTempDir("o-postpublish-");
+  const root = createTempDir("aurotrone-postpublish-");
   if (manifest !== undefined) {
     writePackageFile(root, "package.json", manifest);
   }
@@ -63,7 +63,7 @@ function probeVerifier(packageRoot: string, exportName: string, timeout = 3000) 
       "./scripts/tsx.mjs",
       "--input-type=module",
       "-e",
-      `import { ${exportName} as verify } from "./scripts/o-npm-postpublish-verify.ts"; console.log(JSON.stringify(verify(process.argv[1]))); process.exit(0);`,
+      `import { ${exportName} as verify } from "./scripts/aurotrone-npm-postpublish-verify.ts"; console.log(JSON.stringify(verify(process.argv[1]))); process.exit(0);`,
       packageRoot,
     ],
     { encoding: "utf8", timeout },
@@ -73,7 +73,7 @@ function probeVerifier(packageRoot: string, exportName: string, timeout = 3000) 
 }
 
 it("keeps trusted release verification independent from target app dependencies", () => {
-  const source = fs.readFileSync("scripts/o-npm-postpublish-verify.ts", "utf8");
+  const source = fs.readFileSync("scripts/aurotrone-npm-postpublish-verify.ts", "utf8");
 
   expect(source).toContain('from "./lib/error-format.mts"');
   expect(source).not.toContain('from "../src/infra/errors.ts"');
@@ -107,7 +107,7 @@ const buildProvenancePayload = (
 ) => {
   const workflow = {
     repository: "https://github.com/aurotrone/aurotrone",
-    path: ".github/workflows/o-npm-release.yml",
+    path: ".github/workflows/aurotrone-npm-release.yml",
     ref: workflowRef,
   };
   const dependency = {
@@ -142,7 +142,7 @@ const attestationsFor = (payload: unknown) => [
 
 const releaseIdentity = (ref: string) => ({
   certificateIssuer: "https://token.actions.githubusercontent.com",
-  certificateIdentityURI: `https://github.com/aurotrone/aurotrone/.github/workflows/o-npm-release.yml@${ref}`,
+  certificateIdentityURI: `https://github.com/aurotrone/aurotrone/.github/workflows/aurotrone-npm-release.yml@${ref}`,
 });
 const makeBundleVerifier = () =>
   vi.fn<NonNullable<ProvenanceOptions["verifyBundle"]>>(async () => undefined);
@@ -164,16 +164,16 @@ it.each<[() => Response, { maxBodyBytes?: number; timeoutMs: number }, string]>(
   [
     () => new Response("x".repeat(65), { headers: { "content-length": "65" } }),
     { maxBodyBytes: 64, timeoutMs: 1234 },
-    "npm registry https://registry.example/o response body exceeded 64 bytes",
+    "npm registry https://registry.example/aurotrone response body exceeded 64 bytes",
   ],
   [
     () => new Response(new ReadableStream<Uint8Array>({ start() {} })),
     { timeoutMs: 5 },
-    "npm registry request timed out after 5ms: https://registry.example/o",
+    "npm registry request timed out after 5ms: https://registry.example/aurotrone",
   ],
 ])("bounds registry response reading %#", async (response, options, error) => {
   await expect(
-    fetchRegistryJson("https://registry.example/o", {
+    fetchRegistryJson("https://registry.example/aurotrone", {
       fetchImpl: async () => response(),
       ...options,
     }),
@@ -196,7 +196,7 @@ it.each(["", "private-user:private-token@"])(
         join(process.cwd(), "scripts/tsx.mjs"),
         "--import",
         preload,
-        join(process.cwd(), "scripts/o-npm-postpublish-verify.ts"),
+        join(process.cwd(), "scripts/aurotrone-npm-postpublish-verify.ts"),
         version,
       ],
       {
@@ -207,7 +207,7 @@ it.each(["", "private-user:private-token@"])(
       },
     );
     expect([result.error, result.status], result.stderr).toEqual([undefined, 1]);
-    expect(result.stderr).toContain("https://network.example/o/2026.3.23");
+    expect(result.stderr).toContain("https://network.example/aurotrone/2026.3.23");
     expect(result.stderr).toContain("registry connection rejected");
     expect(result.stderr).toContain("Caused by: certificate has expired");
     expect(result.stderr).not.toContain("private-user");
@@ -234,7 +234,7 @@ it("requires a trusted GitHub release identity for the exact SLSA provenance att
   await verifyProvenance({
     attestations: attestationsFor({
       ...provenancePayload,
-      subject: [{ name: "pkg:npm/o@2026.3.24", digest: {} }],
+      subject: [{ name: "pkg:npm/aurotrone@2026.3.24", digest: {} }],
     }),
   }).rejects.toThrow("does not match");
 });
@@ -318,8 +318,8 @@ it("rejects a matching provenance payload when Sigstore cannot verify its bundle
 it("retries incomplete or briefly stale provenance while npm publish propagates", async () => {
   const delays: number[] = [];
   const failures = [
-    "npm registry metadata is incomplete for o@2026.3.23.",
-    "npm registry provenance metadata is incomplete for o@2026.3.23.",
+    "npm registry metadata is incomplete for aurotrone@2026.3.23.",
+    "npm registry provenance metadata is incomplete for aurotrone@2026.3.23.",
   ];
   const read = vi
     .fn<() => Promise<string>>()
@@ -449,7 +449,7 @@ it("verifies the published bundled inventory instead of the checker checkout", (
     packageRoot,
     "dist/postinstall-inventory.json",
     publishedExtensionIds.flatMap((id) => [
-      `dist/extensions/${id}/o.plugin.json`,
+      `dist/extensions/${id}/aurotrone.plugin.json`,
       `dist/extensions/${id}/package.json`,
     ]),
   );
@@ -460,7 +460,7 @@ it("verifies the published bundled inventory instead of the checker checkout", (
     expect.arrayContaining(
       publishedExtensionIds.flatMap((id) => [
         `installed bundled extension manifest missing: ${join(packageRoot, "dist/extensions", id, "package.json")}.`,
-        `installed bundled plugin artifact missing: dist/extensions/${id}/o.plugin.json.`,
+        `installed bundled plugin artifact missing: dist/extensions/${id}/aurotrone.plugin.json.`,
       ]),
     ),
   );
@@ -475,10 +475,10 @@ it("checks installed bundled files against the published inventory", () => {
     "dist/extensions/historical/package.json",
   ]);
   writePackageFile(packageRoot, "dist/extensions/historical/package.json", {});
-  writePackageFile(packageRoot, "dist/extensions/historical/o.plugin.json", {});
+  writePackageFile(packageRoot, "dist/extensions/historical/aurotrone.plugin.json", {});
 
   expect(collectInstalledBundledExtensionManifestErrors(packageRoot)).toContain(
-    "installed bundled plugin artifact omitted from dist inventory: dist/extensions/historical/o.plugin.json.",
+    "installed bundled plugin artifact omitted from dist inventory: dist/extensions/historical/aurotrone.plugin.json.",
   );
 });
 
@@ -522,7 +522,7 @@ it.each([
 it("wraps the Windows installed npm shim without Node shell argv", () => {
   expect(
     resolveInstalledBinaryCommandInvocation(
-      "C:/o prefix",
+      "C:/aurotrone prefix",
       ["agent", "--message", "hello world"],
       {
         comSpec: "C:\\Windows\\System32\\cmd.exe",
@@ -531,7 +531,7 @@ it("wraps the Windows installed npm shim without Node shell argv", () => {
     ),
   ).toEqual({
     command: "C:\\Windows\\System32\\cmd.exe",
-    args: ["/d", "/s", "/c", '""C:\\aurotrone prefix\\o.cmd" agent --message "hello world""'],
+    args: ["/d", "/s", "/c", '""C:\\aurotrone prefix\\aurotrone.cmd" agent --message "hello world""'],
     windowsVerbatimArguments: true,
   });
 });

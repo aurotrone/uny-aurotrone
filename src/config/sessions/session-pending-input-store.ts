@@ -3,10 +3,10 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { observeDiagnosticsTimelinePhases } from "../../infra/diagnostics-timeline.js";
 import { throwSqliteLifecycleErrors } from "../../infra/sqlite-lifecycle-errors.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../infra/sqlite-worker-contract.js";
-import { registerOAgentDatabaseAsyncResource } from "../../state/o-agent-db-resources.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
 import type { SessionAccessScope } from "./session-accessor.sqlite-contract.js";
 import { withSessionEntryWorker } from "./session-accessor.sqlite-replacement-worker.js";
 import {
@@ -90,7 +90,7 @@ export async function preparePendingInputStore(
   assertCurrent();
   const options = {
     ...toDatabaseOptions(resolved),
-    path: resolveOAgentSqlitePath(toDatabaseOptions(resolved)),
+    path: resolveAurotroneAgentSqlitePath(toDatabaseOptions(resolved)),
   };
   if (
     inputActor &&
@@ -122,7 +122,7 @@ export async function preparePendingInputStore(
     await drain();
     throwSqliteLifecycleErrors([...failures], "Pending input settlement failed");
   };
-  const unregister = registerOAgentDatabaseAsyncResource({
+  const unregister = registerAurotroneAgentDatabaseAsyncResource({
     agentId: options.agentId ?? resolved.agentId,
     path: options.path,
     revoke() {
@@ -165,7 +165,7 @@ export async function preparePendingInputStore(
           guard(stage, facts as PendingInputCustodyGrant | undefined);
         },
         writeTransaction: (operationLabel, _owner, run) =>
-          runOAgentWriteTransaction(run, options, { operationLabel }),
+          runAurotroneAgentWriteTransaction(run, options, { operationLabel }),
       },
       () => {},
     );
@@ -184,7 +184,7 @@ export async function preparePendingInputStore(
     async withAdmission<T>(operation: () => Promise<T>, reentrant: boolean): Promise<T> {
       let entered = false;
       const run = () =>
-        runOAgentWriteAdmission(
+        runAurotroneAgentWriteAdmission(
           options,
           () => {
             entered = true;

@@ -1,16 +1,16 @@
-import { createLazyRuntimeSurface } from "o/plugin-sdk/lazy-runtime";
+import { createLazyRuntimeSurface } from "aurotrone/plugin-sdk/lazy-runtime";
 import type {
   RealtimeVoiceBridge,
   RealtimeVoiceBridgeCreateRequest,
   RealtimeVoiceProviderPlugin,
-} from "o/plugin-sdk/realtime-voice";
-import { createRealtimeVoiceAudioQueue } from "o/plugin-sdk/realtime-voice-audio-queue";
-import { createLazyRealtimeVoiceBridgeLifecycle } from "o/plugin-sdk/realtime-voice-provider";
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import { createRealtimeVoiceAudioQueue } from "aurotrone/plugin-sdk/realtime-voice-audio-queue";
+import { createLazyRealtimeVoiceBridgeLifecycle } from "aurotrone/plugin-sdk/realtime-voice-provider";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveGoogleEnvApiKey } from "./gemini-auth.js";
 import {
   GOOGLE_REALTIME_VOICE_METADATA,

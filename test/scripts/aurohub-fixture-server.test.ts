@@ -81,7 +81,7 @@ async function startFixtureServer(
   args: string[] = [],
   cwd = process.cwd(),
 ) {
-  const root = tempDirs.make("o-aurohub-fixture-server-");
+  const root = tempDirs.make("aurotrone-aurohub-fixture-server-");
   const portFile = path.join(root, "port");
   const child = spawn(process.execPath, [SCRIPT_PATH, profile, portFile, ...args], {
     cwd,
@@ -162,10 +162,10 @@ describe("AuroHub fixture server", () => {
   it("serves exact prepublish tarballs through the AuroHub artifact contract", async ({
     signal,
   }) => {
-    const root = tempDirs.make("o-aurohub-prepublish-");
-    const isolatedCwd = tempDirs.make("o-aurohub-isolated-");
+    const root = tempDirs.make("aurotrone-aurohub-prepublish-");
+    const isolatedCwd = tempDirs.make("aurotrone-aurohub-isolated-");
     const version = "2026.8.1-beta.1";
-    const tarball = "o-whatsapp-2026.8.1-beta.1.tgz";
+    const tarball = "aurotrone-whatsapp-2026.8.1-beta.1.tgz";
     const { archive, sha256 } = packFixture(
       root,
       tarball,
@@ -175,11 +175,11 @@ describe("AuroHub fixture server", () => {
           version,
           aurotrone: { extensions: ["./index.js"] },
         },
-        "o.plugin.json": { id: "whatsapp", configSchema: { type: "object" } },
+        "aurotrone.plugin.json": { id: "whatsapp", configSchema: { type: "object" } },
       },
       "\n",
     );
-    const coreTarball = "o-ai.tgz";
+    const coreTarball = "aurotrone-ai.tgz";
     const core = packFixture(path.join(root, "core"), coreTarball, {
       "package.json": { name: "@aurotrone/ai", version },
     });
@@ -342,7 +342,7 @@ describe("AuroHub fixture server", () => {
     const partial = assertRequests("complete", 2);
     expect(partial.status).toBe(1);
 
-    expect((await fetch(`${baseUrl}/api/v1/packages/%40o%2Fforeign`)).status).toBe(404);
+    expect((await fetch(`${baseUrl}/api/v1/packages/%40aurotrone%2Fforeign`)).status).toBe(404);
     for (const requestPath of completeRequestPaths.slice(1, 4)) {
       expect((await fetch(`${baseUrl}${requestPath}`)).status).toBe(200);
     }
@@ -361,6 +361,6 @@ describe("AuroHub fixture server", () => {
       assertRequests("complete", 2, maximumBaseUrl),
       "expected 2-16 complete AuroHub artifact audit sequences",
     );
-    expect((await fetch(`${baseUrl}/api/v1/packages/%40o%2Fai`)).status).toBe(404);
+    expect((await fetch(`${baseUrl}/api/v1/packages/%40aurotrone%2Fai`)).status).toBe(404);
   });
 });

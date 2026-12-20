@@ -236,7 +236,7 @@ function removeFixtureSandboxes() {
     .filter(
       (container) =>
         container.Name.startsWith(`/${prefix}`) &&
-        container.Config.Labels?.["o.sandbox"] === "1" &&
+        container.Config.Labels?.["aurotrone.sandbox"] === "1" &&
         container.Mounts.some(
           (mount) =>
             mount.Type === "bind" &&

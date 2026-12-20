@@ -30,7 +30,7 @@ suite.define(() => {
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, foregroundKey));
         await page.locator(".agent-chat__composer-combobox textarea:visible").waitFor();
         await page.keyboard.press("Meta+K");
-        const palette = page.locator("o-command-palette");
+        const palette = page.locator("aurotrone-command-palette");
         const input = palette.locator(".cmd-palette__input");
         await palette.getByRole("tab", { name: "Compose", exact: true }).click();
         const footer = palette.locator(".agent-chat__composer-footer");
@@ -164,7 +164,7 @@ suite.define(() => {
           if (held) {
             await held.request;
           } else {
-            await page.locator("o-command-palette .cmd-palette__input").waitFor();
+            await page.locator("aurotrone-command-palette .cmd-palette__input").waitFor();
           }
           const prompt = "Summarize this";
           await input.fill(prompt);

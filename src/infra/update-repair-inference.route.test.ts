@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { testing as cliBackendsTesting } from "../agents/cli-backends.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyPluginSetupRegistry } from "../plugins/setup-registry.test-support.js";
 import { resolveSystemAgentConfiguredRouteFromConfig } from "../system-agent/inference-route.js";
 import { selectUpdateRepairInference } from "./update-repair-inference.js";
@@ -27,7 +27,7 @@ vi.mock("../agents/model-auth.js", () => ({
 }));
 vi.mock("../system-agent/setup-inference-turn.js", () => ({ runSetupInferenceTurn: probe }));
 
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: {
     defaults: { systemAgent: { agentId: "owner" } },
     entries: {

@@ -24,7 +24,7 @@ export async function withMcpBrowser(
   profileName = "mcp-contract-proof",
   sitePerProcess = true,
 ) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-mcp-contract-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-mcp-contract-"));
   onTestFinished(() => fs.rm(root, { recursive: true, force: true }));
   const port = await getFreePort();
   const profile = {

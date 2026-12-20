@@ -6,7 +6,7 @@ metadata:
   sources:
     - uri: https://github.com/aurotrone/aurotrone/blob/9c5f392d785f50fc141dab61e8f559467ec1ed66/extensions/xiaomi/index.ts#L45-L58
       revision: 9c5f392d785f50fc141dab61e8f559467ec1ed66
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [xiaomi, xiaomi-token-plan]
   runtimes: [embedded]

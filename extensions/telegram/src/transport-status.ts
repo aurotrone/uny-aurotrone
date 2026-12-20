@@ -1,8 +1,8 @@
-import type { ChannelAccountSnapshot } from "o/plugin-sdk/channel-contract";
+import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
 import {
   channelReadyPatch,
   createTransportActivityStatusPatch,
-} from "o/plugin-sdk/gateway-runtime";
+} from "aurotrone/plugin-sdk/gateway-runtime";
 
 type TelegramStatusSink = (patch: Omit<ChannelAccountSnapshot, "accountId">) => void;
 

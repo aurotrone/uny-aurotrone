@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { assertNoSymlinkParents } from "o/plugin-sdk/security-runtime";
+import { assertNoSymlinkParents } from "aurotrone/plugin-sdk/security-runtime";
 
 export type MantisDirectoryOwnership = {
   parentDevice: bigint;

@@ -1,8 +1,8 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
-import ai.o.wear.shared.WearProxyCapability
-import ai.o.wear.shared.WearRealtimeTalkSnapshot
-import ai.o.wear.shared.WearRpcMethod
+import ai.aurotrone.wear.shared.WearProxyCapability
+import ai.aurotrone.wear.shared.WearRealtimeTalkSnapshot
+import ai.aurotrone.wear.shared.WearRpcMethod
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement

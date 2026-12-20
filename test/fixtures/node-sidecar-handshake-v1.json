@@ -26,7 +26,7 @@
     "protocolMinor": 0,
     "peer": {
       "role": "runtime",
-      "name": "o-node",
+      "name": "aurotrone-node",
       "version": "1.0.0",
       "artifactIdentity": "sha256:test-only"
     },

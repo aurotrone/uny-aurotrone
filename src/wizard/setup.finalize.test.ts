@@ -5,7 +5,7 @@ import { createWizardPrompter as buildWizardPrompter } from "../../test/helpers/
 import { PreparedModelCatalogConfigReplacedError } from "../agents/prepared-model-catalog.errors.js";
 import type * as AuthChoiceModelCheck from "../commands/auth-choice.model-check.js";
 import { requestOnboardingWelcome } from "../commands/onboard-welcome.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import * as programArgs from "../daemon/program-args.js";
 import * as runtimePaths from "../daemon/runtime-paths.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -235,7 +235,7 @@ function createServiceSetupArgs(
   };
 }
 
-function createSearchConfig(provider = "firecrawl"): OConfig {
+function createSearchConfig(provider = "firecrawl"): AurotroneConfig {
   return { tools: { web: { search: { provider, enabled: true } } } };
 }
 
@@ -310,7 +310,7 @@ describe("finalizeSetupWizard", () => {
 
     expect(rpc).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
-        method: "o.setup.welcome",
+        method: "aurotrone.setup.welcome",
         scopes: ["operator.admin"],
         localPortOverride: 18789,
       }),
@@ -350,7 +350,7 @@ describe("finalizeSetupWizard", () => {
     expect(stop).toHaveBeenCalledOnce();
     expectNoteContains(prompter, "Web UI: http://127.0.0.1:18789", "Control UI");
     expect(prompter.outro).toHaveBeenCalledWith(
-      "Onboarding complete. Use the dashboard link above to control O.",
+      "Onboarding complete. Use the dashboard link above to control Aurotrone.",
     );
     expect(runTui).toHaveBeenCalledOnce();
     expect(vi.mocked(prompter.outro).mock.invocationCallOrder[0]).toBeLessThan(
@@ -419,7 +419,7 @@ describe("finalizeSetupWizard", () => {
       documentUrl: "https://127.0.0.1:19876/dashboard/",
       tlsConfig,
     });
-    const nextConfig: OConfig = {
+    const nextConfig: AurotroneConfig = {
       gateway: {
         port: 18789,
         bind: "loopback",
@@ -545,7 +545,7 @@ describe("finalizeSetupWizard", () => {
         defaults: { model: "openai/gpt-5.4-nano" },
         entries: { main: { agentDir: "/tmp/custom-agent" } },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     await finalizeSetupWizard(createFinalizeArgs("quickstart", { prompter, nextConfig }));
 
@@ -719,7 +719,7 @@ describe("finalizeSetupWizard", () => {
     });
     const resolveArguments = vi
       .spyOn(programArgs, "resolveGatewayProgramArguments")
-      .mockResolvedValue({ programArguments: [process.execPath, "/app/o.mjs", "gateway"] });
+      .mockResolvedValue({ programArguments: [process.execPath, "/app/aurotrone.mjs", "gateway"] });
     buildGatewayInstallPlan.mockImplementationOnce(realPlan);
     const prompter = buildWizardPrompter();
     try {
@@ -1110,7 +1110,7 @@ describe("finalizeSetupWizard", () => {
           "/usr/bin/node",
           "--max-old-space-size=24576",
           "--require=/tmp/service-preload.js",
-          "/usr/local/bin/o",
+          "/usr/local/bin/aurotrone",
           "gateway",
         ],
         environment: { NODE_OPTIONS: "--max-heap-size=32768", UNRELATED: "not-persisted" },
@@ -1164,7 +1164,7 @@ describe("finalizeSetupWizard", () => {
       runExec.mockResolvedValue(createRuntimeProbeResult("1.4.4"));
       gatewayServiceIsLoaded.mockResolvedValue(true);
       gatewayServiceReadCommand.mockResolvedValue({
-        programArguments: [recordedPath, "/app/o.mjs", "gateway"],
+        programArguments: [recordedPath, "/app/aurotrone.mjs", "gateway"],
       });
       const prompter = buildWizardPrompter();
       const selectRuntime = vi

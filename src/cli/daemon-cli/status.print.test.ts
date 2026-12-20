@@ -80,9 +80,9 @@ vi.mock("../../daemon/restart-logs.js", () => ({
     stderrPath: "/tmp/gateway.err.log",
   }),
   resolveGatewaySupervisorLogPaths: () => ({
-    logDir: "/Users/test/Library/Logs/o",
-    stdoutPath: "/Users/test/Library/Logs/o/gateway.log",
-    stderrPath: "/Users/test/Library/Logs/o/gateway.err.log",
+    logDir: "/Users/test/Library/Logs/aurotrone",
+    stdoutPath: "/Users/test/Library/Logs/aurotrone/gateway.log",
+    stderrPath: "/Users/test/Library/Logs/aurotrone/gateway.err.log",
   }),
   resolveGatewayRestartLogPath: () => "/tmp/gateway-restart.log",
 }));
@@ -439,10 +439,10 @@ describe("printDaemonStatus", () => {
         printDaemonStatus({
           service: {
             label: "systemd",
-            runtime: { status: "running", systemd: { scope, unit: "o.service" } },
+            runtime: { status: "running", systemd: { scope, unit: "aurotrone.service" } },
             command: {
               programArguments: ["node"],
-              sourcePath: `${scope === "user" ? "/home/test/.config/systemd/user" : "/etc/systemd/system"}/o.service`,
+              sourcePath: `${scope === "user" ? "/home/test/.config/systemd/user" : "/etc/systemd/system"}/aurotrone.service`,
               reloadPending: true,
             },
           },
@@ -455,14 +455,14 @@ describe("printDaemonStatus", () => {
       expect(lines[serviceFileIndex + 1]).toBe(
         `Systemd reload: pending (run ${command} daemon-reload)`,
       );
-      expectMockLineContains(runtime.error, `Logs: journalctl --${scope} -u o.service`);
+      expectMockLineContains(runtime.error, `Logs: journalctl --${scope} -u aurotrone.service`);
     },
   );
 
   it.skipIf(process.platform !== "win32")(
     "shortens real Windows home casing aliases in human status",
     async () => {
-      await withTestDir({ prefix: "o-home-display-" }, async (home) => {
+      await withTestDir({ prefix: "aurotrone-home-display-" }, async (home) => {
         const logFile = path.join(home, "logs", "gateway.log");
         await fs.promises.mkdir(path.dirname(logFile), { recursive: true });
         await fs.promises.writeFile(logFile, "ready", "utf8");
@@ -552,8 +552,8 @@ describe("printDaemonStatus", () => {
 
   it("reports non-lifecycle launchd jobs without warnings or restart attribution", () => {
     const job = {
-      label: "ai.o.test.w15.other",
-      program: "/tmp/o-test/other.sh",
+      label: "ai.aurotrone.test.w15.other",
+      program: "/tmp/aurotrone-test/other.sh",
       keepAlive: false,
       gatewayActions: [],
       safeToRemove: false,
@@ -580,19 +580,19 @@ describe("printDaemonStatus", () => {
       serviceState: {
         staleUpdateLaunchdJobs: [
           {
-            label: "ai.o.update.2026.5.12",
+            label: "ai.aurotrone.update.2026.5.12",
             lastExitStatus: 127,
           },
           {
-            label: "ai.o.manual-update.1717168800",
+            label: "ai.aurotrone.manual-update.1717168800",
             lastExitStatus: 0,
           },
         ],
       },
       expected: [
         "Stale Aurotrone updater launchd job(s) detected.",
-        "ai.o.update.2026.5.12",
-        "ai.o.manual-update.1717168800",
+        "ai.aurotrone.update.2026.5.12",
+        "ai.aurotrone.manual-update.1717168800",
         "launchctl remove <label>",
         formatCliCommand("aurotrone gateway restart"),
       ],
@@ -641,7 +641,7 @@ describe("printDaemonStatus", () => {
     });
 
     expectMockLineContains(runtime.error, "Gateway port 18789 is not listening");
-    expectMockLineContains(runtime.error, "/Users/test/Library/Logs/o/gateway.log");
+    expectMockLineContains(runtime.error, "/Users/test/Library/Logs/aurotrone/gateway.log");
     expectMockLineContains(runtime.error, "Logs (stdout and stderr):");
     expect(output()).not.toContain("Warm-up:");
     expect(output()).toContain("Readiness is not confirmed");
@@ -657,13 +657,13 @@ describe("printDaemonStatus", () => {
         printDaemonStatus({
           service: {
             ...runningService,
-            command: { programArguments: ["node", "o.mjs", "gateway"], environment: {} },
+            command: { programArguments: ["node", "aurotrone.mjs", "gateway"], environment: {} },
           },
           gateway,
           port: emptyPort("free"),
         });
-        expect(output(runtime.error)).toContain("journalctl --user -u o-gateway.service");
-        expect(output(runtime.error)).not.toContain("o-gateway-isolated.service");
+        expect(output(runtime.error)).toContain("journalctl --user -u aurotrone-gateway.service");
+        expect(output(runtime.error)).not.toContain("aurotrone-gateway-isolated.service");
       }),
     );
   });
@@ -733,12 +733,12 @@ describe("printDaemonStatus", () => {
       service: runningService,
       config: {
         cli: {
-          path: "/tmp/o-cli/aurotrone.json",
+          path: "/tmp/aurotrone-cli/aurotrone.json",
           exists: true,
           valid: true,
         },
         daemon: {
-          path: "/tmp/o-daemon/aurotrone.json",
+          path: "/tmp/aurotrone-daemon/aurotrone.json",
           exists: true,
           valid: true,
           controlUi: { basePath: "/ui" },
@@ -792,7 +792,7 @@ describe("printDaemonStatus", () => {
           runtime.log,
           "Cleanup hint: launchctl bootout gui/$UID/com.example.aurotrone-gateway",
         );
-        expect(output()).not.toContain("ai.o.gateway");
+        expect(output()).not.toContain("ai.aurotrone.gateway");
         expect(output().includes("Recommendation: run a single gateway per machine")).toBe(!mode);
         expect(output().includes("If you need multiple gateways")).toBe(!mode);
       }),
@@ -1007,12 +1007,12 @@ describe("printDaemonStatus", () => {
   });
   it("does not warn about the service install when it matches the CLI version", () => {
     printDaemonStatus({
-      cli: { version: "2026.6.35", entrypoint: "/home/ops/.local/bin/o" },
+      cli: { version: "2026.6.35", entrypoint: "/home/ops/.local/bin/aurotrone" },
       service: {
         layout: {
           execStart:
-            "/usr/bin/node /home/ops/.local/lib/node_modules/o/dist/index.js gateway",
-          packageRoot: "/home/ops/.local/lib/node_modules/o",
+            "/usr/bin/node /home/ops/.local/lib/node_modules/aurotrone/dist/index.js gateway",
+          packageRoot: "/home/ops/.local/lib/node_modules/aurotrone",
           packageVersion: "2026.6.35",
         },
       },

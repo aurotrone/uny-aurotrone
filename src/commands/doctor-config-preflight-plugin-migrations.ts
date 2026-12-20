@@ -11,7 +11,7 @@ import { ConfigMutationConflictError } from "../config/mutation-conflict.js";
 import { resolveConfigPath } from "../config/paths.js";
 import { describeConfigSnapshotInputChange } from "../config/snapshot-inputs.js";
 import type { ConfigFileSnapshot } from "../config/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { validateConfigObjectRawWithPlugins } from "../config/validation.js";
 import { withConfigSourceLocks } from "../config/write-lock.js";
 import {
@@ -37,8 +37,8 @@ import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot
 import { normalizePluginPolicyId } from "../plugins/plugin-policy-id.js";
 import {
   withArtifactPreservingStateReads,
-  withOStateDatabaseReadSnapshot,
-} from "../state/o-state-db-readonly.js";
+  withAurotroneStateDatabaseReadSnapshot,
+} from "../state/aurotrone-state-db-readonly.js";
 import type { DoctorMaintenancePending } from "./doctor-maintenance-pending.js";
 import {
   inspectPluginMigrationAvailability,
@@ -50,7 +50,7 @@ const shouldDeferInstallation = (env: NodeJS.ProcessEnv) =>
   Boolean(resolveUpdateRehearsalRoot(env)) || shouldDeferConfiguredPluginInstallRepair(env);
 
 export async function checkDeferredPluginObligationsPending(params: {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   env: NodeJS.ProcessEnv;
 }): Promise<DoctorMaintenancePending> {
   const recorded = readDeferredPluginMigrations({
@@ -102,7 +102,7 @@ export function createDoctorPluginMigrationPreparation(params: {
       return;
     }
     deferred = await withArtifactPreservingStateReads(() =>
-      withOStateDatabaseReadSnapshot(
+      withAurotroneStateDatabaseReadSnapshot(
         async () => {
           expectedPending = structuredClone(readDeferredPluginMigrations({ env }));
           return readDeferredPluginMigrations({ env, includeDeferred: true });
@@ -264,7 +264,7 @@ export function createDoctorPluginMigrationPreparation(params: {
         deferredPluginMigrations: [...previousById.values()],
       };
     },
-    async migrate(config: OConfig) {
+    async migrate(config: AurotroneConfig) {
       const { autoMigrateLegacyPluginDoctorState } =
         await import("../infra/state-migrations.plugin-doctor.js");
       params.report(

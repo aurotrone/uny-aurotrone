@@ -12,7 +12,7 @@ import { closeMcpLoopbackServer } from "../../gateway/mcp-http.js";
 import { waitForDiagnosticEventsDrained } from "../../infra/diagnostic-events.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { registerSkillUsageTracking } from "../../skills/runtime/skill-usage.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import {
   createClaudeMcpCliBackend,
   testing as cliBackendsTesting,
@@ -53,7 +53,7 @@ it.each(["plain", "missing", "file URL", "@ reference"])(
       agentId: "main",
       provider: "claude-cli",
       workspaceDir,
-      cliToolAvailability: { native: [], Aurotrone: ["read", "write"] },
+      cliToolAvailability: { native: [], openAuro: ["read", "write"] },
       skillsSnapshot: snapshot,
       sessionKey: sessionTarget.sessionKey,
     });
@@ -114,7 +114,7 @@ it.each(["plain", "missing", "file URL", "@ reference"])(
     await waitForDiagnosticEventsDrained();
     await stop();
     const { DatabaseSync } = requireNodeSqlite();
-    using db = new DatabaseSync(resolveOStateSqlitePath(), { readOnly: true });
+    using db = new DatabaseSync(resolveAurotroneStateSqlitePath(), { readOnly: true });
     const rows = db
       .prepare("SELECT skill_name, use_count FROM skill_usage WHERE skill_file = ?")
       .all(skillFilePath);

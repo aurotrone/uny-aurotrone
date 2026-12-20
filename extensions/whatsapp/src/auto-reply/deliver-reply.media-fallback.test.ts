@@ -1,5 +1,5 @@
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { loadWebMedia } from "o/plugin-sdk/web-media";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { loadWebMedia } from "aurotrone/plugin-sdk/web-media";
 import { expect, it, vi } from "vitest";
 import { createTestWebInboundMessage } from "../inbound/test-message.test-helper.js";
 import {
@@ -8,8 +8,8 @@ import {
   type WhatsAppReplyTransportContext,
 } from "./deliver-reply.js";
 
-vi.mock("o/plugin-sdk/web-media", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/web-media")>()),
+vi.mock("aurotrone/plugin-sdk/web-media", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/web-media")>()),
   loadWebMedia: vi.fn(),
 }));
 

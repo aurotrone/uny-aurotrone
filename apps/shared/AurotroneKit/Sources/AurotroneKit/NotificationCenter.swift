@@ -1,7 +1,7 @@
 import Foundation
 import UserNotifications
 
-extension ONotificationPriority {
+extension AurotroneNotificationPriority {
     public var interruptionLevel: UNNotificationInterruptionLevel {
         switch self {
         case .passive: .passive

@@ -35,7 +35,7 @@ type SnapshotLifecycle = {
 };
 
 const snapshotFlights = resolveGlobalSingleton(
-  Symbol.for("o.sqliteSnapshotFlights"),
+  Symbol.for("aurotrone.sqliteSnapshotFlights"),
   () => ({
     unscoped: new Map<string, SnapshotFlight>(),
     scoped: new WeakMap<object, Map<string, SnapshotFlight>>(),

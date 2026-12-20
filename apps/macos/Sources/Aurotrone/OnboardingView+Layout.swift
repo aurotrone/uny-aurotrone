@@ -2,8 +2,8 @@ import AppKit
 import SwiftUI
 
 extension OnboardingView {
-    var heroIcon: GlowingOIcon {
-        GlowingOIcon(
+    var heroIcon: GlowingAurotroneIcon {
+        GlowingAurotroneIcon(
             size: 130,
             mood: self.mascotMood,
             accessory: self.mascotAccessory,
@@ -46,8 +46,8 @@ extension OnboardingView {
             minHeight: Self.minimumWindowHeight,
             maxHeight: .infinity)
         .background(Color(NSColor.windowBackgroundColor))
-        .sheet(isPresented: self.$showOID) {
-            OnboardingOIDView(model: self.AurotroneID)
+        .sheet(isPresented: self.$showAurotroneID) {
+            OnboardingAurotroneIDView(model: self.openAuroID)
         }
         .onAppear {
             self.onboardingDidAppear()
@@ -125,8 +125,8 @@ extension OnboardingView {
     }
 
     func resetGatewayBoundAIState() {
-        self.AurotroneID.cancel()
-        self.showOID = false
+        self.openAuroID.cancel()
+        self.showAurotroneID = false
         configuredGatewayProbe.invalidate()
         // The UI attempt belongs to one route, but its durable activation lease
         // must survive A -> B -> A while the old Gateway can still be mutating.

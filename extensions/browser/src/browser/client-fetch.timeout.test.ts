@@ -4,8 +4,8 @@ import "./client-fetch.auth.test-support.js";
 const fetchWithSsrFGuardMock = vi.hoisted(() => vi.fn());
 const browserControlUrl = "http://127.0.0.1:18791/ok";
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>();
   return {
     ...actual,
     fetchWithSsrFGuard: (...args: unknown[]) => fetchWithSsrFGuardMock(...args),

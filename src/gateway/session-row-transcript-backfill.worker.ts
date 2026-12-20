@@ -20,7 +20,7 @@ import { transcriptEventReadBytesSql } from "../config/sessions/session-transcri
 import { transcriptPredicateSql } from "../config/sessions/transcript-payload.js";
 import { executeSqliteQuerySync, executeSqliteQueryTakeFirstSync } from "../infra/kysely-sync.js";
 import { readSessionTranscriptTerminalModelFromTail } from "../sessions/transcript-terminal-model.js";
-import type { OAgentDatabase } from "../state/o-agent-db-contract.js";
+import type { AurotroneAgentDatabase } from "../state/aurotrone-agent-db-contract.js";
 import { projectSessionDisplayMessage } from "./session-display-projection.js";
 import type { SessionRowTranscriptReadParams } from "./session-row-transcript-backfill.types.js";
 import {
@@ -204,7 +204,7 @@ export function readSessionRowTranscriptFieldsInDatabase(
 }
 
 export function backfillSessionRowTranscriptFieldsInDatabase(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   params: SessionRowTranscriptReadParams,
 ): SessionRowTranscriptProjection | undefined {
   return readSessionRowTranscriptFieldsInDatabase(database, params, (fields, updatedAt) =>

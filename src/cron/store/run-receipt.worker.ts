@@ -4,8 +4,8 @@ import {
   ensureExecutionOwnerLifecycleBindingSchema,
 } from "../../audit/execution-owner-lifecycle-binding-store.js";
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
-import type { OStateDatabase } from "../../state/o-state-db-contract.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import { deleteStaleCronJobFamilyRows } from "./row-codec.js";
 import { markCronDeliveryStartedInDatabase } from "./run-receipt-delivery.js";
 import { CronRunReceiptRevisionError } from "./run-receipt-store.js";
@@ -14,10 +14,10 @@ import type { CronRuntimeWorkerOperations } from "./runtime-worker.types.js";
 import type { CronStateWorkerOperations } from "./worker-contract.js";
 
 export function bindCronRunReceiptExecutionInWorker(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: CronStateWorkerOperations["cron.bindReceiptExecution"]["input"],
 ): boolean {
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       if (!prepareCronRunReceiptWriteSchema(db).executionOwnerLifecycleBindings) {
         ensureExecutionOwnerLifecycleBindingSchema(db);
@@ -37,10 +37,10 @@ export function bindCronRunReceiptExecutionInWorker(
 }
 
 export function markCronDeliveryStartedInWorker(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: CronRuntimeWorkerOperations["cron.markDeliveryStarted"]["input"],
 ) {
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       if (input.storeKey !== input.handle.storeKey) {
         throw new CronRunReceiptRevisionError(input.handle.receiptId);
@@ -65,10 +65,10 @@ export function markCronDeliveryStartedInWorker(
 }
 
 export function removeStaleCronFamilyInWorker(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: CronRuntimeWorkerOperations["cron.removeStaleFamily"]["input"],
 ) {
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const removed = deleteStaleCronJobFamilyRows(db, input.storeKey, input.family);
       return { outcome: { removed } };

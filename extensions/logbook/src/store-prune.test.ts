@@ -11,8 +11,8 @@ import {
 } from "./test-fixtures.test-support.js";
 
 const reads = vi.hoisted(() => ({ queries: 0 }));
-vi.mock("o/plugin-sdk/sqlite-worker-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/sqlite-worker-runtime")>();
+vi.mock("aurotrone/plugin-sdk/sqlite-worker-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/sqlite-worker-runtime")>();
   return {
     ...actual,
     openNodeSqliteDatabase: (...args: Parameters<typeof actual.openNodeSqliteDatabase>) => {

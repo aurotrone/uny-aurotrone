@@ -24,7 +24,7 @@ function prepareSnapshot(
   options: Omit<Parameters<typeof prepareSecretsRuntimeSnapshot>[0], "config" | "env"> = {},
 ) {
   return prepareSecretsRuntimeSnapshot({
-    agentDirs: ["/tmp/o-agent-main"],
+    agentDirs: ["/tmp/aurotrone-agent-main"],
     loadAuthStore: () => ({ version: 1, profiles: {} }),
     ...options,
     config: asConfig(config),
@@ -51,7 +51,7 @@ function providerRequest(request: unknown) {
 
 describe("secrets runtime snapshot request secret refs", () => {
   it("refreshes the current roster without retaining removed agents or losing explicit stores", async () => {
-    const stateDir = tempDirs.make("o-refresh-roster-");
+    const stateDir = tempDirs.make("aurotrone-refresh-roster-");
     const explicitDir = path.join(stateDir, "explicit");
     const departingDir = path.join(stateDir, "agents", "departing", "agent");
     const config = asConfig({ agents: { entries: { main: {}, departing: {} } } });
@@ -101,7 +101,7 @@ describe("secrets runtime snapshot request secret refs", () => {
       loadAuthStoreWithProfiles({
         "custom:token": { type: "token", provider: "custom", token: "sk-live" },
       }),
-      "/tmp/o-agent-main",
+      "/tmp/aurotrone-agent-main",
     );
 
     useMissingProfileRef = true;
@@ -121,7 +121,7 @@ describe("secrets runtime snapshot request secret refs", () => {
   it.skipIf(process.platform === "win32")(
     "reuses preflighted exec SecretRef snapshots during active runtime refresh",
     async () => {
-      const root = tempDirs.make("o-runtime-exec-preflight-");
+      const root = tempDirs.make("aurotrone-runtime-exec-preflight-");
       const execLogPath = path.join(root, "exec-calls.log");
       const execScriptPath = path.join(root, "resolver.sh");
       await fs.writeFile(

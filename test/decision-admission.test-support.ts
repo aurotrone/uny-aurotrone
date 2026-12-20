@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { json } from "node:stream/consumers";
 import { resetPreparedModelRuntimeSnapshotsForTest } from "../src/agents/prepared-model-runtime.test-support.js";
 import { clearRuntimeConfigSnapshot } from "../src/config/runtime-snapshot.js";
-import type { OConfig } from "../src/config/types.o.js";
+import type { AurotroneConfig } from "../src/config/types.aurotrone.js";
 import { withServer } from "../src/plugin-sdk/test-helpers/http-test-server.js";
 import { createPluginRecord } from "../src/plugins/loader-records.js";
 import { resetPluginLoaderTestStateForTest } from "../src/plugins/loader.test-fixtures.js";
@@ -12,9 +12,9 @@ import { resolvePluginMetadataSnapshot } from "../src/plugins/plugin-metadata-sn
 import { createColdPluginHermeticEnv } from "../src/plugins/test-helpers/cold-plugin-fixtures.js";
 import { withEnvAsync } from "../src/test-utils/env.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../src/test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../src/test-utils/aurotrone-test-state.js";
 import { VERSION } from "../src/version.js";
 import { respondJson } from "./helpers/gateway-integration-fixtures.js";
 
@@ -26,12 +26,12 @@ type CapturedRequest = {
   body: unknown;
 };
 export type AdmissionFixture = {
-  state: OTestState;
+  state: AurotroneTestState;
   baseUrl: string;
   received: CapturedRequest[];
 };
 
-export function admissionPlugin(provider: string, config: OConfig, workspaceDir: string) {
+export function admissionPlugin(provider: string, config: AurotroneConfig, workspaceDir: string) {
   const metadata = resolvePluginMetadataSnapshot({ config, env: process.env, workspaceDir });
   const manifest = metadata.byPluginId.get(provider);
   assert(manifest, `Missing source ${provider} metadata`);
@@ -55,7 +55,7 @@ export async function withAdmissionFixture(
   responseBody: unknown,
   run: (fixture: AdmissionFixture) => Promise<void>,
 ) {
-  const state = await createOTestState({ label: `${provider}-authority`, applyEnv: false });
+  const state = await createAurotroneTestState({ label: `${provider}-authority`, applyEnv: false });
   const bundledPluginsDir = state.path("bundled");
   const received: CapturedRequest[] = [];
   try {

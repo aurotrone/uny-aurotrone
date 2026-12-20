@@ -3,7 +3,7 @@ import { formatErrorMessage } from "@aurotrone/normalization-core/error-coercion
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { getLoadedChannelPlugin } from "../channels/plugins/index.js";
 import type { ChannelDirectTarget } from "../channels/plugins/types.core.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   hasActiveNativeApprovalRoute,
   type ApprovalNativeRouteCoordinator,
@@ -121,7 +121,7 @@ function forwardTargetMatches(
 }
 
 function isApprovalAlreadyForwarded(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   approval: ApprovalDelivery;
   identity: UserChannelIdentity;
   target: ChannelDirectTarget;
@@ -164,7 +164,7 @@ function isApprovalAlreadyForwarded(params: {
 }
 
 export function createChannelNotificationDestination(params: {
-  getRuntimeConfig: () => OConfig;
+  getRuntimeConfig: () => AurotroneConfig;
   isViewedByProfile?: (profileId: string, sessionKey: string) => boolean;
   getSessionRowProjection?: () => Pick<SessionRowProjection, "readCapabilityEntry"> | undefined;
   getNativeApprovalRouteCoordinator?: () => ApprovalNativeRouteCoordinator | undefined;

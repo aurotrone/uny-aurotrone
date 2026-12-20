@@ -1,19 +1,19 @@
 import { resolveGlobalMap } from "../../shared/global-singleton.js";
-import { registerOStatePathCacheInvalidation } from "../../state/o-state-db-cache.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { executeOStateWorker } from "../../state/o-state-worker-store.js";
+import { registerAurotroneStatePathCacheInvalidation } from "../../state/aurotrone-state-db-cache.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { executeAurotroneStateWorker } from "../../state/aurotrone-state-worker-store.js";
 import type { WorkshopChange } from "./changes.kernel.js";
 
 export const WORKSHOP_CHANGES_MAX_LIMIT = 500;
 type Store = { path: string; agents: Map<string, Promise<WorkshopChange[]>> };
 const stores = resolveGlobalMap<string, Store>(
-  Symbol.for("o.skillWorkshopChanges"),
+  Symbol.for("aurotrone.skillWorkshopChanges"),
   "close-and-restart",
 );
-registerOStatePathCacheInvalidation(stores);
+registerAurotroneStatePathCacheInvalidation(stores);
 
 function captureStore() {
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const key = context.admission.coordinationKey;
   let store = stores.get(key);
   if (!store) {
@@ -27,7 +27,7 @@ export async function readWorkshopActivity(
   agentId: string,
   skillName: string,
 ): Promise<number | null> {
-  return await executeOStateWorker(captureOStateWorkerContext(), {
+  return await executeAurotroneStateWorker(captureAurotroneStateWorkerContext(), {
     type: "skills.workshop.activity.read",
     input: { agentId, skillName },
   });
@@ -37,7 +37,7 @@ export async function recordWorkshopChange(change: WorkshopChange): Promise<void
   const { context, store } = captureStore();
   store.agents.delete(change.agentId);
   try {
-    await executeOStateWorker(context, {
+    await executeAurotroneStateWorker(context, {
       type: "skills.workshop.changes.record",
       input: change,
     });
@@ -56,7 +56,7 @@ export async function listWorkshopChanges(
     if (store.agents.size >= 128) {
       store.agents.delete(store.agents.keys().next().value!);
     }
-    rows = executeOStateWorker(context, {
+    rows = executeAurotroneStateWorker(context, {
       type: "skills.workshop.changes.list",
       input: { agentId, limit: WORKSHOP_CHANGES_MAX_LIMIT },
     });

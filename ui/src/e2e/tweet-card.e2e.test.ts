@@ -3,7 +3,7 @@ import { installMockGateway } from "../test-helpers/control-ui-e2e.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
 const suite = createControlUiE2eSuite({ name: "Social browser results" });
-const url = "https://x.com/o/status/1234567890123456789";
+const url = "https://x.com/aurotrone/status/1234567890123456789";
 
 suite.define(() => {
   it("does not create a social card just because the agent visits a post", async () => {
@@ -35,7 +35,7 @@ suite.define(() => {
         }
       }
       await page.getByText("Inspected the post.", { exact: true }).waitFor();
-      expect(await page.locator("o-browser-tab-card").count()).toBe(0);
+      expect(await page.locator("aurotrone-browser-tab-card").count()).toBe(0);
       expect(await gateway.getRequests("controlUi.linkPreview")).toHaveLength(0);
       expect(await gateway.getRequests("browser.request")).toHaveLength(0);
     });

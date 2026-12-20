@@ -1,6 +1,6 @@
 import { App } from "@slack/bolt";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import { resolveSlackAccount } from "./src/accounts.js";
 import { resolveSlackWebClientOptions } from "./src/client.js";
 import { createSlackDispatchSetup } from "./src/monitor/message-handler/dispatch-setup.js";
@@ -11,7 +11,7 @@ import { resolveSlackMonitorPolicy } from "./src/monitor/runtime-policy.js";
 import { setSlackRuntime } from "./src/runtime.js";
 
 export function createSlackDmReplyFixture(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   runtime: PluginRuntime,
   channelType: "im" | "mpim",
 ) {

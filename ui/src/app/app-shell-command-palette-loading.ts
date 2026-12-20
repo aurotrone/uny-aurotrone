@@ -11,7 +11,7 @@ import {
   type CommandPaletteMode,
 } from "../components/command-palette-contract.ts";
 import { CommandPaletteModes, paletteDraftShape } from "../components/command-palette-mode.ts";
-import type { OModalDialog } from "../components/modal-dialog.tsx";
+import type { AurotroneModalDialog } from "../components/modal-dialog.tsx";
 import { keepMobileReturnNative } from "../lib/browser-platform.ts";
 import type { ChatAttachment } from "../lib/chat/chat-types.ts";
 import {
@@ -227,7 +227,7 @@ function createCommandPaletteLoading(host: Pick<CommandPaletteShellHost, "contex
     const files = attachmentFiles;
     const attachments = staged;
     const trigger = mentionTrigger;
-    input?.closest<OModalDialog>("o-modal-dialog")?.setReturnFocusTarget(null);
+    input?.closest<AurotroneModalDialog>("aurotrone-modal-dialog")?.setReturnFocusTarget(null);
     loading.clear();
     return {
       ...draft,
@@ -317,7 +317,7 @@ function createCommandPaletteLoading(host: Pick<CommandPaletteShellHost, "contex
       input = element;
       const draft = current.draft;
       element
-        .closest<OModalDialog>("o-modal-dialog")
+        .closest<AurotroneModalDialog>("aurotrone-modal-dialog")
         ?.setReturnFocusTarget(current.returnFocus ?? null);
       if (draft && !composing) {
         element.setSelectionRange(

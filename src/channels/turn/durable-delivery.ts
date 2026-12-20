@@ -6,7 +6,7 @@ import {
   type ReplyPayload,
 } from "../../auto-reply/reply-payload.js";
 import type { FinalizedMsgContext } from "../../auto-reply/templating.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isProvenDeliveryNotSentError } from "../../infra/delivery-recovery.shared.js";
 import { normalizeDeliverableOutboundChannel } from "../../infra/outbound/channel-resolution.js";
 import { isOutboundDeliveryError } from "../../infra/outbound/deliver-types.js";
@@ -37,7 +37,7 @@ import type {
 export type DurableInboundReplyDeliveryOptions = ChannelTurnDurableDeliveryOptions;
 
 export type DurableInboundReplyDeliveryParams = DurableInboundReplyDeliveryOptions & {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   accountId?: string;
   agentId: string;
@@ -146,7 +146,7 @@ async function deliverInboundReplyWithMessageSendContext(
   }
 
   try {
-    const deliver = (cfg: OConfig, assertCurrent?: () => void) =>
+    const deliver = (cfg: AurotroneConfig, assertCurrent?: () => void) =>
       deliverAdmittedInboundReply({ ...input, cfg }, sendBatch, assertCurrent);
     const registry = getPluginRuntimeGatewayRequestScope()?.pluginRegistry;
     if (!registry) {

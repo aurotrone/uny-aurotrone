@@ -7,9 +7,9 @@ import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import { resolveTestTempRoot } from "../test-utils/env.js";
 import type { sessionsCommand } from "./sessions.js";
 import { createCapturingTestRuntime } from "./test-runtime-config-helpers.js";
@@ -65,12 +65,12 @@ export async function writeStore(
   const storePath = path.join(storeDir, "sessions.json");
   const agentId = options.agentId ?? "main";
   const databasePath = resolveSqliteTargetFromSessionStorePath(storePath, { agentId }).path;
-  openOAgentDatabase({ agentId, path: databasePath });
+  openAurotroneAgentDatabase({ agentId, path: databasePath });
   for (const [sessionKey, entry] of Object.entries(data)) {
     await replaceSessionEntry({ agentId, sessionKey, storePath }, entry);
   }
   await drainSessionDiskBudgetWorkers();
-  await closeOAgentDatabaseByPathAsync(databasePath);
+  await closeAurotroneAgentDatabaseByPathAsync(databasePath);
   return databasePath;
 }
 
@@ -87,7 +87,7 @@ export async function runSessionsJson<T>(
   try {
     await run({ store, json: true, active: options?.active, limit: options?.limit }, runtime);
   } finally {
-    await closeOAgentDatabaseByPathAsync(
+    await closeAurotroneAgentDatabaseByPathAsync(
       resolveSqliteTargetFromSessionStorePath(store).path,
     );
     cleanupStore(store);

@@ -196,7 +196,7 @@ suite.define(() => {
             message: {
               role: "user",
               content: [{ type: "text", text: "A peer updated the synthetic test plan." }],
-              __o: { id: "daybreak-peer-message", seq: 1 },
+              __aurotrone: { id: "daybreak-peer-message", seq: 1 },
             },
           });
           await gateway.waitForRequest("chat.history", { after: historyRequests });

@@ -8,7 +8,7 @@ import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.
 import { captureProviderCatalogExpiries } from "../plugins/provider-catalog-expiry.js";
 import type { ProviderCatalogOutcome } from "../plugins/provider-catalog.types.js";
 import type { ProviderPlugin } from "../plugins/types.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { modelDefinition } from "./model-auth.fixtures.test-support.js";
 import {
   prepareImplicitProviderStaticCatalog,
@@ -35,7 +35,7 @@ const plugin = (
 const discovery = () => ({ config: {}, authStore: { version: 1 as const, profiles: {} } });
 
 it("refreshes the canonical hook for a manifest-only alias offline", async () => {
-  await withOTestState({ label: "offline-catalog-alias" }, async (state) => {
+  await withAurotroneTestState({ label: "offline-catalog-alias" }, async (state) => {
     const pluginId = "catalog-owner";
     const pluginMetadataSnapshot = createPluginMetadataSnapshotFixture({
       plugins: [
@@ -76,7 +76,7 @@ it("refreshes the canonical hook for a manifest-only alias offline", async () =>
 });
 
 it("keeps canonical outcome authority when only its alias is selected", async () => {
-  await withOTestState({ label: "implicit-catalog-outcomes" }, async (state) => {
+  await withAurotroneTestState({ label: "implicit-catalog-outcomes" }, async (state) => {
     const failure: ProviderCatalogOutcome = { provider: "canonical", status: "unavailable" };
     fixture.providers = [
       plugin(
@@ -115,7 +115,7 @@ it("keeps canonical outcome authority when only its alias is selected", async ()
 });
 
 it("preserves merge order across bounded concurrent catalogs", async ({ signal }) => {
-  await withOTestState({ label: "concurrent-catalogs" }, async (state) => {
+  await withAurotroneTestState({ label: "concurrent-catalogs" }, async (state) => {
     vi.useFakeTimers();
     const entered = createDeferred();
     const delays = [60, 50, 40, 10, 10, 10];
@@ -183,7 +183,7 @@ it("preserves merge order across bounded concurrent catalogs", async ({ signal }
 it.each([false, true])(
   "reports a failed static catalog as unavailable (prepared=%s)",
   async (prepared) => {
-    await withOTestState({ label: "static-catalog-failure" }, async (state) => {
+    await withAurotroneTestState({ label: "static-catalog-failure" }, async (state) => {
       const staticOnly = (
         id: string,
         run: () => Promise<{ provider: ReturnType<typeof catalog> }>,
@@ -228,7 +228,7 @@ it.each([false, true])(
 it.each([false, true])(
   "reports a failed shared static hook for its selected identity (prepared=%s)",
   async (prepared) => {
-    await withOTestState({ label: "static-family-failure" }, async (state) => {
+    await withAurotroneTestState({ label: "static-family-failure" }, async (state) => {
       fixture.providers = [
         {
           id: "family",

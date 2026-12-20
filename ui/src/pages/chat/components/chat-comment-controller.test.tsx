@@ -40,7 +40,7 @@ const button = (root: ParentNode, selector: string) =>
 const input = () => document.querySelector<HTMLTextAreaElement>(".chat-annotation-editor textarea");
 const dispatchAction = (root: HTMLElement, detail: ChatCommentAction) =>
   root.dispatchEvent(
-    new CustomEvent("o-comment-action", { bubbles: true, composed: true, detail }),
+    new CustomEvent("aurotrone-comment-action", { bubbles: true, composed: true, detail }),
   );
 
 function mountChat(attachments: ChatAttachment[], extra: Parameters<typeof createChatProps>[0]) {
@@ -107,11 +107,11 @@ async function mountComments(additional: ChatAttachment[] = []) {
     flush();
   };
   mountSolid(() => <ChatSelectionAnnotations {...view().props} />, { container: composer });
-  const toast = document.createElement("o-toast-host");
+  const toast = document.createElement("aurotrone-toast-host");
   card.append(controllerContainer, composer, toast);
   mountSolid(() => <ChatCommentController {...view()} />, { container: controllerContainer });
   const controller = controllerContainer.querySelector<HTMLElement>(
-    "o-chat-comment-controller",
+    "aurotrone-chat-comment-controller",
   )!;
   document.body.append(card);
   await waitForSolid(() => expect(composer.querySelector(".chat-comment-preview")).not.toBeNull());
@@ -202,7 +202,7 @@ describe("comment actions outside the transcript", () => {
     const attachment = comment("rendered-comment", annotation("In-progress edit", "main"));
     const { container, render } = mountChat([attachment], { loading: true });
     const controller = await waitForSolid(() => {
-      const host = container.querySelector<HTMLElement>("o-chat-comment-controller");
+      const host = container.querySelector<HTMLElement>("aurotrone-chat-comment-controller");
       expect(host).not.toBeNull();
       return host!;
     });
@@ -238,7 +238,7 @@ describe("comment actions outside the transcript", () => {
       },
     });
     let action: ChatCommentAction | undefined;
-    fixture.composer.addEventListener("o-comment-action", (event) => {
+    fixture.composer.addEventListener("aurotrone-comment-action", (event) => {
       action = (event as CustomEvent<ChatCommentAction>).detail;
     });
     await fixture.edit();

@@ -29,7 +29,7 @@ export type PrepareResult =
   | { ok: true; releaseRoot: string; version: string }
   | { ok: false; reason: string; stderrTail: string };
 
-const IROH_CRATE = "crates/o-iroh-node";
+const IROH_CRATE = "crates/aurotrone-iroh-node";
 const IROH_BUILD_STEP = "build:iroh";
 const GIT_STATUS_ARGS = ["status", "--porcelain=v1", "--untracked-files=all", "--"];
 async function hasNativeArtifact(file: string): Promise<boolean> {

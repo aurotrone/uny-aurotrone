@@ -13,13 +13,13 @@ import {
   recordAgentDatabaseAdmissions,
 } from "../state/agent-database-admission.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import type { ODatabaseSchemaPreflight } from "../state/o-database-preflight.types.js";
-import * as stateRead from "../state/o-state-db-readonly.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
-import { executeOStateWorker } from "../state/o-state-worker-store.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import type { AurotroneDatabaseSchemaPreflight } from "../state/aurotrone-database-preflight.types.js";
+import * as stateRead from "../state/aurotrone-state-db-readonly.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
+import { executeAurotroneStateWorker } from "../state/aurotrone-state-worker-store.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
@@ -98,7 +98,7 @@ function gatedCommand() {
 }
 
 function readReceipt(receiptId: string) {
-  return runOStateWriteTransaction(({ db }) =>
+  return runAurotroneStateWriteTransaction(({ db }) =>
     db.prepare("SELECT status FROM cron_run_receipts WHERE receipt_id = ?").get(receiptId),
   );
 }
@@ -109,9 +109,9 @@ async function requestStoredRun(
   receiptId: string,
   scheduled = false,
 ) {
-  const context = captureOStateWorkerContext();
-  await executeOStateWorker(context, { type: "cron.initializeRunReceipts", input: {} });
-  const requested = await executeOStateWorker(context, {
+  const context = captureAurotroneStateWorkerContext();
+  await executeAurotroneStateWorker(context, { type: "cron.initializeRunReceipts", input: {} });
+  const requested = await executeAurotroneStateWorker(context, {
     type: "cron.requestRuns",
     input: {
       storeKey: storePath,
@@ -139,12 +139,12 @@ function deferAdmission(
   env: NodeJS.ProcessEnv = { ...process.env },
   isCurrent = () => true,
 ) {
-  const inspections = agentIds.map(() => createDeferred<ODatabaseSchemaPreflight>());
+  const inspections = agentIds.map(() => createDeferred<AurotroneDatabaseSchemaPreflight>());
   const refusals = admission.defer({
     env,
     reason: "synthetic cron startup admission",
     inspections: agentIds.map((agentId, index) => ({
-      target: { agentId, path: openOAgentDatabase({ agentId, env }).path },
+      target: { agentId, path: openAurotroneAgentDatabase({ agentId, env }).path },
       result: inspections[index]!.promise,
     })),
   });
@@ -185,7 +185,7 @@ it("finishes cron initialization while missed command jobs await their agents", 
     const runCommandJob = successfulCommand();
     const { cron, state } = service(storePath, { runCommandJob, onEvent: finished.onEvent });
     const receipts = () =>
-      runOStateWriteTransaction(({ db }) =>
+      runAurotroneStateWriteTransaction(({ db }) =>
         db
           .prepare(
             "SELECT job_id, receipt_id, status FROM cron_run_receipts WHERE store_key = ? ORDER BY job_id",
@@ -449,9 +449,9 @@ it.for(["complete", "cancel", "lost-result"] as const)(
       pending.push(first, other);
       await withinTest(Promise.all([targetEntered.promise, unrelatedEntered.promise]), signal);
       if (outcome === "lost-result") {
-        const execute = stateWorker.executeOStateWorker;
+        const execute = stateWorker.executeAurotroneStateWorker;
         const finalization = vi
-          .spyOn(stateWorker, "executeOStateWorker")
+          .spyOn(stateWorker, "executeAurotroneStateWorker")
           .mockImplementation((context, command) =>
             command.type === "cron.finalizeRuns"
               ? Promise.reject(new Error("synthetic terminal write failure"))
@@ -530,8 +530,8 @@ it("keeps owned running work out of recovery and queue database polling", async 
     loads.mockRestore();
     await runCronSchedulerMaintenance(state);
     await drainCronRunQueue(state);
-    const reads = vi.spyOn(stateRead, "executeExistingOStateRead");
-    const writes = vi.spyOn(stateWorker, "runOStateWorkerOperation");
+    const reads = vi.spyOn(stateRead, "executeExistingAurotroneStateRead");
+    const writes = vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation");
     try {
       await runCronSchedulerMaintenance(state);
       await drainCronRunQueue(state);
@@ -744,7 +744,7 @@ it("retires a stale markerless receipt at startup so the job can run again", asy
   const storePath = await storeJobs([job]);
   const receiptId = "cron:request:markerless-receipt";
   const context = await requestStoredRun(storePath, job, receiptId);
-  const active = await executeOStateWorker(context, {
+  const active = await executeAurotroneStateWorker(context, {
     type: "cron.drainQueue",
     input: {
       storeKey: storePath,
@@ -754,13 +754,13 @@ it("retires a stale markerless receipt at startup so the job can run again", asy
     },
   });
   expect(active.launches).toHaveLength(1);
-  runOStateWriteTransaction(({ db }) => {
+  runAurotroneStateWriteTransaction(({ db }) => {
     db.prepare(
       "UPDATE cron_jobs SET state_json = json_remove(state_json, '$.runningAtMs', '$.runningReceiptId') WHERE store_key = ? AND job_id = ?",
     ).run(storePath, job.id);
   });
   const readOldReceipt = () =>
-    runOStateWriteTransaction(({ db }) =>
+    runAurotroneStateWriteTransaction(({ db }) =>
       db
         .prepare("SELECT receipt_id, status FROM cron_run_receipts WHERE receipt_id = ?")
         .get(receiptId),

@@ -17,16 +17,16 @@ import {
 } from "../state/agent-deletion-journal-recovery.kernel.js";
 import { readAgentDeletionJournalInDatabase } from "../state/agent-deletion-journal.js";
 import type { HeldAgentDatabase } from "../state/agent-deletion-journal.types.js";
-import type { DB } from "../state/o-agent-db.generated.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
 import {
-  createOAgentDatabasePathMatcher,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.paths.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { isStatePostgres } from "../state/o-state-db-engine.js";
-import { withExistingOStateDatabaseCurrentReadOnly } from "../state/o-state-db-readonly.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  createAurotroneAgentDatabasePathMatcher,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.paths.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
+import { withExistingAurotroneStateDatabaseCurrentReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { isReservedSystemAgentId } from "../system-agent/agent-id.js";
 import { backupDoctorSqliteDatabases } from "./doctor-migration-backup.js";
 
@@ -74,7 +74,7 @@ export async function restoreDoctorMissingJournalStores(params: {
   if (params.held.length === 0 || isStatePostgres()) {
     return { changes, warnings, restored };
   }
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   if (!maintenance?.ownsSchemaMaintenance) {
     return { changes, warnings, restored };
   }
@@ -86,7 +86,7 @@ export async function restoreDoctorMissingJournalStores(params: {
   if (!snapshot.valid) {
     return { changes, warnings, restored };
   }
-  const samePath = createOAgentDatabasePathMatcher();
+  const samePath = createAurotroneAgentDatabasePathMatcher();
   const configured = resolveConfiguredAgentDatabaseTargets(snapshot.sourceConfig, {
     env: params.env,
     registeredDatabases: params.held,
@@ -103,7 +103,7 @@ export async function restoreDoctorMissingJournalStores(params: {
       ) && !readAgentDeletionJournalInDatabase(database, target.agentId);
     return current
       ? matches(current)
-      : withExistingOStateDatabaseCurrentReadOnly(matches, {
+      : withExistingAurotroneStateDatabaseCurrentReadOnly(matches, {
           env: params.env,
           allowNativeRead: true,
         }) === true;
@@ -117,7 +117,7 @@ export async function restoreDoctorMissingJournalStores(params: {
     const owned = isReservedSystemAgentId(target.agentId)
       ? samePath(
           target.path,
-          resolveOAgentSqlitePath({ agentId: target.agentId, env: params.env }),
+          resolveAurotroneAgentSqlitePath({ agentId: target.agentId, env: params.env }),
         )
       : agentIds.includes(target.agentId) &&
         configured.some(
@@ -171,7 +171,7 @@ export async function restoreDoctorMissingJournalStores(params: {
             .where("meta_key", "=", "primary"),
         );
         if (owner?.role === "global") {
-          const source = { db: database, path: resolveOStateSqlitePath(params.env) };
+          const source = { db: database, path: resolveAurotroneStateSqlitePath(params.env) };
           if (
             eligible.some(
               (target) =>
@@ -202,7 +202,7 @@ export async function restoreDoctorMissingJournalStores(params: {
   warnings.push(...backups.warnings);
   const backupPaths = backups.snapshots ?? [];
   const sharedBackup = backupPaths.find((entry) =>
-    samePath(entry.sourcePath, resolveOStateSqlitePath(params.env)),
+    samePath(entry.sourcePath, resolveAurotroneStateSqlitePath(params.env)),
   );
   if (!sharedBackup) {
     throw new Error(
@@ -220,7 +220,7 @@ export async function restoreDoctorMissingJournalStores(params: {
           throw new Error(`System agent ${agentId} ownership changed before recovery.`);
         }
       }
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         (database) => {
           assertCurrent(database);
           resolveAgentDeletionRecoveryHolds(
@@ -245,7 +245,7 @@ export async function restoreDoctorMissingJournalStores(params: {
       expectedConfigHash = result.configHash ?? expectedConfigHash;
     }
     for (const target of targets) {
-      const stillHeld = withExistingOStateDatabaseCurrentReadOnly(
+      const stillHeld = withExistingAurotroneStateDatabaseCurrentReadOnly(
         (database) =>
           readAgentDeletionRecoveryHolds(database).some(
             (entry) => entry.agentId === target.agentId && samePath(entry.path, target.path),

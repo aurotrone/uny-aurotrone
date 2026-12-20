@@ -6,7 +6,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { readSessionStoreTargetInventory } from "../config/sessions/session-store-target-inventory.js";
 import type { SessionStoreTargetInventoryRequest } from "../config/sessions/session-store-target-routing.js";
 import { formatErrorMessageForDisplay } from "../infra/error-diagnostics.js";
-import * as agentDatabase from "../state/o-agent-db-readonly.js";
+import * as agentDatabase from "../state/aurotrone-agent-db-readonly.js";
 import { errorShapeFromError } from "./error-shape.js";
 import { loadGatewaySessionEntryReadOnlyInWorker } from "./session-utils-store-worker.js";
 
@@ -54,7 +54,7 @@ it.each([
     const root = tempDirs.make("session-unavailable-");
     const storePath = path.join(root, "sessions.sqlite");
     fs.writeFileSync(storePath, "");
-    vi.spyOn(agentDatabase, "withOAgentDatabaseReadOnly").mockImplementation(() => {
+    vi.spyOn(agentDatabase, "withAurotroneAgentDatabaseReadOnly").mockImplementation(() => {
       if (failure !== undefined) {
         // oxlint-disable-next-line typescript/only-throw-error -- Verify diagnostics for native non-Error throws.
         throw failure;

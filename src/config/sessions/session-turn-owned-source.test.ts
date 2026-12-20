@@ -4,8 +4,8 @@ import { afterEach, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { appendExpectedSessionTranscriptTurn } from "./session-accessor.sqlite-transcript-turn.js";
@@ -37,7 +37,7 @@ it.each([
 ])(
   "retains owned authority (replay $replay, revoke $revoke, native $fallback)",
   ({ replay, revoke, fallback }) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const f = fixture();
       const scope = {
         ...f.scope,
@@ -134,10 +134,10 @@ it.each([
 it.each(["published", "absent", "revoked"] as const)(
   "admits a durable actor's foreign source only while its publication is current (%s)",
   async (mode) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot({});
       const f = fixture();
-      const foreignDatabase = openOAgentDatabase({ agentId: "coder" });
+      const foreignDatabase = openAurotroneAgentDatabase({ agentId: "coder" });
       const foreign = {
         agentId: "coder",
         storePath: foreignDatabase.path,

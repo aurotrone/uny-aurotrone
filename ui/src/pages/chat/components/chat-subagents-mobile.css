@@ -291,6 +291,6 @@
   box-shadow: 0 0 0 2px var(--subagent-row-surface);
 }
 
-.chat-subagents-mobile:has(> o-panel-empty-state) {
+.chat-subagents-mobile:has(> aurotrone-panel-empty-state) {
   padding: 0;
 }

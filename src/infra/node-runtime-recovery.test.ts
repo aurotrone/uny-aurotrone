@@ -145,7 +145,7 @@ beforeEach(async () => {
     "--fix",
   ];
   process.execArgv = [];
-  home = await fs.mkdtemp(path.join(os.tmpdir(), "o-node-recovery-"));
+  home = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-node-recovery-"));
   home = await fs.realpath(home);
   for (const [name, value] of Object.entries({
     HOME: home,
@@ -482,7 +482,7 @@ describe("runtime recovery discovery", () => {
             : service;
         mocks.virtualPaths.set(alias, candidate);
         await writeFixture(
-          ".config/systemd/user/o-gateway.service",
+          ".config/systemd/user/aurotrone-gateway.service",
           `[Service]\nExecStart="${service.replaceAll("\\", "\\\\")}" /fixture/dist/index.js gateway\n`,
         );
       }
@@ -661,7 +661,7 @@ describe("runtime recovery discovery", () => {
         service = path.join(alias, "node");
       }
       await writeFixture(
-        ".config/systemd/user/o-gateway.service",
+        ".config/systemd/user/aurotrone-gateway.service",
         `[Service]\nExecStart="${service.replaceAll("\\", "\\\\")}" /fixture/dist/index.js gateway\n`,
       );
       vi.spyOn(process, "cwd").mockReturnValue(cwd);
@@ -706,7 +706,7 @@ describe("runtime recovery discovery", () => {
       );
     }
     await writeFixture(
-      `${configDir}/systemd/user/o-gateway.service`,
+      `${configDir}/systemd/user/aurotrone-gateway.service`,
       `[Service]\nExecStart="${expectDefined(candidates[1], "service candidate").replaceAll("\\", "\\\\")}" /fixture/dist/index.js gateway run\n`,
     );
     await writeFixture(".nvm/alias/default", "lts/test\n");
@@ -750,9 +750,9 @@ describe("runtime recovery discovery", () => {
 
       const candidate = await writeFixture("service & runtime/bin/node");
       mocks.admissible.add(candidate);
-      process.argv = [process.execPath, "/fixture/o.mjs", "--profile", "fixture", "doctor"];
-      const wrapper = path.join(home, "service-env/ai.o.fixture-env-wrapper.sh");
-      const envFile = path.join(home, "service-env/ai.o.fixture.env");
+      process.argv = [process.execPath, "/fixture/aurotrone.mjs", "--profile", "fixture", "doctor"];
+      const wrapper = path.join(home, "service-env/ai.aurotrone.fixture-env-wrapper.sh");
+      const envFile = path.join(home, "service-env/ai.aurotrone.fixture.env");
       const prefix =
         form === "direct"
           ? []
@@ -761,7 +761,7 @@ describe("runtime recovery discovery", () => {
             : [wrapper, envFile];
       const args = [...prefix, candidate, "/fixture/dist/index.js", "gateway"];
       await writeFixture(
-        "Library/LaunchAgents/ai.o.fixture.plist",
+        "Library/LaunchAgents/ai.aurotrone.fixture.plist",
         `<key>ProgramArguments</key><array>${args.map((arg) => `<string>${arg.replaceAll("&", "&amp;")}</string>`).join("")}</array>`,
       );
 
@@ -824,7 +824,7 @@ describe("runtime recovery discovery", () => {
   ])("keeps exact-PID invocation %j in its original process", async (...args) => {
     const candidate = await writeFixture("bin/node");
     mocks.admissible.add(candidate);
-    process.argv = [process.execPath, "/fixture/o.mjs", ...args];
+    process.argv = [process.execPath, "/fixture/aurotrone.mjs", ...args];
 
     expect(await recoverNodeRuntime({ homeDir: home })).toBe(false);
     expect(mocks.probe).not.toHaveBeenCalled();

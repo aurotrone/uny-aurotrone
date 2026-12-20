@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { OSchema } from "./zod-schema.js";
-import { OSchemaShape } from "./zod-schema.root-shape.js";
+import { AurotroneSchema } from "./zod-schema.js";
+import { AurotroneSchemaShape } from "./zod-schema.root-shape.js";
 
 const externalProfile = {
   engine: "lightpanda",
@@ -10,13 +10,13 @@ const externalProfile = {
 };
 
 it("constructs the profile name validator once, when the browser shape is needed", () => {
-  const browser = OSchemaShape.browser.unwrap();
+  const browser = AurotroneSchemaShape.browser.unwrap();
   const clone = browser.clone();
   using profileNameRegex = vi.spyOn(z.ZodString.prototype, "regex", "get");
 
-  expect(OSchema.safeParse({}).success).toBe(true);
+  expect(AurotroneSchema.safeParse({}).success).toBe(true);
   expect(profileNameRegex).not.toHaveBeenCalled();
-  expect(OSchema.safeParse({ browser: {} }).success).toBe(true);
+  expect(AurotroneSchema.safeParse({ browser: {} }).success).toBe(true);
   expect(profileNameRegex).toHaveBeenCalledTimes(1);
 
   expect(clone.shape.profiles).toBe(browser.shape.profiles);
@@ -31,7 +31,7 @@ describe.each(["lightpanda", "kitesurf"] as const)("%s browser engine config", (
     ["driver", "extension"],
     ["userDataDir", "/tmp/chrome-profile"],
   ])("rejects incompatible external engine %s=%s", (key, value) => {
-    const result = OSchemaShape.browser.safeParse({
+    const result = AurotroneSchemaShape.browser.safeParse({
       profiles: { lightweight: { ...externalProfile, engine, [key as string]: value } },
     });
     expect(result.success).toBe(false);
@@ -43,7 +43,7 @@ describe.each(["lightpanda", "kitesurf"] as const)("%s browser engine config", (
   });
 
   it("rejects an external endpoint shared with Chromium", () => {
-    const result = OSchemaShape.browser.safeParse({
+    const result = AurotroneSchemaShape.browser.safeParse({
       profiles: {
         lightweight: { ...externalProfile, engine },
         alias: { engine: "chromium", cdpUrl: "ws://127.0.0.1:9222", attachOnly: true },

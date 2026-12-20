@@ -62,7 +62,7 @@ export function projectModelContextMessages(
   const output: unknown[] = [];
   for (const message of stripToolResultDetails(messages)) {
     const record = asOptionalRecord(message);
-    const metadata = asOptionalRecord(record?.["__o"]);
+    const metadata = asOptionalRecord(record?.["__aurotrone"]);
     if (!metadata || !MODEL_CONTEXT_PRIVATE_METADATA_KEYS.some((key) => key in metadata)) {
       output.push(message);
       continue;
@@ -72,7 +72,7 @@ export function projectModelContextMessages(
       delete projected[key];
     }
     onFreshMetadata?.(projected);
-    output.push({ ...record, __o: projected });
+    output.push({ ...record, __aurotrone: projected });
   }
   return output;
 }

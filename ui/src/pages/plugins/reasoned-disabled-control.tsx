@@ -9,13 +9,13 @@ export function ReasonedDisabledControl(props: {
   return (
     <>
       {props.reason ? (
-        <o-tooltip
+        <aurotrone-tooltip
           open-on-click
           prop:content={props.reason}
           prop:descriptionTarget={props.descriptionTarget}
         >
           {props.children}
-        </o-tooltip>
+        </aurotrone-tooltip>
       ) : (
         props.children
       )}

@@ -5,7 +5,7 @@ import { createNativeTypeScriptProject } from "../../scripts/lib/native-typescri
 
 export function typeCheckSources(files: Record<string, string>): readonly Diagnostic[] {
   const cwd = process.cwd();
-  const configFileName = path.join(cwd, "__o_typecheck__.json");
+  const configFileName = path.join(cwd, "__aurotrone_typecheck__.json");
   const sources = Object.fromEntries(
     Object.entries(files).map(([fileName, source]) => [path.resolve(cwd, fileName), source]),
   );

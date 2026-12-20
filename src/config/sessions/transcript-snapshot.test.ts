@@ -26,10 +26,10 @@ it("shares sealed rows in new transcript snapshots after the freezer memo rotate
 it.each([true, false])(
   "preserves own symbol data and descriptors (sharing=%s)",
   (shareImmutablePayloads) => {
-    const prelude = Symbol.for("o.sessionHistoryPrelude");
-    const identity = Symbol.for("o.steeringMessageIdentity");
-    const cutoff = Symbol.for("o.memory.sessionResetRecallCutoff");
-    const context = Symbol.for("o.steeringRuntimeContext");
+    const prelude = Symbol.for("aurotrone.sessionHistoryPrelude");
+    const identity = Symbol.for("aurotrone.steeringMessageIdentity");
+    const cutoff = Symbol.for("aurotrone.memory.sessionResetRecallCutoff");
+    const context = Symbol.for("aurotrone.steeringRuntimeContext");
     const message = { role: "user", content: "retained" };
     const messages: [typeof message] = [message];
     Object.defineProperty(message, prelude, { value: true, configurable: true });

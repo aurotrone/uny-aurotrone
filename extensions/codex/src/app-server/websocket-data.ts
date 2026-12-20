@@ -1,4 +1,4 @@
-import type { RawData } from "o/plugin-sdk/websocket-runtime";
+import type { RawData } from "aurotrone/plugin-sdk/websocket-runtime";
 
 export function codexWebSocketDataToBuffer(data: RawData | Uint8Array): Buffer {
   return Array.isArray(data)

@@ -5,7 +5,7 @@ import { createDeferred } from "../../../../../test/helpers/promise.js";
 import { installDialogPolyfill } from "../../../test-helpers/modal-dialog.ts";
 import { mountSolid } from "../../../test-helpers/mount-solid.ts";
 import { flush, waitForSolid } from "../../../test-helpers/solid-settle.ts";
-import type { OChatCameraCapture } from "./chat-camera-capture.tsx";
+import type { AurotroneChatCameraCapture } from "./chat-camera-capture.tsx";
 import "./chat-camera-capture.tsx";
 
 function media(deviceId = "front") {
@@ -21,7 +21,7 @@ function media(deviceId = "front") {
 type CameraStream = ReturnType<typeof media>["stream"];
 
 describe("composer camera capture", () => {
-  let component: OChatCameraCapture;
+  let component: AurotroneChatCameraCapture;
   let restoreDialog: () => void;
   const restorers: (() => void)[] = [];
   let getUserMedia: Mock<(constraints: MediaStreamConstraints) => Promise<CameraStream>>;
@@ -30,7 +30,7 @@ describe("composer camera capture", () => {
   const createObjectURL = vi.fn(() => "blob:camera-test");
   const revokeObjectURL = vi.fn();
   const destinations = { onCapture: vi.fn(), onUpload: vi.fn(), onNativeCapture: vi.fn() };
-  const modal = () => component.querySelector("o-modal-dialog");
+  const modal = () => component.querySelector("aurotrone-modal-dialog");
 
   function replaceProperty(target: object, key: PropertyKey, value: unknown) {
     const original = Object.getOwnPropertyDescriptor(target, key);
@@ -75,7 +75,7 @@ describe("composer camera capture", () => {
     vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(play);
     vi.spyOn(HTMLVideoElement.prototype, "videoWidth", "get").mockReturnValue(640);
     vi.spyOn(HTMLVideoElement.prototype, "videoHeight", "get").mockReturnValue(480);
-    component = document.createElement("o-chat-camera-capture");
+    component = document.createElement("aurotrone-chat-camera-capture");
     Object.assign(component, destinations, { readSignal: new AbortController().signal });
     mountSolid(() => component);
     await settle();

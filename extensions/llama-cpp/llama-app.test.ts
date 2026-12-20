@@ -1,10 +1,10 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { streamSimple, type Model } from "o/plugin-sdk/llm";
-import type { ProviderPlugin } from "o/plugin-sdk/plugin-entry";
-import { createCapturedPluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import type { OConfig } from "o/plugin-sdk/provider-auth";
-import { withServer } from "o/plugin-sdk/test-env";
+import { streamSimple, type Model } from "aurotrone/plugin-sdk/llm";
+import type { ProviderPlugin } from "aurotrone/plugin-sdk/plugin-entry";
+import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 
@@ -30,7 +30,7 @@ function withApp(
     response.end(JSON.stringify(reply(request, response)));
   }, run);
 }
-function catalog(provider: ProviderPlugin, config: OConfig, key?: string) {
+function catalog(provider: ProviderPlugin, config: AurotroneConfig, key?: string) {
   return expectDefined(provider.catalog, "catalog").run({
     config,
     env: { LLAMA_APP_TEST_HEADER: "Bearer app-header" },
@@ -90,7 +90,7 @@ it("discovers Llama beside managed llama.cpp without changing its ownership or d
         models: [],
         localService: { command: "/managed/llama-server" },
       };
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { defaults: { model: { primary: "llama-cpp/installed" } } },
         models: {
           providers: {
@@ -164,7 +164,7 @@ it("refreshes Llama size for the same model and drops stale unloaded counts", as
     },
     async (baseUrl) => {
       const providerConfig = { baseUrl, models: [], apiKey: "llama-app-local" };
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         models: {
           providers: {
             "llama-app": providerConfig,
@@ -234,7 +234,7 @@ it("resolves Llama runtime SecretRefs without reading llama.cpp credentials and 
         models: [],
         apiKey: { source: "env" as const, provider: "default", id: "LLAMA_APP_TEST_KEY" },
       };
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         models: {
           providers: {
             "llama-cpp": {
@@ -374,7 +374,7 @@ it.each(["llama-app", "llama-cpp"])(
       },
       async (baseUrl) => {
         const providerConfig = { baseUrl, models: [], apiKey: provider + "-local" };
-        const config: OConfig = { models: { providers: { [provider]: providerConfig } } };
+        const config: AurotroneConfig = { models: { providers: { [provider]: providerConfig } } };
         for (const [runtime, ceiling, expected] of [
           [undefined, undefined, 8192],
           [undefined, undefined, 8192],

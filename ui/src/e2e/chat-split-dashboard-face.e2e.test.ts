@@ -73,7 +73,7 @@ suite.define(() => {
         await page.goto(
           `${suite.server.baseUrl}${revisitChat ? "chat/main/face-beta" : `${sourceFace}/main/face-alpha`}`,
         );
-        const panes = page.locator('o-chat-page o-chat-pane[aria-hidden="false"]');
+        const panes = page.locator('aurotrone-chat-page aurotrone-chat-pane[aria-hidden="false"]');
         const alpha = panes.filter({ hasText: "Conversation Alpha" });
         const beta = panes.filter({ hasText: "Conversation Beta" });
         const dashboard = (pane: typeof beta) =>

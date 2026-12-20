@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
 import { PLUGIN_CAPABILITY_CONSENT_REQUIRED } from "../../../packages/gateway-protocol/src/capability-consent-error-details.js";
 import * as convergence from "../../commands/doctor/shared/post-core-plugin-convergence.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../../config/types.plugins.js";
 import { withServer } from "../../plugin-sdk/test-helpers/http-test-server.js";
 import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "../../plugins/installed-plugin-index-records.js";
@@ -12,7 +12,7 @@ import { seedInstalledPluginIndex } from "../../plugins/test-helpers/installed-p
 import * as cohort from "../../plugins/update-cohort.js";
 import { listKnownProviderAuthEnvVarNamesCore } from "../../secrets/provider-env-vars.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { preparePostCorePluginConfig } from "./update-command-config.js";
 import { updatePluginsAfterCoreUpdate } from "./update-command-plugins.js";
 
@@ -26,7 +26,7 @@ describe("post-core plugin payload degradation", () => {
           undefined,
         ]),
       );
-      await withOTestState({ label: `post-core-linked-${channel}`, env }, async (state) => {
+      await withAurotroneTestState({ label: `post-core-linked-${channel}`, env }, async (state) => {
         const pluginId = "llm-task";
         const linkedPath = state.statePath("linked-task");
         const bundledPath = state.statePath("bundled", pluginId);
@@ -37,13 +37,13 @@ describe("post-core plugin payload degradation", () => {
             version: "1.0.0",
             aurotrone: { extensions: ["./index.js"] },
           });
-          await state.writeJson(`${directory}/o.plugin.json`, {
+          await state.writeJson(`${directory}/aurotrone.plugin.json`, {
             id: pluginId,
             configSchema: { type: "object" },
           });
           await state.writeText(`${directory}/index.js`, payload);
         }
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           update: { channel },
           plugins: {
             load: { paths: [linkedPath] },
@@ -126,7 +126,7 @@ describe("post-core plugin payload degradation", () => {
     ["config-read-include", "error", "config-read-failed"],
     ["authority", undefined, undefined],
   ] as const)("reports %s with update status=%s", async (failure, status, reason) => {
-    await withOTestState({ label: `post-core-plugins-${failure}` }, async (state) => {
+    await withAurotroneTestState({ label: `post-core-plugins-${failure}` }, async (state) => {
       await state.writeConfig({ plugins: { enabled: false } });
       const refusal = new Error("original updater authority refused");
       const retained = failure === "retained-aurohub";
@@ -331,7 +331,7 @@ describe("post-core plugin payload degradation", () => {
 
 describe("failed cohort repair reporting", () => {
   it("keeps an unavailable payload visible after the real failed repair", async () => {
-    await withOTestState({ label: "unavailable-repair" }, async (state) => {
+    await withAurotroneTestState({ label: "unavailable-repair" }, async (state) => {
       const pluginId = "cohort-broken";
       const installPath = state.path("missing-package");
       const records: Record<string, PluginInstallRecord> = {

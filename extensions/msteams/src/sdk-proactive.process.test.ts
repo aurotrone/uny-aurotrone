@@ -2,8 +2,8 @@ import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
-import { listDirectoryTreeStrictSync } from "o/plugin-sdk/file-access-runtime";
-import { resolveTestNodeExecPath } from "o/plugin-sdk/test-fixtures";
+import { listDirectoryTreeStrictSync } from "aurotrone/plugin-sdk/file-access-runtime";
+import { resolveTestNodeExecPath } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect, it } from "vitest";
 
 const execFileAsync = promisify(execFile);
@@ -39,7 +39,7 @@ it("keeps SDK root exports intact when quoted behavior is the first SDK access",
       const require = createRequire(import.meta.url);
       const Module = require("node:module");
       const originalLoad = Module._load;
-      const hostStringCoercion = require("o/plugin-sdk/string-coerce-runtime");
+      const hostStringCoercion = require("aurotrone/plugin-sdk/string-coerce-runtime");
       const universalStub = new Proxy(
         function universalStub() { return universalStub; },
         { apply: () => universalStub, construct: () => universalStub, get: () => universalStub },
@@ -59,8 +59,8 @@ it("keeps SDK root exports intact when quoted behavior is the first SDK access",
       // The built plugin expects an installed Aurotrone host. Stub unrelated host SDK exports so
       // this child isolates the emitted Teams loader and the real pinned Teams CommonJS package.
       Module._load = function load(request, parent, isMain) {
-        if (request === "o/plugin-sdk/string-coerce-runtime") return hostStringCoercion;
-        if (request.startsWith("o/plugin-sdk/")) return hostSdkStub;
+        if (request === "aurotrone/plugin-sdk/string-coerce-runtime") return hostStringCoercion;
+        if (request.startsWith("aurotrone/plugin-sdk/")) return hostSdkStub;
         return originalLoad.call(this, request, parent, isMain);
       };
 

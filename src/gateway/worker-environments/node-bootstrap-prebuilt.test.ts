@@ -119,7 +119,7 @@ it("rebuilds changed runtime bytes under the same version and build ID", async (
   expect(artifact.tarballSha256).not.toBe(sha256);
   const installed = await extract(root, artifact);
   const { stdout } = await promisify(execFile)(process.execPath, [
-    path.join(installed, "o.mjs"),
+    path.join(installed, "aurotrone.mjs"),
   ]);
   expect(stdout.trim()).toBe("local-ai:changed-runtime");
   expect(await fs.readFile(archive)).toEqual(bytes);
@@ -147,7 +147,7 @@ it("checks the running build before accepting a retained archive and rebuilds af
   await write(packageRoot, "dist/build-info.json", { version, buildId: "next-build" });
   await expect(createProvider(options).prepare()).rejects.toThrow("running Gateway build");
   const upgraded = await createProvider({ ...options, runningBuildId: "next-build" }).prepare();
-  expect(upgraded).toMatchObject({ buildId: "next-build", oVersion: version });
+  expect(upgraded).toMatchObject({ buildId: "next-build", aurotroneVersion: version });
   expect(upgraded.tarballSha256).not.toBe(sha256);
   expect(await fs.readFile(archive)).toEqual(bytes);
 });

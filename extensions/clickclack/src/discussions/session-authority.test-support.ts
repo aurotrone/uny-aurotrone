@@ -1,4 +1,4 @@
-import type { PluginRuntime } from "o/plugin-sdk/core";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
 import { vi } from "vitest";
 
 // mock-isolation: retain the fixture's in-memory sessions without opening a real session database.

@@ -23,7 +23,7 @@ const DISPLAY_NAME = "office-workstation.example.test";
 const NEW_ALIAS = "🙂".repeat(33);
 
 async function confirmGatewayUrl(page: Page, options: { required: boolean }) {
-  const confirmation = page.locator("o-gateway-url-confirmation");
+  const confirmation = page.locator("aurotrone-gateway-url-confirmation");
   const confirmationWait = confirmation.waitFor({
     state: "visible",
     timeout: options.required ? 10_000 : 3_000,
@@ -104,7 +104,7 @@ suite.define(() => {
 
           await row.locator(":scope > summary").click();
           await row.getByRole("button", { name: "Edit alias", exact: true }).click();
-          const dialog = page.locator("o-modal-dialog").last();
+          const dialog = page.locator("aurotrone-modal-dialog").last();
           await dialog.locator('input[name="value"]').waitFor();
 
           const protocolAccepted = validateDevicePairRenameParams({

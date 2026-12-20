@@ -15,7 +15,7 @@ import type { ChannelId } from "../channels/plugins/types.public.js";
 import { resolveDoctorAgentMigrationTargets } from "../commands/doctor-relative-session-store-paths.js";
 import { createConfigRuntimeEnv } from "../config/config-env-vars.js";
 import { resolveSessionStoreCompatibilityAgentId } from "../config/legacy.default-agent-owner.js";
-import type { OConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import { resolveConfigPath, resolveOAuthDir, resolveStateDir } from "../config/paths.js";
 import { migrateLegacyMainSessionKeys } from "../config/sessions/legacy-main-session-migration.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
@@ -23,7 +23,7 @@ import {
   listConfiguredSessionStoreAgentIds,
   resolveConfiguredAgentDatabaseTargets,
 } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   prepareLivePluginDoctorStateMigrationInventory,
   preparePluginDoctorSessionStoreAgentIds,
@@ -52,15 +52,15 @@ import {
   isArtifactPreservingStateRead,
   withArtifactPreservingStateReads,
 } from "../state/artifact-preserving-state-reads.js";
-import { inspectORegisteredAgentDatabases } from "../state/o-agent-db-registry.js";
-import { STATE_SCHEMA_MIGRATION_DESCRIPTIONS } from "../state/o-state-db-contract.js";
+import { inspectAurotroneRegisteredAgentDatabases } from "../state/aurotrone-agent-db-registry.js";
+import { STATE_SCHEMA_MIGRATION_DESCRIPTIONS } from "../state/aurotrone-state-db-contract.js";
 import {
-  getActiveOStateDatabaseReadSnapshotAsync,
-  withOStateDatabaseReadSnapshot,
-} from "../state/o-state-db-readonly.js";
-import { detectOStateDatabaseSchemaMigrationsAsync } from "../state/o-state-db-schema-discovery.js";
-import { detectOStateDatabaseSchemaMigrations } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  getActiveAurotroneStateDatabaseReadSnapshotAsync,
+  withAurotroneStateDatabaseReadSnapshot,
+} from "../state/aurotrone-state-db-readonly.js";
+import { detectAurotroneStateDatabaseSchemaMigrationsAsync } from "../state/aurotrone-state-db-schema-discovery.js";
+import { detectAurotroneStateDatabaseSchemaMigrations } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { listLegacyPairingStoreFiles } from "./pairing-files.js";
 import { resolveIdentityPathViaExistingAncestorSync } from "./path-existence.js";
 import { isPathInside, safeStatSync } from "./path-guards.js";
@@ -227,10 +227,10 @@ import {
 const autoMigrateChecked = new Set<string>();
 
 type LegacyStateDetectionParams = {
-  cfg: OConfigWithLegacyRoster;
-  sourceConfigBeforeMigrations?: OConfigWithLegacyRoster;
+  cfg: AurotroneConfigWithLegacyRoster;
+  sourceConfigBeforeMigrations?: AurotroneConfigWithLegacyRoster;
   mode?: "automatic" | "doctor";
-  pluginDoctorConfig?: OConfig;
+  pluginDoctorConfig?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   homedir?: () => string;
   pluginSessionStoreAgentIds?: readonly string[];
@@ -261,9 +261,9 @@ export async function detectLegacyStateMigrations(
     AUROTRONE_STATE_DIR: resolveStateDir(env, params.homedir ?? os.homedir),
   };
   const inspect = () =>
-    withOStateDatabaseReadSnapshot(
+    withAurotroneStateDatabaseReadSnapshot(
       async () => {
-        await getActiveOStateDatabaseReadSnapshotAsync({ env: readEnv });
+        await getActiveAurotroneStateDatabaseReadSnapshotAsync({ env: readEnv });
         return detect();
       },
       { env: readEnv, signal: resolveSqliteInspectionSignal() },
@@ -419,8 +419,8 @@ async function detectLegacyStateMigrationsInReadSnapshot(
   const debugProxyCaptureSidecar = detectLegacyDebugProxyCaptureSidecar(stateDir, env);
   const stateSchemaOptions = { env: { ...env, AUROTRONE_STATE_DIR: stateDir } };
   const stateSchemaMigrations = asyncInspection
-    ? await detectOStateDatabaseSchemaMigrationsAsync(stateSchemaOptions)
-    : detectOStateDatabaseSchemaMigrations(stateSchemaOptions);
+    ? await detectAurotroneStateDatabaseSchemaMigrationsAsync(stateSchemaOptions)
+    : detectAurotroneStateDatabaseSchemaMigrations(stateSchemaOptions);
   const worktrees = await detectManagedWorktreeStateMigration({
     env,
     stateDir,
@@ -873,7 +873,7 @@ function createRetiredCoreStateStep(params: {
     target: [
       {
         kind: "sqlite",
-        path: resolveOStateSqlitePath({
+        path: resolveAurotroneStateSqlitePath({
           ...params.env,
           AUROTRONE_STATE_DIR: params.stateDir,
         }),
@@ -957,7 +957,7 @@ function createSessionTargetOutsideSnapshotRefusal(
 }
 
 function createDeferredPluginSessionStoreEndpoints(
-  config: OConfig,
+  config: AurotroneConfig,
   inventory: PluginDoctorStateMigrationInventory,
 ): LegacyStateMigrationEndpoint[] {
   const knownPluginIds = new Set(inventory.knownPluginIds);
@@ -988,7 +988,7 @@ function createPluginMigrationPreparationRefusal(params: {
 }
 
 function resolveConfiguredSessionStoreEndpoints(
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): LegacyStateMigrationEndpoint[] {
   return uniqueMigrationEndpoints(
@@ -1038,8 +1038,8 @@ type LegacyStateMigrationExecutionPlan = {
   mode: LegacyStateMigrationMode;
   integrityCheck?: "quick" | "full";
   detected: LegacyStateDetection;
-  config: OConfig;
-  sessionConfig?: OConfig;
+  config: AurotroneConfig;
+  sessionConfig?: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   now?: () => number;
   agentDatabaseEndpoints?: LegacyStateMigrationEndpoint[];
@@ -1049,7 +1049,7 @@ type LegacyStateMigrationExecutionPlan = {
   pluginStateMigrationInventory?: PluginDoctorStateMigrationInventory;
   deferPostSessionPluginMigrations?: boolean;
   legacySessionSurfaces: PreparedLegacySessionSurfaces;
-  beforeWorkspaceStateMigration?: (config: OConfig) => Promise<void>;
+  beforeWorkspaceStateMigration?: (config: AurotroneConfig) => Promise<void>;
 };
 
 function buildLegacyStateMigrationSteps(params: LegacyStateMigrationExecutionPlan): {
@@ -1060,7 +1060,7 @@ function buildLegacyStateMigrationSteps(params: LegacyStateMigrationExecutionPla
   const stateDir = detected.stateDir;
   const stateDatabase: LegacyStateMigrationEndpoint = {
     kind: "sqlite",
-    path: resolveOStateSqlitePath({ ...env, AUROTRONE_STATE_DIR: stateDir }),
+    path: resolveAurotroneStateSqlitePath({ ...env, AUROTRONE_STATE_DIR: stateDir }),
   };
   const now = params.now ?? (() => Date.now());
   const isDoctor = params.mode === "doctor";
@@ -1801,7 +1801,7 @@ export async function planLegacyStateMigrationsReadOnly(params: {
   let agentTargetRefusal: PreparedLegacyStateMigrationStep["refusal"];
   let agentTargetRefusalEndpoints: LegacyStateMigrationEndpoint[] = [];
   try {
-    registeredDatabases = await inspectORegisteredAgentDatabases({
+    registeredDatabases = await inspectAurotroneRegisteredAgentDatabases({
       env,
       includeIncompatibleSchemaVersions: true,
     });
@@ -2051,7 +2051,7 @@ export async function prepareLegacyStateDatabaseSchema(
 export async function runLegacyStateMigrations(params: {
   detected: LegacyStateDetection;
   integrityCheck?: "quick" | "full";
-  config?: OConfig;
+  config?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   now?: () => number;
   onStepReceipt?: (receipt: LegacyStateMigrationStepReceipt) => void;
@@ -2071,7 +2071,7 @@ export async function runLegacyStateMigrations(params: {
   };
   const detected = params.detected;
   const env = params.env ?? process.env;
-  const config = params.config ?? ({} as OConfig);
+  const config = params.config ?? ({} as AurotroneConfig);
   const buildSteps = (pluginStateMigrationInventory?: PluginDoctorStateMigrationInventory) =>
     buildLegacyStateMigrationSteps({
       mode: "doctor",
@@ -2523,8 +2523,8 @@ async function executeLegacyStateMigrations(
   try {
     const stateSchemaMigrations =
       mode === "automatic" && !isArtifactPreservingStateRead() && !hasUpdateDoctorMigrationCapture()
-        ? detectOStateDatabaseSchemaMigrations(stateSchemaOptions)
-        : await detectOStateDatabaseSchemaMigrationsAsync(stateSchemaOptions);
+        ? detectAurotroneStateDatabaseSchemaMigrations(stateSchemaOptions)
+        : await detectAurotroneStateDatabaseSchemaMigrationsAsync(stateSchemaOptions);
     if (stateSchemaMigrations.length > 0) {
       stateSchemaStep = createStateSchemaMigrationStep({
         stateDir,

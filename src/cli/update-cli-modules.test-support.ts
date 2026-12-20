@@ -7,10 +7,10 @@ const { initializeExistingUpdateProfile } =
   await import("./update-cli-state-snapshot.test-support.js");
 const { updateGitRelease } = await import("../infra/update-runner-git-release.js");
 const { createUpdateRun, listUpdateRuns } = await import("../infra/update-run-ledger.js");
-const { closeOStateDatabaseAsync, closeOStateDatabaseForTest } =
-  await import("../state/o-state-db.js");
+const { closeAurotroneStateDatabaseAsync, closeAurotroneStateDatabaseForTest } =
+  await import("../state/aurotrone-state-db.js");
 const { runUpdateFailureTriage } = await import("../infra/update-triage.js");
-const { resolveOPackageRoot } = await import("../infra/o-root.js");
+const { resolveAurotronePackageRoot } = await import("../infra/aurotrone-root.js");
 const { resolveGatewayInstallEntrypoint } = await import("../daemon/gateway-entrypoint.js");
 const {
   mutateConfigFileWithRetry,
@@ -69,8 +69,8 @@ const { readRestartSentinel } = await import("../infra/restart-sentinel.js");
 
 export {
   checkUpdateStatus,
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
   completePostCorePluginUpdate,
   continuePostCoreUpdateInFreshProcess,
   CONTROL_PLANE_UPDATE_SENTINEL_META_ENV,
@@ -96,7 +96,7 @@ export {
   resolveExtendedStablePackage,
   resolveGatewayInstallEntrypoint,
   resolveNpmChannelTag,
-  resolveOPackageRoot,
+  resolveAurotronePackageRoot,
   resolveUpdateInstallIdentity,
   resolveUpdateInstallKind,
   runCommandWithTimeout,

@@ -3,9 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { resolveInstallAgentDir } from "../agents/install-agent-dir.js";
 import type { SessionEntry } from "../config/sessions.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isArtifactPreservingStateRead } from "../state/artifact-preserving-state-reads.js";
-import { readExistingAgentSchemaMeta } from "../state/o-agent-db-schema-helpers.js";
+import { readExistingAgentSchemaMeta } from "../state/aurotrone-agent-db-schema-helpers.js";
 import { isErrno } from "./errors.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
 import { isPathInside, safeStatSync } from "./path-guards.js";
@@ -23,7 +23,7 @@ import { recordStartupMigrationWarnings } from "./state-migrations.messages.js";
 import type { PreparedLegacySessionSurfaces } from "./state-migrations.session-surfaces.js";
 import type { LegacyStateDetection, MigrationMessages } from "./state-migrations.types.js";
 
-const LEGACY_AGENT_DATABASE_BASENAME = "o-agent.sqlite";
+const LEGACY_AGENT_DATABASE_BASENAME = "aurotrone-agent.sqlite";
 
 function legacyAgentInspectionFailure(subject: string, error: unknown) {
   return { status: "failed", warning: `Failed inspecting ${subject}: ${String(error)}` } as const;
@@ -135,7 +135,7 @@ export async function inspectLegacyAgentDirSource(
 export async function migrateLegacySessions(
   detected: LegacyStateDetection,
   options: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     env: NodeJS.ProcessEnv;
     legacySessionSurfaces: PreparedLegacySessionSurfaces;
   },

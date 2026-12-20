@@ -1,7 +1,7 @@
 import { observeDiagnosticsTimelinePhases } from "../../infra/diagnostics-timeline.js";
 import { readDatabasePathIdentity } from "../../infra/sqlite-worker-identity.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { runOAgentPathWriteAdmission } from "../../state/o-agent-write-admission.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { runAurotroneAgentPathWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
 import { prepareSqliteScope, toDatabaseOptions } from "./session-accessor.sqlite-scope.js";
 import type { SessionEntryReadScope } from "./session-accessor.types.js";
 import type {
@@ -33,7 +33,7 @@ export async function runSessionActorCommand<Value>(
     return outcome.kind === "stale-version" ? command(outcome.postimage) : outcome;
   };
   return await (actor.target.database.kind === "file"
-    ? runOAgentPathWriteAdmission(
+    ? runAurotroneAgentPathWriteAdmission(
         actor.target.database.nativeLocation,
         run,
         true,
@@ -72,7 +72,7 @@ export async function withSessionActor<T>(
   const { createSessionActorFactory } = await import("./session-actor-durable.js");
   lifetime.assertCurrent();
   const options = toDatabaseOptions(scope);
-  const database = { ...options, path: resolveOAgentSqlitePath(options) };
+  const database = { ...options, path: resolveAurotroneAgentSqlitePath(options) };
   const identity = await readDatabasePathIdentity(database.path);
   lifetime.assertCurrent();
   if (!identity.key.startsWith("file:")) {

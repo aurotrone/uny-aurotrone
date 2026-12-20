@@ -1,14 +1,14 @@
-import { requestUrl } from "o/plugin-sdk/test-env";
+import { requestUrl } from "aurotrone/plugin-sdk/test-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMattermostTestConfig } from "./reactions.test-helpers.js";
 import { readMattermostMessages } from "./read.js";
-import type { OConfig } from "./runtime-api.js";
+import type { AurotroneConfig } from "./runtime-api.js";
 
 const fetchFixture = await vi.hoisted(async () =>
   (await import("./fetch.test-support.js")).createMattermostFetchFixture(),
 );
 // mock-isolation: Preserve real exports while binding fetch to this suite's transport fixture.
-vi.mock("o/plugin-sdk/ssrf-runtime", fetchFixture.mockRuntime);
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", fetchFixture.mockRuntime);
 
 function createReadFetch(params?: { channelType?: string; postStatus?: number }) {
   return vi.fn<typeof fetch>(async (input) => {
@@ -51,7 +51,7 @@ function delegatedContext(currentChannelId = "channel:CURRENT", currentMessaging
   };
 }
 
-function config(overrides: NonNullable<NonNullable<OConfig["channels"]>["mattermost"]>) {
+function config(overrides: NonNullable<NonNullable<AurotroneConfig["channels"]>["mattermost"]>) {
   const cfg = createMattermostTestConfig();
   Object.assign(cfg.channels!.mattermost!, overrides);
   return cfg;

@@ -1,5 +1,5 @@
-import type { AgentMessage, StreamFn } from "o/plugin-sdk/agent-core";
-import { createAssistantMessageEventStream, type AssistantMessage } from "o/plugin-sdk/llm";
+import type { AgentMessage, StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { createAssistantMessageEventStream, type AssistantMessage } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import {

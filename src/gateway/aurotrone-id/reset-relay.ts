@@ -8,8 +8,8 @@ import {
   type IrohEndpointKey,
   type ResetEvidence,
   type ResetRequest,
-} from "../../../packages/o-id-protocol/src/index.js";
-import type { ResetImpact } from "../../shared/o-id-reset.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import type { ResetImpact } from "../../shared/aurotrone-id-reset.js";
 import type { DeliveryHead as Head, ResetPublication } from "./client-trust.js";
 import type { ResetApproval } from "./publication-reset.js";
 type Sign = (message: Bytes) => Promise<Bytes>;

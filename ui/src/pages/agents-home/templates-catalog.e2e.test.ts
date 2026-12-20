@@ -152,7 +152,7 @@ describe.skipIf(!browserAvailable)("Templates discovery and Add", () => {
       const card = page.locator("[data-templates-explore] [data-templates-entry]").first();
       await card.waitFor();
       const templateUrl =
-        server.baseUrl + "templates/packages/%40o%2Fworkflow-operator?version=1.2.0";
+        server.baseUrl + "templates/packages/%40aurotrone%2Fworkflow-operator?version=1.2.0";
       expect(await page.locator("html").getAttribute("data-theme-mode")).toBe(theme);
       await capture(page, "gutter-catalog-phone-" + theme, card);
       const detail = await openDetail(page);
@@ -464,10 +464,10 @@ describe.skipIf(!browserAvailable)("Templates discovery and Add", () => {
       const { page, gateway } = await fixture(viewport);
       const card = page.locator("[data-templates-explore] [data-templates-entry]").first();
       await card.waitFor();
-      expect(await card.textContent()).toContain("@o");
+      expect(await card.textContent()).toContain("@aurotrone");
       const detail = await openDetail(page);
       await page.waitForURL(
-        /\/templates\/packages\/%40o%2Fworkflow-operator\?version=1\.2\.0$/u,
+        /\/templates\/packages\/%40aurotrone%2Fworkflow-operator\?version=1\.2\.0$/u,
       );
       await capture(
         page,
@@ -697,7 +697,7 @@ describe.skipIf(!browserAvailable)("Templates discovery and Add", () => {
     expect(await status.textContent()).toBe("");
     const action = card.getByRole("button", { name: "View template", exact: true });
     const actionTop = () => action.evaluate((el: HTMLElement) => el.offsetTop);
-    await first.locator("o-template-artwork svg").waitFor();
+    await first.locator("aurotrone-template-artwork svg").waitFor();
     const loadingTop = await actionTop();
     await gateway.resolveDeferred(method);
     expect(await page.getByRole("link", { name: "Workflow Operator", exact: true }).count()).toBe(
@@ -857,7 +857,7 @@ describe.skipIf(!browserAvailable)("Templates discovery and Add", () => {
       await add.click();
       const apply = await gateway.waitForRequest("templates.add.apply");
       await page.waitForURL(/\/chat\/workflow-operator(?:\?|$)/u);
-      const pending = page.locator("o-pending-session-create");
+      const pending = page.locator("aurotrone-pending-session-create");
       await pending.getByText("Creating new agent", { exact: true }).waitFor();
       await gateway.emitGatewayEvent("templates.add.progress", {
         requestId: apply.id,
@@ -955,7 +955,7 @@ describe.skipIf(!browserAvailable)("Templates discovery and Add", () => {
       await gateway.deferNext("chat.startup");
       const card = page.locator("[data-templates-explore] [data-templates-entry]").first();
       await card.waitFor();
-      expect(await card.textContent()).toContain("@o");
+      expect(await card.textContent()).toContain("@aurotrone");
       expect(await card.getByRole("button", { name: "Add", exact: false }).isEnabled()).toBe(true);
       await gateway.deferNext("templates.add.apply");
       await page.evaluate(() => {
@@ -1014,7 +1014,7 @@ describe.skipIf(!browserAvailable)("Templates discovery and Add", () => {
         agents: [...agentsList.agents, { id: "workflow-operator", name: "Workflow Operator" }],
       });
       await page.waitForURL(/\/chat\/workflow-operator(?:\?|$)/u);
-      const pending = page.locator("o-pending-session-create");
+      const pending = page.locator("aurotrone-pending-session-create");
       await pending.getByText("Creating new agent", { exact: true }).waitFor();
       if (width >= 1200) {
         const avatar = page.locator(".sidebar-agent-card__avatar img").first();
@@ -1058,7 +1058,7 @@ describe.skipIf(!browserAvailable)("Templates discovery and Add", () => {
       });
       expect(await admittedPane.locator(".creation-composer").count()).toBe(1);
       const transcriptSkeleton = admittedPane.locator(
-        ".chat-thread .chat-conversation-loading, .chat-thread .loading-skeleton, .chat-thread o-panel-loading-skeleton",
+        ".chat-thread .chat-conversation-loading, .chat-thread .loading-skeleton, .chat-thread aurotrone-panel-loading-skeleton",
       );
       expect(await transcriptSkeleton.count()).toBe(0);
       await gateway.resolveDeferred("templates.add.apply", {

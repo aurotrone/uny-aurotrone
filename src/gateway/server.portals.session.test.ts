@@ -7,7 +7,7 @@ import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
 import {
   createPluginRegistryFixture,
   registerVirtualTestPlugin,
-} from "o/plugin-sdk/plugin-test-contracts";
+} from "aurotrone/plugin-sdk/plugin-test-contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WebSocket } from "../../packages/gateway-client/src/websocket.js";
 import { createFixtureLifetime } from "../../test/helpers/fixture-lifetime.js";
@@ -45,7 +45,7 @@ import { invokeNodeWorkerSupervisorCommand } from "../node-host/node-worker-supe
 import { createPortalSupervisor } from "../node-host/node-worker-supervisor.test-support.js";
 import { projectPluginContributions } from "../plugins/registry-contributions.js";
 import { adoptPluginRegistryRecords } from "../plugins/registry-lifecycle.js";
-import * as stateWorkerStore from "../state/o-state-worker-store.js";
+import * as stateWorkerStore from "../state/aurotrone-state-worker-store.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { captureEnv } from "../test-utils/env.js";
@@ -163,7 +163,7 @@ async function createSessionPortalProof() {
     prepare: async () => ({
       install: "bundle",
       bundleHash: "a".repeat(64),
-      oVersion: "2026.9.1",
+      aurotroneVersion: "2026.9.1",
       protocolFeatures: [],
       tarballBytes: 1,
       tarballSha256: "b".repeat(64),
@@ -259,7 +259,7 @@ async function createSessionPortalProof() {
       assert(environments && portals);
       const store = startup.startup.store;
       const artifact = await serviceOptions.prepareInstallation("bundle");
-      const { bundleHash, oVersion, protocolFeatures } = artifact;
+      const { bundleHash, aurotroneVersion, protocolFeatures } = artifact;
       const sockets: WebSocket[] = [];
       const controllers = new Map<string, AbortController>();
       const running = new Set<Promise<void>>();
@@ -426,7 +426,7 @@ async function createSessionPortalProof() {
             sharedHost: false,
             bootstrapReceipt: {
               bundleHash,
-              oVersion,
+              aurotroneVersion,
               protocolFeatures: [...protocolFeatures],
             },
             credential: {

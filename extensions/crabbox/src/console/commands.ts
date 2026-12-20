@@ -107,7 +107,7 @@ export const commandData: [string, string, string][] = [
     "dry-run profile",
   ],
   ["artifacts pull", "Download files from an artifact manifest.", "json"],
-  ["artifacts template", "Write Mantis/O QA summary markdown.", ""],
+  ["artifacts template", "Write Mantis/Aurotrone QA summary markdown.", ""],
   ["artifacts video", "Record an MP4 from a desktop lease.", "provider target id"],
   ["attach", "Follow recorded events for an active run.", "id"],
   [

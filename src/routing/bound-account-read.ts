@@ -1,7 +1,7 @@
 import { normalizeChatType, type ChatType } from "../channels/chat-type.js";
 import { isRouteBinding, listConfiguredBindings } from "../config/bindings.js";
 import type { AgentRouteBinding } from "../config/types.agents.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   normalizeRouteBindingChannelId,
   normalizeRouteBindingId,
@@ -31,7 +31,7 @@ function resolveNormalizedBoundAccountMatch(binding: AgentRouteBinding) {
 }
 
 export function resolveFirstBoundAccountId(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channelId: string;
   agentId: string;
   peerId?: string;

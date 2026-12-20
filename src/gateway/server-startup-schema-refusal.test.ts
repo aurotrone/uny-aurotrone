@@ -7,10 +7,10 @@ import { loggingState } from "../logging/state.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { defaultRuntime } from "../runtime.js";
 import { writeConfigMachineStateAsync } from "../state/config-machine-state-async.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { VERSION } from "../version.js";
 import { prepareGatewayServerBootstrap } from "./server-startup-bootstrap.js";
 
@@ -36,9 +36,9 @@ it.each([
 ])(
   "reports the bootstrap schema refusal before exit 78 (backend logs only: $backendLogsOnly, candidate: $updateCanary)",
   ({ backendLogsOnly, updateCanary }) =>
-    withOTestState({ label: "startup-schema-refusal" }, async (state) => {
+    withAurotroneTestState({ label: "startup-schema-refusal" }, async (state) => {
       await state.writeConfig({ plugins: { enabled: false } });
-      const databasePath = openOStateDatabase({ env: state.env }).path;
+      const databasePath = openAurotroneStateDatabase({ env: state.env }).path;
       await writeConfigMachineStateAsync("startup.refusal.fixture", true, { env: state.env });
       await closeStateDatabaseForTest();
       {

@@ -444,7 +444,7 @@ describe("sidebar people workload", () => {
       expect(row.dataset.presenceActivity).toBe(activity);
       expect(row.getAttribute("aria-description")).toContain(description);
       expect(
-        row.querySelector('.sidebar-online__avatar[aria-hidden="true"] o-viewer-avatar'),
+        row.querySelector('.sidebar-online__avatar[aria-hidden="true"] aurotrone-viewer-avatar'),
       ).not.toBeNull();
     }
     expect(personDescription(sidebar, "cy")).toContain("0 open sessions, 0 running");

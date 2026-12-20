@@ -41,7 +41,7 @@ import { runStep } from "../infra/update-runner-command.js";
 import type { CommandRunner } from "../infra/update-runner-types.js";
 import { withCommandProcessScope } from "../process/exec-spawn.js";
 import { runCommandWithTimeout } from "../process/exec.js";
-import { parsePackageOSchemaVersions } from "../state/o-schema-versions.js";
+import { parsePackageAurotroneSchemaVersions } from "../state/aurotrone-schema-versions.js";
 import { preparePackage } from "../update/prepare-package.js";
 import { buildTimeoutAbortSignal } from "../utils/fetch-timeout.js";
 import {
@@ -68,7 +68,7 @@ export async function prepareNodeRuntimeUpdate(params: {
     throw new Error("Node auto-update requires an exact published Aurotrone version.");
   }
   params.signal?.throwIfAborted();
-  const spec = `o@${version}`;
+  const spec = `aurotrone@${version}`;
   const manager = process.versions.bun && process.platform !== "win32" ? "bun" : "npm";
   const registryTarget = resolveUpdateRegistryTarget();
   const registryManifest =
@@ -113,10 +113,10 @@ export async function prepareNodeRuntimeUpdate(params: {
     );
   }
   assertNodeRuntimeSchemaVersions(
-    parsePackageOSchemaVersions({
+    parsePackageAurotroneSchemaVersions({
       name: metadata.name,
       version: metadata.version,
-      aurotrone: metadata.packageO,
+      aurotrone: metadata.packageAurotrone,
     }),
   );
   const integrity = metadata.integrity;
@@ -166,7 +166,7 @@ export async function prepareNodeRuntimeUpdate(params: {
         return prepared;
       }
 
-      return await withInstallWorkspace("o-node-update-", async (workspace) => {
+      return await withInstallWorkspace("aurotrone-node-update-", async (workspace) => {
         assertCurrent();
         let archivePath: string;
         if (registryManifest) {

@@ -24,7 +24,7 @@ type RuntimeServingContextLimit = ModelServingContextLimit & { observedAt: numbe
 const OVERFLOW_OBSERVATION_TTL_MS = 5 * 60_000;
 
 const runtimeServingLimits = resolveGlobalSingleton(
-  Symbol.for("o.runtimeServingContextLimits"),
+  Symbol.for("aurotrone.runtimeServingContextLimits"),
   () => new Map<string, RuntimeServingContextLimit[]>(),
   (limits) => limits.clear(),
   "close-only",

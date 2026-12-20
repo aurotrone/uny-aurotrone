@@ -1,6 +1,6 @@
-import type { MessageReceipt } from "o/plugin-sdk/channel-outbound";
+import type { MessageReceipt } from "aurotrone/plugin-sdk/channel-outbound";
 import type { z } from "zod";
-import type { OConfig } from "../runtime-api.js";
+import type { AurotroneConfig } from "../runtime-api.js";
 import type {
   NextcloudTalkAccountSchemaBase,
   NextcloudTalkConfigSchema,
@@ -26,10 +26,10 @@ type NextcloudTalkConfig = Omit<z.input<typeof NextcloudTalkConfigSchema>, "acco
   };
 
 export type CoreConfig = {
-  channels?: NonNullable<OConfig["channels"]> & {
+  channels?: NonNullable<AurotroneConfig["channels"]> & {
     "nextcloud-talk"?: NextcloudTalkConfig;
   };
-  gateway?: OConfig["gateway"];
+  gateway?: AurotroneConfig["gateway"];
   [key: string]: unknown;
 };
 

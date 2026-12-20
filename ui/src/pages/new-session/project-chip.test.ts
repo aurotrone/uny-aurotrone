@@ -6,7 +6,7 @@ const project = {
   id: "aurotrone",
   displayName: "Aurotrone",
   repositoryIdentity: "acme-labs/console",
-  repoRoot: "/workspace/o",
+  repoRoot: "/workspace/aurotrone",
   source: "registered" as const,
 };
 
@@ -93,8 +93,8 @@ describe("What chip state", () => {
 
   it.each([
     ["https://github.com/aurotrone/aurotrone.git", true],
-    ["git@github.com:o/o.git", true],
-    ["file:///tmp/o.git", false],
+    ["git@github.com:aurotrone/aurotrone.git", true],
+    ["file:///tmp/aurotrone.git", false],
     ["--upload-pack=touch-pwned", false],
     ["https://github.com/aurotrone/aurotrone.git --config=evil", false],
   ])("recognizes safe clone input %s", (value, expected) => {

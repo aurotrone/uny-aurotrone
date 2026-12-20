@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
-export const SCREENSHOT_MEDIA_TYPE = "application/vnd.o.beam.screenshot+json";
-export const ATTACHMENTS_MEDIA_TYPE = "application/vnd.o.beam.attachments+json";
+export const SCREENSHOT_MEDIA_TYPE = "application/vnd.aurotrone.beam.screenshot+json";
+export const ATTACHMENTS_MEDIA_TYPE = "application/vnd.aurotrone.beam.attachments+json";
 export const MAX_SCREENSHOT_BYTES = 512 * 1024;
 export const MAX_DOCUMENT_BYTES = 512 * 1024;
 // Both files share the snapshot's atomic companion row. Leave room for base64 and metadata

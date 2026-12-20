@@ -80,7 +80,7 @@ function client(calls: Calls, onProgress?: () => void | Promise<void>): NodeHost
 function observePromptRemoval(after: (target: string) => void, before?: () => Promise<void>) {
   const remove = fs.rm.bind(fs);
   return vi.spyOn(fs, "rm").mockImplementation(async (target, options) => {
-    if (!String(target).includes("o-node-claude-prompt-")) {
+    if (!String(target).includes("aurotrone-node-claude-prompt-")) {
       return await remove(target, options);
     }
     await before?.();
@@ -166,7 +166,7 @@ async function invokeWithNativeAuth(
 }
 
 async function executableScript(source: string, version = "2.1.299"): Promise<string> {
-  const dir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "o-node-claude-")));
+  const dir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-node-claude-")));
   tempDirs.push(dir);
   const file = path.join(dir, "claude-test.cjs");
   await fs.writeFile(
@@ -288,7 +288,7 @@ describe("Claude CLI node command", () => {
   it("rejects missing cwd and non-allowlisted environment", async () => {
     const forbiddenKey = ["AUROTRONE", "GATEWAY", "TOKEN"].join("_");
     for (const [params, error] of [
-      [{ cwd: "/definitely/missing/o-node-cwd" }, "cwd must be an existing directory"],
+      [{ cwd: "/definitely/missing/aurotrone-node-cwd" }, "cwd must be an existing directory"],
       [{ env: { [forbiddenKey]: "" } }, "environment key is not allowed"],
       [{ clearEnv: [forbiddenKey] }, "clearEnv key is not allowed"],
       [{ env: { CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1" } }, "environment key is not allowed"],
@@ -503,7 +503,7 @@ process.stdin.on("end", () => {
         expect(result).toMatchObject({ exitCode: 0, success: true });
         const promptDir = path.dirname(result.stderr);
         expect(path.dirname(promptDir)).toBe(path.resolve(os.tmpdir()));
-        expect(path.basename(promptDir)).toMatch(/^o-node-claude-prompt-/u);
+        expect(path.basename(promptDir)).toMatch(/^aurotrone-node-claude-prompt-/u);
         expect(path.basename(result.stderr)).toBe("system-prompt.md");
         tempDirs.push(promptDir);
         await withinTest(decision.promise, signal);
@@ -569,7 +569,7 @@ process.stdin.on("end", () => {
   it.runIf(process.platform !== "win32")(
     "retains the prompt for an authoritative descendant without delaying the root result",
     async ({ signal }) => {
-      const markerDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-node-claude-prompt-"));
+      const markerDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-node-claude-prompt-"));
       tempDirs.push(markerDir);
       const marker = path.join(markerDir, "descendant-read");
       const receipts = await openFixtureReceiptChannel();
@@ -758,7 +758,7 @@ process.stdout.write(Buffer.concat([
   });
 
   it("does not spawn Claude when cancellation wins during approval", async () => {
-    const markerDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-node-claude-marker-"));
+    const markerDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-node-claude-marker-"));
     tempDirs.push(markerDir);
     const marker = path.join(markerDir, "spawned");
     const executable = await executableScript(

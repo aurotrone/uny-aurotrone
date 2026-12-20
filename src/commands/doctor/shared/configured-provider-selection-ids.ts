@@ -2,10 +2,10 @@ import { collectConfiguredModelRefs } from "@aurotrone/model-catalog-core/config
 import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeNullableString as normalizeId } from "@aurotrone/normalization-core/string-coerce";
 import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 
 export function collectConfiguredModelProviderSelectionIds(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): ReadonlySet<string> {
   const ids = new Set<string>();
   const add = (value: unknown) => {
@@ -45,7 +45,7 @@ export function collectConfiguredModelProviderSelectionIds(
 }
 
 export function collectConfiguredMediaProviderSelectionIds(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): ReadonlySet<string> {
   const models = cfg.tools?.media?.models;
   return new Set(
@@ -55,7 +55,7 @@ export function collectConfiguredMediaProviderSelectionIds(
   );
 }
 
-export function collectConfiguredProviderSelectionIds(cfg: OConfig): ReadonlySet<string> {
+export function collectConfiguredProviderSelectionIds(cfg: AurotroneConfig): ReadonlySet<string> {
   return new Set([
     ...collectConfiguredModelProviderSelectionIds(cfg),
     ...collectConfiguredMediaProviderSelectionIds(cfg),

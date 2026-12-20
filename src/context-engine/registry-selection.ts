@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import {
   normalizePluginId,
   normalizePluginsConfig,
@@ -11,7 +11,7 @@ import { defaultSlotIdForKey } from "../plugins/slots.js";
 import { pluginIdFromContextEngineOwner } from "./registry-adoption.js";
 
 export function resolveEffectiveContextEngineId(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   registry: PluginRegistry,
 ): string {
   const plugins = normalizePluginsConfig(config?.plugins);

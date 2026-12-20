@@ -23,7 +23,7 @@ const FAMILY_BUDGET_FILE = "prometheus-family-budget.ts";
 const OUTPUT_PATH = "docs/gateway/prometheus-metrics.md";
 const START_MARKER = "<!-- BEGIN GENERATED: prometheus metric catalog -->";
 const END_MARKER = "<!-- END GENERATED: prometheus metric catalog -->";
-const METRIC_NAME = /^o_[a-z0-9_]+$/;
+const METRIC_NAME = /^aurotrone_[a-z0-9_]+$/;
 const RECORDER_TYPES = new Map<string, MetricType>([
   ["counter", "counter"],
   ["counterValue", "counter"],

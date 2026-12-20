@@ -22,16 +22,16 @@ suite.define(() => {
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, "agent:main:main"));
         await page.locator(".agent-chat__composer-combobox > textarea").waitFor();
         for (let iteration = 0; iteration < 2; iteration += 1) {
-          await page.locator('o-app-sidebar [data-navigation-view="online"]').focus();
+          await page.locator('aurotrone-app-sidebar [data-navigation-view="online"]').focus();
           await page.keyboard.press(`${modifier}+/`);
           const hint = page
-            .locator("o-keyboard-shortcuts-dialog .shortcut-row")
+            .locator("aurotrone-keyboard-shortcuts-dialog .shortcut-row")
             .filter({ hasText: "Open New Session" });
           await hint.waitFor({ state: "visible" });
           await page.keyboard.press("Escape");
           await hint.waitFor({ state: "hidden" });
           await page.keyboard.press(`${modifier}+Shift+O`);
-          const draft = page.locator("o-new-session-page .new-session-page__message");
+          const draft = page.locator("aurotrone-new-session-page .new-session-page__message");
           await draft.waitFor({ state: "visible" });
           await page.evaluate(
             () =>

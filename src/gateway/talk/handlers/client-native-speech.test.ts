@@ -56,7 +56,7 @@ describe("client speech through the public native Talk transport", () => {
       });
       const playback = [
         "Internal Aurotrone voice playback result.",
-        "Do not call o_agent_consult or any other tool for this message.",
+        "Do not call aurotrone_agent_consult or any other tool for this message.",
         "Speak this exact Aurotrone answer to the caller, without adding, removing, or rephrasing words.",
         'Answer: "The dial is ready."',
       ].join("\n");

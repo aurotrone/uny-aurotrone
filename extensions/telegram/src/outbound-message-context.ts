@@ -1,7 +1,7 @@
 import type { Message } from "grammy/types";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
 import { resolveTelegramAccountOwnerAgentId } from "./account-owner.js";
 import type { TelegramThreadSpec } from "./bot/helpers.js";
 import { buildTelegramSelfSenderName } from "./group-history-window.js";
@@ -25,7 +25,7 @@ export type TelegramOutboundPromptContextMessage = {
   from?: TelegramOutboundPromptContextUser;
   sender_chat?: { id?: number; title?: string; username?: string };
   sender_business_bot?: TelegramOutboundPromptContextUser;
-  o_prompt_context_timestamp_ms?: number;
+  aurotrone_prompt_context_timestamp_ms?: number;
   text?: string;
   caption?: string;
   message_thread_id?: number;
@@ -43,7 +43,7 @@ function inferTelegramChatType(chatId: string | number): "private" | "supergroup
 }
 
 export async function recordOutboundMessageForPromptContext(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   account: TelegramOutboundPromptContextAccount;
   chatId: string | number;
   message: TelegramOutboundPromptContextMessage;

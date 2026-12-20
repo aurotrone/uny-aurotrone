@@ -30,7 +30,7 @@ const persistedFailure = (runId: string, seq: number) => ({
   role: "custom",
   content: summary,
   timestamp: seq,
-  oRunError: { runId, summary },
+  aurotroneRunError: { runId, summary },
 });
 
 it("keeps only the latest identical failure across internal updates and interrupted output", () => {
@@ -101,7 +101,7 @@ it.each([false, true])(
 it("updates a cached failure's repeat count when older history loads", () => {
   const cachedFailure = (runId: string, seq: number) => ({
     ...persistedFailure(runId, seq),
-    __o: { id: runId, seq },
+    __aurotrone: { id: runId, seq },
   });
   const latest = cachedFailure("latest", 2);
   const notices = (messages: unknown[]) =>

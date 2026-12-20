@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { AgentHarnessAttemptParamsV2 } from "o/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import type { AgentsApiBinding, LegacyAgentsApiBinding } from "./agentsapi-binding-record.js";
 import { AgentsApiClient } from "./agentsapi-client.js";
 import { resolveAgentsApiSessionAccessError } from "./agentsapi-errors.js";

@@ -13,11 +13,11 @@ import {
 } from "../plugins/provider-manifest-defaults.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import {
   authProfileCredentialPublication,
   captureAuthProfileCredentialAuthority,
@@ -121,7 +121,7 @@ const paths: string[] = [];
 afterEach(async () => {
   await closePreparedModelRuntimeSnapshots();
   for (const pathname of paths.splice(0)) {
-    await closeOStateDatabaseByPathAsync(pathname);
+    await closeAurotroneStateDatabaseByPathAsync(pathname);
   }
   transport.run.mockReset();
   transport.close.mockReset();
@@ -143,12 +143,12 @@ function fixture(
 ) {
   const stateDir = dirs.make("catalog-credential-publication-");
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-  const database = openOStateDatabase({ env });
+  const database = openAurotroneStateDatabase({ env });
   paths.push(database.path);
-  const context = captureOStateWorkerContext({ env });
+  const context = captureAurotroneStateWorkerContext({ env });
   const profileId = "fixture:credential";
   const credential = { type: "api_key", provider: "fixture", key: "synthetic-key" } as const;
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     () =>
       writeAuthProfileJsonCell(database.db, "store", "shared-state", {
         version: 1,

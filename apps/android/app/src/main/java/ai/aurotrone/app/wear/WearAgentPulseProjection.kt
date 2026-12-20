@@ -1,7 +1,7 @@
-package ai.o.app.wear
+package ai.aurotrone.app.wear
 
-import ai.o.app.chat.ChatSwarmDotStatus
-import ai.o.app.chat.ChatSwarmGroup
+import ai.aurotrone.app.chat.ChatSwarmDotStatus
+import ai.aurotrone.app.chat.ChatSwarmGroup
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject

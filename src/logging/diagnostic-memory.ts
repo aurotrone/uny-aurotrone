@@ -23,7 +23,7 @@ const WARNING_RATIO = 0.8;
 const CRITICAL_RATIO = 0.9;
 const DEFAULT_PRESSURE_REPEAT_MS = 5 * 60 * 1000;
 const BYTE_UNITS = ["B", "KiB", "MiB", "GiB", "TiB"] as const;
-const memoryPressure = channel("o.memory.critical");
+const memoryPressure = channel("aurotrone.memory.critical");
 
 let defaultHeapSizeLimitBytes: number | undefined;
 let defaultProcessMemoryLimitBytes: number | undefined;

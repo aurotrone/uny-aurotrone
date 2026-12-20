@@ -21,7 +21,7 @@ suite.define(() => {
     const sessionKey = "agent:main:canvas-reader";
     const docId = "canvas-reader-checklist";
     const toolName = "render_canvas";
-    const entryUrl = "/__o__/canvas/documents/" + docId + "/index.html";
+    const entryUrl = "/__aurotrone__/canvas/documents/" + docId + "/index.html";
     const rawText = JSON.stringify({
       kind: "canvas",
       view: { id: docId, url: entryUrl },
@@ -87,7 +87,7 @@ suite.define(() => {
         );
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
         await page
-          .locator(".chat-thread o-canvas-widget-view iframe")
+          .locator(".chat-thread aurotrone-canvas-widget-view iframe")
           .first()
           .contentFrame()
           .frameLocator("iframe")
@@ -102,7 +102,7 @@ suite.define(() => {
         await page
           .getByRole("button", { name: "Open tool details in side panel", exact: true })
           .click();
-        const panel = page.locator("o-chat-detail-panel").filter({ visible: true }).first();
+        const panel = page.locator("aurotrone-chat-detail-panel").filter({ visible: true }).first();
         const frame = panel.locator("iframe.chat-tool-card__preview-frame");
         const heading = frame
           .contentFrame()

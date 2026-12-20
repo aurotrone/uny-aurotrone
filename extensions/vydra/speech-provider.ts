@@ -1,10 +1,10 @@
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
-import type { SpeechProviderConfig, SpeechProviderPlugin } from "o/plugin-sdk/speech-core";
-import { resolveSpeechProviderApiKey } from "o/plugin-sdk/speech-provider";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
+import type { SpeechProviderConfig, SpeechProviderPlugin } from "aurotrone/plugin-sdk/speech-core";
+import { resolveSpeechProviderApiKey } from "aurotrone/plugin-sdk/speech-provider";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   DEFAULT_VYDRA_BASE_URL,
   DEFAULT_VYDRA_SPEECH_MODEL,
@@ -76,9 +76,9 @@ export function buildVydraSpeechProvider(): SpeechProviderPlugin {
         throw new Error("Vydra API key missing");
       }
       const { resolveGeneratedMediaMaxBytes } =
-        await import("o/plugin-sdk/media-generation-runtime");
+        await import("aurotrone/plugin-sdk/media-generation-runtime");
       const { postJsonResponse, resolveProviderHttpRequestConfig } =
-        await import("o/plugin-sdk/provider-http");
+        await import("aurotrone/plugin-sdk/provider-http");
 
       const fetchFn = fetch;
       const { baseUrl, allowPrivateNetwork, headers, dispatcherPolicy } =

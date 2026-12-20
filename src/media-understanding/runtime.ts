@@ -9,7 +9,7 @@ import {
 import type { RunMediaUnderstandingFileResult } from "../../packages/media-understanding-common/src/types.js";
 import { resolveAgentDir, resolveDefaultAgentDir } from "../agents/agent-scope.js";
 import { resolveImageCompressionModelPolicy } from "../agents/image-compression-policy.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { withGuardedFetchRequestAuthority } from "../infra/net/fetch-request-authority.js";
 import { getActivePluginRegistryVersion } from "../plugins/runtime.js";
 import { getPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
@@ -243,7 +243,7 @@ export async function describeImageFile(
 }
 
 function resolvePinnedImageEntry(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   modelOverride: ProviderModelRef,
   providerRegistry = buildProviderRegistry(undefined, cfg),
 ) {
@@ -425,7 +425,7 @@ export async function describeVideoFile(
 }
 
 function selectAudioInputBudget(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): { enabled: false } | { enabled: true; maxBytes: number } {
   const config = cfg.tools?.media?.audio;
   if (config?.enabled === false) {
@@ -447,7 +447,7 @@ function selectAudioInputBudget(
   };
 }
 
-export async function resolveAudioInputBudget(params: { cfg: OConfig }) {
+export async function resolveAudioInputBudget(params: { cfg: AurotroneConfig }) {
   return selectAudioInputBudget(params.cfg);
 }
 
@@ -455,7 +455,7 @@ function audioBudgetRegistryOwner() {
   return getPluginRuntimeGatewayRequestScope()?.pluginRegistry ?? getActivePluginRegistryVersion();
 }
 
-export function createAudioInputBudgetReader(readConfig: () => OConfig) {
+export function createAudioInputBudgetReader(readConfig: () => AurotroneConfig) {
   let cfg = readConfig();
   let budget = selectAudioInputBudget(cfg);
   let registry = audioBudgetRegistryOwner();

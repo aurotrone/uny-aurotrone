@@ -14,13 +14,13 @@ import {
 } from "../infra/sqlite-database-admission.js";
 import { resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
 import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-  type OStateDatabaseOptions,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db.js";
 import {
   resolveNodeInvokePlacementGrant,
   retainResolvedNodeInvokePlacementGrant,
@@ -46,7 +46,7 @@ import { insertOperatorApproval, resolveOperatorApproval } from "./operator-appr
 import { seedAttachedPlacementEnvironment } from "./worker-environments/placement-test-fixtures.js";
 
 type PlacementTestDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "operator_approvals" | "worker_environments" | "worker_session_placements"
 >;
 type NewOperatorApproval = Parameters<typeof insertOperatorApproval>[0]["approval"];
@@ -70,15 +70,15 @@ const RESOLUTION_INPUT = {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const databasePaths = new Set<string>();
 
-function createDatabaseOptions(): OStateDatabaseOptions {
-  const stateDir = tempDirs.make("o-placement-grant-");
+function createDatabaseOptions(): AurotroneStateDatabaseOptions {
+  const stateDir = tempDirs.make("aurotrone-placement-grant-");
   const databasePath = path.join(stateDir, "state.sqlite");
   databasePaths.add(databasePath);
   return { path: databasePath, env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } };
 }
 
-function placementDatabase(databaseOptions: OStateDatabaseOptions) {
-  const database = openOStateDatabase(databaseOptions);
+function placementDatabase(databaseOptions: AurotroneStateDatabaseOptions) {
+  const database = openAurotroneStateDatabase(databaseOptions);
   const stateDb = getNodeSqliteKysely<PlacementTestDatabase>(database.db);
   const execute = <Row>(query: Compilable<Row>) => executeSqliteQuerySync(database.db, query);
   return {
@@ -105,7 +105,7 @@ function placementDatabase(databaseOptions: OStateDatabaseOptions) {
   };
 }
 
-function createRuntime(databaseOptions: OStateDatabaseOptions, now = () => NOW_MS + 2_000) {
+function createRuntime(databaseOptions: AurotroneStateDatabaseOptions, now = () => NOW_MS + 2_000) {
   vi.spyOn(Date, "now").mockImplementation(now);
   return createPlacementStandingGrantRuntime({ runtimeEpoch: "runtime-1", databaseOptions });
 }
@@ -120,13 +120,13 @@ afterEach(async () => {
   vi.restoreAllMocks();
   resetPluginRuntimeStateForTest();
   await Promise.all(
-    [...databasePaths].map((databasePath) => closeOStateDatabaseByPathAsync(databasePath)),
+    [...databasePaths].map((databasePath) => closeAurotroneStateDatabaseByPathAsync(databasePath)),
   );
   databasePaths.clear();
 });
 
 function seedActivePlacement(
-  databaseOptions: OStateDatabaseOptions,
+  databaseOptions: AurotroneStateDatabaseOptions,
   sessionId = SESSION_ID,
   environmentId = ENVIRONMENT_ID,
 ): void {
@@ -193,7 +193,7 @@ async function createPlacementFixture(retain = true, now: () => number = () => N
 }
 
 async function retainAllowedGrant(
-  databaseOptions: OStateDatabaseOptions,
+  databaseOptions: AurotroneStateDatabaseOptions,
   runtime: ReturnType<typeof createPlacementStandingGrantRuntime>,
   binding: PlacementStandingGrantMintSpec,
   approvalId = "approval-1",
@@ -440,7 +440,7 @@ describe("placement standing grants", () => {
   it("retains the exact binding only for the current Gateway runtime", async () => {
     const databaseOptions = createDatabaseOptions();
     seedActivePlacement(databaseOptions);
-    const database = openOStateDatabase(databaseOptions);
+    const database = openAurotroneStateDatabase(databaseOptions);
     expect(tableExists(database.db, "operator_approval_placement_grants")).toBe(false);
 
     const runtime = createRuntime(databaseOptions);
@@ -519,7 +519,7 @@ describe("placement standing grants", () => {
         nowMs = NOW_MS + 31 * 24 * 60 * 60_000;
       }
       expect((await runtime.consumeAsync(binding)).outcome).toBe(outcome);
-      await closeOStateDatabaseByPathAsync(database.path);
+      await closeAurotroneStateDatabaseByPathAsync(database.path);
     }
   });
 

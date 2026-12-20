@@ -60,7 +60,7 @@ vi.mock("vite", async (importOriginal) => {
 });
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const baseLocaleId = "\0virtual:o-control-ui-locale/fr";
+const baseLocaleId = "\0virtual:aurotrone-control-ui-locale/fr";
 const commit = "0123456789abcdef0123456789abcdef01234567";
 const buildInfo = {
   version: "2026.7.10",
@@ -232,7 +232,7 @@ it.each([
           },
         });
       } else if (sample.saved) {
-        window.localStorage.setItem("o.i18n.locale", sample.saved);
+        window.localStorage.setItem("aurotrone.i18n.locale", sample.saved);
       }
     },
   });
@@ -425,7 +425,7 @@ it("keeps small CSS and measured startup assets compressed, excluding deferred r
   const html = `
     <script type="module" src="./assets/entry.js"></script>
     <link rel="modulepreload" href="/control/assets/runtime.js">
-    <template data-o-route-preloads="chat">
+    <template data-aurotrone-route-preloads="chat">
       <link rel="modulepreload" href="./assets/chat.js">
     </template>`;
   const startupAssets = new Set(
@@ -519,7 +519,7 @@ it.each(["", "1"])(
     onTestFinished(() => {
       vi.unstubAllEnvs();
     });
-    const root = await mkdtemp(path.join(os.tmpdir(), "o-ui-watcher-"));
+    const root = await mkdtemp(path.join(os.tmpdir(), "aurotrone-ui-watcher-"));
     onTestFinished(() => rm(root, { recursive: true, force: true }));
     const config = controlUiViteConfig({ command: "serve", buildInfo: resolveBuildInfo() });
     const server = await createServer({
@@ -694,7 +694,7 @@ it("keeps namespace URLs in one immutable locale generation across rebuilds", as
           build: {
             write: false,
             rolldownOptions: {
-              input: "virtual:o-control-ui-locale/fr",
+              input: "virtual:aurotrone-control-ui-locale/fr",
               output: { codeSplitting: controlUiCodeSplitting },
             },
           },
@@ -835,7 +835,7 @@ it("shares chat keys with locales that translate different pages", async () => {
             for (const locale of ["fr", "de"]) {
               const generated = await load.call(
                 { addWatchFile: vi.fn(), emitFile } as never,
-                `\0virtual:o-control-ui-locale/${locale}`,
+                `\0virtual:aurotrone-control-ui-locale/${locale}`,
                 {} as never,
               );
               if (typeof generated !== "string") {
@@ -866,12 +866,12 @@ it("shares chat keys with locales that translate different pages", async () => {
 it("defers page and config-hint translations until their namespace loads", async () => {
   const { load, resolveId } = await localeHooks();
   const resolve = (id: string) => resolveId.call({} as never, id, undefined, {} as never);
-  const baseId = "virtual:o-control-ui-locale/fr";
-  const configHintsId = "virtual:o-control-ui-locale-config-hints/fr";
+  const baseId = "virtual:aurotrone-control-ui-locale/fr";
+  const configHintsId = "virtual:aurotrone-control-ui-locale-config-hints/fr";
   const resolvedBase = await resolve(baseId);
   expect(resolvedBase).toBe(`\0${baseId}`);
   expect(await resolve(configHintsId)).toBe(`\0${configHintsId}`);
-  const activityId = "virtual:o-control-ui-locale-namespace/fr/activity";
+  const activityId = "virtual:aurotrone-control-ui-locale-namespace/fr/activity";
   expect(await resolve(activityId)).toBe(`\0${activityId}`);
   expect(await resolve(`${baseId}/../../secret`)).toBeNull();
   const addWatchFile = vi.fn();

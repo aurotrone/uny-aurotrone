@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import {
   formatIrohEndpointKey,
   type MailboxMessage,
-} from "../../../packages/o-id-protocol/src/index.js";
-import { createOIdAuthority } from "./authority.js";
-import type { OIdAuthority } from "./authority.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import { createAurotroneIdAuthority } from "./authority.js";
+import type { AurotroneIdAuthority } from "./authority.js";
 import { applyMailboxMessage } from "./mailbox-reader.js";
 import {
   linkedAuro,
@@ -14,9 +14,9 @@ import {
   redemptionMail,
   serviceFor,
   type LinkedAuro,
-} from "./o-id.test-support.js";
+} from "./aurotrone-id.test-support.js";
 
-async function redeem(auro: LinkedAuro, authority: OIdAuthority, email: string) {
+async function redeem(auro: LinkedAuro, authority: AurotroneIdAuthority, email: string) {
   const invite = await ownerInvite(auro, { email });
   expect(
     await authority.registerInvite(
@@ -33,7 +33,7 @@ async function redeem(auro: LinkedAuro, authority: OIdAuthority, email: string) 
   });
   const sink = {
     submit: (statement: unknown) => authority.submit(statement, "mailbox"),
-    redeem: (redemption: unknown, sender: Parameters<OIdAuthority["redeem"]>[1]) =>
+    redeem: (redemption: unknown, sender: Parameters<AurotroneIdAuthority["redeem"]>[1]) =>
       authority.redeem(redemption, sender),
     redeemNode: (redemption: unknown) => authority.redeemNode(redemption),
   };
@@ -57,7 +57,7 @@ function browserMail(
       display_name: "Claimed name",
       email: null,
       device_fp: null,
-      reported_by: "o-id",
+      reported_by: "aurotrone-id",
     },
     received_at: now,
     expires_at: now + 86400,
@@ -128,7 +128,7 @@ describe("Aurotrone ID owner alerts", () => {
     ]);
     expect(alerts.mock.calls[0]![0].id).toContain(first);
 
-    const restarted = createOIdAuthority(store);
+    const restarted = createAurotroneIdAuthority(store);
     const restartedAlerts = vi.fn();
     const { service: restartedService } = serviceFor(restarted, undefined, auro.stateDir, {
       onOwnerAttention: restartedAlerts,

@@ -15,7 +15,7 @@ import {
   parseModelPolicyWildcardRef,
 } from "../config/model-policy-ref.js";
 import { projectOmlxModelDefaults } from "../config/omlx-model-defaults.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { hasUtilityModelSeparationMigrationMarker } from "../config/utility-model-separation-migration.js";
 import { getCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-snapshot.js";
 import { loadManifestMetadataSnapshot } from "../plugins/manifest-contract-eligibility.js";
@@ -70,11 +70,11 @@ export { resolvePrimaryStringValue as normalizeModelSelection } from "@aurotrone
 const OPENROUTER_COMPAT_FREE_ALIAS = "openrouter:free";
 type ModelManifestPlugins = ModelManifestNormalizationContext["manifestPlugins"];
 type ModelSelectionParams = NonNullable<Parameters<typeof normalizeModelRef>[2]> & {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentId?: string;
   defaultProvider: string;
 };
-type ConfiguredModelSelectionParams = ModelSelectionParams & { cfg: OConfig };
+type ConfiguredModelSelectionParams = ModelSelectionParams & { cfg: AurotroneConfig };
 type ParseModelRefParams = ModelSelectionParams & { raw: string };
 
 export type { ModelAliasIndex } from "./model-selection-alias-scope.js";
@@ -89,7 +89,7 @@ type ModelAliasCandidate = Pick<EffectiveModelAlias, "keyRaw" | "alias">;
 
 function isStaticDefaultProviderAliasCandidate(
   candidate: ModelAliasCandidate,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): boolean {
   const raw = candidate.keyRaw.trim();
   const slash = raw.indexOf("/");
@@ -108,7 +108,7 @@ type ExactConfiguredProviderRefParts = {
 
 function resolveManifestPluginsForModelIdNormalization(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     workspaceDir?: string;
     manifestPlugins?: ModelManifestPlugins;
     allowManifestNormalization?: boolean;
@@ -136,7 +136,7 @@ function resolveManifestPluginsForModelIdNormalization(
 }
 
 function createModelManifestPluginContext(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   workspaceDir?: string;
   manifestPlugins?: ModelManifestPlugins;
   allowManifestNormalization?: boolean;
@@ -157,14 +157,14 @@ function createModelManifestPluginContext(params: {
   };
 }
 
-function listConfiguredModelMaps(cfg: OConfig, agentId?: string) {
+function listConfiguredModelMaps(cfg: AurotroneConfig, agentId?: string) {
   return [
     cfg.agents?.defaults?.models,
     ...(agentId ? [resolveAgentConfig(cfg, agentId)?.models] : []),
   ];
 }
 
-export function listModelAliasCandidates(cfg: OConfig, agentId?: string) {
+export function listModelAliasCandidates(cfg: AurotroneConfig, agentId?: string) {
   return listConfiguredModelMaps(cfg, agentId).flatMap((models) =>
     Object.entries(models ?? {}).flatMap(([keyRaw, entryRaw]) => {
       if (!entryRaw || typeof entryRaw !== "object" || !Object.hasOwn(entryRaw, "alias")) {
@@ -270,7 +270,7 @@ function createModelProviderMatcher(raw: string) {
 
 export function inferUniqueProviderFromConfiguredModels(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     model: string;
     agentId?: string;
     allowManifestNormalization?: boolean;
@@ -333,7 +333,7 @@ function inferUniqueProviderFromCatalog(params: {
 
 export function resolveBareModelDefaultProvider(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     catalog: readonly ModelCatalogEntry[];
     model: string;
     defaultProvider: string;
@@ -420,7 +420,7 @@ function parseModelRefWithCompatAlias(params: ParseModelRefParams): ModelRef | n
 }
 
 function findExactConfiguredProviderRefParts(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   raw: string;
 }): ExactConfiguredProviderRefParts | null {
   const slash = params.raw.indexOf("/");
@@ -452,7 +452,7 @@ function findExactConfiguredProviderRefParts(params: {
 function normalizeExactConfiguredProviderRef(
   parts: ExactConfiguredProviderRefParts,
   params: {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     allowShortenedConfiguredRef?: boolean;
     allowManifestNormalization?: boolean;
   } & ModelManifestNormalizationContext,
@@ -473,7 +473,7 @@ function normalizeExactConfiguredProviderRef(
 
 function resolveExactConfiguredProviderRef(
   params: {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     raw: string;
     allowShortenedConfiguredRef?: boolean;
     allowManifestNormalization?: boolean;
@@ -788,7 +788,7 @@ type AllowedModelSet = {
 
 export function buildAllowedModelSet(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     catalog: ModelCatalogEntry[];
     defaultProvider: string;
     defaultModel?: string | ModelRef;
@@ -1003,7 +1003,7 @@ export function getModelRefStatus(
 
 export function resolveAllowedModelRefFromAliasIndex(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     raw: string;
     defaultProvider: string;
     agentId?: string;
@@ -1046,7 +1046,7 @@ export function resolveAllowedModelRefFromAliasIndex(
 }
 
 function hasConfiguredProviderModelRows(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   scope: "all" | "non-openai" = "all",
 ): boolean {
   const providers = cfg.models?.providers;
@@ -1061,7 +1061,7 @@ function hasConfiguredProviderModelRows(
 }
 
 function hasConfiguredModelRefsNeedingManifestLookup(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   defaultProvider: string,
   agentId?: string,
 ): boolean {
@@ -1083,7 +1083,7 @@ function hasConfiguredModelRefsNeedingManifestLookup(
 }
 
 function resolveConfiguredModelManifestPlugins(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   workspaceDir?: string;
   manifestPlugins?: ModelManifestPlugins;
 }): ModelManifestPlugins {
@@ -1097,7 +1097,7 @@ function resolveConfiguredModelManifestPlugins(params: {
 }
 
 export function buildConfiguredModelCatalog(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   catalog?: readonly ModelCatalogEntry[] | ReadonlyMap<string, ModelCatalogEntry>;
   workspaceDir?: string;
   manifestPlugins?: ModelManifestPlugins;
@@ -1144,7 +1144,7 @@ export function buildConfiguredModelCatalog(params: {
 
 export function resolveHooksGmailModel(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     defaultProvider: string;
   } & ModelManifestNormalizationContext,
 ): ModelRef | null {
@@ -1172,7 +1172,7 @@ const AGENT_MODEL_POLICY_ALLOW_CONFIG_PATH = "agents.entries.*.modelPolicy.allow
 export const LEGACY_MODEL_POLICY_ALLOW_CONFIG_PATH = "agents.defaults.models";
 
 export function resolveConfiguredModelPolicyAllow(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentId?: string;
 }): { refs: readonly string[]; configPath: string | null; repairConfigPath: string } {
   const defaults = params.cfg?.agents?.defaults;
@@ -1210,7 +1210,7 @@ export function resolveConfiguredModelPolicyAllow(params: {
 }
 
 export function parseConfiguredModelVisibilityEntries(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentId?: string;
 }): {
   exactModelRefs: string[];

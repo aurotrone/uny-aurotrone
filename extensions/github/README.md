@@ -1,7 +1,7 @@
 # GitHub
 
 Read public GitHub issues, pull requests, and commits beside your conversation in
-O. This official plugin is included with Aurotrone and enabled by default.
+Aurotrone. This official plugin is included with Aurotrone and enabled by default.
 
 ## What it adds
 
@@ -59,6 +59,6 @@ the selected agent's managed GitHub identity or the configured Control UI GitHub
 token for API requests. GitHub rate limits still apply, and large discussions or
 diffs can be incomplete; the reader marks those limits.
 
-See the [GitHub plugin documentation](https://docs.o.ai/plugins/github) for
+See the [GitHub plugin documentation](https://docs.aurotrone.ai/plugins/github) for
 reader behavior, access, and troubleshooting. For model access, see the separate
-[GitHub Copilot provider](https://docs.o.ai/providers/github-copilot).
+[GitHub Copilot provider](https://docs.aurotrone.ai/providers/github-copilot).

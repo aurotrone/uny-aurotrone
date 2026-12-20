@@ -49,7 +49,7 @@ describe("cli credentials", () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
-    tempHome = fs.mkdtempSync(path.join(os.tmpdir(), "o-cli-"));
+    tempHome = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-cli-"));
     vi.stubEnv("CODEX_HOME", tempHome);
     execSyncMock.mockImplementation(() => {
       throw Object.assign(new Error("Keychain item not found"), { status: 44 });
@@ -83,15 +83,15 @@ describe("cli credentials", () => {
 
   it("keeps external CLI credential files anchored to the OS home", () => {
     const osHome = path.join(tempHome, "os");
-    const AurotroneHome = path.join(tempHome, "aurotrone");
+    const openAuroHome = path.join(tempHome, "aurotrone");
     const expires = Date.parse("2036-04-25T12:00:00Z");
     const codexExpiry = Math.floor(expires / 1000);
     vi.stubEnv("HOME", osHome);
-    vi.stubEnv("AUROTRONE_HOME", AurotroneHome);
+    vi.stubEnv("AUROTRONE_HOME", openAuroHome);
     delete process.env.CODEX_HOME;
     for (const [home, prefix] of [
       [osHome, ""],
-      [AurotroneHome, "decoy-"],
+      [openAuroHome, "decoy-"],
     ] as const) {
       writeJson(
         path.join(home, ".codex", "auth.json"),

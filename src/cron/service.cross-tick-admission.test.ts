@@ -15,7 +15,7 @@ import {
 import * as work from "../process/gateway-work-admission.js";
 import { CommandLane } from "../process/lanes.js";
 import { createReplyOperation } from "../sessions/session-controller.operation.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import * as clocks from "../test-utils/gateway-scheduler-clock.js";
 import { createTestCronOperatorSource } from "./execution-context.test-support.js";
 import { createNoopLogger, mockCronAvailableMemory } from "./service.test-harness.js";
@@ -395,10 +395,10 @@ it("retries a timed condition after a transient run-slot error without evaluatin
     runIsolatedAgentJob,
   });
   const running = await captureCronSchedulerWakeForTest(() => start(state));
-  const runWorker = stateWorker.runOStateWorkerOperation;
+  const runWorker = stateWorker.runAurotroneStateWorkerOperation;
   let attempts = 0;
   using _ = vi
-    .spyOn(stateWorker, "runOStateWorkerOperation")
+    .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
     .mockImplementation((context, run, options) =>
       runWorker(
         context,

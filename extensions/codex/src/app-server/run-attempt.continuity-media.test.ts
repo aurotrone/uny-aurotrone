@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { saveMediaBuffer } from "o/plugin-sdk/media-store";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { saveMediaBuffer } from "aurotrone/plugin-sdk/media-store";
 import {
   appendSessionTranscriptMessageByIdentity,
   readSessionTranscriptEvents,
-} from "o/plugin-sdk/session-transcript-runtime";
-import { asOptionalRecord, readStringValue } from "o/plugin-sdk/string-coerce-runtime";
-import { createSolidPngBuffer } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { asOptionalRecord, readStringValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { createSolidPngBuffer } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import {
@@ -79,7 +79,7 @@ describe("Codex attachment continuity", () => {
       content: "",
       timestamp,
       idempotencyKey: "selected-document:user",
-      __o: {
+      __aurotrone: {
         media: [
           {
             url: `media://inbound/${saved.id}`,
@@ -181,7 +181,7 @@ describe("Codex attachment continuity", () => {
       content: "",
       timestamp: cutoff + 1,
       idempotencyKey: "saved-attachment-input:user",
-      __o: { media },
+      __aurotrone: { media },
     };
     await appendSessionTranscriptMessageByIdentity({
       ...target,
@@ -267,7 +267,7 @@ describe("Codex attachment continuity", () => {
       timestamp: cutoff + 1,
       idempotencyKey: "historical-image:user",
       content: "Read this image.",
-      __o: {
+      __aurotrone: {
         media: [
           mode === "telegram-path"
             ? { path: saved.path }
@@ -305,7 +305,7 @@ describe("Codex attachment continuity", () => {
           mode === "telegram-history"
             ? [{ type: "text" as const, text: "Latest album caption." }, ...album]
             : "Latest unavailable photo.",
-        __o:
+        __aurotrone:
           mode === "telegram-missing"
             ? { media: [{ url: "media://inbound/missing.png", contentType: "image/png" }] }
             : {},
@@ -322,7 +322,7 @@ describe("Codex attachment continuity", () => {
         content: [{ type: "text" as const, text: params.prompt }, ...currentImages],
         ...(currentPixelsOmitted
           ? {
-              __o: {
+              __aurotrone: {
                 media: [
                   {
                     url: `media://inbound/${(await saveMediaBuffer(green, "image/png", "inbound", undefined, "current.png")).id}`,
@@ -343,7 +343,7 @@ describe("Codex attachment continuity", () => {
           : {}),
       });
       params.userTurnTranscriptRecorder = {
-        message: mode === "telegram-current-omitted" ? { ...current, __o: {} } : current,
+        message: mode === "telegram-current-omitted" ? { ...current, __aurotrone: {} } : current,
         resolveMessage: async () => current,
         getAdmissionReceipt: () => undefined,
         markRuntimePersistencePending: () => {},

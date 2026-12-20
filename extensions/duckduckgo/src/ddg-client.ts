@@ -1,8 +1,8 @@
 import { createRequire } from "node:module";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { readPluginPackageVersion } from "o/plugin-sdk/extension-shared";
-import { decodeHtmlEntities as decodeHtmlEntity } from "o/plugin-sdk/html-entity-runtime";
-import { ProviderHttpError, readProviderTextResponse } from "o/plugin-sdk/provider-http";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { readPluginPackageVersion } from "aurotrone/plugin-sdk/extension-shared";
+import { decodeHtmlEntities as decodeHtmlEntity } from "aurotrone/plugin-sdk/html-entity-runtime";
+import { ProviderHttpError, readProviderTextResponse } from "aurotrone/plugin-sdk/provider-http";
 import {
   externalContentStamp,
   DEFAULT_SEARCH_COUNT,
@@ -15,18 +15,18 @@ import {
   withTrustedWebSearchEndpoint,
   wrapWebContent,
   writeCachedSearchPayload,
-} from "o/plugin-sdk/provider-web-search";
-import { resolveProviderWebSearchPluginConfig } from "o/plugin-sdk/provider-web-search-config-contract";
+} from "aurotrone/plugin-sdk/provider-web-search";
+import { resolveProviderWebSearchPluginConfig } from "aurotrone/plugin-sdk/provider-web-search-config-contract";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 type DdgSafeSearch = "strict" | "moderate" | "off";
 
 const require = createRequire(import.meta.url);
 const PLUGIN_VERSION = readPluginPackageVersion({ require });
-const DDG_USER_AGENT = `o-duckduckgo/${PLUGIN_VERSION} (+https://docs.o.ai)`;
+const DDG_USER_AGENT = `aurotrone-duckduckgo/${PLUGIN_VERSION} (+https://docs.aurotrone.ai)`;
 
 const DDG_HTML_ENDPOINT = "https://html.duckduckgo.com/html";
 const DEFAULT_TIMEOUT_SECONDS = 20;
@@ -60,7 +60,7 @@ function stripHtml(html: string): string {
 }
 
 export async function runDuckDuckGoSearch(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   query: string;
   count?: number;
   region?: string;

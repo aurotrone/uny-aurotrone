@@ -1,12 +1,12 @@
 import {
   buildTemporalContextText,
   buildHarnessVisibleReplyGuidance,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { resolveCodexCyberAccessProgram } from "./access-program.js";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { codexSandboxPolicyForTurn, type CodexAppServerRuntimeOptions } from "./config.js";
@@ -43,7 +43,7 @@ type CodexCurrentSender = {
 
 function readCodexCurrentSender(params: CodexRunAttemptParams): CodexCurrentSender | undefined {
   const metadata = asOptionalRecord(
-    asOptionalRecord(params.userTurnTranscriptRecorder?.message)?.["__o"],
+    asOptionalRecord(params.userTurnTranscriptRecorder?.message)?.["__aurotrone"],
   );
   const fields = ["senderId", "senderName", "senderUsername"] as const;
   const recorded = fields.map((key) => normalizeOptionalString(metadata?.[key]));
@@ -121,13 +121,13 @@ export async function buildTurnStartParams(
     ...buildCodexTemporalAdditionalContext(params, {
       sessionStatusAvailable: options.sessionStatusAvailable === true,
     }),
-    o_active_computer: {
+    aurotrone_active_computer: {
       kind: "application",
       value:
         params.hostCapabilities.activeComputerContext?.() ??
         "Current active computer: active_node=unknown (host presence unavailable)",
     },
-    o_source_delivery: {
+    aurotrone_source_delivery: {
       kind: "application",
       value: [
         "Current source-delivery policy for this turn (replaces earlier source-delivery guidance):",
@@ -154,7 +154,7 @@ export async function buildTurnStartParams(
     },
   };
   if (currentSender) {
-    additionalContext.o_current_sender = {
+    additionalContext.aurotrone_current_sender = {
       kind: "untrusted",
       value: JSON.stringify({ sender: currentSender }),
     };
@@ -219,7 +219,7 @@ export function buildCodexTemporalAdditionalContext(
   options: { sessionStatusAvailable: boolean },
 ): NonNullable<CodexTurnStartParams["additionalContext"]> {
   return {
-    o_temporal_context: {
+    aurotrone_temporal_context: {
       kind: "application",
       value: buildTemporalContextText({
         userMessage: params.userTurnTranscriptRecorder?.message,

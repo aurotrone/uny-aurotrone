@@ -24,7 +24,7 @@ import {
   assertLiveImageProbeReply,
   buildLiveCronProbeMessage,
   createLiveCronProbeSpec,
-  runOCliJson,
+  runAurotroneCliJson,
   shouldRunLiveImageProbe,
 } from "./live-agent-probes.js";
 import { restoreLiveEnv, snapshotLiveEnv, type LiveEnvSnapshot } from "./live-env-test-helpers.js";
@@ -595,7 +595,7 @@ describeLive("gateway live (ACP bind)", () => {
       const liveAgent = normalizeAcpAgent(process.env.AUROTRONE_LIVE_ACP_BIND_AGENT);
       const agentCommandOverride =
         process.env.AUROTRONE_LIVE_ACP_BIND_AGENT_COMMAND?.trim() || undefined;
-      const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-live-acp-bind-"));
+      const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-live-acp-bind-"));
       const tempStateDir = path.join(tempRoot, "state");
       const tempConfigPath = path.join(tempRoot, "aurotrone.json");
       const port = await getFreeGatewayPort();
@@ -679,7 +679,7 @@ describeLive("gateway live (ACP bind)", () => {
                 probeAgent: liveAgent,
                 permissionMode: "approve-all",
                 nonInteractivePermissions: "deny",
-                AurotroneToolsMcpBridge: true,
+                openAuroToolsMcpBridge: true,
                 ...(agentCommandOverride
                   ? {
                       agents: {
@@ -1061,7 +1061,7 @@ describeLive("gateway live (ACP bind)", () => {
           }
           throw new Error(`acp cron cli verify did not create job ${lastCronProbeName}`);
         }
-        await runOCliJson(
+        await runAurotroneCliJson(
           ["cron", "rm", cronJobId, "--json", "--url", `ws://127.0.0.1:${port}`, "--token", token],
           process.env,
         );

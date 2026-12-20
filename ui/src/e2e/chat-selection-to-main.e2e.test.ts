@@ -232,7 +232,7 @@ suite.define(() => {
         const text = selectedSource(page);
         const highlightedText = () =>
           page.evaluate(() =>
-            Array.from(CSS.highlights.get("o-comment") ?? [])
+            Array.from(CSS.highlights.get("aurotrone-comment") ?? [])
               .map((range) => (range instanceof Range ? range.toString() : ""))
               .join(""),
           );
@@ -395,7 +395,7 @@ suite.define(() => {
               "plugins.controlUi.report": { ok: true },
             },
           });
-          await page.route("**/__o__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
+          await page.route("**/__aurotrone__/plugins/control-ui/ui-fixture/*/index.js", (route) =>
             route.fulfill({
               status: 200,
               contentType: "text/javascript",
@@ -479,8 +479,8 @@ suite.define(() => {
         sessionKey: workKey,
         featureMethods: [
           ...defaultControlUiFeatureMethods,
-          "o.chat",
-          "o.chat.history",
+          "aurotrone.chat",
+          "aurotrone.chat.history",
         ],
         sessions: [
           { key: workKey, label: "Deploy review", kind: "direct", updatedAt: 1_700_000_000_000 },
@@ -502,7 +502,7 @@ suite.define(() => {
       await page.keyboard.press("Escape");
 
       await page.locator(".sidebar-footer-bar__home .session-glyph__content").click();
-      const panel = page.locator("o-assistant-panel");
+      const panel = page.locator("aurotrone-assistant-panel");
       const homeComposer = panel.locator(".agent-chat__composer-combobox textarea");
       await homeComposer.waitFor({ state: "visible" });
 
@@ -570,7 +570,7 @@ suite.define(() => {
       await selectText(selectedSource(page));
       await toolbar.waitFor({ state: "visible" });
       await button(toolbar, "Ask in new session").click();
-      const palette = page.locator("o-command-palette");
+      const palette = page.locator("aurotrone-command-palette");
       const input = palette.locator(".cmd-palette__input");
       await input.waitFor({ state: "visible" });
       const chip = palette.locator(".chat-selection-annotations__chip");

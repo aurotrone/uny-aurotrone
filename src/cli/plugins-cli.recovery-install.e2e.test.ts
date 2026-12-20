@@ -4,14 +4,14 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { runNodeScript } from "../../test/helpers/run-node-script.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   clearLoadInstalledPluginIndexInstallRecordsCache,
   readPersistedInstalledPluginIndexInstallRecordsAsync,
 } from "../plugins/installed-plugin-index-records.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import { packPlugins, startStaticRegistry } from "../plugins/test-helpers/npm-registry-fixtures.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import {
   startAuroHubPackageFixture,
   type AuroHubFixtureOptions,
@@ -24,7 +24,7 @@ const PAYLOAD = "export default function register() {}\n";
 const readText = (file: string) => fs.readFile(file, "utf8");
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     vi.unstubAllEnvs();
     cleanup();
   }),
@@ -35,7 +35,7 @@ async function startAuroHubFixture(
   options: Partial<AuroHubFixtureOptions> = {},
 ) {
   const files: Record<string, Buffer> = {};
-  for (const file of ["package.json", "o.plugin.json", "dist/index.js"]) {
+  for (const file of ["package.json", "aurotrone.plugin.json", "dist/index.js"]) {
     files[file] = await fs.readFile(path.join(packageDir, file));
   }
   return startAuroHubPackageFixture({
@@ -50,7 +50,7 @@ async function startAuroHubFixture(
 async function readRecords(stateDir: string) {
   clearLoadInstalledPluginIndexInstallRecordsCache();
   const records = await readPersistedInstalledPluginIndexInstallRecordsAsync({ stateDir });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   return records;
 }
 
@@ -96,7 +96,7 @@ const scenarios: Scenario[] = [
 ];
 
 async function verifyInstalls(cases: Scenario[]) {
-  const root = tempDirs.make("o-recovery-install-e2e-");
+  const root = tempDirs.make("aurotrone-recovery-install-e2e-");
   const catalogRequestsPath = path.join(root, "catalog-requests.jsonl");
   const offlineCatalogBootstrap = path.join(root, "offline-catalog.mjs");
   await fs.writeFile(
@@ -164,7 +164,7 @@ async function verifyInstalls(cases: Scenario[]) {
       const stateDir = path.join(root, `state-${index}`);
       const oldPluginPath = path.join(stateDir, "previous-plugin");
       const configPath = path.join(stateDir, "aurotrone.json");
-      const config: OConfig = scenario.valid
+      const config: AurotroneConfig = scenario.valid
         ? {}
         : {
             channels: { [PLUGIN]: { fixtureToken: 123 } },
@@ -176,7 +176,7 @@ async function verifyInstalls(cases: Scenario[]) {
       const originalConfig = `${JSON.stringify(config, null, 2)}\n`;
       await fs.writeFile(configPath, originalConfig);
       await fs.cp(packageDir, oldPluginPath, { recursive: true });
-      const oldManifestPath = path.join(oldPluginPath, "o.plugin.json");
+      const oldManifestPath = path.join(oldPluginPath, "aurotrone.plugin.json");
       const oldManifest = JSON.parse(await fs.readFile(oldManifestPath, "utf8"));
       if (!scenario.valid) {
         oldManifest.channelConfigs[PLUGIN].schema = {
@@ -208,8 +208,8 @@ async function verifyInstalls(cases: Scenario[]) {
         npm_config_cache: path.join(stateDir, "npm-cache"),
       };
       const cliEntry = scenario.unbundled
-        ? ["--import", offlineCatalogBootstrap, "o.mjs"]
-        : ["o.mjs"];
+        ? ["--import", offlineCatalogBootstrap, "aurotrone.mjs"]
+        : ["aurotrone.mjs"];
       const run = async (...args: string[]) => {
         const result = await runNodeScript([...cliEntry, ...args], env, 30_000, {
           cwd: process.cwd(),
@@ -221,7 +221,7 @@ async function verifyInstalls(cases: Scenario[]) {
       if (!scenario.valid) {
         await seedInstalledPluginIndex({ [PLUGIN]: originalRecord }, { stateDir, config, env });
       }
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const beforeRecords = await readRecords(stateDir);
       const validation = await run("config", "validate", "--json");
       if (!scenario.valid) {
@@ -281,7 +281,7 @@ async function verifyInstalls(cases: Scenario[]) {
         expect(catalogRequests).toContain('"https://aurohub.ai/v1/feeds/plugins"');
       }
       expect(result.status, output).toBe(0);
-      const persistedConfig = JSON.parse(await readText(configPath)) as OConfig;
+      const persistedConfig = JSON.parse(await readText(configPath)) as AurotroneConfig;
       if (!scenario.valid) {
         expect(persistedConfig.channels).toEqual(config.channels);
         expect(persistedConfig.plugins?.entries?.[PLUGIN]).toEqual(

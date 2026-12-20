@@ -2,12 +2,12 @@
 
 import type { IncomingHttpHeaders, ServerResponse } from "node:http";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { AssistantMessageEvent } from "o/plugin-sdk/llm";
-import type { ProviderRuntimeModel } from "o/plugin-sdk/plugin-entry";
-import { onLlmRequestActivity } from "o/plugin-sdk/provider-stream-shared";
-import type { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
-import { requestBodyText, withServer } from "o/plugin-sdk/test-env";
-import { makeAgentAssistantMessage } from "o/plugin-sdk/test-fixtures";
+import type { AssistantMessageEvent } from "aurotrone/plugin-sdk/llm";
+import type { ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
+import { onLlmRequestActivity } from "aurotrone/plugin-sdk/provider-stream-shared";
+import type { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { requestBodyText, withServer } from "aurotrone/plugin-sdk/test-env";
+import { makeAgentAssistantMessage } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createModelProviderConfig } from "../../test-support/model-provider-config.test-support.js";
 import { createModel } from "../model.test-support.js";
@@ -16,8 +16,8 @@ const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({
   fetchWithSsrFGuardMock: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: fetchWithSsrFGuardMock,
 }));
 
@@ -83,8 +83,8 @@ async function withNativeServer(
   headers?: Record<string, string>,
 ) {
   const { fetchWithSsrFGuard } = await vi.importActual<
-    typeof import("o/plugin-sdk/ssrf-runtime")
-  >("o/plugin-sdk/ssrf-runtime");
+    typeof import("aurotrone/plugin-sdk/ssrf-runtime")
+  >("aurotrone/plugin-sdk/ssrf-runtime");
   fetchWithSsrFGuardMock.mockImplementation(fetchWithSsrFGuard);
   await withServer(handler, (baseUrl) => run(createOllamaStreamFn(baseUrl, headers)));
 }
@@ -973,7 +973,7 @@ describe("native Ollama output guards", () => {
               { type: "text", text: "[Repetitive output stopped]" },
             ],
             stopReason: "error",
-            errorCode: "o_repetitive_output",
+            errorCode: "aurotrone_repetitive_output",
             timestamp: 2,
           }),
           { role: "user", content: "next", timestamp: 3 },

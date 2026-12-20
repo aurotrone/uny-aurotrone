@@ -1,4 +1,4 @@
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import type { CodexAppServerEventProjectorOptions } from "./event-projector-options.js";
 import type { CodexThreadItem } from "./protocol.js";

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile, rm, rename, symlink } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
-import { getResourceProfile } from "o/plugin-sdk/resource-profile";
+import { getResourceProfile } from "aurotrone/plugin-sdk/resource-profile";
 import { expect, it, vi } from "vitest";
 import { LiveState } from "./live-state.js";
 import { createKnowledgeService } from "./service.js";
@@ -15,8 +15,8 @@ import {
   useTestTempDirs,
 } from "./test-support.js";
 
-vi.mock("o/plugin-sdk/resource-profile", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/resource-profile")>()),
+vi.mock("aurotrone/plugin-sdk/resource-profile", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/resource-profile")>()),
   getResourceProfile: vi.fn(() => "standard"),
 }));
 

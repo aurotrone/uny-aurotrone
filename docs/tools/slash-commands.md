@@ -166,7 +166,7 @@ acknowledgment does not mean nothing was created.
 </ParamField>
 
 <ParamField path="commands.mcp" type="boolean" default="false">
-  Enables `/mcp` (reads/writes O-managed MCP config under `mcp.servers`). Owner-only.
+  Enables `/mcp` (reads/writes Aurotrone-managed MCP config under `mcp.servers`). Owner-only.
 </ParamField>
 
 <ParamField path="commands.plugins" type="boolean" default="false">
@@ -322,7 +322,7 @@ and installed skills.
     | `/goal [status\|start\|edit\|pause\|resume\|complete\|block\|clear] ...` | Manage the current session's durable [goal](/tools/goal) |
     | `/dashboard [request]` | Create or update the current session's dashboard using the Control UI dashboard workflow |
     | `/diagnostics [note]` | Owner-only support-report flow. Asks for exec approval every time |
-    | `/o <request>` | Run the Aurotrone setup and repair helper from an owner DM |
+    | `/aurotrone <request>` | Run the Aurotrone setup and repair helper from an owner DM |
     | `/context [list\|detail\|map\|json\|help]` | Prompt budget card (bare), or explain how context is assembled |
     | `/whoami` | Show your sender id. Alias: `/id` |
     | `/usage off\|tokens\|full\|reset\|cost` | Control the per-response usage footer (`reset`/`inherit`/`clear`/`default` clears the session override to re-inherit the configured default) or print a local cost summary |
@@ -358,7 +358,7 @@ alias `/dashboard_2`; `$dashboard` and `/skill dashboard` still select it.
     | Command | Requires | Description |
     | --- | --- | --- |
     | `/config show\|get\|set\|unset` | `commands.config: true` | Read or write `aurotrone.json`. Owner-only |
-    | `/mcp show\|get\|set\|unset` | `commands.mcp: true` | Read or write O-managed MCP server config. Owner-only |
+    | `/mcp show\|get\|set\|unset` | `commands.mcp: true` | Read or write Aurotrone-managed MCP server config. Owner-only |
     | `/plugins list\|inspect\|show\|get\|install\|enable\|disable` | `commands.plugins: true` | Inspect or mutate plugin state. Owner-only for writes. Alias: `/plugin` |
     | `/debug show\|set\|unset\|reset` | `commands.debug: true` | Runtime-only config overrides. Owner-only |
     | `/restart` | `commands.restart: true` (default) | Restart Aurotrone |
@@ -643,7 +643,7 @@ Side chat. See [BTW side questions](/tools/btw) for the full behavior.
 
   </Accordion>
   <Accordion title="Slack specifics">
-    `channels.slack.slashCommand` supports a single `/o`-style command.
+    `channels.slack.slashCommand` supports a single `/aurotrone`-style command.
     With `commands.native: true`, create one Slack slash command per built-in
     command. Register `/agentstatus` (not `/status`) because Slack reserves
     `/status`. Text `/status` still works in Slack messages.

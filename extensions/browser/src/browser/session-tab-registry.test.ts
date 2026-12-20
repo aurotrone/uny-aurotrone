@@ -1,6 +1,6 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { SessionEntryCurrentPreparation } from "o/plugin-sdk/plugin-state-runtime";
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { SessionEntryCurrentPreparation } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CloseTab } from "./session-tab-registry.sqlite.test-helpers.js";
 
@@ -321,11 +321,11 @@ describe("session tab registry", () => {
 function clearProcessLocalTabState(): void {
   const state = globalThis as Record<symbol, unknown>;
   for (const name of [
-    "o.browser.session-tabs.volatile",
-    "o.browser.session-tabs.volatile-cleanup",
-    "o.browser.session-tabs.volatile-aliases",
-    "o.browser.session-tabs.exact-volatile-aliases",
-    "o.browser.session-tabs.deferred-diagnostics",
+    "aurotrone.browser.session-tabs.volatile",
+    "aurotrone.browser.session-tabs.volatile-cleanup",
+    "aurotrone.browser.session-tabs.volatile-aliases",
+    "aurotrone.browser.session-tabs.exact-volatile-aliases",
+    "aurotrone.browser.session-tabs.deferred-diagnostics",
   ]) {
     delete state[Symbol.for(name)];
   }

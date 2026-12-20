@@ -13,11 +13,11 @@ import {
   type MembershipTarget,
   type SignedStatement,
   type StatementSigner,
-} from "../../../packages/o-id-protocol/src/index.js";
-import { createOIdAuthority } from "./authority.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import { createAurotroneIdAuthority } from "./authority.js";
 import { applyMailboxMessage } from "./mailbox-reader.js";
-import { memoryStore as profileFixture } from "./o-id.test-support.js";
-import { createOIdService, type OIdEffects } from "./service.js";
+import { memoryStore as profileFixture } from "./aurotrone-id.test-support.js";
+import { createAurotroneIdService, type AurotroneIdEffects } from "./service.js";
 
 const K_SRV = formatIrohEndpointKey(randomBytes(32)) as IrohEndpointKey;
 const now = () => Math.floor(Date.now() / 1000);
@@ -26,7 +26,7 @@ const memoryStore = profileFixture;
 
 async function linkedAuro() {
   const store = memoryStore();
-  const authority = createOIdAuthority(store);
+  const authority = createAurotroneIdAuthority(store);
   const kGw = formatEd25519PublicKey((await generateEd25519Signer()).publicKey);
   const prep = await authority.prepareLink({
     kSrv: K_SRV,
@@ -84,7 +84,7 @@ async function linkedAuro() {
 }
 
 function serviceFor(authority: Awaited<ReturnType<typeof linkedAuro>>["authority"]) {
-  const effects: OIdEffects = {
+  const effects: AurotroneIdEffects = {
     captureConnections: vi.fn((keys: readonly string[]) =>
       keys.map((key) => `conn-${key.slice(5, 9)}`),
     ),
@@ -104,9 +104,9 @@ function serviceFor(authority: Awaited<ReturnType<typeof linkedAuro>>["authority
       ),
     ),
   };
-  const service = createOIdService({
+  const service = createAurotroneIdService({
     getConfig: () => ({ enabled: true }),
-    getStateDir: () => "/nonexistent/o-id-test",
+    getStateDir: () => "/nonexistent/aurotrone-id-test",
     getGatewayServer: () => undefined,
     log: { info: vi.fn(), warn: vi.fn() },
     createAuthority: async () => authority,
@@ -289,7 +289,7 @@ describe("Gateway membership authority and enforcement", () => {
           email: null,
           display_name: null,
           device_fp: null,
-          reported_by: "o-id",
+          reported_by: "aurotrone-id",
         },
         location_hint: null,
         payload: { kind: "root_statement", statements: [add] },

@@ -13,8 +13,8 @@ import {
   ProviderCommandsSchema,
   ReplyToModeSchema,
   refineChannelDmPolicy,
-} from "o/plugin-sdk/channel-config-schema";
-import { buildSecretInputSchema, hasConfiguredSecretInput } from "o/plugin-sdk/secret-input";
+} from "aurotrone/plugin-sdk/channel-config-schema";
+import { buildSecretInputSchema, hasConfiguredSecretInput } from "aurotrone/plugin-sdk/secret-input";
 import { z } from "zod";
 import { slackChannelConfigUiHints } from "./config-ui-hints.js";
 

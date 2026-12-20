@@ -1,6 +1,6 @@
 import Darwin
 import Foundation
-import OIPC
+import AurotroneIPC
 
 func runMacControl(_ context: MacCLIContext, directory: URL) {
     do {
@@ -42,7 +42,7 @@ func exitMacCLI(_ error: Error, json: Bool) -> Never {
     {
         fputs(String(bytes: data, encoding: .utf8)! + "\n", stderr)
     } else {
-        fputs("o-mac: \(controlError.message)\n", stderr)
+        fputs("aurotrone-mac: \(controlError.message)\n", stderr)
     }
     exit(controlError.code == "usage" || controlError
         .code == "invalid_profile" ? 1 : (controlError.code == "unreachable" ? 2 : 3))
@@ -115,20 +115,20 @@ private func printMacControlGateway(_ gateway: MacControlGatewayStatus) {
 
 private func printMacControlUsage() {
     print("""
-    o-mac app control
+    aurotrone-mac app control
 
     Usage:
-      o-mac status
-      o-mac primary show|clear
-      o-mac primary set --ssh-target user@host[:port]
+      aurotrone-mac status
+      aurotrone-mac primary show|clear
+      aurotrone-mac primary set --ssh-target user@host[:port]
         [--remote-port PORT] [--local-port PORT] [--identity PATH]
         [--ssh-host-key-policy strict|openssh] [secret options]
-      o-mac primary set --direct-url ws://host|wss://host [--tls-fingerprint SHA256] [secret options]
-      o-mac primary set --local
-      o-mac gateway list
-      o-mac gateway add NAME --url https://host[/base]|wss://host [--browser] [secret options]
-      o-mac gateway remove ID_OR_NAME [--yes]
-      o-mac gateway reconnect ID_OR_NAME
+      aurotrone-mac primary set --direct-url ws://host|wss://host [--tls-fingerprint SHA256] [secret options]
+      aurotrone-mac primary set --local
+      aurotrone-mac gateway list
+      aurotrone-mac gateway add NAME --url https://host[/base]|wss://host [--browser] [secret options]
+      aurotrone-mac gateway remove ID_OR_NAME [--yes]
+      aurotrone-mac gateway reconnect ID_OR_NAME
 
     Global options (before or after commands):
       --profile NAME     Overrides AUROTRONE_PROFILE; default profile when unset.

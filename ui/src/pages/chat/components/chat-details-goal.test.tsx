@@ -77,7 +77,7 @@ it("reports failed edit-dialog preparation and permits a fresh attempt", async (
       expect(view.getByRole("alert").textContent).toBe("Goal dialog unavailable. Try again."),
     );
     expect(prepare).toHaveBeenCalledOnce();
-    expect(document.body.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.body.querySelector("aurotrone-modal-dialog")).toBeNull();
     view.getByRole("button", { name: "Edit goal" }).click();
     const { modal } = await waitForRenderedModalDialog(document.body);
     await waitForSolid(() => expect(view.queryByRole("alert")).toBeNull());

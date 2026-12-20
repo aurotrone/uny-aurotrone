@@ -8,7 +8,7 @@ const enNewSessionSetup = {
   newSession: {
     incognitoPermissionDenied: "You need admin access to start an Incognito session.",
     fullAccessPermissionDenied: "Full access requires admin access.",
-    AurotroneWorker: "Cloud device",
+    openAuroWorker: "Cloud device",
     deviceFolder: "Existing folder",
     deviceFolderOn: "Existing folder on {device}",
     deviceFolderModelUnsupported: "Not available with this model",

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { formatErrorStackWithMessage } from "@aurotrone/normalization-core/error-coercion";
 import type { ExecProcessFailureKind } from "../agents/bash-tools.exec-output.js";
 import type { EmbeddedAgentExecutionPhaseInfo } from "../agents/embedded-agent-runner/execution-phase.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { pluginInstanceInvocation } from "../plugins/plugin-instance-invocation.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { registerListener } from "../shared/listeners.js";
@@ -827,7 +827,7 @@ type DiagnosticEventsGlobalState = {
 
 const MAX_ASYNC_DIAGNOSTIC_EVENTS = 10_000;
 const MAX_ASYNC_DIAGNOSTIC_EVENTS_PER_TURN = 100;
-const DIAGNOSTIC_EVENTS_STATE_KEY = Symbol.for("o.diagnosticEvents.state.v1");
+const DIAGNOSTIC_EVENTS_STATE_KEY = Symbol.for("aurotrone.diagnosticEvents.state.v1");
 const ASYNC_DIAGNOSTIC_EVENT_TYPES = new Set<DiagnosticEventPayload["type"]>(
   ASYNC_DIAGNOSTIC_EVENT_NAMES,
 );
@@ -855,7 +855,7 @@ const diagnosticEventsState = resolveGlobalSingleton<DiagnosticEventsGlobalState
   }),
 );
 
-export function isDiagnosticsEnabled(config?: OConfig): boolean {
+export function isDiagnosticsEnabled(config?: AurotroneConfig): boolean {
   return config?.diagnostics?.enabled !== false;
 }
 

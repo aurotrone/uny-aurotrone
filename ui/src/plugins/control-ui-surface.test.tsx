@@ -54,7 +54,7 @@ describe("native plugin surface", () => {
       ),
       { wrapper: provider.wrapper },
     );
-    expect(view.container.querySelector("o-plugin-view")).toBeNull();
+    expect(view.container.querySelector("aurotrone-plugin-view")).toBeNull();
     view.getByRole("button", { name: "First" }).click();
     expect(click).toHaveBeenCalledOnce();
     source.select(
@@ -90,7 +90,7 @@ describe("native plugin surface", () => {
     expect(contexts.every((context) => context === source.context)).toBe(true);
     source.select();
     await waitForSolid(() =>
-      expect(view.container.querySelector("o-plugin-view")).toBeNull(),
+      expect(view.container.querySelector("aurotrone-plugin-view")).toBeNull(),
     );
     expect(releaseReplacement).toHaveBeenCalledOnce();
     view.getByRole("button", { name: "Second" }).click();
@@ -139,7 +139,7 @@ describe("native plugin surface", () => {
       }),
     );
     await waitForSolid(() => expect(view.getByText("Projects page")).toBeTruthy());
-    const pageView = page.roots[0]!.closest("o-plugin-view")!;
+    const pageView = page.roots[0]!.closest("aurotrone-plugin-view")!;
     pageView.parentNode!.insertBefore(pageView, pageView.nextSibling);
     flush();
     expect(page.mount).toHaveBeenCalledOnce();
@@ -167,7 +167,7 @@ describe("native plugin surface", () => {
     );
     await waitForSolid(() => expect(mounted).toHaveLength(1));
     expect(
-      view.container.querySelector("o-plugin-view[data-plugin-composer]"),
+      view.container.querySelector("aurotrone-plugin-view[data-plugin-composer]"),
     ).not.toBeNull();
     expect(view.getByText("Companion")).toBeDefined();
     const first = mounted[0]!;

@@ -22,7 +22,7 @@ struct ChatLossySubagentCompletion: Decodable {
     }
 }
 
-extension OChatMessage {
+extension AurotroneChatMessage {
     /// The children a settle receipt names, only on the receipt row itself (web messageSubagentCompletions).
     var subagentCompletionReceipts: [ChatSubagentCompletion]? {
         guard self.role.lowercased() == "assistant", let completions = self.subagentCompletions,
@@ -57,7 +57,7 @@ struct ChatDelegatedActivity: Hashable {
     /// so nothing before it supplies a time or a handoff.
     static func inserting(
         in rows: [ChatTranscriptRow],
-        isVisible: (OChatMessage) -> Bool) -> [ChatTranscriptRow]
+        isVisible: (AurotroneChatMessage) -> Bool) -> [ChatTranscriptRow]
     {
         guard rows.contains(where: { row in
             guard let message = row.workMessage else { return false }
@@ -160,7 +160,7 @@ struct ChatDelegatedActivity: Hashable {
     static func handoffChildren(
         _ children: ChatActivityChildren,
         from yieldedAt: Double?,
-        to resumedAt: Double?) -> [OChatSessionEntry]
+        to resumedAt: Double?) -> [AurotroneChatSessionEntry]
     {
         guard let yieldedAt, let resumedAt, children.load == .complete else { return [] }
         return children.rows.values.filter { row in

@@ -13,7 +13,7 @@ import {
   loadTranscriptEvents,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { CronService } from "../../cron/service.js";
 import { createNoopLogger } from "../../cron/service.test-harness.js";
 import type { CronServiceDeps } from "../../cron/service/state.js";
@@ -32,7 +32,7 @@ import {
   bindLegacyPluginSdkResourceHost,
   LegacyPluginSdkResourceHost,
 } from "../../plugins/legacy-sdk-resource-host.js";
-import { loadOPlugins } from "../../plugins/loader.js";
+import { loadAurotronePlugins } from "../../plugins/loader.js";
 import { waitForPluginCacheRetirement } from "../../plugins/plugin-cache.js";
 import { getPluginInstanceIncarnation } from "../../plugins/plugin-instance-scope.js";
 import type { PluginRegistry } from "../../plugins/registry-types.js";
@@ -70,7 +70,7 @@ export const declaredCommand: CommandMetadata = {
 };
 
 export type Fixture = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   registry: PluginRegistry;
   params: (body?: string) => HandleCommandsParams;
   handler: ReturnType<typeof vi.fn<Handler>>;
@@ -84,7 +84,7 @@ export type Fixture = {
   readJobs: () => Promise<import("../../cron/types.js").CronStoredJob[]>;
   readonly cron: CronService;
   restart: (
-    change?: (cfg: OConfig, pluginDir: string) => Promise<void> | void,
+    change?: (cfg: AurotroneConfig, pluginDir: string) => Promise<void> | void,
   ) => Promise<void>;
   pluginIncarnation: () => string | undefined;
   bundledBuildInfoPath?: string;
@@ -108,13 +108,13 @@ export async function withCommandPlugin(
     const { cfg, state, admins, context, gateway, resolveGatewayContext } = ingress;
     const sdkResources = new LegacyPluginSdkResourceHost();
     bindLegacyPluginSdkResourceHost(resolveGatewayContext, sdkResources);
-    const bundledDist = options.bundled ? state.path("o-package", "dist") : undefined;
+    const bundledDist = options.bundled ? state.path("aurotrone-package", "dist") : undefined;
     if (bundledDist) {
       await fs.mkdir(path.join(bundledDist, "extensions"), { recursive: true });
       setTestEnvValue("AUROTRONE_BUNDLED_PLUGINS_DIR", path.join(bundledDist, "extensions"));
       deleteTestEnvValue("AUROTRONE_DISABLE_BUNDLED_PLUGINS");
     }
-    const bridge = Symbol.for(`o.command-native-test.${randomUUID()}`);
+    const bridge = Symbol.for(`aurotrone.command-native-test.${randomUUID()}`);
     const handler = vi.fn<Handler>((ctx) => ({
       text: JSON.stringify({
         subagents: ctx.runtimeContext?.subagents !== undefined,
@@ -128,7 +128,7 @@ export async function withCommandPlugin(
     await fs.mkdir(pluginDir);
     const pluginFile = path.join(pluginDir, "index.cjs");
     await fs.writeFile(
-      path.join(pluginDir, "o.plugin.json"),
+      path.join(pluginDir, "aurotrone.plugin.json"),
       JSON.stringify({
         id: pluginId,
         configSchema: { type: "object", additionalProperties: false, properties: {} },
@@ -178,7 +178,7 @@ export async function withCommandPlugin(
     const cronStorePath = state.path("cron/jobs.json");
     let registry: PluginRegistry | undefined;
     const loadPlugin = () => {
-      registry = loadOPlugins({
+      registry = loadAurotronePlugins({
         config: cfg,
         workspaceDir: state.workspaceDir,
         cache: false,

@@ -10,10 +10,10 @@ import * as events from "../auto-reply/reply/session-event-handoff.js";
 import * as entries from "../config/sessions/session-accessor.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sqlite-entry.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resetLogger, setLoggerOverride } from "../logging/logger.js";
 import { createDiagnosticLogRecordCapture } from "../logging/test-helpers/diagnostic-log-capture.js";
-import { runOAgentWriteTransaction } from "../state/o-agent-db.js";
+import { runAurotroneAgentWriteTransaction } from "../state/aurotrone-agent-db.js";
 import { closeProvider, listenProvider } from "./gateway-provider-fixture.test-support.js";
 import { decideChannelOwnerPrincipal } from "./operator-admission.js";
 import { captureChannelOperatorRunAuthority } from "./operator-run-authority.js";
@@ -151,7 +151,7 @@ it.skipIf(!scratch)(
         24_000_000,
       );
       const model = productModelConfig(state.workspaceDir, fixtureModel);
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           ownership: "explicit",
           entries: { main: {} },
@@ -177,7 +177,7 @@ it.skipIf(!scratch)(
       );
       expect(operatorSource?.kind).toBe("channel-owner");
       const now = Date.now();
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         ({ db }) => {
           const node = db.prepare(
             "INSERT INTO session_nodes (session_key, current_session_id, entry_json, updated_at, archived_at, entry_valid) VALUES (?, ?, ?, ?, ?, 1)",
@@ -258,7 +258,7 @@ it.skipIf(!scratch)(
         replaceSessionEntrySync(target, { sessionId, updatedAt: now });
         if (kind === "archived" || entry.resumeAfterRestart?.admittedSource) {
           const saved = { ...entry, ...(kind === "archived" ? { resumeAfterRestart: {} } : {}) };
-          runOAgentWriteTransaction(
+          runAurotroneAgentWriteTransaction(
             ({ db }) => {
               db.prepare(
                 "UPDATE session_nodes SET entry_json = json_patch(entry_json, ?), archived_at = ?, status = ?, entry_valid = 1 WHERE session_key = ?",

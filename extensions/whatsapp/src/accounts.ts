@@ -3,11 +3,11 @@ import {
   DEFAULT_ACCOUNT_ID,
   normalizeAccountId,
   resolveUserPath,
-  type OConfig,
-} from "o/plugin-sdk/account-core";
-import type { DmPolicy, GroupPolicy, ReplyToMode } from "o/plugin-sdk/config-contracts";
-import { resolveOAuthDir } from "o/plugin-sdk/state-paths";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/account-core";
+import type { DmPolicy, GroupPolicy, ReplyToMode } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveOAuthDir } from "aurotrone/plugin-sdk/state-paths";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveMergedWhatsAppAccountConfig } from "./account-config.js";
 import {
   listConfiguredAccountIds,
@@ -47,7 +47,7 @@ export type ResolvedWhatsAppAccount = {
 
 export const DEFAULT_WHATSAPP_MEDIA_MAX_MB = 50;
 
-export function listWhatsAppAuthDirs(cfg: OConfig): string[] {
+export function listWhatsAppAuthDirs(cfg: AurotroneConfig): string[] {
   const oauthDir = resolveOAuthDir();
   const whatsappDir = path.join(oauthDir, "whatsapp");
   const authDirs = new Set<string>([path.join(whatsappDir, DEFAULT_ACCOUNT_ID)]);
@@ -60,7 +60,7 @@ export function listWhatsAppAuthDirs(cfg: OConfig): string[] {
   return collectWhatsAppAuthDirs(whatsappDir, authDirs);
 }
 
-export function hasAnyWhatsAppAuth(cfg: OConfig): boolean {
+export function hasAnyWhatsAppAuth(cfg: AurotroneConfig): boolean {
   return listWhatsAppAuthDirs(cfg).some((authDir) => hasWebCredsSync(authDir));
 }
 
@@ -69,7 +69,7 @@ function resolveDefaultAuthDir(accountId: string, env?: NodeJS.ProcessEnv): stri
 }
 
 export function resolveWhatsAppAuthDir(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   env?: NodeJS.ProcessEnv;
 }): {
@@ -87,7 +87,7 @@ export function resolveWhatsAppAuthDir(params: {
 }
 
 export function resolveWhatsAppAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): ResolvedWhatsAppAccount {
   const merged = resolveMergedWhatsAppAccountConfig({
@@ -137,7 +137,7 @@ export function resolveWhatsAppMediaMaxBytes(
   return Math.floor(mediaMaxMb * 1024 * 1024);
 }
 
-export function listEnabledWhatsAppAccounts(cfg: OConfig): ResolvedWhatsAppAccount[] {
+export function listEnabledWhatsAppAccounts(cfg: AurotroneConfig): ResolvedWhatsAppAccount[] {
   return listWhatsAppAccountIds(cfg)
     .map((accountId) => resolveWhatsAppAccount({ cfg, accountId }))
     .filter((account) => account.enabled);

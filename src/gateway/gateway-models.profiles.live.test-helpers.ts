@@ -7,7 +7,7 @@ import {
   createLiveTargetMatcher,
   findUnmatchedLiveModelSelectors,
 } from "../agents/test-helpers/live-target-matcher.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { ModelRegistry } from "../llm/model-registry.js";
 import { redactSecrets } from "../logging/redact.js";
 import {
@@ -22,7 +22,7 @@ import { getRpcSource } from "../sessions/session-controller.rpc-sources.js";
 import { extractErrorHttpStatus } from "../shared/assistant-error-format.js";
 import type { GatewayClient } from "./client.js";
 
-export function isolateLiveGatewayConfig(cfg: OConfig): OConfig {
+export function isolateLiveGatewayConfig(cfg: AurotroneConfig): AurotroneConfig {
   return {
     ...cfg,
     gateway: {
@@ -232,7 +232,7 @@ export function resolveExplicitLiveModelCandidates(params: {
   models: Model[];
   modelFilter: Set<string>;
   providerFilter: Set<string> | null;
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 }): Model[] {

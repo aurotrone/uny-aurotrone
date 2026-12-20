@@ -4,7 +4,7 @@ import {
   normalizeOptionalStringifiedId,
 } from "../../../../packages/normalization-core/src/string-coerce.js";
 import { tryResolveAmbientOwnerAgentId } from "../../../agents/agent-scope-config.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { CronQuarantinedJob, QuarantinedCronConfigJob } from "../../../cron/store.js";
 import type { CronStoreFile } from "../../../cron/types.js";
 import { classifyDreamingCronJob } from "../../../memory-host-sdk/retired-dreaming-cron.js";
@@ -47,8 +47,8 @@ export type LegacyCronRepairState = {
 };
 
 export type LegacyCronStoreRepairParams = {
-  cfg: OConfig;
-  retiredModelRefConfig?: Pick<OConfig, "agents" | "models">;
+  cfg: AurotroneConfig;
+  retiredModelRefConfig?: Pick<AurotroneConfig, "agents" | "models">;
   modelReplacements?: readonly import("../shared/model-replacement.js").DoctorModelReplacement[];
   authProfileIdMap?: ReadonlyMap<string, string>;
   state: LegacyCronRepairState;

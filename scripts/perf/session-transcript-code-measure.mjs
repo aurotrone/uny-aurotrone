@@ -165,8 +165,8 @@ const env = {
   AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
 };
 Object.assign(process.env, env);
-const { runOAgentWriteTransaction, closeOAgentDatabasesAsync } =
-  await import("../../src/state/o-agent-db.js");
+const { runAurotroneAgentWriteTransaction, closeAurotroneAgentDatabasesAsync } =
+  await import("../../src/state/aurotrone-agent-db.js");
 const { writeSessionEntry } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
 const { appendTranscriptEventsInTransaction } =
@@ -238,7 +238,7 @@ try {
   for (const scope of scopes) {
     const events = createEvents(scope);
     fixtureHash.update(JSON.stringify(events));
-    runOAgentWriteTransaction((opened) => {
+    runAurotroneAgentWriteTransaction((opened) => {
       database = { agentId: opened.agentId, path: opened.path };
       writeSessionEntry(opened, scope.sessionKey, { sessionId: scope.sessionId, updatedAt: 1 });
       appendTranscriptEventsInTransaction(opened, scope, events);
@@ -260,7 +260,7 @@ try {
     );
   }
 } finally {
-  await closeOAgentDatabasesAsync(env.AUROTRONE_STATE_DIR);
+  await closeAurotroneAgentDatabasesAsync(env.AUROTRONE_STATE_DIR);
 }
 const { formatSqliteSessionFileMarker } =
   await import("../../src/config/sessions/legacy-sqlite-marker.js");
@@ -465,7 +465,7 @@ for (let sample = 0; sample < samples; sample++) {
         });
         try {
           await ready.promise;
-          worker.postMessage({ type: "o.worker-task-port", port: tasks.port2 }, [
+          worker.postMessage({ type: "aurotrone.worker-task-port", port: tasks.port2 }, [
             tasks.port2,
           ]);
           await taskReady.promise;

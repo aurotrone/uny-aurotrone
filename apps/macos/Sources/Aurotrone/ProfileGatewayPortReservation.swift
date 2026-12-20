@@ -20,7 +20,7 @@ final class ProfileGatewayPortReservation: @unchecked Sendable {
     {
         guard let profileName = profile.name else { return Self(port: port, conflict: nil, lock: nil) }
         let lockURL = temporaryDirectory
-            .appendingPathComponent("o-\(geteuid())-app-profile-ports", isDirectory: true)
+            .appendingPathComponent("aurotrone-\(geteuid())-app-profile-ports", isDirectory: true)
             .appendingPathComponent("\(port).lock")
         let lock: AppInstanceLock
         switch AppInstanceLock.acquire(url: lockURL) {

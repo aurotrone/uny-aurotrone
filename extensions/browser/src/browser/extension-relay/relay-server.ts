@@ -1,20 +1,20 @@
 import crypto from "node:crypto";
 import http, { type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { Duplex } from "node:stream";
-import { createSubsystemLogger } from "o/plugin-sdk/logging-core";
-import { safeEqualSecret } from "o/plugin-sdk/security-runtime";
-import { isLoopbackHost } from "o/plugin-sdk/ssrf-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
+import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
+import { isLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   rawDataToString,
   readRequestBodyWithLimit,
   resolveRequestClientIp,
   WEBHOOK_BODY_READ_DEFAULTS,
-} from "o/plugin-sdk/webhook-ingress";
+} from "aurotrone/plugin-sdk/webhook-ingress";
 import {
   rejectWebSocketUpgrade,
   WebSocketServer,
   type WebSocket,
-} from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/websocket-runtime";
 import { parseStrictJsonObject } from "../../../chrome-extension/modules/strict-json.js";
 import { EXTENSION_RELAY_MAX_PAYLOAD_BYTES } from "../constants.js";
 import { firstHeader } from "../http-auth.js";
@@ -50,7 +50,7 @@ import {
 export { authenticateExtensionWebSocket } from "./auth-v2-websocket.js";
 
 const log = createSubsystemLogger("browser").child("extension-relay");
-const INTERNAL_CDP_USERNAME = "o-internal";
+const INTERNAL_CDP_USERNAME = "aurotrone-internal";
 const MAX_AUTH_BODY_BYTES = 8 * 1024;
 
 export { EXTENSION_RELAY_MAX_PAYLOAD_BYTES };

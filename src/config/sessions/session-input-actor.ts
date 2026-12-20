@@ -3,8 +3,8 @@ import { toErrorObject } from "@aurotrone/normalization-core/error-coercion";
 import { observeDiagnosticsTimelinePhases } from "../../infra/diagnostics-timeline.js";
 import { wrapSqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import type { UserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.types.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import type { AgentDatabaseRequestExecutionSource } from "../../state/o-agent-execution-admission-contract.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import type { AgentDatabaseRequestExecutionSource } from "../../state/aurotrone-agent-execution-admission-contract.js";
 import { captureSessionPendingInputWorkerCustody } from "./session-accessor.sqlite-pending-inputs.js";
 import { prepareSqliteScope } from "./session-accessor.sqlite-read-scope.js";
 import {
@@ -116,7 +116,7 @@ export async function acquireSessionInputActor(
     );
     database = {
       agentId: prepared.agentId,
-      path: resolveOAgentSqlitePath(prepared),
+      path: resolveAurotroneAgentSqlitePath(prepared),
       env: prepared.env,
     };
   }

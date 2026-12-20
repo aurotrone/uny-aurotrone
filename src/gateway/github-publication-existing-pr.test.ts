@@ -350,7 +350,7 @@ describe("shared publication to a prepared original PR", () => {
       expect(f.binding()).toMatchObject({
         url: f.pr.html_url,
         origin: "external-pr",
-        head: { repository: "contributor/o", branch: f.pr.head.ref },
+        head: { repository: "contributor/aurotrone", branch: f.pr.head.ref },
       });
       expect(await f.local.git("symbolic-ref", "HEAD")).toBe(branch);
       expect(await f.local.git("remote", "get-url", "origin")).toBe(origin);
@@ -434,7 +434,7 @@ describe("shared publication to a prepared original PR", () => {
       f.pr.body =
         scenario === "missing"
           ? ""
-          : `<!-- o-publication:${scenario === "forged" ? "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa" : published.requestId} -->`;
+          : `<!-- aurotrone-publication:${scenario === "forged" ? "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa" : published.requestId} -->`;
       if (scenario === "wrong URL") {
         f.pr.number = 8;
         f.pr.html_url = "https://github.com/aurotrone/aurotrone/pull/8";
@@ -486,7 +486,7 @@ describe("shared publication to a prepared original PR", () => {
         status: "published",
         url: f.pr.html_url,
         branch: "topic/original",
-        repository: "o/o",
+        repository: "aurotrone/aurotrone",
         headCommit: f.pr.head.sha,
       });
       expect(await f.local.git("merge-base", f.originalHead, f.pr.head.sha)).toBe(f.originalHead);

@@ -50,9 +50,9 @@ vi.mock("../infra/postgres-sync/pool.js", async (original) => ({
     throw new Error("root reached state setup");
   },
 }));
-vi.mock("../infra/o-root.js", async (original) => ({
-  ...(await original<typeof import("../infra/o-root.js")>()),
-  resolveOPackageRoot: async () => native.root,
+vi.mock("../infra/aurotrone-root.js", async (original) => ({
+  ...(await original<typeof import("../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: async () => native.root,
 }));
 vi.mock("../daemon/systemd-scope.js", async (original) => ({
   ...(await original<typeof import("../daemon/systemd-scope.js")>()),
@@ -125,8 +125,8 @@ let gatewayPort: number;
 const serviceNode = "/usr/bin/node";
 const unit = {
   scope: "system",
-  unitName: "o-gateway.service",
-  unitPath: "/etc/systemd/system/o-gateway.service",
+  unitName: "aurotrone-gateway.service",
+  unitPath: "/etc/systemd/system/aurotrone-gateway.service",
 };
 
 function serviceAccountMismatch(account = "aurotrone") {
@@ -163,7 +163,7 @@ beforeEach(async () => {
   native.lookup.mockResolvedValue({
     code: 0,
     termination: "exit",
-    stdout: "aurotrone:x:1001:1001::/var/lib/o:/bin/sh\n",
+    stdout: "aurotrone:x:1001:1001::/var/lib/aurotrone:/bin/sh\n",
     stderr: "",
   });
   native.scope.mockResolvedValue(unit);
@@ -171,7 +171,7 @@ beforeEach(async () => {
   native.engine = ">=24.0.0";
   native.target.mockImplementation(async () => ({
     kind: "package",
-    spec: "o@2026.11.29",
+    spec: "aurotrone@2026.11.29",
     version: "2026.11.29",
     engines: { node: native.engine },
   }));
@@ -285,7 +285,7 @@ it.each([
     expect(defaultRuntime.writeJson).toHaveBeenCalledWith(
       expect.objectContaining({
         message: expect.stringContaining(
-          `o-gateway.service serves a started Gateway on port ${gatewayPort}.`,
+          `aurotrone-gateway.service serves a started Gateway on port ${gatewayPort}.`,
         ),
       }),
     );
@@ -374,7 +374,7 @@ it("refuses a root update before state work for an unrecognized other-account la
     expect(refusal).toHaveProperty(
       "message",
       expect.stringContaining(
-        `sudo systemctl stop ${mismatch.mismatch.unitName} && sudo npm i -g --allow-scripts=aurotrone --prefix ${path.join(home.home, "prefix")} o@2026.12.1-beta.2 --no-fund --no-audit --loglevel=error --min-release-age=0 && (sudo systemctl reset-failed ${mismatch.mismatch.unitName} || true) && sudo systemctl start ${mismatch.mismatch.unitName}`,
+        `sudo systemctl stop ${mismatch.mismatch.unitName} && sudo npm i -g --allow-scripts=aurotrone --prefix ${path.join(home.home, "prefix")} aurotrone@2026.12.1-beta.2 --no-fund --no-audit --loglevel=error --min-release-age=0 && (sudo systemctl reset-failed ${mismatch.mismatch.unitName} || true) && sudo systemctl start ${mismatch.mismatch.unitName}`,
       ),
     );
     await captureCliUncaughtExceptionListener(() => import("../index.js"));
@@ -425,7 +425,7 @@ it.each(["inactive", "restart-failed"])(
       native.restart.mockRejectedValue(new Error("systemctl restart failed"));
     }
     await expect(updateCommand({ yes: true })).rejects.toThrow(
-      "journalctl -u o-gateway.service",
+      "journalctl -u aurotrone-gateway.service",
     );
   },
 );
@@ -435,7 +435,7 @@ it("honors --no-restart without claiming the package is serving", async () => {
   expect(native.install).toHaveBeenCalledOnce();
   expect(native.restart).not.toHaveBeenCalled();
   expect(defaultRuntime.log).toHaveBeenCalledWith(
-    expect.stringContaining("Restart with: systemctl restart o-gateway.service"),
+    expect.stringContaining("Restart with: systemctl restart aurotrone-gateway.service"),
   );
 });
 
@@ -485,7 +485,7 @@ it("restores the previous package when the new build does not stay up", async ()
   const updating = updateCommand({ yes: true });
   await expect(updating).rejects.toThrow("aurotrone 2026.11.29 did not start");
   await expect(updating).rejects.toThrow(
-    `o-gateway.service serves a started Gateway on port ${gatewayPort} again.`,
+    `aurotrone-gateway.service serves a started Gateway on port ${gatewayPort} again.`,
   );
   expect(
     JSON.parse(await fs.readFile(path.join(native.root, "package.json"), "utf8")).version,
@@ -533,7 +533,7 @@ it.each([">=26.0.0", null])(
   async (nodeEngine) => {
     native.target.mockResolvedValue({
       kind: "package",
-      spec: "o@2026.11.29",
+      spec: "aurotrone@2026.11.29",
       version: "2026.11.29",
       ...(nodeEngine ? { engines: { node: nodeEngine } } : {}),
     });
@@ -557,9 +557,9 @@ it("accepts a package-qualified --tag without treating it as an artifact", async
   vi.spyOn(installSource, "packNpmSpecToArchive").mockRejectedValue(
     new Error("A registry tag must not be packed as an artifact"),
   );
-  await updateCommand({ yes: true, tag: "o@latest" });
+  await updateCommand({ yes: true, tag: "aurotrone@latest" });
   expect(native.install).toHaveBeenCalledWith(
-    expect.objectContaining({ installSpec: "o@2026.11.29" }),
+    expect.objectContaining({ installSpec: "aurotrone@2026.11.29" }),
   );
 });
 

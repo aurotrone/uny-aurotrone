@@ -34,7 +34,7 @@ const skillQuery = "Data skill 0999";
 const cardContent =
   "# Data skill 0999 instructions\n\nCheck the local skill requirements before use.\n";
 export const dataCatalogSkillCard = {
-  schema: "o.skills.skill-card.v1",
+  schema: "aurotrone.skills.skill-card.v1",
   skillKey: "data-skill-0999",
   path: "/synthetic/skills/data-skill-0999/skill-card.md",
   sizeBytes: Buffer.byteLength(cardContent),
@@ -224,7 +224,7 @@ function createDataCatalogFixture(revision = 1): InteractionFixtureOverrides {
           createSkill({
             name: `Data skill ${suffix(index)}`,
             skillKey: `data-skill-${suffix(index)}`,
-            source: index % 4 === 0 ? "o-bundled" : "o-managed",
+            source: index % 4 === 0 ? "aurotrone-bundled" : "aurotrone-managed",
             bundled: index % 4 === 0,
             primaryEnv: undefined,
             description: `Synthetic skill ${index} with availability diagnostics.`,
@@ -308,7 +308,7 @@ async function agentAvatarCounts(references: Awaited<ReturnType<typeof agentAvat
 
 async function waitForAgentOptions(page: Page, expected = agentCount) {
   await page.waitForFunction((count) => {
-    const picker = document.querySelector(".settings-sidebar__agent o-agent-select");
+    const picker = document.querySelector(".settings-sidebar__agent aurotrone-agent-select");
     const rows = Array.from(picker?.querySelectorAll("[data-agent-option]") ?? []);
     return (
       rows.length > 0 &&
@@ -332,7 +332,7 @@ async function agentRowCounts(page: Page) {
 }
 
 async function revealAgentOption(page: Page, agentId: string) {
-  const picker = page.locator(".settings-sidebar__agent o-agent-select");
+  const picker = page.locator(".settings-sidebar__agent aurotrone-agent-select");
   if (agentId === "data-agent-0299") {
     await picker.locator('[role="listbox"]').focus();
     await page.keyboard.press("End");
@@ -366,7 +366,7 @@ async function revealAgentOption(page: Page, agentId: string) {
 async function waitForSelectedAgent(page: Page, agentId: string) {
   await page.waitForFunction((id) => {
     const picker = document.querySelector<HTMLElement & { value: string }>(
-      ".settings-sidebar__agent o-agent-select",
+      ".settings-sidebar__agent aurotrone-agent-select",
     );
     const trigger = picker?.querySelector(".agent-select__trigger");
     const label = id === "main" ? "Main" : `Data agent ${id.slice(-4)}`;
@@ -480,7 +480,7 @@ const agentFirstOpenScenario: InteractionScenario = {
     const mountedAgentRowsBefore = await page.locator("[data-agent-option]").count();
     await page.locator(".settings-sidebar__agent .agent-select__trigger").click();
     await page.waitForFunction(() => {
-      const picker = document.querySelector(".settings-sidebar__agent o-agent-select");
+      const picker = document.querySelector(".settings-sidebar__agent aurotrone-agent-select");
       const rows = picker?.querySelectorAll("[data-agent-option]");
       const selected = picker?.querySelector<HTMLElement>('[data-agent-option][value="main"]');
       const list = picker?.querySelector('[role="listbox"]');
@@ -685,9 +685,9 @@ function pluginsRefreshScenario(roundTripMs: 0 | 100): InteractionScenario {
       });
       await waitSyntheticResponse(roundTripMs);
       await page.evaluate(() => {
-        window.oEngineMarkGatewayInput?.();
+        window.aurotroneEngineMarkGatewayInput?.();
         // SAFETY: The scenario installs the typed mock Gateway before navigation.
-        (window as MockGatewayWindow).oControlUiE2eGateway!.resolveDeferred("plugins.list");
+        (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.resolveDeferred("plugins.list");
       });
       await page
         .locator('[data-plugin-id="data-plugin-0000"] .settings-row__title')
@@ -1170,7 +1170,7 @@ export const dataCatalogScenarios: readonly InteractionScenario[] = [
       }));
       await page.evaluate(
         (pathname) => {
-          window.oControlUi!.navigate("agents", { pathname });
+          window.aurotroneControlUi!.navigate("agents", { pathname });
         },
         pathForAgentPanel("main", "overview"),
       );

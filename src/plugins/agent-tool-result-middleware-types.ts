@@ -1,7 +1,7 @@
 import type { AgentToolResult } from "../../packages/agent-core/src/types.js";
 import type { PluginToolMatcher } from "./hook-types.js";
 
-export type OAgentToolResult<TResult = unknown> = AgentToolResult<TResult>;
+export type AurotroneAgentToolResult<TResult = unknown> = AgentToolResult<TResult>;
 
 export type AgentToolResultMiddlewareRuntime = "aurotrone" | "codex" | "agentsapi";
 
@@ -13,7 +13,7 @@ export type AgentToolResultMiddlewareEvent = {
   args: Record<string, unknown>;
   cwd?: string;
   isError?: boolean;
-  result: OAgentToolResult;
+  result: AurotroneAgentToolResult;
 };
 
 export type AgentToolResultMiddlewareContext = {
@@ -25,7 +25,7 @@ export type AgentToolResultMiddlewareContext = {
 };
 
 export type AgentToolResultMiddlewareResult = {
-  result: OAgentToolResult;
+  result: AurotroneAgentToolResult;
 };
 
 export type AgentToolResultMiddleware = (

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { getMarkdownTableSource } from "o/plugin-sdk/markdown-table-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { getMarkdownTableSource } from "aurotrone/plugin-sdk/markdown-table-runtime";
 import {
   applyMarkdownTextEdits,
   convertMarkdownTables,
@@ -10,7 +10,7 @@ import {
   markdownToIR,
   markdownToIRWithMeta,
   renderMarkdownWithMarkers,
-} from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/text-chunking";
 import type { MarkdownTableMode } from "../runtime-api.js";
 
 const ESCAPED_MARKDOWN_RE = /\\[\\`*_{}[\]()#+\-.!|>~]/gu;

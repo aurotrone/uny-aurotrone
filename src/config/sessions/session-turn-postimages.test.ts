@@ -3,7 +3,7 @@ import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime
 import { runSessionTurnPostimageTests } from "./session-turn-commit.test-support.js";
 import { useTempSessionsFixture } from "./test-helpers.js";
 
-const fixture = useTempSessionsFixture("o-turn-postimages-");
+const fixture = useTempSessionsFixture("aurotrone-turn-postimages-");
 beforeEach(() => setRuntimeConfigSnapshot({}));
 afterEach(() => {
   vi.restoreAllMocks();

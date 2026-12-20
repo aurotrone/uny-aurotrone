@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { notifyListeners, registerListener } from "../shared/listeners.js";
 import { captureGatewayAuthPolicy, isGatewayAuthGrantCurrent } from "./auth-policy.js";
 import type { GatewayAuthPolicy } from "./auth-policy.types.js";
@@ -15,8 +15,8 @@ export type SharedGatewayAuthClient = GatewayPolicyClient & {
 };
 
 type SharedAuthConfigTransition = {
-  previous: OConfig;
-  next: OConfig;
+  previous: AurotroneConfig;
+  next: AurotroneConfig;
 };
 
 export type SharedGatewaySessionGenerationOwnership = {
@@ -27,7 +27,7 @@ export type SharedGatewaySessionGenerationOwnership = {
 
 type SharedAuthInvalidation =
   | { kind: "generation"; generation: string | undefined }
-  | { kind: "policy"; config: OConfig }
+  | { kind: "policy"; config: AurotroneConfig }
   | { kind: "all" };
 
 function isProxyPolicyTransition(transition: SharedAuthConfigTransition | undefined): boolean {
@@ -47,9 +47,9 @@ function resolveSharedAuthInvalidation(
     return { kind: "all" };
   }
   if (transition && isProxyPolicyTransition(transition)) {
-    const allowUsers = (config: OConfig) =>
+    const allowUsers = (config: AurotroneConfig) =>
       JSON.stringify([...new Set(config.gateway?.auth?.trustedProxy?.allowUsers ?? [])].toSorted());
-    const fallbackGrant = (config: OConfig) =>
+    const fallbackGrant = (config: AurotroneConfig) =>
       captureGatewayAuthPolicy(config, { role: "operator", authMethod: "password" })
         .grantGeneration;
     return allowUsers(transition.previous) === allowUsers(transition.next) &&
@@ -277,7 +277,7 @@ export function disconnectStaleSharedGatewayAuthClients(params: {
 
 export function enforceSharedGatewaySessionGenerationForConfigWrite(params: {
   state: SharedGatewaySessionGenerationState;
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   resolveRuntimeSnapshotGeneration: () => string | undefined;
   clients: Iterable<SharedGatewayAuthClient>;
   transition?: SharedAuthConfigTransition;

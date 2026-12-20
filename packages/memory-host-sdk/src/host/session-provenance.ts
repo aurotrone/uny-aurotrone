@@ -9,8 +9,8 @@ export function classifySessionMessageOrigin(
   turnOrigin: MemoryOriginClass,
 ): MemoryOriginClass {
   if (message.role === "assistant") {
-    const AurotroneMetadata = asOptionalRecord(message["__o"]);
-    if (AurotroneMetadata?.turnTainted === true) {
+    const openAuroMetadata = asOptionalRecord(message["__aurotrone"]);
+    if (openAuroMetadata?.turnTainted === true) {
       return "untrusted";
     }
     return turnOrigin === "owner" ? "agent" : turnOrigin;
@@ -19,6 +19,6 @@ export function classifySessionMessageOrigin(
   if (provenance?.kind === "internal_system") {
     return "system";
   }
-  const metadata = asOptionalRecord(message["__o"]);
+  const metadata = asOptionalRecord(message["__aurotrone"]);
   return metadata?.senderIsOwner === true ? "owner" : "untrusted";
 }

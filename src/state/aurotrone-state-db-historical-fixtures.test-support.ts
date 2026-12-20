@@ -5,12 +5,12 @@ import { gunzipSync } from "node:zlib";
 import { sha256Hex as sha256 } from "@aurotrone/normalization-core/node-crypto";
 import { expect } from "vitest";
 import type { SqlConnection } from "../infra/sql-connection.js";
-import { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION } from "./o-state-db-contract.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+import { CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION } from "./aurotrone-state-db-contract.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
-} from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-schema.test-support.js";
 
 export function downgradeWorkerPlacementsToV7(db: DatabaseSync): void {
   restorePreTemplateStateIdentifiersForTest(db);
@@ -70,7 +70,7 @@ export function downgradeWorkerPlacementsToV7(db: DatabaseSync): void {
 }
 
 const V2026_7_1_2_STATE_FIXTURE_URL = new URL(
-  "../../test/fixtures/sqlite/o-state-v2026.7.1-2.sqlite.gz",
+  "../../test/fixtures/sqlite/aurotrone-state-v2026.7.1-2.sqlite.gz",
   import.meta.url,
 );
 
@@ -122,7 +122,7 @@ export function expectV2026_7_1_2CronHistoryPreserved(database: SqlConnection): 
 export function materializeV2026_7_1_2StateDatabase(stateDir: string) {
   const compressed = fs.readFileSync(V2026_7_1_2_STATE_FIXTURE_URL);
   const raw = gunzipSync(compressed);
-  const databasePath = resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir });
+  const databasePath = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir });
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   fs.writeFileSync(databasePath, raw);
   return {

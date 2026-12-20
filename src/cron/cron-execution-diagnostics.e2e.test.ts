@@ -3,10 +3,10 @@ import { abortAndDrainEmbeddedAgentRun } from "../agents/embedded-agent-runner/r
 import type { EmbeddedAgentRunMeta } from "../agents/embedded-agent.js";
 import { FailoverError } from "../agents/failover-error.js";
 import { createAgentRunSupersededAbortError } from "../agents/run-termination.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { acquireTestPortBlock, type TestPortClaim } from "../test-utils/port-claims.js";
 import { admitScheduledOccurrence } from "./execution-context-admission.js";
 import {
@@ -69,7 +69,7 @@ function diagnostic(
 
 async function runCase(name: string, modelRef: ModelRef = defaultModel, localBaseUrl?: string) {
   const model = `${modelRef.provider}/${modelRef.model}`;
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { defaults: { model } },
     session: { store: "/tmp/store.json" },
   };
@@ -78,8 +78,8 @@ async function runCase(name: string, modelRef: ModelRef = defaultModel, localBas
       providers: { [modelRef.provider]: { api: "ollama", baseUrl: localBaseUrl, models: [] } },
     };
   }
-  return await withOTestState(
-    { layout: "state-only", prefix: "o-cron-execution-diagnostics-" },
+  return await withAurotroneTestState(
+    { layout: "state-only", prefix: "aurotrone-cron-execution-diagnostics-" },
     async (state) => {
       setRuntimeConfigSnapshot(cfg);
       const events: CronEvent[] = [];

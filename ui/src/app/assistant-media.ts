@@ -31,5 +31,5 @@ export function buildAssistantMediaUrl(
   if (filename) {
     params.set("filename", filename);
   }
-  return `${normalizeRouteBasePath(resourceBasePath)}/__o__/assistant-media?${params.toString()}`;
+  return `${normalizeRouteBasePath(resourceBasePath)}/__aurotrone__/assistant-media?${params.toString()}`;
 }

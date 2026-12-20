@@ -90,7 +90,7 @@ suite.define(() => {
               provider: "aurotrone",
               model: "gateway-publication",
               responseId: "github-publication:task-publish",
-              oGitHubPublicationStatus: "published",
+              aurotroneGitHubPublicationStatus: "published",
               content: report,
               timestamp,
             },
@@ -191,7 +191,7 @@ suite.define(() => {
           await hide.focus();
           originalFocus = await hide.elementHandle();
           expect(
-            await row.locator("o-chat-ci-details, o-chat-ci-automation").count(),
+            await row.locator("aurotrone-chat-ci-details, aurotrone-chat-ci-automation").count(),
           ).toBe(0);
           expect(
             await row
@@ -259,7 +259,7 @@ suite.define(() => {
         },
       });
       await page.goto(`${suite.server.baseUrl}chat`);
-      await showPublicationBranch(gateway, "o/review-request");
+      await showPublicationBranch(gateway, "aurotrone/review-request");
       await gateway.waitForRequest(githubOptions);
       const chip = page.locator(`a.markdown-github-item[href="${href}"]`);
       await expect.poll(() => chip.getAttribute("data-link-reader-tone")).toBe("accent");
@@ -278,7 +278,7 @@ suite.define(() => {
       await openChatPublication(page);
       await page.getByRole("button", { name: "Create PR", exact: true }).waitFor();
       expect(await page.locator(".chat-environment__branch").textContent()).toContain(
-        "o/review-request",
+        "aurotrone/review-request",
       );
       expect(await gateway.getRequests("sessions.github.publish")).toHaveLength(0);
       expect(await gateway.getRequests(TEST_LINK_READER.linkReader.previewMethod!)).toHaveLength(1);
@@ -471,7 +471,7 @@ suite.define(() => {
 
   it("recovers shared receipts and observes committed status without publishing", async () => {
     await suite.withPage(publicationContextOptions(), async ({ page }) => {
-      const branch = "o/shared-read-proof";
+      const branch = "aurotrone/shared-read-proof";
       const publisher = publicationOptions.shared;
       const requestId = "bdca439a-e787-4f9f-b5f3-a878c662cc77";
       const accepted = {

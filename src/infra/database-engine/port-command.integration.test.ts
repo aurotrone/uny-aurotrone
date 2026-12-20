@@ -12,11 +12,11 @@ import * as configIo from "../../config/io.js";
 import { loadGatewayConfigRevisionProjector } from "../../gateway/config-revision-token.js";
 import * as pluginMetadata from "../../plugins/plugin-metadata-snapshot.js";
 import { readBackupEngine } from "../../snapshot/database-backup.js";
-import { assertOStateDatabaseForMaintenance } from "../../state/o-state-db-maintenance.js";
+import { assertAurotroneStateDatabaseForMaintenance } from "../../state/aurotrone-state-db-maintenance.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { readClientCredentialReceipt } from "../client-credential-readiness.js";
 import { readClientCredentialFileIdentity } from "../client-credential-receipt.js";
 import { openClientCredentialCustody } from "../client-credential-store.js";
@@ -206,9 +206,9 @@ it("captures prefixed destination names and preserves them when rolling back bef
     const config = JSON.parse(fs.readFileSync(state.configPath, "utf8"));
     config.database.postgres.schemaPrefix = "rehearsal";
     await state.writeConfig(config);
-    openOStateDatabase({ env: state.env });
-    await closeOStateDatabaseAsync();
-    const shared = state.statePath("state", "o.sqlite");
+    openAurotroneStateDatabase({ env: state.env });
+    await closeAurotroneStateDatabaseAsync();
+    const shared = state.statePath("state", "aurotrone.sqlite");
     {
       using db = openNodeSqliteDatabase(shared);
       db.exec("CREATE TABLE fleet_cells (tenant_id TEXT PRIMARY KEY) STRICT");
@@ -269,7 +269,7 @@ describe.skipIf(!connection)("database port command PostgreSQL conformance", () 
             try {
               return await loadGatewayConfigRevisionProjector({ env: state.env });
             } finally {
-              await closeOStateDatabaseAsync();
+              await closeAurotroneStateDatabaseAsync();
             }
           },
         );
@@ -292,7 +292,7 @@ describe.skipIf(!connection)("database port command PostgreSQL conformance", () 
         expect(restored.projectRawHash("retained-config")).toBe(
           projector.projectRawHash("retained-config"),
         );
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       },
       true,
       { store: "state" },
@@ -305,8 +305,8 @@ describe.skipIf(!connection)("database port command PostgreSQL conformance", () 
       await fixture(
         async ({ state, source, client }) => {
           assert(client);
-          openOStateDatabase({ env: state.env });
-          await closeOStateDatabaseAsync();
+          openAurotroneStateDatabase({ env: state.env });
+          await closeAurotroneStateDatabaseAsync();
           {
             using db = openNodeSqliteDatabase(source);
             db.exec(`INSERT INTO audit_events
@@ -351,9 +351,9 @@ describe.skipIf(!connection)("database port command PostgreSQL conformance", () 
   it("privately adds the first-use deletion phase when porting a current-schema journal", async () => {
     await fixture(async ({ state, client }) => {
       assert(client);
-      openOStateDatabase({ env: state.env });
-      await closeOStateDatabaseAsync();
-      const shared = state.statePath("state", "o.sqlite");
+      openAurotroneStateDatabase({ env: state.env });
+      await closeAurotroneStateDatabaseAsync();
+      const shared = state.statePath("state", "aurotrone.sqlite");
       {
         using db = openNodeSqliteDatabase(shared);
         db.exec(`
@@ -362,7 +362,7 @@ describe.skipIf(!connection)("database port command PostgreSQL conformance", () 
           INSERT INTO agent_deletion_journal (agent_id, agent_dir, workspace_dir, sessions_dir, created_at)
           VALUES ('retired', '/retired/agent', '/retired/workspace', '/retired/sessions', 17);
         `);
-        assertOStateDatabaseForMaintenance(db, { pathname: shared });
+        assertAurotroneStateDatabaseForMaintenance(db, { pathname: shared });
       }
       const unported = hash(shared);
       await expect(doctorDatabasePort({ to: "postgres", dryRun: true })).rejects.toThrow(
@@ -443,7 +443,7 @@ describe.skipIf(!connection)("database port command PostgreSQL conformance", () 
     await fixture(async ({ state, source }) => {
       const before = canonical(source);
       const agentDir = state.path("external", "agent");
-      const external = path.join(agentDir, "o-agent.sqlite");
+      const external = path.join(agentDir, "aurotrone-agent.sqlite");
       await fsp.mkdir(agentDir, { recursive: true });
       await fsp.copyFile(source, external);
       await state.writeConfig({
@@ -639,7 +639,7 @@ describe.skipIf(!connection)("database port command PostgreSQL conformance", () 
         ]);
         const saved = manifest(state);
         expect(saved.state).toBe("publishing");
-        const shared = state.statePath("state", "o.sqlite");
+        const shared = state.statePath("state", "aurotrone.sqlite");
         expect(
           saved.targets.map((target) => {
             assert(target.original.engine === "sqlite");
@@ -707,7 +707,7 @@ describe.skipIf(!connection)("database port command PostgreSQL conformance", () 
         await expect(doctorDatabasePort({ to: "sqlite" })).rejects.toThrow("switch config");
         vi.restoreAllMocks();
         expect(readBackupEngine(source)).toEqual({ engine: "sqlite" });
-        const shared = state.statePath("state", "o.sqlite");
+        const shared = state.statePath("state", "aurotrone.sqlite");
         {
           using later = openNodeSqliteDatabase(shared);
           later.exec(

@@ -264,7 +264,7 @@ suite.define(() => {
               return shifted;
             };
           });
-          expect(await child.locator("o-elapsed-time").count()).toBe(0);
+          expect(await child.locator("aurotrone-elapsed-time").count()).toBe(0);
           expect(await childToggle.getAttribute("aria-busy")).toBeNull();
           await proof("running");
 

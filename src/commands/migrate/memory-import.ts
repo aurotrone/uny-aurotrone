@@ -5,7 +5,7 @@ import {
   type MigrationsMemoryApplyResult,
 } from "../../../packages/gateway-protocol/src/index.js";
 import type { OwnerRequest } from "../../cli/local-state-owner.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { bindMemoryMigrationPlanSources } from "../../plugin-sdk/memory-migration-source.js";
 import { summarizeMigrationItems } from "../../plugin-sdk/migration.js";
@@ -30,7 +30,7 @@ const silentRuntime: RuntimeEnv = {
 };
 
 export async function withMemoryMigrationProviders<T>(
-  config: OConfig,
+  config: AurotroneConfig,
   run: (providers: MigrationProviderPlugin[]) => Promise<T>,
   onCleanupError?: (error: unknown) => void | Promise<void>,
   onForeignOwner?: (request: OwnerRequest) => Promise<T>,
@@ -55,7 +55,7 @@ export type MemoryMigrationOffer = {
 };
 
 export async function withMemoryMigrationOffers<T>(
-  params: { config: OConfig; agentId: string; runtime: RuntimeEnv },
+  params: { config: AurotroneConfig; agentId: string; runtime: RuntimeEnv },
   run: (offers: MemoryMigrationOffer[], discoveryFailed?: boolean) => Promise<T>,
   onCleanupError?: (error: unknown) => void | Promise<void>,
 ): Promise<T> {
@@ -176,7 +176,7 @@ function shapeMemoryOnlyPlan(plan: MigrationPlan): MigrationPlan {
 
 export async function planProviderMemoryImport(params: {
   provider: MigrationProviderPlugin;
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   overwrite?: boolean;
   runtime?: RuntimeEnv;
@@ -210,7 +210,7 @@ export async function planProviderMemoryImport(params: {
 
 export async function applyProviderMemoryImport(params: {
   provider: MigrationProviderPlugin;
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   itemIds: string[];
   overwrite?: boolean;

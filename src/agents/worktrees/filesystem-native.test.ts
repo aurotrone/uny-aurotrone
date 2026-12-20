@@ -29,7 +29,7 @@ const removalDirs = useAutoCleanupTempDirTracker(afterEach);
 it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
   "removes owned captures with read-only directories without changing linked live workspaces",
   async () => {
-    const root = removalDirs.make("o-native-removal-");
+    const root = removalDirs.make("aurotrone-native-removal-");
     const capture = path.join(root, "capture");
     const readonly = path.join(capture, "readonly");
     const ignored = path.join(capture, ".aurotrone", "tmp", "ignored");
@@ -127,7 +127,7 @@ describe.skipIf(process.platform !== "darwin")("isolated native worktree operati
   let cleanupWrite: (() => Promise<void>) | undefined;
   const copy = (request = options) => nativeWorktreeFilesystem.copy(source, destination, request);
   beforeEach(() => {
-    root = tempDirs.make("o-native-");
+    root = tempDirs.make("aurotrone-native-");
     source = path.join(root, "source");
     destination = path.join(root, "destination");
     for (const family of ["NATIVE", "PYTHON"]) {

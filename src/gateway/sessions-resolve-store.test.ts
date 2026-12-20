@@ -6,8 +6,8 @@ import { buildAcpDatabaseSessionKey } from "../acp/runtime/session-meta-keys.js"
 import { writeAcpSessionMetaForMigration } from "../acp/runtime/session-meta.js";
 import { resolveSessionStorePathCore, type SessionEntry } from "../config/sessions.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { withStateDirEnv as withRawStateDirEnv } from "../test-helpers/state-dir-env.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { fixedStoreOwnershipConfig } from "./server-methods/sessions-fixed-store.test-support.js";
@@ -18,12 +18,12 @@ import {
 } from "./sessions-resolve.js";
 
 type ResolveParams = Parameters<typeof resolveSessionKeyFromResolveParamsWithClient>[0];
-const mainWork = (): OConfig => ({ agents: { entries: { main: {}, work: {} } } });
-const opsOnly = (): OConfig => ({ agents: { entries: { ops: {} } } });
+const mainWork = (): AurotroneConfig => ({ agents: { entries: { main: {}, work: {} } } });
+const opsOnly = (): AurotroneConfig => ({ agents: { entries: { ops: {} } } });
 const resolved = (key: string, agentId: string) => ({ ok: true, key, agentId });
 
-const projections = new Map<OConfig, Promise<SessionRowProjection>>();
-const resolve = async (cfg: OConfig, p: ResolveParams["p"]) => {
+const projections = new Map<AurotroneConfig, Promise<SessionRowProjection>>();
+const resolve = async (cfg: AurotroneConfig, p: ResolveParams["p"]) => {
   let pending = projections.get(cfg);
   if (!pending) {
     pending = createSessionRowProjection({ cfg });
@@ -37,7 +37,7 @@ const resolve = async (cfg: OConfig, p: ResolveParams["p"]) => {
 
 describe("resolveSessionKeyFromResolveParams store canonicalization", () => {
   const deletedMainError = 'Agent "main" no longer exists in configuration';
-  const expectInvalid = (cfg: OConfig, p: ResolveParams["p"], message: string) =>
+  const expectInvalid = (cfg: AurotroneConfig, p: ResolveParams["p"], message: string) =>
     expect(resolve(cfg, p)).resolves.toEqual({
       ok: false,
       error: { code: ErrorCodes.INVALID_REQUEST, message },
@@ -68,7 +68,7 @@ describe("resolveSessionKeyFromResolveParams store canonicalization", () => {
     }
   }
 
-  const seedAgent = (cfg: OConfig, agentId: string, store: Record<string, SessionEntry>) =>
+  const seedAgent = (cfg: AurotroneConfig, agentId: string, store: Record<string, SessionEntry>) =>
     seedSessionStore(resolveSessionStorePathCore(cfg.session?.store, { agentId }), store);
   const entry = (sessionId: string, label?: string): SessionEntry => ({
     sessionId,
@@ -77,7 +77,7 @@ describe("resolveSessionKeyFromResolveParams store canonicalization", () => {
   });
 
   it("does not resolve another agent store when agentId is scoped", async () => {
-    await withStateDirEnv("o-sessions-resolve-agent-scope-", async () => {
+    await withStateDirEnv("aurotrone-sessions-resolve-agent-scope-", async () => {
       const cfg = mainWork();
       await seedAgent(cfg, "work", {
         "agent:work:target": entry("sess-shared", "shared-label"),
@@ -96,9 +96,9 @@ describe("resolveSessionKeyFromResolveParams store canonicalization", () => {
   });
 
   it("rejects an exact bare key scoped to a different fixed-store owner", async () => {
-    await withStateDirEnv("o-sessions-resolve-owner-conflict-", async ({ stateDir }) => {
+    await withStateDirEnv("aurotrone-sessions-resolve-owner-conflict-", async ({ stateDir }) => {
       const storePath = path.join(stateDir, "shared-sessions.sqlite");
-      const cfg = fixedStoreOwnershipConfig(storePath) satisfies OConfig;
+      const cfg = fixedStoreOwnershipConfig(storePath) satisfies AurotroneConfig;
       await seedSessionStore(storePath, {
         global: entry("sess-owned-global"),
       });
@@ -114,7 +114,7 @@ describe("resolveSessionKeyFromResolveParams store canonicalization", () => {
   });
 
   it("preserves cross-agent ambiguity when agentId is absent", async () => {
-    await withStateDirEnv("o-sessions-resolve-cross-agent-", async () => {
+    await withStateDirEnv("aurotrone-sessions-resolve-cross-agent-", async () => {
       const cfg = mainWork();
       const shared = entry("sess-shared", "shared-label");
       await seedAgent(cfg, "main", { "main-target": shared });
@@ -137,8 +137,8 @@ describe("resolveSessionKeyFromResolveParams store canonicalization", () => {
   });
 
   it("resolves duplicate bare global rows with the selected row owner", async () => {
-    await withStateDirEnv("o-sessions-resolve-global-owner-", async () => {
-      const cfg: OConfig = {
+    await withStateDirEnv("aurotrone-sessions-resolve-global-owner-", async () => {
+      const cfg: AurotroneConfig = {
         agents: {
           ownership: "explicit",
           entries: { ops: {}, research: {} },
@@ -154,11 +154,11 @@ describe("resolveSessionKeyFromResolveParams store canonicalization", () => {
   });
 
   it("still rejects non-alias agent:main matches when main is no longer configured", async () => {
-    await withStateDirEnv("o-sessions-resolve-stale-main-", async () => {
+    await withStateDirEnv("aurotrone-sessions-resolve-stale-main-", async () => {
       const cfg = {
         session: { mainKey: "main", store: undefined },
         agents: { entries: { ops: {} } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       await seedAgent(cfg, "main", {
         "agent:main:guildchat:direct:u1": entry("sess-stale-main", "stale-main"),
       });
@@ -167,7 +167,7 @@ describe("resolveSessionKeyFromResolveParams store canonicalization", () => {
   });
 
   it("does not adopt legacy main aliases from discovered deleted-agent stores", async () => {
-    await withStateDirEnv("o-sessions-resolve-discovered-main-", async () => {
+    await withStateDirEnv("aurotrone-sessions-resolve-discovered-main-", async () => {
       const cfg = opsOnly();
       await seedAgent(cfg, "main", {
         "agent:main:main": entry("sess-discovered-main", "discovered-main"),
@@ -185,9 +185,9 @@ describe("resolveSessionKeyFromResolveParams store canonicalization", () => {
     { name: "Doctor repairs ACP keys after session rows are canonical", repair: true },
   ])("$name", async ({ repair }) => {
     await withStateDirEnv(
-      "o-sessions-resolve-acp-harness-partial-",
+      "aurotrone-sessions-resolve-acp-harness-partial-",
       async ({ tempRoot, stateDir }) => {
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           agents: { entries: { main: {} } },
           plugins: { enabled: false },
         };
@@ -217,7 +217,7 @@ describe("resolveSessionKeyFromResolveParams store canonicalization", () => {
           },
         });
         const readRows = () =>
-          openOStateDatabase()
+          openAurotroneStateDatabase()
             .db.prepare("SELECT * FROM acp_sessions ORDER BY session_key")
             .all();
         const before = readRows();
@@ -277,7 +277,7 @@ describe("resolveSessionKeyFromResolveParams store canonicalization", () => {
   });
 
   it("rejects an explicit listed deleted main key instead of remapping to the live default main", async () => {
-    await withStateDirEnv("o-sessions-resolve-key-deleted-main-", async () => {
+    await withStateDirEnv("aurotrone-sessions-resolve-key-deleted-main-", async () => {
       const cfg = opsOnly();
       await seedAgent(cfg, "ops", {
         "agent:ops:main": entry("sess-live-default"),

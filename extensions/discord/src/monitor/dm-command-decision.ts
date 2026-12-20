@@ -1,6 +1,6 @@
-import type { ResolvedChannelMessageIngress } from "o/plugin-sdk/channel-ingress-runtime";
-import { createChannelPairingChallengeIssuer } from "o/plugin-sdk/channel-pairing";
-import { upsertChannelPairingRequest } from "o/plugin-sdk/conversation-runtime";
+import type { ResolvedChannelMessageIngress } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { createChannelPairingChallengeIssuer } from "aurotrone/plugin-sdk/channel-pairing";
+import { upsertChannelPairingRequest } from "aurotrone/plugin-sdk/conversation-runtime";
 
 export async function handleDiscordDmCommandDecision(params: {
   senderAccess: Pick<ResolvedChannelMessageIngress["senderAccess"], "decision">;

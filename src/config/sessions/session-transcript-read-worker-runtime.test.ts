@@ -2,7 +2,7 @@ import { WorkerTaskError } from "@aurotrone/worker-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ContextPreparationTimeoutError } from "../../agents/failover/local-preparation-error.js";
 import { WorkerTaskPool } from "../../infra/worker-task-pool.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db-cache.js";
 import {
   readSessionTranscriptModelContextInWorker,
   streamSessionEntriesInWorker,
@@ -24,7 +24,7 @@ beforeEach(() => {
   );
 });
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   vi.restoreAllMocks();
 });
 

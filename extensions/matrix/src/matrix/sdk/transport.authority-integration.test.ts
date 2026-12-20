@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
 import { beforeEach, test, vi } from "vitest";
 import {
   MatrixMessageWireDispatchGuards,
@@ -15,8 +15,8 @@ const boundary = vi.hoisted(() => ({
   prepareEffect: undefined as (() => Promise<void>) | undefined,
   fetch: async (_url: string, _init: RequestInit): Promise<Response> => new Response("{}"),
 }));
-vi.mock("o/plugin-sdk/fetch-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/fetch-runtime")>();
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/fetch-runtime")>();
   return {
     ...actual,
     captureChannelReadAuthority: () => undefined,
@@ -32,21 +32,21 @@ vi.mock("o/plugin-sdk/fetch-runtime", async (importOriginal) => {
     },
   };
 });
-vi.mock("o/plugin-sdk/media-runtime", () => ({ parseMediaContentLength: Number }));
-vi.mock("o/plugin-sdk/response-limit-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/media-runtime", () => ({ parseMediaContentLength: Number }));
+vi.mock("aurotrone/plugin-sdk/response-limit-runtime", () => ({
   readResponseWithLimit: async (response: Response) => {
     const bytes = Buffer.from(await response.arrayBuffer());
     await boundary.afterRead?.();
     return bytes;
   },
 }));
-vi.mock("o/plugin-sdk/extension-shared", () => ({
+vi.mock("aurotrone/plugin-sdk/extension-shared", () => ({
   buildTimeoutAbortSignal: ({ signal }: { signal?: AbortSignal }) => ({
     signal,
     cleanup() {},
   }),
 }));
-vi.mock("o/plugin-sdk/ssrf-dispatcher", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-dispatcher", () => ({
   closeDispatcher: async (dispatcher?: object) => {
     if (dispatcher) {
       boundary.closed++;
@@ -58,7 +58,7 @@ vi.mock("o/plugin-sdk/ssrf-dispatcher", () => ({
     return {};
   },
 }));
-vi.mock("o/plugin-sdk/runtime-fetch", () => ({
+vi.mock("aurotrone/plugin-sdk/runtime-fetch", () => ({
   fetchWithRuntimeDispatcherOrMockedGlobal: async (url: string, init: RequestInit) => {
     boundary.dispatched.push([url, init]);
     return boundary.fetch(url, init);

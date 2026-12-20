@@ -37,7 +37,7 @@ describe("execCommand process-tree cleanup", () => {
   });
 
   it("returns an exit result for a missing executable", async () => {
-    const command = join(tempDirs.make("o-exec-missing-"), "absent-command");
+    const command = join(tempDirs.make("aurotrone-exec-missing-"), "absent-command");
     await expect(execCommand(command, [], process.cwd())).resolves.toMatchObject({
       code: 1,
       killed: false,
@@ -99,7 +99,7 @@ describe("execCommand process-tree cleanup", () => {
   it("does not resolve cancellation while a SIGTERM-resistant descendant is alive", async ({
     signal,
   }) => {
-    const readyPath = join(tempDirs.make("o-exec-tree-"), "ready.json");
+    const readyPath = join(tempDirs.make("aurotrone-exec-tree-"), "ready.json");
     const descendantScript = [
       "process.on('SIGTERM', () => {});",
       "setInterval(() => {}, 1000);",

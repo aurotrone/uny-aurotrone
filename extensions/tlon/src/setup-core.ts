@@ -1,4 +1,4 @@
-import { defineChannelSetupContract } from "o/plugin-sdk/channel-setup";
+import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
 import {
   DEFAULT_ACCOUNT_ID,
   formatDocsLink,
@@ -10,12 +10,12 @@ import {
   type ChannelSetupAdapter,
   type ChannelSetupInput,
   type ChannelSetupWizard,
-  type OConfig,
-} from "o/plugin-sdk/setup";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/setup";
 import {
   normalizeOptionalString,
   normalizeStringifiedOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { normalizeShip } from "./targets.js";
 import { listTlonAccountIds, resolveTlonAccount } from "./types.js";
 import { validateUrbitBaseUrl } from "./urbit/base-url.js";
@@ -124,7 +124,7 @@ export function createTlonSetupWizardBase(
 }
 
 async function resolveTlonSetupConfigured(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId?: string,
 ): Promise<boolean> {
   if (accountId) {
@@ -137,10 +137,10 @@ async function resolveTlonSetupConfigured(
 }
 
 export function applyTlonSetupConfig(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   input: TlonSetupInput;
-}): OConfig {
+}): AurotroneConfig {
   const { cfg, accountId, input } = params;
   const useDefault = accountId === DEFAULT_ACCOUNT_ID;
   const namedConfig = prepareScopedSetupConfig({

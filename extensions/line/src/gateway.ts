@@ -1,6 +1,6 @@
-import { clearAccountFieldsFromConfigSection } from "o/plugin-sdk/channel-config-helpers";
-import type { ChannelPlugin } from "o/plugin-sdk/channel-core";
-import { createAccountStatusSink } from "o/plugin-sdk/channel-outbound";
+import { clearAccountFieldsFromConfigSection } from "aurotrone/plugin-sdk/channel-config-helpers";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+import { createAccountStatusSink } from "aurotrone/plugin-sdk/channel-outbound";
 import { resolveLineAccount } from "./accounts.js";
 import { getLineRuntime } from "./runtime.js";
 import { describeLineWebhookDelivery } from "./status.js";

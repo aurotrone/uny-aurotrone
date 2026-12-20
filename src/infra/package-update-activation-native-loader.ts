@@ -28,7 +28,7 @@ export function loadFreeBsdProcessIdentityNative(): typeof import("@aurotrone/pr
     const candidate = path.join(
       root,
       "node_modules",
-      "@o",
+      "@aurotrone",
       "proc-safe",
       "dist",
       "identity.js",

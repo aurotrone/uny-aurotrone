@@ -7,7 +7,7 @@ import {
   setDiagnosticsEnabledForProcess,
   waitForDiagnosticEventsDrained,
 } from "../../infra/diagnostic-events.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { controlUiClient } from "../server.sessions.create.projects.test-support.js";
 import { testState } from "../test-helpers.js";
 import {
@@ -40,7 +40,7 @@ afterEach(async () => {
   setDiagnosticsEnabledForProcess(diagnosticsWereEnabled);
   await disposeSessionReadContexts();
   vi.restoreAllMocks();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   testState.agentConfig = undefined;
 });
 
@@ -52,7 +52,7 @@ async function createSession(params: Record<string, unknown>) {
 }
 
 test("sessions.create reports filesystem root preparation only when it runs", async () => {
-  testState.agentConfig = { workspace: tempDirs.make("o-session-phase-workspace-") };
+  testState.agentConfig = { workspace: tempDirs.make("aurotrone-session-phase-workspace-") };
   await createSessionStoreDir();
 
   await createSession({ key: "agent:main:dashboard:phase-root", agentId: "main", message: "" });

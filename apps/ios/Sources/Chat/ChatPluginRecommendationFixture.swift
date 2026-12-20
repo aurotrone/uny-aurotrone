@@ -1,7 +1,7 @@
 #if DEBUG
 import Foundation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 import UIKit
 
 @MainActor
@@ -10,10 +10,10 @@ enum ChatPluginRecommendationFixture {
 
     static func connection() -> ChatPluginCatalogConnection? {
         let args = ProcessInfo.processInfo.arguments
-        guard args.contains("--o-aurohub-fixture") else { return nil }
-        let admin = !args.contains("--o-aurohub-read-only")
-        let refreshFails = args.contains("--o-aurohub-refresh-fails")
-        let access = OSessionMenuConnection(
+        guard args.contains("--aurotrone-aurohub-fixture") else { return nil }
+        let admin = !args.contains("--aurotrone-aurohub-read-only")
+        let refreshFails = args.contains("--aurotrone-aurohub-refresh-fails")
+        let access = AurotroneSessionMenuConnection(
             methods: ["plugins.catalog.get", "plugins.install"],
             scopes: [admin ? "operator.admin" : "operator.read"],
             isCurrent: { true },
@@ -22,9 +22,9 @@ enum ChatPluginRecommendationFixture {
                 case "plugins.catalog.get":
                     let id = request.params["id"]?.value as? String
                     let entries = [
-                        "ch_github": ("GitHub", "@o", "Follow issues and pull requests from your chat."),
+                        "ch_github": ("GitHub", "@aurotrone", "Follow issues and pull requests from your chat."),
                         "ch_notes": ("Release Notes", "@studio", "Draft release notes from project updates."),
-                        "ch_slack": ("Slack", "@o", "Share release updates with your team."),
+                        "ch_slack": ("Slack", "@aurotrone", "Share release updates with your team."),
                     ]
                     guard let id,
                           let (name, author, summary) = entries[id] else { throw URLError(.resourceUnavailable) }
@@ -49,14 +49,14 @@ enum ChatPluginRecommendationFixture {
                     self.installed = true
                     return Data(#"{"ok":true,"restartRequired":false}"#.utf8)
                 default:
-                    throw OChatTransportSendError.notDispatched
+                    throw AurotroneChatTransportSendError.notDispatched
                 }
             })
         return ChatPluginCatalogConnection(connection: access) { listing in
             // One listing has artwork and the others keep the neutral symbol.
             guard listing.plugin.id == "ch_slack" else { return nil }
             return UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64)).image { context in
-                OBrand.uiAccent.setFill()
+                AurotroneBrand.uiAccent.setFill()
                 context.fill(CGRect(x: 0, y: 0, width: 64, height: 64))
             }
         }

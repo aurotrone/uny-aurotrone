@@ -5,7 +5,7 @@ import { GATEWAY_CLIENT_CAPS } from "../../packages/gateway-protocol/src/client-
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createChatFixture } from "./gateway-chat-fixture.test-support.js";
 import { kernelGatewayTestStateOptions } from "./test-helpers.env.js";
 
@@ -13,7 +13,7 @@ it(
   "keeps the chat's client capabilities when its queued message replays after a restart",
   { timeout: 90_000 },
   async ({ signal }) =>
-    withOTestState(kernelGatewayTestStateOptions("queued-input-restart"), async () => {
+    withAurotroneTestState(kernelGatewayTestStateOptions("queued-input-restart"), async () => {
       const target = { agentId: "main", sessionKey: "agent:main:dashboard:queued-restart" };
       const restartNotice = "The Gateway restarted while you were working.";
       const answer = "Resumed after restart.";

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { resolveContextTokensForModelFromCache } from "../../../agents/context-resolution.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { migrateLegacyContextBudgetConfig } from "./legacy-context-budget.js";
 
 function expectIdempotent(config: Parameters<typeof migrateLegacyContextBudgetConfig>[0]) {
@@ -17,7 +17,7 @@ it.each([true, false])("migrates provider defaults with explicit models=%s", (ha
   ];
   const example = { ...budgets, ...(hasModels ? { models } : {}) };
   const migrated = migrateLegacyContextBudgetConfig({ models: { providers: { example } } });
-  const config = migrated.config as OConfig;
+  const config = migrated.config as AurotroneConfig;
   const provider = config.models?.providers?.example;
   expect(provider).not.toHaveProperty("contextTokens");
   expect(provider).not.toHaveProperty("contextWindow");

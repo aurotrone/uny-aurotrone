@@ -181,7 +181,7 @@ describe("doctor session transcript repair", () => {
           await params.run(maintenanceAuthority),
       );
     root = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "o-doctor-transcripts-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-doctor-transcripts-")),
     );
   });
 

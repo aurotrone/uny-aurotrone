@@ -1,12 +1,12 @@
-import type { BaseProbeResult } from "o/plugin-sdk/channel-contract";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { PinnedDispatcherPolicy } from "o/plugin-sdk/ssrf-dispatcher";
+import type { BaseProbeResult } from "aurotrone/plugin-sdk/channel-contract";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { PinnedDispatcherPolicy } from "aurotrone/plugin-sdk/ssrf-dispatcher";
 import {
   ssrfPolicyFromDangerouslyAllowPrivateNetwork,
   type SsrFPolicy,
-} from "o/plugin-sdk/ssrf-runtime";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import { runChannelProbe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { runChannelProbe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { resolveValidatedMatrixHomeserverUrl } from "./client/url-validation.js";
 import { resolveMatrixLocalTimeoutMs } from "./sdk/client-support.js";
 

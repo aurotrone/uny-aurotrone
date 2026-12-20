@@ -634,9 +634,9 @@ it("rolls a failed inner write back to its savepoint before the outer commit", (
   });
   expect(statements).toEqual([
     writeBegin,
-    "SAVEPOINT o_tx_nested",
-    "ROLLBACK TO SAVEPOINT o_tx_nested",
-    "RELEASE SAVEPOINT o_tx_nested",
+    "SAVEPOINT aurotrone_tx_nested",
+    "ROLLBACK TO SAVEPOINT aurotrone_tx_nested",
+    "RELEASE SAVEPOINT aurotrone_tx_nested",
     "COMMIT",
   ]);
 });

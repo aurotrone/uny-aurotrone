@@ -42,7 +42,7 @@ describe("runtime parity forced runtime observer", () => {
         provider: "openai",
         api: "openai-responses",
         stopReason: "stop",
-        __o: { mirrorOrigin: "codex-app-server" },
+        __aurotrone: { mirrorOrigin: "codex-app-server" },
       },
       () => "[agent/embedded] fallback runner entered",
     );
@@ -53,10 +53,10 @@ describe("runtime parity forced runtime observer", () => {
 
   it("fails a forced-Codex mock cell that selects the Aurotrone fallback", async () => {
     const cell = await captureForcedCodexCell(
-      "forced-codex-o-selection",
+      "forced-codex-aurotrone-selection",
       undefined,
       () =>
-        "agent harness selected requested=codex selected=aurotrone reason=plugin_declared_fallback_o",
+        "agent harness selected requested=codex selected=aurotrone reason=plugin_declared_fallback_aurotrone",
     );
 
     expect(cell.runtimeErrorClass).toBe("forced-codex-embedded-runtime");

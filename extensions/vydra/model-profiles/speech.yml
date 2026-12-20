@@ -8,7 +8,7 @@ metadata:
       revision: 93ed1ed07dcef725a2b5197204098efe704c8aa9
     - uri: https://github.com/aurotrone/aurotrone/blob/93ed1ed07dcef725a2b5197204098efe704c8aa9/extensions/vydra/speech-provider.ts
       revision: 93ed1ed07dcef725a2b5197204098efe704c8aa9
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [vydra]
   runtimes: [embedded]

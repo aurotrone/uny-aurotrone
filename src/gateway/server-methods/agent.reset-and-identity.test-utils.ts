@@ -561,7 +561,7 @@ describe("gateway agent handler", () => {
       stdout.mockRestore();
       json.mockRestore();
     });
-    const sessionKey = "agent:main:o-weixin:direct:o9cq802hhmfc@im.wechat";
+    const sessionKey = "agent:main:aurotrone-weixin:direct:o9cq802hhmfc@im.wechat";
     mockSessionResetSuccess({ reason: "reset", key: sessionKey, sessionId: "wechat-session-id" });
     mocks.loadSessionEntry.mockImplementation((key: string) => ({
       cfg: {},
@@ -570,15 +570,15 @@ describe("gateway agent handler", () => {
         sessionId: key === sessionKey ? "wechat-session-id" : "main-session-id",
         updatedAt: Date.now(),
         delivery: normalizeSessionDeliveryState({
-          context: { channel: "o-weixin", to: "o9cq802hhmfc@im.wechat" },
+          context: { channel: "aurotrone-weixin", to: "o9cq802hhmfc@im.wechat" },
         }),
       },
       canonicalKey: key,
     }));
     mocks.getChannelPlugin.mockImplementation((channel: string) =>
-      channel === "o-weixin"
+      channel === "aurotrone-weixin"
         ? {
-            id: "o-weixin",
+            id: "aurotrone-weixin",
             meta: { label: "WeChat" },
             capabilities: { chatTypes: ["direct"] },
             config: {},
@@ -634,7 +634,7 @@ describe("gateway agent handler", () => {
     );
     expect(mocks.sendDurableMessageBatch).toHaveBeenCalledWith(
       expect.objectContaining({
-        channel: "o-weixin",
+        channel: "aurotrone-weixin",
         to: "o9cq802hhmfc@im.wechat",
         payloads: [expect.objectContaining({ text: "✅ Session reset." })],
       }),
@@ -870,7 +870,7 @@ describe("gateway agent handler", () => {
   });
 
   it("returns workspace-relative avatars as data URLs in agent.identity.get", async () => {
-    await withTestDir({ prefix: "o-agent-avatar-" }, async (workspace) => {
+    await withTestDir({ prefix: "aurotrone-agent-avatar-" }, async (workspace) => {
       await fs.mkdir(path.join(workspace, "avatars"), { recursive: true });
       await fs.writeFile(path.join(workspace, "avatars", "main.png"), "avatar", "utf8");
       mocks.loadConfigReturn = {
@@ -913,7 +913,7 @@ describe("gateway agent handler", () => {
 
   it("prefixes same-origin avatar routes in agent.identity.get when Control UI has a base path", async () => {
     mocks.loadConfigReturn = {
-      gateway: { controlUi: { basePath: "/o" } },
+      gateway: { controlUi: { basePath: "/aurotrone" } },
       agents: { entries: { main: { identity: { avatar: "/avatar/main" } } } },
     };
 
@@ -923,12 +923,12 @@ describe("gateway agent handler", () => {
     );
 
     expect((mockCallArg(respond, 0, 1) as { avatar?: unknown }).avatar).toBe(
-      "/o/avatar/main",
+      "/aurotrone/avatar/main",
     );
   });
 
   it("replaces rejected local avatar paths with the default instead of a protected route", async () => {
-    await withTestDir({ prefix: "o-agent-avatar-missing-" }, async (workspace) => {
+    await withTestDir({ prefix: "aurotrone-agent-avatar-missing-" }, async (workspace) => {
       mocks.loadConfigReturn = {
         agents: {
           defaults: { workspace },
@@ -953,7 +953,7 @@ describe("gateway agent handler", () => {
   it.each(["browser", "cli", "copilot"])(
     "projects a workspace-local avatar for %s agent.identity.get",
     async (kind) => {
-      await withTestDir({ prefix: "o-agent-identity-avatar-" }, async (workspace) => {
+      await withTestDir({ prefix: "aurotrone-agent-identity-avatar-" }, async (workspace) => {
         await fs.writeFile(`${workspace}/avatar.png`, REAL_PNG);
         mocks.loadConfigReturn = {
           agents: {
@@ -964,7 +964,7 @@ describe("gateway agent handler", () => {
 
         const client = kind === "cli" ? operatorWriteCliClient() : operatorWriteGatewayClient();
         if (kind === "copilot" && client) {
-          client.connect.client.id = "o-browser-copilot";
+          client.connect.client.id = "aurotrone-browser-copilot";
         }
         const respond = await invokeAgentIdentityGet(
           { sessionKey: "agent:main:main" },
@@ -990,7 +990,7 @@ describe("gateway agent handler", () => {
   );
 
   it("reports a hardlinked avatar as unreadable in agent.identity.get", async () => {
-    await withTestDir({ prefix: "o-agent-identity-hardlink-" }, async (workspace) => {
+    await withTestDir({ prefix: "aurotrone-agent-identity-hardlink-" }, async (workspace) => {
       await fs.writeFile(`${workspace}/original.png`, REAL_PNG);
       await fs.link(`${workspace}/original.png`, `${workspace}/avatar.png`);
       mocks.loadConfigReturn = {
@@ -1017,7 +1017,7 @@ describe("gateway agent handler", () => {
   });
 
   it("keeps configured emoji precedence free of file metadata in agent.identity.get", async () => {
-    await withTestDir({ prefix: "o-agent-identity-emoji-" }, async (workspace) => {
+    await withTestDir({ prefix: "aurotrone-agent-identity-emoji-" }, async (workspace) => {
       await fs.writeFile(`${workspace}/identity.png`, REAL_PNG);
       await fs.writeFile(`${workspace}/IDENTITY.md`, "- Avatar: identity.png\n");
       mocks.loadConfigReturn = {

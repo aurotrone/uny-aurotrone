@@ -16,7 +16,7 @@ export function readTextFileTree(dir: string, rootDir = dir): Record<string, str
   return files;
 }
 
-export function prunePluginLocalOPeerLinks(npmRoot: string) {
+export function prunePluginLocalAurotronePeerLinks(npmRoot: string) {
   const nodeModulesDir = path.join(npmRoot, "node_modules");
   if (!fs.existsSync(nodeModulesDir)) {
     return;
@@ -60,7 +60,7 @@ export function registerManagedNpmDependencyTests({
   writeInstalledNpmPlugin,
   mockNpmViewAndInstall,
   runCommandWithTimeoutMock,
-  resolveOPackageRootSyncMock,
+  resolveAurotronePackageRootSyncMock,
   installPluginFromNpmSpec,
   resolveTestPluginPackageDir,
   isManagedNpmInstallCommand,
@@ -74,7 +74,7 @@ export function registerManagedNpmDependencyTests({
     },
   ) => void;
   runCommandWithTimeoutMock: Mock;
-  resolveOPackageRootSyncMock: Mock;
+  resolveAurotronePackageRootSyncMock: Mock;
   installPluginFromNpmSpec: typeof import("./install.js").installPluginFromNpmSpec;
   resolveTestPluginPackageDir: (npmRoot: string, packageName: string) => string;
   isManagedNpmInstallCommand: (argv: unknown) => argv is string[];
@@ -197,7 +197,7 @@ export function registerManagedNpmDependencyTests({
     const hostLink = path.join(result.targetDir, "node_modules", "aurotrone");
     expect(fs.lstatSync(hostLink).isSymbolicLink()).toBe(true);
     expect(fs.realpathSync(hostLink)).toBe(
-      fs.realpathSync(resolveOPackageRootSyncMock.mock.results[0]?.value),
+      fs.realpathSync(resolveAurotronePackageRootSyncMock.mock.results[0]?.value),
     );
     expect(
       runCommandWithTimeoutMock.mock.calls.filter(([argv]) => isManagedNpmInstallCommand(argv)),

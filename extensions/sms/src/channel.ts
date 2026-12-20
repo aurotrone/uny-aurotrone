@@ -1,28 +1,28 @@
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
-import type { OConfig } from "o/plugin-sdk/account-resolution";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/account-resolution";
 import {
   createHybridChannelConfigAdapter,
   createScopedDmSecurityResolver,
-} from "o/plugin-sdk/channel-config-helpers";
+} from "aurotrone/plugin-sdk/channel-config-helpers";
 import {
   buildChannelOutboundSessionRoute,
   createChatChannelPlugin,
   type ChannelPlugin,
-} from "o/plugin-sdk/channel-core";
+} from "aurotrone/plugin-sdk/channel-core";
 import {
   createAccountStatusSink,
   defineChannelMessageAdapter,
-} from "o/plugin-sdk/channel-outbound";
-import { createConditionalWarningCollector } from "o/plugin-sdk/channel-policy";
-import { defineChannelSetupContract } from "o/plugin-sdk/channel-setup";
-import { createEmptyChannelDirectoryAdapter } from "o/plugin-sdk/directory-runtime";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { createConditionalWarningCollector } from "aurotrone/plugin-sdk/channel-policy";
+import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
+import { createEmptyChannelDirectoryAdapter } from "aurotrone/plugin-sdk/directory-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
 import {
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "o/plugin-sdk/status-helpers";
-import { isRecord, normalizeStringEntries } from "o/plugin-sdk/string-coerce-runtime";
-import { chunkTextForOutbound } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/status-helpers";
+import { isRecord, normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { chunkTextForOutbound } from "aurotrone/plugin-sdk/text-chunking";
 import {
   inspectSmsAccount,
   isSmsAccountConfigured,
@@ -183,7 +183,7 @@ const smsSetupContract = defineChannelSetupContract({
 });
 
 async function sendSmsText(ctx: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   to: string;
   text: string;
@@ -206,7 +206,7 @@ async function sendSmsText(ctx: {
 }
 
 type SmsAttachmentContext = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   to: string;
   text: string;

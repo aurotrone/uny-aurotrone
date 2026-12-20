@@ -10,20 +10,20 @@ import { decodeWindowsLauncherScript } from "./windows-launcher-encoding.js";
 import { relaunchGatewayScheduledTask } from "./windows-task-restart.js";
 
 const spawnMock = vi.hoisted(() => vi.fn());
-const resolvePreferredOTmpDirMock = vi.hoisted(() => vi.fn(() => os.tmpdir()));
+const resolvePreferredAurotroneTmpDirMock = vi.hoisted(() => vi.fn(() => os.tmpdir()));
 const resolveTaskScriptPathMock = vi.hoisted(() => vi.fn<(env: NodeJS.ProcessEnv) => string>());
 const resolveWindowsOemEncodingMock = vi.hoisted(() => vi.fn((): string | null => null));
 
 vi.mock("node:child_process", async () => {
-  const { mockNodeBuiltinModule } = await import("o/plugin-sdk/test-node-mocks");
+  const { mockNodeBuiltinModule } = await import("aurotrone/plugin-sdk/test-node-mocks");
   return mockNodeBuiltinModule(
     () => vi.importActual<typeof import("node:child_process")>("node:child_process"),
     { spawn: spawnMock },
   );
 });
 // mock-isolation: keep launcher scripts inside the test-owned temporary root.
-vi.mock("./tmp-o-dir.js", () => ({
-  resolvePreferredOTmpDir: resolvePreferredOTmpDirMock,
+vi.mock("./tmp-aurotrone-dir.js", () => ({
+  resolvePreferredAurotroneTmpDir: resolvePreferredAurotroneTmpDirMock,
 }));
 vi.mock("../daemon/schtasks-layout.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../daemon/schtasks-layout.js")>()),
@@ -125,7 +125,7 @@ beforeEach(() => {
       scriptPath = options.env?.AUROTRONE_RESTART_SCRIPT;
       return { unref };
     });
-  resolvePreferredOTmpDirMock.mockReset().mockReturnValue(tempDirs.make("task-restart-"));
+  resolvePreferredAurotroneTmpDirMock.mockReset().mockReturnValue(tempDirs.make("task-restart-"));
   resolveTaskScriptPathMock.mockReset().mockImplementation((env) => {
     const home = env.USERPROFILE || env.HOME || os.homedir();
     return path.join(home, ".aurotrone", "gateway.cmd");
@@ -135,7 +135,7 @@ beforeEach(() => {
 
 it("writes a detached schtasks relaunch helper", () => {
   const tmpDir = tempDirs.make("aurotrone &(restart)!%OS%-");
-  resolvePreferredOTmpDirMock.mockReturnValue(tmpDir);
+  resolvePreferredAurotroneTmpDirMock.mockReturnValue(tmpDir);
   const result = relaunchGatewayScheduledTask({ AUROTRONE_PROFILE: "work" });
   const cmdExePath = getWindowsCmdExePath();
   const spawnCall = expectDefined(spawnMock.mock.calls[0], "restart helper spawn call");
@@ -240,7 +240,7 @@ it("roundtrips marked CJK task names", () => {
   expect(result.ok).toBe(true);
   const raw = fs.readFileSync(expectDefined(scriptPath, "helper path"));
   expect(
-    raw.toString("latin1").startsWith("@chcp 936 >nul\r\n@rem o-launcher-encoding=gbk\r\n"),
+    raw.toString("latin1").startsWith("@chcp 936 >nul\r\n@rem aurotrone-launcher-encoding=gbk\r\n"),
   ).toBe(true);
   expect(raw.toString("utf8")).not.toContain("隆");
   const script = decodeWindowsLauncherScript({ buffer: raw });

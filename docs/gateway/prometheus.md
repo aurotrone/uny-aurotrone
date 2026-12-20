@@ -82,9 +82,9 @@ For traces, logs, OTLP push, and OpenTelemetry GenAI semantic attributes, see [O
         scrape_interval: 30s
         metrics_path: /api/diagnostics/prometheus
         authorization:
-          credentials_file: /etc/prometheus/o-gateway-token
+          credentials_file: /etc/prometheus/aurotrone-gateway-token
         static_configs:
-          - targets: ["o-gateway:18789"]
+          - targets: ["aurotrone-gateway:18789"]
     ```
   </Step>
 </Steps>
@@ -102,40 +102,40 @@ from the plugin source.
 
 | Metric                                          | Type      | Labels                                                                                   | Use                                                                     |
 | ----------------------------------------------- | --------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `o_gateway_build_info`                   | gauge     | `process_instance_id`, optional `build_id`                                               | Identify the process and build serving the scrape.                      |
-| `o_run_completed_total`                  | counter   | `channel`, `model`, `outcome`, `provider`, `trigger`                                     | Agent runs completed, by outcome.                                       |
-| `o_run_duration_seconds`                 | histogram | `channel`, `model`, `outcome`, `provider`, `trigger`                                     | Agent run latency.                                                      |
-| `o_model_call_total`                     | counter   | `api`, `error_category`, `model`, `observation_unit`, `outcome`, `provider`, `transport` | Model requests or synthetic agent turns, by outcome.                    |
-| `o_model_call_duration_seconds`          | histogram | same as `o_model_call_total`                                                      | Model request or synthetic turn latency.                                |
-| `o_model_failover_total`                 | counter   | `from_model`, `from_provider`, `lane`, `reason`, `suspended`, `to_model`, `to_provider`  | Model failovers.                                                        |
-| `o_model_tokens_total`                   | counter   | `agent`, `channel`, `model`, `provider`, `token_type`                                    | Reported token usage.                                                   |
-| `o_gen_ai_client_token_usage`            | histogram | `model`, `provider`, `token_type`                                                        | Token usage per call, following the OpenTelemetry GenAI conventions.    |
-| `o_model_cost_usd_total`                 | counter   | `agent`, `channel`, `model`, `provider`                                                  | Estimated model spend in USD.                                           |
-| `o_tool_execution_total`                 | counter   | `error_category`, `outcome`, `params_kind`, `tool`, `tool_owner`, `tool_source`          | Tool executions, by outcome.                                            |
-| `o_tool_execution_duration_seconds`      | histogram | same as `o_tool_execution_total`                                                  | Tool execution latency.                                                 |
-| `o_message_received_total`               | counter   | `channel`, `source`                                                                      | Inbound messages received.                                              |
-| `o_message_delivery_total`               | counter   | `channel`, `delivery_kind`, `error_category`, `outcome`                                  | Outbound message deliveries, by outcome.                                |
-| `o_webhook_error_total`                  | counter   | `channel`, `webhook`                                                                     | Webhook processing errors.                                              |
-| `o_sessions_active`                      | gauge     | `state` (`running`, `queued`)                                                            | Current session load.                                                   |
-| `o_gateway_active_work`                  | gauge     | `kind` (`agentRuns`, `chatRuns`, `queuedTurns`)                                          | Current Gateway work. Categories overlap.                               |
-| `o_queue_lane_wait_seconds`              | histogram | `lane`                                                                                   | Time work waits in a command lane.                                      |
-| `o_gateway_rpc_requests_total`           | counter   | `method`                                                                                 | Authenticated Gateway WebSocket requests.                               |
-| `o_gateway_rpc_first_response_seconds`   | histogram | `method`                                                                                 | Time until the first response frame for a request.                      |
-| `o_gateway_event_loop_delay_max_seconds` | histogram | none                                                                                     | Maximum event-loop delay per Gateway health-monitor window.             |
-| `o_liveness_warning_total`               | counter   | `reason`                                                                                 | Diagnostic liveness warnings.                                           |
-| `o_memory_bytes`                         | gauge     | `kind`                                                                                   | Process and main-isolate memory.                                        |
-| `o_heap_old_generation_after_gc_ratio`   | gauge     | `thread`                                                                                 | Retained V8 heap as a share of its limit. Use for heap-pressure alerts. |
-| `o_session_stuck_total`                  | counter   | `reason`, `state`                                                                        | Stale session bookkeeping with no active work.                          |
-| `o_prometheus_series_dropped_total`      | counter   | none                                                                                     | New series refused because a series budget is full.                     |
-| `o_diagnostic_async_queue_dropped_total` | counter   | `drop_class`                                                                             | Diagnostic observations dropped because the async queue was full.       |
+| `aurotrone_gateway_build_info`                   | gauge     | `process_instance_id`, optional `build_id`                                               | Identify the process and build serving the scrape.                      |
+| `aurotrone_run_completed_total`                  | counter   | `channel`, `model`, `outcome`, `provider`, `trigger`                                     | Agent runs completed, by outcome.                                       |
+| `aurotrone_run_duration_seconds`                 | histogram | `channel`, `model`, `outcome`, `provider`, `trigger`                                     | Agent run latency.                                                      |
+| `aurotrone_model_call_total`                     | counter   | `api`, `error_category`, `model`, `observation_unit`, `outcome`, `provider`, `transport` | Model requests or synthetic agent turns, by outcome.                    |
+| `aurotrone_model_call_duration_seconds`          | histogram | same as `aurotrone_model_call_total`                                                      | Model request or synthetic turn latency.                                |
+| `aurotrone_model_failover_total`                 | counter   | `from_model`, `from_provider`, `lane`, `reason`, `suspended`, `to_model`, `to_provider`  | Model failovers.                                                        |
+| `aurotrone_model_tokens_total`                   | counter   | `agent`, `channel`, `model`, `provider`, `token_type`                                    | Reported token usage.                                                   |
+| `aurotrone_gen_ai_client_token_usage`            | histogram | `model`, `provider`, `token_type`                                                        | Token usage per call, following the OpenTelemetry GenAI conventions.    |
+| `aurotrone_model_cost_usd_total`                 | counter   | `agent`, `channel`, `model`, `provider`                                                  | Estimated model spend in USD.                                           |
+| `aurotrone_tool_execution_total`                 | counter   | `error_category`, `outcome`, `params_kind`, `tool`, `tool_owner`, `tool_source`          | Tool executions, by outcome.                                            |
+| `aurotrone_tool_execution_duration_seconds`      | histogram | same as `aurotrone_tool_execution_total`                                                  | Tool execution latency.                                                 |
+| `aurotrone_message_received_total`               | counter   | `channel`, `source`                                                                      | Inbound messages received.                                              |
+| `aurotrone_message_delivery_total`               | counter   | `channel`, `delivery_kind`, `error_category`, `outcome`                                  | Outbound message deliveries, by outcome.                                |
+| `aurotrone_webhook_error_total`                  | counter   | `channel`, `webhook`                                                                     | Webhook processing errors.                                              |
+| `aurotrone_sessions_active`                      | gauge     | `state` (`running`, `queued`)                                                            | Current session load.                                                   |
+| `aurotrone_gateway_active_work`                  | gauge     | `kind` (`agentRuns`, `chatRuns`, `queuedTurns`)                                          | Current Gateway work. Categories overlap.                               |
+| `aurotrone_queue_lane_wait_seconds`              | histogram | `lane`                                                                                   | Time work waits in a command lane.                                      |
+| `aurotrone_gateway_rpc_requests_total`           | counter   | `method`                                                                                 | Authenticated Gateway WebSocket requests.                               |
+| `aurotrone_gateway_rpc_first_response_seconds`   | histogram | `method`                                                                                 | Time until the first response frame for a request.                      |
+| `aurotrone_gateway_event_loop_delay_max_seconds` | histogram | none                                                                                     | Maximum event-loop delay per Gateway health-monitor window.             |
+| `aurotrone_liveness_warning_total`               | counter   | `reason`                                                                                 | Diagnostic liveness warnings.                                           |
+| `aurotrone_memory_bytes`                         | gauge     | `kind`                                                                                   | Process and main-isolate memory.                                        |
+| `aurotrone_heap_old_generation_after_gc_ratio`   | gauge     | `thread`                                                                                 | Retained V8 heap as a share of its limit. Use for heap-pressure alerts. |
+| `aurotrone_session_stuck_total`                  | counter   | `reason`, `state`                                                                        | Stale session bookkeeping with no active work.                          |
+| `aurotrone_prometheus_series_dropped_total`      | counter   | none                                                                                     | New series refused because a series budget is full.                     |
+| `aurotrone_diagnostic_async_queue_dropped_total` | counter   | `drop_class`                                                                             | Diagnostic observations dropped because the async queue was full.       |
 
 ### Sessions and active work
 
-`o_sessions_active` counts running and queued sessions with the same
+`aurotrone_sessions_active` counts running and queued sessions with the same
 live-run projection as `sessions.list` with `activeOnly: true`. It covers the
 full operator roster, including global and unknown sessions, before pagination.
 
-`o_gateway_active_work` reports:
+`aurotrone_gateway_active_work` reports:
 
 | `kind`        | Meaning                                                                                |
 | ------------- | -------------------------------------------------------------------------------------- |
@@ -147,16 +147,16 @@ Do not sum these categories. Zero does not by itself mean the Gateway can
 suspend. Before the Gateway projection is ready, and after it stops, the series
 are absent.
 
-`o_session_state_total` is a cumulative counter of state observations
+`aurotrone_session_state_total` is a cumulative counter of state observations
 since exporter start, not a current session count. Use `rate()` on it.
-`o_session_queue_depth` is the latest observed queue depth of one
+`aurotrone_session_queue_depth` is the latest observed queue depth of one
 session, not total queued work.
 
 Queue metrics use a closed `lane` vocabulary: `main`, `system-agent`,
 `system-agent-inference`, `cron`, `cron-nested`, `hook-dispatch`, `background`,
 `restart-recovery`, `subagent`, `active-memory`, `nested`, `session`, `cli`,
 `context-engine-turn-maintenance`, `voice`, `talk`,
-`workboard`, `facetime`, and `unknown`. `o_queue_lane_size` is the last
+`workboard`, `facetime`, and `unknown`. `aurotrone_queue_lane_size` is the last
 observed depth of one lane in a class, not the sum of all lanes.
 
 ### Model calls
@@ -166,15 +166,15 @@ observed depth of one lane in a class, not the sum of all lanes.
 turn that can contain several provider requests. Keep these series separate
 when you compare latency.
 
-`o_model_call_total{observation_unit="request",outcome="error"}` includes
+`aurotrone_model_call_total{observation_unit="request",outcome="error"}` includes
 requests interrupted by Stop, so it is not a provider failure count. Prometheus
 does not expose the failure kind. To count aborts, use the OpenTelemetry
-[`o.model_call.duration_ms` histogram](/gateway/opentelemetry/model-calls-and-metrics#model-usage)
-with `o.failureKind="aborted"`.
+[`aurotrone.model_call.duration_ms` histogram](/gateway/opentelemetry/model-calls-and-metrics#model-usage)
+with `aurotrone.failureKind="aborted"`.
 
 ### Runtime identity
 
-`o_gateway_build_info` has value `1`. `process_instance_id` is the same
+`aurotrone_gateway_build_info` has value `1`. `process_instance_id` is the same
 UUID that `system.info` returns and changes when the process restarts.
 `build_id` matches `hello.server.buildId` and is omitted when it is unknown.
 Use the sample from the same scrape to split counter intervals at process
@@ -190,10 +190,10 @@ dedicated worker RPCs.
 
 | Histogram                                     | Measures                                                        |
 | --------------------------------------------- | --------------------------------------------------------------- |
-| `o_gateway_rpc_first_response_seconds` | Request receipt until the sender accepts the first frame.       |
-| `o_gateway_rpc_admission_seconds`      | Request receipt until handler invocation.                       |
-| `o_gateway_rpc_handler_seconds`        | Handler invocation until return or throw.                       |
-| `o_gateway_rpc_queue_wait_seconds`     | Operator request start-queue wait only, not command lane waits. |
+| `aurotrone_gateway_rpc_first_response_seconds` | Request receipt until the sender accepts the first frame.       |
+| `aurotrone_gateway_rpc_admission_seconds`      | Request receipt until handler invocation.                       |
+| `aurotrone_gateway_rpc_handler_seconds`        | Handler invocation until return or throw.                       |
+| `aurotrone_gateway_rpc_queue_wait_seconds`     | Operator request start-queue wait only, not command lane waits. |
 
 These are elapsed times, not CPU time. They exclude CLI startup, connection and
 authentication setup, and event-loop delay before dispatch. An unfinished
@@ -217,7 +217,7 @@ a rolling upgrade, do not pool targets with different bucket layouts in
 
 ### Request attribution
 
-`o_gateway_rpc_client_requests_total{method,client_kind}` attributes all
+`aurotrone_gateway_rpc_client_requests_total{method,client_kind}` attributes all
 RPC methods by handshake `client_kind`: `control-ui`, `macos`, `ios` (including
 watchOS), `android`, `cli` (including TUI), `node`, or `other`. This is
 self-identification, never authorization.
@@ -228,11 +228,11 @@ connection's initial model snapshot.
 
 | Metric                                        | Labels                                                                                                                                                                                                                 |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `o_models_list_requests_total`         | `source`; `view` (`default`, `configured`, `provider-config`, `all`, `other`); `scope` (`session`, `auth-profile`, `agent`, `global`)                                                                                  |
-| `o_sessions_list_requests_total`       | `client_kind`, `source`; `caller_source` (UI caller tag or `unspecified`); `row_mode` (`full`, `compact`, `dashboard`, `sidebar`, `other`); `filter` (`search`, `children`, `owner`, `involving`, `active`, `general`) |
-| `o_sessions_list_response_bytes_total` | Same labels plus `rows_outcome` (`unchanged`, `delta`, `full-no-base`, `full-with-base`, `not-sidebar`)                                                                                                                |
-| `o_chat_history_requests_total`        | `client_kind`, `source`; `shape` (`receipt`, `pending`, `older`, `cursor`, `anchor`, `tail`); `limit_bucket` (`<=20`, `<=80`, `<=200`, `>200`; default 200); `outcome` (`delta`, `reset`, `page`)                      |
-| `o_cron_list_requests_total`           | `source`; `scope` (`session`, `agent`, `global`); `compact` (`true`, `false`); `page` (`first`, `append`)                                                                                                              |
+| `aurotrone_models_list_requests_total`         | `source`; `view` (`default`, `configured`, `provider-config`, `all`, `other`); `scope` (`session`, `auth-profile`, `agent`, `global`)                                                                                  |
+| `aurotrone_sessions_list_requests_total`       | `client_kind`, `source`; `caller_source` (UI caller tag or `unspecified`); `row_mode` (`full`, `compact`, `dashboard`, `sidebar`, `other`); `filter` (`search`, `children`, `owner`, `involving`, `active`, `general`) |
+| `aurotrone_sessions_list_response_bytes_total` | Same labels plus `rows_outcome` (`unchanged`, `delta`, `full-no-base`, `full-with-base`, `not-sidebar`)                                                                                                                |
+| `aurotrone_chat_history_requests_total`        | `client_kind`, `source`; `shape` (`receipt`, `pending`, `older`, `cursor`, `anchor`, `tail`); `limit_bucket` (`<=20`, `<=80`, `<=200`, `>200`; default 200); `outcome` (`delta`, `reset`, `page`)                      |
+| `aurotrone_cron_list_requests_total`           | `source`; `scope` (`session`, `agent`, `global`); `compact` (`true`, `false`); `page` (`first`, `append`)                                                                                                              |
 
 `scope` records which parameter is present, not the authorized result. When
 several `scope`, `shape`, or `filter` values apply, the first one in the listed
@@ -241,15 +241,15 @@ later; chat history counters include only successful replies.
 
 ### WebSocket events
 
-`o_gateway_ws_events_total{event}` counts outbound event frames once per
+`aurotrone_gateway_ws_events_total{event}` counts outbound event frames once per
 socket, so a broadcast to ten sockets counts ten frames.
-`o_gateway_ws_event_bytes_total{event}` sums encoded JSON frame bytes
+`aurotrone_gateway_ws_event_bytes_total{event}` sums encoded JSON frame bytes
 before WebSocket framing or compression, and
-`o_gateway_ws_event_wire_bytes_total{event}` sums payload bytes after
+`aurotrone_gateway_ws_event_wire_bytes_total{event}` sums payload bytes after
 compression. None of these counters proves client receipt. `event` is a known
 protocol event name or `other`.
 
-`o_gateway_ws_event_frame_bytes{event,le}` is a bucket counter, not a
+`aurotrone_gateway_ws_event_frame_bytes{event,le}` is a bucket counter, not a
 histogram family. Its bounds are `256`, `512`, `1024`, `2048`, `4096`, `8192`,
 `16384`, `65536`, and `+Inf` bytes. Use the metric name directly with
 `histogram_quantile`, without a `_bucket` suffix.
@@ -262,7 +262,7 @@ Session event counters use `event` (`sessions.changed` or `session.message`),
 
 ### Worktree preparation
 
-`o_worktree_preparation_seconds` records each managed checkout or sandbox
+`aurotrone_worktree_preparation_seconds` records each managed checkout or sandbox
 preparation, including failures:
 
 - `kind`: `managed` or `sandbox`.
@@ -276,7 +276,7 @@ Only entered phases are recorded. Nested phases are inclusive: do not sum them.
 
 ### Control UI documents
 
-`o_control_ui_document_duration_seconds` measures the Control UI HTML
+`aurotrone_control_ui_document_duration_seconds` measures the Control UI HTML
 handler. Its only label is `stage`: `auth_grants`, `identity_avatar`,
 `plugin_catalog`, `git_branch`, `preferences`, `render`, or `total`. Preparation
 stages run in parallel: do not add them. `total` starts at handler entry and
@@ -286,17 +286,17 @@ the handler or delivery to the browser. HEAD requests record `render` and
 
 ### Session diff stages
 
-`o_diff_stage_seconds` records local `sessions.diff` and `checkout.diff`
+`aurotrone_diff_stage_seconds` records local `sessions.diff` and `checkout.diff`
 reads below the one-second slow-log threshold, with `method`, `outcome`
 (`cache-hit` or `cache-miss`), and `stage` (`admission`, `checkout-resolve`,
 `cache-validate`, `worker-queue`, `git-wall`, or `encode`). Stages can overlap:
-do not add them to estimate request latency. `o_diff_cache_misses_total`
+do not add them to estimate request latency. `aurotrone_diff_cache_misses_total`
 explains misses with a fixed `reason`, such as `cold`, `evicted`, `pending`,
 `oversized`, a `no-revision-*` cause, or a `revision-changed-*` component.
 
 ### Chat startup stages
 
-`o_gateway_rpc_stage_seconds{method="chat.startup",phase}` records
+`aurotrone_gateway_rpc_stage_seconds{method="chat.startup",phase}` records
 completed startup work:
 
 | Phase                | Observation                                                            |
@@ -312,7 +312,7 @@ Phases can overlap. Use the RPC handler duration for the request total.
 
 ### Catalog list stages
 
-For `sessions.catalog.list`, `o_gateway_rpc_stage_seconds` uses these
+For `sessions.catalog.list`, `aurotrone_gateway_rpc_stage_seconds` uses these
 phases:
 
 | Phase                | Observation                                                                          |
@@ -325,31 +325,31 @@ phases:
 | `delivery`           | Synchronous final projection, visibility filtering and response callback             |
 
 Each entered phase records one elapsed observation, including when it throws.
-`o_gateway_rpc_stage_thread_cpu_seconds` records current-thread CPU for
+`aurotrone_gateway_rpc_stage_thread_cpu_seconds` records current-thread CPU for
 `planning` and `delivery` only.
 
 ### Event-loop observation windows
 
 The Gateway health monitor samples the event loop every 20 milliseconds and
 completes a window after at least one second, or sooner for a delay warning.
-`o_gateway_event_loop_delay_max_seconds` records each window's maximum
-delay, and `o_gateway_event_loop_observed_seconds_total` sums the seconds
+`aurotrone_gateway_event_loop_delay_max_seconds` records each window's maximum
+delay, and `aurotrone_gateway_event_loop_observed_seconds_total` sums the seconds
 those windows cover. Histogram counts are window counts, not stall counts, and
 quantiles describe window maxima. Collection starts when the exporter runs and
 does not backfill.
 
-`o_gateway_main_thread_stall_seconds{task}` records main-thread tasks
+`aurotrone_gateway_main_thread_stall_seconds{task}` records main-thread tasks
 that last at least 250 milliseconds, with buckets at 0.25, 0.5, 1, 2.5, 5, and
 10 seconds. `task` comes from code-owned work scopes. The histogram appears
 only after the first recorded stall.
 
-`o_liveness_cpu_core_ratio` measures whole-process CPU in core
+`aurotrone_liveness_cpu_core_ratio` measures whole-process CPU in core
 equivalents and can exceed `1`. See
 [CPU pressure and event-loop delay](/gateway/health#cpu-pressure-and-event-loop-delay).
 
 ### Garbage collection duration
 
-`o_gc_duration_seconds` records elapsed garbage collection time for the
+`aurotrone_gc_duration_seconds` records elapsed garbage collection time for the
 main isolate and instrumented workers:
 
 - `kind`: `scavenge` (minor), `mark_sweep_compact` (major), `incremental`, or
@@ -362,24 +362,24 @@ main isolate and instrumented workers:
 Each observation is one GC entry, not CPU time or a guaranteed stop-the-world
 pause. The histogram is absent until the first observation, so absence does
 not prove zero GC. Bun does not report native GC samples.
-OpenTelemetry's `o.gc.duration_ms` uses the matching `o.gc.kind`,
-`o.gc.thread`, and optional `o.gc.worker_slot` attributes.
+OpenTelemetry's `aurotrone.gc.duration_ms` uses the matching `aurotrone.gc.kind`,
+`aurotrone.gc.thread`, and optional `aurotrone.gc.worker_slot` attributes.
 
-`o_heap_used_after_major_gc_bytes` records used heap after the latest
-major collection, and `o_heap_used_after_major_gc_timestamp_seconds`
+`aurotrone_heap_used_after_major_gc_bytes` records used heap after the latest
+major collection, and `aurotrone_heap_used_after_major_gc_timestamp_seconds`
 records when that sample was received. Under a large old-space limit, a minimum
 of `heap_used` over a time window is not a leak signal; compare fresh
 post-major-GC samples instead.
 
 ### Memory and workers
 
-`o_memory_bytes` exposes `rss`, `heap_total`, `heap_used`, `external`,
+`aurotrone_memory_bytes` exposes `rss`, `heap_total`, `heap_used`, `external`,
 `array_buffers`, `worker_heap_total`, and `worker_heap_used`. `array_buffers` is
 included in `external`; do not add them. On Linux,
-`o_process_anonymous_memory_bytes` reports `RssAnon` (`kind="rss"`) and
+`aurotrone_process_anonymous_memory_bytes` reports `RssAnon` (`kind="rss"`) and
 `VmSwap` (`kind="swap"`); other platforms omit it.
 
-Compare `o_worker_heap_sampled_count` with `o_worker_count` to
+Compare `aurotrone_worker_heap_sampled_count` with `aurotrone_worker_count` to
 detect partial worker samples. Both have an unlabeled aggregate series and
 per-`script` series: select `{script!=""}` when you sum script series.
 `aurotrone gateway call diagnostics.lanes --json` also reports `workerCount`,
@@ -394,10 +394,10 @@ name:
 
 | Metric                                        | Meaning                                                                                              |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `o_heap_size_limit_bytes`              | V8 heap limit; the smallest limit among fresh workers of a script                                    |
-| `o_heap_used_ratio`                    | Used heap divided by its limit; the largest ratio among fresh workers of a script                    |
-| `o_heap_old_generation_after_gc_bytes` | `old_space` plus `large_object_space` at the last observed major GC; the largest among fresh workers |
-| `o_heap_old_generation_after_gc_ratio` | That post-GC byte count divided by the isolate's limit; the largest ratio among fresh workers        |
+| `aurotrone_heap_size_limit_bytes`              | V8 heap limit; the smallest limit among fresh workers of a script                                    |
+| `aurotrone_heap_used_ratio`                    | Used heap divided by its limit; the largest ratio among fresh workers of a script                    |
+| `aurotrone_heap_old_generation_after_gc_bytes` | `old_space` plus `large_object_space` at the last observed major GC; the largest among fresh workers |
+| `aurotrone_heap_old_generation_after_gc_ratio` | That post-GC byte count divided by the isolate's limit; the largest ratio among fresh workers        |
 
 The post-GC gauges are absent until a major collection is observed. Bun omits
 these V8-specific gauges. Use the exported ratios directly: dividing grouped
@@ -405,10 +405,10 @@ bytes by grouped limits can combine different workers. A starting alert rule:
 
 ```yaml
 groups:
-  - name: o-heap
+  - name: aurotrone-heap
     rules:
-      - alert: OSustainedHeapPressure
-        expr: o_heap_old_generation_after_gc_ratio > 0.70
+      - alert: AurotroneSustainedHeapPressure
+        expr: aurotrone_heap_old_generation_after_gc_ratio > 0.70
         for: 10m
         labels:
           severity: warning
@@ -452,16 +452,16 @@ metrics?.counter("retain_total").inc({ outcome: "ok" });
 metrics?.histogram("recall_seconds").observe({}, 0.12);
 ```
 
-- The host prefixes every family with `o_plugin_<plugin id>_`; non `[a-z0-9_]` characters in the id become `_`. The example above exports `o_plugin_my_plugin_retain_total` for a plugin with id `my-plugin`. Two plugins cannot register the same exported name, and a histogram also reserves its `_bucket`, `_sum` and `_count` names, so no other family (from the same plugin or another) can use them.
+- The host prefixes every family with `aurotrone_plugin_<plugin id>_`; non `[a-z0-9_]` characters in the id become `_`. The example above exports `aurotrone_plugin_my_plugin_retain_total` for a plugin with id `my-plugin`. Two plugins cannot register the same exported name, and a histogram also reserves its `_bucket`, `_sum` and `_count` names, so no other family (from the same plugin or another) can use them.
 - Names match `[a-z][a-z0-9_]*`, counters end in `_total`, label names are declared up front, and histogram buckets are finite and strictly ascending. `register()` throws on an invalid declaration, so the error shows up when the plugin loads.
 - Every sample must carry exactly the declared labels. A sample with other labels is dropped and the plugin logger warns once per family. Label values that fail the low-cardinality policy (`[A-Za-z0-9_.:-]`, up to 120 characters) are exported as `other`.
 - A counter `inc(labels, 0)` exports that label set at 0 before its first event, so `rate()`, `increase()` and `absent()` can tell an idle label set from a missing one. On an existing label set it changes nothing. The label set counts against the family limit like any other.
-- Plugin families use the shared total capacity, each family keeps at most 128 label sets, and drops appear in `o_prometheus_family_series_dropped_total{family="o_plugin_..."}`. All families compete for actual retained entries; unused per-family capacity is not withheld.
+- Plugin families use the shared total capacity, each family keeps at most 128 label sets, and drops appear in `aurotrone_prometheus_family_series_dropped_total{family="aurotrone_plugin_..."}`. All families compete for actual retained entries; unused per-family capacity is not withheld.
 - Samples are recorded only while the exporter runs and reset when it stops, like core metrics. Record from runtime paths (routes, services, hooks): the exporter starts after plugins register.
 - Samples are accepted only while the recording plugin instance is the published one. During a reload the replacement instance can register the same families without disturbing the live one, but samples it records before the reload commits (from `register()` or a service start) are dropped, and the live instance keeps recording. If the reload fails and the previous instance is restored, its families and recorders keep working without registering again.
 - Calling `register()` again from the same instance replaces that instance's families: a family left out disappears from the next scrape, and recorders from the earlier call stop recording. A family whose type, help, labels or buckets changed across a reload starts over under its new shape once the reload commits: when the previous instance is disposed, or at the first new sample, whichever comes first.
 - When a plugin instance is disposed (disabled, uninstalled, or replaced by a committed reload), the families no other instance of that plugin still declares are dropped from the scrape and their names are released. Its retained recorders stop recording, and `register()` on its retained `api.metrics` throws.
-- The TypeScript type is `NonNullable<OPluginApi["metrics"]>`; the SDK exports no separate name for it.
+- The TypeScript type is `NonNullable<AurotronePluginApi["metrics"]>`; the SDK exports no separate name for it.
 
 ## Label policy
 
@@ -479,14 +479,14 @@ Prometheus output never contains:
 
 The exporter retains at most **16,576 aggregate label sets** across counters,
 gauges, and histograms. Each histogram label set uses one entry, regardless of
-its bucket count; each bound of `o_gateway_ws_event_frame_bytes` uses its
+its bucket count; each bound of `aurotrone_gateway_ws_event_frame_bytes` uses its
 own entry. Each family also has its own ceiling, listed in the
 [metric catalog](/gateway/prometheus-metrics). Ceilings do not reserve capacity,
 so at total saturation a new label set can be refused in any family.
 
 Existing series keep updating when a budget is full. Refused new label sets
-increment `o_prometheus_series_dropped_total` and
-`o_prometheus_family_series_dropped_total{family="..."}`, and the exporter
+increment `aurotrone_prometheus_series_dropped_total` and
+`aurotrone_prometheus_family_series_dropped_total{family="..."}`, and the exporter
 logs one warning per affected family per process. These counters count refused
 observations, not unique label sets, and reset when the exporter stops. The
 exporter never raises its cap automatically.
@@ -495,65 +495,65 @@ exporter never raises its cap automatically.
 
 ```promql
 # Gateway RPC requests per second by method
-sum by (method) (rate(o_gateway_rpc_requests_total[5m]))
+sum by (method) (rate(aurotrone_gateway_rpc_requests_total[5m]))
 
 # 95th percentile first-response latency by method
 histogram_quantile(
   0.95,
-  sum by (le, method) (rate(o_gateway_rpc_first_response_seconds_bucket[5m]))
+  sum by (le, method) (rate(aurotrone_gateway_rpc_first_response_seconds_bucket[5m]))
 )
 
 # Polling attribution by client
 sum by (method, client_kind) (
-  rate(o_gateway_rpc_client_requests_total{method=~"cron.list|models.list"}[5m])
+  rate(aurotrone_gateway_rpc_client_requests_total{method=~"cron.list|models.list"}[5m])
 )
 
 # Reported total tokens per second by provider (5-minute average, not engine throughput)
-sum by (provider) (rate(o_model_tokens_total{token_type="total"}[5m]))
+sum by (provider) (rate(aurotrone_model_tokens_total{token_type="total"}[5m]))
 
 # Spend (USD) over the last hour, by model
-sum by (model) (increase(o_model_cost_usd_total[1h]))
+sum by (model) (increase(aurotrone_model_cost_usd_total[1h]))
 
 # 95th percentile model run duration
 histogram_quantile(
   0.95,
   sum by (le, provider, model)
-    (rate(o_run_duration_seconds_bucket[5m]))
+    (rate(aurotrone_run_duration_seconds_bucket[5m]))
 )
 
 # Queue wait time SLO (95p under 2s)
 histogram_quantile(
   0.95,
-  sum by (le, lane) (rate(o_queue_lane_wait_seconds_bucket[5m]))
+  sum by (le, lane) (rate(aurotrone_queue_lane_wait_seconds_bucket[5m]))
 ) < 2
 
 # Current session load
-sum(o_sessions_active)
+sum(aurotrone_sessions_active)
 
 # p50 raw event frame size by event; use 0.90 for p90
 histogram_quantile(0.50,
-  sum by (event, le) (rate(o_gateway_ws_event_frame_bytes[5m])))
+  sum by (event, le) (rate(aurotrone_gateway_ws_event_frame_bytes[5m])))
 
 # Skill usage, split by bounded source
-sum by (skill, source) (increase(o_skill_used_total[24h]))
+sum by (skill, source) (increase(aurotrone_skill_used_total[24h]))
 
 # Dropped Prometheus series (cardinality alarm)
-increase(o_prometheus_series_dropped_total[15m]) > 0
+increase(aurotrone_prometheus_series_dropped_total[15m]) > 0
 
 # Families losing new label sets (do not sum this with the aggregate counter)
-sum by (family) (increase(o_prometheus_family_series_dropped_total[15m])) > 0
+sum by (family) (increase(aurotrone_prometheus_family_series_dropped_total[15m])) > 0
 
 # Completed windows whose maximum delay exceeded one second
-increase(o_gateway_event_loop_delay_max_seconds_count[5m])
-  - increase(o_gateway_event_loop_delay_max_seconds_bucket{le="1"}[5m])
+increase(aurotrone_gateway_event_loop_delay_max_seconds_count[5m])
+  - increase(aurotrone_gateway_event_loop_delay_max_seconds_bucket{le="1"}[5m])
 
 # GC collections and elapsed GC seconds per second, by kind and thread
-sum by (kind, thread) (rate(o_gc_duration_seconds_count[5m]))
-sum by (kind, thread) (rate(o_gc_duration_seconds_sum[5m]))
+sum by (kind, thread) (rate(aurotrone_gc_duration_seconds_count[5m]))
+sum by (kind, thread) (rate(aurotrone_gc_duration_seconds_sum[5m]))
 ```
 
 <Tip>
-Prefer `gen_ai_client_token_usage` for cross-provider dashboards: it follows the OpenTelemetry GenAI semantic conventions and is consistent with metrics from non-O GenAI services.
+Prefer `gen_ai_client_token_usage` for cross-provider dashboards: it follows the OpenTelemetry GenAI semantic conventions and is consistent with metrics from non-Aurotrone GenAI services.
 </Tip>
 
 ## Choosing between Prometheus and OpenTelemetry export
@@ -593,8 +593,8 @@ Aurotrone supports both surfaces independently. You can run either, both, or nei
   <Accordion title="403 `missing scope: operator.read`">
     The caller authenticated, but its effective operator scopes do not include `operator.read`. This happens when an identity-bearing auth mode such as `trusted-proxy` maps the scraper to a [named role](/gateway/operator-scopes) whose scope ceiling excludes reads. Grant the scraper role `operator.read` (or `operator.write` / `operator.admin`, which imply it).
   </Accordion>
-  <Accordion title="`o_prometheus_series_dropped_total` is climbing">
-    A family ceiling or the hard total cap is full. Inspect `o_prometheus_family_series_dropped_total` and the once-per-family warning to identify affected metrics. Check the family's label count and the total retained label sets. The exporter drops new label sets without rewriting them; unused capacity in other families does not block admission.
+  <Accordion title="`aurotrone_prometheus_series_dropped_total` is climbing">
+    A family ceiling or the hard total cap is full. Inspect `aurotrone_prometheus_family_series_dropped_total` and the once-per-family warning to identify affected metrics. Check the family's label count and the total retained label sets. The exporter drops new label sets without rewriting them; unused capacity in other families does not block admission.
   </Accordion>
   <Accordion title="Prometheus shows stale series after a restart">
     The plugin keeps state in memory only. After a Gateway restart, counters reset to zero and gauges restart at their next reported value. Use PromQL `rate()` and `increase()` to handle resets cleanly.

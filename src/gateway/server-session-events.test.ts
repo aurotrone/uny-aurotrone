@@ -178,7 +178,7 @@ describe("createTranscriptUpdateBroadcastHandler", () => {
       message: {
         role: "assistant",
         content: "replacement",
-        __o: { id: "same-id", transcriptPosition },
+        __aurotrone: { id: "same-id", transcriptPosition },
       },
     });
     const { broadcastToConnIds, handler } = createHandler(false);
@@ -204,7 +204,7 @@ describe("createTranscriptUpdateBroadcastHandler", () => {
       messageSeq: 7,
       message: expect.objectContaining({
         content: "replacement",
-        __o: expect.objectContaining({ transcriptPosition }),
+        __aurotrone: expect.objectContaining({ transcriptPosition }),
       }),
     });
   });
@@ -490,10 +490,10 @@ describe("createTranscriptUpdateBroadcastHandler", () => {
         sessionKey: "agent:main:main",
         messageId: "message-1",
         messageSeq: 1,
-        message: { __o: { id: "message-1", idempotencyKey: "client-turn-3", seq: 1 } },
+        message: { __aurotrone: { id: "message-1", idempotencyKey: "client-turn-3", seq: 1 } },
       },
     ],
-    [{ __o: { senderIsOwner: true } }, { senderIsOwner: true }],
+    [{ __aurotrone: { senderIsOwner: true } }, { senderIsOwner: true }],
   ])("broadcasts user message metadata %j", async (metadata, expected) => {
     await expect(
       emitAssistantTranscriptUpdate(false, {

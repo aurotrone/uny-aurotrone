@@ -1,5 +1,5 @@
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 export const runtimeConfigPublication: {
-  current?: { config: OConfig; revision: object };
+  current?: { config: AurotroneConfig; revision: object };
 } = {};

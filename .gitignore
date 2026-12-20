@@ -39,7 +39,7 @@ apps/android/benchmark/results/
 *.bun-build
 apps/macos/.build/
 apps/macos-mlx-tts/.build/
-apps/shared/AurobotKit/.build/
+apps/shared/MoltbotKit/.build/
 apps/shared/AurotroneKit/.build/
 apps/shared/*/.build/
 packages/*/dist/
@@ -50,10 +50,10 @@ apps/shared/AurotroneKit/Benchmarks/TranscriptProjection/Package.resolved
 apps/swabble/Package.resolved
 **/ModuleCache/
 bin/
-bin/aurodbot-mac
+bin/aurotrone-mac
 apps/macos/.build-local/
 apps/macos/.swiftpm/
-apps/shared/AurobotKit/.swiftpm/
+apps/shared/MoltbotKit/.swiftpm/
 apps/shared/AurotroneKit/.swiftpm/
 apps/shared/*/.swiftpm/
 Core/
@@ -63,8 +63,8 @@ apps/ios/.swiftpm/
 apps/ios/.derivedData/
 apps/ios/.local-signing.xcconfig
 vendor/
-apps/ios/Aurodbot.xcodeproj/
-apps/ios/Aurodbot.xcodeproj/**
+apps/ios/Aurotrone.xcodeproj/
+apps/ios/Aurotrone.xcodeproj/**
 apps/macos/.build/**
 apps/macos-mlx-tts/.build/**
 **/*.bun-build

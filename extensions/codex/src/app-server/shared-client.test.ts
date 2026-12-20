@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { expectCollected, withTempDir } from "o/plugin-sdk/test-env";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { expectCollected, withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { WebSocketServer } from "ws";
 import { createCodexAppServerAgentHarness } from "../../harness.js";
@@ -75,7 +75,7 @@ const mocks = vi.hoisted(() => ({
   resolveManagedCodexNativeCommand: vi.fn((command: string) => `${command}.native`),
   isManagedCodexDesktopCommand: vi.fn((command: string) => command.startsWith("/Applications/")),
   embeddedAgentLog: { debug: vi.fn(), warn: vi.fn() },
-  resolveDefaultAgentDir: vi.fn(() => "/tmp/o-agent"),
+  resolveDefaultAgentDir: vi.fn(() => "/tmp/aurotrone-agent"),
   desktopGeneration: undefined as { epoch: number; fingerprint: string } | undefined,
   waitForCodexDesktopGeneration: vi.fn(),
 }));
@@ -130,8 +130,8 @@ vi.mock("./desktop-generation.js", async (importOriginal) => ({
   waitForCodexDesktopGeneration: mocks.waitForCodexDesktopGeneration,
 }));
 
-vi.mock("o/plugin-sdk/agent-harness-registration", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/agent-harness-registration")>()),
+vi.mock("aurotrone/plugin-sdk/agent-harness-registration", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-registration")>()),
   resolveDefaultAgentDir: mocks.resolveDefaultAgentDir,
 }));
 
@@ -172,7 +172,7 @@ async function completeModelList(
   harness: ReturnType<typeof createClientHarness>,
   pending: ReturnType<typeof listCodexAppServerModels>,
 ) {
-  await sendInitializeResult(harness, "o/0.149.0 (macOS; test)");
+  await sendInitializeResult(harness, "aurotrone/0.149.0 (macOS; test)");
   await sendEmptyModelList(harness);
   await expect(pending).resolves.toEqual({ models: [] });
 }
@@ -240,7 +240,7 @@ function configureManagedDesktopFallback(): CodexAppServerStartOptions {
     ...startOptions,
     command: "/Applications/Codex.app/Contents/Resources/codex",
     commandSource: "resolved-managed",
-    managedFallbackCommandPaths: ["/cache/o/codex"],
+    managedFallbackCommandPaths: ["/cache/aurotrone/codex"],
   }));
   return createStartOptions({
     homeScope: "user",
@@ -376,7 +376,7 @@ describe("shared Codex app-server client", () => {
     const startSpy = vi.spyOn(CodexAppServerClient, "start").mockResolvedValue(harness.client);
 
     const listPromise = listCodexAppServerModels({ timeoutMs: 1000 });
-    await sendInitializeResult(harness, "o/0.117.9 (macOS; test)");
+    await sendInitializeResult(harness, "aurotrone/0.117.9 (macOS; test)");
 
     await expect(listPromise).rejects.toThrow(
       `Codex app-server ${MIN_SUPPORTED_CODEX_APP_SERVER_VERSION} or newer is required`,
@@ -437,7 +437,7 @@ describe("shared Codex app-server client", () => {
         timeoutMs: 1_000,
       };
       const firstAcquire = getLeasedSharedCodexAppServerClient(options);
-      await sendInitializeResult(first, "o/0.149.0 (Linux; test)");
+      await sendInitializeResult(first, "aurotrone/0.149.0 (Linux; test)");
       await expect(firstAcquire).resolves.toBe(first.client);
       releaseLeasedSharedCodexAppServerClient(first.client);
       await expect(getLeasedSharedCodexAppServerClient(options)).resolves.toBe(first.client);
@@ -453,7 +453,7 @@ describe("shared Codex app-server client", () => {
         secretFreeCacheKey: "replacement-account",
       });
       const nextAcquire = getLeasedSharedCodexAppServerClient(options);
-      await sendInitializeResult(replacement, "o/0.149.0 (Linux; test)");
+      await sendInitializeResult(replacement, "aurotrone/0.149.0 (Linux; test)");
       expect(startSpy).toHaveBeenCalledTimes(2);
       await expect(nextAcquire).resolves.toBe(replacement.client);
       releaseLeasedSharedCodexAppServerClient(replacement.client);
@@ -514,7 +514,7 @@ describe("shared Codex app-server client", () => {
       abortController.abort();
       expect(harness.stdinDestroyed).toBe(false);
       await rejection;
-      await sendInitializeResult(harness, "o/0.149.0 (Linux; test)");
+      await sendInitializeResult(harness, "aurotrone/0.149.0 (Linux; test)");
       await expect(second).resolves.toBe(harness.client);
       expect(harness.stdinDestroyed).toBe(false);
       if (leased) {
@@ -540,7 +540,7 @@ describe("shared Codex app-server client", () => {
       }),
     },
   ])("does not adopt shared client state from published $version", async ({ create }) => {
-    const legacySlot = Symbol.for("o.codexAppServerClientState");
+    const legacySlot = Symbol.for("aurotrone.codexAppServerClientState");
     const legacyState = create();
     const globalState = globalThis as Record<symbol, unknown>;
     globalState[legacySlot] = legacyState;
@@ -582,13 +582,13 @@ describe("shared Codex app-server client", () => {
     const startOptions = configureManagedDesktopFallback();
 
     const acquire = getSharedCodexAppServerClient({ startOptions, timeoutMs: 1_000 });
-    await sendInitializeResult(pluginLocal, "o/0.149.0 (macOS; test)");
+    await sendInitializeResult(pluginLocal, "aurotrone/0.149.0 (macOS; test)");
     const client = await acquire;
 
     expect(client).toBe(pluginLocal.client);
     expect(startSpy).toHaveBeenCalledTimes(1);
     expect(startSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ command: "/cache/o/codex" }),
+      expect.objectContaining({ command: "/cache/aurotrone/codex" }),
       expect.any(Function),
     );
     expect(mocks.reconcileCodexComputerUseStartArtifacts).toHaveBeenCalledTimes(2);
@@ -601,7 +601,7 @@ describe("shared Codex app-server client", () => {
     );
     expect(mocks.reconcileCodexComputerUseStartArtifacts.mock.calls[1]?.[0]).toEqual(
       expect.objectContaining({
-        startOptions: expect.objectContaining({ command: "/cache/o/codex" }),
+        startOptions: expect.objectContaining({ command: "/cache/aurotrone/codex" }),
       }),
     );
   });
@@ -634,8 +634,8 @@ describe("shared Codex app-server client", () => {
     const startOptions = configureManagedDesktopFallback();
 
     const firstAcquire = getSharedCodexAppServerClient({ startOptions, timeoutMs: 1_000 });
-    await sendInitializeResult(desktop, "o/0.148.0 (macOS; test)");
-    await sendInitializeResult(pluginLocal, "o/0.149.0 (macOS; test)");
+    await sendInitializeResult(desktop, "aurotrone/0.148.0 (macOS; test)");
+    await sendInitializeResult(pluginLocal, "aurotrone/0.149.0 (macOS; test)");
     const firstClient = await firstAcquire;
 
     const secondClient = await getSharedCodexAppServerClient({ startOptions, timeoutMs: 1_000 });
@@ -654,10 +654,10 @@ describe("shared Codex app-server client", () => {
     expect(startSpy.mock.calls[0]?.[0]).toMatchObject({
       command: "/Applications/Codex.app/Contents/Resources/codex",
       commandSource: "resolved-managed",
-      managedFallbackCommandPaths: ["/cache/o/codex"],
+      managedFallbackCommandPaths: ["/cache/aurotrone/codex"],
     });
     expect(startSpy.mock.calls[1]?.[0]).toMatchObject({
-      command: "/cache/o/codex",
+      command: "/cache/aurotrone/codex",
       commandSource: "resolved-managed",
     });
     expect(startSpy.mock.calls[1]?.[0]).not.toHaveProperty("managedFallbackCommandPaths");
@@ -694,10 +694,10 @@ describe("shared Codex app-server client", () => {
     };
 
     const firstAcquire = getSharedCodexAppServerClient(options);
-    await sendInitializeResult(desktop, "o/0.148.0 (macOS; test)");
+    await sendInitializeResult(desktop, "aurotrone/0.148.0 (macOS; test)");
     await vi.waitFor(() => expect(fallback.writes.length).toBeGreaterThanOrEqual(1));
     const secondAcquire = getSharedCodexAppServerClient(options);
-    await sendInitializeResult(fallback, "o/0.149.0 (macOS; test)");
+    await sendInitializeResult(fallback, "aurotrone/0.149.0 (macOS; test)");
 
     const [firstClient, secondClient] = await Promise.all([firstAcquire, secondAcquire]);
     expect(secondClient).toBe(firstClient);
@@ -709,7 +709,7 @@ describe("shared Codex app-server client", () => {
   it.each(["native", ...(process.platform !== "win32" ? ["standalone"] : [])])(
     "keeps %s capture clients separate from ordinary shared clients",
     async (layout) => {
-      await withTempDir("o-codex-capture-client-", async (root) => {
+      await withTempDir("aurotrone-codex-capture-client-", async (root) => {
         const command = path.join(root, layout === "standalone" ? "bin/codex" : "codex");
         await fs.mkdir(path.dirname(command), { recursive: true });
         await fs.writeFile(command, "native-v1");
@@ -717,8 +717,8 @@ describe("shared Codex app-server client", () => {
           await fs.writeFile(path.join(root, "codex-package.json"), "{}\n");
           await fs.symlink("bin/codex", path.join(root, "codex"));
         }
-        const normal = createInitializingClientHarness("o/0.149.0 (Linux; test)");
-        const captured = createInitializingClientHarness("o/0.149.0 (Linux; test)");
+        const normal = createInitializingClientHarness("aurotrone/0.149.0 (Linux; test)");
+        const captured = createInitializingClientHarness("aurotrone/0.149.0 (Linux; test)");
         const startSpy = vi
           .spyOn(CodexAppServerClient, "start")
           .mockResolvedValueOnce(normal.client)
@@ -753,7 +753,7 @@ describe("shared Codex app-server client", () => {
   );
 
   it("binds the managed fallback candidate that actually initialized", async () => {
-    await withTempDir("o-codex-capture-fallback-", async (root) => {
+    await withTempDir("aurotrone-codex-capture-fallback-", async (root) => {
       const desktopCommand = path.join(root, "desktop-codex");
       const fallbackCommand = path.join(root, "package-codex");
       await Promise.all([
@@ -762,8 +762,8 @@ describe("shared Codex app-server client", () => {
         fs.writeFile(fallbackCommand, "package-launcher"),
         fs.writeFile(`${fallbackCommand}.native`, "package-native"),
       ]);
-      const desktop = createInitializingClientHarness("o/0.124.9 (macOS; test)");
-      const fallback = createInitializingClientHarness("o/0.149.0 (macOS; test)");
+      const desktop = createInitializingClientHarness("aurotrone/0.124.9 (macOS; test)");
+      const fallback = createInitializingClientHarness("aurotrone/0.149.0 (macOS; test)");
       vi.spyOn(CodexAppServerClient, "start")
         .mockResolvedValueOnce(desktop.client)
         .mockResolvedValueOnce(fallback.client);
@@ -864,7 +864,7 @@ describe("shared Codex app-server client", () => {
       if (kind === "shared") {
         vi.useRealTimers();
         const secondList = listCodexAppServerModels({ timeoutMs: 1000 });
-        await sendInitializeResult(second, "o/0.149.0 (macOS; test)");
+        await sendInitializeResult(second, "aurotrone/0.149.0 (macOS; test)");
         await sendEmptyModelList(second);
         await expect(secondList).resolves.toEqual({ models: [] });
         expect(startSpy).toHaveBeenCalledTimes(2);
@@ -912,14 +912,14 @@ describe("shared Codex app-server client", () => {
       });
       const longAcquire = getSharedCodexAppServerClient({ timeoutMs: 1000 });
       if (releaseAuth) {
-        await sendInitializeResult(harness, "o/0.149.0 (macOS; test)");
+        await sendInitializeResult(harness, "aurotrone/0.149.0 (macOS; test)");
       }
       await expect(shortAcquire).rejects.toThrow(`codex app-server ${phase} timed out`);
       expect(harness.process.stdin.destroyed).toBe(false);
       if (releaseAuth) {
         releaseAuth();
       } else {
-        await sendInitializeResult(harness, "o/0.149.0 (macOS; test)");
+        await sendInitializeResult(harness, "aurotrone/0.149.0 (macOS; test)");
       }
       await expect(longAcquire).resolves.toBe(harness.client);
       expect(startSpy).toHaveBeenCalledTimes(1);
@@ -1005,7 +1005,7 @@ describe("shared Codex app-server client", () => {
         pluginConfig: { appServer: { requestTimeoutMs: 10 } },
       });
       const rejection = expect(pending).rejects.toThrow("codex app-server initialize timed out");
-      await sendInitializeResult(harness, "o/0.149.0 (macOS; test)");
+      await sendInitializeResult(harness, "aurotrone/0.149.0 (macOS; test)");
       await entered.promise;
       await vi.advanceTimersByTimeAsync(100);
       await rejection;
@@ -1045,7 +1045,7 @@ describe("shared Codex app-server client", () => {
         await harness.waitForWrite(0);
         now = 101;
         current = false;
-        await sendInitializeResult(harness, "o/0.149.0 (macOS; test)");
+        await sendInitializeResult(harness, "aurotrone/0.149.0 (macOS; test)");
         await rejection;
         expect(mocks.applyCodexAppServerAuthProfile).not.toHaveBeenCalled();
         expect(harness.process.stdin.destroyed).toBe(true);
@@ -1074,7 +1074,7 @@ describe("shared Codex app-server client", () => {
       };
       const persisted = selection === "persisted handoff";
       const authProfileId = persisted ? "openai:persisted" : "openai:scoped";
-      const agentDir = persisted ? "/tmp/o-persisted-agent" : "/tmp/o-agent";
+      const agentDir = persisted ? "/tmp/aurotrone-persisted-agent" : "/tmp/aurotrone-agent";
       if (selection === "selected store") {
         mocks.resolveCodexAppServerAuthProfileIdForAgent.mockReturnValue(authProfileId);
         mocks.resolveCodexAppServerAuthProfileStore.mockReturnValue(authProfileStore);
@@ -1091,7 +1091,7 @@ describe("shared Codex app-server client", () => {
               timeoutMs: 1000,
               ...(persisted ? { authProfileId, agentDir } : { authProfileStore: suppliedStore }),
             });
-      await sendInitializeResult(harness, "o/0.149.0 (macOS; test)");
+      await sendInitializeResult(harness, "aurotrone/0.149.0 (macOS; test)");
       await expect(pending).resolves.toBe(harness.client);
       if (selection === "selected store") {
         expect(mocks.resolveCodexAppServerAuthProfileStore).toHaveBeenCalledWith({
@@ -1159,7 +1159,7 @@ describe("shared Codex app-server client", () => {
         .mockResolvedValueOnce(replacement.client);
       const options = { timeoutMs: 1_000, authProfileId: "openai:work" };
       const acquired = getLeasedSharedCodexAppServerClient(options);
-      await sendInitializeResult(first, "o/0.149.0 (Linux; test)");
+      await sendInitializeResult(first, "aurotrone/0.149.0 (Linux; test)");
       await acquired;
       const failureMessage =
         failure === "failure"
@@ -1181,7 +1181,7 @@ describe("shared Codex app-server client", () => {
       });
       expect(first.stdinDestroyed).toBe(false);
       const nextAcquire = getLeasedSharedCodexAppServerClient(options);
-      await sendInitializeResult(replacement, "o/0.149.0 (Linux; test)");
+      await sendInitializeResult(replacement, "aurotrone/0.149.0 (Linux; test)");
       expect(startSpy).toHaveBeenCalledTimes(2);
       await expect(nextAcquire).resolves.toBe(replacement.client);
       expect(releaseLeasedSharedCodexAppServerClient(first.client)).toBe(true);
@@ -1262,7 +1262,7 @@ describe("shared Codex app-server client", () => {
             }
           : { authProfileId: "openai:scoped", authProfileStore: firstStore }),
       });
-      await sendInitializeResult(firstHarness, "o/0.149.0 (macOS; test)");
+      await sendInitializeResult(firstHarness, "aurotrone/0.149.0 (macOS; test)");
       await expect(firstPromise).resolves.toBe(firstHarness.client);
 
       const secondPromise = getSharedCodexAppServerClient({
@@ -1277,7 +1277,7 @@ describe("shared Codex app-server client", () => {
             }
           : { authProfileId: "openai:scoped", authProfileStore: secondStore }),
       });
-      await sendInitializeResult(secondHarness, "o/0.149.0 (macOS; test)");
+      await sendInitializeResult(secondHarness, "aurotrone/0.149.0 (macOS; test)");
       expect(startSpy).toHaveBeenCalledTimes(2);
       await expect(secondPromise).resolves.toBe(secondHarness.client);
 
@@ -1334,14 +1334,14 @@ describe("shared Codex app-server client", () => {
             };
       const options = {
         timeoutMs: 1000,
-        agentDir: "/tmp/o-agent",
+        agentDir: "/tmp/aurotrone-agent",
         preparedAuth,
         authRequirement,
         authBindingFingerprint:
           authRequirement === "subscription" ? "profile-credential-fingerprint" : undefined,
       };
       const producer = getSharedCodexAppServerClient(options);
-      await sendInitializeResult(harness, "o/0.149.0 (macOS; test)");
+      await sendInitializeResult(harness, "aurotrone/0.149.0 (macOS; test)");
       await expect(producer).resolves.toBe(harness.client);
       const response = { thread: { id: "thread-resume" } };
       const request = vi.spyOn(harness.client, "request").mockResolvedValue(response as never);
@@ -1404,7 +1404,7 @@ describe("shared Codex app-server client", () => {
       timeoutMs: 1000,
       preparedAuth: { kind: "api-key", apiKey: "first-platform-key" },
     });
-    await sendInitializeResult(firstHarness, "o/0.149.0 (macOS; test)");
+    await sendInitializeResult(firstHarness, "aurotrone/0.149.0 (macOS; test)");
     await expect(firstPromise).resolves.toBe(firstHarness.client);
     expect(mocks.resolveCodexAppServerAuthProfileStore).not.toHaveBeenCalled();
     expect(mocks.resolveCodexAppServerAuthProfileIdForAgent).not.toHaveBeenCalled();
@@ -1425,7 +1425,7 @@ describe("shared Codex app-server client", () => {
       timeoutMs: 1000,
       preparedAuth: { kind: "api-key", apiKey: "second-platform-key" },
     });
-    await sendInitializeResult(secondHarness, "o/0.149.0 (macOS; test)");
+    await sendInitializeResult(secondHarness, "aurotrone/0.149.0 (macOS; test)");
     expect(startSpy).toHaveBeenCalledTimes(2);
     await expect(secondPromise).resolves.toBe(secondHarness.client);
 
@@ -1456,7 +1456,7 @@ describe("shared Codex app-server client", () => {
           ? getSharedCodexAppServerClient({
               timeoutMs: 1000,
               authProfileId: null,
-              agentDir: "/tmp/o-target-agent",
+              agentDir: "/tmp/aurotrone-target-agent",
               agentId: "research",
               config,
             })
@@ -1465,7 +1465,7 @@ describe("shared Codex app-server client", () => {
               authProfileId: "openai:target",
               startOptions: createStartOptions({ homeScope: "user" }),
             });
-      await sendInitializeResult(harness, "o/0.149.0 (macOS; test)");
+      await sendInitializeResult(harness, "aurotrone/0.149.0 (macOS; test)");
       await expect(clientPromise).resolves.toBe(harness.client);
       expect(mocks.resolveCodexAppServerAuthProfileIdForAgent).not.toHaveBeenCalled();
       const bridgeCall = bridgeStartOptionsCall();
@@ -1473,10 +1473,10 @@ describe("shared Codex app-server client", () => {
       expect(bridgeCall.authProfileId).toBeNull();
       expect(applyCall.authProfileId).toBeNull();
       if (selection === "explicit native") {
-        expect(bridgeCall.agentDir).toBe("/tmp/o-target-agent");
+        expect(bridgeCall.agentDir).toBe("/tmp/aurotrone-target-agent");
         expect(bridgeCall.agentId).toBe("research");
         expect(bridgeCall.config).toBe(config);
-        expect(applyCall.agentDir).toBe("/tmp/o-target-agent");
+        expect(applyCall.agentDir).toBe("/tmp/aurotrone-target-agent");
         expect(applyCall.config).toBe(config);
       }
     },
@@ -1494,7 +1494,7 @@ describe("shared Codex app-server client", () => {
         mocks.resolveManagedCodexAppServerStartOptions.mockImplementationOnce(
           async (startOptions) => ({
             ...startOptions,
-            command: "/cache/o/codex",
+            command: "/cache/aurotrone/codex",
             commandSource: "resolved-managed",
           }),
         );
@@ -1504,10 +1504,10 @@ describe("shared Codex app-server client", () => {
         ...(selection === "implicit profile"
           ? { config }
           : selection === "selected agent"
-            ? { authProfileId: "openai:work", agentDir: "/tmp/o-agent-nova" }
+            ? { authProfileId: "openai:work", agentDir: "/tmp/aurotrone-agent-nova" }
             : {}),
       });
-      await sendInitializeResult(harness, "o/0.149.0 (macOS; test)");
+      await sendInitializeResult(harness, "aurotrone/0.149.0 (macOS; test)");
       await sendEmptyModelList(harness);
       await expect(listPromise).resolves.toEqual({ models: [] });
       const bridgeCall = bridgeStartOptionsCall();
@@ -1515,7 +1515,7 @@ describe("shared Codex app-server client", () => {
       if (selection === "implicit profile") {
         expect(resolveAuthProfileCall()).toStrictEqual({
           authProfileId: undefined,
-          agentDir: "/tmp/o-agent",
+          agentDir: "/tmp/aurotrone-agent",
           config,
         });
         expect(bridgeCall.authProfileId).toBe("openai:work");
@@ -1523,23 +1523,23 @@ describe("shared Codex app-server client", () => {
         expect(applyCall.authProfileId).toBe("openai:work");
         expect(applyCall.config).toBe(config);
       } else if (selection === "selected agent") {
-        expect(bridgeCall.agentDir).toBe("/tmp/o-agent-nova");
+        expect(bridgeCall.agentDir).toBe("/tmp/aurotrone-agent-nova");
         expect(bridgeCall.authProfileId).toBe("openai:work");
-        expect(applyCall.agentDir).toBe("/tmp/o-agent-nova");
+        expect(applyCall.agentDir).toBe("/tmp/aurotrone-agent-nova");
         expect(applyCall.authProfileId).toBe("openai:work");
       } else {
         expect(managedStartOptionsCall().command).toBe("codex");
         expect(managedStartOptionsCall().commandSource).toBe("managed");
-        expect(bridgeCall.startOptions.command).toBe("/cache/o/codex");
+        expect(bridgeCall.startOptions.command).toBe("/cache/aurotrone/codex");
         expect(bridgeCall.startOptions.commandSource).toBe("resolved-managed");
-        expect(clientStartCall(startSpy).command).toBe("/cache/o/codex");
+        expect(clientStartCall(startSpy).command).toBe("/cache/aurotrone/codex");
         expect(clientStartCall(startSpy).commandSource).toBe("resolved-managed");
       }
     },
   );
 
   it("rechecks persisted native Computer Use before managed binary resolution", async () => {
-    await withTempDir("o-codex-shared-native-", async (agentDir) => {
+    await withTempDir("aurotrone-codex-shared-native-", async (agentDir) => {
       const codexHome = path.join(agentDir, "codex-home");
       await fs.mkdir(codexHome);
       await fs.writeFile(
@@ -1559,7 +1559,7 @@ describe("shared Codex app-server client", () => {
           args: ["app-server", "--listen", "stdio://"],
         }),
       });
-      await sendInitializeResult(harness, `o/${CODEX_APP_SERVER_VERSION} (macOS; test)`);
+      await sendInitializeResult(harness, `aurotrone/${CODEX_APP_SERVER_VERSION} (macOS; test)`);
 
       await expect(clientPromise).resolves.toBe(harness.client);
       expect(managedStartOptionsCall().managedCommandOrder).toBe("desktop-first");
@@ -1688,14 +1688,14 @@ describe("shared Codex app-server client", () => {
         startOptions: createStartOptions({ command: "node", args: [launcher, "app-server"] }),
       };
       const initial = getLeasedSharedCodexAppServerClient(options);
-      await sendInitializeResult(first, "o/0.149.0 (macOS; test)");
+      await sendInitializeResult(first, "aurotrone/0.149.0 (macOS; test)");
       expect(await initial).toBe(first.client);
       releaseLeasedSharedCodexAppServerClient(first.client);
       expect(await getLeasedSharedCodexAppServerClient(options)).toBe(first.client);
       releaseLeasedSharedCodexAppServerClient(first.client);
       await fs.appendFile(launcher, "\n");
       const replacement = getLeasedSharedCodexAppServerClient(options);
-      await sendInitializeResult(next, "o/0.149.0 (macOS; test)");
+      await sendInitializeResult(next, "aurotrone/0.149.0 (macOS; test)");
       expect(await replacement).toBe(next.client);
       releaseLeasedSharedCodexAppServerClient(next.client);
       expect(start).toHaveBeenCalledTimes(2);
@@ -1727,7 +1727,7 @@ describe("shared Codex app-server client", () => {
       }
       controller.abort();
       expect(await firstResult).toMatchObject({ message: expect.stringContaining("aborted") });
-      await sendInitializeResult(fixture, "o/0.149.0 (macOS; test)");
+      await sendInitializeResult(fixture, "aurotrone/0.149.0 (macOS; test)");
       if (peer) {
         expect(await peer).toBe(fixture.client);
         releaseLeasedSharedCodexAppServerClient(fixture.client);
@@ -1745,7 +1745,7 @@ describe("shared Codex app-server client", () => {
 
     const firstLease = getLeasedSharedCodexAppServerClient({ timeoutMs: 1000 });
     const secondLease = getLeasedSharedCodexAppServerClient({ timeoutMs: 1000 });
-    await sendInitializeResult(first, "o/0.149.0 (macOS; test)");
+    await sendInitializeResult(first, "aurotrone/0.149.0 (macOS; test)");
     await expect(firstLease).resolves.toBe(first.client);
     await expect(secondLease).resolves.toBe(first.client);
 
@@ -1776,7 +1776,7 @@ describe("shared Codex app-server client", () => {
 
     const completedRunLease = getLeasedSharedCodexAppServerClient({ timeoutMs: 1000 });
     const siblingRunLease = getLeasedSharedCodexAppServerClient({ timeoutMs: 1000 });
-    await sendInitializeResult(first, "o/0.149.0 (macOS; test)");
+    await sendInitializeResult(first, "aurotrone/0.149.0 (macOS; test)");
     await expect(completedRunLease).resolves.toBe(first.client);
     await expect(siblingRunLease).resolves.toBe(first.client);
 
@@ -1810,7 +1810,7 @@ describe("shared Codex app-server client", () => {
       const harness = createClientHarness();
       vi.spyOn(CodexAppServerClient, "start").mockResolvedValueOnce(harness.client);
       const lease = getLeasedSharedCodexAppServerClient({ timeoutMs: 1000 });
-      await sendInitializeResult(harness, "o/0.149.0 (Linux; test)");
+      await sendInitializeResult(harness, "aurotrone/0.149.0 (Linux; test)");
       await expect(lease).resolves.toBe(harness.client);
       const client = await lease;
       const current =
@@ -1864,10 +1864,10 @@ describe("shared Codex app-server client", () => {
       commandSource: "managed",
       managedCommandOrder: "desktop-first",
     });
-    const options = { config, startOptions, agentDir: "/tmp/o-agent" };
+    const options = { config, startOptions, agentDir: "/tmp/aurotrone-agent" };
 
     const firstAcquire = getLeasedSharedCodexAppServerClient(options);
-    await sendInitializeResult(harness, "o/0.149.0 (macOS; test)");
+    await sendInitializeResult(harness, "aurotrone/0.149.0 (macOS; test)");
     const first = await firstAcquire;
     const dirty = createDeferred<typeof generation>();
     mocks.waitForCodexDesktopGeneration.mockReturnValue(dirty.promise);
@@ -1933,7 +1933,7 @@ describe("shared Codex app-server client", () => {
       const startSpy = vi.spyOn(CodexAppServerClient, "start");
       const acquire = createIsolatedCodexAppServerClient({
         config: {},
-        agentDir: "/tmp/o-agent",
+        agentDir: "/tmp/aurotrone-agent",
         startOptions: createStartOptions({ homeScope: "agent", commandSource: "managed" }),
         timeoutMs: 1_000,
         abandonSignal: abort.signal,
@@ -1974,13 +1974,13 @@ describe("shared Codex app-server client", () => {
     const options = {
       config,
       startOptions,
-      agentDir: "/tmp/o-agent",
+      agentDir: "/tmp/aurotrone-agent",
       pluginConfig: { computerUse: { enabled: true, autoInstall: true } },
     };
 
     const firstAcquire = getLeasedSharedCodexAppServerClient(options);
     const siblingAcquire = getLeasedSharedCodexAppServerClient(options);
-    await sendInitializeResult(first, "o/0.149.0 (macOS; test)");
+    await sendInitializeResult(first, "aurotrone/0.149.0 (macOS; test)");
     const clientX = await firstAcquire;
     await expect(siblingAcquire).resolves.toBe(clientX);
     const pending = clientX.request("test/pending", {});
@@ -1989,7 +1989,7 @@ describe("shared Codex app-server client", () => {
     mocks.desktopGeneration = generationY;
     retireSharedCodexAppServerClientsBeforeDesktopGeneration(generationY);
     const replacementAcquire = getLeasedSharedCodexAppServerClient(options);
-    await sendInitializeResult(second, "o/0.149.0 (macOS; test)");
+    await sendInitializeResult(second, "aurotrone/0.149.0 (macOS; test)");
     const clientY = await replacementAcquire;
     expect(clientY).toBe(second.client);
     expect(clientY).not.toBe(clientX);
@@ -2037,18 +2037,18 @@ describe("shared Codex app-server client", () => {
 
     const firstAcquire = getLeasedSharedCodexAppServerClient({
       ...common,
-      agentDir: "/tmp/o-agent-a",
+      agentDir: "/tmp/aurotrone-agent-a",
     });
-    await sendInitializeResult(first, "o/0.149.0 (macOS; test)");
+    await sendInitializeResult(first, "aurotrone/0.149.0 (macOS; test)");
     const clientX = await firstAcquire;
 
     mocks.desktopGeneration = generationY;
     retireSharedCodexAppServerClientsBeforeDesktopGeneration(generationY);
     const secondAcquire = getLeasedSharedCodexAppServerClient({
       ...common,
-      agentDir: "/tmp/o-agent-b",
+      agentDir: "/tmp/aurotrone-agent-b",
     });
-    await sendInitializeResult(second, "o/0.149.0 (macOS; test)");
+    await sendInitializeResult(second, "aurotrone/0.149.0 (macOS; test)");
     const clientY = await secondAcquire;
 
     expect(startSpy).toHaveBeenCalledTimes(2);
@@ -2064,7 +2064,7 @@ describe("shared Codex app-server client", () => {
     mocks.desktopGeneration = generationX;
     mocks.resolveManagedCodexAppServerStartOptions.mockImplementation(async (startOptions) => ({
       ...startOptions,
-      command: "/cache/o/codex",
+      command: "/cache/aurotrone/codex",
       commandSource: "resolved-managed" as const,
       managedFallbackCommandPaths: ["/Applications/Codex.app/Contents/Resources/codex"],
     }));
@@ -2077,7 +2077,7 @@ describe("shared Codex app-server client", () => {
     const options = {
       config: {},
       pluginConfig: { computerUse: { enabled: true, autoInstall: true } },
-      agentDir: "/tmp/o-agent",
+      agentDir: "/tmp/aurotrone-agent",
       startOptions: createStartOptions({
         homeScope: "agent" as const,
         commandSource: "managed" as const,
@@ -2086,13 +2086,13 @@ describe("shared Codex app-server client", () => {
     };
 
     const firstAcquire = getLeasedSharedCodexAppServerClient(options);
-    await sendInitializeResult(packageX, "o/0.149.0 (macOS; test)");
+    await sendInitializeResult(packageX, "aurotrone/0.149.0 (macOS; test)");
     const clientX = await firstAcquire;
 
     mocks.desktopGeneration = generationY;
     retireSharedCodexAppServerClientsBeforeDesktopGeneration(generationY);
     const replacementAcquire = getLeasedSharedCodexAppServerClient(options);
-    await sendInitializeResult(packageY, "o/0.149.0 (macOS; test)");
+    await sendInitializeResult(packageY, "aurotrone/0.149.0 (macOS; test)");
     const clientY = await replacementAcquire;
     expect(packageX.process.stdin.destroyed).toBe(false);
     expect(releaseLeasedSharedCodexAppServerClient(clientX)).toBe(true);
@@ -2116,7 +2116,7 @@ describe("shared Codex app-server client", () => {
     const options = {
       config: {},
       pluginConfig: { computerUse: { enabled: true, autoInstall: true } },
-      agentDir: "/tmp/o-agent",
+      agentDir: "/tmp/aurotrone-agent",
       startOptions: createStartOptions({
         homeScope: "agent" as const,
         command: "/opt/codex/bin/codex",
@@ -2125,7 +2125,7 @@ describe("shared Codex app-server client", () => {
     };
 
     const firstAcquire = getLeasedSharedCodexAppServerClient(options);
-    await sendInitializeResult(packageX, "o/0.149.0 (macOS; test)");
+    await sendInitializeResult(packageX, "aurotrone/0.149.0 (macOS; test)");
     const clientX = await firstAcquire;
     expect(readCodexAppServerClientDesktopGeneration(clientX)).toBeUndefined();
 
@@ -2150,7 +2150,7 @@ describe("shared Codex app-server client", () => {
     mocks.desktopGeneration = generationX;
     mocks.resolveManagedCodexAppServerStartOptions.mockImplementation(async (startOptions) => ({
       ...startOptions,
-      command: "/cache/o/codex",
+      command: "/cache/aurotrone/codex",
       commandSource: "resolved-managed" as const,
       managedFallbackCommandPaths: ["/Applications/Codex.app/Contents/Resources/codex"],
     }));
@@ -2165,7 +2165,7 @@ describe("shared Codex app-server client", () => {
       .mockResolvedValueOnce(desktopY.client);
     const options = {
       config: {},
-      agentDir: "/tmp/o-agent",
+      agentDir: "/tmp/aurotrone-agent",
       startOptions: createStartOptions({
         homeScope: "agent" as const,
         commandSource: "managed" as const,
@@ -2174,15 +2174,15 @@ describe("shared Codex app-server client", () => {
     };
 
     const firstAcquire = getLeasedSharedCodexAppServerClient(options);
-    await sendInitializeResult(packageX, "o/0.124.9 (macOS; test)");
-    await sendInitializeResult(desktopX, "o/0.149.0 (macOS; test)");
+    await sendInitializeResult(packageX, "aurotrone/0.124.9 (macOS; test)");
+    await sendInitializeResult(desktopX, "aurotrone/0.149.0 (macOS; test)");
     const clientX = await firstAcquire;
 
     mocks.desktopGeneration = generationY;
     retireSharedCodexAppServerClientsBeforeDesktopGeneration(generationY);
     const replacementAcquire = getLeasedSharedCodexAppServerClient(options);
-    await sendInitializeResult(packageY, "o/0.124.9 (macOS; test)");
-    await sendInitializeResult(desktopY, "o/0.149.0 (macOS; test)");
+    await sendInitializeResult(packageY, "aurotrone/0.124.9 (macOS; test)");
+    await sendInitializeResult(desktopY, "aurotrone/0.149.0 (macOS; test)");
     const clientY = await replacementAcquire;
 
     expect(clientX).toBe(desktopX.client);
@@ -2192,9 +2192,9 @@ describe("shared Codex app-server client", () => {
         ([params]) => params?.startOptions.command,
       ),
     ).toEqual([
-      "/cache/o/codex",
+      "/cache/aurotrone/codex",
       "/Applications/Codex.app/Contents/Resources/codex",
-      "/cache/o/codex",
+      "/cache/aurotrone/codex",
       "/Applications/Codex.app/Contents/Resources/codex",
     ]);
     expect(desktopX.process.stdin.destroyed).toBe(false);
@@ -2246,7 +2246,7 @@ describe("shared Codex app-server client", () => {
       const load = harness.loadModelCatalog!({
         config: {},
         agentId: "main",
-        agentDir: "/tmp/o-agent",
+        agentDir: "/tmp/aurotrone-agent",
         workspaceDir: "/tmp/workspace",
       }).catch((error: unknown) => error);
       let disposal: Promise<void> | undefined;
@@ -2387,13 +2387,13 @@ describe("shared Codex app-server client", () => {
 
     const firstList = listCodexAppServerModels({
       timeoutMs: 1000,
-      agentDir: "/tmp/o-agent-one",
+      agentDir: "/tmp/aurotrone-agent-one",
     });
     await completeModelList(first, firstList);
 
     const secondList = listCodexAppServerModels({
       timeoutMs: 1000,
-      agentDir: "/tmp/o-agent-two",
+      agentDir: "/tmp/aurotrone-agent-two",
     });
     await completeModelList(second, secondList);
 
@@ -2419,7 +2419,7 @@ describe("shared Codex app-server client", () => {
         const message = JSON.parse(rawDataToText(data)) as { id?: number; method?: string };
         if (message.method === "initialize") {
           socket.send(
-            JSON.stringify({ id: message.id, result: { userAgent: "o/0.149.0" } }),
+            JSON.stringify({ id: message.id, result: { userAgent: "aurotrone/0.149.0" } }),
           );
           return;
         }

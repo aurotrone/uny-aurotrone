@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { createLegacyWebhookListenerDoctorContract } from "../plugin-sdk/legacy-webhook-listener-migration.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
 import type * as DoctorContractRegistry from "./doctor-contract-registry.js";
@@ -134,7 +134,7 @@ describe("doctor-contract-registry module loader", () => {
         doctorContract: { configRepair: true },
       },
     );
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       models: {
         providers: {
           old: { ...providerConfig("https://models.example"), api: "openai-completions" },
@@ -452,7 +452,7 @@ describe("doctor-contract-registry selection", () => {
     },
   ])("preserves historical webhook ownership for $name", async (scenario) => {
     const { ownerId, trusted, restricted, warning, explicit = false, pins } = scenario;
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       meta: { migrations: { webhookListeners: { telegram: [] } } },
       ...(restricted ? { plugins: { allow: ["other-plugin"] } } : {}),
       channels: {
@@ -475,7 +475,7 @@ describe("doctor-contract-registry selection", () => {
       normalizeCompatibilityConfig: () => {
         throw new Error("deferred repair ran");
       },
-      normalizeHistoricalWebhookConfig: ({ cfg }: { cfg: OConfig }) => ({
+      normalizeHistoricalWebhookConfig: ({ cfg }: { cfg: AurotroneConfig }) => ({
         ...listener.normalizeCompatibilityConfig({ cfg }),
         historicalWebhookAccountIds: ["default"],
         ...(warning ? { warnings: [warning] } : {}),
@@ -771,7 +771,7 @@ describe("doctor-contract-registry selection", () => {
   it("selects a mixed-case manifest Doctor owner from its canonical config entry", async () => {
     mockContract(
       {
-        normalizeCompatibilityConfig: ({ cfg }: { cfg: OConfig }) => ({
+        normalizeCompatibilityConfig: ({ cfg }: { cfg: AurotroneConfig }) => ({
           config: { ...cfg, repairedBy: "MiXeD-upgrade-proof" },
           changes: ["mixed-case owner repaired config"],
         }),

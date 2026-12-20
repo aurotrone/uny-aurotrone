@@ -20,7 +20,7 @@ async function main() {
   const scheduler = new GatewayScheduler();
   const recorder = createAuditEventRecorder({ scheduler, getConfig: getRuntimeConfig });
   const clearSink = configureExecutionIdentityAdmissionSink(recorder.recordExecutionIdentity);
-  const tasks = channel("o.worker.task");
+  const tasks = channel("aurotrone.worker.task");
   const failedWorkers: string[] = [];
   const observeTask = (event: unknown) => {
     if (isRecord(event) && event.outcome === "failed") {

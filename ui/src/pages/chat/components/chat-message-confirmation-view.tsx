@@ -98,7 +98,7 @@ export function RewindButton(props: { onRewind: () => void }) {
   const label = () => t("chat.messages.rewind");
   return (
     <span class="chat-confirm-wrap chat-rewind-wrap">
-      <o-tooltip prop:content={label()}>
+      <aurotrone-tooltip prop:content={label()}>
         <button
           class="chat-group-rewind chat-footer-btn"
           aria-label={label()}
@@ -109,7 +109,7 @@ export function RewindButton(props: { onRewind: () => void }) {
         >
           <Icon name="refresh" />
         </button>
-      </o-tooltip>
+      </aurotrone-tooltip>
     </span>
   );
 }

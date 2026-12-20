@@ -6,12 +6,12 @@ import { enableNodeSqliteKyselyStatementCache } from "../infra/kysely-sync.js";
 import { openNodeSqliteDatabase, requireNodeSqlite } from "../infra/node-sqlite.js";
 import { admitSqliteSchema, runSqliteReadOperationSync } from "../infra/sqlite-schema-facts.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import * as stateDatabase from "./o-state-db.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import * as stateDatabase from "./aurotrone-state-db.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "./aurotrone-state-db.js";
 import { getUserPreferences, setUserPreferences } from "./user-preferences.test-support.js";
 import { readUserProfileVersion } from "./user-profile-events.js";
 import {
@@ -47,7 +47,7 @@ import {
   ensureProfileForTailscaleIdentity,
 } from "./user-profiles.js";
 
-const { options, tempDirs, hydrate, github } = useProfileDatabase("o-user-profiles-");
+const { options, tempDirs, hydrate, github } = useProfileDatabase("aurotrone-user-profiles-");
 
 const ensureProvider = (login: string, name?: string) =>
   ensureProfileForTailscaleIdentity({ login, name }, options);
@@ -57,8 +57,8 @@ const preferences = (id: string) => getUserPreferences(id, undefined, options);
 
 const avatarUrl = "https://avatars.example.test/profile";
 function duringWriterAdmission(run: () => void) {
-  const original = stateDatabase.runOStateWriteTransaction;
-  vi.spyOn(stateDatabase, "runOStateWriteTransaction").mockImplementationOnce((...args) => {
+  const original = stateDatabase.runAurotroneStateWriteTransaction;
+  vi.spyOn(stateDatabase, "runAurotroneStateWriteTransaction").mockImplementationOnce((...args) => {
     run();
     return original(...args);
   });
@@ -73,7 +73,7 @@ describe("user profiles", () => {
         avatar_sha256 TEXT, merged_into TEXT, created_at INTEGER, updated_at INTEGER
       ); INSERT INTO user_profiles (id, created_at, updated_at) VALUES ('legacy', 1, 1);`);
       expect(readDisplays(db)).toMatchObject([["legacy", { id: "legacy" }]]);
-      expect(readDisplays(db)[0]?.[1]).not.toHaveProperty("hasOIdIdentity");
+      expect(readDisplays(db)[0]?.[1]).not.toHaveProperty("hasAurotroneIdIdentity");
     } finally {
       db.close();
     }
@@ -82,7 +82,7 @@ describe("user profiles", () => {
   it.each([false, true])(
     "display lookup leaves absent storage absent (database exists: %s)",
     (exists) => {
-      const database = exists ? openOStateDatabase(options).db : undefined;
+      const database = exists ? openAurotroneStateDatabase(options).db : undefined;
       expect(() => displayProfile("missing-profile", options)).toThrow("user profile not found");
       if (database) {
         expect(tableExists(database, "user_profiles")).toBe(false);
@@ -110,7 +110,7 @@ describe("user profiles", () => {
   it("publishes a normalized provider subject only once", () => {
     const identity = { login: "ada@github" };
     const profile = ensureProfileForTailscaleIdentity(identity, options);
-    const db = openOStateDatabase(options).db;
+    const db = openAurotroneStateDatabase(options).db;
     db.prepare("UPDATE user_profile_identities SET subject = ? WHERE provider = ?").run(
       "ada",
       "github",
@@ -156,7 +156,7 @@ describe("user profiles", () => {
             "Profile avatar reads require admitted schema facts",
           );
         }
-        openOStateDatabase(options).db.exec("ALTER TABLE user_profiles DROP COLUMN role");
+        openAurotroneStateDatabase(options).db.exec("ALTER TABLE user_profiles DROP COLUMN role");
         runSqliteReadOperationSync(reader, () => {
           expect(readMetadata(reader, profile.id)).not.toHaveProperty("role");
           expect(readDisplays(reader, [profile.id])[0]?.[1]).not.toHaveProperty("role");
@@ -212,7 +212,7 @@ describe("user profiles", () => {
     setDisplayName(source.id, "Source Custom", options);
     const updated = github(10, "Ada", { name: "Ada Lovelace", email: "alias@example.com" });
     expect(updated).toMatchObject({ id: target.id, displayName: "Ada Lovelace" });
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     await hydrate();
     expect(displayProfile(source.id, options)).toMatchObject({
       id: target.id,
@@ -246,7 +246,7 @@ describe("user profiles", () => {
   it("keeps retired GitHub attribution rows inert during verified sync", () => {
     const matching = ensureProvider("ada@github");
     const mismatched = ensureProvider("grace@github");
-    const db = openOStateDatabase(options).db;
+    const db = openAurotroneStateDatabase(options).db;
     const insert = db.prepare(
       "INSERT INTO user_profile_identities (provider, subject, profile_id, canonical_login, created_at) VALUES ('github-attribution', ?, ?, ?, 1)",
     );
@@ -357,7 +357,7 @@ describe("user profiles", () => {
       warnings: [],
     });
     expect(migrateIdentities(options)).toEqual({ changes: [], warnings: [] });
-    const db = openOStateDatabase(options).db;
+    const db = openAurotroneStateDatabase(options).db;
     expect(
       db.prepare("SELECT provider, subject, profile_id FROM user_profile_identities").all(),
     ).toEqual([{ provider: "github", subject: "login:user", profile_id: provider.id }]);
@@ -387,12 +387,12 @@ describe("avatar database lifetime", () => {
     "keeps %s avatar adoption on its original database after handle replacement",
     async (responseKind) => {
       const fetched = responseKind === "image";
-      const originalDirectory = tempDirs.make("o-avatar-original-");
-      const otherDirectory = tempDirs.make("o-avatar-other-");
+      const originalDirectory = tempDirs.make("aurotrone-avatar-original-");
+      const otherDirectory = tempDirs.make("aurotrone-avatar-other-");
       const env = { AUROTRONE_STATE_DIR: originalDirectory };
       const sourceOptions = { env };
       const profile = ensureProfileForEmail("avatar-lifetime@example.test", sourceOptions);
-      const original = openOStateDatabase(sourceOptions);
+      const original = openAurotroneStateDatabase(sourceOptions);
       const originalOptions = { path: original.path };
       const entered = createDeferredCore();
       const response = createDeferredCore<Response>();
@@ -403,7 +403,7 @@ describe("avatar database lifetime", () => {
       const pending = adoptAvatar(profile.id, avatarUrl, sourceOptions);
       try {
         await entered.promise;
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
         expect(original.db.isOpen).toBe(false);
         setDisplayName(profile.id, "Edited during fetch", originalOptions);
         env.AUROTRONE_STATE_DIR = otherDirectory;
@@ -438,10 +438,10 @@ describe("avatar database lifetime", () => {
   it.each([false, true])(
     "refreshes foreign avatar commits through the originally selected database (resident=%s)",
     async (resident) => {
-      const env = { AUROTRONE_STATE_DIR: tempDirs.make("o-avatar-read-owner-") };
+      const env = { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-avatar-read-owner-") };
       const profile = ensureProfileForEmail("avatar-reader@example.test", { env });
       expect(setAvatar(profile.id, new Uint8Array([1]), "image/png", { env }).ok).toBe(true);
-      const { path } = openOStateDatabase({ env });
+      const { path } = openAurotroneStateDatabase({ env });
       const release = resident ? (await prepareUserProfileCatalog({ path })).release : () => {};
       const reader = createProfileAvatarReader(profile.id, resident ? { path } : { env });
       const prepared = await reader.inspect();
@@ -454,7 +454,7 @@ describe("avatar database lifetime", () => {
           .run(bytes, createHash("sha256").update(bytes).digest("hex"), profile.id);
         expect(readUserProfileVersion()).toBe(revision);
         expect(prepared.isCurrent()).toBe(true);
-        env.AUROTRONE_STATE_DIR = tempDirs.make("o-avatar-read-other-");
+        env.AUROTRONE_STATE_DIR = tempDirs.make("aurotrone-avatar-read-other-");
         await expect(prepared.loadBytes()).resolves.toBeUndefined();
         const refreshed = await reader.inspect();
         expect(refreshed.profile?.id).toBe(profile.id);

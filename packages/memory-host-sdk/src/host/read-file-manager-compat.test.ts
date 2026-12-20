@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { readMemoryFile } from "o/plugin-sdk/memory-core-host-engine-storage";
+import { readMemoryFile } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
 
@@ -16,7 +16,7 @@ describe("MemoryIndexManager.readFile", () => {
   let workspaceDir: string;
   let extraDir: string;
   beforeEach(async () => {
-    workspaceDir = tempDirs.make("o-mem-read-");
+    workspaceDir = tempDirs.make("aurotrone-mem-read-");
     extraDir = path.join(workspaceDir, "extra");
     await fs.mkdir(path.join(workspaceDir, "memory"));
   });

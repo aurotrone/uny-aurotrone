@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import "../test-support/browser-security.mock.js";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { getBrowserExecutableError } from "./chrome.executable-probe.js";
@@ -249,7 +249,7 @@ describe("browser control server", () => {
       {
         url: "https://example.com/report.pdf",
         suggestedFilename: "report.pdf",
-        path: "/tmp/o/downloads/report.pdf",
+        path: "/tmp/aurotrone/downloads/report.pdf",
       },
     ];
     pw("executeActViaPlaywright").mockResolvedValueOnce({ downloads });
@@ -718,7 +718,7 @@ describe("browser control server", () => {
 
   it.runIf(process.platform !== "win32")("trace writes reject symlink escapes", async () => {
     await startServerAndBase();
-    const outside = await fs.mkdtemp(path.join(os.tmpdir(), "o-route-escape-"));
+    const outside = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-route-escape-"));
     const linkName = path.basename(outside);
     const linkPath = path.join(DEFAULT_TRACE_DIR, linkName);
     await fs.mkdir(DEFAULT_TRACE_DIR, { recursive: true });
@@ -857,7 +857,7 @@ describe("profile CRUD endpoints", () => {
       userDataDir: null,
     });
     const userDataDir = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "o-brave-profile-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-brave-profile-")),
     );
     onTestFinished(() => fs.rm(userDataDir, { recursive: true, force: true }));
     await create({ name: "brave-live", driver: "existing-session", userDataDir }, 200, {

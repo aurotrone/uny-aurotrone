@@ -2,9 +2,9 @@ import path from "node:path";
 import { vi } from "vitest";
 import { resolveAgentEntry } from "../agents/agent-scope-config.js";
 import * as configModule from "../config/config.js";
-import type { OConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import { materializeRuntimeConfig } from "../config/materialize.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import type { RuntimeEnv } from "../runtime.js";
 
@@ -14,31 +14,31 @@ type ConfigSnapshot = {
   path: string;
   hash: string | null;
   parsed: unknown;
-  sourceConfigBeforeMigrations?: OConfigWithLegacyRoster;
-  config: OConfig;
-  sourceConfig: OConfig;
-  runtimeConfig?: OConfig;
+  sourceConfigBeforeMigrations?: AurotroneConfigWithLegacyRoster;
+  config: AurotroneConfig;
+  sourceConfig: AurotroneConfig;
+  runtimeConfig?: AurotroneConfig;
   issues: Array<{ path?: string; message: string }>;
 };
 
 export type CommitTransform = (
-  currentConfig: OConfig,
+  currentConfig: AurotroneConfig,
   context: {
     previousHash: string | null;
     snapshot: ConfigSnapshot;
     attempt: number;
   },
 ) =>
-  | { nextConfig: OConfig; result?: unknown }
-  | Promise<{ nextConfig: OConfig; result?: unknown }>;
+  | { nextConfig: AurotroneConfig; result?: unknown }
+  | Promise<{ nextConfig: AurotroneConfig; result?: unknown }>;
 
 const mocks = vi.hoisted(() => ({
   state: {
     initialSnapshot: {} as ConfigSnapshot,
-    commitConfig: {} as OConfig,
+    commitConfig: {} as AurotroneConfig,
     commitSnapshot: {} as ConfigSnapshot,
     commitPreviousHash: "probe" as string | null,
-    persistedConfig: undefined as OConfig | undefined,
+    persistedConfig: undefined as AurotroneConfig | undefined,
   },
   events: [] as string[],
   readSnapshot: vi.fn<() => Promise<ConfigSnapshot>>(),
@@ -75,7 +75,7 @@ vi.mock("../wizard/setup.shared.js", async (importOriginal) => ({
 }));
 
 vi.mock("../commands/onboard-helpers.js", () => ({
-  applyWizardMetadata: (config: OConfig) => ({
+  applyWizardMetadata: (config: AurotroneConfig) => ({
     ...config,
     wizard: {
       ...config.wizard,
@@ -111,7 +111,7 @@ vi.mock("../infra/exec-approvals.js", () => ({
 
 vi.mock("../agents/agent-scope.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../agents/agent-scope.js")>()),
-  resolveAgentDir: (config: OConfig, agentId: string) =>
+  resolveAgentDir: (config: AurotroneConfig, agentId: string) =>
     resolveAgentEntry(config, agentId)?.agentDir ?? `/agents/${agentId}`,
 }));
 
@@ -127,8 +127,8 @@ export const runtime: RuntimeEnv = {
 
 export function snapshot(
   hash: string | null,
-  sourceConfig: OConfigWithLegacyRoster,
-  runtimeConfig: OConfig = materializeRuntimeConfig(sourceConfig, {
+  sourceConfig: AurotroneConfigWithLegacyRoster,
+  runtimeConfig: AurotroneConfig = materializeRuntimeConfig(sourceConfig, {
     manifestRegistry: { plugins: [] },
   }),
 ): ConfigSnapshot {
@@ -206,9 +206,9 @@ export function committed(
 }
 
 export function materializePluginDefaults(
-  config: OConfig,
+  config: AurotroneConfig,
   pluginMetadataSnapshot: ReturnType<typeof codexPluginMetadataSnapshot>,
-): OConfig {
+): AurotroneConfig {
   const result = configModule.validateConfigObjectWithPlugins(config, { pluginMetadataSnapshot });
   if (!result.ok) {
     throw new Error(result.issues[0]?.message ?? "test config failed validation");
@@ -220,18 +220,18 @@ export function baseParams(
   overrides: Partial<Parameters<typeof import("./setup-apply.js").applySystemAgentSetup>[0]> = {},
 ) {
   return {
-    workspace: "/tmp/o-workspace",
+    workspace: "/tmp/aurotrone-workspace",
     surface: "gateway" as const,
     runtime,
     ...overrides,
   };
 }
 
-export function mainAgentModelConfig(model = "openai/gpt-5.5"): OConfig {
+export function mainAgentModelConfig(model = "openai/gpt-5.5"): AurotroneConfig {
   return { agents: { defaults: { model }, entries: { main: {} } } };
 }
 
-export function setSetupCommitState(config: OConfig, initialSnapshot: ConfigSnapshot): void {
+export function setSetupCommitState(config: AurotroneConfig, initialSnapshot: ConfigSnapshot): void {
   mocks.state.initialSnapshot = initialSnapshot;
   mocks.state.commitConfig = config;
   mocks.state.commitSnapshot = initialSnapshot;
@@ -240,7 +240,7 @@ export function setSetupCommitState(config: OConfig, initialSnapshot: ConfigSnap
 export function resetSetupApplyMocks(): void {
   vi.resetAllMocks();
   mocks.events.length = 0;
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       defaults: { model: { primary: "openai/gpt-5.5" } },
       entries: { main: {} },

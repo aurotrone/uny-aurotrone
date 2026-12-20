@@ -75,13 +75,13 @@ const originalExecPath = process.execPath;
 const originalArgv = process.argv;
 beforeEach(() => {
   process.execPath = "/fixture/bun";
-  process.argv = [process.execPath, path.resolve("/opt/o/dist/index.js")];
+  process.argv = [process.execPath, path.resolve("/opt/aurotrone/dist/index.js")];
   access.mockImplementation(async (value: string) => {
     if (
       value === "/usr/bin/node" ||
       value === process.argv[1] ||
-      value === "/opt/o/o.mjs" ||
-      value === "/opt/o-wrapper"
+      value === "/opt/aurotrone/aurotrone.mjs" ||
+      value === "/opt/aurotrone-wrapper"
     ) {
       return;
     }

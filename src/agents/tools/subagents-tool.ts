@@ -1,7 +1,7 @@
 import { Type } from "typebox";
 import { getRuntimeConfig } from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { optionalPositiveIntegerSchema, optionalStringEnum } from "../schema/typebox.js";
 import { resolveSubagentChildAgentId } from "../subagents/registry/subagent-child-owner-match.js";
 import {
@@ -49,7 +49,7 @@ const SubagentsToolSchema = Type.Object({
 type SubagentsToolOptions = {
   agentSessionKey?: string;
   agentId?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
 };
 
 export function createSubagentsTool(opts: SubagentsToolOptions = {}): AnyAgentTool {
@@ -113,7 +113,7 @@ export function createSubagentsTool(opts: SubagentsToolOptions = {}): AnyAgentTo
       const action = readToolStringParam(params, "action") ?? "list";
       const requestedRunId =
         action === "cancel" ? readToolStringParam(params, "runId", { required: true }) : undefined;
-      const source = action === "cancel" ? captureOStateWorkerContext() : undefined;
+      const source = action === "cancel" ? captureAurotroneStateWorkerContext() : undefined;
       let selection:
         | {
             entry: SubagentRunRecord;

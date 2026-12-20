@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { loadAuthProfileStoreWithoutExternalProfiles } from "../agents/auth-profiles/store-runtime.js";
 import { createTestRuntime } from "../commands/test-runtime-config-helpers.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createProviderApiKeyAuthMethod } from "./provider-api-key-auth.js";
 import type { ProviderAuthMethodNonInteractiveContext } from "./types.js";
 
@@ -36,7 +36,7 @@ const discoveredMethod = (
 
 describe("createProviderApiKeyAuthMethod", () => {
   it("validates before persisting non-interactive credentials through the runtime auth owner", async () => {
-    await withOTestState({ label: "provider-api-key-auth" }, async (state) => {
+    await withAurotroneTestState({ label: "provider-api-key-auth" }, async (state) => {
       const credential = { type: "api_key" as const, provider: "example", key: "test-token" };
       const resolveApiKey = vi.fn(async () => ({ key: "test-token", source: "flag" as const }));
       const ctx = context({

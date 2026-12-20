@@ -1,10 +1,10 @@
-import { buildTimeoutAbortSignal } from "o/plugin-sdk/extension-shared";
-import { resolveFetch } from "o/plugin-sdk/fetch-runtime";
-import { redactToolPayloadText } from "o/plugin-sdk/logging-core";
+import { buildTimeoutAbortSignal } from "aurotrone/plugin-sdk/extension-shared";
+import { resolveFetch } from "aurotrone/plugin-sdk/fetch-runtime";
+import { redactToolPayloadText } from "aurotrone/plugin-sdk/logging-core";
 import {
   readProviderJsonObjectResponse,
   readResponseTextLimited,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 
 const PLURALKIT_API_BASE = "https://api.pluralkit.me/v2";
 const PLURALKIT_ERROR_BODY_LIMIT_BYTES = 8 * 1024;

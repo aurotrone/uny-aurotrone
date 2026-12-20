@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { Model, SimpleStreamOptions } from "../../llm/types.js";
 import * as providerRuntime from "../../plugins/provider-hook-runtime.js";
 import type { ProviderPlugin } from "../../plugins/types.js";
@@ -13,7 +13,7 @@ type ProviderHook<K extends keyof ProviderPlugin> = Extract<
 >;
 type ProviderHookCall<K extends keyof ProviderPlugin> = {
   provider: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   context: Parameters<ProviderHook<K>>[0];
 };
@@ -67,7 +67,7 @@ type RunExtraParamsCaseParams<TPayload extends Record<string, unknown>> = {
   applyModelId?: string;
   applyProvider?: string;
   callerHeaders?: SimpleStreamOptions["headers"];
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   model: Model<ExtraParamsApi>;
   runtimeModel?: Model;
   policyOptions?: Parameters<typeof applyExtraParamsToAgent>[11];

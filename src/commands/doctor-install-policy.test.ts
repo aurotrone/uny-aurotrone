@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { noteInstallPolicyHealth } from "./doctor-install-policy.js";
 
 const noteMock = vi.hoisted(() => vi.fn());
@@ -10,7 +10,7 @@ const noteMock = vi.hoisted(() => vi.fn());
 vi.mock("../../packages/terminal-core/src/note.js", () => ({ note: noteMock }));
 
 async function collectInstallPolicyHealthLines(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options: { deep?: boolean; env?: NodeJS.ProcessEnv } = {},
 ): Promise<string[]> {
   noteMock.mockClear();
@@ -21,8 +21,8 @@ async function collectInstallPolicyHealthLines(
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-async function policyConfig(decision: string, reason?: string): Promise<OConfig> {
-  const dir = tempDirs.make("o-doctor-install-policy-");
+async function policyConfig(decision: string, reason?: string): Promise<AurotroneConfig> {
+  const dir = tempDirs.make("aurotrone-doctor-install-policy-");
   const scriptPath = path.join(dir, "policy.cjs");
   const response = JSON.stringify({ protocolVersion: 1, decision, reason });
   await fs.writeFile(scriptPath, `#!/bin/sh\nprintf '%s' ${JSON.stringify(response)}\n`, "utf8");
@@ -30,7 +30,7 @@ async function policyConfig(decision: string, reason?: string): Promise<OConfig>
   return configWithPolicy(scriptPath);
 }
 
-function configWithPolicy(scriptPath: string): OConfig {
+function configWithPolicy(scriptPath: string): AurotroneConfig {
   const exec = {
     source: "exec" as const,
     command: scriptPath,
@@ -84,7 +84,7 @@ it("reports unavailable enabled policy as fail-closed", async () => {
 });
 
 it("keeps static validation errors on one terminal line", async () => {
-  const dir = tempDirs.make("o-doctor-install-policy-");
+  const dir = tempDirs.make("aurotrone-doctor-install-policy-");
   const command = path.join(dir, "missing\n- ERROR: forged\u001b[31m");
 
   const lines = await collectInstallPolicyHealthLines(configWithPolicy(command));

@@ -5,7 +5,7 @@ import { withTempDir } from "../test-utils/temp-dir.js";
 import { resolveGatewayInstallEntrypoint } from "./gateway-entrypoint.js";
 
 it("keeps the installed recovery entry order and handles missing older entries", async () => {
-  await withTempDir("o-installed-entries-", async (root) => {
+  await withTempDir("aurotrone-installed-entries-", async (root) => {
     await fs.mkdir(path.join(root, "dist"));
     const names = ["index.js", "index.mjs", "entry.js", "entry.mjs"];
     for (const name of names.toReversed()) {

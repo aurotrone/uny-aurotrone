@@ -1,4 +1,4 @@
 export {
   getRealtimeTranscriptionProvider,
   listRealtimeTranscriptionProviders,
-} from "o/plugin-sdk/realtime-transcription";
+} from "aurotrone/plugin-sdk/realtime-transcription";

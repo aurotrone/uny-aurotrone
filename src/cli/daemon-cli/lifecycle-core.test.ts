@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { mockSystemAccountHome } from "../../daemon/service.test-helpers.js";
 import { GatewayRestartPreparationError } from "../../infra/restart-intent-error.js";
 import { CommandProcessCleanupError } from "../../process/exec-result.js";
@@ -16,11 +16,11 @@ import {
   stubEmptyGatewayEnv,
 } from "./test-helpers/lifecycle-core-harness.js";
 
-const loadConfig = vi.fn<() => OConfig>(makeTokenConfig);
+const loadConfig = vi.fn<() => AurotroneConfig>(makeTokenConfig);
 const writeGatewayRestartIntentSync = vi.fn();
 const clearGatewayRestartIntentSync = vi.fn();
 const appendGatewayLifecycleAudit = vi.fn();
-const MISSING_SERVICE_PROGRAM = "/o-test-missing-runtime/node";
+const MISSING_SERVICE_PROGRAM = "/aurotrone-test-missing-runtime/node";
 const scheduledMessage = "restart scheduled, gateway will restart momentarily";
 const interruptReason = new DOMException("Command interrupted by SIGINT.", "AbortError");
 function makeTokenConfig() {
@@ -264,13 +264,13 @@ it("rejects unsupported-platform start before not-loaded recovery", async () => 
 it("fails restart with the container hint when no service is installed", async () => {
   missingService();
   const hasInstalledDefinition = vi.fn(async () => false);
-  vi.stubEnv("AUROTRONE_CONTAINER_HINT", "o-demo-container");
+  vi.stubEnv("AUROTRONE_CONTAINER_HINT", "aurotrone-demo-container");
 
   await expect(
     restart({
       service: { ...service, hasInstalledDefinition },
       renderStartHints: () => [
-        "Restart the container or the service that manages it for o-demo-container.",
+        "Restart the container or the service that manages it for aurotrone-demo-container.",
         "aurotrone gateway install",
       ],
     }),
@@ -282,7 +282,7 @@ it("fails restart with the container hint when no service is installed", async (
     ok: false,
     error: "Gateway service not loaded.",
     hints: expect.arrayContaining([
-      "Restart the container or the service that manages it for o-demo-container.",
+      "Restart the container or the service that manages it for aurotrone-demo-container.",
     ]),
     hintItems: expect.arrayContaining([expect.objectContaining({ kind: "container-restart" })]),
   });
@@ -573,7 +573,7 @@ it.each([false, true])(
   async (successor) => {
     mockProcessPlatform("darwin");
     vi.stubEnv("AUROTRONE_PROFILE", "retired-start-test");
-    command([process.execPath, "/removed/o/dist/index.js", "gateway"]);
+    command([process.execPath, "/removed/aurotrone/dist/index.js", "gateway"]);
     service.readRuntime
       .mockResolvedValueOnce({ status: "running", pid: 4242 })
       .mockResolvedValue(

@@ -4,7 +4,7 @@ import {
   type SessionGoalOperation,
 } from "../../config/sessions/goals-operations.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.sqlite-entry.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
 
@@ -15,7 +15,7 @@ describe.skipIf(!mixedAgentConnection).each(["sqlite", "postgres"] as const)(
     it("starts and pauses a goal through workers, and answers a retry without a write", async () => {
       const sessionId = "goal-operation";
       const { path: storePath } = withEngineStoreAdmission(() =>
-        openOAgentDatabase({ agentId: "main" }),
+        openAurotroneAgentDatabase({ agentId: "main" }),
       );
       const scope = {
         agentId: "main",

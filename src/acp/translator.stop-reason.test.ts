@@ -197,7 +197,7 @@ it.each([true, false])(
       send: () => ({}),
       wait,
       history: () => ({
-        messages: [{ role: "assistant", content: text, __o: { runId: h.runIds[0] } }],
+        messages: [{ role: "assistant", content: text, __aurotrone: { runId: h.runIds[0] } }],
       }),
     });
     const prompt = await start(h);
@@ -258,7 +258,7 @@ it("preserves a newer disconnect deadline during reconciliation", async () => {
 
 it("recovers the saved reply when a second disconnect interrupts the history read", async () => {
   const history = vi.fn((): unknown => ({
-    messages: [{ role: "assistant", content: "saved reply", __o: { runId: h.runIds[0] } }],
+    messages: [{ role: "assistant", content: "saved reply", __aurotrone: { runId: h.runIds[0] } }],
   }));
   const h = timedHarness({ send: () => ({}), wait: () => visibleReply("summary"), history });
   history.mockImplementationOnce(() => {
@@ -400,7 +400,7 @@ async function recoveryHarness(
               {
                 role: "assistant",
                 content: historyText,
-                __o: { runId: h.runIds[0] },
+                __aurotrone: { runId: h.runIds[0] },
               },
             ],
     }),
@@ -451,7 +451,7 @@ it.each([
       send: vi.fn().mockImplementationOnce(throwClose).mockReturnValue({ status: "started" }),
       wait: () => ({ ...visibleReply("A1", status), stopReason, error }),
       history: (): unknown => ({
-        messages: [{ role: "assistant", content: "A1", __o: { runId: h.runIds[0] } }],
+        messages: [{ role: "assistant", content: "A1", __aurotrone: { runId: h.runIds[0] } }],
       }),
     });
     await h.eventLedger.startSession({ sessionId, sessionKey, cwd: "/tmp", complete: true });
@@ -495,7 +495,7 @@ it("records only the confirmed question when Stop wins during reconnect history 
       reading.resolve();
       await release.promise;
       return {
-        messages: [{ role: "assistant", content: "A1", __o: { runId: h.runIds[0] } }],
+        messages: [{ role: "assistant", content: "A1", __aurotrone: { runId: h.runIds[0] } }],
       };
     },
   });
@@ -526,7 +526,7 @@ it.each(["reconciled", "live final", "history unavailable"] as const)(
           throw new Error("history unavailable");
         }
         return {
-          messages: [{ role: "assistant", content: text, __o: { runId: h.runIds[0] } }],
+          messages: [{ role: "assistant", content: text, __aurotrone: { runId: h.runIds[0] } }],
         };
       },
     });
@@ -612,7 +612,7 @@ it.each(["offline", "during grace", "still active"] as const)(
       subscribe,
       wait,
       history: (): unknown => ({
-        messages: [{ role: "assistant", content: reply, __o: { runId: h.runIds[0] } }],
+        messages: [{ role: "assistant", content: reply, __aurotrone: { runId: h.runIds[0] } }],
       }),
     });
     const prompt = h.agent.prompt(createPromptRequest(sessionId, "hello", { deliver: true }));

@@ -1,4 +1,4 @@
-import type { Channel } from "../../../packages/o-id-protocol/src/index.js";
+import type { Channel } from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type {
   createServiceRebind,
   RebindAction,

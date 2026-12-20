@@ -1,13 +1,13 @@
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
-import { readConfiguredProviderCatalogEntries } from "o/plugin-sdk/provider-catalog-shared";
-import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
-import { buildProviderReplayFamilyHooks } from "o/plugin-sdk/provider-model-shared";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { readConfiguredProviderCatalogEntries } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+import { buildProviderReplayFamilyHooks } from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   applyOpenAICompletionsToolReasoning,
   createPayloadPatchStreamWrapper,
-} from "o/plugin-sdk/provider-stream-shared";
-import { buildProviderToolCompatFamilyHooks } from "o/plugin-sdk/provider-tools";
-import manifest from "./o.plugin.json" with { type: "json" };
+} from "aurotrone/plugin-sdk/provider-stream-shared";
+import { buildProviderToolCompatFamilyHooks } from "aurotrone/plugin-sdk/provider-tools";
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 const PROVIDER_ID = "gmi";
 

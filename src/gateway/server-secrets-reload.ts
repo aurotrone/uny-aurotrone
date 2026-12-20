@@ -2,7 +2,7 @@ import {
   getRuntimeConfigSnapshot,
   getRuntimeConfigSourceSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   isTrustedSecretSurfaceUnavailableError,
   listActiveCredentialDegradedOwners,
@@ -48,7 +48,7 @@ type SecretsReloadPublication = {
 export type GatewaySecretsReloaderParams = {
   activateRuntimeSecrets: ActivateRuntimeSecrets;
   sharedGatewaySessionGenerationState: SharedGatewaySessionGenerationState;
-  resolveSharedGatewaySessionGenerationForConfig: (config: OConfig) => string | undefined;
+  resolveSharedGatewaySessionGenerationForConfig: (config: AurotroneConfig) => string | undefined;
   clients: Iterable<SharedGatewayAuthClient>;
   channelManager: Pick<
     ReturnType<typeof createChannelManager>,
@@ -107,7 +107,7 @@ export function createGatewaySecretsReloader(params: GatewaySecretsReloaderParam
       let transaction:
         | (SecretsReloadPublication & {
             previousSnapshot: PreparedSecretsRuntimeSnapshot;
-            previousRuntimeSourceConfig: OConfig | undefined;
+            previousRuntimeSourceConfig: AurotroneConfig | undefined;
             previousGeneration: string | undefined;
             previousRequiredGeneration: string | undefined | null;
             prepared: PreparedSecretsRuntimeSnapshot;

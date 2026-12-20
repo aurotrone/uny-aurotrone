@@ -1,13 +1,13 @@
-import type { AgentToolResult } from "o/plugin-sdk/agent-core";
-import { readBooleanParam } from "o/plugin-sdk/boolean-param";
-import type { ChannelMessageActionContext } from "o/plugin-sdk/channel-contract";
+import type { AgentToolResult } from "aurotrone/plugin-sdk/agent-core";
+import { readBooleanParam } from "aurotrone/plugin-sdk/boolean-param";
+import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
 import {
   readNonNegativeIntegerParam,
   readPositiveIntegerParam,
   readStringArrayParam,
   readStringParam,
-} from "o/plugin-sdk/param-readers";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/param-readers";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { handleDiscordAction } from "../../action-runtime-api.js";
 import { isTrustedRequesterGuildAdminAction } from "../trusted-requester-actions.js";
 import type { DiscordMessagingActionOptions } from "./runtime.messaging.shared.js";

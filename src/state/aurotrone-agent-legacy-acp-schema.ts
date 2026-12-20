@@ -1,7 +1,7 @@
 import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-connection.js";
 import { deferSqlitePostCommitPublication } from "../infra/sqlite-post-commit.js";
-import { LEGACY_ACP_MIGRATION_COLUMN_DEFINITION } from "./o-agent-db-additive-columns.js";
-import { ensureColumn, tableHasColumn } from "./o-state-db-schema-helpers.js";
+import { LEGACY_ACP_MIGRATION_COLUMN_DEFINITION } from "./aurotrone-agent-db-additive-columns.js";
+import { ensureColumn, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
 
 const provenanceSchemas = new WeakSet<EngineConnection>();
 

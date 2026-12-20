@@ -1,14 +1,14 @@
 import { note } from "../../packages/terminal-core/src/note.js";
 import { resolveStdioMcpServerLaunchConfig } from "../agents/mcp-stdio.js";
 import { isDefaultInstallIdentity } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveGatewayService, type GatewayService } from "../daemon/service.js";
 import { loadEnabledBundleLspConfig } from "../plugins/bundle-lsp.js";
 import type { PluginMetadataSnapshotScopeRunner } from "../plugins/current-plugin-metadata-snapshot.js";
 import { shouldManageGatewayService } from "./doctor-service-repair-policy.js";
 
 export async function noteBundleLspEnvPassthrough(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   workspaceDirs: readonly string[];
   env?: NodeJS.ProcessEnv;
   service?: Pick<GatewayService, "readCommand">;

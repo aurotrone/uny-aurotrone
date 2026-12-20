@@ -3,8 +3,8 @@ import path from "node:path";
 import {
   replaceManagedMarkdownBlock,
   withTrailingNewline,
-} from "o/plugin-sdk/memory-host-markdown";
-import { FsSafeError, pathExists, root as fsRoot } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/memory-host-markdown";
+import { FsSafeError, pathExists, root as fsRoot } from "aurotrone/plugin-sdk/security-runtime";
 import {
   activateMemoryWikiCompiledCacheOwner,
   invalidateMemoryWikiCompiledCache,

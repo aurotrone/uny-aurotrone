@@ -34,7 +34,7 @@ describe("archive compression with a frozen Buffer.concat", () => {
     if (!selected) {
       throw new Error("Missing unified runtime build config");
     }
-    const root = fs.realpathSync(createTempDir("o-archive-runtime-"));
+    const root = fs.realpathSync(createTempDir("aurotrone-archive-runtime-"));
     fs.writeFileSync(path.join(root, "package.json"), '{"type":"module"}');
     const buildOptions: InlineConfig = {
       ...selected,

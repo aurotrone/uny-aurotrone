@@ -204,9 +204,9 @@ async function loadFixture() {
   }
   const workspace = values.workspace;
   assert(workspace && path.isAbsolute(storePath) && path.isAbsolute(workspace));
-  const { createOTestState } = await import("../../src/test-utils/o-test-state.js");
+  const { createAurotroneTestState } = await import("../../src/test-utils/aurotrone-test-state.js");
   const { setRuntimeConfigSnapshot } = await import("../../src/config/runtime-snapshot.js");
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "attempt-history-replay",
     scenario: "minimal",
   });
@@ -223,8 +223,8 @@ async function loadFixture() {
         await import("../../src/config/sessions/session-accessor.sqlite-transcript-write.test-support.js");
       const { reconcileSessionTranscriptIndexInTransaction } =
         await import("../../src/config/sessions/session-transcript-index.js");
-      const { runOAgentWriteTransaction } =
-        await import("../../src/state/o-agent-db.js");
+      const { runAurotroneAgentWriteTransaction } =
+        await import("../../src/state/aurotrone-agent-db.js");
       await upsertSessionEntryCore(target, { sessionId, updatedAt: timestamp });
       const time = new Date(timestamp).toISOString();
       await replaceTranscriptEvents(target, [
@@ -237,7 +237,7 @@ async function loadFixture() {
           message,
         })),
       ]);
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         ({ db }) => reconcileSessionTranscriptIndexInTransaction(db, sessionId),
         { agentId: target.agentId, path: storePath },
       );

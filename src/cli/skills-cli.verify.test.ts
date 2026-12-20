@@ -65,7 +65,7 @@ describe("skills verify CLI", () => {
   beforeEach(() => {
     mocks.stdout.length = 0;
     mocks.errors.length = 0;
-    mocks.workspaceDir = tempDirs.make("o-skill-verify-cli-");
+    mocks.workspaceDir = tempDirs.make("aurotrone-skill-verify-cli-");
     mocks.verify.mockReset();
     mocks.card.mockReset();
     vi.clearAllMocks();
@@ -170,7 +170,7 @@ describe("skills verify CLI", () => {
       verification({
         provenance: {
           source: "server-resolved-github-import",
-          repo: "o/skills",
+          repo: "aurotrone/skills",
           commit: "0123456789abcdef0123456789abcdef01234567",
           path: "agentreceipt",
         },
@@ -188,7 +188,7 @@ describe("skills verify CLI", () => {
     expect(result.ok).toBe(true);
     expect(result.aurotrone).toMatchObject({
       verifiedSourceUrl:
-        "https://github.com/o/skills/tree/0123456789abcdef0123456789abcdef01234567/agentreceipt",
+        "https://github.com/aurotrone/skills/tree/0123456789abcdef0123456789abcdef01234567/agentreceipt",
     });
     expect(result.artifact).toEqual({
       sourceFingerprint: "source-without-card",

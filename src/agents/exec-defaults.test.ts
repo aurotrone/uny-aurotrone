@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as execApprovals from "../infra/exec-approvals.js";
 import { useSessionStoreTempDirs } from "../test-utils/session-state-cleanup.js";
 import {
@@ -11,9 +11,9 @@ import {
   resolveNodeExecEligibilityAsync,
 } from "./exec-defaults.js";
 
-const execStoreDirs = useSessionStoreTempDirs(afterAll, "o-required-exec-");
+const execStoreDirs = useSessionStoreTempDirs(afterAll, "aurotrone-required-exec-");
 
-function withDefaultAgent(config: OConfig): OConfig {
+function withDefaultAgent(config: AurotroneConfig): AurotroneConfig {
   return {
     ...config,
     agents: { ...config.agents, entries: { main: {} } },
@@ -23,7 +23,7 @@ function withDefaultAgent(config: OConfig): OConfig {
 function resolve(params: Parameters<typeof resolveExecDefaults>[0]) {
   return resolveExecDefaults({ sandboxAvailable: false, ...params });
 }
-function execConfig(exec: NonNullable<OConfig["tools"]>["exec"]) {
+function execConfig(exec: NonNullable<AurotroneConfig["tools"]>["exec"]) {
   return withDefaultAgent({ tools: { exec } });
 }
 function expectPolicy(
@@ -59,7 +59,7 @@ describe("resolveExecDefaults", () => {
         sandbox: "required" as const,
       };
       await replaceSessionEntry({ agentId: "main", sessionKey, storePath }, sessionEntry);
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         session: { store: storePath },
         agents: {
           ownership: "explicit",
@@ -99,7 +99,7 @@ describe("resolveExecDefaults", () => {
   });
 
   it("uses isolated sandbox policy for global exec defaults", async () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       session: { store: path.join(execStoreDirs.make(), "{agentId}", "sessions.json") },
       agents: {
         ownership: "explicit",

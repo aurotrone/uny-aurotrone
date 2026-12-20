@@ -13,14 +13,14 @@ import { renderUsage as UsageView } from "./view.tsx";
 export function UsagePage(props: { routeData?: UsageRouteData }) {
   const gateway = projectGateway(useApplication().gateway);
   return (
-    <o-usage-page>
+    <aurotrone-usage-page>
       <Show
         when={hasOperatorReadAccess(gateway.read().snapshot.hello?.auth ?? null)}
         fallback={<div class="callout">{formatMissingOperatorReadScopeMessage("usage")}</div>}
       >
         <UsagePageData routeData={props.routeData} />
       </Show>
-    </o-usage-page>
+    </aurotrone-usage-page>
   );
 }
 
@@ -46,7 +46,7 @@ export function UsagePageContent(props: { state: UsageProps; result: SessionsUsa
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-usage-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-usage-page": HTMLAttributes<HTMLElement>;
     }
   }
 }

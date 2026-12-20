@@ -1,12 +1,12 @@
 import type { SessionEvent } from "@microsoft/copilot-sdk";
-import type { AgentMessage } from "o/plugin-sdk/agent-harness-runtime";
-import { sanitizeToolResult } from "o/plugin-sdk/agent-harness-runtime";
-import type { AssistantMessage } from "o/plugin-sdk/llm";
-import { parseDateStringTimestampMs } from "o/plugin-sdk/number-runtime";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { sanitizeToolResult } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
+import { parseDateStringTimestampMs } from "aurotrone/plugin-sdk/number-runtime";
 import {
   asNonArrayRecord,
   readNonEmptyStringPreservingWhitespace as readNonEmptyString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { normalizeCopilotUsage, type CopilotUsageSnapshot } from "./usage-bridge.js";
 
 type Attachment = NonNullable<

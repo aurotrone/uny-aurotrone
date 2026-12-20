@@ -153,7 +153,7 @@ function WorkingStatus(props: WorkingProps & { branding: ThemeBranding }) {
             />
           </Show>
           <Show when={props.options.outputTokens == null && working() && !props.options.bubbleMode}>
-            <o-working-phrase
+            <aurotrone-working-phrase
               aria-hidden="true"
               prop:startMs={props.part.startedAt}
               prop:seed={props.part.key}

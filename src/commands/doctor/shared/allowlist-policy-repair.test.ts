@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { SignalAccountConfig } from "../../../config/types.signal.js";
 import { maybeRepairAllowlistPolicyAllowFrom } from "./allowlist-policy-repair.js";
 
@@ -41,7 +41,7 @@ describe("doctor allowlist-policy repair", () => {
         async (_channel: string, _env: NodeJS.ProcessEnv, accountId: string) =>
           accountId === "work" ? ["account-sender"] : [],
       );
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         channels: {
           signal: {
             dmPolicy: "allowlist",
@@ -87,7 +87,7 @@ describe("doctor allowlist-policy repair", () => {
   it("skips disabled channel and account entries", async () => {
     readChannelAllowFromStoreMock.mockResolvedValue(["alice"]);
 
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         telegram: { enabled: false, dmPolicy: "allowlist" },
         signal: { accounts: { disabled: { enabled: false, dmPolicy: "allowlist" } } },

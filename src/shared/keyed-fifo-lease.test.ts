@@ -1,9 +1,9 @@
-import { importFreshModule } from "o/plugin-sdk/test-fixtures";
+import { importFreshModule } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, expect, it } from "vitest";
 import { drainGlobalSingletonLifecycleState } from "./global-singleton.js";
 import { createKeyedFifoLeaseRegistry } from "./keyed-fifo-lease.js";
 
-const TEST_KEY = Symbol.for("o.test.keyedFifoLease");
+const TEST_KEY = Symbol.for("aurotrone.test.keyedFifoLease");
 const reserve = (...keys: string[]) => createKeyedFifoLeaseRegistry(TEST_KEY).reserve(keys)!;
 
 function watch(lease: { wait(): Promise<void> }) {

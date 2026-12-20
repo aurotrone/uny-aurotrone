@@ -31,7 +31,7 @@ suite.define(() => {
           },
           {
             role: "assistant",
-            api: "o-transcript",
+            api: "aurotrone-transcript",
             provider: "aurotrone",
             model: "delivery-mirror",
             stopReason: "stop",

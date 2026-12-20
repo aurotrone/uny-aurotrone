@@ -17,18 +17,18 @@ type WorkingProgress = {
   startedAt: number;
 };
 
-const CONTEXT_COMPACTION_CUSTOM_TYPE = "o.context-compaction";
+const CONTEXT_COMPACTION_CUSTOM_TYPE = "aurotrone.context-compaction";
 
 export function isContextCompactionMessage(message: unknown): boolean {
   const record = asRecord(message);
   return (
-    asRecord(record?.["__o"])?.kind === "compaction" ||
+    asRecord(record?.["__aurotrone"])?.kind === "compaction" ||
     (record?.role === "custom" && record.customType === CONTEXT_COMPACTION_CUSTOM_TYPE)
   );
 }
 
 export function matchesCompactionOperation(message: unknown, status: CompactionStatus): boolean {
-  const marker = asRecord(asRecord(message)?.["__o"]);
+  const marker = asRecord(asRecord(message)?.["__aurotrone"]);
   return Boolean(
     status.runId &&
     marker?.runId === status.runId &&
@@ -226,7 +226,7 @@ export function resolveWorkingProgress(
   const currentSegments = streamSegments.filter((segment) => observedSinceIdle(segment.ts));
   const toolProgress = toolMessages
     .map(asRecord)
-    .filter((message) => observedSinceIdle(message?.["__oToolStreamReceivedAt"]));
+    .filter((message) => observedSinceIdle(message?.["__aurotroneToolStreamReceivedAt"]));
   const segmentRunId = currentSegments
     .map((segment) => segment.runId)
     .findLast(
@@ -264,7 +264,7 @@ export function resolveWorkingProgress(
       .map((segment) => segment.ts),
     ...toolProgress
       .filter((message) => !explicitRunId || message?.runId === explicitRunId)
-      .map((message) => message?.["__oToolStreamReceivedAt"]),
+      .map((message) => message?.["__aurotroneToolStreamReceivedAt"]),
   ].filter((value): value is number => typeof value === "number" && Number.isFinite(value));
   const startedAt = candidates.length > 0 ? Math.min(...candidates) : Date.now();
   const key =

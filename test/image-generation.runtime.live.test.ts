@@ -1,14 +1,14 @@
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it } from "vitest";
 import { resolveDefaultAgentDir } from "../src/agents/agent-scope.js";
 import { isBillingErrorMessage } from "../src/agents/failover/classify.js";
 import { collectProviderApiKeys } from "../src/agents/live-auth-keys.js";
 import { isLiveProfileKeyModeEnabled, isLiveTestEnabled } from "../src/agents/live-test-helpers.js";
 import { resolveApiKeyForProviderCore } from "../src/agents/model-auth.js";
-import { loadConfig, type OConfig } from "../src/config/config.js";
+import { loadConfig, type AurotroneConfig } from "../src/config/config.js";
 import { DEFAULT_LIVE_IMAGE_MODELS } from "../src/image-generation/live-test-helpers.js";
 import { resolveImageGenerationModelCapabilities } from "../src/image-generation/runtime.js";
 import { isTruthyEnvValue } from "../src/infra/env.js";
@@ -146,7 +146,7 @@ function createEditReferencePng(): Buffer {
   return encodePngRgba(buf, width, height);
 }
 
-function withPluginsEnabled(cfg: OConfig): OConfig {
+function withPluginsEnabled(cfg: AurotroneConfig): AurotroneConfig {
   return {
     ...cfg,
     plugins: {

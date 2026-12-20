@@ -43,7 +43,7 @@ function expectScanFailure(message: string, calls: number) {
 beforeEach(() => spawn.mockReset());
 
 it("defers unused type classification until known imports are requested", async () => {
-  const cwd = tempDirs.make("o-lazy-type-facts-");
+  const cwd = tempDirs.make("aurotrone-lazy-type-facts-");
   const file = path.join(cwd, "source.ts");
   writeFileSync(
     file,
@@ -88,7 +88,7 @@ it("defers unused type classification until known imports are requested", async 
 });
 
 it("skips deferred type classification for unmatched source terms", async () => {
-  const cwd = tempDirs.make("o-matching-type-facts-");
+  const cwd = tempDirs.make("aurotrone-matching-type-facts-");
   const file = path.join(cwd, "source.ts");
   writeFileSync(file, 'import type { Shape } from "./types.js"; export const value: Shape = 1;');
   const strip = vi.spyOn(nodeModule, "stripTypeScriptTypes");
@@ -111,7 +111,7 @@ it("skips deferred type classification for unmatched source terms", async () => 
 });
 
 it("keeps configured runtime imports outside pending type classification", () => {
-  const cwd = tempDirs.make("o-config-type-facts-");
+  const cwd = tempDirs.make("aurotrone-config-type-facts-");
   writeFileSync(
     path.join(cwd, "vitest.config.ts"),
     'import type { Setup } from "./setup.js"; import type { Shape } from "./types.js"; export default { test: { setupFiles: ["./setup.js"] } };',
@@ -150,7 +150,7 @@ export const view = <div>{value} ·</div>;`,
         '"import type { Fake } from \'./types.js\'"; import type { Value } from "./types.js"; export const view = <div />;',
       ].map((source) => ({ source, erased: [], retained: ["./types.js"] })),
     ];
-    const cwd = tempDirs.make("o-tsx-import-facts-");
+    const cwd = tempDirs.make("aurotrone-tsx-import-facts-");
     spawn.mockImplementationOnce((command, args, options) =>
       actual.spawnSync(command, args, options),
     );
@@ -174,7 +174,7 @@ describe("test selector native crash recovery", () => {
   it.each(nativeCrashes)(
     "rescans without workers after $signal and preserves complete facts and request order",
     async (crash) => {
-      const cwd = tempDirs.make("o-source-scan-recovery-");
+      const cwd = tempDirs.make("aurotrone-source-scan-recovery-");
       writeFileSync(path.join(cwd, "first.ts"), 'import "./first.js"; const needle: number = 1;');
       writeFileSync(path.join(cwd, "last.ts"), 'import "./last.js"; const needle: number = 2;');
       const hook = path.join(cwd, "forbid-workers.mjs");

@@ -1,15 +1,15 @@
-import { bufferToBlobPart } from "o/plugin-sdk/blob-runtime";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import type { ImageGenerationResult } from "o/plugin-sdk/image-generation";
+import { bufferToBlobPart } from "aurotrone/plugin-sdk/blob-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import type { ImageGenerationResult } from "aurotrone/plugin-sdk/image-generation";
 import {
   imageSourceUploadFileName,
   parseOpenAiCompatibleImageResponse,
   resolveInlineImageJsonResponseMaxBytes,
-} from "o/plugin-sdk/image-generation";
-import { resolveGeneratedImageDownloadMaxBytes } from "o/plugin-sdk/media-generation-runtime";
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
-import { isProviderApiKeyConfiguredAsync } from "o/plugin-sdk/provider-auth";
-import { resolveApiKeyForProvider } from "o/plugin-sdk/provider-auth-runtime";
+} from "aurotrone/plugin-sdk/image-generation";
+import { resolveGeneratedImageDownloadMaxBytes } from "aurotrone/plugin-sdk/media-generation-runtime";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { isProviderApiKeyConfiguredAsync } from "aurotrone/plugin-sdk/provider-auth";
+import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
 import {
   assertOkOrThrowHttpError,
   createProviderOperationDeadline,
@@ -19,11 +19,11 @@ import {
   resolveProviderHttpRequestConfig,
   resolveProviderOperationTimeoutMs,
   sanitizeConfiguredModelProviderRequest,
-} from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/provider-http";
 import {
   normalizeOptionalLowercaseString,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { buildMicrosoftFoundryProvider } from "./provider.js";
 import { prepareFoundryRuntimeAuth } from "./runtime.js";
 import {

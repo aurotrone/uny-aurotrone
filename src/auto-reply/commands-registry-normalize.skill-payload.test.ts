@@ -14,8 +14,8 @@ describe("skill payload normalization", () => {
     const heads = [
       ["/skill demo_skill ", "/skill demo_skill "],
       ["/demo_skill ", "/demo_skill "],
-      ["/SKILL@o: demo_skill ", "/skill demo_skill "],
-      ["/demo_skill@o: ", "/demo_skill "],
+      ["/SKILL@aurotrone: demo_skill ", "/skill demo_skill "],
+      ["/demo_skill@aurotrone: ", "/demo_skill "],
       ["/skill\t \tdemo_skill\t \t", "/skill demo_skill\t \t"],
       ["/demo_skill\t \t", "/demo_skill\t \t"],
     ] as const;
@@ -50,7 +50,7 @@ describe("skill payload normalization", () => {
       ["/skill\n\n    demo_skill first", "/skill\ndemo_skill first"],
       ["/skill demo_skill\n\n    first", "/skill demo_skill\nfirst"],
       ["/demo_skill\n\n    first", "/demo_skill\nfirst"],
-      ["/skill@o: demo_skill\n\n    first", "/skill demo_skill\nfirst"],
+      ["/skill@aurotrone: demo_skill\n\n    first", "/skill demo_skill\nfirst"],
     ] as const;
     for (const [raw, expected] of cases) {
       const normalized = normalizeCommandBody(raw, { botUsername: "aurotrone" });

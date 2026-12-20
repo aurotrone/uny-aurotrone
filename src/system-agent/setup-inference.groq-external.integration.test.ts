@@ -12,14 +12,14 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import { prepareCompiledSdkHost } from "../plugins/compiled-sdk-host.test-support.js";
 import { clearLoadInstalledPluginIndexInstallRecordsCache } from "../plugins/installed-plugin-index-records.js";
 import { resetPluginLoaderTestStateForTest } from "../plugins/loader.test-fixtures.js";
 import { waitForPluginCacheRetirement } from "../plugins/plugin-cache.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { activateSetupInference } from "./setup-inference-activate.js";
 import { groqSetupSdkEntrypoints } from "./setup-inference-groq-sdk.test-support.js";
 import { createSystemAgentTestRuntime } from "./system-agent.runtime.test-support.js";
@@ -51,7 +51,7 @@ async function runGroqSetup(selectModel: false | undefined, drift: boolean) {
   const sdkHost = prepareCompiledSdkHost(groqSetupSdkEntrypoints)((prefix) =>
     tempDirs.make(prefix),
   );
-  await withOTestState(
+  await withAurotroneTestState(
     {
       label: "groq-external-setup",
       env: {
@@ -75,8 +75,8 @@ async function runGroqSetup(selectModel: false | undefined, drift: boolean) {
           type: "module",
           aurotrone: { extensions: ["./index.ts"], compat: { pluginApi: ">=2026.9.4" } },
         }),
-        "index.ts": `import { defineSingleProviderPluginEntry } from "o/plugin-sdk/provider-entry";
-import manifest from "./o.plugin.json" with { type: "json" };
+        "index.ts": `import { defineSingleProviderPluginEntry } from "aurotrone/plugin-sdk/provider-entry";
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 export default defineSingleProviderPluginEntry({
   id: "groq",
@@ -95,7 +95,7 @@ export default defineSingleProviderPluginEntry({
       }
       const hostRoot =
         sdkHost ??
-        resolveOPackageRootSync({
+        resolveAurotronePackageRootSync({
           argv1: process.argv[1],
           moduleUrl: import.meta.url,
           cwd: process.cwd(),

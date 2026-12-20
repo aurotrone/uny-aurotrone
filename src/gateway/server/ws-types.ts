@@ -6,7 +6,7 @@ import type { UserProfileIdentity } from "../../state/user-profiles.types.js";
 import type { AgentRuntimeIdentity } from "../agent-runtime-identity-token.js";
 import type { GatewayAuthPolicy } from "../auth-policy.types.js";
 import type { AuthenticatedGitHubIdentitySync } from "../github-user-identity.types.js";
-import type { OIdTunnelPrincipal } from "../o-id/tunnel-principal.js";
+import type { AurotroneIdTunnelPrincipal } from "../aurotrone-id/tunnel-principal.js";
 import type { GatewayOperatorAccessAuthority } from "../operator-access-policy.types.js";
 import type { GatewayOperatorRoleActor } from "../operator-role-actor.js";
 import type { PluginNodeCapabilityClient } from "../plugin-node-capability.js";
@@ -21,16 +21,16 @@ import type { GatewayConnectionTransport } from "./connection-transport.js";
 
 export type { GatewayWsBrowserOrigin } from "./client-identity-types.js";
 
-export const GATEWAY_WS_CONNECTION_KIND_PROPERTY = "__oConnectionKind";
-export const GATEWAY_WS_PREAUTH_BUDGET_PROPERTY = "__oPreauthBudget";
+export const GATEWAY_WS_CONNECTION_KIND_PROPERTY = "__aurotroneConnectionKind";
+export const GATEWAY_WS_PREAUTH_BUDGET_PROPERTY = "__aurotronePreauthBudget";
 type GatewayWsConnectionKind = "gateway" | "worker";
 export type GatewayIngressWebSocket = WebSocket & {
   [GATEWAY_WS_CONNECTION_KIND_PROPERTY]?: GatewayWsConnectionKind;
   [GATEWAY_WS_PREAUTH_BUDGET_PROPERTY]?: {
     release(clientIp: string | undefined): void;
   };
-  __oPreauthBudgetClaimed?: boolean;
-  __oPreauthBudgetKey?: string;
+  __aurotronePreauthBudgetClaimed?: boolean;
+  __aurotronePreauthBudgetKey?: string;
 };
 
 export type PresenceDeliverySnapshot = {
@@ -54,6 +54,7 @@ export type GatewayWsClient = PluginNodeCapabilityClient & {
   recoveryScope?: string;
   authPolicy?: GatewayAuthPolicy;
   presenceKey?: string;
+  presenceDeferred?: boolean;
   presenceSnapshot?: PresenceDeliverySnapshot;
   includeSessionMessageBodies?: boolean;
   personPresence?: { onlineSince: number; lastActivityAt?: number };
@@ -79,8 +80,8 @@ export type GatewayWsClient = PluginNodeCapabilityClient & {
     operatorDeviceScopeCeiling?: readonly string[];
     isLocalClient?: true;
     localBackendClient?: true;
-    oIdPeerKey?: string;
-    oIdPrincipal?: OIdTunnelPrincipal;
+    aurotroneIdPeerKey?: string;
+    aurotroneIdPrincipal?: AurotroneIdTunnelPrincipal;
     roleCappedScopes?: readonly string[];
     authenticatedControlUi?: true;
     controlUiAdmin?: true;

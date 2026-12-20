@@ -5,7 +5,7 @@ import {
   estimateStringChars,
   estimateTokensFromChars,
 } from "@aurotrone/normalization-core/cjk-chars";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { createNoisyPngBuffer } from "../../test/helpers/image-fixtures.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
@@ -52,7 +52,7 @@ const signedText = (text: string, phase: string, signatureId?: string) => ({
 });
 
 beforeAll(() => {
-  tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-session-fs-test-"));
+  tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-session-fs-test-"));
   storePath = path.join(tmpDir, "sessions.json");
   const image = createNoisyPngBuffer(320, 320);
   imageData = image.toString("base64");
@@ -386,7 +386,7 @@ describe("oversized transcript records", () => {
       {
         role: "user",
         content: [textBlock("[chat.history omitted: message too large]")],
-        __o: { id, truncated: true, reason: "oversized" },
+        __aurotrone: { id, truncated: true, reason: "oversized" },
       },
     ]);
     expect(JSON.stringify(rows)).not.toContain(imageData);
@@ -414,7 +414,7 @@ describe("oversized transcript records", () => {
     archiveUser([document, prefix, image(imageData), suffix]);
     const expected = { role: "user", content: [document, prefix, omittedImage(), suffix] };
     const rows = projectChatDisplayMessages(await recent());
-    expect(rows).toMatchObject([{ ...expected, __o: { id } }]);
+    expect(rows).toMatchObject([{ ...expected, __aurotrone: { id } }]);
     expect(JSON.stringify(rows)).not.toContain(imageData);
     if (name === "Anthropic source before type") {
       expect(JSON.stringify(rows)).toContain('"cache_control":{"type":"ephemeral"}');
@@ -463,7 +463,7 @@ describe("oversized transcript records", () => {
 
   test("rejects JSON-escaped transcript recovery marker collisions", async () => {
     const file = archiveUser([textBlock("__MARKER_SPOOF__"), nativeImage(imageData)]);
-    rewrite(file, '"__MARKER_SPOOF__"', '"\\u005f_o_omitted_image_0__"');
+    rewrite(file, '"__MARKER_SPOOF__"', '"\\u005f_aurotrone_omitted_image_0__"');
     await expectOversized();
   });
 

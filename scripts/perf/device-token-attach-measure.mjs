@@ -60,13 +60,13 @@ for (const side of values.mode === "compare" ? ["base", "candidate"] : ["base"])
   };
 }
 const store = await import("../../src/infra/device-pairing-store.ts");
-const state = await import("../../src/state/o-state-db.ts");
+const state = await import("../../src/state/aurotrone-state-db.ts");
 const { loadPairedDevicePairingStoreRecordReadOnly } =
   await import("../../src/infra/device-pairing-store-readonly.ts");
 const { withDevicePairingLock } = await import("../../src/infra/device-pairing-lock.ts");
 const { onWorkerRequestMetrics } = await import("../../src/infra/worker-request-diagnostics.ts");
 const { drainGlobalSingletonLifecycleState } = await import("../../src/shared/global-singleton.ts");
-const database = state.openOStateDatabase();
+const database = state.openAurotroneStateDatabase();
 const valid = { deviceId: "synthetic-paired", role: "operator", scopes: ["operator.read"] };
 const missing = { ...valid, deviceId: "synthetic-unpaired" };
 const token = {
@@ -253,6 +253,6 @@ try {
   });
 } finally {
   writeFileSync(path.join(output, "report.json"), JSON.stringify(report, null, 2));
-  await state.closeOStateDatabaseAsync();
+  await state.closeAurotroneStateDatabaseAsync();
   await drainGlobalSingletonLifecycleState();
 }

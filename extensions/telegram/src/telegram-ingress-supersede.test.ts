@@ -1,27 +1,27 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   addChannelAllowFromStoreEntry,
-  closeOStateDatabaseForTest,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+  closeAurotroneStateDatabaseForTest,
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   clearRuntimeConfigSnapshot,
   getRuntimeConfig,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { setTelegramRuntime } from "./runtime.js";
 
-let AurotroneState: OTestState | undefined;
+let openAuroState: AurotroneTestState | undefined;
 
 beforeEach(() => setTelegramRuntime(createPluginRuntimeMock()));
 
 afterEach(async () => {
   clearRuntimeConfigSnapshot();
-  closeOStateDatabaseForTest();
-  await AurotroneState?.cleanup();
-  AurotroneState = undefined;
+  closeAurotroneStateDatabaseForTest();
+  await openAuroState?.cleanup();
+  openAuroState = undefined;
 });
 import type { TelegramSpooledUpdatePayload } from "./telegram-ingress-spool.payload.js";
 import { isTelegramSpooledUpdateSenderAuthorized } from "./telegram-ingress-supersede-auth.js";
@@ -39,7 +39,7 @@ const OWNER_ID = "111";
 const STRANGER_ID = "999";
 
 function authFor(
-  telegram: NonNullable<NonNullable<OConfig["channels"]>["telegram"]>,
+  telegram: NonNullable<NonNullable<AurotroneConfig["channels"]>["telegram"]>,
 ): Parameters<typeof isTelegramSpooledUpdateSenderAuthorized>[1] {
   return { cfg: { channels: { telegram } }, accountId: "default" };
 }
@@ -124,7 +124,7 @@ describe("telegram ingress supersede policy", () => {
   const shouldSupersede = supersedeFor(auth);
 
   it("follows account runtime policy and expires prepared decisions", async () => {
-    const policy = (allowFrom: string[]): OConfig => ({
+    const policy = (allowFrom: string[]): AurotroneConfig => ({
       channels: {
         telegram: { accounts: { default: { dmPolicy: "allowlist", allowFrom } } },
       },
@@ -365,9 +365,9 @@ describe("telegram ingress supersede policy", () => {
 
   it("authorizes paired DM senders via the pairing store under dmPolicy pairing", async () => {
     const pairedId = "424242";
-    AurotroneState = await createOTestState({
+    openAuroState = await createAurotroneTestState({
       layout: "state-only",
-      prefix: "o-supersede-store-",
+      prefix: "aurotrone-supersede-store-",
     });
     await addChannelAllowFromStoreEntry({
       channel: "telegram",

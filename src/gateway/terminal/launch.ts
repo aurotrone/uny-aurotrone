@@ -9,7 +9,7 @@ import {
 } from "../../agents/agent-scope-config.js";
 import { resolveSandboxConfigForAgent } from "../../agents/sandbox/config.js";
 import { buildRemoteCommand } from "../../agents/sandbox/remote-shell-command.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveEnvironmentValue } from "../../infra/process-env.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
 import { isTerminalConfigEnabled } from "./enabled.js";
@@ -38,13 +38,13 @@ export type TerminalLaunchResolution =
 type TerminalLaunchPolicy = {
   resolve: (agentId?: string) => TerminalLaunchResolution;
   isEnabled: () => boolean;
-  prepareConfig: (config: OConfig, options: { restartPending: boolean }) => void;
+  prepareConfig: (config: AurotroneConfig, options: { restartPending: boolean }) => void;
   commitConfig: () => void;
   acceptConfig: (options: { retireRejectedRestart: boolean }) => void;
 };
 
 function resolveTerminalLaunch(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId?: string;
   configuredShell?: string;
 }): TerminalLaunchResolution {
@@ -77,11 +77,11 @@ function resolveTerminalLaunch(params: {
   return { ok: true, plan: { agentId, cwd, shell, args } };
 }
 
-export function createTerminalLaunchPolicy(initialConfig: OConfig): TerminalLaunchPolicy {
+export function createTerminalLaunchPolicy(initialConfig: AurotroneConfig): TerminalLaunchPolicy {
   let activeConfig = initialConfig;
   let hasPendingRestart = false;
-  let preparedConfig: OConfig | null = null;
-  let appliedConfigWhileRestartPending: OConfig | null = null;
+  let preparedConfig: AurotroneConfig | null = null;
+  let appliedConfigWhileRestartPending: AurotroneConfig | null = null;
   const createRestrictions = () => ({
     disabled: false,
     blockedAgents: new Map<string, TerminalLaunchBlock>(),
@@ -89,14 +89,14 @@ export function createTerminalLaunchPolicy(initialConfig: OConfig): TerminalLaun
   const restartRestrictions = createRestrictions();
   const commitRestrictions = createRestrictions();
   const committedTerminalConfig = () => appliedConfigWhileRestartPending ?? activeConfig;
-  const resolveForConfig = (config: OConfig, agentId?: string, shellConfig = config) =>
+  const resolveForConfig = (config: AurotroneConfig, agentId?: string, shellConfig = config) =>
     resolveTerminalLaunch({
       config,
       agentId,
       configuredShell: shellConfig.gateway?.terminal?.shell,
     });
   const accumulateRestrictions = (
-    config: OConfig,
+    config: AurotroneConfig,
     restrictions: ReturnType<typeof createRestrictions>,
   ) => {
     if (!isTerminalConfigEnabled(config)) {

@@ -1,14 +1,14 @@
 import { ChannelType } from "discord-api-types/v10";
-import { normalizeAccountId } from "o/plugin-sdk/account-resolution";
-import type { ActionGate } from "o/plugin-sdk/channel-actions";
-import { readStringParam, withNormalizedTimestamp } from "o/plugin-sdk/channel-actions";
-import type { ChannelMessageActionContext } from "o/plugin-sdk/channel-contract";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-resolution";
+import type { ActionGate } from "aurotrone/plugin-sdk/channel-actions";
+import { readStringParam, withNormalizedTimestamp } from "aurotrone/plugin-sdk/channel-actions";
+import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
 import type {
   DiscordAccountConfig,
   DiscordActionConfig,
-  OConfig,
-} from "o/plugin-sdk/config-contracts";
-import { resolveOpenProviderRuntimeGroupPolicy } from "o/plugin-sdk/runtime-group-policy";
+  AurotroneConfig,
+} from "aurotrone/plugin-sdk/config-contracts";
+import { resolveOpenProviderRuntimeGroupPolicy } from "aurotrone/plugin-sdk/runtime-group-policy";
 import { mergeDiscordAccountConfig, resolveDefaultDiscordAccountId } from "../accounts.js";
 import { isDiscordThreadChannelType } from "../channel-type.js";
 import { createDiscordRuntimeAccountContext } from "../client.js";
@@ -58,7 +58,7 @@ export type DiscordMessagingActionContext = {
   action: string;
   params: Record<string, unknown>;
   isActionEnabled: ActionGate<DiscordActionConfig>;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountConfig: DiscordAccountConfig;
   options?: DiscordMessagingActionOptions;
   accountId?: string;
@@ -81,7 +81,7 @@ export type DiscordMessagingActionContext = {
   }) => Promise<{ threads: unknown[]; members: unknown[] }>;
   filterGuildChannelList: <T>(params: { guildId: string; channels: T[] }) => Promise<T[]>;
   resolveReactionChannelId: () => Promise<string>;
-  withOpts: (extra?: Record<string, unknown>) => { cfg: OConfig; accountId?: string };
+  withOpts: (extra?: Record<string, unknown>) => { cfg: AurotroneConfig; accountId?: string };
   withReactionRuntimeOptions: <T extends Record<string, unknown> = Record<string, never>>(
     extra?: T,
   ) => DiscordReactOpts & T;
@@ -277,7 +277,7 @@ export function createDiscordMessagingActionContext(params: {
   action: string;
   input: Record<string, unknown>;
   isActionEnabled: ActionGate<DiscordActionConfig>;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   options?: DiscordMessagingActionOptions;
 }): DiscordMessagingActionContext {
   const accountId = readStringParam(params.input, "accountId");

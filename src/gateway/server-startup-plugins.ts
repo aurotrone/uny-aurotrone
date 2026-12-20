@@ -2,10 +2,10 @@ import { tryResolveConfiguredAgentWorkspaceDir } from "../agents/agent-scope.js"
 import { resolveDefaultAgentWorkspaceDir } from "../agents/workspace-default.js";
 import type { AmbientEnvTriggerPolicy } from "../channels/config-presence.js";
 import { validateConfiguredBindings } from "../channels/plugins/configured-binding-registry.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessageWithCode } from "../infra/errors.js";
 import { readInstallOwner } from "../infra/install-owner.js";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import { normalizeUpdateChannel } from "../infra/update-channels.js";
 import { installationRoot } from "../infra/update-immutable-install.js";
 import { seedHostUpdateSchedule } from "../infra/update-status-state.js";
@@ -50,7 +50,7 @@ type GatewayPluginBootstrapLog = {
 };
 
 export async function runGatewayPostReadyStartupMaintenance(params: {
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   getPluginRegistry: () => PluginRegistry;
   pluginMetadataSnapshot?: Pick<PluginMetadataSnapshot, "registrySource">;
   databases: readonly import("./server-startup-session-migration.js").PreparedStartupSessionDatabase[];
@@ -119,7 +119,7 @@ export async function runGatewayPostReadyStartupMaintenance(params: {
             import("../infra/update-launcher-repair.js"),
             import("../update/repair-launcher.js"),
           ]);
-        const root = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+        const root = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
         params.signal.throwIfAborted();
         if (!root) {
           return;
@@ -138,7 +138,7 @@ export async function runGatewayPostReadyStartupMaintenance(params: {
         }
         for (const { file, error } of failed) {
           params.log.warn(
-            `The aurotrone launcher ${file} still points at a removed update stage and could not be repaired: ${formatErrorMessageWithCode(error)}. Recreate it with pnpm add -g --allow-build=aurotrone o@<installed-version>.`,
+            `The aurotrone launcher ${file} still points at a removed update stage and could not be repaired: ${formatErrorMessageWithCode(error)}. Recreate it with pnpm add -g --allow-build=aurotrone aurotrone@<installed-version>.`,
           );
         }
       },
@@ -174,8 +174,8 @@ export async function runGatewayPostReadyStartupMaintenance(params: {
 }
 
 export async function prepareGatewayPluginBootstrap(params: {
-  cfgAtStart: OConfig;
-  activationSourceConfig?: OConfig;
+  cfgAtStart: AurotroneConfig;
+  activationSourceConfig?: AurotroneConfig;
   pluginMetadataSnapshot?: PluginMetadataSnapshot;
   workerProviderIds?: readonly string[];
   minimalTestGateway: boolean;
@@ -229,7 +229,7 @@ export async function prepareGatewayPluginBootstrap(params: {
         )
       : new Set<string>();
 
-  const installRoot = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+  const installRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
   const owner = await readInstallOwner(installRoot);
   seedHostUpdateSchedule(normalizeUpdateChannel(params.cfgAtStart.update?.channel), owner);
   let externallyManaged = Boolean(owner);
@@ -291,7 +291,7 @@ export async function prepareGatewayPluginBootstrap(params: {
 }
 
 export function warnUnregisteredConfiguredMemoryEmbeddingProviders(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   pluginRegistry: Partial<Pick<PluginRegistry, "embeddingProviders">>;
   log: Pick<GatewayPluginBootstrapLog, "warn">;
 }): void {
@@ -308,7 +308,7 @@ export function warnUnregisteredConfiguredMemoryEmbeddingProviders(params: {
 }
 
 async function warnConfiguredMemoryEmbeddingProviderSetup(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   pluginRegistry: PluginRegistry;
   pluginLookUpTable?: ReturnType<typeof loadPluginLookUpTable>;
   log: Pick<GatewayPluginBootstrapLog, "warn">;
@@ -363,8 +363,8 @@ async function warnConfiguredMemoryEmbeddingProviderSetup(params: {
 }
 
 export async function loadGatewayStartupPluginRuntime(params: {
-  cfg: OConfig;
-  activationSourceConfig?: OConfig;
+  cfg: AurotroneConfig;
+  activationSourceConfig?: AurotroneConfig;
   workspaceDir?: string;
   log: GatewayPluginBootstrapLog;
   baseMethods: string[];

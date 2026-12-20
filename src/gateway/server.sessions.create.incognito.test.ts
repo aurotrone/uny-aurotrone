@@ -10,9 +10,9 @@ import { memorySessionActorOwners } from "../config/sessions/session-actor-memor
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
 import { peekSystemEvents } from "../infra/system-events.js";
 import {
-  openOAgentDatabase,
-  resolveIncognitoOAgentSqlitePath,
-} from "../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  resolveIncognitoAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import {
   setupSessionCreateTestHarness,
@@ -50,7 +50,7 @@ async function createSession(params: Record<string, unknown>, ws?: WebSocket) {
 
 function durableRow(storePath: string, sessionKey: string, agentId = "main") {
   const target = resolveSqliteTargetFromSessionStorePath(storePath, { agentId });
-  const { db } = openOAgentDatabase({ agentId, path: target.path });
+  const { db } = openAurotroneAgentDatabase({ agentId, path: target.path });
   return db
     .prepare("SELECT current_session_id FROM session_nodes WHERE session_key = ?")
     .get(sessionKey);
@@ -86,7 +86,7 @@ test("sessions.create keeps incognito rows process-local through list, spawn, re
     expect(entry?.incognito).toBe(true);
     expect(entry?.parentSessionKey).toBeUndefined();
     expect(entry).not.toHaveProperty("sessionFile");
-    const incognitoPath = resolveIncognitoOAgentSqlitePath({ agentId: "main" });
+    const incognitoPath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" });
     expect(existsSync(incognitoPath)).toBe(false);
     expect(read(key)?.incognito).toBe(true);
     expect(loadCombinedSessionStoreForGatewayCore(getRuntimeConfig()).store[key]?.incognito).toBe(

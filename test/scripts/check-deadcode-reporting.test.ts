@@ -32,7 +32,7 @@ it.for([
   { wrapper: "exports", outcomes: ["success", "success", "success"] },
   { wrapper: "unused-files", outcomes: ["success", "success"] },
 ] as const)("$wrapper: $outcomes", async ({ wrapper, outcomes }, { signal }) => {
-  const root = tempDirs.make("o-deadcode-reporting-");
+  const root = tempDirs.make("aurotrone-deadcode-reporting-");
   const pnpm = path.join(root, "pnpm.mjs");
   const configs = scans.slice(0, outcomes.length).map(([, config]) => config);
   const kind = wrapper === "unused-files" ? "unused-file" : "unused-export";

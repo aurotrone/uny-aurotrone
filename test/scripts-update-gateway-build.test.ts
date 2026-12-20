@@ -59,7 +59,7 @@ const commandSuccess = (stdout = "") => ({
   noOutputTimedOut: false,
 });
 beforeEach(() => {
-  scratch = fs.mkdtempSync(path.join(os.tmpdir(), "o-update-build-"));
+  scratch = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-update-build-"));
   workdir = path.join(scratch, "checkout");
   vi.stubEnv("TMPDIR", scratch);
   const database = resolveManagedUpdateLeaseDatabasePath();
@@ -145,7 +145,7 @@ describe("source update build output transaction", () => {
       };
       await git(workdir, "init", "--initial-branch=main");
       await git(workdir, "config", "user.name", "Aurotrone Test");
-      await git(workdir, "config", "user.email", "o@example.com");
+      await git(workdir, "config", "user.email", "aurotrone@example.com");
       await git(workdir, "config", "commit.gpgsign", "false");
       writeFiles(workdir, {
         "package.json": JSON.stringify({

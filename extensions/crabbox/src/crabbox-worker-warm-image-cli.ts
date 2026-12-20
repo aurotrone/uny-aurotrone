@@ -1,4 +1,4 @@
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   crabboxWarmImageRecoveryHint,
   CRABBOX_WARM_IMAGE_WAIT_HINT,
@@ -11,7 +11,7 @@ import {
   recoverCrabboxWarmImageCapture,
 } from "./crabbox-worker-warm-image-store.js";
 
-type CliProgram = Parameters<Parameters<OPluginApi["registerCli"]>[0]>[0]["program"];
+type CliProgram = Parameters<Parameters<AurotronePluginApi["registerCli"]>[0]>[0]["program"];
 
 export function registerCrabboxWarmImageCommands(program: CliProgram, state: CrabboxState): void {
   program

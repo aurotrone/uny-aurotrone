@@ -7,7 +7,7 @@ export async function seedSidebarOwnerFilter(
   profileId: string,
   value: string,
 ) {
-  const key = `o.control.sidebarSessionOwnerFilter.v1:${controlUiBundledGatewayUrl(baseUrl)}:${encodeURIComponent(profileId)}`;
+  const key = `aurotrone.control.sidebarSessionOwnerFilter.v1:${controlUiBundledGatewayUrl(baseUrl)}:${encodeURIComponent(profileId)}`;
   await page.addInitScript(
     (entry) => {
       if (localStorage.getItem(entry.key) === null) {

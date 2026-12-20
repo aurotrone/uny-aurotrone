@@ -347,7 +347,7 @@ function ProjectCrumb(props: ChatPaneHeaderProps) {
               when={copied()}
               fallback={
                 <Show when={Boolean(props.workspaceIcon)} fallback={<Icon name="folder" />}>
-                  <o-workspace-icon
+                  <aurotrone-workspace-icon
                     prop:routeUrl={props.workspaceIcon!.routeUrl}
                     prop:authTokens={props.workspaceIcon!.authTokens}
                     prop:authReady={props.workspaceIcon!.authReady}
@@ -371,7 +371,7 @@ function ProjectCrumb(props: ChatPaneHeaderProps) {
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-workspace-icon": HTMLAttributes<HTMLElement> & {
+      "aurotrone-workspace-icon": HTMLAttributes<HTMLElement> & {
         "prop:routeUrl": string;
         "prop:authTokens": readonly string[];
         "prop:authReady": boolean;

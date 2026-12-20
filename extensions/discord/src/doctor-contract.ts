@@ -1,19 +1,19 @@
 import type {
   ChannelDoctorConfigMutation,
   ChannelDoctorLegacyConfigRule,
-} from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   isSupportedRealtimeVoiceActivationName,
   normalizeRealtimeVoiceActivationNamePrefix,
-} from "o/plugin-sdk/realtime-voice-activation";
+} from "aurotrone/plugin-sdk/realtime-voice-activation";
 import {
   asObjectRecord,
   defineChannelAliasMigration,
   hasLegacyAccountStreamingAliases,
   normalizeChannelAccounts,
   stripRetiredChannelKeys,
-} from "o/plugin-sdk/runtime-doctor-migrations";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 
 const RETIRED_TUNING_KEYS = new Set([
   "gatewayInfoTimeoutMs",
@@ -79,7 +79,7 @@ function normalizeUnsupportedRealtimeWakeNames(
 
   if (wakeNames.length === 0) {
     changes.push(
-      `Removed empty ${pathPrefix}.voice.realtime.wakeNames; unset wake names use the default agent/O fallback.`,
+      `Removed empty ${pathPrefix}.voice.realtime.wakeNames; unset wake names use the default agent/Aurotrone fallback.`,
     );
   }
   const nextRealtime = { ...realtime };
@@ -130,7 +130,7 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
 export function normalizeCompatibilityConfig({
   cfg,
 }: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): ChannelDoctorConfigMutation {
   const changes: string[] = [];
   const aliases = streamingAliasMigration.normalizeChannelConfig({ cfg, changes });
@@ -171,7 +171,7 @@ export function normalizeCompatibilityConfig({
       channels: {
         ...tuningKnobs.config.channels,
         discord: normalizedWakeNames.entry,
-      } as OConfig["channels"],
+      } as AurotroneConfig["channels"],
     },
     changes,
   };

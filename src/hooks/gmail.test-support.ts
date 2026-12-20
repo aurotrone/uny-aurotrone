@@ -2,7 +2,7 @@ import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
 import { vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 export const commandSuccess = {
   code: 0,
@@ -47,7 +47,7 @@ export function createGmailConfig(
   account = "me@example.com",
   renewEveryMinutes?: number,
   tailscale?: { mode: "off" | "serve" },
-): OConfig {
+): AurotroneConfig {
   return {
     hooks: {
       enabled: true,

@@ -5,7 +5,7 @@ import { afterAll, afterEach, expect, it, vi } from "vitest";
 import { waitForFile } from "../../test/helpers/process-wait.js";
 import { withRuntimePreload } from "../../test/helpers/runtime-preload.js";
 import { closeDefaultRetainedNativeWorkerSource } from "../infra/worker-native-lifecycle.js";
-import { loadOPluginsAsync } from "../plugins/loader.js";
+import { loadAurotronePluginsAsync } from "../plugins/loader.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   makePluginLoaderTempDir,
@@ -69,7 +69,7 @@ function recoveryFixture(id: string, body: string) {
       const cache = createPluginCache();
       caches.push(cache);
       return withPluginCache(cache, () =>
-        loadOPluginsAsync({
+        loadAurotronePluginsAsync({
           activate: false,
           config: {
             plugins: { allow: [id], load: { paths: [plugin.file] }, slots: { memory: "none" } },
@@ -105,7 +105,7 @@ import { setTimeout } from 'node:timers/promises';
 const copy = fs.promises.cp;
 let copies = 0;
 fs.promises.cp = async (...args) => {
-  if (fs.existsSync(${JSON.stringify(armed)}) && path.basename(String(args[1])).startsWith('o-plugin-build-')) {
+  if (fs.existsSync(${JSON.stringify(armed)}) && path.basename(String(args[1])).startsWith('aurotrone-plugin-build-')) {
     fs.writeFileSync(${JSON.stringify(receipt)}, JSON.stringify({ source: String(args[0]), destination: String(args[1]), pid: process.pid, copies: ++copies }));
     fs.writeFileSync(${JSON.stringify(ready)}, 'ready');
     while (!fs.existsSync(${JSON.stringify(release)})) await setTimeout(5);

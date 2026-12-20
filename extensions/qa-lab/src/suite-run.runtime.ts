@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { QaRunnerTransportArtifacts } from "o/plugin-sdk/qa-runner-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { QaRunnerTransportArtifacts } from "aurotrone/plugin-sdk/qa-runner-runtime";
 import type { QaEvidenceSummaryV3Json } from "./evidence-summary.js";
 import { remapModelRefForForcedRuntime } from "./model-selection.js";
 import { sanitizeQaProgressValue as sanitizeQaSuiteProgressValue } from "./progress-format.js";
@@ -305,7 +305,7 @@ export async function runQaFlowSuiteFromRuntime(params?: QaSuiteRunParams): Prom
                       controlUiEnabled:
                         parityParams.controlUiEnabled ?? scenarioRequiresControlUi(scenario),
                       mutateConfig: parityParams.mutateConfig,
-                      sutOCommand: parityParams.sutOCommand,
+                      sutAurotroneCommand: parityParams.sutAurotroneCommand,
                       forcedRuntime: runtime,
                       runtimeSelection: parityParams.runtimeSelection,
                       captureRuntimeParityCell: true,

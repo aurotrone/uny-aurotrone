@@ -19,7 +19,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const sha = "a".repeat(40);
 const ref = `release-publish/${sha.slice(0, 12)}-1`;
 const recoveryEnv = {
-  GITHUB_REPOSITORY: "o/o",
+  GITHUB_REPOSITORY: "aurotrone/aurotrone",
   GITHUB_RUN_ID: "30",
   GITHUB_RUN_ATTEMPT: "1",
   GITHUB_ACTOR: "octocat",
@@ -71,20 +71,20 @@ function transactions(count = 1) {
     schemaVersion: 1,
     identity: {
       version: 2,
-      repository: "o/o",
+      repository: "aurotrone/aurotrone",
       workflow: ".github/workflows/plugin-aurohub-release.yml",
       runId: "20",
       runAttempt: "1",
       ref,
       fullRef: `refs/tags/${ref}`,
       sha,
-      candidateRepository: "o/o",
+      candidateRepository: "aurotrone/aurotrone",
       candidateSha: "b".repeat(40),
       toolingRef: "main",
       toolingFullRef: "refs/heads/main",
       toolingSha: sha,
-      parentRepository: "o/o",
-      parentWorkflow: ".github/workflows/o-release-publish.yml",
+      parentRepository: "aurotrone/aurotrone",
+      parentWorkflow: ".github/workflows/aurotrone-release-publish.yml",
       parentRunId: "10",
       parentRunAttempt: "1",
     },
@@ -126,8 +126,8 @@ describe("AuroHub parent publication authorization", () => {
     const receipt = createAuroHubRecoveryApproval(recoveryEnv, noGh);
     expect(receipt).toStrictEqual({
       version: 2,
-      kind: "o-aurohub-recovery-approval",
-      repository: "o/o",
+      kind: "aurotrone-aurohub-recovery-approval",
+      repository: "aurotrone/aurotrone",
       workflow: ".github/workflows/plugin-aurohub-release.yml",
       runId: "30",
       runAttempt: "1",
@@ -185,12 +185,12 @@ describe("AuroHub parent publication authorization", () => {
     const env = { ...recoveryEnv, RECOVERED_AUROHUB_RUN_ID: "", RECOVERED_AUROHUB_RUN_ATTEMPT: "" };
     const discover = (names: string[], total = names.length) =>
       createAuroHubRecoveryApproval(env, parentArtifacts(names, total));
-    const receiptName = "o-aurohub-parent-authorization-v2-10-2-21-3";
+    const receiptName = "aurotrone-aurohub-parent-authorization-v2-10-2-21-3";
     const unrelated = [
-      "o-release-children-10-2",
-      "o-aurohub-parent-authorization-v2-10-1-20-1",
-      "o-aurohub-parent-authorization-v2-11-2-22-1",
-      "o-aurohub-transactions-21-3",
+      "aurotrone-release-children-10-2",
+      "aurotrone-aurohub-parent-authorization-v2-10-1-20-1",
+      "aurotrone-aurohub-parent-authorization-v2-11-2-22-1",
+      "aurotrone-aurohub-transactions-21-3",
     ];
     expect(discover([...unrelated, receiptName])).toMatchObject({
       authorizedChildRunId: "21",
@@ -204,13 +204,13 @@ describe("AuroHub parent publication authorization", () => {
       authorizedChildRunAttempt: "3",
     });
     expect(() => discover(unrelated)).toThrow(
-      /has no o-aurohub-parent-authorization-v2-10-2-\* receipt; pass recovered_aurohub_run_id and recovered_aurohub_run_attempt/u,
+      /has no aurotrone-aurohub-parent-authorization-v2-10-2-\* receipt; pass recovered_aurohub_run_id and recovered_aurohub_run_attempt/u,
     );
-    const rival = "o-aurohub-parent-authorization-v2-10-2-25-1";
+    const rival = "aurotrone-aurohub-parent-authorization-v2-10-2-25-1";
     expect(() => discover([receiptName, rival])).toThrow(
       new RegExp(`ambiguous receipts \\(${receiptName}, ${rival}\\)`, "u"),
     );
-    expect(() => discover(["o-aurohub-parent-authorization-v2-10-2-021-3"])).toThrow(
+    expect(() => discover(["aurotrone-aurohub-parent-authorization-v2-10-2-021-3"])).toThrow(
       /Malformed parent authorization receipt name/u,
     );
     expect(() => discover([receiptName], 2)).toThrow(
@@ -247,7 +247,7 @@ describe("AuroHub parent publication authorization", () => {
     const upload = approval.steps.find((step) => step.uses?.startsWith("actions/upload-artifact@"));
     expect(upload?.if).toBe(directRecovery);
     const artifactName =
-      "o-aurohub-recovery-approval-${{ github.run_id }}-${{ github.run_attempt }}";
+      "aurotrone-aurohub-recovery-approval-${{ github.run_id }}-${{ github.run_attempt }}";
     expect(upload?.with).toMatchObject({
       name: artifactName,
       "if-no-files-found": "error",

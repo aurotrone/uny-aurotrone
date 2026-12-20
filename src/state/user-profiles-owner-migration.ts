@@ -2,12 +2,12 @@ import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/sc
 import { executeSqliteQuerySync } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { deferSqlitePostCommitPublication } from "../infra/sqlite-post-commit.js";
-import { withExistingOStateDatabaseReadOnly } from "./o-state-db-readonly.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "./aurotrone-state-db-readonly.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "./o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "./aurotrone-state-db.js";
 import {
   publishUserProfileAliasChange,
   publishUserProfileAuthorityChange,
@@ -28,10 +28,10 @@ function ownerRepairRequired(db: EngineConnection): boolean {
 }
 
 export function repairMergedGatewayOwnerProfile(
-  options: OStateDatabaseOptions & { shouldRepair: boolean },
+  options: AurotroneStateDatabaseOptions & { shouldRepair: boolean },
 ): { repaired: boolean; changes: string[]; warnings: string[] } {
   const unchanged = { repaired: false, changes: [], warnings: [] };
-  if (!withExistingOStateDatabaseReadOnly(({ db }) => ownerRepairRequired(db), options)) {
+  if (!withExistingAurotroneStateDatabaseReadOnly(({ db }) => ownerRepairRequired(db), options)) {
     return unchanged;
   }
   if (!options.shouldRepair) {
@@ -42,7 +42,7 @@ export function repairMergedGatewayOwnerProfile(
       ],
     };
   }
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       if (!ownerRepairRequired(db)) {
         return unchanged;

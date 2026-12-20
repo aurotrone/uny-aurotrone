@@ -4,14 +4,14 @@ import { createConfigIoContext } from "../config/io.context.js";
 import { readConfigFileSnapshotFromContext } from "../config/io.snapshot.js";
 import { withTempHomeConfig } from "../config/test-helpers.js";
 import type { GatewayRemoteConfig } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveGatewayClientBootstrap } from "./client-bootstrap.js";
 
-function remoteGatewayConfig(remote?: GatewayRemoteConfig): OConfig {
+function remoteGatewayConfig(remote?: GatewayRemoteConfig): AurotroneConfig {
   return { gateway: { mode: "remote", remote: { url: "wss://remote.example/ws", ...remote } } };
 }
 
-const localConfig: OConfig = {
+const localConfig: AurotroneConfig = {
   gateway: { mode: "local", auth: { token: "configured-auth-value" } },
 };
 const shellToken = { AUROTRONE_GATEWAY_TOKEN: "shell-token-value" };

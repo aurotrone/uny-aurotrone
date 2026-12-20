@@ -42,7 +42,7 @@ export function readRegular(path) {
 }
 
 export function requireOperationOwner(pr, root, lockRef, lockOid) {
-  if (lockRef !== `refs/o/pr-operation-locks/${pr}` || !oidPattern.test(lockOid)) {
+  if (lockRef !== `refs/aurotrone/pr-operation-locks/${pr}` || !oidPattern.test(lockOid)) {
     throw new Error("Missing baseline transition operation owner.");
   }
   execFileSync("bash", [

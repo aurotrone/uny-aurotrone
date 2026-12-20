@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 type DeleteScope = Parameters<
-  typeof import("o/plugin-sdk/session-store-runtime").deleteSessionEntry
+  typeof import("aurotrone/plugin-sdk/session-store-runtime").deleteSessionEntry
 >[0];
 
 const fixture = vi.hoisted(() => ({
@@ -12,7 +12,7 @@ const fixture = vi.hoisted(() => ({
 }));
 
 // mock-isolation: Record session ownership without opening real session stores.
-vi.mock("o/plugin-sdk/session-store-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/session-store-runtime", () => ({
   resolveStorePath: () => `${process.env.AUROTRONE_STATE_DIR}/agents/main/sessions/sessions.json`,
   patchSessionEntry: async () => {},
   deleteSessionEntry: async (scope: DeleteScope) => {
@@ -22,7 +22,7 @@ vi.mock("o/plugin-sdk/session-store-runtime", () => ({
 }));
 
 // mock-isolation: Control database drain failures and ordering without live database owners.
-vi.mock("o/plugin-sdk/sqlite-runtime-testing", () => ({
+vi.mock("aurotrone/plugin-sdk/sqlite-runtime-testing", () => ({
   withSessionHistoryBudgetSweepsForTest: async <T>(run: () => Promise<T>): Promise<T> => {
     try {
       return await run();
@@ -31,15 +31,15 @@ vi.mock("o/plugin-sdk/sqlite-runtime-testing", () => ({
       await fixture.drainMaintenance();
     }
   },
-  closeOAgentDatabasesAsync: async () => {
+  closeAurotroneAgentDatabasesAsync: async () => {
     fixture.steps.push("agent-drain");
     await fixture.drainAgents();
   },
-  closeOAgentDatabasesForTest: () => fixture.steps.push("agent-reset"),
-  closeOStateDatabaseAsync: async () => fixture.steps.push("shared-drain"),
+  closeAurotroneAgentDatabasesForTest: () => fixture.steps.push("agent-reset"),
+  closeAurotroneStateDatabaseAsync: async () => fixture.steps.push("shared-drain"),
 }));
 
-vi.mock("o/plugin-sdk/plugin-state-test-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/plugin-state-test-runtime", () => ({
   resetPluginStateStoreForTests: (options?: { closeDatabase?: boolean }) => {
     fixture.steps.push(options?.closeDatabase === false ? "plugin-policy-reset" : "plugin-reset");
   },

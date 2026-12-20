@@ -36,7 +36,7 @@ let container: ReturnType<typeof createComposerContainer>;
 const asyncQuestion = (itemId: string, title: string, options: string[]) => ({
   role: "assistant",
   content: title,
-  oAsyncDelivery: { itemId, questions: [{ title, options }] },
+  aurotroneAsyncDelivery: { itemId, questions: [{ title, options }] },
 });
 const audience = asyncQuestion("audience", "Which audience?", ["Engineers", "Everyone"]);
 const chatProps = (overrides: Partial<ChatProps>) =>
@@ -62,7 +62,7 @@ const terminal = (runId: string) => ({
   runId,
   content: "Finished.",
   phase: "final_answer",
-  __o: { runTerminal: true },
+  __aurotrone: { runTerminal: true },
 });
 beforeEach(() => {
   installTranscriptDomMocks();
@@ -190,11 +190,11 @@ it("reads confirmed discard from the outbox before the next queue frame arrives"
 });
 
 it("refreshes a mounted question summary when a canonical answer appears or is replaced", async () => {
-  const question = { ...audience, __o: { id: "audience-question", seq: 1 } };
+  const question = { ...audience, __aurotrone: { id: "audience-question", seq: 1 } };
   const answer = {
     role: "user",
     content: "> Which audience?\n\nEveryone",
-    __o: { id: "audience-answer", seq: 2 },
+    __aurotrone: { id: "audience-answer", seq: 2 },
   };
   const props = chatProps({ messages: [question] });
   for (const [text, previous] of [
@@ -225,7 +225,7 @@ it.each(["discard", "consumed"] as const)(
     const question = {
       ...audience,
       runId: "question-run",
-      __o: { id: "audience-question", seq: 1 },
+      __aurotrone: { id: "audience-question", seq: 1 },
     };
     const row: ChatQueueItem = {
       ...failedAnswer("failed-answer", "New contributors"),
@@ -331,7 +331,7 @@ it.each(["discard", "consumed"] as const)(
         const answer = {
           role: "user",
           content: row.text,
-          __o: { id: "audience-answer", seq: 2, replyToId: "audience-question" },
+          __aurotrone: { id: "audience-answer", seq: 2, replyToId: "audience-question" },
         };
         for (const [index, { element, host, refresh }] of panes.entries()) {
           reduceChatSessionProjection(host, {

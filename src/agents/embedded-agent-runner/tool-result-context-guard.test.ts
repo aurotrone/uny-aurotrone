@@ -1,8 +1,8 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { Agent, type AgentMessage } from "o/plugin-sdk/agent-core";
-import { createAssistantMessageEventStream, type Message } from "o/plugin-sdk/llm";
+import { Agent, type AgentMessage } from "aurotrone/plugin-sdk/agent-core";
+import { createAssistantMessageEventStream, type Message } from "aurotrone/plugin-sdk/llm";
 import { Type } from "typebox";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { renderSolidColorPngBase64 } from "../../../test/helpers/live-image-probe.js";
@@ -48,7 +48,7 @@ import {
   makeToolResultWithDetails,
   makeGuardableAgent,
   applyGuardToContext,
-  expectOTruncation,
+  expectAurotroneTruncation,
 } from "./tool-result-context-guard.test-support.js";
 
 async function project(messages: AgentMessage[], contextWindowTokens = 1_000) {
@@ -229,7 +229,7 @@ describe("installToolResultContextGuard", () => {
     const [result] = await project([makeLegacyToolResult("legacy", "y".repeat(5_000))]);
     const text = getAllToolResultText(expectDefined(result, "legacy result"));
     expect(result).toHaveProperty("content", text);
-    expectOTruncation(text);
+    expectAurotroneTruncation(text);
   });
 });
 
@@ -518,7 +518,7 @@ describe("installContextEngineLoopHook", () => {
     const user = castAgentMessage({ ...makeUser("please answer"), idempotencyKey: "run:user" });
     const carrier = castAgentMessage({
       role: "custom",
-      customType: "o.runtime-context",
+      customType: "aurotrone.runtime-context",
       content: "turn facts",
       display: false,
       timestamp: 1,
@@ -578,7 +578,7 @@ describe("installContextEngineLoopHook", () => {
     const projection = "model-only context\n\nvisible prompt";
     const prompt = {
       ...makeUser(visible),
-      __o: { modelPromptProjection: { version: 1, text: projection } },
+      __aurotrone: { modelPromptProjection: { version: 1, text: projection } },
     };
     const transformed = await run([prompt, makeToolResult("one", "result")]);
     for (const message of [
@@ -793,7 +793,7 @@ async function nativeImageResult(count: number): Promise<AgentMessage> {
   const tool = expectDefined(
     createImageTool({
       config: { agents: { defaults: { imageMaxDimensionPx: 32 } } },
-      agentDir: join(tmpdir(), "o-native-image-context-test"),
+      agentDir: join(tmpdir(), "aurotrone-native-image-context-test"),
       modelHasVision: true,
     }),
     "native-vision image tool is available",

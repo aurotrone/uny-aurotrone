@@ -538,7 +538,7 @@ it("reports a publication during dispatch account discovery as superseded before
   const attempt = attemptWith(discovered, ["standard"]);
   const preparedModelRuntime = {
     ...attempt.preparedModelRuntime!,
-    workspaceDir: "/tmp/o-dispatch-account-discovery",
+    workspaceDir: "/tmp/aurotrone-dispatch-account-discovery",
     accountCatalog: createPreparedAccountCatalogAccess(() => current),
     isCurrent: () => current,
   } as EmbeddedRunAttemptParams["preparedModelRuntime"];

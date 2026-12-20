@@ -1,10 +1,10 @@
-import { withExistingOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
 import { projectCronRunHistoryPage, type ReadCronRunHistoryPageOptions } from "./run-history.js";
 import { readCronRunRecordsInDatabase } from "./store/run-history.kernel.js";
 
 export function readCronRunRecordsForTests(jobId?: string) {
   return (
-    withExistingOStateDatabaseReadOnly(({ db }) =>
+    withExistingAurotroneStateDatabaseReadOnly(({ db }) =>
       readCronRunRecordsInDatabase(db, jobId),
     ) ?? []
   );

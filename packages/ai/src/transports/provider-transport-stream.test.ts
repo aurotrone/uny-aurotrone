@@ -39,23 +39,23 @@ function buildModel<TApi extends Api>(api: TApi, id: string, provider: string) {
 describe("provider transport stream contracts", () => {
   it("covers the supported transport api alias matrix", () => {
     const cases: [Model, string][] = [
-      [buildModel("openai-responses", "gpt-5.4", "openai"), "o-openai-responses-transport"],
+      [buildModel("openai-responses", "gpt-5.4", "openai"), "aurotrone-openai-responses-transport"],
       [
         buildModel("openai-chatgpt-responses", "codex-mini-latest", "openai"),
-        "o-openai-chatgpt-responses-transport",
+        "aurotrone-openai-chatgpt-responses-transport",
       ],
-      [buildModel("openai-completions", "grok-4", "xai"), "o-openai-completions-transport"],
+      [buildModel("openai-completions", "grok-4", "xai"), "aurotrone-openai-completions-transport"],
       [
         buildModel("azure-openai-responses", "gpt-5.4", "azure-openai-responses"),
-        "o-azure-openai-responses-transport",
+        "aurotrone-azure-openai-responses-transport",
       ],
       [
         buildModel("anthropic-messages", "claude-sonnet-4.6", "anthropic"),
-        "o-anthropic-messages-transport",
+        "aurotrone-anthropic-messages-transport",
       ],
       [
         buildModel("google-generative-ai", "gemini-3.1-pro-preview", "google"),
-        "o-google-generative-ai-transport",
+        "aurotrone-google-generative-ai-transport",
       ],
     ];
 

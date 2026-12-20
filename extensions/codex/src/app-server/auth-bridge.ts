@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
-import { resolveDefaultAgentDir } from "o/plugin-sdk/agent-harness-registration";
+import { resolveDefaultAgentDir } from "aurotrone/plugin-sdk/agent-harness-registration";
 import {
   ensureAuthProfileStoreAsync,
   findPersistedAuthProfileCredentialAsync,
@@ -11,11 +11,11 @@ import {
   type AuthProfileCredential,
   type AuthProfileStore,
   type OAuthCredential,
-} from "o/plugin-sdk/agent-runtime";
+} from "aurotrone/plugin-sdk/agent-runtime";
 import {
   hasUsableOAuthCredential,
   resolveOpenAICodexAuthIdentity,
-} from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/provider-auth";
 import {
   CODEX_APP_SERVER_API_KEY_ENV_VARS,
   fingerprintApiKeyAuthProfileCacheKey,
@@ -156,7 +156,7 @@ export async function resolveCodexAppServerPreparedAuthProfileSnapshot(
   if (isCodexResponsesOAuthCredential(credential)) {
     return {
       inferenceAuth: "host-oauth",
-      loginParams: { type: "apiKey", apiKey: `o-local-${randomUUID()}` },
+      loginParams: { type: "apiKey", apiKey: `aurotrone-local-${randomUUID()}` },
       secretFreeCacheKey: await resolveCodexResponsesOAuthProfileFingerprint({
         profileId,
         store,

@@ -18,7 +18,7 @@ import { createPluginRuntime } from "../../plugins/runtime/index.js";
 import { createPluginRecord } from "../../plugins/status.test-helpers.js";
 import { getAsyncWorkSignal, trackAsyncWork } from "../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import { closePreparedModelRuntimeSnapshots } from "../prepared-model-runtime.lifecycle.js";
 import { waitForSessionMaintenance } from "../session-maintenance/coordinator.js";
@@ -76,8 +76,8 @@ it.for([
 ] as const)(
   "retains $mode resources through disposal without retaining write authority",
   async ({ mode, factory }, { signal }) => {
-    const state = await createOTestState({
-      prefix: "o-foreground-compaction-",
+    const state = await createAurotroneTestState({
+      prefix: "aurotrone-foreground-compaction-",
       layout: "split",
     });
     try {

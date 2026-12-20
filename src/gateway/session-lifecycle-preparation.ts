@@ -17,7 +17,7 @@ import {
 } from "../config/sessions/session-source-authority.js";
 import { sessionWorktreeSetupConsent } from "../config/sessions/session-worktree-intent.js";
 import type { InternalSessionEntry as SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import {
   captureSessionTarget,
@@ -42,14 +42,14 @@ import type { GatewaySessionStoreTarget } from "./session-utils-store.types.js";
 import { prepareSessionWorktree } from "./session-worktree-preparation.js";
 
 type PreparedLifecycleTarget = {
-  matchesCurrent(currentConfig: OConfig): boolean;
+  matchesCurrent(currentConfig: AurotroneConfig): boolean;
   bindCreation: Awaited<ReturnType<typeof prepareSessionMutationFacts>>["bindCreation"];
   release(): void | Promise<void>;
 };
 
 export function prepareGatewaySessionLifecycleTargets(params: {
-  cfg: OConfig;
-  getCurrentConfig?: () => OConfig;
+  cfg: AurotroneConfig;
+  getCurrentConfig?: () => AurotroneConfig;
   creation?: {
     ready: Promise<void>;
     assertCurrent: () => void;
@@ -173,7 +173,7 @@ export function prepareGatewaySessionLifecycleTargets(params: {
         }
       }
       return {
-        matchesCurrent(currentConfig: OConfig) {
+        matchesCurrent(currentConfig: AurotroneConfig) {
           preparedStorage?.assertCurrent();
           const current = facts.readCurrent(currentConfig).target;
           return (
@@ -510,7 +510,7 @@ export async function commitPreparedSessionWorkspace(params: {
 }
 
 export async function ensureSessionWorkspaceForPlacement(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   target: { agentId: string; canonicalKey: string; storePath: string; storeKeys: string[] };
   entry: SessionEntry;
   assertCurrent: SessionSourceAssertion;

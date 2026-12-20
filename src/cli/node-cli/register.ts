@@ -17,7 +17,7 @@ function addNodeGatewayOptions(command: Command): Command {
   return command
     .option("--host <host>", "Gateway host")
     .option("--port <port>", "Gateway port")
-    .option("--context-path <path>", "Gateway WebSocket context path (e.g. /o-gw)")
+    .option("--context-path <path>", "Gateway WebSocket context path (e.g. /aurotrone-gw)")
     .option("--tls", "Use TLS for the gateway connection")
     .option("--no-tls", "Disable TLS for the gateway connection")
     .option("--tls-fingerprint <sha256>", "Expected TLS certificate fingerprint (sha256)")
@@ -37,7 +37,7 @@ export function registerNodeCli(program: Command) {
         ["aurotrone node install", "Install the node host service."],
         ["aurotrone node start", "Start the installed node host service."],
         ["aurotrone node restart", "Restart the installed node host service."],
-      ])}\n\n${theme.muted("Docs:")} ${formatDocsLink("/cli/node", "docs.o.ai/cli/node")}\n`,
+      ])}\n\n${theme.muted("Docs:")} ${formatDocsLink("/cli/node", "docs.aurotrone.ai/cli/node")}\n`,
   );
 
   node.addCommand(
@@ -51,7 +51,7 @@ export function registerNodeCli(program: Command) {
   addNodeCommandOptions(
     node.command("join").description("Enroll this node with an Aurotrone ID invitation"),
   )
-    .argument("<link>", "o-node:// invitation link")
+    .argument("<link>", "aurotrone-node:// invitation link")
     .option("--service", "Install and run the node host as an OS service")
     .option(
       "--discovery-url <url>",
@@ -60,7 +60,7 @@ export function registerNodeCli(program: Command) {
     .option("--display-name <name>", "Override node display name")
     .action(async (link: string, opts, command: Command) => {
       try {
-        const { runNodeJoin } = await import("../../node-host/o-id-join.js");
+        const { runNodeJoin } = await import("../../node-host/aurotrone-id-join.js");
         await runNodeJoin(link, {
           service: opts.service,
           discoveryUrl: opts.discoveryUrl,

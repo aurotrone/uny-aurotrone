@@ -1,8 +1,8 @@
 import {
   DEFAULT_ACCOUNT_ID,
   resolveAccountKey,
-  type OConfig,
-} from "o/plugin-sdk/account-resolution";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/account-resolution";
 import type { WhatsAppAccountConfig } from "./account-types.js";
 
 const WHATSAPP_GROUP_SCOPE_FIELDS = ["groupPolicy", "groupAllowFrom", "groups"] as const;
@@ -11,7 +11,7 @@ type WhatsAppGroupScopeField = (typeof WHATSAPP_GROUP_SCOPE_FIELDS)[number];
 
 function resolveWhatsAppGroupScopeBasePath(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
   },
   fields: readonly WhatsAppGroupScopeField[] = WHATSAPP_GROUP_SCOPE_FIELDS,
@@ -38,7 +38,7 @@ function resolveWhatsAppGroupScopeBasePath(
 }
 
 export function resolveWhatsAppConfigPath(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   field: WhatsAppGroupScopeField;
 }): string {
@@ -46,7 +46,7 @@ export function resolveWhatsAppConfigPath(params: {
 }
 
 export function resolveWhatsAppGroupsConfigPath(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): string {
   return `${

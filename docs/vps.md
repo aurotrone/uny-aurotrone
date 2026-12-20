@@ -90,8 +90,8 @@ If packaged CLI commands feel slow on low-power VMs (or ARM hosts), use Node's
 module compile cache for individual commands, not the Gateway service:
 
 ```bash
-mkdir -p /var/tmp/o-compile-cache
-NODE_COMPILE_CACHE=/var/tmp/o-compile-cache aurotrone status
+mkdir -p /var/tmp/aurotrone-compile-cache
+NODE_COMPILE_CACHE=/var/tmp/aurotrone-compile-cache aurotrone status
 ```
 
 - `NODE_COMPILE_CACHE` improves repeated CLI command startup; the first run warms the cache. The managed Gateway's default environment keeps its main thread uncached; see the [Gateway cache policy](/gateway#module-compile-cache).
@@ -110,7 +110,7 @@ The standard `aurotrone onboard --install-daemon` path installs a systemd user
 unit; customize only host-specific startup settings with:
 
 ```bash
-systemctl --user edit o-gateway.service
+systemctl --user edit aurotrone-gateway.service
 ```
 
 ```ini
@@ -119,7 +119,7 @@ TimeoutStartSec=90
 ```
 
 If you deliberately installed a system unit instead, edit it via
-`sudo systemctl edit o-gateway.service`.
+`sudo systemctl edit aurotrone-gateway.service`.
 
 For the standard managed unit definition and its restart policy, see the [Gateway runbook](/gateway).
 

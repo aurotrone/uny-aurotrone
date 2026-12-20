@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync, SQLOutputValue } from "node:sqlite";
 import { resolveStateDir } from "../config/paths.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { chunkItems } from "../utils/chunk-items.js";
 import { readIndependentClientCredentialSource } from "./client-credential-native-bootstrap.js";
 import { resolveLegacyClientCredentialSources } from "./client-credential-paths.js";
@@ -189,7 +189,7 @@ function assertClientCredentialLegacyReady(
 
 export function assertMissingClientCredentialStoreReady(env: NodeJS.ProcessEnv): void {
   assertClientCredentialLegacyReady(null, env);
-  if (readClientCredentialFileIdentity(resolveOStateSqlitePath(env))) {
+  if (readClientCredentialFileIdentity(resolveAurotroneStateSqlitePath(env))) {
     throw notReady();
   }
 }
@@ -202,7 +202,7 @@ function prepareClientCredentialReceipt(
   knownReceipt = readClientCredentialReceipt(database),
 ) {
   let stored = knownReceipt;
-  const sharedFile = readClientCredentialFileIdentity(resolveOStateSqlitePath(env));
+  const sharedFile = readClientCredentialFileIdentity(resolveAurotroneStateSqlitePath(env));
   if (!stored && initialize && !sharedFile) {
     assertClientCredentialLegacyReady(null, env);
     const receipt = emptyClientCredentialReceipt();

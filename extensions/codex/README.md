@@ -55,4 +55,4 @@ correlated by `itemId` (the native `call_id`). Raw receipt events carry only pha
 item ID, and type, not arguments or results. An outer code-mode call remains open
 even when its child command items have completed.
 
-See the [Codex harness](https://docs.o.ai/plugins/codex-harness) and [Codex supervision](https://docs.o.ai/plugins/codex-supervision) guides.
+See the [Codex harness](https://docs.aurotrone.ai/plugins/codex-harness) and [Codex supervision](https://docs.aurotrone.ai/plugins/codex-supervision) guides.

@@ -12,7 +12,7 @@ import {
 } from "../aurohub-artifact-assertions.mjs";
 import { readPositiveIntEnv } from "../env-limits.mjs";
 import { readJson } from "../fixtures/common.mjs";
-import { assertRealPathInside, resolveHomePath } from "../o-state-paths.mjs";
+import { assertRealPathInside, resolveHomePath } from "../aurotrone-state-paths.mjs";
 import {
   readPluginInstallRecords,
   writePluginInstallIndexForE2E,
@@ -73,17 +73,17 @@ function pathsEqual(left, right) {
 
 function getInstallRecords() {
   return readPluginInstallRecords({
-    configPath: AurotroneConfigPath(),
+    configPath: openAuroConfigPath(),
     fallbackRecords: {},
   });
 }
 
-function AurotroneConfigPath() {
+function openAuroConfigPath() {
   return path.join(process.env.HOME, ".aurotrone", "aurotrone.json");
 }
 
-function readOConfig() {
-  const configPath = AurotroneConfigPath();
+function readAurotroneConfig() {
+  const configPath = openAuroConfigPath();
   if (!fs.existsSync(configPath)) {
     return {};
   }
@@ -127,7 +127,7 @@ function assertPluginRemoved(params) {
     throw new Error(`${params.pluginId} install record still present after uninstall`);
   }
 
-  const config = readOConfig();
+  const config = readAurotroneConfig();
   assertPluginUninstallConfigState(config, params.pluginId);
   if ((config.plugins?.allow || []).includes(params.pluginId)) {
     throw new Error(`${params.pluginId} allowlist entry still present after uninstall`);
@@ -624,7 +624,7 @@ function assertNpmPluginReinstalled() {
     return;
   }
   const pluginId = "demo-plugin-npm";
-  if (readOConfig().plugins?.entries?.[pluginId]?.enabled !== true) {
+  if (readAurotroneConfig().plugins?.entries?.[pluginId]?.enabled !== true) {
     throw new Error(
       "forced npm reinstall did not replace the uninstall marker with enabled config",
     );
@@ -636,17 +636,17 @@ function assertNpmPluginReinstalled() {
   }
 }
 
-function assertInvalidOExtensionsRejected() {
+function assertInvalidAurotroneExtensionsRejected() {
   const pluginId = "demo-plugin-invalid-metadata";
-  for (const expected of ["o.extensions[1]", "non-empty string"]) {
+  for (const expected of ["aurotrone.extensions[1]", "non-empty string"]) {
     assertTextFileIncludes(
-      scratchFile("plugins-invalid-o-extensions.log"),
+      scratchFile("plugins-invalid-aurotrone-extensions.log"),
       expected,
       "malformed metadata install output",
     );
   }
 
-  const list = readJson(scratchFile("plugins-invalid-o-extensions-list.json"));
+  const list = readJson(scratchFile("plugins-invalid-aurotrone-extensions-list.json"));
   if ((list.plugins || []).some((entry) => entry.id === pluginId)) {
     throw new Error(`${pluginId} listed after rejected install`);
   }
@@ -870,7 +870,7 @@ const commands = {
   "plugin-npm-retained": () => assertNpmPluginUninstalled(true),
   "plugin-npm-reinstalled": assertNpmPluginReinstalled,
   "plugin-npm-removed": () => assertNpmPluginUninstalled(false),
-  "invalid-o-extensions": assertInvalidOExtensionsRejected,
+  "invalid-aurotrone-extensions": assertInvalidAurotroneExtensionsRejected,
   "bundle-disabled": assertClaudeBundleDisabled,
   "bundle-inspect": assertClaudeBundleInspect,
   "slash-install": assertSlashInstall,

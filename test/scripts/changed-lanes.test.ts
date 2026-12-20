@@ -53,7 +53,7 @@ const templates = useAutoCleanupTempDirTracker(afterAll);
 let template: string | undefined;
 const repoRoot = process.cwd();
 const testNodeExecPath = resolveTestNodeExecPath();
-const githubActivityHelper = ".agents/skills/o-pr-maintainer/scripts/github-activity.sh";
+const githubActivityHelper = ".agents/skills/aurotrone-pr-maintainer/scripts/github-activity.sh";
 const tsxImport = pathToFileURL(createRequire(import.meta.url).resolve("tsx")).href;
 
 const sourceRatchets = [
@@ -162,7 +162,7 @@ function createGitRepo(prefix: string) {
     git(dir, ["init", "-q", "--initial-branch=main"]);
     writeRepoFile(dir, "README.md", "initial\n");
     commitAll(dir, "initial", ["-c", "maintenance.auto=false", "-c", "gc.auto=0"]);
-    const seed = templates.make("o-changed-lanes-template-");
+    const seed = templates.make("aurotrone-changed-lanes-template-");
     cpSync(dir, seed, copyOptions);
     template = seed;
   }
@@ -170,7 +170,7 @@ function createGitRepo(prefix: string) {
 }
 
 function createRootTestLintFixture() {
-  const dir = createGitRepo("o-changed-root-lint-");
+  const dir = createGitRepo("aurotrone-changed-root-lint-");
   copyOxlintConfigFixture(dir);
   for (const file of [
     "tsconfig.json",
@@ -290,7 +290,7 @@ function runChangedCheckWithRecordedCommands(
   cwd = repoRoot,
   options: { delegateCompilers?: boolean; failureCode?: number } = {},
 ) {
-  const dir = tempDirs.make("o-changed-check-order-");
+  const dir = tempDirs.make("aurotrone-changed-check-order-");
   const binDir = path.join(dir, "bin");
   const eventsPath = path.join(dir, "events.jsonl");
   const childPath = path.join(dir, "command.cjs");
@@ -387,7 +387,7 @@ describe("scripts/changed-lanes", () => {
   });
 
   it.each([false, true])("delegates unresolved refs (explicit metadata: %s)", (metadata) => {
-    const dir = createGitRepo("o-check-missing-base-");
+    const dir = createGitRepo("aurotrone-check-missing-base-");
     if (metadata) {
       writeRepoFile(dir, "node_modules/.modules.yaml", "layoutVersion: 5\n");
       writeRepoFile(dir, "node_modules/.bin/oxfmt", "#!/bin/sh\n");
@@ -501,7 +501,7 @@ describe("scripts/changed-lanes", () => {
     },
     { paths: ["extensions/courier/src/delivery-limit.ts"], deleted: true },
   ])("executes config-doc dependency selection for $paths", ({ paths, deleted }) => {
-    const cwd = tempDirs.make("o-config-doc-dependencies-");
+    const cwd = tempDirs.make("aurotrone-config-doc-dependencies-");
     git(cwd, ["init", "-q", "--initial-branch=main"]);
     for (const [file, source] of Object.entries({
       "extensions/courier/src/config-schema.ts":
@@ -559,7 +559,7 @@ describe("scripts/changed-lanes", () => {
   });
 
   it("prefers raw sync worktree paths over an implausibly broad no-merge-base diff", () => {
-    const dir = tempDirs.make("o-changed-lanes-raw-sync-");
+    const dir = tempDirs.make("aurotrone-changed-lanes-raw-sync-");
     git(dir, ["init", "-q", "--initial-branch=main"]);
     for (let index = 0; index < 250; index += 1) {
       writeFileSync(path.join(dir, `baseline-${index}.txt`), "baseline\n", "utf8");
@@ -589,7 +589,7 @@ describe("scripts/changed-lanes", () => {
   });
 
   it("compares a pending merge index with the explicit staged base through the CLI", () => {
-    const dir = createGitRepo("o-changed-staged-base-");
+    const dir = createGitRepo("aurotrone-changed-staged-base-");
     const fork = git(dir, ["rev-parse", "HEAD"]);
     writeRepoFile(dir, "docs/incoming.md", "incoming main\n");
     commitAll(dir, "incoming main");
@@ -633,7 +633,7 @@ describe("scripts/changed-lanes", () => {
   });
 
   it("classifies staged package scripts against the explicit base instead of HEAD", () => {
-    const dir = tempDirs.make("o-changed-staged-package-base-");
+    const dir = tempDirs.make("aurotrone-changed-staged-package-base-");
     git(dir, ["init", "-q", "--initial-branch=main"]);
     const writePackage = (version: string, check: string) =>
       writeRepoFile(
@@ -659,7 +659,7 @@ describe("scripts/changed-lanes", () => {
   });
 
   it("preserves renamed and type-changed paths through worktree, staged, and committed changes", () => {
-    const dir = tempDirs.make("o-changed-lanes-rename-");
+    const dir = tempDirs.make("aurotrone-changed-lanes-rename-");
     const before = "src/old name.ts";
     const after = "ui/new name.ts";
     const changedType = "src/type-changed.ts";
@@ -701,7 +701,7 @@ describe("scripts/changed-lanes", () => {
   });
 
   it("fails the changed format check on a misformatted added file and passes once formatted", () => {
-    const dir = tempDirs.make("o-changed-format-added-");
+    const dir = tempDirs.make("aurotrone-changed-format-added-");
     for (const entry of ["scripts", "node_modules"]) {
       symlinkSync(path.join(repoRoot, entry), path.join(dir, entry), "junction");
     }
@@ -749,7 +749,7 @@ describe("scripts/changed-lanes", () => {
       );
       const broken = targets[count - 1]!;
       const violation = [
-        'import { work } from "o/plugin-sdk/discovery";',
+        'import { work } from "aurotrone/plugin-sdk/discovery";',
         "export function run(ready: boolean) {",
         "  if (ready) return;",
         "  work(); fromCore(); fromUi(); fromPackage();",
@@ -819,7 +819,7 @@ describe("scripts/changed-lanes", () => {
   );
 
   it("uses the merge commit first parent instead of a stale PR payload base", () => {
-    const dir = createGitRepo("o-changed-lanes-merge-");
+    const dir = createGitRepo("aurotrone-changed-lanes-merge-");
     const staleBase = git(dir, ["rev-parse", "HEAD"]);
 
     git(dir, ["switch", "-q", "-c", "feature"]);
@@ -982,7 +982,7 @@ describe("scripts/changed-lanes", () => {
       const shimDir = expectDefined(command.env?.PATH?.split(path.delimiter)[0], "pnpm shim");
       expect(command.bin).toBe("corepack");
       expect(command.args).toEqual(["pnpm", "check:no-conflict-markers"]);
-      expect(path.basename(shimDir)).toMatch(/^o-corepack-pnpm-/u);
+      expect(path.basename(shimDir)).toMatch(/^aurotrone-corepack-pnpm-/u);
       expect(existsSync(path.join(shimDir, "pnpm"))).toBe(true);
       expect(createPnpmManagedCommand(spec, env).env?.PATH).toBe(command.env?.PATH);
       cleanupCorepackPnpmShimDir();
@@ -1014,7 +1014,7 @@ describe("scripts/changed-lanes", () => {
   });
 
   it.each([true, false])("delegates staged changed gates (has staged paths=%s)", (staged) => {
-    const dir = createGitRepo("o-check-changed-staged-delegate-");
+    const dir = createGitRepo("aurotrone-check-changed-staged-delegate-");
     const stagedPath = process.platform === "win32" ? "src/staged file.ts" : " src/staged\nfile.ts";
     if (staged) {
       writeRepoFile(dir, stagedPath, "export const staged = 1;\n");
@@ -1041,7 +1041,7 @@ describe("scripts/changed-lanes", () => {
   });
 
   it("selects consuming test graphs with CSS and docs for a deleted UI test", () => {
-    const dir = tempDirs.make("o-ui-companion-checks-");
+    const dir = tempDirs.make("aurotrone-ui-companion-checks-");
     const testPath = "ui/src/e2e/fixture.e2e.test.ts";
     const styles = ["ui/src/styles/chat/fixture-a.css", "ui/src/styles/chat/fixture-b.css"];
     const docsPath = "docs/web/control-ui/fixture.md";
@@ -1123,7 +1123,7 @@ describe("scripts/changed-lanes", () => {
   });
 
   it("classifies package dependency and live script changes through Git", () => {
-    const dir = createGitRepo("o-package-scripts-");
+    const dir = createGitRepo("aurotrone-package-scripts-");
     writeRepoFile(dir, "package.json", prettyJson({ scripts: {}, dependencies: { fixture: "1" } }));
     commitAll(dir, "package baseline");
     writeRepoFile(
@@ -1144,7 +1144,7 @@ describe("scripts/changed-lanes", () => {
 
   it("keeps release metadata commits off the full changed gate", () => {
     const result = detectChangedLanes([
-      "CHANGELOG.md2026.9.4.md",
+      "CHANGELOG/records/2026.9.4.md",
       "docs/.generated/config-baseline.sha256",
       "package.json",
     ]);
@@ -1270,7 +1270,7 @@ describe("scripts/changed-lanes", () => {
   });
 
   it("compares regular working files with the merge base, excluding path lifecycle changes", () => {
-    const dir = tempDirs.make("o-inert-paths-");
+    const dir = tempDirs.make("aurotrone-inert-paths-");
     git(dir, ["init", "-q"]);
     for (const file of ["kept.ts", "renamed.ts", "deleted.ts", "linked.ts"]) {
       writeRepoFile(dir, file, "// old\nexport const x = 1;\n");
@@ -1335,7 +1335,7 @@ describe("scripts/changed-lanes", () => {
       ["scripts/lib/bundled-runtime-sidecar-paths.json"],
       [["runtime-sidecars:check"], ["test:serial", "src/plugins/bundled-plugin-metadata.test.ts"]],
     ],
-    [["src/state/o-agent-schema.sql"], [["sqlite:sessions-schema:check"]]],
+    [["src/state/aurotrone-agent-schema.sql"], [["sqlite:sessions-schema:check"]]],
     [
       ["scripts/swift-build-cache-metadata.py"],
       [["test:serial", "test/scripts/swift-build-cache-metadata.test.ts"], ["test:macos:ci"]],
@@ -1356,7 +1356,7 @@ describe("scripts/changed-lanes", () => {
   it.skipIf(process.platform === "win32")(
     "rejects an unrecorded staged environment name even when the working tree no longer contains it",
     () => {
-      const dir = createGitRepo("o-changed-env-budget-");
+      const dir = createGitRepo("aurotrone-changed-env-budget-");
       const file = "src/runtime.ts";
       writeRepoFile(dir, "config/env-var-count-budget.txt", "0\n");
       writeRepoFile(dir, file, "export const value = 0;\n");

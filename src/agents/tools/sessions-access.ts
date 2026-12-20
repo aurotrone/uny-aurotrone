@@ -4,7 +4,7 @@ import { normalizeOptionalString } from "@aurotrone/normalization-core/string-co
 import { recordExecutionDecisionWork } from "../../audit/execution-decision-work.js";
 import { SESSION_LIFECYCLE_CHANGED_ERROR_REASON } from "../../config/sessions/lifecycle.js";
 import { resolveCanonicalMainSessionKey } from "../../config/sessions/main-session-key.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isGatewayClientRequestError } from "../../gateway/call.js";
 import {
   createSessionVisibilityDecisionChecker,
@@ -220,7 +220,7 @@ type SessionToolAccessParams = {
   visibility: SessionToolsVisibility;
   a2aPolicy: AgentToAgentPolicy;
   creatorReads?: SessionCreatorReads;
-  readConfig?: () => OConfig;
+  readConfig?: () => AurotroneConfig;
   sandboxed?: boolean;
   callGateway?: AgentToolGatewayRequestCaller;
 };
@@ -439,7 +439,7 @@ async function resolveSessionAccess(
 }
 
 export function resolveSandboxedSessionToolContext(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentSessionKey?: string;
   requesterAgentId?: string;
   sandboxed?: boolean;

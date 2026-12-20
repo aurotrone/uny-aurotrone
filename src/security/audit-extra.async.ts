@@ -9,7 +9,7 @@ import {
 import { normalizeStringEntries } from "@aurotrone/normalization-core/string-normalization";
 import { resolveAuthProfileDatabaseFilePaths } from "../agents/auth-profiles/sqlite.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { OConfig, ConfigFileSnapshot } from "../config/config.js";
+import type { AurotroneConfig, ConfigFileSnapshot } from "../config/config.js";
 import { collectIncludePathsRecursive } from "../config/includes-scan.js";
 import { resolveOAuthDir } from "../config/paths.js";
 import { runExec } from "../process/exec.js";
@@ -169,7 +169,7 @@ export async function collectSandboxBrowserHashLabelFindings(params?: {
   };
   const containers = await readSandboxBrowserDocker(
     probeOptions,
-    ["ps", "-a", "--filter", "label=o.sandboxBrowser=1", "--format", "{{.Names}}"],
+    ["ps", "-a", "--filter", "label=aurotrone.sandboxBrowser=1", "--format", "{{.Names}}"],
     readDockerOutputLines,
   );
   if (!containers || containers.length === 0) {
@@ -189,7 +189,7 @@ export async function collectSandboxBrowserHashLabelFindings(params?: {
       [
         "inspect",
         "-f",
-        '{{ index .Config.Labels "o.configHash" }}\t{{ index .Config.Labels "o.browserConfigEpoch" }}',
+        '{{ index .Config.Labels "aurotrone.configHash" }}\t{{ index .Config.Labels "aurotrone.browserConfigEpoch" }}',
         containerName,
       ],
       (stdout) => {
@@ -251,7 +251,7 @@ export async function collectSandboxBrowserHashLabelFindings(params?: {
       title: "Sandbox browser container hash epoch is stale",
       detail:
         `Containers: ${staleEpoch.join(", ")}. ` +
-        `Expected o.browserConfigEpoch=${browserHashEpoch}.`,
+        `Expected aurotrone.browserConfigEpoch=${browserHashEpoch}.`,
       remediation: `${formatCliCommand("aurotrone sandbox recreate --browser --all")} (add --force to skip prompt).`,
     });
   }
@@ -369,7 +369,7 @@ export async function hasWritableDarwinAcl(directory: string): Promise<boolean> 
 }
 
 export async function collectStateDeepFilesystemFindings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   stateDir: string;
   platform?: NodeJS.Platform;

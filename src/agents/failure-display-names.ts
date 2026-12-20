@@ -4,7 +4,7 @@ import {
   resolveMergedModelProviderConfig,
 } from "../config/model-provider-config.js";
 import { runtimeConfigPublication } from "../config/runtime-config-publication.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   findSnapshotModelDisplayNameRuntime,
   getCurrentPluginMetadataSnapshotRuntime,
@@ -12,7 +12,7 @@ import {
 import { resolveAuthoredProviderDisplayName } from "./provider-display-name.js";
 
 export function resolveFailureDisplayNames(params: {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   provider?: string;
   model?: string;
 }): { provider?: string; model?: string } {

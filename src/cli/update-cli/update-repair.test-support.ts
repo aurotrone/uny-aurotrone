@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { readConfigFileSnapshot } from "../../config/config.js";
 import { defaultRuntime } from "../../runtime.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import type { PostCorePluginUpdateResult } from "./update-command-plugins-internals.js";
 
 const mocks = vi.hoisted(() => ({
@@ -45,7 +45,7 @@ export async function createRepairState(
   env: Record<string, string | undefined> = {},
 ) {
   vi.clearAllMocks();
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label,
     env: { AUROTRONE_UPDATE_RUN_ID: undefined, ...env },
   });

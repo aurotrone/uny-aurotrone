@@ -170,7 +170,7 @@ it.each([false, true])(
     const entry = (id: string, seq: number, message: Record<string, unknown>) => ({
       timestamp: seq * 1_000,
       ...message,
-      __o: { id, seq, runId: "long-run" },
+      __aurotrone: { id, seq, runId: "long-run" },
     });
     const longMessages = [
       entry("question", 1, { role: "user", content: "Inspect the workspace" }),
@@ -295,7 +295,7 @@ async function renderTallTranscript(name: string, messages: unknown[]) {
   return container;
 }
 
-const run = (runId: string) => ({ __o: { runId } });
+const run = (runId: string) => ({ __aurotrone: { runId } });
 
 it("shows every run's reply below completed work when completions arrive without user input", async () => {
   const container = await renderTallTranscript("work-runs", [

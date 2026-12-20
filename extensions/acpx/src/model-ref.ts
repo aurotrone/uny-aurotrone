@@ -1,7 +1,7 @@
 import {
   isRequestedModelUnsupportedError,
   type AcpxRuntime as BaseAcpxRuntime,
-} from "@aurotrone/acpx-cli/runtime";
+} from "acpx/runtime";
 import type { AcpRuntime } from "../runtime-api.js";
 
 type DelegateEnsureInput = Parameters<BaseAcpxRuntime["ensureSession"]>[0];
@@ -15,7 +15,7 @@ export function withAcpxSessionOptions(input: EnsureInput): DelegateEnsureInput 
   return { ...rest, ...(sessionOptions ? { sessionOptions } : {}) };
 }
 
-export async function withOModelRef<T>(
+export async function withAurotroneModelRef<T>(
   requested: string,
   apply: (model: string) => Promise<T>,
 ): Promise<T> {
@@ -46,7 +46,7 @@ export async function ensureSessionWithModelRef(
   const requested = input.model?.trim();
   try {
     return requested
-      ? await withOModelRef(requested, ensure)
+      ? await withAurotroneModelRef(requested, ensure)
       : await ensureSession(withAcpxSessionOptions(input));
   } catch (error) {
     if (

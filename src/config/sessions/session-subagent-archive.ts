@@ -1,6 +1,6 @@
 import { listChatRunningSessions } from "../../agents/bash-process-registry.js";
 import { isSubagentSessionKey, parseAgentSessionKey } from "../../sessions/session-key-utils.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import { patchSessionEntryCore } from "./session-accessor.sqlite-entry.js";
 import type { SessionEntrySummary } from "./session-accessor.types.js";
 import { listSessionChildEntriesReadOnly } from "./session-entry-children-read.js";
@@ -112,7 +112,7 @@ async function archiveSubagentEntries(scope: ArchiveScope, children: readonly Ar
 }
 
 export async function archiveSubagentDescendants(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   root: { agentId: string; sessionKey: string };
 }): Promise<void> {
   const { cfg, root } = params;
@@ -153,7 +153,7 @@ export async function archiveSubagentDescendants(params: {
 }
 
 export async function reconcileSubagentArchivePage(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   store: SessionStoreTarget;
   afterSessionKey?: string;
   env?: NodeJS.ProcessEnv;

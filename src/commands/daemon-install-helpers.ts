@@ -3,7 +3,7 @@ import { formatCliCommand } from "../cli/command-format.js";
 import { resolveConfigWidePluginManifestRegistry } from "../config/io.plugin-metadata.js";
 import { collectEnvSecretRefIds, resolveConfigSecretRef } from "../config/resolution-facts.js";
 import { collectDurableServiceEnvVarSources } from "../config/state-dir-dotenv.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { resolveSecretInputRef, type SecretRef } from "../config/types.secrets.js";
 import { resolveGatewayLaunchAgentLabel } from "../daemon/constants.js";
 import { resolveLaunchAgentLabel } from "../daemon/launchd-label.js";
@@ -14,7 +14,7 @@ import { resolveGatewayStateDir, resolveGatewayTaskScriptPath } from "../daemon/
 import {
   AUROTRONE_WRAPPER_ENV_KEY,
   resolveGatewayProgramArguments,
-  resolveOWrapperPath,
+  resolveAurotroneWrapperPath,
 } from "../daemon/program-args.js";
 import { buildServiceEnvironment } from "../daemon/service-env.js";
 import { summarizeGatewayServiceLayout } from "../daemon/service-layout.js";
@@ -89,7 +89,7 @@ function collectAuthProfileSecretRefs(authStore: AuthProfileStore | undefined): 
   });
 }
 
-function* configSecretRefsForService(config: OConfig) {
+function* configSecretRefsForService(config: AurotroneConfig) {
   for (const target of discoverConfigSecretTargets(config)) {
     if (!target.entry.includeInPlan) {
       continue;
@@ -165,7 +165,7 @@ function omitEnvironmentEntriesShadowedBy(
 
 async function buildGatewayInstallEnvironment(params: {
   env: Record<string, string | undefined>;
-  config?: OConfig;
+  config?: AurotroneConfig;
   authStore?: AuthProfileStore;
   warn?: DaemonInstallWarnFn;
   serviceEnvironment: Record<string, string | undefined>;
@@ -596,7 +596,7 @@ export async function buildGatewayInstallPlan(params: {
   wrapperPath?: string;
   platform?: NodeJS.Platform;
   warn?: DaemonInstallWarnFn;
-  config?: OConfig;
+  config?: AurotroneConfig;
   authStore?: AuthProfileStore;
   existingEnvironmentValueSources?: Record<
     string,
@@ -632,7 +632,7 @@ export async function buildGatewayInstallPlan(params: {
   }
   const wrapperPath = wrapperPointsAtGeneratedScript
     ? undefined
-    : await resolveOWrapperPath(wrapperInput);
+    : await resolveAurotroneWrapperPath(wrapperInput);
   const { devMode, runtime, runtimePath, cliEntrypoint, durableCliReplacement } =
     await resolveDaemonInstallPlanInputs({
       ...params,

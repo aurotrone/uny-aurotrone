@@ -27,8 +27,8 @@ export async function measureRepeatedSessionReaders({
   const { readSessionTranscriptAccountingAsync } =
     await import("../../src/gateway/session-transcript-readers.js");
   const { setRuntimeConfigSnapshot } = await import("../../src/config/config.js");
-  const { closeOAgentDatabasesAsync } = await import("../../src/state/o-agent-db.js");
-  const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+  const { closeAurotroneAgentDatabasesAsync } = await import("../../src/state/aurotrone-agent-db.js");
+  const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
   const { drainGlobalSingletonLifecycleState } =
     await import("../../src/shared/global-singleton.js");
   setRuntimeConfigSnapshot({});
@@ -280,8 +280,8 @@ export async function measureRepeatedSessionReaders({
     for (const claim of admitted.toReversed()) {
       await claim.release();
     }
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     await drainGlobalSingletonLifecycleState();
   }
 }

@@ -104,7 +104,7 @@ the serving release, or unknown, needs confirmation or `--yes`, with or without
 update and its `--dry-run` stop before any change.
 
 <Note>
-In Nix mode (`AUROTRONE_NIX_MODE=1`), mutating `aurotrone update` runs are disabled. Update the Nix source or flake input instead; for nix-o, use the [Quick Start](https://github.com/o/nix-o#quick-start). `aurotrone update status` and `aurotrone update --dry-run` still work.
+In Nix mode (`AUROTRONE_NIX_MODE=1`), mutating `aurotrone update` runs are disabled. Update the Nix source or flake input instead; for nix-aurotrone, use the [Quick Start](https://github.com/aurotrone/nix-aurotrone#quick-start). `aurotrone update status` and `aurotrone update --dry-run` still work.
 </Note>
 
 <Warning>
@@ -131,7 +131,7 @@ next action in `run.origin.nextAction`. With `--json`, a fresh profile prints th
 guidance to stderr and creates no database.
 
 For a global npm install, Aurotrone can print a manual alternative:
-`npm i -g o@<target> --allow-scripts=aurotrone`, then
+`npm i -g aurotrone@<target> --allow-scripts=aurotrone`, then
 `aurotrone doctor --fix`, then `aurotrone gateway restart`. Follow the
 [manual update procedure](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun).
 If an older updater cannot find a known npm prefix, run
@@ -170,7 +170,7 @@ the state directory. If both are unsafe, fix the named directory with `chmod +t`
 update warns and continues; run `aurotrone security audit`. Update checks inherit
 the service's heap controls from its command and `NODE_OPTIONS`.
 
-**Linux systemd.** An O-managed systemd Gateway backs up and migrates
+**Linux systemd.** An Aurotrone-managed systemd Gateway backs up and migrates
 older databases during activation, including after an OS image update or an
 `ExecStart` drop-in that selects a new build. If activation refuses state, stop
 the service and run `aurotrone doctor --fix`.
@@ -184,7 +184,7 @@ the service and run `aurotrone doctor --fix`.
 | `gateway-ownership-unverified`              | A recorded Gateway owns the state. Stop it and retry.                                                                                                                                                                                                                                                                                                                       |
 | `gateway-maintenance-busy`                  | Maintenance is active. Wait, or stop the holder.                                                                                                                                                                                                                                                                                                                            |
 | `database-schema-preflight`                 | State is incompatible with the target, or config was invalid on the 2026.9.4 updater. Inspect `lastRun.origin.nextAction` and `lastRun.target` in `aurotrone update status --json`.                                                                                                                                                                                          |
-| `database-engine-preflight`                 | A PostgreSQL store, but the target lacks `postgres` in `o.databaseEngines`. Reverse-port to SQLite first or stay on the current version.                                                                                                                                                                                                                             |
+| `database-engine-preflight`                 | A PostgreSQL store, but the target lacks `postgres` in `aurotrone.databaseEngines`. Reverse-port to SQLite first or stay on the current version.                                                                                                                                                                                                                             |
 | `plugins.load.paths: plugin path not found` | Older updaters only. Restore the custom plugin directory or remove its path.                                                                                                                                                                                                                                                                                                |
 
 Update admission repairs orphan `task_delivery_state` rows with the
@@ -243,7 +243,7 @@ to read history from the running Gateway.
 | `owedSteps`                                   | [Owed steps](/cli/update/how-updates-run#owed-steps) with `id`, `runId`, and `reason`. Absent when nothing is owed.                                                                                                                            |
 | `migrationWarnings`, `migrationWarningsError` | Unfinished plugin data or settings upgrades and their repair commands. Run `aurotrone doctor --fix` after direct Git or package-manager upgrades.                                                                                               |
 | `historicalMigrationNotices`                  | `Past session import` notices for skipped legacy entries.                                                                                                                                                                                      |
-| `packageReleases`                             | Active and retained [release directories](/cli/update/how-updates-run#release-directories-on-o-owned-prefixes). Text status lists the selected directory as `Release directory` when the launcher row already shows the active release. |
+| `packageReleases`                             | Active and retained [release directories](/cli/update/how-updates-run#release-directories-on-aurotrone-owned-prefixes). Text status lists the selected directory as `Release directory` when the launcher row already shows the active release. |
 | `lastGatewayInstallationReplacement`          | The last shutdown that recorded an installation replacement. Historical, not a health verdict.                                                                                                                                                 |
 | `update.git.preferredTarget`                  | Clean stable or beta checkouts: `channel`, `tag`, and exact `sha` the updater would select. Absent means unknown.                                                                                                                              |
 | `update.git.artifacts`                        | `ready: true` with `version` and `buildId` when the built runtime verifies; `ready: false` when it fails (run `aurotrone update`). Absent means unknown.                                                                                        |
@@ -412,10 +412,10 @@ Release metadata in the candidate's `package.json`:
 
 | Field                                 | Meaning                                                                             |
 | ------------------------------------- | ----------------------------------------------------------------------------------- |
-| `o.updateAdmissionProtocol: 1` | Supports `update admit`.                                                            |
-| `o.updatePreflightProtocol: 1` | Supports `update preflight`.                                                        |
-| `o.databaseEngines`            | Supported engines, for example `["sqlite", "postgres"]`. Absent means `["sqlite"]`. |
-| `o.postgresFamilies`           | Supported PostgreSQL families.                                                      |
+| `aurotrone.updateAdmissionProtocol: 1` | Supports `update admit`.                                                            |
+| `aurotrone.updatePreflightProtocol: 1` | Supports `update preflight`.                                                        |
+| `aurotrone.databaseEngines`            | Supported engines, for example `["sqlite", "postgres"]`. Absent means `["sqlite"]`. |
+| `aurotrone.postgresFamilies`           | Supported PostgreSQL families.                                                      |
 
 `aurotrone update admit` is hidden. The supervisor passes `--context <absolute-path>`.
 It prints one JSON document with `protocol`, `verdict` (`admit` or `refuse`),
@@ -464,10 +464,10 @@ and the installation are on different filesystems (often an explicit `TMPDIR`);
 the warning and `linkFallback` count report it.
 
 **Fix now:** `host-owned-plugin-link` means a dependency symlink reaches
-O-owned files. Keep the source files and recovery backups. Ask the plugin
-maintainer to use `o/plugin-sdk/*` imports or a packaged dependency. If
+Aurotrone-owned files. Keep the source files and recovery backups. Ask the plugin
+maintainer to use `aurotrone/plugin-sdk/*` imports or a packaged dependency. If
 the link is unexpected, run `aurotrone triage` with the same profile and account.
-For a historical `.o.package-backup-*` link, move only an inactive backup
+For a historical `.aurotrone.package-backup-*` link, move only an inactive backup
 link out of the global module directory, keeping its target.
 
 ## Gateway recovery verification failures
@@ -562,16 +562,16 @@ checkout root:
 
 ```sh
 pnpm install --frozen-lockfile
-node scripts/package-o-for-docker.mjs --allow-unreleased-changelog \
-  --output-dir "$HOME/o-local-update" --output-name o.tgz
+node scripts/package-aurotrone-for-docker.mjs --allow-unreleased-changelog \
+  --output-dir "$HOME/aurotrone-local-update" --output-name aurotrone.tgz
 ```
 
 The helper bundles the workspace dependency `@aurotrone/ai`. Don't use plain
 `npm pack`: a `workspace:*` dependency won't resolve outside the workspace.
 
 ```sh
-cd "$HOME/o-local-update"
-aurotrone update --tag ./o.tgz
+cd "$HOME/aurotrone-local-update"
+aurotrone update --tag ./aurotrone.tgz
 ```
 
 ## Automation and SSH
@@ -600,8 +600,8 @@ an older updater's first hop. Use these workarounds:
 | Symptom                                                                                                                                                                | Fix                                                                                                                                                                   |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Refuses before staging with a database integrity error (2026.9.4).                                                                                                     | Install the release manually and run `aurotrone doctor --fix`.                                                                                                         |
-| Fails at `updater-runtime-retention`, or takes minutes on a busy disk (up to 2026.10.7 and 2026.10.10 betas).                                                          | Let it finish. For a retained `.o.package-backup-*` link (2026.9.6), move that inactive link outside the global module directory.                              |
-| `Package rollback verification entry limit exceeded` or `Package rollback verification byte limit exceeded`, or a candidate over 50,000 entries (2026.9.8 or earlier). | Use the [manual package update](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun), for example `npm i -g o@latest`.                         |
+| Fails at `updater-runtime-retention`, or takes minutes on a busy disk (up to 2026.10.7 and 2026.10.10 betas).                                                          | Let it finish. For a retained `.aurotrone.package-backup-*` link (2026.9.6), move that inactive link outside the global module directory.                              |
+| `Package rollback verification entry limit exceeded` or `Package rollback verification byte limit exceeded`, or a candidate over 50,000 entries (2026.9.8 or earlier). | Use the [manual package update](/install/updating/update-methods#alternative-manual-npm-pnpm-or-bun), for example `npm i -g aurotrone@latest`.                         |
 | `Plugin entry changed after snapshot inventory`, `Cannot privately copy plugin dependency`, or `plugin-target-unavailable` before staging.                             | Use the [manual update method](/install/updating/update-methods), then run `aurotrone update repair`.                                                                  |
 | Snapshot does not fit the system temp filesystem (2026.9.3, 2026.9.4).                                                                                                 | `TMPDIR=/var/tmp aurotrone update --yes`.                                                                                                                              |
 | Checks exceed the 2026.9.4 five-minute rehearsal, even with `--timeout 900`.                                                                                           | Use the [installer path](/install/updating#alternative-re-run-the-installer).                                                                                         |
@@ -609,7 +609,7 @@ an older updater's first hop. Use these workarounds:
 | An unrelated Git remote fails the fetch.                                                                                                                               | Set `remote.<name>.skipFetchAll=true` for that command, or use the manual method.                                                                                     |
 | `already-current` with `runtime-verification-failed` on a checkout.                                                                                                    | Stop the Gateway, rebuild the checkout, start it, then retry.                                                                                                         |
 | Exits with `ERR_MODULE_NOT_FOUND` after a dev-build update.                                                                                                            | Check `aurotrone update status` with the new CLI to see the real outcome.                                                                                              |
-| `SERVICE_DEFINITION_SEALED` at `validating` for a systemd user unit or drop-in that another account owns or that sits on a read-only mount (2026.12.4 to 2026.12.15).  | Install the release manually, for example `npm i -g o@latest`, and restart the Gateway. Later updates leave the default profile's sealed definition unchanged. |
+| `SERVICE_DEFINITION_SEALED` at `validating` for a systemd user unit or drop-in that another account owns or that sits on a read-only mount (2026.12.4 to 2026.12.15).  | Install the release manually, for example `npm i -g aurotrone@latest`, and restart the Gateway. Later updates leave the default profile's sealed definition unchanged. |
 | Service-less Linux update refused (2026.8.2).                                                                                                                          | Confirm no Gateway runs, then use `aurotrone update --no-restart`.                                                                                                     |
 | `device identity required` during drain.                                                                                                                               | Wait for the drain deadline; later updates are not affected.                                                                                                          |
 | A stale running row (2026.9.2).                                                                                                                                        | Upgrade, then run `aurotrone update repair`. See [Stale update history](/install/updating#stale-update-history).                                                       |

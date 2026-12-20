@@ -24,7 +24,7 @@ const packageJson = JSON.parse(
 ) as AcpxPackageManifest;
 
 const pluginJson = JSON.parse(
-  fs.readFileSync(new URL("../o.plugin.json", import.meta.url), "utf8"),
+  fs.readFileSync(new URL("../aurotrone.plugin.json", import.meta.url), "utf8"),
 ) as AcpxPluginManifest;
 
 describe("acpx package manifest", () => {
@@ -61,12 +61,12 @@ describe("acpx package manifest", () => {
       {
         disposition: "regenerable",
         scope: "state",
-        relativePath: "@aurotrone/acpx-cli/codex-home/tmp/arg0",
+        relativePath: "acpx/codex-home/tmp/arg0",
       },
       {
         disposition: "regenerable",
         scope: "state",
-        relativePath: "@aurotrone/acpx-cli/codex-home/.tmp/plugins",
+        relativePath: "acpx/codex-home/.tmp/plugins",
       },
     ]);
   });

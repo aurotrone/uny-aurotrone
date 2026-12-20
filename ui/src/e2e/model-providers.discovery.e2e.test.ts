@@ -98,7 +98,7 @@ suite.define(() => {
       const discover = page.locator("[data-models-login-discover]");
       await discover.click();
       const error = /Couldn’t complete the request/u;
-      const toast = page.locator("o-toast-host .app-toast").filter({ hasText: error });
+      const toast = page.locator("aurotrone-toast-host .app-toast").filter({ hasText: error });
       await expect.poll(() => toast.count()).toBe(1);
       expect(await page.locator(".callout.danger").filter({ hasText: error }).count()).toBe(0);
       expect(await page.getByRole("dialog", { name: "Available models" }).count()).toBe(0);
@@ -142,7 +142,7 @@ suite.define(() => {
         const started = await gateway.waitForRequest(startMethod);
         const input = page.locator('input[name="wizard-text"]');
         await input.fill("Draft account");
-        const embedded = await page.locator("o-model-setup-page").elementHandle();
+        const embedded = await page.locator("aurotrone-model-setup-page").elementHandle();
         const nextCount = (await gateway.getRequests(rpc.next)).length;
         if (loseAccess) {
           await gateway.setOperatorScopes(["operator.read"]);

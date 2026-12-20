@@ -1,13 +1,13 @@
-import type { OConfig, TelegramAccountConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig, TelegramAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   resolveMarkdownTableMode,
   type MarkdownTableMode,
-} from "o/plugin-sdk/markdown-table-runtime";
+} from "aurotrone/plugin-sdk/markdown-table-runtime";
 import { mergeTelegramAccountConfig } from "./account-config.js";
 import { resolveDefaultTelegramAccountId } from "./accounts.js";
 
 export type TelegramRichMessagesParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   accountConfig?: Pick<TelegramAccountConfig, "richMessages">;
   htmlTextMode?: boolean;

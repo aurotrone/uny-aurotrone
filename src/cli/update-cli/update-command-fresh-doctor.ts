@@ -1,7 +1,7 @@
 import os from "node:os";
 import { collectNestedErrorCandidates } from "@aurotrone/normalization-core/error-coercion";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { resolveOCliInvocation } from "../../../cli-invocation.mjs";
+import { resolveAurotroneCliInvocation } from "../../../cli-invocation.mjs";
 import {
   isUpdateDoctorInspectionReportMode,
   UPDATE_DEFER_CONFIGURED_PLUGIN_INSTALL_REPAIR_ENV,
@@ -10,7 +10,7 @@ import {
 } from "../../commands/doctor/shared/update-phase.js";
 import { readConfigFileSnapshot } from "../../config/config.js";
 import { resolveConfigPath, resolveStateDir } from "../../config/paths.js";
-import type { ConfigFileSnapshot } from "../../config/types.o.js";
+import type { ConfigFileSnapshot } from "../../config/types.aurotrone.js";
 import { resolveGatewayInstallEntrypoint } from "../../daemon/gateway-entrypoint.js";
 import {
   formatDeferredPluginMigration,
@@ -108,7 +108,7 @@ export async function withPrePluginUpdateDoctorEnv<T>(run: () => Promise<T>): Pr
 }
 
 const servesOlderUpdater = () =>
-  Reflect.get(globalThis, Symbol.for("o.updateCompat.olderUpdater")) === true;
+  Reflect.get(globalThis, Symbol.for("aurotrone.updateCompat.olderUpdater")) === true;
 
 export async function runUpdateFinalizationDoctorInFreshProcess(params: {
   phase: "pre-plugin" | "post-plugin";
@@ -253,7 +253,7 @@ export async function runUpdateFinalizationDoctorInFreshProcess(params: {
       ) {
         args.push("--full-integrity-check");
       }
-      const invocation = resolveOCliInvocation({
+      const invocation = resolveAurotroneCliInvocation({
         execPath: params.nodeRunner ?? resolveNodeRunner(),
         entryPath,
         execArgv: [],

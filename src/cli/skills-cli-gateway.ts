@@ -11,7 +11,7 @@ import {
 } from "../agents/agent-scope.js";
 import { captureRuntimeConfigAsyncReader } from "../config/config.js";
 import { resolveGatewayPort } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeAgentIdSelectorStrict } from "../routing/session-key.js";
 import { canFallbackToImplicitLocalGateway } from "./gateway-rpc.js";
 
@@ -21,7 +21,7 @@ const GATEWAY_SKILLS_MUTATION_TIMEOUT_MS = 30_000;
 
 type ResolveSkillsWorkspaceOptions = {
   agentId?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   useSystemAgent?: boolean;
 };
 

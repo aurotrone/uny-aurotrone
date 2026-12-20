@@ -12,7 +12,7 @@ import {
 import { sqliteWorkerPreloadEnv } from "../../infra/sqlite-worker-preload.test-support.js";
 import { AsyncWorkScope } from "../../shared/async-work-scope.js";
 import { withEnvAsync } from "../../test-utils/env.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { coreGatewayHandlers } from "./core-handlers.js";
 import { invokeUsage, usageMessage, writeUsage } from "./usage.test-support.js";
 
@@ -68,7 +68,7 @@ if (parentPort) {
 }
 
 it("refreshes registered usage.cost without decoding unchanged date partitions", () =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const config = {};
     setRuntimeConfigSnapshot(config);
     const preload = state.path("observe-usage-decode.cjs");
@@ -144,7 +144,7 @@ it.each([
 ])(
   "counts each event on its civil date across repeated midnight in $timeZone",
   ({ timeZone, prior, repeated, instants }) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const config = {};
       setRuntimeConfigSnapshot(config);
       const session = { agentId: "main", sessionKey: "agent:main:midnight", sessionId: "midnight" };

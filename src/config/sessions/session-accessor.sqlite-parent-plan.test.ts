@@ -1,9 +1,9 @@
 import path from "node:path";
 import { afterAll, expect, it } from "vitest";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import {
   estimateParentForkPromptTokens,
@@ -47,7 +47,7 @@ const pending = assistant("pending", "first", {
   provider: "aurotrone",
   model: "automation-result",
   excludeFromContext: true,
-  oModelPlacement: "pending",
+  aurotroneModelPlacement: "pending",
   content: "background result body",
   usage: { input: 999999, output: 1 },
 });
@@ -55,7 +55,7 @@ const placement = {
   type: "custom",
   id: "placement",
   parentId: "pending",
-  customType: "o.background-result-placement",
+  customType: "aurotrone.background-result-placement",
   data: { afterEntryId: "first", resultEntryIds: ["pending"] },
   extra: "projection bytes",
 };
@@ -104,7 +104,7 @@ const fixtures = {
       type: "custom_message",
       id: "override",
       parentId: "first",
-      customType: "o.system-update",
+      customType: "aurotrone.system-update",
       content: "old override",
       display: true,
       details: { kind: "prompt-update" },
@@ -113,7 +113,7 @@ const fixtures = {
       type: "custom",
       id: "restart",
       parentId: "override",
-      customType: "o.system-prompt",
+      customType: "aurotrone.system-prompt",
       data: { restart: true },
     },
     {
@@ -241,8 +241,8 @@ it.each(Object.entries(fixtures))(
   (name, events) => {
     const storePath = path.join(dirs.make(), name + ".sqlite");
     const options = { agentId: "main", path: storePath };
-    const database = openOAgentDatabase(options);
-    runOAgentWriteTransaction(() => {
+    const database = openAurotroneAgentDatabase(options);
+    runAurotroneAgentWriteTransaction(() => {
       appendTranscriptEventsInTransaction(
         database,
         { ...options, sessionKey: "agent:main:parent", sessionId: "parent" },
@@ -282,13 +282,13 @@ it.each(Object.entries(fixtures))(
 
 it("rolls back a streamed child header when hydration fails", () => {
   const options = { agentId: "main", path: path.join(dirs.make(), "rollback.sqlite") };
-  const database = openOAgentDatabase(options);
+  const database = openAurotroneAgentDatabase(options);
   const scope = { ...options, sessionKey: "agent:main:parent", sessionId: "parent" };
-  runOAgentWriteTransaction(() => {
+  runAurotroneAgentWriteTransaction(() => {
     appendTranscriptEventsInTransaction(database, scope, [header, assistant("body", null)]);
   }, options);
   expect(() =>
-    runOAgentWriteTransaction(() => {
+    runAurotroneAgentWriteTransaction(() => {
       const source = planSqliteParentForkSource(database, "parent");
       if (!source) {
         throw new Error("missing source");

@@ -1,30 +1,30 @@
-import { isIrohEndpointKey } from "../../../packages/o-id-protocol/src/index.js";
-import type { OIdAuthority } from "./authority.js";
+import { isIrohEndpointKey } from "../../../packages/aurotrone-id-protocol/src/index.js";
+import type { AurotroneIdAuthority } from "./authority.js";
 import {
   auroOriginOfRecord,
-  setOIdAuroOriginResolver,
-  setOIdLinkOriginResolver,
+  setAurotroneIdAuroOriginResolver,
+  setAurotroneIdLinkOriginResolver,
 } from "./auro-origin.js";
-import { setOIdOwnerAccountResolver } from "./owner-account.js";
+import { setAurotroneIdOwnerAccountResolver } from "./owner-account.js";
 import type { PublishOutcome } from "./publisher.js";
-import type { OIdStatus } from "./service-status.js";
+import type { AurotroneIdStatus } from "./service-status.js";
 import {
   type ScheduledOwnerLookup,
-  setOIdTunnelPrincipalLookup,
-  setOIdMemberAccountLookup,
-  setOIdNodeDescriptionLookup,
-  setOIdTunnelActivityRecorder,
-  setOIdTunnelPrincipalResolver,
+  setAurotroneIdTunnelPrincipalLookup,
+  setAurotroneIdMemberAccountLookup,
+  setAurotroneIdNodeDescriptionLookup,
+  setAurotroneIdTunnelActivityRecorder,
+  setAurotroneIdTunnelPrincipalResolver,
 } from "./tunnel-principal.js";
 
 const LINK_REFUSALS = new Set(["binding_superseded", "keys_missing", "key_mismatch"]);
 
 export function createTunnelPrincipalPublisher(params: {
-  authority: () => Promise<OIdAuthority>;
-  current: () => OIdAuthority | undefined;
+  authority: () => Promise<AurotroneIdAuthority>;
+  current: () => AurotroneIdAuthority | undefined;
   enabled: () => boolean;
   scheduledOwner: ScheduledOwnerLookup;
-  status: () => OIdStatus;
+  status: () => AurotroneIdStatus;
   warn: (message: string) => void;
 }) {
   let linkRefused = false;
@@ -50,7 +50,7 @@ export function createTunnelPrincipalPublisher(params: {
       if (!params.enabled()) {
         return;
       }
-      setOIdMemberAccountLookup(
+      setAurotroneIdMemberAccountLookup(
         (accountId) =>
           params.enabled() &&
           (Object.hasOwn(params.current()?.current()?.authority?.members ?? {}, accountId) ||
@@ -61,7 +61,7 @@ export function createTunnelPrincipalPublisher(params: {
                 (s) => s.member && s.registration.accountId === accountId,
               ) === true),
       );
-      setOIdTunnelPrincipalResolver(async (peerKey) => {
+      setAurotroneIdTunnelPrincipalResolver(async (peerKey) => {
         const owner = await params.authority();
         if (!params.enabled()) {
           return undefined;
@@ -71,12 +71,12 @@ export function createTunnelPrincipalPublisher(params: {
           void owner
             .recordSeen(peerKey)
             .catch((error: unknown) =>
-              params.warn(`o-id: could not record device activity: ${String(error)}`),
+              params.warn(`aurotrone-id: could not record device activity: ${String(error)}`),
             );
         }
         return principal;
       });
-      setOIdTunnelPrincipalLookup(
+      setAurotroneIdTunnelPrincipalLookup(
         (peerKey) => (params.enabled() ? params.current()?.currentPeer(peerKey) : undefined),
         async () => {
           if (params.enabled()) {
@@ -85,7 +85,7 @@ export function createTunnelPrincipalPublisher(params: {
         },
         params.scheduledOwner,
       );
-      setOIdNodeDescriptionLookup((peerKey) =>
+      setAurotroneIdNodeDescriptionLookup((peerKey) =>
         params.enabled() && isIrohEndpointKey(peerKey)
           ? (params
               .current()
@@ -94,20 +94,20 @@ export function createTunnelPrincipalPublisher(params: {
             params.current()?.current()?.authority?.nodes[peerKey]?.description)
           : undefined,
       );
-      setOIdTunnelActivityRecorder((peerKey) => {
+      setAurotroneIdTunnelActivityRecorder((peerKey) => {
         if (params.enabled()) {
           void params
             .current()
             ?.recordSeen(peerKey)
             .catch((error: unknown) =>
-              params.warn(`o-id: could not record device activity: ${String(error)}`),
+              params.warn(`aurotrone-id: could not record device activity: ${String(error)}`),
             );
         }
       });
-      setOIdAuroOriginResolver(() =>
+      setAurotroneIdAuroOriginResolver(() =>
         params.enabled() ? auroOriginOfRecord(params.current()?.current()) : undefined,
       );
-      setOIdLinkOriginResolver(() => {
+      setAurotroneIdLinkOriginResolver(() => {
         const record = params.current()?.current();
         return params.enabled() &&
           serving() &&
@@ -116,7 +116,7 @@ export function createTunnelPrincipalPublisher(params: {
           ? auroOriginOfRecord(record)
           : undefined;
       });
-      setOIdOwnerAccountResolver(() =>
+      setAurotroneIdOwnerAccountResolver(() =>
         params.enabled()
           ? (params.current()?.current()?.client_trust?.publicBinding?.accountId ??
             params.current()?.current()?.discovery.owner_account_id ??
@@ -125,14 +125,14 @@ export function createTunnelPrincipalPublisher(params: {
       );
     },
     stop(): void {
-      setOIdMemberAccountLookup(undefined);
-      setOIdNodeDescriptionLookup(undefined);
-      setOIdTunnelActivityRecorder(undefined);
-      setOIdTunnelPrincipalResolver(undefined);
-      setOIdTunnelPrincipalLookup(undefined);
-      setOIdAuroOriginResolver(undefined);
-      setOIdLinkOriginResolver(undefined);
-      setOIdOwnerAccountResolver(undefined);
+      setAurotroneIdMemberAccountLookup(undefined);
+      setAurotroneIdNodeDescriptionLookup(undefined);
+      setAurotroneIdTunnelActivityRecorder(undefined);
+      setAurotroneIdTunnelPrincipalResolver(undefined);
+      setAurotroneIdTunnelPrincipalLookup(undefined);
+      setAurotroneIdAuroOriginResolver(undefined);
+      setAurotroneIdLinkOriginResolver(undefined);
+      setAurotroneIdOwnerAccountResolver(undefined);
     },
   };
 }

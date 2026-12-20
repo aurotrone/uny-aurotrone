@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -37,7 +37,7 @@ struct ChromeExtensionSetupTests {
             plan: AppLaunchRuntimePlan(arguments: ["Aurotrone"]),
             profile: AppProfile(environment: [:]),
             center: center)
-        center.post(name: .oCLIInstalled, object: nil)
+        center.post(name: .aurotroneCLIInstalled, object: nil)
         _ = try await setup.run(action: .inspect) { true }
         #expect(actions == [.inspect])
     }
@@ -79,7 +79,7 @@ struct ChromeExtensionSetupTests {
         release?.resume()
         #expect(try await initial.value == self.prepared)
         #expect(calls == 1)
-        center.post(name: .oCLIInstalled, object: nil)
+        center.post(name: .aurotroneCLIInstalled, object: nil)
         let manual = Task { try await setup.run(action: .install) { true } }
         await iterator.next()
         await iterator.next()
@@ -97,7 +97,7 @@ struct ChromeExtensionSetupTests {
         defer { setup.stop() }
         let center = NotificationCenter()
         setup.start(plan: AppLaunchRuntimePlan(arguments: ["Aurotrone", "--elevation-host"]), center: center)
-        center.post(name: .oCLIInstalled, object: nil)
+        center.post(name: .aurotroneCLIInstalled, object: nil)
         // A manual operation drains the same queue, proving neither startup nor the notification enqueued work.
         #expect(try await setup.run(action: .install) { true } == self.prepared)
         #expect(calls == 1)
@@ -208,7 +208,7 @@ struct ChromeExtensionSetupTests {
             plan: AppLaunchRuntimePlan(arguments: ["Aurotrone"]),
             profile: AppProfile(environment: ["AUROTRONE_PROFILE": "fixture"]),
             center: center)
-        center.post(name: .oCLIInstalled, object: nil)
+        center.post(name: .aurotroneCLIInstalled, object: nil)
         #expect(try await setup.run(action: .install) { true } == self.prepared)
         #expect(calls == 1)
     }

@@ -10,16 +10,16 @@ import {
   prepareTranscriptPayload,
   transcriptEventJsonSql,
 } from "../src/config/sessions/transcript-payload.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../src/state/o-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../src/state/aurotrone-agent-db-contract.js";
 import {
-  openOAgentDatabase,
-  closeOAgentDatabasesForTest,
-} from "../src/state/o-agent-db.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../src/state/o-state-db-contract.js";
+  openAurotroneAgentDatabase,
+  closeAurotroneAgentDatabasesForTest,
+} from "../src/state/aurotrone-agent-db.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../src/state/aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../src/state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../src/state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../src/test-utils/native-sqlite.js";
 import { parseStrictIntegerOption } from "./lib/dev-tooling-safety.ts";
 import {
@@ -395,7 +395,7 @@ function seedAgentDatabase(db: DatabaseSync, count: number, agentIndex: number):
         JSON.stringify(
           isCatalog
             ? {
-                generatedBy: "o-plugin-model-catalog-v1",
+                generatedBy: "aurotrone-plugin-model-catalog-v1",
                 models: [{ id: `model-${i}`, name: `Benchmark model ${i}` }],
                 pluginId: `plugin-${i}`,
               }
@@ -715,17 +715,17 @@ function main(): void {
   const { options } = cli;
   const config = applyScale(PROFILES[options.profile]);
   const stateDir =
-    options.stateDir ?? fs.mkdtempSync(path.join(os.tmpdir(), "o-sqlite-perf-"));
+    options.stateDir ?? fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-sqlite-perf-"));
   const env = { AUROTRONE_STATE_DIR: stateDir };
   const started = nowMs();
   try {
-    const stateDatabase = openOStateDatabase({ env });
+    const stateDatabase = openAurotroneStateDatabase({ env });
     const stateDb = stateDatabase.db;
     if (!(stateDb instanceof DatabaseSync)) {
       throw new Error("SQLite state benchmark requires a SQLite state database");
     }
     const agentDatabases = Array.from({ length: config.agentCount }, (_, index) => {
-      const database = openOAgentDatabase({ agentId: `perf-agent-${index}`, env });
+      const database = openAurotroneAgentDatabase({ agentId: `perf-agent-${index}`, env });
       return { path: database.path, db: requireNativeSqliteDatabase(database.db) };
     });
 
@@ -816,8 +816,8 @@ function main(): void {
       console.log(`SQLITE_PERF_ARTIFACT=${report.paths.artifact}`);
     }
   } finally {
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
     if (!options.stateDir) {
       fs.rmSync(stateDir, { recursive: true, force: true });
     }

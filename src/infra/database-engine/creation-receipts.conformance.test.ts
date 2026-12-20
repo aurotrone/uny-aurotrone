@@ -5,9 +5,9 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { readSessionCreationReceiptInWorker } from "../../config/sessions/session-creation-receipt-read.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
 
@@ -15,7 +15,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL session creation receipts", (
   useMixedAgentPair("sqlite", "postgres");
   it("reopens the exact creation receipt and rolls back a competing row in its worker", async () => {
     const { path: storePath } = withEngineStoreAdmission(() =>
-      openOAgentDatabase({ agentId: "main" }),
+      openAurotroneAgentDatabase({ agentId: "main" }),
     );
     const scope = { agentId: "main", storePath };
     const operation = {
@@ -38,7 +38,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL session creation receipts", (
       );
     const key = "agent:main:postgres-original";
     expect(await create(key)).toMatchObject({ ok: true });
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     expect(
       await readSessionCreationReceiptInWorker(scope, operation.digest, () => {}),
     ).toMatchObject({

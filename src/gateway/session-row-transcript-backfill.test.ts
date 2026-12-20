@@ -20,15 +20,15 @@ import {
   resetGatewayWorkAdmission,
 } from "../process/gateway-work-admission.js";
 import { recordGatewaySessionRunFailure } from "../sessions/session-run-error.js";
-import { withOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  getOAgentDatabaseIfOpen,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
-import { runOAgentWorkerWrite } from "../state/o-agent-write-admission.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  getAurotroneAgentDatabaseIfOpen,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWorkerWrite } from "../state/aurotrone-agent-write-admission.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { terminalAssistantMessage } from "./session-row-terminal-message.test-support.js";
 import {
   backfillSessionRowTranscriptFields,
@@ -65,19 +65,19 @@ function sessionDatabaseOptions(params: BackfillParams) {
 async function withColdStore(params: BackfillParams, read: () => Promise<void>) {
   const options = sessionDatabaseOptions(params);
   await waitForSessionTranscriptIndexReconcile(options);
-  await closeOAgentDatabaseByPathAsync(options.path, options.agentId);
-  expect(getOAgentDatabaseIfOpen(options) === undefined).toBe(true);
+  await closeAurotroneAgentDatabaseByPathAsync(options.path, options.agentId);
+  expect(getAurotroneAgentDatabaseIfOpen(options) === undefined).toBe(true);
   try {
     await read();
-    expect(getOAgentDatabaseIfOpen(options) === undefined).toBe(true);
+    expect(getAurotroneAgentDatabaseIfOpen(options) === undefined).toBe(true);
   } finally {
     await waitForSessionTranscriptIndexReconcile(options);
-    await closeOAgentDatabaseByPathAsync(options.path, options.agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(options.path, options.agentId);
   }
 }
 
 function clearPreview(params: BackfillParams) {
-  runOAgentWriteTransaction(({ db }) => {
+  runAurotroneAgentWriteTransaction(({ db }) => {
     db.prepare(
       "UPDATE session_windows SET row_transcript_json = NULL, row_transcript_updated_at = NULL WHERE session_id = ?",
     ).run(params.sessionId);
@@ -85,7 +85,7 @@ function clearPreview(params: BackfillParams) {
 }
 
 function backfillInDatabase(params: BackfillParams) {
-  return runOAgentWriteTransaction(
+  return runAurotroneAgentWriteTransaction(
     (database) => backfillSessionRowTranscriptFieldsInDatabase(database, params),
     sessionDatabaseOptions(params),
   );
@@ -99,7 +99,7 @@ async function withSession(
   ],
   entry: Partial<InternalSessionEntry> = {},
 ) {
-  await withOTestState({ label: "session-row-backfill" }, async (state) => {
+  await withAurotroneTestState({ label: "session-row-backfill" }, async (state) => {
     setRuntimeConfigSnapshot({});
     const params = {
       agentId: "main",
@@ -137,11 +137,11 @@ describe("session row transcript backfill", () => {
           const options = sessionDatabaseOptions(params);
           clearPreview(params);
           const gate = createEnteredGate();
-          const held = runOAgentWorkerWrite(options, gate.wait);
+          const held = runAurotroneAgentWorkerWrite(options, gate.wait);
           await gate.entered;
           const activity = readVisibleSessionActivityAt(params);
-          const later = runOAgentWorkerWrite(options, async () =>
-            withOAgentDatabaseReadOnly(
+          const later = runAurotroneAgentWorkerWrite(options, async () =>
+            withAurotroneAgentDatabaseReadOnly(
               ({ db }) =>
                 db
                   .prepare(
@@ -272,7 +272,7 @@ describe("session row transcript backfill", () => {
           {
             message: {
               ...terminalAssistantMessage(quoted, "fixture"),
-              __o: { runId: "failed-run" },
+              __aurotrone: { runId: "failed-run" },
             },
           },
         ],
@@ -398,7 +398,7 @@ describe("session row transcript backfill", () => {
             transcript: true,
           }).rows[0];
         const fields = expectDefined(backfillInDatabase(params), "seeded transcript fields");
-        runOAgentWriteTransaction(({ db }) => {
+        runAurotroneAgentWriteTransaction(({ db }) => {
           db.prepare("UPDATE session_windows SET row_transcript_json = ? WHERE session_id = ?").run(
             JSON.stringify({
               ...fields,
@@ -518,7 +518,7 @@ describe("session row transcript backfill", () => {
           const options = sessionDatabaseOptions(params);
           if (storage === "unavailable") {
             await waitForSessionTranscriptIndexReconcile(options);
-            openOAgentDatabase(options)
+            openAurotroneAgentDatabase(options)
               .db.prepare(
                 "UPDATE session_transcript_index_state SET needs_rebuild = 1 WHERE session_id = ?",
               )
@@ -558,7 +558,7 @@ describe("session row transcript backfill", () => {
               if (storage === "unavailable") {
                 expect(isSessionTranscriptIndexReconcileRunning(options)).toBe(false);
                 expect(
-                  withOAgentDatabaseReadOnly(
+                  withAurotroneAgentDatabaseReadOnly(
                     ({ db }) =>
                       db
                         .prepare(
@@ -585,7 +585,7 @@ describe("session row transcript backfill", () => {
             content: preview,
             ...(mediaRewrite || silentRewrite
               ? {
-                  oDisplayContent: [
+                  aurotroneDisplayContent: [
                     {
                       type: "image",
                       url: "/api/chat/media/outgoing/proof.png",
@@ -598,7 +598,7 @@ describe("session row transcript backfill", () => {
             provider: "unit-test",
             model: alias ? "same" : "fallback",
             stopReason: "stop",
-            __o: { runId: "terminal-run" },
+            __aurotrone: { runId: "terminal-run" },
           },
         ],
         {
@@ -618,7 +618,7 @@ describe("session row transcript backfill", () => {
       async (params) => {
         const options = sessionDatabaseOptions(params);
         const read = () =>
-          runOAgentWriteTransaction((database) => {
+          runAurotroneAgentWriteTransaction((database) => {
             const changes = database.db.prepare("SELECT total_changes() AS count");
             const before = changes.get()?.count;
             const fields = backfillSessionRowTranscriptFieldsInDatabase(database, params);
@@ -626,7 +626,7 @@ describe("session row transcript backfill", () => {
             return changes.get()?.count !== before;
           }, options);
         expect(read()).toBe(false);
-        runOAgentWriteTransaction(({ db }) => {
+        runAurotroneAgentWriteTransaction(({ db }) => {
           db.prepare(
             "UPDATE session_windows SET row_transcript_json = json_set(row_transcript_json, '$.indexedSeq', -1, '$.lastAssistantMessage.timestamp', 42) WHERE session_id = ?",
           ).run(params.sessionId);
@@ -701,7 +701,7 @@ describe("session row transcript backfill", () => {
           sessionKeys: [params.sessionKey],
           transcript: true,
         }).rows[0];
-      const transcriptMtimeMs = runOAgentWriteTransaction(({ db }) => {
+      const transcriptMtimeMs = runAurotroneAgentWriteTransaction(({ db }) => {
         db.prepare(
           "UPDATE session_windows SET row_transcript_json = NULL, row_transcript_updated_at = NULL WHERE session_id = ?",
         ).run(params.sessionId);
@@ -742,7 +742,7 @@ describe("session row transcript backfill", () => {
         },
       ]);
       expect(
-        openOAgentDatabase(options)
+        openAurotroneAgentDatabase(options)
           .db.prepare("SELECT transcript_updated_at FROM session_windows WHERE session_id = ?")
           .get(params.sessionId),
       ).toEqual({ transcript_updated_at: transcriptMtimeMs + 1 });
@@ -762,7 +762,7 @@ describe("session row transcript backfill", () => {
         const options = sessionDatabaseOptions(params);
         clearPreview(params);
         await expect(readVisibleSessionActivityAt(params)).resolves.toBe(100);
-        runOAgentWriteTransaction(({ db }) => {
+        runAurotroneAgentWriteTransaction(({ db }) => {
           db.prepare(
             "UPDATE session_windows SET updated_at = 1, transcript_updated_at = 1, row_transcript_updated_at = 1, row_transcript_json = json_remove(row_transcript_json, '$.previewRevision') WHERE session_id = ?",
           ).run(params.sessionId);
@@ -788,7 +788,7 @@ describe("session row transcript backfill", () => {
             },
           });
           expect(
-            withOAgentDatabaseReadOnly(
+            withAurotroneAgentDatabaseReadOnly(
               ({ db }) =>
                 db.prepare("SELECT session_id FROM session_transcript_cold_archives").all(),
               options,

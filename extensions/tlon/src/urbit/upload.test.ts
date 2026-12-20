@@ -1,10 +1,10 @@
-import { MAX_IMAGE_BYTES, readRemoteMediaBuffer } from "o/plugin-sdk/media-runtime";
+import { MAX_IMAGE_BYTES, readRemoteMediaBuffer } from "aurotrone/plugin-sdk/media-runtime";
 import { expect, it, vi, beforeEach } from "vitest";
 import { uploadFile } from "../tlon-api.js";
 import { uploadImageFromUrl } from "./upload.js";
 
-vi.mock("o/plugin-sdk/media-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/media-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-runtime")>()),
   MAX_IMAGE_BYTES: 6 * 1024 * 1024,
   readRemoteMediaBuffer: vi.fn(),
 }));

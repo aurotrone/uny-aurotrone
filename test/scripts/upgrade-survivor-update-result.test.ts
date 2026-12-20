@@ -53,7 +53,7 @@ it.skipIf(process.platform === "win32").each<[string, SchemaOverrides]>([
   };
   const root = tempDirs.make("survivor-resolved-schema-");
   mkdirSync(join(root, "state"));
-  const database = new DatabaseSync(join(root, "state", "o.sqlite"));
+  const database = new DatabaseSync(join(root, "state", "aurotrone.sqlite"));
   database.exec(`PRAGMA user_version = ${actual}`);
   database.close();
   const candidate = join(root, "candidate.tgz");
@@ -102,7 +102,7 @@ assert_survival
       root,
       scenario,
       kind,
-      kind === "tarball" ? candidate : "o@2026.9.3",
+      kind === "tarball" ? candidate : "aurotrone@2026.9.3",
       baseline,
     ],
     {
@@ -229,7 +229,7 @@ it.each<{
           targets: [{ url: "ws://127.0.0.1:18789", connect: { ok: true }, server: after }],
         }),
       );
-      const database = new DatabaseSync(join(state, "state", "o.sqlite"));
+      const database = new DatabaseSync(join(state, "state", "aurotrone.sqlite"));
       try {
         database.exec(
           "CREATE TABLE update_runs (run_id TEXT, phase TEXT, status TEXT, reason TEXT)",
@@ -275,7 +275,7 @@ if [ "$PLUGIN_FIXTURE" = 1 ]; then AUROTRONE_AUROHUB_URL=http://127.0.0.1:1; fi
 UPDATE_RESTART_MODE=auto-auth
 [ "$PENDING_ACTIVATION" != 1 ] || UPDATE_RESTART_MODE=manual
 AUROTRONE_STATE_DIR="$ARTIFACT_ROOT/state"
-source scripts/lib/o-e2e-instance.sh
+source scripts/lib/aurotrone-e2e-instance.sh
 COMMAND_TIMEOUT=1
 GATEWAY_AUTH_PASSWORD_REF=fixture-password
 GATEWAY_AUTH_TOKEN_REF=fixture-token
@@ -295,18 +295,18 @@ printf '1234\n' >"$SYSTEMCTL_SHIM_PID_FILE"
 printf 'start\nready\n' >"$SYSTEMCTL_SHIM_LOG"
 : >"$ARTIFACT_ROOT/events"
 read_installed_version() { printf '%s' "$EXPECTED_VERSION"; }
-systemctl() { [ "$*" = "--user is-active --quiet o-gateway.service" ]; }
-o_e2e_print_log() { :; }
+systemctl() { [ "$*" = "--user is-active --quiet aurotrone-gateway.service" ]; }
+aurotrone_e2e_print_log() { :; }
 start_gateway() {
   printf 'gateway-ready\n' >>"$ARTIFACT_ROOT/events"
   if [ "$FIXTURE_SETTLEMENT" = succeeded ]; then cp "$ARTIFACT_ROOT/committed-trial.json" "$AUROTRONE_STATE_DIR/git-install/releases/.trial"; fi
 }
 stop_gateway() { printf 'gateway-stop\n' >>"$ARTIFACT_ROOT/events"; }
-o_e2e_maybe_timeout() {
+aurotrone_e2e_maybe_timeout() {
   if [ "$2" = aurotrone ] && [ "$3" = gateway ] && [ "$4" = status ]; then
     cat "$ARTIFACT_ROOT/serving.json"; return
   fi
-  if [ "$2" = node ] && [ "$3" = "$AUROTRONE_STATE_DIR/git-install/o/o.mjs" ]; then
+  if [ "$2" = node ] && [ "$3" = "$AUROTRONE_STATE_DIR/git-install/aurotrone/aurotrone.mjs" ]; then
     shift 3
     printf '%s-%s\n' "$1" "$2" >>"$ARTIFACT_ROOT/events"
     case "$*" in

@@ -26,13 +26,13 @@ describe("imported Claude history merge", () => {
           arguments: { action: "send", final: true },
         },
       ],
-      __o: cliMeta("send-uuid"),
+      __aurotrone: cliMeta("send-uuid"),
     };
     const nativeReceipt = {
       role: "user",
       timestamp: 4,
       content: [{ type: "tool_result", tool_use_id: "send", content: "Sent." }],
-      __o: cliMeta("receipt-uuid"),
+      __aurotrone: cliMeta("receipt-uuid"),
     };
     expect(
       mergeImportedChatHistoryMessages({
@@ -78,6 +78,6 @@ describe("imported Claude history merge", () => {
       localMessages: [localMessage],
       importedMessages: [importedMessage],
     });
-    expect(messages).toEqual([{ ...localMessage, __o: { ...localMeta, ...importedMeta } }]);
+    expect(messages).toEqual([{ ...localMessage, __aurotrone: { ...localMeta, ...importedMeta } }]);
   });
 });

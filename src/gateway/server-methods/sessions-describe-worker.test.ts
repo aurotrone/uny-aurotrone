@@ -19,14 +19,14 @@ import {
   deleteSessionEntryLifecycle,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { claimAgentRunContext, releaseAgentRunContext } from "../../infra/agent-run-registry.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { linkEmail } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { getSessionRowProjection } from "../session-row-projection-access.js";
 import { holdSubagentExecution } from "../session-row-projection.read-fixture.test-support.js";
 import { sharingPolicyClient } from "../session-sharing.test-utils.js";
@@ -58,7 +58,7 @@ const deleteSession = (key: string) =>
   });
 const readerRoles = (
   others: "view" | "none",
-): NonNullable<NonNullable<OConfig["gateway"]>["roles"]> => ({
+): NonNullable<NonNullable<AurotroneConfig["gateway"]>["roles"]> => ({
   default: "reader",
   definitions: { reader: { agents: "*", scopes: ["operator.read"], sessions: { others } } },
 });
@@ -107,7 +107,7 @@ async function describeSession(
 
 async function withFixture(
   run: (fixture: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     context: GatewayRequestContext;
     viewer: GatewayClient;
     retainedRunIds: string[];
@@ -115,10 +115,10 @@ async function withFixture(
     afterChange: (update: () => Promise<void> | void, key?: string) => Promise<unknown>;
   }) => Promise<void>,
 ) {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
     async () => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { main: {} }, defaults: { model: "openai/gpt-5.6-sol" } },
         gateway: { roles: readerRoles("view") },
       };
@@ -346,7 +346,7 @@ it.each(["role", "creator alias"] as const)(
     withFixture(async ({ cfg, viewer, afterChange }) => {
       const response = await afterChange(async () => {
         if (change === "role") {
-          const next: OConfig = {
+          const next: AurotroneConfig = {
             ...cfg,
             gateway: { roles: readerRoles("none") },
           };
@@ -368,7 +368,7 @@ it.each(["agent", "main alias"] as const)(
   "resolves the current %s after committed changes",
   (route) =>
     withFixture(async ({ cfg, context, describe, afterChange }) => {
-      const initial: OConfig = {
+      const initial: AurotroneConfig = {
         ...cfg,
         agents: {
           ownership: "explicit",
@@ -376,7 +376,7 @@ it.each(["agent", "main alias"] as const)(
           defaults: { model: "openai/gpt-5.6-sol", systemAgent: { agentId: "main" } },
         },
       };
-      const next: OConfig =
+      const next: AurotroneConfig =
         route === "agent"
           ? {
               ...initial,
@@ -542,10 +542,10 @@ it.each(["executor", "reservation"] as const)(
 );
 
 it("returns no row for missing or hidden targets without provisioning missing storage", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     const context = requestContext(cfg);
-    const state = captureOStateWorkerContext();
+    const state = captureAurotroneStateWorkerContext();
     try {
       expect(
         await describeSession(context, sharingPolicyClient({ user: "viewer@example.com" })),

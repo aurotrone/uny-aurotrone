@@ -25,7 +25,7 @@ export async function createInstanceConsumers(context: InstanceContext) {
     async setup() {
       context.capture("before-consumers");
       for (let index = 0; index < 100; index++) {
-        const tooltip = document.createElement("o-tooltip");
+        const tooltip = document.createElement("aurotrone-tooltip");
         tooltip.content = `Synthetic hint ${index}`;
         tooltip.delay = 0;
         tooltip.closeDelay = 0;

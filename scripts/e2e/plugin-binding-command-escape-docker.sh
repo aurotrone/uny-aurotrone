@@ -12,10 +12,10 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SOURCE_ROOT="${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 
-IMAGE_NAME="${AUROTRONE_PLUGIN_BINDING_COMMAND_ESCAPE_E2E_IMAGE:-o-plugin-binding-command-escape-e2e}"
-CONTAINER_NAME="o-plugin-binding-command-escape-e2e-$$"
+IMAGE_NAME="${AUROTRONE_PLUGIN_BINDING_COMMAND_ESCAPE_E2E_IMAGE:-aurotrone-plugin-binding-command-escape-e2e}"
+CONTAINER_NAME="aurotrone-plugin-binding-command-escape-e2e-$$"
 DOCKER_RUN_TIMEOUT="${AUROTRONE_PLUGIN_BINDING_COMMAND_ESCAPE_DOCKER_RUN_TIMEOUT:-900s}"
-RUN_LOG="$(mktemp -t o-plugin-binding-command-escape-log.XXXXXX)"
+RUN_LOG="$(mktemp -t aurotrone-plugin-binding-command-escape-log.XXXXXX)"
 
 
 FOCUSED_TEST_REGEX="lets authorized (plugin-owned binding commands fall through to command processing|gateway-style plugin commands escape plugin-owned bindings)|keeps authorized unknown slash text in a plugin-owned binding routed to the bound plugin|keeps unauthorized plugin-owned binding slash replies suppressed while routed to the bound plugin"
@@ -34,7 +34,7 @@ DOCKER_COMMAND_TIMEOUT="$DOCKER_RUN_TIMEOUT" docker_e2e_docker_run_cmd run --rm 
   --name "$CONTAINER_NAME" \
   -e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
   -e "FOCUSED_TEST_REGEX=$FOCUSED_TEST_REGEX" \
-  -e AUROTRONE_VITEST_FS_MODULE_CACHE_PATH=/tmp/o-vitest-cache \
+  -e AUROTRONE_VITEST_FS_MODULE_CACHE_PATH=/tmp/aurotrone-vitest-cache \
   "$IMAGE_NAME" \
   bash -lc '
     set -euo pipefail

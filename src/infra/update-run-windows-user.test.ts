@@ -2,17 +2,17 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { createUpdateRun, getUpdateRun } from "./update-run-ledger.js";
 import { toPublicUpdateRun } from "./update-run-record.js";
 import * as windowsUser from "./windows-user-sid.js";
 
 const dirs = createTempDirTracker();
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
   dirs.cleanup();
 });
@@ -25,7 +25,7 @@ it("retains the launching SID through history, reentry, and public projection", 
   const sid = vi.spyOn(windowsUser, "readWindowsUserSid").mockReturnValue("S-1-5-21-100");
   const created = createUpdateRun({ trigger: "cli" }, options);
   expect(created.origin.windowsUserSid).toBe("S-1-5-21-100");
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   expect(getUpdateRun(created.runId, options)?.origin.windowsUserSid).toBe("S-1-5-21-100");
 
   sid.mockReturnValue("S-1-5-21-200");

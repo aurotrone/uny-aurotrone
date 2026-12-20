@@ -10,7 +10,7 @@ import type {
   NodeDescription,
   ResetEvidence,
   ResetRequest,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { GatewayCronServiceContract } from "../server-cron-contract.js";
 import type { RecoveryAuthority } from "./client-recovery.js";
 import type { GenerationLineage } from "./schedule-lineage.js";
@@ -49,11 +49,11 @@ export type ResetScheduler = Pick<
   | "getLoadedJobs"
   | "prepareStoreKey"
   | "getStoreKey"
-  | "AurotroneIdResetImpact"
-  | "suspendOIdJobs"
-  | "stopOIdRuns"
+  | "openAuroIdResetImpact"
+  | "suspendAurotroneIdJobs"
+  | "stopAurotroneIdRuns"
 >;
-type Suspension = Awaited<ReturnType<NonNullable<ResetScheduler["suspendOIdJobs"]>>>;
+type Suspension = Awaited<ReturnType<NonNullable<ResetScheduler["suspendAurotroneIdJobs"]>>>;
 export type PendingReset = {
   operationId: string;
   predecessor: Binding;

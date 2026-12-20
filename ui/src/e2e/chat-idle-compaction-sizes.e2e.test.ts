@@ -29,7 +29,7 @@ suite.define(() => {
           },
           {
             role: "assistant",
-            api: "o-transcript",
+            api: "aurotrone-transcript",
             provider: "aurotrone",
             model: "delivery-mirror",
             stopReason: "stop",
@@ -44,7 +44,7 @@ suite.define(() => {
             ...prompt(77_938),
             content: [{ type: "text", text: "Welcome back." }],
             timestamp: now - 10_000,
-            __o: {
+            __aurotrone: {
               contextHandoff: { omitted: 221, idle: true, promptTokensBefore: 271_090 },
             },
           },

@@ -38,7 +38,7 @@ describe("createLazyGatewayCronState", () => {
     cron = createCronService();
     state = {
       cron,
-      storePath: "/tmp/o-cron.json",
+      storePath: "/tmp/aurotrone-cron.json",
       cronEnabled: true,
       reconcileExitWatchers: vi.fn(async () => {}),
       reconcileStreamWatchers: vi.fn(async () => {}),
@@ -90,7 +90,7 @@ describe("createLazyGatewayCronState", () => {
     expect(lazy.cron.getJob("demo")).toBeUndefined();
     expect(lazy.cron.getLoadedJobs()).toBeUndefined();
     const lineage = { auroId: "auro", rootPub: "root" };
-    expect(lazy.cron.AurotroneIdResetImpact?.(lineage)).toBeNull();
+    expect(lazy.cron.openAuroIdResetImpact?.(lineage)).toBeNull();
     expect(buildGatewayCronService).not.toHaveBeenCalled();
     try {
       await runInDetachedAsyncContext(() => lazy.cron.status());
@@ -101,8 +101,8 @@ describe("createLazyGatewayCronState", () => {
     const residentJobs: CronJob[] = [];
     cron.getLoadedJobs.mockReturnValue(residentJobs);
     expect(lazy.cron.getLoadedJobs()).toBe(residentJobs);
-    expect(lazy.cron.AurotroneIdResetImpact?.(lineage)).toEqual({ enabled: 1, disabled: 2 });
-    expect(cron.AurotroneIdResetImpact).toHaveBeenCalledWith(lineage);
+    expect(lazy.cron.openAuroIdResetImpact?.(lineage)).toEqual({ enabled: 1, disabled: 2 });
+    expect(cron.openAuroIdResetImpact).toHaveBeenCalledWith(lineage);
     expect(lazy.readHeartbeatSummary).toBe(state.readHeartbeatSummary);
     expect(observedBroker === broker).toBe(true);
     expect(observedReadOnlyScope).toBe(true);
@@ -331,7 +331,7 @@ describe("createLazyGatewayCronState", () => {
 
 function createParams() {
   return {
-    storePath: "/tmp/o-cron.json",
+    storePath: "/tmp/aurotrone-cron.json",
     scheduler: createTestGatewayScheduler(),
     cfg: {},
     deps: {} as CliDeps,
@@ -365,7 +365,7 @@ function createCronService() {
     getJob: vi.fn(() => undefined),
     acceptsScriptPayload: vi.fn(() => false),
     recordReview: vi.fn(async () => {}),
-    AurotroneIdResetImpact: vi.fn(() => ({ enabled: 1, disabled: 2 })),
+    openAuroIdResetImpact: vi.fn(() => ({ enabled: 1, disabled: 2 })),
     getLoadedJobs: vi.fn<GatewayCronServiceContract["getLoadedJobs"]>(() => undefined),
     readJob: vi.fn(async () => undefined),
     readScratch: vi.fn(async () => ({ currentRevision: 0 })),

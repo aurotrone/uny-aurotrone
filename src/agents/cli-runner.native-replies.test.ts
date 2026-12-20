@@ -58,7 +58,7 @@ async function createSession(name: string) {
     agentId: "main",
     sessionId: name,
     sessionKey: `agent:main:${name}`,
-    storePath: path.join(root, "agents/main/agent/o-agent.sqlite"),
+    storePath: path.join(root, "agents/main/agent/aurotrone-agent.sqlite"),
   };
   await upsertSessionEntry({ ...target, entry: { sessionId: name, updatedAt: Date.now() } });
   const script = path.join(root, "fake-claude.cjs");
@@ -158,7 +158,7 @@ it("keeps earlier replies across a native session rotation, in native order", as
       role: "assistant",
       content,
       timestamp: at,
-      __o: { importedFrom: "claude-cli", cliSessionId: "native-b", externalId: uuid },
+      __aurotrone: { importedFrom: "claude-cli", cliSessionId: "native-b", externalId: uuid },
     });
   }
   index.finish();

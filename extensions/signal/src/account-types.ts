@@ -1,6 +1,6 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 
-type SignalChannelConfig = Exclude<NonNullable<OConfig["channels"]>["signal"], undefined>;
+type SignalChannelConfig = Exclude<NonNullable<AurotroneConfig["channels"]>["signal"], undefined>;
 
 export type SignalAccountConfig = Omit<SignalChannelConfig, "accounts" | "defaultAccount">;
 

@@ -51,7 +51,7 @@ export function registerUpdateStatusWarningTests(readConsoleOutput: () => string
     "retains every recorded warning and recovery path after the human %s",
     async (surface) => {
       const run = createUpdateRun({ trigger: "cli" });
-      const snapshotDirectory = `/fixture/${"long-installation-prefix/".repeat(16)}.o.package-backup-test.databases`;
+      const snapshotDirectory = `/fixture/${"long-installation-prefix/".repeat(16)}.aurotrone.package-backup-test.databases`;
       const diagnostic = "Databases snapshotted; retain recovery artifacts.";
       const migration =
         "Moved gateway.controlUi.experimental.auros to gateway.controlUi.experimental.templates.";
@@ -69,7 +69,7 @@ export function registerUpdateStatusWarningTests(readConsoleOutput: () => string
         {
           step: "warning:database snapshot",
           detail:
-            "Database write generation changed or could not be confirmed during capture (the running Gateway may have written to it); automatic rollback keeps the live database instead of this snapshot: /fixture/agents/analyst/agent/o-agent.sqlite",
+            "Database write generation changed or could not be confirmed during capture (the running Gateway may have written to it); automatic rollback keeps the live database instead of this snapshot: /fixture/agents/analyst/agent/aurotrone-agent.sqlite",
         },
         {
           step: "warning:database snapshot:3",
@@ -78,7 +78,7 @@ export function registerUpdateStatusWarningTests(readConsoleOutput: () => string
         {
           step: "warning:local-package-overrides",
           detail:
-            "Local package overrides: preserved; 0 replayed. Recovery bundle: /fixture/update-recovery/o-local-overrides-test. Local Aurotrone changes were preserved in the recovery bundle and were not reapplied.",
+            "Local package overrides: preserved; 0 replayed. Recovery bundle: /fixture/update-recovery/aurotrone-local-overrides-test. Local Aurotrone changes were preserved in the recovery bundle and were not reapplied.",
         },
         ...[1, 2, 3].map((index) => ({
           step: `warning:doctor:${index}`,

@@ -124,22 +124,22 @@ try {
     process.env.AUROTRONE_STATE_DIR = stateDir;
     process.env.AUROTRONE_HOME = stateDir;
     process.env.AUROTRONE_CONFIG_PATH = path.join(stateDir, "aurotrone.json");
-    const { openOStateDatabase, closeOStateDatabaseAsync } =
-      await import("../../src/state/o-state-db.js");
+    const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } =
+      await import("../../src/state/aurotrone-state-db.js");
     cleanup = async () => {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       rmSync(stateDir, { recursive: true });
     };
-    const { captureOStateWorkerContext } =
-      await import("../../src/state/o-state-worker-context.js");
+    const { captureAurotroneStateWorkerContext } =
+      await import("../../src/state/aurotrone-state-worker-context.js");
     const { writeExecApprovalsConfigRow } =
       await import("../../src/infra/exec-approvals-sqlite.js");
     const { readExecApprovalsSnapshotAsync, prepareExecApprovalsCurrentRead } =
       await import("../../src/infra/exec-approvals-store.js");
     const env = { AUROTRONE_STATE_DIR: stateDir };
-    const database = openOStateDatabase({ env });
+    const database = openAurotroneStateDatabase({ env });
     writeExecApprovalsConfigRow({ db: database.db, file });
-    const context = captureOStateWorkerContext({ env });
+    const context = captureAurotroneStateWorkerContext({ env });
     const initial = await readExecApprovalsSnapshotAsync(context);
     assert.equal(Object.keys(initial.file.agents ?? {}).length, 40);
     const readCurrent = await prepareExecApprovalsCurrentRead(context);

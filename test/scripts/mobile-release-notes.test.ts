@@ -48,13 +48,13 @@ function fixture(platform: "ios" | "android" = "ios") {
   if (platform === "android") {
     write("apps/android/wear/src/main/java/Watch.kt", 'val label = "Talk"\n');
     write(
-      "apps/android/app/src/play/java/ai/o/app/SensitiveFeatureConfig.kt",
+      "apps/android/app/src/play/java/ai/aurotrone/app/SensitiveFeatureConfig.kt",
       "object SensitiveFeatureConfig {\n  const val smsEnabled = false\n  const val accessibilityControlEnabled = false\n}\n",
     );
   }
   const base = commitRepo(rootDir, "Published app");
   ref(
-    `refs/o/mobile-releases/${platform}/2026.7.3-${platform === "ios" ? "1" : "2026070301"}`,
+    `refs/aurotrone/mobile-releases/${platform}/2026.7.3-${platform === "ios" ? "1" : "2026070301"}`,
     base,
   );
   write(file, 'let label = "Send message"\n');
@@ -393,10 +393,10 @@ describe("generated mobile store notes", () => {
 
   it("selects bounded app evidence and freezes notes for replay with source, identity, baseline, and text validation", async () => {
     const f = fixture();
-    const watchFile = "apps/shared/OWatchRTC/src/lib.rs";
+    const watchFile = "apps/shared/AurotroneWatchRTC/src/lib.rs";
     f.write(watchFile, "pub fn reconnect_enabled() -> bool { true }\n");
     commit(f, "Enable watch reconnect", watchFile);
-    const generatedFile = "apps/shared/OKit/Sources/OProtocol/GatewayModels.swift";
+    const generatedFile = "apps/shared/AurotroneKit/Sources/AurotroneProtocol/GatewayModels.swift";
     const uiTestFile = "apps/ios/UITests/ReleaseTests.swift";
     const localizationFile = "apps/ios/Resources/Localizable.xcstrings";
     f.write(
@@ -474,9 +474,9 @@ describe("generated mobile store notes", () => {
 
   it("keeps v2 phone and legacy Wear notes separate from shallow source", async () => {
     const f = fixture("android");
-    const sourceRef = "refs/o/mobile-releases/android/v2/2026.7.3/0/1/2026070449-2026070450";
+    const sourceRef = "refs/aurotrone/mobile-releases/android/v2/2026.7.3/0/1/2026070449-2026070450";
     const wearBase = f.sourceSha;
-    f.ref("refs/o/mobile-releases/android/2026.7.3-2026070302", wearBase);
+    f.ref("refs/aurotrone/mobile-releases/android/2026.7.3-2026070302", wearBase);
     f.plan.releaseNotesBaselines[1]!.build = "2026070352";
     const wearFile = "apps/android/wear/src/main/java/Watch.kt";
     f.write(wearFile, 'val label = "Start talking"\n');
@@ -501,7 +501,7 @@ describe("generated mobile store notes", () => {
     for (const index of [2, 5]) {
       expect(requestInput(index).evidence).toContainEqual(
         expect.objectContaining({
-          file: "apps/android/app/src/play/java/ai/o/app/SensitiveFeatureConfig.kt",
+          file: "apps/android/app/src/play/java/ai/aurotrone/app/SensitiveFeatureConfig.kt",
           kind: "context",
           patch: expect.stringContaining("smsEnabled = false"),
         }),
@@ -547,7 +547,7 @@ describe("generated mobile store notes", () => {
   ] as const)("rejects %s without saving partial notes", async (name, files, error) => {
     const f = fixture();
     if (name === "missing source mapping") {
-      git(f.rootDir, "update-ref", "-d", "refs/o/mobile-releases/ios/2026.7.3-1");
+      git(f.rootDir, "update-ref", "-d", "refs/aurotrone/mobile-releases/ios/2026.7.3-1");
     } else if (name === "expired budget") {
       const started = Date.now();
       let now = started;
@@ -587,7 +587,7 @@ describe("generated mobile store notes", () => {
     const moved = "apps/android/app/src/main/res/values-en/strings.xml";
     f.write(original, '<resources><string name="send">Send message</string></resources>\n');
     commit(f, "Published resource", original);
-    f.ref("refs/o/mobile-releases/android/2026.7.3-2026070301", "HEAD");
+    f.ref("refs/aurotrone/mobile-releases/android/2026.7.3-2026070301", "HEAD");
     fs.mkdirSync(path.dirname(path.join(f.rootDir, moved)), { recursive: true });
     fs.renameSync(path.join(f.rootDir, original), path.join(f.rootDir, moved));
     commit(f, "Restrict resource to English", "-A");

@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { readSessionTranscriptEvents } from "o/plugin-sdk/session-transcript-runtime";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { readSessionTranscriptEvents } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { expect, it, vi } from "vitest";
 import {
   complete,
@@ -88,7 +88,7 @@ it.each([
   expect(onAsyncDelivery).toHaveBeenCalledOnce();
   const delivery = onAsyncDelivery.mock.calls[0]?.[0];
   expect(delivery.text).toBe("Background agent update.");
-  expect(delivery.message.oAsyncDelivery).toEqual({ itemId: "fallback" });
+  expect(delivery.message.aurotroneAsyncDelivery).toEqual({ itemId: "fallback" });
 });
 
 it("persists async questions once without selecting them as the final answer", async () => {
@@ -100,7 +100,7 @@ it("persists async questions once without selecting them as the final answer", a
     agentId: "main",
     sessionId,
     sessionKey: "agent:main:session-1",
-    storePath: `${params.workspaceDir}/o-agent.sqlite`,
+    storePath: `${params.workspaceDir}/aurotrone-agent.sqlite`,
   };
   params.sessionKey = sessionTarget.sessionKey;
   params.sessionTarget = sessionTarget;
@@ -126,21 +126,21 @@ it("persists async questions once without selecting them as the final answer", a
   expect(projected.currentAttemptAssistant?.content).toEqual(text("Finished."));
   const hasId = (message: unknown) =>
     isJsonObject(message) &&
-    isJsonObject(message.oAsyncDelivery) &&
-    message.oAsyncDelivery.itemId === item.id;
+    isJsonObject(message.aurotroneAsyncDelivery) &&
+    message.aurotroneAsyncDelivery.itemId === item.id;
   const asyncMessages = projected.messagesSnapshot.filter(hasId);
   expect(asyncMessages).toHaveLength(1);
   expect(asyncMessages[0]).toMatchObject({
     role: "assistant",
     content: text(item.text),
-    oAsyncDelivery: { itemId: item.id, questions },
-    __o: { mirrorIdentity: `${TURN_ID}:async:${item.id}` },
+    aurotroneAsyncDelivery: { itemId: item.id, questions },
+    __aurotrone: { mirrorIdentity: `${TURN_ID}:async:${item.id}` },
   });
   const persisted = (await readSessionTranscriptEvents(sessionTarget))
     .map((event) => (event as { message?: unknown }).message)
     .filter(hasId);
   expect(persisted).toHaveLength(1);
-  expect(persisted[0]).toMatchObject({ oAsyncDelivery: { itemId: item.id, questions } });
+  expect(persisted[0]).toMatchObject({ aurotroneAsyncDelivery: { itemId: item.id, questions } });
   expect(
     events(onAgentEvent, "item", "answer_candidate").filter(
       (event) => event.data.itemId === item.id,

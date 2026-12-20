@@ -1,5 +1,5 @@
 import type { RequesterOrigin } from "../../agents/requester-origin.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import type { SessionActorStorageBinding } from "./session-actor-storage-binding.js";
 import type { SessionPendingInputAuthority } from "./session-pending-input-authority.js";
 import type { SessionPendingInputEndCause } from "./session-pending-input-end-cause.types.js";
@@ -13,7 +13,7 @@ export type SessionPendingInputOwner = Omit<
   sessionActor?: SessionActorStorageBinding;
   requesterOrigin?: RequesterOrigin;
   workerDatabasePath: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
   assertCurrent: () => void;
   assertReadCurrent: () => void | Promise<void>;
   assertMentionInvitationCurrent?: () => void;

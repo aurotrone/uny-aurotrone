@@ -1,4 +1,4 @@
-import type { ImageGenerationProvider } from "o/plugin-sdk/image-generation";
+import type { ImageGenerationProvider } from "aurotrone/plugin-sdk/image-generation";
 import { OPENAI_DEFAULT_IMAGE_MODEL as DEFAULT_OPENAI_IMAGE_MODEL } from "./default-models.js";
 
 export const OPENAI_TRANSPARENT_BACKGROUND_IMAGE_MODEL = "gpt-image-1.5";

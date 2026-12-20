@@ -67,7 +67,7 @@ const ordinaryQa = "extensions/qa-lab/src/gateway-child.test.ts";
 const qaRuntimeConsumers = listVitestRuntimeConsumerFiles([configPath("extension-qa")]);
 const patternFiles = createPatternFileHelper("plugin-build-selection-");
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const e2eTarget = "test/o-launcher-version.e2e.test.ts";
+const e2eTarget = "test/aurotrone-launcher-version.e2e.test.ts";
 const e2eConfig = configPath("e2e");
 let originalArgv: string[];
 let originalExitCode: typeof process.exitCode;

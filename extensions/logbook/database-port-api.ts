@@ -1,9 +1,9 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { DatabaseEngineInput } from "o/plugin-sdk/database-engine-worker-runtime";
+import type { DatabaseEngineInput } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
 import {
   admitSqliteSchema,
   getAdmittedSqliteSchemaFacts,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { LOGBOOK_POSTGRES_SCHEMA_SQL } from "./src/logbook-postgres-schema.js";
 import { createLogbookDatabase } from "./src/store-schema-admission.js";
 import { LOGBOOK_SCHEMA_VERSION } from "./src/store-schema.js";

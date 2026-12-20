@@ -23,7 +23,7 @@ import {
 } from "../../infra/diagnostic-events.js";
 import { SessionManager } from "../../plugin-sdk/agent-sessions.js";
 import { withPluginRuntimePluginScope } from "../../plugins/runtime/gateway-request-scope.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createRunToolUsageRecorder } from "../tool-usage-recorder.js";
 import { withSessionCompactionPersistenceAsync } from "./session-compaction-persistence.js";
 import * as actorAppend from "./session-manager-actor-append.js";
@@ -35,7 +35,7 @@ import type { SessionEntry } from "./session-manager-types.js";
 afterEach(() => vi.restoreAllMocks());
 
 it("carries admitted usage through manager and direct appends for a logical session-store locator", () =>
-  withOTestState({ label: "usage-actor-locator", scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ label: "usage-actor-locator", scenario: "minimal" }, async (state) => {
     const target = {
       ...sessionScope(state.statePath("agents", "main", "sessions", "sessions.json"), "usage"),
       env: state.env,
@@ -106,8 +106,8 @@ async function withFixture(
   }) => Promise<void>,
   guardHostWrites = true,
 ) {
-  await withOTestState({ label: `async-entry-${name}` }, async (state) => {
-    const target = sessionScope(path.join(state.agentDir("main"), "o-agent.sqlite"), name);
+  await withAurotroneTestState({ label: `async-entry-${name}` }, async (state) => {
+    const target = sessionScope(path.join(state.agentDir("main"), "aurotrone-agent.sqlite"), name);
     await replaceSessionEntry(target, { sessionId: name, updatedAt: 1 });
     const reopen = () => SessionManager.openAsync(target, state.workspaceDir);
     const manager = await reopen();
@@ -435,12 +435,12 @@ it("prepares current compaction facts in one native extraction after source cust
 });
 
 it("keeps the requested entry separate from the persisted compaction window owner", async () => {
-  await withOTestState({ label: "compaction-window-owner" }, async (state) => {
+  await withAurotroneTestState({ label: "compaction-window-owner" }, async (state) => {
     const requested = {
       agentId: "main",
       sessionId: "window-owner",
       sessionKey: "agent:main:window-alias",
-      storePath: path.join(state.agentDir("main"), "o-agent.sqlite"),
+      storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
     };
     await replaceSessionEntry(requested, {
       sessionId: requested.sessionId,

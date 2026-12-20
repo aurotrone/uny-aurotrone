@@ -2,7 +2,7 @@ import { resolveDefaultAgentId } from "../agents/agent-scope.js";
 import { resolveSessionStorePathCore } from "../config/sessions/paths.js";
 import { captureMemoryExactSessionReader } from "../config/sessions/session-accessor.memory-exact-read.js";
 import { readSessionEntrySummariesInWorker } from "../config/sessions/session-entry-read-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginRuntime } from "./runtime/types.js";
 
 export function createPluginSessionOwnershipReads({
@@ -11,7 +11,7 @@ export function createPluginSessionOwnershipReads({
   assertRuntimeOwnerCurrent,
 }: {
   runtime: PluginRuntime;
-  currentSessionConfig: () => OConfig;
+  currentSessionConfig: () => AurotroneConfig;
   assertRuntimeOwnerCurrent: () => void;
 }) {
   const readOwnershipEntry = async (

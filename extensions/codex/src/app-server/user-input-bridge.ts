@@ -4,8 +4,8 @@ import {
   emptyAgentHarnessUserInputAnswers,
   type AgentHarnessUserInputOption,
   type AgentHarnessUserInputQuestion,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import { formatCodexDisplayText } from "../command-formatters.js";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import { createCodexElicitationResponse } from "./elicitation-response.js";

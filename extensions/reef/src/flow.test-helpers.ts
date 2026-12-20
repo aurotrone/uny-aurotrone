@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import { vi } from "vitest";
 import {
   base64url,
@@ -29,7 +29,7 @@ const stateDirs: string[] = [];
 
 export async function resetFlowStoresForTests(): Promise<void> {
   vi.restoreAllMocks();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
   for (const stateDir of stateDirs.splice(0)) {
     fs.rmSync(stateDir, { recursive: true, force: true });
@@ -37,7 +37,7 @@ export async function resetFlowStoresForTests(): Promise<void> {
 }
 
 export function flowStores(deliveredMaxEntries?: number, reviewsMaxEntries?: number) {
-  const stateDir = fs.mkdtempSync(path.join(resolvePreferredOTmpDir(), "reef-flow-"));
+  const stateDir = fs.mkdtempSync(path.join(resolvePreferredAurotroneTmpDir(), "reef-flow-"));
   stateDirs.push(stateDir);
   const runtime = createRuntime(stateDir);
   return {

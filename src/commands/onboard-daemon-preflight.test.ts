@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import * as systemd from "../daemon/systemd.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as helpers from "./onboard-helpers.js";
 import * as nonInteractive from "./onboard-non-interactive.js";
 import { setupWizardCommand } from "./onboard.js";
@@ -21,7 +21,7 @@ afterEach(() => {
 it.each([false, true])(
   "leaves profile untouched when systemd is missing (reset=%s)",
   async (reset) => {
-    await withOTestState({}, async (state) => {
+    await withAurotroneTestState({}, async (state) => {
       const workspace = path.join(state.workspaceDir, "requested");
       const marker = path.join(workspace, "existing.txt");
       if (reset) {
@@ -77,7 +77,7 @@ it.each([
   { os: "linux", flags: { mode: "remote", remoteUrl: "ws://127.0.0.1:18789" }, calls: 0 },
   { os: "darwin", flags: { installDaemon: true }, calls: 0 },
 ] as const)("dispatches setup on $os with $flags", async ({ os, flags, calls }) => {
-  await withOTestState({}, async () => {
+  await withAurotroneTestState({}, async () => {
     platform(os);
     const probe = vi.spyOn(systemd, "isSystemdUserServiceAvailable").mockResolvedValue(true);
     const setup = vi.spyOn(nonInteractive, "runNonInteractiveSetup").mockResolvedValue(undefined);

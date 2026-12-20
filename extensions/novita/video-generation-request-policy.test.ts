@@ -1,4 +1,4 @@
-import type { postJsonResponse } from "o/plugin-sdk/provider-http";
+import type { postJsonResponse } from "aurotrone/plugin-sdk/provider-http";
 import { afterEach, expect, it, vi } from "vitest";
 import { createModelProviderConfig } from "../test-support/model-provider-config.test-support.js";
 import { buildNovitaVideoGenerationProvider } from "./video-generation-provider.js";
@@ -7,13 +7,13 @@ const { postJsonResponseMock } = vi.hoisted(() => ({
   postJsonResponseMock: vi.fn<typeof postJsonResponse>(),
 }));
 
-vi.mock("o/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>()),
   resolveApiKeyForProvider: async () => ({ apiKey: "synthetic-novita-key" }),
 }));
 
-vi.mock("o/plugin-sdk/provider-http", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-http")>()),
+vi.mock("aurotrone/plugin-sdk/provider-http", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-http")>()),
   postJsonResponse: postJsonResponseMock,
 }));
 

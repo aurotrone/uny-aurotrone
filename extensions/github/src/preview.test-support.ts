@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { vi } from "vitest";
 import type { ControlUiGitHubPreviewIdentity } from "./preview-contract.js";
 import { loadControlUiGitHubPreview } from "./preview.js";
@@ -73,11 +73,11 @@ export function previewPayload(overrides: Record<string, unknown> = {}): Record<
     state: "closed",
     title: "fix(agents): derive conversation scope from trusted group facts",
     updated_at: "2026-07-04T09:53:55Z",
-    base: { repo: { url: "https://api.github.com/repos/o/o" } },
-    repository_url: "https://api.github.com/repos/o/o",
+    base: { repo: { url: "https://api.github.com/repos/aurotrone/aurotrone" } },
+    repository_url: "https://api.github.com/repos/aurotrone/aurotrone",
     user: {
       avatar_url: "https://avatars.githubusercontent.com/u/58493?v=4",
-      login: "aarav",
+      login: "aurotrone",
     },
     ...overrides,
   };
@@ -101,7 +101,7 @@ export function conditionalPreviewFixture(
     repository?: (readCount: number) => Response;
   } = {},
 ) {
-  const state = { item: 1, commits: 1, avatar: 1, login: "aarav", unavailable: false };
+  const state = { item: 1, commits: 1, avatar: 1, login: "aurotrone", unavailable: false };
   let repositoryReads = 0;
   const avatars: string[] = [];
   const itemHeaders: (string | null)[] = [];
@@ -115,7 +115,7 @@ export function conditionalPreviewFixture(
       }
       return pngResponse([state.avatar]);
     }
-    if (url.endsWith("/repos/o/o")) {
+    if (url.endsWith("/repos/aurotrone/aurotrone")) {
       return options.repository?.(++repositoryReads) ?? publicRepository();
     }
     const commits = url.includes("/commits");

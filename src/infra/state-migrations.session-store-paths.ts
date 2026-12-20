@@ -9,7 +9,7 @@ import {
   resolveAllAgentSessionStoreTargetsSync,
   resolveSessionStoreTargets,
 } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   LEGACY_IMPLICIT_AGENT_ID as DEFAULT_AGENT_ID,
   normalizeAgentId,
@@ -128,7 +128,7 @@ export function resolveSessionStoreAliasPlan(
 }
 
 export function resolveLegacyAcpMetadataSessionStoreTargets(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): Array<{ agentId: string; storePath: string }> {
   const stateDir = resolveStateDir(env);

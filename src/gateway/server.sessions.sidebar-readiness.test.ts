@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import type { SessionsListResult } from "./session-utils.types.js";
 import {
   connectOk,
@@ -78,7 +78,7 @@ it("serves unchanged sidebar rows while another agent's SQLite read is held", as
       sessionChanges.emit({
         agentId: otherAgent,
         sessionKey: otherKey,
-        storePath: resolveOAgentSqlitePath({ agentId: otherAgent }),
+        storePath: resolveAurotroneAgentSqlitePath({ agentId: otherAgent }),
         factsInvalidated: true,
       });
       otherRead = rpcReq(ws, "sessions.describe", { key: otherKey }, signal);

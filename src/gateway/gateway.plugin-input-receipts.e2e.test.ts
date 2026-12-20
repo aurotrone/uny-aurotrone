@@ -6,7 +6,7 @@ import type { ChatPendingInputsPage } from "../../packages/gateway-protocol/src/
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginRuntime } from "../plugins/runtime/types.js";
 import { createStartupTestState } from "./server-startup.test-support.js";
 import {
@@ -50,7 +50,7 @@ it("lets a third-party reader reconcile cancelled queued input without generic G
         }),
       );
       await fs.writeFile(
-        path.join(pluginDir, "o.plugin.json"),
+        path.join(pluginDir, "aurotrone.plugin.json"),
         JSON.stringify({
           id: pluginId,
           activation: { onStartup: true },
@@ -77,7 +77,7 @@ it("lets a third-party reader reconcile cancelled queued input without generic G
       );
       const model = buildMockOpenAiResponsesProvider(await provider.listen());
       const token = "input-receipt-proof-token";
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           ownership: "explicit",
           defaults: {

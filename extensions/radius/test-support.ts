@@ -1,4 +1,4 @@
-import type { ProviderAuthContext } from "o/plugin-sdk/plugin-entry";
+import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
 import { vi } from "vitest";
 
 export const baseUrl = "https://radius.pi.dev/v1";

@@ -2,8 +2,8 @@ import { afterEach, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { runSqliteReadOperationSync } from "../infra/sqlite-schema-facts.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { openOStateDatabase } from "./o-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 import { readUserProfileCatalogIdentity } from "./user-profile-catalog-identity.read.js";
 import * as githubIdentity from "./user-profile-github-identity.js";
 import { setCanonicalUserProfileDisplayName } from "./user-profile-writes.js";
@@ -16,7 +16,7 @@ function fixture() {
     identity: { accountId: 301, login: "person", name: "Original" },
     authenticationAlias: { kind: "email", email: "person@example.test" },
   });
-  const { db } = openOStateDatabase();
+  const { db } = openAurotroneStateDatabase();
   const read = () =>
     runSqliteReadOperationSync(db, () =>
       readUserProfileCatalogIdentity(db, { kind: "source", profileIds: [profile.id, "missing"] }),
@@ -25,7 +25,7 @@ function fixture() {
 }
 
 it("invalidates retained cohorts after worker commits and rollback without freshness probes", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { profile, db, read, sqlite } = fixture();
     const expectName = (displayName: string) =>
       expect(read().profiles.get(profile.id)).toMatchObject({
@@ -70,7 +70,7 @@ it("invalidates retained cohorts after worker commits and rollback without fresh
 });
 
 it("does not replay terminal cohort corruption as scalar profile reads", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { read, sqlite } = fixture();
     const prepare = sqlite.prepare.bind(sqlite);
     const corruption = Object.assign(new Error("database disk image is malformed"), {
@@ -91,7 +91,7 @@ it("does not replay terminal cohort corruption as scalar profile reads", async (
 });
 
 it("does not select an ambiguous GitHub account", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const { db } = fixture();
     const account = { accountId: 301, login: "person" };
     vi.spyOn(githubIdentity, "selectStoredGitHubIdentities").mockReturnValue(

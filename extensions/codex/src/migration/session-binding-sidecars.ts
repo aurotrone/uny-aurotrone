@@ -5,23 +5,23 @@ import {
   listAgentIds,
   resolveAgentDir,
   resolveSessionAgentIdsStrict,
-} from "o/plugin-sdk/agent-scope-runtime";
+} from "aurotrone/plugin-sdk/agent-scope-runtime";
 import {
   canonicalPathFromExistingAncestor,
   isPathInside,
-} from "o/plugin-sdk/file-access-runtime";
-import { withFileLock, type FileLockOptions } from "o/plugin-sdk/file-lock";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/file-access-runtime";
+import { withFileLock, type FileLockOptions } from "aurotrone/plugin-sdk/file-lock";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   archiveLegacyStateSource,
   decodeUtf8Input,
   legacyStateFileExists,
   Utf8InputError,
   type PluginDoctorStateMigration,
-} from "o/plugin-sdk/runtime-doctor-migrations";
-import { pathExists } from "o/plugin-sdk/security-runtime";
-import { resolveStorePath } from "o/plugin-sdk/session-store-paths";
+} from "aurotrone/plugin-sdk/runtime-doctor-migrations";
+import { pathExists } from "aurotrone/plugin-sdk/security-runtime";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-paths";
 import {
   CODEX_APP_SERVER_BINDING_MAX_ENTRIES,
   CODEX_APP_SERVER_BINDING_NAMESPACE,
@@ -44,7 +44,7 @@ const loadConversationBindingData = createLazyRuntimeModule(
   () => import("../conversation-binding-data.js"),
 );
 const loadSessionStoreRuntime = createLazyRuntimeModule(async () => {
-  const { prepareSessionEntryPatch } = await import("o/plugin-sdk/session-store-runtime");
+  const { prepareSessionEntryPatch } = await import("aurotrone/plugin-sdk/session-store-runtime");
   return { prepareSessionEntryPatch };
 });
 

@@ -1,4 +1,4 @@
-import { requestUrl, withServer } from "o/plugin-sdk/test-env";
+import { requestUrl, withServer } from "aurotrone/plugin-sdk/test-env";
 import { assert, describe, expect, it, vi } from "vitest";
 import { formatGoogleOauthApiKey } from "./oauth-token-shared.js";
 import { buildGoogleProvider } from "./provider-registration.js";

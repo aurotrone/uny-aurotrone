@@ -2,8 +2,8 @@ import {
   createTestPluginServiceScheduler,
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
-} from "o/plugin-sdk/plugin-test-api";
-import type { AuthProfileStore } from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/plugin-test-api";
+import type { AuthProfileStore } from "aurotrone/plugin-sdk/provider-auth";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { UpdatePresenceData } from "../internal/plugin-contract.js";
 import { createDiscordAutoPresenceController } from "./auto-presence.js";

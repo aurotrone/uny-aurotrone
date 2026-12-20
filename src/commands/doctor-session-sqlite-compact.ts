@@ -2,18 +2,18 @@ import fs from "node:fs";
 import { safeStatSync } from "@aurotrone/fs-safe/path";
 import type { SessionStoreTarget } from "../config/sessions/targets.js";
 import { resolveTargetSqliteOptions } from "../infra/session-sqlite-migration-readers.js";
-import { invalidateOAgentDatabaseIntegrityBeforeMutation } from "../state/o-agent-db-lease.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/o-agent-db-maintenance-lease.js";
+import { invalidateAurotroneAgentDatabaseIntegrityBeforeMutation } from "../state/aurotrone-agent-db-lease.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
 import {
-  assertOAgentDatabaseForMaintenance,
-  migrateOAgentDatabaseForMaintenance,
-} from "../state/o-agent-db-maintenance.js";
-import { ensureOAgentDatabasePermissions } from "../state/o-agent-db-permissions.js";
+  assertAurotroneAgentDatabaseForMaintenance,
+  migrateAurotroneAgentDatabaseForMaintenance,
+} from "../state/aurotrone-agent-db-maintenance.js";
+import { ensureAurotroneAgentDatabasePermissions } from "../state/aurotrone-agent-db-permissions.js";
 import {
-  clearOAgentDatabaseOpenFailure,
-  isOAgentDatabaseOpen,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
+  clearAurotroneAgentDatabaseOpenFailure,
+  isAurotroneAgentDatabaseOpen,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
 import type { DoctorSessionSqliteCompactReport } from "./doctor-session-sqlite-types.js";
 import { compactDoctorSqliteFile } from "./doctor-sqlite-compact.js";
 
@@ -22,7 +22,7 @@ export async function compactDoctorSessionSqliteTarget(
   options: { env?: NodeJS.ProcessEnv; operation?: "import-finalize" } = {},
 ): Promise<DoctorSessionSqliteCompactReport> {
   const databaseOptions = resolveTargetSqliteOptions(target, options.env);
-  const sqlitePath = resolveOAgentSqlitePath(databaseOptions);
+  const sqlitePath = resolveAurotroneAgentSqlitePath(databaseOptions);
   const walSizeBytes = safeStatSync(`${sqlitePath}-wal`)?.size ?? 0;
   const stat = fs.lstatSync(sqlitePath, { throwIfNoEntry: false });
   if (!stat) {
@@ -41,29 +41,29 @@ export async function compactDoctorSessionSqliteTarget(
   if (!stat.isFile()) {
     throw new Error(`Aurotrone agent database is not a regular file: ${sqlitePath}`);
   }
-  if (isOAgentDatabaseOpen(sqlitePath)) {
+  if (isAurotroneAgentDatabaseOpen(sqlitePath)) {
     throw new Error(
       `Aurotrone agent database ${sqlitePath} is already open in this process. Stop Aurotrone and retry.`,
     );
   }
   const requireQuarantineCleared = () => {
-    if (!clearOAgentDatabaseOpenFailure(sqlitePath, { env: options.env })) {
+    if (!clearAurotroneAgentDatabaseOpenFailure(sqlitePath, { env: options.env })) {
       throw new Error(
         `Aurotrone agent database ${sqlitePath} was repaired, but its persisted quarantine record could not be cleared. Rerun aurotrone doctor --fix so the database is not refused again.`,
       );
     }
   };
   const compactTarget = () => {
-    invalidateOAgentDatabaseIntegrityBeforeMutation(sqlitePath);
+    invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(sqlitePath);
     const compact = compactDoctorSqliteFile({
       operation: options.operation,
       afterSuccess: () => {
         requireQuarantineCleared();
-        ensureOAgentDatabasePermissions(sqlitePath, databaseOptions);
+        ensureAurotroneAgentDatabasePermissions(sqlitePath, databaseOptions);
       },
       sqlitePath,
       validateBeforeMutation: (database) =>
-        assertOAgentDatabaseForMaintenance(database, {
+        assertAurotroneAgentDatabaseForMaintenance(database, {
           agentId: databaseOptions.agentId,
           pathname: sqlitePath,
         }),
@@ -82,7 +82,7 @@ export async function compactDoctorSessionSqliteTarget(
   };
   return options.operation === "import-finalize"
     ? withAgentDatabaseMaintenanceLease({ env: databaseOptions.env }, async (maintenance) => {
-        await migrateOAgentDatabaseForMaintenance(
+        await migrateAurotroneAgentDatabaseForMaintenance(
           { agentId: databaseOptions.agentId, pathname: sqlitePath },
           maintenance,
         );

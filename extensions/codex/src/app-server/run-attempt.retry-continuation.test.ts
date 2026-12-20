@@ -1,7 +1,7 @@
 import path from "node:path";
-import type { AgentMessage } from "o/plugin-sdk/agent-harness-runtime";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
-import { loadUserTurnTranscriptRecorderFactoryForTest } from "o/plugin-sdk/plugin-test-runtime";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import { loadUserTurnTranscriptRecorderFactoryForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { makeTextToolResult } from "../../../test-support/message-fixtures.test-support.js";
 import { readMirroredSessionHistoryMessages } from "./attempt-context.js";

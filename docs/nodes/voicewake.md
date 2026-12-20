@@ -15,7 +15,7 @@ Wake words are **one global list owned by the Gateway** — there are no per-nod
 
 ## Storage
 
-Wake words and routing rules live in the Gateway state database, `~/.aurotrone/state/o.sqlite` by default (override with `AUROTRONE_STATE_DIR`), under the `config_machine_state` keys `voicewake.triggers` and `voicewake.routing`. Legacy `settings/voicewake.json` and `settings/voicewake-routing.json` files are imported by `aurotrone doctor --fix`; runtime never reads them.
+Wake words and routing rules live in the Gateway state database, `~/.aurotrone/state/aurotrone.sqlite` by default (override with `AUROTRONE_STATE_DIR`), under the `config_machine_state` keys `voicewake.triggers` and `voicewake.routing`. Legacy `settings/voicewake.json` and `settings/voicewake-routing.json` files are imported by `aurotrone doctor --fix`; runtime never reads them.
 
 ## Protocol
 

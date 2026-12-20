@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it } from "vitest";
 import { createCodexCatalogHomeResolver } from "../session-catalog-homes.js";
 import { resolveCodexAppServerHomeDir as homeDir } from "./auth-start-options.js";
@@ -57,7 +57,7 @@ describe("Codex binding app-server connection", () => {
   it.each(["agent", "user"] as const)(
     "recovers the exact secondary Codex home with configured %s scope before browsing after restart",
     async (homeScope) => {
-      const root = await fs.realpath(tempDirs.make("o-codex-binding-home-"));
+      const root = await fs.realpath(tempDirs.make("aurotrone-codex-binding-home-"));
       const alphaAgentDir = path.join(root, "agents/alpha/agent");
       const betaAgentDir = path.join(root, "agents/beta/agent");
       const processCodexHome = path.join(root, "process-codex-home");
@@ -72,7 +72,7 @@ describe("Codex binding app-server connection", () => {
           ownership: "explicit",
           entries: { alpha: { agentDir: alphaAgentDir }, beta: { agentDir: betaAgentDir } },
         },
-      } as OConfig;
+      } as AurotroneConfig;
       const pluginConfig = { ...supervisedConfig(), appServer: { homeScope } };
       const env = { ...process.env, CODEX_HOME: processCodexHome };
       const registerCatalog = () =>

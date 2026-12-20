@@ -3,9 +3,9 @@ import type { ServerResponse } from "node:http";
 import path from "node:path";
 import { buffer as consumeBuffer } from "node:stream/consumers";
 import * as Lark from "@larksuiteoapi/node-sdk";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { openNodeSqliteDatabase } from "o/plugin-sdk/sqlite-runtime";
-import { withServer } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { openNodeSqliteDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import type { AurotroneConfig } from "../runtime-api.js";
 
 export const AUTH_PATH = "/open-apis/auth/v3/tenant_access_token/internal";
@@ -125,7 +125,7 @@ export async function withFeishuTransport(
 }
 
 export function readFeishuQueueState(stateDir: string, id: string) {
-  const database = openNodeSqliteDatabase(path.join(stateDir, "state", "o.sqlite"), {
+  const database = openNodeSqliteDatabase(path.join(stateDir, "state", "aurotrone.sqlite"), {
     readOnly: true,
   });
   try {

@@ -40,7 +40,7 @@ const snapshot = readBoundedSnapshot(snapshotPath, snapshotMaxBytes);
 for (const needle of [
   'button "Save"',
   'link "Docs"',
-  "https://docs.o.ai/browser-cdp-live",
+  "https://docs.aurotrone.ai/browser-cdp-live",
   'generic "Clickable Card"',
   "cursor:pointer",
   'Iframe "Child"',

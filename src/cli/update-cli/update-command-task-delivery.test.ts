@@ -11,10 +11,10 @@ import {
 } from "../../infra/gateway-lock-payload.js";
 import { acquireGatewayStateOwner } from "../../infra/gateway-state-owner.js";
 import { createUpdateRun, getUpdateRun } from "../../infra/update-run-ledger.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/o-state-schema.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/aurotrone-state-schema.js";
 import { createUnsafeIndexDrift } from "../../state/sqlite-index-drift.test-support.js";
 import { admitUpdateCommandRun, completeUpdateCommandRun } from "./update-command-run.js";
 
@@ -24,7 +24,7 @@ vi.mock("../../daemon/service.js", () => ({
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 
@@ -41,7 +41,7 @@ function seededOrphans() {
     vi.stubEnv(key, undefined);
   }
   const env = { ...process.env };
-  const filename = resolveOStateSqlitePath(env);
+  const filename = resolveAurotroneStateSqlitePath(env);
   fs.mkdirSync(path.dirname(filename), { recursive: true });
   using db = new DatabaseSync(filename);
   db.exec(AUROTRONE_STATE_SCHEMA_SQL);
@@ -87,7 +87,7 @@ const queryOne = (filename: string, sql: string) =>
 function recoveryDirectories(filename: string) {
   return fs
     .readdirSync(path.dirname(filename))
-    .filter((name) => name.startsWith("o-task-delivery-recovery-"));
+    .filter((name) => name.startsWith("aurotrone-task-delivery-recovery-"));
 }
 
 function expectUnadmitted(f: ReturnType<typeof seededOrphans>) {

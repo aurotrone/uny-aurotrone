@@ -4,12 +4,12 @@ import {
   getNodeSqliteKysely,
 } from "../../infra/kysely-sync.js";
 import { normalizeSqliteNumber } from "../../infra/sqlite-number.js";
-import type { DB } from "../../state/o-state-db.generated.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "../../state/aurotrone-state-db.js";
 import {
   classifyHiddenGitHubStoreName,
   GITHUB_DEVICE_STORE_MAX_AGE_MS,
@@ -40,9 +40,9 @@ export type SecretStoreExpiryResult = {
 
 export function purgeExpiredSecretStoreEntriesInDatabase(
   cutoffs: SecretStoreExpiryCutoffs,
-  databaseOptions?: OStateDatabaseOptions,
+  databaseOptions?: AurotroneStateDatabaseOptions,
 ): SecretStoreExpiryResult {
-  const state = openOStateDatabase(databaseOptions);
+  const state = openAurotroneStateDatabase(databaseOptions);
   const sqlite = state.db;
   const db = getNodeSqliteKysely<SecretStoreDatabase>(sqlite);
   const { threshold, handoffThreshold, deviceThreshold } = cutoffs;
@@ -96,7 +96,7 @@ export function purgeExpiredSecretStoreEntriesInDatabase(
         (expiry.deletedAtMs !== undefined && expiry.deletedAtMs < threshold) ||
         expiry.expiredHidden.length > 0
       ) {
-        removed = runOStateWriteTransaction(
+        removed = runAurotroneStateWriteTransaction(
           () => {
             let count = 0;
             if (expiry.deletedAtMs !== undefined && expiry.deletedAtMs < threshold) {

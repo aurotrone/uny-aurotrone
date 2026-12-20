@@ -80,14 +80,14 @@ it.skipIf(process.platform === "win32").each(ownershipScenarios)(
           runStep: async (step) => {
             phases.push("install");
             const prefix = stagedNpmPrefix(step.argv);
-            const candidate = path.join(prefix, "lib/node_modules/o");
+            const candidate = path.join(prefix, "lib/node_modules/aurotrone");
             await writePackageRoot(candidate, "2.0.0");
             await fixtures.writePostCoreCapability(candidate);
             await writePackageDistInventory(candidate);
             await fsp.mkdir(path.join(prefix, "bin"), { recursive: true });
-            await fsp.writeFile(path.join(prefix, "bin/o"), "candidate launcher\n");
+            await fsp.writeFile(path.join(prefix, "bin/aurotrone"), "candidate launcher\n");
             if (foreign === "launcher suffix") {
-              await fsp.writeFile(path.join(prefix, "bin/o.sh"), "candidate launcher\n");
+              await fsp.writeFile(path.join(prefix, "bin/aurotrone.sh"), "candidate launcher\n");
             }
             return packageUpdateStepResult(step);
           },
@@ -150,7 +150,7 @@ it
     expect(process.geteuid!()).not.toBe(0);
     const gid = process.getgroups!().find((group) => group !== process.getegid!());
     expect(gid).toBeDefined();
-    const target = "../lib/node_modules/o/package.json";
+    const target = "../lib/node_modules/aurotrone/package.json";
     const liveGid = outcome === "preserve" ? process.getegid!() : gid!;
     fs.unlinkSync(f.launcher);
     fs.symlinkSync(target, f.launcher);

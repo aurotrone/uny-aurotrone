@@ -41,13 +41,13 @@ vi.mock("../infra/is-main.js", () => ({ isMainModule: () => true }));
 vi.mock("../entry.version-fast-path.js", () => ({ tryHandleRootVersionFastPath: () => false }));
 vi.mock("../entry.compile-cache.js", () => ({
   resolveEntryInstallRoot: () => process.cwd(),
-  enableOCompileCache() {},
-  respawnWithoutOCompileCacheIfNeeded: async () => false,
+  enableAurotroneCompileCache() {},
+  respawnWithoutAurotroneCompileCacheIfNeeded: async () => false,
 }));
 vi.mock("../entry.respawn.js", () => ({ buildCliRespawnPlan: () => null }));
-vi.mock("../infra/o-exec-env.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/o-exec-env.js")>()),
-  ensureOExecMarkerOnProcess() {},
+vi.mock("../infra/aurotrone-exec-env.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/aurotrone-exec-env.js")>()),
+  ensureAurotroneExecMarkerOnProcess() {},
 }));
 vi.mock("../infra/warning-filter.js", () => ({ installProcessWarningFilter() {} }));
 vi.mock("../infra/unhandled-rejections.js", async (importOriginal) => ({
@@ -59,7 +59,7 @@ vi.mock("../logging/console.js", async (importOriginal) => ({
   enableConsoleCapture() {},
   routeLogsToStderr() {},
 }));
-vi.mock("../infra/path-env.js", () => ({ ensureOCliOnPath() {} }));
+vi.mock("../infra/path-env.js", () => ({ ensureAurotroneCliOnPath() {} }));
 vi.mock("./dotenv.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./dotenv.js")>()),
   loadCliDotEnv() {},
@@ -237,7 +237,7 @@ describe("CLI process harness cleanup", () => {
     const event = "aurotrone:test:cli-root-retired";
     const cleanup = vi.fn();
     fs.writeFileSync(
-      path.join(dir, "o.plugin.json"),
+      path.join(dir, "aurotrone.plugin.json"),
       JSON.stringify({ id, configSchema: { type: "object", additionalProperties: false } }),
     );
     const entry = path.join(dir, "index.cjs");

@@ -22,7 +22,7 @@ import {
 import * as providerThinking from "../../plugins/provider-thinking.js";
 import { createPluginRegistry } from "../../plugins/registry.js";
 import { disposePluginRegistryInstances } from "../../plugins/runtime.js";
-import type { OPluginApi } from "../../plugins/types.js";
+import type { AurotronePluginApi } from "../../plugins/types.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import {
   model as configuredModel,
@@ -59,73 +59,73 @@ const profiles = (
   [
     {
       modelId: "mistral-5-flash",
-      profileId: "o/mistral-5",
+      profileId: "aurotrone/mistral-5",
       alias: "my-mistral-5-flash",
       defaultLevel: "high",
     },
     {
       modelId: "mistral-5-0-flash",
-      profileId: "o/mistral-5",
+      profileId: "aurotrone/mistral-5",
       alias: "my-mistral-5-0-flash",
       defaultLevel: "high",
     },
     {
       modelId: "mistral-5-nano",
-      profileId: "o/mistral-5",
+      profileId: "aurotrone/mistral-5",
       alias: "my-mistral-5-nano",
       defaultLevel: "high",
     },
     {
       modelId: "mistral-5-0-nano",
-      profileId: "o/mistral-5",
+      profileId: "aurotrone/mistral-5",
       alias: "my-mistral-5-0-nano",
       defaultLevel: "high",
     },
     {
       modelId: "mistral-medium-3-5",
-      profileId: "o/mistral-medium-3-5",
+      profileId: "aurotrone/mistral-medium-3-5",
       alias: "my-medium",
       defaultLevel: "off",
     },
     {
       modelId: "mistral-small-latest",
-      profileId: "o/mistral-small-4",
+      profileId: "aurotrone/mistral-small-4",
       alias: "my-small",
       defaultLevel: "off",
     },
     {
       modelId: "mistral-small-2603",
-      profileId: "o/mistral-small-4",
+      profileId: "aurotrone/mistral-small-4",
       alias: "my-pinned",
       defaultLevel: "off",
     },
     {
       modelId: "mistral-large-latest",
-      profileId: "o/mistral-large-4",
+      profileId: "aurotrone/mistral-large-4",
       alias: "my-large-latest",
       defaultLevel: "high",
     },
     {
       modelId: "mistral-large-4",
-      profileId: "o/mistral-large-4",
+      profileId: "aurotrone/mistral-large-4",
       alias: "my-large",
       defaultLevel: "high",
     },
     {
       modelId: "mistral-large-4-0",
-      profileId: "o/mistral-large-4",
+      profileId: "aurotrone/mistral-large-4",
       alias: "my-large-pinned",
       defaultLevel: "high",
     },
     {
       modelId: "zai-glm-5-3",
-      profileId: "o/mistral-zai-glm-5-3",
+      profileId: "aurotrone/mistral-zai-glm-5-3",
       alias: "my-glm",
       defaultLevel: "high",
     },
     {
       modelId: "zai-glm-5-3-flash",
-      profileId: "o/mistral-zai-glm-5-3",
+      profileId: "aurotrone/mistral-zai-glm-5-3",
       alias: "my-glm-flash",
       defaultLevel: "high",
     },
@@ -155,7 +155,7 @@ async function registerMistral(bundledRoot: string) {
   expect(record.providerDiscoverySource).toBeUndefined();
   const defaults = expectDefined(record.manifestModelDefaults, "admitted Mistral defaults");
   const { default: plugin } = await loadBundledPluginFacade<{
-    default: { register(api: OPluginApi): void };
+    default: { register(api: AurotronePluginApi): void };
   }>({ pluginId: provider, artifactBasename: "index.js" });
   const fixture = createPluginRegistry({
     logger: { info() {}, warn() {}, error() {} },
@@ -263,7 +263,7 @@ it.each(profiles)("resolves $modelId aliases and reselects on model changes", (t
       runtime: "aurotrone",
       previous: selected,
     });
-    expect(candidate.modelProfile.resolved.profileId).toBe("o/base");
+    expect(candidate.modelProfile.resolved.profileId).toBe("aurotrone/base");
   }
 });
 
@@ -273,7 +273,7 @@ it.each(["zai-glm-5-4", "deepseek-v4-1-flash-1017"])(
     const { owner, registered } = await registerMistral(installColdManifest());
     const identity = { provider, modelId, wireModelId: modelId };
     const prepared = prepareCandidateModelProfile({ ...identity, runtime: "aurotrone" });
-    expect(prepared.modelProfile.resolved.profileId).toBe("o/mistral-api-reasoning");
+    expect(prepared.modelProfile.resolved.profileId).toBe("aurotrone/mistral-api-reasoning");
     const row = expectDefined(
       registered.find((entry) => entry.id === modelId),
       "registered model",
@@ -326,15 +326,15 @@ it.each(profiles)("sends $modelId effort from cold, static and live catalogs", a
   const { resolved } = preparedModelProfile.modelProfile;
   expect(resolved.profileId).toBe(profileId);
   expect(resolved.selection.source).toBe("model");
-  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["o/base", profileId]);
+  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["aurotrone/base", profileId]);
   expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: defaultLevel });
   expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
     profileId,
-    packIdentity: "o/built-in",
+    packIdentity: "aurotrone/built-in",
     inherited: false,
   });
   const vibe = prepareCandidateModelProfile({ ...identity, runtime: "acp-vibe" });
-  expect(vibe.modelProfile.resolved.profileId).toBe("o/base");
+  expect(vibe.modelProfile.resolved.profileId).toBe("aurotrone/base");
   const alternate = prepareThinkingProfileFixture({ ...identity, level: alternateLevel });
   const cold = buildThinkingCatalog({ ...route, cfg: {} });
   expect(cold[0]?.id).toBe(modelId);
@@ -391,7 +391,7 @@ it.each(profiles)("sends $modelId effort from cold, static and live catalogs", a
     runtime: "aurotrone",
     previous: preparedModelProfile,
   });
-  expect(previewProfile.modelProfile.resolved.profileId).toBe("o/base");
+  expect(previewProfile.modelProfile.resolved.profileId).toBe("aurotrone/base");
   expect(
     resolveThinkingSelectionCore({
       ...route,
@@ -451,7 +451,7 @@ it.each(profiles)("sends $modelId effort from cold, static and live catalogs", a
         { reasoning, temperature: 0 },
       );
       expect(request).toMatchObject({ model: modelId, reasoning_effort: effort });
-      if (profileId === "o/mistral-5") {
+      if (profileId === "aurotrone/mistral-5") {
         expect(request).not.toHaveProperty("temperature");
       }
       const wire = JSON.stringify(request);
@@ -563,7 +563,7 @@ it.each(profiles)("records $modelId session levels and sends mapped efforts", as
     catalog: [{ ...restricted, compat: structuredClone(restricted.compat) }],
   });
   // Only Large 4 offers medium below high on the required-reasoning routes.
-  const belowHigh = required && profileId !== "o/mistral-large-4" ? "low" : "medium";
+  const belowHigh = required && profileId !== "aurotrone/mistral-large-4" ? "low" : "medium";
   expect(legacy).toStrictEqual({ requestedLevel: belowHigh, level: belowHigh, supported: true });
   if (required) {
     expect(select(prepared)).toStrictEqual({
@@ -649,7 +649,7 @@ it.each(profiles)("records $modelId session levels and sends mapped efforts", as
   const sessions = required
     ? ([
         [normalized, prepared, undefined, "high", "high"],
-        ...(profileId === "o/mistral-5"
+        ...(profileId === "aurotrone/mistral-5"
           ? ([[normalized, prepared, "max", "max", "max"]] as const)
           : []),
         [normalized, alternate, undefined, "low", "low"],

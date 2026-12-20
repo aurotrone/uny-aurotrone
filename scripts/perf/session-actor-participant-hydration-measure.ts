@@ -51,20 +51,20 @@ process.env = {
 };
 writeFileSync(path.join(output, "config.json"), JSON.stringify({ plugins: { enabled: false } }));
 await activateBenchmarkBaseline(values["baseline-dir"]);
-const owner = await import("../../src/state/o-agent-db.js");
+const owner = await import("../../src/state/aurotrone-agent-db.js");
 const options = { agentId: "main", env: process.env };
 const cohortSize = 64;
 const key = (count: number, index: number) => `agent:main:participant-hydration-${count}-${index}`;
 const sessionId = (count: number, index: number) => `participant-hydration-${count}-${index}`;
 
 try {
-  const database = owner.openOAgentDatabase(options);
+  const database = owner.openAurotroneAgentDatabase(options);
   if (values["prepare-only"]) {
     const { writeSessionEntry } =
       await import("../../src/config/sessions/session-accessor.sqlite-entry-store.js");
     const { recordSessionParticipantFromWorker } =
       await import("../../src/config/sessions/session-accessor.sqlite-participants.native.js");
-    owner.runOAgentWriteTransaction(() => {
+    owner.runAurotroneAgentWriteTransaction(() => {
       for (let index = 0; index < 10_000; index++) {
         const count = index < cohortSize ? 2 : index < cohortSize * 2 ? 32 : 0;
         const slot = count === 32 ? index - cohortSize : index;
@@ -93,11 +93,11 @@ try {
     );
   } else {
     assert(typeof globalThis.gc === "function", "Run measurements with --expose-gc");
-    const { readOAgentDatabaseIdentity } =
-      await import("../../src/state/o-agent-db-identity.js");
+    const { readAurotroneAgentDatabaseIdentity } =
+      await import("../../src/state/aurotrone-agent-db-identity.js");
     const { hydrateSessionActorState } =
       await import("../../src/config/sessions/session-actor-hydration.worker.js");
-    const identity = readOAgentDatabaseIdentity(database);
+    const identity = readAurotroneAgentDatabaseIdentity(database);
     assert(typeof identity.identity === "string");
     const physicalIdentity = identity.identity;
     const targets = Array.from({ length: cohortSize }, (_, index) => ({
@@ -200,9 +200,9 @@ try {
     console.log(JSON.stringify(summary));
   }
 } finally {
-  await owner.closeOAgentDatabasesAsync();
-  const state = await import("../../src/state/o-state-db.js");
-  await state.closeOStateDatabaseAsync();
+  await owner.closeAurotroneAgentDatabasesAsync();
+  const state = await import("../../src/state/aurotrone-state-db.js");
+  await state.closeAurotroneStateDatabaseAsync();
   const lifecycle = await import("../../src/shared/global-singleton.js");
   await lifecycle.drainGlobalSingletonLifecycleState();
 }

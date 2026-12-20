@@ -2,9 +2,9 @@ import CryptoKit
 import Foundation
 import Network
 import Observation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 import os
 import SafariServices
 import Security
@@ -193,7 +193,7 @@ final class IngressTestHarness {
                 caps: [],
                 commands: [],
                 permissions: [:],
-                clientId: "o-ios",
+                clientId: "aurotrone-ios",
                 clientMode: "node",
                 clientDisplayName: "Phone"),
             ingressAuthorization: authorization)
@@ -1187,7 +1187,7 @@ struct GatewayIngressControllerTests {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
         let instanceID = "access-keychain-\(UUID().uuidString)"
-        let state = try TemporaryOState(instanceID: instanceID)
+        let state = try TemporaryAurotroneState(instanceID: instanceID)
         defer { state.restore() }
         let fixture = try IngressTestHarness()
         let persistence = CloudflareAccessSessionStore.Persistence.keychain

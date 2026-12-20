@@ -8,7 +8,7 @@ import {
   resolveMeetingChromeConfig,
   resolveMeetingRealtimeConfig,
 } from "../plugin-sdk/meeting-config.js";
-import type { OPluginConfigSchema } from "../plugins/plugin-config-schema.types.js";
+import type { AurotronePluginConfigSchema } from "../plugins/plugin-config-schema.types.js";
 import type { RealtimeVoiceAgentConsultToolPolicy } from "../talk/agent-consult-tool.js";
 import type { MeetingAudioBackendSelection } from "./audio-backend.js";
 import type { MeetingRealtimeAudioFormat } from "./realtime-audio-format.js";
@@ -113,7 +113,7 @@ export function createMeetingPluginConfigSchema(options: {
       "realtime.agentId": { label: "Realtime Consult Agent", advanced: true },
       "realtime.toolPolicy": { label: "Realtime Tool Policy", advanced: true },
     },
-  } satisfies OPluginConfigSchema;
+  } satisfies AurotronePluginConfigSchema;
   return {
     configSchema,
     defaultAudioInputCommand: defaultAudioRuntime.inputCommand,

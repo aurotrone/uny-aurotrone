@@ -13,7 +13,7 @@ export type McpServerConnectionResolved = {
   authority?: McpConnectionAuthority;
 };
 
-export type OPluginMcpServerConnectionResolver = {
+export type AurotronePluginMcpServerConnectionResolver = {
   serverName: string;
   resolve: (
     ctx: McpServerConnectionResolveContext,
@@ -23,7 +23,7 @@ export type OPluginMcpServerConnectionResolver = {
 export type PluginMcpServerConnectionResolverRegistration = {
   pluginId: string;
   pluginName?: string;
-  resolver: OPluginMcpServerConnectionResolver;
+  resolver: AurotronePluginMcpServerConnectionResolver;
   source: string;
   rootDir?: string;
 };

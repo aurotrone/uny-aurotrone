@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { readRow, readRows } from "./o-state-db-fixtures.test-support.js";
+import { readRow, readRows } from "./aurotrone-state-db-fixtures.test-support.js";
 
 type ColumnShape = {
   name: string;

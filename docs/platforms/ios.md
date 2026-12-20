@@ -13,7 +13,7 @@ read_when:
 title: "iOS app"
 ---
 
-Availability: The official iPhone app is available on the [App Store](https://apps.apple.com/app/o-ai-that-does-things/id6780396132). Local development builds can also run from source.
+Availability: The official iPhone app is available on the [App Store](https://apps.apple.com/app/aurotrone-ai-that-does-things/id6780396132). Local development builds can also run from source.
 
 The app requires iOS 26.2 or iPadOS 26.2 or later.
 
@@ -28,7 +28,7 @@ The app requires iOS 26.2 or iPadOS 26.2 or later.
 - Gateway running on another device (macOS, Linux, or Windows via WSL2).
 - Network path:
   - Same LAN via Bonjour, **or**
-  - Tailnet via unicast DNS-SD (example domain: `o.internal.`), **or**
+  - Tailnet via unicast DNS-SD (example domain: `aurotrone.internal.`), **or**
   - Manual host/port (fallback).
 
 ## Quick start (pair + connect)
@@ -57,7 +57,7 @@ For a trusted same-LAN setup, use an authenticated `gateway.bind: "lan"` instead
 
 2. Open the [Control UI](/web/control-ui), select **Nodes**, and click **Connect a device** on the **Devices** page. Full access is selected by default; choose Limited access only to omit administrative Gateway controls. Click **Create setup code**.
 
-3. In the iOS app, open **Settings** -> **Gateway**, scan the QR code (or paste the setup code), and connect. Use a mobile setup code from Control UI or [`aurotrone qr`](/cli/qr), not a join URL from [`aurotrone devices join-code`](/cli/devices#o-devices-join-code).
+3. In the iOS app, open **Settings** -> **Gateway**, scan the QR code (or paste the setup code), and connect. Use a mobile setup code from Control UI or [`aurotrone qr`](/cli/qr), not a join URL from [`aurotrone devices join-code`](/cli/devices#aurotrone-devices-join-code).
 
 4. The official app connects automatically. If **Pending approval** shows a request, review its role and scopes before approving it.
    - If **Settings → Gateway** says your role limits access, ask an administrator to change your [role](/gateway/operator-scopes), then reconnect. Pairing again cannot change your role.
@@ -94,11 +94,11 @@ aurotrone gateway call node.list --params "{}"
 
 ### Bonjour (LAN)
 
-The app browses `_o-gw._tcp` on `local.` and, when configured, the wide-area DNS-SD discovery domain.
+The app browses `_aurotrone-gw._tcp` on `local.` and, when configured, the wide-area DNS-SD discovery domain.
 
 ### Tailnet (cross-network)
 
-If mDNS is blocked, use a unicast DNS-SD zone (example: `o.internal.`) and Tailscale split DNS. See [Bonjour](/gateway/bonjour) for the CoreDNS example.
+If mDNS is blocked, use a unicast DNS-SD zone (example: `aurotrone.internal.`) and Tailscale split DNS. See [Bonjour](/gateway/bonjour) for the CoreDNS example.
 
 ### Manual host/port
 
@@ -219,15 +219,15 @@ After you [pair and connect](/platforms/ios#quick-start-pair-+-connect), choose 
 
 ## Apple Watch voice and chat
 
-- **Talk to Aurotrone** relays dictated text through the paired iPhone and reads replies aloud, one turn at a time.
+- **Talk to Auro** relays dictated text through the paired iPhone and reads replies aloud, one turn at a time.
 - **Talk on Watch** starts a realtime audio call from the Watch without the iPhone.
 
 Pair the Watch with the iPhone in Apple's Watch app, install Aurotrone from **Watch app -> My Watch -> Available Apps**, then open Aurotrone once on both devices.
 
-### Talk to Aurotrone with the iPhone
+### Talk to Auro with the iPhone
 
 1. Connect the iPhone to your Gateway and select the chat you want to use.
-2. On the Watch, open **Talk to Aurotrone**, then tap the voice button beside **Message Aurotrone**.
+2. On the Watch, open **Talk to Auro**, then tap the voice button beside **Message Aurotrone**.
 3. Dictate and submit. Keep Chat open on the Watch to hear the reply.
 
 The iPhone must stay available to relay messages, and both apps must be up to date. A **queued** label does not mean the Gateway processed the message. The spoken-reply wait expires after 90 seconds with **Spoken reply timed out. Check Chat on iPhone.**; the Gateway run continues. Messages expire 48 hours after submission.
@@ -284,7 +284,7 @@ In **Settings → Notifications**, turn on **Allow Notifications**, then **Agent
 
 ## Relay-backed push for official builds
 
-Official iOS builds send push through an external relay, so the Gateway never receives the raw APNs token and needs no relay token or APNs key. App Store builds use the hosted relay at `https://ios-push-relay.o.ai`, which is hardcoded.
+Official iOS builds send push through an external relay, so the Gateway never receives the raw APNs token and needs no relay token or APNs key. App Store builds use the hosted relay at `https://ios-push-relay.aurotrone.ai`, which is hardcoded.
 
 1. Install the official iOS app and pair it to the Gateway.
 2. The app publishes `push.apns.register` once it has an APNs token, the operator session is connected, and relay registration succeeds.

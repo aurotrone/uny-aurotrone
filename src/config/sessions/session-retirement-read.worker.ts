@@ -1,6 +1,6 @@
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
-import { assertOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+import { assertAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { readComparisonClaim } from "./legacy-main-session-migration-claims.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
@@ -13,9 +13,9 @@ export function readSessionRetirementInWorker(
   input: SessionRetirementReadWorkerInput,
 ): SessionRetirementReadResult {
   const request = input.request;
-  const result = withOAgentDatabaseReadOnly(
+  const result = withAurotroneAgentDatabaseReadOnly(
     (database): SessionRetirementReadResult => {
-      assertOAgentDatabaseIdentity(database, input.expectedIdentity);
+      assertAurotroneAgentDatabaseIdentity(database, input.expectedIdentity);
       if (request.operation === "keys") {
         const query = getSessionKysely(database.db)
           .selectFrom("session_nodes")

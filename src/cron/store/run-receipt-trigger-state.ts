@@ -4,14 +4,14 @@ import {
   getNodeSqliteKysely,
 } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
-import type { DB as OStateDatabase } from "../../state/o-state-db.generated.js";
-import { getOStateFeatureSchemaSql } from "../../state/o-state-feature-schema.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateDatabase } from "../../state/aurotrone-state-db.generated.js";
+import { getAurotroneStateFeatureSchemaSql } from "../../state/aurotrone-state-feature-schema.js";
 import { loadedCronStoreFromRows, loadCronRows } from "./row-codec.js";
 import type { CronRunReceiptHandle } from "./run-receipt.types.js";
 
 type CronRunTriggerStateDatabase = Pick<
-  OStateDatabase,
+  AurotroneStateDatabase,
   "cron_run_receipts" | "cron_run_trigger_state_retirements"
 >;
 type CronRunReceiptStateWriter = Pick<
@@ -39,7 +39,7 @@ function ensureRetirementsTable(database: EngineConnection): void {
   }
   // sqlite-allow-raw -- Canonical first-use DDL rolls back with the owning edit.
   database.exec(
-    getOStateFeatureSchemaSql(RETIREMENTS_TABLE, {
+    getAurotroneStateFeatureSchemaSql(RETIREMENTS_TABLE, {
       errorMessage: "Aurotrone cron run trigger-state retirement schema is missing.",
     }),
   );

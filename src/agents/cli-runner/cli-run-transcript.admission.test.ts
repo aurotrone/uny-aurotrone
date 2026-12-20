@@ -103,7 +103,7 @@ const target = {
 };
 const source = {
   agentId: "physical-owner",
-  path: "/synthetic/shared/o-agent.sqlite",
+  path: "/synthetic/shared/aurotrone-agent.sqlite",
   databaseIdentity: "cli-block-fixture",
 } satisfies CapturedSessionEntryReadSource;
 let current: InternalSessionEntry | undefined;

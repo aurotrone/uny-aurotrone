@@ -81,7 +81,7 @@ describe("browser remote profile fallback and attachOnly behavior", () => {
     if (httpReady) {
       expect(wsReachableMock).toHaveBeenCalled();
     }
-    expect(deps.chromeModule.launchOChrome).not.toHaveBeenCalled();
+    expect(deps.chromeModule.launchAurotroneChrome).not.toHaveBeenCalled();
   });
 
   it("filters browser-internal and non-page targets from raw CDP tab listing", async () => {
@@ -251,11 +251,11 @@ describe("browser server-context loopback direct WebSocket profiles", () => {
     global.fetch = withBrowserFetchPreconnect(fetchMock);
     const aurotrone = directWebSocketProfile("wss://127.0.0.1:18800/cdp?token=abc");
 
-    const tabs = await o.listTabs();
+    const tabs = await aurotrone.listTabs();
     expect(tabs.map((tab) => tab.targetId)).toEqual(["T2"]);
 
-    await o.focusTab("T2");
-    await o.closeTab("T2");
+    await aurotrone.focusTab("T2");
+    await aurotrone.closeTab("T2");
     expectFetchCalledWithManualRedirect(
       fetchMock,
       "https://127.0.0.1:18800/json/activate/T2?token=abc",
@@ -277,11 +277,11 @@ describe("browser server-context loopback direct WebSocket profiles", () => {
       { dangerouslyAllowPrivateNetwork: false, allowedHostnames: ["browserless.example.com"] },
     );
 
-    await expect(o.listTabs()).rejects.toBeInstanceOf(deps.BrowserCdpEndpointBlockedError);
-    await expect(o.focusTab("T1")).rejects.toBeInstanceOf(
+    await expect(aurotrone.listTabs()).rejects.toBeInstanceOf(deps.BrowserCdpEndpointBlockedError);
+    await expect(aurotrone.focusTab("T1")).rejects.toBeInstanceOf(
       deps.BrowserCdpEndpointBlockedError,
     );
-    await expect(o.closeTab("T1")).rejects.toBeInstanceOf(
+    await expect(aurotrone.closeTab("T1")).rejects.toBeInstanceOf(
       deps.BrowserCdpEndpointBlockedError,
     );
     expect(fetchMock).not.toHaveBeenCalled();

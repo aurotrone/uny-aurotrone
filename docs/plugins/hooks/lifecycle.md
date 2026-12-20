@@ -124,7 +124,7 @@ snapshot.
 
 ```typescript
 import { setTimeout as sleep } from "node:timers/promises";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 
 type ExternalWake = { jobId: string; runAtMs: number };
 
@@ -143,7 +143,7 @@ type CronReader = {
   >;
 };
 
-export function registerCronProjection(api: OPluginApi, host: ExternalWakeHost) {
+export function registerCronProjection(api: AurotronePluginApi, host: ExternalWakeHost) {
   const lifecycle = new AbortController();
   let cron: CronReader | undefined;
   let enabled = false;

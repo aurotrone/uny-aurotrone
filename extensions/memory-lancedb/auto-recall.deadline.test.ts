@@ -3,10 +3,10 @@ import {
   createPluginRuntimeMock,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { EmbeddingProvider } from "o/plugin-sdk/embedding-providers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { EmbeddingProvider } from "aurotrone/plugin-sdk/embedding-providers";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { afterEach, expect, test, vi } from "vitest";
 import { createEmbeddings } from "./embeddings.js";
 

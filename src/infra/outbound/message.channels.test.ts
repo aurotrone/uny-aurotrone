@@ -175,7 +175,7 @@ it.each([
 );
 
 it("keeps ephemeral-authority sends out of recovery after revocation", async () => {
-  const stateDir = tempDirs.make("o-live-only-delivery-");
+  const stateDir = tempDirs.make("aurotrone-live-only-delivery-");
   try {
     await withEnvAsync({ AUROTRONE_STATE_DIR: stateDir }, async () => {
       pinRuntimePaths();

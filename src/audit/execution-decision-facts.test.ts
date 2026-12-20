@@ -5,11 +5,11 @@ import {
   type ExecutionIdentityContextV1,
 } from "../../packages/gateway-protocol/src/index.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { recordAuditEventInDatabase } from "./audit-event-store.js";
 import {
   pageExecutionDecisionFactsForContextInDatabase,
@@ -41,13 +41,13 @@ const noLifecycleBindings = { cronRunReceipts: true, executionOwnerLifecycleBind
 const RETENTION_MS = 30 * 24 * 60 * 60_000;
 
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function databaseOptions() {
-  return { env: { AUROTRONE_STATE_DIR: tempDirs.make("o-decision-facts-") } };
+  return { env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-decision-facts-") } };
 }
 
 describe("execution decision facts", () => {
@@ -63,7 +63,7 @@ describe("execution decision facts", () => {
       (decision) =>
         recordExecutionDecisionFactInDatabase(decision, {
           ...database,
-          database: openOStateDatabase(database),
+          database: openAurotroneStateDatabase(database),
           now: 100,
         }) === "inserted",
     );
@@ -91,7 +91,7 @@ describe("execution decision facts", () => {
     }
 
     const receipts = pageExecutionDecisionFactsForContextInDatabase(
-      openOStateDatabase(database).db,
+      openAurotroneStateDatabase(database).db,
       {
         context: { contextId: "context-1", executionId: "execution-1", runId: "run-1" },
         limit: 10,
@@ -107,7 +107,7 @@ describe("execution decision facts", () => {
   it("projects exact-bound cron owner rows without generic facts", () => {
     const database = databaseOptions();
     const context = seedExecutionContext(database);
-    const db = openOStateDatabase(database).db;
+    const db = openAurotroneStateDatabase(database).db;
     db.prepare(
       `INSERT INTO cron_run_receipts (
          receipt_id, store_key, job_id, config_revision, agent_id, request_run_id,
@@ -136,7 +136,7 @@ describe("execution decision facts", () => {
     ).toBe("bound");
 
     const result = presentExecutionDecisionReceiptsInDatabase(
-      openOStateDatabase(database).db,
+      openAurotroneStateDatabase(database).db,
       {
         schema: { cronRunReceipts: true, executionOwnerLifecycleBindings: true },
         context,
@@ -182,12 +182,12 @@ describe("execution decision facts", () => {
         conversationKind: "direct",
         resultCount: 1,
       },
-      { ...database, database: openOStateDatabase(database) },
+      { ...database, database: openAurotroneStateDatabase(database) },
     );
 
     for (const context of [first, second]) {
       expect(
-        presentExecutionDecisionReceiptsInDatabase(openOStateDatabase(database).db, {
+        presentExecutionDecisionReceiptsInDatabase(openAurotroneStateDatabase(database).db, {
           schema: noLifecycleBindings,
           context,
           decisionLimit: 10,
@@ -196,7 +196,7 @@ describe("execution decision facts", () => {
       ).toEqual([]);
     }
     expect(
-      tableExists(openOStateDatabase(database).db, "outbound_message_execution_bindings"),
+      tableExists(openAurotroneStateDatabase(database).db, "outbound_message_execution_bindings"),
     ).toBe(false);
 
     recordAuditEventInDatabase(
@@ -218,10 +218,10 @@ describe("execution decision facts", () => {
         conversationKind: "direct",
         resultCount: 1,
       },
-      { ...database, database: openOStateDatabase(database) },
+      { ...database, database: openAurotroneStateDatabase(database) },
     );
     const messageReceipts = (context: ExecutionIdentityContextV1) =>
-      presentExecutionDecisionReceiptsInDatabase(openOStateDatabase(database).db, {
+      presentExecutionDecisionReceiptsInDatabase(openAurotroneStateDatabase(database).db, {
         schema: noLifecycleBindings,
         context,
         decisionLimit: 10,
@@ -230,7 +230,7 @@ describe("execution decision facts", () => {
     expect(messageReceipts(first)).toHaveLength(1);
     expect(messageReceipts(second)).toEqual([]);
     expect(
-      openOStateDatabase(database)
+      openAurotroneStateDatabase(database)
         .db.prepare(
           "SELECT context_id, execution_id, run_id FROM outbound_message_execution_bindings",
         )
@@ -323,11 +323,11 @@ describe("execution decision facts", () => {
         event.action === "message.outbound.finished"
           ? recordAuditEventInDatabase(event, {
               ...database,
-              database: openOStateDatabase(database),
+              database: openAurotroneStateDatabase(database),
             })
           : recordOutboundMessageProgressInDatabase(event, {
               ...database,
-              database: openOStateDatabase(database),
+              database: openAurotroneStateDatabase(database),
             }),
       ).toBeDefined();
     }
@@ -341,12 +341,12 @@ describe("execution decision facts", () => {
           status: "started",
           outcome: "queued",
         },
-        { ...database, database: openOStateDatabase(database) },
+        { ...database, database: openAurotroneStateDatabase(database) },
       ),
     ).toBeUndefined();
 
     const inspect = () =>
-      presentExecutionDecisionReceiptsInDatabase(openOStateDatabase(database).db, {
+      presentExecutionDecisionReceiptsInDatabase(openAurotroneStateDatabase(database).db, {
         schema: noLifecycleBindings,
         context,
         decisionCursor: "m:0:0",
@@ -380,10 +380,10 @@ describe("execution decision facts", () => {
     expect(JSON.stringify(firstInspection)).not.toContain("raw-channel-target");
     expect(JSON.stringify(firstInspection)).not.toContain("raw-platform-message");
 
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     expect(inspect().decisionDisplays.map((item) => item.selectorId)).toEqual(selectors);
     expect(
-      presentExecutionDecisionReceiptsInDatabase(openOStateDatabase(database).db, {
+      presentExecutionDecisionReceiptsInDatabase(openAurotroneStateDatabase(database).db, {
         schema: noLifecycleBindings,
         context,
         decisionCursor: "m:0:0",
@@ -396,11 +396,11 @@ describe("execution decision facts", () => {
   it("stays absent until a future owner writes one immutable fact", () => {
     const database = databaseOptions();
     seedExecutionContext(database);
-    const opened = openOStateDatabase(database);
+    const opened = openAurotroneStateDatabase(database);
     expect(tableExists(opened.db, "execution_decision_facts")).toBe(false);
     expect(
       pruneExpiredExecutionDecisionFactsInDatabase({
-        database: { ...database, database: openOStateDatabase(database) },
+        database: { ...database, database: openAurotroneStateDatabase(database) },
       }),
     ).toBe(0);
     expect(tableExists(opened.db, "execution_decision_facts")).toBe(false);
@@ -408,33 +408,33 @@ describe("execution decision facts", () => {
     expect(
       recordExecutionDecisionFactInDatabase(receipt("receipt-1"), {
         ...database,
-        database: openOStateDatabase(database),
+        database: openAurotroneStateDatabase(database),
         now: 100,
       }),
     ).toBe("inserted");
     expect(
       recordExecutionDecisionFactInDatabase(receipt("receipt-1"), {
         ...database,
-        database: openOStateDatabase(database),
+        database: openAurotroneStateDatabase(database),
         now: 100,
       }),
     ).toBe("existing");
     expect(() =>
       recordExecutionDecisionFactInDatabase(
         { ...receipt("receipt-1"), decision: { outcome: "allowed", reasonCode: "changed" } },
-        { ...database, database: openOStateDatabase(database), now: 100 },
+        { ...database, database: openAurotroneStateDatabase(database), now: 100 },
       ),
     ).toThrow("conflicts with retained state");
 
     expect(
-      pageExecutionDecisionFactsForContextInDatabase(openOStateDatabase(database).db, {
+      pageExecutionDecisionFactsForContextInDatabase(openAurotroneStateDatabase(database).db, {
         context: { contextId: "context-1", executionId: "execution-1", runId: "run-1" },
         limit: 10,
         now: 100,
       }).receipts,
     ).toEqual([receipt("receipt-1")]);
     expect(
-      summarizeExecutionDecisionFactsForContextInDatabase(openOStateDatabase(database).db, {
+      summarizeExecutionDecisionFactsForContextInDatabase(openAurotroneStateDatabase(database).db, {
         context: { contextId: "context-1", executionId: "execution-1", runId: "run-1" },
         now: 100,
       }),
@@ -453,10 +453,10 @@ describe("execution decision facts", () => {
             decisionBoundary: "gateway.operator-approval.first-answer",
           },
         },
-        { ...database, database: openOStateDatabase(database), now: 100 },
+        { ...database, database: openAurotroneStateDatabase(database), now: 100 },
       ),
     ).toThrow("owner-native table");
-    expect(tableExists(openOStateDatabase(database).db, "execution_decision_facts")).toBe(
+    expect(tableExists(openAurotroneStateDatabase(database).db, "execution_decision_facts")).toBe(
       false,
     );
   });
@@ -467,14 +467,14 @@ describe("execution decision facts", () => {
     for (let index = 0; index < 130; index += 1) {
       recordExecutionDecisionFactInDatabase(receipt(`bounded-${String(index).padStart(3, "0")}`), {
         ...database,
-        database: openOStateDatabase(database),
+        database: openAurotroneStateDatabase(database),
         now: 100,
         limits: { maxRows: 1_000, pruneBatchRows: 10 },
       });
     }
 
     expect(
-      summarizeExecutionDecisionFactsForContextInDatabase(openOStateDatabase(database).db, {
+      summarizeExecutionDecisionFactsForContextInDatabase(openAurotroneStateDatabase(database).db, {
         context: { contextId: "context-1", executionId: "execution-1", runId: "run-1" },
         now: 100,
       }),
@@ -491,22 +491,22 @@ describe("execution decision facts", () => {
     for (const id of ["same-time-a", "same-time-b", "same-time-c"]) {
       recordExecutionDecisionFactInDatabase(receipt(id, 100), {
         ...database,
-        database: openOStateDatabase(database),
+        database: openAurotroneStateDatabase(database),
         now: 100,
       });
     }
 
-    const db = openOStateDatabase(database).db;
+    const db = openAurotroneStateDatabase(database).db;
     db.exec("UPDATE execution_decision_facts SET rowid = 100 WHERE receipt_id = 'same-time-a'");
     db.exec("DELETE FROM execution_decision_facts WHERE receipt_id = 'same-time-c'");
     recordExecutionDecisionFactInDatabase(receipt("same-time-c", 100), {
       ...database,
-      database: openOStateDatabase(database),
+      database: openAurotroneStateDatabase(database),
       now: 100,
     });
 
     const first = pageExecutionDecisionFactsForContextInDatabase(
-      openOStateDatabase(database).db,
+      openAurotroneStateDatabase(database).db,
       {
         context: { contextId: "context-1", executionId: "execution-1", runId: "run-1" },
         limit: 1,
@@ -519,7 +519,7 @@ describe("execution decision facts", () => {
     ]);
     expect(first.nextCursor).toEqual({ occurredAt: 100, rowId: expect.any(Number) });
     const second = pageExecutionDecisionFactsForContextInDatabase(
-      openOStateDatabase(database).db,
+      openAurotroneStateDatabase(database).db,
       {
         context: { contextId: "context-1", executionId: "execution-1", runId: "run-1" },
         after: first.nextCursor,
@@ -533,7 +533,7 @@ describe("execution decision facts", () => {
       "decision-fact:3",
     ]);
     expect(
-      pageExecutionDecisionFactsForContextInDatabase(openOStateDatabase(database).db, {
+      pageExecutionDecisionFactsForContextInDatabase(openAurotroneStateDatabase(database).db, {
         context: { contextId: "context-1", executionId: "execution-1", runId: "run-1" },
         limit: 1,
         now: 100,
@@ -545,7 +545,7 @@ describe("execution decision facts", () => {
 
     for (const decisionCursor of ["1", "001"]) {
       const legacyPage = presentExecutionDecisionReceiptsInDatabase(
-        openOStateDatabase(database).db,
+        openAurotroneStateDatabase(database).db,
         {
           schema: noLifecycleBindings,
           context,
@@ -561,7 +561,7 @@ describe("execution decision facts", () => {
       expect(legacyPage.nextDecisionCursor).toMatch(/^g:/);
     }
     const legacyPage = presentExecutionDecisionReceiptsInDatabase(
-      openOStateDatabase(database).db,
+      openAurotroneStateDatabase(database).db,
       {
         schema: noLifecycleBindings,
         context,
@@ -571,7 +571,7 @@ describe("execution decision facts", () => {
       },
     );
     const next = presentExecutionDecisionReceiptsInDatabase(
-      openOStateDatabase(database).db,
+      openAurotroneStateDatabase(database).db,
       {
         schema: noLifecycleBindings,
         context,
@@ -628,11 +628,11 @@ describe("execution decision facts", () => {
         missingEvidence: [missingEvidenceSecret],
         remediation: [{ code: remediationCodeSecret, text: remediationTextSecret }],
       },
-      { ...database, database: openOStateDatabase(database), now: 100 },
+      { ...database, database: openAurotroneStateDatabase(database), now: 100 },
     );
 
     const result = presentExecutionDecisionReceiptsInDatabase(
-      openOStateDatabase(database).db,
+      openAurotroneStateDatabase(database).db,
       {
         schema: noLifecycleBindings,
         context,
@@ -694,34 +694,34 @@ describe("execution decision facts", () => {
     expect(() =>
       recordExecutionDecisionFactInDatabase(
         { ...receipt("wrong-execution"), executionId: "execution-2" },
-        { ...database, database: openOStateDatabase(database) },
+        { ...database, database: openAurotroneStateDatabase(database) },
       ),
     ).toThrow("exact retained execution context");
-    expect(tableExists(openOStateDatabase(database).db, "execution_decision_facts")).toBe(
+    expect(tableExists(openAurotroneStateDatabase(database).db, "execution_decision_facts")).toBe(
       false,
     );
     expect(
       recordExecutionDecisionFactInDatabase(receipt("before-context-prune"), {
         ...database,
-        database: openOStateDatabase(database),
+        database: openAurotroneStateDatabase(database),
         now: 100,
       }),
     ).toBe("inserted");
     expect(
       pruneExpiredExecutionIdentityContextsInDatabase({
-        database: { ...database, database: openOStateDatabase(database) },
+        database: { ...database, database: openAurotroneStateDatabase(database) },
         now: 100 + RETENTION_MS,
       }),
     ).toBe(1);
     expect(() =>
       recordExecutionDecisionFactInDatabase(receipt("after-context-prune"), {
         ...database,
-        database: openOStateDatabase(database),
+        database: openAurotroneStateDatabase(database),
         now: 100 + RETENTION_MS,
       }),
     ).toThrow("exact retained execution context");
     expect(
-      openOStateDatabase(database)
+      openAurotroneStateDatabase(database)
         .db.prepare("SELECT COUNT(*) AS count FROM execution_decision_facts")
         .get(),
     ).toEqual({ count: 1 });
@@ -732,12 +732,12 @@ describe("execution decision facts", () => {
     seedExecutionContext(database);
     recordExecutionDecisionFactInDatabase(receipt("tuple-mismatch"), {
       ...database,
-      database: openOStateDatabase(database),
+      database: openAurotroneStateDatabase(database),
       now: 100,
     });
 
     const page = pageExecutionDecisionFactsForContextInDatabase(
-      openOStateDatabase(database).db,
+      openAurotroneStateDatabase(database).db,
       {
         context: { contextId: "context-1", executionId: "execution-2", runId: "run-1" },
         limit: 10,
@@ -761,25 +761,25 @@ describe("execution decision facts", () => {
     seedExecutionContext(database);
     recordExecutionDecisionFactInDatabase(receipt("old", 0), {
       ...database,
-      database: openOStateDatabase(database),
+      database: openAurotroneStateDatabase(database),
       now: 0,
     });
     recordExecutionDecisionFactInDatabase(receipt("new", RETENTION_MS + 1), {
       ...database,
-      database: openOStateDatabase(database),
+      database: openAurotroneStateDatabase(database),
       now: RETENTION_MS + 1,
       limits: { maxRows: 10, pruneBatchRows: 1 },
     });
 
     expect(
-      pageExecutionDecisionFactsForContextInDatabase(openOStateDatabase(database).db, {
+      pageExecutionDecisionFactsForContextInDatabase(openAurotroneStateDatabase(database).db, {
         context: { contextId: "context-1", executionId: "execution-1", runId: "run-1" },
         limit: 10,
         now: RETENTION_MS + 1,
       }).receipts.map((item) => item.receiptId),
     ).toEqual(["new"]);
     expect(
-      openOStateDatabase(database)
+      openAurotroneStateDatabase(database)
         .db.prepare("SELECT COUNT(*) AS count FROM execution_decision_facts")
         .get(),
     ).toEqual({ count: 1 });
@@ -788,7 +788,7 @@ describe("execution decision facts", () => {
   it("prunes oldest overflow across timestamp ties within the remaining expiry budget", () => {
     const database = databaseOptions();
     seedExecutionContext(database);
-    const opened = openOStateDatabase(database);
+    const opened = openAurotroneStateDatabase(database);
     const add = (id: string, now: number, limits?: { maxRows: number; pruneBatchRows: number }) =>
       recordExecutionDecisionFactInDatabase(receipt(id, now), {
         ...database,
@@ -825,15 +825,15 @@ describe("execution decision facts", () => {
     const context = createUnattributedExecutionContext();
     recordExecutionDecisionFactInDatabase(receipt("corrupt"), {
       ...database,
-      database: openOStateDatabase(database),
+      database: openAurotroneStateDatabase(database),
       now: 100,
     });
-    openOStateDatabase(database)
+    openAurotroneStateDatabase(database)
       .db.prepare("UPDATE execution_decision_facts SET receipt_json = ? WHERE receipt_id = ?")
       .run("{", "corrupt");
 
     const page = pageExecutionDecisionFactsForContextInDatabase(
-      openOStateDatabase(database).db,
+      openAurotroneStateDatabase(database).db,
       {
         context: { contextId: "context-1", executionId: "execution-1", runId: "run-1" },
         limit: 10,
@@ -852,7 +852,7 @@ describe("execution decision facts", () => {
       },
     ]);
     expect(
-      summarizeExecutionDecisionFactsForContextInDatabase(openOStateDatabase(database).db, {
+      summarizeExecutionDecisionFactsForContextInDatabase(openAurotroneStateDatabase(database).db, {
         context: { contextId: "context-1", executionId: "execution-1", runId: "run-1" },
         now: 100,
       }),
@@ -862,7 +862,7 @@ describe("execution decision facts", () => {
       missingEvidence: ["decision.fact.valid"],
     });
     expect(
-      presentExecutionDecisionReceiptsInDatabase(openOStateDatabase(database).db, {
+      presentExecutionDecisionReceiptsInDatabase(openAurotroneStateDatabase(database).db, {
         schema: noLifecycleBindings,
         context,
         decisionCursor: "g:0:0",
@@ -884,10 +884,10 @@ describe("execution decision facts", () => {
     const context = seedExecutionContext(database);
     recordExecutionDecisionFactInDatabase(receipt("oversized"), {
       ...database,
-      database: openOStateDatabase(database),
+      database: openAurotroneStateDatabase(database),
       now: 100,
     });
-    const db = openOStateDatabase(database).db;
+    const db = openAurotroneStateDatabase(database).db;
     db.exec("PRAGMA ignore_check_constraints = ON");
     db.prepare("UPDATE execution_decision_facts SET receipt_json = ? WHERE receipt_id = ?").run(
       "x".repeat(20_000),
@@ -895,7 +895,7 @@ describe("execution decision facts", () => {
     );
 
     const page = pageExecutionDecisionFactsForContextInDatabase(
-      openOStateDatabase(database).db,
+      openAurotroneStateDatabase(database).db,
       {
         context: { contextId: "context-1", executionId: "execution-1", runId: "run-1" },
         limit: 1,
@@ -912,7 +912,7 @@ describe("execution decision facts", () => {
       },
     ]);
     const result = presentExecutionDecisionReceiptsInDatabase(
-      openOStateDatabase(database).db,
+      openAurotroneStateDatabase(database).db,
       {
         schema: noLifecycleBindings,
         context,

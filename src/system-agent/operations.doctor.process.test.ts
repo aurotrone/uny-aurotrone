@@ -9,7 +9,7 @@ import * as runtimeProcess from "../infra/runtime-process-url.js";
 import * as commandIdentity from "../process/command-process-identity.js";
 import { withCommandProcessScope } from "../process/exec-spawn.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { executeSystemAgentOperation as execute } from "./operations-execute.js";
 import { createSystemAgentTestRuntime } from "./system-agent.runtime.test-support.js";
@@ -123,7 +123,7 @@ it.each([
 ])(
   "reports $finding without opening or repairing an unreadable state database",
   ({ gateway, finding }) =>
-    withOTestState(
+    withAurotroneTestState(
       {
         label: "hosted-doctor-readonly",
         layout: "split",
@@ -140,7 +140,7 @@ it.each([
           plugins: { enabled: false },
           memory: { search: { enabled: false } },
         });
-        const database = state.statePath("state", "o.sqlite");
+        const database = state.statePath("state", "aurotrone.sqlite");
         fs.mkdirSync(path.dirname(database), { recursive: true });
         fs.writeFileSync(database, "unreadable SQLite state");
         const snapshot = () =>

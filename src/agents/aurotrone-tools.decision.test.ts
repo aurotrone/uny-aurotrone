@@ -5,7 +5,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ProviderDecisionOutcome } from "../decisions/provider-outcomes.js";
 import type { DecisionProviderV1 } from "../decisions/provider-types.js";
 import { registered } from "../decisions/runtime.test-support.js";
@@ -17,7 +17,7 @@ import {
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { createOTools } from "./o-tools.js";
+import { createAurotroneTools } from "./aurotrone-tools.js";
 
 const batch: DecisionBatch = {
   state: "Please refund this order.",
@@ -31,7 +31,7 @@ const answer = {
     usage: { inputTokens: 12 },
   },
 } satisfies ProviderDecisionOutcome;
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: {
     defaults: { decisionModel: "fixture/default" },
     entries: {
@@ -49,7 +49,7 @@ function fixture(evaluate = vi.fn<DecisionProviderV1["evaluate"]>(async () => an
 }
 
 function assembled(agentId = "main", cfg = config) {
-  return createOTools({
+  return createAurotroneTools({
     config: cfg,
     agentSessionKey: `agent:${agentId}:main`,
     disablePluginTools: true,
@@ -73,7 +73,7 @@ it("keeps the explicit tool independent of automatic eligibility through Labs on
   const expectSelection = (agentId: string, model: string) =>
     expect(evaluate).toHaveBeenLastCalledWith(batch, expect.objectContaining({ agentId, model }));
   for (const decisionAssistance of [false, true, false]) {
-    const current: OConfig = {
+    const current: AurotroneConfig = {
       ...config,
       agents: {
         ...config.agents,

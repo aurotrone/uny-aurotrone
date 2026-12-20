@@ -5,7 +5,7 @@ import type { ModelCatalogEntry, ModelCatalogSnapshot } from "../agents/model-ca
 import type { LoadPreparedModelCatalogParams as CatalogParams } from "../agents/prepared-model-catalog.js";
 import { bindPreparedModelRuntimeAuth } from "../agents/prepared-model-runtime-auth.js";
 import type { PreparedModelRuntimeSnapshot } from "../agents/prepared-model-runtime.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { buildModelsListResult } from "../gateway/server-methods/models-list-result.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import type { EmbeddedTuiBackend } from "./embedded-backend.js";
@@ -43,7 +43,7 @@ export function registerEmbeddedModelCatalogTests({
 }) {
   it.each([undefined, "work"])("lists %s without rediscovery", async (agentId) => {
     const ownerId = agentId ?? "main";
-    const config: OConfig = { models: { mode: "replace" } };
+    const config: AurotroneConfig = { models: { mode: "replace" } };
     const models = agentId
       ? []
       : [
@@ -130,7 +130,7 @@ export async function withEmbeddedModelCatalogOwnerFixture(
   params: CatalogParams,
   read: (snapshot: PreparedModelRuntimeSnapshot) => Promise<unknown>,
 ) {
-  const config: OConfig = params.config ?? {};
+  const config: AurotroneConfig = params.config ?? {};
   const agentId = params.agentId ?? "main";
   let active = true;
   const snapshot: PreparedModelRuntimeSnapshot = {

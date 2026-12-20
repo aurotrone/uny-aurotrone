@@ -4,7 +4,7 @@ import { expect, vi } from "vitest";
 import { withEnvAsync } from "../test-utils/env.js";
 import { setRuntimeConfigSnapshotRefreshHandler as setRefresh, writeConfigFile } from "./io.js";
 import type { createConfigIO as CreateConfigIO } from "./io.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
 export function registerConfigWritePreflightTests({
   itWithHome,
@@ -55,7 +55,7 @@ export function registerConfigWritePreflightTests({
     preflightTest(
       `blocks runtime preflight failures before ${direct ? "direct config IO" : "runtime"} commits root writes`,
       async (configPath, initialRaw, io) => {
-        let observedSource: OConfig | undefined;
+        let observedSource: AurotroneConfig | undefined;
         const beforeCommit = vi.fn();
         const message = direct ? "missing direct IO secret" : "missing included secret";
         setPreflight(async ({ sourceConfig }) => {
@@ -110,7 +110,7 @@ export function registerConfigWritePreflightTests({
         }
         const snapshot = await io.readConfigFileSnapshot();
         expect(snapshot.valid).toBe(true);
-        let observedSource: OConfig | undefined;
+        let observedSource: AurotroneConfig | undefined;
         setPreflight(({ sourceConfig }) => {
           observedSource = sourceConfig;
         });

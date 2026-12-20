@@ -53,7 +53,7 @@ it.each([false, true])(
   "reads the driver's original config backup (release trial: %s)",
   (reportsRun) => {
     const root = dirs.make("published-driver-config-");
-    const configPath = path.join(root, "o.json");
+    const configPath = path.join(root, "aurotrone.json");
     const packageRoot = path.join(root, "releases", "candidate", "aurotrone");
     mkdirSync(packageRoot, { recursive: true });
     const original = {
@@ -84,7 +84,7 @@ it.each([false, true])(
 
 it("does not substitute a legacy backup when the trial receipt omits the config", () => {
   const root = dirs.make("published-driver-missing-config-");
-  const configPath = path.join(root, "o.json");
+  const configPath = path.join(root, "aurotrone.json");
   const packageRoot = path.join(root, "releases", "candidate", "aurotrone");
   mkdirSync(packageRoot, { recursive: true });
   writeFileSync(configPath + ".pre-update", "{}");
@@ -121,9 +121,9 @@ it("resolves the exact candidate through the extended-stable selector without a 
         selector: "extended-stable",
         version,
         nodeEngine: null,
-        packageSpec: "o@2026.10.33",
+        packageSpec: "aurotrone@2026.10.33",
       });
-      const manifest = await (await fetch(registryUrl + "/o/2026.10.33")).json();
+      const manifest = await (await fetch(registryUrl + "/aurotrone/2026.10.33")).json();
       const archive = await fetch(manifest.dist.tarball);
       expect(Buffer.from(await archive.arrayBuffer())).toEqual(readFileSync(tarball));
     },
@@ -178,12 +178,12 @@ it.each([
 it("names the activation path from the steps the update ran", () => {
   const doctorWorker = {
     command:
-      "/usr/local/bin/node /tmp/npm/lib/node_modules/o/dist/infra/update-migrated-finalize.worker.js --doctor",
+      "/usr/local/bin/node /tmp/npm/lib/node_modules/aurotrone/dist/infra/update-migrated-finalize.worker.js --doctor",
     exitCode: 0,
   };
   expect(
     publishedDriverActivationPath({
-      updateSteps: [{ command: "npm i -g /tmp/o-current.tgz", exitCode: 0 }, doctorWorker],
+      updateSteps: [{ command: "npm i -g /tmp/aurotrone-current.tgz", exitCode: 0 }, doctorWorker],
       recordedSteps: [{ step: "candidate-doctor" }, { step: "aurotrone doctor" }],
     }),
   ).toBe("candidate-doctor");

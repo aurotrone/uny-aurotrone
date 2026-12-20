@@ -14,30 +14,30 @@ import { createUpdateRun, recordUpdateRunStep } from "../infra/update-run-ledger
 import { buildUpdateDoctorEnv } from "../infra/update-runner-doctor.js";
 import { finalizeActiveDebugProxyCaptures } from "../proxy-capture/runtime-cleanup.js";
 import { initializeDebugProxyCaptureAsync } from "../proxy-capture/runtime.js";
-import { withAgentDatabaseMaintenanceLease } from "../state/o-agent-db-maintenance-lease.js";
-import { migrateOAgentDatabaseForMaintenance } from "../state/o-agent-db-maintenance.js";
-import { registerOAgentDatabase } from "../state/o-agent-db-registry.js";
+import { withAgentDatabaseMaintenanceLease } from "../state/aurotrone-agent-db-maintenance-lease.js";
+import { migrateAurotroneAgentDatabaseForMaintenance } from "../state/aurotrone-agent-db-maintenance.js";
+import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-} from "../state/o-agent-db.js";
-import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../state/o-agent-schema-v24.test-support.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+} from "../state/aurotrone-agent-db.js";
+import { AUROTRONE_AGENT_SCHEMA_V24_SQL } from "../state/aurotrone-agent-schema-v24.test-support.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
   CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION,
   AUROTRONE_STATE_SCHEMA_VERSION,
-} from "../state/o-state-db-contract.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
+} from "../state/aurotrone-state-db-contract.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  repairOStateDatabaseSchema,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  repairAurotroneStateDatabaseSchema,
+} from "../state/aurotrone-state-db.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
-} from "../state/o-state-schema.test-support.js";
+} from "../state/aurotrone-state-schema.test-support.js";
 import { VERSION } from "../version.js";
 import { runDoctorHealthFlow } from "./doctor-health.js";
 
@@ -52,8 +52,8 @@ const backupPaths = (file: string, prefix: string) =>
     .map((name) => path.join(path.dirname(file), name));
 
 async function closeDatabases() {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 }
 
 function executeSql(file: string, sql: string) {
@@ -99,8 +99,8 @@ it.each([
 ] as const)("backs up orphan-window repairs before a schema upgrade (%s)", async (damage) => {
   vi.stubEnv("AUROTRONE_UPDATE_IN_PROGRESS", "0");
   await withDoctorState(async (state) => {
-    const shared = openOStateDatabase({ env: state.env }).path;
-    const agent = openOAgentDatabase({ agentId: "main", env: state.env }).path;
+    const shared = openAurotroneStateDatabase({ env: state.env }).path;
+    const agent = openAurotroneAgentDatabase({ agentId: "main", env: state.env }).path;
     await closeDatabases();
     {
       using predecessor = openNodeSqliteDatabase(shared);
@@ -148,7 +148,7 @@ it.each([
     if (damage === "orphan") {
       await doctor;
       expect(readDatabase(shared).version).toBe(AUROTRONE_STATE_SCHEMA_VERSION);
-      const migrationBackups = backupPaths(shared, "o.sqlite.pre-startup-migration-").filter(
+      const migrationBackups = backupPaths(shared, "aurotrone.sqlite.pre-startup-migration-").filter(
         (name) => name.endsWith(".bak") && !name.endsWith(".scoped.bak"),
       );
       expect(migrationBackups).toHaveLength(1);
@@ -173,7 +173,7 @@ it.each([
           }
         : original,
     );
-    const backups = backupPaths(agent, "o-session-window-recovery-");
+    const backups = backupPaths(agent, "aurotrone-session-window-recovery-");
     expect(backups).toHaveLength(damage.includes("orphan") ? 1 : 0);
     if (backups[0]) {
       using saved = new DatabaseSync(path.join(backups[0], "database.sqlite"), {
@@ -193,8 +193,8 @@ it.each([
   "refuses an unfenced $kind upgrade ($updaterVersion, json=$json)",
   async ({ kind, updaterVersion, json }) => {
     await withDoctorState(async (state) => {
-      const shared = openOStateDatabase({ env: state.env }).path;
-      const agent = openOAgentDatabase({ agentId: "main", env: state.env }).path;
+      const shared = openAurotroneStateDatabase({ env: state.env }).path;
+      const agent = openAurotroneAgentDatabase({ agentId: "main", env: state.env }).path;
       createUpdateRun({ trigger: "cli", before: { version: updaterVersion } });
       await closeDatabases();
       const target = kind === "state" ? shared : agent;
@@ -205,7 +205,7 @@ it.each([
         executeSql(shared, "DROP TABLE config_machine_state");
       }
       const before = readDatabase(shared);
-      const quarantine = state.statePath("state", "o-quarantine.sqlite");
+      const quarantine = state.statePath("state", "aurotrone-quarantine.sqlite");
       fs.writeFileSync(quarantine, "unreadable quarantine fixture");
       const files = [shared, agent, state.configPath, quarantine];
       const bytes = readFiles(files);
@@ -222,7 +222,7 @@ it.each([
         ],
         commands: [
           "aurotrone gateway stop",
-          `npm install -g o@${VERSION} --allow-scripts=aurotrone`,
+          `npm install -g aurotrone@${VERSION} --allow-scripts=aurotrone`,
           "aurotrone doctor --fix",
           "aurotrone gateway start",
         ],
@@ -259,9 +259,9 @@ it.each([
       AUROTRONE_DEBUG_PROXY_URL: undefined,
       AUROTRONE_DEBUG_PROXY_REQUIRE: "1",
     });
-    const shared = openOStateDatabase({ env: state.env }).path;
+    const shared = openAurotroneStateDatabase({ env: state.env }).path;
     const run = createUpdateRun({ trigger: "cli", before: { version: driver } });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const sourceVersion = CLIENT_CREDENTIAL_CUTOVER_SCHEMA_VERSION - 1;
     {
       using predecessor = new DatabaseSync(shared);
@@ -270,7 +270,7 @@ it.each([
     }
     setSchemaVersion(shared, sourceVersion);
     mocks.runContributions.mockImplementation(async () => {
-      const result = repairOStateDatabaseSchema({ env: state.env });
+      const result = repairAurotroneStateDatabaseSchema({ env: state.env });
       expect(result.warnings).toEqual([]);
       await initializeDebugProxyCaptureAsync("before-readiness");
     });
@@ -279,7 +279,7 @@ it.each([
       await runDoctorHealthFlow(runtime, repairOptions);
     } finally {
       await finalizeActiveDebugProxyCaptures();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
     expect(readDatabase(shared)).toMatchObject({
       version: deferred ? sourceVersion : AUROTRONE_STATE_SCHEMA_VERSION,
@@ -305,8 +305,8 @@ it.each([
   "changed namespace",
 ] as const)("fences outer rehearsal on current maintenance (%s)", async (mode) => {
   await withDoctorState(async (state) => {
-    const shared = openOStateDatabase({ env: state.env }).path;
-    let agent = openOAgentDatabase({ agentId: "main", env: state.env }).path;
+    const shared = openAurotroneStateDatabase({ env: state.env }).path;
+    let agent = openAurotroneAgentDatabase({ agentId: "main", env: state.env }).path;
     const run = createUpdateRun({ trigger: "cli", before: { version: "2026.9.2" } });
     recordUpdateRunStep(run.runId, {
       step: "aurotrone doctor",
@@ -333,7 +333,7 @@ it.each([
     if (mode === "foreign-agent" || mode === "early foreign-agent") {
       const foreign = state.path("foreign-agent");
       fs.mkdirSync(foreign);
-      const moved = path.join(foreign, "o-agent.sqlite");
+      const moved = path.join(foreign, "aurotrone-agent.sqlite");
       fs.renameSync(agent, moved);
       agent = moved;
       await state.writeConfig({
@@ -341,14 +341,14 @@ it.each([
         agents: { ownership: "explicit", entries: { main: { agentDir: foreign } } },
       });
       if (mode === "early foreign-agent") {
-        registerOAgentDatabase({
+        registerAurotroneAgentDatabase({
           agentId: "main",
           path: agent,
           env: state.env,
           schemaVersion: 24,
         });
       }
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
     const root = fs.realpathSync(state.stateDir);
     stubDoctorEnv({
@@ -371,7 +371,7 @@ it.each([
       .spyOn(sqliteSnapshot, "prepareSqliteReadOnlyLocation")
       .mockImplementation(async (...args) => {
         const prepared = await snapshot(...args);
-        if (mode === "changed namespace" && getODatabaseMaintenanceScope()) {
+        if (mode === "changed namespace" && getAurotroneDatabaseMaintenanceScope()) {
           vi.stubEnv("TMPDIR", path.dirname(root));
         }
         return prepared;
@@ -379,7 +379,7 @@ it.each([
     const runtime = createDoctorRuntime();
     const capture = vi.spyOn(originalCapture, "preserveDoctorOriginalState");
     mocks.runContributions.mockImplementation(async () => {
-      const scope = getODatabaseMaintenanceScope();
+      const scope = getAurotroneDatabaseMaintenanceScope();
       expect(scope?.ownsSchemaMaintenance).toBe(true);
       if (!scope) {
         throw new Error("Expected real Doctor maintenance");
@@ -387,7 +387,7 @@ it.each([
       scope.assertOwnerCurrent();
       scope.assertDatabaseAccess(shared);
       await withAgentDatabaseMaintenanceLease({ env: process.env }, (lease) =>
-        migrateOAgentDatabaseForMaintenance({ agentId: "main", pathname: agent }, lease),
+        migrateAurotroneAgentDatabaseForMaintenance({ agentId: "main", pathname: agent }, lease),
       );
     });
     try {
@@ -430,7 +430,7 @@ it.each([
     } finally {
       observe.mockRestore();
       capture.mockRestore();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   });
 });

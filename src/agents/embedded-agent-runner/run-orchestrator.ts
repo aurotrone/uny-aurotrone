@@ -5,7 +5,7 @@ import {
 } from "../../auto-reply/reply/agent-lifecycle-terminal.js";
 import { waitForSessionTranscriptProjection } from "../../config/sessions/session-transcript-reconcile.js";
 import { acquireCronRootTranscriptLease } from "../../config/sessions/transcript-lease.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { revokeMessageActionTurnCapability } from "../../gateway/message-action-turn-capability.js";
 import {
   captureAgentRunLifecycleGeneration,
@@ -107,7 +107,7 @@ import { resolveEmbeddedToolResultFormat } from "./tool-result-format.js";
 import type { EmbeddedAgentRunResult } from "./types.js";
 import { createUsageAccumulator } from "./usage-accumulator.js";
 
-const EMPTY_EMBEDDED_AGENT_CONFIG: OConfig = Object.freeze({});
+const EMPTY_EMBEDDED_AGENT_CONFIG: AurotroneConfig = Object.freeze({});
 
 export function runEmbeddedAgent(
   internalParamsInput: Omit<RunEmbeddedAgentInternalParams, "permissionMode" | "sessionRoot">,

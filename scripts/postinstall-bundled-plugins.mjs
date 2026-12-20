@@ -404,7 +404,7 @@ if (isDirectPostinstallInvocation()) {
       installPackageBunCliLauncher({ packageRoot: DEFAULT_PACKAGE_ROOT });
     } catch (error) {
       console.warn(
-        `[postinstall] Bun CLI launcher repair deferred: ${String(error)}. Run Bun with this package's o.mjs doctor --fix.`,
+        `[postinstall] Bun CLI launcher repair deferred: ${String(error)}. Run Bun with this package's aurotrone.mjs doctor --fix.`,
       );
     }
   }

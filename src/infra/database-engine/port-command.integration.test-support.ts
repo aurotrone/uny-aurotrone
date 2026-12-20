@@ -6,16 +6,16 @@ import { Client } from "pg";
 import { expect, vi } from "vitest";
 import { readBackupEngine } from "../../snapshot/database-backup.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import * as recovery from "../database-port-recovery.js";
 import { listDirectoryTreeStrict } from "../directory-walk.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import metadata from "./workboard-port.generated.json" with { type: "json" };
 import { workboardPortProvider } from "./workboard-port.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 export const connection = typeof configured === "string" ? configured : undefined;
 export const payload = ' {"first":1,"first":2,"escaped":"\\u0000"} \n';
 const credentialRef = { source: "env", provider: "default", id: "AUROTRONE_P36_TEST_TOKEN" };
@@ -70,7 +70,7 @@ export async function canonicalPostgres(client: Client, namespace: string) {
   return cells;
 }
 
-export function manifest(state: OTestState) {
+export function manifest(state: AurotroneTestState) {
   return readPortManifest(recovery.databasePortManifestPath(state.stateDir));
 }
 function readPortManifest(file: string) {
@@ -98,11 +98,11 @@ export async function files(directory: string): Promise<string[]> {
     .toSorted();
 }
 export async function fixture(
-  run: (input: { state: OTestState; source: string; client?: Client }) => Promise<void>,
+  run: (input: { state: AurotroneTestState; source: string; client?: Client }) => Promise<void>,
   postgres = false,
   { rows = 1, store = "workboard" }: { rows?: number; store?: "workboard" | "state" } = {},
 ) {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       scenario: "minimal",
       prefix: "port-command-",
@@ -114,7 +114,7 @@ export async function fixture(
     async (state) => {
       const source =
         store === "state"
-          ? state.statePath("state", "o.sqlite")
+          ? state.statePath("state", "aurotrone.sqlite")
           : state.statePath("plugins", "workboard", "workboard.sqlite");
       await state.writeText("plugins.json", '{"entries":{"workboard":{"enabled":false}}}');
       await state.writeConfig(portConfig);

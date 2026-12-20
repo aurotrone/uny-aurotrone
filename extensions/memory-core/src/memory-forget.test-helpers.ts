@@ -1,20 +1,20 @@
 import path from "node:path";
 import {
   resolveSessionTranscriptsDirForAgent,
-  type OConfig,
-} from "o/plugin-sdk/memory-core-host-engine-foundation";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import { patchSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { openOAgentDatabase } from "o/plugin-sdk/sqlite-runtime";
-import { createOTestState } from "o/plugin-sdk/test-state";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/memory-core-host-engine-foundation";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { patchSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { openAurotroneAgentDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { configureMemoryCoreStateForTests } from "./test-helpers.js";
 
-export async function createMemoryForgetFixture(prefix = "o-memory-forget-") {
-  const state = await createOTestState({ prefix, layout: "state-only" });
+export async function createMemoryForgetFixture(prefix = "aurotrone-memory-forget-") {
+  const state = await createAurotroneTestState({ prefix, layout: "state-only" });
   const { stateDir, workspaceDir } = state;
   await configureMemoryCoreStateForTests();
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { defaults: { workspace: workspaceDir }, entries: { main: {} } },
   };
   setRuntimeConfigSnapshot(cfg);
@@ -46,7 +46,7 @@ export async function seedMemoryForgetSession(
     skipMaintenance: true,
   });
   if (hookSource) {
-    openOAgentDatabase({ agentId: "main" })
+    openAurotroneAgentDatabase({ agentId: "main" })
       .db.prepare(
         "UPDATE session_windows SET hook_external_content_source = ? WHERE session_id = ?",
       )

@@ -3,8 +3,8 @@ import type {
   CliBackendExecuteContextV2,
   CliBackendPlugin,
   CliBackendPreparedExecution,
-} from "o/plugin-sdk/cli-backend";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/cli-backend";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   CLAUDE_CLI_BACKEND_ID,
   CLAUDE_CLI_COMMAND,
@@ -57,7 +57,7 @@ const CLAUDE_CLI_DEFAULT_ARGS = [
   "--setting-sources",
   "user",
   "--allowedTools",
-  "mcp__o__*",
+  "mcp__aurotrone__*",
   "--disallowedTools",
   "ScheduleWakeup,CronCreate,CronList,Bash(run_in_background:true),Monitor",
 ] as const;
@@ -205,8 +205,8 @@ export function buildAnthropicCliBackend(
     nativeToolMode: "selectable",
     hostOwnedTools: ["exec", "process"],
     toolAvailabilityEnforcement: "execution-args",
-    transformSystemPrompt: ({ systemPrompt, AurotroneMcpToolNames }) =>
-      appendClaudeCliToolNamingGuidance(systemPrompt, AurotroneMcpToolNames),
+    transformSystemPrompt: ({ systemPrompt, openAuroMcpToolNames }) =>
+      appendClaudeCliToolNamingGuidance(systemPrompt, openAuroMcpToolNames),
     projectNativeToolAuthority: projectClaudeNativeToolAuthority,
     resolveManagedNativeTools: resolveClaudeManagedNativeTools,
     nativeToolSearch: "ToolSearch",
@@ -313,7 +313,7 @@ export function buildAnthropicCliBackend(
       const supportProbe = options.ensureDynamicSystemPromptSectionsSupport?.();
       const classifier =
         credentialContext.authCredential?.type === "api_key"
-          ? import("o/plugin-sdk/provider-stream-shared").then(
+          ? import("aurotrone/plugin-sdk/provider-stream-shared").then(
               (sdk) => sdk.isAnthropicOAuthApiKey,
             )
           : undefined;

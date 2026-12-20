@@ -1,40 +1,40 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.chat.ChatMessage
-import ai.o.app.chat.ChatSessionEntry
-import ai.o.app.chat.ChatTranscriptCache
-import ai.o.app.gateway.DeviceAuthPayload
-import ai.o.app.gateway.DeviceAuthStore
-import ai.o.app.gateway.DeviceIdentityStore
-import ai.o.app.gateway.ErrorShape
-import ai.o.app.gateway.GATEWAY_CONNECT_TIMEOUT_MS
-import ai.o.app.gateway.GatewayConnectOptions
-import ai.o.app.gateway.GatewayEndpoint
-import ai.o.app.gateway.GatewayErrorDetails
-import ai.o.app.gateway.GatewayHelloSummary
-import ai.o.app.gateway.GatewayProxyCredentials
-import ai.o.app.gateway.GatewayProxySaveResult
-import ai.o.app.gateway.GatewayRegistryEntry
-import ai.o.app.gateway.GatewayRegistryEntryKind
-import ai.o.app.gateway.GatewaySession
-import ai.o.app.gateway.GatewayTlsParams
-import ai.o.app.gateway.GatewayTlsProbeFailure
-import ai.o.app.gateway.GatewayTlsProbeResult
-import ai.o.app.gateway.GatewayTlsTestObservation
-import ai.o.app.gateway.gatewayTlsTestFixture
-import ai.o.app.gateway.tlsTestCauses
-import ai.o.app.node.ConnectionManager
-import ai.o.app.node.InvokeDispatcher
-import ai.o.app.protocol.OCameraCommand
-import ai.o.app.protocol.OLocationCommand
-import ai.o.app.protocol.OTalkCommand
-import ai.o.app.ui.GatewayConnectPlan
-import ai.o.app.ui.GatewaySavedAuthAction
-import ai.o.app.ui.canFinishOnboarding
-import ai.o.app.ui.resolveGatewayConnectConfig
-import ai.o.app.ui.resolveScannedSetupCodeResult
-import ai.o.app.voice.MicCaptureManager
-import ai.o.app.voice.TalkModeManager
+import ai.aurotrone.app.chat.ChatMessage
+import ai.aurotrone.app.chat.ChatSessionEntry
+import ai.aurotrone.app.chat.ChatTranscriptCache
+import ai.aurotrone.app.gateway.DeviceAuthPayload
+import ai.aurotrone.app.gateway.DeviceAuthStore
+import ai.aurotrone.app.gateway.DeviceIdentityStore
+import ai.aurotrone.app.gateway.ErrorShape
+import ai.aurotrone.app.gateway.GATEWAY_CONNECT_TIMEOUT_MS
+import ai.aurotrone.app.gateway.GatewayConnectOptions
+import ai.aurotrone.app.gateway.GatewayEndpoint
+import ai.aurotrone.app.gateway.GatewayErrorDetails
+import ai.aurotrone.app.gateway.GatewayHelloSummary
+import ai.aurotrone.app.gateway.GatewayProxyCredentials
+import ai.aurotrone.app.gateway.GatewayProxySaveResult
+import ai.aurotrone.app.gateway.GatewayRegistryEntry
+import ai.aurotrone.app.gateway.GatewayRegistryEntryKind
+import ai.aurotrone.app.gateway.GatewaySession
+import ai.aurotrone.app.gateway.GatewayTlsParams
+import ai.aurotrone.app.gateway.GatewayTlsProbeFailure
+import ai.aurotrone.app.gateway.GatewayTlsProbeResult
+import ai.aurotrone.app.gateway.GatewayTlsTestObservation
+import ai.aurotrone.app.gateway.gatewayTlsTestFixture
+import ai.aurotrone.app.gateway.tlsTestCauses
+import ai.aurotrone.app.node.ConnectionManager
+import ai.aurotrone.app.node.InvokeDispatcher
+import ai.aurotrone.app.protocol.AurotroneCameraCommand
+import ai.aurotrone.app.protocol.AurotroneLocationCommand
+import ai.aurotrone.app.protocol.AurotroneTalkCommand
+import ai.aurotrone.app.ui.GatewayConnectPlan
+import ai.aurotrone.app.ui.GatewaySavedAuthAction
+import ai.aurotrone.app.ui.canFinishOnboarding
+import ai.aurotrone.app.ui.resolveGatewayConnectConfig
+import ai.aurotrone.app.ui.resolveScannedSetupCodeResult
+import ai.aurotrone.app.voice.MicCaptureManager
+import ai.aurotrone.app.voice.TalkModeManager
 import android.Manifest
 import android.content.Context
 import android.content.SharedPreferences
@@ -194,7 +194,7 @@ class GatewayBootstrapAuthTest {
   fun setUpFixtures() {
     RuntimeEnvironment
       .getApplication()
-      .getSharedPreferences("o.node", android.content.Context.MODE_PRIVATE)
+      .getSharedPreferences("aurotrone.node", android.content.Context.MODE_PRIVATE)
       .edit()
       .clear()
       .commit()
@@ -473,7 +473,7 @@ class GatewayBootstrapAuthTest {
     val onDisconnected = readField<(String) -> Unit>(session, "onDisconnected")
     val onConnectFailure = readField<(ErrorShape, Boolean) -> Unit>(session, "onConnectFailure")
     val failure =
-      ai.o.app.gateway
+      ai.aurotrone.app.gateway
         .gatewayNetworkConnectError(timedOut = true)
     onConnectFailure(failure, false)
     for (status in listOf("Reconnecting…", "Connecting…")) {
@@ -600,7 +600,7 @@ class GatewayBootstrapAuthTest {
         val client = result.getValue("client").jsonObject
         val scopes = result.getValue("scopes").jsonArray.map { it.jsonPrimitive.content }
         assertEquals(listOf("operator.read"), scopes)
-        assertEquals("o-android", client.getValue("id").jsonPrimitive.content)
+        assertEquals("aurotrone-android", client.getValue("id").jsonPrimitive.content)
         assertEquals(
           token,
           result
@@ -609,7 +609,7 @@ class GatewayBootstrapAuthTest {
             .getValue("deviceToken")
             .jsonPrimitive.content,
         )
-        val payload = DeviceAuthPayload.buildV3(identity.deviceId, "o-android", "ui", "operator", scopes, 1700000000123, token, "browser-challenge", "android", "Android")
+        val payload = DeviceAuthPayload.buildV3(identity.deviceId, "aurotrone-android", "ui", "operator", scopes, 1700000000123, token, "browser-challenge", "android", "Android")
         assertTrue(
           identityStore.verifySelfSignature(
             payload,
@@ -667,7 +667,7 @@ class GatewayBootstrapAuthTest {
           assertEquals(setOf(field), result.getValue("auth").jsonObject.keys)
           val scopes = result.getValue("scopes").jsonArray.map { it.jsonPrimitive.content }
           assertEquals(listOf("operator.read"), scopes)
-          val payload = DeviceAuthPayload.buildV3(identity.deviceId, "o-android", "ui", "operator", scopes, 1700000000123, if (field == "token") expectedCredential else null, "browser-challenge", "android", "Android")
+          val payload = DeviceAuthPayload.buildV3(identity.deviceId, "aurotrone-android", "ui", "operator", scopes, 1700000000123, if (field == "token") expectedCredential else null, "browser-challenge", "android", "Android")
           assertTrue(
             identityStore.verifySelfSignature(
               payload,
@@ -803,7 +803,7 @@ class GatewayBootstrapAuthTest {
     assertTrue(DeviceAuthStore(prefs).saveToken(endpoint.stableId, identity.deviceId, "node", "previous-node-token", emptyList()))
     prefs.saveGatewayTlsFingerprint(endpoint.stableId, oldPin)
     val savedPin = CompletableDeferred<String?>()
-    val plainPrefs = app.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = app.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     val listener =
       SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == "gateway.tls.${endpoint.stableId}") savedPin.complete(prefs.loadGatewayTlsFingerprint(endpoint.stableId))
@@ -898,7 +898,7 @@ class GatewayBootstrapAuthTest {
     val tls = gatewayTlsTestFixture()
     gatewayServer.useHttps(tls.socketFactory, false)
     val app = RuntimeEnvironment.getApplication()
-    val securePrefs = app.getSharedPreferences("o.node.secure.restart.${UUID.randomUUID()}", Context.MODE_PRIVATE)
+    val securePrefs = app.getSharedPreferences("aurotrone.node.secure.restart.${UUID.randomUUID()}", Context.MODE_PRIVATE)
     val fixture = gatewayFixture(SecurePrefs(app, securePrefs))
     val (_, prefs, runtime) = fixture
     val endpoint = gatewayEndpoint().copy(tlsEnabled = true)
@@ -1816,8 +1816,8 @@ class GatewayBootstrapAuthTest {
         waitForDesiredConnection(runtime, "nodeSession"),
         "options",
       )
-    assertTrue(cameraOptions.commands.contains(OCameraCommand.Snap.rawValue))
-    assertFalse(cameraOptions.commands.contains(OLocationCommand.Get.rawValue))
+    assertTrue(cameraOptions.commands.contains(AurotroneCameraCommand.Snap.rawValue))
+    assertFalse(cameraOptions.commands.contains(AurotroneLocationCommand.Get.rawValue))
 
     runtime.setLocationMode(LocationMode.WhileUsing)
 
@@ -1826,8 +1826,8 @@ class GatewayBootstrapAuthTest {
         waitForDesiredConnection(runtime, "nodeSession"),
         "options",
       )
-    assertTrue(locationOptions.commands.contains(OCameraCommand.Snap.rawValue))
-    assertTrue(locationOptions.commands.contains(OLocationCommand.Get.rawValue))
+    assertTrue(locationOptions.commands.contains(AurotroneCameraCommand.Snap.rawValue))
+    assertTrue(locationOptions.commands.contains(AurotroneLocationCommand.Get.rawValue))
     assertTrue("Settings surface refresh must retain the accepted target selection", selection.isCurrent())
   }
 
@@ -2094,7 +2094,7 @@ class GatewayBootstrapAuthTest {
       prefs.saveGatewayCredentials(endpoint.stableId, bootstrapToken = "setup")
       assertTrue(runtime.connectSwitchingGateway(endpoint, auth(bootstrapToken = "setup")))
       val desired = waitForDesiredConnection(runtime, "nodeSession")
-      val handoff = readField<ai.o.app.gateway.GatewayBootstrapHandoff>(desired, "bootstrapHandoff")
+      val handoff = readField<ai.aurotrone.app.gateway.GatewayBootstrapHandoff>(desired, "bootstrapHandoff")
       val switchMutex = readField<Mutex>(runtime, "gatewaySwitchMutex")
       switchMutex.lock()
       val reset = async(start = CoroutineStart.UNDISPATCHED) { runtime.resetGatewaySetupAuth(endpoint.stableId) }
@@ -2762,7 +2762,7 @@ class GatewayBootstrapAuthTest {
 
         runtime.setMicEnabled(true)
         runtime.setTalkModeEnabled(true)
-        val ptt = dispatcher.handleInvoke(OTalkCommand.PttStart.rawValue, null)
+        val ptt = dispatcher.handleInvoke(AurotroneTalkCommand.PttStart.rawValue, null)
 
         assertEquals(VoiceCaptureMode.Off, runtime.voiceCaptureMode.value)
         assertEquals("MIC_BUSY", ptt.error?.code)
@@ -2786,7 +2786,7 @@ class GatewayBootstrapAuthTest {
 
         runtime.setMicEnabled(true)
         runtime.setTalkModeEnabled(true)
-        val ptt = dispatcher.handleInvoke(OTalkCommand.PttStart.rawValue, null)
+        val ptt = dispatcher.handleInvoke(AurotroneTalkCommand.PttStart.rawValue, null)
 
         assertEquals(VoiceCaptureMode.Off, runtime.voiceCaptureMode.value)
         assertEquals("MIC_BUSY", ptt.error?.code)
@@ -2806,7 +2806,7 @@ class GatewayBootstrapAuthTest {
       val dispatcher = readField<InvokeDispatcher>(runtime, "invokeDispatcher")
       Dispatchers.setMain(Dispatchers.Unconfined)
       try {
-        val result = dispatcher.handleInvoke(OTalkCommand.PttStart.rawValue, null)
+        val result = dispatcher.handleInvoke(AurotroneTalkCommand.PttStart.rawValue, null)
 
         assertEquals("UNAVAILABLE", result.error?.code)
         assertEquals(VoiceCaptureMode.Off, runtime.voiceCaptureMode.value)
@@ -2825,7 +2825,7 @@ class GatewayBootstrapAuthTest {
       runtime.setForeground(false)
       val dispatcher = readField<InvokeDispatcher>(runtime, "invokeDispatcher")
 
-      val result = dispatcher.handleInvoke(OTalkCommand.PttStart.rawValue, null)
+      val result = dispatcher.handleInvoke(AurotroneTalkCommand.PttStart.rawValue, null)
 
       assertEquals("NODE_BACKGROUND_UNAVAILABLE", result.error?.code)
       assertEquals("NODE_BACKGROUND_UNAVAILABLE: command requires foreground", result.error?.message)
@@ -2859,7 +2859,7 @@ class GatewayBootstrapAuthTest {
       preparationMutex.lock()
       try {
         val retry =
-          withTimeout(1_000) { dispatcher.handleInvoke(OTalkCommand.PttOnce.rawValue, null) }
+          withTimeout(1_000) { dispatcher.handleInvoke(AurotroneTalkCommand.PttOnce.rawValue, null) }
         assertNull(retry.error)
         assertEquals("""{"captureId":"capture-1","status":"busy"}""", retry.payloadJson)
         assertEquals("capture-1", talkMode.activePushToTalkCaptureId)
@@ -2879,7 +2879,7 @@ class GatewayBootstrapAuthTest {
       val preparationMutex = readField<Mutex>(runtime, "voiceCapturePreparationMutex")
       preparationMutex.lock()
       try {
-        val request = async { dispatcher.handleInvoke(OTalkCommand.PttOnce.rawValue, null) }
+        val request = async { dispatcher.handleInvoke(AurotroneTalkCommand.PttOnce.rawValue, null) }
         yield()
         writeField(talkMode, "finishingPttCaptureId", "capture-finishing")
         preparationMutex.unlock()
@@ -2906,7 +2906,7 @@ class GatewayBootstrapAuthTest {
       preparationMutex.lock()
       try {
         val retry =
-          withTimeout(1_000) { dispatcher.handleInvoke(OTalkCommand.PttStart.rawValue, null) }
+          withTimeout(1_000) { dispatcher.handleInvoke(AurotroneTalkCommand.PttStart.rawValue, null) }
 
         assertEquals("PTT_BUSY", retry.error?.code)
         assertEquals("PTT_BUSY: previous push-to-talk turn is still finishing", retry.error?.message)
@@ -2926,9 +2926,9 @@ class GatewayBootstrapAuthTest {
       Dispatchers.setMain(Dispatchers.Unconfined)
       try {
         preparationMutex.lock()
-        val cancel = async { dispatcher.handleInvoke(OTalkCommand.PttCancel.rawValue, null) }
+        val cancel = async { dispatcher.handleInvoke(AurotroneTalkCommand.PttCancel.rawValue, null) }
         yield()
-        val start = async { dispatcher.handleInvoke(OTalkCommand.PttStart.rawValue, null) }
+        val start = async { dispatcher.handleInvoke(AurotroneTalkCommand.PttStart.rawValue, null) }
         yield()
         preparationMutex.unlock()
 
@@ -2953,9 +2953,9 @@ class GatewayBootstrapAuthTest {
       Dispatchers.setMain(Dispatchers.Unconfined)
       preparationMutex.lock()
       try {
-        val start = async { dispatcher.handleInvoke(OTalkCommand.PttStart.rawValue, null) }
+        val start = async { dispatcher.handleInvoke(AurotroneTalkCommand.PttStart.rawValue, null) }
         yield()
-        val cancel = async { dispatcher.handleInvoke(OTalkCommand.PttCancel.rawValue, null) }
+        val cancel = async { dispatcher.handleInvoke(AurotroneTalkCommand.PttCancel.rawValue, null) }
         yield()
         preparationMutex.unlock()
 
@@ -3118,7 +3118,7 @@ class GatewayBootstrapAuthTest {
     SecurePrefs(
       app,
       app.getSharedPreferences(
-        "o.node.secure.test.${UUID.randomUUID()}",
+        "aurotrone.node.secure.test.${UUID.randomUUID()}",
         android.content.Context.MODE_PRIVATE,
       ),
     )

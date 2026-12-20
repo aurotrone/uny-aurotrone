@@ -3,7 +3,7 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/io.js";
 import { runExec } from "../../process/exec.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import { REQUEST } from "./placement-dispatch-test-fixtures.js";
 import { createHarness } from "./placement-dispatch-test-harness.js";
@@ -21,8 +21,8 @@ it.each(["reclaim", "reclaim recovery", "ordinary turn recovery"] as const)(
   "adopts commits only for reclaim and preserves dirty files during %s",
   async (mode) => {
     setRuntimeConfigSnapshot({});
-    const root = tempDirs.make("o-reclaim-history-");
-    const database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    const root = tempDirs.make("aurotrone-reclaim-history-");
+    const database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
     const placementStore = createWorkerSessionPlacementStore({ database, now: () => 1_000 });
     const workspacePath = path.join(root, "history-workspace");
     const stagingRoot = path.join(root, "history-result");

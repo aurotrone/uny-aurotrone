@@ -1,11 +1,11 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.ChatMessageContent
-import ai.o.app.gateway.GatewayLoadedMedia
-import ai.o.app.gateway.GatewayMediaKind
-import ai.o.app.gateway.GatewayPreparingPlaybackInterceptor
-import ai.o.app.i18n.nativeString
-import ai.o.app.ui.design.AuroTheme
+import ai.aurotrone.app.chat.ChatMessageContent
+import ai.aurotrone.app.gateway.GatewayLoadedMedia
+import ai.aurotrone.app.gateway.GatewayMediaKind
+import ai.aurotrone.app.gateway.GatewayPreparingPlaybackInterceptor
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.content.Context
 import android.media.AudioFocusRequest
 import android.media.AudioManager

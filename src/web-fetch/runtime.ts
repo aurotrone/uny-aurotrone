@@ -1,5 +1,5 @@
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { sortPluginEntriesForAutoDetect } from "../plugins/plugin-entry-order.js";
 import type {
   PluginWebFetchProviderEntry,
@@ -16,10 +16,10 @@ import {
   type WebProviderWithCredential,
 } from "../web/provider-runtime-shared.js";
 
-type WebFetchConfig = NonNullable<NonNullable<OConfig["tools"]>["web"]>["fetch"];
+type WebFetchConfig = NonNullable<NonNullable<AurotroneConfig["tools"]>["web"]>["fetch"];
 
 type ResolveWebFetchDefinitionParams = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   runtimeWebFetch?: RuntimeWebFetchMetadata;
   providerId?: string;
 };
@@ -30,7 +30,7 @@ type WebFetchDefinitionResolution = {
 
 function hasEntryCredential(
   provider: WebProviderWithCredential,
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
 ): boolean {
   return hasWebProviderEntryCredential({
     provider,
@@ -48,13 +48,13 @@ export function isWebFetchProviderConfigured(params: {
     | "getCredentialValue"
     | "requiresCredential"
   >;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): boolean {
   return hasEntryCredential(params.provider, params.config);
 }
 
 export function listWebFetchProviders(params?: {
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): PluginWebFetchProviderEntry[] {
   return resolvePluginWebFetchProviders({
     config: params?.config,

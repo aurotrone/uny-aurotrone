@@ -57,8 +57,8 @@ vi.mock("../infra/net/undici-runtime.js", () => ({
 // mock-isolation: These tests inspect transport selection and guarded fetch options.
 vi.mock("./mcp-http-transport.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./mcp-http-transport.js")>()),
-  OStreamableHTTPClientTransport: streamableTransportConstructorMock,
-  OSSEClientTransport: sseTransportConstructorMock,
+  AurotroneStreamableHTTPClientTransport: streamableTransportConstructorMock,
+  AurotroneSSEClientTransport: sseTransportConstructorMock,
 }));
 
 function redirectResponse(location: string, status = 302): Response {

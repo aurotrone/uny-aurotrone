@@ -17,7 +17,7 @@ import { createPluginRecord } from "../../plugins/status.test-helpers.js";
 import { resetCommandQueueStateForTest } from "../../process/command-queue.test-support.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { withStateDirEnv } from "../../test-helpers/state-dir-env.js";
 import { waitForSessionMaintenance } from "../session-maintenance/coordinator.js";
 import { createContextEngineLogicalTurnLease } from "./context-engine-logical-turn.js";
@@ -39,7 +39,7 @@ async function withAcceptedTurn(
   },
   deferAdmission = false,
 ) {
-  await withStateDirEnv("o-accepted-turn-maintenance-", async ({ stateDir }) => {
+  await withStateDirEnv("aurotrone-accepted-turn-maintenance-", async ({ stateDir }) => {
     resetCommandQueueStateForTest();
     const fixture = await createAcceptedTurn(
       stateDir,
@@ -93,7 +93,7 @@ async function createAcceptedTurn(
     logicalTurnId: `${engineId}-turn`,
     role: "user" as const,
   };
-  const database = openOAgentDatabase({ agentId: "main", path: admission.storePath });
+  const database = openAurotroneAgentDatabase({ agentId: "main", path: admission.storePath });
   const facts: ContextEngineTurnAttemptFacts = {
     boundary: { admission, terminal: terminal.anchor },
     sessionIdUsed: target.sessionId,

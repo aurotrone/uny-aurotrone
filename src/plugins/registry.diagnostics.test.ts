@@ -5,7 +5,7 @@ import { createHookRunner } from "./hooks.js";
 import { runPluginRegisterSyncInRegistry } from "./loader-module-runtime.js";
 import { createPluginRecord } from "./loader-records.js";
 import { PluginInstance } from "./plugin-instance.js";
-import type { OPluginServiceContextV3 } from "./plugin-registration.types.js";
+import type { AurotronePluginServiceContextV3 } from "./plugin-registration.types.js";
 import { createTestPluginRegistry } from "./registry-runtime.test-helpers.js";
 import {
   clearActivePluginRegistry,
@@ -13,7 +13,7 @@ import {
   setActivePluginRegistry,
 } from "./runtime.js";
 import { startPluginServices } from "./services.test-support.js";
-import type { OPluginApi } from "./types.js";
+import type { AurotronePluginApi } from "./types.js";
 
 const registries: ReturnType<typeof createTestPluginRegistry>["registry"][] = [];
 
@@ -171,7 +171,7 @@ describe("plugin registration diagnostics", () => {
         fileExtension: ".wav",
         voiceCompatible: false,
       })),
-    } satisfies Parameters<OPluginApi["registerSpeechProvider"]>[0];
+    } satisfies Parameters<AurotronePluginApi["registerSpeechProvider"]>[0];
     const media = { id: "shared-media" };
     alphaApi.registerSpeechProvider(speech);
     alphaApi.registerMediaUnderstandingProvider(media);
@@ -251,7 +251,7 @@ describe("plugin registration diagnostics", () => {
   it("keeps reentrant diagnostics host-owned and stops coercion after registration throws", () => {
     const { registry, createPlugin } = createRegistrationFixture();
     const { record, api: ownerApi } = createPlugin("owner");
-    let captured: OPluginApi | undefined;
+    let captured: AurotronePluginApi | undefined;
     let coercions = 0;
     const hookName = {
       toString() {
@@ -363,7 +363,7 @@ describe("plugin service registration identity", () => {
     const { builder, createRecord } = createRegistrationFixture();
     const record = createRecord("session-work-owner");
     const instance = new PluginInstance(record.id, { record, registry: builder.registry });
-    let received: OPluginServiceContextV3 | undefined;
+    let received: AurotronePluginServiceContextV3 | undefined;
     instance.run(() =>
       builder.createApi(record, { config: {} }).registerService({
         apiVersion: 3,

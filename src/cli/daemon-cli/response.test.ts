@@ -11,7 +11,7 @@ describe("daemon output contract", () => {
       "aurotrone gateway install",
       "aurotrone --profile work gateway install",
       "aurotrone --container demo node install",
-      "Restart the container or the service that manages it for o-demo-container.",
+      "Restart the container or the service that manages it for aurotrone-demo-container.",
       "systemd user services are unavailable; install/enable systemd or run the gateway under your supervisor.",
       "On a headless server (SSH/no desktop session): run `sudo loginctl enable-linger $(whoami)` to persist your systemd user session across logins.",
       "If you're in a container, run the gateway in the foreground instead of `aurotrone gateway`.",

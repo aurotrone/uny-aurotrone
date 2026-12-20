@@ -25,14 +25,14 @@ function runEntry(runCandidate: EntryParams["runCandidate"], overrides: Partial<
 }
 
 async function requesterFixture(runId: string, childId: string) {
-  const { createOTestState } = await import("../../test-utils/o-test-state.js");
+  const { createAurotroneTestState } = await import("../../test-utils/aurotrone-test-state.js");
   const { prepareSystemAgentRunAdmission } = await import("../admitted-run-context.js");
   const { mergeAcceptedSessionSpawnsForRun } = await import("../accepted-session-spawn.js");
   const { createSubagentRunRecord } = await import("../subagent-test-fixtures.test-helpers.js");
   const { subagentRuns } = await import("../subagents/registry/subagent-registry-memory.js");
   const { saveSubagentRegistryChangesToSqlite, loadSubagentRegistryFromSqlite } =
     await import("../subagents/registry/subagent-registry-state.fixture.test-support.js");
-  const fixture = await createOTestState({ label: "entry-requester-settlement" });
+  const fixture = await createAurotroneTestState({ label: "entry-requester-settlement" });
   setRuntimeConfigSnapshot({});
   const identity = {
     runId,

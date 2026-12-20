@@ -1,20 +1,20 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import {
-  resolvePreferredOTmpDir,
+  resolvePreferredAurotroneTmpDir,
   tempWorkspace,
   type TempWorkspace,
-} from "o/plugin-sdk/temp-path";
-import { createSandboxTestContext } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/temp-path";
+import { createSandboxTestContext } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect, vi } from "vitest";
 import type { OpenShellMirrorBackend } from "./backend.types.js";
 
-const openShellTestWorkspaceRoot = resolvePreferredOTmpDir();
+const openShellTestWorkspaceRoot = resolvePreferredAurotroneTmpDir();
 
 export function createOpenShellTestWorkspace(label: string): Promise<TempWorkspace> {
   return tempWorkspace({
     rootDir: openShellTestWorkspaceRoot,
-    prefix: `o-openshell-${label}-`,
+    prefix: `aurotrone-openshell-${label}-`,
   });
 }
 

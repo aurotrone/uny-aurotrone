@@ -6,9 +6,9 @@ import {
   type SqliteWorkerAdmissionFactory,
 } from "../infra/sqlite-worker-operation-admission.js";
 import { createPendingPromiseTracker } from "../shared/pending-promises.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerOperations } from "../state/o-state-worker-contract.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerOperations } from "../state/aurotrone-state-worker-contract.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import type { WorkerOperations } from "../state/worker-operation-registry.js";
 import type { NodeWorkerJournalAuthority } from "./node-worker-journal.types.js";
 import type { nodeWorkerJournalOperations } from "./node-worker-journal.worker.js";
@@ -19,8 +19,8 @@ type NodeWorkerJournalWorkerOperations = WorkerOperations<typeof nodeWorkerJourn
 type JournalScope = {
   execute<Key extends keyof NodeWorkerJournalWorkerOperations>(command: {
     type: Key;
-    input: OStateWorkerOperations[Key]["input"];
-  }): Promise<OStateWorkerOperations[Key]["output"]>;
+    input: AurotroneStateWorkerOperations[Key]["input"];
+  }): Promise<AurotroneStateWorkerOperations[Key]["output"]>;
 };
 
 export class NodeWorkerJournalWorker {
@@ -33,16 +33,16 @@ export class NodeWorkerJournalWorker {
   constructor(private readonly options: { env?: NodeJS.ProcessEnv; path?: string }) {}
 
   operation<Key extends keyof NodeWorkerJournalWorkerOperations>(type: Key) {
-    return (...input: OStateWorkerOperations[Key]["input"]) => this.execute({ type, input });
+    return (...input: AurotroneStateWorkerOperations[Key]["input"]) => this.execute({ type, input });
   }
 
   execute<Key extends keyof NodeWorkerJournalWorkerOperations>(
     command: {
       type: Key;
-      input: OStateWorkerOperations[Key]["input"];
+      input: AurotroneStateWorkerOperations[Key]["input"];
     },
     authority?: NodeWorkerJournalAuthority,
-  ): Promise<OStateWorkerOperations[Key]["output"]> {
+  ): Promise<AurotroneStateWorkerOperations[Key]["output"]> {
     const prepared = structuredClone(command);
     if (
       prepared.type === "nodeWorker.prepared.register" ||
@@ -109,7 +109,7 @@ export class NodeWorkerJournalWorker {
     if (this.uncertain) {
       return Promise.reject(this.uncertain);
     }
-    const context = captureOStateWorkerContext(this.options);
+    const context = captureAurotroneStateWorkerContext(this.options);
     const assertCurrent = () => {
       if (this.uncertain) {
         throw this.uncertain;
@@ -161,12 +161,12 @@ export class NodeWorkerJournalWorker {
       };
     };
     const admitted = options?.existingOnly
-      ? runOStateWorkerOperation(context, operation, {
+      ? runAurotroneStateWorkerOperation(context, operation, {
           assertCurrent,
           createAdmission,
           existingOnly: true,
         })
-      : runOStateWorkerOperation(context, operation, { assertCurrent, createAdmission });
+      : runAurotroneStateWorkerOperation(context, operation, { assertCurrent, createAdmission });
     return this.trackPending(admitted);
   }
 

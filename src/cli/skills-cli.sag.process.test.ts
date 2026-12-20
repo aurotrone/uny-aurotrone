@@ -9,7 +9,7 @@ import {
   runBuiltRuntime,
   runSourceRuntime,
 } from "../commands/doctor-config-preflight.process.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { cliRecoveryEntrypoints } from "./cli-entrypoint.test-support.js";
@@ -18,7 +18,7 @@ const tempDirs = createFixtureLifetime();
 afterEach(() => tempDirs.cleanup());
 
 async function createSagCliFixture(enabled?: boolean) {
-  const root = tempDirs.createTempDir("o-sag-cli-");
+  const root = tempDirs.createTempDir("aurotrone-sag-cli-");
   const configPath = path.join(root, "aurotrone.json");
   const binDir = path.join(root, "bin");
   fs.mkdirSync(binDir);
@@ -34,8 +34,8 @@ async function createSagCliFixture(enabled?: boolean) {
       ...(enabled === undefined ? {} : { entries: { sag: { enabled } } }),
     },
     plugins: { enabled: false },
-    logging: { file: path.join(root, "o.log") },
-  } satisfies OConfig;
+    logging: { file: path.join(root, "aurotrone.log") },
+  } satisfies AurotroneConfig;
   fs.writeFileSync(configPath, JSON.stringify(config));
 
   const entryPath = fileURLToPath(resolveRuntimeWorkerUrl(cliRecoveryEntrypoints.cli));
@@ -89,7 +89,7 @@ it("accepts an installed binary without credential environment variables", async
 
   expect(status).toMatchObject({
     name: "sag",
-    source: "o-bundled",
+    source: "aurotrone-bundled",
     bundled: true,
     primaryEnv: "ELEVENLABS_API_KEY",
     requirements: { bins: ["sag"], env: [] },
@@ -105,6 +105,6 @@ it("doctor --fix preserves an installed sag skill's enabled flag with the Gatewa
   const output = await cli(["doctor", "--fix", "--non-interactive", "--no-workspace-suggestions"]);
 
   expect(output).toContain("Doctor complete.");
-  const saved: OConfig = JSON.parse(fs.readFileSync(configPath, "utf8"));
+  const saved: AurotroneConfig = JSON.parse(fs.readFileSync(configPath, "utf8"));
   expect(saved.skills?.entries?.sag?.enabled, output).toBe(true);
 }, 90_000);

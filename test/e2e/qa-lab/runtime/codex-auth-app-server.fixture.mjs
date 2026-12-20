@@ -39,9 +39,9 @@ runFakeCodexAppServer({
     initialize: ({ sendResult }) =>
       sendResult(
         createFakeInitializeResponse({
-          name: "o-qa-codex-auth",
+          name: "aurotrone-qa-codex-auth",
           version: appServerVersion,
-          userAgent: `o/${appServerVersion} (test)`,
+          userAgent: `aurotrone/${appServerVersion} (test)`,
         }),
       ),
     "account/login/start": ({ params, sendResult }) => {

@@ -22,10 +22,10 @@ import type { MemoryCliSearchOutcome } from "../memory-host-sdk/host/types.js";
 import { runWithLocalStateOwner } from "../plugin-sdk/cli-state-owner.js";
 import { createTestPluginApi } from "../plugin-sdk/plugin-test-api.js";
 import { createPluginRuntimeMock } from "../plugin-sdk/test-helpers/plugin-runtime-mock.js";
-import type { OPluginApi } from "../plugins/plugin-api.types.js";
-import type { OPluginCliRegistrar } from "../plugins/plugin-registration.types.js";
+import type { AurotronePluginApi } from "../plugins/plugin-api.types.js";
+import type { AurotronePluginCliRegistrar } from "../plugins/plugin-registration.types.js";
 import type { MemoryPluginRuntime } from "../plugins/registry-contribution-types.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { writeFixtureJsonSync } from "./cli-fixtures.test-support.js";
 
 const fixture = vi.hoisted(() => ({
@@ -72,7 +72,7 @@ const { createMemoryRuntime: createCliMemoryRuntime } = await vi.importActual<{
 }>("../../extensions/memory-core/runtime-api.js");
 const searchForCli = createCliMemoryRuntime({}).searchForCli;
 
-function registerSyntheticPlugin(api: OPluginApi) {
+function registerSyntheticPlugin(api: AurotronePluginApi) {
   const registerOwnedMethod = (
     method: string,
     run: (params: Record<string, unknown>) => Promise<unknown>,
@@ -232,8 +232,8 @@ const roots = useAutoCleanupTempDirTracker(afterAll);
 let root: string;
 let owner: GatewayLockHandle | null = null;
 let ownerId: string | undefined;
-let registrar: OPluginCliRegistrar;
-const methods = new Map<string, Parameters<OPluginApi["registerGatewayMethod"]>[1]>();
+let registrar: AurotronePluginCliRegistrar;
+const methods = new Map<string, Parameters<AurotronePluginApi["registerGatewayMethod"]>[1]>();
 const gatewayConfig = {
   agents: { entries: { main: {} } },
   channels: { matrix: { accounts: { ops: { homeserver: "https://gateway.example.org" } } } },
@@ -290,7 +290,7 @@ function backfillExecution(
 }
 
 beforeAll(() => {
-  root = roots.make("o-plugin-cli-owner-");
+  root = roots.make("aurotrone-plugin-cli-owner-");
   fs.writeFileSync(path.join(root, "aurotrone.json"), "{}\n");
   const api = createTestPluginApi({
     runtime: createPluginRuntimeMock({
@@ -338,7 +338,7 @@ beforeEach(() => {
 afterEach(async () => {
   await owner?.release();
   owner = null;
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetConfigRuntimeState();
   fixture.external = false;
   vi.restoreAllMocks();

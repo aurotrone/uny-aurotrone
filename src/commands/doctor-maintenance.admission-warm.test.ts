@@ -17,15 +17,15 @@ import { resolveManagedUpdateLeaseDatabasePath } from "../infra/update-managed-s
 import { readUpdateRunDriver } from "../infra/update-run-driver.js";
 import { createUpdateRun, recordUpdateRunRepairContinuation } from "../infra/update-run-ledger.js";
 import * as ledger from "../infra/update-run-ledger.js";
-import { seedODatabaseQuarantine } from "../state/o-quarantine-store.test-support.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { seedAurotroneDatabaseQuarantine } from "../state/aurotrone-quarantine-store.test-support.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  closeOStateDatabaseAsync,
-  isOStateDatabaseOpen,
-} from "../state/o-state-db-cache.js";
-import { withOStateDatabaseReadSnapshot } from "../state/o-state-db-readonly.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { admitOMaintenanceLiveAuthorityReads } from "../state/o-state-maintenance-context.js";
+  closeAurotroneStateDatabaseAsync,
+  isAurotroneStateDatabaseOpen,
+} from "../state/aurotrone-state-db-cache.js";
+import { withAurotroneStateDatabaseReadSnapshot } from "../state/aurotrone-state-db-readonly.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { admitAurotroneMaintenanceLiveAuthorityReads } from "../state/aurotrone-state-maintenance-context.js";
 import { resolveDoctorUpdateAdmission } from "./doctor-maintenance-admission.js";
 import { setupDoctorAdmissionFixture } from "./doctor-maintenance.admission.test-support.js";
 import { stoppedSystemdBinding } from "./doctor-maintenance.test-support.js";
@@ -39,7 +39,7 @@ it("observes readonly worker requests without adding IPC listeners to other chil
   signal,
 }) => {
   using context = fixture();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await withSqliteReadOnlyWorkerScope(async () => {
     const snapshot = await runSqliteReadOnlyWorker(context.database, {
       mode: "sync",
@@ -126,13 +126,13 @@ async function withMaintenance(
 }
 
 function maintenanceScope(admission: () => void, database?: string, admit = true) {
-  const scope = createODatabaseMaintenanceScope({
+  const scope = createAurotroneDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent: admission,
     assertDatabaseAccess: (pathname) => expect(pathname).toBe(database),
   });
   if (database && admit) {
-    scope.run(() => admitOMaintenanceLiveAuthorityReads(database));
+    scope.run(() => admitAurotroneMaintenanceLiveAuthorityReads(database));
   }
   return scope;
 }
@@ -154,7 +154,7 @@ it("admits fast systemd inspection after a slow continuation write", async () =>
   });
   recordUpdateRunRepairContinuation(run.runId, run.runId, { env });
   expect(elapsed).toBeGreaterThanOrEqual(6_000);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const admitted = resolveDoctorUpdateAdmission(env, run.runId);
   const binding = stoppedSystemdBinding(() => {});
   const reader = await createSystemdCommandQuery(
@@ -212,14 +212,14 @@ it.each(warmSources)("refuses a foreign schema version change through the %s rea
 it.each(warmSources)("refuses new quarantine under the %s maintenance reader", (source) =>
   withMaintenance(source, ({ env, database, maintenance }) => {
     maintenance.assertAdmission();
-    seedODatabaseQuarantine({
+    seedAurotroneDatabaseQuarantine({
       env,
       kind: "state",
       path: database,
       reason: "new maintenance quarantine",
     });
     expect(() => maintenance.assertAdmission()).toThrow("new maintenance quarantine");
-    expect(isOStateDatabaseOpen(database)).toBe(false);
+    expect(isAurotroneStateDatabaseOpen(database)).toBe(false);
   }),
 );
 
@@ -234,11 +234,11 @@ it.each(warmSources)(
     try {
       maintenance.run(() => {
         if (source === "admitted-read-only") {
-          admitOMaintenanceLiveAuthorityReads(database);
+          admitAurotroneMaintenanceLiveAuthorityReads(database);
         }
         const db =
           source === "cached-writer"
-            ? openOStateDatabase({ env }).db
+            ? openAurotroneStateDatabase({ env }).db
             : new DatabaseSync(database);
         hashes.mockClear();
         copies.mockClear();
@@ -275,7 +275,7 @@ it.each(["cached-writer", "admitted-read-only", "cold-read-only"] as const)(
       expect(typeof runId).toBe("string");
       try {
         maintenance.assertAdmission();
-        await withOStateDatabaseReadSnapshot(
+        await withAurotroneStateDatabaseReadSnapshot(
           async () => {
             peer.exec("BEGIN IMMEDIATE");
             peer.exec(runningSql);
@@ -355,15 +355,15 @@ it("refuses a competing run after replacement of an already admitted source", as
     { trigger: "cli" },
     { env: { ...env, AUROTRONE_STATE_DIR: replacement } },
   );
-  await closeOStateDatabaseAsync();
-  fs.renameSync(path.join(replacement, "state", "o.sqlite"), database);
+  await closeAurotroneStateDatabaseAsync();
+  fs.renameSync(path.join(replacement, "state", "aurotrone.sqlite"), database);
   expect(() => admission()).toThrow(competing.runId);
 });
 
 it("does not borrow a retained discovery snapshot for current admission", async () => {
   using context = fixture();
   const { env, admission } = context;
-  await withOStateDatabaseReadSnapshot(
+  await withAurotroneStateDatabaseReadSnapshot(
     async () => {
       const competing = createUpdateRun({ trigger: "cli" }, { env });
       expect(() => admission()).toThrow(competing.runId);
@@ -376,7 +376,7 @@ it("refuses new quarantine with a cold reader and unchanged ledger bytes", () =>
   using context = fixture();
   const { env, database, admission, family } = context;
   const before = family();
-  seedODatabaseQuarantine({
+  seedAurotroneDatabaseQuarantine({
     env,
     kind: "state",
     path: database,

@@ -1,13 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withArtifactPreservingStateReads } from "../state/artifact-preserving-state-reads.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { pluginFixtureConfig } from "./loader-fixture-builders.test-support.js";
 import {
   cleanupPluginLoaderFixturesForTest,
-  loadOPlugins,
+  loadAurotronePlugins,
   makePluginLoaderTempDir,
   resetPluginLoaderTestStateForTest,
   writePlugin,
@@ -52,15 +52,15 @@ it.each([false, true])("binds the supplied inventory to scoped facts (empty scop
       activate: false,
       throwOnLoadError: true,
     };
-    const registry = loadOPlugins(options);
+    const registry = loadAurotronePlugins(options);
     expect(getPluginRuntimeLoadContext(registry)?.metadataSnapshot).toBe(metadataSnapshot);
     expect(
       getReusablePluginRuntimeActivation(registry, { ...context, metadataSnapshot }),
     ).toBeDefined();
     if (!empty) {
-      expect(loadOPlugins(options)).toBe(registry);
+      expect(loadAurotronePlugins(options)).toBe(registry);
       expect(
-        loadOPlugins({ ...options, metadataSnapshot: { ...metadataSnapshot } }),
+        loadAurotronePlugins({ ...options, metadataSnapshot: { ...metadataSnapshot } }),
       ).not.toBe(registry);
     }
   }),
@@ -77,7 +77,7 @@ it.skipIf(process.platform === "win32")(
         dir: path.join(bundle, id),
         registration: `api.registerProvider({ id: "${id}", label: "${id}", auth: [] });`,
       });
-      const manifestPath = path.join(plugin.dir, "o.plugin.json");
+      const manifestPath = path.join(plugin.dir, "aurotrone.plugin.json");
       const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
       fs.writeFileSync(
         manifestPath,
@@ -105,7 +105,7 @@ it.skipIf(process.platform === "win32")(
       );
       expect(fs.statSync(plugin.dir).mode & 0o777).toBe(0o755);
       expect(metadataSnapshot.plugins).toContainEqual(expect.objectContaining({ id }));
-      const registry = loadOPlugins({
+      const registry = loadAurotronePlugins({
         config,
         env: pluginEnv,
         metadataSnapshot,
@@ -128,7 +128,7 @@ it("pins supplied inventory without relabeling a conflicting explicit source", (
         registration: `api.registerProvider({ id: "inventory-owner", label: ${JSON.stringify(label)}, auth: [] });`,
       }),
     );
-    const config: OConfig = { plugins: { allow: [id], slots: { memory: "none" } } };
+    const config: AurotroneConfig = { plugins: { allow: [id], slots: { memory: "none" } } };
     const snapshots = sources.map((source) =>
       loadPluginMetadataSnapshot({
         config: { ...config, plugins: { ...config.plugins, load: { paths: [source.file] } } },
@@ -141,11 +141,11 @@ it("pins supplied inventory without relabeling a conflicting explicit source", (
       throw new Error("Missing fixture inventory");
     }
     const options = { config, env, onlyPluginIds: [id], activate: false, throwOnLoadError: true };
-    const admitted = loadOPlugins({ ...options, metadataSnapshot: metadataA });
+    const admitted = loadAurotronePlugins({ ...options, metadataSnapshot: metadataA });
     expect(admitted.providers.map(({ provider }) => provider.label)).toEqual(["A"]);
-    const replacement = loadOPlugins({ ...options, metadataSnapshot: metadataB });
+    const replacement = loadAurotronePlugins({ ...options, metadataSnapshot: metadataB });
     expect(replacement.providers.map(({ provider }) => provider.label)).toEqual(["B"]);
-    const conflicting = loadOPlugins({
+    const conflicting = loadAurotronePlugins({
       ...options,
       metadataSnapshot: metadataA,
       manifestRegistry: metadataB.manifestRegistry,

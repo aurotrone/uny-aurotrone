@@ -2,9 +2,9 @@ import { assertWorktreePersistentExecutionCurrentInDatabase } from "../../agents
 import { executeSqliteQueryTakeFirstSync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { getAdmittedSqlSchemaFacts } from "../../infra/sqlite-schema-facts.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
-import type { DB } from "../../state/o-state-db.generated.js";
-import { getOStateFeatureSchemaSql } from "../../state/o-state-feature-schema.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import { getAurotroneStateFeatureSchemaSql } from "../../state/aurotrone-state-feature-schema.js";
 import { localWorkspaceDigestBytes } from "./local-workspace-cas.js";
 import {
   currentLocalWorkspaceSweepEpoch,
@@ -125,7 +125,7 @@ export function mutateLocalWorkspaceProjection(
       throw new Error("Local workspace binding already exists");
     }
     if (!tableExists(db, table)) {
-      db.exec(getOStateFeatureSchemaSql(table)); // sqlite-allow-raw -- Canonical first-use schema admission.
+      db.exec(getAurotroneStateFeatureSchemaSql(table)); // sqlite-allow-raw -- Canonical first-use schema admission.
     }
     return executeSqliteQueryTakeFirstSync(
       db,

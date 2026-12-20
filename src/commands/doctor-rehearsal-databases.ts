@@ -3,17 +3,17 @@ import path from "node:path";
 import { resolvePathViaExistingAncestorSync } from "../infra/boundary-path.js";
 import { resolveSqliteDatabaseFilePaths } from "../infra/sqlite-files.js";
 import { resolveUpdateRehearsalRoot } from "../infra/update-rehearsal-paths.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { createRehearsalPathInspector } from "./doctor-update-rehearsal-paths.js";
 
 export function createDoctorRehearsalDatabaseCoverage(env: NodeJS.ProcessEnv) {
   const root = resolveUpdateRehearsalRoot(env);
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   if (!root || !maintenance?.ownsSchemaMaintenance) {
     return undefined;
   }
-  maintenance.assertDatabaseAccess(resolveOStateSqlitePath(env));
+  maintenance.assertDatabaseAccess(resolveAurotroneStateSqlitePath(env));
   const inspect = (pathname: string) => {
     const inspector = createRehearsalPathInspector(root, []);
     const stat = inspector.inspectPath(pathname);
@@ -48,7 +48,7 @@ export function createDoctorRehearsalDatabaseCoverage(env: NodeJS.ProcessEnv) {
   const family = new Set<string>();
   const aliases = new Map<string, string>();
   const assertCurrent = () => {
-    maintenance.assertDatabaseAccess(resolveOStateSqlitePath(env));
+    maintenance.assertDatabaseAccess(resolveAurotroneStateSqlitePath(env));
     if (resolveUpdateRehearsalRoot(env) !== root || realpathSync(root) !== root) {
       throw new Error("Disposable Doctor database namespace changed");
     }

@@ -165,8 +165,8 @@ export async function runPluginViewLeakCheck(options: {
       elements: window.document.getElementsByTagName("*").length,
       timeOrigin: performance.timeOrigin,
       fixtureRequests:
-        (window as Window & { oControlUiE2eGateway?: ControlUiMockGateway })
-          .oControlUiE2eGateway?.requests.length ?? 0,
+        (window as Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway })
+          .aurotroneControlUiE2eGateway?.requests.length ?? 0,
     }));
     if (document.timeOrigin !== timeOrigin) {
       throw new Error(
@@ -209,8 +209,8 @@ export async function runPluginViewLeakCheck(options: {
     }
     report.snapshots.final = await takeHeapSnapshot(cdp, finalFile);
     const releasedRequests = await page.evaluate(() => {
-      const gateway = (window as Window & { oControlUiE2eGateway?: ControlUiMockGateway })
-        .oControlUiE2eGateway;
+      const gateway = (window as Window & { aurotroneControlUiE2eGateway?: ControlUiMockGateway })
+        .aurotroneControlUiE2eGateway;
       if (!gateway) {
         throw new Error("Leak check requires the synthetic Gateway fixture");
       }

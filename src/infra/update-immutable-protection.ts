@@ -9,7 +9,7 @@ import {
   captureConfigFileWritePathProof,
   resolveConfigStatMetadata,
 } from "../config/io.write-safety.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { sha256Hex } from "./crypto-digest.js";
 import { readDatabasePathIdentitySync } from "./sqlite-worker-identity.js";
 import {
@@ -155,7 +155,7 @@ export async function captureImmutableProtection(
     AUROTRONE_CONFIG_PATH: params.configPath,
   };
   params.assertCurrent();
-  const statePath = resolveOStateSqlitePath(env);
+  const statePath = resolveAurotroneStateSqlitePath(env);
   const state = readDatabasePathIdentitySync(statePath);
   const stateIdentity = fileIdentity(state.canonicalPath);
   const { captureUpdateConfigSnapshot } =

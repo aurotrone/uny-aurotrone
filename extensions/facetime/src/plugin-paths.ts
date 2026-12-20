@@ -2,14 +2,14 @@ import { constants } from "node:fs";
 import { access, readFile, readdir } from "node:fs/promises";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 
 const NATIVE_PROTOCOL = "NATIVE_PROTOCOL_VERSION=1";
 const NATIVE_DIRS = [
-  "/opt/homebrew/opt/o-facetime/libexec",
-  "/usr/local/opt/o-facetime/libexec",
+  "/opt/homebrew/opt/aurotrone-facetime/libexec",
+  "/usr/local/opt/aurotrone-facetime/libexec",
 ] as const;
-const INSTALL_COMMAND = "brew install o/tap/o-facetime";
+const INSTALL_COMMAND = "brew install aurotrone/tap/aurotrone-facetime";
 
 function resolveHelperDylib(): string {
   return resolve(
@@ -102,7 +102,7 @@ export async function inspectFaceTimeArtifacts() {
         "Aurotrone",
         "FaceTime",
         "driver",
-        "OBridge.driver",
+        "AurotroneBridge.driver",
       ),
       constants.R_OK,
     ),

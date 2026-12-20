@@ -2,7 +2,7 @@ import { IncomingMessage } from "node:http";
 import { Socket } from "node:net";
 import { Duplex, type DuplexOptions } from "node:stream";
 import { setImmediate } from "node:timers/promises";
-import { WebSocketServer, type WebSocket } from "o/plugin-sdk/websocket-runtime";
+import { WebSocketServer, type WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { handlePreAuthWebSocketUpgrade } from "./preauth-websocket-guard.js";
 import { EXTENSION_RELAY_MAX_PAYLOAD_BYTES } from "./relay-server.js";

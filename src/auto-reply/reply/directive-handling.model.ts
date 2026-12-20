@@ -17,7 +17,7 @@ import {
 import { resolveEffectiveAgentRuntime } from "../../agents/thinking-runtime.js";
 import { getChannelPlugin } from "../../channels/plugins/index.js";
 import type { InternalSessionEntry } from "../../config/sessions.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { readSessionFallbackModelAsync } from "../../status/session-fallback-model.js";
 import { shortenHomePath } from "../../utils.js";
 import { resolveSelectedAndActiveModel } from "../model-runtime.js";
@@ -31,7 +31,7 @@ import type { ThinkLevel } from "./directives.js";
 type ModelPickerCatalogEntry = { provider: string; id: string; name?: string };
 
 async function describeCurrentModel(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   activeAgentId: string;
   provider: string;
   model: string;
@@ -65,7 +65,7 @@ async function describeCurrentModel(params: {
 
 export async function maybeHandleModelDirectiveInfo(params: {
   directives: InlineDirectives;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentDir: string;
   activeAgentId: string;
   provider: string;

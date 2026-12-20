@@ -12,7 +12,7 @@ import {
 } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { normalizeSqliteNumber as normalizeNumber } from "../../infra/sqlite-number.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
 import { normalizeCronJobInput } from "../normalize.js";
 import { getInvalidPersistedCronJobReason } from "../persisted-shape.js";
 import { tryCronScheduleIdentity } from "../schedule-identity.js";
@@ -584,7 +584,7 @@ export function deleteCronJobRowInDatabase(
 export function revokeCronJobStandingGrants(
   db: EngineConnection,
   jobId: string,
-  revokedBy: "cron-job-deleted" | "o-id-reset",
+  revokedBy: "cron-job-deleted" | "aurotrone-id-reset",
 ): void {
   if (tableExists(db, "operator_approval_standing_grants")) {
     const revoked = executeSqliteQuerySync(
@@ -597,7 +597,7 @@ export function revokeCronJobStandingGrants(
         .returningAll(),
     );
     if (
-      revokedBy === "o-id-reset" &&
+      revokedBy === "aurotrone-id-reset" &&
       revoked.rows.length > 0 &&
       executeSqliteQuerySync(
         db,

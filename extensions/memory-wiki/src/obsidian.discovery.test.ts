@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ runExec: vi.fn() }));
-vi.mock("o/plugin-sdk/process-runtime", () => ({ runExec: mocks.runExec }));
+vi.mock("aurotrone/plugin-sdk/process-runtime", () => ({ runExec: mocks.runExec }));
 
 import { probeObsidianCli } from "./obsidian.js";
 
@@ -18,7 +18,7 @@ describe("Obsidian CLI filesystem discovery", () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    root = await fs.mkdtemp(path.join(os.tmpdir(), "o-obsidian-discovery-"));
+    root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-obsidian-discovery-"));
     first = path.join(root, "first");
     second = path.join(root, "second");
     await fs.mkdir(first);

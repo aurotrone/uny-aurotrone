@@ -11,7 +11,7 @@ const updateAvailable = {
   currentVersion: "2026.9.5",
   latestVersion: "2026.9.5",
   currentSha: "a".repeat(40),
-  repositoryUrl: "https://github.com/example/o",
+  repositoryUrl: "https://github.com/example/aurotrone",
 };
 const schedule = {
   channel: "dev",
@@ -43,7 +43,7 @@ suite.define(() => {
           .getByRole("button", { name: "Update and restart", exact: true })
           .click();
         await page.getByRole("dialog", { name: "Update and restart?", exact: true }).waitFor();
-        const modal = page.locator("o-modal-dialog");
+        const modal = page.locator("aurotrone-modal-dialog");
         const summary = modal.locator(".exec-approval-command > div").first();
         const range = modal.locator(".update-git-revisions__range");
         expect(await range.locator("code").allTextContents()).toEqual(["aaaaaaaa", "cccccccc"]);

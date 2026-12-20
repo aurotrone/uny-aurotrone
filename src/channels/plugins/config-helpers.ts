@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   resolveAccountKey,
   resolveChannelAccountKey,
@@ -12,10 +12,10 @@ type ChannelSection = {
 };
 
 export function writeChannelSection(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   channelKey: string,
   section: Record<string, unknown> | undefined,
-): OConfig {
+): AurotroneConfig {
   if (section !== undefined) {
     return { ...cfg, channels: { ...cfg.channels, [channelKey]: section } };
   }
@@ -31,10 +31,10 @@ export function writeChannelSection(
 }
 
 export function setTopLevelChannelEnabledInConfigSection(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sectionKey: string;
   enabled: boolean;
-}): OConfig {
+}): AurotroneConfig {
   return writeChannelSection(params.cfg, params.sectionKey, {
     ...params.cfg.channels?.[params.sectionKey],
     enabled: params.enabled,
@@ -42,10 +42,10 @@ export function setTopLevelChannelEnabledInConfigSection(params: {
 }
 
 export function clearTopLevelChannelConfigFields(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sectionKey: string;
   clearBaseFields: string[];
-}): OConfig {
+}): AurotroneConfig {
   const section = params.cfg.channels?.[params.sectionKey];
   if (!section) {
     return params.cfg;
@@ -65,13 +65,13 @@ function isConfiguredSecretValue(value: unknown): boolean {
 }
 
 export function setAccountEnabledInConfigSection(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sectionKey: string;
   accountId: string;
   accountKeyPolicy?: ChannelAccountKeyPolicy;
   enabled: boolean;
   allowTopLevel?: boolean;
-}): OConfig {
+}): AurotroneConfig {
   const accountId = params.accountId || DEFAULT_ACCOUNT_ID;
   const channels = params.cfg.channels as Record<string, unknown> | undefined;
   const base = channels?.[params.sectionKey] as ChannelSection | undefined;
@@ -100,12 +100,12 @@ export function setAccountEnabledInConfigSection(params: {
 }
 
 export function deleteAccountFromConfigSection(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sectionKey: string;
   accountId: string;
   accountKeyPolicy?: ChannelAccountKeyPolicy;
   clearBaseFields?: string[];
-}): OConfig {
+}): AurotroneConfig {
   const accountId = params.accountId || DEFAULT_ACCOUNT_ID;
   const channels = params.cfg.channels as Record<string, unknown> | undefined;
   const base = channels?.[params.sectionKey] as ChannelSection | undefined;
@@ -217,13 +217,13 @@ export function clearAccountEntryFields<TAccountEntry extends object>(params: {
 }
 
 export function clearAccountFieldsFromConfigSection(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sectionKey: string;
   accountId: string;
   accountKeyPolicy?: ChannelAccountKeyPolicy;
   fields: string[];
   markClearedOnFieldPresence?: boolean;
-}): { nextConfig: OConfig; changed: boolean; cleared: boolean } {
+}): { nextConfig: AurotroneConfig; changed: boolean; cleared: boolean } {
   // SAFETY: Channel sections are config objects; the account helper checks nested entries.
   const section = params.cfg.channels?.[params.sectionKey] as
     | (ChannelSection & Record<string, unknown>)

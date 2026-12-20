@@ -1,21 +1,21 @@
 import { routeLogsToStderr } from "../logging/console.js";
-import type { OStateOwnershipWorkerReply } from "./o-state-ownership-worker.js";
+import type { AurotroneStateOwnershipWorkerReply } from "./aurotrone-state-ownership-worker.js";
 import {
-  inspectOStateOwnershipInProcess,
-  type OExternalStateOwnership,
-} from "./o-state-ownership.js";
-import { encodeOStateWorkerError } from "./o-state-worker-error.js";
+  inspectAurotroneStateOwnershipInProcess,
+  type AurotroneExternalStateOwnership,
+} from "./aurotrone-state-ownership.js";
+import { encodeAurotroneStateWorkerError } from "./aurotrone-state-worker-error.js";
 
-function inspect(databasePath: string | undefined): OStateOwnershipWorkerReply {
+function inspect(databasePath: string | undefined): AurotroneStateOwnershipWorkerReply {
   try {
     if (!databasePath) {
       throw new Error("Shared-state ownership worker requires a database path");
     }
-    const ownership: OExternalStateOwnership | null =
-      inspectOStateOwnershipInProcess(databasePath);
+    const ownership: AurotroneExternalStateOwnership | null =
+      inspectAurotroneStateOwnershipInProcess(databasePath);
     return { ok: true, ownershipJson: JSON.stringify(ownership) };
   } catch (error) {
-    const workerError = encodeOStateWorkerError(error, { includeOrdinary: true });
+    const workerError = encodeAurotroneStateWorkerError(error, { includeOrdinary: true });
     if (!workerError) {
       throw error;
     }

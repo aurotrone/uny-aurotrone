@@ -57,7 +57,7 @@ suite.define(() => {
           sessionKey: "agent:main:main",
         });
         await page.goto(`${suite.server.baseUrl}sessions`);
-        const roster = page.locator("o-sessions-page");
+        const roster = page.locator("aurotrone-sessions-page");
         const search = roster.getByRole("searchbox", { name: "Search sessions…" });
         const stateFilter = (label: "Archived" | "All") =>
           roster

@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
-import { closeOStateDatabaseWorkersByPathAsync } from "../state/o-state-db-cache.js";
-import { openOStateDatabaseForDoctor } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseWorkersByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabaseForDoctor } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { formatErrorMessage } from "./errors.js";
 import { formatGatewayLockFailure } from "./gateway-lock-diagnostics.js";
 import { acquireGatewayLock } from "./gateway-lock.js";
@@ -54,11 +54,11 @@ export async function withLegacyMigrationStateLock(
   let releaseError: unknown;
   try {
     result = await lock.run(async () => {
-      const statePath = resolveOStateSqlitePath(env);
+      const statePath = resolveAurotroneStateSqlitePath(env);
       if (hasUpdateDoctorMigrationCapture() && existsSync(statePath)) {
-        await closeOStateDatabaseWorkersByPathAsync(statePath);
+        await closeAurotroneStateDatabaseWorkersByPathAsync(statePath);
         lock.assertCurrent();
-        await openOStateDatabaseForDoctor({ env });
+        await openAurotroneStateDatabaseForDoctor({ env });
         lock.assertCurrent();
       }
       return options.run(env);

@@ -2,18 +2,18 @@ import { err, ok, type Result } from "@aurotrone/normalization-core/result";
 import { sqlitePrimaryResultCode } from "../../infra/sqlite-error-diagnostics.js";
 import { assertTransactionUsable } from "../../infra/sqlite-transaction.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
 import {
-  isOAgentDatabasePathCurrent,
-  readOAgentDatabaseIdentity,
-} from "../../state/o-agent-db-identity.js";
+  isAurotroneAgentDatabasePathCurrent,
+  readAurotroneAgentDatabaseIdentity,
+} from "../../state/aurotrone-agent-db-identity.js";
 import {
-  classifyOAgentDatabaseReadError,
-  isOAgentDatabaseReadOpenFailure,
-} from "../../state/o-agent-db-read-error.js";
-import { OAgentDatabaseReadOnlyScope } from "../../state/o-agent-db-readonly-scope.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+  classifyAurotroneAgentDatabaseReadError,
+  isAurotroneAgentDatabaseReadOpenFailure,
+} from "../../state/aurotrone-agent-db-read-error.js";
+import { AurotroneAgentDatabaseReadOnlyScope } from "../../state/aurotrone-agent-db-readonly-scope.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import {
   captureMemoryExactSessionReader,
   assertMemoryExactReadSource,
@@ -61,10 +61,10 @@ export function withSessionEntryReadOnlyScope<T>(
     return operation();
   }
   const options = toDatabaseOptions(resolveSqliteScope({ ...scope, sessionKey: "" }));
-  const reader = new OAgentDatabaseReadOnlyScope();
+  const reader = new AurotroneAgentDatabaseReadOnlyScope();
   try {
     return reader.run(
-      { agentId: options.agentId, path: resolveOAgentSqlitePath(options) },
+      { agentId: options.agentId, path: resolveAurotroneAgentSqlitePath(options) },
       operation,
     );
   } finally {
@@ -83,7 +83,7 @@ export function resolveSessionKeyBySessionId(
     )?.sessionKey;
   }
   const resolved = resolveSqliteTranscriptReadScope(scope);
-  const result = withOAgentDatabaseReadOnly(
+  const result = withAurotroneAgentDatabaseReadOnly(
     (database) => readSessionKeyBySessionIdInDatabase(database, resolved.sessionId),
     toDatabaseOptions(resolved),
   );
@@ -97,7 +97,7 @@ type ResolvedSqliteSessionEntry = {
 };
 
 type SessionEntryFactReader = (
-  database: Pick<OAgentDatabase, "agentId" | "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">,
   sessionKey: string,
   projection: SessionEntryReadScope["projection"],
 ) => SessionEntry | undefined;
@@ -119,7 +119,7 @@ export type SessionEntryResolutionOptions = {
   projection?: SessionEntryReadScope["projection"];
   continuation?: CanonicalSessionReaderContinuation;
   onReadSource?: (source: CapturedSessionEntryReadSource) => void;
-  onReadError?: (error: unknown, database: OAgentDatabase["db"]) => never;
+  onReadError?: (error: unknown, database: AurotroneAgentDatabase["db"]) => never;
   readFacts?: SessionEntryFactReader;
   capturedDatabase?: Parameters<SessionEntryFactReader>[0];
 };
@@ -127,7 +127,7 @@ export type SessionEntryResolutionOptions = {
 export function resolveSessionEntryWithDatabase(
   scope: SessionAccessScope,
   options: SessionEntryResolutionOptions,
-  readDatabase: typeof withOAgentDatabaseReadOnly,
+  readDatabase: typeof withAurotroneAgentDatabaseReadOnly,
 ): ResolvedSqliteSessionEntry {
   const memory = captureMemoryExactSessionReader({
     ...scope,
@@ -160,7 +160,7 @@ export function resolveSessionEntryWithDatabase(
     resolved.databaseAgentId = options.databaseAgentId;
   }
   const read = (
-    database: Pick<OAgentDatabase, "agentId" | "db" | "path">,
+    database: Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">,
   ): ResolvedSqliteSessionEntry => {
     let selected: { entry: SessionEntry | null; row: { session_key: string } } | undefined;
     let failure: { error: unknown } | undefined;
@@ -200,8 +200,8 @@ export function resolveSessionEntryWithDatabase(
       }
     }
     if (options.onReadSource) {
-      const source = readOAgentDatabaseIdentity(database);
-      if (!isOAgentDatabasePathCurrent(database)) {
+      const source = readAurotroneAgentDatabaseIdentity(database);
+      if (!isAurotroneAgentDatabasePathCurrent(database)) {
         throw new Error("Session database physical identity changed during read");
       }
       options.onReadSource({
@@ -245,7 +245,7 @@ export function resolveSessionEntryReadOnly(
   return resolveSessionEntryWithDatabase(
     scope,
     { ...options, readOnly: true },
-    withOAgentDatabaseReadOnly,
+    withAurotroneAgentDatabaseReadOnly,
   );
 }
 
@@ -254,11 +254,11 @@ class SessionEntryDataReadError extends Error {
 
   constructor(
     readError: unknown,
-    readonly database: OAgentDatabase["db"],
+    readonly database: AurotroneAgentDatabase["db"],
   ) {
     const classified =
       sqlitePrimaryResultCode(readError) === 1
-        ? classifyOAgentDatabaseReadError(database, readError)
+        ? classifyAurotroneAgentDatabaseReadError(database, readError)
         : readError;
     super("Session entry data read failed", { cause: classified });
     this.readError = classified;
@@ -298,7 +298,7 @@ export function loadSessionEntryReadOnlyResultInScope(
       error.assertSettled();
       return err(error.readError);
     }
-    if (isOAgentDatabaseReadOpenFailure(error)) {
+    if (isAurotroneAgentDatabaseReadOpenFailure(error)) {
       return err(error);
     }
     throw error;
@@ -323,7 +323,7 @@ export type SessionEntryCandidatesScope = (
 
 export function readExactSessionEntryCandidatesWithDatabase(
   scope: SessionEntryCandidatesScope,
-  readDatabase: typeof withOAgentDatabaseReadOnly,
+  readDatabase: typeof withAurotroneAgentDatabaseReadOnly,
 ): ExactSessionEntry[] {
   const sessionKeys = scope.sessionKeys.map((key) => key.trim()).filter(Boolean);
   const [sessionKey] = sessionKeys;
@@ -357,8 +357,8 @@ export function readExactSessionEntryCandidatesWithDatabase(
           ...(scope.env ? { env: scope.env } : {}),
         }
       : toDatabaseOptions(resolveSqliteScope({ ...scope, sessionKey }));
-  const read = (database: Pick<OAgentDatabase, "agentId" | "path" | "db">) => {
-    const physical = readOAgentDatabaseIdentity(database);
+  const read = (database: Pick<AurotroneAgentDatabase, "agentId" | "path" | "db">) => {
+    const physical = readAurotroneAgentDatabaseIdentity(database);
     if (scope.expectedSource) {
       assertCapturedSessionEntryReadSource(scope.expectedSource, database);
     }
@@ -382,7 +382,7 @@ export function readExactSessionEntryCandidatesWithDatabase(
 export function loadExactSessionEntryCandidatesReadOnly(
   scope: SessionEntryCandidatesScope & { readOnly: true },
 ): ExactSessionEntry[] {
-  return readExactSessionEntryCandidatesWithDatabase(scope, withOAgentDatabaseReadOnly);
+  return readExactSessionEntryCandidatesWithDatabase(scope, withAurotroneAgentDatabaseReadOnly);
 }
 
 export function loadSessionEntryByIdReadOnly(
@@ -412,7 +412,7 @@ export function loadSessionEntryByIdReadOnly(
     return entry ? { sessionKey: selected.sessionKey, entry } : undefined;
   }
   const resolved = resolveSqliteScope({ ...scope, sessionKey: "" });
-  const result = withOAgentDatabaseReadOnly(
+  const result = withAurotroneAgentDatabaseReadOnly(
     (database) => readSessionEntryByIdInDatabase(database, scope),
     toDatabaseOptions(resolved),
   );
@@ -439,7 +439,7 @@ export function loadExactSessionEntryFromStoreReadOnly(
   }
   const options = toDatabaseOptions(resolveSqliteScope({ ...scope, sessionKey: "" }));
   return loadExactSessionEntryCandidatesReadOnly({
-    readSource: { ...options, path: resolveOAgentSqlitePath(options) },
+    readSource: { ...options, path: resolveAurotroneAgentSqlitePath(options) },
     projection: scope.projection,
     readOnly: true,
     sessionKeys: [scope.sessionKey],

@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type * as Contract from "o/plugin-sdk/channel-contract";
-import type * as Core from "o/plugin-sdk/core";
-import type * as Reply from "o/plugin-sdk/reply-runtime";
+import type * as Contract from "aurotrone/plugin-sdk/channel-contract";
+import type * as Core from "aurotrone/plugin-sdk/core";
+import type * as Reply from "aurotrone/plugin-sdk/reply-runtime";
 import * as ts from "typescript/ast";
 import { afterAll, beforeAll, describe, expect, expectTypeOf, it } from "vitest";
 import { createNativeTypeScriptParser } from "../../../scripts/lib/native-typescript.mts";
@@ -22,7 +22,7 @@ import type * as Shared from "../../plugin-sdk/channel-plugin-common.js";
 import * as coreDirectSdk from "../../plugin-sdk/core.js";
 import { listGitTrackedFiles, toRepoRelativePath } from "../../test-utils/repo-files.js";
 import type { PluginRuntime } from "../runtime/types.js";
-import type { OPluginApi } from "../types.js";
+import type { AurotronePluginApi } from "../types.js";
 
 const SRC_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const REPO_ROOT = resolve(SRC_ROOT, "..");
@@ -43,7 +43,7 @@ const PUBLIC_SDK_TEST_HELPER_SUBPATHS = identifiers(`
 `);
 const PUBLIC_SDK_TEST_HELPER_SUBPATHS_WITH_TOP_LEVEL_MOCKS = ["provider-http-test-mocks"] as const;
 
-const importSdk = async (subpath: string) => import(`o/plugin-sdk/${subpath}`);
+const importSdk = async (subpath: string) => import(`aurotrone/plugin-sdk/${subpath}`);
 
 type BrowserHelperContract = {
   subpath: string;
@@ -663,10 +663,10 @@ describe("plugin-sdk subpath exports", () => {
   it("keeps shared plugin-sdk types aligned", () => {
     expectTypeOf<Contract.BaseProbeResult>().toMatchTypeOf<Channel.BaseProbeResult>();
     expectTypeOf<Contract.ChannelMessageActionContext>().toMatchTypeOf<Channel.ChannelMessageActionContext>();
-    expectTypeOf<Core.OPluginApi>().toMatchTypeOf<OPluginApi>();
+    expectTypeOf<Core.AurotronePluginApi>().toMatchTypeOf<AurotronePluginApi>();
     expectTypeOf<Core.PluginRuntime>().toMatchTypeOf<PluginRuntime>();
     expectTypeOf<Core.ChannelMessageActionContext>().toMatchTypeOf<Channel.ChannelMessageActionContext>();
-    expectTypeOf<Core.OPluginApi>().toMatchTypeOf<Shared.OPluginApi>();
+    expectTypeOf<Core.AurotronePluginApi>().toMatchTypeOf<Shared.AurotronePluginApi>();
     expectTypeOf<Core.PluginRuntime>().toMatchTypeOf<Shared.PluginRuntime>();
     expectTypeOf<Core.ChannelMessageActionContext>().toMatchTypeOf<Shared.ChannelMessageActionContext>();
     type PrivateResumeOptionKeys = Extract<

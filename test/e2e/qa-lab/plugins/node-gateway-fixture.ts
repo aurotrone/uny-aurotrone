@@ -1,14 +1,14 @@
 import path from "node:path";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OPluginDefinition } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginDefinition } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createPluginRegistryFixture,
   registerVirtualTestPlugin,
-} from "o/plugin-sdk/plugin-test-contracts";
-import { createOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/plugin-test-contracts";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../../../src/config/runtime-snapshot.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import type { GatewayClient } from "../../../../src/gateway/client.js";
 import { startGatewayServer } from "../../../../src/gateway/server.js";
 import {
@@ -32,7 +32,7 @@ import {
 import { VERSION } from "../../../../src/version.js";
 import { runQaGatewayFixture, stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 
-type State = Awaited<ReturnType<typeof createOTestState>>;
+type State = Awaited<ReturnType<typeof createAurotroneTestState>>;
 type Registry = ReturnType<typeof createPluginRegistryFixture>["registry"];
 type Context = { state: State; nodeId: string; gatewayToken: string; gatewayUrl: string };
 type NodeInvokeFrame = {
@@ -48,7 +48,7 @@ type Invocation = Omit<NodeInvokeFrame, "id" | "paramsJSON"> & { params: unknown
 export async function withNodeGateway(
   options: {
     label: string;
-    plugin: Required<Pick<OPluginDefinition, "id" | "name" | "register">>;
+    plugin: Required<Pick<AurotronePluginDefinition, "id" | "name" | "register">>;
     contracts?: Parameters<typeof registerVirtualTestPlugin>[0]["contracts"];
     env?: NodeJS.ProcessEnv;
     platform: string;
@@ -56,14 +56,14 @@ export async function withNodeGateway(
     commands: string[];
     config: (
       context: Pick<Context, "state" | "nodeId">,
-    ) => OConfig | Promise<OConfig>;
+    ) => AurotroneConfig | Promise<AurotroneConfig>;
   } & (
     | { receiver: "child"; onInvoke?: never }
     | { receiver?: "in-process"; onInvoke: (frame: NodeInvokeFrame) => string | Promise<string> }
   ),
   run: (
     context: Context & {
-      config: OConfig;
+      config: AurotroneConfig;
       registry: Registry;
       operator: GatewayClient;
       node: GatewayClient;
@@ -71,7 +71,7 @@ export async function withNodeGateway(
     },
   ) => Promise<void>,
 ) {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: options.label,
     layout: "home",
     env: {
@@ -111,7 +111,7 @@ export async function withNodeGateway(
     };
     const gatewayToken = `${options.label}-token`;
     const overrides = await options.config(source);
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...overrides,
       gateway: {
         mode: "local",
@@ -146,7 +146,7 @@ export async function withNodeGateway(
         repoRoot: process.cwd(),
         command: {
           executablePath: process.execPath,
-          argsPrefix: [path.resolve("o.mjs")],
+          argsPrefix: [path.resolve("aurotrone.mjs")],
           cwd: process.cwd(),
           usePackagedPlugins: true,
         },

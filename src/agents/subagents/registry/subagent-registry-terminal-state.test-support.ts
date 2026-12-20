@@ -11,7 +11,7 @@ import {
   cleanupSessionStateTestState,
   createDatabaseOptions,
 } from "../../../sessions/session-state-events.test-support.js";
-import { openOAgentDatabase } from "../../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../../state/aurotrone-agent-db.js";
 import type { LifecycleControllerFixtureOptions } from "./subagent-registry-lifecycle-controller.test-support.js";
 import { SubagentLifecycleController } from "./subagent-registry-lifecycle.js";
 import { mutateSubagentRuns } from "./subagent-registry-persistence.js";
@@ -70,7 +70,7 @@ export function registerTerminalStateSignalAuthorityTests({
           });
           releaseNative = current.release;
           nativeCheck = expectDefined(current.entryCurrent, "durable child source");
-          const writer = openOAgentDatabase({
+          const writer = openAurotroneAgentDatabase({
             agentId: "main",
             path: nativeCheck.source.path,
             env: database.env,

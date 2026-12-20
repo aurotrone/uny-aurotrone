@@ -8,7 +8,7 @@ import {
   resolveAgentMainSessionKey,
   resolveExplicitAgentSessionKey,
 } from "../../config/sessions.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   loadVoiceWakeRoutingConfig,
   resolveVoiceWakeRouteByTrigger,
@@ -46,7 +46,7 @@ import type { AgentTurnContext } from "./types.js";
 
 export async function prepareAgentContentPhase(params: {
   request: AgentRunRequest;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   context: AgentTurnContext;
   respond: GatewayRequestHandlerOptions["respond"];
   isRawModelRun: boolean;

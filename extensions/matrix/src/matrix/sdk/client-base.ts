@@ -11,11 +11,11 @@ import { VerificationMethod } from "matrix-js-sdk/lib/types.js";
 import {
   captureChannelReadAuthority,
   withEffectAuthority,
-} from "o/plugin-sdk/fetch-runtime";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { PinnedDispatcherPolicy } from "o/plugin-sdk/ssrf-dispatcher";
-import type { SsrFPolicy } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/fetch-runtime";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { PinnedDispatcherPolicy } from "aurotrone/plugin-sdk/ssrf-dispatcher";
+import type { SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
 import type { SqliteBackedMatrixSyncStore } from "../client/file-sync-store.js";
 import { createMatrixJsSdkClientLogger } from "../client/logging.js";
 import type { MatrixSnapshotStateRuntime } from "../crypto-state-store.js";

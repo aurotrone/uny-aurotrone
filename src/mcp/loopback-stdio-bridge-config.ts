@@ -1,12 +1,12 @@
 /** Launch contract for the turn loopback stdio bridge; free of MCP SDK imports. */
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import { resolvePackageRuntimeProcessEntrypointUrl } from "../infra/runtime-process-package-url.js";
 import { resolveRuntimeWorkerArgv } from "../infra/runtime-worker-url.js";
 
 // The same names CLI backends use for the loopback bearer and capture key.
 const TOKEN_ENV = "AUROTRONE_MCP_TOKEN";
 const CAPTURE_KEY_ENV = "AUROTRONE_MCP_CLI_CAPTURE_KEY";
-const CAPTURE_KEY_HEADER = "x-o-cli-capture-key";
+const CAPTURE_KEY_HEADER = "x-aurotrone-cli-capture-key";
 
 /** Stdio launch that reaches the same per-turn server as `url` with `headers`. */
 export function buildLoopbackStdioBridgeLaunch(loopback: {
@@ -17,7 +17,7 @@ export function buildLoopbackStdioBridgeLaunch(loopback: {
   if (!token) {
     throw new Error("Aurotrone tools: the turn loopback has no bearer");
   }
-  const packageRoot = resolveOPackageRootSync({
+  const packageRoot = resolveAurotronePackageRootSync({
     argv1: process.argv[1],
     moduleUrl: import.meta.url,
     cwd: process.cwd(),

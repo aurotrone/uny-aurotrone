@@ -21,7 +21,7 @@ it.each(["HTTPS_PROXY", "https_proxy"])("retains the inherited %s for guarded re
   );
   const env = readDebugProxyChildUpstreamEnv({
     ...wrapper,
-    AUROTRONE_DEBUG_PROXY_URL: "http://o-capture:fixture@127.0.0.1:7799/",
+    AUROTRONE_DEBUG_PROXY_URL: "http://aurotrone-capture:fixture@127.0.0.1:7799/",
   });
   expect(wrapper.HTTPS_PROXY).toBe("http://127.0.0.1:7799");
   expect(env).toBeDefined();
@@ -39,7 +39,7 @@ it.each([false, true])(
     );
     const env = readDebugProxyChildUpstreamEnv({
       ...wrapped,
-      AUROTRONE_DEBUG_PROXY_URL: "http://o-capture:fixture@127.0.0.1:7799/",
+      AUROTRONE_DEBUG_PROXY_URL: "http://aurotrone-capture:fixture@127.0.0.1:7799/",
       ...(malformed ? { AUROTRONE_DEBUG_PROXY_UPSTREAM: "[" } : {}),
     });
     expect(env).toBeDefined();
@@ -64,7 +64,7 @@ it.each([
     },
   );
   const endpoint = new URL(proxyUrl);
-  endpoint.username = "o-capture";
+  endpoint.username = "aurotrone-capture";
   endpoint.password = "fixture";
   const env = readDebugProxyChildUpstreamEnv({
     ...wrapped,

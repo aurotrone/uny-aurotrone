@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { embeddedAgentLog, formatErrorMessage } from "o/plugin-sdk/agent-harness-runtime";
+import { embeddedAgentLog, formatErrorMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { resolveCodexAppServerVerifiedLocalHomeDir } from "./auth-start-options.js";
 import { withCodexClientWorkspace } from "./client-runtime.js";
 import {
@@ -40,7 +40,7 @@ export async function readCodexNativeModelContext(
     );
     const config = thread.preparedEffectiveConfig;
     if (!hasAuthoredCodexBaseInstructions({ nativeConfig: config })) {
-      const { baseInstructions: _sentByO, ...native } = recorded;
+      const { baseInstructions: _sentByAurotrone, ...native } = recorded;
       return native;
     }
     return thread.lifecycle.action === "resumed" && config

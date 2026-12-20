@@ -12,7 +12,7 @@ import {
 const USAGE_LINE = "pnpm release:watch --run <publish-parent-run-id> [options]";
 const USAGE = `Usage: ${USAGE_LINE}
   --run <id>                  Aurotrone Release Publish parent run (required)
-  --repo <owner/repo>         Default: o/o
+  --repo <owner/repo>         Default: aurotrone/aurotrone
   --once                      Observe once and return
   --json                      Print the final JSON snapshot
   --poll-seconds <seconds>    Watch interval (default: 120)
@@ -47,7 +47,7 @@ export function parseReleaseWatchArgs(argv: string[]) {
     }
     return value === undefined ? fallback : Number(value);
   };
-  const repo = values.repo ?? "o/o";
+  const repo = values.repo ?? "aurotrone/aurotrone";
   if (!values.run || !/^[1-9][0-9]*$/u.test(values.run)) {
     throw new ReleaseRefusal("--run must name the publish parent run id", [USAGE_LINE]);
   }

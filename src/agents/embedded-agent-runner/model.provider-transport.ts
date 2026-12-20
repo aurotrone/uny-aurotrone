@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { Api } from "../../llm/types.js";
 import { normalizeProviderTransportWithPlugin } from "../../plugins/provider-runtime.js";
 import { normalizeResolvedTransportApi } from "./model.inline-provider.js";
@@ -9,7 +9,7 @@ export function resolveProviderTransport(params: {
   modelId?: string;
   api?: Api | null;
   baseUrl?: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   workspaceDir?: string;
   runtimeHooks?: ProviderRuntimeHooks;
 }): { api?: Api; baseUrl?: string } {

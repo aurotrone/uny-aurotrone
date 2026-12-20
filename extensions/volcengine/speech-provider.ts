@@ -1,16 +1,16 @@
 import * as crypto from "node:crypto";
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
-import type { SpeechProviderConfig, SpeechProviderPlugin } from "o/plugin-sdk/speech-core";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
+import type { SpeechProviderConfig, SpeechProviderPlugin } from "aurotrone/plugin-sdk/speech-core";
 import {
   createSpeechDirectiveParser,
   resolveSpeechProviderApiKey,
-} from "o/plugin-sdk/speech-provider";
+} from "aurotrone/plugin-sdk/speech-provider";
 import {
   asFiniteNumberInRange,
   asOptionalRecord,
   isRecord,
   normalizeOptionalString as trimToUndefined,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { VOLCENGINE_SPEECH_DEFAULTS } from "./model-profiles/speech.generated.js";
 
 const AUDIO_ENCODINGS = { mp3: "mp3", opus: "ogg_opus" } as const;
@@ -223,9 +223,9 @@ export function buildVolcengineSpeechProvider(): SpeechProviderPlugin {
         VOLCENGINE_SPEECH_DEFAULTS.speed;
       const emotion = trimToUndefined(overrides?.emotion) ?? cfg.emotion;
       const { text, timeoutMs } = req;
-      const { canonicalizeBase64 } = await import("o/plugin-sdk/media-runtime");
-      const { readResponseWithLimit } = await import("o/plugin-sdk/response-limit-runtime");
-      const { fetchWithSsrFGuard } = await import("o/plugin-sdk/ssrf-runtime");
+      const { canonicalizeBase64 } = await import("aurotrone/plugin-sdk/media-runtime");
+      const { readResponseWithLimit } = await import("aurotrone/plugin-sdk/response-limit-runtime");
+      const { fetchWithSsrFGuard } = await import("aurotrone/plugin-sdk/ssrf-runtime");
       const providerName = apiKey ? "BytePlus Seed Speech" : "Volcengine";
       const payload = apiKey
         ? {

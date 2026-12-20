@@ -9,19 +9,19 @@ import {
 } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { markCanonicalSessionValidationPending } from "../config/sessions/session-canonical-key.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { observePluginStateReads } from "../plugin-state/plugin-state-fixtures.test-support.js";
 import type { PluginDoctorStateMigration } from "../plugins/doctor-contract-module.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
-  openOStateDatabase,
-  closeOStateDatabaseAsync,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  closeAurotroneStateDatabaseAsync,
+} from "../state/aurotrone-state-db.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   readDeferredPluginMigrations,
   recordDeferredPluginMigrations,
@@ -37,8 +37,8 @@ import {
   runPostSessionPluginDoctorStateRepairs,
 } from "./state-migrations.plugin-doctor.js";
 
-function withDoctorState(run: Parameters<typeof withOTestState>[1]) {
-  return withOTestState({ label: "plugin-doctor", applyEnv: false }, async (state) => {
+function withDoctorState(run: Parameters<typeof withAurotroneTestState>[1]) {
+  return withAurotroneTestState({ label: "plugin-doctor", applyEnv: false }, async (state) => {
     try {
       return await run(state);
     } finally {
@@ -227,16 +227,16 @@ describe("plugin doctor session identity evidence", () => {
   ] as const)("reports $state for a $kind store", async ({ kind, state }) => {
     await withDoctorState(async ({ env, root }) => {
       const fixedStorePath = path.join(root, "fixed.sqlite");
-      const config: OConfig = kind === "fixed" ? { session: { store: fixedStorePath } } : {};
+      const config: AurotroneConfig = kind === "fixed" ? { session: { store: fixedStorePath } } : {};
       if (kind !== "missing") {
-        const database = openOAgentDatabase({
+        const database = openAurotroneAgentDatabase({
           agentId: "main",
           env,
           ...(kind === "fixed" ? { path: fixedStorePath } : {}),
         });
         if (kind === "broken") {
           database.db.exec("PRAGMA user_version = 999");
-          await closeOAgentDatabaseByPathAsync(database.path);
+          await closeAurotroneAgentDatabaseByPathAsync(database.path);
         }
       }
       const context = doctorContext(env, { config });
@@ -254,7 +254,7 @@ describe("plugin doctor session identity evidence", () => {
       const storePath = path.join(root, "fixed.sqlite");
       const sessionKey = "agent:main:broken";
       await putSession(env, sessionKey, "broken-session", storePath);
-      const database = openOAgentDatabase({ agentId: "main", env, path: storePath });
+      const database = openAurotroneAgentDatabase({ agentId: "main", env, path: storePath });
       markCanonicalSessionValidationPending(database, [sessionKey]);
       database.db
         .prepare(`UPDATE session_nodes SET ${column} = ? WHERE session_key = ?`)
@@ -289,14 +289,14 @@ describe("plugin doctor session identity evidence", () => {
     "deduplicates SQLite and JSON aliases",
     inDoctorState(async ({ env, stateDir }) => {
       const agentRoot = path.join(stateDir, "agents", "main");
-      const storePath = path.join(agentRoot, "agent", "o-agent.sqlite");
+      const storePath = path.join(agentRoot, "agent", "aurotrone-agent.sqlite");
       fs.mkdirSync(path.join(agentRoot, "sessions"), { recursive: true });
       const sessionKey = "agent:main:renamed";
       await putSession(env, sessionKey, "live", storePath);
       const context = doctorContext(env, {
         config: {
           session: {
-            store: path.join(stateDir, "agents", "{agentId}", "agent", "o-agent.sqlite"),
+            store: path.join(stateDir, "agents", "{agentId}", "agent", "aurotrone-agent.sqlite"),
           },
         },
       });
@@ -357,7 +357,7 @@ describe("plugin doctor session identity evidence", () => {
 
 describe("Telegram registered SQLite offset repair", () => {
   const namespace = "telegram.update-offsets";
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: { allow: ["telegram"] },
     channels: { telegram: { enabled: true } },
   };
@@ -437,7 +437,7 @@ describe("Telegram registered SQLite offset repair", () => {
   it(
     "publishes repaired rows to an already warm keyed store",
     inDoctorState(async ({ env }) => {
-      seed(openOStateDatabase({ env }).db);
+      seed(openAurotroneStateDatabase({ env }).db);
       const context = doctorContext(env, {
         pluginId: "telegram",
         repairAuthority: {
@@ -475,7 +475,7 @@ describe("Telegram registered SQLite offset repair", () => {
   it(
     "normalizes once with backup, without credentials",
     inDoctorState(async ({ env, stateDir }) => {
-      const { db } = openOStateDatabase({ env });
+      const { db } = openAurotroneStateDatabase({ env });
       seed(db);
       const before = rows(db);
       const context = doctorContext(env, {
@@ -535,7 +535,7 @@ describe("Telegram registered SQLite offset repair", () => {
     { raw: '{"version":2,"lastUpdateId":777,"botId":{}}', padding: 0 },
   ])("leaves malformed durable offsets pending: $raw", async ({ raw, padding }) => {
     await withDoctorState(async ({ env }) => {
-      const { db } = openOStateDatabase({ env });
+      const { db } = openAurotroneStateDatabase({ env });
       seed(db);
       db.prepare("UPDATE plugin_state_entries SET value_json = ? WHERE entry_key = 'second'").run(
         raw,
@@ -575,7 +575,7 @@ describe("Telegram registered SQLite offset repair", () => {
   it(
     "keeps expired repairs pending",
     inDoctorState(async ({ env }) => {
-      const { db } = openOStateDatabase({ env });
+      const { db } = openAurotroneStateDatabase({ env });
       seed(db);
       await recordDeferredPluginMigrations({ env, pending });
       const expiry = expiringAuthority();
@@ -604,7 +604,7 @@ describe("Telegram registered SQLite offset repair", () => {
     "refuses a changed %s after backup without partially normalizing",
     async (change) => {
       await withDoctorState(async ({ env, stateDir }) => {
-        const database = openOStateDatabase({ env });
+        const database = openAurotroneStateDatabase({ env });
         seed(database.db);
         const assertCurrent = () => {};
         const context = doctorContext(env, {
@@ -619,7 +619,7 @@ describe("Telegram registered SQLite offset repair", () => {
               .run('{"version":3,"lastUpdateId":123,"botId":null,"tokenFingerprint":null}');
           }
           if (change === "generation") {
-            await closeOStateDatabaseAsync();
+            await closeAurotroneStateDatabaseAsync();
             fs.renameSync(database.path, `${database.path}.original`);
             fs.copyFileSync(backup.path, database.path);
           }
@@ -629,7 +629,7 @@ describe("Telegram registered SQLite offset repair", () => {
         ).rejects.toThrow(
           change === "row" ? /Plugin state changed/ : /identity changed|source changed/,
         );
-        const current = openOStateDatabase({ env }).db;
+        const current = openAurotroneStateDatabase({ env }).db;
         expect(rows(current)[0]).toMatchObject({
           entry_key: "first",
           value_json: firstOriginal.raw,

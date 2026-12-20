@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import * as operatorAuthority from "../../src/gateway/operator-run-authority.js";
 import type { GatewayRequestContext } from "../../src/gateway/server-methods/types.js";
 import { prepareInProcessAgentExecution } from "../../src/gateway/server-plugin-in-process-dispatch.js";
@@ -8,7 +8,7 @@ import {
   createGatewaySubagentRuntime,
 } from "../../src/gateway/server-plugins.js";
 import { sessionChanges } from "../../src/sessions/session-row-changes.js";
-import type { OTestState } from "../../src/test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
 
 export function probeUnadmittedRuntimeSiblings(context: GatewayRequestContext, sessionKey: string) {
   const nodes = createGatewayNodesRuntime(() => context);
@@ -57,7 +57,7 @@ export function interruptPendingResearchCapture(
 }
 
 export async function prepareResearchRecoveryConfig(
-  state: OTestState,
+  state: AurotroneTestState,
   options: {
     storePath: string;
     agentId: string;
@@ -66,10 +66,10 @@ export async function prepareResearchRecoveryConfig(
     expired: boolean;
     documentsOnly: boolean;
   },
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   const { agentId, portable, web, expired } = options;
   const multiAgent = agentId !== "main";
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       defaults: {
         workspace: state.workspaceDir,

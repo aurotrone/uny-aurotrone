@@ -1,8 +1,8 @@
 import { constants } from "node:fs";
 import { open } from "node:fs/promises";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
-import { readFileHandleBounded } from "o/plugin-sdk/file-access-runtime";
-import type { OConfig } from "o/plugin-sdk/plugin-entry";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { readFileHandleBounded } from "aurotrone/plugin-sdk/file-access-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
 import { z } from "zod";
 
 const nonempty = z.string().min(1).regex(/\S/);
@@ -173,13 +173,13 @@ async function readPeopleFile(filePath: string) {
 
 export async function resolveTeamReportsConfig(
   config: TeamReportsConfig,
-  fullConfig: OConfig,
+  fullConfig: AurotroneConfig,
 ) {
   const people = config.peopleFile
     ? await readPeopleFile(config.peopleFile)
     : (config.people ?? []);
   const { applyResolvedAssignments, createResolverContext, resolveSecretRefValues } =
-    await import("o/plugin-sdk/secret-ref-runtime");
+    await import("aurotrone/plugin-sdk/secret-ref-runtime");
   const context = createResolverContext({ sourceConfig: fullConfig, env: process.env });
   const tokens: Record<"github" | "discord", string> = { github: "", discord: "" };
   for (const name of ["github", "discord"] as const) {

@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { expect, it, vi } from "vitest";
-import type { OConfig } from "../../../../src/config/config.js";
+import type { AurotroneConfig } from "../../../../src/config/config.js";
 import type { GatewayPluginReloadStatus } from "../../../../src/gateway/server-plugin-reload-status.types.js";
 import { useChannelProductProof } from "./channel-product-proof.test-support.js";
 
@@ -225,7 +225,7 @@ it.runIf(process.env.AUROTRONE_E2E_PLUGIN_RELOAD_PROOF === "1")(
       );
       const configAfter = (await gateway.call("config.get", {})) as {
         hash?: string;
-        config?: OConfig;
+        config?: AurotroneConfig;
       };
       expect(configAfter.hash).not.toBe(configBefore.hash);
       expect(configAfter.config).toMatchObject({

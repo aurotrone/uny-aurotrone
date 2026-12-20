@@ -10,6 +10,6 @@ export const ASSISTANT_TEXT_PHASE_TERMINAL_HINT_COMPAT_RECORD = {
   replacement:
     "Omit textPhaseRequiresTerminal. Unphased text is never retroactively classified. The streaming guide promises source compatibility until the next Plugin SDK major and requires explicit breaking-release approval for removal.",
   docsPath: "/concepts/streaming#text-phases-and-final-replies",
-  surfaces: ["AssistantMessage.oDelivery.textPhaseRequiresTerminal"],
+  surfaces: ["AssistantMessage.aurotroneDelivery.textPhaseRequiresTerminal"],
   diagnostics: ["TypeScript @deprecated annotation; no runtime warning for the ignored field"],
 } as const satisfies PluginCompatRecord;

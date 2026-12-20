@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { GatewayClientRequestError } from "../../gateway/client.js";
 const callGatewayMock = vi.fn();
 vi.mock("../../gateway/call.js", async (importOriginal) => {
@@ -82,7 +82,7 @@ describe("resolveMainSessionAlias", () => {
   it.each([
     [{ session: { mainKey: " Primary ", scope: "global" } }, "primary", "global", "global"],
     [{}, "main", "main", "per-sender"],
-  ] satisfies Array<[OConfig, string, string, string]>)(
+  ] satisfies Array<[AurotroneConfig, string, string, string]>)(
     "normalizes %j",
     (cfg, mainKey, alias, scope) => {
       expect(resolution.resolveMainSessionAlias(cfg)).toEqual({ mainKey, alias, scope });
@@ -100,11 +100,11 @@ describe("session key display/internal mapping", () => {
   it("maps interactive client ids to the requester session", () => {
     expect(
       resolution.resolveCurrentSessionClientAlias({
-        key: "o-tui",
+        key: "aurotrone-tui",
         requesterInternalKey: "agent:main:main",
       }),
     ).toBe("agent:main:main");
-    expect(resolution.resolveCurrentSessionClientAlias({ key: "o-tui" })).toBeUndefined();
+    expect(resolution.resolveCurrentSessionClientAlias({ key: "aurotrone-tui" })).toBeUndefined();
     expect(
       resolution.resolveCurrentSessionClientAlias({
         key: "node-host",
@@ -200,7 +200,7 @@ describe("resolveSessionReference", () => {
   });
 
   it.each([
-    ["o-tui", "agent:main:main", "agent:main:main"],
+    ["aurotrone-tui", "agent:main:main", "agent:main:main"],
     ["main", "agent:main:dashboard:requester", "main"],
   ])("resolves %s without a Gateway probe", async (sessionKey, requesterInternalKey, expected) => {
     expectResolvedSessionReference(

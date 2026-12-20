@@ -1,6 +1,6 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeLowercaseStringSet } from "../shared/normalized-string-set.js";
 import { BUNDLED_OFFICIAL_EXTERNAL_PLUGIN_CATALOG_ENTRIES } from "./official-external-plugin-bundled-catalogs.js";
 import type { OfficialExternalPluginCatalogManifest } from "./official-external-plugin-catalog.types.js";
@@ -58,7 +58,7 @@ export function hasOfficialExternalWebContractEnvTarget(params: {
 }
 
 export function hasOfficialExternalChannelTarget(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 }): boolean {
   const channels = isRecord(params.config.channels) ? params.config.channels : undefined;

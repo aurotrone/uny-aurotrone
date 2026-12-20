@@ -1,5 +1,5 @@
 import AppKit
-import OKit
+import AurotroneKit
 
 @MainActor
 enum AppNavigationActions {
@@ -90,7 +90,7 @@ enum AppNavigationActions {
                     !AppDefaults.standard.bool(forKey: nativeConversationForcedKey)
                 let localMacCards = supportsCards && source.route.url.host.map(LoopbackHost.isLoopbackHost) == true
                 let data = try await connection.request(
-                    method: "o.setup.welcome",
+                    method: "aurotrone.setup.welcome",
                     params: localMacCards ? ["localMacCards": AnyCodable(true)] : [:],
                     ifCurrentServerLease: source)
                 let welcome = try JSONDecoder().decode(Welcome.self, from: data)
@@ -157,7 +157,7 @@ enum AppNavigationActions {
                 guard isCurrent(), !(error is CancellationError) else { return }
                 let alert = NSAlert()
                 alert.messageText = "Could Not Open Chat"
-                alert.informativeText = "Connect to the Gateway, then select this conversation in O."
+                alert.informativeText = "Connect to the Gateway, then select this conversation in Aurotrone."
                 AppActivation.shared.presentAlert(alert)
             }
         }

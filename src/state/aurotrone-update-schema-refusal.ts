@@ -25,7 +25,7 @@ export class UpdateSchemaRefusalError extends Error {
     const { targetVersion } = options;
     const commands = options.recovery?.commands ?? [
       "aurotrone gateway stop",
-      `npm install -g o@${targetVersion} --allow-scripts=aurotrone`,
+      `npm install -g aurotrone@${targetVersion} --allow-scripts=aurotrone`,
       "aurotrone doctor --fix",
       "aurotrone gateway start",
     ];
@@ -51,7 +51,7 @@ export class UpdateSchemaRefusalError extends Error {
             unchanged,
             "Let the updater restore the previous package and exit. Then use an independent shell with the original service account, package prefix, profile, and state/config overrides.",
             `Manual update: ${commands.join(" && ")}.`,
-            `Use the package manager that owns this install (pnpm: pnpm add -g --allow-build=aurotrone o@${targetVersion}; Bun: bun add -g --trust o@${targetVersion}). On npm 11.15 and earlier, omit --allow-scripts=o.`,
+            `Use the package manager that owns this install (pnpm: pnpm add -g --allow-build=aurotrone aurotrone@${targetVersion}; Bun: bun add -g --trust aurotrone@${targetVersion}). On npm 11.15 and earlier, omit --allow-scripts=aurotrone.`,
           ].join("\n"),
       options,
     );

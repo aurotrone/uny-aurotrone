@@ -4,7 +4,7 @@ import type {
   DecisionEvaluateOptionsV2,
   DecisionOutcomeV2,
   DecisionRuntimeV2,
-} from "o/plugin-sdk/decisions";
+} from "aurotrone/plugin-sdk/decisions";
 import { expect, it, vi } from "vitest";
 import { memoryFixture } from "./memory-provider.test-support.js";
 import {

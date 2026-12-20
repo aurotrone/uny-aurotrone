@@ -1,8 +1,8 @@
 import path from "node:path";
 import { Worker } from "node:worker_threads";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { setHostToolFactoryForTest } from "o/plugin-sdk/agent-runtime-test-contracts";
-import { patchSessionEntry, resolveStorePath } from "o/plugin-sdk/session-store-runtime";
+import { setHostToolFactoryForTest } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import { patchSessionEntry, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import { loadCodexNativeWebSearchTestFixture } from "../extensions/codex/test-api.js";
 import {

@@ -1,24 +1,24 @@
 import { existsSync } from "node:fs";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { getReplyFromConfig } from "o/plugin-sdk/reply-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { getReplyFromConfig } from "aurotrone/plugin-sdk/reply-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import {
   registerSessionBindingAdapter,
   unregisterSessionBindingAdapter,
   type SessionBindingAdapter,
   type SessionBindingRecord,
-} from "o/plugin-sdk/thread-bindings-session-runtime";
+} from "aurotrone/plugin-sdk/thread-bindings-session-runtime";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { discordPlugin } from "../../channel-plugin-api.js";
 import {
@@ -33,9 +33,9 @@ import { resolveDiscordAutoThreadContext } from "./threading.js";
 const scope = { channel: "discord", accountId: "default" };
 const channelId = "channel-1";
 type Conversation = Parameters<SessionBindingAdapter["resolveByConversation"]>[0];
-let state: OTestState;
+let state: AurotroneTestState;
 beforeAll(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "discord-routing",
     env: { AUROTRONE_TEST_FAST: "0" },
   });
@@ -63,7 +63,7 @@ function binding(targetSessionKey: string, conversationId = channelId): SessionB
   };
 }
 
-async function prepare(cfg: OConfig, adapter: SessionBindingAdapter, direct = false) {
+async function prepare(cfg: AurotroneConfig, adapter: SessionBindingAdapter, direct = false) {
   const message = createDiscordMessage({
     id: "message-1",
     channelId,
@@ -99,7 +99,7 @@ it.each(["ambiguous", "main-session"])(
   async (routing) => {
     const mainSession = routing === "main-session";
     const record = binding(mainSession ? "agent:second:home" : "agent:second:acp:bound-session");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { first: {}, second: {} } },
     };
     if (mainSession) {
@@ -137,7 +137,7 @@ it.each(["plugin", "configured", "ignored-stale", "derived", "dm"])(
     const stale = scenario === "ignored-stale";
     const mainWorkspace = state.path(scenario, "main-workspace");
     const workWorkspace = state.path(scenario, "work-workspace");
-    const bindings: NonNullable<OConfig["bindings"]> = [
+    const bindings: NonNullable<AurotroneConfig["bindings"]> = [
       { agentId: stale ? "work" : "main", match: scope },
     ];
     if (configured) {
@@ -147,7 +147,7 @@ it.each(["plugin", "configured", "ignored-stale", "derived", "dm"])(
         match: { ...scope, peer: { kind: "channel", id: channelId } },
       });
     }
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         entries: { main: { workspace: mainWorkspace }, work: { workspace: workWorkspace } },

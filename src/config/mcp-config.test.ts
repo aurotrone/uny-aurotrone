@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
 import {
   listConfiguredMcpServers,
@@ -81,7 +81,7 @@ async function withMcpConfigHome<T>(
       return await fn({ configPath });
     },
     {
-      prefix: "o-mcp-config-",
+      prefix: "aurotrone-mcp-config-",
       skipSessionCleanup: true,
       env: {
         AUROTRONE_CONFIG_PATH: undefined,

@@ -62,7 +62,7 @@ describe("SQLite performance PRAGMA scaling", () => {
       memoryDb.close();
     }
 
-    const dir = tempDirs.make("o-sqlite-perf-constrained-");
+    const dir = tempDirs.make("aurotrone-sqlite-perf-constrained-");
     const dbPath = path.join(dir, "constrained.sqlite");
     const db = new DatabaseSync(dbPath);
     try {
@@ -79,7 +79,7 @@ describe("SQLite performance PRAGMA scaling", () => {
   });
 
   it("scales cache_size and mmap_size for medium and large POSIX hosts and omits mmap on win32 or non-WAL", () => {
-    const dir = tempDirs.make("o-sqlite-perf-pragma-");
+    const dir = tempDirs.make("aurotrone-sqlite-perf-pragma-");
     const dbPath = path.join(dir, "state.sqlite");
     const db = new DatabaseSync(dbPath);
     try {
@@ -123,7 +123,7 @@ describe("SQLite performance PRAGMA scaling", () => {
   });
 
   it("keeps the connection usable when optional cache tuning is rejected", () => {
-    const dir = tempDirs.make("o-sqlite-perf-rejected-");
+    const dir = tempDirs.make("aurotrone-sqlite-perf-rejected-");
     const dbPath = path.join(dir, "state.sqlite");
     const db = new DatabaseSync(dbPath);
     const exec = vi.spyOn(db, "exec").mockImplementationOnce(() => {
@@ -144,7 +144,7 @@ describe("SQLite performance PRAGMA scaling", () => {
   });
 
   it("applies resolved cache_size to a real file-backed SQLite database", () => {
-    const dir = tempDirs.make("o-sqlite-perf-apply-");
+    const dir = tempDirs.make("aurotrone-sqlite-perf-apply-");
     const dbPath = path.join(dir, "agent.sqlite");
     const db = new DatabaseSync(dbPath);
     try {

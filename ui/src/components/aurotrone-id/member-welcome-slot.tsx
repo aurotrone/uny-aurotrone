@@ -1,7 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { createMemo, lazy, Loading, Show } from "solid-js";
 import type { ApplicationContext } from "../../app/context-types.ts";
-import { memberWelcomeOwner } from "../../lib/o-id/member-welcome.ts";
+import { memberWelcomeOwner } from "../../lib/aurotrone-id/member-welcome.ts";
 import { projectApplicationConfig } from "../../lib/reactive/application.ts";
 import { projectOwner } from "../../lib/reactive/projection.ts";
 
@@ -18,7 +18,7 @@ export function createMemberWelcomeSlot(pageContext: () => ApplicationContext | 
   });
   const enabledContext = createMemo(() => {
     const current = config();
-    return current?.view.read().oIdEnabled ? current.context : undefined;
+    return current?.view.read().aurotroneIdEnabled ? current.context : undefined;
   });
   const view = createMemo(() => {
     const context = enabledContext();

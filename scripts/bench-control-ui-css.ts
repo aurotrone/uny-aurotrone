@@ -254,7 +254,7 @@ try {
             }
             let previousReady = false;
             const check = () => {
-              const snapshot = window.oControlUi?.snapshot();
+              const snapshot = window.aurotroneControlUi?.snapshot();
               const expectedRoute =
                 route === "new" ? "new-session" : route === "settings" ? "appearance" : route;
               const selector =
@@ -448,7 +448,7 @@ try {
             }),
           );
           if (pair === 0 && cell.cpuRate === cpuRates[0]) {
-            await page.locator("o-app").screenshot({
+            await page.locator("aurotrone-app").screenshot({
               path: path.join(output, `${id}.png`),
               animations: "disabled",
             });

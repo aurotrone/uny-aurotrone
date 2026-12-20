@@ -25,12 +25,12 @@ import { loadPendingSessionDelivery } from "../infra/session-delivery-queue-stor
 import { enqueueUnclaimedSessionDeliveryFixture } from "../infra/session-delivery-queue.test-helpers.js";
 import { onInternalSessionTranscriptUpdate } from "../sessions/transcript-events.js";
 import { ASSISTANT_DISPLAY_CONTENT_FIELD } from "../shared/assistant-display-content.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { VERSION } from "../version.js";
 import * as managedMedia from "./managed-image-attachments.js";
 import { listManagedImageRecordEntries } from "./managed-image-record-store.js";
@@ -39,7 +39,7 @@ import { deliverQueuedSessionDelivery } from "./server-restart-sentinel.js";
 import { createGeneratedMediaDeliveryEntry } from "./server-restart-sentinel.test-support.js";
 
 it("promotes produced media before publishing its transcript message and settling delivery", async () => {
-  await withOTestState({ label: "produced-media-delivery" }, async (state) => {
+  await withAurotroneTestState({ label: "produced-media-delivery" }, async (state) => {
     const sessionKey = "agent:main:media-completion";
     const sessionId = "media-completion-session";
     const storePath = state.statePath("agents", "main", "sessions", "sessions.json");
@@ -81,7 +81,7 @@ it("promotes produced media before publishing its transcript message and settlin
         updates.push(update);
       }
     });
-    const queueContext = captureOStateWorkerContext();
+    const queueContext = captureAurotroneStateWorkerContext();
     const id = await enqueueUnclaimedSessionDeliveryFixture(
       createGeneratedMediaDeliveryEntry({
         id: "produced-media",
@@ -126,7 +126,7 @@ it("promotes produced media before publishing its transcript message and settlin
 it.each([false, true])(
   "persists approved review media through the running queue, disposed approving attempt=%s",
   async (disposeAttempt) => {
-    await withOTestState({ label: "scheduled-review-release" }, async (state) => {
+    await withAurotroneTestState({ label: "scheduled-review-release" }, async (state) => {
       const sessionKey = "agent:main:dashboard:review-release";
       const sessionId = "review-release-session";
       const storePath = state.statePath("agents", "main", "sessions", "sessions.json");
@@ -167,7 +167,7 @@ it.each([false, true])(
         }),
       ).rejects.toThrow("synthetic reviewer wake");
       lifecycle.completeTaskRun({ handle, count: 1 });
-      const context = captureOStateWorkerContext();
+      const context = captureAurotroneStateWorkerContext();
       const clock = createGatewaySchedulerClock(Date.now());
       const scheduler = createTestGatewayScheduler(clock.clock);
       const installation = {

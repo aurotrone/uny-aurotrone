@@ -35,7 +35,7 @@ suite.define(() => {
     await openNewSession();
     const { sidebar } = await openSettings();
     await sidebar.getByRole("link", { name: "Appearance", exact: true }).click();
-    const picker = page.locator("o-select-picker:has(#settings-font-chat)");
+    const picker = page.locator("aurotrone-select-picker:has(#settings-font-chat)");
     const trigger = picker.locator(".picker-select__trigger");
     await trigger.click();
     const selected = picker.locator('[role="option"][aria-selected="true"]');
@@ -68,7 +68,7 @@ suite.define(() => {
     await openNewSession();
     if (testCase.collapseSidebar) {
       await page
-        .locator("o-app-sidebar")
+        .locator("aurotrone-app-sidebar")
         .getByRole("button", { name: "Collapse sidebar", exact: true })
         .click();
       await page.locator(".shell--nav-collapsed").waitFor();
@@ -101,7 +101,7 @@ suite.define(() => {
       .poll(() =>
         page
           .locator("html")
-          .evaluate((element) => element.classList.contains("o-native-web-chrome")),
+          .evaluate((element) => element.classList.contains("aurotrone-native-web-chrome")),
       )
       .toBe(webChrome);
     await expect

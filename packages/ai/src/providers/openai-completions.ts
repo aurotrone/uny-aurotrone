@@ -9,7 +9,7 @@ export type { OpenAICompletionsOptions } from "../provider-options.js";
 export { convertMessages } from "../openai-completions-messages.js";
 
 type OpenAIThinkingProvenanceOptions = OpenAICompletionsOptions & {
-  oThinkingExplicit?: boolean;
+  aurotroneThinkingExplicit?: boolean;
 };
 
 export const streamOpenAICompletions: StreamFunction<
@@ -34,8 +34,8 @@ export const streamSimpleOpenAICompletions: StreamFunction<
     reasoningEffort: clampedReasoning,
     toolChoice: completionsOptions?.toolChoice,
     streaming: completionsOptions?.streaming,
-    oThinkingExplicit:
-      completionsOptions?.oThinkingExplicit ?? options?.reasoning !== undefined,
+    aurotroneThinkingExplicit:
+      completionsOptions?.aurotroneThinkingExplicit ?? options?.reasoning !== undefined,
   } satisfies OpenAIThinkingProvenanceOptions;
   return streamOpenAICompletionsRequest(model, context, providerOptions, "simple");
 };

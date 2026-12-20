@@ -4,7 +4,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import type { ModelProviderConfig } from "../../config/types.models.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { PLUGIN_MODEL_CATALOG_GENERATED_BY } from "../plugin-model-catalog.js";
 import { AuthStorage } from "./auth-storage.js";
@@ -16,7 +16,7 @@ const baseUrl = "https://catalog.example.test/v1";
 const metadata = createPluginMetadataSnapshotFixture({
   plugins: [{ id: pluginId, providers: [provider], activation: { onStartup: false } }],
 });
-function configWithKey(apiKey: ModelProviderConfig["apiKey"]): OConfig {
+function configWithKey(apiKey: ModelProviderConfig["apiKey"]): AurotroneConfig {
   return {
     models: {
       providers: { [provider]: { baseUrl, api: "openai-completions", models: [], apiKey } },
@@ -27,7 +27,7 @@ const secretRef = (id: string) => ({ source: "store" as const, provider: "defaul
 const sourceConfig = configWithKey(secretRef("CATALOG_FIXTURE_KEY"));
 const runtimeConfig = configWithKey("resolved-fixture-key");
 
-function createRegistry(config: OConfig) {
+function createRegistry(config: AurotroneConfig) {
   return ModelRegistry.create(AuthStorage.inMemory({}), "captured:models.json", {
     config,
     modelsJsonContents: null,

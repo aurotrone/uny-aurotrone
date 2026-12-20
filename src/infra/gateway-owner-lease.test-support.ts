@@ -2,10 +2,10 @@ import { hostname } from "node:os";
 import path from "node:path";
 import * as pidAlive from "../shared/pid-alive.js";
 import {
-  closeOStateDatabaseAsync,
-  withOStateStartupMigrationCheckpointDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  withAurotroneStateStartupMigrationCheckpointDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { readGatewayLockProcessNamespace } from "./gateway-lock-payload.js";
 import { acquireGatewayLock } from "./gateway-lock.js";
 import { acquireGatewayOwnerLease, type GatewayOwnerLease } from "./gateway-owner-lease.js";
@@ -31,7 +31,7 @@ function seedOwner(
     machineIdentity?: string | null;
   } = {},
 ) {
-  withOStateStartupMigrationCheckpointDatabase(
+  withAurotroneStateStartupMigrationCheckpointDatabase(
     (db) => {
       db.prepare(
         `INSERT INTO state_leases
@@ -69,8 +69,8 @@ function acquireLock(
 
 export function createGatewayOwnerLeaseFixtures(makeTempDir: (prefix: string) => string) {
   function fixture() {
-    const env = { AUROTRONE_STATE_DIR: makeTempDir("o-gateway-owner-") };
-    const databasePath = resolveOStateSqlitePath(env);
+    const env = { AUROTRONE_STATE_DIR: makeTempDir("aurotrone-gateway-owner-") };
+    const databasePath = resolveAurotroneStateSqlitePath(env);
     const coordinator = acquireGatewayStateOwner({
       databasePath,
       payload: {
@@ -116,7 +116,7 @@ export function createGatewayOwnerLeaseFixtures(makeTempDir: (prefix: string) =>
       seedOwner(env, params);
       setup?.(env);
     }
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     return env;
   }
 

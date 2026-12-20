@@ -8,17 +8,17 @@ import {
 
 const fingerprint = "ab".repeat(32);
 const colonFingerprint = (fingerprint.match(/.{2}/gu)?.join(":") ?? "").toUpperCase();
-const websocket = { kind: "websocket" as const, url: "wss://gateway.example/__o__/worker" };
+const websocket = { kind: "websocket" as const, url: "wss://gateway.example/__aurotrone__/worker" };
 const credentials = { clientId: "cf-worker-id", clientSecret: "cf-worker-secret" };
-const plaintext = { ...websocket, url: "ws://127.0.0.1/__o__/worker" };
+const plaintext = { ...websocket, url: "ws://127.0.0.1/__aurotrone__/worker" };
 const inherited = (prototype: object, own: object): object =>
   Object.assign(Object.create(prototype), own);
 const maxText = `x${"\0".repeat(4_095)}`;
 const maxEndpoint = {
   ...websocket,
   url:
-    "wss://worker.invalid/".padEnd(4_096 - "/__o__/worker".length, "\0") +
-    "/__o__/worker",
+    "wss://worker.invalid/".padEnd(4_096 - "/__aurotrone__/worker".length, "\0") +
+    "/__aurotrone__/worker",
   tlsFingerprint: colonFingerprint,
   cloudflareAccess: { clientId: maxText, clientSecret: maxText },
 };
@@ -26,17 +26,17 @@ const maxEndpoint = {
 it.each([
   { kind: "unix", socketPath: "/tmp/gateway:sock" },
   ...[
-    "https://gateway.example/__o__/worker",
-    "ws://user@gateway.example/__o__/worker",
+    "https://gateway.example/__aurotrone__/worker",
+    "ws://user@gateway.example/__aurotrone__/worker",
     "wss://gateway.example/other",
-    "wss://gateway.example/__o__/worker?token=x",
+    "wss://gateway.example/__aurotrone__/worker?token=x",
   ].map((url) => Object.assign({}, websocket, { url })),
   { ...plaintext, tlsFingerprint: fingerprint },
   ...["", "ab:cd:ef", "g".repeat(64)].map((tlsFingerprint) =>
     Object.assign({}, websocket, { tlsFingerprint }),
   ),
   { ...websocket, unexpected: true },
-  inherited({ kind: "unix" }, { socketPath: "/tmp/o-worker/gateway.sock" }),
+  inherited({ kind: "unix" }, { socketPath: "/tmp/aurotrone-worker/gateway.sock" }),
   inherited({ tlsFingerprint: fingerprint }, websocket),
   ...[
     inherited({ clientId: "fixture-id" }, { clientSecret: "fixture-secret" }),
@@ -72,7 +72,7 @@ it("carries the closed Cloudflare Access credential pair to the worker upgrade",
 });
 
 it("rejects public plaintext while retaining the private-network break-glass", () => {
-  const endpoint = { ...websocket, url: "ws://gateway.example/__o__/worker" };
+  const endpoint = { ...websocket, url: "ws://gateway.example/__aurotrone__/worker" };
   expect(() => resolveTarget(endpoint, {})).toThrow("SECURITY ERROR");
   expect(() => resolveTarget(endpoint, { AUROTRONE_ALLOW_INSECURE_PRIVATE_WS: "1" })).not.toThrow();
 });
@@ -87,8 +87,8 @@ it("rejects Access credentials on plaintext worker endpoints", () => {
 
 it("uses Unix transport without TCP fallback and masks its path in worker errors", () => {
   const socketPath = "/tmp/oc-node-worker-private/gateway.sock";
-  const target = resolveTarget({ kind: "unix", socketPath, path: "/__o__/worker" });
-  expect(target.url).toBe(`ws+unix:${socketPath}:/__o__/worker`);
+  const target = resolveTarget({ kind: "unix", socketPath, path: "/__aurotrone__/worker" });
+  expect(target.url).toBe(`ws+unix:${socketPath}:/__aurotrone__/worker`);
   expect(redactSensitiveText(`connect ENOENT ${socketPath}`, { mode: "tools" })).not.toContain(
     socketPath,
   );

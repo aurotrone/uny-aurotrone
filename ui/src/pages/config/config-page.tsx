@@ -81,24 +81,24 @@ function renderConfigPageSubtitle(pageId: ConfigPageId) {
       return (
         <>
           {t("configView.appearance.intro")}{" "}
-          <LearnMoreLink url="https://docs.o.ai/web/control-ui" />
+          <LearnMoreLink url="https://docs.aurotrone.ai/web/control-ui" />
         </>
       );
     case "mcp":
       return (
         <>
-          {t("subtitles.mcp")} <LearnMoreLink url="https://docs.o.ai/tools/mcp" />
+          {t("subtitles.mcp")} <LearnMoreLink url="https://docs.aurotrone.ai/tools/mcp" />
         </>
       );
     case "security":
       return (
         <>
           {t("subtitles.security")}{" "}
-          <LearnMoreLink url="https://docs.o.ai/gateway/security" />
+          <LearnMoreLink url="https://docs.aurotrone.ai/gateway/security" />
         </>
       );
     case "talk":
-      return <LearnMoreLink url="https://docs.o.ai/nodes/talk" />;
+      return <LearnMoreLink url="https://docs.aurotrone.ai/nodes/talk" />;
     default:
       return subtitleForRoute(pageId);
   }
@@ -324,7 +324,7 @@ function ConfigPage(props: ConfigPageProps) {
     routeData: props.routeData,
   }));
   return (
-    <o-config-page>
+    <aurotrone-config-page>
       <Show when={props.pageId !== "memory"}>
         <SettingsPageHeader
           title={titleForRoute(props.pageId, t)}
@@ -348,7 +348,7 @@ function ConfigPage(props: ConfigPageProps) {
           </Loading>
         </Errored>
       </SettingsWorkspace>
-    </o-config-page>
+    </aurotrone-config-page>
   );
 }
 

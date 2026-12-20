@@ -18,45 +18,45 @@ import {
 import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js";
 import { assertAgentDatabaseAdmitted } from "./agent-database-admission.js";
 import { stateNativeProcessEntrypoints } from "./native-process-runtime.test-support.js";
-import { retainAgentDatabase } from "./o-agent-db-borrower.js";
+import { retainAgentDatabase } from "./aurotrone-agent-db-borrower.js";
 import {
-  createOAgentDatabaseClaim,
-  type OAgentDatabaseClaim,
-} from "./o-agent-db-identity.js";
+  createAurotroneAgentDatabaseClaim,
+  type AurotroneAgentDatabaseClaim,
+} from "./aurotrone-agent-db-identity.js";
 import {
-  claimOAgentDatabaseLease,
-  releaseOAgentDatabaseLease,
-} from "./o-agent-db-lease.js";
+  claimAurotroneAgentDatabaseLease,
+  releaseAurotroneAgentDatabaseLease,
+} from "./aurotrone-agent-db-lease.js";
 import {
-  closeCachedOAgentDatabase,
-  recordOAgentDatabaseOpenFailure,
-} from "./o-agent-db-lifecycle.js";
+  closeCachedAurotroneAgentDatabase,
+  recordAurotroneAgentDatabaseOpenFailure,
+} from "./aurotrone-agent-db-lifecycle.js";
 import {
-  clearOAgentDatabaseValidationCache,
-  getOAgentDatabaseValidation as getValidation,
-  invalidateOAgentDatabaseValidation as invalidateValidation,
-} from "./o-agent-db-validation-cache.js";
+  clearAurotroneAgentDatabaseValidationCache,
+  getAurotroneAgentDatabaseValidation as getValidation,
+  invalidateAurotroneAgentDatabaseValidation as invalidateValidation,
+} from "./aurotrone-agent-db-validation-cache.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  closeOAgentDatabaseByPath as closeAgent,
-  openOAgentDatabase as openAgent,
-} from "./o-agent-db.js";
-import type { AgentDatabaseExecutionScope } from "./o-agent-execution-contract.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneAgentDatabaseByPath as closeAgent,
+  openAurotroneAgentDatabase as openAgent,
+} from "./aurotrone-agent-db.js";
+import type { AgentDatabaseExecutionScope } from "./aurotrone-agent-execution-contract.js";
 import {
   createNativeIntegrityGeneration as nativeGeneration,
   createNativeIntegritySource as sourceFor,
-} from "./o-agent-execution-native.test-support.js";
-import { captureOAgentDatabaseExecution as capture } from "./o-agent-execution.js";
-import { registerRestartRecoveryAdmissionTests } from "./o-agent-restart-recovery.test-support.js";
-import { createODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
+} from "./aurotrone-agent-execution-native.test-support.js";
+import { captureAurotroneAgentDatabaseExecution as capture } from "./aurotrone-agent-execution.js";
+import { registerRestartRecoveryAdmissionTests } from "./aurotrone-agent-restart-recovery.test-support.js";
+import { createAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "./o-state-db.js";
-import { captureOStateWorkerContext as workerContext } from "./o-state-worker-context.js";
-import * as stateWorkerStore from "./o-state-worker-store.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "./aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext as workerContext } from "./aurotrone-state-worker-context.js";
+import * as stateWorkerStore from "./aurotrone-state-worker-store.js";
 
 const counter = vi.hoisted(() => ({
   path: "",
@@ -109,10 +109,10 @@ vi.mock("../infra/worker-cpu.js", async (importOriginal) => {
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
     vi.unstubAllEnvs();
     cleanup();
@@ -134,7 +134,7 @@ it.each(["confirmed close", "native exit"] as const)(
   async (outcome) => {
     const env = { AUROTRONE_STATE_DIR: tempDirs.make("agent-native-close-") };
     const database = openAgent({ agentId: "main", env });
-    const shared = openOStateDatabase({ env });
+    const shared = openAurotroneStateDatabase({ env });
     const leases = () =>
       shared.db
         .prepare("SELECT lease_id FROM agent_database_leases WHERE path = ? ORDER BY lease_id")
@@ -143,7 +143,7 @@ it.each(["confirmed close", "native exit"] as const)(
     expect(hostLeases).toHaveLength(1);
     const workers: Worker[] = [];
     const observeWorker = (worker: Worker) => workers.push(worker);
-    using cleanup = vi.spyOn(stateWorkerStore, "openOStateWorkerCleanupStore");
+    using cleanup = vi.spyOn(stateWorkerStore, "openAurotroneStateWorkerCleanupStore");
     await using generation = nativeGeneration(database, workerContext({ env }));
     process.on("worker", observeWorker);
     try {
@@ -238,7 +238,7 @@ it.each(["cleanup", "protocol"] as const)(
       fault.mockRestore();
       nativeCurrent = true;
       await Promise.all([rejected.release(), retained.release()]);
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
     }
   },
 );
@@ -278,18 +278,18 @@ it.each([
     const siblingLease =
       (closedHost && !missingReceipt && proof !== "closed-host-blocked-last") ||
       proof.startsWith("two-leases")
-        ? claimOAgentDatabaseLease({ agentId: database.agentId, path: database.path, env })
+        ? claimAurotroneAgentDatabaseLease({ agentId: database.agentId, path: database.path, env })
         : undefined;
     if (proof === "two-leases-stale" || proof === "two-leases-unknown-owner") {
-      openOStateDatabase({ env })
+      openAurotroneStateDatabase({ env })
         .db.prepare("UPDATE agent_database_leases SET owner_start_time = ? WHERE lease_id = ?")
         .run(proof === "two-leases-stale" ? -1 : null, siblingLease!);
     } else if (proof === "two-leases-unclean") {
-      releaseOAgentDatabaseLease(siblingLease!, { env });
+      releaseAurotroneAgentDatabaseLease(siblingLease!, { env });
     }
-    const claim: OAgentDatabaseClaim | undefined = closedHost
+    const claim: AurotroneAgentDatabaseClaim | undefined = closedHost
       ? undefined
-      : createOAgentDatabaseClaim(database, retainAgentDatabase(database.db));
+      : createAurotroneAgentDatabaseClaim(database, retainAgentDatabase(database.db));
     if (proof === "closed-host-blocked" || proof === "closed-host-blocked-last") {
       database.db.exec("INSERT INTO auth_profile_state VALUES ('checkpoint', '{}', 1)");
       using reader = openNodeSqliteDatabase(database.path, { readOnly: true });
@@ -298,13 +298,13 @@ it.each([
         .prepare("SELECT state_json FROM auth_profile_state WHERE state_key='checkpoint'")
         .get();
       database.db.exec("UPDATE auth_profile_state SET updated_at=2 WHERE state_key='checkpoint'");
-      closeCachedOAgentDatabase(database);
+      closeCachedAurotroneAgentDatabase(database);
       expect(database.db.isOpen).toBe(false);
     } else if (closedHost) {
       closeAgent(database.path);
     }
     if (missingReceipt) {
-      clearOAgentDatabaseValidationCache(database.path);
+      clearAurotroneAgentDatabaseValidationCache(database.path);
       revokeSqliteDatabaseAdmissionsForPath(database.path);
       if (proof === "closed-host-no-receipt-rollback") {
         using writer = openNodeSqliteDatabase(database.path);
@@ -335,7 +335,7 @@ it.each([
     });
     using ownership = new DisposableStack();
     if (siblingLease) {
-      ownership.defer(() => releaseOAgentDatabaseLease(siblingLease, { env }, "read-only"));
+      ownership.defer(() => releaseAurotroneAgentDatabaseLease(siblingLease, { env }, "read-only"));
     }
     ownership.defer(() => claim?.release());
     await using generation = nativeGeneration(database, context, assertCurrent);
@@ -349,7 +349,7 @@ it.each([
       fs.copyFileSync(database.path, `${database.path}.replacement`);
       fs.renameSync(`${database.path}.replacement`, database.path);
     } else if (proof === "failed") {
-      recordOAgentDatabaseOpenFailure(database.path, new Error("Synthetic host failure"));
+      recordAurotroneAgentDatabaseOpenFailure(database.path, new Error("Synthetic host failure"));
     } else if (proof === "missing-metadata") {
       invalidateValidation(database.path, "a maintenance write");
       revokeSqliteDatabaseAdmissionsForPath(database.path);
@@ -418,7 +418,7 @@ it("recovers killed owners without scans and leaves corruption verification to e
   }
   expect(child.signalCode).toBe("SIGKILL");
   expect(fixtures.map((fixture) => fixture.agentId)).toEqual(cases);
-  const shared = openOStateDatabase({ env });
+  const shared = openAurotroneStateDatabase({ env });
   for (const fixture of fixtures) {
     const { agentId, path: pathname } = fixture;
     const held = shared.db
@@ -458,7 +458,7 @@ it("recovers killed owners without scans and leaves corruption verification to e
     }
 
     if (agentId === "corrupt-page") {
-      const maintenance = createODatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" });
+      const maintenance = createAurotroneDatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" });
       try {
         expect(() => maintenance.run(() => openAgent({ agentId, path: pathname, env }))).toThrow(
           /integrity|malformed|corrupt/i,
@@ -489,7 +489,7 @@ it("recovers killed owners without scans and leaves corruption verification to e
     ).resolves.toMatchObject({ kind: "session-transcript-initialized", sessionKey });
     await generation.close();
     expect(readSqliteDatabaseIntegrityVerification(pathname)?.verifiedAt).toBeUndefined();
-    clearOAgentDatabaseValidationCache(pathname);
+    clearAurotroneAgentDatabaseValidationCache(pathname);
     retireSqliteDatabaseAdmissionForPath(pathname);
     await using restart = nativeGeneration(fixture, context, assertCurrent);
     await expect(restart.run(source, async () => "reopened")).resolves.toBe("reopened");
@@ -530,7 +530,7 @@ it("settles peer native leases when close revokes a shared worker's opening exec
             isRecord(request.facts) &&
             request.facts.kind === "agent-open-resume"
           ) {
-            closing = closeOAgentDatabasesAsync();
+            closing = closeAurotroneAgentDatabasesAsync();
             void closing.catch(() => {});
           }
           binding.authorize(request);
@@ -544,7 +544,7 @@ it("settles peer native leases when close revokes a shared worker's opening exec
     await closing;
     for (const owner of options) {
       expect(
-        openOStateDatabase({ env: owner.env })
+        openAurotroneStateDatabase({ env: owner.env })
           .db.prepare("SELECT lease_id FROM agent_database_leases")
           .all(),
       ).toEqual([]);

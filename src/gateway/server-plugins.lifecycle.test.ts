@@ -5,7 +5,7 @@ import WebSocket from "ws";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import * as configFileSource from "../config/source-file.js";
-import * as packageRoots from "../infra/o-root.js";
+import * as packageRoots from "../infra/aurotrone-root.js";
 import { markGatewayRestartHandled } from "../infra/restart.js";
 import { getGatewayPluginMetadataSnapshot } from "../plugins/current-plugin-metadata-state.js";
 import { getPluginInstance } from "../plugins/plugin-instance-scope.js";
@@ -48,7 +48,7 @@ let restoreChannelRuntimeLoader: (() => void) | undefined;
 
 async function prepareBinding(options?: Parameters<typeof prepareInstanceBindingFixture>[1]) {
   const fixture = await prepareInstanceBindingFixture(
-    tempDirs.make("o-instance-binding-"),
+    tempDirs.make("aurotrone-instance-binding-"),
     options,
   );
   restoreChannelRuntimeLoader = fixture.restoreChannelRuntimeLoader;
@@ -142,10 +142,10 @@ describe("gateway plugin instance bindings", () => {
     { timeout: 600_000 },
     async (hostOwned) => {
       await prepareBinding();
-      const root = tempDirs.make("o-update-owner-");
+      const root = tempDirs.make("aurotrone-update-owner-");
       if (hostOwned) {
         await fs.writeFile(
-          path.join(root, "o-install-owner.json"),
+          path.join(root, "aurotrone-install-owner.json"),
           JSON.stringify({
             schemaVersion: 1,
             owner: "macos-app",
@@ -155,7 +155,7 @@ describe("gateway plugin instance bindings", () => {
         );
       }
       const rootProbe = vi
-        .spyOn(packageRoots, "resolveOPackageRootSync")
+        .spyOn(packageRoots, "resolveAurotronePackageRootSync")
         .mockReturnValue(root);
       registerTestCleanup(() => rootProbe.mockRestore());
       const maintenance = await observePostReadyStartupMaintenance();
@@ -207,7 +207,7 @@ describe("gateway plugin instance bindings", () => {
       const { bundledRoot, configPath } = await prepareBinding();
       controlRpcOwnedConfigWatcher(configPath);
       const pluginDir = path.join(bundledRoot, "instance-binding-probe");
-      const manifestPath = path.join(pluginDir, "o.plugin.json");
+      const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
       const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
       const writeSettings = (properties: Record<string, unknown>) =>
         fs.writeFile(
@@ -322,7 +322,7 @@ describe("gateway plugin instance bindings", () => {
     const { runtime: initialProbeRuntime } = await requireBoundRuntime(coordinator);
     const startupMetadata = getGatewayPluginMetadataSnapshot();
     expect(startupMetadata?.byPluginId.get("instance-binding-probe")?.name).toBe("Startup plugin");
-    const manifestPath = path.join(bundledRoot, "instance-binding-probe", "o.plugin.json");
+    const manifestPath = path.join(bundledRoot, "instance-binding-probe", "aurotrone.plugin.json");
     const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
     await fs.writeFile(manifestPath, JSON.stringify({ ...manifest, name: "Changed plugin" }));
     expect(getGatewayPluginMetadataSnapshot()).toBe(startupMetadata);

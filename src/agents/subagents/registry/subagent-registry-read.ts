@@ -3,7 +3,7 @@ import { matchesSessionGeneration } from "../../../config/sessions/session-deliv
 import { readSessionEntryReadOnlyInWorker } from "../../../config/sessions/session-entry-read-runtime.js";
 import { preparePhysicalSessionStorePath } from "../../../config/sessions/session-store-path.js";
 import type { InternalSessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { QueuedOperatorRecoverySource } from "../../../gateway/operator-run-recovery-source.codec.js";
 import { listLiveAgentRunIds } from "../../../infra/agent-run-registry.js";
 import { normalizeDeliveryContext } from "../../../utils/delivery-context.shared.js";
@@ -73,7 +73,7 @@ export function restartSessionOwnerKey(owner: Required<SubagentRootRequester>): 
 
 export async function resolveRootSubagentRequester(
   start: Required<SubagentRootRequester>,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   chatRoots: ReadonlySet<string>,
 ): Promise<
   Required<SubagentRootRequester> & {

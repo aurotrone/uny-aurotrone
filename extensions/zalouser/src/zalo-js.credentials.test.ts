@@ -1,19 +1,19 @@
 import { access } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
 import type {
   OpenAsyncKeyedStoreOptions,
   OpenKeyedStoreOptions,
   PluginStateActionAuthority,
   PluginStateKeyedStore,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreV2ForTests,
   createPluginStateSyncKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import {
   createPluginRecord,
   createPluginRegistry,
@@ -22,10 +22,10 @@ import {
   createPluginSetupWizardConfigure,
   createTestWizardPrompter,
   runSetupWizardConfigure,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { openNodeSqliteDatabase } from "o/plugin-sdk/sqlite-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker, withEnvAsync } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { openNodeSqliteDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker, withEnvAsync } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { API, LoginQRCallbackEvent } from "./zca-client.js";
 import { LoginQRCallbackEventType } from "./zca-constants.js";
@@ -161,7 +161,7 @@ describe("zalouser credential persistence", () => {
   let afterRegister: (() => void) | undefined;
   beforeEach(() => {
     resetPluginStateStoreForTests();
-    stateDir = tempDirs.make("o-zalouser-credentials-");
+    stateDir = tempDirs.make("aurotrone-zalouser-credentials-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     const runtime = createPluginRuntimeMock();
     before = {};
@@ -196,7 +196,7 @@ describe("zalouser credential persistence", () => {
   });
 
   it("keeps restoration on its original state directory while waiting for logout", async () => {
-    const otherStateDir = tempDirs.make("o-zalouser-other-credentials-");
+    const otherStateDir = tempDirs.make("aurotrone-zalouser-other-credentials-");
     const profile = "logout-state-root";
     const stored = storedCredentials(cookieJar("stored"));
     await seedCredentials(profile, stored);
@@ -305,7 +305,7 @@ describe("zalouser credential persistence", () => {
         expect(call).toHaveBeenCalled();
         call.mockClear();
       }
-      await expect(access(path.join(stateDir, "state", "o.sqlite"))).rejects.toMatchObject({
+      await expect(access(path.join(stateDir, "state", "aurotrone.sqlite"))).rejects.toMatchObject({
         code: "ENOENT",
       });
 
@@ -322,13 +322,13 @@ describe("zalouser credential persistence", () => {
       await expect(
         access(resolveLegacyZalouserCredentialsPath(profile, { AUROTRONE_STATE_DIR: stateDir })),
       ).rejects.toMatchObject({ code: "ENOENT" });
-      await access(path.join(stateDir, "state", "o.sqlite"));
+      await access(path.join(stateDir, "state", "aurotrone.sqlite"));
       await expect(logoutZaloProfile(profile)).resolves.toMatchObject({
         cleared: true,
         loggedOut: true,
       });
       expect(await loadStoredZaloCredentials(profile)).toBeNull();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       for (const call of sql) {
         expect(call).not.toHaveBeenCalled();
       }

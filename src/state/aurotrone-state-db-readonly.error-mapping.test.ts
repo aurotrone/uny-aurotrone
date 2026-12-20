@@ -9,23 +9,23 @@ import { createOwnedWorkerTaskPoolMock } from "../infra/worker-task-pool.mock.te
 import { PluginBlobStoreError } from "../plugin-state/plugin-blob-store.types.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOStateDatabaseAsync as closeState,
-  closeOStateDatabaseByPathAsync as closePath,
-} from "./o-state-db-cache.js";
-import { expectCalls, makeReadSource } from "./o-state-db-fixtures.test-support.js";
-import { executeExistingOStateRead as readExisting } from "./o-state-db-readonly.js";
-import { withExistingOStateSchema as withExistingSchema } from "./o-state-db-schema-policy.js";
+  closeAurotroneStateDatabaseAsync as closeState,
+  closeAurotroneStateDatabaseByPathAsync as closePath,
+} from "./aurotrone-state-db-cache.js";
+import { expectCalls, makeReadSource } from "./aurotrone-state-db-fixtures.test-support.js";
+import { executeExistingAurotroneStateRead as readExisting } from "./aurotrone-state-db-readonly.js";
+import { withExistingAurotroneStateSchema as withExistingSchema } from "./aurotrone-state-db-schema-policy.js";
 import type {
-  OStateReadReceipt,
-  OStateReadReply,
-  OStateReadRequest,
-} from "./o-state-read.types.js";
-import { captureOStateReadWorkerContext as captureReadContext } from "./o-state-worker-context.js";
-import { encodeOStateWorkerError } from "./o-state-worker-error.js";
+  AurotroneStateReadReceipt,
+  AurotroneStateReadReply,
+  AurotroneStateReadRequest,
+} from "./aurotrone-state-read.types.js";
+import { captureAurotroneStateReadWorkerContext as captureReadContext } from "./aurotrone-state-worker-context.js";
+import { encodeAurotroneStateWorkerError } from "./aurotrone-state-worker-error.js";
 
 const mock = vi.hoisted(() => ({
-  run: vi.fn<() => Promise<OStateReadReply>>(),
-  close: vi.fn<OwnedWorkerTask<OStateReadReply>["close"]>(),
+  run: vi.fn<() => Promise<AurotroneStateReadReply>>(),
+  close: vi.fn<OwnedWorkerTask<AurotroneStateReadReply>["close"]>(),
   closePool: vi.fn<() => Promise<void>>(),
   closeResources: vi.fn<(key?: string) => Promise<void>>(),
   rotate: vi.fn<() => Promise<void>>(),
@@ -33,7 +33,7 @@ const mock = vi.hoisted(() => ({
 vi.mock("../infra/worker-task-pool.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/worker-task-pool.js")>()),
   createOwnedWorkerTaskPool: () =>
-    createOwnedWorkerTaskPoolMock<OStateReadRequest, OStateReadReply>({
+    createOwnedWorkerTaskPoolMock<AurotroneStateReadRequest, AurotroneStateReadReply>({
       runTask: () => ({
         result: mock.run(),
         close: mock.close,
@@ -54,7 +54,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     cleanup();
   }),
 );
-const reply: OStateReadReply = {
+const reply: AurotroneStateReadReply = {
   ok: true,
   type: "backup.runs",
   sourceAdmitted: true,
@@ -73,7 +73,7 @@ function mapper() {
   const mapped = new Error("mapped read failure");
   return {
     mapped,
-    mapError: vi.fn((_error: unknown, _phase: OStateReadReceipt["phase"]) => mapped),
+    mapError: vi.fn((_error: unknown, _phase: AurotroneStateReadReceipt["phase"]) => mapped),
   };
 }
 
@@ -177,7 +177,7 @@ it.each(["before-read", "read", "unobserved"] as const)(
         ok: false,
         ...(phase === "read" ? { sourceAdmitted: true } : {}),
         message: original.message,
-        error: encodeOStateWorkerError(original, { includeOrdinary: true }),
+        error: encodeAurotroneStateWorkerError(original, { includeOrdinary: true }),
       });
       if (phase === "read") {
         mock.close.mockRejectedValueOnce(cleanup);

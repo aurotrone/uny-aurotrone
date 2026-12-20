@@ -1,4 +1,4 @@
-import { resolveSendableOutboundReplyParts } from "o/plugin-sdk/reply-payload";
+import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
 import type { ReplyMediaAttachment, ReplyPayload } from "../../auto-reply/reply-payload.js";
 import type {
   MessageActionNormalization,

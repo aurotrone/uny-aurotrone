@@ -5,9 +5,9 @@ import { withPluginMetadataSnapshotScope } from "../plugins/current-plugin-metad
 import { loadPluginManifestRegistryCore } from "../plugins/manifest-registry.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
 import { markAuthProfileSuccess } from "./auth-profiles/profiles.js";
 import { clearRuntimeAuthProfileStoreSnapshots } from "./auth-profiles/runtime-snapshots.js";
 import {
@@ -41,8 +41,8 @@ vi.mock("../plugins/provider-external-auth-core.js", async () =>
 const tempDirs = createTempDirTracker();
 afterAll(async () => {
   clearRuntimeAuthProfileStoreSnapshots();
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   tempDirs.cleanup();
 });
 
@@ -50,7 +50,7 @@ const profileId = "anthropic:default";
 const apiKey = (provider: string, key: string) => ({ type: "api_key" as const, provider, key });
 const saveOptions = { filterExternalAuthProfiles: false, syncExternalCli: false };
 function fixture(usageStats?: AuthProfileStore["usageStats"]) {
-  const agentDir = tempDirs.make("o-auth-");
+  const agentDir = tempDirs.make("aurotrone-auth-");
   const store: AuthProfileStore = {
     version: 1,
     profiles: {
@@ -476,7 +476,7 @@ describe("AuroRouter capacity ownership", () => {
       { trustConfigIdentity: true },
     );
   const auroRouterFixture = () => {
-    const agentDir = tempDirs.make("o-aurorouter-auth-");
+    const agentDir = tempDirs.make("aurotrone-aurorouter-auth-");
     saveStore(
       { version: 1, profiles: { [auroRouterProfile]: apiKey("aurorouter", "synthetic-key") } },
       agentDir,

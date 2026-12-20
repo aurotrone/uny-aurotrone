@@ -2,12 +2,12 @@ import type { ClientOptions, RequestContext } from "@microsoft/teams.common";
 import {
   fetchWithSsrFGuard,
   ssrfPolicyFromHttpBaseUrlAllowedOrigin,
-} from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
 import { prepareMSTeamsConnectorRequest } from "../send-handoff.js";
 
 const PRIVATE_QA_BUILD_ENV = "AUROTRONE_BUILD_PRIVATE_QA";
-const PRIVATE_QA_NONCE_HEADER = "x-o-msteams-qa-nonce";
-const PRIVATE_QA_RUNTIME_SYMBOL = Symbol.for("o.msteams.privateQaRuntime");
+const PRIVATE_QA_NONCE_HEADER = "x-aurotrone-msteams-qa-nonce";
+const PRIVATE_QA_RUNTIME_SYMBOL = Symbol.for("aurotrone.msteams.privateQaRuntime");
 
 type PrivateQaEnv = Partial<Record<typeof PRIVATE_QA_BUILD_ENV, string>>;
 

@@ -83,7 +83,7 @@ it("shows a handoff's prompt sizes on the line with one plain accessible label",
   ));
   const rule = view.container.querySelector<HTMLElement>(".chat-divider__rule")!;
   expect(rule.querySelector(".chat-divider__metric")?.textContent).toBe("256.8k → 23.3k tokens");
-  expect(rule.closest("o-tooltip")).toBeNull();
+  expect(rule.closest("aurotrone-tooltip")).toBeNull();
   expect(rule.hasAttribute("title")).toBe(false);
   expect(rule.hasAttribute("aria-describedby")).toBe(false);
   expect(rule.getAttribute("aria-label")).toBe(

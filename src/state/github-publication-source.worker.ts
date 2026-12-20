@@ -12,15 +12,15 @@ import {
   assertGitHubPublicationSourceFacts,
   readGitHubPublicationSourceFacts,
 } from "./github-publication-source.kernel.js";
-import { openAgentEngineStore } from "./o-agent-db-engine.js";
+import { openAgentEngineStore } from "./aurotrone-agent-db-engine.js";
 import {
   readExistingAgentSchemaMeta,
   assertExistingAgentSchemaOwner,
-} from "./o-agent-db-schema-read.js";
+} from "./aurotrone-agent-db-schema-read.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "./o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "./aurotrone-state-db.js";
 
 const reservations = new WeakMap<EngineConnection, () => void>();
 
@@ -136,7 +136,7 @@ export function createGitHubPublicationSourceWorker() {
 }
 
 export function withGitHubPublicationSourceTransaction<T>(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   source: GitHubPublicationSourcePredicate,
   run: () => T,
 ): T {
@@ -145,7 +145,7 @@ export function withGitHubPublicationSourceTransaction<T>(
     return run();
   }
   requestSqliteWorkerOperationAdmission({ stage: "prepare", facts: undefined });
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       assertGitHubPublicationSourceFacts(memory, db, source.selector, source.expected);
       reservations.set(db, () => {

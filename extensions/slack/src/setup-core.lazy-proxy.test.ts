@@ -1,4 +1,4 @@
-import type { ChannelSetupWizard } from "o/plugin-sdk/setup-runtime";
+import type { ChannelSetupWizard } from "aurotrone/plugin-sdk/setup-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { createSlackSetupWizardProxy } from "./setup-core.js";
 

@@ -197,17 +197,17 @@ export function extractLiveExecOutput(result: unknown): string | undefined {
   return output !== undefined ? truncateLiveExecOutput(output) : undefined;
 }
 
-function isOExecutable(token: string | undefined): boolean {
+function isAurotroneExecutable(token: string | undefined): boolean {
   const executable = normalizeOptionalLowercaseString(token);
   return executable?.split(/[\\/]/).at(-1) === "aurotrone";
 }
 
-function isOPackageSpec(token: string | undefined): boolean {
+function isAurotronePackageSpec(token: string | undefined): boolean {
   const packageSpec = normalizeOptionalLowercaseString(token);
-  return packageSpec?.startsWith("o@") === true && packageSpec.length > "o@".length;
+  return packageSpec?.startsWith("aurotrone@") === true && packageSpec.length > "aurotrone@".length;
 }
 
-function skipOPackageRunner(
+function skipAurotronePackageRunner(
   tokens: string[],
   startIndex: number,
 ): { commandIndex: number; acceptsPackageSpec: boolean } {
@@ -258,7 +258,7 @@ function skipOPackageRunner(
   return { commandIndex, acceptsPackageSpec };
 }
 
-function isOCronAddShellCommand(args: unknown): boolean {
+function isAurotroneCronAddShellCommand(args: unknown): boolean {
   const record = asOptionalObjectRecord(args);
   const command = readStringValue(record?.command) ?? readStringValue(record?.cmd);
   if (!command || hasTopLevelShellControlOperator(command)) {
@@ -276,7 +276,7 @@ function isOCronAddShellCommand(args: unknown): boolean {
   while (/^[A-Za-z_][A-Za-z0-9_]*=/u.test(tokens[commandIndex] ?? "")) {
     commandIndex += 1;
   }
-  const packageRunner = skipOPackageRunner(tokens, commandIndex);
+  const packageRunner = skipAurotronePackageRunner(tokens, commandIndex);
   commandIndex = packageRunner.commandIndex;
 
   let cliArgIndex = commandIndex + 1;
@@ -290,8 +290,8 @@ function isOCronAddShellCommand(args: unknown): boolean {
   const action = normalizeOptionalLowercaseString(tokens[cliArgIndex + 1]);
   const actionArgs = tokens.slice(cliArgIndex + 2);
   return (
-    (isOExecutable(tokens[commandIndex]) ||
-      (packageRunner.acceptsPackageSpec && isOPackageSpec(tokens[commandIndex]))) &&
+    (isAurotroneExecutable(tokens[commandIndex]) ||
+      (packageRunner.acceptsPackageSpec && isAurotronePackageSpec(tokens[commandIndex]))) &&
     (normalizeOptionalLowercaseString(tokens[cliArgIndex]) === "cron" ||
       normalizeOptionalLowercaseString(tokens[cliArgIndex]) === "automations") &&
     (action === "add" || action === "create") &&
@@ -300,7 +300,7 @@ function isOCronAddShellCommand(args: unknown): boolean {
 }
 
 export function didShellCronAddSucceed(args: unknown, result: unknown): boolean {
-  if (!isOCronAddShellCommand(args)) {
+  if (!isAurotroneCronAddShellCommand(args)) {
     return false;
   }
   const details = readExecToolDetails(result);

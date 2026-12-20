@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { GATEWAY_CLIENT_CAPS } from "../../packages/gateway-protocol/src/client-info.js";
 import { withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getActiveRuntimePluginRegistry } from "../plugins/active-runtime-registry.js";
 import { auroHubSecurityResponse } from "../plugins/aurohub.test-fixtures.js";
 import { createAuroHubArchiveFactory } from "../plugins/aurohub.test-support.js";
@@ -17,7 +17,7 @@ import { bindTemplatePluginInstallConsent } from "../templates/gateway-plugin-co
 import { projectTemplatePluginCapabilityReviews } from "../templates/plugin-capability-review.js";
 import { readTemplateManifestFile } from "../templates/reader.js";
 import { setTestEnvValue } from "../test-utils/env.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { APPROVALS_SCOPE, WRITE_SCOPE } from "./method-scopes.js";
 import { createTestGate } from "./server-close.lifecycle.test-support.js";
 import { startGatewayServer } from "./server.js";
@@ -50,14 +50,14 @@ vi.mock("../plugins/official-external-plugin-catalog.js", async (importOriginal)
 }));
 
 const createAuroHubArchive = createAuroHubArchiveFactory(afterEach);
-const packageName = "@aurotrone/lobster-plugin";
+const packageName = "@aurotrone/lobster";
 const version = "1.0.0";
 
 it("lets the installed plugin request review and gates its effect on Allow once or Deny", async ({
   signal,
 }) => {
   const gate = createTestGate(signal);
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "template-plugin-approval",
     env: {
       ...KERNEL_TEST_ENV,
@@ -77,7 +77,7 @@ it("lets the installed plugin request review and gates its effect on Allow once 
     const templateDir = path.join(home, "template");
     const markerPath = path.join(home, "approved.log");
     await fs.mkdir(templateDir);
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       gateway: { mode: "local", controlUi: { experimental: { templates: true } } },
       agents: { entries: {} },
     };
@@ -101,7 +101,7 @@ it("lets the installed plugin request review and gates its effect on Allow once 
         main: "index.cjs",
         aurotrone: { extensions: ["./index.cjs"] },
       }),
-      "o.plugin.json": JSON.stringify({
+      "aurotrone.plugin.json": JSON.stringify({
         id: "lobster",
         contracts: { tools: ["approval_probe"] },
         configSchema: { type: "object" },

@@ -74,10 +74,10 @@ export const documentScenes: DocumentScene[] = [
       if (!response) {
         throw new Error("Gateway confirmation requires a full document navigation");
       }
-      const confirmation = page.locator("o-gateway-url-confirmation");
+      const confirmation = page.locator("aurotrone-gateway-url-confirmation");
       await confirmation.getByText(remoteGatewayUrl, { exact: true }).waitFor();
       await confirmation.getByRole("button", { name: "Keep current Gateway", exact: true }).click();
-      await confirmation.locator("o-modal-dialog").waitFor({ state: "detached" });
+      await confirmation.locator("aurotrone-modal-dialog").waitFor({ state: "detached" });
       await returnToNewSession(page, baseUrl);
     },
   },
@@ -96,7 +96,7 @@ export const documentScenes: DocumentScene[] = [
     visit: async (page, gateway, baseUrl) => {
       await gateway.setMethodResponse("approval.get", { approval: pendingApproval() });
       await page.goto(new URL(`/approve/${approvalId}`, baseUrl).href);
-      const approval = page.locator("o-approval-page");
+      const approval = page.locator("aurotrone-approval-page");
       await approval.getByText("Waiting for your decision", { exact: true }).waitFor();
       await approval.getByRole("button", { name: "Allow once", exact: true }).waitFor();
       await returnToNewSession(page, baseUrl);
@@ -122,11 +122,11 @@ export const documentScenes: DocumentScene[] = [
     visit: async (page, gateway, baseUrl) => {
       await gateway.setMethodResponse("question.get", { question: pendingQuestion() });
       await page.goto(new URL(`/ask/${questionId}`, baseUrl).href);
-      const question = page.locator("o-question-page");
+      const question = page.locator("aurotrone-question-page");
       await question
         .getByRole("heading", { name: "Waiting for your answer", exact: true })
         .waitFor();
-      await question.locator("o-chat-question-panel").waitFor();
+      await question.locator("aurotrone-chat-question-panel").waitFor();
       await returnToNewSession(page, baseUrl);
     },
   },

@@ -2,7 +2,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { resolveThinkingProfile } from "../auto-reply/thinking.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { validateConfigObjectRaw } from "../config/validation-core.js";
 import type { ProviderModelRouteCandidate } from "../plugin-sdk/provider-model-types.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
@@ -53,7 +53,7 @@ function modelConfig<T>(
 }
 
 function project(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   entry: ModelCatalogEntry,
   catalog: ModelCatalogEntry[],
   route: Partial<Pick<ProviderModelRouteCandidate, "api" | "baseUrl">>,
@@ -357,7 +357,7 @@ it.each(["configured", "visibility"] as const)(
         })),
       );
       const modelPolicy = { allow: ids.map((id) => `fixture/${id}`) };
-      const cfg: OConfig = { agents: { defaults: { modelPolicy } } };
+      const cfg: AurotroneConfig = { agents: { defaults: { modelPolicy } } };
       if (kind === "configured") {
         cfg.models = modelConfig(
           ids.map(makeModel),

@@ -24,22 +24,22 @@ import type { SubagentRunRecord } from "../agents/subagents/registry/subagent-re
 import { createDeferredCore } from "../shared/deferred.js";
 import { readConfigMachineStateRowInDatabase } from "../state/config-machine-state-row.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { claimOStateOwnership } from "../state/o-state-ownership-operations.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { claimAurotroneStateOwnership } from "../state/aurotrone-state-ownership-operations.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import {
-  executeOStateWorker,
-  runOStateWorkerOperation,
-} from "../state/o-state-worker-store.js";
+  executeAurotroneStateWorker,
+  runAurotroneStateWorkerOperation,
+} from "../state/aurotrone-state-worker-store.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { readGatewayLockProcessNamespace } from "./gateway-lock-payload.js";
 import { acquireGatewayStateOwner } from "./gateway-state-owner.js";
 import * as nodeSqlite from "./node-sqlite.js";
-import { OStateOwnershipError } from "./sqlite-lifecycle-errors.js";
+import { AurotroneStateOwnershipError } from "./sqlite-lifecycle-errors.js";
 import { SqliteSchemaVersionError } from "./sqlite-user-version.js";
 import { SQLITE_WORKER_MAX_MESSAGE_BYTES } from "./sqlite-worker-contract.js";
 import { registerSharedStateWorkerAdmissionTests } from "./sqlite-worker-shared-state-admission.test-support.js";
@@ -47,14 +47,14 @@ import { registerSharedStateWorkerAdmissionTests } from "./sqlite-worker-shared-
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
 
 function context() {
-  return captureOStateWorkerContext({
-    env: { AUROTRONE_STATE_DIR: dirs.make("o-worker-cold-") },
+  return captureAurotroneStateWorkerContext({
+    env: { AUROTRONE_STATE_DIR: dirs.make("aurotrone-worker-cold-") },
   });
 }
 
@@ -72,9 +72,9 @@ const readProvenance = {
   input: { artifactPreservingReadOnly: true },
 } as const;
 const readApprovals = (captured: ReturnType<typeof context>) =>
-  executeOStateWorker(captured, readBindingApprovals);
+  executeAurotroneStateWorker(captured, readBindingApprovals);
 const inspectProvenance = (captured: ReturnType<typeof context>) =>
-  runOStateWorkerOperation(captured, (scope) => scope.execute(readProvenance), {
+  runAurotroneStateWorkerOperation(captured, (scope) => scope.execute(readProvenance), {
     existingOnly: true,
   });
 const healthInput = (name: string, signature: string) => ({
@@ -86,7 +86,7 @@ const healthInput = (name: string, signature: string) => ({
 
 async function seedMetadata(captured: ReturnType<typeof context>, value = { plugins: [] }) {
   writeConfigMachineState("plugins.installedIndex", value, databaseOptions(captured));
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 }
 
 describe("canonical shared-state worker admission", () => {
@@ -98,7 +98,7 @@ describe("canonical shared-state worker admission", () => {
         AUROTRONE_STATE_DIR: dirs.make("worker-environment-budget-"),
         [part === "key" ? padding : "PADDING"]: part === "value" ? padding : "x",
       };
-      const captured = captureOStateWorkerContext({
+      const captured = captureAurotroneStateWorkerContext({
         env,
         ...(part === "agent-path" ? { initializationAgentPaths: [padding] } : {}),
       });
@@ -123,7 +123,7 @@ describe("canonical shared-state worker admission", () => {
       };
       mkdirSync(env.HOME);
       mkdirSync(env.STORE_ROOT);
-      const agentPath = path.join(env.STORE_ROOT, "o-agent.sqlite");
+      const agentPath = path.join(env.STORE_ROOT, "aurotrone-agent.sqlite");
       if (retained) {
         using database = nodeSqlite.openNodeSqliteDatabase(agentPath);
         database.exec(
@@ -138,17 +138,17 @@ describe("canonical shared-state worker admission", () => {
           : "{}",
       );
       const knownPaths = [agentPath];
-      const captured = captureOStateWorkerContext({
+      const captured = captureAurotroneStateWorkerContext({
         env,
         ...(source === "paths" ? { initializationAgentPaths: knownPaths } : {}),
       });
       env.AUROTRONE_CONFIG_PATH = path.join(root, "later.json");
       env.STORE_ROOT = path.join(root, "later");
-      knownPaths[0] = path.join(root, "later", "o-agent.sqlite");
+      knownPaths[0] = path.join(root, "later", "aurotrone-agent.sqlite");
 
       await readApprovals(captured);
       expect(existsSync(captured.admission.databasePath)).toBe(true);
-      const database = openOStateDatabase(databaseOptions(captured));
+      const database = openAurotroneStateDatabase(databaseOptions(captured));
       const journal = database.db
         .prepare("SELECT name FROM sqlite_schema WHERE name = 'agent_deletion_journal'")
         .get();
@@ -170,9 +170,9 @@ describe("canonical shared-state worker admission", () => {
         using database = nodeSqlite.openNodeSqliteDatabase(captured.admission.databasePath);
         database.exec("PRAGMA user_version = 999999");
       }
-      const current = captureOStateWorkerContext(databaseOptions(captured));
+      const current = captureAurotroneStateWorkerContext(databaseOptions(captured));
       if (phase === "execute") {
-        await runOStateWorkerOperation(current, async () => undefined, {
+        await runAurotroneStateWorkerOperation(current, async () => undefined, {
           existingOnly: true,
         });
       }
@@ -185,7 +185,7 @@ describe("canonical shared-state worker admission", () => {
         expiresAtMs: 20000,
       };
       let incoming: unknown;
-      const failure = await runOStateWorkerOperation(current, (scope) =>
+      const failure = await runAurotroneStateWorkerOperation(current, (scope) =>
         scope
           .execute({ type: "nativeHookRelay.write", input: { record, updatedAtMs: 1 } })
           .catch((error: unknown) => {
@@ -206,11 +206,11 @@ describe("canonical shared-state worker admission", () => {
       const captured = context();
       const databasePath = captured.admission.databasePath;
       if (operation === "repair") {
-        const database = openOStateDatabase(databaseOptions(captured));
+        const database = openAurotroneStateDatabase(databaseOptions(captured));
         database.db.exec("DROP INDEX idx_subagent_runs_child_session_key");
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
-      const admission = captureOStateWorkerContext(databaseOptions(captured));
+      const admission = captureAurotroneStateWorkerContext(databaseOptions(captured));
       const gateway = acquireGatewayStateOwner({
         databasePath,
         payload: {
@@ -229,10 +229,10 @@ describe("canonical shared-state worker admission", () => {
         expect(admission.admission.identity.key).toMatch(/^file:/);
       } finally {
         mainSql.restore();
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         gateway.release();
       }
-      const reopened = openOStateDatabase(databaseOptions(captured));
+      const reopened = openAurotroneStateDatabase(databaseOptions(captured));
       expect(
         reopened.db
           .prepare("SELECT name FROM sqlite_schema WHERE name = ?")
@@ -244,9 +244,9 @@ describe("canonical shared-state worker admission", () => {
   it("keeps writer inspection and the first Web Push operation in the same actor", async () => {
     const captured = context();
     await seedMetadata(captured);
-    const reopened = captureOStateWorkerContext(databaseOptions(captured));
+    const reopened = captureAurotroneStateWorkerContext(databaseOptions(captured));
     const messages = vi.spyOn(Worker.prototype, "postMessage");
-    await runOStateWorkerOperation(
+    await runAurotroneStateWorkerOperation(
       reopened,
       async (scope) => {
         expect(await scope.execute(readBindingApprovals)).toEqual([]);
@@ -265,7 +265,7 @@ describe("canonical shared-state worker admission", () => {
       },
       { existingOnly: true },
     );
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     messages.mockRestore();
   });
 
@@ -273,7 +273,7 @@ describe("canonical shared-state worker admission", () => {
     const captured = context();
     const inspect = vi.fn(async () => "inspected");
     expect(
-      await runOStateWorkerOperation(captured, inspect, { existingOnly: true }),
+      await runAurotroneStateWorkerOperation(captured, inspect, { existingOnly: true }),
     ).toBeUndefined();
     expect(inspect).not.toHaveBeenCalled();
     expect(existsSync(captured.admission.databasePath)).toBe(false);
@@ -285,7 +285,7 @@ describe("canonical shared-state worker admission", () => {
       const seeded = context();
       const databasePath = seeded.admission.databasePath;
       await seedMetadata(seeded);
-      const captured = captureOStateWorkerContext(databaseOptions(seeded));
+      const captured = captureAurotroneStateWorkerContext(databaseOptions(seeded));
       await inspectProvenance(captured);
       const before = statSync(databasePath, { bigint: true });
       execFileSync("/usr/bin/SetFile", ["-d", "01/02/2000 03:04:05", databasePath]);
@@ -294,10 +294,10 @@ describe("canonical shared-state worker admission", () => {
       expect(after.birthtimeNs).not.toBe(before.birthtimeNs);
       const input = healthInput("changed-birthtime", "metadata-change");
       await expect(
-        executeOStateWorker(captured, { type: "config.health.patch", input }),
+        executeAurotroneStateWorker(captured, { type: "config.health.patch", input }),
       ).resolves.toBe(true);
-      await closeOStateDatabaseAsync();
-      const database = openOStateDatabase(databaseOptions(seeded));
+      await closeAurotroneStateDatabaseAsync();
+      const database = openAurotroneStateDatabase(databaseOptions(seeded));
       const row = database.db
         .prepare(
           "SELECT last_observed_suspicious_signature FROM config_health_entries WHERE config_path = ?",
@@ -313,10 +313,10 @@ describe("canonical shared-state worker admission", () => {
       const original = context();
       const originalPath = original.admission.databasePath;
       await seedMetadata(original);
-      const aliasPath = path.join(dirs.make("o-worker-warm-alias-"), "state.sqlite");
+      const aliasPath = path.join(dirs.make("aurotrone-worker-warm-alias-"), "state.sqlite");
       linkSync(originalPath, aliasPath);
-      const opening = captureOStateWorkerContext(databaseOptions(original));
-      const alias = captureOStateWorkerContext({
+      const opening = captureAurotroneStateWorkerContext(databaseOptions(original));
+      const alias = captureAurotroneStateWorkerContext({
         path: aliasPath,
         env: original.environment,
       });
@@ -324,12 +324,12 @@ describe("canonical shared-state worker admission", () => {
       await inspectProvenance(alias);
       renameSync(
         path.dirname(originalPath),
-        path.join(dirs.make("o-worker-moved-"), "state"),
+        path.join(dirs.make("aurotrone-worker-moved-"), "state"),
       );
       const input = healthInput("warm-alias", "warm-alias");
       if (operation === "audit") {
         expect(
-          await executeOStateWorker(alias, {
+          await executeAurotroneStateWorker(alias, {
             type: "audit.writer.prune",
             input: undefined,
           }),
@@ -338,7 +338,7 @@ describe("canonical shared-state worker admission", () => {
         );
       } else {
         await expect(
-          executeOStateWorker(
+          executeAurotroneStateWorker(
             alias,
             operation === "config health"
               ? { type: "config.health.patch", input }
@@ -350,8 +350,8 @@ describe("canonical shared-state worker admission", () => {
         ).rejects.toThrow();
       }
       expect(existsSync(originalPath)).toBe(false);
-      await closeOStateDatabaseAsync();
-      const database = openOStateDatabase({ path: aliasPath, env: original.environment });
+      await closeAurotroneStateDatabaseAsync();
+      const database = openAurotroneStateDatabase({ path: aliasPath, env: original.environment });
       expect(
         database.db
           .prepare("SELECT count(*) AS count FROM config_health_entries WHERE config_path = ?")
@@ -379,39 +379,39 @@ describe("canonical shared-state worker admission", () => {
       await seedMetadata(seeded, value);
       const healthyActor =
         ownership === "active opening alias" || ownership === "active secondary alias";
-      const originalMaintenance = createODatabaseMaintenanceScope();
+      const originalMaintenance = createAurotroneDatabaseMaintenanceScope();
       const relocatedMaintenance =
         ownership === "same scope" || ownership === "active secondary alias"
           ? originalMaintenance
-          : createODatabaseMaintenanceScope();
+          : createAurotroneDatabaseMaintenanceScope();
       const aliasMaintenance = healthyActor
-        ? createODatabaseMaintenanceScope()
+        ? createAurotroneDatabaseMaintenanceScope()
         : relocatedMaintenance;
       try {
         const original = originalMaintenance.run(() =>
-          captureOStateWorkerContext(databaseOptions(seeded)),
+          captureAurotroneStateWorkerContext(databaseOptions(seeded)),
         );
-        let survivingAlias: ReturnType<typeof captureOStateWorkerContext> | undefined;
+        let survivingAlias: ReturnType<typeof captureAurotroneStateWorkerContext> | undefined;
         if (
           ownership === "surviving alias" ||
           ownership === "retired opening scope" ||
           ownership === "active retained alias" ||
           healthyActor
         ) {
-          const aliasPath = path.join(dirs.make("o-worker-live-alias-"), "state.sqlite");
+          const aliasPath = path.join(dirs.make("aurotrone-worker-live-alias-"), "state.sqlite");
           linkSync(originalPath, aliasPath);
           survivingAlias = aliasMaintenance.run(() =>
-            captureOStateWorkerContext({ path: aliasPath, env: seeded.environment }),
+            captureAurotroneStateWorkerContext({ path: aliasPath, env: seeded.environment }),
           );
           if (healthyActor) {
             expect(await inspectProvenance(survivingAlias)).toEqual([]);
           }
         }
         const relocate = () => {
-          const relocatedRoot = dirs.make("o-worker-relocated-");
+          const relocatedRoot = dirs.make("aurotrone-worker-relocated-");
           renameSync(path.dirname(originalPath), path.join(relocatedRoot, "state"));
           const relocated = relocatedMaintenance.run(() =>
-            captureOStateWorkerContext({
+            captureAurotroneStateWorkerContext({
               env: { AUROTRONE_STATE_DIR: relocatedRoot },
             }),
           );
@@ -420,12 +420,12 @@ describe("canonical shared-state worker admission", () => {
           return relocated;
         };
         const input = healthInput("relocated-state", "current-database");
-        const write = async (relocated: ReturnType<typeof captureOStateWorkerContext>) => {
+        const write = async (relocated: ReturnType<typeof captureAurotroneStateWorkerContext>) => {
           expect(
-            await executeOStateWorker(relocated, { type: "config.health.patch", input }),
+            await executeAurotroneStateWorker(relocated, { type: "config.health.patch", input }),
           ).toBe(true);
         };
-        const relocatedDuringCallback = await runOStateWorkerOperation(
+        const relocatedDuringCallback = await runAurotroneStateWorkerOperation(
           original,
           async (scope) => {
             expect(await scope.execute(readProvenance)).toEqual([]);
@@ -447,7 +447,7 @@ describe("canonical shared-state worker admission", () => {
           { existingOnly: true },
         );
         let relocatedDuringAliasCallback:
-          | ReturnType<typeof captureOStateWorkerContext>
+          | ReturnType<typeof captureAurotroneStateWorkerContext>
           | undefined;
         if (
           (ownership === "retired opening scope" || ownership === "active retained alias") &&
@@ -456,7 +456,7 @@ describe("canonical shared-state worker admission", () => {
           await inspectProvenance(survivingAlias);
           await originalMaintenance.close();
           if (ownership === "active retained alias") {
-            relocatedDuringAliasCallback = await runOStateWorkerOperation(
+            relocatedDuringAliasCallback = await runAurotroneStateWorkerOperation(
               survivingAlias,
               async (scope) => {
                 const relocated = relocate();
@@ -471,7 +471,7 @@ describe("canonical shared-state worker admission", () => {
           }
         }
         if (ownership === "active opening alias" && survivingAlias) {
-          relocatedDuringAliasCallback = await runOStateWorkerOperation(
+          relocatedDuringAliasCallback = await runAurotroneStateWorkerOperation(
             survivingAlias,
             async () => {
               const relocated = relocate();
@@ -488,14 +488,14 @@ describe("canonical shared-state worker admission", () => {
           expect(original.admission.assertCurrent).toThrow(/read admission changed/);
         }
         if (!healthyActor) {
-          await closeOStateDatabaseAsync();
+          await closeAurotroneStateDatabaseAsync();
           const current = relocatedMaintenance.run(() =>
-            captureOStateWorkerContext(databaseOptions(relocated)),
+            captureAurotroneStateWorkerContext(databaseOptions(relocated)),
           );
           await write(current);
         }
-        await closeOStateDatabaseAsync();
-        const database = openOStateDatabase(databaseOptions(relocated));
+        await closeAurotroneStateDatabaseAsync();
+        const database = openAurotroneStateDatabase(databaseOptions(relocated));
         expect(
           database.db
             .prepare(
@@ -527,15 +527,15 @@ describe("canonical shared-state worker admission", () => {
       if (phase === "execute") {
         await readApprovals(captured);
       }
-      claimOStateOwnership("synthetic-manager", {
+      claimAurotroneStateOwnership("synthetic-manager", {
         path: captured.admission.databasePath,
         env: { ...captured.environment, AUROTRONE_SUPERVISOR_MODE: "external" },
       });
       if (phase === "open") {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
-      const reopened = captureOStateWorkerContext(databaseOptions(captured));
-      await expect(readApprovals(reopened)).rejects.toBeInstanceOf(OStateOwnershipError);
+      const reopened = captureAurotroneStateWorkerContext(databaseOptions(captured));
+      await expect(readApprovals(reopened)).rejects.toBeInstanceOf(AurotroneStateOwnershipError);
     },
   );
 
@@ -569,7 +569,7 @@ function createRun(runId: string): SubagentRunRecord {
 }
 
 it("commits captured registry rows without host SQL", async () => {
-  await withEnvAsync({ AUROTRONE_STATE_DIR: dirs.make("o-registry-worker-") }, async () => {
+  await withEnvAsync({ AUROTRONE_STATE_DIR: dirs.make("aurotrone-registry-worker-") }, async () => {
     const retained = createRun("retained");
     const removed = createRun("removed");
     saveSubagentRegistryToSqlite(
@@ -594,13 +594,13 @@ it("commits captured registry rows without host SQL", async () => {
       terminalReply,
     };
     const expected = [queued, terminal].map(bindSubagentRunRecord);
-    const capturedContext = captureOStateWorkerContext();
+    const capturedContext = captureAurotroneStateWorkerContext();
     const runs = new Map([[removed.runId, removed]]);
     const captured = createDeferredCore();
     const release = createDeferredCore();
-    const runWorker = stateWorker.runOStateWorkerOperation;
+    const runWorker = stateWorker.runAurotroneStateWorkerOperation;
     const transport = vi
-      .spyOn(stateWorker, "runOStateWorkerOperation")
+      .spyOn(stateWorker, "runAurotroneStateWorkerOperation")
       .mockImplementation((writeContext, operation, options) =>
         runWorker(
           writeContext,
@@ -651,7 +651,7 @@ it("commits captured registry rows without host SQL", async () => {
       await write.catch(() => {});
       sql.restore();
       transport.mockRestore();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
     const stored = loadSubagentRegistryFromSqlite();
     expect([...stored.keys()].toSorted()).toEqual(["private-terminal", "queued", "retained"]);
@@ -661,7 +661,7 @@ it("commits captured registry rows without host SQL", async () => {
       completion: queued.completion,
       delivery: queued.delivery,
     });
-    const database = openOStateDatabase(databaseOptions(capturedContext));
+    const database = openAurotroneStateDatabase(databaseOptions(capturedContext));
     for (const row of expected) {
       expect(
         database.db.prepare("SELECT * FROM subagent_runs WHERE run_id = ?").get(row.run_id),
@@ -675,7 +675,7 @@ it("commits captured registry rows without host SQL", async () => {
       expect(() => calibration.expectIdle()).toThrow();
     } finally {
       calibration.restore();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   });
 });

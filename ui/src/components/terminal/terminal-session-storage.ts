@@ -2,8 +2,8 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { CatalogSessionKey } from "../../lib/sessions/catalog-key.ts";
 import type { TerminalPanelAction } from "./terminal-panel-session-types.ts";
 
-const TERMINAL_SESSIONS_KEY = "o.terminal.sessions.v1";
-const TERMINAL_ACTIONS_KEY = "o.terminal.actions.v1";
+const TERMINAL_SESSIONS_KEY = "aurotrone.terminal.sessions.v1";
+const TERMINAL_ACTIONS_KEY = "aurotrone.terminal.actions.v1";
 
 function nonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.length > 0;

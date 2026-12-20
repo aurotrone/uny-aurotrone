@@ -34,7 +34,7 @@ export function useDotEnvFixture() {
   });
   beforeEach(async () => {
     snapshot = captureFullEnv();
-    fixture.base = dirs.make("o-dotenv-test-");
+    fixture.base = dirs.make("aurotrone-dotenv-test-");
     fixture.cwdDir = path.join(fixture.base, "cwd");
     fixture.stateDir = path.join(fixture.base, "state");
     setTestEnvValue("AUROTRONE_STATE_DIR", fixture.stateDir);

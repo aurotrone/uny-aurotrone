@@ -102,7 +102,7 @@ describe("login gate failure recovery", () => {
 
   it("drags only the empty native background and preserves login recovery controls", async () => {
     const postMessage = vi.fn();
-    vi.stubGlobal("webkit", { messageHandlers: { oWindowDrag: { postMessage } } });
+    vi.stubGlobal("webkit", { messageHandlers: { aurotroneWindowDrag: { postMessage } } });
     const element = await mountFailure("unauthorized", Codes.AUTH_TOKEN_MISSING);
     const onOpenGatewaySettings = vi.fn();
     element.props = { ...element.props, onOpenGatewaySettings };
@@ -177,7 +177,7 @@ describe("login gate failure recovery", () => {
       "If you’re authorized to administer this Gateway and it accepts a shared token or password, open Change, enter it in Gateway secret, and choose Connect.",
     ]);
     expect(part(element, "failure-docs").getAttribute("href")).toBe(
-      "https://docs.o.ai/gateway/operator-scopes",
+      "https://docs.aurotrone.ai/gateway/operator-scopes",
     );
   });
 
@@ -198,7 +198,7 @@ describe("login gate failure recovery", () => {
     expect(failure.querySelectorAll(".login-gate__failure-steps code")).toHaveLength(0);
     expect(steps).toContain("Open Aurotrone through the sign-in proxy");
     expect(part(failure, "failure-docs").getAttribute("href")).toBe(
-      "https://docs.o.ai/gateway/trusted-proxy-auth",
+      "https://docs.aurotrone.ai/gateway/trusted-proxy-auth",
     );
     const details = failure.querySelector<HTMLDetailsElement>(".login-gate__failure-detail");
     expect(details?.open).toBe(false);
@@ -238,9 +238,9 @@ describe("login gate failure recovery", () => {
     expect(details?.textContent).toContain("users.setRole");
     expectText(failure, "failure-steps").not.toMatch(/users.list|users.setRole/u);
     expect(part(failure, "failure-docs").getAttribute("href")).toBe(
-      "https://docs.o.ai/gateway/operator-scopes#named-operator-roles",
+      "https://docs.aurotrone.ai/gateway/operator-scopes#named-operator-roles",
     );
-    expect(failure.textContent).not.toMatch(/o gateway run|Gateway connection failed/u);
+    expect(failure.textContent).not.toMatch(/aurotrone gateway run|Gateway connection failed/u);
     expectText(failure, "failure-steps").toContain(
       "Sign in with a different account, or choose Connect after an admin grants access.",
     );
@@ -337,7 +337,7 @@ describe("login gate failure recovery", () => {
     refresh?.click();
     await vi.waitFor(() => expect(replace).toHaveBeenCalledOnce());
     expect(replace).toHaveBeenCalledWith(
-      expect.stringMatching(/^https:\/\/gateway\.example\/chat\?o_mount_recovery=\d+$/),
+      expect.stringMatching(/^https:\/\/gateway\.example\/chat\?aurotrone_mount_recovery=\d+$/),
     );
   });
 
@@ -414,7 +414,7 @@ describe("login gate failure recovery", () => {
       step.textContent?.includes("aurotrone dashboard"),
     );
     expect(handoff?.textContent).toBe(
-      "If you manage this Gateway and intend to give this browser admin access, run aurotrone dashboard on the computer running O. Open the one-time link in this browser.",
+      "If you manage this Gateway and intend to give this browser admin access, run aurotrone dashboard on the computer running Aurotrone. Open the one-time link in this browser.",
     );
   });
 
@@ -424,7 +424,7 @@ describe("login gate failure recovery", () => {
       approvedRoles: ["operator"],
       title: "Approve this browser again",
       summary:
-        "This browser’s operator access to 127.0.0.1:18789 isn’t active. The request doesn’t add access. Have someone with device approval access approve it on the computer running O.",
+        "This browser’s operator access to 127.0.0.1:18789 isn’t active. The request doesn’t add access. Have someone with device approval access approve it on the computer running Aurotrone.",
     },
     {
       requested: ["operator.read", "operator.admin"],
@@ -525,9 +525,9 @@ describe("login gate failure recovery", () => {
     expect(
       Array.from(part(element, "failure-steps").querySelectorAll("li"), (step) => step.textContent),
     ).toEqual([
-      "If you manage the Gateway, run aurotrone status on the computer running O. If you normally run the Gateway in a terminal and it’s stopped, start it with aurotrone gateway run.",
+      "If you manage the Gateway, run aurotrone status on the computer running Aurotrone. If you normally run the Gateway in a terminal and it’s stopped, start it with aurotrone gateway run.",
       "If you reach this Gateway over HTTPS, including through Tailscale Serve, use its wss:// address in Gateway URL.",
-      "If you manage the Gateway, run aurotrone dashboard --no-open on the computer running O. On success, it prints the local Control UI address and tries to copy a one-time pairing link.",
+      "If you manage the Gateway, run aurotrone dashboard --no-open on the computer running Aurotrone. On success, it prints the local Control UI address and tries to copy a one-time pairing link.",
     ]);
 
     expect(

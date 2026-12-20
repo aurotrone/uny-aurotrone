@@ -12,7 +12,7 @@ type LegacyAttributes<T extends HTMLElement> = JSX.HTMLAttributes<T> & JSX.Prope
 type DockElementAttributes = JSX.HTMLAttributes<HTMLElement> & {
   [key: `prop:${string}`]: unknown;
 };
-type Tooltip = HTMLElementTagNameMap["o-tooltip"];
+type Tooltip = HTMLElementTagNameMap["aurotrone-tooltip"];
 
 export type ElementProperties<T> = { [Key in keyof T as `prop:${string & Key}`]?: T[Key] };
 type ChatCiProperties = {
@@ -36,89 +36,89 @@ type PluginViewProperties = {
 declare module "@solidjs/web" {
   namespace JSX {
     interface EventHandlersElement<T> {
-      "onAurotrone-composer-dismiss-invocations"?: EventHandlerUnion<T, CustomEvent>;
+      "onOpenauro-composer-dismiss-invocations"?: EventHandlerUnion<T, CustomEvent>;
     }
     interface ExplicitProperties {
       messageActions: MessageActionDetails | null | undefined;
     }
     interface IntrinsicElements {
-      "o-activity-page": HTMLAttributes<HTMLElement>;
-      "o-cron-scratch-editor": HTMLAttributes<HTMLElement>;
-      "o-ip-location": HTMLAttributes<HTMLElement>;
-      "o-home-session": HTMLAttributes<HTMLElement>;
-      "o-session-owner-chip": HTMLAttributes<HTMLElement> & {
+      "aurotrone-activity-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-cron-scratch-editor": HTMLAttributes<HTMLElement>;
+      "aurotrone-ip-location": HTMLAttributes<HTMLElement>;
+      "aurotrone-home-session": HTMLAttributes<HTMLElement>;
+      "aurotrone-session-owner-chip": HTMLAttributes<HTMLElement> & {
         size?: "row" | "header";
         attribution?: "created" | "owned" | "archived";
       };
-      "o-elapsed-time": HTMLAttributes<HTMLElement>;
-      "o-chat-tool-output": HTMLAttributes<HTMLElement>;
-      "o-chat-sent-comments": HTMLAttributes<HTMLElement>;
-      "o-chat-sources": HTMLAttributes<HTMLElement>;
-      "o-chat-summary-automations": HTMLAttributes<HTMLElement>;
-      "o-chat-details-progress": HTMLAttributes<HTMLElement>;
-      "o-microphone-activity": HTMLAttributes<HTMLElement>;
-      "o-chat-tool-content": HTMLAttributes<HTMLElement>;
-      "o-chat-tool-raw": HTMLAttributes<HTMLElement>;
-      "o-chat-tool-outcome": HTMLAttributes<HTMLElement>;
-      "o-chat-tool-card": HTMLAttributes<HTMLElement>;
-      "o-chat-tool-icon": HTMLAttributes<HTMLElement>;
-      "o-chat-tool-reviews": HTMLAttributes<HTMLElement>;
-      "o-chat-tool-review-outcome": HTMLAttributes<HTMLElement>;
-      "o-custodian-setup-card": HTMLAttributes<HTMLElement>;
-      "o-agent-memory-panel": HTMLAttributes<HTMLElement>;
-      "o-chat-ci-details": HTMLAttributes<HTMLElement> &
+      "aurotrone-elapsed-time": HTMLAttributes<HTMLElement>;
+      "aurotrone-chat-tool-output": HTMLAttributes<HTMLElement>;
+      "aurotrone-chat-sent-comments": HTMLAttributes<HTMLElement>;
+      "aurotrone-chat-sources": HTMLAttributes<HTMLElement>;
+      "aurotrone-chat-summary-automations": HTMLAttributes<HTMLElement>;
+      "aurotrone-chat-details-progress": HTMLAttributes<HTMLElement>;
+      "aurotrone-microphone-activity": HTMLAttributes<HTMLElement>;
+      "aurotrone-chat-tool-content": HTMLAttributes<HTMLElement>;
+      "aurotrone-chat-tool-raw": HTMLAttributes<HTMLElement>;
+      "aurotrone-chat-tool-outcome": HTMLAttributes<HTMLElement>;
+      "aurotrone-chat-tool-card": HTMLAttributes<HTMLElement>;
+      "aurotrone-chat-tool-icon": HTMLAttributes<HTMLElement>;
+      "aurotrone-chat-tool-reviews": HTMLAttributes<HTMLElement>;
+      "aurotrone-chat-tool-review-outcome": HTMLAttributes<HTMLElement>;
+      "aurotrone-custodian-setup-card": HTMLAttributes<HTMLElement>;
+      "aurotrone-agent-memory-panel": HTMLAttributes<HTMLElement>;
+      "aurotrone-chat-ci-details": HTMLAttributes<HTMLElement> &
         ElementProperties<ChatCiProperties & { menuControls?: boolean }>;
-      "o-chat-ci-automation": HTMLAttributes<HTMLElement> &
+      "aurotrone-chat-ci-automation": HTMLAttributes<HTMLElement> &
         ElementProperties<ChatCiProperties & { sessionId: string; menuPresentation?: boolean }>;
-      "o-panel-empty-state": HTMLAttributes<HTMLElement>;
-      "o-panel-loading-skeleton": HTMLAttributes<HTMLElement> & {
+      "aurotrone-panel-empty-state": HTMLAttributes<HTMLElement>;
+      "aurotrone-panel-loading-skeleton": HTMLAttributes<HTMLElement> & {
         compact?: string;
         overlay?: string;
       };
-      "o-terminal-panel": DockElementAttributes & { fullscreen?: boolean };
-      "o-browser-panel": DockElementAttributes;
-      "o-link-reader-panel": DockElementAttributes;
-      "o-appearance-background": HTMLAttributes<HTMLElement>;
-      "o-config-page": HTMLAttributes<HTMLElement>;
-      "o-sidebar-update-card": HTMLAttributes<HTMLElement>;
-      "o-native-chrome-setup": HTMLAttributes<HTMLElement>;
-      "o-theme-brand-icon": HTMLAttributes<HTMLElement>;
-      "o-mcp-app-context-strip": HTMLAttributes<HTMLElement>;
-      "o-mcp-app-panel": HTMLAttributes<HTMLElement>;
-      "o-meeting-capture-settings": HTMLAttributes<HTMLElement>;
-      "o-session-storage-settings": HTMLAttributes<HTMLElement>;
-      "o-talk-settings": HTMLAttributes<HTMLElement>;
-      "o-memory-settings": HTMLAttributes<HTMLElement>;
-      "o-memory-memories": HTMLAttributes<HTMLElement>;
-      "o-modal-actions": HTMLAttributes<HTMLElement>;
-      "o-templates-explore": HTMLAttributes<HTMLElement> & {
+      "aurotrone-terminal-panel": DockElementAttributes & { fullscreen?: boolean };
+      "aurotrone-browser-panel": DockElementAttributes;
+      "aurotrone-link-reader-panel": DockElementAttributes;
+      "aurotrone-appearance-background": HTMLAttributes<HTMLElement>;
+      "aurotrone-config-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-sidebar-update-card": HTMLAttributes<HTMLElement>;
+      "aurotrone-native-chrome-setup": HTMLAttributes<HTMLElement>;
+      "aurotrone-theme-brand-icon": HTMLAttributes<HTMLElement>;
+      "aurotrone-mcp-app-context-strip": HTMLAttributes<HTMLElement>;
+      "aurotrone-mcp-app-panel": HTMLAttributes<HTMLElement>;
+      "aurotrone-meeting-capture-settings": HTMLAttributes<HTMLElement>;
+      "aurotrone-session-storage-settings": HTMLAttributes<HTMLElement>;
+      "aurotrone-talk-settings": HTMLAttributes<HTMLElement>;
+      "aurotrone-memory-settings": HTMLAttributes<HTMLElement>;
+      "aurotrone-memory-memories": HTMLAttributes<HTMLElement>;
+      "aurotrone-modal-actions": HTMLAttributes<HTMLElement>;
+      "aurotrone-templates-explore": HTMLAttributes<HTMLElement> & {
         "prop:onSelect"?: (
           entry: import("../pages/agents-home/templates-catalog-client.ts").TemplateCatalogEntry,
         ) => void;
       };
-      "o-templates-catalog-dialog": HTMLAttributes<HTMLElement>;
-      "o-github-identity": HTMLAttributes<HTMLElement>;
-      "o-chat-permission-card": HTMLAttributes<HTMLElement>;
-      "o-chat-run-failure-notice": HTMLAttributes<HTMLElement>;
-      "o-chat-retry-status": HTMLAttributes<HTMLElement>;
-      "o-session-diff-menu": HTMLAttributes<HTMLElement>;
-      "o-mcp-servers-card": HTMLAttributes<HTMLElement>;
-      "o-mcp-app-catalog": HTMLAttributes<HTMLElement> & { surface?: string };
-      "o-update-run-view": HTMLAttributes<HTMLElement>;
-      "o-plugins-page": HTMLAttributes<HTMLElement>;
-      "o-dashboards-page": HTMLAttributes<HTMLElement>;
-      "o-lobster-pet": HTMLAttributes<HTMLElement> & ElementProperties<LobsterPetProps>;
-      "o-select-picker": HTMLAttributes<HTMLElementTagNameMap["o-select-picker"]> & {
+      "aurotrone-templates-catalog-dialog": HTMLAttributes<HTMLElement>;
+      "aurotrone-github-identity": HTMLAttributes<HTMLElement>;
+      "aurotrone-chat-permission-card": HTMLAttributes<HTMLElement>;
+      "aurotrone-chat-run-failure-notice": HTMLAttributes<HTMLElement>;
+      "aurotrone-chat-retry-status": HTMLAttributes<HTMLElement>;
+      "aurotrone-session-diff-menu": HTMLAttributes<HTMLElement>;
+      "aurotrone-mcp-servers-card": HTMLAttributes<HTMLElement>;
+      "aurotrone-mcp-app-catalog": HTMLAttributes<HTMLElement> & { surface?: string };
+      "aurotrone-update-run-view": HTMLAttributes<HTMLElement>;
+      "aurotrone-plugins-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-dashboards-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-lobster-pet": HTMLAttributes<HTMLElement> & ElementProperties<LobsterPetProps>;
+      "aurotrone-select-picker": HTMLAttributes<HTMLElementTagNameMap["aurotrone-select-picker"]> & {
         "prop:params": unknown;
       };
-      "o-plugin-view": HTMLAttributes<HTMLElement> &
+      "aurotrone-plugin-view": HTMLAttributes<HTMLElement> &
         PluginViewProperties & {
           "prop:defaultView": unknown;
           "prop:replacementCompanion"?: unknown;
           "prop:presented": boolean;
         };
-      "o-message-reaction-picker": HTMLAttributes<HTMLElement>;
-      "o-chat-aurohub-card": HTMLAttributes<HTMLElement> & {
+      "aurotrone-message-reaction-picker": HTMLAttributes<HTMLElement>;
+      "aurotrone-chat-aurohub-card": HTMLAttributes<HTMLElement> & {
         "prop:recommendation"?: AuroHubRecommendation;
         "prop:agentId"?: string;
       };
@@ -133,7 +133,7 @@ declare module "@solidjs/web" {
         onResize: (event: CustomEvent<{ splitRatio: number }>) => void;
         "onResize-end"?: () => void;
       };
-      "o-tooltip": HTMLAttributes<Tooltip> & {
+      "aurotrone-tooltip": HTMLAttributes<Tooltip> & {
         "prop:content"?: Tooltip["content"];
         "prop:describe"?: Tooltip["describe"];
         "prop:descriptionTarget"?: Tooltip["descriptionTarget"];
@@ -152,12 +152,12 @@ declare module "@solidjs/web" {
         "open-on-click"?: boolean;
         "auto-size"?: boolean;
       };
-      "o-viewer-facepile": HTMLAttributes<
-        HTMLElementTagNameMap["o-viewer-facepile"]
+      "aurotrone-viewer-facepile": HTMLAttributes<
+        HTMLElementTagNameMap["aurotrone-viewer-facepile"]
       > &
         ElementProperties<
           Pick<
-            HTMLElementTagNameMap["o-viewer-facepile"],
+            HTMLElementTagNameMap["aurotrone-viewer-facepile"],
             | "staticParticipants"
             | "staticUsers"
             | "presencePayload"
@@ -171,19 +171,19 @@ declare module "@solidjs/web" {
             | "personActivity"
           >
         > & { variant?: "session" };
-      "o-viewer-avatar": HTMLAttributes<HTMLElementTagNameMap["o-viewer-avatar"]> &
+      "aurotrone-viewer-avatar": HTMLAttributes<HTMLElementTagNameMap["aurotrone-viewer-avatar"]> &
         ElementProperties<
           Pick<
-            HTMLElementTagNameMap["o-viewer-avatar"],
+            HTMLElementTagNameMap["aurotrone-viewer-avatar"],
             "identity" | "user" | "markAsViewer"
           >
-        > & { variant?: HTMLElementTagNameMap["o-viewer-avatar"]["variant"] };
-      "o-link-reader-hovercard-provider": HTMLAttributes<
-        HTMLElementTagNameMap["o-link-reader-hovercard-provider"]
+        > & { variant?: HTMLElementTagNameMap["aurotrone-viewer-avatar"]["variant"] };
+      "aurotrone-link-reader-hovercard-provider": HTMLAttributes<
+        HTMLElementTagNameMap["aurotrone-link-reader-hovercard-provider"]
       > &
         ElementProperties<
           Pick<
-            HTMLElementTagNameMap["o-link-reader-hovercard-provider"],
+            HTMLElementTagNameMap["aurotrone-link-reader-hovercard-provider"],
             | "client"
             | "readers"
             | "agentId"
@@ -193,17 +193,17 @@ declare module "@solidjs/web" {
             | "claimedReaders"
           >
         >;
-      "o-chat-pdf-preview": HTMLAttributes<HTMLElement>;
-      "o-chat-skill-learned-notice": HTMLAttributes<HTMLElement>;
-      "o-agent-row-chip": HTMLAttributes<HTMLElement> & {
+      "aurotrone-chat-pdf-preview": HTMLAttributes<HTMLElement>;
+      "aurotrone-chat-skill-learned-notice": HTMLAttributes<HTMLElement>;
+      "aurotrone-agent-row-chip": HTMLAttributes<HTMLElement> & {
         "prop:agentId"?: string;
       };
-      "o-systems-page": HTMLAttributes<HTMLElement>;
-      "o-systems-sidebar": HTMLAttributes<
-        HTMLElementTagNameMap["o-systems-sidebar"]
+      "aurotrone-systems-page": HTMLAttributes<HTMLElement>;
+      "aurotrone-systems-sidebar": HTMLAttributes<
+        HTMLElementTagNameMap["aurotrone-systems-sidebar"]
       > &
-        ElementProperties<Pick<HTMLElementTagNameMap["o-systems-sidebar"], "controller">>;
-      "o-mascot": LegacyAttributes<HTMLElement> & {
+        ElementProperties<Pick<HTMLElementTagNameMap["aurotrone-systems-sidebar"], "controller">>;
+      "aurotrone-mascot": LegacyAttributes<HTMLElement> & {
         mood?: MascotMood;
         "prop:size"?: number;
       };

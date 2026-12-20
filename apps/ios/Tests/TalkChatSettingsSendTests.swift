@@ -1,6 +1,6 @@
 import Foundation
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -218,7 +218,7 @@ struct TalkChatSettingsSendTests {
     {
         let complete: [String: Any] = [
             "role": "assistant", "stopReason": "stop",
-            "__o": ["id": "reply-message", "runId": runId],
+            "__aurotrone": ["id": "reply-message", "runId": runId],
             "content": [["type": "text", "text": "The complete answer."]],
         ]
         if read > 1 { return [complete] }
@@ -226,7 +226,7 @@ struct TalkChatSettingsSendTests {
         if scenario != .missingPreviewID { metadata["id"] = "reply-message" }
         if scenario != .legacyTopLevelRun { metadata["runId"] = runId }
         var preview: [String: Any] = [
-            "role": "assistant", "stopReason": "stop", "__o": metadata,
+            "role": "assistant", "stopReason": "stop", "__aurotrone": metadata,
             "content": [["type": "text", "text": "Short preview"]],
         ]
         if scenario == .legacyTopLevelRun { preview["runId"] = runId }
@@ -247,7 +247,7 @@ struct TalkChatSettingsSendTests {
         if scenario == .stillTruncated { metadata["truncated"] = true }
         let valid = scenario == .complete || scenario == .legacyTopLevelRun || scenario == .stopWhileLoading
         var message: [String: Any] = [
-            "role": "assistant", "stopReason": "stop", "__o": metadata,
+            "role": "assistant", "stopReason": "stop", "__aurotrone": metadata,
             "content": [
                 ["type": "thinking", "text": "Private reasoning"],
                 ["type": "text", "text": valid ? "The complete answer." : "Unverified answer"],
@@ -263,8 +263,8 @@ struct TalkChatSettingsSendTests {
         read: Int) -> [[String: Any]]
     {
         let ownership: [String: Any] = switch identity {
-        case .metadataRun: ["__o": ["runId": runId, "idempotencyKey": "message-key"]]
-        case .metadataKey: ["__o": ["idempotencyKey": runId]]
+        case .metadataRun: ["__aurotrone": ["runId": runId, "idempotencyKey": "message-key"]]
+        case .metadataKey: ["__aurotrone": ["idempotencyKey": runId]]
         case .topLevelRun: ["runId": runId]
         case .topLevelKey: ["idempotencyKey": runId]
         }
@@ -300,7 +300,7 @@ struct TalkChatSettingsSendTests {
             unresolved,
             [
                 "role": "assistant", "idempotencyKey": runId,
-                "__o": ["runId": "unrelated-run"],
+                "__aurotrone": ["runId": "unrelated-run"],
                 "content": [["type": "text", "text": "Unrelated answer"]],
             ],
         ]

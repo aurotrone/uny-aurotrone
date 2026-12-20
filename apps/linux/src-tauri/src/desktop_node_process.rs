@@ -366,7 +366,7 @@ mod tests {
     #[test]
     fn a_noisy_cli_probe_is_cancelled_and_joined_when_its_preparation_is_superseded() {
         let root =
-            std::env::temp_dir().join(format!("o-desktop-probe-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("aurotrone-desktop-probe-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir(&root).unwrap();
         let marker = root.join("ready");
         let mut command = Command::new("/bin/sh");

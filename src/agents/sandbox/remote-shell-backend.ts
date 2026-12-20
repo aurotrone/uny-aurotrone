@@ -216,7 +216,7 @@ class RemoteShellSandboxBackendImpl {
           "/bin/sh",
           "-c",
           'umask 077; mkdir -- "$1"',
-          "o-sandbox-stage",
+          "aurotrone-sandbox-stage",
           candidate,
         ]),
       });
@@ -374,7 +374,7 @@ class RemoteShellSandboxBackendImpl {
         "/bin/sh",
         "-c",
         `${ENSURE_REMOTE_REAL_DIRECTORY_SCRIPT}\nfind "$1" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +`,
-        "o-sandbox-clear",
+        "aurotrone-sandbox-clear",
         remoteDir,
         this.params.runtimePaths.runtimeRootDir,
       ]),
@@ -399,7 +399,7 @@ class RemoteShellSandboxBackendImpl {
           "/bin/sh",
           "-c",
           params.script,
-          "o-sandbox-fs",
+          "aurotrone-sandbox-fs",
           ...(params.args ?? []),
         ]),
         stdin: params.stdin,
@@ -484,7 +484,7 @@ function resolvePreprovisionedRuntimePaths(
 function buildRemoteShellRuntimeId(scopeKey: string): string {
   const trimmed = scopeKey.trim() || "session";
   if (/:workspace:[a-f0-9]{32}$/i.test(trimmed)) {
-    return `o-ssh-workspace-${hashTextSha256(trimmed).slice(0, 32)}`;
+    return `aurotrone-ssh-workspace-${hashTextSha256(trimmed).slice(0, 32)}`;
   }
   const safe = trimmed
     .toLowerCase()
@@ -495,5 +495,5 @@ function buildRemoteShellRuntimeId(scopeKey: string): string {
     (acc, char) => ((acc * 33) ^ char.charCodeAt(0)) >>> 0,
     5381,
   );
-  return `o-ssh-${safe || "session"}-${hash.toString(16).slice(0, 8)}`;
+  return `aurotrone-ssh-${safe || "session"}-${hash.toString(16).slice(0, 8)}`;
 }

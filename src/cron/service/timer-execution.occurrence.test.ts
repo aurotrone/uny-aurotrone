@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createCronRegressionState } from "../../../test/helpers/cron/service-regression-fixtures.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { makeCronJob } from "../delivery.test-helpers.js";
 import {
   unadmittedScheduledOccurrence,
@@ -103,7 +103,7 @@ const MATRIX = PAYLOAD_KINDS.flatMap((kind) =>
 
 describe("scheduled occurrence admission", () => {
   it.each([false, true])("checks the recorded owner (warm=%s)", async (prepareProfileCatalog) => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog }, async () => {
       const { state, seen } = harness();
       const owner = ensureProfileForEmail("owner@example.test");
       const job: CronStoredJob = {

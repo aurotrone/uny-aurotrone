@@ -1,4 +1,4 @@
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import type { FaceTimeHelperPeer } from "./helper-rpc.js";
 
 export async function terminateExactCarrierProcesses(params: {

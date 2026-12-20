@@ -51,14 +51,14 @@ const ABOUT_LINKS: readonly AboutLink[] = [
     name: "messageSquare",
     labelKey: "aboutPage.linkSupport",
   },
-  { href: "https://docs.o.ai", kind: "icon", name: "book", labelKey: "aboutPage.linkDocs" },
+  { href: "https://docs.aurotrone.ai", kind: "icon", name: "book", labelKey: "aboutPage.linkDocs" },
   {
-    href: "https://docs.o.ai/releases",
+    href: "https://docs.aurotrone.ai/releases",
     kind: "icon",
     name: "scrollText",
     labelKey: "aboutPage.linkChangelog",
   },
-  { href: "https://o.ai", kind: "icon", name: "globe", labelKey: "aboutPage.linkWebsite" },
+  { href: "https://aurotrone.ai", kind: "icon", name: "globe", labelKey: "aboutPage.linkWebsite" },
   {
     href: "https://github.com/aurotrone/aurotrone",
     kind: "brand",
@@ -71,7 +71,7 @@ const ABOUT_LINKS: readonly AboutLink[] = [
     name: "discord",
     labelKey: "aboutPage.linkDiscord",
   },
-  { href: "https://x.com/o", kind: "brand", name: "x", labelKey: "aboutPage.linkX" },
+  { href: "https://x.com/aurotrone", kind: "brand", name: "x", labelKey: "aboutPage.linkX" },
 ];
 
 const BUILT_AT_FORMAT: Intl.DateTimeFormatOptions = {

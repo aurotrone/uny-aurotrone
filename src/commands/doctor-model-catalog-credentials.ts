@@ -26,7 +26,7 @@ import {
 } from "../agents/plugin-model-catalog.js";
 import { resolveStateDir } from "../config/paths.js";
 import { resolveConfiguredAgentDatabaseCandidatePaths } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { decodeUtf8Input } from "../infra/utf8-input.js";
 import type { RuntimeEnv } from "../runtime.js";
@@ -65,7 +65,7 @@ function hasProviderSecretRef(store: AuthProfileStore, provider: string): boolea
   );
 }
 
-function findProviderSecretRefProfiles(store: AuthProfileStore, cfg: OConfig) {
+function findProviderSecretRefProfiles(store: AuthProfileStore, cfg: AurotroneConfig) {
   return Object.entries(store.profiles).filter(([, credential]) => {
     if (credential.type !== "api_key" || !credential.key) {
       return false;
@@ -80,7 +80,7 @@ function collectCredentials(
   providers: unknown,
   store: AuthProfileStore,
   blockedStores: readonly AuthProfileStore[] = [],
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   catalog = false,
 ): PlaintextCredential[] {
   if (!isRecord(providers)) {
@@ -301,7 +301,7 @@ function collectAgentCatalogs(agentDir: string, warnings: string[], findings: He
 }
 
 export async function maybeMigrateModelCatalogCredentials(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   prompter: DoctorPrompter;
   runtime: RuntimeEnv;
@@ -355,7 +355,7 @@ export async function maybeMigrateModelCatalogCredentials(params: {
     );
   const catalogImports = catalogs.map(({ agentDir, localStore, providers }) => {
     const effectiveStore = mergeAuthProfileStores(mainStore, localStore);
-    if (path.join(agentDir, "o-agent.sqlite") !== resolveSharedAuthStorePath(env)) {
+    if (path.join(agentDir, "aurotrone-agent.sqlite") !== resolveSharedAuthStorePath(env)) {
       for (const [profileId, credential] of Object.entries(localStore.profiles)) {
         const provider = normalizeProviderId(credential.provider);
         const inheritedId = sharedProfileId(mainStore, provider);
@@ -454,7 +454,7 @@ export async function maybeMigrateModelCatalogCredentials(params: {
         message: `${detected} plaintext model credential${detected === 1 ? "" : "s"} and ${removable} unresolved marker${removable === 1 ? "" : "s"} remain pending repair.`,
         fixHint:
           "Run aurotrone doctor --fix to copy and verify plaintext credentials in agent SQLite and remove unresolved markers. This prepares for catalog auth retirement; keep the original catalog values until verification completes.",
-        docsUrl: "https://docs.o.ai/cli/doctor/running#auth-migration-recovery",
+        docsUrl: "https://docs.aurotrone.ai/cli/doctor/running#auth-migration-recovery",
       },
     ];
     findings.push(...pending);

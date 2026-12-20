@@ -182,7 +182,7 @@ export function transcriptResult(
 
 export async function mountPalette(context = createContext(createGateway(true).gateway)) {
   const provider = createApplicationContextProvider(context);
-  const palette = document.createElement("o-command-palette") as CommandPalette;
+  const palette = document.createElement("aurotrone-command-palette") as CommandPalette;
   palette.onNavigate = vi.fn();
   palette.onSelectSession = vi.fn();
   provider.append(palette);

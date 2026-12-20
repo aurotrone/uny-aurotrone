@@ -19,7 +19,7 @@ import {
 } from "./install-transaction.js";
 import type { PluginInstallArtifactConsentRequest } from "./install-types.js";
 import {
-  prunePluginLocalOPeerLinks,
+  prunePluginLocalAurotronePeerLinks,
   readTextFileTree,
   registerManagedNpmDependencyTests,
 } from "./install.npm-dependencies.test-support.js";
@@ -31,16 +31,16 @@ import { createSyncSuiteTempRootTracker } from "./test-helpers/fs-fixtures.js";
 import { registerNpmUpdateMetadataTests } from "./update-npm-metadata.test-support.js";
 
 const runCommandMock = vi.fn();
-const resolveOPackageRootSyncMock = vi.fn();
+const resolveAurotronePackageRootSyncMock = vi.fn();
 
 // mock-isolation: npm installation tests supply command results without invoking npm.
 vi.mock("../process/exec.js", () => ({
   runCommandWithTimeout: (...args: unknown[]) => runCommandMock(...args),
 }));
 
-vi.mock("../infra/o-root.js", () => ({
-  resolveOPackageRootSync: (...args: unknown[]) =>
-    resolveOPackageRootSyncMock(...args),
+vi.mock("../infra/aurotrone-root.js", () => ({
+  resolveAurotronePackageRootSync: (...args: unknown[]) =>
+    resolveAurotronePackageRootSyncMock(...args),
 }));
 
 vi.resetModules();
@@ -51,7 +51,7 @@ const {
   PLUGIN_INSTALL_ERROR_CODE: ERR,
 } = await import("./install.js");
 
-const suiteTempRootTracker = createSyncSuiteTempRootTracker("o-plugin-install-npm-spec");
+const suiteTempRootTracker = createSyncSuiteTempRootTracker("aurotrone-plugin-install-npm-spec");
 const makeTempDir = () => suiteTempRootTracker.makeTempDir();
 let previousNpmGlobalConfig: string | undefined;
 let npmGlobalConfigPath: string;
@@ -196,7 +196,7 @@ function expectManagedNpmQuarantine(diagnostics: string[]): string {
     throw new Error("expected managed npm execution root");
   }
   expectAbsent(stageRoot);
-  const quarantineParent = path.join(path.dirname(stageRoot), "_o-quarantined-npm-projects");
+  const quarantineParent = path.join(path.dirname(stageRoot), "_aurotrone-quarantined-npm-projects");
   const quarantines = fs.readdirSync(quarantineParent);
   expect(quarantines).toHaveLength(1);
   const quarantineDir = path.join(quarantineParent, quarantines[0]!);
@@ -226,7 +226,7 @@ function writeInstalledNpmPlugin(params: MockNpmPackage) {
   });
   if (params.nativeManifest !== "missing") {
     writeText(
-      path.join(pluginDir, "o.plugin.json"),
+      path.join(pluginDir, "aurotrone.plugin.json"),
       params.nativeManifest === "malformed"
         ? "{invalid plugin manifest"
         : JSON.stringify({
@@ -296,10 +296,10 @@ function writeHostProject(root: string, version: string, legacy = false) {
     lockfileVersion: 3,
     packages: {
       "": { dependencies },
-      "node_modules/o": {
+      "node_modules/aurotrone": {
         version,
         ...(legacy
-          ? { resolved: `https://registry.npmjs.org/o/-/o-${version}.tgz` }
+          ? { resolved: `https://registry.npmjs.org/aurotrone/-/aurotrone-${version}.tgz` }
           : {}),
       },
     },
@@ -357,7 +357,7 @@ type MockNpmPackage = {
   installedVersion?: string;
   installedIntegrity?: string;
   omitInstalledIntegrity?: boolean;
-  materializesRootO?: boolean;
+  materializesRootAurotrone?: boolean;
   skipLockfileEntry?: boolean;
   packArchivePath?: string;
   replaceExisting?: boolean;
@@ -379,8 +379,8 @@ function writeNpmRootPackageLock(params: {
         ? {}
         : { integrity: pkg.installedIntegrity ?? pkg.integrity ?? "sha512-plugin-test" }),
     };
-    if (pkg.materializesRootO) {
-      lockPackages["node_modules/o"] = { peer: true, version: "2026.5.3" };
+    if (pkg.materializesRootAurotrone) {
+      lockPackages["node_modules/aurotrone"] = { peer: true, version: "2026.5.3" };
     }
   }
   writeJson(path.join(params.npmRoot, "package-lock.json"), {
@@ -466,7 +466,7 @@ function mockPackages(packages: MockNpmPackage[]) {
       const dependencies = readManifest(projectRoot).dependencies ?? {};
       const installedPackages: MockNpmPackage[] = [];
       if (!planner) {
-        prunePluginLocalOPeerLinks(projectRoot);
+        prunePluginLocalAurotronePeerLinks(projectRoot);
       }
       for (const packageName of Object.keys(dependencies)) {
         const dependencySpec = dependencies[packageName];
@@ -501,7 +501,7 @@ function mockPackages(packages: MockNpmPackage[]) {
           npmRoot: projectRoot,
           version: pkg.installedVersion ?? pkg.version,
         });
-        if (pkg.materializesRootO) {
+        if (pkg.materializesRootAurotrone) {
           writeDependency(projectRoot, { name: "aurotrone", version: "2026.5.3" });
         }
         installedPackages.push(pkg);
@@ -553,10 +553,10 @@ afterAll(() => {
 beforeEach(() => {
   npmRoot = path.join(makeTempDir(), "npm");
   runCommandMock.mockReset();
-  resolveOPackageRootSyncMock.mockReset();
+  resolveAurotronePackageRootSyncMock.mockReset();
   hostRoot = makeTempDir();
   writeJson(path.join(hostRoot, "package.json"), { name: "aurotrone", version: "0.0.0-test" });
-  resolveOPackageRootSyncMock.mockReturnValue(hostRoot);
+  resolveAurotronePackageRootSyncMock.mockReturnValue(hostRoot);
   vi.unstubAllEnvs();
   process.env.NPM_CONFIG_GLOBALCONFIG = npmGlobalConfigPath;
 });
@@ -602,7 +602,7 @@ describe("installPluginFromNpmSpec", () => {
     expectFailure(result, ERR.INVALID_NPM_SPEC, "unsupported npm pack package name");
     expectPresent(victimDir, "keep.txt");
     expectAbsent(path.join(npmRoot, "package.json"));
-    expectAbsent(path.join(npmRoot, "_o-pack-archives"));
+    expectAbsent(path.join(npmRoot, "_aurotrone-pack-archives"));
     expect(runCommandMock.mock.calls).toHaveLength(1);
   });
 
@@ -885,7 +885,7 @@ describe("installPluginFromNpmSpec", () => {
       } else {
         expect(
           fs.existsSync(
-            path.join(path.dirname(npmProjectRoot), "_o-quarantined-npm-projects"),
+            path.join(path.dirname(npmProjectRoot), "_aurotrone-quarantined-npm-projects"),
           ),
         ).toBe(false);
       }
@@ -946,7 +946,7 @@ describe("installPluginFromNpmSpec", () => {
       manifest.dependencies ??= {};
       manifest.dependencies[addedPeerName] = "2.0.0";
       manifest.aurotrone ??= {};
-      manifest.o.managedPeerDependencies = [addedPeerName];
+      manifest.aurotrone.managedPeerDependencies = [addedPeerName];
       writeJson(manifestPath, manifest);
       mutatedPeerAfterQuarantine = true;
     };
@@ -1075,7 +1075,7 @@ describe("installPluginFromNpmSpec", () => {
         expect(warnings).toEqual([]);
       } else if (repair) {
         expect({ ok: result.ok, removedIncomplete }).toEqual({ ok: true, removedIncomplete: true });
-        expect(repairCache).toContain("o-npm-cache-");
+        expect(repairCache).toContain("aurotrone-npm-cache-");
         expectAbsent(repairCache);
         expect(warnings).toContain(
           `npm left current-platform package(s) ${platformPackage} missing or incomplete; retrying once with a fresh cache.`,
@@ -1132,7 +1132,7 @@ describe("installPluginFromNpmSpec", () => {
 
   it("rejects managed npm plugins when their aurotrone peer link cannot be repaired", async () => {
     const warnings: string[] = [];
-    resolveOPackageRootSyncMock.mockReturnValue(null);
+    resolveAurotronePackageRootSyncMock.mockReturnValue(null);
     mockPackage({
       spec: "@aurotrone/codex@2026.5.7",
       version: "2026.5.7",
@@ -1142,7 +1142,7 @@ describe("installPluginFromNpmSpec", () => {
       spec: "@aurotrone/codex@2026.5.7",
       logger: warningLogger(warnings),
     });
-    expectFailure(result, undefined, "@aurotrone/codex", "plugin-local node_modules/o link");
+    expectFailure(result, undefined, "@aurotrone/codex", "plugin-local node_modules/aurotrone link");
     expect(
       warnings.some((warning) => warning.includes("Could not locate aurotrone package root")),
     ).toBe(true);
@@ -1177,7 +1177,7 @@ describe("installPluginFromNpmSpec", () => {
         ...guidance,
       );
       if (!prerelease) {
-        expectAbsent(path.join(npmRoot, "node_modules", "@o", "whatsapp"));
+        expectAbsent(path.join(npmRoot, "node_modules", "@aurotrone", "whatsapp"));
         expectAbsent(path.join(npmRoot, "package.json"));
       }
       expect(managedInstalls()).toHaveLength(0);
@@ -1225,7 +1225,7 @@ describe("installPluginFromNpmSpec", () => {
       mockPackage({
         spec: "required-peer-plugin@1.0.0",
         peerDependencies: { aurotrone: "^2026.0.0" },
-        materializesRootO: true,
+        materializesRootAurotrone: true,
       });
       const result = await installNpm("required-peer-plugin@1.0.0");
       expect(result.ok).toBe(true);
@@ -1233,7 +1233,7 @@ describe("installPluginFromNpmSpec", () => {
       const requiredPeerPluginDir = installedPackageDir(npmRoot, "required-peer-plugin");
       expectAbsent(path.join(npmProjectRoot, "node_modules", "aurotrone"));
       const lockfile = readLockfile(npmProjectRoot);
-      expect(lockfile.packages?.["node_modules/o"]).toBeUndefined();
+      expect(lockfile.packages?.["node_modules/aurotrone"]).toBeUndefined();
       expect(
         fs.lstatSync(path.join(requiredPeerPluginDir, "node_modules", "aurotrone")).isSymbolicLink(),
       ).toBe(true);
@@ -1256,31 +1256,31 @@ describe("installPluginFromNpmSpec", () => {
     expect(manifest.dependencies).not.toHaveProperty("aurotrone");
     expect(manifest.dependencies?.["@aurotrone/discord"]).toBe("2026.5.5-beta.1");
     const lockfile = readLockfile(npmProjectRoot);
-    expect(lockfile.packages?.["node_modules/o"]).toBeUndefined();
+    expect(lockfile.packages?.["node_modules/aurotrone"]).toBeUndefined();
     expect(lockfile.dependencies?.aurotrone).toBeUndefined();
   });
 
   it("preserves the active host aurotrone runtime package during npm plugin installs", async () => {
     const hostPackageRoot = path.join(npmRoot, "node_modules", "aurotrone");
     writeHostProject(npmRoot, "2026.5.12-beta.6");
-    resolveOPackageRootSyncMock.mockReturnValue(hostPackageRoot);
+    resolveAurotronePackageRootSyncMock.mockReturnValue(hostPackageRoot);
     mockPackage({
-      spec: "@xdarkicex/o-memory-libravdb@1.4.69",
+      spec: "@xdarkicex/aurotrone-memory-libravdb@1.4.69",
       version: "1.4.69",
       pluginId: "libravdb-memory",
       expectedDependencySpec: "1.4.69",
     });
-    const result = await installNpm("@xdarkicex/o-memory-libravdb@1.4.69");
+    const result = await installNpm("@xdarkicex/aurotrone-memory-libravdb@1.4.69");
     assert(result.ok, JSON.stringify(result));
     const baseManifest = readManifest(npmRoot);
     expect(baseManifest.dependencies?.aurotrone).toBe("2026.5.12-beta.6");
-    expect(baseManifest.dependencies?.["@xdarkicex/o-memory-libravdb"]).toBeUndefined();
-    const npmProjectRoot = projectDir("@xdarkicex/o-memory-libravdb");
+    expect(baseManifest.dependencies?.["@xdarkicex/aurotrone-memory-libravdb"]).toBeUndefined();
+    const npmProjectRoot = projectDir("@xdarkicex/aurotrone-memory-libravdb");
     const projectManifest = readManifest(npmProjectRoot);
-    expect(projectManifest.dependencies?.["@xdarkicex/o-memory-libravdb"]).toBe("1.4.69");
+    expect(projectManifest.dependencies?.["@xdarkicex/aurotrone-memory-libravdb"]).toBe("1.4.69");
     expectPresent(hostPackageRoot);
     expect(result.targetDir).toBe(
-      installedPackageDir(npmRoot, "@xdarkicex/o-memory-libravdb"),
+      installedPackageDir(npmRoot, "@xdarkicex/aurotrone-memory-libravdb"),
     );
     expect(
       runCommandMock.mock.calls.some(
@@ -1297,7 +1297,7 @@ describe("installPluginFromNpmSpec", () => {
     writeInstalledNpmPlugin,
     mockNpmViewAndInstall: mockPackage,
     runCommandWithTimeoutMock: runCommandMock,
-    resolveOPackageRootSyncMock,
+    resolveAurotronePackageRootSyncMock,
     installPluginFromNpmSpec: installNpm,
     resolveTestPluginPackageDir: installedPackageDir,
     isManagedNpmInstallCommand,
@@ -1476,7 +1476,7 @@ describe("installPluginFromNpmSpec", () => {
     expectFailure(
       result,
       ERR.MISSING_PLUGIN_MANIFEST,
-      "package missing valid o.plugin.json",
+      "package missing valid aurotrone.plugin.json",
     );
     expect(result.error).not.toContain("plugin id mismatch");
     expectAbsent(
@@ -1502,9 +1502,9 @@ describe("installPluginFromNpmSpec", () => {
   it.each([false, true])(
     "accepts a trusted id replacement (catalog lookup: %s)",
     async (catalog) => {
-      const replacementId = catalog ? "o-qqbot" : "fish-audio-speech";
+      const replacementId = catalog ? "aurotrone-qqbot" : "fish-audio-speech";
       const fixture = catalog
-        ? makePackage("@tencent-connect/o-qqbot", "2.0.3", { pluginId: replacementId })
+        ? makePackage("@tencent-connect/aurotrone-qqbot", "2.0.3", { pluginId: replacementId })
         : fishPackage();
       const result = await installReplacement({
         fixture,

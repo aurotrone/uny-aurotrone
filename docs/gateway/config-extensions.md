@@ -13,7 +13,7 @@ For the full key index and the other top-level config domains, see [Configuratio
 
 ## MCP
 
-O-managed MCP server definitions live under `mcp.servers` for embedded
+Aurotrone-managed MCP server definitions live under `mcp.servers` for embedded
 Aurotrone and other runtime adapters. `aurotrone mcp list`, `show`, `set`, and
 `unset` manage this block without connecting to the servers. The [Fetch server](https://github.com/modelcontextprotocol/servers/tree/main/src/fetch) example
 requires [`uv`/`uvx`](https://docs.astral.sh/uv/getting-started/installation/).
@@ -125,7 +125,7 @@ requires [`uv`/`uvx`](https://docs.astral.sh/uv/getting-started/installation/).
   extend a run-owned runtime beyond run end or prevent explicit cleanup.
   Doctor preserves this key. If an earlier `doctor --fix` removed it, restore the
   intended value from your config backup; the deleted value cannot be inferred.
-- Each Gateway admits at most 256 O-managed MCP runtimes with server connections across sessions
+- Each Gateway admits at most 256 Aurotrone-managed MCP runtimes with server connections across sessions
   and requester partitions, including creation and cleanup in progress. At the
   limit, the least-recently-used idle runtime is retired and its servers stop;
   that session reconnects on its next turn. Active runs, leases, app views, and
@@ -167,7 +167,7 @@ requires [`uv`/`uvx`](https://docs.astral.sh/uv/getting-started/installation/).
   prompts. Repeated tool-call failures pause the affected server briefly before
   another call is attempted.
 
-See [MCP](/cli/mcp#o-as-an-mcp-client-registry) and
+See [MCP](/cli/mcp#aurotrone-as-an-mcp-client-registry) and
 [CLI backends](/gateway/cli-backends#bundle-mcp-overlays) for runtime behavior.
 
 ## Skills
@@ -203,7 +203,7 @@ See [MCP](/cli/mcp#o-as-an-mcp-client-registry) and
   resolve into when the link lives outside its configured source root.
 - `install.preferBrew`: when true, prefer Homebrew installers when `brew` is
   available before falling back to other installer kinds.
-- `install.nodeManager`: node installer preference for `metadata.o.install`
+- `install.nodeManager`: node installer preference for `metadata.aurotrone.install`
   specs (`npm` | `pnpm` | `yarn` | `bun`).
 - `install.allowUploadedArchives`: allow trusted `operator.admin` Gateway
   clients to install private zip archives staged through `skills.upload.*`
@@ -411,7 +411,7 @@ See [Plugins](/tools/plugin).
 ```
 
 - `host.enabled` is the single Canvas host switch and defaults to enabled. It
-  gates hosted widget documents under `/__o__/canvas/`.
+  gates hosted widget documents under `/__aurotrone__/canvas/`.
 - Local-only: keep `gateway.bind: "loopback"` (default).
 - Non-loopback binds: these routes require Gateway auth (token/password/trusted-proxy), same as other Gateway HTTP surfaces.
 - Node WebViews typically don't send auth headers; after a macOS node is paired and connected, the Gateway advertises a node-scoped `pluginSurfaceUrls.canvas` capability URL.

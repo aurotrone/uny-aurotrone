@@ -1,7 +1,7 @@
 import CoreGraphics
 import SwiftUI
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 #if os(iOS)
 import UIKit
@@ -15,12 +15,12 @@ struct ChatMediaImagePreviewTests {
     @Test func `a canceled image load skips pixels for a departed row`() async throws {
         let data = try #require(Data(base64Encoded:
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNQmHDhPwAE1AKA7H3aiwAAAABJRU5ErkJggg=="))
-        let media = OChatMediaData(data: data, mimeType: "image/png")
-        guard case .image = await OChatImageUpdate.decoded(media, for: .thumbnail) else {
+        let media = AurotroneChatMediaData(data: data, mimeType: "image/png")
+        guard case .image = await AurotroneChatImageUpdate.decoded(media, for: .thumbnail) else {
             Issue.record("Expected a valid thumbnail")
             return
         }
-        let load = Task { await OChatImageUpdate.decoded(media, for: .thumbnail) }
+        let load = Task { await AurotroneChatImageUpdate.decoded(media, for: .thumbnail) }
         load.cancel()
         if case .image = await load.value {
             Issue.record("The canceled load decoded a thumbnail")
@@ -110,23 +110,23 @@ struct ChatMediaImagePreviewTests {
 
     @Test func `gallery holds the message's fetchable images in order`() {
         let contents = [
-            OChatMessageContent(type: "text", text: "Here you go"),
-            OChatMessageContent(
+            AurotroneChatMessageContent(type: "text", text: "Here you go"),
+            AurotroneChatMessageContent(
                 type: "image",
                 mimeType: "image/jpeg",
                 artifactId: "artifact_managed_image_1",
                 alt: "ridge-trail.jpg",
                 width: 2400,
                 height: 1600),
-            OChatMessageContent(type: "file", mimeType: "application/pdf", fileName: "notes.pdf"),
-            OChatMessageContent(
+            AurotroneChatMessageContent(type: "file", mimeType: "application/pdf", fileName: "notes.pdf"),
+            AurotroneChatMessageContent(
                 type: "image",
                 mimeType: "image/png",
                 fileName: "sketch.png",
                 artifactId: "artifact_managed_image_2",
                 alt: "A sketch of the architecture"),
-            OChatMessageContent(type: "image", mimeType: "image/png", alt: "Generated image 1"),
-            OChatMessageContent(type: "image", artifactId: "artifact_managed_media_3"),
+            AurotroneChatMessageContent(type: "image", mimeType: "image/png", alt: "Generated image 1"),
+            AurotroneChatMessageContent(type: "image", artifactId: "artifact_managed_media_3"),
         ]
         let gallery = ChatImageViewerItem.gallery(in: contents)
         #expect(gallery.map(\.artifactId) == ["artifact_managed_image_1", "artifact_managed_image_2"])

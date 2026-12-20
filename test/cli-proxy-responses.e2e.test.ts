@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import { createServer } from "node:https";
 import path from "node:path";
 import { promisify } from "node:util";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { expect, it } from "vitest";
 import { resolveNodeCompilerArgs } from "../scripts/lib/vitest-node-args.mts";
 import { resolveSystemBin } from "../src/infra/resolve-system-bin.js";
@@ -52,7 +52,7 @@ it.skipIf(!resolveSystemBin("openssl"))(
       });
       try {
         const origin = await listenLoopback(server, "https");
-        const configPath = path.join(home, "o.json");
+        const configPath = path.join(home, "aurotrone.json");
         const parent = path.join(home, "parent");
         const child = path.join(home, "child");
         await fs.writeFile(
@@ -88,7 +88,7 @@ it.skipIf(!resolveSystemBin("openssl"))(
         };
         const node = resolveTestNodeExecPath();
         const nodeArgs = resolveNodeCompilerArgs(env);
-        const cli = path.resolve("o.mjs");
+        const cli = path.resolve("aurotrone.mjs");
         const run = (args: string[]) =>
           promisify(execFile)(node, [...nodeArgs, cli, ...args], { env, timeout: 30_000 });
         const childEnv =

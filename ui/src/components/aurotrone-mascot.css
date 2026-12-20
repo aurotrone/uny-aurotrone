@@ -1,22 +1,22 @@
-o-mascot {
+aurotrone-mascot {
   display: inline-block;
-  width: var(--o-mascot-size, 120px);
-  height: var(--o-mascot-size, 120px);
+  width: var(--aurotrone-mascot-size, 120px);
+  height: var(--aurotrone-mascot-size, 120px);
   overflow: visible;
   contain: layout style;
   pointer-events: none;
   line-height: 0;
 }
 
-o-mascot > canvas {
+aurotrone-mascot > canvas {
   display: block;
   width: 100%;
   height: 100%;
   will-change: transform;
 }
 
-o-mascot > .aurotrone-mascot--neutral,
-o-mascot > .aurotrone-mascot--neutral svg {
+aurotrone-mascot > .aurotrone-mascot--neutral,
+aurotrone-mascot > .aurotrone-mascot--neutral svg {
   display: block;
   width: 100%;
   height: 100%;

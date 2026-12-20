@@ -19,7 +19,7 @@ import {
 
 const unreadableSystemdInspectionError = [
   {
-    source: "/etc/systemd/system/o-unreadable.service",
+    source: "/etc/systemd/system/aurotrone-unreadable.service",
     message: "Service path could not be inspected.",
   },
 ];
@@ -127,7 +127,7 @@ export function registerServiceInspectionStatusTests(params: {
     expect(probe).toMatchObject({
       url: "ws://127.0.0.1:18789",
       token: "caller-token",
-      configPath: "/tmp/o-cli/aurotrone.json",
+      configPath: "/tmp/aurotrone-cli/aurotrone.json",
     });
   });
 

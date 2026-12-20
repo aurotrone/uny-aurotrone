@@ -151,7 +151,7 @@ export function registerGatewayStartupFailureSettlementTests(
     const { TailscaleBackendAuthenticationRequiredError } =
       await import("../../infra/tailscale-backend-ready.js");
     setPlatform("linux");
-    setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "o-gateway.service");
+    setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "aurotrone-gateway.service");
     const failure = new TailscaleBackendAuthenticationRequiredError("NeedsLogin", "serve", {
       bin: "tailscale",
       prefix: [],
@@ -180,7 +180,7 @@ export function registerGatewayStartupFailureSettlementTests(
       await import("../../infra/tailscale-backend-ready.js");
     const { GatewayStartupCleanupError } = await import("../../gateway/server-shutdown.js");
     setPlatform("linux");
-    setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "o-gateway.service");
+    setTestEnvValue("AUROTRONE_SYSTEMD_UNIT", "aurotrone-gateway.service");
     const heldStartup = createDeferredCore();
     const closeEntered = createDeferredCore();
     const failure = new TailscaleBackendAuthenticationRequiredError("NeedsLogin", "serve", {
@@ -237,7 +237,7 @@ export function registerGatewayStartupFailureSettlementTests(
       if (supervised) {
         setTestEnvValue(
           platform === "win32" ? "AUROTRONE_WINDOWS_TASK_NAME" : "AUROTRONE_SYSTEMD_UNIT",
-          "o-gateway",
+          "aurotrone-gateway",
         );
       }
       await withIsolatedSignals(async ({ captureSignal }) => {

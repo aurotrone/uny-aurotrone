@@ -20,7 +20,7 @@ it.skipIf(process.platform === "win32")(
   "can return the PATH command used to probe Node",
   async () => {
     vi.spyOn(process, "versions", "get").mockReturnValue({ ...process.versions, bun: "fixture" });
-    await withTempDir("o-node-command-", async (dir) => {
+    await withTempDir("aurotrone-node-command-", async (dir) => {
       const command = path.join(dir, "node");
       await fs.symlink(node, command);
       const env = { PATH: dir };
@@ -32,7 +32,7 @@ it.skipIf(process.platform === "win32")(
 );
 
 it.skipIf(process.platform === "win32")("stops probing when the deadline expires", async () => {
-  await withTempDir("o-node-deadline-", async (dir) => {
+  await withTempDir("aurotrone-node-deadline-", async (dir) => {
     const slow = path.join(dir, "slow");
     const next = path.join(dir, "next");
     const visited = path.join(dir, "visited");

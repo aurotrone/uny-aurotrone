@@ -32,9 +32,9 @@ vi.mock("../config/io.js", async (importOriginal) => ({
   }),
 }));
 
-vi.mock("../infra/o-root.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/o-root.js")>()),
-  resolveOPackageRoot: async () => "/installed/o",
+vi.mock("../infra/aurotrone-root.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: async () => "/installed/aurotrone",
 }));
 
 vi.mock("../infra/update-check.js", async (importOriginal) => ({
@@ -51,13 +51,13 @@ vi.mock("./auto-update-compatibility.js", () => ({
 }));
 
 const temporary = useAutoCleanupTempDirTracker(afterEach);
-const launcherChildMarker = Symbol.for("o.node-host.launcher-child");
+const launcherChildMarker = Symbol.for("aurotrone.node-host.launcher-child");
 const launcherProperties = [launcherChildMarker, "connected", "send"] as const;
 let originalLauncherProperties: Map<PropertyKey, PropertyDescriptor | undefined>;
 
 const candidate: PreparedNodeRuntimeUpdate = {
   runtimeRoot: "/node-runtime/releases/9999.1.0",
-  packageRoot: "/node-runtime/releases/9999.1.0/lib/node_modules/o",
+  packageRoot: "/node-runtime/releases/9999.1.0/lib/node_modules/aurotrone",
   version: "9999.1.0",
   integrity: "sha512-test",
 };
@@ -76,7 +76,7 @@ async function withRunningNodeHost(
     { gatewayHost: "gateway.example", gatewayPort: 443, ...options },
     () => {
       process.emit("message", {
-        type: "o.node.restart-result",
+        type: "aurotrone.node.restart-result",
         ok: false,
         error: "test cleanup",
       });
@@ -119,7 +119,7 @@ describe("node runner auto-update handoff", () => {
     async (enabled) => {
       Object.defineProperty(process, "connected", { configurable: true, value: false });
       const argv = process.argv;
-      process.argv = [process.execPath, "/installed/o/dist/index.js", "node", "run"];
+      process.argv = [process.execPath, "/installed/aurotrone/dist/index.js", "node", "run"];
       mocks.getRuntimeConfig.mockReturnValue({ nodeHost: { autoUpdate: { enabled } } });
       const stderr = vi.spyOn(process.stderr, "write").mockReturnValue(true);
       try {
@@ -146,11 +146,11 @@ describe("node runner auto-update handoff", () => {
             port: 8443,
             tls: true,
             tlsFingerprint: "ab".repeat(32),
-            contextPath: "/o-gw",
+            contextPath: "/aurotrone-gw",
           }
         : { host: "127.0.0.1", port: 18789, tls: false };
       const optionArgs = companion
-        ? `--tls --share-installed-apps --context-path /o-gw --tls-fingerprint ${"ab".repeat(32)} --commands fixture.list,fixture.read --session-host --desktop-sharing --auth-from-env --parent-stdin`.split(
+        ? `--tls --share-installed-apps --context-path /aurotrone-gw --tls-fingerprint ${"ab".repeat(32)} --commands fixture.list,fixture.read --session-host --desktop-sharing --auth-from-env --parent-stdin`.split(
             " ",
           )
         : "--no-tls --no-share-installed-apps --no-desktop-sharing".split(" ");
@@ -181,7 +181,7 @@ describe("node runner auto-update handoff", () => {
 
           expect(updateMocks.send.mock.calls.map(([message]) => message)).toEqual([
             {
-              type: "o.node.restart-args",
+              type: "aurotrone.node.restart-args",
               argv: [
                 "node",
                 "run",
@@ -196,7 +196,7 @@ describe("node runner auto-update handoff", () => {
                 ...optionArgs,
               ],
             },
-            { type: "o.node.ready", version: VERSION },
+            { type: "aurotrone.node.ready", version: VERSION },
           ]);
         },
       );
@@ -256,7 +256,7 @@ describe("node runner auto-update handoff", () => {
             await vi.waitFor(() =>
               expect(updateMocks.send).toHaveBeenCalledWith(
                 {
-                  type: "o.node.restart",
+                  type: "aurotrone.node.restart",
                   runtimeRoot: candidate.runtimeRoot,
                   version: candidate.version,
                 },
@@ -269,7 +269,7 @@ describe("node runner auto-update handoff", () => {
 
           installing.resolve(candidate);
           if (completion === "parent acceptance") {
-            process.emit("message", { type: "o.node.restart-result", ok: true });
+            process.emit("message", { type: "aurotrone.node.restart-result", ok: true });
           }
           await running;
 
@@ -279,7 +279,7 @@ describe("node runner auto-update handoff", () => {
             expect(process.listeners("SIGTERM")).not.toContain(onSigterm);
             expect(mocks.activeRuntime.tryPauseForUpdate).not.toHaveBeenCalled();
             expect(updateMocks.send.mock.calls.map(([message]) => message)).not.toContainEqual(
-              expect.objectContaining({ type: "o.node.restart" }),
+              expect.objectContaining({ type: "aurotrone.node.restart" }),
             );
           } else {
             expect(mocks.activeRuntime.resumeAfterUpdate).not.toHaveBeenCalled();

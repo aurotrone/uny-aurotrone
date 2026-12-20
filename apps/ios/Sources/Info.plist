@@ -28,7 +28,7 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>ai.ofoundation.app</string>
+			<string>ai.aurotronefoundation.app</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>$(AUROTRONE_URL_SCHEME)</string>
@@ -50,7 +50,7 @@
 	<string>Aurotrone uses Bluetooth to securely set up a nearby ESP device when you choose device setup.</string>
 	<key>NSBonjourServices</key>
 	<array>
-		<string>_o-gw._tcp</string>
+		<string>_aurotrone-gw._tcp</string>
 	</array>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Aurotrone uses your calendars to show events and scheduling context when you enable calendar access. When your assistant uses event details, Aurotrone sends them through your paired Gateway to your configured AI provider.</string>
@@ -88,17 +88,17 @@
 	<array>
 		<string>INSendMessageIntent</string>
 	</array>
-	<key>OAppGroupIdentifier</key>
+	<key>AurotroneAppGroupIdentifier</key>
 	<string>$(AUROTRONE_ACTIVE_APP_GROUP_ID)</string>
-	<key>OBuildTimestamp</key>
+	<key>AurotroneBuildTimestamp</key>
 	<string>$(AUROTRONE_BUILD_TIMESTAMP)</string>
-	<key>OCanonicalVersion</key>
+	<key>AurotroneCanonicalVersion</key>
 	<string>$(AUROTRONE_IOS_VERSION)</string>
-	<key>OGitCommit</key>
+	<key>AurotroneGitCommit</key>
 	<string>$(AUROTRONE_GIT_COMMIT)</string>
-	<key>OPushMode</key>
+	<key>AurotronePushMode</key>
 	<string>$(AUROTRONE_PUSH_MODE)</string>
-	<key>OPushRelayBaseURL</key>
+	<key>AurotronePushRelayBaseURL</key>
 	<string>$(AUROTRONE_PUSH_RELAY_BASE_URL)</string>
 	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
 	<true/>

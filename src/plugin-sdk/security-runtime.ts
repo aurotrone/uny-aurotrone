@@ -92,7 +92,7 @@ export {
   resolveStrictExistingPathsWithinRoot,
 } from "@aurotrone/fs-safe/advanced";
 
-export { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+export { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 export { redactSensitiveText } from "../logging/redact.js";
 export { safeEqualSecret } from "../security/secret-equal.js";
 

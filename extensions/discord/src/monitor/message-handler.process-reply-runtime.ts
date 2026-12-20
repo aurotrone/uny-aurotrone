@@ -1,21 +1,21 @@
-import { logTypingFailure } from "o/plugin-sdk/channel-feedback";
+import { logTypingFailure } from "aurotrone/plugin-sdk/channel-feedback";
 import {
   createChannelMessageReplyPipeline,
   createTypingCallbacks,
   resolveChannelStreamingBlockEnabled,
-} from "o/plugin-sdk/channel-outbound";
-import { resolveMarkdownTableMode } from "o/plugin-sdk/markdown-table-runtime";
-import { resolveChunkMode } from "o/plugin-sdk/reply-chunking";
-import { createChannelHistoryWindow } from "o/plugin-sdk/reply-history";
-import { resolveSendableOutboundReplyParts } from "o/plugin-sdk/reply-payload";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
+import { resolveChunkMode } from "aurotrone/plugin-sdk/reply-chunking";
+import { createChannelHistoryWindow } from "aurotrone/plugin-sdk/reply-history";
+import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
 import {
   isReplyPayloadStatusNotice,
   stripImplicitReplyToId,
-} from "o/plugin-sdk/reply-reference";
-import type { ReplyDispatchKind, ReplyPayload } from "o/plugin-sdk/reply-runtime";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { getSessionEntryAsync, resolveStorePath } from "o/plugin-sdk/session-store-runtime";
-import { readLatestAssistantTextByIdentity } from "o/plugin-sdk/session-transcript-runtime";
+} from "aurotrone/plugin-sdk/reply-reference";
+import type { ReplyDispatchKind, ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { getSessionEntryAsync, resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { readLatestAssistantTextByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { resolveDiscordMaxLinesPerMessage } from "../accounts.js";
 import { discordInboundEventDelivery } from "../inbound-event-delivery.js";
 import type { RequestClient } from "../internal/discord.js";

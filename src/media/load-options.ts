@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SsrFPolicy } from "../infra/net/ssrf.js";
 
 export type OutboundMediaReadFile = (filePath: string) => Promise<Buffer>;
@@ -11,7 +11,7 @@ export type OutboundMediaAccess = {
 };
 
 export function resolveOutboundMediaAccessForConfig(
-  cfg: OConfig | undefined,
+  cfg: AurotroneConfig | undefined,
 ): OutboundMediaAccess | undefined {
   const blockedHostnames = cfg?.tools?.web?.fetch?.ssrfPolicy?.blockedHostnames;
   return blockedHostnames?.length ? { blockedHostnames } : undefined;

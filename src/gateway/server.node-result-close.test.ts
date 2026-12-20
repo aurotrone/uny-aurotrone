@@ -139,7 +139,7 @@ async function seedActiveDevicePlacement(nodeId: string): Promise<void> {
       sharedHost: true,
       bootstrapReceipt: {
         bundleHash: RUNNER_BUNDLE_HASH,
-        oVersion: "2026.8.19",
+        aurotroneVersion: "2026.8.19",
         protocolFeatures: [
           WORKER_EXECUTION_CONTEXT_PROTOCOL_FEATURE,
           WORKER_EXECUTION_AUTHORITY_PROTOCOL_FEATURE,

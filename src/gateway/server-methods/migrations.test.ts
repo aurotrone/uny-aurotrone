@@ -155,7 +155,7 @@ async function expectRejectedApply(planFingerprint: string, message: string, ove
 
 describe("memory migration gateway handlers", () => {
   beforeEach(async () => {
-    sourceRoot = tempDirs.make("o-memory-gateway-");
+    sourceRoot = tempDirs.make("aurotrone-memory-gateway-");
     await fs.writeFile(path.join(sourceRoot, "MEMORY.md"), "reviewed memory", "utf8");
     config = createConfig();
     mocks.providers = [provider()];

@@ -40,7 +40,7 @@ async function settleShellReadiness(
     shell.navDrawerElement?.isConnected === true &&
     sidebar.navigationVisible !== false;
   if (navigationVisible) {
-    if (!sidebar.isConnected || !customElements.get("o-app-sidebar")) {
+    if (!sidebar.isConnected || !customElements.get("aurotrone-app-sidebar")) {
       return { kind: "loading", navigationVisible: true };
     }
     await sidebar.updateComplete;
@@ -53,7 +53,7 @@ async function settleShellReadiness(
   if (!outlet || !(await outlet.settlePresentation())) {
     return { kind: "loading", navigationVisible };
   }
-  await outlet.renderedElement?.("o-chat-page")?.updateComplete;
+  await outlet.renderedElement?.("aurotrone-chat-page")?.updateComplete;
   return { kind: "shell", navigationVisible, sessionKey: shell.activeSessionKey };
 }
 

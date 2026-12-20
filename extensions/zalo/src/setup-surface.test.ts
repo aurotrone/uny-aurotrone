@@ -1,18 +1,18 @@
-import { installChannelDmPolicyContractSuite } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { installChannelDmPolicyContractSuite } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createPluginSetupWizardConfigure,
   createQueuedWizardPrompter,
   runSetupWizardConfigure,
   runSetupWizardFinalize,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it } from "vitest";
 import { zaloPlugin } from "./channel.js";
 import { zaloDmPolicy } from "./setup-core.js";
 import { zaloSetupAdapter, zaloSetupWizard } from "./setup-surface.js";
 import type { ZaloConfig } from "./types.js";
 
-const config = (zalo: ZaloConfig): OConfig => ({ channels: { zalo } });
+const config = (zalo: ZaloConfig): AurotroneConfig => ({ channels: { zalo } });
 const zaloConfigure = createPluginSetupWizardConfigure({
   ...zaloPlugin,
   setup: zaloSetupAdapter,

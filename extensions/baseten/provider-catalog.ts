@@ -1,4 +1,4 @@
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import { BASETEN_BASE_URL, buildStaticBasetenModels } from "./models.js";
 
 export function buildStaticBasetenProvider(): ModelProviderConfig {

@@ -90,7 +90,7 @@ export function resolveCronJobRunRevision(job: CronStoredJob): string {
 
 export function resolveCronRequesterExecutionRevision(job: CronStoredJob): string {
   const {
-    AurotroneIdSuspension: _AurotroneIdSuspension,
+    openAuroIdSuspension: _openAuroIdSuspension,
     streamOperatorSource: _streamOperatorSource,
     createdActor: _createdActor,
     ownerProfileId: _ownerProfileId,
@@ -148,7 +148,7 @@ export function canRetainCronRecipientSource(
 
 export function cronOwnerDeviceSource(job: CronStoredJob) {
   const snapshot = job.operatorSource?.source.snapshot;
-  return snapshot?.oIdPrincipal?.authority &&
+  return snapshot?.aurotroneIdPrincipal?.authority &&
     snapshot.sourceIngress === "control-ui" &&
     !snapshot.participationCeiling &&
     !job.useTransferredOwnerAccount &&
@@ -256,12 +256,12 @@ export function reconcileCronOperatorSource(params: {
     source &&
     (captured || previous?.executionRevision === executionRevision) &&
     (job.payload.kind === "agentTurn" ||
-      (source.snapshot.oIdPrincipal !== undefined &&
+      (source.snapshot.aurotroneIdPrincipal !== undefined &&
         (job.payload.kind === "script" || job.schedule.kind === "stream"))) &&
     job.owner?.sessionKey === source.sessionKey &&
     ((job.scheduledToolPolicy?.mode === "account" &&
       job.scheduledToolPolicy.ownerSessionKey === source.sessionKey) ||
-      (source.snapshot.oIdPrincipal !== undefined &&
+      (source.snapshot.aurotroneIdPrincipal !== undefined &&
         job.schedule.kind === "stream" &&
         job.payload.kind === "command")) &&
     tryResolveCronJobEffectiveAgentId(job, params.defaultAgentId) === source.agentId &&

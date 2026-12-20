@@ -58,7 +58,7 @@ function freeTextQuestion(
 async function panelIn(container: HTMLElement): Promise<HTMLElement> {
   flush();
   await waitForSolid(() => expect(container.querySelector(".chat-question-panel")).not.toBeNull());
-  return container.querySelector<HTMLElement>("o-chat-question-panel")!;
+  return container.querySelector<HTMLElement>("aurotrone-chat-question-panel")!;
 }
 
 describe("shared question panel", () => {

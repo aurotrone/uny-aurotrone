@@ -10,7 +10,7 @@ export function useLocalOverrideTestState() {
   beforeAll(async () => {
     originalStateDir = process.env.AUROTRONE_STATE_DIR;
     packageUpdateTestStateDir = await fs.mkdtemp(
-      path.join(os.tmpdir(), "o-package-update-state-"),
+      path.join(os.tmpdir(), "aurotrone-package-update-state-"),
     );
     process.env.AUROTRONE_STATE_DIR = packageUpdateTestStateDir;
   });

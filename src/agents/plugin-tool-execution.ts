@@ -1,9 +1,9 @@
 import { fileURLToPath } from "node:url";
-import type { OConfig } from "../config/types.o.js";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import { resolveExternalPackageRuntimeEntrypointUrl } from "../infra/runtime-process-url.js";
 import { createPluginRequesterModels } from "../plugins/requester-models.js";
-import type { OPluginToolContext } from "../plugins/tool-types.js";
+import type { AurotronePluginToolContext } from "../plugins/tool-types.js";
 import { runOutsideCommandProcessScope } from "../process/exec-spawn.js";
 import { runCommandWithTimeout } from "../process/exec.js";
 import type { SkillSnapshot } from "../skills/types.js";
@@ -20,7 +20,7 @@ import type { SandboxContext } from "./sandbox/types.js";
 import { assertCompleteToolResult, resolveToolResultBudget } from "./tool-result-limits.js";
 
 export type PluginToolExecutionCapabilities = Pick<
-  OPluginToolContext<2>,
+  AurotronePluginToolContext<2>,
   "sessionExec" | "sandbox" | "modelExecution" | "assertCompleteResult" | "runtimeContext"
 >;
 
@@ -30,7 +30,7 @@ export function preparePluginToolExecutionCapabilities(params: {
   signal?: AbortSignal;
   authority?: AdmittedRunOperatorAuthority;
   preparedModelRuntime?: PreparedModelRuntimeSnapshot;
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   sessionKey?: string;
   sessionId?: string;
@@ -44,7 +44,7 @@ export function preparePluginToolExecutionCapabilities(params: {
     : sandbox?.containerWorkdir;
   const authority = params.authority;
   const hostRoot = authority
-    ? resolveOPackageRootSync({ moduleUrl: import.meta.url })
+    ? resolveAurotronePackageRootSync({ moduleUrl: import.meta.url })
     : null;
   const installedSkillRoots: Record<string, string> = {};
   if (sandbox && backend?.capabilities?.readOnlyResourceMounts) {
@@ -52,9 +52,9 @@ export function preparePluginToolExecutionCapabilities(params: {
     for (const skill of snapshot?.discoverySkills ?? snapshot?.resolvedSkills ?? []) {
       if (
         ![
-          "o-managed",
-          "o-library",
-          "o-bundled",
+          "aurotrone-managed",
+          "aurotrone-library",
+          "aurotrone-bundled",
           "agents-skills-personal",
         ].includes(skill.source) ||
         skill.disableModelInvocation ||

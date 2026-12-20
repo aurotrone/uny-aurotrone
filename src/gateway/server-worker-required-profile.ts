@@ -6,7 +6,7 @@ import {
   RequiredWorkerProfileError,
 } from "../config/required-worker-profile.js";
 import { composeSessionSourceAssertion } from "../config/sessions/session-source-authority.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { bindGatewayDeviceRevocation } from "./device-revocation.js";
 import { repositoryChatDispatchCredentialReader } from "./repository-dispatch.js";
 import { withGatewayWorkerSessionAdmission } from "./server-worker-placement-dispatch-admission.js";
@@ -20,7 +20,7 @@ import {
 import type { coordinateWorkerPlacementDispatch } from "./worker-environments/placement-dispatch-coordinator.js";
 
 export function createRequiredWorkerSessionPreparation(options: {
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   dispatch: Pick<ReturnType<typeof coordinateWorkerPlacementDispatch>, "ensurePlacement">;
   /** Refuses a target that can't host Aurotrone sessions (native Windows) before provisioning. */
   targetError?: (profileId: string) => string | undefined;

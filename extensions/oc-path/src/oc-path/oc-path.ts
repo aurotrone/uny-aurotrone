@@ -1,5 +1,5 @@
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { containsAsciiControlCharacter as hasControlChar } from "o/plugin-sdk/string-normalization-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { containsAsciiControlCharacter as hasControlChar } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import { OcEmitSentinelError, REDACTED_SENTINEL } from "./sentinel.js";
 
 const OC_SCHEME = "oc://";

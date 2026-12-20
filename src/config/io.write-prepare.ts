@@ -31,7 +31,7 @@ import {
   hasUnresolvedConfigPathInSubtree,
 } from "./resolution-facts.js";
 import { projectRuntimeChangesOntoSource } from "./source-value-projection.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
 const getPathValue = (root: unknown, path: readonly string[]) =>
   readObjectPath(root, path, "bounded");
@@ -875,12 +875,12 @@ function shouldPersistCanonicalAgentRoster(params: {
     return true;
   }
   const runtimeRoster = toAgentEntriesRecord(
-    listAgentEntries(params.runtimeConfig as OConfig),
+    listAgentEntries(params.runtimeConfig as AurotroneConfig),
   );
   const sourceRoster = toAgentEntriesRecord(
-    listAgentEntries(params.sourceConfig as OConfig),
+    listAgentEntries(params.sourceConfig as AurotroneConfig),
   );
-  const nextRoster = toAgentEntriesRecord(listAgentEntries(params.nextConfig as OConfig));
+  const nextRoster = toAgentEntriesRecord(listAgentEntries(params.nextConfig as AurotroneConfig));
   return (
     !isDeepStrictEqual(runtimeRoster, nextRoster) && !isDeepStrictEqual(sourceRoster, nextRoster)
   );
@@ -895,7 +895,7 @@ function assertCanonicalAgentRosterRetainsEntries(params: {
     (params.allowedRemovals ?? []).map((agentId) => normalizeAgentId(agentId)),
   );
   const canonicalIds = new Set(
-    listAgentEntries(params.canonicalConfig as OConfig).map((entry) =>
+    listAgentEntries(params.canonicalConfig as AurotroneConfig).map((entry) =>
       normalizeAgentId(entry.id),
     ),
   );
@@ -903,7 +903,7 @@ function assertCanonicalAgentRosterRetainsEntries(params: {
   const currentEntries =
     currentRoster?.kind === "list" && Array.isArray(currentRoster.value)
       ? projectLegacyAgentRosterEntries(currentRoster.value).entries
-      : listAgentEntries(params.currentConfig as OConfig);
+      : listAgentEntries(params.currentConfig as AurotroneConfig);
   const droppedIds = currentEntries
     .filter((entry) => {
       const agentId = normalizeAgentId(entry.id);
@@ -936,7 +936,7 @@ function containsAuthoredRosterReference(value: unknown, includeEnvStrings: bool
 }
 
 function indexAgentRosterSourcePaths(
-  config: OConfig,
+  config: AurotroneConfig,
   legacyIdsByIndex: ReadonlyMap<number, string>,
 ): Map<string, string> {
   return new Map(
@@ -1073,7 +1073,7 @@ function readLegacyAgentList(config: unknown): unknown[] | undefined {
 function indexAgentRosterForWrite(config: unknown, legacyIdsByIndex: ReadonlyMap<number, string>) {
   const list = readLegacyAgentList(config);
   if (!list) {
-    return toAgentEntriesRecord(listAgentEntries(config as OConfig)) as Record<
+    return toAgentEntriesRecord(listAgentEntries(config as AurotroneConfig)) as Record<
       string,
       unknown
     >;
@@ -1111,7 +1111,7 @@ function canonicalizeAgentRosterForExplicitWrite(params: {
   const runtimeEntries = indexAgentRosterForWrite(params.runtimeConfig, legacyIdsByIndex);
   const sourceEntries = indexAgentRosterForWrite(params.sourceConfig, legacyIdsByIndex);
   const nextEntries = toAgentEntriesRecord(
-    listAgentEntries(params.nextConfig as OConfig),
+    listAgentEntries(params.nextConfig as AurotroneConfig),
   ) as Record<string, unknown>;
   const explicitList = readLegacyAgentList(params.valueSource);
   const rosterFactOwner = coerceConfig(
@@ -1203,7 +1203,7 @@ function canonicalizeAgentRosterForExplicitWrite(params: {
           return [[id, config]];
         }),
       )
-    : (toAgentEntriesRecord(listAgentEntries(params.valueSource as OConfig)) as Record<
+    : (toAgentEntriesRecord(listAgentEntries(params.valueSource as AurotroneConfig)) as Record<
         string,
         unknown
       >);
@@ -1511,7 +1511,7 @@ export function resolvePersistCandidateForWrite(
       ? setPathValue(
           projectedAuthoredRoster,
           ["agents", "entries"],
-          toAgentEntriesRecord(listAgentEntries(params.sourceConfig as OConfig)),
+          toAgentEntriesRecord(listAgentEntries(params.sourceConfig as AurotroneConfig)),
           true,
         )
       : projectedAuthoredRoster;

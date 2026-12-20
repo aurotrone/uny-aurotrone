@@ -140,7 +140,7 @@ function heldAudioGeneration(generationToHold: number) {
 }
 
 async function createFixture(createAudio = noAudio, onFailed?: (error: string) => void) {
-  const root = tempDirs.make("o-managed-linux-test-");
+  const root = tempDirs.make("aurotrone-managed-linux-test-");
   const x11SocketDir = path.join(root, "x11");
   await fs.mkdir(x11SocketDir);
   const unixSocketTable = path.join(root, "unix");
@@ -204,7 +204,7 @@ describe("managed Linux desktop", () => {
       ]);
       const stopped = vi.fn(onStop);
       const lease = await desktop.acquireComputer({ onStop: stopped });
-      expect(lease.env.PULSE_SINK).toBe("o_desktop");
+      expect(lease.env.PULSE_SINK).toBe("aurotrone_desktop");
       for (const binary of ["dbus-daemon", "startxfce4"]) {
         expect(
           fake.inputs.find((input) => input.mode === "child" && input.argv[0] === binary)?.env,

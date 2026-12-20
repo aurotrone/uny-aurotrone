@@ -173,7 +173,7 @@ describe("legacy Codex provider config migrate", () => {
         models: [
           { id: "gpt-missing" },
           { id: "gpt-auto", agentRuntime: { id: "auto" } },
-          { id: "gpt-o", agentRuntime: { id: "aurotrone" } },
+          { id: "gpt-aurotrone", agentRuntime: { id: "aurotrone" } },
         ],
       },
     });
@@ -181,7 +181,7 @@ describe("legacy Codex provider config migrate", () => {
     expect(res.config?.models?.providers?.openai?.models).toEqual([
       { id: "gpt-missing", agentRuntime: { id: "codex" } },
       { id: "gpt-auto", agentRuntime: { id: "codex" } },
-      { id: "gpt-o", agentRuntime: { id: "aurotrone" } },
+      { id: "gpt-aurotrone", agentRuntime: { id: "aurotrone" } },
     ]);
     expect(res.config?.models?.providers).not.toHaveProperty("codex");
   });
@@ -594,7 +594,7 @@ describe("legacy migrate audio transcription", () => {
 
 describe("legacy sandbox config migrate", () => {
   it("disables the default sandbox browser network without granting inherited egress", () => {
-    const disabled = { enabled: false, network: "o-sandbox-browser" };
+    const disabled = { enabled: false, network: "aurotrone-sandbox-browser" };
     const raw = configAt({
       "agents.ownership": "explicit",
       "agents.defaults": browserSandbox({ enabled: true, network: " NONE ", autoStart: false }),
@@ -645,7 +645,7 @@ describe("legacy sandbox config migrate", () => {
 
     expect(res.config?.agents?.entries?.legacy?.sandbox?.browser).toEqual({
       enabled: false,
-      network: "o-sandbox-browser",
+      network: "aurotrone-sandbox-browser",
       autoStart: false,
     });
     expect(migrate(res.config)).toEqual({ config: null, changes: [] });

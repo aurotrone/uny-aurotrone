@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { buildSessionEventContext } from "../../auto-reply/reply/session-event-context.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { makeCronJob } from "../../cron/delivery.test-helpers.js";
 import {
   admitScheduledOccurrence,
@@ -10,22 +10,22 @@ import {
 } from "../../cron/execution-context-admission.js";
 import { makeIsolatedAgentJobFixture } from "../../cron/isolated-agent/job-fixtures.js";
 import type { CronStoredJob } from "../../cron/types.js";
-import { linkOIdUserProfile } from "../../state/user-profile-o-id.worker.js";
+import { linkAurotroneIdUserProfile } from "../../state/user-profile-aurotrone-id.worker.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { resolveCreatorSandbox } from "../operator-role-policy.js";
 import { restoreScheduledAutomationOperator } from "../operator-run-recovery.js";
 import { recoveryFixture } from "../operator-run-recovery.test-support.js";
 import { prepareGatewayOperatorSessionRun } from "../operator-session-run.js";
 import { resolveAgentRunSessionCreation } from "../session-creation-provenance.js";
 import {
-  setOIdMemberAccountLookup,
-  setOIdTunnelPrincipalLookup,
+  setAurotroneIdMemberAccountLookup,
+  setAurotroneIdTunnelPrincipalLookup,
 } from "./tunnel-principal.js";
 
 it("restored member runs and scheduled admission retain required profile sandbox facts without a default role", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (ctx) => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async (ctx) => {
     const profile = ensureProfileForEmail("member-recovery-sandbox@example.test");
     const principal = {
       kind: "member" as const,
@@ -34,9 +34,9 @@ it("restored member runs and scheduled admission retain required profile sandbox
       role: "display-only",
       authority: { auroId: "auro", rootPub: "root", listedSeq: 1 },
     };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       gateway: {
-        oId: { enabled: true },
+        aurotroneId: { enabled: true },
         roles: {
           definitions: {
             guest: {
@@ -51,17 +51,17 @@ it("restored member runs and scheduled admission retain required profile sandbox
     };
     setRuntimeConfigSnapshot(config);
     setUserProfileRole(profile.id, "guest");
-    linkOIdUserProfile(
+    linkAurotroneIdUserProfile(
       { profileId: profile.id, accountId: principal.accountId, email: null },
       {},
     );
-    setOIdMemberAccountLookup((accountId) => accountId === principal.accountId);
-    setOIdTunnelPrincipalLookup(() => principal);
+    setAurotroneIdMemberAccountLookup((accountId) => accountId === principal.accountId);
+    setAurotroneIdTunnelPrincipalLookup(() => principal);
     try {
       const fixture = await recoveryFixture(ctx.stateDir, profile.id, {
         config,
         scopes: ["operator.sessions.write", "operator.cron"],
-        oIdPrincipal: principal,
+        aurotroneIdPrincipal: principal,
       });
       expect(resolveCreatorSandbox(config, resolveAgentRunSessionCreation(fixture.client))).toBe(
         "required",
@@ -117,8 +117,8 @@ it("restored member runs and scheduled admission retain required profile sandbox
         restored.release();
       }
     } finally {
-      setOIdTunnelPrincipalLookup(undefined);
-      setOIdMemberAccountLookup(undefined);
+      setAurotroneIdTunnelPrincipalLookup(undefined);
+      setAurotroneIdMemberAccountLookup(undefined);
     }
   });
 });
@@ -126,7 +126,7 @@ it("restored member runs and scheduled admission retain required profile sandbox
 it.each(["isolated", "main"] as const)(
   "keeps the admitted v2 member sandbox through %s execution without a live tunnel",
   async (sessionTarget) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "minimal", prepareProfileCatalog: true },
       async ({ stateDir }) => {
         const profile = ensureProfileForEmail("scheduled-member@example.test");
@@ -149,9 +149,9 @@ it.each(["isolated", "main"] as const)(
           "operator.sessions.write",
           "operator.cron",
         ];
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           gateway: {
-            oId: { enabled: true },
+            aurotroneId: { enabled: true },
             roles: {
               definitions: {
                 [role]: {
@@ -166,17 +166,17 @@ it.each(["isolated", "main"] as const)(
         };
         setRuntimeConfigSnapshot(cfg);
         setUserProfileRole(profile.id, role);
-        linkOIdUserProfile(
+        linkAurotroneIdUserProfile(
           { profileId: profile.id, accountId: principal.accountId, email: null },
           {},
         );
-        setOIdMemberAccountLookup((id) => id === principal.accountId);
-        setOIdTunnelPrincipalLookup(() => principal);
+        setAurotroneIdMemberAccountLookup((id) => id === principal.accountId);
+        setAurotroneIdTunnelPrincipalLookup(() => principal);
         try {
           const fixture = await recoveryFixture(stateDir, profile.id, {
             config: cfg,
             scopes,
-            oIdPrincipal: principal,
+            aurotroneIdPrincipal: principal,
           });
           const job: CronStoredJob = {
             ...makeCronJob({ sessionTarget, delivery: { mode: "none" } }),
@@ -193,7 +193,7 @@ it.each(["isolated", "main"] as const)(
             },
           };
           let grantId: string = grant.grantId;
-          setOIdTunnelPrincipalLookup(
+          setAurotroneIdTunnelPrincipalLookup(
             () => undefined,
             undefined,
             (peer) => (peer === principal.peerKey ? { ...grant, grantId } : undefined),
@@ -267,8 +267,8 @@ it.each(["isolated", "main"] as const)(
           });
           await expect(start()).rejects.toMatchObject({ refusal: "sign-in-ended" });
         } finally {
-          setOIdTunnelPrincipalLookup(undefined);
-          setOIdMemberAccountLookup(undefined);
+          setAurotroneIdTunnelPrincipalLookup(undefined);
+          setAurotroneIdMemberAccountLookup(undefined);
         }
       },
     );

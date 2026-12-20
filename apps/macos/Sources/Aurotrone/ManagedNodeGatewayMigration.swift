@@ -24,7 +24,7 @@ enum ManagedNodeGatewayMigration {
     private nonisolated static func packageRoot(of cli: GatewayLaunchAgentManager.InstalledServiceCLI) -> URL? {
         guard let entry = cli.prefix.last else { return nil }
         let url = URL(fileURLWithPath: entry).standardizedFileURL
-        if url.lastPathComponent == "o.mjs" { return url.deletingLastPathComponent() }
+        if url.lastPathComponent == "aurotrone.mjs" { return url.deletingLastPathComponent() }
         guard url.deletingLastPathComponent().lastPathComponent == "dist",
               ["entry.js", "entry.mjs", "index.js", "index.mjs"].contains(url.lastPathComponent)
         else { return nil }
@@ -250,7 +250,7 @@ enum ManagedNodeGatewayMigration {
         guard let candidate = try await self.candidate(
             onboardingSeen: AppStateStore.shared.onboardingSeen,
             installPolicy: CLIInstallPolicy.storedPolicy(),
-            gatewayUpdateChannel: OConfigFile.gatewayUpdateChannel(),
+            gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel(),
             retainedCLI: retainedCLI,
             allowNamedServiceRetry: allowNamedServiceRetry,
             coreRepairVerifiedCLI: coreRepairVerifiedCLI)
@@ -277,7 +277,7 @@ enum ManagedNodeGatewayMigration {
         guard self.policyAllowsMigration(
             onboardingSeen: AppStateStore.shared.onboardingSeen,
             installPolicy: CLIInstallPolicy.storedPolicy(),
-            gatewayUpdateChannel: OConfigFile.gatewayUpdateChannel(),
+            gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel(),
             hasService: expected.snapshot != nil,
             allowNamedServiceRetry: expected.allowsNamedServiceRetry),
             GatewayLaunchAgentManager.launchdConfigSnapshot() == expected.snapshot

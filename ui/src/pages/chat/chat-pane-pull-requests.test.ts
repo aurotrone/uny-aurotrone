@@ -333,7 +333,7 @@ it("retires hidden publication feedback while retaining the admitted write and i
     publisher: shared,
     status: "published",
     url: "https://github.com/aurotrone/aurotrone/pull/111532",
-    repository: "o/o",
+    repository: "aurotrone/aurotrone",
     branch: "feature/publication",
     headCommit: "a".repeat(40),
   };

@@ -1,4 +1,4 @@
-import { normalizeJsonSchemaForTypeBox } from "o/plugin-sdk/json-schema-runtime";
+import { normalizeJsonSchemaForTypeBox } from "aurotrone/plugin-sdk/json-schema-runtime";
 import rawDynamicToolCallParamsSchema from "./protocol-generated/json/DynamicToolCallParams.json" with { type: "json" };
 import sharedDefinitionsSchema from "./protocol-generated/json/v2/CodexAppServerProtocolDefinitions.json" with { type: "json" };
 import rawErrorNotificationSchema from "./protocol-generated/json/v2/ErrorNotification.json" with { type: "json" };
@@ -9,7 +9,7 @@ import rawTurnCompletedNotificationSchema from "./protocol-generated/json/v2/Tur
 import rawTurnStartResponseSchema from "./protocol-generated/json/v2/TurnStartResponse.json" with { type: "json" };
 
 export function createCodexValidationSchemas() {
-  const schemaBaseUrl = "https://o.invalid/codex/";
+  const schemaBaseUrl = "https://aurotrone.invalid/codex/";
   const sharedDefinitionsId = new URL("v2/CodexAppServerProtocolDefinitions.json", schemaBaseUrl)
     .href;
   const normalize = (schema: Record<string, unknown>, name: string) =>

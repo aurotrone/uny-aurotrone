@@ -5,7 +5,7 @@ import {
 } from "../agents/command/model-ref.js";
 import { modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withPluginRuntimePluginScope } from "../plugins/runtime/gateway-request-scope.js";
 import type { GatewayRequestContext } from "./server-methods/types.js";
 import {
@@ -40,7 +40,7 @@ vi.mock("../agents/provider-model-normalization.runtime.js", () => ({
           : undefined,
 }));
 
-let config: OConfig;
+let config: AurotroneConfig;
 
 beforeEach(() => {
   dispatch.mockClear();

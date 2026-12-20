@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveIMessageChatDbLookupPath } from "../cli-path.js";
 import { getCachedIMessageRemoteHost, resolveIMessageRemoteHost } from "../remote-host.js";
@@ -32,7 +32,7 @@ async function runUserPathProbe(cliPath: string, cwd: string) {
 
 describe("detectRemoteHostFromCliPath", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-  const tempDir = () => tempDirs.make("o-imessage-");
+  const tempDir = () => tempDirs.make("aurotrone-imessage-");
   async function wrapper(content: string, dir?: string, basename = "imsg-remote") {
     const wrapperDir = dir ?? tempDir();
     await fs.mkdir(wrapperDir, { recursive: true });
@@ -99,7 +99,7 @@ describe("detectRemoteHostFromCliPath", () => {
   });
 
   it("returns undefined when the wrapper does not exist", async () => {
-    const missingWrapper = path.join(os.tmpdir(), `o-imessage-missing-${randomUUID()}`);
+    const missingWrapper = path.join(os.tmpdir(), `aurotrone-imessage-missing-${randomUUID()}`);
 
     await expect(remoteHost(missingWrapper)).resolves.toBeUndefined();
   });

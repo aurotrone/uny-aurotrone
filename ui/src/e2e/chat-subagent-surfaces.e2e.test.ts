@@ -101,7 +101,7 @@ suite.define(() => {
                 role: "assistant",
                 content: "I’ll trace the existing styles and keep the approved design unchanged.",
                 timestamp: now - 35_000,
-                __o: { id: "delegation", seq: 2, runId: "parent-run" },
+                __aurotrone: { id: "delegation", seq: 2, runId: "parent-run" },
                 activity: children.map((child, index) => ({
                   itemId: "spawn-" + index,
                   name: "sessions_spawn",
@@ -151,7 +151,7 @@ suite.define(() => {
           expect(await pane.locator('[data-test-id="chat-delegation"]').count()).toBe(0);
           expect(await pane.locator(".chat-thread .chat-subagent-activity").count()).toBe(0);
           await footer.getByRole("button", { name: label, exact: true }).click();
-          const panel = pane.locator("o-chat-subagents-panel");
+          const panel = pane.locator("aurotrone-chat-subagents-panel");
           await panel.waitFor();
           await expect.poll(() => panel.locator("[data-session-key]").count()).toBe(count);
           await panel.getByText(firstChildLabel, { exact: true }).waitFor();

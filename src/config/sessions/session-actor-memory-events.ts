@@ -202,7 +202,7 @@ export function createSessionActorMemoryEvents(options: {
           return [];
         }
         const message = event.message;
-        const internal = asOptionalRecord(message["__o"]);
+        const internal = asOptionalRecord(message["__aurotrone"]);
         const provenance = isRecord(message.provenance) ? message.provenance : undefined;
         return [
           {

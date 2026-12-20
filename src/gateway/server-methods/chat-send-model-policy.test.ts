@@ -3,8 +3,8 @@ import { buildAllowedModelSet } from "../../agents/model-selection-shared.js";
 import { materializeModelPolicyAllowlist } from "../../config/model-policy-allowlist-migration.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.sqlite-entry.js";
-import type { OConfig } from "../../config/types.o.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { normalizeChatSendRequest } from "./chat-send-request.js";
 import {
@@ -23,14 +23,14 @@ it.each([
   "add agent alias policy",
   "remove agent alias policy",
 ] as const)("retains effective model policy through chat admission (%s)", async (change) => {
-  await withOTestState({ label: "chat-model-policy" }, async () => {
+  await withAurotroneTestState({ label: "chat-model-policy" }, async () => {
     const aliasChange =
       change === "add agent alias policy" || change === "remove agent alias policy";
     const unrestricted =
       change === "empty default allow" ||
       change === "empty agent allow" ||
       change === "remove empty agent allow";
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         entries: {
@@ -54,7 +54,7 @@ it.each([
     setRuntimeConfigSnapshot(cfg, cfg);
     const model = change === "remove agent alias policy" ? "other" : "model";
     const selected = { provider: "fixture", model };
-    const allowed = (config: OConfig) =>
+    const allowed = (config: AurotroneConfig) =>
       buildAllowedModelSet({
         cfg: config,
         agentId: "main",

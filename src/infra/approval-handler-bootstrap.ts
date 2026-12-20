@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { resolveChannelApprovalCapability } from "../channels/plugins/approvals.js";
 import type { ChannelRuntimeSurface } from "../channels/plugins/channel-runtime-surface.types.js";
 import type { ChannelPlugin } from "../channels/plugins/types.plugin.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { withGatewayNativeApprovalRuntime } from "./approval-gateway-runtime-context.js";
 import type { GatewayNativeApprovalRuntime } from "./approval-gateway-runtime.types.js";
@@ -45,7 +45,7 @@ function formatRetryableApprovalBootstrapStartError(error: unknown): string {
 export async function startChannelApprovalHandlerBootstrap(params: {
   scheduler: GatewayScheduler;
   plugin: Pick<ChannelPlugin, "id" | "meta" | "approvalCapability">;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   channelRuntime?: ChannelRuntimeSurface;
   gatewayRuntime?: GatewayNativeApprovalRuntime;

@@ -1,7 +1,7 @@
 import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
 import { listAgentIds } from "../../agents/agent-roster.js";
 import { classifySessionKeyShape } from "../../routing/session-key.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import {
   isPerAgentSessionStoreConfig,
   isSameFixedSessionStoreConfig,
@@ -13,7 +13,7 @@ export type PersistedSessionStoreOwner =
   | { kind: "retired"; agentId: string };
 
 export function resolvePersistedSessionStoreOwner(
-  config: OConfig,
+  config: AurotroneConfig,
 ): PersistedSessionStoreOwner {
   if (isPerAgentSessionStoreConfig(config.session?.store)) {
     return { kind: "none" };
@@ -31,7 +31,7 @@ export function resolvePersistedSessionStoreOwner(
 }
 
 export function resolvePersistedSessionStoreOwnerForKey(
-  config: OConfig,
+  config: AurotroneConfig,
   sessionKey: string | undefined,
 ): PersistedSessionStoreOwner {
   return classifySessionKeyShape(sessionKey) === "legacy_or_alias"
@@ -40,7 +40,7 @@ export function resolvePersistedSessionStoreOwnerForKey(
 }
 
 export function resolvePersistedSessionStoreOwnerForTarget(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   sessionKey: string | undefined;
   storePath?: string;
   env?: NodeJS.ProcessEnv;

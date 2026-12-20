@@ -49,8 +49,8 @@ const requiredSubpathExports: Record<string, string[]> = {
 };
 
 const privateRuntimeConsumers = isPrivateQaPluginSdkBuild(process.env)
-  ? `import { SessionManager, type SessionEntry } from "o/plugin-sdk/agent-sessions";
-import type { drainPendingDeliveries } from "o/plugin-sdk/delivery-queue-runtime";
+  ? `import { SessionManager, type SessionEntry } from "aurotrone/plugin-sdk/agent-sessions";
+import type { drainPendingDeliveries } from "aurotrone/plugin-sdk/delivery-queue-runtime";
 
 type RecoveryDeliver = NonNullable<Parameters<typeof drainPendingDeliveries>[0]["deliver"]>;
 type RecoveryParams = Parameters<RecoveryDeliver>[0];
@@ -68,17 +68,17 @@ sessionManager.persist({});`
 let missing = 0;
 
 {
-  const tempRoot = mkdtempSync(join(tmpdir(), "o-plugin-sdk-consumer-"));
+  const tempRoot = mkdtempSync(join(tmpdir(), "aurotrone-plugin-sdk-consumer-"));
   const consumerRoot = join(tempRoot, "consumer");
   try {
     mkdirSync(consumerRoot, { recursive: true });
     writeFileSync(
       join(consumerRoot, "index.ts"),
-      `import { buildChannelConfigSchema, DmPolicySchema } from "o/plugin-sdk/channel-config-schema";
-import { defineChannelPluginEntry } from "o/plugin-sdk/core";
-import { resolveThinkingDefault } from "o/plugin-sdk/agent-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import type { AgentHarnessV3 as PublicHarnessV3 } from "o/plugin-sdk/agent-harness";
+      `import { buildChannelConfigSchema, DmPolicySchema } from "aurotrone/plugin-sdk/channel-config-schema";
+import { defineChannelPluginEntry } from "aurotrone/plugin-sdk/core";
+import { resolveThinkingDefault } from "aurotrone/plugin-sdk/agent-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { AgentHarnessV3 as PublicHarnessV3 } from "aurotrone/plugin-sdk/agent-harness";
 import type {
   AgentHarness,
   AgentHarnessV2,
@@ -89,35 +89,35 @@ import type {
   EmbeddedRunAttemptParams as EmbeddedAttempt,
   EmbeddedRunAttemptParamsV2 as EmbeddedAttemptV2,
   EmbeddedRunAttemptParamsV3 as EmbeddedAttemptV3,
-} from "o/plugin-sdk/agent-harness-runtime";
-import type { sendDurableMessageBatch } from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { sendDurableMessageBatch } from "aurotrone/plugin-sdk/channel-outbound";
 import type {
   EmbeddingBatchChunk,
   EmbeddingBatchOptions,
   EmbeddingProviderBatchRuntime,
-} from "o/plugin-sdk/embedding-provider-runtime-contract";
-import { defineToolPlugin } from "o/plugin-sdk/tool-plugin";
+} from "aurotrone/plugin-sdk/embedding-provider-runtime-contract";
+import { defineToolPlugin } from "aurotrone/plugin-sdk/tool-plugin";
 import type {
   ProviderPlugin,
   ProviderModelProfileClassesContext,
   ProviderModelProfileExtraParamsContext,
-} from "o/plugin-sdk/plugin-entry";
-import { identityEntryAuthenticationClassifier, meetsIdentifierAuthentication } from "o/plugin-sdk/channel-ingress-runtime";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { identityEntryAuthenticationClassifier, meetsIdentifierAuthentication } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 import type {
   ChannelIngressIdentitySubjectInput,
   IdentifierAuthentication,
-} from "o/plugin-sdk/channel-ingress-runtime";
+} from "aurotrone/plugin-sdk/channel-ingress-runtime";
 // @ts-expect-error Host admission evidence is intentionally private to core.
-import type { ChannelAdmissionEvidence } from "o/plugin-sdk/channel-ingress-runtime";
+import type { ChannelAdmissionEvidence } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 // @ts-expect-error Plugins cannot mint host admission evidence.
-import { prepareHostChannelContextAdmissionEvidence } from "o/plugin-sdk/channel-ingress-runtime";
+import { prepareHostChannelContextAdmissionEvidence } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 // @ts-expect-error Plugins cannot register host evidence owners.
-import { registerChannelAdmissionEvidenceOwner } from "o/plugin-sdk/channel-ingress-runtime";
-import { createPluginRuntimeStore, type PluginRuntime } from "o/plugin-sdk/runtime-store";
-import type { buildModelsProviderData, buildPreparedModelsProviderData, ModelsProviderData } from "o/plugin-sdk/models-provider-runtime";
+import { registerChannelAdmissionEvidenceOwner } from "aurotrone/plugin-sdk/channel-ingress-runtime";
+import { createPluginRuntimeStore, type PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+import type { buildModelsProviderData, buildPreparedModelsProviderData, ModelsProviderData } from "aurotrone/plugin-sdk/models-provider-runtime";
 import type { ClientRequestArgs } from "node:http";
 import type { ClientOptions as PublishedClientOptions, WebSocket as PublishedWebSocket } from "ws";
-import { WebSocket, type ClientOptions } from "o/plugin-sdk/websocket-runtime";
+import { WebSocket, type ClientOptions } from "aurotrone/plugin-sdk/websocket-runtime";
 import { z } from "zod";
 ${privateRuntimeConsumers}
 
@@ -136,7 +136,7 @@ type RequireTrue<T extends true> = T;
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends
   (<T>() => T extends B ? 1 : 2) ? true : false;
 // Registration accepts both released contracts without changing either input shape.
-type RegistrationInput = Parameters<OPluginApi["registerAgentHarness"]>[0];
+type RegistrationInput = Parameters<AurotronePluginApi["registerAgentHarness"]>[0];
 type LegacyRegistration = (AgentHarness | AgentHarnessV2) & { attemptContractVersion?: never };
 type RegistrationVersions = RequireTrue<Equal<RegistrationInput, LegacyRegistration | AgentHarnessV3>>;
 type RequiredThinking<T extends { thinkLevel?: unknown }> = Equal<Pick<T, "thinkLevel">, { thinkLevel: T["thinkLevel"] }>;
@@ -150,7 +150,7 @@ type EmbeddedThinkingDefined = RequireTrue<Equal<Extract<EmbeddedAttempt["thinkL
 type EmbeddedV2ThinkingDefined = RequireTrue<Equal<Extract<EmbeddedAttemptV2["thinkLevel"], undefined>, never>>;
 type LegacyHostOptional = RequireTrue<Equal<{} extends Pick<HarnessAttempt, "hostCapabilities"> ? true : false, true>>;
 type V2HostRequired = RequireTrue<Equal<{} extends Pick<HarnessAttemptV2, "hostCapabilities"> ? true : false, false>>;
-declare const pluginApi: OPluginApi;
+declare const pluginApi: AurotronePluginApi;
 declare const legacyHarness: AgentHarness;
 declare const currentHarness: AgentHarnessV2;
 pluginApi.registerAgentHarness(legacyHarness);
@@ -497,9 +497,9 @@ export default defineChannelPluginEntry({
 }
 `,
     );
-    const oPackagePath = join(consumerRoot, "node_modules", "aurotrone");
-    mkdirSync(dirname(oPackagePath), { recursive: true });
-    symlinkSync(repoRoot, oPackagePath, process.platform === "win32" ? "junction" : "dir");
+    const aurotronePackagePath = join(consumerRoot, "node_modules", "aurotrone");
+    mkdirSync(dirname(aurotronePackagePath), { recursive: true });
+    symlinkSync(repoRoot, aurotronePackagePath, process.platform === "win32" ? "junction" : "dir");
     for (const dependency of ["zod", "ws", "@types/ws"]) {
       const dependencyPath = join(consumerRoot, "node_modules", dependency);
       mkdirSync(dirname(dependencyPath), { recursive: true });

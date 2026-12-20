@@ -11,7 +11,7 @@ import {
 let tempRoots: string[] = [];
 
 function makeRepoFixture(): string {
-  const repoRoot = mkdtempSync(join(tmpdir(), "o-config-boundary-"));
+  const repoRoot = mkdtempSync(join(tmpdir(), "aurotrone-config-boundary-"));
   tempRoots.push(repoRoot);
   for (const dir of ["src", "extensions", "packages", "test", "scripts"]) {
     mkdirSync(join(repoRoot, dir), { recursive: true });
@@ -97,12 +97,12 @@ describe("config boundary guard", () => {
     writeFixture(
       repoRoot,
       "src/commands/legacy.ts",
-      'import { loadConfig, writeConfigFile } from "o/plugin-sdk/config-runtime";\n',
+      'import { loadConfig, writeConfigFile } from "aurotrone/plugin-sdk/config-runtime";\n',
     );
     writeFixture(
       repoRoot,
       "src/commands/query.ts",
-      'type Legacy = ReturnType<typeof import("o/plugin-sdk/config-runtime").loadConfig>;\n',
+      'type Legacy = ReturnType<typeof import("aurotrone/plugin-sdk/config-runtime").loadConfig>;\n',
     );
     let inactiveChecks: number;
     const exec = vi.spyOn(RegExp.prototype, "exec");
@@ -124,7 +124,7 @@ describe("config boundary guard", () => {
       "src/commands/legacy.ts:1 use getRuntimeConfig(), runtime.config.current(), or mutation helpers with afterWrite",
     );
     expect(violations).toContain(
-      "src/commands/query.ts:1 use OConfig or the explicit mutation helper type",
+      "src/commands/query.ts:1 use AurotroneConfig or the explicit mutation helper type",
     );
     expect(inactiveChecks).toBe(0);
   });
@@ -205,18 +205,18 @@ console.log(JSON.stringify({ length: results.length, first: results[0], last: re
       repoRoot,
       "extensions/telegram/src/index.ts",
       [
-        'import type { OConfig } from "o/plugin-sdk/config-runtime";',
-        'import { requireRuntimeConfig } from "o/plugin-sdk/config-runtime";',
-        'type Loader = typeof import("o/plugin-sdk/config-runtime").getRuntimeConfig;',
-        "export type Config = OConfig;",
+        'import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-runtime";',
+        'import { requireRuntimeConfig } from "aurotrone/plugin-sdk/config-runtime";',
+        'type Loader = typeof import("aurotrone/plugin-sdk/config-runtime").getRuntimeConfig;',
+        "export type Config = AurotroneConfig;",
         "export const load: Loader = requireRuntimeConfig;",
       ].join("\n"),
     );
 
     expect(collectDeprecatedInternalConfigApiViolations({ repoRoot })).toEqual([
-      "extensions/telegram/src/index.ts:1 use narrow plugin-sdk config subpaths instead of o/plugin-sdk/config-runtime",
-      "extensions/telegram/src/index.ts:2 use narrow plugin-sdk config subpaths instead of o/plugin-sdk/config-runtime",
-      "extensions/telegram/src/index.ts:3 use narrow plugin-sdk config subpaths instead of o/plugin-sdk/config-runtime",
+      "extensions/telegram/src/index.ts:1 use narrow plugin-sdk config subpaths instead of aurotrone/plugin-sdk/config-runtime",
+      "extensions/telegram/src/index.ts:2 use narrow plugin-sdk config subpaths instead of aurotrone/plugin-sdk/config-runtime",
+      "extensions/telegram/src/index.ts:3 use narrow plugin-sdk config subpaths instead of aurotrone/plugin-sdk/config-runtime",
     ]);
   });
 
@@ -225,11 +225,11 @@ console.log(JSON.stringify({ length: results.length, first: results[0], last: re
     writeFixture(
       repoRoot,
       "extensions/telegram/src/index.test.ts",
-      'vi.mock("o/plugin-sdk/config-runtime", () => ({}));',
+      'vi.mock("aurotrone/plugin-sdk/config-runtime", () => ({}));',
     );
 
     expect(collectDeprecatedInternalConfigApiViolations({ repoRoot })).toEqual([
-      "extensions/telegram/src/index.test.ts:1 use narrow plugin-sdk config subpaths instead of o/plugin-sdk/config-runtime",
+      "extensions/telegram/src/index.test.ts:1 use narrow plugin-sdk config subpaths instead of aurotrone/plugin-sdk/config-runtime",
     ]);
   });
 
@@ -239,10 +239,10 @@ console.log(JSON.stringify({ length: results.length, first: results[0], last: re
       repoRoot,
       `extensions/telegram/src/index.${extension}`,
       [
-        'import type { OConfig } from "o/plugin-sdk/config-contracts";',
-        'import { requireRuntimeConfig } from "o/plugin-sdk/plugin-config-runtime";',
-        'type Loader = typeof import("o/plugin-sdk/runtime-config-snapshot").getRuntimeConfig;',
-        'export const load = (cfg: OConfig) => requireRuntimeConfig(cfg, "telegram");',
+        'import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";',
+        'import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";',
+        'type Loader = typeof import("aurotrone/plugin-sdk/runtime-config-snapshot").getRuntimeConfig;',
+        'export const load = (cfg: AurotroneConfig) => requireRuntimeConfig(cfg, "telegram");',
       ].join("\n"),
     );
 
@@ -317,11 +317,11 @@ console.log(JSON.stringify({ length: results.length, first: results[0], last: re
       source: [
         "const {",
         "  getRuntimeConfig = () => {},",
-        '} = await import("o/plugin-sdk/config-runtime");',
+        '} = await import("aurotrone/plugin-sdk/config-runtime");',
       ],
       expected: [
-        "extensions/telegram/src/runtime.ts:1 use narrow plugin-sdk config subpaths instead of o/plugin-sdk/config-runtime",
-        "extensions/telegram/src/runtime.ts:3 use narrow plugin-sdk config subpaths instead of o/plugin-sdk/config-runtime",
+        "extensions/telegram/src/runtime.ts:1 use narrow plugin-sdk config subpaths instead of aurotrone/plugin-sdk/config-runtime",
+        "extensions/telegram/src/runtime.ts:3 use narrow plugin-sdk config subpaths instead of aurotrone/plugin-sdk/config-runtime",
       ],
     },
   ])(

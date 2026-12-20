@@ -100,7 +100,7 @@ it.skipIf(process.platform === "win32").for(["retained", "staged", "session", "o
         preload,
         `
         const fs = require("node:fs");
-        if (process.argv[2] === "--o-sqlite-readonly-child") {
+        if (process.argv[2] === "--aurotrone-sqlite-readonly-child") {
           fs.appendFileSync(${JSON.stringify(processes)}, process.pid + "\\n");
         }
         if (process.argv[3] === "session") {

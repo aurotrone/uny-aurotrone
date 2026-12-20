@@ -5,8 +5,8 @@ import { createStartupTestState } from "./server-startup.test-support.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
 
 const pluginId = "feature-events-proof";
-const source = `import { defineFeatureContract } from "o/plugin-sdk/feature-contract";
-import { defineFeaturePlugin } from "o/plugin-sdk/feature-plugin";
+const source = `import { defineFeatureContract } from "aurotrone/plugin-sdk/feature-contract";
+import { defineFeaturePlugin } from "aurotrone/plugin-sdk/feature-plugin";
 const schema = { type: "object", properties: { value: { type: "integer" } }, required: ["value"], additionalProperties: false };
 const events = Object.fromEntries(Array.from({ length: 80 }, (_, i) => ["event-" + i, schema]));
 const contract = defineFeatureContract({
@@ -39,7 +39,7 @@ it("delivers more than 64 declared feature event types through the Gateway", asy
         version: "1.0.0",
         aurotrone: { extensions: ["./index.ts"] },
       });
-      await state.writeJson("plugin/o.plugin.json", {
+      await state.writeJson("plugin/aurotrone.plugin.json", {
         id: pluginId,
         activation: { onStartup: true },
         configSchema: { type: "object" },

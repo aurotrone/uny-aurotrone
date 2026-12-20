@@ -1,11 +1,11 @@
 import { setImmediate as flushDiagnosticEvents } from "node:timers/promises";
-import type { NativeHookRelayRegistrationHandle } from "o/plugin-sdk/agent-harness-runtime";
+import type { NativeHookRelayRegistrationHandle } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   onInternalDiagnosticEvent,
   resetDiagnosticEventsForTest,
   type DiagnosticEventPayload,
-} from "o/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   assertCodexNativeHookRelayAllowed,

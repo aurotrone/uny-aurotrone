@@ -17,7 +17,7 @@ import {
 
 const retentionTempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
-const makeNpmDir = () => path.join(retentionTempDirs.make("o-retention-"), "npm");
+const makeNpmDir = () => path.join(retentionTempDirs.make("aurotrone-retention-"), "npm");
 
 function makePackage(projectRoot = makeNpmDir(), name = "retained-plugin") {
   const packageDir = path.join(projectRoot, "node_modules", name);
@@ -162,7 +162,7 @@ it.each(["noncanonical", "symlink"])("rejects cleanup through %s project roots",
   const npmDir = makeNpmDir();
   fs.mkdirSync(npmDir, { recursive: true });
   if (layout === "symlink") {
-    const outside = retentionTempDirs.make("o-retention-outside-");
+    const outside = retentionTempDirs.make("aurotrone-retention-outside-");
     fs.symlinkSync(outside, path.join(npmDir, "projects"), "dir");
   }
   const projectRoot =

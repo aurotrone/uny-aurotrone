@@ -15,7 +15,7 @@ it("recreates a directory link outside the plugin as a junction", () => {
   fs.mkdirSync(host);
   fs.mkdirSync(path.join(boundary, "node_modules"), { recursive: true });
   fs.writeFileSync(path.join(host, "index.js"), "export {};\n");
-  fs.symlinkSync(host, path.join(boundary, "node_modules/o"), "junction");
+  fs.symlinkSync(host, path.join(boundary, "node_modules/aurotrone"), "junction");
   const symlink = vi.spyOn(fs, "symlinkSync");
   const destination = path.join(root, "copy");
 
@@ -27,7 +27,7 @@ it("recreates a directory link outside the plugin as a junction", () => {
     fs.cpSync(...step.value);
   }
 
-  const link = path.join(destination, "node_modules/o");
+  const link = path.join(destination, "node_modules/aurotrone");
   expect(symlink).toHaveBeenCalledWith(host, link, "junction");
   expect(fs.realpathSync(link)).toBe(fs.realpathSync(host));
 });

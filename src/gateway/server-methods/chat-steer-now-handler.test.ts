@@ -43,7 +43,7 @@ import {
   sendSessionControllerSteerNow,
 } from "../../sessions/session-controller.steer.js";
 import { captureSessionTarget } from "../../sessions/session-controller.target.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { roleClient, rolePolicyConfig } from "../session-sharing.test-utils.js";
 import { createHistoryReadContext } from "./chat-history.test-helpers.js";
 import { chatRpc } from "./chat-rpc-fixture.test-support.js";
@@ -306,7 +306,7 @@ async function fixture(
 it.for([false, true])(
   "interrupts tools once and delivers one input after fallback=%s",
   async (fallback, { signal }) => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       await using f = await fixture(true, signal, fallback);
       expect((await f.page()).items[0]?.steerNow).toEqual({
         status: "available",
@@ -362,7 +362,7 @@ it.for([false, true])(
 it("shows a steer accepted during a model request until the next model turn takes it", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     await using f = await fixture(false, signal, false, true);
     expect((await f.page()).items[0]?.steerNow).toEqual({ status: "blocked", tools: [] });
     f.released.resolve();
@@ -378,7 +378,7 @@ it("shows a steer accepted during a model request until the next model turn take
 });
 
 it("rechecks the requesting writer after preparing a fallback retry", async ({ signal }) => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     await using f = await fixture(true, signal, true);
     const preparingGate = createEnteredGate();
     f.prepareRetry.mockImplementation(preparingGate.wait);
@@ -401,7 +401,7 @@ it("rechecks the requesting writer after preparing a fallback retry", async ({ s
 it("keeps fallback tool and writer checks and cannot interrupt a replacement backend", async ({
   signal,
 }) => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     await using f = await fixture(false, signal, true);
     expect((await f.page()).items[0]?.steerNow).toEqual({
       status: "blocked",
@@ -456,7 +456,7 @@ it("keeps fallback tool and writer checks and cannot interrupt a replacement bac
 });
 
 it.for([false, true])("tracks a withdrawn steer (promoted=%s)", async (promoted, { signal }) => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     await using f = await fixture(false, signal, true, true);
     f.input.steer = {
       timing: promoted ? "after-tool" : undefined,

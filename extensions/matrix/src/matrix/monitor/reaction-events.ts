@@ -1,9 +1,9 @@
-import type { ApprovalResolveResult } from "o/plugin-sdk/approval-gateway-runtime";
-import { isApprovalNotFoundError } from "o/plugin-sdk/error-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
-import { normalizeAccountId } from "o/plugin-sdk/routing";
-import { getSessionBindingService } from "o/plugin-sdk/session-binding-runtime";
+import type { ApprovalResolveResult } from "aurotrone/plugin-sdk/approval-gateway-runtime";
+import { isApprovalNotFoundError } from "aurotrone/plugin-sdk/error-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/routing";
+import { getSessionBindingService } from "aurotrone/plugin-sdk/session-binding-runtime";
 import {
   resolveMatrixApprovalReactionTargetWithPersistence,
   unregisterMatrixApprovalReactionTargetsForApproval,
@@ -22,7 +22,7 @@ const loadApprovalReactionAuth = createLazyRuntimeModule(
 );
 
 const loadExecApprovalResolver = createLazyRuntimeModule(
-  () => import("o/plugin-sdk/approval-gateway-runtime"),
+  () => import("aurotrone/plugin-sdk/approval-gateway-runtime"),
 );
 
 const loadMatrixSend = createLazyRuntimeModule(() => import("../send.js"));

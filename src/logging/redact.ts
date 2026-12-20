@@ -7,7 +7,7 @@ import {
   createDiagnosticSourceValuePredicate,
   isSymbolicTokenizerValue,
 } from "../../packages/ai/src/utils/diagnostic-source.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { compileConfigRegex } from "../security/config-regex.js";
 import { readLoggingConfig } from "./config.js";
 import type { DiagnosticSupportBundleFile } from "./diagnostic-support-bundle.js";
@@ -72,7 +72,7 @@ import { redactRegisteredSecretValues } from "./secret-redaction-registry.js";
 import { shouldRedactStructuredAuthorizationCode } from "./structured-authorization-code.js";
 
 type RedactSensitiveMode = "off" | "tools";
-type LoggingConfig = OConfig["logging"];
+type LoggingConfig = AurotroneConfig["logging"];
 
 const DEFAULT_REDACT_MODE: RedactSensitiveMode = "tools";
 const backendPatterns = createBackendRedactPatterns(createDiagnosticSourceValuePredicate);

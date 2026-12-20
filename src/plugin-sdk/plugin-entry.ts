@@ -1,7 +1,7 @@
 import { emptyPluginConfigSchema } from "../plugins/config-schema.js";
 import type {
-  OPluginConfigSchema,
-  OPluginDefinition,
+  AurotronePluginConfigSchema,
+  AurotronePluginDefinition,
   ProviderBuiltInModelSuppressionContext as ProviderBuiltInModelSuppressionContextType,
 } from "../plugins/types.js";
 import { createCachedLazyValueGetter } from "./lazy-value.js";
@@ -19,7 +19,7 @@ export type {
   PluginCapabilityCatalogHostEntry,
 } from "../plugins/capability-catalog-context.types.js";
 export type { PluginCapabilityCatalog } from "../plugins/capability-catalog.types.js";
-export type { OConfig } from "../config/types.o.js";
+export type { AurotroneConfig } from "../config/types.aurotrone.js";
 export type {
   SuggestedWorkerProfile,
   WorkerProfileSuggestionDiscovery,
@@ -39,31 +39,31 @@ export type {
   MigrationProviderContext,
   MigrationProviderPlugin,
   MigrationSummary,
-  OGatewayDiscoveryAdvertiseContext,
-  OGatewayDiscoveryService,
-  OPluginApi,
-  OPluginCommandDefinition,
-  OPluginConfigSchema,
-  OPluginDefinition,
-  OPluginHttpRouteHandler,
-  OPluginNodeHostCommand,
-  OPluginNodeHostCommandAvailabilityContext,
-  OPluginNodeInvokePolicy,
-  OPluginNodeInvokePolicyContext,
-  OPluginNodeInvokePolicyResult,
-  OPluginReloadRegistration,
-  OPluginSecurityAuditCollector,
-  OPluginSecurityAuditContext,
-  OPluginService,
-  OPluginServiceContext,
-  OPluginServiceContextV2,
-  OPluginServiceV2,
-  OPluginServiceV3,
-  OPluginServiceContextV3,
+  AurotroneGatewayDiscoveryAdvertiseContext,
+  AurotroneGatewayDiscoveryService,
+  AurotronePluginApi,
+  AurotronePluginCommandDefinition,
+  AurotronePluginConfigSchema,
+  AurotronePluginDefinition,
+  AurotronePluginHttpRouteHandler,
+  AurotronePluginNodeHostCommand,
+  AurotronePluginNodeHostCommandAvailabilityContext,
+  AurotronePluginNodeInvokePolicy,
+  AurotronePluginNodeInvokePolicyContext,
+  AurotronePluginNodeInvokePolicyResult,
+  AurotronePluginReloadRegistration,
+  AurotronePluginSecurityAuditCollector,
+  AurotronePluginSecurityAuditContext,
+  AurotronePluginService,
+  AurotronePluginServiceContext,
+  AurotronePluginServiceContextV2,
+  AurotronePluginServiceV2,
+  AurotronePluginServiceV3,
+  AurotronePluginServiceContextV3,
   PluginServiceSessionWorkV1,
   PluginServiceSessionWorkContextV1,
-  OPluginToolContext,
-  OPluginToolFactory,
+  AurotronePluginToolContext,
+  AurotronePluginToolFactory,
   PluginAgentEventEmitParams,
   PluginAgentEventEmitResult,
   PluginAgentEventSubscriptionRegistration,
@@ -178,8 +178,8 @@ export type {
 export type ProviderBuiltInModelSuppressionContext = ProviderBuiltInModelSuppressionContextType;
 
 export type {
-  OPluginGatewayEventScope,
-  OPluginGatewayEvents,
+  AurotronePluginGatewayEventScope,
+  AurotronePluginGatewayEvents,
 } from "../plugins/gateway-events.js";
 export { WorkerProviderError } from "../plugins/capability-provider.types.js";
 
@@ -224,20 +224,20 @@ type DefinePluginEntryOptions = {
   name: string;
   description: string;
   /**
-   * @deprecated Declare exclusive plugin kind in `o.plugin.json` via
+   * @deprecated Declare exclusive plugin kind in `aurotrone.plugin.json` via
    * manifest `kind`. Runtime-entry `kind` remains only as a compatibility
    * fallback for older plugins.
    */
-  kind?: OPluginDefinition["kind"];
-  configSchema?: OPluginConfigSchema | (() => OPluginConfigSchema);
-  reload?: OPluginDefinition["reload"];
-  nodeHostCommands?: OPluginDefinition["nodeHostCommands"];
-  securityAuditCollectors?: OPluginDefinition["securityAuditCollectors"];
-  register: NonNullable<OPluginDefinition["register"]>;
+  kind?: AurotronePluginDefinition["kind"];
+  configSchema?: AurotronePluginConfigSchema | (() => AurotronePluginConfigSchema);
+  reload?: AurotronePluginDefinition["reload"];
+  nodeHostCommands?: AurotronePluginDefinition["nodeHostCommands"];
+  securityAuditCollectors?: AurotronePluginDefinition["securityAuditCollectors"];
+  register: NonNullable<AurotronePluginDefinition["register"]>;
 };
 
 type DefinedPluginEntry = Omit<DefinePluginEntryOptions, "configSchema"> & {
-  configSchema: OPluginConfigSchema;
+  configSchema: AurotronePluginConfigSchema;
 };
 
 /**
@@ -245,7 +245,7 @@ type DefinedPluginEntry = Omit<DefinePluginEntryOptions, "configSchema"> & {
  *
  * Use this for provider, tool, command, service, memory, and context-engine
  * plugins. Channel plugins should use `defineChannelPluginEntry(...)` from
- * `o/plugin-sdk/core` so they inherit the channel capability wiring.
+ * `aurotrone/plugin-sdk/core` so they inherit the channel capability wiring.
  *
  * @experimental Pin and test Aurotrone host versions; existing compatibility windows still apply.
  */

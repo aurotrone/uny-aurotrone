@@ -17,7 +17,7 @@ function createRegistry(origin: PluginManifestRecord["origin"]): PluginManifestR
         id: "schema-owner",
         channels: ["schema-channel"],
         channelConfigs: { "schema-channel": { schema: malformedSchema } },
-        manifestPath: "/plugins/schema-owner/o.plugin.json",
+        manifestPath: "/plugins/schema-owner/aurotrone.plugin.json",
         origin,
         rootDir: "/plugins/schema-owner",
         source: "/plugins/schema-owner/index.js",

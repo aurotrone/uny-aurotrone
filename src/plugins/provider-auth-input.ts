@@ -6,7 +6,7 @@ import {
 import { sliceUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
 import { resolveAgentWorkspaceDir, resolveDefaultAgentId } from "../agents/agent-scope-config.js";
 import { isMalformedApiKeyInput } from "../agents/auth-profiles/credential-state.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { SecretInput } from "../config/types.secrets.js";
 import { normalizeSecretInput } from "../utils/normalize-secret-input.js";
 import type { WizardPrompter } from "../wizard/prompts.js";
@@ -112,7 +112,7 @@ export async function ensureApiKeyFromOptionEnvOrPrompt(
 }
 
 export async function ensureApiKeyFromEnvOrPrompt(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   workspaceDir?: string;
   provider: string;

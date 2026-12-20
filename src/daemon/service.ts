@@ -202,7 +202,7 @@ function describeUnsupportedGatewayService(kind: ServiceKind): string {
     }
     return (
       "Gateway service management is not supported by this CLI on FreeBSD. " +
-      'For a pkg install, set o_user to your onboarding account and o_enable="YES" in /etc/rc.conf, ' +
+      'For a pkg install, set aurotrone_user to your onboarding account and aurotrone_enable="YES" in /etc/rc.conf, ' +
       "then use `service aurotrone start` (or stop/restart/status) as root. " +
       "For a foreground Gateway, run `aurotrone gateway run` as your onboarding account."
     );

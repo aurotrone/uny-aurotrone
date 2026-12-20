@@ -1,5 +1,5 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it } from "vitest";
 import { parseIMessageNotification } from "./monitor/parse-notification.js";
 import type { IMessagePayload } from "./monitor/types.js";
@@ -11,8 +11,8 @@ let buildIMessageInboundContext: InboundProcessingModule["buildIMessageInboundCo
 let resolveIMessageInboundDecision: InboundProcessingModule["resolveIMessageInboundDecision"];
 
 function baseCfg(
-  imessage: Partial<NonNullable<NonNullable<OConfig["channels"]>["imessage"]>> = {},
-): OConfig {
+  imessage: Partial<NonNullable<NonNullable<AurotroneConfig["channels"]>["imessage"]>> = {},
+): AurotroneConfig {
   return {
     channels: {
       imessage: {
@@ -25,13 +25,13 @@ function baseCfg(
     },
     session: { mainKey: "main" },
     messages: {
-      groupChat: { mentionPatterns: ["@o"] },
+      groupChat: { mentionPatterns: ["@aurotrone"] },
     },
-  } as unknown as OConfig;
+  } as unknown as AurotroneConfig;
 }
 
 async function resolve(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   message: IMessagePayload;
   storeAllowFrom?: string[];
 }) {
@@ -46,7 +46,7 @@ async function resolve(params: {
 }
 
 async function resolveDecision(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   message: IMessagePayload;
   groupHistories?: DecisionParams["groupHistories"];
   allowFrom?: string[];
@@ -85,7 +85,7 @@ async function resolveDispatchDecision(params: Parameters<typeof resolveDecision
 }
 
 async function buildDispatchContextPayload(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   message: IMessagePayload;
   allowFrom?: string[];
   groupAllowFrom?: string[];
@@ -119,12 +119,12 @@ function groupMessage(id: number, chatId: number, sender: string, text: string):
 }
 
 function inbound(overrides: IMessagePayload = {}): IMessagePayload {
-  return { ...groupMessage(3, 42, "+15550002222", "@o ping"), ...overrides };
+  return { ...groupMessage(3, 42, "+15550002222", "@aurotrone ping"), ...overrides };
 }
 
 function groupReplyMessage(id: number, quote: string): IMessagePayload {
   return {
-    ...groupMessage(id, 55, "+15550001111", "@o replying now"),
+    ...groupMessage(id, 55, "+15550001111", "@aurotrone replying now"),
     reply_to_guid: "parent-9001",
     reply_to_text: quote,
     reply_to_sender: "+15559998888",
@@ -316,7 +316,7 @@ describe("imessage monitor gating + envelope builders", () => {
 
     const decision = await resolveDecision({
       cfg,
-      message: groupMessage(13, 123, "+15550001111", "@o hello"),
+      message: groupMessage(13, 123, "+15550001111", "@aurotrone hello"),
       groupPolicy: "open",
       dmPolicy: "open",
     });
@@ -334,25 +334,25 @@ describe("imessage monitor gating + envelope builders", () => {
     };
     const denied = await resolveDecision({
       ...params,
-      message: groupMessage(3, 202, "+15550003333", "@o hi"),
+      message: groupMessage(3, 202, "+15550003333", "@aurotrone hi"),
     });
     expect(denied.kind).toBe("drop");
 
     const allowed = await resolveDecision({
       ...params,
-      message: groupMessage(33, 101, "+15550003333", "@o ok"),
+      message: groupMessage(33, 101, "+15550003333", "@aurotrone ok"),
     });
     expect(allowed.kind).toBe("dispatch");
   });
 
   it.each([
-    ["legacy admission", ["chat_id:101"], [], true, "@o ok", undefined],
+    ["legacy admission", ["chat_id:101"], [], true, "@aurotrone ok", undefined],
     [
       "explicit empty group allowlist",
       ["chat_id:101"],
       [],
       false,
-      "@o ok",
+      "@aurotrone ok",
       "groupPolicy allowlist (empty groupAllowFrom)",
     ],
     [
@@ -360,7 +360,7 @@ describe("imessage monitor gating + envelope builders", () => {
       ["chat_id:101"],
       ["+15550004444"],
       false,
-      "@o ok",
+      "@aurotrone ok",
       "not in groupAllowFrom",
     ],
     [
@@ -397,7 +397,7 @@ describe("imessage monitor gating + envelope builders", () => {
 
     const decision = await resolveDecision({
       cfg,
-      message: groupMessage(10, 303, "+15550003333", "@o hi"),
+      message: groupMessage(10, 303, "+15550003333", "@aurotrone hi"),
       groupPolicy: "disabled",
       dmPolicy: "open",
     });

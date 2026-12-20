@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { threadId } from "node:worker_threads";
 import { describe, vi, onTestFinished, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadPluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { resolvePluginRuntimeLoadContext } from "../plugins/runtime/load-context.resolve.js";
 import { captureTemplateInstallSchemaVersionFacts } from "../templates/provenance-runtime-read.js";
@@ -62,7 +62,7 @@ it.each([true, false])(
             type: "commonjs",
             aurotrone: { extensions: ["./index.cjs"], setupEntry: "./setup-api.cjs" },
           },
-          "o.plugin.json": {
+          "aurotrone.plugin.json": {
             id: setupId,
             setup: { requiresRuntime: true },
             configSchema: { type: "object", properties: { configured: { type: "boolean" } } },
@@ -78,7 +78,7 @@ module.exports = { id: ${JSON.stringify(setupId)}, register(api) {
         });
         seed.config.plugins.allow.push(setupId);
         if (!explicitAllowlist) {
-          const plugins: NonNullable<OConfig["plugins"]> = seed.config.plugins;
+          const plugins: NonNullable<AurotroneConfig["plugins"]> = seed.config.plugins;
           delete plugins.allow;
         }
         seed.config.plugins.load.paths.push(setupDir);
@@ -182,8 +182,8 @@ module.exports = { id: ${JSON.stringify(PLUGIN_ID)}, register(api) {
       const current = api.runtime.config.current();
       const clone = api.runtime.config.current({ clone: true });
       clone.models.providers[${JSON.stringify(PROVIDER_ID)}].apiKey = "changed-clone";
-      const remote = globalThis[Symbol.for("o.asyncContext")].getStore()
-        [Symbol.for("o.remoteModelCatalogScope")].catalog;
+      const remote = globalThis[Symbol.for("aurotrone.asyncContext")].getStore()
+        [Symbol.for("aurotrone.remoteModelCatalogScope")].catalog;
       const runtimeAuth = await resolveAuth(current, context.workspaceDir);
       const capturedAuth = await resolveAuth(api.config, context.workspaceDir)
         .catch(error => ({ error: error.message }));
@@ -207,7 +207,7 @@ module.exports = { id: ${JSON.stringify(PLUGIN_ID)}, register(api) {
     } }
   });
 } };`,
-      "o.plugin.json": {
+      "aurotrone.plugin.json": {
         id: PLUGIN_ID,
         providers: [PROVIDER_ID, syntheticProvider],
         configSchema: { type: "object", additionalProperties: false },
@@ -223,7 +223,7 @@ module.exports = { id: ${JSON.stringify(PLUGIN_ID)}, register(api) {
     ) => {
       const workspaceDir = path.join(fixture.root, workspace);
       fs.mkdirSync(workspaceDir, { recursive: true });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         plugins: { ...fixture.config.plugins, allow: [] },
         agents: { defaults: { workspace: path.join(fixture.root, configWorkspace) } },
         models: {
@@ -264,7 +264,7 @@ module.exports = { id: ${JSON.stringify(PLUGIN_ID)}, register(api) {
         }),
         sourceConfigForSecrets: source,
         remoteCatalog: {
-          sourceUrl: "https://catalog.o.ai/models/v2/catalog.json",
+          sourceUrl: "https://catalog.aurotrone.ai/models/v2/catalog.json",
           revision: `remote-${revision}`,
           generatedAt: revision,
           providers: {},
@@ -384,7 +384,7 @@ describe("catalog directory ownership", () => {
     { label: "foreign owner", existing: ["foreign"] },
     { label: "ambiguous owners", existing: ["main", "foreign"] },
   ])("preserves $label across the request", async ({ existing }) => {
-    vi.stubEnv("CODEX_HOME", makeTempDir("o-directory-request-empty-codex-"));
+    vi.stubEnv("CODEX_HOME", makeTempDir("aurotrone-directory-request-empty-codex-"));
     const fixture = await createDirectoryOwnershipFixture();
     const config = {
       ...fixture.config,
@@ -392,7 +392,7 @@ describe("catalog directory ownership", () => {
         ...fixture.config.agents,
         entries: { main: { agentDir: path.join(fixture.root, "custom-owner", "agent") } },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const agentDir = resolveAgentDir(config, "main", fixture.env);
     retireAfterTest(() => {
       unregisterResolvedAgentDir({ agentId: "main", agentDir, env: fixture.env });

@@ -35,17 +35,17 @@ import type {
 } from "./agent-deletion-journal.types.js";
 import { deleteAgentProvenanceForAgent } from "./agent-provenance.kernel.js";
 import type {
-  OStateDatabase,
-  OStateDatabaseOptions,
-} from "./o-state-db-contract.js";
-import { executeExistingOStateRead } from "./o-state-db-readonly.js";
+  AurotroneStateDatabase,
+  AurotroneStateDatabaseOptions,
+} from "./aurotrone-state-db-contract.js";
+import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
 import {
   assertAgentDeletionJournalAvailable,
   ensureAgentDeletionJournalPhaseSchema,
-} from "./o-state-db-schema-additive.js";
-import type { DB as OStateKyselyDatabase } from "./o-state-db.generated.js";
-import { resolveORegisteredAgentDatabasePath } from "./o-state-db.paths.js";
-import { captureOStateWorkerContext } from "./o-state-worker-context.js";
+} from "./aurotrone-state-db-schema-additive.js";
+import type { DB as AurotroneStateKyselyDatabase } from "./aurotrone-state-db.generated.js";
+import { resolveAurotroneRegisteredAgentDatabasePath } from "./aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "./aurotrone-state-worker-context.js";
 
 export type {
   AgentDeletionJournalCleanupPath,
@@ -53,7 +53,7 @@ export type {
   AgentDeletionJournalInput,
 } from "./agent-deletion-journal.types.js";
 
-function prepareDeletionDiscovery(database: OStateDatabase) {
+function prepareDeletionDiscovery(database: AurotroneStateDatabase) {
   return (
     getAgentDeletionDiscovery(database.db) ??
     readRetainedAgentDeletionsFromDatabase(database.db, database.path, "runtime-discovery")
@@ -61,14 +61,14 @@ function prepareDeletionDiscovery(database: OStateDatabase) {
 }
 
 function publishDeletingAgent(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   discovery: AgentDeletionJournalDisposition,
   entry: AgentDeletionJournalEntry,
 ) {
   updateAgentDeletionDiscovery(database.db, discovery, entry.agentId, () => ({
     agentId: entry.agentId,
     agentDir: entry.agentDir,
-    databasePaths: [path.join(entry.agentDir, "o-agent.sqlite"), ...entry.databasePaths],
+    databasePaths: [path.join(entry.agentDir, "aurotrone-agent.sqlite"), ...entry.databasePaths],
     cleanupCompleted: false,
   }));
   agentDeletionJournalPublication.stagePostimages(database.db, [
@@ -81,7 +81,7 @@ function publishDeletingAgent(
 }
 
 type AgentDeletionDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "agent_databases" | "agent_deletion_journal"
 >;
 
@@ -108,7 +108,7 @@ function assertAgentDeletionIdentityClaimAllowed(
 }
 
 function readAgentDeletionPathFenceRows(
-  database: OStateDatabase["db"],
+  database: AurotroneStateDatabase["db"],
   purpose: AgentDeletionJournalPurpose = "runtime",
   agentId?: string,
 ) {
@@ -147,7 +147,7 @@ function readAgentDeletionPathFenceRows(
 
 export function prepareAgentDeletionPathFence(
   claim: { agentId: string; path: string; fenceAgentId?: string },
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
   purpose: AgentDeletionJournalPurpose = claim.fenceAgentId ? "maintenance" : "runtime",
 ): AgentDeletionPathFenceSnapshot {
   const env = options.env ?? process.env;
@@ -164,7 +164,7 @@ export function prepareAgentDeletionPathFence(
 }
 
 export function assertAgentDeletionPathFence(
-  state: OStateDatabase,
+  state: AurotroneStateDatabase,
   snapshot: AgentDeletionPathFenceSnapshot,
 ): void {
   const database = state.db;
@@ -292,7 +292,7 @@ export function parseCleanupPaths(value: string): AgentDeletionJournalCleanupPat
 }
 
 export function readAgentDeletionJournalInDatabase(
-  database: Pick<OStateDatabase, "db">,
+  database: Pick<AurotroneStateDatabase, "db">,
   agentId: string,
   purpose: AgentDeletionJournalPurpose = "maintenance",
 ): AgentDeletionJournalEntry | undefined {
@@ -301,7 +301,7 @@ export function readAgentDeletionJournalInDatabase(
 }
 
 export function listPendingAgentDeletionJournalsInDatabase(
-  database: Pick<OStateDatabase, "db">,
+  database: Pick<AurotroneStateDatabase, "db">,
 ): { entries: AgentDeletionJournalEntry[]; manualTemplateAgentIds: string[] } {
   const entries: AgentDeletionJournalEntry[] = [];
   const manualTemplateAgentIds: string[] = [];
@@ -319,7 +319,7 @@ export function listPendingAgentDeletionJournalsInDatabase(
 }
 
 export function beginAgentDeletionJournalInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   entry: AgentDeletionJournalInput,
   preserveDeleteFiles = false,
   recoveryOperationId?: string,
@@ -358,7 +358,7 @@ export function beginAgentDeletionJournalInDatabase(
     db.selectFrom("agent_databases").select("path").where("agent_id", "=", normalized.agentId),
   ).rows.flatMap((row) =>
     resolveSqliteDatabaseFilePaths(
-      resolveORegisteredAgentDatabasePath(database.path, row.path),
+      resolveAurotroneRegisteredAgentDatabasePath(database.path, row.path),
     ),
   );
   const previous = existing && fromRow(existing);
@@ -430,7 +430,7 @@ export function beginAgentDeletionJournalInDatabase(
 }
 
 export function updateAgentDeletionJournalPathsInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   agentId: string,
   operationId: string,
   ...change:
@@ -460,7 +460,7 @@ export function updateAgentDeletionJournalPathsInDatabase(
         (entry) =>
           entry && {
             ...entry,
-            databasePaths: [path.join(entry.agentDir, "o-agent.sqlite"), ...paths],
+            databasePaths: [path.join(entry.agentDir, "aurotrone-agent.sqlite"), ...paths],
           },
       );
     }
@@ -470,7 +470,7 @@ export function updateAgentDeletionJournalPathsInDatabase(
 }
 
 export function handoffAgentDeletionJournalInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   agentId: string,
   operationId: string,
   retryOperationId: string,
@@ -501,7 +501,7 @@ export function handoffAgentDeletionJournalInDatabase(
 }
 
 export function completeAgentDeletionJournalInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   agentId: string,
   operationId: string,
 ): boolean {
@@ -543,7 +543,7 @@ export function completeAgentDeletionJournalInDatabase(
 }
 
 export function deleteAgentDeletionJournalInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   agentId: string,
   operationId: string,
   completedOnly: boolean,
@@ -572,14 +572,14 @@ export function deleteAgentDeletionJournalInDatabase(
 
 export async function readAgentDeletionJournalAsync(
   agentId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<AgentDeletionJournalEntry | undefined> {
-  const context = captureOStateWorkerContext({
+  const context = captureAurotroneStateWorkerContext({
     ...options,
     path: options.database?.path ?? options.path,
   });
-  const { runOStateWorkerOperation } = await import("./o-state-worker-store.js");
-  const result = await runOStateWorkerOperation(
+  const { runAurotroneStateWorkerOperation } = await import("./aurotrone-state-worker-store.js");
+  const result = await runAurotroneStateWorkerOperation(
     context,
     (scope) =>
       scope.execute({ type: "agentDeletion.read", input: { agentId: normalizeAgentId(agentId) } }),
@@ -590,9 +590,9 @@ export async function readAgentDeletionJournalAsync(
 }
 
 export async function listPendingAgentDeletionJournalsAsync(
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<ReturnType<typeof listPendingAgentDeletionJournalsInDatabase>> {
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     options,
     { type: "agentRecovery.pendingDeletions", input: undefined },
     { current: true },
@@ -605,14 +605,14 @@ export async function listPendingAgentDeletionJournalsAsync(
 
 export async function assertNoAgentDatabaseLeasesAsync(
   agentId: string,
-  options: OStateDatabaseOptions = {},
+  options: AurotroneStateDatabaseOptions = {},
 ): Promise<void> {
-  const context = captureOStateWorkerContext({
+  const context = captureAurotroneStateWorkerContext({
     ...options,
     path: options.database?.path ?? options.path,
   });
-  const { executeOStateWorker } = await import("./o-state-worker-store.js");
-  await executeOStateWorker(context, {
+  const { executeAurotroneStateWorker } = await import("./aurotrone-state-worker-store.js");
+  await executeAurotroneStateWorker(context, {
     type: "agentDeletion.assertNoDatabaseLeasesUnowned",
     input: { agentId: normalizeAgentId(agentId) },
   });

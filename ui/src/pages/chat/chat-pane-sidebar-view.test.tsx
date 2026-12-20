@@ -83,12 +83,12 @@ it("retains loading contents, primary input and outlet through resize and collap
   ));
   flush();
   const panel = mounted.container.querySelector(".side-panel__panel")!;
-  const placeholder = panel.querySelector("o-panel-loading-skeleton")!;
+  const placeholder = panel.querySelector("aurotrone-panel-loading-skeleton")!;
   const contents = placeholder.querySelector(".rows")!;
   resize(700);
   flush();
   expect(mounted.container.querySelector(".side-panel__panel")).toBe(panel);
-  expect(panel.querySelector("o-panel-loading-skeleton")).toBe(placeholder);
+  expect(panel.querySelector("aurotrone-panel-loading-skeleton")).toBe(placeholder);
   expect(placeholder.querySelector(".rows")).toBe(contents);
   const region = mounted.container.querySelector<HTMLElement>(".sidebar-region")!;
   expect(region.style.getPropertyValue("--side-panel-width")).toBe("376px");
@@ -159,7 +159,7 @@ it("routes portalled mobile events and releases refs when the region or view unm
   const { region, view, header } = refs;
   expect(region).toBe(mounted.container.querySelector(".sidebar-region"));
   expect(header).toBe(mounted.container.querySelector(".sidebar-region__header"));
-  expect(view).toBe(mounted.container.querySelector("o-chat-sidebar-region"));
+  expect(view).toBe(mounted.container.querySelector("aurotrone-chat-sidebar-region"));
   const input = mounted.getByLabelText<HTMLInputElement>("Panel search");
   expect(input.closest(".chat-mobile-host")).not.toBeNull();
   input.focus();

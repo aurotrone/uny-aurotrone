@@ -11,9 +11,9 @@ import {
 import { prepareSessionStoreTargetCandidates as prepare } from "./session-store-target-inventory.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const capturedAlias = "/tmp/RUNNER~1/o-agent.sqlite";
-const canonicalAlias = "/tmp/runneradmin/o-agent.sqlite";
-const redirectedAlias = "/tmp/replacement/o-agent.sqlite";
+const capturedAlias = "/tmp/RUNNER~1/aurotrone-agent.sqlite";
+const canonicalAlias = "/tmp/runneradmin/aurotrone-agent.sqlite";
+const redirectedAlias = "/tmp/replacement/aurotrone-agent.sqlite";
 
 function captureWrites(storePath: string) {
   const result = prepare({ write: { storePath } });
@@ -97,8 +97,8 @@ test.each([true, false])("limits Windows alias custody to its parent (same=%s)",
   const root = tempDirs.make("session-store-windows-alias-");
   const shortPath = sameParent
     ? path.join(root, "OPENCL~1")
-    : path.join(directory(root, "RUNNER~1"), "o-agent.sqlite");
-  const longPath = path.join(sameParent ? root : directory(root, "other"), "o-agent.sqlite");
+    : path.join(directory(root, "RUNNER~1"), "aurotrone-agent.sqlite");
+  const longPath = path.join(sameParent ? root : directory(root, "other"), "aurotrone-agent.sqlite");
   fs.writeFileSync(shortPath, "");
   fs.linkSync(shortPath, longPath);
   vi.spyOn(process, "platform", "get").mockReturnValue("win32");
@@ -112,10 +112,10 @@ test.each([true, false])("limits Windows alias custody to its parent (same=%s)",
 });
 
 test.each([
-  ["file", "/tmp/custom/o-agent.sqlite", "/tmp/database-target/o-agent.sqlite", true],
+  ["file", "/tmp/custom/aurotrone-agent.sqlite", "/tmp/database-target/aurotrone-agent.sqlite", true],
   ["directory", "/tmp/custom", "/tmp/replacement", false],
 ] as const)("tracks family directory identity (%s retargeted)", (_kind, from, to, current) => {
-  const family = "/tmp/custom/o-agent.sqlite";
+  const family = "/tmp/custom/aurotrone-agent.sqlite";
   mockRealpath(from, to);
   expect(isCurrent({ path: family, physicalPath: family, scope: "sibling-family" })).toBe(current);
 });

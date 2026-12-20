@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -19,8 +19,8 @@ struct LaunchAgentManagerTests {
         var loaded: Bool?
         await manager.loadStatus(profile: profile) { loaded = $0 }.value
         #expect(loaded == false)
-        #expect(await !manager.set(enabled: true, bundlePath: "/Applications/O.app", profile: profile).value)
-        #expect(await !manager.set(enabled: false, bundlePath: "/Applications/O.app", profile: profile).value)
+        #expect(await !manager.set(enabled: true, bundlePath: "/Applications/Aurotrone.app", profile: profile).value)
+        #expect(await !manager.set(enabled: false, bundlePath: "/Applications/Aurotrone.app", profile: profile).value)
         #expect(await !manager.restart(profile: profile).value)
         #expect(try String(contentsOf: plistURL, encoding: .utf8) == "original")
         #expect(await calls.arguments.isEmpty)
@@ -39,13 +39,13 @@ struct LaunchAgentManagerTests {
         }
         let reloaded = await manager.set(
             enabled: true,
-            bundlePath: "/Applications/O.app",
+            bundlePath: "/Applications/Aurotrone.app",
             profile: AppProfile(environment: [:])).value
 
         #expect(reloaded)
         let plist = try #require(PropertyListSerialization.propertyList(
             from: Data(contentsOf: plistURL), format: nil) as? [String: Any])
-        #expect(plist["ProgramArguments"] as? [String] == ["/Applications/O.app/Contents/MacOS/O"])
+        #expect(plist["ProgramArguments"] as? [String] == ["/Applications/Aurotrone.app/Contents/MacOS/Aurotrone"])
         let operations = await calls.arguments.map(\.first)
         #expect(operations == (loaded ? ["print"] : ["print", "bootstrap", "print"]))
     }
@@ -71,7 +71,7 @@ struct LaunchAgentManagerTests {
         var failure: String?
         let applied = await manager.set(
             enabled: true,
-            bundlePath: "/Applications/O.app",
+            bundlePath: "/Applications/Aurotrone.app",
             profile: AppProfile(environment: [:]),
             onResult: { observed = $0
                 failure = $1
@@ -101,7 +101,7 @@ struct LaunchAgentManagerTests {
 
         let applied = await manager.set(
             enabled: true,
-            bundlePath: "/Applications/O.app",
+            bundlePath: "/Applications/Aurotrone.app",
             profile: AppProfile(environment: [:])).value
 
         #expect(!applied)
@@ -124,7 +124,7 @@ struct LaunchAgentManagerTests {
         }
 
         #expect(await !manager.set(
-            enabled: true, bundlePath: "/Applications/O.app",
+            enabled: true, bundlePath: "/Applications/Aurotrone.app",
             profile: AppProfile(environment: [:])).value)
         #expect(try String(contentsOf: plistURL, encoding: .utf8) == "original")
         #expect(await calls.arguments.allSatisfy { $0.first == "print" })
@@ -252,13 +252,13 @@ struct LaunchAgentManagerTests {
         let hydration = manager.loadStatus(profile: profile) { delivered.append($0) }
         await entered.wait()
         let disabled = await manager.set(
-            enabled: false, bundlePath: "/Applications/O.app", profile: profile).value
+            enabled: false, bundlePath: "/Applications/Aurotrone.app", profile: profile).value
         release.open()
         await hydration.value
 
         #expect(disabled)
         #expect(await manager.set(
-            enabled: false, bundlePath: "/Applications/O.app", profile: profile).value)
+            enabled: false, bundlePath: "/Applications/Aurotrone.app", profile: profile).value)
         #expect(delivered.isEmpty)
         #expect(!FileManager.default.fileExists(atPath: plistURL.path))
     }
@@ -280,9 +280,9 @@ struct LaunchAgentManagerTests {
             return 0
         }
         let profile = AppProfile(environment: [:])
-        let enabling = manager.set(enabled: true, bundlePath: "/Applications/O.app", profile: profile)
+        let enabling = manager.set(enabled: true, bundlePath: "/Applications/Aurotrone.app", profile: profile)
         await entered.wait()
-        let disabling = manager.set(enabled: false, bundlePath: "/Applications/O.app", profile: profile)
+        let disabling = manager.set(enabled: false, bundlePath: "/Applications/Aurotrone.app", profile: profile)
         release.open()
         #expect(await !enabling.value)
         #expect(await disabling.value)
@@ -291,7 +291,7 @@ struct LaunchAgentManagerTests {
     }
 
     @Test func `launch at login plist does not keep app alive after manual quit`() throws {
-        let data = try LaunchAgentManager.plistContents(bundlePath: "/Applications/O.app")
+        let data = try LaunchAgentManager.plistContents(bundlePath: "/Applications/Aurotrone.app")
         let object = try #require(
             PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
 
@@ -299,17 +299,17 @@ struct LaunchAgentManagerTests {
         #expect(object["KeepAlive"] == nil)
 
         let args = try #require(object["ProgramArguments"] as? [String])
-        #expect(args == ["/Applications/O.app/Contents/MacOS/O"])
+        #expect(args == ["/Applications/Aurotrone.app/Contents/MacOS/Aurotrone"])
     }
 
     @MainActor
     @Test func `launch at login plist preserves normalized profile environment once`() async throws {
-        let bundlePath = "/Applications/R&D <Team>/O.app"
-        let logDirectory = "/tmp/o-login-&<logs>"
+        let bundlePath = "/Applications/R&D <Team>/Aurotrone.app"
+        let logDirectory = "/tmp/aurotrone-login-&<logs>"
         try await TestIsolation.withEnvValues([
             "AUROTRONE_CONFIG_PATH": "  /tmp/custom&<aurotrone>\"'.json  ",
             "AUROTRONE_LOG_DIR": logDirectory,
-            "AUROTRONE_STATE_DIR": "/tmp/o-state",
+            "AUROTRONE_STATE_DIR": "/tmp/aurotrone-state",
         ]) {
             let data = try LaunchAgentManager.plistContents(
                 bundlePath: bundlePath,
@@ -319,11 +319,11 @@ struct LaunchAgentManagerTests {
                 PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
 
             let environment = try #require(object["EnvironmentVariables"] as? [String: String])
-            #expect(object["ProgramArguments"] as? [String] == ["\(bundlePath)/Contents/MacOS/O"])
-            #expect(object["StandardOutPath"] as? String == "\(logDirectory)/o-stdout.log")
-            #expect(object["StandardErrorPath"] as? String == "\(logDirectory)/o-stdout.log")
+            #expect(object["ProgramArguments"] as? [String] == ["\(bundlePath)/Contents/MacOS/Aurotrone"])
+            #expect(object["StandardOutPath"] as? String == "\(logDirectory)/aurotrone-stdout.log")
+            #expect(object["StandardErrorPath"] as? String == "\(logDirectory)/aurotrone-stdout.log")
             #expect(environment["AUROTRONE_CONFIG_PATH"] == "/tmp/custom&<aurotrone>\"'.json")
-            #expect(environment["AUROTRONE_STATE_DIR"] == "/tmp/o-state")
+            #expect(environment["AUROTRONE_STATE_DIR"] == "/tmp/aurotrone-state")
             #expect(environment["PATH"]?.contains("/tmp/custom&<bin>") == true)
             #expect(plist.components(separatedBy: "<key>AUROTRONE_CONFIG_PATH</key>").count == 2)
             #expect(plist.components(separatedBy: "<key>AUROTRONE_STATE_DIR</key>").count == 2)
@@ -336,7 +336,7 @@ struct LaunchAgentManagerTests {
             "AUROTRONE_CONFIG_PATH": nil,
             "AUROTRONE_STATE_DIR": " \n ",
         ]) {
-            let data = try LaunchAgentManager.plistContents(bundlePath: "/Applications/O.app")
+            let data = try LaunchAgentManager.plistContents(bundlePath: "/Applications/Aurotrone.app")
             let object = try #require(
                 PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
 

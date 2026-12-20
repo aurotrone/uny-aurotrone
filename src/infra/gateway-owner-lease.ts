@@ -8,34 +8,34 @@ import { isLiveStateRead } from "../state/artifact-preserving-state-reads.js";
 import {
   prepareAgentDatabaseLeaseProvenance,
   readAgentDatabaseLeaseProvenance,
-} from "../state/o-agent-db-lease-provenance.js";
-import type { OStateSchemaReadAdmission } from "../state/o-state-db-contract.js";
-import { isStatePostgres } from "../state/o-state-db-engine.js";
+} from "../state/aurotrone-agent-db-lease-provenance.js";
+import type { AurotroneStateSchemaReadAdmission } from "../state/aurotrone-state-db-contract.js";
+import { isStatePostgres } from "../state/aurotrone-state-db-engine.js";
 import {
-  executeExistingOStateRead,
+  executeExistingAurotroneStateRead,
   isArtifactPreservingStateRead,
   withArtifactPreservingStateReads,
-  withExistingOStateDatabaseCurrentReadOnly,
-  withExistingOStateDatabaseReadOnly,
-} from "../state/o-state-db-readonly.js";
-import type { DB } from "../state/o-state-db.generated.js";
-import { withOStateStartupMigrationCheckpointDatabase } from "../state/o-state-db.js";
+  withExistingAurotroneStateDatabaseCurrentReadOnly,
+  withExistingAurotroneStateDatabaseReadOnly,
+} from "../state/aurotrone-state-db-readonly.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { withAurotroneStateStartupMigrationCheckpointDatabase } from "../state/aurotrone-state-db.js";
 import {
   existingPathOrUndefined,
-  resolveOStateSqlitePath,
-} from "../state/o-state-db.paths.js";
-import { startOStateLeaseHeartbeat } from "../state/o-state-lease-heartbeat.js";
+  resolveAurotroneStateSqlitePath,
+} from "../state/aurotrone-state-db.paths.js";
+import { startAurotroneStateLeaseHeartbeat } from "../state/aurotrone-state-lease-heartbeat.js";
 import {
-  patchOStateLeasePayloadInTransaction,
-  releaseOStateLeaseInTransaction,
-} from "../state/o-state-lease-store.js";
-import { captureOStateReadSource } from "../state/o-state-read-worker.js";
-import type { OStateReadOutcome } from "../state/o-state-read.types.js";
+  patchAurotroneStateLeasePayloadInTransaction,
+  releaseAurotroneStateLeaseInTransaction,
+} from "../state/aurotrone-state-lease-store.js";
+import { captureAurotroneStateReadSource } from "../state/aurotrone-state-read-worker.js";
+import type { AurotroneStateReadOutcome } from "../state/aurotrone-state-read.types.js";
 import {
-  captureOStateReadWorkerContext,
-  captureOStateWorkerContext,
-} from "../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+  captureAurotroneStateReadWorkerContext,
+  captureAurotroneStateWorkerContext,
+} from "../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import { readProcessMachineIdentity } from "./current-machine-identity.js";
 import { isTruthyEnvValue } from "./env.js";
 import {
@@ -122,13 +122,13 @@ export async function assertGatewayOwnerLeaseStopped(
   owner: StateDatabaseSchemaLease,
   schemaMaintenance = false,
 ): Promise<void> {
-  const pathname = resolveOStateSqlitePath(env);
+  const pathname = resolveAurotroneStateSqlitePath(env);
   owner.assertDatabaseAccess(pathname);
   if (existingPathOrUndefined(pathname) === undefined) {
     return;
   }
-  const context = captureOStateReadWorkerContext({ env, path: pathname });
-  const source = captureOStateReadSource();
+  const context = captureAurotroneStateReadWorkerContext({ env, path: pathname });
+  const source = captureAurotroneStateReadSource();
   const transport = source.createTransport(
     { type: "gatewayOwnerLease.read", schemaMaintenance },
     undefined,
@@ -151,7 +151,7 @@ export async function assertGatewayOwnerLeaseStopped(
   };
   let prepared: AsyncPreparedSqliteReadOnlyLocation | undefined;
   let releaseSnapshot: (() => void) | undefined;
-  let read: Promise<OStateReadOutcome> | undefined;
+  let read: Promise<AurotroneStateReadOutcome> | undefined;
   let closing: Promise<void> | undefined;
   const close = (): Promise<void> =>
     (closing ??= (async () => {
@@ -172,7 +172,7 @@ export async function assertGatewayOwnerLeaseStopped(
     return close();
   });
   const errors: unknown[] = [];
-  let outcome: OStateReadOutcome | undefined;
+  let outcome: AurotroneStateReadOutcome | undefined;
   try {
     authority.assertCurrent();
     if (schemaMaintenance && !isStatePostgres() && !isLiveStateRead()) {
@@ -239,20 +239,20 @@ export function readGatewayOwnerLease(
     env?: NodeJS.ProcessEnv;
     port?: number;
     current?: boolean;
-    openStateSchemaReadAdmission?: OStateSchemaReadAdmission;
+    openStateSchemaReadAdmission?: AurotroneStateSchemaReadAdmission;
   } = {},
 ): GatewayOwnerLeaseIdentity | undefined {
   const operation = ({ db }: { db: EngineConnection }) =>
     readGatewayOwnerLeaseFromDatabase(db, params.port);
   if (!params.current && !params.openStateSchemaReadAdmission) {
-    return withExistingOStateDatabaseReadOnly(operation, { env: params.env });
+    return withExistingAurotroneStateDatabaseReadOnly(operation, { env: params.env });
   }
   const allowNativeRead =
     !isStatePostgres() && !params.openStateSchemaReadAdmission && !isArtifactPreservingStateRead()
       ? true
       : undefined;
   try {
-    return withExistingOStateDatabaseCurrentReadOnly(
+    return withExistingAurotroneStateDatabaseCurrentReadOnly(
       operation,
       { env: params.env, allowNativeRead },
       params.openStateSchemaReadAdmission,
@@ -261,7 +261,7 @@ export function readGatewayOwnerLease(
     if (!allowNativeRead || isLiveStateRead() || sqliteExtendedResultCode(error) !== 776) {
       throw error;
     }
-    return withExistingOStateDatabaseCurrentReadOnly(operation, { env: params.env });
+    return withExistingAurotroneStateDatabaseCurrentReadOnly(operation, { env: params.env });
   }
 }
 
@@ -274,10 +274,10 @@ export async function readGatewayOwnerLeaseAsync(
       ? AbortSignal.any([params.signal, callerSignal])
       : (params.signal ?? callerSignal),
   );
-  const context = captureOStateReadWorkerContext({ env: params.env });
+  const context = captureAurotroneStateReadWorkerContext({ env: params.env });
   const live = !isStatePostgres() && !isArtifactPreservingStateRead();
   const read = (native?: true) =>
-    executeExistingOStateRead(
+    executeExistingAurotroneStateRead(
       { env: params.env },
       { type: "gatewayOwnerLease.read", schemaMaintenance: false },
       {
@@ -314,7 +314,7 @@ export function acquireGatewayOwnerLease(params: {
   owner?: string;
 }): GatewayOwnerLease {
   const env = params.env ?? process.env;
-  const databasePath = resolveOStateSqlitePath(env);
+  const databasePath = resolveAurotroneStateSqlitePath(env);
   const custody = captureGatewayStateOwner(databasePath);
   const identity = { ...gatewayOwnerKey, owner: params.owner ?? randomUUID() };
   const processOwner = {
@@ -338,7 +338,7 @@ export function acquireGatewayOwnerLease(params: {
     operation: "acquire" | "release" | "listening",
     mutate: (db: EngineConnection) => T,
   ) =>
-    withOStateStartupMigrationCheckpointDatabase(
+    withAurotroneStateStartupMigrationCheckpointDatabase(
       (db) =>
         db.isTransaction
           ? mutate(db)
@@ -389,12 +389,12 @@ export function acquireGatewayOwnerLease(params: {
     }
     return leaseExpiresAt;
   });
-  let heartbeat: ReturnType<typeof startOStateLeaseHeartbeat> | undefined;
+  let heartbeat: ReturnType<typeof startAurotroneStateLeaseHeartbeat> | undefined;
   let constructionFailure: { error: unknown } | undefined;
   let warned = false;
   const ready = (async () => {
     try {
-      heartbeat = startOStateLeaseHeartbeat({
+      heartbeat = startAurotroneStateLeaseHeartbeat({
         path: databasePath,
         identity,
         leaseMs: STARTUP_MIGRATION_LEASE_TTL_MS,
@@ -425,7 +425,7 @@ export function acquireGatewayOwnerLease(params: {
     markListening() {
       mutateLease("listening", (db) => {
         custody?.assertCurrent();
-        const updated = patchOStateLeasePayloadInTransaction(db, identity, {
+        const updated = patchAurotroneStateLeasePayloadInTransaction(db, identity, {
           listeningAt: Date.now(),
           stateDatabaseProvenance: readAgentDatabaseLeaseProvenance(databasePath),
         });
@@ -435,14 +435,14 @@ export function acquireGatewayOwnerLease(params: {
       });
     },
     async publishExternalRestartReceipt() {
-      const context = captureOStateWorkerContext({ env, path: databasePath });
+      const context = captureAurotroneStateWorkerContext({ env, path: databasePath });
       const assertOwner = await custody?.prepareAccess(context);
       const assertCurrent = () => {
         context.admission.assertCurrent();
         assertOwner?.();
       };
       const input = { owner: identity.owner, externalRestartReceipt: randomUUID() };
-      const updated = await runOStateWorkerOperation(
+      const updated = await runAurotroneStateWorkerOperation(
         context,
         (scope) => scope.execute({ type: "restartLifecycle.publishExternalRestartReceipt", input }),
         {
@@ -471,7 +471,7 @@ export function acquireGatewayOwnerLease(params: {
         assertCurrent?.();
         if (!custody?.signal.aborted) {
           mutateLease("release", (db) => {
-            releaseOStateLeaseInTransaction(db, identity);
+            releaseAurotroneStateLeaseInTransaction(db, identity);
           });
         }
       } catch (error) {

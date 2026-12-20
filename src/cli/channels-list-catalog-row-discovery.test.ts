@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeEach, expect, it, vi } from "vitest";
 import type { ChannelPluginCatalogEntry } from "../channels/plugins/catalog.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resetPluginRuntimeStateForTest } from "../plugins/runtime.js";
 import {
   createColdPluginConfig,
@@ -13,7 +13,7 @@ import {
 } from "../plugins/test-helpers/cold-plugin-fixtures.js";
 
 const testState = vi.hoisted(() => ({
-  config: {} as OConfig,
+  config: {} as AurotroneConfig,
   json: [] as unknown[],
   catalogEntries: [] as ChannelPluginCatalogEntry[],
   manifestRegistryRebuilds: 0,
@@ -65,7 +65,7 @@ vi.mock("../runtime.js", () => ({
 
 import { tryRouteCli } from "./route.js";
 
-const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "o-channels-list-catalog-rows-"));
+const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-channels-list-catalog-rows-"));
 
 const OWNERLESS_CHANNEL_IDS = ["feishu", "googlechat", "matrix", "twitch"] as const;
 
@@ -80,7 +80,7 @@ async function runChannelsListJson(channelIds: readonly string[]) {
   );
   testState.config = {
     channels: Object.fromEntries(channelIds.map((channelId) => [channelId, { enabled: true }])),
-  } as OConfig;
+  } as AurotroneConfig;
   testState.json = [];
   testState.manifestRegistryRebuilds = 0;
   await expect(tryRouteCli(["node", "aurotrone", "channels", "list", "--json"])).resolves.toBe(true);

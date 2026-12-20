@@ -26,7 +26,7 @@ describe("resolveSessionBoundaryPromptCacheKey", () => {
     expect(new Set(keys).size).toBe(keys.length);
     expect(keys[0]).toBe(resolveSessionBoundaryPromptCacheKey({ ...scope }));
     for (const key of keys) {
-      expect(key).toMatch(/^o-[0-9a-f]{32}$/);
+      expect(key).toMatch(/^aurotrone-[0-9a-f]{32}$/);
     }
   });
 

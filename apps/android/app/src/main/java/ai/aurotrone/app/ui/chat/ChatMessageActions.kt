@@ -1,12 +1,12 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.R
-import ai.o.app.chat.ChatMessageContent
-import ai.o.app.i18n.nativeString
-import ai.o.app.ui.AppAlertDialog
-import ai.o.app.ui.AppDropdownMenu
-import ai.o.app.ui.design.AuroIconButton
-import ai.o.app.ui.design.AuroTheme
+import ai.aurotrone.app.R
+import ai.aurotrone.app.chat.ChatMessageContent
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.ui.AppAlertDialog
+import ai.aurotrone.app.ui.AppDropdownMenu
+import ai.aurotrone.app.ui.design.AuroIconButton
+import ai.aurotrone.app.ui.design.AuroTheme
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager

@@ -30,7 +30,7 @@ import {
   toDatabaseOptions,
 } from "../../config/sessions/session-accessor.sqlite-scope.js";
 import { waitForSessionTranscriptIndexReconcilesInStateDir } from "../../config/sessions/session-transcript-reconcile.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import * as workerAdmission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
@@ -40,12 +40,12 @@ import {
   type InternalSessionTranscriptUpdate,
 } from "../../sessions/transcript-events.js";
 import {
-  closeOAgentDatabasesAsync,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { closeOStateDatabaseByPathAsync } from "../../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { createWorkerTranscriptRuntime } from "../../worker/embedded-agent-transcript.runtime.js";
 import { prepareAgentRunUserTurn } from "../agent-turn/agent-run-user-turn.js";
 import type { AgentTurnContext } from "../agent-turn/types.js";
@@ -96,13 +96,13 @@ describe("worker transcript commit application", () => {
   let storePath: string;
   let sessionTarget: Awaited<ReturnType<typeof resolveSessionTranscriptRuntimeTarget>>;
   let ADMITTED_OWNER: Omit<Parameters<WorkerTranscriptCommitter["commit"]>[0], "request">;
-  let cfg: OConfig;
+  let cfg: AurotroneConfig;
   let committer: WorkerTranscriptCommitter;
   let ledgerStore: WorkerTranscriptCommitStore;
   let unsubscribe: (() => void) | undefined;
 
   beforeEach(async () => {
-    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "o-worker-turn-"));
+    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "aurotrone-worker-turn-"));
     vi.stubEnv("AUROTRONE_STATE_DIR", root);
     sessionsDir = path.join(root, "agents", "main", "sessions");
     storePath = path.join(sessionsDir, "sessions.json");
@@ -132,7 +132,7 @@ describe("worker transcript commit application", () => {
       sessionTarget: { ...sessionTarget, expectedLifecycleRevision: "worker-original-revision" },
       assertCurrent: () => undefined,
     };
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     stateDatabasePath = database.path;
     ledgerStore = createWorkerTranscriptCommitStore({ database });
     committer = createWorkerTranscriptCommitter({ store: ledgerStore });
@@ -143,8 +143,8 @@ describe("worker transcript commit application", () => {
     clearRuntimeConfigSnapshot();
     try {
       await waitForSessionTranscriptIndexReconcilesInStateDir(root);
-      await closeOAgentDatabasesAsync(root);
-      await closeOStateDatabaseByPathAsync(stateDatabasePath);
+      await closeAurotroneAgentDatabasesAsync(root);
+      await closeAurotroneStateDatabaseByPathAsync(stateDatabasePath);
       await fs.rm(root, { recursive: true, force: true });
     } finally {
       vi.unstubAllEnvs();
@@ -153,7 +153,7 @@ describe("worker transcript commit application", () => {
 
   it("commits through an admitted database alias without invalidating retained tool policy", async () => {
     const entry = loadSessionEntry(sessionTarget);
-    const databasePath = resolveOAgentSqlitePath(
+    const databasePath = resolveAurotroneAgentSqlitePath(
       toDatabaseOptions(resolveSqliteTranscriptScope(sessionTarget)),
     );
     const retained = retainPreparedSessionEntryPredicate({
@@ -591,7 +591,7 @@ describe("worker transcript commit application", () => {
   });
 
   it("rolls back the entire transcript batch when commit authority is revoked", async () => {
-    const databasePath = resolveOAgentSqlitePath(
+    const databasePath = resolveAurotroneAgentSqlitePath(
       toDatabaseOptions(resolveSqliteTranscriptScope(sessionTarget)),
     );
     let current = true;
@@ -782,12 +782,12 @@ describe("worker transcript commit application", () => {
     const reopened = await SessionManager.openAsync(sessionTarget);
     const deliveredMessage = {
       role: "assistant",
-      __o: { runId: IDENTITY.runId },
+      __aurotrone: { runId: IDENTITY.runId },
       content: [
         { type: "text", text: "Finished." },
         { type: "text", text: "Use `[[reply_to_current]]` literally." },
       ],
-      oDelivery: {
+      aurotroneDelivery: {
         audioAsVoice: true,
         replyToId: "message-7",
         tts: {
@@ -800,18 +800,18 @@ describe("worker transcript commit application", () => {
     expect(reopened.getEntries()).toMatchObject([
       { message: { role: "user", content: [{ type: "text", text: literalUserText }] } },
       {
-        message: { role: "assistant", __o: { runId: IDENTITY.runId } },
+        message: { role: "assistant", __aurotrone: { runId: IDENTITY.runId } },
       },
       {
         message: {
           role: "toolResult",
-          __o: { runId: IDENTITY.runId },
+          __aurotrone: { runId: IDENTITY.runId },
           content: expect.arrayContaining([image]),
         },
       },
       { id: second.result.newLeafId, parentId: first.result.newLeafId, message: deliveredMessage },
     ]);
-    expect(reopened.getEntries()[0]).not.toHaveProperty("message.oDelivery");
+    expect(reopened.getEntries()[0]).not.toHaveProperty("message.aurotroneDelivery");
     expect(reopened.getLeafId()).toBe(second.result.newLeafId);
     expect(updates).toHaveLength(4);
     for (const update of updates.slice(0, 3)) {
@@ -823,7 +823,7 @@ describe("worker transcript commit application", () => {
       messageSeq: 4,
       runId: IDENTITY.runId,
     });
-    expect(updates[0]?.message).not.toHaveProperty("oDelivery");
+    expect(updates[0]?.message).not.toHaveProperty("aurotroneDelivery");
     expect(updates[1]?.message).not.toHaveProperty("itemId");
     expect(updates[1]).not.toHaveProperty("assistantItemIds");
     expect(reopened.getEntries()[1]).not.toHaveProperty("message.itemId");
@@ -919,7 +919,7 @@ describe("worker transcript commit application", () => {
         cwd: root,
       };
       const databaseOptions = toDatabaseOptions(resolveSqliteTranscriptScope(sessionTarget));
-      const prepared = runOAgentWriteTransaction(
+      const prepared = runAurotroneAgentWriteTransaction(
         () => prepareTranscriptCommit(input),
         databaseOptions,
       );
@@ -930,7 +930,7 @@ describe("worker transcript commit application", () => {
       if (replaceLifecycle) {
         await updateSessionEntry(sessionTarget, () => ({ lifecycleRevision: "replacement" }));
       }
-      const outcome = runOAgentWriteTransaction(
+      const outcome = runAurotroneAgentWriteTransaction(
         () => applyPreparedTranscriptCommit(input, prepared, input.messages, () => undefined),
         databaseOptions,
       );

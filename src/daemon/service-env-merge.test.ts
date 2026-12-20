@@ -23,7 +23,7 @@ it.each(["darwin", "linux", "win32"] as const)(
       };
       for (const environment of [undefined, {}]) {
         const merged = mergeGatewayServiceEnv(caller, {
-          programArguments: ["node", "o.mjs", "gateway"],
+          programArguments: ["node", "aurotrone.mjs", "gateway"],
           environment,
         });
         expect(resolveStateDir(merged)).toBe(path.join(home, ".aurotrone"));
@@ -31,22 +31,22 @@ it.each(["darwin", "linux", "win32"] as const)(
       }
     }),
 );
-const executable = "o.exe|gateway";
-const node = "node.exe|--import|bootstrap.mjs|o.mjs";
+const executable = "aurotrone.exe|gateway";
+const node = "node.exe|--import|bootstrap.mjs|aurotrone.mjs";
 const configPath = (dir: string) => path.join(dir, "aurotrone.json");
 type Environment = GatewayServiceCommandConfig["environment"];
 const profileCases: Array<[string, Environment?, string?, ("argv" | "environment" | "default")?]> =
   [
     [`${node}|--profile=ops|gateway`, saved, "ops", "argv"],
-    ["o.exe|--dev|gateway", saved, "dev", "argv"],
-    ["o.exe|gateway|--dev", { o_profile: "saved" }, "saved", "environment"],
+    ["aurotrone.exe|--dev|gateway", saved, "dev", "argv"],
+    ["aurotrone.exe|gateway|--dev", { aurotrone_profile: "saved" }, "saved", "environment"],
     [executable, undefined, "default", "default"],
     [executable, { AUROTRONE_PROFILE: "Default" }, "default", "environment"],
     [""],
     ["node.exe|"],
-    ["node.exe|--unknown-runtime-flag|o.mjs|gateway"],
-    ["o.exe|--profile|bad profile|gateway"],
-    ["o.exe|--profile=rescue|gateway", { AUROTRONE_PROFILE: "bad profile" }],
+    ["node.exe|--unknown-runtime-flag|aurotrone.mjs|gateway"],
+    ["aurotrone.exe|--profile|bad profile|gateway"],
+    ["aurotrone.exe|--profile=rescue|gateway", { AUROTRONE_PROFILE: "bad profile" }],
   ];
 it.each(profileCases)(
   "resolves Windows service profile: %s without rewriting command evidence",
@@ -85,7 +85,7 @@ it.each([
         ...identity,
       };
       const command: GatewayServiceCommandConfig = direct
-        ? { programArguments: ["o.exe", "--profile=rescue", "gateway"] }
+        ? { programArguments: ["aurotrone.exe", "--profile=rescue", "gateway"] }
         : {
             programArguments: `${node}|--profile|rescue|gateway`.split("|"),
             environment: {
@@ -93,8 +93,8 @@ it.each([
               AUROTRONE_STATE_DIR: savedDir,
               AUROTRONE_CONFIG_PATH: configPath(savedDir),
               AUROTRONE_WINDOWS_TASK_NAME: "Aurotrone Gateway (saved)",
-              AUROTRONE_LAUNCHD_LABEL: "ai.o.saved",
-              AUROTRONE_SYSTEMD_UNIT: "o-gateway-saved.service",
+              AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.saved",
+              AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway-saved.service",
               AUROTRONE_SERVICE_MARKER: "aurotrone",
               AUROTRONE_SERVICE_KIND: "gateway",
               DBUS_SESSION_BUS_ADDRESS: "unix:path=/payload-bus",
@@ -132,7 +132,7 @@ it.each([
 it("keeps the caller's own gateway credentials when the unit runs as another account", () => {
   const caller = { AUROTRONE_GATEWAY_TOKEN: "caller-token", AUROTRONE_GATEWAY_PORT: "29172" };
   const command: GatewayServiceCommandConfig = {
-    programArguments: ["node", "o.mjs", "gateway", "--port", "29171"],
+    programArguments: ["node", "aurotrone.mjs", "gateway", "--port", "29171"],
     environment: { AUROTRONE_GATEWAY_TOKEN: "unit-token", AUROTRONE_GATEWAY_PORT: "29171" },
     foreignServiceAccount: "alice",
   };

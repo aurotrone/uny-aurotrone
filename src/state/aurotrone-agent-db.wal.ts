@@ -1,22 +1,22 @@
 import { createSessionWorkerExecutionSource } from "../config/sessions/session-worker-execution-source.js";
 import { isPostgresSqlConnection } from "../infra/sql-connection.js";
 import { registerSqliteWalWorkerMaintenance } from "../infra/sqlite-wal-write-admission.js";
-import { retainAgentDatabase } from "./o-agent-db-borrower.js";
-import type { OAgentDatabase } from "./o-agent-db-contract.js";
-import { readOAgentDatabaseIdentity } from "./o-agent-db-identity.js";
-import { agentDatabaseLifecycle } from "./o-agent-db-lifecycle.js";
-import { registerOAgentDatabaseAsyncResource } from "./o-agent-db-resources.js";
-import { runOAgentWorkerWrite } from "./o-agent-write-admission.js";
+import { retainAgentDatabase } from "./aurotrone-agent-db-borrower.js";
+import type { AurotroneAgentDatabase } from "./aurotrone-agent-db-contract.js";
+import { readAurotroneAgentDatabaseIdentity } from "./aurotrone-agent-db-identity.js";
+import { agentDatabaseLifecycle } from "./aurotrone-agent-db-lifecycle.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "./aurotrone-agent-db-resources.js";
+import { runAurotroneAgentWorkerWrite } from "./aurotrone-agent-write-admission.js";
 
-export function registerOAgentWalMaintenance(
-  database: OAgentDatabase,
+export function registerAurotroneAgentWalMaintenance(
+  database: AurotroneAgentDatabase,
   env: NodeJS.ProcessEnv,
 ): void {
   if (isPostgresSqlConnection(database.db)) {
     return;
   }
   const options = { agentId: database.agentId, path: database.path, env };
-  const identity = readOAgentDatabaseIdentity(database);
+  const identity = readAurotroneAgentDatabaseIdentity(database);
   const expectedIdentity = {
     kind: "file" as const,
     physicalIdentity: identity.identity,
@@ -42,11 +42,11 @@ export function registerOAgentWalMaintenance(
         return undefined;
       }
       const release = retainAgentDatabase(database.db);
-      const active = runOAgentWorkerWrite(
+      const active = runAurotroneAgentWorkerWrite(
         options,
         async () => {
           assertCurrent();
-          unregister = registerOAgentDatabaseAsyncResource({
+          unregister = registerAurotroneAgentDatabaseAsyncResource({
             ...options,
             revoke: cancel,
             async close() {
@@ -54,10 +54,10 @@ export function registerOAgentWalMaintenance(
               await pending?.catch(() => {});
             },
           });
-          const { captureOAgentDatabaseExecution } =
-            await import("./o-agent-execution.js");
+          const { captureAurotroneAgentDatabaseExecution } =
+            await import("./aurotrone-agent-execution.js");
           assertCurrent();
-          const execution = captureOAgentDatabaseExecution(options, { expectedIdentity });
+          const execution = captureAurotroneAgentDatabaseExecution(options, { expectedIdentity });
           try {
             const result = await execution.runExisting(
               createSessionWorkerExecutionSource(

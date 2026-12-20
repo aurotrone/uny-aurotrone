@@ -1,7 +1,7 @@
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import type { ConfigMachineStateDatabase } from "../state/config-machine-state-row.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
 
 export const INSTALLED_PLUGIN_INDEX_STATE_KEY = "plugins.installedIndex";
 

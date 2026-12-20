@@ -6,7 +6,7 @@ import {
   MAX_OWNER_DEVICES,
   OWNER_CAPABILITIES,
   type AuthorityState,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { StoredAuro } from "./auro-store.js";
 
 const TEXT = "\u0001".repeat(256);

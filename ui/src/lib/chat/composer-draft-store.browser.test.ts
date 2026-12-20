@@ -302,7 +302,7 @@ const store = {
 };
 
 async function expireDraft(scope: Parameters<typeof store.read>[0]) {
-  const database = await databaseApi.requestResult(indexedDB.open("o-control-ui"));
+  const database = await databaseApi.requestResult(indexedDB.open("aurotrone-control-ui"));
   const transaction = database.transaction("composerDrafts", "readwrite");
   const records = transaction.objectStore("composerDrafts");
   const key = JSON.stringify([scope.gatewayOwner, scope.recoveryScope, scope.scopeKey]);
@@ -860,7 +860,7 @@ it("fences stale writes and expires or evicts bounded durable drafts", async () 
 
   const resetLineageScope = scope("reset-lineage-route", "reset-lineage");
   const resetLineage = await loadDraft(resetLineageScope, "cached", 90, "cached");
-  const database = await databaseApi.requestResult(indexedDB.open("o-control-ui"));
+  const database = await databaseApi.requestResult(indexedDB.open("aurotrone-control-ui"));
   const deleteTransaction = database.transaction("composerDrafts", "readwrite");
   deleteTransaction
     .objectStore("composerDrafts")

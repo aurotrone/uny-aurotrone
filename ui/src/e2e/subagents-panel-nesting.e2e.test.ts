@@ -110,7 +110,7 @@ suite.define(() => {
           },
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, parent.key));
-        const parentPane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+        const parentPane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
         const draft = parentPane.locator(".agent-chat__composer-combobox textarea");
         await draft.fill("Keep the parent review draft");
         const activePane = page.locator(".chat-pane-cache__pane--active");
@@ -119,7 +119,7 @@ suite.define(() => {
         expect(await details.getByText(reviewer.label, { exact: true }).count()).toBe(0);
         await closeChatDetails(activePane);
         await openChatSidePanelType(page, "Subagents");
-        const panel = parentPane.locator("o-chat-subagents-panel");
+        const panel = parentPane.locator("aurotrone-chat-subagents-panel");
         const surface = panel.locator(".subagents-desktop");
         const childRow = surface.locator(`[data-session-key="${child.key}"]`);
         const reviewerRow = surface.locator(`[data-session-key="${reviewer.key}"]`);
@@ -258,7 +258,7 @@ suite.define(() => {
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, parent.key));
       await parentWorking.first().waitFor();
       await openChatSidePanelType(page, "Subagents");
-      const panel = page.locator("o-chat-subagents-panel");
+      const panel = page.locator("aurotrone-chat-subagents-panel");
       const row = (group: string) =>
         panel.locator(`[data-group="${group}"][data-session-key="${paused.key}"]`);
       await row("waiting").getByText("Running in background").waitFor();

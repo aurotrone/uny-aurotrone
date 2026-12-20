@@ -36,50 +36,50 @@ import {
   getAgentDeletionDatabaseCleanup,
 } from "./agent-deletion-cleanup.js";
 import { isArtifactPreservingStateRead } from "./artifact-preserving-state-reads.js";
-import { retainAgentDatabase } from "./o-agent-db-borrower.js";
+import { retainAgentDatabase } from "./aurotrone-agent-db-borrower.js";
 import type {
-  OAgentDatabase,
-  OAgentDatabaseOptions,
-  OAgentDatabaseRegistrationObserver,
-  OAgentDatabaseRepairAdmission,
-} from "./o-agent-db-contract.js";
-import { assertOAgentDatabaseIdentity } from "./o-agent-db-identity.js";
-import type { prepareOAgentDatabaseWorkerLease } from "./o-agent-db-lease.js";
+  AurotroneAgentDatabase,
+  AurotroneAgentDatabaseOptions,
+  AurotroneAgentDatabaseRegistrationObserver,
+  AurotroneAgentDatabaseRepairAdmission,
+} from "./aurotrone-agent-db-contract.js";
+import { assertAurotroneAgentDatabaseIdentity } from "./aurotrone-agent-db-identity.js";
+import type { prepareAurotroneAgentDatabaseWorkerLease } from "./aurotrone-agent-db-lease.js";
 import {
   agentDatabaseLifecycle as cache,
   type PendingAgentDatabaseOpen,
-} from "./o-agent-db-lifecycle.js";
-import { assertAgentDatabaseResourceAdmission } from "./o-agent-db-resources.js";
-import { revalidateAgentDatabaseTerminalOpenAsync } from "./o-agent-db-terminal.js";
+} from "./aurotrone-agent-db-lifecycle.js";
+import { assertAgentDatabaseResourceAdmission } from "./aurotrone-agent-db-resources.js";
+import { revalidateAgentDatabaseTerminalOpenAsync } from "./aurotrone-agent-db-terminal.js";
 import {
-  getOAgentDatabaseValidationForTransfer,
-  type OAgentDatabaseValidation,
-} from "./o-agent-db-validation-cache.js";
-import { withWorkerAdmission } from "./o-agent-db-worker-admission.js";
+  getAurotroneAgentDatabaseValidationForTransfer,
+  type AurotroneAgentDatabaseValidation,
+} from "./aurotrone-agent-db-validation-cache.js";
+import { withWorkerAdmission } from "./aurotrone-agent-db-worker-admission.js";
 import {
   INCOGNITO_AGENT_SQLITE_BASENAME,
-  resolveOAgentSqlitePath,
-} from "./o-agent-db.paths.js";
+  resolveAurotroneAgentSqlitePath,
+} from "./aurotrone-agent-db.paths.js";
 import type {
   AgentDatabaseRequestExecutionSource,
-  OAgentDatabaseAdmissionExecution,
-} from "./o-agent-execution-admission-contract.js";
+  AurotroneAgentDatabaseAdmissionExecution,
+} from "./aurotrone-agent-execution-admission-contract.js";
 import {
-  getODatabaseMaintenanceScope,
-  observeODatabaseMaintenanceResource,
-} from "./o-state-db-async-lifecycle.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./o-state-db-contract.js";
+  getAurotroneDatabaseMaintenanceScope,
+  observeAurotroneDatabaseMaintenanceResource,
+} from "./aurotrone-state-db-async-lifecycle.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "./aurotrone-state-db-contract.js";
 
-export type OAgentDatabaseWriteAdmission = <T>(
+export type AurotroneAgentDatabaseWriteAdmission = <T>(
   run: (
     assertCurrent: () => void,
-    validation?: OAgentDatabaseValidation,
+    validation?: AurotroneAgentDatabaseValidation,
     integrityRevoked?: boolean,
   ) => T | Promise<T>,
 ) => Promise<T>;
 
 function assertAgentDatabaseOpenAuthority(
-  operation: SqliteIntegrityOperation<OAgentDatabase>,
+  operation: SqliteIntegrityOperation<AurotroneAgentDatabase>,
   assertCurrent?: () => void,
 ): void {
   try {
@@ -104,8 +104,8 @@ function assertAgentDatabaseOpenAuthority(
 }
 
 function assertAgentDatabaseOperationCurrent(
-  database: OAgentDatabase,
-  options: OAgentDatabaseOptions,
+  database: AurotroneAgentDatabase,
+  options: AurotroneAgentDatabaseOptions,
   pending: PendingAgentDatabaseOpen,
   assertCurrent?: () => void,
 ): void {
@@ -128,30 +128,30 @@ function assertAgentDatabaseWriteAllowed(pathname: string): void {
   }
 }
 
-export function createOAgentDatabaseAdmissionOwner(
+export function createAurotroneAgentDatabaseAdmissionOwner(
   openSteps: (
-    options: OAgentDatabaseOptions,
+    options: AurotroneAgentDatabaseOptions,
     pending?: PendingAgentDatabaseOpen,
-    preparedLease?: ReturnType<typeof prepareOAgentDatabaseWorkerLease>,
-    registrationObserver?: OAgentDatabaseRegistrationObserver,
-    repairAdmission?: OAgentDatabaseRepairAdmission,
-  ) => SqliteIntegrityOperation<OAgentDatabase>,
+    preparedLease?: ReturnType<typeof prepareAurotroneAgentDatabaseWorkerLease>,
+    registrationObserver?: AurotroneAgentDatabaseRegistrationObserver,
+    repairAdmission?: AurotroneAgentDatabaseRepairAdmission,
+  ) => SqliteIntegrityOperation<AurotroneAgentDatabase>,
 ) {
-  function openOAgentDatabase(
-    options: OAgentDatabaseOptions,
-    preparedLease?: ReturnType<typeof prepareOAgentDatabaseWorkerLease>,
-    registrationObserver?: OAgentDatabaseRegistrationObserver,
-  ): OAgentDatabase {
+  function openAurotroneAgentDatabase(
+    options: AurotroneAgentDatabaseOptions,
+    preparedLease?: ReturnType<typeof prepareAurotroneAgentDatabaseWorkerLease>,
+    registrationObserver?: AurotroneAgentDatabaseRegistrationObserver,
+  ): AurotroneAgentDatabase {
     return openAgentDatabase(options, preparedLease, registrationObserver);
   }
 
   function openAgentDatabase(
-    options: OAgentDatabaseOptions,
-    preparedLease?: ReturnType<typeof prepareOAgentDatabaseWorkerLease>,
-    registrationObserver?: OAgentDatabaseRegistrationObserver,
-    repairAdmission?: OAgentDatabaseRepairAdmission,
-  ): OAgentDatabase {
-    assertAgentDatabaseWriteAllowed(resolveOAgentSqlitePath(options));
+    options: AurotroneAgentDatabaseOptions,
+    preparedLease?: ReturnType<typeof prepareAurotroneAgentDatabaseWorkerLease>,
+    registrationObserver?: AurotroneAgentDatabaseRegistrationObserver,
+    repairAdmission?: AurotroneAgentDatabaseRepairAdmission,
+  ): AurotroneAgentDatabase {
+    assertAgentDatabaseWriteAllowed(resolveAurotroneAgentSqlitePath(options));
     const run = () => {
       const steps = openSteps(
         options,
@@ -175,17 +175,17 @@ export function createOAgentDatabaseAdmissionOwner(
         isMainThread ? runSqliteIntegrityCheckInWorkerSync : undefined,
       );
     };
-    const scope = getODatabaseMaintenanceScope();
+    const scope = getAurotroneDatabaseMaintenanceScope();
     return scope ? scope.run(run) : run();
   }
 
-  async function openOAgentDatabaseInWorker(
-    options: OAgentDatabaseOptions,
-    preparedLease: ReturnType<typeof prepareOAgentDatabaseWorkerLease>,
-    registrationObserver: OAgentDatabaseRegistrationObserver,
+  async function openAurotroneAgentDatabaseInWorker(
+    options: AurotroneAgentDatabaseOptions,
+    preparedLease: ReturnType<typeof prepareAurotroneAgentDatabaseWorkerLease>,
+    registrationObserver: AurotroneAgentDatabaseRegistrationObserver,
     signal: AbortSignal,
-  ): Promise<OAgentDatabase> {
-    assertAgentDatabaseWriteAllowed(resolveOAgentSqlitePath(options));
+  ): Promise<AurotroneAgentDatabase> {
+    assertAgentDatabaseWriteAllowed(resolveAurotroneAgentSqlitePath(options));
     const steps = openSteps(options, undefined, preparedLease, registrationObserver);
     const assertCurrent = () =>
       assertAgentDatabaseOpenAuthority(steps, () => {
@@ -206,14 +206,14 @@ export function createOAgentDatabaseAdmissionOwner(
     return database;
   }
 
-  function runOAgentWriteTransaction<T>(
-    operation: (database: OAgentDatabase) => T,
-    options: OAgentDatabaseOptions,
+  function runAurotroneAgentWriteTransaction<T>(
+    operation: (database: AurotroneAgentDatabase) => T,
+    options: AurotroneAgentDatabaseOptions,
     transactionOptions: Pick<
       SqliteTransactionOptions,
       "busyTimeoutMs" | "operationLabel" | "slowTransactionHoldMs" | "diagnosticContext"
     > & {
-      repairAdmission?: OAgentDatabaseRepairAdmission;
+      repairAdmission?: AurotroneAgentDatabaseRepairAdmission;
       singleStatement?: boolean;
     } = {},
   ): T {
@@ -224,7 +224,7 @@ export function createOAgentDatabaseAdmissionOwner(
       ? (commit: () => void) => {
           repairAdmission.assertCurrent?.();
           if (repairAdmission.expectedIdentity) {
-            assertOAgentDatabaseIdentity(database, repairAdmission.expectedIdentity);
+            assertAurotroneAgentDatabaseIdentity(database, repairAdmission.expectedIdentity);
           }
           if (deletionCommit) {
             deletionCommit(commit);
@@ -256,21 +256,21 @@ export function createOAgentDatabaseAdmissionOwner(
     );
   }
 
-  function withOAgentDatabaseAsync<T>(
-    inputOptions: OAgentDatabaseOptions,
-    operation: (database: OAgentDatabase) => T | Promise<T>,
+  function withAurotroneAgentDatabaseAsync<T>(
+    inputOptions: AurotroneAgentDatabaseOptions,
+    operation: (database: AurotroneAgentDatabase) => T | Promise<T>,
     assertCurrent?: () => void,
     signal?: AbortSignal,
   ): Promise<T> {
     const run = () =>
       runAgentDatabaseAsync(inputOptions, operation, assertCurrent, signal, "native");
-    const scope = getODatabaseMaintenanceScope();
+    const scope = getAurotroneDatabaseMaintenanceScope();
     return scope ? scope.run(run) : run();
   }
 
-  function withOAgentDatabaseRuntime<T>(
-    inputOptions: OAgentDatabaseOptions,
-    operation: (database: OAgentDatabase) => T | Promise<T>,
+  function withAurotroneAgentDatabaseRuntime<T>(
+    inputOptions: AurotroneAgentDatabaseOptions,
+    operation: (database: AurotroneAgentDatabase) => T | Promise<T>,
     assertCurrent?: () => void,
     signal?: AbortSignal,
     onRegistryChange?: AgentDatabaseRequestExecutionSource["onRegistryChange"],
@@ -285,19 +285,19 @@ export function createOAgentDatabaseAdmissionOwner(
         undefined,
         onRegistryChange,
       );
-    const scope = getODatabaseMaintenanceScope();
+    const scope = getAurotroneDatabaseMaintenanceScope();
     return scope ? scope.run(run) : run();
   }
 
-  function withOAgentDatabaseRuntimeFromExecution<T>(
-    inputOptions: OAgentDatabaseOptions,
-    execution: OAgentDatabaseAdmissionExecution,
-    operation: (database: OAgentDatabase) => T | Promise<T>,
+  function withAurotroneAgentDatabaseRuntimeFromExecution<T>(
+    inputOptions: AurotroneAgentDatabaseOptions,
+    execution: AurotroneAgentDatabaseAdmissionExecution,
+    operation: (database: AurotroneAgentDatabase) => T | Promise<T>,
     assertCurrent?: () => void,
     signal?: AbortSignal,
   ): Promise<T> {
     const agentId = normalizeAgentId(inputOptions.agentId);
-    const pathname = resolveOAgentSqlitePath({ ...inputOptions, agentId });
+    const pathname = resolveAurotroneAgentSqlitePath({ ...inputOptions, agentId });
     const assertExecutionCurrent = () => {
       execution.assertCurrent();
       if (execution.agentId !== agentId || execution.path !== pathname) {
@@ -314,17 +314,17 @@ export function createOAgentDatabaseAdmissionOwner(
         undefined,
         execution,
       );
-    const scope = getODatabaseMaintenanceScope();
+    const scope = getAurotroneDatabaseMaintenanceScope();
     return scope ? scope.run(run) : run();
   }
 
   async function runAgentDatabaseAsync<T>(
-    inputOptions: OAgentDatabaseOptions,
-    operation: (database: OAgentDatabase) => T | Promise<T>,
+    inputOptions: AurotroneAgentDatabaseOptions,
+    operation: (database: AurotroneAgentDatabase) => T | Promise<T>,
     assertCurrent?: () => void,
     signal?: AbortSignal,
     prepared?: "native" | "worker",
-    execution?: OAgentDatabaseAdmissionExecution,
+    execution?: AurotroneAgentDatabaseAdmissionExecution,
     onRegistryChange?: AgentDatabaseRequestExecutionSource["onRegistryChange"],
   ): Promise<T> {
     signal?.throwIfAborted();
@@ -334,7 +334,7 @@ export function createOAgentDatabaseAdmissionOwner(
       env: cloneEnvWithPlatformSemantics(inputOptions.env ?? process.env),
     };
     const agentId = normalizeAgentId(options.agentId);
-    const pathname = resolveOAgentSqlitePath({ ...options, agentId });
+    const pathname = resolveAurotroneAgentSqlitePath({ ...options, agentId });
     assertAgentDatabaseWriteAllowed(pathname);
     options.env.AUROTRONE_STATE_DIR = resolveStateDir(options.env);
     options.path = pathname;
@@ -342,7 +342,7 @@ export function createOAgentDatabaseAdmissionOwner(
       await revalidateAgentDatabaseTerminalOpenAsync(pathname, assertCurrent, signal);
     }
     const cached = cache.databases.get(pathname);
-    const schema = getOAgentDatabaseValidationForTransfer({
+    const schema = getAurotroneAgentDatabaseValidationForTransfer({
       agentId,
       path: pathname,
     })?.schema;
@@ -400,7 +400,7 @@ export function createOAgentDatabaseAdmissionOwner(
     }
     const pending =
       existing ??
-      startOAgentDatabaseAdmission(
+      startAurotroneAgentDatabaseAdmission(
         options,
         agentId,
         pathname,
@@ -412,7 +412,7 @@ export function createOAgentDatabaseAdmissionOwner(
       .then((database) => {
         signal?.throwIfAborted();
         assertAgentDatabaseOperationCurrent(database, options, pending, assertCurrent);
-        observeODatabaseMaintenanceResource(database.db);
+        observeAurotroneDatabaseMaintenanceResource(database.db);
         return operation(database);
       })
       .finally(() => {
@@ -427,27 +427,27 @@ export function createOAgentDatabaseAdmissionOwner(
     return work;
   }
 
-  function withOAgentDatabaseAdmission<T>(
-    inputOptions: OAgentDatabaseOptions,
-    withAdmission: OAgentDatabaseWriteAdmission,
-    operation: (database: OAgentDatabase) => T | Promise<T>,
+  function withAurotroneAgentDatabaseAdmission<T>(
+    inputOptions: AurotroneAgentDatabaseOptions,
+    withAdmission: AurotroneAgentDatabaseWriteAdmission,
+    operation: (database: AurotroneAgentDatabase) => T | Promise<T>,
   ): Promise<T> {
     const run = () => runAgentDatabaseAdmission(inputOptions, withAdmission, operation);
-    const scope = getODatabaseMaintenanceScope();
+    const scope = getAurotroneDatabaseMaintenanceScope();
     return scope ? scope.run(() => scope.track(run())) : run();
   }
 
   async function runAgentDatabaseAdmission<T>(
-    inputOptions: OAgentDatabaseOptions,
-    withAdmission: OAgentDatabaseWriteAdmission,
-    operation: (database: OAgentDatabase) => T | Promise<T>,
+    inputOptions: AurotroneAgentDatabaseOptions,
+    withAdmission: AurotroneAgentDatabaseWriteAdmission,
+    operation: (database: AurotroneAgentDatabase) => T | Promise<T>,
   ): Promise<T> {
     const options = {
       ...inputOptions,
       env: cloneEnvWithPlatformSemantics(inputOptions.env ?? process.env),
     };
     const agentId = normalizeAgentId(options.agentId);
-    const pathname = resolveOAgentSqlitePath({ ...options, agentId });
+    const pathname = resolveAurotroneAgentSqlitePath({ ...options, agentId });
     assertAgentDatabaseWriteAllowed(pathname);
     if (cache.terminal.peek(pathname)) {
       await revalidateAgentDatabaseTerminalOpenAsync(pathname);
@@ -464,9 +464,9 @@ export function createOAgentDatabaseAdmissionOwner(
           throw error;
         }
       }
-      return withOAgentDatabaseAdmission(options, withAdmission, operation);
+      return withAurotroneAgentDatabaseAdmission(options, withAdmission, operation);
     }
-    const admission = createOAgentDatabaseAdmission(agentId, pathname);
+    const admission = createAurotroneAgentDatabaseAdmission(agentId, pathname);
     const { pending } = admission;
     void pending.promise.catch(() => {});
     pending.operations += 1;
@@ -480,7 +480,7 @@ export function createOAgentDatabaseAdmissionOwner(
           suspended = false;
           assertAgentDatabaseOpenAuthority(steps, () => {
             assertCurrent();
-            assertOAgentDatabaseAdmissionCurrent(options, pending);
+            assertAurotroneAgentDatabaseAdmissionCurrent(options, pending);
           });
           pending.validation = validation;
           pending.integrityRevoked = integrityRevoked;
@@ -545,9 +545,9 @@ export function createOAgentDatabaseAdmissionOwner(
     }
   }
 
-  function createOAgentDatabaseAdmission(agentId: string, pathname: string) {
+  function createAurotroneAgentDatabaseAdmission(agentId: string, pathname: string) {
     assertAgentDatabaseResourceAdmission({ agentId, path: pathname });
-    const completion = createDeferredCore<OAgentDatabase>();
+    const completion = createDeferredCore<AurotroneAgentDatabase>();
     const pending: PendingAgentDatabaseOpen = {
       agentId,
       path: pathname,
@@ -565,7 +565,7 @@ export function createOAgentDatabaseAdmissionOwner(
     };
     return {
       pending,
-      complete: (database: OAgentDatabase) => {
+      complete: (database: AurotroneAgentDatabase) => {
         retire();
         if (
           pending.controller.signal.aborted ||
@@ -587,8 +587,8 @@ export function createOAgentDatabaseAdmissionOwner(
     };
   }
 
-  function assertOAgentDatabaseAdmissionCurrent(
-    options: OAgentDatabaseOptions,
+  function assertAurotroneAgentDatabaseAdmissionCurrent(
+    options: AurotroneAgentDatabaseOptions,
     pending: PendingAgentDatabaseOpen,
   ): void {
     const pathname = pending.path;
@@ -602,14 +602,14 @@ export function createOAgentDatabaseAdmissionOwner(
     pending.assertHeld?.();
   }
 
-  function startOAgentDatabaseAdmission(
-    options: OAgentDatabaseOptions,
+  function startAurotroneAgentDatabaseAdmission(
+    options: AurotroneAgentDatabaseOptions,
     agentId: string,
     pathname: string,
     assertCurrent?: () => void,
     workerPrepared = false,
   ): PendingAgentDatabaseOpen {
-    const admission = createOAgentDatabaseAdmission(agentId, pathname);
+    const admission = createAurotroneAgentDatabaseAdmission(agentId, pathname);
     const { pending } = admission;
     pending.workerPrepared = workerPrepared;
     const operation = openSteps(options, pending);
@@ -637,7 +637,7 @@ export function createOAgentDatabaseAdmissionOwner(
           failed = true;
         }
         assertAgentDatabaseOpenAuthority(operation, () => {
-          assertOAgentDatabaseAdmissionCurrent(options, pending);
+          assertAurotroneAgentDatabaseAdmissionCurrent(options, pending);
           assertCurrent?.();
         });
         step = failed ? operation.throw(failure) : operation.next();
@@ -651,12 +651,12 @@ export function createOAgentDatabaseAdmissionOwner(
   }
 
   return {
-    openOAgentDatabase,
-    openOAgentDatabaseInWorker,
-    runOAgentWriteTransaction,
-    withOAgentDatabaseAsync,
-    withOAgentDatabaseRuntime,
-    withOAgentDatabaseRuntimeFromExecution,
-    withOAgentDatabaseAdmission,
+    openAurotroneAgentDatabase,
+    openAurotroneAgentDatabaseInWorker,
+    runAurotroneAgentWriteTransaction,
+    withAurotroneAgentDatabaseAsync,
+    withAurotroneAgentDatabaseRuntime,
+    withAurotroneAgentDatabaseRuntimeFromExecution,
+    withAurotroneAgentDatabaseAdmission,
   };
 }

@@ -1,7 +1,7 @@
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString as normalizeText,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { normalizeFeishuTarget, stripFeishuProviderPrefix } from "./targets.js";
 import type { FeishuConfig } from "./types.js";
 

@@ -1,4 +1,4 @@
-import { supportsClaudeAdaptiveThinking } from "o/plugin-sdk/provider-model-shared";
+import { supportsClaudeAdaptiveThinking } from "aurotrone/plugin-sdk/provider-model-shared";
 import { expect, it } from "vitest";
 import { createModelRegistry, makeModel } from "./model-contract-cases.test-support.js";
 import { buildAnthropicProvider } from "./register.runtime.js";

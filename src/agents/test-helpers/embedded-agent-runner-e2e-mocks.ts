@@ -113,8 +113,8 @@ export function installEmbeddedRunnerBaseE2eMocks(options?: {
   vi.doMock("../prepared-model-runtime.js", () => {
     const acquire = async (input: PreparedModelRuntimeInput) => {
       if (!input.readOnly) {
-        const { ensureOModelsJson } = await import("../models-config.js");
-        await ensureOModelsJson(
+        const { ensureAurotroneModelsJson } = await import("../models-config.js");
+        await ensureAurotroneModelsJson(
           input.config,
           input.agentDir,
           input.workspaceDir !== undefined ? { workspaceDir: input.workspaceDir } : {},

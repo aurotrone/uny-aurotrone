@@ -6,7 +6,7 @@ import {
 } from "../config/runtime-snapshot.js";
 import { upsertSessionEntryCore as upsertEntry } from "../config/sessions/session-accessor.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { decideTurnGrant } from "./operator-admission.js";
 import { retainGatewayOperatorInvocation } from "./operator-run-invocation.js";
 import type { GatewayClient } from "./server-methods/shared-types.js";
@@ -44,7 +44,7 @@ async function startRun(scope: Scope, client: GatewayClient) {
 }
 
 const inState = (run: (env: NodeJS.ProcessEnv) => Promise<void>) =>
-  withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async ({ env }) => {
+  withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async ({ env }) => {
     using _ = { [Symbol.dispose]: (await prepareUserProfileCatalog({ env })).release };
     setRuntimeConfigSnapshot(rolePolicyConfig());
     try {

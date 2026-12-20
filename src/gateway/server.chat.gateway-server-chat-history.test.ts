@@ -11,8 +11,8 @@ import {
 } from "../config/sessions/session-accessor.sqlite-scope.js";
 import { getActiveGatewayRootWorkCount } from "../process/gateway-work-admission.js";
 import { extractFirstTextBlock } from "../shared/chat-message-content.js";
-import { runOAgentWriteTransaction } from "../state/o-agent-db.js";
-import { drainOAgentWriteQueuesForTest } from "../state/o-agent-write-admission.test-support.js";
+import { runAurotroneAgentWriteTransaction } from "../state/aurotrone-agent-db.js";
+import { drainAurotroneAgentWriteQueuesForTest } from "../state/aurotrone-agent-write-admission.test-support.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import { openWs } from "./server.auth.test-helpers.js";
 import { writeMainChatSessionTranscript } from "./server.chat-session-store.test-support.js";
@@ -223,7 +223,7 @@ describe("gateway server chat", () => {
   test("handles chat send and history flows", async () => {
     const tempDirs = createTempDirTracker();
     const useStore = async (entries: Record<string, Record<string, unknown>>) => {
-      const dir = tempDirs.make("o-gw-");
+      const dir = tempDirs.make("aurotrone-gw-");
       testState.sessionStorePath = path.join(dir, "sessions.json");
       await writeSessionStore({ entries });
     };
@@ -310,7 +310,7 @@ describe("gateway server chat", () => {
       await gatewaySuite.requestExecution.waitForCompletion("idem-2");
       expect(agentCommandMock).toHaveBeenCalled();
       expect(getActiveGatewayRootWorkCount()).toBe(0);
-      await drainOAgentWriteQueuesForTest();
+      await drainAurotroneAgentWriteQueuesForTest();
 
       testState.sessionStorePath = undefined;
       testState.sessionConfig = undefined;
@@ -462,7 +462,7 @@ describe("gateway server chat", () => {
           })),
         });
         if (kind === "NUL" || kind === "overdepth" || kind === "NUL-ID") {
-          runOAgentWriteTransaction(
+          runAurotroneAgentWriteTransaction(
             ({ db }) => {
               db.prepare(
                 "UPDATE transcript_events SET event_json = ? WHERE session_id = ? AND seq = 0",
@@ -485,15 +485,15 @@ describe("gateway server chat", () => {
         ]);
         expect(history.payload?.messages).toMatchObject([
           {
-            __o: {
+            __aurotrone: {
               id: copiedId,
               transcriptPosition: { rawSeq: prefix.length + 1, inherited: true },
             },
           },
-          { __o: { id: "local-answer", transcriptPosition: { rawSeq: prefix.length + 2 } } },
+          { __aurotrone: { id: "local-answer", transcriptPosition: { rawSeq: prefix.length + 2 } } },
         ]);
         expect(history.payload?.messages[1]).not.toHaveProperty(
-          "__o.transcriptPosition.inherited",
+          "__aurotrone.transcriptPosition.inherited",
         );
       });
     },

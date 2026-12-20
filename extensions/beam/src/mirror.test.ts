@@ -1,9 +1,9 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { buffer as consumeBuffer } from "node:stream/consumers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import * as ssrfRuntime from "o/plugin-sdk/ssrf-runtime";
-import { withServer } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   beamMirrorTestFixture,

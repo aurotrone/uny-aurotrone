@@ -4,16 +4,16 @@ import path from "node:path";
 import type {
   PluginServiceSchedulerV1,
   PluginServiceSessionWorkV1,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createPluginStateKeyedStoreV2ForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
 import {
   createCapturedPluginRegistration,
   createPluginRuntimeMock,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { vi } from "vitest";
 import type { ResearchExecution } from "./execution.js";
 import { ResearchJobs, type ResearchJob } from "./jobs.js";

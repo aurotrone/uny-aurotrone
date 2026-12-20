@@ -1,7 +1,7 @@
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
-import type { ProviderCatalogContext } from "o/plugin-sdk/provider-catalog-shared";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import type { ProviderCatalogContext } from "aurotrone/plugin-sdk/provider-catalog-shared";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import discoveryProvider from "./provider-discovery.js";
 import { resolveModelRoutes } from "./provider-policy-api.js";
 
@@ -54,18 +54,18 @@ async function runCatalog(
 
 beforeEach(clearLiveCatalogCacheForTests);
 afterEach(() => {
-  vi.doUnmock("o/plugin-sdk/provider-auth");
-  vi.doUnmock("o/plugin-sdk/provider-auth-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/provider-auth");
+  vi.doUnmock("aurotrone/plugin-sdk/provider-auth-runtime");
 });
 const modelRows = (ids: string[]) => ids.map((id) => ({ id, object: "model" }));
 
 it("lists configured API-key models without loading profile auth runtimes", async () => {
   // mock-isolation: Prepared credentials must not load either broad auth owner.
-  vi.doMock("o/plugin-sdk/provider-auth", () => {
+  vi.doMock("aurotrone/plugin-sdk/provider-auth", () => {
     throw new Error("Configured API-key catalogs must not load broad auth helpers");
   });
   // mock-isolation: Prepared credentials must not initialize profile auth runtimes.
-  vi.doMock("o/plugin-sdk/provider-auth-runtime", () => {
+  vi.doMock("aurotrone/plugin-sdk/provider-auth-runtime", () => {
     throw new Error("Configured API-key catalogs must not load profile auth runtime");
   });
   const admittedIds = ["gpt-5.3-codex", "gpt-5.5-2026-04-23", "gpt-6.2"];

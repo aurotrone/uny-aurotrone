@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { formatCliProcessFailure, runCliProcessChild } from "../cli-process-child.test-helpers.js";
 import { updateServiceRuntimeEntrypoints } from "./update-command-legacy-finalize-entrypoint.test-support.js";
 
@@ -20,8 +20,8 @@ it.each([
   "install revoked",
   "install slow",
 ] as const)("handles %s after replacing the updater's module files", async (scenario) => {
-  await withOTestState(
-    { prefix: "o-update-command-replacement-", scenario: "minimal", applyEnv: false },
+  await withAurotroneTestState(
+    { prefix: "aurotrone-update-command-replacement-", scenario: "minimal", applyEnv: false },
     async (state) => {
       const script = String.raw`
           import assert from "node:assert/strict";
@@ -75,7 +75,7 @@ it.each([
             AUROTRONE_SERVICE_MARKER: "aurotrone",
             AUROTRONE_SERVICE_KIND: "gateway",
             AUROTRONE_GATEWAY_SERVICE_PID: "1234",
-            AUROTRONE_LAUNCHD_LABEL: "ai.o.recovery-fixture",
+            AUROTRONE_LAUNCHD_LABEL: "ai.aurotrone.recovery-fixture",
           } : undefined;
           const params = {
             result: { root, mode: "npm" },
@@ -141,7 +141,7 @@ it.each([
                 node: process.execPath,
                 config: process.env.AUROTRONE_CONFIG_PATH,
                 compileCacheDisabled: "1",
-                ...(managedEnv ? { serviceLabel: "ai.o.recovery-fixture" } : {}),
+                ...(managedEnv ? { serviceLabel: "ai.aurotrone.recovery-fixture" } : {}),
               });
             }
           console.log("UPDATE_COMMAND_AFTER_REPLACEMENT_OK");

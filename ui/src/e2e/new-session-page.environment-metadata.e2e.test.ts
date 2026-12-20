@@ -210,7 +210,7 @@ suite.define(() => {
       await captureEnvironmentMetadataUiProof(suite, page);
       expect(await row("alpha-device").isEnabled()).toBe(true);
       const details = (id: string) =>
-        row(id).locator("xpath=ancestor::o-tooltip[1]").locator('[slot="content"]');
+        row(id).locator("xpath=ancestor::aurotrone-tooltip[1]").locator('[slot="content"]');
       const ssh = row("ssh:Cedar");
       expect(await ssh.isDisabled()).toBe(true);
       expect(await tooltipTitleText(ssh)).toContain("Ask an admin to allow the required command");
@@ -265,7 +265,7 @@ suite.define(() => {
       await gateway.emitGatewayEvent("presence", {
         presence: [{ instanceId: "other-browser", mode: "webchat", roles: ["operator"] }],
       });
-      await page.locator("o-new-session-page").evaluate(async (element) => {
+      await page.locator("aurotrone-new-session-page").evaluate(async (element) => {
         await (element as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete;
       });
       expect(await gateway.getRequests("environments.list", inventory)).toHaveLength(beforeRefresh);

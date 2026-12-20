@@ -53,7 +53,7 @@ it("runs the mirror check with only its script and the sync workflow", () => {
 
 function runScenario(options: Scenario) {
   const scenario = { mirror: baseSha, history: {}, grace: 60, active: 0, files: {}, ...options };
-  const root = createTempDir("o-docs-mirror-");
+  const root = createTempDir("aurotrone-docs-mirror-");
   const { write, read } = fixtureFiles(root);
   write(script, source.read(script));
   write(
@@ -84,7 +84,7 @@ globalThis.fetch = async (input, init = {}) => {
   assert.equal(new Headers(init.headers).has("authorization"), false);
   fs.appendFileSync(process.env.AUROTRONE_DOCS_TEST_REQUESTS, JSON.stringify({ method, pathname: url.pathname, search: url.search }) + "\n");
   let body;
-  if (method === "GET" && url.pathname === "/repos/o/o/commits") {
+  if (method === "GET" && url.pathname === "/repos/aurotrone/aurotrone/commits") {
     assert.equal(url.searchParams.get("sha"), "main");
     const watchedPath = url.searchParams.get("path");
     const perPage = Number(url.searchParams.get("per_page"));
@@ -94,21 +94,21 @@ globalThis.fetch = async (input, init = {}) => {
       .map(entry => ({ sha: entry.sha, commit: { committer: { date: new Date(now - entry.minutes * 60000).toISOString() } } }))
       .filter(entry => !until || Date.parse(entry.commit.committer.date) <= Date.parse(until));
     body = entries.slice((page - 1) * perPage, page * perPage);
-  } else if (method === "GET" && /^\/repos\/o\/o\/commits\/[a-f0-9]{40}$/.test(url.pathname)) {
+  } else if (method === "GET" && /^\/repos\/aurotrone\/aurotrone\/commits\/[a-f0-9]{40}$/.test(url.pathname)) {
     const sha = url.pathname.split("/").at(-1);
     assert.ok(Object.hasOwn(scenario.files, sha), "unexpected commit inspection: " + sha);
     body = scenario.files[sha] === null ? { sha } : { sha, files: scenario.files[sha] };
-  } else if (method === "GET" && url.pathname === "/repos/o/docs/contents/.o-sync/source.json") {
+  } else if (method === "GET" && url.pathname === "/repos/aurotrone/docs/contents/.aurotrone-sync/source.json") {
     assert.equal(url.searchParams.get("ref"), "main");
     body = { content: Buffer.from(JSON.stringify({ sha: scenario.mirror })).toString("base64") };
-  } else if (method === "GET" && url.pathname.startsWith("/repos/o/o/compare/")) {
+  } else if (method === "GET" && url.pathname.startsWith("/repos/aurotrone/aurotrone/compare/")) {
     const [from, to] = url.pathname.split("/").at(-1).split("...");
     const order = scenario.ancestry;
     assert.ok(order.includes(from) && order.includes(to));
     body = { status: from === to ? "identical" : order.indexOf(to) > order.indexOf(from) ? "ahead" : "behind" };
-  } else if (method === "GET" && url.pathname === "/repos/o/o/actions/workflows/docs-sync-publish.yml/runs") {
+  } else if (method === "GET" && url.pathname === "/repos/aurotrone/aurotrone/actions/workflows/docs-sync-publish.yml/runs") {
     body = { total_count: url.searchParams.get("status") === "queued" ? scenario.active : 0 };
-  } else if (method === "POST" && url.pathname === "/repos/o/o/actions/workflows/docs-sync-publish.yml/dispatches") {
+  } else if (method === "POST" && url.pathname === "/repos/aurotrone/aurotrone/actions/workflows/docs-sync-publish.yml/dispatches") {
     assert.deepEqual(JSON.parse(init.body), { ref: "main" });
     return new Response(null, { status: 204 });
   } else {

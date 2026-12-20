@@ -7,7 +7,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type {
   GatewayBroadcastToConnIdsFn,
   PrepareSessionEventProjection,
@@ -68,18 +68,18 @@ const variants = values.arm
       { name: "candidate", create: candidate.createSessionLifecyclePublisher, source: owner },
     ];
 const [
-  { withOTestState },
+  { withAurotroneTestState },
   { writeSessionEntry },
-  { runOAgentWriteTransaction },
+  { runAurotroneAgentWriteTransaction },
   { createSessionRowProjection },
   { drainSessionEventPublications },
   { createSessionEventSubscriberRegistry },
   { ConnectionSessionRows },
   { setRuntimeConfigSnapshot },
 ] = await Promise.all([
-  import("../../src/test-utils/o-test-state.js"),
+  import("../../src/test-utils/aurotrone-test-state.js"),
   import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
-  import("../../src/state/o-agent-db.js"),
+  import("../../src/state/aurotrone-agent-db.js"),
   import("../../src/gateway/session-row-projection.js"),
   import("../../src/gateway/session-event-prepared-row.js"),
   import("../../src/gateway/server-chat-state.js"),
@@ -92,8 +92,8 @@ Date.now = () => anchor;
 const sampledBytes = (node: HeapProfiler.SamplingHeapProfileNode): number =>
   node.selfSize + node.children.reduce((sum, child) => sum + sampledBytes(child), 0);
 try {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
-    const cfg: OConfig = {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: {} } },
       plugins: { enabled: false },
       gateway: {
@@ -116,7 +116,7 @@ try {
           ? "agent:main:parent"
           : `agent:main:subagent:measure-${index}`
         : `agent:main:ancestor-measure-${index}`;
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) => {
         for (let index = 0; index < sessions; index++) {
           writeSessionEntry(database, key(index), {
@@ -160,7 +160,7 @@ try {
           connect: {
             minProtocol: 3,
             maxProtocol: 3,
-            client: { id: "o-control-ui", version: "bench", platform: "bench", mode: "ui" },
+            client: { id: "aurotrone-control-ui", version: "bench", platform: "bench", mode: "ui" },
             role: "operator",
             scopes: ["operator.read", "operator.write"],
             caps: [],
@@ -298,7 +298,7 @@ try {
           const sessionKey = leaves[Math.floor(index / 2) % leaves.length]!;
           if (values.churn === "state") {
             const leafIndex = (Math.floor(index / 2) % leaves.length) + 1;
-            runOAgentWriteTransaction(
+            runAurotroneAgentWriteTransaction(
               (database) => {
                 writeSessionEntry(database, sessionKey, {
                   sessionId: `ancestor-measure-${leafIndex}`,

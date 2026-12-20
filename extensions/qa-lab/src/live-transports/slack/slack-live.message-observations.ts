@@ -1,6 +1,6 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import { sleep } from "o/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { sleep } from "aurotrone/plugin-sdk/runtime-env";
 import type { QaGatewayChild } from "../../gateway-child.js";
 import { waitForLiveQaChannelAccount } from "../shared/live-channel-status.js";
 import {

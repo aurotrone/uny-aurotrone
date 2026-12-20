@@ -1,9 +1,9 @@
 import path from "node:path";
-import { withTempHome as withBaseTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome as withBaseTempHome } from "aurotrone/plugin-sdk/test-env";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { requesterMcpOAuthIdentity } from "./mcp-oauth-identity.js";
 
 const REQUESTER_SCOPE = { messageChannel: "telegram", agentAccountId: "bot" } as const;
@@ -26,13 +26,13 @@ export async function withTempHome<T>(
   return withBaseTempHome(async (home) => {
     const previousStateDir = process.env.AUROTRONE_STATE_DIR;
     process.env.AUROTRONE_STATE_DIR = path.join(home, ".aurotrone");
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     try {
       return await run(home);
     } finally {
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       if (previousStateDir === undefined) {
         delete process.env.AUROTRONE_STATE_DIR;
       } else {

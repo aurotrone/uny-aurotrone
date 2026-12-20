@@ -8,12 +8,12 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const execFileAsync = promisify(execFile);
-const script = fileURLToPath(new URL("../../scripts/lib/o-test-state.mts", import.meta.url));
+const script = fileURLToPath(new URL("../../scripts/lib/aurotrone-test-state.mts", import.meta.url));
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let root: string;
 let snippet: string;
 beforeEach(() => {
-  root = tempDirs.make("o-test-state-");
+  root = tempDirs.make("aurotrone-test-state-");
   snippet = path.join(root, "state.sh");
 });
 
@@ -41,12 +41,12 @@ async function probe(tmpDir?: string, after = "", login = true) {
   const setup = tmpDir ? `export AUROTRONE_TEST_STATE_TMPDIR=${quote(tmpDir)};` : "";
   const { stdout } = await execFileAsync("bash", [
     login ? "-lc" : "-c",
-    `unset AUROTRONE_TEST_STATE_HOME; cleanup() { [ -z "\${AUROTRONE_TEST_STATE_HOME:-}" ] || rm -rf "$AUROTRONE_TEST_STATE_HOME"; }; trap cleanup EXIT; ${setup} source ${quote(snippet)}; ${after} node -e 'const fs=require("node:fs"); const env=process.env; const config=JSON.parse(fs.readFileSync(env.AUROTRONE_CONFIG_PATH,"utf8")); process.stdout.write(JSON.stringify({home:env.HOME,stateDir:env.AUROTRONE_STATE_DIR,workspace:env.AUROTRONE_TEST_WORKSPACE_DIR,oHome:env.AUROTRONE_HOME,tmpDir:env.AUROTRONE_TEST_STATE_TMPDIR,tmpRoot:env.AUROTRONE_TEST_STATE_TMP_ROOT,agentDir:env.AUROTRONE_AGENT_DIR || null,channel:config.update?.channel,exports:{HOME:env.HOME,USERPROFILE:env.USERPROFILE,AUROTRONE_HOME:env.AUROTRONE_HOME,AUROTRONE_STATE_DIR:env.AUROTRONE_STATE_DIR,AUROTRONE_CONFIG_PATH:env.AUROTRONE_CONFIG_PATH},config}));'`,
+    `unset AUROTRONE_TEST_STATE_HOME; cleanup() { [ -z "\${AUROTRONE_TEST_STATE_HOME:-}" ] || rm -rf "$AUROTRONE_TEST_STATE_HOME"; }; trap cleanup EXIT; ${setup} source ${quote(snippet)}; ${after} node -e 'const fs=require("node:fs"); const env=process.env; const config=JSON.parse(fs.readFileSync(env.AUROTRONE_CONFIG_PATH,"utf8")); process.stdout.write(JSON.stringify({home:env.HOME,stateDir:env.AUROTRONE_STATE_DIR,workspace:env.AUROTRONE_TEST_WORKSPACE_DIR,aurotroneHome:env.AUROTRONE_HOME,tmpDir:env.AUROTRONE_TEST_STATE_TMPDIR,tmpRoot:env.AUROTRONE_TEST_STATE_TMP_ROOT,agentDir:env.AUROTRONE_AGENT_DIR || null,channel:config.update?.channel,exports:{HOME:env.HOME,USERPROFILE:env.USERPROFILE,AUROTRONE_HOME:env.AUROTRONE_HOME,AUROTRONE_STATE_DIR:env.AUROTRONE_STATE_DIR,AUROTRONE_CONFIG_PATH:env.AUROTRONE_CONFIG_PATH},config}));'`,
   ]);
   return JSON.parse(stdout);
 }
 
-describe("scripts/lib/o-test-state", () => {
+describe("scripts/lib/aurotrone-test-state", () => {
   it("creates a sourceable env file and JSON description", async () => {
     const payload = JSON.parse(
       await render(
@@ -60,8 +60,8 @@ describe("scripts/lib/o-test-state", () => {
     expect(sourced.exports).toEqual(payload.env);
     expect(sourced).toMatchObject({
       home: payload.home,
-      oHome: payload.home,
-      stateDir: path.join(payload.home, ".o"),
+      aurotroneHome: payload.home,
+      stateDir: path.join(payload.home, ".aurotrone"),
       exports: { USERPROFILE: payload.home },
       channel: "stable",
     });
@@ -75,10 +75,10 @@ describe("scripts/lib/o-test-state", () => {
     const payload = await probe();
     expect(payload.home.startsWith(os.tmpdir())).toBe(true);
     expect(path.basename(payload.home)).toMatch(
-      /^o-update-channel-switch-update-stable-home\./u,
+      /^aurotrone-update-channel-switch-update-stable-home\./u,
     );
     expect(payload).toMatchObject({
-      oHome: payload.home,
+      aurotroneHome: payload.home,
       workspace: `${payload.home}/workspace`,
       channel: "stable",
     });
@@ -90,10 +90,10 @@ describe("scripts/lib/o-test-state", () => {
       });
       expect(path.dirname(custom.home)).toBe(customTemp);
       expect(path.basename(custom.home)).toMatch(
-        /^o-update-channel-switch-update-stable-home\./u,
+        /^aurotrone-update-channel-switch-update-stable-home\./u,
       );
       if (tmpDir.endsWith("/")) {
-        expect(custom.stateDir).toBe(`${custom.home}/.o`);
+        expect(custom.stateDir).toBe(`${custom.home}/.aurotrone`);
       }
     }
   });
@@ -114,7 +114,7 @@ describe("scripts/lib/o-test-state", () => {
     await render("shell-function");
     const shell = await probe(
       undefined,
-      `o_test_state_create ${quote(path.join(payload.root, "shell-home"))} upgrade-survivor;`,
+      `aurotrone_test_state_create ${quote(path.join(payload.root, "shell-home"))} upgrade-survivor;`,
       false,
     );
     expect(shell.config.gateway).toStrictEqual(payload.config.gateway);
@@ -126,21 +126,21 @@ describe("scripts/lib/o-test-state", () => {
     for (const tmpDir of [temp, `${temp}/`]) {
       const payload = await probe(
         tmpDir,
-        'export AUROTRONE_AGENT_DIR=/tmp/outside-agent; o_test_state_create "onboard case" minimal;',
+        'export AUROTRONE_AGENT_DIR=/tmp/outside-agent; aurotrone_test_state_create "onboard case" minimal;',
       );
       expect(payload).toMatchObject({
         home: `${temp}/${path.basename(payload.home)}`,
-        stateDir: `${payload.home}/.o`,
+        stateDir: `${payload.home}/.aurotrone`,
         workspace: `${payload.home}/workspace`,
         agentDir: null,
       });
-      expect(payload.home).toContain("/o-onboard-case-minimal-home.");
+      expect(payload.home).toContain("/aurotrone-onboard-case-minimal-home.");
       expect(payload.config).toStrictEqual({});
     }
     const existingHome = path.join(root, "existing-home");
     const existing = await probe(
       undefined,
-      `o_test_state_create ${quote(existingHome)} minimal; printf '{"kept":true}\\n' > "$AUROTRONE_CONFIG_PATH"; o_test_state_create ${quote(existingHome)} empty;`,
+      `aurotrone_test_state_create ${quote(existingHome)} minimal; printf '{"kept":true}\\n' > "$AUROTRONE_CONFIG_PATH"; aurotrone_test_state_create ${quote(existingHome)} empty;`,
     );
     expect(existing.home).toBe(existingHome);
     expect(existing.config).toEqual({ kept: true });

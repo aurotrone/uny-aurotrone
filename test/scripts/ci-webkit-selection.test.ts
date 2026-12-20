@@ -71,7 +71,7 @@ describe("Control UI WebKit selection", () => {
         expect(
           evaluateWorkflowExpression(step.if, {
             eventName: "pull_request",
-            repository: "o/o",
+            repository: "aurotrone/aurotrone",
             runAttempt: 1,
             matrix: { shard },
             failed: true,

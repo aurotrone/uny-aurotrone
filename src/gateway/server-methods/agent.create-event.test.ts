@@ -98,7 +98,7 @@ vi.mock("../../runtime.js", () => ({ defaultRuntime: {} }));
 
 import { agentRunHandler } from "./agent-run-handler.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-agent-create-event-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-agent-create-event-");
 
 beforeEach(async () => {
   configMocks.workspaceDir = sessionDirs.make();

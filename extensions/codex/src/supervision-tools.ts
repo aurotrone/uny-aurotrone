@@ -1,11 +1,11 @@
-import { resolveDefaultAgentDir } from "o/plugin-sdk/agent-harness-registration";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { AnyAgentTool } from "o/plugin-sdk/core";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { readStringParam } from "o/plugin-sdk/param-readers";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { jsonResult } from "o/plugin-sdk/tool-results";
+import { resolveDefaultAgentDir } from "aurotrone/plugin-sdk/agent-harness-registration";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { AnyAgentTool } from "aurotrone/plugin-sdk/core";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { readStringParam } from "aurotrone/plugin-sdk/param-readers";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { jsonResult } from "aurotrone/plugin-sdk/tool-results";
 import { Type } from "typebox";
 import { resolveCodexAppServerFallbackApiKeyCacheKey } from "./app-server/auth-cache-key.js";
 import type { createCodexAuthProfileSelection } from "./app-server/auth-profile-selection.js";
@@ -130,7 +130,7 @@ type CodexSupervisionToolsOptions = {
   resolveRuntimeOptions: ReturnType<
     typeof createCodexAppServerConfig
   >["resolveCodexSupervisionAppServerRuntimeOptions"];
-  getRuntimeConfig?: () => OConfig | undefined;
+  getRuntimeConfig?: () => AurotroneConfig | undefined;
   senderIsOwner: boolean;
   assertInvocationCurrent?: () => void;
   env?: NodeJS.ProcessEnv;
@@ -283,7 +283,7 @@ type EndpointConnectionParams = {
   endpoint: NormalizedSupervisionEndpoint;
   pluginConfig: CodexPluginConfig;
   env: NodeJS.ProcessEnv;
-  runtimeConfig: OConfig | undefined;
+  runtimeConfig: AurotroneConfig | undefined;
   resolveAuthProfileId: CodexSupervisionToolsOptions["resolveAuthProfileId"];
   resolveRuntimeOptions: CodexSupervisionToolsOptions["resolveRuntimeOptions"];
 };

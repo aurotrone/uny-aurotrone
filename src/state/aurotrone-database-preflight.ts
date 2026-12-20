@@ -40,73 +40,73 @@ import {
   isArtifactPreservingStateRead,
   isLiveStateRead,
 } from "./artifact-preserving-state-reads.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
-import { createAgentSchemaInspectionWorker } from "./o-agent-schema-inspection-worker.js";
-import type { AgentSchemaInspection } from "./o-agent-schema-inspection.js";
-import { preflightAgentDatabasesBounded } from "./o-database-preflight-agent-scheduler.js";
-import { cleanupOStatePreflight } from "./o-database-preflight-cleanup.js";
-import { inspectAgentSchemaInPlace } from "./o-database-preflight-in-place.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
+import { createAgentSchemaInspectionWorker } from "./aurotrone-agent-schema-inspection-worker.js";
+import type { AgentSchemaInspection } from "./aurotrone-agent-schema-inspection.js";
+import { preflightAgentDatabasesBounded } from "./aurotrone-database-preflight-agent-scheduler.js";
+import { cleanupAurotroneStatePreflight } from "./aurotrone-database-preflight-cleanup.js";
+import { inspectAgentSchemaInPlace } from "./aurotrone-database-preflight-in-place.js";
 import {
   collectAgentDatabasePreflightTargets,
   inspectDatabaseCandidatePresence,
   recordAgentDatabaseRecoveryInspection,
   selectAgentDatabaseInspectionTargets,
-} from "./o-database-preflight-targets.js";
+} from "./aurotrone-database-preflight-targets.js";
 import {
   createIndeterminateDatabaseReadinessError,
-  ODatabaseSchemaPreflightError,
-} from "./o-database-preflight.messages.js";
+  AurotroneDatabaseSchemaPreflightError,
+} from "./aurotrone-database-preflight.messages.js";
 import type {
-  IndeterminateODatabase,
-  ODatabaseSchemaPreflight,
-  ODatabasePreflightOptions,
-  ODatabaseReadinessOptions,
-} from "./o-database-preflight.types.js";
-import { getODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
+  IndeterminateAurotroneDatabase,
+  AurotroneDatabaseSchemaPreflight,
+  AurotroneDatabasePreflightOptions,
+  AurotroneDatabaseReadinessOptions,
+} from "./aurotrone-database-preflight.types.js";
+import { getAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
 import {
   AUROTRONE_SQLITE_BUSY_TIMEOUT_MS,
   AUROTRONE_STATE_SCHEMA_VERSION,
-} from "./o-state-db-contract.js";
+} from "./aurotrone-state-db-contract.js";
 import {
-  executeExistingOStateRead,
-  getActiveOStateDatabaseReadSnapshotAsync,
-} from "./o-state-db-readonly.js";
-import * as schemaRead from "./o-state-db-schema-migration-required.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+  executeExistingAurotroneStateRead,
+  getActiveAurotroneStateDatabaseReadSnapshotAsync,
+} from "./aurotrone-state-db-readonly.js";
+import * as schemaRead from "./aurotrone-state-db-schema-migration-required.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 import {
   inspectStateDatabaseSchema,
   type StateSchemaInspectionInput,
-} from "./o-state-schema-preflight.js";
+} from "./aurotrone-state-schema-preflight.js";
 
 export type {
-  IncompatibleODatabase,
-  IndeterminateODatabase,
-  ODatabaseSchemaPreflight,
-} from "./o-database-preflight.types.js";
+  IncompatibleAurotroneDatabase,
+  IndeterminateAurotroneDatabase,
+  AurotroneDatabaseSchemaPreflight,
+} from "./aurotrone-database-preflight.types.js";
 
-export { AUROTRONE_DATABASE_SCHEMA_DOCS_URL } from "./o-state-db.js";
-export { preflightOStateDatabasePath } from "./o-database-preflight-state-path.js";
-export { ODatabaseSchemaPreflightError } from "./o-database-preflight.messages.js";
+export { AUROTRONE_DATABASE_SCHEMA_DOCS_URL } from "./aurotrone-state-db.js";
+export { preflightAurotroneStateDatabasePath } from "./aurotrone-database-preflight-state-path.js";
+export { AurotroneDatabaseSchemaPreflightError } from "./aurotrone-database-preflight.messages.js";
 
-const indeterminateCauses = new WeakMap<IndeterminateODatabase, unknown>();
-const indeterminateAgentIds = new WeakMap<IndeterminateODatabase, string>();
+const indeterminateCauses = new WeakMap<IndeterminateAurotroneDatabase, unknown>();
+const indeterminateAgentIds = new WeakMap<IndeterminateAurotroneDatabase, string>();
 
 export function getIndeterminateAgentDatabaseId(
-  database: IndeterminateODatabase,
+  database: IndeterminateAurotroneDatabase,
 ): string | undefined {
   return database.agentId ?? indeterminateAgentIds.get(database);
 }
 
-export function getODatabaseReadinessFailure(
-  database: IndeterminateODatabase,
+export function getAurotroneDatabaseReadinessFailure(
+  database: IndeterminateAurotroneDatabase,
 ): unknown {
   return indeterminateCauses.get(database);
 }
 
-export async function assertODatabasesReady(
-  options: ODatabaseReadinessOptions,
+export async function assertAurotroneDatabasesReady(
+  options: AurotroneDatabaseReadinessOptions,
 ): Promise<void> {
-  const schemas = await preflightODatabaseSchemas(
+  const schemas = await preflightAurotroneDatabaseSchemas(
     {
       env: options.env,
       onAgentInspection: options.onAgentInspection,
@@ -169,7 +169,7 @@ export async function assertODatabasesReady(
   }
   if (schemas.incompatible.length > 0) {
     failures.push(
-      new ODatabaseSchemaPreflightError(schemas.incompatible, {
+      new AurotroneDatabaseSchemaPreflightError(schemas.incompatible, {
         operation: options.operation,
       }),
     );
@@ -202,10 +202,10 @@ export async function assertODatabasesReady(
   }
 }
 
-export async function preflightODatabaseSchemas(
-  inputOptions: ODatabasePreflightOptions,
+export async function preflightAurotroneDatabaseSchemas(
+  inputOptions: AurotroneDatabasePreflightOptions,
   purpose: AgentDeletionJournalPurpose = "maintenance",
-): Promise<ODatabaseSchemaPreflight> {
+): Promise<AurotroneDatabaseSchemaPreflight> {
   const startedAt = performance.now();
   const options = isArtifactPreservingStateRead("agent")
     ? { ...inputOptions, preserveSourceArtifacts: true }
@@ -215,7 +215,7 @@ export async function preflightODatabaseSchemas(
     state: AUROTRONE_STATE_SCHEMA_VERSION,
     agent: AUROTRONE_AGENT_SCHEMA_VERSION,
   };
-  const result: ODatabaseSchemaPreflight = { incompatible: [], indeterminate: [] };
+  const result: AurotroneDatabaseSchemaPreflight = { incompatible: [], indeterminate: [] };
   const startup = options.requireStartupMigrationReadiness
     ? getAgentDatabaseStartupAdmission()
     : undefined;
@@ -271,7 +271,7 @@ export async function preflightODatabaseSchemas(
   const readPreparedSchemaHeader = preparedStartup?.takePreparedSchemaHeaders(options.env);
   const refusalOwner = startup ?? preparedStartup;
   const priorRefusals = refusalOwner?.captureRefusals(options.env);
-  const statePath = nodePath.resolve(resolveOStateSqlitePath(options.env));
+  const statePath = nodePath.resolve(resolveAurotroneStateSqlitePath(options.env));
   let registeredDatabases: { agentId: string; path: string }[] = [];
   let deletionJournal: AgentDeletionJournalDisposition = {
     status: "unavailable",
@@ -290,7 +290,7 @@ export async function preflightODatabaseSchemas(
   try {
     if (statePresence.status === "present") {
       if (getDatabaseEngineInput("state")) {
-        const read = await executeExistingOStateRead(
+        const read = await executeExistingAurotroneStateRead(
           { env: options.env },
           {
             type: "stateBootstrap.inspect",
@@ -310,14 +310,14 @@ export async function preflightODatabaseSchemas(
         registeredDatabases = read.inspection.registeredDatabases ?? [];
         deletionJournal = read.inspection.deletionJournal ?? deletionJournal;
       } else {
-        const activeSnapshot = await getActiveOStateDatabaseReadSnapshotAsync({
+        const activeSnapshot = await getActiveAurotroneStateDatabaseReadSnapshotAsync({
           env: options.env,
         });
         const assertStateSource = activeSnapshot ? undefined : assertPreparedStateSchema;
         const liveState =
           purpose === "runtime" &&
           (isLiveStateRead() ||
-            (!getODatabaseMaintenanceScope() && options.preserveSourceArtifacts !== true)) &&
+            (!getAurotroneDatabaseMaintenanceScope() && options.preserveSourceArtifacts !== true)) &&
           (!activeSnapshot || activeSnapshot.location === statePath);
         let stateLocation =
           activeSnapshot?.location ?? (liveState || assertStateSource ? statePath : undefined);
@@ -423,12 +423,12 @@ export async function preflightODatabaseSchemas(
       }
     }
   } catch (error) {
-    const failure = schemaRead.normalizeOStateSchemaReadError(error, statePath);
+    const failure = schemaRead.normalizeAurotroneStateSchemaReadError(error, statePath);
     stateInspectionErrors.push(failure);
     if (options.signal?.aborted || options.requireStartupMigrationReadiness) {
       throw schemaRead.annotateStartupStateInspectionFailure(failure, statePath, options.signal);
     }
-    const row: IndeterminateODatabase = {
+    const row: IndeterminateAurotroneDatabase = {
       kind: "state",
       path: statePath,
       reason: formatErrorMessage(failure),
@@ -437,7 +437,7 @@ export async function preflightODatabaseSchemas(
     result.indeterminate.push(row);
     return result;
   } finally {
-    await cleanupOStatePreflight({
+    await cleanupAurotroneStatePreflight({
       database: stateDatabase,
       closeAdmission: closeStateSchemaReadAdmission,
       snapshot: stateSnapshot,
@@ -481,7 +481,7 @@ export async function preflightODatabaseSchemas(
   const skipCorrupt = options.skipCorruptAgentStores === true;
   const recordInspectionFailure = (
     row: { agentId?: string; path: string },
-    inspection: ODatabaseSchemaPreflight,
+    inspection: AurotroneDatabaseSchemaPreflight,
     error: unknown,
   ): boolean => {
     const owner =
@@ -652,7 +652,7 @@ export async function preflightODatabaseSchemas(
           if (startup || (admissionTargets && !options.requireStartupMigrationReadiness)) {
             throw schemaInspection.failure ?? new Error(schemaInspection.reason);
           }
-          const failure: IndeterminateODatabase = {
+          const failure: IndeterminateAurotroneDatabase = {
             kind: "agent",
             path: agentPath,
             reason: schemaInspection.reason,
@@ -685,7 +685,7 @@ export async function preflightODatabaseSchemas(
             !recordInspectionFailure(
               row,
               inspection,
-              new ODatabaseSchemaPreflightError([incompatible]),
+              new AurotroneDatabaseSchemaPreflightError([incompatible]),
             )
           ) {
             inspection.incompatible.push(incompatible);
@@ -716,7 +716,7 @@ export async function preflightODatabaseSchemas(
         if (options.requireStartupMigrationReadiness) {
           throw error;
         }
-        const failure: IndeterminateODatabase = {
+        const failure: IndeterminateAurotroneDatabase = {
           kind: "agent",
           path: agentPath,
           reason: formatErrorMessage(error),

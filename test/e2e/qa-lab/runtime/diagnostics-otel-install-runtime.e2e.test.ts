@@ -358,7 +358,7 @@ describe("managed diagnostics-otel install runtime", () => {
 
   async function copyPackedPlugin(repoRoot: string, scratch: string) {
     packedPlugin ??= (async () => {
-      seedDir = await mkdtemp(path.join(tmpdir(), "o-otel-install-seed-"));
+      seedDir = await mkdtemp(path.join(tmpdir(), "aurotrone-otel-install-seed-"));
       return await packPlugin(repoRoot, seedDir);
     })();
     const packed = await packedPlugin;
@@ -372,7 +372,7 @@ describe("managed diagnostics-otel install runtime", () => {
   test("installs the exact package and exports with config precedence, sampling, and flush", async (context) => {
     const { signal } = context;
     const repoRoot = path.resolve(import.meta.dirname, "../../../..");
-    const scratch = await mkdtemp(path.join(tmpdir(), "o-otel-install-"));
+    const scratch = await mkdtemp(path.join(tmpdir(), "aurotrone-otel-install-"));
     const configured = await startReceiver();
     const envOnly = await startReceiver();
     let registry: Awaited<ReturnType<typeof startRegistry>> | undefined;
@@ -419,7 +419,7 @@ describe("managed diagnostics-otel install runtime", () => {
           spanOffset += request.spanCount;
           if (
             request.path === "/v1/traces" &&
-            requestSpans.some((span) => span.name === "o.run")
+            requestSpans.some((span) => span.name === "aurotrone.run")
           ) {
             return { request, spans: requestSpans };
           }
@@ -466,7 +466,7 @@ describe("managed diagnostics-otel install runtime", () => {
     expect(rootPackage.devDependencies?.["@opentelemetry/sdk-node"]).toBe("0.223.2");
     expect(sourcePluginPackage.dependencies?.["@opentelemetry/sdk-node"]).toBeUndefined();
     expect(sourcePluginPackage.devDependencies?.["@opentelemetry/sdk-node"]).toBeUndefined();
-    const scratch = await mkdtemp(path.join(tmpdir(), "o-otel-preloaded-"));
+    const scratch = await mkdtemp(path.join(tmpdir(), "aurotrone-otel-preloaded-"));
     const receiver = await startReceiver();
     const ignoredConfig = await startReceiver();
     let registry: Awaited<ReturnType<typeof startRegistry>> | undefined;
@@ -500,7 +500,7 @@ describe("managed diagnostics-otel install runtime", () => {
           'import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto";',
           `const sdk = new NodeSDK({ traceExporter: new OTLPTraceExporter({ url: ${JSON.stringify(`${receiver.baseUrl}/v1/traces`)} }) });`,
           "sdk.start();",
-          "globalThis.__oQaPreloadedOtelSdk = sdk;",
+          "globalThis.__aurotroneQaPreloadedOtelSdk = sdk;",
         ].join("\n"),
       );
       gateway = await startInstallGateway({
@@ -544,7 +544,7 @@ describe("managed diagnostics-otel install runtime", () => {
       expect(gateway.logs()).toContain("diagnostics-otel: using preloaded OpenTelemetry SDK");
       await runTurn(gateway, "OTEL-PRELOADED-INSTALL-OK");
       const runSpan = await waitFor(
-        () => receiver.capturedSpans.find((span) => span.name === "o.run"),
+        () => receiver.capturedSpans.find((span) => span.name === "aurotrone.run"),
         20_000,
       );
       expect(runSpan.traceId).toBeTruthy();

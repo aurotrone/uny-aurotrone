@@ -276,7 +276,7 @@ const uiE2eRealGatewayTestFiles = [
   "ui/src/e2e/unknown-route.real-gateway.e2e.test.ts",
   "ui/src/e2e/usage-sessions-owner-attribution.e2e.test.ts",
   "extensions/qa-lab/src/control-ui-media-transcript.real-gateway.e2e.test.ts",
-  "extensions/qa-lab/src/control-ui-o-delegation.real-gateway.e2e.test.ts",
+  "extensions/qa-lab/src/control-ui-aurotrone-delegation.real-gateway.e2e.test.ts",
   "extensions/qa-lab/src/control-ui-automation-management.real-gateway.e2e.test.ts",
 ];
 
@@ -350,7 +350,7 @@ const uiE2ePrebuiltParallelTestFiles = [
   "ui/src/pages/workboard/workboard-distribution.e2e.test.ts",
   "extensions/qa-lab/src/control-ui-media-transcript.real-gateway.e2e.test.ts",
   "extensions/qa-lab/src/session-host-command-state.real-gateway.e2e.test.ts",
-  "extensions/qa-lab/src/control-ui-o-delegation.real-gateway.e2e.test.ts",
+  "extensions/qa-lab/src/control-ui-aurotrone-delegation.real-gateway.e2e.test.ts",
   "extensions/qa-lab/src/control-ui-automation-management.real-gateway.e2e.test.ts",
 ];
 

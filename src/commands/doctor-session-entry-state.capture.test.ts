@@ -8,12 +8,12 @@ import * as snapshotSource from "../infra/sqlite-snapshot-source.js";
 import { readDatabasePathIdentitySync } from "../infra/sqlite-worker-identity.js";
 import { readUpdateDatabaseGenerations } from "../infra/update-database-generations.js";
 import { createUpdateDoctorDatabaseWriteCapture } from "../infra/update-doctor-result.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { repairLegacySessionEntryStates } from "./doctor-session-delivery-state.js";
 import {
   seedSessionEntry,
@@ -22,10 +22,10 @@ import {
 import type { DoctorSqliteMaintenanceAuthority } from "./doctor-sqlite-maintenance-lock.js";
 import * as entryRepairs from "./doctor/shared/session-entry-rewrite.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 
 beforeEach(async () => {
-  state = await createOTestState({ scenario: "minimal" });
+  state = await createAurotroneTestState({ scenario: "minimal" });
 });
 
 afterEach(async () => {
@@ -47,7 +47,7 @@ it("closes a captured journal inspection reader before removing its private snap
     return { file, bytes: fs.readFileSync(file) };
   });
   expect(sidecars[0]!.bytes.length).toBeGreaterThan(0);
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   for (const { file, bytes } of sidecars) {
     fs.writeFileSync(file, bytes);
   }
@@ -89,7 +89,7 @@ it("closes a captured journal inspection reader before removing its private snap
     return database;
   });
   await withMaintenance(async (authority) => {
-    const scope = createODatabaseMaintenanceScope({
+    const scope = createAurotroneDatabaseMaintenanceScope({
       schemaMaintenance: true,
       assertOwnerCurrent: () => authority.assertCurrent(),
     });
@@ -122,7 +122,7 @@ it.each(["drained", "wal"])(
             bytes: fs.readFileSync(legacy.databasePath + suffix),
           }))
         : [];
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     for (const { file, bytes } of family) {
       fs.writeFileSync(file, bytes);
     }
@@ -141,7 +141,7 @@ it.each(["drained", "wal"])(
     })!;
     const privateCopy = vi.spyOn(snapshotSource, "startSqliteReadOnlyLocationAsync");
     await withMaintenance(async (authority) => {
-      const scope = createODatabaseMaintenanceScope({
+      const scope = createAurotroneDatabaseMaintenanceScope({
         schemaMaintenance: true,
         assertOwnerCurrent: () => authority.assertCurrent(),
       });
@@ -163,7 +163,7 @@ it.each(["drained", "wal"])(
 
 it("refuses an in-place captured inspection when the source changes during the read", async () => {
   const legacy = seedEntry("captured-changed", { pendingFinalDelivery: true });
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   const generations = readUpdateDatabaseGenerations([legacy.databasePath]);
   const capture = createUpdateDoctorDatabaseWriteCapture(generations, {
     env: state.env,
@@ -172,7 +172,7 @@ it("refuses an in-place captured inspection when the source changes during the r
   })!;
   const expectedIdentity = readDatabasePathIdentitySync(legacy.databasePath);
   await withMaintenance(async (authority) => {
-    const scope = createODatabaseMaintenanceScope({
+    const scope = createAurotroneDatabaseMaintenanceScope({
       schemaMaintenance: true,
       assertOwnerCurrent: () => authority.assertCurrent(),
     });

@@ -24,13 +24,13 @@ struct ChatReplyMenuPreview: View {
 
     var body: some View {
         Text(Self.attributed(self.text))
-            .font(OChatTypography.body)
-            .foregroundStyle(OChatTheme.assistantText)
+            .font(AurotroneChatTypography.body)
+            .foregroundStyle(AurotroneChatTheme.assistantText)
             .lineLimit(Self.maximumLines)
             .multilineTextAlignment(.leading)
             .frame(width: Self.width - 32, alignment: .leading)
             .padding(16)
-            .background(Color(uiColor: OChatTheme.canvasUIColor))
+            .background(Color(uiColor: AurotroneChatTheme.canvasUIColor))
     }
 
     private nonisolated static func prose(_ text: String) -> String {

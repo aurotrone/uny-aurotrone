@@ -3,7 +3,7 @@ import type { PluginBundleFormat } from "./manifest-types.js";
 
 type PluginArtifactFormat = "aurotrone" | PluginBundleFormat;
 
-export const PLUGIN_ARTIFACT_ADAPTER_IDENTITY = "o/v1" as const;
+export const PLUGIN_ARTIFACT_ADAPTER_IDENTITY = "aurotrone/v1" as const;
 
 export type PluginInstallArtifactInspection = {
   format: PluginArtifactFormat;

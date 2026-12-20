@@ -89,7 +89,7 @@ suite.define(() => {
         await expect.poll(() => page.locator(composer).count()).toBe(0);
         await expect.poll(() => page.locator("textarea").count()).toBe(0);
         if (custodian) {
-          expect(await gateway.getRequests("o.chat")).toHaveLength(0);
+          expect(await gateway.getRequests("aurotrone.chat")).toHaveLength(0);
           await expect.poll(() => page.locator(".custodian__error").count()).toBe(0);
           await expect
             .poll(async () => (await page.locator(".custodian__header").boundingBox())?.width ?? 0)
@@ -121,7 +121,7 @@ suite.define(() => {
       {
         agentModel: null,
         ...(custodian
-          ? { featureMethods: ["chat.metadata", "chat.startup", "o.chat"] }
+          ? { featureMethods: ["chat.metadata", "chat.startup", "aurotrone.chat"] }
           : {}),
       },
       custodian ? 1660 : 1440,

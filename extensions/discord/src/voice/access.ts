@@ -1,6 +1,6 @@
-import { resolveCommandAuthorizedFromAuthorizers } from "o/plugin-sdk/command-auth-native";
-import type { OConfig, DiscordAccountConfig } from "o/plugin-sdk/config-contracts";
-import { resolveOpenProviderRuntimeGroupPolicy } from "o/plugin-sdk/runtime-group-policy";
+import { resolveCommandAuthorizedFromAuthorizers } from "aurotrone/plugin-sdk/command-auth-native";
+import type { AurotroneConfig, DiscordAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { resolveOpenProviderRuntimeGroupPolicy } from "aurotrone/plugin-sdk/runtime-group-policy";
 import type { Guild } from "../internal/discord.js";
 import {
   allowListMatches,
@@ -17,7 +17,7 @@ import { resolveDiscordVoiceAccess } from "./owner-access.js";
 
 export async function authorizeDiscordVoiceIngress(initialParams: {
   readPolicy?: DiscordLivePolicyReader;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   discordConfig: DiscordAccountConfig;
   accountId?: string;
   groupPolicy?: "open" | "disabled" | "allowlist";

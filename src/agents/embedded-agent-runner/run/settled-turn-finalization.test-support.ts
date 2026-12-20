@@ -55,7 +55,7 @@ export function createSettledProviderFailureAttempt(
     replayMetadata: { hadPotentialSideEffects: true, replaySafe: false },
     currentAttemptReplayMetadata: { hadPotentialSideEffects: true, replaySafe: false },
     settledTurnFinalizationContext: {
-      source: "o-transcript",
+      source: "aurotrone-transcript",
       messages: Object.freeze([...messages]),
     },
     ...overrides,
@@ -70,7 +70,7 @@ export function createSettledFinalizationTestInput(
     admittedRunContext,
     sessionId: "session-settled",
     runId: "run-settled",
-    workspaceDir: "/tmp/o-test",
+    workspaceDir: "/tmp/aurotrone-test",
     prompt: "finish the task",
     timeoutMs: 60_000,
   };

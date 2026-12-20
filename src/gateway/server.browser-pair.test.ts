@@ -10,7 +10,7 @@ import {
 import { withDevicePairingLock } from "../infra/device-pairing-lock.js";
 import { getPairedDevice, requestDevicePairing } from "../infra/device-pairing.js";
 import { buildBrowserPairPayload, type BrowserPairAction } from "../shared/browser-pair.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { CONTROL_UI_OPERATOR_SCOPES } from "./control-ui-bootstrap-contract.js";
 import { loadDeviceIdentity } from "./device-authz.test-helpers.js";
 import {
@@ -71,7 +71,7 @@ function post(
   body: unknown,
   { port = harness.port, headers = { origin: originForPort(port) } as Record<string, string> } = {},
 ) {
-  return fetch(`http://127.0.0.1:${port}/__o__/browser-pair/${action}`, {
+  return fetch(`http://127.0.0.1:${port}/__aurotrone__/browser-pair/${action}`, {
     method: "POST",
     headers: { "content-type": "application/json", ...headers },
     body: JSON.stringify(body),
@@ -130,7 +130,7 @@ function connectBrowser(browser: Browser, deviceToken: string) {
 }
 
 function setExpiry(requestId: string, expiresAtMs: number) {
-  runOStateWriteTransaction(({ db }) =>
+  runAurotroneStateWriteTransaction(({ db }) =>
     db
       .prepare("UPDATE device_pairing_browser_requests SET expires_at_ms = ? WHERE request_id = ?")
       .run(expiresAtMs, requestId),
@@ -139,7 +139,7 @@ function setExpiry(requestId: string, expiresAtMs: number) {
 
 function readFinalEffect(requestId: string) {
   const device = "(SELECT device_id FROM device_pairing_browser_requests WHERE request_id = ?)";
-  return runOStateWriteTransaction(({ db }) => ({
+  return runAurotroneStateWriteTransaction(({ db }) => ({
     request: db
       .prepare("SELECT status FROM device_pairing_browser_requests WHERE request_id = ?")
       .get(requestId),

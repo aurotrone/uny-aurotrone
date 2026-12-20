@@ -133,9 +133,9 @@ async function expectProgress(page: Page, text: string) {
 }
 
 async function openNewSession(page: Page) {
-  await page.locator("o-app-sidebar .sidebar-session-toolbar .sidebar-new-session").click();
+  await page.locator("aurotrone-app-sidebar .sidebar-session-toolbar .sidebar-new-session").click();
   await page.waitForURL((url) => url.pathname === "/new");
-  await page.locator("o-new-session-page").waitFor();
+  await page.locator("aurotrone-new-session-page").waitFor();
 }
 
 suite.define(() => {
@@ -171,7 +171,7 @@ suite.define(() => {
           await setVisibility(page, "visible");
         } else {
           await page
-            .locator("o-app-sidebar")
+            .locator("aurotrone-app-sidebar")
             .getByText("Selected conversation", { exact: true })
             .click();
         }
@@ -206,7 +206,7 @@ suite.define(() => {
       expect(await gateway.getRequests("sessions.list")).toHaveLength(1);
       await gateway.resolveDeferred("sessions.list");
       await page
-        .locator("o-app-sidebar")
+        .locator("aurotrone-app-sidebar")
         .getByText("Archived fixture", { exact: true })
         .waitFor();
       expect(await gateway.getRequests("sessions.catalog.list")).toEqual([]);

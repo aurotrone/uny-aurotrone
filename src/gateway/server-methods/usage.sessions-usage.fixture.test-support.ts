@@ -1,5 +1,5 @@
 import { createDeferred } from "../../../test/helpers/promise.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import { workerTaskPoolEntrypoints } from "../../infra/worker-task-pool-runtime.test-support.js";
 import { WorkerTaskPool } from "../../infra/worker-task-pool.js";
@@ -11,7 +11,7 @@ import { createUsageSessionStoreFixture } from "./usage.test-support.js";
 
 export const BASE_USAGE_RANGE = { startDate: "2026-02-01", endDate: "2026-02-02", limit: 10 };
 
-export function createUsageConfig(): OConfig {
+export function createUsageConfig(): AurotroneConfig {
   return {
     session: {},
     agents: {
@@ -24,7 +24,7 @@ export function createUsageConfig(): OConfig {
 
 export function createCapacityFamilies(firstCount: number, secondCount: number) {
   const storePath =
-    "/tmp/synthetic-usage-admission/retained-team-shaped-session-cost-usage-fixture/agents/opus/agent/o-agent.sqlite";
+    "/tmp/synthetic-usage-admission/retained-team-shaped-session-cost-usage-fixture/agents/opus/agent/aurotrone-agent.sqlite";
   const families = [
     { prefix: "capacity-first", count: firstCount },
     { prefix: "capacity-second", count: secondCount },

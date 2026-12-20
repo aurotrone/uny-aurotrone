@@ -142,7 +142,7 @@ suite.define(() => {
               try {
                 await navigateToControlUiSession(page, sessionKey);
                 const bubble = page
-                  .locator('o-chat-pane[aria-hidden="false"] .chat-bubble')
+                  .locator('aurotrone-chat-pane[aria-hidden="false"] .chat-bubble')
                   .filter({ hasText: "Reference one." });
                 const card = bubble.locator(".chat-assistant-attachment-card");
                 const blocks = bubble
@@ -236,7 +236,7 @@ suite.define(() => {
               attachment(),
               textBlock("Compare the screenshot, logs, and release notes."),
             ],
-            __o: {
+            __aurotrone: {
               senderId: sender.id,
               senderIdentity: sender.identity,
               senderName: sender.name,

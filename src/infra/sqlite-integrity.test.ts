@@ -4,7 +4,7 @@ import { performance } from "node:perf_hooks";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { observeSqliteReadSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import { resolveSchemaMigrationIntegrityCheck } from "../state/schema-migration-backup-scope.js";
 import { openNodeSqliteDatabase, requireNodeSqlite } from "./node-sqlite.js";
 import { readSqliteDatabaseIntegrityVerification } from "./sqlite-database-admission.js";
@@ -26,7 +26,7 @@ async function withMaintenanceCheck(
   check: "quick" | "full" | undefined,
   run: () => void | Promise<void>,
 ) {
-  const scope = createODatabaseMaintenanceScope({
+  const scope = createAurotroneDatabaseMaintenanceScope({
     schemaMaintenance: true,
     sqliteIntegrityCheck: check,
     assertOwnerCurrent() {},

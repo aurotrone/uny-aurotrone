@@ -49,7 +49,7 @@ suite.define(() => {
             role: "assistant",
             content: "Ready for delegated work.",
             timestamp: now - 5_000,
-            __o: { id: "ready", seq: 1 },
+            __aurotrone: { id: "ready", seq: 1 },
           },
         ];
         const gateway = await installMockGateway(page, {
@@ -72,7 +72,7 @@ suite.define(() => {
         );
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, parent.key));
         const activePane = page.locator(".chat-pane-cache__pane--active");
-        const panel = activePane.locator("o-chat-subagents-panel");
+        const panel = activePane.locator("aurotrone-chat-subagents-panel");
         const waitLine = activePane.locator(".agent-chat__composer-run-status--waiting");
         await activePane.getByText("Ready for delegated work.", { exact: true }).waitFor();
         expect(await panel.isVisible()).toBe(false);
@@ -91,7 +91,7 @@ suite.define(() => {
         ).toBe(0);
         expect(
           await activePane
-            .locator(".chat-main__conversation-frame > o-chat-details")
+            .locator(".chat-main__conversation-frame > aurotrone-chat-details")
             .count(),
         ).toBe(0);
         await closeChatDetails(activePane);
@@ -158,7 +158,7 @@ suite.define(() => {
             { type: "toolCall", id: "yield", name: "sessions_yield", arguments: {} },
           ],
           timestamp: now + 2,
-          __o: { id: "yield-call", seq: 3, runId },
+          __aurotrone: { id: "yield-call", seq: 3, runId },
         };
         const yieldResult = {
           role: "toolResult",
@@ -166,7 +166,7 @@ suite.define(() => {
           toolName: "sessions_yield",
           content: [{ type: "text", text: '{"status":"yielded"}' }],
           timestamp: now + 3,
-          __o: { id: "yield-result", seq: 4, runId },
+          __aurotrone: { id: "yield-result", seq: 4, runId },
         };
         const waitingParent: GatewaySessionRow = {
           ...runningParent,
@@ -181,7 +181,7 @@ suite.define(() => {
         await gateway.setMethodResponse("chat.history", {
           messages: [
             ...history,
-            { role: "user", content: prompt, timestamp: now, __o: { id: "prompt", seq: 2 } },
+            { role: "user", content: prompt, timestamp: now, __aurotrone: { id: "prompt", seq: 2 } },
             yieldCall,
             yieldResult,
           ],
@@ -210,7 +210,7 @@ suite.define(() => {
         await pendingStatus.getByText("Waiting for subagents", { exact: true }).waitFor();
         expect(await pendingStatus.count()).toBe(1);
         await expect.poll(() => pendingStatus.locator(".chat-reading-indicator").count()).toBe(0);
-        expect(await pendingStatus.locator("o-working-phrase").count()).toBe(0);
+        expect(await pendingStatus.locator("aurotrone-working-phrase").count()).toBe(0);
         expect(await pendingStatus.textContent()).toContain("Waiting for subagents");
         expect(await panel.isVisible()).toBe(true);
         expect(await activePane.locator(".chat-thread .chat-subagent-activity").count()).toBe(0);

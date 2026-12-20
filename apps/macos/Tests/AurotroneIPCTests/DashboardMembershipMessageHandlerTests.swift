@@ -18,7 +18,7 @@ struct DashboardMembershipMessageHandlerTests {
         defer { store.removeContentRuleList(forIdentifier: identifier) { _ in } }
         let rule = try await store.compileContentRuleList(
             forIdentifier: identifier,
-            encodedContentRuleList: MacOIDDashboardProxy.cookieRules(for: server.url()))
+            encodedContentRuleList: MacAurotroneIDDashboardProxy.cookieRules(for: server.url()))
         let auth = DashboardWindowAuth.browserIdentity(gatewayUrl: server.websocketURL().absoluteString)
         let controller = DashboardWindowController(
             url: server.url(),
@@ -37,7 +37,7 @@ struct DashboardMembershipMessageHandlerTests {
         try await TestWait.state("dashboard shell") { controller.canDispatchNativeCommands }
         let proof = try await controller.webView.callAsyncJavaScript(
             """
-            return await window.webkit.messageHandlers.oIdSignMembership.postMessage('fixture');
+            return await window.webkit.messageHandlers.aurotroneIdSignMembership.postMessage('fixture');
             """,
             arguments: [:],
             in: nil,
@@ -48,7 +48,7 @@ struct DashboardMembershipMessageHandlerTests {
             return await new Promise(resolve => {
               window.finishMembershipTest = resolve;
               const frame = document.createElement('iframe');
-              frame.srcdoc = '<script>window.webkit.messageHandlers.oIdSignMembership.postMessage("subframe")' +
+              frame.srcdoc = '<script>window.webkit.messageHandlers.aurotroneIdSignMembership.postMessage("subframe")' +
                 '.then(() => parent.finishMembershipTest(false), () => parent.finishMembershipTest(true));</script>';
               document.body.append(frame);
             });
@@ -60,7 +60,7 @@ struct DashboardMembershipMessageHandlerTests {
         controller.documentHost.retireDocument()
         let retired = try await controller.webView.callAsyncJavaScript(
             """
-            return await window.webkit.messageHandlers.oIdSignMembership.postMessage('retired')
+            return await window.webkit.messageHandlers.aurotroneIdSignMembership.postMessage('retired')
               .then(() => false, () => true);
             """,
             arguments: [:],

@@ -387,7 +387,7 @@ export function prepareMirroredDocsDir(
     return { dir: sourceRoot, mirroredAuroHub: false, cleanup: () => {} };
   }
 
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "o-docs-link-audit-"));
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-docs-link-audit-"));
   const tempDir = path.join(tempRoot, "docs");
   try {
     fs.cpSync(sourceRoot, tempDir, { recursive: true });
@@ -405,14 +405,14 @@ export function prepareMirroredDocsDir(
 
 function parseAuditUrl(
   href: string,
-  base = "https://docs.o.ai",
+  base = "https://docs.aurotrone.ai",
 ): Result<Pick<URL, "hostname" | "pathname" | "hash">, string> {
   try {
     const url = new URL(href, base);
     return ok({
       hostname: url.hostname,
       pathname:
-        url.hostname === "docs.o.ai" ? decodeURIComponent(url.pathname) : url.pathname,
+        url.hostname === "docs.aurotrone.ai" ? decodeURIComponent(url.pathname) : url.pathname,
       hash: url.hash,
     });
   } catch (error) {
@@ -492,7 +492,7 @@ export function auditDocsLinks(
         continue;
       }
       const destination = destinationResult.value;
-      if (destination.hostname !== "docs.o.ai") {
+      if (destination.hostname !== "docs.aurotrone.ai") {
         continue;
       }
       const page = pages.get(destination.pathname);
@@ -527,8 +527,8 @@ export function auditDocsLinks(
       if (!options.anchors && (!local || raw.startsWith("#"))) {
         continue;
       }
-      const urlResult = parseAuditUrl(raw, `https://docs.o.ai${pageRoute(rel)}`);
-      if (urlResult.ok && urlResult.value.hostname !== "docs.o.ai") {
+      const urlResult = parseAuditUrl(raw, `https://docs.aurotrone.ai${pageRoute(rel)}`);
+      if (urlResult.ok && urlResult.value.hostname !== "docs.aurotrone.ai") {
         continue;
       }
       checked++;
@@ -547,7 +547,7 @@ export function auditDocsLinks(
         continue;
       }
       const destination = destinationResult.value;
-      if (destination.hostname !== "docs.o.ai") {
+      if (destination.hostname !== "docs.aurotrone.ai") {
         continue;
       }
       const terminal = pageRoute(destination.pathname).replace(/^\/en(?:\/|$)/, "/");
@@ -650,7 +650,7 @@ function runDocsLinkAuditCli() {
       console.log(`mirrored_aurohub_docs=${mirroredDocsDir.mirroredAuroHub ? "yes" : "no"}`);
       if (!mirroredDocsDir.mirroredAuroHub) {
         console.error(
-          `docs:check-links: AuroHub docs are authored in o/aurohub and are absent from this checkout. ` +
+          `docs:check-links: AuroHub docs are authored in aurotrone/aurohub and are absent from this checkout. ` +
             `/aurohub/** routes were accepted from docs.json navigation and their fragments were not checked` +
             `${unverifiedMirroredFragments > 0 ? ` (${unverifiedMirroredFragments} reported unverified)` : ""}. ` +
             `Set ${AUROHUB_REPO_ENV} to a AuroHub checkout to verify them.`,

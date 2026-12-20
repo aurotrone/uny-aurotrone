@@ -1,8 +1,8 @@
 import { isDeepStrictEqual } from "node:util";
-import { withExistingOStateDatabaseArtifactPreservingReadOnly } from "../state/o-state-db-readonly.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB } from "../state/o-state-db.generated.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   DEFERRED_PLUGIN_MIGRATION_RUN_PREFIX as RUN_PREFIX,
   type DeferredPluginMigration,
@@ -27,7 +27,7 @@ export function captureCohortMigrationContext(
   const context = pluginCohortPublicationContext.getStore();
   if (
     !context ||
-    resolveOStateSqlitePath(context.env) !== resolveOStateSqlitePath(env)
+    resolveAurotroneStateSqlitePath(context.env) !== resolveAurotroneStateSqlitePath(env)
   ) {
     return undefined;
   }
@@ -133,7 +133,7 @@ export function hasRestoredPluginCohortMigrationPublications(
   }
   const rows = foldPluginCohortMigrationPublications(publications);
   return (
-    withExistingOStateDatabaseArtifactPreservingReadOnly(
+    withExistingAurotroneStateDatabaseArtifactPreservingReadOnly(
       ({ db }) => {
         if (!tableExists(db, "migration_runs")) {
           return false;

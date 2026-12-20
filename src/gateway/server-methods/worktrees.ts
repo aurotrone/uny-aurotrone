@@ -38,7 +38,7 @@ import {
   captureSessionActorStorageOwner,
   readCapturedSessionActorEntry,
 } from "../../config/sessions/session-actor-storage-binding.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { runGitReadOperation } from "../../infra/git-read-cache.js";
 import { resolveRecordedProjectByRoot } from "../../projects/project-registry.js";
 import { isIncognitoSessionKey } from "../../routing/session-key.js";
@@ -120,7 +120,7 @@ function captureWorktreeMutationGuard(
 
 export async function resolveWriteScopedManagedWorktree(
   requestedPath: string,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Promise<string | undefined> {
   const canonicalPath = path.isAbsolute(requestedPath)
     ? await fs.realpath(requestedPath).catch(() => undefined)

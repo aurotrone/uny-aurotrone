@@ -21,7 +21,7 @@ vi.mock("../commands/doctor-gateway-health.js", () => ({
   probeGatewayMemoryStatus: mocks.probeGatewayMemoryStatus,
 }));
 vi.mock("node:child_process", async () => {
-  const { mockNodeChildProcessSpawnSync } = await import("o/plugin-sdk/test-node-mocks");
+  const { mockNodeChildProcessSpawnSync } = await import("aurotrone/plugin-sdk/test-node-mocks");
   return mockNodeChildProcessSpawnSync(mocks.ps, () =>
     vi.importActual<typeof import("node:child_process")>("node:child_process"),
   );
@@ -35,7 +35,7 @@ it.each([false, true])("keeps CPU advice observational (maintenance=%s)", async 
   const fakePid = process.pid + 1_000_000;
   mocks.ps.mockReturnValue({
     status: 0,
-    stdout: `${fakePid} o-tui --profile unrelated\n`,
+    stdout: `${fakePid} aurotrone-tui --profile unrelated\n`,
   });
   mocks.checkGatewayHealth.mockResolvedValue({ healthOk: true, authenticated: false, status });
   const ctx = createDoctorHealthFlowContext({

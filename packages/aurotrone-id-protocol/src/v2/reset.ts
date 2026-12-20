@@ -167,7 +167,7 @@ export async function prepareAuroReset(request: ResetRequest) {
       challenge,
       audience,
     });
-    const transcript = "o/reset-remote-access/v2\0" + transition;
+    const transcript = "aurotrone/reset-remote-access/v2\0" + transition;
     const resetDigest = bytesToBase64url(await sha256(utf8(transcript)));
     const pair = signingPair(binding, {
       ...setup.owner,

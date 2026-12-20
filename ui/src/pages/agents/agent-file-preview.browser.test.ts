@@ -34,7 +34,7 @@ beforeEach(() => {
   viewport = { width: window.innerWidth, height: window.innerHeight };
   container = document.createElement("div");
   container.className = "settings-page";
-  tooltipProvider = document.createElement("o-tooltip-provider");
+  tooltipProvider = document.createElement("aurotrone-tooltip-provider");
   tooltipProvider.append(container);
   document.body.append(tooltipProvider);
 });
@@ -169,7 +169,7 @@ describe.runIf(browserMode)("agent file preview", () => {
         "Close preview",
       ]);
       expect(actions.map((button) => button.textContent?.trim())).toEqual(["", ""]);
-      const footer = container.querySelector("o-modal-actions.md-preview-dialog__footer");
+      const footer = container.querySelector("aurotrone-modal-actions.md-preview-dialog__footer");
       expect(footer?.parentElement?.lastElementChild).toBe(footer);
       expect(footer?.querySelector("button")?.textContent?.trim()).toBe("Edit file");
       const closed = afterOwnTransition(modal, "overlay-after-hide");

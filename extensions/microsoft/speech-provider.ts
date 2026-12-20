@@ -5,7 +5,7 @@ import {
   TRUSTED_CLIENT_TOKEN,
   generateSecMsGecToken,
 } from "node-edge-tts/dist/drm.js";
-import type { SpeechProviderConfig, SpeechProviderPlugin } from "o/plugin-sdk/speech";
+import type { SpeechProviderConfig, SpeechProviderPlugin } from "aurotrone/plugin-sdk/speech";
 import {
   asBoolean,
   asFiniteNumber,
@@ -13,7 +13,7 @@ import {
   filterStringRecord,
   normalizeOptionalString as trimToUndefined,
   normalizeLowercaseStringOrEmpty,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { MICROSOFT_SPEECH_DEFAULTS } from "./model-profiles/speech.generated.js";
 
 const EDGE_OUTPUT_FORMATS = {
@@ -129,10 +129,10 @@ export function buildMicrosoftSpeechProvider(): SpeechProviderPlugin {
       const timeoutMs =
         config.timeoutMs ?? req.timeoutMs ?? DEFAULT_MICROSOFT_VOICE_LIST_TIMEOUT_MS;
       const { assertOkOrThrowProviderError, readProviderJsonResponse } =
-        await import("o/plugin-sdk/provider-http");
-      const proxyCaptureSdk = await import("o/plugin-sdk/proxy-capture");
+        await import("aurotrone/plugin-sdk/provider-http");
+      const proxyCaptureSdk = await import("aurotrone/plugin-sdk/proxy-capture");
       const { fetchWithSsrFGuard, ssrfPolicyFromHttpBaseUrlAllowedHostname } =
-        await import("o/plugin-sdk/ssrf-runtime");
+        await import("aurotrone/plugin-sdk/ssrf-runtime");
       const url =
         "https://speech.platform.bing.com/consumer/speech/synthesize/readaloud/voices/list" +
         `?trustedclienttoken=${TRUSTED_CLIENT_TOKEN}`;
@@ -205,12 +205,12 @@ export function buildMicrosoftSpeechProvider(): SpeechProviderPlugin {
     isConfiguredAsync: async (ctx) => isConfigured(ctx),
     synthesize: async (req) => {
       const config = readMicrosoftProviderConfig(req.providerConfig);
-      const { isVoiceMessageCompatibleAudio } = await import("o/plugin-sdk/media-runtime");
-      const { withTempWorkspace, resolvePreferredOTmpDir } =
-        await import("o/plugin-sdk/temp-path");
+      const { isVoiceMessageCompatibleAudio } = await import("aurotrone/plugin-sdk/media-runtime");
+      const { withTempWorkspace, resolvePreferredAurotroneTmpDir } =
+        await import("aurotrone/plugin-sdk/temp-path");
       return await withTempWorkspace(
         {
-          rootDir: resolvePreferredOTmpDir(),
+          rootDir: resolvePreferredAurotroneTmpDir(),
           prefix: "tts-microsoft-",
         },
         async ({ dir: tempDir }) => {
@@ -236,7 +236,7 @@ export function buildMicrosoftSpeechProvider(): SpeechProviderPlugin {
               throw new Error("Microsoft TTS text cannot be empty");
             }
             const { writeExternalFileWithinRoot } =
-              await import("o/plugin-sdk/security-runtime");
+              await import("aurotrone/plugin-sdk/security-runtime");
             const tts = new (await import("node-edge-tts")).EdgeTTS({
               voice,
               lang,

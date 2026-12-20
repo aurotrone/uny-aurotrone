@@ -45,7 +45,7 @@ import { listLoadedSystemdUnits } from "./systemd-loaded-unit-inventory.js";
 
 const success = (stdout: string): ExecResult => nativeExit(stdout);
 const unitName = "custom-rescue.service";
-const programArguments = ["/usr/bin/node", "/opt/o/dist/entry.js", "gateway"];
+const programArguments = ["/usr/bin/node", "/opt/aurotrone/dist/entry.js", "gateway"];
 const buses = {
   DBUS_SESSION_BUS_ADDRESS: "unix:path=/fixture/user-bus",
   DBUS_SYSTEM_BUS_ADDRESS: "unix:path=/fixture/system-bus",
@@ -145,7 +145,7 @@ function rootManager() {
 }
 
 function withFixture(work: (home: string) => Promise<void>) {
-  return withTestDir({ prefix: "o-loaded-unit-" }, async (home) => {
+  return withTestDir({ prefix: "aurotrone-loaded-unit-" }, async (home) => {
     userctl.mockResolvedValue(success(""));
     systemctl.mockResolvedValue(success(""));
     vi.spyOn(fs, "readdir").mockResolvedValue([]);
@@ -189,15 +189,15 @@ it("keeps multiline command data separate from every loaded unit's identity", as
   const payload =
     "print('hello')\n\nId=hidden.service\nActiveState=inactive\nFragmentPath=/false\n";
   addUnit(unitName, undefined, ["/usr/bin/python3", "-c", payload]);
-  addUnit("o-gateway.service");
+  addUnit("aurotrone-gateway.service");
   systemctl.mockResolvedValue(
     success(
-      "custom-rescue.service loaded active running Worker\no-gateway.service loaded active running Gateway\n",
+      "custom-rescue.service loaded active running Worker\naurotrone-gateway.service loaded active running Gateway\n",
     ),
   );
   expect(await inspect()).toEqual([
     inspectedUnit(unitName, undefined, ["/usr/bin/python3", "-c", payload]),
-    inspectedUnit("o-gateway.service"),
+    inspectedUnit("aurotrone-gateway.service"),
   ]);
   expectNativeClosed();
 });
@@ -421,7 +421,7 @@ it.each(
 
 it.skipIf(process.platform !== "linux")("binds removed custom-profile units", () =>
   withFixture(async (home) => {
-    const name = "o-gateway-rescue.service";
+    const name = "aurotrone-gateway-rescue.service";
     const removedPath = path.join(home, name);
     addUnit(name, removedPath);
     userctl.mockResolvedValue(listEntry(name));

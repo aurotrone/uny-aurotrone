@@ -128,7 +128,7 @@ export function CustodianSetupCard(props: {
     );
   };
   return (
-    <o-custodian-setup-card>
+    <aurotrone-custodian-setup-card>
       <Show when={setup().supported && !setup().dismissed}>
         <section class="custodian-setup" aria-label={t("custodian.autoSetup.title")}>
           <div class="custodian-setup__heading">
@@ -257,6 +257,6 @@ export function CustodianSetupCard(props: {
           <p class="custodian-setup__safety">{t("custodian.autoSetup.safety")}</p>
         </section>
       </Show>
-    </o-custodian-setup-card>
+    </aurotrone-custodian-setup-card>
   );
 }

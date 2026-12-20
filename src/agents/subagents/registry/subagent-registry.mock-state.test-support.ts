@@ -12,7 +12,7 @@ import type { captureSessionEntryCurrentRead } from "../../../config/sessions/se
 import type { SessionEntryCurrentFacts } from "../../../config/sessions/session-entry-current.types.js";
 import type { withSessionEntryReadOnlyInWorker } from "../../../config/sessions/session-entry-read-runtime.js";
 import type { InternalSessionEntry as SessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { AgentEventPayload } from "../../../infra/agent-events.js";
 import type {
   SessionIdentityMutation,
@@ -66,7 +66,7 @@ export function createSubagentRegistryMockState() {
     onAgentEvent: vi.fn<(_handler: (event: AgentEventPayload) => void) => typeof noop>(() => noop),
     getAgentRunContext: vi.fn<(_runId: string) => unknown>(() => undefined),
     hasLiveAgentRunContext: vi.fn<(_runId: string) => boolean>(() => false),
-    getRuntimeConfig: vi.fn<() => OConfig>(() => ({
+    getRuntimeConfig: vi.fn<() => AurotroneConfig>(() => ({
       agents: { defaults: { subagents: { archiveAfterMinutes: 0 } } },
       session: { mainKey: "main", scope: "per-sender" as const },
     })),

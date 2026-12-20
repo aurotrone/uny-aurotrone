@@ -2,8 +2,8 @@ import { WebClient, type WebClientOptions } from "@slack/web-api";
 import type {
   ChannelMessageActionContext as Context,
   ChannelMessageActionName as Action,
-} from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+} from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, expect, it, vi } from "vitest";
 import { parseSlackChannelCreateInput } from "./actions.js";
 import { createSlackActions } from "./channel-actions.js";
@@ -15,7 +15,7 @@ const credentials = { botToken: "xoxb-test", userToken: "xoxp-readonly", userTok
 function createFixture(id = "C01234567", openResponse?: Record<string, unknown>) {
   const requests: { method: string; args: Record<string, string>; authorization: string | null }[] =
     [];
-  const cfg: OConfig = { channels: { slack: { ...credentials } } };
+  const cfg: AurotroneConfig = { channels: { slack: { ...credentials } } };
   const fetch: NonNullable<WebClientOptions["fetch"]> = async (input, init) => {
     if (typeof init?.body !== "string") {
       throw new Error("Expected a form-encoded Slack request body");

@@ -1,4 +1,4 @@
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
 import { type MSTeamsRequestDeadline, withMSTeamsRequestDeadline } from "./request-timeout.js";
 
 const teamGroupIdCache = new Map<string, string>();

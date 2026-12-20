@@ -16,8 +16,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
-const SCRIPT = resolve("scripts/o-performance-crabbox.sh");
-const CONFIG = ".github/crabbox/o-performance-untrusted.yaml";
+const SCRIPT = resolve("scripts/aurotrone-performance-crabbox.sh");
+const CONFIG = ".github/crabbox/aurotrone-performance-untrusted.yaml";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const scriptSource = readFileSync(SCRIPT, "utf8");
 const definitions = scriptSource.slice(0, scriptSource.lastIndexOf('\ncase "${1:-}" in'));
@@ -49,7 +49,7 @@ function sha256(value: Buffer): string {
 }
 
 function fixture() {
-  const root = tempDirs.make("o-performance-crabbox-");
+  const root = tempDirs.make("aurotrone-performance-crabbox-");
   const artifact = ".artifacts/qa-performance/mock-provider/qa-performance.json";
   const artifactPath = join(root, artifact);
   const payload = join(root, "payload.tar.gz");
@@ -64,7 +64,7 @@ function fixture() {
     schemaVersion: 1,
     lane: "mock-provider",
     testedRef: "refs/pull/1/head",
-    oSha: "a".repeat(40),
+    aurotroneSha: "a".repeat(40),
     harnessSha: "b".repeat(40),
     workflow: { runAttempt: "1" },
     crabbox: { version: "0.46.0+8ba71f913bbe" },
@@ -153,7 +153,7 @@ process.exit(code);
     `
 id() {
   [[ "\${1:-}" == -u ]] || return 1
-  if [[ "$2" == o-bench ]]; then printf '12346\\n'; else printf '12345\\n'; fi
+  if [[ "$2" == aurotrone-bench ]]; then printf '12346\\n'; else printf '12345\\n'; fi
 }
 useradd() { :; }
 install() { :; }
@@ -189,7 +189,7 @@ printf handoff > "$ROOT/handoff"
       HOME: root,
       PATH: `${bin}:/usr/bin:/bin`,
       ROOT: root,
-      ROLE: options.runner ? "o-bench" : "o-sut",
+      ROLE: options.runner ? "aurotrone-bench" : "aurotrone-sut",
       FAULT: options.fault ?? "",
       MISSING_TOOL: options.fault?.startsWith("missing:")
         ? options.fault.slice("missing:".length)
@@ -243,7 +243,7 @@ describe("Aurotrone performance Crabbox boundary", () => {
           ),
         );
         expect(probe.env).toMatchObject({
-          HOME: `/home/o-${runner ? "bench" : "sut"}`,
+          HOME: `/home/aurotrone-${runner ? "bench" : "sut"}`,
           GIT_CONFIG_GLOBAL: "/dev/null",
           GIT_CONFIG_SYSTEM: "/dev/null",
         });
@@ -281,7 +281,7 @@ describe("Aurotrone performance Crabbox boundary", () => {
       const source = join(root, "candidate");
       const destination = join(root, "runner");
       const subtree = kind.startsWith("reserved-")
-        ? ".artifacts/o-performance/source/mock-provider"
+        ? ".artifacts/aurotrone-performance/source/mock-provider"
         : ".artifacts/source";
       const relative = `${subtree}/${kind === "reserved-cli" ? "cli-startup.json" : "profile.json"}`;
       mkdirSync(join(source, subtree), { recursive: true });
@@ -344,7 +344,7 @@ collect_diagnostics "$SOURCE" "$DESTINATION" "$SUBTREE"
   it.skipIf(process.getuid?.() === 0)(
     "prepares private collector-owned export ancestors before sudo",
     () => {
-      const root = tempDirs.make("o-performance-export-owner-");
+      const root = tempDirs.make("aurotrone-performance-export-owner-");
       const script = join(root, ".crabbox/scripts/harness.sh");
       const bin = join(root, "bin");
       mkdirSync(join(root, ".crabbox/scripts"), { recursive: true });
@@ -352,7 +352,7 @@ collect_diagnostics "$SOURCE" "$DESTINATION" "$SUBTREE"
       writeFileSync(
         script,
         readFileSync(SCRIPT, "utf8").replace(
-          '"/work/crabbox/$CRABBOX_LEASE_ID/o"',
+          '"/work/crabbox/$CRABBOX_LEASE_ID/aurotrone"',
           JSON.stringify(root),
         ),
       );
@@ -467,7 +467,7 @@ collect_diagnostics "$SOURCE" "$DESTINATION" "$SUBTREE"
     expect(result.stderr).toContain("payload hash mismatch");
   });
 
-  it.each(["oSha", "testedRef", "harnessSha", "workflow", "crabbox", "command"])(
+  it.each(["aurotroneSha", "testedRef", "harnessSha", "workflow", "crabbox", "command"])(
     "rejects a payload with the wrong trusted %s",
     (field) => {
       const files = fixture();
@@ -518,7 +518,7 @@ fs.writeFileSync(process.env.CAPTURE,JSON.stringify({args:process.argv.slice(2),
       );
       const result = shell(
         `
-candidate_transport() { printf '{"binary":"candidate-node","prefix":["sudo","-u","o-sut"]}'; }
+candidate_transport() { printf '{"binary":"candidate-node","prefix":["sudo","-u","aurotrone-sut"]}'; }
 run_qa mock-provider "$ROOT/target" "$ROOT/harness" "$ROOT/output" release 3 "$GATE" fixture-model
 `,
         {
@@ -549,7 +549,7 @@ run_qa mock-provider "$ROOT/target" "$ROOT/harness" "$ROOT/output" release 3 "$G
           "mock-provider",
           ...(gate ? ["--gate"] : []),
         ],
-        transport: { binary: "candidate-node", prefix: ["sudo", "-u", "o-sut"] },
+        transport: { binary: "candidate-node", prefix: ["sudo", "-u", "aurotrone-sut"] },
         cwd: join(root, "harness"),
       });
     },
@@ -711,7 +711,7 @@ copy_artifact_tree "$SOURCE" "$DESTINATION"
 it("projects source Gateway config paths into the SUT-owned workspace", () => {
   const root = tempDirs.make("performance-source-config-");
   const evaluator = join(root, "evaluator");
-  const config = join(evaluator, "o.json");
+  const config = join(evaluator, "aurotrone.json");
   const capture = join(root, "config.json");
   const scope = "11111111-2222-4333-8444-555555555555";
   mkdirSync(evaluator);
@@ -737,7 +737,7 @@ candidate_gateway_proxy /candidate/dist/index.js gateway run
     },
   );
   expect(result.status, result.stderr).toBe(0);
-  const projected = `/home/o-sut/qa-source-runtime/${scope}`;
+  const projected = `/home/aurotrone-sut/qa-source-runtime/${scope}`;
   expect(readJson(capture)).toEqual({
     agents: {
       defaults: { workspace: `${projected}/workspace` },

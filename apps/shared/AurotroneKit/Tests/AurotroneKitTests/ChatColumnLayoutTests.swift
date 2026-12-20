@@ -1,6 +1,6 @@
 import CoreGraphics
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatColumnLayoutTests {
     @Test

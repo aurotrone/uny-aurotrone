@@ -1,4 +1,4 @@
-import { hasOutboundReplyContent } from "o/plugin-sdk/reply-payload";
+import { hasOutboundReplyContent } from "aurotrone/plugin-sdk/reply-payload";
 import { hasCompletionMessageSessionSpawn } from "../../agents/accepted-session-spawn.js";
 import { resolveSessionAgentId } from "../../agents/agent-scope.js";
 import {

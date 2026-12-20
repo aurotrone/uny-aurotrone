@@ -10,10 +10,10 @@ import {
 } from "./agent-deletion-journal-recovery.js";
 import { readAgentDeletionMissingJournalHolds } from "./agent-deletion-journal-recovery.kernel.js";
 import {
-  resolveOAgentDatabaseStoredPath,
-  resolveORegisteredAgentDatabasePath,
-} from "./o-state-db.paths.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+  resolveAurotroneAgentDatabaseStoredPath,
+  resolveAurotroneRegisteredAgentDatabasePath,
+} from "./aurotrone-state-db.paths.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 
 vi.hoisted(() => {
   vi.resetModules();
@@ -50,22 +50,22 @@ it.each([
       return stateDir;
     },
   );
-  const registry = path.join(stateDir, "state", "o.sqlite");
-  const stored = resolveOAgentDatabaseStoredPath(registry, agentPath);
+  const registry = path.join(stateDir, "state", "aurotrone.sqlite");
+  const stored = resolveAurotroneAgentDatabaseStoredPath(registry, agentPath);
   expect(stored).toBe(agentPath);
-  expect(resolveORegisteredAgentDatabasePath(registry, stored)).toBe(agentPath);
+  expect(resolveAurotroneRegisteredAgentDatabasePath(registry, stored)).toBe(agentPath);
 });
 
 it("relativizes an admitted path under its canonical root", () => {
   const canonicalRoot = String.raw`D:\Canonical`;
   const relative = String.raw`linked\..\agent.sqlite`;
-  const registry = String.raw`C:\Alias\state\o.sqlite`;
+  const registry = String.raw`C:\Alias\state\aurotrone.sqlite`;
   const resolveRoot = vi.spyOn(pathExistence, "resolveIdentityPathViaExistingAncestorSync");
   for (const root of [canonicalRoot, path.toNamespacedPath(canonicalRoot)]) {
     resolveRoot.mockReturnValue(root);
     for (const sourceRoot of [canonicalRoot, path.toNamespacedPath(canonicalRoot)]) {
       const candidate = `${sourceRoot}\\${relative}`;
-      expect(resolveOAgentDatabaseStoredPath(registry, candidate)).toBe(relative);
+      expect(resolveAurotroneAgentDatabaseStoredPath(registry, candidate)).toBe(relative);
     }
   }
 });
@@ -74,10 +74,10 @@ it("preserves and releases reconstructed holds with Windows registry paths", () 
   using db = new DatabaseSync(":memory:");
   db.exec(AUROTRONE_STATE_SCHEMA_SQL);
   db.exec("DROP TABLE agent_deletion_journal");
-  const database = { db, path: String.raw`C:\Users\operator\.aurotrone\state\o.sqlite` };
+  const database = { db, path: String.raw`C:\Users\operator\.aurotrone\state\aurotrone.sqlite` };
   const held = ["main", "ayudante", "contador"].map((agentId) => ({
     agentId,
-    path: `C:\\Users\\operator\\.aurotrone\\agents\\${agentId}\\agent\\o-agent.sqlite`,
+    path: `C:\\Users\\operator\\.aurotrone\\agents\\${agentId}\\agent\\aurotrone-agent.sqlite`,
   }));
   runSqliteImmediateTransactionSync(db, () => reconstructAgentDeletionJournal(database, held));
   expect(readAgentDeletionMissingJournalHolds(database)).toEqual(held);

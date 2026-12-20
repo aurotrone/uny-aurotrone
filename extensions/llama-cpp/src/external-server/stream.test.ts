@@ -1,6 +1,6 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { createAssistantMessageEventStream, type AssistantMessage } from "o/plugin-sdk/llm";
-import type { ProviderWrapStreamFnContext } from "o/plugin-sdk/plugin-entry";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { createAssistantMessageEventStream, type AssistantMessage } from "aurotrone/plugin-sdk/llm";
+import type { ProviderWrapStreamFnContext } from "aurotrone/plugin-sdk/plugin-entry";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { wrapLlamaServerStream } from "./stream.js";
 
@@ -83,7 +83,7 @@ it("does not force thinking on when Aurotrone selected another level", async () 
 });
 
 it.each([true, false])("normalizes JSON schema embedded in the payload: %s", async (embedded) => {
-  const format = { type: "json_schema", json_schema: { name: "o_response", schema } };
+  const format = { type: "json_schema", json_schema: { name: "aurotrone_response", schema } };
   const payload = embedded ? { response_format: format } : {};
   const options = embedded ? {} : { responseFormat: schema };
   await expect(applyPayload(payload, "off", options)).resolves.toMatchObject({

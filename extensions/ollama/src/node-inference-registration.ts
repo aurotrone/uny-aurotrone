@@ -1,13 +1,13 @@
 import {
   createLazyRuntimeModule,
   createLazyRuntimeSurface,
-} from "o/plugin-sdk/lazy-runtime";
+} from "aurotrone/plugin-sdk/lazy-runtime";
 import type {
   AnyAgentTool,
-  OPluginApi,
-  OPluginNodeHostCommand,
-  OPluginNodeInvokePolicy,
-} from "o/plugin-sdk/plugin-entry";
+  AurotronePluginApi,
+  AurotronePluginNodeHostCommand,
+  AurotronePluginNodeInvokePolicy,
+} from "aurotrone/plugin-sdk/plugin-entry";
 import {
   OLLAMA_CHAT_COMMAND,
   OLLAMA_MODELS_COMMAND,
@@ -21,7 +21,7 @@ const loadOllamaNodeInference = createLazyRuntimeModule(() => import("./node-inf
 
 function createLazyNodeHostCommand(
   command: (typeof OLLAMA_NODE_INFERENCE_COMMANDS)[number],
-): OPluginNodeHostCommand {
+): AurotronePluginNodeHostCommand {
   const loadRuntimeCommand = createLazyRuntimeSurface(loadOllamaNodeInference, (runtime) => {
     const runtimeCommand = runtime
       .createOllamaNodeHostCommands()
@@ -42,14 +42,14 @@ function createLazyNodeHostCommand(
   };
 }
 
-export function createLazyOllamaNodeHostCommands(): OPluginNodeHostCommand[] {
+export function createLazyOllamaNodeHostCommands(): AurotronePluginNodeHostCommand[] {
   return [
     createLazyNodeHostCommand(OLLAMA_MODELS_COMMAND),
     createLazyNodeHostCommand(OLLAMA_CHAT_COMMAND),
   ];
 }
 
-export function createOllamaNodeInvokePolicy(): OPluginNodeInvokePolicy {
+export function createOllamaNodeInvokePolicy(): AurotronePluginNodeInvokePolicy {
   return {
     commands: [...OLLAMA_NODE_INFERENCE_COMMANDS],
     defaultPlatforms: [...OLLAMA_NODE_INFERENCE_DEFAULT_PLATFORMS],
@@ -57,7 +57,7 @@ export function createOllamaNodeInvokePolicy(): OPluginNodeInvokePolicy {
   };
 }
 
-export function createLazyOllamaNodeInferenceTool(api: OPluginApi): AnyAgentTool {
+export function createLazyOllamaNodeInferenceTool(api: AurotronePluginApi): AnyAgentTool {
   const loadTool = createLazyRuntimeSurface(loadOllamaNodeInference, (runtime) =>
     runtime.createOllamaNodeInferenceTool(api),
   );

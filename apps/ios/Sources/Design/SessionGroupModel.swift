@@ -1,13 +1,13 @@
 import Foundation
 import Observation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 
 @MainActor
 @Observable
 final class SessionGroupModel {
-    private(set) var catalog: [OChatSessionGroup]?
-    private(set) var connection: OSessionMenuConnection?
+    private(set) var catalog: [AurotroneChatSessionGroup]?
+    private(set) var connection: AurotroneSessionMenuConnection?
     private(set) var loading = false
     private(set) var submitting = false
     private var refreshFailure: String?
@@ -28,15 +28,15 @@ final class SessionGroupModel {
         self.mutationFailure = error.localizedDescription
     }
 
-    func names(for sessions: [OChatSessionEntry]) -> [String] {
-        OChatSessionGroupCatalog.names(
+    func names(for sessions: [AurotroneChatSessionEntry]) -> [String] {
+        AurotroneChatSessionGroupCatalog.names(
             catalog: self.usesCatalog ? (self.catalog ?? []) : nil, local: self.local, sessions: sessions)
     }
 
     func refresh(
         appModel: NodeAppModel,
         connectionProvider: (NodeAppModel) async
-            -> OSessionMenuConnection? = { await $0.sessionGroupConnection() }) async
+            -> AurotroneSessionMenuConnection? = { await $0.sessionGroupConnection() }) async
     {
         let identity = appModel.chatViewModelIdentityID
         if self.identity != identity {
@@ -66,14 +66,14 @@ final class SessionGroupModel {
                 self.catalog = nil
                 return
             }
-            let response: OChatSessionGroupsResponse = try await connection.read("sessions.groups.list")
+            let response: AurotroneChatSessionGroupsResponse = try await connection.read("sessions.groups.list")
             guard self.generation == generation, self.identity == identity,
                   appModel.chatViewModelIdentityID == identity else { return }
             var groups = response.groups
             // Match the web catalog's one-time migration: never merge into an existing Gateway catalog.
             if !self.local.isEmpty, connection.allows("sessions.groups.put") {
                 if groups.isEmpty {
-                    let migrated: OChatSessionGroupsMutationResponse = try await connection.read(
+                    let migrated: AurotroneChatSessionGroupsMutationResponse = try await connection.read(
                         "sessions.groups.put", ["names": AnyCodable(self.local)])
                     guard self.generation == generation, self.identity == identity,
                           appModel.chatViewModelIdentityID == identity else { return }
@@ -94,7 +94,7 @@ final class SessionGroupModel {
 
     /// Forgets folded names that no longer name a group. Only against a catalog whose last refresh succeeded:
     /// a missing or stale catalog does not know the empty groups.
-    func pruneCollapsed(for sessions: [OChatSessionEntry]) {
+    func pruneCollapsed(for sessions: [AurotroneChatSessionEntry]) {
         guard self.catalog != nil, self.refreshFailure == nil else { return }
         self.collapsed.formIntersection(self.names(for: sessions))
     }
@@ -110,13 +110,13 @@ final class SessionGroupModel {
 
     func mutate(
         appModel: NodeAppModel,
-        request: OChatGatewayRequest,
-        sessions: [OChatSessionEntry] = [],
+        request: AurotroneChatGatewayRequest,
+        sessions: [AurotroneChatSessionEntry] = [],
         catalogNames: (([String]) -> [String])? = nil,
-        fallback: @escaping (OSessionMenuConnection) async throws -> Void) async
+        fallback: @escaping (AurotroneSessionMenuConnection) async throws -> Void) async
     {
         guard let connection = self.connection, connection.isCurrent(), !self.submitting else {
-            self.report(OChatTransportSendError.notDispatched)
+            self.report(AurotroneChatTransportSendError.notDispatched)
             return
         }
         let identity = appModel.chatViewModelIdentityID
@@ -127,21 +127,21 @@ final class SessionGroupModel {
         do {
             if self.usesCatalog {
                 guard connection.allows(request.method) else {
-                    throw OChatTransportSendError.notDispatched
+                    throw AurotroneChatTransportSendError.notDispatched
                 }
                 var request = request
                 if request.method == "sessions.groups.put" {
                     guard self.catalog != nil, let catalogNames else {
-                        throw OChatTransportSendError.notDispatched
+                        throw AurotroneChatTransportSendError.notDispatched
                     }
                     // Same read-modify-write boundary as ChatViewModel.createSessionGroup.
-                    let fresh: OChatSessionGroupsResponse = try await connection.read("sessions.groups.list")
-                    let names = OChatSessionGroupCatalog.names(
+                    let fresh: AurotroneChatSessionGroupsResponse = try await connection.read("sessions.groups.list")
+                    let names = AurotroneChatSessionGroupCatalog.names(
                         catalog: fresh.groups, local: [], sessions: sessions)
-                    request = OChatGatewayRequests.sessionGroupsPut(names: catalogNames(names))
+                    request = AurotroneChatGatewayRequests.sessionGroupsPut(names: catalogNames(names))
                 }
                 let response = try await JSONDecoder().decode(
-                    OChatSessionGroupsMutationResponse.self, from: connection.request(request))
+                    AurotroneChatSessionGroupsMutationResponse.self, from: connection.request(request))
                 guard appModel.chatViewModelIdentityID == identity else { return }
                 self.catalog = response.groups
             } else {
@@ -156,7 +156,7 @@ final class SessionGroupModel {
 }
 
 extension NodeAppModel {
-    func sessionGroupConnection() async -> OSessionMenuConnection? {
+    func sessionGroupConnection() async -> AurotroneSessionMenuConnection? {
         if ScreenshotFixtureMode.groupControlsEnabled {
             return DrawerGroupFixture.connection()
         }
@@ -177,7 +177,7 @@ extension NodeAppModel {
         let gateway = self.operatorSession
         guard await gateway.currentRoute() == route else { return nil }
         let identity = self.chatViewModelIdentityID
-        var connection = OSessionMenuConnection(
+        var connection = AurotroneSessionMenuConnection(
             methods: methods,
             scopes: scopes,
             isCurrent: { [weak self] in self?.isOperatorGatewayConnected == true &&
@@ -185,16 +185,16 @@ extension NodeAppModel {
             },
             request: { request in try await gateway.request(request, ifCurrentRoute: route) })
         let captured = connection
-        connection.groupDefaultsBrowser = OGroupDefaultsBrowser(
+        connection.groupDefaultsBrowser = AurotroneGroupDefaultsBrowser(
             listDirectory: { path in
                 try await JSONDecoder().decode(
                     FsListDirResult.self, from: captured.request(
-                        OChatGatewayRequests.groupDefaultsDirectory(path)))
+                        AurotroneChatGatewayRequests.groupDefaultsDirectory(path)))
             },
             inspectRepository: { path in
                 let result = try await JSONDecoder().decode(
                     WorktreesBranchesResult.self, from: captured.request(
-                        OChatGatewayRequests.groupDefaultsRepository(path)))
+                        AurotroneChatGatewayRequests.groupDefaultsRepository(path)))
                 return result.repositorystatus ?? .unavailable
             })
         return connection

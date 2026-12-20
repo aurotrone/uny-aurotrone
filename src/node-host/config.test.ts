@@ -10,8 +10,8 @@ import {
   formatIrohEndpointKey,
   randomBytes,
   signStatement,
-} from "../../packages/o-id-protocol/src/index.js";
-import { buildWorld, WORLD_NOW } from "../../packages/o-id-protocol/src/testing/world.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
+import { buildWorld, WORLD_NOW } from "../../packages/aurotrone-id-protocol/src/testing/world.js";
 import { runManagedCommand } from "../../scripts/lib/managed-child-process.mts";
 import { createBoundedChildOutput } from "../../test/helpers/bounded-child-output.js";
 import { createFixtureLifetime } from "../../test/helpers/fixture-lifetime.js";
@@ -25,12 +25,12 @@ import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runt
 import { logInfo } from "../logger.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { readConfigMachineStateWithMetadata } from "../test-utils/config-machine-state.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { nodeHostConfigRuntimeEntrypoint } from "./config-runtime.test-support.js";
@@ -38,10 +38,10 @@ import {
   configureNodeHost,
   loadNodeHostConfig,
   NODE_HOST_CONFIG_KEY,
-  refreshNodeHostOIdTarget,
+  refreshNodeHostAurotroneIdTarget,
   type NodeHostConfig,
 } from "./config.js";
-import { dialableNodeHostOIdTarget, type NodeV1Target } from "./o-id-target.js";
+import { dialableNodeHostAurotroneIdTarget, type NodeV1Target } from "./aurotrone-id-target.js";
 
 const fixtureDigest = ["fixture", "digest"].join("-");
 const fixture = createFixtureLifetime();
@@ -155,18 +155,18 @@ async function runConcurrentImplicitConfigures(
 describe("node-host SQLite config", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     await fixture.cleanup();
   });
 
   function makeTestEnv() {
-    const stateDir = fixture.createTempDir("o-node-host-config-");
+    const stateDir = fixture.createTempDir("aurotrone-node-host-config-");
     const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
     return {
       env,
       stateDir,
-      databasePath: path.join(stateDir, "state", "o.sqlite"),
+      databasePath: path.join(stateDir, "state", "aurotrone.sqlite"),
       configure: (overrides: Partial<Parameters<typeof configureNodeHost>[0]> = {}) =>
         configureNodeHost({ fallbackDisplayName: "node", gateway: {}, env, ...overrides }),
       load: () => loadNodeHostConfig(env),
@@ -193,23 +193,23 @@ describe("node-host SQLite config", () => {
       grantId: "node-grant",
       route: { bindingDigest, revision: 0, routeDigest: digest() },
     };
-    const gateway = { kind: "o-id" as const, oId: initial };
+    const gateway = { kind: "aurotrone-id" as const, aurotroneId: initial };
     const { nodeId } = await configure({ gateway });
     const advanced = { ...initial, route: { bindingDigest, revision: 1, routeDigest: digest() } };
     const persist = (target: typeof initial) =>
-      refreshNodeHostOIdTarget({ env, nodeId, expected: initial, target });
+      refreshNodeHostAurotroneIdTarget({ env, nodeId, expected: initial, target });
     await expect(persist(advanced)).resolves.toEqual(advanced);
     await expect(persist(initial)).rejects.toThrow("advanced during refresh");
     await expect(
       persist({ ...advanced, route: { ...advanced.route, routeDigest: digest() } }),
     ).rejects.toThrow("conflicting node routes");
     await configure({ gateway });
-    await closeOStateDatabaseAsync();
-    expect((await load())?.gateway?.oId).toEqual(advanced);
+    await closeAurotroneStateDatabaseAsync();
+    expect((await load())?.gateway?.aurotroneId).toEqual(advanced);
     await configure({
       gateway: {
         ...gateway,
-        oId: { ...initial, grantId: "new-grant", requestId: digest() },
+        aurotroneId: { ...initial, grantId: "new-grant", requestId: digest() },
       },
     });
     await expect(persist(advanced)).rejects.toThrow("configuration changed");
@@ -219,31 +219,31 @@ describe("node-host SQLite config", () => {
     const { configure, load } = makeTestEnv();
     const initial = await idTarget();
     const advanced = await idTarget(2, 3);
-    await configure({ gateway: { kind: "o-id", oId: initial } });
-    await configure({ gateway: { kind: "o-id", oId: advanced } });
+    await configure({ gateway: { kind: "aurotrone-id", aurotroneId: initial } });
+    await configure({ gateway: { kind: "aurotrone-id", aurotroneId: advanced } });
     await configure({
-      gateway: { kind: "o-id", oId: initial },
+      gateway: { kind: "aurotrone-id", aurotroneId: initial },
       displayName: "Updated display name",
     });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await expect(load()).resolves.toMatchObject({
       displayName: "Updated display name",
-      gateway: { kind: "o-id", oId: advanced },
+      gateway: { kind: "aurotrone-id", aurotroneId: advanced },
     });
     await configure({
       gateway: {
-        kind: "o-id",
-        oId: {
+        kind: "aurotrone-id",
+        aurotroneId: {
           ...initial,
           discoveryUrl: "https://next-discovery.example",
           relayUrl: "https://next-relay.example/",
         },
       },
     });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await expect(load()).resolves.toMatchObject({
       gateway: {
-        oId: {
+        aurotroneId: {
           ...advanced,
           discoveryUrl: "https://next-discovery.example",
           relayUrl: "https://next-relay.example/",
@@ -257,13 +257,13 @@ describe("node-host SQLite config", () => {
     const initial = await idTarget();
     const advanced = await idTarget(2, 3);
     const config = await configure({
-      gateway: { kind: "o-id", oId: initial },
+      gateway: { kind: "aurotrone-id", aurotroneId: initial },
       displayName: "Build node",
       commands: ["fixture.read"],
       installedAppsSharing: true,
     });
     const refresh = (target: NodeV1Target, expected = initial, nodeId = config.nodeId) =>
-      refreshNodeHostOIdTarget({ env, nodeId, expected, target });
+      refreshNodeHostAurotroneIdTarget({ env, nodeId, expected, target });
     await expect(refresh(advanced)).resolves.toEqual(advanced);
     await expect(refresh(initial)).rejects.toThrow("advanced during refresh");
     await expect(refresh(advanced, initial, "another-node")).rejects.toThrow(
@@ -280,13 +280,13 @@ describe("node-host SQLite config", () => {
       },
     };
     await expect(refresh(staleBinding)).resolves.toEqual(staleBinding);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await expect(load()).resolves.toEqual({
       ...config,
-      gateway: { kind: "o-id", oId: staleBinding },
+      gateway: { kind: "aurotrone-id", aurotroneId: staleBinding },
     });
     await expect(refresh(advanced)).rejects.toThrow("advanced during refresh");
-    await expect(load()).resolves.toMatchObject({ gateway: { oId: staleBinding } });
+    await expect(load()).resolves.toMatchObject({ gateway: { aurotroneId: staleBinding } });
   });
 
   it("retains the strongest pin and both concurrent snapshot high-water facts before refusing", async () => {
@@ -296,24 +296,24 @@ describe("node-host SQLite config", () => {
       auro_id: initial.pin.auro_id,
       snapshot: { seq: 5, issued_at: WORLD_NOW, binding_seq: 4, k_gw: initial.pin.k_gw! },
     };
-    const config = await configure({ gateway: { kind: "o-id", oId: initial } });
+    const config = await configure({ gateway: { kind: "aurotrone-id", aurotroneId: initial } });
     const candidate = await idTarget(3, 6);
     candidate.freshness = {
       auro_id: candidate.pin.auro_id,
       snapshot: { seq: 6, issued_at: WORLD_NOW, binding_seq: 1, k_gw: initial.pin.k_gw! },
     };
     await expect(
-      refreshNodeHostOIdTarget({
+      refreshNodeHostAurotroneIdTarget({
         env,
         nodeId: config.nodeId,
         expected: initial,
         target: candidate,
       }),
     ).rejects.toThrow("advanced during refresh");
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await expect(load()).resolves.toMatchObject({
       gateway: {
-        oId: {
+        aurotroneId: {
           pin: { binding_seq: 3 },
           evidence: candidate.evidence,
           freshness: {
@@ -336,7 +336,7 @@ describe("node-host SQLite config", () => {
         port: 18443,
         tls: true,
         tlsFingerprint: fixtureDigest,
-        contextPath: "/o-gw",
+        contextPath: "/aurotrone-gw",
         cloudflareAccess: {
           clientId: { source: "env", provider: "default", id: "CF_ACCESS_CLIENT_ID" },
           clientSecret: {
@@ -358,7 +358,7 @@ describe("node-host SQLite config", () => {
     expect(readConfigMachineStateWithMetadata(NODE_HOST_CONFIG_KEY, { env })?.updatedAtMs).toBe(
       1_234,
     );
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await expect(load()).resolves.toEqual(configured);
     await expect(fs.stat(path.join(stateDir, "node.json"))).rejects.toMatchObject({
       code: "ENOENT",
@@ -380,14 +380,14 @@ describe("node-host SQLite config", () => {
     vi.spyOn(Date, "now").mockReturnValue(1_236);
     const enabled = await configure({ installedAppsSharing: true });
     expect(enabled.installedAppsSharing).toBe(true);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await expect(load()).resolves.toMatchObject({ installedAppsSharing: true });
   });
 
   it("normalizes command restrictions and preserves them across reopen and endpoint updates", async () => {
     const { configure, load } = makeTestEnv();
     await configure({ commands: [" fixture.read ", "fixture.list", "fixture.read"] });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await expect(load()).resolves.toMatchObject({
       commands: ["fixture.list", "fixture.read"],
     });
@@ -395,7 +395,7 @@ describe("node-host SQLite config", () => {
       commands: ["fixture.list", "fixture.read"],
     });
     await configure({ commands: [] });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await expect(load()).resolves.toMatchObject({ commands: [] });
   });
 
@@ -406,7 +406,7 @@ describe("node-host SQLite config", () => {
     const cleared = await configure({ allCommands: true });
     expect(cleared).not.toHaveProperty("commands");
     expect(cleared.nodeId).toBe(restricted.nodeId);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(readConfigMachineState(NODE_HOST_CONFIG_KEY, { env })).not.toHaveProperty("commands");
     await expect(load()).resolves.not.toHaveProperty("commands");
     await expect(configure()).resolves.not.toHaveProperty("commands");
@@ -431,9 +431,9 @@ describe("node-host SQLite config", () => {
 
   it("keeps the first committed implicit node id across processes", async ({ signal }) => {
     const { env, stateDir } = makeTestEnv();
-    openOStateDatabase({ env });
+    openAurotroneStateDatabase({ env });
     expect(readConfigMachineState(NODE_HOST_CONFIG_KEY, { env })).toBeUndefined();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const [first, second] = await fixture.run(() =>
       runConcurrentImplicitConfigures(stateDir, signal),
     );
@@ -450,32 +450,32 @@ describe("node-host SQLite config", () => {
     const { discoveryUrl: _origin, ...legacy } = await idTarget(2, 3);
     writeConfigMachineState(
       NODE_HOST_CONFIG_KEY,
-      { version: 1, nodeId: "preview-node", gateway: { kind: "o-id", oId: legacy } },
+      { version: 1, nodeId: "preview-node", gateway: { kind: "aurotrone-id", aurotroneId: legacy } },
       { env },
     );
-    const saved = (await load())?.gateway?.oId;
+    const saved = (await load())?.gateway?.aurotroneId;
     expect(saved).toEqual(legacy);
-    expect(() => dialableNodeHostOIdTarget(saved!)).toThrow(
+    expect(() => dialableNodeHostAurotroneIdTarget(saved!)).toThrow(
       "re-join this node with a new link and --discovery-url",
     );
     const stronger = { ...(await idTarget(3, 4)), discoveryUrl: undefined };
     await expect(
-      refreshNodeHostOIdTarget({
+      refreshNodeHostAurotroneIdTarget({
         env,
         nodeId: "preview-node",
         expected: saved!,
         target: stronger,
       }),
     ).resolves.toMatchObject({ pin: { binding_seq: 3 } });
-    await configure({ gateway: { kind: "o-id", oId: await idTarget() } });
-    await closeOStateDatabaseAsync();
-    const rejoined = (await load())?.gateway?.oId;
+    await configure({ gateway: { kind: "aurotrone-id", aurotroneId: await idTarget() } });
+    await closeAurotroneStateDatabaseAsync();
+    const rejoined = (await load())?.gateway?.aurotroneId;
     expect(rejoined).toMatchObject({
       pin: { binding_seq: 3 },
       discoveryUrl: "https://discovery.example",
       freshness: { snapshot: { seq: 4, binding_seq: 3 } },
     });
-    expect(dialableNodeHostOIdTarget(rejoined!).discoveryUrl).toBe(
+    expect(dialableNodeHostAurotroneIdTarget(rejoined!).discoveryUrl).toBe(
       "https://discovery.example",
     );
   });
@@ -535,9 +535,9 @@ describe("node-host SQLite config", () => {
     expect(isMainThread).toBe(true);
     const { env } = makeTestEnv();
     const expected = await seed(env);
-    const source = openOStateDatabase({ env });
+    const source = openAurotroneStateDatabase({ env });
     if (mode === "fresh") {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
     expect(await withoutParentSql(() => loadNodeHostConfig(env))).toEqual(expected);
     expect(source.db.isOpen).toBe(mode === "cached");
@@ -545,7 +545,7 @@ describe("node-host SQLite config", () => {
 
   it.each([false, true])("gates absent store reads on legacy=%s", async (legacy) => {
     const { env, stateDir: root, databasePath } = makeTestEnv();
-    const execute = vi.spyOn(stateReads, "executeExistingOStateRead");
+    const execute = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
     if (legacy) {
       fsSync.writeFileSync(path.join(root, "node.json"), "{}\n");
       await expect(loadNodeHostConfig(env)).rejects.toThrow("aurotrone doctor --fix");
@@ -562,7 +562,7 @@ describe("node-host SQLite config", () => {
     [validRow, -1, Error, /updated_at_ms must be a non-negative integer/u],
   ] as const)("preserves row errors (%s, %s)", async (json, time, kind, message) => {
     const { env } = makeTestEnv();
-    vi.spyOn(stateReads, "executeExistingOStateRead").mockResolvedValue({
+    vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockResolvedValue({
       ok: true,
       type: "nodeHost.config",
       sourceAdmitted: true,

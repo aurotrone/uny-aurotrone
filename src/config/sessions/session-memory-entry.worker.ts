@@ -10,7 +10,7 @@ import { LruCache } from "../../infra/lru-cache.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import type { WorkerTaskChannel } from "../../infra/worker-task-server.js";
 import { prepareAssistantTranscriptText } from "../../shared/chat-message-content.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
 import {
   openTranscriptExportReadOnly,
   readTranscriptExportSnapshotsFromDatabase,
@@ -38,7 +38,7 @@ const snapshots = new LruCache<Snapshot>(16, {
   maxBytes: 8 * 1024 * 1024,
   sizeOf: (snapshot) => snapshot.stats.sizeBytes,
 });
-diagnosticsChannel("o.memory.critical").subscribe(() => snapshots.clear());
+diagnosticsChannel("aurotrone.memory.critical").subscribe(() => snapshots.clear());
 const MAX_SNAPSHOT_BYTES = 4 * 1024 * 1024;
 
 type StreamRequest = SessionEntriesWorkerInput["entries"][number];
@@ -81,7 +81,7 @@ async function streamSessionMemoryEntries(
   for (const group of groups.values()) {
     const sizing =
       group.length > 1
-        ? withOAgentDatabaseReadOnly(
+        ? withAurotroneAgentDatabaseReadOnly(
             (database) => ({
               sizes: readTranscriptStatsBatchFromDatabase(
                 database,
@@ -131,7 +131,7 @@ async function streamSessionMemoryEntries(
           },
         };
       });
-      const exported = withOAgentDatabaseReadOnly(
+      const exported = withAurotroneAgentDatabaseReadOnly(
         (database) =>
           runSqliteReadSnapshotSync(
             database.db,

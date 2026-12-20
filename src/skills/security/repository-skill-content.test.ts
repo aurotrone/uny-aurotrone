@@ -29,7 +29,7 @@ async function collectSkillFiles(): Promise<string[]> {
     ),
   );
   const manifestPaths = trackedFiles.filter((file) =>
-    /^extensions\/[^/]+\/o\.plugin\.json$/u.test(file),
+    /^extensions\/[^/]+\/aurotrone\.plugin\.json$/u.test(file),
   );
 
   for (const manifestPath of manifestPaths) {

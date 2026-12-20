@@ -5,14 +5,14 @@ import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { prepareCompiledSdkHost } from "./compiled-sdk-host.test-support.js";
 import { pluginFixtureConfig, writeFixtureJson } from "./loader-fixture-builders.test-support.js";
 import { publishedSdkBridgeEntrypoints } from "./loader-sdk-bridge-artifacts.test-support.js";
-import { loadOPlugins } from "./loader.js";
+import { loadAurotronePlugins } from "./loader.js";
 import { resetPluginCache } from "./plugin-cache.js";
 import { getPluginModuleLoaderStats } from "./plugin-module-loader-cache.js";
 
 const tempDirs = createTempDirTracker();
 
 function writePreSplitSdkBridgeConsumerFixture() {
-  const pluginRoot = tempDirs.make("o-plugin-loader-");
+  const pluginRoot = tempDirs.make("aurotrone-plugin-loader-");
   const write = (name: string, content: string) =>
     fs.writeFileSync(path.join(pluginRoot, name), content, "utf-8");
   write(
@@ -26,13 +26,13 @@ function writePreSplitSdkBridgeConsumerFixture() {
     type: "module",
     aurotrone: { extensions: ["./dist/index.js"], runtimeExtensions: ["./dist/index.js"] },
   });
-  writeFixtureJson(pluginRoot, "o.plugin.json", {
+  writeFixtureJson(pluginRoot, "aurotrone.plugin.json", {
     id: "sdk-bridge-consumer",
     configSchema: { type: "object", additionalProperties: false, properties: {} },
   });
   const imports = {
     "runtime-doctor":
-      "archiveLegacyStateSource, detectOStateDatabaseSchemaMigrations, repairOStateDatabaseSchema, detectPluginInstallPathIssue, formatPluginInstallPathIssue, removePluginFromConfig, createPluginStateSyncKeyedStore",
+      "archiveLegacyStateSource, detectAurotroneStateDatabaseSchemaMigrations, repairAurotroneStateDatabaseSchema, detectPluginInstallPathIssue, formatPluginInstallPathIssue, removePluginFromConfig, createPluginStateSyncKeyedStore",
     "channel-feedback": "shouldAckReactionForWhatsApp",
     "channel-outbound": "resolveChannelProgressDraftRender",
   };
@@ -42,7 +42,7 @@ function writePreSplitSdkBridgeConsumerFixture() {
 import { createRequire } from "node:module";
 import dependency from "../dependency.cjs";
 ${Object.entries(imports)
-  .map(([subpath, names]) => `import { ${names} } from "o/plugin-sdk/${subpath}";`)
+  .map(([subpath, names]) => `import { ${names} } from "aurotrone/plugin-sdk/${subpath}";`)
   .join("\n")}
 export default { id: "sdk-bridge-consumer", register() {
   assert.equal(dependency, createRequire(import.meta.url)("../dependency.cjs"));
@@ -71,11 +71,11 @@ it("loads published pre-split SDK bridge imports (doctor repair, WhatsApp ack, S
   }
   vi.stubEnv(
     "AUROTRONE_BUNDLED_PLUGINS_DIR",
-    hostRoot ? path.join(hostRoot, "extensions") : tempDirs.make("o-plugin-loader-"),
+    hostRoot ? path.join(hostRoot, "extensions") : tempDirs.make("aurotrone-plugin-loader-"),
   );
   const before = getPluginModuleLoaderStats();
 
-  const registry = loadOPlugins({
+  const registry = loadAurotronePlugins({
     cache: false,
     pluginSdkResolution: hostRoot ? "dist" : "auto",
     onlyPluginIds: ["sdk-bridge-consumer"],

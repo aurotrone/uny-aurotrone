@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getIMessageRuntime } from "../runtime.js";
 import {
@@ -22,13 +22,13 @@ import {
 describe("catchup", () => {
   const liveConfig = resolveCatchupConfig({ enabled: true, maxFailureRetries: 3 });
   beforeEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     installIMessageStateRuntimeForTest();
   });
 
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   });
 
   function advance(lastSeenRowid: number, lastSeenMs: number, config = liveConfig) {

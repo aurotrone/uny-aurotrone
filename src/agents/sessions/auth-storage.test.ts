@@ -4,18 +4,18 @@ import path from "node:path";
 import {
   AuthStorage as PublicAuthStorage,
   ModelRegistry as PublicModelRegistry,
-} from "o/plugin-sdk/agent-sessions";
+} from "aurotrone/plugin-sdk/agent-sessions";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import * as providerRuntime from "../../plugins/provider-runtime.runtime.js";
 import * as sdkDeprecation from "../../plugins/sdk-deprecation.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import {
   createApiKeyCredential,
   createOAuthRefreshCredential as createCredential,
@@ -113,7 +113,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   clearAuthProfileMigrationDiagnostics();
   clearRuntimeAuthProfileStoreSnapshots();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 describe("AuthStorage OAuth refresh ownership", () => {
@@ -308,7 +308,7 @@ describe("AuthStorage OAuth refresh ownership", () => {
     const first = storage.getApiKey(providerId);
     await started.promise;
 
-    expect(read()).toContain("o-oauth-refresh-fence:v1:");
+    expect(read()).toContain("aurotrone-oauth-refresh-fence:v1:");
     expect(read()).not.toContain("access-token");
     expect(read()).not.toContain("refresh-token");
     expect(storage.get(providerId)).toBeUndefined();
@@ -366,7 +366,7 @@ describe("AuthStorage OAuth refresh ownership", () => {
       getAuthStorageOAuthProviderRegistry(restarted).register(provider);
       await expect(restarted.getApiKey(providerId)).resolves.toBe("environment-fallback");
       expect(refreshToken).toHaveBeenCalledTimes(1);
-      expect(read()).toContain("o-oauth-refresh-fence:v1:");
+      expect(read()).toContain("aurotrone-oauth-refresh-fence:v1:");
       expect(read()).not.toContain("access-token");
       expect(read()).not.toContain("refresh-token");
     } finally {
@@ -571,8 +571,8 @@ describe("SQLite auth storage", () => {
     return { onAuth: vi.fn(), onPrompt: vi.fn(async () => "") };
   }
 
-  function withWorkerState(prefix: string, action: (state: OTestState) => Promise<void>) {
-    return withOTestState({ layout: "state-only", prefix }, async (state) => {
+  function withWorkerState(prefix: string, action: (state: AurotroneTestState) => Promise<void>) {
+    return withAurotroneTestState({ layout: "state-only", prefix }, async (state) => {
       agentDir = state.agentDir("worker");
       fs.mkdirSync(agentDir, { recursive: true });
       await action(state);
@@ -618,7 +618,7 @@ describe("SQLite auth storage", () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
 

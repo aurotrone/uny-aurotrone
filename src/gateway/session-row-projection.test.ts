@@ -27,7 +27,7 @@ import { publishCommittedSessionTranscriptReceipts } from "../config/sessions/se
 import type { SessionTranscriptAuthority } from "../config/sessions/session-transcript-authority.types.js";
 import * as history from "../config/sessions/session-transcript-worker-runtime.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getSessionRowSelectionMetrics } from "../infra/gateway-work-metrics.js";
 import {
   createSqliteCommitReceipt,
@@ -41,17 +41,17 @@ import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plug
 import { emitSessionLifecycleEvent } from "../sessions/session-lifecycle-events.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { readOAgentDatabaseIdentity } from "../state/o-agent-db-identity.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
+import { readAurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
 import {
-  openOStateDatabase,
-  closeOStateDatabaseAsync,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { captureOStateReadWorkerContext } from "../state/o-state-worker-context.js";
+  openAurotroneStateDatabase,
+  closeAurotroneStateDatabaseAsync,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateReadWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { observeMainThreadFs } from "../test-utils/main-thread-fs-spies.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { sessionByKeyReadHandlers } from "./server-methods/sessions-read-by-key.js";
 import {
   requestContext,
@@ -164,8 +164,8 @@ it("keeps the sharing revision stable across transcript-only refreshes", () =>
     const revision = projection.sharingRevision;
     await appendProjectionMessages(seeded.scope, { role: "user", content: "unrelated chatter" });
     expect(projection.sharingRevision).toBe(revision);
-    const source = readOAgentDatabaseIdentity(
-      openOAgentDatabase({ agentId: "main" }),
+    const source = readAurotroneAgentDatabaseIdentity(
+      openAurotroneAgentDatabase({ agentId: "main" }),
     );
     publishCommittedSessionTranscriptReceipts([
       createSqliteCommitReceipt({
@@ -327,9 +327,9 @@ it.each([
 it.each(["config", "static", "unowned-map", "empty-map"] as const)(
   "reprocesses activity-summary policy during %s publication",
   (mode) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const fromConfig = mode === "config";
-      let cfg: OConfig = fromConfig
+      let cfg: AurotroneConfig = fromConfig
         ? {
             agents: {
               entries: { main: {}, work: {} },
@@ -433,7 +433,7 @@ it.each(["config", "static", "unowned-map", "empty-map"] as const)(
 );
 
 it("retains config changes published while topology discovery is pending", ({ signal }) =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const oldStore = state.statePath("old", "sessions.json");
     const newStore = state.statePath("new", "sessions.json");
     const oldKey = "agent:main:old-topology";
@@ -448,9 +448,9 @@ it("retains config changes published while topology discovery is pending", ({ si
     let reading: Promise<void> | undefined;
     try {
       await projection.ensureMaterialized();
-      const read = stateReads.executeExistingOStateRead;
+      const read = stateReads.executeExistingAurotroneStateRead;
       let held = false;
-      vi.spyOn(stateReads, "executeExistingOStateRead").mockImplementation(
+      vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockImplementation(
         async (...args) => {
           const reply = await read(...args);
           if (args[1].type === "agentDatabaseDeletion.snapshot" && !held) {
@@ -566,7 +566,7 @@ it.each(["global", "unknown"])(
         agents: sharedStoreAgents(),
         session: { scope: "global" as const, store: storePath },
       };
-      openOAgentDatabase({ agentId: "main", path: storePath });
+      openAurotroneAgentDatabase({ agentId: "main", path: storePath });
       const parent = modelEntry("work-parent", "before");
       write(sentinel, parent, "work", storePath);
       const key = "agent:main:child";
@@ -640,7 +640,7 @@ it("accepts a completed catalog when only session data changed during preparatio
   }));
 
 it("searches cold archives with worker-prepared facts across publications and lifecycle replacement", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     resetPluginRuntimeStateForTest();
     setActivePluginRegistry(createEmptyPluginRegistry());
     const cfg = mainConfig;
@@ -770,7 +770,7 @@ it("publishes local placement receipts without rereading or adopting another sto
       sessionId: "local-placement-receipt",
     };
     replaceSessionEntrySync(target, { sessionId: target.sessionId, updatedAt: 1 });
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     let nowMs = 10;
     const placements = createWorkerSessionPlacementStore({ database, now: () => nowMs });
     const projection = await create({
@@ -794,7 +794,7 @@ it("publishes local placement receipts without rereading or adopting another sto
     const readProjection = placements.readProjection.bind(placements);
     const reads = vi.spyOn(placements, "readProjection");
     const rowReads = vi.spyOn(history, "withSessionHistoryWorkerDatabases");
-    const metadataReads = vi.spyOn(stateReads, "executeExistingOStateRead");
+    const metadataReads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
     const claim = await placements.claimTurn(claimInput);
     await describe(10);
     nowMs = 20;
@@ -824,7 +824,7 @@ it("publishes local placement receipts without rereading or adopting another sto
 
     reads.mockClear();
     const other = createWorkerSessionPlacementStore({
-      database: openOStateDatabase({ path: state.statePath("other-state.sqlite") }),
+      database: openAurotroneStateDatabase({ path: state.statePath("other-state.sqlite") }),
       now: () => 99,
     });
     const otherClaim = await other.claimTurn(claimInput);
@@ -847,7 +847,7 @@ it("publishes local placement receipts without rereading or adopting another sto
 });
 
 it("keeps worker placement current across observable changes", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = {
       agents: {
         entries: { main: {} },
@@ -936,7 +936,7 @@ it("keeps worker placement current across observable changes", async () => {
 });
 
 it("prepares cold ACP shared facts without filesystem work in optional receipt lookup", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const key = "agent:main:acp:cold-shared-probe";
     const entry: SessionEntry = {
       sessionId: "cold-shared-probe",
@@ -951,11 +951,11 @@ it("prepares cold ACP shared facts without filesystem work in optional receipt l
       },
       entry,
     );
-    using reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+    using reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
     const readCount = () =>
       reads.mock.calls.filter(([, command]) => command.type === "sessionRows.sharedFacts").length;
     const prepare = async (env: NodeJS.ProcessEnv, expectedReads: number) => {
-      const databasePath = resolveOStateSqlitePath(env);
+      const databasePath = resolveAurotroneStateSqlitePath(env);
       const beforeReads = readCount();
       const prepared: RetainedSessionRowDatabaseFacts = {
         sessionKey: key,
@@ -976,7 +976,7 @@ it("prepares cold ACP shared facts without filesystem work in optional receipt l
             getterFilesystemCalls += filesystem.count() - before;
           }
         });
-      const shared = captureOStateReadWorkerContext({ env, path: databasePath });
+      const shared = captureAurotroneStateReadWorkerContext({ env, path: databasePath });
       const pending = prepareSessionRowSharedFacts({
         rows: [row],
         facts: new Map([[identity(row), prepared]]),
@@ -994,7 +994,7 @@ it("prepares cold ACP shared facts without filesystem work in optional receipt l
       expect(readCount() - beforeReads).toBe(expectedReads);
       return prepared.acpMeta;
     };
-    const original = resolveOStateSqlitePath(state.env);
+    const original = resolveAurotroneStateSqlitePath(state.env);
     expect(getSqliteDatabaseAdmissionIdentityForPath(original)).toBeUndefined();
     expect(await prepare(state.env, 1)).toBeNull();
     expect(await prepare(state.env, 1)).toBeNull();
@@ -1009,9 +1009,9 @@ it("prepares cold ACP shared facts without filesystem work in optional receipt l
     });
     expect(await prepare(state.env, 0)).toMatchObject(metadata);
 
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const env = { ...state.env, AUROTRONE_STATE_DIR: state.path("copied-shared-state") };
-    const copied = resolveOStateSqlitePath(env);
+    const copied = resolveAurotroneStateSqlitePath(env);
     await fs.mkdir(path.dirname(copied), { recursive: true });
     await fs.copyFile(original, copied);
     expect(getSqliteDatabaseAdmissionIdentityForPath(copied)).toBeUndefined();

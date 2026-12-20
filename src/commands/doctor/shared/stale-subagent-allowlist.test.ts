@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import {
   collectStaleSubagentAllowlistWarnings,
   maybeRepairStaleSubagentAllowlists,
@@ -8,8 +8,8 @@ import {
 
 function config(
   allowAgents: string[],
-  entries: NonNullable<OConfig["agents"]>["entries"],
-): OConfig {
+  entries: NonNullable<AurotroneConfig["agents"]>["entries"],
+): AurotroneConfig {
   return { agents: { defaults: { subagents: { allowAgents } }, entries } };
 }
 

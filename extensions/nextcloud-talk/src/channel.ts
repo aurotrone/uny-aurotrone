@@ -1,41 +1,41 @@
-import { describeWebhookAccountSnapshot } from "o/plugin-sdk/account-helpers";
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
-import { createChannelApprovalAuth } from "o/plugin-sdk/approval-auth-runtime";
+import { describeWebhookAccountSnapshot } from "aurotrone/plugin-sdk/account-helpers";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
+import { createChannelApprovalAuth } from "aurotrone/plugin-sdk/approval-auth-runtime";
 import {
   adaptScopedAccountAccessor,
   createScopedChannelConfigAdapter,
   createScopedDmSecurityResolver,
   clearAccountFieldsFromConfigSection,
-} from "o/plugin-sdk/channel-config-helpers";
+} from "aurotrone/plugin-sdk/channel-config-helpers";
 import {
   buildChannelOutboundSessionRoute,
   createChatChannelPlugin,
-} from "o/plugin-sdk/channel-core";
+} from "aurotrone/plugin-sdk/channel-core";
 import {
   createAccountStatusSink,
   runPassiveAccountLifecycle,
   defineChannelMessageAdapter,
   type ChannelMessageSendTextContext,
-} from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-outbound";
 import {
   createLoggedPairingApprovalNotifier,
   createPairingPrefixStripper,
-} from "o/plugin-sdk/channel-pairing";
-import type { ChannelPlugin } from "o/plugin-sdk/channel-plugin-common";
+} from "aurotrone/plugin-sdk/channel-pairing";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/channel-plugin-common";
 import {
   createAllowlistProviderRouteAllowlistWarningCollector,
   createConditionalWarningCollector,
-} from "o/plugin-sdk/channel-policy";
-import { resolveLoggerBackedRuntime } from "o/plugin-sdk/extension-shared";
-import { resolveGatewayPort } from "o/plugin-sdk/gateway-config-runtime";
-import { channelReadyPatch } from "o/plugin-sdk/gateway-runtime";
+} from "aurotrone/plugin-sdk/channel-policy";
+import { resolveLoggerBackedRuntime } from "aurotrone/plugin-sdk/extension-shared";
+import { resolveGatewayPort } from "aurotrone/plugin-sdk/gateway-config-runtime";
+import { channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
 import {
   buildWebhookChannelStatusSummary,
   createComputedAccountStatusAdapter,
   createDefaultChannelRuntimeState,
-} from "o/plugin-sdk/status-helpers";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
-import { sanitizeAssistantVisibleText } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/status-helpers";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { sanitizeAssistantVisibleText } from "aurotrone/plugin-sdk/text-chunking";
 import {
   isNextcloudTalkAccountConfigured,
   type ResolvedNextcloudTalkAccount,

@@ -38,7 +38,7 @@ import type {
 } from "./approval-native-helpers.types.js";
 import { nativeApprovalTargetsMatch } from "./approval-native-target-resolvers.js";
 import type { ChannelApprovalCapability, ChannelOutboundPayloadHint } from "./channel-contract.js";
-import type { OConfig } from "./config-contracts.js";
+import type { AurotroneConfig } from "./config-contracts.js";
 import type { ReplyPayload } from "./reply-payload.js";
 
 export function createNativeApprovalMessagingTargetResolvers(params: {
@@ -96,21 +96,21 @@ export function createNativeApprovalMessagingTargetResolvers(params: {
 }
 
 export function shouldSuppressLocalNativeExecApprovalPrompt(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   payload: ReplyPayload;
   hint?: ChannelOutboundPayloadHint;
-  isTransportEnabled?: (params: { cfg: OConfig; accountId?: string | null }) => boolean;
-  isNativeDeliveryEnabled?: (params: { cfg: OConfig; accountId?: string | null }) => boolean;
+  isTransportEnabled?: (params: { cfg: AurotroneConfig; accountId?: string | null }) => boolean;
+  isNativeDeliveryEnabled?: (params: { cfg: AurotroneConfig; accountId?: string | null }) => boolean;
   resolveApprovalConfig?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     metadata: ExecApprovalReplyMetadata;
   }) => LocalNativeExecApprovalConfig | undefined;
   requireApprovalConfigEnabled?: boolean;
   enforceForwardingMode?: boolean;
   isSessionRouteEligible?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     metadata: ExecApprovalReplyMetadata;
   }) => boolean;
@@ -211,7 +211,7 @@ function createNativeApprovalChannelRoutePolicy<TTarget extends NativeApprovalTa
       nativeApprovalTargetsMatch({ channel: params.channel, left, right }));
 
   const targetAccountMatchesChannelAccount = (input: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     targetAccountId?: string | null;
     accountId?: string | null;
   }): boolean => {
@@ -229,7 +229,7 @@ function createNativeApprovalChannelRoutePolicy<TTarget extends NativeApprovalTa
   };
 
   const hasMatchingChannelTarget = (input: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     config: ExecApprovalForwardingConfig;
     accountId?: string | null;
     target?: NativeApprovalForwardTarget;
@@ -278,7 +278,7 @@ function createNativeApprovalChannelRoutePolicy<TTarget extends NativeApprovalTa
   };
 
   const canAnyApprovalPotentiallyRouteToChannel = (input: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     nativeSessionOnly?: boolean;
   }): boolean =>
@@ -307,7 +307,7 @@ function createNativeApprovalChannelRoutePolicy<TTarget extends NativeApprovalTa
     canApprovalPotentiallyRouteToChannel,
     canAnyApprovalPotentiallyRouteToChannel,
     isNativeApprovalHandlerConfigured: (input: {
-      cfg: OConfig;
+      cfg: AurotroneConfig;
       accountId?: string | null;
     }) => canAnyApprovalPotentiallyRouteToChannel({ ...input, nativeSessionOnly: true }),
     isExplicitTargetEligible,
@@ -328,7 +328,7 @@ export function createNativeApprovalChannelRouteGates<TTarget extends NativeAppr
   const policy = createNativeApprovalChannelRoutePolicy(params);
   const { resolveActiveForwarding, targetAccountMatchesChannelAccount, ...gates } = policy;
   const hasChannelOriginOrSessionTarget = (input: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string | null;
     request: ApprovalRequest;
   }): boolean => {

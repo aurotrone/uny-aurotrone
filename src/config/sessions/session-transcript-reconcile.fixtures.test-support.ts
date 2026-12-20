@@ -12,13 +12,13 @@ import type {
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import * as workerStore from "../../infra/sqlite-worker-store.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
-import type { OTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+import type { AurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { persistSessionTranscriptTurn } from "./session-accessor.transcript-turn.js";
 import { useReconcileWorkerObserver } from "./session-transcript-reconcile.test-support.js";
 
@@ -102,12 +102,12 @@ export async function seedTranscript(
 }
 
 export async function closeReconcileDatabases(stateDir?: string) {
-  await closeOAgentDatabasesAsync(stateDir);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync(stateDir);
+  await closeAurotroneStateDatabaseAsync();
 }
 
 export function readAgentDatabaseLeaseIds(pathname: string, env?: NodeJS.ProcessEnv): string[] {
-  return openOStateDatabase({ env })
+  return openAurotroneStateDatabase({ env })
     .db.prepare(
       "SELECT lease_id FROM agent_database_leases WHERE owner_pid = ? AND path = ? ORDER BY lease_id",
     )
@@ -134,8 +134,8 @@ export function observeCanonicalWriterLeases() {
 }
 
 export function acquireReconcileGatewayOwner(
-  context: OStateWorkerContext,
-  state: OTestState,
+  context: AurotroneStateWorkerContext,
+  state: AurotroneTestState,
   owned: boolean,
 ) {
   return owned

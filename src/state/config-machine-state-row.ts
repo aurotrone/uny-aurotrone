@@ -10,10 +10,10 @@ import {
   publishSqliteDatabaseAdmission,
   type SqliteDatabaseAdmissionKey,
 } from "../infra/sqlite-database-admission.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "./o-state-db.generated.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "./aurotrone-state-db.generated.js";
 
-export type ConfigMachineStateDatabase = Pick<OStateKyselyDatabase, "config_machine_state">;
+export type ConfigMachineStateDatabase = Pick<AurotroneStateKyselyDatabase, "config_machine_state">;
 
 type ConfigMachineStateRow = { value_json: string; updated_at_ms: number };
 type ConfigMachineStateRowAdmission = { row: ConfigMachineStateRow | undefined };

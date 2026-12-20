@@ -217,7 +217,7 @@ export function registerAgentCreateTests({
 
     it("reports committed creation when deleted database reader revival fails", async () => {
       mocks.captureDeletedAgentDatabaseFences.mockReturnValue([
-        ["/agents/test-agent/o-agent.sqlite", "test-agent"],
+        ["/agents/test-agent/aurotrone-agent.sqlite", "test-agent"],
       ]);
       mocks.reviveAgentDatabases.mockRejectedValueOnce(new Error("worker acknowledgement failed"));
       const respond = await create({ name: "Test Agent" });

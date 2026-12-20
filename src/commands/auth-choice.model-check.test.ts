@@ -4,7 +4,7 @@ import {
   createAuthProfileStoreFixture,
 } from "../agents/auth-profiles/credential-fixtures.test-support.js";
 import type { ModelCatalogEntry } from "../agents/model-catalog.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveDefaultModelAuthStatus,
   resolveDefaultModelCatalogFacts,
@@ -22,8 +22,8 @@ const prompter = makePrompter({ note });
 
 function modelConfig(
   model: string | { primary: string },
-  providers?: NonNullable<OConfig["models"]>["providers"],
-): OConfig {
+  providers?: NonNullable<AurotroneConfig["models"]>["providers"],
+): AurotroneConfig {
   return {
     agents: { defaults: { model } },
     ...(providers ? { models: { providers } } : {}),

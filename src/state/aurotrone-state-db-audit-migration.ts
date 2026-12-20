@@ -5,8 +5,8 @@ import { collectSqliteSchemaIssues } from "../infra/sqlite-schema-contract.js";
 import { getAdmittedSqliteSchemaFacts } from "../infra/sqlite-schema-facts.js";
 import { extractSqliteTableSchema, normalizeSchemaSql } from "../infra/sqlite-schema-sql.js";
 import { readSqliteUserVersion } from "../infra/sqlite-user-version.js";
-import { tableExists, tableHasColumn } from "./o-state-db-schema-helpers.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+import { tableExists, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 import { readGeneratedSqliteCatalog } from "./postgres-schema.generated/sqlite-catalogs.js";
 
 const AUDIT_EVENT_STATE_SCHEMA_VERSION = 2;

@@ -1,11 +1,11 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.ChatAgentActivity
-import ai.o.app.chat.ChatMessage
-import ai.o.app.chat.ChatMessageContent
-import ai.o.app.chat.ChatMessageProvenance
-import ai.o.app.chat.ChatPendingToolCall
-import ai.o.app.chat.ChatToolActivity
+import ai.aurotrone.app.chat.ChatAgentActivity
+import ai.aurotrone.app.chat.ChatMessage
+import ai.aurotrone.app.chat.ChatMessageContent
+import ai.aurotrone.app.chat.ChatMessageProvenance
+import ai.aurotrone.app.chat.ChatPendingToolCall
+import ai.aurotrone.app.chat.ChatToolActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -37,7 +37,7 @@ class ChatWorkedSummaryTest {
   }
 
   @Test fun mainConversationCollapsesCompletedWork() {
-    val mainKey = ai.o.app.buildNodeMainSessionKey("synthetic-device", "main")
+    val mainKey = ai.aurotrone.app.buildNodeMainSessionKey("synthetic-device", "main")
     for (session in listOf("main", "agent:main:main", mainKey)) {
       val timeline = prepareChatHistory(messages, session, mainKey).buildTimeline(0, emptyList(), null)
       assertEquals(listOf("message:final", "worked:final", "message:user"), timeline.items.map(::chatTimelineItemKey))
@@ -325,7 +325,7 @@ class ChatWorkedSummaryTest {
         emptyList(),
         2500,
         transcriptMarker =
-          ai.o.app.chat
+          ai.aurotrone.app.chat
             .ChatTranscriptMarker(kind = "reset", id = "reset"),
       )
     val history = listOf(messages[0].copy(role = "User"), messages[1], divider, messages[2], messages[3].copy(role = "Assistant"))

@@ -1,4 +1,4 @@
-o-file-preview-modal {
+aurotrone-file-preview-modal {
   display: contents;
 
   .modal {
@@ -402,7 +402,7 @@ o-file-preview-modal {
     color: var(--text);
   }
 
-  .foot > o-modal-actions {
+  .foot > aurotrone-modal-actions {
     margin-inline-start: auto;
   }
 

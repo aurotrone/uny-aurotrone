@@ -40,16 +40,16 @@ import {
   readCronDefaultStoreKeyInDatabase,
   readCronStorePartitionInventoryInDatabase,
   selectCronDefaultStoreIdentityInDatabase,
-} from "../../../state/o-state-db-cron-identity-migration.js";
-import { stateEngineInput } from "../../../state/o-state-db-engine-input.js";
-import { isStatePostgres } from "../../../state/o-state-db-engine.js";
-import { withMaintenanceOStateDatabaseReadOnly } from "../../../state/o-state-db-readonly-reuse.js";
+} from "../../../state/aurotrone-state-db-cron-identity-migration.js";
+import { stateEngineInput } from "../../../state/aurotrone-state-db-engine-input.js";
+import { isStatePostgres } from "../../../state/aurotrone-state-db-engine.js";
+import { withMaintenanceAurotroneStateDatabaseReadOnly } from "../../../state/aurotrone-state-db-readonly-reuse.js";
 import {
-  withExistingOStateDatabaseArtifactPreservingReadOnlyAsync,
-  withExistingOStateDatabaseReadOnly,
-} from "../../../state/o-state-db-readonly.js";
-import { runOStateWriteTransaction } from "../../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../../state/o-state-db.paths.js";
+  withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync,
+  withExistingAurotroneStateDatabaseReadOnly,
+} from "../../../state/aurotrone-state-db-readonly.js";
+import { runAurotroneStateWriteTransaction } from "../../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
 import { inspectCronOwnerRowsForDoctor, inspectCronRowsForDoctor } from "./store-inventory.js";
 
 type DoctorCronScope = { env: NodeJS.ProcessEnv };
@@ -59,7 +59,7 @@ export async function inspectCronJobOwnersForDoctor(scope: DoctorCronScope, stor
     return await readCronJobOwnerRowsReadOnly(storePath, scope.env);
   }
   return (
-    (await withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(
+    (await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
       ({ db }) =>
         inspectCronOwnerRowsForDoctor(db, resolveCronStoreKeyInDatabase(db, storePath, scope.env)),
       scope,
@@ -167,11 +167,11 @@ export async function repairCronDefaultStoreSelectionForDoctor(
 export async function inspectCronJobsForDoctor(
   scope: DoctorCronScope,
 ): Promise<PluginDoctorCronInventory> {
-  const databasePath = resolveOStateSqlitePath(scope.env);
+  const databasePath = resolveAurotroneStateSqlitePath(scope.env);
   if (!existsSync(databasePath)) {
     return { jobs: [] };
   }
-  const reused = withMaintenanceOStateDatabaseReadOnly(
+  const reused = withMaintenanceAurotroneStateDatabaseReadOnly(
     ({ db }) => inspectCronRowsForDoctor(db),
     databasePath,
   );
@@ -257,12 +257,12 @@ export async function backupCronStoreForDoctor(
   },
 ): Promise<{ backupPath?: string; warnings: string[] }> {
   repair.assertCurrent();
-  const sourcePath = resolveOStateSqlitePath(scope.env);
+  const sourcePath = resolveAurotroneStateSqlitePath(scope.env);
   const input = stateEngineInput();
   if (input) {
     const assertSource = () => {
       repair.assertCurrent();
-      const present = withExistingOStateDatabaseReadOnly(({ db }) => {
+      const present = withExistingAurotroneStateDatabaseReadOnly(({ db }) => {
         repair.assertRowsUnchanged(db);
         return true;
       }, scope);
@@ -348,7 +348,7 @@ async function commitCronDoctorRepair(
   });
   try {
     authority.assertCurrent();
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         authority.assertOwnedInTransaction(db);
         repair.assertRowsUnchanged(db);

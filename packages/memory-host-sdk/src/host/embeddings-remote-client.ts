@@ -1,22 +1,22 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import type { EmbeddingProviderCreateOptions } from "../../../../src/plugins/embedding-provider-types.js";
-import { requireApiKey, resolveApiKeyForProvider } from "./o-runtime-auth.js";
+import { requireApiKey, resolveApiKeyForProvider } from "./aurotrone-runtime-auth.js";
 import {
   resolveProviderRequestPolicyConfig,
   resolveProviderTransportSsrFPolicy,
   type SsrFPolicy,
-} from "./o-runtime-network.js";
+} from "./aurotrone-runtime-network.js";
 import type { RemoteEmbeddingRequestAuth } from "./remote-http.js";
 import { resolveMemorySecretInputString } from "./secret-input.js";
 
 export type RemoteEmbeddingProviderId = string;
 
-function resolveOAttributionHeaders(): Record<string, string> {
+function resolveAurotroneAttributionHeaders(): Record<string, string> {
   const version = typeof process !== "undefined" ? process.env.AUROTRONE_VERSION?.trim() : undefined;
   return {
     originator: "aurotrone",
     ...(version ? { version } : {}),
-    "User-Agent": version ? `o/${version}` : "aurotrone",
+    "User-Agent": version ? `aurotrone/${version}` : "aurotrone",
   };
 }
 
@@ -154,7 +154,7 @@ export async function resolveRemoteEmbeddingBearerClient(params: {
   }
   entries.push(...headerOverrides.values());
   if (isNativeOpenAIEmbeddingRoute(params.provider, baseUrl)) {
-    entries.push(...Object.entries(resolveOAttributionHeaders()));
+    entries.push(...Object.entries(resolveAurotroneAttributionHeaders()));
   }
   const headers = Object.fromEntries(
     new Map(entries.map((entry) => [entry[0].toLowerCase(), entry])).values(),

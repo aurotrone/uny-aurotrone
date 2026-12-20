@@ -9,24 +9,24 @@ import {
   resolveSessionStoreCompatibilityAgentId,
 } from "../config/sessions/targets.js";
 import { captureSessionTranscriptStorageEnvironment } from "../config/sessions/transcript-target-binding.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { observeOwnedDirectory } from "../infra/owned-directory-observation.js";
 import { normalizeDatabasePath } from "../infra/sqlite-worker-identity.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
 import {
-  prepareOAgentDatabaseRegistrySnapshotRead,
-  readOAgentDatabaseRegistryToken,
-} from "../state/o-agent-db-registry-listing.js";
+  prepareAurotroneAgentDatabaseRegistrySnapshotRead,
+  readAurotroneAgentDatabaseRegistryToken,
+} from "../state/aurotrone-agent-db-registry-listing.js";
 import {
-  AurotroneStateDatabaseCache,
-  registerOStateDatabaseAsyncResource,
-} from "../state/o-state-db-cache.js";
+  openAuroStateDatabaseCache,
+  registerAurotroneStateDatabaseAsyncResource,
+} from "../state/aurotrone-state-db-cache.js";
 import { sessionStoreRoutingConfig } from "./session-utils-store-candidates.js";
 import type { GatewaySessionStoreSourceRequest } from "./session-utils-store.types.js";
 
 type SessionStoreRouting = GatewaySessionStoreSourceRequest["routing"];
 
-function captureSessionStoreRouting(cfg: OConfig): SessionStoreRouting {
+function captureSessionStoreRouting(cfg: AurotroneConfig): SessionStoreRouting {
   return withAgentRosterFactsBatch(cfg, () => ({
     agentIds: listConfiguredSessionStoreAgentIds(cfg),
     store: cfg.session?.store,
@@ -39,7 +39,7 @@ function storeChanged(): Error {
 }
 
 type SourcePreparationParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   currentSource: SessionEntryReadSource;
   env: NodeJS.ProcessEnv;
   registryPath: string;
@@ -57,7 +57,7 @@ type SourceMemo = {
   prepared: Promise<GatewaySessionStoreSourceRequest | undefined>;
 };
 const sourcePreparations = new Map<string, SourceMemo>();
-registerOStateDatabaseAsyncResource({
+registerAurotroneStateDatabaseAsyncResource({
   close: async (identity) => {
     for (const [key, memo] of sourcePreparations) {
       if (!identity || !memo.registryIdentity || memo.registryIdentity === identity.key) {
@@ -123,13 +123,13 @@ export async function prepareGatewaySessionStoreReadSourcesAsync(
   const routing = captureSessionStoreRouting(params.cfg);
   const env = captureSessionTranscriptStorageEnvironment(params.env);
   const registryOptions = { env, path: path.resolve(params.registryPath) };
-  const registry = readOAgentDatabaseRegistryToken(registryOptions);
+  const registry = readAurotroneAgentDatabaseRegistryToken(registryOptions);
   const key = JSON.stringify([routing, env, currentSource, registryOptions.path]);
   let memo = sourcePreparations.get(key);
   if (!memo) {
     memo = {
       registry,
-      registryIdentity: AurotroneStateDatabaseCache.getKnownOStateDatabaseIdentity(
+      registryIdentity: openAuroStateDatabaseCache.getKnownAurotroneStateDatabaseIdentity(
         registryOptions.path,
       )?.key,
       current: true,
@@ -151,7 +151,7 @@ export async function prepareGatewaySessionStoreReadSourcesAsync(
           await selected.pathsCurrent?.();
           if (
             !selected.pathsNeedValidation &&
-            selected.registry === readOAgentDatabaseRegistryToken(registryOptions)
+            selected.registry === readAurotroneAgentDatabaseRegistryToken(registryOptions)
           ) {
             return await previous;
           }
@@ -232,7 +232,7 @@ async function prepareSourceRequest(
   };
   observe(currentSource.path);
   prepared.candidates.forEach(capture);
-  const registryRead = prepareOAgentDatabaseRegistrySnapshotRead({
+  const registryRead = prepareAurotroneAgentDatabaseRegistrySnapshotRead({
     env,
     path: params.registryPath,
     includeIncompatibleSchemaVersions: true,
@@ -289,7 +289,7 @@ async function prepareSourceRequest(
   memo.pathsNeedValidation = false;
   await memo.pathsCurrent();
   registry.assertCurrent();
-  memo.registry = readOAgentDatabaseRegistryToken({ env, path: params.registryPath });
+  memo.registry = readAurotroneAgentDatabaseRegistryToken({ env, path: params.registryPath });
   return registeredDatabases
     ? {
         routing,

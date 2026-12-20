@@ -1,5 +1,5 @@
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "o/plugin-sdk/agent-harness";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { expect, vi } from "vitest";
 import {
   consumeCodexAppServerLiveThread,

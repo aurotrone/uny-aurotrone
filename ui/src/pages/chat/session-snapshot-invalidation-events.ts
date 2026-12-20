@@ -40,7 +40,7 @@ export function sidebarSnapshotDeletedSessionKey(
     : undefined;
 }
 
-const SNAPSHOT_INVALIDATION_STORAGE_KEY = "o.control.chatSnapshots.invalidate.v1";
+const SNAPSHOT_INVALIDATION_STORAGE_KEY = "aurotrone.control.chatSnapshots.invalidate.v1";
 const invalidationListeners = new Set<SnapshotInvalidationListener>();
 export let snapshotStoreGeneration = 0;
 

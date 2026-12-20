@@ -1,11 +1,11 @@
 import type { ServerResponse } from "node:http";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { Context, Model } from "o/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
-import { createEmptyTransportUsage } from "o/plugin-sdk/provider-stream-shared";
-import { withServer } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { Context, Model } from "aurotrone/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { createEmptyTransportUsage } from "aurotrone/plugin-sdk/provider-stream-shared";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import eventFixture from "./fixtures/converse-eventstream.json" with { type: "json" };
 import aurorouter from "./index.js";
@@ -196,7 +196,7 @@ async function withFixture(
 }
 
 async function setup(root: string, state: FixtureState, requests: Request[]) {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     models: {
       providers: {
         aurorouter: {

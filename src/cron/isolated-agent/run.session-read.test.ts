@@ -5,15 +5,15 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { writeSessionEntry } from "../../config/sessions/session-accessor.sqlite-entry-store.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import { expectObjectFields } from "../../test-utils/mock-call-assertions.js";
 import { makeIsolatedAgentJobFixture, makeIsolatedAgentParamsFixture } from "./job-fixtures.js";
 import * as harness from "./run.test-harness.js";
@@ -26,17 +26,17 @@ const { prepareCronRunContext } = await import("./run-prepare-context.js");
 const { beginCronPreparationEffect } = await import("./run-session-state.js");
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
     cleanup();
   }),
 );
 function openTestDatabase() {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-cron-session-"));
-  return openOAgentDatabase({ agentId: "main", env: process.env });
+  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-cron-session-"));
+  return openAurotroneAgentDatabase({ agentId: "main", env: process.env });
 }
 function prepareRun(storePath: string, sessionKey = "cron:test-job", job = {}) {
   return prepareCronRunContext({
@@ -207,7 +207,7 @@ describe("cron session preparation", () => {
       thinkingLevel: "high",
       skillsSnapshot: { prompt: "source prompt", skills: [] },
     };
-    runOAgentWriteTransaction((current) => {
+    runAurotroneAgentWriteTransaction((current) => {
       writeSessionEntry(current, targetKey, target);
       writeSessionEntry(current, sourceKey, source);
       writeSessionEntry(current, "agent:main:unrelated", {

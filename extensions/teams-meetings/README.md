@@ -1,6 +1,6 @@
 # @aurotrone/teams-meetings
 
-Official Microsoft Teams browser meeting participant plugin for O.
+Official Microsoft Teams browser meeting participant plugin for Aurotrone.
 
 This plugin registers the `teams_meetings` tool so agents can join Microsoft
 Teams meetings as a Chrome browser guest.
@@ -18,7 +18,7 @@ Restart the Gateway after installing or updating the plugin.
 Follow the Teams meetings guide for Chrome profiles, paired nodes, audio
 routing, and guest join setup:
 
-- https://docs.o.ai/plugins/teams-meetings
+- https://docs.aurotrone.ai/plugins/teams-meetings
 
 ## Package
 

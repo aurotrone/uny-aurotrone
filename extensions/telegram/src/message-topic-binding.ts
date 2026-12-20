@@ -1,11 +1,11 @@
-import { normalizeOptionalAccountId } from "o/plugin-sdk/account-core";
+import { normalizeOptionalAccountId } from "aurotrone/plugin-sdk/account-core";
 import type {
   ChannelMessageActionContext,
   ChannelThreadingToolContext,
-} from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
 import { resolveTelegramAccountOwnerAgentId } from "./account-owner.js";
 import { resolveDefaultTelegramAccountId } from "./accounts.js";
 import { hasProviderObservedTelegramThreadBinding } from "./message-cache-codec.js";
@@ -57,7 +57,7 @@ function resolveCurrentTelegramConversation(
 }
 
 function resolveMatchingTelegramRequesterAccount(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   context?: TelegramMessageMutationContext;
 }): string | undefined {
@@ -70,7 +70,7 @@ function resolveMatchingTelegramRequesterAccount(params: {
 
 export function resolveTelegramConversationReadChatId(params: {
   chatId?: string | number;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   context?: TelegramMessageMutationContext;
 }): string {
@@ -103,7 +103,7 @@ export function resolveTelegramConversationReadChatId(params: {
 export async function resolveTelegramMessageMutationChatId(params: {
   chatId: string | number;
   messageId: number;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   context?: TelegramMessageMutationContext;
 }): Promise<string | number> {

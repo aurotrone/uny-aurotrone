@@ -81,7 +81,7 @@ beforeEach(() => {
   ];
   const createIcon = ([href, type]: [string, string]) => {
     const icon = document.head.appendChild(document.createElement("link"));
-    icon.id = type === "image/svg+xml" ? "o-favicon-svg" : "o-favicon-png";
+    icon.id = type === "image/svg+xml" ? "aurotrone-favicon-svg" : "aurotrone-favicon-png";
     Object.assign(icon, { rel: "icon", href, type });
     return icon;
   };
@@ -89,7 +89,7 @@ beforeEach(() => {
   pngIcon = createIcon(originals[1]);
   appleIcon = document.head.appendChild(document.createElement("link"));
   Object.assign(appleIcon, {
-    id: "o-apple-touch-icon",
+    id: "aurotrone-apple-touch-icon",
     rel: "apple-touch-icon",
     sizes: "180x180",
   });
@@ -242,7 +242,7 @@ async function changePresentation(change: () => void) {
 function expectOriginals() {
   [svgIcon, pngIcon].forEach((icon, index) => {
     expect([icon.getAttribute("href"), icon.getAttribute("type")]).toEqual(originals[index]);
-    expect(icon.hasAttribute("data-o-original-favicon")).toBe(false);
+    expect(icon.hasAttribute("data-aurotrone-original-favicon")).toBe(false);
   });
 }
 
@@ -478,7 +478,7 @@ it("preserves each active presentation when the environment or status is indepen
   applyControlUiFaviconStatus("idle");
   expect(svgIcon.href).toBe(environmentHref);
   expect(pngIcon.href).toBe(environmentHref);
-  expect(svgIcon.hasAttribute("data-o-original-favicon")).toBe(true);
+  expect(svgIcon.hasAttribute("data-aurotrone-original-favicon")).toBe(true);
   applyControlUiPresentation({ environment: null });
   expectOriginals();
   await painted();

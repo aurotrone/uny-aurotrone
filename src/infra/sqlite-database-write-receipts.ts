@@ -7,8 +7,8 @@ import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { notifyListeners, registerListener } from "../shared/listeners.js";
 import {
   sqliteWatchedRowScope,
-  type OStateWatchedRow,
-} from "../state/o-state-row-watch.js";
+  type AurotroneStateWatchedRow,
+} from "../state/aurotrone-state-row-watch.js";
 import { sqlPublicationAnchor, type EngineConnection } from "./sql-connection.js";
 import {
   isSqliteDatabaseAdmissionRetired as isRetired,
@@ -24,7 +24,7 @@ import { isPreparingSqliteNativeMutation } from "./sqlite-native-observer.js";
 import { hasSqlitePostCommitScope, stageSqliteTransactionState } from "./sqlite-post-commit.js";
 import type { DatabasePathIdentity } from "./sqlite-worker-identity.js";
 
-const state = resolveGlobalSingleton(Symbol.for("o.sqliteDatabaseWriteScopes"), () => ({
+const state = resolveGlobalSingleton(Symbol.for("aurotrone.sqliteDatabaseWriteScopes"), () => ({
   writeScopes: new WeakMap<DatabaseSync, readonly string[]>(),
   pendingWriteScopes: new WeakMap<DatabaseSync, Set<string> | null>(),
   localScopeRevisions: new WeakMap<DatabaseSync, Map<string, ScopedWriteRevision>>(),
@@ -530,7 +530,7 @@ export function createSqliteDatabaseWriteReceipts(owner: {
 
   function readSqliteDatabaseRowTokenForPath(
     location: string,
-    rows: readonly OStateWatchedRow[],
+    rows: readonly AurotroneStateWatchedRow[],
   ): string | undefined {
     const record = owner.pathAdmission(location);
     if (!record || isRetired(record)) {

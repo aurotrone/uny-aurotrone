@@ -5,12 +5,12 @@ import {
   executeSqliteQueryTakeFirstSync,
   getNodeSqliteKysely,
 } from "../../infra/kysely-sync.js";
-import { ensureSecretStoreSchema } from "../../state/o-state-db-schema-additive.js";
-import type { DB } from "../../state/o-state-db.generated.js";
+import { ensureSecretStoreSchema } from "../../state/aurotrone-state-db-schema-additive.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "../../state/o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "../../state/aurotrone-state-db.js";
 
 type SecretStoreDatabase = Pick<DB, "secret_store_entries">;
 
@@ -27,14 +27,14 @@ export type SecretStoreConfigRefWrite = {
 
 export function writeSecretStoreEntryForConfigRefInDatabase(
   input: SecretStoreConfigRefWrite,
-  databaseOptions?: OStateDatabaseOptions,
+  databaseOptions?: AurotroneStateDatabaseOptions,
   admit?: (stage: "transaction" | "commit") => void,
 ): { name: string } {
   const base = input.baseName.slice(0, CONFIG_REF_NAME_BASE_MAX);
   if (!ENV_SECRET_REF_ID_RE.test(base)) {
     throw new Error(`Secret store name "${base}" is invalid.`);
   }
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db: sqlite }) => {
       admit?.("transaction");
       ensureSecretStoreSchema(sqlite);

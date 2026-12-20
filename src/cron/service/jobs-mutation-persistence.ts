@@ -91,7 +91,7 @@ function isIndependentOperator(source: WatcherSource) {
   return (
     source.kind === "gateway" &&
     snapshot.sourceIngress !== "principal" &&
-    !snapshot.oIdPrincipal &&
+    !snapshot.aurotroneIdPrincipal &&
     !snapshot.participationCeiling
   );
 }

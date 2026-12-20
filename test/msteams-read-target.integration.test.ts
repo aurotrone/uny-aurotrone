@@ -13,7 +13,7 @@ import {
 } from "../src/cli/json-output-mode.js";
 import { registerMessageCommands } from "../src/cli/program/register.message.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../src/config/config.js";
-import type { OConfig } from "../src/config/types.js";
+import type { AurotroneConfig } from "../src/config/types.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../src/gateway/agent-runtime-approval-authority.js";
 import {
   mintMessageActionTurnCapability,
@@ -131,7 +131,7 @@ async function createFixture(
   origin: "bundled" | "global" = "bundled",
   searchMatches = 1,
 ) {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     channels: {
       msteams: {
         enabled: true,

@@ -1,9 +1,9 @@
 import CryptoKit
 import Foundation
 import GRDB
-import OKit
+import AurotroneKit
 
-extension OClientDatabases {
+extension AurotroneClientDatabases {
     static func registerWatchMessageJournalMigration(_ migrator: inout DatabaseMigrator) {
         migrator.registerMigration("client-state-watch-message-journal-v9") { db in
             try db.execute(sql: """
@@ -54,17 +54,17 @@ extension OClientDatabases {
     }
 }
 
-extension OWatchMessageJournal {
+extension AurotroneWatchMessageJournal {
     static let legacyImportIdentifier = "client-state-watch-message-defaults-import-v1"
 
     /// Reconcile every captured snapshot: an older app may write again after import.
     /// Hash-only receipts survive Forget and never grant permission to send.
     @discardableResult
     public func importLegacy(
-        _ prepared: OWatchMessageLegacyImport, nowMs: Int64) throws -> [OWatchMessageEntry]
+        _ prepared: AurotroneWatchMessageLegacyImport, nowMs: Int64) throws -> [AurotroneWatchMessageEntry]
     {
-        guard nowMs >= 0, nowMs <= Int64.max - OWatchChatDeliveryCodec.lifetimeMs else {
-            throw OWatchChatDeliveryError(code: "clock_error", message: "Check the date and time on iPhone.")
+        guard nowMs >= 0, nowMs <= Int64.max - AurotroneWatchChatDeliveryCodec.lifetimeMs else {
+            throw AurotroneWatchChatDeliveryError(code: "clock_error", message: "Check the date and time on iPhone.")
         }
         var recent: [String] = []
         for id in prepared.recentMessageIDs {
@@ -107,7 +107,7 @@ extension OWatchMessageJournal {
                         arguments: [message.id])
                     var originalHash: String? = contentHash
                     if let saved, let text: String = saved["review_text"] {
-                        let original = OWatchMessageLegacyImport.Message(
+                        let original = AurotroneWatchMessageLegacyImport.Message(
                             id: message.id,
                             gatewayStableID: saved["gateway_id"],
                             text: text,
@@ -127,7 +127,7 @@ extension OWatchMessageJournal {
                     } else {
                         if let gatewayID = message.gatewayStableID {
                             hold = try Table("forgotten_gateways")
-                                .exists(db, key: OClientDatabases.gatewayIdentityHash(gatewayID))
+                                .exists(db, key: AurotroneClientDatabases.gatewayIdentityHash(gatewayID))
                         }
                         if !hold { try Self.saveLegacyText(db, message, heldReceipt: nil, nowMs: nowMs) }
                     }
@@ -161,7 +161,7 @@ extension OWatchMessageJournal {
                         command_id, admitted_at_ms, expires_at_ms, phase, receipt_destination
                     ) VALUES (?, ?, ?, 'tombstone', 'phone')
                     """,
-                    arguments: [id, nowMs, nowMs + OWatchChatDeliveryCodec.lifetimeMs])
+                    arguments: [id, nowMs, nowMs + AurotroneWatchChatDeliveryCodec.lifetimeMs])
             }
             try db.execute(
                 sql: "INSERT OR IGNORE INTO grdb_migrations(identifier) VALUES (?)",
@@ -179,7 +179,7 @@ extension OWatchMessageJournal {
     }
 
     private static func saveLegacyText(
-        _ db: Database, _ message: OWatchMessageLegacyImport.Message, heldReceipt: String?, nowMs: Int64) throws
+        _ db: Database, _ message: AurotroneWatchMessageLegacyImport.Message, heldReceipt: String?, nowMs: Int64) throws
     {
         var localID = message.id
         var kind: String?
@@ -206,7 +206,7 @@ extension OWatchMessageJournal {
                     arguments: [message.id, "legacyReservation:\(originalID)", originalID])
             }
             localID = UUID().uuidString
-            kind = OWatchMessageEntry.legacyRecoveryKind(message.gatewayStableID)
+            kind = AurotroneWatchMessageEntry.legacyRecoveryKind(message.gatewayStableID)
         }
         try db.execute(
             sql: """
@@ -228,7 +228,7 @@ extension OWatchMessageJournal {
         SHA256.hash(data: Data(id.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
-    private static func legacyContentHash(_ message: OWatchMessageLegacyImport.Message) -> String {
+    private static func legacyContentHash(_ message: AurotroneWatchMessageLegacyImport.Message) -> String {
         var bytes = Data()
         // Presence and byte lengths distinguish nil, empty, zero and embedded separators.
         for field in [message.id, message.gatewayStableID, message.text, message.submittedAtMs.map(String.init)] {

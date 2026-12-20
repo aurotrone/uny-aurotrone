@@ -18,7 +18,7 @@ afterEach(() => window.history.replaceState(null, "", originalLocation));
 
 describe("controlUiPublicAssetPath", () => {
   it("versions public assets by content across builds while keeping the worker revalidating", () => {
-    const attribute = "data-o-control-ui-build-id";
+    const attribute = "data-aurotrone-control-ui-build-id";
     const firstHash = "a".repeat(64);
     const secondHash = "b".repeat(64);
     document.documentElement.setAttribute(attribute, `build-a-${firstHash}`);
@@ -71,7 +71,7 @@ describe("inferControlUiPublicAssetPath", () => {
   it("uses the root for known nested routes without a configured base path", () => {
     window.history.replaceState(null, "", "/skills/workshop");
     expect(inferControlUiPublicAssetPath("manifest.webmanifest")).toBe("/manifest.webmanifest");
-    window.history.replaceState(null, "", "/__o__/new");
+    window.history.replaceState(null, "", "/__aurotrone__/new");
     expect(withConfiguredBasePath("", () => inferControlUiPublicAssetPath("favicon.svg"))).toBe(
       "/favicon.svg",
     );

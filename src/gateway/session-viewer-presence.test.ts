@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { observeHostDataSql } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { listSystemPresence } from "../infra/system-presence.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createPresenceRecipientProjection } from "./presence-projection.js";
 import type { GatewayClient } from "./server-methods/types.js";
 import { GatewayClientRegistry } from "./server/client-registry.js";
@@ -19,7 +19,7 @@ function connect(scopes?: string[]): GatewayClient["connect"] {
     maxProtocol: 1,
     role: "operator",
     ...(scopes ? { scopes } : {}),
-    client: { id: "o-control-ui", version: "test", platform: "test", mode: "webchat" },
+    client: { id: "aurotrone-control-ui", version: "test", platform: "test", mode: "webchat" },
   };
 }
 function recipient(scopes = ["operator.admin"]): GatewayClient {
@@ -143,7 +143,7 @@ describe("session viewer presence declarations", () => {
     );
     declarations.replace("conn-a", ["beta"]);
     expect(listSystemPresence().find((entry) => entry.connectionId === "conn-a")).toMatchObject({
-      host: "o-control-ui",
+      host: "aurotrone-control-ui",
       timeZone: "Europe/Paris",
       watchedSessions: ["beta"],
       user: undefined,
@@ -175,11 +175,11 @@ describe("session viewer presence declarations", () => {
 
 describe("presence projection without resident session facts", () => {
   it("shares watch selection across equal audiences and retires it when authority changes", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const key = "agent:main:presence-audience";
       const entry = { sessionId: "presence-audience", updatedAt: 1, visibility: "shared" as const };
       replaceSessionEntrySync({ agentId: "main", sessionKey: key }, entry);
-      let cfg: OConfig = { agents: { entries: { main: {} } } };
+      let cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
       using _ = { [Symbol.dispose]: retainSessionListForegroundWork() };
       const projection = await createSessionRowProjection({
         cfg,
@@ -270,7 +270,7 @@ describe("presence projection without resident session facts", () => {
   });
 
   it("omits pending watch references until the session owner publishes ready facts", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const key = "agent:main:presence-pending";
       replaceSessionEntrySync(
         { agentId: "main", sessionKey: key },
@@ -294,7 +294,7 @@ describe("presence projection without resident session facts", () => {
   });
 
   it("omits durable watches without reading stores and preserves roster scope enforcement", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const person = { text: "watcher", ts: 1 };
       const presence = [{ ...person, watchedSessions: ["agent:main:presence-cold"] }];
       const pending = recipient(["operator.read"]);

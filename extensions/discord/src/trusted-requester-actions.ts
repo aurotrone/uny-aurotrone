@@ -1,4 +1,4 @@
-import type { ChannelMessageActionName } from "o/plugin-sdk/channel-contract";
+import type { ChannelMessageActionName } from "aurotrone/plugin-sdk/channel-contract";
 
 const trustedRequesterGuildAdminActions = new Set<ChannelMessageActionName>([
   "emoji-upload",

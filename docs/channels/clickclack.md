@@ -112,7 +112,7 @@ use it; browser links keep using `baseUrl`:
 {
   channels: {
     clickclack: {
-      baseUrl: "https://clack.o.ai",
+      baseUrl: "https://clack.aurotrone.ai",
       apiBaseUrl: "http://127.0.0.1:8484",
       token: { source: "env", provider: "default", id: "CLICKCLACK_BOT_TOKEN" },
       workspace: "default",
@@ -175,7 +175,7 @@ account token needs `channels:write` (included in `bot:admin`, not in the normal
       discussions: {
         enabled: true,
         workspace: "default",
-        controlUrlBase: "https://team.o.ai",
+        controlUrlBase: "https://team.aurotrone.ai",
         section: "Sessions",
       },
     },

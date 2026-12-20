@@ -7,8 +7,8 @@ const cli = vi.hoisted(() => vi.fn());
 const remoteFile = vi.hoisted(() => vi.fn());
 const effectGate = vi.hoisted(() => ({ prepare: undefined as (() => Promise<void>) | undefined }));
 // mock-isolation: gate effect preparation through the export-preserving test helper.
-vi.mock("o/plugin-sdk/fetch-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/fetch-runtime")>();
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/fetch-runtime")>();
   const { withEffectPreparation } = await import("./test-support/authority.js");
   return withEffectPreparation(actual, effectGate);
 });
@@ -244,12 +244,12 @@ describe("imessage actions runtime", () => {
       const client = rpc({ guid: "attachment-guid" });
       remoteFile.mockImplementation(
         async ({ use }: { use: (remotePath: string) => Promise<unknown> }) =>
-          await use("/tmp/o-imessage-safe/photo.png"),
+          await use("/tmp/aurotrone-imessage-safe/photo.png"),
       );
       await send(remote);
       expectRequest(client, method, {
         chat_guid: "chat-guid",
-        file: "/tmp/o-imessage-safe/photo.png",
+        file: "/tmp/aurotrone-imessage-safe/photo.png",
         ...fields,
       });
       expect(cli).not.toHaveBeenCalled();

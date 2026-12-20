@@ -23,7 +23,7 @@ import { createSecretStoreWriteService } from "../../gateway/server-methods/secr
 import { resolveQuestionOverGateway } from "../../infra/question-gateway-resolver.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createTestCheckpoint } from "../entered-gate.test-support.js";
 import { withGatewayToolCallerIdentity } from "../tools/gateway-caller-context.js";
 import { callGatewayTool } from "../tools/gateway.js";
@@ -50,7 +50,7 @@ afterEach(() => vi.restoreAllMocks());
 it.each(["strict", "collaborative", "gateway-client", "legacy-operator"] as const)(
   "admits native question answers using the %s turn's prepared authority",
   async (mode) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const sessionKey = "agent:main:slack:channel:question";
       const id = "ask_0123456789abcdef0123456789abcdef";
       const config = {
@@ -191,7 +191,7 @@ it.each([
     })),
   ),
 ])("rechecks $change authority for $path at the question effect", async ({ path, change }) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const sessionKey = "agent:main:question";
     const policyKey = "agent:policy:question";
     const id = "caller-policy-question";

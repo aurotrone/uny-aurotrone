@@ -1,5 +1,5 @@
 import type { Result } from "@aurotrone/normalization-core/result";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   TranscriptSourceKind,
   TranscriptSourceLocator,
@@ -8,7 +8,7 @@ import type {
 } from "./types.js";
 
 export type TranscriptStartRequest = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   session: TranscriptSessionDescriptor;
   abortSignal?: AbortSignal;
   startupWaitMs?: number;
@@ -17,7 +17,7 @@ export type TranscriptStartRequest = {
 };
 
 export type TranscriptOccupancyWatchRequest = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   source: TranscriptSourceLocator;
   abortSignal?: AbortSignal;
   startupWaitMs?: number;
@@ -38,7 +38,7 @@ export type TranscriptsStartResult =
     };
 
 export type TranscriptStopRequest = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   sessionId: string;
   source: TranscriptSourceLocator;
   reason?: string;
@@ -63,7 +63,7 @@ export type TranscriptSourceStatus = {
 };
 
 export type TranscriptImportRequest = {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   session: TranscriptSessionDescriptor;
   text: string;
   speakerLabel?: string;
@@ -96,13 +96,13 @@ export type TranscriptToolAction =
 export type TranscriptSourceAccessControl = {
   channelId: string;
   resolveAccountId: (params: {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     source: TranscriptSourceLocator;
   }) => Result<string | undefined, string>;
   authorize: (params: {
     action: TranscriptToolAction;
     caller: TranscriptToolCaller;
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     source: TranscriptSourceLocator;
   }) => Promise<Result<void, string>>;
 };
@@ -120,7 +120,7 @@ export type TranscriptSourceProvider = {
   stop?: (request: TranscriptStopRequest) => Promise<TranscriptsStopResult>;
   status?: (
     source: TranscriptSourceLocator,
-    cfg?: OConfig,
+    cfg?: AurotroneConfig,
   ) => Promise<TranscriptSourceStatus[]>;
   importTranscript?: (request: TranscriptImportRequest) => Promise<TranscriptUtterance[]>;
 };

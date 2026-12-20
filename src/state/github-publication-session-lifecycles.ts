@@ -2,16 +2,16 @@ import {
   captureGitHubPublicationLifecycle,
   prepareGitHubPublicationMaintenanceRead,
 } from "./github-publication-receipts.js";
-import { executeExistingOStateRead } from "./o-state-db-readonly.js";
+import { executeExistingAurotroneStateRead } from "./aurotrone-state-db-readonly.js";
 import {
-  captureOStateReadContext,
-  captureOStateReadWorkerContext,
-} from "./o-state-worker-context.js";
+  captureAurotroneStateReadContext,
+  captureAurotroneStateReadWorkerContext,
+} from "./aurotrone-state-worker-context.js";
 
 type PublicationIdentity = Parameters<typeof captureGitHubPublicationLifecycle>[1];
 
 export async function prepareGitHubPublicationSessionLifecycle(input: PublicationIdentity) {
-  const authority = captureGitHubPublicationLifecycle(captureOStateReadContext(), input);
+  const authority = captureGitHubPublicationLifecycle(captureAurotroneStateReadContext(), input);
   if (!authority.loaded) {
     authority.observe(await readGitHubPublicationSessionLifecycleInWorker(input));
   }
@@ -20,7 +20,7 @@ export async function prepareGitHubPublicationSessionLifecycle(input: Publicatio
 
 export async function readGitHubPublicationSessionLifecycleInWorker(input: PublicationIdentity) {
   const { publicationKind, requestId } = input;
-  const result = await executeExistingOStateRead(
+  const result = await executeExistingAurotroneStateRead(
     {},
     { type: "githubPublication.lifecycle", publicationKind, requestId },
     { current: true },
@@ -32,9 +32,9 @@ export async function readGitHubPublicationSessionLifecycleInWorker(input: Publi
 }
 
 export async function prepareUnfinishedGitHubPublicationKeys(env?: NodeJS.ProcessEnv) {
-  const context = captureOStateReadWorkerContext({ env });
+  const context = captureAurotroneStateReadWorkerContext({ env });
   return prepareGitHubPublicationMaintenanceRead(context.admission, async () => {
-    const result = await executeExistingOStateRead(
+    const result = await executeExistingAurotroneStateRead(
       { env },
       { type: "githubPublications.maintenanceKeys", input: undefined },
       { context, current: true },

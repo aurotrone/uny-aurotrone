@@ -1,7 +1,7 @@
 import path from "node:path";
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { root } from "../infra/fs-safe.js";
 import { resolveUserPath, truncateUtf16Safe } from "../utils.js";
 import { resolveAgentWorkspaceDir } from "./agent-scope.js";
@@ -46,7 +46,7 @@ function formatRealtimeBootstrapContextFileName(pathValue: string): string {
 
 export async function resolveRealtimeBootstrapContextInstructions(params: {
   agentId: string;
-  config: OConfig;
+  config: AurotroneConfig;
   files?: readonly string[];
   maxChars?: number;
   sessionKey?: string;
@@ -142,7 +142,7 @@ export async function resolveRealtimeBootstrapContextInstructions(params: {
 
 export async function resolveRealtimeVoiceAgentContextInstructions(params: {
   agentId: string;
-  config: OConfig;
+  config: AurotroneConfig;
   sessionKey?: string;
   files?: readonly string[];
   maxChars?: number;

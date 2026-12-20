@@ -1,7 +1,7 @@
 import CoreFoundation
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 
 /// A challenge response belongs to one live native socket, never to a browser identity.
 struct DashboardNativeGatewayAuth: Sendable {
@@ -51,7 +51,7 @@ struct DashboardNativeGatewayAuth: Sendable {
     {
         let fields = GatewayDeviceAuthPayload.Fields(
             deviceId: identity.deviceId,
-            client: .init(id: "o-macos", mode: "ui"),
+            client: .init(id: "aurotrone-macos", mode: "ui"),
             role: "operator",
             scopes: scopes,
             signedAtMs: signedAt,
@@ -62,7 +62,7 @@ struct DashboardNativeGatewayAuth: Sendable {
         guard let device = GatewayDeviceAuthPayload.signedDeviceDictionary(
             payload: payload, identity: identity, signedAtMs: signedAt, nonce: nonce)
         else { throw CancellationError() }
-        let result: [String: OProtocol.AnyCodable] = [
+        let result: [String: AurotroneProtocol.AnyCodable] = [
             "client": .init(client),
             "scopes": .init(scopes),
             "auth": .init(credential.auth),

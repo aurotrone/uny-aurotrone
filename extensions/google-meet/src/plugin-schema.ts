@@ -1,4 +1,4 @@
-import { optionalPositiveIntegerSchema } from "o/plugin-sdk/channel-actions";
+import { optionalPositiveIntegerSchema } from "aurotrone/plugin-sdk/channel-actions";
 import { Type } from "typebox";
 import { resolveGoogleMeetConfig } from "./config.js";
 

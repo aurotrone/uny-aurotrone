@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { resolveOCliInvocation } from "../../cli-invocation.mjs";
+import { resolveAurotroneCliInvocation } from "../../cli-invocation.mjs";
 import { note } from "../../packages/terminal-core/src/note.js";
 import { CLI_NAME } from "../cli/cli-name.js";
 import {
@@ -18,7 +18,7 @@ import {
   type CompletionShell,
 } from "../cli/completion-runtime.js";
 import type { HealthFinding, HealthRepairEffect } from "../flows/health-checks.js";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import { resolveExternalPackageRuntimeEntrypointUrl } from "../infra/runtime-process-url.js";
 import { resolveRuntimeArgs } from "../infra/runtime-worker-url.js";
 import type { DoctorMaintenancePending } from "./doctor-maintenance-pending.js";
@@ -69,7 +69,7 @@ async function installCompletionForDoctor(
 async function generateCompletionCache(
   options: CompletionCacheGenerationOptions,
 ): Promise<boolean> {
-  const root = await resolveOPackageRoot({
+  const root = await resolveAurotronePackageRoot({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
     cwd: process.cwd(),
@@ -89,7 +89,7 @@ async function generateCompletionCache(
   } else {
     delete env[COMPLETION_SKIP_PLUGIN_COMMANDS_ENV];
   }
-  const invocation = resolveOCliInvocation({
+  const invocation = resolveAurotroneCliInvocation({
     entryPath: binPath,
     execArgv: resolveRuntimeArgs(),
     args,

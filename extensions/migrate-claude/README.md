@@ -1,7 +1,7 @@
 # Claude Migration
 
 Bring Claude Code and Claude Desktop instructions, MCP servers, and skills into
-O. The migration provider discovers supported local state and shows a
+Aurotrone. The migration provider discovers supported local state and shows a
 plan before applying changes.
 
 ## Get started
@@ -19,5 +19,5 @@ existing Aurotrone state; target conflicts require an explicit decision.
 Hooks, broad permission settings, and opaque credential state are not activated
 automatically. Review archive-only items separately.
 
-See [Migrating from Claude](https://docs.o.ai/install/migrating-claude) for
+See [Migrating from Claude](https://docs.aurotrone.ai/install/migrating-claude) for
 import coverage, conflicts, and post-import verification.

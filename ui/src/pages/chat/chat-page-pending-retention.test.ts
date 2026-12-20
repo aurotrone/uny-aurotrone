@@ -62,14 +62,14 @@ it.each(["admission", "rollback"] as const)(
     Object.assign(context, { basePath: "", router, navigate: vi.fn(), replace: vi.fn() });
     await context.agents.ensureList();
     const container = document.body.appendChild(createApplicationContextProvider(context));
-    const page = Object.assign(document.createElement("o-chat-page"), {
+    const page = Object.assign(document.createElement("aurotrone-chat-page"), {
       data: { sessionKey: previousKey },
     });
     container.append(page);
     try {
       await settleChatPage(page);
       const previousPane = expectDefined(
-        page.querySelector<ChatPaneElement>("o-chat-pane"),
+        page.querySelector<ChatPaneElement>("aurotrone-chat-pane"),
         "previous pane",
       );
       const visible = () => page.querySelector(".chat-pane-cache__pane--visible");
@@ -111,7 +111,7 @@ it.each(["admission", "rollback"] as const)(
           outcome === "admission" ? greeting : "Previous transcript",
         ),
       );
-      const panes = [...page.querySelectorAll<ChatPaneElement>("o-chat-pane")];
+      const panes = [...page.querySelectorAll<ChatPaneElement>("aurotrone-chat-pane")];
       expect.soft(panes.find((pane) => pane.sessionKey === previousKey)).toBe(previousPane);
       expectPrevious(outcome === "admission");
       expect.soft(panes).toHaveLength(outcome === "admission" ? 2 : 1);

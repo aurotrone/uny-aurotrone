@@ -17,7 +17,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { OConfig } from "../../src/config/types.o.ts";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.ts";
 import { buildMockOpenAiResponsesProvider } from "../../src/gateway/test-openai-responses-model.ts";
 import {
   writeOpenAiResponsesSse,
@@ -307,7 +307,7 @@ if (fixture) {
     readFileSync(path.join(fixture, "team-shape-summary.json"), "utf8"),
   );
   assert(
-    isRecord(manifest) && manifest.format === "o-team-shape-v1",
+    isRecord(manifest) && manifest.format === "aurotrone-team-shape-v1",
     "Expected an offline synthetic fixture",
   );
   if (values["reuse-state-fixture"]) {
@@ -335,8 +335,8 @@ const { summary, env } = fixture
           TMPDIR: path.join(stateDir, "tmp"),
           AUROTRONE_SKIP_CHANNELS: "1",
           AUROTRONE_PROFILE: `listener-${port}`,
-          AUROTRONE_LAUNCHD_LABEL: `ai.o.listener-${port}`,
-          AUROTRONE_SYSTEMD_UNIT: `o-gateway-listener-${port}`,
+          AUROTRONE_LAUNCHD_LABEL: `ai.aurotrone.listener-${port}`,
+          AUROTRONE_SYSTEMD_UNIT: `aurotrone-gateway-listener-${port}`,
           AUROTRONE_WINDOWS_TASK_NAME: `Aurotrone Listener ${port}`,
         },
       }),
@@ -363,7 +363,7 @@ const { summary, env } = fixture
         "0",
       ]),
     );
-const config: OConfig = JSON.parse(readFileSync(configPath, "utf8"));
+const config: AurotroneConfig = JSON.parse(readFileSync(configPath, "utf8"));
 config.agents!.defaults = {
   ...config.agents!.defaults,
   skipBootstrap: true,
@@ -736,7 +736,7 @@ async function measureSurge(
       path.join(output, "outbound-http.prom"),
       metrics
         .split("\n")
-        .filter((line) => line.startsWith("o_outbound_http_"))
+        .filter((line) => line.startsWith("aurotrone_outbound_http_"))
         .join("\n") + "\n",
     );
   }
@@ -1029,8 +1029,8 @@ try {
         const reply = (await historyMessages(key)).find(
           (message) =>
             isCurrentReply(message) &&
-            isRecord(message["__o"]) &&
-            message["__o"].runId === followupId,
+            isRecord(message["__aurotrone"]) &&
+            message["__aurotrone"].runId === followupId,
         );
         assert(reply, "Queued steer produced no final reply for its run");
         turns.push({ index, mode: "queue", followup, reply });
@@ -1039,7 +1039,7 @@ try {
       if (mode === "code" || mode === "subagent") {
         const currentMessages = (await historyMessages(key)).filter(
           (message) =>
-            isRecord(message["__o"]) && message["__o"].runId === sent.runId,
+            isRecord(message["__aurotrone"]) && message["__aurotrone"].runId === sent.runId,
         );
         const toolResult = currentMessages.findLast(
           (message) => message.role === "toolResult" && message.toolName === "exec",
@@ -1071,10 +1071,10 @@ try {
               JSON.stringify(message.content).includes("yielded"),
           );
           assert(
-            isRecord(yieldMessage) && isRecord(yieldMessage["__o"]),
+            isRecord(yieldMessage) && isRecord(yieldMessage["__aurotrone"]),
             "Current run never yielded",
           );
-          const yieldId = yieldMessage["__o"].id;
+          const yieldId = yieldMessage["__aurotrone"].id;
           const childEnd = await terminal(child.runId);
           assert.equal(childEnd.status, "ok", JSON.stringify(childEnd));
           const resumed = await until(
@@ -1083,7 +1083,7 @@ try {
               const messages = await historyMessages(key);
               const yieldedAt = messages.findIndex(
                 (message) =>
-                  isRecord(message["__o"]) && message["__o"].id === yieldId,
+                  isRecord(message["__aurotrone"]) && message["__aurotrone"].id === yieldId,
               );
               return yieldedAt < 0 ? undefined : messages.slice(yieldedAt + 1).find(isCurrentReply);
             },

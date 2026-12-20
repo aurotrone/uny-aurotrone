@@ -21,13 +21,13 @@ struct ChatSessionRosterIndex {
     }
 
     let source: Source
-    private let routing: OChatSessionRoutingContract.Components?
+    private let routing: AurotroneChatSessionRoutingContract.Components?
     private(set) var exact: [String: Int] = [:]
     private var aliases: [Lookup: Int] = [:]
 
-    init(rows: [OChatSessionEntry], source: Source) {
+    init(rows: [AurotroneChatSessionEntry], source: Source) {
         self.source = source
-        self.routing = OChatSessionRoutingContract.parse(source.routingContract)
+        self.routing = AurotroneChatSessionRoutingContract.parse(source.routingContract)
         self.exact.reserveCapacity(rows.count)
         for (position, row) in rows.enumerated() where self.exact[row.key] == nil {
             self.exact[row.key] = position
@@ -48,7 +48,7 @@ struct ChatSessionRosterIndex {
 
     func aliasIndex(for key: String, mainSessionKey: String, agentID: String?) -> Int? {
         let key = ChatSessionNavigation.normalizedKey(key, agentID: agentID, routing: self.routing)
-        let keyAgent = OChatSessionKey.agentID(from: key)
+        let keyAgent = AurotroneChatSessionKey.agentID(from: key)
         let agent = keyAgent ?? ChatPayloadDecoding.trimmedNonEmptyString(agentID)?.lowercased()
         var first = Int.max
         func consider(_ key: String, owner: Owner, unwrapped: Bool = false) {
@@ -72,7 +72,7 @@ struct ChatSessionRosterIndex {
         } else {
             considerScoped(key)
         }
-        let main = OChatSessionKey.comparisonKey(mainSessionKey)
+        let main = AurotroneChatSessionKey.comparisonKey(mainSessionKey)
         if key == "main" {
             if main != "main" { considerScoped(main, allowUnknownAgent: true) }
             if main != "agent:main:main" { considerScoped("agent:main:main", allowUnknownAgent: true) }
@@ -89,8 +89,8 @@ struct ChatSessionRosterIndex {
     }
 }
 
-extension OChatViewModel {
-    func indexedSessionRoster() -> (rows: [OChatSessionEntry], index: ChatSessionRosterIndex) {
+extension AurotroneChatViewModel {
+    func indexedSessionRoster() -> (rows: [AurotroneChatSessionEntry], index: ChatSessionRosterIndex) {
         let sidebar = self.sidebarData
         let agent = sidebar == nil ? nil : self.currentSessionSnapshot().deliveryAgentID
         let source = ChatSessionRosterIndex.Source(

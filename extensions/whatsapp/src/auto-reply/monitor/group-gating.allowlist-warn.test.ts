@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestWebInboundMessage } from "../../inbound/test-message.test-helper.js";
 import { transcribeWhatsAppAudioMessage } from "./audio-preflight.js";
@@ -14,9 +14,9 @@ vi.mock("./audio-preflight.js", async (importOriginal) => ({
   transcribeWhatsAppAudioMessage: vi.fn(),
 }));
 
-const mentionConfig = { groupChat: { mentionPatterns: ["\\bo\\b"] } };
+const mentionConfig = { groupChat: { mentionPatterns: ["\\baurotrone\\b"] } };
 const allowlist = { groupPolicy: "allowlist", groups: { "registered@g.us": {} } } as const;
-const openConfig: OConfig = {
+const openConfig: AurotroneConfig = {
   channels: { whatsapp: { groupPolicy: "open" } },
   messages: mentionConfig,
 };
@@ -26,7 +26,7 @@ const transcribe = vi.mocked(transcribeWhatsAppAudioMessage);
 function message(
   conversationId = "1203630@g.us",
   accountId = "default",
-  body = "@o hello",
+  body = "@aurotrone hello",
   senderE164 = "+15550000002",
 ) {
   return createTestWebInboundMessage({
@@ -99,7 +99,7 @@ describe("WhatsApp group admission", () => {
 
   it("warns once per account and group without disclosing message or sender", async () => {
     const warn = vi.fn();
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: { identity: { name: "Auro" } } } },
       channels: { whatsapp: { groups: { "*": {} }, accounts: { work: { groups: { "*": {} } } } } },
     };

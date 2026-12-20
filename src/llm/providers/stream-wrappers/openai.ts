@@ -38,7 +38,7 @@ import {
 import type { StreamFn } from "../../../agents/runtime/index.js";
 import type { SandboxToolPolicy } from "../../../agents/sandbox/types.js";
 import type { ThinkLevel } from "../../../auto-reply/thinking.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import {
   isCodeModeDiagnosticEnabled,
   logCodeModeDiagnostic,
@@ -59,9 +59,9 @@ import { streamWithPayloadPatch, wrapProviderPayloadHook } from "./stream-payloa
 const log = createSubsystemLogger("llm/providers/stream-wrappers");
 
 type DynamicFastMode = OpenAIFastMode | (() => OpenAIFastMode | undefined);
-type OSimpleStreamOptions = SimpleStreamOptions & {
-  oCodeModeToolSurface?: boolean;
-  oCodeModeAllowedHostedToolTypes?: Set<string>;
+type AurotroneSimpleStreamOptions = SimpleStreamOptions & {
+  aurotroneCodeModeToolSurface?: boolean;
+  aurotroneCodeModeAllowedHostedToolTypes?: Set<string>;
 };
 type OpenAIResponsesReplayOptions = Parameters<StreamFn>[2] & {
   replayResponsesItemIds?: boolean;
@@ -106,7 +106,7 @@ function shouldApplyOpenAIServiceTier(model: {
   return resolveOpenAIResponsesPayloadPolicy(model, { storeMode: "disable" }).allowsServiceTier;
 }
 
-function isCodeModeEnabled(config?: OConfig): boolean {
+function isCodeModeEnabled(config?: AurotroneConfig): boolean {
   const codeMode = config?.tools?.codeMode;
   return codeMode === true || (typeof codeMode === "object" && codeMode?.enabled === true);
 }
@@ -454,7 +454,7 @@ export function createOpenAITextVerbosityWrapper(
 export function createCodexNativeWebSearchWrapper(
   baseStreamFn: StreamFn | undefined,
   params: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     agentDir?: string;
     agentId?: string;
     sessionKey?: string;
@@ -476,7 +476,7 @@ export function createCodexNativeWebSearchWrapper(
   const underlying = baseStreamFn ?? streamSimple;
   return (model, context, options) => {
     const codeModeSurfaceFromOptions =
-      (options as OSimpleStreamOptions | undefined)?.oCodeModeToolSurface === true;
+      (options as AurotroneSimpleStreamOptions | undefined)?.aurotroneCodeModeToolSurface === true;
     const codeModeVisibleToolNames = resolveCodeModeVisibleToolNames(context);
     const resolveNativeSearchActivation = () =>
       resolveCodexNativeSearchActivation({
@@ -506,8 +506,8 @@ export function createCodexNativeWebSearchWrapper(
       codeModeVisibleToolNames
     ) {
       const allowedHostedToolTypes =
-        (options as OSimpleStreamOptions | undefined)
-          ?.oCodeModeAllowedHostedToolTypes ?? new Set<string>();
+        (options as AurotroneSimpleStreamOptions | undefined)
+          ?.aurotroneCodeModeAllowedHostedToolTypes ?? new Set<string>();
       const activation =
         params.nativeWebSearchAllowedByToolPolicy === false
           ? undefined
@@ -559,10 +559,10 @@ export function createCodexNativeWebSearchWrapper(
               });
             }
           : undefined);
-      const codeModeOptions: OSimpleStreamOptions = {
+      const codeModeOptions: AurotroneSimpleStreamOptions = {
         ...options,
-        oCodeModeToolSurface: true,
-        oCodeModeAllowedHostedToolTypes: allowedHostedToolTypes,
+        aurotroneCodeModeToolSurface: true,
+        aurotroneCodeModeAllowedHostedToolTypes: allowedHostedToolTypes,
         onPayload: markModelPayloadObserver(
           wrapProviderPayloadHook(
             (payload) => originalOnPayload?.(payload, model),

@@ -2,10 +2,10 @@ import { afterEach, expect, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createSessionLifecyclePublisher } from "./server-chat-lifecycle-publication.js";
 import { createGatewayConnectionState } from "./server-connection-state.js";
 import {
@@ -29,7 +29,7 @@ import { seedAttachedPlacementEnvironment } from "./worker-environments/placemen
 afterEach(() => vi.restoreAllMocks());
 
 it("publishes cold archived ancestor placement and moves only to authorized child-event recipients", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const now = 1_000_000;
     vi.spyOn(Date, "now").mockReturnValue(now);
     const profiles = [
@@ -63,7 +63,7 @@ it("publishes cold archived ancestor placement and moves only to authorized chil
         },
       );
     }
-    const database = openOStateDatabase();
+    const database = openAurotroneStateDatabase();
     const placements = createWorkerSessionPlacementStore({ database, now: () => now - 50 });
     const dispatch = (sessionId: string) =>
       placements.startDispatch({

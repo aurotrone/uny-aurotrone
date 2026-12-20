@@ -5,8 +5,8 @@ import {
   addSessionMember,
   removeSessionMember,
 } from "../config/sessions/session-sharing-store.native.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createGatewayBroadcaster } from "./server-broadcast.js";
 import { createBroadcastPeer } from "./server-broadcast.test-support.js";
 import {
@@ -27,12 +27,12 @@ import {
   sharingPolicyClient as client,
 } from "./session-sharing.test-utils.js";
 
-afterEach(() => closeOAgentDatabasesForTest());
+afterEach(() => closeAurotroneAgentDatabasesForTest());
 
 it.each([["operator.read", "operator.write"], ["operator.sessions.write"]])(
   "requires a current invitation for foreign session events with scopes %j",
   async (...scopes) => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const cfg = rolePolicyConfig();
       setRuntimeConfigSnapshot(cfg);
       const recipient = roleClient("invited", "event-guest");
@@ -77,7 +77,7 @@ it.each([["operator.read", "operator.write"], ["operator.sessions.write"]])(
 );
 
 it("filters event recipients by draft ownership, suggestion participation, and row existence", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = {};
     setRuntimeConfigSnapshot(cfg);
     const context = requestContext(cfg);
@@ -173,7 +173,7 @@ it("filters event recipients by draft ownership, suggestion participation, and r
 });
 
 it("checks prepared invited membership at final Gateway event delivery after revocation", async () => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = {};
     setRuntimeConfigSnapshot(cfg);
     const context = requestContext(cfg);

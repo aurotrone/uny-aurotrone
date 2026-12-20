@@ -8,23 +8,23 @@ import {
   type ExecApprovalsFile,
 } from "../plugin-sdk/exec-approvals-runtime.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { evaluateShellAllowlistWithAuthorization } from "./exec-approvals-allowlist.js";
 import { updateExecApprovals } from "./exec-approvals-store.js";
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     vi.unstubAllEnvs();
     cleanup();
   }),
 );
 
 beforeEach(async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-sdk-approval-compat-"));
-  openOStateDatabase();
+  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-sdk-approval-compat-"));
+  openAurotroneStateDatabase();
   await updateExecApprovals({
     update: {
       kind: "replace",
@@ -82,8 +82,8 @@ it.skipIf(process.platform === "win32")(
     await updateExecApprovals({
       update: { kind: "replace", file: { version: 1, agents: { main: { allowlist: [grant] } } } },
     });
-    await closeOStateDatabaseAsync();
-    openOStateDatabase();
+    await closeAurotroneStateDatabaseAsync();
+    openAurotroneStateDatabase();
     const saved = await loadExecApprovalsReadOnlyAsync();
     const allowlist = saved.agents?.main?.allowlist ?? [];
     expect(allowlist).toMatchObject([grant]);

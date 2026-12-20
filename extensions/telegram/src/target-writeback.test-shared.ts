@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { maybePersistResolvedTelegramTarget } from "./target-writeback.js";
 
@@ -60,9 +60,9 @@ const scopedTargetWritebackCases = [
   },
 ] as const;
 
-vi.mock("o/plugin-sdk/config-mutation", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/config-mutation")>(
-    "o/plugin-sdk/config-mutation",
+vi.mock("aurotrone/plugin-sdk/config-mutation", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/config-mutation")>(
+    "aurotrone/plugin-sdk/config-mutation",
   );
   return {
     ...actual,
@@ -72,9 +72,9 @@ vi.mock("o/plugin-sdk/config-mutation", async () => {
   };
 });
 
-vi.mock("o/plugin-sdk/cron-store-runtime", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/cron-store-runtime")>(
-    "o/plugin-sdk/cron-store-runtime",
+vi.mock("aurotrone/plugin-sdk/cron-store-runtime", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/cron-store-runtime")>(
+    "aurotrone/plugin-sdk/cron-store-runtime",
   );
   return {
     ...actual,
@@ -116,7 +116,7 @@ export function installMaybePersistResolvedTelegramTargetTests() {
 
     it("skips writeback when target is already numeric", async () => {
       await maybePersistResolvedTelegramTarget({
-        cfg: {} as OConfig,
+        cfg: {} as AurotroneConfig,
         rawTarget: "-100123",
         resolvedChatId: "-100123",
         gatewayClientScopes: ["operator.admin"],
@@ -130,7 +130,7 @@ export function installMaybePersistResolvedTelegramTargetTests() {
       await maybePersistResolvedTelegramTarget({
         cfg: {
           cron: { store: "/tmp/cron/jobs.json" },
-        } as OConfig,
+        } as AurotroneConfig,
         rawTarget: "t.me/mychannel",
         resolvedChatId: "-100123",
         gatewayClientScopes: ["operator.write"],
@@ -146,7 +146,7 @@ export function installMaybePersistResolvedTelegramTargetTests() {
       await maybePersistResolvedTelegramTarget({
         cfg: {
           cron: { store: "/tmp/cron/jobs.json" },
-        } as OConfig,
+        } as AurotroneConfig,
         rawTarget: "t.me/mychannel",
         resolvedChatId: "-100123",
         gatewayClientScopes: ["operator.write"],
@@ -163,7 +163,7 @@ export function installMaybePersistResolvedTelegramTargetTests() {
       await maybePersistResolvedTelegramTarget({
         cfg: {
           cron: { store: "/tmp/cron/jobs.json" },
-        } as OConfig,
+        } as AurotroneConfig,
         rawTarget: "t.me/mychannel",
         resolvedChatId: "-100123",
         gatewayClientScopes: [],
@@ -179,7 +179,7 @@ export function installMaybePersistResolvedTelegramTargetTests() {
       await maybePersistResolvedTelegramTarget({
         cfg: {
           cron: { store: "/tmp/cron/jobs.json" },
-        } as OConfig,
+        } as AurotroneConfig,
         rawTarget: "t.me/mychannel",
         resolvedChatId: "-100123",
         gatewayClientScopes: undefined,
@@ -212,7 +212,7 @@ export function installMaybePersistResolvedTelegramTargetTests() {
       await maybePersistResolvedTelegramTarget({
         cfg: {
           cron: { store: "/tmp/cron/jobs.json" },
-        } as OConfig,
+        } as AurotroneConfig,
         rawTarget: "t.me/mychannel",
         resolvedChatId: "-100123",
         gatewayClientScopes: ["operator.admin"],
@@ -251,7 +251,7 @@ export function installMaybePersistResolvedTelegramTargetTests() {
       await maybePersistResolvedTelegramTarget({
         cfg: {
           cron: { store: "/tmp/cron/jobs.json" },
-        } as OConfig,
+        } as AurotroneConfig,
         rawTarget: "t.me/mychannel",
         resolvedChatId: "-100123",
         gatewayClientScopes: undefined,
@@ -303,7 +303,7 @@ export function installMaybePersistResolvedTelegramTargetTests() {
         });
 
         await maybePersistResolvedTelegramTarget({
-          cfg: {} as OConfig,
+          cfg: {} as AurotroneConfig,
           rawTarget: testCase.rawTarget,
           resolvedChatId: "-100123",
           gatewayClientScopes: undefined,
@@ -341,7 +341,7 @@ export function installMaybePersistResolvedTelegramTargetTests() {
       });
 
       await maybePersistResolvedTelegramTarget({
-        cfg: {} as OConfig,
+        cfg: {} as AurotroneConfig,
         rawTarget: "@MyChannel",
         resolvedChatId: "-100123",
         gatewayClientScopes: undefined,

@@ -27,7 +27,7 @@ export const configCliMutationRejectionCases = [
   },
   {
     name: "allow-exec without dry-run",
-    args: ["--batch-file", "/nonexistent/o-config-batch.json", "--allow-exec"],
+    args: ["--batch-file", "/nonexistent/aurotrone-config-batch.json", "--allow-exec"],
     message: "config set mode error: --allow-exec requires --dry-run.",
   },
   {

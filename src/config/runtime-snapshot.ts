@@ -32,7 +32,7 @@ import {
   prepareRuntimeConfigValueFact,
   type RuntimeConfigValueFact,
 } from "./runtime-snapshot-value-fact.js";
-import type { ConfigFileSnapshot, OConfig } from "./types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "./types.js";
 
 export type RuntimeConfigSnapshotRefreshOptions = {
   includeAuthStoreRefs?: boolean;
@@ -40,7 +40,7 @@ export type RuntimeConfigSnapshotRefreshOptions = {
 };
 
 export type RuntimeConfigSnapshotRefreshParams = RuntimeConfigSnapshotRefreshOptions & {
-  sourceConfig: OConfig;
+  sourceConfig: AurotroneConfig;
   preflightResult?: unknown;
   assertCurrent?: () => void;
 };
@@ -96,8 +96,8 @@ export type RuntimeConfigSnapshotRefreshHandler = {
 export type RuntimeConfigWriteNotification = {
   configPath: string;
   snapshot: ConfigFileSnapshot;
-  sourceConfig: OConfig;
-  runtimeConfig: OConfig;
+  sourceConfig: AurotroneConfig;
+  runtimeConfig: AurotroneConfig;
   persistedHash: string;
   revision: number;
   fingerprint: string;
@@ -109,11 +109,11 @@ export type RuntimeConfigWriteNotification = {
 };
 
 export type RuntimeConfigWritePreparedCandidate = {
-  runtimeConfig: OConfig;
-  compareConfig: OConfig;
+  runtimeConfig: AurotroneConfig;
+  compareConfig: AurotroneConfig;
   runtimeEnv?: PreparedConfigRuntimeEnv;
-  reapplyRuntimeOverlays?: (config: OConfig) => OConfig;
-  reapplyCompareOverlays?: (config: OConfig) => OConfig;
+  reapplyRuntimeOverlays?: (config: AurotroneConfig) => AurotroneConfig;
+  reapplyCompareOverlays?: (config: AurotroneConfig) => AurotroneConfig;
 };
 
 export type RuntimeConfigSnapshotMetadata = {
@@ -122,9 +122,9 @@ export type RuntimeConfigSnapshotMetadata = {
   sourceFingerprint: string | null;
 };
 
-let runtimeConfigSnapshot: OConfig | null = null;
-let runtimeConfigCapturedSnapshot: OConfig | null = null;
-let runtimeConfigSourceSnapshot: OConfig | null = null;
+let runtimeConfigSnapshot: AurotroneConfig | null = null;
+let runtimeConfigCapturedSnapshot: AurotroneConfig | null = null;
+let runtimeConfigSourceSnapshot: AurotroneConfig | null = null;
 let runtimeConfigSnapshotMetadata: RuntimeConfigSnapshotMetadata | null = null;
 let runtimeModelConfigCacheKey: string | null = null;
 let runtimeConfigValueFact: RuntimeConfigValueFact | null = null;
@@ -133,7 +133,7 @@ let runtimeConfigAppliedHash: string | null = null;
 let runtimeConfigSnapshotRevision = 0;
 let runtimeConfigSnapshotRefreshHandler: RuntimeConfigSnapshotRefreshHandler | null = null;
 type ManagedRuntimeConfigWritePreflight = (
-  sourceConfig: OConfig,
+  sourceConfig: AurotroneConfig,
   refreshOptions?: RuntimeConfigSnapshotRefreshOptions,
   baseSnapshot?: ConfigFileSnapshot,
 ) => MaybePromise<RuntimeConfigWritePreparedCandidate>;
@@ -153,15 +153,15 @@ const runtimeConfigSnapshotPreparers = new Map<
 export { hashRuntimeConfigValue } from "./runtime-snapshot-value-fact.js";
 
 export function setRuntimeConfigSnapshot(
-  config: OConfig,
-  sourceConfig?: OConfig,
+  config: AurotroneConfig,
+  sourceConfig?: AurotroneConfig,
 ): void {
   preparePublishedRuntimeConfigSnapshot(config, sourceConfig, false);
 }
 
 function preparePublishedRuntimeConfigSnapshot(
-  inputConfig: OConfig,
-  sourceConfig: OConfig | undefined,
+  inputConfig: AurotroneConfig,
+  sourceConfig: AurotroneConfig | undefined,
   valuesUnchanged: boolean,
 ): void {
   const config = getRuntimeConfigCapture(inputConfig)
@@ -176,8 +176,8 @@ function preparePublishedRuntimeConfigSnapshot(
 }
 
 function publishRuntimeConfigSnapshot(
-  config: OConfig,
-  sourceConfig?: OConfig,
+  config: AurotroneConfig,
+  sourceConfig?: AurotroneConfig,
   valuesUnchanged = false,
 ): void {
   const configFact = prepareRuntimeConfigValueFact(config, runtimeConfigValueFact);
@@ -258,10 +258,10 @@ function publishRuntimeConfigSnapshot(
 }
 
 export function registerRuntimeConfigSnapshotPreparer(
-  prepare: (config: OConfig) => void,
+  prepare: (config: AurotroneConfig) => void,
   options?: {
     prepareAsync: (
-      config: OConfig,
+      config: AurotroneConfig,
       context: RuntimeConfigSnapshotPreparationContext,
     ) => Promise<() => void>;
   },
@@ -276,10 +276,10 @@ export function registerRuntimeConfigSnapshotPreparer(
 }
 
 async function prepareRuntimeConfigSnapshot(
-  inputConfig: OConfig,
+  inputConfig: AurotroneConfig,
   context: RuntimeConfigSnapshotPreparationContext = {},
   assertCurrent?: () => void,
-  sourceConfig?: OConfig,
+  sourceConfig?: AurotroneConfig,
 ): Promise<() => void> {
   const config = getRuntimeConfigCapture(inputConfig)
     ? cloneConfigWithResolutionFacts(inputConfig)
@@ -309,8 +309,8 @@ async function prepareRuntimeConfigSnapshot(
 }
 
 export async function setAppliedRuntimeConfigSnapshot(
-  config: OConfig,
-  sourceConfig: OConfig,
+  config: AurotroneConfig,
+  sourceConfig: AurotroneConfig,
 ): Promise<void> {
   const publish = await prepareRuntimeConfigSnapshot(config, {}, undefined, sourceConfig);
   publish();
@@ -319,7 +319,7 @@ export async function setAppliedRuntimeConfigSnapshot(
 
 export function setRuntimeConfigSourceSnapshotIfCurrent(params: {
   expectedRevision: number;
-  sourceConfig: OConfig;
+  sourceConfig: AurotroneConfig;
 }): boolean {
   if (
     !runtimeConfigSnapshot ||
@@ -359,7 +359,7 @@ export function clearRuntimeConfigSnapshot(): void {
   resetConfigRuntimeState({ preserveConfigEnv: true });
 }
 
-export function getRuntimeConfigSnapshot(options?: { capture?: boolean }): OConfig | null {
+export function getRuntimeConfigSnapshot(options?: { capture?: boolean }): AurotroneConfig | null {
   if (options?.capture && runtimeConfigSnapshot) {
     return (runtimeConfigCapturedSnapshot ??= captureRuntimeConfigWithSource(
       runtimeConfigSnapshot,
@@ -369,7 +369,7 @@ export function getRuntimeConfigSnapshot(options?: { capture?: boolean }): OConf
   return runtimeConfigSnapshot;
 }
 
-export function readRuntimeConfig(): OConfig {
+export function readRuntimeConfig(): AurotroneConfig {
   const config = getRuntimeConfigSnapshot();
   if (!config) {
     throw new Error(
@@ -379,7 +379,7 @@ export function readRuntimeConfig(): OConfig {
   return config;
 }
 
-export function getRuntimeConfigSourceSnapshot(): OConfig | null {
+export function getRuntimeConfigSourceSnapshot(): AurotroneConfig | null {
   return runtimeConfigSourceSnapshot;
 }
 
@@ -395,7 +395,7 @@ export function setRuntimeConfigAppliedHash(hash: string | null): void {
   runtimeConfigAppliedHash = hash;
 }
 
-export function resolveRuntimeConfigCacheKey(config: OConfig): string {
+export function resolveRuntimeConfigCacheKey(config: AurotroneConfig): string {
   const metadata = runtimeConfigSnapshotMetadata;
   if (metadata && config === runtimeConfigSnapshot) {
     return `runtime:${metadata.revision}:${metadata.fingerprint}`;
@@ -403,7 +403,7 @@ export function resolveRuntimeConfigCacheKey(config: OConfig): string {
   return `config:${hashRuntimeConfigValue(config)}`;
 }
 
-export function resolveRuntimeModelConfigCacheKey(config: OConfig): string {
+export function resolveRuntimeModelConfigCacheKey(config: AurotroneConfig): string {
   if (config === runtimeConfigSnapshot && runtimeModelConfigCacheKey !== null) {
     return runtimeModelConfigCacheKey;
   }
@@ -411,10 +411,10 @@ export function resolveRuntimeModelConfigCacheKey(config: OConfig): string {
 }
 
 export function selectApplicableRuntimeConfig(params: {
-  inputConfig?: OConfig;
-  runtimeConfig?: OConfig | null;
-  runtimeSourceConfig?: OConfig | null;
-}): OConfig | undefined {
+  inputConfig?: AurotroneConfig;
+  runtimeConfig?: AurotroneConfig | null;
+  runtimeSourceConfig?: AurotroneConfig | null;
+}): AurotroneConfig | undefined {
   const runtimeConfig = params.runtimeConfig ?? null;
   if (!runtimeConfig) {
     return params.inputConfig;
@@ -433,9 +433,9 @@ export function selectApplicableRuntimeConfig(params: {
   return inputConfig;
 }
 
-export function selectLiveRuntimeConfig(inputConfig: OConfig): OConfig;
-export function selectLiveRuntimeConfig(inputConfig?: OConfig): OConfig | undefined;
-export function selectLiveRuntimeConfig(inputConfig?: OConfig): OConfig | undefined {
+export function selectLiveRuntimeConfig(inputConfig: AurotroneConfig): AurotroneConfig;
+export function selectLiveRuntimeConfig(inputConfig?: AurotroneConfig): AurotroneConfig | undefined;
+export function selectLiveRuntimeConfig(inputConfig?: AurotroneConfig): AurotroneConfig | undefined {
   return selectApplicableRuntimeConfig({
     inputConfig,
     runtimeConfig: runtimeConfigSnapshot,
@@ -443,7 +443,7 @@ export function selectLiveRuntimeConfig(inputConfig?: OConfig): OConfig | undefi
   });
 }
 
-export function createRuntimeConfigReader(inputConfig: OConfig): () => OConfig {
+export function createRuntimeConfigReader(inputConfig: AurotroneConfig): () => AurotroneConfig {
   const captured = getRuntimeConfigCapture(inputConfig);
   const origin = captured?.origin ?? inputConfig;
   const followsRuntimeConfig =
@@ -491,7 +491,7 @@ export function registerManagedRuntimeConfigWriteOwner(
 
 export async function preflightManagedRuntimeConfigWrite(
   configPath: string,
-  sourceConfig: OConfig,
+  sourceConfig: AurotroneConfig,
   refreshOptions?: RuntimeConfigSnapshotRefreshOptions,
   baseSnapshot?: ConfigFileSnapshot,
 ): Promise<Map<symbol, RuntimeConfigWritePreparedCandidate>> {
@@ -524,7 +524,7 @@ export function notifyRuntimeConfigWriteListeners(event: RuntimeConfigWriteNotif
   notifyListeners(runtimeConfigWriteListeners, event);
 }
 
-export function loadPinnedRuntimeConfig(loadFresh: () => OConfig): OConfig {
+export function loadPinnedRuntimeConfig(loadFresh: () => AurotroneConfig): AurotroneConfig {
   if (runtimeConfigSnapshot) {
     return runtimeConfigSnapshot;
   }
@@ -534,7 +534,7 @@ export function loadPinnedRuntimeConfig(loadFresh: () => OConfig): OConfig {
 }
 
 type RuntimeConfigAsyncLoader = (assertCurrent: () => void) => Promise<{
-  config: OConfig;
+  config: AurotroneConfig;
   runtimeEnv?: PreparedConfigRuntimeEnv;
 }>;
 export function loadPinnedRuntimeConfigAsync(
@@ -544,12 +544,12 @@ export function loadPinnedRuntimeConfigAsync(
 export function loadPinnedRuntimeConfigAsync(
   loadFresh: RuntimeConfigAsyncLoader,
   options?: { assertCurrent?: () => void; capture?: false },
-): Promise<OConfig>;
+): Promise<AurotroneConfig>;
 export async function loadPinnedRuntimeConfigAsync(
   loadFresh: RuntimeConfigAsyncLoader,
   options: { assertCurrent?: () => void; capture?: boolean } = {},
-): Promise<OConfig | CapturedRuntimeConfigRead> {
-  const result = (config: OConfig) =>
+): Promise<AurotroneConfig | CapturedRuntimeConfigRead> {
+  const result = (config: AurotroneConfig) =>
     options.capture
       ? {
           config:
@@ -599,7 +599,7 @@ export async function loadPinnedRuntimeConfigAsync(
 }
 
 export async function preflightRuntimeSnapshotWrite(params: {
-  nextSourceConfig: OConfig;
+  nextSourceConfig: AurotroneConfig;
   refreshOptions?: RuntimeConfigSnapshotRefreshOptions;
   createRefreshError: (detail: string, cause: unknown) => Error;
   formatRefreshError: (error: unknown) => string;
@@ -626,7 +626,7 @@ export async function preflightRuntimeSnapshotWrite(params: {
 export async function finalizeRuntimeSnapshotWrite(
   params: Parameters<typeof preflightRuntimeSnapshotWrite>[0] & {
     hadBothSnapshots: boolean;
-    freshConfig: OConfig | RuntimeConfigAsyncLoader;
+    freshConfig: AurotroneConfig | RuntimeConfigAsyncLoader;
     notifyCommittedWrite: () => void;
     preflightResult?: unknown;
     deferRuntimeActivation?: boolean;

@@ -14,7 +14,7 @@ type GatewayFixtureOwner = {
   closing?: Promise<void>;
 };
 
-const registry = resolveGlobalSingleton(Symbol.for("o.gatewayFixtureLifetime"), () => ({
+const registry = resolveGlobalSingleton(Symbol.for("aurotrone.gatewayFixtureLifetime"), () => ({
   active: new Set<GatewayFixtureOwner>(),
   owners: new WeakMap<GatewayServer, GatewayFixtureOwner>(),
 }));

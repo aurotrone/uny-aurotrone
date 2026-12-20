@@ -1,7 +1,7 @@
 import fs, { type FileHandle } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { OPluginNodeHostCommandIo } from "o/plugin-sdk/node-host";
+import type { AurotronePluginNodeHostCommandIo } from "aurotrone/plugin-sdk/node-host";
 import { afterEach, beforeEach, vi } from "vitest";
 
 export function observeFileOpen(
@@ -27,7 +27,7 @@ export function duplexPeer() {
       listener = undefined;
     };
   });
-  const io: OPluginNodeHostCommandIo = {
+  const io: AurotronePluginNodeHostCommandIo = {
     signal: controller.signal,
     emitChunk: async () => {},
     onInput: () => {},

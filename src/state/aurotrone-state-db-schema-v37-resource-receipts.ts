@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { ensureColumn } from "./o-state-db-schema-helpers.js";
+import { ensureColumn } from "./aurotrone-state-db-schema-helpers.js";
 
 export const stateWorkerResourceReceiptMigration = {
   version: 37,

@@ -246,8 +246,8 @@ export function registerWorkerPromptTests({ setup, modelRef: MODEL_REF }: Worker
       expect(gateway.transcriptRequests.flatMap((request) => request.messages)[1]).toMatchObject({
         role: "custom",
         display: false,
-        customType: "o.runtime-context",
-        details: { source: "o-runtime-context", runtimeContextCarrier: true },
+        customType: "aurotrone.runtime-context",
+        details: { source: "aurotrone-runtime-context", runtimeContextCarrier: true },
       });
       const lastTranscript = gateway.transcriptRequests.at(-1);
       expect(result).toMatchObject({

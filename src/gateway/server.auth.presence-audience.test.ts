@@ -141,7 +141,7 @@ describe("gateway presence audience", () => {
     const missingKey = "agent:main:presence-missing";
     const watchedKeys = [sharedKey, draftKey, incognitoKey, restrictedKey, missingKey].toSorted();
     const watcherInstanceId = `presence-watcher-${randomUUID()}`;
-    const identityDir = tempDirs.make("o-presence-identities-");
+    const identityDir = tempDirs.make("aurotrone-presence-identities-");
 
     await withGatewayServer(async ({ port }) => {
       for (const [sessionKey, profileId, visibility, incognito] of [
@@ -467,7 +467,7 @@ describe("gateway presence audience", () => {
               expect(watcherPeople?.[0]).toMatchObject({
                 activity: {
                   at: person.connectionLastActivityAt,
-                  source: "o-interaction",
+                  source: "aurotrone-interaction",
                 },
                 deviceCount: 1,
                 devices: [

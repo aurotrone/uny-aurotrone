@@ -1,4 +1,4 @@
-import type { WorkerTaskControl } from "o/plugin-sdk/worker-task-server";
+import type { WorkerTaskControl } from "aurotrone/plugin-sdk/worker-task-server";
 import { afterAll, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { createPdfFixture } from "./document-extractor.test-support.js";
 const { open, encodePng, page, pdf } = vi.hoisted(() => ({
@@ -7,8 +7,8 @@ const { open, encodePng, page, pdf } = vi.hoisted(() => ({
   page: { width: 5, height: 10, render: vi.fn(), text: vi.fn() },
   pdf: { pageCount: 2, page: vi.fn(), destroy: vi.fn() },
 }));
-vi.mock("@aurotrone/pdf", async (importOriginal) => ({
-  PdfError: (await importOriginal<typeof import("@aurotrone/pdf")>()).PdfError,
+vi.mock("auropdf", async (importOriginal) => ({
+  PdfError: (await importOriginal<typeof import("auropdf")>()).PdfError,
   createEngine: async () => ({ open }),
   encodePng,
 }));
@@ -33,7 +33,7 @@ const request = {
 const extract = (overrides = {}) => extractPdfContent({ ...request, ...overrides }, control);
 const rendered = { width: 5, height: 10, rgba: new Uint8Array(200) };
 afterAll(() => {
-  vi.doUnmock("@aurotrone/pdf");
+  vi.doUnmock("auropdf");
   vi.resetModules();
 });
 
@@ -75,7 +75,7 @@ it.each([
   { width: 100_000, height: 100_000, rotation: 0, maxPixels: 10_000, expected: [100, 100] },
 ])("bounds PNG $width", async (spec) => {
   const { width, height, rotation, maxPixels, expected } = spec;
-  const actual = await vi.importActual<typeof import("@aurotrone/pdf")>("@aurotrone/pdf");
+  const actual = await vi.importActual<typeof import("auropdf")>("auropdf");
   const engine = await actual.createEngine();
   onTestFinished(() => engine.destroy());
   const buffer = createPdfFixture([""], { width, height, rotation });
@@ -103,7 +103,7 @@ it.each(["render", "encode"])("propagates %s cancellation", async (stage) => {
   expect(pdf.destroy).toHaveBeenCalledOnce();
 });
 
-it("normalizes @aurotrone/pdf password errors", async () => {
+it("normalizes auropdf password errors", async () => {
   open.mockRejectedValueOnce(Object.assign(new Error("bad password"), { code: "password" }));
   await expect(extract({ password: "wrong" })).rejects.toThrow(
     "PDF requires a password or password is incorrect.",
@@ -152,7 +152,7 @@ it("reports nonfinite image budgets while preserving extracted text", async () =
 });
 
 it("surfaces image fallback failures for whitespace-only PDF text without a callback", async () => {
-  const { PdfBudgetError } = await vi.importActual<typeof import("@aurotrone/pdf")>("@aurotrone/pdf");
+  const { PdfBudgetError } = await vi.importActual<typeof import("auropdf")>("auropdf");
   const failure = new PdfBudgetError("renderPixels", 100);
   text.mockReturnValueOnce(" \t\n");
   render.mockImplementationOnce(() => {

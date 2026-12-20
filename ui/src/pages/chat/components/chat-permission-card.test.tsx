@@ -49,7 +49,7 @@ async function fixture(state: NodePermissionRequest["state"], ids = ["screenReco
     snapshot.capabilities.computerControlEnabled = false;
   }
   const post = vi.fn<(message: { type: string }) => Promise<unknown>>().mockResolvedValue(snapshot);
-  vi.stubGlobal("webkit", { messageHandlers: { oDeviceSettings: { postMessage: post } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneDeviceSettings: { postMessage: post } } });
   vi.stubGlobal("__AUROTRONE_NATIVE_DEVICE_SETTINGS__", snapshot);
   capability = createNativeDeviceSettingsCapability();
   // SAFETY: the leaf consumes only nativeDeviceSettings; no other application owner is used.
@@ -102,7 +102,7 @@ async function fixture(state: NodePermissionRequest["state"], ids = ["screenReco
 }
 
 it("keeps a multi-permission request blocked until both the toggle and OS grants are effective", async () => {
-  const f = await fixture("disabled-in-o", [
+  const f = await fixture("disabled-in-aurotrone", [
     "computerControl",
     "accessibility",
     "screenRecording",
@@ -136,7 +136,7 @@ it("keeps a multi-permission request blocked until both the toggle and OS grants
 });
 
 it("opens Settings for denied Location while its Aurotrone mode is off", async () => {
-  const f = await fixture("disabled-in-o", ["location"]);
+  const f = await fixture("disabled-in-aurotrone", ["location"]);
   f.snapshot.permissions.location.mode = "off";
   f.permissions(["location", "denied", "denied"]);
   await f.resolve("Open System Settings", ["location"], "denied");
@@ -150,7 +150,7 @@ it("opens Settings for denied Location while its Aurotrone mode is off", async (
 it.each([false, true])(
   "separates camera enumeration enablement from capture authorization (capture=%s)",
   async (capture) => {
-    const f = await fixture("disabled-in-o", [
+    const f = await fixture("disabled-in-aurotrone", [
       "cameraEnabled",
       ...(capture ? ["camera"] : []),
     ]);

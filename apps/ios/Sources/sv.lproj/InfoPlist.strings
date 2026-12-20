@@ -15,7 +15,7 @@
 /* Aurotrone source: "Aurotrone does not write to the Apple Health app. It uses read-only data to create summaries you request and send them through your Gateway to your configured AI provider." */
 "NSHealthUpdateUsageDescription" = "Aurotrone skriver inte till appen Apple Health. Den använder skrivskyddade data för att skapa sammanfattningar som du begär och skicka dem via din Gateway till din konfigurerade AI-leverantör.";
 /* Aurotrone source: "Aurotrone discovers and connects to your Aurotrone gateway on the local network." */
-"NSLocalNetworkUsageDescription" = "Aurotrone hittar och ansluter till din O-gateway på det lokala nätverket.";
+"NSLocalNetworkUsageDescription" = "Aurotrone hittar och ansluter till din Aurotrone-gateway på det lokala nätverket.";
 /* Aurotrone source: "Aurotrone can share your location in the background when you enable Always. When your assistant uses your location, Aurotrone sends it through your paired Gateway to your configured AI provider." */
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Aurotrone kan dela din plats i bakgrunden när du aktiverar Always. När din assistent använder din plats skickar Aurotrone den via din parkopplade Gateway till din konfigurerade AI-leverantör.";
 /* Aurotrone source: "Aurotrone uses your location when you allow location sharing. When your assistant uses your location, Aurotrone sends it through your paired Gateway to your configured AI provider." */

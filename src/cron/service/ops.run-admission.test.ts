@@ -4,7 +4,7 @@ import {
   createDueIsolatedJob,
   setupCronRegressionFixtures,
 } from "../../../test/helpers/cron/service-regression-fixtures.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { loadCronStore } from "../store.js";
 import { cronStoreKey } from "../store/key.js";
 import { loadCronStoreFromDatabase } from "../store/load.kernel.js";
@@ -137,7 +137,7 @@ describe("cron service run admission", () => {
       expect(targetCalls()).toMatchObject(
         mutation === "payload-edited" ? [[{ message: "replacement generation" }]] : [],
       );
-      const receipt = openOStateDatabase()
+      const receipt = openAurotroneStateDatabase()
         .db.prepare("SELECT status FROM cron_run_receipts WHERE receipt_id = ?")
         .get(staleReceipt.receiptId) as { status: string } | undefined;
       expect(receipt?.status).toBe(mutation === "payload-edited" ? "ok" : "skipped");
@@ -208,7 +208,7 @@ describe("cron service run admission", () => {
           return;
         }
         edited = true;
-        const db = openOStateDatabase().db;
+        const db = openAurotroneStateDatabase().db;
         persistedStatusAtEvent = loadCronStoreFromDatabase(db, storeKey).store.jobs.find(
           (entry) => entry.id === job.id,
         )?.state.lastRunStatus;

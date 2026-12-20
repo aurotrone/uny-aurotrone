@@ -1,4 +1,4 @@
-import { normalizeLegacyDmAliases } from "o/plugin-sdk/channel-config-helpers";
+import { normalizeLegacyDmAliases } from "aurotrone/plugin-sdk/channel-config-helpers";
 import {
   buildChannelAllowBotsSchema,
   buildChannelConfigSchema,
@@ -13,13 +13,13 @@ import {
   ProviderCommandsSchema,
   refineChannelDmPolicy,
   TtsConfigSchema,
-} from "o/plugin-sdk/channel-config-schema";
-import { asObjectRecord } from "o/plugin-sdk/runtime-doctor-migrations";
+} from "aurotrone/plugin-sdk/channel-config-schema";
+import { asObjectRecord } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import {
   buildSecretInputSchema,
   registerSensitiveConfigSchema,
-} from "o/plugin-sdk/secret-input";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/secret-input";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 import { discordChannelConfigUiHints } from "./config-ui-hints.js";
 

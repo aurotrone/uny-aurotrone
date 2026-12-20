@@ -1,5 +1,5 @@
-import { buildApprovalResolutionRef } from "o/plugin-sdk/approval-reference-runtime";
-import type { MessagePresentationAction } from "o/plugin-sdk/interactive-runtime";
+import { buildApprovalResolutionRef } from "aurotrone/plugin-sdk/approval-reference-runtime";
+import type { MessagePresentationAction } from "aurotrone/plugin-sdk/interactive-runtime";
 
 export const TELEGRAM_CALLBACK_DATA_MAX_BYTES = 64;
 const TELEGRAM_APPROVAL_CALLBACK_PREFIX = "tga1:";

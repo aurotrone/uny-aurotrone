@@ -8,24 +8,24 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../test/helpers/sqlite-statement-execution-counter.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { clearODatabaseQuarantine } from "../state/o-quarantine-store.js";
-import { seedODatabaseQuarantine } from "../state/o-quarantine-store.test-support.js";
+import { clearAurotroneDatabaseQuarantine } from "../state/aurotrone-quarantine-store.js";
+import { seedAurotroneDatabaseQuarantine } from "../state/aurotrone-quarantine-store.test-support.js";
 import {
-  closeOStateDatabaseByPath,
-  AurotroneStateDatabaseCache,
-  recordOStateDatabaseOpenFailure,
-} from "../state/o-state-db-cache.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import { admitStateSchemaFacts } from "../state/o-state-db-schema-version.js";
+  closeAurotroneStateDatabaseByPath,
+  openAuroStateDatabaseCache,
+  recordAurotroneStateDatabaseOpenFailure,
+} from "../state/aurotrone-state-db-cache.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import { admitStateSchemaFacts } from "../state/aurotrone-state-db-schema-version.js";
 import {
-  isOStateDatabaseOpen,
-  openOStateDatabase,
-  clearOStateDatabaseOpenFailure,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { claimOStateOwnership } from "../state/o-state-ownership-operations.js";
+  isAurotroneStateDatabaseOpen,
+  openAurotroneStateDatabase,
+  clearAurotroneStateDatabaseOpenFailure,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { claimAurotroneStateOwnership } from "../state/aurotrone-state-ownership-operations.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { keyedStore, keyedStores, useState } from "./plugin-state-fixtures.test-support.js";
 import {
   runWriteTransaction,
@@ -97,7 +97,7 @@ function maintenance(namespace: string) {
 describe("plugin-state-store", () => {
   const testState = useState("plugin-state-store");
   beforeAll(() => {
-    rmSync(dirname(resolveOStateSqlitePath()), { recursive: true, force: true });
+    rmSync(dirname(resolveAurotroneStateSqlitePath()), { recursive: true, force: true });
   });
 
   const expectPluginStateStoreError = (
@@ -114,7 +114,7 @@ describe("plugin-state-store", () => {
     );
     await store.register("interaction:1", value);
     if (process.platform !== "win32") {
-      const databasePath = resolveOStateSqlitePath();
+      const databasePath = resolveAurotroneStateSqlitePath();
       expect(statSync(dirname(databasePath)).mode & 0o777).toBe(0o700);
       expect(statSync(databasePath).mode & 0o777).toBe(0o600);
     }
@@ -281,11 +281,11 @@ describe("plugin-state-store", () => {
   });
 
   it("treats a missing plugin-state database as empty without creating it", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "plugin-state-read-only-missing", applyEnv: false },
       async (state) => {
         const store = openAsyncStore({ env: state.env });
-        const databasePath = resolveOStateSqlitePath(state.env);
+        const databasePath = resolveAurotroneStateSqlitePath(state.env);
 
         expect(existsSync(databasePath)).toBe(false);
         await expect(store.lookup("k")).resolves.toBeUndefined();
@@ -306,7 +306,7 @@ describe("plugin-state-store", () => {
     async (scope) => {
       const store = openAsyncStore();
       await store.register("k", { ok: true });
-      const database = openOStateDatabase();
+      const database = openAurotroneStateDatabase();
       const directory = scope === "database" ? dirname(database.path) : testState().stateDir;
       chmodSync(directory, 0o000);
       try {
@@ -364,17 +364,17 @@ describe("plugin-state-store", () => {
         );
       }
       if (connection > 0) {
-        expect(isOStateDatabaseOpen()).toBe(false);
+        expect(isAurotroneStateDatabaseOpen()).toBe(false);
       }
       closePluginStateDatabase();
     }
-    expect(isOStateDatabaseOpen()).toBe(false);
+    expect(isAurotroneStateDatabaseOpen()).toBe(false);
   });
 
   it("bounds and validates every bulk key before reading, with one native query", async () => {
     const { sync, store } = stores<number>({ namespace: "bulk-bounds" });
     sync.register("key", 1);
-    const db = requireNativeSqliteDatabase(openOStateDatabase().db);
+    const db = requireNativeSqliteDatabase(openAurotroneStateDatabase().db);
     const reads = trackSqliteStatementExecutions(db, ["reads"], (sql) =>
       sql.startsWith("select ") && sql.includes('"plugin_state_entries"') ? "reads" : null,
     );
@@ -445,7 +445,7 @@ describe("plugin-state-store", () => {
       { key: "binding:c", value: { generation: 1 } },
       { key: "binding:d", value: { generation: 1 }, createdAt: -1 },
     ]);
-    const database = openOStateDatabase().db;
+    const database = openAurotroneStateDatabase().db;
     const replaceJson = database.prepare(
       "UPDATE plugin_state_entries SET value_json = ? WHERE plugin_id = ? AND namespace = ? AND entry_key = ?",
     );
@@ -511,8 +511,8 @@ describe("plugin-state-store.errors", () => {
   }
 
   it("preserves each caller's operation when a shared cold namespace load fails", async () => {
-    await withOTestState({ label: "plugin-state-load-failure" }, async () => {
-      const { db, path } = openOStateDatabase();
+    await withAurotroneTestState({ label: "plugin-state-load-failure" }, async () => {
+      const { db, path } = openAurotroneStateDatabase();
       db.exec("DROP TABLE plugin_state_entries");
       const store = openAsyncStore({ namespace: "load-failure" });
       const results = await Promise.allSettled([
@@ -540,11 +540,11 @@ describe("plugin-state-store.errors", () => {
   it.each(["decode", "sqlite-step"] as const)(
     "preserves %s failures and releases the listing cursor",
     async (failure) => {
-      await withOTestState({ label: "plugin-state-entry-cursor" }, async () => {
+      await withAurotroneTestState({ label: "plugin-state-entry-cursor" }, async () => {
         const store = syncStore({ namespace: "cursor" });
         store.register("a", 1);
         store.register("b", 2);
-        const { db, path } = openOStateDatabase();
+        const { db, path } = openAurotroneStateDatabase();
         db.prepare("UPDATE plugin_state_entries SET value_json = ? WHERE entry_key = ?").run(
           "invalid first JSON",
           "a",
@@ -590,13 +590,13 @@ describe("plugin-state-store.errors", () => {
   );
 
   it("reports the explicit path for corrupt reads and rolls back decoding mutations", async () => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "plugin-state-corrupt-env", applyEnv: false },
       async (state) => {
         const options = { namespace: "corrupt", maxEntries: 10, env: state.env };
         const { sync, store } = stores(options);
-        const database = openOStateDatabase({ env: state.env });
-        expect(database.path).not.toBe(resolveOStateSqlitePath());
+        const database = openAurotroneStateDatabase({ env: state.env });
+        expect(database.path).not.toBe(resolveAurotroneStateSqlitePath());
         database.db
           .prepare(
             "INSERT INTO plugin_state_entries (plugin_id, namespace, entry_key, value_json, created_at, expires_at) VALUES (?, ?, ?, ?, ?, NULL)",
@@ -635,7 +635,7 @@ describe("plugin-state-store.errors", () => {
         expect(update).not.toHaveBeenCalled();
         expect(predicate).not.toHaveBeenCalled();
         expect(
-          openOStateDatabase({ env: state.env })
+          openAurotroneStateDatabase({ env: state.env })
             .db.prepare("SELECT value_json FROM plugin_state_entries")
             .all(),
         ).toEqual([{ value_json: "invalid JSON" }]);
@@ -644,11 +644,11 @@ describe("plugin-state-store.errors", () => {
   });
 
   it("keeps warm ownership denials distinct from acquisition failures for the same path", async () => {
-    openOStateDatabase();
-    await withOTestState({ label: "plugin-state-ownership-errors" }, async () => {
+    openAurotroneStateDatabase();
+    await withAurotroneTestState({ label: "plugin-state-ownership-errors" }, async () => {
       const { sync, store } = stores({ namespace: "ownership" });
       await store.register("k", 1);
-      claimOStateOwnership("fixture-supervisor", {
+      claimAurotroneStateOwnership("fixture-supervisor", {
         env: { ...process.env, AUROTRONE_SUPERVISOR_MODE: "external" },
       });
       for (const code of ["PLUGIN_STATE_WRITE_FAILED", "PLUGIN_STATE_OPEN_FAILED"]) {
@@ -656,7 +656,7 @@ describe("plugin-state-store.errors", () => {
         await rejects(() => store.register("k", 2), { code, operation: "register" });
         await expect(store.lookup("k")).resolves.toBe(1);
         if (code === "PLUGIN_STATE_WRITE_FAILED") {
-          expect(closeOStateDatabaseByPath(resolveOStateSqlitePath())).toBe(true);
+          expect(closeAurotroneStateDatabaseByPath(resolveAurotroneStateSqlitePath())).toBe(true);
         }
       }
     });
@@ -665,18 +665,18 @@ describe("plugin-state-store.errors", () => {
   it("fails closed for process-local and persisted database quarantine", async () => {
     const store = openAsyncStore({ namespace: "quarantine" });
     await store.register("k", true);
-    const path = resolveOStateSqlitePath();
+    const path = resolveAurotroneStateSqlitePath();
     closePluginStateDatabase();
     const expected = {
       code: "PLUGIN_STATE_OPEN_FAILED",
       path,
       message: "Failed to open the plugin state database.",
     };
-    recordOStateDatabaseOpenFailure(path, new Error("latched failure"));
+    recordAurotroneStateDatabaseOpenFailure(path, new Error("latched failure"));
     await rejects(() => store.lookup("k"), expected);
     await rejects(() => store.count(), { ...expected, operation: "count" });
-    clearOStateDatabaseOpenFailure(path);
-    seedODatabaseQuarantine({
+    clearAurotroneStateDatabaseOpenFailure(path);
+    seedAurotroneDatabaseQuarantine({
       env: testState().env,
       kind: "state",
       path,
@@ -686,7 +686,7 @@ describe("plugin-state-store.errors", () => {
     try {
       admitStateSchemaFacts(inspected, path);
       expect(() =>
-        AurotroneStateDatabaseCache.assertOStateDatabaseFreshOpenAllowedAtPath(
+        openAuroStateDatabaseCache.assertAurotroneStateDatabaseFreshOpenAllowedAtPath(
           path,
           testState().env,
         ),
@@ -705,19 +705,19 @@ describe("plugin-state-store.errors", () => {
       }
     } finally {
       inspected.close();
-      clearOStateDatabaseOpenFailure(path);
-      expect(clearODatabaseQuarantine(path, { env: testState().env })).toBe(true);
+      clearAurotroneStateDatabaseOpenFailure(path);
+      expect(clearAurotroneDatabaseQuarantine(path, { env: testState().env })).toBe(true);
     }
   });
 
   it("reports the explicit readonly path when acquisition fails before the operation", async () => {
-    await withOTestState({ label: "plugin-state-explicit-read-path" }, async (state) => {
+    await withAurotroneTestState({ label: "plugin-state-explicit-read-path" }, async (state) => {
       const explicitPath = join(state.stateDir, "explicit.sqlite");
       const database = new DatabaseSync(explicitPath);
       database.exec(`PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1}`);
       database.close();
       const read = vi.fn(() => undefined);
-      expect(explicitPath).not.toBe(resolveOStateSqlitePath(state.env));
+      expect(explicitPath).not.toBe(resolveAurotroneStateSqlitePath(state.env));
       throws(
         () =>
           withPluginStateDatabaseReadOnly("lookup", read, {
@@ -814,7 +814,7 @@ describe("plugin-state-store.retention", () => {
     );
     const store = open("evict", 3);
     const statements = trackSqliteStatementExecutions(
-      requireNativeSqliteDatabase(openOStateDatabase().db),
+      requireNativeSqliteDatabase(openAurotroneStateDatabase().db),
       ["delete"],
       (sql) => (sql.startsWith('delete from "plugin_state_entries"') ? "delete" : null),
     );
@@ -853,7 +853,7 @@ describe("plugin-state-store.retention", () => {
         entryOf("target", 42, mode === "native" ? 2_000 : expect.any(Number)),
       ]);
       expect(
-        openOStateDatabase()
+        openAurotroneStateDatabase()
           .db.prepare("SELECT count(*) AS count FROM plugin_state_entries WHERE expires_at <= ?")
           .get(2_000)?.count,
       ).toBe(1);

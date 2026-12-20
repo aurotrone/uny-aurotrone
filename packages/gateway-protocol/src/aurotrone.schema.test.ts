@@ -1,6 +1,6 @@
 import { Compile } from "typebox/compile";
 import { describe, expect, it } from "vitest";
-import { SystemAgentChatResultSchema } from "./schema/o.js";
+import { SystemAgentChatResultSchema } from "./schema/aurotrone.js";
 import type { WizardStep } from "./schema/wizard.js";
 
 describe("SystemAgentChatResultSchema", () => {
@@ -8,7 +8,7 @@ describe("SystemAgentChatResultSchema", () => {
   const base = { sessionId: "chat-1", reply: "Bot token", action: "none" };
   const steps: Array<Omit<WizardStep, "id" | "message">> = [
     { type: "text", placeholder: "123:abc", sensitive: true },
-    { type: "text", initialValue: "o-bot" },
+    { type: "text", initialValue: "aurotrone-bot" },
     {
       type: "select",
       options: [

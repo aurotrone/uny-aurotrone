@@ -2,16 +2,16 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { MediaUnderstandingProvider } from "o/plugin-sdk/media-understanding";
-import type { ProviderAuthContext } from "o/plugin-sdk/plugin-entry";
+import type { MediaUnderstandingProvider } from "aurotrone/plugin-sdk/media-understanding";
+import type { ProviderAuthContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createCapturedPluginRegistration,
   createRuntimeEnv,
   createTestWizardPrompter,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { applyProviderAuthConfigPatch } from "o/plugin-sdk/provider-auth";
-import type { ProviderPlugin } from "o/plugin-sdk/provider-model-shared";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { applyProviderAuthConfigPatch } from "aurotrone/plugin-sdk/provider-auth";
+import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -34,8 +34,8 @@ vi.mock("./llama-server-install.js", async (original) => ({
   ...(await original<typeof import("./llama-server-install.js")>()),
   ensureLlamaServerInstalled: mocks.install,
 }));
-vi.mock("o/plugin-sdk/media-understanding", async (original) => ({
-  ...(await original<typeof import("o/plugin-sdk/media-understanding")>()),
+vi.mock("aurotrone/plugin-sdk/media-understanding", async (original) => ({
+  ...(await original<typeof import("aurotrone/plugin-sdk/media-understanding")>()),
   describeImagesWithModelPayloadTransform: mocks.inference,
 }));
 import { normalizeCompatibilityConfig } from "../doctor-contract-api.js";

@@ -1,58 +1,58 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 
 /// Shared RPC application layer. Platform adapters retain route acquisition,
 /// dispatch fencing, event subscriptions, and their session-target policy.
-public protocol OChatGatewayTransport: OChatTransport {
+public protocol AurotroneChatGatewayTransport: AurotroneChatTransport {
     var chatGatewayAgentID: String? { get }
-    func sessionTarget(for sessionKey: String, overrideAgentID: String?) -> OChatSessionTarget
-    func requestChatGateway(_ request: OChatGatewayRequest) async throws -> Data
-    func requestChatSessionAction(_ request: OChatGatewayRequest) async throws -> Data
+    func sessionTarget(for sessionKey: String, overrideAgentID: String?) -> AurotroneChatSessionTarget
+    func requestChatGateway(_ request: AurotroneChatGatewayRequest) async throws -> Data
+    func requestChatSessionAction(_ request: AurotroneChatGatewayRequest) async throws -> Data
 }
 
-extension OChatGatewayTransport {
+extension AurotroneChatGatewayTransport {
     public var supportsSlashCommandCatalog: Bool {
         true
     }
 
     public func reactionsRouteLease(
         routeID: UUID,
-        access: OChatReactionAccess,
+        access: AurotroneChatReactionAccess,
         isCurrent: @escaping @Sendable () async -> Bool,
-        request: @escaping @Sendable (OChatGatewayRequest) async throws -> Data)
-        -> OChatReactionsRouteLease
+        request: @escaping @Sendable (AurotroneChatGatewayRequest) async throws -> Data)
+        -> AurotroneChatReactionsRouteLease
     {
-        OChatReactionsRouteLease(
+        AurotroneChatReactionsRouteLease(
             routeID: routeID,
             access: access,
             isCurrent: isCurrent,
             list: { sessionKey, agentID in
                 let target = self.sessionTarget(for: sessionKey, overrideAgentID: agentID)
-                let data = try await request(OChatGatewayRequests.reactionsList(
+                let data = try await request(AurotroneChatGatewayRequests.reactionsList(
                     sessionKey: target.sessionKey,
                     agentID: target.agentID))
-                return try OChatGatewayPayloadCodec.decodeReactionsList(data)
+                return try AurotroneChatGatewayPayloadCodec.decodeReactionsList(data)
             },
             set: { sessionKey, agentID, messageID, emoji, remove in
                 let target = self.sessionTarget(for: sessionKey, overrideAgentID: agentID)
-                let data = try await request(OChatGatewayRequests.reactionsSet(
+                let data = try await request(AurotroneChatGatewayRequests.reactionsSet(
                     sessionKey: target.sessionKey,
                     agentID: target.agentID,
                     messageID: messageID,
                     emoji: emoji,
                     remove: remove))
-                return try OChatGatewayPayloadCodec.decodeReactionsSet(data)
+                return try AurotroneChatGatewayPayloadCodec.decodeReactionsSet(data)
             })
     }
 
-    public func requestChatSessionAction(_ request: OChatGatewayRequest) async throws -> Data {
+    public func requestChatSessionAction(_ request: AurotroneChatGatewayRequest) async throws -> Data {
         try await self.requestChatGateway(request)
     }
 
     public func abortRun(sessionKey: String, runId: String) async throws {
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: nil)
-        let request = OChatGatewayRequests.abortRun(
+        let request = AurotroneChatGatewayRequests.abortRun(
             sessionKey: target.sessionKey,
             agentID: target.agentID,
             runID: runId)
@@ -61,7 +61,7 @@ extension OChatGatewayTransport {
 
     public func deleteSession(key: String) async throws {
         let target = self.sessionTarget(for: key, overrideAgentID: nil)
-        let request = OChatGatewayRequests.deleteSession(
+        let request = AurotroneChatGatewayRequests.deleteSession(
             sessionKey: target.sessionKey,
             agentID: target.agentID)
         _ = try await self.requestChatGateway(request)
@@ -69,7 +69,7 @@ extension OChatGatewayTransport {
 
     public func setActiveSessionKey(_ sessionKey: String) async throws {
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: nil)
-        let request = OChatGatewayRequests.subscribeSessionMessages(
+        let request = AurotroneChatGatewayRequests.subscribeSessionMessages(
             sessionKey: target.sessionKey,
             agentID: target.agentID)
         _ = try await self.requestChatGateway(request)
@@ -77,41 +77,41 @@ extension OChatGatewayTransport {
 
     public func resetSession(sessionKey: String) async throws {
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: nil)
-        let request = OChatGatewayRequests.resetSession(
+        let request = AurotroneChatGatewayRequests.resetSession(
             sessionKey: target.sessionKey,
             agentID: target.agentID)
         _ = try await self.requestChatGateway(request)
     }
 
-    public func requestFullMessage(sessionKey: String, messageID: String) async throws -> OChatMessage? {
+    public func requestFullMessage(sessionKey: String, messageID: String) async throws -> AurotroneChatMessage? {
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: nil)
-        let data = try await self.requestChatGateway(OChatGatewayRequests.fullMessage(
+        let data = try await self.requestChatGateway(AurotroneChatGatewayRequests.fullMessage(
             sessionKey: target.sessionKey,
             agentID: target.agentID,
             messageID: messageID))
         let result = try JSONDecoder().decode(ChatMessageGetResult.self, from: data)
         guard result.ok, let encodedMessage = result.message else { return nil }
         return try JSONDecoder().decode(
-            OChatMessage.self,
+            AurotroneChatMessage.self,
             from: JSONEncoder().encode(encodedMessage))
     }
 
-    public func listCommands(sessionKey: String) async throws -> [OChatCommandChoice] {
-        let request = OChatGatewayRequests.commandsList(
+    public func listCommands(sessionKey: String) async throws -> [AurotroneChatCommandChoice] {
+        let request = AurotroneChatGatewayRequests.commandsList(
             sessionKey: sessionKey,
             fallbackAgentID: self.chatGatewayAgentID)
         let data = try await self.requestChatGateway(request)
         let decoded = try JSONDecoder().decode(CommandsListResult.self, from: data)
-        return decoded.commands.map(OChatGatewayPayloadCodec.commandChoice)
+        return decoded.commands.map(AurotroneChatGatewayPayloadCodec.commandChoice)
     }
 
     public func listQuestions() async throws -> [QuestionRecord] {
-        let data = try await self.requestChatGateway(OChatGatewayRequests.questionList())
+        let data = try await self.requestChatGateway(AurotroneChatGatewayRequests.questionList())
         return try JSONDecoder().decode(QuestionListResult.self, from: data).questions
     }
 
     public func getQuestion(id: String) async throws -> QuestionRecord {
-        let data = try await self.requestChatGateway(OChatGatewayRequests.questionGet(id: id))
+        let data = try await self.requestChatGateway(AurotroneChatGatewayRequests.questionGet(id: id))
         return try JSONDecoder().decode(QuestionGetResult.self, from: data).question
     }
 
@@ -120,16 +120,16 @@ extension OChatGatewayTransport {
         answers: [String: [String]],
         secretStoreAllowedHosts: [String]?) async throws -> QuestionAnswers
     {
-        let data = try await self.requestChatGateway(OChatGatewayRequests.resolveQuestion(
+        let data = try await self.requestChatGateway(AurotroneChatGatewayRequests.resolveQuestion(
             id: id,
             answers: answers,
             secretStoreAllowedHosts: secretStoreAllowedHosts))
-        return try OChatGatewayPayloadCodec.decodeQuestionAnswer(data)
+        return try AurotroneChatGatewayPayloadCodec.decodeQuestionAnswer(data)
     }
 
     public func cancelQuestion(id: String) async throws {
         _ = try await self.requestChatGateway(
-            OChatGatewayRequests.cancelQuestion(id: id))
+            AurotroneChatGatewayRequests.cancelQuestion(id: id))
     }
 
     public func setSessionThinking(sessionKey: String, thinkingLevel: String) async throws {
@@ -137,25 +137,25 @@ extension OChatGatewayTransport {
         _ = try await self.patchSessionSettings(
             sessionKey: target.sessionKey,
             agentID: target.agentID,
-            patch: OChatSessionSettingsPatch(thinkingLevel: .some(thinkingLevel)))
+            patch: AurotroneChatSessionSettingsPatch(thinkingLevel: .some(thinkingLevel)))
     }
 
     public func patchSessionModel(
         sessionKey: String,
         agentID: String?,
-        model: String?) async throws -> OChatModelPatchResult?
+        model: String?) async throws -> AurotroneChatModelPatchResult?
     {
         try await self.patchSessionSettings(
             sessionKey: sessionKey,
             agentID: agentID,
-            patch: OChatSessionSettingsPatch(model: .some(model)))
+            patch: AurotroneChatSessionSettingsPatch(model: .some(model)))
     }
 
     public func createSession(
         key: String,
         label: String?,
         parentSessionKey: String?,
-        worktree: Bool?) async throws -> OChatCreateSessionResponse
+        worktree: Bool?) async throws -> AurotroneChatCreateSessionResponse
     {
         try await self.createSession(
             key: key,
@@ -168,15 +168,15 @@ extension OChatGatewayTransport {
 
     public func rewindSession(
         sessionKey: String,
-        entryId: String) async throws -> OChatRewindResponse
+        entryId: String) async throws -> AurotroneChatRewindResponse
     {
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: nil)
-        let request = OChatGatewayRequests.rewindSession(
+        let request = AurotroneChatGatewayRequests.rewindSession(
             sessionKey: target.sessionKey,
             agentID: target.agentID,
             entryId: entryId)
         let data = try await self.requestChatSessionAction(request)
-        return try JSONDecoder().decode(OChatRewindResponse.self, from: data)
+        return try JSONDecoder().decode(AurotroneChatRewindResponse.self, from: data)
     }
 
     public func forkSession(parentKey: String) async throws -> String {
@@ -189,42 +189,42 @@ extension OChatGatewayTransport {
 
     public func forkSession(parentKey: String, fromLastCompleted: Bool, agentID: String?) async throws -> String {
         let target = self.sessionTarget(for: parentKey, overrideAgentID: agentID)
-        let request = OChatGatewayRequests.forkSession(
+        let request = AurotroneChatGatewayRequests.forkSession(
             parentSessionKey: target.sessionKey,
             agentID: target.agentID,
             fromLastCompleted: fromLastCompleted)
         let data = try await self.requestChatSessionAction(request)
-        return try JSONDecoder().decode(OChatCreateSessionResponse.self, from: data).key
+        return try JSONDecoder().decode(AurotroneChatCreateSessionResponse.self, from: data).key
     }
 
     public func forkSessionAtMessage(
         sessionKey: String,
-        entryId: String) async throws -> OChatForkAtMessageResponse
+        entryId: String) async throws -> AurotroneChatForkAtMessageResponse
     {
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: nil)
-        let request = OChatGatewayRequests.forkAtMessage(
+        let request = AurotroneChatGatewayRequests.forkAtMessage(
             sessionKey: target.sessionKey,
             agentID: target.agentID,
             entryId: entryId)
         let data = try await self.requestChatSessionAction(request)
-        return try JSONDecoder().decode(OChatForkAtMessageResponse.self, from: data)
+        return try JSONDecoder().decode(AurotroneChatForkAtMessageResponse.self, from: data)
     }
 
     public func listSessionBranches(
         sessionKey: String,
-        agentID: String?) async throws -> OChatSessionBranchesResponse
+        agentID: String?) async throws -> AurotroneChatSessionBranchesResponse
     {
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: agentID)
-        let request = OChatGatewayRequests.listSessionBranches(
+        let request = AurotroneChatGatewayRequests.listSessionBranches(
             sessionKey: target.sessionKey,
             agentID: target.agentID)
         let data = try await self.requestChatSessionAction(request)
-        return try JSONDecoder().decode(OChatSessionBranchesResponse.self, from: data)
+        return try JSONDecoder().decode(AurotroneChatSessionBranchesResponse.self, from: data)
     }
 
     public func switchSessionBranch(sessionKey: String, agentID: String?, leafEntryId: String) async throws {
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: nil)
-        let request = OChatGatewayRequests.switchSessionBranch(
+        let request = AurotroneChatGatewayRequests.switchSessionBranch(
             sessionKey: target.sessionKey,
             agentID: agentID ?? target.agentID,
             leafEntryId: leafEntryId)

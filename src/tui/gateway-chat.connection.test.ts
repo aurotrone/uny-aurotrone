@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 const TLS_FINGERPRINT = "ab".repeat(32);
 const loadConfig = vi.hoisted(() => vi.fn());
@@ -40,11 +40,11 @@ const expectConnection = async (
   expected: Partial<InstanceType<typeof GatewayChatClient>["connection"]>,
 ) => expect(await connect(opts)).toMatchObject(expected);
 
-function setGateway(gateway: OConfig["gateway"]) {
+function setGateway(gateway: AurotroneConfig["gateway"]) {
   loadConfig.mockReturnValue({ gateway });
 }
 
-function remote(url: string, options: NonNullable<OConfig["gateway"]>["remote"] = {}) {
+function remote(url: string, options: NonNullable<AurotroneConfig["gateway"]>["remote"] = {}) {
   return { mode: "remote" as const, remote: { url, ...options } };
 }
 

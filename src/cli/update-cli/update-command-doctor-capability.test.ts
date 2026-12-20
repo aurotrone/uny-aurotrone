@@ -6,11 +6,11 @@ import { readConfigFileSnapshot } from "../../config/config.js";
 import { recordDeferredPluginMigrations } from "../../infra/deferred-plugin-migrations.js";
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
-import * as temporaryState from "../../infra/tmp-o-dir.js";
+import * as temporaryState from "../../infra/tmp-aurotrone-dir.js";
 import { createUpdateRun, recordUpdateRunStep } from "../../infra/update-run-ledger.js";
 import * as commandExec from "../../process/exec.js";
 import { defaultRuntime } from "../../runtime.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { writeFixtureJson } from "../cli-fixtures.test-support.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import { convergeUpdatePlugins } from "./update-command-convergence.js";
@@ -62,14 +62,14 @@ it.each([
     pendingMigration?: boolean;
     retirementCapability?: boolean;
   }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const root = state.path("target");
       const control = state.path("control");
       const marker = state.path("doctor-calls");
       const targetVersion = target === "pre-worker" ? "2026.7.1" : "2026.9.3";
       await fs.mkdir(control);
       await fs.mkdir(path.join(root, "dist", "infra"), { recursive: true });
-      vi.spyOn(temporaryState, "resolvePreferredOTmpDir").mockReturnValue(control);
+      vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
       vi.spyOn(defaultRuntime, "log").mockImplementation(() => undefined);
       vi.spyOn(defaultRuntime, "error").mockImplementation(() => undefined);
       await state.writeConfig({ plugins: { enabled: false } });

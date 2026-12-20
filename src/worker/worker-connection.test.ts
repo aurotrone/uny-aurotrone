@@ -59,7 +59,7 @@ const FRAME_CONNECT_PARAMS: WorkerConnectParams = {
     rpcSetVersion: WORKER_RPC_SET_VERSION,
     handshake: {
       bundleHash: "a".repeat(64),
-      oVersion: "listener-isolation-test",
+      aurotroneVersion: "listener-isolation-test",
       protocolFeatures: [...WORKER_PROTOCOL_FEATURES],
     },
     sessionId: "session-1",
@@ -620,7 +620,7 @@ describe("worker connection endpoint failures", () => {
       const sockets: EventEmitter[] = [];
       const diagnostics: Array<Error | undefined> = [];
       const endpointUrl =
-        "wss://fixture-user:fixture-password@gateway.example:8443/private/__o__/worker?token=fixture-token";
+        "wss://fixture-user:fixture-password@gateway.example:8443/private/__aurotrone__/worker?token=fixture-token";
       const connection = makeConnection({
         endpoint: {
           kind: "websocket",

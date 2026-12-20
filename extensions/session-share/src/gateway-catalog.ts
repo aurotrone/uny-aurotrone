@@ -1,15 +1,15 @@
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { GatewayClient, loadGatewayReaderIdentityV1 } from "o/plugin-sdk/gateway-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { coerceSecretRef, resolveSecretRefValues } from "o/plugin-sdk/secret-ref-runtime";
+import { GatewayClient, loadGatewayReaderIdentityV1 } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { coerceSecretRef, resolveSecretRefValues } from "aurotrone/plugin-sdk/secret-ref-runtime";
 import {
   sessionCatalogPaging,
   type SessionCatalogProvider,
   type SessionCatalogSession,
   type SessionCatalogTranscriptItem,
-} from "o/plugin-sdk/session-catalog";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-catalog";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { parseSessionSharePage, parseSessionShareTranscriptPage } from "./wire.js";
 
 type Identity = NonNullable<NonNullable<SessionCatalogSession["createdActor"]>["identity"]>;
@@ -39,7 +39,7 @@ type Source = {
   assertConfigured: () => void;
 };
 
-export function createSessionShareGatewayCatalog(api: OPluginApi): SessionCatalogProvider {
+export function createSessionShareGatewayCatalog(api: AurotronePluginApi): SessionCatalogProvider {
   const sources = new Map<string, Source>();
   const sourceConfig = (id: string, config = api.runtime.config.current()) => {
     const entry = config.plugins?.entries?.["session-share"];

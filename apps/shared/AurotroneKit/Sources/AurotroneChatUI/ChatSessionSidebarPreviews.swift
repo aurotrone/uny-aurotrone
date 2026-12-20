@@ -11,8 +11,8 @@ final class ChatSessionSidebarPreviews {
         let updatedAt: Double?
         let lastActivityAt: Double?
 
-        init?(session: OChatSessionEntry, fallbackAgentID: String?) {
-            let keyOwner = OChatSessionKey.agentID(from: session.key)
+        init?(session: AurotroneChatSessionEntry, fallbackAgentID: String?) {
+            let keyOwner = AurotroneChatSessionKey.agentID(from: session.key)
             let owner = session.agentId ?? keyOwner ?? fallbackAgentID
             guard keyOwner != nil || owner != nil else { return nil }
             self.key = session.key
@@ -30,7 +30,7 @@ final class ChatSessionSidebarPreviews {
         let targets: [Target]
 
         @MainActor
-        init(viewModel: OChatViewModel, sessions: [OChatSessionEntry]) {
+        init(viewModel: AurotroneChatViewModel, sessions: [AurotroneChatSessionEntry]) {
             self.modelID = ObjectIdentifier(viewModel)
             self.sessionKey = viewModel.sessionKey
             let agentID = viewModel.selectedAgentID
@@ -48,7 +48,7 @@ final class ChatSessionSidebarPreviews {
     private var request: Request?
     private var previews: [Target: String] = [:]
 
-    func refresh(_ request: Request, cache: (any OChatTranscriptCache)?) async {
+    func refresh(_ request: Request, cache: (any AurotroneChatTranscriptCache)?) async {
         let sameOwner = self.request?.modelID == request.modelID && self.request?.agentID == request.agentID
         self.previews = sameOwner ? self.previews.filter { request.targets.contains($0.key) } : [:]
         self.request = request
@@ -64,7 +64,7 @@ final class ChatSessionSidebarPreviews {
         }
     }
 
-    func text(for session: OChatSessionEntry, in request: Request) -> String? {
+    func text(for session: AurotroneChatSessionEntry, in request: Request) -> String? {
         guard self.request == request,
               let target = Target(session: session, fallbackAgentID: request.agentID)
         else { return nil }

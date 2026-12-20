@@ -10,16 +10,16 @@ import {
   MEMORY_INDEX_DERIVED_TABLES,
   MEMORY_INDEX_STATE_TABLE,
   MEMORY_INDEX_VECTOR_TABLE,
-  openOAgentDatabaseReadOnly,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
+  openAurotroneAgentDatabaseReadOnly,
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
 import {
-  openOAgentSqliteWorkerStoreV2,
+  openAurotroneAgentSqliteWorkerStoreV2,
   openNodeSqliteDatabase,
   retireSqliteDatabaseAdmissionForPath,
   runSqliteImmediateTransactionSync,
   tableExists as admittedTableExists,
-} from "o/plugin-sdk/sqlite-runtime";
+} from "aurotrone/plugin-sdk/sqlite-runtime";
 import { withMemoryWorkspaceLock } from "../memory-workspace-lock.js";
 import { memoryCpuProcessEntrypoints } from "./manager-cpu-entrypoints.js";
 import { MEMORY_INDEX_STATE_ID, readMemoryDatabaseRevision } from "./manager-db-kernel.js";
@@ -74,7 +74,7 @@ export async function resetPostgresMemoryDatabase(params: {
   try {
     return await withMemoryWorkspaceLock(params.workspaceDir, () =>
       withMemoryIndexGeneration(params.dbPath, "write", async () => {
-        const worker = await openOAgentSqliteWorkerStoreV2<MemoryPublicationOperations>(
+        const worker = await openAurotroneAgentSqliteWorkerStoreV2<MemoryPublicationOperations>(
           { agentId: params.agentId, path: params.dbPath },
           { version: 2, assertCurrent() {} },
           {
@@ -270,7 +270,7 @@ export function openMemoryDatabaseReadOnlyAtPath(
   allowExtension: boolean,
   agentId: string,
 ) {
-  const opened = openOAgentDatabaseReadOnly(
+  const opened = openAurotroneAgentDatabaseReadOnly(
     { agentId, path: dbPath },
     { allowExtension, lifecycle: "agent" },
   );

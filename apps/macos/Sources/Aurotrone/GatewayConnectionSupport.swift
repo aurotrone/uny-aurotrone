@@ -38,9 +38,9 @@ enum GatewayActivationBindingKeyStore {
     // keychain password on every read. DEBUG is a config heuristic, not a
     // signing check — same accepted tradeoff as MacGatewayProfileStore.service.
     #if DEBUG
-    private static let baseService = "ai.o.onboarding-route-binding.debug"
+    private static let baseService = "ai.aurotrone.onboarding-route-binding.debug"
     #else
-    private static let baseService = "ai.o.onboarding-route-binding"
+    private static let baseService = "ai.aurotrone.onboarding-route-binding"
     #endif
     static var service: String {
         AppProfile.current.keychainService(base: self.baseService)

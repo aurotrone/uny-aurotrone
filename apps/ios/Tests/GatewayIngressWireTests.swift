@@ -1,7 +1,7 @@
 import Foundation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 import Testing
 @testable import Aurotrone
 
@@ -128,7 +128,7 @@ private final class IngressWireFixture {
                 caps: [],
                 commands: [],
                 permissions: [:],
-                clientId: "o-ios",
+                clientId: "aurotrone-ios",
                 clientMode: "node",
                 clientDisplayName: "Wire fixture",
                 includeDeviceIdentity: false,
@@ -268,7 +268,7 @@ extension GatewayIngressControllerTests {
     func `managed to ordinary native reconnect restores Share metadata without sharing Access auth`() async throws {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryOState(instanceID: "share-ingress-\(UUID().uuidString)")
+        let state = try TemporaryAurotroneState(instanceID: "share-ingress-\(UUID().uuidString)")
         defer { state.restore() }
         let server = try await NativeGatewayWebSocketFixture.start(issuedDeviceTokens: [], tls: true)
         defer { server.stop() }
@@ -277,7 +277,7 @@ extension GatewayIngressControllerTests {
         defer { GatewaySettingsStore.saveGatewaySelectedAgentId(stableID: fixture.stableID, agentId: previousAgent) }
         let model = NodeAppModel()
         let ingress = fixture.controller { origin in await model.retireGatewayIngress(for: origin) }
-        let defaults = try #require(UserDefaults(suiteName: OAppGroup.identifier))
+        let defaults = try #require(UserDefaults(suiteName: AurotroneAppGroup.identifier))
         do {
             let authorization = try #require(await ingress.prepare(
                 route: fixture.route, userInitiated: false, admissionCheckpoint: ingress.admissionCheckpoint()))
@@ -308,9 +308,9 @@ extension GatewayIngressControllerTests {
             #expect(server.requests
                 .contains { $0.isWebSocket && $0.headers["cf-access-token"] == fixture.acceptedToken })
             #expect(GenericPasswordKeychainStore.loadString(
-                service: "ai.ofoundation.app.share-gateway-relay",
+                service: "ai.aurotronefoundation.app.share-gateway-relay",
                 account: "credentials.v1",
-                accessGroup: OAppGroup.identifier) == nil)
+                accessGroup: AurotroneAppGroup.identifier) == nil)
             let managedMetadata = try #require(defaults.data(forKey: "share.gatewayRelay.config.v1"))
             for secret in [fixture.acceptedToken, "share-pairing-token", "share-pairing-password"] {
                 #expect(managedMetadata.range(of: Data(secret.utf8)) == nil)
@@ -359,7 +359,7 @@ extension GatewayIngressControllerTests {
     func `pinned native sockets and media use the live grant and sign out joins a held response`() async throws {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryOState(instanceID: "wire-ingress-\(UUID().uuidString)")
+        let state = try TemporaryAurotroneState(instanceID: "wire-ingress-\(UUID().uuidString)")
         defer { state.restore() }
         let server = try await NativeGatewayWebSocketFixture.start(issuedDeviceTokens: [], tls: true)
         defer { server.stop() }
@@ -371,7 +371,7 @@ extension GatewayIngressControllerTests {
             await model.retireGatewayIngress(for: origin)
             await fleet.retire(origin: origin)
         }
-        var pending: Task<OChatLoadedMedia, Error>?
+        var pending: Task<AurotroneChatLoadedMedia, Error>?
         var retirement: Task<Void, Never>?
         do {
             let prepared = try await ingress.prepare(
@@ -450,7 +450,7 @@ extension GatewayIngressControllerTests {
         let ingress = fixture.controller()
         let gateway = GatewayNodeSession()
         var socket: Task<Void, Error>?
-        var media: Task<OChatLoadedMedia, Error>?
+        var media: Task<AurotroneChatLoadedMedia, Error>?
         do {
             let prepared = try await ingress.prepare(
                 route: fixture.route, userInitiated: false, admissionCheckpoint: ingress.admissionCheckpoint())

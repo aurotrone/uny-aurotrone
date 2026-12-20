@@ -1,5 +1,5 @@
 import type { ToolAccessDiagnostics } from "../../packages/gateway-protocol/src/schema/tools-catalog.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveEffectiveToolPolicy } from "./agent-tools.policy.js";
 import { DEFAULT_PROVIDER } from "./defaults.js";
 import { resolveConfiguredModelRef } from "./model-selection-shared.js";
@@ -113,7 +113,7 @@ export function createToolAccessDiagnostics(params: {
 }
 
 export function resolveConfiguredToolAccess(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   toolNames?: readonly string[];
 }): ToolAccessDiagnostics {

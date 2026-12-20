@@ -1,5 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { isPidAlive, runExec } from "o/plugin-sdk/process-runtime";
+import { isPidAlive, runExec } from "aurotrone/plugin-sdk/process-runtime";
 import { afterEach, vi } from "vitest";
 
 const signalProcessTreeMock = vi.hoisted(() => vi.fn());
@@ -8,8 +8,8 @@ export function observeWorkerTermination() {
   return signalProcessTreeMock.mockClear();
 }
 
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/process-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
   runExec: vi.fn(),
   signalProcessTree: signalProcessTreeMock,
   isPidAlive: vi.fn(() => true),

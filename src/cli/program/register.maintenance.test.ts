@@ -4,7 +4,7 @@ import * as nodeSqlite from "../../../node-sqlite.mjs";
 import { runDoctorLintCli as runDoctorLintCliEntry } from "../../commands/doctor-lint.js";
 import { parseReleasedDoctorLintReport } from "../../infra/test-fixtures/update-doctor-lint.v2026-9-5.js";
 import { ExitError } from "../../runtime.js";
-import { UpdateSchemaRefusalError } from "../../state/o-update-schema-refusal.js";
+import { UpdateSchemaRefusalError } from "../../state/aurotrone-update-schema-refusal.js";
 import { restoreMocksAndGlobals } from "../../test-utils/mock-cleanup.js";
 import { withCliTty } from "../run-main.bare-root.test-support.js";
 import { expectNoCalls } from "./program.test-helpers.js";

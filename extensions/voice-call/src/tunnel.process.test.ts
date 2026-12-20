@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as waitForProcessTick } from "node:timers/promises";
-import { withEnvAsync, withTempDir } from "o/plugin-sdk/test-env";
+import { withEnvAsync, withTempDir } from "aurotrone/plugin-sdk/test-env";
 import {
   awaitGateBeforeSettlement,
   fixtureReceiptClientSource,
   openFixtureReceiptChannel,
   withinTest,
   type FixtureReceiptChannel,
-} from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { isProcessAlive } from "../../test-support/process.test-support.js";
 import { startTunnel } from "./tunnel.js";
@@ -35,7 +35,7 @@ async function withNgrok(
   script: string,
   run: (paths: { pidPath: string; signalPath: string; evidencePath: string }) => Promise<void>,
 ): Promise<void> {
-  await withTempDir("o-ngrok-", async (tempDir) => {
+  await withTempDir("aurotrone-ngrok-", async (tempDir) => {
     const paths = {
       pidPath: path.join(tempDir, "ngrok.pid"),
       signalPath: path.join(tempDir, "ngrok.signal"),

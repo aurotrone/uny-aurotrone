@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import {
   claimCronRunReceiptInDatabaseForTest,
@@ -46,7 +46,7 @@ export function claimCronRecoveryReceipt(
     agentId: job.agentId ?? defaultAgentId,
     startedAtMs,
   });
-  return runOStateWriteTransaction(({ db }) =>
+  return runAurotroneStateWriteTransaction(({ db }) =>
     claimCronRunReceiptInDatabaseForTest({
       database: db,
       prepared,

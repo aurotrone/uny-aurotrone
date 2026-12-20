@@ -20,9 +20,9 @@ import {
 import { captureMemoryExactSessionReader } from "../../config/sessions/session-accessor.memory-exact-read.js";
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { gatewayConnect } from "../server/client-fixtures.test-support.js";
 import { projectPreparedSessionWorkspace } from "../session-lifecycle-preparation.js";
@@ -33,18 +33,18 @@ import {
 } from "../session-worktree-preparation.js";
 import { prepareSessionWorkspaceForRun } from "./session-create-project.js";
 
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 let storePath: string;
 let workspace: string;
-let cfg: OConfig;
+let cfg: AurotroneConfig;
 let worktrees: ManagedWorktreeService;
 
 beforeAll(async () => {
-  state = await createOTestState({ layout: "state-only", prefix: "workspace-actor-" });
+  state = await createAurotroneTestState({ layout: "state-only", prefix: "workspace-actor-" });
   workspace = await initializeManagedWorktreeTestRepository(state.root);
   cfg = { agents: { entries: { main: { workspace } } } };
   setRuntimeConfigSnapshot(cfg);
-  storePath = resolveIncognitoOAgentSqlitePath({ agentId: "main", env: state.env });
+  storePath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
   worktrees = new ManagedWorktreeService({ env: state.env });
 });
 afterEach(() => vi.restoreAllMocks());

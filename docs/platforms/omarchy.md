@@ -29,7 +29,7 @@ For Gateway installation and the desktop app itself, see [Linux](/platforms/linu
   integration; older builds may not support that option.
 
 The desktop app is optional. The plugin resolves the CLI from
-`AUROTRONE_DESKTOP_CLI`, then `~/.aurotrone/bin/o`, then the graphical
+`AUROTRONE_DESKTOP_CLI`, then `~/.aurotrone/bin/aurotrone`, then the graphical
 session's `PATH`. It does not install or start a Gateway in the background.
 Use your existing Aurotrone installation and authentication. In standalone
 mode, the plugin identifies the selected Gateway through
@@ -48,8 +48,8 @@ bash apps/linux/omarchy/install.sh
 The installer places the plugin in your user configuration. Check it with:
 
 ```bash
-omarchy plugin validate ~/.config/omarchy/plugins/o.desktop
-omarchy plugin enable o.desktop
+omarchy plugin validate ~/.config/omarchy/plugins/aurotrone.desktop
+omarchy plugin enable aurotrone.desktop
 ```
 
 Click the Aurotrone mascot. Confirm that the panel shows the expected agents
@@ -105,7 +105,7 @@ before sending. A prompt already submitted stays bound to its original route.
 Disable the plugin to restore the app's tray icon:
 
 ```bash
-omarchy plugin disable o.desktop
+omarchy plugin disable aurotrone.desktop
 ```
 
 The app also restores its icon after the plugin stops responding. This may
@@ -125,7 +125,7 @@ See [Updating](/install/updating) for Gateway update guidance.
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | No plugin icon                             | Validate and enable the plugin using the commands above. An older running desktop app may own the visible icon.                                      |
 | Two Aurotrone icons                         | Update both the plugin and desktop app to versions with the integration. They must run in the same desktop user session.                             |
-| CLI not found                              | Check `AUROTRONE_DESKTOP_CLI`, `~/.aurotrone/bin/o`, or the graphical session's `PATH`. Install through your normal Aurotrone installation path. |
+| CLI not found                              | Check `AUROTRONE_DESKTOP_CLI`, `~/.aurotrone/bin/aurotrone`, or the graphical session's `PATH`. Install through your normal Aurotrone installation path. |
 | Desktop connection unavailable             | Open the desktop app and reconnect to its Primary Gateway. Resolve authentication or pairing there.                                                  |
 | Sessions look stale or sending is disabled | Refresh the panel and check the connection error. The plugin retains cached results after a failed refresh.                                          |
 | A prompt may have been sent                | Open the target session and inspect its latest messages before resubmitting.                                                                         |

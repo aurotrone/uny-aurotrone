@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { cleanupTempDirs, makeTempDir } from "../../../test/helpers/temp-dir.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import {
   applySessionEntryReplacements,
@@ -31,7 +31,7 @@ describe("session entry replacement compare-and-swap", () => {
   let scope: { sessionKey: string; storePath: string };
 
   beforeEach(async () => {
-    storePath = `${makeTempDir(tempDirs, "replacement-cas")}/o-agent.sqlite`;
+    storePath = `${makeTempDir(tempDirs, "replacement-cas")}/aurotrone-agent.sqlite`;
     scope = { sessionKey: "agent:main:replacement-row", storePath };
     await upsertSessionEntryCore(scope, {
       model: "base",
@@ -41,8 +41,8 @@ describe("session entry replacement compare-and-swap", () => {
   });
 
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
     cleanupTempDirs(tempDirs);
   });
 
@@ -58,7 +58,7 @@ describe("session entry replacement compare-and-swap", () => {
         },
       );
     }
-    const database = openOAgentDatabase({ agentId: "main", path: storePath });
+    const database = openAurotroneAgentDatabase({ agentId: "main", path: storePath });
     const reads = trackSqliteStatementExecutions(
       requireNativeSqliteDatabase(database.db),
       ["entries"],
@@ -89,7 +89,7 @@ describe("session entry replacement compare-and-swap", () => {
         sessionKeys: [scope.sessionKey],
         storePath,
         update: (entries) => {
-          openOAgentDatabase({ agentId: "main", path: storePath })
+          openAurotroneAgentDatabase({ agentId: "main", path: storePath })
             .db.prepare("DELETE FROM session_nodes WHERE session_key = ?")
             .run(scope.sessionKey);
           return {
@@ -108,7 +108,7 @@ describe("session entry replacement compare-and-swap", () => {
   it("copies saved snapshots only for persisted publication and detached output", () => {
     const options = { agentId: "main", path: storePath };
     const prompt = "synthetic saved context ".repeat(2048);
-    runOAgentWriteTransaction((database) => {
+    runAurotroneAgentWriteTransaction((database) => {
       writeSessionEntry(database, scope.sessionKey, {
         sessionId: "replacement-row",
         updatedAt: 10,
@@ -178,7 +178,7 @@ describe("session entry replacement compare-and-swap", () => {
         (_, index) => `agent:main:unrelated-${index}`,
       );
       let unrelatedReads = 0;
-      runOAgentWriteTransaction((database) => {
+      runAurotroneAgentWriteTransaction((database) => {
         for (const [index, sessionKey] of unrelatedKeys.entries()) {
           writeSessionEntry(database, sessionKey, {
             sessionId: `unrelated-${index}`,
@@ -258,7 +258,7 @@ describe("session entry replacement compare-and-swap", () => {
       identity: { type: "agent", id: "contributor" },
       promptedAt: 1,
     });
-    runOAgentWriteTransaction(
+    runAurotroneAgentWriteTransaction(
       (database) => {
         const snapshot = readSessionEntrySelectionSnapshot(
           database,

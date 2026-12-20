@@ -1,4 +1,4 @@
-import { readProviderTextResponse } from "o/plugin-sdk/provider-http";
+import { readProviderTextResponse } from "aurotrone/plugin-sdk/provider-http";
 import { requestGoogleApi } from "./google-api.js";
 
 const GOOGLE_DRIVE_API_BASE_URL = "https://www.googleapis.com/drive/v3";

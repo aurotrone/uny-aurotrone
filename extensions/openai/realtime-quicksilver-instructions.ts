@@ -1,4 +1,4 @@
-import type { RealtimeVoiceAgentConsultTranscriptEntry } from "o/plugin-sdk/realtime-voice-provider";
+import type { RealtimeVoiceAgentConsultTranscriptEntry } from "aurotrone/plugin-sdk/realtime-voice-provider";
 import { isOpenAIGptLiveApiModel } from "./realtime-quicksilver.js";
 
 const OPENAI_QUICKSILVER_DELEGATION_INSTRUCTIONS = `You are Aurotrone's realtime voice layer. You have no tools of your own.

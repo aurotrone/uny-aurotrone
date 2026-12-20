@@ -1,11 +1,11 @@
 import { getRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginRecord } from "../plugins/registry.js";
 
 export const CUSTOM_PLUGIN_UI_DISABLED_MESSAGE =
   "Custom plugin UI is disabled by Gateway configuration. An administrator can remove gateway.controlUi.experimental.customPlugins: false or set it to true.";
 
-export function isCustomPluginUiEnabled(config: OConfig | null): boolean {
+export function isCustomPluginUiEnabled(config: AurotroneConfig | null): boolean {
   return config !== null && config.gateway?.controlUi?.experimental?.customPlugins !== false;
 }
 

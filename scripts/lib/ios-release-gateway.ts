@@ -7,7 +7,7 @@ import { prepareNativeCandidateGateway } from "./native-candidate-gateway.js";
 import { parseReleaseVersion } from "./release-version.mjs";
 
 const REGISTRY = "https://registry.npmjs.org";
-const GITHUB = "https://api.github.com/repos/o/o/git";
+const GITHUB = "https://api.github.com/repos/aurotrone/aurotrone/git";
 const SHA = /^[a-f0-9]{40}$/u;
 const DIGEST = /^[a-f0-9]{64}$/u;
 const selectionSchema = z
@@ -49,7 +49,7 @@ async function metadata(url: string, signal: AbortSignal): Promise<unknown> {
     signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]),
     headers: {
       Accept: "application/json",
-      "User-Agent": "o-ios-qualification",
+      "User-Agent": "aurotrone-ios-qualification",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
   });
@@ -157,7 +157,7 @@ function validateLock(selection: Selection, packageBytes: string, lockBytes: str
     .parse(lock.packages[""]);
   const installed = z
     .object({ version: z.string(), resolved: z.string(), integrity: z.string() })
-    .parse(lock.packages["node_modules/o"]);
+    .parse(lock.packages["node_modules/aurotrone"]);
   if (
     wrapper.dependencies.aurotrone !== selection.version ||
     root.dependencies.aurotrone !== selection.version ||
@@ -176,7 +176,7 @@ async function readSelection(options: SelectionOptions): Promise<Selection> {
   requireStable(selection.version);
   if (
     selection.targetSha !== options.targetSha ||
-    selection.tarball !== `${REGISTRY}/o/-/o-${selection.version}.tgz`
+    selection.tarball !== `${REGISTRY}/aurotrone/-/aurotrone-${selection.version}.tgz`
   ) {
     throw new Error("Stable Gateway selection does not match this qualification target.");
   }
@@ -229,14 +229,14 @@ export async function selectIOSReleaseGateway(options: SelectionOptions): Promis
         version: z.string(),
         dist: z.object({ tarball: z.string(), integrity: z.string() }),
       })
-      .parse(await metadata(`${REGISTRY}/o/latest`, options.signal));
+      .parse(await metadata(`${REGISTRY}/aurotrone/latest`, options.signal));
     requireStable(info.version);
-    if (info.dist.tarball !== `${REGISTRY}/o/-/o-${info.version}.tgz`) {
+    if (info.dist.tarball !== `${REGISTRY}/aurotrone/-/aurotrone-${info.version}.tgz`) {
       throw new Error("Stable Gateway metadata has an unexpected tarball URL.");
     }
     const sha = await sourceSha(info.version, options.signal);
     const npmVersion = await npm(["--version"], staging, options.signal);
-    const packageBytes = `${JSON.stringify({ name: "o-ios-qualification", version: "0.0.0", private: true, dependencies: { aurotrone: info.version } }, null, 2)}\n`;
+    const packageBytes = `${JSON.stringify({ name: "aurotrone-ios-qualification", version: "0.0.0", private: true, dependencies: { aurotrone: info.version } }, null, 2)}\n`;
     await writeFile(path.join(staging, "package.json"), packageBytes);
     await npm(
       ["install", "--package-lock-only", "--ignore-scripts", "--no-audit", "--no-fund"],
@@ -308,7 +308,7 @@ export async function prepareIOSReleaseGateway(options: {
     .object({
       name: z.literal("aurotrone"),
       version: z.string(),
-      bin: z.object({ aurotrone: z.literal("o.mjs") }),
+      bin: z.object({ aurotrone: z.literal("aurotrone.mjs") }),
     })
     .parse(JSON.parse(packageBytes));
   const build = z.object({ commit: z.string().regex(SHA) }).parse(JSON.parse(buildBytes));
@@ -322,7 +322,7 @@ export async function prepareIOSReleaseGateway(options: {
   options.signal.throwIfAborted();
   return {
     cwd,
-    entrypoint: [path.join(cwd, "o.mjs")],
+    entrypoint: [path.join(cwd, "aurotrone.mjs")],
     identity: selection,
     dispose: undefined,
   };

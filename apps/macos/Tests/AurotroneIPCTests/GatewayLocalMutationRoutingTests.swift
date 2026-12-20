@@ -1,6 +1,6 @@
 import ConcurrencyExtras
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -22,7 +22,7 @@ struct GatewayLocalMutationRoutingTests {
         ]) {
             var canPersist = false
             let state = AppState(preview: true, gatewayConfigSaver: { root, _ in
-                canPersist && OConfigFile.saveDict(root)
+                canPersist && AurotroneConfigFile.saveDict(root)
             })
             try #require(state.remoteTransport == .direct)
             state._testEnableGatewayConfigSync()

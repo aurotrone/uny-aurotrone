@@ -5,8 +5,8 @@ import path from "node:path";
 import zlib from "node:zlib";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { createDebugProxyCaptureReaderAsync } from "./store-readonly.async.js";
 import { acquireDebugProxyCaptureStoreAsync } from "./store.async.js";
@@ -22,7 +22,7 @@ afterEach(async () => {
       await lease.release();
     }
     for (const dbPath of databasePaths) {
-      await closeOStateDatabaseByPathAsync(dbPath);
+      await closeAurotroneStateDatabaseByPathAsync(dbPath);
     }
     databasePaths.clear();
   } finally {
@@ -109,8 +109,8 @@ describe("async capture store", () => {
     const originalEnv = { AUROTRONE_STATE_DIR: path.join(root, "original") };
     const alternateEnv = { AUROTRONE_STATE_DIR: path.join(root, "alternate") };
     const callerEnv = { ...originalEnv };
-    const databasePath = resolveOStateSqlitePath(originalEnv);
-    const alternatePath = resolveOStateSqlitePath(alternateEnv);
+    const databasePath = resolveAurotroneStateSqlitePath(originalEnv);
+    const alternatePath = resolveAurotroneStateSqlitePath(alternateEnv);
     const reader = createDebugProxyCaptureReaderAsync({ env: callerEnv });
     callerEnv.AUROTRONE_STATE_DIR = alternateEnv.AUROTRONE_STATE_DIR;
     databasePaths.add(databasePath);

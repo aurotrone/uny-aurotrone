@@ -1,7 +1,7 @@
 import { deserialize } from "node:v8";
 import { Worker } from "node:worker_threads";
-import { observeHostDataSql } from "o/plugin-sdk/sqlite-runtime-testing";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { observeHostDataSql } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { generateIdentity, type Verdict } from "../protocol/index.js";
 import { MemoryReplayStore } from "../protocol/memory-stores.test-support.js";

@@ -1,6 +1,6 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { resolveCommandAuthorizationAsync } from "o/plugin-sdk/command-auth-native";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { resolveCommandAuthorizationAsync } from "aurotrone/plugin-sdk/command-auth-native";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AurotroneConfig, PluginRuntime } from "../runtime-api.js";
 import { createFeishuTestRoute } from "./bot.test-support.js";

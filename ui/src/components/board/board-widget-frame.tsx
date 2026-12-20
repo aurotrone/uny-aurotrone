@@ -135,7 +135,7 @@ export function createBoardWidgetFrame(host: {
       event.origin === sandboxOrigin &&
       frame.isConnected &&
       document.activeElement === frame &&
-      !document.AurotroneModalLayers?.size
+      !document.openAuroModalLayers?.size
     ) {
       window.dispatchEvent(new CustomEvent(COMMAND_PALETTE_OPEN_EVENT));
     }
@@ -515,7 +515,7 @@ export function createBoardWidgetFrame(host: {
     verifyAuthorization(event: Event, widget: BoardWidget): void {
       const frame = event.currentTarget;
       const src = frame instanceof HTMLIFrameElement ? (frame.getAttribute("src") ?? "") : "";
-      if (!src.startsWith("/__o__/board/")) {
+      if (!src.startsWith("/__aurotrone__/board/")) {
         return;
       }
       const probeGeneration = frameProbeGeneration + 1;
@@ -713,7 +713,7 @@ export function BoardWidgetFrame(props: {
           loading="eager"
           title={props.current().title || props.current().name}
           src={view().sandboxSrc}
-          onAurotrone:restore-focus={(event: Event) => props.state().restoreFocus(event)}
+          onOpenauro:restore-focus={(event: Event) => props.state().restoreFocus(event)}
           onError={() => props.state().handleFrameError(props.current())}
           onLoad={(event) => props.state().postBoardHostState(event.currentTarget)}
         />

@@ -1,4 +1,4 @@
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
 import WebSocket from "ws";
 import { z } from "zod";
 
@@ -217,8 +217,8 @@ export function createDiscordE2eRecorder(params: {
                     intents: 1 | 512 | 1024 | 2048 | 32768,
                     properties: {
                       os: process.platform,
-                      browser: "o-qa",
-                      device: "o-qa",
+                      browser: "aurotrone-qa",
+                      device: "aurotrone-qa",
                     },
                   },
                 });

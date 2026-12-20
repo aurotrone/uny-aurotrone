@@ -48,7 +48,7 @@ run's source warnings with `aurotrone team-reports status --json`, then regenera
 the affected day after access or connectivity recovers. Later healthy runs use
 accepted historical reports under the usual partial-coverage policy.
 
-See the [Team Reports guide](https://docs.o.ai/plugins/team-reports)
+See the [Team Reports guide](https://docs.aurotrone.ai/plugins/team-reports)
 for setup, configuration, attribution rules, exports, and troubleshooting.
 
 ## Fixture benchmark

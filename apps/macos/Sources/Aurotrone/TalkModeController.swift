@@ -1,6 +1,6 @@
 import AppKit
 import Observation
-import OKit
+import AurotroneKit
 
 @MainActor
 @Observable
@@ -53,7 +53,7 @@ final class TalkModeController {
     func updateActiveRoute(isRealtime: Bool?) {
         guard self.activeRouteIsRealtime != isRealtime else { return }
         self.activeRouteIsRealtime = isRealtime
-        NotificationCenter.default.post(name: .oDeviceSettingsChanged, object: nil)
+        NotificationCenter.default.post(name: .aurotroneDeviceSettingsChanged, object: nil)
     }
 
     private(set) var phase: TalkModePhase = .idle

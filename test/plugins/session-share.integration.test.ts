@@ -1,25 +1,25 @@
 import fs from "node:fs";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { validateJsonSchemaValue } from "o/plugin-sdk/json-schema-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
 import type {
-  OPluginNodeHostCommand,
-  OPluginApi,
-} from "o/plugin-sdk/plugin-entry";
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+  AurotronePluginNodeHostCommand,
+  AurotronePluginApi,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import {
   sessionCatalogPaging,
   type SessionCatalogProvider,
   type SessionCatalogSession,
   type SessionCatalogTranscriptItem,
-} from "o/plugin-sdk/session-catalog";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
-import { appendSessionTranscriptMessageByIdentity } from "o/plugin-sdk/session-transcript-runtime";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/session-catalog";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import sessionSharePlugin from "../../extensions/session-share/index.js";
 import { setRuntimeConfigSnapshot } from "../../src/config/runtime-snapshot.js";
@@ -30,23 +30,23 @@ import {
 import type { SessionEntry } from "../../src/config/sessions/types.js";
 import { createPluginRuntime } from "../../src/plugins/runtime/index.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} from "../../src/state/o-agent-db.js";
-import * as stateReads from "../../src/state/o-state-db-readonly.js";
-import { openOStateDatabase } from "../../src/state/o-state-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} from "../../src/state/aurotrone-agent-db.js";
+import * as stateReads from "../../src/state/aurotrone-state-db-readonly.js";
+import { openAurotroneStateDatabase } from "../../src/state/aurotrone-state-db.js";
 import { linkEmail, syncGitHubIdentity } from "../../src/state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../src/state/user-profiles.js";
 import { describeSqliteTestCloses } from "../sqlite-test-close-diagnostic.ts";
 
 afterEach(() => vi.restoreAllMocks());
 
-function registerSessionShare(runtime: PluginRuntime, config: OConfig = {}) {
-  const nodeCommands: OPluginNodeHostCommand[] = [];
+function registerSessionShare(runtime: PluginRuntime, config: AurotroneConfig = {}) {
+  const nodeCommands: AurotronePluginNodeHostCommand[] = [];
   const catalogs: SessionCatalogProvider[] = [];
   const services: Extract<
-    Parameters<OPluginApi["registerService"]>[0],
+    Parameters<AurotronePluginApi["registerService"]>[0],
     { apiVersion: 2 }
   >[] = [];
   const api = createTestPluginApi({
@@ -107,7 +107,7 @@ function linkedActor(id: string) {
 }
 
 function withCommands(run: (fixture: ReturnType<typeof commandFixture>) => Promise<void>) {
-  return withOTestState({ scenario: "minimal" }, () => run(commandFixture()));
+  return withAurotroneTestState({ scenario: "minimal" }, () => run(commandFixture()));
 }
 
 function expectSingleItem(items: unknown, shape: unknown) {
@@ -115,22 +115,22 @@ function expectSingleItem(items: unknown, shape: unknown) {
 }
 
 function commandFixture(groups: string[] = ["Team"]) {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     plugins: { entries: { "session-share": { enabled: true, config: { share: { groups } } } } },
   };
   setRuntimeConfigSnapshot(config);
   const runtime = createPluginRuntime();
   runtime.config.current = () => config;
   const commands = registerSessionShare(runtime, config).commands;
-  const list = commands.find((command) => command.command === "o.sessions.list.v1")!;
-  const read = commands.find((command) => command.command === "o.sessions.read.v1")!;
+  const list = commands.find((command) => command.command === "aurotrone.sessions.list.v1")!;
+  const read = commands.find((command) => command.command === "aurotrone.sessions.read.v1")!;
   return {
     config,
     commands,
     listWithLinks: async () =>
       JSON.parse(
         await commands
-          .find((command) => command.command === "o.sessions.catalog.list.v1")!
+          .find((command) => command.command === "aurotrone.sessions.catalog.list.v1")!
           .handle(JSON.stringify({ includeOriginalPath: true })),
       ) as { sessions: Array<SessionCatalogSession & { originalPath?: string }> },
     list: async (params: Record<string, unknown> = {}) =>
@@ -140,7 +140,7 @@ function commandFixture(groups: string[] = ["Team"]) {
   };
 }
 
-const commands = ["o.sessions.list.v1", "o.sessions.read.v1"];
+const commands = ["aurotrone.sessions.list.v1", "aurotrone.sessions.read.v1"];
 const nativeSession: SessionCatalogSession = {
   threadId: "agent:main:shared",
   name: "Shared session",
@@ -173,7 +173,7 @@ function remoteHuman(threadId: string, id = "4242", domain = remoteIdentity.doma
 
 function nodeConfig(
   nodes: Record<string, { owner?: string; linkGitHubIdentities?: boolean }>,
-): OConfig {
+): AurotroneConfig {
   return { plugins: { entries: { "session-share": { config: { nodes } } } } };
 }
 
@@ -220,7 +220,7 @@ describe("session-share node commands", () => {
         message: { role: "user", content: derived.name },
       });
       await writeSession("named", { updatedAt: Date.now() + 1, label: named.name });
-      const { db } = openOAgentDatabase({ agentId: "main" });
+      const { db } = openAurotroneAgentDatabase({ agentId: "main" });
       const first = await source.list({ limit: 1 });
       expectSingleItem(first.sessions, named);
       expect(first.nextCursor).toBeDefined();
@@ -244,7 +244,7 @@ describe("session-share node commands", () => {
   it.each(["fixed", "template"])(
     "reads the configured %s store and revokes an in-flight read when its store changes",
     async (kind) => {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const fixture = commandFixture();
         const store =
           kind === "template"
@@ -405,7 +405,7 @@ describe("session-share node commands", () => {
         Array.from({ length: 2 }, () => publishedActor("4343", "Merged Person")),
       );
       expect(refreshed.sessions.slice(2)).toEqual(first.sessions.slice(2));
-      openOStateDatabase()
+      openAurotroneStateDatabase()
         .db.prepare("UPDATE user_profiles SET primary_github_account_id = ? WHERE id = ?")
         .run(9007199254740992n, target.id);
       await expect(fixture.list({ limit: 1 })).rejects.toThrow(RangeError);
@@ -441,17 +441,17 @@ describe("session-share node commands", () => {
           message: {
             role: "user",
             content: "Shared",
-            __o: { senderIdentity: { type: "profile", id: profile.id } },
+            __aurotrone: { senderIdentity: { type: "profile", id: profile.id } },
           },
         });
-        const pathname = resolveOAgentSqlitePath({ agentId: "main" });
+        const pathname = resolveAurotroneAgentSqlitePath({ agentId: "main" });
         next("agent-database-close");
-        await closeOAgentDatabaseByPathAsync(pathname);
+        await closeAurotroneAgentDatabaseByPathAsync(pathname);
         next("prepare-replacement");
         const replacement = `${pathname}.replacement`;
         fs.copyFileSync(pathname, replacement);
-        const execute = stateReads.executeExistingOStateRead;
-        vi.spyOn(stateReads, "executeExistingOStateRead").mockImplementation(
+        const execute = stateReads.executeExistingAurotroneStateRead;
+        vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockImplementation(
           async (...args) => {
             const identityRead = args[1].type === "userProfiles.catalogIdentity";
             if (identityRead) {
@@ -483,12 +483,12 @@ describe("session-share node commands", () => {
   );
 
   it("does not advertise or publish without share configuration", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const fixture = commandFixture([]);
       fixture.config.plugins = undefined;
       const manifest = JSON.parse(
         fs.readFileSync(
-          new URL("../../extensions/session-share/o.plugin.json", import.meta.url),
+          new URL("../../extensions/session-share/aurotrone.plugin.json", import.meta.url),
           "utf8",
         ),
       ) as { configSchema: Record<string, unknown> };
@@ -511,9 +511,9 @@ describe("session-share node commands", () => {
 describe("session-share receiver identity integration", () => {
   it("keeps claims remote by default and applies only explicit owner and numeric GitHub links", async () => {
     const nodeId = "alpha";
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       vi.useFakeTimers();
-      let config: OConfig = {};
+      let config: AurotroneConfig = {};
       const invoke = vi.fn<PluginRuntime["nodes"]["invoke"]>();
       const runtime = createPluginRuntimeMock({
         config: { current: () => config },

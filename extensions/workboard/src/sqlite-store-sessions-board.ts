@@ -11,7 +11,7 @@ import {
   getNodeSqliteKysely,
   iterateSqliteQuerySync,
   runSqliteImmediateTransactionSync,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import type {
   PersistedWorkboardBoard,
   WorkboardSessionPlacementWrite,

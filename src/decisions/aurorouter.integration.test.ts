@@ -6,11 +6,11 @@ import {
   decisionOptions,
   prepareDecisionRuntime,
 } from "../agents/decision-inference.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { listDecisionModels } from "../gateway/server-methods/models-list-capabilities.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
 import { getPluginInstance } from "../plugins/plugin-instance-scope.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { prepareDecisionProviderReload } from "./provider-reload.js";
 import { evaluateDecisionV2InRegistry } from "./runtime.js";
 import type { DecisionBatchV2 } from "./types-v2.js";
@@ -69,14 +69,14 @@ function routerConfig(origin: string, root: string, selector: string) {
       },
     },
     plugins: { allow: ["aurorouter"], slots: { memory: "none" } },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 }
 afterEach(() => resetDecisionTestRuntime());
 
 it.each(["default", "per-agent"])(
   "evaluates the %s selector through the registered AuroRouter owner and prepared native HTTP route",
   async (selector) =>
-    withOTestState(
+    withAurotroneTestState(
       {
         env: {
           AUROTRONE_BUNDLED_PLUGINS_DIR: path.resolve("extensions"),
@@ -118,7 +118,7 @@ it.each(["default", "per-agent"])(
               evaluateDecisionV2InRegistry(batch, decisionOptions({ agentId }), registry, config);
             try {
               const instance = getPluginInstance(registry.decisionProviders[0]!.host.record)!;
-              instance.loadModule("o/plugin-sdk/agent-harness-runtime");
+              instance.loadModule("aurotrone/plugin-sdk/agent-harness-runtime");
               await import("../agents/decision-inference.js");
               await using prepared = await prepareDecisionRuntime(
                 config,

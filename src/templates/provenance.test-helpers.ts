@@ -1,10 +1,10 @@
 import { join } from "node:path";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "../state/o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db.js";
 import { digestTemplateOwnedAgentConfig } from "./agent-config-ownership.js";
 import { buildTemplateAddPlan } from "./lifecycle.js";
 import type { PersistedTemplateInstall } from "./provenance-types.js";
@@ -35,7 +35,7 @@ export async function makeProvenancePlan(
     name: "@acme/worker",
     version: "1.0.0",
     packageRoot: root,
-    manifestPath: join(root, "o.template.json"),
+    manifestPath: join(root, "aurotrone.template.json"),
     integrityKind: "artifact",
     integrity: "sha256:manifest",
     byteLength: 123,
@@ -58,20 +58,20 @@ export function stateEnv(root: string) {
 
 export function seedLegacyTemplateInstall(
   plan: TemplateAddPlan,
-  options: OStateDatabaseOptions,
+  options: AurotroneStateDatabaseOptions,
 ): PersistedTemplateInstall {
   const agentConfigDigest = digestTemplateOwnedAgentConfig(plan.agent.config);
   const agentOwnedPaths = plan.actions
     .filter((action) => action.kind === "agent")
     .map((action) => action.target);
-  runOStateWriteTransaction(({ db }) => {
+  runAurotroneStateWriteTransaction(({ db }) => {
     executeSqliteQuerySync(
       db,
       getNodeSqliteKysely<Pick<DB, "template_installs">>(db)
         .insertInto("template_installs")
         .values({
           agent_id: plan.agent.finalId,
-          schema_version: "o.templateInstallRecord.v2",
+          schema_version: "aurotrone.templateInstallRecord.v2",
           source_kind: plan.template.kind,
           template_name: plan.template.name,
           template_version: plan.template.version,
@@ -94,7 +94,7 @@ export function seedLegacyTemplateInstall(
     );
   }, options);
   return {
-    schemaVersion: "o.templateInstallRecord.v2",
+    schemaVersion: "aurotrone.templateInstallRecord.v2",
     template: plan.template,
     manifestSchemaVersion: plan.manifestSchemaVersion,
     planIntegrity: plan.planIntegrity,

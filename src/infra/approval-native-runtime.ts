@@ -2,7 +2,7 @@ import type {
   ChannelApprovalNativeAdapter,
   ChannelApprovalNativeAdapterAsync,
 } from "../channels/plugins/approval-native.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import { getGatewayNativeApprovalRuntime } from "./approval-gateway-runtime-context.js";
 import {
@@ -100,7 +100,7 @@ export function createChannelNativeApprovalRuntimeAsync<
     TPendingContent,
     TRequest,
     TResolved
-  > & { getRequestConfig?: (request: ApprovalRequest) => OConfig },
+  > & { getRequestConfig?: (request: ApprovalRequest) => AurotroneConfig },
 ): ExecApprovalChannelRuntime<TRequest, TResolved> {
   const nowMs = adapter.nowMs ?? Date.now;
   const handledEventKinds = new Set<ChannelApprovalKind>(adapter.eventKinds ?? ["exec"]);

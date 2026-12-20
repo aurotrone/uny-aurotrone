@@ -14,16 +14,16 @@ import type {
   InternalSessionEntry as SessionEntry,
   SessionAcpMeta,
 } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   isIncognitoSessionKey,
   normalizeAgentId,
   parseAgentSessionKey,
 } from "../routing/session-key.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import type {
   GatewayRequestHandler,
   GatewayRequestHandlerOptions,
@@ -110,13 +110,13 @@ export function acpProjectionMeta(
 export function withSessionRowProjectionState(
   run: (
     create: typeof createSessionRowProjection,
-    state: OTestState,
+    state: AurotroneTestState,
     cleanup: AsyncDisposableStack,
   ) => Promise<void>,
   foreground = false,
-  options: Parameters<typeof withOTestState>[0] = { scenario: "minimal" },
+  options: Parameters<typeof withAurotroneTestState>[0] = { scenario: "minimal" },
 ) {
-  return withOTestState(options, async (state) => {
+  return withAurotroneTestState(options, async (state) => {
     await using cleanup = new AsyncDisposableStack();
     if (foreground) {
       cleanup.defer(retainSessionListForegroundWork());
@@ -153,7 +153,7 @@ export function requestSessionRow(
 }
 
 export function createSessionRowProjectionFixture(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   store: Record<string, SessionEntry>;
   storePath?: string;
   agentId?: string;

@@ -1,5 +1,5 @@
 import { isAcpRuntimeSpawnAvailable } from "../../acp/runtime/availability.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getCurrentPluginMetadataSnapshotRuntime } from "../../plugins/plugin-metadata-snapshot.runtime.js";
 import type { PluginMetadataSnapshot } from "../../plugins/plugin-metadata-snapshot.types.js";
 import {
@@ -58,7 +58,7 @@ export type SkillsWatcherParams = {
   workspaceDir: string;
   executionWorkspaceDir?: string;
   executionWorkspaceFileHost?: "gateway";
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   pluginMetadataSnapshot?: PluginMetadataSnapshot;
   sourcePlan?: WorkspaceSkillSourcePlan;

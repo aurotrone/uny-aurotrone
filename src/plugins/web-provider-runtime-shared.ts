@@ -14,7 +14,7 @@ import {
 import { getCurrentPluginMetadataSnapshot } from "./current-plugin-metadata-snapshot.js";
 import { isPluginEnabledByDefaultForPlatform } from "./default-enablement.js";
 import { createInstalledPluginEnabledPredicate } from "./installed-plugin-index.js";
-import { loadOPlugins, loadOPluginsAsync } from "./loader.js";
+import { loadAurotronePlugins, loadAurotronePluginsAsync } from "./loader.js";
 import type { PluginLoadOptions } from "./loader.js";
 import type { PluginManifestRecord } from "./manifest-registry.js";
 import { hasCompletedPluginRuntimeRegistration } from "./plugin-runtime-artifact-binding.js";
@@ -84,7 +84,7 @@ export function resolvePluginWebProviders<TEntry>(
   return resolvePluginWebProvidersWithLoader(
     params,
     deps,
-    loadOPlugins,
+    loadAurotronePlugins,
     (registry, select) => select(registry),
     (registries, select) => select(registries),
   );
@@ -108,7 +108,7 @@ export async function resolvePluginWebProvidersAsync<TEntry>(
   return resolvePluginWebProvidersWithLoader(
     params,
     resolution,
-    loadOPluginsAsync,
+    loadAurotronePluginsAsync,
     async (registry, select) => select(await registry),
     async (registries, select) => select(await Promise.all(registries)),
   );

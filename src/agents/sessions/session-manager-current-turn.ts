@@ -19,21 +19,21 @@ import type { SessionManagerPersistenceTarget } from "./session-manager-view-typ
 
 /** @internal Replay preparation is not part of the public SessionManager API. */
 export const sessionManagerPrepareCurrentTurnReplay: unique symbol = Symbol.for(
-  "o.session-manager.prepare-current-turn-replay",
+  "aurotrone.session-manager.prepare-current-turn-replay",
 );
 
 /** @internal Runtime model history is not the raw persistence/navigation window. */
 export const sessionManagerReadInitialContext: unique symbol = Symbol.for(
-  "o.session-manager.read-initial-context",
+  "aurotrone.session-manager.read-initial-context",
 );
 
 export const sessionManagerInheritedMessages: unique symbol = Symbol.for(
-  "o.session-manager.inherited-messages",
+  "aurotrone.session-manager.inherited-messages",
 );
 
 /** @internal Committed manager facts for the current execution boundary. */
 export const sessionManagerReadTranscriptStart: unique symbol = Symbol.for(
-  "o.session-manager.read-transcript-start",
+  "aurotrone.session-manager.read-transcript-start",
 );
 
 export type CurrentTurnReplaySelection = {

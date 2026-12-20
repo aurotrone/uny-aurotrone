@@ -10,7 +10,7 @@ import { expect, vi } from "vitest";
 import type { createQaGatewayChild, QaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import type { NodePluginToolDescriptor } from "../../../../packages/gateway-protocol/src/schema/nodes.js";
 import type { McpServerConfig } from "../../../../src/config/types.mcp.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import {
   ensureSqliteLibrarySelected,
   withSelectedSqliteLibraryEnv,
@@ -20,7 +20,7 @@ import { createDeferred, withinTest } from "../../../helpers/promise.js";
 
 export const TEST_TIMEOUT_MS = 180_000;
 const WAIT_TIMEOUT_MS = 30_000;
-const FIXTURE_READY_TYPE = "o-mcp-parity-ready";
+const FIXTURE_READY_TYPE = "aurotrone-mcp-parity-ready";
 const NODE_DISPLAY_NAME = "QA MCP parity node";
 export const NODE_MCP_COMMAND = "mcp.tools.call.v1";
 export const WAIT_OPTIONS = { timeout: WAIT_TIMEOUT_MS, interval: 100 };
@@ -57,7 +57,7 @@ export async function createMcpPlacement(root: string, placement: "node" | "sess
     tempDir = at("tmp");
   const stateDir = at("state"),
     workspaceDir = at("workspace");
-  const configPath = at("o.json");
+  const configPath = at("aurotrone.json");
   await Promise.all(
     [home, tempDir, placement === "node" ? stateDir : workspaceDir].map((dir) =>
       fs.mkdir(dir, { recursive: true }),
@@ -94,7 +94,7 @@ export async function createMcpPlacement(root: string, placement: "node" | "sess
 
 export function startMcpGateway(
   owner: ReturnType<typeof createQaGatewayChild>,
-  configure: (cfg: OConfig) => OConfig = (cfg) => cfg,
+  configure: (cfg: AurotroneConfig) => AurotroneConfig = (cfg) => cfg,
 ): Promise<GatewayHandle> {
   const repoRoot = process.cwd();
   return owner.start({

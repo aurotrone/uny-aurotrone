@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
 import { createTestRuntime } from "../commands/test-runtime-config-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { WizardCancelledError, type WizardPrompter } from "./prompts.js";
 import { runSetupWizard } from "./setup.js";
 import { validateSetupWorkspacePath } from "./setup.workspace.js";
@@ -17,8 +17,8 @@ vi.mock("./setup.shared.js", async (importOriginal) => ({
     snapshot: { exists: false, valid: true, config: {} },
     assertCurrent: () => {},
   }),
-  requireRiskAcknowledgement: async ({ config }: { config: OConfig }) => config,
-  requestTelemetryConsent: async ({ config }: { config: OConfig }) => config,
+  requireRiskAcknowledgement: async ({ config }: { config: AurotroneConfig }) => config,
+  requestTelemetryConsent: async ({ config }: { config: AurotroneConfig }) => config,
   resolveQuickstartGatewayDefaults: () => ({ port: 19791 }),
   writeWizardConfigFile: writeConfig,
 }));
@@ -33,7 +33,7 @@ vi.mock("../commands/onboard-helpers.js", () => ({
 }));
 
 it("validates workspace prompt paths", async () => {
-  const root = tempDirs.make("o-workspace-prompt-");
+  const root = tempDirs.make("aurotrone-workspace-prompt-");
   const blocker = path.join(root, "regular-file");
   const alias = path.join(root, "directory-link");
   const dangling = path.join(root, "dangling-link");
@@ -70,7 +70,7 @@ it("validates workspace prompt paths", async () => {
 });
 
 it("reports filesystem inspection errors at the symlink target", () => {
-  const root = tempDirs.make("o-workspace-errors-");
+  const root = tempDirs.make("aurotrone-workspace-errors-");
   const candidate = path.join(root, "workspace");
   fs.symlinkSync(root, candidate, "dir");
   const probe = vi.spyOn(fs, "statSync");

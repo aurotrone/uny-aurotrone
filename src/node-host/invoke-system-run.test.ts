@@ -30,9 +30,9 @@ import * as commandResolution from "../infra/exec-command-resolution.js";
 import { requestExecHostViaSocket, type ExecHostResponse } from "../infra/exec-host.js";
 import { formatExecCommand } from "../infra/system-run-command.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { withRestoredMocks } from "../test-utils/vitest-spies.js";
 import { buildSystemRunApprovalPlan } from "./invoke-system-run-plan.js";
@@ -63,21 +63,21 @@ vi.mock("../logger.js", async (importOriginal) => ({
 
 describe("handleSystemRunInvoke mac app exec host routing", () => {
   let sharedFixtureRoot = "";
-  let sharedOHome = "";
+  let sharedAurotroneHome = "";
   let sharedFixtureId = 0;
-  let previousOHome: string | undefined;
+  let previousAurotroneHome: string | undefined;
 
   beforeAll(() => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     sharedFixtureRoot = fs.realpathSync(
-      fs.mkdtempSync(path.join(os.tmpdir(), "o-node-host-fixtures-")),
+      fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-node-host-fixtures-")),
     );
-    sharedOHome = path.join(sharedFixtureRoot, "o-home");
-    fs.mkdirSync(sharedOHome, { recursive: true });
+    sharedAurotroneHome = path.join(sharedFixtureRoot, "aurotrone-home");
+    fs.mkdirSync(sharedAurotroneHome, { recursive: true });
   });
 
   afterAll(() => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     if (sharedFixtureRoot) {
       fs.rmSync(sharedFixtureRoot, { recursive: true, force: true });
     }
@@ -92,20 +92,20 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   beforeEach(() => {
     vi.stubEnv("BASH_ENV", undefined);
     vi.stubEnv("ENV", undefined);
-    previousOHome = process.env.AUROTRONE_HOME;
-    process.env.AUROTRONE_HOME = sharedOHome;
+    previousAurotroneHome = process.env.AUROTRONE_HOME;
+    process.env.AUROTRONE_HOME = sharedAurotroneHome;
     approvalsStore.testing.reset();
-    deleteExecApprovalsConfigRow(openOStateDatabase().db);
+    deleteExecApprovalsConfigRow(openAurotroneStateDatabase().db);
     clearRuntimeConfigSnapshot();
   });
 
   afterEach(() => {
     approvalsStore.testing.reset();
     clearRuntimeConfigSnapshot();
-    if (previousOHome === undefined) {
+    if (previousAurotroneHome === undefined) {
       delete process.env.AUROTRONE_HOME;
     } else {
-      process.env.AUROTRONE_HOME = previousOHome;
+      process.env.AUROTRONE_HOME = previousAurotroneHome;
     }
   });
 
@@ -260,7 +260,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   }
 
   async function durableFixture(options: { payload?: string; fallback?: boolean } = {}) {
-    const tempDir = fixtureDir("o-durable-");
+    const tempDir = fixtureDir("aurotrone-durable-");
     const prepared = await prepareCwdSession(
       ["/bin/sh", "-c", options.payload ?? "/bin/ls"],
       tempDir,
@@ -539,7 +539,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
       ok: false,
       error: {
         code: "UNAVAILABLE",
-        message: expect.stringContaining("o-mac --profile <name> status --json"),
+        message: expect.stringContaining("aurotrone-mac --profile <name> status --json"),
       },
     });
   });
@@ -629,7 +629,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   it.each(["medium"] as const)(
     "uses auto reviewer for system.run approval misses with %s risk when exec mode is auto",
     async (risk) => {
-      const tmp = fixtureDir("o-system-run-auto-review-");
+      const tmp = fixtureDir("aurotrone-system-run-auto-review-");
       const executablePath = executable(tmp, "read-info");
       setRuntimeConfigSnapshot({ tools: { exec: { mode: "auto" } } });
       const autoReviewer = vi.fn<ExecAutoReviewer>(() => ({
@@ -697,7 +697,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   );
 
   it("does not auto-review direct system.run approval misses without an approval plan", async () => {
-    const tmp = fixtureDir("o-system-run-auto-review-no-plan-");
+    const tmp = fixtureDir("aurotrone-system-run-auto-review-no-plan-");
     const executablePath = executable(tmp, "read-info");
     setRuntimeConfigSnapshot({ tools: { exec: { mode: "auto" } } });
     const autoReviewer = vi.fn<ExecAutoReviewer>(() => ({
@@ -723,7 +723,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   it.runIf(process.platform !== "win32").each(["/bin/sh"])(
     "does not auto-review direct %s login-shell startup",
     async (shell) => {
-      const tmp = fixtureDir("o-system-run-auto-review-login-");
+      const tmp = fixtureDir("aurotrone-system-run-auto-review-login-");
       setRuntimeConfigSnapshot({ tools: { exec: { mode: "auto" } } });
       const autoReviewer = vi.fn<ExecAutoReviewer>(() => ({
         decision: "allow-once",
@@ -759,7 +759,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   it.each(["ask", "deny"] as const)(
     "does not execute when system.run auto reviewer returns %s",
     async (decision) => {
-      const tmp = fixtureDir("o-system-run-auto-review-ask-");
+      const tmp = fixtureDir("aurotrone-system-run-auto-review-ask-");
       const executablePath = executable(tmp, "read-info");
       setRuntimeConfigSnapshot({ tools: { exec: { mode: "auto" } } });
       const autoReviewer = vi.fn<ExecAutoReviewer>(() => ({
@@ -807,7 +807,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
     "preserves wrapper argv for approved env shell commands",
     async () => {
       for (const preferMacAppExecHost of [false, true]) {
-        const tmp = fixtureDir("o-approved-wrapper-");
+        const tmp = fixtureDir("aurotrone-approved-wrapper-");
         const invoke = await runInvoke({
           preferMacAppExecHost,
           command: ["env", "sh", "-c", "echo SAFE"],
@@ -917,7 +917,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
       }));
       const sendInvokeResult = vi.fn(async () => {});
       await withPathTokenCommand(
-        "o-allowlist-path-pin-",
+        "aurotrone-allowlist-path-pin-",
         async ({ link: _link, expected }) => {
           approvalsStore.saveExecApprovals(
             policy("allowlist", "off", "deny", {
@@ -952,7 +952,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
     "finishes an admitted launch when node policy changes at $boundary (revoke=$revoke)",
     async ({ boundary, revoke }) => {
       const { runCommand } = await import("./invoke-run-command.js");
-      const cwd = fixtureDir("o-node-policy-before-spawn-");
+      const cwd = fixtureDir("aurotrone-node-policy-before-spawn-");
       fs.writeFileSync(path.join(cwd, "approved.txt"), "");
       const revokePolicy = () => {
         if (!revoke) {
@@ -1006,7 +1006,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   ] as const)(
     "checks executable identity for $approval approval when resolution is $driftAt",
     async ({ approval, driftAt }) => {
-      const tmp = fixtureDir("o-approval-executable-identity-");
+      const tmp = fixtureDir("aurotrone-approval-executable-identity-");
       const prepared = await prepareCwd(["/bin/sh", "-c", "ls *.ts"], tmp);
       requireApprovalPlan(prepared, "expected a bound shell command plan");
       const resolveCommand = commandResolution.resolveCommandResolutionFromArgv;
@@ -1072,7 +1072,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   );
 
   it("revalidates approved script operands after authorization commit", async () => {
-    const tmp = fixtureDir("o-approval-script-post-commit-drift-");
+    const tmp = fixtureDir("aurotrone-approval-script-post-commit-drift-");
     const fixture = createMutableScriptOperandFixture(tmp);
     fs.writeFileSync(fixture.scriptPath, fixture.initialBody);
     if (process.platform !== "win32") {
@@ -1104,7 +1104,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
 
   it("validates approved runtime script operand bindings at dispatch", async () => {
     await withFakeTsxOnPath(async () => {
-      const tmp = fixtureDir("o-approval-tsx-script-drift-");
+      const tmp = fixtureDir("aurotrone-approval-tsx-script-drift-");
       const fixture = createTsxScriptOperandFixture(tmp);
       fs.writeFileSync(fixture.scriptPath, fixture.initialBody);
       const prepared = await prepareCwd(fixture.command, tmp);
@@ -1124,7 +1124,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
         "SYSTEM_RUN_DENIED: approval script operand changed before execution",
         true,
       );
-      const missingBindingTmp = fixtureDir("o-approval-tsx-missing-binding-");
+      const missingBindingTmp = fixtureDir("aurotrone-approval-tsx-missing-binding-");
       const missingBindingFixture = createTsxScriptOperandFixture(missingBindingTmp);
       fs.writeFileSync(missingBindingFixture.scriptPath, missingBindingFixture.initialBody);
       const missingBindingPrepared = await prepareCwd(
@@ -1155,7 +1155,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
     const { runCommand, sendInvokeResult, sendNodeEvent } = createInvokeSpies();
 
     approvalsStore.saveExecApprovals(allowlistPolicy({ autoAllowSkills: true }));
-    const tempHome = sharedOHome;
+    const tempHome = sharedAurotroneHome;
     const skillBinPath = path.join(tempHome, "skill-bin");
     fs.writeFileSync(skillBinPath, "#!/bin/sh\necho should-not-run\n", { mode: 0o755 });
     fs.chmodSync(skillBinPath, 0o755);
@@ -1274,8 +1274,8 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
         {
           AUROTRONE_CHANNEL_CONTEXT: '{"chat":{"id":"old"}}',
           AUROTRONE_SUBAGENT_EXEC: "1",
-          O_Channel_Context: '{"chat":{"id":"old"}}',
-          O_Subagent_Exec: "1",
+          Aurotrone_Channel_Context: '{"chat":{"id":"old"}}',
+          Aurotrone_Subagent_Exec: "1",
         },
         async () => {
           const inheritedMarkers = Object.fromEntries(
@@ -1291,8 +1291,8 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
           } else {
             expect(env?.AUROTRONE_CHANNEL_CONTEXT).toBe(channel);
             expect(env?.AUROTRONE_SUBAGENT_EXEC).toBe(subagent);
-            expect(env).not.toHaveProperty("O_Channel_Context");
-            expect(env).not.toHaveProperty("O_Subagent_Exec");
+            expect(env).not.toHaveProperty("Aurotrone_Channel_Context");
+            expect(env).not.toHaveProperty("Aurotrone_Subagent_Exec");
           }
         },
       );
@@ -1317,7 +1317,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   });
 
   it("does not restore a revoked allowlist rule during explicit allow-always persistence", async () => {
-    const tempDir = fixtureDir("o-allow-always-revoked-rule-");
+    const tempDir = fixtureDir("aurotrone-allow-always-revoked-rule-");
     const executablePath = executable(tempDir, "approved-tool");
     const matchedEntry = { pattern: fs.realpathSync(executablePath) };
     const expectedPolicySnapshot = {
@@ -1406,7 +1406,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   );
 
   it("preserves exact-plan forwarded auto-review for strict inline eval", async () => {
-    const plan = await strictInlinePlan("o-forwarded-inline-");
+    const plan = await strictInlinePlan("aurotrone-forwarded-inline-");
     setRuntimeConfigSnapshot({ tools: { exec: { strictInlineEval: true } } });
     approvalsStore.saveExecApprovals(policy("full", "on-miss", "deny"));
     const commitAuthorization = vi.fn(commitExecAuthorizationLocked);
@@ -1635,7 +1635,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   });
 
   it("does not let timeout fallback satisfy strict inline review", async () => {
-    const plan = await strictInlinePlan("o-fallback-inline-");
+    const plan = await strictInlinePlan("aurotrone-fallback-inline-");
     setRuntimeConfigSnapshot({ tools: { exec: { strictInlineEval: true } } });
     approvalsStore.saveExecApprovals(policy("full", "always", "full", {}));
     const invoke = await runLocal({
@@ -1650,7 +1650,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   it("persists benign awk allow-always approvals in strict inline-eval mode without reopening inline carriers", async () => {
     setRuntimeConfigSnapshot({ tools: { exec: { strictInlineEval: true } } });
     approvalsStore.saveExecApprovals(allowlistPolicy());
-    const tempDir = fixtureDir("o-inline-eval-awk-");
+    const tempDir = fixtureDir("aurotrone-inline-eval-awk-");
     const executablePath = executable(tempDir, "gawk");
     fs.writeFileSync(path.join(tempDir, "script.awk"), "{ print }\n");
     const benign = await runLocal({
@@ -1702,7 +1702,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   it("does not persist allow-always approvals for strict inline-eval make carriers", async () => {
     setRuntimeConfigSnapshot({ tools: { exec: { strictInlineEval: true } } });
     approvalsStore.saveExecApprovals(allowlistPolicy());
-    const tempDir = fixtureDir("o-inline-eval-make-");
+    const tempDir = fixtureDir("aurotrone-inline-eval-make-");
     const executablePath = executable(tempDir, "make");
     const makefilePath = path.join(tempDir, "Makefile");
     fs.writeFileSync(makefilePath, "all:\n\t@echo inline-eval-ok\n");
@@ -1734,7 +1734,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
           commandPrefix: ["env", "FOO=bar", "cmd.exe", "/d", "/s", "/c"],
         },
       ]) {
-        const tempDir = fixtureDir("o-cmd-wrapper-allow-");
+        const tempDir = fixtureDir("aurotrone-cmd-wrapper-allow-");
         const scriptPath = path.join(tempDir, "check_mail.cmd");
         fs.writeFileSync(scriptPath, "@echo off\r\necho ok\r\n");
         const command = [...testCase.commandPrefix, `${scriptPath} --limit 5`];
@@ -1766,7 +1766,7 @@ describe("handleSystemRunInvoke mac app exec host routing", () => {
   it("fails closed when cmd.exe wrapper trust is downgraded before execution", async () => {
     const platformSpy = vi.spyOn(process, "platform", "get").mockReturnValue("win32");
     try {
-      const tempDir = fixtureDir("o-cmd-wrapper-downgraded-");
+      const tempDir = fixtureDir("aurotrone-cmd-wrapper-downgraded-");
       const commandName = "check_mail.cmd";
       const command = ["env", "FOO=bar", "cmd.exe", "/d", "/s", "/c", `${commandName} --limit 5`];
       const ordinaryPattern = "*";

@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core/expect";
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { GatewayTrustedProxyConfig } from "../config/types.gateway.js";
 import { resolveGatewayProbeAuthSafe } from "../gateway/probe-auth.js";
 import { collectDeepProbeFindings } from "./audit-deep-probe-findings.js";
@@ -14,7 +14,7 @@ import { collectGatewayConfigFindings } from "./audit-gateway-config.js";
 import { collectAuditModelRefs } from "./audit-model-refs.js";
 import { runSecurityAuditCore } from "./audit.js";
 
-const audit = (cfg: OConfig) => collectGatewayConfigFindings(cfg, cfg, {});
+const audit = (cfg: AurotroneConfig) => collectGatewayConfigFindings(cfg, cfg, {});
 const auth = { mode: "token", token: "very-long-browser-token-0123456789" } as const;
 
 function hasFinding(
@@ -72,14 +72,14 @@ describe("security audit gateway exposure findings", () => {
   });
 
   it("warns when the MCP Apps bridge is enabled", () => {
-    const cfg: OConfig = { mcp: { apps: { enabled: true } } };
+    const cfg: AurotroneConfig = { mcp: { apps: { enabled: true } } };
     expect(audit(cfg)).toContainEqual(
       expect.objectContaining({ checkId: "mcp.apps.enabled", severity: "warn" }),
     );
   });
 
   it("warns on insecure or dangerous flags", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       hooks: {
         gmail: { allowUnsafeExternalContent: true },
         mappings: [{ allowUnsafeExternalContent: true }],
@@ -136,7 +136,7 @@ describe("security audit gateway exposure findings", () => {
   });
 
   it("flags dangerous host-header origin fallback and suppresses missing allowed-origins finding", () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         bind: "lan",
         auth,
@@ -165,7 +165,7 @@ describe("security audit gateway exposure findings", () => {
     [["127.0.0.2"], "critical"],
     [["127.0.0.1/32abc"], "critical"],
   ] as const)("scores X-Real-IP fallback risk for %j", (trustedProxies, expectedSeverity) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         bind: "loopback",
         allowRealIpFallback: true,
@@ -185,7 +185,7 @@ describe("security audit gateway exposure findings", () => {
       expectedSeverity: "warn",
     },
   ] as const)("scores mDNS full mode risk on $name", ({ gateway, expectedSeverity }) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: { ...gateway, auth },
       discovery: { mdns: { mode: "full" } },
     };
@@ -214,7 +214,7 @@ describe("security audit gateway exposure findings", () => {
     ];
 
     for (const [suffix, severity, trustedProxy, proxies] of cases) {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         gateway: {
           bind: "lan",
           trustedProxies: proxies ?? ["10.0.0.1"],
@@ -249,25 +249,25 @@ const control = exposure + "control_plane_tools";
 const critical = { severity: "critical" };
 const warn = { severity: "warn" };
 const disabled = { elevated: { enabled: false } };
-function trustAudit(cfg: OConfig) {
+function trustAudit(cfg: AurotroneConfig) {
   return [...collectExposureMatrixFindings(cfg), ...collectLikelyMultiUserSetupFindings(cfg)];
 }
 function channel(
-  channels: OConfig["channels"],
-  tools: OConfig["tools"] = disabled,
-): OConfig {
+  channels: AurotroneConfig["channels"],
+  tools: AurotroneConfig["tools"] = disabled,
+): AurotroneConfig {
   return { channels, tools };
 }
 function openGroup(
-  tools: OConfig["tools"] = {},
-  agents?: OConfig["agents"],
-): OConfig {
+  tools: AurotroneConfig["tools"] = {},
+  agents?: AurotroneConfig["agents"],
+): AurotroneConfig {
   return { ...channel({ whatsapp: { groupPolicy: "open" } }, { ...disabled, ...tools }), agents };
 }
-function openDm(tools: OConfig["tools"]): OConfig {
+function openDm(tools: AurotroneConfig["tools"]): AurotroneConfig {
   return channel({ slack: { dmPolicy: "open" } }, { ...disabled, ...tools });
 }
-type Binding = NonNullable<OConfig["bindings"]>[number];
+type Binding = NonNullable<AurotroneConfig["bindings"]>[number];
 function room(agentId: string, scope: "main" | "per-group", kind?: "group" | "channel"): Binding {
   return {
     agentId,
@@ -279,7 +279,7 @@ function room(agentId: string, scope: "main" | "per-group", kind?: "group" | "ch
     session: { groupScope: scope },
   };
 }
-const bindings = (...entries: Binding[]): OConfig => ({ bindings: entries });
+const bindings = (...entries: Binding[]): AurotroneConfig => ({ bindings: entries });
 type Expected = {
   severity?: string;
   detail?: string[];
@@ -310,9 +310,9 @@ function checkFinding(
     }
   }
 }
-const check = (cfg: OConfig, id: string, expected?: Expected) =>
+const check = (cfg: AurotroneConfig, id: string, expected?: Expected) =>
   checkFinding(trustAudit(cfg), id, expected);
-function absent(cfg: OConfig, ...ids: string[]) {
+function absent(cfg: AurotroneConfig, ...ids: string[]) {
   const findings = trustAudit(cfg);
   for (const checkId of ids) {
     expect(findings).not.toContainEqual(expect.objectContaining({ checkId }));
@@ -443,7 +443,7 @@ describe("security audit trust model findings", () => {
       },
     );
     check(
-      { channels: { discord: { dm: { policy: "open" } } } } as unknown as OConfig,
+      { channels: { discord: { dm: { policy: "open" } } } } as unknown as AurotroneConfig,
       elevated,
       { detail: ["channels.discord.dm.policy"] },
     );
@@ -454,7 +454,7 @@ describe("security audit trust model findings", () => {
     });
     const canonical = trustAudit({
       channels: { discord: { dmPolicy: "allowlist", dm: { policy: "open" } } },
-    } as unknown as OConfig);
+    } as unknown as AurotroneConfig);
     expect(
       canonical.some((entry) => entry.checkId.startsWith("security.exposure.open_groups_")),
     ).toBe(false);
@@ -505,10 +505,10 @@ const passwordRef = { source: "env", provider: "default", id: "GW_PASSWORD" } as
 const gatewayPassword = "config-gateway-password-1234567890";
 const reuseId = "hooks.token_reuse_gateway_token";
 function auditSecretReuse(
-  gatewayAuth: NonNullable<OConfig["gateway"]>["auth"],
+  gatewayAuth: NonNullable<AurotroneConfig["gateway"]>["auth"],
   token: string,
   options: Partial<AuditOptions> = {},
-  providers: NonNullable<OConfig["secrets"]>["providers"] = { default: { source: "env" } },
+  providers: NonNullable<AurotroneConfig["secrets"]>["providers"] = { default: { source: "env" } },
 ) {
   return runSecurityAuditCore({
     config: {
@@ -540,7 +540,7 @@ describe("security audit hooks ingress findings", () => {
   it("evaluates hooks ingress auth and routing findings", () => {
     const requestSessionKeyHooks = { ...baseHooks, allowRequestSessionKey: true };
     function checkHooks(
-      cfg: OConfig,
+      cfg: AurotroneConfig,
       suffix: string,
       severity: "warn" | "critical" = "warn",
       env = process.env,
@@ -675,11 +675,11 @@ const web = { search: { enabled: true }, fetch: { enabled: true } };
 const browser = { enabled: true };
 function modelConfig(
   primary: string,
-  defaults: NonNullable<NonNullable<OConfig["agents"]>["defaults"]> = {},
-): OConfig {
+  defaults: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]> = {},
+): AurotroneConfig {
   return { agents: { defaults: { model: { primary }, ...defaults } }, tools: { web }, browser };
 }
-function risk(cfg: OConfig, expected: Expected, env: NodeJS.ProcessEnv = {}) {
+function risk(cfg: AurotroneConfig, expected: Expected, env: NodeJS.ProcessEnv = {}) {
   checkFinding(collectSmallModelRiskFindings({ cfg, env }), "models.small_params", expected);
 }
 
@@ -693,7 +693,7 @@ describe("security audit small-model risk findings", () => {
             structured: { model: { primary: "ollama/gemma-4b", fallbacks: ["ollama/phi-3b"] } },
           },
         },
-      } satisfies OConfig),
+      } satisfies AurotroneConfig),
     ).toEqual([
       { id: "ollama/mistral-8b", source: "agents.entries.simple.model" },
       { id: "ollama/gemma-4b", source: "agents.entries.structured.model.primary" },
@@ -834,7 +834,7 @@ describe("security audit small-model risk findings", () => {
 describe("security audit gateway auth selection", () => {
   it("adds warning finding when probe auth SecretRef is unavailable", () => {
     const token = { source: "env", provider: "default", id: "MISSING_GATEWAY_TOKEN" } as const;
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: { mode: "local", auth: { mode: "token", token } },
       secrets: { providers: { default: { source: "env" } } },
     };

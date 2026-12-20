@@ -1,6 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { OPackageManifest } from "./manifest.js";
+import type { AurotronePackageManifest } from "./manifest.js";
 import { pluginCacheRealpathSync } from "./plugin-cache-files.js";
 import { getPluginCacheRoot } from "./plugin-cache.js";
 import type { PluginOrigin } from "./plugin-origin.types.js";
@@ -30,7 +30,7 @@ type DoctorArtifactSelection = {
   rootDir: string;
   origin: PluginOrigin;
   sourcePreferred?: boolean;
-  packageManifest?: OPackageManifest;
+  packageManifest?: AurotronePackageManifest;
 };
 
 export function resolvePluginDoctorContractArtifact(

@@ -34,7 +34,7 @@ type UnifiedTalkSessionRecord =
     };
 
 const unifiedTalkSessions = resolveGlobalMap<string, UnifiedTalkSessionRecord>(
-  Symbol.for("o.unifiedTalkSessions"),
+  Symbol.for("aurotrone.unifiedTalkSessions"),
   "close-and-restart",
 );
 type TalkConnectionCleanup = {
@@ -47,7 +47,7 @@ const talkConnectionCleanups = resolveGlobalMap<
   string,
   Map<TalkConnectionCleanupKind, TalkConnectionCleanup>
 >(
-  Symbol.for("o.talkConnectionCleanups"),
+  Symbol.for("aurotrone.talkConnectionCleanups"),
   (connections) => closeTalkConnections(connections.keys()),
   "close-and-restart",
 );

@@ -26,7 +26,7 @@ vi.mock("../chat/chat-pane.tsx", async () => {
   const { chatPaneProperties } = await import("../chat/chat-pane-inputs.ts");
   return {
     ChatPaneView: defineSolidBridge<ChatPaneProps>(
-      "o-chat-pane",
+      "aurotrone-chat-pane",
       () => {
         useApplication();
         return null;
@@ -115,7 +115,7 @@ it("loads app view and conversation alongside discovery, retries errors, and ret
   await waitForSolid(() => expect(started).toHaveBeenCalledOnce());
   expect(preload).toHaveBeenCalledOnce();
   expect(container.querySelector('[role="status"]')?.textContent).toContain("Loading");
-  expect(container.querySelector("o-chat-pane")).toBeNull();
+  expect(container.querySelector("aurotrone-chat-pane")).toBeNull();
   appView.reject(new Error("App view preload failed"));
   await expect(appView.promise).rejects.toThrow("App view preload failed");
   await waitForSolid(() => {
@@ -132,7 +132,7 @@ it("loads app view and conversation alongside discovery, retries errors, and ret
   mockLoad(retry.promise);
   mounted.getByRole("button", { name: "Try again" }).click();
   await waitForSolid(() => expect(started).toHaveBeenCalledTimes(2));
-  expect(container.querySelector("o-chat-pane")).toBeNull();
+  expect(container.querySelector("aurotrone-chat-pane")).toBeNull();
   setSearch("");
   await waitForSolid(() => expect(container.querySelector(".apps-page")).not.toBeNull());
   retry.reject(new Error("Retired conversation download"));
@@ -142,15 +142,15 @@ it("loads app view and conversation alongside discovery, retries errors, and ret
   mockLoad(Promise.resolve());
   setSearch("?server=parts&tool=library");
   await waitForSolid(() => expect(started).toHaveBeenCalledTimes(3));
-  expect(container.querySelector("o-chat-pane")).toBeNull();
+  expect(container.querySelector("aurotrone-chat-pane")).toBeNull();
   discovered.resolve();
   await waitForSolid(() =>
-    expect(container.querySelector("o-chat-pane")?.mcpAppLaunch).toMatchObject({
+    expect(container.querySelector("aurotrone-chat-pane")?.mcpAppLaunch).toMatchObject({
       sessionKey: "agent:main:one",
       serverName: "parts",
     }),
   );
-  const pane = container.querySelector("o-chat-pane")!;
+  const pane = container.querySelector("aurotrone-chat-pane")!;
   expect(pane.className).toBe("mcp-app-conversation");
   expect(container.querySelector(".hub-page-header")).toBeNull();
   expect(mounted.queryByRole("button", { name: "Close app" })).toBeNull();
@@ -159,7 +159,7 @@ it("loads app view and conversation alongside discovery, retries errors, and ret
   expect(pane.presentationId).toBe("plugin-app:agent:main:one");
   setSearch("?server=parts&tool=library&path=/updated");
   await waitForSolid(() => expect(pane.mcpAppLaunch?.deepLink).toBe("/updated"));
-  expect(container.querySelector("o-chat-pane")).toBe(pane);
+  expect(container.querySelector("aurotrone-chat-pane")).toBe(pane);
   expect(container.querySelector('[role="alert"]')).toBeNull();
 });
 
@@ -174,7 +174,7 @@ it("offers sign-in recovery for a missing app but not for a bad link to an avail
   const mounted = mountApps(Promise.resolve());
   mounted.setSearch("?plugin=issues&tool=show");
   await waitForSolid(() => expect(mounted.getByRole("alert").textContent).toContain("new chat"));
-  expect(mounted.container.querySelector("o-chat-pane")).toBeNull();
+  expect(mounted.container.querySelector("aurotrone-chat-pane")).toBeNull();
   mounted.setSearch("?server=parts&tool=unknown");
   await waitForSolid(() =>
     expect(mounted.getByRole("alert").textContent).toBe(
@@ -198,7 +198,7 @@ it("discovers the session's agent while selection is switching", async () => {
   });
   discovered.resolve();
   await waitForSolid(() =>
-    expect(mounted.container.querySelector("o-chat-pane")?.mcpAppLaunch).toMatchObject({
+    expect(mounted.container.querySelector("aurotrone-chat-pane")?.mcpAppLaunch).toMatchObject({
       sessionKey: "agent:main:main",
       agentId: "main",
       serverName: "parts",

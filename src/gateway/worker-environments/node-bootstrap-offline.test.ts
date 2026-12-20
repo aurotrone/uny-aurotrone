@@ -125,7 +125,7 @@ describe("offline node bootstrap", () => {
     await tar.extract({ file: artifact.tarballPath, cwd: installed });
     const { stdout } = await promisify(execFile)(
       process.execPath,
-      [path.join(installed, "package/o.mjs")],
+      [path.join(installed, "package/aurotrone.mjs")],
       { env: { PATH: "", npm_config_registry: "http://127.0.0.1:9" } },
     );
     expect(stdout.trim()).toBe("1.0.0:2.0.0:plugin-owned");

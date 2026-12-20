@@ -4,12 +4,12 @@ import { fingerprintOpaqueRuntimeOwner } from "../agents/execution-auth-binding.
 import { getRegisteredAgentHarness } from "../agents/harness/registry.js";
 import { loadAgentRuntimePluginRegistryHandle } from "../agents/runtime-plugins.js";
 import { readConfigFileSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
 import { withPluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveSystemAgentConfiguredRouteFromConfig } from "./inference-route.js";
 import { runSystemAgent } from "./system-agent.js";
 import { createSystemAgentTestRuntime } from "./system-agent.runtime.test-support.js";
@@ -18,7 +18,7 @@ import { createSystemAgentVerifiedInferenceBinding } from "./verified-inference.
 it.each([false, true])(
   "owns the private harness until the conversation settles (throws: %s)",
   (throws) =>
-    withOTestState(
+    withAurotroneTestState(
       { label: "system-agent-harness", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         const id = "conversation-harness";
@@ -27,7 +27,7 @@ it.each([false, true])(
         const before = process.listenerCount(nativeEvent);
         const events: string[] = [];
         const observe = (event: string) => events.push(event);
-        await state.writeJson(`${id}/o.plugin.json`, {
+        await state.writeJson(`${id}/aurotrone.plugin.json`, {
           id,
           activation: { onAgentHarnesses: [id] },
           configSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -70,7 +70,7 @@ it.each([false, true])(
             slots: { memory: "none" },
             entries: { [id]: { enabled: true } },
           },
-        } satisfies OConfig);
+        } satisfies AurotroneConfig);
         const snapshot = await readConfigFileSnapshot();
         expect(snapshot.valid).toBe(true);
         const config = snapshot.runtimeConfig ?? snapshot.config;

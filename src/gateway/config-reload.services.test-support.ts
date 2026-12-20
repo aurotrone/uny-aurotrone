@@ -1,6 +1,6 @@
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/config.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/config.js";
 import { hashRuntimeConfigValue } from "../config/runtime-snapshot.js";
 import {
   attachRuntimeConfigWriteApplication,
@@ -9,7 +9,7 @@ import {
 import { createTestPluginApi } from "../plugin-sdk/plugin-test-api.js";
 import * as sqliteRuntime from "../plugin-sdk/sqlite-runtime.js";
 import { getPluginRuntimeGeneration, PluginRuntimeApplicationError } from "../plugins/lifecycle.js";
-import type { OPluginDefinition } from "../plugins/plugin-definition.types.js";
+import type { AurotronePluginDefinition } from "../plugins/plugin-definition.types.js";
 import { getPluginInstance } from "../plugins/plugin-instance-scope.js";
 import { withPluginLifecycleLease } from "../plugins/plugin-lifecycle-lease.js";
 import { createTestPluginRegistry } from "../plugins/registry-runtime.test-helpers.js";
@@ -48,7 +48,7 @@ const loadedPlugins = await Promise.all(
   ["browser", "workboard", "file-transfer"].map(async (pluginId) => {
     const surface = { pluginId, artifactBasename: "index.ts" };
     const { default: plugin } = await loadBundledPluginFacade<{
-      default: OPluginDefinition;
+      default: AurotronePluginDefinition;
     }>(surface);
     return { pluginId, plugin, runtimeSource: resolveBundledPluginPublicModulePath(surface) };
   }),
@@ -62,11 +62,11 @@ export async function createReadyReloader(...args: Parameters<typeof createReloa
   return harness;
 }
 
-export function snapshotOf(config: OConfig, hash?: string) {
+export function snapshotOf(config: AurotroneConfig, hash?: string) {
   return makeSnapshot({ config, ...(hash === undefined ? {} : { hash }) });
 }
 
-export function configWithReload<T extends OConfig>(config: T) {
+export function configWithReload<T extends AurotroneConfig>(config: T) {
   return { gateway: { reload: {} }, ...config };
 }
 
@@ -77,7 +77,7 @@ export function expectCalls(count: number, ...callbacks: Array<{ mock: { calls: 
 }
 
 type Harness = ReturnType<typeof createReloaderHarness>;
-function expectApplied(harness: Harness, count: number, config: OConfig) {
+function expectApplied(harness: Harness, count: number, config: AurotroneConfig) {
   expect(harness.onHotReload).toHaveBeenCalledTimes(count);
   expect(harness.onConfigApplied.mock.lastCall?.[1]).toEqual(config);
 }
@@ -85,7 +85,7 @@ function expectApplied(harness: Harness, count: number, config: OConfig) {
 type PluginChange = Parameters<Harness["reloader"]["applyPluginLifecycleChange"]>[0];
 export function applyPluginChange(
   harness: Harness,
-  config: OConfig,
+  config: AurotroneConfig,
   options: Partial<Omit<PluginChange, "config">> = {},
 ) {
   return harness.reloader.applyPluginLifecycleChange({
@@ -103,8 +103,8 @@ function serviceRegistrar(registry: ReturnType<typeof createTestRegistry>, plugi
 }
 
 function agentConfig(
-  roboauro: NonNullable<NonNullable<OConfig["agents"]>["entries"]>[string] = {},
-): OConfig {
+  roboauro: NonNullable<NonNullable<AurotroneConfig["agents"]>["entries"]>[string] = {},
+): AurotroneConfig {
   return { agents: { entries: { roboauro } } };
 }
 
@@ -147,7 +147,7 @@ export function registerPluginServiceReloadTests() {
           restartChannels: new Set(),
         });
       }
-      const profiles = buildGatewayReloadPlan(["browser.profiles.o.headless"]);
+      const profiles = buildGatewayReloadPlan(["browser.profiles.aurotrone.headless"]);
       expect(profiles).toMatchObject({ restartGateway: false, restartServices: new Set() });
     } finally {
       setActivePluginRegistry(emptyRegistry);
@@ -199,7 +199,7 @@ export function registerPluginServiceReloadTests() {
       expect(harness.onRestart).not.toHaveBeenCalled();
 
       const sole = agentConfig();
-      const cases: Array<[OConfig, boolean, boolean?, OConfig?]> = [
+      const cases: Array<[AurotroneConfig, boolean, boolean?, AurotroneConfig?]> = [
         [nextConfig, false],
         [agentConfig({ workspace: "/workspace/new" }), true],
         [{ agents: { defaults: { workspace: "/workspace" }, ...sole.agents } }, true],
@@ -245,10 +245,10 @@ export function registerPluginDrainReloadTests(enableRealSkillsRefresh: () => vo
       resetPluginRuntimeStateForTest();
     });
 
-    const pluginConfig = <T extends NonNullable<OConfig["plugins"]>["entries"]>(
+    const pluginConfig = <T extends NonNullable<AurotroneConfig["plugins"]>["entries"]>(
       entries: T,
     ) => ({ plugins: { entries } });
-    const codexConfig = (sandbox: string): OConfig =>
+    const codexConfig = (sandbox: string): AurotroneConfig =>
       pluginConfig({ codex: { enabled: true, config: { sandbox } } });
     const codexRuntime = (operationId: string) => ({
       operationId,
@@ -277,7 +277,7 @@ export function registerPluginDrainReloadTests(enableRealSkillsRefresh: () => vo
               providers: { openai: { baseUrl: "https://api.openai.com/v1", models: [] } },
             },
           },
-        ] satisfies OConfig[]) {
+        ] satisfies AurotroneConfig[]) {
           config = { ...initialConfig, ...update };
           await flushWatcherChange(harness);
           expect(harness.onHotReload.mock.lastCall?.[0].reloadPlugins).toBe(false);
@@ -304,7 +304,7 @@ export function registerPluginDrainReloadTests(enableRealSkillsRefresh: () => vo
               notes,
             });
           const initialConfig = settings("original");
-          let config: OConfig = settings("pending");
+          let config: AurotroneConfig = settings("pending");
           const builder = createTestPluginRegistry();
           const record = createPluginRecord({ id: "codex", source: "/synthetic/codex.ts" });
           builder.registry.plugins.push(record);
@@ -390,7 +390,7 @@ export function registerPluginDrainReloadTests(enableRealSkillsRefresh: () => vo
       );
 
       const createDrainBudgetHarness = async (mode: "hybrid" | "off") => {
-        let config: OConfig = {
+        let config: AurotroneConfig = {
           ...codexConfig("read-only"),
           gateway: { reload: { mode } },
         };
@@ -572,7 +572,7 @@ export function registerPluginDrainReloadTests(enableRealSkillsRefresh: () => vo
       });
 
       it("applies a later Talk edit while plugin work and cleanup keep the replacement deferred", async () => {
-        const initialConfig: OConfig = {
+        const initialConfig: AurotroneConfig = {
           ...codexConfig("read-only"),
           agents: { entries: { main: {} } },
         };
@@ -774,7 +774,7 @@ export function registerPluginDrainReloadTests(enableRealSkillsRefresh: () => vo
             ...codex,
             config: { sandbox: "workspace-write", appServer: { args: ["--replacement"] } },
           };
-          let config: OConfig = pluginConfig({
+          let config: AurotroneConfig = pluginConfig({
             codex: pendingCodex,
             ...(existingEntries ? { other } : {}),
           });
@@ -833,7 +833,7 @@ export function registerPluginDrainReloadTests(enableRealSkillsRefresh: () => vo
       it.each(["none", "file-before", "file-during", "write-during"] as const)(
         "retains real work after manual failure: %s",
         async (event) => {
-          const config: OConfig = {};
+          const config: AurotroneConfig = {};
           const write = makeZeroDebounceHookWrite("next");
           let snapshot = snapshotOf(config, "initial");
           const entered = createDeferred();
@@ -894,7 +894,7 @@ export function registerPluginDrainReloadTests(enableRealSkillsRefresh: () => vo
         "discards stale reads after manual failure: %s",
         async (outcome) => {
           const initialRead = createDeferred<ConfigFileSnapshot>();
-          const config: OConfig = {};
+          const config: AurotroneConfig = {};
           const snapshot = snapshotOf(config, "same");
           const readSnapshot = vi
             .fn<() => Promise<ConfigFileSnapshot>>()

@@ -1,4 +1,4 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
 import android.content.Context
 import android.net.ConnectivityManager
@@ -16,7 +16,7 @@ internal class NetworkMonitor(
   context: Context,
   private val onNetworkAvailable: () -> Unit,
 ) {
-  private val logTag = "O/NetworkMonitor"
+  private val logTag = "Aurotrone/NetworkMonitor"
 
   private val callback =
     object : ConnectivityManager.NetworkCallback() {

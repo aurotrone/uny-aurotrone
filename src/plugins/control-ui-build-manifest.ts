@@ -17,7 +17,7 @@ export function loadPluginControlUiDeclaration(params: {
   rejectHardlinks: boolean;
   rootRealPath?: string;
 }): ReturnType<typeof normalizeManifestControlUi> {
-  const relativePath = "dist/o.plugin.json";
+  const relativePath = "dist/aurotrone.plugin.json";
   if (
     !pluginCacheLstatSync(path.join(params.rootDir, relativePath)) ||
     !pluginCacheLstatSync(path.join(params.rootDir, "package.json"))

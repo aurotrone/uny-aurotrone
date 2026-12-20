@@ -8,7 +8,7 @@ export function agentReaderFixtureFiles(
   const imports = `import type { DatabaseSync } from "node:sqlite";
 import { afterAll, expect, it, vi } from "vitest";
 import { resolveGlobalSingleton } from ${source("shared/global-singleton.ts")};
-import { hasOAgentDatabaseAsyncResources } from ${source("state/o-agent-db-resources.ts")};
+import { hasAurotroneAgentDatabaseAsyncResources } from ${source("state/aurotrone-agent-db-resources.ts")};
 const root = ${JSON.stringify(path.join(fixtureRoot, "agent-reader-state"))};
 const probeKey = Symbol.for("fixture.agentReader");
 const probe = resolveGlobalSingleton<{ reader?: DatabaseSync; afterAllReached: boolean }>(
@@ -18,26 +18,26 @@ const probe = resolveGlobalSingleton<{ reader?: DatabaseSync; afterAllReached: b
 `;
   return {
     "11-a-agent-reader.test.ts": `${imports}
-import { openOAgentDatabase } from ${source("state/o-agent-db.ts")};
-import { closeOAgentDatabaseByPathAsync } from ${source("state/o-agent-db-lifecycle.ts")};
-import { withOAgentDatabaseReadOnly } from ${source("state/o-agent-db-readonly.ts")};
-vi.mock(${source("state/o-agent-db-lifecycle.ts")}, async (importOriginal) => ({
-  ...await importOriginal<typeof import(${source("state/o-agent-db-lifecycle.ts")})>(),
-  closeOAgentDatabasesAsync: async () => {},
+import { openAurotroneAgentDatabase } from ${source("state/aurotrone-agent-db.ts")};
+import { closeAurotroneAgentDatabaseByPathAsync } from ${source("state/aurotrone-agent-db-lifecycle.ts")};
+import { withAurotroneAgentDatabaseReadOnly } from ${source("state/aurotrone-agent-db-readonly.ts")};
+vi.mock(${source("state/aurotrone-agent-db-lifecycle.ts")}, async (importOriginal) => ({
+  ...await importOriginal<typeof import(${source("state/aurotrone-agent-db-lifecycle.ts")})>(),
+  closeAurotroneAgentDatabasesAsync: async () => {},
 }));
 it("retains an ordinary agent reader through file completion", async () => {
   const options = { agentId: "main", env: { AUROTRONE_STATE_DIR: root } };
-  const writer = openOAgentDatabase(options);
-  await closeOAgentDatabaseByPathAsync(writer.path);
+  const writer = openAurotroneAgentDatabase(options);
+  await closeAurotroneAgentDatabaseByPathAsync(writer.path);
   expect(writer.db.isOpen).toBe(false);
-  const read = withOAgentDatabaseReadOnly(({ db }) => db, options);
+  const read = withAurotroneAgentDatabaseReadOnly(({ db }) => db, options);
   expect(read.found).toBe(true);
   if (!read.found) {
     throw new Error("Missing synthetic agent database");
   }
   probe.reader = read.value;
   expect(probe.reader.isOpen).toBe(true);
-  expect(hasOAgentDatabaseAsyncResources()).toBe(true);
+  expect(hasAurotroneAgentDatabaseAsyncResources()).toBe(true);
 });
 afterAll(() => {
   expect(probe.reader?.isOpen, "cached reader must remain open through afterAll").toBe(true);
@@ -49,10 +49,10 @@ it("retires the prior file's cached agent reader and resources", async () => {
   try {
     expect(probe.afterAllReached, "producer afterAll must precede B in the same worker").toBe(true);
     expect(probe.reader?.isOpen, "prior cached reader must close during runner drain").toBe(false);
-    expect(hasOAgentDatabaseAsyncResources(), "prior agent resources must retire before B").toBe(false);
+    expect(hasAurotroneAgentDatabaseAsyncResources(), "prior agent resources must retire before B").toBe(false);
   } finally {
-    const lifecycle = await vi.importActual<typeof import(${source("state/o-agent-db-lifecycle.ts")})>(${source("state/o-agent-db-lifecycle.ts")});
-    await lifecycle.closeOAgentDatabasesAsync(root);
+    const lifecycle = await vi.importActual<typeof import(${source("state/aurotrone-agent-db-lifecycle.ts")})>(${source("state/aurotrone-agent-db-lifecycle.ts")});
+    await lifecycle.closeAurotroneAgentDatabasesAsync(root);
     Reflect.deleteProperty(globalThis, probeKey);
   }
 });

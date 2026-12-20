@@ -28,7 +28,7 @@ const featureMethods = [
   "sessions.catalog.list",
   "sessions.catalog.read",
 ];
-const visiblePane = "o-chat-pane.chat-pane-cache__pane--visible";
+const visiblePane = "aurotrone-chat-pane.chat-pane-cache__pane--visible";
 const exactText = (root: Page | Locator, text: string) => root.getByText(text, { exact: true });
 type CatalogPane = HTMLElement & {
   active: boolean;
@@ -482,7 +482,7 @@ suite.define(() => {
           },
         });
         const activePane = page.locator(
-          "o-chat-pane.chat-pane-cache__pane--active:not([inert])",
+          "aurotrone-chat-pane.chat-pane-cache__pane--active:not([inert])",
         );
         const composer = () => activePane.locator(".agent-chat__composer-combobox > textarea");
         const navigate = async (agentId: string, catalog = true) => {
@@ -512,7 +512,7 @@ suite.define(() => {
         await page.goto(
           `${suite.server.baseUrl}chat/${entrance === "cold link" ? `other${search}` : "main"}`,
         );
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         if (entrance === "sidebar") {
           await sidebar.getByRole("button", { name: /Switch agent/ }).click();
           await sidebar
@@ -547,7 +547,7 @@ suite.define(() => {
         await assertOwner("other");
         expect(await composer().inputValue()).toBe("other retained draft");
         const mainPane = page
-          .locator("o-chat-pane")
+          .locator("aurotrone-chat-pane")
           .filter({ hasText: "main native transcript" });
         expect(await mainPane.count()).toBe(1);
         const readsBeforeReturn = (await gateway.getRequests("sessions.catalog.read")).length;
@@ -561,7 +561,7 @@ suite.define(() => {
         await selectChatLayoutAction(activePane, "Open split view");
         await navigate("main");
         const visiblePanes = page.locator(
-          "o-chat-pane.chat-pane-cache__pane--visible:not([inert])",
+          "aurotrone-chat-pane.chat-pane-cache__pane--visible:not([inert])",
         );
         const splitOwners = ["other", "main"];
         await expect.poll(() => visiblePanes.count()).toBe(2);
@@ -630,10 +630,10 @@ suite.define(() => {
   it("keeps old Beam links working and opens pretty shares under a non-main default agent", async () => {
     await suite.withPage({ viewport: { width: 1280, height: 720 } }, async ({ page }) => {
       const fullId = "0123456789abcdef0123456789abcdef";
-      const prettyPath = "/o/beam/pretty-beam-route-0123456789ab";
-      const queryPath = `/o/chat/research?catalog=beam&host=gateway&thread=${fullId}`;
+      const prettyPath = "/aurotrone/beam/pretty-beam-route-0123456789ab";
+      const queryPath = `/aurotrone/chat/research?catalog=beam&host=gateway&thread=${fullId}`;
       const gateway = await installMockGateway(page, {
-        basePath: "/o",
+        basePath: "/aurotrone",
         defaultAgentId: "research",
         featureMethods,
         methodResponses: {
@@ -714,19 +714,19 @@ suite.define(() => {
       await assertCatalogOwner();
       expect(new URL(page.url())).toMatchObject({ pathname: prettyPath, search: "" });
       for (const reference of ["0123456789ab", "old-title-0123456789ab"]) {
-        await page.goto(new URL(`/o/beam/${reference}`, suite.server.baseUrl).href);
+        await page.goto(new URL(`/aurotrone/beam/${reference}`, suite.server.baseUrl).href);
         await transcript.waitFor();
         await assertCatalogOwner();
         await expect.poll(() => new URL(page.url()).pathname).toBe(prettyPath);
       }
-      await page.goto(new URL("/o/chat/other", suite.server.baseUrl).href);
+      await page.goto(new URL("/aurotrone/chat/other", suite.server.baseUrl).href);
       const beamRow = page.locator("a", { hasText: "Pretty Beam route" }).first();
       await beamRow.waitFor();
       await beamRow.click();
       await transcript.waitFor();
       await assertCatalogOwner("other");
       expect(new URL(page.url()).pathname + new URL(page.url()).search).toBe(
-        `/o/chat/other?catalog=beam&host=gateway&thread=${fullId}`,
+        `/aurotrone/chat/other?catalog=beam&host=gateway&thread=${fullId}`,
       );
       expect((await gateway.getRequests("sessions.catalog.read")).at(-1)?.params).toMatchObject({
         agentId: "other",

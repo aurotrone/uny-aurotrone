@@ -1,14 +1,14 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.MainViewModel
-import ai.o.app.gateway.GatewayEndpoint
-import ai.o.app.gateway.GatewayProxyCredentials
-import ai.o.app.gateway.GatewayProxyPrincipal
-import ai.o.app.gateway.formatGatewayAuthority
-import ai.o.app.i18n.nativeString
-import ai.o.app.ui.design.AuroPrimaryButton
-import ai.o.app.ui.design.AuroTextField
-import ai.o.app.ui.design.AuroTheme
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.gateway.GatewayEndpoint
+import ai.aurotrone.app.gateway.GatewayProxyCredentials
+import ai.aurotrone.app.gateway.GatewayProxyPrincipal
+import ai.aurotrone.app.gateway.formatGatewayAuthority
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.ui.design.AuroPrimaryButton
+import ai.aurotrone.app.ui.design.AuroTextField
+import ai.aurotrone.app.ui.design.AuroTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,7 +31,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import ai.o.app.gateway.gatewayProxyDestination as canonicalGatewayProxyDestination
+import ai.aurotrone.app.gateway.gatewayProxyDestination as canonicalGatewayProxyDestination
 
 internal fun gatewayProxyDestination(endpoint: GatewayEndpoint): String = "${if (endpoint.tlsEnabled) "https" else "http"}://${formatGatewayAuthority(endpoint.host, endpoint.port)}${endpoint.contextPath}"
 
@@ -106,7 +106,7 @@ internal fun GatewayProxyAuthentication(
     }
   }
   if (basicSelected) {
-    Text(nativeString("If chat works but images do not load, update the Gateway and ask the administrator to forward X-O-Gateway-Authorization."), style = AuroTheme.type.caption)
+    Text(nativeString("If chat works but images do not load, update the Gateway and ask the administrator to forward X-Aurotrone-Gateway-Authorization."), style = AuroTheme.type.caption)
     TextButton(onClick = { editing = true }, enabled = enabled && destinationSupported) {
       Text(if (!configured) nativeString("Configure") else nativeString("Edit"))
     }

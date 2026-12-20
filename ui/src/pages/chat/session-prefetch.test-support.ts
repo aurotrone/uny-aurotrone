@@ -128,7 +128,7 @@ export function createSessionPrefetchFixture() {
     },
   };
   const host = document.createElement("div");
-  const shell = document.createElement("o-app-shell");
+  const shell = document.createElement("aurotrone-app-shell");
   shell.append(host);
   document.body.append(shell);
   let unregisterPanes: (() => void)[] = [];
@@ -150,7 +150,7 @@ export function createSessionPrefetchFixture() {
     });
     unregisterPanes.forEach((unregister) => unregister());
     const panes = update.openSessionKeys.map((sessionKey) =>
-      Object.assign(document.createElement("o-chat-pane"), {
+      Object.assign(document.createElement("aurotrone-chat-pane"), {
         sessionKey,
         conversationPresented: update.hiddenConversationSessionKeys?.includes(sessionKey) !== true,
         transcriptLoading: update.loadingSessionKeys?.includes(sessionKey) === true,

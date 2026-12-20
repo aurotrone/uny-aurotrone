@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import { toQaError } from "../../errors.js";
 import type { WhatsAppQaScenarioImplementation } from "./whatsapp-live.contracts.js";
 import {
@@ -20,7 +20,7 @@ function createWhatsAppQuoteReplyScenario(target: "dm" | "group") {
     ...(target === "group" ? { requiresGroupJid: true } : {}),
     marker: `WHATSAPP_QA_REPLY_TO_${target.toUpperCase()}`,
     buildRun: (token) => ({
-      input: `${target === "group" ? "oqa reply" : "Reply"} with only this exact marker: ${token}`,
+      input: `${target === "group" ? "aurotroneqa reply" : "Reply"} with only this exact marker: ${token}`,
       target,
       verify: (reply, context) => {
         requireWhatsAppTriggerMessageId(context);
@@ -48,7 +48,7 @@ export const whatsappConversationScenarios = {
       return {
         configMode: "allowlist",
         expectReply: true,
-        input: `oqa reply with only this exact marker: ${replyToken}`,
+        input: `aurotroneqa reply with only this exact marker: ${replyToken}`,
         matchText: replyToken,
         quietInput: `This group message is intentionally unmentioned. If you respond, include ${quietToken}.`,
         quietMatchText: quietToken,
@@ -77,7 +77,7 @@ export const whatsappConversationScenarios = {
         expectReply: true,
         expectedSutMessageCount: 1,
         input:
-          `oqa pending history context check ${triggerMarker}. ` +
+          `aurotroneqa pending history context check ${triggerMarker}. ` +
           `Reply with only ${okMarker} only if the previous quiet group message is present ` +
           `in prior group context with its context-only sentinel. ` +
           "Do not use current-message text as proof.",
@@ -115,7 +115,7 @@ export const whatsappConversationScenarios = {
           return "broadcast fanout produced main and qa-second replies";
         },
         configMode: "open",
-        input: `oqa broadcast fanout check ${token}`,
+        input: `aurotroneqa broadcast fanout check ${token}`,
         matchText: mainMarker,
         target: "group",
       };
@@ -235,7 +235,7 @@ export const whatsappConversationScenarios = {
         },
         configMode: "allowlist",
         expectReply: true,
-        input: `oqa Mentioned group seed marker ${seedMarker}`,
+        input: `aurotroneqa Mentioned group seed marker ${seedMarker}`,
         matchText: seedMarker,
         target: "group",
       };

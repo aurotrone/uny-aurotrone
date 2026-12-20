@@ -19,7 +19,7 @@ type HookRunnerGlobalState = {
   registry: TrustedPolicyHookRunnerRegistry | null;
 };
 
-const hookRunnerGlobalStateKey = Symbol.for("o.plugins.hook-runner-global-state");
+const hookRunnerGlobalStateKey = Symbol.for("aurotrone.plugins.hook-runner-global-state");
 
 export const hookRunnerGlobalState = resolveGlobalSingleton<HookRunnerGlobalState>(
   hookRunnerGlobalStateKey,

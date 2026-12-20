@@ -4,7 +4,7 @@ import { createTerminalController } from "./terminal-controller.test-support.ts"
 export { createTerminalController } from "./terminal-controller.test-support.ts";
 import type { TerminalGatewayClient } from "./terminal-connection.ts";
 import { TerminalPanelHost } from "./terminal-panel-registration.tsx";
-import type { OTerminalPanel } from "./terminal-panel.ts";
+import type { AurotroneTerminalPanel } from "./terminal-panel.ts";
 
 const factories = new Map<string, CreateGhosttyTerminalMock>();
 const viewportFactories = new WeakMap<HTMLElement, CreateGhosttyTerminalMock>();
@@ -36,12 +36,12 @@ export function registerTestTerminalViewport(
   viewportFactories.set(viewport, factory);
 }
 
-export function createTestTerminalPanel(tagName: string): OTerminalPanel {
+export function createTestTerminalPanel(tagName: string): AurotroneTerminalPanel {
   if (!factories.has(tagName)) {
     throw new Error(`Terminal fixture ${tagName} has not been registered`);
   }
   // SAFETY: defineTestTerminalPanelElement registers the real terminal bridge under this tag.
-  return document.createElement(tagName) as OTerminalPanel;
+  return document.createElement(tagName) as AurotroneTerminalPanel;
 }
 
 export type CreateOptions = {
@@ -75,10 +75,10 @@ export function terminalOpenResult(sessionId: string) {
 
 export function defineTestTerminalPanelElement(
   createGhosttyTerminalMock: CreateGhosttyTerminalMock,
-  tagName = "o-terminal-panel",
+  tagName = "aurotrone-terminal-panel",
 ): string {
   factories.set(tagName, createGhosttyTerminalMock);
-  if (tagName !== "o-terminal-panel") {
+  if (tagName !== "aurotrone-terminal-panel") {
     const Element: CustomElementConstructor = TerminalPanelHost.Element;
     customElements.define(tagName, class extends Element {});
   }

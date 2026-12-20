@@ -18,7 +18,7 @@ struct ChatSourcePreviewsView: View {
                     .font(.system(size: self.labelSize * 0.6, weight: .semibold))
                     .accessibilityHidden(true)
             }
-            .font(OChatTypography.footnote)
+            .font(AurotroneChatTypography.footnote)
             .foregroundStyle(.secondary)
             .frame(minHeight: 32)
             .contentShape(Rectangle())
@@ -41,7 +41,7 @@ struct ChatSourcePreviewsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(String(localized: "Sources"))
-                .font(OChatTypography.captionSemiBold)
+                .font(AurotroneChatTypography.captionSemiBold)
                 .foregroundStyle(.secondary)
             ScrollView(.horizontal) {
                 HStack(alignment: .top, spacing: 8) {
@@ -76,14 +76,14 @@ struct ChatSourcePreviewsView: View {
     private func card(_ source: ChatSourcePreview) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(verbatim: source.title)
-                .font(OChatTypography.footnoteSemiBold)
+                .font(AurotroneChatTypography.footnoteSemiBold)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 5) {
                 ChatSourceFavicon(host: source.domain)
                 Text(verbatim: source.domain)
-                    .font(OChatTypography.caption2)
+                    .font(AurotroneChatTypography.caption2)
                     .lineLimit(1)
             }
             .foregroundStyle(.secondary)
@@ -117,9 +117,9 @@ private struct ChatSourcesSheet: View {
                     HStack(spacing: 10) {
                         ChatSourceFavicon(host: source.domain)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(verbatim: source.title).font(OChatTypography.body)
+                            Text(verbatim: source.title).font(AurotroneChatTypography.body)
                             Text(verbatim: source.domain)
-                                .font(OChatTypography.footnote)
+                                .font(AurotroneChatTypography.footnote)
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -150,11 +150,11 @@ private struct ChatSourcesSheet: View {
             if let excerpt = source.excerpt, !excerpt.isEmpty {
                 Section {
                     Text(verbatim: excerpt)
-                        .font(OChatTypography.callout)
+                        .font(AurotroneChatTypography.callout)
                         .textSelection(.enabled)
                 } header: {
                     Text(source.excerptKind == .page ? "Page excerpt" : "Search snippet")
-                        .font(OChatTypography.footnoteSemiBold)
+                        .font(AurotroneChatTypography.footnoteSemiBold)
                 }
             }
         }
@@ -164,9 +164,9 @@ private struct ChatSourcesSheet: View {
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom, alignment: .trailing) {
             Link(destination: source.url) {
-                OFloatingActionLabel("Open source", systemImage: "arrow.up.right")
+                AurotroneFloatingActionLabel("Open source", systemImage: "arrow.up.right")
             }
-            .AurotroneFloatingAction(prominent: true)
+            .openAuroFloatingAction(prominent: true)
             .padding(.horizontal, 16)
             .padding(.bottom, 6)
         }
@@ -194,7 +194,7 @@ private struct ChatSourcePreviewDetail: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text(verbatim: self.source.domain)
-                    .font(OChatTypography.caption)
+                    .font(AurotroneChatTypography.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
                 Button(action: self.dismiss) {
@@ -207,27 +207,27 @@ private struct ChatSourcePreviewDetail: View {
                 .accessibilityLabel(String(localized: "Close source preview"))
             }
             Text(verbatim: self.source.title)
-                .font(OChatTypography.headline)
+                .font(AurotroneChatTypography.headline)
                 .fixedSize(horizontal: false, vertical: true)
             if let excerpt = self.source.excerpt {
                 Text(self.source.excerptKind == .page
                     ? String(localized: "Page excerpt")
                     : String(localized: "Search snippet"))
-                    .font(OChatTypography.captionSemiBold)
+                    .font(AurotroneChatTypography.captionSemiBold)
                     .foregroundStyle(.secondary)
                 Text(verbatim: excerpt)
-                    .font(OChatTypography.callout)
+                    .font(AurotroneChatTypography.callout)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
             } else {
                 Text(String(localized: "No recorded excerpt available."))
-                    .font(OChatTypography.callout)
+                    .font(AurotroneChatTypography.callout)
                     .foregroundStyle(.secondary)
             }
             Link(destination: self.source.url) {
                 Label {
                     Text(String(localized: "Open source"))
-                        .font(OChatTypography.footnoteSemiBold)
+                        .font(AurotroneChatTypography.footnoteSemiBold)
                 } icon: {
                     Image(systemName: "arrow.up.right")
                 }
@@ -245,13 +245,13 @@ private struct ChatSourcePreviewDetail: View {
 /// without re-running the rows that hold the cards.
 @MainActor
 private struct ChatSourceFavicon: View {
-    @Environment(\.AurotroneChatGateway) private var gateway
+    @Environment(\.openAuroChatGateway) private var gateway
     let host: String
     @State private var image: CGImage?
 
     private struct RequestIdentity: Hashable {
         let host: String
-        let context: OChatSourceContext?
+        let context: AurotroneChatSourceContext?
     }
 
     var body: some View {

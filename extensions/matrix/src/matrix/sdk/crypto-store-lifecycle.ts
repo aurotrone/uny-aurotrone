@@ -1,4 +1,4 @@
-import { materializeErrorStack } from "o/plugin-sdk/error-runtime";
+import { materializeErrorStack } from "aurotrone/plugin-sdk/error-runtime";
 import type { SqliteBackedMatrixSyncStore } from "../client/file-sync-store.js";
 import type { MatrixCryptoStoreOwnership } from "./crypto-store-ownership.js";
 

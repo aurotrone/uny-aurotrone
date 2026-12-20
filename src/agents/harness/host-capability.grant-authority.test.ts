@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { resetAgentRunRegistryForTest } from "../../infra/agent-run-registry.js";
 import * as configSnapshot from "../../plugin-sdk/runtime-config-snapshot.js";
 import { setGatewayPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-snapshot.js";
@@ -21,7 +21,7 @@ const cleanups: Array<() => void> = [];
 const ioPath = (suffix: string) => path.join(tempDir, `io-${suffix}.txt`);
 
 beforeEach(async () => {
-  tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-host-grant-"));
+  tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-host-grant-"));
   for (const [suffix, pluginId, toolName] of [
     ["a", PLUGIN_A, TOOL_A],
     ["b", PLUGIN_B, TOOL_B],
@@ -29,7 +29,7 @@ beforeEach(async () => {
     const pluginDir = path.join(tempDir, `plugin-${suffix}`);
     await fs.mkdir(pluginDir, { recursive: true });
     await fs.writeFile(
-      path.join(pluginDir, "o.plugin.json"),
+      path.join(pluginDir, "aurotrone.plugin.json"),
       JSON.stringify({ id: pluginId, configSchema: {}, contracts: { tools: [toolName] } }),
     );
     await fs.writeFile(
@@ -65,7 +65,7 @@ afterEach(async () => {
 async function createSurface(scenario: "forged options" | "mutated attempt" | "absent grant") {
   const grant = { pluginId: PLUGIN_A, toolNames: [TOOL_A] };
   const workspaceDir = path.join(tempDir, "workspace");
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     tools: { profile: "coding" },
     plugins: {
       enabled: true,

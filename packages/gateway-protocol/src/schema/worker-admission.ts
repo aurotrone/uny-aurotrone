@@ -152,7 +152,7 @@ export const WorkerAdmissionHandshakeSchema = withSince(
   "2026.7",
   closedObject({
     bundleHash: WorkerBundleHashSchema,
-    oVersion: Type.String({ minLength: 1, maxLength: 128 }),
+    aurotroneVersion: Type.String({ minLength: 1, maxLength: 128 }),
     protocolFeatures: Type.Array(WorkerProtocolFeatureSchema, {
       maxItems: WORKER_PROTOCOL_MAX_FEATURES,
       uniqueItems: true,
@@ -290,10 +290,10 @@ const workerRuntimeContextFields = {
 export const WorkerRuntimeContextMessageSchema = Type.Union([
   closedObject({
     ...workerRuntimeContextFields,
-    customType: Type.Literal("o.runtime-context"),
+    customType: Type.Literal("aurotrone.runtime-context"),
     details: Type.Partial(
       closedObject({
-        source: Type.Literal("o-runtime-context"),
+        source: Type.Literal("aurotrone-runtime-context"),
         runtimeContextCarrier: Type.Literal(true),
         fragments: WorkerRuntimeContextFragmentsSchema,
       }),
@@ -302,7 +302,7 @@ export const WorkerRuntimeContextMessageSchema = Type.Union([
   }),
   closedObject({
     ...workerRuntimeContextFields,
-    customType: Type.Literal("o.system-update"),
+    customType: Type.Literal("aurotrone.system-update"),
     details: closedObject({
       kind: Type.Enum(["prompt-update", "runtime-context"]),
       turnScoped: Type.Boolean(),

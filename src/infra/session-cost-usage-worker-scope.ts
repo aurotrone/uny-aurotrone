@@ -16,8 +16,8 @@ import {
 } from "../config/sessions/session-transcript-worker-resources.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { createPendingPromiseTracker } from "../shared/pending-promises.js";
-import type { OAgentDatabaseOptions } from "../state/o-agent-db-contract.js";
-import { isIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import type { AurotroneAgentDatabaseOptions } from "../state/aurotrone-agent-db-contract.js";
+import { isIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import {
   UsageCostWorkerReplyError,
   type UsageCostWorkerInput,
@@ -31,7 +31,7 @@ import { WorkerTaskError } from "./worker-task-pool.js";
 import type { WorkerTaskResponse } from "./worker-task-pool.types.js";
 
 export async function withSessionCostUsageWorkerDatabases<T>(
-  options: readonly OAgentDatabaseOptions[],
+  options: readonly AurotroneAgentDatabaseOptions[],
   operation: (owner: SessionCostUsageWorkerScope) => Promise<T>,
 ): Promise<T> {
   if (options.length === 0) {
@@ -149,7 +149,7 @@ export async function withSessionCostUsageWorkerDatabases<T>(
           [...resources]
             .filter(
               ({ database }) =>
-                !isIncognitoOAgentSqlitePath(database.path, {
+                !isIncognitoAurotroneAgentSqlitePath(database.path, {
                   agentId: database.agentId,
                   env: input.location.env,
                 }),

@@ -1,7 +1,7 @@
 import {
   MeetingPlatformAdapter,
   type MeetingBrowserJoinSession,
-} from "o/plugin-sdk/meeting-runtime";
+} from "aurotrone/plugin-sdk/meeting-runtime";
 import type {
   ZoomMeetingsChromeHealth,
   ZoomMeetingsMode,

@@ -5,7 +5,7 @@ import { decodeQueuedOperatorRecoverySource } from "../../gateway/operator-run-r
 import { getAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
 import type { AssistantHistoryMessage } from "../../llm/types.js";
 import { canonicalizePersistedUserMessageMedia } from "../../media/media-facts.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type {
   TranscriptMessageAppendOptions,
   TranscriptMessageAppendResult,
@@ -109,7 +109,7 @@ function serializePreparedMessageEvent(envelope: TranscriptMessageEnvelope, mess
 }
 
 function persistRequesterSettleRecovery(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   scope: ResolvedTranscriptScope,
   recovery: NonNullable<SessionPendingInputAppend["requesterSettleRecovery"]>,
 ): void {
@@ -222,7 +222,7 @@ export function prepareInitialAssistantTranscript(params: {
 }
 
 export function appendFreshLinearTranscriptMessagesInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   resolved: ResolvedTranscriptScope,
   messages: readonly SessionTranscriptTurnMessageAppend[],
   projection?: Parameters<typeof appendTranscriptMessageInTransaction>[4],
@@ -381,7 +381,7 @@ export function appendFreshLinearTranscriptMessagesInTransaction(
 }
 
 export function appendTranscriptMessageInTransaction<TMessage>(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   resolved: ResolvedTranscriptScope,
   options: TranscriptMessageAppendOptions<TMessage> & {
     mentionInvitation?: SessionMentionInvitation;

@@ -39,7 +39,7 @@ export function createInspectionFixture(options?: {
 }) {
   useNoBundledPlugins();
   const id = `owned-inspection-${inspectionFixtureId++}`;
-  const key = `__o_${id}`;
+  const key = `__aurotrone_${id}`;
   const connections: InspectionConnection[] = [];
   const sibling: { read?: () => unknown; result?: unknown } = {};
   const captured: {

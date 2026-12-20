@@ -1,4 +1,4 @@
-import type { DB as StateDatabase } from "../../state/o-state-db.generated.js";
+import type { DB as StateDatabase } from "../../state/aurotrone-state-db.generated.js";
 import { requireRepositoryWorkspaceDiskAuthority } from "../../state/session-repository-workspaces.authority.js";
 import type { WorkerPlacementMoveIntent } from "./placement-move-intent.types.js";
 import {

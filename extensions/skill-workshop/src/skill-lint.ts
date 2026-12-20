@@ -1,4 +1,4 @@
-import { splitSkillFrontmatter } from "o/plugin-sdk/skill-authoring-runtime";
+import { splitSkillFrontmatter } from "aurotrone/plugin-sdk/skill-authoring-runtime";
 
 const MAX_DESCRIPTION_BYTES = 160;
 const MAX_BODY_LINES = 250;

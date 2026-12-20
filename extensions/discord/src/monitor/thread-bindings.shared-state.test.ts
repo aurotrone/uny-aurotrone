@@ -1,4 +1,4 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EMPTY_DISCORD_TEST_CONFIG } from "../test-support/config.js";
 import { resetThreadBindingsForTests } from "./thread-bindings.test-support.js";
@@ -9,7 +9,7 @@ describe("thread binding manager state", () => {
   });
 
   it("reuses predecessor state across source reloads without losing account scheduling", async () => {
-    const stateKey = Symbol.for("o.discordThreadBindingsState");
+    const stateKey = Symbol.for("aurotrone.discordThreadBindingsState");
     const globalStore = globalThis as Record<PropertyKey, unknown>;
     const { THREAD_BINDINGS_STATE: originalState } = await import("./thread-bindings.state.js");
     const predecessor = { ...originalState };

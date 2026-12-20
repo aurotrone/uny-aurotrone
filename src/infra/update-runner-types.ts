@@ -1,6 +1,6 @@
 import type { SpawnResult } from "../process/exec-result.js";
 import type { CommandOptions } from "../process/exec.js";
-import type { OSchemaVersions } from "../state/o-schema-versions.js";
+import type { AurotroneSchemaVersions } from "../state/aurotrone-schema-versions.js";
 import type { UpdateChannel } from "./update-channels.js";
 import type { DevUpdateTarget, HistoricalDevCursor } from "./update-dev-target.js";
 import type { GlobalInstallManager } from "./update-global.js";
@@ -34,7 +34,7 @@ export type UpdateStepProgress = {
 type GitUpdateTarget = {
   sha?: string;
   version?: string;
-  schemaVersions?: OSchemaVersions;
+  schemaVersions?: AurotroneSchemaVersions;
   databaseEngines?: unknown;
   postgresFamilies?: unknown;
   metadataUnreadable?: string;

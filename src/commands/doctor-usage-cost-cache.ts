@@ -8,9 +8,9 @@ import { hasRetiredSessionCostUsageCacheEntriesInDatabase } from "../infra/sessi
 import { retireLegacySessionCostUsageCache } from "../infra/session-cost-usage-cache.sqlite.js";
 import { openUsageCostRefreshFailures } from "../infra/session-cost-usage-refresh-health.js";
 import { readOnlyOpenWouldCreateSqliteSidecars } from "../infra/sqlite-files.js";
-import { withOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
-import { listORegisteredAgentDatabases } from "../state/o-agent-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
+import { listAurotroneRegisteredAgentDatabases } from "../state/aurotrone-agent-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { shortenHomePath } from "../utils.js";
 import { runDoctorAgentDatabaseOperationAsync } from "./doctor-agent-database-operation.js";
 import {
@@ -199,7 +199,7 @@ function inspectRetiredSessionCostUsageCacheEntries(
   entry: { agentId: string; path: string },
   env?: NodeJS.ProcessEnv,
 ): DoctorMaintenancePending {
-  const inspected = withOAgentDatabaseReadOnly(
+  const inspected = withAurotroneAgentDatabaseReadOnly(
     ({ db }) => hasRetiredSessionCostUsageCacheEntriesInDatabase(db),
     { agentId: entry.agentId, env, path: entry.path },
   );
@@ -233,9 +233,9 @@ export async function checkLegacyRuntimeFilesPending(
     return "work";
   }
   const retired = await decideDoctorPendingFromLiveStores(
-    [resolveOStateSqlitePath(env)],
+    [resolveAurotroneStateSqlitePath(env)],
     async () => {
-      for (const entry of listORegisteredAgentDatabases({ env })) {
+      for (const entry of listAurotroneRegisteredAgentDatabases({ env })) {
         const stats = await readFilesystemEntryOrMissing(entry.path, () => fs.stat(entry.path));
         const pending = stats?.isFile()
           ? await decideDoctorPendingFromLiveStores([entry.path], () =>
@@ -284,7 +284,7 @@ export async function maybeRepairLegacyRuntimeFiles(
   await maybeScrubConfigAuditLog({ shouldRepair, env });
   await maybeRemoveLegacyUsageCostCacheFiles({ shouldRepair, env });
   if (shouldRepair) {
-    for (const entry of listORegisteredAgentDatabases({ env })) {
+    for (const entry of listAurotroneRegisteredAgentDatabases({ env })) {
       await runDoctorAgentDatabaseOperationAsync({
         agentId: entry.agentId,
         path: entry.path,

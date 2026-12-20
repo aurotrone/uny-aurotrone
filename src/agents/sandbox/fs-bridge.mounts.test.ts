@@ -44,9 +44,9 @@ describe("sandbox effective filesystem mounts", () => {
   it.runIf(process.platform !== "win32")(
     "filters Aurotrone ID keys in the mounted directory reached by an alias",
     async () => {
-      await withTempDir("o-id-mount-", async (root) => {
+      await withTempDir("aurotrone-id-mount-", async (root) => {
         const workspace = path.join(root, "workspace");
-        const keys = path.join(root, "o-id");
+        const keys = path.join(root, "aurotrone-id");
         await fs.mkdir(path.join(workspace, "cache"), { recursive: true });
         await fs.mkdir(keys);
         await fs.symlink("cache", path.join(workspace, "alias"));
@@ -69,7 +69,7 @@ describe("sandbox effective filesystem mounts", () => {
   );
 
   it("binds skill instructions to the source of the guarded workspace read", async () => {
-    await withTempDir("o-skill-source-", async (root) => {
+    await withTempDir("aurotrone-skill-source-", async (root) => {
       const workspaceDir = path.join(root, "workspace");
       const outsideDir = path.join(root, "outside");
       await fs.mkdir(workspaceDir);
@@ -142,7 +142,7 @@ describe("sandbox effective filesystem mounts", () => {
   });
 
   it("uses the last global/agent /data bind and its read-only access", async () => {
-    await withTempDir("o-effective-mounts-", async (workspaceDir) => {
+    await withTempDir("aurotrone-effective-mounts-", async (workspaceDir) => {
       for (const name of ["A", "B"]) {
         await fs.mkdir(path.join(workspaceDir, name));
         await fs.writeFile(path.join(workspaceDir, name, "marker"), name);
@@ -179,7 +179,7 @@ describe("sandbox effective filesystem mounts", () => {
   });
 
   it("refuses configured tmpfs and symlink aliases while allowing a deeper bind", async () => {
-    await withTempDir("o-effective-mounts-", async (workspaceDir) => {
+    await withTempDir("aurotrone-effective-mounts-", async (workspaceDir) => {
       await fs.mkdir(path.join(workspaceDir, "cache"));
       await fs.mkdir(path.join(workspaceDir, "export"));
       await fs.writeFile(path.join(workspaceDir, "cache/marker"), "HIDDEN");
@@ -212,7 +212,7 @@ describe("sandbox effective filesystem mounts", () => {
   it.runIf(process.platform !== "win32")(
     "uses container endpoints for reads, access, and identity across symlink hops",
     async () => {
-      await withTempDir("o-effective-mounts-", async (root) => {
+      await withTempDir("aurotrone-effective-mounts-", async (root) => {
         const workspaceDir = path.join(root, "workspace");
         const replacement = path.join(root, "replacement");
         await fs.mkdir(path.join(workspaceDir, "cache"), { recursive: true });
@@ -290,7 +290,7 @@ describe("sandbox effective filesystem mounts", () => {
     async () => {
       const target = "a\\b";
       const other = "a/b";
-      await withTempDir("o-effective-mounts-", async (workspaceDir) => {
+      await withTempDir("aurotrone-effective-mounts-", async (workspaceDir) => {
         await fs.mkdir(path.dirname(path.join(workspaceDir, other)), { recursive: true });
         await fs.writeFile(path.join(workspaceDir, target), "VISIBLE");
         await fs.writeFile(path.join(workspaceDir, other), "HIDDEN");
@@ -330,7 +330,7 @@ describe("sandbox effective filesystem mounts", () => {
   it.runIf(process.platform !== "win32").each(["readFile", "stat"] as const)(
     "rejects a denied descriptor after its admitted path is retargeted through %s",
     async (action) => {
-      await withTempDir("o-effective-mounts-", async (workspaceDir) => {
+      await withTempDir("aurotrone-effective-mounts-", async (workspaceDir) => {
         await fs.writeFile(path.join(workspaceDir, "visible"), "VISIBLE");
         await fs.writeFile(path.join(workspaceDir, "hidden"), "HIDDEN");
         const bridge = createSandboxFsBridge({
@@ -355,7 +355,7 @@ describe("sandbox effective filesystem mounts", () => {
   it.runIf(process.platform !== "win32")(
     "reads a workspace whose root contains a literal backslash",
     async () => {
-      await withTempDir("o-effective-mounts-", async (root) => {
+      await withTempDir("aurotrone-effective-mounts-", async (root) => {
         const workspaceDir = path.join(root, "workspace\\part");
         const decoy = path.join(root, "workspace/part");
         await fs.mkdir(workspaceDir);
@@ -375,7 +375,7 @@ describe("sandbox effective filesystem mounts", () => {
   );
 
   it.runIf(process.platform === "darwin")("uses physical casing for read policy", async () => {
-    await withTempDir("o-effective-mounts-", async (root) => {
+    await withTempDir("aurotrone-effective-mounts-", async (root) => {
       const workspaceDir = path.join(root, "Workspace");
       await fs.mkdir(path.join(workspaceDir, "Private"), { recursive: true });
       await fs.writeFile(path.join(workspaceDir, "Private/secret.txt"), "secret");
@@ -395,7 +395,7 @@ describe("sandbox effective filesystem mounts", () => {
   });
 
   it("keeps container-only identity separate from hidden host bytes without authorizing reads", async () => {
-    await withTempDir("o-effective-mounts-", async (workspaceDir) => {
+    await withTempDir("aurotrone-effective-mounts-", async (workspaceDir) => {
       await fs.mkdir(path.join(workspaceDir, "cache"));
       await fs.writeFile(path.join(workspaceDir, "cache/value"), "HIDDEN");
       const bridge = createSandboxFsBridge({
@@ -425,7 +425,7 @@ describe("sandbox effective filesystem mounts", () => {
   it.runIf(process.platform !== "win32")(
     "preserves canonical path bytes and unresolved-link identity with the real shell",
     async () => {
-      await withTempDir("o-effective-mounts-", async (workspaceDir) => {
+      await withTempDir("aurotrone-effective-mounts-", async (workspaceDir) => {
         await fs.symlink("missing/target", path.join(workspaceDir, "dangling"));
         await fs.symlink("loop", path.join(workspaceDir, "loop"));
         await fs.mkdir(path.join(workspaceDir, "directory\n"));
@@ -510,7 +510,7 @@ describe("sandbox effective filesystem mounts", () => {
   it.each(["same", ...(process.platform === "win32" ? [] : ["canonical"])])(
     "keeps the default workspace alias ahead of a %s custom source",
     async (source) => {
-      await withTempDir("o-effective-mounts-", async (root) => {
+      await withTempDir("aurotrone-effective-mounts-", async (root) => {
         const actualWorkspace = path.join(root, "project/work");
         const workspaceDir = source === "canonical" ? path.join(root, "ws") : actualWorkspace;
         const replacement = path.join(root, "replacement");
@@ -555,7 +555,7 @@ describe("sandbox effective filesystem mounts", () => {
   it.runIf(process.platform !== "win32")(
     "preserves distinct whitespace in bind sources and destinations",
     async () => {
-      await withTempDir("o-effective-mounts-", async (workspaceDir) => {
+      await withTempDir("aurotrone-effective-mounts-", async (workspaceDir) => {
         for (const name of ["A", "B "]) {
           await fs.mkdir(path.join(workspaceDir, name));
           await fs.writeFile(path.join(workspaceDir, name, "marker"), name);

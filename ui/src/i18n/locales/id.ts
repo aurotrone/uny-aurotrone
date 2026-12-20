@@ -1,1 +1,1 @@
-export { default as id } from "virtual:o-control-ui-locale/id";
+export { default as id } from "virtual:aurotrone-control-ui-locale/id";

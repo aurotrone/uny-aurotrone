@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
-  closeOAgentDatabaseByPath,
-  openOAgentDatabase,
-} from "../../src/state/o-agent-db.js";
-import { closeOStateDatabaseByPath } from "../../src/state/o-state-db-cache.js";
-import { openOStateDatabase } from "../../src/state/o-state-db.js";
+  closeAurotroneAgentDatabaseByPath,
+  openAurotroneAgentDatabase,
+} from "../../src/state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseByPath } from "../../src/state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../../src/state/aurotrone-state-db.js";
 import { captureFullEnv } from "../../src/test-utils/env.js";
 import { setupAuthTestEnv } from "./auth-wizard.js";
 
@@ -30,7 +30,7 @@ it.for([undefined, "custom-agent"])(
     expect(process.env).toMatchObject({
       AUROTRONE_AGENT_DIR: fixture.agentDir,
       AUROTRONE_STATE_DIR: fixture.stateDir,
-      AUROTRONE_CONFIG_PATH: path.join(fixture.stateDir, "o.json"),
+      AUROTRONE_CONFIG_PATH: path.join(fixture.stateDir, "aurotrone.json"),
       HOME: previousEnv.HOME,
     });
     await fixture.cleanup();
@@ -51,16 +51,16 @@ it.for(["absent", "set"])(
     const previousEnv = { ...process.env };
     const failure = new Error("agent mkdir failed");
     let root: string | undefined;
-    let shared: ReturnType<typeof openOStateDatabase> | undefined;
-    let agent: ReturnType<typeof openOAgentDatabase> | undefined;
+    let shared: ReturnType<typeof openAurotroneStateDatabase> | undefined;
+    let agent: ReturnType<typeof openAurotroneAgentDatabase> | undefined;
     const mkdir = fs.mkdir;
     onTestFinished(async () => {
       try {
         if (agent) {
-          closeOAgentDatabaseByPath(agent.path);
+          closeAurotroneAgentDatabaseByPath(agent.path);
         }
         if (shared) {
-          closeOStateDatabaseByPath(shared.path);
+          closeAurotroneStateDatabaseByPath(shared.path);
         }
       } finally {
         if (root) {
@@ -78,8 +78,8 @@ it.for(["absent", "set"])(
         root = path.dirname(stateDir);
         expect((await fs.stat(stateDir)).isDirectory()).toBe(true);
         const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
-        shared = openOStateDatabase({ env });
-        agent = openOAgentDatabase({ agentId: "main", env });
+        shared = openAurotroneStateDatabase({ env });
+        agent = openAurotroneAgentDatabase({ agentId: "main", env });
         throw failure;
       }
       return mkdir(...args);

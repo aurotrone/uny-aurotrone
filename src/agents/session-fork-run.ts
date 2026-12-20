@@ -25,7 +25,7 @@ import { withSessionTranscriptReadSource } from "../config/sessions/session-tran
 import type { TranscriptEntryAnchor } from "../config/sessions/transcript-entry-anchor.js";
 import type { SessionTranscriptTargetBinding } from "../config/sessions/transcript-target-binding.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { clearAgentRunContext, registerAgentRunContext } from "../infra/agent-run-registry.js";
 import {
   readSqliteDatabaseScopedWriteTokenForPath,
@@ -104,7 +104,7 @@ type SessionForkModel = {
 };
 
 type SessionForkRunParams = SessionForkTurnInput & {
-  config: OConfig;
+  config: AurotroneConfig;
   /** Runs for this owner may proceed concurrently within the background budget. */
   concurrentOwner?: true;
   source: TranscriptEntryAnchor;
@@ -165,7 +165,7 @@ export async function readSessionForkTurn(
 }
 
 export function resolveSessionForkModel(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   entry: SessionEntry;
   turnModel?: { provider: string; model: string };
@@ -197,7 +197,7 @@ export function resolveSessionForkModel(params: {
 }
 
 export function resolveSessionForkExecutionWorkspace(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   sessionKey?: string;
   entry?: SessionEntry;
@@ -226,7 +226,7 @@ export function resolveSessionForkExecutionWorkspace(params: {
 }
 
 export async function prepareSessionFork(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   source: Pick<TranscriptEntryAnchor, "agentId" | "sessionKey" | "storePath">;
   tools: readonly string[];
   optionalTools?: readonly string[];
@@ -326,7 +326,7 @@ export async function readSessionForkPin(
 ): Promise<SessionForkPin | undefined> {
   const entries = manager[sessionManagerReadTranscriptBranch]();
   const index = entries.findLastIndex(
-    (entry) => entry.type === "custom" && entry.customType === "o.system-prompt",
+    (entry) => entry.type === "custom" && entry.customType === "aurotrone.system-prompt",
   );
   const version = manager.getTranscriptSnapshotVersion();
   if (index < 0 || !version || entries.slice(index + 1).some((e) => e.type === "model_change")) {
@@ -865,7 +865,7 @@ type SessionForkTurnOutcome = Parameters<SubagentForkedTurnParams<unknown>["onSe
 
 export async function forkSessionLatestTurn<T>(
   input: SessionForkTurnInput & {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     agentId: string;
     owner: string;
     session: { key: string; storePath: string; sessionId: string; entry: SessionEntry };

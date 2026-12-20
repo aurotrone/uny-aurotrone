@@ -345,7 +345,7 @@ const peers = Array.from({ length: clients }, (_, index) => ({
     }),
     connect: {
       role: "operator",
-      client: { id: "o-control-ui", version: "bench", platform: "bench", mode: "ui" },
+      client: { id: "aurotrone-control-ui", version: "bench", platform: "bench", mode: "ui" },
       minProtocol: 3,
       maxProtocol: 3,
       scopes: ["operator.admin"],

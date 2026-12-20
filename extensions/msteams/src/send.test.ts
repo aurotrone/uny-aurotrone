@@ -4,10 +4,10 @@ import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/channel-test-helpers";
-import { withTempDir } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../runtime-api.js";
+import type { AurotroneConfig } from "../runtime-api.js";
 import type { MSTeamsProactiveContext } from "./send-context.js";
 import {
   deleteMessageMSTeams,
@@ -33,7 +33,7 @@ const mockState = vi.hoisted(() => ({
   uploadAndShareSharePoint: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/outbound-media", () => ({
+vi.mock("aurotrone/plugin-sdk/outbound-media", () => ({
   loadOutboundMediaFromUrl: mockState.loadOutboundMediaFromUrl,
 }));
 
@@ -124,8 +124,8 @@ function sendFile(options: Partial<Parameters<typeof sendMessageMSTeams>[0]> = {
 }
 
 async function useActualOutboundMediaLoader() {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/outbound-media")>(
-    "o/plugin-sdk/outbound-media",
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/outbound-media")>(
+    "aurotrone/plugin-sdk/outbound-media",
   );
   mockState.loadOutboundMediaFromUrl.mockImplementation(actual.loadOutboundMediaFromUrl);
 }
@@ -205,7 +205,7 @@ describe("sendMessageMSTeams", () => {
     ],
     ["without approved roots", "report.txt", false, "Host media read requires explicit localRoots"],
   ] as const)("rejects host media %s", async (_label, mediaUrl, hasRoots, error) => {
-    await withTempDir("o-msteams-roots-", async (dir) => {
+    await withTempDir("aurotrone-msteams-roots-", async (dir) => {
       const sandbox = await realpath(dir);
       const workspaceDir = join(sandbox, "workspace");
       const approvedReader = vi.fn(async (candidate: string) => await readFile(candidate));
@@ -254,7 +254,7 @@ describe("editMessageMSTeams", () => {
       ]),
     );
     mockContext({ app: {}, ref: { conversation: { id: conversationId } } });
-    const cfg: OConfig = createMSTeamsTestConfig({
+    const cfg: AurotroneConfig = createMSTeamsTestConfig({
       defaultAccount: "support",
       markdown: { tables: "off" },
       accounts: { support: { markdown: { tables: "bullets" } } },

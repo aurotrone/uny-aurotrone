@@ -172,9 +172,9 @@ it("restores a running tool from history when its events have left the live snap
             {
               role: "assistant",
               content: [{ type: "toolCall", id: "read", name: "read" }],
-              __o: metadata,
+              __aurotrone: metadata,
             },
-            { role: "toolResult", toolCallId: "read", content, __o: metadata },
+            { role: "toolResult", toolCallId: "read", content, __aurotrone: metadata },
           ],
         };
   });
@@ -203,7 +203,7 @@ it.each([false, true])(
               {
                 role: "assistant",
                 content: cumulative ? narration + "\n\n" + answer : answer,
-                __o: { runId: h.runId },
+                __aurotrone: { runId: h.runId },
               },
             ],
           }
@@ -228,7 +228,7 @@ it.each(["complete", "error", "partial", "omitted", "nested", "nested-offline"])
     const content = [{ type: "text", text: isError ? "File not found" : "File contents" }];
     const metadata = { runId: h.runId };
     let savedResult: unknown = isError
-      ? { role: "toolResult", toolCallId: "read", isError, content, __o: metadata }
+      ? { role: "toolResult", toolCallId: "read", isError, content, __aurotrone: metadata }
       : {
           role: partial || omitted ? "user" : "assistant",
           content: [
@@ -237,10 +237,10 @@ it.each(["complete", "error", "partial", "omitted", "nested", "nested-offline"])
               tool_use_id: "read",
               content: omitted ? "Omitted by the importer" : content,
               is_error: isError,
-              ...(omitted ? { __o: { truncated: true, reason: "oversized" } } : {}),
+              ...(omitted ? { __aurotrone: { truncated: true, reason: "oversized" } } : {}),
             },
           ],
-          __o: partial ? { ...metadata, id: "result", truncated: true } : metadata,
+          __aurotrone: partial ? { ...metadata, id: "result", truncated: true } : metadata,
         };
     if (outcome.startsWith("nested")) {
       [savedResult] = prepareChatHistoryRecoveryMessages([
@@ -267,9 +267,9 @@ it.each(["complete", "error", "partial", "omitted", "nested", "nested-offline"])
       return method === "chat.history"
         ? {
             messages: [
-              { role: "user", __o: { idempotencyKey: h.runId + ":user" } },
+              { role: "user", __aurotrone: { idempotencyKey: h.runId + ":user" } },
               savedResult,
-              { role: "assistant", content: "Finished.", __o: metadata },
+              { role: "assistant", content: "Finished.", __aurotrone: metadata },
             ],
           }
         : {};
@@ -309,7 +309,7 @@ it("replays tools completed offline from committed history without duplicating l
     role: "toolResult",
     toolCallId,
     content,
-    __o: metadata,
+    __aurotrone: metadata,
   });
   await h.round("live");
   await h.chat(narration);
@@ -320,22 +320,22 @@ it("replays tools completed offline from committed history without duplicating l
     if (method === "chat.history" && params?.limit === 200) {
       return {
         messages: [
-          { role: "user", __o: { idempotencyKey: h.runId + ":user" } },
+          { role: "user", __aurotrone: { idempotencyKey: h.runId + ":user" } },
           {
             role: "assistant",
             content: [toolStart("foreign")],
-            __o: { runId: "another-run" },
+            __aurotrone: { runId: "another-run" },
           },
           {
             role: "assistant",
             content: [toolStart("live"), toolStart("offline"), toolStart("parallel")],
-            __o: metadata,
+            __aurotrone: metadata,
           },
           toolResult("live"),
           toolResult("offline"),
           toolResult("parallel"),
           toolResult("foreign"),
-          { role: "assistant", content: narration + "\n\n" + answer, __o: metadata },
+          { role: "assistant", content: narration + "\n\n" + answer, __aurotrone: metadata },
         ],
       };
     }
@@ -381,7 +381,7 @@ it("finishes an offline tool before reporting an empty timeout", async () => {
   h.request.mockImplementation(async (method) =>
     method === "agent.wait"
       ? { status: "timeout", endedAt: 1, terminalReply: { disposition: "empty" } }
-      : { messages: [{ role: "assistant", content: [result], __o: { runId: h.runId } }] },
+      : { messages: [{ role: "assistant", content: [result], __aurotrone: { runId: h.runId } }] },
   );
   h.agent.handleGatewayDisconnect("closed");
   h.agent.handleGatewayReconnect();

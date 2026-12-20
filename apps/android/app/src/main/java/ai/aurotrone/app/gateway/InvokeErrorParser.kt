@@ -1,4 +1,4 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
 private val invokeErrorCodePattern = Regex("^[A-Z][A-Z0-9_]*$")
 

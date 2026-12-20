@@ -877,7 +877,7 @@ suite.define(() => {
       await captureComposer(page, "dictation-new-session-tooltip-preview.png");
       await textarea.hover();
       await textarea.focus();
-      const openTooltips = page.locator("o-tooltip .tooltip-surface[popover]:popover-open");
+      const openTooltips = page.locator("aurotrone-tooltip .tooltip-surface[popover]:popover-open");
       await expect.poll(() => openTooltips.count()).toBe(0);
       const stop = button(page, "Stop and keep text");
       const tooltip = stop.locator("..").locator(".tooltip-surface[popover]");

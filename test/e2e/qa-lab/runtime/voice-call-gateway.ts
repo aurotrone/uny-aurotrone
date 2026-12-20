@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import { WebSocket } from "ws";
 import {
   QA_EVIDENCE_FILENAME,
@@ -44,8 +44,8 @@ async function createFixturePlugin(repoRoot: string, outputRoot: string, receipt
   await fs.mkdir(pluginDir);
   await Promise.all([
     fs.copyFile(
-      path.join(sourceDir, "o.plugin.json"),
-      path.join(pluginDir, "o.plugin.json"),
+      path.join(sourceDir, "aurotrone.plugin.json"),
+      path.join(pluginDir, "aurotrone.plugin.json"),
     ),
     fs.copyFile(path.join(sourceDir, "index.js"), path.join(pluginDir, "fixture.mjs")),
     fs.writeFile(
@@ -66,10 +66,10 @@ export default {
 }
 
 function withVoiceCallConfig(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   pluginDir: string;
   servePort: number;
-}): OConfig {
+}): AurotroneConfig {
   const config = params.config;
   return {
     ...config,
@@ -264,7 +264,7 @@ function countOccurrences(text: string, marker: string): number {
 }
 
 async function runVoiceCallProof(options: QaProducerOptions): Promise<string> {
-  const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-voice-call-gateway-"));
+  const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-voice-call-gateway-"));
   const mock = await startQaMockOpenAiServer();
   const servePort = await getFreePort();
   const gatewayOwner = createQaGatewayChild();
@@ -457,7 +457,7 @@ async function runVoiceCallProof(options: QaProducerOptions): Promise<string> {
       .map((line) => line.trim())
       .filter(Boolean)
       .map((line) => JSON.parse(line) as { tools?: string[] });
-    if (!bridgeCalls.some((call) => call.tools?.includes("o_agent_consult"))) {
+    if (!bridgeCalls.some((call) => call.tools?.includes("aurotrone_agent_consult"))) {
       throw new Error(
         `realtime bridge did not expose embedded consult: ${JSON.stringify(bridgeCalls)}`,
       );

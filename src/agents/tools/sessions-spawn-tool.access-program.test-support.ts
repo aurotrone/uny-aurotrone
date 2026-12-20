@@ -1,5 +1,5 @@
 import path from "node:path";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterAll, expect, it, vi, type Mock } from "vitest";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
@@ -7,7 +7,7 @@ import type { InProcessGatewayCaller } from "./in-process-gateway.js";
 import type { createSessionsSpawnTool as SpawnToolFactory } from "./sessions-spawn-tool.js";
 
 const requireRecord = createRequireRecord("record", "expected-label");
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-spawn-access-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-spawn-access-");
 
 const visibleCreated = {
   key: "agent:main:dashboard:child",

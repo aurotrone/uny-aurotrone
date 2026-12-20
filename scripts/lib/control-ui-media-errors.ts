@@ -53,7 +53,7 @@ export function classifyMediaErrors(input: {
       const errors = consoleByUrl.get(url) ?? [];
       if (
         parsed.origin === input.origin &&
-        /\/(?:__o__\/(?:assistant-media|link-favicon)|api\/users\/[^/]+\/avatar)/u.test(
+        /\/(?:__aurotrone__\/(?:assistant-media|link-favicon)|api\/users\/[^/]+\/avatar)/u.test(
           parsed.pathname,
         ) &&
         attempts.length === failures.length &&

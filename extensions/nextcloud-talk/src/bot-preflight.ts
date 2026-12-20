@@ -1,6 +1,6 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { parseStrictNonNegativeInteger } from "o/plugin-sdk/number-runtime";
-import { readProviderJsonResponse } from "o/plugin-sdk/provider-http";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
 import { fetchWithSsrFGuard } from "../runtime-api.js";
 import type { ResolvedNextcloudTalkAccount } from "./accounts.js";
 import { resolveNextcloudTalkApiCredentials } from "./api-credentials.js";

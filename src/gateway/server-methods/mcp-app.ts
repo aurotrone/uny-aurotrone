@@ -11,7 +11,7 @@ import {
   updateMcpAppModelContext,
 } from "../../agents/mcp-app-model-context.js";
 import { buildMcpAppSandboxPath } from "../../agents/mcp-app-sandbox.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { logWarn } from "../../logger.js";
 import { getGatewayPluginMetadataSnapshot } from "../../plugins/current-plugin-metadata-state.js";
@@ -89,7 +89,7 @@ class McpAppRequestError extends Error {
   }
 }
 
-function resolveMcpAppSessionOwner(params: Record<string, unknown>, cfg: OConfig): string {
+function resolveMcpAppSessionOwner(params: Record<string, unknown>, cfg: AurotroneConfig): string {
   const sessionKey = requireString(params, "sessionKey");
   const explicitAgentId =
     typeof params.agentId === "string" && params.agentId.trim() ? params.agentId.trim() : undefined;
@@ -102,7 +102,7 @@ function resolveMcpAppSessionOwner(params: Record<string, unknown>, cfg: OConfig
 
 function resolveRequestedMcpAppView(
   { params, context, client }: GatewayRequestHandlerOptions,
-  prepared?: { cfg: OConfig; requesterId: string | undefined },
+  prepared?: { cfg: AurotroneConfig; requesterId: string | undefined },
 ) {
   return resolveMcpAppActiveView({
     sessionKey: requireString(params, "sessionKey"),
@@ -131,7 +131,7 @@ function operationHandler(
     );
     try {
       const result =
-        operation.method === "resources/read" && operation.params.uri.startsWith("o-file://")
+        operation.method === "resources/read" && operation.params.uri.startsWith("aurotrone-file://")
           ? await readMcpAppHostFile(options, active.view, operation.params)
           : await executeMcpAppOperation(active, operation, {
               options,

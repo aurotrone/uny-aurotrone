@@ -361,6 +361,6 @@ async function runSnapshotWorker(): Promise<void> {
   }
 }
 
-if (process.argv[2] === "--o-state-snapshot") {
+if (process.argv[2] === "--aurotrone-state-snapshot") {
   void runSnapshotWorker();
 }

@@ -13,7 +13,7 @@ import { createMockGatewayService } from "../../daemon/service.test-helpers.js";
 import * as databaseEngine from "../../infra/database-engine/config.js";
 import { listDirectoryTreeStrictSync } from "../../infra/directory-walk.js";
 import { resolvePackageActivationAnchor } from "../../infra/package-update-activation-journal.js";
-import * as temporaryState from "../../infra/tmp-o-dir.js";
+import * as temporaryState from "../../infra/tmp-aurotrone-dir.js";
 import * as updateCheck from "../../infra/update-check.js";
 import { CONTROL_PLANE_UPDATE_SENTINEL_META_ENV } from "../../infra/update-control-plane-sentinel.js";
 import {
@@ -27,8 +27,8 @@ import * as triage from "../../infra/update-triage.js";
 import * as installedPlugins from "../../plugins/installed-plugin-index-records.js";
 import { defaultRuntime } from "../../runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
-import * as stateOwnership from "../../state/o-state-ownership-preflight.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import * as stateOwnership from "../../state/aurotrone-state-ownership-preflight.js";
 import { expectNoCalls } from "../../test-utils/mock-call-assertions.js";
 import { resolveProfileStateDir } from "../profile-utils.js";
 import { registerSignalExitGate, waitForCliSignalExit } from "../signal-exit-barrier.js";
@@ -60,7 +60,7 @@ function quietRuntime() {
 }
 afterEach(() => cleanupTempDirs(dirs));
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
@@ -143,7 +143,7 @@ function pendingPackageInvocation(
   }
   if (params.existingRun) {
     vi.stubEnv("AUROTRONE_UPDATE_RUN_ID", createUpdateRun({ trigger: "cli" }).runId);
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
   }
   let invocationRoot = source;
   if (params.alias) {
@@ -168,7 +168,7 @@ function pendingPackageInvocation(
         : null,
   });
   vi.spyOn(gatewayService, "resolveGatewayService").mockReturnValue(service);
-  vi.spyOn(temporaryState, "resolvePreferredOTmpDir").mockReturnValue(control);
+  vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
   quietRuntime();
   const runTriage = vi.fn(async () => ({ status: "cancelled" as const }));
   const addPending = (root = params.serviceDrift ? serviceRoot : source) => {
@@ -190,13 +190,13 @@ function pendingPackageInvocation(
     },
     addPending,
     writers: {
-      stateWrite: vi.spyOn(stateOwnership, "assertOStateWriteAllowedAtPath"),
+      stateWrite: vi.spyOn(stateOwnership, "assertAurotroneStateWriteAllowedAtPath"),
       configWrite: vi.spyOn(config, "assertConfigWriteAllowedInCurrentMode"),
       createRun: vi.spyOn(ledger, "createUpdateRun"),
       adoptRun: vi.spyOn(ledger, "adoptUpdateRun"),
       finishRun: vi.spyOn(ledger, "finishUpdateRun"),
       disableAutoStart: vi
-        .spyOn(launchd, "disableCurrentOUpdateLaunchdJob")
+        .spyOn(launchd, "disableCurrentAurotroneUpdateLaunchdJob")
         .mockResolvedValue(false),
       prepareTriage: vi.spyOn(triage, "prepareUpdateFailureTriage").mockResolvedValue(runTriage),
       writeTriage: vi.spyOn(triageUpdate, "writeTriageUpdateFailure"),
@@ -523,8 +523,8 @@ it.each([
     const root = fs.realpathSync(makeTempDir(dirs, "migrated-unwind-"));
     const env = { HOME: root, AUROTRONE_STATE_DIR: root };
     const run = { runId: createUpdateRun({ trigger: "cli" }, { env }).runId, env };
-    closeOStateDatabaseForTest();
-    const file = path.join(root, "state", "o.sqlite");
+    closeAurotroneStateDatabaseForTest();
+    const file = path.join(root, "state", "aurotrone.sqlite");
     if (confirmed) {
       const db = new DatabaseSync(file);
       try {

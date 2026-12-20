@@ -1,10 +1,10 @@
-export type { OConfig } from "o/plugin-sdk/config-contracts";
+export type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 export { prewarmMemorySearchWorker } from "./prewarm-api.js";
 export type {
   MemoryEmbeddingProbeResult,
   MemoryProviderStatus,
   MemorySyncProgressUpdate,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 export { filterMemorySearchHitsBySessionVisibility } from "./src/session-search-visibility.js";
 export { captureMemoryRebuildNotice } from "./src/memory-rebuild-notice.js";
 export { inspectMemoryIndexPresence } from "./src/memory/manager-status-presence.runtime.js";

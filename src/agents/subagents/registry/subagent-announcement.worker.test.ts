@@ -3,9 +3,9 @@ import { useSubagentControlFixture } from "./subagent-control.test-support.js";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { closeOStateDatabaseAsync } from "../../../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
+import { closeAurotroneStateDatabaseAsync } from "../../../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
 import { setTestEnvValue } from "../../../test-utils/env.js";
 import { isSubagentRegistryWriteCommand } from "../../subagent-test-fixtures.test-helpers.js";
 import {
@@ -29,7 +29,7 @@ import { resumeSubagentRun, prepareSubagentSessionCleanupRevocation } from "./su
 import { rowToSubagentRunRecord } from "./subagent-registry.store.codec.js";
 import { testing } from "./subagent-registry.test-helpers.js";
 
-vi.mock("../../../state/o-state-worker-store.js", { spy: true });
+vi.mock("../../../state/aurotrone-state-worker-store.js", { spy: true });
 
 vi.mock("./subagent-registry-lifecycle-announce-cleanup.js", { spy: true });
 
@@ -165,7 +165,7 @@ it("refuses cleanup before capture when its database is closed", async () => {
   const start = vi
     .spyOn(announceCleanup, "startSubagentAnnounceCleanupFlow")
     .mockImplementation((...args) => {
-      closing ??= closeOStateDatabaseAsync();
+      closing ??= closeAurotroneStateDatabaseAsync();
       return nativeCleanup.startSubagentAnnounceCleanupFlow(...args);
     });
   try {
@@ -222,10 +222,10 @@ it.each(["current", "revoked", "source switched", "yielded"] as const)(
 
     await fixture.settle();
 
-    const originalSource = captureOStateWorkerContext();
+    const originalSource = captureAurotroneStateWorkerContext();
     const replacementDir = path.join(fixture.stateDir, "replacement-state");
     if (change === "source switched") {
-      openOStateDatabase({
+      openAurotroneStateDatabase({
         path: path.join(replacementDir, path.basename(originalSource.admission.databasePath)),
       });
     }

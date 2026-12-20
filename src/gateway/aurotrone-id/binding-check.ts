@@ -5,7 +5,7 @@ import {
   type Ed25519PublicKey,
   type IrohEndpointKey,
   type SignedStatement,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { StoredAuro } from "./auro-store.js";
 
 export type BindingRefusal = { ok: false; code: string; detail: string };

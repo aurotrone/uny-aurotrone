@@ -1,10 +1,10 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
 import {
   parseDateStringTimestampMs,
   resolveIntegerOption,
-} from "o/plugin-sdk/number-runtime";
-import { readProviderJsonResponse } from "o/plugin-sdk/provider-http";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
 import {
   externalContentStamp,
   normalizeCacheKey,
@@ -16,17 +16,17 @@ import {
   resolveSearchCacheTtlMs,
   writeCache,
   writeCachedSearchPayload,
-} from "o/plugin-sdk/provider-web-search";
-import { resolveProviderWebSearchPluginConfig } from "o/plugin-sdk/provider-web-search-config-contract";
-import { normalizeSecretInput } from "o/plugin-sdk/secret-input";
-import { assertPluginCapabilitySecretAvailable } from "o/plugin-sdk/secret-input-runtime";
-import { resolveReadOnlyEnvSecretRef } from "o/plugin-sdk/secret-ref-readonly";
+} from "aurotrone/plugin-sdk/provider-web-search";
+import { resolveProviderWebSearchPluginConfig } from "aurotrone/plugin-sdk/provider-web-search-config-contract";
+import { normalizeSecretInput } from "aurotrone/plugin-sdk/secret-input";
+import { assertPluginCapabilitySecretAvailable } from "aurotrone/plugin-sdk/secret-input-runtime";
+import { resolveReadOnlyEnvSecretRef } from "aurotrone/plugin-sdk/secret-ref-readonly";
 import {
   truncateSanitizedExternalContent,
   wrapExternalContent,
   wrapWebContent,
-} from "o/plugin-sdk/security-runtime";
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/security-runtime";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const DEFAULT_TAVILY_BASE_URL = "https://api.tavily.com";
 const DEFAULT_TAVILY_SEARCH_TIMEOUT_SECONDS = 30;
@@ -34,7 +34,7 @@ const DEFAULT_TAVILY_EXTRACT_TIMEOUT_SECONDS = 60;
 const TAVILY_API_KEY_ENV_VAR = "TAVILY_API_KEY";
 const TAVILY_API_KEY_CONFIG_PATH = "plugins.entries.tavily.config.webSearch.apiKey";
 
-function requireTavilyApiKey(cfg: OConfig | undefined, tool: string): string {
+function requireTavilyApiKey(cfg: AurotroneConfig | undefined, tool: string): string {
   assertPluginCapabilitySecretAvailable(TAVILY_API_KEY_CONFIG_PATH);
   const search = resolveProviderWebSearchPluginConfig(cfg, "tavily");
   const resolved = resolveReadOnlyEnvSecretRef({
@@ -58,7 +58,7 @@ function requireTavilyApiKey(cfg: OConfig | undefined, tool: string): string {
   return apiKey;
 }
 
-function resolveTavilyBaseUrl(cfg?: OConfig): string {
+function resolveTavilyBaseUrl(cfg?: AurotroneConfig): string {
   const search = resolveProviderWebSearchPluginConfig(cfg, "tavily");
   const configured =
     (normalizeOptionalString(search?.baseUrl) ?? "") ||
@@ -156,7 +156,7 @@ async function postTavilyJson(params: {
 }
 
 export async function runTavilySearch(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   query: string;
   searchDepth?: string;
   topic?: string;
@@ -270,7 +270,7 @@ export async function runTavilySearch(params: {
 }
 
 export async function runTavilyExtract(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   urls: string[];
   query?: string;
   extractDepth?: string;

@@ -17,7 +17,7 @@ let cwd: string;
 
 vi.mock("node:child_process", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:child_process")>();
-  return { ...actual, execFileSync: () => "/tmp/o-test-global-npmrc\n" };
+  return { ...actual, execFileSync: () => "/tmp/aurotrone-test-global-npmrc\n" };
 });
 
 vi.mock("../process/exec.js", () => ({
@@ -25,16 +25,16 @@ vi.mock("../process/exec.js", () => ({
 }));
 
 const packFields = {
-  name: "o-plugin",
+  name: "aurotrone-plugin",
   version: "1.2.3",
   integrity: "sha512-test-integrity",
   shasum: "abc123",
 };
-const packMetadata = { ...packFields, resolvedSpec: "o-plugin@1.2.3" };
+const packMetadata = { ...packFields, resolvedSpec: "aurotrone-plugin@1.2.3" };
 const packEntry = {
   ...packFields,
   id: packMetadata.resolvedSpec,
-  filename: "o-plugin-1.2.3.tgz",
+  filename: "aurotrone-plugin-1.2.3.tgz",
 };
 const createArchive = (contents = "") => createFixtureFile(packEntry.filename, contents);
 
@@ -67,7 +67,7 @@ function expectPackError(result: { ok: boolean; error?: string }, expected: stri
 
 beforeEach(async () => {
   runCommandWithTimeoutMock.mockClear();
-  cwd = await tempDirs.make("o-install-source-utils-");
+  cwd = await tempDirs.make("aurotrone-install-source-utils-");
 });
 
 afterEach(async () => {
@@ -105,7 +105,7 @@ describe.each([
 });
 
 it.each([
-  ["archive not found", async (): Promise<string> => "/tmp/does-not-exist-o-archive.tgz"],
+  ["archive not found", async (): Promise<string> => "/tmp/does-not-exist-aurotrone-archive.tgz"],
   [
     "unsupported archive",
     async (): Promise<string> => await createFixtureFile("plugin.txt", "not-an-archive"),
@@ -131,7 +131,7 @@ describe("resolveNpmSpecMetadata", () => {
 
     expect(await resolveNpmSpecMetadata({ spec: packFields.name })).toEqual({
       ok: true,
-      metadata: { ...packMetadata, packageO: aurotrone },
+      metadata: { ...packMetadata, packageAurotrone: aurotrone },
     });
   });
 
@@ -169,7 +169,7 @@ describe("packNpmSpecToArchive", () => {
     const signal = new AbortController().signal;
     expect(
       await packNpmSpecToArchive({
-        spec: "o-plugin@1.2.3",
+        spec: "aurotrone-plugin@1.2.3",
         timeoutMs: 1000,
         workTimeoutMs: null,
         cwd,
@@ -228,7 +228,7 @@ describe("packNpmSpecToArchive", () => {
     expectPackError(await runPack("@aurotrone/whatsapp"), [
       "Package not found on npm",
       "@aurotrone/whatsapp",
-      "docs.o.ai/tools/plugin",
+      "docs.aurotrone.ai/tools/plugin",
     ]);
   });
 
@@ -241,7 +241,7 @@ describe("packNpmSpecToArchive", () => {
   });
 
   it("parses scoped metadata from id-only json output even with npm notice prefix", async () => {
-    const filename = "o-plugin-demo-2.0.0.tgz";
+    const filename = "aurotrone-plugin-demo-2.0.0.tgz";
     const archivePath = await createFixtureFile(filename);
     mockPackCommandResult({
       stdout:
@@ -258,7 +258,7 @@ describe("packNpmSpecToArchive", () => {
 });
 
 describe.each([
-  ["o-plugin", "o-plugin-1.2.3.tgz"],
+  ["aurotrone-plugin", "aurotrone-plugin-1.2.3.tgz"],
   ["@scope/plugin", "scope-plugin-1.2.3.tgz"],
   ["id", "id-1.2.3.tgz"],
   ["name", "name-1.2.3.tgz"],

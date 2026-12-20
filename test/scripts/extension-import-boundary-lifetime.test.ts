@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 it("keeps ordered boundary diagnostics without compiler projects or retained syntax files", async () => {
-  const root = tempDirs.make("o-boundary-lifetime-");
+  const root = tempDirs.make("aurotrone-boundary-lifetime-");
   writeFileSync(
     path.join(root, "b.tsx"),
     'import "./extensions/second/private.js"; const view = <div />;',
@@ -41,7 +41,7 @@ it("keeps ordered boundary diagnostics without compiler projects or retained syn
 });
 
 it("releases syntax and compiler when a boundary collector throws", async () => {
-  const root = tempDirs.make("o-boundary-lifetime-");
+  const root = tempDirs.make("aurotrone-boundary-lifetime-");
   writeFileSync(path.join(root, "source.ts"), 'import "./extensions/private.js";');
   const checker = createExtensionImportBoundaryChecker({
     repoRoot: root,
@@ -56,7 +56,7 @@ it("releases syntax and compiler when a boundary collector throws", async () => 
 });
 
 it("does not start a compiler when a pending read finishes after scan failure", async () => {
-  const root = tempDirs.make("o-boundary-lifetime-");
+  const root = tempDirs.make("aurotrone-boundary-lifetime-");
   const pendingPath = path.join(root, "a-pending.ts");
   const oversizedPath = path.join(root, "b-oversized.ts");
   writeFileSync(pendingPath, "export {};");

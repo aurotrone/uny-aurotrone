@@ -14,7 +14,7 @@ import { resolveBrewPathDirs } from "./brew.js";
 import { isTruthyEnvValue } from "./env.js";
 import { resolveExecutableFromPathEnv } from "./executable-path.js";
 import { readInstallOwnerSync } from "./install-owner.js";
-import { resolveOPackageRootSync } from "./o-root.js";
+import { resolveAurotronePackageRootSync } from "./aurotrone-root.js";
 import { canAccessSync, realpathExistingAncestorSync } from "./path-existence.js";
 import { isPathInside, safeStatSync } from "./path-guards.js";
 import { registerProcessExitCleanup } from "./process-exit-cleanup.js";
@@ -23,7 +23,7 @@ import { tryProcessCwd } from "./safe-cwd.js";
 export function resolveDefaultNpmInstallPrefix(): string {
   const stateDir =
     process.platform !== "win32" && process.getuid?.() === 0
-      ? "/var/lib/o"
+      ? "/var/lib/aurotrone"
       : path.join(os.homedir(), ".aurotrone");
   return path.join(stateDir, "tools", "node", "npm");
 }
@@ -116,7 +116,7 @@ function isolateGatewayCli(
     if (!path.isAbsolute(tmp) || tmp.includes(path.delimiter)) {
       throw new Error("The temporary directory cannot be used on PATH.");
     }
-    const directory = fs.mkdtempSync(path.join(tmp, "o-cli-"));
+    const directory = fs.mkdtempSync(path.join(tmp, "aurotrone-cli-"));
     const shim = path.join(directory, "aurotrone");
     const fallback = path.join(directory, "fallback");
     registerProcessExitCleanup(() => {
@@ -146,7 +146,7 @@ if [ "$0" = ${shellEscape(path.join(fallback, "aurotrone"))} ] || [ ! -f "$cli" 
     search=\${search#*:}
     [ -n "$dir" ] || continue
     ${anchorSaved}
-    candidate="$dir/o"
+    candidate="$dir/aurotrone"
     [ -f "$candidate" ] && [ -x "$candidate" ] || continue
     [ "$candidate" -ef "$0" ] && continue
     [ "$candidate" -ef "$selected" ] && continue
@@ -172,7 +172,7 @@ exec "$cli" "$@"
     return directory;
   } catch (error) {
     process.emitWarning(
-      `Could not start the app's CLI launcher. Plugins will look for aurotrone on the normal PATH. If a command fails, reopen O.app and retry. ${String(error)}`,
+      `Could not start the app's CLI launcher. Plugins will look for aurotrone on the normal PATH. If a command fails, reopen Aurotrone.app and retry. ${String(error)}`,
     );
     return undefined;
   }
@@ -277,7 +277,7 @@ function candidateBinDirs(existingPathParts: ReadonlySet<string>): {
   };
 }
 
-export function ensureOCliOnPath() {
+export function ensureAurotroneCliOnPath() {
   const bootstrap = process.env.AUROTRONE_PATH_BOOTSTRAPPED;
   if (isTruthyEnvValue(bootstrap)) {
     return;
@@ -286,7 +286,7 @@ export function ensureOCliOnPath() {
 
   const root =
     process.platform === "darwin" && isGatewayServiceEnv(process.env)
-      ? resolveOPackageRootSync({ argv1: process.argv[1] })
+      ? resolveAurotronePackageRootSync({ argv1: process.argv[1] })
       : null;
   const appRoot = readInstallOwnerSync(root)?.owner === "macos-app" ? root : null;
   const existing = (process.env.PATH ?? "").split(path.delimiter);

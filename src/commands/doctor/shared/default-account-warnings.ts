@@ -5,7 +5,7 @@ import {
 } from "@aurotrone/normalization-core/string-coerce";
 import { normalizeChatChannelId } from "../../../channels/ids.js";
 import { listRouteBindings } from "../../../config/bindings.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import {
   formatChannelAccountsDefaultPath,
   formatSetExplicitDefaultInstruction,
@@ -28,7 +28,7 @@ function normalizeBindingChannelKey(raw?: string | null): string {
 }
 
 function collectChannelsMissingDefaultAccount(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): ChannelMissingDefaultAccountContext[] {
   const contexts: ChannelMissingDefaultAccountContext[] = [];
   for (const [channelKey, rawChannel] of Object.entries(asNullableRecord(cfg.channels) ?? {})) {
@@ -49,7 +49,7 @@ function collectChannelsMissingDefaultAccount(
   return contexts;
 }
 
-export function collectMissingDefaultAccountBindingWarnings(cfg: OConfig): string[] {
+export function collectMissingDefaultAccountBindingWarnings(cfg: AurotroneConfig): string[] {
   const bindings = listRouteBindings(cfg);
   return collectChannelsMissingDefaultAccount(cfg).flatMap(
     ({ channelKey, normalizedAccountIds }) => {
@@ -97,7 +97,7 @@ export function collectMissingDefaultAccountBindingWarnings(cfg: OConfig): strin
   );
 }
 
-export function collectMissingExplicitDefaultAccountWarnings(cfg: OConfig): string[] {
+export function collectMissingExplicitDefaultAccountWarnings(cfg: AurotroneConfig): string[] {
   return collectChannelsMissingDefaultAccount(cfg).flatMap(
     ({ channelKey, channel, normalizedAccountIds }) => {
       if (normalizedAccountIds.length < 2) {

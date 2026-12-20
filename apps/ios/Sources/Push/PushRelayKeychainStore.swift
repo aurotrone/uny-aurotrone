@@ -1,9 +1,9 @@
 import CryptoKit
 import Foundation
-import OKit
+import AurotroneKit
 
 enum PushRelayRegistrationStore {
-    private static let service = "ai.ofoundation.app.pushrelay"
+    private static let service = "ai.aurotronefoundation.app.pushrelay"
     private static let registrationStateAccount = "registration-state"
     private static let appAttestKeyIDAccount = "app-attest-key-id"
     private static let appAttestedKeyIDAccount = "app-attested-key-id"

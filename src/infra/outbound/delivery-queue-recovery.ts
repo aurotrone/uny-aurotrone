@@ -2,7 +2,7 @@ import type {
   ChannelMessageSendCommitContext,
   ChannelMessageUnknownSendReconciliationResult,
 } from "../../channels/message/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { sleep } from "../../utils/sleep.js";
 import {
   captureDeliveryQueueStateContext,
@@ -124,7 +124,7 @@ export interface RecoveryLogger {
 }
 
 type RecoveryOptions = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   deliver: DeliverFn;
   log: RecoveryLogger;
   stateDir?: string;
@@ -264,7 +264,7 @@ async function recordRecoveryFailure(
 async function settleQueuedFailure(
   params: {
     entry: QueuedDelivery;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     log: RecoveryLogger;
     stateDir?: string;
     error: string;
@@ -372,7 +372,7 @@ async function settleQueuedFailure(
 
 async function runReconciledSentCommitHooks(params: {
   entry: QueuedDelivery;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   reconciliation: Extract<ChannelMessageUnknownSendReconciliationResult, { status: "sent" }>;
   log: RecoveryLogger;
   assertCurrent: () => void;

@@ -1,7 +1,7 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { hostEventsStateMigration } from "./src/migration/doctor-host-events.js";
 import { memorySidecarStateMigration } from "./src/migration/doctor-memory-sidecar.js";
@@ -9,7 +9,7 @@ import { memorySidecarStateMigration } from "./src/migration/doctor-memory-sidec
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function fixture() {
-  const root = tempDirs.make("o-memory-migration-inventory-");
+  const root = tempDirs.make("aurotrone-memory-migration-inventory-");
   const stateDir = path.join(root, "state");
   const workspaceDir = path.join(root, "workspace");
   return {
@@ -68,7 +68,7 @@ it("reports sidecar discovery errors and inventories retry paths without changin
       { path: legacyPath, kind: "file" },
       { path: `${legacyPath}.migrated`, kind: "file" },
       {
-        path: path.join(params.stateDir, "agents", "main", "agent", "o-agent.sqlite"),
+        path: path.join(params.stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite"),
         kind: "sqlite",
       },
       { path: path.join(params.stateDir, "memory", "main.sqlite"), kind: "file" },

@@ -116,7 +116,7 @@ export function workingDayScenario(
               role: index % 2 ? "assistant" : "user",
               content: `Soak session ${session} message ${index}.\n${"Synthetic retained transcript.\n".repeat(4)}`,
               timestamp: 1_800_000_000_000 + index * 1_000,
-              __o: { id: `soak-${session}-${index}`, seq: index + 1 },
+              __aurotrone: { id: `soak-${session}-${index}`, seq: index + 1 },
             })),
           },
         ]),
@@ -149,7 +149,7 @@ export function workingDayScenario(
         if (mode === "sessions-in-page") {
           await page.evaluate(
             async (targets) => {
-              const app = window.oControlUi;
+              const app = window.aurotroneControlUi;
               if (!app) {
                 throw new Error("Control UI readiness hook is unavailable");
               }
@@ -253,18 +253,18 @@ export function workingDayScenario(
           await expect(search).not.toBeVisible();
           await page.keyboard.press("ControlOrMeta+K");
           await page
-            .locator("o-command-palette .cmd-palette__input:not([disabled])")
+            .locator("aurotrone-command-palette .cmd-palette__input:not([disabled])")
             .waitFor();
           await page.keyboard.press("Escape");
           await expect(
-            page.locator("o-command-palette .cmd-palette__input"),
+            page.locator("aurotrone-command-palette .cmd-palette__input"),
           ).not.toBeVisible();
         }
         if (visits) {
           for (const { id, ready } of routes) {
             await visit(id);
             await page
-              .locator(ready ?? `o-${id}-page`)
+              .locator(ready ?? `aurotrone-${id}-page`)
               .first()
               .waitFor();
             if (id === "usage") {
@@ -357,7 +357,7 @@ function messageCacheChurn(): EngineScenario {
               role: index % 2 ? "assistant" : "user",
               content: `Heap census ${session} message ${index}.\n${"Synthetic retained transcript.\n".repeat(4)}`,
               timestamp: 1_800_000_000_000 + index * 1_000,
-              __o: { id: `heap-census-${session}-${index}`, seq: index + 1 },
+              __aurotrone: { id: `heap-census-${session}-${index}`, seq: index + 1 },
             })),
           );
           await navigateToControlUiSession(page, key);
@@ -365,7 +365,7 @@ function messageCacheChurn(): EngineScenario {
           await expect(pane).toHaveJSProperty("transcriptReady", true);
           await pane.getByText(`Heap census ${session} message 1999.`, { exact: false }).waitFor();
           await page.evaluate(() => {
-            Reflect.get(window, "oControlUiE2eGateway").requests.length = 0;
+            Reflect.get(window, "aurotroneControlUiE2eGateway").requests.length = 0;
           });
           if (session === 300 || session === 320) {
             evidence[`heapBefore${session}Bytes`] = (
@@ -417,7 +417,7 @@ function memoryOwnerCensus(messageCount?: number): EngineScenario {
               role: index % 2 ? "assistant" : "user",
               content: `Heap census ${session} message ${index}.\n${"Synthetic retained transcript.\n".repeat(4)}`,
               timestamp: 1_800_000_000_000 + index * 1_000,
-              __o: { id: `heap-census-${session}-${index}`, seq: index + 1 },
+              __aurotrone: { id: `heap-census-${session}-${index}`, seq: index + 1 },
             })),
           },
         ]),
@@ -473,10 +473,10 @@ function memoryOwnerCensus(messageCount?: number): EngineScenario {
 }
 
 async function navigate(page: Page, routeId: RouteId) {
-  await page.waitForFunction(() => window.oControlUi !== undefined);
+  await page.waitForFunction(() => window.aurotroneControlUi !== undefined);
   await page.evaluate(
     ({ destination, pathname, search }) =>
-      window.oControlUi!.navigate(destination, { pathname, search }),
+      window.aurotroneControlUi!.navigate(destination, { pathname, search }),
     {
       destination: routeId,
       pathname: pathForRoute(routeId),
@@ -495,25 +495,25 @@ async function navigate(page: Page, routeId: RouteId) {
 
 const routes: Array<{ id: RouteId; ready?: string }> = [
   { id: "new-session" },
-  { id: "terminal", ready: "o-terminal-page .tp-header" },
+  { id: "terminal", ready: "aurotrone-terminal-page .tp-header" },
   { id: "dashboards" },
-  { id: "dashboard", ready: "o-chat-page" },
-  { id: "custodian", ready: "o-custodian-page .custodian-surface" },
-  { id: "activity", ready: "o-activity-page .content-header" },
+  { id: "dashboard", ready: "aurotrone-chat-page" },
+  { id: "custodian", ready: "aurotrone-custodian-page .custodian-surface" },
+  { id: "activity", ready: "aurotrone-activity-page .content-header" },
   { id: "meetings" },
   { id: "apps" },
   { id: "portals" },
   { id: "templates", ready: ".agents-home__template-empty" },
   { id: "agents" },
   { id: "channels" },
-  { id: "appearance", ready: "o-config-page" },
+  { id: "appearance", ready: "aurotrone-config-page" },
   { id: "memory-import" },
   { id: "worktrees" },
   { id: "sessions" },
   { id: "systems" },
   { id: "usage" },
   { id: "debug" },
-  { id: "logs", ready: "o-logs-page .content-header" },
+  { id: "logs", ready: "aurotrone-logs-page .content-header" },
   { id: "skills" },
   { id: "skill-workshop" },
   { id: "plugins" },
@@ -567,7 +567,7 @@ export function createEngineMemoryScenarios(soakRounds: number): EngineScenario[
         await page.evaluate(() => {
           const unowned = {};
           const retained = {};
-          Reflect.set(window, "oMemoryControls", {
+          Reflect.set(window, "aurotroneMemoryControls", {
             unowned: new WeakRef(unowned),
             retained: new WeakRef(retained),
             owner: retained,
@@ -578,15 +578,15 @@ export function createEngineMemoryScenarios(soakRounds: number): EngineScenario[
       const visit = async () => {
         await navigate(page, id);
         await page
-          .locator(ready ?? `o-${id}-page`)
+          .locator(ready ?? `aurotrone-${id}-page`)
           .first()
           .waitFor();
         if (id === "new-session") {
-          await page.locator("o-new-session-page").evaluate((element) => {
+          await page.locator("aurotrone-new-session-page").evaluate((element) => {
             const retired: WeakRef<Element>[] =
-              Reflect.get(window, "oMemoryRetiredDrafts") ?? [];
+              Reflect.get(window, "aurotroneMemoryRetiredDrafts") ?? [];
             retired.push(new WeakRef(element));
-            Reflect.set(window, "oMemoryRetiredDrafts", retired);
+            Reflect.set(window, "aurotroneMemoryRetiredDrafts", retired);
           });
         }
         await navigate(page, leave);
@@ -602,10 +602,10 @@ export function createEngineMemoryScenarios(soakRounds: number): EngineScenario[
         }
         if (id === "new-session") {
           const liveness = await page.evaluate(() => {
-            const retired: WeakRef<Element>[] = Reflect.get(window, "oMemoryRetiredDrafts");
+            const retired: WeakRef<Element>[] = Reflect.get(window, "aurotroneMemoryRetiredDrafts");
             const controls: { unowned: WeakRef<object>; retained: WeakRef<object> } = Reflect.get(
               window,
-              "oMemoryControls",
+              "aurotroneMemoryControls",
             );
             return {
               retiredHosts: retired.filter((reference) => reference.deref()).length,
@@ -622,8 +622,8 @@ export function createEngineMemoryScenarios(soakRounds: number): EngineScenario[
       } finally {
         if (id === "new-session") {
           await page.evaluate(() => {
-            Reflect.deleteProperty(window, "oMemoryControls");
-            Reflect.deleteProperty(window, "oMemoryRetiredDrafts");
+            Reflect.deleteProperty(window, "aurotroneMemoryControls");
+            Reflect.deleteProperty(window, "aurotroneMemoryRetiredDrafts");
           });
         }
       }
@@ -638,7 +638,7 @@ export function createEngineMemoryScenarios(soakRounds: number): EngineScenario[
           role: index % 2 ? "assistant" : "user",
           content: `Memory session ${session} message ${index}.\n${"Synthetic transcript detail.\n".repeat(4)}`,
           timestamp: 1_800_000_000_000 + index * 1_000,
-          __o: { id: `memory-${session}-${index}`, seq: index + 1 },
+          __aurotrone: { id: `memory-${session}-${index}`, seq: index + 1 },
         })),
       },
     ]),

@@ -339,12 +339,12 @@ function populateCapacity(store: PrometheusMetricStore) {
   ];
   const responseByteBuckets = Array.from({ length: 17 }, (_, index) => 1024 * 2 ** index);
   const rpcBuckets: Partial<Record<PrometheusMetricName, number[]>> = {
-    o_gateway_rpc_admission_seconds: rpcDurationBuckets,
-    o_gateway_rpc_first_response_seconds: rpcDurationBuckets,
-    o_gateway_rpc_handler_seconds: rpcDurationBuckets,
-    o_gateway_rpc_queue_wait_seconds: rpcDurationBuckets,
-    o_gateway_rpc_response_bytes: responseByteBuckets,
-    o_gateway_rpc_handler_heap_delta_bytes: [
+    aurotrone_gateway_rpc_admission_seconds: rpcDurationBuckets,
+    aurotrone_gateway_rpc_first_response_seconds: rpcDurationBuckets,
+    aurotrone_gateway_rpc_handler_seconds: rpcDurationBuckets,
+    aurotrone_gateway_rpc_queue_wait_seconds: rpcDurationBuckets,
+    aurotrone_gateway_rpc_response_bytes: responseByteBuckets,
+    aurotrone_gateway_rpc_handler_heap_delta_bytes: [
       ...responseByteBuckets.toReversed().map((bytes) => -bytes),
       0,
       ...responseByteBuckets,
@@ -556,9 +556,9 @@ try {
           index % 2
             ? { kind: "sqlite_read", phase: "completed" }
             : { phase: "completed", kind: "sqlite_read" };
-        store.counter("o_worker_tasks_completed_total", "Synthetic count", labels);
-        store.gauge("o_worker_queue_depth", "Synthetic depth", labels, 2);
-        store.histogram("o_worker_request_seconds", "Synthetic duration", labels, 0.005);
+        store.counter("aurotrone_worker_tasks_completed_total", "Synthetic count", labels);
+        store.gauge("aurotrone_worker_queue_depth", "Synthetic depth", labels, 2);
+        store.histogram("aurotrone_worker_request_seconds", "Synthetic duration", labels, 0.005);
       }
     };
     observe(2000);
@@ -580,10 +580,10 @@ try {
     { a: "one|two", z: "three" },
     { z: "two|three", a: "one" },
   ]) {
-    fixed.counter("o_run_completed_total", "Synthetic \\ help\n", labels, 2);
-    fixed.counterValue("o_worker_tasks_completed_total", "Absolute", labels, 4);
-    fixed.gauge("o_worker_queue_depth", "Depth", labels, -2);
-    fixed.histogram("o_run_duration_seconds", "Duration", labels, 0.015);
+    fixed.counter("aurotrone_run_completed_total", "Synthetic \\ help\n", labels, 2);
+    fixed.counterValue("aurotrone_worker_tasks_completed_total", "Absolute", labels, 4);
+    fixed.gauge("aurotrone_worker_queue_depth", "Depth", labels, -2);
+    fixed.histogram("aurotrone_run_duration_seconds", "Duration", labels, 0.015);
   }
   const fixedScrape = scrapeInfo(fixed.render());
   await writeFile(`${values.output}.fixed.prom`, fixed.render());
@@ -605,7 +605,7 @@ try {
   const populatedMemory = await retainedMemory();
   const fullScrape = scrapeInfo(retainedStore.render());
   assert(
-    !retainedStore.render().includes("o_prometheus_series_dropped_total"),
+    !retainedStore.render().includes("aurotrone_prometheus_series_dropped_total"),
     "Fixture unexpectedly dropped series",
   );
   await writeFile(`${values.output}.prom`, retainedStore.render());

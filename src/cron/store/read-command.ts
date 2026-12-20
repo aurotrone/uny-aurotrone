@@ -1,13 +1,13 @@
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
-import type { OStateReadCommand } from "../../state/o-state-read.types.js";
+import type { AurotroneStateReadCommand } from "../../state/aurotrone-state-read.types.js";
 import { readCronScratchSnapshotInDatabase } from "../scratch-read.kernel.js";
 import { readCronJobNamesInDatabase } from "./job-name.kernel.js";
 import { resolveCronStoreKeyInDatabase } from "./paths.js";
 import { readCronQuarantinedJobsInDatabase } from "./quarantine.kernel.js";
 import { readCronRunReceiptCurrentFactsInDatabase } from "./run-receipt-read.js";
 
-type CronStateReadCommand = Extract<OStateReadCommand, { type: `cron.${string}` }>;
+type CronStateReadCommand = Extract<AurotroneStateReadCommand, { type: `cron.${string}` }>;
 
 export function readCronStateCommandInDatabase(
   db: EngineConnection,

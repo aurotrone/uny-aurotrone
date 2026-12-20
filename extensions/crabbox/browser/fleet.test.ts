@@ -1,4 +1,4 @@
-import type { ControlUiHost, ControlUiPage, ControlUiWidget } from "o/plugin-sdk/control-ui";
+import type { ControlUiHost, ControlUiPage, ControlUiWidget } from "aurotrone/plugin-sdk/control-ui";
 import { flush } from "solid-js";
 import { assert, expect, it, onTestFinished, vi } from "vitest";
 import plugin from "./index.js";

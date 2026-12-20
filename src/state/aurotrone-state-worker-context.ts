@@ -3,60 +3,60 @@ import path from "node:path";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { resolveStateDir } from "../config/state-dir.js";
 import type { DatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
-import { isStateDatabaseReadAdmissionInvalidatedError } from "./o-state-db-async-lifecycle.js";
+import { isStateDatabaseReadAdmissionInvalidatedError } from "./aurotrone-state-db-async-lifecycle.js";
 import {
-  captureOStateDatabaseReadAdmission,
-  AurotroneStateDatabaseCache,
-} from "./o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+  captureAurotroneStateDatabaseReadAdmission,
+  openAuroStateDatabaseCache,
+} from "./aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 import {
-  captureOStateReadContextWithAdmission,
-  captureOStateReadWorkerContextWithAdmission,
-  captureOStateWorkerContextWithAdmission,
-} from "./o-state-worker-context.capture.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+  captureAurotroneStateReadContextWithAdmission,
+  captureAurotroneStateReadWorkerContextWithAdmission,
+  captureAurotroneStateWorkerContextWithAdmission,
+} from "./aurotrone-state-worker-context.capture.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 
-export type OStateReadContext = ReturnType<
-  typeof captureOStateReadContextWithAdmission
+export type AurotroneStateReadContext = ReturnType<
+  typeof captureAurotroneStateReadContextWithAdmission
 >;
 
-export function captureOStateReadContext(
-  pathname = resolveOStateSqlitePath(),
+export function captureAurotroneStateReadContext(
+  pathname = resolveAurotroneStateSqlitePath(),
   preparedIdentity?: DatabasePathIdentity,
-): OStateReadContext {
-  return captureOStateReadContextWithAdmission(
+): AurotroneStateReadContext {
+  return captureAurotroneStateReadContextWithAdmission(
     pathname,
-    captureOStateDatabaseReadAdmission,
-    AurotroneStateDatabaseCache.getKnownOStateDatabaseIdentity,
+    captureAurotroneStateDatabaseReadAdmission,
+    openAuroStateDatabaseCache.getKnownAurotroneStateDatabaseIdentity,
     preparedIdentity,
   );
 }
 
-export function captureOStateReadWorkerContext(
+export function captureAurotroneStateReadWorkerContext(
   options: { path?: string; env?: NodeJS.ProcessEnv } = {},
-): OStateWorkerContext {
-  return captureOStateReadWorkerContextWithAdmission(
+): AurotroneStateWorkerContext {
+  return captureAurotroneStateReadWorkerContextWithAdmission(
     options,
-    captureOStateDatabaseReadAdmission,
-    AurotroneStateDatabaseCache.getKnownOStateDatabaseIdentity,
+    captureAurotroneStateDatabaseReadAdmission,
+    openAuroStateDatabaseCache.getKnownAurotroneStateDatabaseIdentity,
   );
 }
 
-export function prepareOStateReadSource(input: { path: string; env?: NodeJS.ProcessEnv }) {
+export function prepareAurotroneStateReadSource(input: { path: string; env?: NodeJS.ProcessEnv }) {
   const env = cloneEnvWithPlatformSemantics(input.env ?? process.env);
   env.AUROTRONE_STATE_DIR = resolveStateDir(env);
   const options = { path: path.resolve(input.path), env };
   const inSourceContext = AsyncLocalStorage.snapshot();
-  const original = captureOStateReadContext(options.path);
+  const original = captureAurotroneStateReadContext(options.path);
   let context = original;
-  let worker: OStateWorkerContext | undefined;
+  let worker: AurotroneStateWorkerContext | undefined;
 
   const refresh = () => {
     original.maintenanceScope?.assertAdmission();
     if (!original.admission.identity.key.startsWith("file:")) {
       original.admission.assertCurrent();
     }
-    const next = captureOStateReadContext(options.path);
+    const next = captureAurotroneStateReadContext(options.path);
     const source = original.admission.identity;
     if (
       next.admission.identity.key !== source.key ||
@@ -85,7 +85,7 @@ export function prepareOStateReadSource(input: { path: string; env?: NodeJS.Proc
   };
   const prepareWorker = () => {
     const next = refresh();
-    worker ??= captureOStateWorkerContext(options);
+    worker ??= captureAurotroneStateWorkerContext(options);
     if (worker.admission !== next.admission) {
       worker = { ...worker, ...next };
     }
@@ -94,18 +94,18 @@ export function prepareOStateReadSource(input: { path: string; env?: NodeJS.Proc
   return {
     current,
     workerContext: () => inSourceContext(prepareWorker),
-    withCurrent<T>(consume: (context: OStateWorkerContext) => T): T {
+    withCurrent<T>(consume: (context: AurotroneStateWorkerContext) => T): T {
       return inSourceContext(() => consume(prepareWorker()));
     },
   };
 }
 
-export function captureOStateWorkerContext(
-  options: Parameters<typeof captureOStateWorkerContextWithAdmission>[0] = {},
-): OStateWorkerContext {
-  return captureOStateWorkerContextWithAdmission(
+export function captureAurotroneStateWorkerContext(
+  options: Parameters<typeof captureAurotroneStateWorkerContextWithAdmission>[0] = {},
+): AurotroneStateWorkerContext {
+  return captureAurotroneStateWorkerContextWithAdmission(
     options,
-    captureOStateDatabaseReadAdmission,
-    AurotroneStateDatabaseCache.getKnownOStateDatabaseIdentity,
+    captureAurotroneStateDatabaseReadAdmission,
+    openAuroStateDatabaseCache.getKnownAurotroneStateDatabaseIdentity,
   );
 }

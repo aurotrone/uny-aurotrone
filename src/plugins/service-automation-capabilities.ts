@@ -1,7 +1,7 @@
 import type { GatewayContextResolver } from "../gateway/server-methods/types.js";
 import { createLazyRuntimeMethodBinder, createLazyRuntimeSurface } from "../shared/lazy-runtime.js";
 import type { PluginRuntimeCapabilityLease } from "./capability-lease.js";
-import type { OPluginServiceContext } from "./plugin-registration.types.js";
+import type { AurotronePluginServiceContext } from "./plugin-registration.types.js";
 import type { PluginRegistry } from "./registry-types.js";
 import { createPluginServiceCronGetter, type PluginServiceCronHost } from "./service-cron.js";
 import type { PluginServiceSessionWorkV1 } from "./service-session-work.types.js";
@@ -25,7 +25,7 @@ export function createPluginServiceAutomationCapabilities(params: {
   const getCron = params.getCronService
     ? createPluginServiceCronGetter({ ...common, getCron: params.getCronService })
     : undefined;
-  let mcpEvents: OPluginServiceContext["mcpEvents"];
+  let mcpEvents: AurotronePluginServiceContext["mcpEvents"];
   if (params.getCronService && params.resolveGatewayContext) {
     const getCronHost = params.getCronService;
     const load = createLazyRuntimeSurface(

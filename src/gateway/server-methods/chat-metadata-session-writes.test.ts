@@ -14,16 +14,16 @@ import {
 import { writeSessionEntry } from "../../config/sessions/session-accessor.sqlite-entry-store.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.sqlite-entry.js";
 import { recordSessionParticipant } from "../../config/sessions/session-accessor.sqlite-participants.native.js";
-import { hasOAgentDatabaseAsyncResources } from "../../state/o-agent-db-resources.js";
+import { hasAurotroneAgentDatabaseAsyncResources } from "../../state/aurotrone-agent-db-resources.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { publishUserProfileAliasChange } from "../../state/user-profile-events.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { rolePolicyConfig, sharingPolicyClient } from "../session-sharing.test-utils.js";
@@ -81,7 +81,7 @@ const cases = [
 ] as const;
 
 it.each(cases)("metadata read across $write", ({ write, allowed }) =>
-  withOTestState({ label: "metadata-cache-boundary" }, async (state) => {
+  withAurotroneTestState({ label: "metadata-cache-boundary" }, async (state) => {
     const config = {};
     let runtimeConfig = config;
     await state.writeConfig(config);
@@ -107,8 +107,8 @@ it.each(cases)("metadata read across $write", ({ write, allowed }) =>
         promptedAt: 1,
       });
     }
-    await closeOAgentDatabasesAsync(state.root);
-    expect(hasOAgentDatabaseAsyncResources()).toBe(false);
+    await closeAurotroneAgentDatabasesAsync(state.root);
+    expect(hasAurotroneAgentDatabaseAsyncResources()).toBe(false);
     const before = expectDefined(loadSessionEntry(selected), "selected session entry");
     if (write === "sibling cache replacement") {
       listSessionEntriesCore({ ...selected, projection: "list" });
@@ -144,14 +144,14 @@ it.each(cases)("metadata read across $write", ({ write, allowed }) =>
           : undefined;
       void refresh?.catch(() => {});
       if (write === "raw sibling update" || write === "sibling cache replacement") {
-        openOAgentDatabase(sibling)
+        openAurotroneAgentDatabase(sibling)
           .db.prepare("UPDATE session_nodes SET updated_at = updated_at + 1 WHERE session_key = ?")
           .run(sibling.sessionKey);
         if (write === "sibling cache replacement") {
           listSessionEntriesCore({ ...sibling, projection: "list" });
         }
       } else if (write.startsWith("compound sibling")) {
-        runOAgentWriteTransaction((current) => {
+        runAurotroneAgentWriteTransaction((current) => {
           writeSessionEntry(current, sibling.sessionKey, {
             sessionId: "sibling",
             label: "compound update",
@@ -162,7 +162,7 @@ it.each(cases)("metadata read across $write", ({ write, allowed }) =>
       } else if (write.startsWith("canonical sibling")) {
         changeSibling();
       } else if (write === "overlapping selected account") {
-        runOAgentWriteTransaction((current) => {
+        runAurotroneAgentWriteTransaction((current) => {
           writeSelected(current, { authProfileOverride: "openai:changed-during-refresh" });
         }, selected);
       } else if (write === "runtime config replacement") {
@@ -172,7 +172,7 @@ it.each(cases)("metadata read across $write", ({ write, allowed }) =>
       } else if (write === "rolled-back selected account") {
         const rollback = new Error("roll back side metadata");
         expect(() =>
-          runOAgentWriteTransaction((current) => {
+          runAurotroneAgentWriteTransaction((current) => {
             writeSelected(current, { authProfileOverride: "openai:changed-during-transaction" });
             expect(scope.isCurrent?.()).toBe(false);
             expect(() => scope.assertCurrent?.()).toThrow(
@@ -184,7 +184,7 @@ it.each(cases)("metadata read across $write", ({ write, allowed }) =>
       } else if (write === "selected lifecycle change") {
         await upsertSessionEntryCore(selected, { lifecycleRevision: "selected-replaced" });
       } else {
-        runOAgentWriteTransaction((current) => {
+        runAurotroneAgentWriteTransaction((current) => {
           const prepare = current.db.prepare.bind(current.db);
           const readRow = () =>
             prepare("SELECT rowid, * FROM session_nodes WHERE session_key = ?").get(
@@ -244,7 +244,7 @@ it.each(cases)("metadata read across $write", ({ write, allowed }) =>
       expect(respond).not.toHaveBeenCalled();
     }
     await cleanupSessionStateForTest({ stateDir: state.stateDir });
-    expect(hasOAgentDatabaseAsyncResources()).toBe(false);
+    expect(hasAurotroneAgentDatabaseAsyncResources()).toBe(false);
   }),
 );
 
@@ -257,7 +257,7 @@ it.each([
 ] as const)(
   "revalidates %s before preparing private chat metadata",
   (_name, field, committed, allowed) =>
-    withOTestState(
+    withAurotroneTestState(
       {
         label: "metadata-read-acknowledgment",
         env: WITHOUT_OPENAI_ENV_AUTH,
@@ -288,8 +288,8 @@ it.each([
           authProfileOverrideSource: "user",
           toolOverrides: { webSearch: false },
         });
-        await closeOAgentDatabasesAsync(state.root);
-        const database = openOAgentDatabase(selected);
+        await closeAurotroneAgentDatabasesAsync(state.root);
+        const database = openAurotroneAgentDatabase(selected);
         const sql = database.db.prepare.bind(database.db);
         const before = expectDefined(loadSessionEntry(selected), "selected entry");
         const readRow = () =>
@@ -339,7 +339,7 @@ it.each([
                 skipMaintenance: true,
               });
             } else if (changeEntry && committed) {
-              runOAgentWriteTransaction((current) => {
+              runAurotroneAgentWriteTransaction((current) => {
                 writeSessionEntry(current, selected.sessionKey, {
                   ...before,
                   [field]: field === "visibility" ? "draft" : "openai:replacement",
@@ -406,8 +406,8 @@ it.each([
             expect(changed.error).toBeUndefined();
             expect(changed.respond.mock.calls).toEqual(control.respond.mock.calls);
           }
-          await closeOAgentDatabasesAsync(state.root);
-          expect(hasOAgentDatabaseAsyncResources()).toBe(false);
+          await closeAurotroneAgentDatabasesAsync(state.root);
+          expect(hasAurotroneAgentDatabaseAsyncResources()).toBe(false);
         } finally {
           release?.();
           await pending?.catch(() => {});

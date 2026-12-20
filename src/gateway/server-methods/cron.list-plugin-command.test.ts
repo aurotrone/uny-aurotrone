@@ -11,7 +11,7 @@ import { createCronJob } from "./cron.validation.test-support.js";
 import type { GatewayRequestContext } from "./types.js";
 
 const { makeStorePath } = createCronStoreHarness({
-  prefix: "o-cron-list-plugin-command-",
+  prefix: "aurotrone-cron-list-plugin-command-",
 });
 const nowMs = Date.parse("2026-10-22T12:00:00.000Z");
 

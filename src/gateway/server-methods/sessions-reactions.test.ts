@@ -6,7 +6,7 @@ import { registerConversationAddresses } from "../../config/sessions/conversatio
 import { loadTranscriptEventsSync } from "../../config/sessions/session-accessor.sqlite-read.js";
 import { addSessionMember } from "../../config/sessions/session-sharing-store.native.js";
 import { publishSystemEventStoreConfig } from "../../config/sessions/session-store-path.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import type { MessageActionInput } from "../../infra/outbound/message-action-contracts.js";
 import { publishSystemEventStoreResolver } from "../../infra/system-event-ownership.js";
@@ -17,8 +17,8 @@ import {
 } from "../../infra/system-events.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
 import {
   createChannelTestPluginBase,
   createTestRegistry,
@@ -44,7 +44,7 @@ vi.mock("../../infra/outbound/message-action-runner.js", () => ({ runMessageActi
 const actionResult = { kind: "action", payload: { ok: true } } as const;
 
 function writeFixture(build: (db: Kysely<DB>) => Compilable) {
-  return runOAgentWriteTransaction(
+  return runAurotroneAgentWriteTransaction(
     (database) => executeSqliteQuerySync(database.db, build(getNodeSqliteKysely<DB>(database.db))),
     { agentId: "main" },
   );
@@ -89,7 +89,7 @@ async function seedChannelMessage() {
   const messageId = await appendMessage({
     role: "user",
     content: [{ type: "text", text: "Channel prompt" }],
-    __o: {
+    __aurotrone: {
       senderName: "Riley",
       transport: {
         channel: "testchat",
@@ -101,7 +101,7 @@ async function seedChannelMessage() {
   return {
     conversationRef: identity.conversationRef,
     messageId,
-    config: { channels: { testchat: { enabled: true } } } as OConfig,
+    config: { channels: { testchat: { enabled: true } } } as AurotroneConfig,
   };
 }
 
@@ -345,7 +345,7 @@ it("reports own prompts and assistant replies with author label fallbacks", () =
       ["user", { senderId: "peer-id" }, "peer-id"],
       ["assistant", undefined, "assistant"],
     ] as const) {
-      const messageId = await appendMessage({ role, content: "prompt", __o: metadata });
+      const messageId = await appendMessage({ role, content: "prompt", __aurotrone: metadata });
       expect((await setReaction(messageId, { emoji: "🎉" }))[0]).toBe(true);
       expect(drainSystemEventEntries(sessionKey)).toMatchObject([
         { text: `Control UI reaction added: 🎉 by Alice on msg ${messageId} from ${author}` },
@@ -398,7 +398,7 @@ it("serializes different emoji in a single channel slot without blocking other m
     const otherMessageId = await appendMessage({
       role: "user",
       content: "Other channel prompt",
-      __o: {
+      __aurotrone: {
         transport: { channel: "testchat", conversationRef, messageId: "channel-message-10" },
       },
     });

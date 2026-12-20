@@ -3,7 +3,7 @@ import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../../config/config.js";
+import type { AurotroneConfig } from "../../../config/config.js";
 import { replaceTranscriptEvents } from "../../../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { createInternalHookEvent } from "../../internal-hooks.js";
 import handler, { flushSessionMemoryWritesForTest } from "./handler.js";
@@ -13,9 +13,9 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(flushSessionMemoryWritesForTest);
 
 it("retains overlapping daily/idle captures with matching content", async () => {
-  const tempDir = tempDirs.make("o-session-memory-auto-");
+  const tempDir = tempDirs.make("aurotrone-session-memory-auto-");
   const storePath = path.join(tempDir, "sessions.json");
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { defaults: { workspace: tempDir, userTimezone: "UTC" } },
     session: { store: storePath },
   };
@@ -36,7 +36,7 @@ it("retains overlapping daily/idle captures with matching content", async () => 
         message: {
           role: index ? "assistant" : "user",
           content,
-          __o: index ? undefined : { senderIsOwner: session.senderIsOwner },
+          __aurotrone: index ? undefined : { senderIsOwner: session.senderIsOwner },
         },
       })),
     );

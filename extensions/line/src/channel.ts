@@ -1,23 +1,23 @@
 import {
   buildDmGroupAccountAllowlistAdapter,
   createFlatAllowlistOverrideResolver,
-} from "o/plugin-sdk/allowlist-config-edit";
+} from "aurotrone/plugin-sdk/allowlist-config-edit";
 import {
   buildChannelOutboundSessionRoute,
   createChatChannelPlugin,
   type ChannelPlugin,
-} from "o/plugin-sdk/channel-core";
-import { createPairingPrefixStripper } from "o/plugin-sdk/channel-pairing";
+} from "aurotrone/plugin-sdk/channel-core";
+import { createPairingPrefixStripper } from "aurotrone/plugin-sdk/channel-pairing";
 import {
   buildChannelGroupsScopeTree,
   createRestrictSendersChannelSecurity,
   resolveScopeRequireMention,
-} from "o/plugin-sdk/channel-policy";
+} from "aurotrone/plugin-sdk/channel-policy";
 import {
   createChannelDirectoryAdapter,
   createResolvedDirectoryEntriesLister,
-} from "o/plugin-sdk/directory-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+} from "aurotrone/plugin-sdk/directory-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import { resolveLineAccount } from "./accounts.js";
 import { lineChannelPluginCommon } from "./channel-shared.js";
 import { lineConfigAdapter } from "./config-adapter.js";

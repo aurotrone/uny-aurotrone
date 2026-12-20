@@ -1,4 +1,4 @@
-import { createRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
+import { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // oxfmt-ignore
@@ -154,7 +154,7 @@ describe("Feishu event reply lifecycle", () => {
     lastRuntime = createRuntimeEnv();
     cardActionReplayGuard.clearMemory();
     resolvedCardActionChatTypes.clear();
-    setFeishuLifecycleStateDir("o-feishu-lifecycle");
+    setFeishuLifecycleStateDir("aurotrone-feishu-lifecycle");
   });
 
   afterEach(async () => {

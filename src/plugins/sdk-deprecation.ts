@@ -4,7 +4,7 @@ import { getPluginRegistryState } from "./runtime-state.js";
 import { recordPluginSdkDeprecationUsage } from "./sdk-deprecation-usage.js";
 
 const warned = resolveGlobalSingleton(
-  Symbol.for("o.pluginSdkDeprecations"),
+  Symbol.for("aurotrone.pluginSdkDeprecations"),
   () => new Set<string>(),
 );
 

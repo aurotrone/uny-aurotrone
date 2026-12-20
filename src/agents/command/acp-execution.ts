@@ -5,7 +5,7 @@ import { resolveInlineAgentImageAttachments } from "../../auto-reply/reply/agent
 import { recordAgentRunTerminalOutcome } from "../../channels/turn/agent-run-terminal-outcome.js";
 import type { CliDeps } from "../../cli/deps.types.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { assertAgentRunLifecycleGenerationCurrent } from "../../infra/agent-events.js";
 import { registerAgentRunContext } from "../../infra/agent-run-registry.js";
 import { formatErrorMessage } from "../../infra/errors.js";
@@ -49,7 +49,7 @@ type AcpReadyResolution = Extract<
 
 export async function runAcpAgentCommand(params: {
   preparedRunAdmission: PreparedAgentRunAdmission;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   deps: CliDeps;
   runtime: RuntimeEnv;
   opts: AgentCommandOpts;

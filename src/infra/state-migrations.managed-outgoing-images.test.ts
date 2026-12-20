@@ -10,10 +10,10 @@ import {
   type ManagedImageRecord,
 } from "../gateway/managed-image-record-store.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import {
   detectLegacyManagedOutgoingImages,
   migrateLegacyManagedOutgoingImages,
@@ -115,8 +115,8 @@ describe("legacy managed outgoing image migration", () => {
   });
 
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     await fsp.rm(stateDir, { recursive: true, force: true });
   });
 
@@ -166,7 +166,7 @@ describe("legacy managed outgoing image migration", () => {
     await absent(legacy.sourcePath);
     await present(legacy.originalPath);
     expect(await legacy.read()).toEqual(storedRecord(legacy));
-    const database = openOStateDatabase({
+    const database = openAurotroneStateDatabase({
       env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
     });
     const row = database.db
@@ -288,8 +288,8 @@ describe("legacy managed outgoing image migration", () => {
         await fsp.access(second.originalPath);
       }
 
-      await closeOStateDatabaseAsync();
-      closeOStateDatabaseForTest();
+      await closeAurotroneStateDatabaseAsync();
+      closeAurotroneStateDatabaseForTest();
       const retried = migrate();
       expect(retried.warnings).toEqual([]);
       await absent(second.sourcePath);

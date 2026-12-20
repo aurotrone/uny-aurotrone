@@ -113,17 +113,17 @@ export function buildGitHubExecLaunchArgv(
     const resolveToken = `& ${launcher.map(quotePowerShellArg).join(" ")}`;
     const credentialInvocation = nativeRedirect
       ? [
-          "$oPriorApp = $env:AUROTRONE_NATIVE_APP_ROOT;",
-          "$oPriorStage = $env:AUROTRONE_NATIVE_STAGED_ROOT;",
+          "$aurotronePriorApp = $env:AUROTRONE_NATIVE_APP_ROOT;",
+          "$aurotronePriorStage = $env:AUROTRONE_NATIVE_STAGED_ROOT;",
           "try {",
           `$env:AUROTRONE_NATIVE_APP_ROOT = ${quotePowerShellArg(nativeRedirect.appRoot)};`,
           `$env:AUROTRONE_NATIVE_STAGED_ROOT = ${quotePowerShellArg(nativeRedirect.stagedRoot)};`,
           `$env:GH_TOKEN = ${resolveToken};`,
           "if (-not $? -or $LASTEXITCODE -ne 0 -or [string]::IsNullOrEmpty($env:GH_TOKEN)) { exit 1 }",
           "} finally {",
-          "$env:AUROTRONE_NATIVE_APP_ROOT = $oPriorApp;",
-          "$env:AUROTRONE_NATIVE_STAGED_ROOT = $oPriorStage;",
-          "Remove-Variable oPriorApp, oPriorStage",
+          "$env:AUROTRONE_NATIVE_APP_ROOT = $aurotronePriorApp;",
+          "$env:AUROTRONE_NATIVE_STAGED_ROOT = $aurotronePriorStage;",
+          "Remove-Variable aurotronePriorApp, aurotronePriorStage",
           "}",
         ].join(" ")
       : `$env:GH_TOKEN = ${resolveToken}; if (-not $? -or $LASTEXITCODE -ne 0 -or [string]::IsNullOrEmpty($env:GH_TOKEN)) { exit 1 }`;
@@ -147,5 +147,5 @@ export function buildGitHubExecLaunchArgv(
     ? `[ -n "\${BASH_ENV:-}" ] || export BASH_ENV=${quoteCliArg(options.bashEnv)}; `
     : "";
   const bootstrap = `set +x; GH_TOKEN="$(${enterResolverDir}; exec ${launcher.map(quoteCliArg).join(" ")})" || exit $?; export AUROTRONE_GITHUB_LAUNCH="$(printf %s "$GH_TOKEN" | command -p cksum):"${quoteCliArg(`${host}:${profileDir}`)}; GH_HOST=${quoteCliArg(host)}; ${publicToken ? "GH_ENTERPRISE_TOKEN=;" : "GH_ENTERPRISE_TOKEN=$GH_TOKEN; GH_TOKEN=;"} GITHUB_TOKEN=; GITHUB_ENTERPRISE_TOKEN=; export GH_HOST GH_TOKEN GH_ENTERPRISE_TOKEN GITHUB_TOKEN GITHUB_ENTERPRISE_TOKEN; ${headlessBus} ${bashEnv}exec "$@"`;
-  return ["/bin/sh", "-c", bootstrap, "o-github-exec", ...argv];
+  return ["/bin/sh", "-c", bootstrap, "aurotrone-github-exec", ...argv];
 }

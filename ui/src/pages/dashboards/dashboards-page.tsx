@@ -95,7 +95,7 @@ export function DashboardsPage(props: { routeData?: DashboardsRouteData }) {
   });
 
   return (
-    <o-dashboards-page
+    <aurotrone-dashboards-page
       onFocusIn={(event) => {
         const entry = readDashboardReturn(context)?.entry;
         const target = event.target;
@@ -157,6 +157,6 @@ export function DashboardsPage(props: { routeData?: DashboardsRouteData }) {
         }}
         gatewaySnapshot={gateway.read().snapshot}
       />
-    </o-dashboards-page>
+    </aurotrone-dashboards-page>
   );
 }

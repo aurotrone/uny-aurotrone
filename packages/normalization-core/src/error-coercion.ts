@@ -8,7 +8,7 @@ export type FormatErrorMessageOptions = {
 const STRUCTURED_ERROR_OWNED_FIELDS = new Set(["cause", "message", "name", "stack"]);
 const STRUCTURED_ERROR_PROTOTYPE_FIELDS = new Set(["__proto__", "constructor", "prototype"]);
 const PROVIDER_AUTH_PERSISTENCE_ERROR_BRAND = Symbol.for(
-  "o.provider-auth-persistence-error",
+  "aurotrone.provider-auth-persistence-error",
 );
 
 export class ProviderAuthPersistenceError extends AggregateError {

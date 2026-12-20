@@ -44,7 +44,7 @@ function show(
     role,
     content: [{ type: "text", text: "A shared prompt" }],
     timestamp: 1,
-    ...(options.persisted === false ? {} : { __o: { id: "message-1" } }),
+    ...(options.persisted === false ? {} : { __aurotrone: { id: "message-1" } }),
   };
   const harness = createMessageGroupHarness(host);
   const group = createMessageGroup(message, role, { isStreaming: options.streaming ?? false });
@@ -55,7 +55,7 @@ function show(
       messageReactions,
       onReact: options.writable === false ? undefined : onReact,
     });
-    return [...host.querySelectorAll<HTMLElement>("o-message-reaction-picker")];
+    return [...host.querySelectorAll<HTMLElement>("aurotrone-message-reaction-picker")];
   };
   return { onReact, pickers: render(initialReactions), render, role };
 }
@@ -97,7 +97,7 @@ describe("transcript message reactions", () => {
       `.chat-message-reactions[data-message-id="${id}"] .chat-reaction-tab`,
     )!;
   const openTab = async (id?: string) => {
-    const picker = tab(id).closest<HTMLElement>("o-message-reaction-picker")!;
+    const picker = tab(id).closest<HTMLElement>("aurotrone-message-reaction-picker")!;
     tab(id).click();
     await waitForSolid(() => expect(picker.querySelector(".palette")).not.toBeNull());
     return picker;
@@ -247,7 +247,7 @@ describe("transcript message reactions", () => {
         role,
         content: [{ type: "text", text: `Shared message ${id}` }],
         timestamp: 1,
-        __o: { id },
+        __aurotrone: { id },
       });
       const first = message("first");
       const group = createMessageGroup(first, role, {

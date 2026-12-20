@@ -11,7 +11,7 @@ export {
   Session,
   SessionsNamespace,
   ToolsNamespace,
-  type OOptions,
+  type AurotroneOptions,
 } from "./client.js";
 export { EventHub, isGatewayEvent } from "./event-hub.js";
 export { normalizeGatewayEvent } from "./normalize.js";
@@ -28,7 +28,7 @@ export type {
   ArtifactsDownloadResult,
   ArtifactsGetResult,
   ArtifactsListResult,
-  ConnectableOTransport,
+  ConnectableAurotroneTransport,
   EnvironmentCreateParams,
   EnvironmentSelection,
   EnvironmentSummary,
@@ -43,9 +43,9 @@ export type {
   GatewayEnvironmentsListResult,
   GatewayRequestOptions,
   JsonObject,
-  OEvent,
-  OEventType,
-  OTransport,
+  AurotroneEvent,
+  AurotroneEventType,
+  AurotroneTransport,
   RunCreateParams,
   RunResult,
   RunStatus,

@@ -11,7 +11,7 @@ responds to DMs, group DMs, and group chat messages.
 <a id="bundled-plugin" />
 <a id="capabilities" />
 
-The plugin ships bundled with O. It supports threads, rich text, images, and owner approvals.
+The plugin ships bundled with Aurotrone. It supports threads, rich text, images, and owner approvals.
 Reactions work only via the [bundled skill](#bundled-skill). Polls are not supported. On a custom
 install that excludes the plugin, run `aurotrone plugins install @aurotrone/tlon`.
 
@@ -212,7 +212,7 @@ message is not processed and must be resent.
 
 ## Hot-reload via Urbit settings store
 
-On first run, Aurotrone copies these settings into the ship's `%settings` agent (desk `aurobot`,
+On first run, Aurotrone copies these settings into the ship's `%settings` agent (desk `moltbot`,
 bucket `tlon`), then reads them live from there: `clubPolicy`, `clubRules`, `channelRules`,
 `dmAllowlist`, `groupInviteAllowlist`, `groupChannels`, `defaultAuthorizedShips`,
 `autoDiscoverChannels`, `autoAcceptDmInvites`, `autoAcceptGroupInvites`, `ownerShip`, and

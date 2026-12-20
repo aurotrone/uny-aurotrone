@@ -1,6 +1,6 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import type { AssistantMessage, Model } from "o/plugin-sdk/llm";
-import { createZeroUsageFixture } from "o/plugin-sdk/test-fixtures";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { AssistantMessage, Model } from "aurotrone/plugin-sdk/llm";
+import { createZeroUsageFixture } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect, it, vi } from "vitest";
 import { makeProviderModelFixture } from "../agents/test-helpers/provider-model-fixture.js";
 import { createAssistantMessageEventStream } from "../llm/utils/event-stream.js";

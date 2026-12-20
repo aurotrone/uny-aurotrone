@@ -1,4 +1,4 @@
-package ai.o.app.voice
+package ai.aurotrone.app.voice
 
 import android.content.Context
 import android.speech.tts.TextToSpeech

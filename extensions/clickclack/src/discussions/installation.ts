@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { PluginRuntime } from "o/plugin-sdk/core";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
 
 const INSTALLATION_NAMESPACE = "discussion-installation";
 const INSTALLATION_KEY = "current";

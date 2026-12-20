@@ -1,15 +1,15 @@
 #if os(macOS)
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatSessionSidebarFiltersTests {
     private let alice = #"{"type":"human","id":"alice","label":"Alice","identity":{"type":"profile","id":"alice"}}"#
     private let bea = #"{"type":"human","id":"bea","label":"Bea","identity":{"type":"profile","id":"bea"}}"#
 
-    private func roster(_ wire: String) throws -> OChatSessionsListResponse {
-        try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(wire.utf8))
+    private func roster(_ wire: String) throws -> AurotroneChatSessionsListResponse {
+        try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(wire.utf8))
     }
 
     private func ownership() throws -> ChatSidebarOwnership {
@@ -17,7 +17,7 @@ struct ChatSessionSidebarFiltersTests {
         return ChatSidebarOwnership(facet: page.owners, selfOwner: page.owners?.first, rows: [])
     }
 
-    private func row(_ fields: String = "") throws -> OChatSessionEntry {
+    private func row(_ fields: String = "") throws -> AurotroneChatSessionEntry {
         try #require(self
             .roster(
                 #"{"sessions":[{"key":"thread","owner":{"actor":\#(self.alice)},"archivedBy":\#(self.bea)\#(fields)}]}"#)
@@ -91,7 +91,7 @@ struct ChatSessionSidebarFiltersTests {
         #expect(options.filterCount == 0)
         #expect(options.isChanged(peopleAvailable: true))
         for owner in ["", "owner:alice", "involving-me"] {
-            for status in [OChatSidebarStatus.active, .archived, .all] {
+            for status in [AurotroneChatSidebarStatus.active, .archived, .all] {
                 options.ownerFilter = owner
                 options.status = status
                 #expect(options.filterCount == (owner.isEmpty ? 0 : 1) + (status == .active ? 0 : 1))

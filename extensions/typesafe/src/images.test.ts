@@ -1,6 +1,6 @@
-import type { DecisionBatchV2, DecisionProviderContextV2 } from "o/plugin-sdk/decisions";
-import type { OConfig } from "o/plugin-sdk/plugin-entry";
-import type { LookupFn } from "o/plugin-sdk/ssrf-runtime";
+import type { DecisionBatchV2, DecisionProviderContextV2 } from "aurotrone/plugin-sdk/decisions";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
+import type { LookupFn } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import {
   mixedFixture,
@@ -40,7 +40,7 @@ const context = (baseUrl = hostedUrl): DecisionProviderContextV2 => ({
   deadlineMonotonicMs: performance.now() + 2000,
   isAdmissible: () => true,
 });
-type ModelProviderConfig = NonNullable<NonNullable<OConfig["models"]>["providers"]>[string];
+type ModelProviderConfig = NonNullable<NonNullable<AurotroneConfig["models"]>["providers"]>[string];
 
 function provider(overrides: Partial<ModelProviderConfig> = {}) {
   const config = {

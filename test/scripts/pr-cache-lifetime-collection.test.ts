@@ -38,7 +38,7 @@ const processHelper = resolve("scripts/pr-lib/cache-lifetime-process.py");
 
 function fixture() {
   const home = realpathSync(tempDirs.make("pr-cache-collection-"));
-  const cache = join(home, ".cache/o/pr-dependencies/v3");
+  const cache = join(home, ".cache/aurotrone/pr-dependencies/v3");
   withDependencyCacheLock(cache, () => {});
   const node = requireNodeTool("node");
   const creatorPid = spawnSync(node, ["-e", ""]).pid;
@@ -333,7 +333,7 @@ ancestors = tuple(item["fd"] for item in json.loads(env.get("AUROTRONE_PR_LIFETI
 read_fd,write_fd = os.pipe()
 child_env = dict(env,NODE=node,PARENT=parent,CACHE=cache,FIXTURE_HOME=home,CREATE=create,PRELOAD=preload,
     CONTROL_FD=str(read_fd),PROCESS_HELPER=${JSON.stringify(processHelper)})
-shell = 'ANCHOR="$FIXTURE_HOME/o-pr-anchor-v3.$$.live"; mkdir -m 700 "$ANCHOR"; exec 9<"$ANCHOR"; CREATOR=$$; export ANCHOR CREATOR; AUROTRONE_PR_LIFETIME_FILE=$("$NODE" "$CREATE" create-lifetime "$ANCHOR" "$$"); export AUROTRONE_PR_LIFETIME_FILE; exec 7<>"$AUROTRONE_PR_LIFETIME_FILE"; python3 -I -S -B "$PROCESS_HELPER" shared 7; "$NODE" "$CREATE" register-lifetime "$ANCHOR" "$$"; NODE_OPTIONS="--require $PRELOAD"; export NODE_OPTIONS; exec "$NODE" "$PARENT"'
+shell = 'ANCHOR="$FIXTURE_HOME/aurotrone-pr-anchor-v3.$$.live"; mkdir -m 700 "$ANCHOR"; exec 9<"$ANCHOR"; CREATOR=$$; export ANCHOR CREATOR; AUROTRONE_PR_LIFETIME_FILE=$("$NODE" "$CREATE" create-lifetime "$ANCHOR" "$$"); export AUROTRONE_PR_LIFETIME_FILE; exec 7<>"$AUROTRONE_PR_LIFETIME_FILE"; python3 -I -S -B "$PROCESS_HELPER" shared 7; "$NODE" "$CREATE" register-lifetime "$ANCHOR" "$$"; NODE_OPTIONS="--require $PRELOAD"; export NODE_OPTIONS; exec "$NODE" "$PARENT"'
 child = subprocess.Popen(["/bin/sh","-ec",shell],env=child_env,pass_fds=(read_fd,*ancestors),stdout=subprocess.PIPE,text=True)
 os.close(read_fd)
 reader = None
@@ -341,7 +341,7 @@ try:
     ready = child.stdout.readline().strip()
     assert ready.startswith("ready "), ready
     reader = int(ready.split()[1])
-    anchor = home + "/o-pr-anchor-v3." + str(child.pid) + ".live"
+    anchor = home + "/aurotrone-pr-anchor-v3." + str(child.pid) + ".live"
     with sqlite3.connect(cache+"/lifetime.sqlite") as db:
         lease = db.execute("SELECT lease_path FROM operation_lifetimes").fetchone()[0]
     child.kill()

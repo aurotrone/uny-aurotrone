@@ -1,9 +1,9 @@
 import { createServer } from "node:http";
 import { expect, it } from "vitest";
 import type { ModelDefinitionConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildModelsListResult } from "../gateway/server-methods/models-list-result.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { resolveCompactionContextTokenBudget } from "./embedded-agent-runner/compaction-runtime-context.js";
 import { resolveExplicitModelWithRegistry } from "./embedded-agent-runner/model.registry-resolution.js";
@@ -16,7 +16,7 @@ import { closePreparedModelRuntimeSnapshots } from "./prepared-model-runtime.lif
 it.each(["llama-app", "llama-cpp"])(
   "bounds the %s picker, runtime and compaction by the current slot",
   async (provider) => {
-    await withOTestState({ label: "llama-serving-context" }, async (state) => {
+    await withAurotroneTestState({ label: "llama-serving-context" }, async (state) => {
       const id = "local";
       let slot = 32768;
       let cap: number | undefined;
@@ -57,7 +57,7 @@ it.each(["llama-app", "llama-cpp"])(
           contextTokens: 16000,
           maxTokens: 2048,
         };
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           plugins: { allow: ["llama-cpp"], slots: { memory: "none" } },
           agents: { defaults: { model: provider + "/" + id } },
           models: {

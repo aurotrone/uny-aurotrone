@@ -57,7 +57,7 @@ suite.define(() => {
         await selectTextAndReleasePointer(paragraph);
         await page.getByRole("button", { name: "Add to chat", exact: true }).click();
         await dialog.waitFor();
-        expect(await page.evaluate(() => CSS.highlights.has("o-comment"))).toBe(true);
+        expect(await page.evaluate(() => CSS.highlights.has("aurotrone-comment"))).toBe(true);
         const nativeClass = await dialog.getAttribute("class");
         const nativePlaceholder = await input.getAttribute("placeholder");
         await input.press("Escape");

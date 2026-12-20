@@ -31,7 +31,7 @@ beforeEach(() => {
   info.mockClear();
   warn.mockClear();
   vi.stubGlobal("process", { ...process, platform: "linux", getuid: () => 1000, env: {} });
-  readFile.mockReset().mockResolvedValue("0::/system.slice/o-gateway.service\n");
+  readFile.mockReset().mockResolvedValue("0::/system.slice/aurotrone-gateway.service\n");
   execUser.mockReset().mockResolvedValue({ code: 1, stdout: "", stderr: "No user bus" });
   execSystem.mockReset().mockResolvedValue({
     code: 0,
@@ -51,7 +51,7 @@ describe("Gateway stop deadline independent of restart ownership", () => {
     const budget = await resolveBudget();
     budget.log("startup");
     expect(info).toHaveBeenCalledWith(
-      "shutdown budget at startup: drain=75000ms shutdown=85000ms reserve=10000ms exitMargin=5000ms; source=systemd system o-gateway.service TimeoutStopUSec=90000ms",
+      "shutdown budget at startup: drain=75000ms shutdown=85000ms reserve=10000ms exitMargin=5000ms; source=systemd system aurotrone-gateway.service TimeoutStopUSec=90000ms",
     );
     expect(budget).toMatchObject({ timeoutMs: 85_000, nativeStopBudget: true });
     expect(execSystem).toHaveBeenCalled();
@@ -65,7 +65,7 @@ describe("Gateway stop deadline independent of restart ownership", () => {
     expect(budget.timeoutMs).toBe(85_000);
     expect(warn).toHaveBeenCalledExactlyOnceWith(
       expect.stringContaining(
-        "system manager o-gateway.service: systemctl show exited 1: permission denied",
+        "system manager aurotrone-gateway.service: systemctl show exited 1: permission denied",
       ),
     );
     expect(execUser).not.toHaveBeenCalled();
@@ -88,7 +88,7 @@ describe("Gateway stop deadline follows the launchd stop that is actually runnin
   };
   const printed = (seconds?: number, state = "SIGTERMed", extra = "") => ({
     code: 0,
-    stdout: `system/ai.o.gateway = {\n\tstate = ${state}\n\n${extra}${seconds === undefined ? "" : `\texit timeout = ${seconds}\n`}\tpid = 4242\n\tresource coalition = {\n\t\tstate = active\n\t}\n}\n`,
+    stdout: `system/ai.aurotrone.gateway = {\n\tstate = ${state}\n\n${extra}${seconds === undefined ? "" : `\texit timeout = ${seconds}\n`}\tpid = 4242\n\tresource coalition = {\n\t\tstate = active\n\t}\n}\n`,
     stderr: "",
     termination: "exit",
   });
@@ -100,7 +100,7 @@ describe("Gateway stop deadline follows the launchd stop that is actually runnin
       platform: "darwin",
       pid: 4242,
       getuid: () => 501,
-      env: { XPC_SERVICE_NAME: "ai.o.gateway", AUROTRONE_SUPERVISOR_MODE: "external" },
+      env: { XPC_SERVICE_NAME: "ai.aurotrone.gateway", AUROTRONE_SUPERVISOR_MODE: "external" },
     });
   });
   afterEach(() => {
@@ -128,7 +128,7 @@ describe("Gateway stop deadline follows the launchd stop that is actually runnin
       if (!elapsed) {
         budget.log("shutdown");
         expect(info).toHaveBeenCalledWith(
-          `shutdown budget at shutdown: drain=${drainMs}ms shutdown=${timeoutMs}ms reserve=${reserveMs}ms exitMargin=${exitMarginMs}ms; source=launchd system/ai.o.gateway exit timeout=${seconds * 1_000}ms`,
+          `shutdown budget at shutdown: drain=${drainMs}ms shutdown=${timeoutMs}ms reserve=${reserveMs}ms exitMargin=${exitMarginMs}ms; source=launchd system/ai.aurotrone.gateway exit timeout=${seconds * 1_000}ms`,
         );
       }
     },

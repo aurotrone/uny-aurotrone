@@ -9,8 +9,8 @@ Providers:
 - **Plivo** (Voice API + XML transfer + GetInput speech)
 - **Mock** (dev/no network)
 
-Docs: `https://docs.o.ai/plugins/voice-call`
-Plugin system: `https://docs.o.ai/tools/plugin`
+Docs: `https://docs.aurotrone.ai/plugins/voice-call`
+Plugin system: `https://docs.aurotrone.ai/tools/plugin`
 
 ## Install
 
@@ -104,13 +104,13 @@ Notes:
 - Twilio defaults to US1. For a non-US Region, set `twilio.region` to `ie1` or `au1` and use credentials created in that Region; see [Twilio's regional REST API guide](https://www.twilio.com/docs/global-infrastructure/using-the-twilio-rest-api-in-a-non-us-region).
 - `mock` is a local dev provider (no network calls).
 - Telnyx requires `telnyx.publicKey` (or `TELNYX_PUBLIC_KEY`) unless `skipSignatureVerification` is true.
-- `telnyx.noiseSuppression: true` cleans the caller's audio on inbound realtime Telnyx calls with Krisp's telephony model before media streaming starts. Telnyx bills it per minute. Set the number's own noise suppression to `disabled` in Telnyx first, since a number-level setting engages at answer and collides with `suppression_start`. Suppression is off by default. If Telnyx rejects the request or takes more than 5 seconds to respond, streaming continues. If the stream fails, Voice Call ends inbound calls and outbound conversations. Outbound notifications keep playing through Telnyx. See `https://docs.o.ai/plugins/voice-call/realtime-and-streaming#telnyx-noise-suppression`.
+- `telnyx.noiseSuppression: true` cleans the caller's audio on inbound realtime Telnyx calls with Krisp's telephony model before media streaming starts. Telnyx bills it per minute. Set the number's own noise suppression to `disabled` in Telnyx first, since a number-level setting engages at answer and collides with `suppression_start`. Suppression is off by default. If Telnyx rejects the request or takes more than 5 seconds to respond, streaming continues. If the stream fails, Voice Call ends inbound calls and outbound conversations. Outbound notifications keep playing through Telnyx. See `https://docs.aurotrone.ai/plugins/voice-call/realtime-and-streaming#telnyx-noise-suppression`.
 - Runtime accepts only the current config format. Doctor retains migrations for `provider: "log"`, `twilio.from`, legacy `streaming.*` OpenAI keys, and `realtime.agentContext.includeSystemPrompt` because supported releases can still preserve these settings. Run `aurotrone doctor --fix` to normalize them; existing values in the current format are preserved.
-- advanced webhook, streaming, and tunnel notes: `https://docs.o.ai/plugins/voice-call`
+- advanced webhook, streaming, and tunnel notes: `https://docs.aurotrone.ai/plugins/voice-call`
 - `responseModel` is optional. When unset, voice responses use the runtime default model.
 - `sessionScope` defaults to `per-phone`, preserving caller memory across calls. Use `per-call` for reception, booking, IVR, and bridge flows where each carrier call should start fresh. Use `main` to share the configured agent's main session (`agent:<agentId>:main`, or `global` when core `session.scope` is `"global"`). Custom core `session.mainKey` values are ignored.
-- `realtime.consultThinkingLevel` is optional. When set, it overrides the thinking level used by the model behind realtime `o_agent_consult` calls.
-- `realtime.consultFastMode` is optional. When set, it toggles fast mode for realtime `o_agent_consult` calls.
+- `realtime.consultThinkingLevel` is optional. When set, it overrides the thinking level used by the model behind realtime `aurotrone_agent_consult` calls.
+- `realtime.consultFastMode` is optional. When set, it toggles fast mode for realtime `aurotrone_agent_consult` calls.
 - `realtime.idleHangupMs` is optional. When set to a positive integer, an active realtime call ends after neither side has spoken for that many milliseconds; in-flight agent consults pause the timer. Unset keeps the current no-speech-idle-limit behavior.
 
 ## Per-call briefs and errands
@@ -230,13 +230,13 @@ aurotrone voicecall steer --call-id <id> --message "The owner can also do Thursd
 ## Stale call reaper
 
 See the plugin docs for recommended ranges and production examples:
-`https://docs.o.ai/plugins/voice-call#stale-call-reaper`
+`https://docs.aurotrone.ai/plugins/voice-call#stale-call-reaper`
 
 ## TTS for calls
 
 Voice Call uses the core `tts` configuration for
 streaming speech on calls. Override examples and provider caveats live here:
-`https://docs.o.ai/plugins/voice-call#tts-for-calls`
+`https://docs.aurotrone.ai/plugins/voice-call#tts-for-calls`
 
 ## CLI
 

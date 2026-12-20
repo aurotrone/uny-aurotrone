@@ -205,7 +205,7 @@ saves an empty chain.
 
 Aurotrone uses **auth profiles** for both API keys and OAuth tokens.
 
-- Secrets and auth-routing state live in `~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite`.
+- Secrets and auth-routing state live in `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`.
 - Config `auth.profiles` / `auth.order` are **metadata + routing only** (no secrets).
 - Legacy `credentials/oauth.json`, `auth-profiles.json`, `auth-state.json`, and
   per-agent `auth.json` files are imported only by `aurotrone doctor --fix`. The
@@ -226,7 +226,7 @@ OAuth logins create distinct profiles so multiple accounts can coexist.
 - Default: `provider:default` when no email is available.
 - OAuth with email: `provider:<email>` (for example `openai:user@example.com`).
 
-Profiles live in the per-agent `o-agent.sqlite` auth profile store.
+Profiles live in the per-agent `aurotrone-agent.sqlite` auth profile store.
 
 ## Rotation order
 
@@ -307,7 +307,7 @@ Model-scoped cooldowns still allow other models on the same profile. After a rat
 
 A model-silent or request timeout puts the profile in cooldown only when another profile or a model fallback is available.
 
-A provider plugin can declare `managesOwnAvailability: true` in `o.plugin.json` when its upstream gateway handles capacity. This skips only rate-limit and overload cooldowns (`rate_limit` and `overloaded`) for the plugin's providers. AuroRouter, OpenRouter, and Kilo Gateway use it. Billing, authentication, and subscription blocks still apply. There is no user setting.
+A provider plugin can declare `managesOwnAvailability: true` in `aurotrone.plugin.json` when its upstream gateway handles capacity. This skips only rate-limit and overload cooldowns (`rate_limit` and `overloaded`) for the plugin's providers. AuroRouter, OpenRouter, and Kilo Gateway use it. Billing, authentication, and subscription blocks still apply. There is no user setting.
 
 For CLI-backed runtimes, a terminal credential failure cools down the selected profile before model fallback, and a successful run clears stale failures.
 

@@ -1,5 +1,5 @@
 import { createOpenAIResponsesTransportStreamFn } from "@aurotrone/ai/transports";
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vitest";
 import aurorouter from "../../extensions/aurorouter/index.js";
 import { sseResponse } from "../../packages/ai/src/transports/openai-responses-prompt-observer.test-support.js";
@@ -9,17 +9,17 @@ import {
   resolveModelAsync,
 } from "../../src/agents/embedded-agent-runner/model.js";
 import type { ProviderRuntimeHooks } from "../../src/agents/embedded-agent-runner/model.provider-hooks.js";
-import type { OConfig } from "../../src/config/types.o.js";
-import { createOTestState } from "../../src/test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
+import { createAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
 import { registerSingleProviderPlugin } from "../../src/test-utils/plugin-registration.js";
 
 const auth = vi.hoisted(() => ({ resolveApiKeyForProvider: vi.fn() }));
-vi.mock("o/plugin-sdk/provider-auth-runtime", () => auth);
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => auth);
 
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 
 beforeEach(async () => {
-  state = await createOTestState({ label: "aurorouter-responses" });
+  state = await createAurotroneTestState({ label: "aurorouter-responses" });
   clearLiveCatalogCacheForTests();
   auth.resolveApiKeyForProvider.mockReset();
   auth.resolveApiKeyForProvider.mockResolvedValue({ apiKey: "synthetic-catalog-key" });
@@ -38,7 +38,7 @@ it.each([
   "AuroRouter dispatch uses $role for a discovered reasoning=$reasoning model",
   async ({ efforts, reasoning, role }) => {
     const baseUrl = "https://broker.example.test/private";
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       models: {
         providers: { aurorouter: { baseUrl, agentRuntime: { id: "aurotrone" }, models: [] } },
       },

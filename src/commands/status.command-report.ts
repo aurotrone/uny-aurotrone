@@ -218,7 +218,7 @@ export async function buildStatusCommandReportLines(
       `  Session selected: ${selected}`,
       reasonLine,
       clearLine,
-      "  Docs: https://docs.o.ai/concepts/models#selection-source-and-fallback-strictness",
+      "  Docs: https://docs.aurotrone.ai/concepts/models#selection-source-and-fallback-strictness",
     );
   }
   if (mismatches.length > 3) {
@@ -334,9 +334,9 @@ export async function buildStatusCommandReportLines(
   const usageLines = params.usageLines;
   const updateHint = formatUpdateAvailableHint(params.surface.update);
   const footerLines = [
-    "FAQ: https://docs.o.ai/help/faq",
-    "Troubleshooting: https://docs.o.ai/help/troubleshooting",
-    "Support: https://community.o.ai/",
+    "FAQ: https://docs.aurotrone.ai/help/faq",
+    "Troubleshooting: https://docs.aurotrone.ai/help/troubleshooting",
+    "Support: https://community.aurotrone.ai/",
     ...(updateHint ? ["", theme.warn(updateHint)] : []),
     "Next steps:",
     `  Need to share?      ${formatCliCommand("aurotrone status --all")}`,

@@ -9,13 +9,13 @@ import {
   removeSessionMember,
 } from "../../config/sessions/session-sharing-store.native.js";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import type { OConfig } from "../../config/types.o.js";
-import { disposeOAgentDatabaseByPath } from "../../state/o-agent-db-disposal.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import { disposeAurotroneAgentDatabaseByPath } from "../../state/aurotrone-agent-db-disposal.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db.js";
 import * as profileAliases from "../../state/user-profile-list.js";
 import { linkEmail } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
 import { createGatewayBroadcaster } from "../server-broadcast.js";
 import { createSessionMessageSubscriberRegistry } from "../server-chat-state.js";
@@ -46,7 +46,7 @@ async function withCreatorRows(
   }) => Promise<void>,
   count = 100,
 ) {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       scenario: "minimal",
       prepareProfileCatalog: true,
@@ -114,7 +114,7 @@ function eventClients(profileId: string) {
   });
 }
 
-async function prepareEventAccess(cfg: OConfig, eventConfig = () => cfg) {
+async function prepareEventAccess(cfg: AurotroneConfig, eventConfig = () => cfg) {
   const context = requestContext(cfg);
   await initializeSessionReadContext(context);
   const projection = getSessionRowProjection(context)!;
@@ -233,8 +233,8 @@ describe("creator preparation at synchronous fan-out boundaries", () => {
       );
       addSessionMember(scope, { identityId: callerId, addedBy: "fixture" });
       const recipients = eventClients(callerId);
-      const primaryConfig: OConfig = {};
-      const alternateConfig: OConfig = { session: { store: alternateStore } };
+      const primaryConfig: AurotroneConfig = {};
+      const alternateConfig: AurotroneConfig = { session: { store: alternateStore } };
       let primaryFacts = await prepareSessionMutationFacts({ cfg: primaryConfig, ...scope });
       const alternateFacts = await prepareSessionMutationFacts({ cfg: alternateConfig, ...scope });
       using _ = {
@@ -293,8 +293,8 @@ describe("creator preparation at synchronous fan-out boundaries", () => {
       removeSessionMember(scope, callerId);
       emit();
       primaryFacts.release();
-      await closeOAgentDatabaseByPathAsync(
-        path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite"),
+      await closeAurotroneAgentDatabaseByPathAsync(
+        path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite"),
       );
       primaryFacts = await prepareSessionMutationFacts({ cfg: primaryConfig, ...scope });
       emit();
@@ -318,8 +318,8 @@ describe("creator preparation at synchronous fan-out boundaries", () => {
           payload: suggestion,
         });
       expect(await receive()).toBe(true);
-      await disposeOAgentDatabaseByPath(
-        path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite"),
+      await disposeAurotroneAgentDatabaseByPath(
+        path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite"),
       );
       await cleanupSessionStateForTest({ stateDir });
       const legacyRoot = path.join(path.dirname(stateDir), ".aurotrone");
@@ -334,7 +334,7 @@ describe("creator preparation at synchronous fan-out boundaries", () => {
 
   it("isolates configured and sentinel stores", async () => {
     await withCreatorRows(async ({ callerId, creatorId, keys }) => {
-      const cfg: OConfig = { agents: { entries: { work: {} } } };
+      const cfg: AurotroneConfig = { agents: { entries: { work: {} } } };
       const workKey = "agent:work:prepared-work";
       const client = eventClients(creatorId)[0]!.client;
       const receive = (sessionKeys: string[], agentId?: string) =>

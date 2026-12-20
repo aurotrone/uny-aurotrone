@@ -32,7 +32,7 @@ page.setDefaultTimeout(30_000);
 
 const gatewayUrl = new URL(baseUrl);
 gatewayUrl.protocol = gatewayUrl.protocol === "https:" ? "wss:" : "ws:";
-const settingsKey = `o.control.settings.v1:${gatewayUrl.origin}`;
+const settingsKey = `aurotrone.control.settings.v1:${gatewayUrl.origin}`;
 await page.addInitScript(
   ({ key, sessionKey }) => {
     localStorage.setItem(

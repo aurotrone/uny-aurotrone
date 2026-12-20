@@ -235,8 +235,8 @@ describe("directory watch host", () => {
     });
     try {
       const paths = [
-        String.raw`C:\Users\RUNNER~1\AppData\Local\Temp\o-planner`,
-        `${longBase}\\o-root`,
+        String.raw`C:\Users\RUNNER~1\AppData\Local\Temp\aurotrone-planner`,
+        `${longBase}\\aurotrone-root`,
       ];
       helper.stdin.write(paths.map((p, id) => `${JSON.stringify({ id, path: p })}\n`).join(""));
       await processed.promise;
@@ -244,7 +244,7 @@ describe("directory watch host", () => {
         .trim()
         .split("\n")
         .map((line) => JSON.parse(line));
-      for (const [id, name] of ["o-planner", "o-root"].entries()) {
+      for (const [id, name] of ["aurotrone-planner", "aurotrone-root"].entries()) {
         expect(events.filter((event) => event.id === id)).toEqual([
           { id, event: "change" },
           { id, event: "rename", filename: `${extended}${longBase}\\${name}-sibling` },

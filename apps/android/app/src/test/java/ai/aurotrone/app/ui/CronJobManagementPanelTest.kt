@@ -1,6 +1,6 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.GatewayCronRunSummary
+import ai.aurotrone.app.GatewayCronRunSummary
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

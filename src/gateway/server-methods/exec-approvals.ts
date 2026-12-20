@@ -24,7 +24,7 @@ import {
   type ExecApprovalsFile,
   type ExecApprovalsSnapshot,
 } from "../../infra/exec-approvals.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { isNodeCommandAllowed, resolveNodeCommandAllowlist } from "../node-command-policy.js";
 import type { NodeSession } from "../node-registry.js";
 import { resolveBaseHashParam } from "./base-hash.js";
@@ -223,7 +223,7 @@ export const execApprovalsHandlers: GatewayRequestHandlers = {
       const result = await commitNativeExecAuthorization(
         params,
         guard.assertCurrent,
-        captureOStateWorkerContext(),
+        captureAurotroneStateWorkerContext(),
       );
       guard.assertCurrent();
       respond(true, result, undefined);
@@ -242,7 +242,7 @@ export const execApprovalsHandlers: GatewayRequestHandlers = {
       guard.assertPreparationCurrent();
       let snapshot: ExecApprovalsSnapshot;
       if (params.expectedOwnerId) {
-        const context = captureOStateWorkerContext();
+        const context = captureAurotroneStateWorkerContext();
         const assertCurrent = () => {
           context.admission.assertCurrent();
           guard.assertCurrent();
@@ -286,7 +286,7 @@ export const execApprovalsHandlers: GatewayRequestHandlers = {
     }
     await respondUnavailableOnThrow(respond, async () => {
       guard.assertPreparationCurrent();
-      const context = captureOStateWorkerContext();
+      const context = captureAurotroneStateWorkerContext();
       const snapshot = await readExecApprovalsSnapshotAsync(context);
       guard.assertPreparationCurrent();
       if (!requireApprovalsBaseHash(params, snapshot, respond)) {

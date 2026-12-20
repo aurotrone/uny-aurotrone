@@ -14,10 +14,10 @@ import {
 import { gatewayHelloForMethods } from "../test-helpers/gateway-methods.ts";
 import { mountSolid } from "../test-helpers/mount-solid.ts";
 import { flush } from "../test-helpers/solid-settle.ts";
-import { CanvasWidgetView, type OCanvasWidgetView } from "./canvas-widget-view.tsx";
+import { CanvasWidgetView, type AurotroneCanvasWidgetView } from "./canvas-widget-view.tsx";
 
 export const repeat = (length: number) => "x".repeat(length);
-export const elementName = "o-canvas-widget-view";
+export const elementName = "aurotrone-canvas-widget-view";
 export const documentView: CanvasDocumentViewResult = {
   html: "<p>Widget ready</p>",
   sandboxUrl: "/mcp-app-sandbox?frames=none",
@@ -33,7 +33,7 @@ type WidgetGatewaySnapshot = Omit<Partial<ApplicationGatewaySnapshot>, "client">
 };
 
 export const gateways = new WeakMap<
-  OCanvasWidgetView,
+  AurotroneCanvasWidgetView,
   {
     snapshot: WidgetGatewaySnapshot;
     connectionRevision: number;
@@ -43,7 +43,7 @@ export const gateways = new WeakMap<
   }
 >();
 
-export async function settle(view: OCanvasWidgetView) {
+export async function settle(view: AurotroneCanvasWidgetView) {
   for (let i = 0; i < 4; i += 1) {
     await view.updateComplete;
     await Promise.resolve();
@@ -52,7 +52,7 @@ export async function settle(view: OCanvasWidgetView) {
 }
 
 export function connection(
-  view: OCanvasWidgetView,
+  view: AurotroneCanvasWidgetView,
   phase: ApplicationGatewaySnapshot["phase"],
   patch: Partial<ApplicationGatewaySnapshot> = {},
 ) {
@@ -64,7 +64,7 @@ export function connection(
 }
 
 export async function transition(
-  view: OCanvasWidgetView,
+  view: AurotroneCanvasWidgetView,
   phase: ApplicationGatewaySnapshot["phase"],
   patch?: Partial<ApplicationGatewaySnapshot>,
 ) {
@@ -77,7 +77,7 @@ export function mount(
   docId = "cv_inline",
   parent: Element | ShadowRoot = document.body,
   operatorScopes?: string[],
-  inputPreview?: OCanvasWidgetView["inputPreview"],
+  inputPreview?: AurotroneCanvasWidgetView["inputPreview"],
 ) {
   const view = new CanvasWidgetView.Element();
   const listeners = new Set<GatewayEventListener>();
@@ -134,7 +134,7 @@ export function mount(
   return view;
 }
 
-export async function frameFor(view: OCanvasWidgetView): Promise<HTMLIFrameElement> {
+export async function frameFor(view: AurotroneCanvasWidgetView): Promise<HTMLIFrameElement> {
   const frame = view.querySelector("iframe");
   if (frame) {
     return frame;
@@ -191,14 +191,14 @@ export function expectRead(widgetClient: WidgetClient, docId: string) {
   );
 }
 
-export function expectRecovering(view: OCanvasWidgetView) {
+export function expectRecovering(view: AurotroneCanvasWidgetView) {
   expect(alert(view)).toBeNull();
   expect(notice(view)).toContain("reconnects automatically");
 }
 
 export const alert = (view: Element) => view.querySelector('[role="alert"]');
 export const notice = (view: Element) => view.querySelector('[role="status"]')?.textContent;
-export function commitWidget(view: OCanvasWidgetView, sessionKey = view.sessionKey) {
+export function commitWidget(view: AurotroneCanvasWidgetView, sessionKey = view.sessionKey) {
   gateways.get(view)!.emit({
     type: "event",
     event: "session.message",

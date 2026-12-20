@@ -102,7 +102,7 @@ type SnapshotCleanupState = {
   signalCleanup: () => Promise<void>;
 };
 const cleanupState = resolveGlobalSingleton<SnapshotCleanupState>(
-  Symbol.for("o.sqliteSnapshotCleanup"),
+  Symbol.for("aurotrone.sqliteSnapshotCleanup"),
   () => ({
     directories: new Map<string, SnapshotDirectory>(),
     activeWork: new Map<Promise<unknown>, () => void>(),

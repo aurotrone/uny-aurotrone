@@ -50,7 +50,7 @@ it.for([
     const workspaceDir = path.dirname(fixture.scope.storePath);
     const plugin = "direct-request";
     const dir = path.join(workspaceDir, plugin);
-    writeJsonFile(path.join(dir, "o.plugin.json"), {
+    writeJsonFile(path.join(dir, "aurotrone.plugin.json"), {
       id: plugin,
       configSchema: { type: "object" },
       contracts: { tools: ["direct_request"] },

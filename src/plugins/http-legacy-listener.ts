@@ -4,7 +4,7 @@ import type { PluginHttpRouteRegistration } from "./registry-types.js";
 
 type LegacyEndpoint = Readonly<{ port: number; host?: string }>;
 const forwardedRequests = resolveGlobalSingleton(
-  Symbol.for("o.pluginHttpLegacyListenerRequests"),
+  Symbol.for("aurotrone.pluginHttpLegacyListenerRequests"),
   () => new WeakMap<IncomingMessage, LegacyEndpoint>(),
 );
 
@@ -23,7 +23,7 @@ export function getWebhookLegacyListener(req: IncomingMessage): LegacyEndpoint |
 }
 
 const validatedClientIps = resolveGlobalSingleton(
-  Symbol.for("o.pluginHttpRequestClientIps"),
+  Symbol.for("aurotrone.pluginHttpRequestClientIps"),
   () => new WeakMap<IncomingMessage, string>(),
 );
 

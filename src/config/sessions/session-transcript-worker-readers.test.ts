@@ -217,8 +217,8 @@ it.each(["archives", "corpus", "targets", "exact entries", "row facts"] as const
     Object.defineProperty(process, "platform", { value: "win32" });
     try {
       const env = cloneEnvWithPlatformSemantics({
-        o_state_dir: stateDir,
-        O_Supervisor_Mode: "external",
+        aurotrone_state_dir: stateDir,
+        Aurotrone_Supervisor_Mode: "external",
         UNRELATED_VALUE: "synthetic",
         GITHUB_TOKEN: "synthetic-credential",
       });

@@ -140,7 +140,7 @@ async function closeRecordedSurface(surface: ApprovalSurface, targetName: string
 }
 
 async function waitForApprovalPage(page: Page): Promise<void> {
-  await page.locator("o-approval-page").waitFor();
+  await page.locator("aurotrone-approval-page").waitFor();
   await page.getByText("Waiting for your decision", { exact: true }).waitFor();
 }
 
@@ -175,11 +175,11 @@ async function expectIdentity(
 }
 
 async function expectStandaloneApprovalPage(page: Page): Promise<void> {
-  expect(await page.locator("o-approval-page").count()).toBe(1);
+  expect(await page.locator("aurotrone-approval-page").count()).toBe(1);
   expect(await page.locator(".approval-page").count()).toBe(1);
-  expect(await page.locator("o-app-shell, .shell").count()).toBe(0);
-  expect(await page.locator("o-app-topbar, o-app-sidebar").count()).toBe(0);
-  expect(await page.locator("o-exec-approval").count()).toBe(0);
+  expect(await page.locator("aurotrone-app-shell, .shell").count()).toBe(0);
+  expect(await page.locator("aurotrone-app-topbar, aurotrone-app-sidebar").count()).toBe(0);
+  expect(await page.locator("aurotrone-exec-approval").count()).toBe(0);
 }
 
 async function expectNoDecisionButtons(page: Page): Promise<void> {
@@ -393,13 +393,13 @@ suite.define(() => {
   });
 
   it("preserves a mounted deep link across the authentication gate", async () => {
-    const basePath = "/o";
+    const basePath = "/aurotrone";
     const surface = await createSurface({ basePath, deferredMethods: ["connect"] });
 
     const response = await surface.page.goto(approvalUrl(basePath));
     expect(response?.status()).toBe(200);
     await surface.gateway.waitForRequest("connect");
-    await surface.page.locator("o-login-gate").waitFor();
+    await surface.page.locator("aurotrone-login-gate").waitFor();
     expect(new URL(surface.page.url()).pathname).toBe(approvalPath(basePath));
     expect(await surface.gateway.getRequests("approval.get")).toHaveLength(0);
 
@@ -420,7 +420,7 @@ suite.define(() => {
     try {
       const response = await surface.page.goto(url.href);
       expect(response?.status()).toBe(200);
-      const confirmation = surface.page.locator("o-gateway-url-confirmation");
+      const confirmation = surface.page.locator("aurotrone-gateway-url-confirmation");
       await confirmation.getByText(remoteGatewayUrl, { exact: true }).waitFor();
       expect(await confirmation.getByText(remoteGatewayUrl, { exact: true }).count()).toBe(1);
       expect(await surface.gateway.getRequests("approval.get")).toHaveLength(0);
@@ -446,16 +446,16 @@ suite.define(() => {
     const surface = await createSurface();
     const appUrl = new URL(suite.server?.baseUrl ?? "http://127.0.0.1/");
     const pageGatewayScope = `ws://${appUrl.host}`;
-    const selectionKey = `o.control.currentGateway.v1:${pageGatewayScope}`;
+    const selectionKey = `aurotrone.control.currentGateway.v1:${pageGatewayScope}`;
     const pageGateway = pageGatewayScope;
-    const pageSettingsKey = `o.control.settings.v1:${pageGateway}`;
+    const pageSettingsKey = `aurotrone.control.settings.v1:${pageGateway}`;
     const pageSettings = JSON.stringify({
       gatewayUrl: pageGateway,
       theme: "auro",
       sessionKey: "agent:page:saved",
     });
     const remoteGateway = "wss://saved-remote.example.test";
-    const remoteSettingsKey = `o.control.settings.v1:${remoteGateway}`;
+    const remoteSettingsKey = `aurotrone.control.settings.v1:${remoteGateway}`;
     await surface.page.addInitScript(
       (entries: Array<[string, string]>) => {
         for (const [key, value] of entries) {

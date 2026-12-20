@@ -1,7 +1,7 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 #if os(macOS)
 import AppKit
 #endif
@@ -158,7 +158,7 @@ struct ChatInputHistoryTests {
 
     @Test @MainActor func `legacy attachment-only placeholder stays out of seeded history`() throws {
         let decode = { (json: String) in
-            try JSONDecoder().decode(OChatMessage.self, from: Data(json.utf8))
+            try JSONDecoder().decode(AurotroneChatMessage.self, from: Data(json.utf8))
         }
         let messages = try [
             decode(#"{"role":"user","content":[{"type":"text","text":"See attached."}]}"#),
@@ -166,7 +166,7 @@ struct ChatInputHistoryTests {
             decode(#"{"role":"user","content":[{"type":"text","text":"See attached."},"#
                 + #"{"type":"image","mimeType":"image/png","content":"aW1n"}]}"#),
         ]
-        let viewModel = OChatViewModel(sessionKey: "main", transport: InputHistoryTransport())
+        let viewModel = AurotroneChatViewModel(sessionKey: "main", transport: InputHistoryTransport())
 
         viewModel.seedInputHistory(from: messages)
 
@@ -283,8 +283,8 @@ struct ChatInputHistoryKeyContextTests {
 #endif
 
 private struct InputHistoryTransport: ChatTransportStub {
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
-        OChatHistoryPayload(sessionKey: sessionKey, sessionId: "session-1", messages: [], thinkingLevel: "off")
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
+        AurotroneChatHistoryPayload(sessionKey: sessionKey, sessionId: "session-1", messages: [], thinkingLevel: "off")
     }
 
     func sendMessage(
@@ -292,8 +292,8 @@ private struct InputHistoryTransport: ChatTransportStub {
         message _: String,
         thinking _: String,
         idempotencyKey _: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
-        OChatSendResponse(runId: "run-1", status: "started")
+        AurotroneChatSendResponse(runId: "run-1", status: "started")
     }
 }

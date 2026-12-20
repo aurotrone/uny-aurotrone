@@ -54,7 +54,7 @@ it("formats QR PNG data URLs", async () => {
 
 it("writes QR PNGs to a scoped temp file", async ({ onTestFinished }) => {
   using sync = vi.spyOn(syncFs, "fsyncSync");
-  const tmpRoot = useAutoCleanupTempDirTracker(onTestFinished).make("o-qr-image-");
+  const tmpRoot = useAutoCleanupTempDirTracker(onTestFinished).make("aurotrone-qr-image-");
 
   const result = await qr.writeQrPngTempFile("aurotrone", {
     tmpRoot,

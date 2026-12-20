@@ -17,7 +17,7 @@ import {
 import { summarizeGatewayModuleLoads } from "../../scripts/lib/gateway-startup-module-counts.mjs";
 import { isStartupTraceDuration } from "../../scripts/lib/gateway-startup-trace-ranking.js";
 import { runManagedCommand } from "../../scripts/lib/managed-child-process.mts";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { validateConfigObject } from "../../src/config/validation.js";
 import { isPidAlive } from "../../src/shared/pid-alive.js";
 import { resolveTestNodeExecPath } from "../../src/test-utils/node-process.js";
@@ -27,7 +27,7 @@ import { createTempDirTracker, useAutoCleanupTempDirTracker } from "../helpers/t
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 it("counts unique loaded files across repeated module evaluations", async ({ signal }) => {
-  const root = tempDirs.make("o-startup-module-counts-");
+  const root = tempDirs.make("aurotrone-startup-module-counts-");
   const output = path.join(root, "counts.jsonl");
   const entry = path.join(root, "entry.mjs");
   fs.writeFileSync(path.join(root, "dependency.mjs"), "export const value = 1;");
@@ -112,7 +112,7 @@ it("ignores dependency directories above the measured package root", () => {
 });
 
 it("runs startup benchmark help through a symlinked script directory", async ({ signal }) => {
-  const root = tempDirs.make("o-bench-symlink-");
+  const root = tempDirs.make("aurotrone-bench-symlink-");
   const scripts = path.join(root, "scripts");
   fs.symlinkSync(
     path.resolve("scripts"),
@@ -146,7 +146,7 @@ function resolveBenchCase(id: string) {
 }
 
 function readConfig(root: string, value: Parameters<typeof testing.writeConfig>[1]) {
-  return JSON.parse(fs.readFileSync(testing.writeConfig(root, value), "utf8")) as OConfig;
+  return JSON.parse(fs.readFileSync(testing.writeConfig(root, value), "utf8")) as AurotroneConfig;
 }
 
 function readPlugin(root: string, file: string, id = "bench-plugin-01") {
@@ -229,7 +229,7 @@ describe("gateway startup benchmark script", () => {
   it("captures startup allocations and CPU when the Gateway exits before readiness", async ({
     signal,
   }) => {
-    const root = tempDirs.make("o-startup-fatal-heap-");
+    const root = tempDirs.make("aurotrone-startup-fatal-heap-");
     const outputPath = path.join(root, "fatal.heapprofile");
     const exitCode = await runManagedCommand({
       bin: resolveTestNodeExecPath(),
@@ -256,7 +256,7 @@ describe("gateway startup benchmark script", () => {
   it("samples collected startup allocations and stops before post-ready work", async ({
     signal,
   }) => {
-    const root = tempDirs.make("o-startup-heap-");
+    const root = tempDirs.make("aurotrone-startup-heap-");
     const outputPath = path.join(root, "startup.heapprofile");
     let acknowledgment: unknown;
     const exitCode = await runManagedCommand({
@@ -292,12 +292,12 @@ process.send("fixture-ready");`,
       onReady(child) {
         child.on("message", (message: unknown) => {
           if (message === "fixture-ready") {
-            child.send({ type: "o-startup-heap:capture", outputPath });
+            child.send({ type: "aurotrone-startup-heap:capture", outputPath });
           } else if (
             message !== null &&
             typeof message === "object" &&
             "type" in message &&
-            message.type === "o-startup-heap:captured"
+            message.type === "aurotrone-startup-heap:captured"
           ) {
             acknowledgment = message;
             child.send("after-ready");
@@ -306,7 +306,7 @@ process.send("fixture-ready");`,
       },
     });
     expect(exitCode).toBe(0);
-    expect(acknowledgment).toEqual({ type: "o-startup-heap:captured", outputPath });
+    expect(acknowledgment).toEqual({ type: "aurotrone-startup-heap:captured", outputPath });
     const profile = JSON.parse(
       fs.readFileSync(outputPath, "utf8"),
     ) as HeapProfiler.SamplingHeapProfile;
@@ -321,7 +321,7 @@ process.send("fixture-ready");`,
   });
 
   it("gates both full integrity-check forms on unsealed startup fixtures", async ({ signal }) => {
-    const root = tempDirs.make("o-bench-integrity-gate-");
+    const root = tempDirs.make("aurotrone-bench-integrity-gate-");
     const fixture = path.join(root, "fixture");
     const seeded = await runStartup(root, signal, [
       "--case",
@@ -335,7 +335,7 @@ process.send("fixture-ready");`,
       "0",
     ]);
     expect(seeded.status, seeded.stderr).toBe(0);
-    const database = path.join(fixture, "state/agents/bench-slow/agent/o-agent.sqlite");
+    const database = path.join(fixture, "state/agents/bench-slow/agent/aurotrone-agent.sqlite");
     const checked = await runNodeScript(
       [
         "--import",
@@ -362,7 +362,7 @@ db.close();`,
   it.skipIf(process.platform === "win32")(
     "reports an unavailable high-port range without retrying indefinitely",
     async ({ signal }) => {
-      const root = tempDirs.make("o-bench-low-ports-");
+      const root = tempDirs.make("aurotrone-bench-low-ports-");
       const entry = path.join(root, "entry.mjs");
       const preload = path.join(root, "low-ports.mjs");
       fs.writeFileSync(entry, 'throw new Error("Gateway must not start without a usable port");');
@@ -397,7 +397,7 @@ Server.prototype.address = function () {
     "requires seeded session access and clean shutdown only for populated fixtures",
     async ({ signal }) => {
       const fixtures = createTempDirTracker();
-      const root = fixtures.make("o-bench-count-report-");
+      const root = fixtures.make("aurotrone-bench-count-report-");
       const entry = path.join(root, "entry.mjs");
       const counter = path.join(root, "counter.json");
       const eventsPath = path.join(root, "events.jsonl");
@@ -669,7 +669,7 @@ server.listen(port, "127.0.0.1", () => {
     });
     const defaultLogging = resolveBenchCase("default").config.logging;
     const logCase = parseOptions("--case default --log-file logs/isolated.log").cases[0]!;
-    expect(readConfig(tempDirs.make("o-bench-logfile-"), logCase).logging?.file).toBe(
+    expect(readConfig(tempDirs.make("aurotrone-bench-logfile-"), logCase).logging?.file).toBe(
       path.resolve("logs/isolated.log"),
     );
     expect(resolveBenchCase("default").config.logging).toEqual(defaultLogging);
@@ -698,7 +698,7 @@ server.listen(port, "127.0.0.1", () => {
   });
 
   it("forces incident packaged-plugin cases to load built plugin entries", () => {
-    const env = createGatewayBenchEnv("/tmp/o-bench", "/tmp/o-bench/config.json", {
+    const env = createGatewayBenchEnv("/tmp/aurotrone-bench", "/tmp/aurotrone-bench/config.json", {
       caseEnv: resolveBenchCase("incidentCombined").env,
     });
 
@@ -922,7 +922,7 @@ server.listen(port, "127.0.0.1", () => {
   });
 
   it("builds a bounded incident fixture before the startup timer begins", async () => {
-    const root = tempDirs.make("o-incident-bench-test-");
+    const root = tempDirs.make("aurotrone-incident-bench-test-");
     await testing.writeIncidentFixture(root, {
       kind: "combined",
       auditRowCount: 2_000,
@@ -930,7 +930,7 @@ server.listen(port, "127.0.0.1", () => {
       workspaceFileCount: 6,
     });
     const { DatabaseSync } = await import("node:sqlite");
-    const statePath = path.join(root, "state", "state", "o.sqlite");
+    const statePath = path.join(root, "state", "state", "aurotrone.sqlite");
     const state = new DatabaseSync(statePath, { readOnly: true });
     try {
       expect(state.prepare("SELECT count(*) AS count FROM audit_events").get()).toEqual({
@@ -954,7 +954,7 @@ server.listen(port, "127.0.0.1", () => {
           "agents",
           `incident-agent-${String(index).padStart(2, "0")}`,
           "agent",
-          "o-agent.sqlite",
+          "aurotrone-agent.sqlite",
         ),
         { readOnly: true },
       );
@@ -997,7 +997,7 @@ server.listen(port, "127.0.0.1", () => {
   });
 
   it("builds a deterministic prepared-runtime catalog stall case", () => {
-    const root = tempDirs.make("o-bench-config-test-");
+    const root = tempDirs.make("aurotrone-bench-config-test-");
     const config = readConfig(root, resolveBenchCase("preparedRuntimeCatalogStall"));
     expect(config.agents?.defaults?.modelPolicy?.allow).toEqual([
       "bench-catalog-stall/bench-model",
@@ -1006,7 +1006,7 @@ server.listen(port, "127.0.0.1", () => {
     const pluginId = config.plugins?.allow?.[0];
     expect(pluginId).toBe("bench-plugin-01");
     const manifest = JSON.parse(
-      readPlugin(root, "o.plugin.json", pluginId ?? "missing"),
+      readPlugin(root, "aurotrone.plugin.json", pluginId ?? "missing"),
     ) as {
       providers?: string[];
     };
@@ -1017,7 +1017,7 @@ server.listen(port, "127.0.0.1", () => {
   });
 
   it("builds a valid large plugin-model startup case", () => {
-    const root = tempDirs.make("o-large-plugin-model-bench-test-");
+    const root = tempDirs.make("aurotrone-large-plugin-model-bench-test-");
     const selectedCase = resolveBenchCase("largePluginModelConfig");
     const config = readConfig(root, selectedCase);
     const entries = Object.values(config.agents?.entries ?? {});
@@ -1037,8 +1037,8 @@ server.listen(port, "127.0.0.1", () => {
     "builds the opt-in eight-agent boot case with 44 plugins (bundled fixture=%s)",
     (withBundledFixture) => {
       expect(testing.parseOptions([]).cases.some((entry) => entry.id === "teamBoot")).toBe(false);
-      const root = tempDirs.make("o-team-boot-config-test-");
-      const bundledPluginFixture: OConfig = withBundledFixture
+      const root = tempDirs.make("aurotrone-team-boot-config-test-");
+      const bundledPluginFixture: AurotroneConfig = withBundledFixture
         ? {
             plugins: {
               allow: ["fixture-required", "fixture-defaults", "memory-core"],
@@ -1096,7 +1096,7 @@ server.listen(port, "127.0.0.1", () => {
           expect(fs.existsSync(path.join(root, "plugins", pluginId))).toBe(false);
           continue;
         }
-        const manifest = JSON.parse(readPlugin(root, "o.plugin.json", pluginId));
+        const manifest = JSON.parse(readPlugin(root, "aurotrone.plugin.json", pluginId));
         expect(manifest.activation).toEqual({ onStartup: true });
       }
       expect(fs.readdirSync(path.join(root, "plugins"))).toHaveLength(44 - bundledPluginIds.length);
@@ -1117,7 +1117,7 @@ server.listen(port, "127.0.0.1", () => {
     { plugins: { allow: ["openai"] }, gateway: { auth: { mode: "none" } } },
     { plugins: { allow: Array.from({ length: 45 }, (_, index) => `plugin-${index}`) } },
   ])("rejects invalid bundled plugin configuration %j", (value) => {
-    const root = tempDirs.make("o-invalid-plugin-fixture-test-");
+    const root = tempDirs.make("aurotrone-invalid-plugin-fixture-test-");
     const fixturePath = path.join(root, "plugins.json");
     fs.writeFileSync(fixturePath, JSON.stringify(value));
     expect(() =>
@@ -1161,7 +1161,7 @@ server.listen(port, "127.0.0.1", () => {
   ])(
     "builds valid $id config with its shared and distinct workspaces",
     ({ id, agentCount, sharedCount, owner }) => {
-      const root = tempDirs.make("o-bench-config-test-");
+      const root = tempDirs.make("aurotrone-bench-config-test-");
       const config = readConfig(root, resolveBenchCase(id));
       expect(validateConfigObject(config)).toMatchObject({ ok: true });
       expect(config.agents?.ownership).toBe("explicit");
@@ -1182,7 +1182,7 @@ server.listen(port, "127.0.0.1", () => {
       }
       const pluginId = config.plugins?.allow?.[0];
       const manifest = JSON.parse(
-        readPlugin(root, "o.plugin.json", pluginId ?? "missing"),
+        readPlugin(root, "aurotrone.plugin.json", pluginId ?? "missing"),
       ) as {
         modelCatalog?: unknown;
         providerCatalogEntry?: string;

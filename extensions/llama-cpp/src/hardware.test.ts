@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { runExec } from "o/plugin-sdk/process-runtime";
+import { runExec } from "aurotrone/plugin-sdk/process-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { detectLlamaCppHardware } from "./hardware.js";
 
@@ -10,8 +10,8 @@ const probes = vi.hoisted(() => ({
   error: undefined as Error | undefined,
   diskContainers: {} as Record<string, string>,
 }));
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/process-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
   runExec: vi.fn(async (file: string, args: string[]) => {
     if (probes.error) {
       throw probes.error;

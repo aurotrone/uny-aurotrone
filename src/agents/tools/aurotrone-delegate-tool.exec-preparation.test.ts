@@ -1,16 +1,16 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { writeExecApprovalsConfigRow } from "../../infra/exec-approvals-sqlite.js";
-import * as stateReads from "../../state/o-state-db-readonly.js";
+import * as stateReads from "../../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { observeMainThreadSql } from "../../test-utils/main-thread-sql-spies.test-support.js";
 import { withPreparedToolConstruction } from "../tool-construction-preparation.js";
 import { getGatewayToolCallerIdentity } from "./gateway-caller-context.js";
 import { callInProcessGatewayTool } from "./in-process-gateway.js";
-import { createODelegateToolsForRunAsync } from "./o-delegate-tool.js";
+import { createAurotroneDelegateToolsForRunAsync } from "./aurotrone-delegate-tool.js";
 
 // mock-isolation: Observe delegation authority without dispatching to a live Gateway.
 vi.mock("./in-process-gateway.js", () => ({ callInProcessGatewayTool: vi.fn() }));
@@ -18,7 +18,7 @@ vi.mock("./in-process-gateway.js", () => ({ callInProcessGatewayTool: vi.fn() })
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     vi.unstubAllEnvs();
     cleanup();
   }),
@@ -34,7 +34,7 @@ function construct(assertCurrent?: () => void) {
     { tools: { exec: { host: "gateway", mode: "full" } } },
     { assertCurrent },
     (shared) =>
-      createODelegateToolsForRunAsync(
+      createAurotroneDelegateToolsForRunAsync(
         {
           config: shared.config,
           sessionAgentId: "main",
@@ -60,10 +60,10 @@ async function expectDelegation(pending: ReturnType<typeof construct>, fullPermi
 it.each([false, true])(
   "captures delegation policy without caller-thread SQL (reader failure=%s)",
   async (failed) => {
-    const root = tempDirs.make("o-delegate-exec-");
-    const source = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    const root = tempDirs.make("aurotrone-delegate-exec-");
+    const source = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
     if (failed) {
-      vi.spyOn(stateReads, "executeExistingOStateRead").mockRejectedValue(
+      vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockRejectedValue(
         new Error("synthetic approval reader unavailable"),
       );
     }
@@ -74,7 +74,7 @@ it.each([false, true])(
       const calls = observeMainThreadSql();
       const pending = construct();
       if (!failed) {
-        vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-foreign-delegate-exec-"));
+        vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-foreign-delegate-exec-"));
       }
       await expectDelegation(pending, !failed && security === "full");
       calls.expectIdle();
@@ -84,7 +84,7 @@ it.each([false, true])(
 );
 
 it("rejects a construction whose source authority ends during preparation", async () => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-delegate-exec-revoked-"));
+  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-delegate-exec-revoked-"));
   let current = true;
   const pending = construct(() => {
     if (!current) {

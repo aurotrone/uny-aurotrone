@@ -17,7 +17,7 @@ import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const SCRIPT = path.resolve("scripts/release-telegram-candidate-archive.py");
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const scratch = () => tempDirs.make("o-archive-guard-");
+const scratch = () => tempDirs.make("aurotrone-archive-guard-");
 function tree(files: Record<string, string> = {}) {
   const root = scratch();
   for (const [name, content] of Object.entries(files)) {

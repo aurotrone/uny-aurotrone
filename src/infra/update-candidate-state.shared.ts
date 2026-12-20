@@ -1,19 +1,19 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import type { OConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import {
   INSTALLED_PLUGIN_INDEX_STATE_KEY,
   readPluginMetadataStateRowsInDatabase,
   type PluginMetadataStateRow,
 } from "../plugins/plugin-metadata-state.kernel.js";
-import { tableExists, tableHasColumn } from "../state/o-state-db-schema-helpers.js";
-import { readStateSchemaContentVersion } from "../state/o-state-db-schema-version.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import { tableExists, tableHasColumn } from "../state/aurotrone-state-db-schema-helpers.js";
+import { readStateSchemaContentVersion } from "../state/aurotrone-state-db-schema-version.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import {
-  resolveORegisteredAgentDatabasePath,
-  resolveOStateDirForDatabasePath,
-} from "../state/o-state-db.paths.js";
+  resolveAurotroneRegisteredAgentDatabasePath,
+  resolveAurotroneStateDirForDatabasePath,
+} from "../state/aurotrone-state-db.paths.js";
 import { ignoreMissingPath } from "./errno.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "./kysely-sync.js";
 import { openNodeSqliteDatabase } from "./node-sqlite.js";
@@ -67,7 +67,7 @@ export async function rehydrateUpdateStateSchemaOwnership<
   const ownership = record ? StateSchemaDiscoveryOwnershipSchema.parse(JSON.parse(record)) : {};
   const sharedIdentity = resolveUpdateCandidateStateIdentity(
     input.stateDir,
-    path.resolve(input.stateDir, "state", "o.sqlite"),
+    path.resolve(input.stateDir, "state", "aurotrone.sqlite"),
   );
   return {
     ...plan,
@@ -89,7 +89,7 @@ export async function rehydrateUpdateStateSchemaOwnership<
 export type StateInput = {
   stateDir: string;
   additionalPaths?: readonly string[];
-  config: OConfigWithLegacyRoster;
+  config: AurotroneConfigWithLegacyRoster;
   includeLocalStoreVersions?: boolean;
   includeClientCredentialStoreVersion?: boolean;
   env?: NodeJS.ProcessEnv;
@@ -120,10 +120,10 @@ export function collectRegisteredPaths(
       ).rows
     : [];
   return rows.map(({ path: stored, agent_id: agentId }) => {
-    const source = resolveORegisteredAgentDatabasePath(shared, stored);
+    const source = resolveAurotroneRegisteredAgentDatabasePath(shared, stored);
     queueStateDatabaseSpelling(
       files,
-      resolveOStateDirForDatabasePath(shared),
+      resolveAurotroneStateDirForDatabasePath(shared),
       source,
       typeof agentId === "string" && agentId.length > 0 ? { role: "agent", agentId } : undefined,
       stored,

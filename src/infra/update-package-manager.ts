@@ -98,7 +98,7 @@ export async function resolveUpdateBuildManager(
     let retained = false;
     let reason: UpdatePackageManagerFailureReason = "pnpm-corepack-missing";
     try {
-      const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-update-pnpm-"));
+      const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-update-pnpm-"));
       cleanup = async () => {
         await fs.rm(tempRoot, { recursive: true, force: true }).catch(() => {});
       };

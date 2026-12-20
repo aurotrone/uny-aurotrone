@@ -4,7 +4,7 @@ import { hasExpectedSeededMcpAttachment } from "../../scripts/e2e/lib/mcp-channe
 describe("MCP channels Docker attachment contract", () => {
   it("accepts the canonical seeded attachment", () => {
     const canonicalAttachment = {
-      type: "o_media",
+      type: "aurotrone_media",
       media: {
         url: "media://inbound/seeded-image.png",
         contentType: "image/png",

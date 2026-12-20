@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { inspectOtherOProcesses } from "./o-process-census.js";
+import { inspectOtherAurotroneProcesses } from "./aurotrone-process-census.js";
 
 const dirs = useAutoCleanupTempDirTracker(afterEach);
 const orphans = new Set<number>();
@@ -69,13 +69,13 @@ function hasChild(pid: number): boolean {
 it.runIf(native)("finds a real non-Node process holding retained handoff paths", async () => {
   const retained = fs.realpathSync(dirs.make("handoff-census-"));
   const holder = await startOrphan(retained, "/bin/sleep 60", "exec /bin/sleep 60");
-  const holding = inspectOtherOProcesses({
+  const holding = inspectOtherAurotroneProcesses({
     runId: "census-native-run",
     artifactPaths: [retained],
   });
   expect(holding.error).toBeUndefined();
   expect(holding.matchingPids).toContain(holder);
-  const unrelated = inspectOtherOProcesses({
+  const unrelated = inspectOtherAurotroneProcesses({
     runId: "census-native-unrelated",
     artifactPaths: [`${retained}-unrelated`],
   });
@@ -93,7 +93,7 @@ it.runIf(native)("does not report the inspector's own child processes", async ()
     await waitFor(() => hasChild(child.pid!));
     const grandchildren = childPids(child.pid!);
     expect(grandchildren).toHaveLength(1);
-    const observed = inspectOtherOProcesses({
+    const observed = inspectOtherAurotroneProcesses({
       runId: "census-native-self",
       artifactPaths: [retained],
     });
@@ -124,17 +124,17 @@ it.runIf(native)(
     await waitFor(() => hasChild(runHolder));
     const references = { runId, artifactPaths: [root], sharedRoots: [root] };
 
-    const settled = inspectOtherOProcesses({ ...references, familyDeadline: deadline });
+    const settled = inspectOtherAurotroneProcesses({ ...references, familyDeadline: deadline });
     expect(settled.error).toBeUndefined();
     expect(settled.matchingPids).toContain(runHolder);
     expect(settled.matchingPids).not.toContain(rootHolder);
 
-    const recent = inspectOtherOProcesses({
+    const recent = inspectOtherAurotroneProcesses({
       ...references,
       familyDeadline: Date.now() + 60_000,
     });
     expect(recent.matchingPids).toEqual(expect.arrayContaining([runHolder, rootHolder]));
-    expect(inspectOtherOProcesses(references).matchingPids).toContain(rootHolder);
+    expect(inspectOtherAurotroneProcesses(references).matchingPids).toContain(rootHolder);
   },
 );
 
@@ -142,7 +142,7 @@ it.runIf(native)(
   "releases a retained runtime only from processes that can never be its updater",
   async () => {
     const root = fs.realpathSync(dirs.make("census-non-updater-"));
-    const runtime = path.join(root, "o-update-runtime-Native");
+    const runtime = path.join(root, "aurotrone-update-runtime-Native");
     const pkg = path.join(root, "aurotrone");
     fs.mkdirSync(runtime);
     fs.mkdirSync(pkg);
@@ -150,14 +150,14 @@ it.runIf(native)(
     const titled = (title: string) =>
       `process.title = ${JSON.stringify(title)}; setInterval(() => {}, 1e9)`;
     fs.writeFileSync(
-      path.join(pkg, "o.mjs"),
+      path.join(pkg, "aurotrone.mjs"),
       `import { spawn } from "node:child_process";
 spawn(process.execPath, ["-e", ${JSON.stringify(titled("aurotrone"))}], { stdio: "ignore" });
 setInterval(() => {}, 1e9);`,
     );
     const idle = ["-e", "setInterval(() => {}, 1e9)"];
     const helper = path.join(root, "helper");
-    const app = path.join(root, "O.app/Contents/MacOS/O");
+    const app = path.join(root, "Aurotrone.app/Contents/MacOS/Aurotrone");
     fs.mkdirSync(path.dirname(app), { recursive: true });
     fs.symlinkSync(process.execPath, helper);
     fs.symlinkSync(process.execPath, app);
@@ -177,7 +177,7 @@ setInterval(() => {}, 1e9);`,
       return childPids(launcher)[0]!;
     };
 
-    const nodeLauncherArgs = [path.join(pkg, "o.mjs"), "node", "run"];
+    const nodeLauncherArgs = [path.join(pkg, "aurotrone.mjs"), "node", "run"];
     const nodeLauncher = await start(
       process.execPath,
       nodeLauncherArgs,
@@ -194,8 +194,8 @@ setInterval(() => {}, 1e9);`,
       await start(app, idle, [app, ...idle].join(" "), { cwd: "/" }),
       await start(
         process.execPath,
-        ["-e", titled("o-node-worker")],
-        "o-node-worker",
+        ["-e", titled("aurotrone-node-worker")],
+        "aurotrone-node-worker",
         { cwd: root },
       ),
     ]);
@@ -211,7 +211,7 @@ setInterval(() => {}, 1e9);`,
       await start(process.execPath, idle, [app, ...idle].join(" "), { cwd: "/", argv0: app }),
     ];
 
-    const result = inspectOtherOProcesses(runtime);
+    const result = inspectOtherAurotroneProcesses(runtime);
     expect(result).not.toHaveProperty("error");
     const pids = "pids" in result ? result.pids : [];
     expect(pids).toEqual(expect.arrayContaining(retained));

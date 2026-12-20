@@ -32,7 +32,7 @@ suite.define(() => {
           sessions: [{ key: homeKey, kind: "direct", label: "Main", updatedAt: 1 }],
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, homeKey));
-        const composer = page.locator("o-chat-page .agent-chat__composer-combobox textarea");
+        const composer = page.locator("aurotrone-chat-page .agent-chat__composer-combobox textarea");
         await composer.waitFor({ state: "visible" });
         await gateway.deferNext("chat.send", { queueMode: "steer" });
         await composer.fill(command);
@@ -46,12 +46,12 @@ suite.define(() => {
         await expect.poll(() => composer.inputValue()).toBe("");
 
         const dockComposer = page.locator(
-          "o-assistant-panel .agent-chat__composer-combobox textarea",
+          "aurotrone-assistant-panel .agent-chat__composer-combobox textarea",
         );
         if (handoff) {
-          await page.evaluate(() => window.oControlUi?.navigate("sessions"));
+          await page.evaluate(() => window.aurotroneControlUi?.navigate("sessions"));
           await page.waitForURL((url) => url.pathname.endsWith("/sessions"));
-          await page.locator("o-sessions-page").waitFor();
+          await page.locator("aurotrone-sessions-page").waitFor();
           await page.getByRole("button", { name: "Talk to your Home agent", exact: true }).click();
           await dockComposer.waitFor({ state: "visible" });
           expect(new URL(page.url()).pathname).toBe("/sessions");
@@ -68,7 +68,7 @@ suite.define(() => {
         });
         if (handoff) {
           await page
-            .locator("o-assistant-panel")
+            .locator("aurotrone-assistant-panel")
             .getByRole("link", { name: /^Open .+ chat$/ })
             .click();
           await waitForControlUiRoute(page, { routeId: "chat", pathname: "/chat/main" });
@@ -76,7 +76,7 @@ suite.define(() => {
           await expect.poll(() => dockComposer.isVisible()).toBe(false);
         }
         await page
-          .locator("o-chat-page .chat-error", { hasText: "QA synthetic command rejection" })
+          .locator("aurotrone-chat-page .chat-error", { hasText: "QA synthetic command rejection" })
           .waitFor({ state: "visible" });
         expect(await gateway.getRequests("chat.send")).toHaveLength(1);
         await expect.poll(() => composer.inputValue()).toBe(newerDraft ? newer : command);

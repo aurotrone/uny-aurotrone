@@ -24,7 +24,7 @@ import { makeStoredZip } from "./actions-artifact-zip.test-support.js";
 import { candidatePublicationFixture } from "./candidate-publication.test-support.js";
 
 const SCRIPT = resolve("scripts/full-release-artifacts.mjs");
-const REPOSITORY = "o/o";
+const REPOSITORY = "aurotrone/aurotrone";
 const WORKFLOW = ".github/workflows/full-release-artifacts.yml";
 const SOURCE_SHA = "a".repeat(40);
 const TOOLING_SHA = "b".repeat(40);
@@ -101,15 +101,15 @@ function npmBundles(sourceSha: string, workflowRef: string) {
     runAttempt: "1",
     jobId: "901",
     jobName: "Prepare npm artifacts / Prepare publishable npm package",
-    producerWorkflowPath: ".github/workflows/o-npm-preflight.yml",
+    producerWorkflowPath: ".github/workflows/aurotrone-npm-preflight.yml",
   };
   const raw = {
-    schema: "o.prepared-npm-bundle/v1",
+    schema: "aurotrone.prepared-npm-bundle/v1",
     source: { sha: sourceSha },
     producer,
     artifact: {
       id: "401",
-      name: "o-npm-package-81-1",
+      name: "aurotrone-npm-package-81-1",
       digest: "c".repeat(64),
       runId: "81",
       runAttempt: "1",
@@ -117,7 +117,7 @@ function npmBundles(sourceSha: string, workflowRef: string) {
     package: {
       name: "aurotrone",
       version: "2026.8.1",
-      fileName: "o-2026.8.1.tgz",
+      fileName: "aurotrone-2026.8.1.tgz",
       sha256: "d".repeat(64),
       sourceSha,
     },
@@ -125,14 +125,14 @@ function npmBundles(sourceSha: string, workflowRef: string) {
     manifestSha256: "e".repeat(64),
   };
   const qualified = {
-    schema: "o.qualified-npm-preflight/v1",
+    schema: "aurotrone.qualified-npm-preflight/v1",
     source: raw.source,
     producer: {
       ...producer,
       jobId: "902",
       jobName: "Prepare npm artifacts / Qualify prepared npm package",
     },
-    artifact: { ...raw.artifact, id: "402", name: `o-npm-preflight-${sourceSha}` },
+    artifact: { ...raw.artifact, id: "402", name: `aurotrone-npm-preflight-${sourceSha}` },
     preparedBundle: raw,
     manifestSha256: "f".repeat(64),
   };
@@ -364,7 +364,7 @@ globalThis.fetch = async (input, init) => {
   }
   const rawArtifact = (bundle = npm.raw) =>
     artifact(
-      `o-npm-package-descriptor-81-${bundle.artifact.runAttempt}`,
+      `aurotrone-npm-package-descriptor-81-${bundle.artifact.runAttempt}`,
       "prepared-npm-bundle.json",
       bundle,
     );
@@ -379,7 +379,7 @@ globalThis.fetch = async (input, init) => {
       artifact: {
         ...npm.raw.artifact,
         id: "499",
-        name: "o-npm-package-81-2",
+        name: "aurotrone-npm-package-81-2",
         runAttempt: "2",
       },
     };
@@ -446,7 +446,7 @@ function publicationReuseFixture(
   const packageBytes = Buffer.from("retained original npm package");
   test.raw.package.sha256 = sha256(packageBytes);
   const packageManifest = JSON.stringify({
-    schema: "o.npm-package-bundle/v1",
+    schema: "aurotrone.npm-package-bundle/v1",
     packageName: test.raw.package.name,
     packageVersion: test.raw.package.version,
     releaseSha: SOURCE_SHA,
@@ -481,7 +481,7 @@ function publicationReuseFixture(
   );
   test.qualified.artifact.digest = qualifiedArchive.metadata.digest.slice("sha256:".length);
   const receipt = (stage: string, runId: string, outputs: Record<string, string>) => ({
-    schema: "o.full-release-artifact-receipt/v1",
+    schema: "aurotrone.full-release-artifact-receipt/v1",
     ...artifactRequest(),
     sourceSha: SOURCE_SHA,
     workflowRef,
@@ -632,7 +632,7 @@ function publicationReuseFixture(
     });
   }
   const evidence = {
-    schema: "o.release-validation-evidence/v4",
+    schema: "aurotrone.release-validation-evidence/v4",
     valid: true,
     directRoot: true,
     current: { conclusion: "success" },
@@ -1016,7 +1016,7 @@ describe.skipIf(process.platform === "win32")("immutable release artifact CLI", 
     ["another attempt", { run_attempt: 2 }, false],
     ["another workflow", { path: ".github/workflows/ci.yml" }, false],
     ["changed tooling", { head_sha: "c".repeat(40) }, false],
-    ["fork source", { head_repository: { full_name: "someone/o" } }, false],
+    ["fork source", { head_repository: { full_name: "someone/aurotrone" } }, false],
     ["completed parent", { status: "completed", conclusion: "success" }, false],
   ] as const)("admits only its %s", (_name, override, accepted) => {
     const test = fixture();
@@ -1110,7 +1110,7 @@ describe.skipIf(process.platform === "win32")("immutable release artifact CLI", 
     if (outcome === "replacement preparation failed") {
       test.rawArtifact(retried);
     } else {
-      test.listArtifacts("o-npm-package-descriptor-81-2", []);
+      test.listArtifacts("aurotrone-npm-package-descriptor-81-2", []);
     }
     const raw = test.wait("raw", { ARTIFACT_RUN_ATTEMPT: "2" });
     if (outcome === "replacement preparation failed") {
@@ -1146,7 +1146,7 @@ describe.skipIf(process.platform === "win32")("immutable release artifact CLI", 
       if (raw) {
         test.rawArtifact();
       } else {
-        test.listArtifacts("o-npm-package-descriptor-81-1", []);
+        test.listArtifacts("aurotrone-npm-package-descriptor-81-1", []);
       }
       const result = test.wait("source-and-package", { FIXTURE_STOP_ON_WAIT: "true" });
       if (error) {
@@ -1168,7 +1168,7 @@ describe.skipIf(process.platform === "win32")("immutable release artifact CLI", 
         { ...test.jobs[0], id: 903, name: "Prepare npm artifacts / Check npm release source" },
       ]);
       test.runApi("81", completed);
-      test.listArtifacts("o-npm-package-descriptor-81-1", []);
+      test.listArtifacts("aurotrone-npm-package-descriptor-81-1", []);
       expectRejected(
         test.wait("source-and-package", { FIXTURE_ADVANCE_RETRY_CLOCK: "true" }),
         fault === "missing descriptor" ? "no verified package descriptor" : `ended with ${fault}`,
@@ -1288,7 +1288,7 @@ describe.skipIf(process.platform === "win32")("immutable release artifact CLI", 
       { ...test.jobs[0], name, conclusion: "failure" },
       { ...test.jobs[1], status: "in_progress", conclusion: null },
     ]);
-    test.listArtifacts("o-npm-package-descriptor-81-1", []);
+    test.listArtifacts("aurotrone-npm-package-descriptor-81-1", []);
     const result = test.wait(output, { FIXTURE_STOP_ON_WAIT: "true" });
     expectRejected(result, `${name} ended with failure`);
     expect(result.stderr).toContain(`https://github.com/${REPOSITORY}/actions/runs/81/job/901`);
@@ -1538,7 +1538,7 @@ function selectionFixture(
     };
     runs.set(id, run);
     const receipt = {
-      schema: "o.full-release-artifact-receipt/v1",
+      schema: "aurotrone.full-release-artifact-receipt/v1",
       stage,
       sourceSha: options.tamperedReceipt ? "0".repeat(40) : f.c,
       toolingSha: f.q,
@@ -1649,7 +1649,7 @@ function selectionFixture(
         sha === "3".repeat(40)
           ? [entry("workflows", "4".repeat(40))]
           : sha === "4".repeat(40)
-            ? [entry("o-release-checks.yml", blobSha, "blob")]
+            ? [entry("aurotrone-release-checks.yml", blobSha, "blob")]
             : [entry(".github", "3".repeat(40)), entry("src", sha)];
       return { sha, truncated: false, tree };
     },
@@ -1941,7 +1941,7 @@ describe("explicit publication artifact selection", () => {
           return id !== 1e12 + 81
             ? log
             : fault === "forged"
-              ? log.replace("o/o", "forged/repository")
+              ? log.replace("aurotrone/aurotrone", "forged/repository")
               : log + "\n" + log;
         };
       }

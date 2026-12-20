@@ -170,7 +170,7 @@ describe("worker placement terminal persistence", () => {
         await advanceToActive(SESSION, "paired-device-environment", executionMode),
       );
       if (resultState === "staged") {
-        await h.store.recordStagedWorkspaceResult(claim, "refs/o/worker-results/preserved");
+        await h.store.recordStagedWorkspaceResult(claim, "refs/aurotrone/worker-results/preserved");
       } else if (resultState === "journaled") {
         const basePack = Buffer.from("snapshot");
         await h.store.beginWorkspaceReconciliation(

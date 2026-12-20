@@ -15,11 +15,11 @@ import {
 import { defaultRuntime } from "../runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { setGatewayPluginMetadataSnapshot } from "./current-plugin-metadata-snapshot.js";
 import { getGatewayPluginMetadataSnapshot } from "./current-plugin-metadata-state.js";
 import { selectInstallMutationWriteOptions } from "./install-config-mutation.js";
@@ -49,7 +49,7 @@ import { withPluginRuntimeRegistryScope } from "./runtime/gateway-request-scope.
 import * as statusSnapshot from "./status-snapshot.js";
 import { withPluginDiagnosticsReportForInspection, withPluginDiagnosticsReport } from "./status.js";
 import { createDiagnosticsFixture } from "./status.runtime-inspection.test-helpers.js";
-import type { OPluginApi } from "./types.js";
+import type { AurotronePluginApi } from "./types.js";
 
 function stateEnv(stateDir: string) {
   return {
@@ -73,7 +73,7 @@ function writePackage(
       extensions: Object.keys(entries).map((entry) => `./${entry}`),
     },
   });
-  writeJson(dir, "o.plugin.json", { id, configSchema: { type: "object" }, ...manifest });
+  writeJson(dir, "aurotrone.plugin.json", { id, configSchema: { type: "object" }, ...manifest });
   for (const [file, body] of Object.entries(entries)) {
     fs.writeFileSync(path.join(dir, file), body);
   }
@@ -112,14 +112,14 @@ async function withInstallLease(
 
 describe("plugin runtime inspection", () => {
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     clearPluginMetadataLifecycleCaches();
     resetPluginLoaderTestStateForTest();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
   });
 
   afterAll(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanupPluginLoaderFixturesForTest();
   });
 
@@ -598,7 +598,7 @@ if (api.registrationMode === "tool-discovery") {
 });
 
 it("retires runtime diagnostics after each actual chat inspect reply", async () => {
-  await withOTestState({ label: "diagnostics-chat" }, async (state) => {
+  await withAurotroneTestState({ label: "diagnostics-chat" }, async (state) => {
     const { id, event, config, disposed } = createDiagnosticsFixture(state);
     await state.writeConfig(config);
     setRuntimeConfigSnapshot(config, config);
@@ -622,7 +622,7 @@ it("retires runtime diagnostics after each actual chat inspect reply", async () 
 });
 
 it("keeps metadata getters live through awaited projection without retiring an independent handle", async () => {
-  await withOTestState({ label: "diagnostics-projection" }, async (state) => {
+  await withAurotroneTestState({ label: "diagnostics-projection" }, async (state) => {
     const { id, event, config, disposed } = createDiagnosticsFixture(state);
     const params = {
       config,
@@ -634,7 +634,7 @@ it("keeps metadata getters live through awaited projection without retiring an i
     const independent = loadPluginRegistryHandle({ ...params, cache: false });
     const entered = createDeferredCore();
     const release = createDeferredCore();
-    let retained: Parameters<OPluginApi["registerService"]>[0] | undefined;
+    let retained: Parameters<AurotronePluginApi["registerService"]>[0] | undefined;
     const projection = withPluginDiagnosticsReport(params, async (report) => {
       retained = report.services[0]?.service;
       entered.resolve();
@@ -662,7 +662,7 @@ it("keeps metadata getters live through awaited projection without retiring an i
 });
 
 it("preserves the diagnostics projection failure after best-effort instance cleanup", async () => {
-  await withOTestState({ label: "diagnostics-failure" }, async (state) => {
+  await withAurotroneTestState({ label: "diagnostics-failure" }, async (state) => {
     const { id, event, config, disposed } = createDiagnosticsFixture(state, true);
     const before = process.listenerCount(event);
     const projectionError = new Error("fixture projection rejected");

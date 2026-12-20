@@ -1,14 +1,14 @@
-import { definePluginEntry, type ProviderCatalogContext } from "o/plugin-sdk/plugin-entry";
-import { createProviderApiKeyAuthMethod } from "o/plugin-sdk/provider-auth-api-key";
-import { buildOpenAICompatibleLiveProviderCatalog } from "o/plugin-sdk/provider-catalog-live-runtime";
-import { buildManifestModelProviderConfig } from "o/plugin-sdk/provider-catalog-shared";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
-import { createProviderConnectionPresetAppliers } from "o/plugin-sdk/provider-onboard";
+import { definePluginEntry, type ProviderCatalogContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { createProviderApiKeyAuthMethod } from "aurotrone/plugin-sdk/provider-auth-api-key";
+import { buildOpenAICompatibleLiveProviderCatalog } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { buildManifestModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import { createProviderConnectionPresetAppliers } from "aurotrone/plugin-sdk/provider-onboard";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import manifest from "./o.plugin.json" with { type: "json" };
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 const STEPFUN_PROVIDER_ID = "stepfun";
 const STEPFUN_PLAN_PROVIDER_ID = "stepfun-plan";

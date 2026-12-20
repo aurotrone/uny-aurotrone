@@ -2,10 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { hashConfigIncludeRaw } from "../config/includes.js";
 import type { ConfigWriteOptions } from "../config/io.js";
-import type { ConfigFileSnapshot } from "../config/types.o.js";
+import type { ConfigFileSnapshot } from "../config/types.aurotrone.js";
 import { withUserPathBaseDirectory } from "../infra/home-dir.js";
 import {
   loadConfigForInstall,
@@ -81,10 +81,10 @@ function mockSnapshot(overrides: Partial<ConfigFileSnapshot> = {}) {
     raw: '{ "plugins": {} }',
     parsed: { plugins: {} },
     sourceConfig: { plugins: {} } as ConfigFileSnapshot["sourceConfig"],
-    resolved: { plugins: {} } as OConfig,
+    resolved: { plugins: {} } as AurotroneConfig,
     valid: false,
     runtimeConfig: { plugins: {} } as ConfigFileSnapshot["runtimeConfig"],
-    config: { plugins: {} } as OConfig,
+    config: { plugins: {} } as AurotroneConfig,
     hash: "abc",
     issues: [{ path: "plugins.installs.discord", message: "stale path" }],
     warnings: [],
@@ -124,7 +124,7 @@ describe("loadConfigForInstall", () => {
     const localPath = path.join(root, rawSpec);
     fs.mkdirSync(localPath, { recursive: true });
     writeFixtureJsonSync(path.join(localPath, "package.json"), { name: rawSpec });
-    writeFixtureJsonSync(path.join(localPath, "o.plugin.json"), {
+    writeFixtureJsonSync(path.join(localPath, "aurotrone.plugin.json"), {
       id: "local-demo",
       configSchema: { type: "object", properties: {} },
     });
@@ -147,7 +147,7 @@ describe("loadConfigForInstall", () => {
       name: "fixture-package",
       aurotrone: { install: { allowInvalidConfigRecovery: true } },
     });
-    writeFixtureJsonSync(path.join(localPath, "o.plugin.json"), {
+    writeFixtureJsonSync(path.join(localPath, "aurotrone.plugin.json"), {
       id: "fixture-local",
       configSchema: { type: "object", properties: {} },
     });
@@ -175,7 +175,7 @@ describe("loadConfigForInstall", () => {
   });
 
   it("returns the source config and base hash when the snapshot is valid", async () => {
-    const cfg = { plugins: { entries: { discord: { enabled: true } } } } as OConfig;
+    const cfg = { plugins: { entries: { discord: { enabled: true } } } } as AurotroneConfig;
     mockSnapshot({
       valid: true,
       sourceConfig: cfg,
@@ -203,7 +203,7 @@ describe("loadConfigForInstall", () => {
   ])("recovers requested-plugin upgrade issue $path: $message", async (issue) => {
     const snapshotCfg = {
       plugins: { installs: { discord: { source: "path", installPath: "/gone" } } },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     mockSnapshot({
       parsed: { plugins: { installs: { discord: {} } } },
       config: snapshotCfg,
@@ -246,7 +246,7 @@ describe("loadConfigForInstall", () => {
           load: { paths: ["/gone", "/keep"] },
         },
         channels: { discord: { token: "preserve-me" } },
-      } as unknown as OConfig;
+      } as unknown as AurotroneConfig;
       mockSnapshot({
         parsed: { plugins: { installs: { discord: {} }, load: { paths: ["/gone", "/keep"] } } },
         config: snapshotCfg,
@@ -283,7 +283,7 @@ describe("loadConfigForInstall", () => {
   it("uses the canonical plugin install record to own a stale recovery load path", async () => {
     const snapshotCfg = {
       plugins: { load: { paths: ["/gone", "/keep"] } },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     loadInstalledPluginIndexInstallRecordsMock.mockResolvedValue({
       discord: { source: "npm", installPath: "/gone" },
     });
@@ -306,7 +306,7 @@ describe("loadConfigForInstall", () => {
         installs: { discord: { source: "npm", installPath: "/gone" } },
         load: { paths: ["/gone"] },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     loadInstalledPluginIndexInstallRecordsMock.mockResolvedValue({
       discord: { source: "npm", installPath: "/canonical" },
     });
@@ -333,7 +333,7 @@ describe("loadConfigForInstall", () => {
     const staleBundledPath = "/app/extensions/discord";
     const snapshotCfg = {
       plugins: { load: { paths: [staleBundledPath, "/keep"] } },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     listPersistedBundledPluginRecoveryLocationsMock.mockResolvedValue([
       {
         pluginId: "discord",
@@ -362,7 +362,7 @@ describe("loadConfigForInstall", () => {
       plugins: {
         load: { paths: [operatorCheckoutPath] },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     listPersistedBundledPluginRecoveryLocationsMock.mockResolvedValue([
       {
         pluginId: "discord",
@@ -393,7 +393,7 @@ describe("loadConfigForInstall", () => {
   it("rejects unattributed source-only runtime failures during official plugin recovery", async () => {
     const snapshotCfg = {
       plugins: { installs: { discord: { source: "npm", installPath: "/bad/discord" } } },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     mockSnapshot({
       parsed: { plugins: { installs: { discord: {} } } },
       config: snapshotCfg,
@@ -421,7 +421,7 @@ describe("loadConfigForInstall", () => {
   it("allows Brave official plugin reinstall recovery from source-only runtime shadows", async () => {
     const snapshotCfg = {
       plugins: { installs: { brave: { source: "aurohub", installPath: "/bad/brave" } } },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     mockSnapshot({
       parsed: { plugins: { installs: { brave: {} } } },
       config: snapshotCfg,
@@ -458,7 +458,7 @@ describe("loadConfigForInstall", () => {
   });
 
   it("allows recovery through an exact single-file top-level plugins include", async () => {
-    const tempRoot = tempDirs.make("o-plugin-include-");
+    const tempRoot = tempDirs.make("aurotrone-plugin-include-");
     const configPath = path.join(tempRoot, "config.json5");
     const pluginsPath = path.join(tempRoot, "plugins.json5");
     const pluginsRaw = `${JSON.stringify({ entries: {} }, null, 2)}\n`;
@@ -469,7 +469,7 @@ describe("loadConfigForInstall", () => {
     includeFileTargetsForWriteMock.mockReturnValue({
       [pluginsPath]: fs.realpathSync(pluginsPath),
     });
-    const snapshotCfg = { plugins: {} } as OConfig;
+    const snapshotCfg = { plugins: {} } as AurotroneConfig;
     mockSnapshot({
       path: configPath,
       parsed: { plugins: { $include: "./plugins.json5" } },
@@ -485,7 +485,7 @@ describe("loadConfigForInstall", () => {
     const configPath = path.join(process.cwd(), "config.json5");
     const externalPluginsPath = path.join(
       path.parse(process.cwd()).root,
-      "external-o",
+      "external-aurotrone",
       "plugins.json5",
     );
     includeFileTargetsForWriteMock.mockReturnValue({
@@ -494,7 +494,7 @@ describe("loadConfigForInstall", () => {
     mockSnapshot({
       path: configPath,
       parsed: { plugins: { $include: externalPluginsPath } },
-      config: { plugins: {} } as OConfig,
+      config: { plugins: {} } as AurotroneConfig,
       issues: [{ path: "channels.discord", message: "unknown channel id: discord" }],
     });
 
@@ -512,10 +512,10 @@ describe("loadConfigForInstall", () => {
     async ({ section, knownPlugin }) => {
       const externalPath = path.join(
         path.parse(process.cwd()).root,
-        "external-o",
+        "external-aurotrone",
         `${section}.json5`,
       );
-      const snapshotCfg: OConfig =
+      const snapshotCfg: AurotroneConfig =
         section === "hooks" ? { hooks: { internal: {} } } : { plugins: {} };
       includeFileTargetsForWriteMock.mockReturnValue({ [externalPath]: externalPath });
       mockSnapshot({
@@ -547,12 +547,12 @@ describe("loadConfigForInstall", () => {
   );
 
   it("blocks both mutations when an external include aliases the other section target", async () => {
-    const tempRoot = tempDirs.make("o-aliased-include-");
+    const tempRoot = tempDirs.make("aurotrone-aliased-include-");
     const configPath = path.join(tempRoot, "config.json5");
     const sharedPath = path.join(tempRoot, "shared.json5");
     const externalHooksPath = path.join(
       path.parse(process.cwd()).root,
-      "external-o",
+      "external-aurotrone",
       "hooks.json5",
     );
     const sharedRaw = "{}\n";
@@ -564,7 +564,7 @@ describe("loadConfigForInstall", () => {
       [sharedPath]: fs.realpathSync(sharedPath),
       [externalHooksPath]: fs.realpathSync(sharedPath),
     });
-    const snapshotCfg = { hooks: {}, plugins: {} } as OConfig;
+    const snapshotCfg = { hooks: {}, plugins: {} } as AurotroneConfig;
     mockSnapshot({
       path: configPath,
       valid: true,
@@ -592,7 +592,7 @@ describe("loadConfigForInstall", () => {
   });
 
   it("blocks nested plugins includes before plugin installation", async () => {
-    const tempRoot = tempDirs.make("o-plugin-nested-include-");
+    const tempRoot = tempDirs.make("aurotrone-plugin-nested-include-");
     const configPath = path.join(tempRoot, "config.json5");
     const pluginsPath = path.join(tempRoot, "plugins.json5");
     const pluginsRaw = `${JSON.stringify({ entries: { $include: "./entries.json5" } }, null, 2)}\n`;
@@ -603,7 +603,7 @@ describe("loadConfigForInstall", () => {
     includeFileTargetsForWriteMock.mockReturnValue({
       [pluginsPath]: fs.realpathSync(pluginsPath),
     });
-    const snapshotCfg = { plugins: { entries: {} } } as OConfig;
+    const snapshotCfg = { plugins: { entries: {} } } as AurotroneConfig;
     mockSnapshot({
       path: configPath,
       valid: true,
@@ -627,7 +627,7 @@ describe("loadConfigForInstall", () => {
   it("rejects recovery through an unsupported plugins include array", async () => {
     mockSnapshot({
       parsed: { plugins: { $include: ["./plugins-a.json5", "./plugins-b.json5"] } },
-      config: { plugins: {} } as OConfig,
+      config: { plugins: {} } as AurotroneConfig,
       issues: [{ path: "channels.discord", message: "unknown channel id: discord" }],
     });
 
@@ -637,7 +637,7 @@ describe("loadConfigForInstall", () => {
   });
 
   it("marks valid ambiguous installs through an unsupported root include with authored plugins as plugin-blocked", async () => {
-    const snapshotCfg = { plugins: {} } as OConfig;
+    const snapshotCfg = { plugins: {} } as AurotroneConfig;
     mockSnapshot({
       valid: true,
       parsed: { $include: "./root.json5", plugins: { entries: {} } },

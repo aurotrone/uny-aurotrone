@@ -27,14 +27,14 @@ if (values.child) {
   }
   await import(source("scripts/tsx.mjs"));
   if (values.child === "seed") {
-    const { openOStateDatabase, closeOStateDatabaseAsync } = await import(
-      source("src/state/o-state-db.ts")
+    const { openAurotroneStateDatabase, closeAurotroneStateDatabaseAsync } = await import(
+      source("src/state/aurotrone-state-db.ts")
     );
-    const { closeOAgentDatabasesAsync, openOAgentDatabase } = await import(
-      source("src/state/o-agent-db.ts")
+    const { closeAurotroneAgentDatabasesAsync, openAurotroneAgentDatabase } = await import(
+      source("src/state/aurotrone-agent-db.ts")
     );
-    const shared = openOStateDatabase();
-    const agent = openOAgentDatabase({ agentId: "main" });
+    const shared = openAurotroneStateDatabase();
+    const agent = openAurotroneAgentDatabase({ agentId: "main" });
     for (const database of [shared, agent]) {
       database.db.exec(
         "CREATE TABLE benchmark_payload (id INTEGER PRIMARY KEY, payload BLOB NOT NULL)",
@@ -48,8 +48,8 @@ if (values.child) {
       }
       database.db.exec("COMMIT");
     }
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
   } else {
     const { installDatabaseProcessRole } = await import(
       source("src/infra/database-engine/admission-scope.ts")
@@ -61,7 +61,7 @@ if (values.child) {
     await runCliWithExitFinalization({
       run: () =>
         withCliProcessScope(() =>
-          runCli([process.execPath, path.join(repo, "o.mjs"), "doctor", "--lint", "--json"]),
+          runCli([process.execPath, path.join(repo, "aurotrone.mjs"), "doctor", "--lint", "--json"]),
         ),
       onError(error) {
         console.error(error);

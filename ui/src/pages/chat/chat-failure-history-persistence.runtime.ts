@@ -33,7 +33,7 @@ export function settleInlineChatFailures(
   const settled = new Set<string>();
   for (let index = 0; index < boundary; index++) {
     const runId = asNullableRecord(
-      asNullableRecord(entries[index]!.message)?.oRunError,
+      asNullableRecord(entries[index]!.message)?.aurotroneRunError,
     )?.runId;
     if (typeof runId === "string" && decision.get(runId)) {
       settled.add(runId);

@@ -11,12 +11,12 @@ import {
 } from "./lib/upgrade-survivor-policy.mjs";
 
 const RETAINED_FULL_RELEASE_CANDIDATE_REQUEST_SCHEMAS = new Set([
-  "o.full-release-candidate-request/v1",
-  "o.full-release-candidate-request/v2",
+  "aurotrone.full-release-candidate-request/v1",
+  "aurotrone.full-release-candidate-request/v2",
 ]);
-const FULL_RELEASE_CANDIDATE_REQUEST_SCHEMA = "o.full-release-candidate-request/v3";
-const FULL_RELEASE_CANDIDATE_MANIFEST_SCHEMA = "o.full-release-candidate/v2";
-const FULL_RELEASE_CANDIDATE_BINDING_SCHEMA = "o.full-release-candidate-binding/v2";
+const FULL_RELEASE_CANDIDATE_REQUEST_SCHEMA = "aurotrone.full-release-candidate-request/v3";
+const FULL_RELEASE_CANDIDATE_MANIFEST_SCHEMA = "aurotrone.full-release-candidate/v2";
+const FULL_RELEASE_CANDIDATE_BINDING_SCHEMA = "aurotrone.full-release-candidate-binding/v2";
 const FULL_RELEASE_CANDIDATE_ARTIFACT_PREFIX = "full-release-candidate-v2-";
 
 const MANIFEST_MAX_BYTES = 32 * 1024;
@@ -199,7 +199,7 @@ export function validateRecordedFullReleaseCandidateRequest(value) {
       "allowFrozenTargetScenarioOmissions",
       "allowUnreleasedChangelog",
       "contractVersions",
-      ...(schema !== "o.full-release-candidate-request/v1" ? ["packagePublished"] : []),
+      ...(schema !== "aurotrone.full-release-candidate-request/v1" ? ["packagePublished"] : []),
       "releaseProfile",
       "releaseSoak",
       "repository",
@@ -292,7 +292,7 @@ export function validateRecordedFullReleaseCandidateRequest(value) {
     releaseProfile,
     ...(packageOnly ? { packageOnly: true } : {}),
     releaseSoak: boolean(value.releaseSoak, "full release candidate request releaseSoak"),
-    ...(schema !== "o.full-release-candidate-request/v1"
+    ...(schema !== "aurotrone.full-release-candidate-request/v1"
       ? {
           packagePublished: boolean(
             value.packagePublished,

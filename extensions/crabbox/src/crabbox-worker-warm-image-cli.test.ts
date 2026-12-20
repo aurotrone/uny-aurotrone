@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import { createPluginStateSyncKeyedStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
+import { createPluginStateSyncKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import { crabboxState, openWarmImageStore } from "./crabbox-state.test-support.js";
 import {
@@ -16,7 +16,7 @@ const SELECTOR = "83eb5c1e-e408-4b64-9575-f8670287e294";
 let output = "";
 
 beforeEach(() => {
-  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-crabbox-warm-cli-"));
+  vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-crabbox-warm-cli-"));
   vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
     output += String(chunk);
     return true;

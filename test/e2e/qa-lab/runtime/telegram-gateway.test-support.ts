@@ -1,9 +1,9 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { createQaGatewayChild, writeJson } from "../../../../extensions/qa-lab/api.js";
 
-type TelegramConfig = NonNullable<NonNullable<OConfig["channels"]>["telegram"]>;
+type TelegramConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["telegram"]>;
 type TelegramAccount = NonNullable<TelegramConfig["accounts"]>[string];
 
 export function telegramProofChannel(
@@ -20,7 +20,7 @@ export function telegramProofChannel(
   };
 }
 
-export function bindTelegramProof(cfg: OConfig) {
+export function bindTelegramProof(cfg: AurotroneConfig) {
   cfg.bindings = [
     ...(cfg.bindings ?? []),
     { agentId: "qa", match: { channel: "telegram", accountId: "proof" } },
@@ -70,8 +70,8 @@ export function telegramGatewayOptions({
 }: Omit<GatewayOptions, "repoRoot" | "transport" | "transportBaseUrl" | "controlUiEnabled"> & {
   workspace?: string;
   apiRoot: string;
-  telegram: NonNullable<OConfig["channels"]>["telegram"];
-  messages?: OConfig["messages"];
+  telegram: NonNullable<AurotroneConfig["channels"]>["telegram"];
+  messages?: AurotroneConfig["messages"];
 }): GatewayOptions {
   return {
     ...options,

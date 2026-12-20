@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveInstalledPluginIndexPolicyHash } from "../../plugins/installed-plugin-index-policy.js";
 import type { PluginManifestRecord } from "../../plugins/manifest-registry.js";
 import { createEmptyPluginMetadataSnapshot } from "../../plugins/plugin-metadata-empty.test-support.js";
@@ -7,7 +7,7 @@ import { createPluginManifestRecordFixture } from "../../plugins/plugin-metadata
 import { buildDeclaredProviderOwnerIndex } from "../../plugins/provider-owner-index.js";
 
 export function createVideoProviderSnapshot(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   id: string;
   origin: PluginManifestRecord["origin"];
   referenceAudioInputs?: boolean;
@@ -38,7 +38,7 @@ export function createVideoProviderSnapshot(params: {
       id: `unrelated-${index}`,
       rootDir: `/plugins/unrelated-${index}`,
       source: `/plugins/unrelated-${index}/index.js`,
-      manifestPath: `/plugins/unrelated-${index}/o.plugin.json`,
+      manifestPath: `/plugins/unrelated-${index}/aurotrone.plugin.json`,
       contracts: index % 2 === 0 ? undefined : { videoGenerationProviders: [] },
     })),
   ];

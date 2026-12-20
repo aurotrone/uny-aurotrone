@@ -1,7 +1,7 @@
 import CryptoKit
 import Darwin
 import Foundation
-import ONativeState
+import AurotroneNativeState
 
 enum DeviceIdentitySQLiteStore {
     private static let maximumLegacyIdentityBytes = 64 * 1024
@@ -26,7 +26,7 @@ enum DeviceIdentitySQLiteStore {
     }
 
     static func prepareLegacy(
-        owner: OClientCredentialStore,
+        owner: AurotroneClientCredentialStore,
         root: URL,
         profile: GatewayDeviceIdentityProfile,
         sources: [DeviceIdentityPaths.LegacyIdentitySource]) throws
@@ -86,7 +86,7 @@ enum DeviceIdentitySQLiteStore {
         try DeviceAuthStore.prepareLegacy(owner: owner, profile: profile, stateDirectoryURL: root, fallback: auth)
     }
 
-    private static func row(_ material: DeviceIdentityMaterial, key: String) -> OClientCredentialStore.Identity {
+    private static func row(_ material: DeviceIdentityMaterial, key: String) -> AurotroneClientCredentialStore.Identity {
         .init(
             key: key,
             deviceID: material.identity.deviceId,
@@ -96,7 +96,7 @@ enum DeviceIdentitySQLiteStore {
             updatedAtMs: material.identity.createdAtMs)
     }
 
-    private static func material(_ row: OClientCredentialStore.Identity) throws -> DeviceIdentityMaterial {
+    private static func material(_ row: AurotroneClientCredentialStore.Identity) throws -> DeviceIdentityMaterial {
         try DeviceIdentityStore.material(
             deviceId: row.deviceID,
             publicKeyPEM: row.publicKeyPEM,
@@ -110,8 +110,8 @@ enum DeviceIdentitySQLiteStore {
             if errno == ENOENT { return nil }
             throw DeviceIdentityStore.storageError("Could not inspect legacy credential source")
         }
-        let rootPath = try OClientCredentialStore.canonicalPath(root)
-        let canonical = try OClientCredentialStore.canonicalPath(url)
+        let rootPath = try AurotroneClientCredentialStore.canonicalPath(root)
+        let canonical = try AurotroneClientCredentialStore.canonicalPath(url)
         guard before.st_mode & S_IFMT == S_IFREG, before.st_nlink == 1,
               before.st_size <= maximumBytes,
               canonical.hasPrefix(rootPath + "/"),

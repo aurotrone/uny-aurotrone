@@ -10,15 +10,15 @@ import {
 } from "../../cli/update-cli/update-command-migrate.js";
 import * as doctorUi from "../../commands/doctor-ui.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { dropPostgresTestSchemas } from "../postgres-sync/schema-cleanup.test-support.js";
 import { listUpdateRuns } from "../update-run-reader.js";
 import { installDatabaseProcessRole } from "./admission-scope.js";
 import { resetDatabaseEngineSelectionForTest } from "./context.test-support.js";
 import { withPostgresConnection } from "./postgres-store-metadata.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 afterEach(() => vi.restoreAllMocks());
@@ -28,7 +28,7 @@ describe.skipIf(!connection)("externally supervised update on PostgreSQL state",
     const prefix = `finish_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
     installDatabaseProcessRole("cli-oneshot");
     try {
-      await withOTestState(
+      await withAurotroneTestState(
         {
           label: "postgres-update-finish",
           env: {
@@ -58,12 +58,12 @@ describe.skipIf(!connection)("externally supervised update on PostgreSQL state",
           const output = vi.spyOn(defaultRuntime, "writeJson").mockImplementation(() => {});
           const backupRoot = state.path("supervised-update", "native");
           await updateMigrateCommand(backupRoot);
-          await closeOStateDatabaseAsync();
+          await closeAurotroneStateDatabaseAsync();
           const receipt = JSON.parse(await fs.readFile(`${backupRoot}.receipt.json`, "utf8"));
 
           resetDatabaseEngineSelectionForTest();
           await updateFinishCommand(backupRoot);
-          await closeOStateDatabaseAsync();
+          await closeAurotroneStateDatabaseAsync();
 
           const result = output.mock.lastCall?.[0] as { status?: string; warning?: string };
           expect(result.status).toBe("finished");
@@ -72,7 +72,7 @@ describe.skipIf(!connection)("externally supervised update on PostgreSQL state",
             expect(listUpdateRuns({}, { env: state.env })).toEqual([
               expect.objectContaining({ runId: receipt.runId, status: "succeeded" }),
             ]);
-            await closeOStateDatabaseAsync();
+            await closeAurotroneStateDatabaseAsync();
           });
         },
       );

@@ -1,19 +1,19 @@
 import fs from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { OPluginApi } from "o/plugin-sdk/channel-plugin-common";
-import { logError } from "o/plugin-sdk/logging-core";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/channel-plugin-common";
+import { logError } from "aurotrone/plugin-sdk/logging-core";
 import {
   asOptionalRecord,
   normalizeBoundedOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { containsAsciiControlCharacter } from "o/plugin-sdk/string-normalization-runtime";
-import { resolveRequestClientIp } from "o/plugin-sdk/webhook-ingress";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { containsAsciiControlCharacter } from "aurotrone/plugin-sdk/string-normalization-runtime";
+import { resolveRequestClientIp } from "aurotrone/plugin-sdk/webhook-ingress";
 import {
   readJsonBodyWithLimit,
   sendHttpRequestRejection,
   WEBHOOK_BODY_READ_DEFAULTS,
-} from "o/plugin-sdk/webhook-request-guards";
-import { WIDGET_CDN_ORIGINS } from "o/plugin-sdk/widget-html";
+} from "aurotrone/plugin-sdk/webhook-request-guards";
+import { WIDGET_CDN_ORIGINS } from "aurotrone/plugin-sdk/widget-html";
 import { parseDiscordActivityCustomId } from "../component-custom-id.js";
 import { getDiscordEndpointRuntime } from "../endpoint-runtime.js";
 import { fetchDiscordJson } from "../oauth-http.js";
@@ -113,7 +113,7 @@ function bearerToken(req: IncomingMessage): string | undefined {
 
 const DISCORD_WIDGET_HTML_MAX_BYTES = 48 * 1024;
 
-type WidgetPresenter = Parameters<OPluginApi["registerWidgetPresenter"]>[0];
+type WidgetPresenter = Parameters<AurotronePluginApi["registerWidgetPresenter"]>[0];
 type WidgetPresenterContext = Parameters<WidgetPresenter["availability"]>[0];
 
 const unavailable = () => ({
@@ -159,7 +159,7 @@ function resolveDiscordPresentationRoute(
   return { account: activityAccount, cfg, channelId };
 }
 
-export function registerDiscordActivities(api: OPluginApi): void {
+export function registerDiscordActivities(api: AurotronePluginApi): void {
   setDiscordActivitiesRuntime(undefined);
   const store = new DiscordActivityStore(
     openDiscordActivityStores(api.runtime.state.openKeyedStoreV2.bind(api.runtime.state)),

@@ -1,4 +1,4 @@
-import { useIsolatedStateGuard } from "o/plugin-sdk/test-env";
+import { useIsolatedStateGuard } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 
 const spawnFault = vi.hoisted((): { errors: Error[]; close?: () => void } => ({ errors: [] }));

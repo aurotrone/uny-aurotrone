@@ -96,14 +96,14 @@ async function installImageGalleries(page: Page) {
 
 suite.define(() => {
   it("opens transcript and sidebar images in one accessible modal", async () => {
-    const banner = await readFile(path.join(process.cwd(), "docs/assets/o-banner-dark.png"));
+    const banner = await readFile(path.join(process.cwd(), "docs/assets/aurotrone-banner-dark.png"));
     const bannerBase64 = banner.toString("base64");
     const page = await newPage();
     const artifact = {
       id: "artifact-image-lightbox",
       mimeType: "image/png",
       sizeBytes: banner.byteLength,
-      title: "o-banner.png",
+      title: "aurotrone-banner.png",
       type: "image",
     };
     const gateway = await installMockGateway(page, {
@@ -168,7 +168,7 @@ suite.define(() => {
     await downloadImage.waitFor({ state: "visible" });
     expect(await page.getByRole("link", { name: "Open in new tab" }).count()).toBe(0);
     const readControlContrast = () =>
-      page.locator("o-image-lightbox").evaluate((lightbox) => {
+      page.locator("aurotrone-image-lightbox").evaluate((lightbox) => {
         return [".download-image", ".close", '[aria-label="Zoom in"]'].map((selector) => {
           const style = getComputedStyle(lightbox.querySelector(selector)!);
           return {
@@ -200,7 +200,7 @@ suite.define(() => {
     }
     await page.evaluate(() => document.documentElement.setAttribute("data-theme-mode", "dark"));
     const focusIsInsideLightbox = () =>
-      page.locator("o-image-lightbox").evaluate((lightbox) => {
+      page.locator("aurotrone-image-lightbox").evaluate((lightbox) => {
         let active: Element | null = document.activeElement;
         while (active instanceof HTMLElement && active.shadowRoot?.activeElement) {
           active = active.shadowRoot.activeElement;
@@ -219,9 +219,9 @@ suite.define(() => {
     const displayedImage = page.getByAltText("Aurotrone banner").last();
     await expectLoadedImage(displayedImage);
     await page
-      .locator("o-image-lightbox o-modal-dialog > dialog")
+      .locator("aurotrone-image-lightbox aurotrone-modal-dialog > dialog")
       .evaluate(finishElementAnimations);
-    const desktopBox = await page.locator("o-image-lightbox .lightbox").boundingBox();
+    const desktopBox = await page.locator("aurotrone-image-lightbox .lightbox").boundingBox();
     const viewport = page.viewportSize();
     expect(desktopBox).toMatchObject({
       x: 0,
@@ -244,17 +244,17 @@ suite.define(() => {
     await openChatSidePanelType(page, "Files");
     const artifactRow = page
       .locator(".workspace-desktop")
-      .getByRole("button", { name: "o-banner.png", exact: true });
+      .getByRole("button", { name: "aurotrone-banner.png", exact: true });
     await artifactRow.waitFor({ state: "visible", timeout: 10_000 });
     await artifactRow.click();
     const sidebarTrigger = page
-      .getByRole("button", { name: "Open image o-banner.png", exact: true })
-      .filter({ has: page.getByRole("img", { name: "o-banner.png", exact: true }) });
+      .getByRole("button", { name: "Open image aurotrone-banner.png", exact: true })
+      .filter({ has: page.getByRole("img", { name: "aurotrone-banner.png", exact: true }) });
     await sidebarTrigger.waitFor({ state: "visible", timeout: 10_000 });
 
     await sidebarTrigger.click();
     const sidebarDialog = page.getByRole("dialog", {
-      name: "Image preview: o-banner.png",
+      name: "Image preview: aurotrone-banner.png",
     });
     await sidebarDialog.waitFor({ state: "visible" });
     await page.getByRole("button", { name: "Close image preview" }).click();
@@ -266,9 +266,9 @@ suite.define(() => {
     await sidebarTrigger.click();
     await sidebarDialog.waitFor({ state: "visible" });
     await page
-      .locator("o-image-lightbox o-modal-dialog > dialog")
+      .locator("aurotrone-image-lightbox aurotrone-modal-dialog > dialog")
       .evaluate(finishElementAnimations);
-    await page.locator("o-image-lightbox").evaluate((lightbox) => {
+    await page.locator("aurotrone-image-lightbox").evaluate((lightbox) => {
       lightbox.style.setProperty("--safe-area-top", "18px");
       lightbox.style.setProperty("--safe-area-right", "12px");
       lightbox.style.setProperty("--safe-area-bottom", "22px");
@@ -281,17 +281,17 @@ suite.define(() => {
     await expect
       .poll(() =>
         page
-          .locator("o-image-lightbox .image")
+          .locator("aurotrone-image-lightbox .image")
           .evaluate((image) =>
             image instanceof HTMLImageElement && image.complete ? image.naturalHeight : 0,
           ),
       )
       .toBe(1200);
-    const mobileBox = await page.locator("o-image-lightbox .lightbox").boundingBox();
-    const mobileImage = page.locator("o-image-lightbox .image");
+    const mobileBox = await page.locator("aurotrone-image-lightbox .lightbox").boundingBox();
+    const mobileImage = page.locator("aurotrone-image-lightbox .image");
     const readMobileLayout = () =>
-      page.locator("o-image-lightbox .stage").evaluate((stage) => {
-        const root = stage.closest("o-image-lightbox");
+      page.locator("aurotrone-image-lightbox .stage").evaluate((stage) => {
+        const root = stage.closest("aurotrone-image-lightbox");
         const image = stage.querySelector("img");
         const header = root?.querySelector(".header");
         const controls = root?.querySelector(".zoom-controls");
@@ -363,7 +363,7 @@ suite.define(() => {
     const metadataSources: string[] = [];
     const renditionSources = () =>
       mediaRequests.filter((request) => request.width === "1920").map((request) => request.source);
-    await page.route("**/__o__/assistant-media?**", async (route) => {
+    await page.route("**/__aurotrone__/assistant-media?**", async (route) => {
       const url = new URL(route.request().url());
       const index = sources.indexOf(url.searchParams.get("source") ?? "");
       expect(index).toBeGreaterThanOrEqual(0);
@@ -398,7 +398,7 @@ suite.define(() => {
     await page.goto(suite.server.baseUrl + "chat");
     await gateway.waitForRequest("sessions.messages.subscribe");
     const trigger = exactButton(page, "Open image before.png");
-    const lightbox = page.locator("o-image-lightbox");
+    const lightbox = page.locator("aurotrone-image-lightbox");
     const image = lightbox.locator(".image");
     const protocol = await page.context().newCDPSession(page);
     for (const reloaded of [false, true]) {
@@ -471,7 +471,7 @@ suite.define(() => {
     });
     await page.goto(`${suite.server.baseUrl}chat`);
     await gateway.waitForRequest("sessions.messages.subscribe");
-    const lightbox = page.locator("o-image-lightbox");
+    const lightbox = page.locator("aurotrone-image-lightbox");
     const counter = lightbox.locator(".gallery-counter");
     const shown = lightbox.locator(".image");
     const titles = [
@@ -510,7 +510,7 @@ suite.define(() => {
   it("navigates the loaded thread and restores the original tile focus", async () => {
     const page = await newPage();
     await installImageGalleries(page);
-    const lightbox = page.locator("o-image-lightbox");
+    const lightbox = page.locator("aurotrone-image-lightbox");
     const counter = lightbox.locator(".gallery-counter");
     const previous = exactButton(lightbox, "Previous image");
     const next = exactButton(lightbox, "Next image");
@@ -533,7 +533,7 @@ suite.define(() => {
       expect(await previous.isDisabled()).toBe(true);
       await page.keyboard.press("ArrowLeft");
       expect((await counter.textContent())?.trim()).toBe("1 / 8");
-      await lightbox.locator("o-modal-dialog > dialog").evaluate(finishElementAnimations);
+      await lightbox.locator("aurotrone-modal-dialog > dialog").evaluate(finishElementAnimations);
       for (let index = 2; index <= 8; index++) {
         await next.click();
         await counterValue(counter).toBe(`${index} / 8`);
@@ -557,12 +557,12 @@ suite.define(() => {
     });
     await installImageGalleries(page);
     await exactButton(page, "Open image Gallery 5 image 2").click();
-    const lightbox = page.locator("o-image-lightbox");
+    const lightbox = page.locator("aurotrone-image-lightbox");
     const counter = lightbox.locator(".gallery-counter");
     const image = lightbox.locator(".image");
     await counterValue(counter).toBe("5 / 8");
     await expect.poll(() => exactButton(lightbox, "Zoom in").isEnabled()).toBe(true);
-    await lightbox.locator("o-modal-dialog > dialog").evaluate(finishElementAnimations);
+    await lightbox.locator("aurotrone-modal-dialog > dialog").evaluate(finishElementAnimations);
     const touch = await page.context().newCDPSession(page);
     const readSlideOffset = () =>
       lightbox

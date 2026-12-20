@@ -4,7 +4,7 @@ import { findBundledChannelCatalogMetadata } from "../../channels/bundled-channe
 import { getBundledChannelPlugin } from "../../channels/plugins/bundled.js";
 import { getChannelPlugin } from "../../channels/plugins/index.js";
 import { normalizeAnyChannelId } from "../../channels/registry.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginPackageChannelDoctorCapabilities } from "../../plugins/manifest.js";
 
 type OptionalDoctorFields =
@@ -71,7 +71,7 @@ type DoctorChannelAccountIds = {
 
 export async function resolveDoctorChannelAccountIds(
   channelName: string,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   configuredAccountIds: string[],
 ): Promise<DoctorChannelAccountIds | undefined> {
   const channelId = normalizeAnyChannelId(channelName);

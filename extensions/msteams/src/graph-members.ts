@@ -1,4 +1,4 @@
-import type { OConfig } from "../runtime-api.js";
+import type { AurotroneConfig } from "../runtime-api.js";
 import { resolveConversationPath, resolveGraphConversationId } from "./graph-messages.js";
 import { fetchAllGraphPages, fetchGraphJson, resolveGraphToken } from "./graph.js";
 
@@ -21,7 +21,7 @@ function normalizeUserId(value?: string | null): string {
 }
 
 export async function getMemberInfoMSTeams(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   to: string;
   userId: string;

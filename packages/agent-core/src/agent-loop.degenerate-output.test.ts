@@ -220,7 +220,7 @@ describe("whitespace-only text and reasoning through Chat Completions", () => {
         expect(messages.at(-1)).toMatchObject({
           role: "assistant",
           stopReason: "error",
-          errorCode: "o_repetitive_output",
+          errorCode: "aurotrone_repetitive_output",
           content: [{ type: "text", text: "[Repetitive output stopped]" }],
         });
       },

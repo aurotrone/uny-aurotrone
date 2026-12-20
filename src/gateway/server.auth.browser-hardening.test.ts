@@ -128,7 +128,7 @@ async function createSignedBrowserDevice(
     scopes: ["operator.admin"],
     clientId: client.id,
     clientMode: client.mode,
-    identityPath: makeIdentityPath(`o-${identityName}-device-${randomUUID()}.sqlite`),
+    identityPath: makeIdentityPath(`aurotrone-${identityName}-device-${randomUUID()}.sqlite`),
     nonce: nonce ?? "",
   });
 }

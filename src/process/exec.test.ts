@@ -336,7 +336,7 @@ describe("runCommandWithTimeout", () => {
     await execSpawn.withCommandProcessScope(
       async () => {
         const error = await runCommandWithTimeout(
-          [`o-missing-${process.pid}-${Date.now()}`, "--token", privateArg],
+          [`aurotrone-missing-${process.pid}-${Date.now()}`, "--token", privateArg],
           { timeoutMs: 3_000 },
         ).catch((caught: unknown) => caught);
 
@@ -454,7 +454,7 @@ describe("runCommandBuffered", () => {
     "drains descendants on failure or the post-success timeout (exit $exitCode, escaped=$escaped)",
     { timeout: 5_000 },
     async ({ exitCode, escaped, timeoutMs }, { signal }) =>
-      withTempDir("o-exec-descendant-", async (dir) => {
+      withTempDir("aurotrone-exec-descendant-", async (dir) => {
         const bounded = <T>(work: PromiseLike<T>) => withinTest(work, signal);
         const pidPath = path.join(dir, "descendant.pid");
         const termPath = path.join(dir, "sigterm");
@@ -602,7 +602,7 @@ describe("runCommandBuffered", () => {
   it("keeps argv values out of buffered transport errors", async () => {
     const privateArg = "private-buffered-argument";
     const result = await runCommandBuffered(
-      [`o-missing-${process.pid}-${Date.now()}`, privateArg],
+      [`aurotrone-missing-${process.pid}-${Date.now()}`, privateArg],
       { timeoutMs: 3_000 },
     );
 
@@ -626,7 +626,7 @@ describe("runExec", () => {
   });
 
   it("supports an inherited file descriptor as stdin", async () => {
-    await withTempDir("o-exec-stdin-", async (dir) => {
+    await withTempDir("aurotrone-exec-stdin-", async (dir) => {
       const file = path.join(dir, "stdin.txt");
       const input = "inherited input\n";
       await fs.writeFile(file, input);

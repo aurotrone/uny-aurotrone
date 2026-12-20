@@ -1,7 +1,7 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.gateway.GatewayMethod
-import ai.o.app.gateway.GatewaySession
+import ai.aurotrone.app.gateway.GatewayMethod
+import ai.aurotrone.app.gateway.GatewaySession
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test

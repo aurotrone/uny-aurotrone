@@ -1,10 +1,10 @@
-import { expectPairingReplyText } from "o/plugin-sdk/channel-test-helpers";
+import { expectPairingReplyText } from "aurotrone/plugin-sdk/channel-test-helpers";
 import {
   PlatformMessageNotDispatchedError,
   toErrorObject as toLintErrorObject,
-} from "o/plugin-sdk/error-runtime";
-import type { GetReplyOptions } from "o/plugin-sdk/reply-runtime";
-import { createNonExitingRuntime, waitForAbortSignal } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/error-runtime";
+import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
+import { createNonExitingRuntime, waitForAbortSignal } from "aurotrone/plugin-sdk/runtime-env";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SignalDaemonHandle } from "./daemon.js";
 import {

@@ -68,7 +68,7 @@ async function stagePackage(argv: string[], version = "2.0.0") {
 }
 
 describe("runGlobalPackageUpdateSteps", () => {
-  const tempRoot = createSuiteTempRootTracker({ prefix: "o-steps-" });
+  const tempRoot = createSuiteTempRootTracker({ prefix: "aurotrone-steps-" });
   let base: string;
   beforeEach(async () => {
     base = await tempRoot.setup();
@@ -95,10 +95,10 @@ describe("runGlobalPackageUpdateSteps", () => {
       const stagedRoot = path.join(stagePrefix, "lib", "node_modules", "aurotrone");
       await writePackageRoot(stagedRoot, "2.0.0");
       await addHardlinkedPackageFile(stagedRoot, path.join(base, "cache", "staged"));
-      expect(argv).toContain("o@v2.0.0");
+      expect(argv).toContain("aurotrone@v2.0.0");
       await fs.mkdir(path.join(stagePrefix, "bin"), { recursive: true });
       await fs.symlink(
-        "../lib/node_modules/o/dist/index.js",
+        "../lib/node_modules/aurotrone/dist/index.js",
         path.join(stagePrefix, "bin", "aurotrone"),
       );
       return packageUpdateStepResult({ name, argv, cwd });
@@ -109,7 +109,7 @@ describe("runGlobalPackageUpdateSteps", () => {
         ...createNpmTarget(managedRoot),
         directNodeModulesRoot: true,
       },
-      installSpec: "o@v2.0.0",
+      installSpec: "aurotrone@v2.0.0",
       packageName: "aurotrone",
       packageRoot,
       runCommand: createRootRunner(path.join(base, "shell", "lib", "node_modules")),
@@ -132,8 +132,8 @@ describe("runGlobalPackageUpdateSteps", () => {
   });
 
   it.each([
-    { sourceSpec: "O@github:o/o#main", overflow: true },
-    { sourceSpec: "o@https://github.com/aurotrone/aurotrone#main", overflow: false },
+    { sourceSpec: "Aurotrone@github:aurotrone/aurotrone#main", overflow: true },
+    { sourceSpec: "aurotrone@https://github.com/aurotrone/aurotrone#main", overflow: false },
   ])(
     "packs $sourceSpec without an implicit deadline (overflow=$overflow)",
     async ({ sourceSpec, overflow }) => {
@@ -158,7 +158,7 @@ describe("runGlobalPackageUpdateSteps", () => {
             "--json",
             "--loglevel=error",
           ]);
-          tarball = path.join(packDir, "o-2.0.0.tgz");
+          tarball = path.join(packDir, "aurotrone-2.0.0.tgz");
           await fs.writeFile(tarball, "packed\n", "utf8");
         } else {
           if (name !== "package-install" || !tarball) {
@@ -212,7 +212,7 @@ describe("runGlobalPackageUpdateSteps", () => {
     });
     await expect(
       runGlobalPackageUpdateSteps({
-        ...createNpmUpdateOptions(globalRoot, "o@github:o/o#main"),
+        ...createNpmUpdateOptions(globalRoot, "aurotrone@github:aurotrone/aurotrone#main"),
         runStep: async () => {
           throw interruption;
         },
@@ -230,7 +230,7 @@ describe("runGlobalPackageUpdateSteps", () => {
       let packDir: string | undefined;
       try {
         const update = runGlobalPackageUpdateSteps({
-          ...createNpmUpdateOptions(globalRoot, "o@github:o/o#main"),
+          ...createNpmUpdateOptions(globalRoot, "aurotrone@github:aurotrone/aurotrone#main"),
           runStep: async ({ argv }) => {
             packDir = argv[argv.indexOf("--pack-destination") + 1];
             throw failure;
@@ -314,7 +314,7 @@ describe("runGlobalPackageUpdateSteps", () => {
         const targetPath = String(target);
         if (
           path.basename(targetPath) === "native.node" &&
-          path.basename(path.dirname(targetPath)).startsWith(".o.package-backup-")
+          path.basename(path.dirname(targetPath)).startsWith(".aurotrone.package-backup-")
         ) {
           removalAttempts += 1;
           throw Object.assign(new Error("EPERM: operation not permitted, unlink native.node"), {
@@ -345,7 +345,7 @@ describe("runGlobalPackageUpdateSteps", () => {
         );
         const delayedCleanupDirs = (await fs.readdir(globalRoot)).filter((entry) =>
           entry.startsWith(
-            cleanupMode === "manual" ? ".o.package-backup-" : ".aurotrone-package-backup-",
+            cleanupMode === "manual" ? ".aurotrone.package-backup-" : ".aurotrone-package-backup-",
           ),
         );
         expect(delayedCleanupDirs).toHaveLength(1);
@@ -438,8 +438,8 @@ describe("runGlobalPackageUpdateSteps", () => {
     async (failure) => {
       const { prefix, globalRoot, packageRoot } = await npmPackage(base);
       const targetShim = path.join(prefix, "bin", "aurotrone");
-      const oldLink = "../lib/node_modules/o/dist/legacy.js";
-      const newLink = "../lib/node_modules/o/dist/index.js";
+      const oldLink = "../lib/node_modules/aurotrone/dist/legacy.js";
+      const newLink = "../lib/node_modules/aurotrone/dist/index.js";
       await fs.mkdir(path.dirname(targetShim), { recursive: true });
       if (failure === "symlink copy") {
         await fs.writeFile(path.join(packageRoot, "dist", "legacy.js"), "old shim\n");
@@ -484,7 +484,7 @@ describe("runGlobalPackageUpdateSteps", () => {
         if (
           failure === "package restore" &&
           String(to) === packageRoot &&
-          path.basename(String(from)).startsWith(".o.package-backup-")
+          path.basename(String(from)).startsWith(".aurotrone.package-backup-")
         ) {
           refusedPackageRestores.push([String(from), String(to)]);
           throw createFsError("EACCES", "package restoration failed");
@@ -625,7 +625,7 @@ it.each([
           ? createNpmTarget(globalRoot)
           : { manager, command: manager, globalRoot, packageRoot },
       packageName: "aurotrone",
-      installSpec: "o@2.0.0",
+      installSpec: "aurotrone@2.0.0",
       timeoutMs: 1000,
       env: {
         BUN_INSTALL_GLOBAL_DIR: path.dirname(globalRoot),

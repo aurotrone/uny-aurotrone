@@ -85,7 +85,7 @@ export async function withShimFixture<T>(
   }) => T,
 ) {
   const fixtureParent = process.platform === "win32" ? tmpdir() : path.dirname(tmpdir());
-  const fixtureRoot = realpathSync(mkdtempSync(path.join(fixtureParent, "o-tsx-cli-shim-")));
+  const fixtureRoot = realpathSync(mkdtempSync(path.join(fixtureParent, "aurotrone-tsx-cli-shim-")));
   const checkoutRoot = path.join(fixtureRoot, "checkout");
   const wrapperPath = path.join(checkoutRoot, wrapper);
   const implementationPath = wrapperPath.replace(

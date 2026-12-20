@@ -1,6 +1,6 @@
 import Foundation
-import OKit
-import ONativeState
+import AurotroneKit
+import AurotroneNativeState
 import Testing
 @testable import Aurotrone
 
@@ -49,7 +49,7 @@ struct ExecApprovalsStoreRefactorTests {
     @Test func `local socket credentials expand tilde without changing stored material`() async throws {
         let root = try makeTempDirForTests()
         defer { try? FileManager.default.removeItem(at: root) }
-        let owner = try OClientCredentialStore(rootURL: root)
+        let owner = try AurotroneClientCredentialStore(rootURL: root)
         _ = try owner.createSocketCredentials(.init(
             path: "~/custom/exec-approvals.sock", token: "test-token", updatedAtMs: 1))
         owner.close()

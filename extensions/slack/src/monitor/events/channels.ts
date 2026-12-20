@@ -1,12 +1,12 @@
 import type { AllMiddlewareArgs, SlackEventMiddlewareArgs } from "@slack/bolt";
-import { resolveChannelConfigWrites } from "o/plugin-sdk/channel-config-writes";
+import { resolveChannelConfigWrites } from "aurotrone/plugin-sdk/channel-config-writes";
 import {
   mutateConfigFile,
   readConfigFileSnapshotForWrite,
-} from "o/plugin-sdk/config-mutation";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { danger, warn } from "o/plugin-sdk/runtime-env";
-import { enqueueRoutedSystemEvent } from "o/plugin-sdk/system-event-runtime";
+} from "aurotrone/plugin-sdk/config-mutation";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { danger, warn } from "aurotrone/plugin-sdk/runtime-env";
+import { enqueueRoutedSystemEvent } from "aurotrone/plugin-sdk/system-event-runtime";
 import { migrateSlackChannelConfig } from "../../channel-migration.js";
 import { resolveSlackChannelLabel } from "../channel-config.js";
 import type { SlackMonitorContext } from "../context.js";

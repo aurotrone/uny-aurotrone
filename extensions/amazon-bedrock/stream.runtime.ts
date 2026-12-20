@@ -18,8 +18,8 @@ import {
   ToolResultStatus,
 } from "@aws-sdk/client-bedrock-runtime";
 import type { DocumentType } from "@smithy/types";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
 import {
   adjustMaxTokensForThinking,
   AssistantMessageEventStream,
@@ -42,8 +42,8 @@ import {
   type Tool,
   type ToolCall,
   type ToolResultMessage,
-} from "o/plugin-sdk/llm";
-import { canonicalizeBase64 } from "o/plugin-sdk/media-runtime";
+} from "aurotrone/plugin-sdk/llm";
+import { canonicalizeBase64 } from "aurotrone/plugin-sdk/media-runtime";
 import {
   bindsClaudeThinkingPrefix,
   resolveClaudeFable5ModelIdentity,
@@ -54,14 +54,14 @@ import {
   supportsClaudeAdaptiveThinking,
   supportsClaudeNativeXhighEffort,
   usesClaude5RequestContract,
-} from "o/plugin-sdk/provider-model-shared";
-import type { ConverseProxyTransportFactory } from "o/plugin-sdk/provider-stream-family";
+} from "aurotrone/plugin-sdk/provider-model-shared";
+import type { ConverseProxyTransportFactory } from "aurotrone/plugin-sdk/provider-stream-family";
 import {
   applyAnthropicRefusal,
   applyAnthropicThinkingBindingControls,
   createDeferredEventBuffer,
   notifyLlmRequestActivity,
-} from "o/plugin-sdk/provider-stream-shared";
+} from "aurotrone/plugin-sdk/provider-stream-shared";
 import {
   applyProviderPayloadHook,
   buildAssistantMessage,
@@ -72,8 +72,8 @@ import {
   finalizeTerminalToolCallArguments,
   notifyProviderHttpMetadata,
   sortPromptCacheToolsByName,
-} from "o/plugin-sdk/provider-transport-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/provider-transport-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { createBedrockStreamClient, getConfiguredBedrockRegion } from "./bedrock-client.js";
 import { formatBedrockError, readBedrockRejectedEarlierItem } from "./bedrock-error.js";
 import {

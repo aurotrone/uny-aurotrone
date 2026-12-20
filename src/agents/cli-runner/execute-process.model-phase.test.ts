@@ -31,7 +31,7 @@ vi.mock("../../tts/tts-settings.js", async (importOriginal) => ({
 }));
 
 const runPreparedCliAgent = wrapPreparedCliRunWithTestAdmission(runPreparedCliAgentCore);
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-cli-model-phase-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-cli-model-phase-");
 let sessionFileEnvSnapshot: ReturnType<typeof captureEnv> | undefined;
 
 afterAll(() => {

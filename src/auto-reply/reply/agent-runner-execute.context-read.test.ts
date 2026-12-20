@@ -12,7 +12,7 @@ import type { InternalSessionEntry } from "../../config/sessions/types.js";
 import { runBeforeAgentReplyForTurn } from "../../plugins/before-agent-reply.js";
 import { withSessionTurn } from "../../sessions/session-controller.admission.js";
 import { createUserTurnTranscriptRecorder } from "../../sessions/user-turn-transcript.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { executePreparedReplyAgentRun } from "./agent-runner-execute.js";
 import { executeAgentTurn } from "./agent-runner-execution.js";
 import { createTestFollowupRun } from "./agent-runner.test-fixtures.js";
@@ -36,14 +36,14 @@ vi.mock("./agent-runner-result.js", () => ({ finalizeReplyAgentRun: async () => 
 vi.mock("../../plugins/hook-runner-global.js", () => ({ getGlobalHookRunner: () => undefined }));
 
 it("keeps a cron context prefix readable while an inbound turn waits for actor admission", async () => {
-  await withOTestState({ label: "cron-inbound-context-read" }, async (state) => {
+  await withAurotroneTestState({ label: "cron-inbound-context-read" }, async (state) => {
     setRuntimeConfigSnapshot({});
     onTestFinished(() => clearRuntimeConfigSnapshot());
     const target = {
       agentId: "main",
       sessionId: "cron-session",
       sessionKey: "agent:main:main",
-      storePath: path.join(state.agentDir("main"), "o-agent.sqlite"),
+      storePath: path.join(state.agentDir("main"), "aurotrone-agent.sqlite"),
     };
     let entry: InternalSessionEntry = { sessionId: target.sessionId, updatedAt: 1 };
     const sourceTurnId = "channel-user:v1:synthetic-dm";

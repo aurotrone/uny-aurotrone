@@ -7,7 +7,7 @@ import type {
   ChannelOutboundAdapter,
   ChannelPlugin,
 } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
   createChannelTestPluginBase,
@@ -21,7 +21,7 @@ const runFixtureMessageAction: RunMessageAction = async (...args) =>
 
 export const workspaceConfig = {
   channels: { workspace: { botToken: "workspace-test", appToken: "workspace-app-test" } },
-} as OConfig;
+} as AurotroneConfig;
 
 export const directOutbound: ChannelOutboundAdapter = {
   deliveryMode: "direct",
@@ -130,7 +130,7 @@ export const runDryAction = ({
   toolContext,
   ...options
 }: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   action: ChannelMessageActionName;
   actionParams: Record<string, unknown>;
   toolContext?: Record<string, unknown>;
@@ -168,7 +168,7 @@ function hasChannelBotToken(channelConfig: unknown): boolean {
 
 function createConfiguredTestPlugin(params: {
   id: string;
-  isConfigured: (cfg: OConfig) => boolean;
+  isConfigured: (cfg: AurotroneConfig) => boolean;
   normalizeTarget?: (raw: string) => string | undefined;
   resolveTarget: (input: string) => ResolvedTestTarget | null;
 }): ChannelPlugin {
@@ -291,7 +291,7 @@ function runCurrentConversationAction(
     ...(currentMessageId !== undefined ? { currentMessageId } : {}),
   };
   return runFixtureMessageAction({
-    cfg: { channels: { testchat: { enabled: true } } } as OConfig,
+    cfg: { channels: { testchat: { enabled: true } } } as AurotroneConfig,
     action,
     params: { channel: "testchat", ...params },
     toolContext,

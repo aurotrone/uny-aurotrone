@@ -31,7 +31,7 @@ import {
 } from "./plugin-npm-publication-readback.test-support.js";
 
 const producer = {
-  repository: "o/o",
+  repository: "aurotrone/aurotrone",
   runId: 101,
   runAttempt: 2,
   workflowPath: ".github/workflows/plugin-npm-release.yml",
@@ -319,11 +319,11 @@ async function packedPluginFixture() {
   const entry = plugin("demo");
   const source = sourcePackage(root, entry);
   const evidence = join(root, "evidence");
-  const tarballName = "o-demo.tgz";
+  const tarballName = "aurotrone-demo.tgz";
   const tarballPath = join(evidence, tarballName);
   await packNpmFixture(join(root, "archive"), tarballPath, {
     "package.json": source.bytes,
-    "o.plugin.json": JSON.stringify({ id: "demo" }),
+    "aurotrone.plugin.json": JSON.stringify({ id: "demo" }),
     "README.md": "Prepared plugin package.\n",
     "dist/index.js": "export default {};\n",
   });
@@ -362,7 +362,7 @@ it("loads and consumes the original Q bytes using authenticated Q expectations a
     publicationReason: "Stable npm registry preflight selected npm-oidc.",
     publisherPolicy: {
       policyId: "plugin-npm-release-workflow",
-      schema: "o.plugin-npm-publisher-policy/v1",
+      schema: "aurotrone.plugin-npm-publisher-policy/v1",
       sha256: input.publisherPolicySha256,
     },
   });
@@ -594,7 +594,7 @@ it("consumes the original qualified package in another run without a source inst
     publicationReason: "Stable npm registry preflight selected npm-oidc.",
     publisherPolicy: {
       policyId: "plugin-npm-release-workflow",
-      schema: "o.plugin-npm-publisher-policy/v1",
+      schema: "aurotrone.plugin-npm-publisher-policy/v1",
       sha256: policySha,
     },
   });

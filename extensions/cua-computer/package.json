@@ -60,7 +60,7 @@
     },
     "build": {
       "bundledDist": true,
-      "oVersion": "2026.12.15"
+      "aurotroneVersion": "2026.12.15"
     },
     "release": {
       "publishToAuroHub": true,

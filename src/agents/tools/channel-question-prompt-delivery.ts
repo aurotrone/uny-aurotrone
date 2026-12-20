@@ -2,7 +2,7 @@ import {
   durableMessageBatchMayHaveReachedRecipient,
   sendDurableMessageBatchCore,
 } from "../../channels/message/runtime.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   isDeliverableMessageChannel,
   normalizeMessageChannel,
@@ -10,7 +10,7 @@ import {
 import type { QuestionPromptDelivery } from "./question-prompt-send.js";
 
 export function createChannelQuestionPromptDelivery(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel?: string | null;
   to?: string | number | null;
   accountId?: string;

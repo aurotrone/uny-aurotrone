@@ -19,8 +19,8 @@ type ApnsRelayConfigResolutionOptions = {
   registrationRelayOrigin?: string;
 };
 
-const DEFAULT_APNS_RELAY_BASE_URL = "https://ios-push-relay.o.ai";
-const DEFAULT_APNS_SANDBOX_RELAY_BASE_URL = "https://ios-push-relay-sandbox.o.ai";
+const DEFAULT_APNS_RELAY_BASE_URL = "https://ios-push-relay.aurotrone.ai";
+const DEFAULT_APNS_SANDBOX_RELAY_BASE_URL = "https://ios-push-relay-sandbox.aurotrone.ai";
 const DEFAULT_APNS_RELAY_TIMEOUT_MS = 10_000;
 function normalizeTimeoutMs(value: string | number | undefined): number {
   const parsed = typeof value === "number" ? value : parseStrictPositiveInteger(value);

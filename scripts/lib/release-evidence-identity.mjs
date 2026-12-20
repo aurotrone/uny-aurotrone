@@ -116,7 +116,7 @@ export function retainedPublicationArtifactSource(manifest) {
 
   const recovery = manifest?.receiptRecovery;
   if (
-    recovery?.schema === "o.full-release-receipt-recovery/v1" &&
+    recovery?.schema === "aurotrone.full-release-receipt-recovery/v1" &&
     recovery.candidateBinding?.request?.targetSha === manifest.targetSha &&
     /^[a-f0-9]{40}$/u.test(recovery.candidateBinding?.request?.toolingSha ?? "") &&
     manifest.sourceAdmission?.candidateSha === manifest.targetSha &&

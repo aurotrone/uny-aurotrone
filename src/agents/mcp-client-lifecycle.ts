@@ -4,10 +4,10 @@ import { logWarn } from "../logger.js";
 import { settlesWithin } from "../shared/settle-within.js";
 import {
   McpSseSessionExpiredError,
-  OSSEClientTransport,
-  OStreamableHTTPClientTransport,
+  AurotroneSSEClientTransport,
+  AurotroneStreamableHTTPClientTransport,
 } from "./mcp-http-transport.js";
-import { OStdioClientTransport } from "./mcp-stdio-transport.js";
+import { AurotroneStdioClientTransport } from "./mcp-stdio-transport.js";
 import { recordAgentCleanupFailure } from "./run-cleanup-timeout.js";
 
 type LifecycleSession = {
@@ -26,13 +26,13 @@ export function isMcpHttpSessionExpired(
 ): boolean {
   if (session.transportType === "sse") {
     return (
-      session.transport instanceof OSSEClientTransport &&
+      session.transport instanceof AurotroneSSEClientTransport &&
       error instanceof McpSseSessionExpiredError
     );
   }
   return (
     session.transportType === "streamable-http" &&
-    session.transport instanceof OStreamableHTTPClientTransport &&
+    session.transport instanceof AurotroneStreamableHTTPClientTransport &&
     session.transport.sessionId !== undefined &&
     error instanceof SdkHttpError &&
     (error.status === 404 ||
@@ -82,9 +82,9 @@ export async function connectMcpClient(params: {
           client: params.client,
           transport: params.transport,
           transportType:
-            params.transport instanceof OStdioClientTransport
+            params.transport instanceof AurotroneStdioClientTransport
               ? "stdio"
-              : params.transport instanceof OStreamableHTTPClientTransport
+              : params.transport instanceof AurotroneStreamableHTTPClientTransport
                 ? "streamable-http"
                 : "sse",
         },
@@ -181,7 +181,7 @@ export async function disposeMcpClient(
     }
     const { transport } = session;
     const closeTransport =
-      session.transportType === "stdio" && transport instanceof OStdioClientTransport
+      session.transportType === "stdio" && transport instanceof AurotroneStdioClientTransport
         ? () => transport.forceClose()
         : () => transport.close();
     const forced = await settlesWithin(

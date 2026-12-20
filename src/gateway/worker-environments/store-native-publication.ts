@@ -2,7 +2,7 @@ import type { EngineConnection } from "../../infra/sql-connection.js";
 import { stageSqliteTransactionState } from "../../infra/sqlite-post-commit.js";
 import type { DatabasePathIdentity } from "../../infra/sqlite-worker-identity.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { requireOStateDatabaseIdentity } from "../../state/o-state-db-cache.js";
+import { requireAurotroneStateDatabaseIdentity } from "../../state/aurotrone-state-db-cache.js";
 import {
   workerEnvironmentProjections,
   type WorkerEnvironmentNativePatch,
@@ -29,7 +29,7 @@ export function publishWorkerEnvironmentNativeMutation(
   patch: WorkerEnvironmentNativePatch,
 ): void {
   const publish = reserveWorkerEnvironmentNativePublication(
-    requireOStateDatabaseIdentity({ db }),
+    requireAurotroneStateDatabaseIdentity({ db }),
   );
   if (!publish) {
     return;

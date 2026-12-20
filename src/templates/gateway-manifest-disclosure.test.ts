@@ -34,7 +34,7 @@ describe("Template manifest disclosure", () => {
   it.each(["@maker/workspace-agent", "workspace-agent", "@aurotrone/workspace-agent"])(
     "includes the verified %s manifest in the real Add plan projection",
     async (name) => {
-      vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-template-disclosure-"));
+      vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-template-disclosure-"));
       const source = await verifiedSource(name);
       const config = { agents: { entries: {} } };
       const plan = await buildGatewayTemplateAddPlan(source, { config, sourceMcpServers: {} });

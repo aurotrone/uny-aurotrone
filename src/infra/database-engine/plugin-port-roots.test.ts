@@ -20,7 +20,7 @@ function plugin(
     origin: "bundled",
     rootDir: "/synthetic/plugin",
     source: "/synthetic/plugin/index.ts",
-    manifestPath: "/synthetic/plugin/o.plugin.json",
+    manifestPath: "/synthetic/plugin/aurotrone.plugin.json",
   };
 }
 

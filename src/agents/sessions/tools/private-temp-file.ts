@@ -18,7 +18,7 @@ function resolveSpillDir(owner: SpillOwner, parent?: string): string {
     .digest("hex")
     .slice(0, 32);
   const user = typeof process.getuid === "function" ? `-${process.getuid()}` : "";
-  return join(parent ?? join(tmpdir(), `o-tool-output${user}`), id);
+  return join(parent ?? join(tmpdir(), `aurotrone-tool-output${user}`), id);
 }
 
 async function assertPrivateDir(path: string): Promise<void> {

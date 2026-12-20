@@ -23,10 +23,10 @@ import { createDiagnosticLogRecordCapture } from "../logging/test-helpers/diagno
 import { createDeferredCore } from "../shared/deferred.js";
 import { createAgentDatabaseStartupObservation } from "../state/agent-database-startup-observation.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as gatewayDispatch from "./server-in-process-dispatch.js";
 import { createContext } from "./server-plugin-in-process-dispatch.test-support.js";
 import { persistGatewaySessionLifecycleEvent } from "./session-lifecycle-state.js";
@@ -55,7 +55,7 @@ function markFinished(target: { agentId: string; sessionKey: string; sessionId: 
 }
 
 it("settles finished markers in bulk without taking a per-session replacement snapshot", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot(cfg);
     const targets = Array.from({ length: 12 }, (_, index) => ({
       agentId: "main",
@@ -80,7 +80,7 @@ it("settles finished markers in bulk without taking a per-session replacement sn
   }));
 
 it("keeps committed decisions when restart recovery stops between settlement pages", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot(cfg);
     const targets = Array.from({ length: 70 }, (_, index) => ({
       agentId: "main",
@@ -176,7 +176,7 @@ it("keeps committed decisions when restart recovery stops between settlement pag
   }));
 
 it("rechecks changed lifecycle facts on the normal path after discovery", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot(cfg);
     const target = { agentId: "main", sessionKey: "agent:main:changed", sessionId: "changed" };
     markFinished(target);
@@ -208,7 +208,7 @@ it("rechecks changed lifecycle facts on the normal path after discovery", () =>
   }));
 
 it("settles unchanged rows when a run finishes after the replacement snapshot", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot(cfg);
     const changed = { agentId: "main", sessionKey: "agent:main:changing", sessionId: "changing" };
     const stable = { agentId: "main", sessionKey: "agent:main:finished", sessionId: "finished" };
@@ -224,7 +224,7 @@ it("settles unchanged rows when a run finishes after the replacement snapshot", 
           ...params,
           update(current) {
             const replacements = params.update(current);
-            runOAgentWriteTransaction(
+            runAurotroneAgentWriteTransaction(
               ({ db }) => {
                 db.prepare(
                   "UPDATE session_nodes SET entry_json = json_patch(entry_json, ?) WHERE session_key = ?",
@@ -329,7 +329,7 @@ async function crashSession(
   expect(queued).toBeDefined();
   queued!.finish("interrupted", "failed");
   await queued!.settled?.();
-  openOAgentDatabase({ agentId: "main" })
+  openAurotroneAgentDatabase({ agentId: "main" })
     .db.prepare(
       "UPDATE session_pending_inputs SET state = 'queued', lifecycle_generation = 'previous-process' WHERE input_id = ?",
     )
@@ -362,7 +362,7 @@ it.for([
 ] as const)(
   "recovers a $run crash interrupted under scope $written only at startup scope $startup",
   ({ run, written, startup, resumes }) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot(cfg);
       const name = `crash-${run}-${written ?? "none"}-${startup ?? "none"}`;
       const { target, inputId } = await crashSession(name, run, written);
@@ -399,7 +399,7 @@ it.for([
 );
 
 it("keeps a recovered crash marker in scope across a second restart", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot(cfg);
     const { target } = await crashSession("crash-twice", "chat", "token-a");
     const { admission, dispatch } = observeAdmission();
@@ -434,7 +434,7 @@ it("keeps a recovered crash marker in scope across a second restart", () =>
 it.for(["archived", "done", "killed", "failed", "unset", "child-wake"] as const)(
   "handles a cold %s restart twice without restoring the transcript",
   (kind) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       setRuntimeConfigSnapshot(cfg);
       const target = { agentId: "main", sessionKey: "agent:main:cold-restart" };
       const sessionId = "cold-restart";
@@ -467,7 +467,7 @@ it.for(["archived", "done", "killed", "failed", "unset", "child-wake"] as const)
           : kind === "archived"
             ? { resumeAfterRestart: {} }
             : { mainRestartRecovery: { cycleId: "old-cycle" } };
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         (database) => {
           const { db } = database;
           if (marker) {
@@ -533,7 +533,7 @@ it.for(["archived", "done", "killed", "failed", "unset", "child-wake"] as const)
         }
         expect(warn).not.toHaveBeenCalled();
         expect(
-          openOAgentDatabase({ agentId: "main" })
+          openAurotroneAgentDatabase({ agentId: "main" })
             .db.prepare(
               "SELECT archive_name FROM session_transcript_cold_archives WHERE session_id = ?",
             )

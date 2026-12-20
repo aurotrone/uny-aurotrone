@@ -44,7 +44,7 @@ describe("resolveAmbientNodeProxyAgent", () => {
   });
 
   function writeTempCa(contents: string): string {
-    const dir = mkdtempSync(path.join(os.tmpdir(), "o-extension-shared-proxy-ca-"));
+    const dir = mkdtempSync(path.join(os.tmpdir(), "aurotrone-extension-shared-proxy-ca-"));
     tempDirs.push(dir);
     const caFile = path.join(dir, "proxy-ca.pem");
     writeFileSync(caFile, contents, "utf8");

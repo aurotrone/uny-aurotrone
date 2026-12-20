@@ -8,10 +8,10 @@ import { normalizeAgentId } from "../routing/session-key.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { readTemplateSecondaryReferenceTables } from "../templates/provenance-secondary-references.js";
 import type { AgentDeletionJournalAuthority } from "./agent-deletion-journal.types.js";
-import type { OStateDatabase } from "./o-state-db-contract.js";
-import { ensureAgentDeletionJournalPhaseSchema } from "./o-state-db-schema-additive.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import type { DB } from "./o-state-db.generated.js";
+import type { AurotroneStateDatabase } from "./aurotrone-state-db-contract.js";
+import { ensureAgentDeletionJournalPhaseSchema } from "./aurotrone-state-db-schema-additive.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 
 export function readAgentDeletionJournalAuthorityInDatabase(
   database: EngineConnection,
@@ -42,7 +42,7 @@ export function readAgentDeletionJournalAuthorityInDatabase(
 }
 
 export function hasTemplateDeletionOwnership(
-  database: Pick<OStateDatabase, "db">,
+  database: Pick<AurotroneStateDatabase, "db">,
   agentId: string,
 ): boolean {
   const db = getNodeSqliteKysely<DB>(database.db);
@@ -59,7 +59,7 @@ export function hasTemplateDeletionOwnership(
 }
 
 export function retireAgentDeletionJournalInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   agentId: string,
   operationId: string,
 ): boolean {

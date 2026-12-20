@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { fetchHealthUrl } from "../../../docker-runtime.js";
 
 const MATRIX_QA_DEFAULT_IMAGE =

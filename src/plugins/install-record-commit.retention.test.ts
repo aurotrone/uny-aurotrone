@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
-import * as leaseStore from "../state/o-state-lease-store.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import * as leaseStore from "../state/aurotrone-state-lease-store.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { commitPluginInstallRecordsWithConfig } from "./install-record-commit.js";
 import { listRecoveredManagedNpmInstallCandidates } from "./installed-plugin-index-record-reader.js";
 import { readPersistedInstalledPluginIndexInstallRecordsAsync } from "./installed-plugin-index-records.js";
@@ -40,7 +40,7 @@ const nextConfig = { ...config, gateway: { port: 18792 } };
 
 describe("retained managed npm record commits", () => {
   it("defers native receipts until install rollback has restored its index and markers", async () => {
-    await withOTestState({ label: "native-receipt-install-rollback" }, async (state) => {
+    await withAurotroneTestState({ label: "native-receipt-install-rollback" }, async (state) => {
       await state.writeConfig(config);
       const records: Record<string, PluginInstallRecord> = {};
       for (const pluginId of ["unchanged", "removed"]) {
@@ -103,7 +103,7 @@ describe("retained managed npm record commits", () => {
   });
 
   it("does not compensate after a transient lease read failure following marker removal", async () => {
-    await withOTestState({ label: "retained-marker-read-refusal" }, async (state) => {
+    await withAurotroneTestState({ label: "retained-marker-read-refusal" }, async (state) => {
       await state.writeConfig(config);
       const { installPath, records } = managedPlugin(state.stateDir, "retained-read-refusal");
       await seedInstalledPluginIndex({}, { config, env: state.env });
@@ -123,11 +123,11 @@ describe("retained managed npm record commits", () => {
         errcode: 5,
       });
       const leaseFailure = { code: "AUROTRONE_STATE_LEASE_STORAGE_FAILED", cause: readFailure };
-      const readExpiry = leaseStore.readOStateLeaseExpiry;
+      const readExpiry = leaseStore.readAurotroneStateLeaseExpiry;
       let failNextRead = false;
       let failedReads = 0;
       const readSpy = vi
-        .spyOn(leaseStore, "readOStateLeaseExpiry")
+        .spyOn(leaseStore, "readAurotroneStateLeaseExpiry")
         .mockImplementation((...args) => {
           if (failNextRead) {
             failNextRead = false;
@@ -184,7 +184,7 @@ describe("retained managed npm record commits", () => {
   it.each([true, false])(
     "retires npm-to-local source changes unless symlinked: %s",
     async (symlink) => {
-      await withOTestState({ label: "retained-source-change" }, async (state) => {
+      await withAurotroneTestState({ label: "retained-source-change" }, async (state) => {
         const { installPath, records } = managedPlugin(state.stateDir, "retained-active");
         const activePath = state.statePath(symlink ? "active" : "extensions", "retained-active");
         fs.mkdirSync(path.dirname(activePath), { recursive: true });
@@ -220,7 +220,7 @@ describe("retained managed npm record commits", () => {
   );
 
   it("does not retire a removed npm record outside the managed npm root", async () => {
-    await withOTestState({ label: "retained-outside-root" }, async (state) => {
+    await withAurotroneTestState({ label: "retained-outside-root" }, async (state) => {
       const { installPath, records } = managedPlugin(
         state.path("outside-root"),
         "outside-retained",

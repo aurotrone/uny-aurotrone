@@ -20,7 +20,7 @@ const stores = workspaceOnly
       ["research", 512],
     ];
 for (const [agent, rows] of stores) {
-  const file = path.join(stateDir, "agents", agent, "agent", "o-agent.sqlite");
+  const file = path.join(stateDir, "agents", agent, "agent", "aurotrone-agent.sqlite");
   if (!fs.existsSync(file)) {
     throw new Error(`Initialize the agent before inflation: ${file}`);
   }

@@ -26,7 +26,7 @@
               "callFrame": {
                 "functionName": "",
                 "scriptId": "158",
-                "url": "file:///fixture/o/diagnostic-profile-measure.ts",
+                "url": "file:///fixture/aurotrone/diagnostic-profile-measure.ts",
                 "lineNumber": 0,
                 "columnNumber": 0
               },
@@ -48,7 +48,7 @@
                       "callFrame": {
                         "functionName": "",
                         "scriptId": "158",
-                        "url": "file:///fixture/o/diagnostic-profile-measure.ts",
+                        "url": "file:///fixture/aurotrone/diagnostic-profile-measure.ts",
                         "lineNumber": 268,
                         "columnNumber": 43
                       },
@@ -168,7 +168,7 @@
       }
     ]
   },
-  "packageRoot": "/fixture/o",
+  "packageRoot": "/fixture/aurotrone",
   "metadata": {
     "durationMs": 30000,
     "requestedDurationMs": 600000,

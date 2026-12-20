@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import { defaultRuntime } from "o/plugin-sdk/runtime-env";
+import { defaultRuntime } from "aurotrone/plugin-sdk/runtime-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { registerBrowserExtensionCommands } from "./browser-cli-extension.js";
 import { registerBrowserInspectCommands } from "./browser-cli-inspect.js";
@@ -10,13 +10,13 @@ import { registerBrowserCli } from "./browser-cli.js";
 vi.mock("../control-service.js", () => {
   throw new Error("Browser CLI registration must not load browser control services");
 });
-vi.mock("o/plugin-sdk/agent-harness-runtime", () => {
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", () => {
   throw new Error("Browser CLI registration must not load agent runtime");
 });
-vi.mock("o/plugin-sdk/media-understanding-runtime", () => {
+vi.mock("aurotrone/plugin-sdk/media-understanding-runtime", () => {
   throw new Error("Browser CLI registration must not load media understanding runtime");
 });
-vi.mock("o/plugin-sdk/media-runtime", () => {
+vi.mock("aurotrone/plugin-sdk/media-runtime", () => {
   throw new Error("Browser CLI registration must not load media runtime");
 });
 

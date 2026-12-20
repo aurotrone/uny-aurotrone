@@ -35,7 +35,7 @@ async function startPending(page: Page, options: Parameters<typeof installMockGa
   await page.goto(new URL(startupPath, suite.server.baseUrl).href);
   const startup = page.locator(".agent-startup-state");
   await startup.waitFor();
-  return { gateway, startup, sidebar: page.locator("o-app-sidebar") };
+  return { gateway, startup, sidebar: page.locator("aurotrone-app-sidebar") };
 }
 const catalogMethods = [...defaultControlUiFeatureMethods, "sessions.catalog.list"];
 const sidebarErrors = ".callout.danger, .sidebar-session-catalog-error";
@@ -69,7 +69,7 @@ suite.define(() => {
         try {
           await page.goto(`${suite.server.baseUrl}chat/main`, { waitUntil: "commit" });
           await boot.request;
-          const shell = page.locator("#o-boot-shell");
+          const shell = page.locator("#aurotrone-boot-shell");
           await shell.locator(".loading-skeleton__composer").waitFor();
           await capture(page, `plain-history-${hasMessages}-boot`, shell);
           expect(await shell.locator(".loading-skeleton__message:visible").count()).toBe(0);
@@ -83,7 +83,7 @@ suite.define(() => {
         expect(
           await pane
             .locator(
-              ".chat-thread .chat-conversation-loading, .chat-thread .loading-skeleton, .chat-thread o-panel-loading-skeleton",
+              ".chat-thread .chat-conversation-loading, .chat-thread .loading-skeleton, .chat-thread aurotrone-panel-loading-skeleton",
             )
             .count(),
         ).toBe(hasMessages ? 1 : 0);
@@ -214,7 +214,7 @@ suite.define(() => {
               message: diagnostic,
               details: {
                 agentId: "main",
-                paths: ["/private/state/agents/main/o-agent.sqlite"],
+                paths: ["/private/state/agents/main/aurotrone-agent.sqlite"],
                 code: "agent-database-inspection-pending",
                 reason: "Agent main has not completed startup inspection and preparation.",
                 repairHint: "Run Doctor if inspection cannot complete.",
@@ -250,7 +250,7 @@ suite.define(() => {
           await page.addInitScript(() => {
             const gateway = location.origin.replace(/^http/, "ws");
             localStorage.setItem(
-              `o.new-session.preferences.v1:${gateway}`,
+              `aurotrone.new-session.preferences.v1:${gateway}`,
               JSON.stringify({ agents: { main: { model: "openai/gpt-5.5" } } }),
             );
           });

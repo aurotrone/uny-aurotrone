@@ -6,7 +6,7 @@ import { parseControlUiPublicSessionShareUrl } from "@aurotrone/session-url-cont
 import { isCoreCanvasHostEnabled } from "../canvas/config.js";
 import { readCanvasDocumentHtmlSource } from "../canvas/documents.js";
 import { resolveGatewayPublicOrigin } from "../config/gateway-public-origin.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildBoardWidgetContentSecurityPolicy } from "./board-sandbox.js";
 import type { ControlUiPublicSessionRequestGate } from "./control-ui-public-session-admission.js";
 import {
@@ -35,7 +35,7 @@ export async function serveControlUiPublicSessionMedia(params: {
   req: IncomingMessage;
   res: ServerResponse;
   basePath: string;
-  config: OConfig;
+  config: AurotroneConfig;
   ingress: GatewayAttributedIngress;
   projection?: SessionRowProjection;
   gate: ControlUiPublicSessionRequestGate;

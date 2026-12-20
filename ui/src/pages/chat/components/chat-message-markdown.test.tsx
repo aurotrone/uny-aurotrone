@@ -28,7 +28,7 @@ describe("message action projections", () => {
     const prepared = prepareChatMessageRender({
       role: "assistant",
       content: "<think>Private reasoning</think>Visible reply",
-      __o: cappedMeta,
+      __aurotrone: cappedMeta,
     });
     strip.mockClear();
     const options = {
@@ -152,7 +152,7 @@ describe("message action projections", () => {
     "preserves recovery, copy and reply semantics for %s",
     (_name, role, content, metadata, expected = {}) => {
       const entry = { role, content, metadata, ...expected };
-      const message = { role: entry.role, content: entry.content, __o: entry.metadata };
+      const message = { role: entry.role, content: entry.content, __aurotrone: entry.metadata };
       const prepared = prepareChatMessageRender(message);
       const options = {
         messageId: entry.metadata.id,
@@ -420,7 +420,7 @@ describe("persisted human mentions in message bubbles", () => {
           preparation: prepareChatMessageRender({
             role: entry.role,
             content: entry.content,
-            __o: entry.metadata,
+            __aurotrone: entry.metadata,
           }),
           messageKey: "message",
           options: {
@@ -431,7 +431,7 @@ describe("persisted human mentions in message bubbles", () => {
         },
         host,
       );
-      const references = host.querySelectorAll("o-person-reference");
+      const references = host.querySelectorAll("aurotrone-person-reference");
       expect(references).toHaveLength(entry.selected ? 1 : 0);
       if (entry.selected) {
         expect(references[0]?.getAttribute("profile-id")).toBe("profile-ada");

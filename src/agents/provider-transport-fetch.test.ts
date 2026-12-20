@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { MAX_TIMER_TIMEOUT_MS } from "@aurotrone/normalization-core/number-coercion";
 import { Stream } from "openai/streaming";
-import type { Model } from "o/plugin-sdk/llm";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it, vi } from "vitest";
 import { prepareModelRequestBody } from "../../packages/ai/src/transports/model-request-body.js";
 import { withinTest } from "../../test/helpers/promise.js";
@@ -170,8 +170,8 @@ describe("buildGuardedModelFetch", () => {
 
   it.each([
     ["arbitrary loopback proxy", "http://127.0.0.1:7799", undefined],
-    ["non-loopback capture endpoint", "http://o-capture:fixture@proxy.test:7799", undefined],
-    ["managed mode", "http://o-capture:fixture@127.0.0.1:7799", "1"],
+    ["non-loopback capture endpoint", "http://aurotrone-capture:fixture@proxy.test:7799", undefined],
+    ["managed mode", "http://aurotrone-capture:fixture@127.0.0.1:7799", "1"],
   ])("does not exempt %s from existing routing", async (_name, proxyUrl, managed) => {
     vi.stubEnv("AUROTRONE_DEBUG_PROXY_ENABLED", "1");
     vi.stubEnv("AUROTRONE_DEBUG_PROXY_REQUIRE", "1");

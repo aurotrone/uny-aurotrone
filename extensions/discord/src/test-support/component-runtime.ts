@@ -1,11 +1,11 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
 import { vi } from "vitest";
 import { setDiscordRuntime } from "../runtime.js";
 
 type UnknownFn = (...args: unknown[]) => unknown;
 type AsyncUnknownFn = (...args: unknown[]) => Promise<unknown>;
 type DispatchReplyWithBufferedBlockDispatcherFn =
-  typeof import("o/plugin-sdk/reply-dispatch-runtime").dispatchReplyWithBufferedBlockDispatcher;
+  typeof import("aurotrone/plugin-sdk/reply-dispatch-runtime").dispatchReplyWithBufferedBlockDispatcher;
 const runtimeMocks = vi.hoisted(() => ({
   dispatchPluginInteractiveHandlerMock: vi.fn<AsyncUnknownFn>(),
   dispatchReplyMock: vi.fn<DispatchReplyWithBufferedBlockDispatcherFn>(),
@@ -16,7 +16,7 @@ const runtimeMocks = vi.hoisted(() => ({
   resolveStorePathMock: vi.fn<(...args: unknown[]) => string>(),
   resolvePluginConversationBindingApprovalMock:
     vi.fn<
-      typeof import("o/plugin-sdk/conversation-runtime").resolvePluginConversationBindingApproval
+      typeof import("aurotrone/plugin-sdk/conversation-runtime").resolvePluginConversationBindingApproval
     >(),
   upsertPairingRequestMock: vi.fn<AsyncUnknownFn>(),
 }));
@@ -35,8 +35,8 @@ const {
   upsertPairingRequestMock,
 } = runtimeMocks;
 
-vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/channel-inbound")>();
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>();
   type RunParams = Parameters<typeof actual.runChannelInboundEvent>[0];
   return {
     ...actual,
@@ -52,9 +52,9 @@ vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => {
       }).channel.inbound.run(params),
   };
 });
-vi.mock("o/plugin-sdk/channel-ingress-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/channel-ingress-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/channel-ingress-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/channel-ingress-runtime")>();
   return {
     ...actual,
     readChannelIngressStoreAllowFromForDmPolicy: (
@@ -67,15 +67,15 @@ vi.mock("o/plugin-sdk/channel-ingress-runtime", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/conversation-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/conversation-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/conversation-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/conversation-runtime")>()),
   upsertChannelPairingRequest: runtimeMocks.upsertPairingRequestMock,
   resolvePluginConversationBindingApproval:
     runtimeMocks.resolvePluginConversationBindingApprovalMock,
 }));
 
-vi.mock("o/plugin-sdk/system-event-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/system-event-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/system-event-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/system-event-runtime")>()),
   enqueueRoutedSystemEvent: (
     text: unknown,
     route: { sessionKey: unknown },
@@ -83,8 +83,8 @@ vi.mock("o/plugin-sdk/system-event-runtime", async (importOriginal) => ({
   ) => enqueueSystemEventMock(text, { ...options, sessionKey: route.sessionKey }),
 }));
 
-vi.mock("o/plugin-sdk/session-store-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/session-store-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/session-store-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/session-store-runtime")>()),
   readSessionUpdatedAtAsync: async (...args: unknown[]) => readSessionUpdatedAtMock(...args),
   resolveStorePath: runtimeMocks.resolveStorePathMock,
 }));
@@ -96,7 +96,7 @@ vi.mock("../interactive-dispatch.js", async (importOriginal) => ({
 
 export function resetDiscordComponentRuntimeMocks() {
   const plugin = {
-    pluginId: "o-codex-app-server",
+    pluginId: "aurotrone-codex-app-server",
     pluginName: "Aurotrone App Server",
     pluginRoot: "/plugins/codex",
   };
@@ -117,7 +117,7 @@ export function resetDiscordComponentRuntimeMocks() {
   readSessionUpdatedAtMock.mockClear().mockReturnValue(undefined);
   upsertPairingRequestMock.mockClear().mockResolvedValue({ code: "PAIRCODE", created: true });
   recordInboundSessionMock.mockClear().mockResolvedValue(undefined);
-  resolveStorePathMock.mockClear().mockReturnValue("/tmp/o-sessions-test.json");
+  resolveStorePathMock.mockClear().mockReturnValue("/tmp/aurotrone-sessions-test.json");
   resolvePluginConversationBindingApprovalMock.mockReset().mockResolvedValue({
     status: "approved",
     binding: {

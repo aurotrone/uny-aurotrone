@@ -111,7 +111,7 @@ export function resolveIncompleteTurnPayloadText(params: {
     payloadCount !== 0 &&
     params.attempt.keptAnswer === undefined &&
     !assistantState.visibleText.length &&
-    !assistant?.oDelivery?.tts?.text?.trim() &&
+    !assistant?.aurotroneDelivery?.tts?.text?.trim() &&
     !hasTerminalOutput &&
     Boolean(assistant && hasOnlyAssistantReasoningContent(assistant));
   const presentationHiddenAssistantReply =

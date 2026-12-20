@@ -1,6 +1,6 @@
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
-import type { DB } from "../../state/o-state-db.generated.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
 import { worktreeRegistryPublication } from "./registry-publication.js";
 import { assertWorktreeRegistryPredicates } from "./registry-run-end.worker.js";
 import { collectLiveRunLeases, worktreeRunLeaseScope } from "./run-lease-owner.js";

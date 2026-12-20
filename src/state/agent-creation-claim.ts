@@ -5,14 +5,14 @@ import { normalizeAgentId } from "@aurotrone/normalization-core/agent-id";
 import { err, ok, type Result } from "@aurotrone/normalization-core/result";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import type {
-  OAgentDatabase,
-  OAgentDatabaseOptions,
-} from "./o-agent-db-contract.js";
+  AurotroneAgentDatabase,
+  AurotroneAgentDatabaseOptions,
+} from "./aurotrone-agent-db-contract.js";
 import {
-  isSameOAgentDatabasePath,
-  resolveOAgentSqlitePath,
-} from "./o-agent-db.paths.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+  isSameAurotroneAgentDatabasePath,
+  resolveAurotroneAgentSqlitePath,
+} from "./aurotrone-agent-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 
 type AgentCreationClaimScope = {
   kind: "host";
@@ -22,7 +22,7 @@ type AgentCreationClaimScope = {
   registerClose: (close: () => Promise<void>) => void;
   retryClose: () => Promise<void>;
 };
-type AgentCreationClaimResource = Pick<OAgentDatabase, "agentId" | "path">;
+type AgentCreationClaimResource = Pick<AurotroneAgentDatabase, "agentId" | "path">;
 export type AgentCreationClaimWitness = { agentId: string; statePath: string };
 type DelegatedAgentCreationClaim = AgentCreationClaimWitness & {
   kind: "worker";
@@ -30,11 +30,11 @@ type DelegatedAgentCreationClaim = AgentCreationClaimWitness & {
 };
 
 const creationClaim = resolveGlobalSingleton(
-  Symbol.for("o.agentCreationClaim"),
+  Symbol.for("aurotrone.agentCreationClaim"),
   () => new AsyncLocalStorage<AgentCreationClaimScope | DelegatedAgentCreationClaim>(),
 );
 const creationResources = resolveGlobalSingleton(
-  Symbol.for("o.agentCreationClaimResources"),
+  Symbol.for("aurotrone.agentCreationClaimResources"),
   () => new Map<AgentCreationClaimResource, AgentCreationClaimScope>(),
 );
 
@@ -65,7 +65,7 @@ export async function runWithAgentCreationClaim<T>(
   const scope: AgentCreationClaimScope = {
     kind: "host",
     agentId: normalizeAgentId(target.agentId),
-    statePath: path.resolve(resolveOStateSqlitePath(target.env ?? process.env)),
+    statePath: path.resolve(resolveAurotroneStateSqlitePath(target.env ?? process.env)),
     isActive: () => active,
     registerClose: (close) => {
       if (!active) {
@@ -149,11 +149,11 @@ export function resolveAgentCreationClaimAgentId(
 }
 
 export function captureAgentCreationClaim(
-  options: OAgentDatabaseOptions,
+  options: AurotroneAgentDatabaseOptions,
 ): { witness: AgentCreationClaimWitness; assertCurrent: () => void } | undefined {
   const scope = getActiveAgentCreationClaim(
     options.agentId,
-    resolveOStateSqlitePath(options.env ?? process.env),
+    resolveAurotroneStateSqlitePath(options.env ?? process.env),
   );
   if (!scope) {
     return undefined;
@@ -182,12 +182,12 @@ export function withAgentCreationClaimWitness<T>(
 
 export function reserveAgentCreationClaimAdmission(
   admission: AgentCreationClaimResource,
-  options: OAgentDatabaseOptions,
+  options: AurotroneAgentDatabaseOptions,
   close: () => Promise<void>,
 ): (() => void) | undefined {
   const scope = getActiveAgentCreationClaim(
     options.agentId,
-    resolveOStateSqlitePath(options.env ?? process.env),
+    resolveAurotroneStateSqlitePath(options.env ?? process.env),
   );
   if (!scope) {
     return undefined;
@@ -206,12 +206,12 @@ export function reserveAgentCreationClaimAdmission(
 }
 
 export function registerAgentCreationClaimHandle(
-  database: OAgentDatabase,
-  options: OAgentDatabaseOptions,
+  database: AurotroneAgentDatabase,
+  options: AurotroneAgentDatabaseOptions,
 ): AgentCreationClaimScope | undefined {
   const scope = getActiveAgentCreationClaim(
     options.agentId,
-    resolveOStateSqlitePath(options.env ?? process.env),
+    resolveAurotroneStateSqlitePath(options.env ?? process.env),
   );
   if (scope) {
     creationResources.set(database, scope);
@@ -221,7 +221,7 @@ export function registerAgentCreationClaimHandle(
 
 export function assertAgentCreationClaimAccess(
   database: AgentCreationClaimResource,
-  options: OAgentDatabaseOptions,
+  options: AurotroneAgentDatabaseOptions,
 ): void {
   assertAgentCreationClaimCurrent(options);
   const owner = creationResources.get(database);
@@ -230,35 +230,35 @@ export function assertAgentCreationClaimAccess(
   }
   const scope = getActiveAgentCreationClaim(
     options.agentId,
-    resolveOStateSqlitePath(options.env ?? process.env),
+    resolveAurotroneStateSqlitePath(options.env ?? process.env),
   );
   if (owner !== scope) {
     throw new Error("Agent database belongs to an active agent creation claim.");
   }
 }
 
-export function assertAgentCreationClaimCurrent(options: OAgentDatabaseOptions): void {
+export function assertAgentCreationClaimCurrent(options: AurotroneAgentDatabaseOptions): void {
   const scope = creationClaim.getStore();
   if (
     scope &&
     scope.kind === "host" &&
     !scope.isActive() &&
     scope.agentId === normalizeAgentId(options.agentId) &&
-    scope.statePath === path.resolve(resolveOStateSqlitePath(options.env ?? process.env))
+    scope.statePath === path.resolve(resolveAurotroneStateSqlitePath(options.env ?? process.env))
   ) {
     throw new Error("Agent creation claim is no longer active.");
   }
 }
 
-export function assertAgentCreationClaimAliases(options: OAgentDatabaseOptions): void {
-  const pathname = resolveOAgentSqlitePath(options);
+export function assertAgentCreationClaimAliases(options: AurotroneAgentDatabaseOptions): void {
+  const pathname = resolveAurotroneAgentSqlitePath(options);
   for (const owned of creationResources.keys()) {
-    if (isSameOAgentDatabasePath(owned.path, pathname)) {
+    if (isSameAurotroneAgentDatabasePath(owned.path, pathname)) {
       assertAgentCreationClaimAccess(owned, options);
     }
   }
 }
 
-export function releaseAgentCreationClaimHandle(database: OAgentDatabase): void {
+export function releaseAgentCreationClaimHandle(database: AurotroneAgentDatabase): void {
   creationResources.delete(database);
 }

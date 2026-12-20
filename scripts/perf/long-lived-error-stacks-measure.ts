@@ -51,10 +51,10 @@ if (values["base-dir"]) {
 const loadedReplacements = new Set<string>();
 const childAdapterUrl = new URL("../../src/process/supervisor/adapters/child.ts", import.meta.url)
   .href;
-const adapterErrorKey = Symbol.for("o.perf.long-lived-error-stacks.child-error");
+const adapterErrorKey = Symbol.for("aurotrone.perf.long-lived-error-stacks.child-error");
 registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (specifier === "o/plugin-sdk/error-runtime") {
+    if (specifier === "aurotrone/plugin-sdk/error-runtime") {
       return nextResolve(
         new URL("../../src/plugin-sdk/error-runtime.ts", import.meta.url).href,
         context,
@@ -68,7 +68,7 @@ registerHooks({
         format: "module",
         shortCircuit: true,
         source: `export async function createChildAdapter() {
-          const error = globalThis[Symbol.for("o.perf.long-lived-error-stacks.child-error")];
+          const error = globalThis[Symbol.for("aurotrone.perf.long-lived-error-stacks.child-error")];
           return { ready: Promise.resolve(), adapter: {
             pid: 0, onStdout() {}, onStderr() {}, kill() {}, dispose() {},
             wait: async () => ({code: 0, signal: null}),

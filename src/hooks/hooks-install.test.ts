@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runPluginInstallCommand } from "../cli/plugins-install-command.js";
 import { readConfigFileSnapshot } from "../config/config.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { pinConfigDir } from "../utils.js";
 import { writeHookFixture } from "./hook-fixture.test-support.js";
 import { readHookInstalls } from "./installs.js";
@@ -29,10 +29,10 @@ function writeHook(hookDir: string, name: string): void {
 }
 
 describe.each([false, true])("hooks install (link=%s)", (link) => {
-  let state: OTestState;
+  let state: AurotroneTestState;
 
   beforeEach(async () => {
-    state = await createOTestState({ label: "hooks-install", layout: "split" });
+    state = await createAurotroneTestState({ label: "hooks-install", layout: "split" });
     pinConfigDir();
     clearInternalHooks();
     await state.writeConfig({

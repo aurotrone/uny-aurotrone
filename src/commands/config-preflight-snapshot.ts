@@ -14,7 +14,7 @@ import { ConfigMutationConflictError } from "../config/mutation-conflict.js";
 import { isExistingLegacySessionStore } from "../config/sessions/legacy-store-source.js";
 import { describeConfigSnapshotInputChange } from "../config/snapshot-inputs.js";
 import type { ConfigFileSnapshot } from "../config/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { validateConfigObjectWithPlugins } from "../config/validation.js";
 import {
   installDatabaseProcessRole,
@@ -50,12 +50,12 @@ import {
   withArtifactPreservingStateReads,
   withLiveStateReads,
 } from "../state/artifact-preserving-state-reads.js";
-import type { StartupStateSchemaReader } from "../state/o-database-preflight.types.js";
+import type { StartupStateSchemaReader } from "../state/aurotrone-database-preflight.types.js";
 import {
-  recoverOStateRollbackJournalForStartup,
-  withCurrentOStateReadScope,
-  withOStateDatabaseReadSnapshot,
-} from "../state/o-state-db-readonly.js";
+  recoverAurotroneStateRollbackJournalForStartup,
+  withCurrentAurotroneStateReadScope,
+  withAurotroneStateDatabaseReadSnapshot,
+} from "../state/aurotrone-state-db-readonly.js";
 import { measureDoctorConfigPreflightStep } from "./doctor-config-preflight-measure.js";
 import {
   refuseStartupMigrationsForLiveGatewayOwner,
@@ -331,7 +331,7 @@ export async function readAdmittedConfigSnapshot(params: {
   let env = params.env;
   let stateReader:
     | ReturnType<
-        typeof import("../state/o-agent-schema-inspection-worker.js").prestartGatewayStateSchemaReader
+        typeof import("../state/aurotrone-agent-schema-inspection-worker.js").prestartGatewayStateSchemaReader
       >
     | undefined;
   const readIdentity = () =>
@@ -368,13 +368,13 @@ export async function readAdmittedConfigSnapshot(params: {
           env = cloneEnvWithPlatformSemantics(params.env);
           if (selected.valid) {
             const { prestartGatewayStateSchemaReader } =
-              await import("../state/o-agent-schema-inspection-worker.js");
+              await import("../state/aurotrone-agent-schema-inspection-worker.js");
             stateReader = prestartGatewayStateSchemaReader(env);
           }
           const admittedRead = await measureDoctorConfigPreflightStep(
             "admission.state-snapshot",
             () =>
-              withOStateDatabaseReadSnapshot(
+              withAurotroneStateDatabaseReadSnapshot(
                 async () => {
                   const recoveryOptions = {
                     configPath: selected.path,
@@ -431,7 +431,7 @@ export async function readAdmittedConfigSnapshot(params: {
                   if (
                     params.beforeStatePreparation &&
                     !(await measureDoctorConfigPreflightStep("admission.config-guard", () =>
-                      withCurrentOStateReadScope({ env: params.env }, () =>
+                      withCurrentAurotroneStateReadScope({ env: params.env }, () =>
                         params.beforeStatePreparation?.(read.snapshot),
                       ),
                     ))
@@ -439,7 +439,7 @@ export async function readAdmittedConfigSnapshot(params: {
                     throwStartupMigrationGuardRejected();
                   }
                   if (read.snapshot.valid) {
-                    recoverOStateRollbackJournalForStartup({ env: params.env });
+                    recoverAurotroneStateRollbackJournalForStartup({ env: params.env });
                   }
                   return { ...read, ...(recovery ? { recovery } : {}) };
                 },
@@ -464,7 +464,7 @@ export async function readAdmittedConfigSnapshot(params: {
         await withLiveStateReads(async () => {
           if (!stateReader) {
             const { prestartGatewayStateSchemaReader } =
-              await import("../state/o-agent-schema-inspection-worker.js");
+              await import("../state/aurotrone-agent-schema-inspection-worker.js");
             stateReader = prestartGatewayStateSchemaReader(env);
           }
           if (!("recovery" in admitted && admitted.recovery)) {
@@ -495,7 +495,7 @@ export async function readAdmittedConfigSnapshot(params: {
               publishGatewayRunConfigMigration(admitted.snapshot);
             }
             if (env.AUROTRONE_LAUNCHER_IPC === "1" && process.connected && process.send) {
-              process.send({ type: "o.trial", phase: "trial" }, () => {});
+              process.send({ type: "aurotrone.trial", phase: "trial" }, () => {});
             }
           }
           await assertStartupStateReady({
@@ -518,12 +518,12 @@ export async function readAdmittedConfigSnapshot(params: {
 
 async function assertStartupStateReady(params: {
   takeStateSchemaReader?: StartupStateSchemaReader;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 }): Promise<void> {
-  const { assertODatabasesReady } = await measureDoctorConfigPreflightStep(
+  const { assertAurotroneDatabasesReady } = await measureDoctorConfigPreflightStep(
     "admission.database-runtime-import",
-    () => import("../state/o-database-preflight.js"),
+    () => import("../state/aurotrone-database-preflight.js"),
   );
   const agentCount = listAgentIds(params.cfg).length;
   const admissionMetrics: Record<string, number | string> = { agentCount };
@@ -531,7 +531,7 @@ async function assertStartupStateReady(params: {
   await measureDoctorConfigPreflightStep(
     "admission.database-readiness",
     () =>
-      assertODatabasesReady({
+      assertAurotroneDatabasesReady({
         env: params.env,
         config: params.cfg,
         operation: "gateway-startup",

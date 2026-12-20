@@ -4,14 +4,14 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import * as timers from "node:timers";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   createEmptyPluginRegistry,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { withEnv, withServer } from "o/plugin-sdk/test-env";
-import * as ttsRuntime from "o/plugin-sdk/tts-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { withEnv, withServer } from "aurotrone/plugin-sdk/test-env";
+import * as ttsRuntime from "aurotrone/plugin-sdk/tts-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildOpenAISpeechProvider } from "./speech-provider.js";
 
@@ -24,11 +24,11 @@ const { resolveTtsConfig, getTtsProvider } = ttsRuntime;
 const { parseTtsDirectives, resolveModelOverridePolicy, getResolvedSpeechProviderConfig } =
   ttsRuntime.testApi;
 
-function asLegacyTtsConfig(value: unknown): OConfig {
-  return value as OConfig;
+function asLegacyTtsConfig(value: unknown): AurotroneConfig {
+  return value as AurotroneConfig;
 }
 
-function createOpenAiSpeechCfg(model: "tts-1" | "gpt-4o-mini-tts"): OConfig {
+function createOpenAiSpeechCfg(model: "tts-1" | "gpt-4o-mini-tts"): AurotroneConfig {
   return asLegacyTtsConfig({
     tts: {
       provider: "openai",
@@ -133,7 +133,7 @@ describe("OpenAI speech public runtime contract", () => {
   let prefsPath: string;
 
   beforeEach(() => {
-    prefsPath = path.join(tmpdir(), `o-openai-tts-${randomUUID()}.json`);
+    prefsPath = path.join(tmpdir(), `aurotrone-openai-tts-${randomUUID()}.json`);
     vi.stubEnv("AUROTRONE_TTS_PREFS", prefsPath);
     vi.stubEnv("OPENAI_API_KEY", "");
     vi.stubEnv("OPENAI_TTS_BASE_URL", "");
@@ -194,7 +194,7 @@ describe("OpenAI speech public runtime contract", () => {
   });
 
   describe("resolveTtsConfig – openai.baseUrl", () => {
-    const baseCfg: OConfig = {
+    const baseCfg: AurotroneConfig = {
       agents: { defaults: { model: { primary: "openai/gpt-4o-mini" } } },
       tts: {},
     };
@@ -303,7 +303,7 @@ describe("OpenAI speech public runtime contract", () => {
     [
       {
         name: "ordinary synthesis",
-        run: async (cfg: OConfig, timeoutMs: number) =>
+        run: async (cfg: AurotroneConfig, timeoutMs: number) =>
           await ttsRuntime.textToSpeech({
             text: "Hello from the timeout contract.",
             cfg,
@@ -313,7 +313,7 @@ describe("OpenAI speech public runtime contract", () => {
       },
       {
         name: "telephony synthesis",
-        run: async (cfg: OConfig, timeoutMs: number) =>
+        run: async (cfg: AurotroneConfig, timeoutMs: number) =>
           await ttsRuntime.textToSpeechTelephony({
             text: "Hello from the telephony timeout contract.",
             cfg,

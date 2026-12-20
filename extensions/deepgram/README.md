@@ -14,6 +14,6 @@ channel to use the transcript in the conversation.
 Realtime voice integrations have separate transcription settings. This plugin
 transcribes speech; it does not provide speech synthesis.
 
-See the [Deepgram guide](https://docs.o.ai/providers/deepgram) and
-[audio guide](https://docs.o.ai/nodes/audio) for configuration and model
+See the [Deepgram guide](https://docs.aurotrone.ai/providers/deepgram) and
+[audio guide](https://docs.aurotrone.ai/nodes/audio) for configuration and model
 selection.

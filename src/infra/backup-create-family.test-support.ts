@@ -8,16 +8,16 @@ import {
   createColdPluginConfig,
   createColdPluginFixture,
 } from "../plugins/test-helpers/cold-plugin-fixtures.js";
-import { retireIdleOStateReadWorkers } from "../state/o-state-read-worker.js";
+import { retireIdleAurotroneStateReadWorkers } from "../state/aurotrone-state-read-worker.js";
 import {
-  type OTestState as State,
-  withOTestState,
-} from "../test-utils/o-test-state.js";
+  type AurotroneTestState as State,
+  withAurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import type { BackupCreateOptions, BackupCreateResult } from "./backup-create.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
 import { captureRetainedNativeWorkerSource } from "./worker-native-lifecycle.js";
 
-type FixtureOptions = Parameters<typeof withOTestState>[0];
+type FixtureOptions = Parameters<typeof withAurotroneTestState>[0];
 
 export function withDatabase<T>(pathname: string, run: (db: DatabaseSync) => T): T {
   using db = new (requireNodeSqlite().DatabaseSync)(pathname);
@@ -31,7 +31,7 @@ export async function mkdirs(...directories: string[]) {
 }
 
 export const withBackupFixture = <T>(options: FixtureOptions, run: (state: State) => Promise<T>) =>
-  withOTestState({ layout: "state-only", scenario: "minimal", ...options }, run);
+  withAurotroneTestState({ layout: "state-only", scenario: "minimal", ...options }, run);
 
 export function backupCase(options: FixtureOptions) {
   return <Args extends unknown[]>(run: (state: State, ...args: Args) => Promise<void>) =>
@@ -50,7 +50,7 @@ export async function isolateBackupScratch(state: State) {
     (cleanupPromise ??= Promise.resolve().then(async () => {
       await state.restoreEnv();
       const source = captureRetainedNativeWorkerSource({ runtimeGeneration: undefined });
-      expect(await retireIdleOStateReadWorkers(source)).toBe(true);
+      expect(await retireIdleAurotroneStateReadWorkers(source)).toBe(true);
       expect(await source.retireIdleBroker()).toBe(true);
       await cleanup();
     }));

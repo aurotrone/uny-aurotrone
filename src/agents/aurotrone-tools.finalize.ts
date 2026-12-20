@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { finalizeAgentToolAvailability } from "./agent-tool-availability.js";
 import { bindAssembledAgentToolActionDescriptor } from "./agent-tool-metadata.js";
 import {
@@ -7,8 +7,8 @@ import {
   wrapToolWithBeforeToolCallHook,
 } from "./agent-tools.before-tool-call.js";
 import { applyGatewayToolPolicy } from "./gateway-tool-policy.js";
-import { gateToolsByClientCaps } from "./o-tools.client-caps.js";
-import type { OToolsOptions } from "./o-tools.types.js";
+import { gateToolsByClientCaps } from "./aurotrone-tools.client-caps.js";
+import type { AurotroneToolsOptions } from "./aurotrone-tools.types.js";
 import { guardScheduledOwnerOnlyTools } from "./scheduled-owner-tool-guard.js";
 import {
   resolveSessionReadInvocationPolicy,
@@ -18,10 +18,10 @@ import { listsFixedToolSet } from "./tool-search-config.js";
 import type { AnyAgentTool } from "./tools/common.js";
 import { createGatewayToolCallerWrapper } from "./tools/gateway-caller-context.js";
 
-export function finalizeOTools(params: {
+export function finalizeAurotroneTools(params: {
   tools: AnyAgentTool[];
-  options: OToolsOptions | undefined;
-  config: OConfig | undefined;
+  options: AurotroneToolsOptions | undefined;
+  config: AurotroneConfig | undefined;
   hookAgentId: string;
   gatewayCallerAccountId: string | undefined;
 }): AnyAgentTool[] {
@@ -42,7 +42,7 @@ export function finalizeOTools(params: {
     ),
     options?.scheduledToolTargets?.assertOwnerCurrent,
   );
-  options?.recordToolPrepStage?.("o-tools:client-capabilities");
+  options?.recordToolPrepStage?.("aurotrone-tools:client-capabilities");
   for (const tool of allTools) {
     bindAssembledAgentToolActionDescriptor(tool);
   }
@@ -66,7 +66,7 @@ export function finalizeOTools(params: {
     ...(options?.currentChannelId ? { channelId: options.currentChannelId } : {}),
   };
   const hookContext = { ...defaultHookContext, ...options?.beforeToolCallHookContext };
-  options?.recordToolPrepStage?.("o-tools:tool-hooks");
+  options?.recordToolPrepStage?.("aurotrone-tools:tool-hooks");
   return allTools
     .map((tool) =>
       isToolWrappedWithBeforeToolCallHook(tool)

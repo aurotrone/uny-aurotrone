@@ -1,4 +1,4 @@
-import type { GatewayRequestHandlerOptions } from "o/plugin-sdk/gateway-runtime";
+import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   Question,

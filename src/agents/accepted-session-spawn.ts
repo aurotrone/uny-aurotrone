@@ -14,7 +14,7 @@ export type AcceptedSessionSpawn = {
 };
 
 const acceptedSpawnsByRun = resolveGlobalSingleton(
-  Symbol.for("o.acceptedSessionSpawnsByRun"),
+  Symbol.for("aurotrone.acceptedSessionSpawnsByRun"),
   () => new WeakMap<OperationalRunInstanceRef, Map<string, AcceptedSessionSpawn>>(),
 );
 

@@ -1,5 +1,5 @@
-import { claimPendingAgentQuestionAnswer } from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { claimPendingAgentQuestionAnswer } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CodexServerRequestResolvedError } from "./server-requests.js";
 import { createCodexUserInputBridge } from "./user-input-bridge.js";

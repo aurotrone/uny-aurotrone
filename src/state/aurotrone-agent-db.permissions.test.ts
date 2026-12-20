@@ -23,16 +23,16 @@ vi.mock("node:fs", async (importOriginal) => {
 });
 
 const {
-  closeOAgentDatabasesForTest: closeAgents,
-  openOAgentDatabase: openAgent,
-  runOAgentWriteTransaction: writeAgent,
-} = await import("./o-agent-db.js");
-const { closeOStateDatabaseForTest: closeState } = await import("./o-state-db.js");
+  closeAurotroneAgentDatabasesForTest: closeAgents,
+  openAurotroneAgentDatabase: openAgent,
+  runAurotroneAgentWriteTransaction: writeAgent,
+} = await import("./aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseForTest: closeState } = await import("./aurotrone-state-db.js");
 const fs = await vi.importActual<typeof import("node:fs")>("node:fs");
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const makeOptions = () => ({
   agentId: "worker-1",
-  env: { AUROTRONE_STATE_DIR: tempDirs.make("o-agent-permissions-") },
+  env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-agent-permissions-") },
 });
 const permissionFailure = (message: string) =>
   Object.assign(new Error(message), { code: "EACCES" });

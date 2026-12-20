@@ -1,4 +1,4 @@
-import type { ChannelDoctorAdapter } from "o/plugin-sdk/channel-contract";
+import type { ChannelDoctorAdapter } from "aurotrone/plugin-sdk/channel-contract";
 import { listAccountIds, resolveAccount } from "./accounts.js";
 import { normalizeCompatibilityConfig } from "./doctor-contract.js";
 import { resolveSynologyHostedMediaRoute } from "./hosted-media-route.js";

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
 import type { AgentHarness } from "../agents/harness/types.js";
 import { createTestConfigSnapshot } from "../commands/test-runtime-config-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { WizardSession } from "../wizard/session.js";
 import { setupNativeRuntime } from "./setup-native-runtime.js";
@@ -26,7 +26,7 @@ vi.mock(import("./setup-inference-turn.js"), async (importOriginal) => ({
 const pluginPatch = (id = "fixture", enabled = true) => ({
   plugins: { entries: { [id]: { config: { enabled } } } },
 });
-let config: OConfig;
+let config: AurotroneConfig;
 let registry: ReturnType<typeof createEmptyPluginRegistry>;
 let harness: AgentHarness;
 let params: Parameters<typeof setupNativeRuntime>[0];

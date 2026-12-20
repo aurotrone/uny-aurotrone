@@ -1,7 +1,7 @@
 import { createOpenAICompletionsTransportStreamFn } from "@aurotrone/ai/transports";
-import { streamSimple, type Model } from "o/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
+import { streamSimple, type Model } from "aurotrone/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { buildOpencodeZenLiveProviderConfig } from "./provider-catalog.js";

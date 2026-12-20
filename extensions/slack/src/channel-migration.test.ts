@@ -1,5 +1,5 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { migrateSlackChannelConfig } from "./channel-migration.js";
 
@@ -14,7 +14,7 @@ function createSlackAccountChannelConfig(
   return { channels: { slack: { accounts: { [accountId]: { channels } } } } };
 }
 
-function migrate(cfg: OConfig, accountId = "default") {
+function migrate(cfg: AurotroneConfig, accountId = "default") {
   return migrateSlackChannelConfig({ cfg, accountId, oldChannelId: "C123", newChannelId: "C999" });
 }
 

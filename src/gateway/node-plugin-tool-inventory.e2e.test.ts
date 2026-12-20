@@ -10,7 +10,7 @@ import {
 } from "../../test/helpers/gateway-integration-fixtures.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { readMcpFixtureMessage } from "../agents/agent-bundle-mcp-lifecycle.test-support.js";
-import { resolveOPluginToolsForOptions } from "../agents/o-plugin-tools.js";
+import { resolveAurotronePluginToolsForOptions } from "../agents/aurotrone-plugin-tools.js";
 import { approveNodePairing, requestNodePairing } from "../infra/device-pairing-node.js";
 import { NODE_MCP_TOOLS_CALL_COMMAND } from "../infra/node-commands.js";
 import { coerceNodeInvokePayload } from "../node-host/invoke-payload.js";
@@ -119,7 +119,7 @@ it("keeps a node MCP inventory above 128 callable through the paired Gateway", a
     listConnectedNodePluginTools().filter((entry) => entry.nodeId === identity.deviceId),
   ).toHaveLength(130);
   const config = { plugins: { enabled: false } };
-  const tools = resolveOPluginToolsForOptions({
+  const tools = resolveAurotronePluginToolsForOptions({
     resolvedConfig: config,
     options: { config, workspaceDir: tempDirs.make("node-inventory-"), senderIsOwner: true },
   });

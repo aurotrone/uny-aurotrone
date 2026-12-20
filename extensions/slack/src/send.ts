@@ -7,25 +7,25 @@ import {
   type ChannelMessageUnknownSendReconciliationResult,
   type MessageReceipt,
   type MessageReceiptPartKind,
-} from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
-import { resolveMarkdownTableMode } from "o/plugin-sdk/markdown-table-runtime";
-import type { OutboundMediaAccess } from "o/plugin-sdk/media-runtime";
-import { requireRuntimeConfig } from "o/plugin-sdk/plugin-config-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { resolveMarkdownTableMode } from "aurotrone/plugin-sdk/markdown-table-runtime";
+import type { OutboundMediaAccess } from "aurotrone/plugin-sdk/media-runtime";
+import { requireRuntimeConfig } from "aurotrone/plugin-sdk/plugin-config-runtime";
 import {
   chunkMarkdownTextWithMode,
   resolveChunkMode,
   resolveTextChunkLimit,
-} from "o/plugin-sdk/reply-chunking";
-import { resolveTextChunksWithFallback } from "o/plugin-sdk/reply-payload";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
-import { safeEqualSecret } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/reply-chunking";
+import { resolveTextChunksWithFallback } from "aurotrone/plugin-sdk/reply-payload";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { chunkTextForOutbound } from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { chunkTextForOutbound } from "aurotrone/plugin-sdk/text-chunking";
 import type { SlackTokenSource } from "./accounts.js";
 import { resolveSlackAccount, resolveSlackOperationToken } from "./accounts.js";
 import type { SlackAuthoredTextPlacement } from "./authored-text.js";
@@ -68,11 +68,11 @@ import { cacheSlackDmChannelId, readCachedSlackDmChannelId } from "./slack-dm-ch
 import { canonicalizeSlackApiTargetId, parseSlackTarget } from "./target-parsing.js";
 import { normalizeSlackThreadTsCandidate, resolveSlackThreadTsValue } from "./thread-ts.js";
 import { truncateSlackText, truncateSlackTextByUtf8Bytes } from "./truncate.js";
-const SLACK_DELIVERY_METADATA_EVENT = "o_delivery";
-const SLACK_DELIVERY_METADATA_KEY = "o_delivery_id";
-const SLACK_DELIVERY_METADATA_PART_INDEX_KEY = "o_delivery_part_index";
-const SLACK_DELIVERY_METADATA_PART_COUNT_KEY = "o_delivery_part_count";
-const SLACK_DELIVERY_METADATA_SIGNATURE_KEY = "o_delivery_signature";
+const SLACK_DELIVERY_METADATA_EVENT = "aurotrone_delivery";
+const SLACK_DELIVERY_METADATA_KEY = "aurotrone_delivery_id";
+const SLACK_DELIVERY_METADATA_PART_INDEX_KEY = "aurotrone_delivery_part_index";
+const SLACK_DELIVERY_METADATA_PART_COUNT_KEY = "aurotrone_delivery_part_count";
+const SLACK_DELIVERY_METADATA_SIGNATURE_KEY = "aurotrone_delivery_signature";
 const SLACK_RECONCILE_LOOKBACK_MS = 30_000;
 const SLACK_RECONCILE_CLOCK_SKEW_MS = 5 * 60_000;
 const SLACK_RECONCILE_LIMIT = 100;
@@ -105,7 +105,7 @@ type SlackResolvedDelivery = Readonly<{
 const slackDefaultSendIdentities = new Map<string, SlackSendIdentity>();
 
 type SlackSendOpts = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   token?: string;
   accountId?: string;
   mediaUrl?: string;
@@ -163,7 +163,7 @@ function resolvePostedMessageThreadTs(response: {
 }
 
 export async function updateMessageSlack(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string;
   channelId: string;
   teamId?: string;

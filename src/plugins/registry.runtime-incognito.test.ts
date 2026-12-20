@@ -16,10 +16,10 @@ import {
   type SelectedSessionActorStorageBinding,
 } from "../config/sessions/session-actor-storage-binding.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as gatewayCreation from "../gateway/session-create-service.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import {
   createOwnershipHarness,
   createOwnershipRegistry,
@@ -78,7 +78,7 @@ function observeSql() {
 
 beforeAll(() => {
   stateDir = path.join(dirs.make("plugin-incognito-"), "state");
-  storePath = resolveIncognitoOAgentSqlitePath({
+  storePath = resolveIncognitoAurotroneAgentSqlitePath({
     agentId: "main",
     env: { AUROTRONE_STATE_DIR: stateDir },
   });
@@ -135,9 +135,9 @@ it("classifies sandbox authority from its captured actor despite a different con
     updatedAt: 1,
     sandbox: "required",
   });
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     session: {
-      store: resolveIncognitoOAgentSqlitePath({
+      store: resolveIncognitoAurotroneAgentSqlitePath({
         agentId: "main",
         env: { AUROTRONE_STATE_DIR: dirs.make("plugin-sandbox-other-root-") },
       }),

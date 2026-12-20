@@ -10,7 +10,7 @@ import {
   WORKSPACE_LEGACY_STATE_MIGRATION_KIND,
   WORKSPACE_SETUP_STATE_VERSION,
 } from "../agents/workspace-state-store.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import { formatErrorMessage } from "./errors.js";
 import {
   executeSqliteQuerySync,

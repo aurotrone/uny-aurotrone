@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { createPermitPool } from "o/plugin-sdk/concurrency-runtime";
+import { createPermitPool } from "aurotrone/plugin-sdk/concurrency-runtime";
 import { afterEach, beforeEach, vi } from "vitest";
 import * as chromeMcpConnect from "./chrome-mcp-connect.js";
 import type {

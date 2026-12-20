@@ -48,7 +48,7 @@ async function mountPanel(
   content: ChatDetailPanelContent,
   props: Partial<ChatDetailPanelProps> = {},
 ) {
-  const panel = document.createElement("o-chat-detail-panel");
+  const panel = document.createElement("aurotrone-chat-detail-panel");
   Object.assign(panel, props);
   panel.content = content;
   container.append(panel);
@@ -136,7 +136,7 @@ describe("markdown sidebar", () => {
     const source = ["Intro", "", "```ts", "const x = 1;", "```", "", "**literal after**"].join(
       "\n",
     );
-    const panel = document.createElement("o-chat-detail-panel");
+    const panel = document.createElement("aurotrone-chat-detail-panel");
     panel.filePresentation = "mobile";
     panel.content = { kind: "markdown", content: "Rendered summary", rawText: source };
     container.append(panel);
@@ -339,7 +339,7 @@ describe("markdown sidebar", () => {
     const [url, init] = fetchMock.mock.calls[0] ?? [];
     expect(url instanceof Request ? url.url : url?.toString()).toContain("playback=1");
     expect(new Headers(init?.headers).get("Authorization")).toBe("Bearer session-token");
-    const player = panel.querySelector("o-chat-video-player");
+    const player = panel.querySelector("aurotrone-chat-video-player");
     expect(player?.mediaWidth).toBe(9);
     expect(player?.mediaHeight).toBe(16);
     expect(panel.querySelector(":scope > video")).toBeNull();
@@ -362,7 +362,7 @@ describe("markdown sidebar", () => {
         { filePresentation: presentation },
       );
 
-      const player = panel.querySelector("o-chat-audio-player");
+      const player = panel.querySelector("aurotrone-chat-audio-player");
       expect(player?.src).toBe("data:audio/wav;base64,UklGRg==");
     },
   );
@@ -439,7 +439,7 @@ describe("markdown sidebar", () => {
     async (change) => {
       let finishDownload!: (blob: Blob) => void;
       let signal!: AbortSignal;
-      const panel = document.createElement("o-chat-detail-panel");
+      const panel = document.createElement("aurotrone-chat-detail-panel");
       panel.content = {
         kind: "attachment",
         attachmentKind: "document",
@@ -510,7 +510,7 @@ describe("markdown sidebar", () => {
           : { status: "pending" };
       },
     });
-    const panel = document.createElement("o-chat-detail-panel");
+    const panel = document.createElement("aurotrone-chat-detail-panel");
     panel.filePresentation = "mobile";
     panel.content = contentFor(`/tmp/sidebar-first-${crypto.randomUUID()}.png`);
     container.append(panel);
@@ -550,7 +550,7 @@ describe("markdown sidebar", () => {
           return pending ? { status: "pending" } : { status: "ready", src };
         },
       } satisfies SidebarContent;
-      const panel = Object.assign(document.createElement("o-chat-detail-panel"), {
+      const panel = Object.assign(document.createElement("aurotrone-chat-detail-panel"), {
         content,
       });
       container.append(panel);
@@ -635,7 +635,7 @@ describe("markdown sidebar", () => {
     });
     const canvasContainer = createChatSidebarContainer(gateway.gateway);
     container.append(canvasContainer);
-    const panel = document.createElement("o-chat-detail-panel");
+    const panel = document.createElement("aurotrone-chat-detail-panel");
     panel.filePresentation = "mobile";
     panel.embedSandboxMode = "trusted";
     panel.canvasPluginSurfaceUrl = "https://canvas.example";
@@ -897,7 +897,7 @@ describe("file sidebar SVG preview", () => {
   ])(
     "renders desktop $name ($mimeType) without a lightbox callback",
     async ({ name, mimeType }) => {
-      const panel = document.createElement("o-chat-detail-panel");
+      const panel = document.createElement("aurotrone-chat-detail-panel");
       const source = '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10"/></svg>';
       panel.content = {
         kind: "file",
@@ -926,7 +926,7 @@ describe("file sidebar SVG preview", () => {
 
 describe("file sidebar HTML preview ownership", () => {
   it("restores preview mode on file replacement and source mode on line navigation", async () => {
-    const panel = document.createElement("o-chat-detail-panel");
+    const panel = document.createElement("aurotrone-chat-detail-panel");
     const first = {
       kind: "file" as const,
       path: "first.html",
@@ -937,7 +937,7 @@ describe("file sidebar HTML preview ownership", () => {
     container.append(panel);
     const preview = () =>
       expectDefined(
-        panel.querySelector<ChatHtmlPreviewElement>("o-chat-html-preview"),
+        panel.querySelector<ChatHtmlPreviewElement>("aurotrone-chat-html-preview"),
         "HTML preview",
       );
     const previewContainer = () =>
@@ -998,12 +998,12 @@ describe("file sidebar HTML preview ownership", () => {
     };
     setFileDraft(content, { content: "<h1>Draft</h1>", expectedHash: "saved" });
     try {
-      const panel = document.createElement("o-chat-detail-panel");
+      const panel = document.createElement("aurotrone-chat-detail-panel");
       panel.content = content;
       container.append(panel);
       await waitForSolid(() =>
         expect(
-          panel.querySelector<ChatHtmlPreviewElement>("o-chat-html-preview")?.html,
+          panel.querySelector<ChatHtmlPreviewElement>("aurotrone-chat-html-preview")?.html,
         ).toBe("<h1>Draft</h1>"),
       );
       panel.content = { ...content, line: 1 };

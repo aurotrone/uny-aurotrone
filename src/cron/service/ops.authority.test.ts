@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import { toPublicCronJob } from "../public-job.js";
 import { readCronJobScratchState } from "../scratch-store.js";
 import { setupCronServiceSuite, writeCronStoreSnapshot } from "../service.test-harness.js";
@@ -47,7 +47,7 @@ describe("scheduled tool policy provenance", () => {
           profileId: "fixture-operator",
           ...(kind === "script"
             ? {
-                oIdPrincipal: {
+                aurotroneIdPrincipal: {
                   kind: "member" as const,
                   peerKey: `iroh:${"fa".repeat(32)}`,
                   accountId: "script-member",
@@ -378,7 +378,7 @@ describe("scheduled tool policy provenance", () => {
         );
         expect(persistedNonToolRuntime?.runtimeAuthority).toBeUndefined();
         expect(persistedNonToolRuntime?.runtimeAuthorityRecoveryRequired).toBeUndefined();
-        const persistedAuthorityRow = runOStateWriteTransaction(({ db }) =>
+        const persistedAuthorityRow = runAurotroneStateWriteTransaction(({ db }) =>
           db
             .prepare("SELECT job_id FROM cron_job_runtime_authorities WHERE job_id = ?")
             .get(triggeredTransport.id),

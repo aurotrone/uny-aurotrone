@@ -25,7 +25,7 @@ const suite = createControlUiE2eSuite({
   startServerBeforeBrowser: true,
 });
 
-const receiptKey = "o.modelSetup.pendingActivation.v1";
+const receiptKey = "aurotrone.modelSetup.pendingActivation.v1";
 const detection = makeDetection({ authOptions: [providerLogin] });
 
 const gatewayOptions = {
@@ -56,9 +56,9 @@ async function cancelAndLeave(page: Page, gateway: Awaited<ReturnType<typeof ins
   await page.getByText("Complete provider sign-in").waitFor();
   expect(await readReceipt()).not.toBeNull();
   await gateway.deferNext(rpc.cancel);
-  await button(page.locator("o-modal-dialog o-modal-actions"), "Cancel").click();
+  await button(page.locator("aurotrone-modal-dialog aurotrone-modal-actions"), "Cancel").click();
   await gateway.waitForRequest(rpc.cancel);
-  expect(await page.locator("o-modal-dialog").count()).toBe(1);
+  expect(await page.locator("aurotrone-modal-dialog").count()).toBe(1);
   await page.goBack();
   await expectCount(page.locator("[data-models-catalog]"), 0);
   return { signIn, readReceipt };
@@ -72,7 +72,7 @@ suite.define(() => {
         setupContext({ viewport: { width: 1280, height: 800 } }),
         async ({ page }) => {
           const gateway = await installSetupGateway(page, {
-            featureMethods: [rpc.detect, rpc.activate, rpc.next, rpc.cancel, "o.chat"],
+            featureMethods: [rpc.detect, rpc.activate, rpc.next, rpc.cancel, "aurotrone.chat"],
             methodResponses: {
               [rpc.detect]: {
                 ...detection,
@@ -106,7 +106,7 @@ suite.define(() => {
                 ],
               },
               [rpc.cancel]: { status: "cancelled" },
-              "o.chat": {
+              "aurotrone.chat": {
                 sessionId: "consent-onboarding",
                 reply: "Your reviewed model is ready.",
                 action: "none",
@@ -125,10 +125,10 @@ suite.define(() => {
             agentId: "main",
             modelRef: "provider/selected",
           });
-          const dialog = page.locator("o-modal-dialog");
+          const dialog = page.locator("aurotrone-modal-dialog");
           await dialog.getByRole("heading", { name: "Review model setup" }).waitFor();
           expect(new URL(page.url()).pathname).toBe("/settings/model-providers");
-          expect(await gateway.getRequests("o.chat")).toHaveLength(0);
+          expect(await gateway.getRequests("aurotrone.chat")).toHaveLength(0);
           await button(dialog, "Continue").click();
           await dialog.getByText("Apply the reviewed changes?", { exact: true }).waitFor();
           await expect.poll(() => button(dialog, "Yes").isEnabled()).toBe(true);
@@ -137,9 +137,9 @@ suite.define(() => {
             { sessionId },
             { sessionId, answer: { stepId: "review" } },
           ]);
-          expect(await gateway.getRequests("o.chat")).toHaveLength(0);
+          expect(await gateway.getRequests("aurotrone.chat")).toHaveLength(0);
 
-          await button(dialog.locator("o-modal-actions"), decision).click();
+          await button(dialog.locator("aurotrone-modal-actions"), decision).click();
           if (decision === "Yes") {
             await expect.poll(() => new URL(page.url()).pathname).toBe("/custodian");
             await page.getByText("Your reviewed model is ready.", { exact: true }).waitFor();
@@ -156,7 +156,7 @@ suite.define(() => {
               .poll(() => page.evaluate((key) => localStorage.getItem(key), receiptKey))
               .toBeNull();
             expect(new URL(page.url()).pathname).toBe("/settings/model-providers");
-            expect(await gateway.getRequests("o.chat")).toHaveLength(0);
+            expect(await gateway.getRequests("aurotrone.chat")).toHaveLength(0);
             expect(await page.locator(".model-setup-success").count()).toBe(0);
           }
           const answered = await gateway.getRequests(rpc.next);
@@ -169,7 +169,7 @@ suite.define(() => {
               answer: { stepId: "consent", value: decision === "Yes" },
             });
           }
-          await expectRequestCounts(gateway, { [rpc.activate]: 1, "o.setup.activate": 0 });
+          await expectRequestCounts(gateway, { [rpc.activate]: 1, "aurotrone.setup.activate": 0 });
           for (const method of ["config.set", "config.patch", "config.apply"]) {
             expect(await gateway.getRequests(method)).toHaveLength(0);
           }
@@ -229,7 +229,7 @@ suite.define(() => {
         methodResponses: { ...gatewayOptions.methodResponses, [rpc.next]: wizardNotFound },
       });
       await replacement.goto(`${suite.server.baseUrl}settings/model-setup?firstRun=1`);
-      await button(replacement.locator("o-modal-dialog"), "Close").click();
+      await button(replacement.locator("aurotrone-modal-dialog"), "Close").click();
       expect((await nextGateway.getRequests(rpc.next)).map((request) => request.params)).toEqual([
         { sessionId: JSON.parse(previousReceipt!).wizard.sessionId },
       ]);

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FailoverError } from "../agents/failover/error.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { NotificationSummarySource } from "./notification-intent.js";
 import { createNotificationSummarizer } from "./notification-summary.js";
 
@@ -43,7 +43,7 @@ const source: NotificationSummarySource = {
   agentId: "research",
   reply: "Done.",
 };
-const cfg = {} as OConfig;
+const cfg = {} as AurotroneConfig;
 
 describe("notification summaries", () => {
   afterEach(() => {
@@ -109,7 +109,7 @@ describe("notification summaries", () => {
       agents: {
         defaults: { utilityModel: { primary: "fixture/first", fallbacks: ["fixture/second"] } },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     const summarize = createNotificationSummarizer({
       getRuntimeConfig: () => chained,
       timeoutMs: 60_000,

@@ -5,8 +5,8 @@ import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/channel-test-helpers";
-import { withServer, withTempDir } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import { withServer, withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { teamsQuotedRawTable } from "./format.test-fixtures.js";
 import { setMSTeamsRuntime } from "./runtime.js";
@@ -35,7 +35,7 @@ const mockState = vi.hoisted(() => ({
   ]),
 }));
 
-vi.mock("o/plugin-sdk/outbound-media", () => ({
+vi.mock("aurotrone/plugin-sdk/outbound-media", () => ({
   loadOutboundMediaFromUrl: mockState.loadOutboundMediaFromUrl,
 }));
 
@@ -281,7 +281,7 @@ describe.each(["file", "card", "poll"] as const)("Microsoft Teams %s thread rout
 
 describe("Microsoft Teams attachments", () => {
   it("delivers a workspace-relative attachment through the real Teams SDK and Bot Framework", async () => {
-    await withTempDir("o-msteams-sdk-media-", async (dir) => {
+    await withTempDir("aurotrone-msteams-sdk-media-", async (dir) => {
       const workspaceDir = await realpath(dir);
       const filePath = join(workspaceDir, "report.pdf");
       const fileContents = Buffer.from("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n");
@@ -290,8 +290,8 @@ describe("Microsoft Teams attachments", () => {
       const mediaAccess = { localRoots: [workspaceDir], workspaceDir, readFile: approvedReader };
 
       await writeFile(filePath, fileContents);
-      const actual = await vi.importActual<typeof import("o/plugin-sdk/outbound-media")>(
-        "o/plugin-sdk/outbound-media",
+      const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/outbound-media")>(
+        "aurotrone/plugin-sdk/outbound-media",
       );
       mockState.loadOutboundMediaFromUrl.mockImplementation(actual.loadOutboundMediaFromUrl);
 

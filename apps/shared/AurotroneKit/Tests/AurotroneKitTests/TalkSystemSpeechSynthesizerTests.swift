@@ -1,5 +1,5 @@
 import XCTest
-@testable import OKit
+@testable import AurotroneKit
 
 @MainActor
 final class TalkSystemSpeechSynthesizerTests: XCTestCase {

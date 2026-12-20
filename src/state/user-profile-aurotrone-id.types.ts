@@ -1,26 +1,26 @@
-export const AurotroneIdProfileProvider = "o.id";
+export const openAuroIdProfileProvider = "aurotrone.id";
 
-export type OIdProfileRoleAssignment = {
+export type AurotroneIdProfileRoleAssignment = {
   accountId: string;
   profileId: string;
   role: string;
   onlyIfUnassigned: boolean;
 };
 
-export const AurotroneIdInvitePlaceholderProvider = "o.id.invite";
+export const openAuroIdInvitePlaceholderProvider = "aurotrone.id.invite";
 
-export type OIdUserProfileInput = {
+export type AurotroneIdUserProfileInput = {
   accountId: string;
   name?: string | null;
   email?: string | null;
 };
 
-export type OIdUserProfiles = Record<
+export type AurotroneIdUserProfiles = Record<
   string,
   { id: string; displayName: string | null; email: string | null }
 >;
 
-export type OIdProfileDisplayMetadata = {
-  kind: "o-id-display";
+export type AurotroneIdProfileDisplayMetadata = {
+  kind: "aurotrone-id-display";
   email: string | null;
 };

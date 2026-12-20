@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { listenOnLoopback } from "../../../test-support/hanging-loopback-server.js";
 
 export async function startStalledSlackApiServer(events: string[]) {

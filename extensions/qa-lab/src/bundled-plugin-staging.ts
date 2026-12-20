@@ -1,8 +1,8 @@
 import { existsSync, readdirSync, readFileSync, type Dirent } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
-import { normalizeStringEntries, uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import { normalizeStringEntries, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { coerce as coerceSemver } from "semver";
 
 const QA_ALWAYS_STAGE_RUNTIME_PLUGIN_IDS: readonly string[] = ["image-generation-core"];
@@ -41,7 +41,7 @@ export async function resolveQaOwnerPluginIdsForProviderIds(params: {
       if (!entry.isDirectory()) {
         continue;
       }
-      const manifestPath = path.join(sourceRoot, entry.name, "o.plugin.json");
+      const manifestPath = path.join(sourceRoot, entry.name, "aurotrone.plugin.json");
       if (!existsSync(manifestPath)) {
         continue;
       }
@@ -131,7 +131,7 @@ export async function createQaBundledPluginsDir(params: {
           continue;
         }
         const candidate = path.join(sourceRoot, entry.name);
-        const manifestPath = path.join(candidate, "o.plugin.json");
+        const manifestPath = path.join(candidate, "aurotrone.plugin.json");
         let manifestId: string | null;
         try {
           const parsed = JSON.parse(readFileSync(manifestPath, "utf8")) as { id?: unknown };
@@ -160,7 +160,7 @@ export async function createQaBundledPluginsDir(params: {
         manifestDirs[0];
       stagedPluginSources.set(pluginId, {
         sourceDir,
-        manifestPath: manifestDir ? path.join(manifestDir, "o.plugin.json") : undefined,
+        manifestPath: manifestDir ? path.join(manifestDir, "aurotrone.plugin.json") : undefined,
       });
     }
   }
@@ -185,11 +185,11 @@ export async function createQaBundledPluginsDir(params: {
       await symlinkQaStagedEntry(sourceNodeModulesDir, stagedNodeModulesDir, entry);
     }
   }
-  const stagedOPackageDir = path.join(stagedRoot, "node_modules", "aurotrone");
-  await fs.mkdir(stagedOPackageDir, { recursive: true });
+  const stagedAurotronePackageDir = path.join(stagedRoot, "node_modules", "aurotrone");
+  await fs.mkdir(stagedAurotronePackageDir, { recursive: true });
   await fs.copyFile(
     path.join(params.repoRoot, "package.json"),
-    path.join(stagedOPackageDir, "package.json"),
+    path.join(stagedAurotronePackageDir, "package.json"),
   );
   const stagedTreeName =
     !existsSync(path.join(params.repoRoot, "dist")) &&
@@ -242,7 +242,7 @@ export async function createQaBundledPluginsDir(params: {
     const targetDir = path.join(bundledPluginsDir, pluginId);
     await fs.cp(sourceDir, targetDir, { recursive: true });
     if (manifestPath) {
-      await fs.copyFile(manifestPath, path.join(targetDir, "o.plugin.json"));
+      await fs.copyFile(manifestPath, path.join(targetDir, "aurotrone.plugin.json"));
     }
     const packagePath = path.join(sourceDir, "package.json");
     if (!existsSync(packagePath)) {
@@ -263,7 +263,7 @@ export async function createQaBundledPluginsDir(params: {
   }
   await symlinkQaStagedDirEntry(
     path.join(stagedRoot, "dist"),
-    path.join(stagedOPackageDir, "dist"),
+    path.join(stagedAurotronePackageDir, "dist"),
     true,
   );
   return {

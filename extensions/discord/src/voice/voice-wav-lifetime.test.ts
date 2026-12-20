@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { PassThrough } from "node:stream";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { defineDiscordVoiceTests } from "./voice-test-harness.test-support.js";
 
@@ -11,11 +11,11 @@ const workspace = vi.hoisted(() => ({
   beforeCreate: undefined as (() => void) | undefined,
   afterWrite: undefined as (() => Promise<void>) | undefined,
 }));
-vi.mock("o/plugin-sdk/temp-path", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/temp-path")>();
+vi.mock("aurotrone/plugin-sdk/temp-path", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/temp-path")>();
   return {
     ...actual,
-    resolvePreferredOTmpDir: () => workspace.rootDir,
+    resolvePreferredAurotroneTmpDir: () => workspace.rootDir,
     tempWorkspace: async (options: Parameters<typeof actual.tempWorkspace>[0]) => {
       workspace.beforeCreate?.();
       const temporary = await actual.tempWorkspace(options);
@@ -36,7 +36,7 @@ defineDiscordVoiceTests((h) => {
     workspace.beforeCreate = undefined;
     workspace.afterWrite = undefined;
     workspace.rootDir = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "o-voice-wav-lifetime-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-voice-wav-lifetime-")),
     );
   });
   afterEach(async () => {

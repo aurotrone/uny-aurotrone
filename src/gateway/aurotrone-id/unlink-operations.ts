@@ -9,7 +9,7 @@ import {
   type IrohEndpointKey,
   type SignedStatement,
   type StatementSigner,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { AuthorityAccepted, AuthorityRefusal } from "./authority-result.js";
 import type { StoredAuro } from "./auro-store.js";
 import { remoteAccessCounts } from "./remote-access-inventory.js";

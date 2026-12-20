@@ -76,7 +76,7 @@ suite.define(() => {
         const after = await gateway.deferNext("sessions.list", finishedQuery);
         const started = await page.evaluate(() => performance.now());
         await openChatSidePanelType(page, "Subagents");
-        const panel = pane.locator("o-chat-subagents-panel .subagents-desktop");
+        const panel = pane.locator("aurotrone-chat-subagents-panel .subagents-desktop");
         const working = panel.locator(".subagents-desktop__row[data-group=active]");
         await gateway.waitForRequest("sessions.list", { match: finishedQuery, after });
         await working.first().waitFor();

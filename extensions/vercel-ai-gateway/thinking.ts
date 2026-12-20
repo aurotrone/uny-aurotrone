@@ -1,11 +1,11 @@
-import type { ProviderThinkingProfile } from "o/plugin-sdk/core";
+import type { ProviderThinkingProfile } from "aurotrone/plugin-sdk/core";
 import {
   matchesExactOrPrefix,
   resolveClaudeThinkingProfile,
-} from "o/plugin-sdk/provider-model-shared";
-import { resolveEffortThinkingProfile } from "o/plugin-sdk/provider-thinking-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
-import { resolveVendorModelRow } from "o/plugin-sdk/vendor-model-row-runtime";
+} from "aurotrone/plugin-sdk/provider-model-shared";
+import { resolveEffortThinkingProfile } from "aurotrone/plugin-sdk/provider-thinking-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolveVendorModelRow } from "aurotrone/plugin-sdk/vendor-model-row-runtime";
 
 const UPSTREAM_OPENAI_PREFIX = "openai/";
 const UPSTREAM_ANTHROPIC_PREFIX = "anthropic/";

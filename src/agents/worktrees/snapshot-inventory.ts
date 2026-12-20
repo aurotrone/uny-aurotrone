@@ -477,16 +477,16 @@ export async function snapshotWorktree(
   const env: SnapshotIndexEnvironment = {
     GIT_INDEX_FILE: path.join(temporaryDirectory, "index"),
     GIT_AUTHOR_NAME: "Aurotrone",
-    GIT_AUTHOR_EMAIL: "o@localhost",
+    GIT_AUTHOR_EMAIL: "aurotrone@localhost",
     GIT_COMMITTER_NAME: "Aurotrone",
-    GIT_COMMITTER_EMAIL: "o@localhost",
+    GIT_COMMITTER_EMAIL: "aurotrone@localhost",
   };
   const inventory = await collectSnapshotInventory(input);
   await assertCurrent();
   const clean = inventory.headPaths === undefined;
   const snapshotRef = input.exactState
     ? `${exactSnapshotPrefix}${input.worktreeId}`
-    : `refs/o/snapshots/${clean ? "clean-v1/" : ""}${input.worktreeId}`;
+    : `refs/aurotrone/snapshots/${clean ? "clean-v1/" : ""}${input.worktreeId}`;
   const prepared =
     input.exactState || (clean && input.provisionedPaths.length === 0)
       ? undefined
@@ -613,7 +613,7 @@ export async function snapshotWorktree(
   await assertHeadCurrent();
   await requireGit(input.checkoutPath, ["update-ref", "--stdin", "-z"], {
     input: Buffer.from(
-      `start\0verify HEAD\0${inventory.head}\0${input.exactState ? `verify refs/heads/${input.exactState.branch}\0${input.exactState.expected.branchHead}\0` : ""}update ${snapshotRef}\0${commit}\0\0${input.exactState ? "" : `delete refs/o/snapshots/${clean ? "" : "clean-v1/"}${input.worktreeId}\0\0`}prepare\0commit\0`,
+      `start\0verify HEAD\0${inventory.head}\0${input.exactState ? `verify refs/heads/${input.exactState.branch}\0${input.exactState.expected.branchHead}\0` : ""}update ${snapshotRef}\0${commit}\0\0${input.exactState ? "" : `delete refs/aurotrone/snapshots/${clean ? "" : "clean-v1/"}${input.worktreeId}\0\0`}prepare\0commit\0`,
     ),
   });
   return { snapshotRef, provisionedState, ...(exact ? { exactStateDigest: exact.digest } : {}) };

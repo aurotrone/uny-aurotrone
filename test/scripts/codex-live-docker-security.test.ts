@@ -14,7 +14,7 @@ function bash(root: string, args: string[], env: NodeJS.ProcessEnv) {
 }
 
 it("retires AppArmor only after its owned container, preserving failed cleanup", () => {
-  const root = createTempDir("o-codex-docker-security-");
+  const root = createTempDir("aurotrone-codex-docker-security-");
   const bin = path.join(root, "bin");
   mkdirSync(bin);
   executable(
@@ -38,7 +38,7 @@ esac
 set -eu
 source "$LIBRARY"
 id() { printf '0\n'; }
-o_live_is_ci() { return 0; }
+aurotrone_live_is_ci() { return 0; }
 docker_e2e_docker_cmd() {
   case "$1" in
     info) printf '["name=apparmor","name=seccomp"]\n' ;;
@@ -60,10 +60,10 @@ for SCENARIO in success already-removed foreign-owner stop-failed unload-failed;
   printf '%s\n' "$SCENARIO" >>"$EVENTS"
   alive=1
   if [[ "$SCENARIO" == already-removed ]]; then alive=0; fi
-  o_codex_live_prepare_security "$POLICY_DIR"
+  aurotrone_codex_live_prepare_security "$POLICY_DIR"
   retained_dir="$CODEX_LIVE_SECURITY_DIR"
   cleanup_result=0
-  o_codex_live_cleanup_security || cleanup_result=$?
+  aurotrone_codex_live_cleanup_security || cleanup_result=$?
   printf 'result=%s\n' "$cleanup_result" >>"$EVENTS"
   if [[ -d "$retained_dir" ]]; then printf 'retained\n' >>"$EVENTS"; fi
 done
@@ -88,7 +88,7 @@ done
 });
 
 it("removes staged API credentials when the real wrapper cannot remove its container", () => {
-  const root = createTempDir("o-codex-docker-auth-cleanup-");
+  const root = createTempDir("aurotrone-codex-docker-auth-cleanup-");
   const bin = path.join(root, "bin");
   const harness = path.join(root, "harness");
   const runtime = path.join(root, "runtime");

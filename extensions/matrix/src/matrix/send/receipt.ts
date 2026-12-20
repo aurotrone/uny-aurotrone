@@ -1,7 +1,7 @@
 import {
   createMessageReceiptFromOutboundResults,
   type MessageReceiptPartKind,
-} from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-outbound";
 
 export type MatrixReceiptEvent = {
   messageId: string;

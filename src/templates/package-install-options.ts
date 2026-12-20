@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginCapabilityConsentHandler } from "../plugins/capability-consent.js";
 import type { TemplateInstallOutcome } from "../shared/template-install-notice.js";
 import type { TemplateAddStateOptions } from "./add-state-write.js";
@@ -18,7 +18,7 @@ export type TemplateSkillInstallConsent = { assertApproved: (pkg: TemplateSkillW
 
 export type InstallTemplatePackagesOptions = TemplatePluginRuntimeOptions &
   TemplateAddStateOptions & {
-    config?: OConfig;
+    config?: AurotroneConfig;
     auroHubBaseUrl?: string;
     pluginConsent?: TemplatePluginInstallConsent;
     skillConsent?: TemplateSkillInstallConsent;

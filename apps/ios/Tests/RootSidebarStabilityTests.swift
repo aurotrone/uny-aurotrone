@@ -1,5 +1,5 @@
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 import SwiftUI
 import Testing
 import UIKit
@@ -12,8 +12,8 @@ struct RootSidebarStabilityTests {
         let gatewayController = GatewayConnectionController(appModel: appModel, startDiscovery: false)
         let model = RootSidebarModel()
         // 40 pinned rows, then 23 recent rows of which the sidebar shows the newest 15.
-        func row(_ index: Int) -> OChatSessionEntry {
-            OChatSessionEntry(
+        func row(_ index: Int) -> AurotroneChatSessionEntry {
+            AurotroneChatSessionEntry(
                 key: "agent:main:work-\(index)",
                 kind: "direct",
                 updatedAt: Double(index),

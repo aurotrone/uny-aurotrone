@@ -11,7 +11,7 @@ import { captureSessionActorTranscriptRead } from "../config/sessions/session-ac
 import { resolveSessionTranscriptReadFence } from "../config/sessions/session-transcript-read-fence.js";
 import { startSessionTranscriptIndexReconcile } from "../config/sessions/session-transcript-reconcile.js";
 import type { SkillCommandSpec } from "../skills/types.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import type { SessionTitleFields } from "./session-utils.types.js";
 
 const EMPTY_SESSION_TITLE_FIELDS: SessionTitleFields = {
@@ -45,7 +45,7 @@ export async function readSessionTitleFieldsFromTranscriptAsync(
   };
   const resolved = resolveSqliteTranscriptReadScope(readScope);
   const options = toDatabaseOptions(resolved);
-  const databasePath = resolveOAgentSqlitePath(options);
+  const databasePath = resolveAurotroneAgentSqlitePath(options);
   const admission = resolveSessionTranscriptReadFence(resolved);
   const { withSessionHistoryWorkerDatabase } =
     await import("../config/sessions/session-transcript-worker-runtime.js");

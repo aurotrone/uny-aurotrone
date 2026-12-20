@@ -1,18 +1,18 @@
 import {
   createAccountListHelpers,
   hasConfiguredAccountValue,
-} from "o/plugin-sdk/account-helpers";
-import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "o/plugin-sdk/account-id";
-import { resolveNormalizedAccountEntry } from "o/plugin-sdk/account-resolution-runtime";
-import { resolveIntegerOption } from "o/plugin-sdk/number-runtime";
-import { mergePairLoopGuardConfig } from "o/plugin-sdk/pair-loop-guard-runtime";
-import { tryReadSecretFileSync } from "o/plugin-sdk/secret-file-runtime";
+} from "aurotrone/plugin-sdk/account-helpers";
+import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { resolveNormalizedAccountEntry } from "aurotrone/plugin-sdk/account-resolution-runtime";
+import { resolveIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
+import { mergePairLoopGuardConfig } from "aurotrone/plugin-sdk/pair-loop-guard-runtime";
+import { tryReadSecretFileSync } from "aurotrone/plugin-sdk/secret-file-runtime";
 import {
   normalizeSecretInputString,
   resolveSecretInputString,
-} from "o/plugin-sdk/secret-input";
-import { canResolveEnvSecretRefInReadOnlyPath } from "o/plugin-sdk/secret-ref-readonly";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/secret-input";
+import { canResolveEnvSecretRefInReadOnlyPath } from "aurotrone/plugin-sdk/secret-ref-readonly";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type {
   ClickClackAccountConfig,
   ClickClackGroupConfig,
@@ -314,8 +314,8 @@ export async function resolveClickClackAccountAsync(
     return account;
   }
   const [{ readSecretFile }, { FsSafeError }] = await Promise.all([
-    import("o/plugin-sdk/secret-file"),
-    import("o/plugin-sdk/security-runtime"),
+    import("aurotrone/plugin-sdk/secret-file"),
+    import("aurotrone/plugin-sdk/security-runtime"),
   ]);
   try {
     return {

@@ -68,8 +68,8 @@ const { ensureLoaded } = await import("../../src/cron/service/store.js");
 const { run } = await import("../../src/cron/service/ops-run.js");
 const { waitForCronRunQueue } = await import("../../src/cron/service/run-queue.js");
 const { saveCronStore, loadCronStore } = await import("../../src/cron/store.js");
-const { closeOAgentDatabasesAsync } = await import("../../src/state/o-agent-db.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+const { closeAurotroneAgentDatabasesAsync } = await import("../../src/state/aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
 let nowMs = Date.now();
 const storePath = path.join(stateDir, "cron", "jobs.json");
 const jobs: CronJob[] = Array.from({ length: 40 }, (_, index) => ({
@@ -308,7 +308,7 @@ try {
   state.stopped = true;
   await owner.stopCronScheduler(state);
   await scheduler.stop();
-  await closeOAgentDatabasesAsync(stateDir);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync(stateDir);
+  await closeAurotroneStateDatabaseAsync();
   await rm(stateDir, { recursive: true, force: true });
 }

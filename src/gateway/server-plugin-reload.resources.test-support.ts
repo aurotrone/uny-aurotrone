@@ -6,7 +6,7 @@ import { createModelRuntimeChoiceOwnerFixture } from "../agents/model-runtime-ch
 import { scopePreparedModelRuntimeLease } from "../agents/prepared-model-runtime-generation-scope.js";
 import { createPreparedModelRuntimeLease } from "../agents/prepared-model-runtime.plugin-lifetime.js";
 import { retainRuntimePluginWork } from "../agents/runtime-plugin-work.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getPluginInstance } from "../plugins/plugin-instance-scope.js";
 import type { PluginInstanceConsumer } from "../plugins/plugin-instance.types.js";
 import { waitForPluginRegistryRetirement } from "../plugins/runtime.js";
@@ -38,7 +38,7 @@ function expectServing(fixture: RecoveryFixture, instance = fixture.instance()) 
   fixture.expectServices({ firstStop: 0, siblingStop: 0 });
 }
 
-function resourceConfig(mode: string): OConfig {
+function resourceConfig(mode: string): AurotroneConfig {
   return { plugins: { allow: ["first", "sibling"], entries: { first: { config: { mode } } } } };
 }
 
@@ -493,7 +493,7 @@ export function registerPluginRetainedWorkReloadTests(
     const instance = fixture.instance();
     const release = instance.retainWork();
     const statuses = vi.spyOn(fixture.owner, "setReloadStatus");
-    const nextConfig: OConfig = {
+    const nextConfig: AurotroneConfig = {
       plugins: { allow: ["first", "sibling"], entries: { first: { config: { mode: "new" } } } },
     };
     vi.useFakeTimers();

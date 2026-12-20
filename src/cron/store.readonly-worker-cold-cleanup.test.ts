@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { listDirectoryTreeStrict } from "../infra/directory-walk.js";
 import * as workers from "../infra/worker-cpu.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db.js";
 import { installCronSnapshotFaults } from "./store.readonly-worker-faults.test-support.js";
 import { withCronStore } from "./store.worker.test-support.js";
 import { resolveCronStoreKeyAsync } from "./store/paths.js";
@@ -43,7 +43,7 @@ it.each(["read", "copy"] as const)(
         const remaining = async () =>
           (await listDirectoryTreeStrict(cacheRoot))
             .map((walkEntry) => walkEntry.relativePath)
-            .filter((name) => name.includes("o-sqlite-readonly-"));
+            .filter((name) => name.includes("aurotrone-sqlite-readonly-"));
         try {
           await expect(state.read(true)).rejects.toMatchObject({
             errors: [
@@ -64,7 +64,7 @@ it.each(["read", "copy"] as const)(
           expect(fault.count("staging-rm")).toBeGreaterThan(0);
           expect(await state.bytes()).toEqual(originalBytes);
           expect((await remaining()).length).toBeGreaterThan(0);
-          await closeOStateDatabaseByPathAsync(state.statePath("unrelated.sqlite"));
+          await closeAurotroneStateDatabaseByPathAsync(state.statePath("unrelated.sqlite"));
           expect((await remaining()).length).toBeGreaterThan(0);
           fault.allowRemoval();
           await state.close();

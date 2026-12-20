@@ -1,8 +1,8 @@
-import { resolveAgentModelPrimaryValue } from "o/plugin-sdk/provider-onboard";
+import { resolveAgentModelPrimaryValue } from "aurotrone/plugin-sdk/provider-onboard";
 import { describe, expect, it } from "vitest";
 import { buildDeepSeekProvider } from "./api.js";
 import { applyDeepSeekConfig } from "./onboard.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 const DEEPSEEK_DEFAULT_MODEL_REF = `deepseek/${manifest.modelCatalog.providers.deepseek.defaultModel}`;
 

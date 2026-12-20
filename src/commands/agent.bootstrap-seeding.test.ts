@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "./agent-command.test-mocks.js";
 import { prepareAgentCommandExecution } from "../agents/command/prepare.js";
@@ -8,8 +8,8 @@ import { readWorkspaceStateSnapshot } from "../agents/workspace-state-store.js";
 import { ensureAgentWorkspace } from "../agents/workspace.js";
 import type * as WorkspaceModule from "../agents/workspace.js";
 import { clearSessionStoreCacheForTest } from "../config/sessions/store-writer-state.js";
-import type { OConfig } from "../config/types.o.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { createThrowingTestRuntime } from "./test-runtime-config-helpers.js";
 
 const configIoMocks = vi.hoisted(() => ({
@@ -36,7 +36,7 @@ describe("agent command bootstrap seeding", () => {
     clearSessionStoreCacheForTest();
   });
 
-  afterEach(closeOStateDatabaseForTest);
+  afterEach(closeAurotroneStateDatabaseForTest);
 
   it.for([
     { name: "one-shot run", oneShotCliRun: true, seeded: false },
@@ -81,7 +81,7 @@ describe("agent command bootstrap seeding", () => {
         },
       },
       session: { store: path.join(home, "sessions.json"), mainKey: "main" },
-    } satisfies OConfig);
+    } satisfies AurotroneConfig);
     return prepareAgentCommandExecution(
       { message: "hi", agentId: "main", sessionId, oneShotCliRun, ...source },
       runtime,

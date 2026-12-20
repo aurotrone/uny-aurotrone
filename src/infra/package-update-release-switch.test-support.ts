@@ -25,13 +25,13 @@ export async function stagePackageRelease(
     path.join(packageRoot, "package.json"),
     JSON.stringify({ name: "aurotrone", version }),
   );
-  fs.writeFileSync(path.join(packageRoot, "o.mjs"), "export {};\n");
+  fs.writeFileSync(path.join(packageRoot, "aurotrone.mjs"), "export {};\n");
   fs.writeFileSync(
     path.join(packageRoot, "dist", "build-info.json"),
     JSON.stringify({ buildId: build }),
   );
   fs.mkdirSync(path.join(prefix, "bin"), { recursive: true });
-  fs.symlinkSync("../lib/node_modules/o/o.mjs", path.join(prefix, "bin", "aurotrone"));
+  fs.symlinkSync("../lib/node_modules/aurotrone/aurotrone.mjs", path.join(prefix, "bin", "aurotrone"));
   return {
     installTarget: createNpmTarget(fixture.globalRoot),
     packageName: "aurotrone",

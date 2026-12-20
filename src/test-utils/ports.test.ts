@@ -97,7 +97,7 @@ vi.mock("node:fs", async (importOriginal) => {
         : actual.readFileSync(...args),
   };
 });
-const poolKey = Symbol.for("o.testPortPool");
+const poolKey = Symbol.for("aurotrone.testPortPool");
 let savedPool: PropertyDescriptor | undefined;
 
 let ports: typeof import("./ports.js");

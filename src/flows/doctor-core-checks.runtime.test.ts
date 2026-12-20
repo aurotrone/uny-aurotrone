@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AnyAgentTool } from "../agents/tools/common.js";
 import { collectGatewayHealthFindings } from "../commands/doctor-gateway-health.js";
 import { createSqliteWalHealth } from "../commands/sqlite-wal-health.test-support.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { setPluginToolMeta } from "../plugins/tool-metadata.js";
 import { createCoreHealthChecks } from "./doctor-core-checks.js";
 import { exitCodeFromFindings } from "./doctor-lint-flow.js";
@@ -21,7 +21,7 @@ const mocks = vi.hoisted(() => {
     container: vi.fn(() => false),
     serviceState: vi.fn(),
     nodeInfo: vi.fn<typeof import("../daemon/runtime-paths.js").resolveNodeRuntimeInfo>(),
-    gatewayService: vi.fn(() => ({ label: "o-gateway" })),
+    gatewayService: vi.fn(() => ({ label: "aurotrone-gateway" })),
     providers: vi.fn((): Array<Record<string, unknown>> => []),
     defaultModel: vi.fn(() => ({ provider: "openai", model: "gpt-5.5" })),
     metadataScopes: [] as AsyncDisposable[],
@@ -32,7 +32,7 @@ const mocks = vi.hoisted(() => {
       readPreparedModelCatalog: handles.catalog,
     },
     "../agents/agent-bundle-mcp-tools.js": { createBundleMcpToolRuntime: handles.mcpRuntime },
-    "../agents/agent-tools.js": { createOCodingTools: handles.codingTools },
+    "../agents/agent-tools.js": { createAurotroneCodingTools: handles.codingTools },
     "../gateway/call.js": {
       buildGatewayProbeConnectionDetails: handles.connectionDetails,
       callGateway: handles.callGateway,
@@ -106,7 +106,7 @@ const { collectRuntimeToolSchemaFindings: inspectSchemas } =
 const objectSchema = { type: "object", properties: {} };
 const arraySchema = { type: "array", items: { type: "number" } };
 const runtime = { log() {}, error() {}, exit() {} };
-const localConfig: OConfig = { gateway: { mode: "local" } };
+const localConfig: AurotroneConfig = { gateway: { mode: "local" } };
 const invalidMcpSchema = 'tools[0].inputSchema.type: Invalid input: expected "object"';
 
 function agentConfig(...ids: string[]) {
@@ -117,7 +117,7 @@ function agentConfig(...ids: string[]) {
   };
 }
 
-function gatewayHealth(cfg: OConfig = localConfig) {
+function gatewayHealth(cfg: AurotroneConfig = localConfig) {
   return collectGatewayHealthFindings({ cfg });
 }
 
@@ -156,7 +156,7 @@ function mcpConfig(serverName = "fuzzplugin") {
   return mcpServers({ [serverName]: { command: "node", args: ["fuzzplugin-mcp.mjs"] } });
 }
 
-function mcpServers(servers: NonNullable<OConfig["mcp"]>["servers"]) {
+function mcpServers(servers: NonNullable<AurotroneConfig["mcp"]>["servers"]) {
   return { mcp: { servers } };
 }
 
@@ -476,7 +476,7 @@ describe("doctor gateway runtime checks", () => {
     mocks.callGateway.mockReset().mockResolvedValue({ degradedSecretOwners: [] });
     mocks.credentialsRequired.mockReset().mockReturnValue(false);
     mocks.serviceState.mockReset().mockResolvedValue(runningService());
-    mocks.gatewayService.mockReset().mockReturnValue({ label: "o-gateway" });
+    mocks.gatewayService.mockReset().mockReturnValue({ label: "aurotrone-gateway" });
   });
 
   it("projects SecretRef and SQLite warnings from one authenticated read-only status RPC", async () => {
@@ -708,7 +708,7 @@ describe("doctor gateway runtime checks", () => {
         severity: "warning",
         message,
         path: installed ? "/tmp/gateway.service" : "gateway.mode",
-        target: "o-gateway",
+        target: "aurotrone-gateway",
         fixHint,
       },
     ]);

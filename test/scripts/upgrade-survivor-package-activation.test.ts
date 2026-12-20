@@ -47,8 +47,8 @@ it.each([
   ["package-verification-recovery", "/tmp/package-recovery-paths/runtime/npm-prefix"],
   ["package-stranded-first-hop", "/tmp/package-recovery-paths/runtime/npm-prefix"],
   ["auth-profile-v2026-7-2-beta-5", "/tmp/package-recovery-paths/runtime/npm-prefix"],
-  ["projects-doctor", "/tmp/o-upgrade-survivor-package"],
-  ["projects-startup-migration", "/tmp/o-upgrade-survivor-package"],
+  ["projects-doctor", "/tmp/aurotrone-upgrade-survivor-package"],
+  ["projects-startup-migration", "/tmp/aurotrone-upgrade-survivor-package"],
 ])("keeps %s live package journals on native storage", (scenario, expectedPrefix) => {
   const paths = readUpgradeSurvivorPaths("/tmp/package-recovery-paths", {
     AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: scenario,
@@ -143,7 +143,7 @@ it("rejects repair receipts after non-manifest bytes change in either package tr
   const anchor = path.join(artifacts, "activation");
   const previous = path.join(anchor, "previous");
   const candidate = { version: "2026.9.10", build: { buildId: "candidate" } };
-  const configPath = path.join(artifacts, "o.json");
+  const configPath = path.join(artifacts, "aurotrone.json");
   const gateway = {
     mode: "local",
     port: 18789,

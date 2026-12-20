@@ -105,8 +105,8 @@ const {
   readSessionTranscriptModelContext,
 } = await import("./session-accessor.sqlite-model-context.js");
 const { runWithSessionTranscriptReadFence } = await import("./session-transcript-read-fence.js");
-const { closeOAgentDatabasesAsync } = await import("../../state/o-agent-db.js");
-const { closeOStateDatabaseAsync } = await import("../../state/o-state-db.js");
+const { closeAurotroneAgentDatabasesAsync } = await import("../../state/aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../state/aurotrone-state-db.js");
 const { drainGlobalSingletonLifecycleState } = await import("../../shared/global-singleton.js");
 async function readRequests() {
   for (const request of input.requests) {
@@ -158,8 +158,8 @@ try {
     );
   }
 } finally {
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   await drainGlobalSingletonLifecycleState();
   input.admissionPort.close();
   parentPort!.close();

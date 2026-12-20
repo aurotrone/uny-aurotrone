@@ -1,6 +1,6 @@
 .shell--navigation-rail,
 .sidebar--rail {
-  --rail-radius: calc(18px * var(--o-corner-radius-scale));
+  --rail-radius: calc(18px * var(--aurotrone-corner-radius-scale));
   --rail-hairline: var(--shell-divider-color);
 }
 
@@ -64,7 +64,7 @@
 }
 
 .shell:not(.shell--nav-collapsed, .shell--settings) .sidebar-rail,
-.shell-nav:has(o-app-sidebar[data-peek]) .sidebar-rail {
+.shell-nav:has(aurotrone-app-sidebar[data-peek]) .sidebar-rail {
   border-inline-end-color: transparent;
 }
 
@@ -429,9 +429,9 @@
 html.aurotrone-native-macos,
 html.aurotrone-native-desktop[data-native-platform="macos"] {
   .shell:not(.shell--mobile-nav) .sidebar-rail {
-    padding-top: var(--o-native-titlebar-height, 52px);
+    padding-top: var(--aurotrone-native-titlebar-height, 52px);
     border-image: linear-gradient(
-        transparent var(--o-native-titlebar-height, 52px),
+        transparent var(--aurotrone-native-titlebar-height, 52px),
         var(--border) 0
       )
       0 1;
@@ -440,7 +440,7 @@ html.aurotrone-native-desktop[data-native-platform="macos"] {
   .shell--navigation-rail.shell--nav-collapsed:not(.shell--mobile-nav) {
     .shell-nav {
       border-image: linear-gradient(
-          transparent var(--o-native-titlebar-height, 52px),
+          transparent var(--aurotrone-native-titlebar-height, 52px),
           var(--resize-handle-rest-color) 0
         )
         0 1;
@@ -448,7 +448,7 @@ html.aurotrone-native-desktop[data-native-platform="macos"] {
 
     .sidebar {
       background: linear-gradient(
-        transparent var(--o-native-titlebar-height, 52px),
+        transparent var(--aurotrone-native-titlebar-height, 52px),
         var(--sidebar-bg) 0
       );
     }
@@ -464,7 +464,7 @@ html.aurotrone-native-web-chrome:not(.aurotrone-native-macos):not([data-native-p
 html.aurotrone-native-web-chrome:not(.aurotrone-native-macos):not([data-native-platform="macos"])
   .shell--settings:not(.shell--mobile-nav)
   .sidebar-rail {
-  padding-top: var(--o-native-titlebar-height, 52px);
+  padding-top: var(--aurotrone-native-titlebar-height, 52px);
 }
 
 html.aurotrone-native-web-chrome body .shell:not(.shell--mobile-nav) .sidebar-shell {
@@ -494,7 +494,7 @@ html.aurotrone-native-web-chrome body .shell:not(.shell--mobile-nav) .sidebar-sh
     .sidebar-workspace-header__main,
     .sidebar-identity-card
   ) {
-  border-radius: calc(10px * var(--o-corner-radius-scale, 1));
+  border-radius: calc(10px * var(--aurotrone-corner-radius-scale, 1));
 }
 
 .shell--mobile-nav .sidebar-rail__pins {
@@ -543,7 +543,7 @@ html.aurotrone-native-web-chrome body .shell:not(.shell--mobile-nav) .sidebar-sh
       display: none;
     }
 
-    .shell-nav:has(o-app-sidebar[data-peek]) {
+    .shell-nav:has(aurotrone-app-sidebar[data-peek]) {
       clip-path: none;
       box-shadow: var(--shadow-lg);
 

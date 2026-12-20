@@ -3,7 +3,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import * as runContext from "../../agents/admitted-run-context.js";
-import { createOCodingTools } from "../../agents/agent-tools.js";
+import { createAurotroneCodingTools } from "../../agents/agent-tools.js";
 import * as cliGrants from "../../agents/cli-runner/mcp-grant-context.js";
 import * as cronAuthority from "../../agents/cron-creator-authority-context.js";
 import { withPreparedEmbeddedGatewayTools } from "../../agents/embedded-agent-runner/run/attempt-gateway-tools.js";
@@ -16,7 +16,7 @@ import * as gatewayCaller from "../../agents/tools/gateway-caller-context.js";
 import * as runtimeConfig from "../../config/config.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
 import type { SessionCreatedActor } from "../../config/sessions/session-entry-provenance.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { CronService } from "../../cron/service.js";
 import { createNoopLogger } from "../../cron/service.test-harness.js";
 import type { CronServiceDeps } from "../../cron/service/state.js";
@@ -26,7 +26,7 @@ import { getPluginToolMeta } from "../../plugins/tool-metadata.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
 import type { InputProvenance } from "../../sessions/input-provenance.js";
 import { trackAsyncWork } from "../../shared/async-work-scope.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db-lifecycle.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { cleanupSessionStateForTest } from "../../test-utils/session-state-cleanup.js";
@@ -58,7 +58,7 @@ export function installRequesterCronAuthorityTestHooks(
 
   beforeEach(() => {
     pruneStaleControlPlaneBuckets(Number.MAX_SAFE_INTEGER);
-    stateDir = tempDirs.make("o-requester-cron-authority-");
+    stateDir = tempDirs.make("aurotrone-requester-cron-authority-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     runtimeConfig.setRuntimeConfigSnapshot(cfg);
     replaceSessionEntrySync(
@@ -83,7 +83,7 @@ export function installRequesterCronAuthorityTestHooks(
     await cron?.waitForIdle();
     revokeRequesterCronAuthority(SESSION);
     await cleanupSessionStateForTest({ stateDir });
-    closeOAgentDatabasesForTest(stateDir);
+    closeAurotroneAgentDatabasesForTest(stateDir);
     runtimeConfig.clearRuntimeConfigSnapshot();
     vi.unstubAllEnvs();
   });
@@ -177,7 +177,7 @@ export async function inRun<T>(
 
 export function createCronFixture(
   listConfiguredChannels: () => Promise<string[]> = async () => [],
-  config: OConfig = cfg,
+  config: AurotroneConfig = cfg,
   deps: Partial<
     Pick<CronServiceDeps, "runIsolatedAgentJob" | "enqueueSessionEvent" | "sendCronFailureAlert">
   > = {},
@@ -215,7 +215,7 @@ export async function createCreatorTransportTools(params: {
   session?: { sessionKey: string; sessionId: string };
   transport: "cli" | "embedded";
   requesterOrigin?: RequesterOrigin;
-  config: OConfig;
+  config: AurotroneConfig;
   admitted: runContext.AdmittedRunContext;
   creator?: CronCreatorAuthorityCapability;
   senderIsOwner: boolean;
@@ -343,7 +343,7 @@ export async function createCreatorTransportTools(params: {
   const creatorTools: cronTools.CronCreatorToolAllowlistEntry[] = [];
   const creatorCapture: cronTools.CronToolsAllowCaptureRef = {};
   const tools = await gatewayCaller.withGatewayToolCallerIdentity(callerIdentity, () =>
-    createOCodingTools({
+    createAurotroneCodingTools({
       config,
       agentId,
       ...toolContext,
@@ -357,7 +357,7 @@ export async function createCreatorTransportTools(params: {
         includeBaseCodingTools: toolsAllow.includes("write"),
         includeShellTools: toolsAllow.includes("exec"),
         includeChannelTools: false,
-        includeOTools: true,
+        includeAurotroneTools: true,
         includePluginTools: false,
       },
     }),

@@ -1,4 +1,4 @@
-import { withCommandProcessScope, type SpawnResult } from "o/plugin-sdk/process-runtime";
+import { withCommandProcessScope, type SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
 import {
   crabboxCommandError,
   runCrabboxCommandWithCoordinatorRetry,

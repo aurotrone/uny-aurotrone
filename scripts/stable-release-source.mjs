@@ -4,7 +4,7 @@ import { parseArgs } from "node:util";
 import { isDirectRunUrl } from "./lib/direct-run.mjs";
 import { parseReleaseVersion } from "./lib/release-version.mjs";
 
-const API = "https://api.github.com/repos/o/o";
+const API = "https://api.github.com/repos/aurotrone/aurotrone";
 const SHA = /^[a-f0-9]{40}$/u;
 
 export function validateStableReleaseSource(value, targetSha, dispatchId) {

@@ -1,30 +1,30 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { createOCodingTools } from "o/plugin-sdk/agent-harness";
+import { createAurotroneCodingTools } from "aurotrone/plugin-sdk/agent-harness";
 import {
   embeddedAgentLog,
   invokeNativeHookRelay,
   nativeHookRelayTesting,
   resolveActiveEmbeddedRunSessionId,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { replaceRuntimeAuthProfileStoreSnapshots } from "o/plugin-sdk/agent-runtime";
-import { openFileBackedSessionManagerForTest } from "o/plugin-sdk/agent-runtime-test-contracts";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { replaceRuntimeAuthProfileStoreSnapshots } from "aurotrone/plugin-sdk/agent-runtime";
+import { openFileBackedSessionManagerForTest } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
 import {
   onInternalDiagnosticEvent,
   waitForDiagnosticEventsDrained,
   type DiagnosticEventPayload,
-} from "o/plugin-sdk/diagnostic-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { initializeGlobalHookRunner, registerInternalHook } from "o/plugin-sdk/hook-runtime";
-import { registerMemoryCapability } from "o/plugin-sdk/memory-core-host-runtime-core";
-import { MESSAGE_TOOL_DELIVERY_HINTS } from "o/plugin-sdk/message-tool-delivery-hints";
-import { createMockPluginRegistry } from "o/plugin-sdk/plugin-test-runtime";
-import { setRuntimeConfigSnapshot } from "o/plugin-sdk/runtime-config-snapshot";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { awaitGateBeforeSettlement } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { initializeGlobalHookRunner, registerInternalHook } from "aurotrone/plugin-sdk/hook-runtime";
+import { registerMemoryCapability } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+import { MESSAGE_TOOL_DELIVERY_HINTS } from "aurotrone/plugin-sdk/message-tool-delivery-hints";
+import { createMockPluginRegistry } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { setRuntimeConfigSnapshot } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { awaitGateBeforeSettlement } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { defaultCodexAppInventoryCache } from "./app-inventory-cache.js";
 import { codexAppInventoryResponse } from "./app-inventory.test-helpers.js";
@@ -856,7 +856,7 @@ describe("runCodexAppServerAttempt", () => {
         });
         const environmentAddParams = getMockRequestParams(request, "environment/add");
         expect(nativeToolSurfaceEnabled).toBe(true);
-        expect(environmentAddParams?.environmentId).toMatch(/^o-sandbox-/);
+        expect(environmentAddParams?.environmentId).toMatch(/^aurotrone-sandbox-/);
         expect(environmentAddParams?.execServerUrl).toMatch(new RegExp("^ws://127[.]0[.]0[.]1:"));
         expect(startParams).toMatchObject({
           cwd: "/workspace",
@@ -1242,10 +1242,10 @@ describe("runCodexAppServerAttempt", () => {
     expect(registeredToolNames).toContain("message");
     expect(registeredToolNames).toContain("web_search");
     expect(normal.instructions).not.toContain(
-      "Deferred searchable Aurotrone dynamic tools available: o.web_search",
+      "Deferred searchable Aurotrone dynamic tools available: aurotrone.web_search",
     );
     expect(withWebSearch.instructions).toContain(
-      "Deferred searchable Aurotrone dynamic tools available: o.web_search.",
+      "Deferred searchable Aurotrone dynamic tools available: aurotrone.web_search.",
     );
     for (const bridge of [normal.bridge, withWebSearch.bridge, nextNormal.bridge]) {
       const webSearchSpec = flattenSpecsWithNamespace(bridge.specs).find(
@@ -1428,7 +1428,7 @@ describe("runCodexAppServerAttempt", () => {
 
     const params = createRunParams();
     setCodexTestToolFactory(params, (options) => {
-      const tools = createOCodingTools(options).filter((tool) =>
+      const tools = createAurotroneCodingTools(options).filter((tool) =>
         ["read", "write", "edit", "apply_patch", "exec", "process", "progress_card"].includes(
           tool.name,
         ),
@@ -1658,7 +1658,7 @@ describe("runCodexAppServerAttempt", () => {
     await attachSqliteSessionTarget(params, path.join(tempDir, "memory.sqlite"), "session-1");
     await appendSqliteHistoryMessage(params, {
       ...userMessage("previous visible request", 1),
-      __o: { upstreamUserText: privateText },
+      __aurotrone: { upstreamUserText: privateText },
     } as ReturnType<typeof userMessage>);
     const originalParse = JSON.parse;
     let privateParseBytes = 0;
@@ -2123,8 +2123,8 @@ describe("runCodexAppServerAttempt", () => {
     );
     const copilotMirrorMessage = {
       ...assistantMessage("copilot mirror context also matters", bindingUpdatedAt + 3_000),
-      __o: { mirrorIdentity: "copilot:assistant-1" },
-    } as ReturnType<typeof assistantMessage> & { __o: { mirrorIdentity: string } };
+      __aurotrone: { mirrorIdentity: "copilot:assistant-1" },
+    } as ReturnType<typeof assistantMessage> & { __aurotrone: { mirrorIdentity: string } };
     sessionManager.appendMessage(copilotMirrorMessage);
     const harness = createResumeHarness();
 
@@ -2921,7 +2921,7 @@ describe("runCodexAppServerAttempt", () => {
     const harness = createStartedThreadHarness();
 
     setCodexTestToolFactory(params, (options) => {
-      const tools = createOCodingTools(options).filter((tool) => tool.name === "read");
+      const tools = createAurotroneCodingTools(options).filter((tool) => tool.name === "read");
       for (const tool of tools) {
         tool.execute = executeRead;
       }
@@ -3700,7 +3700,7 @@ describe("runCodexAppServerAttempt", () => {
         role: "user" as const,
         content: prompt,
         timestamp: Date.now(),
-        __o: { senderId: sender.id, senderName: sender.name },
+        __aurotrone: { senderId: sender.id, senderName: sender.name },
       };
       params.userTurnTranscriptRecorder = createSteeringRecorder(
         message,
@@ -3731,7 +3731,7 @@ describe("runCodexAppServerAttempt", () => {
             request.params as {
               additionalContext?: Record<string, { kind: string; value: string }>;
             }
-          ).additionalContext?.o_current_sender,
+          ).additionalContext?.aurotrone_current_sender,
       ),
     ).toEqual([
       {
@@ -4344,10 +4344,10 @@ describe("runCodexAppServerAttempt", () => {
       true,
     );
     expect(payloads[offIndex]?.channelData).toEqual({
-      oProgressKind: "fast-mode-auto",
+      aurotroneProgressKind: "fast-mode-auto",
     });
     expect(payloads[onIndex]?.channelData).toEqual({
-      oProgressKind: "fast-mode-auto",
+      aurotroneProgressKind: "fast-mode-auto",
     });
     expect(fastProgressEventSummaries(onAgentEvent)).toEqual([
       "💨Fast: auto-off(34s>=30s)",

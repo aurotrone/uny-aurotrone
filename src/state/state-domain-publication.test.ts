@@ -8,7 +8,7 @@ import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.j
 import {
   openTrackedStateDatabase,
   readTrackedStateDatabaseIdentity,
-} from "./o-state-db-handle.js";
+} from "./aurotrone-state-db-handle.js";
 import {
   batchStateDomainPublications,
   createStateDomainPublication,

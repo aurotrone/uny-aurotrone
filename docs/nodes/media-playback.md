@@ -112,8 +112,8 @@ such as `%20`.
 
 Native clients resolve ticketed media against the connected Gateway URL,
 preserving its reverse-proxy path prefix. A Gateway reached at
-`wss://gateway.example/o` loads managed media beneath
-`https://gateway.example/o/api/chat/media/outgoing/`, not the server root.
+`wss://gateway.example/aurotrone` loads managed media beneath
+`https://gateway.example/aurotrone/api/chat/media/outgoing/`, not the server root.
 
 The ticketed byte routes support:
 

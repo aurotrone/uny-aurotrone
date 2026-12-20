@@ -8,11 +8,11 @@ import {
 } from "../infra/sqlite-schema-contract.js";
 import { quoteSqliteIdentifier } from "../infra/sqlite-schema-sql.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
 import {
   RETIRED_COMMITMENTS_SCHEMA_SQL,
   SHIPPED_RETIRED_COMMITMENTS_SCHEMA_SQL,
-} from "./o-state-schema-retired.js";
+} from "./aurotrone-state-schema-retired.js";
 
 const stateDbLog = createSubsystemLogger("state/db");
 export const logRetiredStateTableMigration = (message: string) => stateDbLog.info(message);
@@ -172,14 +172,14 @@ function collectRetainedSchemaSql(db: DatabaseSync): Map<string, string> {
 }
 
 function assertNoRetiredCommitmentsSchemaDependencies(db: DatabaseSync): void {
-  const probeTable = "__o_retired_commitments_probe";
+  const probeTable = "__aurotrone_retired_commitments_probe";
   if (tableExists(db, probeTable)) {
     throw new Error(
       `Aurotrone state database already contains ${probeTable}; refusing destructive migration.`,
     );
   }
   const before = collectRetainedSchemaSql(db);
-  const savepoint = "o_probe_commitments_dependencies";
+  const savepoint = "aurotrone_probe_commitments_dependencies";
   db.exec(`SAVEPOINT ${savepoint};`);
   let changedObject: string | undefined;
   try {
@@ -235,7 +235,7 @@ function migrateRetiredCommitmentsSchema(db: DatabaseSync, previousVersion: numb
   assertNoRetiredCommitmentsForeignKeys(db);
   assertNoRetiredCommitmentsSchemaDependencies(db);
   assertVirtualTablesUsable(db, "before");
-  const savepoint = "o_retire_commitments_v7";
+  const savepoint = "aurotrone_retire_commitments_v7";
   db.exec(`SAVEPOINT ${savepoint};`);
   try {
     db.exec("DROP TABLE commitments;");

@@ -79,7 +79,7 @@ function runCandidate(
   options: Parameters<typeof writeCandidate>[1] = {},
   replacement = false,
 ) {
-  const root = tempDirs.make("o-consent-");
+  const root = tempDirs.make("aurotrone-consent-");
   const entry = writeCandidate(root, options);
   if (replacement) {
     writeCandidate(root, {}, "replacement.cjs");
@@ -150,8 +150,8 @@ const installsFor = (calls: string[][]) =>
   calls.filter((args) => args[1] === "install" && !args.includes("--help"));
 
 const fixtureCommand = `
-source scripts/lib/o-e2e-instance.sh
-o_e2e_fixture_plugin_command o_e2e_maybe_timeout 5s node "$AUROTRONE_ENTRY" --
+source scripts/lib/aurotrone-e2e-instance.sh
+aurotrone_e2e_fixture_plugin_command aurotrone_e2e_maybe_timeout 5s node "$AUROTRONE_ENTRY" --
 `.trim();
 
 const sweepFixtureLoader = `
@@ -160,7 +160,7 @@ source() {
     pack_fixture_archive() { :; }
     pack_fixture_plugin_with_invalid_extension_entry() { :; }
     start_npm_fixture_registry() { :; }
-    o_plugins_cleanup_fixture_servers() { :; }
+    aurotrone_plugins_cleanup_fixture_servers() { :; }
   else
     builtin source "$@"
   fi
@@ -271,7 +271,7 @@ ${fixtureCommand} plugins update fixture`,
   });
 
   it.each([
-    [false, "o-kitchen-sink-fixture", "aurohub:@aurotrone/plugin-e2e-fixture"],
+    [false, "aurotrone-kitchen-sink-fixture", "aurohub:@aurotrone/plugin-e2e-fixture"],
     [true, "custom-plugin", "aurohub:@example/custom-plugin"],
   ] as const)("selects the AuroHub identity (live=%s)", (live, expectedId, expectedSpec) => {
     const result = runCandidate(

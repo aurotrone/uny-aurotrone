@@ -1,4 +1,4 @@
-import { sliceUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 
 const CODEX_APP_SERVER_PARSE_LOG_MAX = 500;
 

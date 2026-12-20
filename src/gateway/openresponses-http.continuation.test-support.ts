@@ -7,9 +7,9 @@ import { recordAgentRunTerminalOutcome } from "../channels/turn/agent-run-termin
 import * as logger from "../logger.js";
 import { seedPluginStateEntriesForTests } from "../plugin-state/plugin-state-store.test-helpers.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { findSseEvent, parseSseEvents } from "./http-stream.test-support.js";
 import type { ResponseResource } from "./open-responses.schema.js";
 import { rememberResponseSession } from "./openresponses-session-store.js";
@@ -117,7 +117,7 @@ export function registerOpenResponsesContinuationTests({
     expect(res.status).toBe(200);
     const json = (await res.json()) as { id?: string };
     expect(json.id).toMatch(/^resp_/);
-    const stored = openOStateDatabase()
+    const stored = openAurotroneStateDatabase()
       .db.prepare(
         "SELECT value_json FROM plugin_state_entries WHERE plugin_id = 'core:openresponses' AND namespace = 'response-sessions' AND entry_key = ?",
       )
@@ -125,7 +125,7 @@ export function registerOpenResponsesContinuationTests({
     expect(stored?.value_json).toEqual(expect.any(String));
     expect(stored?.value_json).not.toContain(bearer);
     expect(stored?.value_json).not.toContain(createHash("sha256").update(bearer).digest("hex"));
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const foreign = await post(
       { previous_response_id: json.id },
       { authorization: "Bearer synthetic-different-password" },

@@ -7,7 +7,7 @@ import { buildCommandTestParams } from "../../auto-reply/reply/commands.test-har
 import { resolveBoundAcpDispatchSessionKey } from "../../auto-reply/reply/dispatch-from-config.context.js";
 import { finalizeInboundContext } from "../../auto-reply/reply/inbound-context.js";
 import { getSessionBindingService } from "../../infra/outbound/session-binding-service.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { resolveChatSendOriginatingRoute } from "./chat-origin-routing.js";
 
 const sessionKey = "agent:main:dashboard:11111111-1111-4111-8111-111111111111";
@@ -17,7 +17,7 @@ const cfg = { session: { threadBindings: { enabled: true } } };
 function webchatContext(key = sessionKey, deliver = false) {
   const origin = resolveChatSendOriginatingRoute({
     sessionKey: key,
-    client: { id: "o-control-ui", mode: "webchat" },
+    client: { id: "aurotrone-control-ui", mode: "webchat" },
     deliver,
     entry: { delivery: { kind: "internal" } },
   });
@@ -39,10 +39,10 @@ function resolveBinding(ctx = webchatContext()) {
 describe("dashboard WebChat ACP binding", () => {
   const tempDirs = useAutoCleanupTempDirTracker(afterEach);
   beforeEach(() => {
-    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("o-webchat-acp-"));
+    vi.stubEnv("AUROTRONE_STATE_DIR", tempDirs.make("aurotrone-webchat-acp-"));
   });
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     vi.unstubAllEnvs();
   });
 
@@ -67,7 +67,7 @@ describe("dashboard WebChat ACP binding", () => {
         },
       },
     });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(await resolveBinding()).toBe(targetSessionKey);
     const compactParams = buildCommandTestParams("/compact", cfg, {
       ...webchatContext(),

@@ -11,15 +11,15 @@ import { composeSessionSourceAssertion } from "../config/sessions/session-source
 import { readSessionTranscriptBoundedMessageTailPageAsync } from "../gateway/session-transcript-readers.js";
 import { SqliteWorkerError } from "../infra/sqlite-worker-contract.js";
 import { readDatabasePathIdentitySync } from "../infra/sqlite-worker-identity.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db-lifecycle.js";
-import * as agentDatabases from "../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import { runOAgentWorkerWrite } from "../state/o-agent-write-admission.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import * as agentDatabases from "../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import { runAurotroneAgentWorkerWrite } from "../state/aurotrone-agent-write-admission.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
@@ -68,8 +68,8 @@ function fakeTimers() {
 }
 const silenceWarnings = () => vi.spyOn(console, "warn").mockImplementation(() => {});
 async function displaceMetadata(savedPath: string, replacement: boolean) {
-  const metadataPath = resolveOAgentSqlitePath(target);
-  await closeOAgentDatabasesAsync(harness.stateDir);
+  const metadataPath = resolveAurotroneAgentSqlitePath(target);
+  await closeAurotroneAgentDatabasesAsync(harness.stateDir);
   await fs.rename(metadataPath, savedPath);
   if (replacement) {
     await fs.writeFile(metadataPath, new Uint8Array());
@@ -192,9 +192,9 @@ it.each(["current", "runtime-entry", "worker-preparation"] as const)(
     const revoke = () => controller.abort(new Error("prepared requester revoked"));
     let bootstrap = false;
     let entered = false;
-    const open = agentDatabases.withOAgentDatabaseRuntimeFromExecution;
+    const open = agentDatabases.withAurotroneAgentDatabaseRuntimeFromExecution;
     const opening = vi
-      .spyOn(agentDatabases, "withOAgentDatabaseRuntimeFromExecution")
+      .spyOn(agentDatabases, "withAurotroneAgentDatabaseRuntimeFromExecution")
       .mockImplementationOnce((options, execution, operation, assertCurrent, signal) => {
         entered = bootstrap = true;
         if (phase === "runtime-entry") {
@@ -243,12 +243,12 @@ it.each(["current", "runtime-entry", "worker-preparation"] as const)(
         await expect(creating).rejects.toThrow("prepared requester revoked");
       }
       expect(entered).toBe(true);
-      const present = await fs.stat(resolveOAgentSqlitePath(coldTarget)).then(
+      const present = await fs.stat(resolveAurotroneAgentSqlitePath(coldTarget)).then(
         () => true,
         () => false,
       );
       expect(present).toBe(phase === "current");
-      using database = new DatabaseSync(resolveOStateSqlitePath(), { readOnly: true });
+      using database = new DatabaseSync(resolveAurotroneStateSqlitePath(), { readOnly: true });
       expect(
         database
           .prepare("SELECT agent_id FROM agent_databases WHERE agent_id = ?")
@@ -288,7 +288,7 @@ it.each(["concurrent", "implicit", "alias", "retargeted-alias"] as const)(
     let releaseB: (() => void) | undefined;
     try {
       if (mode === "concurrent") {
-        blocker = runOAgentWorkerWrite(sourceB.options, writerGate.wait);
+        blocker = runAurotroneAgentWorkerWrite(sourceB.options, writerGate.wait);
         await writerGate.entered;
         pendingB = registerClientVoiceConsultRun({ ...binding, physicalSource: sourceB });
         void pendingB.catch(() => {});
@@ -403,7 +403,7 @@ it.for([false, true])(
   "preserves a displaced metadata file and confirmed send through marker retry (replacement=%s)",
   async (replacement, { signal }) => {
     const voiceSessionId = await seedDigest("channel:marker-retry");
-    const metadataPath = resolveOAgentSqlitePath({ agentId: "main" });
+    const metadataPath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     const savedPath = `${metadataPath}.displaced`;
     const { sending, finishSend } = holdSend();
     using _ = fakeTimers();
@@ -419,7 +419,7 @@ it.for([false, true])(
         return undefined;
       });
       const untouched = replacement ? afterMarker?.size === 0 : afterMarker === undefined;
-      await closeOAgentDatabasesAsync(harness.stateDir);
+      await closeAurotroneAgentDatabasesAsync(harness.stateDir);
       await fs.rm(metadataPath, { force: true });
       await fs.rename(savedPath, metadataPath);
       await closeVoice(voiceSessionId);
@@ -473,7 +473,7 @@ it.each(["different path", "same path replacement"] as const)(
   async (replacement) => {
     const { sessionKey } = target;
     const voiceSessionId = await seedDigest("channel:original-store");
-    const originalPath = resolveOAgentSqlitePath({ agentId: "main" });
+    const originalPath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     const archivedPath = path.join(harness.stateDir, "original-agent.sqlite");
     const otherState =
       replacement === "different path"
@@ -486,7 +486,7 @@ it.each(["different path", "same path replacement"] as const)(
       await closeVoice(voiceSessionId, { sessionKey });
       await settleDigestAttempts();
       if (replacement === "same path replacement") {
-        await closeOAgentDatabasesAsync(harness.stateDir);
+        await closeAurotroneAgentDatabasesAsync(harness.stateDir);
         await fs.rename(originalPath, archivedPath);
       } else {
         setTestEnvValue("AUROTRONE_STATE_DIR", otherState);
@@ -503,7 +503,7 @@ it.each(["different path", "same path replacement"] as const)(
       expect(sendDurableMessageBatch).toHaveBeenCalledOnce();
 
       if (replacement === "same path replacement") {
-        await closeOAgentDatabasesAsync(harness.stateDir);
+        await closeAurotroneAgentDatabasesAsync(harness.stateDir);
         await fs.rename(originalPath, path.join(harness.stateDir, "replacement-agent.sqlite"));
         await fs.rename(archivedPath, originalPath);
       }
@@ -543,11 +543,11 @@ it("recovers current stale calls after shared storage retires a failed digest co
   await withinTest(failed.promise, signal);
   await settleDigestAttempts();
   expect(sendDurableMessageBatch).toHaveBeenCalledOnce();
-  const agentPath = resolveOAgentSqlitePath(target);
+  const agentPath = resolveAurotroneAgentSqlitePath(target);
   const identity = readDatabasePathIdentitySync(agentPath);
 
-  await closeOStateDatabaseAsync();
-  openOStateDatabase();
+  await closeAurotroneStateDatabaseAsync();
+  openAurotroneStateDatabase();
   const stale = await createVoiceSession({ now: 1 });
   expect(readDatabasePathIdentitySync(agentPath)).toEqual(identity);
   await expect(recoverStale({ now: 6 * 60 * 60_000 + 2 })).resolves.toBe(1);
@@ -574,7 +574,7 @@ it.each([
   async ({ phase, replacement }) => {
     await seedSession(target.sessionKey);
     const voiceSessionId = await createVoiceSession({ now: 1 });
-    const metadataPath = resolveOAgentSqlitePath({ agentId: "main" });
+    const metadataPath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     const savedPath = `${metadataPath}.displaced`;
     const afterDisplacement = <A extends unknown[], R>(operation: (...args: A) => Promise<R>) => {
       return async (...args: A) => {

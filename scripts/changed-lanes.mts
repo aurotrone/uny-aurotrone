@@ -21,7 +21,7 @@ export function hasDeadcodeScannedSource(changedPaths: string[]): boolean {
 }
 
 const PROTOCOL_EVENT_COVERAGE_INPUT_RE =
-  /^(?:src\/gateway\/(?:server-methods-list|events)\.ts|scripts\/(?:(?:check-protocol-event-coverage|changed-lanes|check-changed)\.m[jt]s|tsx\.mjs|lib\/(?:(?:tsx-cli-shim|record-shared)\.mjs|local-check-runtime\.mts)|protocol-event-coverage\.allowlist\.json)|apps\/(?:ios\/Sources|shared\/OKit\/Sources)\/.+\.swift|apps\/android\/app\/src\/main\/java\/ai\/o\/app\/.+\.kt)$/u;
+  /^(?:src\/gateway\/(?:server-methods-list|events)\.ts|scripts\/(?:(?:check-protocol-event-coverage|changed-lanes|check-changed)\.m[jt]s|tsx\.mjs|lib\/(?:(?:tsx-cli-shim|record-shared)\.mjs|local-check-runtime\.mts)|protocol-event-coverage\.allowlist\.json)|apps\/(?:ios\/Sources|shared\/AurotroneKit\/Sources)\/.+\.swift|apps\/android\/app\/src\/main\/java\/ai\/aurotrone\/app\/.+\.kt)$/u;
 
 export function hasProtocolEventCoverageInput(changedPaths: string[]): boolean {
   return changedPaths.some(
@@ -121,7 +121,7 @@ export const RELEASE_METADATA_PATHS = new Set([
   "apps/android/CHANGELOG.md",
   "apps/android/fastlane/metadata/android/en-US/release_notes.txt",
   "apps/ios/CHANGELOG.md",
-  "apps/macos/Sources/O/Resources/Info.plist",
+  "apps/macos/Sources/Aurotrone/Resources/Info.plist",
   ...CONFIG_DOC_BASELINE_PATHS,
   "docs/cli/update/repair-and-recovery.md",
   "docs/install/updating.md",

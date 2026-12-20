@@ -10,9 +10,9 @@ import {
   writeOpenAiResponsesText,
 } from "./helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "./helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "./helpers/aurotrone-test-instance.js";
 import { createDeferred, withinTest } from "./helpers/promise.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -91,7 +91,7 @@ it(
       },
       { signal },
     );
-    let gateway: OTestInstance | undefined;
+    let gateway: AurotroneTestInstance | undefined;
     let client: Awaited<ReturnType<typeof connectProofClient>> | undefined;
     const events: Array<{ event?: string; payload?: unknown }> = [];
     onTestFailed(() => {
@@ -114,7 +114,7 @@ it(
         const baseUrl = await provider.listen();
         const providerModel = buildMockOpenAiResponsesProvider(baseUrl);
         const mock = { ...providerModel, config: { ...providerModel.config, timeoutSeconds: 2 } };
-        gateway = await createOTestInstance({
+        gateway = await createAurotroneTestInstance({
           name: "code-mode-stall",
           gatewayToken: TOKEN,
           signal,
@@ -187,7 +187,7 @@ it(
         assert.ok(invalidOutput);
         expect(invalidOutput).toBe(
           [
-            "exec failed (invalid_input, input phase, no tools ran): SyntaxError at o-code-mode:user.js:1:28: the program ends unexpectedly after line 1, mid-statement:",
+            "exec failed (invalid_input, input phase, no tools ran): SyntaxError at aurotrone-code-mode:user.js:1:28: the program ends unexpectedly after line 1, mid-statement:",
             "return await exec({command:",
             `${" ".repeat(27)}^`,
             "An unescaped quote may have ended the code string early. No tools were dispatched; resend the complete program.",

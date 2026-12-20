@@ -46,7 +46,7 @@ import {
   captureRuntimeConfig,
   projectConfigOntoRuntimeSourceSnapshot,
 } from "./runtime-source-projection.js";
-import type { OConfig as Config } from "./types.js";
+import type { AurotroneConfig as Config } from "./types.js";
 
 function resetRuntimeConfigState(): void {
   setRuntimeConfigSnapshotRefreshHandler(null);

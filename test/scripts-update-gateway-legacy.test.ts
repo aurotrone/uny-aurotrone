@@ -26,7 +26,7 @@ beforeAll(() => {
   if (process.platform === "win32") {
     return;
   }
-  const root = fs.realpathSync(suiteLifetime.createTempDir("o-legacy-source-template-"));
+  const root = fs.realpathSync(suiteLifetime.createTempDir("aurotrone-legacy-source-template-"));
   const seed = path.join(root, "seed");
   preparedCheckout = path.join(root, "checkout");
   fs.mkdirSync(path.join(seed, "scripts"), { recursive: true });
@@ -83,7 +83,7 @@ it.skipIf(process.platform === "win32").for([
   "published source shell reaches candidate build entry: $mode",
   ({ mode, restart, code, owns }, { signal }) =>
     lifetime.run(async () => {
-      const root = fs.realpathSync(lifetime.createTempDir("o-legacy-source-build-"));
+      const root = fs.realpathSync(lifetime.createTempDir("aurotrone-legacy-source-build-"));
       const checkout = path.join(root, "checkout");
       const bin = path.join(root, "bin");
       const home = path.join(root, "home");
@@ -180,7 +180,7 @@ exec "$LEGACY_FIXTURE_NODE" --import "$LEGACY_FIXTURE_SOURCE/scripts/tsx.mjs" --
           expect(read("dist/entry.js")).toBe("old runtime\n");
         }
       } else if (mode.startsWith("begin-")) {
-        expectError("o-update-abort");
+        expectError("aurotrone-update-abort");
         expectRuntime(false);
         if (mode === "begin-abort") {
           expectEvents(`stop mutation ${recovered} complete:true`);

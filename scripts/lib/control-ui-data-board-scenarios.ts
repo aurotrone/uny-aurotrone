@@ -27,11 +27,11 @@ const widgetsPerTab = 250;
 const galleryCount = 1_000;
 const directoryCount = 20;
 const filesPerDirectory = 250;
-const boardHost = ".chat-pane-cache__pane--active o-board-view";
+const boardHost = ".chat-pane-cache__pane--active aurotrone-board-view";
 const workspaceHost = ".workspace-desktop";
 const mobileWorkspaceHost = ".chat-workspace-mobile";
 const workspaceRoot = "/synthetic/data-pages";
-const galleryHost = "o-dashboards-page";
+const galleryHost = "aurotrone-dashboards-page";
 
 function boardSnapshot(revision = 1, widgetCount = tabCount * widgetsPerTab): BoardSnapshot {
   return {
@@ -251,12 +251,12 @@ async function assertWorkspacePopulation(gateway: MockGatewayControls) {
 async function waitForBoard(page: Page, tab = 0, expectedWidgets = widgetsPerTab) {
   await page
     .locator(
-      `${boardHost} [data-widget-name="data-widget-${tab * widgetsPerTab}"] o-report-widget svg`,
+      `${boardHost} [data-widget-name="data-widget-${tab * widgetsPerTab}"] aurotrone-report-widget svg`,
     )
     .waitFor();
   await page.waitForFunction(
     ({ selector, count }) =>
-      document.querySelectorAll(`${selector} o-board-widget-cell:not([hidden])`).length ===
+      document.querySelectorAll(`${selector} aurotrone-board-widget-cell:not([hidden])`).length ===
       count,
     { selector: boardHost, count: expectedWidgets },
   );
@@ -265,8 +265,8 @@ async function waitForBoard(page: Page, tab = 0, expectedWidgets = widgetsPerTab
 
 async function boardReportCounts(page: Page) {
   return page.locator(boardHost).evaluate((host) => ({
-    mountedReports: host.querySelectorAll("o-report-widget").length,
-    widgetCells: host.querySelectorAll("o-board-widget-cell").length,
+    mountedReports: host.querySelectorAll("aurotrone-report-widget").length,
+    widgetCells: host.querySelectorAll("aurotrone-board-widget-cell").length,
     scrollHeight: host.scrollHeight,
   }));
 }
@@ -740,7 +740,7 @@ const galleryFirstRenderScenario: InteractionScenario = {
     await prepareGallery(page);
     const initialPreviews = await initialGalleryPreviews(page, gateway);
     await page
-      .locator('[data-dashboard-session="agent:main:data-gallery-0"] o-report-widget svg')
+      .locator('[data-dashboard-session="agent:main:data-gallery-0"] aurotrone-report-widget svg')
       .waitFor();
     await settle(page);
     return {
@@ -778,7 +778,7 @@ const galleryScrollScenario: InteractionScenario = {
     await settle(page);
     await finalCard.scrollIntoViewIfNeeded();
     await finalCard.locator(".dashboard-card__author").filter({ hasText: "By Author 9" }).waitFor();
-    await finalCard.locator("o-report-widget svg").waitFor();
+    await finalCard.locator("aurotrone-report-widget svg").waitFor();
     await page.waitForFunction(() => {
       const card = document.querySelector('[data-dashboard-session="agent:main:data-gallery-999"]');
       const viewport = card?.closest(".content");
@@ -811,7 +811,7 @@ export const dataBoardScenarios: readonly InteractionScenario[] = [
     route: controlUiSessionPath(sessionKey),
     expected: "Opening Dashboard renders 250 saved core reports from a 1,000-widget board.",
     fixtureOverrides: () => createDataBoardFixture(),
-    rowSelector: "o-board-widget-cell",
+    rowSelector: "aurotrone-board-widget-cell",
     prepare: async (page) => {
       await page.locator(".chat-thread").first().waitFor();
     },
@@ -830,7 +830,7 @@ export const dataBoardScenarios: readonly InteractionScenario[] = [
     route: controlUiSessionPath(sessionKey),
     expected: "Switching tabs retains the previous 250 widget instances and presents the next 250.",
     fixtureOverrides: () => createDataBoardFixture(),
-    rowSelector: "o-board-widget-cell",
+    rowSelector: "aurotrone-board-widget-cell",
     prepare: prepareBoard,
     run: async (page) => {
       await page.locator(`${boardHost} [data-board-tab-id="data-1"]`).click();
@@ -844,7 +844,7 @@ export const dataBoardScenarios: readonly InteractionScenario[] = [
     route: controlUiSessionPath(sessionKey),
     expected: "Returning to a visited tab preserves its already rendered report bodies.",
     fixtureOverrides: () => createDataBoardFixture(),
-    rowSelector: "o-report-widget",
+    rowSelector: "aurotrone-report-widget",
     prepare: async (page) => {
       await prepareBoard(page);
       await page.locator(`${boardHost} [data-board-tab-id="data-1"]`).click();
@@ -887,7 +887,7 @@ export const dataBoardScenarios: readonly InteractionScenario[] = [
     run: async (page) => {
       const scroll = await scrollSurface(page, boardHost);
       await page
-        .locator(`${boardHost} [data-widget-name="data-widget-249"] o-report-widget svg`)
+        .locator(`${boardHost} [data-widget-name="data-widget-249"] aurotrone-report-widget svg`)
         .waitFor();
       return { ...scroll, ...(await boardReportCounts(page)) };
     },
@@ -903,11 +903,11 @@ export const dataBoardScenarios: readonly InteractionScenario[] = [
     fixtureOverrides: () => createDataBoardFixture(),
     prepare: prepareBoard,
     run: async (page) => {
-      const card = page.locator(`${boardHost} o-board-widget-cell`).filter({
+      const card = page.locator(`${boardHost} aurotrone-board-widget-cell`).filter({
         has: page.locator('[data-widget-name="data-widget-249"]'),
       });
       await card.locator(".board-widget").focus();
-      await card.locator("o-report-widget svg").waitFor();
+      await card.locator("aurotrone-report-widget svg").waitFor();
       const trigger = card.locator(".board-widget__menu-trigger");
       await trigger.click();
       const menu = page.locator(".board-widget__menu-panel:visible");
@@ -1041,7 +1041,7 @@ export const dataBoardScenarios: readonly InteractionScenario[] = [
             .filter({ hasText: "By Author 9" })
             .waitFor();
           await finalCard
-            .locator("o-dashboard-preview o-report-widget svg")
+            .locator("aurotrone-dashboard-preview aurotrone-report-widget svg")
             .waitFor();
           await settle(page);
           if (
@@ -1123,13 +1123,13 @@ export const dataBoardScenarios: readonly InteractionScenario[] = [
       await page.waitForURL((url) => url.pathname === "/dashboard/main/data-gallery-999");
       await page.locator(galleryHost).waitFor({ state: "hidden" });
       const report = page.locator(
-        '.board-session-surface:visible [data-widget-name="data-widget-0"] o-report-widget',
+        '.board-session-surface:visible [data-widget-name="data-widget-0"] aurotrone-report-widget',
       );
       await report.locator("svg").waitFor({ state: "visible" });
       await report.getByText("Throughput 0", { exact: true }).waitFor({ state: "visible" });
       await page.waitForFunction(() => {
         const widget = document.querySelector(
-          '.board-session-surface:not([hidden]) [data-widget-name="data-widget-0"] o-report-widget',
+          '.board-session-surface:not([hidden]) [data-widget-name="data-widget-0"] aurotrone-report-widget',
         );
         const values = widget?.querySelectorAll(".board-report__values dd");
         return (

@@ -734,7 +734,7 @@ function createPluginScanner(env: NodeJS.ProcessEnv, inspectingPreviousArtifact 
         message:
           extensionResolution.status === "invalid"
             ? extensionResolution.error
-            : "package.json o.extensions is empty",
+            : "package.json aurotrone.extensions is empty",
         ...(pluginIdHint ? { pluginId: pluginIdHint } : {}),
       });
       return true;
@@ -1232,7 +1232,7 @@ function discoverSharedPluginRoots(params: {
   return shared;
 }
 
-export function discoverOPlugins(params: {
+export function discoverAurotronePlugins(params: {
   workspaceDir?: string;
   extraPaths?: string[];
   installRecords?: Record<string, PluginInstallRecord>;

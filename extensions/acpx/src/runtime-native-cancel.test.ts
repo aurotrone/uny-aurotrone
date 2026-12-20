@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { expect, it, vi } from "vitest";
 import {
   observeWorkerTermination,
@@ -30,7 +30,7 @@ function pendingSpawn(system?: AcpxProcessSystemFixture) {
     {
       processLifecycle: { onSpawned: () => hook.promise },
     },
-    { oProcessCleanup: system },
+    { aurotroneProcessCleanup: system },
   );
   const lifecycle = runtimeProcessLifecycle(fixture.runtime);
   return { ...fixture, hook, lifecycle, spawning: lifecycle.onSpawned(worker) };
@@ -127,7 +127,7 @@ it.each([
     assert(typeof deadline === "function", "Missing teardown deadline");
     if (phase === "teardown error") {
       const reported = createDeferred<string>();
-      vi.spyOn(await import("o/plugin-sdk/logging-core"), "logError").mockImplementationOnce(
+      vi.spyOn(await import("aurotrone/plugin-sdk/logging-core"), "logError").mockImplementationOnce(
         reported.resolve,
       );
       kill.mockImplementationOnce(() => {

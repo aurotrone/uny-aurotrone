@@ -1,15 +1,15 @@
 import {
   prepareHarnessNativeMcpAppPreview,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { CodexAppServerClient } from "./client.js";
 import { createCodexNativeMcpAppResultDetailsPreparer } from "./native-mcp-app.js";
 import { retainSharedCodexAppServerClientIfCurrent } from "./shared-client.js";
 
-vi.mock("o/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
   const original =
-    await importOriginal<typeof import("o/plugin-sdk/agent-harness-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>();
   return {
     ...original,
     prepareHarnessNativeMcpAppPreview: vi.fn(original.prepareHarnessNativeMcpAppPreview),

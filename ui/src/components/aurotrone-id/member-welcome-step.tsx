@@ -5,9 +5,9 @@ import type {
   UsersSetDisplayNameResult,
 } from "../../../../packages/gateway-protocol/src/index.ts";
 import type { ApplicationContext } from "../../app/context-types.ts";
-import { registerOIdDialogsEnglish } from "../../i18n/locales/en-o-id-dialogs.ts";
+import { registerAurotroneIdDialogsEnglish } from "../../i18n/locales/en-aurotrone-id-dialogs.ts";
 import { formatUiError } from "../../lib/format-error.ts";
-import type { MemberWelcomeState } from "../../lib/o-id/member-welcome.ts";
+import type { MemberWelcomeState } from "../../lib/aurotrone-id/member-welcome.ts";
 import { registerEnglishCatalog, t } from "../../lib/reactive/i18n.ts";
 import { showToast } from "../../lib/toast.ts";
 import { uploadsEnabled } from "../../lib/uploads.ts";
@@ -15,7 +15,7 @@ import { processProfileAvatar, ProfileAvatarError } from "../../pages/profile/av
 import { userProfileAvatarUrl } from "../../pages/profile/profile-avatar-url.ts";
 import { auroNameFromHostname } from "./auro-name.ts";
 
-registerEnglishCatalog(registerOIdDialogsEnglish);
+registerEnglishCatalog(registerAurotroneIdDialogsEnglish);
 
 export function MemberWelcomeStep(props: {
   context: Pick<ApplicationContext, "gateway" | "config" | "resourceBasePath">;
@@ -30,7 +30,7 @@ export function MemberWelcomeStep(props: {
   onSettled(() => input?.focus());
   const finish = (shownName: string | null) => {
     if (shownName) {
-      showToast({ severity: "success", message: t("oId.welcomeDone", { name: shownName }) });
+      showToast({ severity: "success", message: t("aurotroneId.welcomeDone", { name: shownName }) });
     }
     props.onAnswered();
   };
@@ -44,10 +44,10 @@ export function MemberWelcomeStep(props: {
         cause instanceof ProfileAvatarError
           ? t(
               cause.code === "source-too-large"
-                ? "oId.welcomePhotoSourceTooLarge"
+                ? "aurotroneId.welcomePhotoSourceTooLarge"
                 : cause.code === "too-large"
-                  ? "oId.welcomePhotoTooLarge"
-                  : "oId.welcomePhotoInvalid",
+                  ? "aurotroneId.welcomePhotoTooLarge"
+                  : "aurotroneId.welcomePhotoInvalid",
             )
           : formatUiError(cause, failed),
       );
@@ -86,36 +86,36 @@ export function MemberWelcomeStep(props: {
     finish(displayName);
   }
   return (
-    <section class="o-id-welcome-step" aria-live="polite">
+    <section class="aurotrone-id-welcome-step" aria-live="polite">
       <Show
         when={savedName()}
         fallback={
           <>
             <p>
               {props.due.welcome.hostname
-                ? t("oId.welcomeTitle", {
+                ? t("aurotroneId.welcomeTitle", {
                     name: auroNameFromHostname(props.due.welcome.hostname),
                   })
-                : t("oId.welcomeTitlePlain")}
+                : t("aurotroneId.welcomeTitlePlain")}
               <Show when={props.due.welcome.inviter}>
-                {(inviter) => <> {t("oId.welcomeInvitedBy", { inviter: inviter() })}</>}
+                {(inviter) => <> {t("aurotroneId.welcomeInvitedBy", { inviter: inviter() })}</>}
               </Show>
             </p>
             <Show when={props.due.welcome.email}>
               {(email) => (
-                <p class="o-id-welcome-step__account">
-                  {t("oId.welcomeAccount", { account: email() })}
+                <p class="aurotrone-id-welcome-step__account">
+                  {t("aurotroneId.welcomeAccount", { account: email() })}
                 </p>
               )}
             </Show>
-            <p class="o-id-welcome-step__ask">{t("oId.welcomeAskName")}</p>
+            <p class="aurotrone-id-welcome-step__ask">{t("aurotroneId.welcomeAskName")}</p>
             <form
-              class="o-id-welcome-step__row"
+              class="aurotrone-id-welcome-step__row"
               onSubmit={(event) => {
                 event.preventDefault();
                 const displayName = name().trim();
                 if (displayName && !busy()) {
-                  void settle(writeName(displayName), t("oId.welcomeNameFailed"));
+                  void settle(writeName(displayName), t("aurotroneId.welcomeNameFailed"));
                 }
               }}
             >
@@ -127,8 +127,8 @@ export function MemberWelcomeStep(props: {
                 name="name"
                 maxlength="256"
                 autocomplete="name"
-                aria-label={t("oId.welcomeName")}
-                placeholder={t("oId.welcomeName")}
+                aria-label={t("aurotroneId.welcomeName")}
+                placeholder={t("aurotroneId.welcomeName")}
                 value={name()}
                 onInput={(event) => setName(event.currentTarget.value)}
               />
@@ -141,7 +141,7 @@ export function MemberWelcomeStep(props: {
                 disabled={busy()}
                 onClick={() => finish(props.due.welcome.currentName)}
               >
-                {t("oId.welcomeSkip")}
+                {t("aurotroneId.welcomeSkip")}
               </button>
             </form>
           </>
@@ -149,10 +149,10 @@ export function MemberWelcomeStep(props: {
       >
         {(displayName) => (
           <>
-            <p class="o-id-welcome-step__ask">
-              {t("oId.welcomeAskPhoto", { name: displayName() })}
+            <p class="aurotrone-id-welcome-step__ask">
+              {t("aurotroneId.welcomeAskPhoto", { name: displayName() })}
             </p>
-            <div class="o-id-welcome-step__row">
+            <div class="aurotrone-id-welcome-step__row">
               <button
                 type="button"
                 class="btn primary"
@@ -167,7 +167,7 @@ export function MemberWelcomeStep(props: {
                 <Show when={busy()}>
                   <span class="btn__spinner" aria-hidden="true" />
                 </Show>
-                {t("oId.welcomePhoto")}
+                {t("aurotroneId.welcomePhoto")}
               </button>
               <input
                 type="file"
@@ -180,7 +180,7 @@ export function MemberWelcomeStep(props: {
                   if (file) {
                     void settle(
                       writePhoto(file, displayName()),
-                      t("oId.welcomePhotoFailed"),
+                      t("aurotroneId.welcomePhotoFailed"),
                     );
                   }
                 }}
@@ -191,7 +191,7 @@ export function MemberWelcomeStep(props: {
                 disabled={busy()}
                 onClick={() => finish(displayName())}
               >
-                {t("oId.welcomePhotoSkip")}
+                {t("aurotroneId.welcomePhotoSkip")}
               </button>
             </div>
           </>
@@ -199,7 +199,7 @@ export function MemberWelcomeStep(props: {
       </Show>
       <Show when={error()}>
         {(message) => (
-          <p class="o-id-welcome-step__error" role="alert">
+          <p class="aurotrone-id-welcome-step__error" role="alert">
             {message()}
           </p>
         )}

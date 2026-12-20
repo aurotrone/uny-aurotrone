@@ -10,8 +10,8 @@ import {
   withCurrentReadAuthority,
   type CurrentReadAuthority,
 } from "../shared/current-read-authority.js";
-import { getActiveOStateDatabaseReadSnapshot } from "../state/o-state-db-readonly.js";
-import { captureOStateReadWorkerContext } from "../state/o-state-worker-context.js";
+import { getActiveAurotroneStateDatabaseReadSnapshot } from "../state/aurotrone-state-db-readonly.js";
+import { captureAurotroneStateReadWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { isUserModelAuthProfileId } from "../state/user-model-account-id.js";
 import type { PersonalCatalogSelection } from "../state/user-model-accounts.js";
 import { captureUserProfileModelAccountLinksAuthority } from "../state/user-profile-events.js";
@@ -72,7 +72,7 @@ export async function prepareModelCatalogDecisions(
   if (!selection || params.preparedPersonalCatalog) {
     return withCurrentReadAuthority(authority, () => createModelCatalogDecisions(params));
   }
-  const context = captureOStateReadWorkerContext();
+  const context = captureAurotroneStateReadWorkerContext();
   const linksAreCurrent =
     "requesterProfileId" in selection
       ? captureUserProfileModelAccountLinksAuthority(
@@ -98,7 +98,7 @@ export async function prepareModelCatalogDecisions(
   const { readPersonalCatalogProfiles } = await import("./auth-profiles/sqlite-read.js");
   const profiles = await withCurrentReadAuthority(authority, () => {
     assertPreparedCurrent();
-    if ("requesterProfileId" in selection && getActiveOStateDatabaseReadSnapshot()) {
+    if ("requesterProfileId" in selection && getActiveAurotroneStateDatabaseReadSnapshot()) {
       throw new PreparedModelRuntimePublicationSupersededError(
         "Default account selection requires current link authority",
       );

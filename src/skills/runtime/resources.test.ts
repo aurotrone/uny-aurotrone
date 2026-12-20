@@ -5,8 +5,8 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { SkillResourceDelivery } from "../../../packages/gateway-protocol/src/schema/skill-resources.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/types.o.js";
-import * as temporaryRoot from "../../infra/tmp-o-dir.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
+import * as temporaryRoot from "../../infra/tmp-aurotrone-dir.js";
 import { resetLogger, setLoggerOverride } from "../../logging/logger.js";
 import { loggingState } from "../../logging/state.js";
 import { prepareSkillBundle } from "../library/bundle.js";
@@ -47,7 +47,7 @@ async function writeSkill(name: string, content = markdown) {
   await fs.writeFile(path.join(directory, "SKILL.md"), content);
   return directory;
 }
-async function loadSnapshot(config?: OConfig) {
+async function loadSnapshot(config?: AurotroneConfig) {
   const entries = loadWorkspaceSkills(workspace, { workspaceOnly: true });
   return await buildSkillSnapshot(workspace, { entries, config });
 }
@@ -60,7 +60,7 @@ async function materialize(
   return resource;
 }
 const privateInputs = (prefix: string) =>
-  vi.spyOn(temporaryRoot, "resolvePreferredOTmpDir").mockReturnValue(temps.make(prefix));
+  vi.spyOn(temporaryRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(temps.make(prefix));
 const invalidBundle = (message: string | RegExp) => ({
   code: "INVALID_BUNDLE",
   message:
@@ -496,9 +496,9 @@ it
 );
 
 it.runIf(process.platform !== "win32").each([
-  ["bundled", "o-bundled"],
-  ["custodian", "o-custodian"],
-  ["bundled-plugin", "o-extra"],
+  ["bundled", "aurotrone-bundled"],
+  ["custodian", "aurotrone-custodian"],
+  ["bundled-plugin", "aurotrone-extra"],
 ] as const)(
   "delivers hardlinked %s skill resources with exact bytes and permissions",
   async (kind, source) => {
@@ -541,7 +541,7 @@ it.runIf(process.platform !== "win32").each(["root", "file"] as const)(
     vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", packageDir);
     const entries = loadWorkspaceSkills(workspace, { workspaceOnly: true });
     const skill = entries[0]!.skill;
-    skill.source = "o-extra";
+    skill.source = "aurotrone-extra";
     if (kind === "root") {
       const alias = path.join(packageDir, "linked");
       await fs.symlink(directory, alias);

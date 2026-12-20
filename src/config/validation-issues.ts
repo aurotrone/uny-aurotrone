@@ -7,7 +7,7 @@ import type { ConfigValidationIssue } from "./types.js";
 import { coerceSecretRef } from "./types.secrets.js";
 
 type ConfigPathSegment = string | number;
-const SECRETREF_POLICY_DOC_URL = "https://docs.o.ai/reference/secretref-credential-surface";
+const SECRETREF_POLICY_DOC_URL = "https://docs.aurotrone.ai/reference/secretref-credential-surface";
 
 function toConfigPathSegments(path: readonly PropertyKey[]): ConfigPathSegment[] {
   return path.filter((segment): segment is ConfigPathSegment => typeof segment !== "symbol");

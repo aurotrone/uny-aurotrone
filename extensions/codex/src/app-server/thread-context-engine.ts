@@ -1,5 +1,5 @@
-import { isActiveHarnessContextEngine } from "o/plugin-sdk/agent-harness-runtime";
-import type { AgentHarnessSessionRuntimeParamsV1 } from "o/plugin-sdk/codex-mcp-projection";
+import { isActiveHarnessContextEngine } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessSessionRuntimeParamsV1 } from "aurotrone/plugin-sdk/codex-mcp-projection";
 import { resolveCodexContextEngineProjectionMaxChars } from "./context-engine-projection.js";
 import type {
   CodexAppServerContextEngineBinding,

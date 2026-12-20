@@ -1,11 +1,11 @@
-package ai.o.wear
+package ai.aurotrone.wear
 
-import ai.o.wear.shared.WearRealtimeTalkEntry
-import ai.o.wear.shared.WearRealtimeTalkRole
-import ai.o.wear.shared.WearRealtimeTalkSnapshot
-import ai.o.wear.shared.WearRealtimeTalkStatus
-import ai.o.wear.shared.WearReplyTextPage
-import ai.o.wear.shared.WearReplyTextStatus
+import ai.aurotrone.wear.shared.WearRealtimeTalkEntry
+import ai.aurotrone.wear.shared.WearRealtimeTalkRole
+import ai.aurotrone.wear.shared.WearRealtimeTalkSnapshot
+import ai.aurotrone.wear.shared.WearRealtimeTalkStatus
+import ai.aurotrone.wear.shared.WearReplyTextPage
+import ai.aurotrone.wear.shared.WearReplyTextStatus
 import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
@@ -127,7 +127,7 @@ private const val VOICE_HOME_MODE = 0
 private const val VOICE_THREAD_MODE = 1
 
 @Composable
-internal fun OWearScreens(
+internal fun AurotroneWearScreens(
   snapshot: WearConversationSnapshot?,
   failure: WearConversationFailure?,
   loading: Boolean,
@@ -237,7 +237,7 @@ internal fun OWearScreens(
     return
   }
 
-  val colors = OWearTheme.colors
+  val colors = AurotroneWearTheme.colors
   var openReply by remember(snapshot.phoneNodeId, snapshot.activeAgentId, snapshot.activeSessionId) { mutableStateOf<WearOpenReply?>(null) }
   val selectedReply = openReply
   val replyStillPresent =
@@ -562,13 +562,13 @@ private fun ChatPage(
             Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) { recoveryActions() }
             return@item
           }
-          val colors = OWearTheme.colors
+          val colors = AurotroneWearTheme.colors
           val label = stringResource(R.string.draft)
           Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
           ) {
-            Text(label, color = OWearTheme.canvasColors.textMuted)
+            Text(label, color = AurotroneWearTheme.canvasColors.textMuted)
             BasicTextField(
               value = draftText,
               onValueChange = onDraftChange,
@@ -676,7 +676,7 @@ private fun VoicePage(
   onRealtimeTalk: () -> Unit,
   onStopSpeaking: () -> Unit,
 ) {
-  val colors = OWearTheme.canvasColors
+  val colors = AurotroneWearTheme.canvasColors
   val voicePagerScope = rememberCoroutineScope()
   val view = LocalView.current
   var previousMode by remember { mutableIntStateOf(voicePagerState.currentPage) }
@@ -779,7 +779,7 @@ private fun ThreadVoiceMode(
   onType: () -> Unit,
   onRealtimeTalk: () -> Unit,
 ) {
-  val colors = OWearTheme.colors
+  val colors = AurotroneWearTheme.colors
   val realtimeActive = voice.realtimeTalk.active || voice.realtimeCapturing
   val thinking = !voice.realtimeStopping && (voice.realtimeThinkingOverride || voice.realtimeTalk.status == WearRealtimeTalkStatus.THINKING)
   val listState = rememberTransformingLazyColumnState()
@@ -807,7 +807,7 @@ private fun ThreadVoiceMode(
         item {
           Text(
             text = stringResource(R.string.no_live_conversation),
-            color = OWearTheme.canvasColors.textMuted,
+            color = AurotroneWearTheme.canvasColors.textMuted,
             fontSize = 12.sp,
             lineHeight = 16.sp,
             textAlign = TextAlign.Center,
@@ -951,7 +951,7 @@ private fun NewMessagesAction(
   latestAnchorIndex: Int,
   coroutineScope: CoroutineScope,
 ) {
-  val colors = OWearTheme.colors
+  val colors = AurotroneWearTheme.colors
   Box(
     modifier =
       modifier
@@ -981,7 +981,7 @@ private fun NewMessagesAction(
 
 @Composable
 private fun WearThreadThinking() {
-  val colors = OWearTheme.colors
+  val colors = AurotroneWearTheme.colors
   Box(
     modifier =
       Modifier
@@ -1291,7 +1291,7 @@ private fun AgentPulsePage(
 
 @Composable
 private fun AgentPulseSwarmPanel(swarm: WearAgentPulseSwarm) {
-  val colors = OWearTheme.colors
+  val colors = AurotroneWearTheme.colors
   val (status, statusColor) =
     when (swarm.state) {
       WearAgentPulseSwarmState.Active -> stringResource(R.string.pulse_swarm_active) to colors.warning
@@ -1348,7 +1348,7 @@ private fun AgentPulseSwarmPanel(swarm: WearAgentPulseSwarm) {
 
 @Composable
 private fun AgentPulseApprovalsPanel(approvals: WearAgentPulseApprovals) {
-  val colors = OWearTheme.colors
+  val colors = AurotroneWearTheme.colors
   val (status, statusColor) =
     when (approvals.state) {
       WearAgentPulseApprovalsState.Ready -> stringResource(R.string.pulse_ready) to colors.success
@@ -1378,7 +1378,7 @@ private fun AgentPulsePanelHeader(
 ) {
   Text(
     text = title,
-    color = OWearTheme.colors.text,
+    color = AurotroneWearTheme.colors.text,
     fontSize = 15.sp,
     fontWeight = FontWeight.SemiBold,
     modifier = Modifier.fillMaxWidth(),
@@ -1405,13 +1405,13 @@ private fun AgentPulseMetricRow(
   ) {
     Text(
       text = label,
-      color = OWearTheme.colors.textMuted,
+      color = AurotroneWearTheme.colors.textMuted,
       fontSize = 11.sp,
       modifier = Modifier.weight(1f),
     )
     Text(
       text = value?.toString() ?: stringResource(R.string.pulse_unknown),
-      color = OWearTheme.colors.text,
+      color = AurotroneWearTheme.colors.text,
       fontSize = 11.sp,
       fontWeight = FontWeight.SemiBold,
     )
@@ -1424,8 +1424,8 @@ private fun ConnectionStateScreen(
   failure: WearConversationFailure?,
   onRetry: () -> Unit,
 ) {
-  val colors = OWearTheme.colors
-  val canvasColors = OWearTheme.canvasColors
+  val colors = AurotroneWearTheme.colors
+  val canvasColors = AurotroneWearTheme.canvasColors
   val listState = rememberTransformingLazyColumnState()
   ScreenScaffold(
     scrollState = listState,
@@ -1488,7 +1488,7 @@ internal fun WearPage(
   listState: TransformingLazyColumnState? = null,
   content: WearPageScope.() -> Unit,
 ) {
-  val colors = OWearTheme.colors
+  val colors = AurotroneWearTheme.colors
   val resolvedListState = listState ?: rememberTransformingLazyColumnState()
   val transformationSpec = rememberTransformationSpec()
   val configuration = LocalConfiguration.current
@@ -1525,7 +1525,7 @@ internal fun WearPage(
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       with(WearPageScope(this, transformationSpec)) {
-        item { OHeader(pageLabel = pageLabel) }
+        item { AurotroneHeader(pageLabel = pageLabel) }
         content()
       }
     }
@@ -1556,8 +1556,8 @@ internal class WearPageScope(
 }
 
 @Composable
-private fun OHeader(pageLabel: String) {
-  val colors = OWearTheme.canvasColors
+private fun AurotroneHeader(pageLabel: String) {
+  val colors = AurotroneWearTheme.canvasColors
   Column(
     modifier =
       Modifier
@@ -1788,7 +1788,7 @@ private fun PickerQueryLabel(query: String) {
   Text(
     text = query,
     modifier = Modifier.padding(horizontal = 12.dp),
-    color = OWearTheme.canvasColors.textMuted,
+    color = AurotroneWearTheme.canvasColors.textMuted,
     fontSize = 11.sp,
     maxLines = 1,
     overflow = TextOverflow.Ellipsis,
@@ -1800,7 +1800,7 @@ private fun PickerEmptyResult() {
   Text(
     text = stringResource(R.string.no_matches),
     modifier = Modifier.padding(horizontal = 12.dp),
-    color = OWearTheme.canvasColors.textMuted,
+    color = AurotroneWearTheme.canvasColors.textMuted,
     fontSize = 12.sp,
     textAlign = TextAlign.Center,
   )
@@ -1815,7 +1815,7 @@ private fun ContextPickerOption(
   enabled: Boolean,
   onClick: () -> Unit,
 ) {
-  val colors = OWearTheme.canvasColors
+  val colors = AurotroneWearTheme.canvasColors
   Column(
     modifier =
       Modifier
@@ -1887,7 +1887,7 @@ private fun ContextPickerRow(
   value: String,
   onClick: (() -> Unit)?,
 ) {
-  val colors = OWearTheme.colors
+  val colors = AurotroneWearTheme.colors
   val enabled = onClick != null
   Column(
     modifier =
@@ -1920,7 +1920,7 @@ private fun ContextPickerDivider() {
       Modifier
         .fillMaxWidth()
         .height(1.dp)
-        .background(OWearTheme.colors.borderStrong.copy(alpha = 0.45f)),
+        .background(AurotroneWearTheme.colors.borderStrong.copy(alpha = 0.45f)),
   )
 }
 
@@ -1930,7 +1930,7 @@ private fun ConversationStatus(
   speaking: Boolean,
   gatewayConnected: Boolean,
 ) {
-  val colors = OWearTheme.colors
+  val colors = AurotroneWearTheme.colors
   val (label, color) =
     when {
       speaking -> stringResource(R.string.speaking) to colors.success
@@ -1976,7 +1976,7 @@ private fun MessageBubble(
   streaming: Boolean = false,
   onOpenReply: () -> Unit,
 ) {
-  val colors = OWearTheme.colors
+  val colors = AurotroneWearTheme.colors
   val isUser = role == WearChatRole.USER
   val background =
     when (role) {
@@ -2023,7 +2023,7 @@ private fun MessageBubble(
 
 @Composable
 private fun StreamingBubble(text: String) {
-  val colors = OWearTheme.colors
+  val colors = AurotroneWearTheme.colors
   Column(
     modifier =
       Modifier
@@ -2049,7 +2049,7 @@ private fun StreamingBubble(text: String) {
 @Composable
 private fun ConnectionPanel(snapshot: WearConversationSnapshot) {
   val connected = snapshot.gatewayState == WearGatewayState.CONNECTED
-  val colors = OWearTheme.colors
+  val colors = AurotroneWearTheme.colors
   Panel {
     Row(verticalAlignment = Alignment.CenterVertically) {
       Box(
@@ -2082,17 +2082,17 @@ private fun ConnectionPanel(snapshot: WearConversationSnapshot) {
 @Composable
 private fun PhoneBoundaryPanel() {
   Panel {
-    Caption(text = stringResource(R.string.security_boundary), color = OWearTheme.colors.textMuted)
+    Caption(text = stringResource(R.string.security_boundary), color = AurotroneWearTheme.colors.textMuted)
     Spacer(modifier = Modifier.height(5.dp))
     Text(
       text = stringResource(R.string.phone_controlled),
-      color = OWearTheme.colors.text,
+      color = AurotroneWearTheme.colors.text,
       fontSize = 17.sp,
       fontWeight = FontWeight.SemiBold,
     )
     Text(
       text = stringResource(R.string.phone_controlled_detail),
-      color = OWearTheme.colors.textMuted,
+      color = AurotroneWearTheme.colors.textMuted,
       fontSize = 12.sp,
       lineHeight = 16.sp,
     )
@@ -2104,7 +2104,7 @@ private fun ThemeModeSelector(
   themeMode: WearThemeMode,
   onThemeModeChange: (WearThemeMode) -> Unit,
 ) {
-  val colors = OWearTheme.colors
+  val colors = AurotroneWearTheme.colors
   val shape = RoundedCornerShape(12.dp)
   Column(
     modifier =
@@ -2114,7 +2114,7 @@ private fun ThemeModeSelector(
   ) {
     Text(
       text = localizedWearUppercase(stringResource(R.string.appearance)),
-      color = OWearTheme.canvasColors.textMuted,
+      color = AurotroneWearTheme.canvasColors.textMuted,
       fontSize = 10.sp,
       fontWeight = FontWeight.SemiBold,
       letterSpacing = 1.sp,
@@ -2169,7 +2169,7 @@ private fun SelectionButton(
   enabled: Boolean,
   onClick: () -> Unit,
 ) {
-  val colors = OWearTheme.colors
+  val colors = AurotroneWearTheme.colors
   Button(
     onClick = onClick,
     enabled = enabled,
@@ -2224,7 +2224,7 @@ internal fun WearButton(
   modifier: Modifier = Modifier,
   primary: Boolean = false,
 ) {
-  val colors = OWearTheme.colors
+  val colors = AurotroneWearTheme.colors
   Button(
     onClick = onClick,
     enabled = enabled,
@@ -2253,7 +2253,7 @@ internal fun SecondaryButton(
   enabled: Boolean,
   onClick: () -> Unit,
 ) {
-  val colors = OWearTheme.colors
+  val colors = AurotroneWearTheme.colors
   WearButton(
     label = label,
     onClick = onClick,
@@ -2278,7 +2278,7 @@ private fun EmptyPanel(
   Panel {
     Text(
       text = title,
-      color = OWearTheme.colors.text,
+      color = AurotroneWearTheme.colors.text,
       fontSize = 17.sp,
       fontWeight = FontWeight.SemiBold,
       textAlign = TextAlign.Center,
@@ -2287,7 +2287,7 @@ private fun EmptyPanel(
     Spacer(modifier = Modifier.height(3.dp))
     Text(
       text = detail,
-      color = OWearTheme.colors.textMuted,
+      color = AurotroneWearTheme.colors.textMuted,
       fontSize = 12.sp,
       lineHeight = 16.sp,
       textAlign = TextAlign.Center,
@@ -2298,7 +2298,7 @@ private fun EmptyPanel(
 
 @Composable
 private fun InlineError(text: String) {
-  val colors = OWearTheme.canvasColors
+  val colors = AurotroneWearTheme.canvasColors
   Text(
     text = text,
     color = colors.danger,
@@ -2316,7 +2316,7 @@ private fun InlineError(text: String) {
 
 @Composable
 private fun Panel(content: @Composable ColumnScope.() -> Unit) {
-  val colors = OWearTheme.colors
+  val colors = AurotroneWearTheme.colors
   Column(
     modifier =
       Modifier

@@ -1,4 +1,4 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -114,7 +114,7 @@ class GatewayProtocolGeneratedTest {
           SessionGitHubPublicationRequested::class,
         """{"requestId":"request-1","status":"publishing","message":"Publishing."}""" to
           SessionGitHubPublicationPublishing::class,
-        """{"requestId":"request-1","status":"published","url":"https://github.com/aurotrone/aurotrone/pull/1","repository":"o/o","branch":"o/task","headCommit":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}""" to
+        """{"requestId":"request-1","status":"published","url":"https://github.com/aurotrone/aurotrone/pull/1","repository":"aurotrone/aurotrone","branch":"aurotrone/task","headCommit":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}""" to
           SessionGitHubPublicationPublished::class,
         """{"requestId":"request-1","status":"failed","code":"push_rejected","message":"Failed.","nextAction":"Check access."}""" to
           SessionGitHubPublicationFailed::class,

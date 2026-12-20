@@ -1,9 +1,9 @@
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createModelSelectionState } from "./model-selection.js";
 
 export function createInitialState(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   provider: string,
   model: string,
   options: Partial<Parameters<typeof createModelSelectionState>[0]>,

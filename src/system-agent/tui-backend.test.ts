@@ -4,7 +4,7 @@ import { channelsAddCommand } from "../commands/channels/add.js";
 import { createTestConfigSnapshot } from "../commands/test-runtime-config-helpers.js";
 import * as configModule from "../config/config.js";
 import { createConfigFileSnapshot } from "../config/io.snapshot-shared.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { RuntimeEnv } from "../runtime.js";
 import type { TuiBackend } from "../tui/tui-backend.js";
 import type { SystemAgentChatEngine } from "./chat-engine.js";
@@ -20,7 +20,7 @@ import { runSystemAgentTui, type SystemAgentTuiOptions } from "./tui-backend.js"
 import { resolveSystemAgentVerifiedInferenceState } from "./verified-inference.js";
 
 const verifiedInferenceMocks = vi.hoisted(() => ({
-  preparedBindings: new WeakMap<object, OConfig>(),
+  preparedBindings: new WeakMap<object, AurotroneConfig>(),
 }));
 
 vi.mock("../commands/channels/add.js", async (importOriginal) => ({
@@ -92,9 +92,9 @@ const verifiedConfig = {
       },
     },
   },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
-function configSnapshot(config: OConfig) {
+function configSnapshot(config: AurotroneConfig) {
   return createConfigFileSnapshot({
     ...createTestConfigSnapshot(config),
     sourceConfig: config,
@@ -115,7 +115,7 @@ beforeAll(async () => {
 
 async function createVerifiedTuiOptions(
   deps: SystemAgentCommandDeps = {},
-  config: OConfig = verifiedConfig,
+  config: AurotroneConfig = verifiedConfig,
   useRealVerification = false,
 ) {
   const fixture =
@@ -315,7 +315,7 @@ describe("runSystemAgentTui", () => {
   });
 
   it("reports the verified model without its auth profile and the effective thinking level", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...verifiedConfig,
       agents: { defaults: { model: "openai/gpt-5.5", thinkingDefault: "high" } },
     };

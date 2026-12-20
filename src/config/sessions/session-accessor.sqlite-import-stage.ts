@@ -24,7 +24,7 @@ import {
 type StagedTranscriptRow = { seq: number; eventJson: string };
 
 export function withSqliteSessionImportStage<T>(run: (stage: SqliteSessionImportStage) => T): T {
-  const directory = createPrivateSqliteTempDirectorySync(os.tmpdir(), "o-session-import-");
+  const directory = createPrivateSqliteTempDirectorySync(os.tmpdir(), "aurotrone-session-import-");
   let database: DatabaseSync | undefined;
   try {
     const filename = path.join(directory, "transcripts.sqlite");

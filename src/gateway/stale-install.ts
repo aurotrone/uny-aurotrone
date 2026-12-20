@@ -17,9 +17,9 @@ import {
 } from "../../packages/gateway-protocol/src/index.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import {
-  resolveOInstallationRootSync,
-  resolveOPackageRootSync,
-} from "../infra/o-root.js";
+  resolveAurotroneInstallationRootSync,
+  resolveAurotronePackageRootSync,
+} from "../infra/aurotrone-root.js";
 import { isPackageLifecyclePending } from "../infra/package-lifecycle-pending.js";
 import { hasNodeErrorCode, isPathInside } from "../infra/path-guards.js";
 import { resolveUpdateInstallRoot } from "../infra/update-install-root.js";
@@ -58,7 +58,7 @@ export function classifyGatewayStaleConnectionError(
   return undefined;
 }
 
-const gatewayInstallRoot = resolveOPackageRootSync({ moduleUrl: import.meta.url });
+const gatewayInstallRoot = resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
 
 type InstallationIdentity = { version: string; buildId: string | null };
 
@@ -90,13 +90,13 @@ type InstallationObserver = {
 const installationState = resolveGlobalSingleton<{
   observer?: InstallationObserver;
   stopListener?: boolean;
-}>(Symbol.for("o.gatewayInstallationReplacement"), () => ({}));
+}>(Symbol.for("aurotrone.gatewayInstallationReplacement"), () => ({}));
 
 export function registerGatewayInstallationReplacementHandler(
   onReplacement: InstallationObserver["onReplacement"],
 ): () => void {
   const installationRoot = gatewayInstallRoot
-    ? resolveOInstallationRootSync(gatewayInstallRoot, process.argv[1])
+    ? resolveAurotroneInstallationRootSync(gatewayInstallRoot, process.argv[1])
     : null;
   const observer: InstallationObserver = {
     root: gatewayInstallRoot,
@@ -174,7 +174,7 @@ export async function captureGatewayInstallationTrial(
   if (process.env.AUROTRONE_LAUNCHER_IPC === "1" && !installationState.stopListener) {
     installationState.stopListener = true;
     process.on("message", (message: unknown) => {
-      if (asNullableRecord(message)?.type !== "o.stop") {
+      if (asNullableRecord(message)?.type !== "aurotrone.stop") {
         return;
       }
       try {

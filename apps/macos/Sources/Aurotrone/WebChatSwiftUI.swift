@@ -1,39 +1,39 @@
 import AppKit
 import Foundation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 import OSLog
 import SwiftUI
 
 private let webChatSwiftLogger = Logger(subsystem: "ai.aurotrone", category: "WebChatSwiftUI")
-private let webChatThinkingLevelDefaultsKey = "o.webchat.thinkingLevel"
-private let webChatVerboseLevelDefaultsKey = "o.webchat.verboseLevel"
+private let webChatThinkingLevelDefaultsKey = "aurotrone.webchat.thinkingLevel"
+private let webChatVerboseLevelDefaultsKey = "aurotrone.webchat.verboseLevel"
 
 private enum WebChatSwiftUILayout {
     static let windowSize = NSSize(width: 960, height: 700)
     static let windowMinSize = NSSize(width: 640, height: 420)
-    static let windowFrameAutosaveName = "OChatWindow"
+    static let windowFrameAutosaveName = "AurotroneChatWindow"
 }
 
 enum WebChatTracePreferences {
-    static func displayOptions(defaults: UserDefaults = AppDefaults.standard) -> OChatDisplayOptions {
+    static func displayOptions(defaults: UserDefaults = AppDefaults.standard) -> AurotroneChatDisplayOptions {
         if let legacyValue = defaults.object(
-            forKey: OChatWindowShell.assistantTraceDefaultsKey) as? Bool
+            forKey: AurotroneChatWindowShell.assistantTraceDefaultsKey) as? Bool
         {
             for key in [
-                OChatWindowShell.assistantReasoningDefaultsKey,
-                OChatWindowShell.assistantToolActivityDefaultsKey,
+                AurotroneChatWindowShell.assistantReasoningDefaultsKey,
+                AurotroneChatWindowShell.assistantToolActivityDefaultsKey,
             ] where defaults.object(forKey: key) == nil {
                 defaults.set(legacyValue, forKey: key)
             }
         }
 
-        var options: OChatDisplayOptions = []
-        if defaults.object(forKey: OChatWindowShell.assistantReasoningDefaultsKey) as? Bool ?? true {
+        var options: AurotroneChatDisplayOptions = []
+        if defaults.object(forKey: AurotroneChatWindowShell.assistantReasoningDefaultsKey) as? Bool ?? true {
             options.insert(.reasoning)
         }
-        if defaults.object(forKey: OChatWindowShell.assistantToolActivityDefaultsKey) as? Bool ?? true {
+        if defaults.object(forKey: AurotroneChatWindowShell.assistantToolActivityDefaultsKey) as? Bool ?? true {
             options.insert(.toolActivity)
         }
         return options
@@ -44,7 +44,7 @@ enum WebChatTracePreferences {
 /// installs toolbar items. Keep the full-window chat's titlebar merged.
 private final class WebChatWindow: ExperienceWindow {
     var pinnedTitle: String?
-    weak var webConversation: OWebConversation?
+    weak var webConversation: AurotroneWebConversation?
 
     override func toggleToolbarShown(_ sender: Any?) {
         guard self.webConversation?.ownsConversation != true else { return }
@@ -77,12 +77,12 @@ private final class WebChatWindow: ExperienceWindow {
     }
 }
 
-struct MacGatewayChatTransport: OChatGatewayTransport {
+struct MacGatewayChatTransport: AurotroneChatGatewayTransport {
     var chatGatewayAgentID: String? {
         self.fixedAgentID ?? self.routingIdentity.currentAgentID()
     }
 
-    func requestChatGateway(_ request: OChatGatewayRequest) async throws -> Data {
+    func requestChatGateway(_ request: AurotroneChatGatewayRequest) async throws -> Data {
         try await self.connection.request(request)
     }
 
@@ -135,7 +135,7 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
         self.routingIdentity.update(defaultGlobalAgentID: agentID)
     }
 
-    func scoped(toAgentID agentID: String) -> (any OChatTransport)? {
+    func scoped(toAgentID agentID: String) -> (any AurotroneChatTransport)? {
         MacGatewayChatTransport(
             connection: self.connection,
             outboxGatewayID: self.outboxGatewayID,
@@ -166,16 +166,16 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
 
     func requireCurrentOutboxGateway() async throws {
         guard await self.currentOutboxGatewayMatchesConnection() else {
-            throw OChatTransportSendError.notDispatched
+            throw AurotroneChatTransportSendError.notDispatched
         }
     }
 
-    func sessionTarget(for sessionKey: String, overrideAgentID: String? = nil) -> OChatSessionTarget {
-        OChatSessionTarget.resolve(
+    func sessionTarget(for sessionKey: String, overrideAgentID: String? = nil) -> AurotroneChatSessionTarget {
+        AurotroneChatSessionTarget.resolve(
             sessionKey,
             selectedAgentID: self.chatGatewayAgentID,
             overrideAgentID: overrideAgentID ??
-                (OChatSessionKey.agentID(from: sessionKey) == nil ? self.fixedAgentID : nil),
+                (AurotroneChatSessionKey.agentID(from: sessionKey) == nil ? self.fixedAgentID : nil),
             policy: .preserveBareKeys)
     }
 
@@ -183,13 +183,13 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
         true
     }
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
         try await self.requestHistory(sessionKey: sessionKey, cursor: nil, inputRunIDs: [])
     }
 
     func requestHistory(
         sessionKey: String,
-        cursor: String) async throws -> OChatHistoryPayload
+        cursor: String) async throws -> AurotroneChatHistoryPayload
     {
         try await self.requestHistory(sessionKey: sessionKey, cursor: cursor, inputRunIDs: [])
     }
@@ -197,7 +197,7 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
     func requestHistory(
         sessionKey: String,
         cursor: String?,
-        inputRunIDs: [String]) async throws -> OChatHistoryPayload
+        inputRunIDs: [String]) async throws -> AurotroneChatHistoryPayload
     {
         let route = cursor == nil ? nil : await self.connection.captureRoute()
         if cursor != nil, route == nil { throw CancellationError() }
@@ -223,17 +223,17 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
 
     func fetchProgressCard(sessionKey: String, agentID: String?) async throws -> ProgressCard? {
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: agentID)
-        let data = try await self.progressCardRequest(OChatGatewayRequests.progressCardGet(
+        let data = try await self.progressCardRequest(AurotroneChatGatewayRequests.progressCardGet(
             sessionKey: target.sessionKey,
             agentID: target.agentID))
-        return try OChatGatewayPayloadCodec.decodeProgressCard(
+        return try AurotroneChatGatewayPayloadCodec.decodeProgressCard(
             data,
-            agentID: OChatSessionKey.agentID(from: target.sessionKey) ?? target.agentID)
+            agentID: AurotroneChatSessionKey.agentID(from: target.sessionKey) ?? target.agentID)
     }
 
     func clearProgressCard(sessionKey: String, agentID: String?, expectedRevision: Int) async throws {
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: agentID)
-        _ = try await self.progressCardRequest(OChatGatewayRequests.progressCardClear(
+        _ = try await self.progressCardRequest(AurotroneChatGatewayRequests.progressCardClear(
             sessionKey: target.sessionKey,
             agentID: target.agentID,
             expectedRevision: expectedRevision))
@@ -242,17 +242,17 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
     func refreshProgressCard(
         sessionKey: String,
         agentID: String?,
-        idempotencyKey: String) async throws -> OChatProgressCardRefreshResult
+        idempotencyKey: String) async throws -> AurotroneChatProgressCardRefreshResult
     {
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: agentID)
-        let data = try await self.progressCardRequest(OChatGatewayRequests.progressCardRefresh(
+        let data = try await self.progressCardRequest(AurotroneChatGatewayRequests.progressCardRefresh(
             sessionKey: target.sessionKey,
             agentID: target.agentID,
             idempotencyKey: idempotencyKey))
-        return try OChatGatewayPayloadCodec.decodeProgressCardRefresh(data)
+        return try AurotroneChatGatewayPayloadCodec.decodeProgressCardRefresh(data)
     }
 
-    private func progressCardRequest(_ request: OChatGatewayRequest) async throws -> Data {
+    private func progressCardRequest(_ request: AurotroneChatGatewayRequest) async throws -> Data {
         // Another Gateway can hold the same session key and card revision. The socket is used only while
         // this window's pinned Gateway is the connected one: checked before the capture and before the send.
         try await self.requireCurrentOutboxGateway()
@@ -262,7 +262,7 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
                 .progressCardAgentScope,
                 ifCurrentServerLease: route) else { throw CancellationError() }
             guard supported else {
-                throw OChatProgressCardError.ownerScopeUnavailable
+                throw AurotroneChatProgressCardError.ownerScopeUnavailable
             }
         }
         try await self.requireCurrentOutboxGateway()
@@ -271,10 +271,10 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
 
     func resolveInlineWidgetResource(
         path: String,
-        replacing failedResource: OChatWidgetResource?) async -> OChatWidgetResource?
+        replacing failedResource: AurotroneChatWidgetResource?) async -> AurotroneChatWidgetResource?
     {
         // Node mode may still own a different Gateway; widgets follow this chat connection.
-        await OChatWidgetURLResolver.resolveResource(
+        await AurotroneChatWidgetURLResolver.resolveResource(
             target: path,
             replacing: failedResource,
             currentSurfaceRoutes: {
@@ -289,16 +289,16 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
     func resolveInlineWidgetURL(path: String, replacing failedURL: URL?) async -> URL? {
         await self.resolveInlineWidgetResource(
             path: path,
-            replacing: failedURL.map { OChatWidgetResource(url: $0) })?.url
+            replacing: failedURL.map { AurotroneChatWidgetResource(url: $0) })?.url
     }
 
-    func acquireModelSignInContext(agentID: String?) async -> OChatModelSignInContext? {
+    func acquireModelSignInContext(agentID: String?) async -> AurotroneChatModelSignInContext? {
         guard let lease = await self.connection.captureServerLease(),
               await self.connection.supportsServerMethod("models.authLogin", ifCurrentServerLease: lease) == true,
               let agentID = agentID ?? self.chatGatewayAgentID
         else { return nil }
         let connection = self.connection
-        return OChatModelSignInContext(
+        return AurotroneChatModelSignInContext(
             agentID: agentID,
             request: { method, params in
                 try await connection.request(
@@ -309,24 +309,24 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
 
     func loadModelCatalog(
         sessionKey: String,
-        agentID: String?) async throws -> OChatModelCatalogSnapshot
+        agentID: String?) async throws -> AurotroneChatModelCatalogSnapshot
     {
         let lease = try await self.connection.acquireServerLease()
         guard await self.connection.supportsServerCapability(
             .publishedModelCatalog, ifCurrentServerLease: lease) == true
         else {
-            return OChatModelCatalogSnapshot(choices: [], availabilityIsSessionScoped: false)
+            return AurotroneChatModelCatalogSnapshot(choices: [], availabilityIsSessionScoped: false)
         }
-        let request = OChatGatewayRequests.modelsList(agentID: agentID, sessionKey: sessionKey)
+        let request = AurotroneChatGatewayRequests.modelsList(agentID: agentID, sessionKey: sessionKey)
         let data = try await self.connection.request(
             request, ifCurrentServerLease: lease)
-        return try OChatGatewayPayloadCodec.decodeModelCatalog(data)
+        return try AurotroneChatGatewayPayloadCodec.decodeModelCatalog(data)
     }
 
-    func acquireSwarmRouteLease() async -> OChatSwarmRouteLease? {
+    func acquireSwarmRouteLease() async -> AurotroneChatSwarmRouteLease? {
         guard let lease = await self.connection.captureServerLease() else { return nil }
         let transport = self
-        return OChatSwarmRouteLease(
+        return AurotroneChatSwarmRouteLease(
             isEnabled: { sessionKey in
                 try await transport.isSwarmEnabled(sessionKey: sessionKey, serverLease: lease)
             },
@@ -339,17 +339,17 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
         sessionKey: String,
         serverLease: GatewayConnection.ServerLease) async throws -> Bool
     {
-        let request = OChatGatewayRequests.chatMetadata(
+        let request = AurotroneChatGatewayRequests.chatMetadata(
             sessionKey: sessionKey,
             fallbackAgentID: self.chatGatewayAgentID)
         let data = try await self.connection.request(request, ifCurrentServerLease: serverLease)
-        return try JSONDecoder().decode(OChatMetadataCapabilities.self, from: data).swarmEnabled
+        return try JSONDecoder().decode(AurotroneChatMetadataCapabilities.self, from: data).swarmEnabled
     }
 
     func listSessions(
         limit: Int?,
         search: String?,
-        archived: Bool) async throws -> OChatSessionsListResponse
+        archived: Bool) async throws -> AurotroneChatSessionsListResponse
     {
         try await self.listSessions(
             limit: limit,
@@ -362,7 +362,7 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
         limit: Int?,
         search: String?,
         archived: Bool,
-        agentID: String?) async throws -> OChatSessionsListResponse
+        agentID: String?) async throws -> AurotroneChatSessionsListResponse
     {
         let request = self.sessionsListRequest(
             limit: limit,
@@ -370,10 +370,10 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
             archived: archived,
             agentID: agentID)
         let data = try await connection.request(request)
-        var decoded = try OChatGatewayPayloadCodec.decodeSessionsList(
+        var decoded = try AurotroneChatGatewayPayloadCodec.decodeSessionsList(
             data, agentID: request.params["agentId"]?.value as? String)
         if decoded.defaults == nil {
-            decoded.defaults = OChatSessionsDefaults(model: nil, contextTokens: nil)
+            decoded.defaults = AurotroneChatSessionsDefaults(model: nil, contextTokens: nil)
         }
         decoded.defaults?.mainSessionKey = await self.connection.cachedMainSessionKey()
         return decoded
@@ -383,9 +383,9 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
         limit: Int?,
         search: String?,
         archived: Bool,
-        agentID: String? = nil) -> OChatGatewayRequest
+        agentID: String? = nil) -> AurotroneChatGatewayRequest
     {
-        OChatGatewayRequests.sessionsList(
+        AurotroneChatGatewayRequests.sessionsList(
             limit: limit,
             search: search,
             archived: archived,
@@ -394,10 +394,10 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
 
     private func listChildSessions(
         parentKey: String,
-        serverLease: GatewayConnection.ServerLease) async throws -> OChatChildSessionsResult
+        serverLease: GatewayConnection.ServerLease) async throws -> AurotroneChatChildSessionsResult
     {
-        try await OChatChildSessionPager.collect { offset in
-            let request = OChatGatewayRequests.sessionsList(
+        try await AurotroneChatChildSessionPager.collect { offset in
+            let request = AurotroneChatGatewayRequests.sessionsList(
                 limit: 10000,
                 search: nil,
                 archived: false,
@@ -406,14 +406,14 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
                 offset: offset,
                 configuredAgentsOnly: true)
             let data = try await self.connection.request(request, ifCurrentServerLease: serverLease)
-            return try JSONDecoder().decode(OChatSessionsListResponse.self, from: data)
+            return try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: data)
         }
     }
 
     func patchSessionSettings(
         sessionKey: String,
         agentID: String?,
-        patch: OChatSessionSettingsPatch) async throws -> OChatModelPatchResult?
+        patch: AurotroneChatSessionSettingsPatch) async throws -> AurotroneChatModelPatchResult?
     {
         try await self.patchSessionSettings(
             sessionKey: sessionKey,
@@ -425,13 +425,13 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
     private func patchSessionSettings(
         sessionKey: String,
         agentID: String?,
-        patch: OChatSessionSettingsPatch,
-        serverLease: GatewayConnection.ServerLease?) async throws -> OChatModelPatchResult?
+        patch: AurotroneChatSessionSettingsPatch,
+        serverLease: GatewayConnection.ServerLease?) async throws -> AurotroneChatModelPatchResult?
     {
         var settingsLease = serverLease
         if settingsLease == nil, patch.requiresSessionSettingsContract || patch.requiresSessionSettingsCAS {
             guard let capturedLease = await self.connection.captureServerLease() else {
-                throw OChatTransportSendError.notDispatched
+                throw AurotroneChatTransportSendError.notDispatched
             }
             settingsLease = capturedLease
         }
@@ -448,7 +448,7 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
             false
         }
         let target = self.sessionTarget(for: sessionKey, overrideAgentID: agentID)
-        let request = try OChatGatewayRequests.patchSessionSettings(
+        let request = try AurotroneChatGatewayRequests.patchSessionSettings(
             sessionKey: target.sessionKey,
             agentID: target.agentID,
             patch: patch,
@@ -460,14 +460,14 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
         } else {
             try await self.connection.request(request)
         }
-        return try JSONDecoder().decode(OChatModelPatchResult.self, from: data)
+        return try JSONDecoder().decode(AurotroneChatModelPatchResult.self, from: data)
     }
 
-    func acquireSessionSettingsRouteLease() async -> OChatSessionSettingsRouteLease? {
+    func acquireSessionSettingsRouteLease() async -> AurotroneChatSessionSettingsRouteLease? {
         guard await self.currentOutboxGatewayMatchesConnection() else { return nil }
         guard let serverLease = await connection.captureServerLease() else { return nil }
         let transport = self
-        return OChatSessionSettingsRouteLease { sessionKey, agentID, patch in
+        return AurotroneChatSessionSettingsRouteLease { sessionKey, agentID, patch in
             try await transport.requireCurrentOutboxGateway()
             return try await transport.patchSessionSettings(
                 sessionKey: sessionKey,
@@ -482,7 +482,7 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         let target = self.sessionTarget(for: sessionKey)
         return try await self.withNativeSendOwnership(target) {
@@ -503,11 +503,11 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         try await self.sendMessage(
             sessionKey: sessionKey,
-            target: OChatSendTarget(
+            target: AurotroneChatSendTarget(
                 agentID: agentID,
                 expectedSessionRoutingContract: expectedSessionRoutingContract,
                 expectedSessionSettings: nil),
@@ -519,11 +519,11 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
 
     func sendMessage(
         sessionKey: String,
-        target sendTarget: OChatSendTarget,
+        target sendTarget: AurotroneChatSendTarget,
         message: String,
         thinking: String,
         idempotencyKey: String,
-        attachments: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         let target = self.sessionTarget(for: sessionKey)
         try await self.requireCurrentOutboxGateway()
@@ -531,11 +531,11 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
               let supportsRoutingContract = await connection.supportsServerCapability(
                   .chatSendRoutingContract,
                   ifCurrentRoute: route)
-        else { throw OChatTransportSendError.notDispatched }
+        else { throw AurotroneChatTransportSendError.notDispatched }
         // Outbox replay is capability-gated in acquireOutboxRouteLease. A
         // live send keeps its captured route on older gateways and omits the
         // unsupported atomic routing field.
-        let guardedContract = OChatSessionRoutingContract.expectedValue(
+        let guardedContract = AurotroneChatSessionRoutingContract.expectedValue(
             sendTarget.expectedSessionRoutingContract,
             serverSupportsGuard: supportsRoutingContract)
         return try await self.withNativeSendOwnership(.init(
@@ -558,19 +558,19 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
     }
 
     private func withNativeSendOwnership(
-        _ target: OChatSessionTarget,
-        send: () async throws -> OChatSendResponse) async throws -> OChatSendResponse
+        _ target: AurotroneChatSessionTarget,
+        send: () async throws -> AurotroneChatSendResponse) async throws -> AurotroneChatSendResponse
     {
         let scope = await self.connection.conversationOwnershipScope(
             sessionKey: target.sessionKey, agentID: target.agentID)
         let ownership = self.connection.chatSendOwnership
         // Fence renderer handoffs through send completion. Independent Quick Chat and Talk sends keep their own owner.
-        guard ownership.beginNative(scope) else { throw OChatSendOwnershipError.webOwned }
+        guard ownership.beginNative(scope) else { throw AurotroneChatSendOwnershipError.webOwned }
         defer { ownership.endNative(scope) }
         return try await send()
     }
 
-    func acquireOutboxRouteLease() async -> OChatTransportRouteLeaseResult {
+    func acquireOutboxRouteLease() async -> AurotroneChatTransportRouteLeaseResult {
         guard self.outboxGatewayID != nil,
               await self.currentOutboxGatewayMatchesConnection()
         else { return .unavailable(reason: nil) }
@@ -581,7 +581,7 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
         else { return .unavailable(reason: nil) }
         guard supportsRoutingContract else {
             return .unavailable(
-                reason: OChatTransportUpgradeMessage.routingContract,
+                reason: AurotroneChatTransportUpgradeMessage.routingContract,
                 allowsLiveSend: true)
         }
         let supportsSettingsCAS = await connection.supportsServerCapability(
@@ -591,7 +591,7 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
             ifCurrentRoute: route)
         else { return .unavailable(reason: nil) }
         let routingContract = routingIdentity.contract
-        return .available(OChatTransportRouteLease(
+        return .available(AurotroneChatTransportRouteLease(
             sendTargetedMessage: { sessionKey, target, message, thinking, id, attachments in
                 try await self.requireCurrentOutboxGateway()
                 return try await self.withNativeSendOwnership(.init(sessionKey: sessionKey, agentID: target.agentID)) {
@@ -622,12 +622,12 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
             supportsSessionSettingsCAS: supportsSettingsCAS))
     }
 
-    func synthesizeSpeech(text: String) async throws -> OChatSpeechClip {
+    func synthesizeSpeech(text: String) async throws -> AurotroneChatSpeechClip {
         // Capture the lease before validating the pinned gateway: a gateway
         // switch after validation then fails the request via the lease guard
         // instead of re-routing the text to the newly selected gateway.
         guard let serverLease = await connection.captureServerLease() else {
-            throw OChatTransportSendError.notDispatched
+            throw AurotroneChatTransportSendError.notDispatched
         }
         try await self.requireCurrentOutboxGateway()
         let encoded = try JSONEncoder().encode(TtsSpeakParams(text: text))
@@ -636,10 +636,10 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
             params: JSONDecoder().decode([String: AnyCodable].self, from: encoded),
             timeoutMs: 60000,
             ifCurrentServerLease: serverLease)
-        return try OChatGatewayPayloadCodec.decodeSpeechClip(responseData)
+        return try AurotroneChatGatewayPayloadCodec.decodeSpeechClip(responseData)
     }
 
-    func loadSourceContext() async -> OChatSourceContext? {
+    func loadSourceContext() async -> AurotroneChatSourceContext? {
         guard await self.currentOutboxGatewayMatchesConnection() else { return nil }
         return await self.connection.loadSourceContext()
     }
@@ -652,11 +652,11 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
     func loadMediaArtifact(
         sessionKey: String,
         artifactId: String,
-        kind: OChatMediaKind,
-        playback: OChatPlaybackMode?) async throws -> OChatLoadedMedia?
+        kind: AurotroneChatMediaKind,
+        playback: AurotroneChatPlaybackMode?) async throws -> AurotroneChatLoadedMedia?
     {
         guard let serverLease = await connection.captureServerLease() else {
-            throw OChatTransportSendError.notDispatched
+            throw AurotroneChatTransportSendError.notDispatched
         }
         let target = self.sessionTarget(for: sessionKey)
         return try await self.connection.loadMediaArtifact(
@@ -674,18 +674,18 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
 
     func waitForRunCompletion(
         runId rawRunId: String,
-        timeoutMs: Int) async -> OChatRunObservation
+        timeoutMs: Int) async -> AurotroneChatRunObservation
     {
         let runId = rawRunId.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !runId.isEmpty,
               let route = await connection.captureRoute()
         else { return .unavailable }
         do {
-            let request = OChatGatewayRequests.agentWait(runID: runId, timeoutMs: timeoutMs)
+            let request = AurotroneChatGatewayRequests.agentWait(runID: runId, timeoutMs: timeoutMs)
             let data = try await connection.request(
                 request,
                 ifCurrentRoute: route)
-            return try OChatGatewayPayloadCodec.decodeAgentWaitObservation(data)
+            return try AurotroneChatGatewayPayloadCodec.decodeAgentWaitObservation(data)
         } catch {
             webChatSwiftLogger.warning(
                 "agent.wait failed runId=\(runId, privacy: .public) "
@@ -696,14 +696,14 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
 
     func compactSession(sessionKey: String) async throws {
         let target = self.sessionTarget(for: sessionKey)
-        let request = OChatGatewayRequests.compactSession(
+        let request = AurotroneChatGatewayRequests.compactSession(
             sessionKey: target.sessionKey,
             agentID: target.agentID)
         let response = try await connection.request(request, retryTransportFailures: false)
-        try OSessionsCompactResponse.requireSuccess(from: response)
+        try AurotroneSessionsCompactResponse.requireSuccess(from: response)
     }
 
-    func events() -> AsyncStream<OChatTransportEvent> {
+    func events() -> AsyncStream<AurotroneChatTransportEvent> {
         AsyncStream { continuation in
             let task = Task {
                 do {
@@ -713,7 +713,7 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
                 }
 
                 let stream = await self.connection.subscribe(
-                    matching: { OChatGatewayPayloadCodec.acceptsEvent($0) })
+                    matching: { AurotroneChatGatewayPayloadCodec.acceptsEvent($0) })
                 var previousLease: GatewayConnection.ServerLease?
                 for await delivery in stream {
                     if Task.isCancelled {
@@ -742,16 +742,16 @@ struct MacGatewayChatTransport: OChatGatewayTransport {
         }
     }
 
-    static func mapPushToTransportEvent(_ push: GatewayPush) -> OChatTransportEvent? {
+    static func mapPushToTransportEvent(_ push: GatewayPush) -> AurotroneChatTransportEvent? {
         switch push {
         case let .snapshot(hello):
             let ok = (try? JSONDecoder().decode(
-                OGatewayHealthOK.self,
+                AurotroneGatewayHealthOK.self,
                 from: JSONEncoder().encode(hello.snapshot.health)))?.ok ?? true
             return .health(ok: ok)
 
         case let .event(evt):
-            return OChatGatewayPayloadCodec.event(from: evt)
+            return AurotroneChatGatewayPayloadCodec.event(from: evt)
 
         case .seqGap:
             return .seqGap
@@ -771,34 +771,34 @@ private enum MacChatMessageSpeechError: LocalizedError {
 
 @MainActor
 struct MacChatSurface: View {
-    let windowCommands: OChatWindowCommands
+    let windowCommands: AurotroneChatWindowCommands
     let sidebarPresence: MacGatewaySidebarPresence?
     let gatewayTarget: DashboardGatewayTarget?
-    @State private var viewModel: OChatViewModel
+    @State private var viewModel: AurotroneChatViewModel
     @State private var appState = AppStateStore.shared
     @State private var talkController = TalkModeController.shared
     @State private var audioInputCatalog = MacChatAudioInputCatalog()
-    @AppStorage(OChatWindowShell.assistantReasoningDefaultsKey, store: AppDefaults.standard)
+    @AppStorage(AurotroneChatWindowShell.assistantReasoningDefaultsKey, store: AppDefaults.standard)
     private var showsReasoning = WebChatTracePreferences.displayOptions().contains(.reasoning)
-    @AppStorage(OChatWindowShell.assistantToolActivityDefaultsKey, store: AppDefaults.standard)
+    @AppStorage(AurotroneChatWindowShell.assistantToolActivityDefaultsKey, store: AppDefaults.standard)
     private var showsToolActivity = WebChatTracePreferences.displayOptions().contains(.toolActivity)
 
     private let conversationController: NativeConversationController?
     private let approvalQueue: ExecApprovalQueueStore?
     private let usesPrimaryAppRuntime: Bool
-    private let speech: OChatSpeechController
-    private let voiceNoteRecorder: OVoiceNoteRecorder
+    private let speech: AurotroneChatSpeechController
+    private let voiceNoteRecorder: AurotroneVoiceNoteRecorder
 
     init(
-        viewModel: OChatViewModel,
-        windowCommands: OChatWindowCommands,
+        viewModel: AurotroneChatViewModel,
+        windowCommands: AurotroneChatWindowCommands,
         sidebarPresence: MacGatewaySidebarPresence?,
         gatewayTarget: DashboardGatewayTarget?,
         conversationController: NativeConversationController?,
         usesPrimaryAppRuntime: Bool,
         approvalQueue: ExecApprovalQueueStore?,
-        speech: OChatSpeechController,
-        voiceNoteRecorder: OVoiceNoteRecorder)
+        speech: AurotroneChatSpeechController,
+        voiceNoteRecorder: AurotroneVoiceNoteRecorder)
     {
         _viewModel = State(initialValue: viewModel)
         self.windowCommands = windowCommands
@@ -812,7 +812,7 @@ struct MacChatSurface: View {
     }
 
     var body: some View {
-        OChatWindowShell(
+        AurotroneChatWindowShell(
             viewModel: self.viewModel,
             windowCommands: self.windowCommands,
             detailHost: self.conversationController.map { AnyView(NativeConversationView(controller: $0)) },
@@ -835,8 +835,8 @@ struct MacChatSurface: View {
                     !self.voiceNoteRecorder.ownsPendingChatAttachment
             })
             .defaultAppStorage(AppDefaults.standard)
-            .environment(\.AurotroneSidebarPeople, self.sidebarPresence?.people)
-            .environment(\.AurotroneSidebarPeopleActions, self.sidebarPresence?.actions)
+            .environment(\.openAuroSidebarPeople, self.sidebarPresence?.people)
+            .environment(\.openAuroSidebarPeopleActions, self.sidebarPresence?.actions)
             .modifier(MacSidebarIdentityMenu(target: self.gatewayTarget, healthy: self.viewModel.healthOK))
             .safeAreaInset(edge: .top) {
                 if !self.viewModel.usesWebConversation, let error = self.conversationController?.error {
@@ -859,7 +859,7 @@ struct MacChatSurface: View {
         appState: AppState,
         talkController: TalkModeController,
         audioInputCatalog: MacChatAudioInputCatalog,
-        isGatewayConnected: Bool) -> OChatTalkControl?
+        isGatewayConnected: Bool) -> AurotroneChatTalkControl?
     {
         guard usesPrimaryAppRuntime else { return nil }
         let statusText = if !appState.talkEnabled {
@@ -874,7 +874,7 @@ struct MacChatSurface: View {
             case .speaking: String(localized: "Speaking")
             }
         }
-        return OChatTalkControl(
+        return AurotroneChatTalkControl(
             isEnabled: appState.talkEnabled,
             isListening: !talkController.isPaused && talkController.phase == .listening,
             isSpeaking: !talkController.isPaused && talkController.phase == .speaking,
@@ -902,8 +902,8 @@ struct MacChatSurface: View {
             })
     }
 
-    private var displayOptions: OChatDisplayOptions {
-        var options: OChatDisplayOptions = []
+    private var displayOptions: AurotroneChatDisplayOptions {
+        var options: AurotroneChatDisplayOptions = []
         if self.showsReasoning {
             options.insert(.reasoning)
         }
@@ -913,8 +913,8 @@ struct MacChatSurface: View {
         return options
     }
 
-    private var voiceNoteControl: OChatVoiceNoteControl {
-        OChatVoiceNoteControl(
+    private var voiceNoteControl: AurotroneChatVoiceNoteControl {
+        AurotroneChatVoiceNoteControl(
             recorder: self.voiceNoteRecorder,
             // Enabled Talk Mode owns microphone admission through teardown,
             // even while its visible phase is thinking or speaking.
@@ -922,7 +922,7 @@ struct MacChatSurface: View {
     }
 
     private static let emptyAssistantIntro = String(localized: "What would you like to work on?")
-    private static let emptyAssistantPrompts: [OChatView.StarterPrompt] = [
+    private static let emptyAssistantPrompts: [AurotroneChatView.StarterPrompt] = [
         .init(
             id: "check-status",
             title: String(localized: "Check Aurotrone status"),
@@ -948,7 +948,7 @@ private final class WebChatSessionKeyRelay {
 
 @MainActor
 final class WebChatSwiftUIWindowController: NSObject, NSWindowDelegate {
-    private let windowCommands = OChatWindowCommands()
+    private let windowCommands = AurotroneChatWindowCommands()
     private let sidebarPresence: MacGatewaySidebarPresence?
     var onResignedKey: (() -> Void)?
 
@@ -966,7 +966,7 @@ final class WebChatSwiftUIWindowController: NSObject, NSWindowDelegate {
     }
 
     private let conversationController: NativeConversationController?
-    private let viewModel: OChatViewModel
+    private let viewModel: AurotroneChatViewModel
     private let contentController: NSHostingController<MacChatSurface>
     private var routingIdentityTask: Task<Void, Never>?
     private var window: ExperienceWindow?
@@ -981,7 +981,7 @@ final class WebChatSwiftUIWindowController: NSObject, NSWindowDelegate {
     var onVisibilityChanged: ((Bool) -> Void)?
     /// Fires when the hosted chat switches sessions in place (sidebar,
     /// composer picker, /new) so the owner can track what this surface shows.
-    var onSessionTargetChanged: ((OChatSessionTarget) -> Void)?
+    var onSessionTargetChanged: ((AurotroneChatSessionTarget) -> Void)?
 
     convenience init(
         sessionKey: String,
@@ -1020,8 +1020,8 @@ final class WebChatSwiftUIWindowController: NSObject, NSWindowDelegate {
         initialDraft: String? = nil,
         connection: GatewayConnection = .shared,
         gatewayTarget: DashboardGatewayTarget? = nil,
-        cachedRoutingIdentity: OChatSessionRoutingIdentity?,
-        store: OChatSQLiteTranscriptCache?,
+        cachedRoutingIdentity: AurotroneChatSessionRoutingIdentity?,
+        store: AurotroneChatSQLiteTranscriptCache?,
         windowTitle: String = "Aurotrone Chat",
         windowAutosaveName: String = WebChatSwiftUILayout.windowFrameAutosaveName)
     {
@@ -1049,31 +1049,31 @@ final class WebChatSwiftUIWindowController: NSObject, NSWindowDelegate {
     init(
         sessionKey: String,
         initialDraft: String? = nil,
-        transport: any OChatTransport,
+        transport: any AurotroneChatTransport,
         gatewayTarget: DashboardGatewayTarget? = nil,
         initialActiveAgentID: String? = nil,
         explicitAgentID: String? = nil,
         initialSessionRoutingContract: String? = nil,
-        transcriptCache: (any OChatTranscriptCache)? = nil,
-        outbox: (any OChatCommandOutbox)? = nil,
+        transcriptCache: (any AurotroneChatTranscriptCache)? = nil,
+        outbox: (any AurotroneChatCommandOutbox)? = nil,
         windowTitle: String = "Aurotrone Chat",
         windowAutosaveName: String = WebChatSwiftUILayout.windowFrameAutosaveName)
     {
         let initialActiveAgentID = WebChatRoute.normalizedAgentID(initialActiveAgentID)
-        let voiceNoteRecorder = OVoiceNoteRecorder()
+        let voiceNoteRecorder = AurotroneVoiceNoteRecorder()
         voiceNoteRecorder.setCaptureAdmissionHandler {
             !AppStateStore.shared.talkEnabled
         }
-        let speech = OChatSpeechController { text in
+        let speech = AurotroneChatSpeechController { text in
             guard let transport = transport as? MacGatewayChatTransport else {
                 throw MacChatMessageSpeechError.unsupportedTransport
             }
             return try await transport.synthesizeSpeech(text: text)
         }
         let sessionKeyRelay = WebChatSessionKeyRelay()
-        let conversationOwner: OWebConversation? = gatewayTarget != nil &&
-            !AppDefaults.standard.bool(forKey: nativeConversationForcedKey) ? OWebConversation() : nil
-        let vm = OChatViewModel(
+        let conversationOwner: AurotroneWebConversation? = gatewayTarget != nil &&
+            !AppDefaults.standard.bool(forKey: nativeConversationForcedKey) ? AurotroneWebConversation() : nil
+        let vm = AurotroneChatViewModel(
             sessionKey: sessionKey,
             transport: transport,
             webConversation: conversationOwner,
@@ -1147,9 +1147,9 @@ final class WebChatSwiftUIWindowController: NSObject, NSWindowDelegate {
                         vm.syncDeliveryIdentity(
                             activeAgentId: effectiveAgentID,
                             sessionRoutingContract: routingIdentity.contract)
-                        if let store = transcriptCache as? OChatSQLiteTranscriptCache,
+                        if let store = transcriptCache as? AurotroneChatSQLiteTranscriptCache,
                            !usesPrimaryAppRuntime || store.gatewayID == MacChatTranscriptCache.currentGatewayID(),
-                           let persistedIdentity = OChatSessionRoutingIdentity(
+                           let persistedIdentity = AurotroneChatSessionRoutingIdentity(
                                contract: routingIdentity.contract)
                         {
                             await store.storeSessionRoutingIdentity(persistedIdentity)
@@ -1189,7 +1189,7 @@ final class WebChatSwiftUIWindowController: NSObject, NSWindowDelegate {
     }
 
     static func configureSessionMenus(
-        _ commands: OChatWindowCommands,
+        _ commands: AurotroneChatWindowCommands,
         connection: GatewayConnection,
         target: DashboardGatewayTarget?,
         delivery: GatewayConnection.PushDelivery)
@@ -1202,7 +1202,7 @@ final class WebChatSwiftUIWindowController: NSObject, NSWindowDelegate {
               case let .snapshot(hello) = delivery.push else { return }
         let lease = delivery.serverLease
         let base = hello.controluiurl.flatMap(URL.init(string:)) ?? lease.route.url
-        var menuConnection = OSessionMenuConnection(
+        var menuConnection = AurotroneSessionMenuConnection(
             hello: hello,
             local: target == .local || (target == .primary && AppStateStore.shared.connectionMode == .local),
             selfProfileID: hello.snapshot.presence.first {
@@ -1332,7 +1332,7 @@ final class WebChatSwiftUIWindowController: NSObject, NSWindowDelegate {
         let stored = defaults.string(forKey: webChatVerboseLevelDefaultsKey)?
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased()
-        return OChatViewModel.verboseLevelOptions.contains(stored ?? "") ? stored : nil
+        return AurotroneChatViewModel.verboseLevelOptions.contains(stored ?? "") ? stored : nil
     }
 
     static func persistVerbosePreference(_ level: String?, defaults: UserDefaults = AppDefaults.standard) {
@@ -1355,7 +1355,7 @@ final class WebChatSwiftUIWindowController: NSObject, NSWindowDelegate {
         contentViewController: NSHostingController<MacChatSurface>,
         title: String,
         autosaveName: String,
-        webConversation: OWebConversation?) -> ExperienceWindow
+        webConversation: AurotroneWebConversation?) -> ExperienceWindow
     {
         let window = WebChatWindow(
             contentRect: NSRect(origin: .zero, size: WebChatSwiftUILayout.windowSize),

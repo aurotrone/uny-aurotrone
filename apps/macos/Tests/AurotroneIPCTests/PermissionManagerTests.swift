@@ -1,6 +1,6 @@
 import CoreLocation
-import OIPC
-import OWebKitTestSupport
+import AurotroneIPC
+import AurotroneWebKitTestSupport
 import Speech
 import Testing
 import UserNotifications
@@ -60,12 +60,12 @@ struct PermissionManagerTests {
     }
 
     @Test func `speech authorization completion can enter from a background queue`() async throws {
-        try #require(OInstallSpeechAuthorizationFixture())
-        defer { ORestoreSpeechAuthorizationFixture() }
+        try #require(AurotroneInstallSpeechAuthorizationFixture())
+        defer { AurotroneRestoreSpeechAuthorizationFixture() }
         let result = await PermissionManager.ensure([.speechRecognition], interactive: true)
         MainActor.assertIsolated()
         #expect(result[.speechRecognition] == true)
-        #expect(OSpeechAuthorizationRequestCount() == 1)
+        #expect(AurotroneSpeechAuthorizationRequestCount() == 1)
     }
 
     @Test func `voice wake permission helpers match status`() async {

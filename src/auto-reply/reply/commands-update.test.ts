@@ -288,11 +288,11 @@ it.each([
   ],
   [
     "owner_required",
-    "Only the Aurotrone owner can start an update from chat. Ask the owner to update O.",
+    "Only the Aurotrone owner can start an update from chat. Ask the owner to update Aurotrone.",
   ],
   [
     "restart-disabled",
-    "Updates from chat are disabled. Ask the Gateway operator to update O.",
+    "Updates from chat are disabled. Ask the Gateway operator to update Aurotrone.",
   ],
   [
     "update-target-campaign-mismatch",

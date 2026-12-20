@@ -49,20 +49,20 @@ export async function resolveCliRuntimeToolPolicy(input: {
       runtimeToolsAllowPolicy = copyToolGrant(params.toolsAllow);
       const cap = params.toolsAllow;
       const exact = isExactToolGrant(cap);
-      const fallbackOTools = exact ? [...cap.allow] : expandToolGroups(cap);
+      const fallbackAurotroneTools = exact ? [...cap.allow] : expandToolGroups(cap);
       if (
         !exact &&
-        fallbackOTools.includes("write") &&
-        !fallbackOTools.includes("apply_patch")
+        fallbackAurotroneTools.includes("write") &&
+        !fallbackAurotroneTools.includes("apply_patch")
       ) {
-        fallbackOTools.push("apply_patch");
+        fallbackAurotroneTools.push("apply_patch");
       }
       params = {
         ...params,
         toolsAllow: undefined,
         cliToolAvailability: {
           native: [],
-          Aurotrone: fallbackOTools,
+          openAuro: fallbackAurotroneTools,
         },
       };
     }
@@ -76,7 +76,7 @@ export async function resolveCliRuntimeToolPolicy(input: {
     params = {
       ...params,
       toolsAllow: undefined,
-      cliToolAvailability: { native: [], Aurotrone: [] },
+      cliToolAvailability: { native: [], openAuro: [] },
     };
   }
   const requesterSessionKey = params.sessionKey ?? input.policySessionKey;
@@ -201,19 +201,19 @@ export async function resolveCliRuntimeToolPolicy(input: {
       params.cliToolAvailability &&
       runtimeToolsAllowPolicy === undefined
         ? [
-            ...params.cliToolAvailability.Aurotrone,
+            ...params.cliToolAvailability.openAuro,
             ...(input.projectNativeToolAuthority?.(params.cliToolAvailability.native) ?? []),
           ]
         : undefined;
     if (exactWorkspaceTools === undefined) {
       runtimeToolsAllowPolicy ??= senderRestricted
-        ? (params.cliToolAvailability?.Aurotrone ?? ["*"])
+        ? (params.cliToolAvailability?.openAuro ?? ["*"])
         : ["*"];
     }
     params = {
       ...params,
       toolsAllow: undefined,
-      cliToolAvailability: { native: managedNativeTools, Aurotrone: exactWorkspaceTools ?? [] },
+      cliToolAvailability: { native: managedNativeTools, openAuro: exactWorkspaceTools ?? [] },
     };
   }
   return {
@@ -272,7 +272,7 @@ export function capCliToolAvailability(
         availability.native,
         projectNativeToolAuthority && ((tool) => projectNativeToolAuthority([tool.name])),
       ),
-      Aurotrone: cap(availability.Aurotrone),
+      openAuro: cap(availability.openAuro),
     },
   };
 }
@@ -338,7 +338,7 @@ export function withCliToolSearch(
     params.cliMcpStartup ||
     !availability ||
     params.disableTools ||
-    availability.Aurotrone.length === 0 ||
+    availability.openAuro.length === 0 ||
     !resolveToolSearchConfig(params.config).enabled
   ) {
     return params;
@@ -358,7 +358,7 @@ export function resolveCliToolAvailabilityHash(
         JSON.stringify([
           baseHash ?? null,
           availability.native.toSorted(),
-          availability.Aurotrone.toSorted(),
+          availability.openAuro.toSorted(),
           ...(availability.discovery ? [availability.discovery] : []),
         ]),
       )

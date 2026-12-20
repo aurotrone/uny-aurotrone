@@ -1,6 +1,6 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { parseModelRef } from "o/plugin-sdk/model-ref-parse";
-import { asObjectRecord } from "o/plugin-sdk/runtime-doctor-migrations";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { parseModelRef } from "aurotrone/plugin-sdk/model-ref-parse";
+import { asObjectRecord } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 
 const ENTRY_PATH = "plugins.entries.llm-task";
 
@@ -33,8 +33,8 @@ export const legacyConfigRules = [
   },
 ];
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: OConfig }): {
-  config: OConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
+  config: AurotroneConfig;
   changes: string[];
 } {
   const plugins = asObjectRecord(cfg.plugins);
@@ -102,7 +102,7 @@ export function normalizeCompatibilityConfig({ cfg }: { cfg: OConfig }): {
             config: nextPluginConfig,
           },
         },
-      } as OConfig["plugins"],
+      } as AurotroneConfig["plugins"],
     },
     changes,
   };

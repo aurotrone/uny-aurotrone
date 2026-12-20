@@ -20,7 +20,7 @@ it(
   "agent --local refuses exec node without a Gateway, then runs the plain retry",
   { timeout: 120_000 },
   async () => {
-    const root = tempDirs.make("o-local-exec-node-");
+    const root = tempDirs.make("aurotrone-local-exec-node-");
     const fixture = createCliProcessFixture(root, {
       TMPDIR: root,
       NO_COLOR: "1",

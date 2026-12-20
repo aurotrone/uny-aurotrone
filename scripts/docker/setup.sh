@@ -13,7 +13,7 @@ COMPOSE_FILE="$ROOT_DIR/docker-compose.yml"
 EXTRA_COMPOSE_FILE="$ROOT_DIR/docker-compose.extra.yml"
 SANDBOX_COMPOSE_FILE="$ROOT_DIR/docker-compose.sandbox.yml"
 ENV_FILE="$ROOT_DIR/.env"
-IMAGE_NAME="${AUROTRONE_IMAGE:-o:local}"
+IMAGE_NAME="${AUROTRONE_IMAGE:-aurotrone:local}"
 EXTRA_MOUNTS="${AUROTRONE_EXTRA_MOUNTS:-}"
 HOME_VOLUME_NAME="${AUROTRONE_HOME_VOLUME:-}"
 RAW_SANDBOX_SETTING="${AUROTRONE_SANDBOX:-}"
@@ -25,8 +25,8 @@ RAW_SKIP_ONBOARDING="${AUROTRONE_SKIP_ONBOARDING:-}"
 SKIP_ONBOARDING=""
 DOCKER_PULL_TIMEOUT="${AUROTRONE_DOCKER_SETUP_PULL_TIMEOUT:-600s}"
 OFFLINE_MODE=""
-DEFAULT_SANDBOX_IMAGE="o-sandbox:trixie-slim"
-DEFAULT_SANDBOX_BROWSER_IMAGE="o-sandbox-browser:trixie-slim"
+DEFAULT_SANDBOX_IMAGE="aurotrone-sandbox:trixie-slim"
+DEFAULT_SANDBOX_BROWSER_IMAGE="aurotrone-sandbox-browser:trixie-slim"
 SANDBOX_BROWSER_IMAGE_CONTRACT_EPOCH="2026-05-12-cdp-relay-auth"
 
 fail() {
@@ -55,7 +55,7 @@ require_cmd() {
 
 run_docker_pull() {
   local image="$1"
-  o_host_timeout_cmd "$DOCKER_PULL_TIMEOUT" docker pull "$image"
+  aurotrone_host_timeout_cmd "$DOCKER_PULL_TIMEOUT" docker pull "$image"
 }
 
 require_local_docker_image() {
@@ -173,7 +173,7 @@ run_prestart_cli() {
     -e AUROTRONE_CONFIG_PATH=/home/node/.aurotrone/aurotrone.json \
     -e AUROTRONE_CONFIG_DIR=/home/node/.aurotrone \
     -e AUROTRONE_WORKSPACE_DIR=/home/node/.aurotrone/workspace \
-    --entrypoint node o-gateway \
+    --entrypoint node aurotrone-gateway \
     dist/index.js "$@"
 }
 
@@ -201,7 +201,7 @@ run_runtime_cli() {
     *) fail "Unknown runtime CLI deps mode: $deps_mode" ;;
   esac
 
-  docker compose "${compose_args[@]}" "${run_args[@]}" o-cli "$@"
+  docker compose "${compose_args[@]}" "${run_args[@]}" aurotrone-cli "$@"
 }
 
 run_gateway_up() {
@@ -222,7 +222,7 @@ run_gateway_up() {
   fi
   up_args+=("$@")
 
-  docker compose "${compose_args[@]}" "${up_args[@]}" o-gateway
+  docker compose "${compose_args[@]}" "${up_args[@]}" aurotrone-gateway
 }
 
 wait_for_gateway_health() {
@@ -231,11 +231,11 @@ wait_for_gateway_health() {
   local timeout_seconds=180
   local deadline=$((SECONDS + timeout_seconds))
   echo "Waiting for gateway health..."
-  until o_host_timeout_cmd 15s docker compose "${COMPOSE_ARGS[@]}" \
-    exec -T o-gateway node dist/docker-healthcheck.js >/dev/null 2>&1; do
+  until aurotrone_host_timeout_cmd 15s docker compose "${COMPOSE_ARGS[@]}" \
+    exec -T aurotrone-gateway node dist/docker-healthcheck.js >/dev/null 2>&1; do
     if ((SECONDS >= deadline)); then
       echo "WARNING: Gateway did not report healthy within ${timeout_seconds}s; config writes may fail." >&2
-      echo "  Inspect it with: ${COMPOSE_HINT} logs o-gateway" >&2
+      echo "  Inspect it with: ${COMPOSE_HINT} logs aurotrone-gateway" >&2
       return 0
     fi
     sleep 1
@@ -256,7 +256,7 @@ resolve_offline_sandbox_images() {
   fi
 
   printf '%s' "$agents_json" | run_prestart_gateway \
-    -T --entrypoint node o-gateway -e '
+    -T --entrypoint node aurotrone-gateway -e '
 const fs = require("node:fs");
 const agents = JSON.parse(fs.readFileSync(0, "utf8") || "{}");
 const globalToolPolicy = JSON.parse(process.argv[3] || "{}");
@@ -358,7 +358,7 @@ validate_offline_sandbox_prerequisites() {
       browser)
         if ! browser_contract="$(
           docker --host "unix://$DOCKER_SOCKET_PATH" image inspect \
-            -f '{{ index .Config.Labels "org.o.sandbox-browser.contract" }}' \
+            -f '{{ index .Config.Labels "org.aurotrone.sandbox-browser.contract" }}' \
             "$sandbox_image" 2>/dev/null
         )"; then
           sandbox_image_errors+=("$sandbox_image (missing)")
@@ -391,7 +391,7 @@ validate_offline_sandbox_prerequisites() {
     fi
   done <<<"$sandbox_images"
 
-  if ! run_compose_one_off --rm --entrypoint docker o-gateway --version >/dev/null 2>&1; then
+  if ! run_compose_one_off --rm --entrypoint docker aurotrone-gateway --version >/dev/null 2>&1; then
     fail "Offline sandbox setup requires Docker CLI in $IMAGE_NAME."
   fi
 }
@@ -603,15 +603,15 @@ write_extra_compose() {
       "${home_volume}:/home/node"
       "${AUROTRONE_CONFIG_DIR}:/home/node/.aurotrone"
       "${AUROTRONE_WORKSPACE_DIR}:/home/node/.aurotrone/workspace"
-      "${AUROTRONE_AUTH_PROFILE_SECRET_DIR}:/home/node/.config/o"
+      "${AUROTRONE_AUTH_PROFILE_SECRET_DIR}:/home/node/.config/aurotrone"
     )
   fi
 
   printf 'services:\n' >"$EXTRA_COMPOSE_FILE"
-  for service in o-gateway o-cli; do
+  for service in aurotrone-gateway aurotrone-cli; do
     printf '  %s:\n    volumes:\n' "$service" >>"$EXTRA_COMPOSE_FILE"
     if [[ -n "$home_volume" ]]; then
-      if [[ "$service" == "o-gateway" ]]; then
+      if [[ "$service" == "aurotrone-gateway" ]]; then
         for mount in "${home_mounts[@]}"; do
           validate_mount_spec "$mount"
         done
@@ -755,8 +755,8 @@ if [[ -n "$OFFLINE_MODE" ]]; then
   echo "==> Using preloaded Docker image: $IMAGE_NAME"
 elif [[ "$IMAGE_NAME" == "aurotrone:local" ]]; then
   echo "==> Building Docker image: $IMAGE_NAME"
-  BUILD_GIT_COMMIT="$(o_resolve_git_commit "$ROOT_DIR")"
-  BUILD_TIMESTAMP="$(o_resolve_build_timestamp)"
+  BUILD_GIT_COMMIT="$(aurotrone_resolve_git_commit "$ROOT_DIR")"
+  BUILD_TIMESTAMP="$(aurotrone_resolve_build_timestamp)"
   PROVENANCE_BUILD_ARGS=(--build-arg "AUROTRONE_BUILD_TIMESTAMP=${BUILD_TIMESTAMP}")
   if [[ "$BUILD_GIT_COMMIT" =~ ^[0-9a-fA-F]{40}$ ]]; then
     PROVENANCE_BUILD_ARGS+=(--build-arg "GIT_COMMIT=${BUILD_GIT_COMMIT}")
@@ -801,11 +801,11 @@ echo "==> Fixing data-directory permissions"
 
 
 
-run_prestart_gateway --user root --entrypoint sh o-gateway -c \
+run_prestart_gateway --user root --entrypoint sh aurotrone-gateway -c \
   'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin; export PATH; \
    /usr/bin/find -P /home/node/.aurotrone -xdev \( ! -path /home/node/.aurotrone/workspace -o -prune \) -execdir /usr/bin/chown -h node:node {} +; \
    /usr/bin/chown -h node:node /home/node/.config; \
-   /usr/bin/find -P /home/node/.config/o -xdev -execdir /usr/bin/chown -h node:node {} +; \
+   /usr/bin/find -P /home/node/.config/aurotrone -xdev -execdir /usr/bin/chown -h node:node {} +; \
    if [ -d /home/node/.aurotrone/workspace/.aurotrone ] && [ ! -L /home/node/.aurotrone/workspace/.aurotrone ]; then \
      /usr/bin/find -P /home/node/.aurotrone/workspace/.aurotrone -xdev -execdir /usr/bin/chown -h node:node {} +; \
    fi || true'
@@ -853,12 +853,12 @@ fi
 echo ""
 echo "==> Provider setup (optional)"
 echo "WhatsApp (QR):"
-echo "  ${COMPOSE_HINT} run --rm o-cli channels login"
+echo "  ${COMPOSE_HINT} run --rm aurotrone-cli channels login"
 echo "Telegram (bot token):"
-echo "  ${COMPOSE_HINT} run --rm o-cli channels add --channel telegram --token <token>"
+echo "  ${COMPOSE_HINT} run --rm aurotrone-cli channels add --channel telegram --token <token>"
 echo "Discord (bot token):"
-echo "  ${COMPOSE_HINT} run --rm o-cli channels add --channel discord --token <token>"
-echo "Docs: https://docs.o.ai/channels"
+echo "  ${COMPOSE_HINT} run --rm aurotrone-cli channels add --channel discord --token <token>"
+echo "Docs: https://docs.aurotrone.ai/channels"
 
 if [[ -n "$SANDBOX_ENABLED" && -n "$OFFLINE_MODE" ]]; then
   echo ""
@@ -890,7 +890,7 @@ if [[ -n "$SANDBOX_ENABLED" && -z "$OFFLINE_MODE" ]]; then
 
 
   if [[ -n "$SANDBOX_ENABLED" ]] &&
-    ! run_compose_one_off --rm --entrypoint docker o-gateway --version >/dev/null 2>&1; then
+    ! run_compose_one_off --rm --entrypoint docker aurotrone-gateway --version >/dev/null 2>&1; then
     if [[ -n "$PRESERVE_SANDBOX" ]]; then
       fail "Existing sandbox requires Docker CLI in $IMAGE_NAME. Rebuild with AUROTRONE_INSTALL_DOCKER_CLI=1 or use an image that includes it."
     fi
@@ -919,7 +919,7 @@ if [[ -n "$SANDBOX_ENABLED" && -z "$PRESERVE_SANDBOX" ]]; then
 
   cat >"$SANDBOX_COMPOSE_FILE" <<YAML
 services:
-  o-gateway:
+  aurotrone-gateway:
     volumes:
       - $(quote_yaml_string "${DOCKER_SOCKET_PATH}:/var/run/docker.sock")
 YAML
@@ -944,7 +944,7 @@ YAML
 
   if [[ "$sandbox_config_ok" == true ]]; then
     echo "Sandbox enabled: mode=non-main, scope=agent, workspaceAccess=none"
-    echo "Docs: https://docs.o.ai/gateway/sandboxing"
+    echo "Docs: https://docs.aurotrone.ai/gateway/sandboxing"
 
     run_gateway_up current
   else
@@ -983,5 +983,5 @@ echo "Workspace: $AUROTRONE_WORKSPACE_DIR"
 echo "Token: stored in Docker environment/config (not printed)."
 echo ""
 echo "Commands:"
-echo "  ${COMPOSE_HINT} logs -f o-gateway"
-echo "  ${COMPOSE_HINT} exec o-gateway sh -lc 'node dist/index.js gateway health --token \"\$AUROTRONE_GATEWAY_TOKEN\"'"
+echo "  ${COMPOSE_HINT} logs -f aurotrone-gateway"
+echo "  ${COMPOSE_HINT} exec aurotrone-gateway sh -lc 'node dist/index.js gateway health --token \"\$AUROTRONE_GATEWAY_TOKEN\"'"

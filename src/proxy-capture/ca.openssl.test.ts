@@ -30,7 +30,7 @@ describe.skipIf(opensslBins.length === 0)("local proxy certificate compatibility
     });
 
     it("emits key identifiers and a chain accepted by strict TLS verification", async () => {
-      const certDir = tempDirs.make("o-proxy-ca-strict-");
+      const certDir = tempDirs.make("aurotrone-proxy-ca-strict-");
       const ca = await ensureSecretEgressProxyCa(certDir);
       const leaf = await generateLocalProxyLeaf({ certDir, ca, hostname: "api.example.com" });
       const leafPath = path.join(certDir, "verify-leaf.pem");
@@ -53,7 +53,7 @@ describe.skipIf(opensslBins.length === 0)("local proxy certificate compatibility
     });
 
     it("keeps a retained CA without a subject key identifier usable and unchanged", async () => {
-      const certDir = tempDirs.make("o-proxy-ca-retained-");
+      const certDir = tempDirs.make("aurotrone-proxy-ca-retained-");
       const ca = {
         certPath: path.join(certDir, "root-ca.pem"),
         keyPath: path.join(certDir, "root-ca-key.pem"),

@@ -1,6 +1,6 @@
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "o/plugin-sdk/ssrf-runtime";
-import { enqueueRoutedSystemEvent } from "o/plugin-sdk/system-event-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { enqueueRoutedSystemEvent } from "aurotrone/plugin-sdk/system-event-runtime";
 import type { APIVoiceState, Client } from "../internal/discord.js";
 import {
   collectDiscordVoiceParticipants,

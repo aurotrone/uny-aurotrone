@@ -1,7 +1,7 @@
 import type { EmbeddedRunAttemptInternalParams } from "../embedded-agent-runner/run/internal-params.js";
 import type { EmbeddedRunAttemptParams } from "../embedded-agent-runner/run/types.js";
 import { runHostPreparedIsolatedCompletion } from "../host-prepared-isolated-completion.js";
-import { BUILTIN_AGENT_HARNESS_METADATA } from "./builtin-o-metadata.js";
+import { BUILTIN_AGENT_HARNESS_METADATA } from "./builtin-aurotrone-metadata.js";
 import { projectSettledTurnFinalizationAttemptResult } from "./settled-turn-finalization-result.js";
 import { harnessSupportsTurnScopedToolRestrictions } from "./types.js";
 import type {
@@ -10,7 +10,7 @@ import type {
   AgentHarnessV2,
 } from "./types.js";
 
-const builtInOHarnesses = new WeakSet<object>();
+const builtInAurotroneHarnesses = new WeakSet<object>();
 
 function buildRestrictedFinalizationAttempt(
   attempt: AgentHarnessSettledTurnFinalizationAttemptParams<AgentHarnessAttemptParamsV2>,
@@ -81,7 +81,7 @@ function buildRestrictedFinalizationAttempt(
   };
 }
 
-export function createOAgentHarness(): AgentHarnessV2 {
+export function createAurotroneAgentHarness(): AgentHarnessV2 {
   const harness: AgentHarnessV2 = {
     ...BUILTIN_AGENT_HARNESS_METADATA,
     supportsTurnScopedToolRestrictions: true,
@@ -97,7 +97,7 @@ export function createOAgentHarness(): AgentHarnessV2 {
     finalizeSettledTurn: async ({ attempt, settledAttempt }) => {
       const context = settledAttempt.settledTurnFinalizationContext;
       const messages =
-        context?.source === "o-transcript"
+        context?.source === "aurotrone-transcript"
           ? context.messages
           : context === undefined
             ? settledAttempt.messagesSnapshot
@@ -114,10 +114,10 @@ export function createOAgentHarness(): AgentHarnessV2 {
       return projectSettledTurnFinalizationAttemptResult(result);
     },
   };
-  builtInOHarnesses.add(harness);
+  builtInAurotroneHarnesses.add(harness);
   return harness;
 }
 
-export function isBuiltInOAgentHarness(harness: object): boolean {
-  return builtInOHarnesses.has(harness);
+export function isBuiltInAurotroneAgentHarness(harness: object): boolean {
+  return builtInAurotroneHarnesses.has(harness);
 }

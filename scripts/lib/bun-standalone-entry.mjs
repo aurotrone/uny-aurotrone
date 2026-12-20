@@ -24,8 +24,8 @@ if (relative !== undefined) {
   process.argv = [process.argv[0], entry, ...args];
   await load();
 } else {
-  process.argv[1] = path.join(root, "o.mjs");
-  await import(${JSON.stringify(path.join(runtimeRoot, "o.mjs"))});
+  process.argv[1] = path.join(root, "aurotrone.mjs");
+  await import(${JSON.stringify(path.join(runtimeRoot, "aurotrone.mjs"))});
 }
 `;
 }

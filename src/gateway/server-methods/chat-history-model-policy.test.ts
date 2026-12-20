@@ -10,7 +10,7 @@ import {
   loadTranscriptEvents,
   patchSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
@@ -66,7 +66,7 @@ function expectModelHidden(value: unknown, provider = "modelProvider") {
 
 function fixture() {
   const person = ensureProfileForEmail("history-model-reader@example.test");
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       defaults: {
         model: "example/allowed",
@@ -97,7 +97,7 @@ function fixture() {
     setUserProfileRole(person.id, role);
     invalidateOperatorRolePolicy(person.id);
   };
-  const setPolicy = (config: OConfig, allow: string[], deny?: string[]) => {
+  const setPolicy = (config: AurotroneConfig, allow: string[], deny?: string[]) => {
     expectDefined(config.gateway?.roles?.definitions.reader, "reader role").modelPolicy = {
       sourceAgent: "main",
       allow,
@@ -129,7 +129,7 @@ describe("historical model disclosure", () => {
           role: "assistant",
           ...(index < percent * 2 ? { provider: "example", model: "historical" } : {}),
           content: 'Unicode 雪🦞 and "model":"historical"',
-          __o: { id: `row-${index}`, nested: historicalModel },
+          __aurotrone: { id: `row-${index}`, nested: historicalModel },
         }));
         const page = encodeChatHistoryResponsePage(
           { messages: rows },
@@ -346,8 +346,8 @@ describe("historical model disclosure", () => {
       const visibleMessage = {
         role: "assistant",
         content,
-        __o: { id: "reply", seq: 1 },
-        oDeliveryMirror: { kind: "channel-final" },
+        __aurotrone: { id: "reply", seq: 1 },
+        aurotroneDeliveryMirror: { kind: "channel-final" },
       };
       const message = { ...visibleMessage, provider: "example", model: "historical" };
       const original = structuredClone(message);
@@ -680,7 +680,7 @@ it.each(["history", "delta", "subscribe"] as const)(
           role: "assistant",
           ...hidden,
           content: "Synthetic assistant response",
-          __o: { nested: hidden },
+          __aurotrone: { nested: hidden },
         },
       });
       await appendTranscriptMessage(scope, {
@@ -691,7 +691,7 @@ it.each(["history", "delta", "subscribe"] as const)(
           toolCallId: "probe",
           toolName: "inspect",
           content: [{ type: "text", text: "Synthetic tool result" }],
-          __o: { nested: hidden },
+          __aurotrone: { nested: hidden },
         },
       });
       let payload: Record<string, unknown>;
@@ -739,9 +739,9 @@ it.each(["history", "delta", "subscribe"] as const)(
       expect(assistantRow).toBeDefined();
       expect(toolRow).toBeDefined();
       expectModelHidden(assistantRow, "provider");
-      expect(record(record(assistantRow)["__o"]).nested).toEqual(hidden);
+      expect(record(record(assistantRow)["__aurotrone"]).nested).toEqual(hidden);
       expect(toolRow).toMatchObject(hidden);
-      expect(record(record(toolRow)["__o"]).nested).toEqual(hidden);
+      expect(record(record(toolRow)["__aurotrone"]).nested).toEqual(hidden);
     });
   },
 );

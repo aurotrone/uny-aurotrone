@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { isIncognitoSessionKey } from "o/plugin-sdk/routing";
-import { listWorkshopChanges } from "o/plugin-sdk/skill-workshop-host-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/routing";
+import { listWorkshopChanges } from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
 import { resolveSkillWorkshopConfig } from "./config.js";
 import { buildSkillExperienceReviewPrompt } from "./experience-review-prompt.js";
 import type { ExperienceReviewCandidate } from "./experience-review-scheduler.js";
@@ -24,7 +24,7 @@ export async function runSkillExperienceReview(
   options: { abortSignal?: AbortSignal } = {},
 ): Promise<void> {
   const { source } = candidate;
-  const config: OConfig = readWorkshopRuntimeConfig();
+  const config: AurotroneConfig = readWorkshopRuntimeConfig();
   if (
     isIncognitoSessionKey(source.sessionKey) ||
     resolveSkillWorkshopConfig(config).autonomous.mode === "off"

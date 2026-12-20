@@ -18,7 +18,7 @@ import type {
   RepositoryPublicationMutation,
   SharedPublicationMutation,
 } from "../state/github-publication-worker.types.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import type { PersonalGitHubPublicationRow } from "./github-personal-publication-store.js";
 import type { GitHubPublicationEffectTransition } from "./github-publication-execution-effects.js";
 import type { GitHubPublicationSourceCapability } from "./github-publication-source.js";
@@ -36,7 +36,7 @@ function publish(receipt: PublicationMutationReceipt) {
 }
 
 function mutationScope() {
-  return createGitHubPublicationWorkerScope(captureOStateWorkerContext());
+  return createGitHubPublicationWorkerScope(captureAurotroneStateWorkerContext());
 }
 
 async function personalMutation(

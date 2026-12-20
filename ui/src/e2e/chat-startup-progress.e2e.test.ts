@@ -74,8 +74,8 @@ suite.define(() => {
         phase: "commentary",
         content: progress,
         timestamp: Date.now(),
-        __o: { id: "workspace-progress-message", seq: 2, runId },
-        oStreamFallback: {
+        __aurotrone: { id: "workspace-progress-message", seq: 2, runId },
+        aurotroneStreamFallback: {
           source: "segment",
           itemId: "workspace-progress",
           replacementText: progress,
@@ -276,7 +276,7 @@ suite.define(() => {
         message: {
           role: "user",
           content: [{ type: "text", text: "Workspace check requested." }],
-          __o: { id: "synthetic-peer-message", seq: 3 },
+          __aurotrone: { id: "synthetic-peer-message", seq: 3 },
         },
         messageId: "synthetic-peer-message",
         messageSeq: 3,

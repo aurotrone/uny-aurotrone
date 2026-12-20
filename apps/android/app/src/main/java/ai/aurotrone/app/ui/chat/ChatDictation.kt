@@ -1,10 +1,10 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.MainViewModel
-import ai.o.app.chat.ComposerMicPermission
-import ai.o.app.i18n.nativeString
-import ai.o.app.ui.design.AuroTheme
-import ai.o.app.voice.SpeechRecognitionListenerAdapter
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.chat.ComposerMicPermission
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.ui.design.AuroTheme
+import ai.aurotrone.app.voice.SpeechRecognitionListenerAdapter
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle

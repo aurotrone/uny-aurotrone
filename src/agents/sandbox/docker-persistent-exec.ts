@@ -28,9 +28,9 @@ import {
 const CONTROL_TIMEOUT_MS = 30_000;
 const START_POLL_INTERVAL_MS = 100;
 const MAX_OUTPUT_CHUNK_BYTES = 1_048_576;
-const ATTEMPT_LABEL = "o.persistentExecAttempt";
-const PARENT_LABEL = "o.persistentExecParentId";
-const STORE_LABEL = "o.streamStore";
+const ATTEMPT_LABEL = "aurotrone.persistentExecAttempt";
+const PARENT_LABEL = "aurotrone.persistentExecParentId";
+const STORE_LABEL = "aurotrone.streamStore";
 
 type ChildContainer = {
   receipt: DockerPersistentExecReceipt;

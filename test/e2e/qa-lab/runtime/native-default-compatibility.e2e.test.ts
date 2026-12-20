@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { createDeferred } from "../../../helpers/promise.js";
 import { runQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import {
@@ -120,7 +120,7 @@ it(
           }
           const config = JSON.parse(
             await fs.readFile(instance.configPath, "utf8"),
-          ) as OConfig;
+          ) as AurotroneConfig;
           config.plugins = {
             allow: ["openai"],
             entries: { openai: { enabled: true } },

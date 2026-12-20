@@ -87,11 +87,11 @@ registerHooks({
     return next(url, context);
   },
 });
-const owner = await import("../../src/state/o-agent-db.ts");
+const owner = await import("../../src/state/aurotrone-agent-db.ts");
 const scope = { agentId: "main" };
 const start = Date.now();
-owner.openOAgentDatabase(scope);
-owner.runOAgentWriteTransaction(({ db }) => {
+owner.openAurotroneAgentDatabase(scope);
+owner.runAurotroneAgentWriteTransaction(({ db }) => {
   const insert = db.prepare(
     "INSERT INTO session_nodes (session_key,current_session_id,entry_json,updated_at,entry_valid) VALUES(?,?,?,?,1)",
   );
@@ -106,7 +106,7 @@ owner.runOAgentWriteTransaction(({ db }) => {
     );
   }
 }, scope);
-await owner.closeOAgentDatabasesAsync();
+await owner.closeAurotroneAgentDatabasesAsync();
 const { GatewayScheduler } = await import("../../src/infra/gateway-scheduler.ts");
 const { getSessionRowSelectionMetrics } = await import("../../src/infra/gateway-work-metrics.ts");
 const { replaceSessionEntry } = await import("../../src/config/sessions/session-accessor.ts");
@@ -132,7 +132,7 @@ const ready = Promise.withResolvers();
 const peer = new GatewayClient({
   url: `ws://127.0.0.1:${port}`,
   origin,
-  clientName: "o-control-ui",
+  clientName: "aurotrone-control-ui",
   mode: "webchat",
   platform: "web",
   instanceId: "synthetic-sweep",

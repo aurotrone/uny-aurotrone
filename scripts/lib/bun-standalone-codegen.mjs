@@ -209,7 +209,7 @@ function receiverCaptureSource(contents, parse) {
     receiverPrograms
       .map(
         (name) =>
-          `globalThis.__oCaptureStaticFunction(${JSON.stringify(name)}, ${callee}, ${name}, ["require"]);`,
+          `globalThis.__aurotroneCaptureStaticFunction(${JSON.stringify(name)}, ${callee}, ${name}, ["require"]);`,
       )
       .join("\n")
   );
@@ -357,7 +357,7 @@ export async function createStandaloneCodegenAdapter({
     entryPath,
     `import fs from "node:fs";
 const records = new Map();
-globalThis.__oCaptureStaticFunction = (signature, compile, ...args) => {
+globalThis.__aurotroneCaptureStaticFunction = (signature, compile, ...args) => {
   const [code, params = [], options] = args;
   if (typeof code !== "string" || options !== undefined) throw new Error("Unsupported static program options");
   const record = { signature, code, params };
@@ -376,7 +376,7 @@ fs.writeFileSync(${JSON.stringify(resultPath)}, JSON.stringify([...records.value
     format: "esm",
     plugins: [
       {
-        name: "o-static-codegen-capture",
+        name: "aurotrone-static-codegen-capture",
         setup(build) {
           build.onLoad({ filter: /\.[cm]?js$/ }, async ({ path: filename }) => {
             if (
@@ -398,7 +398,7 @@ fs.writeFileSync(${JSON.stringify(resultPath)}, JSON.stringify([...records.value
               const callee = contents.slice(node.callee.start, node.callee.end);
               contents =
                 contents.slice(0, node.callee.start) +
-                `globalThis.__oCaptureStaticFunction.bind(null, ${JSON.stringify(signature)}, ${callee})` +
+                `globalThis.__aurotroneCaptureStaticFunction.bind(null, ${JSON.stringify(signature)}, ${callee})` +
                 contents.slice(node.callee.end);
             }
             return { contents, loader: "js", resolveDir: path.dirname(filename) };
@@ -526,7 +526,7 @@ export function createStandaloneCodegenTransform({ programs, parse, aot = false,
         }
         const exported = bindings.get(signature);
         if (!imports.has(exported)) {
-          let local = `__oStandaloneFixed_${exported}`;
+          let local = `__aurotroneStandaloneFixed_${exported}`;
           while (originalContents.includes(local)) {
             local += "_";
           }

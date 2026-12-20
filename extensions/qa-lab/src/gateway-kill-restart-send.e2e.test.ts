@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { buildAgentSessionKey } from "o/plugin-sdk/routing";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { buildAgentSessionKey } from "aurotrone/plugin-sdk/routing";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { readRestartSession } from "../../../test/gateway-restart.test-support.js";
 import { startQaBusServer } from "./bus-server.js";

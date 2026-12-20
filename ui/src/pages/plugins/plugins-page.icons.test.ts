@@ -193,8 +193,8 @@ it("loads artwork when a retained tile changes identity without a page refresh",
     expect(host.querySelector("img")?.getAttribute("src")).toBe("blob:icon-2"),
   );
   expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-    "/__o__/plugin-icon/first",
-    "/__o__/plugin-icon/second",
+    "/__aurotrone__/plugin-icon/first",
+    "/__aurotrone__/plugin-icon/second",
   ]);
   expect(revoke).not.toHaveBeenCalled();
   expect(() => mounted.unmount()).not.toThrow();
@@ -294,8 +294,8 @@ it("uses late publisher enrichment after package 404 without retrying the packag
   catalog.resolve(detail);
   await waitForSolid(() =>
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
-      "/__o__/plugin-icon/workboard",
-      `/__o__/catalog-icon/${encodeURIComponent(authorUrl)}`,
+      "/__aurotrone__/plugin-icon/workboard",
+      `/__aurotrone__/catalog-icon/${encodeURIComponent(authorUrl)}`,
     ]),
   );
   await waitForSolid(() =>

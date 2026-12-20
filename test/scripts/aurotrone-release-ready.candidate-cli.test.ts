@@ -141,14 +141,14 @@ async function dispatchPrepare(revokeBeforeDispatch: boolean) {
     process.exitCode = undefined;
     process.argv = [
       process.execPath,
-      resolve("scripts/o-release-ready.mjs"),
+      resolve("scripts/aurotrone-release-ready.mjs"),
       "dispatch-prepare",
       "--inputs",
       inputsPath,
       "--output",
       outputDir,
     ];
-    await import("../../scripts/o-release-ready.mjs");
+    await import("../../scripts/aurotrone-release-ready.mjs");
     return {
       status: process.exitCode ?? 0,
       errors,
@@ -222,7 +222,7 @@ describe("dispatch-prepare authentic candidate-owned Q != P CLI", () => {
     expect(result.status).toBe(1);
     expect(result.errors).toEqual([
       "Qualification operator no longer has repository qualification authority",
-      "[o-release-ready] FAILED (exit 1)",
+      "[aurotrone-release-ready] FAILED (exit 1)",
     ]);
     expect(result.policyReads).toEqual([result.qualification.q]);
     expect(result.posts).toEqual([]);

@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { OperatorScope } from "../../gateway/operator-scopes.js";
 import type { ChannelMessageAdapterShape } from "../message/types.js";
 import type { ChannelSetupPlugin } from "./setup-wizard-types.js";
@@ -45,11 +45,11 @@ type ChannelGatewayMethodDescriptor = {
 
 type ChannelIdentityLinkAdapter = {
   prepare: (
-    cfg: OConfig,
+    cfg: AurotroneConfig,
     accountId: string,
   ) => Promise<
     | {
-        isCurrent: (cfg: OConfig) => boolean;
+        isCurrent: (cfg: AurotroneConfig) => boolean;
         authorizationUrl: (params: { state: string; redirectUri: string }) => string;
         exchange: (params: {
           code: string;

@@ -32,9 +32,9 @@ it("prepares cold, cached, and packaged worker archives off the caller thread", 
   }
   vi.mocked(tar.create).mockImplementation(forbidCallerWork);
   vi.spyOn(bundleArchives, "readWorkerBundleArchiveManifest").mockImplementation(forbidCallerWork);
-  const owner = createWorkerBundleProducer({ packageRoot, cacheDir, oVersion: " 1.2.3 " });
+  const owner = createWorkerBundleProducer({ packageRoot, cacheDir, aurotroneVersion: " 1.2.3 " });
   const first = await owner.prepare();
-  expect(first.oVersion).toBe("1.2.3");
+  expect(first.aurotroneVersion).toBe("1.2.3");
   const cached = await createWorkerBundleProducer({ packageRoot, cacheDir }).prepare();
 
   const installedRoot = path.join(root, "installed");

@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import type {
   WebContentExtractionResult,
@@ -10,7 +10,7 @@ export async function extractReadableContent(params: {
   html: string;
   url: string;
   extractMode: WebContentExtractMode;
-  config?: OConfig;
+  config?: AurotroneConfig;
   signal?: AbortSignal;
 }): Promise<(WebContentExtractionResult & { extractor: string }) | null> {
   let extractors: ReturnType<typeof resolvePluginWebContentExtractors>;

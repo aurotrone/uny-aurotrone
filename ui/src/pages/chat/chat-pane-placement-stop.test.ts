@@ -206,7 +206,7 @@ describe("chat pane worker stop", () => {
     expect(stop?.textContent?.trim()).toBe("Stop session on device…");
     stop?.click();
     const actions = await waitForConfirmDialogActions();
-    expect(document.querySelector("o-modal-dialog")?.textContent).toContain(
+    expect(document.querySelector("aurotrone-modal-dialog")?.textContent).toContain(
       "This session stops working on this device after saving workspace changes",
     );
     expect(actions.querySelector(".btn.danger [aria-hidden=false]")?.textContent?.trim()).toBe(
@@ -259,7 +259,7 @@ describe("chat pane worker stop", () => {
       const reclaim = dialogs.track(startReclaim(pane, session));
       const actions = await waitForConfirmDialogActions();
       const actionText = actions.textContent;
-      const confirmation = document.body.querySelector("o-modal-dialog")?.textContent;
+      const confirmation = document.body.querySelector("aurotrone-modal-dialog")?.textContent;
       const pausesBeforeConfirmation = vi.mocked(pane.context.placementStartup.pause).mock.calls
         .length;
       answerConfirmDialog(actions, "confirm");
@@ -285,7 +285,7 @@ describe("chat pane worker stop", () => {
       expect(pane.context.placementStartup.pause).toHaveBeenCalledBefore(request);
       expect(reconcileMutation).toHaveBeenCalledWith("main");
       expect(request).toHaveBeenCalledOnce();
-      expect(document.querySelector("o-modal-dialog")).toBeNull();
+      expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
     },
   );
 
@@ -332,7 +332,7 @@ describe("chat pane worker stop", () => {
     const actions = await waitForConfirmDialogActions();
     answerConfirmDialog(actions, "confirm");
     await vi.waitFor(() => expect(state.lastError).toBe("reclaim failed"));
-    expect(document.querySelector("o-modal-dialog")).not.toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog")).not.toBeNull();
     expect(actions.querySelector<HTMLButtonElement>(".btn.danger")?.disabled).toBe(false);
     expect(request).toHaveBeenCalledOnce();
     expect(state.lastError).toBe("reclaim failed");
@@ -340,7 +340,7 @@ describe("chat pane worker stop", () => {
     answerConfirmDialog(actions, "confirm");
     await reclaim;
     expect(request).toHaveBeenCalledTimes(2);
-    expect(document.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
   });
 
   it("does not publish a reclaim failure after leaving and returning", async () => {
@@ -387,7 +387,7 @@ describe("chat pane worker stop", () => {
         expect(pane.headerPresentation.placementReclaimingKey).toBe(sessionA.key),
       );
 
-      const modal = document.querySelector("o-modal-dialog")!;
+      const modal = document.querySelector("aurotrone-modal-dialog")!;
       const pendingCancel = new CustomEvent("modal-cancel", { cancelable: true });
       modal.dispatchEvent(pendingCancel);
       expect(pendingCancel.defaultPrevented).toBe(true);
@@ -400,7 +400,7 @@ describe("chat pane worker stop", () => {
       answerConfirmDialog(actions, "confirm");
       await pane.changeHeaderPlacement(sessionA, "reclaim");
       expect(request).toHaveBeenCalledTimes(1);
-      expect(document.querySelector("o-modal-dialog")).toBe(modal);
+      expect(document.querySelector("aurotrone-modal-dialog")).toBe(modal);
 
       state.sessionKey = sessionB.key;
       const placementFor = (row: GatewaySessionRow) =>

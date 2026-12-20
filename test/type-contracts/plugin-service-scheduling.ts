@@ -6,14 +6,14 @@ import type {
 } from "../../src/plugin-sdk/channel-contract.js";
 import type { ChannelPlugin } from "../../src/plugin-sdk/channel-core.js";
 import type {
-  OPluginApi,
-  OPluginService,
-  OPluginServiceContext,
-  OPluginServiceContextV2,
-  OPluginServiceV2,
+  AurotronePluginApi,
+  AurotronePluginService,
+  AurotronePluginServiceContext,
+  AurotronePluginServiceContextV2,
+  AurotronePluginServiceV2,
   PluginServiceSchedulerV1,
 } from "../../src/plugin-sdk/plugin-entry.js";
-import type { OPluginChannelRegistration } from "../../src/plugins/plugin-registration.types.js";
+import type { AurotronePluginChannelRegistration } from "../../src/plugins/plugin-registration.types.js";
 
 type ChannelGatewayAdapter = NonNullable<ChannelPlugin<unknown>["gateway"]>;
 type Account = { accountId: string; token: string };
@@ -21,11 +21,11 @@ type Probe = { online: boolean };
 type Audit = { count: number };
 
 async function verifyChannelRegistrationTypes(params: {
-  api: Pick<OPluginApi, "registerChannel">;
+  api: Pick<AurotronePluginApi, "registerChannel">;
   base: Pick<ChannelPlugin<Account>, "id" | "meta" | "capabilities" | "config">;
   legacyContext: Omit<ChannelGatewayContext<Account>, "scheduler">;
   contextV2: ChannelGatewayContextV2<Account>;
-  registration: OPluginChannelRegistration | ChannelPlugin;
+  registration: AurotronePluginChannelRegistration | ChannelPlugin;
 }) {
   const { api, base, legacyContext, contextV2 } = params;
   const pluginV1: ChannelPlugin<Account> = {
@@ -38,7 +38,7 @@ async function verifyChannelRegistrationTypes(params: {
     },
   };
   await pluginV1.gateway?.startAccount?.(legacyContext);
-  const legacyRegistration: OPluginChannelRegistration = { plugin: pluginV1 };
+  const legacyRegistration: AurotronePluginChannelRegistration = { plugin: pluginV1 };
   await legacyRegistration.plugin.gateway?.startAccount?.(legacyContext);
   const pluginV2: ChannelPlugin<Account, unknown, unknown, 2> = {
     ...base,
@@ -69,7 +69,7 @@ async function verifyChannelRegistrationTypes(params: {
   };
   const probedV1: ChannelPlugin<Account, Probe, Audit> = { ...pluginV1, status };
   const probedV2: ChannelPlugin<Account, Probe, Audit, 2> = { ...pluginV2, status };
-  const registrationV2: OPluginChannelRegistration<typeof probedV2> = { plugin: probedV2 };
+  const registrationV2: AurotronePluginChannelRegistration<typeof probedV2> = { plugin: probedV2 };
   await registrationV2.plugin.gateway?.startAccount?.(contextV2);
   expectTypeOf(legacyContext).not.toMatchTypeOf<
     Parameters<NonNullable<NonNullable<typeof registrationV2.plugin.gateway>["startAccount"]>>[0]
@@ -139,20 +139,20 @@ async function verifyChannelRegistrationTypes(params: {
 }
 
 async function verifyServiceRegistrationTypes(params: {
-  api: Pick<OPluginApi, "registerService">;
-  legacyContext: Omit<OPluginServiceContext, "scheduler">;
-  contextV2: OPluginServiceContextV2;
-  service: OPluginService | OPluginServiceV2;
+  api: Pick<AurotronePluginApi, "registerService">;
+  legacyContext: Omit<AurotronePluginServiceContext, "scheduler">;
+  contextV2: AurotronePluginServiceContextV2;
+  service: AurotronePluginService | AurotronePluginServiceV2;
 }) {
   const { api, legacyContext, contextV2 } = params;
-  const legacy: OPluginService = {
+  const legacy: AurotronePluginService = {
     id: "legacy",
     start(ctx) {
       ctx.logger.info(ctx.stateDir);
     },
   };
   await legacy.start(legacyContext);
-  const current: OPluginServiceV2 = {
+  const current: AurotronePluginServiceV2 = {
     id: "current",
     apiVersion: 2,
     start(ctx) {

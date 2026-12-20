@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { homedir as osHomedir } from "node:os";
 import { join, resolve } from "node:path";
-import { readNonEmptyStringPreservingWhitespace as readNonEmptyString } from "o/plugin-sdk/string-coerce-runtime";
+import { readNonEmptyStringPreservingWhitespace as readNonEmptyString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const COPILOT_TOKEN_PROFILE_ERROR =
   "[copilot-attempt] gitHubToken auth requires profileId+profileVersion (pool keying safety; per Q5/Q1 decisions)";
@@ -95,8 +95,8 @@ export function resolveCopilotAuth(input: ResolveCopilotAuthInput): ResolvedCopi
   } else if (agentDir) {
     copilotHome = resolve(join(agentDir, "copilot"));
   } else {
-    const AurotroneHome = readNonEmptyString(process.env.AUROTRONE_HOME);
-    const rootHome = AurotroneHome ? resolve(AurotroneHome) : osHomedir();
+    const openAuroHome = readNonEmptyString(process.env.AUROTRONE_HOME);
+    const rootHome = openAuroHome ? resolve(openAuroHome) : osHomedir();
     copilotHome = resolve(join(rootHome, ".aurotrone", "agents", agentId, "copilot"));
   }
 

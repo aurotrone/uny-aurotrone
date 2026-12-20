@@ -3,7 +3,7 @@ import path from "node:path";
 import { formatByteSize } from "@aurotrone/normalization-core";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { hasErrnoCode } from "../infra/errno.js";
-import { resolveOPackageRoot } from "../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../infra/aurotrone-root.js";
 import { formatUpdateCleanupCommand } from "../infra/update-maintenance.js";
 import { resolveNpmGlobalPrefixLayoutFromGlobalRoot } from "../infra/update-npm-prefix.js";
 import { isUpdateDoctorLintPass } from "./doctor/shared/update-phase.js";
@@ -20,7 +20,7 @@ export async function collectUpdateSnapshotHealthFindings(
   if (isUpdateDoctorLintPass(env)) {
     return [];
   }
-  const packageRoot = await resolveOPackageRoot({
+  const packageRoot = await resolveAurotronePackageRoot({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
   });
@@ -58,7 +58,7 @@ export async function collectUpdateSnapshotHealthFindings(
           {
             checkId: "core/doctor/update-snapshots",
             severity: "warning",
-            message: `Inspection was incomplete; retained pre-migration database snapshots may remain. Manually list the npm global root ${layout.globalRoot}, including hidden entries, and check for .o.package-backup-*.databases and .aurotrone-package-backup-*.databases directories.`,
+            message: `Inspection was incomplete; retained pre-migration database snapshots may remain. Manually list the npm global root ${layout.globalRoot}, including hidden entries, and check for .aurotrone.package-backup-*.databases and .aurotrone-package-backup-*.databases directories.`,
           },
         ]
       : [];

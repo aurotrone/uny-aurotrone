@@ -1,4 +1,4 @@
-import type { OIdAuthority } from "./authority.js";
+import type { AurotroneIdAuthority } from "./authority.js";
 import type { GatewayKeyRefusedError } from "./gateway-key.js";
 import type { BoundKeyRefusal } from "./tunnel-child/keyfile.js";
 
@@ -6,7 +6,7 @@ type GatewayKey = Awaited<ReturnType<typeof import("./gateway-key.js").loadGatew
 
 export function createServiceGatewayKey(params: {
   getStateDir: () => string;
-  getAuthority: () => Promise<OIdAuthority>;
+  getAuthority: () => Promise<AurotroneIdAuthority>;
 }) {
   const load = async (): Promise<GatewayKey> => {
     const [{ loadGatewaySigner }, owner] = await Promise.all([

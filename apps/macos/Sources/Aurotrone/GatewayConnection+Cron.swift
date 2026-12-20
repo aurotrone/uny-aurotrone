@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import OSLog
 
 private let gatewayCronLogger = Logger(subsystem: "ai.aurotrone", category: "gateway.connection")

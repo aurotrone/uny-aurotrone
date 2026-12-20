@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { CliBackendAuthProfilePreparationError } from "o/plugin-sdk/cli-backend";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
-import { captureEnv, withTempDir } from "o/plugin-sdk/test-env";
+import { CliBackendAuthProfilePreparationError } from "aurotrone/plugin-sdk/cli-backend";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import { captureEnv, withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   buildGeminiOAuthPrepareContext,
@@ -36,11 +36,11 @@ describe("google gemini cli backend auth bridge", () => {
   });
 
   it("rejects a selected OAuth profile for isolated completion", async () => {
-    await withTempDir("o-test-workspace-", async (workspaceDir) => {
+    await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
       await expect(
         buildGoogleGeminiCliBackend().prepareExecution?.({
           ...buildGeminiOAuthPrepareContext(workspaceDir),
-          toolAvailability: { native: [], Aurotrone: [] },
+          toolAvailability: { native: [], openAuro: [] },
           isolatedCompletionModelId: "gemini-3.1-flash-preview",
           isolatedCompletionSystemPrompt: "Return only JSON.",
         } as GeminiPrepareContext),
@@ -54,18 +54,18 @@ describe("google gemini cli backend auth bridge", () => {
   });
 
   it("rejects a selected OAuth profile for an ordinary exact-tool turn", async () => {
-    await withTempDir("o-test-workspace-", async (workspaceDir) => {
+    await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
       await expect(
         buildGoogleGeminiCliBackend().prepareExecution?.({
           ...buildGeminiOAuthPrepareContext(workspaceDir),
-          toolAvailability: { native: [], Aurotrone: [] },
+          toolAvailability: { native: [], openAuro: [] },
         } as GeminiPrepareContext),
       ).rejects.toThrow("Code Assist auth can inject administrator-required tools");
     });
   });
 
   it("rejects ambient OAuth for an ordinary exact-tool turn", async () => {
-    await withTempDir("o-test-workspace-", async (workspaceDir) => {
+    await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
       const ambientHome = path.join(workspaceDir, "ambient-home");
       await fs.mkdir(path.join(ambientHome, ".gemini"), { recursive: true });
       await fs.writeFile(
@@ -79,14 +79,14 @@ describe("google gemini cli backend auth bridge", () => {
           provider: "google-gemini-cli",
           modelId: "gemini-3.1-flash-preview",
           env: { GEMINI_CLI_HOME: ambientHome },
-          toolAvailability: { native: [], Aurotrone: [] },
+          toolAvailability: { native: [], openAuro: [] },
         } as GeminiPrepareContext),
       ).rejects.toThrow("Code Assist auth can inject administrator-required tools");
     });
   });
 
   it("lets a prepared API-key selector override ambient Code Assist flags", async () => {
-    await withTempDir("o-test-workspace-", async (workspaceDir) => {
+    await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
       process.env.GOOGLE_GENAI_USE_GCA = "true";
       let prepared: GeminiPreparedExecution | null | undefined;
       try {
@@ -95,7 +95,7 @@ describe("google gemini cli backend auth bridge", () => {
           provider: "google-gemini-cli",
           modelId: "gemini-3.1-pro-preview",
           env: { GEMINI_API_KEY: "prepared-key" },
-          toolAvailability: { native: [], Aurotrone: [] },
+          toolAvailability: { native: [], openAuro: [] },
         });
         expect(prepared?.env?.GEMINI_API_KEY).toBe("prepared-key");
         expect(prepared?.env?.GOOGLE_GENAI_USE_GCA).toBe("false");
@@ -106,7 +106,7 @@ describe("google gemini cli backend auth bridge", () => {
   });
 
   it("preserves only auth variables from ambient Gemini dotenv files", async () => {
-    await withTempDir("o-test-workspace-", async (workspaceDir) => {
+    await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
       const ambientHome = path.join(workspaceDir, "ambient-home");
       const ambientGeminiDir = path.join(ambientHome, ".gemini");
       await fs.mkdir(ambientGeminiDir, { recursive: true });
@@ -151,7 +151,7 @@ describe("google gemini cli backend auth bridge", () => {
   });
 
   it("does not import auth from the untrusted project dotenv", async () => {
-    await withTempDir("o-test-workspace-", async (workspaceDir) => {
+    await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
       const ambientHome = path.join(workspaceDir, "ambient-home");
       await fs.mkdir(path.join(ambientHome, ".gemini"), { recursive: true });
       await fs.writeFile(path.join(ambientHome, ".gemini", ".env"), 'GEMINI_API_KEY="home-key"\n');
@@ -166,7 +166,7 @@ describe("google gemini cli backend auth bridge", () => {
         workspaceDir: projectDir,
         provider: "google-gemini-cli",
         modelId: "gemini-3.1-flash-preview",
-        toolAvailability: { native: [], Aurotrone: [] },
+        toolAvailability: { native: [], openAuro: [] },
         isolatedCompletionModelId: "gemini-3.1-flash-preview",
         isolatedCompletionSystemPrompt: "Return only JSON.",
       } as GeminiPrepareContext);
@@ -180,7 +180,7 @@ describe("google gemini cli backend auth bridge", () => {
   });
 
   it("rebases relative ambient Vertex credential paths to the original workspace", async () => {
-    await withTempDir("o-test-workspace-", async (workspaceDir) => {
+    await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
       const ambientHome = path.join(workspaceDir, "ambient-home");
       await fs.mkdir(path.join(ambientHome, ".gemini"), { recursive: true });
       await fs.writeFile(
@@ -211,7 +211,7 @@ describe("google gemini cli backend auth bridge", () => {
   });
 
   it("rebases relative Vertex credentials inherited from the process", async () => {
-    await withTempDir("o-test-workspace-", async (workspaceDir) => {
+    await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
       const ambientHome = path.join(workspaceDir, "ambient-home");
       await fs.mkdir(path.join(ambientHome, ".gemini"), { recursive: true });
       await fs.writeFile(
@@ -236,12 +236,12 @@ describe("google gemini cli backend auth bridge", () => {
   });
 
   it("rejects auto-routing models for isolated completion", async () => {
-    await withTempDir("o-test-workspace-", async (workspaceDir) => {
+    await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
       await expect(
         buildGoogleGeminiCliBackend().prepareExecution?.({
           ...buildGeminiApiKeyPrepareContext(workspaceDir, "user@example.test"),
           modelId: "auto",
-          toolAvailability: { native: [], Aurotrone: [] },
+          toolAvailability: { native: [], openAuro: [] },
           isolatedCompletionModelId: "auto",
           isolatedCompletionSystemPrompt: "Return only JSON.",
         } as GeminiPrepareContext),
@@ -258,7 +258,7 @@ describe("google gemini cli backend auth bridge", () => {
   ] as const)(
     "enforces exact system policy for $auth auth with $allowed",
     async ({ auth, allowed }) => {
-      await withTempDir("o-test-workspace-", async (workspaceDir) => {
+      await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
         const backend = buildGoogleGeminiCliBackend();
         const ambientHome = path.join(workspaceDir, "ambient-home");
         await fs.mkdir(path.join(ambientHome, ".gemini"), { recursive: true });
@@ -308,7 +308,7 @@ describe("google gemini cli backend auth bridge", () => {
         };
         context.toolAvailability = {
           native: [],
-          Aurotrone: [...allowed],
+          openAuro: [...allowed],
         };
         const prepared = await backend.prepareExecution?.(context);
         const preparedHome = prepared?.env?.GEMINI_CLI_HOME ?? "";
@@ -360,7 +360,7 @@ describe("google gemini cli backend auth bridge", () => {
           );
           expect(settings.security?.folderTrust).toEqual({ enabled: true });
           expect(prepared?.env?.GEMINI_CLI_TRUST_WORKSPACE).toBe("");
-          expect(settings.tools?.core).toEqual(allowed.length > 0 ? ["mcp_o_*"] : []);
+          expect(settings.tools?.core).toEqual(allowed.length > 0 ? ["mcp_aurotrone_*"] : []);
           expect(settings.tools).not.toHaveProperty("allowed");
           expect(settings.tools?.discoveryCommand).toBe("");
           expect(settings.tools?.callCommand).toBe("");
@@ -396,7 +396,7 @@ describe("google gemini cli backend auth bridge", () => {
           );
           expect(prepared?.clearEnv).toContain("GEMINI_API_KEY");
           expect(prepared?.clearEnv).toContain("GEMINI_CLI_HOME");
-          expect(preparedHome).toContain("o-gemini-cli-");
+          expect(preparedHome).toContain("aurotrone-gemini-cli-");
           expect(preparedHome).not.toBe(ambientHome);
           expect(preparedHome).not.toContain(path.join(workspaceDir, "agent"));
         } finally {
@@ -408,7 +408,7 @@ describe("google gemini cli backend auth bridge", () => {
   );
 
   it("rejects native tools because Gemini exact policy only exposes Aurotrone MCP", async () => {
-    await withTempDir("o-test-workspace-", async (workspaceDir) => {
+    await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
       const inheritedSettingsPath = path.join(workspaceDir, "generated-mcp-settings.json");
       await fs.writeFile(
         inheritedSettingsPath,
@@ -424,7 +424,7 @@ describe("google gemini cli backend auth bridge", () => {
             GEMINI_API_KEY: "ambient-key",
             GEMINI_CLI_SYSTEM_SETTINGS_PATH: inheritedSettingsPath,
           },
-          toolAvailability: { native: ["run_shell_command"], Aurotrone: [] },
+          toolAvailability: { native: ["run_shell_command"], openAuro: [] },
         }),
       ).rejects.toThrow("cannot expose backend-native tools");
     });
@@ -432,7 +432,7 @@ describe("google gemini cli backend auth bridge", () => {
 
   it("materializes selected Aurotrone OAuth credentials into a persistent profile-scoped Gemini CLI home", async () => {
     const backend = buildGoogleGeminiCliBackend();
-    await withTempDir("o-test-workspace-", async (workspaceDir) => {
+    await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
       let home: string | undefined;
       const cleanups: Array<() => Promise<void>> = [];
 
@@ -473,10 +473,10 @@ describe("google gemini cli backend auth bridge", () => {
         expect(path.dirname(systemSettingsPath ?? "")).not.toBe(home);
         expect(
           path.relative(
-            await fs.realpath(resolvePreferredOTmpDir()),
+            await fs.realpath(resolvePreferredAurotroneTmpDir()),
             path.dirname(systemSettingsPath ?? ""),
           ),
-        ).toMatch(/^o-gemini-cli-/);
+        ).toMatch(/^aurotrone-gemini-cli-/);
         expect(prepared?.env?.GEMINI_FORCE_FILE_STORAGE).toBe("true");
         expect(prepared?.env?.GOOGLE_CLOUD_PROJECT).toBe("profile-project");
         expect(prepared?.env?.GOOGLE_CLOUD_PROJECT_ID).toBe("profile-project");
@@ -548,7 +548,7 @@ describe("google gemini cli backend auth bridge", () => {
   it.each([false, true])(
     "cleans failed private writes with aliased parents=%s",
     async (aliases) => {
-      await withTempDir("o-test-workspace-", async (workspaceDir) => {
+      await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
         const backend = buildGoogleGeminiCliBackend();
         const realRename = fs.rename.bind(fs);
         const renameSpy = vi.spyOn(fs, "rename");
@@ -627,7 +627,7 @@ describe("google gemini cli backend auth bridge", () => {
 
   it("prepares selected canonical Google API-key credentials and removes stale OAuth state for that profile home", async () => {
     const backend = buildGoogleGeminiCliBackend();
-    await withTempDir("o-test-workspace-", async (workspaceDir) => {
+    await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
       let home: string | undefined;
       const cleanups: Array<() => Promise<void>> = [];
 
@@ -685,7 +685,7 @@ describe("google gemini cli backend auth bridge", () => {
 
   it("rejects inherited Gemini system settings that enforce a different auth type", async () => {
     const backend = buildGoogleGeminiCliBackend();
-    await withTempDir("o-test-workspace-", async (workspaceDir) => {
+    await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
       const inheritedSettingsPath = path.join(workspaceDir, "generated-mcp-settings.json");
       await fs.writeFile(
         inheritedSettingsPath,
@@ -703,7 +703,7 @@ describe("google gemini cli backend auth bridge", () => {
 
   it("inherits process Gemini system settings when no generated settings path is present", async () => {
     const backend = buildGoogleGeminiCliBackend();
-    await withTempDir("o-test-workspace-", async (workspaceDir) => {
+    await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
       let prepared:
         | Awaited<ReturnType<NonNullable<typeof backend.prepareExecution>>>
         | null
@@ -750,7 +750,7 @@ describe("google gemini cli backend auth bridge", () => {
 
   it("rejects Vercel AI Gateway profiles for the Gemini CLI backend", async () => {
     const backend = buildGoogleGeminiCliBackend();
-    await withTempDir("o-test-workspace-", async (workspaceDir) => {
+    await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
       const preparation = backend.prepareExecution?.({
         ...buildGeminiApiKeyPrepareContext(workspaceDir),
         authProfileId: "vercel-ai-gateway:default",
@@ -767,7 +767,7 @@ describe("google gemini cli backend auth bridge", () => {
 
   it("rejects selected Gemini token profiles before the CLI can use ambient auth", async () => {
     const backend = buildGoogleGeminiCliBackend();
-    await withTempDir("o-test-workspace-", async (workspaceDir) => {
+    await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
       const preparation = backend.prepareExecution?.({
         workspaceDir,
         agentDir: path.join(workspaceDir, "agent"),
@@ -787,7 +787,7 @@ describe("google gemini cli backend auth bridge", () => {
 
   it("rejects selected Gemini profiles with no material before the CLI can use ambient auth", async () => {
     const backend = buildGoogleGeminiCliBackend();
-    await withTempDir("o-test-workspace-", async (workspaceDir) => {
+    await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
       const preparation = backend.prepareExecution?.({
         workspaceDir,
         agentDir: path.join(workspaceDir, "agent"),
@@ -804,7 +804,7 @@ describe("google gemini cli backend auth bridge", () => {
 
   it("routes incomplete legacy Gemini OAuth profiles to supported Google setup", async () => {
     const backend = buildGoogleGeminiCliBackend();
-    await withTempDir("o-test-workspace-", async (workspaceDir) => {
+    await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
       const preparation = backend.prepareExecution?.({
         workspaceDir,
         agentDir: path.join(workspaceDir, "agent"),
@@ -819,14 +819,14 @@ describe("google gemini cli backend auth bridge", () => {
       } as never);
       await expect(preparation).rejects.toBeInstanceOf(CliBackendAuthProfilePreparationError);
       await expect(preparation).rejects.toThrow(
-        /OAuth profile is incomplete and cannot be repaired by O.*Gemini API key/,
+        /OAuth profile is incomplete and cannot be repaired by Aurotrone.*Gemini API key/,
       );
     });
   });
 
   it("clears inherited Gemini auth credentials when staging selected OAuth credentials", async () => {
     const backend = buildGoogleGeminiCliBackend();
-    await withTempDir("o-test-workspace-", async (workspaceDir) => {
+    await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
       let prepared:
         | Awaited<ReturnType<NonNullable<typeof backend.prepareExecution>>>
         | null
@@ -870,7 +870,7 @@ describe("google gemini cli backend auth bridge", () => {
 
   it("requires an agent directory for profile-owned Gemini CLI state", async () => {
     const backend = buildGoogleGeminiCliBackend();
-    await withTempDir("o-test-workspace-", async (workspaceDir) => {
+    await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
       const mkdtempSpy = vi.spyOn(fs, "mkdtemp");
 
       try {
@@ -886,7 +886,7 @@ describe("google gemini cli backend auth bridge", () => {
 
   it("does not allocate profile state when exact-tool transport discovery fails", async () => {
     const backend = buildGoogleGeminiCliBackend();
-    await withTempDir("o-test-workspace-", async (workspaceDir) => {
+    await withTempDir("aurotrone-test-workspace-", async (workspaceDir) => {
       const ambientHome = path.join(workspaceDir, "ambient-home");
       await fs.mkdir(path.join(ambientHome, ".gemini"), { recursive: true });
       await fs.writeFile(path.join(ambientHome, ".gemini", ".env"), "GEMINI_API_KEY=ambient\n");
@@ -902,7 +902,7 @@ describe("google gemini cli backend auth bridge", () => {
       try {
         const context = buildGeminiApiKeyPrepareContext(workspaceDir, "user@example.test");
         context.env = { GEMINI_CLI_HOME: ambientHome };
-        context.toolAvailability = { native: [], Aurotrone: [] };
+        context.toolAvailability = { native: [], openAuro: [] };
         mkdtempSpy.mockClear();
         const preparation = backend.prepareExecution?.(context);
         await expect(preparation).rejects.not.toBeInstanceOf(CliBackendAuthProfilePreparationError);

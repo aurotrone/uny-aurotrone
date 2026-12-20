@@ -4,7 +4,7 @@ import path from "node:path";
 import { coerceErrorMessage as formatLiveError } from "@aurotrone/normalization-core";
 import { afterEach, describe, expect, it } from "vitest";
 import type { ModelApi } from "../../config/types.models.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resizeToJpeg } from "../../media/media-services.js";
 import {
   describeImageWithModel,
@@ -85,7 +85,7 @@ function isSkippableLiveError(error: unknown): boolean {
   );
 }
 
-function createLiveConfig(testCase: LiveProviderCase): OConfig {
+function createLiveConfig(testCase: LiveProviderCase): AurotroneConfig {
   return {
     agents: {
       defaults: {
@@ -137,7 +137,7 @@ function createLiveConfig(testCase: LiveProviderCase): OConfig {
 async function withLiveWorkspace<T>(
   run: (ctx: { agentDir: string; workspaceDir: string; imagePath: string }) => Promise<T>,
 ) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-image-tool-live-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-image-tool-live-"));
   try {
     const agentDir = path.join(root, "agent");
     const workspaceDir = path.join(root, "workspace");

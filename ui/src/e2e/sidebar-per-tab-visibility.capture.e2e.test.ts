@@ -100,7 +100,7 @@ suite.define(() => {
             threadId: "thread-sidebar-collapse",
           });
         }
-        const sidebar = sessionTab.locator("o-app-sidebar .sidebar-shell");
+        const sidebar = sessionTab.locator("aurotrone-app-sidebar .sidebar-shell");
         await expectVisible(sidebar);
         expect(targetUrl.searchParams.has("nav")).toBe(false);
         expect(sessionTab.url()).toBe(targetUrl.href);
@@ -117,17 +117,17 @@ suite.define(() => {
               .evaluate((main) => main.getBoundingClientRect().left + main.clientLeft),
           )
           .toBe(52);
-        expect(await page.locator("o-app-sidebar .sidebar-shell").isVisible()).toBe(true);
+        expect(await page.locator("aurotrone-app-sidebar .sidebar-shell").isVisible()).toBe(true);
         await sessionTab.keyboard.press("ControlOrMeta+B");
         await sidebar.waitFor({ state: "visible" });
 
         await page.keyboard.press("ControlOrMeta+B");
-        await expectVisible(page.locator("o-app-sidebar .sidebar-shell"), false);
+        await expectVisible(page.locator("aurotrone-app-sidebar .sidebar-shell"), false);
         expect(await sidebar.isVisible()).toBe(true);
         await sessionTab.reload();
         await tabComposer.waitFor({ state: "visible" });
         await sidebar.waitFor({ state: "visible" });
-        expect(await page.locator("o-app-sidebar .sidebar-shell").isVisible()).toBe(false);
+        expect(await page.locator("aurotrone-app-sidebar .sidebar-shell").isVisible()).toBe(false);
       });
     },
   );

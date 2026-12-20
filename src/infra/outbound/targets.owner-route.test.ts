@@ -1,6 +1,6 @@
 import { afterEach, expect, it } from "vitest";
 import type { ChannelPlugin } from "../../channels/plugins/types.plugin.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createDefaultProactiveJob } from "../../cron/default-proactive-job.js";
 import { saveProactiveJobsForTest } from "../../cron/proactive-job.test-support.js";
 import {
@@ -12,7 +12,7 @@ import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-re
 import { getStatusSummary } from "../../status/summary.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   hasResolvableProactiveOwnerRoute,
   resolveProactiveDeliveryTargetWithSessionRoute,
@@ -32,7 +32,7 @@ it("preserves the remembered channel's priority for global-only owner lists", as
     pluginId: "discord",
     artifactBasename: "api.ts",
   });
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     commands: { ownerAllowFrom: ["telegram:123456789", "discord:user:987654321098765432"] },
     channels: {
       telegram: { botToken: "telegram-token" },
@@ -71,7 +71,7 @@ it("preserves the remembered channel's priority for global-only owner lists", as
 afterEach(() => restoreActivePluginRegistrySnapshot(registrySnapshot));
 
 it("routes a configured owner through the selected account without reusing another account's DM", async () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     commands: { ownerAllowFrom: ["account:telegram:secondary:1234567890"] },
     channels: {
       telegram: {
@@ -133,7 +133,7 @@ it.each([
 ])(
   "preserves configured owner order for $name",
   async ({ owners, policy, session, accountId, to }) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       commands: { ownerAllowFrom: owners },
       channels: {
         telegram: {
@@ -181,7 +181,7 @@ it.each([
 ])(
   "resolves $name through the $scope Telegram registry without session history",
   async ({ scope, ...owner }) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       commands: { ownerAllowFrom: owner.ownerAllowFrom },
       channels: { telegram: { botToken: "test-token", allowFrom: owner.allowFrom } },
     };
@@ -199,8 +199,8 @@ it.each([
 );
 
 it("reports a scoped Telegram owner's heartbeat ready in the Gateway status summary", async () => {
-  await withOTestState({ prefix: "heartbeat-owner-status-" }, async (state) => {
-    const cfg: OConfig = {
+  await withAurotroneTestState({ prefix: "heartbeat-owner-status-" }, async (state) => {
+    const cfg: AurotroneConfig = {
       commands: { ownerAllowFrom: ["telegram:1234567890"] },
       channels: { telegram: { botToken: "test-token" } },
     };

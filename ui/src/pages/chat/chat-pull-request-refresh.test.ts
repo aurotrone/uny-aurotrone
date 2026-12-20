@@ -51,15 +51,15 @@ describe("PR refresh emission receipts", () => {
     { name: "legacy text normalization", first: { text }, second: message, expected: 1 },
     {
       name: "distinct native IDs",
-      first: { ...message, __o: { id: "first" } },
-      second: { ...message, __o: { id: "second" } },
+      first: { ...message, __aurotrone: { id: "first" } },
+      second: { ...message, __aurotrone: { id: "second" } },
       expected: 2,
     },
     {
       name: "import identity before native IDs",
       first: {
         ...message,
-        __o: {
+        __aurotrone: {
           id: "first",
           importedFrom: "fixture",
           cliSessionId: "source",
@@ -68,7 +68,7 @@ describe("PR refresh emission receipts", () => {
       },
       second: {
         ...message,
-        __o: {
+        __aurotrone: {
           id: "second",
           importedFrom: "fixture",
           cliSessionId: "source",
@@ -79,8 +79,8 @@ describe("PR refresh emission receipts", () => {
     },
     {
       name: "distinct sequence identities",
-      first: { ...message, __o: { seq: 1 } },
-      second: { ...message, __o: { seq: 2 } },
+      first: { ...message, __aurotrone: { seq: 1 } },
+      second: { ...message, __aurotrone: { seq: 2 } },
       expected: 2,
     },
   ])("reuses canonical final identity for $name", ({ first, second, expected }) => {
@@ -174,12 +174,12 @@ describe("PR refresh emission receipts", () => {
   it("does not retain or truncate oversized persisted identities", () => {
     const { state, refresh } = createHost();
     const id = "persisted-" + "x".repeat(5_000);
-    const large = { ...message, __o: { id } };
+    const large = { ...message, __aurotrone: { id } };
     refreshPullRequestsForFinalReply(state, "run-1", large);
     refreshPullRequestsForFinalReply(state, "run-1", large);
     refreshPullRequestsForFinalReply(state, "run-1", {
       ...large,
-      __o: { id: id + "different" },
+      __aurotrone: { id: id + "different" },
     });
     expect(refresh).toHaveBeenCalledTimes(3);
   });

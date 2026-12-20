@@ -4,7 +4,7 @@ import { createDeferred } from "../../test/helpers/promise.js";
 import type { AuthProfileStore, SavedSetupCredential } from "../agents/auth-profiles/types.js";
 import type { InferenceBackendCandidate } from "../commands/onboard-inference-ambient.js";
 import type { detectInferenceBackends } from "../commands/onboard-inference.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ProviderAuthChoiceMetadata } from "../plugins/provider-auth-choices.js";
 import type { ProviderAppGuidedSetupCandidate, ProviderPlugin } from "../plugins/types.js";
 import {
@@ -14,7 +14,7 @@ import {
 } from "./setup-inference-detect.js";
 
 const fixture = vi.hoisted(() => ({
-  config: {} as OConfig,
+  config: {} as AurotroneConfig,
   loadAuthProfileStore: vi.fn<() => AuthProfileStore | Promise<AuthProfileStore>>(),
   withSetupProviderAuthMethod: vi.fn(),
   detectInferenceBackends: vi.fn<typeof detectInferenceBackends>(),
@@ -55,7 +55,7 @@ vi.mock("../plugins/provider-install-catalog.js", () => ({
 vi.mock("../plugins/enable.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../plugins/enable.js")>()),
   enablePluginInConfig: fixture.enablePluginInConfig,
-  enablePluginWithCapabilityConsent: async (config: OConfig) => ({ enabled: true, config }),
+  enablePluginWithCapabilityConsent: async (config: AurotroneConfig) => ({ enabled: true, config }),
 }));
 vi.mock("../plugins/plugin-lifecycle-lease.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../plugins/plugin-lifecycle-lease.js")>()),
@@ -500,7 +500,7 @@ describe("setup inference discovery deadline", () => {
         choices,
         enablePluginInConfig:
           unavailable === "disabled"
-            ? (config: OConfig) => ({
+            ? (config: AurotroneConfig) => ({
                 config,
                 pluginId: "fixture",
                 enabled: false,

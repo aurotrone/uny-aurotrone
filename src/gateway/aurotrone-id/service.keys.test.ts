@@ -5,11 +5,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   formatIrohEndpointKey,
   randomBytes,
-} from "../../../packages/o-id-protocol/src/index.js";
-import { resolveOIdLinkOrigin } from "./auro-origin.js";
-import { linkedAuro, serviceFor } from "./o-id.test-support.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import { resolveAurotroneIdLinkOrigin } from "./auro-origin.js";
+import { linkedAuro, serviceFor } from "./aurotrone-id.test-support.js";
 
-// o-aab: a linked auro's binding names K_gw. Without that key the Gateway keeps
+// aurotrone-aab: a linked auro's binding names K_gw. Without that key the Gateway keeps
 
 const config = {
   enabled: true,
@@ -17,7 +17,7 @@ const config = {
   discoveryUrl: "https://discovery.example.test",
 };
 
-const gatewayKeyPath = (stateDir: string) => path.join(stateDir, "o-id", "gateway.key");
+const gatewayKeyPath = (stateDir: string) => path.join(stateDir, "aurotrone-id", "gateway.key");
 
 const cleanups: Array<() => Promise<void> | void> = [];
 afterEach(async () => {
@@ -28,7 +28,7 @@ afterEach(async () => {
 });
 
 async function startWithoutBoundKey(prepare?: (stateDir: string) => void) {
-  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-id-keys-"));
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-id-keys-"));
   cleanups.push(() => fs.rmSync(stateDir, { recursive: true, force: true }));
   prepare?.(stateDir);
   const fetch = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("no network in tests"));
@@ -49,7 +49,7 @@ describe("Aurotrone ID with the bound Gateway key unavailable", () => {
       reason: "keys_missing",
     });
     expect(await service.publish()).toMatchObject({ state: "failed", code: "keys_missing" });
-    expect(resolveOIdLinkOrigin()).toBeUndefined();
+    expect(resolveAurotroneIdLinkOrigin()).toBeUndefined();
     expect(fs.existsSync(gatewayKeyPath(stateDir))).toBe(false);
     expect(fetch).not.toHaveBeenCalled();
     const member = formatIrohEndpointKey(randomBytes(32));

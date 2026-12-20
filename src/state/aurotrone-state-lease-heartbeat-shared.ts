@@ -2,8 +2,8 @@ import type { MessagePort } from "node:worker_threads";
 import type { DatabaseEngineSelection } from "../infra/database-engine/context.js";
 import type { StateLeaseProcessOwner } from "../infra/state-lease-process-owner.js";
 import type { StateLeaseLoss } from "../shared/state-lease-loss.js";
-import type { OStateLeaseIdentity } from "./o-state-lease.types.js";
-import type { OStateWorkerErrorPayload } from "./o-state-worker-error.js";
+import type { AurotroneStateLeaseIdentity } from "./aurotrone-state-lease.types.js";
+import type { AurotroneStateWorkerErrorPayload } from "./aurotrone-state-worker-error.js";
 
 export const LEASE_HEARTBEAT_START_TIMEOUT_MS = 60_000;
 export const LEASE_CONTENTION_RETRY_MS = 25;
@@ -67,7 +67,7 @@ export type LeaseHeartbeatWorkerData = {
   path: string;
   expectedIdentity: string;
   deferActivation?: true;
-  identity: OStateLeaseIdentity;
+  identity: AurotroneStateLeaseIdentity;
   leaseMs: number;
   acquiredAt: number;
   heartbeatMs: number;
@@ -88,4 +88,4 @@ export type LeaseHeartbeatReply =
   | { slowHold: Record<string, unknown> }
   | { startup: "prepared" }
   | { id: number; ok: true; expiresAt: number }
-  | { id: number; ok: false; message: string; payload?: OStateWorkerErrorPayload };
+  | { id: number; ok: false; message: string; payload?: AurotroneStateWorkerErrorPayload };

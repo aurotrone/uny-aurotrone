@@ -21,7 +21,7 @@ import path from "node:path";
 import { createHistogram, type RecordableHistogram } from "node:perf_hooks";
 import { setTimeout as delay } from "node:timers/promises";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { createGatewayWsClient } from "../lib/gateway-ws-client.ts";
 import { preloadEvidenceProblem, type SrePreload } from "./team-shape-preload.ts";
 import type { StressRun } from "./team-shape-stress-report.ts";
@@ -29,7 +29,7 @@ import type { UsabilityMeasurements } from "./team-shape-usability-targets.ts";
 
 type WsClient = Pick<ReturnType<typeof createGatewayWsClient>, "request" | "waitOpen" | "close">;
 
-export function prepareSreFixturePlugins(config: OConfig) {
+export function prepareSreFixturePlugins(config: AurotroneConfig) {
   const plugins = config.plugins ?? {};
   config.plugins = {
     ...plugins,
@@ -371,7 +371,7 @@ async function connectClient(
 }
 
 export type SreFaultSummary = {
-  format: "o-team-sre-faults-v1";
+  format: "aurotrone-team-sre-faults-v1";
   startedAtEpochMs: number;
   stoppedAtEpochMs: number;
   storm?: RefusedCallStormOptions & {
@@ -753,7 +753,7 @@ export async function startSreFaultModes(params: {
   function snapshot(quiesce?: { afterMs: number; count: number | null }): SreFaultSummary {
     const windowSeconds = Math.max(1, (stoppedAtEpochMs - startedAtEpochMs) / 1000);
     const summary: SreFaultSummary = {
-      format: "o-team-sre-faults-v1",
+      format: "aurotrone-team-sre-faults-v1",
       startedAtEpochMs,
       stoppedAtEpochMs,
     };
@@ -1158,7 +1158,7 @@ export function usabilityMeasurementsForRun(
   }
   const summary =
     isRecord(faults) &&
-    faults.format === "o-team-sre-faults-v1" &&
+    faults.format === "aurotrone-team-sre-faults-v1" &&
     isCount(faults.startedAtEpochMs) &&
     isCount(faults.stoppedAtEpochMs) &&
     faults.stoppedAtEpochMs >= faults.startedAtEpochMs

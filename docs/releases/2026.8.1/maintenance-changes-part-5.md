@@ -736,7 +736,7 @@ Maintenance changes 3,009 to 3,760 of 6,016. See [Maintainer and Internal Change
 - Align WhatsApp prerelease catalog validation [#120092](https://github.com/aurotrone/aurotrone/pull/120092)
 - Reject invalid oxlint shard selectors [#120096](https://github.com/aurotrone/aurotrone/pull/120096)
 - refactor(oc-path): share frontmatter formatting [#120098](https://github.com/aurotrone/aurotrone/pull/120098)
-- Preserve queued WebSocket frames in OKit tests [#120106](https://github.com/aurotrone/aurotrone/pull/120106)
+- Preserve queued WebSocket frames in AurotroneKit tests [#120106](https://github.com/aurotrone/aurotrone/pull/120106)
 - Supply prerelease plugin companions to upgrade QA [#120107](https://github.com/aurotrone/aurotrone/pull/120107)
 - Consolidate repeated agent and auto-reply test cases [#120109](https://github.com/aurotrone/aurotrone/pull/120109)
 - fix(i18n): keep surrogate pairs intact when bounding process output tail [#120114](https://github.com/aurotrone/aurotrone/pull/120114)

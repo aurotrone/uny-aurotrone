@@ -4,7 +4,7 @@ import { LazyViewError } from "../components/solid/lazy-view-error.tsx";
 import { ConnectingSplash } from "../components/solid/loading-skeleton.tsx";
 import { yieldAfterLayout } from "../lib/layout-frame.ts";
 import { t } from "../lib/reactive/i18n.ts";
-import type { OShellProps } from "./app-host.tsx";
+import type { AurotroneShellProps } from "./app-host.tsx";
 import { bootComposerElement, finishBootFrame } from "./boot-composer.ts";
 import {
   cancelStaleChunkRecovery,
@@ -13,7 +13,7 @@ import {
   scheduleStaleChunkReload,
 } from "./stale-chunk-reload.ts";
 
-type ShellLoaderProps = OShellProps & { fallback: SolidJSX.Element };
+type ShellLoaderProps = AurotroneShellProps & { fallback: SolidJSX.Element };
 
 export function ShellLoader(props: ShellLoaderProps): SolidJSX.Element {
   const LazyShell = lazy(
@@ -22,9 +22,9 @@ export function ShellLoader(props: ShellLoaderProps): SolidJSX.Element {
       if (!props.runtime.warmBoot) {
         await yieldAfterLayout();
       }
-      return { OShell: shell.OShell };
+      return { AurotroneShell: shell.AurotroneShell };
     },
-    { export: "OShell" },
+    { export: "AurotroneShell" },
   );
   return (
     <Errored fallback={(error, reset) => <ShellLoadError error={error()} reset={reset} />}>
@@ -77,7 +77,7 @@ function ShellLoadError(props: { error: unknown; reset: () => void }): SolidJSX.
     />
   );
   return (
-    <o-route-fragment style={{ display: "contents" }}>
+    <aurotrone-route-fragment style={{ display: "contents" }}>
       {bootComposerElement() ? (
         <ConnectingSplash
           status={t(
@@ -88,6 +88,6 @@ function ShellLoadError(props: { error: unknown; reset: () => void }): SolidJSX.
       ) : (
         failure()
       )}
-    </o-route-fragment>
+    </aurotrone-route-fragment>
   );
 }

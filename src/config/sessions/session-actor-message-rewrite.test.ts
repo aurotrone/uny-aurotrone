@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { expect, it, vi } from "vitest";
 import { runSqliteImmediateTransactionSync } from "../../infra/sqlite-transaction.js";
-import type { AgentWorkerOperationContext } from "../../state/o-agent-operation-context.js";
+import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
 import { readTranscriptEventRows } from "./session-accessor.sqlite-read.js";
 import {
   appendTranscriptEventInTransaction,
@@ -97,7 +97,7 @@ it("rewrites an active anchor older than the resident transcript window", () =>
     const rewrite = fixture(f, 520);
     const expected = rewrite.prepare();
     expect(expected.eventJson).toBe(rewrite.eventJson);
-    const updated = { ...message, __o: { steerTargetRunId: "historical-run" } };
+    const updated = { ...message, __aurotrone: { steerTargetRunId: "historical-run" } };
     rewrite.commit(expected, updated);
     expect(rewrite.prepare().event.message).toEqual(updated);
     const rows = rewrite.rows();
@@ -116,7 +116,7 @@ it("rejects a reset between preparation and commit even when the replacement byt
     expect(rewrite.rows().at(-1)?.eventJson).toBe(expected.eventJson);
 
     expect(() =>
-      rewrite.commit(expected, { ...message, __o: { steerTargetRunId: "stale" } }),
+      rewrite.commit(expected, { ...message, __aurotrone: { steerTargetRunId: "stale" } }),
     ).toThrow(SessionTranscriptWriterClaimReboundError);
     expect(rewrite.rows().at(-1)?.eventJson).toBe(expected.eventJson);
   }));
@@ -139,10 +139,10 @@ function promptCarrier(f: Fixture, text: string) {
     id: "runtime-context",
     parentId: question.id,
     timestamp: "2026-01-01T00:00:02Z",
-    customType: "o.runtime-context",
+    customType: "aurotrone.runtime-context",
     content: "Synthetic runtime context",
     display: false,
-    details: { source: "o-runtime-context", runtimeContextCarrier: true },
+    details: { source: "aurotrone-runtime-context", runtimeContextCarrier: true },
   };
   const command: Mutation = {
     type: "session.actor.appendTranscriptEvent",
@@ -182,7 +182,7 @@ it.each([
     assert(outcome.kind === "committed");
     const projected = {
       ...message,
-      __o: { modelPromptProjection: { version: 1, text } },
+      __aurotrone: { modelPromptProjection: { version: 1, text } },
     };
     const expectedEvents = [rewrite.header, { ...question, message: projected }, carrier];
     expect(
@@ -238,7 +238,7 @@ it("commits a changed prompt with a duplicate carrier and leaves unchanged repla
       rewrite.header,
       {
         ...question,
-        message: { ...message, __o: { modelPromptProjection: { version: 1, text } } },
+        message: { ...message, __aurotrone: { modelPromptProjection: { version: 1, text } } },
       },
       carrier,
     ];

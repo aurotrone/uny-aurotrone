@@ -46,7 +46,7 @@ async function spawnScript(source: string, options: Omit<OwnedStdioProcessOption
 
 function captureCleanupTrace() {
   const dirs = createTempDirTracker();
-  const directory = dirs.make("o-cleanup-trace-");
+  const directory = dirs.make("aurotrone-cleanup-trace-");
   const previous = process.env.AUROTRONE_UI_E2E_DIAGNOSTIC_DIR;
   process.env.AUROTRONE_UI_E2E_DIAGNOSTIC_DIR = directory;
   onTestFinished(() => {
@@ -239,5 +239,5 @@ it.runIf(windows)("preserves IPC and interactive stdin inside the Job", async ()
   adapter.stdin!.write("interactive\n");
   await adapter.wait();
   await expect(adapter.waitForExtinction!()).resolves.toEqual({ status: "confirmed" });
-  expect(output.stdout).toBe("o-worker-start-v1\ninteractive\n");
+  expect(output.stdout).toBe("aurotrone-worker-start-v1\ninteractive\n");
 });

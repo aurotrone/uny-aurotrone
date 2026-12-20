@@ -1,9 +1,9 @@
 import type { DatabaseSync } from "node:sqlite";
 import { jsonType } from "../infra/database-engine/json-values.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
-import { ensureColumn, tableExists } from "./o-state-db-schema-helpers.js";
+import { ensureColumn, tableExists } from "./aurotrone-state-db-schema-helpers.js";
 
-export { AGENT_PENDING_INPUT_ENDINGS_SCHEMA_VERSION } from "./o-schema-versions.js";
+export { AGENT_PENDING_INPUT_ENDINGS_SCHEMA_VERSION } from "./aurotrone-schema-versions.js";
 
 export function withoutAgentPendingInputEndings(schema: string): string {
   return schema.replace("  end_cause TEXT,\n", "").replace("  origin_source_json TEXT,\n", "");
@@ -41,7 +41,7 @@ export function migrateAgentPendingInputEndingsInTransaction(database: DatabaseS
             jsonType(
               database,
               eb.ref("message_json"),
-              eb.val("$.__o.pendingInputCancelledByUser"),
+              eb.val("$.__aurotrone.pendingInputCancelledByUser"),
             ),
             "=",
             "true",
@@ -60,7 +60,7 @@ BEGIN
     ALTER TABLE session_pending_inputs ADD COLUMN origin_source_json TEXT COLLATE "C";
     UPDATE session_pending_inputs SET end_cause = 'user-stop'
       WHERE state = 'cancelled' AND end_cause IS NULL AND (
-        message_json::jsonb #> '{__o,pendingInputCancelledByUser}' = 'true'::jsonb
+        message_json::jsonb #> '{__aurotrone,pendingInputCancelledByUser}' = 'true'::jsonb
         OR message_json::jsonb -> 'display' = 'false'::jsonb
       );
   END IF;

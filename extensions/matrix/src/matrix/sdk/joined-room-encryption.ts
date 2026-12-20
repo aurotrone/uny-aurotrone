@@ -6,7 +6,7 @@ import {
   type MatrixClient,
 } from "matrix-js-sdk/lib/matrix.js";
 import { RustCrypto } from "matrix-js-sdk/lib/rust-crypto/rust-crypto.js";
-import { isStringArray } from "o/plugin-sdk/collection-input-runtime";
+import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
 import { LogService } from "./logger.js";
 
 const ROOM_CONCURRENCY = 4;

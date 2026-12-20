@@ -1,6 +1,6 @@
 import path from "node:path";
 import { applyMergePatch } from "../config/merge-patch.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { readBundleJsonObject } from "../plugins/bundle-config-shared.js";
 import type { BundleMcpServerConfig } from "../plugins/bundle-mcp.types.js";
@@ -33,7 +33,7 @@ function sanitizeAgentSettingsSnapshot(settings: AgentSettingsSnapshot): AgentSe
 
 export function loadEnabledBundleAgentSettingsSnapshot(params: {
   cwd: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   pluginMetadataSnapshot?: PluginMetadataSnapshot;
 }): AgentSettingsSnapshot {
@@ -103,7 +103,7 @@ export function loadEnabledBundleAgentSettingsSnapshot(params: {
 }
 
 export function resolveEmbeddedAgentProjectSettingsPolicy(
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ): EmbeddedAgentProjectSettingsPolicy {
   return cfg?.agents?.defaults?.embeddedAgent?.projectSettingsPolicy ?? "sanitize";
 }

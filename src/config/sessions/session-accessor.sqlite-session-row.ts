@@ -1,6 +1,6 @@
 import { asFiniteNumber } from "@aurotrone/normalization-core/number-coercion";
 import { normalizeAgentId, parseAgentSessionKey } from "../../routing/session-key.js";
-import type { SessionUsageSourceFacts } from "../../state/o-agent-session-usage-schema.js";
+import type { SessionUsageSourceFacts } from "../../state/aurotrone-agent-session-usage-schema.js";
 import {
   deliveryContextFromSession,
   sessionDeliveryChannel,

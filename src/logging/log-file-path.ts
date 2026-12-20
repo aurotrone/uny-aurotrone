@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { formatLocalDate, LOG_PREFIX, LOG_SUFFIX, ROLLING_LOG_FILE_RE } from "./log-file-shared.js";
 import { fileLogTransport } from "./logger-file-transport.js";
 
@@ -44,7 +44,7 @@ export function resolveDefaultRollingLogFileName(): string {
 }
 
 export async function resolveConfiguredLogFilePath(
-  config?: OConfig | null,
+  config?: AurotroneConfig | null,
 ): Promise<string> {
   return (
     config?.logging?.file ??

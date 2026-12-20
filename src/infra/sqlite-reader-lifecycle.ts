@@ -88,9 +88,9 @@ const readerOwners = new AsyncContext<
       diskRead?: { context?: SqliteOperationHoldContext };
     };
   }
->(Symbol.for("o.sqliteReaderOwners"));
+>(Symbol.for("aurotrone.sqliteReaderOwners"));
 
-const connections = resolveGlobalSingleton(Symbol.for("o.sqliteReaderConnections"), () => ({
+const connections = resolveGlobalSingleton(Symbol.for("aurotrone.sqliteReaderConnections"), () => ({
   nextId: 0,
   byDatabase: new WeakMap<DatabaseSync, Connection>(),
   byPath: new Map<string, Map<number, Connection>>(),

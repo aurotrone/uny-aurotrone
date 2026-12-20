@@ -152,8 +152,8 @@ it.each([
     const branch = sessionBranch({
       repo,
       branch: clipped
-        ? "o/custom-snooze-date-time-with-a-branch-name-that-needs-truncation"
-        : "o/custom-snooze-date-time",
+        ? "aurotrone/custom-snooze-date-time-with-a-branch-name-that-needs-truncation"
+        : "aurotrone/custom-snooze-date-time",
     });
     const shared = { source: "agent-override" as const, accountId: 1, login: "agent-bot" };
     mounted = mountSolid(
@@ -320,7 +320,7 @@ it.each([
       repo,
       branch: "fix/sidebar-cards",
       title: "fix: keep long pull request titles readable in the session Details sidebar",
-      url: "https://github.com/o/" + repo + "/pull/173824",
+      url: "https://github.com/aurotrone/" + repo + "/pull/173824",
       state: "open" as const,
       additions: 383,
       deletions: 441,
@@ -361,7 +361,7 @@ it.each([
       ),
       { container },
     );
-    const host = container.querySelector("o-chat-details-session")!;
+    const host = container.querySelector("aurotrone-chat-details-session")!;
     await host.updateComplete;
     await waitForSolid(() => expect(container.querySelector("a.chat-pr__link")).not.toBeNull());
     const group = container.querySelector<HTMLDetailsElement>(
@@ -372,7 +372,7 @@ it.each([
     const titleText = row.querySelector<HTMLElement>(".chat-pr__title")!;
     await expect.element(page.elementLocator(title)).toBeVisible();
     expect(title.getAttribute("href")).toBe(pullRequest.url);
-    expect(title.getAttribute("aria-label")).toContain("o/" + repo + "#173824");
+    expect(title.getAttribute("aria-label")).toContain("aurotrone/" + repo + "#173824");
     expect(titleText.textContent).toBe(pullRequest.title);
     const expectTitleFade = (overflow: boolean) =>
       waitForSolid(() => {
@@ -430,7 +430,7 @@ it.each([
     await expect.element(dismiss).toBeVisible();
     const facts = row.querySelector<HTMLElement>(".chat-pr-menu__facts")!;
     expect(facts.querySelector(".chat-pr-menu__repository")?.textContent).toContain(
-      "o/" + repo,
+      "aurotrone/" + repo,
     );
     expect(facts.querySelector(".chat-pr-menu__repository")?.textContent).toContain("#173824");
     expect(facts.textContent).toContain("+383");
@@ -533,7 +533,7 @@ it("keeps verified task PR facts visible without checkout CI actions and removes
     ),
     { container },
   );
-  const host = container.querySelector("o-chat-details-session")!;
+  const host = container.querySelector("aurotrone-chat-details-session")!;
   await host.updateComplete;
   await waitForSolid(() => expect(container.querySelectorAll("article.chat-pr")).toHaveLength(3));
 
@@ -549,7 +549,7 @@ it("keeps verified task PR facts visible without checkout CI actions and removes
   const draftMenu = draftRow.querySelector<HTMLElement>('[role="menu"]')!;
   await expect.poll(() => draftMenu.getAttribute("data-phase")).toBe("open");
   const facts = draftMenu.querySelector<HTMLElement>(".chat-pr-menu__facts")!;
-  expect(facts.textContent).toContain("o/o");
+  expect(facts.textContent).toContain("aurotrone/aurotrone");
   expect(facts.textContent).toContain("#208412");
   expect(facts.textContent).toContain("+148");
   expect(facts.textContent).toContain("−32");

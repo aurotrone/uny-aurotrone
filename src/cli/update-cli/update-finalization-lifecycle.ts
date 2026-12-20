@@ -48,7 +48,7 @@ import { redactSensitiveText } from "../../logging/redact.js";
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import { resolveCommandProcessSignal, withCommandProcessScope } from "../../process/exec-spawn.js";
 import { defaultRuntime } from "../../runtime.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { watchCliExitAfterOutput } from "../one-shot-exit.js";
 import { hasCliProcessScope } from "../runtime-cleanup-scope.js";
 import { getPendingCliDisposers } from "../runtime-cleanup.js";
@@ -352,7 +352,7 @@ export class UpdateFinalizationLifecycle {
       this.timeoutMs ??
       resolveAggregateSqliteInspectionTimeoutMs(
         "update finalization",
-        await readUpdateStateDatabaseSizes([resolveOStateSqlitePath(process.env)], {
+        await readUpdateStateDatabaseSizes([resolveAurotroneStateSqlitePath(process.env)], {
           nodeRunner: process.execPath,
           sourceEnv: { ...process.env },
           stagingRoot: os.tmpdir(),

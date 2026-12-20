@@ -4,8 +4,8 @@ import path from "node:path";
 import { expect, vi } from "vitest";
 import { readActivitySummarySource } from "../../gateway/session-activity-summary-source.js";
 import { readSessionTranscriptAccountingAsync } from "../../gateway/session-transcript-readers.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import { upsertSessionEntryCore } from "./session-accessor.sqlite-entry.js";
 import { appendTranscriptMessage } from "./session-accessor.sqlite-transcript-write.js";
 import { captureDurableSessionActor } from "./session-actor-durable.js";
@@ -33,15 +33,15 @@ export async function createAliasedSessionStateRoot(
 }
 
 export async function assertSessionActorPathAliasReuse(
-  database: OAgentDatabase,
-  otherDatabase: OAgentDatabase,
+  database: AurotroneAgentDatabase,
+  otherDatabase: AurotroneAgentDatabase,
   env: NodeJS.ProcessEnv = process.env,
 ) {
   const sessionKey = "agent:main:pathalias";
   const sessionId = "pathalias-transcript";
   const scope = { agentId: database.agentId, storePath: database.path, sessionKey, sessionId, env };
   const otherScope = { ...scope, agentId: otherDatabase.agentId, storePath: otherDatabase.path };
-  const identity = readOAgentDatabaseIdentity(database);
+  const identity = readAurotroneAgentDatabaseIdentity(database);
   assert.notEqual(database.path, identity.canonicalPath, "The configured store must use its alias");
   const canonicalScope = { ...scope, storePath: identity.canonicalPath };
   await upsertSessionEntryCore(scope, { sessionId, updatedAt: 1 });

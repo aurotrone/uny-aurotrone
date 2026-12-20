@@ -20,7 +20,7 @@ import { isCodeModeModelVisibleToolName } from "./transport-utils.js";
 
 const OPENAI_COMPLETIONS_APIS: ReadonlySet<string> = new Set([
   "openai-completions",
-  "o-openai-completions-transport",
+  "aurotrone-openai-completions-transport",
 ]);
 
 function readToolPayloadField(record: Record<string, unknown>, field: string): unknown {

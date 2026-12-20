@@ -9,7 +9,7 @@ import {
   resolveAgentModelPrimaryValue,
 } from "../config/model-input.js";
 import { parseModelPolicyWildcardRef } from "../config/model-policy-ref.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { listAgentEntriesWithSource, resolveAgentConfig } from "./agent-scope-config.js";
 import { DEFAULT_PROVIDER } from "./defaults.js";
 import type { ModelManifestNormalizationContext } from "./model-ref-shared.js";
@@ -31,7 +31,7 @@ type ConfiguredModelEntry = {
   pickerRuntimes?: string[];
 };
 
-export function collectConfiguredCatalogModels(cfg: OConfig) {
+export function collectConfiguredCatalogModels(cfg: AurotroneConfig) {
   const models = new Map<string, { provider: string; modelId: string; baseUrl?: string }>();
   for (const [providerId, providerConfig] of Object.entries(cfg.models?.providers ?? {})) {
     const provider = normalizeProviderId(providerId);
@@ -94,7 +94,7 @@ export function collectConfiguredCatalogModels(cfg: OConfig) {
 
 export function resolveConfiguredModelEntries(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     agentId?: string;
     defaultProvider?: string;
     defaultModel?: string;

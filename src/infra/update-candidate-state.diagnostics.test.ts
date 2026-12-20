@@ -18,7 +18,7 @@ function inspection(
   return createUpdateStateInspectionDiagnostics({
     operation: "State schema inspection",
     phase: "shared database discovery",
-    paths: [`${stateDir}/state/o.sqlite`],
+    paths: [`${stateDir}/state/aurotrone.sqlite`],
     ...overrides,
   });
 }
@@ -37,7 +37,7 @@ function progressChunk(value: object) {
 }
 
 it("reports the active worker step for SIGILL without blaming storage", () => {
-  const source = `${stateDir}/agents/main/agent/o-agent.sqlite`;
+  const source = `${stateDir}/agents/main/agent/aurotrone-agent.sqlite`;
   const diagnostics = inspection({
     phase: "pre-migration database backup",
     paths: [source],

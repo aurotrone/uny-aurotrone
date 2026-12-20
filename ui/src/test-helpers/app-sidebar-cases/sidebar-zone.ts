@@ -262,7 +262,7 @@ it("keeps Pages flat and rail pins independently ordered", async () => {
   await waitForFast(() => expect(dom.query(".sidebar-pages")).not.toBeNull());
   const pages = domProbe(dom.query(".sidebar-pages")!);
   const settled = (entry: Element) =>
-    entry.querySelector<SolidBridgeElement<object>>("o-plugin-contributions")!
+    entry.querySelector<SolidBridgeElement<object>>("aurotrone-plugin-contributions")!
       .updateComplete;
   const entries = [...pages.all<HTMLElement>('[data-sidebar-entry^="plugin:example/"]')];
   await Promise.all(entries.map(settled));

@@ -1,23 +1,23 @@
 import Foundation
-import ONativeState
+import AurotroneNativeState
 
-public actor OWatchChatDeliveryStore {
+public actor AurotroneWatchChatDeliveryStore {
     public struct Entry: Sendable, Equatable {
-        public let command: OWatchChatDeliveryCommand
-        public let receipt: OWatchChatDeliveryReceipt?
+        public let command: AurotroneWatchChatDeliveryCommand
+        public let receipt: AurotroneWatchChatDeliveryReceipt?
     }
 
     private let databaseURL: URL
-    private var connection: ONativeStateSQLite?
+    private var connection: AurotroneNativeStateSQLite?
 
     public init(databaseURL: URL = URL.applicationSupportDirectory
-        .appendingPathComponent("O/watch-chat-delivery.sqlite"))
+        .appendingPathComponent("Aurotrone/watch-chat-delivery.sqlite"))
     {
         self.databaseURL = databaseURL
     }
 
-    public func enqueue(_ command: OWatchChatDeliveryCommand, nowMs: Int64) throws {
-        try OWatchChatDeliveryCodec.validateCommand(command, nowMs: nowMs)
+    public func enqueue(_ command: AurotroneWatchChatDeliveryCommand, nowMs: Int64) throws {
+        try AurotroneWatchChatDeliveryCodec.validateCommand(command, nowMs: nowMs)
         let json = try Self.json(command)
         let database = try self.database()
         try database.withImmediateTransaction {
@@ -31,10 +31,10 @@ public actor OWatchChatDeliveryStore {
             """)
             try count.bindInt64(nowMs, at: 1)
             guard try count.step() == .row,
-                  count.int64(at: 0) < Int64(OWatchChatDeliveryCodec.maxUnexpiredCommands),
-                  count.int64(at: 1) < Int64(OWatchChatDeliveryCodec.maxPendingCommands)
+                  count.int64(at: 0) < Int64(AurotroneWatchChatDeliveryCodec.maxUnexpiredCommands),
+                  count.int64(at: 1) < Int64(AurotroneWatchChatDeliveryCodec.maxPendingCommands)
             else {
-                throw OWatchChatDeliveryError(
+                throw AurotroneWatchChatDeliveryError(
                     code: "queue_full",
                     message: String(
                         localized: "The Watch message queue is full. Reconnect to iPhone before sending more."))
@@ -54,7 +54,7 @@ public actor OWatchChatDeliveryStore {
         }
     }
 
-    public func pendingCommands(nowMs: Int64) throws -> [OWatchChatDeliveryCommand] {
+    public func pendingCommands(nowMs: Int64) throws -> [AurotroneWatchChatDeliveryCommand] {
         let database = try self.database()
         let query = try database.prepare("""
         SELECT command_json, receipt_json FROM watch_chat_delivery
@@ -69,10 +69,10 @@ public actor OWatchChatDeliveryStore {
     }
 
     public func entries(
-        context: OWatchChatDeliveryContext,
+        context: AurotroneWatchChatDeliveryContext,
         nowMs: Int64) throws -> [Entry]
     {
-        try OWatchChatDeliveryCodec.validateContext(context)
+        try AurotroneWatchChatDeliveryCodec.validateContext(context)
         let query = try self.database().prepare("""
         SELECT command_json, receipt_json FROM watch_chat_delivery
         WHERE gateway_id = ? AND route_generation = ? AND expires_at_ms > ?
@@ -84,7 +84,7 @@ public actor OWatchChatDeliveryStore {
         return try Self.read(query).filter { $0.command.context == context }
     }
 
-    public func isPending(_ command: OWatchChatDeliveryCommand, nowMs: Int64) throws -> Bool {
+    public func isPending(_ command: AurotroneWatchChatDeliveryCommand, nowMs: Int64) throws -> Bool {
         guard nowMs < command.expiresAtMs,
               let existing = try self.entry(
                   command.context.gatewayStableID,
@@ -115,21 +115,21 @@ public actor OWatchChatDeliveryStore {
     }
 
     public func record(
-        _ receipt: OWatchChatDeliveryReceipt,
-        nowMs: Int64) throws -> OWatchChatDeliveryReceiptAck?
+        _ receipt: AurotroneWatchChatDeliveryReceipt,
+        nowMs: Int64) throws -> AurotroneWatchChatDeliveryReceiptAck?
     {
-        try OWatchChatDeliveryCodec.validateReceipt(receipt)
+        try AurotroneWatchChatDeliveryCodec.validateReceipt(receipt)
         let json = try Self.json(receipt)
         let database = try self.database()
         return try database.withImmediateTransaction {
             guard let existing = try self.entry(receipt.context.gatewayStableID, receipt.commandId, database: database)
             else {
-                throw OWatchChatDeliveryError(
+                throw AurotroneWatchChatDeliveryError(
                     code: "unknown_command", message: "This receipt does not belong to a saved Watch message.")
             }
             guard existing.command.context == receipt.context else { throw Self.conflict() }
             if case let .rejected(code, _) = receipt.state,
-               code == OWatchChatDeliveryCodec.staleRouteCode
+               code == AurotroneWatchChatDeliveryCodec.staleRouteCode
             {
                 let delete = try database.prepare("""
                 DELETE FROM watch_chat_delivery WHERE gateway_id = ? AND route_generation = ?
@@ -145,7 +145,7 @@ public actor OWatchChatDeliveryStore {
                     return nil
                 }
             } else {
-                try OWatchChatDeliveryCodec.validateCommand(existing.command, nowMs: nowMs)
+                try AurotroneWatchChatDeliveryCodec.validateCommand(existing.command, nowMs: nowMs)
                 if let previous = existing.receipt, previous.terminal != nil {
                     if receipt.terminal == nil { return nil }
                     guard previous == receipt else { throw Self.conflict() }
@@ -165,8 +165,8 @@ public actor OWatchChatDeliveryStore {
         }
     }
 
-    public func receipt(context: OWatchChatDeliveryContext, commandId: String) throws
-        -> OWatchChatDeliveryReceipt?
+    public func receipt(context: AurotroneWatchChatDeliveryContext, commandId: String) throws
+        -> AurotroneWatchChatDeliveryReceipt?
     {
         guard let entry = try self.entry(context.gatewayStableID, commandId, database: self.database()),
               entry.command.context == context,
@@ -176,22 +176,22 @@ public actor OWatchChatDeliveryStore {
     }
 
     private static func acknowledgment(
-        _ receipt: OWatchChatDeliveryReceipt) -> OWatchChatDeliveryReceiptAck?
+        _ receipt: AurotroneWatchChatDeliveryReceipt) -> AurotroneWatchChatDeliveryReceiptAck?
     {
         receipt.terminal.map {
-            OWatchChatDeliveryReceiptAck(
+            AurotroneWatchChatDeliveryReceiptAck(
                 context: receipt.context, commandId: receipt.commandId, receiptId: $0.receiptId)
         }
     }
 
     private static func json(_ value: some Encodable) throws -> String {
-        try String(bytes: OWatchChatDeliveryCodec.canonicalData(value), encoding: .utf8)!
+        try String(bytes: AurotroneWatchChatDeliveryCodec.canonicalData(value), encoding: .utf8)!
     }
 
     private func entry(
         _ gatewayID: String,
         _ commandID: String,
-        database: ONativeStateSQLite) throws -> Entry?
+        database: AurotroneNativeStateSQLite) throws -> Entry?
     {
         let query = try database.prepare("""
         SELECT command_json, receipt_json FROM watch_chat_delivery WHERE gateway_id = ? AND command_id = ?
@@ -201,21 +201,21 @@ public actor OWatchChatDeliveryStore {
         return try Self.read(query).first
     }
 
-    private static func read(_ query: ONativeStateSQLiteStatement) throws -> [Entry] {
+    private static func read(_ query: AurotroneNativeStateSQLiteStatement) throws -> [Entry] {
         var entries: [Entry] = []
         while try query.step() == .row {
             let command = try JSONDecoder().decode(
-                OWatchChatDeliveryCommand.self,
+                AurotroneWatchChatDeliveryCommand.self,
                 from: Data(query.requiredText(at: 0, field: "Watch command").utf8))
-            try OWatchChatDeliveryCodec.validateCommandStructure(command)
-            let receipt: OWatchChatDeliveryReceipt?
+            try AurotroneWatchChatDeliveryCodec.validateCommandStructure(command)
+            let receipt: AurotroneWatchChatDeliveryReceipt?
             if query.valueType(at: 1) == .null {
                 receipt = nil
             } else {
                 let decoded = try JSONDecoder().decode(
-                    OWatchChatDeliveryReceipt.self,
+                    AurotroneWatchChatDeliveryReceipt.self,
                     from: Data(query.requiredText(at: 1, field: "Watch receipt").utf8))
-                try OWatchChatDeliveryCodec.validateReceipt(decoded)
+                try AurotroneWatchChatDeliveryCodec.validateReceipt(decoded)
                 guard decoded.context == command.context,
                       decoded.commandId.utf8.elementsEqual(command.commandId.utf8)
                 else { throw Self.conflict() }
@@ -226,14 +226,14 @@ public actor OWatchChatDeliveryStore {
         return entries
     }
 
-    private func database() throws -> ONativeStateSQLite {
+    private func database() throws -> AurotroneNativeStateSQLite {
         if let connection { return connection }
-        let database = try ONativeStateSQLite(databaseURL: self.databaseURL)
+        let database = try AurotroneNativeStateSQLite(databaseURL: self.databaseURL)
         try database.withImmediateTransaction {
             switch try database.scalarInt64("PRAGMA user_version") {
             case 0:
                 guard try database.scalarInt64("SELECT count(*) FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'") == 0
-                else { throw ONativeStateError("Unrecognized Watch delivery database") }
+                else { throw AurotroneNativeStateError("Unrecognized Watch delivery database") }
                 try database.execute("""
                 CREATE TABLE watch_chat_delivery (
                   gateway_id TEXT NOT NULL,
@@ -251,19 +251,19 @@ public actor OWatchChatDeliveryStore {
             case 1:
                 break
             default:
-                throw ONativeStateError("Update Aurotrone to open this Watch delivery database")
+                throw AurotroneNativeStateError("Update Aurotrone to open this Watch delivery database")
             }
         }
         guard try database.scalarText("PRAGMA journal_mode = WAL") == "wal" else {
-            throw ONativeStateError("Could not enable the Watch delivery journal")
+            throw AurotroneNativeStateError("Could not enable the Watch delivery journal")
         }
         try database.execute("PRAGMA synchronous = NORMAL; PRAGMA secure_delete = ON;")
         self.connection = database
         return database
     }
 
-    private static func conflict() -> OWatchChatDeliveryError {
-        OWatchChatDeliveryError(
+    private static func conflict() -> AurotroneWatchChatDeliveryError {
+        AurotroneWatchChatDeliveryError(
             code: "identity_conflict",
             message: String(localized: "This Watch message no longer matches its saved delivery owner."))
     }

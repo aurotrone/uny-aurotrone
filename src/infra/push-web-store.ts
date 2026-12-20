@@ -2,14 +2,14 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { readConfigMachineStateAsync } from "../state/config-machine-state-async.js";
 import {
-  captureOStateReadContext,
-  captureOStateWorkerContext,
-} from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+  captureAurotroneStateReadContext,
+  captureAurotroneStateWorkerContext,
+} from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import {
-  executeOStateWorker,
-  runOStateWorkerOperation,
-} from "../state/o-state-worker-store.js";
+  executeAurotroneStateWorker,
+  runAurotroneStateWorkerOperation,
+} from "../state/aurotrone-state-worker-store.js";
 import { normalizeWebPushDevicePreferences } from "./push-web-preferences.js";
 import { boundWebPushSubscriptionsAdmission } from "./push-web-store.cache.js";
 import {
@@ -50,16 +50,16 @@ function databaseOptions(stateDir?: string) {
 }
 
 function context(stateDir?: string) {
-  return captureOStateWorkerContext(databaseOptions(stateDir));
+  return captureAurotroneStateWorkerContext(databaseOptions(stateDir));
 }
 
 function executeWebPushCommand<Type extends keyof WebPushWorkerOperations>(
   type: Type,
   input: WebPushWorkerOperations[Type]["input"],
-  target: string | OStateWorkerContext | undefined,
+  target: string | AurotroneStateWorkerContext | undefined,
 ) {
   const captured = target && typeof target === "object" ? target : context(target);
-  return executeOStateWorker(captured, { type, input });
+  return executeAurotroneStateWorker(captured, { type, input });
 }
 
 function executeWorkerWebPushMutation<
@@ -70,10 +70,10 @@ function executeWorkerWebPushMutation<
 >(
   type: Type,
   input: WebPushWorkerOperations[Type]["input"],
-  captured: OStateWorkerContext,
+  captured: AurotroneStateWorkerContext,
   guard: WebPushMutationGuard | undefined,
 ) {
-  return runOStateWorkerOperation(
+  return runAurotroneStateWorkerOperation(
     captured,
     (scope) =>
       scope.execute({
@@ -148,7 +148,7 @@ export function getWebPushEventBindings(
   mayNotify: (subscription: BoundWebPushSubscription) => boolean,
 ) {
   return readWebPushEventBindings(
-    captureOStateReadContext().admission,
+    captureAurotroneStateReadContext().admission,
     context,
     (captured) =>
       executeWebPushCommand("webPush.listBoundWebPushSubscriptions", undefined, captured),

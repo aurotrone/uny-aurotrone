@@ -26,7 +26,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.useRealTimers());
 
 function inspectFile(plugin?: { enabled: boolean; status: string }) {
-  const file = path.join(tempDirs.make("o-plugin-lifecycle-probe-"), "inspect.json");
+  const file = path.join(tempDirs.make("aurotrone-plugin-lifecycle-probe-"), "inspect.json");
   if (plugin) {
     writeFileSync(
       file,
@@ -58,7 +58,7 @@ class FakeCommandChild extends EventEmitter {
 }
 
 it("serves fixture packages after the registry reports its listening port", async ({ signal }) => {
-  const { dir, packages } = fixtureTarball("o-plugin-registry-ready-");
+  const { dir, packages } = fixtureTarball("aurotrone-plugin-registry-ready-");
   const registry = await probeTesting.startNpmFixtureRegistry(dir, packages, process.env, signal);
   try {
     const response = await fetch(`${registry.env.NPM_CONFIG_REGISTRY}/registry-probe`, {
@@ -75,7 +75,7 @@ it("serves fixture packages after the registry reports its listening port", asyn
 });
 
 it("joins registry cleanup when its startup is cancelled", async () => {
-  const { dir, packages } = fixtureTarball("o-plugin-registry-cancel-");
+  const { dir, packages } = fixtureTarball("aurotrone-plugin-registry-cancel-");
   const cancellation = new AbortController();
   cancellation.abort(new Error("registry startup cancelled"));
   await expect(
@@ -105,8 +105,8 @@ it.each([
 });
 
 it("rejects unreadable config during uninstall proof", async () => {
-  const dir = tempDirs.make("o-plugin-lifecycle-probe-");
-  const configFile = path.join(dir, ".o", "o.json");
+  const dir = tempDirs.make("aurotrone-plugin-lifecycle-probe-");
+  const configFile = path.join(dir, ".aurotrone", "aurotrone.json");
   mkdirSync(path.dirname(configFile), { recursive: true });
   writeFileSync(configFile, "{ malformed\n", "utf8");
 
@@ -187,7 +187,7 @@ it("keeps fallback SIGKILL armed for ignored-stdio descendants", async ({
 
   const receipts = await openFixtureReceiptChannel();
   onTestFinished(() => receipts.close());
-  const dir = tempDirs.make("o-plugin-lifecycle-probe-");
+  const dir = tempDirs.make("aurotrone-plugin-lifecycle-probe-");
   const descendantPidPath = path.join(dir, "descendant.pid");
   let descendantPid: number | undefined;
   let parent: ChildProcess | undefined;

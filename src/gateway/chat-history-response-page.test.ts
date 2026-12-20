@@ -29,7 +29,7 @@ it("defers only native display pages and keeps their pagination until final enco
   const message = {
     role: "user",
     content: "<@U1111111111> (Slack Alice)",
-    __o: {
+    __aurotrone: {
       id: "m1",
       seq: 3,
       transport: { channel: "slack", accountId: "work" },
@@ -66,8 +66,8 @@ it("defers only native display pages and keeps their pagination until final enco
       messages: [
         {
           ...message,
-          __o: {
-            ...message["__o"],
+          __aurotrone: {
+            ...message["__aurotrone"],
             transport: { channel: "webchat", accountId: "work" },
           },
         },
@@ -84,7 +84,7 @@ it("indexes exactly the policy-sensitive top-level assistant tuples while encodi
   const rows = [
     { role: "user", ...hidden, content: "雪🦞" },
     { role: "toolResult", ...hidden },
-    { role: "assistant", __o: { nested: hidden } },
+    { role: "assistant", __aurotrone: { nested: hidden } },
     { role: "assistant", provider: null, model: null },
     { role: "assistant", provider: "aurotrone", model: "delivery-mirror" },
     { role: "assistant", provider: "example", model: "allowed" },
@@ -128,7 +128,7 @@ it("uses the same group bounds and cost for an anchor and its page edges", () =>
   const messages = Array.from({ length: 52 }, (_, index) => ({
     role: "toolResult",
     content: [{ type: "text", text: "result 🦞".repeat(index === 51 ? 10 : 1) }],
-    __o: { id: `message-${index}`, seq: index === 0 ? 1 : index === 51 ? 3 : 2 },
+    __aurotrone: { id: `message-${index}`, seq: index === 0 ? 1 : index === 51 ? 3 : 2 },
   }));
   const olderAndAnchor = messages.slice(0, -1);
   const activity = [{ messageId: "message-0", items: [] }];
@@ -162,7 +162,7 @@ it("stops sizing an oversized group once it exceeds the page budget", () => {
     role: "toolResult",
     timestamp: index,
     content: [{ type: "text", text: "x".repeat(8_000) }],
-    __o: { id: `message-${index}`, seq: 1 },
+    __aurotrone: { id: `message-${index}`, seq: 1 },
   }));
   const measured = new Set();
   const page = prepareChatHistoryResponsePage(
@@ -174,7 +174,7 @@ it("stops sizing an oversized group once it exceeds the page budget", () => {
       return Buffer.byteLength(JSON.stringify(value));
     },
   );
-  expect(page.messages).toMatchObject([{ __o: { id: "message-49", truncated: true } }]);
+  expect(page.messages).toMatchObject([{ __aurotrone: { id: "message-49", truncated: true } }]);
   expect(measured).toEqual(new Set([messages.at(-1), page.messages[0]]));
   expect(page.messagesBytes).toBe(Buffer.byteLength(JSON.stringify(page.messages)));
 });
@@ -184,7 +184,7 @@ it("keeps the siblings of an oversized single message within a fitting group", (
     role: "toolResult",
     content,
     timestamp: index,
-    __o: { id: `message-${index}`, seq: 1 },
+    __aurotrone: { id: `message-${index}`, seq: 1 },
   }));
   const page = prepareChatHistoryResponsePage(
     { messages },
@@ -193,7 +193,7 @@ it("keeps the siblings of an oversized single message within a fitting group", (
   expect(page.messages).toEqual([
     messages[0],
     expect.objectContaining({
-      __o: { id: "message-1", seq: 1, truncated: true, reason: "oversized" },
+      __aurotrone: { id: "message-1", seq: 1, truncated: true, reason: "oversized" },
     }),
     messages[2],
   ]);

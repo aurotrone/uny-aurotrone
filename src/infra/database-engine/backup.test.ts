@@ -10,7 +10,7 @@ import { Client } from "pg";
 import { expect, it, vi } from "vitest";
 import "./backup-worker.test-support.js";
 import { createBackupResourcePlan } from "../../commands/backup-resource-inventory.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveActivatedPluginBackupInventory } from "../../plugins/manifest-backup-resources.js";
 import { createPluginCache, withPluginCache } from "../../plugins/plugin-cache.js";
 import {
@@ -24,10 +24,10 @@ import {
   restoreGitBackupDirectory,
 } from "../../snapshot/git-backup-codec.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { pluginBackupPlanInput } from "../backup-resource-plan.test-support.js";
 import { createBackupSqliteSnapshotPlan } from "../backup-sqlite-snapshot.js";
 import { resolveClientCredentialStorePath } from "../client-credential-paths.js";
@@ -50,7 +50,7 @@ import { loadDatabasePortDescriptor } from "./port-provider-descriptor.js";
 import { materializeDatabasePort } from "./port.worker.js";
 import { statePortProvider } from "./state-port.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const canonicalText = ' {"first":1,"first":2,"escaped":"\\u0000"} \n';
 const queryRows = async (client: Client, sql: string) => (await client.query(sql)).rows;
@@ -74,13 +74,13 @@ it.skipIf(!connection)(
   "restores user and Git exports and exact updater state while preserving source data and sidecars",
   async () => {
     assert(connection);
-    await withOTestState({ scenario: "minimal", prefix: "pg-backup-" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal", prefix: "pg-backup-" }, async (state) => {
       const client = new Client({ connectionString: connection });
       const namespace = `backup_${randomUUID().replaceAll("-", "")}`;
       const namespaces = new Set([namespace]);
       const storeId = randomUUID();
       const anchorPath = state.statePath("plugins", "workboard", "workboard.sqlite");
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         database: { families: { workboard: { engine: "postgres" } }, postgres: { connection } },
         plugins: { entries: { workboard: { enabled: true } } },
       };
@@ -131,8 +131,8 @@ it.skipIf(!connection)(
           });
         }
         writePortAnchor(anchorPath, storeId, namespace, true);
-        openOStateDatabase({ env: state.env });
-        await closeOStateDatabaseAsync();
+        openAurotroneStateDatabase({ env: state.env });
+        await closeAurotroneStateDatabaseAsync();
         const credentialsPath = resolveClientCredentialStorePath(state.env);
         {
           using credentials = openClientCredentialCustody(state.env, { createIfMissing: true });
@@ -220,7 +220,7 @@ it.skipIf(!connection)(
           await expectRestored(client, namespace);
           {
             using wrong = openNodeSqliteDatabase(path.join(directory, "anchor.sqlite"));
-            wrong.prepare("UPDATE o_engine_anchor SET store_id = ?").run(randomUUID());
+            wrong.prepare("UPDATE aurotrone_engine_anchor SET store_id = ?").run(randomUUID());
           }
           await expect(verifyMatchedPostgresBackup(directory, "user-backup")).rejects.toThrow();
         }
@@ -231,7 +231,7 @@ it.skipIf(!connection)(
             provider: "default",
             id: `AUROTRONE_UNAVAILABLE_BACKUP_${randomUUID().replaceAll("-", "").toUpperCase()}`,
           };
-          const unavailableConfig: OConfig = {
+          const unavailableConfig: AurotroneConfig = {
             ...config,
             database: {
               ...config.database,
@@ -291,11 +291,11 @@ it.skipIf(!connection)(
         {
           config.database = { engine: "postgres", postgres: { connection } };
           await state.writeConfig(config);
-          openOStateDatabase({ env: state.env });
+          openAurotroneStateDatabase({ env: state.env });
           createUpdateRun({ trigger: "cli" }, { env: state.env });
-          await closeOStateDatabaseAsync();
+          await closeAurotroneStateDatabaseAsync();
           {
-            const sharedPath = state.statePath("state", "o.sqlite");
+            const sharedPath = state.statePath("state", "aurotrone.sqlite");
             using shared = openNodeSqliteDatabase(sharedPath);
             shared.exec("PRAGMA wal_checkpoint(TRUNCATE)");
             shared
@@ -326,7 +326,7 @@ it.skipIf(!connection)(
             );
             expect(capture()).toEqual(before);
           }
-          const sharedPath = state.statePath("state", "o.sqlite");
+          const sharedPath = state.statePath("state", "aurotrone.sqlite");
           const sharedStoreId = randomUUID();
           const sharedNamespace = `backup_state_${sharedStoreId.replaceAll("-", "")}`;
           namespaces.add(sharedNamespace);
@@ -464,7 +464,7 @@ it.skipIf(!connection)(
           });
         }
       } finally {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         for (const owned of namespaces) {
           await client.query(`DROP SCHEMA IF EXISTS "${owned}" CASCADE`);
         }

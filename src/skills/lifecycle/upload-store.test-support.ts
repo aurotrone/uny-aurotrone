@@ -1,15 +1,15 @@
 import { createHash } from "node:crypto";
 import { vi } from "vitest";
-import * as tmpDir from "../../infra/tmp-o-dir.js";
+import * as tmpDir from "../../infra/tmp-aurotrone-dir.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import * as stateContext from "../../state/o-state-worker-context.js";
-import * as stateWorker from "../../state/o-state-worker-store.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import * as stateContext from "../../state/aurotrone-state-worker-context.js";
+import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
 
-const captureStateContext = stateContext.captureOStateWorkerContext;
+const captureStateContext = stateContext.captureAurotroneStateWorkerContext;
 
 export function stateDatabase(databasePath: string) {
-  return openOStateDatabase({ path: databasePath }).db;
+  return openAurotroneStateDatabase({ path: databasePath }).db;
 }
 
 export function uploadExists(databasePath: string, uploadId: string): boolean {
@@ -42,18 +42,18 @@ export function sha256(bytes: Buffer): string {
 }
 
 export function useSkillUploadStoreLocation(databasePath: string, tempRootDir: string): void {
-  vi.spyOn(stateContext, "captureOStateWorkerContext").mockImplementation((options) =>
+  vi.spyOn(stateContext, "captureAurotroneStateWorkerContext").mockImplementation((options) =>
     captureStateContext(options ?? { path: databasePath }),
   );
-  vi.spyOn(tmpDir, "resolvePreferredOTmpDir").mockReturnValue(tempRootDir);
+  vi.spyOn(tmpDir, "resolvePreferredAurotroneTmpDir").mockReturnValue(tempRootDir);
 }
 
 function observeSkillUploadOperation(
   type: "skillUploads.expired" | "skillUploads.renew",
 ): Promise<void> {
   const settled = createDeferredCore();
-  const runOperation = stateWorker.runOStateWorkerOperation;
-  vi.spyOn(stateWorker, "runOStateWorkerOperation").mockImplementation(
+  const runOperation = stateWorker.runAurotroneStateWorkerOperation;
+  vi.spyOn(stateWorker, "runAurotroneStateWorkerOperation").mockImplementation(
     new Proxy(runOperation, {
       apply(target, receiver, [context, operation, options]: Parameters<typeof runOperation>) {
         return Reflect.apply(target, receiver, [

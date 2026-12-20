@@ -1,4 +1,4 @@
-import type { TelegramNetworkConfig } from "o/plugin-sdk/config-contracts";
+import type { TelegramNetworkConfig } from "aurotrone/plugin-sdk/config-contracts";
 
 export type TelegramGroupMembershipAuditEntry = {
   chatId: string;

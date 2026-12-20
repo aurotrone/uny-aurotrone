@@ -52,9 +52,9 @@ async function mergeNodeRepositoryPublication(params: {
         GIT_TERMINAL_PROMPT: "0",
         GIT_NO_REPLACE_OBJECTS: "1",
         GIT_AUTHOR_NAME: "Aurotrone",
-        GIT_AUTHOR_EMAIL: "publication@o.invalid",
+        GIT_AUTHOR_EMAIL: "publication@aurotrone.invalid",
         GIT_COMMITTER_NAME: "Aurotrone",
-        GIT_COMMITTER_EMAIL: "publication@o.invalid",
+        GIT_COMMITTER_EMAIL: "publication@aurotrone.invalid",
         GIT_AUTHOR_DATE: "2000-01-01T00:00:00Z",
         GIT_COMMITTER_DATE: "2000-01-01T00:00:00Z",
         ...appendGitConfig(gitMaintenanceEnvironment(), [

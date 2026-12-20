@@ -1,6 +1,6 @@
 import { cp, link, mkdir, readFile, rm, writeFile, symlink } from "node:fs/promises";
 import path from "node:path";
-import { listDirectoryTreeStrict } from "o/plugin-sdk/file-access-runtime";
+import { listDirectoryTreeStrict } from "aurotrone/plugin-sdk/file-access-runtime";
 import { Check } from "typebox/value";
 import { expect, it } from "vitest";
 import { stringify } from "yaml";

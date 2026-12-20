@@ -1,4 +1,4 @@
-import type { Context, Model } from "o/plugin-sdk/llm";
+import type { Context, Model } from "aurotrone/plugin-sdk/llm";
 import { Type } from "typebox";
 import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";

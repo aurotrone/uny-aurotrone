@@ -80,7 +80,7 @@ const model: Model = {
   maxTokens: 256,
   cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 };
-Object.defineProperty(model, Symbol.for("o.modelProviderRequestTransport"), {
+Object.defineProperty(model, Symbol.for("aurotrone.modelProviderRequestTransport"), {
   value: { allowPrivateNetwork: true },
 });
 const transport = createOpenAIResponsesTransportStreamFn();

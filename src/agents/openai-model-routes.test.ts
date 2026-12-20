@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   openAIModelCatalogRoutePolicy,
   resolveOpenAIModelRoutes,
@@ -38,7 +38,7 @@ describe("OpenAI model route adapter", () => {
           openai: { auth: "oauth", models: [] },
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     const resolution = resolveOpenAIModelRoutes({
       provider: "openai",
       modelId: "gpt-5.5",

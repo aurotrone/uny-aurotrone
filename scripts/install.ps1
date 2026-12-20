@@ -1,6 +1,6 @@
 # Aurotrone Installer for Windows
-# Usage: powershell -c "irm https://aurotrone.eu.cc/install.ps1 | iex"
-#        powershell -c "& ([scriptblock]::Create((irm https://aurotrone.eu.cc/install.ps1))) -Tag beta -NoOnboard -DryRun"
+# Usage: powershell -c "irm https://aurotrone.ai/install.ps1 | iex"
+#        powershell -c "& ([scriptblock]::Create((irm https://aurotrone.ai/install.ps1))) -Tag beta -NoOnboard -DryRun"
 
 [CmdletBinding(PositionalBinding = $false)]
 param(
@@ -29,7 +29,7 @@ if ($Help) {
     @"
 Usage:
   powershell -File install.ps1 [options]
-  & ([scriptblock]::Create((irm https://aurotrone.eu.cc/install.ps1))) [options]
+  & ([scriptblock]::Create((irm https://aurotrone.ai/install.ps1))) [options]
 
 Options:
   -InstallMethod npm|git  Install method (default: npm)
@@ -43,8 +43,8 @@ Options:
   -NodeVersion <version>  Exact private Node.js version for -NodeOnly
   -Help                   Show this help
 
-Support: https://community.aurotrone.eu.cc/
-FAQ: https://docs.aurotrone.eu.cc/help/faq
+Support: https://community.aurotrone.ai/
+FAQ: https://docs.aurotrone.ai/help/faq
 "@ | Write-Output
     return
 }
@@ -130,7 +130,7 @@ function Complete-Install {
         return
     }
 
-    Write-Host "Support: https://community.aurotrone.eu.cc/"
+    Write-Host "Support: https://community.aurotrone.ai/"
     if ($PSCommandPath) {
         exit $script:InstallExitCode
     }
@@ -1948,7 +1948,7 @@ function Install-Aurotrone {
                 Write-Host "  https://git-scm.com/download/win" -ForegroundColor Cyan
             } else {
                 Write-Host "Re-run with verbose output to see the full error:" -ForegroundColor Yellow
-                Write-Host '  powershell -c "irm https://aurotrone.eu.cc/install.ps1 | iex"' -ForegroundColor Cyan
+                Write-Host '  powershell -c "irm https://aurotrone.ai/install.ps1 | iex"' -ForegroundColor Cyan
             }
             Write-NpmInstallFailureDetails -Output $npmOutput -CacheRoots $npmDebugLogRoots
             return $false
@@ -2313,7 +2313,7 @@ function Install-AurotroneFromGit {
     }
 
     Write-Host "[OK] Aurotrone wrapper installed to $cmdPath" -ForegroundColor Green
-    Write-Host "[i] Manual builds need the checkout-pinned pnpm launcher; installer bootstrap is temporary: https://docs.aurotrone.eu.cc/install/installer#source-build-toolchain" -ForegroundColor Gray
+    Write-Host "[i] Manual builds need the checkout-pinned pnpm launcher; installer bootstrap is temporary: https://docs.aurotrone.ai/install/installer#source-build-toolchain" -ForegroundColor Gray
     return $true
 }
 

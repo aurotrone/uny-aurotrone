@@ -13,8 +13,8 @@ import {
   recordLegacyMigrationReceipt,
   resolveLegacyMigrationSourceKey,
 } from "../../infra/state-migrations.receipts.js";
-import type { DB } from "../../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import { resolveChannelIngressStateEnv } from "./ingress-queue-client.js";
 
 export type ChannelIngressLegacyEntry = {
@@ -112,7 +112,7 @@ export function importLegacyChannelIngressEntries(params: {
         }
         return key;
       });
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db }) => {
           params.assertCurrent();
           for (const key of keys) {
@@ -127,7 +127,7 @@ export function importLegacyChannelIngressEntries(params: {
   if (!prepared.length) {
     return result;
   }
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       params.assertCurrent();
       const now = Date.now();

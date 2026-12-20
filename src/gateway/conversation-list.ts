@@ -11,7 +11,7 @@ import {
   prepareConversationRegistryScope,
   type ConversationRecord,
 } from "../config/sessions/conversation-registry.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { resolveOutboundChannelPlugin } from "../infra/outbound/channel-resolution.js";
 import { resolveOutboundSessionRoute } from "../infra/outbound/outbound-session.js";
@@ -25,8 +25,8 @@ import {
 const log = createSubsystemLogger("gateway/conversations");
 
 export async function runGatewayConversationList(params: {
-  config: OConfig;
-  readCurrentConfig?: () => OConfig;
+  config: AurotroneConfig;
+  readCurrentConfig?: () => AurotroneConfig;
   agentId: string;
   channel?: string;
   query?: string;

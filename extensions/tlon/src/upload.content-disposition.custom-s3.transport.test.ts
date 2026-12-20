@@ -1,13 +1,13 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { readRemoteMediaBuffer } from "o/plugin-sdk/media-runtime";
+import { readRemoteMediaBuffer } from "aurotrone/plugin-sdk/media-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { authenticate } from "./urbit/auth.js";
 import { scryUrbitPath } from "./urbit/channel-ops.js";
 
 // mock-isolation: Loopback downloads need an allowlisted origin; keep the real downloader.
-vi.mock("o/plugin-sdk/media-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/media-runtime")>();
+vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/media-runtime")>();
   return {
     ...actual,
     readRemoteMediaBuffer: vi.fn((opts: Parameters<typeof actual.readRemoteMediaBuffer>[0]) => {

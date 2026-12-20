@@ -12,9 +12,9 @@ import {
 } from "../../scripts/run-oxlint-shards.mts";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
-const workflowPath = ".github/workflows/o-npm-release.yml";
+const workflowPath = ".github/workflows/aurotrone-npm-release.yml";
 const publisherRef = "refs/tags/release-publish/bbbbbbbbbbbb-123";
-const preflightWorkflowPath = ".github/workflows/o-npm-preflight.yml";
+const preflightWorkflowPath = ".github/workflows/aurotrone-npm-preflight.yml";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 type Step = {
@@ -56,8 +56,8 @@ const workflow = (path = workflowPath) => parse(readFileSync(path, "utf8")) as W
 
 const release = workflow();
 const preflight = workflow(preflightWorkflowPath);
-const publishJob = release.jobs?.publish_o_npm;
-const sourceStep = (name: string) => step(preflight.jobs?.check_o_npm_stage, name);
+const publishJob = release.jobs?.publish_aurotrone_npm;
+const sourceStep = (name: string) => step(preflight.jobs?.check_aurotrone_npm_stage, name);
 const publishingStep = (name: string) => step(publishJob, name);
 
 function step(job: Job | undefined, name: string): Step {
@@ -72,7 +72,7 @@ function expectText(source: string | undefined, included: string[], excluded: st
 const inputRef = (name: string) => `\${{ inputs.${name} }}`;
 
 function runPluginCompatibilityGate(options: { hasScript: boolean; relationship: string }) {
-  const root = tempDirs.make("o-npm-plugin-compat-");
+  const root = tempDirs.make("aurotrone-npm-plugin-compat-");
   const binDir = join(root, "bin");
   const invocationPath = join(root, "pnpm-invocation.txt");
   const apiPath = join(root, "gh-invocation.txt");
@@ -92,7 +92,7 @@ function runPluginCompatibilityGate(options: { hasScript: boolean; relationship:
     encoding: "utf8",
     env: {
       ...process.env,
-      GITHUB_REPOSITORY: "o/o",
+      GITHUB_REPOSITORY: "aurotrone/aurotrone",
       PATH: `${binDir}:${process.env.PATH ?? ""}`,
       RELATIONSHIP: options.relationship,
     },
@@ -110,7 +110,7 @@ it.each([
   { GITHUB_REF: "refs/heads/tideauro/alpha/2026-09-25-1200Z" },
 ])("rejects retired alpha at npm publication and preflight boundaries: %j", (overrides) => {
   for (const [path, job, name] of [
-    [workflowPath, "publish_o_npm", "Validate tag input format"],
+    [workflowPath, "publish_aurotrone_npm", "Validate tag input format"],
     [preflightWorkflowPath, "validate_npm_request", "Validate release ref input format"],
   ] as const) {
     const env = {
@@ -202,7 +202,7 @@ it("routes source history through the trusted ancestry owner", () => {
     "pnpm plugins:boundary-report:ci",
   ]);
   expectText(metadata, ["--unshallow origin", '"+refs/tags/v*:refs/tags/v*"']);
-  const sourceSteps = preflight.jobs?.check_o_npm_stage?.steps ?? [];
+  const sourceSteps = preflight.jobs?.check_aurotrone_npm_stage?.steps ?? [];
   expect(sourceSteps.indexOf(trustedCheckout)).toBeLessThan(sourceSteps.indexOf(sourceAncestry));
   const prefetch = sourceStep("Prefetch historical sources for extended-stable guards");
   expect(prefetch.if).toBe(
@@ -253,7 +253,7 @@ it("binds intentional Plugin SDK release changes to the reported digest", () => 
   const trustedToolingCheckout = step(qualification, "Checkout trusted Plugin SDK API tooling");
   const publishProvenanceRun = expectDefined(publishProvenance.run, "tarball provenance script");
   const mismatch = "Prepared Plugin SDK API evidence does not match its immutable artifact";
-  const registryRead = 'npm view "o@${RELEASE_NPM_DIST_TAG}" version';
+  const registryRead = 'npm view "aurotrone@${RELEASE_NPM_DIST_TAG}" version';
   expect(preflightDiff.env?.PLUGIN_SDK_API_ACKNOWLEDGEMENT).toBeUndefined();
   expect(publishProvenance.env?.PLUGIN_SDK_API_ACKNOWLEDGEMENT).toBe(
     inputRef("plugin_sdk_api_acknowledgement"),
@@ -312,7 +312,7 @@ it("threads an explicit, default-off extended-stable bypass through every policy
 
   const policySteps = [
     sourceStep("Validate npm release request"),
-    step(preflight.jobs?.prepare_o_npm, "Validate npm release request"),
+    step(preflight.jobs?.prepare_aurotrone_npm, "Validate npm release request"),
     step(release.jobs?.validate_publish_request, "Validate npm release request"),
     publishingStep("Recheck npm release request"),
     publishingStep("Publish"),
@@ -365,7 +365,7 @@ it.each<[string, string, AdmissionOptions, number]>([
         encoding: "utf8",
         env: {
           PATH: process.env.PATH,
-          GITHUB_REPOSITORY: "o/o",
+          GITHUB_REPOSITORY: "aurotrone/aurotrone",
           RELEASE_TAG: tag ?? "v2026.8.34",
           RELEASE_NPM_DIST_TAG: npmDistTag ?? "extended-stable",
           RELEASE_CANDIDATE_BRANCH: candidate ?? "extended-stable/2026.8.33",
@@ -414,7 +414,7 @@ it("requires and authenticates the plugin npm run before an extended-stable core
       "${{ inputs.release_candidate_branch != '' && startsWith(github.ref, 'refs/tags/release-publish/') && github.workflow_sha || '' }}",
   });
   expect(verify.run).toContain(
-    "node trusted-workflow/scripts/o-npm-extended-stable-release.mjs verify-run",
+    "node trusted-workflow/scripts/aurotrone-npm-extended-stable-release.mjs verify-run",
   );
 });
 
@@ -700,7 +700,7 @@ it.each([
   "seals source evidence only after successful workers and an exact clean harness: %s/%s",
   (outcome, harness, accepted) => {
     const root = tempDirs.make("npm-source-reducer-");
-    const seal = step(preflight.jobs?.check_o_npm, "Seal source-check evidence");
+    const seal = step(preflight.jobs?.check_aurotrone_npm, "Seal source-check evidence");
     const run = spawnSync(
       "bash",
       [
@@ -742,8 +742,8 @@ it.each([
 );
 
 it("keeps one aggregate receipt producer and requires every isolated worker", () => {
-  const workers = preflight.jobs?.check_o_npm_stage;
-  const aggregate = preflight.jobs?.check_o_npm;
+  const workers = preflight.jobs?.check_aurotrone_npm_stage;
+  const aggregate = preflight.jobs?.check_aurotrone_npm;
   expect(workers?.strategy).toEqual({
     "fail-fast": false,
     "max-parallel": 5,
@@ -760,7 +760,7 @@ it("keeps one aggregate receipt producer and requires every isolated worker", ()
   });
   for (const job of [
     workers,
-    preflight.jobs?.prepare_o_npm,
+    preflight.jobs?.prepare_aurotrone_npm,
     preflight.jobs?.check_sdk_npm,
     preflight.jobs?.check_dependencies_npm,
     preflight.jobs?.check_contents_npm,
@@ -775,7 +775,7 @@ it("keeps one aggregate receipt producer and requires every isolated worker", ()
     "${{ matrix.stage == 'guards' }}",
   );
   expect(aggregate?.name).toBe("Check npm release source");
-  expect(aggregate?.needs).toEqual(["validate_npm_request", "check_o_npm_stage"]);
+  expect(aggregate?.needs).toEqual(["validate_npm_request", "check_aurotrone_npm_stage"]);
   expect(aggregate?.if).toContain("always() && !cancelled()");
   expect(aggregate?.outputs).toEqual({
     source_check_json: "${{ steps.source_evidence.outputs.bundle_json }}",

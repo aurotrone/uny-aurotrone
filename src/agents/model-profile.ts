@@ -23,7 +23,7 @@ import type {
   ToolDefaultsProjection,
 } from "./model-profile.types.js";
 
-const PROFILE_OWNER_NAMESPACE = "o.ai";
+const PROFILE_OWNER_NAMESPACE = "aurotrone.ai";
 
 const toolSearchDefaultsSchema = z.strictObject({
   enabled: z.boolean(),
@@ -122,7 +122,7 @@ function resolveExplicitProfile(
 }
 
 /** Validate owner settings once and enforce requirements on the selected profile. */
-export function prepareOModelProfiles(
+export function prepareAurotroneModelProfiles(
   registry: unknown,
   options: {
     fallbackProfileId: string;
@@ -244,19 +244,19 @@ export function prepareOModelProfiles(
     });
   }
 
-  function resolveOModelProfile<Task extends AgentProfileV2Task>(
+  function resolveAurotroneModelProfile<Task extends AgentProfileV2Task>(
     context: NonChatOrMixedContext<Task>,
     selection?: ProfileSelection,
   ): PreparedTaskModelProfile<Task>;
-  function resolveOModelProfile(
+  function resolveAurotroneModelProfile(
     context: ModelProfileContext<"chat"> & { runtime: "embedded" },
     selection?: ProfileSelection,
   ): EmbeddedModelProfile;
-  function resolveOModelProfile(
+  function resolveAurotroneModelProfile(
     context: ModelProfileContext<"chat">,
     selection?: ProfileSelection,
   ): PreparedModelProfile;
-  function resolveOModelProfile(context: ModelProfileContext, selection?: ProfileSelection) {
+  function resolveAurotroneModelProfile(context: ModelProfileContext, selection?: ProfileSelection) {
     try {
       return resolveTask(context, selection);
     } catch (cause) {
@@ -266,5 +266,5 @@ export function prepareOModelProfiles(
     }
   }
 
-  return resolveOModelProfile;
+  return resolveAurotroneModelProfile;
 }

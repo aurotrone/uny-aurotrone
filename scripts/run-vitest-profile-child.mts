@@ -92,7 +92,7 @@ async function main() {
       const setup = fileURLToPath(new URL("./lib/vitest-profiler.mts", import.meta.url));
       profilingConfig.test = {
         globalSetup: [setup],
-        provide: { oVitestProfileDir: outputDir },
+        provide: { aurotroneVitestProfileDir: outputDir },
       };
     }
     const normalizedFilters = filter.map((file) => normalizePath(file.replaceAll("\\", "/")));

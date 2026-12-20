@@ -224,14 +224,14 @@ Defaults for Talk mode (macOS/iOS/Android and the browser Control UI).
 - `ELEVENLABS_API_KEY` fallback applies only when no Talk API key is configured.
 - `providers.*.voiceAliases` lets Talk directives use friendly names.
 - `providers.mlx.modelId` selects the Hugging Face repo used by the macOS local MLX helper. If omitted, macOS uses `mlx-community/Soprano-80M-bf16`.
-- macOS MLX playback runs through the bundled `o-mlx-tts` helper when present, or an executable on `PATH`; `AUROTRONE_MLX_TTS_BIN` overrides the helper path for development.
-- `consultThinkingLevel` controls the thinking level for the full Aurotrone agent run behind Control UI Talk realtime `o_agent_consult` calls. Leave unset to preserve normal session/model behavior.
+- macOS MLX playback runs through the bundled `aurotrone-mlx-tts` helper when present, or an executable on `PATH`; `AUROTRONE_MLX_TTS_BIN` overrides the helper path for development.
+- `consultThinkingLevel` controls the thinking level for the full Aurotrone agent run behind Control UI Talk realtime `aurotrone_agent_consult` calls. Leave unset to preserve normal session/model behavior.
 - `consultFastMode` sets a one-shot fast-mode override for Control UI Talk realtime consults without changing the session's normal fast-mode setting.
 - `speechLocale` sets the BCP 47 locale id used by Android, iOS, and macOS Talk speech recognition and by the iOS system-voice fallback. Android also uses its language component to guide realtime input transcription. Leave unset to use the device default.
 - `silenceTimeoutMs` controls how long Talk mode waits after user silence before it sends the transcript. Unset keeps the platform default pause window (`700 ms on macOS and Android, 900 ms on iOS`).
-- `realtime.instructions` appends provider-facing system instructions to Aurotrone's built-in realtime prompt, so voice style can be configured without losing default `o_agent_consult` guidance.
+- `realtime.instructions` appends provider-facing system instructions to Aurotrone's built-in realtime prompt, so voice style can be configured without losing default `aurotrone_agent_consult` guidance.
 - `realtime.vadThreshold` sets the provider voice-activity threshold from `0` (most sensitive) to `1` (least sensitive). Unset keeps the provider default.
 - `realtime.silenceDurationMs` sets the positive whole-number silence window before the provider commits a realtime user turn. Unset keeps the provider default.
 - `realtime.prefixPaddingMs` sets the non-negative whole-number amount of audio retained before detected speech begins. Unset keeps the provider default.
 - `realtime.reasoningEffort` sets the provider-specific reasoning level for realtime sessions. Unset keeps the provider default.
-- `realtime.consultRouting`: `"provider-direct"` (default) preserves direct provider replies when the realtime provider produces a final user transcript without `o_agent_consult`. `"force-agent-consult"` routes the finalized request through Aurotrone instead.
+- `realtime.consultRouting`: `"provider-direct"` (default) preserves direct provider replies when the realtime provider produces a final user transcript without `aurotrone_agent_consult`. `"force-agent-consult"` routes the finalized request through Aurotrone instead.

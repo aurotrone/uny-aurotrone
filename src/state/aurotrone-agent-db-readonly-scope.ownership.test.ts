@@ -6,23 +6,23 @@ import {
 } from "../config/sessions/session-transcript-worker-scopes.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import {
-  createOTestState as createState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState as createState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { withArtifactPreservingStateReads } from "./artifact-preserving-state-reads.js";
-import { closeOAgentDatabaseByPathAsync as closeAgentDbAsync } from "./o-agent-db-lifecycle.js";
-import { OAgentDatabaseReadOnlyScope as ReadScope } from "./o-agent-db-readonly-scope.js";
+import { closeAurotroneAgentDatabaseByPathAsync as closeAgentDbAsync } from "./aurotrone-agent-db-lifecycle.js";
+import { AurotroneAgentDatabaseReadOnlyScope as ReadScope } from "./aurotrone-agent-db-readonly-scope.js";
 import {
-  retainOAgentDatabaseReadOnly,
-  withOAgentDatabaseReadOnly as readAgentDb,
-} from "./o-agent-db-readonly.js";
+  retainAurotroneAgentDatabaseReadOnly,
+  withAurotroneAgentDatabaseReadOnly as readAgentDb,
+} from "./aurotrone-agent-db-readonly.js";
 import {
-  openOAgentDatabase as openAgentDb,
-  runOAgentWriteTransaction,
-} from "./o-agent-db.js";
-import { resolveOAgentSqlitePath } from "./o-agent-db.paths.js";
+  openAurotroneAgentDatabase as openAgentDb,
+  runAurotroneAgentWriteTransaction,
+} from "./aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "./aurotrone-agent-db.paths.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 const scopes: ReadScope[] = [];
 
 beforeEach(async () => {
@@ -109,7 +109,7 @@ it("keeps explicit scope ownership while the co-located writer holds an open tra
   const scope = newScope();
   const assertSourceCurrent = vi.fn();
 
-  runOAgentWriteTransaction((database) => {
+  runAurotroneAgentWriteTransaction((database) => {
     writeSessionEntry(database, sessionKey, { sessionId: "uncommitted", updatedAt: 2 });
     scope.run({ agentId: writer.agentId, path: writer.path, assertSourceCurrent }, () => {
       const duringTx = readAgentDb(
@@ -151,7 +151,7 @@ it("retains through the matching explicit read scope instead of pinning the open
 
   let retainedConnection: EngineConnection | undefined;
   scope.run({ agentId: writer.agentId, path: writer.path, assertSourceCurrent }, () => {
-    const retained = retainOAgentDatabaseReadOnly(options);
+    const retained = retainAurotroneAgentDatabaseReadOnly(options);
     expect(retained.found).toBe(true);
     if (!retained.found) {
       throw new Error("Expected retained reader");
@@ -170,7 +170,7 @@ it("retains through the matching explicit read scope instead of pinning the open
   expect(retainedConnection?.isOpen).toBe(false);
   expect(writer.db.isOpen).toBe(true);
 
-  const unscoped = retainOAgentDatabaseReadOnly(options);
+  const unscoped = retainAurotroneAgentDatabaseReadOnly(options);
   expect(unscoped.found).toBe(true);
   if (!unscoped.found) {
     throw new Error("Expected unscoped retained reader");
@@ -204,7 +204,7 @@ it.each(["read", "retain"] as const)(
           if (kind === "read") {
             readAgentDb(callback, options);
           } else {
-            retainOAgentDatabaseReadOnly(options);
+            retainAurotroneAgentDatabaseReadOnly(options);
           }
         },
       ),
@@ -260,18 +260,18 @@ it("preserves allowExtension and artifact-preserving fresh-reader semantics insi
 
 it("shares the active read scope AsyncLocalStorage across separate module evaluations", async () => {
   const options = { agentId: "main", env: state.env };
-  const pathname = resolveOAgentSqlitePath(options);
+  const pathname = resolveAurotroneAgentSqlitePath(options);
   openAgentDb(options);
   await closeAgentDbAsync(pathname);
 
-  const firstScopeModule = await import("./o-agent-db-readonly-scope.js");
-  const scope = new firstScopeModule.OAgentDatabaseReadOnlyScope();
+  const firstScopeModule = await import("./aurotrone-agent-db-readonly-scope.js");
+  const scope = new firstScopeModule.AurotroneAgentDatabaseReadOnlyScope();
   const assertSourceCurrent = vi.fn();
   try {
     vi.resetModules();
-    const secondReadonlyModule = await import("./o-agent-db-readonly.js");
+    const secondReadonlyModule = await import("./aurotrone-agent-db-readonly.js");
     scope.run({ agentId: "main", path: pathname, assertSourceCurrent }, () => {
-      const result = secondReadonlyModule.withOAgentDatabaseReadOnly(
+      const result = secondReadonlyModule.withAurotroneAgentDatabaseReadOnly(
         ({ db }) => db.isOpen,
         options,
       );

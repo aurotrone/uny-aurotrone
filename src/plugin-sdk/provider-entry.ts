@@ -29,9 +29,9 @@ import type {
 import { createLazyRuntimeMethod, createLazyRuntimeModule } from "./lazy-runtime.js";
 import { definePluginEntry } from "./plugin-entry.js";
 import type {
-  OPluginApi,
-  OPluginConfigSchema,
-  OPluginDefinition,
+  AurotronePluginApi,
+  AurotronePluginConfigSchema,
+  AurotronePluginDefinition,
 } from "./plugin-entry.js";
 import type { OpenAICompatibleModelDiscoveryOptions } from "./provider-catalog-live-runtime.js";
 
@@ -140,16 +140,16 @@ export type SingleProviderPluginOptions = {
   description: string;
   manifest?: SingleProviderPluginManifest;
   /**
-   * @deprecated Declare exclusive plugin kind in `o.plugin.json` via
+   * @deprecated Declare exclusive plugin kind in `aurotrone.plugin.json` via
    * manifest `kind`. Runtime-entry `kind` remains only as a compatibility
    * fallback for older plugins.
    */
-  kind?: OPluginDefinition["kind"];
-  configSchema?: OPluginConfigSchema | (() => OPluginConfigSchema);
+  kind?: AurotronePluginDefinition["kind"];
+  configSchema?: AurotronePluginConfigSchema | (() => AurotronePluginConfigSchema);
   provider?:
     | SingleProviderPluginDefinition
-    | ((api: OPluginApi) => SingleProviderPluginDefinition);
-  register?: (api: OPluginApi) => void;
+    | ((api: AurotronePluginApi) => SingleProviderPluginDefinition);
+  register?: (api: AurotronePluginApi) => void;
 };
 
 function resolveManifestProviderAuth(params: {

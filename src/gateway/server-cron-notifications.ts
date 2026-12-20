@@ -8,7 +8,7 @@ import { enqueueSessionEventForHost } from "../auto-reply/reply/session-event-ha
 import type { CliDeps } from "../cli/deps.types.js";
 import { resolveControlUiAutomationRunUrl } from "../config/control-ui-link-base.js";
 import { getRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveCronJobEffectiveAgentId } from "../cron/agent-id.js";
 import { redactCronCommandSummaryForExternalDelivery } from "../cron/command-output-summary.js";
 import { commitCronConversationResult } from "../cron/conversation-result.js";
@@ -64,7 +64,7 @@ type CronLogger = {
 
 type CronAgentResolver = (requested?: string | null) => {
   agentId: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 };
 
 type CronFailureAlertParams = Parameters<
@@ -83,7 +83,7 @@ type GatewayCronFailureRepairDeps = {
 };
 
 export function createGatewayCronFailureRepair(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   resolveGatewayContext: GatewayContextResolver | undefined,
 ): GatewayCronFailureRepairDeps {
   return {
@@ -232,7 +232,7 @@ function resolveCronCompletionWebhook(delivery: CronJob["delivery"]): string | u
 function appendCronFailureAlertDetails(
   message: string,
   runAtMs: number | undefined,
-  config: OConfig,
+  config: AurotroneConfig,
 ): string {
   let text = message;
   if (typeof runAtMs === "number" && Number.isFinite(runAtMs)) {

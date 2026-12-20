@@ -6,8 +6,8 @@ import "./tooltip.ts";
 
 export function SidebarCollapseToggle(props: { onToggle?: () => void }) {
   return (
-    <o-sidebar-collapse-toggle style={{ display: "contents" }}>
-      <o-tooltip>
+    <aurotrone-sidebar-collapse-toggle style={{ display: "contents" }}>
+      <aurotrone-tooltip>
         <span slot="content">
           <ShortcutHint label={t("nav.collapse")} combo={KEYBOARD_SHORTCUT_COMBOS.toggleSidebar} />
         </span>
@@ -20,7 +20,7 @@ export function SidebarCollapseToggle(props: { onToggle?: () => void }) {
         >
           <Icon name="sidebarPanel" />
         </button>
-      </o-tooltip>
-    </o-sidebar-collapse-toggle>
+      </aurotrone-tooltip>
+    </aurotrone-sidebar-collapse-toggle>
   );
 }

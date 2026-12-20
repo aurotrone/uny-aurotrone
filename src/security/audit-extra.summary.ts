@@ -12,7 +12,7 @@ import { parseModelRef } from "../agents/model-selection-normalize.js";
 import { resolveSandboxConfigForAgent } from "../agents/sandbox/config.js";
 import type { SandboxToolPolicy } from "../agents/sandbox/types.js";
 import { isToolAllowedByPolicies } from "../agents/tool-policy-match.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { AgentToolsConfig } from "../config/types.tools.js";
 import { resolveInternalHookSelection } from "../hooks/configured.js";
 import {
@@ -32,7 +32,7 @@ import type { SecurityAuditFinding } from "./audit.types.js";
 const SMALL_MODEL_PARAM_B_MAX = 300;
 
 function summarizeGroupPolicy(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   openInboundPolicies: ReturnType<typeof listConfiguredOpenInboundPolicyPaths>,
 ): {
   open: number;
@@ -67,7 +67,7 @@ function extractAgentIdFromSource(source: string): string | null {
 }
 
 function resolveToolPolicies(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentTools?: AgentToolsConfig;
   sandboxMode?: "off" | "non-main" | "all";
   agentId?: string | null;
@@ -93,7 +93,7 @@ function resolveToolPolicies(params: {
   });
 }
 
-function isWebSearchEnabled(cfg: OConfig, env: NodeJS.ProcessEnv): boolean {
+function isWebSearchEnabled(cfg: AurotroneConfig, env: NodeJS.ProcessEnv): boolean {
   const enabled = cfg.tools?.web?.search?.enabled;
   if (enabled === false) {
     return false;
@@ -104,7 +104,7 @@ function isWebSearchEnabled(cfg: OConfig, env: NodeJS.ProcessEnv): boolean {
   return hasConfiguredWebSearchCredential({ config: cfg, env });
 }
 
-function isBrowserEnabled(cfg: OConfig): boolean {
+function isBrowserEnabled(cfg: AurotroneConfig): boolean {
   if (cfg.browser?.enabled === false) {
     return false;
   }
@@ -118,7 +118,7 @@ function isBrowserEnabled(cfg: OConfig): boolean {
 }
 
 export async function collectAttackSurfaceSummaryFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   openInboundPolicies = listConfiguredOpenInboundPolicyPaths(cfg),
 ): Promise<SecurityAuditFinding[]> {
   const group = summarizeGroupPolicy(cfg, openInboundPolicies);
@@ -140,7 +140,7 @@ export async function collectAttackSurfaceSummaryFindings(
     `\n` +
     `browser control: ${browserEnabled ? "enabled" : "disabled"}` +
     `\n` +
-    "trust model: personal assistant (one trusted operator boundary), not hostile multi-tenant on one shared gateway. For mutually untrusted users or organizations, run separate Gateways with separate credentials, ideally under separate OS users or hosts: https://docs.o.ai/gateway/security/trust-model";
+    "trust model: personal assistant (one trusted operator boundary), not hostile multi-tenant on one shared gateway. For mutually untrusted users or organizations, run separate Gateways with separate credentials, ideally under separate OS users or hosts: https://docs.aurotrone.ai/gateway/security/trust-model";
 
   const findings: SecurityAuditFinding[] = [
     {
@@ -169,7 +169,7 @@ export async function collectAttackSurfaceSummaryFindings(
 }
 
 export function collectCrossAgentSessionAccessFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   openInboundPolicies = listConfiguredOpenInboundPolicyPaths(cfg),
 ): SecurityAuditFinding[] {
   const agentIds = listAgentIds(cfg);
@@ -247,13 +247,13 @@ export function collectCrossAgentSessionAccessFindings(
         [...reachers, ...nonReachers, "Incognito sessions remain hidden."].join("\n") +
         trustDetail,
       remediation:
-        'Set tools.sessions.visibility to "agent", "tree", or "self"; use agents.entries.<id>.tools.agentToAgent.send for explicit send-only destinations when needed. Restrict tools.agentToAgent.allow to the intended requester and target ids, or set tools.agentToAgent.enabled: false. See https://docs.o.ai/gateway/config-tools#tools-agenttoagent and https://docs.o.ai/gateway/security#scope-one-trust-boundary-per-gateway.',
+        'Set tools.sessions.visibility to "agent", "tree", or "self"; use agents.entries.<id>.tools.agentToAgent.send for explicit send-only destinations when needed. Restrict tools.agentToAgent.allow to the intended requester and target ids, or set tools.agentToAgent.enabled: false. See https://docs.aurotrone.ai/gateway/config-tools#tools-agenttoagent and https://docs.aurotrone.ai/gateway/security#scope-one-trust-boundary-per-gateway.',
     },
   ];
 }
 
 export function collectSmallModelRiskFindings(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 }): SecurityAuditFinding[] {
   const findings: SecurityAuditFinding[] = [];

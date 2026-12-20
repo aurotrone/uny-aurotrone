@@ -1,7 +1,7 @@
 import Foundation
-import OIPC
-import OKit
-import ONativeState
+import AurotroneIPC
+import AurotroneKit
+import AurotroneNativeState
 
 enum RootCommandAction: Equatable {
     case usage
@@ -14,7 +14,7 @@ enum RootCommandAction: Equatable {
 }
 
 @main
-struct OMacCLI {
+struct AurotroneMacCLI {
     static func main() async {
         let args = Array(CommandLine.arguments.dropFirst())
         let context: MacCLIContext
@@ -46,7 +46,7 @@ struct OMacCLI {
         case let .wizard(commandArgs):
             await runWizardCommand(commandArgs, configURL: context.configURL)
         case let .unknown(exitCode):
-            fputs("o-mac: unknown command\n", stderr)
+            fputs("aurotrone-mac: unknown command\n", stderr)
             printUsage()
             exit(exitCode)
         }
@@ -110,32 +110,32 @@ func resolveRootCommandAction(_ args: [String]) -> RootCommandAction {
 
 private func printUsage() {
     print("""
-    o-mac
+    aurotrone-mac
 
     Usage:
-      o-mac status [--json] [--profile <name>] [--no-launch]
-      o-mac primary show|set|clear [options]
-      o-mac gateway list|add|remove|reconnect [options]
-        Run o-mac primary --help for app control options.
-      o-mac connect [--url <ws://host:port>] [--token <token>] [--password <password>]
+      aurotrone-mac status [--json] [--profile <name>] [--no-launch]
+      aurotrone-mac primary show|set|clear [options]
+      aurotrone-mac gateway list|add|remove|reconnect [options]
+        Run aurotrone-mac primary --help for app control options.
+      aurotrone-mac connect [--url <ws://host:port>] [--token <token>] [--password <password>]
                            [--mode <local|remote>] [--timeout <ms>] [--probe] [--json]
                            [--client-id <id>] [--client-mode <mode>] [--display-name <name>]
                            [--role <role>] [--scopes <a,b,c>]
-      o-mac configure-remote --ssh-target <user@host[:port]> [--local-port <port>]
+      aurotrone-mac configure-remote --ssh-target <user@host[:port]> [--local-port <port>]
                           [--remote-port <port>] [--token <token>] [--password <password>]
                           [--identity <path>] [--ssh-host-key-policy <strict|openssh>]
                           [--project-root <path>] [--cli-path <path>] [--json]
-      o-mac discover [--timeout <ms>] [--json] [--include-local]
-      o-mac wizard [--url <ws://host:port>] [--token <token>] [--password <password>]
+      aurotrone-mac discover [--timeout <ms>] [--json] [--include-local]
+      aurotrone-mac wizard [--url <ws://host:port>] [--token <token>] [--password <password>]
                           [--mode <local|remote>] [--workspace <path>] [--json]
 
     All commands accept --profile <name>; overrides AUROTRONE_PROFILE (default: default).
 
     Examples:
-      o-mac connect
-      o-mac configure-remote --ssh-target user@gateway.local --remote-port 18789
-      o-mac connect --url ws://127.0.0.1:18789 --json
-      o-mac discover --timeout 3000 --json
-      o-mac wizard --mode local
+      aurotrone-mac connect
+      aurotrone-mac configure-remote --ssh-target user@gateway.local --remote-port 18789
+      aurotrone-mac connect --url ws://127.0.0.1:18789 --json
+      aurotrone-mac discover --timeout 3000 --json
+      aurotrone-mac wizard --mode local
     """)
 }

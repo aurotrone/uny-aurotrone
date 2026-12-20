@@ -24,7 +24,7 @@ import {
   shouldPreferExplicitConfigApiKeyAuth,
 } from "../../agents/model-auth.js";
 import { resolveProviderIdForAuth } from "../../agents/provider-auth-aliases.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { hasConfiguredSecretInput } from "../../config/types.secrets.js";
 import { resolveUsageProviderId } from "../../infra/provider-usage.shared.js";
 import type { UsageProviderId } from "../../infra/provider-usage.types.js";
@@ -44,7 +44,7 @@ const authStatusFacts = new WeakMap<
     string,
     {
       profiles: AuthProfileStore["profiles"];
-      config: OConfig;
+      config: AurotroneConfig;
       metadata: PreparedGatewayModelCatalogSnapshot["metadataSnapshot"];
       agentDir: string;
       workspaceDir: string;

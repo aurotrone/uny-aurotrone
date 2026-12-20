@@ -12,17 +12,17 @@ import {
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { holdNextReply } from "../../state/github-publication.worker.test-support.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { executeOStateWorker } from "../../state/o-state-worker-store.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { executeAurotroneStateWorker } from "../../state/aurotrone-state-worker-store.js";
 import * as preferences from "../../state/user-preferences.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { linkEmail, mergeProfiles, setAvatar } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareGatewayRecipientProfile } from "../expected-profile.js";
 import {
   createCoreGatewayMethodDescriptors,
@@ -50,7 +50,7 @@ async function withPreferenceState(
   run: (prepareProfiles: () => Promise<void>) => Promise<void>,
   runtime = false,
 ) {
-  const state = await createOTestState({ layout: "state-only", prefix: "users-prefs-" });
+  const state = await createAurotroneTestState({ layout: "state-only", prefix: "users-prefs-" });
   let releaseProfiles: (() => void) | undefined;
   try {
     if (runtime) {
@@ -137,7 +137,7 @@ async function invokePreferenceMethod(
 }
 
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 test("users.prefs reads merged-profile accents while an unrelated writer reply is pending", async ({
@@ -151,9 +151,9 @@ test("users.prefs reads merged-profile accents while an unrelated writer reply i
       other: "excluded",
     });
     mergeProfiles(source, target);
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     const recordUnrelatedProvenance = () =>
-      executeOStateWorker(context, {
+      executeAurotroneStateWorker(context, {
         type: "agentProvenance.record",
         input: {
           agentId: "preference-reader-test",
@@ -461,7 +461,7 @@ test("users.prefs dispatch saves guest choices only to the authenticated durable
       return respond.mock.calls[0];
     };
     const key = "new-session.v1:main";
-    const choice = { folder: "/projects/o" };
+    const choice = { folder: "/projects/aurotrone" };
     const updated = { folder: "/focused-fix" };
     const success = [true, { status: "ok" }, undefined];
     using prepare = vi.spyOn(requireNodeSqlite().DatabaseSync.prototype, "prepare");
@@ -571,7 +571,7 @@ test("users.prefs.set notifies only the current merged profile without main-thre
     };
 
     const reads = trackSqliteStatementExecutions(
-      requireNativeSqliteDatabase(openOStateDatabase().db),
+      requireNativeSqliteDatabase(openAurotroneStateDatabase().db),
       ["profiles"],
       (sql) =>
         /^select\b/i.test(sql) && /\bfrom "user_profiles"(?:\s|$)/i.test(sql) ? "profiles" : null,

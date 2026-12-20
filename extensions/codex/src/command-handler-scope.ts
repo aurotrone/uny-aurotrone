@@ -1,9 +1,9 @@
 import { isDeepStrictEqual } from "node:util";
-import { resolveAgentDir } from "o/plugin-sdk/agent-runtime";
-import { resolveSessionAgentIdsStrict } from "o/plugin-sdk/agent-scope-runtime";
-import type { PluginCommandContext } from "o/plugin-sdk/plugin-entry";
-import { composeSessionEntryCommitGuards } from "o/plugin-sdk/session-binding-runtime";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
+import { resolveAgentDir } from "aurotrone/plugin-sdk/agent-runtime";
+import { resolveSessionAgentIdsStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { PluginCommandContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { composeSessionEntryCommitGuards } from "aurotrone/plugin-sdk/session-binding-runtime";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
 import { resolveCodexAppServerAuthProfileIdForAgent } from "./app-server/auth-profile.js";
 import { resolveCodexBindingAppServerConnection } from "./app-server/binding-connection.js";
 import type { CodexPluginConfig } from "./app-server/config-contracts.js";

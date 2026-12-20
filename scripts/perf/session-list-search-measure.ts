@@ -13,7 +13,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import type { SessionsListParams } from "../../packages/gateway-protocol/src/index.js";
 import type { ModelCatalogEntry } from "../../src/agents/model-catalog.types.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { GatewayClient } from "../../src/gateway/server-methods/types.js";
 import type { SessionListFilterParams } from "../../src/gateway/session-list-filters.js";
 import { createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
@@ -118,7 +118,7 @@ const fixture = values["reuse-fixture"]
       transcriptMiB: 0,
     });
 process.env = { ...fixture.env };
-const cfg: OConfig = JSON.parse(readFileSync(process.env.AUROTRONE_CONFIG_PATH!, "utf8"));
+const cfg: AurotroneConfig = JSON.parse(readFileSync(process.env.AUROTRONE_CONFIG_PATH!, "utf8"));
 assert(cfg.agents?.entries?.main);
 if (!values["reuse-fixture"]) {
   cfg.agents.entries.main.identity = { name: "Synthetic Explorer" };
@@ -147,8 +147,8 @@ const [
   presentations,
 ] = await Promise.all([
   import("../../src/config/runtime-snapshot.js"),
-  import("../../src/state/o-agent-db.js"),
-  import("../../src/state/o-state-db.js"),
+  import("../../src/state/aurotrone-agent-db.js"),
+  import("../../src/state/aurotrone-state-db.js"),
   import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
   import("../../src/agents/subagents/registry/subagent-registry-memory.js"),
   import("../../src/agents/subagents/registry/subagent-registry-persistence.js"),
@@ -252,7 +252,7 @@ const viewers: GatewayClient[] = [0, 1, 2].map((index) => {
     connect: {
       minProtocol: 1,
       maxProtocol: 1,
-      client: { id: "o-control-ui", version: "bench", platform: "bench", mode: "webchat" },
+      client: { id: "aurotrone-control-ui", version: "bench", platform: "bench", mode: "webchat" },
       role: "operator",
       scopes: ["operator.read", "operator.write", ...(index === 2 ? ["operator.admin"] : [])],
     },
@@ -278,10 +278,10 @@ const allocationBytes = (node: HeapProfiler.SamplingHeapProfileNode): number =>
 
 try {
   if (!values["reuse-fixture"]) {
-    const database = agentDb.openOAgentDatabase({ agentId: "main" });
+    const database = agentDb.openAurotroneAgentDatabase({ agentId: "main" });
     const entries = Object.entries(entryStore.readSessionEntryStore(database));
     for (let offset = 0; offset < entries.length; offset += 100) {
-      agentDb.runOAgentWriteTransaction(
+      agentDb.runAurotroneAgentWriteTransaction(
         (owner) => {
           for (const [index, [key, previous]] of entries.slice(offset, offset + 100).entries()) {
             const ordinal = offset + index;
@@ -328,7 +328,7 @@ try {
     }
     if (values["runtime-workload"]) {
       for (const agentId of Object.keys(cfg.agents.entries).filter((id) => id !== "main")) {
-        agentDb.runOAgentWriteTransaction(
+        agentDb.runAurotroneAgentWriteTransaction(
           (owner) => {
             for (let ordinal = 0; ordinal < 512; ordinal++) {
               const id = `synthetic-lane-${ordinal}`;
@@ -782,6 +782,6 @@ try {
   }
   memory.subagentRuns.clear();
   config.clearRuntimeConfigSnapshot();
-  await agentDb.closeOAgentDatabasesAsync();
-  await stateDb.closeOStateDatabaseAsync();
+  await agentDb.closeAurotroneAgentDatabasesAsync();
+  await stateDb.closeAurotroneStateDatabaseAsync();
 }

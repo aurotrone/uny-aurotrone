@@ -1,6 +1,6 @@
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { AnyAgentTool } from "o/plugin-sdk/memory-core-host-runtime-core";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { AnyAgentTool } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   resolveMemoryToolContext,
   type MemoryToolContract,

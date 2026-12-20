@@ -1,23 +1,23 @@
 import type {
   EmbeddedRunAttemptParamsV2,
   resolveSandboxContext,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { runWithCronCreatorAuthorityCapabilityResolver } from "o/plugin-sdk/codex-mcp-projection";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { runWithCronCreatorAuthorityCapabilityResolver } from "aurotrone/plugin-sdk/codex-mcp-projection";
 import { isCodexPairedNodeRemoteExecPlacementSandbox } from "./config.js";
 
-type OCodingToolsOptions = NonNullable<
+type AurotroneCodingToolsOptions = NonNullable<
   Parameters<
-    (typeof import("o/plugin-sdk/agent-harness"))["createOCodingToolsAsync"]
+    (typeof import("aurotrone/plugin-sdk/agent-harness"))["createAurotroneCodingToolsAsync"]
   >[0]
 >;
-type OSandboxContext = Awaited<ReturnType<typeof resolveSandboxContext>>;
+type AurotroneSandboxContext = Awaited<ReturnType<typeof resolveSandboxContext>>;
 
 export function createCodexHostToolSurface(
   params: Pick<
     EmbeddedRunAttemptParamsV2,
     "hostCapabilities" | "cronCreatorAuthorityCapability" | "runId"
   >,
-  options: OCodingToolsOptions,
+  options: AurotroneCodingToolsOptions,
   bindingOptions: Readonly<{ cwd: string; nativeLocalExecution?: true }>,
   resolveCronCreatorToolAuthority?: Parameters<
     typeof runWithCronCreatorAuthorityCapabilityResolver
@@ -41,10 +41,10 @@ export function createCodexHostToolSurface(
 }
 
 export function resolveCodexToolConstructionPlan(
-  sandbox: OSandboxContext | undefined,
+  sandbox: AurotroneSandboxContext | undefined,
   nativeToolSurfaceEnabled: boolean | undefined,
   requireWorkspaceOnly: boolean | undefined,
-): OCodingToolsOptions["toolConstructionPlan"] {
+): AurotroneCodingToolsOptions["toolConstructionPlan"] {
   const nodeExecution =
     isCodexPairedNodeRemoteExecPlacementSandbox(sandbox) && sandbox?.backendId === "node";
   if (!nodeExecution && !requireWorkspaceOnly) {
@@ -59,7 +59,7 @@ export function resolveCodexToolConstructionPlan(
     includeBaseCodingTools: !nodeExecution,
     includeShellTools: false,
     includeChannelTools: true,
-    includeOTools: true,
+    includeAurotroneTools: true,
     includePluginTools: true,
   };
 }

@@ -54,7 +54,7 @@ suite.define(() => {
           sessionGroups: ["infra", "fixes"],
         });
         await page.goto(suite.server.baseUrl + "new?agent=main");
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         await openSidebarPages(page);
         const workboardEntry = sidebar.locator(".sidebar-pages__entry").filter({
           has: page.locator('[data-sidebar-entry="plugin:workboard/workboard"]'),

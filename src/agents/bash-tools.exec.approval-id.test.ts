@@ -12,7 +12,7 @@ import {
 import { sendMessage } from "../infra/outbound/message.js";
 import type { SpawnInput } from "../process/supervisor/types.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { buildSystemRunPreparePayload } from "../test-utils/system-run-prepare-payload.js";
 import { createExecTool as createExecToolImpl } from "./bash-tools.exec-run.js";
 import { callGatewayTool } from "./tools/gateway.js";
@@ -253,7 +253,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-  tempDir = tempDirs.make("o-exec-approvals-");
+  tempDir = tempDirs.make("aurotrone-exec-approvals-");
   vi.stubEnv("HOME", tempDir);
   vi.stubEnv("USERPROFILE", tempDir);
   vi.stubEnv("AUROTRONE_STATE_DIR", path.join(tempDir, ".aurotrone"));
@@ -265,7 +265,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.clearAllMocks();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 

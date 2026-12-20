@@ -26,7 +26,7 @@ const acceptedHandoffs = new WeakMap<
 >();
 
 const toolTurnHandoffContext = new AsyncContext<ToolTurnHandoffRow>(
-  Symbol.for("o.toolTurnHandoffContext"),
+  Symbol.for("aurotrone.toolTurnHandoffContext"),
 );
 
 export function runWithToolTurnHandoffContext<T>(row: ToolTurnHandoffRow, run: () => T): T {

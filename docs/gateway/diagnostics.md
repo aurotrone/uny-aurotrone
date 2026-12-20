@@ -23,7 +23,7 @@ aurotrone gateway diagnostics export
 Prints the written zip path. Choose an output path:
 
 ```bash
-aurotrone gateway diagnostics export --output o-diagnostics.zip
+aurotrone gateway diagnostics export --output aurotrone-diagnostics.zip
 ```
 
 For automation:
@@ -91,14 +91,14 @@ export keeps only that a message was omitted plus its byte count.
 
 ```bash
 aurotrone gateway diagnostics export \
-  --output o-diagnostics.zip \
+  --output aurotrone-diagnostics.zip \
   --log-lines 5000 \
   --log-bytes 1000000
 ```
 
 | Flag                    | Default                                                                       | Description                                        |
 | ----------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------- |
-| `--output <path>`       | `$AUROTRONE_STATE_DIR/logs/support/o-diagnostics-<timestamp>-<pid>.zip` | Write to a specific zip path (or directory).       |
+| `--output <path>`       | `$AUROTRONE_STATE_DIR/logs/support/aurotrone-diagnostics-<timestamp>-<pid>.zip` | Write to a specific zip path (or directory).       |
 | `--log-lines <count>`   | `5000`                                                                        | Maximum sanitized log lines to include.            |
 | `--log-bytes <bytes>`   | `1000000`                                                                     | Maximum log bytes to inspect.                      |
 | `--url <url>`           | -                                                                             | Gateway WebSocket URL for status/health snapshots. |
@@ -153,13 +153,13 @@ Child-process spawn samples use bounded owner labels (`agent.exec`,
 `transport` label (`broker`, `native.no-broker`, `native.ipc`,
 `native.independent`, `native.descriptor`, `native.inherit`, or `native.stdio`)
 and `thread` (`main` or `worker`). Arguments, script text, and paths never become
-labels. The Prometheus `o_child_process_spawn_total` counter carries the
+labels. The Prometheus `aurotrone_child_process_spawn_total` counter carries the
 same labels.
 
 Gateway RPC diagnostics keep exact core and registered plugin method names;
 unregistered names fold into `other` (dedicated worker ingress uses `unknown`).
 See [Prometheus metrics](/gateway/prometheus) for timing semantics and the
-`o_prometheus_series_dropped_total` series cap.
+`aurotrone_prometheus_series_dropped_total` series cap.
 
 The diagnostic heartbeat debug log includes `nextWakeAtMs`, the earliest pending
 scheduler wake as a Unix timestamp in milliseconds (or `none`).
@@ -181,8 +181,8 @@ scheduler wake as a Unix timestamp in milliseconds (or `none`).
   `exec:spawn-prepare`, and `terminal-upload:cleanup`. Labels contain only
   code-owned operation names. Other
   delays appear as unattributed event-loop delay warnings. With the Prometheus
-  plugin, `o_gateway_main_thread_stall_seconds` records stall durations by
-  `task` and `o_gateway_main_thread_stalls_dropped_total` counts stalls over
+  plugin, `aurotrone_gateway_main_thread_stall_seconds` records stall durations by
+  `task` and `aurotrone_gateway_main_thread_stalls_dropped_total` counts stalls over
   the limit of eight per sampling window.
 - `diagnostic.phase.completed` events report startup phases with wall-clock and
   whole-process CPU timing. `cpuCoreRatio` is in core equivalents and can exceed
@@ -347,53 +347,53 @@ The [Prometheus exporter](/gateway/prometheus) owns the definitions for these
 metrics. Labels contain only known protocol names, never payload content or
 session, user, or connection identifiers.
 
-- `o_gateway_ws_events_total{event}`, `o_gateway_ws_event_bytes_total{event}`,
-  `o_gateway_ws_event_wire_bytes_total{event}`, and
-  `o_gateway_ws_event_frame_bytes{event,le}`: accepted outbound event
+- `aurotrone_gateway_ws_events_total{event}`, `aurotrone_gateway_ws_event_bytes_total{event}`,
+  `aurotrone_gateway_ws_event_wire_bytes_total{event}`, and
+  `aurotrone_gateway_ws_event_frame_bytes{event,le}`: accepted outbound event
   frames, pre-codec bytes, post-codec bytes, and frame-size buckets.
-- `o_gateway_ws_operator_connections`: current authenticated operator sockets.
-- `o_gateway_ws_presence_frames_total{mode}` and
-  `o_gateway_ws_presence_bytes_total{mode}`: presence traffic by `delta`,
+- `aurotrone_gateway_ws_operator_connections`: current authenticated operator sockets.
+- `aurotrone_gateway_ws_presence_frames_total{mode}` and
+  `aurotrone_gateway_ws_presence_bytes_total{mode}`: presence traffic by `delta`,
   `reset`, or `legacy`.
-- `o_gateway_ws_session_event_frames_total{event,reason,delivery}` and
-  `o_gateway_ws_session_event_bytes_total{event,reason,delivery}`:
+- `aurotrone_gateway_ws_session_event_frames_total{event,reason,delivery}` and
+  `aurotrone_gateway_ws_session_event_bytes_total{event,reason,delivery}`:
   `sessions.changed` and `session.message` traffic. `delivery="subscribed"` means
   the recipient holds an exact `sessions.messages.subscribe` subscription;
   otherwise `roster`.
 
-OpenTelemetry exports the same metrics as `o.gateway.ws.*`.
+OpenTelemetry exports the same metrics as `aurotrone.gateway.ws.*`.
 
 ## RPC response size and heap changes
 
 See [Prometheus metrics](/gateway/prometheus) for buckets and label rules.
 
-- `o_gateway_rpc_response_bytes`: encoded JSON response frame size. Slow-response journal lines include `bytes=` for the same frame.
+- `aurotrone_gateway_rpc_response_bytes`: encoded JSON response frame size. Slow-response journal lines include `bytes=` for the same frame.
 - `sessions.list` journal lines and `slow session list` records add `source`, `rowMode` (`compact` or `full`), `limit`, `offset`, and `filterKind`. Fast responses of at least 200 KiB are also journaled.
-- `o_sessions_list_requests_total`, `o_sessions_list_response_bytes_total`, `o_sessions_list_baseline_retirements_total{cause}`, and `o_sessions_list_base_misses_total{reason}`: `sessions.list` request, conditional-reply, and baseline-cache attribution.
-- `o_chat_history_requests_total` and `o_chat_history_response_bytes_total`: successful `chat.history` responses by `client_kind`, `source`, `shape`, `limit_bucket`, and `outcome` (`delta`, `reset`, or `page`).
-- `o_gateway_rpc_handler_heap_delta_bytes` and `o_gateway_rpc_handler_heap_delta_exclusive_total{method}`: signed main-thread heap change around handlers that ran with no other RPC handler active. Overlapping handlers produce no sample. Samples can be negative, so use bucket counts or quantiles, not `rate()` on `_sum`, and do not sum across methods.
+- `aurotrone_sessions_list_requests_total`, `aurotrone_sessions_list_response_bytes_total`, `aurotrone_sessions_list_baseline_retirements_total{cause}`, and `aurotrone_sessions_list_base_misses_total{reason}`: `sessions.list` request, conditional-reply, and baseline-cache attribution.
+- `aurotrone_chat_history_requests_total` and `aurotrone_chat_history_response_bytes_total`: successful `chat.history` responses by `client_kind`, `source`, `shape`, `limit_bucket`, and `outcome` (`delta`, `reset`, or `page`).
+- `aurotrone_gateway_rpc_handler_heap_delta_bytes` and `aurotrone_gateway_rpc_handler_heap_delta_exclusive_total{method}`: signed main-thread heap change around handlers that ran with no other RPC handler active. Overlapping handlers produce no sample. Samples can be negative, so use bucket counts or quantiles, not `rate()` on `_sum`, and do not sum across methods.
 
 Session projection and session-event retention gauges have no labels and return
 to zero when the last owner closes:
 
-- `o_session_projection_rows_retained_entries` and
-  `o_session_projection_owners`: resident session-row projection entries
+- `aurotrone_session_projection_rows_retained_entries` and
+  `aurotrone_session_projection_owners`: resident session-row projection entries
   and live projection owners.
-- `o_session_projection_rows_retained_bytes`: estimated plain data
+- `aurotrone_session_projection_rows_retained_bytes`: estimated plain data
   reachable from those rows, refreshed at most every five minutes.
-  `o_session_projection_rows_estimate_truncated` counts owners whose
+  `aurotrone_session_projection_rows_estimate_truncated` counts owners whose
   estimate hit its budget; a nonzero value means the byte estimate is partial.
   Use heap snapshots to attribute references hidden in closures.
-- `o_session_event_rows_retained_entries` and
-  `o_session_event_rows_retained_bytes`: field-hash vectors retained by
+- `aurotrone_session_event_rows_retained_entries` and
+  `aurotrone_session_event_rows_retained_bytes`: field-hash vectors retained by
   session-event connections.
-- `o_session_event_rows_reset_total{cause}`: retired wire baselines, with
+- `aurotrone_session_event_rows_reset_total{cause}`: retired wire baselines, with
   `cause` `close`, `delivery-lost`, `generation`, `evicted`, or `projection`.
 
-OpenTelemetry replaces the `o_` prefix with `o.`, for example
-`o.session_event_rows_retained_entries`,
-`o.session_event_rows_retained_bytes`, and
-`o.session_event_rows_reset` (same `cause` label). The diagnostic
+OpenTelemetry replaces the `aurotrone_` prefix with `aurotrone.`, for example
+`aurotrone.session_event_rows_retained_entries`,
+`aurotrone.session_event_rows_retained_bytes`, and
+`aurotrone.session_event_rows_reset` (same `cause` label). The diagnostic
 event `sessions.projection.retention` carries only aggregate numeric fields.
 
 ## Runtime capabilities
@@ -630,7 +630,7 @@ both collection flags, `heapUsedBefore`, `heapUsedAfter`, `rssBefore`, `rssAfter
 `truncated`. `profile` contains the sanitized V8-format sampling tree and samples;
 sum a node's descendants for inclusive bytes. Bun reports its heap in `old_space`.
 On Node, the [Prometheus exporter](/gateway/prometheus) also exposes
-`o_heap_space_bytes{space="<space_name>",stat="used|size|available|physical"}`
+`aurotrone_heap_space_bytes{space="<space_name>",stat="used|size|available|physical"}`
 from the 30-second memory heartbeat.
 
 The inline result is capped at 1 MiB. When the tree exceeds it, `truncated` is

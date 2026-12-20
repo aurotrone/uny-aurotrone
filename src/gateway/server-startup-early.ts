@@ -1,7 +1,7 @@
 import { setSessionMcpRuntimeScheduler } from "../agents/agent-bundle-mcp-manager-api.js";
 import { isNixMode } from "../config/paths.js";
 import type { GatewayTailscaleMode } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayActiveWorkInspectors } from "../infra/gateway-active-work.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
@@ -21,7 +21,7 @@ export async function startGatewayEarlyRuntime(params: {
   minimalTestGateway: boolean;
   isClosing: () => boolean;
   updateCanary?: boolean;
-  cfgAtStart: OConfig;
+  cfgAtStart: AurotroneConfig;
   port: number;
   gatewayTls: { enabled: boolean; fingerprintSha256?: string };
   gatewayDirectReachable: boolean;
@@ -49,7 +49,7 @@ export async function startGatewayEarlyRuntime(params: {
     | "isNixMode"
     | "runDeliveryQueueMediaGc"
   >;
-  getRuntimeConfig: () => OConfig;
+  getRuntimeConfig: () => AurotroneConfig;
   startupTrace?: GatewayStartupTrace;
 }) {
   await setSessionMcpRuntimeScheduler(params.scheduler);

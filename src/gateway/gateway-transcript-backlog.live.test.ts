@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import type { EventFrame } from "../../packages/gateway-protocol/src/schema/frames.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { isLiveTestEnabled } from "../agents/live-test-helpers.js";
-import type { OConfig } from "../config/config.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/config.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import type { GatewayClient } from "./client.js";
 import {
@@ -23,7 +23,7 @@ describeLive("transcript presentation backlog through a real Gateway", () => {
   }) => {
     const port = await getFreePort();
     const token = randomUUID();
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "transcript-backlog",
       applyEnv: true,
       env: {
@@ -40,7 +40,7 @@ describeLive("transcript presentation backlog through a real Gateway", () => {
     });
     const model = process.env.AUROTRONE_LIVE_GATEWAY_MODELS?.trim() || "openai/gpt-5.4";
     const key = "agent:probe:backlog";
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       gateway: {
         mode: "local",
         port,

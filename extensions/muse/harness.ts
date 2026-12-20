@@ -5,7 +5,7 @@ import {
   createAgentHarnessAttemptLifecycle,
   emitAgentHarnessAttemptEvent,
   resolveAgentHarnessHistoryLimits,
-} from "o/plugin-sdk/agent-harness-attempt-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
 import {
   AgentHarnessPreflightError,
   agentHarnessAttemptTerminal,
@@ -18,28 +18,28 @@ import {
   type AgentHarnessAttemptResult,
   type AgentHarnessV2,
   type AgentMessage,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { createNativeSessionCommitFinalizer } from "o/plugin-sdk/agent-harness-session-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createNativeSessionCommitFinalizer } from "aurotrone/plugin-sdk/agent-harness-session-runtime";
 import {
   resolveAgentConfig,
   resolveSessionAgentIdsStrict,
-} from "o/plugin-sdk/agent-scope-runtime";
-import { SessionManager } from "o/plugin-sdk/agent-sessions";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+} from "aurotrone/plugin-sdk/agent-scope-runtime";
+import { SessionManager } from "aurotrone/plugin-sdk/agent-sessions";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   loadExecApprovalsReadOnlyAsync,
   resolveExecApprovalsFromFile,
-} from "o/plugin-sdk/exec-approvals-runtime";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
-import type { PluginLogger } from "o/plugin-sdk/plugin-entry";
-import type { PluginStateKeyedStore } from "o/plugin-sdk/plugin-state-runtime";
-import { resolveApiKeyForProvider } from "o/plugin-sdk/provider-auth-runtime";
+} from "aurotrone/plugin-sdk/exec-approvals-runtime";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import type { PluginLogger } from "aurotrone/plugin-sdk/plugin-entry";
+import type { PluginStateKeyedStore } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
 import {
   appendSessionTranscriptMessagesByIdentity,
   publishSessionTranscriptUpdateByIdentity,
-} from "o/plugin-sdk/session-transcript-runtime";
-import { truncateWithMarker } from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { truncateWithMarker } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import { consumeTurn } from "./src/events.js";
 import { MusePool, openMuseSession } from "./src/runtime.js";
 import { museTurnUsage } from "./src/usage.js";
@@ -480,7 +480,7 @@ export function createMuseAgentHarness(options: MuseHarnessOptions): AgentHarnes
               finalKey = idempotencyKey;
             }
             return {
-              message: { ...message, idempotencyKey, __o: { runId: params.runId } },
+              message: { ...message, idempotencyKey, __aurotrone: { runId: params.runId } },
               idempotencyLookup: "scan" as const,
             };
           });

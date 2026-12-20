@@ -4,10 +4,10 @@ import {
   type DatabasePathIdentity,
 } from "../../infra/sqlite-worker-identity.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
-import type { OAgentDatabaseOptions } from "../../state/o-agent-db-contract.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import type { AgentDatabaseGenerationClaim } from "../../state/o-agent-execution-admission-contract.js";
-import type { AgentDatabaseExecutionScope } from "../../state/o-agent-execution-contract.js";
+import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import type { AgentDatabaseGenerationClaim } from "../../state/aurotrone-agent-execution-admission-contract.js";
+import type { AgentDatabaseExecutionScope } from "../../state/aurotrone-agent-execution-contract.js";
 import { decodeSessionTranscriptWorkerReadError } from "./session-history-worker-errors.js";
 import type { SessionStoreReadCustody } from "./session-store-read-candidates.js";
 import type { SessionTranscriptExecutionReadResult } from "./session-transcript-execution-read.types.js";
@@ -36,7 +36,7 @@ type LockedTranscriptReads = {
 };
 
 const lockedTranscriptReads = resolveGlobalSingleton(
-  Symbol.for("o.lockedSessionTranscriptReads"),
+  Symbol.for("aurotrone.lockedSessionTranscriptReads"),
   () => new AsyncLocalStorage<LockedTranscriptReads>(),
 );
 
@@ -60,14 +60,14 @@ function findLockedTranscriptReads(identity: DatabasePathIdentity) {
 }
 
 export function runLockedSessionTranscriptRead<T>(
-  options: OAgentDatabaseOptions,
+  options: AurotroneAgentDatabaseOptions,
   read: () => Promise<T>,
   signal?: AbortSignal,
 ): Promise<T> | undefined {
   if (!lockedTranscriptReads.getStore()) {
     return undefined;
   }
-  const pathname = resolveOAgentSqlitePath(options);
+  const pathname = resolveAurotroneAgentSqlitePath(options);
   const identity = readDatabasePathIdentitySync(pathname);
   const locked = findLockedTranscriptReads(identity);
   if (!locked) {

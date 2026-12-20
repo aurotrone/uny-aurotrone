@@ -39,7 +39,7 @@ function readGitCommitInChild(cwd: string, env: NodeJS.ProcessEnv = process.env,
 }
 
 it("reads HEAD from the selected cwd and returns null when Git cannot resolve it", () => {
-  const root = tempDirs.make("o-build-identity-");
+  const root = tempDirs.make("aurotrone-build-identity-");
   const repo = join(root, "repo");
   const outsideRepo = join(root, "outside");
   mkdirSync(repo);
@@ -47,7 +47,7 @@ it("reads HEAD from the selected cwd and returns null when Git cannot resolve it
   const git = (...args: string[]) => execFileSync("git", args, { cwd: repo, encoding: "utf8" });
   git("init", "-q");
   git("config", "user.name", "Aurotrone Tests");
-  git("config", "user.email", "o-tests@example.invalid");
+  git("config", "user.email", "aurotrone-tests@example.invalid");
   git("commit", "--allow-empty", "-qm", "fixture");
   const expected = git("rev-parse", "HEAD").trim();
 

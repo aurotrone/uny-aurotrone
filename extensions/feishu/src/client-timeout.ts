@@ -1,7 +1,7 @@
 import {
   asPositiveFiniteNumber,
   parseStrictPositiveInteger,
-} from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
 import type { FeishuConfig } from "./types.js";
 
 export const FEISHU_HTTP_TIMEOUT_MS = 30_000;

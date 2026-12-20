@@ -13,5 +13,5 @@ connect from the Aurotrone mobile app's Gateway settings.
 Use `/pair pending` to review outstanding requests and `/pair cleanup` to
 invalidate unused codes when finished.
 
-See the [pairing guide](https://docs.o.ai/channels/pairing) for connection
+See the [pairing guide](https://docs.aurotrone.ai/channels/pairing) for connection
 requirements and approval behavior.

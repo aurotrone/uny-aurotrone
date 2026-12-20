@@ -1,6 +1,6 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.voice.TalkChime
+import ai.aurotrone.app.voice.TalkChime
 import android.content.Context
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,7 +23,7 @@ class SecurePrefsTest {
   @Test
   fun talkChimesDefaultOnWithoutWritingAndPersistIndependently() {
     val context = RuntimeEnvironment.getApplication()
-    val plain = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plain = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     val original = testPrefs(context)
     for (cue in TalkChime.entries) {
       assertTrue(original.talkChimeEnabled(cue).value)
@@ -40,7 +40,7 @@ class SecurePrefsTest {
   @Test
   fun textSizeDefaultsTo100AndEveryWebStopSurvivesReconstruction() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     plainPrefs.edit().clear().commit()
     val prefs = testPrefs(context)
     assertEquals(100, prefs.appearanceTextScale.value.percent)
@@ -55,7 +55,7 @@ class SecurePrefsTest {
   @Test
   fun invalidTextSizeFallsBackTo100WithoutChangingExistingAppearance() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     plainPrefs
       .edit()
       .clear()
@@ -92,7 +92,7 @@ class SecurePrefsTest {
   @Test
   fun loadLocationMode_enforcesFlavorAvailabilityForAlwaysValue() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     plainPrefs
       .edit()
       .clear()
@@ -110,7 +110,7 @@ class SecurePrefsTest {
   @Test
   fun voiceMicEnabled_ignoresOldTalkEnabledKey() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     plainPrefs
       .edit()
       .clear()
@@ -126,7 +126,7 @@ class SecurePrefsTest {
   @Test
   fun setVoiceMicEnabled_persistsNewKeyOnly() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     plainPrefs
       .edit()
       .clear()
@@ -144,7 +144,7 @@ class SecurePrefsTest {
   @Test
   fun voiceWakeSettingsDefaultAndPersist() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     plainPrefs.edit().clear().commit()
     val prefs = testPrefs(context)
 
@@ -163,7 +163,7 @@ class SecurePrefsTest {
   fun sidebarPageOrderIsSanitizedReactiveAndPersisted() {
     val context = RuntimeEnvironment.getApplication()
     context
-      .getSharedPreferences("o.node", Context.MODE_PRIVATE)
+      .getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
       .edit()
       .clear()
       .commit()
@@ -189,7 +189,7 @@ class SecurePrefsTest {
   fun sidebarVisiblePagesDefaultToMainPagesAndPersistAValidatedSubset() {
     val context = RuntimeEnvironment.getApplication()
     context
-      .getSharedPreferences("o.node", Context.MODE_PRIVATE)
+      .getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
       .edit()
       .clear()
       .commit()
@@ -208,7 +208,7 @@ class SecurePrefsTest {
   @Test
   fun legacySidebarPreferencesDropSettingsAndPreserveOtherPinsAndOrder() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     for (
     (storedPins, expectedPins) in
     listOf(
@@ -234,7 +234,7 @@ class SecurePrefsTest {
   @Test
   fun cameraAndAudioInputPreferencesDefaultAndPersist() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     plainPrefs.edit().clear().commit()
     val prefs = testPrefs(context)
 
@@ -257,7 +257,7 @@ class SecurePrefsTest {
   @Test
   fun installedAppsSharing_defaultsOffAndPersistsDisclosureConsent() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     plainPrefs.edit().clear().commit()
     val prefs = testPrefs(context)
 
@@ -274,7 +274,7 @@ class SecurePrefsTest {
   @Test
   fun accessibilityControl_defaultsOffAndPersistsOptIn() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     plainPrefs.edit().clear().commit()
     val prefs = testPrefs(context)
 
@@ -290,7 +290,7 @@ class SecurePrefsTest {
   @Test
   fun installedAppsSharing_legacyOptInWithoutDisclosureRequiresReconsent() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     plainPrefs
       .edit()
       .clear()
@@ -307,7 +307,7 @@ class SecurePrefsTest {
   @Test
   fun installedAppsSharing_staleDisclosureVersionRequiresReconsent() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     plainPrefs
       .edit()
       .clear()
@@ -325,7 +325,7 @@ class SecurePrefsTest {
   @Test
   fun installedAppsSharing_futureDisclosureVersionRequiresReconsent() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     plainPrefs
       .edit()
       .clear()
@@ -343,7 +343,7 @@ class SecurePrefsTest {
   @Test
   fun installedAppsSharing_disablingRevokesConsent() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     plainPrefs.edit().clear().commit()
     val prefs = testPrefs(context)
 
@@ -358,7 +358,7 @@ class SecurePrefsTest {
   @Test
   fun cameraSharing_defaultsOffAndPersistsOptIn() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     plainPrefs.edit().clear().commit()
     val prefs = testPrefs(context)
 
@@ -374,7 +374,7 @@ class SecurePrefsTest {
   @Test
   fun cameraSharing_migratesExistingInstallsToPreviousDefault() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     plainPrefs
       .edit()
       .clear()
@@ -389,7 +389,7 @@ class SecurePrefsTest {
   @Test
   fun appearanceThemeMode_defaultsDarkForExistingInstalls() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     plainPrefs.edit().clear().commit()
     val prefs = testPrefs(context)
 
@@ -400,7 +400,7 @@ class SecurePrefsTest {
   @Test
   fun setAppearanceThemeMode_persistsSelectedMode() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     plainPrefs.edit().clear().commit()
     val securePrefs = context.getSharedPreferences("secure-prefs-test-${UUID.randomUUID()}", Context.MODE_PRIVATE)
     val prefs = SecurePrefs(context, securePrefs)
@@ -415,7 +415,7 @@ class SecurePrefsTest {
   @Test
   fun appearanceThemeFamilyAndAccentPersistAndCanResetToThemeDefault() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     plainPrefs.edit().clear().commit()
     val securePrefs = context.getSharedPreferences("secure-prefs-test-${UUID.randomUUID()}", Context.MODE_PRIVATE)
     val prefs = SecurePrefs(context, securePrefs)
@@ -440,7 +440,7 @@ class SecurePrefsTest {
   fun completedPendingAppearanceWriteRestoresOnlyTheMatchingValue() {
     val context = RuntimeEnvironment.getApplication()
     context
-      .getSharedPreferences("o.node", Context.MODE_PRIVATE)
+      .getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
       .edit()
       .clear()
       .commit()
@@ -479,7 +479,7 @@ class SecurePrefsTest {
   fun pendingAppearanceSyncIsolatedByGatewayAndProfile() {
     val context = RuntimeEnvironment.getApplication()
     context
-      .getSharedPreferences("o.node", Context.MODE_PRIVATE)
+      .getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
       .edit()
       .clear()
       .commit()
@@ -515,7 +515,7 @@ class SecurePrefsTest {
   fun pendingAppearanceWritesKeepTheLatestValueAfterRestart() {
     val context = RuntimeEnvironment.getApplication()
     context
-      .getSharedPreferences("o.node", Context.MODE_PRIVATE)
+      .getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
       .edit()
       .clear()
       .commit()
@@ -536,7 +536,7 @@ class SecurePrefsTest {
   @Test
   fun existingThemeModeMigratesToDeviceLocalStateExactlyOnce() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     plainPrefs
       .edit()
       .clear()
@@ -560,7 +560,7 @@ class SecurePrefsTest {
     for ((queuedAccent, localAccent) in listOf(null to 0xFF5A9BEFL, 0xFF14B8A6L to null)) {
       val context = RuntimeEnvironment.getApplication()
       context
-        .getSharedPreferences("o.node", Context.MODE_PRIVATE)
+        .getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
         .edit()
         .clear()
         .commit()
@@ -625,7 +625,7 @@ class SecurePrefsTest {
   fun unboundAppearanceEditsCannotBecomePendingSync() {
     val context = RuntimeEnvironment.getApplication()
     context
-      .getSharedPreferences("o.node", Context.MODE_PRIVATE)
+      .getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
       .edit()
       .clear()
       .commit()
@@ -648,7 +648,7 @@ class SecurePrefsTest {
   @Test
   fun gatewayCredentials_areIndependentAcrossGateways() {
     val context = RuntimeEnvironment.getApplication()
-    val securePrefs = context.getSharedPreferences("o.node.secure.test", Context.MODE_PRIVATE)
+    val securePrefs = context.getSharedPreferences("aurotrone.node.secure.test", Context.MODE_PRIVATE)
     securePrefs.edit().clear().commit()
     val prefs = SecurePrefs(context, securePrefsOverride = securePrefs)
 
@@ -662,7 +662,7 @@ class SecurePrefsTest {
   @Test
   fun clearGatewayCredentials_removesOnlyTargetGateway() {
     val context = RuntimeEnvironment.getApplication()
-    val securePrefs = context.getSharedPreferences("o.node.secure.test.clear", Context.MODE_PRIVATE)
+    val securePrefs = context.getSharedPreferences("aurotrone.node.secure.test.clear", Context.MODE_PRIVATE)
     securePrefs.edit().clear().commit()
     val prefs = SecurePrefs(context, securePrefsOverride = securePrefs)
 
@@ -678,7 +678,7 @@ class SecurePrefsTest {
   @Test
   fun modelFavorites_togglePersistsPinOrder() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     plainPrefs.edit().clear().commit()
     val prefs = SecurePrefs(context)
 
@@ -698,7 +698,7 @@ class SecurePrefsTest {
   @Test
   fun modelRecents_dedupesToFrontAndCapsAtFive() {
     val context = RuntimeEnvironment.getApplication()
-    val plainPrefs = context.getSharedPreferences("o.node", Context.MODE_PRIVATE)
+    val plainPrefs = context.getSharedPreferences("aurotrone.node", Context.MODE_PRIVATE)
     plainPrefs.edit().clear().commit()
     val prefs = SecurePrefs(context)
 
@@ -722,7 +722,7 @@ class SecurePrefsTest {
   @Test
   fun gatewayCustomHeaders_roundTripStaysScopedPerGateway() {
     val context = RuntimeEnvironment.getApplication()
-    val securePrefs = context.getSharedPreferences("o.node.secure.test.headers", Context.MODE_PRIVATE)
+    val securePrefs = context.getSharedPreferences("aurotrone.node.secure.test.headers", Context.MODE_PRIVATE)
     securePrefs.edit().clear().commit()
     val prefs = SecurePrefs(context, securePrefsOverride = securePrefs)
     val stableId = "manual|gw.example.com|443"
@@ -747,7 +747,7 @@ class SecurePrefsTest {
   @Test
   fun gatewayCustomHeaders_dropsReservedAndUnsafeEntries() {
     val context = RuntimeEnvironment.getApplication()
-    val securePrefs = context.getSharedPreferences("o.node.secure.test.headers2", Context.MODE_PRIVATE)
+    val securePrefs = context.getSharedPreferences("aurotrone.node.secure.test.headers2", Context.MODE_PRIVATE)
     securePrefs.edit().clear().commit()
     val prefs = SecurePrefs(context, securePrefsOverride = securePrefs)
     val stableId = "manual|gw.example.com|443"
@@ -770,7 +770,7 @@ class SecurePrefsTest {
   @Test
   fun gatewayCustomHeaders_explicitClearRemovesOnlyCustomHeaderCredentials() {
     val context = RuntimeEnvironment.getApplication()
-    val securePrefs = context.getSharedPreferences("o.node.secure.test.headers3", Context.MODE_PRIVATE)
+    val securePrefs = context.getSharedPreferences("aurotrone.node.secure.test.headers3", Context.MODE_PRIVATE)
     securePrefs.edit().clear().commit()
     val prefs = SecurePrefs(context, securePrefsOverride = securePrefs)
     prefs.saveGatewayCustomHeaders("manual|one.example|443", mapOf("X-One" to "secret-one"))

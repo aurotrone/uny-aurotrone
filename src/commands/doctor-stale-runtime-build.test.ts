@@ -14,7 +14,7 @@ async function makeCheckout(options: {
   head: string;
   immutableBuild?: unknown;
 }): Promise<string> {
-  const root = tempDirs.make("o-stale-build-");
+  const root = tempDirs.make("aurotrone-stale-build-");
   if (options.built) {
     await fs.mkdir(path.join(root, "dist"), { recursive: true });
     await fs.writeFile(
@@ -30,7 +30,7 @@ async function makeCheckout(options: {
 it("does not recommend rebuilding a host-owned payload with checkout metadata", async () => {
   const root = await makeCheckout({ built: BUILT, head: HEAD });
   await fs.writeFile(
-    path.join(root, "o-install-owner.json"),
+    path.join(root, "aurotrone-install-owner.json"),
     MACOS_APP_INSTALL_OWNER_MARKER,
   );
 
@@ -71,7 +71,7 @@ it.each([
     severity: "warning",
     message: expect.stringContaining("without an isolated build account"),
     details: immutableBuild,
-    fixHint: expect.stringContaining("https://docs.o.ai/cli/update"),
+    fixHint: expect.stringContaining("https://docs.aurotrone.ai/cli/update"),
   });
   expect(findings).toEqual(warns ? [warning] : []);
 });

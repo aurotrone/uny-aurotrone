@@ -10,9 +10,9 @@ import { readQaLiveProviderConfig } from "./providers/live-config.js";
 import { createTempDirHarness } from "./temp-dir.test-helper.js";
 
 const fixtureTmpRoot = vi.hoisted(() => process.env.TMPDIR || "/tmp");
-vi.mock("o/plugin-sdk/temp-path", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/temp-path")>()),
-  resolvePreferredOTmpDir: () => fixtureTmpRoot,
+vi.mock("aurotrone/plugin-sdk/temp-path", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/temp-path")>()),
+  resolvePreferredAurotroneTmpDir: () => fixtureTmpRoot,
 }));
 const tempDirs = createTempDirHarness();
 afterEach(() => tempDirs.cleanup());
@@ -48,7 +48,7 @@ describe("qa bundled plugin dir", () => {
   it("stages a scoped mixed-source tree with working SDK, shared chunks, and dependencies", async () => {
     const f = await fixture();
     const selected = ["qa-channel", "memory-core", "runtime-only", "source-only"];
-    const sdkImport = 'import { normalizeAccountId } from "o/plugin-sdk/account-id";';
+    const sdkImport = 'import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";';
     await f.files({
       "package.json": {
         name: "aurotrone",
@@ -57,7 +57,7 @@ describe("qa bundled plugin dir", () => {
       },
       "dist/plugin-sdk/account-id.js": "export const normalizeAccountId = (v) => v.toLowerCase();",
       "dist/extensions/qa-channel/index.js": `${sdkImport}\nimport "../../shared-chunk.js";\nexport const accountId = normalizeAccountId("QA");`,
-      "extensions/qa-channel/o.plugin.json": {
+      "extensions/qa-channel/aurotrone.plugin.json": {
         id: "qa-channel",
         toolMetadata: { qa_read: { replaySafe: true } },
       },
@@ -88,7 +88,7 @@ describe("qa bundled plugin dir", () => {
     expect((await readdir(plugins)).toSorted()).toEqual(
       [...selected, "image-generation-core"].toSorted(),
     );
-    await expect(readFile(plugin("qa-channel/o.plugin.json"), "utf8")).resolves.toContain(
+    await expect(readFile(plugin("qa-channel/aurotrone.plugin.json"), "utf8")).resolves.toContain(
       '"replaySafe":true',
     );
     for (const [file, key, expected] of [
@@ -108,7 +108,7 @@ describe("qa bundled plugin dir", () => {
 
   it("resolves CLI and configured Responses aliases to their shared plugin owner", async () => {
     const f = await fixture();
-    await f.write("dist/extensions/cli-owner/o.plugin.json", {
+    await f.write("dist/extensions/cli-owner/aurotrone.plugin.json", {
       id: "cli-owner",
       cliBackends: ["codex-cli"],
     });

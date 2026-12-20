@@ -10,7 +10,7 @@ import { loadSettings, patchSettings } from "./settings.ts";
 
 const scope = "ws://navigation";
 const pins = "ui.railShortcuts";
-const pendingKey = "o.control.serverPrefs.pending.v1:" + scope + ":profile:a";
+const pendingKey = "aurotrone.control.serverPrefs.pending.v1:" + scope + ":profile:a";
 beforeEach(() => {
   vi.stubGlobal("localStorage", createStorageMock());
   resetServerUiPrefsSync();
@@ -82,13 +82,13 @@ it("flushes a sibling's new pool after the same adopted writer reconnects", asyn
   expect(localStorage.getItem(pendingKey)).toBeNull();
 });
 
-const lastSeenKey = "o.control.serverPrefs.v1:" + scope + ":profile:a";
+const lastSeenKey = "aurotrone.control.serverPrefs.v1:" + scope + ":profile:a";
 
 it("ignores legacy pending, last-seen, and retained navigation without replaying it", async () => {
   const legacyEntries = ["route:usage", "plugin:workboard/workboard", "session:agent:main:legacy"];
   const backend = createProfilePrefsServer({ a: {} });
   const a = backend.connect("a");
-  const retainedKey = "o.control.serverPrefs.retained-local.v1:" + scope + ":profile:a";
+  const retainedKey = "aurotrone.control.serverPrefs.retained-local.v1:" + scope + ":profile:a";
   const legacyPending = {
     sidebarEntries: legacyEntries,
     sidebarEntriesBase: [],

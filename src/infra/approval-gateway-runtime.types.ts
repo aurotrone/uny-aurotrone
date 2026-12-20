@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayNativeApprovalMethod } from "./approval-gateway-runtime-methods.js";
 import type { ApprovalNativeRouteCoordinator } from "./approval-native-route-coordinator.js";
 import type { ApprovalRequest, ApprovalResolved, ChannelApprovalKind } from "./approval-types.js";
@@ -14,7 +14,7 @@ export type GatewayApprovalEventSubscriber = {
 };
 
 export type GatewayNativeApprovalRuntime = {
-  getRuntimeConfig: () => OConfig;
+  getRuntimeConfig: () => AurotroneConfig;
   request: <T = unknown>(
     method: GatewayNativeApprovalMethod,
     params: Record<string, unknown>,

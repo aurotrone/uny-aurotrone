@@ -12,7 +12,7 @@ import {
 import * as builtInProfiles from "../../agents/model-profiles/built-in.js";
 import { prepareOperatorModelPolicy } from "../../agents/operator-model-policy.js";
 import { makeConfiguredModel } from "../../agents/test-helpers/provider-model-fixture.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import { OperatorRefusalError } from "../../gateway/operator-refusal.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
@@ -95,11 +95,11 @@ afterEach(() => {
 
 const sessionKey = "agent:main:telegram:direct:1";
 type SelectionOptions = Partial<Parameters<typeof createModelSelectionState>[0]>;
-type Defaults = NonNullable<NonNullable<OConfig["agents"]>["defaults"]>;
+type Defaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
 function selectionConfig(
   defaults: Defaults,
-  providers?: NonNullable<OConfig["models"]>["providers"],
-): OConfig {
+  providers?: NonNullable<AurotroneConfig["models"]>["providers"],
+): AurotroneConfig {
   return { agents: { defaults }, ...(providers ? { models: { providers } } : {}) };
 }
 
@@ -156,7 +156,7 @@ it.each([undefined, ["synthetic/chat", "synthetic/voice"]])(
 );
 
 function selectSession(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   provider: string,
   model: string,
   entry: SessionEntry,
@@ -370,9 +370,9 @@ describe("catalog and thinking selection", () => {
         [PREPARED_THINKING_POLICY]: policy,
       };
       vi.mocked(loadProviderScopedThinkingCatalog).mockResolvedValue([row]);
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
-          defaults: { modelProfile: "o/zai-glm-5-3", thinkingDefault },
+          defaults: { modelProfile: "aurotrone/zai-glm-5-3", thinkingDefault },
           entries: { main: { modelProfile: agentProfile } },
         },
       };
@@ -394,7 +394,7 @@ describe("catalog and thinking selection", () => {
       vi.mocked(loadProviderScopedThinkingCatalog).mockResolvedValue([row]);
       const pinned = mode === "pinned";
       const state = await createInitialState(
-        pinned ? { agents: { defaults: { modelProfile: "o/base" } } } : {},
+        pinned ? { agents: { defaults: { modelProfile: "aurotrone/base" } } } : {},
         row.provider,
         row.id,
         {

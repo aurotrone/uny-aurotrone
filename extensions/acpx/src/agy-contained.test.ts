@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { prepareAgyContainedLaunch, withAgyThrowawayGeminiDir } from "./agy-contained.js";
 
@@ -53,7 +53,7 @@ describe.skipIf(process.platform === "win32")("prepareAgyContainedLaunch", () =>
       geminiDir: path.join(contained, "gemini"),
     });
     expect(JSON.parse(await fs.readFile(hooks, "utf8"))).toEqual({
-      "o-contained": {
+      "aurotrone-contained": {
         PreToolUse: [
           {
             matcher: "*",
@@ -246,7 +246,7 @@ describe.skipIf(process.platform === "win32")("contained deny hook", () => {
   });
 
   it.each([
-    [{ name: "mcp_o_message" }, "allow"],
+    [{ name: "mcp_aurotrone_message" }, "allow"],
     [
       { name: "call_mcp_tool", args: { ServerName: "aurotrone", ToolName: "read", Arguments: {} } },
       "auto_approve",

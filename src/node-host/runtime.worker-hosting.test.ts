@@ -2,7 +2,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { NODE_WORKER_SUPERVISOR_LAUNCH_COMMAND } from "../infra/node-commands.js";
 import { setLoggerOverride } from "../logging/logger.js";
 import { createDiagnosticLogRecordCapture } from "../logging/test-helpers/diagnostic-log-capture.js";
@@ -25,7 +25,7 @@ const mocks = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock("../infra/path-env.js", () => ({ ensureOCliOnPath: vi.fn() }));
+vi.mock("../infra/path-env.js", () => ({ ensureAurotroneCliOnPath: vi.fn() }));
 vi.mock("./invoke.js", () => ({ handleInvoke: mocks.handleInvoke }));
 vi.mock("./mcp.js", () => ({
   startNodeHostMcpManager: vi.fn(async () => ({
@@ -100,8 +100,8 @@ function configThatRejectsModelAccess(workerRuns: {
   enabled: boolean;
   isolation?: "container";
   containerImage?: string;
-}): OConfig {
-  const config: OConfig = {
+}): AurotroneConfig {
+  const config: AurotroneConfig = {
     nodeHost: { skills: { enabled: false }, workerRuns },
   };
   Object.defineProperty(config, "models", {
@@ -279,7 +279,7 @@ describe("node-host worker manifest", () => {
       options?.onCapacityChanged?.({ total: 3, available: 3 });
     });
     const prepared = await prepareWorkerRuntime("container", {
-      containerImage: "registry.example/o-worker:22",
+      containerImage: "registry.example/aurotrone-worker:22",
     });
 
     expect(prepared.workerHostingEnabled).toBe(true);
@@ -292,7 +292,7 @@ describe("node-host worker manifest", () => {
     expect(createNodeWorkerSupervisor).toHaveBeenCalledWith(
       expect.objectContaining({
         containerEngine: { id: "docker", command: "docker", target: "e".repeat(64) },
-        containerImage: "registry.example/o-worker:22",
+        containerImage: "registry.example/aurotrone-worker:22",
       }),
     );
     expect(mocks.resolveContainerEngine).toHaveBeenCalledOnce();

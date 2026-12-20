@@ -3,8 +3,8 @@ import {
   validateDecisionResultV2,
   type DecisionBatchV2,
   type ProviderDecisionOutcomeV2,
-} from "o/plugin-sdk/decisions";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/decisions";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const text = (value: DecisionBatchV2["questions"][string]["instructions"]): string =>
   value == null ? "" : typeof value === "string" ? value : JSON.stringify(value);

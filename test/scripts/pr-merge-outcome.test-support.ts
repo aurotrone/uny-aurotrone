@@ -58,8 +58,8 @@ export function createMergeOutcomeFixtureHarness() {
   );
   const nodeExecutable = requireNodeTool("node");
   const nodeArgs = resolveNodeCompilerArgs();
-  const outcomeRef = "refs/o/pr-merge-outcomes/123";
-  const lockRef = "refs/o/pr-operation-locks/123";
+  const outcomeRef = "refs/aurotrone/pr-merge-outcomes/123";
+  const lockRef = "refs/aurotrone/pr-operation-locks/123";
   const describePosix = process.platform === "win32" ? describe.skip : describe;
   const unknownProjection = { mergeable: "UNKNOWN", mergeStateStatus: "UNKNOWN" };
   const gitEnv = {
@@ -499,7 +499,7 @@ const restCheckRuns=()=>{
     started_at:"2026-09-20T00:00:00Z",check_suite:{id:10},app:{id:s.restCheckApp,slug:s.restCheckApp===15368?"github-actions":"custom-ci"}};
   if(s.restUnseenSuite==="partial-pending") return [check,{...check,id:2,name:"detect-changes",check_suite:{id:2}}];
   if(!s.restDuplicate) {
-    const checks=[...s.restContexts.filter(name=>name!==s.priorCi.missingCheck).map((name,index)=>({...check,id:index+1,name,check_suite:{id:s.priorCi.artifactBuild&&name==="o/ci-gate"?30:10+index},
+    const checks=[...s.restContexts.filter(name=>name!==s.priorCi.missingCheck).map((name,index)=>({...check,id:index+1,name,check_suite:{id:s.priorCi.artifactBuild&&name==="aurotrone/ci-gate"?30:10+index},
     ...(s.priorCi.enabled?{status:name===s.requiredCheckName&&s.gates==="pending"?"in_progress":"completed",
       conclusion:name===s.restFailedContext?"failure":name!==s.requiredCheckName?"success":s.gates==="pending"?null:s.gates==="pass"?"success":"failure"}:
       {conclusion:name===s.restFailedContext?"failure":check.conclusion})})),
@@ -588,7 +588,7 @@ else if(args[0]==="api"&&args.includes("repos/fixture/repo")) {
   if(!args.includes("--hostname")) fail("missing repository hostname");
   if(s.repoAuthorityUnavailable) fail("repository metadata unavailable");
   if(s.restDispatchChange&&s.restDispatchChange!=="projection") {
-    const retained=spawnSync("git",["show","refs/o/pr-merge-outcomes/123:outcome.json"],{cwd:process.env.FIXTURE_REPO,env:process.env,encoding:"utf8"});
+    const retained=spawnSync("git",["show","refs/aurotrone/pr-merge-outcomes/123:outcome.json"],{cwd:process.env.FIXTURE_REPO,env:process.env,encoding:"utf8"});
     if(retained.status===0) {
       const intent=JSON.parse(retained.stdout);
       if(intent.phase==="intent"&&intent.accepted===false) {
@@ -611,7 +611,7 @@ else if(args[0]==="api"&&args.includes("repos/fixture/repo/rulesets/41")) {
   s.priorCi.rulesetReads++;
   out("HTTP/2.0 200 OK\\n\\n"+JSON.stringify({id:41,source:"fixture/repo",source_type:"Repository",target:"branch",enforcement:"active",
     current_user_can_bypass:s.priorCi.revokeRulesetAfterRead&&s.priorCi.rulesetReads>s.priorCi.revokeRulesetAfterReads?"never":s.priorCi.rulesetBypass,
-    rules:[{type:"required_status_checks",parameters:{required_status_checks:[{context:"o/ci-gate",integration_id:s.restRequiredApp}]}}]}));
+    rules:[{type:"required_status_checks",parameters:{required_status_checks:[{context:"aurotrone/ci-gate",integration_id:s.restRequiredApp}]}}]}));
 }
 else if(args[0]==="api"&&args.some(arg=>arg.startsWith("orgs/fixture/memberships/"))) {
   s.priorCi.membershipReads++;
@@ -626,13 +626,13 @@ else if(args[0]==="api"&&args.some(arg=>arg.startsWith("repos/fixture/repo/actio
     repository:{full_name:s.repo.nameWithOwner},path:".github/workflows/ci.yml",event:"pull_request",head_branch:s.pr.headRefName,
     head_repository:s.priorCi.sourceRepository,status:"completed",conclusion:fault==="primary failed"?"failure":"success",
     pull_requests:[{number:fault==="primary PR"?124:123,head:{sha:s.pr.headRefOid},base:{repo:{id:s.repoAuthority.id}}}]};
-  const jobs=["o/ci-gate","security-fast"].map((name,index)=>({id:701+index,name,run_id:502,head_sha:s.pr.headRefOid,
+  const jobs=["aurotrone/ci-gate","security-fast"].map((name,index)=>({id:701+index,name,run_id:502,head_sha:s.pr.headRefOid,
     status:"completed",conclusion:fault==="primary security"&&index===1?"failure":"success",
     check_run_url:"https://api.github.com/repos/fixture/repo/check-runs/1"}));
   out(args.some(arg=>arg.includes("/jobs?"))?[{total_count:jobs.length,jobs}]:run);
 }
 else if(args[0]==="api"&&args.some(arg=>arg.startsWith("repos/fixture/repo/actions/runs/501"))) {
-  const jobs=s.priorCi.jobs??[{name:"o/ci-gate",status:"completed",conclusion:"success",head_sha:s.priorCi.runHead,run_id:501}];
+  const jobs=s.priorCi.jobs??[{name:"aurotrone/ci-gate",status:"completed",conclusion:"success",head_sha:s.priorCi.runHead,run_id:501}];
   const jobsEndpoint=args.find(arg=>arg.includes("/jobs?"));
   if(jobsEndpoint) {
     const size=Number(new URL("https://api.github.com/"+jobsEndpoint).searchParams.get("per_page")??30);
@@ -707,7 +707,7 @@ else if(args[0]==="api"&&args.includes("repos/fixture/repo/git/ref/heads/main"))
   if(s.restObservation?.main&&!s.restObservation.afterPolicyRead&&s.restMainReads===0&&s.observationReads>0) applyRestObservation();
   s.restMainReads++;
   if(s.restMainAdvance&&s.pr.state==="OPEN") {
-    const retained=spawnSync("git",["show","refs/o/pr-merge-outcomes/123:outcome.json"],{cwd:process.env.FIXTURE_REPO,env:process.env,encoding:"utf8"});
+    const retained=spawnSync("git",["show","refs/aurotrone/pr-merge-outcomes/123:outcome.json"],{cwd:process.env.FIXTURE_REPO,env:process.env,encoding:"utf8"});
     if(retained.status===0) {
       const intent=JSON.parse(retained.stdout);
       if(intent.phase==="intent"&&intent.accepted===false) {
@@ -760,8 +760,8 @@ else if(args[0]==="api"&&args.includes("repos/fixture/repo/branches/main/protect
 }
 else if(args[0]==="api"&&args.some(arg=>arg.startsWith("repos/fixture/repo/rules/branches/main?"))) {
   out(s.restPolicy==="missing"?[null]:[[
-    {type:"required_status_checks",...(s.priorCi.rulesetBypass?{ruleset_id:41,ruleset_source:"fixture/repo",ruleset_source_type:"Repository"}:{}),parameters:{required_status_checks:s.restContexts.filter(context=>!s.priorCi.rulesetBypass||context==="o/ci-gate").map(context=>({context,integration_id:s.restRequiredApp}))}},
-    ...(s.priorCi.rulesetBypass?[{type:"required_status_checks",parameters:{required_status_checks:s.restContexts.filter(context=>context!=="o/ci-gate").map(context=>({context,integration_id:s.restRequiredApp}))}}]:[]),
+    {type:"required_status_checks",...(s.priorCi.rulesetBypass?{ruleset_id:41,ruleset_source:"fixture/repo",ruleset_source_type:"Repository"}:{}),parameters:{required_status_checks:s.restContexts.filter(context=>!s.priorCi.rulesetBypass||context==="aurotrone/ci-gate").map(context=>({context,integration_id:s.restRequiredApp}))}},
+    ...(s.priorCi.rulesetBypass?[{type:"required_status_checks",parameters:{required_status_checks:s.restContexts.filter(context=>context!=="aurotrone/ci-gate").map(context=>({context,integration_id:s.restRequiredApp}))}}]:[]),
     ...(s.priorCi.enabled?[{type:"pull_request",parameters:{required_approving_review_count:s.priorCi.reviewCount,require_code_owner_review:s.priorCi.requireCodeOwners,require_last_push_approval:s.priorCi.requireLastPush,required_review_thread_resolution:s.priorCi.requireThreads}}]:[]),
     ...(s.restPolicy==="queue"?[{type:"merge_queue"}]:s.restPolicy==="unsupported"?[{type:"workflows"}]:[])
   ]]);
@@ -844,7 +844,7 @@ else if(args[0]==="pr"&&args[1]==="view") {
   if(args.includes("--jq")) {const q=args[args.indexOf("--jq")+1];out(q===".state"?pr.state:q===".mergeCommit.oid"?pr.mergeCommit?.oid??"null":pr.url);}
   else out(pr);
 } else if(args[0]==="api"&&args.includes("repos/fixture/repo/pulls/123/merge-async/"+asyncUuid)) {
-  const record=JSON.parse(git(["show","refs/o/pr-merge-outcomes/123:outcome.json"]));
+  const record=JSON.parse(git(["show","refs/aurotrone/pr-merge-outcomes/123:outcome.json"]));
   if(record.asyncMerge?.uuid!==asyncUuid||!record.accepted) fail("UUID not retained before polling");
   if(!args.includes("Cache-Control: max-age=0")) fail("cached async result");
   s.asyncPolls++;
@@ -928,7 +928,7 @@ else if(args[0]==="pr"&&args[1]==="view") {
   else if(restMerge) out({merged:true,sha:s.pr.mergeCommit?.oid});
   if(graphqlMerge) out({data:{mergePullRequest:{clientMutationId:null}}});
 } else if(args.includes("graphql")&&args.some(arg=>arg.includes("disablePullRequestAutoMerge("))) {
-  const record=JSON.parse(git(["show","refs/o/pr-merge-outcomes/123:outcome.json"]));
+  const record=JSON.parse(git(["show","refs/aurotrone/pr-merge-outcomes/123:outcome.json"]));
   if(record.cancellation?.state!=="requested"||!args.includes("id="+s.pr.id)) fail("cancellation intent not retained before dispatch");
   s.cancellations++;
   if(s.cancellation==="rejected") fail("cancellation rejected");
@@ -1080,14 +1080,14 @@ pr_git() {
   if [ "\${3:-}" = commit-tree ] && command jq -e '.forkMetadataAtCandidate != null' "$FIXTURE_STATE" >/dev/null; then
     local candidate
     candidate=$(command git "$@") || return
-    if ! command git show-ref --verify --quiet refs/o/pr-merge-outcomes/123 &&
+    if ! command git show-ref --verify --quiet refs/aurotrone/pr-merge-outcomes/123 &&
       command git show "$candidate:outcome.json" 2>/dev/null | command jq -e '.phase == "intent" and .accepted == false' >/dev/null; then
       command jq '.retentionSourceRepository += .forkMetadataAtCandidate | .retentionForkRepository += .forkMetadataAtCandidate | .forkMetadataAtCandidate = null' "$FIXTURE_STATE" > "$FIXTURE_STATE.next" && mv "$FIXTURE_STATE.next" "$FIXTURE_STATE" || return 1
     fi
     printf '%s\\n' "$candidate"
     return
   fi
-  if [ "$1" = update-ref ] && [ "\${3-}" = refs/o/pr-merge-outcomes/123 ]; then
+  if [ "$1" = update-ref ] && [ "\${3-}" = refs/aurotrone/pr-merge-outcomes/123 ]; then
     local crash
     crash=$(command jq -r 'if .forkMetadataAtIntent != null then "change-fork-at-intent" else .crash end' "$FIXTURE_STATE")
     if [ "$crash" = receipt ] && command git show-ref --verify --quiet "$3"; then return 1; fi
@@ -1150,7 +1150,7 @@ if [ "\${FIXTURE_MAINTENANCE:-}" = stale ]; then
 elif [ -n "\${FIXTURE_DISPATCH_BODY:-}" ]; then
   MERGE_REPO=$(jq -c .repo "$FIXTURE_STATE")
   MERGE_REPO_HOST=github.com
-  MERGE_OUTCOME_REF=refs/o/pr-merge-outcomes/123
+  MERGE_OUTCOME_REF=refs/aurotrone/pr-merge-outcomes/123
   MERGE_OUTCOME_OID=$(git rev-parse "$MERGE_OUTCOME_REF")
   MERGE_OUTCOME_RECORD=$(git show "$MERGE_OUTCOME_OID:outcome.json")
   observation=$(merge_read observe 123)

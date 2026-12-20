@@ -5,7 +5,7 @@ import { createSuiteTempRootTracker } from "../../../test-helpers/temp-dir.js";
 import { classifyOtelGrpcMigrationOwnership } from "./include-migration-ownership.js";
 
 describe("include migration ownership", () => {
-  const configDir = path.resolve("/tmp/o-config");
+  const configDir = path.resolve("/tmp/aurotrone-config");
   const configPath = path.join(configDir, "aurotrone.json");
   const classifyOtelOwnership = (
     includeProvenance: NonNullable<
@@ -32,7 +32,7 @@ describe("include migration ownership", () => {
     ).toEqual({ kind: "direct" });
   });
 
-  const suiteRootTracker = createSuiteTempRootTracker({ prefix: "o-include-ownership-" });
+  const suiteRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-include-ownership-" });
 
   beforeAll(() => suiteRootTracker.setup());
   afterAll(() => suiteRootTracker.cleanup());

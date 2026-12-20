@@ -17,9 +17,9 @@ import {
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { withStateDirEnv } from "../test-helpers/state-dir-env.js";
 import { resolveUserPath } from "../utils.js";
 import {
@@ -177,7 +177,7 @@ describe("plugin registration runtime admission", () => {
         expect(await inspector.listClaims()).toEqual(claims);
       } finally {
         await owner.dispose();
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
     });
   });
@@ -527,7 +527,7 @@ describe("plugin registry runtime config scope", () => {
   );
 
   it("resolves plugin API paths against the plugin root", () => {
-    const pluginRoot = path.join(os.tmpdir(), "o-plugins", "demo");
+    const pluginRoot = path.join(os.tmpdir(), "aurotrone-plugins", "demo");
     const { api } = registered("path-plugin", {
       name: "Path Plugin",
       source: path.join(pluginRoot, "index.js"),
@@ -538,14 +538,14 @@ describe("plugin registry runtime config scope", () => {
     expect(api.resolvePath("data/cache.json")).toBe(path.join(pluginRoot, "data", "cache.json"));
     expect(api.resolvePath("./data/cache.json")).toBe(path.join(pluginRoot, "data", "cache.json"));
     expect(api.resolvePath(absolute)).toBe(absolute);
-    expect(api.resolvePath("~/o/plugin.txt")).toBe(resolveUserPath("~/o/plugin.txt"));
+    expect(api.resolvePath("~/aurotrone/plugin.txt")).toBe(resolveUserPath("~/aurotrone/plugin.txt"));
   });
 
   it("adds plugin context to lazy runtime resolution failures", () => {
     vi.spyOn(sdkAlias, "resolvePluginRuntimeModulePathWithDiagnostics").mockReturnValue({
-      modulePath: "/tmp/o-loader.js",
-      packageRoot: "/tmp/o-package",
-      candidates: ["/tmp/o-runtime.js"],
+      modulePath: "/tmp/aurotrone-loader.js",
+      packageRoot: "/tmp/aurotrone-package",
+      candidates: ["/tmp/aurotrone-runtime.js"],
       resolvedPath: null,
       error: "fixture runtime is missing",
     });
@@ -558,13 +558,13 @@ describe("plugin registry runtime config scope", () => {
       /(?=.*Unable to resolve plugin runtime module)(?=.*pluginRuntimeContext=pluginId:diagnostic-plugin)(?=.*property:channel)(?=.*source:\/plugins\/diagnostic-plugin\/index.js)/s,
     );
     expect(read).toThrow(
-      "loader=/tmp/o-loader.js; packageRoot=/tmp/o-package; pluginSdkResolution=src; candidates=/tmp/o-runtime.js; resolverError=fixture runtime is missing",
+      "loader=/tmp/aurotrone-loader.js; packageRoot=/tmp/aurotrone-package; pluginSdkResolution=src; candidates=/tmp/aurotrone-runtime.js; resolverError=fixture runtime is missing",
     );
   });
 
   it("runs config helpers with the owning plugin scope", async () => {
     const scope = scopeCapture("legacy-plugin");
-    const config = {} as OConfig;
+    const config = {} as AurotroneConfig;
     const replaceResult = {
       path: "/tmp/aurotrone.json",
       previousHash: null,

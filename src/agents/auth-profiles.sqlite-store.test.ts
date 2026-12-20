@@ -14,13 +14,13 @@ import {
 } from "../infra/state-migrations.shared-auth-store.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import {
-  closeOAgentDatabasesForTest,
+  closeAurotroneAgentDatabasesForTest,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import * as stateWorker from "../state/o-state-worker-store.js";
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import * as stateWorker from "../state/aurotrone-state-worker-store.js";
 import { resolveAgentDir } from "./agent-scope.js";
 import { refreshAuthProfileFileState } from "./auth-profiles/file-state.js";
 import { resolveAuthProfileOrder } from "./auth-profiles/order.js";
@@ -94,7 +94,7 @@ function seedAsync(agentDir: string, profileId: string, key: string) {
 
 const it = baseIt.extend<{ auth: { agentDir: string; stateDir: string } }>({
   auth: async ({ task }, use) =>
-    withAgentDirEnv(`o-auth-${task.id}-`, (agentDir, stateDir) =>
+    withAgentDirEnv(`aurotrone-auth-${task.id}-`, (agentDir, stateDir) =>
       use({ agentDir, stateDir }),
     ),
 });
@@ -186,9 +186,9 @@ it("persists fresh shared auth through the shared adapter", async ({ auth: { age
     profiles: [{ profileId: "openai:default", credential: apiKeyCredential("sk-shared") }],
     order: { openai: ["openai:default"] },
   });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   {
-    using database = new DatabaseSync(resolveOStateSqlitePath());
+    using database = new DatabaseSync(resolveAurotroneStateSqlitePath());
     expect(sharedValue(database, "authProfiles.store")).toEqual(expect.any(String));
     expect(sharedValue(database, "authProfiles.state")).toEqual(expect.any(String));
     expect(sharedValue(database, "auth.sharedStore")).toBe(
@@ -250,7 +250,7 @@ it("persists fresh shared auth through the shared adapter", async ({ auth: { age
 it("keeps borrowed auth reads lazy and propagates native state errors", ({
   auth: { agentDir },
 }) => {
-  const database = openOAgentDatabase({
+  const database = openAurotroneAgentDatabase({
     agentId: "main",
     path: resolveAuthProfileDatabasePath(agentDir),
   });
@@ -303,7 +303,7 @@ it("tracks Doctor ownership", async ({ auth: { agentDir, stateDir } }) => {
 it("keeps legacy ownership while cleanup is pending", async ({ auth: { agentDir } }) => {
   const sourcePath = resolveAuthProfileDatabasePath(agentDir);
   writeConfigMachineState("test.seed", true);
-  const sharedDatabase = new DatabaseSync(resolveOStateSqlitePath());
+  const sharedDatabase = new DatabaseSync(resolveAurotroneStateSqlitePath());
   sharedDatabase.exec(`INSERT INTO migration_runs (id, started_at, finished_at, status, report_json)
     VALUES ('shared-auth-pending', 1, NULL, 'copied', '{}')`);
   sharedDatabase
@@ -319,7 +319,7 @@ it("keeps legacy ownership while cleanup is pending", async ({ auth: { agentDir 
     .run(sourcePath);
   sharedDatabase.close();
   await upsert(agentDir, "sk-after-crash");
-  using after = new DatabaseSync(resolveOStateSqlitePath());
+  using after = new DatabaseSync(resolveAurotroneStateSqlitePath());
   expect(sharedValue(after, "auth.sharedStore")).toBeUndefined();
   expect(sharedValue(after, "authProfiles.store")).toBeUndefined();
   expect(inspectStore(agentDir).status).toBe("readable");
@@ -343,7 +343,7 @@ it("keeps legacy ownership when inspection fails", async ({ auth: { agentDir } }
   }
 
   expect(sourceInspectionFailed).toBe(true);
-  using sharedDatabase = new DatabaseSync(resolveOStateSqlitePath());
+  using sharedDatabase = new DatabaseSync(resolveAurotroneStateSqlitePath());
   expect(sharedValue(sharedDatabase, "auth.sharedStore")).toBeUndefined();
   expect(inspectStore(agentDir).status).toBe("readable");
 });
@@ -426,7 +426,7 @@ it("refreshes schema classifications after owner changes", async ({ auth: { agen
 
 it("waits for rollback-journal contention before reading", async ({ auth: { agentDir } }) => {
   saveAuthProfileStore(apiKeyStore("sk-test"), agentDir);
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
 
   const databasePath = resolveAuthProfileDatabasePath(agentDir);
   const setup = new DatabaseSync(databasePath);
@@ -491,7 +491,7 @@ it("respects custom agent IDs", async ({ auth: { agentDir: envAgentDir } }) => {
 
   saveAuthProfileStore(apiKeyStore("sk-test"), agentDir);
 
-  const database = openOAgentDatabase({
+  const database = openAurotroneAgentDatabase({
     agentId: "coder",
     path: resolveAuthProfileDatabasePath(agentDir),
   });

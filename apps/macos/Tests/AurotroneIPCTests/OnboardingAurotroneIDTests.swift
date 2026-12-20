@@ -3,9 +3,9 @@ import Testing
 @testable import Aurotrone
 
 @MainActor
-struct OnboardingOIDTests {
+struct OnboardingAurotroneIDTests {
     @Test func `unavailable enrollment cannot start or advance`() {
-        let model = OnboardingOIDModel(service: UnavailableOnboardingOIDService())
+        let model = OnboardingAurotroneIDModel(service: UnavailableOnboardingAurotroneIDService())
         #expect(model.unavailableReason != nil)
         #expect(model.begin(.makeReachable) == nil)
         #expect(model.perform(.confirmRecoveryKit) == nil)
@@ -16,7 +16,7 @@ struct OnboardingOIDTests {
     @Test func `node approval stays separate from chat and a failed chat step preserves node approval`() async {
         let service = FixtureService()
         service.next = .chatAccess(auro: "fixture-auro", approvalURL: nil)
-        let model = OnboardingOIDModel(service: service)
+        let model = OnboardingAurotroneIDModel(service: service)
         await model.begin(.connect)?.value
         #expect(model.step == .chatAccess(auro: "fixture-auro", approvalURL: nil))
         service.fail = true
@@ -32,7 +32,7 @@ struct OnboardingOIDTests {
         let service = FixtureService()
         service.next = hasCode ? .compareV2(auro: "team", code: "ABCD-2345", approver: .auroOwner) :
             .requestV2(auro: "team", member: true)
-        let model = OnboardingOIDModel(service: service)
+        let model = OnboardingAurotroneIDModel(service: service)
         await model.begin(.connect)?.value
         service.suspend = true
         let confirmation = model.perform(hasCode ? .confirmCode(matches: true) : .askOwner)
@@ -51,7 +51,7 @@ struct OnboardingOIDTests {
     @Test func `cancelled enrollment cannot publish late success`() async {
         let service = FixtureService()
         service.suspend = true
-        let model = OnboardingOIDModel(service: service)
+        let model = OnboardingAurotroneIDModel(service: service)
         let task = model.begin(.connect)
         await service.waitUntilStarted()
         model.cancel()
@@ -64,13 +64,13 @@ struct OnboardingOIDTests {
 }
 
 @MainActor
-private final class FixtureService: OnboardingOIDService {
+private final class FixtureService: OnboardingAurotroneIDService {
     let unavailableReason: String? = nil
-    var next: OnboardingOIDStep = .signIn
+    var next: OnboardingAurotroneIDStep = .signIn
     var fail = false
     var suspend = false
     var withdrawals = 0
-    var pending: CheckedContinuation<OnboardingOIDStep, Never>?
+    var pending: CheckedContinuation<OnboardingAurotroneIDStep, Never>?
     private var started: CheckedContinuation<Void, Never>?
 
     func waitUntilStarted() async {
@@ -78,7 +78,7 @@ private final class FixtureService: OnboardingOIDService {
         await withCheckedContinuation { self.started = $0 }
     }
 
-    func start(_: OnboardingOIDIntent) async throws -> OnboardingOIDStep {
+    func start(_: OnboardingAurotroneIDIntent) async throws -> OnboardingAurotroneIDStep {
         if self.suspend {
             return await withCheckedContinuation {
                 self.pending = $0
@@ -88,7 +88,7 @@ private final class FixtureService: OnboardingOIDService {
         return self.next
     }
 
-    func perform(_: OnboardingOIDAction) async throws -> OnboardingOIDStep {
+    func perform(_: OnboardingAurotroneIDAction) async throws -> OnboardingAurotroneIDStep {
         if self.fail { throw NSError(domain: "fixture-private-response", code: 1) }
         return try await self.start(.connect)
     }
@@ -100,16 +100,16 @@ private final class FixtureService: OnboardingOIDService {
     func cancel() {}
 }
 
-struct UnavailableOnboardingOIDService: OnboardingOIDService {
+struct UnavailableOnboardingAurotroneIDService: OnboardingAurotroneIDService {
     var unavailableReason: String? {
         "Native Aurotrone ID setup is not available in this build. You can continue without it."
     }
 
-    func start(_: OnboardingOIDIntent) async throws -> OnboardingOIDStep {
+    func start(_: OnboardingAurotroneIDIntent) async throws -> OnboardingAurotroneIDStep {
         throw CocoaError(.featureUnsupported)
     }
 
-    func perform(_: OnboardingOIDAction) async throws -> OnboardingOIDStep {
+    func perform(_: OnboardingAurotroneIDAction) async throws -> OnboardingAurotroneIDStep {
         throw CocoaError(.featureUnsupported)
     }
 

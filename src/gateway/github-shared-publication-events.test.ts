@@ -3,9 +3,9 @@ import type { SqliteCommittedFact } from "../infra/sqlite-commit-receipt.js";
 import { onSessionLifecycleEvent } from "../sessions/session-lifecycle-events.js";
 import { githubPublicationReceipts } from "../state/github-publication-receipts.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import {
   claimGitHubPublicationExecutionFixture as claimShared,
   createGitHubPublicationExecutionStoreFixture as executionStore,
@@ -47,12 +47,12 @@ const insertReceipt = (
   overrides: Parameters<typeof repositoryReceipt>[1] = {},
 ) => insertRepository(repositoryReceipt(workspace, overrides), noop);
 const retire = (row: Parameters<typeof failStaleRepositoryGitHubPublicationInDatabase>[1]) =>
-  runOStateWriteTransaction((database) =>
+  runAurotroneStateWriteTransaction((database) =>
     failStaleRepositoryGitHubPublicationInDatabase(database, row, () => false),
   );
 const expectRollback = (write: () => void, message = "rollback") => {
   expect(() =>
-    runOStateWriteTransaction(() => {
+    runAurotroneStateWriteTransaction(() => {
       write();
       throw new Error(message);
     }),
@@ -84,7 +84,7 @@ describe("shared publication committed notifications", () => {
         });
       }),
     );
-    runOStateWriteTransaction(() => {
+    runAurotroneStateWriteTransaction(() => {
       insertSharedWorktreeReceipt("first");
       claimShared("first", "instance");
       expectRollback(() => insertSharedWorktreeReceipt("rolled-back"), "savepoint");
@@ -108,7 +108,7 @@ describe("shared publication committed notifications", () => {
   it("publishes creation only on outer commit, not idempotent replay or a failed insertion", () => {
     ensureGitHubPublicationStoreFixture();
     using observer = observe();
-    runOStateWriteTransaction(() => {
+    runAurotroneStateWriteTransaction(() => {
       insertSharedWorktreeReceipt("created");
       expect(observer).not.toHaveBeenCalled();
     });
@@ -130,7 +130,7 @@ describe("shared publication committed notifications", () => {
       expect(observer).not.toHaveBeenCalled();
     });
     expect(observer).not.toHaveBeenCalled();
-    const db = openOStateDatabase().db;
+    const db = openAurotroneStateDatabase().db;
     expect(readGitHubPublicationRequest(db, { requestId: "rolled-back" })).toBeUndefined();
     expect(readGitHubPublicationRequest(db, { requestId: "existing" })?.status).toBe("requested");
   });
@@ -138,7 +138,7 @@ describe("shared publication committed notifications", () => {
   it("drops a rolled-back savepoint's notification without losing a committed sibling", () => {
     ensureGitHubPublicationStoreFixture();
     using observer = observe();
-    runOStateWriteTransaction(() => {
+    runAurotroneStateWriteTransaction(() => {
       expectRollback(() => insertSharedWorktreeReceipt("discarded"), "savepoint");
       insertSharedWorktreeReceipt("kept");
       expect(observer).not.toHaveBeenCalled();
@@ -184,7 +184,7 @@ describe("shared publication committed notifications", () => {
 
   it("publishes every repository receipt and push transition after its committed write", async () => {
     const workspace = await sharedRepositoryWorkspace();
-    const db = openOStateDatabase().db;
+    const db = openAurotroneStateDatabase().db;
     const observations: Array<[boolean, string | undefined, string | null | undefined]> = [];
     using observer = observe(() => {
       const row = readRepository("repository-request");
@@ -203,7 +203,7 @@ describe("shared publication committed notifications", () => {
     row = bindCheckpoint(
       row,
       {
-        checkpoint_ref: "refs/o/worker-results/bound",
+        checkpoint_ref: "refs/aurotrone/worker-results/bound",
         checkpoint_digest: "sha256:" + "a".repeat(64),
         source_head_commit: OLD_HEAD,
         workspace_tree: WORKSPACE_TREE,

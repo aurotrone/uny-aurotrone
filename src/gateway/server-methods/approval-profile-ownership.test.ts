@@ -6,7 +6,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createAgentRuntimeIdentity } from "../agent-runtime-identity-token.js";
 import type { ExecApprovalRecord } from "../exec-approval-manager.js";
 import { createOperatorApprovalSessionEventRuntime } from "../operator-approval-session-events.js";
@@ -47,7 +47,7 @@ function client(profileId: string, scopes = ["operator.approvals"]) {
     authenticatedUserProfile: { profileId, displayName: null, hasAvatar: false, updatedAt: 0 },
   } as GatewayClient;
 }
-function roleConfig(cap: "invited" | "view" | "suggest" | "write" = "invited"): OConfig {
+function roleConfig(cap: "invited" | "view" | "suggest" | "write" = "invited"): AurotroneConfig {
   return {
     agents: { entries: { main: {} } },
     gateway: {

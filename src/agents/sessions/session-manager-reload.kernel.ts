@@ -8,7 +8,7 @@ import { resolveSqliteTranscriptReadScope } from "../../config/sessions/session-
 import { readTranscriptContextVersionInTransaction } from "../../config/sessions/session-accessor.sqlite-transcript-state.js";
 import type { SessionTranscriptRuntimeTarget } from "../../config/sessions/session-accessor.types.js";
 import { resolveSqliteSessionTranscriptReadFence } from "../../config/sessions/session-transcript-read-fence.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
 import type {
   PreparedSessionTranscriptReload,
   SessionManagerBoundedContextLimits,
@@ -18,7 +18,7 @@ export function readSessionManagerReload(
   target: SessionTranscriptRuntimeTarget,
   limits: SessionManagerBoundedContextLimits | undefined,
   ignoreReadFence: boolean,
-  transaction?: OAgentDatabase,
+  transaction?: AurotroneAgentDatabase,
 ): PreparedSessionTranscriptReload {
   if (transaction && !transaction.db.isTransaction) {
     throw new Error("Session reload lost its borrowed transaction");

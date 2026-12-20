@@ -1,6 +1,6 @@
 import { resolveFailureDisplayNames } from "../../agents/failure-display-names.js";
 import { resolveControlUiLinkLocation } from "../../config/control-ui-link-base.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isBlockedHostnameOrIp } from "../../infra/net/ssrf.js";
 import { findControlUiSetting } from "../../shared/control-ui-settings/index.js";
 import {
@@ -20,7 +20,7 @@ export type ProviderNoticeOptions = NonNullable<
 > & {
   channel?: string;
   linkStyle?: "anchor" | "address";
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   askGatewayOwnerOnAuth?: true;
   /** The reply owner knows both the editable fallback policy and the recipient's access. */
   fallbackSetting?: { agentId?: string };
@@ -28,7 +28,7 @@ export type ProviderNoticeOptions = NonNullable<
   preview?: true;
 };
 
-function resolveFallbackSetting(cfg: OConfig, agentId: string | undefined) {
+function resolveFallbackSetting(cfg: AurotroneConfig, agentId: string | undefined) {
   if (cfg.gateway?.controlUi?.enabled === false) {
     return undefined;
   }

@@ -52,7 +52,7 @@ function resolveBunCliLauncherOwner(params: {
   if (!owner) {
     return undefined;
   }
-  const entryPath = path.join(params.root, "o.mjs");
+  const entryPath = path.join(params.root, "aurotrone.mjs");
   const pathIssue = getBunCliLauncherPathIssue({ bunPath: process.execPath, entryPath });
   if (pathIssue) {
     const command = `${quoteCliArg(process.execPath)} ${quoteCliArg(entryPath)}`;

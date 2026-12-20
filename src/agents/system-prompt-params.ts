@@ -4,7 +4,7 @@ import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
 import type { ChatType } from "../channels/chat-type.js";
 import { resolveControlUiPublicSessionUrl } from "../config/control-ui-link-base.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   formatActiveNodeContextLabel,
   getActiveNodeIdentityScope,
@@ -25,7 +25,7 @@ type RuntimeInfoInput = Omit<SystemPromptRuntimeInfo, "chatType"> &
   };
 
 export function buildSystemPromptParams(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string;
   runtime: Omit<RuntimeInfoInput, "agentId" | "agentName" | "sessionUrl" | "gitCoauthorPrompt">;
   workspaceDir?: string;
@@ -67,14 +67,14 @@ export function buildSystemPromptParams(params: {
   };
 }
 
-export function resolveRuntimeAgentName(config: OConfig, agentId: string) {
+export function resolveRuntimeAgentName(config: AurotroneConfig, agentId: string) {
   const name = sanitizeForPromptLiteral(resolveAgentIdentity(config, agentId)?.name ?? "").trim();
   const bounded = truncateUtf16Safe(name, MAX_RUNTIME_AGENT_NAME_CHARS).trimEnd();
   return bounded && bounded !== agentId ? bounded : undefined;
 }
 
 export async function resolveSystemPromptRepoRoot(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   cwd?: string;
 }): Promise<string | undefined> {

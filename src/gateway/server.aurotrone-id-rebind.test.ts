@@ -12,13 +12,13 @@ import {
   signRebind,
   signStatement,
   type RebindPreparation,
-} from "../../packages/o-id-protocol/src/index.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
 import { resolveStateDir } from "../config/state-dir.js";
-import { readStoredAuro, writeStoredAuro } from "./o-id/auro-store.js";
-import { linkedAuro, memoryStore } from "./o-id/o-id.test-support.js";
-import { loadIrohBinding } from "./o-id/tunnel-child/addon.js";
-import { ed25519PublicKeyHex } from "./o-id/tunnel-child/keyfile.js";
-import { oIdHandlers } from "./server-methods/o-id.js";
+import { readStoredAuro, writeStoredAuro } from "./aurotrone-id/auro-store.js";
+import { linkedAuro, memoryStore } from "./aurotrone-id/aurotrone-id.test-support.js";
+import { loadIrohBinding } from "./aurotrone-id/tunnel-child/addon.js";
+import { ed25519PublicKeyHex } from "./aurotrone-id/tunnel-child/keyfile.js";
+import { aurotroneIdHandlers } from "./server-methods/aurotrone-id.js";
 import type { GatewayRequestHandlerOptions } from "./server-methods/types.js";
 import { TEST_OPERATOR_CLIENT, openWs } from "./server.auth.test-helpers.js";
 import { connectOk, installGatewayTestHooks, rpcReq, withGatewayServer } from "./test-helpers.js";
@@ -79,7 +79,7 @@ afterAll(() => {
   discovery.close();
 });
 
-const keyDir = () => path.join(resolveStateDir(), "o-id");
+const keyDir = () => path.join(resolveStateDir(), "aurotrone-id");
 const fileKey = (name: string) => fs.readFileSync(path.join(keyDir(), name));
 
 async function storeAuroWithLostKeys() {
@@ -114,13 +114,13 @@ async function storeAuroWithLostKeys() {
   return { auro, kit: auro.kit };
 }
 
-async function withOIdGateway(
+async function withAurotroneIdGateway(
   run: (call: (method: string, params?: unknown) => Promise<any>) => Promise<void>,
 ) {
   const { writeConfigFile } = await import("../config/config.js");
   await writeConfigFile({
     gateway: {
-      oId: { enabled: true, relayUrl: "http://127.0.0.1:9/", discoveryUrl },
+      aurotroneId: { enabled: true, relayUrl: "http://127.0.0.1:9/", discoveryUrl },
     },
   });
   await withGatewayServer(async ({ port }) => {
@@ -142,22 +142,22 @@ describe.skipIf(!hasBinding)("Aurotrone ID re-bind", () => {
     const { auro, kit } = await storeAuroWithLostKeys();
 
     let refusal: string | undefined;
-    await oIdHandlers["oId.authority"]!({
+    await aurotroneIdHandlers["aurotroneId.authority"]!({
       params: { action: "rebind_prepare" },
-      client: { internal: { isLocalClient: true, oIdPeerKey: auro.w1 } },
+      client: { internal: { isLocalClient: true, aurotroneIdPeerKey: auro.w1 } },
       respond: (_ok: boolean, _payload: unknown, error?: { details?: { code?: string } }) => {
         refusal = error?.details?.code;
       },
       context: {
-        oIdService: { rebind: async () => ({ ok: true }) },
-        getRuntimeConfig: () => ({ gateway: { oId: { enabled: true } } }),
+        aurotroneIdService: { rebind: async () => ({ ok: true }) },
+        getRuntimeConfig: () => ({ gateway: { aurotroneId: { enabled: true } } }),
       },
     } as unknown as GatewayRequestHandlerOptions);
     expect(refusal).toBe("not_local_operator");
 
-    await withOIdGateway(async (call) => {
-      expect((await call("oId.status")).status).toMatchObject({ state: "keys_refused" });
-      const prep = (await call("oId.authority", {
+    await withAurotroneIdGateway(async (call) => {
+      expect((await call("aurotroneId.status")).status).toMatchObject({ state: "keys_refused" });
+      const prep = (await call("aurotroneId.authority", {
         action: "rebind_prepare",
         code: "LINK-CODE",
       })) as RebindPreparation;
@@ -166,7 +166,7 @@ describe.skipIf(!hasBinding)("Aurotrone ID re-bind", () => {
         keyid: prep.k_gw,
         body: { code: "LINK-CODE" },
       });
-      expect(await call("oId.authority", { action: "rebind_prepare" })).toMatchObject({
+      expect(await call("aurotroneId.authority", { action: "rebind_prepare" })).toMatchObject({
         k_srv: prep.k_srv,
         k_gw: prep.k_gw,
       });
@@ -177,18 +177,18 @@ describe.skipIf(!hasBinding)("Aurotrone ID re-bind", () => {
       expect(signed.binding.body.binding_seq).toBe(5);
       recorded.length = 0;
       const [committed, cancelled] = await Promise.all([
-        call("oId.authority", {
+        call("aurotroneId.authority", {
           action: "rebind_commit",
           binding: signed.binding,
           code: "LINK-CODE",
         }),
-        call("oId.authority", { action: "rebind_cancel" }),
+        call("aurotroneId.authority", { action: "rebind_cancel" }),
       ]);
       expect(committed).toMatchObject({ ok: true, bindingSeq: 5 });
       expect(cancelled).toMatchObject({ ok: true });
 
       await expect
-        .poll(async () => (await call("oId.status")).status, { timeout: 20_000 })
+        .poll(async () => (await call("aurotroneId.status")).status, { timeout: 20_000 })
         .toMatchObject({ state: "on", tunnel: { state: "running", endpointKey: prep.k_srv } });
       expect(`ed25519:${ed25519PublicKeyHex(fileKey("gateway.key"))}`).toBe(prep.k_gw);
       expect(`iroh:${ed25519PublicKeyHex(fileKey("endpoint.key"))}`).toBe(prep.k_srv);
@@ -212,7 +212,7 @@ describe.skipIf(!hasBinding)("Aurotrone ID re-bind", () => {
       await expect
         .poll(() => recorded.find((r) => r.body?.payload?.event === "rebind"), { timeout: 10_000 })
         .toMatchObject({ keyid: prep.k_gw, body: { to: "owners", payload: { ref: "5" } } });
-      await call("oId.authority", { action: "publish" });
+      await call("aurotroneId.authority", { action: "publish" });
       expect(recorded.filter((r) => r.body?.payload?.event === "rebind")).toHaveLength(1);
 
       const stored = await readStoredAuro();
@@ -224,8 +224,8 @@ describe.skipIf(!hasBinding)("Aurotrone ID re-bind", () => {
   test("id-e2e: a crash after the re-bind commit finishes promotion on the next start", async () => {
     const { kit } = await storeAuroWithLostKeys();
     let prep!: RebindPreparation;
-    await withOIdGateway(async (call) => {
-      prep = await call("oId.authority", { action: "rebind_prepare", code: "LINK-CODE" });
+    await withAurotroneIdGateway(async (call) => {
+      prep = await call("aurotroneId.authority", { action: "rebind_prepare", code: "LINK-CODE" });
     });
     const signed = await signRebind(prep, kit);
     if (!signed.ok) {
@@ -235,9 +235,9 @@ describe.skipIf(!hasBinding)("Aurotrone ID re-bind", () => {
     await writeStoredAuro({ ...record, binding: signed.binding });
     expect(fs.existsSync(path.join(keyDir(), "gateway.key.next"))).toBe(true);
 
-    await withOIdGateway(async (call) => {
+    await withAurotroneIdGateway(async (call) => {
       await expect
-        .poll(async () => (await call("oId.status")).status, { timeout: 20_000 })
+        .poll(async () => (await call("aurotroneId.status")).status, { timeout: 20_000 })
         .toMatchObject({ state: "on", tunnel: { state: "running", endpointKey: prep.k_srv } });
       expect(`ed25519:${ed25519PublicKeyHex(fileKey("gateway.key"))}`).toBe(prep.k_gw);
     });

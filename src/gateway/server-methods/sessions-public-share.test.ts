@@ -22,10 +22,10 @@ import {
 import { createMockPluginRegistry } from "../../plugins/hooks.test-fixtures.js";
 import * as sharingLifecycle from "../../sessions/session-controller.lifecycle.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as publicSessionTokens from "../control-ui-public-session-token.js";
 import { initializeSessionReadContext } from "./sessions-read-cache.test-support.js";
 import { sessionSharingHandlers } from "./sessions-sharing.js";
@@ -36,8 +36,8 @@ afterEach(async () => {
   vi.restoreAllMocks();
   resetGlobalHookRunner();
   resetSecretRedactionRegistryForTest();
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
 });
 
 const cfg = {};
@@ -96,7 +96,7 @@ const expectStale = (pending: Promise<unknown>) =>
   expect(pending).rejects.toThrow("Session access facts are unavailable");
 
 function withSession(run: () => Promise<void>, sessionScope = scope) {
-  return withOTestState({ scenario: "minimal" }, async () => {
+  return withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot(cfg);
     await upsertSessionEntryCore(sessionScope, ownerEntry);
     await run();
@@ -121,7 +121,7 @@ it("publishes, reuses, revokes and rotates links independently of team visibilit
       token: expect.stringMatching(/^v1\.[A-Za-z0-9_-]+$/u),
       createdAt: firstGrant.createdAt,
     });
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     await expectToken(result, firstGrant.id);
     expect(isSecretValueRegisteredForRedaction(result?.token ?? "")).toBe(true);
     expect(isSecretValueRegisteredForRedaction(firstGrant.id)).toBe(true);
@@ -164,7 +164,7 @@ it("rejects non-managers and stale generations without changing publication", ()
   }));
 
 it("rejects publication when runtime config remaps the exact store before commit", () =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const sessionKey = "global";
     const firstStorePath = state.path("public-share-first.sqlite");
     const secondStorePath = state.path("public-share-second.sqlite");
@@ -216,7 +216,7 @@ it.each([
   ["session.visibility.set", false],
 ] as const)("%s uses the fresh stored row (generation replaced: %s)", (method, resetGeneration) =>
   withSession(async () => {
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     expect((await call("session.visibility.set", { ...scope, visibility: "shared" }))?.[0]).toBe(
       true,
     );

@@ -190,7 +190,7 @@ test("successful naming survives setup failure and is shared with discussion ope
   const naming = createDeferredCore<string>();
   titleMocks.generate.mockReturnValue(naming.promise);
   titleMocks.open.mockResolvedValue({ state: "available" });
-  const { workspace, storePath } = await workspaceFixture("o-session-worktree-retry-scope-");
+  const { workspace, storePath } = await workspaceFixture("aurotrone-session-worktree-retry-scope-");
   const setup = path.join(workspace, ".aurotrone");
   await fs.mkdir(setup);
   await fs.writeFile(path.join(setup, "worktree-setup.sh"), "", { mode: 0o755 });
@@ -290,7 +290,7 @@ test("successful naming survives setup failure and is shared with discussion ope
 test.each(["generator error", "delayed title"])(
   "sessions.create preserves background title recovery after %s",
   async (failure) => {
-    const { storePath } = await workspaceFixture("o-session-worktree-recovery-");
+    const { storePath } = await workspaceFixture("aurotrone-session-worktree-recovery-");
     const key = "agent:main:dashboard:worktree-title-fallback";
     const target = { sessionKey: key, storePath };
     const title = createDeferredCore<string>();
@@ -370,7 +370,7 @@ test.each(["generator error", "delayed title"])(
 );
 
 test("creates a two-word worktree name before an initial turn can generate its title", async () => {
-  const { storePath } = await workspaceFixture("o-session-worktree-naming-");
+  const { storePath } = await workspaceFixture("aurotrone-session-worktree-naming-");
   const context = {
     dedupe: new Map(),
   };
@@ -404,7 +404,7 @@ test("creates a two-word worktree name before an initial turn can generate its t
 });
 
 test("a long session label names a short worktree branch", async () => {
-  const { storePath } = await workspaceFixture("o-session-worktree-long-label-");
+  const { storePath } = await workspaceFixture("aurotrone-session-worktree-long-label-");
   const context = { dedupe: new Map() };
   let key: string | undefined;
   try {
@@ -428,7 +428,7 @@ test("a long session label names a short worktree branch", async () => {
 });
 
 test("sessions.create rejects another plugin's session before naming or worktree preparation", async () => {
-  const { storePath } = await workspaceFixture("o-session-protected-title-");
+  const { storePath } = await workspaceFixture("aurotrone-session-protected-title-");
   const sessionKey = "agent:main:dashboard:protected-title";
   const scope = { agentId: "main", sessionKey, storePath };
   const client = {

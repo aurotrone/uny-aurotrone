@@ -2,7 +2,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-IMAGE_NAME="${AUROTRONE_SANDBOX_IMAGE:-o-sandbox:trixie-slim}"
+IMAGE_NAME="${AUROTRONE_SANDBOX_IMAGE:-aurotrone-sandbox:trixie-slim}"
 
 export DOCKER_BUILDKIT=1
 exec docker build --progress=plain -t "$IMAGE_NAME" \

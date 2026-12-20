@@ -259,7 +259,7 @@ describe("chat image loading geometry", () => {
   it("keeps a local attachment as a plain skeleton while metadata is pending", async () => {
     const container = mount(500);
     const { response } = pendingResponse();
-    const source = `/tmp/o/${crypto.randomUUID()}.png`;
+    const source = `/tmp/aurotrone/${crypto.randomUUID()}.png`;
     const images = projectMessageMedia({}, [
       {
         type: "attachment",

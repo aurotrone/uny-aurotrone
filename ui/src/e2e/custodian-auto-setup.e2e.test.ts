@@ -67,16 +67,16 @@ function install(page: Page, scenario: ControlUiMockGatewayScenario = {}) {
     ...scenario,
     featureMethods: [
       ...defaultControlUiFeatureMethods,
-      "o.chat",
-      "o.setup.auto",
-      "o.setup.activate",
-      "o.setup.auth.start",
+      "aurotrone.chat",
+      "aurotrone.setup.auto",
+      "aurotrone.setup.activate",
+      "aurotrone.setup.auth.start",
       "wizard.next",
       ...(scenario.featureMethods ?? []),
     ],
     methodResponses: {
-      "o.setup.auto": configured,
-      "o.chat": {
+      "aurotrone.setup.auto": configured,
+      "aurotrone.chat": {
         sessionId: "setup-proof",
         reply: "Your AI is ready. Let’s get to know each other.",
         action: "none",
@@ -121,17 +121,17 @@ suite.define(() => {
   it("keeps the existing greeting when automatic setup is not advertised", async () => {
     await suite.withPage(options, async ({ page }) => {
       const gateway = await installMockGateway(page, {
-        featureMethods: [...defaultControlUiFeatureMethods, "o.chat"],
+        featureMethods: [...defaultControlUiFeatureMethods, "aurotrone.chat"],
         methodResponses: {
-          "o.chat": { sessionId: "before", reply: "Welcome to O.", action: "none" },
+          "aurotrone.chat": { sessionId: "before", reply: "Welcome to Aurotrone.", action: "none" },
         },
       });
       await page.goto(`${suite.server.baseUrl}custodian?onboarding=1`);
-      const greeting = page.getByText("Welcome to O.", { exact: true });
+      const greeting = page.getByText("Welcome to Aurotrone.", { exact: true });
       await greeting.waitFor();
       expect(await page.locator(".custodian-setup").count()).toBe(0);
-      expect(await gateway.getRequests("o.setup.auto")).toHaveLength(0);
-      await capture(page, "before-automatic-setup", page.locator("o-custodian-page"), [
+      expect(await gateway.getRequests("aurotrone.setup.auto")).toHaveLength(0);
+      await capture(page, "before-automatic-setup", page.locator("aurotrone-custodian-page"), [
         greeting,
       ]);
     });
@@ -140,14 +140,14 @@ suite.define(() => {
   it("shows pending, preserves a failed choice, activates an alternative, and retains dismissal", async () => {
     await suite.withPage(options, async ({ page }) => {
       await nativeSetup(page);
-      const gateway = await install(page, { deferredMethods: ["o.setup.auto"] });
+      const gateway = await install(page, { deferredMethods: ["aurotrone.setup.auto"] });
       await page.goto(`${suite.server.baseUrl}custodian?onboarding=1`);
       const card = page.locator(".custodian-setup");
       const connecting = card.getByRole("heading", { name: "Connecting your AI…" });
       await connecting.waitFor();
-      expect(await gateway.getRequests("o.chat")).toHaveLength(0);
+      expect(await gateway.getRequests("aurotrone.chat")).toHaveLength(0);
       await capture(page, "pending-automatic-setup", card, [connecting]);
-      await gateway.resolveDeferred("o.setup.auto", configured);
+      await gateway.resolveDeferred("aurotrone.setup.auto", configured);
       const selected = card.getByRole("heading", {
         name: "Using Codex (openai/default) on This Mac",
       });
@@ -155,7 +155,7 @@ suite.define(() => {
       await page
         .getByText("Your AI is ready. Let’s get to know each other.", { exact: true })
         .waitFor();
-      expect(await gateway.getRequests("o.setup.auto")).toHaveLength(1);
+      expect(await gateway.getRequests("aurotrone.setup.auto")).toHaveLength(1);
       await capture(page, "configured-automatic-setup", card, [selected]);
       await card.getByRole("button", { name: "Use a different Gateway" }).click();
       await card.getByRole("button", { name: "Review permissions" }).click();
@@ -164,12 +164,12 @@ suite.define(() => {
         "permissions",
       ]);
 
-      await gateway.setMethodResponse("o.setup.activate", {
+      await gateway.setMethodResponse("aurotrone.setup.activate", {
         ok: false,
         error: "The local model stopped.",
       });
       await card.getByRole("button", { name: "Local model", exact: true }).click();
-      expect((await gateway.waitForRequest("o.setup.activate")).params).toEqual({
+      expect((await gateway.waitForRequest("aurotrone.setup.activate")).params).toEqual({
         kind: "ollama",
       });
       await card.getByText("The local model stopped.", { exact: true }).waitFor();
@@ -178,7 +178,7 @@ suite.define(() => {
         selected,
         card.getByRole("alert"),
       ]);
-      await gateway.setMethodResponse("o.setup.activate", {
+      await gateway.setMethodResponse("aurotrone.setup.activate", {
         ok: true,
         modelRef: local.modelRef,
       });
@@ -191,7 +191,7 @@ suite.define(() => {
       await card.getByRole("button", { name: "Dismiss", exact: true }).click();
       await card.waitFor({ state: "detached" });
       await page.reload();
-      await gateway.waitForRequest("o.setup.auto");
+      await gateway.waitForRequest("aurotrone.setup.auto");
       expect(await card.count()).toBe(0);
     });
   });
@@ -201,10 +201,10 @@ suite.define(() => {
       await nativeSetup(page);
       const gateway = await install(page, {
         methodResponses: {
-          "o.setup.auto": {
+          "aurotrone.setup.auto": {
             sequence: [reuse ? shared : needsSignIn, { ...configured, status: "activated" }],
           },
-          "o.setup.auth.start": { sessionId: "sign-in", done: false, status: "running" },
+          "aurotrone.setup.auth.start": { sessionId: "sign-in", done: false, status: "running" },
           "wizard.next": {
             sequence: [
               {
@@ -237,11 +237,11 @@ suite.define(() => {
         await sharedNotice.waitFor();
         await capture(page, "shared-codex-login", card, [signIn, sharedNotice]);
       } else {
-        expect(await gateway.getRequests("o.chat")).toHaveLength(0);
+        expect(await gateway.getRequests("aurotrone.chat")).toHaveLength(0);
         await capture(page, "needs-sign-in-automatic-setup", card, [signIn]);
       }
       await signIn.click();
-      expect((await gateway.waitForRequest("o.setup.auth.start")).params).toMatchObject({
+      expect((await gateway.waitForRequest("aurotrone.setup.auth.start")).params).toMatchObject({
         authChoice: reuse ? "codex-separate-sign-in" : "openai-codex",
       });
       const confirmation = card.getByRole("textbox", { name: "Enter the confirmation code" });
@@ -255,7 +255,7 @@ suite.define(() => {
           })
         ).params,
       ).toMatchObject({ answer: { stepId: "confirmation", value: "DEMO-CONFIRMATION" } });
-      await gateway.waitForRequest("o.setup.auto", { after: 1 });
+      await gateway.waitForRequest("aurotrone.setup.auto", { after: 1 });
       const selected = card.getByRole("heading", { name: /Using Codex/ });
       await selected.waitFor();
       await sharedNotice.waitFor({ state: "detached" });
@@ -286,12 +286,12 @@ suite.define(() => {
       await suite.withPage(options, async ({ page }) => {
         const gateway = await install(page, {
           methodResponses: {
-            "o.setup.auto": {
+            "aurotrone.setup.auto": {
               ...needsSignIn,
               status,
               attempts: [{ kind: local.kind, label: local.label, error }],
             },
-            "o.setup.auth.start": { sessionId: "recovery", done: true, status: "done" },
+            "aurotrone.setup.auth.start": { sessionId: "recovery", done: true, status: "done" },
           },
         });
         await page.goto(`${suite.server.baseUrl}custodian?onboarding=1`);
@@ -301,10 +301,10 @@ suite.define(() => {
         await failure.waitFor();
         const signIn = card.getByRole("button", { name: "Sign in with ChatGPT" });
         await signIn.waitFor();
-        expect(await gateway.getRequests("o.chat")).toHaveLength(0);
+        expect(await gateway.getRequests("aurotrone.chat")).toHaveLength(0);
         await capture(page, `${status}-failure-with-sign-in`, card, [failure, signIn]);
         await signIn.click();
-        expect((await gateway.waitForRequest("o.setup.auth.start")).params).toMatchObject({
+        expect((await gateway.waitForRequest("aurotrone.setup.auth.start")).params).toMatchObject({
           authChoice: needsSignIn.signIn!.authOptionId,
         });
       });
@@ -318,7 +318,7 @@ suite.define(() => {
         if (native) {
           await nativeSetup(page);
         }
-        await install(page, { methodResponses: { "o.setup.auto": unavailable } });
+        await install(page, { methodResponses: { "aurotrone.setup.auto": unavailable } });
         await page.goto(`${suite.server.baseUrl}custodian?onboarding=1`);
         const card = page.locator(".custodian-setup");
         const failure = card.getByText("The download could not be completed.", { exact: false });

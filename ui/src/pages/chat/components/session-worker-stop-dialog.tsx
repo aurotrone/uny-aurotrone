@@ -17,7 +17,7 @@ function SessionWorkerStopDialog(props: {
 }) {
   let cancelButton!: HTMLButtonElement;
   return (
-    <o-modal-dialog
+    <aurotrone-modal-dialog
       prop:initialFocus={() => cancelButton}
       class="session-worker-stop-dialog"
       label={props.title ?? t("sessionsView.workerStopTitle")}
@@ -34,7 +34,7 @@ function SessionWorkerStopDialog(props: {
           closeDisabled={props.pending}
           onClose={props.onCancel}
         />
-        <o-modal-actions class="oc-dialog__footer">
+        <aurotrone-modal-actions class="oc-dialog__footer">
           <button
             type="button"
             class="btn"
@@ -69,9 +69,9 @@ function SessionWorkerStopDialog(props: {
               {t("sessionsView.workerStopping")}
             </span>
           </button>
-        </o-modal-actions>
+        </aurotrone-modal-actions>
       </section>
-    </o-modal-dialog>
+    </aurotrone-modal-dialog>
   );
 }
 

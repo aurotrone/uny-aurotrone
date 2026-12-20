@@ -14,7 +14,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../../config/runtime-snapshot.js";
 import { resolveClientCredentialStorePath } from "../../../infra/client-credential-paths.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { pairOperatorDeviceFixture } from "../../paired-device.test-support.js";
 import { createSignedDevice, gatewayRequest } from "../../request-frame.test-support.js";
 import { GatewayConnectionWork } from "../../server-connection-work.js";
@@ -92,8 +92,8 @@ describe("combined connect catalog handshake", () => {
 
   it("negotiates hello features and model catalog independently without leaking offers onto the stored client", async () => {
     setRuntimeConfigSnapshot(GATEWAY_CONFIG);
-    await withOTestState(
-      { prefix: "o-combined-catalog-handshake-", prepareProfileCatalog: true },
+    await withAurotroneTestState(
+      { prefix: "aurotrone-combined-catalog-handshake-", prepareProfileCatalog: true },
       async () => {
         const featureCap = GATEWAY_CLIENT_CAPS.HELLO_FEATURE_CATALOG;
         const ordinaryCaps = [
@@ -111,7 +111,7 @@ describe("combined connect catalog handshake", () => {
           identityPath,
           scopes: ["operator.read"],
           tokenScopes: ["operator.read"],
-          clientId: "o-control-ui",
+          clientId: "aurotrone-control-ui",
           clientMode: "ui",
           callerScopes: ["operator.admin", "operator.pairing", "operator.read"],
         });
@@ -263,7 +263,7 @@ describe("combined connect catalog handshake", () => {
             identityPath,
             token: deviceToken,
             scopes: ["operator.read"],
-            clientId: "o-control-ui",
+            clientId: "aurotrone-control-ui",
             clientMode: "ui",
             nonce: connectNonce,
           });
@@ -280,7 +280,7 @@ describe("combined connect catalog handshake", () => {
                   minProtocol: PROTOCOL_VERSION,
                   maxProtocol: PROTOCOL_VERSION,
                   client: {
-                    id: "o-control-ui",
+                    id: "aurotrone-control-ui",
                     version: "dev",
                     platform: "test",
                     mode: "ui",

@@ -159,7 +159,7 @@ function authenticatedFixtureReceipt<T>(receipt: T) {
   return {
     receipt,
     signature: createHmac("sha256", "fixture-secret")
-      .update(JSON.stringify(["o-boat-receipt-v1", "f".repeat(40), receipt]))
+      .update(JSON.stringify(["aurotrone-boat-receipt-v1", "f".repeat(40), receipt]))
       .digest("hex"),
   };
 }

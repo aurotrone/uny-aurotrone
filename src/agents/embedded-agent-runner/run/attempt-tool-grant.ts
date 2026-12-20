@@ -56,7 +56,7 @@ export function resolveHostToolConstructionPlan({
       includeBaseCodingTools: families.has("base-coding"),
       includeShellTools: families.has("shell"),
       includeChannelTools: includePluginTools,
-      includeOTools: families.has("aurotrone"),
+      includeAurotroneTools: families.has("aurotrone"),
       includePluginTools,
     },
   };

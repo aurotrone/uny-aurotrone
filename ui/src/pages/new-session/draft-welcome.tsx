@@ -1,6 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { createMemo } from "solid-js";
-import { createMemberWelcomeSlot } from "../../components/o-id/member-welcome-slot.tsx";
+import { createMemberWelcomeSlot } from "../../components/aurotrone-id/member-welcome-slot.tsx";
 import { useOptionalApplication } from "../../lib/reactive/context.ts";
 import { projectSessionList } from "../../lib/reactive/domain-capabilities.ts";
 import { i18nRevision } from "../../lib/reactive/i18n.ts";

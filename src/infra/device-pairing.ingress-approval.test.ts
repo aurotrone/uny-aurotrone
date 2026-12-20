@@ -6,7 +6,7 @@ import { approveDevicePairing } from "./device-pairing-approval.js";
 import { persistDevicePairingStoreState } from "./device-pairing-store.js";
 import { getPairedDevice, listDevicePairing, requestDevicePairing } from "./device-pairing.js";
 
-const suiteRootTracker = createSuiteTempRootTracker({ prefix: "o-ingress-pairing-" });
+const suiteRootTracker = createSuiteTempRootTracker({ prefix: "aurotrone-ingress-pairing-" });
 let baseDir = "";
 const read = ["operator.read"];
 const readWrite = ["operator.read", "operator.write"];

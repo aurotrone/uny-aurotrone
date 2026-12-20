@@ -11,9 +11,9 @@ import {
   type SqliteSchemaFacts,
 } from "../../infra/sqlite-schema-facts.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { ensureStatePostgresFragment } from "../../state/o-state-db-engine.js";
-import { ensureColumn, tableExists } from "../../state/o-state-db-schema-helpers.js";
-import { getOStateFeatureSchemaSql } from "../../state/o-state-feature-schema.js";
+import { ensureStatePostgresFragment } from "../../state/aurotrone-state-db-engine.js";
+import { ensureColumn, tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+import { getAurotroneStateFeatureSchemaSql } from "../../state/aurotrone-state-feature-schema.js";
 import { drainWorkerSessionPlacement } from "./placement-drain.js";
 import type {
   WorkerPlacementMoveIntent,
@@ -50,7 +50,7 @@ type MoveSourceCompletion = {
 const ensuredMoveSchemaHandles = new WeakMap<EngineConnection, SqliteSchemaFacts>();
 const installWorkerPlacementMoveSchema = createSqliteSchemaEnsurer(
   () =>
-    getOStateFeatureSchemaSql("worker_session_placement_moves", {
+    getAurotroneStateFeatureSchemaSql("worker_session_placement_moves", {
       errorMessage: "Worker placement move schema marker is missing",
     }),
   { tables: ["worker_session_placement_moves"] },

@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { modelDefinition, providerConfig } from "../../agents/model-auth.fixtures.test-support.js";
 import type { buildModelAliasIndex as BuildModelAliasIndex } from "../../agents/model-selection.js";
 import type { createModelVisibilityPolicy as CreateModelVisibilityPolicy } from "../../agents/model-visibility-policy.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { maybeHandleModelDirectiveInfo } from "./directive-handling.model.js";
 import type { parseInlineSessionDirectives as ParseInlineSessionDirectives } from "./directive-handling.parse.js";
 
@@ -131,7 +131,7 @@ export function registerModelStatusDirectiveTests(harness: ModelStatusTestHarnes
           main: { models: { "provider-b/model-b": { alias: "approved" } } },
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
     const scope = { cfg, defaultProvider: "provider-a", agentId: "main" };
     const policy = createModelVisibilityPolicy({ ...scope, catalog: [], defaultModel: "model-a" });
     const agentAliasIndex = buildModelAliasIndex(scope);

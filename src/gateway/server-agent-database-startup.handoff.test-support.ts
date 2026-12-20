@@ -12,10 +12,10 @@ import { createDeferredCore } from "../shared/deferred.js";
 import { readAgentDatabaseReadAdmissionRefusal } from "../state/agent-database-admission.js";
 import type { getAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 
 export async function prepareAgentHandoffStores(agentIds: string[], env: NodeJS.ProcessEnv) {
@@ -29,9 +29,9 @@ export async function prepareAgentHandoffStores(agentIds: string[], env: NodeJS.
       },
     },
   });
-  const paths = agentIds.map((agentId) => openOAgentDatabase({ agentId, env }).path);
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  const paths = agentIds.map((agentId) => openAurotroneAgentDatabase({ agentId, env }).path);
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   await closeStateDatabaseForTest();
   for (const pathname of paths) {
     retireSqliteDatabaseAdmissionForPath(pathname);

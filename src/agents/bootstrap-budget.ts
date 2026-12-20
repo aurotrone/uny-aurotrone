@@ -1,7 +1,7 @@
 import path from "node:path";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { normalizeUniqueTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   BootstrapInjectionStat,
   BootstrapPromptWarning,
@@ -212,7 +212,7 @@ export function analyzeBootstrapBudget(params: {
 }
 
 export function buildBootstrapBudgetState(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentId?: string | null;
   files: BootstrapInjectionStat[];
   previousSignature?: string;

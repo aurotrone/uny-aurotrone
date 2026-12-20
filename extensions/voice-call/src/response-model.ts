@@ -1,13 +1,13 @@
-import { resolveDefaultModelForAgent } from "o/plugin-sdk/agent-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { OPluginApi } from "../api.js";
+import { resolveDefaultModelForAgent } from "aurotrone/plugin-sdk/agent-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { AurotronePluginApi } from "../api.js";
 import type { VoiceCallConfig } from "./config.js";
 
 export function resolveVoiceResponseModel(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   voiceConfig: VoiceCallConfig;
-  agentRuntime: OPluginApi["runtime"]["agent"];
+  agentRuntime: AurotronePluginApi["runtime"]["agent"];
 }): {
   provider: string;
   model: string;

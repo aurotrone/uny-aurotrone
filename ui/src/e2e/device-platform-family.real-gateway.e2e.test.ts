@@ -17,7 +17,7 @@ import {
   rejectDevicePairing,
   type PairedDevice,
 } from "../../../src/infra/device-pairing.js";
-import { createOTestState } from "../../../src/test-utils/o-test-state.ts";
+import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import {
   startBuiltControlUiE2eServer,
@@ -96,7 +96,7 @@ suite.define(() => {
   it("keeps signed browser identities while rendering fresh and legacy Mac and iPad labels", async (context) => {
     const port = await getFreePort();
     const token = "synthetic-platform-gateway-token";
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "platform-family-proof",
       layout: "home",
       env: {
@@ -259,7 +259,7 @@ suite.define(() => {
               url.searchParams.set("gatewayUrl", `ws://127.0.0.1:${port}`);
               url.hash = `token=${token}`;
               await page.goto(url.toString());
-              const confirmation = page.locator("o-gateway-url-confirmation");
+              const confirmation = page.locator("aurotrone-gateway-url-confirmation");
               await confirmation.waitFor();
               await confirmation.getByRole("button", { name: /^Switch to / }).click();
               await expect.poll(() => deviceId).not.toBe("");
@@ -371,7 +371,7 @@ suite.define(() => {
                   )
                   .click();
                 await page
-                  .locator("o-modal-dialog")
+                  .locator("aurotrone-modal-dialog")
                   .last()
                   .getByRole("button", { name: "Remove", exact: true })
                   .click();
@@ -403,7 +403,7 @@ suite.define(() => {
                   publicKey: current.publicKey,
                   role: "operator",
                   scopes: current.scopes,
-                  clientId: "o-control-ui",
+                  clientId: "aurotrone-control-ui",
                   clientMode: "webchat",
                   platform: "MacIntel",
                   deviceFamily: "Mac",

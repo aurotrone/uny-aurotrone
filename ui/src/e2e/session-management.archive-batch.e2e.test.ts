@@ -42,7 +42,7 @@ suite.define(() => {
         );
 
         await page.goto(`${suite.server.baseUrl}chat`);
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         const rowFor = ui.sessionRows(sidebar);
         const eachRow = async (check: (row: Locator) => Promise<unknown>, offset = 0) => {
           for (const key of batchKeys.slice(offset)) {
@@ -81,7 +81,7 @@ suite.define(() => {
 
         await eachRow((row) => row.click({ modifiers: ["Alt"] }));
         await rowFor(batchKeys[0]).click({ button: "right" });
-        const batchMenu = page.locator("o-session-menu");
+        const batchMenu = page.locator("aurotrone-session-menu");
         const archiveItem = ui.menuItem(batchMenu, `Archive ${batchKeys.length}`, false);
         await ui.visible(archiveItem, 10_000);
         const deleteItem = ui.menuItem(batchMenu, `Delete ${batchKeys.length}…`, false);
@@ -100,7 +100,7 @@ suite.define(() => {
           await eachRow((row) => ui.visible(row));
           expect(await gateway.getRequests("sessions.patchMany")).toEqual([]);
           await rowFor(batchKeys[0]).click({ button: "right" });
-          await ui.menuItem(page.locator("o-session-menu"), "Archive 3", false).click();
+          await ui.menuItem(page.locator("aurotrone-session-menu"), "Archive 3", false).click();
           confirm = await support.waitForConfirmModal(page);
         }
         await ui.button(confirm, "Archive 3").click();

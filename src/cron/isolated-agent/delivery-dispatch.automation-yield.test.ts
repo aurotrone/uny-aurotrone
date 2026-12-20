@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { createRequesterYieldCallback } from "../../agents/o-tools.requester-yield.js";
+import { createRequesterYieldCallback } from "../../agents/aurotrone-tools.requester-yield.js";
 import {
   createSubagentStoreRunFixture,
   saveSubagentRegistryToSqlite,
@@ -16,7 +16,7 @@ import {
   installQueueTestPlugin,
   useOutboundRuntime,
 } from "../../infra/outbound/deliver.custody.test-support.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { resolveCronDeliveryPlan } from "../delivery-plan.js";
 import { dispatchCronDelivery } from "./delivery-dispatch.js";
 import { makeBaseParams } from "./delivery-dispatch.test-fixtures.js";
@@ -32,7 +32,7 @@ afterEach(() => resetSubagentRegistryForTests({ persist: false }));
 it.each(["none", "announce"] as const)(
   "settles child output after automation yield under delivery %s",
   async (mode) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "minimal", env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
       async () => {
         installQueueTestPlugin();

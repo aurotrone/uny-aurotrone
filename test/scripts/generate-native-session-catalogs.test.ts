@@ -10,9 +10,9 @@ const script = fileURLToPath(
 );
 
 it("checks generated drift and removes retired local declarations without changing external ownership", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-native-catalog-generator-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-native-catalog-generator-"));
   try {
-    const manifestPath = path.join(root, "extensions/owned/o.plugin.json");
+    const manifestPath = path.join(root, "extensions/owned/aurotrone.plugin.json");
     const feedPath = path.join(root, "scripts/lib/official-external-plugin-catalog.json");
     await fs.mkdir(path.dirname(manifestPath), { recursive: true });
     await fs.mkdir(path.dirname(feedPath), { recursive: true });
@@ -45,7 +45,7 @@ it("checks generated drift and removes retired local declarations without changi
     expect(run().status).toBe(0);
     expect(run("--check").status).toBe(0);
     const beforeRemoval = await fs.readFile(feedPath, "utf8");
-    expect(JSON.parse(beforeRemoval).entries[0].o.setup.nativeSessionCatalog).toEqual(
+    expect(JSON.parse(beforeRemoval).entries[0].aurotrone.setup.nativeSessionCatalog).toEqual(
       catalog,
     );
     await fs.writeFile(manifestPath, JSON.stringify({ id: "owned" }));
@@ -53,8 +53,8 @@ it("checks generated drift and removes retired local declarations without changi
     expect(await fs.readFile(feedPath, "utf8")).toBe(beforeRemoval);
     expect(run().status).toBe(0);
     const feed = JSON.parse(await fs.readFile(feedPath, "utf8"));
-    expect(feed.entries[0].o.setup).toEqual({ requiresRuntime: false });
-    expect(feed.entries[1].o).toEqual(unknown);
+    expect(feed.entries[0].aurotrone.setup).toEqual({ requiresRuntime: false });
+    expect(feed.entries[1].aurotrone).toEqual(unknown);
     expect(
       JSON.parse(
         await fs.readFile(path.join(root, "scripts/lib/native-session-catalogs.json"), "utf8"),
@@ -62,7 +62,7 @@ it("checks generated drift and removes retired local declarations without changi
     ).toEqual([]);
     expect(
       await fs.readFile(
-        path.join(root, "apps/macos/Sources/O/Resources/NativeSessionCatalogs.json"),
+        path.join(root, "apps/macos/Sources/Aurotrone/Resources/NativeSessionCatalogs.json"),
         "utf8",
       ),
     ).toBe("[]\n");

@@ -122,7 +122,7 @@ mkdir -p "$OUT_DIR"
 
 echo "Creating DMG: $OUT_PATH"
 
-DMG_TEMP="$(mktemp -d "${TMPDIR:-/tmp}/o-dmg.XXXXXX")"
+DMG_TEMP="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-dmg.XXXXXX")"
 DMG_SOURCE="$DMG_TEMP/source"
 MOUNT_POINT="$DMG_TEMP/mount"
 DMG_RW_PATH="$DMG_TEMP/image-rw.dmg"
@@ -234,7 +234,7 @@ if [[ "${SKIP_DMG_STYLE:-0}" != "1" ]]; then
     echo "WARN: DMG background missing: $DMG_BACKGROUND_SMALL / $DMG_BACKGROUND_PATH" >&2
   fi
 
-  ICON_SRC="$ROOT_DIR/apps/macos/Sources/O/Resources/O.icns"
+  ICON_SRC="$ROOT_DIR/apps/macos/Sources/Aurotrone/Resources/Aurotrone.icns"
   if [[ -f "$ICON_SRC" ]]; then
     cp "$ICON_SRC" "$MOUNT_POINT/.VolumeIcon.icns"
     if command -v SetFile >/dev/null 2>&1; then

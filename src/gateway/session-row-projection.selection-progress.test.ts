@@ -8,8 +8,8 @@ import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import * as plugins from "../plugins/runtime.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as reads from "./server-methods/sessions-read-cache.test-support.js";
 import {
   invalidateSessionAutomationIndex,
@@ -58,7 +58,7 @@ it.for([
 ] satisfies [string, SessionsListParams, string, string[]][])(
   "preserves %s readiness when listing a sidebar page",
   async ([, options, firstExpected, keys], { signal }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const visible = { agentId: "main", sessionKey: visibleKey };
       rowFixture.seedRow(visibleKey, {
         sessionId: "visible",
@@ -127,7 +127,7 @@ describe("automation bindings", () => {
   afterEach(() => registerSessionAutomationSource(null));
 
   it("rebuilds only changed automation bindings and preserves complete unrelated rows", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const keys = ["bound", "next", "parent", "other"].map((name) => `agent:main:${name}`);
       for (const [index, sessionKey] of keys.entries()) {
         rowFixture.seedRow(sessionKey, {
@@ -150,7 +150,7 @@ describe("automation bindings", () => {
       }
       const before = snapshot();
       const databaseReads = vi.spyOn(history, "withSessionHistoryWorkerDatabases");
-      const sharedReads = vi.spyOn(stateReads, "executeExistingOStateRead");
+      const sharedReads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
       const refresh = async (expectedCount: number, boundKey?: string) => {
         const count = projection.materializedCount;
         invalidateSessionAutomationIndex();
@@ -179,7 +179,7 @@ describe("automation bindings", () => {
   });
 
   it("keeps automation aliases scoped to their logical agent in a shared store", async () => {
-    await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
       const storePath = `${stateDir}/shared-sessions.json`;
       const sharedConfig = {
         session: { store: storePath, scope: "global" as const },
@@ -220,7 +220,7 @@ describe("automation bindings", () => {
 it.each(["parent model change", "late cron registration"])(
   "settles selection of materialized opaque-ownership rows after %s",
   async (invalidation) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const parentKey = "agent:main:parent";
       const parent = { sessionId: "parent", updatedAt: 1 };
       const keys = Array.from({ length: 3 }, (_, index) => `agent:main:opaque-${index}`);

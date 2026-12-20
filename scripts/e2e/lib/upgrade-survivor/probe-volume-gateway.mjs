@@ -89,7 +89,7 @@ for (const index of indexes) {
   }
   const actual = history.messages.map((message) => ({
     // eslint-disable-next-line no-underscore-dangle -- Public Gateway transcript metadata field.
-    id: message.__o?.id,
+    id: message.__aurotrone?.id,
     role: message.role,
     content: message.content,
   }));

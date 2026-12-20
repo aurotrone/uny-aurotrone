@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { jsonResult } from "../../agents/tools/common.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
 import {
@@ -89,7 +89,7 @@ describe("runMessageAction gateway dispatch", () => {
         {
           cfg:
             action === "poll"
-              ? ({ channels: { pollchat: { botToken: "tok" } } } as OConfig)
+              ? ({ channels: { pollchat: { botToken: "tok" } } } as AurotroneConfig)
               : createEnabledMessageActionConfig(channel),
           ...(action === "react"
             ? {

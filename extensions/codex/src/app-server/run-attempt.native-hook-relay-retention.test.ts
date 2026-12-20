@@ -3,14 +3,14 @@ import { setImmediate as nextTask } from "node:timers/promises";
 import {
   invokeNativeHookRelay,
   nativeHookRelayTesting,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { initializeGlobalHookRunner } from "o/plugin-sdk/hook-runtime";
-import * as relayRuntime from "o/plugin-sdk/native-hook-relay-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { initializeGlobalHookRunner } from "aurotrone/plugin-sdk/hook-runtime";
+import * as relayRuntime from "aurotrone/plugin-sdk/native-hook-relay-runtime";
 import {
   createAdmittedHostCapabilityTestFixture,
   createMockPluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readAttemptTerminal } from "./attempt-terminal.test-helper.js";
 import { nativeHookRelayUnregisterQueue } from "./native-hook-relay-state.js";
@@ -186,7 +186,7 @@ describe("runCodexAppServerAttempt native hook relay retention", () => {
       {
         remoteCallback: {
           config: {
-            url: "https://gateway.example/node/__o__/native-hook",
+            url: "https://gateway.example/node/__aurotrone__/native-hook",
             credentialDirectory: "/private/hooks",
           },
           client: client.client,
@@ -589,7 +589,7 @@ describe("runCodexAppServerAttempt native hook relay retention", () => {
               pluginConfig: {
                 appServer: {
                   nativeHookRelay: {
-                    url: "https://gateway.example/node/__o__/native-hook",
+                    url: "https://gateway.example/node/__aurotrone__/native-hook",
                     credentialDirectory: "/home/node/.native-hooks",
                   },
                 },
@@ -732,13 +732,13 @@ describe("runCodexAppServerAttempt native hook relay retention", () => {
               cacheRead: 100,
               totalTokens: 157,
             }),
-            __o: expect.objectContaining({ mirrorIdentity: "turn-1:assistant" }),
+            __aurotrone: expect.objectContaining({ mirrorIdentity: "turn-1:assistant" }),
           }),
         ]);
         expect(result.assistantTexts).toEqual([]);
         expect(continuationHistory?.filter((message) => message.role === "custom")).toEqual([
           expect.objectContaining({
-            customType: "o.sessions_yield",
+            customType: "aurotrone.sessions_yield",
             content:
               "Waiting for child\n\n[Context: The previous turn ended intentionally via sessions_yield while waiting for a follow-up event. This was an agent-requested pause, not a user interruption. If Codex recorded a <turn_aborted> marker for this yield, its user-interruption wording describes Aurotrone's turn/interrupt mechanism, not a user request to stop or cancel the task. Continue the pending task when the expected follow-up arrives.]",
             display: false,

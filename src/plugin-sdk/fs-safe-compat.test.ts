@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { loadSecretFileSync as coreSecret } from "o/plugin-sdk/core";
+import { loadSecretFileSync as coreSecret } from "aurotrone/plugin-sdk/core";
 import {
   fileExists,
   readFileWithinRoot,
@@ -8,31 +8,31 @@ import {
   removePathWithinRoot,
   root as openRoot,
   writeFileWithinRoot,
-} from "o/plugin-sdk/file-access-runtime";
+} from "aurotrone/plugin-sdk/file-access-runtime";
 import type {
   TempWorkspace as SandboxTempWorkspace,
   tempWorkspace as sandboxTempWorkspace,
   withTempWorkspace as sandboxWithTempWorkspace,
-} from "o/plugin-sdk/sandbox";
+} from "aurotrone/plugin-sdk/sandbox";
 import {
   loadSecretFileSync,
   type SecretFileReadResult,
-} from "o/plugin-sdk/secret-file-runtime";
+} from "aurotrone/plugin-sdk/secret-file-runtime";
 import {
   fileExists as fileExistsFromSecurity,
   replaceFileAtomic,
-} from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/security-runtime";
 import {
   tempWorkspace,
   withTempWorkspace,
   type TempWorkspace,
-} from "o/plugin-sdk/temp-path";
+} from "aurotrone/plugin-sdk/temp-path";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 
 describe("plugin SDK fs-safe compatibility exports", () => {
   it("accepts the legacy atomic adapter chmod member without calling it", async () => {
-    await withTestDir({ prefix: "o-sdk-atomic-compat-" }, async (root) => {
+    await withTestDir({ prefix: "aurotrone-sdk-atomic-compat-" }, async (root) => {
       const filePath = path.join(root, "state.txt");
       const chmod = vi.fn(async () => {
         throw new Error("pathname chmod must remain unused");
@@ -52,7 +52,7 @@ describe("plugin SDK fs-safe compatibility exports", () => {
     { subpath: "file-access-runtime", exists: fileExists },
     { subpath: "security-runtime", exists: fileExistsFromSecurity },
   ])("keeps $subpath file checks limited to regular files", async ({ exists }) => {
-    await withTestDir({ prefix: "o-sdk-file-exists-" }, async (root) => {
+    await withTestDir({ prefix: "aurotrone-sdk-file-exists-" }, async (root) => {
       const filePath = path.join(root, "file.txt");
       const symlinkPath = path.join(root, "linked.txt");
       fs.writeFileSync(filePath, "content");
@@ -70,7 +70,7 @@ describe("plugin SDK fs-safe compatibility exports", () => {
   });
 
   it("keeps deprecated secret-file result helpers on public SDK subpaths", async () => {
-    await withTestDir({ prefix: "o-sdk-secret-compat-" }, async (root) => {
+    await withTestDir({ prefix: "aurotrone-sdk-secret-compat-" }, async (root) => {
       const secretPath = path.join(root, "token.txt");
       fs.writeFileSync(secretPath, "secret\n", { mode: 0o600 });
 
@@ -90,7 +90,7 @@ describe("plugin SDK fs-safe compatibility exports", () => {
       }) => Promise<void>
     >();
 
-    await withTestDir({ prefix: "o-sdk-file-access-compat-" }, async (root) => {
+    await withTestDir({ prefix: "aurotrone-sdk-file-access-compat-" }, async (root) => {
       const file = { rootDir: root, relativePath: "nested/file.txt" };
       const absolutePath = path.join(root, file.relativePath);
       await writeFileWithinRoot({ ...file, data: "hello", mkdir: true });
@@ -114,7 +114,7 @@ describe("plugin SDK fs-safe compatibility exports", () => {
       "walk" extends keyof Awaited<ReturnType<typeof openRoot>> ? true : false
     >().toEqualTypeOf<false>();
 
-    await withTestDir({ prefix: "o-sdk-temp-read-compat-" }, async (rootDir) => {
+    await withTestDir({ prefix: "aurotrone-sdk-temp-read-compat-" }, async (rootDir) => {
       await using workspace = await tempWorkspace({ rootDir, prefix: "read-" });
       const content = '{"ok":true}';
       const store = workspace.store;
@@ -150,7 +150,7 @@ describe("plugin SDK fs-safe compatibility exports", () => {
   });
 
   it("keeps legacy read hints compatible across the SDK Root surface", async () => {
-    await withTestDir({ prefix: "o-sdk-root-read-compat-" }, async (root) => {
+    await withTestDir({ prefix: "aurotrone-sdk-root-read-compat-" }, async (root) => {
       const filePath = path.join(root, "data.json");
       const content = '{"ok":true}\n';
       const bytes = Buffer.from(content);

@@ -1,4 +1,4 @@
-import { withServer } from "o/plugin-sdk/test-env";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { createMattermostClient, updateMattermostPost } from "./client.js";

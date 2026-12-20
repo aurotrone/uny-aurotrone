@@ -122,7 +122,7 @@ it("delivers literal human input once and reconciles the durable receipt", async
     const staged = await readSessionSubmittedInput(f.scope, "active-steer-input:user", {
       includeSource: true,
     });
-    expect(staged?.message["__o"]).toMatchObject({
+    expect(staged?.message["__aurotrone"]).toMatchObject({
       activeSteer: {
         profileId: profile.id,
         runId: "active-steer-run",
@@ -152,7 +152,7 @@ it("delivers literal human input once and reconciles the durable receipt", async
     includeSource: true,
     includeCompletion: true,
   });
-  expect(source?.message["__o"]).toMatchObject({
+  expect(source?.message["__aurotrone"]).toMatchObject({
     activeSteer: { profileId: profile.id, runId: "active-steer-run", sessionId: f.scope.sessionId },
     requesterOrigin: { operatorProfileId: profile.id },
   });
@@ -282,7 +282,7 @@ it.each(["replacement", "completed", "scope-revoked"])(
           role: "user",
           content: "/stop literal",
           idempotencyKey: "active-steer-input:user",
-          __o: { requesterOrigin: { operatorProfileId: profile.id } },
+          __aurotrone: { requesterOrigin: { operatorProfileId: profile.id } },
         },
       });
       expect((await send(f, { idempotencyKey: "after-revocation" })).mock.calls[0]?.[0]).toBe(
@@ -334,7 +334,7 @@ it("never replays retained active-only input during restart recovery", async () 
       timestamp: 1,
       content: "never dispatch",
       idempotencyKey: "restart-steer:user",
-      __o: {
+      __aurotrone: {
         activeSteer: {
           runId: "ended-run",
           profileId: "fixture-person",
@@ -431,7 +431,7 @@ it.each(["rejected", "accepted"] as const)(
       includeCompletion: true,
     });
     expect(source?.completion?.activeSteer).toMatchObject({ status, runId: "active-steer-run" });
-    expect(source?.message["__o"]).toMatchObject({
+    expect(source?.message["__aurotrone"]).toMatchObject({
       activeSteer: { runId: "active-steer-run" },
     });
     f.context.dedupe.clear();

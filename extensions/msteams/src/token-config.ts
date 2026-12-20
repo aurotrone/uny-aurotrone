@@ -1,10 +1,10 @@
-import type { MSTeamsConfig } from "o/plugin-sdk/config-contracts";
+import type { MSTeamsConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   hasConfiguredSecretInput,
   normalizeResolvedSecretInputString,
   normalizeSecretInputString,
-} from "o/plugin-sdk/secret-input";
-import { readNonBlankString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/secret-input";
+import { readNonBlankString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 type MSTeamsCredentialConfig = Pick<
   MSTeamsConfig,

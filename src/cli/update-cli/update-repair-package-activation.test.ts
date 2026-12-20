@@ -32,12 +32,12 @@ import {
   recordUpdateRunPhase,
 } from "../../infra/update-run-ledger.js";
 import { defaultRuntime } from "../../runtime.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { runRegisteredCli } from "../../test-utils/command-runner.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { writeFixtureJsonSync } from "../cli-fixtures.test-support.js";
 import { registerUpdateCli } from "../update-cli.js";
 import { withUpdateCommandExecutor } from "./update-command-executor.js";
@@ -55,12 +55,12 @@ vi.mock("./shared.js", async (original) => ({
 vi.mock("./update-command-finalize.js", () => ({ updateFinalizeCommand: mocks.finalize }));
 
 const fixtures = createPackageActivationLifetimeFixture();
-let state: OTestState;
+let state: AurotroneTestState;
 let fixtureRoot: string;
 beforeEach(async () => {
   vi.clearAllMocks();
   fixtureRoot = fixtures.setup().root;
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "repair-package-activation",
     env: { AUROTRONE_UPDATE_RUN_ID: undefined },
   });
@@ -79,9 +79,9 @@ afterEach(async () => {
 
 async function preparedOwnershipMismatch() {
   const f = await fixtures.prepare((anchor) => {
-    const launcher = path.resolve(path.dirname(anchor), "../../bin/o");
+    const launcher = path.resolve(path.dirname(anchor), "../../bin/aurotrone");
     fs.unlinkSync(launcher);
-    fs.symlinkSync("../lib/node_modules/o/o.mjs", launcher);
+    fs.symlinkSync("../lib/node_modules/aurotrone/aurotrone.mjs", launcher);
   });
   const record = openPackageActivationJournal(f.anchor).read();
   const observed = fs.lstatSync(f.launcher);
@@ -200,7 +200,7 @@ describe.skipIf(process.platform === "win32")("public package repair of obsolete
         return run.runId;
       });
       const ageMs = 14 * 24 * 60 * 60_000;
-      openOStateDatabase()
+      openAurotroneStateDatabase()
         .db.prepare("UPDATE update_runs SET created_at_ms = ?, updated_at_ms = ?")
         .run(Date.now() - ageMs, Date.now() - ageMs);
       const repairCli = () =>
@@ -293,9 +293,9 @@ describe.skipIf(process.platform === "win32")("public package repair of obsolete
           name: "aurotrone",
           version: "2026.10.1",
           type: "module",
-          bin: { aurotrone: "./o.mjs" },
+          bin: { aurotrone: "./aurotrone.mjs" },
         });
-        fs.writeFileSync(path.join(f.packageRoot, "o.mjs"), "// newer installed launcher\n");
+        fs.writeFileSync(path.join(f.packageRoot, "aurotrone.mjs"), "// newer installed launcher\n");
         fs.mkdirSync(path.join(f.packageRoot, "dist"));
         fs.writeFileSync(
           path.join(f.packageRoot, "dist/build-info.json"),
@@ -403,7 +403,7 @@ describe.skipIf(process.platform === "win32")("public package repair of obsolete
     );
     expect(fs.readFileSync(path.join(f.packageRoot, "package.json"), "utf8")).toContain("2.0.0");
     expect(fs.readFileSync(path.join(f.packageRoot, "dist/index.js"), "utf8")).toBe("export {};\n");
-    expect(fs.readlinkSync(f.launcher)).toBe("../lib/node_modules/o/o.mjs");
+    expect(fs.readlinkSync(f.launcher)).toBe("../lib/node_modules/aurotrone/aurotrone.mjs");
     expect(fs.readFileSync(f.launcher, "utf8")).toBe('import "./dist/index.js";\n');
     for (const detail of [
       "publication-settled-external-change",

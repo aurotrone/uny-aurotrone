@@ -1,7 +1,7 @@
 import { EventDispatcher } from "@larksuiteoapi/node-sdk";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
-import { createNonExitingRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import { createNonExitingRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AurotroneConfig } from "../runtime-api.js";
 import { FeishuConfigSchema } from "./config-schema.js";

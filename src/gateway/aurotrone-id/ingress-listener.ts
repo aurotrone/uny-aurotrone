@@ -6,18 +6,18 @@ import {
   INGRESS_HEADERS,
   isIrohEndpointKey,
   syntheticPeerAddress,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { markGatewayIngressTransport } from "../ingress-attribution.js";
 import { isTunnelApiRequest } from "./tunnel-api.js";
 import { TUNNEL_CHANNEL_ID_HEADER as channelHeader } from "./tunnel-ipc.js";
-import type { OIdTunnelPrincipal } from "./tunnel-principal.js";
+import type { AurotroneIdTunnelPrincipal } from "./tunnel-principal.js";
 
 export type ResolveBrowserChannel = (
   id: number,
   peer: string,
-) => OIdTunnelPrincipal | undefined;
+) => AurotroneIdTunnelPrincipal | undefined;
 
-export type OIdIngressListener = {
+export type AurotroneIdIngressListener = {
   socketPath: string;
   proxyToken: string;
   close(): Promise<void>;
@@ -31,13 +31,13 @@ export type TunnelApiHandler = (
   peerKey: string,
 ) => Promise<void>;
 
-export async function startOIdIngressListener(params: {
+export async function startAurotroneIdIngressListener(params: {
   socketPath: string;
   gatewayServer: () => HttpServer | undefined;
   log: IngressLogger;
   handleApi?: TunnelApiHandler;
   channel?: ResolveBrowserChannel;
-}): Promise<OIdIngressListener> {
+}): Promise<AurotroneIdIngressListener> {
   const proxyToken = randomBytes(32).toString("base64url");
   const expected = Buffer.from(proxyToken);
 
@@ -50,7 +50,7 @@ export async function startOIdIngressListener(params: {
       !timingSafeEqual(Buffer.from(token), expected) ||
       !isIrohEndpointKey(peerKey)
     ) {
-      params.log.warn("o-id: refused an ingress request without a valid proxy token");
+      params.log.warn("aurotrone-id: refused an ingress request without a valid proxy token");
       return undefined;
     }
     const rawId = req.headers[channelHeader];
@@ -74,7 +74,7 @@ export async function startOIdIngressListener(params: {
     }
     stripContractHeaders(req);
     markGatewayIngressTransport(req, {
-      kind: "o-id-tunnel",
+      kind: "aurotrone-id-tunnel",
       peerKey,
       clientIp,
       ...(resolveChannel ? { resolveChannel } : {}),
@@ -88,7 +88,7 @@ export async function startOIdIngressListener(params: {
       const ok = peerKey !== undefined;
       if (ok && params.handleApi && isTunnelApiRequest(req)) {
         params.handleApi(req, res, peerKey).catch((error: unknown) => {
-          params.log.warn(`o-id: tunnel API request failed: ${String(error)}`);
+          params.log.warn(`aurotrone-id: tunnel API request failed: ${String(error)}`);
           if (!res.headersSent) {
             res.writeHead(500, { connection: "close" });
           }

@@ -19,7 +19,7 @@ export async function activateAddedKey(params: {
   let result: SystemAgentSetupActivateResult;
   try {
     result = await params.client.request<SystemAgentSetupActivateResult>(
-      "o.setup.activate",
+      "aurotrone.setup.activate",
       { kind: `saved-auth:${params.profileId}`, agentId: params.agentId },
       { timeoutMs: null },
     );

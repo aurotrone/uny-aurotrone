@@ -23,7 +23,7 @@ import {
   loadTranscriptEvents,
 } from "../config/sessions/session-accessor.js";
 import { readSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { onAgentEvent } from "../infra/agent-events.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { resolvePluginArtifactDeclaredSurface } from "../plugins/capability-artifact.js";
@@ -37,7 +37,7 @@ import * as steering from "../sessions/session-controller.steer.js";
 import { onSessionTranscriptUpdate } from "../sessions/transcript-events.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import { writeToolCall } from "./gateway-provider-fixture.test-support.js";
@@ -99,7 +99,7 @@ it.for(["allowed", "revoked"] as const)(
   "settles Bob's selected retained send when Bob is %s before replay admission",
   async (scenario, { onTestFinished, signal }) => {
     const revoked = scenario === "revoked";
-    const state = await createOTestState(
+    const state = await createAurotroneTestState(
       kernelGatewayTestStateOptions("plugin-reload-send-revocation"),
     );
     onTestFinished(() => state.cleanup());
@@ -406,7 +406,7 @@ it.for(["allowed", "revoked"] as const)(
           },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     await state.writeConfig(cfg);
     setUserProfileRole(ensureProfileForEmail(ADMIN).id, "administrator");
     await seedInstalledPluginIndex(

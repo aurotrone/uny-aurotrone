@@ -1,4 +1,4 @@
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it } from "vitest";
 import { buildMatrixToolProgressMentionSafetyPrompt } from "../../live-transports/matrix/scenarios/scenario-runtime-prompts.js";
 import { runLoadedScenarioFlow } from "../../scenario-flow-runner.test-support.js";
@@ -44,7 +44,7 @@ const ERROR_PROMPT =
 
 const SENDER_CONTEXT = {
   type: "function_call_output",
-  name: "o_current_sender",
+  name: "aurotrone_current_sender",
   output: '{"sender":{"id":"qa-user"}}',
 };
 const NOTIFICATION_CONTEXT = {
@@ -141,7 +141,7 @@ it.each([
     role: "user",
     content: [
       textBlock(
-        '<external_o_current_sender>{"sender":{"id":"qa-user"}}</external_o_current_sender>',
+        '<external_aurotrone_current_sender>{"sender":{"id":"qa-user"}}</external_aurotrone_current_sender>',
       ),
     ],
   };

@@ -3,7 +3,7 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import * as schemaHelpers from "../state/o-state-db-schema-helpers.js";
+import * as schemaHelpers from "../state/aurotrone-state-db-schema-helpers.js";
 import { executeSqliteQuerySync } from "./kysely-sync.js";
 import {
   captureManagedUpdateLeaseDatabaseIdentity,

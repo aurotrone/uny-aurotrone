@@ -13,7 +13,7 @@ describe.skipIf(!hasGoToolchain)("docs-i18n Go module", () => {
   let tempDir = "";
 
   beforeAll(() => {
-    tempDir = mkdtempSync(path.join(tmpdir(), "o-docs-i18n-test-"));
+    tempDir = mkdtempSync(path.join(tmpdir(), "aurotrone-docs-i18n-test-"));
     binaryPath = path.join(
       tempDir,
       process.platform === "win32" ? "docs-i18n.test.exe" : "docs-i18n.test",

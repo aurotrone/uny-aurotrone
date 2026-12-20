@@ -36,7 +36,7 @@ beforeEach(() => {
     return true;
   });
   vi.mocked(callGatewayFromCli).mockImplementation(async (_method, _opts, raw) => {
-    // SAFETY: runUnlink sends only { action, auroId? } to oId.authority.
+    // SAFETY: runUnlink sends only { action, auroId? } to aurotroneId.authority.
     const params = raw as { action?: string; auroId?: string } | undefined;
     actions.push(params?.action === "unlink" ? `unlink:${String(params.auroId)}` : params?.action);
     return params?.action === "unlink_preview"

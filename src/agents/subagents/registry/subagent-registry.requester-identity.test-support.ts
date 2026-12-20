@@ -13,7 +13,7 @@ import {
   withPluginRuntimeGatewayRequestScope,
 } from "../../../plugins/runtime/gateway-request-scope.js";
 import { resolveGatewayOwnerOnlyToolDenylist } from "../../../security/dangerous-tools.js";
-import { withOTestState } from "../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { resolveTurnToolSurface } from "../../agent-tools.turn-authority.js";
 import type { AnyAgentTool } from "../../tools/common.js";
 import {
@@ -30,7 +30,7 @@ export function registerRequesterIdentityTests({
   updateRun,
 }: Pick<RegistryRegistrationFixture, "registration" | "updateRun">) {
   it("retains the exact channel requester across completion without borrowing a sibling", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const cfg = { commands: { ownerAllowFrom: ["discord:original-owner"] } };
       config.setRuntimeConfigSnapshot(cfg);
       vi.mocked(config.getRuntimeConfig).mockReturnValue(cfg);

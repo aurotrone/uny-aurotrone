@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
 import { prepareComparisonClaimsFromStores } from "./legacy-main-session-key-scan.js";
 import { migrateLegacyMainSessionKeys } from "./legacy-main-session-migration.js";
 import {
@@ -66,7 +66,7 @@ it("keeps detailed legacy detection current after a foreign transcript commit", 
   expect((await detect()).outcomes).toEqual(
     outcome("canonical-exists-identical", [sourcePath], ["agent:main:chat"]),
   );
-  runOAgentWriteTransaction((database) => {
+  runAurotroneAgentWriteTransaction((database) => {
     appendTranscriptEventInTransaction(
       database,
       {
@@ -156,7 +156,7 @@ it.each(["refusal", "eviction"] as const)(
       if (request.kind !== "session-retirement-read") {
         return run(request, controls);
       }
-      following = runOAgentWriteAdmission(fixture.options(), () => "following writer");
+      following = runAurotroneAgentWriteAdmission(fixture.options(), () => "following writer");
       if (settlement === "refusal") {
         throw readFailure;
       }

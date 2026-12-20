@@ -42,7 +42,7 @@ function fixture(channel: PluginPackageChannel) {
   const pluginRoot = path.join(extensionsRoot, "matrix");
   const packagePath = path.join(pluginRoot, "package.json");
   writePackage(packagePath, channel);
-  writeJsonFile(path.join(pluginRoot, "o.plugin.json"), {
+  writeJsonFile(path.join(pluginRoot, "aurotrone.plugin.json"), {
     id: "matrix",
     configSchema: { type: "object" },
     channels: ["matrix"],
@@ -92,7 +92,7 @@ it("keeps bundled channel schemas single-sourced from the generated metadata", (
   const tracked =
     listGitTrackedFiles({
       repoRoot: pluginTestRepoRoot,
-      pathspecs: "extensions/*/o.plugin.json",
+      pathspecs: "extensions/*/aurotrone.plugin.json",
     }) ?? [];
   expect(tracked.length).toBeGreaterThan(0);
   const generatedChannelIds = new Set(

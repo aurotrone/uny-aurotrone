@@ -53,7 +53,7 @@ it("keeps full profile exports out of the Docker build phase", () => {
 });
 
 it("treats placeholder profile auth as missing before Docker build work starts", () => {
-  const root = makeTempDir(tempDirs, "o-openai-chat-tools-");
+  const root = makeTempDir(tempDirs, "aurotrone-openai-chat-tools-");
   const profile = path.join(root, "profile");
   writeFileSync(profile, "OPENAI_API_KEY=undefined\n");
   const result = runFixture("bash", dockerRunnerPath, {
@@ -72,12 +72,12 @@ it("treats placeholder profile auth as missing before Docker build work starts",
 });
 
 it("disables background memory indexing while keeping the OpenAI provider enabled", () => {
-  const root = makeTempDir(tempDirs, "o-openai-chat-tools-");
+  const root = makeTempDir(tempDirs, "aurotrone-openai-chat-tools-");
   const result = runFixture(
     process.execPath,
     path.resolve("scripts/e2e/lib/openai-chat-tools/write-config.mjs"),
     {
-      AUROTRONE_CONFIG_PATH: path.join(root, "o.json"),
+      AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
       AUROTRONE_GATEWAY_TOKEN: "test-token",
       AUROTRONE_OPENAI_CHAT_TOOLS_MODEL: "openai/gpt-5.6-luna",
       AUROTRONE_STATE_DIR: path.join(root, "state"),
@@ -86,7 +86,7 @@ it("disables background memory indexing while keeping the OpenAI provider enable
     },
   );
   expect(result.status, result.stderr).toBe(0);
-  const config = JSON.parse(readFileSync(path.join(root, "o.json"), "utf8"));
+  const config = JSON.parse(readFileSync(path.join(root, "aurotrone.json"), "utf8"));
   expect(resolveSlotSelection("memory", config.plugins.slots?.memory)).toEqual({ kind: "off" });
   expect(config.plugins.enabled).toBe(true);
   expect(config.plugins.entries.openai.enabled).toBe(true);
@@ -100,7 +100,7 @@ it.each([undefined, "I will call the tool now."])(
       expect(request).toMatchObject({
         method: "POST",
         url: "/v1/chat/completions",
-        headers: { authorization: "Bearer test-token", "x-o-model": "openai/gpt-5.4-mini" },
+        headers: { authorization: "Bearer test-token", "x-aurotrone-model": "openai/gpt-5.4-mini" },
       });
       response.writeHead(200, { "content-type": "application/json" });
       const toolCall = {

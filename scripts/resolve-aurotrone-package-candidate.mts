@@ -24,16 +24,16 @@ import { appendBoundedTail, formatBoundedTail } from "./lib/bounded-output-tail.
 import { terminateManagedChild } from "./lib/managed-child-process.mts";
 import { resolveNpmJsonEntries } from "./lib/npm-json-output.mts";
 import {
-  cleanPackedOTarballs,
+  cleanPackedAurotroneTarballs,
   validatePackedTarballOutputName,
-} from "./lib/packed-o-tarballs.mts";
+} from "./lib/packed-aurotrone-tarballs.mts";
 import { resolveRepoRoot } from "./lib/repo-root.mjs";
 import { resolveNpmRunner } from "./npm-runner.mts";
 import { validatePackageSourceDir } from "./package-source-preflight.mjs";
 import { createPrepublishPluginRegistryArtifact } from "./prepublish-plugin-registry-artifact.mjs";
 
 const ROOT_DIR = resolveRepoRoot(import.meta.url);
-const DEFAULT_OUTPUT_NAME = "o-current.tgz";
+const DEFAULT_OUTPUT_NAME = "aurotrone-current.tgz";
 const PACKAGE_URL_DOWNLOAD_TIMEOUT_MS = 60_000;
 const PACKAGE_URL_MAX_BYTES = 250 * 1024 * 1024;
 const PACKAGE_URL_MAX_REDIRECTS = 5;
@@ -149,10 +149,10 @@ for (const signal of Object.keys(SIGNAL_EXIT_CODES) as ForwardedSignal[]) {
   });
 }
 export const AUROTRONE_PACKAGE_SPEC_RE =
-  /^o@(beta|extended-stable|latest|[0-9]{4}\.[1-9][0-9]*\.[1-9][0-9]*(-[1-9][0-9]*|-(alpha|beta)\.[1-9][0-9]*)?)$/u;
+  /^aurotrone@(beta|extended-stable|latest|[0-9]{4}\.[1-9][0-9]*\.[1-9][0-9]*(-[1-9][0-9]*|-(alpha|beta)\.[1-9][0-9]*)?)$/u;
 
 function usage() {
-  return `Usage: node --import tsx scripts/resolve-o-package-candidate.mts --source <ref|npm|url|trusted-url|artifact> --output-dir <dir> [options]
+  return `Usage: node --import tsx scripts/resolve-aurotrone-package-candidate.mts --source <ref|npm|url|trusted-url|artifact> --output-dir <dir> [options]
 
 Options:
   --package-spec <spec>       Published npm spec for source=npm.
@@ -242,10 +242,10 @@ export function parseArgs(argv: readonly string[]) {
   return options;
 }
 
-function resolvePackedOTarballFilename(value: unknown) {
+function resolvePackedAurotroneTarballFilename(value: unknown) {
   const filename = typeof value === "string" ? value.trim() : "";
   if (
-    !/^o-[A-Za-z0-9._-]+\.tgz$/u.test(filename) ||
+    !/^aurotrone-[A-Za-z0-9._-]+\.tgz$/u.test(filename) ||
     filename.includes("\0") ||
     filename !== path.basename(filename) ||
     filename !== path.win32.basename(filename)
@@ -257,13 +257,13 @@ function resolvePackedOTarballFilename(value: unknown) {
   return filename;
 }
 
-export function validateOPackageSpec(spec: string) {
-  if (spec === "o@alpha") {
+export function validateAurotronePackageSpec(spec: string) {
+  if (spec === "aurotrone@alpha") {
     throw new Error("Alpha releases are retired; use a beta prerelease instead.");
   }
   if (!AUROTRONE_PACKAGE_SPEC_RE.test(spec)) {
     throw new Error(
-      `package_spec must be o@beta, o@extended-stable, o@latest, or an exact Aurotrone release version; got: ${spec}`,
+      `package_spec must be aurotrone@beta, aurotrone@extended-stable, aurotrone@latest, or an exact Aurotrone release version; got: ${spec}`,
     );
   }
 }
@@ -279,7 +279,7 @@ export function resolveNpmPackageCandidatePackRunner(
     platform?: typeof process.platform;
   } = {},
 ): NpmPackageCandidatePackRunner {
-  validateOPackageSpec(packageSpec);
+  validateAurotronePackageSpec(packageSpec);
   return resolveNpmRunner({
     comSpec: params.comSpec,
     env: params.env,
@@ -671,7 +671,7 @@ async function preparePackageSourceWorktree(ref: string) {
   const { selectedSha, trustedReason } = await resolveTrustedRepoRef(ref);
   const sourceDir = path.join(
     process.env.RUNNER_TEMP || os.tmpdir(),
-    `o-package-source-${process.pid}`,
+    `aurotrone-package-source-${process.pid}`,
   );
   await fs.rm(sourceDir, { recursive: true, force: true });
   await run("git", ["worktree", "add", "--detach", sourceDir, selectedSha]);
@@ -733,7 +733,7 @@ async function moveNewestPackedTarball(outputDir: string, packOutput: string, ou
     const packedFilename =
       packedEntry && typeof packedEntry.filename === "string" ? packedEntry.filename : "";
     if (packedFilename) {
-      filename = resolvePackedOTarballFilename(packedFilename);
+      filename = resolvePackedAurotroneTarballFilename(packedFilename);
     }
   }
   if (!filename) {
@@ -741,12 +741,12 @@ async function moveNewestPackedTarball(outputDir: string, packOutput: string, ou
       const trimmed = line.trim();
       if (
         trimmed.endsWith(".tgz") &&
-        (trimmed.startsWith("o-") ||
+        (trimmed.startsWith("aurotrone-") ||
           trimmed.includes(":") ||
           trimmed.includes("/") ||
           trimmed.includes("\\"))
       ) {
-        filename = resolvePackedOTarballFilename(trimmed);
+        filename = resolvePackedAurotroneTarballFilename(trimmed);
       }
     }
   }
@@ -756,7 +756,7 @@ async function moveNewestPackedTarball(outputDir: string, packOutput: string, ou
       entries
         .filter((entry) => {
           try {
-            return resolvePackedOTarballFilename(entry) === entry;
+            return resolvePackedAurotroneTarballFilename(entry) === entry;
           } catch {
             return false;
           }
@@ -1446,7 +1446,7 @@ async function resolveCandidate(options: PackageCandidateOptions) {
       validatePackageSourceDir(packageSource.sourceDir, { allowUnreleasedChangelog: true });
       await installPackageSourceDeps(packageSource.sourceDir);
       await run("node", [
-        "scripts/package-o-for-docker.mjs",
+        "scripts/package-aurotrone-for-docker.mjs",
         "--allow-unreleased-changelog",
         "--source-dir",
         packageSource.sourceDir,
@@ -1459,7 +1459,7 @@ async function resolveCandidate(options: PackageCandidateOptions) {
       const npmPackRunner = resolveNpmPackageCandidatePackRunner(options.packageSpec, outputDir, {
         env: process.env,
       });
-      await cleanPackedOTarballs(outputDir);
+      await cleanPackedAurotroneTarballs(outputDir);
       const packOutput = await run(npmPackRunner.command, npmPackRunner.args, {
         capture: true,
         env: npmPackRunner.env,
@@ -1574,7 +1574,7 @@ async function resolveCandidate(options: PackageCandidateOptions) {
   const digest = await assertExpectedSha256(target, options.packageSha256 || artifactSha256);
   console.error(`Checking Aurotrone package tarball: ${target}`);
   const checkStartedAt = Date.now();
-  await run("node", ["scripts/check-o-package-tarball.mjs", target], {
+  await run("node", ["scripts/check-aurotrone-package-tarball.mjs", target], {
     timeoutMs: 5 * 60 * 1000,
   });
   console.error(

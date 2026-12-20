@@ -268,9 +268,9 @@ export const EXPECTED_CODEX_STATUS_COMMAND_TEXT = [
 
 export function isExpectedCodexStatusCommandText(text: string): boolean {
   const normalized = text.toLowerCase();
-  const mentionsOStatus =
+  const mentionsAurotroneStatus =
     normalized.includes("aurotrone is running on") ||
-    /o\s+\S+\s+is running on/u.test(normalized) ||
+    /aurotrone\s+\S+\s+is running on/u.test(normalized) ||
     normalized.includes("aurotrone status:") ||
     normalized.includes("status: running on") ||
     normalized.includes("session status: running on");
@@ -322,7 +322,7 @@ export function isExpectedCodexStatusCommandText(text: string): boolean {
     isIdleReadyStatus ||
     isReadyStatus ||
     isOnlineIdleStatus ||
-    (mentionsOStatus && mentionsHarnessSession && mentionsModel)
+    (mentionsAurotroneStatus && mentionsHarnessSession && mentionsModel)
   );
 }
 

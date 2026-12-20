@@ -1,4 +1,4 @@
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 
 function hasCliFlag(argv: readonly string[], flag: "--human" | "--json"): boolean {
   for (const arg of argv.slice(2)) {

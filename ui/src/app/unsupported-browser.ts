@@ -61,7 +61,7 @@ export function showUnsupportedBrowser(): void {
   };
   translate();
   i18n.subscribe(translate);
-  if (webKitHostWindow()?.webkit?.messageHandlers?.oLink) {
+  if (webKitHostWindow()?.webkit?.messageHandlers?.aurotroneLink) {
     nativeAction.hidden = false;
     listen(copyElements.open, "click", () => {
       actionResult = postNativeExternalLink(window.location.href) ? "opened" : "failed";
@@ -69,6 +69,6 @@ export function showUnsupportedBrowser(): void {
     });
   }
   document.body.replaceChildren(surface);
-  window.dispatchEvent(new Event("o-control-ui-rendered"));
+  window.dispatchEvent(new Event("aurotrone-control-ui-rendered"));
   surface.focus();
 }

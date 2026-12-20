@@ -6,7 +6,7 @@ import type { ScheduledToolPolicyContext } from "../../agents/scheduled-tool-pol
 import { createMessageToolAsync } from "../../agents/tools/message-tool-execution.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   admitScheduledOccurrence,
   resolveCronJobToolPolicyContext,
@@ -24,9 +24,9 @@ import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../p
 import { createPluginRecord } from "../../plugins/status.test-fixtures.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import {
-  type OTestState,
-  withOTestState,
-} from "../../test-utils/o-test-state.js";
+  type AurotroneTestState,
+  withAurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../agent-runtime-approval-authority.js";
 import {
   mintMessageActionTurnCapability,
@@ -89,8 +89,8 @@ function accountPolicy(
   };
 }
 
-async function createFixture(state: OTestState, origin: "global" | "bundled") {
-  let cfg: OConfig = {
+async function createFixture(state: AurotroneTestState, origin: "global" | "bundled") {
+  let cfg: AurotroneConfig = {
     agents: { defaults: { workspace: state.workspaceDir } },
     channels: {
       discord: {
@@ -396,7 +396,7 @@ async function withFixture(
   run: (fixture: Awaited<ReturnType<typeof createFixture>>) => Promise<void>,
   origin: "global" | "bundled" = "global",
 ) {
-  await withOTestState(
+  await withAurotroneTestState(
     { prefix: "gateway-scheduled-reads-", env: { DISCORD_API_URL: undefined } },
     async (state) => {
       const fixture = await createFixture(state, origin);

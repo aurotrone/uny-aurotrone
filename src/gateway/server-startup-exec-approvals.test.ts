@@ -13,14 +13,14 @@ import * as integrityWorker from "../infra/sqlite-integrity-worker.js";
 import { readStartupMigrationWarning } from "../infra/state-migrations.messages.js";
 import { withAgentDatabaseStartupAdmission } from "../state/agent-database-startup.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import * as stateDoctorRepairPlan from "../state/o-state-db-doctor-repair-plan.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import * as stateDoctorRepairPlan from "../state/aurotrone-state-db-doctor-repair-plan.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { upgradeStateOnGatewayStart } from "../state/state-upgrade-startup.js";
 import { createStartupTestState, gatewayStartupOptions } from "./server-startup.test-support.js";
 import { acquireGatewayE2ePortBlock, startClaimedGateway } from "./test-helpers.listener.js";
@@ -86,12 +86,12 @@ it("serves readiness without foreground agent integrity checks for retained lega
   });
   state.applyEnv();
   writeExecApprovalsConfigRow({
-    db: openOStateDatabase({ env: state.env }).db,
+    db: openAurotroneStateDatabase({ env: state.env }).db,
     file: { version: 1, defaults: { security: "deny", ask: "off" }, agents: {} },
   });
-  const agentPath = openOAgentDatabase({ agentId: "main", env: state.env }).path;
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  const agentPath = openAurotroneAgentDatabase({ agentId: "main", env: state.env }).path;
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   retireSqliteDatabaseAdmissionForPath(agentPath);
   const sourcePath = resolveExecApprovalsPath(state.env);
   const legacy = JSON.stringify(
@@ -110,7 +110,7 @@ it("serves readiness without foreground agent integrity checks for retained lega
   await fs.writeFile(sourcePath, legacy);
   resetExecApprovalsMigrationGateForTest();
   using checks = vi.spyOn(integrityWorker, "assertSqliteIntegrityInWorker");
-  using sharedRepair = vi.spyOn(stateDoctorRepairPlan, "planOStateDatabaseDoctorRepair");
+  using sharedRepair = vi.spyOn(stateDoctorRepairPlan, "planAurotroneStateDatabaseDoctorRepair");
   await withAgentDatabaseStartupAdmission(async () => {
     const server = await startClaimedGateway(claim, async () => {
       const preflight = await runStartupConfigPreflight({ gateway: true, observe: false });
@@ -164,8 +164,8 @@ it.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
       plugins: { enabled: false },
     });
     state.applyEnv();
-    openOStateDatabase({ env: state.env });
-    await closeOStateDatabaseAsync();
+    openAurotroneStateDatabase({ env: state.env });
+    await closeAurotroneStateDatabaseAsync();
     const directory = path.join(state.stateDir, "agent");
     await state.writeText("agent/legacy.txt", "retained source");
     await fs.chmod(directory, 0o000);
@@ -201,9 +201,9 @@ it("imports a legacy session at Gateway startup without integrity verification",
     discovery: { mdns: { mode: "off" } },
   });
   state.applyEnv();
-  const agentPath = openOAgentDatabase({ agentId: "main", env: state.env }).path;
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  const agentPath = openAurotroneAgentDatabase({ agentId: "main", env: state.env }).path;
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   await upgradeStateOnGatewayStart(state.env, () => true);
   retireSqliteDatabaseAdmissionForPath(agentPath);
   await fs.copyFile(agentPath, `${agentPath}.test-copy`);

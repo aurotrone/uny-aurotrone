@@ -18,7 +18,7 @@ import {
   resolveSessionTotalTokens,
   type SessionEntry,
 } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { resolveCronDeliverySessionKey } from "../cron/session-target.js";
 import { listGatewayAgentsBasic } from "../gateway/agent-list.js";
 import type { GatewayPluginReloadStatus } from "../gateway/server-plugin-reload-status.types.js";
@@ -49,7 +49,7 @@ import { settleCurrentReadPreparations } from "../shared/current-read-authority.
 import { createLazyImportLoader } from "../shared/lazy-promise.js";
 import { createLazyRuntimeSurface } from "../shared/lazy-runtime.js";
 import { sortAndLimitBy } from "../shared/sort-and-limit.js";
-import { readOStateWalHealth } from "../state/o-state-db-cache.js";
+import { readAurotroneStateWalHealth } from "../state/aurotrone-state-db-cache.js";
 import { deliveryContextFromSession } from "../utils/delivery-context.read.js";
 import { resolveRuntimeServiceVersion } from "../version.js";
 import { resolveMemoryPluginStatus } from "./memory-plugin.js";
@@ -105,7 +105,7 @@ function compareSessionCandidatesByUpdatedAt(
 }
 
 async function prepareSessionStatusDetails(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   now: number,
   candidates: readonly SessionEntrySummary[],
 ) {
@@ -309,8 +309,8 @@ export async function prepareStatusSummary(
     includeChannelSummary?: boolean;
     includeCliProjection?: boolean;
     includeSessionMaintenanceWarnings?: boolean;
-    config?: OConfig;
-    sourceConfig?: OConfig;
+    config?: AurotroneConfig;
+    sourceConfig?: AurotroneConfig;
     hostDesktopStatus?: import("../gateway/desktop/host-source.js").HostDesktopStatus;
     sessionStores?: PreparedStatusSessionStores;
     sessionRowProjection?: SessionRowProjection;
@@ -518,7 +518,7 @@ export async function prepareStatusSummary(
           ),
         ),
       );
-      const sqliteWal = readOStateWalHealth();
+      const sqliteWal = readAurotroneStateWalHealth();
       return {
         sessionStores: publishedStores,
         summary: {

@@ -1,6 +1,6 @@
-import { listSessionEntriesAsync } from "o/plugin-sdk/session-store-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { runMatrixQaOCli } from "./scenario-runtime-cli.js";
+import { listSessionEntriesAsync } from "aurotrone/plugin-sdk/session-store-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { runMatrixQaAurotroneCli } from "./scenario-runtime-cli.js";
 import { readMatrixQaGatewayMatrixAccount } from "./scenario-runtime-config.js";
 import { parseMatrixQaCliJson } from "./scenario-runtime-e2ee-cli-shared.js";
 import {
@@ -89,7 +89,7 @@ export async function runMatrixQaCliRoomLifecycleProof(context: MatrixQaScenario
   process.stdout.write("MATRIX_LIFECYCLE_PROOF warm primary room verified\n");
 
   const send = async (message: string, channelArgs: string[]) => {
-    const cli = await runMatrixQaOCli({
+    const cli = await runMatrixQaAurotroneCli({
       env,
       args: [
         "message",

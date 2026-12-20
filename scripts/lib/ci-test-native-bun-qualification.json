@@ -1,6 +1,6 @@
 {
   "setup": {
-    "scripts/lib/o-bun.json": "eaa07eca8de240abfc9167648b37d584b58aa265050aaed981c839d72c116d2b",
+    "scripts/lib/aurotrone-bun.json": "eaa07eca8de240abfc9167648b37d584b58aa265050aaed981c839d72c116d2b",
     "src/infra/supervisor-markers.ts": "c0ac176dd2c1f742043c34c0c52efbb7d022b7b22eaea09aa0f07f9f3fd0495c",
     "src/test-utils/bun-process.ts": "7ae2202667fdcb16fb5280aad387201fcb0dc8fffeaa5c3632d3d2478f49b14c",
     "src/test-utils/env.ts": "e9bf4bbcb2cdc1bf61310e77f4124d8587ee15f9e89256578173755a3784f97c",

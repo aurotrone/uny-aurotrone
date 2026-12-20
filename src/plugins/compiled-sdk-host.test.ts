@@ -12,7 +12,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const require = createRequire(import.meta.url);
 
 it("runs only the requested SDK closures from an independent package host", async () => {
-  const sourceRoot = tempDirs.make("o-sdk-source-");
+  const sourceRoot = tempDirs.make("aurotrone-sdk-source-");
   writeTree(path.join(sourceRoot, "dist"), {
     "plugin-sdk/first.js": `
 import { createRequire } from "node:module";

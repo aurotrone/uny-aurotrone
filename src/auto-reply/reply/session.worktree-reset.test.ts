@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { resolveIngressWorkspaceOverrideForSessionRun } from "../../agents/spawned-context.js";
 import { managedWorktrees } from "../../agents/worktrees/service.js";
-import { captureRuntimeConfigAsyncReader, type OConfig } from "../../config/config.js";
+import { captureRuntimeConfigAsyncReader, type AurotroneConfig } from "../../config/config.js";
 import {
   loadSessionEntry,
   upsertSessionEntryCore,
@@ -15,7 +15,7 @@ import { resolveGatewaySessionStoreTargetInWorker } from "../../gateway/session-
 import { resolveCanonicalSessionEntryFromStoreKeys } from "../../gateway/session-utils-store.js";
 import { prepareSessionWorktree } from "../../gateway/session-worktree-preparation.js";
 import { registerProjectRegistry } from "../../projects/project-registry.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { finalizeInboundContext } from "./inbound-context.js";
 import { initSessionState } from "./session.js";
 
@@ -25,9 +25,9 @@ describe("reply reset with a native session worktree", () => {
     { body: "/reset", project: true },
     { body: "continue after idle", project: true },
   ])("keeps the checkout after $body", async ({ body, project }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const sessionKey = "agent:main:dashboard:worktree-reset";
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         session: { reset: { mode: "idle", idleMinutes: 1 } },
       };
       await state.writeConfig(cfg);

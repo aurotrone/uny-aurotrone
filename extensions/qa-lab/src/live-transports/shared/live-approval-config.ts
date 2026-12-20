@@ -1,9 +1,9 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 
 export function buildLiveQaApprovalForwardingConfig(
-  baseCfg: OConfig,
+  baseCfg: AurotroneConfig,
   approvalOverrides?: { exec?: boolean; plugin?: boolean },
-): Pick<OConfig, "approvals"> {
+): Pick<AurotroneConfig, "approvals"> {
   if (!approvalOverrides?.exec && !approvalOverrides?.plugin) {
     return {};
   }

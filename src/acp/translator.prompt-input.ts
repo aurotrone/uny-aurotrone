@@ -61,13 +61,13 @@ export function prepareAcpPromptInput(
             kind: "external_user" as const,
             originSessionId: params.sessionId,
             sourceChannel: "acp",
-            sourceTool: "o_acp",
+            sourceTool: "aurotrone_acp",
           };
     const systemProvenanceReceipt =
       provenanceMode === "meta+receipt"
         ? [
             "[Source Receipt]",
-            "bridge=o-acp",
+            "bridge=aurotrone-acp",
             `originHost=${os.hostname()}`,
             `originCwd=${displayCwd}`,
             `acpSessionId=${params.sessionId}`,

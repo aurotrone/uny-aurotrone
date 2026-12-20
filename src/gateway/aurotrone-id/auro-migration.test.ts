@@ -9,11 +9,11 @@ import {
   signStatement,
   snapshotBody,
   type IrohEndpointKey,
-} from "../../../packages/o-id-protocol/src/index.js";
-import { createOIdAuthority } from "./authority.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import { createAurotroneIdAuthority } from "./authority.js";
 import { needsAllowlistUpgrade } from "./auro-migration.js";
 import type { StoredAuro } from "./auro-store.js";
-import { linkedAuro, memoryStore, nowSeconds } from "./o-id.test-support.js";
+import { linkedAuro, memoryStore, nowSeconds } from "./aurotrone-id.test-support.js";
 
 async function legacyRecord() {
   const auro = await linkedAuro();
@@ -67,7 +67,7 @@ describe("allowlist upgrade", () => {
     expect(needsAllowlistUpgrade(legacy)).toBe(true);
     const store = memoryStore();
     await store.write(legacy);
-    const authority = createOIdAuthority(store);
+    const authority = createAurotroneIdAuthority(store);
     const upgraded = (await authority.load())!;
     expect(needsAllowlistUpgrade(upgraded)).toBe(false);
     expect(upgraded).not.toHaveProperty("revocations");
@@ -99,7 +99,7 @@ describe("allowlist upgrade", () => {
     expect(needsAllowlistUpgrade(older)).toBe(true);
     const store = memoryStore();
     await store.write(older);
-    const upgraded = (await createOIdAuthority(store).load())!;
+    const upgraded = (await createAurotroneIdAuthority(store).load())!;
     expect(upgraded.authority!.owner_devices[d1Fp]!.caps).toEqual(device.cert.body.caps);
     expect(upgraded.authority!.owner_devices[d1Fp]!.approved_by).toBe(device.approved_by);
     expect(upgraded.discovery.publish_pending).toBe(true);
@@ -113,7 +113,7 @@ describe("allowlist upgrade", () => {
     const older = { ...current, authority: state } as StoredAuro;
     const store = memoryStore();
     await store.write(older);
-    const authority = createOIdAuthority(store);
+    const authority = createAurotroneIdAuthority(store);
     expect(await authority.resolvePeer(auro.w1)).toMatchObject({ kind: "owner" });
     const upgraded = authority.current()!;
     expect(upgraded.authority).toEqual({ ...state, nodes: {}, node_invites: {} });
@@ -124,7 +124,7 @@ describe("allowlist upgrade", () => {
         .node_peer_keys,
     ).toEqual([]);
     expect(await store.read()).toEqual(upgraded);
-    expect(await createOIdAuthority(store).load()).toEqual(upgraded);
+    expect(await createAurotroneIdAuthority(store).load()).toEqual(upgraded);
   });
 
   it("leaves a current record alone", async () => {

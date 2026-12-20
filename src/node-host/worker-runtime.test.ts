@@ -16,7 +16,7 @@ import {
 } from "../infra/exec-approvals-store.test-support.js";
 import { clearExecutablePathCache } from "../infra/executable-path.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import type { NodeHostClient } from "./client.js";
@@ -43,7 +43,7 @@ vi.mock("node:readline", () => ({ createInterface: () => fixture.input }));
 vi.mock("./startup-state-readiness.js", () => ({ ensureNodeHostStateReady: () => {} }));
 vi.mock("./config.js", () => ({ loadNodeHostConfig: fixture.loadConfig }));
 vi.mock("./runtime.js", () => ({ prepareNodeHostRuntime: fixture.prepare }));
-vi.mock("../infra/path-env.js", () => ({ ensureOCliOnPath: vi.fn() }));
+vi.mock("../infra/path-env.js", () => ({ ensureAurotroneCliOnPath: vi.fn() }));
 vi.mock("../infra/terminal-file-upload.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../infra/terminal-file-upload.js")>()),
   ensureTerminalUploadCleanup: async () => {},
@@ -269,10 +269,10 @@ it("keeps the private app worker unrestricted by a saved headless command allowl
   fixture.loadConfig.mockResolvedValue({
     version: 1,
     nodeId: "headless-node",
-    commands: ["o.sessions.list.v1"],
+    commands: ["aurotrone.sessions.list.v1"],
   });
   vi.spyOn(pluginNodeHost, "listRegisteredNodeHostCapsAndCommands").mockReturnValue({
-    commands: ["o.sessions.list.v1"],
+    commands: ["aurotrone.sessions.list.v1"],
     caps: ["sessions"],
     nodePluginTools: [],
   });
@@ -453,7 +453,7 @@ it.runIf(process.platform !== "win32").for([
 ])(
   "scopes skill-authorized execution to the worker connection: $scenario",
   async (scenario, { signal }) => {
-    await withTestDir({ prefix: "o-skill-exec-" }, async (dir) => {
+    await withTestDir({ prefix: "aurotrone-skill-exec-" }, async (dir) => {
       await withEnvAsync(
         {
           AUROTRONE_HOME: dir,
@@ -463,7 +463,7 @@ it.runIf(process.platform !== "win32").for([
           PATH: "/usr/bin:/bin",
         },
         async () => {
-          closeOStateDatabaseForTest();
+          closeAurotroneStateDatabaseForTest();
           execApprovalsStoreTesting.reset();
           const now = Date.now;
           let elapsedMs = 0;
@@ -601,7 +601,7 @@ it.runIf(process.platform !== "win32").for([
             } finally {
               fixture.handleInvoke.mockReset();
               execApprovalsStoreTesting.reset();
-              closeOStateDatabaseForTest();
+              closeAurotroneStateDatabaseForTest();
               clearRuntimeConfigSnapshot();
               clearExecutablePathCache();
             }

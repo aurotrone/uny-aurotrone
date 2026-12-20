@@ -3,16 +3,16 @@ import {
   isDiagnosticsEnabled,
   normalizeDiagnosticValue,
   normalizeDiagnosticLane,
-} from "o/plugin-sdk/diagnostic-runtime";
-import { getGatewayRequestAuthorityV1 } from "o/plugin-sdk/gateway-request-authority";
-import { asNonNegativeFiniteNumber as numericValue } from "o/plugin-sdk/number-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { getGatewayRequestAuthorityV1 } from "aurotrone/plugin-sdk/gateway-request-authority";
+import { asNonNegativeFiniteNumber as numericValue } from "aurotrone/plugin-sdk/number-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type {
   DiagnosticEventMetadata,
   DiagnosticEventPayload,
-  OPluginHttpRouteHandler,
-  OPluginService,
-  OPluginServiceContext,
+  AurotronePluginHttpRouteHandler,
+  AurotronePluginService,
+  AurotronePluginServiceContext,
 } from "../api.js";
 import { isInternalDiagnosticEventMetadata, redactSensitiveText } from "../api.js";
 import { seconds, type LabelSet } from "./prometheus-format.js";
@@ -109,13 +109,13 @@ function recordDiagnosticEvent(
         trigger: normalizeDiagnosticValue(evt.trigger),
       };
       store.histogram(
-        "o_run_duration_seconds",
+        "aurotrone_run_duration_seconds",
         "Agent run duration in seconds.",
         labels,
         seconds(evt.durationMs),
         AGENT_DURATION_BUCKETS_SECONDS,
       );
-      store.counter("o_run_completed_total", "Agent runs completed by outcome.", labels);
+      store.counter("aurotrone_run_completed_total", "Agent runs completed by outcome.", labels);
       return;
     }
     case "model.call.completed":
@@ -133,14 +133,14 @@ function recordDiagnosticEvent(
         transport: normalizeDiagnosticValue(evt.transport),
       };
       store.histogram(
-        "o_model_call_duration_seconds",
+        "aurotrone_model_call_duration_seconds",
         "Model request or synthetic agent-turn duration in seconds.",
         labels,
         seconds(evt.durationMs),
         AGENT_DURATION_BUCKETS_SECONDS,
       );
       store.counter(
-        "o_model_call_total",
+        "aurotrone_model_call_total",
         "Model requests or synthetic agent turns completed by outcome.",
         labels,
       );
@@ -157,7 +157,7 @@ function recordDiagnosticEvent(
         to_provider: normalizeDiagnosticValue(evt.toProvider),
       };
       store.counter(
-        "o_model_failover_total",
+        "aurotrone_model_failover_total",
         "Model failovers by source, destination, lane, and reason.",
         labels,
       );
@@ -177,13 +177,13 @@ function recordDiagnosticEvent(
         tool_source: normalizeDiagnosticValue(evt.toolSource, "core"),
       };
       store.histogram(
-        "o_tool_execution_duration_seconds",
+        "aurotrone_tool_execution_duration_seconds",
         "Tool execution duration in seconds.",
         labels,
         seconds(evt.durationMs),
       );
       store.counter(
-        "o_tool_execution_total",
+        "aurotrone_tool_execution_total",
         "Tool executions completed by outcome.",
         labels,
       );
@@ -198,7 +198,7 @@ function recordDiagnosticEvent(
         tool_source: normalizeDiagnosticValue(evt.toolSource, "core"),
       };
       store.counter(
-        "o_tool_execution_blocked_total",
+        "aurotrone_tool_execution_blocked_total",
         "Tool executions blocked by policy or sandbox diagnostics.",
         labels,
       );
@@ -211,7 +211,7 @@ function recordDiagnosticEvent(
         skill: normalizeDiagnosticValue(evt.skillName, "skill"),
         source: normalizeDiagnosticValue(evt.skillSource),
       };
-      store.counter("o_skill_used_total", "Skills used by agent runs.", labels);
+      store.counter("aurotrone_skill_used_total", "Skills used by agent runs.", labels);
       return;
     }
     case "harness.run.completed":
@@ -230,14 +230,14 @@ function recordDiagnosticEvent(
         provider: normalizeDiagnosticValue(evt.provider),
       };
       store.histogram(
-        "o_harness_run_duration_seconds",
+        "aurotrone_harness_run_duration_seconds",
         "Agent harness run duration in seconds.",
         labels,
         seconds(evt.durationMs),
         AGENT_DURATION_BUCKETS_SECONDS,
       );
       store.counter(
-        "o_harness_run_total",
+        "aurotrone_harness_run_total",
         "Agent harness runs completed by outcome.",
         labels,
       );
@@ -250,12 +250,12 @@ function recordDiagnosticEvent(
         reason: normalizeDiagnosticValue(evt.reason, "none"),
       };
       store.counter(
-        "o_message_processed_total",
+        "aurotrone_message_processed_total",
         "Inbound messages processed by outcome.",
         labels,
       );
       store.histogram(
-        "o_message_processed_duration_seconds",
+        "aurotrone_message_processed_duration_seconds",
         "Inbound message processing duration in seconds.",
         labels,
         seconds(evt.durationMs),
@@ -264,14 +264,14 @@ function recordDiagnosticEvent(
     }
     case "webhook.received":
       store.counter(
-        "o_webhook_received_total",
+        "aurotrone_webhook_received_total",
         "Webhook requests received by channel and update type.",
         webhookLabels(evt),
       );
       return;
     case "webhook.processed":
       store.histogram(
-        "o_webhook_duration_seconds",
+        "aurotrone_webhook_duration_seconds",
         "Webhook processing duration in seconds.",
         webhookLabels(evt),
         seconds(evt.durationMs),
@@ -279,14 +279,14 @@ function recordDiagnosticEvent(
       return;
     case "webhook.error":
       store.counter(
-        "o_webhook_error_total",
+        "aurotrone_webhook_error_total",
         "Webhook processing errors by channel and update type.",
         webhookLabels(evt),
       );
       return;
     case "message.delivery.started":
       store.counter(
-        "o_message_delivery_started_total",
+        "aurotrone_message_delivery_started_total",
         "Outbound message delivery attempts started.",
         {
           channel: normalizeDiagnosticValue(evt.channel),
@@ -295,14 +295,14 @@ function recordDiagnosticEvent(
       );
       return;
     case "message.received":
-      store.counter("o_message_received_total", "Inbound messages received by channel.", {
+      store.counter("aurotrone_message_received_total", "Inbound messages received by channel.", {
         channel: normalizeDiagnosticValue(evt.channel),
         source: normalizeDiagnosticValue(evt.source),
       });
       return;
     case "message.dispatch.started":
       store.counter(
-        "o_message_dispatch_started_total",
+        "aurotrone_message_dispatch_started_total",
         "Inbound message dispatch attempts started by channel.",
         {
           channel: normalizeDiagnosticValue(evt.channel),
@@ -318,12 +318,12 @@ function recordDiagnosticEvent(
         source: normalizeDiagnosticValue(evt.source),
       };
       store.counter(
-        "o_message_dispatch_completed_total",
+        "aurotrone_message_dispatch_completed_total",
         "Inbound message dispatch attempts completed by outcome.",
         labels,
       );
       store.histogram(
-        "o_message_dispatch_duration_seconds",
+        "aurotrone_message_dispatch_duration_seconds",
         "Inbound message dispatch duration in seconds.",
         labels,
         seconds(evt.durationMs),
@@ -343,12 +343,12 @@ function recordDiagnosticEvent(
         outcome: evt.type === "message.delivery.error" ? "error" : "completed",
       };
       store.counter(
-        "o_message_delivery_total",
+        "aurotrone_message_delivery_total",
         "Outbound message delivery attempts by outcome.",
         labels,
       );
       store.histogram(
-        "o_message_delivery_duration_seconds",
+        "aurotrone_message_delivery_duration_seconds",
         "Outbound message delivery duration in seconds.",
         labels,
         seconds(evt.durationMs),
@@ -363,15 +363,15 @@ function recordDiagnosticEvent(
         provider: normalizeDiagnosticValue(evt.provider),
         transport: normalizeDiagnosticValue(evt.transport),
       };
-      store.counter("o_talk_event_total", "Talk events emitted by type.", labels);
+      store.counter("aurotrone_talk_event_total", "Talk events emitted by type.", labels);
       store.histogram(
-        "o_talk_event_duration_seconds",
+        "aurotrone_talk_event_duration_seconds",
         "Talk event duration in seconds when reported.",
         labels,
         seconds(evt.durationMs),
       );
       store.histogram(
-        "o_talk_audio_bytes",
+        "aurotrone_talk_audio_bytes",
         "Talk audio frame byte lengths.",
         labels,
         numericValue(evt.byteLength),
@@ -390,7 +390,7 @@ function recordDiagnosticEvent(
       return;
     case "diagnostic.child_process.spawn":
       store.counter(
-        "o_child_process_spawn_total",
+        "aurotrone_child_process_spawn_total",
         "Successful child launches through the shared spawn and exec owners.",
         {
           family: normalizeDiagnosticValue(evt.family),
@@ -408,7 +408,7 @@ function recordDiagnosticEvent(
       return;
     case "diagnostic.memory.pressure":
       store.counter(
-        "o_memory_pressure_total",
+        "aurotrone_memory_pressure_total",
         "Memory pressure events by level and reason.",
         {
           level: evt.level,
@@ -421,39 +421,39 @@ function recordDiagnosticEvent(
         reason: normalizeDiagnosticValue(evt.reasons.join(":"), "unknown"),
       };
       store.counter(
-        "o_liveness_warning_total",
+        "aurotrone_liveness_warning_total",
         "Diagnostic liveness warning events.",
         labels,
       );
       for (const state of ["active", "waiting", "queued"] as const) {
         store.gauge(
-          "o_liveness_sessions",
+          "aurotrone_liveness_sessions",
           "Latest session counts reported with diagnostic liveness warnings.",
           { state },
           numericValue(evt[state]),
         );
       }
       store.histogram(
-        "o_liveness_event_loop_delay_p99_seconds",
+        "aurotrone_liveness_event_loop_delay_p99_seconds",
         "P99 event-loop delay reported by diagnostic liveness warnings in seconds.",
         labels,
         seconds(evt.eventLoopDelayP99Ms),
       );
       store.histogram(
-        "o_liveness_event_loop_delay_max_seconds",
+        "aurotrone_liveness_event_loop_delay_max_seconds",
         "Maximum event-loop delay reported by diagnostic liveness warnings in seconds.",
         labels,
         seconds(evt.eventLoopDelayMaxMs),
       );
       store.histogram(
-        "o_liveness_event_loop_utilization_ratio",
+        "aurotrone_liveness_event_loop_utilization_ratio",
         "Event-loop utilization reported by diagnostic liveness warnings.",
         labels,
         numericValue(evt.eventLoopUtilization),
         RATIO_BUCKETS,
       );
       store.histogram(
-        "o_liveness_cpu_core_ratio",
+        "aurotrone_liveness_cpu_core_ratio",
         "Whole-process CPU usage in core equivalents, including worker and native threads; can exceed 1.",
         labels,
         numericValue(evt.cpuCoreRatio),
@@ -472,14 +472,14 @@ function recordDiagnosticEvent(
           continue;
         }
         store.counter(
-          "o_diagnostic_async_queue_dropped_total",
+          "aurotrone_diagnostic_async_queue_dropped_total",
           "Async diagnostic queue drops by dropped event class.",
           { drop_class: dropClass },
           numericValue(evt[field]),
         );
       }
       store.gauge(
-        "o_diagnostic_async_queue_length",
+        "aurotrone_diagnostic_async_queue_length",
         "Latest async diagnostic queue length after a drop summary.",
         {},
         numericValue(evt.queueLength),
@@ -488,7 +488,7 @@ function recordDiagnosticEvent(
     case "diagnostic.heartbeat":
       break;
     case "telemetry.exporter":
-      store.counter("o_telemetry_exporter_total", "Telemetry exporter lifecycle events.", {
+      store.counter("aurotrone_telemetry_exporter_total", "Telemetry exporter lifecycle events.", {
         exporter: normalizeDiagnosticValue(evt.exporter),
         reason: normalizeDiagnosticValue(evt.reason, "none"),
         signal: evt.signal,
@@ -504,12 +504,12 @@ function recordDiagnosticEvent(
         surface: normalizeDiagnosticValue(evt.surface, "unknown"),
       };
       store.counter(
-        "o_payload_large_total",
+        "aurotrone_payload_large_total",
         "Oversized payload diagnostics by surface and action.",
         labels,
       );
       store.histogram(
-        "o_payload_large_bytes",
+        "aurotrone_payload_large_bytes",
         "Oversized payload byte sizes by surface and action.",
         labels,
         numericValue(evt.bytes),
@@ -536,7 +536,7 @@ function hasMetricsReadScope(): boolean {
 function createMetricsHandler(
   store: PrometheusMetricStore,
   beforeRender: () => void,
-): OPluginHttpRouteHandler {
+): AurotronePluginHttpRouteHandler {
   return (req: IncomingMessage, res: ServerResponse) => {
     if (!hasMetricsReadScope()) {
       res.statusCode = 403;
@@ -576,7 +576,7 @@ type PrometheusExporterHealthUpdate = {
   reason?: "configured";
 };
 type TrustedExporterDiagnosticsBridge = Pick<
-  NonNullable<OPluginServiceContext["internalDiagnostics"]>,
+  NonNullable<AurotronePluginServiceContext["internalDiagnostics"]>,
   | "emit"
   | "collectAgentCleanupMetrics"
   | "collectAgentRunRegistryMetrics"
@@ -587,10 +587,10 @@ type TrustedExporterDiagnosticsBridge = Pick<
 };
 
 export function createDiagnosticsPrometheusExporter() {
-  let logger: OPluginServiceContext["logger"] | undefined;
+  let logger: AurotronePluginServiceContext["logger"] | undefined;
   const store = createPrometheusMetricStore((family) => {
     logger?.warn(
-      `diagnostics-prometheus: series budget reached for ${family}; new label sets are being dropped. See o_prometheus_family_series_dropped_total.`,
+      `diagnostics-prometheus: series budget reached for ${family}; new label sets are being dropped. See aurotrone_prometheus_family_series_dropped_total.`,
     );
   });
   let subscriptions: Array<(() => void) | undefined> = [];
@@ -637,7 +637,7 @@ export function createDiagnosticsPrometheusExporter() {
       const identity = enabled ? ctx.internalDiagnostics?.getRuntimeIdentity?.() : undefined;
       if (identity) {
         store.gauge(
-          "o_gateway_build_info",
+          "aurotrone_gateway_build_info",
           "Identity of the hosting process and its loaded build; not a health or exporter epoch.",
           {
             process_instance_id: identity.processInstanceId,
@@ -652,13 +652,13 @@ export function createDiagnosticsPrometheusExporter() {
         outboundHttp?.stop,
         ctx.internalDiagnostics?.onGatewayWorkMetrics?.((snapshot) => {
           if (!snapshot) {
-            store.clearGauges("o_sessions_active");
-            store.clearGauges("o_gateway_active_work");
+            store.clearGauges("aurotrone_sessions_active");
+            store.clearGauges("aurotrone_gateway_active_work");
             return;
           }
           for (const state of ["running", "queued"] as const) {
             store.gauge(
-              "o_sessions_active",
+              "aurotrone_sessions_active",
               "Current active sessions in the Gateway session roster by run state.",
               { state },
               snapshot.sessions[state],
@@ -666,7 +666,7 @@ export function createDiagnosticsPrometheusExporter() {
           }
           for (const kind of ["agentRuns", "chatRuns", "queuedTurns"] as const) {
             store.gauge(
-              "o_gateway_active_work",
+              "aurotrone_gateway_active_work",
               "Current Gateway work by owner; categories may overlap.",
               { kind },
               snapshot.work[kind],
@@ -721,7 +721,7 @@ export function createDiagnosticsPrometheusExporter() {
       store.reset();
       logger = undefined;
     },
-  } satisfies OPluginService;
+  } satisfies AurotronePluginService;
 
   return {
     handler: createMetricsHandler(store, () => {
@@ -735,32 +735,32 @@ export function createDiagnosticsPrometheusExporter() {
         oldestSeconds,
       } of settlement?.steps ?? []) {
         store.gauge(
-          "o_agent_cleanup_pending",
+          "aurotrone_agent_cleanup_pending",
           "Unsettled cleanup operations, including those past deadline.",
           { step },
           pending,
         );
         store.gauge(
-          "o_agent_cleanup_oldest_pending_seconds",
+          "aurotrone_agent_cleanup_oldest_pending_seconds",
           "Oldest pending cleanup age in seconds (upper bound at overflow).",
           { step },
           oldestSeconds,
         );
         store.counterValue(
-          "o_agent_cleanup_timeouts_total",
+          "aurotrone_agent_cleanup_timeouts_total",
           "Cleanup deadlines reached before settlement.",
           { step },
           timeouts,
         );
         const help = "Cleanup operations settled after their deadline.";
         store.counterValue(
-          "o_agent_cleanup_late_settlements_total",
+          "aurotrone_agent_cleanup_late_settlements_total",
           help,
           { step, outcome: "success" },
           success,
         );
         store.counterValue(
-          "o_agent_cleanup_late_settlements_total",
+          "aurotrone_agent_cleanup_late_settlements_total",
           help,
           { step, outcome: "rejection" },
           rejection,
@@ -768,13 +768,13 @@ export function createDiagnosticsPrometheusExporter() {
       }
       for (const { reason, sessions, messages } of settlement?.waits ?? []) {
         store.gauge(
-          "o_agent_cleanup_waiting_sessions",
+          "aurotrone_agent_cleanup_waiting_sessions",
           "Sessions awaiting deferred transcript release.",
           { reason },
           sessions,
         );
         store.gauge(
-          "o_agent_cleanup_waiting_messages",
+          "aurotrone_agent_cleanup_waiting_messages",
           "Messages at entry to current transcript release waits.",
           { reason },
           messages,
@@ -783,55 +783,55 @@ export function createDiagnosticsPrometheusExporter() {
       const snapshot = registry?.read();
       if (snapshot) {
         store.gauge(
-          "o_agent_run_registry_contexts",
+          "aurotrone_agent_run_registry_contexts",
           "Resident agent run registry contexts, including unowned entries.",
           {},
           snapshot.contexts,
         );
         store.gauge(
-          "o_agent_run_registry_claims",
+          "aurotrone_agent_run_registry_claims",
           "Outstanding tracked agent run context claims.",
           {},
           snapshot.claims,
         );
         store.gauge(
-          "o_agent_run_registry_queued_leases",
+          "aurotrone_agent_run_registry_queued_leases",
           "Queued leases on resident agent run contexts.",
           {},
           snapshot.queuedLeases,
         );
         store.gauge(
-          "o_agent_run_registry_deferred_clears",
+          "aurotrone_agent_run_registry_deferred_clears",
           "Resident agent run contexts awaiting claim release after a clear request.",
           {},
           snapshot.deferred,
         );
         store.gauge(
-          "o_agent_run_registry_oldest_deferred_clear_seconds",
+          "aurotrone_agent_run_registry_oldest_deferred_clear_seconds",
           "Oldest pending clear age observed during collection, or zero when none.",
           {},
           snapshot.oldestDeferredSeconds,
         );
         store.counterValue(
-          "o_agent_run_registry_installs_total",
+          "aurotrone_agent_run_registry_installs_total",
           "Agent run contexts installed, including replacements.",
           {},
           snapshot.installs,
         );
         store.counterValue(
-          "o_agent_run_registry_replacements_total",
+          "aurotrone_agent_run_registry_replacements_total",
           "Agent run contexts displaced by a new installation.",
           {},
           snapshot.replacements,
         );
         store.counterValue(
-          "o_agent_run_registry_removals_total",
+          "aurotrone_agent_run_registry_removals_total",
           "Agent run contexts removed by clear or stale sweep.",
           { reason: "clear" },
           snapshot.clears,
         );
         store.counterValue(
-          "o_agent_run_registry_removals_total",
+          "aurotrone_agent_run_registry_removals_total",
           "Agent run contexts removed by clear or stale sweep.",
           { reason: "sweep" },
           snapshot.sweeps,
@@ -854,25 +854,25 @@ export function createDiagnosticsPrometheusExporter() {
           ...(outcome ? { outcome } : {}),
         };
         store.gauge(
-          "o_turn_objects_created",
+          "aurotrone_turn_objects_created",
           "Turn objects registered in this process.",
           labels,
           created,
         );
         store.gauge(
-          "o_turn_objects_finalized",
+          "aurotrone_turn_objects_finalized",
           "Registered turn objects reported collected by the JavaScript runtime.",
           labels,
           finalized,
         );
         store.gauge(
-          "o_turn_objects_live",
+          "aurotrone_turn_objects_live",
           "Registered turn objects awaiting finalization.",
           labels,
           live,
         );
         store.gauge(
-          "o_turn_objects_live_settled",
+          "aurotrone_turn_objects_live_settled",
           "Registered turn objects awaiting finalization more than ten minutes after settlement.",
           labels,
           liveSettled,
@@ -881,19 +881,19 @@ export function createDiagnosticsPrometheusExporter() {
       for (const row of outboundHttp?.read() ?? []) {
         const labels = { family: row.family };
         store.counterValue(
-          "o_outbound_http_requests_total",
+          "aurotrone_outbound_http_requests_total",
           "Outbound Undici HTTP requests started, including redirect hops.",
           labels,
           row.requests,
         );
         store.counterValue(
-          "o_outbound_http_body_bytes_total",
+          "aurotrone_outbound_http_body_bytes_total",
           "Outbound Undici HTTP response body bytes received before content decoding.",
           labels,
           row.bytes,
         );
         store.counterValue(
-          "o_outbound_http_body_chunks_total",
+          "aurotrone_outbound_http_body_chunks_total",
           "Outbound Undici HTTP response body chunks delivered by the HTTP parser.",
           labels,
           row.chunks,

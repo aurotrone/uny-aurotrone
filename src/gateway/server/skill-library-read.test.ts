@@ -30,7 +30,7 @@ import {
   loadSessionEntry,
   loadTranscriptEventsSync,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { getAgentRunContext } from "../../infra/agent-run-registry.js";
 import {
   loadOrCreateDeviceIdentity,
@@ -48,7 +48,7 @@ import {
 } from "../../skills/test-support/manual-library.test-support.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import { setTestEnvValue } from "../../test-utils/env.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { acquireTestPortBlock } from "../../test-utils/port-claims.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../../utils/message-channel.js";
 import { writeToolCallResponse } from "../gateway-provider-fixture.test-support.js";
@@ -185,7 +185,7 @@ describe("Gateway pinned manual library read", () => {
     "serves R1 after R2 publication without unrelated capabilities (%s)",
     { timeout: 120_000 },
     async (proof) => {
-      const state = await createOTestState({
+      const state = await createAurotroneTestState({
         layout: "home",
         prefix: "gateway-manual-library-",
         env: {
@@ -271,7 +271,7 @@ describe("Gateway pinned manual library read", () => {
               `${baseUrl}/v1`,
               "manual-library-test",
             );
-            const cfg: OConfig = {
+            const cfg: AurotroneConfig = {
               agents: {
                 defaults: {
                   workspace: state.workspaceDir,

@@ -1,6 +1,6 @@
 import { MAX_DATE_TIMESTAMP_MS } from "@aurotrone/normalization-core/number-coercion";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { ConfigWriteOptions } from "../../config/io.js";
 import { createEmptyPluginSetupRegistry } from "../../plugins/setup-registry.test-support.js";
 import type {
@@ -120,13 +120,13 @@ vi.mock("./shared.js", async (importOriginal) => {
 vi.mock("../../plugins/install-record-commit.js", () => ({
   transformConfigWithPendingPluginInstalls: async (params: {
     transform: (
-      current: OConfig,
+      current: AurotroneConfig,
       context: { snapshot: { valid: boolean } },
-    ) => { nextConfig: OConfig };
+    ) => { nextConfig: AurotroneConfig };
     writeOptions?: ConfigWriteOptions;
   }) => {
     const next = await mocks.updateConfig(
-      (current: OConfig) =>
+      (current: AurotroneConfig) =>
         params.transform(current, { snapshot: { valid: true } }).nextConfig,
       undefined,
       params.writeOptions?.beforeCommit,
@@ -261,7 +261,7 @@ function claudeDefaults(provider: string) {
 
 let runtime: RuntimeEnv;
 let restoreStdin: (() => void) | null = null;
-let currentConfig: OConfig;
+let currentConfig: AurotroneConfig;
 let runProviderAuth: Mock<ProviderPlugin["auth"][number]["run"]>;
 
 beforeEach(() => {
@@ -288,8 +288,8 @@ beforeEach(() => {
   });
 
   mocks.resolveDefaultAgentId.mockReturnValue("main");
-  mocks.resolveAgentDir.mockReturnValue("/tmp/o/agents/main");
-  mocks.resolveAgentWorkspaceDir.mockReturnValue("/tmp/o/workspace");
+  mocks.resolveAgentDir.mockReturnValue("/tmp/aurotrone/agents/main");
+  mocks.resolveAgentWorkspaceDir.mockReturnValue("/tmp/aurotrone/workspace");
   mocks.isCliProvider.mockReturnValue(false);
   mocks.resolvePluginSetupProviderCore.mockReturnValue(undefined);
   mocks.resolvePluginSetupRegistry.mockReturnValue(createEmptyPluginSetupRegistry());
@@ -299,7 +299,7 @@ beforeEach(() => {
   }));
   mocks.updateConfig.mockImplementation(
     async (
-      mutator: (cfg: OConfig) => OConfig | Promise<OConfig>,
+      mutator: (cfg: AurotroneConfig) => AurotroneConfig | Promise<AurotroneConfig>,
       _selectModelRefs: unknown,
       beforeCommit?: ConfigWriteOptions["beforeCommit"],
       writeOptions?: ConfigWriteOptions,
@@ -403,7 +403,7 @@ describe("model auth effect authority", () => {
         });
         mocks.updateConfig.mockImplementationOnce(
           async (
-            mutator: (cfg: OConfig) => OConfig,
+            mutator: (cfg: AurotroneConfig) => AurotroneConfig,
             _refs: unknown,
             beforeCommit?: ConfigWriteOptions["beforeCommit"],
             writeOptions?: ConfigWriteOptions,
@@ -438,19 +438,19 @@ function pipeInput(input: string | Buffer) {
 function useCoderAgentConfig() {
   currentConfig = {
     agents: {
-      entries: { main: {}, coder: { workspace: "/tmp/o/workspaces/coder" } },
+      entries: { main: {}, coder: { workspace: "/tmp/aurotrone/workspaces/coder" } },
     },
   };
-  mocks.resolveAgentDir.mockImplementation((_cfg: OConfig, agentId: string) =>
-    agentId === "coder" ? "/tmp/o/agents/coder" : "/tmp/o/agents/main",
+  mocks.resolveAgentDir.mockImplementation((_cfg: AurotroneConfig, agentId: string) =>
+    agentId === "coder" ? "/tmp/aurotrone/agents/coder" : "/tmp/aurotrone/agents/main",
   );
-  mocks.resolveAgentWorkspaceDir.mockImplementation((_cfg: OConfig, agentId: string) =>
-    agentId === "coder" ? "/tmp/o/workspaces/coder" : "/tmp/o/workspace",
+  mocks.resolveAgentWorkspaceDir.mockImplementation((_cfg: AurotroneConfig, agentId: string) =>
+    agentId === "coder" ? "/tmp/aurotrone/workspaces/coder" : "/tmp/aurotrone/workspace",
   );
   return currentConfig;
 }
 
-function useTokenProvider(configPatch?: OConfig) {
+function useTokenProvider(configPatch?: AurotroneConfig) {
   const runTokenAuth = vi.fn().mockResolvedValue({
     ...(configPatch ? { configPatch } : {}),
     profiles: [tokenProfile("moonshot:token", "moonshot", "moonshot-token")],
@@ -464,11 +464,11 @@ function useTokenProvider(configPatch?: OConfig) {
 function expectCoderStore(runAuth: { mock: { calls: unknown[][] } }) {
   expect(mocks.resolveDefaultAgentId).not.toHaveBeenCalled();
   expect(runAuth.mock.calls[0]?.[0]).toMatchObject({
-    agentDir: "/tmp/o/agents/coder",
-    workspaceDir: "/tmp/o/workspaces/coder",
+    agentDir: "/tmp/aurotrone/agents/coder",
+    workspaceDir: "/tmp/aurotrone/workspaces/coder",
   });
   expect(mocks.persistProviderAuthProfilesAfterLogin.mock.calls[0]?.[0]).toMatchObject({
-    agentDir: "/tmp/o/agents/coder",
+    agentDir: "/tmp/aurotrone/agents/coder",
   });
 }
 
@@ -512,7 +512,7 @@ it.each([
       expectedIds.map((id) => ({ profileId: id, credential: profiles[id] })),
     );
     expect(mocks.loadAuthProfileStoreWithoutExternalProfiles).toHaveBeenCalledWith(
-      "/tmp/o/agents/main",
+      "/tmp/aurotrone/agents/main",
     );
     expect(mocks.persistProviderAuthProfilesAfterLogin).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -670,7 +670,7 @@ it("defaults OpenAI login to ChatGPT OAuth when API key is also available", asyn
   expect(mocks.resolvePluginSetupProviderCore).toHaveBeenCalledWith({
     provider: "openai",
     config: initialConfig,
-    workspaceDir: "/tmp/o/workspace",
+    workspaceDir: "/tmp/aurotrone/workspace",
   });
   expect(runOauthAuth).toHaveBeenCalledOnce();
   expectNoCalls(runApiKeyAuth, select);
@@ -779,8 +779,8 @@ it("keeps workspace plugins untrusted while applying the selected login model", 
   const runClaudeCliMigration = vi.fn().mockImplementation(async (ctx) => {
     expect(ctx.config).toEqual(currentConfig);
     expect(ctx).toMatchObject({
-      agentDir: "/tmp/o/agents/main",
-      workspaceDir: "/tmp/o/workspace",
+      agentDir: "/tmp/aurotrone/agents/main",
+      workspaceDir: "/tmp/aurotrone/workspace",
       allowSecretRefPrompt: false,
       isRemote: false,
     });
@@ -1025,7 +1025,7 @@ it("writes pasted Anthropic setup-tokens to the selected profile", async () => {
       provider: "anthropic",
       token: `sk-ant-oat01-${"a".repeat(80)}`,
     },
-    agentDir: "/tmp/o/agents/main",
+    agentDir: "/tmp/aurotrone/agents/main",
   });
 });
 
@@ -1089,7 +1089,7 @@ it("writes pasted API keys to the requested agent store", async () => {
   expect(mocks.upsertAuthProfileWithLock).toHaveBeenCalledWith({
     profileId: "openai:manual",
     credential: { type: "api_key", provider: "openai", key: "sk-openai-chat-api-key-value" },
-    agentDir: "/tmp/o/agents/coder",
+    agentDir: "/tmp/aurotrone/agents/coder",
     preserveApiKeyMetadata: true,
     resetFailureState: true,
     validateCurrentCredential: expect.any(Function),
@@ -1162,6 +1162,6 @@ it("keeps the requested agent store when interactive auth add falls back to past
   expect(mocks.upsertAuthProfileWithLock).toHaveBeenCalledWith({
     profileId: "openai:manual",
     credential: { type: "token", provider: "openai", token: "openai-token" },
-    agentDir: "/tmp/o/agents/coder",
+    agentDir: "/tmp/aurotrone/agents/coder",
   });
 });

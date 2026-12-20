@@ -98,8 +98,8 @@ function plannerEnvironment(workload: string, selection: PlannerCase): NodeJS.Pr
     LC_ALL: "C",
     NODE_OPTIONS: "--max-old-space-size=8192",
     AUROTRONE_CI_EVENT_NAME: selection.event,
-    AUROTRONE_CI_REPOSITORY: "o/o",
-    AUROTRONE_CI_HEAD_REPOSITORY: "o/o",
+    AUROTRONE_CI_REPOSITORY: "aurotrone/aurotrone",
+    AUROTRONE_CI_HEAD_REPOSITORY: "aurotrone/aurotrone",
     AUROTRONE_CI_PR_AUTHOR_TYPE: "User",
     AUROTRONE_CI_CHANGED_PATHS_JSON: JSON.stringify(selection.paths),
     AUROTRONE_CI_CHECKOUT_REVISION: command("git", ["rev-parse", "HEAD"], workload),
@@ -527,7 +527,7 @@ async function main() {
   const valid =
     sourceUnchanged && flows.length === expectedFlows && flows.every((flow) => flow.valid);
   const report = {
-    schema: "o-ci-planner-benchmark.v1",
+    schema: "aurotrone-ci-planner-benchmark.v1",
     valid,
     expectedFlows,
     observedFlows: flows.length,

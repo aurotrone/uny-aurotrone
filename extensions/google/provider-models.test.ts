@@ -1,4 +1,4 @@
-import type { ProviderRuntimeModel } from "o/plugin-sdk/plugin-entry";
+import type { ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
 import { expect, it } from "vitest";
 import { createProviderDynamicModelContext as createContext } from "../test-support/provider-model-test-helpers.js";
 import {

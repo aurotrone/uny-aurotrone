@@ -1,1 +1,1 @@
-export { formatInboundEnvelope } from "o/plugin-sdk/channel-inbound";
+export { formatInboundEnvelope } from "aurotrone/plugin-sdk/channel-inbound";

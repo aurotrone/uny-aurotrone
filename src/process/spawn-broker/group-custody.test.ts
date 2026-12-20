@@ -22,7 +22,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 it.skipIf(process.platform === "win32").each(["native", "execa"] as const)(
   "cleans an unpublished non-detached %s child after broker death",
   async (transport) => {
-    const directory = tempDirs.make("o-broker-group-");
+    const directory = tempDirs.make("aurotrone-broker-group-");
     const marker = path.join(directory, "child.json");
     const preload = path.join(directory, "crash.mjs");
     await writeFile(

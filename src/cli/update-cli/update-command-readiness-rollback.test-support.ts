@@ -110,7 +110,7 @@ export async function createReadinessRollbackFixture(params: {
   const portProbe = vi.spyOn(ports, "inspectPortUsage").mockImplementation(async (port) => ({
     port,
     status: servingVersion ? "busy" : "free",
-    listeners: servingVersion ? [{ pid: 4242, command: "o-gateway" }] : [],
+    listeners: servingVersion ? [{ pid: 4242, command: "aurotrone-gateway" }] : [],
     hints: [],
   }));
   const rpc = vi.spyOn(gatewayCall, "callGateway").mockImplementation(async (options) => {

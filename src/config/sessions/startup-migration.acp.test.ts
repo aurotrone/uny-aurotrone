@@ -18,22 +18,22 @@ import {
   recordAgentDatabaseAdmissions,
 } from "../../state/agent-database-admission.js";
 import { completeAgentDeletionJournalInDatabase } from "../../state/agent-deletion-journal.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/o-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
-import * as stateReads from "../../state/o-state-db-readonly.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
+import * as stateReads from "../../state/aurotrone-state-db-readonly.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { beginAgentDeletionJournal } from "../../test-utils/agent-deletion-journal.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import * as legacyMainMigration from "./legacy-main-session-migration.js";
 import { replaceSessionEntrySync } from "./session-accessor.js";
 import { resolveSqliteSessionKey } from "./session-accessor.sqlite-scope.js";
@@ -62,10 +62,10 @@ function acpConfig(...agentIds: string[]) {
 
 function withAcpState(
   agentIds: string[],
-  run: (state: OTestState & ReturnType<typeof acpHarness>) => Promise<void>,
+  run: (state: AurotroneTestState & ReturnType<typeof acpHarness>) => Promise<void>,
   shared = false,
 ) {
-  return withOTestState({ scenario: "empty" }, async (state) => {
+  return withAurotroneTestState({ scenario: "empty" }, async (state) => {
     const harness = acpHarness(
       state.env,
       agentIds,
@@ -112,7 +112,7 @@ function writeRawAcpEntry(
   values: string[],
   valid: boolean,
 ) {
-  const database = openOAgentDatabase(scope);
+  const database = openAurotroneAgentDatabase(scope);
   if (!valid) {
     runSqliteImmediateTransactionSync(database.db, () =>
       markCanonicalSessionValidationPending(database),
@@ -147,9 +147,9 @@ it.each([false, true])(
       seed("agent:main:main");
       const entered = createDeferredCore();
       const release = createDeferredCore();
-      const originalRead = stateReads.executeExistingOStateRead;
+      const originalRead = stateReads.executeExistingAurotroneStateRead;
       const reading = vi
-        .spyOn(stateReads, "executeExistingOStateRead")
+        .spyOn(stateReads, "executeExistingAurotroneStateRead")
         .mockImplementation(async (...args) => {
           if (args[1].type === "acpSessions.list") {
             entered.resolve();
@@ -195,8 +195,8 @@ it.each(["recorded", "ownerless", "literal"] as const)(
             : buildAcpDatabaseSessionKey("absent", "retired");
       const entry = seed(sessionKey, "deferred");
       seedMeta(env, sessionKey, entry.lifecycleRevision, acpMeta("deferred"));
-      const deferredPath = resolveOAgentSqlitePath({ agentId: "deferred", env });
-      await closeOAgentDatabaseByPathAsync(deferredPath);
+      const deferredPath = resolveAurotroneAgentSqlitePath({ agentId: "deferred", env });
+      await closeAurotroneAgentDatabaseByPathAsync(deferredPath);
       const refusal = createAgentDatabaseInspectionRefusal({
         agentId: "deferred",
         paths: [deferredPath],
@@ -236,8 +236,8 @@ it.each(["retained-by-deletion", "unconfigured", "configured"] as const)(
         const key = "agent:retired:acp:legacy";
         const entry = seed(key, "retired");
         seedMeta(env, key, entry.lifecycleRevision, acpMeta("retired"));
-        const pathname = resolveOAgentSqlitePath({ agentId: "retired", env });
-        await closeOAgentDatabaseByPathAsync(pathname);
+        const pathname = resolveAurotroneAgentSqlitePath({ agentId: "retired", env });
+        await closeAurotroneAgentDatabaseByPathAsync(pathname);
         const database = openNodeSqliteDatabase(pathname);
         database.exec(`BEGIN IMMEDIATE;
           PRAGMA user_version = ${AUROTRONE_AGENT_SCHEMA_VERSION - 1};
@@ -259,7 +259,7 @@ it.each(["retained-by-deletion", "unconfigured", "configured"] as const)(
             },
             { env },
           );
-          runOStateWriteTransaction(
+          runAurotroneStateWriteTransaction(
             (db) => completeAgentDeletionJournalInDatabase(db, "retired", deletion.operationId),
             { env },
           );
@@ -345,7 +345,7 @@ it("startup requires offline ACP repair before handing restored stores to runtim
         repaired: 0,
         warnings: [],
       });
-      const { db } = openOStateDatabase({ env });
+      const { db } = openAurotroneStateDatabase({ env });
       const canonicalKey = buildAcpDatabaseSessionKey(
         resolveSqliteSessionKey(sessionKey, agentId),
         agentId,
@@ -359,7 +359,7 @@ it("startup requires offline ACP repair before handing restored stores to runtim
     const nullEntry = sessionEntry("null");
     replaceSessionEntrySync(nullScope, nullEntry);
     const rawNull = writeRawAcpEntry(nullScope, nullEntry, [JSON.stringify(meta), "null"], true);
-    const { db: agentDatabase } = openOAgentDatabase({ agentId: "main", env });
+    const { db: agentDatabase } = openAurotroneAgentDatabase({ agentId: "main", env });
     await expect(startup()).resolves.toBeUndefined();
     expect(readAcpSessionEntry({ ...nullScope, cfg })?.acp).toBeUndefined();
     expect(
@@ -379,7 +379,7 @@ it.each(["running", "queued", "duplicate"] as const)(
       const raw = `${JSON.stringify({ ...entry, acp: acpMeta("main") }).slice(0, -1)},${
         status === "duplicate" ? '"status":"running","status":"done"' : `"status":"${status}"`
       }}`;
-      const { db } = openOAgentDatabase({ agentId: "main", env });
+      const { db } = openAurotroneAgentDatabase({ agentId: "main", env });
       db.prepare("UPDATE session_nodes SET entry_json = ? WHERE session_key = ?").run(
         raw,
         sessionKey,
@@ -411,7 +411,7 @@ it("startup finishes legacy validation after finding ACP and before repairing an
     const raw = JSON.stringify({ ...seed(sessionKey), status: "running", acp: acpMeta("main") });
     const unsupportedKey = "agent:main:z-unsupported";
     const unsupported = JSON.stringify({ ...seed(unsupportedKey), room: "retired-room" });
-    const { db } = openOAgentDatabase({ agentId: "main", env });
+    const { db } = openAurotroneAgentDatabase({ agentId: "main", env });
     const update = db.prepare("UPDATE session_nodes SET entry_json = ? WHERE session_key = ?");
     update.run(raw, sessionKey);
     update.run(unsupported, unsupportedKey);
@@ -432,7 +432,7 @@ it.each([false, true])(
       async ({ env, cfg, startup, handoff }) => {
         const storePath = cfg.session?.store;
         if (storePath) {
-          openOAgentDatabase({ agentId: "main", path: storePath, env });
+          openAurotroneAgentDatabase({ agentId: "main", path: storePath, env });
         }
         for (const agentId of ["main", "ops"]) {
           replaceSessionEntrySync(
@@ -476,7 +476,7 @@ it("startup preserves unbound ACP rows retained by Doctor without serving their 
     for (const sessionKey of keys) {
       seedMeta(env, sessionKey, "old-revision", acpMeta("main", 50));
     }
-    const { db } = openOStateDatabase({ env });
+    const { db } = openAurotroneStateDatabase({ env });
     const before = db.prepare("SELECT * FROM acp_sessions ORDER BY session_key").all();
     const repair = await repairAcpSessionMetaKeysForDoctor({
       cfg,

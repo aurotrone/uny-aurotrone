@@ -1,7 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { describe, expect, vi } from "vitest";
-import type { OPluginApi } from "../api.js";
+import type { AurotronePluginApi } from "../api.js";
 import { registerWorkboardGatewayMethods } from "./gateway.js";
 import { createGatewayMethodCapture } from "./test/gateway-method-capture.js";
 import { sqliteOnly as test } from "./test/sqlite-only.js";
@@ -155,7 +155,7 @@ describe("Workboard tool input commit policy", () => {
       const { api, invoke } = createGatewayMethodCapture();
       api.runtime.config = {
         current: () => ({ gateway: { uploads: { enabled: policy.enabled() } } }),
-      } as OPluginApi["runtime"]["config"];
+      } as AurotronePluginApi["runtime"]["config"];
       registerWorkboardGatewayMethods({ api, store });
       const result = await invoke("workboard.cards.attachments.add", uploadInput(card.id));
       expect

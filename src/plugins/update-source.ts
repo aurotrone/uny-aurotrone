@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import type { AuroHubTrustErrorCode } from "../infra/aurohub-install-trust.js";
 import {
@@ -9,7 +9,7 @@ import { parseAuroHubPluginSpec } from "../infra/aurohub-spec.js";
 import { unscopedPackageName } from "../infra/install-safe-path.js";
 import { resolveNpmSpecMetadata } from "../infra/install-source-utils.js";
 import {
-  compareOReleaseVersions,
+  compareAurotroneReleaseVersions,
   isExactSemverVersion,
   isPrereleaseSemverVersion,
   isPrereleaseResolutionAllowed,
@@ -132,7 +132,7 @@ export function createOperatorManagedPluginUpdateOutcome(
 }
 
 export type PluginUpdateSummary = {
-  config: OConfig;
+  config: AurotroneConfig;
   changed: boolean;
   outcomes: PluginUpdateOutcome[];
 };
@@ -148,7 +148,7 @@ export type PluginUpdateIntegrityDriftParams = {
 };
 
 export type UpdateInstalledPluginsParams = {
-  config: OConfig;
+  config: AurotroneConfig;
   logger?: PluginUpdateLogger;
   pluginIds?: string[];
   skipIds?: Set<string>;
@@ -439,7 +439,7 @@ function resolveUnpinnedOfficialReleaseSpec(params: {
   ) {
     return undefined;
   }
-  const order = compareOReleaseVersions(pinnedVersion, coreVersion);
+  const order = compareAurotroneReleaseVersions(pinnedVersion, coreVersion);
   return order !== null && order <= 0 ? official.raw : undefined;
 }
 

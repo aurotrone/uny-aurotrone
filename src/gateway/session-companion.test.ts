@@ -8,7 +8,7 @@ import { listReadOnlyCoreToolIds } from "../agents/core-tool-facts.js";
 import type { runSessionSideFork as RunSessionSideFork } from "../agents/session-side-fork.js";
 import { SideQuestionUnavailableError } from "../agents/session-side-fork.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { emitSessionIdentityMutation } from "../sessions/session-lifecycle-events.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
@@ -31,7 +31,7 @@ vi.mock("../agents/session-side-fork.js", async (importOriginal) => ({
 
 const cfg = {
   agents: { defaults: { model: "test-provider/session-model" }, entries: { main: {} } },
-} as OConfig;
+} as AurotroneConfig;
 const sessionKey = "agent:main:main";
 const target = { agentId: "main", sessionKey, ownerId: "profile:alice" };
 const entry = (sessionId = "session-1"): SessionEntry => ({ sessionId, updatedAt: 1 });
@@ -58,7 +58,7 @@ function createHarness(clock = createGatewaySchedulerClock(100)) {
   ) =>
     service.ask({
       ...target,
-      storePath: "/tmp/o-test-store",
+      storePath: "/tmp/aurotrone-test-store",
       connId: "conn-1",
       readEntry: async () => entry(),
       question,
@@ -92,7 +92,7 @@ it("forks the session on its own model as a concurrent read-only side question",
     tools: [],
     optionalTools: listReadOnlyCoreToolIds(),
     sessionKey,
-    storePath: "/tmp/o-test-store",
+    storePath: "/tmp/aurotrone-test-store",
     sessionEntry: { sessionId: "session-1" },
     question: "Why did it fail?",
     prompt: { sideQuestion: "Why did it fail?" },

@@ -17,12 +17,12 @@ import {
   type SqliteWalMaintenance,
 } from "../infra/sqlite-wal.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
-import { retainOStateDatabaseForIdle } from "../state/o-state-db-cache.js";
+import { retainAurotroneStateDatabaseForIdle } from "../state/aurotrone-state-db-cache.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { finalizeCaptureStore } from "./store-lifecycle.js";
 import {
   DEBUG_PROXY_CAPTURE_DIR_MODE,
@@ -44,7 +44,7 @@ type PathBasedDebugProxyCaptureStore = {
 
 const DEBUG_PROXY_CAPTURE_LEGACY_SCHEMA_VERSION = 1;
 const legacySchemaAdmission: SqliteDatabaseAdmissionKey<true> = {
-  name: "o.proxyCapture.legacySchema",
+  name: "aurotrone.proxyCapture.legacySchema",
   schemaDependent: true,
   read: (value) => (value === true ? true : undefined),
 };
@@ -214,17 +214,17 @@ class DebugProxyCaptureStoreImpl extends DebugProxyCaptureKernel {
       return;
     }
     const env = optionsOrDbPath.env;
-    const database = openOStateDatabase({ env });
+    const database = openAurotroneStateDatabase({ env });
     super({
       db: database.db,
       dbPath: database.path,
       blobDir: database.path,
       runWrite: (operation) =>
-        runOStateWriteTransaction(operation, { database, env: env ?? process.env }),
+        runAurotroneStateWriteTransaction(operation, { database, env: env ?? process.env }),
     });
     this.closed = false;
     this.closing = false;
-    this.releaseIdleReference = retainOStateDatabaseForIdle(database);
+    this.releaseIdleReference = retainAurotroneStateDatabaseForIdle(database);
   }
 
   close(): void {
@@ -293,7 +293,7 @@ function resolveDebugProxyCaptureStoreKey(
 ): string {
   return typeof optionsOrDbPath === "string"
     ? `legacy:${optionsOrDbPath}:${legacyBlobDir ?? ""}`
-    : `shared:${resolveOStateSqlitePath(optionsOrDbPath.env ?? process.env)}`;
+    : `shared:${resolveAurotroneStateSqlitePath(optionsOrDbPath.env ?? process.env)}`;
 }
 
 function getDebugProxyCaptureStoreImpl(

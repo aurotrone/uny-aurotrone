@@ -19,50 +19,50 @@ import {
 } from "./agent-database-admission-error.js";
 import { withReceiptFixture, independentWorkerReceipt } from "./agent-validation.test-support.js";
 import {
-  loadOAgentCanonicalValidationReceipt as loadCanonical,
-  recordOAgentCanonicalValidation as recordCanonical,
-} from "./o-agent-canonical-validation-receipt.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
+  loadAurotroneAgentCanonicalValidationReceipt as loadCanonical,
+  recordAurotroneAgentCanonicalValidation as recordCanonical,
+} from "./aurotrone-agent-canonical-validation-receipt.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
 import {
-  openOAgentDatabaseReadOnly as openReader,
-  hasOAgentReadOnlySchema as hasReadSchema,
-} from "./o-agent-db-readonly-open.js";
-import { registerOAgentDatabase as registerDatabase } from "./o-agent-db-registry.js";
-import { refreshOAgentDatabaseSchema as refreshSchema } from "./o-agent-db-schema-refresh.js";
+  openAurotroneAgentDatabaseReadOnly as openReader,
+  hasAurotroneAgentReadOnlySchema as hasReadSchema,
+} from "./aurotrone-agent-db-readonly-open.js";
+import { registerAurotroneAgentDatabase as registerDatabase } from "./aurotrone-agent-db-registry.js";
+import { refreshAurotroneAgentDatabaseSchema as refreshSchema } from "./aurotrone-agent-db-schema-refresh.js";
 import {
-  adoptOAgentDatabaseSchema as adoptSchema,
-  adoptOAgentDatabaseValidation as adoptValidation,
-  captureOAgentDatabaseAdmissionPublication as capturePublication,
-  captureOAgentDatabaseAliasPublication as captureAliasPublication,
-  captureOAgentDatabaseReadValidation as captureReadValidation,
-  captureOAgentDatabaseValidationTransfer as captureTransfer,
-  clearOAgentDatabaseValidationCache as clearValidation,
-  getOAgentDatabaseValidation as getValidation,
-  getOAgentDatabaseValidationForTransfer as getTransfer,
-  hasOAgentCanonicalValidation as hasCanonical,
-  invalidateOAgentDatabaseSchema as invalidateSchema,
-  invalidateOAgentCanonicalValidation as invalidateCanonical,
-  invalidateOAgentDatabaseValidation as invalidateValidation,
-  invalidateOAgentDatabaseValidationsForAgent as invalidateAgent,
-  markOAgentCanonicalValidation as markCanonical,
-  publishOAgentDatabaseSchema as publishSchema,
-  releaseOAgentDatabaseReadValidation as releaseReadValidation,
-  setOAgentDatabaseValidation as setValidation,
-} from "./o-agent-db-validation-cache.js";
+  adoptAurotroneAgentDatabaseSchema as adoptSchema,
+  adoptAurotroneAgentDatabaseValidation as adoptValidation,
+  captureAurotroneAgentDatabaseAdmissionPublication as capturePublication,
+  captureAurotroneAgentDatabaseAliasPublication as captureAliasPublication,
+  captureAurotroneAgentDatabaseReadValidation as captureReadValidation,
+  captureAurotroneAgentDatabaseValidationTransfer as captureTransfer,
+  clearAurotroneAgentDatabaseValidationCache as clearValidation,
+  getAurotroneAgentDatabaseValidation as getValidation,
+  getAurotroneAgentDatabaseValidationForTransfer as getTransfer,
+  hasAurotroneAgentCanonicalValidation as hasCanonical,
+  invalidateAurotroneAgentDatabaseSchema as invalidateSchema,
+  invalidateAurotroneAgentCanonicalValidation as invalidateCanonical,
+  invalidateAurotroneAgentDatabaseValidation as invalidateValidation,
+  invalidateAurotroneAgentDatabaseValidationsForAgent as invalidateAgent,
+  markAurotroneAgentCanonicalValidation as markCanonical,
+  publishAurotroneAgentDatabaseSchema as publishSchema,
+  releaseAurotroneAgentDatabaseReadValidation as releaseReadValidation,
+  setAurotroneAgentDatabaseValidation as setValidation,
+} from "./aurotrone-agent-db-validation-cache.js";
 import {
   agentDatabaseValidationKey,
   describeAgentDatabaseValidationMismatch,
   revokeAgentDatabaseValidation,
-} from "./o-agent-db-validation-facts.js";
-import { publishAgentValidationSchema } from "./o-agent-db-validation-schema.js";
+} from "./aurotrone-agent-db-validation-facts.js";
+import { publishAgentValidationSchema } from "./aurotrone-agent-db-validation-schema.js";
 import {
-  closeOAgentDatabaseByPath as closePath,
-  closeOAgentDatabasesAsync as closeDatabases,
-  openOAgentDatabase as openDatabase,
-  runOAgentWriteTransaction as writeTransaction,
-} from "./o-agent-db.js";
-import { runOAgentWriteAdmission as admitWrite } from "./o-agent-write-admission.js";
-import { expectRow, expectRows } from "./o-state-db-fixtures.test-support.js";
+  closeAurotroneAgentDatabaseByPath as closePath,
+  closeAurotroneAgentDatabasesAsync as closeDatabases,
+  openAurotroneAgentDatabase as openDatabase,
+  runAurotroneAgentWriteTransaction as writeTransaction,
+} from "./aurotrone-agent-db.js";
+import { runAurotroneAgentWriteAdmission as admitWrite } from "./aurotrone-agent-write-admission.js";
+import { expectRow, expectRows } from "./aurotrone-state-db-fixtures.test-support.js";
 
 const observedValidationDirectories = vi.hoisted(
   () =>

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { ButtonStyle, MessageFlags } from "discord-api-types/v10";
-import { createPluginRuntimeStore } from "o/plugin-sdk/runtime-store";
+import { createPluginRuntimeStore } from "aurotrone/plugin-sdk/runtime-store";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   registerDiscordComponentEntries,

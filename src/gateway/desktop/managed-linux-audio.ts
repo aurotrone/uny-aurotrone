@@ -6,7 +6,7 @@ import { detectBinary } from "../../infra/detect-binary.js";
 import type { ManagedRun, ProcessSupervisor } from "../../process/supervisor/types.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 
-const SINK_NAME = "o_desktop";
+const SINK_NAME = "aurotrone_desktop";
 const STARTUP_TIMEOUT_MS = 5_000;
 const MAX_BUFFER_BYTES = 48_000 * 2 * 2;
 const AUDIO_GUIDANCE = "Install pulseaudio and pulseaudio-utils for managed desktop audio.";

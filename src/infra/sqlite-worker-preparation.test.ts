@@ -148,7 +148,7 @@ type PreparedFixture = {
 };
 
 it("captures preparation once without changing backend identity for ordinary reuse", async () => {
-  const root = dirs.make("o-worker-opening-preparation-");
+  const root = dirs.make("aurotrone-worker-opening-preparation-");
   const databasePath = path.join(root, "fixture.sqlite");
   const modulePath = path.join(root, "backend.mjs");
   await writeFile(

@@ -42,7 +42,7 @@ const custom = selectBackgroundSource({ kind: "custom", assetId: "asset-a" });
 const replacement = { kind: "custom", assetId: "replacement" } as const;
 const config = configWithPrefs({});
 const pendingKey = (profile = profileId) =>
-  "o.control.serverPrefs.pending.v1:" + scope + ":profile:" + profile;
+  "aurotrone.control.serverPrefs.pending.v1:" + scope + ":profile:" + profile;
 const readPending = () => JSON.parse(localStorage.getItem(pendingKey()) ?? "{}");
 const state = () => resolveServerUiPrefWriteStatus("background", scope, profileId);
 const background = () => loadSettings().background;

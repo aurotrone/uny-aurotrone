@@ -26,7 +26,7 @@ const prompt = {
   role: "user",
   content: "Connect the app",
   timestamp: 1,
-  __o: { id: "ask", seq: 1, idempotencyKey: runId + ":user" },
+  __aurotrone: { id: "ask", seq: 1, idempotencyKey: runId + ":user" },
 };
 
 function transcriptFixture(showToolCalls: boolean) {
@@ -119,7 +119,7 @@ function transcriptFixture(showToolCalls: boolean) {
           timestamp: ts,
         })
       : { role: "toolResult", toolCallId, toolName: name, timestamp: ts, isError: false, ...saved };
-    return { ...row, __o: { id: "saved-" + index, runId, seq: index + 2 } };
+    return { ...row, __aurotrone: { id: "saved-" + index, runId, seq: index + 2 } };
   }
   return { ...recording, draw, tool, emit, state, container, transcript, pending };
 }
@@ -157,7 +157,7 @@ it.each([false, true])(
       content: "Here are your controls.",
       timestamp: 4,
       stopReason: "stop",
-      __o: { id: "reply", seq: 3, runId },
+      __aurotrone: { id: "reply", seq: 3, runId },
     };
     f.emit("session.message", { hasActiveRun: false, message: reply });
     f.draw();
@@ -196,7 +196,7 @@ it.each([false, true])(
             {
               role: "assistant",
               timestamp: 4,
-              __o: { id: "calls", runId },
+              __aurotrone: { id: "calls", runId },
               content: parallel.map((name, index) => ({
                 type: "toolCall",
                 id: "call-" + (index + 2),

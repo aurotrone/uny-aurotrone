@@ -1,5 +1,5 @@
-o-modal-dialog.aurotrone-id-setup-dialog {
-  --o-modal-height-limit: calc(100dvh - min(128px, 16dvh) - 24px);
+aurotrone-modal-dialog.aurotrone-id-setup-dialog {
+  --aurotrone-modal-height-limit: calc(100dvh - min(128px, 16dvh) - 24px);
 }
 
 .aurotrone-id-setup-dialog > .oc-modal-dialog {
@@ -10,7 +10,7 @@ o-modal-dialog.aurotrone-id-setup-dialog {
   padding-top: 14px;
 }
 
-.aurotrone-id-setup o-modal-actions {
+.aurotrone-id-setup aurotrone-modal-actions {
   margin-top: -4px;
 }
 
@@ -97,7 +97,7 @@ o-modal-dialog.aurotrone-id-setup-dialog {
   font-weight: 600;
 }
 
-.aurotrone-id-setup #o-recovery-kit {
+.aurotrone-id-setup #aurotrone-recovery-kit {
   display: grid;
   gap: 12px;
 }
@@ -183,11 +183,11 @@ o-modal-dialog.aurotrone-id-setup-dialog {
   cursor: var(--cursor-action);
 }
 
-#o-recovery-kit > .aurotrone-id-setup__status {
+#aurotrone-recovery-kit > .aurotrone-id-setup__status {
   margin-top: -4px;
 }
 
-#o-recovery-kit > .aurotrone-id-setup__status:empty {
+#aurotrone-recovery-kit > .aurotrone-id-setup__status:empty {
   display: none;
 }
 
@@ -302,11 +302,11 @@ o-modal-dialog.aurotrone-id-setup-dialog {
 }
 
 .aurotrone-id-steps__tooltip {
-  --o-tooltip-max-width: min(292px, calc(100dvw - 16px));
-  --o-tooltip-padding: 8px 10px;
-  --o-tooltip-border-radius: 10px;
-  --o-tooltip-background-color: var(--popover);
-  --o-tooltip-shadow: 0 0 0 1px var(--border), 0 10px 28px rgba(0, 0, 0, 0.14);
+  --aurotrone-tooltip-max-width: min(292px, calc(100dvw - 16px));
+  --aurotrone-tooltip-padding: 8px 10px;
+  --aurotrone-tooltip-border-radius: 10px;
+  --aurotrone-tooltip-background-color: var(--popover);
+  --aurotrone-tooltip-shadow: 0 0 0 1px var(--border), 0 10px 28px rgba(0, 0, 0, 0.14);
 }
 
 .aurotrone-id-steps__tip {
@@ -333,10 +333,10 @@ o-modal-dialog.aurotrone-id-setup-dialog {
 }
 
 .aurotrone-id-setup__spinner {
-  animation: o-id-setup-spin 0.9s linear infinite;
+  animation: aurotrone-id-setup-spin 0.9s linear infinite;
 }
 
-@keyframes o-id-setup-spin {
+@keyframes aurotrone-id-setup-spin {
   to {
     rotate: 360deg;
   }
@@ -363,25 +363,25 @@ o-modal-dialog.aurotrone-id-setup-dialog {
 }
 
 .aurotrone-id-setup__enter {
-  animation: o-id-setup-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: aurotrone-id-setup-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .aurotrone-id-setup__status.is-in > * {
-  animation: o-id-setup-in 200ms ease both;
+  animation: aurotrone-id-setup-in 200ms ease both;
 }
 
 .aurotrone-id-steps__mark.chg {
-  animation: o-id-setup-pop 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: aurotrone-id-setup-pop 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-@keyframes o-id-setup-in {
+@keyframes aurotrone-id-setup-in {
   from {
     opacity: 0;
     translate: 0 4px;
   }
 }
 
-@keyframes o-id-setup-pop {
+@keyframes aurotrone-id-setup-pop {
   from {
     opacity: 0;
     scale: 0.6;

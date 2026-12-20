@@ -20,7 +20,7 @@ describe("provider-auth runtime warning projection", () => {
   ])(
     "replaces and clears provider-auth warnings at $warningPath",
     async ({ providerId, warningPath }) => {
-      const stateDir = tempDirs.make("o-provider-auth-warnings-");
+      const stateDir = tempDirs.make("aurotrone-provider-auth-warnings-");
       const secretFile = path.join(stateDir, "secrets.json");
       const writeSecrets = (apiKey?: string) =>
         fs.writeFile(secretFile, JSON.stringify({ apiKey }), { mode: 0o600 });

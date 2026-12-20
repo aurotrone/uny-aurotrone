@@ -3,17 +3,17 @@ import {
   replaceRuntimeAuthProfileStoreSnapshots,
   resolveDefaultAgentDir,
   type AuthProfileStore,
-} from "o/plugin-sdk/agent-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { MODEL_SELECTION_LOCKED_MESSAGE } from "o/plugin-sdk/model-session-runtime";
-import type { PluginCommandContext, PluginCommandResult } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/agent-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { MODEL_SELECTION_LOCKED_MESSAGE } from "aurotrone/plugin-sdk/model-session-runtime";
+import type { PluginCommandContext, PluginCommandResult } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   getSessionEntry,
   patchSessionEntry,
   resolveStorePath,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { describe, expect, it, vi } from "vitest";
 import { CODEX_CONTROL_METHODS } from "./app-server/capabilities.js";
 import {

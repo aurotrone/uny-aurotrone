@@ -1,4 +1,4 @@
-package ai.o.releasevalidation
+package ai.aurotrone.releasevalidation
 
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.Instrumentation

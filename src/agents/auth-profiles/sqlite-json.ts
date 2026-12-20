@@ -13,8 +13,8 @@ import {
   type SqliteSchemaFacts,
 } from "../../infra/sqlite-schema-facts.js";
 import { isArtifactPreservingStateRead } from "../../state/artifact-preserving-state-reads.js";
-import type { DB as OAgentKyselyDatabase } from "../../state/o-agent-db.generated.js";
-import type { DB as OStateKyselyDatabase } from "../../state/o-state-db.generated.js";
+import type { DB as AurotroneAgentKyselyDatabase } from "../../state/aurotrone-agent-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
 import {
   acquireAuthProfileReadDatabase,
   closeAuthProfileReadDatabase,
@@ -23,10 +23,10 @@ import {
 import type { AuthProfileRowRead, PersistedAuthProfileStoreInspection } from "./types.js";
 
 export type AgentAuthProfileDatabase = Pick<
-  OAgentKyselyDatabase,
+  AurotroneAgentKyselyDatabase,
   "auth_profile_store" | "auth_profile_state"
 >;
-export type SharedAuthProfileDatabase = Pick<OStateKyselyDatabase, "config_machine_state">;
+export type SharedAuthProfileDatabase = Pick<AurotroneStateKyselyDatabase, "config_machine_state">;
 
 export const AUTH_PROFILE_PRIMARY_ROW_KEY = "primary";
 export const AGENT_AUTH_CELLS = {

@@ -19,13 +19,13 @@ import {
 import type { AuthProfileStore, OAuthCredential } from "../src/agents/auth-profiles/types.js";
 import { connectGatewayClient, disconnectGatewayClient } from "../src/gateway/test-helpers.e2e.js";
 import { createDeferredCore } from "../src/shared/deferred.js";
-import { closeOAgentDatabasesForTest } from "../src/state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../src/state/o-state-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../src/state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../src/state/aurotrone-state-db.js";
 import { writeOpenAiResponsesText } from "./helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "./helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "./helpers/aurotrone-test-instance.js";
 
 const TEST_TIMEOUT_MS = 180_000;
 const REQUEST_TIMEOUT_MS = 60_000;
@@ -86,7 +86,7 @@ type ControlledProvider = {
   tokenRequests: TokenClass[];
 };
 type Scenario = {
-  instance: OTestInstance;
+  instance: AurotroneTestInstance;
   pluginRoot: string;
   provider: ControlledProvider;
 };
@@ -105,8 +105,8 @@ afterEach(async () => {
     await scenario.instance.cleanup();
     await scenario.provider.stop();
     await fs.rm(scenario.pluginRoot, { recursive: true, force: true });
-    closeOAgentDatabasesForTest(scenario.instance.stateDir);
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest(scenario.instance.stateDir);
+    closeAurotroneStateDatabaseForTest();
   }
 });
 
@@ -257,7 +257,7 @@ async function startControlledProvider(): Promise<ControlledProvider> {
 async function writeProviderPlugin(pluginDir: string, tokenUrl: string): Promise<void> {
   await fs.mkdir(pluginDir, { recursive: true });
   await fs.writeFile(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     `${JSON.stringify(
       {
         id: PROVIDER_ID,
@@ -360,11 +360,11 @@ function createConfig(pluginDir: string, providerBaseUrl: string) {
 
 async function createScenario(name: string): Promise<Scenario> {
   const provider = await startControlledProvider();
-  const pluginRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-oauth-authority-plugin-"));
+  const pluginRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-oauth-authority-plugin-"));
   const pluginDir = path.join(pluginRoot, "plugin");
   try {
     await writeProviderPlugin(pluginDir, `${provider.baseUrl}/oauth/token`);
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name,
       config: createConfig(pluginDir, provider.baseUrl),
       env: {
@@ -384,7 +384,7 @@ async function createScenario(name: string): Promise<Scenario> {
   }
 }
 
-function writeSharedStore(instance: OTestInstance, store: AuthProfileStore): void {
+function writeSharedStore(instance: AurotroneTestInstance, store: AuthProfileStore): void {
   runAuthProfileWriteTransaction(
     undefined,
     (database) => writePersistedAuthProfileStoreRaw(store, undefined, database),
@@ -399,14 +399,14 @@ async function startScenario(name: string, shared?: OAuthCredential | "same-acco
   writeSharedStore(instance, authStore(shared === "same-account" ? expiredA : shared));
   await instance.state.writeAuthProfiles(authStore(expiredA), "owner");
   await instance.state.writeAuthProfiles(authStore(expiredA), "peer");
-  closeOAgentDatabasesForTest(instance.stateDir);
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest(instance.stateDir);
+  closeAurotroneStateDatabaseForTest();
   await instance.startGateway();
   return { ...scenario, client: await connect(instance) };
 }
 
 function readLocalCredential(
-  instance: OTestInstance,
+  instance: AurotroneTestInstance,
   agentId: "owner" | "peer",
 ): OAuthCredential | undefined {
   const credential = loadPersistedAuthProfileStore(instance.state.agentDir(agentId))?.profiles[
@@ -415,7 +415,7 @@ function readLocalCredential(
   return credential?.type === "oauth" ? credential : undefined;
 }
 
-function readSharedCredential(instance: OTestInstance): OAuthCredential | undefined {
+function readSharedCredential(instance: AurotroneTestInstance): OAuthCredential | undefined {
   const credential = loadPersistedSharedAuthProfileStore(instance.env)?.profiles[PROFILE_ID];
   return credential?.type === "oauth" ? credential : undefined;
 }
@@ -444,7 +444,7 @@ function expectAuthError(result: AgentResult, message: string | RegExp): void {
   });
 }
 
-async function connect(instance: OTestInstance) {
+async function connect(instance: AurotroneTestInstance) {
   const client = await connectGatewayClient({
     url: instance.url,
     token: instance.gatewayToken,

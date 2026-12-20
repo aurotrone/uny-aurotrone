@@ -37,7 +37,7 @@ import {
   sqlPublicationAnchor,
   type PostgresSqlConnection,
   type SqliteDatabaseAdmissionKey,
-} from "./o-runtime-sqlite.js";
+} from "./aurotrone-runtime-sqlite.js";
 export {
   markInvalidImportedMemoryEmbeddings,
   migrateMemoryIndexStorage,
@@ -61,7 +61,7 @@ export {
   MEMORY_PATH_FTS_TRIGGER_DEFINITIONS,
   MEMORY_CHUNK_FTS_TRIGGER_DEFINITIONS,
   rebuildMemoryChunkFts,
-} from "./o-runtime-sqlite.js";
+} from "./aurotrone-runtime-sqlite.js";
 export {
   ensureMemoryChunkProvenance,
   MEMORY_INDEX_CHUNK_PROVENANCE_TABLE,

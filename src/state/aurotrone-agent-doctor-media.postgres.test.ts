@@ -24,17 +24,17 @@ import { captureSqliteDatabaseAdmissions } from "../infra/sqlite-database-admiss
 import { admitSqliteSchema } from "../infra/sqlite-schema-facts.js";
 import type { inspectPostgresMediaPersistence } from "../infra/state-migrations.media-persistence-inspection.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./o-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "./aurotrone-agent-db-contract.js";
 import {
-  closeOAgentDatabaseByPath,
-  closeOAgentDatabaseByPathAsync,
-  openOAgentDatabase,
-} from "./o-agent-db.js";
-import { resolveOAgentSqlitePath } from "./o-agent-db.paths.js";
-import { closeOStateDatabaseForTest } from "./o-state-db.js";
+  closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabaseByPathAsync,
+  openAurotroneAgentDatabase,
+} from "./aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "./aurotrone-agent-db.paths.js";
+import { closeAurotroneStateDatabaseForTest } from "./aurotrone-state-db.js";
 
 type MediaInspection = Awaited<ReturnType<typeof inspectPostgresMediaPersistence>>;
-const configured: unknown = getEnvironmentData("o.test.workboard.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const prefix = `media_test_${randomUUID().replaceAll("-", "").slice(0, 12)}`;
 const tempDirs = useAutoCleanupTempDirTracker(afterAll);
@@ -58,7 +58,7 @@ describe.skipIf(!connection)("PostgreSQL Doctor media inspection", () => {
     await client.query("CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA public");
   });
   afterAll(async () => {
-    withEngineStoreAdmission(closeOStateDatabaseForTest);
+    withEngineStoreAdmission(closeAurotroneStateDatabaseForTest);
     await cleanupSessionStateForTest({ stateDir: root });
     resetDatabaseEngineSelectionForTest();
     try {
@@ -72,7 +72,7 @@ describe.skipIf(!connection)("PostgreSQL Doctor media inspection", () => {
     const agentId = "doctor-media";
     const sessionId = "doctor-media-session";
     const env = { AUROTRONE_STATE_DIR: root };
-    const pathname = resolveOAgentSqlitePath({ agentId, env });
+    const pathname = resolveAurotroneAgentSqlitePath({ agentId, env });
     const target = {
       agentId,
       env,
@@ -86,12 +86,12 @@ describe.skipIf(!connection)("PostgreSQL Doctor media inspection", () => {
       now: 1,
     });
     const database = withEngineStoreAdmission(() =>
-      openOAgentDatabase({ agentId, env, path: pathname }),
+      openAurotroneAgentDatabase({ agentId, env, path: pathname }),
     );
     const namespace = getPostgresPhysicalFacts(database.db)?.namespace;
     assert(namespace);
-    withEngineStoreAdmission(() => closeOAgentDatabaseByPath(pathname));
-    await closeOAgentDatabaseByPathAsync(pathname);
+    withEngineStoreAdmission(() => closeAurotroneAgentDatabaseByPath(pathname));
+    await closeAurotroneAgentDatabaseByPathAsync(pathname);
     const anchorBytes = fs.readFileSync(pathname);
     using anchor = openNodeSqliteDatabase(pathname);
     admitSqliteSchema(anchor);
@@ -118,7 +118,7 @@ describe.skipIf(!connection)("PostgreSQL Doctor media inspection", () => {
       );
     const inspect = async () => {
       const url = new URL(
-        "./o-agent-doctor-media.postgres.test-support.ts",
+        "./aurotrone-agent-doctor-media.postgres.test-support.ts",
         import.meta.url,
       );
       await using worker = createConformanceWorker(
@@ -188,7 +188,7 @@ describe.skipIf(!connection)("PostgreSQL Doctor media inspection", () => {
       { archive_blob: archive },
     ]);
     expect(anchor.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all()).toEqual([
-      { name: "o_engine_anchor" },
+      { name: "aurotrone_engine_anchor" },
     ]);
   });
 });

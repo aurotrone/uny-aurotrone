@@ -3,12 +3,12 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { json } from "node:stream/consumers";
-import { MEMORY_CHUNKING_VERSION } from "o/plugin-sdk/memory-core-host-engine-storage";
-import type { OConfig } from "o/plugin-sdk/memory-core-host-runtime-core";
+import { MEMORY_CHUNKING_VERSION } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { createMemoryForgetFixture } from "./memory-forget.test-helpers.js";
@@ -96,7 +96,7 @@ let workspace = "";
 let memory = "";
 let state: Awaited<ReturnType<typeof createMemoryForgetFixture>>;
 
-async function acquireManager(cfg: OConfig): Promise<MemoryIndexManager> {
+async function acquireManager(cfg: AurotroneConfig): Promise<MemoryIndexManager> {
   const result = await getMemorySearchManager({
     runInBackgroundContext: runInMemoryTestBackgroundContext,
     cfg,
@@ -112,7 +112,7 @@ function createConfig(params: {
   baseUrl: string;
   extraPaths?: string[];
   model?: string;
-}): OConfig {
+}): AurotroneConfig {
   return isolateMemoryManagerTestConfig({
     memory: {
       search: {
@@ -126,11 +126,11 @@ function createConfig(params: {
       },
     },
     agents: { defaults: { workspace }, entries: { main: {} } },
-  } as OConfig);
+  } as AurotroneConfig);
 }
 
 async function seedPriorFormatIndex(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   version: "chunkingVersion" | "embeddingInputFormatVersion" = "chunkingVersion",
 ): Promise<string> {
   const manager = await acquireManager(cfg);
@@ -141,8 +141,8 @@ async function seedPriorFormatIndex(
   }
   await manager.close();
   await closeAllMemorySearchManagers();
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   using db = new DatabaseSync(dbPath);
   const row = db
     .prepare("SELECT value FROM memory_index_meta WHERE key = 'memory_index_meta_v1'")
@@ -161,7 +161,7 @@ async function seedPriorFormatIndex(
 }
 
 async function prepareUpgrade(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   name: string,
   version: "chunkingVersion" | "embeddingInputFormatVersion" = "chunkingVersion",
 ) {
@@ -172,7 +172,7 @@ async function prepareUpgrade(
   return dbPath;
 }
 
-async function searchTool(cfg: OConfig, query: string) {
+async function searchTool(cfg: AurotroneConfig, query: string) {
   const tool = createMemorySearchTool({ config: cfg, agentId: "main", oneShotCliRun: true });
   if (!tool) {
     throw new Error("memory_search tool missing");
@@ -181,7 +181,7 @@ async function searchTool(cfg: OConfig, query: string) {
     return await tool.execute(query, { query, corpus: "memory" });
   } finally {
     await closeAllMemorySearchManagers();
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
   }
 }
 
@@ -198,7 +198,7 @@ function expectPaused(details: unknown) {
 afterAll(() => vi.resetConfig());
 
 beforeEach(async () => {
-  state = await createMemoryForgetFixture("o-mem-real-transport-");
+  state = await createMemoryForgetFixture("aurotrone-mem-real-transport-");
   workspace = state.workspaceDir;
   root = path.dirname(workspace);
   memory = path.join(workspace, "memory");
@@ -279,7 +279,7 @@ it("keeps keyword results readable when a real quota-exhausted server rate-limit
   } finally {
     await manager.close();
     await closeAllMemorySearchManagers();
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
   }
   expect(server.requests.some((request) => request.status === 429)).toBe(true);
 });

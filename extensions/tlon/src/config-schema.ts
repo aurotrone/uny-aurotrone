@@ -1,8 +1,8 @@
 import {
   ChannelImplicitMentionsSchema,
   buildChannelConfigSchema,
-} from "o/plugin-sdk/channel-config-schema";
-import { createChannelConfigUiHints } from "o/plugin-sdk/channel-config-ui-hints";
+} from "aurotrone/plugin-sdk/channel-config-schema";
+import { createChannelConfigUiHints } from "aurotrone/plugin-sdk/channel-config-ui-hints";
 import { z } from "zod";
 import { TLON_CLUB_ID_RE } from "./targets.js";
 

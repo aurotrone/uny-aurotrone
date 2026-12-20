@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { restoreAndClearMocks } from "../../test-utils/mock-cleanup.js";
 import { expectRpcError } from "./rpc-response.test-support.js";
 import { toolUsageHandlers } from "./tool-usage.js";
@@ -21,7 +21,7 @@ vi.mock("../../agents/tools-effective-inventory.js", () => ({
   resolveEffectiveToolInventory: mocks.inventory,
 }));
 const now = Date.UTC(2026, 10, 10);
-const config: OConfig = { agents: { entries: { main: {}, work: {} } } };
+const config: AurotroneConfig = { agents: { entries: { main: {}, work: {} } } };
 
 beforeEach(() => {
   vi.spyOn(Date, "now").mockReturnValue(now);

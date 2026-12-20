@@ -397,7 +397,7 @@ export async function auditSystemdUnit(
     ) {
       issues.push({
         code: SYSTEMD_SERVICE_AUDIT_CODES.systemdUserManagerStopTimeout,
-        message: `Host shutdown or reboot limits the Gateway drain to ${hostTimeout / 1_000}s; set TimeoutStopSec=90 or longer in /etc/systemd/system/${managerUnit}.d/zz-o-stop-timeout.conf (330 preserves the full drain). Reinstalling the Gateway cannot change this host setting.`,
+        message: `Host shutdown or reboot limits the Gateway drain to ${hostTimeout / 1_000}s; set TimeoutStopSec=90 or longer in /etc/systemd/system/${managerUnit}.d/zz-aurotrone-stop-timeout.conf (330 preserves the full drain). Reinstalling the Gateway cannot change this host setting.`,
         detail: `${managerUnit}: ${hostTimeout / 1_000}s (system manager)`,
         level: "recommended",
         repair: "host",

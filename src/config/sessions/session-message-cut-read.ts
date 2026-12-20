@@ -6,7 +6,7 @@ import {
   prepareSqliteQueryTakeFirstSync,
 } from "../../infra/kysely-sync.js";
 import { SqliteJsonlReadBudgetExceededError } from "../../infra/sqlite-jsonl-budget-error.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type { TranscriptEvent } from "./session-accessor.sqlite-contract.js";
 import { getSessionKysely } from "./session-accessor.sqlite-scope.js";
 import { readHotSessionTranscriptSnapshot } from "./session-cold-storage-state.js";
@@ -18,7 +18,7 @@ import { transcriptEventJsonSql, transcriptEventNavigationSql } from "./transcri
 export const SESSION_MESSAGE_CUT_MAX_BYTES = 8 * 1024 * 1024;
 
 export function readSessionMessageCut(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
   entryId: string,
 ) {

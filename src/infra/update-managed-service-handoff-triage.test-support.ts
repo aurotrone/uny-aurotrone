@@ -97,7 +97,7 @@ export function registerManagedUpdateHandoffTriageTests(
       }
       expect(sensitiveFilesRemoved).toBe(true);
       expect(savedFailure).toMatchObject({
-        path: expect.stringContaining("/logs/support/o-update-failure-"),
+        path: expect.stringContaining("/logs/support/aurotrone-update-failure-"),
         mode: 0o600,
         contents: { result: recordedFailure.result },
       });

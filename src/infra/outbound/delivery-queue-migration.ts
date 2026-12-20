@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { createRenderedMessageBatchPlan } from "../../channels/message/rendered-batch.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveOutboundMediaMaxBytes } from "../../media/configured-max-bytes.js";
 import type { HookRunner } from "../../plugins/hooks.js";
 import {
@@ -71,7 +71,7 @@ function hasActiveLegacyPreparationLease(entry: LegacyQueuedDeliveryPreparation)
   );
 }
 
-function buildLegacyPreparationParams(entry: LegacyQueuedDelivery, cfg: OConfig) {
+function buildLegacyPreparationParams(entry: LegacyQueuedDelivery, cfg: AurotroneConfig) {
   const reply = normalizeOutboundReplyFacts({
     reply: entry.reply,
     replyToId: entry.replyToId,
@@ -92,7 +92,7 @@ function buildLegacyPreparationParams(entry: LegacyQueuedDelivery, cfg: OConfig)
 
 async function prepareLegacyEntryCheckpoint(params: {
   entry: LegacyQueuedDeliveryPreparation;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   log: RecoveryLogger;
   stateDir?: string;
   hookRunner?: HookRunner;
@@ -295,7 +295,7 @@ function claimLegacyPreparation(params: {
 
 async function finalizePreparedMigration(params: {
   entry: QueuedDelivery;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   log: RecoveryLogger;
   stateDir?: string;
 }): Promise<"moved" | "skipped"> {
@@ -385,7 +385,7 @@ type LegacyOutboundDeliveryMigrationResult = {
 };
 
 export async function migrateLegacyPendingOutboundDeliveries(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   log: RecoveryLogger;
   stateDir?: string;
   hookRunner?: HookRunner;

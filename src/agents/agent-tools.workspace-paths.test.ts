@@ -1,14 +1,14 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { createReadTool } from "o/plugin-sdk/agent-sessions";
+import { createReadTool } from "aurotrone/plugin-sdk/agent-sessions";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import "./test-helpers/fast-coding-tools.js";
-import "./test-helpers/fast-o-tools.js";
+import "./test-helpers/fast-aurotrone-tools.js";
 import { prepareSkillReadIndex } from "../skills/runtime/skill-read-index.js";
 import { createCanonicalFixtureSkill } from "../skills/test-support/test-helpers.js";
-import { createOCodingTools } from "./agent-tools.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
 import { wrapToolWorkspaceRootGuardWithOptions } from "./agent-tools.read.js";
 import { createApplyPatchTool } from "./apply-patch.js";
 import {
@@ -24,7 +24,7 @@ import type { AnyAgentTool } from "./tools/common.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 let rootDir: string, workspaceDir: string, outsideDir: string;
 beforeEach(async () => {
-  rootDir = await fs.realpath(tempDirs.make("o-workspace-paths-"));
+  rootDir = await fs.realpath(tempDirs.make("aurotrone-workspace-paths-"));
   workspaceDir = path.join(rootDir, "workspace");
   outsideDir = path.join(rootDir, "outside");
   await fs.mkdir(workspaceDir);
@@ -37,10 +37,10 @@ vi.mock("../infra/shell-env.js", async () => {
 });
 function workspaceTools(
   directory: string,
-  options: Parameters<typeof createOCodingTools>[0] = {},
+  options: Parameters<typeof createAurotroneCodingTools>[0] = {},
 ) {
   return expectReadWriteEditTools(
-    createOCodingTools({
+    createAurotroneCodingTools({
       ...options,
       workspaceDir: directory,
       config: { tools: { fs: { workspaceOnly: true } } },
@@ -85,8 +85,8 @@ async function skillWorkspace() {
 }
 
 it("uses cwd for coding filesystem tools while workspaceDir remains the agent workspace", async () => {
-  const cwd = tempDirs.make("o-task-cwd-");
-  const tools = createOCodingTools({ workspaceDir, cwd });
+  const cwd = tempDirs.make("aurotrone-task-cwd-");
+  const tools = createAurotroneCodingTools({ workspaceDir, cwd });
   const { readTool, writeTool } = expectReadWriteEditTools(tools);
 
   await fs.writeFile(path.join(cwd, "task.txt"), "task cwd read ok", "utf8");
@@ -113,7 +113,7 @@ it.runIf(process.platform === "win32")(
 );
 
 it("defaults exec cwd to workspaceDir when workdir is omitted", async () => {
-  const exec = createOCodingTools({
+  const exec = createAurotroneCodingTools({
     workspaceDir,
     exec: { host: "gateway", ask: "off", security: "full" },
   }).find((tool) => tool.name === "exec");
@@ -127,7 +127,7 @@ it("defaults exec cwd to workspaceDir when workdir is omitted", async () => {
 it("rejects @-prefixed absolute paths outside workspace when workspaceOnly is enabled", async () => {
   const { readTool } = workspaceTools(workspaceDir);
 
-  const outsideAbsolute = path.resolve(path.parse(workspaceDir).root, "outside-o.txt");
+  const outsideAbsolute = path.resolve(path.parse(workspaceDir).root, "outside-aurotrone.txt");
   await rejectRead(readTool, `@${outsideAbsolute}`);
 });
 
@@ -243,7 +243,7 @@ it.runIf(process.platform !== "win32")(
   async () => {
     const workspaceSkill = path.join(workspaceDir, "skills/project");
     const agentRoot =
-      process.platform === "darwin" ? tempDirs.make("o-skill-root-", "/var/tmp") : rootDir;
+      process.platform === "darwin" ? tempDirs.make("aurotrone-skill-root-", "/var/tmp") : rootDir;
     const agentSkill = path.join(agentRoot, ".agents/skills/local");
     const pluginSkill = path.join(rootDir, "plugin/skills/bundled");
     const remoteSkill = path.join(rootDir, "remote/skills/other");
@@ -340,7 +340,7 @@ it("guards file URLs before registered legacy bridge reads", async () => {
 });
 
 it("uses sandbox workspace for relative read/write/edit", async () => {
-  const sandboxDir = tempDirs.make("o-sandbox-");
+  const sandboxDir = tempDirs.make("aurotrone-sandbox-");
   const sandbox = createAgentToolsSandboxContext({
     workspaceDir: sandboxDir,
     agentWorkspaceDir: workspaceDir,
@@ -353,7 +353,7 @@ it("uses sandbox workspace for relative read/write/edit", async () => {
   await fs.writeFile(path.join(sandboxDir, testFile), "sandbox read", "utf8");
   await fs.writeFile(path.join(workspaceDir, testFile), "workspace read", "utf8");
 
-  const tools = createOCodingTools({ workspaceDir, sandbox });
+  const tools = createAurotroneCodingTools({ workspaceDir, sandbox });
   const { readTool, writeTool, editTool } = expectReadWriteEditTools(tools);
 
   expect(await readText(readTool, "sbx-read", testFile)).toContain("sandbox read");
@@ -372,7 +372,7 @@ it("defaults to allowing sandbox mounts outside the workspace root", async () =>
   await withUnsafeMountedSandboxHarness(async ({ agentRoot, sandbox }) => {
     await fs.writeFile(path.join(agentRoot, "secret.txt"), "shh");
     const { readTool, writeTool } = expectReadWriteTools(
-      createOCodingTools({ workspaceDir: sandbox.workspaceDir, sandbox }),
+      createAurotroneCodingTools({ workspaceDir: sandbox.workspaceDir, sandbox }),
     );
     expect(await readText(readTool, "read", "/agent/secret.txt")).toContain("shh");
     await write(writeTool, "/agent/owned.txt", "x");

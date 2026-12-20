@@ -1,11 +1,11 @@
 import type { WAMessage } from "baileys";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { createWhatsAppInboundMessageNormalizer } from "./message-normalization.js";
 import type { WhatsAppAttachedSocketSession } from "./socket-session.js";
 import type { WebListenerCloseReason } from "./types.js";
 
 export function normalizeTestWhatsAppMessage(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string;
   from?: string;
   selfE164?: string | null;

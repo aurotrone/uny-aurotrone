@@ -21,9 +21,9 @@ import {
   type CommandOptions,
   type SpawnResult,
 } from "../../process/exec.js";
-import { parseOSchemaVersions } from "../../state/o-schema-versions.js";
-import { closeOStateDatabaseByPathAsync } from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { parseAurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { suspendUpdateProgressForDoctor } from "./progress.js";
 import { withUpdateCommandExecutorChild } from "./update-command-executor.js";
 import type { UpdateDoctorInput } from "./update-command-migrated-types.js";
@@ -73,7 +73,7 @@ export async function inspectUpdateDoctorChildSupport(
     result.outputLimitExceeded ||
     result.outputErrorStream ||
     !contract ||
-    !parseOSchemaVersions(contract)
+    !parseAurotroneSchemaVersions(contract)
   ) {
     throw new UpdateCommandRecoveryPendingError("Target Doctor capability could not be inspected.");
   }
@@ -110,7 +110,7 @@ export async function runUpdateDoctorProcess(
       "Doctor process custody requires its result channel.",
     );
   }
-  const statePath = resolveOStateSqlitePath(resolveCommandEnv({ argv, ...options }));
+  const statePath = resolveAurotroneStateSqlitePath(resolveCommandEnv({ argv, ...options }));
   const custody = await createUpdateDoctorProcessCustody(
     context.runId,
     context.root,
@@ -121,7 +121,7 @@ export async function runUpdateDoctorProcess(
   let resumeProgress = () => {};
   try {
     resumeProgress = await suspendUpdateProgressForDoctor(context.runId);
-    await closeOStateDatabaseByPathAsync(statePath);
+    await closeAurotroneStateDatabaseByPathAsync(statePath);
     let outcome: { result: SpawnResult } | { error: unknown };
     try {
       outcome = {
@@ -165,7 +165,7 @@ export async function runUpdateDoctorProcess(
     return outcome.result;
   } finally {
     try {
-      await closeOStateDatabaseByPathAsync(statePath);
+      await closeAurotroneStateDatabaseByPathAsync(statePath);
     } finally {
       try {
         revokeSqliteDatabaseAdmissionsForPath(statePath);

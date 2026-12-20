@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   resolveCrabboxWarmImageProfileKey,
   type parseCrabboxProfile,

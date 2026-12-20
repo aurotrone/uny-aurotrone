@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { ConfigFileSnapshot } from "../../config/types.o.js";
+import type { ConfigFileSnapshot } from "../../config/types.aurotrone.js";
 import { markPackagePostInstallDoctorAdvisory } from "../../infra/package-update-verification-step.js";
 import {
   DEFERRED_UPDATE_MODEL_RETIREMENT_WARNING,
@@ -74,7 +74,7 @@ export function registerConvergenceCompletionTests({
         vi.mocked(continuePostCoreUpdateInFreshProcess).mockImplementationOnce(async () => {
           await withUpdateEnv({ AUROTRONE_UPDATE_RUN_ID: run.runId }, () =>
             resumePostCoreUpdate({
-              root: "/tmp/o",
+              root: "/tmp/aurotrone",
               channel: "stable",
               opts,
               timeoutMs: 5_000,
@@ -92,7 +92,7 @@ export function registerConvergenceCompletionTests({
             {
               name: `package-doctor-${exitCode}`,
               command: "aurotrone doctor --fix",
-              cwd: "/tmp/o",
+              cwd: "/tmp/aurotrone",
               durationMs: 1,
               exitCode,
               termination: "exit" as const,
@@ -114,7 +114,7 @@ export function registerConvergenceCompletionTests({
         {
           name: "earlier-attempt",
           command: "verify",
-          cwd: "/tmp/o",
+          cwd: "/tmp/aurotrone",
           durationMs: 1,
           exitCode: 1,
           failureFacts: [{ check: "runtime", code: "runtime-verification-failed" }],
@@ -131,13 +131,13 @@ export function registerConvergenceCompletionTests({
           status: coreAlreadyCurrent ? "skipped" : "ok",
           ...(coreAlreadyCurrent ? { reason: "already-current" } : {}),
           mode: resumesTarget ? "npm" : "git",
-          root: "/tmp/o",
+          root: "/tmp/aurotrone",
           before: { version: VERSION },
           after: { version: installedVersion },
           steps: incomingSteps,
           durationMs: 0,
         },
-        root: "/tmp/o",
+        root: "/tmp/aurotrone",
         installKindChanged: false,
         configSnapshot: validConfigSnapshot,
         requestedChannel: null,

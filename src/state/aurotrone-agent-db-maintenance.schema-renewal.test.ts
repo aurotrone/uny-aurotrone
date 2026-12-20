@@ -10,15 +10,15 @@ import { afterEach, expect, it, vi } from "vitest";
 import { assertDoctorAgentLeaseAdmission } from "../commands/doctor-agent-lease-refusal.js";
 import { withMaintenance } from "../commands/doctor-schema-migrations.test-support.js";
 import { getSqliteDatabaseSchemaRevision } from "../infra/sqlite-database-admission.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
-import { AGENT_DATABASE_MAINTENANCE_LEASE } from "./o-agent-db-lease.js";
-import { withAgentDatabaseMaintenanceLease } from "./o-agent-db-maintenance-lease.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { AGENT_DATABASE_MAINTENANCE_LEASE } from "./aurotrone-agent-db-lease.js";
+import { withAgentDatabaseMaintenanceLease } from "./aurotrone-agent-db-maintenance-lease.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-  prepareOStateDatabaseSchema,
-} from "./o-state-db.js";
-import { leaseHeartbeatState } from "./o-state-lease-heartbeat-shared.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+  prepareAurotroneStateDatabaseSchema,
+} from "./aurotrone-state-db.js";
+import { leaseHeartbeatState } from "./aurotrone-state-lease-heartbeat-shared.js";
 
 const leaseMs = 3_000;
 
@@ -87,21 +87,21 @@ function hasProvenance(database: DatabaseSync): boolean {
 it.each([true, false])(
   "renews maintenance across schema preparation with provenance present=%s",
   async (present) => {
-    await withOTestState({ label: "maintenance-schema-renewal" }, async (state) => {
-      const seeded = openOStateDatabase({ env: state.env });
+    await withAurotroneTestState({ label: "maintenance-schema-renewal" }, async (state) => {
+      const seeded = openAurotroneStateDatabase({ env: state.env });
       if (!present) {
         seeded.db.exec("ALTER TABLE agent_database_leases DROP COLUMN provenance");
       }
       const pathname = seeded.path;
-      await closeOStateDatabaseByPathAsync(pathname);
+      await closeAurotroneStateDatabaseByPathAsync(pathname);
       await assertDoctorAgentLeaseAdmission(state.env);
       await withMaintenance(async () => {
-        const prepared = await prepareOStateDatabaseSchema(
+        const prepared = await prepareAurotroneStateDatabaseSchema(
           { env: state.env, integrityCheck: "quick" },
           "doctor-preparation",
         );
         expect(prepared.warnings).toEqual([]);
-        const shared = openOStateDatabase({ env: state.env });
+        const shared = openAurotroneStateDatabase({ env: state.env });
         using reader = new DatabaseSync(pathname, { readOnly: true });
         expect(hasProvenance(reader)).toBe(present);
         expect(reader.prepare("SELECT lease_id FROM agent_database_leases").all()).toEqual([]);

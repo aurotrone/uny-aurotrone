@@ -26,7 +26,7 @@ it("keeps the preview dialog and focused close control when its read fails, then
   });
   const pending = page.memoryWikiPanel.onOpenWikiPage("failed.md");
   flush();
-  const dialog = page.query("o-modal-dialog");
+  const dialog = page.query("aurotrone-modal-dialog");
   expect(dialog).not.toBeNull();
   await waitForSolid(() => expect(dialog?.querySelector("dialog")?.dataset.phase).toBe("open"));
   const close = page.query<HTMLButtonElement>(".memory-wiki__preview-footer button")!;
@@ -35,12 +35,12 @@ it("keeps the preview dialog and focused close control when its read fails, then
   failure.reject(new Error("Wiki request failed"));
   await pending;
   await page.waitText(".memory-wiki__error", "Wiki request failed");
-  expect(page.query("o-modal-dialog")).toBe(dialog);
+  expect(page.query("aurotrone-modal-dialog")).toBe(dialog);
   expect(page.query(".memory-wiki__preview-footer button")).toBe(close);
   expect(document.activeElement).toBe(close);
   close.click();
   flush();
-  expect(page.query("o-modal-dialog")).toBeNull();
+  expect(page.query("aurotrone-modal-dialog")).toBeNull();
   fail = false;
   await page.memoryWikiPanel.onOpenWikiPage("fresh.md");
   await page.waitText(PREVIEW_TEXT, "Fresh wiki content");

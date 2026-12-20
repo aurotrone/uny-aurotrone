@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterAll, afterEach, expect, it } from "vitest";
 import { applyPluginAutoEnable } from "../config/plugin-auto-enable.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { writeFixtureJson } from "../plugins/loader-fixture-builders.test-support.js";
 import { loadAndActivateRootPluginRegistry } from "../plugins/loader.js";
 import {
@@ -46,7 +46,7 @@ it("keeps auto-enabled bundled root-owned memory sidecars in a direct agent regi
     });
 `,
   });
-  writeFixtureJson(plugin.dir, "o.plugin.json", {
+  writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
     id: pluginId,
     configSchema,
     contracts: { tools: ["corpus_probe"] },
@@ -56,7 +56,7 @@ it("keeps auto-enabled bundled root-owned memory sidecars in a direct agent regi
     plugins: {
       entries: { [pluginId]: { config: { source: "runtime" } } },
     },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   const workspaceDir = makePluginLoaderTempDir();
   const scope = {
     config,

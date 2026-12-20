@@ -1,11 +1,11 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   isPluginOwnedSessionBindingRecord,
   resolveRuntimeConversationBindingRouteAsync,
   type SessionBindingRecord,
-} from "o/plugin-sdk/conversation-binding-runtime";
-import { resolveAgentRoute, resolveThreadSessionKeys } from "o/plugin-sdk/routing";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/conversation-binding-runtime";
+import { resolveAgentRoute, resolveThreadSessionKeys } from "aurotrone/plugin-sdk/routing";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   normalizeSlackRouteBindingConfig,
   resolveSlackConversationBindingRouteAsync,
@@ -39,7 +39,7 @@ export function readSlackThreadBinding(binding: SessionBindingRecord, accountId:
 export type SlackThreadBinding = NonNullable<ReturnType<typeof readSlackThreadBinding>>;
 
 export function createSlackSystemEventRouteResolver(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId: string;
   getTeamId: () => string;
   mainKey: string;

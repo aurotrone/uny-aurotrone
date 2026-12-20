@@ -15,7 +15,7 @@ import { resolveSessionModelRef } from "../../agents/session-model-ref.js";
 import { captureRuntimeConfig } from "../../config/runtime-source-projection.js";
 import { resolveCollapsedSessionAuthPinSource } from "../../config/sessions/auth-profile-override-provenance.js";
 import type { SessionAcpMeta } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
 import { resolveSessionPinnedHarnessId } from "../../sessions/agent-harness-session-key.js";
 import {
@@ -55,7 +55,7 @@ export type PreparedChatMetadataProjection = Awaited<
 export function readPreparedChatMetadata(
   projection: Pick<PreparedChatMetadataProjection, "read" | "agent">,
   readParams: ChatMetadataReadParams,
-  config: OConfig,
+  config: AurotroneConfig,
   acpMeta: SessionAcpMeta | null,
   runtimeOwnership: AgentHarnessSessionRuntimeOwnership | undefined,
   readAccountSelection?: Awaited<ReturnType<typeof prepareChatAccountSelection>>,
@@ -94,7 +94,7 @@ export function readPreparedChatMetadata(
 
 export async function prepareSessionAcpMeta(
   params: Pick<ChatMetadataReadParams, "agentId" | "sessionKey" | "sessionEntry">,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Promise<SessionAcpMeta | null> {
   if (!params.sessionKey) {
     return null;
@@ -178,7 +178,7 @@ export async function prepareChatMetadataModelProjection(params: {
 
 export function resolveSessionCatalogProfiles(
   sessionEntry: ChatMetadataSessionEntry | undefined,
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
 ): {
   preferredProfileId?: string;
@@ -238,7 +238,7 @@ export function hasSessionCatalogContext(
 
 export function resolveRequiredWorkerInferenceProfileId(
   readParams: ChatMetadataReadParams,
-  config: OConfig,
+  config: AurotroneConfig,
 ): string | undefined {
   const required = config.cloudWorkers?.requiredProfile;
   const profile = required ? config.cloudWorkers?.profiles?.[required] : undefined;
@@ -255,7 +255,7 @@ export function resolveRequiredWorkerInferenceProfileId(
 export function projectSessionModelCatalog(
   readParams: ChatMetadataReadParams,
   models: ModelChoice[],
-  config: OConfig,
+  config: AurotroneConfig,
   ownership: AgentHarnessSessionRuntimeOwnership | undefined,
   availability: "hidden" | "admitted" = "hidden",
 ): ModelChoice[] {

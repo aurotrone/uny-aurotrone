@@ -14,7 +14,7 @@ export function createCodexAbortTranscriptTestHarness() {
   const { createSqliteMirrorTarget } = createTranscriptMirrorTestHarness();
 
   return {
-    createTarget: () => createSqliteMirrorTarget("o-codex-abort-owner-"),
+    createTarget: () => createSqliteMirrorTarget("aurotrone-codex-abort-owner-"),
     async createTurn(
       target: Awaited<ReturnType<typeof createSqliteMirrorTarget>>,
       turn: { runId: string; turnId: string; text: string },

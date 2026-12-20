@@ -1,7 +1,7 @@
 import { note } from "../../packages/terminal-core/src/note.js";
 import { terminalText } from "../../packages/terminal-core/src/safe-text.js";
 import { formatCliCommand } from "../cli/command-format.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { summarizeBackupSchedules } from "../cron/backup-command.js";
 import { resolveCronJobsStorePathFromConfig } from "../cron/store/paths.js";
 import { loadCronJobsStoreWithConfigJobsReadOnly } from "../cron/store/read-only.js";
@@ -51,7 +51,7 @@ function buildBackupDoctorHint(freshness: BackupRunFreshness): string | null {
 
 export async function noteBackupDoctorHint(
   env: NodeJS.ProcessEnv,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ): Promise<void> {
   const runs = await readBackupRuns(env);
   const hint = buildBackupDoctorHint(summarizeBackupFreshness(runs));

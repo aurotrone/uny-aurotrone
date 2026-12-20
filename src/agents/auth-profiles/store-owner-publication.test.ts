@@ -7,8 +7,8 @@ import { runNodeScript } from "../../../test/helpers/run-node-script.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import { activateSecretsRuntimeSnapshotState } from "../../secrets/runtime-state.js";
 import { prepareSecretsRuntimeSnapshot } from "../../secrets/runtime.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { withEnv, withEnvAsync } from "../../test-utils/env.js";
 import {
   withCanonicalAuthProfileCredentialObserver,
@@ -74,7 +74,7 @@ function activateSnapshot(snapshot: SecretsSnapshot) {
   activateSecretsRuntimeSnapshotState({ snapshot, refreshContext: null, refreshHandler: null });
 }
 function saveShared(root: Root, next: AuthProfileStore) {
-  saveAuthProfileStore(next, undefined, saveOptions, openOStateDatabase({ env: root.env }));
+  saveAuthProfileStore(next, undefined, saveOptions, openAurotroneStateDatabase({ env: root.env }));
 }
 function commitLocal(root: Root) {
   const scope = { stateDir: root.stateDir };
@@ -113,7 +113,7 @@ function oauth(
 
 describe("auth publication owner receipts", () => {
   it("refreshes catalog credentials and their display source after committed owner writes", async () => {
-    const stateDir = tempDirs.make("o-catalog-auth-owner-");
+    const stateDir = tempDirs.make("aurotrone-catalog-auth-owner-");
     const agentDir = path.join(stateDir, "agents", "catalog", "agent");
     const localPath = resolveAuthProfileDatabasePath(agentDir);
     await withEnvAsync(
@@ -122,7 +122,7 @@ describe("auth publication owner receipts", () => {
         await persistProfile({ stateDir }, "shared", apiKey("shared"));
         const inherited = await loadAuthProfileStoreForCatalogAsync(agentDir);
         expect(inherited.displayPath).toBe(
-          resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir }),
+          resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir }),
         );
         expect(inherited.store.profiles.shared).toEqual(apiKey("shared"));
         expect(readStore(agentDir).profiles.shared).toEqual(apiKey("shared"));
@@ -153,7 +153,7 @@ describe("auth publication owner receipts", () => {
   it.each(["native", "async"] as const)(
     "publishes a cold default snapshot through %s",
     async (mode) => {
-      const stateDir = tempDirs.make("o-auth-cold-snapshot-");
+      const stateDir = tempDirs.make("aurotrone-auth-cold-snapshot-");
       const agentDir = path.join(stateDir, "shared-agent");
       await withEnvAsync(
         { AUROTRONE_STATE_DIR: stateDir, AUROTRONE_AGENT_DIR: agentDir },
@@ -182,7 +182,7 @@ describe("auth publication owner receipts", () => {
   });
 
   it("reads an explicit local owner without admitting an unrelated ambient owner", () => {
-    const agentDir = tempDirs.make("o-auth-explicit-local-");
+    const agentDir = tempDirs.make("aurotrone-auth-explicit-local-");
     writePersistedAuthProfileStoreRaw(store("local-only"), agentDir);
     const assertOuterUnchanged = unreadableOuter("future");
     expect(readStore(agentDir, { inheritedAuthDir: agentDir }).profiles).toEqual(
@@ -241,7 +241,7 @@ describe("auth publication owner receipts", () => {
     async (discoveredAt) => {
       const first = await seedRoot("first");
       const second = await seedRoot("second");
-      const agentDir = tempDirs.make("o-auth-owner-empty-activation-");
+      const agentDir = tempDirs.make("aurotrone-auth-owner-empty-activation-");
       await updateAuthProfileStoreWithLock({
         stateDir: first.stateDir,
         saveOptions,
@@ -348,7 +348,7 @@ describe("auth publication owner receipts", () => {
 
   it("validates empty committed shared migration facts with an unreadable local store", async () => {
     const root = await seedRoot("original");
-    const oauthDir = tempDirs.make("o-auth-owner-late-oauth-");
+    const oauthDir = tempDirs.make("aurotrone-auth-owner-late-oauth-");
     const env = { ...root.env, AUROTRONE_OAUTH_DIR: oauthDir };
     bindSnapshot({ ...root, env }, root.agentDir);
     writeRaw("invalid", root.agentDir);
@@ -391,7 +391,7 @@ describe("auth publication owner receipts", () => {
 
   it("isolates shared rollback refusal after a state-only commit", async () => {
     const root = await seedRoot("original");
-    const healthyAgentDir = tempDirs.make("o-auth-owner-healthy-sibling-");
+    const healthyAgentDir = tempDirs.make("aurotrone-auth-owner-healthy-sibling-");
     const healthyPath = resolveAuthProfileDatabasePath(healthyAgentDir);
     bindSnapshot(root, healthyAgentDir);
     const unrelated = await seedRoot("unrelated");
@@ -468,10 +468,10 @@ describe("auth publication owner receipts", () => {
   });
 
   it("binds relative auth scope paths to the entry working directory", async ({ signal }) => {
-    const stateDir = tempDirs.make("o-auth-scope-state-");
-    const agentDir = tempDirs.make("o-auth-scope-agent-");
-    const entryCwd = tempDirs.make("o-auth-scope-entry-cwd-");
-    const laterCwd = path.join(tempDirs.make("o-auth-scope-later-cwd-"), "nested");
+    const stateDir = tempDirs.make("aurotrone-auth-scope-state-");
+    const agentDir = tempDirs.make("aurotrone-auth-scope-agent-");
+    const entryCwd = tempDirs.make("aurotrone-auth-scope-entry-cwd-");
+    const laterCwd = path.join(tempDirs.make("aurotrone-auth-scope-later-cwd-"), "nested");
     fs.mkdirSync(laterCwd);
     const result = await runNodeScript(
       (workerArgv) => [
@@ -501,7 +501,7 @@ describe("auth publication owner receipts", () => {
     );
     await persistProfile(original, "shared-oauth", sharedOAuth);
     expect(snapshotAt(original.agentPath)?.profiles["shared-oauth"]).toEqual(sharedOAuth);
-    const temporary = tempDirs.make("o-auth-owner-bounded-oauth-");
+    const temporary = tempDirs.make("aurotrone-auth-owner-bounded-oauth-");
     await withEnvAsync({ ...original.env, AUROTRONE_STATE_DIR: temporary }, async () => {
       await withAuthProfileStoreAgentDir(original.agentDir, original.stateDir, () => {
         const current = ensureStore();
@@ -539,12 +539,12 @@ describe("auth publication owner receipts", () => {
   );
 
   it("reconciles two legacy roots sharing one relocated database during compensation", () => {
-    const sharedDir = tempDirs.make("o-auth-owner-aliased-legacy-");
+    const sharedDir = tempDirs.make("aurotrone-auth-owner-aliased-legacy-");
     const roots = ["first", "second"].map(() => ({
-      agentDir: tempDirs.make("o-auth-owner-aliased-agent-"),
+      agentDir: tempDirs.make("aurotrone-auth-owner-aliased-agent-"),
       env: {
         ...process.env,
-        AUROTRONE_STATE_DIR: tempDirs.make("o-auth-owner-aliased-root-"),
+        AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-auth-owner-aliased-root-"),
         AUROTRONE_AGENT_DIR: sharedDir,
       },
     }));
@@ -571,7 +571,7 @@ describe("auth publication owner receipts", () => {
 
   it("activates a valid prepared owner without reopening an unrelated public cold scope", async () => {
     const first = await seedRoot("first");
-    const coldAgentDir = tempDirs.make("o-auth-owner-unrelated-cold-");
+    const coldAgentDir = tempDirs.make("aurotrone-auth-owner-unrelated-cold-");
     const assertOuterUnchanged = unreadableOuter("future");
     replaceRuntimeAuthProfileStoreSnapshots([{ agentDir: coldAgentDir, store: store("cold") }]);
     const snapshot = await prepareSecretsRuntimeSnapshot({

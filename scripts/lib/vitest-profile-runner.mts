@@ -1,7 +1,7 @@
 import { inject, TestRunner, type SerializedConfig } from "vitest";
 import { finishVitestWorkerProfile } from "./vitest-profiler.mts";
 
-const originalRunner = inject("oVitestProfileRunner");
+const originalRunner = inject("aurotroneVitestProfileRunner");
 const BaseRunner: typeof TestRunner = originalRunner
   ? (await import(originalRunner)).default
   : TestRunner;

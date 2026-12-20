@@ -81,10 +81,10 @@ export function reportSkillPrecedenceCollisions(
     }
     const { winner, loser, winnerRoot, loserRoot } = group;
     const isWorkspaceSource = (source: string) =>
-      source === "o-workspace" || source === "agents-skills-project";
+      source === "aurotrone-workspace" || source === "agents-skills-project";
     const lowerTrust =
       (isWorkspaceSource(winner.source) &&
-        (loser.source === "o-bundled" || loser.source === "o-custodian")) ||
+        (loser.source === "aurotrone-bundled" || loser.source === "aurotrone-custodian")) ||
       (winner.discoveryRoot?.worktree &&
         !loser.discoveryRoot?.worktree &&
         isWorkspaceSource(loser.source));

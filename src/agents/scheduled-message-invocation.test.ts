@@ -1,13 +1,13 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "./test-helpers/fast-coding-tools.js";
-import "./test-helpers/fast-o-tools.js";
+import "./test-helpers/fast-aurotrone-tools.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveGatewayScopedTools } from "../gateway/tool-resolution.js";
 import { prepareTemplateInstallSchemaVersions } from "../templates/provenance-runtime-read.js";
-import { createOCodingToolsAsync } from "./agent-tools.js";
-import { createOTools } from "./o-tools.js";
+import { createAurotroneCodingToolsAsync } from "./agent-tools.js";
+import { createAurotroneTools } from "./aurotrone-tools.js";
 
 describe("scheduled message invocation admission", () => {
   beforeEach(async () => {
@@ -19,7 +19,7 @@ describe("scheduled message invocation admission", () => {
   it.each(["embedded", "loopback"] as const)(
     "%s applies a published model policy for the borrowed owner to the next invocation",
     async (surface) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         plugins: { enabled: false },
         tools: { profile: "full" },
         agents: {
@@ -40,7 +40,7 @@ describe("scheduled message invocation admission", () => {
       };
       const tools =
         surface === "embedded"
-          ? await createOCodingToolsAsync({
+          ? await createAurotroneCodingToolsAsync({
               ...run,
               config,
               policyAgentId: "reader",
@@ -60,14 +60,14 @@ describe("scheduled message invocation admission", () => {
               })
             ).tools;
       expect(tools.some((tool) => tool.name === "message")).toBe(true);
-      const factoryOptions = vi.mocked(createOTools).mock.calls.at(-1)?.[0];
+      const factoryOptions = vi.mocked(createAurotroneTools).mock.calls.at(-1)?.[0];
       const admit = expectDefined(
         factoryOptions?.admitScheduledMessageInvocation,
         "scheduled factory admission",
       );
       const acceptedConfig = admit();
 
-      const narrowed: OConfig = {
+      const narrowed: AurotroneConfig = {
         ...config,
         agents: {
           ...config.agents,
@@ -88,7 +88,7 @@ describe("scheduled message invocation admission", () => {
 
       setRuntimeConfigSnapshot(config, config);
       expect(admit()).toBe(config);
-      expect(createOTools).toHaveBeenCalledTimes(1);
+      expect(createAurotroneTools).toHaveBeenCalledTimes(1);
     },
   );
 });

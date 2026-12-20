@@ -15,7 +15,7 @@ const compatibility = `${wizard} button[aria-label^="Endpoint compatibility"]`;
 const modelChoices = `${wizard} [role="group"][aria-label="Model ID"]`;
 const endpointInput = `${wizard} input[placeholder="custom"]`;
 const aliasInput = `${wizard} input[placeholder="e.g. local, ollama"]`;
-const imageChoice = `${wizard} .wizard-step__message + o-modal-actions button`;
+const imageChoice = `${wizard} .wizard-step__message + aurotrone-modal-actions button`;
 const setupConsent = '.custodian__option-card [data-option-value="Yes — set it up"]';
 const agentHandoff = '.custodian__option-card [data-option-value="Talk to my agent"]';
 const composer = '.chat-pane-cache__pane--active textarea[aria-label="Chat composer"]';
@@ -170,7 +170,7 @@ export async function runControlUiFirstRunFlow(
       { polling: "raf" },
     );
   try {
-    const choice = 'o-model-setup-page [data-auth-choice="custom-api-key"] button';
+    const choice = 'aurotrone-model-setup-page [data-auth-choice="custom-api-key"] button';
     await measure(
       "first-load",
       async () => {
@@ -179,7 +179,7 @@ export async function runControlUiFirstRunFlow(
         const location = new URL(page.url());
         assert.equal(location.pathname, "/settings/model-setup");
         assert.equal(location.searchParams.get("firstRun"), "1");
-        assert(methods.includes("o.setup.detect"), "Fresh setup must use real detection");
+        assert(methods.includes("aurotrone.setup.detect"), "Fresh setup must use real detection");
         assert.deepEqual(
           methods.filter((method) =>
             /^aurotrone\.setup\.(?:auto|verify|(?:auth|activate|prepare)\.start)$/u.test(method),
@@ -348,7 +348,7 @@ export async function runControlUiFirstRunFlow(
       });
       assert(shutdown && reconnected && disconnectedAtMs !== undefined);
       await page.waitForFunction(
-        () => window.oControlUi?.snapshot().gatewayPhase === "connected",
+        () => window.aurotroneControlUi?.snapshot().gatewayPhase === "connected",
         undefined,
         { timeout: 120_000 },
       );
@@ -381,9 +381,9 @@ export async function runControlUiFirstRunFlow(
         documentReplaced: (await page.evaluate(() => performance.timeOrigin)) !== initialDocument,
       };
     }
-    const assistantPanel = "o-assistant-panel .assistant-panel";
+    const assistantPanel = "aurotrone-assistant-panel .assistant-panel";
     const composerCoveredByAssistant = await page.locator(composer).evaluate((element) => {
-      const panel = document.querySelector("o-assistant-panel .assistant-panel");
+      const panel = document.querySelector("aurotrone-assistant-panel .assistant-panel");
       const rect = element.getBoundingClientRect();
       const target = document.elementFromPoint(
         rect.left + rect.width / 2,

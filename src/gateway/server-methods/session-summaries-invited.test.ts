@@ -8,10 +8,10 @@ import {
   addSessionMember,
   removeSessionMember,
 } from "../../config/sessions/session-sharing-store.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { sharingPolicyClient } from "../session-sharing.test-utils.js";
 import { invokeProjectMethod } from "./projects.test-support.js";
 import {
@@ -28,10 +28,10 @@ afterEach(() => {
 });
 
 it.for(methods)("%s follows invited membership and drops a revoked source", async (method) => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { main: { workspace: state.workspaceDir } } },
         gateway: {
           roles: {

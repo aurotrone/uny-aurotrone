@@ -1,10 +1,10 @@
 import { getRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { RepositoryIntegration } from "./repository-integration.types.js";
 import { getPluginRegistryForContext, getActivePluginRegistry } from "./runtime.js";
 
 export function getRepositoryIntegration(
-  config?: OConfig,
+  config?: AurotroneConfig,
 ): RepositoryIntegration | undefined {
   const id = (getRuntimeConfigSnapshot() ?? config)?.gateway?.repositoryIntegration;
   if (!id) {

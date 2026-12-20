@@ -142,9 +142,9 @@ describe("parseCliJsonl errors", () => {
       },
       errorText: "Reached maximum number of turns (1)",
       terminalFailure: { reason: "max_turns", limit: 1 },
-      attribution: { runId: "run-max-turns", sessionId: "o-session-max-turns" },
+      attribution: { runId: "run-max-turns", sessionId: "aurotrone-session-max-turns" },
       formatted:
-        "Claude CLI stopped after reaching the maximum number of turns (limit: 1). Aurotrone run: run-max-turns. Aurotrone session: o-session-max-turns. Claude session: session-max-turns.",
+        "Claude CLI stopped after reaching the maximum number of turns (limit: 1). Aurotrone run: run-max-turns. Aurotrone session: aurotrone-session-max-turns. Claude session: session-max-turns.",
     },
     {
       name: "terminal-reason-only max-turn stop",

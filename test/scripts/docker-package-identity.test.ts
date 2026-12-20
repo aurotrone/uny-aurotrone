@@ -19,7 +19,7 @@ const mismatches = [
 ] as const;
 
 function runPackageIdentity(options: PackageIdentityOptions) {
-  const root = tempDirs.make("o-docker-package-identity-");
+  const root = tempDirs.make("aurotrone-docker-package-identity-");
   const binDir = join(root, "bin");
   const packageTgz = writePackageTarball(
     root,
@@ -44,13 +44,13 @@ if (!container) { console.error('missing container'); process.exit(1); }
 const text = parts.join(' ');
 const manager = container.toUpperCase();
 const bunFields = {
-  installedPackageRoot: '/fake/bun/o', installedPackageVersion: process.env.FAKE_BUN_MANIFEST,
-  oVersion: process.env.FAKE_BUN_CLI, oPath: '/fake/bun/bin/o',
+  installedPackageRoot: '/fake/bun/aurotrone', installedPackageVersion: process.env.FAKE_BUN_MANIFEST,
+  aurotroneVersion: process.env.FAKE_BUN_CLI, aurotronePath: '/fake/bun/bin/aurotrone',
 };
 const responses = [
-  [text === 'cat /tmp/o-package-root', '/fake/pnpm/o'],
-  [text === 'cat /tmp/o-version', manager && process.env['FAKE_' + manager + '_CLI']],
-  [text.includes('/tmp/o-bun-proof.json'), Object.entries(bunFields).find(([field]) => text.includes(field))?.[1]],
+  [text === 'cat /tmp/aurotrone-package-root', '/fake/pnpm/aurotrone'],
+  [text === 'cat /tmp/aurotrone-version', manager && process.env['FAKE_' + manager + '_CLI']],
+  [text.includes('/tmp/aurotrone-bun-proof.json'), Object.entries(bunFields).find(([field]) => text.includes(field))?.[1]],
   [text.includes('package.json'), manager && process.env['FAKE_' + manager + '_MANIFEST']],
 ];
 const response = responses.find(([matches]) => matches);
@@ -158,14 +158,14 @@ describe.skipIf(process.platform === "win32")("Docker package identity report", 
         fsSafeNative: nativeContract === "required" ? "passed" : "not-applicable",
       });
       for (const [role, installedPackageRoot] of [
-        ["npm", "/usr/local/lib/node_modules/o"],
-        ["pnpm", "/fake/pnpm/o"],
-        ["bun", "/fake/bun/o"],
+        ["npm", "/usr/local/lib/node_modules/aurotrone"],
+        ["pnpm", "/fake/pnpm/aurotrone"],
+        ["bun", "/fake/bun/aurotrone"],
       ] as const) {
         container(role, {
           installedPackageRoot,
           installedPackageVersion: version,
-          parsedAurotroneVersion: version,
+          parsedOpenauroVersion: version,
         });
       }
     },

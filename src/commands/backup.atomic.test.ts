@@ -29,7 +29,7 @@ describe("backupCreateCommand atomic archive write", () => {
     return isolatedBackupCase({
       layout: "home",
       scenario: "empty",
-      prefix: "o-backup-atomic-test-",
+      prefix: "aurotrone-backup-atomic-test-",
       env: { AUROTRONE_CONFIG_PATH: undefined },
     })(async (state) => {
       state.envVars.AUROTRONE_HOME = undefined;

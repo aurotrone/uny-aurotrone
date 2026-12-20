@@ -18,8 +18,8 @@ import type { CronStoredJob } from "../../src/cron/types.js";
 import { insertOperatorApprovalInDatabase } from "../../src/gateway/operator-approval-store.kernel.worker.js";
 import { ensureLocal } from "../../src/gateway/worker-environments/placement-row-codec.js";
 import { insertProjectRegistryInDatabase } from "../../src/projects/project-registry.kernel.js";
-import { runOAgentWriteTransaction } from "../../src/state/o-agent-db.js";
-import { runOStateWriteTransaction } from "../../src/state/o-state-db.js";
+import { runAurotroneAgentWriteTransaction } from "../../src/state/aurotrone-agent-db.js";
+import { runAurotroneStateWriteTransaction } from "../../src/state/aurotrone-state-db.js";
 import {
   TEAM_SHAPE_RUN_SLOT_MS,
   teamShapeRootSessionCount,
@@ -187,7 +187,7 @@ async function seedProjects(options: TeamShapeExtrasOptions) {
     await fs.mkdir(repoRoot, { recursive: true });
     await git("init", "--initial-branch=main");
     if (options.githubOptionsConnected) {
-      await git("remote", "add", "origin", "https://github.com/o-fixture/soak.git");
+      await git("remote", "add", "origin", "https://github.com/aurotrone-fixture/soak.git");
     }
     await fs.writeFile(path.join(repoRoot, "README.md"), `# Synthetic project ${index}\n`);
     await git("add", "README.md");
@@ -282,7 +282,7 @@ async function seedProjects(options: TeamShapeExtrasOptions) {
       await git("remote", "add", "origin", origin);
     }
     const repository = await resolveRepositoryIdentity(repoRoot);
-    const project = runOStateWriteTransaction(({ db }) => {
+    const project = runAurotroneStateWriteTransaction(({ db }) => {
       const registered = insertProjectRegistryInDatabase(db, {
         displayName: projectId,
         repoRoot: repository.repoRoot,
@@ -336,7 +336,7 @@ export async function seedTeamShapeExtras(options: TeamShapeExtrasOptions) {
   }
   const projectWorktrees = await seedProjects(options);
   if (options.localPlacements) {
-    runOStateWriteTransaction(({ db }) => {
+    runAurotroneStateWriteTransaction(({ db }) => {
       for (const session of options.sessions.slice(0, options.localPlacements)) {
         ensureLocal(db, { ...session, agentId }, options.now);
       }
@@ -364,7 +364,7 @@ export async function seedTeamShapeExtras(options: TeamShapeExtrasOptions) {
     env: { ...process.env, AUROTRONE_STATE_DIR: options.stateDir },
   };
   for (let offset = 0; offset < options.sessions.length; offset += 100) {
-    runOAgentWriteTransaction((database) => {
+    runAurotroneAgentWriteTransaction((database) => {
       for (let index = offset; index < Math.min(offset + 100, options.sessions.length); index++) {
         const session = options.sessions[index]!;
         const row = readExactSessionEntryRow(database, session.sessionKey);
@@ -423,7 +423,7 @@ export async function seedTeamShapeExtras(options: TeamShapeExtrasOptions) {
     }),
   );
   if (runs.length > 0) {
-    runOStateWriteTransaction((database) => {
+    runAurotroneStateWriteTransaction((database) => {
       writeSubagentRunValuesInDatabase(database, runs, []);
     });
   }
@@ -484,7 +484,7 @@ export async function seedTeamShapeExtras(options: TeamShapeExtrasOptions) {
     const store = { version: 1 as const, jobs };
     assertCronStoreCanPersist(store);
     const storeKey = cronStoreKey(path.join(options.stateDir, "cron", "jobs.json"));
-    runOStateWriteTransaction((database) => {
+    runAurotroneStateWriteTransaction((database) => {
       saveCronStoreInDatabase(database, storeKey, store);
     });
   }

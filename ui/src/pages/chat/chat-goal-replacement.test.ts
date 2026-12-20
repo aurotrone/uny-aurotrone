@@ -85,7 +85,7 @@ it("sends goal-looking widget text literally while a completed goal is visible",
   const message = "/goal start Write rollout notes";
   const pending = dialogs.track(handleSendChat(host, message, { widgetPrompt: true }));
   await vi.dynamicImportSettled();
-  expect(document.querySelector("o-modal-dialog")).toBeNull();
+  expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
   await pending;
   const sends = requestCalls(host.request, "chat.send");
   expect(sends).toHaveLength(1);
@@ -123,7 +123,7 @@ it.each(["pasted", "structured"])(
       ),
     );
     await vi.dynamicImportSettled();
-    expect(document.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
     await pending;
     expect(host.chatError).toContain("Send or remove annotations first");
     expect(requestCalls(host.request, "chat.send")).toHaveLength(0);

@@ -27,17 +27,17 @@ import {
   loadSessionEntryReadOnly,
   replaceSessionEntry,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { redactSensitiveText } from "../../logging/redact.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import {
   authProfileCredentialPublication,
   beginAuthProfileCredentialBatch,
@@ -51,7 +51,7 @@ const connection = { baseUrl: "http://127.0.0.1:9/v1", models: [] };
 let stateDir: string;
 const agentDir = (id: string) => path.join(stateDir, "agents", id, "agent");
 const configPath = () => path.join(stateDir, "aurotrone.json");
-const writeConfig = (config: OConfig) =>
+const writeConfig = (config: AurotroneConfig) =>
   fs.writeFileSync(configPath(), JSON.stringify(config));
 const save = (
   apiKey = "synthetic-new-key",
@@ -108,7 +108,7 @@ async function readConfig() {
   return (await configWriter.loadValidConfigSnapshotOrThrow()).runtimeConfig;
 }
 
-function boundConfig(apiKey?: string): OConfig {
+function boundConfig(apiKey?: string): AurotroneConfig {
   return { models: { providers: { sample: { ...connection, apiKey } } } };
 }
 const sessionScope = (agentId: string, sessionKey = "global") => ({
@@ -136,7 +136,7 @@ async function remove(
 }
 
 beforeEach(() => {
-  stateDir = tempDirs.make("o-shared-api-key-");
+  stateDir = tempDirs.make("aurotrone-shared-api-key-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath());
   vi.stubEnv("AUROTRONE_AGENT_DIR", undefined);
@@ -146,10 +146,10 @@ beforeEach(() => {
 afterEach(async () => {
   try {
     clearRuntimeAuthProfileStoreSnapshots();
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     tempDirs.cleanup();
   } finally {
     vi.restoreAllMocks();
@@ -574,7 +574,7 @@ it.each([
             ...keyCredential("kept-local"),
             ...(kind === "local override" ? { copyToAgents: false } : {}),
           };
-  const config: OConfig = external
+  const config: AurotroneConfig = external
     ? boundConfig(kind === "bound secret" ? profileId : undefined)
     : override
       ? boundConfig(kind === "local override" ? profileId : "old-inline")
@@ -640,7 +640,7 @@ it.each(
   });
   const beforeConfig = configBytes();
   const entered = createDeferred();
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const rootIdentity = `${context.admission.identity.key}:${context.admission.identity.birthtime ?? ""}`;
   let committedKeys = 0;
   const unsubscribe = authProfileCredentialPublication.subscribeFacts((change) => {
@@ -699,7 +699,7 @@ it.each(
     expect(committedKeys).toBe(stage === "key write" ? 0 : 1);
     expect(configBytes()).toBe(beforeConfig);
     if (ending === "closed") {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     } else {
       if (ending === "override") {
         await seedKey("sample:manual", "agent-override", "reader");
@@ -753,7 +753,7 @@ it("does not retry a pending credential write when its cleanup also failed", asy
         return await update({
           ...params,
           updater: (...args) => {
-            batch = beginAuthProfileCredentialBatch(captureOStateWorkerContext());
+            batch = beginAuthProfileCredentialBatch(captureAurotroneStateWorkerContext());
             return params.updater(...args);
           },
         });

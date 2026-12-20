@@ -33,7 +33,7 @@ import {
 } from "./update-compat-chunks.test-support.js";
 export const it = baseIt.extend<{ tmp: string }>({
   tmp: async ({ task: _task }, use) => {
-    await withTestDir({ prefix: "o-run-node-" }, async (tmp) => {
+    await withTestDir({ prefix: "aurotrone-run-node-" }, async (tmp) => {
       await fs.mkdir(path.join(tmp, ".git"));
       await use(tmp);
     });
@@ -77,7 +77,7 @@ export const EXTENSION_INDEX = bundledPluginFile("demo", "index.ts");
 export const EXTENSION_SRC = bundledPluginFile("demo", "src/index.ts");
 export const EXTENSION_EXTRA_SRC = bundledPluginFile("demo", "src/extra.ts");
 export const EXTENSION_SKILL = bundledPluginFile("demo", "skills/SKILL.md");
-export const EXTENSION_MANIFEST = bundledPluginFile("demo", "o.plugin.json");
+export const EXTENSION_MANIFEST = bundledPluginFile("demo", "aurotrone.plugin.json");
 export const EXTENSION_PACKAGE = bundledPluginFile("demo", "package.json");
 export const EXTENSION_README = bundledPluginFile("demo", "README.md");
 export const DIST_EXTENSION_INDEX = bundledDistPluginFile("demo", "index.js");
@@ -85,14 +85,14 @@ export const DIST_EXTENSION_SRC = bundledDistPluginFile("demo", "src/index.js");
 export const DIST_EXTENSION_SKILL = bundledDistPluginFile("demo", "skills/SKILL.md");
 export const DIST_EXTENSION_RUNTIME_SRC = "dist-runtime/extensions/demo/src/index.js";
 export const DIST_RUNTIME_EXTENSION_INDEX = "dist-runtime/extensions/demo/index.js";
-export const DIST_RUNTIME_EXTENSION_MANIFEST = "dist-runtime/extensions/demo/o.plugin.json";
+export const DIST_RUNTIME_EXTENSION_MANIFEST = "dist-runtime/extensions/demo/aurotrone.plugin.json";
 export const DIST_RUNTIME_EXTENSION_PACKAGE = "dist-runtime/extensions/demo/package.json";
 export const DIST_RUNTIME_EXTENSION_SKILL = "dist-runtime/extensions/demo/skills/SKILL.md";
-export const DIST_AUROTRONE_ALIAS_PACKAGE = "dist/extensions/node_modules/o/package.json";
+export const DIST_AUROTRONE_ALIAS_PACKAGE = "dist/extensions/node_modules/aurotrone/package.json";
 export const DIST_AUROTRONE_ALIAS_PLUGIN_SDK_CORE =
-  "dist/extensions/node_modules/o/plugin-sdk/core.js";
+  "dist/extensions/node_modules/aurotrone/plugin-sdk/core.js";
 export const DIST_AUROTRONE_ALIAS_PLUGIN_SDK_STRING_COERCE =
-  "dist/extensions/node_modules/o/plugin-sdk/string-coerce-runtime.js";
+  "dist/extensions/node_modules/aurotrone/plugin-sdk/string-coerce-runtime.js";
 export const DIFFS_PACKAGE = "extensions/diffs/package.json";
 export const DIFFS_VIEWER_RUNTIME_SOURCE = "extensions/diffs/assets/viewer-runtime.js";
 export const DIST_DIFFS_VIEWER_RUNTIME = "dist/extensions/diffs/assets/viewer-runtime.js";
@@ -100,7 +100,7 @@ export const DIST_RUNTIME_DIFFS_VIEWER_RUNTIME =
   "dist-runtime/extensions/diffs/assets/viewer-runtime.js";
 export const BUNDLED_HOOK_METADATA = "src/hooks/bundled/demo/HOOK.md";
 export const DIST_BUNDLED_HOOK_METADATA = "dist/bundled/demo/HOOK.md";
-export const DIST_EXTENSION_MANIFEST = bundledDistPluginFile("demo", "o.plugin.json");
+export const DIST_EXTENSION_MANIFEST = bundledDistPluginFile("demo", "aurotrone.plugin.json");
 export const DIST_EXTENSION_PACKAGE = bundledDistPluginFile("demo", "package.json");
 
 const OLD_TIME = new Date("2026-03-13T10:00:00.000Z");
@@ -109,7 +109,7 @@ export const NEW_TIME = new Date("2026-03-13T12:00:01.000Z");
 
 const BASE_PROJECT_FILES = {
   [ROOT_TSCONFIG]: "{}\n",
-  [ROOT_PACKAGE]: '{"name":"o-test"}\n',
+  [ROOT_PACKAGE]: '{"name":"aurotrone-test"}\n',
   [DIST_ENTRY]: "console.log('built');\n",
   [BUILD_STAMP]: '{"head":"abc123","inputsClean":true}\n',
 } as const;
@@ -216,13 +216,13 @@ export function expectedBuildSpawn() {
 }
 
 export function statusCommandSpawn() {
-  return [process.execPath, "o.mjs", "status"];
+  return [process.execPath, "aurotrone.mjs", "status"];
 }
 
 export function gatewayStatusCommandSpawn() {
   return [
     process.execPath,
-    "o.mjs",
+    "aurotrone.mjs",
     "gateway",
     "status",
     "--deep",
@@ -365,7 +365,7 @@ export async function trackProjectWithGit(tmp: string) {
     "-c",
     "user.name=Aurotrone Test",
     "-c",
-    "user.email=test@o.invalid",
+    "user.email=test@aurotrone.invalid",
     "-c",
     "commit.gpgsign=false",
     "commit",

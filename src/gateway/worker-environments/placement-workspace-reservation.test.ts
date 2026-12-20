@@ -2,8 +2,8 @@ import { StatementSync } from "node:sqlite";
 import { expect, it, vi } from "vitest";
 import { observeSqliteReadSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
-import type { DB } from "../../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import { REQUEST as IDENTITY } from "./placement-dispatch-test-fixtures.js";
 import { ensureLocal } from "./placement-row-codec.js";
 import { usePlacementStoreFixture } from "./placement-store-fixture.test-support.js";
@@ -16,7 +16,7 @@ const fixture = usePlacementStoreFixture(undefined, undefined, Date.now);
 
 function seedLocal() {
   const { database } = fixture;
-  runOStateWriteTransaction(({ db }) => ensureLocal(db, IDENTITY, NOW_MS), { database });
+  runAurotroneStateWriteTransaction(({ db }) => ensureLocal(db, IDENTITY, NOW_MS), { database });
 }
 
 it.each([

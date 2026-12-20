@@ -11,8 +11,8 @@ export function ActivityPage(props: { routeLocation?: RouteLocation }) {
     (location) => page.setRouteLocation(location),
   );
   return (
-    <o-activity-page>
+    <aurotrone-activity-page>
       <ActivityPageView page={page} />
-    </o-activity-page>
+    </aurotrone-activity-page>
   );
 }

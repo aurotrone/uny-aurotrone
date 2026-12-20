@@ -18,9 +18,9 @@ import { captureSessionActorStorageOwner } from "../config/sessions/session-acto
 import { readGatewayLockProcessNamespace } from "../infra/gateway-lock-payload.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createGatewaySession } from "./session-create-service.js";
 import type { PreparedGatewaySessionLifecycle } from "./session-create-service.types.js";
 
@@ -48,7 +48,7 @@ afterEach(() => memorySessionActorOwners.reset());
 it.each(["durable", "incognito", "cross-agent", "shared"])(
   "does not retain a fork that loses its label claim in %s storage",
   (storage) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const incognito = storage === "incognito";
       const childAgent = storage === "cross-agent" || storage === "shared" ? "other" : "main";
       const storePath = storage === "shared" ? state.statePath("shared.sqlite") : undefined;
@@ -77,7 +77,7 @@ it.each(["durable", "incognito", "cross-agent", "shared"])(
         : undefined;
       const database = incognito
         ? undefined
-        : openOAgentDatabase(
+        : openAurotroneAgentDatabase(
             toDatabaseOptions(
               resolveSqliteScope({ sessionKey: childKey, agentId: childAgent, storePath }),
             ),
@@ -150,7 +150,7 @@ it.each(["durable", "incognito", "cross-agent", "shared"])(
 it.for(["durable", "incognito", "shared"])(
   "reserves concurrent explicit labels atomically in %s storage",
   (storage, { signal }) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const incognito = storage === "incognito";
       const storePath = storage === "shared" ? state.statePath("shared.sqlite") : undefined;
       const cfg = { agents: { entries: { main: {}, other: {} } }, session: { store: storePath } };
@@ -162,7 +162,7 @@ it.for(["durable", "incognito", "shared"])(
           `agent:${storage === "shared" && index === 1 ? "other" : "main"}:dashboard:${incognito ? "incognito-" : ""}${name}`,
       );
       const owner = acquireGatewayStateOwner({
-        databasePath: resolveOStateSqlitePath(),
+        databasePath: resolveAurotroneStateSqlitePath(),
         payload: {
           pid: process.pid,
           processNamespace: readGatewayLockProcessNamespace(),
@@ -215,11 +215,11 @@ it.for(["durable", "incognito", "shared"])(
 );
 
 it("rejects a label claimed by a canonical write after creation preparation", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
     const siblingKey = "agent:main:sibling";
     const sibling = await createSession({ cfg: {}, key: siblingKey, label: "Old label" });
     assert(sibling.ok);
-    const database = openOAgentDatabase({ agentId: "main" });
+    const database = openAurotroneAgentDatabase({ agentId: "main" });
     const withCommit: WithCommit = async (run) => {
       replaceSessionEntrySync(
         { agentId: "main", sessionKey: siblingKey },
@@ -252,7 +252,7 @@ it.each([
   },
   { kind: "whole surrogates", title: "🦞".repeat(300), expected: "🦞".repeat(250) },
 ])("bounds a create-only $kind title snapshot", ({ title, expected }) =>
-  withOTestState({ label: "create-display-title" }, async () => {
+  withAurotroneTestState({ label: "create-display-title" }, async () => {
     const create = (key: string) => createSession({ cfg: {}, key, displayName: title });
     const first = await create("agent:main:title-first");
     const second = await create("agent:main:title-second");

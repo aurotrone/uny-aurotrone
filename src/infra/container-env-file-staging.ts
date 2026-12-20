@@ -7,7 +7,7 @@ import type {
 } from "./container-env-file.resource.js";
 import { getNodeTrustedWritableAncestors } from "./node-filesystem-policy.js";
 import { resolveRuntimeProcessEntrypointUrl } from "./runtime-process-url.js";
-import { DEFAULT_POSIX_TMP_ROOT } from "./tmp-o-dir.js";
+import { DEFAULT_POSIX_TMP_ROOT } from "./tmp-aurotrone-dir.js";
 import { decodeNativeWorkerFailure } from "./worker-native-error.js";
 import { captureRetainedNativeWorkerSource } from "./worker-native-lifecycle.js";
 import { nativePortIsOpen } from "./worker-native-port.js";

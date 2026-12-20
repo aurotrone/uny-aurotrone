@@ -89,7 +89,7 @@ async function steerAndObserve(runId: string, inputRequesterDeviceId?: string) {
   );
   await runner.runBeforeToolCall(
     { toolName: "read", params: {} },
-    { toolName: "read", runId, requester: { senderId: "o-ios", deviceId: "device-a" } },
+    { toolName: "read", runId, requester: { senderId: "aurotrone-ios", deviceId: "device-a" } },
   );
   await runner.runAgentEnd(
     { messages: [], success: true },

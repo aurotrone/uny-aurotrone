@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
-import type { GatewayClient } from "o/plugin-sdk/gateway-runtime";
+import type { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
 import { createQaGatewayChild, type QaGatewayChild } from "../../../../extensions/qa-lab/api.js";
 import {
   QA_EVIDENCE_FILENAME,
@@ -110,7 +110,7 @@ function sha256(value: string) {
 }
 
 function stateDatabasePath(stateDir: string) {
-  return path.join(stateDir, "state", "o.sqlite");
+  return path.join(stateDir, "state", "aurotrone.sqlite");
 }
 
 function executionIdentityTableExists(stateDir: string): boolean {
@@ -754,8 +754,8 @@ async function stopGatewayAndVerifyStateRemoved(gateway: Gateway) {
 }
 
 async function runProof(options: ProducerOptions): Promise<string> {
-  // o-temp-dir: standalone QA producer owns and removes this fixture root.
-  const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-i3-worker-lineage-"));
+  // aurotrone-temp-dir: standalone QA producer owns and removes this fixture root.
+  const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-i3-worker-lineage-"));
   let mock = await startQaMockOpenAiServer();
   const published = await createPublishedWireWorkspace(fixtureRoot);
   let gatewayOwner = createQaGatewayChild();
@@ -962,7 +962,7 @@ async function main(argv: readonly string[]) {
   const priorStateDir = process.env.AUROTRONE_STATE_DIR;
   const priorConfigPath = process.env.AUROTRONE_CONFIG_PATH;
   process.env.AUROTRONE_STATE_DIR = path.join(options.artifactBase, "script-state");
-  process.env.AUROTRONE_CONFIG_PATH = path.join(options.artifactBase, "script-o.json");
+  process.env.AUROTRONE_CONFIG_PATH = path.join(options.artifactBase, "script-aurotrone.json");
   try {
     const evidence = await runProducer(options);
     const status = evidence.entries[0]?.result.status;

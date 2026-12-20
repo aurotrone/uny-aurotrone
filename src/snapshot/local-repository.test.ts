@@ -7,9 +7,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockLargeDirectoryId } from "../../test/helpers/fs-large-directory-id.js";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { runExec } from "../process/exec.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db.js";
-import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "../state/o-agent-schema-v25.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db.js";
+import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "../state/aurotrone-agent-schema-v25.test-support.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import {
   createAgentDatabase,
   createGlobalDatabase,
@@ -714,7 +714,7 @@ describe("local SQLite snapshot repository", () => {
 
   it("sanitizes transient global rows and enforces the global owner", async () => {
     const tempDir = await createTempDir();
-    const sourcePath = path.join(tempDir, "o.sqlite");
+    const sourcePath = path.join(tempDir, "aurotrone.sqlite");
     const repositoryPath = path.join(tempDir, "snapshots");
     createGlobalDatabase(sourcePath);
     seedGlobalPluginBlobSnapshotFixtures(sourcePath);
@@ -756,7 +756,7 @@ describe("local SQLite snapshot repository", () => {
 
   it("enforces the exact agent owner and canonical agent id", async () => {
     const tempDir = await createTempDir();
-    const sourcePath = path.join(tempDir, "o-agent.sqlite");
+    const sourcePath = path.join(tempDir, "aurotrone-agent.sqlite");
     const repositoryPath = path.join(tempDir, "snapshots");
     createAgentDatabase(sourcePath, "worker-1");
     const provider = createLocalSqliteSnapshotProvider({ repositoryPath });

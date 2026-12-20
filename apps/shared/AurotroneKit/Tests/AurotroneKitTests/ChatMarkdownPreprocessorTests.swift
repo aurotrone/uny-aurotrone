@@ -1,5 +1,5 @@
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @Suite("ChatMarkdownPreprocessor")
 struct ChatMarkdownPreprocessorTests {
@@ -195,7 +195,7 @@ struct ChatMarkdownPreprocessorTests {
         ```json
         {
           "message_id": "123",
-          "sender": "o-ios"
+          "sender": "aurotrone-ios"
         }
         ```
 

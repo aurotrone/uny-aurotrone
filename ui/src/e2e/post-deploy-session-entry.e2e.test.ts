@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../../src/config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../../src/config/sessions/session-accessor.js";
 import { replaceTranscriptEvents } from "../../../src/config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
-import type { OConfig } from "../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../src/config/types.aurotrone.js";
 import type { ResolvedGatewayAuth } from "../../../src/gateway/auth.js";
 import * as documentTransport from "../../../src/gateway/control-ui-static.js";
 import { createGatewayHttpServer } from "../../../src/gateway/server-http.js";
@@ -28,9 +28,9 @@ import {
 } from "../../../src/state/agent-database-admission.js";
 import { createAgentDatabaseStartupObservation } from "../../../src/state/agent-database-startup-observation.js";
 import type { PendingAgentDatabaseRecovery } from "../../../src/state/agent-database-startup.types.js";
-import { resolveOAgentSqlitePath } from "../../../src/state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../../../src/state/aurotrone-agent-db.paths.js";
 import { ensureCanonicalUserProfileForEmail } from "../../../src/state/user-profile-writes.js";
-import { createOTestState } from "../../../src/test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.js";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.js";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
@@ -67,19 +67,19 @@ type HttpSample = { path: string; status: number };
 describe("public-session post-deploy app handoff", () => {
   let browser: Browser | undefined;
   let fixture: string | undefined;
-  let state: Awaited<ReturnType<typeof createOTestState>> | undefined;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
   let projection: SessionRowProjection | undefined;
   let listener: Awaited<ReturnType<typeof reserveTestPortListener<Server>>> | undefined;
   let baseUrl: string;
   let root: { kind: "resolved"; path: string };
-  let cfg: OConfig;
+  let cfg: AurotroneConfig;
   let auth: ResolvedGatewayAuth;
   let gatewayContext: ReturnType<typeof createGatewayRequestContext>;
   const requests: HttpSample[] = [];
   let publication = 2;
 
   beforeAll(async () => {
-    fixture = await mkdtemp(path.join(os.tmpdir(), "o-post-deploy-entry-"));
+    fixture = await mkdtemp(path.join(os.tmpdir(), "aurotrone-post-deploy-entry-"));
     const sharedBuildRoot = inject("controlUiE2eBuildRoot");
     if (sharedBuildRoot) {
       await cp(sharedBuildRoot, path.join(fixture, buildA), { recursive: true });
@@ -89,7 +89,7 @@ describe("public-session post-deploy app handoff", () => {
     }
     await cp(path.join(fixture, buildA), path.join(fixture, buildB), { recursive: true });
     await refreshProductionControlUiE2e(path.join(fixture, buildB), buildB);
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       scenario: "minimal",
       label: "post-deploy-session-entry",
     });
@@ -160,7 +160,7 @@ describe("public-session post-deploy app handoff", () => {
           req.headers.host = "threads.example.test";
           req.headers["x-forwarded-for"] = "203.0.113.42";
           req.headers["x-forwarded-proto"] = "https";
-          req.headers["x-o-scopes"] = "operator.read";
+          req.headers["x-aurotrone-scopes"] = "operator.read";
           delete req.headers["x-forwarded-user"];
           if (!req.url?.startsWith("/chat/") && req.headers.cookie?.includes("operator=1")) {
             req.headers["x-forwarded-user"] = operatorEmail;
@@ -205,7 +205,7 @@ describe("public-session post-deploy app handoff", () => {
       .spyOn(documentTransport, "sendControlUiHtmlBody")
       .mockImplementationOnce(async (...args) => {
         const [, res, body, isCurrent] = args;
-        expect(body).toContain("<o-app");
+        expect(body).toContain("<aurotrone-app");
         expect(isCurrent?.()).toBe(true);
         res.once("finish", () => delivered.resolve(res.statusCode));
         entered.resolve();
@@ -268,12 +268,12 @@ describe("public-session post-deploy app handoff", () => {
       const deliveryStatus = await withinTest(held.delivered, signal);
       await navigation;
       await page.waitForFunction(
-        () => window.oControlUi?.snapshot().ready === true,
+        () => window.aurotroneControlUi?.snapshot().ready === true,
         undefined,
         { timeout: controlUiE2eWaitTimeoutMs },
       );
-      await page.locator("o-app").waitFor({ state: "visible" });
-      expect(await page.evaluate(() => window.oControlUi?.snapshot().gatewayPhase)).toBe(
+      await page.locator("aurotrone-app").waitFor({ state: "visible" });
+      expect(await page.evaluate(() => window.aurotroneControlUi?.snapshot().gatewayPhase)).toBe(
         "connected",
       );
       expect(await page.getByRole("region", { name: "Conversation", exact: true }).count()).toBe(0);
@@ -281,7 +281,7 @@ describe("public-session post-deploy app handoff", () => {
       expect(connect?.params).toMatchObject({ client: { buildId: expectedBuild } });
       const entries = requests
         .slice(start)
-        .filter(({ path: requestPath }) => requestPath.startsWith("/__o__/session-entry?"));
+        .filter(({ path: requestPath }) => requestPath.startsWith("/__aurotrone__/session-entry?"));
       const probes = entries.filter(({ path: entryPath }) => entryPath.includes("probe=1")).length;
       const location = new URL(page.url());
       expect({
@@ -290,7 +290,7 @@ describe("public-session post-deploy app handoff", () => {
         probes,
         validStatuses: entries.every(({ status }) => status === 200 || status === 204),
         pathname: location.pathname,
-        recovery: location.searchParams.has("o_mount_recovery"),
+        recovery: location.searchParams.has("aurotrone_mount_recovery"),
       }).toEqual({
         deliveryStatus: 200,
         entries: 1,
@@ -363,8 +363,8 @@ describe("public-session post-deploy app handoff", () => {
         await page.evaluate((sessionKey) => {
           const url = new URL(location.href);
           url.pathname = "/chat/main/12345678aaaa40008000000000000001";
-          url.searchParams.set("__oSessionKey", sessionKey);
-          url.searchParams.set("__oComposerFocus", "1");
+          url.searchParams.set("__aurotroneSessionKey", sessionKey);
+          url.searchParams.set("__aurotroneComposerFocus", "1");
           history.replaceState(null, "", url);
         }, publicScope.sessionKey);
       }
@@ -399,7 +399,7 @@ describe("public-session post-deploy app handoff", () => {
       const readReady = createDeferred();
       const completion = createDeferred();
       const joined = createDeferred();
-      const databasePath = resolveOAgentSqlitePath({ agentId: "main" });
+      const databasePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
       const refusal = createAgentDatabaseInspectionRefusal({
         agentId: "main",
         paths: [databasePath],
@@ -446,16 +446,16 @@ describe("public-session post-deploy app handoff", () => {
         await gateway.setServerBuildId(buildB);
         const response = browserContext.waitForEvent("response", {
           predicate: (result) =>
-            result.url().includes("/__o__/session-entry?") &&
+            result.url().includes("/__aurotrone__/session-entry?") &&
             !new URL(result.url()).searchParams.has("probe"),
         });
         void response.catch(() => {});
         documentRequest = browserContext.request.get(
-          `${baseUrl}/__o__/session-entry?${new URLSearchParams({ path: publicPath })}`,
+          `${baseUrl}/__aurotrone__/session-entry?${new URLSearchParams({ path: publicPath })}`,
         );
         void documentRequest.catch(() => {});
         probeRequest = browserContext.request.get(
-          `${baseUrl}/__o__/session-entry?${new URLSearchParams({ path: publicPath, probe: "1" })}`,
+          `${baseUrl}/__aurotrone__/session-entry?${new URLSearchParams({ path: publicPath, probe: "1" })}`,
         );
         void probeRequest.catch(() => {});
         navigation = page.reload({ waitUntil: "commit" });
@@ -487,13 +487,13 @@ describe("public-session post-deploy app handoff", () => {
         }
         await navigation;
         expect(entryResponse.status()).toBe(200);
-        expect(await entryResponse.headerValue("x-o-session-entry")).toBe("1");
+        expect(await entryResponse.headerValue("x-aurotrone-session-entry")).toBe("1");
         expect(documentResponse.status()).toBe(200);
-        expect(documentResponse.headers()["x-o-session-entry"]).toBe("1");
-        expect(await documentResponse.text()).toContain("<o-app");
+        expect(documentResponse.headers()["x-aurotrone-session-entry"]).toBe("1");
+        expect(await documentResponse.text()).toContain("<aurotrone-app");
         expect(probeResponse.status()).toBe(204);
         expect(await probeResponse.body()).toHaveLength(0);
-        await page.waitForFunction(() => window.oControlUi?.snapshot().ready === true);
+        await page.waitForFunction(() => window.aurotroneControlUi?.snapshot().ready === true);
         expect(new URL(page.url()).pathname).toBe(publicPath);
         expect((await gateway.getRequests("connect")).at(-1)?.params).toMatchObject({
           client: { buildId: buildB },
@@ -557,7 +557,7 @@ describe("public-session post-deploy app handoff", () => {
     expect((await page.goto(baseUrl + publicPath))?.status()).toBe(200);
     expect((await probe).status()).toBe(401);
     await page.getByText(publishedMessage, { exact: true }).waitFor();
-    expect(await page.locator("o-app").count()).toBe(0);
+    expect(await page.locator("aurotrone-app").count()).toBe(0);
     expect(documents).toBe(1);
   });
 });

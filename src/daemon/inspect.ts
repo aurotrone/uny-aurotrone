@@ -26,7 +26,7 @@ import {
   hasGatewayServiceMarker,
   detectSystemdGatewayExecutionMarker,
   detectLaunchdGatewayExecutionMarker,
-  isOGatewayTaskName,
+  isAurotroneGatewayTaskName,
   detectWindowsServiceExecutionMarker,
   detectLauncherGatewayMarker,
   classifyWindowsRecoveryTask,
@@ -532,7 +532,7 @@ async function scanGatewayServices(
         ]) ?? [];
       const selected =
         normalizeWindowsTaskIdentity(name) === normalizeWindowsTaskIdentity(resolveTaskName(env));
-      const knownTask = selected || isOGatewayTaskName(name) || isLegacyLabel(name);
+      const knownTask = selected || isAurotroneGatewayTaskName(name) || isLegacyLabel(name);
       const launcherReference = actionArgv.some((argv) =>
         argv.some((arg) => /\.(?:bat|cmd|vbs)$/i.test(arg) && detectLauncherGatewayMarker(arg)),
       );
@@ -618,7 +618,7 @@ async function scanGatewayServices(
         }
       }
       let missingRecoveryLauncher: string | undefined;
-      if (!marker && !selected && !isOGatewayTaskName(name)) {
+      if (!marker && !selected && !isAurotroneGatewayTaskName(name)) {
         const recovery = await classifyWindowsRecoveryTask(task.actions, { deadline });
         if (recovery.status === "deadline") {
           recordDeadline();
@@ -659,7 +659,7 @@ async function scanGatewayServices(
           marker === "aurotrone" &&
           gateway &&
           !isLegacyLabel(name) &&
-          (selected || isOGatewayTaskName(name))
+          (selected || isAurotroneGatewayTaskName(name))
         ),
         managedGateway: marker === "aurotrone" && gateway,
         ...(profile?.kind === "resolved" ? { windowsProfile: profile.profile } : {}),
@@ -689,7 +689,7 @@ export async function findExtraGatewayServices(
   };
 }
 
-export async function listManagedOGatewayServices(
+export async function listManagedAurotroneGatewayServices(
   env: Record<string, string | undefined>,
 ): Promise<{ services: ManagedGatewayService[]; errors: GatewayServiceInventory["errors"] }> {
   const inventory = await scanGatewayServices(env, { deep: true }, true);

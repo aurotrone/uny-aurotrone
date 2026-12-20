@@ -6,7 +6,7 @@ import {
   createQaGatewayChild,
   type QaGatewayChild,
 } from "../../../../extensions/qa-lab/api.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { createQaScriptEvidenceWriter } from "./script-evidence.js";
 import { parseQaArtifactBase } from "./script-options.js";
@@ -40,7 +40,7 @@ function sleep(ms: number) {
   });
 }
 
-export function withSiblingAccount(config: OConfig, baseUrl?: string): OConfig {
+export function withSiblingAccount(config: AurotroneConfig, baseUrl?: string): AurotroneConfig {
   const channel = config.channels?.[CHANNEL_ID] as Record<string, unknown> | undefined;
   return {
     ...config,

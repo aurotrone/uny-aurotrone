@@ -27,7 +27,7 @@ suite.define(() => {
       });
       const sockets = () =>
         page.evaluate(() =>
-          (window as MockGatewayWindow).oControlUiE2eGateway
+          (window as MockGatewayWindow).aurotroneControlUiE2eGateway
             ?.socketStates()
             .map(({ state }) => state),
         );

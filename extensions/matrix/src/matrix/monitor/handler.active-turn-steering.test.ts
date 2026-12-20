@@ -1,13 +1,13 @@
 import path from "node:path";
-import { projectAgentToolActivity } from "o/plugin-sdk/agent-harness-runtime";
+import { projectAgentToolActivity } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   runChannelInboundEvent,
   type ChannelInboundEventRunnerParams,
-} from "o/plugin-sdk/channel-inbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { FinalizedMsgContext, GetReplyOptions } from "o/plugin-sdk/reply-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { FinalizedMsgContext, GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { installMatrixMonitorTestRuntime } from "../../test-runtime.js";
 import type { MatrixMonitorHandlerParams } from "./handler-types.js";
@@ -63,7 +63,7 @@ describe("Matrix active-turn steering admission", () => {
   }) => {
     const followupBody = "/steer use the monochrome version instead";
     installMatrixMonitorTestRuntime();
-    const tempDir = tempDirs.make("o-matrix-steer-");
+    const tempDir = tempDirs.make("aurotrone-matrix-steer-");
     const storePath = path.join(tempDir, "sessions.json");
     const activeEventId = "$active-explicit-steer";
     const followupEventId = "$explicit-steer";
@@ -80,7 +80,7 @@ describe("Matrix active-turn steering admission", () => {
       session: { store: storePath },
       messages: { queue: { mode: "steer" } },
       channels: { matrix: { dm: { allowFrom: ["*"] } } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const queuePolicyResolver = vi.fn(
       async (ctx: FinalizedMsgContext, options?: GetReplyOptions) => {
         const eventId = ctx.MessageSid;
@@ -227,10 +227,10 @@ describe("Matrix progress when the message tool sends the final reply", () => {
     const runtime = { error: vi.fn() };
     const { handler } = createMatrixHandlerTestHarness({
       cfg: {
-        session: { store: path.join(tempDirs.make("o-matrix-progress-"), "sessions.json") },
+        session: { store: path.join(tempDirs.make("aurotrone-matrix-progress-"), "sessions.json") },
         messages: { visibleReplies: "message_tool" },
         channels: { matrix: { dm: { allowFrom: ["*"] } } },
-      } satisfies OConfig,
+      } satisfies AurotroneConfig,
       runtime: runtime as never,
       streaming: "progress",
       previewToolProgressEnabled: true,

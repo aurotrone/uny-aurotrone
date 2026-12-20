@@ -1,11 +1,11 @@
 import { streamSimpleAnthropic } from "@aurotrone/ai/internal/anthropic";
 import { streamSimpleOpenAICompletions } from "@aurotrone/ai/internal/openai";
-import { clampThinkingLevel, type Context, type Model } from "o/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { createZeroUsageFixture } from "o/plugin-sdk/test-fixtures";
+import { clampThinkingLevel, type Context, type Model } from "aurotrone/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { createZeroUsageFixture } from "aurotrone/plugin-sdk/test-fixtures";
 import { assert, describe, expect, it } from "vitest";
 import plugin from "./index.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 describe("kimi provider plugin", () => {
   it("normalizes legacy Kimi Code ids to the stable API model id", async () => {
@@ -66,7 +66,7 @@ describe("kimi provider plugin", () => {
         modelId,
         api: "anthropic-messages",
         agentRuntime: "aurotrone",
-        modelProfileId: "o/kimi-coding",
+        modelProfileId: "aurotrone/kimi-coding",
         modelProfileDefaultThinkingLevel: "low",
       } as const;
       const native = { levels: [{ id: "low", label: "on" }], defaultLevel: "low" };
@@ -78,7 +78,7 @@ describe("kimi provider plugin", () => {
         { provider: "moonshot" },
         { agentRuntime: "other" },
         { api: "openai-responses" },
-        { modelProfileId: "o/base" },
+        { modelProfileId: "aurotrone/base" },
         { modelProfileDefaultThinkingLevel: "high" },
         { thinkingLevelMap: { low: null } },
       ] as const) {
@@ -464,7 +464,7 @@ describe("kimi provider plugin", () => {
         name: "Kimi K3",
         api:
           hook === "wrapSimpleCompletionStreamFn"
-            ? "o-provider-simple:synthetic"
+            ? "aurotrone-provider-simple:synthetic"
             : "anthropic-messages",
         baseUrl: "https://api.kimi.com/coding/",
         reasoning: true,

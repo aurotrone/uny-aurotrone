@@ -58,18 +58,18 @@ describe("chat pane warm reload", () => {
       const remembered = nativeHistoryMessage(1, "The browser remembers this conversation.");
       const reply = {
         ...remembered,
-        __o: { ...remembered["__o"], id: "reply", replyToId: "older-original" },
+        __aurotrone: { ...remembered["__aurotrone"], id: "reply", replyToId: "older-original" },
       };
       const currentReply = {
         ...reply,
-        __o: {
-          ...reply["__o"],
+        __aurotrone: {
+          ...reply["__aurotrone"],
           replyToMessage: {
             ok: true,
             message: {
               role: "assistant",
               content: "Original reply preview",
-              __o: { id: "older-original" },
+              __aurotrone: { id: "older-original" },
             },
           },
         },
@@ -118,7 +118,7 @@ describe("chat pane warm reload", () => {
       const read = vi.spyOn(store, "read");
       // SAFETY: The fixture uses the real pane runtime and its forwarded test surface.
       const pane = createPaneTestHost(
-        "o-chat-runtime-test",
+        "aurotrone-chat-runtime-test",
         ChatPaneRuntime,
       ) as unknown as TestChatPane;
       const context = createInitializationContext(

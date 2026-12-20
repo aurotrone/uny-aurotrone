@@ -7,7 +7,7 @@ import {
   listPotentialConfiguredChannelIds,
   type AmbientEnvTriggerPolicy,
 } from "../channels/config-presence.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readBundledDiscoveryModeMemoized } from "./bundled-discovery-state.js";
 import { listExplicitConfiguredChannelIdsForConfig } from "./channel-presence-policy.js";
 import { collectPluginConfigContractMatches } from "./config-contracts.js";
@@ -34,7 +34,7 @@ import { normalizePluginPolicyId } from "./plugin-policy-id.js";
 import { providesWorkspaceMemoryFeatures } from "./slots.js";
 
 export function readStartupBundledDiscoveryMode(
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): "compat" | "allowlist" | undefined {
   const stateMode = readBundledDiscoveryModeMemoized(env);
@@ -50,7 +50,7 @@ export function readStartupBundledDiscoveryMode(
 }
 
 function listPotentialEnabledChannelIds(
-  config: OConfig,
+  config: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   ambientEnvTriggers?: AmbientEnvTriggerPolicy,
 ): string[] {
@@ -82,7 +82,7 @@ export function blocksPluginStartup(params: {
 }
 
 export function resolveMemorySlotStartupPluginId(params: {
-  activationSourceConfig: OConfig;
+  activationSourceConfig: AurotroneConfig;
   activationSourcePlugins: NormalizedPluginsConfig;
   normalizePluginId: (pluginId: string) => string;
 }): string | undefined {
@@ -132,7 +132,7 @@ export function shouldConsiderForGatewayStartup(params: {
 
 export function hasConfiguredActivationPath(params: {
   manifest: PluginManifestRecord | undefined;
-  config: OConfig;
+  config: AurotroneConfig;
 }): boolean {
   return hasConfiguredActivationPathPatterns({
     paths: params.manifest?.activation?.onConfigPaths,
@@ -142,7 +142,7 @@ export function hasConfiguredActivationPath(params: {
 
 function hasConfiguredActivationPathPatterns(params: {
   paths: readonly string[] | undefined;
-  config: OConfig;
+  config: AurotroneConfig;
 }): boolean {
   const paths = params.paths;
   if (!paths?.length) {
@@ -159,7 +159,7 @@ function hasConfiguredActivationPathPatterns(params: {
 export function addConfiguredActivationPathPluginIds(
   target: Set<string>,
   params: {
-    activationSourceConfig: OConfig;
+    activationSourceConfig: AurotroneConfig;
     index: InstalledPluginIndex;
   },
 ): void {
@@ -193,7 +193,7 @@ export function addPluginConfigEntryIds(
 export function addConfiguredSlotPluginIds(
   target: Set<string>,
   params: {
-    activationSourceConfig: OConfig;
+    activationSourceConfig: AurotroneConfig;
     activationSourcePlugins: NormalizedPluginsConfig;
     lookup: InstalledPluginIndexScopeLookup;
     index: InstalledPluginIndex;
@@ -219,7 +219,7 @@ export function addConfiguredSlotPluginIds(
 }
 
 export function collectConfiguredStartupChannelIds(params: {
-  configs: readonly OConfig[];
+  configs: readonly AurotroneConfig[];
   env: NodeJS.ProcessEnv;
   ambientEnvTriggers?: AmbientEnvTriggerPolicy;
 }): string[] {
@@ -230,7 +230,7 @@ export function collectConfiguredStartupChannelIds(params: {
   );
 }
 
-export function collectConfiguredProviderIds(config: OConfig): string[] {
+export function collectConfiguredProviderIds(config: AurotroneConfig): string[] {
   const configuredWebSearchProviderIds = collectConfiguredWebSearchProviderIds(config);
   const configuredGenerationProviderIds = collectConfiguredGenerationProviderIds(config);
   const configuredVoiceProviderIds = collectConfiguredVoiceProviderIds(config);
@@ -247,7 +247,7 @@ export function collectConfiguredProviderIds(config: OConfig): string[] {
   ]);
 }
 
-export function collectValidationConfiguredRefs(config: OConfig) {
+export function collectValidationConfiguredRefs(config: AurotroneConfig) {
   const providerIds: string[] = [];
   const pushProviderId = (value: unknown) => {
     const normalized = normalizeOptionalLowercaseString(value);

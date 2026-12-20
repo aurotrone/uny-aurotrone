@@ -3,8 +3,8 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect } from "vitest";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { resolveRuntimeWorkerUrl } from "./runtime-worker-url.js";
 import { triageTestRuntimeEntrypoints } from "./triage-runtime.test-support.js";
 import type { ManagedServiceBoundaryOptions } from "./update-managed-service-handoff-boundary-contract.test-support.js";
@@ -262,10 +262,10 @@ export async function prepareManagedServiceBoundaryFiles({
   options?: ManagedServiceBoundaryOptions;
 }) {
   const recoveryModulePath = path.join(root, "recovery-health.mjs");
-  const stateDatabasePath = resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: root });
+  const stateDatabasePath = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: root });
   const consumeNotification = `const db = new (require("node:sqlite").DatabaseSync)(${JSON.stringify(stateDatabasePath)}); const cleared = db.prepare("DELETE FROM gateway_restart_sentinel WHERE sentinel_key = 'current'").run(); db.close(); if (cleared.changes !== 1) throw new Error("expected one published notification before recovery consumed it"); ${managedServiceStateUpdateScript(statePath, "state.consumedNotifications = Number(cleared.changes)")};`;
   if (options?.updaterNotification) {
-    openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
+    openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } });
   }
   await fs.writeFile(
     recoveryModulePath,

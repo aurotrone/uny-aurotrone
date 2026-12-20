@@ -1,17 +1,17 @@
 import path from "node:path";
 import { afterEach, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as pluginMetadata from "../plugins/plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import {
-  createOTestState as createState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState as createState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 
 const retirementRules = vi.hoisted(() =>
   (
@@ -87,11 +87,11 @@ vi.mock(import("../agents/openai-model-routes.js"), async (importOriginal) => {
   };
 });
 
-const states: OTestState[] = [];
+const states: AurotroneTestState[] = [];
 afterEach(async () => {
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   for (const state of states.splice(0)) {
     await state.cleanup();
   }
@@ -120,7 +120,7 @@ export async function createRetiredModelFixture(
     },
     ...(cooldownUntil === undefined ? {} : { usageStats: { chatgpt: { cooldownUntil } } }),
   });
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { entries: { main: {} }, defaults: { model: "openai/current-model" } },
     auth: { order: { openai: [auth === "oauth" ? "chatgpt" : "platform"] } },
     models: { providers: { openai: { baseUrl: "https://api.openai.com/v1", models: [] } } },
@@ -156,7 +156,7 @@ export async function createNativeXaiRetirementFixture() {
   cfg.plugins = { allow: ["xai"], entries: { xai: { enabled: true } } };
   const { repairStaleAgentModelRefs } =
     await import("./doctor/shared/stale-agent-model-ref-repair.js");
-  const repair = (config: OConfig) => {
+  const repair = (config: AurotroneConfig) => {
     vi.spyOn(pluginMetadata, "resolvePluginMetadataSnapshot").mockReturnValueOnce(
       createPluginMetadataSnapshotFixture({ plugins: [{ id: "xai", providers: ["xai"] }] }),
     );

@@ -37,7 +37,7 @@ it.each(["sync", "async"])(
     for (const id of ["fixture", "broken", "other-platform"]) {
       writeFacadeFiles(path.join(root, id), {
         "package.json": { type: "commonjs" },
-        "o.plugin.json": {
+        "aurotrone.plugin.json": {
           id,
           ...(id === "other-platform"
             ? { enabledByDefaultOnPlatforms: [process.platform === "darwin" ? "linux" : "darwin"] }

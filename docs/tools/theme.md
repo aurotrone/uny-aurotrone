@@ -30,7 +30,7 @@ participant profile.
 
 CRT and Phosphor use a neutral terminal mark, dot working indicators, and no
 Lobsterdex. They retain the Aurotrone name and help links. Other built-in themes,
-including Aurotrone, keep their existing mascot and branding. Hiding Lobsterdex does
+including Auro, keep their existing mascot and branding. Hiding Lobsterdex does
 not delete the browser's collection or saved favicon preference.
 
 ## Select a theme
@@ -101,10 +101,10 @@ definitions cannot load external stylesheets or resources.
 
 Definitions can also supply these optional presentation fields, shared by built-in, plugin, and personal themes:
 
-- `mascot`: `"assistant"` (the default) or `"none"`. `"none"` defaults to a neutral prompt mark and hides the resident lobster and visiting lobster strangers. Ordinary critters can still cross the composer ledge when Lobster visits is enabled; the theme does not change that toggle.
-- `brandName`: a display name of 1–80 printable characters, trimmed before saving. Omit it to keep “O.” This is appearance text, not a change to agent identities or product configuration.
-- `brandIcon`: `"assistant"` or the neutral `"mark"`. Omission follows `mascot`: assistant for `"assistant"`, mark for `"none"`. Plugin themes can also select a declared icon artwork ID.
-- `workingIndicator`: `"assistant"`, `"dots"`, `"brand"` (the selected brand icon), or `"none"`. Omission uses assistant for the assistant mascot and dots for no mascot. This choice is independent of long-wait phrases.
+- `mascot`: `"auro"` (the default) or `"none"`. `"none"` defaults to a neutral prompt mark and hides the resident lobster and visiting lobster strangers. Ordinary critters can still cross the composer ledge when Lobster visits is enabled; the theme does not change that toggle.
+- `brandName`: a display name of 1–80 printable characters, trimmed before saving. Omit it to keep “Aurotrone.” This is appearance text, not a change to agent identities or product configuration.
+- `brandIcon`: `"auro"` or the neutral `"mark"`. Omission follows `mascot`: auro for `"auro"`, mark for `"none"`. Plugin themes can also select a declared icon artwork ID.
+- `workingIndicator`: `"auro"`, `"dots"`, `"brand"` (the selected brand icon), or `"none"`. Omission uses auro for the auro mascot and dots for no mascot. This choice is independent of long-wait phrases.
 - `lobsterdex` and `communityLinks`: booleans controlling their respective navigation entries. Both default to `true`, independently of `mascot`. Hiding an entry does not delete discoveries or change access permissions.
 - `workingPhrases`: up to 24 literal status phrases, each trimmed to 1–24 characters with no control characters or duplicates after trimming. These authored strings are not translated. Omit the field to use the default whimsical vocabulary, or set it to `[]` to hide long-wait phrases.
 - `critters`: up to 8 unique IDs from the built-in `"penguin"` and `"fedora"` catalog. These add occasional visitors to ordinary composer ledge traffic while Lobster visits is enabled. Omit the field or use `[]` to add none; unknown IDs and duplicates are rejected.

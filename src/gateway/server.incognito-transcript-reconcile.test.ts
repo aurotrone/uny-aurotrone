@@ -3,13 +3,13 @@ import { expect, it } from "vitest";
 import type { SessionsCreateResult } from "../../packages/gateway-protocol/src/schema/sessions.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { persistSessionTranscriptTurn } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import {
-  resolveIncognitoOAgentSqlitePath,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+  resolveIncognitoAurotroneAgentSqlitePath,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
 import { KERNEL_TEST_ENV } from "./test-helpers.env.js";
 
@@ -22,7 +22,7 @@ type SessionIdentity = { key: string; sessionId: string; incognito: boolean };
 const eventNames = ["sessions.changed", "session.message"];
 
 it("serves authorized incognito descriptions, events, and active-branch history", async () => {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "incognito-reconcile-gateway",
     env: {
       ...KERNEL_TEST_ENV,
@@ -46,7 +46,7 @@ it("serves authorized incognito descriptions, events, and active-branch history"
         plugins: { slots: { memory: "none" } },
         tools: { profile: "minimal" },
         gateway: { auth: { mode: "token", token: "incognito-reconcile-test" } },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       gateway = await startGatewayWithClient({
         cfg,
         configPath: state.configPath,
@@ -123,9 +123,9 @@ it("serves authorized incognito descriptions, events, and active-branch history"
         { role: "user", content: "root" },
         { role: "assistant", content: "active" },
       ]);
-      const memoryPath = resolveIncognitoOAgentSqlitePath({ agentId: "main" });
+      const memoryPath = resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" });
       expect(fs.existsSync(memoryPath)).toBe(false);
-      const durablePath = resolveOAgentSqlitePath({ agentId: "main" });
+      const durablePath = resolveAurotroneAgentSqlitePath({ agentId: "main" });
       if (fs.existsSync(durablePath)) {
         using db = openNodeSqliteDatabase(durablePath, { readOnly: true });
         for (const [table, column, value] of [

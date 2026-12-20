@@ -1,4 +1,4 @@
-import type { RealtimeVoiceBridge } from "o/plugin-sdk/realtime-voice";
+import type { RealtimeVoiceBridge } from "aurotrone/plugin-sdk/realtime-voice";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { buildXaiRealtimeVoiceProvider } from "./realtime-voice-provider.js";
 

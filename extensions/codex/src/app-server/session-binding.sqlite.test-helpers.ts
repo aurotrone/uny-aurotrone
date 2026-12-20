@@ -1,13 +1,13 @@
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   preparePluginStateRead,
   preparePluginStateGuard,
   type OpenKeyedStoreOptions,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateSyncKeyedStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
 import type { CodexBindingStateStore, StoredCodexAppServerBinding } from "./session-binding.js";
 
 export function createCodexSqliteTestBindingStateStore(

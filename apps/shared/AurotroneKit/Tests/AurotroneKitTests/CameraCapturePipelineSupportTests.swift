@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 private final class CameraSessionLifecycleProbe: @unchecked Sendable {
     private let lock = NSLock()

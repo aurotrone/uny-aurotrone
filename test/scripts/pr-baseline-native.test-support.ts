@@ -14,8 +14,8 @@ export function reuseBaselineFixture<T extends object>(
   create: (root: string) => T,
 ): () => Readonly<T> {
   const dirs = useAutoCleanupTempDirTracker(afterAll);
-  const root = dirs.make("o-pr-baseline-");
-  const pristine = dirs.make("o-pr-baseline-pristine-");
+  const root = dirs.make("aurotrone-pr-baseline-");
+  const pristine = dirs.make("aurotrone-pr-baseline-pristine-");
   let context: T;
   return () => {
     if (!context) {

@@ -1,7 +1,7 @@
 import type { ExecAutoReviewHost } from "../infra/exec-auto-review.js";
 
 export async function reviewExecRequestWithConfiguredModel(params: {
-  cfg?: import("../config/types.o.js").OConfig;
+  cfg?: import("../config/types.aurotrone.js").AurotroneConfig;
   agentId?: string;
   reviewer?: unknown;
   input: import("../infra/exec-auto-review.js").ExecAutoReviewInput;

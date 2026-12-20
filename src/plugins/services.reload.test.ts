@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createGatewayStartupTrace } from "../gateway/server-startup-trace.js";
 import { resetDiagnosticEventsForTest } from "../infra/diagnostic-events.js";
 import { resetDiagnosticTracePropagationForTest } from "../infra/diagnostic-trace-propagation.js";
@@ -17,7 +17,7 @@ import {
 } from "./services.js";
 import { createRegistry, startPluginServices as startServices } from "./services.test-support.js";
 import { createPluginRecord } from "./status.test-helpers.js";
-import type { OPluginService, OPluginServiceContext } from "./types.js";
+import type { AurotronePluginService, AurotronePluginServiceContext } from "./types.js";
 
 const handles = new Set<PluginServicesHandle>();
 const releases: (() => void)[] = [];
@@ -51,7 +51,7 @@ function track<T>(operation: Promise<T>): Promise<T> {
 
 function starter(
   defaults: Omit<Parameters<typeof startServices>[0], "config" | "onHandle"> & {
-    config?: OConfig;
+    config?: AurotroneConfig;
   },
 ) {
   let current!: PluginServicesHandle;
@@ -75,12 +75,12 @@ function starter(
   };
 }
 
-function service(id: string, overrides: Partial<OPluginService> = {}) {
-  const contexts: OPluginServiceContext[] = [];
+function service(id: string, overrides: Partial<AurotronePluginService> = {}) {
+  const contexts: AurotronePluginServiceContext[] = [];
   return {
     id,
     contexts,
-    start: vi.fn((context: OPluginServiceContext) => {
+    start: vi.fn((context: AurotronePluginServiceContext) => {
       contexts.push(context);
       return overrides.start?.(context);
     }),
@@ -120,14 +120,14 @@ function lateResource(event: string) {
   };
 }
 
-function emit(context: OPluginServiceContext | undefined, event: string) {
+function emit(context: AurotronePluginServiceContext | undefined, event: string) {
   context!.gatewayEvents!.emit(event, {}, { scope: "operator.read" });
 }
 
 const registryFor = (pluginId: string, ...services: Parameters<typeof createRegistry>[0]) =>
   createRegistry(services, pluginId);
 
-function ownedServices(...services: OPluginService[]) {
+function ownedServices(...services: AurotronePluginService[]) {
   const registry = createEmptyPluginRegistry();
   registry.services = services.flatMap((entry) => registryFor(entry.id, entry).services);
   return registry;
@@ -137,12 +137,12 @@ const stopSelected = (handle: PluginServicesHandle, id: string) =>
   handle.stop({ strict: true, deadlineAtMs: Date.now() + 5_000, pluginIds: new Set([id]) });
 
 describe("plugin service reload", () => {
-  const configFor = (endpoint: string): OConfig => ({
+  const configFor = (endpoint: string): AurotroneConfig => ({
     diagnostics: { otel: { enabled: true, endpoint } },
   });
 
   it("reloads selected services without changing sibling health or capabilities", async () => {
-    const stops: OConfig[] = [];
+    const stops: AurotroneConfig[] = [];
     const broadcastPluginEvent = vi.fn();
     const exporter = service("exporter", {
       start() {
@@ -380,8 +380,8 @@ describe("plugin service reload", () => {
     const dispatch = vi.fn();
     const invoke = instance?.wrap(dispatch);
     let lateFailure: unknown;
-    const contexts: OPluginServiceContext[] = [];
-    const definition: OPluginService = {
+    const contexts: AurotronePluginServiceContext[] = [];
+    const definition: AurotronePluginService = {
       id: managed ? "late-start" : "held",
       async start(context) {
         contexts.push(context);
@@ -479,7 +479,7 @@ describe("plugin service reload", () => {
       const { contexts } = reloaded;
       const sibling = service("sibling");
       const registry = createRegistry([reloaded, sibling]);
-      const successorConfig: OConfig = {};
+      const successorConfig: AurotroneConfig = {};
       const candidate = starter({ registry, getCronService: () => undefined });
       const previous = await candidate.start();
       const reloading = track(previous.reload({}, new Set([reloaded.id])));

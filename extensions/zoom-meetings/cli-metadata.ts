@@ -1,5 +1,5 @@
-import { getRootOptionAwareCommandPath } from "o/plugin-sdk/cli-argv";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import { getRootOptionAwareCommandPath } from "aurotrone/plugin-sdk/cli-argv";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 
 const descriptor = {
   name: "zoommeetings",
@@ -14,7 +14,7 @@ export const ZOOM_MEETINGS_CLI_METADATA = {
   name: "Zoom meetings",
   description: "Zoom meetings CLI metadata",
   descriptor,
-  register(api: OPluginApi) {
+  register(api: AurotronePluginApi) {
     api.registerCli(() => {}, { descriptors: [descriptor] });
   },
 };

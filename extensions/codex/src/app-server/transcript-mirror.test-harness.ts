@@ -1,19 +1,19 @@
 import path from "node:path";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { readSessionTranscriptEvents } from "o/plugin-sdk/session-transcript-runtime";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { readSessionTranscriptEvents } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach } from "vitest";
 
 export function createTranscriptMirrorTestHarness() {
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) => {
     afterEach(async () => {
       for (const dir of tempDirs.dirs) {
-        await closeOAgentDatabasesAsync(dir);
-        closeOAgentDatabasesForTest(dir);
+        await closeAurotroneAgentDatabasesAsync(dir);
+        closeAurotroneAgentDatabasesForTest(dir);
       }
       cleanup();
     });
@@ -25,7 +25,7 @@ export function createTranscriptMirrorTestHarness() {
     const agentId = "main";
     const sessionId = options.sessionId ?? "session-1";
     const sessionKey = `agent:${agentId}:${sessionId}`;
-    const storePath = path.join(root, "o-agent.sqlite");
+    const storePath = path.join(root, "aurotrone-agent.sqlite");
     await upsertSessionEntry({
       agentId,
       sessionKey,

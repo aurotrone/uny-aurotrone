@@ -9,9 +9,9 @@ import {
   addSessionMember,
   removeSessionMember,
 } from "../../config/sessions/session-sharing-store.native.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createRequestGate } from "../server-methods.request-gate.test-support.js";
 import { gatewayConnect, gatewayProfile } from "../server/client-fixtures.test-support.js";
 import { bindSessionRowProjection } from "../session-row-projection-access.js";
@@ -67,7 +67,7 @@ async function withDiscoveryState(
   consume: (fixture: {
     projection: Awaited<ReturnType<typeof createSessionRowProjection>>;
     context: GatewayRequestContext;
-    setConfig: (cfg: OConfig) => void;
+    setConfig: (cfg: AurotroneConfig) => void;
     call: (
       method: keyof typeof handlers,
       client?: GatewayClient,
@@ -75,8 +75,8 @@ async function withDiscoveryState(
     ) => Promise<Parameters<RespondFn>>;
   }) => Promise<void>,
 ) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
-    let cfg: OConfig = {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    let cfg: AurotroneConfig = {
       plugins: { enabled: false },
       skills: { load: { watch: false } },
       agents: { entries: { main: { workspace: state.workspaceDir } } },

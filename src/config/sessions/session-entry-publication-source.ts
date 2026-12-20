@@ -24,7 +24,7 @@ export function hasSessionEntryPublicationCapacity(envelope: unknown): boolean {
 }
 
 const selectedSources = resolveGlobalSingleton(
-  Symbol.for("o.sessionEntryPublicationSources"),
+  Symbol.for("aurotrone.sessionEntryPublicationSources"),
   () =>
     new WeakMap<
       SessionEntryPublicationSource,

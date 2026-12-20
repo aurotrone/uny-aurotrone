@@ -58,9 +58,9 @@ import {
   type UserTurnTranscriptRecorder,
 } from "../../sessions/user-turn-transcript.js";
 import {
-  type OTestState,
-  withOTestState,
-} from "../../test-utils/o-test-state.js";
+  type AurotroneTestState,
+  withAurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { bindCommandOwnerAuthority } from "../command-owner-authority.js";
 import { tryDispatchAcpReplyCore } from "./dispatch-acp.js";
 import { withFullRuntimeReplyConfig } from "./get-reply-fast-path.js";
@@ -95,7 +95,7 @@ vi.mock("../../agents/tools/in-process-gateway.js", async (importOriginal) => {
 });
 
 async function installAcpDispatch(
-  state: OTestState,
+  state: AurotroneTestState,
   backendId: string,
   denyAutomations = false,
 ) {
@@ -161,7 +161,7 @@ const scenarios: Array<
 it.each(scenarios)(
   "preserves ACP target %s and input ownership (question=%s, binding=%s, fallback=%s)",
   async (sessionKey, question, bindingChange, fallbackAgentId) => {
-    await withOTestState({ label: "acp-dispatch-owner" }, async (state) => {
+    await withAurotroneTestState({ label: "acp-dispatch-owner" }, async (state) => {
       const cfg = {
         agents: {
           ownership: "explicit" as const,
@@ -401,7 +401,7 @@ it.each(scenarios)(
 );
 
 it.each(["acp", "ordinary"] as const)("resets the explicit %s target", async (targetKind) => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "public-acp-reset-tail", env: { AUROTRONE_TEST_FAST: "0" } },
     async (state) => {
       const agentId = "work";
@@ -802,7 +802,7 @@ const loopbackOwnerScenarios: Array<[string, LoopbackOwnerScenario]> = [
 it.each(loopbackOwnerScenarios)(
   "runs owner-only loopback tools for %s only with verified same-chat authority",
   async (_name, scenario) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "acp-loopback-owner", env: { AUROTRONE_TEST_FAST: "0" } },
       async (state) => {
         const agentId = "work";

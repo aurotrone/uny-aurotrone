@@ -27,7 +27,7 @@ type LiveCatalogCache = {
 
 const LIVE_CATALOG_CACHE_MAX_ENTRIES = 100;
 const cache = resolveGlobalSingleton<LiveCatalogCache>(
-  Symbol.for("o.providerLiveCatalogCache"),
+  Symbol.for("aurotrone.providerLiveCatalogCache"),
   () => ({ entries: new Map() }),
   clearLiveCatalogCache,
   "close-only",

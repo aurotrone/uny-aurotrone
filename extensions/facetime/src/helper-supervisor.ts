@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { PluginRuntime, RuntimeLogger } from "o/plugin-sdk/plugin-runtime";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { PluginRuntime, RuntimeLogger } from "aurotrone/plugin-sdk/plugin-runtime";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
 import { DIAL_BUNDLES } from "./helper-results.js";
 
 type FaceTimeHelperTarget = "FaceTime";

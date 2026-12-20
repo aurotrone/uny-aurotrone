@@ -91,7 +91,7 @@
 
   &[data-composer-resting="true"] {
     .agent-chat__input {
-      --chat-composer-radius: calc(22px * var(--o-corner-radius-scale));
+      --chat-composer-radius: calc(22px * var(--aurotrone-corner-radius-scale));
       --chat-composer-min-height: 52px;
       --chat-composer-editor-line: 24px;
       --chat-composer-editor-inset-block: 0px;
@@ -105,7 +105,7 @@
       align-items: center;
       gap: 0 2px;
       padding: 7px 8px;
-      border-radius: calc(28px * var(--o-corner-radius-scale));
+      border-radius: calc(28px * var(--aurotrone-corner-radius-scale));
     }
 
     .agent-chat__input:has(.composer-context-strip, .chat-attachments-preview) {

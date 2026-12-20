@@ -173,7 +173,7 @@ export function createTunnelSupervisor(params: {
     addTimer(
       setTimeout(() => {
         if (!ready) {
-          params.log.warn("o-id: tunnel child did not become ready; killing it");
+          params.log.warn("aurotrone-id: tunnel child did not become ready; killing it");
           proc.kill("SIGKILL");
         }
       }, tuning.readyTimeoutMs),
@@ -184,7 +184,7 @@ export function createTunnelSupervisor(params: {
           return;
         }
         if (Date.now() - lastPongAt > tuning.pingTimeoutMs) {
-          params.log.warn("o-id: tunnel child stopped answering health pings; killing it");
+          params.log.warn("aurotrone-id: tunnel child stopped answering health pings; killing it");
           proc.kill("SIGKILL");
           return;
         }
@@ -231,7 +231,7 @@ export function createTunnelSupervisor(params: {
         if (message.rssBytes > tuning.maxRssBytes && !recycling) {
           recycling = true;
           params.log.warn(
-            `o-id: tunnel child RSS ${Math.round(message.rssBytes / 1048576)} MB is over the limit; restarting it`,
+            `aurotrone-id: tunnel child RSS ${Math.round(message.rssBytes / 1048576)} MB is over the limit; restarting it`,
           );
           terminate();
         }
@@ -250,7 +250,7 @@ export function createTunnelSupervisor(params: {
     });
 
     proc.once("error", (error) => {
-      params.log.warn(`o-id: tunnel child error: ${error.message}`);
+      params.log.warn(`aurotrone-id: tunnel child error: ${error.message}`);
     });
 
     proc.once("exit", (code, signal) => {
@@ -270,7 +270,7 @@ export function createTunnelSupervisor(params: {
           retryInMs: tuning.unavailableRetryMs,
         });
         params.log.warn(
-          "o-id: iroh transport unavailable; remote access is off, the Gateway keeps running",
+          "aurotrone-id: iroh transport unavailable; remote access is off, the Gateway keeps running",
         );
         retryTimer = setTimeout(() => {
           retryTimer = undefined;
@@ -284,7 +284,7 @@ export function createTunnelSupervisor(params: {
         const reason = code === TUNNEL_EXIT_KEY_MISSING ? "keys_missing" : "key_mismatch";
         setStatus({ state: "key_refused", reason });
         params.log.warn(
-          `o-id: endpoint key refused (${reason}); remote access is off, the Gateway keeps running. Restore the original key file, then restart the Gateway`,
+          `aurotrone-id: endpoint key refused (${reason}); remote access is off, the Gateway keeps running. Restore the original key file, then restart the Gateway`,
         );
         return;
       }
@@ -292,7 +292,7 @@ export function createTunnelSupervisor(params: {
         wanted = false;
         setStatus({ state: "unavailable", reason: "endpoint key file is unsafe or corrupt" });
         params.log.warn(
-          "o-id: endpoint key refused; fix or remove the key file (a new key re-links every device)",
+          "aurotrone-id: endpoint key refused; fix or remove the key file (a new key re-links every device)",
         );
         return;
       }
@@ -309,7 +309,7 @@ export function createTunnelSupervisor(params: {
         failures += 1;
       }
       if (!recycling) {
-        params.log.warn(`o-id: tunnel child exited (${lastExit}); restarting`);
+        params.log.warn(`aurotrone-id: tunnel child exited (${lastExit}); restarting`);
       }
       scheduleRestart(lastExit, recycling);
     });

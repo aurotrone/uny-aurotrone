@@ -1,4 +1,4 @@
-import { escapeHtml } from "o/plugin-sdk/text-utility-runtime";
+import { escapeHtml } from "aurotrone/plugin-sdk/text-utility-runtime";
 
 export const TELEGRAM_MINIAPP_EXPIRED_MESSAGE =
   "This link expired. Run /controlui again in your bot chat.";

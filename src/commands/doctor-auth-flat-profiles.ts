@@ -63,7 +63,7 @@ import { OPENAI_PROVIDER_ID } from "../agents/openai-routing.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import { createConfigRuntimeEnv } from "../config/config-env-vars.js";
 import { copyConfigResolutionFactsThroughRewrite } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { loadJsonFileThroughSymlink } from "../infra/json-file.js";
 import {
@@ -74,10 +74,10 @@ import {
 import { readLegacyMigrationReceipt } from "../infra/state-migrations.receipts.js";
 import { rewritePluginAuthProfileRefs } from "../plugins/auth-profile-config-refs.js";
 import { createVerifiedDatabaseMigrationBackup } from "../snapshot/database-backup.js";
-import { readOAgentDatabaseIdentity } from "../state/o-agent-db-identity.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { requireOStateDatabaseIdentity } from "../state/o-state-db-cache.js";
-import type { OStateDatabase } from "../state/o-state-db.js";
+import { readAurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { requireAurotroneStateDatabaseIdentity } from "../state/aurotrone-state-db-cache.js";
+import type { AurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { renameUserProfileAuthLinks } from "../state/user-model-accounts.js";
 import { shortenHomePath } from "../utils.js";
 import { normalizeSecretInput } from "../utils/normalize-secret-input.js";
@@ -203,7 +203,7 @@ type LegacyFlatAuthProfileRepairResult = {
 };
 
 function listAuthProfileSqliteMigrationCandidates(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): AuthProfileSqliteMigrationCandidate[] {
   return listAuthProfileRepairCandidates(cfg, env).map((candidate) => ({
@@ -239,7 +239,7 @@ function collectAuthOwnerProfileIds(store: unknown, state: unknown): Set<string>
 
 function isDefaultAgentCandidate(
   candidate: AuthProfileSqliteMigrationCandidate,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): boolean {
   return (
@@ -366,7 +366,7 @@ function loadAuthProfileMigrationTargetStore(
 }
 
 export async function maybeMigrateAuthProfileJsonStoresToSqlite(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   prompter: Pick<DoctorPrompter, "confirmAutoFix">;
   now?: () => number;
   env?: NodeJS.ProcessEnv;
@@ -1003,7 +1003,7 @@ function readAwsSdkAuthProfileMarkers(
 }
 
 function rewriteMappedAuthProfileRefs(
-  config: OConfig,
+  config: AurotroneConfig,
   profileIdMap: ReadonlyMap<string, string>,
 ): boolean {
   let changed = false;
@@ -1049,10 +1049,10 @@ function rewriteMappedAuthProfileRefs(
 }
 
 export function maybeRepairOpenAICodexAuthConfig(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options?: { profileIdMap?: ReadonlyMap<string, string> },
 ): {
-  config: OConfig;
+  config: AurotroneConfig;
   changes: string[];
   warnings: string[];
 } {
@@ -1096,7 +1096,7 @@ export function maybeRepairOpenAICodexAuthConfig(
 }
 
 export async function maybeRepairLegacyAuthProfileStores(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   profileIdMap: ReadonlyMap<string, string>;
   renameProfileIds?: boolean;
@@ -1339,7 +1339,7 @@ export async function maybeRepairLegacyAuthProfileStores(params: {
   if (changed.length === 0 && migrationMap.size === 0) {
     return { changes: [], warnings, findings, profileIdMap };
   }
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   const assertTargetCurrent = (
     target: (typeof migrated)[number],
     database?: AuthProfileDatabase,
@@ -1352,10 +1352,10 @@ export async function maybeRepairLegacyAuthProfileStores(params: {
     );
     if (database) {
       const native =
-        "agentId" in database ? readOAgentDatabaseIdentity(database) : undefined;
+        "agentId" in database ? readAurotroneAgentDatabaseIdentity(database) : undefined;
       const identity = native
         ? { key: `file:${native.identity}`, birthtime: native.birthtime }
-        : requireOStateDatabaseIdentity(database);
+        : requireAurotroneStateDatabaseIdentity(database);
       if (identity.key !== target.identity.key) {
         throw new Error("Auth profile database generation changed after backup; retry Doctor.");
       }
@@ -1438,7 +1438,7 @@ export async function maybeRepairLegacyAuthProfileStores(params: {
     normalizeCredentialFields: true,
   });
   const locked: Array<{ database: AuthProfileDatabase; target: (typeof migrated)[number] }> = [];
-  const migrate = (index: number, sharedDatabase?: OStateDatabase): void => {
+  const migrate = (index: number, sharedDatabase?: AurotroneStateDatabase): void => {
     const nextTarget = migrated[index];
     if (nextTarget) {
       runAuthProfileWriteTransaction(
@@ -1615,7 +1615,7 @@ function recoverArchivedAuthProfileMappings(params: {
 }
 
 export function collectOpenAICodexAuthProfileStoreIdMap(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   recoveredProfileIds?: Set<string>;
 }): Map<string, string> {

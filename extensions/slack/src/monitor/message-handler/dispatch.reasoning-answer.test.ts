@@ -1,4 +1,4 @@
-import { setReplyPayloadMetadata } from "o/plugin-sdk/reply-payload-testing";
+import { setReplyPayloadMetadata } from "aurotrone/plugin-sdk/reply-payload-testing";
 import { expect, it } from "vitest";
 import {
   planUpdate,

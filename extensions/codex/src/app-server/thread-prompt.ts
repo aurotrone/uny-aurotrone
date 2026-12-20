@@ -8,10 +8,10 @@ import {
   listToolPromptGuidance,
   resolveMainSessionDelegationMode,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "o/plugin-sdk/agent-harness-runtime";
-import type { ToolGrantOptions } from "o/plugin-sdk/agent-harness-tool-runtime";
-import { listRegisteredPluginAgentPromptGuidance } from "o/plugin-sdk/plugin-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { ToolGrantOptions } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+import { listRegisteredPluginAgentPromptGuidance } from "aurotrone/plugin-sdk/plugin-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { readCodexConfigValue } from "./config-layer-policy.js";
 import { joinPresentSections, renderCodexThreadPolicy } from "./developer-instruction-sections.js";
 import {
@@ -197,7 +197,7 @@ export function hasAuthoredCodexBaseInstructions(
   );
 }
 
-export function resolveCodexOBaseInstructions(
+export function resolveCodexAurotroneBaseInstructions(
   params: CodexThreadPromptContext,
   options: Pick<
     CodexThreadConfigurationOptions,
@@ -225,7 +225,7 @@ export function placeCodexBaseInstructions(
   if (isCodexRingZeroThread(params, options.hostSystemAgentActive)) {
     return { ...ringZero, developerInstructions: renderCodexThreadPolicy(developerInstructions) };
   }
-  const baseInstructions = resolveCodexOBaseInstructions(params, options);
+  const baseInstructions = resolveCodexAurotroneBaseInstructions(params, options);
   if (hasAuthoredCodexBaseInstructions(options)) {
     return {
       developerInstructions: renderCodexThreadPolicy(baseInstructions, developerInstructions),
@@ -441,8 +441,8 @@ export function buildDeveloperInstructions(
     : undefined;
   const sections = [
     policyInDeveloperCarrier
-      ? "You are a personal agent running inside O. Aurotrone has dynamic tools for O-owned messaging, cron, sessions, media, gateway, and nodes."
-      : "Aurotrone has dynamic tools for O-owned messaging, cron, sessions, media, gateway, and nodes.",
+      ? "You are a personal agent running inside Aurotrone. Aurotrone has dynamic tools for Aurotrone-owned messaging, cron, sessions, media, gateway, and nodes."
+      : "Aurotrone has dynamic tools for Aurotrone-owned messaging, cron, sessions, media, gateway, and nodes.",
     deferredToolGroups.size > 0 ? renderDeferredToolDirectory(deferredToolGroups) : undefined,
     deferredToolDiscoveryGuidance,
     policyInDeveloperCarrier ? listToolPromptGuidance(toolNames.keys()).join("\n\n") : undefined,

@@ -9,8 +9,8 @@ export function createSandboxBrowserConfig(
 ): SandboxBrowserConfig {
   return {
     enabled: false,
-    image: "o-browser",
-    containerPrefix: "o-browser-",
+    image: "aurotrone-browser",
+    containerPrefix: "aurotrone-browser-",
     network: "bridge",
     cdpPort: 9222,
     vncPort: 5900,

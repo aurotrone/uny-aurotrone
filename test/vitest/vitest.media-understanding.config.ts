@@ -7,7 +7,7 @@ export function createMediaUnderstandingVitestConfig(env?: Record<string, string
     env,
     exclude: databaseWorkerCoreTestFiles,
     intersectIncludeFile: true,
-    includeORuntimeSetup: false,
+    includeAurotroneRuntimeSetup: false,
     name: "media-understanding",
     passWithNoTests: true,
   });

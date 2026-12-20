@@ -5,27 +5,27 @@ import { clearAuthProfileMigrationDiagnostics } from "../agents/auth-profiles/le
 import { loadPersistedAuthProfileStore } from "../agents/auth-profiles/persisted.js";
 import { clearRuntimeAuthProfileStoreSnapshots } from "../agents/auth-profiles/runtime-snapshots.js";
 import { closeAuthProfileReadPool } from "../agents/auth-profiles/sqlite.js";
-import type { OConfig } from "../config/types.o.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { maybeMigrateAuthProfileJsonStoresToSqlite } from "./doctor-auth-flat-profiles.js";
 
-const states: OTestState[] = [];
+const states: AurotroneTestState[] = [];
 const sourceNames = ["auth-profiles.json", "auth-state.json", "auth.json"] as const;
 const profileId = "owner-test:default";
 
 async function createOwners(env: Record<string, string | undefined> = {}) {
   const create = async () => {
-    const state = await createOTestState({
-      prefix: "o-doctor-auth-source-owner-",
+    const state = await createAurotroneTestState({
+      prefix: "aurotrone-doctor-auth-source-owner-",
       layout: "split",
       applyEnv: false,
       env: {
@@ -66,7 +66,7 @@ function writeCredential(agentDir: string, name: (typeof sourceNames)[number], k
   return writeSource(agentDir, name, sourceValue(name, key, key === "fake-ambient" ? 10 : 20));
 }
 
-function migrate(state: OTestState, cfg: OConfig = {}, approved = true) {
+function migrate(state: AurotroneTestState, cfg: AurotroneConfig = {}, approved = true) {
   return maybeMigrateAuthProfileJsonStoresToSqlite({
     cfg,
     env: state.env,
@@ -90,8 +90,8 @@ afterEach(async () => {
   clearRuntimeAuthProfileStoreSnapshots();
   clearAuthProfileMigrationDiagnostics();
   closeAuthProfileReadPool();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   for (const state of states.splice(0).toReversed()) {
     await state.cleanup();
     expect(fs.existsSync(state.root)).toBe(false);
@@ -113,10 +113,10 @@ describe("Doctor auth migration source ownership", () => {
   ])("preserves credentials with unknown SQLite history: %s", async (kind) => {
     const { selected } = await createOwners();
     const source = writeCredential(selected.agentDir(), "auth-profiles.json");
-    const cfg: OConfig = {};
-    const sharedPath = resolveOStateSqlitePath(selected.env);
+    const cfg: AurotroneConfig = {};
+    const sharedPath = resolveAurotroneStateSqlitePath(selected.env);
     const sharedDatabase =
-      kind === "missing-journal" ? openOStateDatabase({ env: selected.env }) : undefined;
+      kind === "missing-journal" ? openAurotroneStateDatabase({ env: selected.env }) : undefined;
     let artifact: string | undefined;
     if (kind.startsWith("shared-")) {
       artifact = `${sharedPath}-${kind.slice("shared-".length)}`;
@@ -137,7 +137,7 @@ describe("Doctor auth migration source ownership", () => {
         defaults: { authInheritance: { agentId: "main" } },
         entries: { main: {}, other: { agentDir: external } },
       };
-      artifact = path.join(external, "o-agent.sqlite");
+      artifact = path.join(external, "aurotrone-agent.sqlite");
     } else if (kind.startsWith("configured-")) {
       const external = path.join(selected.root, "external");
       cfg.session = { store: path.join(external, "history.json") };
@@ -159,7 +159,7 @@ describe("Doctor auth migration source ownership", () => {
     expect(result.detected).toEqual([]);
     expect(result.changes).toEqual([]);
     expectPreserved(source);
-    expect(fs.existsSync(path.join(selected.agentDir(), "o-agent.sqlite"))).toBe(false);
+    expect(fs.existsSync(path.join(selected.agentDir(), "aurotrone-agent.sqlite"))).toBe(false);
     if (artifact) {
       expect(fs.readFileSync(artifact, "utf8")).toBe(artifactBytes);
     }
@@ -214,7 +214,7 @@ describe("Doctor auth migration source ownership", () => {
       const { selected, ambient } = await createOwners(
         agentDirVariable ? { [agentDirVariable]: "~/relocated-auth" } : {},
       );
-      const dir = (state: OTestState) =>
+      const dir = (state: AurotroneTestState) =>
         agentDirVariable ? path.join(state.home, "relocated-auth") : state.agentDir();
       const selectedKey = "fake-selected";
       const selectedSource = writeCredential(dir(selected), sourceName, selectedKey);
@@ -239,7 +239,7 @@ describe("Doctor auth migration source ownership", () => {
       if (selectedArchive) {
         expect.soft(fs.readFileSync(selectedArchive, "utf8")).toBe(selectedSource.bytes);
       }
-      const receipts = openOStateDatabase({ env: selected.env })
+      const receipts = openAurotroneStateDatabase({ env: selected.env })
         .db.prepare("SELECT source_path, status, removed_source FROM migration_sources")
         .all();
       expect

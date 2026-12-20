@@ -10,21 +10,21 @@ import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoin
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import { WorkerTaskPool } from "../../infra/worker-task-pool.js";
 import {
-  claimOAgentDatabaseLease,
-  releaseOAgentDatabaseLease,
-} from "../../state/o-agent-db-lease.js";
+  claimAurotroneAgentDatabaseLease,
+  releaseAurotroneAgentDatabaseLease,
+} from "../../state/aurotrone-agent-db-lease.js";
 import {
-  closeOAgentDatabaseByPath,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabaseByPath,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { withSqliteWorkerLifecycleCoordination } from "./session-accessor.sqlite-worker-coordination.js";
 import { observeReconcileHostSqlite } from "./session-transcript-reconcile.sql-observer.test-support.js";
 import type {
@@ -60,7 +60,7 @@ function createPool(failNativeCloseAt?: string): Pool {
 
 async function releaseInRealWorker(
   pool: Pool,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   leaseId: string,
   agentPath: string,
   disk?: {
@@ -126,7 +126,7 @@ async function releaseInRealWorker(
   }
 }
 
-function observe(context: OStateWorkerContext) {
+function observe(context: AurotroneStateWorkerContext) {
   return observeReconcileHostSqlite({
     data: [context.admission.databasePath],
   });
@@ -162,18 +162,18 @@ describe("reconciliation cleanup transport native custody", () => {
   it.each([false, true])(
     "keeps cold/warm cleanup and drain off the host, serving Gateway owner=%s",
     async (owned) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { scenario: "external-service", label: "reconcile-native-phases" },
         async (state) => {
           const leases = ["cold", "warm"].map((name) => {
             const path = state.path(name, "agent.sqlite");
             return {
               path,
-              leaseId: claimOAgentDatabaseLease({ agentId: name, path }),
+              leaseId: claimAurotroneAgentDatabaseLease({ agentId: name, path }),
             };
           });
-          closeOStateDatabaseForTest();
-          const context = captureOStateWorkerContext();
+          closeAurotroneStateDatabaseForTest();
+          const context = captureAurotroneStateWorkerContext();
           const parent = owned
             ? acquireGatewayStateOwner({
                 databasePath: context.admission.databasePath,
@@ -198,7 +198,7 @@ describe("reconciliation cleanup transport native custody", () => {
             parent?.release();
           }
           expect(
-            openOStateDatabase()
+            openAurotroneStateDatabase()
               .db.prepare("SELECT count(*) AS count FROM agent_database_leases")
               .get(),
           ).toEqual({ count: 0 });
@@ -209,15 +209,15 @@ describe("reconciliation cleanup transport native custody", () => {
 });
 
 it("joins native exit when shared-state close fails after lease deletion", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "external-service", label: "reconcile-close-failure" },
     async (state) => {
-      const lease = claimOAgentDatabaseLease({
+      const lease = claimAurotroneAgentDatabaseLease({
         agentId: "main",
         path: state.path("main", "agent.sqlite"),
       });
-      closeOStateDatabaseForTest();
-      const context = captureOStateWorkerContext();
+      closeAurotroneStateDatabaseForTest();
+      const context = captureAurotroneStateWorkerContext();
       const pool = createPool(context.admission.databasePath);
       const observation = observe(context);
       try {
@@ -232,7 +232,7 @@ it("joins native exit when shared-state close fails after lease deletion", async
         observation.restore();
       }
       expect(
-        openOStateDatabase()
+        openAurotroneStateDatabase()
           .db.prepare("SELECT lease_id FROM agent_database_leases WHERE lease_id = ?")
           .get(lease),
       ).toBeUndefined();
@@ -243,14 +243,14 @@ it("joins native exit when shared-state close fails after lease deletion", async
 it.each([false, true])(
   "settles interphase state drainage with serving Gateway owner=%s",
   async (owned) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "external-service", label: "reconcile-interphase-drain" },
       async (state) => {
         const options = { agentId: "main", path: state.path("agent", "agent.sqlite") };
-        openOAgentDatabase(options);
-        closeOAgentDatabaseByPath(options.path);
-        closeOStateDatabaseForTest();
-        const context = captureOStateWorkerContext();
+        openAurotroneAgentDatabase(options);
+        closeAurotroneAgentDatabaseByPath(options.path);
+        closeAurotroneStateDatabaseForTest();
+        const context = captureAurotroneStateWorkerContext();
         const identity = context.admission.identity.key;
         const parent = owned
           ? acquireGatewayStateOwner({
@@ -282,13 +282,13 @@ it.each([false, true])(
               throw new Error("Reconciliation settled before the interphase drainage witness");
             }),
           ]);
-          await closeOStateDatabaseByPathAsync(context.admission.databasePath);
+          await closeAurotroneStateDatabaseByPathAsync(context.admission.databasePath);
           expect(readDatabasePathIdentitySync(context.admission.databasePath).key).toBe(identity);
           expect(() => context.admission.assertCurrent()).toThrow();
           releasePort.postMessage({ type: "release" }, []);
           await expect(task).resolves.toContainEqual({ type: "lease-released" });
           expect(
-            openOStateDatabase()
+            openAurotroneStateDatabase()
               .db.prepare("SELECT lease_id FROM agent_database_leases WHERE lease_id = ?")
               .get(leaseId),
           ).toBeUndefined();
@@ -297,7 +297,7 @@ it.each([false, true])(
           await task.catch(() => {});
           await pool.close();
           parent?.release();
-          releaseOAgentDatabaseLease(leaseId);
+          releaseAurotroneAgentDatabaseLease(leaseId);
         }
       },
     );

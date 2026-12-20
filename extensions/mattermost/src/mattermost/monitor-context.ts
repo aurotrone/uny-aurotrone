@@ -1,8 +1,8 @@
-import { resolveChannelStreamingPreviewToolProgress } from "o/plugin-sdk/channel-outbound";
-import type { ReplyToMode } from "o/plugin-sdk/config-contracts";
-import { countOutboundMedia } from "o/plugin-sdk/reply-payload";
-import { resolveThreadSessionKeys } from "o/plugin-sdk/routing";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { resolveChannelStreamingPreviewToolProgress } from "aurotrone/plugin-sdk/channel-outbound";
+import type { ReplyToMode } from "aurotrone/plugin-sdk/config-contracts";
+import { countOutboundMedia } from "aurotrone/plugin-sdk/reply-payload";
+import { resolveThreadSessionKeys } from "aurotrone/plugin-sdk/routing";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { ResolvedMattermostAccount } from "./accounts.js";
 import type { MattermostReplyDeliveryOutcome } from "./reply-delivery.js";
 import type { ChatType, ReplyPayload } from "./runtime-api.js";

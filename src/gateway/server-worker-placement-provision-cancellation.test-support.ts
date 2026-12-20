@@ -2,7 +2,7 @@ import { afterEach, beforeEach, vi } from "vitest";
 import { getRuntimeConfig, setRuntimeConfigSnapshot } from "../config/config.js";
 import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOAgentDatabaseByPathAsync } from "../state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../state/aurotrone-agent-db-lifecycle.js";
 import type { WorkerPlacementSessionWorkCancellation } from "./server-worker-placement-cancel.js";
 import { createGatewayWorkerPlacementRuntime } from "./server-worker-placement-startup.js";
 import { getWorkerPlacementStartupMocks } from "./server-worker-placement-startup.test-harness.js";
@@ -102,7 +102,7 @@ export function setupSessionFixture(request: WorkerSessionPlacementIdentity) {
     });
   });
   afterEach(async () => {
-    await closeOAgentDatabaseByPathAsync(
+    await closeAurotroneAgentDatabaseByPathAsync(
       `${support.testState.root}/sessions.sqlite`,
       request.agentId,
     );

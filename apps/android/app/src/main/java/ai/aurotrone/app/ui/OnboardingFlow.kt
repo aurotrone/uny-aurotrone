@@ -1,38 +1,38 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.GATEWAY_TLS_HANDSHAKE_TIMEOUT_REASON
-import ai.o.app.GatewayConnectionProblem
-import ai.o.app.GatewayNodeApprovalActionState
-import ai.o.app.GatewayNodeCapabilityApproval
-import ai.o.app.LocationMode
-import ai.o.app.MainViewModel
-import ai.o.app.NodeApp
-import ai.o.app.SensitiveFeatureConfig
-import ai.o.app.gateway.GATEWAY_TLS_FINGERPRINT_MISMATCH
-import ai.o.app.gateway.GatewayEndpoint
-import ai.o.app.gateway.isLocalCleartextGatewayHost
-import ai.o.app.gatewayConnectionStatusForDisplay
-import ai.o.app.hasPermission
-import ai.o.app.hasPhotoReadPermission
-import ai.o.app.i18n.NativeText
-import ai.o.app.i18n.nativeString
-import ai.o.app.i18n.nativeText
-import ai.o.app.i18n.resolveNativeText
-import ai.o.app.i18n.resolveNativeTextResource
-import ai.o.app.i18n.verbatimText
-import ai.o.app.locationModeAfterBackgroundSettings
-import ai.o.app.node.DeviceNotificationListenerService
-import ai.o.app.photoReadPermissionsForRequest
-import ai.o.app.ui.design.AuroDesignTheme
-import ai.o.app.ui.design.AuroIconBadge
-import ai.o.app.ui.design.AuroPanel
-import ai.o.app.ui.design.AuroPrimaryButton
-import ai.o.app.ui.design.AuroScaffold
-import ai.o.app.ui.design.AuroSecondaryButton
-import ai.o.app.ui.design.AuroTextField
-import ai.o.app.ui.design.AuroTheme
-import ai.o.app.ui.design.MascotMood
-import ai.o.app.ui.design.OMascot
+import ai.aurotrone.app.GATEWAY_TLS_HANDSHAKE_TIMEOUT_REASON
+import ai.aurotrone.app.GatewayConnectionProblem
+import ai.aurotrone.app.GatewayNodeApprovalActionState
+import ai.aurotrone.app.GatewayNodeCapabilityApproval
+import ai.aurotrone.app.LocationMode
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.NodeApp
+import ai.aurotrone.app.SensitiveFeatureConfig
+import ai.aurotrone.app.gateway.GATEWAY_TLS_FINGERPRINT_MISMATCH
+import ai.aurotrone.app.gateway.GatewayEndpoint
+import ai.aurotrone.app.gateway.isLocalCleartextGatewayHost
+import ai.aurotrone.app.gatewayConnectionStatusForDisplay
+import ai.aurotrone.app.hasPermission
+import ai.aurotrone.app.hasPhotoReadPermission
+import ai.aurotrone.app.i18n.NativeText
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.i18n.nativeText
+import ai.aurotrone.app.i18n.resolveNativeText
+import ai.aurotrone.app.i18n.resolveNativeTextResource
+import ai.aurotrone.app.i18n.verbatimText
+import ai.aurotrone.app.locationModeAfterBackgroundSettings
+import ai.aurotrone.app.node.DeviceNotificationListenerService
+import ai.aurotrone.app.photoReadPermissionsForRequest
+import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.AuroIconBadge
+import ai.aurotrone.app.ui.design.AuroPanel
+import ai.aurotrone.app.ui.design.AuroPrimaryButton
+import ai.aurotrone.app.ui.design.AuroScaffold
+import ai.aurotrone.app.ui.design.AuroSecondaryButton
+import ai.aurotrone.app.ui.design.AuroTextField
+import ai.aurotrone.app.ui.design.AuroTheme
+import ai.aurotrone.app.ui.design.MascotMood
+import ai.aurotrone.app.ui.design.AurotroneMascot
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -293,7 +293,7 @@ internal fun onboardingMascotMood(
 
 private const val NODE_APPROVAL_REFRESH_OBSERVE_TIMEOUT_MS = 750L
 private const val NODE_APPROVAL_AUTO_REFRESH_MS = 2_000L
-private const val ANDROID_SETUP_GUIDE_URL = "https://docs.o.ai/platforms/android"
+private const val ANDROID_SETUP_GUIDE_URL = "https://docs.aurotrone.ai/platforms/android"
 private val OnboardingHorizontalPadding = 24.dp
 private val OnboardingTopPadding = 12.dp
 private val OnboardingBottomPadding = 20.dp
@@ -412,7 +412,7 @@ fun OnboardingFlow(
             nodeApprovalAction.verified
         )
 
-    OSystemBarAppearance(lightAppearance = !onboardingDark)
+    AurotroneSystemBarAppearance(lightAppearance = !onboardingDark)
 
     var cameraPermissionGranted by rememberSaveable {
       mutableStateOf(context.hasPermission(Manifest.permission.CAMERA))
@@ -1065,7 +1065,7 @@ private fun WelcomeLogo(
     border = BorderStroke(1.dp, AuroTheme.colors.border),
   ) {
     Box(modifier = Modifier.fillMaxSize().padding(12.dp), contentAlignment = Alignment.Center) {
-      OMascot(
+      AurotroneMascot(
         contentDescription = if (announceLogo) nativeString("Aurotrone logo") else null,
         modifier = Modifier.fillMaxSize(),
         mood = mood,
@@ -1221,7 +1221,7 @@ private fun GatewayPrerequisites(onOpenSetupGuide: () -> Unit) {
     )
     GatewayPrerequisiteRow(
       title = nativeString("Access to the Gateway device"),
-      body = nativeString("Have a terminal open on the device running O."),
+      body = nativeString("Have a terminal open on the device running Aurotrone."),
     )
     GatewayPrerequisiteRow(
       title = nativeString("Phone can reach the Gateway"),
@@ -2596,7 +2596,7 @@ internal enum class GatewayRecoveryUiState(
   ),
   Pairing(
     title = nativeText("Pairing Gateway"),
-    message = nativeText("Approval is in progress.\nO will reconnect automatically."),
+    message = nativeText("Approval is in progress.\nAurotrone will reconnect automatically."),
   ),
   Finishing(
     title = nativeText("Connecting Gateway"),

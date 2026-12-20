@@ -3,9 +3,9 @@ import {
   expectPendingUntilAbort,
   startAccountAndTrackLifecycle,
   waitForStartedMocks,
-} from "o/plugin-sdk/channel-test-helpers";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { waitForAbortSignal } from "o/plugin-sdk/runtime-env";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { waitForAbortSignal } from "aurotrone/plugin-sdk/runtime-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ResolvedZaloAccount } from "./accounts.js";
 

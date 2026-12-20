@@ -1,5 +1,5 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { SpawnResult } from "o/plugin-sdk/process-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { SpawnResult } from "aurotrone/plugin-sdk/process-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const { warnMock, runCommand, randomUUIDMock } = vi.hoisted(() => ({
@@ -12,18 +12,18 @@ vi.mock("node:crypto", async (importOriginal) => ({
   ...(await importOriginal<typeof import("node:crypto")>()),
   randomUUID: randomUUIDMock,
 }));
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/process-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
   runCommandWithTimeout: runCommand,
 }));
 
-vi.mock("o/plugin-sdk/runtime-env", () => ({
+vi.mock("aurotrone/plugin-sdk/runtime-env", () => ({
   createSubsystemLogger: () => ({ warn: warnMock }),
 }));
 
 import { withIMessageRemoteFile } from "./remote-file.js";
 
-const remoteDir = "/tmp/o-imessage-0123456789abcdef0123456789abcdef";
+const remoteDir = "/tmp/aurotrone-imessage-0123456789abcdef0123456789abcdef";
 const use = vi.fn(async () => "sent");
 function stage(options: Partial<Parameters<typeof withIMessageRemoteFile<string>>[0]> = {}) {
   return withIMessageRemoteFile({

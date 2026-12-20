@@ -1,9 +1,9 @@
 import type { SessionGitHubPublicationResult } from "../../packages/gateway-protocol/src/schema/session-github-publication.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import type { RepositoryGitHubPublicationRow } from "../state/github-publication-read.types.js";
 import { readGitHubPublicationInWorker } from "../state/github-publication-worker.js";
-import { OStateLeaseAcquisitionError } from "../state/o-state-lease-error.js";
+import { AurotroneStateLeaseAcquisitionError } from "../state/aurotrone-state-lease-error.js";
 import { GitHubPublicationRequesterUnavailableError } from "./github-publication-failure.js";
 import { admitGitHubPublicationRequester } from "./github-publication-requester.js";
 import {
@@ -28,7 +28,7 @@ import { SessionWorkspaceReservationBusyError } from "./worker-environments/plac
 
 export function createRepositoryGitHubPublicationRecovery(params: {
   placements: WorkerSessionPlacementStore;
-  getCommittedRuntimeConfig: () => OConfig;
+  getCommittedRuntimeConfig: () => AurotroneConfig;
   disk?: RepositoryDiskPublicationSource;
   beginSharedRequest: (requestId: string) => Disposable | undefined;
   assertCurrent: () => void;
@@ -219,7 +219,7 @@ export function createRepositoryGitHubPublicationRecovery(params: {
 function isWorkspaceReservationBusy(error: unknown): boolean {
   return (
     error instanceof SessionWorkspaceReservationBusyError ||
-    (error instanceof OStateLeaseAcquisitionError && error.outcome.kind === "held")
+    (error instanceof AurotroneStateLeaseAcquisitionError && error.outcome.kind === "held")
   );
 }
 

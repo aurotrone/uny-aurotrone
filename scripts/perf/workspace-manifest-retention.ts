@@ -251,7 +251,7 @@ if (mode === "prepare" || mode === "hash-prepare") {
     return { heapUsed, arrayBuffers, external, rss };
   };
   const runtime = () =>
-    readGlobalSingleton(Symbol.for("o.gitOperations")) as {
+    readGlobalSingleton(Symbol.for("aurotrone.gitOperations")) as {
       pending: Set<Promise<unknown>>;
       workspace: { getSnapshot(): unknown };
     };

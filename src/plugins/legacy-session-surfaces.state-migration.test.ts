@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { autoMigrateLegacyState } from "../infra/state-migrations.doctor.js";
 import { closeDefaultRetainedNativeWorkerSource } from "../infra/worker-native-lifecycle.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { refreshPersistedInstalledPluginIndex } from "./installed-plugin-index-store-write.js";
 import { prepareLegacySessionSurfaces } from "./legacy-session-surfaces.js";
 import { clearPluginRegistryLoadCache } from "./loader.js";
@@ -21,7 +21,7 @@ afterEach(async () => {
   vi.unstubAllEnvs();
   clearPluginRegistryLoadCache();
   clearPluginMetadataLifecycleCaches();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   cleanupTrackedTempDirs(tempDirs);
 });
 
@@ -37,7 +37,7 @@ function createManagedEnv(rootDir: string, stateDir: string, bundledDir: string)
 }
 
 async function migrateSessionFixture(
-  config: OConfig,
+  config: AurotroneConfig,
   env: ReturnType<typeof createManagedEnv>,
   entries: Record<string, { sessionId: string; updatedAt: number }>,
 ) {
@@ -96,7 +96,7 @@ function writeSessionSurfacePlugin(params: {
     "utf8",
   );
   fs.writeFileSync(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: params.pluginId,
       channels: [params.channelId],
@@ -137,7 +137,7 @@ export const legacySessionSurface = {
   );
   fs.writeFileSync(
     path.join(pluginDir, "dist", "setup-entry.js"),
-    `import { defineBundledChannelSetupEntry } from "o/plugin-sdk/channel-entry-contract";
+    `import { defineBundledChannelSetupEntry } from "aurotrone/plugin-sdk/channel-entry-contract";
 export default defineBundledChannelSetupEntry({
   importMetaUrl: import.meta.url,
   features: { legacySessionSurfaces: true },
@@ -164,7 +164,7 @@ export function hasAuth() { return false; }
 
 describe("installed channel legacy session surfaces", () => {
   it("loads an eligible bundled migration owner without probing its authentication", async () => {
-    const rootDir = makeTrackedTempDir("o-session-surface-bundled", tempDirs);
+    const rootDir = makeTrackedTempDir("aurotrone-session-surface-bundled", tempDirs);
     const stateDir = path.join(rootDir, "state");
     fs.mkdirSync(stateDir);
     const bundledDir = path.join(rootDir, "bundled");
@@ -203,7 +203,7 @@ describe("installed channel legacy session surfaces", () => {
   });
 
   it("loads only the selected setup sidecar and canonicalizes its legacy group key", async () => {
-    const rootDir = makeTrackedTempDir("o-session-surface", tempDirs);
+    const rootDir = makeTrackedTempDir("aurotrone-session-surface", tempDirs);
     const stateDir = path.join(rootDir, "state");
     const bundledDir = path.join(rootDir, "bundled-disabled");
     fs.mkdirSync(bundledDir, { recursive: true });
@@ -225,7 +225,7 @@ describe("installed channel legacy session surfaces", () => {
       }),
     );
     fs.writeFileSync(
-      path.join(unrelatedDir, "o.plugin.json"),
+      path.join(unrelatedDir, "aurotrone.plugin.json"),
       JSON.stringify({
         id: "unrelated-channel",
         channels: ["unrelated-channel"],
@@ -267,7 +267,7 @@ export function hasAuth() { return false; }
           "blocked-session-owner": { enabled: false },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     await refreshPersistedInstalledPluginIndex({
       stateDir,
@@ -326,7 +326,7 @@ export function hasAuth() { return false; }
   });
 
   it("loads an explicitly enabled owner without a channel presence signal", async () => {
-    const rootDir = makeTrackedTempDir("o-session-surface-enabled-only", tempDirs);
+    const rootDir = makeTrackedTempDir("aurotrone-session-surface-enabled-only", tempDirs);
     const stateDir = path.join(rootDir, "state");
     const bundledDir = path.join(rootDir, "bundled-disabled");
     fs.mkdirSync(bundledDir, { recursive: true });
@@ -342,7 +342,7 @@ export function hasAuth() { return false; }
         allow: ["enabled-only-session-owner"],
         entries: { "enabled-only-session-owner": { enabled: true } },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     await refreshPersistedInstalledPluginIndex({
       stateDir,
       env,
@@ -372,7 +372,7 @@ export function hasAuth() { return false; }
   });
 
   it("defers reinterpretation when a selected owner's sidecar has no canonicalizer", async () => {
-    const rootDir = makeTrackedTempDir("o-session-surface-failure", tempDirs);
+    const rootDir = makeTrackedTempDir("aurotrone-session-surface-failure", tempDirs);
     const stateDir = path.join(rootDir, "state");
     const bundledDir = path.join(rootDir, "bundled-disabled");
     fs.mkdirSync(bundledDir, { recursive: true });
@@ -399,7 +399,7 @@ export const legacySessionSurface = {
         allow: ["broken-session-owner"],
         entries: { "broken-session-owner": { enabled: true } },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     await refreshPersistedInstalledPluginIndex({
       stateDir,
       env,

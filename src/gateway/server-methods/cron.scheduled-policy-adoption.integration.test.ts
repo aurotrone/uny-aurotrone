@@ -30,7 +30,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/config.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { admitScheduledOccurrence } from "../../cron/execution-context-admission.js";
 import { resolveScheduledRequester } from "../../cron/execution-context.js";
 import type { CronScheduledToolCallerOrigin } from "../../cron/scheduled-tool-policy.js";
@@ -65,14 +65,14 @@ import type { GatewayClient } from "./types.js";
 // The real tool construction, policy checks and script still run inside it.
 await Promise.all([
   import("../../agents/core-coding-tools.js"),
-  import("../../agents/o-tools.js"),
+  import("../../agents/aurotrone-tools.js"),
   import("../../agents/code-mode-node.js"),
 ]);
 
 const sessionKey = "agent:main:discord:group:policy-adoption";
 const sessionId = "scheduled-policy-session";
 const accountId = "work";
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   agents: { entries: { main: { model: "openai/gpt-4.1" } } },
   commands: { ownerAllowFrom: ["discord:owner-1", "telegram:owner-1", "slack:owner-1"] },
 };
@@ -82,7 +82,7 @@ let stateDir: string | undefined;
 let cron: CronService | undefined;
 
 beforeEach(() => {
-  stateDir = tempDirs.make("o-scheduled-policy-adoption-");
+  stateDir = tempDirs.make("aurotrone-scheduled-policy-adoption-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   setRuntimeConfigSnapshot(cfg);
   replaceSessionEntrySync(
@@ -437,7 +437,7 @@ it.each(["telegram", "discord", "slack"] as const)(
       setRuntimeConfigSnapshot(cfg);
     }
 
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...cfg,
       agents: { ...cfg.agents, defaults: { workspace: stateDir, skipBootstrap: true } },
       channels: { [channel]: { accounts: { [accountId]: { botToken: "synthetic-token" } } } },

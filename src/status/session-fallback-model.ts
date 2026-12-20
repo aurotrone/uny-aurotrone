@@ -6,7 +6,7 @@ import {
   SessionTranscriptStorageUnavailableError,
 } from "../config/sessions/session-transcript-projection-error.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readSessionTranscriptTerminalModelFromTail } from "../sessions/transcript-terminal-model.js";
 import { resolveActiveFallbackState } from "./fallback-notice-state.js";
 
@@ -20,7 +20,7 @@ type SessionFallbackParams = SessionFallbackSource & {
   selectedProvider: string;
   selectedModel: string;
   parseSelectedProvider?: boolean;
-  config?: OConfig;
+  config?: AurotroneConfig;
 };
 
 function resolveCompletedFallbackEntry(params: SessionFallbackParams) {

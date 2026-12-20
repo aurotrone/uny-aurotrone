@@ -90,7 +90,7 @@ GSTREAMER_TOOL_NAMES = (
     "gst-launch-1.0",
 )
 
-BUNDLED_RUNTIME_PATH = Path("usr/lib/O/desktop-runtime")
+BUNDLED_RUNTIME_PATH = Path("usr/lib/Aurotrone/desktop-runtime")
 LINUX_RUNTIME_PREFIX = b"AUROTRONE-BUN-RUNTIME-V1\n"
 
 
@@ -233,7 +233,7 @@ def collect_bundled_runtime_report(root, readelf, architecture):
     entries = []
     non_target_resources = []
     executable_is_elf = False
-    with tempfile.TemporaryDirectory(prefix="o-runtime-abi-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="aurotrone-runtime-abi-") as temporary:
         decoded = Path(temporary) / "resource"
         for relative, expected in sorted(files.items()):
             if (not isinstance(relative, str) or not relative
@@ -436,7 +436,7 @@ def isolated_environment(root):
 
 
 def run_atspi_first_run(output, apprun, env):
-    with tempfile.TemporaryDirectory(prefix="o-ui-") as socket_dir:
+    with tempfile.TemporaryDirectory(prefix="aurotrone-ui-") as socket_dir:
         code, _ = write_command(
             output,
             "atspi-first-run.txt",
@@ -543,9 +543,9 @@ def container_shell_probe(image, appdir, output):
             "--entrypoint",
             f"/bin/{shell}",
             "--env",
-            "LD_LIBRARY_PATH=/o-libs",
+            "LD_LIBRARY_PATH=/aurotrone-libs",
             "--volume",
-            f"{appdir / 'usr/lib'}:/o-libs:ro",
+            f"{appdir / 'usr/lib'}:/aurotrone-libs:ro",
             image,
             "-lc",
             f"printf '{shell}-ok\\n'",
@@ -766,7 +766,7 @@ def main():
     ):
         write_command(output, name, command)
 
-    with tempfile.TemporaryDirectory(prefix="o-packaged-smoke-") as directory:
+    with tempfile.TemporaryDirectory(prefix="aurotrone-packaged-smoke-") as directory:
         root = Path(directory)
         env = isolated_environment(root / "home")
         fuse = launch_probe(
@@ -793,7 +793,7 @@ def main():
             raise RuntimeError(f"AppImage extraction exited with {extract.returncode}")
         appdir = root / "squashfs-root"
         apprun = appdir / "AppRun"
-        binary = appdir / "usr/bin/o-desktop"
+        binary = appdir / "usr/bin/aurotrone-desktop"
         for required in (apprun, binary):
             if not required.is_file():
                 raise RuntimeError(f"Missing packaged runtime file: {required.relative_to(appdir)}")

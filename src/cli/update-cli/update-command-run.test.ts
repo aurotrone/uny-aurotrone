@@ -12,7 +12,7 @@ import { cronOwnerHardeningEntrypoints } from "../../cron/owner-hardening-runtim
 import { collectNestedErrorCandidates } from "../../infra/error-graph-internal.js";
 import { GatewayStateOwnerContentionError } from "../../infra/gateway-state-owner.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import { triageTestRuntimeEntrypoints } from "../../infra/triage-runtime.test-support.js";
 import { UPDATE_RUN_ID_ENV } from "../../infra/update-control-plane-sentinel.js";
 import * as dataAtRisk from "../../infra/update-data-at-risk.js";
@@ -39,7 +39,7 @@ import {
 } from "../../process/exec-result.js";
 import { defaultRuntime, ExitError } from "../../runtime.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { createUpdateProgress } from "./progress.js";
 import { confirmUpdateDowngrade } from "./shared.js";
@@ -311,7 +311,7 @@ function pendingRecovery() {
     { runId: run.runId, from, to: { ...from, version: "2.0.0" } },
     { env },
   );
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   const snapshot = () => snapshotUpdateFixtureTree(root);
   return { root, run, record, snapshot };
 }
@@ -321,7 +321,7 @@ it.each(["displaced", "replacement", "both", "unreadable"] as const)(
   async (familyState) => {
     const { root, run, snapshot } = pendingRecovery();
     vi.stubEnv(UPDATE_RUN_ID_ENV, run.runId);
-    const file = path.join(root, "state", "o.sqlite");
+    const file = path.join(root, "state", "aurotrone.sqlite");
     const family = path.join(path.dirname(file), `.aurotrone-restore-${randomUUID()}-0`);
     fs.mkdirSync(family);
     fs.renameSync(file, path.join(family, "displaced"));
@@ -336,7 +336,7 @@ it.each(["displaced", "replacement", "both", "unreadable"] as const)(
     const refusal = admitUpdateCommandRun({ env: process.env, opts: {}, root });
     await expect(refusal).rejects.toThrow(`Interrupted shared-database publication left ${family}`);
     await expect(refusal).rejects.toThrow(
-      "https://docs.o.ai/cli/update/repair-and-recovery#interrupted-state-restore",
+      "https://docs.aurotrone.ai/cli/update/repair-and-recovery#interrupted-state-restore",
     );
     expect(fs.existsSync(file)).toBe(false);
     expect(snapshot()).toEqual(before);
@@ -420,7 +420,7 @@ it.skipIf(process.platform === "win32").each([
       import { registerSignalExitGate } from ${JSON.stringify(resolveRuntimeWorkerUrl(updateExecutorNativeEntrypoints.signalExitBarrier).href)};
       import { createUpdateRun, finishUpdateRun, getUpdateRun, recordUpdateRunPhase } from ${JSON.stringify(resolveRuntimeWorkerUrl(triageTestRuntimeEntrypoints.updateRunLedger).href)};
       import { createRetainedUpdateRecovery } from ${JSON.stringify(resolveRuntimeWorkerUrl(updateExecutorNativeEntrypoints.retainedRecovery).href)};
-      import { closeOStateDatabaseForTest } from ${JSON.stringify(resolveRuntimeWorkerUrl(cronOwnerHardeningEntrypoints.stateDatabase).href)};
+      import { closeAurotroneStateDatabaseForTest } from ${JSON.stringify(resolveRuntimeWorkerUrl(cronOwnerHardeningEntrypoints.stateDatabase).href)};
       import { admitUpdateCommandRun, withUpdatePreviewSignals } from ${JSON.stringify(resolveRuntimeWorkerUrl(updateExecutorNativeEntrypoints.commandRun).href)};
       import { resolveUpdateCommandTarget } from ${JSON.stringify(resolveRuntimeWorkerUrl(updateExecutorNativeEntrypoints.commandTarget).href)};
       import { resolveCommandProcessSignal } from ${JSON.stringify(resolveRuntimeWorkerUrl(updateExecutorNativeEntrypoints.processSpawn).href)};
@@ -456,11 +456,11 @@ it.skipIf(process.platform === "win32").each([
         if (mode === 'completed') finishUpdateRun(run.runId, { status: 'skipped', reason: 'dry-run' });
         const expected = run ? getUpdateRun(run.runId) : undefined;
         if (mode === 'missing') {
-          closeOStateDatabaseForTest();
+          closeAurotroneStateDatabaseForTest();
           const base = ${JSON.stringify(path.join(root, "state"))};
           const family = base + '/.aurotrone-restore-00000000-0000-4000-8000-000000000001-0';
           fs.mkdirSync(family);
-          fs.renameSync(base + '/o.sqlite', family + '/displaced');
+          fs.renameSync(base + '/aurotrone.sqlite', family + '/displaced');
         }
         process.send({ runId: run?.runId, expected, sibling });
         process.channel.ref();
@@ -484,7 +484,7 @@ it.skipIf(process.platform === "win32").each([
         }));
       }
       fs.writeFileSync(${JSON.stringify(path.join(root, "signal-owner-unwound"))}, "settled");
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       process.disconnect();
     `,
     );
@@ -582,7 +582,7 @@ it.skipIf(process.platform === "win32").each([
       expect(getUpdateRun(message.sibling.runId, options)).toEqual(message.sibling);
       if (mode === "missing") {
         for (const suffix of ["", "-wal", "-shm"]) {
-          expect(fs.existsSync(path.join(root, "state", `o.sqlite${suffix}`))).toBe(false);
+          expect(fs.existsSync(path.join(root, "state", `aurotrone.sqlite${suffix}`))).toBe(false);
         }
       }
     } finally {
@@ -687,7 +687,7 @@ async function withProgressRun(
   const env = { AUROTRONE_STATE_DIR: path.join(root, "profile") };
   const control = path.join(root, "control");
   fs.mkdirSync(control);
-  vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(control);
+  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
   const run = { runId: createUpdateRun({ trigger: "cli" }, { env }).runId, env };
   const guards = createUpdateCommandExecutionGuards({ run }, root);
   try {
@@ -837,7 +837,7 @@ it.each([
       const nonzero = outcome === "nonzero-with-results" || outcome === "nonzero-without-results";
       const status = outcome === "command-cleanup" || nonzero ? "failed" : outcome;
       const commandStderr = "fixture candidate checkout refused";
-      const cause = new GatewayStateOwnerContentionError("/synthetic/o.sqlite");
+      const cause = new GatewayStateOwnerContentionError("/synthetic/aurotrone.sqlite");
       const commandFailure = new CommandProcessCleanupError({
         cause: new Error("command tree still alive"),
       });

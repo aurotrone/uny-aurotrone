@@ -1,5 +1,5 @@
-import type { ChannelDoctorLegacyConfigRule } from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { ChannelDoctorLegacyConfigRule } from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   ELEVENLABS_TALK_PROVIDER_ID,
   hasLegacyTalkFields,
@@ -19,8 +19,8 @@ export const legacyConfigRules: ChannelDoctorLegacyConfigRule[] = [
 
 export const ELEVENLABS_TALK_LEGACY_CONFIG_RULES = legacyConfigRules;
 
-export function normalizeCompatibilityConfig({ cfg }: { cfg: OConfig }): {
-  config: OConfig;
+export function normalizeCompatibilityConfig({ cfg }: { cfg: AurotroneConfig }): {
+  config: AurotroneConfig;
   changes: string[];
 } {
   return migrateElevenLabsLegacyTalkConfig(cfg);

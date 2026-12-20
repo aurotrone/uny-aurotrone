@@ -19,11 +19,11 @@ import {
   requestSqliteWorkerOperationAdmission,
 } from "../../../infra/sqlite-worker-operation-admission.js";
 import { getSqliteWorkerStateContext } from "../../../infra/sqlite-worker-state-context.js";
-import type { DB } from "../../../state/o-state-db.generated.js";
+import type { DB } from "../../../state/aurotrone-state-db.generated.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "../../../state/o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "../../../state/aurotrone-state-db.js";
 import type {
   WorkerOperationHandlers,
   WorkerWriteOperationContext,
@@ -53,12 +53,12 @@ const query = (db: EngineConnection) => getNodeSqliteKysely<Pick<DB, "subagent_r
 
 function commitCompletionWrite<T extends object>(
   input: { writeId: string },
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   operationLabel: string,
   mutate: () => T,
 ): T & { writeId: string } {
   const { writeId } = input;
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     () => {
       requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: writeId });
       const receipt = { writeId, ...mutate() };
@@ -78,7 +78,7 @@ function admitSubagentCompletionInWorker(
     expected: SubagentRunRecord;
     subagent: SubagentRunRecord;
   },
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
 ): {
   writeId: string;
   claimed: boolean;
@@ -189,7 +189,7 @@ function mutateSubagentCompletionInWorker(
     writeId: string;
     mutation: SubagentCompletionMutation;
   },
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
 ): SubagentCompletionMutationResult & { writeId: string } {
   return commitCompletionWrite(input, database, "subagent completion " + input.mutation.kind, () =>
     mutateSubagentCompletionInDatabase(database, input.mutation),

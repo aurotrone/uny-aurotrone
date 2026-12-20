@@ -3,8 +3,8 @@ import { upsertCronJobRow } from "../../cron/store/row-codec.js";
 import { makeCronStreamSandboxTarget } from "../../cron/stream-sandbox.test-support.js";
 import { cronStreamScheduleKey } from "../../cron/stream-schedule.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
-import type { DB } from "../../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import type { createSandboxPersistentExecStore } from "./persistent-exec-store.js";
 import type {
   SandboxPersistentExecMutationResult,
@@ -85,7 +85,7 @@ export function setProcessOwner(
   record: SandboxPersistentExecRecord,
   owner: SandboxPersistentExecRecord["owner"],
 ) {
-  runOStateWriteTransaction(({ db }) => {
+  runAurotroneStateWriteTransaction(({ db }) => {
     executeSqliteQuerySync(
       db,
       getNodeSqliteKysely<DB>(db)
@@ -109,7 +109,7 @@ export function createStreamSource(storeKey: string) {
     scheduleKey: cronStreamScheduleKey(job.schedule, job.streamSandbox),
   };
   const persist = () =>
-    runOStateWriteTransaction(({ db }) => {
+    runAurotroneStateWriteTransaction(({ db }) => {
       upsertCronJobRow(db, source.storeKey, job, 0);
     });
   persist();

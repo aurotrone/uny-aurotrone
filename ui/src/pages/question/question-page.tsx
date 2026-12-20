@@ -391,7 +391,7 @@ function QuestionPageContent(
 }
 
 export const QuestionPage = defineSolidBridge<QuestionPageProps>(
-  "o-question-page",
+  "aurotrone-question-page",
   (props, host) => QuestionPageContent(props, host),
   {
     properties: { questionId: { default: "", attribute: "question-id" } },
@@ -401,6 +401,6 @@ export const QuestionPage = defineSolidBridge<QuestionPageProps>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-question-page": SolidBridgeElement<QuestionPageProps>;
+    "aurotrone-question-page": SolidBridgeElement<QuestionPageProps>;
   }
 }

@@ -125,8 +125,8 @@ export async function prepareDoctorHealthFlow(
   const stateDirExistedAtStart = stateDirectoryExistsAtDoctorStart();
   showIntro("Aurotrone doctor");
   const root = await readDoctorStartup("package root", async (signal) => {
-    const { resolveOPackageRoot } = await import("../infra/o-root.js");
-    return resolveOPackageRoot({
+    const { resolveAurotronePackageRoot } = await import("../infra/aurotrone-root.js");
+    return resolveAurotronePackageRoot({
       moduleUrl: import.meta.url,
       argv1: process.argv[1],
       cwd: process.cwd(),
@@ -308,9 +308,9 @@ export async function prepareDoctorStateSchema(
 export async function checkDoctorStateDatabaseRepairPending(
   integrityCheck: "quick" | "full" | undefined,
 ): Promise<DoctorMaintenancePending> {
-  const { checkOStateDatabaseRepairPending } =
-    await import("../state/o-state-db-repair-pending.js");
-  return checkOStateDatabaseRepairPending({ env: process.env, integrityCheck });
+  const { checkAurotroneStateDatabaseRepairPending } =
+    await import("../state/aurotrone-state-db-repair-pending.js");
+  return checkAurotroneStateDatabaseRepairPending({ env: process.env, integrityCheck });
 }
 
 export async function repairDoctorStateDatabase(
@@ -318,13 +318,13 @@ export async function repairDoctorStateDatabase(
   integrityCheck: "quick" | "full" | undefined,
 ) {
   const {
-    repairOStateDatabaseIndexesForDoctor,
-    repairOStateDatabaseReadabilityForDoctor,
-  } = await import("../state/o-state-db.js");
+    repairAurotroneStateDatabaseIndexesForDoctor,
+    repairAurotroneStateDatabaseReadabilityForDoctor,
+  } = await import("../state/aurotrone-state-db.js");
   let repairedState = false;
   for (const repair of [
-    repairOStateDatabaseIndexesForDoctor,
-    repairOStateDatabaseReadabilityForDoctor,
+    repairAurotroneStateDatabaseIndexesForDoctor,
+    repairAurotroneStateDatabaseReadabilityForDoctor,
   ]) {
     const result = await repair({ env: process.env, integrityCheck });
     repairedState ||= result.changes.length > 0;
@@ -343,13 +343,13 @@ export async function checkDoctorRuntimeChecksPending(
   root: string | null,
   prompter: Pick<DoctorPrompter, "repairMode">,
 ): Promise<DoctorMaintenancePending> {
-  const [{ getODatabaseMaintenanceScope }, { hasUpdateDoctorMigrationCapture }] =
+  const [{ getAurotroneDatabaseMaintenanceScope }, { hasUpdateDoctorMigrationCapture }] =
     await Promise.all([
-      import("../state/o-state-maintenance-context.js"),
+      import("../state/aurotrone-state-maintenance-context.js"),
       import("../infra/update-doctor-migration-context.js"),
     ]);
   if (
-    getODatabaseMaintenanceScope()?.ownsSchemaMaintenance &&
+    getAurotroneDatabaseMaintenanceScope()?.ownsSchemaMaintenance &&
     hasUpdateDoctorMigrationCapture()
   ) {
     return "undecidable";
@@ -383,16 +383,16 @@ export async function prepareDoctorRuntimeChecks(
 ) {
   const measure: DoctorProgressMeasure = (label, run) =>
     withDoctorProgress(formatDoctorProgressPhase(label), run, options.json !== true);
-  const { getODatabaseMaintenanceScope } =
-    await import("../state/o-state-maintenance-context.js");
-  const maintenance = getODatabaseMaintenanceScope();
+  const { getAurotroneDatabaseMaintenanceScope } =
+    await import("../state/aurotrone-state-maintenance-context.js");
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   if (maintenance?.ownsSchemaMaintenance) {
     const { hasUpdateDoctorMigrationCapture } =
       await import("../infra/update-doctor-migration-context.js");
-    const { resolveOStateSqlitePath } = await import("../state/o-state-db.paths.js");
-    if (hasUpdateDoctorMigrationCapture() && fs.existsSync(resolveOStateSqlitePath())) {
-      const { openOStateDatabaseForDoctor } = await import("../state/o-state-db.js");
-      await openOStateDatabaseForDoctor();
+    const { resolveAurotroneStateSqlitePath } = await import("../state/aurotrone-state-db.paths.js");
+    if (hasUpdateDoctorMigrationCapture() && fs.existsSync(resolveAurotroneStateSqlitePath())) {
+      const { openAurotroneStateDatabaseForDoctor } = await import("../state/aurotrone-state-db.js");
+      await openAurotroneStateDatabaseForDoctor();
       maintenance.assertAdmission();
     }
   }
@@ -406,9 +406,9 @@ export async function prepareDoctorRuntimeChecks(
   const schemas = deletionJournal.schemas;
   const { checkDoctorSqliteNoCowPending, inspectDoctorSqliteNoCow } =
     await import("../commands/doctor-sqlite-nocow.js");
-  const { resolveOStateSqlitePath } = await import("../state/o-state-db.paths.js");
+  const { resolveAurotroneStateSqlitePath } = await import("../state/aurotrone-state-db.paths.js");
   const nocow = inspectDoctorSqliteNoCow([
-    resolveOStateSqlitePath(),
+    resolveAurotroneStateSqlitePath(),
     ...(schemas.agentDatabaseMigrationDiscovery?.discovery.targets.map((target) => target.path) ??
       []),
   ]);
@@ -436,7 +436,7 @@ export async function prepareDoctorRuntimeChecks(
       }
       for (const { file, error } of failed) {
         runtime.log(
-          `The aurotrone launcher ${file} still points at a removed update stage and could not be repaired (${formatErrorMessage(error)}). Recreate it with \`pnpm add -g --allow-build=aurotrone o@<installed-version>\` as the account that owns the pnpm install.`,
+          `The aurotrone launcher ${file} still points at a removed update stage and could not be repaired (${formatErrorMessage(error)}). Recreate it with \`pnpm add -g --allow-build=aurotrone aurotrone@<installed-version>\` as the account that owns the pnpm install.`,
         );
       }
       if (repaired.length > 0 && isTruthyEnvValue(process.env.AUROTRONE_UPDATE_IN_PROGRESS)) {

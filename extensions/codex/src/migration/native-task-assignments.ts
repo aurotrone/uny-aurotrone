@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { extractErrorCode } from "o/plugin-sdk/error-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { PluginDoctorStateMigration } from "o/plugin-sdk/runtime-doctor-migrations";
+import { extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { PluginDoctorStateMigration } from "aurotrone/plugin-sdk/runtime-doctor-migrations";
 import { z } from "zod";
 import { readCodexNativeSubagentRunId } from "../app-server/native-subagent-assignment.js";
 import {
@@ -31,7 +31,7 @@ const loadSqliteRuntime = createLazyRuntimeModule(async () => {
     openNodeSqliteDatabase,
     resolveExistingSqliteFileUri,
     runSqliteImmediateTransactionSync,
-  } = await import("o/plugin-sdk/sqlite-runtime");
+  } = await import("aurotrone/plugin-sdk/sqlite-runtime");
   return {
     withSqliteReadOnlyInspection,
     executeSqliteQuerySync,
@@ -44,7 +44,7 @@ const loadSqliteRuntime = createLazyRuntimeModule(async () => {
 
 type Params = Parameters<PluginDoctorStateMigration["migrateLegacyState"]>[0];
 type AssignmentSessionStore = Pick<
-  typeof import("o/plugin-sdk/session-store-runtime"),
+  typeof import("aurotrone/plugin-sdk/session-store-runtime"),
   "getSessionEntry" | "resolveStorePath"
 >;
 type LegacyTask = {
@@ -101,7 +101,7 @@ function isTerminal(task: LegacyTask) {
 }
 
 function databasePath(params: Pick<Params, "stateDir">) {
-  return path.join(params.stateDir, "state", "o.sqlite");
+  return path.join(params.stateDir, "state", "aurotrone.sqlite");
 }
 
 const missingOwnerMessage =
@@ -138,7 +138,7 @@ async function inspect(params: Params) {
   const { bindingStoreKey, readStoredCodexAppServerBinding } = await loadSessionBindingRecord();
   const { withSqliteReadOnlyInspection } = await loadSqliteRuntime();
   const { executeSqliteQuerySync, getNodeSqliteKysely, tableExists } =
-    await import("o/plugin-sdk/sqlite-worker-runtime");
+    await import("aurotrone/plugin-sdk/sqlite-worker-runtime");
   return await withSqliteReadOnlyInspection(source, (db) => {
     if (!tableExists(db, "task_runs") || !tableExists(db, "plugin_state_entries")) {
       return [];
@@ -380,7 +380,7 @@ export const codexNativeTaskAssignmentMigration = {
     }
     const { bindingStoreKey, readStoredCodexAppServerBinding } = await loadSessionBindingRecord();
     const { getSessionEntry, resolveStorePath } =
-      await import("o/plugin-sdk/session-store-runtime");
+      await import("aurotrone/plugin-sdk/session-store-runtime");
     const sessionStore: AssignmentSessionStore = { getSessionEntry, resolveStorePath };
     let imported = 0;
     let settled = 0;

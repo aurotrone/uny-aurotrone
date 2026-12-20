@@ -28,7 +28,7 @@ export default defineConfig({
     setupFiles: [
       ...new Set([
         ...(sharedVitestConfig.test.setupFiles ?? []),
-        resolveRepoRootPath("test/setup-o-runtime.ts"),
+        resolveRepoRootPath("test/setup-aurotrone-runtime.ts"),
       ]),
     ],
     isolate: true,

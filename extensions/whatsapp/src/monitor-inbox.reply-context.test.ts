@@ -1,6 +1,6 @@
 import fsSync from "node:fs";
 import path from "node:path";
-import { resolveToolsBySender } from "o/plugin-sdk/channel-policy";
+import { resolveToolsBySender } from "aurotrone/plugin-sdk/channel-policy";
 import { describe, expect, it, vi } from "vitest";
 import { getIdentityAliasIds, getPrimaryIdentityId, getSenderIdentity } from "./identity.js";
 import {

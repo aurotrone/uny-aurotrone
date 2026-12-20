@@ -1,6 +1,6 @@
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { readCronStoreSelectionForDoctor } from "./doctor/cron/default-store-selection.js";
 import { hasLegacyCronStoreRepairWork } from "./doctor/cron/legacy-repair-plan.js";
 import {
@@ -19,7 +19,7 @@ export type DoctorStartupMigration = {
 };
 
 export async function planDoctorStartupMigrations(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
 }): Promise<readonly DoctorStartupMigration[]> {
   const { cfg, env } = params;
@@ -34,7 +34,7 @@ export async function planDoctorStartupMigrations(params: {
       }),
     }));
   }
-  const databasePath = resolveOStateSqlitePath(env);
+  const databasePath = resolveAurotroneStateSqlitePath(env);
   const selection = await readCronStoreSelectionForDoctor(cfg, env);
   const storePath = selection.status === "ready" ? selection.storePath : undefined;
   const payloadWarning = selection.status !== "ready" ? selection.message : undefined;

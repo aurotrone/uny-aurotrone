@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type { Browser, BrowserContext, Page } from "playwright-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeTargetBrowser as makeBrowser } from "./pw-session.browser.test-support.js";

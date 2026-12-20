@@ -1,10 +1,10 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.chat.ChatSessionEntry
-import ai.o.app.chat.ChatTranscriptAnchorState
-import ai.o.app.i18n.nativeString
-import ai.o.app.i18n.nativeStringResource
-import ai.o.app.ui.design.AuroTheme
+import ai.aurotrone.app.chat.ChatSessionEntry
+import ai.aurotrone.app.chat.ChatTranscriptAnchorState
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.i18n.nativeStringResource
+import ai.aurotrone.app.ui.design.AuroTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row

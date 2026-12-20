@@ -71,7 +71,7 @@ it("checks companion authority and rolls back capacity eviction with its depende
 
 it("refuses NUL plugin keys before PostgreSQL reads or writes", () => {
   using db = new DatabaseSync(":memory:");
-  Object.defineProperty(db, Symbol.for("o.postgres-sync-connection"), { value: true });
+  Object.defineProperty(db, Symbol.for("aurotrone.postgres-sync-connection"), { value: true });
   const scope = { pluginId: "test", namespace: "test", key: "nul\0tail" };
   for (const run of [
     () => selectPluginStateEntry(db, { ...scope, now: 1 }),

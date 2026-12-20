@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ConnectErrorDetailCodes } from "../../packages/gateway-protocol/src/connect-error-details.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { openUrl } from "../infra/browser-open.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
@@ -129,7 +129,7 @@ function openWindowsUrl(url: string) {
 }
 
 function resetFixture(profile?: string) {
-  const homeDir = tempDirs.make("o-reset-");
+  const homeDir = tempDirs.make("aurotrone-reset-");
   const stateDir = path.join(homeDir, profile ? `.aurotrone-${profile}` : ".aurotrone");
   const configPath = path.join(stateDir, "aurotrone.json");
   const workspaceDir = path.join(stateDir, "workspace");
@@ -425,7 +425,7 @@ describe("probeGatewayReachable", () => {
             tlsFingerprint: "ab".repeat(32),
           },
         },
-      } satisfies OConfig,
+      } satisfies AurotroneConfig,
       originScopedDeviceAuth: true,
     };
     await expect(waitForGatewayReachable(options)).resolves.toEqual({ ok: true });

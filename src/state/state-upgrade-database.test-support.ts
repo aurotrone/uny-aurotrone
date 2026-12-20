@@ -5,10 +5,10 @@ import { noteSessionTranscriptHealth } from "../commands/doctor-session-transcri
 import { quoteSqliteIdentifier } from "../infra/sqlite-schema-sql.js";
 import { autoMigrateLegacyState } from "../infra/state-migrations.doctor.js";
 import { throwIfDoctorStateMigrationRefused } from "../infra/state-migrations.messages.js";
-import { closeOAgentDatabasesAsync } from "./o-agent-db-lifecycle.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
-import { closeOStateDatabaseAsync } from "./o-state-db-cache.js";
-import { openOStateDatabase } from "./o-state-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "./aurotrone-agent-db-lifecycle.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
+import { closeAurotroneStateDatabaseAsync } from "./aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 
 export function upgradeEnvironment(stateDir: string) {
   return {
@@ -22,8 +22,8 @@ export async function seedCurrentAgentDatabase(
   target: string,
   populate: (agent: DatabaseSync) => void,
 ) {
-  const seedPath = path.join(seedDir, "agents", "main", "agent", "o-agent.sqlite");
-  openOStateDatabase({ env: { AUROTRONE_STATE_DIR: seedDir } });
+  const seedPath = path.join(seedDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
+  openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: seedDir } });
   fs.mkdirSync(path.dirname(seedPath), { recursive: true });
   {
     using agent = new DatabaseSync(seedPath);
@@ -46,8 +46,8 @@ export async function seedCurrentAgentDatabase(
     postSessionPluginMigrationPlanBound: true,
     onStepReceipt: (receipt) => throwIfDoctorStateMigrationRefused([receipt]),
   });
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
   fs.renameSync(seedPath, target);
 }
 

@@ -1,12 +1,12 @@
 import { RESTJSONErrorCodes } from "discord-api-types/v10";
-import { sendDurableMessageBatch } from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
+import { sendDurableMessageBatch } from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDiscordLoopbackRest } from "./send.test-harness.js";
 
@@ -20,7 +20,7 @@ const payload = {
   presentation: { title, titleUrl: url, blocks: [{ type: "text" as const, text: body }] },
   presentationTextMode: "fallback" as const,
 };
-const cfg = { channels: { discord: { token: "fixture-token" } } } as OConfig;
+const cfg = { channels: { discord: { token: "fixture-token" } } } as AurotroneConfig;
 
 type Refusal = { status: number; code: number };
 

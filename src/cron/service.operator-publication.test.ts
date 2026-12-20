@@ -196,7 +196,7 @@ it.each(["save", "enable"])(
         });
         expect(initial).toMatchObject({ status: "published", url: fixture.pr.html_url });
         expect(typeof initial.requestId).toBe("string");
-        const marker = `<!-- o-publication:${String(initial.requestId)} -->`;
+        const marker = `<!-- aurotrone-publication:${String(initial.requestId)} -->`;
         expect(fixture.pr.body).toContain(marker);
         expect(await git(bare, "show", `${fixture.pr.head.sha}:change.txt`)).toBe("initial change");
         expect(
@@ -224,7 +224,7 @@ it.each(["save", "enable"])(
           });
           expect(fixture.pr.body).toBe(body);
           expect(fixture.pr.body).toContain(marker);
-          expect(fixture.pr.body.match(/<!-- o-publication:/gu)).toHaveLength(1);
+          expect(fixture.pr.body.match(/<!-- aurotrone-publication:/gu)).toHaveLength(1);
         }
         expect(entry.sessionId).toBe(params.sessionId);
         return agentResult();

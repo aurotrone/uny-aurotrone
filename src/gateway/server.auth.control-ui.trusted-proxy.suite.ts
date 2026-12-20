@@ -160,7 +160,7 @@ export function registerControlUiTrustedProxySuite(): void {
   test("bounds trusted-proxy control ui scopes to proxy-declared scope header", async () => {
     await withTrustedProxyControlUiServer(async (port) => {
       const seeded = await seedApprovedOperatorReadPairing({
-        identityPrefix: "o-control-ui-trusted-proxy-bounded-",
+        identityPrefix: "aurotrone-control-ui-trusted-proxy-bounded-",
         clientId: CONTROL_UI_CLIENT.id,
         clientMode: CONTROL_UI_CLIENT.mode,
         displayName: "Control UI",
@@ -169,7 +169,7 @@ export function registerControlUiTrustedProxySuite(): void {
       });
       const ws = await openWs(port, {
         ...TRUSTED_PROXY_CONTROL_UI_HEADERS,
-        "x-o-scopes": "operator.read",
+        "x-aurotrone-scopes": "operator.read",
       });
       try {
         const challengeNonce = await readConnectChallengeNonce(ws);
@@ -227,7 +227,7 @@ export function registerControlUiTrustedProxySuite(): void {
         }
         const replay = await openWs(port, {
           ...TRUSTED_PROXY_CONTROL_UI_HEADERS,
-          "x-o-scopes": "operator.admin",
+          "x-aurotrone-scopes": "operator.admin",
         });
         try {
           const escalation = await connectReq(replay, {

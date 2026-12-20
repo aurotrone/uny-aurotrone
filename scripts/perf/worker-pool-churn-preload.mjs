@@ -11,7 +11,7 @@ const output =
     : undefined);
 if (output && isMainThread) {
   mkdirSync(output, { recursive: true });
-  const key = Symbol.for("o.bench.pool-churn");
+  const key = Symbol.for("aurotrone.bench.pool-churn");
   const pools = new WeakMap();
   const live = new Map();
   let sequence = 0;
@@ -58,7 +58,7 @@ if (output && isMainThread) {
         ...result,
         source: source.replace(
           declaration,
-          `${declaration}\nglobalThis[Symbol.for("o.bench.pool-churn")]?.(worker, pool);`,
+          `${declaration}\nglobalThis[Symbol.for("aurotrone.bench.pool-churn")]?.(worker, pool);`,
         ),
       };
     },
@@ -102,7 +102,7 @@ const script = path.basename(process.argv[1] ?? "");
 if (
   output &&
   !isMainThread &&
-  /^(session-transcript|o-state-read|git-operation|disk-budget|plugin-model-catalog-read|client-credential|identity-file|control-ui-file|discovery|provider-prompt-state)\.worker\.[cm]?[jt]s$/.test(
+  /^(session-transcript|aurotrone-state-read|git-operation|disk-budget|plugin-model-catalog-read|client-credential|identity-file|control-ui-file|discovery|provider-prompt-state)\.worker\.[cm]?[jt]s$/.test(
     script,
   )
 ) {
@@ -156,7 +156,7 @@ if (
     }
     observed.add(port);
     const incoming = (message) => {
-      if (message?.type === "o.worker-task-port" && message.port instanceof MessagePort) {
+      if (message?.type === "aurotrone.worker-task-port" && message.port instanceof MessagePort) {
         observe(message.port);
       }
       if (typeof message?.taskId === "number" && "input" in message && !("responseId" in message)) {

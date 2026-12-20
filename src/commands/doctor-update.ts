@@ -14,7 +14,7 @@ async function resolveComparablePath(target: string): Promise<string> {
   return await fs.realpath(target).catch(() => path.resolve(target));
 }
 
-async function detectOGitCheckout(root: string): Promise<"git" | "not-git" | "unknown"> {
+async function detectAurotroneGitCheckout(root: string): Promise<"git" | "not-git" | "unknown"> {
   const res = await runCommandWithTimeout(["git", "-C", root, "rev-parse", "--show-toplevel"], {
     timeoutMs: 5000,
   }).catch(() => null);
@@ -55,11 +55,11 @@ export async function maybeOfferUpdateBeforeDoctor(params: {
     return false;
   }
 
-  const git = await detectOGitCheckout(params.root);
+  const git = await detectAurotroneGitCheckout(params.root);
   if (git === "git") {
     if (isServiceRepairDeferred()) {
       note(
-        "Update through the external supervisor's stop/update/finalize/restart workflow. Continuing Doctor without updating O.",
+        "Update through the external supervisor's stop/update/finalize/restart workflow. Continuing Doctor without updating Aurotrone.",
         "Update",
       );
       return false;

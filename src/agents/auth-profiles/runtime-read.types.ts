@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { ExternalCliAuthDiscovery } from "./external-cli-discovery.js";
 import type { LegacyAuthProfileSource } from "./legacy-source-files.js";
 import type { AuthProfileDatabase } from "./sqlite.js";
@@ -11,7 +11,7 @@ export type LoadAuthProfileStoreOptions = {
   onReadSource?: (source: { databasePath: string; hasStore: boolean }) => void;
   profileId?: string;
   allowKeychainPrompt?: boolean;
-  config?: OConfig;
+  config?: AurotroneConfig;
   database?: AuthProfileDatabase;
   externalCli?: ExternalCliAuthDiscovery;
   inheritedAuthDir?: string;

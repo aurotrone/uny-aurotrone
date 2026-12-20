@@ -17,7 +17,7 @@ describe("managed service SQLite library environment", () => {
     ["darwin", "node", undefined, false],
     ["linux", "bun", undefined, false],
     ["win32", "bun", undefined, false],
-    ["darwin", "node", " /usr/local/bin/o-wrapper ", true],
+    ["darwin", "node", " /usr/local/bin/aurotrone-wrapper ", true],
     ["darwin", "node", "   ", false],
   ] as const)(
     "forwards gateway SQLite inputs on %s with runtime %s and wrapper %s: %s",

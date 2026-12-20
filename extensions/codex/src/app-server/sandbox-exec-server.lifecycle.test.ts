@@ -4,9 +4,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { setImmediate as nextImmediate } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { SANDBOX_COMMAND_MAX_BUFFER_BYTES } from "o/plugin-sdk/sandbox";
-import { useIsolatedStateGuard, withEnvAsync } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { SANDBOX_COMMAND_MAX_BUFFER_BYTES } from "aurotrone/plugin-sdk/sandbox";
+import { useIsolatedStateGuard, withEnvAsync } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 
 const spawnMock = vi.hoisted(() => vi.fn());
@@ -22,8 +22,8 @@ vi.mock("node:child_process", async (importOriginal) => {
     },
   };
 });
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/process-runtime")>();
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>();
   return {
     ...actual,
     signalProcessTree: (...args: Parameters<typeof actual.signalProcessTree>) => {
@@ -357,7 +357,7 @@ it.each([
     spawnMock.mockReturnValue(createSandboxChild());
     try {
       if (via === "symlink") {
-        foreignRoot = fs.mkdtempSync(path.join(os.tmpdir(), "o-foreign-state-"));
+        foreignRoot = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-foreign-state-"));
         cleanup.push(foreignRoot);
         target = path.join(testHome, "linked-state");
         cleanup.push(target);

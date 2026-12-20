@@ -452,7 +452,7 @@ describe("commands registry", () => {
     ["unresolved_bot", undefined, "/help@unresolved_bot"],
     [
       "some_other_bot",
-      { botUsername: "o_bot", targetedCommandMode: "pre-identity" },
+      { botUsername: "aurotrone_bot", targetedCommandMode: "pre-identity" },
       "/help@some_other_bot",
     ],
   ] as const)("normalizes commands targeting %s only when requested", (bot, options, expected) => {

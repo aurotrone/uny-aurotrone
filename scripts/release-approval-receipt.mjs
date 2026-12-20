@@ -21,8 +21,8 @@ import {
   validateReleasePublishParentRun,
 } from "./release-tooling-identity.mjs";
 
-const REPOSITORY = "o/o";
-const PARENT_WORKFLOW = ".github/workflows/o-release-publish.yml";
+const REPOSITORY = "aurotrone/aurotrone";
+const PARENT_WORKFLOW = ".github/workflows/aurotrone-release-publish.yml";
 const PARENT_APPROVAL_JOB = "Publish plugins, then Aurotrone";
 const PARENT_RECEIPT_STEP = "Write release approval receipt";
 const APPROVAL_ENVIRONMENT = "npm-release";
@@ -80,7 +80,7 @@ function npmApprovals(approvals) {
 function releaseApprovalArtifactName({ parentRunId, parentRunAttempt }) {
   pattern(parentRunId, ID, "Parent run id");
   pattern(parentRunAttempt, ID, "Parent run attempt");
-  return `o-release-approval-v1-${parentRunId}-${parentRunAttempt}`;
+  return `aurotrone-release-approval-v1-${parentRunId}-${parentRunAttempt}`;
 }
 
 export function validateCorePluginDeferrals(value, { targetSha, releaseTag, npmDistTag }) {
@@ -99,13 +99,13 @@ export function validateCorePluginDeferrals(value, { targetSha, releaseTag, npmD
       !isRecord(entry) ||
       Object.keys(entry).toSorted().join(",") !== "evidence,packageName,reason,sourceSha,version" ||
       typeof entry.packageName !== "string" ||
-      !/^@o\/[a-z0-9][a-z0-9._-]*$/u.test(entry.packageName) ||
+      !/^@aurotrone\/[a-z0-9][a-z0-9._-]*$/u.test(entry.packageName) ||
       names.has(entry.packageName) ||
       entry.sourceSha !== targetSha ||
       entry.version !== releaseTag.slice(1) ||
       !["npm-eneedauth", "npm-trusted-publisher-exchange-http-404"].includes(entry.reason) ||
       typeof entry.evidence !== "string" ||
-      !/^https:\/\/github\.com\/o\/o\/actions\/runs\/[1-9][0-9]*\/job\/[1-9][0-9]*$/u.test(
+      !/^https:\/\/github\.com\/aurotrone\/aurotrone\/actions\/runs\/[1-9][0-9]*\/job\/[1-9][0-9]*$/u.test(
         entry.evidence,
       )
     ) {
@@ -154,7 +154,7 @@ export function validateReleaseApprovalReceipt(value) {
     }
   }
   for (const [key, expected] of Object.entries({
-    kind: "o-release-approval",
+    kind: "aurotrone-release-approval",
     repository: REPOSITORY,
     parentWorkflow: PARENT_WORKFLOW,
     environment: APPROVAL_ENVIRONMENT,
@@ -264,7 +264,7 @@ export function createReleaseApprovalReceipt(env, runGhJson = api) {
     ...(env.RETIRED_LINE_PUBLICATION_REASON
       ? { retiredLineReason: env.RETIRED_LINE_PUBLICATION_REASON }
       : {}),
-    kind: "o-release-approval",
+    kind: "aurotrone-release-approval",
     repository: env.GITHUB_REPOSITORY,
     parentWorkflow: PARENT_WORKFLOW,
     parentRunId,
@@ -532,7 +532,7 @@ async function main() {
     const parentRunAttempt = env.RELEASE_PUBLISH_RUN_ATTEMPT;
     const expectedArtifactName = npm
       ? releaseApprovalArtifactName({ parentRunId, parentRunAttempt })
-      : `o-aurohub-parent-authorization-v2-${parentRunId}-${parentRunAttempt}-${pattern(env.GITHUB_RUN_ID, ID, "Child run id")}-${pattern(env.GITHUB_RUN_ATTEMPT, ID, "Child run attempt")}`;
+      : `aurotrone-aurohub-parent-authorization-v2-${parentRunId}-${parentRunAttempt}-${pattern(env.GITHUB_RUN_ID, ID, "Child run id")}-${pattern(env.GITHUB_RUN_ATTEMPT, ID, "Child run attempt")}`;
     const artifact = await awaitParentAuthorization({
       parentRunId,
       parentRunAttempt,

@@ -25,7 +25,7 @@ import { resolveSessionStorePathForScope } from "../../config/sessions/session-s
 import { sameSessionTranscriptStorePath } from "../../config/sessions/transcript-store-identity.js";
 import { SessionTranscriptWriterClaimReboundError } from "../../config/sessions/transcript-write-context.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { CompactResult } from "../../context-engine/types.js";
 import {
   forgetActiveSessionForShutdown,
@@ -44,7 +44,7 @@ import { resolveLegacyCompactionSessionKey } from "./legacy-compaction-session-k
 import { log } from "./logger.js";
 
 export async function resolveContextEngineCompactionSuccessor(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   currentSessionFile: string;
   currentTarget: SessionTranscriptRuntimeTarget;
   result: CompactResult;
@@ -195,7 +195,7 @@ export async function acceptCompactionSuccessor(params: {
   currentSessionFile?: string;
   expectedEntry: CompactionWriterClaim;
   assertActive: SessionSourceAssertion;
-  config?: OConfig;
+  config?: AurotroneConfig;
   onCommitted?: (accepted: AcceptedCompactionSuccessor) => void;
 }): Promise<AcceptedCompactionSuccessor> {
   const currentTarget = { ...params.currentTarget };
@@ -315,7 +315,7 @@ export async function acceptCompactionSuccessor(params: {
 
 function emitCompactionSessionLifecycleHooks(params: {
   agentId?: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   storePath?: string;
   previousSessionId: string;

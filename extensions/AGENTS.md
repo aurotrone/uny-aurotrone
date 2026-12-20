@@ -7,8 +7,8 @@ Use the [SDK guide](../src/plugin-sdk/AGENTS.md), `src/plugin-sdk/channel-contra
 ## Boundary Rules
 
 - Follow the [source-comment rule](../AGENTS.md#design) in plugin source, including JSDoc prose. Express plugin contracts in SDK types and contract tests.
-- Import Aurotrone only via `o/plugin-sdk/*` or local barrels. Keep `src/**`, `onboard.ts` and helpers private. Share through `api.ts` per [SDK import rules](../src/plugin-sdk/AGENTS.md#bundled-plugin-imports). Check `pnpm lint:extensions:no-src-outside-plugin-sdk` and `pnpm lint:extensions:no-relative-outside-package`.
-- Discover and set up from `o.plugin.json` and package `aurotrone` metadata. Activate only targeted plugins. No global seeding or import side effects.
+- Import Aurotrone only via `aurotrone/plugin-sdk/*` or local barrels. Keep `src/**`, `onboard.ts` and helpers private. Share through `api.ts` per [SDK import rules](../src/plugin-sdk/AGENTS.md#bundled-plugin-imports). Check `pnpm lint:extensions:no-src-outside-plugin-sdk` and `pnpm lint:extensions:no-relative-outside-package`.
+- Discover and set up from `aurotrone.plugin.json` and package `aurotrone` metadata. Activate only targeted plugins. No global seeding or import side effects.
 - Declare and provide runtime dependencies and peers in the importing plugin, not root unless root or its distribution imports them. Repair at install/update/Doctor, never runtime. Test ownership in `package-manifest.contract.test.ts` and `extension-runtime-dependencies.contract.test.ts`, not plugin E2E.
 - Plugins own vendor behavior, auth, onboarding and catalog selection. Core owns shared sign-in and native consent. Support Models and `/login <provider>` through the running Gateway without terminal steps or restart. Save connections only, never catalog rows in config or `models.json`.
 - Native CLIs own login, tokens and menus. Read status and menus without token copies or static tables.

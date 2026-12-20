@@ -121,7 +121,7 @@ async function generateRuntimeScriptAssets(rootDir = ROOT) {
       },
       bundle: true,
       format: asset.program ? "esm" : "iife",
-      globalName: asset.program || browserScript ? undefined : "__oRuntimeScript",
+      globalName: asset.program || browserScript ? undefined : "__aurotroneRuntimeScript",
       legalComments: "none",
       minifyWhitespace: true,
       logLevel: "silent",
@@ -150,7 +150,7 @@ async function generateRuntimeScriptAssets(rootDir = ROOT) {
     }
     const program = asset.program
       ? output.text
-      : `(() => {\n${output.text}\nreturn __oRuntimeScript.run;\n})()`;
+      : `(() => {\n${output.text}\nreturn __aurotroneRuntimeScript.run;\n})()`;
     if (!asset.program) {
       void new Script(program, { filename: asset.output });
     }

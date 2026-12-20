@@ -14,7 +14,7 @@ import {
 } from "../agents/subagents/registry/subagent-registry.test-helpers.js";
 import type { SubagentRunRecord } from "../agents/subagents/registry/subagent-registry.types.js";
 import { resolvePhysicalSessionStorePath } from "../config/sessions/session-store-path.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { emitAgentEvent } from "../infra/agent-events.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { closeProvider, listenProvider } from "./gateway-provider-fixture.test-support.js";
@@ -77,7 +77,7 @@ test.each(["lifecycle", "outstanding"] as const)(
       workspaceDir: workspace,
       envSnapshot,
     } = await setupGatewayTempHome({
-      prefix: "o-gw-subagent-prompt-recent-",
+      prefix: "aurotrone-gw-subagent-prompt-recent-",
     });
     try {
       const configPath = await createGatewayConfigPath(tempHome);
@@ -122,7 +122,7 @@ test.each(["lifecycle", "outstanding"] as const)(
               profile: "coding",
               ...(kind === "outstanding" ? { deny: ["sessions_spawn"] } : {}),
             },
-          } satisfies OConfig;
+          } satisfies AurotroneConfig;
 
           gateway = await startGatewayWithClient({
             cfg,

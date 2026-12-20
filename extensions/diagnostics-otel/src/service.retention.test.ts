@@ -3,8 +3,8 @@ import {
   emitDiagnosticEvent,
   emitTrustedDiagnosticEventWithPrivateData,
   waitForDiagnosticEventsDrained,
-} from "o/plugin-sdk/diagnostic-runtime";
-import { emitInternalDiagnosticEventForTest } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { emitInternalDiagnosticEventForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { expect, test } from "vitest";
 import { createTestMeter, installRealOtelSdkTestHarness } from "./service.real-sdk.test-support.js";
 import { startOtelService } from "./service.test-helpers.js";
@@ -68,16 +68,16 @@ test("exports trusted session retention gauges and wire baseline reset counts", 
       emitUntrusted({ type: "sessions.event.rows.reset", cause: "close", count: 99 });
     }
     expect(await collectRetention()).toEqual({
-      "o.sessions.list.retained_views": gauge("1", 3),
-      "o.sessions.list.retained_refs": gauge("1", 17),
-      "o.sessions.list.retained_bytes": gauge("By", 3_504),
-      "o.session_event_rows_retained_entries": gauge("1", 25_600),
-      "o.session_event_rows_retained_bytes": gauge("By", 24_985_600),
-      "o.session_projection_owners": gauge("1", 2),
-      "o.session_projection_rows_retained_entries": gauge("1", 700),
-      "o.session_projection_rows_retained_bytes": gauge("By", 59_040_000),
-      "o.session_projection_rows_estimate_truncated": gauge("1", 1),
-      "o.session_event_rows_reset": [
+      "aurotrone.sessions.list.retained_views": gauge("1", 3),
+      "aurotrone.sessions.list.retained_refs": gauge("1", 17),
+      "aurotrone.sessions.list.retained_bytes": gauge("By", 3_504),
+      "aurotrone.session_event_rows_retained_entries": gauge("1", 25_600),
+      "aurotrone.session_event_rows_retained_bytes": gauge("By", 24_985_600),
+      "aurotrone.session_projection_owners": gauge("1", 2),
+      "aurotrone.session_projection_rows_retained_entries": gauge("1", 700),
+      "aurotrone.session_projection_rows_retained_bytes": gauge("By", 59_040_000),
+      "aurotrone.session_projection_rows_estimate_truncated": gauge("1", 1),
+      "aurotrone.session_event_rows_reset": [
         "1",
         ["close", "delivery-lost", "generation", "evicted", "projection"].map((cause) => [
           { cause },
@@ -91,7 +91,7 @@ test("exports trusted session retention gauges and wire baseline reset counts", 
     const cleared = await collectRetention();
     expect(Object.keys(cleared)).toHaveLength(10);
     for (const [name, [, points]] of Object.entries(cleared)) {
-      if (name === "o.session_event_rows_reset") {
+      if (name === "aurotrone.session_event_rows_reset") {
         expect(points.map(([, value]) => value)).toEqual([5, 5, 5, 5, 5]);
         continue;
       }

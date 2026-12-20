@@ -19,9 +19,9 @@ import * as execOutput from "../../process/exec-output.js";
 import * as commandRunner from "../../process/exec-runner.js";
 import { SpawnBrokerError } from "../../process/spawn-broker/protocol.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../../state/aurotrone-state-db.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import * as allocation from "./allocation.js";
 import {
@@ -178,7 +178,7 @@ describe("ManagedWorktreeService garbage collection", () => {
   }
 
   beforeEach(async () => {
-    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "o-worktree-gc-"));
+    root = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), "aurotrone-worktree-gc-"));
     repo = await initializeRepository(root);
     stateDir = path.join(root, "state");
     env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
@@ -188,8 +188,8 @@ describe("ManagedWorktreeService garbage collection", () => {
   });
 
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
     await fs.rm(root, { recursive: true, force: true });
   });
@@ -205,10 +205,10 @@ describe("ManagedWorktreeService garbage collection", () => {
       expect((await service.gc()).orphansDeleted).toBe(1);
       expect(acquire.mock.calls.length).toBe(1);
       await expect(fs.stat(orphan)).rejects.toMatchObject({ code: "ENOENT" });
-      await git(repo, "branch", "o/later-orphan");
+      await git(repo, "branch", "aurotrone/later-orphan");
       expect((await service.gc()).failedCount).toBe(0);
       expect(acquire.mock.calls.length).toBe(1);
-      expect(await git(repo, "branch", "--list", "o/later-orphan")).toBe("");
+      expect(await git(repo, "branch", "--list", "aurotrone/later-orphan")).toBe("");
       expect(await fs.readFile(path.join(registered.path, "README.md"), "utf8")).toBe("base\n");
     } finally {
       acquire.mockRestore();
@@ -264,7 +264,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     let started = 0;
     let stopping = false;
 
-    const warnings = createWarnLogCapture("o-orphan-suspend");
+    const warnings = createWarnLogCapture("aurotrone-orphan-suspend");
     await expect(
       service.gc({
         beforeArtifactRemoval: () => {
@@ -638,7 +638,7 @@ describe("ManagedWorktreeService garbage collection", () => {
 
   it("keeps a broken scratch clone inside a session checkout from failing cleanup or blocking eviction", async () => {
     const parent = await materializeRunOwnedFixture("scratch-parent", "session");
-    const scratch = path.join(parent.path, ".aurotrone", "tmp", "repos", "oorg");
+    const scratch = path.join(parent.path, ".aurotrone", "tmp", "repos", "aurotroneorg");
     await fs.mkdir(scratch, { recursive: true });
     await git(scratch, "init", "-q");
     const child = path.join(root, "scratch-child");
@@ -650,7 +650,7 @@ describe("ManagedWorktreeService garbage collection", () => {
       ownerId: undefined,
       repoRoot: scratch,
       path: child,
-      branch: "o/scratch-child",
+      branch: "aurotrone/scratch-child",
     });
     await fs.rm(path.join(scratch, ".git"), { recursive: true, force: true });
     await fs.writeFile(path.join(scratch, ".git"), "gitdir: missing\n");
@@ -920,7 +920,7 @@ describe("ManagedWorktreeService garbage collection", () => {
       await fs.mkdir(directory);
       await fs.writeFile(path.join(directory, "payload"), "keep until verified");
     }
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const restarted = new ManagedWorktreeService({ env });
     const allocate = allocation.withWorktreeAllocationLease;
     let changes = 0;
@@ -933,7 +933,7 @@ describe("ManagedWorktreeService garbage collection", () => {
             ...live,
             id: "claim",
             path: claimed,
-            branch: "o/claim",
+            branch: "aurotrone/claim",
           });
         }
         return allocate(params, run);
@@ -981,7 +981,7 @@ describe("ManagedWorktreeService garbage collection", () => {
                 ...live,
                 id: "new-owner",
                 path: retired,
-                branch: "o/new-owner",
+                branch: "aurotrone/new-owner",
               });
             } else {
               await updateRegistryWorktree(env, record.id, { removedAt: undefined });
@@ -1125,7 +1125,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     ]);
     expect(getRegistryWorktree(env, created.id)?.snapshotRef).toBe(removed.snapshotRef);
     expect(await git(repo, "show", `${removed.snapshotRef}:edits`)).toBe("saved edit");
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const restarted = new ManagedWorktreeService({ env });
     expect(await restarted.gc()).toMatchObject({
       orphansDeleted: 1,
@@ -1697,7 +1697,7 @@ describe("ManagedWorktreeService garbage collection", () => {
         }
         return await remove(target);
       });
-    let warnings = createWarnLogCapture("o-orphan-first-failure");
+    let warnings = createWarnLogCapture("aurotrone-orphan-first-failure");
     try {
       expect(await service.gc()).toMatchObject({ orphansDeleted: 1, failedCount: 1 });
       await expect(fs.lstat(sibling)).rejects.toMatchObject({ code: "ENOENT" });
@@ -1706,7 +1706,7 @@ describe("ManagedWorktreeService garbage collection", () => {
         await warnings.findText(`worktree orphan cleanup deferred for ${orphan}`),
       ).toBeDefined();
       warnings.cleanup();
-      warnings = createWarnLogCapture("o-orphan-repeated-failure");
+      warnings = createWarnLogCapture("aurotrone-orphan-repeated-failure");
       expect(await service.gc()).toMatchObject({ orphansDeleted: 0, failedCount: 1 });
       expect(attempts).toBe(1);
       expect(await warnings.findText("worktree orphan cleanup deferred")).toBeUndefined();
@@ -1903,7 +1903,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     await fs.writeFile(path.join(created.path, "README.md"), "preserve local edit\n");
     await ageForCollection(created.id);
     const capped = await capUntrackedListing(created.path);
-    const warnLogs = createWarnLogCapture("o-worktree-gc-bounded-untracked");
+    const warnLogs = createWarnLogCapture("aurotrone-worktree-gc-bounded-untracked");
     try {
       expect((await service.gc()).removed).toEqual([created.id]);
       expect(await warnLogs.findText(`idle cleanup failed for ${created.id}`)).toBeUndefined();
@@ -1940,7 +1940,7 @@ describe("ManagedWorktreeService garbage collection", () => {
       await fs.mkdir(parentPath);
       await fs.writeFile(path.join(parentPath, "child.txt"), "discovered child\n");
       await ageForCollection(created.id);
-      const warnLogs = createWarnLogCapture(`o-worktree-gc-replaced-${_label}`);
+      const warnLogs = createWarnLogCapture(`aurotrone-worktree-gc-replaced-${_label}`);
       try {
         expect((await service.gc()).removed).toEqual([created.id]);
         expect(await warnLogs.findText(`idle cleanup failed for ${created.id}`)).toBeUndefined();
@@ -1966,7 +1966,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     const nested = await initializeNestedRepository(created.path, "entry/nested");
     await fs.writeFile(path.join(nested, "local.txt"), "nested state\n");
     await ageForCollection(created.id);
-    const warnLogs = createWarnLogCapture("o-worktree-gc-replaced-conflicted");
+    const warnLogs = createWarnLogCapture("aurotrone-worktree-gc-replaced-conflicted");
     try {
       expect((await service.gc()).removed).toEqual([]);
       expect(await warnLogs.findText(`idle cleanup failed for ${created.id}`)).toBeUndefined();
@@ -2014,7 +2014,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     await fs.writeFile(path.join(nested, "local.txt"), "nested state\n");
     await ageForCollection(created.id);
     const capped = await capUntrackedListing(created.path);
-    const warnLogs = createWarnLogCapture("o-worktree-gc-bounded-nested");
+    const warnLogs = createWarnLogCapture("aurotrone-worktree-gc-bounded-nested");
     try {
       expect((await service.gc()).removed).toEqual([]);
       expect(await warnLogs.findText(`idle cleanup failed for ${created.id}`)).toBeUndefined();
@@ -2082,7 +2082,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     expect(findLiveRegistryWorktreeByPath(env, nested)).toBeUndefined();
     expect(await git(created.path, "ls-files", "--others", "--exclude-standard")).toBe("");
     await ageForCollection(created.id);
-    const warnLogs = createWarnLogCapture(`o-worktree-gc-nested-${kind}`);
+    const warnLogs = createWarnLogCapture(`aurotrone-worktree-gc-nested-${kind}`);
     try {
       expect((await service.gc()).removed).toEqual([]);
       expect((await service.gc()).removed).toEqual([]);
@@ -2110,7 +2110,7 @@ describe("ManagedWorktreeService garbage collection", () => {
       await ageForCollection(record.id);
     }
     const inventories = vi.spyOn(worktreeGit, "listGitWorktrees");
-    const warnLogs = createWarnLogCapture("o-worktree-gc-lock-inventory");
+    const warnLogs = createWarnLogCapture("aurotrone-worktree-gc-lock-inventory");
     try {
       expect((await service.gc()).removed).toEqual([]);
       expect(inventories).toHaveBeenCalledTimes(1);
@@ -2136,7 +2136,7 @@ describe("ManagedWorktreeService garbage collection", () => {
         await git(repo, "worktree", "lock", "--reason", "acquired after inspection", record.path);
         return entries;
       });
-    const warnLogs = createWarnLogCapture("o-worktree-gc-late-lock");
+    const warnLogs = createWarnLogCapture("aurotrone-worktree-gc-late-lock");
     try {
       expect((await service.gc()).removed).toEqual([]);
       expect(inventories.mock.calls.length).toBeGreaterThan(1);
@@ -2341,8 +2341,8 @@ describe("ManagedWorktreeService garbage collection", () => {
           await fs.unlink(created.path);
           await fs.mkdir(created.path);
         }
-        await closeOStateDatabaseAsync();
-        closeOStateDatabaseForTest();
+        await closeAurotroneStateDatabaseAsync();
+        closeAurotroneStateDatabaseForTest();
         service = new ManagedWorktreeService({ env });
         expect(await service.gc()).toMatchObject({
           snapshotsPruned: 0,
@@ -2400,7 +2400,7 @@ describe("ManagedWorktreeService garbage collection", () => {
     const removed = await removeForExpiry(service, created);
     const snapshotRef = removed.snapshotRef!;
     const snapshot = await git(repo, "rev-parse", snapshotRef);
-    const pendingRef = `refs/o/removals/${created.id}`;
+    const pendingRef = `refs/aurotrone/removals/${created.id}`;
     await git(repo, "update-ref", pendingRef, snapshot);
     await git(repo, "pack-refs", "--all");
     const lock = path.join(repo, ".git", `${pendingRef}.lock`);

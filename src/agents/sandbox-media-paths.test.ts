@@ -88,7 +88,7 @@ describe("createSandboxBridgeReadFile", () => {
 
 describe("sandbox media container file URLs", () => {
   it.each([false, true])("checks FILE: URL containment (outside=%s)", async (outside) => {
-    const workspace = tempDirs.make("o-sandbox-media-container-url-");
+    const workspace = tempDirs.make("aurotrone-sandbox-media-container-url-");
     const imagePath = path.join(workspace, "image.png");
     await fs.writeFile(imagePath, "image", "utf8");
     const bridge = createSandboxFsBridge({

@@ -3,11 +3,11 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import type { AgentSandboxConfig } from "../../config/types.agents-shared.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { withPreparedSessionCapabilityRead } from "../subagents/spawn/subagent-session-store.js";
 import { resolveSandboxRuntimeStatusAsync } from "./runtime-status.js";
 import { resolveSandboxWorkspaceAuthority } from "./workspace-authority.js";
@@ -21,8 +21,8 @@ const lifecycle = { confinedToolNames: [completionTool], requiredToolNames: [com
 
 function config(
   sandbox: AgentSandboxConfig = {},
-  tools: OConfig["tools"] = {},
-): OConfig {
+  tools: AurotroneConfig["tools"] = {},
+): AurotroneConfig {
   return {
     agents: {
       defaults: {
@@ -39,10 +39,10 @@ function config(
     tools: { sandbox: { tools: { allow: safeTools } }, ...tools },
   };
 }
-function lifecycleConfig(tools: OConfig["tools"] = {}, allow = [completionTool]) {
+function lifecycleConfig(tools: AurotroneConfig["tools"] = {}, allow = [completionTool]) {
   return config({}, { sandbox: { tools: { allow: [...safeTools, ...allow] } }, ...tools });
 }
-async function authority(cfg: OConfig, overrides: Overrides = {}) {
+async function authority(cfg: AurotroneConfig, overrides: Overrides = {}) {
   const params = {
     config: cfg,
     agentId: "main",
@@ -58,13 +58,13 @@ async function authority(cfg: OConfig, overrides: Overrides = {}) {
     resolveSandboxWorkspaceAuthority({ ...params, preparedRuntimeStatus }),
   );
 }
-async function confinement(cfg: OConfig, overrides?: Overrides) {
+async function confinement(cfg: AurotroneConfig, overrides?: Overrides) {
   return (await authority(cfg, overrides)).confinementError;
 }
 
-let state: OTestState;
+let state: AurotroneTestState;
 beforeEach(async () => {
-  state = await createOTestState({
+  state = await createAurotroneTestState({
     label: "sandbox-workspace-authority",
     layout: "state-only",
   });
@@ -111,7 +111,7 @@ it("caps role-required access and rejects principal-shared worker authority", as
   });
 });
 
-it.each<[AgentSandboxConfig, NonNullable<OConfig["tools"]>, string]>([
+it.each<[AgentSandboxConfig, NonNullable<AurotroneConfig["tools"]>, string]>([
   [{ docker: { dangerouslyAllowExternalBindSources: true } }, {}, "dangerous Docker"],
   [{}, { exec: { host: "gateway" } }, "outside the sandbox"],
   [{ scope: "agent" }, {}, "not exclusive"],

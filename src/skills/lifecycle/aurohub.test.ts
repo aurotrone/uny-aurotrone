@@ -10,8 +10,8 @@ import { resetAuroHubSkillTestMocks } from "./aurohub.test-setup.js";
 import * as hub from "./aurohub.test-support.js";
 
 const privateRegistry = "https://private.example.com/aurohub";
-const skillsShRef = "skills-sh:o/skills/agentreceipt";
-const weatherSkillsShRef = "skills-sh:o/skills/weather";
+const skillsShRef = "skills-sh:aurotrone/skills/agentreceipt";
+const weatherSkillsShRef = "skills-sh:aurotrone/skills/weather";
 const officialSlug = "tao-setup-nvidia-gpu-host";
 
 const mocks = {
@@ -90,7 +90,7 @@ describe("skills-aurohub", () => {
   });
 
   beforeEach(async () => {
-    workspaceDir = await hub.tempDirs.make("o-aurohub-workspace-");
+    workspaceDir = await hub.tempDirs.make("aurotrone-aurohub-workspace-");
     resetAuroHubSkillTestMocks(workspaceDir);
   });
 
@@ -222,11 +222,11 @@ describe("skills-aurohub", () => {
       installKind: "github",
       trust: { state: "scanned-by-aurohub" },
       github: {
-        repo: "o/skills",
+        repo: "aurotrone/skills",
         path: "skills/weather",
         commit: "a".repeat(40),
         contentHash: "sha256:approved",
-        sourceUrl: "https://github.com/o/skills",
+        sourceUrl: "https://github.com/aurotrone/skills",
       },
     },
   ])(
@@ -632,9 +632,9 @@ describe("skills-aurohub", () => {
   });
 
   it("persists the source URL from server-resolved verification provenance", async () => {
-    const sourceUrl = "https://github.com/o/skills/tree/main/agentreceipt";
+    const sourceUrl = "https://github.com/aurotrone/skills/tree/main/agentreceipt";
     const verifiedSourceUrl =
-      "https://github.com/o/skills/tree/0123456789abcdef0123456789abcdef01234567/agentreceipt";
+      "https://github.com/aurotrone/skills/tree/0123456789abcdef0123456789abcdef01234567/agentreceipt";
     mocks.verify.mockResolvedValueOnce({
       schema: "aurohub.skill.verify.v1",
       ok: true,
@@ -646,7 +646,7 @@ describe("skills-aurohub", () => {
         source: "server-resolved-github-import",
         kind: "github",
         url: sourceUrl,
-        repo: "o/skills",
+        repo: "aurotrone/skills",
         ref: "main",
         commit: "0123456789abcdef0123456789abcdef01234567",
         path: "agentreceipt",
@@ -686,7 +686,7 @@ describe("skills-aurohub", () => {
           source: "server-resolved-github-import",
           kind: "github",
           url: sourceUrl,
-          repo: "o/skills",
+          repo: "aurotrone/skills",
           ref: "main",
           commit: "0123456789abcdef0123456789abcdef01234567",
           path: "agentreceipt",
@@ -710,14 +710,14 @@ describe("skills-aurohub", () => {
   it("requires a full commit SHA before promoting verified source provenance", () => {
     const baseProvenance = {
       source: "server-resolved-github-import",
-      repo: "o/skills",
+      repo: "aurotrone/skills",
       path: "agentreceipt",
     };
 
     for (const [commit, expected] of [
       [
         "0123456789abcdef0123456789abcdef01234567",
-        "https://github.com/o/skills/tree/0123456789abcdef0123456789abcdef01234567/agentreceipt",
+        "https://github.com/aurotrone/skills/tree/0123456789abcdef0123456789abcdef01234567/agentreceipt",
       ],
       ["main", undefined],
       ["0123456", undefined],
@@ -728,7 +728,7 @@ describe("skills-aurohub", () => {
 
   it("does not treat detail metadata as verified source provenance", async () => {
     const warn = vi.fn();
-    const sourceUrl = "https://github.com/o/skills/tree/latest/agentreceipt";
+    const sourceUrl = "https://github.com/aurotrone/skills/tree/latest/agentreceipt";
     mocks.detail.mockResolvedValueOnce({
       skill: { slug: "agentreceipt", sourceUrl },
       latestVersion: { version: "1.0.0", sourceUrl },
@@ -828,11 +828,11 @@ describe("skills-aurohub", () => {
       installKind: "github",
       trust: { state: "not-scanned-by-aurohub" },
       github: {
-        repo: "o/skills",
+        repo: "aurotrone/skills",
         path: "skills/weather",
         commit,
         contentHash: "sha256:approved",
-        sourceUrl: `https://github.com/o/skills/tree/${commit}/skills/weather`,
+        sourceUrl: `https://github.com/aurotrone/skills/tree/${commit}/skills/weather`,
       },
     });
     mocks.extract.mockImplementationOnce(async (params) => {
@@ -898,7 +898,7 @@ describe("skills-aurohub", () => {
   });
 
   it("explains that a malicious skill update will not be downloaded (@acme/agentreceipt)", async () => {
-    const tempRoot = await hub.tempDirs.make("o-skill-malicious-update-");
+    const tempRoot = await hub.tempDirs.make("aurotrone-skill-malicious-update-");
     const quotedWorkspace = path.join(tempRoot, "agent's $(printf PWN) state");
     const { logger, warnings } = hub.captureWarnings();
     await hub.writeTrackedSkill(quotedWorkspace, "agentreceipt", {
@@ -1176,7 +1176,7 @@ describe("AuroHub origin provenance readback", () => {
   const readLink = (workspaceDir: string, skillDir: string) =>
     hub.resolveAuroHubSkillStatusLinkSync({ workspaceDir, skillDir, skillKey: "agentreceipt" });
   it("restores matching provenance and rejects one-sided origin edits", async () => {
-    await withTempDir("o-origin-prov-", async (workspaceDir) => {
+    await withTempDir("aurotrone-origin-prov-", async (workspaceDir) => {
       const artifact = {
         kind: "auropack" as const,
         sha256: "a".repeat(64),
@@ -1222,7 +1222,7 @@ describe("AuroHub origin provenance readback", () => {
   });
 
   it("drops malformed provenance fields while keeping the link valid", async () => {
-    await withTempDir("o-origin-prov-", async (workspaceDir) => {
+    await withTempDir("aurotrone-origin-prov-", async (workspaceDir) => {
       const skillDir = await hub.writeTrackedSkill(workspaceDir, "agentreceipt", {
         registry: "https://aurohub.ai",
         installedVersion: "1.0.0",

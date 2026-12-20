@@ -128,7 +128,7 @@ function recoverReviewTransitionFile(
     throw new Error("Selected file is already owned by ordinary transition replay.");
   }
   const source = git("cat-file", "blob", sourceEntry.split(" ")[1]);
-  const ref = "refs/o/pr-workflow-bindings/" + pr;
+  const ref = "refs/aurotrone/pr-workflow-bindings/" + pr;
   function assertCustody() {
     try {
       requireOperationOwner(pr, root, lockRef, lockOid);

@@ -1,10 +1,10 @@
-import { createPermitPool } from "o/plugin-sdk/concurrency-runtime";
+import { createPermitPool } from "aurotrone/plugin-sdk/concurrency-runtime";
 import {
   EMBEDDING_DEADLINE_CONTROL,
   type EmbeddingDeadlineControl,
-} from "o/plugin-sdk/embedding-providers";
-import { toErrorObject } from "o/plugin-sdk/error-runtime";
-import { createSubsystemLogger } from "o/plugin-sdk/logging-core";
+} from "aurotrone/plugin-sdk/embedding-providers";
+import { toErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
 import {
   createRemoteEmbeddingProvider,
   embeddingProviderOwnsDestination,
@@ -13,10 +13,10 @@ import {
   type MemoryEmbeddingProvider,
   type MemoryEmbeddingProviderCreateOptions,
   type RemoteEmbeddingClient,
-} from "o/plugin-sdk/memory-core-host-engine-embeddings";
-import { resolveMemorySecretInputString } from "o/plugin-sdk/memory-core-host-secret";
-import { findNormalizedProviderKey } from "o/plugin-sdk/provider-model-metadata";
-import { formatErrorMessage } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+import { resolveMemorySecretInputString } from "aurotrone/plugin-sdk/memory-core-host-secret";
+import { findNormalizedProviderKey } from "aurotrone/plugin-sdk/provider-model-metadata";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { LMSTUDIO_DEFAULT_EMBEDDING_MODEL, LMSTUDIO_PROVIDER_ID } from "./defaults.js";
 import {
   fetchLmstudioModels,

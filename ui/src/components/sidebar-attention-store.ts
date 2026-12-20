@@ -138,7 +138,7 @@ export class SidebarAttentionStoreOwner implements StoreOwner {
   #automationRecoveryRequested = false;
   #disposed = false;
   #healthAttention: SidebarHealthAttention | null = null;
-  #AurotroneIdReadGeneration = 0;
+  #openAuroIdReadGeneration = 0;
   #gatewayHealth?: SidebarGatewayHealth;
 
   constructor(
@@ -152,7 +152,7 @@ export class SidebarAttentionStoreOwner implements StoreOwner {
     this.#stopSubscriptions = [
       sources.gateway.subscribe(() => this.#synchronizeGateway()),
       sources.config.subscribe(() => {
-        this.refreshOId();
+        this.refreshAurotroneId();
         this.#requestAutomationRecovery();
       }),
       sources.gateway.subscribeEvents((event) => {
@@ -161,8 +161,8 @@ export class SidebarAttentionStoreOwner implements StoreOwner {
           this.#gatewayHealth?.refresh();
         } else if (event.event === "tick") {
           this.#gatewayHealth?.refresh();
-        } else if (event.event === "oId.people.changed") {
-          this.refreshOId();
+        } else if (event.event === "aurotroneId.people.changed") {
+          this.refreshAurotroneId();
         } else if (event.event === "cron") {
           this.#applyCronEvent(event.payload);
           if (document.visibilityState === "hidden") {
@@ -202,7 +202,7 @@ export class SidebarAttentionStoreOwner implements StoreOwner {
   #requestAutomationRecovery(disabledAutomations = false) {
     if (
       this.#automationRecoveryRequested ||
-      (!disabledAutomations && this.sources.config.current.oIdEnabled !== true)
+      (!disabledAutomations && this.sources.config.current.aurotroneIdEnabled !== true)
     ) {
       return;
     }
@@ -274,7 +274,7 @@ export class SidebarAttentionStoreOwner implements StoreOwner {
   }
 
   #clearHealth(): void {
-    this.#AurotroneIdReadGeneration += 1;
+    this.#openAuroIdReadGeneration += 1;
     this.#healthAttention = null;
     this.#clearCronJobs();
     this.#cronRetryAt = undefined;
@@ -589,8 +589,8 @@ export class SidebarAttentionStoreOwner implements StoreOwner {
                 this.#reconcileDismissals(agentId);
                 this.#scheduleHealthRefresh();
                 this.onChange();
-                if (!this.sources.config.current.oIdEnabled) {
-                  this.refreshOId();
+                if (!this.sources.config.current.aurotroneIdEnabled) {
+                  this.refreshAurotroneId();
                 }
               }
             }
@@ -608,16 +608,16 @@ export class SidebarAttentionStoreOwner implements StoreOwner {
     this.#scheduleHealthRefresh();
   }
 
-  refreshOId(): void {
-    const generation = ++this.#AurotroneIdReadGeneration;
+  refreshAurotroneId(): void {
+    const generation = ++this.#openAuroIdReadGeneration;
     const snapshot = this.sources.gateway.snapshot;
     const client = snapshot.client;
     const revision = this.sources.gateway.connectionRevision;
     const scope = gatewayPresentationScope(this.sources.gateway);
-    const enabled = this.sources.config.current.oIdEnabled === true;
+    const enabled = this.sources.config.current.aurotroneIdEnabled === true;
     const current = () =>
       !this.#disposed &&
-      generation === this.#AurotroneIdReadGeneration &&
+      generation === this.#openAuroIdReadGeneration &&
       (enabled ||
         this.#modelAuthStatus?.providers.some((provider) =>
           provider.profiles.some((profile) => profile.refreshExpiresAt !== undefined),
@@ -731,7 +731,7 @@ export class SidebarAttentionStoreOwner implements StoreOwner {
     ) {
       this.#loadGeneration += 1;
       this.loadedClient = null;
-      this.#AurotroneIdReadGeneration += 1;
+      this.#openAuroIdReadGeneration += 1;
       this.#healthAttention = null;
       this.#scheduleHealthRefresh();
       this.onChange();
@@ -804,14 +804,14 @@ export class SidebarAttentionStoreOwner implements StoreOwner {
     this.#cronRetryAt = undefined;
     this.#scheduleHealthRefresh();
     this.#load();
-    this.refreshOId();
+    this.refreshAurotroneId();
   }
 
   readonly #refreshDeferred = () => {
     this.#scheduleHealthRefresh();
     if (document.visibilityState === "visible") {
       this.#gatewayHealth?.refresh();
-      this.refreshOId();
+      this.refreshAurotroneId();
       this.onChange();
       if (this.#cronRefreshNeeded) {
         this.#load(false);

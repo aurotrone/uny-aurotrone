@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { writeJsonFile as writeJson } from "../../test/helpers/temp-repo.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import {
   runPluginPayloadSmokeCheck,
   runPluginPayloadSmokeCheckForManifestRecords,
@@ -13,7 +13,7 @@ import {
 type BundleFormat = "agent" | "codex" | "claude" | "cursor";
 let tmpRoot: string;
 beforeEach(async () => {
-  tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-payload-smoke-"));
+  tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-payload-smoke-"));
 });
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -79,7 +79,7 @@ async function writeBundle(
 }
 
 function resolveTestHostRoot(): string {
-  const hostRoot = resolveOPackageRootSync({
+  const hostRoot = resolveAurotronePackageRootSync({
     argv1: process.argv[1],
     moduleUrl: import.meta.url,
     cwd: process.cwd(),
@@ -103,7 +103,7 @@ async function writeHostDependency(dir: string, dependencyField: string, native 
     },
     "export default {};",
   );
-  writeJson(path.join(dir, "node_modules/o/package.json"), {
+  writeJson(path.join(dir, "node_modules/aurotrone/package.json"), {
     name: "aurotrone",
     version: "2026.7.1-beta.2",
   });
@@ -154,7 +154,7 @@ it.each([
 
     expect(manifestResult.failures).toHaveLength(expectedFailures);
     expect(authoritativeResult.failures).toEqual([
-      expect.objectContaining({ reason: "missing-o-peer-link" }),
+      expect.objectContaining({ reason: "missing-aurotrone-peer-link" }),
     ]);
   },
 );
@@ -259,7 +259,7 @@ it.each([
       "brave",
       dir,
       "missing-extension-entry",
-      `Plugin extension entry validation failed: package.json o.extensions${error}`,
+      `Plugin extension entry validation failed: package.json aurotrone.extensions${error}`,
     );
   },
 );
@@ -286,7 +286,7 @@ it.each(["missing", "wrong root", "host root"])(
       "export default {};\n",
     );
     const peerPath = path.join(dir, "node_modules", "aurotrone");
-    const wrongRoot = path.join(tmpRoot, "old-o");
+    const wrongRoot = path.join(tmpRoot, "old-aurotrone");
     if (target !== "missing") {
       await fs.mkdir(wrongRoot, { recursive: true });
       await fs.mkdir(path.dirname(peerPath), { recursive: true });
@@ -299,7 +299,7 @@ it.each(["missing", "wrong root", "host root"])(
     const failure = {
       pluginId: "codex",
       installPath: dir,
-      reason: "missing-o-peer-link",
+      reason: "missing-aurotrone-peer-link",
       detail:
         target === "wrong root"
           ? expect.stringContaining(

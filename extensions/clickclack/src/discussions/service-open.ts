@@ -1,5 +1,5 @@
-import { resolveSessionAgentIdStrict } from "o/plugin-sdk/agent-scope-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/core";
+import { resolveSessionAgentIdStrict } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
 import {
   listClickClackAccountIds,
   resolveClickClackAccountAsync,

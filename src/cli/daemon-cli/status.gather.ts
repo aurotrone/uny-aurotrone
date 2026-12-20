@@ -3,7 +3,7 @@ import {
   resolveConfigPath,
   resolveStateDir,
 } from "../../config/paths.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { resolveSecretInputRef } from "../../config/types.secrets.js";
 import { readLastGatewayErrorLine } from "../../daemon/diagnostics.js";
 import { inspectGatewayHeapLimit } from "../../daemon/gateway-heap.js";
@@ -30,7 +30,7 @@ import {
   readGatewayRecentCrashesAsync,
 } from "../../infra/gateway-boot-lifecycle.js";
 import { isGatewayExternallySupervised } from "../../infra/gateway-supervision.js";
-import { resolveOPackageRoot } from "../../infra/o-root.js";
+import { resolveAurotronePackageRoot } from "../../infra/aurotrone-root.js";
 import { inspectPortConnections } from "../../infra/ports-inspect.js";
 import type { PortConnection } from "../../infra/ports-types.js";
 import { resolveEnvironmentValue } from "../../infra/process-env.js";
@@ -111,7 +111,7 @@ async function inspectEstablishedGatewayClients(params: {
 }
 
 function hasActiveGatewayExecProbeCredential(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   explicitAuth: { token?: string; password?: string };
 }): boolean {
@@ -147,18 +147,18 @@ async function checkStatusStateSchema(
   signal?: AbortSignal,
 ): Promise<void> {
   const {
-    preflightODatabaseSchemas,
-    ODatabaseSchemaPreflightError,
-    getODatabaseReadinessFailure,
-  } = await import("../../state/o-database-preflight.js");
-  const schemas = await preflightODatabaseSchemas({
+    preflightAurotroneDatabaseSchemas,
+    AurotroneDatabaseSchemaPreflightError,
+    getAurotroneDatabaseReadinessFailure,
+  } = await import("../../state/aurotrone-database-preflight.js");
+  const schemas = await preflightAurotroneDatabaseSchemas({
     env: stateEnv,
     scope: "state",
     ...(inPlace ? { inspectStateInPlace: true } : { preferStateWalRead: true }),
     signal,
   });
   if (schemas.incompatible.length > 0) {
-    throw new ODatabaseSchemaPreflightError(schemas.incompatible);
+    throw new AurotroneDatabaseSchemaPreflightError(schemas.incompatible);
   }
   const unreadableStateDatabase = schemas.indeterminate.find(
     (database) => database.kind === "state",
@@ -167,7 +167,7 @@ async function checkStatusStateSchema(
     const { problem, recovery } = describeUnreadableStateDatabase(
       unreadableStateDatabase.path,
       unreadableStateDatabase.reason,
-      { cause: getODatabaseReadinessFailure(unreadableStateDatabase) },
+      { cause: getAurotroneDatabaseReadinessFailure(unreadableStateDatabase) },
     );
     throw new Error(`${problem}. ${recovery}`);
   }
@@ -208,7 +208,7 @@ async function gatherDaemonStatusImpl(
     ? await summarizeGatewayServiceLayout(command).catch(() => undefined)
     : undefined;
   const activePackageRoot = serviceLayout?.packageRootReal
-    ? await resolveOPackageRoot({
+    ? await resolveAurotronePackageRoot({
         moduleUrl: import.meta.url,
         argv1: process.argv[1],
       }).catch(() => null)

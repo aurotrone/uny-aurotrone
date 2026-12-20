@@ -1,29 +1,29 @@
-import { ModelInferenceCapabilitiesSchema } from "o/plugin-sdk/decisions";
-import type { ProviderRuntimeModel } from "o/plugin-sdk/plugin-entry";
+import { ModelInferenceCapabilitiesSchema } from "aurotrone/plugin-sdk/decisions";
+import type { ProviderRuntimeModel } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   getCachedLiveProviderModelRows,
   loadBundledModelIdentityFactsResolver,
-} from "o/plugin-sdk/provider-catalog-live-runtime";
+} from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
 import {
   MISTRAL_MODEL_TRANSPORT_PATCH,
   XAI_TOOL_MODEL_COMPAT,
   type ModelDefinitionConfig,
   type ModelProviderConfig,
-} from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   asFiniteNumberInRange,
   asOptionalRecord,
   asPositiveSafeInteger,
   normalizeOptionalString,
   normalizeTrimmedStringList,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { normalizeAuroRouterRootUrl } from "./base-url.js";
 import {
   readAuroRouterCapabilityOffers,
   type AuroRouterCapabilityOffer,
 } from "./capability-offers.js";
 import { converseBaseUrl, selectConverseOffer } from "./converse-offer.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { selectOpenCodeProxyOffer } from "./opencode-offer.js";
 import { AUROROUTER_ROUTE_METADATA_KEY as ROUTE_METADATA_KEY } from "./provider-policy-api.js";
 

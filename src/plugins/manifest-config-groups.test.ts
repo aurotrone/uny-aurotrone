@@ -27,9 +27,9 @@ const groups = [
 ];
 
 function schemaFor(configGroups: unknown, uiHints?: unknown) {
-  const rootDir = makeTrackedTempDir("o-config-groups", roots);
+  const rootDir = makeTrackedTempDir("aurotrone-config-groups", roots);
   fs.writeFileSync(
-    path.join(rootDir, "o.plugin.json"),
+    path.join(rootDir, "aurotrone.plugin.json"),
     JSON.stringify({ id, configSchema, configGroups, uiHints }),
   );
   const source = path.join(rootDir, "index.ts");

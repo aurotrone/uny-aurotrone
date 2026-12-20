@@ -1,9 +1,9 @@
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import * as workerStore from "../state/o-state-worker-store.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import * as workerStore from "../state/aurotrone-state-worker-store.js";
 import { sqliteWorkerOwnerProbe as probe } from "./sqlite-worker-owner-probe.test-support.js";
 
 export function blockTelemetryPersistence(): () => void {
-  const databasePath = resolveOStateSqlitePath();
+  const databasePath = resolveAurotroneStateSqlitePath();
   let blocked = true;
   probe.command(workerStore, (command, executeOptions, scope, context) =>
     blocked &&

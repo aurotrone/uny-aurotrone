@@ -4,17 +4,17 @@ import { formatDocsLink } from "./links.js";
 describe("formatDocsLink", () => {
   it("prepends the docs root when given a relative path", () => {
     const out = formatDocsLink("/channels/quietchat", "quietchat");
-    expect(out).toBe("https://docs.o.ai/channels/quietchat");
+    expect(out).toBe("https://docs.aurotrone.ai/channels/quietchat");
   });
 
   it("does not treat http-prefixed relative paths as absolute urls", () => {
     const out = formatDocsLink("http-status", "HTTP status");
-    expect(out).toBe("https://docs.o.ai/http-status");
+    expect(out).toBe("https://docs.aurotrone.ai/http-status");
   });
 
   it("falls back to docs root when path is undefined (regression: #67076, #67074)", () => {
     const out = formatDocsLink(undefined);
-    expect(out).toBe("https://docs.o.ai");
+    expect(out).toBe("https://docs.aurotrone.ai");
   });
 
   it("strips terminal controls from non-OSC docs fallback text", () => {

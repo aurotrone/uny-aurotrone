@@ -1,9 +1,9 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { captureEffectAuthority, resolveFetch } from "o/plugin-sdk/fetch-runtime";
+import { captureEffectAuthority, resolveFetch } from "aurotrone/plugin-sdk/fetch-runtime";
 import {
   fetchWithRuntimeDispatcher,
   type DispatcherAwareRequestInit,
-} from "o/plugin-sdk/runtime-fetch";
+} from "aurotrone/plugin-sdk/runtime-fetch";
 import type { ZaloSendHandoff } from "./types.js";
 
 type SendContext = ZaloSendHandoff & { active: boolean };

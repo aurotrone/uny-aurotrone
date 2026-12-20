@@ -381,7 +381,7 @@ export async function persistCliAssistantTranscript(params: {
             {},
             message,
             narration,
-            fallback && { oStreamFallback: fallback },
+            fallback && { aurotroneStreamFallback: fallback },
           );
         }
         return message
@@ -396,7 +396,7 @@ export async function persistCliAssistantTranscript(params: {
       message: {
         ...(nativeMetadata || params.contextHandoff
           ? {
-              __o: {
+              __aurotrone: {
                 ...nativeMetadata,
                 ...(params.contextHandoff && { contextHandoff: params.contextHandoff }),
               },
@@ -416,7 +416,7 @@ export async function persistCliAssistantTranscript(params: {
         }),
         ...(!usageOnly && params.yielded && params.stopReason === "stop"
           ? {
-              oStreamFallback: {
+              aurotroneStreamFallback: {
                 replacementText: params.text,
                 source: "segment",
                 itemId: runParams.runId,

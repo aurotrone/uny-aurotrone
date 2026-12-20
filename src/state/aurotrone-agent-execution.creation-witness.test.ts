@@ -19,31 +19,31 @@ import * as workerAdmission from "../infra/sqlite-worker-operation-admission.js"
 import { sqliteWorkerOwnerProbe as probe } from "../infra/sqlite-worker-owner-probe.test-support.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import {
-  prepareOAgentDatabaseRegistrySnapshotRead,
-  readOAgentDatabaseRegistryToken,
-} from "./o-agent-db-registry-listing.js";
-import { unregisterOAgentDatabase } from "./o-agent-db-registry.js";
-import { getOAgentDatabaseValidationForTransfer } from "./o-agent-db-validation-cache.js";
+  prepareAurotroneAgentDatabaseRegistrySnapshotRead,
+  readAurotroneAgentDatabaseRegistryToken,
+} from "./aurotrone-agent-db-registry-listing.js";
+import { unregisterAurotroneAgentDatabase } from "./aurotrone-agent-db-registry.js";
+import { getAurotroneAgentDatabaseValidationForTransfer } from "./aurotrone-agent-db-validation-cache.js";
 import {
-  closeOAgentDatabaseByPathAsync,
-  closeOAgentDatabasesAsync,
-  listORegisteredAgentDatabases,
-  openOAgentDatabase,
-} from "./o-agent-db.js";
+  closeAurotroneAgentDatabaseByPathAsync,
+  closeAurotroneAgentDatabasesAsync,
+  listAurotroneRegisteredAgentDatabases,
+  openAurotroneAgentDatabase,
+} from "./aurotrone-agent-db.js";
 import {
   agentCreationWitnessTempDirs as tempDirs,
   createAgentCreationWitnessFixture as fixture,
   createAgentCreationWitnessSource as source,
   createAliasedAgentCreationWitnessFixture as aliasedFixture,
-} from "./o-agent-execution.creation-fixture.test-support.js";
+} from "./aurotrone-agent-execution.creation-fixture.test-support.js";
 import {
-  captureOAgentDatabaseExecution as capture,
-  captureOAgentDatabaseExecutionAsync,
-  prepareOAgentDatabaseExecution,
-} from "./o-agent-execution.js";
-import { runOAgentWorkerWrite } from "./o-agent-write-admission.js";
-import { createODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
-import { closeOStateDatabaseAsync, openOStateDatabase } from "./o-state-db.js";
+  captureAurotroneAgentDatabaseExecution as capture,
+  captureAurotroneAgentDatabaseExecutionAsync,
+  prepareAurotroneAgentDatabaseExecution,
+} from "./aurotrone-agent-execution.js";
+import { runAurotroneAgentWorkerWrite } from "./aurotrone-agent-write-admission.js";
+import { createAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
+import { closeAurotroneStateDatabaseAsync, openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 
 type Execution = ReturnType<typeof capture>;
 type Options = ReturnType<typeof fixture>;
@@ -52,11 +52,11 @@ it("prepares an agent database while its original creation witness is retained",
   signal,
 }) => {
   const options = fixture();
-  const creator = await captureOAgentDatabaseExecutionAsync(options, {}, "observed-absence");
+  const creator = await captureAurotroneAgentDatabaseExecutionAsync(options, {}, "observed-absence");
   await using _ = onExit(() => creator.release());
   expect(fs.existsSync(options.path)).toBe(false);
   await withinTest(
-    prepareOAgentDatabaseExecution(options, () => {}, signal),
+    prepareAurotroneAgentDatabaseExecution(options, () => {}, signal),
     signal,
   );
   expect(creator.fileIdentity).toMatchObject({ kind: "file" });
@@ -78,7 +78,7 @@ it("keeps an async capture live when the preceding unused borrower releases", as
 }) => {
   const options = fixture();
   const preceding = capture(options);
-  const capturing = captureOAgentDatabaseExecutionAsync(options, {}, "inherit");
+  const capturing = captureAurotroneAgentDatabaseExecutionAsync(options, {}, "inherit");
   let joining: Execution | undefined;
   try {
     await preceding.release();
@@ -100,7 +100,7 @@ it.for(["cancelled", "revoked"] as const)(
     const controller = new AbortController();
     const refusal = new Error("Queued preparation lost its caller");
     let revoked = false;
-    const held = runOAgentWorkerWrite(options, async () => {
+    const held = runAurotroneAgentWorkerWrite(options, async () => {
       entered.resolve();
       await release.promise;
     });
@@ -108,7 +108,7 @@ it.for(["cancelled", "revoked"] as const)(
     try {
       await withinTest(entered.promise, signal);
       const turns = resolveGlobalSingleton<{ pending: Map<string, Promise<void>> }>(
-        Symbol.for("o.sqliteDatabaseAdmissionTurns"),
+        Symbol.for("aurotrone.sqliteDatabaseAdmissionTurns"),
         () => {
           throw new Error("Expected the real cold database admission queue");
         },
@@ -116,7 +116,7 @@ it.for(["cancelled", "revoked"] as const)(
       const key = `path:${options.path}`;
       const heldTurn = turns.pending.get(key);
       assert(heldTurn);
-      preparing = prepareOAgentDatabaseExecution(
+      preparing = prepareAurotroneAgentDatabaseExecution(
         options,
         () => {
           if (revoked) {
@@ -190,7 +190,7 @@ async function readAliasAndClose(options: Options, sessionKey: string) {
   expect(await initialize(execution, sessionKey, "alias-session")).toEqual(
     existingTranscript(sessionKey),
   );
-  await closeOAgentDatabaseByPathAsync(options.path, options.agentId);
+  await closeAurotroneAgentDatabaseByPathAsync(options.path, options.agentId);
   expect(() => execution.assertCurrent()).toThrow(/closed/);
 }
 function initialize(execution: Execution, sessionKey: string, sessionId: string) {
@@ -215,7 +215,7 @@ function transcriptPublication(sessionKey: string, sessionId: string) {
 
 it("exposes a prepared generation only after registration publication and keeps its borrower live", async () => {
   const options = fixture();
-  readOAgentDatabaseRegistryToken({ env: options.env });
+  readAurotroneAgentDatabaseRegistryToken({ env: options.env });
   const execution = capture(options);
   let observedUnpublishedIdentity = false;
   const requestSource = source();
@@ -242,8 +242,8 @@ it("exposes a prepared generation only after registration publication and keeps 
 
 it("refuses writable preparation after its captured physical file disappears", async () => {
   const options = fixture();
-  openOAgentDatabase(options);
-  await closeOAgentDatabaseByPathAsync(options.path, options.agentId);
+  openAurotroneAgentDatabase(options);
+  await closeAurotroneAgentDatabaseByPathAsync(options.path, options.agentId);
   const execution = capture(options);
   await using _ = onExit(() => execution.release());
   fs.unlinkSync(options.path);
@@ -258,7 +258,7 @@ it("retains both borrowers when config changes after a completed native open", a
   const options = fixture();
   const previousConfig = getRuntimeConfigSnapshot();
   setRuntimeConfigSnapshot({ agents: { entries: { main: {} } } });
-  readOAgentDatabaseRegistryToken({ env: options.env });
+  readAurotroneAgentDatabaseRegistryToken({ env: options.env });
   const original = capture(options);
   let fresh: ReturnType<typeof capture> | undefined;
   let preparingFresh: Promise<void> | undefined;
@@ -312,7 +312,7 @@ it("shares an execution owner across directory aliases, later turns, and cleanup
   const sessionKey = "agent:main:alias-proof";
   await using _ = onExit(() => releaseAll(creator, sibling));
   await creator.prepare(source());
-  const registry = await prepareOAgentDatabaseRegistrySnapshotRead({
+  const registry = await prepareAurotroneAgentDatabaseRegistrySnapshotRead({
     env: options.env,
   }).read();
   await expect(initialize(creator, sessionKey, "alias-session")).resolves.toEqual(
@@ -328,7 +328,7 @@ it("shares an execution owner across directory aliases, later turns, and cleanup
   await readAliasAndClose(options, sessionKey);
   await readAliasAndClose(aliased, sessionKey);
   expect(registry.assertCurrent).not.toThrow();
-  const retainedValidation = getOAgentDatabaseValidationForTransfer(options);
+  const retainedValidation = getAurotroneAgentDatabaseValidationForTransfer(options);
   assert(retainedValidation);
   expect(Atomics.load(new Int32Array(retainedValidation.valid), 0)).toBe(1);
   fs.unlinkSync(options.path);
@@ -340,7 +340,7 @@ it("shares an execution owner across directory aliases, later turns, and cleanup
         if (isPreparing(request, "shared-owner")) {
           checkedReplacementProof = true;
           expect(Atomics.load(new Int32Array(retainedValidation.valid), 0)).toBe(0);
-          expect(getOAgentDatabaseValidationForTransfer(options)).toBeUndefined();
+          expect(getAurotroneAgentDatabaseValidationForTransfer(options)).toBeUndefined();
         }
       }),
     );
@@ -359,10 +359,10 @@ it.each(["native-open", "child-first", "parent-first"] as const)(
   async (order) => {
     const { options, aliased } = aliasedFixture();
     if (order === "native-open") {
-      openOAgentDatabase(options);
+      openAurotroneAgentDatabase(options);
     }
-    const parent = createODatabaseMaintenanceScope();
-    const child = parent.run(() => createODatabaseMaintenanceScope());
+    const parent = createAurotroneDatabaseMaintenanceScope();
+    const child = parent.run(() => createAurotroneDatabaseMaintenanceScope());
     const creator =
       order === "parent-first"
         ? parent.run(() => capture(options))
@@ -543,7 +543,7 @@ it("prepares its originally missing store and records native birth without chang
         ...options,
         env: {
           HOME: options.env.AUROTRONE_STATE_DIR,
-          O_State_Dir: options.env.AUROTRONE_STATE_DIR,
+          Aurotrone_State_Dir: options.env.AUROTRONE_STATE_DIR,
         },
       });
     } finally {
@@ -575,7 +575,7 @@ it.each(["fresh root", "existing agent"] as const)(
     const options = fixture();
     const alias = path.join(tempDirs.make("agent-registry-alias-"), "state");
     directoryAlias(options.env.AUROTRONE_STATE_DIR, alias);
-    const relative = path.join("agents", "main", "agent", "o-agent.sqlite");
+    const relative = path.join("agents", "main", "agent", "aurotrone-agent.sqlite");
     const aliased =
       layout === "existing agent"
         ? options
@@ -589,10 +589,10 @@ it.each(["fresh root", "existing agent"] as const)(
       directoryAlias(tempDirs.make("agent-registry-external-"), path.dirname(options.path));
     }
     if (layout !== "fresh root") {
-      openOAgentDatabase(aliased);
-      await closeOAgentDatabasesAsync();
+      openAurotroneAgentDatabase(aliased);
+      await closeAurotroneAgentDatabasesAsync();
     }
-    const state = openOStateDatabase({ env: aliased.env });
+    const state = openAurotroneStateDatabase({ env: aliased.env });
     const registrations = () => state.db.prepare("SELECT path FROM agent_databases").all();
     expect(registrations()).toEqual(layout === "fresh root" ? [] : [{ path: relative }]);
     const execution = capture(aliased);
@@ -601,16 +601,16 @@ it.each(["fresh root", "existing agent"] as const)(
       expect(registrations()).toEqual([{ path: relative }]);
     } finally {
       await execution.release();
-      await closeOAgentDatabasesAsync();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneAgentDatabasesAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
     const relocated = fs.realpathSync(tempDirs.make("agent-registry-relocated-"));
     fs.cpSync(options.env.AUROTRONE_STATE_DIR, relocated, { recursive: true });
     expect(
-      listORegisteredAgentDatabases({ env: { AUROTRONE_STATE_DIR: relocated } }),
+      listAurotroneRegisteredAgentDatabases({ env: { AUROTRONE_STATE_DIR: relocated } }),
     ).toEqual([expect.objectContaining({ agentId: "main", path: path.join(relocated, relative) })]);
-    unregisterOAgentDatabase({ ...aliased, path: fs.realpathSync(aliased.path) });
-    expect(listORegisteredAgentDatabases({ env: aliased.env })).toEqual([]);
+    unregisterAurotroneAgentDatabase({ ...aliased, path: fs.realpathSync(aliased.path) });
+    expect(listAurotroneRegisteredAgentDatabases({ env: aliased.env })).toEqual([]);
   },
 );
 
@@ -809,8 +809,8 @@ it("retains a creator that joins while a refused generation closes", async () =>
 
 it("keeps another captured borrower live when the initiating caller is revoked during native open", async () => {
   const options = fixture();
-  openOAgentDatabase(options);
-  await closeOAgentDatabaseByPathAsync(options.path, options.agentId);
+  openAurotroneAgentDatabase(options);
+  await closeAurotroneAgentDatabaseByPathAsync(options.path, options.agentId);
   const physical = readDatabasePathIdentitySync(options.path);
   expect(physical.key).toMatch(/^file:/);
   const rejected = capture(options);
@@ -855,7 +855,7 @@ it("keeps another captured borrower live when the initiating caller is revoked d
 
 it("rechecks source authority after registration notification before authorizing native open", async () => {
   const options = fixture();
-  readOAgentDatabaseRegistryToken({ env: options.env });
+  readAurotroneAgentDatabaseRegistryToken({ env: options.env });
   const execution = capture(options);
   const revoked = new Error("Creation source revoked by its registry notification");
   let current = true;

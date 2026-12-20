@@ -1,10 +1,10 @@
-import OChatUI
+import AurotroneChatUI
 import SwiftUI
 
 /// Everyone in the chat (web `chat-mobile-people.ts`): who has it open, then who has access, with the
 /// owner marked. Reading only: nothing here changes anyone's access.
 struct ChatPeopleSheet: View {
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -26,14 +26,14 @@ struct ChatPeopleSheet: View {
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     VStack(spacing: 1) {
-                        Text("People").font(OChatTypography.headline)
+                        Text("People").font(AurotroneChatTypography.headline)
                         Text(verbatim: String(format: String(localized: "%lld people"), people.count))
-                            .font(OChatTypography.caption)
+                            .font(AurotroneChatTypography.caption)
                             .foregroundStyle(.secondary)
                     }
                     .accessibilityElement(children: .combine)
                 }
-                OSheetCloseItem(identifier: "chat-people-sheet-close") { self.dismiss() }
+                AurotroneSheetCloseItem(identifier: "chat-people-sheet-close") { self.dismiss() }
             }
         }
         .tint(.primary)
@@ -43,11 +43,11 @@ struct ChatPeopleSheet: View {
         .task { self.viewModel.loadSessionMembers() }
     }
 
-    private func row(_ person: OChatSessionPerson) -> some View {
+    private func row(_ person: AurotroneChatSessionPerson) -> some View {
         HStack(spacing: 12) {
-            OChatPersonInitials(
+            AurotroneChatPersonInitials(
                 name: person.name,
-                hue: OChatParticipantColors.hue(for: person.profileID ?? person.id),
+                hue: AurotroneChatParticipantColors.hue(for: person.profileID ?? person.id),
                 size: 34)
             Text(verbatim: person.isYou
                 ? String(format: String(localized: "%@ (you)"), person.name) : person.name)
@@ -56,7 +56,7 @@ struct ChatPeopleSheet: View {
             Spacer(minLength: 8)
             // Only the owner is named; what each member may do stays off this list.
             if person.access == .owner {
-                Text(verbatim: OChatSessionAccess.owner.label)
+                Text(verbatim: AurotroneChatSessionAccess.owner.label)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }

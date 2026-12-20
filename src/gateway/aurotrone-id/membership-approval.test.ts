@@ -7,7 +7,7 @@ import {
   nativeMlDsa87,
   randomBytes,
   utf8,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { ClientTrust } from "./client-trust.js";
 import { createMembershipApprovals } from "./membership-approval.js";
 
@@ -51,7 +51,7 @@ it("requires both enrolled signatures for the exact current action, consumes onc
     notices: [],
   };
   const approvals = createMembershipApprovals(() => trust);
-  const method = "oId.membership";
+  const method = "aurotroneId.membership";
   const params = { revision: 1, digest: trust.digest, action: "removeMember", accountId: "bob" };
   const sign = async () => {
     const statement = approvals.prepare(actor, { action: "prepare", method, params });
@@ -60,7 +60,7 @@ it("requires both enrolled signatures for the exact current action, consumes onc
       generation: "g1",
       role: "owner",
       purpose: "statement",
-      payload: utf8("o/membership-mutation/v2\0" + canonicalize(statement)),
+      payload: utf8("aurotrone/membership-mutation/v2\0" + canonicalize(statement)),
     });
     return { operationId: statement.operationId, device };
   };

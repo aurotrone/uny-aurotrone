@@ -12,7 +12,7 @@ import { getPreparedModelRuntimeAuthMaterializations } from "../../agents/prepar
 import { PreparedModelRuntimePublicationSupersededError } from "../../agents/prepared-model-runtime.errors.js";
 import type { PreparedModelRuntimeSnapshot } from "../../agents/prepared-model-runtime.types.js";
 import { configSnapshotsMatch } from "../../config/runtime-config-snapshot-match.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { PluginRequesterModelCatalog } from "../../plugins/model-catalog.types.js";
 import { prepareOperatorModelPolicyPresentation } from "../operator-model-presentation.js";
 import { readWorkerPlacementIdentity } from "../worker-environments/placement-projector.js";
@@ -25,7 +25,7 @@ import { projectRequesterModelCatalog } from "./requester-model-catalog-projecti
 import type { GatewayRequestContext } from "./types.js";
 
 export async function readRequesterModelCatalog(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   sessionId: string;

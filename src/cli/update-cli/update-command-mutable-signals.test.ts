@@ -15,7 +15,7 @@ import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
 import { triageTestRuntimeEntrypoints } from "../../infra/triage-runtime.test-support.js";
 import { getUpdateRun, type createUpdateRun } from "../../infra/update-run-ledger.js";
 import { renderUpdateRunSummary } from "../../infra/update-run-notice.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { resolveTestNodeExecPath } from "../../test-utils/node-process.js";
 import { updateExecutorNativeEntrypoints as native } from "./update-command-executor-native-runtime.test-support.js";
 import {
@@ -122,7 +122,7 @@ it.skipIf(process.platform === "win32").for([
     assert.equal(databasePath, ${JSON.stringify(binding.databasePath)}, 'private handoff binding missing before admission');
     const { createUpdateRun, finishUpdateRun, getUpdateRun, recordUpdateRunPhase } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(triageTestRuntimeEntrypoints.updateRunLedger).href)});
     const { createRetainedUpdateRecovery } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(native.retainedRecovery).href)});
-    const { closeOStateDatabaseForTest } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(cronOwnerHardeningEntrypoints.stateDatabase).href)});
+    const { closeAurotroneStateDatabaseForTest } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(cronOwnerHardeningEntrypoints.stateDatabase).href)});
     const { admitUpdateCommandRun, withUpdatePreviewSignals } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(native.commandRun).href)});
     const { withUpdateCommandExecutor, captureUpdateCommandExecutorAuthority } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(native.executor).href)});
     const { recordUpdateRunStepAsync } = await import(${JSON.stringify(resolveRuntimeWorkerUrl(native.candidateStepWriter).href)});
@@ -156,9 +156,9 @@ it.skipIf(process.platform === "win32").for([
         }
         const expected = getUpdateRun(run.runId);
         if (mode === 'missing') {
-          closeOStateDatabaseForTest();
+          closeAurotroneStateDatabaseForTest();
           fs.mkdirSync(path.dirname(displaced));
-          fs.renameSync(root + '/state/o.sqlite', displaced);
+          fs.renameSync(root + '/state/aurotrone.sqlite', displaced);
         }
         process.channel.ref();
         if (compensationFixture) {
@@ -168,7 +168,7 @@ it.skipIf(process.platform === "win32").for([
         if (${receiptMode}) {
           const guards = createUpdateCommandExecutionGuards(currentOptions, root);
           await recordUpdateRunStepAsync(run.runId, {step:'warm-worker',status:'completed'}, guards.captureWriteOptions());
-          const locked = new NativeDatabase(root + '/state/o.sqlite');
+          const locked = new NativeDatabase(root + '/state/aurotrone.sqlite');
           locked.exec('BEGIN IMMEDIATE');
           const receiptAbort = new AbortController();
           let receiptWorker;
@@ -269,7 +269,7 @@ it.skipIf(process.platform === "win32").for([
       }
     } finally {
       fs.writeFileSync(root + "/signal-owner-unwound", "settled");
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       if (process.connected) process.disconnect();
     }
   `,
@@ -491,7 +491,7 @@ it.skipIf(process.platform === "win32").for([
           expect(readRun(message.sibling.runId)).toEqual(message.sibling);
           if (mode === "missing") {
             for (const suffix of ["", "-wal", "-shm"]) {
-              expect(exists(`state/o.sqlite${suffix}`)).toBe(false);
+              expect(exists(`state/aurotrone.sqlite${suffix}`)).toBe(false);
             }
           }
         } finally {
@@ -506,7 +506,7 @@ it.skipIf(process.platform === "win32").for([
         }
       } finally {
         await service?.close();
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
       }
     }),
 );

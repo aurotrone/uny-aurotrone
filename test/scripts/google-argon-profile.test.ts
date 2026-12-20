@@ -1,11 +1,11 @@
-import { withServer } from "o/plugin-sdk/test-env";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { assert, beforeAll, expect, it, vi } from "vitest";
 import { resolveProviderModelInput } from "../../src/agents/embedded-agent-runner/model.inline-provider.js";
 import { resolveInitialThinkLevel } from "../../src/agents/embedded-agent-runner/run/runtime-resolution.js";
 import { prepareCandidateModelProfile } from "../../src/agents/model-profile-selection.js";
 import { prepareThinkingProfileFixture } from "../../src/agents/model-profile-thinking.test-support.js";
 import { resolveThinkingSelection } from "../../src/agents/model-thinking-default.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { runProviderStaticCatalog } from "../../src/plugins/provider-discovery.js";
 import {
   registerProviderPlugins,
@@ -13,7 +13,7 @@ import {
 } from "../../src/test-utils/plugin-registration.js";
 import { loadBundledProviderPlugin } from "../helpers/media-generation/bundled-provider-builders.js";
 
-const profileId = "o/google-gemini-4-argon";
+const profileId = "aurotrone/google-gemini-4-argon";
 const argonModelId = "gemini-4-argon";
 const studio = "https://generativelanguage.googleapis.com/v1beta";
 
@@ -58,11 +58,11 @@ it("binds only canonical embedded Google Argon", () => {
   const { resolved } = argon.query.preparedModelProfile.modelProfile;
   expect(resolved.profileId).toBe(profileId);
   expect(resolved.selection.source).toBe("model");
-  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["o/base", profileId]);
+  expect(resolved.ancestry.map((entry) => entry.profileId)).toEqual(["aurotrone/base", profileId]);
   expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "medium" });
   expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
     profileId,
-    packIdentity: "o/built-in",
+    packIdentity: "aurotrone/built-in",
     inherited: false,
   });
   const candidate = { ...argon.route, wireModelId: argon.model.id, runtime: "aurotrone" };
@@ -73,7 +73,7 @@ it("binds only canonical embedded Google Argon", () => {
     { ...candidate, runtime: "google-gemini-cli" },
   ]) {
     const { resolved: sibling } = prepareCandidateModelProfile(other).modelProfile;
-    expect(sibling.profileId).toBe("o/base");
+    expect(sibling.profileId).toBe("aurotrone/base");
   }
 });
 
@@ -87,7 +87,7 @@ it("routes the Google Gemini 4 shorthand to Carbon without the Argon profile", (
     wireModelId: modelId,
     runtime: "aurotrone",
   }).modelProfile;
-  expect(resolved.profileId).toBe("o/base");
+  expect(resolved.profileId).toBe("aurotrone/base");
 });
 
 it("preserves Google's decline, stale candidate and catalog precedence paths", () => {
@@ -123,7 +123,7 @@ it.each(["google-interactions", "google-generative-ai"] as const)(
   async (api) => {
     const { google, model, route, query } = argon;
     const interactions = api === "google-interactions";
-    const cfg: OConfig = interactions
+    const cfg: AurotroneConfig = interactions
       ? {}
       : { models: { providers: { google: { api, baseUrl: studio, models: [] } } } };
     const normalized = google.normalizeResolvedModel?.({ ...route, model, config: cfg });
@@ -229,7 +229,7 @@ it.each([
     runtime: "aurotrone",
     previous: query.preparedModelProfile,
   });
-  expect(current.modelProfile.resolved.profileId).toBe("o/base");
+  expect(current.modelProfile.resolved.profileId).toBe("aurotrone/base");
   const requests: Array<{ path: string | undefined; body: string }> = [];
   await withServer(
     (req, res) => {

@@ -4,21 +4,21 @@ import { doctorOutputEntrypoints } from "../cli/cli-entrypoint.test-support.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db-lifecycle.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { spawnNodeEvalSync } from "../test-utils/node-process.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
 it.skipIf(process.platform === "win32")(
   "settles admitted SQLite work before queued SIGTERM exits Doctor",
   () =>
-    withOTestState({ scenario: "external-service" }, async (state) => {
-      const agent = openOAgentDatabase({ agentId: "main", env: state.env });
-      const shared = resolveOStateSqlitePath(state.env);
-      await closeOAgentDatabasesAsync(state.stateDir);
-      await closeOStateDatabaseAsync();
+    withAurotroneTestState({ scenario: "external-service" }, async (state) => {
+      const agent = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+      const shared = resolveAurotroneStateSqlitePath(state.env);
+      await closeAurotroneAgentDatabasesAsync(state.stateDir);
+      await closeAurotroneStateDatabaseAsync();
       for (const pathname of [shared, agent.path]) {
         using database = openNodeSqliteDatabase(pathname);
         database.exec(

@@ -2,7 +2,7 @@ import {
   LAST_SEEN_RESOLUTION_SECONDS,
   type InactivityWindows,
   type IrohEndpointKey,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { advance } from "./client-recovery-operations.js";
 import type { ClientTrust } from "./client-trust.js";
 

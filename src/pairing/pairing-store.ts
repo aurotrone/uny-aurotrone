@@ -15,9 +15,9 @@ import { isPluginReloadingError } from "../plugins/plugin-replacement-retry.js";
 import { runOutsidePluginRuntimeRegistryScope } from "../plugins/runtime/gateway-request-scope.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
 import { DEFAULT_ACCOUNT_ID } from "../routing/session-key.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import { resolveAllowFromAccountId, safeChannelKey } from "./pairing-store-keys.js";
 import { readChannelAllowEntries } from "./pairing-store-sqlite.js";
 import type {
@@ -65,7 +65,7 @@ async function mutatePairing(params: PairingOptions, mutation: PairingMutation) 
   const pairingAdapter = params.pairingAdapter;
   const channel = safeChannelKey(channelId);
   const assertCurrent = params.assertCurrent;
-  const context = captureOStateWorkerContext({ env: params.env ?? process.env });
+  const context = captureAurotroneStateWorkerContext({ env: params.env ?? process.env });
   for (let attempt = 0; ; attempt++) {
     let preparationFailure: unknown;
     try {
@@ -101,7 +101,7 @@ async function mutatePairing(params: PairingOptions, mutation: PairingMutation) 
           throw error;
         }
       }
-      return await runOStateWorkerOperation(
+      return await runAurotroneStateWorkerOperation(
         context,
         (scope) =>
           scope.execute({
@@ -200,7 +200,7 @@ export function readChannelAllowFromStoreSync(
   });
   const resolvedAccountId = resolveAllowFromAccountId(accountId);
   return (
-    readChannelAllowEntries(openOStateDatabase({ env }).db, channel)[resolvedAccountId] ?? []
+    readChannelAllowEntries(openAurotroneStateDatabase({ env }).db, channel)[resolvedAccountId] ?? []
   ).slice();
 }
 

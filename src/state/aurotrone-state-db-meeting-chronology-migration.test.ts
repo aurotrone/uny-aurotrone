@@ -11,34 +11,34 @@ import {
   inspectScopedMigrationSnapshot,
 } from "../infra/sqlite-migration-scoped-snapshot.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import { createODatabaseMaintenanceScope as createMaintenance } from "./o-state-db-async-lifecycle.js";
+import { createAurotroneDatabaseMaintenanceScope as createMaintenance } from "./aurotrone-state-db-async-lifecycle.js";
 import {
   MEETING_TRANSCRIPT_START_TIME_SCHEMA_VERSION as CHRONOLOGY_VERSION,
   AUROTRONE_STATE_SCHEMA_VERSION as SCHEMA_VERSION,
-} from "./o-state-db-contract.js";
+} from "./aurotrone-state-db-contract.js";
 import {
   expectRow,
   expectRows,
   readRow,
   readRows,
-} from "./o-state-db-fixtures.test-support.js";
-import { migrateMeetingTranscriptStartTime } from "./o-state-db-meeting-chronology-migration.js";
-import { withLegacyStateHeadLayout } from "./o-state-db-schema-v26-layout.js";
-import { withLegacyStateWriteIndexes } from "./o-state-db-schema-v27-indexes.js";
-import { stateTemplateNamesMigration } from "./o-state-db-schema-v36-template-names.js";
-import { readStateSchemaContentVersion as readVersion } from "./o-state-db-schema-version.js";
+} from "./aurotrone-state-db-fixtures.test-support.js";
+import { migrateMeetingTranscriptStartTime } from "./aurotrone-state-db-meeting-chronology-migration.js";
+import { withLegacyStateHeadLayout } from "./aurotrone-state-db-schema-v26-layout.js";
+import { withLegacyStateWriteIndexes } from "./aurotrone-state-db-schema-v27-indexes.js";
+import { stateTemplateNamesMigration } from "./aurotrone-state-db-schema-v36-template-names.js";
+import { readStateSchemaContentVersion as readVersion } from "./aurotrone-state-db-schema-version.js";
 import {
-  closeOStateDatabaseAsync as closeStateAsync,
-  openOStateDatabase as openState,
-  repairOStateDatabaseSchema as repairSchema,
-} from "./o-state-db.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import { AUROTRONE_STATE_SCHEMA_SQL as SCHEMA_SQL } from "./o-state-schema.js";
+  closeAurotroneStateDatabaseAsync as closeStateAsync,
+  openAurotroneStateDatabase as openState,
+  repairAurotroneStateDatabaseSchema as repairSchema,
+} from "./aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { AUROTRONE_STATE_SCHEMA_SQL as SCHEMA_SQL } from "./aurotrone-state-schema.js";
 import {
   addPreCutoverClientCredentialTablesForTest,
   restorePreTemplateStateIdentifiersForTest,
   withStateMigrationBackupForTest,
-} from "./o-state-schema.test-support.js";
+} from "./aurotrone-state-schema.test-support.js";
 import { resolveSchemaMigrationBackupTables as backupScope } from "./schema-migration-backup-scope.js";
 import { assertSqliteMigrationScopePreserved as preserveScope } from "./sqlite-migration-scope.test-support.js";
 
@@ -95,7 +95,7 @@ let template: string;
 
 function fixture(label: string) {
   const env = { AUROTRONE_STATE_DIR: directories.make(`meeting-chronology-${label}-`) };
-  const pathname = resolveOStateSqlitePath(env);
+  const pathname = resolveAurotroneStateSqlitePath(env);
   fs.mkdirSync(path.dirname(pathname), { recursive: true });
   fs.copyFileSync(template, pathname);
   return { env, pathname };
@@ -103,7 +103,7 @@ function fixture(label: string) {
 
 beforeAll(() => {
   const previousVersion = CHRONOLOGY_VERSION - 1;
-  template = path.join(directories.make("meeting-chronology-template-"), "o.sqlite");
+  template = path.join(directories.make("meeting-chronology-template-"), "aurotrone.sqlite");
   using db = new DatabaseSync(template);
   db.exec(withLegacyStateWriteIndexes(withLegacyStateHeadLayout(SCHEMA_SQL)));
   restorePreTemplateStateIdentifiersForTest(db);

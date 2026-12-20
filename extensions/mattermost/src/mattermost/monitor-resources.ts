@@ -3,16 +3,16 @@ import {
   formatMediaPlaceholderText,
   type ChannelInboundMediaInput,
   type MediaPlaceholderTextFact,
-} from "o/plugin-sdk/channel-inbound";
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
 import type {
   MediaKind,
   SavedRemoteMedia,
   saveRemoteMedia,
-} from "o/plugin-sdk/media-runtime";
-import { sanitizeUntrustedFileName } from "o/plugin-sdk/security-runtime";
-import { normalizeStringEntries } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/media-runtime";
+import { sanitizeUntrustedFileName } from "aurotrone/plugin-sdk/security-runtime";
+import { normalizeStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   buildMattermostApiUrl,
   fetchMattermostChannel,

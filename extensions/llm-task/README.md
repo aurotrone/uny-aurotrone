@@ -4,7 +4,7 @@ Adds an **optional** agent tool `llm-task` for running **JSON-only** LLM tasks
 (drafting, summarizing, classifying) with optional JSON Schema validation.
 
 Designed to be called from workflow engines (for example, Lobster via
-`o.invoke --each`) without adding new Aurotrone code per workflow.
+`aurotrone.invoke --each`) without adding new Aurotrone code per workflow.
 
 ## Enable
 

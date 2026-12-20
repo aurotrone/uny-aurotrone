@@ -8,8 +8,8 @@ import {
   loadTranscriptEvents,
   replaceSessionEntry,
 } from "../../../config/sessions/session-accessor.js";
-import { runOStateWriteTransaction } from "../../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
+import { runAurotroneStateWriteTransaction } from "../../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
 import { loadPendingFinalDeliveryPayload } from "../registry/subagent-delivery-state.js";
 import { subagentRuns } from "../registry/subagent-registry-memory.js";
 import { restoreSubagentRunsFromDisk } from "../registry/subagent-registry-persistence.js";
@@ -42,7 +42,7 @@ import type { RequesterWakeCommittedWrite } from "./subagent-completion-mutation
 vi.mock("../registry/subagent-registry.js", () => ({ resumeSubagentRun: vi.fn() }));
 
 describe("persisted subagent requester wakes", () => {
-  const db = useCompletionDatabase("o-subagent-wake-");
+  const db = useCompletionDatabase("aurotrone-subagent-wake-");
 
   const persistOwner = (input: ReturnType<typeof records>) =>
     seedSubagentCompletionOwner({
@@ -149,7 +149,7 @@ describe("persisted subagent requester wakes", () => {
       mutateRequesterCompletionBatch({
         entries: [input.subagent],
         operation: { kind: "complete" },
-        context: captureOStateWorkerContext(),
+        context: captureAurotroneStateWorkerContext(),
         assertCurrent() {
           if (subagentRuns.get(input.subagent.runId) !== input.subagent) {
             throw new Error("Retirement lost its exact registered owner");
@@ -166,7 +166,7 @@ describe("persisted subagent requester wakes", () => {
     }
     const receipt = committed;
     expect(loadRegistry().has(input.subagent.runId)).toBe(false);
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       () => {
         const sql = observeHostDataSql();
         try {

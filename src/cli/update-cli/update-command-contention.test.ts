@@ -13,8 +13,8 @@ import {
 } from "../../infra/update-run-ledger.js";
 import { defaultRuntime } from "../../runtime.js";
 import { classifyUpdateOutcome } from "../../shared/update-outcome-classification.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { VERSION } from "../../version.js";
 import { cleanupUpdateCommandTest } from "./update-command-cleanup.test-support.js";
 import { updateFinalizeCommand } from "./update-command-finalize.js";
@@ -60,8 +60,8 @@ function state() {
   const previous = createUpdateRun({ trigger: "cli" });
   finishUpdateRun(previous.runId, { status: "succeeded" });
   const before = getUpdateRun(previous.runId);
-  closeOStateDatabaseForTest();
-  return { filename: resolveOStateSqlitePath(), before };
+  closeAurotroneStateDatabaseForTest();
+  return { filename: resolveAurotroneStateSqlitePath(), before };
 }
 
 it.each(["update", "repair", "completion", "repair completion"] as const)(

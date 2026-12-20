@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { expect, it, vi } from "vitest";
 import { forgetMemoryEntries } from "../memory-forget.js";
 import * as cpuRuntime from "./manager-cpu-worker-runtime.js";
@@ -81,6 +81,38 @@ async function expectReaders(manager: Manager, word: string) {
   expect(results[0]?.snippet).toContain(word);
   expect((await manager.listTriggerCandidates())[0]?.snippet).toContain(word);
 }
+
+it("skips keyword work for untagged memory until a trigger is published", async () => {
+  const filename = path.join(fixture.paths.workspace, "MEMORY.md");
+  await fs.writeFile(filename, "- Remember violetcompass.\n" + "Other note.\n".repeat(1_200));
+  const manager = await fixture.getFreshManager(createConfig());
+  const triggerSearch = () =>
+    manager.search("violetcompass", {
+      sources: ["memory"],
+      lexicalOnly: true,
+      purpose: "trigger-recall",
+      minScore: 0,
+    });
+  const keyword = vi.spyOn(cpuRuntime, "runMemoryKeywordSearch");
+  try {
+    await expect(triggerSearch()).resolves.toEqual([]);
+    expect(keyword).not.toHaveBeenCalled();
+    expect((await manager.statusAsync()).chunks).toBe(0);
+    await fs.writeFile(filename, "- Remember violetcompass. <!-- project: alpha -->");
+    await expect(triggerSearch()).resolves.toEqual([]);
+    const scoped = await manager.listCuratedProjectCandidates({ activeProjectKeys: ["alpha"] });
+    expect(scoped).toMatchObject([{ projectKey: "alpha" }]);
+    expect(await manager.search("violetcompass", { lexicalOnly: true })).toHaveLength(1);
+    keyword.mockClear();
+    await expect(triggerSearch()).resolves.toEqual([]);
+    expect(keyword).not.toHaveBeenCalled();
+    await fs.writeFile(filename, "- Remember violetcompass. <!-- trigger: compass -->");
+    await manager.sync({ reason: "test", force: true });
+    expect(await triggerSearch()).toMatchObject([{ triggers: "compass" }]);
+  } finally {
+    keyword.mockRestore();
+  }
+});
 
 it("sees published replacements through reused search and curated readers", async () => {
   const filename = path.join(fixture.paths.workspace, "MEMORY.md");

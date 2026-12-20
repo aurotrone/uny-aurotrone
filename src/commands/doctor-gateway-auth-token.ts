@@ -1,11 +1,11 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveSecretInputRef, type SecretRef } from "../config/types.secrets.js";
 import { resolveGatewayAuthToken } from "../gateway/auth-token-resolution.js";
 import { ignoreMissingPath } from "../infra/errno.js";
 import { resolveDefaultSecretProviderAlias } from "../secrets/ref-contract.js";
 
 export async function preserveGatewayAuthTokenForService(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   token: string;
   assertCurrent?: () => void;
@@ -41,8 +41,8 @@ export async function preserveGatewayAuthTokenForService(params: {
   }
   const { stat } = await import("node:fs/promises");
   const { randomUUID } = await import("node:crypto");
-  const { resolveOStateSqlitePath } = await import("../state/o-state-db.paths.js");
-  const databasePath = resolveOStateSqlitePath(params.env);
+  const { resolveAurotroneStateSqlitePath } = await import("../state/aurotrone-state-db.paths.js");
+  const databasePath = resolveAurotroneStateSqlitePath(params.env);
   const existing = await stat(databasePath).catch(ignoreMissingPath);
   let backupPath: string | undefined;
   if (existing) {
@@ -65,7 +65,7 @@ export async function preserveGatewayAuthTokenForService(params: {
 }
 
 export async function resolveGatewayAuthTokenForService(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   options: { allowExecSecretRefs?: boolean } = {},
 ): Promise<{ token?: string; unavailableReason?: string }> {

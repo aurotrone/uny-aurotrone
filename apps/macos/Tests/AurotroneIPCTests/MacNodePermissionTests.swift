@@ -1,6 +1,6 @@
 import Foundation
-import OIPC
-import OKit
+import AurotroneIPC
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -8,10 +8,10 @@ import Testing
 @MainActor
 struct MacNodePermissionTests {
     @Test(arguments: [
-        OPermissionState.notDetermined, .denied, .restartRequired, .staleGrant, .disabledInO,
+        AurotronePermissionState.notDetermined, .denied, .restartRequired, .staleGrant, .disabledInAurotrone,
     ])
     func `native commands preserve permission details without performing the operation`(
-        state: OPermissionState) async
+        state: AurotronePermissionState) async
     {
         let cases: [(String, String, [Capability])] = [
             ("screen.snapshot", "{}", [.screenRecording]),
@@ -29,7 +29,7 @@ struct MacNodePermissionTests {
         ]
         await TestIsolation.withUserDefaultsValues([
             cameraEnabledKey: true,
-            locationModeKey: OLocationMode.whileUsing.rawValue,
+            locationModeKey: AurotroneLocationMode.whileUsing.rawValue,
         ]) {
             for (command, params, capabilities) in cases {
                 let services = MacNodeRuntimeTests.MainActorServicesProbe()
@@ -63,7 +63,7 @@ struct MacNodePermissionTests {
         await TestIsolation.withUserDefaultsValues([cameraEnabledKey: enabled]) {
             let missing = await PermissionManager.missingPermissions([.cameraEnabled])
             #expect(missing?.details == (enabled ? nil : .init(
-                capabilities: ["cameraEnabled"], state: .disabledInO)))
+                capabilities: ["cameraEnabled"], state: .disabledInAurotrone)))
             #expect(await PermissionManager.ensure([.cameraEnabled], interactive: false) == [.cameraEnabled: enabled])
             #expect(SystemSettingsURLSupport.settingsCandidates(for: .cameraEnabled).isEmpty)
         }
@@ -101,13 +101,13 @@ struct MacNodePermissionTests {
 
     @Test func `wire error keeps permission details and does not suggest automatic retry`() throws {
         let error = try #require(PermissionManager.missingPermission([
-            (.accessibility, .staleGrant), (.screenRecording, .denied), (.computerControl, .disabledInO),
+            (.accessibility, .staleGrant), (.screenRecording, .denied), (.computerControl, .disabledInAurotrone),
         ]))
         let data = try JSONEncoder().encode(error)
-        let decoded = try JSONDecoder().decode(ONodeError.self, from: data)
+        let decoded = try JSONDecoder().decode(AurotroneNodeError.self, from: data)
         #expect(decoded == error)
         #expect(decoded.retryable == nil)
         #expect(decoded.details == .init(
-            capabilities: ["accessibility", "screenRecording", "computerControl"], state: .disabledInO))
+            capabilities: ["accessibility", "screenRecording", "computerControl"], state: .disabledInAurotrone))
     }
 }

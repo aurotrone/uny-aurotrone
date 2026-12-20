@@ -10,10 +10,10 @@ import {
   signStatement,
   type Ed25519PublicKey,
   type IrohEndpointKey,
-} from "../../../packages/o-id-protocol/src/index.js";
-import { createOIdAuthority, type LinkPreparation } from "./authority.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import { createAurotroneIdAuthority, type LinkPreparation } from "./authority.js";
 import type { StoredAuro } from "./auro-store.js";
-import { linkedAuro, memoryStore as profileFixture } from "./o-id.test-support.js";
+import { linkedAuro, memoryStore as profileFixture } from "./aurotrone-id.test-support.js";
 
 const K_SRV = formatIrohEndpointKey(randomBytes(32)) as IrohEndpointKey;
 
@@ -73,7 +73,7 @@ async function ownerCeremony(prep: LinkPreparation) {
 
 async function prepared() {
   const store = memoryStore();
-  const authority = createOIdAuthority(store);
+  const authority = createAurotroneIdAuthority(store);
   const kGw = formatEd25519PublicKey((await generateEd25519Signer()).publicKey) as Ed25519PublicKey;
   const prep = await authority.prepareLink({
     kSrv: K_SRV,
@@ -177,7 +177,7 @@ describe("Aurotrone ID membership authority: linking", () => {
       await gate;
       return await backing.read();
     });
-    const authority = createOIdAuthority({ read, write: backing.write });
+    const authority = createAurotroneIdAuthority({ read, write: backing.write });
     const first = authority.load();
     const written = authority.recordDiscovery({ mailbox_cursor: "after-load" });
     const second = authority.load();
@@ -203,7 +203,7 @@ it("withdraws all authority and refuses later writes if a rejected write cannot 
       throw new Error("acknowledgement lost");
     }
   });
-  const authority = createOIdAuthority({ read, write, profiles: backing.profiles });
+  const authority = createAurotroneIdAuthority({ read, write, profiles: backing.profiles });
   const ownerPeer = (await authority.admittedPeerKeys()).admitted[0]!;
   const isOwner = await authority.prepareOwnerPeerCheck(ownerPeer);
   uncertain = true;

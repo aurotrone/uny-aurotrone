@@ -17,8 +17,8 @@ import {
 } from "../infra/outbound/delivery-queue.test-helpers.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
-import { closeOAgentDatabasesForTest } from "../state/o-agent-db.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { createOutboundTestPlugin, createTestRegistry } from "../test-utils/channel-plugins.js";
 import { clearCronJobActive, markCronJobActive } from "./active-jobs.js";
 import { resolveAdmittedCronCompletionStatus } from "./completion-status.js";
@@ -63,7 +63,7 @@ describe("automation results after an ambiguous transport failure", () => {
     vi.stubEnv("AUROTRONE_STATE_DIR", fixtures.tmpDir());
   });
   afterEach(() => {
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
     vi.unstubAllEnvs();
     vi.useRealTimers();
     resetPluginRuntimeStateForTest();
@@ -104,7 +104,7 @@ describe("automation results after an ambiguous transport failure", () => {
     return { visible, routed, attempts: () => attempts };
   }
 
-  const readHistory = () => readCronRunRecordsInDatabase(openOStateDatabase().db, job.id);
+  const readHistory = () => readCronRunRecordsInDatabase(openAurotroneStateDatabase().db, job.id);
   const onDeliveryReceipt = vi.fn();
   const send = (
     completion: boolean,
@@ -282,8 +282,8 @@ describe("automation results after an ambiguous transport failure", () => {
       }
       expect(
         executeSqliteQuerySync(
-          openOStateDatabase().db,
-          getNodeSqliteKysely<CronRunReceiptDatabase>(openOStateDatabase().db)
+          openAurotroneStateDatabase().db,
+          getNodeSqliteKysely<CronRunReceiptDatabase>(openAurotroneStateDatabase().db)
             .selectFrom("cron_run_receipts")
             .select("receipt_id")
             .where("receipt_id", "=", handle.receiptId),

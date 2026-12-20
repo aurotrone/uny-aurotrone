@@ -64,7 +64,7 @@ it("follows the replacement theme's Lobsterdex availability", () => {
   });
   flush();
   expect(
-    view.container.querySelector("o-lobsterdex-page .lobsterdex-page__grid"),
+    view.container.querySelector("aurotrone-lobsterdex-page .lobsterdex-page__grid"),
   ).not.toBeNull();
   setCurrent(second.source);
   flush();

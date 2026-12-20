@@ -27,7 +27,7 @@ type DeepReadonly<T> = T extends (...args: never[]) => unknown
 type RuntimeConfigAfterWrite = import("../../config/config.js").ConfigWriteAfterWrite;
 type RuntimeConfigReplaceResult = import("../../config/mutate.js").ConfigReplaceResult;
 type RuntimeProviderListParams = {
-  config?: import("../../config/types.o.js").OConfig;
+  config?: import("../../config/types.aurotrone.js").AurotroneConfig;
 };
 type RuntimeSessionEntry = import("../../config/sessions/types.js").SessionEntry;
 type RuntimeSessionPluginExtensions =
@@ -88,8 +88,8 @@ export type PluginRuntimeCore = {
   decisions: import("../../decisions/runtime-types.js").DecisionRuntimeV2;
   config: {
     current: {
-      (options: { clone: true }): import("../../config/types.o.js").OConfig;
-      (): DeepReadonly<import("../../config/types.o.js").OConfig>;
+      (options: { clone: true }): import("../../config/types.aurotrone.js").AurotroneConfig;
+      (): DeepReadonly<import("../../config/types.aurotrone.js").AurotroneConfig>;
     };
     mutateConfigFile: <T = void>(params: {
       base?: ConfigMutationBase;
@@ -97,15 +97,15 @@ export type PluginRuntimeCore = {
       afterWrite: RuntimeConfigAfterWrite;
       writeOptions?: RuntimeWriteConfigOptions;
       mutate: (
-        draft: import("../../config/types.o.js").OConfig,
+        draft: import("../../config/types.aurotrone.js").AurotroneConfig,
         context: {
-          snapshot: import("../../config/types.o.js").ConfigFileSnapshot;
+          snapshot: import("../../config/types.aurotrone.js").ConfigFileSnapshot;
           previousHash: string | null;
         },
       ) => Promise<T | void> | T | void;
     }) => Promise<RuntimeConfigReplaceResult & { result: T | undefined }>;
     replaceConfigFile: (params: {
-      nextConfig: import("../../config/types.o.js").OConfig;
+      nextConfig: import("../../config/types.aurotrone.js").AurotroneConfig;
       baseHash?: string;
       afterWrite: RuntimeConfigAfterWrite;
       writeOptions?: RuntimeWriteConfigOptions;
@@ -126,7 +126,7 @@ export type PluginRuntimeCore = {
     resolveAgentIdentity: typeof import("../../agents/identity.js").resolveAgentIdentity;
     resolveSessionCatalogCreateTarget: typeof import("./runtime-agent-session-catalog.js").resolveAgentCatalogCreateTarget;
     resolveThinkingDefault: (params: {
-      cfg: import("../../config/types.o.js").OConfig;
+      cfg: import("../../config/types.aurotrone.js").AurotroneConfig;
       provider: string;
       model: string;
       catalog?: import("../../agents/model-catalog.types.js").ModelCatalogEntry[];
@@ -172,7 +172,7 @@ export type PluginRuntimeCore = {
       resolveStorePath: typeof import("../../config/sessions/paths.js").resolveSessionStorePathCore;
       createSessionEntry: (
         params: {
-          cfg: import("../../config/types.o.js").OConfig;
+          cfg: import("../../config/types.aurotrone.js").AurotroneConfig;
           key: string;
           agentId?: string;
           label?: string;
@@ -458,18 +458,18 @@ export type PluginRuntimeCore = {
     isProviderApiKeyConfigured: typeof import("../provider-auth-availability.js").isProviderApiKeyConfigured;
     isProviderApiKeyConfiguredAsync: typeof import("../provider-auth-availability.js").isProviderApiKeyConfiguredAsync;
     getApiKeyForModel: (params: {
-      model: import("o/plugin-sdk/llm").Model<import("o/plugin-sdk/llm").Api>;
-      cfg?: import("../../config/types.o.js").OConfig;
+      model: import("aurotrone/plugin-sdk/llm").Model<import("aurotrone/plugin-sdk/llm").Api>;
+      cfg?: import("../../config/types.aurotrone.js").AurotroneConfig;
       workspaceDir?: string;
     }) => Promise<import("../../agents/model-auth-runtime-shared.js").ResolvedProviderAuth>;
     getRuntimeAuthForModel: (params: {
-      model: import("o/plugin-sdk/llm").Model<import("o/plugin-sdk/llm").Api>;
-      cfg?: import("../../config/types.o.js").OConfig;
+      model: import("aurotrone/plugin-sdk/llm").Model<import("aurotrone/plugin-sdk/llm").Api>;
+      cfg?: import("../../config/types.aurotrone.js").AurotroneConfig;
       workspaceDir?: string;
     }) => Promise<import("./model-auth-types.js").ResolvedProviderRuntimeAuth>;
     resolveApiKeyForProvider: (params: {
       provider: string;
-      cfg?: import("../../config/types.o.js").OConfig;
+      cfg?: import("../../config/types.aurotrone.js").AurotroneConfig;
       workspaceDir?: string;
     }) => Promise<import("../../agents/model-auth-runtime-shared.js").ResolvedProviderAuth>;
   };

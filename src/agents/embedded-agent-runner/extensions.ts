@@ -76,7 +76,7 @@ export function buildEmbeddedExtensionFactories(params: {
         typeof event.toolCallId === "string" && event.toolCallId.trim()
           ? event.toolCallId
           : undefined;
-      const toolCallId = eventToolCallId ?? `o-${randomUUID()}`;
+      const toolCallId = eventToolCallId ?? `aurotrone-${randomUUID()}`;
       const current: AgentToolResult<unknown> = {
         content: Array.isArray(event.content) ? event.content : [],
         details: event.details,

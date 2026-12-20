@@ -30,7 +30,7 @@ afterEach(restoreMocksAndEnvs);
 it.skipIf(process.platform === "win32")(
   "refuses SSH command launch when custody retires during path preparation",
   async ({ signal }) => {
-    const directory = tempDirs.make("o-container-custody-");
+    const directory = tempDirs.make("aurotrone-container-custody-");
     const marker = path.join(directory, "effect");
     writeFakeContainerExecutable(
       directory,
@@ -117,9 +117,9 @@ it.skipIf(process.platform === "win32").for([
   mockProcessPlatform(("platform" in entry ? entry.platform : undefined) ?? "linux");
   vi.spyOn(process, "getuid").mockReturnValue(("uid" in entry ? entry.uid : undefined) ?? 1000);
   vi.mocked(resolveGatewayServiceCgroupDirectory).mockReturnValue(
-    "delegated" in entry ? undefined : "/sys/fs/cgroup/system.slice/o.service",
+    "delegated" in entry ? undefined : "/sys/fs/cgroup/system.slice/aurotrone.service",
   );
-  const directory = tempDirs.make("o-container-scope-");
+  const directory = tempDirs.make("aurotrone-container-scope-");
   writeFakeSystemdScope(directory);
   writeFakeContainerExecutable(
     directory,

@@ -7,12 +7,12 @@ import {
   appendTranscriptMessage,
   replaceSessionEntrySync,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as historyBudget from "../../gateway/chat-history-budget.js";
 import * as historyPages from "../../gateway/server-methods/chat-history-pages.js";
 import { readChatHistoryMessageId } from "../../gateway/session-history-tail.js";
 import { createSessionRowProjection } from "../../gateway/session-row-projection.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   bindEmbeddedSessionRowProjection,
   createEmbeddedCallGateway,
@@ -20,7 +20,7 @@ import {
 import { createSessionsHistoryTool } from "./sessions-history-tool.js";
 import { createSessionsSearchTool } from "./sessions-search-tool.js";
 
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: { entries: { main: {}, work: {} } },
   tools: { sessions: { visibility: "agent" } },
 };
@@ -63,13 +63,13 @@ function append(
 }
 
 describe("embedded session history anchors", () => {
-  let state: Awaited<ReturnType<typeof createOTestState>>;
+  let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
   let projection: Awaited<ReturnType<typeof createSessionRowProjection>> | undefined;
   let unbindProjection: (() => void) | undefined;
   beforeEach(async () => {
     projection = undefined;
     unbindProjection = undefined;
-    state = await createOTestState({ prefix: "embedded-anchor-test-" });
+    state = await createAurotroneTestState({ prefix: "embedded-anchor-test-" });
     setRuntimeConfigSnapshot(config);
     replaceSessionEntrySync(scope, { sessionId: scope.sessionId, updatedAt: Date.now() });
     for (const [index, id] of ["old", "middle", "newest"].entries()) {
@@ -195,7 +195,7 @@ describe("embedded session history anchors", () => {
     "preserves continuation facts for the $name through the embedded tool",
     async ({ seq, offset, windowReset, messageSequences }) => {
       const messages = [
-        { role: "assistant", content: "current tail", __o: { id: "local", seq } },
+        { role: "assistant", content: "current tail", __aurotrone: { id: "local", seq } },
       ];
       vi.spyOn(historyPages, "readChatHistoryPage").mockResolvedValueOnce({
         messages,
@@ -316,7 +316,7 @@ describe("embedded session history anchors", () => {
   it.each(["self", "sandbox", "cross-agent"])(
     "keeps %s access restrictions intact",
     async (restriction) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         ...config,
         tools: {
           sessions: {

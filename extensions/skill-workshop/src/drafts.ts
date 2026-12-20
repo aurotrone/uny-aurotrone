@@ -1,21 +1,21 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { root } from "o/plugin-sdk/file-access-runtime";
-import { KeyedAsyncQueue } from "o/plugin-sdk/keyed-async-queue";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { root } from "aurotrone/plugin-sdk/file-access-runtime";
+import { KeyedAsyncQueue } from "aurotrone/plugin-sdk/keyed-async-queue";
 import {
   listSkillCopyFiles,
   MAX_SKILL_SUPPORT_FILE_BYTES,
   readSkillCopyFile,
   SKILL_FILE,
   splitSkillFrontmatter,
-} from "o/plugin-sdk/skill-authoring-runtime";
+} from "aurotrone/plugin-sdk/skill-authoring-runtime";
 import {
   pathExists,
   removePathWithinRoot,
   type WorkshopChange,
-} from "o/plugin-sdk/skill-workshop-host-runtime";
+} from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
 import { resolveSkillWorkshopConfig } from "./config.js";
 import {
   EXISTING_SKILL_NAME_PATTERN,
@@ -48,7 +48,7 @@ export type WorkshopDraft = {
   files: string[];
 };
 
-function resolveDraftDir(config: OConfig, agentId: string, id: string): string {
+function resolveDraftDir(config: AurotroneConfig, agentId: string, id: string): string {
   if (!DRAFT_ID_PATTERN.test(id)) {
     throw new WorkshopWriteError(`Invalid draft id "${id}". Call action=list to see drafts.`);
   }
@@ -56,7 +56,7 @@ function resolveDraftDir(config: OConfig, agentId: string, id: string): string {
 }
 
 async function readDraft(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   draftsDir: string,
   id: string,
@@ -83,7 +83,7 @@ async function readDraft(
 }
 
 export async function listWorkshopDrafts(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
 ): Promise<WorkshopDraft[]> {
   const draftsDir = resolveWorkshopDraftsDir(config, agentId);
@@ -103,7 +103,7 @@ export async function listWorkshopDrafts(
 }
 
 export async function saveWorkshopDraft(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   params: { name: string; content: string; reason?: string; assertLive?: () => void },
 ): Promise<string> {
@@ -139,7 +139,7 @@ export async function saveWorkshopDraft(
 }
 
 export async function viewWorkshopDraft(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   id: string,
   filePath?: string,
@@ -165,7 +165,7 @@ export async function viewWorkshopDraft(
 }
 
 export async function discardWorkshopDraft(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   id: string,
   assertLive?: () => void,

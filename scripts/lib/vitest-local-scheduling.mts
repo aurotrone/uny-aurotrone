@@ -81,7 +81,7 @@ export function detectVitestHostInfo() {
   };
 }
 
-const SCHEDULING_HOST_INFO = Symbol.for("o.vitestSchedulingHostInfo");
+const SCHEDULING_HOST_INFO = Symbol.for("aurotrone.vitestSchedulingHostInfo");
 
 function schedulingHostInfo(): ReturnType<typeof detectVitestHostInfo> {
   const store = globalThis as Record<PropertyKey, unknown>;

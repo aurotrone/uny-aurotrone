@@ -39,7 +39,7 @@ const WizardStepControls = lazy(() => import("../../components/wizard-step-contr
 });
 
 export type WizardViewProps = {
-  onDialogRef?: (element: import("../../components/modal-dialog.tsx").OModalDialog) => void;
+  onDialogRef?: (element: import("../../components/modal-dialog.tsx").AurotroneModalDialog) => void;
   mode: "auth" | "prepare" | "activate";
   state: ModelSetupWizardState;
   busy?: boolean;
@@ -134,7 +134,7 @@ export function ModelSetupWizard(props: WizardViewProps): JSX.Element {
   };
   return (
     <Show when={displayPhase() !== "idle"}>
-      <o-modal-dialog
+      <aurotrone-modal-dialog
         prop:initialFocus={initialFocus}
         ref={(element) => props.onDialogRef?.(element)}
         label={t(copy().dialog)}
@@ -396,7 +396,7 @@ export function ModelSetupWizard(props: WizardViewProps): JSX.Element {
                 recovery() === "open-settings"
               }
             >
-              <o-modal-actions class="oc-dialog__footer model-setup-wizard__footer">
+              <aurotrone-modal-actions class="oc-dialog__footer model-setup-wizard__footer">
                 <button type="button" class="btn" onClick={() => props.onClose()}>
                   {t("common.close")}
                 </button>
@@ -417,10 +417,10 @@ export function ModelSetupWizard(props: WizardViewProps): JSX.Element {
                         : "modelSetup.wizard.startAgain",
                   )}
                 </button>
-              </o-modal-actions>
+              </aurotrone-modal-actions>
             </Show>
             <Show when={displayPhase() === "done"}>
-              <o-modal-actions class="oc-dialog__footer model-setup-wizard__footer">
+              <aurotrone-modal-actions class="oc-dialog__footer model-setup-wizard__footer">
                 <button
                   ref={autofocusRef}
                   type="button"
@@ -449,11 +449,11 @@ export function ModelSetupWizard(props: WizardViewProps): JSX.Element {
                     </button>
                   )}
                 </Show>
-              </o-modal-actions>
+              </aurotrone-modal-actions>
             </Show>
           </Show>
         </div>
-      </o-modal-dialog>
+      </aurotrone-modal-dialog>
     </Show>
   );
 }

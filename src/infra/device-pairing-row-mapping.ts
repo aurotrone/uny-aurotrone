@@ -2,11 +2,11 @@ import type { Selectable } from "kysely";
 import type { PairingSetupAccess } from "../shared/device-bootstrap-profile.js";
 import { isNodeHostStats } from "../shared/node-host-stats.js";
 import type {
-  DB as OStateKyselyDatabase,
+  DB as AurotroneStateKyselyDatabase,
   DevicePairingPaired,
   DevicePairingPending,
   DeviceBootstrapTokens,
-} from "../state/o-state-db.generated.js";
+} from "../state/aurotrone-state-db.generated.js";
 import type {
   DeviceAuthToken,
   DeviceBootstrapTokenRecord,
@@ -25,7 +25,7 @@ const APPROVAL_KIND_MEMBERS = {
   "trusted-proxy": true,
   "remote-ingress": true,
   "ssh-verified": true,
-  "o-id-node": true,
+  "aurotrone-id-node": true,
   bootstrap: true,
 } satisfies Record<PairedDeviceApprovalKind, true>;
 const APPROVAL_KINDS = new Set(Object.keys(APPROVAL_KIND_MEMBERS));
@@ -144,7 +144,7 @@ function fromSetupCompletionDeliveryStateColumn(
 }
 
 export function fromSetupCompletionRow(
-  row: Selectable<OStateKyselyDatabase["device_pair_setup_completions"]>,
+  row: Selectable<AurotroneStateKyselyDatabase["device_pair_setup_completions"]>,
 ): DevicePairSetupCompletionRecord {
   return {
     setupId: row.setup_id,

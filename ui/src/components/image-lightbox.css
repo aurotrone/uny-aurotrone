@@ -1,11 +1,11 @@
-o-image-lightbox {
+aurotrone-image-lightbox {
   display: contents;
 
-  o-modal-dialog {
-    --o-modal-width: 100vw;
-    --o-modal-max-width: 100vw;
-    --o-modal-max-height: 100dvh;
-    --o-modal-backdrop-filter: none;
+  aurotrone-modal-dialog {
+    --aurotrone-modal-width: 100vw;
+    --aurotrone-modal-max-width: 100vw;
+    --aurotrone-modal-max-height: 100dvh;
+    --aurotrone-modal-backdrop-filter: none;
   }
 
   .lightbox {
@@ -51,7 +51,7 @@ o-image-lightbox {
     background-color: var(--media-control-bg-hover);
   }
 
-  o-modal-actions.lightbox-footer {
+  aurotrone-modal-actions.lightbox-footer {
     position: fixed;
     z-index: 1;
     right: max(16px, calc(12px + var(--safe-area-right, 0px)));

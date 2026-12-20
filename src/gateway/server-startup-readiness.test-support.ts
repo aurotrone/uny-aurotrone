@@ -13,7 +13,7 @@ import {
   createAgentDatabaseInspectionRefusal,
   recordAgentDatabaseAdmissions,
 } from "../state/agent-database-admission.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import type { PreparedReadinessChecker } from "./health/types.js";
 import { STARTUP_UNAVAILABLE_GATEWAY_METHODS } from "./methods/core-method-policy.js";
 import type { GatewayStartupModuleMocks } from "./server-startup-module-mocks.test-support.js";
@@ -247,14 +247,14 @@ export function registerGatewayStartupReadinessTests(params: {
 
 export async function expectCoreAgentDatabaseReadiness(
   getReadiness: PreparedReadinessChecker,
-  state: OTestState,
+  state: AurotroneTestState,
 ): Promise<void> {
   expect(getReadiness()).toMatchObject({ ready: true, failing: [] });
   try {
     for (const agentId of ["worker", "main", "aurotrone", "crestodian"]) {
       const refusal = createAgentDatabaseInspectionRefusal({
         agentId,
-        paths: [state.statePath(`agents/${agentId}/o-agent.sqlite`)],
+        paths: [state.statePath(`agents/${agentId}/aurotrone-agent.sqlite`)],
         reason: `Agent ${agentId} requires session identity migration.`,
       });
       recordAgentDatabaseAdmissions([refusal], { source: "startup", env: state.env });

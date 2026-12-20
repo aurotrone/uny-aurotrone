@@ -1,4 +1,4 @@
-import { readStringField as readItemString } from "o/plugin-sdk/string-coerce-runtime";
+import { readStringField as readItemString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { CodexThreadItem } from "./protocol.js";
 
 export type AssistantCompletion = Pick<CodexThreadItem, "type" | "id" | "text"> & {

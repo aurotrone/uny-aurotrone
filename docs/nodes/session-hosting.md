@@ -157,7 +157,7 @@ The agent works directly in the folder, with no worktree or copy on the Gateway.
 
 Set `nodeHost.workerRuns.isolation` to `"filesystem"` to limit the worker and its child processes. They can write only the workspace, a private HOME, and a temporary directory, and can otherwise read only runtime code, system libraries, and CA files. It requires Linux with Landlock ABI 3 or later; without it, launches fail. Stop existing workers before enabling it, and restart the node host afterwards.
 
-O-runtime sessions don't run on nodes with `"filesystem"` or `"container"` isolation yet; the Gateway refuses the placement. Codex sessions are unaffected.
+Aurotrone-runtime sessions don't run on nodes with `"filesystem"` or `"container"` isolation yet; the Gateway refuses the placement. Codex sessions are unaffected.
 
 This mode does not restrict network access, signals, or inherited file descriptors. If Git history cannot be exported, verified file changes are kept and the session reports that commits were not adopted. After an abrupt node-host exit, remove leftover temporary directories only once its worker processes have exited.
 
@@ -172,7 +172,7 @@ Set isolation to `"container"` on the node to run each worker in its own contain
       enabled: true,
       isolation: "container",
       // Optional: use a digest-pinned, private-registry, or preloaded image.
-      // containerImage: "registry.example.com/o/node:24.24.0-slim",
+      // containerImage: "registry.example.com/aurotrone/node:24.24.0-slim",
     },
   },
 }

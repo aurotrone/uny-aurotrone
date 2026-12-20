@@ -4,13 +4,13 @@ import {
   normalizeQuestionTimeoutSeconds,
   resolveToolExecutionErrorKind,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   copyInternalToolResultState,
   readAutomationToolCreation,
   runWithAsyncWorkResources,
-} from "o/plugin-sdk/agent-harness-tool-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import {
   addSafeTimeoutDelayGraceMs,
   addTimerTimeoutGraceMs,
@@ -18,8 +18,8 @@ import {
   floorPositiveFiniteNumber as readPositiveFiniteTimeoutMs,
   parseStrictNonNegativeInteger,
   MAX_TIMER_TIMEOUT_MS,
-} from "o/plugin-sdk/number-runtime";
-import { truncateWithMarker } from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
+import { truncateWithMarker } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import {
   createFailedDynamicToolResponse,
   failedToolResult,

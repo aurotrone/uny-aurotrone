@@ -1,8 +1,8 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.GatewayChannelsSummary
-import ai.o.app.GatewaySummaryState
-import ai.o.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.GatewayChannelsSummary
+import ai.aurotrone.app.GatewaySummaryState
+import ai.aurotrone.app.ui.design.AuroDesignTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue

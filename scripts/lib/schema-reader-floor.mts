@@ -48,7 +48,7 @@ const LIST_KEYS = {
 } as const;
 const LANDING = "If the raise is intended, a maintainer lands this PR by hand.";
 const STATE_GREEN_PATH =
-  "The shared-state store raises its floor on every version bump, even an additive one, so keep the version and add a table that its owner creates on first use, or a nullable column through the startup-additive owner (`AURO_STARTUP_ADDITIVE_STATE_COLUMN_DEFINITIONS` in `src/state/o-state-db-additive-columns.ts`).";
+  "The shared-state store raises its floor on every version bump, even an additive one, so keep the version and add a table that its owner creates on first use, or a nullable column through the startup-additive owner (`AURO_STARTUP_ADDITIVE_STATE_COLUMN_DEFINITIONS` in `src/state/aurotrone-state-db-additive-columns.ts`).";
 
 type Catalog = {
   db: DatabaseSync;
@@ -168,7 +168,7 @@ function findAllowlistBypasses(
 }
 
 const FLOOR_WRITE =
-  /\b(?:INSERT\s+INTO|UPDATE|ALTER\s+TABLE|DELETE\s+FROM|DROP\s+TABLE|TRUNCATE(?:\s+TABLE)?)\s+(?:IF\s+EXISTS\s+)?(?:[\w"]+\.)?"?o_schema_meta\b/iu;
+  /\b(?:INSERT\s+INTO|UPDATE|ALTER\s+TABLE|DELETE\s+FROM|DROP\s+TABLE|TRUNCATE(?:\s+TABLE)?)\s+(?:IF\s+EXISTS\s+)?(?:[\w"]+\.)?"?aurotrone_schema_meta\b/iu;
 
 function migrationSchemaOrError(schema: (version: number) => string, version: number): string {
   try {
@@ -217,12 +217,12 @@ function evaluateAgentContent(input: FloorInput): string[] {
     }
     if (rewritten.length > 0) {
       messages.push(
-        `schema-reader-floor: \`getOAgentMigrationSchema\` changes the SQLite schema of released versions ${rewritten.join(", ")}. Admission and the reader-floor simulation compare stores with these schemas, so they must stay byte for byte; add a branch for the new version only. ${LANDING}`,
+        `schema-reader-floor: \`getAurotroneAgentMigrationSchema\` changes the SQLite schema of released versions ${rewritten.join(", ")}. Admission and the reader-floor simulation compare stores with these schemas, so they must stay byte for byte; add a branch for the new version only. ${LANDING}`,
       );
     }
     if (migrationSchemaOrError(after.migrationSchema, after.version) !== after.sql) {
       messages.push(
-        `schema-reader-floor: \`getOAgentMigrationSchema(${after.version})\` differs from \`src/state/o-agent-schema.sql\`. The current version must answer the canonical schema. ${LANDING}`,
+        `schema-reader-floor: \`getAurotroneAgentMigrationSchema(${after.version})\` differs from \`src/state/aurotrone-agent-schema.sql\`. The current version must answer the canonical schema. ${LANDING}`,
       );
     }
   }

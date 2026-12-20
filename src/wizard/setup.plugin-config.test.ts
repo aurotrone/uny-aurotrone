@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createWizardPrompter } from "../../test/helpers/wizard-prompter.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { PluginConfigUiHint } from "../plugins/types.js";
 import { createNonExitingRuntime } from "../runtime.js";
 import type { WizardMultiSelectParams, WizardPrompter } from "./prompts.js";
@@ -27,7 +27,7 @@ function makeManifestPlugin(
   };
 }
 
-function pluginConfig(config?: Record<string, unknown>): OConfig {
+function pluginConfig(config?: Record<string, unknown>): AurotroneConfig {
   return { plugins: { entries: { fixture: { enabled: true, config } } } };
 }
 
@@ -89,7 +89,7 @@ describe("plugin configuration discovery", () => {
         makeManifestPlugin("nested", { "webSearch.mode": {} }),
       ],
     });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: {
         entries: {
           partial: { config: { mode: "mirror" } },
@@ -162,7 +162,7 @@ describe("setupPluginConfig", () => {
   });
 
   it("rejects prototype-polluting paths without mutating config", async () => {
-    const pollutionProbe = "oPluginPollutionProbe";
+    const pollutionProbe = "aurotronePluginPollutionProbe";
     manifest({ [`safe.__proto__.${pollutionProbe}`]: { label: "Unsafe field" } });
     const config = pluginConfig();
     await expect(configure(config)).rejects.toThrow(/Invalid path segment/);
@@ -185,7 +185,7 @@ describe("setupPluginConfig", () => {
         hexadecimal: { type: "number" },
       }),
     );
-    let result: OConfig | undefined;
+    let result: AurotroneConfig | undefined;
     const session = new WizardSession(async (prompts) => {
       result = await configure(pluginConfig(), prompts);
     });

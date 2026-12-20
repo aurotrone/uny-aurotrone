@@ -4,7 +4,7 @@ import {
   createSqliteSchemaEnsurer,
   getAdmittedSqliteSchemaFacts,
   runSqliteImmediateTransactionSync,
-} from "./o-runtime-sqlite.js";
+} from "./aurotrone-runtime-sqlite.js";
 
 export const MEMORY_INDEX_CHUNK_PROVENANCE_TABLE = "memory_index_chunk_provenance";
 

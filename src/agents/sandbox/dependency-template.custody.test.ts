@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { createEnteredGate, waitForGate } from "../entered-gate.test-support.js";
 import { writeFakeContainerExecutable } from "./container-engine.scope.test-support.js";
 import { retireSandboxDependencyTemplate } from "./dependency-template.js";
@@ -9,7 +9,7 @@ import { readRegistry, updateRegistry } from "./registry.js";
 import { acquireSandboxGatewayOwner, useSandboxRegistryState } from "./registry.test-support.js";
 import { prepareSandboxStateOwnerPath } from "./state-owner-path.js";
 
-const fixture = useSandboxRegistryState("o-template-custody-");
+const fixture = useSandboxRegistryState("aurotrone-template-custody-");
 
 it.skipIf(process.platform === "win32")(
   "refuses builder retirement after custody is released during physical preparation",
@@ -36,7 +36,7 @@ process.stdout.write(args.includes("{{json .State}}")
       lastUsedAtMs: 1,
       image: "fixture",
     });
-    const databasePath = resolveOStateSqlitePath();
+    const databasePath = resolveAurotroneStateSqlitePath();
     const stateOwnerPath = {
       path: databasePath,
       canonicalPath: await fs.realpath(databasePath),

@@ -5,7 +5,7 @@ import {
   getRuntimeAuthProfileStoreCredentialsRevision,
   getRuntimeAuthProfileStoreSnapshotsRevision,
 } from "../agents/auth-profiles/runtime-snapshots.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withTempDir } from "../test-utils/temp-dir.js";
 import { resolveCommandSecretsFromActiveRuntimeSnapshot } from "./runtime-command-secrets.js";
 import { createEmptyRuntimeWebToolsMetadata } from "./runtime-fast-path.js";
@@ -16,7 +16,7 @@ import { discoverConfigSecretTargetsByIds } from "./target-registry.js";
 
 const firecrawlPath = "plugins.entries.firecrawl.config.webSearch.apiKey";
 function webConfig(
-  web: NonNullable<NonNullable<OConfig["tools"]>["web"]>,
+  web: NonNullable<NonNullable<AurotroneConfig["tools"]>["web"]>,
   enabled: boolean,
 ) {
   return asConfig({
@@ -45,8 +45,8 @@ const forcedWebProviderConfig = webConfig({ search: { enabled: true, provider: "
 discoverConfigSecretTargetsByIds(forcedFallbackConfig, new Set([firecrawlPath]));
 
 function activateMinimalSecretsRuntimeSnapshot(params: {
-  config: OConfig;
-  resolvedConfig?: OConfig;
+  config: AurotroneConfig;
+  resolvedConfig?: AurotroneConfig;
   env: Record<string, string | undefined>;
 }) {
   const snapshot = {
@@ -72,7 +72,7 @@ function activateMinimalSecretsRuntimeSnapshot(params: {
 
 const { prepareSecretsRuntimeSnapshot } = setupSecretsRuntimeSnapshotTestHooks();
 
-function activateWebSnapshot(config: OConfig, key: string) {
+function activateWebSnapshot(config: AurotroneConfig, key: string) {
   vi.stubEnv("AUROTRONE_BUNDLED_PLUGINS_DIR", "extensions");
   vi.stubEnv("AUROTRONE_TEST_TRUST_BUNDLED_PLUGINS_DIR", "1");
   activateMinimalSecretsRuntimeSnapshot({
@@ -156,7 +156,7 @@ describe("runtime command secrets", () => {
   it.skipIf(process.platform === "win32")(
     "serves an exec SecretRef materialized during runtime preparation",
     () =>
-      withTempDir("o-command-secret-exec-", async (root) => {
+      withTempDir("aurotrone-command-secret-exec-", async (root) => {
         const resolverPath = path.join(root, "resolver.sh");
         await fs.writeFile(
           resolverPath,

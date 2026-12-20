@@ -17,7 +17,7 @@ it("imports only the role representation, retaining every captured grant and the
   const next = importLegacyMemberSnapshot(snapshot, memberRoleImport);
   expect(next).toEqual({ ...snapshot, assignedRole: "operator" });
   expect(next.modelPolicy).toBe(snapshot.modelPolicy);
-  expect(next.oIdPrincipal).toBe(snapshot.oIdPrincipal);
+  expect(next.aurotroneIdPrincipal).toBe(snapshot.aurotroneIdPrincipal);
   expect(importLegacyMemberSnapshot(next, memberRoleImport)).toBe(next);
   const queued: QueuedOperatorRecoverySource = { kind: "gateway", snapshot };
   expect(importLegacyMemberQueuedSource(queued, memberRoleImport)).toEqual({
@@ -35,10 +35,10 @@ it("does not turn a profile import into reauthorization of mismatched or broader
     { ...snapshot, rolePolicy: undefined },
     { ...snapshot, rolePolicy: { ...memberRoleImport.policy, agents: "*" as const } },
     { ...snapshot, rolePolicy: { ...memberRoleImport.policy, scopes: ["operator.read" as const] } },
-    { ...snapshot, oIdPrincipal: undefined },
+    { ...snapshot, aurotroneIdPrincipal: undefined },
     {
       ...snapshot,
-      oIdPrincipal: { ...snapshot.oIdPrincipal!, kind: "owner" as const },
+      aurotroneIdPrincipal: { ...snapshot.aurotroneIdPrincipal!, kind: "owner" as const },
     },
   ]) {
     expect(importLegacyMemberSnapshot(candidate, memberRoleImport)).toBe(candidate);
@@ -69,7 +69,7 @@ it("does not rewrite sandbox targets with different subjects, explicit assignmen
     { profileId: "other" },
     { assignedRole: "viewer" },
     { scopes: ["operator.admin"] },
-    { oIdPrincipal: undefined },
+    { aurotroneIdPrincipal: undefined },
   ]) {
     const job = {
       ...makeCronJob({ schedule: { kind: "stream", command: ["watch-source"] } }),

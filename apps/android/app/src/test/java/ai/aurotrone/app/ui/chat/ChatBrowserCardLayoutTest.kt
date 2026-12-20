@@ -1,8 +1,8 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.NodeRuntime
-import ai.o.app.chat.ChatBrowserTab
-import ai.o.app.ui.OTheme
+import ai.aurotrone.app.NodeRuntime
+import ai.aurotrone.app.chat.ChatBrowserTab
+import ai.aurotrone.app.ui.AurotroneTheme
 import android.app.Application
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
@@ -37,7 +37,7 @@ class ChatBrowserCardLayoutTest {
     val canControl = mutableStateOf(true)
     val visible = mutableStateOf(true)
     composeRule.setContent {
-      OTheme {
+      AurotroneTheme {
         ChatBrowserLayout(
           modifier = Modifier.height(height.value),
           browser = { availableHeight ->

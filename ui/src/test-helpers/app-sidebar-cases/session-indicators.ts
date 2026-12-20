@@ -91,7 +91,7 @@ describe("AppSidebar session indicators", () => {
       row.createdActor = { type: "human", id: "profile-ada", label: "Ada" };
       row.owner = { actor: row.createdActor };
       if (row.key !== ownerKey) {
-        row.channelAvatarUrl = `/__o__/channel-avatar/${encodeURIComponent(row.key)}`;
+        row.channelAvatarUrl = `/__aurotrone__/channel-avatar/${encodeURIComponent(row.key)}`;
       }
     }
     const iconRow = sessions.row(iconKey);
@@ -126,7 +126,7 @@ describe("AppSidebar session indicators", () => {
 
     const icon = sidebar.querySelector(`[data-session-key="${iconKey}"]`);
     expect(icon?.querySelector(".session-glyph__emoji")?.textContent).toBe("🦞");
-    expect(icon?.querySelector("o-channel-avatar")).toBeNull();
+    expect(icon?.querySelector("aurotrone-channel-avatar")).toBeNull();
     expect(icon?.querySelector(".session-owner-chip")).toBeNull();
 
     const avatar = sidebar.querySelector(`[data-session-key="${avatarKey}"]`);
@@ -135,14 +135,14 @@ describe("AppSidebar session indicators", () => {
       "blob:channel-avatar",
     );
     expect(
-      avatar?.querySelector<HTMLElement>("o-channel-avatar > span")?.style.display,
+      avatar?.querySelector<HTMLElement>("aurotrone-channel-avatar > span")?.style.display,
     ).toBe("none");
 
     const owner = sidebar.querySelector(`[data-session-key="${ownerKey}"]`);
-    expect(owner?.querySelector("o-channel-avatar")).toBeNull();
+    expect(owner?.querySelector("aurotrone-channel-avatar")).toBeNull();
     expect(owner?.querySelector(".session-owner-chip")).not.toBeNull();
     expect(fetchMock).toHaveBeenCalledWith(
-      `/__o__/channel-avatar/${encodeURIComponent(avatarKey)}`,
+      `/__aurotrone__/channel-avatar/${encodeURIComponent(avatarKey)}`,
       {
         headers: { Authorization: "Bearer avatar-token" },
         signal: expect.any(AbortSignal),
@@ -152,8 +152,8 @@ describe("AppSidebar session indicators", () => {
 
   it("refetches a mounted channel avatar when its route revision changes", async () => {
     const avatarKey = "agent:main:avatar-revision";
-    const missingUrl = `/__o__/channel-avatar/${encodeURIComponent(avatarKey)}?v=old`;
-    const restoredUrl = `/__o__/channel-avatar/${encodeURIComponent(avatarKey)}?v=new`;
+    const missingUrl = `/__aurotrone__/channel-avatar/${encodeURIComponent(avatarKey)}?v=old`;
+    const restoredUrl = `/__aurotrone__/channel-avatar/${encodeURIComponent(avatarKey)}?v=new`;
     const sessions = createSessionsHarness("main", [avatarKey]);
     const result = sessions.result;
     const row = sessions.row(avatarKey);
@@ -218,7 +218,7 @@ describe("AppSidebar session indicators", () => {
     );
     expect(
       sidebar.querySelector<HTMLElement>(
-        `[data-session-key="${avatarKey}"] o-channel-avatar > span`,
+        `[data-session-key="${avatarKey}"] aurotrone-channel-avatar > span`,
       )?.style.display,
     ).toBe("none");
   });
@@ -228,7 +228,7 @@ describe("AppSidebar session indicators", () => {
     const sessions = createSessionsHarness("main", [avatarKey]);
     const result = sessions.result;
     const row = sessions.row(avatarKey);
-    row.channelAvatarUrl = `/__o__/channel-avatar/${encodeURIComponent(avatarKey)}`;
+    row.channelAvatarUrl = `/__aurotrone__/channel-avatar/${encodeURIComponent(avatarKey)}`;
     row.createdActor = { type: "human", id: "profile-ada", label: "Ada" };
     row.owner = { actor: row.createdActor };
     result.owners = [
@@ -244,7 +244,7 @@ describe("AppSidebar session indicators", () => {
     const { sidebar } = await mountSidebar(gatewayHarness.gateway, sessions.sessions);
 
     const pendingRow = sidebar.querySelector(`[data-session-key="${avatarKey}"]`);
-    expect(pendingRow?.querySelector("o-channel-avatar")).not.toBeNull();
+    expect(pendingRow?.querySelector("aurotrone-channel-avatar")).not.toBeNull();
     expect(pendingRow?.querySelector(".channel-avatar")).toBeNull();
     await waitForFast(() => {
       expect(pendingRow?.querySelector(".session-owner-chip")).not.toBeNull();

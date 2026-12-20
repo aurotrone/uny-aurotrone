@@ -1,4 +1,4 @@
-import type { SessionEntry } from "o/plugin-sdk/session-store-runtime";
+import type { SessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import { z } from "zod";
 import type { CallBrief } from "./call-brief-schema.js";
 import type { CallMode, VoiceCallConfig, VoiceCallTtsConfig } from "./config.js";

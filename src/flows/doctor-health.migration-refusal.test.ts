@@ -28,9 +28,9 @@ import { readConfiguredParsedLogTail } from "../logging/log-tail.js";
 import { flushLogger, resetLogger, setLoggerOverride } from "../logging/logger.js";
 import { ExitError } from "../runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { claimOAgentDatabaseLease } from "../state/o-agent-db-lease.js";
-import { closeOStateDatabaseByPath } from "../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { claimAurotroneAgentDatabaseLease } from "../state/aurotrone-agent-db-lease.js";
+import { closeAurotroneStateDatabaseByPath } from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
 import { writeDoctorGatewayConfig } from "./doctor-health-contribution-runners.gateway.js";
 import { runDoctorHealthFlow } from "./doctor-health.js";
@@ -197,7 +197,7 @@ describe("Doctor refused-migration maintenance outcome", () => {
     await withDoctorState(
       async (state) => {
         await state.writeConfig({ gateway: { mode: "local" } });
-        const databaseGenerations = { [state.statePath("state/o.sqlite")]: null };
+        const databaseGenerations = { [state.statePath("state/aurotrone.sqlite")]: null };
         const databaseWrites = { unchanged: false, generations: databaseGenerations };
         let released = false;
         const release = vi.fn(async () => {
@@ -384,15 +384,15 @@ describe("Doctor maintenance admission", () => {
       await withDoctorState(async (state) => {
         mocks.config.mockReturnValue({});
         mocks.packageRoot.mockReturnValue(undefined);
-        const database = openOStateDatabase({ env: state.env });
+        const database = openAurotroneStateDatabase({ env: state.env });
         if (owner === "agent") {
-          claimOAgentDatabaseLease({
+          claimAurotroneAgentDatabaseLease({
             agentId: "main",
-            path: state.statePath("agents/main/agent/o-agent.sqlite"),
+            path: state.statePath("agents/main/agent/aurotrone-agent.sqlite"),
             env: state.env,
           });
         }
-        closeOStateDatabaseByPath(database.path);
+        closeAurotroneStateDatabaseByPath(database.path);
         const before = readConfig(state.configPath);
         const readDatabaseFamily = () =>
           resolveSqliteDatabaseFilePaths(database.path).map((file) =>
@@ -434,7 +434,7 @@ describe("Doctor maintenance admission", () => {
                 throw new Error("Lease inspection did not identify its temporary image");
               }
               expect(path.dirname(temporaryRoot)).toBe(mocks.runtimeTmpDir());
-              expect(path.basename(temporaryRoot)).toMatch(/^o-sqlite-readonly-v2-/);
+              expect(path.basename(temporaryRoot)).toMatch(/^aurotrone-sqlite-readonly-v2-/);
               expect(fs.existsSync(temporaryRoot)).toBe(false);
             }
           } else {

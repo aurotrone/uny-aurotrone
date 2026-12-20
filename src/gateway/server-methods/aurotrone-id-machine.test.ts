@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
-import type { OIdService } from "../o-id/service.js";
-import { handleOIdMachineAction } from "./o-id-machine.js";
+import type { AurotroneIdService } from "../aurotrone-id/service.js";
+import { handleAurotroneIdMachineAction } from "./aurotrone-id-machine.js";
 import { expectRpcError } from "./rpc-response.test-support.js";
 import type { GatewayRequestHandlerOptions } from "./types.js";
 
@@ -15,14 +15,14 @@ function setup() {
   };
   // SAFETY: the handler reads only rebind and unlink from the service and respond from opts.
   const opts = { respond } as unknown as GatewayRequestHandlerOptions;
-  return { respond, service, opts, typed: service as unknown as OIdService };
+  return { respond, service, opts, typed: service as unknown as AurotroneIdService };
 }
 
 it.each(["unlink_preview", "unlink", "rebind_prepare"])(
   "refuses %s over the tunnel",
   async (action) => {
     const { respond, service, opts, typed } = setup();
-    await handleOIdMachineAction(opts, typed, "tunnel", { action });
+    await handleAurotroneIdMachineAction(opts, typed, "tunnel", { action });
     expectRpcError(respond, { details: { code: "not_local_operator" } });
     expect(service.unlink.run).not.toHaveBeenCalled();
     expect(service.unlink.preview).not.toHaveBeenCalled();
@@ -32,7 +32,7 @@ it.each(["unlink_preview", "unlink", "rebind_prepare"])(
 
 it("runs unlink on direct loopback", async () => {
   const { respond, service, opts, typed } = setup();
-  await handleOIdMachineAction(opts, typed, "local_operator", {
+  await handleAurotroneIdMachineAction(opts, typed, "local_operator", {
     action: "unlink",
     auroId: "c".repeat(32),
   });

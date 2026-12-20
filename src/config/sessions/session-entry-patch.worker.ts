@@ -11,13 +11,13 @@ import type {
 import { deferSqliteWorkerCommitReceipt } from "../../infra/sqlite-worker-operation-admission.js";
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
 import { createSqliteWorkerTransferOwner } from "../../infra/sqlite-worker-transfer.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
 import {
-  getOAgentDatabaseIfOpen,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import type { AgentDatabaseAdmissionRestriction } from "../../state/o-agent-execution-domain.js";
-import type { AgentWorkerOperationContext } from "../../state/o-agent-operation-context.js";
+  getAurotroneAgentDatabaseIfOpen,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import type { AgentDatabaseAdmissionRestriction } from "../../state/aurotrone-agent-execution-domain.js";
+import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
 import type { SessionEntryReplacementPublication } from "./session-accessor.sqlite-entry-cache.types.js";
 import {
   applySessionEntryPatchInDatabase,
@@ -69,7 +69,7 @@ export function bindSessionWorkerBackend<Operations extends SqliteWorkerOperatio
   domain: string,
   createExecute: (
     context: AgentWorkerOperationContext,
-    database: OAgentDatabase,
+    database: AurotroneAgentDatabase,
   ) => SqliteWorkerBackend<Operations>["execute"],
   owner = domain,
 ): SqliteWorkerBackend<Operations> {
@@ -78,7 +78,7 @@ export function bindSessionWorkerBackend<Operations extends SqliteWorkerOperatio
     path: bound.databasePath,
     env: getSqliteWorkerStateContext().environment,
   };
-  const database = getOAgentDatabaseIfOpen(options);
+  const database = getAurotroneAgentDatabaseIfOpen(options);
   if (!database || database.db !== bound.database || database.path !== bound.databasePath) {
     throw new Error(`${owner} lost its canonical database owner`);
   }
@@ -89,7 +89,7 @@ export function bindSessionWorkerBackend<Operations extends SqliteWorkerOperatio
 }
 
 function createSessionWorkerOperationContext(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   options: AgentWorkerOperationContext["options"],
   bound: Pick<SessionWorkerDatabaseBinding, "admit">,
   domain: string,
@@ -112,7 +112,7 @@ function createSessionWorkerOperationContext(
     },
     writeTransaction(operationLabel, owner, write, diagnosticContext) {
       context.admit("transaction");
-      return runOAgentWriteTransaction(
+      return runAurotroneAgentWriteTransaction(
         (current) => {
           if (current.db !== native) {
             throw new Error(`${owner} lost its canonical database owner`);
@@ -128,7 +128,7 @@ function createSessionWorkerOperationContext(
 }
 
 export function readSessionEntryPatchSnapshot(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   selection: SessionEntryPatchSelection,
   includeWindowFacts?: true,
 ) {
@@ -335,18 +335,18 @@ export function commitSessionEntryPatch(
 }
 
 export function transferSessionEntryWorkerCandidate(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   admit: AgentWorkerOperationContext["admit"],
   result: { kind: string; publication?: SessionEntryReplacementPublication },
 ): SessionEntryPatchReceipt;
 export function transferSessionEntryWorkerCandidate<Receipt extends object>(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   admit: AgentWorkerOperationContext["admit"],
   result: { kind: string; publication?: SessionEntryReplacementPublication },
   wrapReceipt: (receipt: SessionEntryPatchReceipt) => Receipt,
 ): Receipt;
 export function transferSessionEntryWorkerCandidate<Receipt extends object>(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   admit: AgentWorkerOperationContext["admit"],
   result: { kind: string; publication?: SessionEntryReplacementPublication },
   wrapReceipt?: (receipt: SessionEntryPatchReceipt) => Receipt,

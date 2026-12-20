@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import * as terminalNotes from "../../packages/terminal-core/src/note.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import * as safeCwd from "../infra/safe-cwd.js";
 import {
   readStartupMigrationWarning,
@@ -19,7 +19,7 @@ import {
 } from "../plugins/runtime-degraded-state.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import { readConfigMachineState } from "../state/config-machine-state.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { refreshStartupPluginQuarantine } from "./doctor-config-preflight-plugin-verification.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
@@ -46,7 +46,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   setActiveDegradedPlugins([]);
   recordStartupMigrationWarnings([]);
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 it.each(["present", "missing"])(
@@ -84,7 +84,7 @@ it.each(["present", "missing"])(
           peerDependencies: { aurotrone: "*" },
           aurotrone: { extensions: ["./index.js"] },
         });
-        await writeJson(path.join(packageDir, "o.plugin.json"), {
+        await writeJson(path.join(packageDir, "aurotrone.plugin.json"), {
           id,
           configSchema: { type: "object" },
         });
@@ -164,7 +164,7 @@ it.each(["unavailable", "no-home", "EACCES"])(
   (fault) =>
     withStartupHome(async (home) => {
       const unavailable = fault === "unavailable";
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         gateway: unavailable ? localGateway : { mode: "local" },
         plugins: unavailable
           ? { allow: [pluginId], entries: { [pluginId]: { enabled: true } } }
@@ -258,7 +258,7 @@ it.each([false, true])(
       const runtimeMarker = path.join(home, "runtime-loaded");
       const configPath = path.join(home, ".aurotrone", "aurotrone.json");
       await fs.mkdir(pluginDir, { recursive: true });
-      await writeJson(path.join(pluginDir, "o.plugin.json"), {
+      await writeJson(path.join(pluginDir, "aurotrone.plugin.json"), {
         id: pluginId,
         doctorContract: { configRepair: true },
         configSchema: { type: "object", additionalProperties: false },

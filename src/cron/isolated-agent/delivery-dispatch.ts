@@ -1,4 +1,4 @@
-import { hasOutboundReplyContent } from "o/plugin-sdk/reply-payload";
+import { hasOutboundReplyContent } from "aurotrone/plugin-sdk/reply-payload";
 import type { ReplyPayload } from "../../auto-reply/reply-payload.js";
 import type { NormalizeReplySkipReason } from "../../auto-reply/reply/normalize-reply-skip-reason.js";
 import {

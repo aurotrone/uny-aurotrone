@@ -1,5 +1,5 @@
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
-import manifest from "./o.plugin.json" with { type: "json" };
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 export interface DeepInfraSurfaceModel {
   id: string;

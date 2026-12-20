@@ -34,7 +34,7 @@ it("does not widen channels without a catalog secret contract", () => {
 it("widens the installed Tencent manifest schema selected for channel validation", () => {
   const registry = makeRegistry([
     {
-      id: "o-qqbot",
+      id: "aurotrone-qqbot",
       origin: "global",
       channels: ["qqbot"],
       channelConfigs: {

@@ -12,10 +12,10 @@ import {
   type PluginApprovalRequestPayload,
 } from "../../infra/plugin-approvals.js";
 import type { SystemAgentApprovalRequestPayload } from "../../infra/system-agent-approvals.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
-import { closeOStateDatabaseByPathAsync } from "../../state/o-state-db-cache.js";
-import type { OStateDatabaseOptions } from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
+import type { AurotroneStateDatabaseOptions } from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { ExecApprovalManager } from "../exec-approval-manager.js";
 import { getOperatorApprovalDetailed } from "../operator-approval-store.js";
@@ -36,7 +36,7 @@ const managersForCleanup: Array<{
   expire(id: string, resolvedBy?: string | null): Promise<boolean>;
 }> = [];
 
-export function createManagers(databaseOptions: OStateDatabaseOptions) {
+export function createManagers(databaseOptions: AurotroneStateDatabaseOptions) {
   const common = {
     scheduler: createTestGatewayScheduler(),
     persistence: { runtimeEpoch: "approval-handler-test", databaseOptions },
@@ -65,7 +65,7 @@ export function createManagers(databaseOptions: OStateDatabaseOptions) {
 
 export function createHandlers(
   managers: ReturnType<typeof createManagers>,
-  databaseOptions: OStateDatabaseOptions,
+  databaseOptions: AurotroneStateDatabaseOptions,
   options: Omit<
     Parameters<typeof createApprovalHandlers>[0],
     "execApprovalManager" | "pluginApprovalManager" | "databaseOptions"
@@ -81,10 +81,10 @@ export function createHandlers(
 
 export function createFixture(includeSystemAgent = false) {
   const stateDir = fs.realpathSync(
-    fs.mkdtempSync(path.join(os.tmpdir(), "o-approval-handler-")),
+    fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-approval-handler-")),
   );
   tempDirs.push(stateDir);
-  const databaseOptions: OStateDatabaseOptions = {
+  const databaseOptions: AurotroneStateDatabaseOptions = {
     env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
   };
   const managers = createManagers(databaseOptions);
@@ -229,7 +229,7 @@ export async function invoke(params: {
     | "exec.approval.list"
     | "exec.approval.get"
     | "plugin.approval.list"
-    | "o.approval.list";
+    | "aurotrone.approval.list";
   body: Record<string, unknown>;
   client: GatewayRequestHandlerOptions["client"];
   context?: GatewayRequestHandlerOptions["context"];
@@ -260,12 +260,12 @@ export async function cleanupApprovalHandlerFixtures(): Promise<void> {
       await manager.expire(record.id, "test-cleanup");
     }
   }
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   for (const dir of tempDirs.splice(0)) {
-    await closeOStateDatabaseByPathAsync(
-      resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: dir }),
+    await closeAurotroneStateDatabaseByPathAsync(
+      resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: dir }),
     );
-    await closeOStateDatabaseByPathAsync(path.join(dir, "state.sqlite"));
+    await closeAurotroneStateDatabaseByPathAsync(path.join(dir, "state.sqlite"));
     fs.rmSync(dir, { force: true, recursive: true });
   }
 }

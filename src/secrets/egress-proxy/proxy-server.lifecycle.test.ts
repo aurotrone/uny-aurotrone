@@ -124,7 +124,7 @@ function register(): SecretEgressProcessGrant {
 }
 
 beforeAll(async () => {
-  seedDir = seedDirs.make("o-egress-lifecycle-seed-");
+  seedDir = seedDirs.make("aurotrone-egress-lifecycle-seed-");
   const ca = await proxyCa.ensureSecretEgressProxyCa(seedDir);
   originLeaf = await proxyCa.generateLocalProxyLeaf({
     certDir: seedDir,
@@ -154,7 +154,7 @@ beforeEach(async () => {
       }
     }),
   );
-  caDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-egress-lifecycle-"));
+  caDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-egress-lifecycle-"));
   for (const file of ["root-ca.pem", "root-ca-key.pem", "leaf-key.pem"]) {
     fs.copyFileSync(path.join(seedDir, file), path.join(caDir, file));
   }
@@ -260,7 +260,7 @@ describe("secret egress registration lifecycle", () => {
   it("retains effective CA trust when forwarding through another protected proxy", async () => {
     const parentProxy = proxy;
     const defaultCAs = tls.getCACertificates("default");
-    const nestedCaDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-nested-egress-"));
+    const nestedCaDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-nested-egress-"));
     tls.setDefaultCACertificates([...defaultCAs, fs.readFileSync(proxy.caCertPath, "utf8")]);
     try {
       vi.stubEnv("HTTPS_PROXY", grant.env.HTTPS_PROXY);

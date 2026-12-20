@@ -3,16 +3,16 @@ import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { cleanupTempDirs, makeTempDir } from "../../test/helpers/temp-dir.js";
 import * as sqlite from "../infra/node-sqlite.js";
-import { AGENT_DATABASE_MAINTENANCE_LEASE } from "../state/o-agent-db-lease.js";
-import * as leaseOwner from "../state/o-agent-db-maintenance-lease.js";
-import * as agentMaintenance from "../state/o-agent-db-maintenance.js";
-import { invalidateRegisteredAgentDatabasesMemo } from "../state/o-agent-db-registry-listing.js";
-import * as agentDatabase from "../state/o-agent-db.js";
+import { AGENT_DATABASE_MAINTENANCE_LEASE } from "../state/aurotrone-agent-db-lease.js";
+import * as leaseOwner from "../state/aurotrone-agent-db-maintenance-lease.js";
+import * as agentMaintenance from "../state/aurotrone-agent-db-maintenance.js";
+import { invalidateRegisteredAgentDatabasesMemo } from "../state/aurotrone-agent-db-registry-listing.js";
+import * as agentDatabase from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import {
   changedStoreFiles,
   listSqliteSidecars,
@@ -28,9 +28,9 @@ const tempDirs: string[] = [];
 function createRegisteredAgentDatabase() {
   const stateDir = makeTempDir(tempDirs, "doctor-agent-memory-schema-");
   const env = { AUROTRONE_STATE_DIR: stateDir };
-  const databasePath = agentDatabase.openOAgentDatabase({ agentId: "worker-1", env }).path;
-  agentDatabase.closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  const databasePath = agentDatabase.openAurotroneAgentDatabase({ agentId: "worker-1", env }).path;
+  agentDatabase.closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   return { databasePath, env };
 }
 
@@ -67,8 +67,8 @@ function repairMemory(env: NodeJS.ProcessEnv, shouldRepair = true, note = vi.fn(
 
 afterEach(() => {
   vi.restoreAllMocks();
-  agentDatabase.closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  agentDatabase.closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   cleanupTempDirs(tempDirs);
 });
 
@@ -81,7 +81,7 @@ function holdStore(pathname: string) {
 it("decides pending schema work only beside held stores, without writing", async () => {
   const { databasePath, env } = createRegisteredAgentDatabase();
   const root = env.AUROTRONE_STATE_DIR;
-  const statePath = resolveOStateSqlitePath(env);
+  const statePath = resolveAurotroneStateSqlitePath(env);
   const check = (shouldRepair = true) => checkDoctorAgentMemorySchemaPending({ env, shouldRepair });
   recreateUnreleasedInlineMemoryMetadata(databasePath);
   invalidateRegisteredAgentDatabasesMemo({ env });
@@ -131,14 +131,14 @@ it("reports a failed writable repair open without repairing", async () => {
 it("blocks runtime admission until a lost Doctor repair releases maintenance", async () => {
   const { databasePath, env } = createRegisteredAgentDatabase();
   const laterOptions = { agentId: "worker-2", env };
-  const laterPath = agentDatabase.openOAgentDatabase(laterOptions).path;
-  agentDatabase.closeOAgentDatabasesForTest();
+  const laterPath = agentDatabase.openAurotroneAgentDatabase(laterOptions).path;
+  agentDatabase.closeAurotroneAgentDatabasesForTest();
   recreateUnreleasedInlineMemoryMetadata(databasePath);
   recreateUnreleasedInlineMemoryMetadata(laterPath);
   const laterBefore = fs.readFileSync(laterPath);
   const startAdmission = createDeferred();
   const newerAdmission = startAdmission.promise.then(() =>
-    agentDatabase.withOAgentDatabaseAsync(laterOptions, (database) =>
+    agentDatabase.withAurotroneAgentDatabaseAsync(laterOptions, (database) =>
       database.db.prepare("SELECT id, text FROM memory_index_chunks").all(),
     ),
   );
@@ -151,12 +151,12 @@ it("blocks runtime admission until a lost Doctor repair releases maintenance", a
     }
     return open(pathname, options);
   });
-  const close = vi.spyOn(agentDatabase, "closeOAgentDatabaseByPath");
-  const migrate = agentMaintenance.migrateOAgentDatabaseForMaintenance;
-  vi.spyOn(agentMaintenance, "migrateOAgentDatabaseForMaintenance").mockImplementationOnce(
+  const close = vi.spyOn(agentDatabase, "closeAurotroneAgentDatabaseByPath");
+  const migrate = agentMaintenance.migrateAurotroneAgentDatabaseForMaintenance;
+  vi.spyOn(agentMaintenance, "migrateAurotroneAgentDatabaseForMaintenance").mockImplementationOnce(
     async (options, maintenance) => {
       await migrate(options, maintenance);
-      const removed = openOStateDatabase({ env })
+      const removed = openAurotroneStateDatabase({ env })
         .db.prepare("DELETE FROM state_leases WHERE scope = ? AND lease_key = ?")
         .run(AGENT_DATABASE_MAINTENANCE_LEASE.scope, AGENT_DATABASE_MAINTENANCE_LEASE.key);
       expect(removed.changes).toBe(1);
@@ -175,7 +175,7 @@ it("blocks runtime admission until a lost Doctor repair releases maintenance", a
     );
     expect(fs.readFileSync(laterPath)).toEqual(laterBefore);
     await expect(
-      agentDatabase.withOAgentDatabaseAsync(laterOptions, (database) =>
+      agentDatabase.withAurotroneAgentDatabaseAsync(laterOptions, (database) =>
         database.db.prepare("SELECT id, text FROM memory_index_chunks").all(),
       ),
     ).resolves.toEqual([{ id: "sentinel", text: "sentinel text" }]);
@@ -189,8 +189,8 @@ it.each(["already-repaired", "new-repair", "before-doctor", "before-lease"])(
   "rediscovers memory repairs across maintenance acquisition: %s",
   async (change) => {
     const { databasePath, env } = createRegisteredAgentDatabase();
-    const peerPath = agentDatabase.openOAgentDatabase({ agentId: "worker-2", env }).path;
-    agentDatabase.closeOAgentDatabasesForTest();
+    const peerPath = agentDatabase.openAurotroneAgentDatabase({ agentId: "worker-2", env }).path;
+    agentDatabase.closeAurotroneAgentDatabasesForTest();
     const peerRegistration = change === "before-doctor" || change === "before-lease";
     if (change !== "before-doctor") {
       recreateUnreleasedInlineMemoryMetadata(databasePath);
@@ -198,7 +198,7 @@ it.each(["already-repaired", "new-repair", "before-doctor", "before-lease"])(
     let publishPeer = () => {};
     if (peerRegistration) {
       recreateUnreleasedInlineMemoryMetadata(peerPath);
-      const state = openOStateDatabase({ env });
+      const state = openAurotroneStateDatabase({ env });
       const row = state.db
         .prepare(
           "SELECT agent_id,path,schema_version,last_seen_at,size_bytes FROM agent_databases WHERE agent_id = ?",
@@ -210,7 +210,7 @@ it.each(["already-repaired", "new-repair", "before-doctor", "before-lease"])(
       state.db.prepare("DELETE FROM agent_databases WHERE agent_id = ?").run("worker-2");
       invalidateRegisteredAgentDatabasesMemo({ env });
       expect(
-        agentDatabase.listORegisteredAgentDatabases({ env }).map((entry) => entry.agentId),
+        agentDatabase.listAurotroneRegisteredAgentDatabases({ env }).map((entry) => entry.agentId),
       ).toEqual(["worker-1"]);
       publishPeer = () => {
         using peer = sqlite.openNodeSqliteDatabase(state.path);
@@ -229,7 +229,7 @@ it.each(["already-repaired", "new-repair", "before-doctor", "before-lease"])(
         }
         return withLease(options, async (maintenance) => {
           if (change === "already-repaired") {
-            await agentMaintenance.migrateOAgentDatabaseForMaintenance(
+            await agentMaintenance.migrateAurotroneAgentDatabaseForMaintenance(
               { agentId: "worker-1", pathname: databasePath },
               maintenance,
             );
@@ -257,12 +257,12 @@ it.each(["already-repaired", "new-repair", "before-doctor", "before-lease"])(
     }
     if (change === "new-repair") {
       const options = { agentId: "worker-1", env };
-      const admitted = agentDatabase.openOAgentDatabase(options);
+      const admitted = agentDatabase.openAurotroneAgentDatabase(options);
       const writeNote = vi.fn();
       expect(await repairMemory(env, true, writeNote)).toEqual({ repaired: [], warnings: [] });
       expect(writeNote).not.toHaveBeenCalled();
       expect(admitted.db.isOpen).toBe(true);
-      expect(agentDatabase.openOAgentDatabase(options)).toBe(admitted);
+      expect(agentDatabase.openAurotroneAgentDatabase(options)).toBe(admitted);
     }
   },
 );

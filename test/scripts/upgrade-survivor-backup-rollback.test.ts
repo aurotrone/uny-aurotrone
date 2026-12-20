@@ -12,7 +12,7 @@ const node = resolveTestNodeExecPath();
 const helper = resolve("scripts/e2e/lib/upgrade-survivor/backup-rollback.mjs");
 const runner = resolve("scripts/e2e/lib/upgrade-survivor/run.sh");
 const transcriptRelative = "agents/main/sessions/upgrade-restored-index-history.jsonl";
-const agentRelative = "agents/main/agent/o-agent.sqlite";
+const agentRelative = "agents/main/agent/aurotrone-agent.sqlite";
 const legacyRelative = "agents/ops/sessions/sessions.json";
 function expectSuccess(result: ReturnType<typeof runProcess>) {
   expect(result.status, result.stderr).toBe(0);
@@ -82,7 +82,7 @@ COMMAND_TIMEOUT=1
 baseline_version=2026.12.1
 candidate_version=2026.12.2
 doctor_exit="$2"
-o_e2e_maybe_timeout() { cat "$ARTIFACT_ROOT/fixture-report.json"; return "$doctor_exit"; }
+aurotrone_e2e_maybe_timeout() { cat "$ARTIFACT_ROOT/fixture-report.json"; return "$doctor_exit"; }
 ${doctorGate}
 assert_legacy_operator_doctor_clean
 `,
@@ -150,7 +150,7 @@ if (isCreate) {
     assert(!database.startsWith(controls.source + path.sep));
     const foundVersion = db.prepare("PRAGMA user_version").get().user_version;
     if (controls.mode === "mutating-preflight") db.exec("DELETE FROM session_nodes");
-    result = { schema: "o.agent-schema-preflight.v1", databasePath: database, agentId: "main", status: "exact",
+    result = { schema: "aurotrone.agent-schema-preflight.v1", databasePath: database, agentId: "main", status: "exact",
       foundVersion, targetVersion: controls.mode === "wrong-preflight" ? 21 : 19, requiresWrite: false, issues: [] };
   } else {
     assert.deepEqual(args, ["sessions", "--store", database, "--agent", "main", "--limit", "all", "--json"]);
@@ -210,7 +210,7 @@ function fixture(withTranscript = false) {
     );
   }
   agent.close();
-  using shared = new DatabaseSync(join(state, "state", "o.sqlite"));
+  using shared = new DatabaseSync(join(state, "state", "aurotrone.sqlite"));
   shared.exec("PRAGMA user_version = 16");
   writeJson(join(packageRoot, "package.json"), {
     name: "aurotrone",
@@ -244,7 +244,7 @@ function fixture(withTranscript = false) {
     stateDir: state,
     candidateSchemaVersions: { agent: 21, state: 17 },
     databases: [
-      { kind: "state", relative: "state/o.sqlite", userVersion: 16, contentVersion: 16 },
+      { kind: "state", relative: "state/aurotrone.sqlite", userVersion: 16, contentVersion: 16 },
       { kind: "agent", relative: agentRelative, userVersion: 19, contentVersion: 19 },
     ],
     agents: [
@@ -255,7 +255,7 @@ function fixture(withTranscript = false) {
       },
       {
         agentId: "ops",
-        databaseRelative: "agents/ops/agent/o-agent.sqlite",
+        databaseRelative: "agents/ops/agent/aurotrone-agent.sqlite",
         files: [fileEvidence("legacy-store", legacyRelative)],
       },
     ],
@@ -318,7 +318,7 @@ it.each([false, true])("restores history/schema (raw omitted=%s)", (withTranscri
   }
   expect(proof.before.databases).toContainEqual({
     kind: "agent",
-    relative: "agents/ops/agent/o-agent.sqlite",
+    relative: "agents/ops/agent/aurotrone-agent.sqlite",
     agentId: "ops",
     present: false,
   });
@@ -495,10 +495,10 @@ trap 'case "$BASH_COMMAND" in "phase "*) install_fixture_phases ;; esac' DEBUG
       USERPROFILE: root,
       AUROTRONE_HOME: root,
       AUROTRONE_STATE_DIR: join(root, "state"),
-      AUROTRONE_CONFIG_PATH: join(root, "state", "o.json"),
+      AUROTRONE_CONFIG_PATH: join(root, "state", "aurotrone.json"),
       AUROTRONE_UPGRADE_SURVIVOR_RUNTIME_ROOT: join(root, "runtime"),
       AUROTRONE_UPGRADE_SURVIVOR_SUMMARY_JSON: summaryFile,
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE: `o@${baselineVersion}`,
+      AUROTRONE_UPGRADE_SURVIVOR_BASELINE: `aurotrone@${baselineVersion}`,
       AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: "legacy-operator-state",
       BASH_ENV: prelude,
       FIXTURE_FAIL: fail ? "1" : "0",

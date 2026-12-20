@@ -1,4 +1,4 @@
-import type { RealtimeVoiceAgentConsultTranscriptEntry } from "o/plugin-sdk/realtime-voice-provider";
+import type { RealtimeVoiceAgentConsultTranscriptEntry } from "aurotrone/plugin-sdk/realtime-voice-provider";
 import type { OpenAIQuicksilverInboundEvent } from "./realtime-quicksilver-events.js";
 import {
   boundOpenAIQuicksilverContextItems,

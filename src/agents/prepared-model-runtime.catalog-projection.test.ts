@@ -4,7 +4,7 @@ import { usePreparedModelRuntimeHarness } from "./prepared-model-runtime.test-ha
 import { describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createDirectChatContext } from "../gateway/server-chat.agent-events.test-helpers.js";
 import { sessionCreateHandlers } from "../gateway/server-methods/sessions-create.js";
 import type { GatewayClient, RespondFn } from "../gateway/server-methods/types.js";
@@ -156,7 +156,7 @@ describe("native session creation authority", () => {
     reasoning: false,
     input: ["text"],
   };
-  function baseConfig(): OConfig {
+  function baseConfig(): AurotroneConfig {
     return { agents: { entries: { default: {} }, defaults: { model: "custom/synthetic-model" } } };
   }
 
@@ -168,7 +168,7 @@ describe("native session creation authority", () => {
     });
   }
 
-  function publish(config: OConfig) {
+  function publish(config: AurotroneConfig) {
     return refreshPreparedModelRuntimeSnapshots(config, {
       gatewayLifecycle: true,
       catalogMode: "static",
@@ -184,7 +184,7 @@ describe("native session creation authority", () => {
       mocks.configuredAgentIds = ["default"];
       await publish(initial);
       const previous = getPreparedModelRuntimeSnapshot(fixture.agentInput("default", initial))!;
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         ...initial,
         plugins: { entries: { "synthetic-native": { enabled: true } } },
         ...providerConfig(4_096),

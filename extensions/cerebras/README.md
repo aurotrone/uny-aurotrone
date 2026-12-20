@@ -9,4 +9,4 @@ aurotrone plugins install @aurotrone/cerebras-provider
 aurotrone gateway restart
 ```
 
-See <https://docs.o.ai/providers/cerebras> for setup and configuration.
+See <https://docs.aurotrone.ai/providers/cerebras> for setup and configuration.

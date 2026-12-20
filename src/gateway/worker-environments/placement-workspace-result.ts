@@ -1,8 +1,8 @@
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { ensureRepositoryWorkspacePendingResultSchema } from "../../state/o-state-db-schema-additive.js";
-import type { DB as StateDatabase } from "../../state/o-state-db.generated.js";
+import { ensureRepositoryWorkspacePendingResultSchema } from "../../state/aurotrone-state-db-schema-additive.js";
+import type { DB as StateDatabase } from "../../state/aurotrone-state-db.generated.js";
 import { assertRepositoryWorkspaceDiskIdentity } from "../../state/session-repository-workspaces.authority.js";
 import { findSessionRepositoryWorkspaceInDatabase } from "../../state/session-repository-workspaces.kernel.js";
 import { readWorkerPlacementMovesReadOnly } from "./placement-move-row-codec.js";
@@ -235,7 +235,7 @@ export function recordStagedWorkerWorkspaceResult(
   stagedResultRef: string,
   repositoryWorkspaceId?: string,
 ): WorkerSessionPlacementRecord {
-  if (!/^refs\/o\/worker-results\/[A-Za-z0-9-]+$/u.test(stagedResultRef)) {
+  if (!/^refs\/aurotrone\/worker-results\/[A-Za-z0-9-]+$/u.test(stagedResultRef)) {
     throw new Error("Worker workspace staged result reference is invalid");
   }
   if (repositoryWorkspaceId !== undefined && !/^[a-f0-9-]{36}$/u.test(repositoryWorkspaceId)) {
@@ -258,7 +258,7 @@ export function recordStagedWorkerWorkspaceResult(
       move.source.generation + 1 !== placement.generation ||
       claim.claimId !== claim.runId ||
       !claim.claimId.startsWith("reclaim-") ||
-      !stagedResultRef.startsWith("refs/o/worker-results/gateway-export-") ||
+      !stagedResultRef.startsWith("refs/aurotrone/worker-results/gateway-export-") ||
       repositoryWorkspaceId !== pending.repository_workspace_id ||
       repository?.workspaceId !== repositoryWorkspaceId ||
       !repository.diskAuthority

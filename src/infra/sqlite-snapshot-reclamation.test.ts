@@ -133,7 +133,7 @@ describe.skipIf(process.platform === "win32")("abandoned SQLite snapshot reclama
     const recent = strand(foreign, hours(1));
     const creator = strand(foreign, hours(25), "creator");
     const reader = strand(parent, hours(25), "reader");
-    const tokenless = path.join(foreign, "o-sqlite-readonly-v2-aB3dE6");
+    const tokenless = path.join(foreign, "aurotrone-sqlite-readonly-v2-aB3dE6");
     fs.mkdirSync(tokenless, { mode: 0o700 });
     fs.writeFileSync(path.join(tokenless, "database.sqlite"), "unknown owner");
     age(tokenless, hours(25));

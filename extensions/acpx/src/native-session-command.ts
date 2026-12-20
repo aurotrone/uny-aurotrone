@@ -1,15 +1,15 @@
-import type { AcpAgentSessionInfo, AcpAgentSessionPage } from "@aurotrone/acpx-cli/runtime";
-import { resolveUserPath } from "o/plugin-sdk/account-core";
+import type { AcpAgentSessionInfo, AcpAgentSessionPage } from "acpx/runtime";
+import { resolveUserPath } from "aurotrone/plugin-sdk/account-core";
 import type {
-  OPluginCommandDefinition,
+  AurotronePluginCommandDefinition,
   PluginCommandContext,
-} from "o/plugin-sdk/plugin-entry";
-import { getSessionEntryAsync } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { getSessionEntryAsync } from "aurotrone/plugin-sdk/session-store-runtime";
 import {
   escapeChatDisplayText,
   sanitizeChatDisplayText,
-} from "o/plugin-sdk/string-normalization-runtime";
-import type { OPluginApi } from "../runtime-api.js";
+} from "aurotrone/plugin-sdk/string-normalization-runtime";
+import type { AurotronePluginApi } from "../runtime-api.js";
 import type { AcpNativeSessionChat, createAcpNativeSessionControls } from "./harness.js";
 
 const COMMAND = "acpx";
@@ -32,9 +32,9 @@ function escapeText(value: string): string {
 }
 
 export function createAcpxNativeSessionCommand(params: {
-  api: OPluginApi;
+  api: AurotronePluginApi;
   agents: ReadonlyMap<string, AcpxSessionAgent>;
-}): OPluginCommandDefinition {
+}): AurotronePluginCommandDefinition {
   async function resolveChat(ctx: PluginCommandContext, args: string[]) {
     const flag = args.indexOf("--agent");
     const requested = flag < 0 ? undefined : (args[flag + 1] ?? "");
@@ -149,7 +149,7 @@ export function createAcpxNativeSessionCommand(params: {
 
   async function resumeSession(ctx: PluginCommandContext, args: string[]): Promise<string> {
     const { resolveActiveEmbeddedRunSessionId } =
-      await import("o/plugin-sdk/agent-harness-runtime");
+      await import("aurotrone/plugin-sdk/agent-harness-runtime");
     const resolved = await resolveChat(ctx, args);
     if (typeof resolved === "string") {
       return resolved;

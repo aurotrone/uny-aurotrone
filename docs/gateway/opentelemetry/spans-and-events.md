@@ -10,26 +10,26 @@ read_when:
 
 ## Exported spans
 
-- `o.gateway.rpc.response`, `o.gateway.rpc.handler`, `o.gateway.rpc.dispatch`
-  - Completed phase observations with `o.gateway.rpc.method`, `o.gateway.rpc.phase`, and `o.gateway.rpc.outcome`
-  - Handler spans include `o.gateway.rpc.admission_ms`; dispatch spans include `o.gateway.rpc.response`, the response state at dispatch settlement
+- `aurotrone.gateway.rpc.response`, `aurotrone.gateway.rpc.handler`, `aurotrone.gateway.rpc.dispatch`
+  - Completed phase observations with `aurotrone.gateway.rpc.method`, `aurotrone.gateway.rpc.phase`, and `aurotrone.gateway.rpc.outcome`
+  - Handler spans include `aurotrone.gateway.rpc.admission_ms`; dispatch spans include `aurotrone.gateway.rpc.response`, the response state at dispatch settlement
   - Preserve a supplied upstream request parent; they do not change downstream trace propagation
-  - The dispatch span opens when the request is received and is the parent of the request's phase spans (including authority and preparation before the handler runs) and SQLite worker request spans. `chat.send` phases measured after the request is acknowledged (`startup`, `steer`, `queued`) belong to the run's trace under `o.message.processed`; a steer settlement into a run that is already active has no run span to join and exports as a root span (or under a supplied upstream parent)
-- `o.diagnostic.phase`
-  - `o.phase` (for example `chat.send.persist` or `chat.send.detail.persist.transcript.commit`), optional `o.phase.cpu_*`, and `o.phase.detail.*` (session and run identity details only with `captureContent: true`)
-  - Each span covers one measured interval; a phase that runs twice in one request exports two spans. If a request records more intervals than the trace keeps, the phase also exports one total span with `o.phase.detail.intervalsTruncated=true`. `chat.send` phases carry `o.phase.detail.stage` (`request`, `startup`, `steer`, or `queued`)
+  - The dispatch span opens when the request is received and is the parent of the request's phase spans (including authority and preparation before the handler runs) and SQLite worker request spans. `chat.send` phases measured after the request is acknowledged (`startup`, `steer`, `queued`) belong to the run's trace under `aurotrone.message.processed`; a steer settlement into a run that is already active has no run span to join and exports as a root span (or under a supplied upstream parent)
+- `aurotrone.diagnostic.phase`
+  - `aurotrone.phase` (for example `chat.send.persist` or `chat.send.detail.persist.transcript.commit`), optional `aurotrone.phase.cpu_*`, and `aurotrone.phase.detail.*` (session and run identity details only with `captureContent: true`)
+  - Each span covers one measured interval; a phase that runs twice in one request exports two spans. If a request records more intervals than the trace keeps, the phase also exports one total span with `aurotrone.phase.detail.intervalsTruncated=true`. `chat.send` phases carry `aurotrone.phase.detail.stage` (`request`, `startup`, `steer`, or `queued`)
   - `chat.send.detail.run_admission.steer_settlement` is split into what the steer waited behind: `…steer_settlement.active_run_accept` (the active run accepting the message) and `…steer_settlement.active_run_commit` (the active run committing it)
-  - `gateway.startup` is a root span for each Gateway start: `o.phase.detail.restartKind` (`first_start`, `crash`, `update`, `config`, or `manual`), `previousExit` (how the previous process ended), and `restartReason`. The same facts are logged once at boot as `gateway boot: kind=… previousExit=… reason=…`
+  - `gateway.startup` is a root span for each Gateway start: `aurotrone.phase.detail.restartKind` (`first_start`, `crash`, `update`, `config`, or `manual`), `previousExit` (how the previous process ended), and `restartReason`. The same facts are logged once at boot as `gateway boot: kind=… previousExit=… reason=…`
   - `gateway.plugin_reload` is a root span for each plugin hot reload: `trigger`, `outcome`, `pluginIds`, `generation`, and `interruptedCalls`. A plugin call force-retired by the reload exports `gateway.plugin_reload.interrupted_call` in its own trace, with a span link to the reload
-- `o.sqlite.request`
-  - One span per SQLite worker request inside a traced request or run: `db.system.name` (`sqlite`), `o.sqlite.kind` (`read` or `writer`), and `o.sqlite.request_class` (a bounded operation label, never SQL text or values)
-  - Timing, in milliseconds, when measured: `o.sqlite.queue_wait_ms`, `delivery_ms`, `admission_wait_ms`, `lock_wait_ms`, `execute_ms`, `commit_ms`, `native_commit_ms`, `wal_checkpoint_ms`, and `wal_checkpoint_overlap_ms`. `o.sqlite.lock_holder_operation` names the operation that held the write lock when this request had to wait for it
+- `aurotrone.sqlite.request`
+  - One span per SQLite worker request inside a traced request or run: `db.system.name` (`sqlite`), `aurotrone.sqlite.kind` (`read` or `writer`), and `aurotrone.sqlite.request_class` (a bounded operation label, never SQL text or values)
+  - Timing, in milliseconds, when measured: `aurotrone.sqlite.queue_wait_ms`, `delivery_ms`, `admission_wait_ms`, `lock_wait_ms`, `execute_ms`, `commit_ms`, `native_commit_ms`, `wal_checkpoint_ms`, and `wal_checkpoint_overlap_ms`. `aurotrone.sqlite.lock_holder_operation` names the operation that held the write lock when this request had to wait for it
   - Requests shorter than 1 ms and requests with no traced parent are not exported
 
-- `o.model.usage`
-  - `o.channel`, `o.provider`, `o.model`, optional `o.agent` (the agent that owns the run when known)
-  - Optional host-derived `o.plugin` only for trusted plugin runtime completions
-  - `o.tokens.*` (input/output/cache_read/cache_write/total)
+- `aurotrone.model.usage`
+  - `aurotrone.channel`, `aurotrone.provider`, `aurotrone.model`, optional `aurotrone.agent` (the agent that owns the run when known)
+  - Optional host-derived `aurotrone.plugin` only for trusted plugin runtime completions
+  - `aurotrone.tokens.*` (input/output/cache_read/cache_write/total)
   - `gen_ai.system` by default, or `gen_ai.provider.name` when the latest GenAI semantic conventions are opted in
   - `gen_ai.request.model`, `gen_ai.operation.name`, `gen_ai.usage.*`
 
@@ -44,56 +44,56 @@ encoded request's UTF-8 byte count. Internal diagnostic subscribers can set
 `includePromptStats: false` in their event filter to avoid requesting this work.
 Omitting the option preserves prompt statistics for interested subscribers.
 
-- `o.run`
-  - `o.outcome`, `o.channel`, `o.provider`, `o.model`, `o.errorCategory`, optional `o.agent`
-- `o.model.call`
+- `aurotrone.run`
+  - `aurotrone.outcome`, `aurotrone.channel`, `aurotrone.provider`, `aurotrone.model`, `aurotrone.errorCategory`, optional `aurotrone.agent`
+- `aurotrone.model.call`
   - `gen_ai.system` by default, or `gen_ai.provider.name` when the latest GenAI semantic conventions are opted in
-  - `gen_ai.request.model`, `gen_ai.operation.name`, `o.provider`, `o.model`, `o.api`, `o.transport`, `o.model_call.observation_unit` (`request` or `turn`), optional `o.agent`
-  - `gen_ai.response.model` on terminal request spans (completed and error) when the provider reported the model that actually served the request — e.g. routed OpenRouter presets, `openrouter/auto`, or alias models. `gen_ai.request.model` and `o.model` keep the requested id; the response model is observed from the terminal message, omitted when absent, and never attached to aggregate usage or turn spans, used for Aurotrone pricing, or exported as a metric label (unbounded cardinality). `model.call.started` is emitted before the provider responds and never carries it.
-  - `o.errorCategory`, `error.type`, and optional `o.failureKind` on errors
-  - `o.model_call.request_bytes`, `o.model_call.response_bytes`, `o.model_call.time_to_first_byte_ms`
-  - `o.model_call.prompt.input_messages_count`, `o.model_call.prompt.input_messages_chars`, `o.model_call.prompt.system_prompt_chars`, `o.model_call.prompt.tool_definitions_count`, `o.model_call.prompt.tool_definitions_chars`, `o.model_call.prompt.total_chars` (safe component sizes only, no prompt text)
-  - `o.model_call.usage.*` and `gen_ai.usage.*` when the result carries usage for that request or aggregate turn
-  - Cache-write totals remain in `o.model_call.usage.cache_creation_input_tokens` and `gen_ai.usage.cache_creation.input_tokens`. When reported, `o.model_call.usage.cache_creation_input_tokens_1h` and `o.model_call.usage.cache_creation_input_tokens_5m` carry the provider’s TTL buckets verbatim, including zero; unreported buckets stay absent. TTL subsets are O-specific so generic usage consumers do not price both the total and its breakdown.
-  - Span event `o.provider.request` with attribute `o.upstreamRequestIdHash` (bounded, hash-based) when the upstream provider result exposes a request id; raw ids are never exported
-  - Codex turn span event `o.model.response.observed` with `o.upstreamRequestIdHash`, `o.model_response.timestamp_source = receipt`, `o.model_response.usage_source = native-normalized`, `o.model_response.usage_scope = response`, and known `o.model_call.usage.*` / `gen_ai.usage.*` fields. It records an untimed native response observation and does not increment usage metrics.
-  - With `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental`, request spans use the latest GenAI inference span name `{gen_ai.operation.name} {gen_ai.request.model}`. Turn spans use `invoke_agent` because Aurotrone does not claim a native agent name from the opaque CLI boundary. Both use `CLIENT` span kind instead of `o.model.call`.
-- `o.harness.run`
-  - `o.harness.id`, `o.harness.plugin`, `o.outcome`, `o.provider`, `o.model`, `o.channel`, optional `o.agent`
-  - On completion: `o.harness.result_classification`, `o.harness.yield_detected`, `o.harness.items.started`, `o.harness.items.completed`, `o.harness.items.active`
-  - On error: `o.harness.phase`, `o.errorCategory`, optional `o.harness.cleanup_failed`
-  - Span event `o.agent.commentary` for completed preambles from supported harnesses, including the built-in runtime, Codex, and Claude CLI. Attributes include `o.commentary.sequence`, `o.commentary.text_length`, and `o.commentary.content_truncated`. The existing `diagnostics.otel.captureContent` setting controls bounded, redacted output-message content.
-  - With `captureContent: true`: bounded, redacted `input.value` on start and `output.value` (the runtime's final message text) on completion. For the Claude CLI backend, `input.value` is the exact composed prompt the CLI received, after history reseeding, plugin input text transforms, and prompt context; the Codex harness records the turn prompt Aurotrone handed it. The Gemini CLI backend publishes captured content on `o.message.processed` (inbound message and the model's final response); it does not record its composed CLI prompt on these run-level spans.
-- `o.tool.execution`
-  - `gen_ai.tool.name`, `gen_ai.operation.name` (`execute_tool`), `o.toolName`, `o.tool.source`, optional `gen_ai.tool.call.id`, `o.tool.owner`, `o.tool.params.*`, optional `o.agent`
-  - Optional `o.errorCategory`/`o.errorCode` on errors, `o.deniedReason` and `o.outcome=blocked` when denied by policy or sandbox
-- `o.skill.used`
-  - `o.skill.name`, `o.skill.source`, `o.skill.activation`, optional `o.agent` and `o.toolName`
-  - Optional `o.skill.fingerprint`: SHA-256 of the complete instruction body actually delivered by `read` or `skills_read`. Cached reads reuse the delivered identity; unread support files and discovery results do not contribute. The fingerprint is omitted when no traced instruction delivery is known and never labels metrics.
-- `o.exec`
-  - `o.exec.target`, `o.exec.mode`, `o.outcome`, `o.failureKind`, `o.exec.command_length`, `o.exec.exit_code`, `o.exec.exit_signal`, `o.exec.timed_out`
-- `o.webhook.processed`
-  - `o.channel`, `o.webhook`
-- `o.webhook.error`
-  - `o.channel`, `o.webhook`, `o.error`
-- `o.message.processed`
-  - `o.channel`, `o.outcome`, `o.reason`, optional `o.agent` (the agent that initially ingested the prompt)
+  - `gen_ai.request.model`, `gen_ai.operation.name`, `aurotrone.provider`, `aurotrone.model`, `aurotrone.api`, `aurotrone.transport`, `aurotrone.model_call.observation_unit` (`request` or `turn`), optional `aurotrone.agent`
+  - `gen_ai.response.model` on terminal request spans (completed and error) when the provider reported the model that actually served the request — e.g. routed OpenRouter presets, `openrouter/auto`, or alias models. `gen_ai.request.model` and `aurotrone.model` keep the requested id; the response model is observed from the terminal message, omitted when absent, and never attached to aggregate usage or turn spans, used for Aurotrone pricing, or exported as a metric label (unbounded cardinality). `model.call.started` is emitted before the provider responds and never carries it.
+  - `aurotrone.errorCategory`, `error.type`, and optional `aurotrone.failureKind` on errors
+  - `aurotrone.model_call.request_bytes`, `aurotrone.model_call.response_bytes`, `aurotrone.model_call.time_to_first_byte_ms`
+  - `aurotrone.model_call.prompt.input_messages_count`, `aurotrone.model_call.prompt.input_messages_chars`, `aurotrone.model_call.prompt.system_prompt_chars`, `aurotrone.model_call.prompt.tool_definitions_count`, `aurotrone.model_call.prompt.tool_definitions_chars`, `aurotrone.model_call.prompt.total_chars` (safe component sizes only, no prompt text)
+  - `aurotrone.model_call.usage.*` and `gen_ai.usage.*` when the result carries usage for that request or aggregate turn
+  - Cache-write totals remain in `aurotrone.model_call.usage.cache_creation_input_tokens` and `gen_ai.usage.cache_creation.input_tokens`. When reported, `aurotrone.model_call.usage.cache_creation_input_tokens_1h` and `aurotrone.model_call.usage.cache_creation_input_tokens_5m` carry the provider’s TTL buckets verbatim, including zero; unreported buckets stay absent. TTL subsets are Aurotrone-specific so generic usage consumers do not price both the total and its breakdown.
+  - Span event `aurotrone.provider.request` with attribute `aurotrone.upstreamRequestIdHash` (bounded, hash-based) when the upstream provider result exposes a request id; raw ids are never exported
+  - Codex turn span event `aurotrone.model.response.observed` with `aurotrone.upstreamRequestIdHash`, `aurotrone.model_response.timestamp_source = receipt`, `aurotrone.model_response.usage_source = native-normalized`, `aurotrone.model_response.usage_scope = response`, and known `aurotrone.model_call.usage.*` / `gen_ai.usage.*` fields. It records an untimed native response observation and does not increment usage metrics.
+  - With `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental`, request spans use the latest GenAI inference span name `{gen_ai.operation.name} {gen_ai.request.model}`. Turn spans use `invoke_agent` because Aurotrone does not claim a native agent name from the opaque CLI boundary. Both use `CLIENT` span kind instead of `aurotrone.model.call`.
+- `aurotrone.harness.run`
+  - `aurotrone.harness.id`, `aurotrone.harness.plugin`, `aurotrone.outcome`, `aurotrone.provider`, `aurotrone.model`, `aurotrone.channel`, optional `aurotrone.agent`
+  - On completion: `aurotrone.harness.result_classification`, `aurotrone.harness.yield_detected`, `aurotrone.harness.items.started`, `aurotrone.harness.items.completed`, `aurotrone.harness.items.active`
+  - On error: `aurotrone.harness.phase`, `aurotrone.errorCategory`, optional `aurotrone.harness.cleanup_failed`
+  - Span event `aurotrone.agent.commentary` for completed preambles from supported harnesses, including the built-in runtime, Codex, and Claude CLI. Attributes include `aurotrone.commentary.sequence`, `aurotrone.commentary.text_length`, and `aurotrone.commentary.content_truncated`. The existing `diagnostics.otel.captureContent` setting controls bounded, redacted output-message content.
+  - With `captureContent: true`: bounded, redacted `input.value` on start and `output.value` (the runtime's final message text) on completion. For the Claude CLI backend, `input.value` is the exact composed prompt the CLI received, after history reseeding, plugin input text transforms, and prompt context; the Codex harness records the turn prompt Aurotrone handed it. The Gemini CLI backend publishes captured content on `aurotrone.message.processed` (inbound message and the model's final response); it does not record its composed CLI prompt on these run-level spans.
+- `aurotrone.tool.execution`
+  - `gen_ai.tool.name`, `gen_ai.operation.name` (`execute_tool`), `aurotrone.toolName`, `aurotrone.tool.source`, optional `gen_ai.tool.call.id`, `aurotrone.tool.owner`, `aurotrone.tool.params.*`, optional `aurotrone.agent`
+  - Optional `aurotrone.errorCategory`/`aurotrone.errorCode` on errors, `aurotrone.deniedReason` and `aurotrone.outcome=blocked` when denied by policy or sandbox
+- `aurotrone.skill.used`
+  - `aurotrone.skill.name`, `aurotrone.skill.source`, `aurotrone.skill.activation`, optional `aurotrone.agent` and `aurotrone.toolName`
+  - Optional `aurotrone.skill.fingerprint`: SHA-256 of the complete instruction body actually delivered by `read` or `skills_read`. Cached reads reuse the delivered identity; unread support files and discovery results do not contribute. The fingerprint is omitted when no traced instruction delivery is known and never labels metrics.
+- `aurotrone.exec`
+  - `aurotrone.exec.target`, `aurotrone.exec.mode`, `aurotrone.outcome`, `aurotrone.failureKind`, `aurotrone.exec.command_length`, `aurotrone.exec.exit_code`, `aurotrone.exec.exit_signal`, `aurotrone.exec.timed_out`
+- `aurotrone.webhook.processed`
+  - `aurotrone.channel`, `aurotrone.webhook`
+- `aurotrone.webhook.error`
+  - `aurotrone.channel`, `aurotrone.webhook`, `aurotrone.error`
+- `aurotrone.message.processed`
+  - `aurotrone.channel`, `aurotrone.outcome`, `aurotrone.reason`, optional `aurotrone.agent` (the agent that initially ingested the prompt)
   - Isolated cron agent turns use this span as the parent of their harness spans, keeping model calls, tools, and usage on the same trace through completion or failure.
   - With `captureContent: true`: bounded, redacted `input.value` (inbound message text) and `output.value` (the model's own response text; hook replies and host notices are never captured)
-- `o.message.delivery`
-  - `o.channel`, `o.delivery.kind`, `o.outcome`, `o.errorCategory`, `o.delivery.result_count`
-- `o.session.stuck`
-  - `o.state`, `o.ageMs`, `o.queueDepth`
-- `o.context.assembled`
-  - `o.prompt.size`, `o.history.size`, `o.context.tokens`, `o.errorCategory` (no prompt, history, or response content; session identity only with `captureContent: true`, see [Session identity](/gateway/opentelemetry/privacy-and-trace-context#session-identity))
-- `o.tool.loop`
-  - `o.toolName`, `o.loop.level`, `o.loop.action`, `o.loop.detector`, `o.loop.count`, optional `o.loop.paired_tool`, optional `o.agent` (no loop messages, params, or tool output)
-- `o.memory.pressure`
-  - `o.memory.level`, `o.memory.reason`, `o.memory.rss_bytes`, `o.memory.heap_used_bytes`, `o.memory.heap_total_bytes`, `o.memory.external_bytes`, `o.memory.array_buffers_bytes`, optional `o.memory.threshold_bytes`/`o.memory.rss_growth_bytes`/`o.memory.window_ms`
+- `aurotrone.message.delivery`
+  - `aurotrone.channel`, `aurotrone.delivery.kind`, `aurotrone.outcome`, `aurotrone.errorCategory`, `aurotrone.delivery.result_count`
+- `aurotrone.session.stuck`
+  - `aurotrone.state`, `aurotrone.ageMs`, `aurotrone.queueDepth`
+- `aurotrone.context.assembled`
+  - `aurotrone.prompt.size`, `aurotrone.history.size`, `aurotrone.context.tokens`, `aurotrone.errorCategory` (no prompt, history, or response content; session identity only with `captureContent: true`, see [Session identity](/gateway/opentelemetry/privacy-and-trace-context#session-identity))
+- `aurotrone.tool.loop`
+  - `aurotrone.toolName`, `aurotrone.loop.level`, `aurotrone.loop.action`, `aurotrone.loop.detector`, `aurotrone.loop.count`, optional `aurotrone.loop.paired_tool`, optional `aurotrone.agent` (no loop messages, params, or tool output)
+- `aurotrone.memory.pressure`
+  - `aurotrone.memory.level`, `aurotrone.memory.reason`, `aurotrone.memory.rss_bytes`, `aurotrone.memory.heap_used_bytes`, `aurotrone.memory.heap_total_bytes`, `aurotrone.memory.external_bytes`, `aurotrone.memory.array_buffers_bytes`, optional `aurotrone.memory.threshold_bytes`/`aurotrone.memory.rss_growth_bytes`/`aurotrone.memory.window_ms`
 
 Run-scoped spans (run, message and prompt processing, model call, model usage,
 harness, tool execution, and skill use) additionally carry
-`gen_ai.conversation.id` and `o.session.id` — the session id, so trace
+`gen_ai.conversation.id` and `aurotrone.session.id` — the session id, so trace
 backends group every turn of a session into one conversation — but only
 while `diagnostics.otel.captureContent` is `true`; the attributes are absent
 by default and never label metrics. The value is the session id, not the
@@ -105,10 +105,10 @@ never exported. See
 [privacy and trace context](/gateway/opentelemetry/privacy-and-trace-context#session-identity).
 
 When content capture is explicitly enabled, model and tool spans can also
-include bounded, redacted `o.content.*` attributes for the specific
+include bounded, redacted `aurotrone.content.*` attributes for the specific
 content classes you opted into.
 
-`o.message.processed` and `o.harness.run` spans follow the same
+`aurotrone.message.processed` and `aurotrone.harness.run` spans follow the same
 existing `captureContent` setting. When it is `true`, `input.value` and
 `output.value` carry the inbound message or turn prompt and the model's final
 response text, bounded to 128 KiB (131072 UTF-16
@@ -119,8 +119,8 @@ replies such as `NO_REPLY` appear verbatim; this is LLM-observability data, not
 a delivery record. Only the text of the model's last message counts. Text the
 model passed to the `message` tool is an argument to a tool call, not its final
 message, so tool-only turns record the model's closing message (usually
-`NO_REPLY`) or nothing; the sent text is on the child `o.model.call`
-output messages and, for the built-in runtime, the `o.tool.execution`
+`NO_REPLY`) or nothing; the sent text is on the child `aurotrone.model.call`
+output messages and, for the built-in runtime, the `aurotrone.tool.execution`
 span (`gen_ai.tool.call.arguments`). CLI backends do not export tool arguments,
 so their message-tool text is not captured on any span. Earlier narration in
 the turn ("Checking now…") is never reported as the final response: a message
@@ -137,7 +137,7 @@ payloads.
 **Upgrade note:** if you already run with `diagnostics.otel.captureContent:
 true`, these message and run span attributes are new — your existing setting
 now also exports this prompt and reply content with no further configuration
-change, and stamps `gen_ai.conversation.id` / `o.session.id` (the session
+change, and stamps `gen_ai.conversation.id` / `aurotrone.session.id` (the session
 id) on run-scoped spans. Nothing new is exported while `captureContent` is
 unset or `false`.
 
@@ -221,12 +221,12 @@ record. A representative event has this shape:
   it is not provider-reported billing. Trace context can also include
   `parentSpanId`.
 
-The Gateway's `<stateDir>/logs/o-YYYY-MM-DD.log` JSONL file and
+The Gateway's `<stateDir>/logs/aurotrone-YYYY-MM-DD.log` JSONL file and
 `diagnostics.otel.logsExporter: "stdout"` contain ordinary log records, not raw
 `model.usage` events. Public diagnostic subscriptions and
 `diagnostics.stability` do not expose trusted core usage events. The
-diagnostics-otel plugin converts them to metrics such as `o.tokens` and
-`o.cost.usd` and to `o.model.usage` spans; those usage metrics
+diagnostics-otel plugin converts them to metrics such as `aurotrone.tokens` and
+`aurotrone.cost.usd` and to `aurotrone.model.usage` spans; those usage metrics
 intentionally omit session identifiers, and the spans omit them unless
 `diagnostics.otel.captureContent` is `true` (see
 [Session identity](/gateway/opentelemetry/privacy-and-trace-context#session-identity)).

@@ -181,7 +181,7 @@ it.each([
     await localFiles.write("project.txt", "existing project file\n");
     await localFiles.write(
       ".gitignore",
-      "unrelated-private.txt\nmedia/inbound/o-staged-*/\n",
+      "unrelated-private.txt\nmedia/inbound/aurotrone-staged-*/\n",
     );
     const explicitlyIncluded = `${stagedInputDirectory("d".repeat(64))}/input-secret.txt`;
     if (mode.startsWith("git-with-")) {

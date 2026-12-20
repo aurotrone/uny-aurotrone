@@ -46,7 +46,7 @@ export function setMinimalCliPrepareDeps(
     isWorkspaceBootstrapPending: async () => false,
     makeBootstrapWarn: () => () => {},
     resolveBootstrapContextForRun: async () => ({ bootstrapFiles: [], contextFiles: [] }),
-    resolveOReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+    resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
     prepareClaudeCliSkillsPlugin: async () => ({ args: [], cleanup: async () => {} }),
     loadManifestModelCatalog: () => [],
   });
@@ -69,7 +69,7 @@ export async function connectPreparedCliTurn(context: PreparedCliRunContext, sig
         port: runtime.port,
         token,
         signal,
-        headers: jsonHeaders({ "x-o-cli-capture-key": captureKey }),
+        headers: jsonHeaders({ "x-aurotrone-cli-capture-key": captureKey }),
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, ...(params ? { params } : {}) }),
       });
       return { status: response.status, body: await readMcpPayload(response) };
@@ -303,11 +303,11 @@ export function registerRequesterPolicyTests({
           args: { requester: { senderIsOwner: true, senderId: "forged" }, agentId: "forged-agent" },
           headers: {
             ...("headers" in scope ? scope.headers : {}),
-            "x-o-message-channel": "slack",
-            "x-o-account-id": "forged-account",
-            "x-o-sender-id": "forged",
-            "x-o-sender-is-owner": "true",
-            "x-o-agent-id": "forged-agent",
+            "x-aurotrone-message-channel": "slack",
+            "x-aurotrone-account-id": "forged-account",
+            "x-aurotrone-sender-id": "forged",
+            "x-aurotrone-sender-is-owner": "true",
+            "x-aurotrone-agent-id": "forged-agent",
           },
         }),
       );

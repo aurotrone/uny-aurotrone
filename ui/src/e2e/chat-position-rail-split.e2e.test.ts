@@ -36,7 +36,7 @@ suite.define(() => {
           sessionKey: keys[0],
           sessions: keys.map((key) => ({ key, kind: "direct", updatedAt: 1 })),
           historyMessages: Array.from({ length: 30 }, (_, index) => ({
-            __o: { id: `split-rail-${index}`, seq: index + 1 },
+            __aurotrone: { id: `split-rail-${index}`, seq: index + 1 },
             role: index % 2 ? "assistant" : "user",
             content: `Visible split checkpoint ${index}`,
             timestamp: 1000 + index,
@@ -44,11 +44,11 @@ suite.define(() => {
         });
         await page.goto(`${suite.server.baseUrl}chat`);
         const a = page
-          .locator("o-chat-pane")
+          .locator("aurotrone-chat-pane")
           .filter({ has: page.locator('[data-position-marker-id="split-rail-0"]') })
           .nth(hoverPane);
         const b = page
-          .locator("o-chat-pane")
+          .locator("aurotrone-chat-pane")
           .filter({ has: page.locator('[data-position-marker-id="split-rail-0"]') })
           .nth(1 - hoverPane);
         const railA = a.locator(".chat-position-rail");

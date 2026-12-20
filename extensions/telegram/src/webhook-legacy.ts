@@ -1,12 +1,12 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import net from "node:net";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { parseStrictNonNegativeInteger } from "o/plugin-sdk/number-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
 import {
   applyBasicWebhookRequestGuards,
   createFixedWindowRateLimiter,
   WEBHOOK_RATE_LIMIT_DEFAULTS,
-} from "o/plugin-sdk/webhook-ingress";
+} from "aurotrone/plugin-sdk/webhook-ingress";
 
 function parseIpLiteral(value: string | undefined): string | undefined {
   const trimmed = value?.trim();
@@ -31,7 +31,7 @@ function parseIpLiteral(value: string | undefined): string | undefined {
   return undefined;
 }
 
-export function createTelegramLegacyWebhookAuthLimiter(config: OConfig | undefined) {
+export function createTelegramLegacyWebhookAuthLimiter(config: AurotroneConfig | undefined) {
   const rateLimiter = createFixedWindowRateLimiter(WEBHOOK_RATE_LIMIT_DEFAULTS);
   const trusted = new net.BlockList();
   for (const proxy of config?.gateway?.trustedProxies ?? []) {

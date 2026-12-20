@@ -1,5 +1,5 @@
-import type { ControlUiLinkReaderDetailParams } from "o/plugin-sdk/control-ui-link-reader";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { ControlUiLinkReaderDetailParams } from "aurotrone/plugin-sdk/control-ui-link-reader";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 type GitHubItemTarget = {
   kind: "issue" | "pull";

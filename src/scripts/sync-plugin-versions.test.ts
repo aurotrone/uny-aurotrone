@@ -8,7 +8,7 @@ import { writeJsonFile as writeJson } from "../../test/helpers/temp-repo.js";
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function makeRoot(version: string) {
-  const root = tempDirs.make("o-sync-plugin-versions-");
+  const root = tempDirs.make("aurotrone-sync-plugin-versions-");
   writeJson(path.join(root, "package.json"), { name: "aurotrone", version });
   return root;
 }

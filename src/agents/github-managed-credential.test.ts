@@ -8,7 +8,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveCommandEnv } from "../process/exec-spawn.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { commandResult as result } from "./github-identity.test-support.js";
@@ -56,9 +56,9 @@ describe("managed credential isolation", () => {
   let env: { AUROTRONE_STATE_DIR: string; GH_TOKEN?: string };
   const profile = (scope: "system" | "agent" | "personal", agentId = "main") =>
     resolveManagedGitHubProfileDir({ agentId, scope, profileId, env });
-  const publish = (config: OConfig) =>
+  const publish = (config: AurotroneConfig) =>
     prepareGitHubPublicationIdentity({ config, agentId: "main", env });
-  const statusFor = (config: OConfig, selectedScope: "system" | "agent") =>
+  const statusFor = (config: AurotroneConfig, selectedScope: "system" | "agent") =>
     resolveGitHubToolIdentityStatus({ config, agentId: "main", selectedScope, env });
   beforeEach(() => {
     clearGitHubCredentialVerificationCache();

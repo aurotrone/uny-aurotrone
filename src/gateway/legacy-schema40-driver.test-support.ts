@@ -11,12 +11,12 @@ import {
 import {
   getStateSchemaVersionAdmission,
   type StateSchemaVersionFacts,
-} from "../state/o-state-db-admission.js";
-import { normalizeOStateSchemaReadError } from "../state/o-state-db-schema-migration-required.js";
+} from "../state/aurotrone-state-db-admission.js";
+import { normalizeAurotroneStateSchemaReadError } from "../state/aurotrone-state-db-schema-migration-required.js";
 import {
   readStateSchemaContentVersion,
   type StateSchemaContentVersionRowReader,
-} from "../state/o-state-db-schema-version.js";
+} from "../state/aurotrone-state-db-schema-version.js";
 
 const AUROTRONE_STATE_SCHEMA_VERSION = 40;
 
@@ -53,7 +53,7 @@ function assertSupportedStateSchemaVersion(
     }
     return userVersion;
   } catch (error) {
-    throw normalizeOStateSchemaReadError(error, pathname);
+    throw normalizeAurotroneStateSchemaReadError(error, pathname);
   }
 }
 

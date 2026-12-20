@@ -1,4 +1,4 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -20,8 +20,8 @@ class DesktopScreenTest {
         ),
         DesktopUrlCase(
           name = "configured base path",
-          baseUrl = "https://gateway.example.com:8443/o/",
-          expected = "https://gateway.example.com:8443/o/focus/desktop",
+          baseUrl = "https://gateway.example.com:8443/aurotrone/",
+          expected = "https://gateway.example.com:8443/aurotrone/focus/desktop",
         ),
         DesktopUrlCase(
           name = "encoded source",
@@ -32,10 +32,10 @@ class DesktopScreenTest {
         ),
         DesktopUrlCase(
           name = "encoded session under configured base path",
-          baseUrl = "https://gateway.example.com:8443/o/",
+          baseUrl = "https://gateway.example.com:8443/aurotrone/",
           session = "agent:main:mobile session",
           expected =
-            "https://gateway.example.com:8443/o/focus/desktop/session/agent%3Amain%3Amobile%20session",
+            "https://gateway.example.com:8443/aurotrone/focus/desktop/session/agent%3Amain%3Amobile%20session",
         ),
         DesktopUrlCase(
           name = "source wins over session",
@@ -53,10 +53,10 @@ class DesktopScreenTest {
         ),
         DesktopUrlCase(
           name = "empty values are omitted",
-          baseUrl = "https://gateway.example.com:8443/o/",
+          baseUrl = "https://gateway.example.com:8443/aurotrone/",
           source = "  ",
           session = "\n",
-          expected = "https://gateway.example.com:8443/o/focus/desktop",
+          expected = "https://gateway.example.com:8443/aurotrone/focus/desktop",
         ),
       )
 

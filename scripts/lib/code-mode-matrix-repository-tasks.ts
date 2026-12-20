@@ -258,7 +258,7 @@ async function evaluateInvoiceRepository(
     return checks;
   }
 
-  const gradingRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-repository-grade-"));
+  const gradingRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-repository-grade-"));
   let cleanupConfirmed = true;
   try {
     const gradingRepo = path.join(gradingRoot, "repo");

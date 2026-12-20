@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi, type Mock } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import { buildUpdateRehearsalPathEnv } from "../infra/update-rehearsal-paths.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
 import { backupDoctorMigrationDatabases } from "./doctor-migration-backup.js";
 import { createDoctorRehearsalDatabaseCoverage } from "./doctor-rehearsal-databases.js";
 
@@ -34,8 +34,8 @@ function seed(filename: string) {
 
 function fixture() {
   const root = fs.realpathSync(dirs.make("doctor-disposable-core-"));
-  const shared = path.join(root, "state", "o.sqlite");
-  const agent = path.join(root, "agents", "main", "agent", "o-agent.sqlite");
+  const shared = path.join(root, "state", "aurotrone.sqlite");
+  const agent = path.join(root, "agents", "main", "agent", "aurotrone-agent.sqlite");
   seed(shared);
   seed(agent);
   const env = {
@@ -58,7 +58,7 @@ function fixture() {
 
 async function owned<T>(run: (admission: Mock<() => void>) => Promise<T> | T) {
   const owner = acquireGatewayStateOwner({ databasePath: f.shared });
-  const scope = createODatabaseMaintenanceScope({
+  const scope = createAurotroneDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent: vi.spyOn(owner, "assertCurrent"),
     assertDatabaseAccess: owner.assertDatabaseAccess,

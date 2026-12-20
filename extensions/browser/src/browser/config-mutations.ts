@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
-import type { BrowserProfileConfig } from "o/plugin-sdk/config-contracts";
-import { mutateConfigFile } from "o/plugin-sdk/config-mutation";
-import { formatErrorMessage } from "o/plugin-sdk/security-runtime";
+import type { BrowserProfileConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { mutateConfigFile } from "aurotrone/plugin-sdk/config-mutation";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/security-runtime";
 import { assertCdpEndpointAllowed } from "./cdp.helpers.js";
 import {
   getOwnBrowserProfile,

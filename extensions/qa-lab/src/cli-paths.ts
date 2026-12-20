@@ -1,6 +1,6 @@
 import path from "node:path";
-import { isPathInside } from "o/plugin-sdk/file-access-runtime";
-import { assertNoSymlinkParents, pathScope } from "o/plugin-sdk/security-runtime";
+import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
+import { assertNoSymlinkParents, pathScope } from "aurotrone/plugin-sdk/security-runtime";
 import { isRepoRootRelativeRef } from "./repo-path.js";
 
 export function toRepoPath(filePath: string): string {

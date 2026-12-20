@@ -7,10 +7,10 @@ import {
   resolveSessionTranscriptDatabasePath,
   upsertSessionEntryCore,
 } from "../src/config/sessions/session-accessor.js";
-import { openOAgentDatabase } from "../src/state/o-agent-db.js";
-import { withOTestState } from "../src/test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../src/state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../src/test-utils/aurotrone-test-state.js";
 
-await withOTestState({ label: "session-write-hold" }, async (state) => {
+await withAurotroneTestState({ label: "session-write-hold" }, async (state) => {
   const scope = {
     agentId: "main",
     sessionId: "write-hold",
@@ -20,7 +20,7 @@ await withOTestState({ label: "session-write-hold" }, async (state) => {
   await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: 1 });
   const manager = await SessionManager.openAsync(scope, state.workspaceDir);
   manager.appendMessage({ role: "user", content: "Explain this code", timestamp: 1 });
-  const { db } = openOAgentDatabase({
+  const { db } = openAurotroneAgentDatabase({
     agentId: scope.agentId,
     path: resolveSessionTranscriptDatabasePath(scope),
   });

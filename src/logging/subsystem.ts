@@ -73,7 +73,7 @@ const CHANNEL_SUBSYSTEM_PREFIXES = new Set([
   "msteams",
   "nextcloud-talk",
   "nostr",
-  "o-weixin",
+  "aurotrone-weixin",
   "qqbot",
   "signal",
   "slack",

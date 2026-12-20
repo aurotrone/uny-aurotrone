@@ -14,7 +14,7 @@ import type { BrowserPanelInputs } from "./browser-panel.ts";
 // mock-isolation: The document owns connection feedback and the panel's tab scope, not input.
 vi.mock("./browser-panel.ts", () => ({
   BrowserPanelHost: (props: BrowserPanelInputs) => (
-    <o-browser-panel data-references={JSON.stringify(props.sessionTabs)} />
+    <aurotrone-browser-panel data-references={JSON.stringify(props.sessionTabs)} />
   ),
 }));
 
@@ -31,7 +31,7 @@ it("references its fixed tab while connection feedback follows the Gateway", asy
   };
   const view = mountSolid(() => <BrowserDocumentContent value={value} />);
   const references = () =>
-    view.container.querySelector("o-browser-panel")?.getAttribute("data-references");
+    view.container.querySelector("aurotrone-browser-panel")?.getAttribute("data-references");
   expect.soft(JSON.parse(references() ?? "null")).toEqual([tab]);
   const unavailable =
     "Browser control is unavailable for this connection. Reconnect with browser access.";

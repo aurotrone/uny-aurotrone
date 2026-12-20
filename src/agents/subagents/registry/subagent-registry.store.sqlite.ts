@@ -7,8 +7,8 @@ import {
 } from "../../../infra/kysely-sync.js";
 import { isPostgresSqlConnection, type EngineConnection } from "../../../infra/sql-connection.js";
 import { runSqliteReadSnapshotSync } from "../../../infra/sqlite-transaction.js";
-import type { DB as OStateKyselyDatabase } from "../../../state/o-state-db.generated.js";
-import type { OStateDatabase } from "../../../state/o-state-db.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../../state/aurotrone-state-db.generated.js";
+import type { AurotroneStateDatabase } from "../../../state/aurotrone-state-db.js";
 import {
   projectSubagentRunForMaintenance,
   projectSubagentRunForSessionList,
@@ -26,7 +26,7 @@ import type {
 import type { SubagentRunMaintenanceRecord, SubagentRunRecord } from "./subagent-registry.types.js";
 import { buildSubagentSessionChildren } from "./subagent-session-read-scope.js";
 
-type SubagentRegistryDatabase = Pick<OStateKyselyDatabase, "subagent_runs">;
+type SubagentRegistryDatabase = Pick<AurotroneStateKyselyDatabase, "subagent_runs">;
 function parentStoreColumns(db: EngineConnection) {
   return hasParentStoreColumns(db)
     ? (["requester_store_path", "controller_store_path"] as const)
@@ -37,7 +37,7 @@ function parentStoreColumns(db: EngineConnection) {
 }
 
 export function readSubagentRunRow(
-  database: Pick<OStateDatabase, "db">,
+  database: Pick<AurotroneStateDatabase, "db">,
   runId: string,
 ): SubagentRunSqliteRow | undefined {
   return executeSqliteQuerySync(
@@ -50,7 +50,7 @@ export function readSubagentRunRow(
 }
 
 export function readSubagentRun(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   runId: string,
 ): SubagentRunRecord | null {
   const row = readSubagentRunRow(database, runId);
@@ -75,7 +75,7 @@ function subagentControllerFilter(controllerSessionKeys: readonly string[]) {
 
 function readSubagentRegistryRows(
   scope: SubagentRegistryReadScope | undefined,
-  database: Pick<OStateDatabase, "db">,
+  database: Pick<AurotroneStateDatabase, "db">,
   projection: "full" | "maintenance" = "full",
 ): SubagentRunSqliteWriteRow[] {
   const { db } = database;
@@ -280,7 +280,7 @@ const subagentSessionListPayload = (db: EngineConnection) =>
 
 function readSubagentSessionListRows(
   scope: { controllerSessionKeys?: readonly string[] },
-  database: Pick<OStateDatabase, "db">,
+  database: Pick<AurotroneStateDatabase, "db">,
 ) {
   const { db } = database;
   const postgres = isPostgresSqlConnection(db);
@@ -341,7 +341,7 @@ function readSubagentSessionListRows(
 
 function loadScopedSubagentRuns(
   scope: Extract<SubagentRegistryReadScope, { kind: "session" | "child" }>,
-  database: Pick<OStateDatabase, "db">,
+  database: Pick<AurotroneStateDatabase, "db">,
 ): SubagentRunRecord[] {
   const normalizedScope = { ...scope, sessionKey: scope.sessionKey.trim() };
   if (!normalizedScope.sessionKey) {
@@ -355,20 +355,20 @@ function loadScopedSubagentRuns(
 
 export function loadSubagentRunsForSessionFromSqlite(
   sessionKey: string,
-  database: Pick<OStateDatabase, "db">,
+  database: Pick<AurotroneStateDatabase, "db">,
 ): SubagentRunRecord[] {
   return loadScopedSubagentRuns({ kind: "session", sessionKey }, database);
 }
 
 export function loadSubagentRunsForChildSessionFromSqlite(
   childSessionKey: string,
-  database: Pick<OStateDatabase, "db">,
+  database: Pick<AurotroneStateDatabase, "db">,
 ): SubagentRunRecord[] {
   return loadScopedSubagentRuns({ kind: "child", sessionKey: childSessionKey }, database);
 }
 
 export function loadSubagentRunsByIdsInDatabase(
-  database: Pick<OStateDatabase, "db">,
+  database: Pick<AurotroneStateDatabase, "db">,
   runIds: readonly string[],
 ): Map<string, SubagentRunRecord> {
   return decodeSubagentRegistryRows(
@@ -392,7 +392,7 @@ function decodeSubagentRegistryRows<T>(
 }
 
 export function loadSubagentMaintenanceRunsInDatabase(
-  database: Pick<OStateDatabase, "db">,
+  database: Pick<AurotroneStateDatabase, "db">,
 ): Map<string, SubagentRunMaintenanceRecord> {
   return decodeSubagentRegistryRows(
     readSubagentRegistryRows(undefined, database, "maintenance"),
@@ -402,7 +402,7 @@ export function loadSubagentMaintenanceRunsInDatabase(
 
 export function loadSubagentSessionListRunsFromSqlite(
   controllerSessionKeys: readonly string[] | undefined,
-  database: Pick<OStateDatabase, "db">,
+  database: Pick<AurotroneStateDatabase, "db">,
 ): Map<string, SubagentRunReadRecord> {
   const runs = new Map<string, SubagentRunReadRecord>();
   const keys = controllerSessionKeys?.map((key) => key.trim()).filter(Boolean);
@@ -422,7 +422,7 @@ export function loadSubagentSessionListRunsFromSqlite(
 }
 
 export function loadSubagentRunsForSessionsInDatabase(
-  database: Pick<OStateDatabase, "db">,
+  database: Pick<AurotroneStateDatabase, "db">,
   sessionKeys: readonly string[],
   inMemoryRuns: Iterable<Pick<SubagentRunReadRecord, "childSessionKey" | "requesterSessionKey">>,
 ): {

@@ -1,13 +1,13 @@
-import { normalizeAccountId } from "o/plugin-sdk/account-resolution";
-import type { ChannelDoctorConfigMutation } from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-resolution";
+import type { ChannelDoctorConfigMutation } from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveSignalAccountKey } from "./account-selection.js";
 
 export function repairSignalAccountKeys({
   cfg,
 }: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }): ChannelDoctorConfigMutation {
   const signal = cfg.channels?.signal;
   const accounts = signal?.accounts;

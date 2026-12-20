@@ -12,7 +12,7 @@ import {
   testing as approvalsTesting,
 } from "../infra/exec-approvals-store.test-support.js";
 import type { ExecHostRequest } from "../infra/exec-host.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { handleSystemRunInvoke } from "./invoke-system-run.js";
@@ -24,7 +24,7 @@ it.runIf(process.platform !== "win32")(
       await withEnvAsync(
         { AUROTRONE_HOME: dir, AUROTRONE_STATE_DIR: path.join(dir, "state") },
         async () => {
-          await closeOStateDatabaseAsync();
+          await closeAurotroneStateDatabaseAsync();
           approvalsTesting.reset();
           const socketPath = path.join(dir, "host.sock");
           const token = "enforced-exec-host-test-token";
@@ -131,7 +131,7 @@ it.runIf(process.platform !== "win32")(
               server.close((error) => (error ? reject(error) : resolve()));
             });
             approvalsTesting.reset();
-            await closeOStateDatabaseAsync();
+            await closeAurotroneStateDatabaseAsync();
           }
         },
       );

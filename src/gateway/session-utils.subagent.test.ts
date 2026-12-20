@@ -13,7 +13,7 @@ import {
   resetSubagentRegistryForTests,
   seedSubagentRunForReadTest,
 } from "../agents/subagents/registry/subagent-registry.test-helpers.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config/config.js";
 import { resolveSessionStorePathCore, type SessionEntry } from "../config/sessions.js";
 import {
@@ -22,7 +22,7 @@ import {
 } from "../config/sessions/session-accessor.js";
 import { resetAgentEventsForTest } from "../infra/agent-events.js";
 import { claimAgentRunContext, releaseAgentRunContext } from "../infra/agent-run-registry.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
 import { withStateDirEnv as withRawStateDirEnv } from "../test-helpers/state-dir-env.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { listSessionFixture } from "./session-list.test-support.js";
@@ -35,7 +35,7 @@ import { registerSubagentSessionStatusTests } from "./session-utils.subagent-sta
 import { useSessionStoreFixture } from "./session-utils.test-support.js";
 const rowReader = createResidentSessionRowReader();
 async function withRegistry<T>(fn: () => Promise<T>, resetRuntimeConfig = false) {
-  return withRawStateDirEnv("o-session-subagent-", () =>
+  return withRawStateDirEnv("aurotrone-session-subagent-", () =>
     withEnvAsync({ AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" }, async () => {
       try {
         return await fn();
@@ -44,12 +44,12 @@ async function withRegistry<T>(fn: () => Promise<T>, resetRuntimeConfig = false)
         if (resetRuntimeConfig) {
           resetConfigRuntimeState();
         }
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
     }),
   );
 }
-const fixtureStorePath = useSessionStoreFixture("o-session-subagent-list-");
+const fixtureStorePath = useSessionStoreFixture("aurotrone-session-subagent-list-");
 
 function childEntry(
   sessionId: string,
@@ -88,7 +88,7 @@ function registerRun(...args: Parameters<typeof runFixture>) {
 describe("session list subagent metadata", () => {
   afterEach(async () => {
     resetAgentEventsForTest({ preserveListeners: true });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await resetSubagentRegistryForTests({ persist: false });
     resetConfigRuntimeState();
   });
@@ -98,7 +98,7 @@ describe("session list subagent metadata", () => {
     setRuntimeConfigSnapshot(cfg, cfg);
   });
 
-  const cfg: OConfig = { session: { mainKey: "main" }, agents: { entries: { main: {} } } };
+  const cfg: AurotroneConfig = { session: { mainKey: "main" }, agents: { entries: { main: {} } } };
 
   function listSubagentSessions(
     store: Record<string, SessionEntry>,

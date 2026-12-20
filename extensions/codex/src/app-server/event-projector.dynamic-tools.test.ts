@@ -1,8 +1,8 @@
-import { createContractToolTerminalObserver } from "o/plugin-sdk/agent-runtime-test-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { memoryRecallResult } from "o/plugin-sdk/memory-core-host-runtime-core";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
-import { readSessionTranscriptEvents } from "o/plugin-sdk/session-transcript-runtime";
+import { createContractToolTerminalObserver } from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { memoryRecallResult } from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
+import { readSessionTranscriptEvents } from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { Type } from "typebox";
 import {
   handleDynamicToolCallWithTimeout,
@@ -166,9 +166,9 @@ describe("CodexAppServerEventProjector dynamic tool projection", () => {
         toolName: "browser",
         isError: false,
         content: [{ type: "text", text: "opened" }],
-        __o: { resultContentSource: "network" },
+        __aurotrone: { resultContentSource: "network" },
       },
-      { role: "assistant", __o: { turnTainted: true } },
+      { role: "assistant", __aurotrone: { turnTainted: true } },
     ]);
   });
 
@@ -206,8 +206,8 @@ describe("CodexAppServerEventProjector dynamic tool projection", () => {
       await events.delta("done");
       const rows = events.result().messagesSnapshot;
       expect(rows.map((row) => row.role)).toEqual(["user", "assistant", "toolResult", "assistant"]);
-      expect(rows[2]).not.toHaveProperty("__o.resultContentSource");
-      expect(rows.filter((row) => Reflect.get(row, "__o")?.turnTainted === true)).toEqual(
+      expect(rows[2]).not.toHaveProperty("__aurotrone.resultContentSource");
+      expect(rows.filter((row) => Reflect.get(row, "__aurotrone")?.turnTainted === true)).toEqual(
         quarantined ? [rows[2], rows[3]] : [],
       );
     },
@@ -388,9 +388,9 @@ describe("CodexAppServerEventProjector dynamic tool projection", () => {
       {
         role: "toolResult",
         toolName: "web_search",
-        __o: { resultContentSource: "network" },
+        __aurotrone: { resultContentSource: "network" },
       },
-      { __o: { turnTainted: true } },
+      { __aurotrone: { turnTainted: true } },
     ]);
   });
 

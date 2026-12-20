@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { withEnv } from "../../test-utils/env.js";
 import { resolveSharedAuthStoreOwnership } from "./path-resolve.js";
 import {
@@ -21,10 +21,10 @@ describe("fresh shared-auth snapshot ownership", () => {
     const unrelatedBefore = getOwnedRuntimeAuthProfileStoreSnapshotAtDatabasePath(
       unrelated.agentPath,
     );
-    const stateDir = tempDirs.make("o-fresh-shared-auth-");
+    const stateDir = tempDirs.make("aurotrone-fresh-shared-auth-");
     const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir, AUROTRONE_AGENT_DIR: undefined };
     const mainDir = resolveSharedMainAuthAgentDir(env);
-    const customDir = tempDirs.make("o-fresh-shared-auth-custom-");
+    const customDir = tempDirs.make("aurotrone-fresh-shared-auth-custom-");
     const mainPath = resolveAuthProfileDatabasePath(mainDir);
     const customPath = resolveAuthProfileDatabasePath(customDir);
     withEnv(env, () => {
@@ -59,7 +59,7 @@ describe("fresh shared-auth snapshot ownership", () => {
       expect(getOwnedRuntimeAuthProfileStoreSnapshotAtDatabasePath(databasePath)?.owner).toEqual({
         kind: "resolved",
         location: "state-db",
-        sharedDatabasePath: resolveOStateSqlitePath(env),
+        sharedDatabasePath: resolveAurotroneStateSqlitePath(env),
       });
     }
     expect(

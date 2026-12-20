@@ -27,7 +27,7 @@ const sessionKey = "agent:main:main";
 const sessionId = "shared-logical-history-id";
 const headers = {
   authorization: "Bearer test-gateway-token-1234567890",
-  "x-o-scopes": "operator.read",
+  "x-aurotrone-scopes": "operator.read",
 };
 
 function assistantMessage(text: string) {
@@ -68,7 +68,7 @@ test.each(["physical store", "canonical key", "lifecycle revision", "lifecycle o
   "does not publish inline payloads from a different %s",
   async (mismatch) => {
     const requestedKey = mismatch === "physical store" ? "global" : sessionKey;
-    const root = tempDirs.make("o-history-source-");
+    const root = tempDirs.make("aurotrone-history-source-");
     const storePath = path.join(root, "bound", "sessions.json");
     const otherStorePath = path.join(root, "other", "sessions.json");
     testState.sessionStorePath = storePath;

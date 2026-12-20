@@ -1,4 +1,4 @@
-import type { ReplyToMode } from "o/plugin-sdk/config-contracts";
+import type { ReplyToMode } from "aurotrone/plugin-sdk/config-contracts";
 import type { z } from "zod";
 import type { MattermostAccountSchemaBase, MattermostConfigSchema } from "./config-schema-core.js";
 

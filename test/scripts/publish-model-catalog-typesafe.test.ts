@@ -22,8 +22,8 @@ it("keeps TypeSafe native models and borrowed prices out of released catalogs", 
   const pluginDir = path.join(rootDir, "extensions", "typesafe");
   fs.mkdirSync(pluginDir, { recursive: true });
   fs.copyFileSync(
-    new URL("../../extensions/typesafe/o.plugin.json", import.meta.url),
-    path.join(pluginDir, "o.plugin.json"),
+    new URL("../../extensions/typesafe/aurotrone.plugin.json", import.meta.url),
+    path.join(pluginDir, "aurotrone.plugin.json"),
   );
   const loaded = loadPluginManifest(pluginDir);
   if (!loaded.ok) {
@@ -42,7 +42,7 @@ it("keeps TypeSafe native models and borrowed prices out of released catalogs", 
   fs.mkdirSync(seedDir);
   const seeds = Array.from({ length: 100 }, (_, index) => ({ id: `seed-${index}` }));
   fs.writeFileSync(
-    path.join(seedDir, "o.plugin.json"),
+    path.join(seedDir, "aurotrone.plugin.json"),
     JSON.stringify({
       providers: ["anthropic", "openai"],
       modelCatalog: {

@@ -29,7 +29,7 @@ async function mountSession(paneId: string, sessionKey: string) {
   state.chatMessages = Array.from({ length: 12 }, (_, index) => ({
     role: index % 2 ? "assistant" : "user",
     content: `Message ${index}`,
-    __o: { id: `${sessionKey}:${index}` },
+    __aurotrone: { id: `${sessionKey}:${index}` },
   }));
   pane.render();
   const props = expectDefined(pane.chatProps, "pane transcript props");

@@ -127,7 +127,7 @@ suite.define(() => {
             expiresAt: "2099-01-01T00:00:00Z",
           });
           await page.locator(`.chat-thread a[data-file-path="/workspace/${file.name}"]`).click();
-          const panel = page.locator("o-chat-detail-panel");
+          const panel = page.locator("aurotrone-chat-detail-panel");
           const frame = panel.locator(".sidebar-pdf-preview__frame");
           if (captureUiProofEnabled) {
             const content = panel.locator(".sidebar-pdf-preview__frame, [role=status]").first();

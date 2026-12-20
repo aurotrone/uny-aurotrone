@@ -1,5 +1,5 @@
 import { resolveMergedModelProviderEntry } from "../config/model-provider-config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ProviderSyntheticAuthResult } from "../plugins/provider-external-auth.types.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import { normalizeSecretInput } from "../utils/normalize-secret-input.js";
@@ -9,7 +9,7 @@ const AWS_ACCESS_KEY_ENV = "AWS_ACCESS_KEY_ID";
 const AWS_SECRET_KEY_ENV = "AWS_SECRET_ACCESS_KEY";
 const AWS_PROFILE_ENV = "AWS_PROFILE";
 
-export const OAUTH_ACCESS_HASH = Symbol.for("o.oauthAccessHash");
+export const OAUTH_ACCESS_HASH = Symbol.for("aurotrone.oauthAccessHash");
 
 export type ResolvedProviderAuth = {
   apiKey?: string;
@@ -23,7 +23,7 @@ export type ResolvedProviderAuth = {
 };
 
 export function resolveDirectProviderCredentialMode(params: {
-  cfg: OConfig | undefined;
+  cfg: AurotroneConfig | undefined;
   provider: string;
   inferredMode: ResolvedProviderAuth["mode"];
 }): ResolvedProviderAuth["mode"] {
@@ -37,7 +37,7 @@ export function resolveDirectProviderCredentialMode(params: {
 type ProviderAuthErrorCode = "missing-api-key" | "missing-provider-auth";
 
 const authErrorInstances = resolveGlobalSingleton(
-  Symbol.for("o.providerAuthErrorInstances"),
+  Symbol.for("aurotrone.providerAuthErrorInstances"),
   () => ({ provider: new WeakSet<object>(), missing: new WeakSet<object>() }),
 );
 

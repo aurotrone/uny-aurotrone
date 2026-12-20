@@ -130,7 +130,7 @@ describe("secrets runtime snapshot", () => {
   });
 
   it("retains resolved credentials for UI edits but re-resolves explicit and changed-input refreshes", async () => {
-    const secretFile = path.join(tempDirs.make("o-ui-secret-"), "secrets.json");
+    const secretFile = path.join(tempDirs.make("aurotrone-ui-secret-"), "secrets.json");
     await fs.writeFile(secretFile, JSON.stringify({ apiKey: "prepared-value" }), { mode: 0o600 });
     const config = coreConfig({
       ui: { prefs: { chatShowToolCalls: false } },
@@ -428,7 +428,7 @@ describe("secrets runtime snapshot", () => {
         }),
         {},
         {
-          agentDirs: ["/tmp/o-agent-main"],
+          agentDirs: ["/tmp/aurotrone-agent-main"],
           loadAuthStore: () => ({ version: 1, profiles: {} }),
         },
       ),

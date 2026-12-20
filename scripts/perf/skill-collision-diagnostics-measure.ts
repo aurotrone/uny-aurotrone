@@ -45,8 +45,8 @@ for (let root = 0; root < 40; root++) {
         description: `Synthetic ${root}`,
         baseDir,
         filePath,
-        source: "o-managed",
-        sourceInfo: createSyntheticSourceInfo(filePath, { source: "o-managed" }),
+        source: "aurotrone-managed",
+        sourceInfo: createSyntheticSourceInfo(filePath, { source: "aurotrone-managed" }),
         disableModelInvocation: false,
       },
     });
@@ -89,7 +89,7 @@ if (values.worker) {
               pluginSkillRoots: [],
               roots: Array.from({ length: 40 }, (_, index) => ({
                 dir: path.join(fixture, String(index)),
-                source: "o-managed",
+                source: "aurotrone-managed",
                 tier: "managed" as const,
               })),
             },

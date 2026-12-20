@@ -13,9 +13,9 @@ import { replaceTranscriptEvents } from "../config/sessions/session-accessor.sql
 import { waitForSessionTranscriptProjection } from "../config/sessions/session-transcript-reconcile.js";
 import { createNestedToolActivity } from "../sessions/nested-tool-activity.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../state/aurotrone-agent-db.js";
 import * as userProfileList from "../state/user-profile-list.js";
 import { setAvatar } from "../state/user-profile-writes.worker.js";
 import * as userProfiles from "../state/user-profiles.js";
@@ -76,7 +76,7 @@ async function createCursorSession(
   initialEvents?: unknown[],
   metadata: Record<string, unknown> = {},
 ) {
-  const directory = tempDirs.make("o-history-cursor-");
+  const directory = tempDirs.make("aurotrone-history-cursor-");
   const storePath = path.join(directory, "sessions.json");
   testState.sessionStorePath = storePath;
   await writeSessionStore({
@@ -124,23 +124,23 @@ async function callChat<T extends Record<string, unknown>>(
 function renderedMessages(messages: readonly unknown[]): unknown[] {
   return messages.map((message) => {
     const record = asOptionalRecord(message);
-    const metadata = asOptionalRecord(record?.["__o"]);
+    const metadata = asOptionalRecord(record?.["__aurotrone"]);
     if (!metadata) {
       return message;
     }
     const { recordTimestampMs: _recordTimestampMs, ...visibleMetadata } = metadata;
-    return { ...record, __o: visibleMetadata };
+    return { ...record, __aurotrone: visibleMetadata };
   });
 }
 
 function messageIds(messages: readonly unknown[]) {
-  return messages.map((message) => asOptionalRecord(asOptionalRecord(message)?.["__o"])?.id);
+  return messages.map((message) => asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.id);
 }
 
 function expectSenderDisplay(messages: unknown[], profileId: string, avatarUrl: string) {
   for (const message of messages) {
     expect(message).toMatchObject({
-      __o: {
+      __aurotrone: {
         senderIdentity: { type: "profile", id: profileId },
         senderProfileAvatarUrl: avatarUrl,
       },
@@ -151,8 +151,8 @@ function expectSenderDisplay(messages: unknown[], profileId: string, avatarUrl: 
 afterEach(async () => {
   await disposeSessionReadContexts();
   for (const directory of tempDirs.dirs) {
-    await closeOAgentDatabasesAsync(directory);
-    closeOAgentDatabasesForTest(directory);
+    await closeAurotroneAgentDatabasesAsync(directory);
+    closeAurotroneAgentDatabasesForTest(directory);
   }
   testState.sessionStorePath = undefined;
   tempDirs.cleanup();
@@ -227,7 +227,7 @@ describe("chat.history cursor catch-up", () => {
     expect(cleanup).not.toHaveBeenCalled();
     cleanup.mockRestore();
     expect(cached.payload?.messages).toMatchObject([
-      { __o: { id: "reset", seq: 1, transcriptPosition: { rawSeq: 13 } } },
+      { __aurotrone: { id: "reset", seq: 1, transcriptPosition: { rawSeq: 13 } } },
     ]);
     let cursor = cached.payload!.deltaCursor;
     let projection = createSessionProjection({ sessionId, sessionKey }, cached.payload!.messages);
@@ -302,7 +302,7 @@ describe("chat.history cursor catch-up", () => {
     const reloaded = await callChat<History>(context, "chat.history");
     expect(messageIds(reloaded.payload!.messages)).toEqual([...expectedIds, "fresh-compaction"]);
     expect(reloaded.payload!.messages.at(-1)).toMatchObject({
-      __o: { tokensBefore: 42_000, tokensAfter: 8_000 },
+      __aurotrone: { tokensBefore: 42_000, tokensAfter: 8_000 },
     });
   });
 
@@ -374,7 +374,7 @@ describe("chat.history cursor catch-up", () => {
       await appendMessage(storePath, eventId, parentId, {
         role: "user",
         content: `question ${index}`,
-        __o: { senderIdentity: { type: "profile", id: profile.id } },
+        __aurotrone: { senderIdentity: { type: "profile", id: profile.id } },
       });
       parentId = eventId;
     }
@@ -445,7 +445,7 @@ describe("chat.history cursor catch-up", () => {
       delta.payload?.messages.map(({ messageId, message }) => ({
         messageId,
         content: message.content,
-        turnBoundary: asOptionalRecord(message["__o"])?.turnBoundary === true,
+        turnBoundary: asOptionalRecord(message["__aurotrone"])?.turnBoundary === true,
       })),
     ).toEqual([
       ...(sibling.length > 0
@@ -475,7 +475,7 @@ describe("chat.history cursor catch-up", () => {
     expect(page).toMatchObject({ ok: true, payload: { olderCursor: expect.any(String) } });
     expect(page.payload).not.toHaveProperty("deltaCursor");
     const older = await callChat(context, "chat.history", { cursor: page.payload?.olderCursor });
-    expect(older.payload?.messages).toMatchObject([{ __o: { id: "first" } }]);
+    expect(older.payload?.messages).toMatchObject([{ __aurotrone: { id: "first" } }]);
   });
 
   test("resets cached history after an appended leaf rewinds the active branch", async () => {
@@ -488,7 +488,7 @@ describe("chat.history cursor catch-up", () => {
       ok: true,
       payload: {
         deltaCursor: expect.any(String),
-        messages: [{ __o: { id: "root" } }, { __o: { id: "abandoned" } }],
+        messages: [{ __aurotrone: { id: "root" } }, { __aurotrone: { id: "abandoned" } }],
       },
     });
     const scope = currentScope(storePath);
@@ -504,7 +504,7 @@ describe("chat.history cursor catch-up", () => {
     const fresh = await callChat(context, "chat.history");
     expect(fresh).toMatchObject({
       ok: true,
-      payload: { messages: [{ __o: { id: "root" } }] },
+      payload: { messages: [{ __aurotrone: { id: "root" } }] },
     });
     const delta = await callChat(context, "chat.history", { cursor: cached.payload!.deltaCursor });
     expect(delta).toMatchObject({ ok: true, payload: { kind: "reset" } });

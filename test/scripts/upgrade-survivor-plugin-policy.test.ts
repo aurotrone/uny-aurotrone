@@ -22,15 +22,15 @@ const run = (command: string, args: string[], env: NodeJS.ProcessEnv = {}) =>
 const runPolicyShell = (body: string, args: string[] = [], env: NodeJS.ProcessEnv = {}) =>
   run("bash", ["-euo", "pipefail", "-c", `${policySource}\n${body}`, "policy-cell", ...args], env);
 function policyPaths() {
-  const root = tempDirs.make("o-policy-");
+  const root = tempDirs.make("aurotrone-policy-");
   const source = join(root, "source");
   const artifacts = join(root, "artifacts");
   const prefix = join(root, "npm-prefix");
-  const packageRoot = join(prefix, "lib/node_modules/o");
+  const packageRoot = join(prefix, "lib/node_modules/aurotrone");
   for (const directory of [source, artifacts, packageRoot, join(prefix, "bin")]) {
     mkdirSync(directory, { recursive: true });
   }
-  return { root, source, artifacts, prefix, packageRoot, configPath: join(root, "o.json") };
+  return { root, source, artifacts, prefix, packageRoot, configPath: join(root, "aurotrone.json") };
 }
 
 const hooks = { enabled: true, path: "/survivor-hooks", token: "synthetic-survivor-hook-token" };
@@ -74,7 +74,7 @@ it("authors the isolated baseline with the existing explicit survivor model rout
   writeJson(join(packageRoot, "package.json"), { name: "aurotrone", version: "2026.9.2" });
   writeJson(configPath, {});
   writeExecutable(
-    join(packageRoot, "o.mjs"),
+    join(packageRoot, "aurotrone.mjs"),
     `#!${process.execPath}
 import fs from "node:fs";
 const args = process.argv.slice(2);
@@ -89,7 +89,7 @@ if (args[0] === "config" && args[1] === "set") {
 }
 `,
   );
-  symlinkSync("../lib/node_modules/o/o.mjs", join(prefix, "bin/o"));
+  symlinkSync("../lib/node_modules/aurotrone/aurotrone.mjs", join(prefix, "bin/aurotrone"));
   const result = run(process.execPath, [policyScript, "seed", source, "2026.9.2"], {
     PATH: `${join(prefix, "bin")}${delimiter}${process.env.PATH ?? ""}`,
     npm_config_prefix: prefix,

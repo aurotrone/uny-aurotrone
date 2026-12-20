@@ -5,10 +5,10 @@ import type { runPostCorePluginConvergence } from "../../commands/doctor/shared/
 import { createTestConfigSnapshot } from "../../commands/test-runtime-config-helpers.js";
 import type { readConfigFileSnapshot as ReadConfigFileSnapshot } from "../../config/config.js";
 import type {
-  OConfig,
+  AurotroneConfig,
   ConfigFileSnapshot,
   ConfigValidationIssue,
-} from "../../config/types.o.js";
+} from "../../config/types.aurotrone.js";
 import { writeJsonFixture } from "./update-cli-package.test-support.js";
 import type { completePostCorePluginUpdate } from "./update-command-fresh-doctor.js";
 import { createPostCorePluginUpdateResult } from "./update-command-plugins-internals.js";
@@ -19,7 +19,7 @@ export function createChangedPostCoreUpdateOptions(
   overrides: Partial<PostCoreUpdateOptions> = {},
 ): PostCoreUpdateOptions {
   return {
-    root: "/tmp/o-updated-root",
+    root: "/tmp/aurotrone-updated-root",
     pluginUpdate: createPostCorePluginUpdateResult({
       status: "ok",
       changed: true,
@@ -44,12 +44,12 @@ export function createConfigValidationFailure(
   });
 }
 
-export function createUpdateCliBaseSnapshot(config: OConfig): ConfigFileSnapshot {
-  return createTestConfigSnapshot(config, config, "/tmp/o-config.json");
+export function createUpdateCliBaseSnapshot(config: AurotroneConfig): ConfigFileSnapshot {
+  return createTestConfigSnapshot(config, config, "/tmp/aurotrone-config.json");
 }
 
 export const pluginSyncResult = (
-  config: OConfig,
+  config: AurotroneConfig,
   changed = false,
   overrides: {
     warnings?: string[];
@@ -68,7 +68,7 @@ export const pluginSyncResult = (
   },
 });
 
-export const npmPluginUpdateResult = (config: OConfig) => ({
+export const npmPluginUpdateResult = (config: AurotroneConfig) => ({
   changed: false,
   config,
   outcomes: [],
@@ -102,12 +102,12 @@ export function mockPostCoreConvergenceOnce(
   }));
 }
 
-export const stableConfig = (overrides: Omit<OConfig, "update"> = {}): OConfig => ({
+export const stableConfig = (overrides: Omit<AurotroneConfig, "update"> = {}): AurotroneConfig => ({
   update: { channel: "stable" },
   ...overrides,
 });
 
-export const stableWhatsAppConfig = (): OConfig =>
+export const stableWhatsAppConfig = (): AurotroneConfig =>
   stableConfig({
     channels: {
       whatsapp: { enabled: true, dmPolicy: "pairing" },
@@ -115,7 +115,7 @@ export const stableWhatsAppConfig = (): OConfig =>
   });
 
 export function createUpdateCliConfigFixtures(deps: {
-  baseConfig: OConfig;
+  baseConfig: AurotroneConfig;
   baseSnapshot: ConfigFileSnapshot;
   readConfigFileSnapshot: typeof ReadConfigFileSnapshot;
   syncPluginsForUpdateChannel: Mock;
@@ -135,7 +135,7 @@ export function createUpdateCliConfigFixtures(deps: {
       );
     },
     configSnapshot: (
-      config: OConfig,
+      config: AurotroneConfig,
       overrides: Partial<ConfigFileSnapshot> = {},
     ): ConfigFileSnapshot => {
       return {
@@ -150,7 +150,7 @@ export function createUpdateCliConfigFixtures(deps: {
     },
     mockPostDoctorSnapshot: (
       configPath: string,
-      config: OConfig,
+      config: AurotroneConfig,
       options: { preserveParsed?: boolean } = {},
     ) => {
       vi.mocked(deps.readConfigFileSnapshot).mockResolvedValue(
@@ -163,13 +163,13 @@ export function createUpdateCliConfigFixtures(deps: {
       );
     },
     setupPostCoreConfigFixture: async (params: {
-      backupConfig?: OConfig;
-      postDoctorConfig: OConfig;
-      preUpdateConfig?: OConfig;
+      backupConfig?: AurotroneConfig;
+      postDoctorConfig: AurotroneConfig;
+      preUpdateConfig?: AurotroneConfig;
       snapshotSuffix?: ".bak" | ".pre-update";
       preserveParsed?: boolean;
     }) => {
-      const tempDir = deps.createCaseDir("o-update");
+      const tempDir = deps.createCaseDir("aurotrone-update");
       const configPath = path.join(tempDir, "aurotrone.json");
       await fs.mkdir(tempDir, { recursive: true });
       if (params.preUpdateConfig) {

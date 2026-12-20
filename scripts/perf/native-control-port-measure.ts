@@ -24,7 +24,7 @@ const createWorker = () =>
   createRetainedNativeWorker(
     `const {parentPort}=require("node:worker_threads");
   parentPort.on("message", value => {
-    if (value?.type === "o.worker-task-port") {
+    if (value?.type === "aurotrone.worker-task-port") {
       const port = value.port;
       port.on("message", value => port.postMessage(value, [value.input.buffer]));
     } else {

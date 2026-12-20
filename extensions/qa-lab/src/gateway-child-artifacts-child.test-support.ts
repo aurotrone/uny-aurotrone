@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import {
-  openOAgentDatabase,
-  openOStateDatabase,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  openAurotroneAgentDatabase,
+  openAurotroneStateDatabase,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { cleanupQaGatewayTempRoots } from "./gateway-child-artifacts.js";
 import { stageQaLiveApiKeyProfiles } from "./providers/live-frontier/auth.js";
 import { readQaAuthProfiles } from "./providers/shared/auth-store.js";
@@ -31,12 +31,12 @@ const stores = await Promise.all(
     const env = { AUROTRONE_STATE_DIR: stateDir };
     return {
       agentDir,
-      agent: openOAgentDatabase({
+      agent: openAurotroneAgentDatabase({
         agentId: "qa",
         env,
-        path: path.join(agentDir, "o-agent.sqlite"),
+        path: path.join(agentDir, "aurotrone-agent.sqlite"),
       }),
-      shared: openOStateDatabase({ env }),
+      shared: openAurotroneStateDatabase({ env }),
       profiles: await readQaAuthProfiles(agentDir),
     };
   }),

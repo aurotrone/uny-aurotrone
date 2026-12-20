@@ -1,4 +1,4 @@
-import type { DecisionProviderContextV2 } from "o/plugin-sdk/decisions";
+import type { DecisionProviderContextV2 } from "aurotrone/plugin-sdk/decisions";
 
 export const RERANK_PROVIDER_ID = "rerank";
 

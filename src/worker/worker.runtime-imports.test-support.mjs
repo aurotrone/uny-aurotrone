@@ -151,7 +151,7 @@ const descriptor = parseWorkerLaunchDescriptor({
     rpcSetVersion: WORKER_RPC_SET_VERSION,
     handshake: {
       bundleHash: "a".repeat(64),
-      oVersion: "import-test",
+      aurotroneVersion: "import-test",
       protocolFeatures: [...WORKER_PROTOCOL_FEATURES],
     },
   },
@@ -173,7 +173,7 @@ const descriptor = parseWorkerLaunchDescriptor({
     github: {
       token: "synthetic-import-github-token",
       login: "import-fixture",
-      branch: "o/import-session",
+      branch: "aurotrone/import-session",
       remoteUrl: "https://github.com/fixture/import.git",
     },
   },

@@ -21,7 +21,7 @@ import {
   resetSubagentRegistryForTests,
 } from "../../agents/subagents/registry/subagent-registry.test-helpers.js";
 import type { SubagentRunRecord } from "../../agents/subagents/registry/subagent-registry.types.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -30,7 +30,7 @@ import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import * as sessionReads from "../../config/sessions/session-entry-read-runtime.js";
 import { emitAgentEvent } from "../../infra/agent-events.js";
 import { clearAgentRunContext, registerAgentRunContext } from "../../infra/agent-run-registry.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { expectText } from "../../test-utils/text-assertions.js";
 import { buildSubagentsStatusLine } from "./commands-status-subagents.js";
 import { handleSubagentsCommand } from "./commands-subagents.js";
@@ -306,7 +306,7 @@ describe("subagents global-session inspection", () => {
       ],
     },
   ];
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     ...baseCommandTestConfig,
     agents: { ownership: "explicit", entries: { research: {}, ops: {} } },
     session: { scope: "global" },
@@ -371,11 +371,11 @@ describe("subagents global-session inspection", () => {
 });
 
 describe("subagents info", () => {
-  const infoConfig: OConfig = {
+  const infoConfig: AurotroneConfig = {
     ...baseCommandTestConfig,
     session: {
       ...baseCommandTestConfig.session,
-      store: path.join(os.tmpdir(), `o-commands-subagents-info-${process.pid}.json`),
+      store: path.join(os.tmpdir(), `aurotrone-commands-subagents-info-${process.pid}.json`),
     },
   };
 
@@ -399,7 +399,7 @@ describe("subagents info", () => {
     };
   }
 
-  async function inspectRun(run: SubagentRunRecord, cfg?: OConfig, target = "1") {
+  async function inspectRun(run: SubagentRunRecord, cfg?: AurotroneConfig, target = "1") {
     seedSubagentRunForReadTest(run);
     const result = await handleSubagentsInfoAction(buildInfoContext([run], [target], cfg));
     expect(result.shouldContinue).toBe(false);
@@ -409,7 +409,7 @@ describe("subagents info", () => {
   beforeEach(() => setRuntimeConfigSnapshot(infoConfig));
 
   it("reads a raw child's session id from its recorded agent", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const cfg = {
         session: { store: state.statePath("agents/{agentId}/sessions/sessions.json") },
       };

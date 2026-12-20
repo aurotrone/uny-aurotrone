@@ -53,7 +53,7 @@ export function install(buffer, root, databasePath) {
   registerHooks({
     load(url, context, next) {
       if (
-        /\/src\/state\/o-agent-(?:db-close|db-lifecycle|execution-close|db-resources)\.ts$/.test(
+        /\/src\/state\/aurotrone-agent-(?:db-close|db-lifecycle|execution-close|db-resources)\.ts$/.test(
           url,
         )
       ) {

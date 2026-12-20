@@ -6,7 +6,7 @@ import JSON5 from "json5";
 import * as tar from "tar/raw";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { pinConfigDir } from "../utils.js";
 import { writeHookFixture } from "./hook-fixture.test-support.js";
 import { installHooksFromPath } from "./install.js";
@@ -29,7 +29,7 @@ afterEach(() => {
 });
 
 it("installs, discovers, toggles, and dispatches an authored hook pack", async () => {
-  const rootDir = tempDirs.make("o-hooks-lifecycle-e2e-");
+  const rootDir = tempDirs.make("aurotrone-hooks-lifecycle-e2e-");
   const homeDir = path.join(rootDir, "home");
   const stateDir = path.join(rootDir, "state");
   const workspaceDir = path.join(rootDir, "workspace");
@@ -47,7 +47,7 @@ it("installs, discovers, toggles, and dispatches an authored hook pack", async (
     ),
   );
 
-  const initialConfig: OConfig = {
+  const initialConfig: AurotroneConfig = {
     agents: { defaults: { workspace: workspaceDir } },
     hooks: { internal: { enabled: true } },
   };
@@ -101,11 +101,11 @@ it("installs, discovers, toggles, and dispatches an authored hook pack", async (
   for (const enabled of [false, true]) {
     const result = await execFileAsync(
       process.execPath,
-      ["o.mjs", "hooks", enabled ? "enable" : "disable", hookName],
+      ["aurotrone.mjs", "hooks", enabled ? "enable" : "disable", hookName],
       { cwd: process.cwd(), env, encoding: "utf8", maxBuffer: 1024 * 1024, timeout: 90_000 },
     );
     expect(result.stdout).toContain(hookName);
-    const config: OConfig = JSON5.parse(await fs.readFile(configPath, "utf8"));
+    const config: AurotroneConfig = JSON5.parse(await fs.readFile(configPath, "utf8"));
     expect(config.hooks?.internal?.entries?.[hookName]?.enabled).toBe(enabled);
     clearInternalHooks();
     const prepared = await prepareInternalHooks(config, workspaceDir);

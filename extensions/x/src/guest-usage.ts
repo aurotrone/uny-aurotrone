@@ -1,4 +1,4 @@
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 
 const DAY_MS = 24 * 60 * 60 * 1_000;
 const MAX_AUTHOR_DAYS = 10_000;

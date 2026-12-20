@@ -1,12 +1,12 @@
 import { describe, expect, it, type Mock } from "vitest";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { ConfigCliWriter } from "./config-cli.snapshot.test-support.js";
 
 type ConfigMutationSchemaFixture = {
   runConfigCommand: (args: string[]) => Promise<void>;
   runConfigSet: (...args: string[]) => Promise<void>;
-  setSnapshot: (resolved: OConfig, config: OConfig) => void;
-  firstWrittenConfig: () => OConfig;
+  setSnapshot: (resolved: AurotroneConfig, config: AurotroneConfig) => void;
+  firstWrittenConfig: () => AurotroneConfig;
   writeTempJson5File: (prefix: string, value: unknown) => string;
   mockReadBestEffortRuntimeConfigSchema: Mock;
   mockWriteConfigFile: Mock<ConfigCliWriter>;
@@ -53,7 +53,7 @@ export function registerConfigMutationSchemaTests({
         proxy(["X-Forwarded-Proto"]),
       ],
       [["set", 'agents.defaults.models["0"].alias', '"zero"', "--strict-json"], {}, numericModel()],
-    ] satisfies [string[], OConfig, OConfig][])(
+    ] satisfies [string[], AurotroneConfig, AurotroneConfig][])(
       "applies %j without loading a mutation schema",
       async (args, resolved, expected) => {
         setSnapshot(resolved, resolved);
@@ -98,7 +98,7 @@ export function registerConfigMutationSchemaTests({
 
     it("keeps numeric patch keys as objects without loading a mutation schema", async () => {
       const patch = numericModel();
-      const pathname = writeTempJson5File("o-config-patch-numeric-", patch);
+      const pathname = writeTempJson5File("aurotrone-config-patch-numeric-", patch);
       await runConfigCommand(["config", "patch", "--file", pathname]);
       expect(firstWrittenConfig()).toEqual(patch);
       expect(mockReadBestEffortRuntimeConfigSchema).not.toHaveBeenCalled();
@@ -112,7 +112,7 @@ export function registerConfigMutationSchemaTests({
           }),
         }),
       });
-      const resolved: OConfig = {};
+      const resolved: AurotroneConfig = {};
       setSnapshot(resolved, resolved);
       await runConfigSet("agents.list.0.id", '"tech"', "--strict-json");
       expect(mockWriteConfigFile).toHaveBeenCalledTimes(1);

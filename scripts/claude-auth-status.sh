@@ -123,7 +123,7 @@ check_claude_code_auth() {
     calc_status_from_expires "$expires_at"
 }
 
-check_o_auth() {
+check_aurotrone_auth() {
     local expires_at
     if [ "$USE_JSON" -eq 1 ]; then
         local api_keys
@@ -148,23 +148,23 @@ check_o_auth() {
 
 if [ "$OUTPUT_MODE" = "json" ]; then
     claude_status=$(check_claude_code_auth 2>/dev/null || true)
-    o_status=$(check_o_auth 2>/dev/null || true)
+    aurotrone_status=$(check_aurotrone_auth 2>/dev/null || true)
 
     claude_expires=0
-    o_expires=0
+    aurotrone_expires=0
     if [ "$USE_JSON" -eq 1 ]; then
         claude_expires=$(json_expires_for_claude_cli)
-        o_expires=$(json_expires_for_anthropic_any)
+        aurotrone_expires=$(json_expires_for_anthropic_any)
     else
         claude_expires=$(jq -r '.claudeAiOauth.expiresAt // 0' "$CLAUDE_CREDS" 2>/dev/null || echo "0")
-        o_expires=$(file_expires_for_anthropic_any)
+        aurotrone_expires=$(file_expires_for_anthropic_any)
     fi
 
     jq -n \
         --arg cs "$claude_status" \
         --arg ce "$claude_expires" \
-        --arg bs "$o_status" \
-        --arg be "$o_expires" \
+        --arg bs "$aurotrone_status" \
+        --arg be "$aurotrone_expires" \
         '{
             claude_code: {status: $cs, expires_at_ms: ($ce | tonumber)},
             aurotrone: {status: $bs, expires_at_ms: ($be | tonumber)},
@@ -175,18 +175,18 @@ fi
 
 if [ "$OUTPUT_MODE" = "simple" ]; then
     claude_status=$(check_claude_code_auth 2>/dev/null || true)
-    o_status=$(check_o_auth 2>/dev/null || true)
+    aurotrone_status=$(check_aurotrone_auth 2>/dev/null || true)
 
     if [[ "$claude_status" == EXPIRED* ]] || [[ "$claude_status" == MISSING* ]]; then
         echo "CLAUDE_EXPIRED"
         exit 1
-    elif [[ "$o_status" == EXPIRED* ]] || [[ "$o_status" == MISSING* ]]; then
+    elif [[ "$aurotrone_status" == EXPIRED* ]] || [[ "$aurotrone_status" == MISSING* ]]; then
         echo "AUROTRONE_EXPIRED"
         exit 1
     elif [[ "$claude_status" == EXPIRING* ]]; then
         echo "CLAUDE_EXPIRING"
         exit 2
-    elif [[ "$o_status" == EXPIRING* ]]; then
+    elif [[ "$aurotrone_status" == EXPIRING* ]]; then
         echo "AUROTRONE_EXPIRING"
         exit 2
     else

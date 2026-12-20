@@ -1,7 +1,7 @@
 import {
   GatewayControlUiIngressError,
   type GatewayControlUiIngressErrorCode,
-} from "o/plugin-sdk/gateway-ingress";
+} from "aurotrone/plugin-sdk/gateway-ingress";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { abortable, createTunnelFixture, HTTP, ORIGINS, WS } from "./relay.test-helpers.js";
 

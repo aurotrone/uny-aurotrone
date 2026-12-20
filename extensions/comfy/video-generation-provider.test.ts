@@ -1,6 +1,6 @@
-import { expectExplicitVideoGenerationCapabilities } from "o/plugin-sdk/provider-test-contracts";
-import { oversizedJsonResponse } from "o/plugin-sdk/test-fixtures";
-import { generateVideo as generateRuntimeVideo } from "o/plugin-sdk/video-generation-runtime";
+import { expectExplicitVideoGenerationCapabilities } from "aurotrone/plugin-sdk/provider-test-contracts";
+import { oversizedJsonResponse } from "aurotrone/plugin-sdk/test-fixtures";
+import { generateVideo as generateRuntimeVideo } from "aurotrone/plugin-sdk/video-generation-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import {
   buildComfyConfig,
@@ -13,8 +13,8 @@ const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({
   fetchWithSsrFGuardMock: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: fetchWithSsrFGuardMock,
 }));
 

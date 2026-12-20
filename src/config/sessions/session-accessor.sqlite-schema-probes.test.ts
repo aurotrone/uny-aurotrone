@@ -13,16 +13,16 @@ import { SqliteWorkerBroker } from "../../infra/sqlite-worker-broker.js";
 import { createSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import {
-  openOAgentDatabaseReadOnly,
-  withOAgentDatabaseReadOnly,
-} from "../../state/o-agent-db-readonly.js";
-import { withOAgentDatabaseWrite } from "../../state/o-agent-db-write.js";
+  openAurotroneAgentDatabaseReadOnly,
+  withAurotroneAgentDatabaseReadOnly,
+} from "../../state/aurotrone-agent-db-readonly.js";
+import { withAurotroneAgentDatabaseWrite } from "../../state/aurotrone-agent-db-write.js";
 import {
-  closeOAgentDatabasesForTest,
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
@@ -54,8 +54,8 @@ import { readExpiredCronRunEntriesInWorker } from "./session-entry-read-maintena
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   await closeStateDatabaseForTest();
 });
 
@@ -64,8 +64,8 @@ it("refreshes admitted session readers after worker commits without schema or fr
     agentId: "main",
     env: { ...process.env, AUROTRONE_STATE_DIR: tempDirs.make("session-schema-probes-") },
   };
-  const writer = openOAgentDatabase(options);
-  const reader = openOAgentDatabaseReadOnly(options);
+  const writer = openAurotroneAgentDatabase(options);
+  const reader = openAurotroneAgentDatabaseReadOnly(options);
   assert(reader.found, "Session probe reader is missing");
   const broker = new SqliteWorkerBroker();
   try {
@@ -78,7 +78,7 @@ it("refreshes admitted session readers after worker commits without schema or fr
       input: undefined,
     });
     assert(worker, "Session probe worker is unavailable");
-    const lookupDatabase = openOAgentDatabase({
+    const lookupDatabase = openAurotroneAgentDatabase({
       ...options,
       path: path.join(path.dirname(writer.path), "lookup-traffic.sqlite"),
     });
@@ -112,7 +112,7 @@ it("refreshes admitted session readers after worker commits without schema or fr
     });
     setCanonicalSqliteSessionMainKey(writer, "main");
     writeSessionEntry(writer, "agent:main:probe", { sessionId: "probe", updatedAt: 1 });
-    const borrowed = withOAgentDatabaseReadOnly(measureSessionSchemaProbes, options);
+    const borrowed = withAurotroneAgentDatabaseReadOnly(measureSessionSchemaProbes, options);
     assert(borrowed.found, "Session probe borrowed reader is missing");
     const results = {
       writer: measureSessionSchemaProbes(writer),
@@ -174,11 +174,11 @@ it("refreshes admitted session readers after worker commits without schema or fr
       {
         identityAgentId: options.agentId,
         beforeCommit() {
-          configured = withOAgentDatabaseWrite(
+          configured = withAurotroneAgentDatabaseWrite(
             options,
             () => {
               fixtureWriteStarted = true;
-              runOAgentWriteTransaction((database) => {
+              runAurotroneAgentWriteTransaction((database) => {
                 setCanonicalSqliteSessionMainKey(database, "intermediate");
                 setCanonicalSqliteSessionMainKey(database, "configured");
                 expect(readCanonicalSessionMainKey(database)).toBe("configured");
@@ -198,11 +198,11 @@ it("refreshes admitted session readers after worker commits without schema or fr
       mainKey: "configured",
       statements: 0,
     });
-    await withOAgentDatabaseWrite(
+    await withAurotroneAgentDatabaseWrite(
       options,
       () => {
         expect(() =>
-          runOAgentWriteTransaction((database) => {
+          runAurotroneAgentWriteTransaction((database) => {
             setCanonicalSqliteSessionMainKey(database, "abandoned");
             expect(readCanonicalSessionMainKey(database)).toBe("abandoned");
             throw new Error("rollback main key");
@@ -262,7 +262,7 @@ it("refreshes admitted session readers after worker commits without schema or fr
       });
       try {
         expect(read()?.sessionId).toBe("probe");
-        await withOAgentDatabaseWrite(
+        await withAurotroneAgentDatabaseWrite(
           options,
           (database) =>
             writeSessionEntry(database, "agent:main:probe", {
@@ -328,7 +328,7 @@ it.each<{
     const { database, options, read } = fixture(listSessionEntriesReadOnly);
     const saved = { prompt: "cron saved snapshot", skills: [] };
     const usageFamilySessionIds = Array.from({ length: 1024 }, (_, i) => `previous-run-${i}`);
-    runOAgentWriteTransaction((db) => {
+    runAurotroneAgentWriteTransaction((db) => {
       for (const [sessionKey, updatedAt] of [
         ["agent:main:cron:job:run:old", 1],
         ["agent:main:cron:job:run:recent", 2],
@@ -416,9 +416,9 @@ function fixture(list: typeof listSessionEntriesReadOnly) {
     path: path.join(stateDir, "sessions.sqlite"),
     env: { AUROTRONE_STATE_DIR: stateDir },
   };
-  const database = openOAgentDatabase(options);
+  const database = openAurotroneAgentDatabase(options);
   const hidden = resolveInternalSessionEffectsIdentity({ agentId: "main", runId: "hidden" });
-  runOAgentWriteTransaction((db) => {
+  runAurotroneAgentWriteTransaction((db) => {
     for (const name of ["c", "a", "b"]) {
       writeSessionEntry(db, `agent:main:${name}`, {
         sessionId: `session-${name}`,
@@ -453,7 +453,7 @@ it("reads cron participants only after expiry selection and includes committed c
     updatedAt: 2,
     skillsSnapshot: { prompt: "retained deletion candidate", skills: [] },
   };
-  runOAgentWriteTransaction((db) => writeSessionEntry(db, sessionKey, entry), options);
+  runAurotroneAgentWriteTransaction((db) => writeSessionEntry(db, sessionKey, entry), options);
   recordSessionParticipant(scope, { identity: { type: "agent", id: "before" }, promptedAt: 1 });
   const readExpired = () =>
     listSessionEntriesReadOnly({
@@ -471,7 +471,7 @@ it("reads cron participants only after expiry selection and includes committed c
   } finally {
     statements.restore();
   }
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (db) => writeSessionEntry(db, sessionKey, { ...entry, updatedAt: 1 }),
     options,
   );
@@ -503,7 +503,7 @@ it.each([
     const { database, options, read } = fixture(listSessionEntriesReadOnly);
     const sessionKey = "agent:main:cron:job:run:legacy";
     const entry = { sessionId: "legacy", updatedAt: 1 };
-    runOAgentWriteTransaction((db) => writeSessionEntry(db, sessionKey, entry), options);
+    runAurotroneAgentWriteTransaction((db) => writeSessionEntry(db, sessionKey, entry), options);
     read();
     const retained = {
       ...entry,
@@ -537,7 +537,7 @@ describe.each([
     { selection: [], expected: [] },
   ])("returns the ordered selected metadata for $selection", ({ selection, expected }) => {
     const { database, hidden, options, read } = fixture(list);
-    runOAgentWriteTransaction((db) => {
+    runAurotroneAgentWriteTransaction((db) => {
       writeSessionEntry(db, "agent:main:malformed", { sessionId: "malformed", updatedAt: 1 });
     }, options);
     read();
@@ -577,7 +577,7 @@ it.each(["selected", "expired"] as const)(
     const { database, options, read } = fixture(listSessionEntriesReadOnly);
     const canonicalKey = "agent:main:matrix:channel:!MixedCase:example.org";
     const legacyKey = canonicalKey.toLowerCase();
-    runOAgentWriteTransaction((db) => {
+    runAurotroneAgentWriteTransaction((db) => {
       writeSessionEntry(db, legacyKey, { sessionId: legacyKey, updatedAt: 1 });
     }, options);
     read();

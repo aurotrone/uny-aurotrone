@@ -1,7 +1,7 @@
 import {
   emitTrustedDiagnosticEventWithPrivateData as emit,
   waitForDiagnosticEventsDrained,
-} from "o/plugin-sdk/diagnostic-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
 import { expect, test } from "vitest";
 import { installRealOtelSdkTestHarness } from "./service.real-sdk.test-support.js";
 import {
@@ -84,25 +84,25 @@ test.each(redactionCases)(
     ];
     for (const [name, expectedAttributes] of [
       [
-        "o.model.call",
+        "aurotrone.model.call",
         {
           "gen_ai.input.messages": inputMessages,
           "input.value": inputMessages,
           "gen_ai.output.messages": outputMessages,
           "output.value": outputMessages,
           "gen_ai.tool.definitions": [{ type: "function", ...expectedModel.toolDefinitions[0] }],
-          "o.content.input_messages": expectedModel.inputMessages,
-          "o.content.output_messages": expectedModel.outputMessages,
-          "o.content.tool_definitions": expectedModel.toolDefinitions,
+          "aurotrone.content.input_messages": expectedModel.inputMessages,
+          "aurotrone.content.output_messages": expectedModel.outputMessages,
+          "aurotrone.content.tool_definitions": expectedModel.toolDefinitions,
         },
       ],
       [
-        "o.tool.execution",
+        "aurotrone.tool.execution",
         {
           "gen_ai.tool.call.arguments": expectedTool.toolInput,
           "gen_ai.tool.call.result": expectedTool.toolOutput,
-          "o.content.tool_input": expectedTool.toolInput,
-          "o.content.tool_output": expectedTool.toolOutput,
+          "aurotrone.content.tool_input": expectedTool.toolInput,
+          "aurotrone.content.tool_output": expectedTool.toolOutput,
         },
       ],
     ] as const) {
@@ -142,14 +142,14 @@ test.each([
         },
         { messageContent: content },
       );
-      name = "o.message.processed";
+      name = "aurotrone.message.processed";
     } else if (kind === "run") {
       emit({ type: "run.started", ...run }, undefined);
       emit(
         { type: "run.completed", ...run, durationMs: 60, outcome: "completed" },
         { messageContent: content },
       );
-      name = "o.run";
+      name = "aurotrone.run";
     } else {
       emit(
         { type: "harness.run.started", ...harness },
@@ -163,14 +163,14 @@ test.each([
           ? ({ type: "harness.run.error", phase: "cleanup", errorCategory: "other" } as const)
           : ({ type: "harness.run.completed", outcome: "completed" } as const);
       emit({ ...harness, ...terminal, durationMs: 100 }, privateData);
-      name = "o.harness.run";
+      name = "aurotrone.harness.run";
     }
     await waitForDiagnosticEventsDrained();
     await service.stop?.(ctx);
     const attributes = sdk.exporter
       .getFinishedSpans()
       .find((span) => span.name === name)?.attributes;
-    expect(attributes?.["o.outcome"]).toBe(kind === "harness-error" ? "error" : "completed");
+    expect(attributes?.["aurotrone.outcome"]).toBe(kind === "harness-error" ? "error" : "completed");
     if (captureContent) {
       expect(attributes).toMatchObject({
         "input.value": content.userPrompt,
@@ -199,12 +199,12 @@ test.each([false, true])(
     await service.stop?.(ctx);
     const span = sdk.exporter
       .getFinishedSpans()
-      .find((candidate) => candidate.name === "o.diagnostic.phase");
-    expect(span?.attributes["o.phase.detail.stage"]).toBe("request");
-    expect(span?.attributes["o.phase.detail.sessionId"]).toBe(
+      .find((candidate) => candidate.name === "aurotrone.diagnostic.phase");
+    expect(span?.attributes["aurotrone.phase.detail.stage"]).toBe("request");
+    expect(span?.attributes["aurotrone.phase.detail.sessionId"]).toBe(
       captureContent ? "session-capture" : undefined,
     );
-    expect(span?.attributes["o.phase.detail.runId"]).toBe(
+    expect(span?.attributes["aurotrone.phase.detail.runId"]).toBe(
       captureContent ? "run-capture" : undefined,
     );
   },

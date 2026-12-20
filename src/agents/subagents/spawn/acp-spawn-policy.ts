@@ -1,4 +1,4 @@
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { resolveUserPath } from "../../../utils.js";
 import { resolveSandboxRuntimeStatusAsync } from "../../sandbox/runtime-status.js";
 import { resolveSpawnSandboxError } from "../../spawn-plan.js";
@@ -6,7 +6,7 @@ import { resolveSenderRestrictedSpawnError } from "../../spawn-requester-policy.
 import type { SpawnedToolContext } from "../../spawned-context.js";
 
 export async function resolveAcpSpawnRuntimePolicyError(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   requesterAgentId: string;
   requesterSessionKey?: string;
   requesterSandboxed?: boolean;

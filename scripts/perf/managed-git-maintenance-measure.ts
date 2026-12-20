@@ -364,8 +364,8 @@ if (values.mode === "prepare-tail") {
   }
   if (!nativeMidx) {
     const { insertRegistryWorktree } = await import("../../src/agents/worktrees/registry.js");
-    const { closeOStateDatabaseAsync } =
-      await import("../../src/state/o-state-db.js");
+    const { closeAurotroneStateDatabaseAsync } =
+      await import("../../src/state/aurotrone-state-db.js");
     try {
       await insertRegistryWorktree(process.env, {
         id: "synthetic-maintenance",
@@ -380,7 +380,7 @@ if (values.mode === "prepare-tail") {
         lastActiveAt: 1_700_000_000_000,
       });
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   }
   const fixture = {
@@ -597,8 +597,8 @@ if (values.mode === "prepare-tail") {
         : "../../src/agents/worktrees/git-maintenance.js"
     );
     const { WorktreeGcProgress } = await import("../../src/agents/worktrees/gc-progress.js");
-    const { closeOStateDatabaseAsync } =
-      await import("../../src/state/o-state-db.js");
+    const { closeAurotroneStateDatabaseAsync } =
+      await import("../../src/state/aurotrone-state-db.js");
     process.env.GIT_TRACE2_EVENT = trace;
     if (registrationDelayMs) {
       await import("../../src/agents/worktrees/checkout.js");
@@ -699,7 +699,7 @@ if (values.mode === "prepare-tail") {
         }),
       );
       delete process.env.GIT_TRACE2_EVENT;
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   } else {
     await checkDirty();
@@ -858,7 +858,7 @@ async function prepareTail() {
     await git(["fetch", "--no-auto-maintenance", "--no-write-fetch-head", "origin", oid]);
   }
   const { insertRegistryWorktree } = await import("../../src/agents/worktrees/registry.js");
-  const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+  const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
   try {
     await insertRegistryWorktree(process.env, {
       id: "synthetic-maintenance",
@@ -873,7 +873,7 @@ async function prepareTail() {
       lastActiveAt: 1_700_000_000_000,
     });
   } finally {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
   const fixture = {
     version: 1,
@@ -1136,7 +1136,7 @@ async function prepareBacklog() {
   await git(["checkout", "--force", "main"]);
   assert.equal(await packs(), packCount);
   const { insertRegistryWorktree } = await import("../../src/agents/worktrees/registry.js");
-  const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+  const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
   try {
     await insertRegistryWorktree(process.env, {
       id: "synthetic-maintenance",
@@ -1151,7 +1151,7 @@ async function prepareBacklog() {
       lastActiveAt: 1700000000000,
     });
   } finally {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
   const fixture = {
     version: 1,

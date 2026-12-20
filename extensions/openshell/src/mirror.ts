@@ -6,9 +6,9 @@ import {
   probePathSuffixAliasesSync,
   sameFileIdentity,
   sha256File,
-} from "o/plugin-sdk/file-access-runtime";
-import { hasNodeErrorCode, lstatIfExists } from "o/plugin-sdk/path-existence-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/file-access-runtime";
+import { hasNodeErrorCode, lstatIfExists } from "aurotrone/plugin-sdk/path-existence-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import pLimit from "p-limit";
 
 export const DEFAULT_OPEN_SHELL_MIRROR_EXCLUDE_DIRS = ["hooks", "git-hooks", ".git"] as const;
@@ -362,7 +362,7 @@ async function reportMirrorFailure(
 ): Promise<never> {
   let detail = "The sandbox deleted this path.";
   if (sourceDir || sourceFile) {
-    const backup = await fs.mkdtemp(path.join(recoveryRoot, "o-openshell-conflict-"));
+    const backup = await fs.mkdtemp(path.join(recoveryRoot, "aurotrone-openshell-conflict-"));
     const version = path.join(backup, "sandbox-version");
     if (sourceDir) {
       await replaceDirectoryContents({

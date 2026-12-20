@@ -66,7 +66,7 @@ const button = (scope: Page | Locator, name: string) =>
 const field = (scope: Locator, name: string) => scope.getByLabel(name, { exact: true });
 const bulkValue = (scope: Locator) => scope.getByRole("textbox", { name: "Value", exact: true });
 const modal = (page: Page, label: string) =>
-  page.locator(`o-modal-dialog[label="${label}"]`);
+  page.locator(`aurotrone-modal-dialog[label="${label}"]`);
 const notice = (page: Page, text: string | RegExp) =>
   page.getByRole("status").getByText(text).waitFor();
 const openSecrets = (page: Page) => page.goto(`${suite.server.baseUrl}settings/secrets`);

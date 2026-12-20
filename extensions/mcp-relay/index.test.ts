@@ -1,11 +1,11 @@
-import type { GatewayControlUiIngressFactoryV2 } from "o/plugin-sdk/gateway-ingress";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+import type { GatewayControlUiIngressFactoryV2 } from "aurotrone/plugin-sdk/gateway-ingress";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "o/plugin-sdk/plugin-test-api";
+} from "aurotrone/plugin-sdk/plugin-test-api";
 import { assert, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 import { createStateFixture } from "./src/relay.test-helpers.js";
@@ -14,7 +14,7 @@ it.each(["ready", "rejected", "aborted"] as const)(
   "registered start retains principal recovery readiness: %s",
   async (outcome) => {
     const storage = createStateFixture();
-    const registered = vi.fn<OPluginApi["registerService"]>();
+    const registered = vi.fn<AurotronePluginApi["registerService"]>();
     const api = createTestPluginApi({
       id: "mcp-relay",
       pluginConfig: {},

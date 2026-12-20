@@ -1,7 +1,7 @@
 import type {
   PluginStateOperationCommand,
   PluginStateOperationTransaction,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import type { Envelope, MessageBody } from "../protocol/envelope.js";
 import type { Verdict } from "../protocol/guard.js";
 import { formatHandleEpoch } from "../protocol/identity.js";

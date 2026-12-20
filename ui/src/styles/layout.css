@@ -42,7 +42,7 @@
   --shell-chrome-control-size: 32px;
   --shell-chrome-controls-gap: 4px;
   --shell-sidebar-footer-height: 53px;
-  --shell-native-titlebar-controls-inset: var(--o-native-controls-inset, 92px);
+  --shell-native-titlebar-controls-inset: var(--aurotrone-native-controls-inset, 92px);
   --shell-native-titlebar-controls-width: 60px;
   --shell-content-leading-inset: 20px;
   --shell-native-titlebar-controls-left: var(--shell-native-titlebar-controls-inset);
@@ -221,7 +221,7 @@ html.aurotrone-native-web-chrome .shell:not(.shell--mobile-nav) {
   --shell-chrome-control-background: transparent;
   --shell-chrome-control-shadow: none;
   --shell-chrome-control-backdrop: none;
-  --rail-header-height: var(--o-native-titlebar-height, 52px);
+  --rail-header-height: var(--aurotrone-native-titlebar-height, 52px);
   --shell-chrome-controls-inset: 12px;
   --shell-chrome-controls-left: max(
     var(--shell-native-titlebar-controls-inset),
@@ -255,13 +255,13 @@ html.aurotrone-native-web-chrome .shell:not(.shell--mobile-nav, .shell--settings
 html.aurotrone-native-desktop .shell:not(.shell--mobile-nav) {
   .sidebar-shell,
   .settings-sidebar__header {
-    padding-top: var(--o-native-titlebar-height, 52px);
+    padding-top: var(--aurotrone-native-titlebar-height, 52px);
   }
 
   .content:not(.content--chat) {
     padding-top: max(
       var(--settings-content-block-start-padding, 16px),
-      var(--o-native-titlebar-height, 52px)
+      var(--aurotrone-native-titlebar-height, 52px)
     );
   }
 }
@@ -276,13 +276,13 @@ html.aurotrone-native-desktop .shell:not(.shell--mobile-nav) {
   gap: 4px;
   width: max-content;
   min-width: var(--shell-native-titlebar-controls-width);
-  height: var(--o-native-titlebar-height, 52px);
+  height: var(--aurotrone-native-titlebar-height, 52px);
 }
 
 html.aurotrone-native-macos.aurotrone-native-web-chrome
   .shell:not(.shell--mobile-nav, .shell--embed, .shell--onboarding) {
   --shell-native-titlebar-controls-inset: var(
-    --o-native-controls-inset,
+    --aurotrone-native-controls-inset,
     clamp(80px, calc(var(--rail-header-height) + 40px), 87px)
   );
   --shell-native-titlebar-controls-left: var(--shell-native-titlebar-controls-inset);
@@ -447,7 +447,7 @@ html.aurotrone-native-macos.aurotrone-native-web-chrome
 
 html.aurotrone-native-macos
   .shell--settings:not(.shell--mobile-nav)
-  > o-macos-titlebar-controls:has(.macos-titlebar-controls__back:enabled)
+  > aurotrone-macos-titlebar-controls:has(.macos-titlebar-controls__back:enabled)
   ~ .shell-nav
   .settings-sidebar__back {
   display: none;
@@ -1462,8 +1462,8 @@ div.shell.shell--onboarding {
 }
 
 .sidebar-recent-sessions__head
-  > :is(.sidebar-session-group-actions, o-tooltip:has(> .sidebar-session-group-actions))
-  + :is(.sidebar-session-group-actions, o-tooltip:has(> .sidebar-session-group-actions)) {
+  > :is(.sidebar-session-group-actions, aurotrone-tooltip:has(> .sidebar-session-group-actions))
+  + :is(.sidebar-session-group-actions, aurotrone-tooltip:has(> .sidebar-session-group-actions)) {
   margin-inline-start: -8px;
 }
 
@@ -1958,7 +1958,7 @@ div.shell.shell--onboarding {
   letter-spacing: -0.02em;
 }
 
-.viewer-facepile > o-tooltip:not(:first-child) .viewer-avatar,
+.viewer-facepile > aurotrone-tooltip:not(:first-child) .viewer-avatar,
 .viewer-facepile > .viewer-avatar:not(:first-child) {
   margin-left: -5px;
 }
@@ -2640,9 +2640,9 @@ div.shell.shell--onboarding {
   text-align: left;
 }
 
-o-menu-surface[popover],
-o-native-link-menu[popover],
-o-session-menu[popover] {
+aurotrone-menu-surface[popover],
+aurotrone-native-link-menu[popover],
+aurotrone-session-menu[popover] {
   width: 0;
   height: 0;
   margin: 0;
@@ -3050,7 +3050,7 @@ a:is(
   transform: translateY(-50%);
 }
 
-o-sidebar-attention {
+aurotrone-sidebar-attention {
   display: contents;
 }
 
@@ -3228,11 +3228,11 @@ o-sidebar-attention {
   display: inline-flex;
 }
 
-o-tooltip.sidebar-hover-tooltip {
-  --o-tooltip-max-width: min(340px, calc(100vw - 24px));
-  --o-tooltip-open-animation: o-tooltip-hover-card-in 140ms var(--ease-out);
-  --o-tooltip-popup-show-duration: 0ms;
-  --o-tooltip-popup-hide-duration: 0ms;
+aurotrone-tooltip.sidebar-hover-tooltip {
+  --aurotrone-tooltip-max-width: min(340px, calc(100vw - 24px));
+  --aurotrone-tooltip-open-animation: aurotrone-tooltip-hover-card-in 140ms var(--ease-out);
+  --aurotrone-tooltip-popup-show-duration: 0ms;
+  --aurotrone-tooltip-popup-hide-duration: 0ms;
 }
 
 .sidebar-hover-card {
@@ -3625,10 +3625,10 @@ o-tooltip.sidebar-hover-tooltip {
   margin-top: 14px;
 }
 
-.content--chat > o-router-outlet,
-.content--workboard > o-router-outlet,
-.content--custodian > o-router-outlet,
-.content.content--systems > o-router-outlet {
+.content--chat > aurotrone-router-outlet,
+.content--workboard > aurotrone-router-outlet,
+.content--custodian > aurotrone-router-outlet,
+.content.content--systems > aurotrone-router-outlet {
   display: contents;
 }
 
@@ -3638,16 +3638,16 @@ o-tooltip.sidebar-hover-tooltip {
 
 .content.content--plugin-embed
   > :is(
-    o-sidebar-attention,
-    o-sidebar-update-card,
+    aurotrone-sidebar-attention,
+    aurotrone-sidebar-update-card,
     .native-embed-header,
     .settings-embed-list,
-    o-router-outlet
+    aurotrone-router-outlet
   ) {
   margin-top: 0;
 }
 
-.content.content--plugin-embed > o-router-outlet {
+.content.content--plugin-embed > aurotrone-router-outlet {
   display: flex;
   flex: 1 1 0;
   min-width: 0;
@@ -3743,7 +3743,7 @@ o-tooltip.sidebar-hover-tooltip {
     }
 
     html.aurotrone-native-desktop & {
-      padding-right: calc(var(--o-native-window-controls-width, 0px) + 8px);
+      padding-right: calc(var(--aurotrone-native-window-controls-width, 0px) + 8px);
     }
   }
 
@@ -3752,7 +3752,7 @@ o-tooltip.sidebar-hover-tooltip {
   }
 
   html.aurotrone-native-macos & {
-    --page-toolbar-height: var(--o-native-titlebar-height, 50px);
+    --page-toolbar-height: var(--aurotrone-native-titlebar-height, 50px);
   }
 }
 
@@ -4214,7 +4214,7 @@ html.aurotrone-native-web-chrome
   }
 }
 
-.content--connecting > o-router-outlet {
+.content--connecting > aurotrone-router-outlet {
   display: none;
 }
 

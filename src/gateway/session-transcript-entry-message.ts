@@ -4,7 +4,7 @@ import type { TranscriptDisplayPosition } from "../chat/transcript-display-posit
 import type { SessionTranscriptMessageEvent } from "../config/sessions/session-accessor.sqlite-projection-read.js";
 import { isVisibleTranscriptRecord } from "../sessions/transcript-record-visibility.js";
 
-export function attachOTranscriptMeta(
+export function attachAurotroneTranscriptMeta(
   message: unknown,
   meta: Record<string, unknown>,
 ): unknown {
@@ -12,10 +12,10 @@ export function attachOTranscriptMeta(
   if (!record) {
     return message;
   }
-  const existing = asOptionalRecord(record["__o"]) ?? {};
+  const existing = asOptionalRecord(record["__aurotrone"]) ?? {};
   return {
     ...record,
-    __o: {
+    __aurotrone: {
       ...existing,
       ...meta,
     },
@@ -49,7 +49,7 @@ export function projectTranscriptEntryMessage(
           ? record.timestamp
           : Number.NaN;
     const idempotencyKey = readTranscriptMessageIdempotencyKey(record.message);
-    return attachOTranscriptMeta(record.message, {
+    return attachAurotroneTranscriptMeta(record.message, {
       ...(typeof record.id === "string" ? { id: record.id } : {}),
       ...(idempotencyKey ? { idempotencyKey } : {}),
       ...(Number.isFinite(recordTimestampMs) ? { recordTimestampMs } : {}),
@@ -60,7 +60,7 @@ export function projectTranscriptEntryMessage(
   const parsedTimestamp =
     typeof record.timestamp === "string" ? Date.parse(record.timestamp) : Number.NaN;
   if (record.type === "custom_message") {
-    return attachOTranscriptMeta(
+    return attachAurotroneTranscriptMeta(
       {
         role: "custom",
         customType: record.customType,
@@ -82,12 +82,12 @@ export function projectTranscriptEntryMessage(
   }
   const kind = record.type;
   const compactionIdentity =
-    kind === "compaction" ? asOptionalRecord(record["__o"]) : undefined;
+    kind === "compaction" ? asOptionalRecord(record["__aurotrone"]) : undefined;
   return {
     role: "system",
     content: [{ type: "text", text: kind === "compaction" ? "Compaction" : "Reset" }],
     timestamp: Number.isFinite(parsedTimestamp) ? parsedTimestamp : Date.now(),
-    __o: {
+    __aurotrone: {
       kind,
       id: typeof record.id === "string" ? record.id : undefined,
       ...(typeof compactionIdentity?.runId === "string" ? { runId: compactionIdentity.runId } : {}),

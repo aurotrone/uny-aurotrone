@@ -1,7 +1,7 @@
 import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
 import { sanitizeForLog } from "../../../../packages/terminal-core/src/ansi.js";
 import { listAgentEntriesWithSource } from "../../../agents/agent-scope-config.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { resolveCommandResolutionFromArgv } from "../../../infra/exec-command-resolution.js";
 import {
   normalizeConfiguredSafeBins,
@@ -40,7 +40,7 @@ type ExecSafeBinTrustedDirHintHit = {
   resolvedPath: string;
 };
 
-function collectExecSafeBinScopes(cfg: OConfig): ExecSafeBinScopeRef[] {
+function collectExecSafeBinScopes(cfg: AurotroneConfig): ExecSafeBinScopeRef[] {
   const scopes: ExecSafeBinScopeRef[] = [];
   const globalExec = asNullableRecord(cfg.tools?.exec);
   const globalTrustedDirs = normalizeConfiguredTrustedSafeBinDirs(globalExec?.safeBinTrustedDirs);
@@ -93,7 +93,7 @@ function inspectSafeBinProfiles(scope: ExecSafeBinScopeRef) {
   return { interpreterBins, riskyHits, missingBins };
 }
 
-export function scanExecSafeBinCoverage(cfg: OConfig): ExecSafeBinCoverageHit[] {
+export function scanExecSafeBinCoverage(cfg: AurotroneConfig): ExecSafeBinCoverageHit[] {
   const hits: ExecSafeBinCoverageHit[] = [];
   for (const scope of collectExecSafeBinScopes(cfg)) {
     const { interpreterBins, riskyHits, missingBins } = inspectSafeBinProfiles(scope);
@@ -118,7 +118,7 @@ export function scanExecSafeBinCoverage(cfg: OConfig): ExecSafeBinCoverageHit[] 
 }
 
 export async function scanExecSafeBinTrustedDirHints(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Promise<ExecSafeBinTrustedDirHintHit[]> {
   const hits: ExecSafeBinTrustedDirHintHit[] = [];
   for (const scope of collectExecSafeBinScopes(cfg)) {
@@ -215,8 +215,8 @@ export function collectExecSafeBinTrustedDirHintWarnings(
   return lines;
 }
 
-export function maybeRepairExecSafeBinProfiles(cfg: OConfig): {
-  config: OConfig;
+export function maybeRepairExecSafeBinProfiles(cfg: AurotroneConfig): {
+  config: AurotroneConfig;
   changes: string[];
   warnings: string[];
 } {

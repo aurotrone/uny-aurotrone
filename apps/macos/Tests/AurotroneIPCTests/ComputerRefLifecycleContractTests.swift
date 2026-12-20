@@ -1,6 +1,6 @@
 import CoreGraphics
 import Foundation
-import OKit
+import AurotroneKit
 import PeekabooAutomationKit
 import Testing
 @testable import Aurotrone
@@ -118,7 +118,7 @@ struct ComputerRefLifecycleContractTests {
     private static func performWithRevokedLifecycle(_ service: ComputerWindowActionExecutor) async throws {
         var checks = 0
         _ = try await service.perform(
-            OComputerActParams(action: .getCursorPosition),
+            AurotroneComputerActParams(action: .getCursorPosition),
             lifecycleGeneration: 1,
             checkExecutionAllowed: {
                 checks += 1

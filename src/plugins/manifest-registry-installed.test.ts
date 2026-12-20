@@ -13,7 +13,7 @@ import { createIndex } from "./manifest-registry-installed.test-helpers.js";
 import { clearPluginMetadataLifecycleCaches } from "./plugin-metadata-lifecycle.js";
 import { usePluginTempDir } from "./test-helpers/fs-fixtures.js";
 
-const makeTempDir = usePluginTempDir(afterEach, "o-installed-manifest-registry", () => {
+const makeTempDir = usePluginTempDir(afterEach, "aurotrone-installed-manifest-registry", () => {
   clearPluginMetadataLifecycleCaches();
 });
 
@@ -24,7 +24,7 @@ function writePlugin(rootDir: string, pluginId: string, modelPrefix: string) {
     "utf8",
   );
   fs.writeFileSync(
-    path.join(rootDir, "o.plugin.json"),
+    path.join(rootDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: pluginId,
       configSchema: { type: "object" },
@@ -187,7 +187,7 @@ describe("loadPluginManifestRegistryForInstalledIndex", () => {
       const stateDir = makeTempDir();
       writePlugin(rootDir, "installed", "installed-");
       fs.writeFileSync(
-        path.join(rootDir, "o.plugin.json"),
+        path.join(rootDir, "aurotrone.plugin.json"),
         JSON.stringify({
           id: "installed",
           configSchema: { type: "object" },
@@ -220,7 +220,7 @@ describe("loadPluginManifestRegistryForInstalledIndex", () => {
     const index = deepFreeze(createIndex(rootDir));
     const first = resolveInstalledManifestRegistryIndexFingerprint(index);
 
-    const manifestPath = path.join(rootDir, "o.plugin.json");
+    const manifestPath = path.join(rootDir, "aurotrone.plugin.json");
     const nextMtime = new Date(Date.now() + 5000);
     fs.utimesSync(manifestPath, nextMtime, nextMtime);
     const second = resolveInstalledManifestRegistryIndexFingerprint(index);
@@ -261,7 +261,7 @@ describe("loadPluginManifestRegistryForInstalledIndex", () => {
       env,
       includeDisabled: true,
     });
-    fs.unlinkSync(path.join(rootDir, "o.plugin.json"));
+    fs.unlinkSync(path.join(rootDir, "aurotrone.plugin.json"));
 
     const reused = loadPluginManifestRegistryForInstalledIndex({
       index,

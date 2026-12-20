@@ -61,8 +61,8 @@ function canvasMessage(
   };
 }
 
-const documentUrl = (name: string) => `/__o__/canvas/documents/${name}/index.html`;
-const surfaceUrl = (name: string) => `https://gateway.example/__o__/cap/${name}`;
+const documentUrl = (name: string) => `/__aurotrone__/canvas/documents/${name}/index.html`;
+const surfaceUrl = (name: string) => `https://gateway.example/__aurotrone__/cap/${name}`;
 
 function chatTarget(runId: string) {
   return { sessionKey: "global", agentId: "work", runId };
@@ -345,7 +345,7 @@ this.harness = {
   handleChatEvent(payload) { handleChatEvent({gatewayGeneration: 1, ...payload}); },
   requestHide,
   clearReply,
-  setGatewayUp(surface = "https://gateway.example/__o__/cap/fixture-capability", gatewayGeneration = 1) {
+  setGatewayUp(surface = "https://gateway.example/__aurotrone__/cap/fixture-capability", gatewayGeneration = 1) {
     setGatewayState({state: "up", canvasSurfaceUrl: surface, gatewayGeneration});
     if (visibilitySequence === 0) reveal();
   },
@@ -595,7 +595,7 @@ test("canvas previews are accepted only for safe assistant widgets", () => {
     {
       key: "build-status",
       title: "Build status",
-      target: "/__o__/canvas/documents/build-status/index.html",
+      target: "/__aurotrone__/canvas/documents/build-status/index.html",
       preferredHeight: 1_200,
       sandbox: "scripts",
     },
@@ -603,7 +603,7 @@ test("canvas previews are accepted only for safe assistant widgets", () => {
   const duplicateWidgets = chatMessageWidgets({
     role: "assistant",
     content: ["first", "second", "third"].map((name, index) =>
-      canvasBlock(`/__o__/canvas/documents/${name}/index.html`, {
+      canvasBlock(`/__aurotrone__/canvas/documents/${name}/index.html`, {
         viewId: index === 2 ? "duplicate-2" : "duplicate",
       }),
     ),
@@ -624,7 +624,7 @@ test("canvas previews are accepted only for safe assistant widgets", () => {
   for (const message of [
     canvasMessage("tool", documentUrl("tool")),
     { content: [canvasBlock(documentUrl("roleless"))] },
-    canvasMessage("assistant", "/__o__/canvas/documents/%252e%252e/private-file"),
+    canvasMessage("assistant", "/__aurotrone__/canvas/documents/%252e%252e/private-file"),
   ]) {
     assert.equal(chatMessageWidgets(message).length, 0);
   }
@@ -632,19 +632,19 @@ test("canvas previews are accepted only for safe assistant widgets", () => {
 
 test("widget URLs stay inside the capability-scoped Canvas host", () => {
   const target = documentUrl("widget-1");
-  const surface = "https://gateway.example/base/__o__/cap/fixture-capability";
+  const surface = "https://gateway.example/base/__aurotrone__/cap/fixture-capability";
   assert.equal(
     resolveInlineWidgetUrl(surface, `${target}?mode=compact#result`),
-    "https://gateway.example/base/__o__/cap/fixture-capability/__o__/canvas/documents/widget-1/index.html?mode=compact#result",
+    "https://gateway.example/base/__aurotrone__/cap/fixture-capability/__aurotrone__/canvas/documents/widget-1/index.html?mode=compact#result",
   );
   for (const host of ["localhost", "[::1]"]) {
-    const loopback = `http://${host}:18789/__o__/cap/fixture-capability`;
+    const loopback = `http://${host}:18789/__aurotrone__/cap/fixture-capability`;
     assert.equal(resolveInlineWidgetUrl(loopback, target), `${loopback}${target}`);
   }
   for (const [base, document] of [
-    ["http://gateway.example/__o__/cap/fixture-capability", target],
+    ["http://gateway.example/__aurotrone__/cap/fixture-capability", target],
     [`${surface}?leak=1`, target],
-    ["https://gateway.example/base/__o__/cap/%252f..%252fother", target],
+    ["https://gateway.example/base/__aurotrone__/cap/%252f..%252fother", target],
     [surface, "https://evil.example/widget.html"],
   ]) {
     assert.equal(resolveInlineWidgetUrl(base, document), null);
@@ -692,7 +692,7 @@ test("a stopped replay clears the draft and unlocks the composer without another
     ...chatTarget("stopped-run"),
     status: "timeout",
     recoveredMessages: [
-      { role: "assistant", content: [], oAbort: { aborted: true, runId: "stopped-run" } },
+      { role: "assistant", content: [], aurotroneAbort: { aborted: true, runId: "stopped-run" } },
     ],
   });
   await retry;
@@ -859,7 +859,7 @@ test.each([false, true])(
       role: "custom",
       customType: "run-failed-before-reply",
       content: "The request failed.",
-      oRunError: { runId: "reply", summary: "The request failed." },
+      aurotroneRunError: { runId: "reply", summary: "The request failed." },
     };
     const messages = savedPartial
       ? [{ role: "assistant", content: "Saved partial" }, failure]
@@ -977,8 +977,8 @@ test.each(["missed final", "early final", "silent receipt", "saved stop"])(
     const snapshot = { role: "assistant", content: text };
     const messages = stopped
       ? [
-          { role: "assistant", content: "The", oStreamFallback: { source: "segment" } },
-          { ...snapshot, oAbort: { aborted: true, runId: "reply" } },
+          { role: "assistant", content: "The", aurotroneStreamFallback: { source: "segment" } },
+          { ...snapshot, aurotroneAbort: { aborted: true, runId: "reply" } },
         ]
       : text === null
         ? []
@@ -1480,7 +1480,7 @@ test("adding a widget preserves the existing native webview identity", async () 
   const harness = readyHarness("show status");
   await acknowledge(harness, "widget-run");
   const widgetBlock = (id: string) =>
-    canvasBlock(`/__o__/canvas/documents/${id}/index.html`, { title: id, viewId: id });
+    canvasBlock(`/__aurotrone__/canvas/documents/${id}/index.html`, { title: id, viewId: id });
 
   harness.event("widget-run", "delta", {
     message: { role: "assistant", content: [widgetBlock("first")] },

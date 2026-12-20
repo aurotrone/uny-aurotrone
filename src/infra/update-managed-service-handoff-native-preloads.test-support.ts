@@ -61,7 +61,7 @@ export async function prepareManagedServiceNativePreloads(params: {
           children.spawn = (command, args, options) => {
             const child = spawn(command, args, options);
             if (inspected || command !== "launchctl" ||
-                JSON.stringify(args) !== '["print","gui/501/ai.o.gateway"]') return child;
+                JSON.stringify(args) !== '["print","gui/501/ai.aurotrone.gateway"]') return child;
             inspected = true;
             let stdout = "";
             child.stdout.on("data", chunk => { stdout += chunk; });

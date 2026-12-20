@@ -1,4 +1,4 @@
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { assertRepositoryWorkspaceDiskIdentity } from "../../state/session-repository-workspaces.authority.js";
 import { getSessionRepositoryWorkspaceStore } from "../../state/session-repository-workspaces.js";
 import type { SessionRepositoryWorkspaceRecord } from "../../state/session-repository-workspaces.types.js";
@@ -54,7 +54,7 @@ export async function captureRepositoryDiskCheckpoint<T>(
   const store = getSessionRepositoryWorkspaceStore();
   const cleanupSource =
     params.purpose === "child-fork"
-      ? captureOStateWorkerContext({ path: store.path })
+      ? captureAurotroneStateWorkerContext({ path: store.path })
       : undefined;
   params.assertCurrent();
   if (

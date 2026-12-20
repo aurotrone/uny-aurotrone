@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { AgentSelectionRequiredError } from "./agent-scope.js";
 import { resolveModelWorkspaceDir } from "./model-discovery-context.js";
 
-function multiAgentConfig(): OConfig {
+function multiAgentConfig(): AurotroneConfig {
   return {
     agents: {
       entries: {
@@ -11,7 +11,7 @@ function multiAgentConfig(): OConfig {
         beta: { workspace: "/workspaces/beta" },
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 describe("resolveModelWorkspaceDir", () => {

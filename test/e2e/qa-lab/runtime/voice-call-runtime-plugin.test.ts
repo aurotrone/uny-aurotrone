@@ -17,7 +17,7 @@ const fixtureUrl = pathToFileURL(
   path.resolve("test/e2e/qa-lab/runtime/fixtures/voice-call-runtime-plugin/index.js"),
 ).href;
 const { default: fixturePlugin } = (await import(fixtureUrl)) as { default: FixturePlugin };
-const coordinatorKey = Symbol.for("o.voice-call.runtimeCoordinator");
+const coordinatorKey = Symbol.for("aurotrone.voice-call.runtimeCoordinator");
 const callId = "call-123";
 const call = {
   providerCallId: "provider-call-456",

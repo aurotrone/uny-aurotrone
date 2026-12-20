@@ -1,4 +1,4 @@
-import { sleepWithAbort } from "o/plugin-sdk/retry-runtime";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/retry-runtime";
 
 const SETTLE_DELAY_MS = 1_000;
 

@@ -6,7 +6,7 @@ import { readChatThreadMessageIdentity } from "../../lib/chat/history-message-id
 import { extractTextCached } from "../../lib/chat/message-extract.ts";
 
 export function isPendingSendMessage(message: unknown): boolean {
-  return asRecord(asRecord(message)?.["__o"])?.kind === "pending-send";
+  return asRecord(asRecord(message)?.["__aurotrone"])?.kind === "pending-send";
 }
 
 export function persistedMessageEntryId(message: unknown): string | null {

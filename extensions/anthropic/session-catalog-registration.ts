@@ -1,16 +1,16 @@
 import { statSync } from "node:fs";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createLazyRuntimeModule,
   createLazyRuntimeSurface,
-} from "o/plugin-sdk/lazy-runtime";
+} from "aurotrone/plugin-sdk/lazy-runtime";
 import type {
-  OPluginApi,
-  OPluginNodeHostCommand,
-  OPluginNodeInvokePolicy,
-} from "o/plugin-sdk/plugin-entry";
-import type { SessionCatalogProvider } from "o/plugin-sdk/session-catalog";
+  AurotronePluginApi,
+  AurotronePluginNodeHostCommand,
+  AurotronePluginNodeInvokePolicy,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import type { SessionCatalogProvider } from "aurotrone/plugin-sdk/session-catalog";
 import { CLAUDE_CLI_BACKEND_ID, CLAUDE_CLI_ROUTE_PROBE_MODEL_IDS } from "./cli-constants.js";
 import { CLAUDE_LOCAL_SESSION_HOST_ID } from "./session-catalog-adoption.js";
 import { resolveClaudeTerminalExecutable } from "./session-catalog-executable.js";
@@ -53,11 +53,11 @@ function claudeProjectsAvailable(env: NodeJS.ProcessEnv): boolean {
   }
 }
 
-function currentConfig(api: OPluginApi): OConfig {
-  return api.runtime.config.current() as OConfig;
+function currentConfig(api: AurotronePluginApi): AurotroneConfig {
+  return api.runtime.config.current() as AurotroneConfig;
 }
 
-function registerClaudeSessionCatalog(api: OPluginApi): void {
+function registerClaudeSessionCatalog(api: AurotronePluginApi): void {
   const loadCatalogRuntime = createLazyRuntimeSurface(
     () => import("./session-catalog.js"),
     (module) => module.createClaudeSessionCatalogRuntime(api),
@@ -98,9 +98,9 @@ function registerClaudeSessionCatalog(api: OPluginApi): void {
   api.registerSessionCatalog(provider);
 }
 
-function createClaudeSessionNodeHostCommands(): OPluginNodeHostCommand[] {
+function createClaudeSessionNodeHostCommands(): AurotronePluginNodeHostCommand[] {
   const commands: Array<
-    Pick<OPluginNodeHostCommand, "command" | "duplex" | "isAvailable" | "handle">
+    Pick<AurotronePluginNodeHostCommand, "command" | "duplex" | "isAvailable" | "handle">
   > = [
     {
       command: CLAUDE_SESSIONS_LIST_COMMAND,
@@ -139,7 +139,7 @@ function createClaudeSessionNodeHostCommands(): OPluginNodeHostCommand[] {
   );
 }
 
-export function createClaudeSessionNodeInvokePolicies(): OPluginNodeInvokePolicy[] {
+export function createClaudeSessionNodeInvokePolicies(): AurotronePluginNodeInvokePolicy[] {
   return [
     {
       commands: [
@@ -170,7 +170,7 @@ export function createClaudeSessionNodeInvokePolicies(): OPluginNodeInvokePolicy
   ];
 }
 
-export function registerClaudeSessionDiscovery(api: OPluginApi): void {
+export function registerClaudeSessionDiscovery(api: AurotronePluginApi): void {
   if (!isClaudeSessionCatalogEnabled(api.pluginConfig)) {
     return;
   }

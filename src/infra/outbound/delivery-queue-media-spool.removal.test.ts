@@ -25,7 +25,7 @@ const createWorker = workerCpu.createCpuTrackedWorker;
 const retireFilesystem = () =>
   drainGlobalSingletonLifecycleState("close", {
     measureReset: (name, reset) =>
-      name === "o.workspaceFilesystem" ? reset() : Promise.resolve(),
+      name === "aurotrone.workspaceFilesystem" ? reset() : Promise.resolve(),
   });
 
 afterEach(async () => {

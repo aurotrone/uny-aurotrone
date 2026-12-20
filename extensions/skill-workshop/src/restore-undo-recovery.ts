@@ -1,6 +1,6 @@
 import path from "node:path";
-import { root } from "o/plugin-sdk/file-access-runtime";
-import { hasNodeErrorCode } from "o/plugin-sdk/path-existence-runtime";
+import { root } from "aurotrone/plugin-sdk/file-access-runtime";
+import { hasNodeErrorCode } from "aurotrone/plugin-sdk/path-existence-runtime";
 import {
   listVersions,
   nextSkillVersionId,

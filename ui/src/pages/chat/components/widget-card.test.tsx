@@ -40,7 +40,7 @@ const pinButton = (host: HTMLElement) => host.querySelector<HTMLButtonElement>("
 const pinState = (button: HTMLButtonElement | null, label: string, disabled: boolean) =>
   expect(button).toMatchObject({ disabled, ariaLabel: label });
 const pinFailure = "Couldn’t pin to dashboard. Try again.";
-const pinTooltip = (button: HTMLButtonElement) => button.closest("o-tooltip")?.content;
+const pinTooltip = (button: HTMLButtonElement) => button.closest("aurotrone-tooltip")?.content;
 const menuLabels = (host: HTMLElement) =>
   Array.from(host.querySelectorAll('[role="menuitem"]'), (item) => item.textContent?.trim());
 const widgetPorts: MessagePort[] = [];
@@ -59,7 +59,7 @@ function documentPreview(
 ) {
   return {
     ...canvasPreview,
-    url: `/__o__/canvas/documents/${id}/index.html`,
+    url: `/__aurotrone__/canvas/documents/${id}/index.html`,
     sandbox: "scripts" as const,
     ...overrides,
   };
@@ -72,7 +72,7 @@ function connectedHost() {
 function showCapability(preview: PreviewState["preview"], host: HTMLElement, capability: string) {
   return mountWidget(
     preview,
-    { canvasPluginSurfaceUrl: `https://canvas.test/__o__/cap/${capability}` },
+    { canvasPluginSurfaceUrl: `https://canvas.test/__aurotrone__/cap/${capability}` },
     host,
   );
 }
@@ -200,14 +200,14 @@ describe("widget-card", () => {
         client,
         hello,
         phase: "connected",
-        canvasPluginSurfaceUrl: "https://canvas.test/__o__/cap/one",
+        canvasPluginSurfaceUrl: "https://canvas.test/__aurotrone__/cap/one",
         sessionKey: "agent:main:test",
       });
       // SAFETY: These leaf renderers consume only the Gateway capability.
       const provider = createSolidApplicationContextProvider({
         gateway: fixture.gateway,
       } as ApplicationContext);
-      const entryUrl = "/__o__/canvas/documents/cv_retained/index.html";
+      const entryUrl = "/__aurotrone__/canvas/documents/cv_retained/index.html";
       const root = mountSolid(
         () => {
           const gateway = projectGateway(fixture.gateway);
@@ -275,7 +275,7 @@ describe("widget-card", () => {
       publish({
         phase: "connected",
         hello,
-        canvasPluginSurfaceUrl: "https://canvas.test/__o__/cap/two",
+        canvasPluginSurfaceUrl: "https://canvas.test/__aurotrone__/cap/two",
       });
       expect(frame()).toBe(original);
       expect(original.getAttribute("src")).toBe(src);
@@ -331,7 +331,7 @@ describe("widget-card", () => {
     });
 
     mountWidget(
-      { ...preview, url: "/__o__/canvas/documents/cv_export_two/index.html" },
+      { ...preview, url: "/__aurotrone__/canvas/documents/cv_export_two/index.html" },
       undefined,
       host,
     );
@@ -368,7 +368,7 @@ describe("widget-card", () => {
       host,
     );
     await vi.dynamicImportSettled();
-    const widget = host.querySelector("o-canvas-widget-view")!;
+    const widget = host.querySelector("aurotrone-canvas-widget-view")!;
     const previewFrame = document.createElement("iframe");
     const documentHtml = "<!doctype html><title>Managed export</title>";
     Object.defineProperties(widget, {
@@ -413,7 +413,7 @@ describe("widget-card", () => {
     showCapability(preview, host, "one");
     const original = host.querySelector("iframe")!;
     const originalSrc = original.getAttribute("src");
-    expect(originalSrc).toContain("/__o__/cap/one/");
+    expect(originalSrc).toContain("/__aurotrone__/cap/one/");
     if (initialized) {
       initializeWidgetFrame(original);
       window.dispatchEvent(
@@ -436,20 +436,20 @@ describe("widget-card", () => {
       expect(current.getAttribute("src")).toBe(originalSrc);
       expect(current.getAttribute("style")).toContain("48px");
     } else {
-      expect(current.getAttribute("src")).toContain("/__o__/cap/two/");
+      expect(current.getAttribute("src")).toContain("/__aurotrone__/cap/two/");
       initializeWidgetFrame(current);
     }
     showCapability(preview, host, "three");
     expect(host.querySelector("iframe")).toBe(current);
     expect(current.getAttribute("src")).toContain(
-      `/__o__/cap/${initialized ? "one" : "two"}/`,
+      `/__aurotrone__/cap/${initialized ? "one" : "two"}/`,
     );
 
     unmountWidget(host);
     showCapability(preview, host, "two");
     const remountedFrame = host.querySelector("iframe");
     expect(remountedFrame).not.toBe(current);
-    expect(remountedFrame?.getAttribute("src")).toContain("/__o__/cap/two/");
+    expect(remountedFrame?.getAttribute("src")).toContain("/__aurotrone__/cap/two/");
     initializeWidgetFrame(remountedFrame!);
 
     bumpCanvasWidgetFrameConnectionGeneration();
@@ -534,7 +534,7 @@ describe("widget-card", () => {
       { boardProvider: provider },
     );
     await waitForSolid(() =>
-      expect(canvas.querySelector("o-canvas-widget-view")).not.toBeNull(),
+      expect(canvas.querySelector("aurotrone-canvas-widget-view")).not.toBeNull(),
     );
     pinButton(canvas)?.click();
     await vi.waitFor(() => {
@@ -899,11 +899,11 @@ describe("widget-card", () => {
         { embedSandboxMode, boardProvider: provider },
       );
       await waitForSolid(() =>
-        expect(host.querySelector("o-canvas-widget-view") !== null).toBe(
+        expect(host.querySelector("aurotrone-canvas-widget-view") !== null).toBe(
           sandbox !== "strict",
         ),
       );
-      const managedView = host.querySelector("o-canvas-widget-view");
+      const managedView = host.querySelector("aurotrone-canvas-widget-view");
       expect(pinButton(host) !== null).toBe(scripted);
       if (managedView) {
         expect(managedView.allowScripts).toBe(scripted);
@@ -916,10 +916,10 @@ describe("widget-card", () => {
 });
 
 describe("Gateway canvas documents behind a remote-access loader", () => {
-  const entryUrl = "/__o__/canvas/documents/cv_loader/index.html";
+  const entryUrl = "/__aurotrone__/canvas/documents/cv_loader/index.html";
   afterEach(() => {
-    document.documentElement.removeAttribute("data-o-id-enabled");
-    document.documentElement.removeAttribute("data-o-control-ui-base-path");
+    document.documentElement.removeAttribute("data-aurotrone-id-enabled");
+    document.documentElement.removeAttribute("data-aurotrone-control-ui-base-path");
     vi.unstubAllGlobals();
   });
 
@@ -928,9 +928,9 @@ describe("Gateway canvas documents behind a remote-access loader", () => {
   }
 
   async function mountLoader(ui: Parameters<typeof mountSolid>[0], read: () => Response) {
-    document.documentElement.setAttribute("data-o-id-enabled", "true");
-    document.documentElement.setAttribute("data-o-control-ui-base-path", "");
-    vi.stubGlobal("__oTransport", { createWebSocket: () => undefined });
+    document.documentElement.setAttribute("data-aurotrone-id-enabled", "true");
+    document.documentElement.setAttribute("data-aurotrone-control-ui-base-path", "");
+    vi.stubGlobal("__aurotroneTransport", { createWebSocket: () => undefined });
     const fetch = vi.fn(async () => read());
     vi.stubGlobal("fetch", fetch);
     const { gateway } = createApplicationGateway();
@@ -957,9 +957,9 @@ describe("Gateway canvas documents behind a remote-access loader", () => {
         () => htmlResponse("<h1>Hosted canvas</h1>"),
       );
       await waitForSolid(() =>
-        expect(container.querySelector("o-chat-html-preview")).not.toBeNull(),
+        expect(container.querySelector("aurotrone-chat-html-preview")).not.toBeNull(),
       );
-      const preview = container.querySelector("o-chat-html-preview")!;
+      const preview = container.querySelector("aurotrone-chat-html-preview")!;
       expect(preview).toMatchObject({
         html: "<h1>Hosted canvas</h1>",
         assetBaseUrl: entryUrl,
@@ -996,9 +996,9 @@ describe("Gateway canvas documents behind a remote-access loader", () => {
       () => htmlResponse("<h1>Side panel canvas</h1>"),
     );
     await waitForSolid(() =>
-      expect(container.querySelector("o-chat-html-preview")).not.toBeNull(),
+      expect(container.querySelector("aurotrone-chat-html-preview")).not.toBeNull(),
     );
-    expect(container.querySelector("o-chat-html-preview")).toMatchObject({
+    expect(container.querySelector("aurotrone-chat-html-preview")).toMatchObject({
       html: "<h1>Side panel canvas</h1>",
       assetBaseUrl: entryUrl,
       embedSandboxMode: "scripts",
@@ -1028,7 +1028,7 @@ describe("Gateway canvas documents behind a remote-access loader", () => {
     retry()!.click();
     await vi.dynamicImportSettled();
     await waitForSolid(() =>
-      expect(container.querySelector("o-chat-html-preview")).toMatchObject({
+      expect(container.querySelector("aurotrone-chat-html-preview")).toMatchObject({
         html: "<h1>Back online</h1>",
       }),
     );

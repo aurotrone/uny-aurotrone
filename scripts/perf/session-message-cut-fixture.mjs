@@ -9,21 +9,21 @@ process.env.AUROTRONE_STATE_DIR = root;
 process.env.AUROTRONE_HOME = root;
 const gib = Number(process.argv[3] ?? 35);
 assert(Number.isFinite(gib) && gib >= 0 && gib <= 75);
-const agent = await import("../../src/state/o-agent-db.js");
+const agent = await import("../../src/state/aurotrone-agent-db.js");
 const { replaceSessionEntryInDatabase } =
   await import("../../src/config/sessions/session-accessor.sqlite-entry-mutation.js");
 const { appendTranscriptEventsInTransaction } =
   await import("../../src/config/sessions/session-accessor.sqlite-transcript-store.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
 const { drainGlobalSingletonLifecycleState } = await import("../../src/shared/global-singleton.js");
 const options = { agentId: "main", env: process.env, path: path.join(root, "agent.sqlite") };
-const db = agent.openOAgentDatabase(options);
+const db = agent.openAurotroneAgentDatabase(options);
 for (const [name, count] of [
   ["oom", 20000],
   ["control", 2000],
 ]) {
   const scope = { ...options, sessionKey: `agent:main:${name}`, sessionId: `${name}-source` };
-  agent.runOAgentWriteTransaction(() => {
+  agent.runAurotroneAgentWriteTransaction(() => {
     replaceSessionEntryInDatabase(db, scope.sessionKey, {
       sessionId: scope.sessionId,
       updatedAt: 1,
@@ -51,8 +51,8 @@ for (const [name, count] of [
     });
   }, options);
 }
-await agent.closeOAgentDatabasesAsync();
-await closeOStateDatabaseAsync();
+await agent.closeAurotroneAgentDatabasesAsync();
+await closeAurotroneStateDatabaseAsync();
 await drainGlobalSingletonLifecycleState();
 const native = new DatabaseSync(options.path);
 native.exec("PRAGMA journal_mode=DELETE; PRAGMA foreign_keys=ON");

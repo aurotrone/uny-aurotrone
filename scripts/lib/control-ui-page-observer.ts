@@ -57,12 +57,12 @@ type PageObserver = {
 
 declare global {
   interface Window {
-    oPageBenchmarkObserver?: PageObserver;
+    aurotronePageBenchmarkObserver?: PageObserver;
   }
 }
 
 function installPageObserverInBrowser() {
-  if (window.oPageBenchmarkObserver) {
+  if (window.aurotronePageBenchmarkObserver) {
     return;
   }
   type Shift = PerformanceEntry & {
@@ -125,7 +125,7 @@ function installPageObserverInBrowser() {
   let startedAt = 0;
   let endedAt: number | undefined;
   let elementsBefore = 0;
-  window.oPageBenchmarkObserver = {
+  window.aurotronePageBenchmarkObserver = {
     reset() {
       taskObserver?.takeRecords();
       shiftObserver?.takeRecords();
@@ -244,19 +244,19 @@ export async function installControlUiPageObserver(page: Page) {
 
 export async function resetControlUiPageObserver(page: Page) {
   return page.evaluate(() => {
-    if (!window.oPageBenchmarkObserver) {
+    if (!window.aurotronePageBenchmarkObserver) {
       throw new Error("Control UI page observer was not installed");
     }
-    return window.oPageBenchmarkObserver.reset();
+    return window.aurotronePageBenchmarkObserver.reset();
   });
 }
 
 export async function finishControlUiPageObserver(page: Page) {
   return page.evaluate(() => {
-    if (!window.oPageBenchmarkObserver) {
+    if (!window.aurotronePageBenchmarkObserver) {
       throw new Error("Control UI page observer was not installed");
     }
-    return window.oPageBenchmarkObserver.finish();
+    return window.aurotronePageBenchmarkObserver.finish();
   });
 }
 
@@ -268,10 +268,10 @@ export async function readControlUiPageObserver(
 ): Promise<ControlUiPageObservation> {
   return page.evaluate(
     ({ start, ready, assetStart }) => {
-      if (!window.oPageBenchmarkObserver) {
+      if (!window.aurotronePageBenchmarkObserver) {
         throw new Error("Control UI page observer was not installed");
       }
-      return window.oPageBenchmarkObserver.read(start, ready, assetStart);
+      return window.aurotronePageBenchmarkObserver.read(start, ready, assetStart);
     },
     { start: actionStartedAt, ready: readyAt, assetStart: assetStartedAt },
   );

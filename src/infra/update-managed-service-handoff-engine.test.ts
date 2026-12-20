@@ -13,8 +13,8 @@ import {
   cliRecoveryEntrypoints,
   updateExecutorEntrypoints,
 } from "../cli/cli-entrypoint.test-support.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import { withEngineStoreAdmission } from "./database-engine/admission-scope.js";
 import { installDatabaseEngineSelection } from "./database-engine/context.js";
@@ -28,10 +28,10 @@ import { useManagedServiceHandoffLifecycleFixture } from "./update-managed-servi
 import { resolveManagedHandoffStateEngine } from "./update-managed-service-handoff-sentinel.js";
 import { readRestartSentinelPayload } from "./update-managed-service-handoff-state.test-support.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection =
   typeof configured === "string" ? configured : process.env.AUROTRONE_HANDOFF_TEST_CONNECTION;
-const { runManagedServiceManagerBoundary, resolvePreferredOTmpDirMock, spawnMock } =
+const { runManagedServiceManagerBoundary, resolvePreferredAurotroneTmpDirMock, spawnMock } =
   useManagedServiceHandoffLifecycleFixture();
 const postgresClientPath = createRequire(import.meta.url).resolve("pg");
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) => afterEach(cleanup));
@@ -56,9 +56,9 @@ function expectNoConnection(contents: string) {
 async function writePostgresAnchor(pathname: string) {
   await fs.mkdir(path.dirname(pathname), { recursive: true });
   using db = new DatabaseSync(pathname);
-  db.exec("CREATE TABLE o_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
+  db.exec("CREATE TABLE aurotrone_engine_anchor (store_id TEXT, engine TEXT, schema TEXT)");
   db.exec(
-    "INSERT INTO o_engine_anchor VALUES ('handoff-fixture', 'postgres', 'handoff_fixture')",
+    "INSERT INTO aurotrone_engine_anchor VALUES ('handoff-fixture', 'postgres', 'handoff_fixture')",
   );
 }
 
@@ -67,7 +67,7 @@ it.each(["sqlite", "postgres"] as const)(
   async (engine) => {
     const root = tempDirs.make("handoff-engine-selection-");
     const env = { ...process.env, AUROTRONE_STATE_DIR: root };
-    const pathname = resolveOStateSqlitePath(env);
+    const pathname = resolveAurotroneStateSqlitePath(env);
     await fs.mkdir(path.dirname(pathname), { recursive: true });
     await fs.writeFile(pathname, "must not be opened as SQLite");
     installDatabaseEngineSelection({
@@ -80,7 +80,7 @@ it.each(["sqlite", "postgres"] as const)(
 it("recognizes an offline PostgreSQL anchor through its inspection worker", async () => {
   const root = tempDirs.make("handoff-engine-anchor-");
   const env = { ...process.env, AUROTRONE_STATE_DIR: root };
-  const pathname = resolveOStateSqlitePath(env);
+  const pathname = resolveAurotroneStateSqlitePath(env);
   await writePostgresAnchor(pathname);
   await expect(resolveManagedHandoffStateEngine(env)).resolves.toBe("postgres");
 });
@@ -100,7 +100,7 @@ itUnix.for(["transfer", "cancel"] as const)(
     process.stdout.write(JSON.stringify({ status: "skipped", mode: "npm", reason: "already-current" }));
   `,
     );
-    await writePostgresAnchor(path.join(root, "state", "o.sqlite"));
+    await writePostgresAnchor(path.join(root, "state", "aurotrone.sqlite"));
     const parentScript = path.join(root, "parent.mjs");
     await fs.writeFile(
       parentScript,
@@ -265,9 +265,9 @@ describe.skipIf(!connection || process.platform === "win32")(
               fixtureEnv = env;
               const root = env.AUROTRONE_STATE_DIR!;
               env.TMPDIR = root;
-              const leaseDirectory = path.join(root, `o-${process.getuid?.()}`);
+              const leaseDirectory = path.join(root, `aurotrone-${process.getuid?.()}`);
               await fs.mkdir(leaseDirectory, { mode: 0o700 });
-              resolvePreferredOTmpDirMock.mockReturnValue(leaseDirectory);
+              resolvePreferredAurotroneTmpDirMock.mockReturnValue(leaseDirectory);
               env.AUROTRONE_HANDOFF_TEST_CONNECTION = connection;
               await fs.writeFile(
                 env.AUROTRONE_CONFIG_PATH!,
@@ -291,9 +291,9 @@ describe.skipIf(!connection || process.platform === "win32")(
                 }),
                 postgres: { connection: connection!, schemaPrefix: "handoff_engine" },
               });
-              anchorPath = resolveOStateSqlitePath(env);
+              anchorPath = resolveAurotroneStateSqlitePath(env);
               namespace = withEngineStoreAdmission(() => {
-                const db = openOStateDatabase({ env }).db;
+                const db = openAurotroneStateDatabase({ env }).db;
                 return getPostgresPhysicalFacts(db)!.namespace;
               });
               if (outcome !== "unavailable") {
@@ -357,7 +357,7 @@ export async function waitForGatewayUpdateRecovery(...args) {
             using anchor = new DatabaseSync(anchorPath, { readOnly: true });
             expect(
               anchor.prepare("SELECT name FROM sqlite_schema WHERE type = 'table'").all(),
-            ).toEqual([{ name: "o_engine_anchor" }]);
+            ).toEqual([{ name: "aurotrone_engine_anchor" }]);
           }
           if (outcome === "completed" || outcome === "foreign") {
             expect(result.sentinel).toMatchObject({ payload: published });

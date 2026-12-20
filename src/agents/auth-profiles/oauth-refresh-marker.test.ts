@@ -75,7 +75,7 @@ describe("OAuth refresh marker isolation", () => {
       const direct = createProviderAuthResolver(env, store)("openai", {
         oauthMarker: "oauth-marker",
       });
-      expect(JSON.stringify({ prepared, direct })).not.toContain("o-oauth-refresh-fence");
+      expect(JSON.stringify({ prepared, direct })).not.toContain("aurotrone-oauth-refresh-fence");
       expect(prepared?.mode).toBe("api_key");
       expect(direct.mode).toBe("api_key");
       expect(direct.profileId).toBeUndefined();

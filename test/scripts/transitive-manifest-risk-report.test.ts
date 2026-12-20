@@ -121,7 +121,7 @@ describe("transitive-manifest-risk-report", () => {
       "@aurotrone/lobster",
       "@aurotrone/example",
       "acpx",
-      "@aurotrone/pdf",
+      "auropdf",
       "libopus-wasm",
       "aurotrone",
       "rastermill",

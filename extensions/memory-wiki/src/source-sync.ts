@@ -1,5 +1,5 @@
-import { runInDetachedAsyncContext } from "o/plugin-sdk/concurrency-runtime";
-import type { OConfig } from "../api.js";
+import { runInDetachedAsyncContext } from "aurotrone/plugin-sdk/concurrency-runtime";
+import type { AurotroneConfig } from "../api.js";
 import { syncMemoryWikiBridgeSources } from "./bridge.js";
 import {
   refreshMemoryWikiIndexesAfterImport,
@@ -23,14 +23,14 @@ export type MemoryWikiImportedSourceSyncResult = BridgeMemoryWikiResult & {
 
 type SyncMemoryWikiImportedSourcesParams = {
   config: ResolvedMemoryWikiConfig;
-  appConfig?: OConfig;
+  appConfig?: AurotroneConfig;
   signal?: AbortSignal;
   deferIndexRefresh?: boolean;
 };
 
 type ActiveImportedSourceSync = {
   requestKey: string;
-  appConfig?: OConfig;
+  appConfig?: AurotroneConfig;
   signal?: AbortSignal;
   promise: Promise<MemoryWikiImportedSourceSyncResult>;
 };
@@ -128,7 +128,7 @@ export async function waitForMemoryWikiImportedSourceSyncs(): Promise<void> {
 }
 
 export function refreshMemoryWikiImportedSources(
-  params: { config: ResolvedMemoryWikiConfig; appConfig?: OConfig; signal: AbortSignal },
+  params: { config: ResolvedMemoryWikiConfig; appConfig?: AurotroneConfig; signal: AbortSignal },
   onError: (error: unknown) => void,
 ): void {
   void runInDetachedAsyncContext(() => syncMemoryWikiImportedSources(params)).catch(

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { hasNodeErrorCode } from "o/plugin-sdk/path-existence-runtime";
+import { hasNodeErrorCode } from "aurotrone/plugin-sdk/path-existence-runtime";
 import {
   buildQaAgenticParityComparison,
   buildQaRuntimeParityReport,

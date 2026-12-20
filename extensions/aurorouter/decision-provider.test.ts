@@ -1,7 +1,7 @@
 import type { ServerResponse } from "node:http";
-import { attachModelProviderRequestTransport } from "o/plugin-sdk/agent-harness-runtime";
-import type { DecisionBatchV2, DecisionProviderContextV2 } from "o/plugin-sdk/decisions";
-import { withServer } from "o/plugin-sdk/test-env";
+import { attachModelProviderRequestTransport } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { DecisionBatchV2, DecisionProviderContextV2 } from "aurotrone/plugin-sdk/decisions";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { buildAuroRouterDecisionProvider } from "./decision-provider.js";
 

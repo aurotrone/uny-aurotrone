@@ -153,7 +153,7 @@ export async function runEarlyGitReleaseRecovery(
   const unitPort = () =>
     Number(/--port(?:\s+|<\/string>\s*<string>)(\d+)/u.exec(definition())?.[1]) || null;
   const cli = (root: string, ...args: string[]) =>
-    run([process.execPath, path.join(root, "o.mjs"), ...args], {
+    run([process.execPath, path.join(root, "aurotrone.mjs"), ...args], {
       cwd: root,
       stream: true,
       timeoutMs: 15 * 60_000,
@@ -586,7 +586,7 @@ export async function finishEarlyGitReleaseRecovery(
     .filter(
       ({ pid, argv }) =>
         Number(pid) !== process.pid &&
-        argv.includes(`${plan.checkout}/o.mjs`) &&
+        argv.includes(`${plan.checkout}/aurotrone.mjs`) &&
         / node (run|start)\b/u.test(argv),
     )
     .map(({ pid }) => pid);

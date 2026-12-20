@@ -1,6 +1,6 @@
 import type { BoardWidgetMaterializedPutParams } from "../../packages/gateway-protocol/src/index.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.entry.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
 import type { BoardStore, BoardSessionTarget } from "./board-store.js";
 import { createTestBoardStore } from "./board-store.test-support.js";
 import { SqliteBoardStore } from "./sqlite-board-store.js";
@@ -29,7 +29,7 @@ function boardClient(store: BoardStore, target: BoardSessionTarget) {
 
 export function boardFixture(stateDir: string, sessionKey = "agent:main:board", agentId = "main") {
   const env = { AUROTRONE_STATE_DIR: stateDir };
-  const database = openOAgentDatabase({ agentId, env });
+  const database = openAurotroneAgentDatabase({ agentId, env });
   replaceSessionEntrySync(
     { agentId, env, sessionKey, storePath: database.path },
     { sessionId: `session-${agentId}-${sessionKey.replaceAll(":", "-")}`, updatedAt: 1 },

@@ -42,7 +42,7 @@ describe("actual OpenCode proxy SDK session bridge", () => {
           })!;
           const context: Parameters<typeof streamSimple>[1] = {
             ...completionContext("Search"),
-            tools: ["web_search", "o_web_search"].map((name) => ({
+            tools: ["web_search", "aurotrone_web_search"].map((name) => ({
               name,
               description: "Synthetic search",
               parameters: {
@@ -94,14 +94,14 @@ describe("actual OpenCode proxy SDK session bridge", () => {
           expect(body.tools).toEqual(
             expect.arrayContaining([
               expect.objectContaining({
-                name: "o_web_search_2",
+                name: "aurotrone_web_search_2",
                 parameters: expect.objectContaining({
                   properties: expect.objectContaining({
                     options: expect.objectContaining({ type: "array" }),
                   }),
                 }),
               }),
-              expect.objectContaining({ name: "o_web_search" }),
+              expect.objectContaining({ name: "aurotrone_web_search" }),
             ]),
           );
           const call = message.content[0];
@@ -127,7 +127,7 @@ describe("actual OpenCode proxy SDK session bridge", () => {
             expect.arrayContaining([
               expect.objectContaining({
                 type: "function_call",
-                name: "o_web_search_2",
+                name: "aurotrone_web_search_2",
                 arguments: JSON.stringify({ options: [{ key: "region", value: "us" }] }),
               }),
             ]),
@@ -140,7 +140,7 @@ describe("actual OpenCode proxy SDK session bridge", () => {
         respond: () => {
           const call = wireCall(
             "proxy",
-            "o_web_search_2",
+            "aurotrone_web_search_2",
             JSON.stringify({ options: [{ key: "region", value: "us" }] }),
           );
           return createSseResponse([
@@ -318,7 +318,7 @@ describe("actual OpenCode proxy SDK session bridge", () => {
           }
           return { events, message: await output.result() };
         };
-        const pending = [run("web_search"), run("o_web_search")] as const;
+        const pending = [run("web_search"), run("aurotrone_web_search")] as const;
         try {
           const [first, second] = await withinTest(Promise.all(pending), test.signal);
           expect(first.message.stopReason).toBe("error");
@@ -327,7 +327,7 @@ describe("actual OpenCode proxy SDK session bridge", () => {
           const terminal = first.events.find((event) => event.type === "error");
           expect(terminal).toMatchObject({ type: "error", error: first.message });
           expect(second.message.content).toMatchObject([
-            { type: "toolCall", name: "o_web_search" },
+            { type: "toolCall", name: "aurotrone_web_search" },
           ]);
           expect(requests).toHaveLength(2);
         } finally {
@@ -345,7 +345,7 @@ describe("actual OpenCode proxy SDK session bridge", () => {
           } else {
             releaseFirst.resolve();
           }
-          const call = wireCall(first ? "first" : "second", "o_web_search");
+          const call = wireCall(first ? "first" : "second", "aurotrone_web_search");
           return createSseResponse([
             outputItem("added", call),
             outputItem("done", call),

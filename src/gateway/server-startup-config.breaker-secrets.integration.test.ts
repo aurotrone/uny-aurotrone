@@ -4,7 +4,7 @@ import "../secrets/runtime-telegram.test-support.ts";
 import { createInfoWarnErrorLogger } from "../../test/helpers/mock-logger.js";
 import { resolveOpenAIModelRoutes } from "../agents/openai-model-routes.js";
 import { getRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import {
   asConfig,
   beginSecretsRuntimeIsolationForTest,
@@ -36,7 +36,7 @@ const gatewayAuth = (token: unknown) => ({
   gateway: { auth: { mode: "token", token } },
   secrets: { providers: { default: { source: "env" } } },
 });
-function expectTokens(config: OConfig, gateway: unknown, channel: unknown) {
+function expectTokens(config: AurotroneConfig, gateway: unknown, channel: unknown) {
   expect(config.gateway?.auth?.token).toEqual(gateway);
   expect(config.channels?.telegram?.botToken).toEqual(channel);
 }
@@ -47,10 +47,10 @@ function stubEnv(env: Record<string, string | undefined>) {
   }
 }
 
-function startupSnapshot(source: OConfig, config = source) {
+function startupSnapshot(source: AurotroneConfig, config = source) {
   return {
     ...buildTestConfigSnapshot({
-      path: "/tmp/o-startup-model-routes.json",
+      path: "/tmp/aurotrone-startup-model-routes.json",
       exists: true,
       raw: JSON.stringify(source),
       parsed: source,
@@ -141,7 +141,7 @@ it(
       prepareRuntimeSecretsSnapshot: async (params) =>
         prepareSecretsRuntimeSnapshot({
           ...params,
-          agentDirs: ["/tmp/o-agent-main"],
+          agentDirs: ["/tmp/aurotrone-agent-main"],
           loadablePluginOrigins: EMPTY_LOADABLE_PLUGIN_ORIGINS,
           loadAuthStore: () => loadAuthStoreWithProfiles({}),
         }),

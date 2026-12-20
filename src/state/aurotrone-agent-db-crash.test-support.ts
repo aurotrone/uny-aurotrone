@@ -1,16 +1,16 @@
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { invalidateOAgentDatabaseIntegrityBeforeMutation } from "./o-agent-db-lease.js";
+import { invalidateAurotroneAgentDatabaseIntegrityBeforeMutation } from "./aurotrone-agent-db-lease.js";
 import {
-  closeOAgentDatabaseByPath,
-  openOAgentDatabase,
-} from "./o-agent-db.js";
-import { openOStateDatabase } from "./o-state-db.js";
+  closeAurotroneAgentDatabaseByPath,
+  openAurotroneAgentDatabase,
+} from "./aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 
 const fixtures = process.argv.slice(2).map((agentId) => {
-  const created = openOAgentDatabase({ agentId });
-  closeOAgentDatabaseByPath(created.path);
-  const database = openOAgentDatabase({ agentId });
+  const created = openAurotroneAgentDatabase({ agentId });
+  closeAurotroneAgentDatabaseByPath(created.path);
+  const database = openAurotroneAgentDatabase({ agentId });
   database.db.exec(`
     PRAGMA wal_autocheckpoint=0;
     INSERT INTO auth_profile_store VALUES ('preserved', '{"ok":true}', 1);
@@ -31,8 +31,8 @@ const fixtures = process.argv.slice(2).map((agentId) => {
   );
   if (agentId === "interrupted-admission") {
     database.db.exec("ROLLBACK");
-    closeOAgentDatabaseByPath(database.path);
-    invalidateOAgentDatabaseIntegrityBeforeMutation(database.path);
+    closeAurotroneAgentDatabaseByPath(database.path);
+    invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(database.path);
   }
   return { agentId, path: database.path, corruptionOffset: (rootPage - 1) * pageSize };
 });
@@ -44,7 +44,7 @@ if (interrupted?.agentId !== "interrupted-admission") {
 const wal = openNodeSqliteDatabase(interrupted.path);
 wal.exec("UPDATE auth_profile_state SET updated_at=3 WHERE state_key='committed-wal'");
 
-const state = requireNativeSqliteDatabase(openOStateDatabase().db);
+const state = requireNativeSqliteDatabase(openAurotroneStateDatabase().db);
 state.function("pause_interrupted_admission", () => {
   process.send?.(fixtures);
   Atomics.wait(new Int32Array(new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT)), 0, 0);
@@ -54,5 +54,5 @@ state.exec(`CREATE TEMP TRIGGER pause_interrupted_admission
   BEFORE UPDATE OF opened_at ON agent_database_leases
   WHEN NEW.agent_id = 'interrupted-admission'
   BEGIN SELECT pause_interrupted_admission(); END;`);
-openOAgentDatabase({ agentId: interrupted.agentId });
+openAurotroneAgentDatabase({ agentId: interrupted.agentId });
 throw new Error("Crash fixture reopened without recording admission completion");

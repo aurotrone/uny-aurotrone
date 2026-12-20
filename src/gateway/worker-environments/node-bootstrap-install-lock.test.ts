@@ -27,7 +27,7 @@ vi.mock("./node-bootstrap-artifact-worker.js", () => ({
       tarballPath,
       tarballBytes: 7,
       tarballSha256: "a".repeat(64),
-      oVersion: "1.0.0",
+      aurotroneVersion: "1.0.0",
       buildId: "fixture",
       install: options.install ?? "bundle",
       enabledPluginIds: [],

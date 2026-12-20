@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import { createServer, type ServerResponse } from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { withinTest } from "o/plugin-sdk/test-fixtures";
+import { withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { chromium, type BrowserContext, type Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { listenOnLoopback } from "../../../test-support/hanging-loopback-server.js";
@@ -57,7 +57,7 @@ describe.skipIf(!isLiveTestEnabled())("current-document downloads (real Chromium
   });
 
   beforeAll(async () => {
-    rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-current-download-live-"));
+    rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-current-download-live-"));
     const profileDir = path.join(rootDir, "chromium-profile");
     context = await chromium.launchPersistentContext(profileDir, {
       headless: true,

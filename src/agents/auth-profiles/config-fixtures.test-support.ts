@@ -1,6 +1,6 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
-export function createBedrockAwsSdkConfig(): OConfig {
+export function createBedrockAwsSdkConfig(): AurotroneConfig {
   return {
     models: {
       providers: {

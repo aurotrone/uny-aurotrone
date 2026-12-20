@@ -68,7 +68,7 @@ import { SANDBOX_MOUNT_FORMAT_VERSION } from "./workspace-mounts.js";
 const HOT_BROWSER_WINDOW_MS = 5 * 60 * 1000;
 const CDP_SOURCE_RANGE_ENV_KEY = "AUROTRONE_BROWSER_CDP_SOURCE_RANGE";
 const CDP_AUTH_TOKEN_ENV_KEY = "AUROTRONE_BROWSER_CDP_AUTH_TOKEN";
-const SANDBOX_BROWSER_IMAGE_CONTRACT_LABEL = "org.o.sandbox-browser.contract";
+const SANDBOX_BROWSER_IMAGE_CONTRACT_LABEL = "org.aurotrone.sandbox-browser.contract";
 const browserContainerLifecycleQueue = new KeyedAsyncQueue();
 const browserNetworkLifecycleQueue = new KeyedAsyncQueue();
 
@@ -321,7 +321,7 @@ async function ensureSandboxBrowserContainer(
     const registry = await readBrowserRegistry();
     params.assertCurrent?.();
     const registryEntry = registry.entries.find((entry) => entry.containerName === containerName);
-    currentHash = await readDockerContainerLabel(containerName, "o.configHash");
+    currentHash = await readDockerContainerLabel(containerName, "aurotrone.configHash");
     params.assertCurrent?.();
     if (!currentHash) {
       currentHash = registryEntry?.configHash ?? null;
@@ -386,8 +386,8 @@ async function ensureSandboxBrowserContainer(
       cfg: browserDockerCfg,
       scopeKey: params.scopeKey,
       labels: {
-        "o.sandboxBrowser": "1",
-        "o.browserConfigEpoch": SANDBOX_BROWSER_SECURITY_HASH_EPOCH,
+        "aurotrone.sandboxBrowser": "1",
+        "aurotrone.browserConfigEpoch": SANDBOX_BROWSER_SECURITY_HASH_EPOCH,
       },
       configHash: expectedHash,
       bindSourceRoots: [params.workspaceDir, params.agentWorkspaceDir],

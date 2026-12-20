@@ -58,7 +58,7 @@ enabled; custom model rows stay intact.
 
 All models are reasoning models.
 
-- `step-3.7-flash` accepts text and image input through O. StepFun's API
+- `step-3.7-flash` accepts text and image input through Aurotrone. StepFun's API
   also supports video, which Aurotrone does not declare as an input modality for
   StepFun models.
 - Step 3.7 supports `low`, `medium`, and `high` reasoning effort. Because the

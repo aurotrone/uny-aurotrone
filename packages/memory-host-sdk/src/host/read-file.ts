@@ -4,7 +4,7 @@ import {
   resolveMemoryHostAgentContextLimits,
   resolveMemoryHostAgentWorkspaceDir,
   resolveMemoryHostSearchPathConfig,
-  type OConfig,
+  type AurotroneConfig,
 } from "./config-utils.js";
 import { isExplicitExtraMarkdownFilePath } from "./explicit-extra-markdown.js";
 import { isFileMissingError, isPathInside, root } from "./fs-utils.js";
@@ -13,7 +13,7 @@ import {
   matchesExtraMemoryPathEntry,
   normalizeExtraMemoryPathEntries,
 } from "./internal.js";
-import { getAgentWorkspaceAccess } from "./o-runtime-workspace.js";
+import { getAgentWorkspaceAccess } from "./aurotrone-runtime-workspace.js";
 import { buildMemoryReadResult, type MemoryReadResult } from "./read-file-shared.js";
 import { retryTransientMemoryRead } from "./read-retry.js";
 import type { MemoryExtraPath } from "./types.js";
@@ -145,7 +145,7 @@ export async function readMemoryFile(params: {
 }
 
 export async function readAgentMemoryFile(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   relPath: string;
   from?: number;

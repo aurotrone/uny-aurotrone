@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID, X509Certificate } from "node:crypto";
 import type { IncomingMessage, Server, ServerResponse } from "node:http";
 import { assert, expect, vi } from "vitest";
-import type { IrohEndpointKey } from "../../packages/o-id-protocol/src/index.js";
+import type { IrohEndpointKey } from "../../packages/aurotrone-id-protocol/src/index.js";
 import { acquireGatewayTestClient } from "../../test/helpers/gateway-client.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
@@ -15,22 +15,22 @@ import {
   createRuntimeConfigWriteApplication,
 } from "../config/runtime-write-application.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadOrCreateDeviceIdentity, type DeviceIdentity } from "../infra/device-identity.js";
 import type { GatewayIngressPrincipalBindingV1 } from "../plugins/gateway-ingress.types.js";
 import type { Deferred } from "../shared/deferred.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
-import type { OTestState } from "../test-utils/o-test-state.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
+import type { AurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { acquireTestPortBlock, type TestPortClaim } from "../test-utils/port-claims.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import type { GatewayClient, GatewayClientOptions } from "./client.js";
 import { closeProvider } from "./gateway-provider-fixture.test-support.js";
-import type { LinkedAuro } from "./o-id/o-id.test-support.js";
+import type { LinkedAuro } from "./aurotrone-id/aurotrone-id.test-support.js";
 import {
-  setOIdMemberAccountLookup,
-  setOIdTunnelPrincipalLookup,
-  setOIdTunnelPrincipalResolver,
-} from "./o-id/tunnel-principal.js";
+  setAurotroneIdMemberAccountLookup,
+  setAurotroneIdTunnelPrincipalLookup,
+  setAurotroneIdTunnelPrincipalResolver,
+} from "./aurotrone-id/tunnel-principal.js";
 import {
   ADMIN,
   ADMIN_USER,
@@ -54,7 +54,7 @@ export class AdmissionCase {
     agentId: "main",
     sessionKey: this.sessionKey,
     sessionId: randomUUID(),
-    storePath: resolveOAgentSqlitePath({ agentId: "main" }),
+    storePath: resolveAurotroneAgentSqlitePath({ agentId: "main" }),
   };
   readonly firstReached = createDeferred();
   readonly releaseFirst = createDeferred();
@@ -90,7 +90,7 @@ export class AdmissionCase {
     readonly row: Row,
     readonly scenario: Scenario,
     readonly signal: AbortSignal,
-    state: OTestState,
+    state: AurotroneTestState,
   ) {
     this.identity = loadOrCreateDeviceIdentity({
       path: state.path(this.id, "client", "credentials.sqlite"),
@@ -119,12 +119,12 @@ export class AdmissionFixture {
   readonly restores: Array<() => void> = [];
   readonly providerErrors: unknown[] = [];
   readonly preparingFollowup = new AsyncLocalStorage<FollowupRun>();
-  config: OConfig;
+  config: AurotroneConfig;
 
   constructor(
-    readonly state: OTestState,
+    readonly state: AurotroneTestState,
     readonly provider: Server,
-    readonly baseline: OConfig,
+    readonly baseline: AurotroneConfig,
   ) {
     this.config = structuredClone(baseline);
   }
@@ -221,7 +221,7 @@ export class AdmissionFixture {
       signal,
     );
   }
-  async publish(next: OConfig, signal?: AbortSignal) {
+  async publish(next: AurotroneConfig, signal?: AbortSignal) {
     const application = createRuntimeConfigWriteApplication();
     await writeConfigFile(
       next,
@@ -232,11 +232,11 @@ export class AdmissionFixture {
     );
     this.config = next;
     const c = this.current;
-    if (c?.auro && next.gateway?.oId?.enabled !== false) {
+    if (c?.auro && next.gateway?.aurotroneId?.enabled !== false) {
       const authority = c.auro.authority;
-      setOIdTunnelPrincipalResolver((key) => authority.resolvePeer(key));
-      setOIdTunnelPrincipalLookup((key) => authority.currentPeer(key));
-      setOIdMemberAccountLookup((id) => id === c.id);
+      setAurotroneIdTunnelPrincipalResolver((key) => authority.resolvePeer(key));
+      setAurotroneIdTunnelPrincipalLookup((key) => authority.currentPeer(key));
+      setAurotroneIdMemberAccountLookup((id) => id === c.id);
     }
   }
   async setSessionOwner(profileId: string) {

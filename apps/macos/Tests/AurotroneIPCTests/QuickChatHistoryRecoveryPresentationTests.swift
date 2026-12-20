@@ -1,6 +1,6 @@
 import AppKit
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 import SwiftUI
 import Testing
 
@@ -9,28 +9,28 @@ extension QuickChatCatalogPresentationTests {
     @Test func `rendered transcript recovers a missing reply from selected message invalidation`() async throws {
         try await TestIsolation.withIsolatedState {
             try await AppKitTestSupport.startApplication()
-            let suite = "ai.o.history-recovery-test.\(UUID().uuidString)"
+            let suite = "ai.aurotrone.history-recovery-test.\(UUID().uuidString)"
             let defaults = try #require(UserDefaults(suiteName: suite))
             defer { defaults.removePersistentDomain(forName: suite) }
             let transport = HistoryRecoveryPresentationTransport()
-            let model = OChatViewModel(
+            let model = AurotroneChatViewModel(
                 sessionKey: "global", transport: transport, activeAgentId: "main",
                 modelPickerStore: ChatModelPickerStore(defaults: defaults))
             defer {
                 transport.finish()
                 model.detachTransport()
             }
-            let hosting = NSHostingView(rootView: OChatView(
+            let hosting = NSHostingView(rootView: AurotroneChatView(
                 viewModel: model,
                 drawsBackground: false,
                 showsAssistantAvatars: false,
                 composerChrome: .clean)
-                .environment(\.AurotroneChatDesktopLayout, true)
+                .environment(\.openAuroChatDesktopLayout, true)
                 // Foreground transitions must not refresh history independently of the invalidation.
                 .environment(\.scenePhase, .active)
                 .environment(\.colorScheme, .light)
                 .defaultAppStorage(defaults)
-                .background(OChatTheme.desktopCanvas(in: .light))
+                .background(AurotroneChatTheme.desktopCanvas(in: .light))
                 .frame(width: 900, height: 560))
             hosting.frame = NSRect(x: 0, y: 0, width: 900, height: 560)
             let window = NSWindow(
@@ -87,7 +87,7 @@ extension QuickChatCatalogPresentationTests {
 
     private static func captureHistoryPresentation(
         _ window: NSWindow,
-        model: OChatViewModel,
+        model: AurotroneChatViewModel,
         recovered: Bool,
         requests: [String],
         deliveredEvents: [String]) async throws
@@ -125,11 +125,11 @@ extension QuickChatCatalogPresentationTests {
     }
 }
 
-private actor HistoryRecoveryPresentationTransport: OChatTransport {
+private actor HistoryRecoveryPresentationTransport: AurotroneChatTransport {
     static let question = "How many messages are in this archive?"
     static let reply = "The archive contains 12 messages. The missing reply is now visible."
-    private let stream: AsyncStream<OChatTransportEvent>
-    private let continuation: AsyncStream<OChatTransportEvent>.Continuation
+    private let stream: AsyncStream<AurotroneChatTransportEvent>
+    private let continuation: AsyncStream<AurotroneChatTransportEvent>.Continuation
     private var replyAvailable = false
     private(set) var historyRequests: [String] = []
     private(set) var deliveredEvents: [String] = []
@@ -138,7 +138,7 @@ private actor HistoryRecoveryPresentationTransport: OChatTransport {
         (self.stream, self.continuation) = AsyncStream.makeStream()
     }
 
-    nonisolated func events() -> AsyncStream<OChatTransportEvent> {
+    nonisolated func events() -> AsyncStream<AurotroneChatTransportEvent> {
         self.stream
     }
 
@@ -146,7 +146,7 @@ private actor HistoryRecoveryPresentationTransport: OChatTransport {
         self.continuation.finish()
     }
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
         self.historyRequests.append(sessionKey)
         var messages = [Self.message(role: "user", text: Self.question, timestamp: 1_700_000_000_000)]
         if self.replyAvailable {
@@ -184,11 +184,11 @@ private actor HistoryRecoveryPresentationTransport: OChatTransport {
         false
     }
 
-    func loadAgents(onUpdate: @escaping OChatAgentCatalogUpdate) async throws {
+    func loadAgents(onUpdate: @escaping AurotroneChatAgentCatalogUpdate) async throws {
         await onUpdate(.init(defaultId: "main", agents: [.init(id: "main", name: "Assistant", emoji: "🦞")]))
     }
 
-    func listModels(agentID _: String?) async throws -> [OChatModelChoice] {
+    func listModels(agentID _: String?) async throws -> [AurotroneChatModelChoice] {
         [.init(
             modelID: "assistant",
             name: "Assistant",
@@ -201,9 +201,9 @@ private actor HistoryRecoveryPresentationTransport: OChatTransport {
     func listSessions(
         limit _: Int?,
         search _: String?,
-        archived _: Bool) async throws -> OChatSessionsListResponse
+        archived _: Bool) async throws -> AurotroneChatSessionsListResponse
     {
-        try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data("""
+        try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data("""
         {"defaults":{"modelProvider":"fixture","model":"assistant","contextTokens":128000},
          "sessions":[{"key":"global","agentId":"main","displayName":"Archive question","updatedAt":1700000001000}]}
         """.utf8))
@@ -211,7 +211,7 @@ private actor HistoryRecoveryPresentationTransport: OChatTransport {
 
     func sendMessage(
         sessionKey _: String, message _: String, thinking _: String, idempotencyKey _: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         throw URLError(.unsupportedURL)
     }

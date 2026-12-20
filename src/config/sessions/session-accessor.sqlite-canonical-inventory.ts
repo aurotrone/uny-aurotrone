@@ -1,8 +1,8 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { InferResult } from "kysely";
 import { iterateSqliteQuerySync, sqliteStringSet } from "../../infra/kysely-sync.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import { isInternalSessionEffectsKey } from "./internal-session-key.js";
 import type { SessionEntrySummary } from "./session-accessor.sqlite-contract.js";
@@ -132,7 +132,7 @@ function hydrateCanonicalRepairEntry(row: CanonicalRepairRow): SessionEntry {
 }
 
 function canonicalRepairQuery(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   includeSnapshots = true,
 ) {
   const db = getSessionKysely(database.db);
@@ -173,7 +173,7 @@ function canonicalRepairQuery(
 }
 
 function scanCanonicalSessionFactsFromDatabase(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   includeSnapshots = true,
 ): CanonicalSessionRepairFact[] {
   const scanned: ScannedCanonicalSessionFact[] = [];
@@ -245,7 +245,7 @@ function scanCanonicalSessionFactsFromDatabase(
 }
 
 function loadCanonicalRepairEntriesFromDatabase(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   facts: readonly CanonicalSessionRepairFact[],
 ): CanonicalSessionRepairEntry[] {
   const rows = new Map(
@@ -284,7 +284,7 @@ export function listCanonicalSessionRepairFacts(
   scope: DoctorSessionScanScope,
 ): CanonicalSessionRepairFact[] {
   const resolved = resolveSqliteScope({ ...scope, sessionKey: "" });
-  const result = withOAgentDatabaseReadOnly(
+  const result = withAurotroneAgentDatabaseReadOnly(
     scanCanonicalSessionFactsFromDatabase,
     toDatabaseOptions(resolved),
   );
@@ -299,7 +299,7 @@ export function loadCanonicalSessionRepairEntries(
     return [];
   }
   const resolved = resolveSqliteScope({ ...scope, sessionKey: "" });
-  const result = withOAgentDatabaseReadOnly(
+  const result = withAurotroneAgentDatabaseReadOnly(
     (database) => loadCanonicalRepairEntriesFromDatabase(database, facts),
     toDatabaseOptions(resolved),
   );
@@ -314,7 +314,7 @@ export function scanDoctorSessionEntriesStrict(
   visit: (summary: DoctorSessionEntrySummary) => void,
 ): number {
   const resolved = resolveSqliteScope({ ...scope, sessionKey: "" });
-  const result = withOAgentDatabaseReadOnly((database) => {
+  const result = withAurotroneAgentDatabaseReadOnly((database) => {
     let count = 0;
     scanCanonicalSqliteSessionEntries(database, ({ entry, sessionKey }) => {
       if (isInternalSessionEffectsKey(sessionKey)) {
@@ -333,7 +333,7 @@ export function scanDoctorSessionEntriesTolerant(
   visit: (summary: DoctorSessionEntrySummary) => void,
 ): number {
   const resolved = resolveSqliteScope({ ...scope, sessionKey: "" });
-  const result = withOAgentDatabaseReadOnly((database) => {
+  const result = withAurotroneAgentDatabaseReadOnly((database) => {
     const eligible = new Set(
       scanCanonicalSessionFactsFromDatabase(database, false).map((fact) => fact.sessionKey),
     );

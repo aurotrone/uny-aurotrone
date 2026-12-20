@@ -325,7 +325,7 @@
       "memory": { "scope": "worker-heap", "expectedMiB": null }
     },
     "sharedStateStores": {
-      "owner": "src/state/o-state-worker-owner.ts",
+      "owner": "src/state/aurotrone-state-worker-owner.ts",
       "start": "lazy",
       "retire": "Retire ordinary shared-state owners after 30 idle minutes or under memory pressure. Maintenance and cleanup clients close with their scopes.",
       "memory": { "scope": "worker-heap", "expectedMiB": null }
@@ -343,7 +343,7 @@
       "memory": { "scope": "worker-heap", "expectedMiB": null }
     },
     "cliAgentStores": {
-      "owner": "src/state/o-agent-execution-owner.ts",
+      "owner": "src/state/aurotrone-agent-execution-owner.ts",
       "start": "lazy",
       "retire": "Retire idle agent database owners after 30 seconds in a one-shot command. CLI cleanup joins accepted operations and closes the owner.",
       "memory": { "scope": "worker-heap", "expectedMiB": null }
@@ -371,19 +371,19 @@
   },
   "stateRead": {
     "retainedReads": {
-      "owner": "src/state/o-state-read-worker.ts",
+      "owner": "src/state/aurotrone-state-read-worker.ts",
       "start": "lazy",
       "retire": "Use base idle timeouts of 30 minutes for the primary worker and 30 seconds for surplus workers. Source shutdown seals admission, drains accepted reads, and joins the pools.",
       "memory": { "scope": "worker-heap", "expectedMiB": null }
     },
     "awaitedInspection": {
-      "owner": "src/state/o-state-read-worker.ts",
+      "owner": "src/state/aurotrone-state-read-worker.ts",
       "start": "lazy",
       "retire": "Retire a standalone reader on task close after its read. Admission and maintenance can reuse the worker. Read or native cleanup failures force retirement.",
       "memory": { "scope": "worker-heap", "expectedMiB": null }
     },
     "postgresSnapshotExporter": {
-      "owner": "src/state/o-state-postgres-snapshot.ts",
+      "owner": "src/state/aurotrone-state-postgres-snapshot.ts",
       "start": "lazy",
       "retire": "Hold the snapshot until its consumers release it, then join the exporter task, retire the worker, and close the dedicated pool.",
       "memory": { "scope": "worker-heap", "expectedMiB": null }

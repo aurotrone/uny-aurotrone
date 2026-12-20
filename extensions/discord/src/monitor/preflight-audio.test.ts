@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const transcribeFirstAudioMock = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/media-understanding-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/media-understanding-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/media-understanding-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/media-understanding-runtime")>();
   return {
     ...actual,
     createChannelPreflightAudio: (
@@ -19,7 +19,7 @@ vi.mock("o/plugin-sdk/media-understanding-runtime", async (importOriginal) => {
 
 import { resolveDiscordPreflightAudioMentionContext } from "./preflight-audio.js";
 
-const cfg = {} as import("o/plugin-sdk/config-contracts").OConfig;
+const cfg = {} as import("aurotrone/plugin-sdk/config-contracts").AurotroneConfig;
 const scopeFacts = {
   Provider: "discord",
   Surface: "discord",

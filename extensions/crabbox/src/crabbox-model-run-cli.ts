@@ -1,13 +1,13 @@
 import { randomBytes } from "node:crypto";
-import { parseModelRef } from "o/plugin-sdk/model-ref-parse";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import type { CommandOptions } from "o/plugin-sdk/process-runtime";
+import { parseModelRef } from "aurotrone/plugin-sdk/model-ref-parse";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import type { CommandOptions } from "aurotrone/plugin-sdk/process-runtime";
 import {
   withConfiguredModelEgress,
   type ConfiguredModelEgress,
-} from "o/plugin-sdk/secret-egress-runtime";
-import { shellEscape } from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/secret-egress-runtime";
+import { shellEscape } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import { resolveCrabboxBinary } from "./crabbox-binary.js";
 import { ensureManagedCrabboxBinary } from "./crabbox-managed-binary.js";
 import { runCrabboxProcess } from "./crabbox-process.js";
@@ -15,7 +15,7 @@ import { runCrabboxProcess } from "./crabbox-process.js";
 const UPSTREAM_PROXY_ENV = "CRABBOX_MODEL_PROXY";
 const MAX_OUTPUT_BYTES = 1024 * 1024;
 
-type CliContext = Parameters<Parameters<OPluginApi["registerCli"]>[0]>[0];
+type CliContext = Parameters<Parameters<AurotronePluginApi["registerCli"]>[0]>[0];
 
 function shellQuote(value: string): string {
   if (value.includes("\0")) {

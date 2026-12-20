@@ -1,6 +1,6 @@
 import { resolveSessionAgentId } from "../agents/agent-scope.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { stripExtractedFileImageMetadata } from "../media-understanding/extracted-file-images.js";
 import { resolveFileExtractionLimits } from "../media-understanding/file-extraction-limits.js";
@@ -44,7 +44,7 @@ export async function prepareNodeAgentMedia({
   opts,
 }: {
   ctx: NodeEventContext;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   entry?: SessionEntry;
   sessionKey: string;
   message: string;

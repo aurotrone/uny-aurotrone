@@ -1,6 +1,6 @@
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type { ApplicationGateway, ApplicationGatewayPhase } from "../../app/gateway.ts";
-import { AurotroneIdAccount, subscribeOIdAccount } from "./account.ts";
+import { openAuroIdAccount, subscribeAurotroneIdAccount } from "./account.ts";
 import { subscribeOwnerDeviceKey } from "./device-key.ts";
 import { usesMembership } from "./membership.ts";
 import {
@@ -10,9 +10,9 @@ import {
 } from "./owner-approval.ts";
 import { thisOwnerDevice } from "./owner-devices.ts";
 import type {
-  OIdPeopleLink,
-  OIdRecoveryUse,
-  OIdStatusResult,
+  AurotroneIdPeopleLink,
+  AurotroneIdRecoveryUse,
+  AurotroneIdStatusResult,
 } from "./types.ts";
 
 const owners = new WeakMap<GatewayBrowserClient, OwnerApproval>();
@@ -31,11 +31,11 @@ export function bindOwnerApproval(
   gateway: ApplicationGateway,
   onRequest: (client: GatewayBrowserClient, request: OwnerApprovalRequest) => void,
   onKitUsed: (client: GatewayBrowserClient, device: string | undefined) => void,
-  onMemberDeviceAdded: (recoveryUse: OIdRecoveryUse | undefined) => void,
+  onMemberDeviceAdded: (recoveryUse: AurotroneIdRecoveryUse | undefined) => void,
 ) {
   let client: GatewayBrowserClient | null = null;
   let reader: { owner: OwnerApproval; client: GatewayBrowserClient; auroId: string } | null = null;
-  let account = AurotroneIdAccount();
+  let account = openAuroIdAccount();
   let generation = 0;
   let disposed = false;
   const retire = () => {
@@ -53,13 +53,13 @@ export function bindOwnerApproval(
   const admit = (next: GatewayBrowserClient) => {
     const epoch = generation;
     void (async () => {
-      const status = await next.request<OIdStatusResult>("oId.status", {});
+      const status = await next.request<AurotroneIdStatusResult>("aurotroneId.status", {});
       const link =
         status.channel === "local_operator" &&
         status.owner &&
         status.link.linked &&
         !usesMembership(status.link)
-          ? (await next.request<{ link: OIdPeopleLink }>("oId.people", {})).link
+          ? (await next.request<{ link: AurotroneIdPeopleLink }>("aurotroneId.people", {})).link
           : null;
       const owned = Boolean(link && (await thisOwnerDevice(link)));
       if (disposed || epoch !== generation || client !== next) {
@@ -119,7 +119,7 @@ export function bindOwnerApproval(
   };
   const stops = [
     gateway.subscribe(reconcile),
-    subscribeOIdAccount((next) => {
+    subscribeAurotroneIdAccount((next) => {
       account = next;
       restart();
     }),

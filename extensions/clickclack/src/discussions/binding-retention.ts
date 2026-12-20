@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
-import type { PluginRuntime } from "o/plugin-sdk/core";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
 import type {
   ClickClackDiscussionBinding,
   ClickClackDiscussionBindingStore,

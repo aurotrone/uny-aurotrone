@@ -2,7 +2,7 @@ import { CLI_RESPAWN_PARENT_ENV } from "../../cli-parent-lifetime.mjs";
 import { isGatewayProtocolResponseError } from "../../packages/gateway-client/src/protocol-request.js";
 import { registerSignalExitGate } from "../cli/signal-exit-barrier.js";
 import { GATEWAY_SERVICE_STOP_TIMEOUT_MS } from "../infra/gateway-shutdown-budget.js";
-import { resolveCurrentOCliInvocation } from "../infra/o-cli-invocation.js";
+import { resolveCurrentAurotroneCliInvocation } from "../infra/aurotrone-cli-invocation.js";
 import { tryProcessCwd } from "../infra/safe-cwd.js";
 import { signalChildProcessTree } from "../process/child-process-tree.js";
 import { spawnAndWait } from "../process/spawn-utils.js";
@@ -49,7 +49,7 @@ export type OnboardingGatewayProcess = {
 export async function startOnboardingGatewayProcess(
   options: { port?: number } = {},
 ): Promise<OnboardingGatewayProcess> {
-  const invocation = resolveCurrentOCliInvocation([
+  const invocation = resolveCurrentAurotroneCliInvocation([
     "gateway",
     "run",
     ...(options.port === undefined ? [] : ["--port", String(options.port)]),

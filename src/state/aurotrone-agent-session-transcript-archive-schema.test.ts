@@ -5,19 +5,19 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
 import { admitSqliteSchema } from "../infra/sqlite-schema-facts.js";
 import {
-  closeOAgentDatabasesForTest as closeDatabases,
-  openOAgentDatabase as openDatabase,
-} from "./o-agent-db.js";
+  closeAurotroneAgentDatabasesForTest as closeDatabases,
+  openAurotroneAgentDatabase as openDatabase,
+} from "./aurotrone-agent-db.js";
 import {
   ensureSessionTranscriptArchiveSchema as ensureArchives,
   ensureSessionTranscriptColdCleanupMarksSchema as ensureMarks,
   SESSION_TRANSCRIPT_ARCHIVES_TABLE,
   SESSION_TRANSCRIPT_COLD_CLEANUP_MARKS_TABLE,
-} from "./o-agent-session-transcript-archive-schema.js";
+} from "./aurotrone-agent-session-transcript-archive-schema.js";
 import {
-  assertOMigrationWitnessPreserved,
-  captureOMigrationWitness,
-} from "./o-migration-witness.js";
+  assertAurotroneMigrationWitnessPreserved,
+  captureAurotroneMigrationWitness,
+} from "./aurotrone-migration-witness.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const schemaEntry = (database: Parameters<typeof ensureArchives>[0], type: string, name: string) =>
@@ -28,7 +28,7 @@ const schemaEntry = (database: Parameters<typeof ensureArchives>[0], type: strin
 function withMissingArchiveTable(sql = "") {
   const options = {
     agentId: "main",
-    env: { AUROTRONE_STATE_DIR: tempDirs.make("o-session-archive-schema-") },
+    env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-session-archive-schema-") },
   };
   const { path: pathname } = openDatabase(options);
   closeDatabases();
@@ -95,12 +95,12 @@ it("repairs a missing index on first admission and local companion-table removal
 it("admits a same-version database without cleanup marks and creates them on first use", () => {
   const options = {
     agentId: "main",
-    env: { AUROTRONE_STATE_DIR: tempDirs.make("o-cold-cleanup-marks-schema-") },
+    env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-cold-cleanup-marks-schema-") },
   };
   const { path: pathname } = openDatabase(options);
   closeDatabases();
   const witness = (database: DatabaseSync) =>
-    captureOMigrationWitness(database, { role: "agent", agentId: "main" });
+    captureAurotroneMigrationWitness(database, { role: "agent", agentId: "main" });
   let before: ReturnType<typeof metadata>;
   let withoutMarks: ReturnType<typeof witness>;
   {
@@ -108,7 +108,7 @@ it("admits a same-version database without cleanup marks and creates them on fir
     database.exec(`DROP TABLE ${SESSION_TRANSCRIPT_COLD_CLEANUP_MARKS_TABLE}`);
     before = metadata(database);
     withoutMarks = witness(database);
-    expect(() => assertOMigrationWitnessPreserved(withoutMarks, withoutMarks)).not.toThrow();
+    expect(() => assertAurotroneMigrationWitnessPreserved(withoutMarks, withoutMarks)).not.toThrow();
   }
   const reopened = openDatabase(options).db;
   const marks = () => schemaEntry(reopened, "table", SESSION_TRANSCRIPT_COLD_CLEANUP_MARKS_TABLE);

@@ -1,7 +1,7 @@
 import { asNullableRecord } from "@aurotrone/normalization-core/record-coerce";
 import { GENERATED_BUNDLED_CHANNEL_CONFIG_METADATA } from "../../../config/bundled-channel-config-metadata.generated.js";
 import type { LegacyConfigMigrationSpec } from "../../../config/legacy.shared.js";
-import type { ConfigValidationIssue } from "../../../config/types.o.js";
+import type { ConfigValidationIssue } from "../../../config/types.aurotrone.js";
 import { parseToolsBySenderTypedKey } from "../../../config/types.tools.js";
 import { visitAgentConfigScopes } from "./legacy-config-record-shared.js";
 

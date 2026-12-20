@@ -9,13 +9,13 @@ import {
   setPluginInstallRecordMapEntry,
 } from "../config/plugin-install-record-map.js";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
-import * as stateDbReadOnly from "../state/o-state-db-readonly.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
+import * as stateDbReadOnly from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import {
   getCurrentPluginMetadataSnapshot,
   setGatewayPluginMetadataSnapshot,
@@ -57,11 +57,11 @@ import {
 const tempDirs: string[] = [];
 afterEach(async () => {
   clearPluginMetadataLifecycleCaches();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
   cleanupTrackedTempDirs(tempDirs);
 });
-const makeTempDir = () => makeTrackedTempDir("o-installed-plugin-index-store", tempDirs);
+const makeTempDir = () => makeTrackedTempDir("aurotrone-installed-plugin-index-store", tempDirs);
 const makeStore = () => indexStoreFixture(makeTempDir());
 
 function requirePersisted(index: InstalledPluginIndex | null): InstalledPluginIndex {
@@ -291,7 +291,7 @@ describe("installed plugin index persistence", () => {
     const stateDir = makeTempDir();
     const filePath = storePath({ stateDir });
     await writeIndex(createIndex(), { stateDir });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
 
     const sqlite = requireNodeSqlite();
     const mutate = new sqlite.DatabaseSync(filePath);
@@ -356,7 +356,7 @@ describe("installed plugin index persistence", () => {
         installRecords: JSON.parse('{"__proto__":{"source":"bogus"}}'),
       },
     });
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         db.prepare(
           "INSERT INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES ('plugins.installedIndex', ?, 123)",
@@ -375,7 +375,7 @@ describe("installed plugin index persistence", () => {
   it("preserves newer shared-state schema errors while reading the index", async () => {
     const stateDir = makeTempDir();
     await writeIndex(createIndex(), { stateDir });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const databasePath = storePath({ stateDir });
     fs.renameSync(databasePath, `${databasePath}.template`);
     fs.copyFileSync(`${databasePath}.template`, databasePath, fs.constants.COPYFILE_EXCL);
@@ -446,7 +446,7 @@ describe("installed plugin index install-record persistence", () => {
         expect(readIndexSync({ stateDir })).toBeNull();
         const records = { demo: { source: "npm" as const, spec: "demo@1.0.0" } };
         await writeIndex(createIndex({ installRecords: records, plugins: [] }), { stateDir });
-        runOStateWriteTransaction(
+        runAurotroneStateWriteTransaction(
           ({ db }) => {
             db.prepare(
               `UPDATE config_machine_state
@@ -546,7 +546,7 @@ describe("installed plugin index read state", () => {
   it("preserves the original read error through both full-index readers", async () => {
     const stateDir = makeTempDir();
     const error = readError();
-    const readSpy = vi.spyOn(stateDbReadOnly, "withExistingOStateDatabaseReadOnly");
+    const readSpy = vi.spyOn(stateDbReadOnly, "withExistingAurotroneStateDatabaseReadOnly");
     const asyncReadSpy = vi.spyOn(metadataWorker, "readPluginMetadataStateRow");
     for (const { read, fail } of [
       { read: readIndexSync, fail: readSpy },
@@ -587,10 +587,10 @@ describe("installed plugin index read state", () => {
     const valueJson = rowJson(createIndex({ installRecords, plugins: [] }));
     insertPersistedIndexRow(stateDir, valueJson);
     const filePath = storePath({ stateDir });
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     const error = readError();
     const readSpy = vi
-      .spyOn(stateDbReadOnly, "withExistingOStateDatabaseReadOnly")
+      .spyOn(stateDbReadOnly, "withExistingAurotroneStateDatabaseReadOnly")
       .mockImplementationOnce(() => {
         throw error;
       });

@@ -1,13 +1,13 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { resolveAgentAvatar } from "../../agents/identity-avatar.js";
 import { resolveAgentIdentity } from "../../agents/identity.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { OutboundIdentity } from "./identity-types.js";
 
 export type { OutboundIdentity } from "./identity-types.js";
 
 export function resolveAgentOutboundIdentity(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
 ): OutboundIdentity | undefined {
   const identity = resolveAgentIdentity(cfg, agentId);

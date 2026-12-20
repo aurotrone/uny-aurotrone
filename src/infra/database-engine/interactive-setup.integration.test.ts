@@ -21,7 +21,7 @@ import {
   inspectPostgresCliStore,
 } from "./cli-storage.test-support.js";
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const roots = useAutoCleanupTempDirTracker(afterAll);
 const nodeExecutable = resolveTestNodeExecPath();
@@ -190,12 +190,12 @@ for (const engine of ["sqlite", "postgres"] as const) {
               const relative = path.relative(stateDir, database);
               if (engine === "postgres") {
                 const schema = inspectPostgresCliStore(database, stateDir, entry);
-                if (relative === path.join("state", "o.sqlite")) {
+                if (relative === path.join("state", "aurotrone.sqlite")) {
                   stateSchema = schema;
                 }
               } else if (
                 entry !== "crestodian" &&
-                relative === path.join("state", "o.sqlite")
+                relative === path.join("state", "aurotrone.sqlite")
               ) {
                 using local = openNodeSqliteDatabase(database, { readOnly: true });
                 onboardingState = local

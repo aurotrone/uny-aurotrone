@@ -8,10 +8,10 @@ import {
   createPluginRegistryFixture,
   registerVirtualTestPlugin,
 } from "../plugin-sdk/plugin-test-contracts.js";
-import type { OPluginDefinition } from "../plugins/types.js";
+import type { AurotronePluginDefinition } from "../plugins/types.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { loadBundledPluginFacade } from "../test-utils/bundled-plugin-public-surface.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createGatewayMethodRegistry } from "./methods/registry.js";
 import { controlUiHandlers } from "./server-methods/control-ui.js";
 import { createContext } from "./server-plugin-in-process-dispatch.test-support.js";
@@ -23,12 +23,12 @@ import {
 import { resetTestPluginRegistry, setTestPluginRegistry } from "./test-helpers.plugin-registry.js";
 
 const { default: github } = await loadBundledPluginFacade<{
-  default: OPluginDefinition;
+  default: AurotronePluginDefinition;
 }>({ pluginId: "github", artifactBasename: "index.ts" });
 
-let state: Awaited<ReturnType<typeof createOTestState>> | undefined;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>> | undefined;
 beforeEach(async () => {
-  state = await createOTestState({ scenario: "minimal" });
+  state = await createAurotroneTestState({ scenario: "minimal" });
 });
 afterEach(async () => {
   resetTestPluginRegistry();

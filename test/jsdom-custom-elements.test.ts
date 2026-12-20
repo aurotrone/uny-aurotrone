@@ -14,7 +14,7 @@ it("reports a rejected registration without hiding the native failure", () => {
   const registry = window.customElements;
   trackCustomElementRegistry(registry);
   const report = vi.spyOn(console, "error").mockImplementation(() => {});
-  const tag = "o-duplicate-registration-probe";
+  const tag = "aurotrone-duplicate-registration-probe";
   try {
     registry.define(tag, class extends window.HTMLElement {});
     expect(report).not.toHaveBeenCalled();
@@ -36,7 +36,7 @@ it.each(["direct", "spy", "forwarding-spy"] as const)(
   (wrapper) => {
     const tracking = trackCustomElementRegistry(customElements);
     assert(tracking, "expected a jsdom registry");
-    const tag = `o-repo-owned-probe-${wrapper}`;
+    const tag = `aurotrone-repo-owned-probe-${wrapper}`;
     const dependencyTag = `dependency-probe-${crypto.randomUUID()}`;
     const define = customElements.define.bind(customElements);
     const registration = wrapper === "direct" ? undefined : vi.spyOn(customElements, "define");

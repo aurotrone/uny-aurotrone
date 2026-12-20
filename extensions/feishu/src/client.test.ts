@@ -1,12 +1,12 @@
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { FEISHU_HTTP_TIMEOUT_MS } from "./client-timeout.js";
 import { FeishuConfigSchema } from "./config-schema.js";
 import type { ResolvedFeishuAccount } from "./types.js";
 
 const effectGate = vi.hoisted(() => ({ prepare: undefined as (() => Promise<void>) | undefined }));
-vi.mock("o/plugin-sdk/fetch-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/fetch-runtime")>();
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/fetch-runtime")>();
   return {
     ...actual,
     captureEffectAuthority: () => {
@@ -98,8 +98,8 @@ beforeAll(() => {
     EventDispatcher: vi.fn(),
     defaultHttpInstance: mockBaseHttpInstance,
   }));
-  vi.doMock("o/plugin-sdk/extension-shared", async (importOriginal) => ({
-    ...(await importOriginal<typeof import("o/plugin-sdk/extension-shared")>()),
+  vi.doMock("aurotrone/plugin-sdk/extension-shared", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("aurotrone/plugin-sdk/extension-shared")>()),
     resolveAmbientNodeProxyAgent: resolveProxyAgent,
   }));
 });
@@ -118,7 +118,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 afterAll(() => {
   vi.doUnmock("@larksuiteoapi/node-sdk");
-  vi.doUnmock("o/plugin-sdk/extension-shared");
+  vi.doUnmock("aurotrone/plugin-sdk/extension-shared");
   vi.resetModules();
 });
 

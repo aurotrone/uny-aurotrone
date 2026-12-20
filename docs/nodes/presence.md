@@ -63,7 +63,7 @@ Activity is coalesced, so the display can take about 15 seconds to update.
 
 ## How activity becomes presence
 
-The macOS app records input received by O. With system-wide detection
+The macOS app records input received by Aurotrone. With system-wide detection
 and Accessibility, it also samples the system idle clock every two seconds.
 It reports new activity at most every 15 seconds, with a keepalive every three
 minutes while idle. The node sends an `idleSeconds` value; the Gateway derives
@@ -72,7 +72,7 @@ minutes while idle. The node sends an `idleSeconds` value; the Gateway derives
 
 Disabling **System-wide presence detection** or losing Accessibility clears the
 system-wide sample; app-local activity still counts. Without an app-local
-sample, that Mac stays unselected until you interact with O.
+sample, that Mac stays unselected until you interact with Aurotrone.
 Disconnecting or replacing the node session clears its activity.
 
 ## Privacy and model context
@@ -123,7 +123,7 @@ freshest activity.
 
 | Symptom                                   | Check                                                                                                                                                                                                                       |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| No row is marked `active`                 | Confirm a native macOS node is connected, then click or type in O. For activity outside Aurotrone, enable system-wide detection and check `permissions.accessibility: true` in `aurotrone nodes describe --node <id>`. |
+| No row is marked `active`                 | Confirm a native macOS node is connected, then click or type in Aurotrone. For activity outside Aurotrone, enable system-wide detection and check `permissions.accessibility: true` in `aurotrone nodes describe --node <id>`. |
 | The wrong Mac remains active              | Interact with Aurotrone on the Mac you want to use, wait for the coalescing window, then rerun `aurotrone nodes status`. With system-wide detection enabled, physical input in other apps also counts.                        |
 | Last-input data disappears                | Check whether the Mac disconnected or its node session was replaced. Disabling system-wide detection or revoking Accessibility clears the system-wide sample; app-local activity can still select the Mac.                  |
 | The alert appears on several Macs         | Primary delivery was unavailable or failed, so the delayed fallback ran. Verify that the active Mac is connected, allows notifications, and exposes `system.notify`.                                                        |

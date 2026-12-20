@@ -2,11 +2,11 @@ import fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { buildRandomTempFilePath, withTempDownloadPath } from "./temp-path.js";
 
 function expectPathInsideTmpRoot(resultPath: string) {
-  const tmpRoot = fsSync.realpathSync(resolvePreferredOTmpDir());
+  const tmpRoot = fsSync.realpathSync(resolvePreferredAurotroneTmpDir());
   let resolved = path.resolve(resultPath);
   try {
     resolved = path.join(fsSync.realpathSync(path.dirname(resultPath)), path.basename(resultPath));
@@ -69,7 +69,7 @@ it.each([
   if (expectedBasename) {
     expect(path.basename(capturedPath)).toBe(expectedBasename);
   } else {
-    expect(capturedPath).toContain(path.join(resolvePreferredOTmpDir(), "line-media-"));
+    expect(capturedPath).toContain(path.join(resolvePreferredAurotroneTmpDir(), "line-media-"));
   }
   await expect(fs.stat(path.dirname(capturedPath))).rejects.toMatchObject({ code: "ENOENT" });
 });

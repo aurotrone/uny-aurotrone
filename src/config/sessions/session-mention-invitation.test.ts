@@ -4,8 +4,8 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { expect, it, vi } from "vitest";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
   loadSessionEntry,
@@ -29,7 +29,7 @@ function fixture() {
     content: `@${profileId} please review`,
     timestamp: 1,
     idempotencyKey: `mention:${profileId}`,
-    __o: { humanMentions: [{ profileId, start: 0, end: profileId.length + 1 }] },
+    __aurotrone: { humanMentions: [{ profileId, start: 0, end: profileId.length + 1 }] },
   });
   const invitation = (profileId: string): SessionMentionInvitation => ({
     addedBy: "alice",
@@ -48,7 +48,7 @@ function fixture() {
 it.each([false, true])(
   "commits a tag and its invitation together before any Inbox work, without regranting on reopen (first: %s)",
   async (first) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const f = fixture();
       if (!first) {
         replaceSessionEntrySync(f.scope, f.entry);
@@ -75,7 +75,7 @@ it.each([false, true])(
         timestamp: 1,
       });
       await removeSessionMember(f.scope, "bob", undefined, f.scope.sessionId);
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
       prepare.mockImplementation(() => {
         throw new Error("Old recipient is no longer eligible");
       });
@@ -93,7 +93,7 @@ it.each([false, true])(
 it.each([false, true])(
   "rolls back the tag, grant and watermark when commit authority changes (first: %s)",
   async (first) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const f = fixture();
       if (!first) {
         replaceSessionEntrySync(f.scope, f.entry);
@@ -144,7 +144,7 @@ it.each([false, true])(
 );
 
 it("keeps each first-session message's own watermark when invitations are deferred until session creation", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const f = fixture();
     const recipients = ["bob", "carol"];
     const committed = await persistSessionTranscriptTurn(f.scope, {
@@ -169,7 +169,7 @@ it("keeps each first-session message's own watermark when invitations are deferr
 });
 
 it("persists prepared mention access without changing an existing member's grant", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const f = fixture();
     replaceSessionEntrySync(f.scope, f.entry);
     for (const [index, access] of (["read", "send"] as const).entries()) {
@@ -195,13 +195,13 @@ it("persists prepared mention access without changing an existing member's grant
         expect.objectContaining({ identityId: "bob", addedBy: "alice", access: "read" }),
       ]);
     }
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     expect((await f.members())[0]?.access).toBe("read");
   });
 });
 
 it("does not grant access when a message hook removes the selected token", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const f = fixture();
     replaceSessionEntrySync(f.scope, f.entry);
     const committed = await persistSessionTranscriptTurn(f.scope, {
@@ -232,7 +232,7 @@ it("does not grant access when a message hook removes the selected token", async
 it.each(["commit", "rollback"] as const)(
   "releases invitation callbacks and closes admissions after %s",
   async (outcome) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const f = fixture();
       replaceSessionEntrySync(f.scope, f.entry);
       const create = admission.createSqliteWorkerOperationAdmission;

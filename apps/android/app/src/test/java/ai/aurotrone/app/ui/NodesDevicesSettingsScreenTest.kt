@@ -1,6 +1,6 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.GatewayPendingDeviceSummary
+import ai.aurotrone.app.GatewayPendingDeviceSummary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -39,7 +39,7 @@ class NodesDevicesSettingsScreenTest {
           displayName = "Pixel",
           platform = "android",
           deviceFamily = "phone",
-          clientId = "o-android",
+          clientId = "aurotrone-android",
           clientMode = "ui",
           browserOrigin = "https://gateway.example",
           remoteIp = "192.0.2.10",
@@ -54,7 +54,7 @@ class NodesDevicesSettingsScreenTest {
     assertEquals("device-1", lines["Device ID"])
     assertEquals("public-key-1", lines["Public key"])
     assertEquals("android · phone", lines["Platform"])
-    assertEquals("o-android · ui", lines["Client"])
+    assertEquals("aurotrone-android · ui", lines["Client"])
     assertEquals("https://gateway.example", lines["Origin"])
     assertEquals("192.0.2.10", lines["Remote IP"])
     assertEquals("operator", lines["Roles"])

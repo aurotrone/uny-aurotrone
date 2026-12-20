@@ -207,7 +207,7 @@ describe("gateway config methods", () => {
   installConfigWriteGatewayHooks({ watchConfigFiles: false });
 
   it.each(["unrelated-include", "include-only"] as const)(
-    "o.changes.list preserves an approved %s operation without a duplicate write",
+    "aurotrone.changes.list preserves an approved %s operation without a duplicate write",
     async (layout) => {
       const { executeSystemAgentOperation } = await import("../system-agent/operations.js");
       const { readConfigFileSnapshot } = await import("../config/config.js");
@@ -247,7 +247,7 @@ describe("gateway config methods", () => {
       });
       const history = await rpcReq<{
         entries: Array<{ kind: string; source: string; summary: string; changedPaths?: string[] }>;
-      }>(requireClient(), "o.changes.list", { limit: 100 });
+      }>(requireClient(), "aurotrone.changes.list", { limit: 100 });
       expect(history.ok).toBe(true);
       const operations = history.payload?.entries.filter((entry) => entry.kind === "operation");
       expect.soft(operations).toEqual([
@@ -1106,7 +1106,7 @@ describe("gateway config methods", () => {
 
   it("acknowledges sandbox config only after the runtime snapshot applies it", async () => {
     const original = await getCurrentConfigObject();
-    const image = `o-settlement-${randomUUID()}:test`;
+    const image = `aurotrone-settlement-${randomUUID()}:test`;
 
     try {
       const res = await rpcReq<{ ok?: boolean }>(requireClient(), "config.patch", {

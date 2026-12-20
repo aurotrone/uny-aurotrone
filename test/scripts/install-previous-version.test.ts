@@ -10,7 +10,7 @@ function runInstallerVersionSelection(
   runner: string,
   options: { target?: string; versions?: string[]; previous?: string; skipPrevious?: boolean },
 ) {
-  const root = tempDirs.make("o-install-previous-");
+  const root = tempDirs.make("aurotrone-install-previous-");
   const binDir = path.join(root, "bin");
   const callsFile = path.join(root, "calls.jsonl");
   mkdirSync(binDir);
@@ -67,7 +67,7 @@ describe.each(["e2e", "smoke"])("%s installer upgrade baseline", (runner) => {
       versions: [previous, target, "2026.8.1"],
     });
     expect(result.status, result.stderr).toBe(fixtureStop);
-    expect(result.calls).toContainEqual(["install", "-g", `o@${previous}`]);
+    expect(result.calls).toContainEqual(["install", "-g", `aurotrone@${previous}`]);
   });
   it("rejects a missing predecessor before installing", () => {
     const result = runInstallerVersionSelection(runner, { versions: ["2026.7.1"] });
@@ -76,13 +76,13 @@ describe.each(["e2e", "smoke"])("%s installer upgrade baseline", (runner) => {
     expect(result.calls.every(([command]) => command === "view")).toBe(true);
   });
   it.each([
-    ["explicit baseline", { previous: "2026.6.1" }, ["install", "-g", "o@2026.6.1"]],
+    ["explicit baseline", { previous: "2026.6.1" }, ["install", "-g", "aurotrone@2026.6.1"]],
     ["skips preinstallation for a fresh install", { skipPrevious: true }, ["installer"]],
   ] as const)("uses %s without querying the version history", (_name, options, expected) => {
     const result = runInstallerVersionSelection(runner, options);
     expect(result.status, result.stderr).toBe(fixtureStop);
     expect(result.calls).toEqual([
-      ["view", runner === "e2e" ? "o@2026.7.1" : "aurotrone", "version"],
+      ["view", runner === "e2e" ? "aurotrone@2026.7.1" : "aurotrone", "version"],
       expected,
     ]);
   });

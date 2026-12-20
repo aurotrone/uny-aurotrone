@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { uniqueValues } from "o/plugin-sdk/string-coerce-runtime";
-import { racePromiseWithAbortSignal, withTimeout } from "o/plugin-sdk/time-runtime";
+import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { uniqueValues } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { racePromiseWithAbortSignal, withTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import type { CDPSession, ElementHandle, Frame, Page } from "playwright-core";
 import { readCdpDocumentIdentities, type CdpDocumentIdentities } from "./cdp-page-session.js";
 
 type MarkBackendDomRef = { ref: string; backendDOMNodeId: number };
 
-export const BROWSER_REF_MARKER_ATTRIBUTE = "data-o-browser-ref";
+export const BROWSER_REF_MARKER_ATTRIBUTE = "data-aurotrone-browser-ref";
 
 export async function withPageScopedCdpClient<T>(opts: {
   page: Page;
@@ -69,7 +69,7 @@ export async function withCdpSnapshotRoot<T>(opts: {
   send: CDPSession["send"];
   run: (backendNodeId: number) => Promise<T>;
 }): Promise<T> {
-  const attribute = `data-o-capture-${randomUUID()}`;
+  const attribute = `data-aurotrone-capture-${randomUUID()}`;
   let searchId: string | undefined;
   try {
     await opts.root.evaluate((element, name) => element.setAttribute(name, ""), attribute);

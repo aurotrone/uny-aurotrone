@@ -1,6 +1,6 @@
 import type { CyberAccessProgram } from "../../packages/gateway-protocol/src/schema/sessions-row.js";
 
-export const ACCESS_PROGRAM_FALLBACK_CUSTOM_TYPE = "o.access-program-fallback";
+export const ACCESS_PROGRAM_FALLBACK_CUSTOM_TYPE = "aurotrone.access-program-fallback";
 
 export type AccessProgramFallback = {
   previous: CyberAccessProgram;

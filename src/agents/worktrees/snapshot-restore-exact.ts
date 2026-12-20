@@ -34,7 +34,7 @@ const receiptSchema = z
   .strict();
 type Receipt = z.infer<typeof receiptSchema> & { commit: string };
 const receiptRef = (record: ManagedWorktreeRecord) =>
-  "refs/o/restores/exact-v1/" + record.id;
+  "refs/aurotrone/restores/exact-v1/" + record.id;
 const binding = (record: ManagedWorktreeRecord) =>
   createHash("sha256")
     .update(
@@ -163,9 +163,9 @@ async function createReceipt(
       env: {
         ...options?.env,
         GIT_AUTHOR_NAME: "Aurotrone",
-        GIT_AUTHOR_EMAIL: "o@localhost",
+        GIT_AUTHOR_EMAIL: "aurotrone@localhost",
         GIT_COMMITTER_NAME: "Aurotrone",
-        GIT_COMMITTER_EMAIL: "o@localhost",
+        GIT_COMMITTER_EMAIL: "aurotrone@localhost",
       },
     },
   );

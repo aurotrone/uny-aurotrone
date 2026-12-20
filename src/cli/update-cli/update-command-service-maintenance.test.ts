@@ -17,7 +17,7 @@ import {
 import { readGatewayServiceState, type GatewayService } from "../../daemon/service.js";
 import { collectNestedErrorCandidates } from "../../infra/error-graph-internal.js";
 import { readGatewayOwnerLease } from "../../infra/gateway-owner-lease.js";
-import * as AurotroneTmp from "../../infra/tmp-o-dir.js";
+import * as openAuroTmp from "../../infra/tmp-aurotrone-dir.js";
 import { stopSupervisedPredecessorGateway } from "../../infra/update-candidate-predecessor-stop.js";
 import { createDoctorServiceInspectionBudget } from "../../infra/update-doctor-deadline.js";
 import { createManagedHandoffLeaseStore } from "../../infra/update-managed-service-handoff-lease.js";
@@ -64,7 +64,7 @@ it("preserves the shared service inspection deadline phase in recovery guidance"
       readCommand: async () => {
         now = 101;
         return {
-          programArguments: [process.execPath, "o.mjs", "gateway"],
+          programArguments: [process.execPath, "aurotrone.mjs", "gateway"],
           environment: { HOME: home },
         };
       },
@@ -88,8 +88,8 @@ it("reports observed service facts without inferring a manual launch when inspec
         installed: true,
         running: false,
         command: {
-          programArguments: [process.execPath, "o.mjs", "gateway"],
-          sourcePath: path.join(home, ".config/systemd/user/o-gateway.service"),
+          programArguments: [process.execPath, "aurotrone.mjs", "gateway"],
+          sourcePath: path.join(home, ".config/systemd/user/aurotrone-gateway.service"),
         },
         loadState: { status: "unknown", detail: "manager timeout" },
         inspectionReason: "systemd-inspection-deadline-exceeded",
@@ -340,7 +340,7 @@ it("names a Git release launcher service as unconfirmed, not as another installa
   withServiceHome(async (home) => {
     mockProcessPlatform("linux");
     const prefix = path.join(home, ".aurotrone", "git-install");
-    const launcher = path.join(prefix, "o-launcher.mjs");
+    const launcher = path.join(prefix, "aurotrone-launcher.mjs");
     const release = path.join(prefix, "releases", "r1", "aurotrone");
     await fs.mkdir(path.join(release, "dist"), { recursive: true });
     await fs.writeFile(path.join(release, "package.json"), '{"name":"aurotrone"}');
@@ -439,7 +439,7 @@ it.each(["systemd-user-bus-unavailable", "native-exception", undefined] as const
         `Failing check managed-service-runtime (${reason ?? "service-ownership-unverified"})`,
         `Update install root: ${process.cwd()}`,
         `Gateway install root: ${process.cwd()}`,
-        `Update binary: ${path.join(process.cwd(), "o.mjs")}`,
+        `Update binary: ${path.join(process.cwd(), "aurotrone.mjs")}`,
         "Required: admitted service ownership owned; manager UID 2001; detected: unavailable; runtime unknown; manager UID unavailable",
         "aurotrone gateway status --deep",
       ]) {
@@ -650,7 +650,7 @@ it.each(["before stop", "after stop"] as const)(
   "refuses a rebound live executor %s without a new native effect",
   (when) =>
     withServiceHome(async (home) => {
-      vi.spyOn(AurotroneTmp, "resolvePreferredOTmpDir").mockReturnValue(
+      vi.spyOn(openAuroTmp, "resolvePreferredAurotroneTmpDir").mockReturnValue(
         path.join(home, "private-tmp"),
       );
       const root = process.cwd();

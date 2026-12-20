@@ -3,8 +3,8 @@ import {
   listResolvedDirectoryUserEntriesFromAllowFrom,
   type ChannelDirectoryEntry,
   type DirectoryConfigParams,
-} from "o/plugin-sdk/directory-config-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/directory-config-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveMergedWhatsAppAccountConfig } from "./account-config.js";
 import type { WhatsAppAccountConfig } from "./account-types.js";
 import { resolveWhatsAppAuthDir } from "./accounts.js";

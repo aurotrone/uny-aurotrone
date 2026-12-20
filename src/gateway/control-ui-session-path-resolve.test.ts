@@ -7,7 +7,7 @@ import {
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveControlUiSessionPath } from "./control-ui-session-path-resolve.js";
 import type { GatewayClient } from "./server-methods/types.js";
 import type { SessionRowProjection } from "./session-row-projection.js";
@@ -19,7 +19,7 @@ const patch = (key: string, changes: Partial<InternalSessionEntry>) =>
   patchSessionEntryCore(scope(key), () => changes);
 const put = (key: string, sessionId: string, fields: Partial<InternalSessionEntry>) =>
   upsertSessionEntryCore(scope(key), { sessionId, updatedAt: 1, ...fields });
-const config = (): OConfig => ({ agents: { entries: { main: {} } } });
+const config = (): AurotroneConfig => ({ agents: { entries: { main: {} } } });
 function resolver(projection: SessionRowProjection, publicOnly = false) {
   return (ref: string, client: GatewayClient | null = null, isCurrent?: () => boolean) => {
     const target = parseControlUiSessionPath(`/chat/main/${ref}`);
@@ -90,7 +90,7 @@ it("resolves only current public instances before choosing a URL candidate", asy
 it("applies current profile access to literal, short, and named session paths", async () => {
   await withSessionRowProjectionState(
     async (create) => {
-      const cfg: OConfig = { ...config(), ...rolePolicyConfig() };
+      const cfg: AurotroneConfig = { ...config(), ...rolePolicyConfig() };
       setRuntimeConfigSnapshot(cfg);
       const owner = roleClient("none", "path-owner");
       const viewer = roleClient("view", "path-viewer");
@@ -137,7 +137,7 @@ it("applies current profile access to literal, short, and named session paths", 
 it("opens the main route before its first message without telling absent from hidden", async () => {
   await withSessionRowProjectionState(
     async (create) => {
-      const cfg: OConfig = { ...config(), ...rolePolicyConfig() };
+      const cfg: AurotroneConfig = { ...config(), ...rolePolicyConfig() };
       setRuntimeConfigSnapshot(cfg);
       const owner = roleClient("none", "main-owner");
       const viewer = roleClient("view", "main-viewer");
@@ -194,7 +194,7 @@ it("opens the main route before its first message without telling absent from hi
 it("refuses allowed readers retryably, never as denied, when cold membership outlasts the cap", async () => {
   await withSessionRowProjectionState(
     async (create) => {
-      const cfg: OConfig = { ...config(), ...rolePolicyConfig() };
+      const cfg: AurotroneConfig = { ...config(), ...rolePolicyConfig() };
       setRuntimeConfigSnapshot(cfg);
       const owner = roleClient("none", "cold-owner");
       const viewer = roleClient("view", "cold-viewer");

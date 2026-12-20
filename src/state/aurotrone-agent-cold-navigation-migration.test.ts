@@ -10,14 +10,14 @@ import {
   normalizeSqlWhitespace,
   quoteSqliteIdentifier,
 } from "../infra/sqlite-schema-sql.js";
-import { AGENT_COLD_NAVIGATION_SCHEMA_VERSION as target } from "./o-agent-db-contract.js";
-import { agentDatabaseIntegrityBeforeMutationSteps } from "./o-agent-db-schema-admission.js";
+import { AGENT_COLD_NAVIGATION_SCHEMA_VERSION as target } from "./aurotrone-agent-db-contract.js";
+import { agentDatabaseIntegrityBeforeMutationSteps } from "./aurotrone-agent-db-schema-admission.js";
 import {
-  assertOAgentSchemaContains,
-  getOAgentMigrationSchema,
-} from "./o-agent-db-schema-helpers.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
-import { assertOMigrationWitnessPreserved } from "./o-migration-witness.js";
+  assertAurotroneAgentSchemaContains,
+  getAurotroneAgentMigrationSchema,
+} from "./aurotrone-agent-db-schema-helpers.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
+import { assertAurotroneMigrationWitnessPreserved } from "./aurotrone-migration-witness.js";
 import {
   resolveSchemaMigrationBackupTables,
   resolveSchemaMigrationIntegrityCheck,
@@ -114,7 +114,7 @@ it.each(["commit", "rollback"])(
       expect(physical().pages).toBeLessThanOrEqual(before.pages + 2);
       expect(created).toEqual([]);
       expectVersion(database, outcome === "commit" ? target : predecessor);
-      expect(assertOMigrationWitnessPreserved(witness, agentWitness(database))).toEqual({
+      expect(assertAurotroneMigrationWitnessPreserved(witness, agentWitness(database))).toEqual({
         warnings: [],
       });
       expect(
@@ -185,10 +185,10 @@ it("converges with the original rebuild catalog and schema-39 admission", async 
     expect(captureSqliteSchemaFacts(database)).toMatchObject(expected);
     for (const db of [rebuilt, database]) {
       expect(() =>
-        assertOAgentSchemaContains(
+        assertAurotroneAgentSchemaContains(
           db,
           "convergence.sqlite",
-          getOAgentMigrationSchema(target),
+          getAurotroneAgentMigrationSchema(target),
         ),
       ).not.toThrow();
     }

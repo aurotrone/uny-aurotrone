@@ -1,4 +1,4 @@
-import { withFetchPreconnect } from "o/plugin-sdk/test-env";
+import { withFetchPreconnect } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   fetchDiscordApplicationId,

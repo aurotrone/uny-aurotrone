@@ -3,7 +3,7 @@ import path from "node:path";
 import { collectPackageRootModules } from "../../scripts/lib/package-root-modules.mts";
 
 export const launcherFixtureModules = collectPackageRootModules([
-  "o.mjs",
+  "aurotrone.mjs",
   "runtime-process-bootstrap.generated.mjs",
 ]);
 

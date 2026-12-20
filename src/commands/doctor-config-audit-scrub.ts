@@ -34,7 +34,7 @@ export function configAuditScrubToHealthFinding(
     checkId: CONFIG_AUDIT_SCRUB_CHECK_ID,
     severity: "warning",
     category: "fix-now",
-    docsUrl: "https://docs.o.ai/gateway/audit",
+    docsUrl: "https://docs.aurotrone.ai/gateway/audit",
     message: `${formatEntryCount(result.rewritten)} in config-audit.jsonl still contain pre-redactor argv values.`,
     path: result.auditPath,
     fixHint:

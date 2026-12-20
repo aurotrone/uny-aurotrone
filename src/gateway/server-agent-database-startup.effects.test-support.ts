@@ -22,7 +22,7 @@ import { completeSimple } from "../llm/stream.js";
 import { createAssistantMessageEventStream } from "../llm/utils/event-stream.js";
 import * as pdfExtract from "../media/pdf-extract.js";
 import * as webMedia from "../media/web-media.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
 
 export async function prepareHandoffEffectProbe(agentIds: string[], env: NodeJS.ProcessEnv) {
   const root = resolveStateDir(env);
@@ -30,7 +30,7 @@ export async function prepareHandoffEffectProbe(agentIds: string[], env: NodeJS.
   const trace = path.join(root, "handoff-effects-sql");
   const preload = path.join(root, "handoff-effects.cjs");
   const targets = Object.fromEntries(
-    agentIds.map((agentId) => [resolveOAgentSqlitePath({ agentId, env }), agentId]),
+    agentIds.map((agentId) => [resolveAurotroneAgentSqlitePath({ agentId, env }), agentId]),
   );
   fs.mkdirSync(root, { recursive: true });
   fs.writeFileSync(trace, "");
@@ -75,7 +75,7 @@ DatabaseSync.prototype.prepare = function(sql) {
   const target = (agentId: string) => ({
     agentId,
     env,
-    storePath: resolveOAgentSqlitePath({ agentId, env }),
+    storePath: resolveAurotroneAgentSqlitePath({ agentId, env }),
     sessionId: `handoff-${agentId}`,
     sessionKey: `agent:${agentId}:handoff`,
   });

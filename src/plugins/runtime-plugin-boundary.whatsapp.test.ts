@@ -1,5 +1,5 @@
 import path from "node:path";
-import { bundledDistPluginFile } from "o/plugin-sdk/test-fixtures";
+import { bundledDistPluginFile } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it } from "vitest";
 import { stageBundledPluginRuntime } from "../../scripts/stage-bundled-plugin-runtime.mts";
 import { loadFacadeModuleAtLocationSync } from "../plugin-sdk/facade-loader.js";
@@ -23,14 +23,14 @@ function writeRuntimeFixture(prefix: string, files: Record<string, string>) {
 }
 
 function createBundledWhatsAppRuntimeFixture() {
-  const rootDir = writeRuntimeFixture("o-whatsapp-boundary", {
+  const rootDir = writeRuntimeFixture("aurotrone-whatsapp-boundary", {
     "package.json": JSON.stringify({
       name: "aurotrone",
       type: "module",
-      bin: { aurotrone: "o.mjs" },
+      bin: { aurotrone: "aurotrone.mjs" },
       exports: { "./plugin-sdk/core": { default: "./dist/plugin-sdk/core.js" } },
     }),
-    "o.mjs": "export {};\n",
+    "aurotrone.mjs": "export {};\n",
     "dist/plugin-sdk/core.js": "export {};\n",
     [bundledDistPluginFile("whatsapp", "index.js")]: "export default {};\n",
     [bundledDistPluginFile("whatsapp", "light-runtime-api.js")]:
@@ -38,7 +38,7 @@ function createBundledWhatsAppRuntimeFixture() {
     [bundledDistPluginFile("whatsapp", "runtime-api.js")]:
       'export { registerControllerForTest } from "../../connection-controller-registry.js";\n',
     "dist/connection-controller-registry.js": [
-      'const key = Symbol.for("o.whatsapp.connectionControllerRegistry");',
+      'const key = Symbol.for("aurotrone.whatsapp.connectionControllerRegistry");',
       "const state = globalThis[key] ??= { controllers: new Map() };",
       "export function getRegisteredWhatsAppConnectionController(accountId) {",
       "  return state.controllers.get(accountId) ?? null;",
@@ -67,8 +67,8 @@ function createBundledWhatsAppRuntimeFixture() {
 }
 
 function createExternalTypeScriptRuntimePackageFixture() {
-  const rootDir = writeRuntimeFixture("o-external-boundary-ts", {
-    "package.json": JSON.stringify({ name: "o-external-ts-runtime", type: "module" }),
+  const rootDir = writeRuntimeFixture("aurotrone-external-boundary-ts", {
+    "package.json": JSON.stringify({ name: "aurotrone-external-ts-runtime", type: "module" }),
     "runtime-api.ts": [
       'import { marker } from "./runtime-helper.js";',
       "export const ok = true;",

@@ -23,9 +23,9 @@ vi.mock("../../plugins/bundled-dir.js", () => ({
   resolveSourceCheckoutDependencyDiagnostic: () => null,
 }));
 
-vi.mock("../../infra/o-root.js", () => ({
-  resolveOPackageRootSync: () => packageRootMock.value,
-  resolveOPackageRoot: async () => packageRootMock.value,
+vi.mock("../../infra/aurotrone-root.js", () => ({
+  resolveAurotronePackageRootSync: () => packageRootMock.value,
+  resolveAurotronePackageRoot: async () => packageRootMock.value,
 }));
 
 import { clearPluginMetadataLifecycleCaches } from "../../plugins/plugin-metadata-lifecycle.js";

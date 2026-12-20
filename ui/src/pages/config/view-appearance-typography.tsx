@@ -80,7 +80,7 @@ export function TextSection(
                 title={title()}
                 stackedOnNarrow={true}
                 control={
-                  <o-select-picker
+                  <aurotrone-select-picker
                     class="settings-select picker-select"
                     style={{ width: "100%", "min-width": "min(138px,100%)" }}
                     prop:params={{

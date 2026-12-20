@@ -1,6 +1,6 @@
 import Foundation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 
 extension LocalFixtureChatStore {
     func finishExternalRunTool() {
@@ -29,7 +29,7 @@ extension LocalFixtureChatStore {
             payload: AnyCodable([
                 "runId": runId, "seq": seq, "stream": stream, "ts": Int(timestamp), "data": data,
             ]))
-        guard let event = OChatGatewayPayloadCodec.event(from: frame) else {
+        guard let event = AurotroneChatGatewayPayloadCodec.event(from: frame) else {
             preconditionFailure("Invalid duplicate reply fixture event")
         }
         if Self.reconnectsToolFixture, case let .agent(agent) = event {
@@ -42,8 +42,8 @@ extension LocalFixtureChatStore {
         if !snapshotOnly { self.publish(event) }
     }
 
-    static func toolRunSeed() -> [OChatMessage] {
-        [OChatMessage(
+    static func toolRunSeed() -> [AurotroneChatMessage] {
+        [AurotroneChatMessage(
             role: "user",
             content: [.init(type: "text", text: "Check the sample project.")],
             timestamp: Date().timeIntervalSince1970 * 1000,
@@ -53,14 +53,14 @@ extension LocalFixtureChatStore {
 
     static let toolRunID = "fixture-tool-slot"
     static var playsToolRunFixture: Bool {
-        ProcessInfo.processInfo.arguments.contains("--o-tool-run-fixture")
+        ProcessInfo.processInfo.arguments.contains("--aurotrone-tool-run-fixture")
     }
 
     static var reconnectsToolFixture: Bool {
-        ProcessInfo.processInfo.arguments.contains("--o-reconnect-tool-fixture")
+        ProcessInfo.processInfo.arguments.contains("--aurotrone-reconnect-tool-fixture")
     }
 
-    func toolRunSnapshot(sessionKey: String) -> OChatInFlightRun? {
+    func toolRunSnapshot(sessionKey: String) -> AurotroneChatInFlightRun? {
         guard Self.playsToolRunFixture, let runID = self.activeRunID else { return nil }
         if !self.toolRunReplayStarted {
             self.toolRunReplayStarted = true
@@ -74,14 +74,14 @@ extension LocalFixtureChatStore {
     private func replayImportedTools(sessionKey: String) async {
         try? await Task.sleep(for: .seconds(3))
         let run = Self.toolRunID
-        let tool = "mcp__o__exec"
+        let tool = "mcp__aurotrone__exec"
         let started = Date().timeIntervalSince1970 * 1000
         func historyMessage(_ role: String, _ id: String, _ offset: Double, _ blocks: [[String: Any]]) -> AnyCodable {
             AnyCodable([
                 "role": role,
                 "timestamp": started + offset,
                 "content": blocks,
-                "__o": [
+                "__aurotrone": [
                     "id": id,
                     "importedFrom": "claude-cli",
                     "cliSessionId": "sample-library",
@@ -171,7 +171,7 @@ extension LocalFixtureChatStore {
         self.importedToolRows = imported
         if Self.reconnectsToolFixture {
             // The last call can finish on the server while the socket is away, before its saved receipt arrives.
-            if ProcessInfo.processInfo.arguments.contains("--o-finish-tool-offline") {
+            if ProcessInfo.processInfo.arguments.contains("--aurotrone-finish-tool-offline") {
                 self.emitFixtureAgentEvent(
                     runId: run,
                     seq: 11,
@@ -197,8 +197,8 @@ extension LocalFixtureChatStore {
     }
 
     /// Activity sidecar from the Gateway's history projection of these invented calls.
-    static func importedHistoryActivity() throws -> [OChatHistoryActivity] {
-        try JSONDecoder().decode([OChatHistoryActivity].self, from: Data(#"""
+    static func importedHistoryActivity() throws -> [AurotroneChatHistoryActivity] {
+        try JSONDecoder().decode([AurotroneChatHistoryActivity].self, from: Data(#"""
         [
           {"messageId":"north","items":[
             {"itemId":"tool:toolu_sample_north","toolCallId":"toolu_sample_north","name":"exec",
@@ -225,11 +225,11 @@ extension LocalFixtureChatStore {
 
     private func replayToolRun(sessionKey: String) async {
         let arguments = ProcessInfo.processInfo.arguments
-        if arguments.contains("--o-imported-tool-fixture") {
+        if arguments.contains("--aurotrone-imported-tool-fixture") {
             await self.replayImportedTools(sessionKey: sessionKey)
             return
         }
-        let interval = arguments.firstIndex(of: "--o-tool-run-interval-ms").flatMap {
+        let interval = arguments.firstIndex(of: "--aurotrone-tool-run-interval-ms").flatMap {
             arguments.indices.contains($0 + 1) ? Int(arguments[$0 + 1]) : nil
         } ?? 1500
         let run = Self.toolRunID
@@ -249,7 +249,7 @@ extension LocalFixtureChatStore {
             "report",
         ]
         let narration = [1: "I’ll check the components next.", files.count - 1: "One last check on the report."]
-        let initialDelay = arguments.firstIndex(of: "--o-tool-run-start-delay-ms").flatMap {
+        let initialDelay = arguments.firstIndex(of: "--aurotrone-tool-run-start-delay-ms").flatMap {
             arguments.indices.contains($0 + 1) ? Int(arguments[$0 + 1]) : nil
         } ?? 3000
         try? await Task.sleep(for: .milliseconds(initialDelay))
@@ -262,7 +262,7 @@ extension LocalFixtureChatStore {
                 ])
                 let segment = ["source": "segment", "itemId": "note-\(index)", "runId": run]
                 let fallback = try? JSONDecoder().decode(
-                    OChatStreamFallback.self, from: JSONEncoder().encode(segment))
+                    AurotroneChatStreamFallback.self, from: JSONEncoder().encode(segment))
                 self.messages.append(.init(
                     role: "assistant",
                     content: [.init(type: "text", text: note)],

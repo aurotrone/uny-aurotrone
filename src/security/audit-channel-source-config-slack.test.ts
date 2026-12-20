@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { stubAuditChannelPlugin } from "./audit-channel-test-helpers.js";
 import { collectChannelSecurityFindingsCore } from "./audit-channel.js";
 
 type SlashConfig = { slashCommand?: { enabled?: boolean }; allowFrom?: unknown };
 
-const makeSlackHttpConfig = (): OConfig => ({
+const makeSlackHttpConfig = (): AurotroneConfig => ({
   channels: {
     slack: { enabled: true, mode: "http", groupPolicy: "open", slashCommand: { enabled: true } },
   },

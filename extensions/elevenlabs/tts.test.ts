@@ -1,13 +1,13 @@
 import { writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { synthesizeElevenLabsLiveSpeech } from "o/plugin-sdk/provider-test-contracts";
-import { resolveRequestUrl } from "o/plugin-sdk/request-url";
-import { MAX_AUDIO_BYTES } from "o/plugin-sdk/speech-provider";
-import { installPinnedHostnameTestHooks } from "o/plugin-sdk/test-media-understanding";
-import { withOTestState } from "o/plugin-sdk/test-state";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { synthesizeElevenLabsLiveSpeech } from "aurotrone/plugin-sdk/provider-test-contracts";
+import { resolveRequestUrl } from "aurotrone/plugin-sdk/request-url";
+import { MAX_AUDIO_BYTES } from "aurotrone/plugin-sdk/speech-provider";
+import { installPinnedHostnameTestHooks } from "aurotrone/plugin-sdk/test-media-understanding";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createClosedChunkStream,
@@ -81,7 +81,7 @@ describe("elevenlabs tts diagnostics", () => {
   ] as const)(
     "uses the streaming endpoint without buffering the audio body with %s",
     async (_name, apiKey, envKey, profile, expectedKey, profileLookups, talk) => {
-      await withOTestState(
+      await withAurotroneTestState(
         { layout: "home", env: { ELEVENLABS_API_KEY: envKey, XI_API_KEY: "xi-key" } },
         async (state) => {
           const home = vi.spyOn(os, "homedir").mockReturnValue(state.home);

@@ -1,20 +1,20 @@
-import { resolveAgentDir } from "o/plugin-sdk/agent-runtime";
+import { resolveAgentDir } from "aurotrone/plugin-sdk/agent-runtime";
 import {
   formatMediaPlaceholderText,
   isChannelPartialDeliveryError,
-} from "o/plugin-sdk/channel-inbound";
-import { resolveChannelMessageSourceReplyDeliveryMode } from "o/plugin-sdk/channel-outbound";
-import { runInDetachedAsyncContext } from "o/plugin-sdk/concurrency-runtime";
-import { getAgentScopedMediaLocalRoots } from "o/plugin-sdk/media-runtime";
-import { getGlobalHookRunner } from "o/plugin-sdk/plugin-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { resolveChannelMessageSourceReplyDeliveryMode } from "aurotrone/plugin-sdk/channel-outbound";
+import { runInDetachedAsyncContext } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { getAgentScopedMediaLocalRoots } from "aurotrone/plugin-sdk/media-runtime";
+import { getGlobalHookRunner } from "aurotrone/plugin-sdk/plugin-runtime";
 import {
   generateConversationLabel as generateTopicLabel,
   hasReplyRestartResume,
   resolveChunkMode,
-} from "o/plugin-sdk/reply-dispatch-runtime";
-import { readReplyInputLane } from "o/plugin-sdk/reply-reference";
-import { createSubsystemLogger, danger, logVerbose } from "o/plugin-sdk/runtime-env";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/reply-dispatch-runtime";
+import { readReplyInputLane } from "aurotrone/plugin-sdk/reply-reference";
+import { createSubsystemLogger, danger, logVerbose } from "aurotrone/plugin-sdk/runtime-env";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { runAuthorizedTelegramRequest } from "./account-throttler.js";
 import { resolveAutoTopicLabelConfig } from "./auto-topic-label-config.js";
 import type { TelegramMessageContext } from "./bot-message-context.js";

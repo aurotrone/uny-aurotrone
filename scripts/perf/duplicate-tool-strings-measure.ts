@@ -78,7 +78,7 @@ for (let session = 0; session < sessions; session++) {
       ],
       timestamp: turn * 2,
     });
-    const reply: AssistantMessage & { __o: { runId: string } } = {
+    const reply: AssistantMessage & { __aurotrone: { runId: string } } = {
       role: "assistant",
       content: [
         {
@@ -99,7 +99,7 @@ for (let session = 0; session < sessions; session++) {
       },
       stopReason: "stop",
       timestamp: turn * 2 + 1,
-      __o: { runId },
+      __aurotrone: { runId },
     };
     await manager.appendMessageAsync(reply);
   }

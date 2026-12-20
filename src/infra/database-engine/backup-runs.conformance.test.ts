@@ -5,7 +5,7 @@ import {
   readBackupRuns,
   recordBackupRunOutcome,
 } from "../../state/backup-run-records.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { isPostgresSqlConnection } from "../sql-connection.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
@@ -15,7 +15,7 @@ describe.skipIf(!mixedAgentConnection)("PostgreSQL backup run ledger", () => {
 
   it("retains successful and failed worker outcomes with newest-first readback", async () => {
     withEngineStoreAdmission(() => {
-      expect(isPostgresSqlConnection(openOStateDatabase().db)).toBe(true);
+      expect(isPostgresSqlConnection(openAurotroneStateDatabase().db)).toBe(true);
     });
     const env = { ...process.env };
     for (const outcome of [

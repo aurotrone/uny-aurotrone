@@ -1,17 +1,17 @@
-import type { ChannelThreadingToolContext } from "o/plugin-sdk/channel-contract";
+import type { ChannelThreadingToolContext } from "aurotrone/plugin-sdk/channel-contract";
 import {
   dispatchInboundDirectDm,
   recordChannelBotPairLoopAndCheckSuppression,
-} from "o/plugin-sdk/channel-inbound";
-import { createChannelPairingController } from "o/plugin-sdk/channel-pairing";
-import { PAIRING_APPROVED_MESSAGE } from "o/plugin-sdk/channel-status";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { createChannelPairingController } from "aurotrone/plugin-sdk/channel-pairing";
+import { PAIRING_APPROVED_MESSAGE } from "aurotrone/plugin-sdk/channel-status";
 import {
   buildChannelConfigSchema,
   buildChannelOutboundSessionRoute,
   type ChannelPlugin,
-} from "o/plugin-sdk/core";
-import { createChannelDirectoryAdapter } from "o/plugin-sdk/directory-runtime";
-import { channelReadyPatch } from "o/plugin-sdk/gateway-runtime";
+} from "aurotrone/plugin-sdk/core";
+import { createChannelDirectoryAdapter } from "aurotrone/plugin-sdk/directory-runtime";
+import { channelReadyPatch } from "aurotrone/plugin-sdk/gateway-runtime";
 import { runReefChannelLifecycle } from "./channel-lifecycle.js";
 import {
   ReefChannelConfigSchema,

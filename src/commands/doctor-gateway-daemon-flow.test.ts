@@ -24,7 +24,7 @@ const makeRuntime = () => ({ log: vi.fn(), error: vi.fn(), exit: vi.fn() });
 const guiDetail = "Bootstrap failed: 125: Domain does not support specified action";
 const guiHint =
   "LaunchAgent requires a logged-in macOS GUI session; SSH/headless/sudo shells cannot bootstrap gui/$UID.";
-const systemOwner = "System LaunchDaemon system/ai.o.gateway owns this gateway label.";
+const systemOwner = "System LaunchDaemon system/ai.aurotrone.gateway owns this gateway label.";
 const guiRuntime = { status: "unknown", detail: guiDetail, missingGuiSession: true };
 const portUsage = (overrides: Partial<PortUsage> = {}): PortUsage => ({
   port: 18789,
@@ -364,8 +364,8 @@ describe("maybeRepairGatewayDaemon", () => {
     isContainerEnvironment.mockReturnValue(true);
     findInstalledSystemdGatewayScope.mockResolvedValue({
       scope: "user",
-      unitName: "o-gateway.service",
-      unitPath: "/home/alice/.config/systemd/user/o-gateway.service",
+      unitName: "aurotrone-gateway.service",
+      unitPath: "/home/alice/.config/systemd/user/aurotrone-gateway.service",
     });
     service.readRuntime.mockResolvedValue({ status: "stopped" });
     const prompter = createPrompter(() => true);
@@ -390,8 +390,8 @@ describe("maybeRepairGatewayDaemon", () => {
     service.readCommand.mockResolvedValueOnce({
       programArguments: ["/bin/node", "cli", "gateway"],
       environment: {
-        AUROTRONE_STATE_DIR: "/tmp/o-service",
-        AUROTRONE_CONFIG_PATH: "/tmp/o-service/aurotrone.json",
+        AUROTRONE_STATE_DIR: "/tmp/aurotrone-service",
+        AUROTRONE_CONFIG_PATH: "/tmp/aurotrone-service/aurotrone.json",
       },
     });
     readGatewayRestartHandoffSync.mockReturnValueOnce(
@@ -411,8 +411,8 @@ describe("maybeRepairGatewayDaemon", () => {
     const [handoffEnv] = readGatewayRestartHandoffSync.mock.calls[0] as unknown as [
       { AUROTRONE_STATE_DIR?: string; AUROTRONE_CONFIG_PATH?: string },
     ];
-    expect(handoffEnv?.AUROTRONE_STATE_DIR).toBe("/tmp/o-service");
-    expect(handoffEnv?.AUROTRONE_CONFIG_PATH).toBe("/tmp/o-service/aurotrone.json");
+    expect(handoffEnv?.AUROTRONE_STATE_DIR).toBe("/tmp/aurotrone-service");
+    expect(handoffEnv?.AUROTRONE_CONFIG_PATH).toBe("/tmp/aurotrone-service/aurotrone.json");
     expectNote(
       "Recent restart handoff: full-process via systemd; source=plugin-change; reason=plugin source changed; pid=12345; age=30s; expiresIn=30s",
     );
@@ -492,7 +492,7 @@ describe("maybeRepairGatewayDaemon", () => {
         message: "Gateway health check failed: health failed",
         fixHint:
           "Run aurotrone gateway status --deep using the same profile and account, inspect the reported startup errors, then rerun Doctor.",
-        docsUrl: "https://docs.o.ai/cli/doctor/checks#gateway-and-service-repairs",
+        docsUrl: "https://docs.aurotrone.ai/cli/doctor/checks#gateway-and-service-repairs",
       },
     ]);
     const { showDoctorHealthSummary } = await import("../flows/doctor-health-contribution.js");
@@ -502,7 +502,7 @@ describe("maybeRepairGatewayDaemon", () => {
       "Fix now:",
       "- Gateway health check failed: health failed",
       "  Next step: Run aurotrone gateway status --deep using the same profile and account, inspect the reported startup errors, then rerun Doctor.",
-      "  Docs: https://docs.o.ai/cli/doctor/checks#gateway-and-service-repairs",
+      "  Docs: https://docs.aurotrone.ai/cli/doctor/checks#gateway-and-service-repairs",
     ]);
     expect(ctx.updateWarnings).toEqual([
       "core/doctor/gateway-health: Gateway health check failed: health failed",
@@ -530,7 +530,7 @@ describe("maybeRepairGatewayDaemon", () => {
         {
           pid: 5151,
           command: "node",
-          commandLine: "/tmp/newer-o/bin/o logs --follow",
+          commandLine: "/tmp/newer-aurotrone/bin/aurotrone logs --follow",
           address: "TCP 127.0.0.1:50123->127.0.0.1:18789 (ESTABLISHED)",
           direction: "client",
         },
@@ -546,7 +546,7 @@ describe("maybeRepairGatewayDaemon", () => {
   });
 
   it("suppresses busy-port note for expected Gateway listeners", async () => {
-    const listeners = [{ pid: 5001, commandLine: "o-gateway", address: "0.0.0.0:18789" }];
+    const listeners = [{ pid: 5001, commandLine: "aurotrone-gateway", address: "0.0.0.0:18789" }];
     inspectPortUsage.mockResolvedValue(portUsage({ status: "busy", listeners }));
     isExpectedGatewayListeners.mockReturnValue(true);
 
@@ -582,7 +582,7 @@ describe("maybeRepairGatewayDaemon", () => {
       const expected = { revision: "pin-version", stored: pinned, pin };
       readPin.mockReturnValue(expected);
       const managedDefinition = {
-        programArguments: [recordedPath, "/opt/o/dist/index.js", "gateway"],
+        programArguments: [recordedPath, "/opt/aurotrone/dist/index.js", "gateway"],
         environment: { NODE_OPTIONS: "", UNRELATED: "not-persisted" },
       };
       const existingCommand = {
@@ -709,8 +709,8 @@ describe("maybeRepairGatewayDaemon", () => {
     findSystemGatewayServices.mockResolvedValue([
       {
         platform: "linux",
-        label: "o-gateway.service",
-        detail: "unit: /etc/systemd/system/o-gateway.service",
+        label: "aurotrone-gateway.service",
+        detail: "unit: /etc/systemd/system/aurotrone-gateway.service",
         scope: "system",
         marker: "aurotrone",
         legacy: false,
@@ -725,7 +725,7 @@ describe("maybeRepairGatewayDaemon", () => {
     expectNote(
       [
         "System-level Aurotrone gateway service detected while the user gateway service is not installed.",
-        "- o-gateway.service (unit: /etc/systemd/system/o-gateway.service)",
+        "- aurotrone-gateway.service (unit: /etc/systemd/system/aurotrone-gateway.service)",
         "Aurotrone will not install a second user-level gateway service automatically.",
         "Run `aurotrone gateway status --deep` or `aurotrone doctor --deep` to inspect duplicate services.",
         `Set ${SERVICE_REPAIR_POLICY_ENV}=external if a system supervisor owns the gateway lifecycle.`,
@@ -778,7 +778,7 @@ describe("maybeRepairGatewayDaemon", () => {
         service.readRuntime.mockResolvedValue({
           status: "unknown",
           detail: systemOwner,
-          systemLaunchDaemon: { status: "loaded", serviceTarget: "system/ai.o.gateway" },
+          systemLaunchDaemon: { status: "loaded", serviceTarget: "system/ai.aurotrone.gateway" },
         });
         formatRuntimeStatus.mockReturnValue(`unknown (${systemOwner})`);
       }
@@ -863,7 +863,7 @@ describe("maybeRepairGatewayDaemon", () => {
       "reports a masked unit without trying installation or restart (healthy=%s)",
       async (healthy) => {
         const message =
-          "Service is masked. Run systemctl --user unmask o-gateway.service, then retry.";
+          "Service is masked. Run systemctl --user unmask aurotrone-gateway.service, then retry.";
         service.isLoaded.mockResolvedValue(false);
         service.readRuntime.mockResolvedValue({
           status: healthy ? "running" : "stopped",

@@ -14,7 +14,7 @@ import {
   replaceSessionEntrySync,
 } from "../config/sessions/session-accessor.js";
 import type { InternalSessionEntry as SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { makeCronJob } from "../cron/delivery.test-helpers.js";
 import { createAccountCronScheduledToolPolicy } from "../cron/scheduled-tool-policy.js";
 import { loadCronJobsStore, saveCronJobsStore } from "../cron/store.js";
@@ -31,22 +31,22 @@ import { createPluginRecord } from "../plugins/status.test-helpers.js";
 import { commitBackgroundResultToSession } from "../sessions/background-session-result.js";
 import { runSessionMutation } from "../sessions/session-controller.lifecycle.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
-import { linkCanonicalOIdUserProfile } from "../state/user-profile-o-id.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
+import { linkCanonicalAurotroneIdUserProfile } from "../state/user-profile-aurotrone-id.js";
 import {
   linkCanonicalUserProfileEmail,
   setCanonicalUserProfileRole,
 } from "../state/user-profile-writes.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { captureGatewayAuthPolicy } from "./auth-policy.js";
 import { prepareCronStreamSandboxAuthority } from "./cron-stream-sandbox-authority.js";
-import { MEMBER_ROLE_PRESETS } from "./o-id/member-role-presets.test-support.js";
-import { migrateSharedOIdMemberSources } from "./o-id/member-source-role-import-shared.js";
+import { MEMBER_ROLE_PRESETS } from "./aurotrone-id/member-role-presets.test-support.js";
+import { migrateSharedAurotroneIdMemberSources } from "./aurotrone-id/member-source-role-import-shared.js";
 import {
-  setOIdTunnelPrincipalLookup,
-  setOIdMemberAccountLookup,
-} from "./o-id/tunnel-principal.js";
+  setAurotroneIdTunnelPrincipalLookup,
+  setAurotroneIdMemberAccountLookup,
+} from "./aurotrone-id/tunnel-principal.js";
 import {
   invalidateOperatorRolePolicy,
   publishOperatorRoleConfigChange,
@@ -60,14 +60,14 @@ const mocks = vi.hoisted(() => ({
       typeof import("../agents/sandbox/context.js").resolveSandboxContextForPersistentExecution
     >(),
 }));
-vi.mock("../state/o-agent-execution.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../state/o-agent-execution.js")>();
+vi.mock("../state/aurotrone-agent-execution.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../state/aurotrone-agent-execution.js")>();
   return {
     ...actual,
-    captureOAgentDatabaseExecutionAsync: async (
-      ...args: Parameters<typeof actual.captureOAgentDatabaseExecutionAsync>
-    ): ReturnType<typeof actual.captureOAgentDatabaseExecutionAsync> => {
-      const owned = await actual.captureOAgentDatabaseExecutionAsync(...args);
+    captureAurotroneAgentDatabaseExecutionAsync: async (
+      ...args: Parameters<typeof actual.captureAurotroneAgentDatabaseExecutionAsync>
+    ): ReturnType<typeof actual.captureAurotroneAgentDatabaseExecutionAsync> => {
+      const owned = await actual.captureAurotroneAgentDatabaseExecutionAsync(...args);
       return {
         ...owned,
         get fileIdentity() {
@@ -112,7 +112,7 @@ afterEach(() => {
 
 function sandboxFixture(
   target: ReturnType<typeof makeCronStreamSandboxTarget>,
-  config: OConfig,
+  config: AurotroneConfig,
   authority?: AdmittedRunOperatorAuthority,
 ): SandboxContext {
   const unexpectedExecution = async () => {
@@ -168,7 +168,7 @@ async function withAuthorityFixture(
   run: (fixture: {
     job: CronStoredJob;
     storePath: string;
-    config: OConfig;
+    config: AurotroneConfig;
     profileId: string;
     grant: AbortController;
     target: ReturnType<typeof makeCronStreamSandboxTarget>;
@@ -176,9 +176,9 @@ async function withAuthorityFixture(
     prepare: () => ReturnType<typeof prepareCronStreamSandboxAuthority>;
   }) => Promise<void>,
 ) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const profile = ensureProfileForEmail("sandbox-stream@example.test");
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       gateway: {
         auth: {
           mode: "trusted-proxy",
@@ -362,7 +362,7 @@ it.each([
   },
 );
 
-it.each<[string, NonNullable<OConfig["tools"]>]>([
+it.each<[string, NonNullable<AurotroneConfig["tools"]>]>([
   ["explicit deny", { exec: { mode: "deny" } }],
   ["node placement", { exec: { host: "node" } }],
   ["tool allowlist", { allow: ["read"] }],
@@ -713,7 +713,7 @@ it.each(["member", "owner", "definition", "legacy member", "catalog member"] as 
         throw new Error("expected Gateway source");
       }
       const snapshot = source.snapshot;
-      let principal: typeof snapshot.oIdPrincipal = {
+      let principal: typeof snapshot.aurotroneIdPrincipal = {
         ...(kind === "member"
           ? { kind, accountId: "stream-member", role: "operator" as const }
           : { kind }),
@@ -725,14 +725,14 @@ it.each(["member", "owner", "definition", "legacy member", "catalog member"] as 
           ...(kind === "owner" ? { ownerDevice: "stream-owner" } : {}),
         },
       };
-      snapshot.oIdPrincipal = principal;
+      snapshot.aurotroneIdPrincipal = principal;
       if (kind === "member") {
-        await linkCanonicalOIdUserProfile({
+        await linkCanonicalAurotroneIdUserProfile({
           profileId: fixture.profileId,
           accountId: "stream-member",
           email: null,
         });
-        setOIdMemberAccountLookup(
+        setAurotroneIdMemberAccountLookup(
           (accountId) => principal?.kind === "member" && principal.accountId === accountId,
         );
         await setCanonicalUserProfileRole(fixture.profileId, "operator");
@@ -743,7 +743,7 @@ it.each(["member", "owner", "definition", "legacy member", "catalog member"] as 
         }
         fixture.config.gateway = {
           ...fixture.config.gateway,
-          oId: { enabled: true },
+          aurotroneId: { enabled: true },
           roles: {
             ...(scenario === "catalog member" ? {} : { default: "reader" }),
             definitions: {
@@ -756,7 +756,7 @@ it.each(["member", "owner", "definition", "legacy member", "catalog member"] as 
       setRuntimeConfigSnapshot(fixture.config);
       if (scenario === "legacy member") {
         await saveCronJobsStore(fixture.storePath, { version: 1, jobs: [fixture.job] });
-        await migrateSharedOIdMemberSources(
+        await migrateSharedAurotroneIdMemberSources(
           {
             profileId: fixture.profileId,
             accountId: "stream-member",
@@ -765,7 +765,7 @@ it.each(["member", "owner", "definition", "legacy member", "catalog member"] as 
           },
           () => {},
         );
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         const restored = (await loadCronJobsStore(fixture.storePath)).jobs[0]!;
         expect(restored.streamSandbox).toEqual({
           ...fixture.target,
@@ -779,12 +779,12 @@ it.each(["member", "owner", "definition", "legacy member", "catalog member"] as 
       if (scenario !== "legacy member") {
         fixture.job.streamSandbox = serialized;
       }
-      setOIdTunnelPrincipalLookup(() => principal);
+      setAurotroneIdTunnelPrincipalLookup(() => principal);
       try {
         const retained = await fixture.prepare();
         retained.assertCurrent();
         const authority = mocks.sandbox.mock.lastCall?.[1];
-        expect(authority?.oIdPrincipal).toEqual(principal);
+        expect(authority?.aurotroneIdPrincipal).toEqual(principal);
         const captured = captureCronStreamSandboxTarget({
           sandbox: retained.sandbox,
           agentId: fixture.target.agentId,
@@ -797,7 +797,7 @@ it.each(["member", "owner", "definition", "legacy member", "catalog member"] as 
         });
         expect(captured.operatorSource).toMatchObject({
           kind: "gateway",
-          snapshot: { oIdPrincipal: principal },
+          snapshot: { aurotroneIdPrincipal: principal },
         });
         if (scenario === "definition") {
           fixture.config.gateway!.roles!.definitions.operator = MEMBER_ROLE_PRESETS.viewer;
@@ -810,7 +810,7 @@ it.each(["member", "owner", "definition", "legacy member", "catalog member"] as 
         }
         const original = structuredClone(principal);
         principal = undefined;
-        setOIdTunnelPrincipalLookup(() => principal);
+        setAurotroneIdTunnelPrincipalLookup(() => principal);
         expect(retained.signal.aborted).toBe(false);
         expect(retained.assertCurrent).not.toThrow();
         const calls = mocks.sandbox.mock.calls.length;
@@ -823,8 +823,8 @@ it.each(["member", "owner", "definition", "legacy member", "catalog member"] as 
         recovered.assertCurrent();
         expect(retained.assertCurrent).not.toThrow();
       } finally {
-        setOIdTunnelPrincipalLookup(undefined);
-        setOIdMemberAccountLookup(undefined);
+        setAurotroneIdTunnelPrincipalLookup(undefined);
+        setAurotroneIdMemberAccountLookup(undefined);
       }
     });
   },

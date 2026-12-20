@@ -128,7 +128,7 @@ export function createMeetingDurableTranscriptBridge<
             active.summaryUpdates = await createTranscriptSummaryUpdates({
               stateDir,
               config,
-              cfg: params.options.oConfig,
+              cfg: params.options.aurotroneConfig,
               store,
               session: descriptor,
               logger: params.logger,
@@ -320,7 +320,7 @@ export function createMeetingDurableTranscriptBridge<
               await persistTranscriptSummary({
                 stateDir,
                 config,
-                cfg: params.options.oConfig,
+                cfg: params.options.aurotroneConfig,
                 store,
                 session: stopped,
                 assertCurrent: () => {

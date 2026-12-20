@@ -86,7 +86,7 @@ async function measureSqliteOpen(bundleRoot, home) {
         type: "open",
         input: serialize(undefined),
         moduleUrl: entry,
-        databasePath: path.join(state, "o.sqlite"),
+        databasePath: path.join(state, "aurotrone.sqlite"),
         stateContext: { environment },
       },
       [],
@@ -203,7 +203,7 @@ const internalOrigin = await listen(upstream);
 const proxy = http.createServer((req, res) => {
   requests.push({
     method: req.method,
-    representation: req.headers["x-o-artifact"] ?? "archive",
+    representation: req.headers["x-aurotrone-artifact"] ?? "archive",
   });
   transferStarted ??= performance.now();
   const forward = http.request(
@@ -256,11 +256,11 @@ try {
       const [older, newer] = artifacts[variant];
       const home = path.join(output, "home-" + pair + "-" + variant);
       const runtimes = path.join(home, ".aurotrone-worker/node-runtimes");
-      const packageRoot = path.join(runtimes, "a".repeat(64), "node_modules/o");
+      const packageRoot = path.join(runtimes, "a".repeat(64), "node_modules/aurotrone");
       const oldArchive = path.join(
         runtimes,
         "b".repeat(64),
-        "node_modules/o/worker-artifacts",
+        "node_modules/aurotrone/worker-artifacts",
         older.tarballSha256 + ".tgz",
       );
       await fs.mkdir(packageRoot, { recursive: true });

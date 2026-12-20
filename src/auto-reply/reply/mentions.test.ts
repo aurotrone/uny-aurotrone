@@ -85,11 +85,11 @@ it.each<MentionCase>([
 });
 
 it("keeps a slash command's line breaks and indentation when it strips mentions", () => {
-  const cfg = { messages: { groupChat: { mentionPatterns: ["@o"] } } };
-  expect(stripMentions("@o /loop 1h check these:\n- CI on main\n  - lint", {}, cfg)).toBe(
+  const cfg = { messages: { groupChat: { mentionPatterns: ["@aurotrone"] } } };
+  expect(stripMentions("@aurotrone /loop 1h check these:\n- CI on main\n  - lint", {}, cfg)).toBe(
     "/loop 1h check these:\n- CI on main\n  - lint",
   );
-  expect(stripMentions("@o   what changed\n since   yesterday?", {}, cfg)).toBe(
+  expect(stripMentions("@aurotrone   what changed\n since   yesterday?", {}, cfg)).toBe(
     "what changed since yesterday?",
   );
 });
@@ -107,7 +107,7 @@ it("does not turn punctuation attached to a mention into a command prefix", () =
 
 it("keeps explicit configured patterns on their existing regex flags", () => {
   const regexes = buildMentionRegexes({
-    messages: { groupChat: { mentionPatterns: ["\\bo\\b"] } },
+    messages: { groupChat: { mentionPatterns: ["\\baurotrone\\b"] } },
   });
   expect(regexes[0]?.flags).toBe("i");
 });

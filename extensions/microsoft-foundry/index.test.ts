@@ -1,20 +1,20 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import type {
   ProviderPrepareRuntimeAuthContext,
   ProviderPrepareRuntimeAuthContextV2,
-} from "o/plugin-sdk/core";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+} from "aurotrone/plugin-sdk/core";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import type {
   ProviderPlugin,
   ModelDefinitionConfig,
-} from "o/plugin-sdk/provider-model-shared";
-import { resolveTestNodeExecPath } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/provider-model-shared";
+import { resolveTestNodeExecPath } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { execAz, getAccessTokenResultAsync } from "./cli.js";
 import plugin from "./index.js";
@@ -50,14 +50,14 @@ vi.mock("node:child_process", async () => {
   };
 });
 
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/process-runtime")>();
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>();
   return { ...actual, runExec: execFileMock };
 });
 
-vi.mock("o/plugin-sdk/provider-auth", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/provider-auth")>(
-    "o/plugin-sdk/provider-auth",
+vi.mock("aurotrone/plugin-sdk/provider-auth", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/provider-auth")>(
+    "aurotrone/plugin-sdk/provider-auth",
   );
   return { ...actual, ensureAuthProfileStoreAsync: ensureAuthProfileStoreMock };
 });
@@ -81,7 +81,7 @@ function providerPatch(result: ReturnType<typeof buildFoundryAuthResult>) {
   return expectDefined(result.configPatch?.models?.providers?.[providerId], "Foundry config patch");
 }
 
-function configuredProvider(config: OConfig) {
+function configuredProvider(config: AurotroneConfig) {
   return expectDefined(config.models?.providers?.[providerId], "configured Foundry provider");
 }
 
@@ -145,7 +145,7 @@ function makeConfig({
       ...(orderedProfileIds ? { order: { [providerId]: orderedProfileIds } } : {}),
     },
     models: { providers: { [providerId]: modelProvider } },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 }
 
 function entraStore(
@@ -287,7 +287,7 @@ function prepareForTenants(prefix: string) {
   };
 }
 
-async function selectModel(config: OConfig, modelId: string) {
+async function selectModel(config: AurotroneConfig, modelId: string) {
   const provider = registerProvider();
   await provider.onModelSelected?.({
     config,
@@ -486,8 +486,8 @@ describe("microsoft-foundry plugin", () => {
 
   it("refreshes an evicted account through an Azure CLI subprocess", async ({ signal }) => {
     const { runExec: runRealExec } = await vi.importActual<
-      typeof import("o/plugin-sdk/process-runtime")
-    >("o/plugin-sdk/process-runtime");
+      typeof import("aurotrone/plugin-sdk/process-runtime")
+    >("aurotrone/plugin-sdk/process-runtime");
     const nodeExecPath = resolveTestNodeExecPath();
     const proofDir = await fs.mkdtemp(path.join(os.tmpdir(), "foundry-cache-proof-"));
     try {

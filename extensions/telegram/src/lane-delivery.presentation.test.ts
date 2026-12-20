@@ -1,4 +1,4 @@
-import type { ReplyPayload } from "o/plugin-sdk/reply-payload";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
 import { describe, expect, it, vi } from "vitest";
 import {
   markTelegramDroppedControlFallback,

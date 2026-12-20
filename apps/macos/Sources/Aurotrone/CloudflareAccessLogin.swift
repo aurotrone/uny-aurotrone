@@ -138,7 +138,7 @@ enum CloudflareAccessLogin {
         guard await isCurrent() else { throw CancellationError() }
         let (executable, version) = try self.helper()
         let temporary = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-browser-login-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-browser-login-\(UUID().uuidString)", isDirectory: true)
         do {
             try FileManager.default.createDirectory(
                 at: temporary,

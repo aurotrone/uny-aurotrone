@@ -1,7 +1,7 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 
 const {
@@ -58,7 +58,7 @@ const {
     startSubscription: vi.fn().mockResolvedValue(undefined),
   },
   realUrbitFixture: {
-    config: undefined as OConfig | undefined,
+    config: undefined as AurotroneConfig | undefined,
     enabled: false,
     useRealIngress: false,
     openChannelIngressQueue: undefined as (() => unknown) | undefined,
@@ -74,21 +74,21 @@ const {
   },
 }));
 
-vi.mock("o/plugin-sdk/agent-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/agent-runtime", () => ({
   resolveHumanDelayConfig: vi.fn(() => undefined),
 }));
 
-vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/channel-inbound")>()),
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>()),
   createChannelInboundEnvelopeBuilderAsync: createChannelInboundEnvelopeBuilderMock,
   formatInboundMediaUnavailableText: formatInboundMediaUnavailableTextMock,
 }));
 
-vi.mock("o/plugin-sdk/runtime-env", () => ({
+vi.mock("aurotrone/plugin-sdk/runtime-env", () => ({
   sleepWithAbort: sleepWithAbortMock,
 }));
 
-vi.mock("o/plugin-sdk/media-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/media-runtime", () => ({
   MAX_IMAGE_BYTES: 6 * 1024 * 1024,
   readRemoteMediaBuffer: vi.fn(),
   saveRemoteMedia: saveRemoteMediaMock,
@@ -186,7 +186,7 @@ export function messageEssay(author: string, content: unknown, sent = 1_700_000_
 
 function configureTlon(
   tlon: Record<string, unknown>,
-  config: Omit<OConfig, "channels"> = {},
+  config: Omit<AurotroneConfig, "channels"> = {},
 ) {
   realUrbitFixture.config = {
     ...config,

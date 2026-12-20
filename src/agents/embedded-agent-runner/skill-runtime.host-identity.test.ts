@@ -14,7 +14,7 @@ import { resolveReusableWorkspaceSkillSnapshot } from "../../skills/runtime/sess
 import { recordSkillFileHost } from "../../skills/skill-file-host.js";
 import type { SkillEntry } from "../../skills/types.js";
 import { resolveWorkspaceSkillSourcePath } from "../../skills/workspace-skill-read-path.js";
-import { createOCodingToolsInternal } from "../agent-tools.js";
+import { createAurotroneCodingToolsInternal } from "../agent-tools.js";
 import { readCodeModeSkill } from "../code-mode-skills.js";
 import { getTextContent } from "../test-helpers/agent-tools-fs-helpers.js";
 import { registerAgentWorkspaceAccess } from "../workspace-access.js";
@@ -277,7 +277,7 @@ it.each([
           if (!sameName) {
             const node = requireNamedSkill(prepared.codeModeSkills, "node-guide");
             expect(node.location).toBe("workspace-skill://workspace/node-guide/SKILL.md");
-            const read = createOCodingToolsInternal(
+            const read = createAurotroneCodingToolsInternal(
               {
                 config,
                 skillsSnapshot: prepared.skillsSnapshotForRun,
@@ -299,7 +299,7 @@ it.each([
               expect(await readText(path.join(nodeRoot, "skills/guide/SKILL.md"))).toContain(
                 user + " node instructions",
               );
-              const relativeRead = createOCodingToolsInternal(
+              const relativeRead = createAurotroneCodingToolsInternal(
                 {
                   config,
                   skillsSnapshot: prepared.skillsSnapshotForRun,

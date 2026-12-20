@@ -1,7 +1,7 @@
 import { sqlPublicationAnchor } from "../../infra/sql-connection.js";
 import { withSqlitePostCommitPublications } from "../../infra/sqlite-post-commit.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { readSelectedSessionEntriesInDatabase } from "./session-accessor.sqlite-entry-selected.read.js";
 import { projectSqliteSessionParticipantsBatch } from "./session-accessor.sqlite-participant-projection.js";
 import type { SessionEntryCreateWithTranscriptContext } from "./session-accessor.types.js";
@@ -12,7 +12,7 @@ import {
 } from "./store-entry.js";
 
 export function assertSessionCreationLabelAvailable(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionKey: string,
   label: string | undefined,
 ): void {
@@ -35,7 +35,7 @@ export type SessionCreationSnapshot = SessionEntryCreateWithTranscriptContext & 
 };
 
 export function readSessionCreationSnapshotInDatabase(
-  database: Pick<OAgentDatabase, "agentId" | "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">,
   sessionKey: string,
   label?: string,
 ): SessionCreationSnapshot {

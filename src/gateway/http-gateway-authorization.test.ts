@@ -5,8 +5,8 @@ import {
   listenLoopback,
 } from "../../test/helpers/gateway-integration-fixtures.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveGatewayAuth } from "./auth.js";
 import {
   authorizeControlUiReadRequestOrReply,
@@ -16,14 +16,14 @@ import {
 it.each(["token", "password", "none"] as const)(
   "keeps independent proxy and %s credentials at HTTP admission",
   async (mode) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { scenario: "minimal", prepareProfileCatalog: true },
       async (state) => {
         const secret =
           mode === "password"
             ? "synthetic password, with spaces"
             : "synthetic-http-transport-credential";
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           gateway: { auth: { mode, ...(mode === "none" ? {} : { [mode]: secret }) } },
         };
         await state.writeConfig(cfg);
@@ -50,22 +50,22 @@ it.each(["token", "password", "none"] as const)(
             const request = (headers: Record<string, string>) => fetch(origin + path, { headers });
             const ordinary = await request({ Authorization: `Bearer ${secret}` });
             expect(ordinary.status).toBe(200);
-            expect(ordinary.headers.get("x-o-gateway-authorization-accepted")).toBeNull();
-            expect(ordinary.headers.get("x-o-gateway-authorization-rejected")).toBeNull();
+            expect(ordinary.headers.get("x-aurotrone-gateway-authorization-accepted")).toBeNull();
+            expect(ordinary.headers.get("x-aurotrone-gateway-authorization-rejected")).toBeNull();
             const dual = await request({
               Authorization: "Basic cHJveHk6cGFzcw==",
-              "X-O-Gateway-Authorization": `Bearer ${secret}`,
+              "X-Aurotrone-Gateway-Authorization": `Bearer ${secret}`,
             });
             expect(dual.status).toBe(200);
-            expect(dual.headers.get("x-o-gateway-authorization-rejected")).toBeNull();
-            expect(dual.headers.get("x-o-gateway-authorization-accepted")).toBe(
+            expect(dual.headers.get("x-aurotrone-gateway-authorization-rejected")).toBeNull();
+            expect(dual.headers.get("x-aurotrone-gateway-authorization-accepted")).toBe(
               mode === "none" ? null : "v1",
             );
             expect(
               (
                 await request({
                   Authorization: `Bearer ${secret}`,
-                  "X-O-Gateway-Authorization": `Bearer ${secret}`,
+                  "X-Aurotrone-Gateway-Authorization": `Bearer ${secret}`,
                 })
               ).status,
             ).toBe(200);
@@ -74,25 +74,25 @@ it.each(["token", "password", "none"] as const)(
                 (
                   await request({
                     Authorization: `Bearer ${secret}`,
-                    "X-O-Gateway-Authorization": dedicated,
+                    "X-Aurotrone-Gateway-Authorization": dedicated,
                   })
                 ).status,
               ).toBe(400);
             }
             const conflict = await request({
               Authorization: "Bearer different",
-              "X-O-Gateway-Authorization": `Bearer ${secret}`,
+              "X-Aurotrone-Gateway-Authorization": `Bearer ${secret}`,
             });
             expect(conflict.status).toBe(400);
             expect((await conflict.json()).error.type).toBe("gateway_http_authorization_conflict");
             if (mode !== "none") {
               const wrong = await request({
                 Authorization: "Basic cHJveHk6cGFzcw==",
-                "X-O-Gateway-Authorization": "Bearer wrong",
+                "X-Aurotrone-Gateway-Authorization": "Bearer wrong",
               });
               expect(wrong.status).toBe(401);
-              expect(wrong.headers.get("x-o-gateway-authorization-accepted")).toBeNull();
-              expect(wrong.headers.get("x-o-gateway-authorization-rejected")).toBe("v1");
+              expect(wrong.headers.get("x-aurotrone-gateway-authorization-accepted")).toBeNull();
+              expect(wrong.headers.get("x-aurotrone-gateway-authorization-rejected")).toBe("v1");
             }
           }
         } finally {

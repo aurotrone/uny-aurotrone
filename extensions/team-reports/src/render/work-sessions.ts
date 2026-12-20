@@ -1,5 +1,5 @@
-import { buildControlUiSessionPath } from "o/plugin-sdk/session-discussion";
-import { escapeHtml } from "o/plugin-sdk/text-utility-runtime";
+import { buildControlUiSessionPath } from "aurotrone/plugin-sdk/session-discussion";
+import { escapeHtml } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { WORK_SESSIONS_PAGE_SIZE } from "../limits.js";
 import type { PersonWorkSessions, WorkSession, WorkSessions } from "../work-sessions.js";
 import { banner, href, shell, type PageContext } from "./page.js";

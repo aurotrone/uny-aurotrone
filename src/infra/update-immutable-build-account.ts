@@ -6,7 +6,7 @@ import { statIfExists } from "./path-existence.js";
 import type { ImmutableInstallDescriptor } from "./update-immutable-install-schema.js";
 import { readImmutableService } from "./update-immutable-service.js";
 
-const provisioning = "https://docs.o.ai/cli/update#immutable-release-installations";
+const provisioning = "https://docs.aurotrone.ai/cli/update#immutable-release-installations";
 
 export async function resolveImmutableOperatorBuildAccount(descriptor: ImmutableInstallDescriptor) {
   if (process.geteuid?.() !== 0) {

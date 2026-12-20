@@ -1,12 +1,12 @@
-import { resolveDefaultAgentId } from "o/plugin-sdk/agent-scope-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { normalizeAgentId } from "o/plugin-sdk/routing";
+import { resolveDefaultAgentId } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
 import type { VoiceCallConfig } from "./config.js";
 import type { CallRecord } from "./types.js";
 
 export function resolveVoiceCallAgentId(
   config: Pick<VoiceCallConfig, "agentId">,
-  coreConfig: OConfig,
+  coreConfig: AurotroneConfig,
 ): string {
   return config.agentId
     ? normalizeAgentId(config.agentId)

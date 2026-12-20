@@ -6,7 +6,7 @@ metadata:
   sources:
     - uri: https://github.com/aurotrone/aurotrone/blob/9864287f76e8404cc67d26b52ebbc12768d8f056/extensions/vllm/realtime-voice-bridge.ts
       revision: 9864287f76e8404cc67d26b52ebbc12768d8f056
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [vllm-omni-duplex]
   runtimes: [embedded]

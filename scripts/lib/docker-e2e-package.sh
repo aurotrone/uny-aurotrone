@@ -175,15 +175,15 @@ docker_e2e_prepare_package_tgz() {
   fi
 
   local pack_dir
-  pack_dir="$(mktemp -d "${TMPDIR:-/tmp}/o-docker-e2e-pack.XXXXXX")"
+  pack_dir="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-docker-e2e-pack.XXXXXX")"
   local pack_status=0
 
   package_tgz="$(
-    node "$DOCKER_E2E_PACKAGE_LIB_DIR/../package-o-for-docker.mjs" \
+    node "$DOCKER_E2E_PACKAGE_LIB_DIR/../package-aurotrone-for-docker.mjs" \
       --source-dir "${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}" \
       --allow-unreleased-changelog \
       --output-dir "$pack_dir" \
-      --output-name o-current.tgz
+      --output-name aurotrone-current.tgz
   )" || pack_status="$?"
   if [ "$pack_status" -ne 0 ]; then
     rm -rf "$pack_dir"
@@ -201,11 +201,11 @@ docker_e2e_prepare_package_tgz() {
 docker_e2e_prepare_package_context() {
   local package_tgz="$1"
   local context_dir
-  context_dir="$(mktemp -d "${TMPDIR:-/tmp}/o-docker-e2e-package-context.XXXXXX")"
+  context_dir="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-docker-e2e-package-context.XXXXXX")"
 
 
   local copy_status=0
-  cp "$package_tgz" "$context_dir/o-current.tgz" || copy_status="$?"
+  cp "$package_tgz" "$context_dir/aurotrone-current.tgz" || copy_status="$?"
   if [ "$copy_status" -ne 0 ]; then
     rm -rf "$context_dir"
     return "$copy_status"
@@ -255,11 +255,11 @@ NODE
 
 docker_e2e_package_mount_args() {
   local package_tgz="$1"
-  local target="${2:-/tmp/o-current.tgz}"
+  local target="${2:-/tmp/aurotrone-current.tgz}"
   DOCKER_E2E_PACKAGE_ARGS=(-v "$package_tgz:$target:ro" -e "AUROTRONE_CURRENT_PACKAGE_TGZ=$target")
   if [ -n "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR:-}" ]; then
     source "$DOCKER_E2E_PACKAGE_LIB_DIR/../e2e/lib/prepublish-plugin-registry.sh"
-    o_prepublish_plugin_registry_configure_docker_args "$AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR"
+    aurotrone_prepublish_plugin_registry_configure_docker_args "$AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DIR"
     DOCKER_E2E_PACKAGE_ARGS+=(
       "${AUROTRONE_PREPUBLISH_PLUGIN_REGISTRY_DOCKER_ARGS[@]}"
     )
@@ -275,7 +275,7 @@ docker_e2e_package_mount_args() {
 docker_e2e_cleanup_package_tgz() {
   local package_tgz="${1:-}"
   [ -n "$package_tgz" ] || return 0
-  [ "$(basename "$package_tgz")" = "o-current.tgz" ] || return 0
+  [ "$(basename "$package_tgz")" = "aurotrone-current.tgz" ] || return 0
 
   local pack_dir
   pack_dir="$(dirname "$package_tgz")"
@@ -353,7 +353,7 @@ docker_e2e_harness_mount_args() {
   local windows_helpers="${DOCKER_E2E_WINDOWS_HELPERS_PATH:-$harness_root/scripts/windows-cmd-helpers.mjs}"
   DOCKER_E2E_HARNESS_ARGS=(
     -v "$harness_root/scripts/e2e:/app/scripts/e2e:ro"
-    -v "$harness_root/scripts/check-o-installed-package-budget.mts:/app/scripts/check-o-installed-package-budget.mts:ro"
+    -v "$harness_root/scripts/check-aurotrone-installed-package-budget.mts:/app/scripts/check-aurotrone-installed-package-budget.mts:ro"
     -v "$harness_root/scripts/docker/verify-fs-safe-native.mjs:/app/scripts/docker/verify-fs-safe-native.mjs:ro"
     -v "$harness_root/scripts/lib:/app/scripts/lib:ro"
     -v "$harness_root/packages/gateway-client/src:/app/packages/gateway-client/src:ro"
@@ -384,7 +384,7 @@ docker_e2e_run_with_harness() {
   local previous_hup_trap
   cidfile="${DOCKER_E2E_CONTAINER_CIDFILE:-}"
   if [ -z "$cidfile" ]; then
-    cid_dir="$(mktemp -d "${TMPDIR:-/tmp}/o-docker-e2e-container.XXXXXX")"
+    cid_dir="$(mktemp -d "${TMPDIR:-/tmp}/aurotrone-docker-e2e-container.XXXXXX")"
     cidfile="$cid_dir/container.cid"
   fi
   previous_int_trap="$(trap -p INT || true)"

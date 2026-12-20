@@ -76,7 +76,7 @@ const nodeTail = ["node", "run", "--host", "gateway.example", "--port", "18789"]
 describe("resolveGatewayProgramArguments", () => {
   it("runs a standalone service directly without a loose entrypoint or runtime flags", async () => {
     process.argv = [originalExecPath, "/unavailable/source/entry.ts"];
-    const runtimePath = "/opt/immutable-runtime/o";
+    const runtimePath = "/opt/immutable-runtime/aurotrone";
     await expect(gatewayArgs({ runtime: "standalone", runtimePath, dev: true })).resolves.toEqual({
       programArguments: [runtimePath, ...gatewayTail],
     });
@@ -87,7 +87,7 @@ describe("resolveGatewayProgramArguments", () => {
   });
 
   it("installs the requested start-mode override once", async () => {
-    const entryPath = path.resolve("/opt/o/dist/index.js");
+    const entryPath = path.resolve("/opt/aurotrone/dist/index.js");
     mockEntrypoint(entryPath);
     const { programArguments } = await gatewayArgs({
       allowUnconfigured: true,
@@ -105,7 +105,7 @@ describe("resolveGatewayProgramArguments", () => {
   it.skipIf(
     resolveNodeRuntimeExecutable({ requiredFlag: "--max-old-space-size" }) !== originalExecPath,
   )("sizes only the Gateway in an ordinary Node spawn tree", async () => {
-    const entryPath = path.resolve("/opt/o/dist/index.js");
+    const entryPath = path.resolve("/opt/aurotrone/dist/index.js");
     mockEntrypoint(entryPath, originalExecPath);
     const { programArguments } = await gatewayArgs({ runtimePath: originalExecPath });
     const measurement = "console.log(require('node:v8').getHeapStatistics().heap_size_limit)";
@@ -137,7 +137,7 @@ describe("resolveGatewayProgramArguments", () => {
   it("ignores installer execArgv and keeps native defaults when capacity is unknown", async () => {
     vi.spyOn(os, "totalmem").mockReturnValue(Number.NaN);
     const originalExecArgv = process.execArgv;
-    const entryPath = path.resolve("/opt/o/dist/index.js");
+    const entryPath = path.resolve("/opt/aurotrone/dist/index.js");
     mockEntrypoint(entryPath);
     process.execArgv = ["--max-old-space-size=24576", "--require=/tmp/preload.js"];
     try {
@@ -150,10 +150,10 @@ describe("resolveGatewayProgramArguments", () => {
 
   it("prefers symlinked path over realpath for stable service config", async () => {
     const symlinkPath = path.resolve(
-      "/Users/test/Library/pnpm/global/5/node_modules/o/dist/entry.js",
+      "/Users/test/Library/pnpm/global/5/node_modules/aurotrone/dist/entry.js",
     );
     const realpathResolved = path.resolve(
-      "/Users/test/Library/pnpm/global/5/node_modules/.pnpm/o@2026.1.21-2/node_modules/o/dist/entry.js",
+      "/Users/test/Library/pnpm/global/5/node_modules/.pnpm/aurotrone@2026.1.21-2/node_modules/aurotrone/dist/entry.js",
     );
     process.argv = ["node", symlinkPath];
     fsMocks.realpath.mockResolvedValue(realpathResolved);
@@ -163,14 +163,14 @@ describe("resolveGatewayProgramArguments", () => {
 
     expect(result.programArguments[0]).toBe(validatedNodePath);
     expect(result.programArguments[2]).toBe(
-      path.resolve("/Users/test/Library/pnpm/global/5/node_modules/o/dist/index.js"),
+      path.resolve("/Users/test/Library/pnpm/global/5/node_modules/aurotrone/dist/index.js"),
     );
     expect(result.programArguments[2]).not.toContain("@2026.1.21-2");
   });
 
   it("falls back to node_modules package dist when .bin path is not resolved", async () => {
-    const argv1 = path.resolve("/tmp/.npm/_npx/63c3/node_modules/.bin/o");
-    const indexPath = path.resolve("/tmp/.npm/_npx/63c3/node_modules/o/dist/index.js");
+    const argv1 = path.resolve("/tmp/.npm/_npx/63c3/node_modules/.bin/aurotrone");
+    const indexPath = path.resolve("/tmp/.npm/_npx/63c3/node_modules/aurotrone/dist/index.js");
     process.argv = ["node", argv1];
     fsMocks.realpath.mockRejectedValue(new Error("no realpath"));
     fsMocks.access.mockImplementation(async (target: string) => {
@@ -195,7 +195,7 @@ describe("resolveGatewayProgramArguments", () => {
     ["bun", false],
     ["bun", true],
   ] as const)("runs the %s Gateway (dev=%s)", async (runtime, dev) => {
-    const root = path.resolve(dev ? "/repo" : "/opt/o");
+    const root = path.resolve(dev ? "/repo" : "/opt/aurotrone");
     const source = path.join(root, dev ? "src/index.ts" : "dist/entry.js");
     const entry = path.join(root, dev ? "src/entry.ts" : "dist/index.js");
     const runtimePath = runtime === "node" ? validatedNodePath : validatedBunPath;
@@ -227,7 +227,7 @@ describe("resolveGatewayProgramArguments", () => {
   });
 
   it("uses an executable wrapper from Bun without a selected Node path", async () => {
-    const wrapperPath = path.resolve("/usr/local/bin/o-doppler");
+    const wrapperPath = path.resolve("/usr/local/bin/aurotrone-doppler");
     process.execPath = "/usr/local/bin/bun";
     fsMocks.stat.mockResolvedValue({ isFile: () => true } as never);
     fsMocks.access.mockResolvedValue(undefined);
@@ -239,7 +239,7 @@ describe("resolveGatewayProgramArguments", () => {
   });
 
   it("rejects a non-executable wrapper file", async () => {
-    const wrapperPath = path.resolve("/usr/local/bin/o-doppler");
+    const wrapperPath = path.resolve("/usr/local/bin/aurotrone-doppler");
     fsMocks.stat.mockResolvedValue({ isFile: () => true } as never);
     fsMocks.access.mockRejectedValue(new Error("EACCES"));
 
@@ -252,14 +252,14 @@ describe("resolveGatewayProgramArguments", () => {
 describe("resolveNodeProgramArguments", () => {
   it.each([
     { runtime: "node", entry: "src/entry.ts", runtimePath: validatedNodePath },
-    { runtime: "bun", entry: "o.mjs", runtimePath: validatedBunPath },
+    { runtime: "bun", entry: "aurotrone.mjs", runtimePath: validatedBunPath },
   ] as const)(
     "keeps the $runtime launcher in the selected package from $entry",
     async (options) => {
       const actualFs = await vi.importActual<typeof import("node:fs/promises")>("node:fs/promises");
-      const root = tempDirs.make("o-node-selected-package-");
+      const root = tempDirs.make("aurotrone-node-selected-package-");
       const entrypoint = path.join(root, options.entry);
-      const launcher = path.join(root, "o.mjs");
+      const launcher = path.join(root, "aurotrone.mjs");
       await actualFs.mkdir(path.dirname(entrypoint), { recursive: true });
       await actualFs.writeFile(entrypoint, "");
       await actualFs.writeFile(launcher, "");
@@ -281,8 +281,8 @@ describe("resolveNodeProgramArguments", () => {
   );
 
   it("uses dist/entry.js when only the built launcher is available", async () => {
-    const index = path.resolve("/opt/o/dist/index.js");
-    const entry = path.resolve("/opt/o/dist/entry.js");
+    const index = path.resolve("/opt/aurotrone/dist/index.js");
+    const entry = path.resolve("/opt/aurotrone/dist/entry.js");
     mockEntrypoint(index);
     fsMocks.access.mockImplementation(async (candidate: string) => {
       if (candidate !== index && candidate !== entry) {
@@ -294,7 +294,7 @@ describe("resolveNodeProgramArguments", () => {
   });
 
   it("never silently installs the non-launcher entry when the launcher is missing", async () => {
-    const index = path.resolve("/opt/o/dist/index.js");
+    const index = path.resolve("/opt/aurotrone/dist/index.js");
     mockEntrypoint(index);
     fsMocks.access.mockImplementation(async (candidate: string) => {
       if (candidate !== index) {
@@ -305,8 +305,8 @@ describe("resolveNodeProgramArguments", () => {
   });
 
   it("carries plaintext and command restrictions into the managed node command", async () => {
-    const entryPath = path.resolve("/opt/o/dist/entry.js");
-    const launcherPath = path.resolve("/opt/o/o.mjs");
+    const entryPath = path.resolve("/opt/aurotrone/dist/entry.js");
+    const launcherPath = path.resolve("/opt/aurotrone/aurotrone.mjs");
     mockEntrypoint(entryPath);
 
     const result = await nodeArgs({ tls: false, commands: ["fixture.list", "fixture.read"] });
@@ -324,10 +324,10 @@ describe("resolveNodeProgramArguments", () => {
   it("replaces persisted command restrictions with all commands while retaining node options", async () => {
     const actualFs = await vi.importActual<typeof import("node:fs/promises")>("node:fs/promises");
     fsMocks.stat.mockImplementation(actualFs.stat);
-    const entryPath = path.resolve("/opt/o/dist/entry.js");
+    const entryPath = path.resolve("/opt/aurotrone/dist/entry.js");
     mockEntrypoint(entryPath);
     vi.spyOn(windowsEncoding, "resolveWindowsOemCodePage").mockReturnValue(437);
-    const home = tempDirs.make("o-node-command-reset-");
+    const home = tempDirs.make("aurotrone-node-command-reset-");
     const env = {
       HOME: home,
       USERPROFILE: home,

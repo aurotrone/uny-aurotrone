@@ -5,7 +5,7 @@ import {
   getRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   publishSystemEventStoreResolver,
   registerSystemEventStoreOwner,
@@ -13,7 +13,7 @@ import {
 import { createEmptyPluginRegistry } from "../plugins/registry.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { buildGatewayReloadPlan } from "./config-reload-plan.js";
 import { publishOperatorRoleConfigChange } from "./operator-role-policy.js";
 import { prepareGatewayOperatorRunAuthority } from "./operator-run-authority.js";
@@ -57,7 +57,7 @@ vi.mock("./config-reload.js", async () => {
 });
 
 it("forwards live status and invalidates config.get on watcher commit", async () => {
-  const initialConfig = { session: { store: "/tmp/sessions.json" } } as OConfig;
+  const initialConfig = { session: { store: "/tmp/sessions.json" } } as AurotroneConfig;
   const pluginRegistry = createEmptyPluginRegistry();
   const broadcast = vi.fn();
   const invalidateMentions = vi.fn();
@@ -115,7 +115,7 @@ it("forwards live status and invalidates config.get on watcher commit", async ()
   commit("gateway.roles");
   expect(invalidateMentions).toHaveBeenCalledOnce();
 
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const profile = ensureProfileForEmail("committed-policy@example.test");
     gatewayContext.getRuntimeConfig = () => getRuntimeConfigSnapshot() ?? initialConfig;
     gatewayContext.getCommittedRuntimeConfig = expectDefined(
@@ -136,7 +136,7 @@ it("forwards live status and invalidates config.get on watcher commit", async ()
       );
     const original = await capture();
     let duringActivation: Awaited<ReturnType<typeof capture>> | undefined;
-    const candidate: OConfig = {
+    const candidate: AurotroneConfig = {
       ...initialConfig,
       gateway: {
         roles: {
@@ -170,14 +170,14 @@ it("forwards live status and invalidates config.get on watcher commit", async ()
   });
 
   const retireStoreOwner = vi.fn();
-  const storeOwnerKey = Symbol.for("o.test.managedReloadStoreOwner");
+  const storeOwnerKey = Symbol.for("aurotrone.test.managedReloadStoreOwner");
   registerSystemEventStoreOwner(storeOwnerKey, retireStoreOwner);
   try {
-    const presentation: OConfig = {
+    const presentation: AurotroneConfig = {
       ...initialConfig,
       ui: { prefs: { sidebarEntries: ["route:usage"] } },
     };
-    const replacement: OConfig = {
+    const replacement: AurotroneConfig = {
       ...presentation,
       session: { store: "/tmp/replacement-sessions.json" },
     };

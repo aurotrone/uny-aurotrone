@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { withTestTimeout } from "../../../test/helpers/promise.js";
 import { drainFileLockStateForTest } from "../../infra/file-lock.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import { createOAuthManager } from "./oauth-manager.js";
 import { mockOAuthProviderOperations } from "./oauth-native-provider.test-support.js";
@@ -13,7 +13,7 @@ import type { OAuthCredential } from "./types.js";
 afterEach(() => vi.restoreAllMocks());
 
 it("cancels credential observation while the profile lock remains held", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "oauth-preclaim-cancel", agentEnv: "main" },
     async (state) => {
       const profileId = "synthetic:locked";

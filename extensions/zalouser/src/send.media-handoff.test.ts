@@ -1,5 +1,5 @@
 import type { LookupAddress } from "node:dns";
-import type { DispatcherAwareRequestInit } from "o/plugin-sdk/runtime-fetch";
+import type { DispatcherAwareRequestInit } from "aurotrone/plugin-sdk/runtime-fetch";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSendHarness, type SendHarness } from "./send.handoff.test-support.js";
 
@@ -150,7 +150,7 @@ describe("Zalouser guarded media handoff", () => {
     const proxyUrl = "http://proxy.example.com:8080";
     if (proxy) {
       vi.stubEnv("AUROTRONE_PROXY_ACTIVE", "1");
-      vi.stubEnv("AUROTRONE_PROXY_CA_FILE", "/__o_zalouser_test__/absent-ca.pem");
+      vi.stubEnv("AUROTRONE_PROXY_CA_FILE", "/__aurotrone_zalouser_test__/absent-ca.pem");
       vi.stubEnv("HTTPS_PROXY", proxyUrl);
     }
     const result = await harness.send("message.media", { text: "", mediaUrl });

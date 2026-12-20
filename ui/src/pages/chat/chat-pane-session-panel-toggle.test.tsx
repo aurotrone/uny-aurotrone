@@ -59,7 +59,7 @@ function trackToggles(options: Parameters<typeof createChatPaneSessionPanelToggl
 function fixture() {
   const definitions = createDeferred<CustomElementConstructor>();
   const commit = createDeferred<boolean>();
-  const region = document.createElement("o-chat-sidebar-region");
+  const region = document.createElement("aurotrone-chat-sidebar-region");
   const deliverPanelEvent = vi.fn();
   Object.defineProperty(region, "updateComplete", { value: commit.promise });
   region.deliverPanelEvent = deliverPanelEvent;
@@ -217,7 +217,7 @@ describe("session link-reader intent delivery", () => {
       const f = fixture();
       const heldCommit = createDeferred();
       f.owner.awaitDomCommit = () => (boundary === "pane" ? heldCommit.promise : Promise.resolve());
-      const recipient = document.createElement("o-link-reader-panel");
+      const recipient = document.createElement("aurotrone-link-reader-panel");
       Object.defineProperty(recipient, "updateComplete", {
         value: boundary === "recipient" ? heldCommit.promise : Promise.resolve(),
       });

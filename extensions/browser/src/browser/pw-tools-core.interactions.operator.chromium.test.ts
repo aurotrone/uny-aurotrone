@@ -53,7 +53,7 @@ describe.runIf(runChromiumProof)("operator input in Chromium", () => {
           server.close(() => resolve());
         }),
     );
-    const { context, cdpUrl } = await launchChromium(tempDirs.make("o-operator-input-"), {
+    const { context, cdpUrl } = await launchChromium(tempDirs.make("aurotrone-operator-input-"), {
       headless: !headed,
     });
     cleanup.push(async () => await context.close());

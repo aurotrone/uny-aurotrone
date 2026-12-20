@@ -9,7 +9,7 @@ import {
 } from "@aurotrone/fs-safe/temp";
 import { isMissingPathError } from "../infra/errno.js";
 import { captureNodeTrustedWritableAncestors } from "../infra/node-filesystem-policy.js";
-import type { OPluginNodeWorkspaceLease } from "../plugins/types.node-host.js";
+import type { AurotronePluginNodeWorkspaceLease } from "../plugins/types.node-host.js";
 import type { NodeWorkerDeviceFolders } from "./node-worker-device-folder.js";
 import {
   applyNodeWorkerPlatformTrust,
@@ -43,7 +43,7 @@ function createNodeWorkerManagedWorkspaceLease(params: {
   release: () => void;
   assertCurrent: () => void;
   redactOutput?: (text: string) => string;
-}): OPluginNodeWorkspaceLease {
+}): AurotronePluginNodeWorkspaceLease {
   try {
     params.assertCurrent();
   } catch (error) {

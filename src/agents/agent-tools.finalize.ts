@@ -5,7 +5,7 @@ import {
   type RuntimeToolInputSchemaProjection,
 } from "@aurotrone/ai/internal/tool-schema";
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ModelCompatConfig } from "../config/zod-schema.model-compat.js";
 import { LruCache } from "../infra/lru-cache.js";
 import { registerPluginMetadataProcessMemoLifecycleClear } from "../plugins/plugin-metadata-lifecycle.js";
@@ -135,7 +135,7 @@ function publishParameters(
 
 type FinalizeAgentToolsOptions = {
   tools: AnyAgentTool[];
-  config?: OConfig;
+  config?: AurotroneConfig;
   preparedModelRuntime?: { metadataSnapshot: PluginMetadataSnapshot };
   modelProvider?: string;
   modelId?: string;

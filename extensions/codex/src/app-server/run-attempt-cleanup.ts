@@ -1,5 +1,5 @@
-import { clearActiveEmbeddedRun } from "o/plugin-sdk/agent-harness-runtime";
-import { isIncognitoSessionKey } from "o/plugin-sdk/session-key-runtime";
+import { clearActiveEmbeddedRun } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { isIncognitoSessionKey } from "aurotrone/plugin-sdk/session-key-runtime";
 import { terminateCodexBackgroundTerminals } from "./attempt-client-cleanup.js";
 import { scheduleCodexNativeHookRelayUnregister } from "./native-hook-relay.js";
 import type { CodexAttemptActiveTurn } from "./run-attempt-active-turn.js";

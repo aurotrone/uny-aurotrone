@@ -1,6 +1,6 @@
 import path from "node:path";
 import { getAgentWorkspaceAccess } from "../../agents/workspace-access.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { prepareBinaryAvailability } from "../../shared/config-eval.js";
 import { evaluateEntryRequirementsForCurrentPlatform } from "../../shared/entry-status.js";
@@ -51,7 +51,7 @@ const skillsLogger = createSubsystemLogger("skills");
 let hasWarnedMissingBundledDir = false;
 
 type SkillRequirementsContext = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   hasWorkspaceBin: typeof hasBinary;
   platform: string;
   eligibility?: SkillEligibilityContext;
@@ -99,7 +99,7 @@ function buildSkillRequirements(entry: SkillEntry, context: SkillRequirementsCon
 }
 
 type WorkspaceSkillStatusOptions = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   managedSkillsDir?: string;
   entries?: SkillEntry[];
   eligibility?: SkillEligibilityContext;
@@ -239,10 +239,10 @@ export function buildWorkspaceSkillStatus(
     const { required, ...requirements } = buildSkillRequirements(entry, context);
     const skillSource = resolveSkillSource(entry.skill);
     const blockedByAgentFilter =
-      skillSource !== "o-workshop" &&
+      skillSource !== "aurotrone-workshop" &&
       agentSkillSet !== undefined &&
       !agentSkillSet.has(entry.skill.name);
-    const bundled = skillSource === "o-bundled" || skillSource === "o-custodian";
+    const bundled = skillSource === "aurotrone-bundled" || skillSource === "aurotrone-custodian";
     const availableToAgent = requirements.eligible && !blockedByAgentFilter;
     const userInvocable = isSkillUserInvocable(entry);
 

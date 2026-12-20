@@ -1,19 +1,19 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import assert from "node:assert/strict";
 import {
   registerProviderPlugin,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 const { fetchWithSsrFGuardMock } = vi.hoisted(() => ({ fetchWithSsrFGuardMock: vi.fn() }));
-vi.mock("o/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/ssrf-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>()),
   fetchWithSsrFGuard: fetchWithSsrFGuardMock,
 }));
 import plugin from "./index.js";
 import { inworldTTS, listInworldVoices } from "./tts.js";
 type GuardRequest = Parameters<
-  typeof import("o/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard
+  typeof import("aurotrone/plugin-sdk/ssrf-runtime").fetchWithSsrFGuard
 >[0];
 function queueResponse(body: string | object | Response, status = 200) {
   const response =
@@ -43,7 +43,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 afterAll(() => {
-  vi.doUnmock("o/plugin-sdk/ssrf-runtime");
+  vi.doUnmock("aurotrone/plugin-sdk/ssrf-runtime");
   vi.resetModules();
 });
 

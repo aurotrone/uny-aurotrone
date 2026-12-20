@@ -5,7 +5,7 @@ import {
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { isPluginOwnedBindingMetadata } from "../../plugins/conversation-binding-metadata.js";
 import { groupPluginRecords as groupRecords } from "../../plugins/record-groups.js";
-import type { DB as OStateKyselyDatabase } from "../../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
 import { registerNodeSqliteDisposeCallback } from "../kysely-sync-cache-state.js";
 import {
   createSqliteQueryCache,
@@ -33,7 +33,7 @@ export const CURRENT_BINDINGS_ID_PREFIX = "generic:";
 const CURRENT_BINDING_CONVERSATION_KIND = "current";
 
 type CurrentConversationBindingDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "current_conversation_bindings"
 >;
 

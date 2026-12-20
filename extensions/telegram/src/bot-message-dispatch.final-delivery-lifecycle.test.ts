@@ -2,11 +2,11 @@ import { Bot } from "grammy";
 import {
   createAcceptedChannelDeliveryResult,
   createChannelPartialDeliveryError,
-} from "o/plugin-sdk/channel-inbound";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { questionGatewayRuntime } from "o/plugin-sdk/question-gateway-runtime";
-import { dispatchReplyWithBufferedBlockDispatcher as dispatchThroughSharedOwner } from "o/plugin-sdk/reply-dispatch-runtime";
-import { asNonArrayRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { questionGatewayRuntime } from "aurotrone/plugin-sdk/question-gateway-runtime";
+import { dispatchReplyWithBufferedBlockDispatcher as dispatchThroughSharedOwner } from "aurotrone/plugin-sdk/reply-dispatch-runtime";
+import { asNonArrayRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   createBot,

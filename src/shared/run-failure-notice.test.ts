@@ -44,7 +44,7 @@ it("keeps only a bounded model, an applicable deadline and allowlisted access co
 describe("desktop failure detail", () => {
   const readDesktop = (message: unknown) => readRunFailureNotice(message, { audience: "desktop" });
   const message = {
-    oRunError: {
+    aurotroneRunError: {
       runId: "failed-run",
       summary: "Your request couldn't be completed.",
       desktopSummary: "Aurotrone storage is busy. Check its status before retrying.",
@@ -52,15 +52,15 @@ describe("desktop failure detail", () => {
   };
 
   it("keeps the shared summary unless the desktop viewer opts in", () => {
-    expect(readRunFailureNotice(message)?.summary).toBe(message.oRunError.summary);
-    expect(readDesktop(message)?.summary).toBe(message.oRunError.desktopSummary);
+    expect(readRunFailureNotice(message)?.summary).toBe(message.aurotroneRunError.summary);
+    expect(readDesktop(message)?.summary).toBe(message.aurotroneRunError.desktopSummary);
     expect(readRunFailureNotice(message)?.summaryAsTitle).toBeUndefined();
     expect(readDesktop(message)?.summaryAsTitle).toBe(true);
   });
 
   it("decodes only the shared provider excerpt for plain-text readers", () => {
     const read = (summary: string, desktopSummary?: string) => {
-      const receipt = { oRunError: { runId: "failed-run", summary, desktopSummary } };
+      const receipt = { aurotroneRunError: { runId: "failed-run", summary, desktopSummary } };
       expect(readRunFailureNotice(receipt)?.summary).toBe(summary);
       return readDesktop(receipt)?.summary;
     };
@@ -75,9 +75,9 @@ describe("desktop failure detail", () => {
 
   it.each([undefined, "", "  ", 42, {}])("ignores invalid desktop detail %j", (desktopSummary) => {
     const notice = readDesktop({
-      oRunError: { ...message.oRunError, desktopSummary },
+      aurotroneRunError: { ...message.aurotroneRunError, desktopSummary },
     });
-    expect(notice?.summary).toBe(message.oRunError.summary);
+    expect(notice?.summary).toBe(message.aurotroneRunError.summary);
     expect(notice?.summaryAsTitle).toBeUndefined();
   });
 
@@ -87,8 +87,8 @@ describe("desktop failure detail", () => {
 
   it("keeps explicit desktop copy and reads only the public presentation fields", () => {
     const receipt = {
-      oRunError: {
-        ...message.oRunError,
+      aurotroneRunError: {
+        ...message.aurotroneRunError,
         presentation: {
           title: "  The shared title. ",
           description: " Check the latest messages. ",
@@ -105,17 +105,17 @@ describe("desktop failure detail", () => {
       recoveries: ["refresh", "start_new_session"],
       details: "Published diagnostic.",
     });
-    expect(readDesktop(receipt)?.presentation?.title).toBe(message.oRunError.desktopSummary);
+    expect(readDesktop(receipt)?.presentation?.title).toBe(message.aurotroneRunError.desktopSummary);
     expect(presentation && formatRunFailurePresentationText(presentation)).toBe(
       "The shared title. Check the latest messages.",
     );
     expect(
       readRunFailureNotice({
-        oRunError: { ...receipt.oRunError, presentation: { title: " " } },
+        aurotroneRunError: { ...receipt.aurotroneRunError, presentation: { title: " " } },
       }),
     ).toEqual({
-      runId: message.oRunError.runId,
-      summary: message.oRunError.summary,
+      runId: message.aurotroneRunError.runId,
+      summary: message.aurotroneRunError.summary,
     });
   });
 });

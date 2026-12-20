@@ -7,8 +7,8 @@ import {
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { normalizeSqliteNumber } from "../../infra/sqlite-number.js";
 import { registerSecretValueForRedaction } from "../../logging/secret-redaction-registry.js";
-import { ensureSecretStoreSchema } from "../../state/o-state-db-schema-additive.js";
-import type { DB as OStateKyselyDatabase } from "../../state/o-state-db.generated.js";
+import { ensureSecretStoreSchema } from "../../state/aurotrone-state-db-schema-additive.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
 import {
   assertHiddenGitHubSecretRecordName,
   classifyHiddenGitHubStoreName,
@@ -19,8 +19,8 @@ import {
 import { withMissingSecretStoreFallback } from "./secret-store-sqlite.js";
 import { SecretStoreValidationError } from "./secret-store-validation-error.js";
 import { assertSecretStoreValueLength } from "./secret-store-value.js";
-type HiddenGitHubStoreDatabase = Pick<OStateKyselyDatabase, "secret_store_entries">;
-type HiddenGitHubStoreRow = Selectable<OStateKyselyDatabase["secret_store_entries"]>;
+type HiddenGitHubStoreDatabase = Pick<AurotroneStateKyselyDatabase, "secret_store_entries">;
+type HiddenGitHubStoreRow = Selectable<AurotroneStateKyselyDatabase["secret_store_entries"]>;
 export class PersonalGitHubStateError extends Error {
   constructor() {
     super("Personal GitHub state is invalid; disconnect and reconnect My GitHub.");

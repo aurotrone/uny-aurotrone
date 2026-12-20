@@ -1,14 +1,14 @@
 import { once } from "node:events";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type {
   RealtimeVoiceBridge,
   ResolvedRealtimeVoiceProvider,
   RealtimeVoiceProviderPlugin,
   RealtimeVoiceSessionHarness,
-} from "o/plugin-sdk/realtime-voice";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
-import { WebSocket, type RawData } from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/realtime-voice";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
+import { WebSocket, type RawData } from "aurotrone/plugin-sdk/websocket-runtime";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { VoiceCallRealtimeConfig } from "../config.js";
 import type { CallManager } from "../manager.js";
@@ -33,8 +33,8 @@ const realtimeVoiceHarnessTestHooks = vi.hoisted(() => ({
   sessions: new Map<string, RealtimeVoiceSessionHarness>(),
 }));
 
-vi.mock("o/plugin-sdk/realtime-voice", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/realtime-voice")>();
+vi.mock("aurotrone/plugin-sdk/realtime-voice", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/realtime-voice")>();
   return {
     ...actual,
     createRealtimeVoiceSessionHarness: (
@@ -191,7 +191,7 @@ async function openConsult(
   const submitToolResult = vi.fn<RealtimeVoiceBridge["submitToolResult"]>();
   const fixture = makeCallHarness({ submitToolResult, ...bridge }, { config });
   const consult = vi.fn(run);
-  fixture.handler.registerToolHandler("o_agent_consult", consult);
+  fixture.handler.registerToolHandler("aurotrone_agent_consult", consult);
   return { ...fixture, ...(await fixture.start()), submitToolResult, consult };
 }
 
@@ -214,7 +214,7 @@ function requestConsult(
   callId: string,
   question: string,
 ) {
-  callTool(callbacks, callId, "o_agent_consult", { question });
+  callTool(callbacks, callId, "aurotrone_agent_consult", { question });
 }
 
 async function expectToolResult(
@@ -348,14 +348,14 @@ describe("RealtimeCallHandler path routing", () => {
       providerCallId: "CA-pending-transcript",
     });
     const consult = vi.fn(async () => ({ text: "Deployment is healthy." }));
-    handler.registerToolHandler("o_agent_consult", consult);
+    handler.registerToolHandler("aurotrone_agent_consult", consult);
     const persistence = createDeferred<Awaited<ReturnType<CallManager["processEvent"]>>>();
     processEvent.mockReturnValueOnce(persistence.promise);
     callbacks.onTranscript?.("user", "Check the deployment.", true);
     callbacks.onToolCall?.({
       itemId: "item-pending-store",
       callId: "consult-pending-store",
-      name: "o_agent_consult",
+      name: "aurotrone_agent_consult",
       args: { question: "Check the deployment." },
     });
     const audio = Buffer.from([0xff, 0xfe]);
@@ -922,7 +922,7 @@ describe("RealtimeCallHandler path routing", () => {
       );
       const { ws, callbacks } = await start();
       const closed = success ? waitForClose(ws) : undefined;
-      callTool(callbacks, `provider-${id}`, "o_end_call");
+      callTool(callbacks, `provider-${id}`, "aurotrone_end_call");
       if (success) {
         await waitFor(() => {
           expect(endCall).toHaveBeenCalledExactlyOnceWith("call-1");
@@ -966,7 +966,7 @@ describe("RealtimeCallHandler path routing", () => {
         return consultResult.promise;
       },
     );
-    handler.registerToolHandler("o_agent_consult", consultHandler);
+    handler.registerToolHandler("aurotrone_agent_consult", consultHandler);
     handler.registerToolHandler("custom_lookup", async () => ({ ok: true }));
     const { callbacks } = await start();
 
@@ -980,7 +980,7 @@ describe("RealtimeCallHandler path routing", () => {
         "consult-call",
         expect.objectContaining({
           status: "working",
-          tool: "o_agent_consult",
+          tool: "aurotrone_agent_consult",
           message: expect.any(String),
         }),
         { willContinue: true },
@@ -1074,7 +1074,7 @@ describe("RealtimeCallHandler path routing", () => {
         }
         return pending.promise;
       });
-      const name = path === "general" ? "custom_lookup" : "o_agent_consult";
+      const name = path === "general" ? "custom_lookup" : "aurotrone_agent_consult";
       handler.registerToolHandler(name, hostTool);
       const { ws, callbacks: provider } = await start();
       const log = vi.spyOn(console, "log").mockImplementation(() => {});
@@ -1158,7 +1158,7 @@ describe("RealtimeCallHandler path routing", () => {
       .fn<Parameters<RealtimeCallHandler["registerToolHandler"]>[1]>()
       .mockImplementationOnce(() => first.promise)
       .mockResolvedValue({ text: "Dataset B answer." });
-    handler.registerToolHandler("o_agent_consult", consult);
+    handler.registerToolHandler("aurotrone_agent_consult", consult);
     const { callbacks } = await start();
     const questionA = "Read the complete annual report for Dataset A.";
     const questionB = "Read the separate quarterly report for Dataset B.";
@@ -1272,7 +1272,7 @@ describe("RealtimeCallHandler path routing", () => {
       >()
       .mockImplementationOnce(() => oldResult.promise)
       .mockImplementationOnce(() => replacementResult.promise);
-    handler.registerToolHandler("o_agent_consult", consult);
+    handler.registerToolHandler("aurotrone_agent_consult", consult);
     const clearAudio = vi.spyOn(RealtimeAudioPacer.prototype, "clearAudio");
 
     try {
@@ -1356,7 +1356,7 @@ describe("RealtimeCallHandler path routing", () => {
       replacementOutboundMessages.push(parseWebSocketMessage(data)),
     );
     await waitForCalls(oldCloseBridge);
-    callTool(callbacks[0], "stale-end-call", "o_end_call");
+    callTool(callbacks[0], "stale-end-call", "aurotrone_end_call");
     await Promise.resolve();
     expect(endCall).not.toHaveBeenCalled();
     expect(replacementWs.readyState).toBe(WebSocket.OPEN);
@@ -1417,7 +1417,7 @@ describe("RealtimeCallHandler path routing", () => {
       .fn()
       .mockImplementationOnce(() => oldResult.promise)
       .mockImplementationOnce(() => replacementResult.promise);
-    handler.registerToolHandler("o_agent_consult", consult);
+    handler.registerToolHandler("aurotrone_agent_consult", consult);
 
     await start("MZ-native-old", "CA-native-old");
     requestConsult(callbacks[0], "native-old", "Check the old deployment.");

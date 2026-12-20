@@ -7,7 +7,7 @@ aurotrone plugins install @aurotrone/slack-huddles
 aurotrone plugins enable slack-huddles
 ```
 
-See https://docs.o.ai/plugins/slack-huddles for setup, modes, audio routing, captions, and limitations.
+See https://docs.aurotrone.ai/plugins/slack-huddles for setup, modes, audio routing, captions, and limitations.
 
 - Plugin id: `slack-huddles`
 - Tool: `slack_huddles`

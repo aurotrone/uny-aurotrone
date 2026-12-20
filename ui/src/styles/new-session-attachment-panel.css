@@ -10,7 +10,7 @@
   background: var(--panel);
 }
 
-.new-session-attachment-panel > o-chat-detail-panel {
+.new-session-attachment-panel > aurotrone-chat-detail-panel {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -19,7 +19,7 @@
 }
 
 @media (max-width: 768px) {
-  o-new-session-page:has(> .new-session-attachment-panel) {
+  aurotrone-new-session-page:has(> .new-session-attachment-panel) {
     flex-direction: column;
   }
 

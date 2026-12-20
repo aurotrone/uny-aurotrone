@@ -3,10 +3,10 @@ import { setImmediate } from "node:timers/promises";
 import {
   implicitMentionKindWhen,
   resolveInboundMentionDecision,
-} from "o/plugin-sdk/channel-mention-gating";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/channel-mention-gating";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CoreConfig } from "../../types.js";
 import { getMatrixMonitorIndexTestHarness } from "./index.test-helpers.js";
@@ -32,7 +32,7 @@ describe("Matrix monitor credential discovery", () => {
   const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     afterEach(async () => {
       vi.restoreAllMocks();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       vi.unstubAllEnvs();
       cleanup();
     }),
@@ -107,7 +107,7 @@ describe("Matrix monitor credential discovery", () => {
             : { homeserver: "https://other.example.org" }),
         });
       }
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       const started = createDeferred<void>();
       harness.resolveSharedMatrixClient.mockImplementationOnce(async () => {
         const client = await harness.resolveSharedMatrixClientImpl();

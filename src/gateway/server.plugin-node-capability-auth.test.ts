@@ -34,8 +34,8 @@ const WS_REJECT_TIMEOUT_MS = 2_000;
 const WS_CONNECT_TIMEOUT_MS = 5_000;
 const HTTP_REQUEST_TIMEOUT_MS = 15_000;
 const SERVER_CLOSE_TIMEOUT_MS = 5_000;
-const CANVAS_HOST_PATH = "/__o__/canvas";
-const CANVAS_WS_PATH = "/__o__/test/ws";
+const CANVAS_HOST_PATH = "/__aurotrone__/canvas";
+const CANVAS_WS_PATH = "/__aurotrone__/test/ws";
 
 afterEach(() => clearRuntimeConfigSnapshot());
 

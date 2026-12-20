@@ -35,7 +35,7 @@ describe("CLI yield turn end", () => {
     turnEnd.markDelivered(true);
     turnEnd.beginInput();
     turnEnd.observe("sessions_yield", alreadyPending);
-    turnEnd.onToolResult("mcp__o__sessions_yield", false);
+    turnEnd.onToolResult("mcp__aurotrone__sessions_yield", false);
     await Promise.resolve();
     expect(interrupt).not.toHaveBeenCalled();
     expect(turnEnd.suppressesAssistantOutput()).toBe(false);
@@ -50,7 +50,7 @@ describe("CLI yield turn end", () => {
       const { interrupt, turnEnd } = setup();
       turnEnd.markDelivered(true);
       turnEnd.observe("sessions_yield", pendingCall(state, wakeArmed));
-      turnEnd.onToolResult("mcp__o__sessions_yield", false);
+      turnEnd.onToolResult("mcp__aurotrone__sessions_yield", false);
       await Promise.resolve();
       expect(interrupt).not.toHaveBeenCalled();
       expect(turnEnd.suppressesAssistantOutput()).toBe(false);
@@ -60,7 +60,7 @@ describe("CLI yield turn end", () => {
   it("ends an optional settle wake at a resuming already_pending without a reply", async () => {
     const { interrupt, turnEnd } = setup({ isOptionalSettleWake: () => true });
     turnEnd.observe("sessions_yield", alreadyPending);
-    turnEnd.onToolResult("mcp__o__sessions_yield", false);
+    turnEnd.onToolResult("mcp__aurotrone__sessions_yield", false);
     await vi.waitFor(() => expect(interrupt).toHaveBeenCalledWith("source_reply"));
     expect(turnEnd.suppressesAssistantOutput()).toBe(true);
   });
@@ -73,7 +73,7 @@ describe("CLI yield turn end", () => {
     async (state, wakeArmed) => {
       const { interrupt, turnEnd } = setup({ isOptionalSettleWake: () => true });
       turnEnd.observe("sessions_yield", pendingCall(state, wakeArmed));
-      turnEnd.onToolResult("mcp__o__sessions_yield", false);
+      turnEnd.onToolResult("mcp__aurotrone__sessions_yield", false);
       await Promise.resolve();
       expect(interrupt).not.toHaveBeenCalled();
     },
@@ -82,7 +82,7 @@ describe("CLI yield turn end", () => {
   it("keeps the turn open once the settle wake owes a reply", async () => {
     const { interrupt, turnEnd } = setup({ isOptionalSettleWake: () => false });
     turnEnd.observe("sessions_yield", alreadyPending);
-    turnEnd.onToolResult("mcp__o__sessions_yield", false);
+    turnEnd.onToolResult("mcp__aurotrone__sessions_yield", false);
     await Promise.resolve();
     expect(interrupt).not.toHaveBeenCalled();
     expect(turnEnd.suppressesAssistantOutput()).toBe(false);

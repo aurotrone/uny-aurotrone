@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
-import { sliceUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { sliceUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { fitsTelegramCallbackData } from "./approval-callback-data.js";
 
 export type ButtonRow = Array<{ text: string; callback_data: string }>;
@@ -47,7 +47,7 @@ const CALLBACK_PREFIX = {
 
 function hashOpaqueCallback(domain: "model" | "provider", ...values: string[]): string {
   return createHash("sha256")
-    .update(JSON.stringify([`o.telegram.${domain}-callback.v1`, ...values]))
+    .update(JSON.stringify([`aurotrone.telegram.${domain}-callback.v1`, ...values]))
     .digest("base64url");
 }
 

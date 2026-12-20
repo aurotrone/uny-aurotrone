@@ -14,12 +14,12 @@ import {
   deferSqliteWorkerCommitReceipt,
   requestSqliteWorkerOperationAdmission,
 } from "../../infra/sqlite-worker-operation-admission.js";
-import { withFreshOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly-open.js";
+import { withFreshAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly-open.js";
 import {
   withArtifactPreservingStateReads,
-  withExistingOStateDatabaseReadOnly,
-} from "../../state/o-state-db-readonly.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+  withExistingAurotroneStateDatabaseReadOnly,
+} from "../../state/aurotrone-state-db-readonly.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import { personalCredentialPublication } from "../../state/user-model-account-authority.js";
 import {
   encodeUserModelAuthProfile,
@@ -84,7 +84,7 @@ function readAuthProfileSource(
   }
   try {
     if (source.kind === "agent") {
-      const result = withFreshOAgentDatabaseReadOnly(
+      const result = withFreshAurotroneAgentDatabaseReadOnly(
         ({ db }) => readAuthProfileRows(db, source.databasePath, "agent"),
         { agentId: source.agentId, path: source.databasePath, env: options.env },
         { snapshot: true },
@@ -92,7 +92,7 @@ function readAuthProfileSource(
       return result.found ? result.value : missing;
     }
     return (
-      withExistingOStateDatabaseReadOnly(({ db }) => {
+      withExistingAurotroneStateDatabaseReadOnly(({ db }) => {
         const read = () => readAuthProfileRows(db, source.databasePath, "shared-state");
         return isPostgresSqlConnection(db) ? runSqliteReadSnapshotSync(db, read) : read();
       }, options) ?? missing
@@ -109,7 +109,7 @@ export const authProfileOperations = {
   ) => {
     const database = open();
     requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });
-    return runOStateWriteTransaction(
+    return runAurotroneStateWriteTransaction(
       ({ db }) => {
         const result = enrollAuthProfileAuthorizationInDatabase(db, "shared-state", input);
         requestSqliteWorkerOperationAdmission({ stage: "commit", facts: undefined });
@@ -160,7 +160,7 @@ export const authProfileOperations = {
     return committed;
   },
   "authProfiles.update": (input: AuthStoreUpdateInput, { stateOptions }) =>
-    runOStateWriteTransaction(
+    runAurotroneStateWriteTransaction(
       ({ db }) => {
         updateAuthProfileStoreInDatabase(db, "shared-state", input);
         requestSqliteWorkerOperationAdmission({ stage: "commit", facts: undefined });
@@ -174,7 +174,7 @@ export const authProfileOperations = {
     { stateOptions },
   ): AuthProfileUsageResult => {
     requestSqliteWorkerOperationAdmission({ stage: "transaction", facts: undefined });
-    return runOStateWriteTransaction(
+    return runAurotroneStateWriteTransaction(
       ({ db, path }) => {
         const receipt = recordAuthProfileUsageInDatabase(db, path, "shared-state", input);
         requestSqliteWorkerOperationAdmission({ stage: "commit", facts: undefined });

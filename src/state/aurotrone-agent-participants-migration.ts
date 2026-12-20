@@ -3,11 +3,11 @@ import { assertSqliteSchemaContains } from "../infra/sqlite-schema-contract.js";
 import {
   LEGACY_PARTICIPANTS_SCHEMA,
   LEGACY_PARTICIPANT_OPTIONAL_COLUMNS,
-} from "./o-agent-schema-history.js";
-import { sessionParticipantsSchemaSql } from "./o-agent-session-participants-schema.js";
-import { tableExists, tableHasColumn } from "./o-state-db-schema-helpers.js";
+} from "./aurotrone-agent-schema-history.js";
+import { sessionParticipantsSchemaSql } from "./aurotrone-agent-session-participants-schema.js";
+import { tableExists, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
 
-export { LEGACY_PARTICIPANT_OPTIONAL_COLUMNS } from "./o-agent-schema-history.js";
+export { LEGACY_PARTICIPANT_OPTIONAL_COLUMNS } from "./aurotrone-agent-schema-history.js";
 
 const MIGRATION_TABLE = "session_participants_identity_migration";
 export function migrateSessionParticipantsSchema(database: DatabaseSync, pathname: string): void {

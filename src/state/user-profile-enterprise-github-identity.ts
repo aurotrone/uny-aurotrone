@@ -4,7 +4,7 @@ import type { EngineConnection } from "../infra/sql-connection.js";
 import { parseEnterpriseGitHubPrincipal } from "../shared/enterprise-github-principal.js";
 import { normalizeVerifiedEmail } from "../shared/verified-email.js";
 import { normalizeGitHubLogin } from "../utils/github-login.js";
-import { tableHasColumn } from "./o-state-db-schema-helpers.js";
+import { tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
 import { userProfilesDb } from "./user-profiles-internal.js";
 import type { EnterpriseGitHubIdentity } from "./user-profiles.types.js";
 

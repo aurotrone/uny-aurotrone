@@ -4,18 +4,18 @@ import {
   createDeferred,
   createPermitPool,
   runInDetachedAsyncContext,
-} from "o/plugin-sdk/concurrency-runtime";
-import { createNodeProxyAgent } from "o/plugin-sdk/fetch-runtime";
+} from "aurotrone/plugin-sdk/concurrency-runtime";
+import { createNodeProxyAgent } from "aurotrone/plugin-sdk/fetch-runtime";
 import {
   fetchWithSsrFGuard,
   isBlockedHostnameOrIp,
   resolvePinnedHostnameWithPolicy,
-} from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   rejectWebSocketUpgrade,
   WebSocket,
   WebSocketServer,
-} from "o/plugin-sdk/websocket-runtime";
+} from "aurotrone/plugin-sdk/websocket-runtime";
 import { splitCacheRoute } from "./inference-cache-route.js";
 import { createCodexInferenceContext } from "./inference-context.js";
 import {

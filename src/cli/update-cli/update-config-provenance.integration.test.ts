@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createAccountListHelpers } from "../../channels/plugins/account-helpers.js";
 import * as legacyBindingRepair from "../../commands/doctor/shared/legacy-config-binding-repair.runtime.js";
 import type { runPostCorePluginConvergence as Converge } from "../../commands/doctor/shared/post-core-plugin-convergence.js";
 import * as configIO from "../../config/io.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { POST_CORE_UPDATE_REQUESTED_CHANNEL_ENV } from "../../infra/update-post-core-context.js";
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import type * as DoctorContractRegistry from "../../plugins/doctor-contract-registry.js";
@@ -16,7 +16,7 @@ import { createPluginManifestRecordFixture } from "../../plugins/plugin-metadata
 import * as pluginModuleLoader from "../../plugins/plugin-module-loader-cache.js";
 import { getActivePluginRegistry, setActivePluginRegistry } from "../../plugins/runtime.js";
 import { defaultRuntime } from "../../runtime.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import * as channelFixtures from "../../test-utils/channel-plugins.js";
 import { pluginSyncResult, postCoreConvergenceResult } from "./update-cli-config.test-support.js";
 import { resultFixture } from "./update-command-fixtures.test-support.js";
@@ -51,7 +51,7 @@ vi.mock("../../plugins/doctor-contract-registry.js", async (importOriginal) => {
 });
 // mock-isolation: Model cohort config mutations without installing plugin packages.
 vi.mock("../../plugins/update-cohort.js", () => ({
-  convergePluginReleaseCohort: async ({ config }: { config: OConfig }) => {
+  convergePluginReleaseCohort: async ({ config }: { config: AurotroneConfig }) => {
     vi.stubEnv("UPDATE_PROVENANCE_TOKEN", "synthetic-after");
     return {
       config: { ...config, gateway: { ...config.gateway, port: 19001 } },
@@ -134,7 +134,7 @@ beforeEach(() => {
 
 afterEach(() => {
   setActivePluginRegistry(previousRegistry ?? channelFixtures.createTestRegistry());
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   configIO.resetConfigRuntimeState();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
@@ -204,7 +204,7 @@ it("preserves the historical account owner and narrower route through update cha
       configWriteOptions: writeOptions,
       jsonMode: true,
     });
-    const persisted = JSON.parse(await fs.readFile(configPath, "utf8")) as OConfig;
+    const persisted = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
     expect(persisted.bindings).toEqual([
       narrowerRoute,
       { agentId: "ops", match: { channel: "discord", accountId: "default" } },
@@ -297,7 +297,7 @@ it.each([
           deferCompletionCache: true,
         });
       }
-      const saved = JSON.parse(await fs.readFile(configPath, "utf8")) as OConfig;
+      const saved = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
       expect(saved.gateway).toMatchObject({
         auth: { token: "${UPDATE_PROVENANCE_TOKEN}" },
         ...(flow === "legacy" ? { bind: "loopback" } : { port: 19001 }),

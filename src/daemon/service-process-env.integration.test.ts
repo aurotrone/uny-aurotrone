@@ -37,7 +37,7 @@ describe.skipIf(process.platform === "win32")("native control environment bounda
   it.skipIf(process.getuid?.() === 0)(
     "inspects the user manager from an inaccessible operator working directory",
     async () => {
-      await withTempDir("o-manager-cwd-", async (temp) => {
+      await withTempDir("aurotrone-manager-cwd-", async (temp) => {
         const home = await fs.realpath(temp);
         const callerDirectory = path.join(home, "operator");
         await fs.mkdir(callerDirectory);
@@ -86,7 +86,7 @@ try {
   it.each(["direct", "stale", "machine"])(
     "keeps systemctl and busctl routing for %s sessions",
     async (session) => {
-      await withTempDir("o-manager-route-", async (temp) => {
+      await withTempDir("aurotrone-manager-route-", async (temp) => {
         const home = await fs.realpath(temp);
         const fallback = session === "machine";
         const bus = fallback
@@ -178,7 +178,7 @@ for (const execute of [execSystemctlUser, execBusctlUser]) {
   );
 
   it("keeps loginctl account and sudo routing while closing both child environments", async () => {
-    await withTempDir("o-linger-env-", async (temp) => {
+    await withTempDir("aurotrone-linger-env-", async (temp) => {
       const home = await fs.realpath(temp);
       const callsPath = path.join(home, "calls.jsonl");
       for (const command of ["loginctl", "sudo"]) {
@@ -222,9 +222,9 @@ assert.equal(process.getuid, realGetuid);
   });
 
   it("preserves effective service facts without leaking them to native children", async () => {
-    await withTempDir("o-service-env-", async (temp) => {
+    await withTempDir("aurotrone-service-env-", async (temp) => {
       const home = await fs.realpath(temp);
-      const unit = "o-boundary.service";
+      const unit = "aurotrone-boundary.service";
       const unitPath = path.join(home, ".config/systemd/user", unit);
       const envFile = path.join(home, "service.env");
       const callsPath = path.join(home, "calls.jsonl");
@@ -250,7 +250,7 @@ assert.equal(process.getuid, realGetuid);
       ];
       const definition = [
         "[Service]",
-        "ExecStart=/usr/bin/o gateway run",
+        "ExecStart=/usr/bin/aurotrone gateway run",
         ...inline.map((entry) => `Environment=${entry}`),
         `EnvironmentFile=${envFile}`,
         "",
@@ -261,7 +261,7 @@ assert.equal(process.getuid, realGetuid);
       await fs.writeFile(unitPath, definition);
       await fs.writeFile(envFile, fileContents);
       const serviceProperties = buildSystemdManagerPropertyOutput({
-        programArguments: ["/usr/bin/o", "gateway", "run"],
+        programArguments: ["/usr/bin/aurotrone", "gateway", "run"],
         environment: inline,
         environmentFiles: [[envFile, false]],
       });

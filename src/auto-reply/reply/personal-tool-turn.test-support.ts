@@ -18,7 +18,7 @@ import {
   withGatewayToolCallerIdentity,
   withGatewayPersonalToolUser,
 } from "../../agents/tools/gateway-caller-context.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { AgentRuntimeIdentity } from "../../gateway/agent-runtime-identity-token.js";
 import type { GatewayClient, GatewayContextResolver } from "../../gateway/server-methods/types.js";
 import type { GatewayUiCommandTarget } from "../../gateway/ui-command-target.types.js";
@@ -126,7 +126,7 @@ type PreparedRun = Pick<EmbeddedAgentQueueHandle, "toolAuthorityFingerprint">;
 export async function withPersonalToolTurn<T>(
   params: {
     owner: Person;
-    config?: OConfig;
+    config?: AurotroneConfig;
     backendKind?: "embedded" | "cli";
     hiddenQuestion?: boolean;
     sessionKey?: string;

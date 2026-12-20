@@ -57,7 +57,7 @@ serve the configured `ba-ea` agent).
 | Legacy workspace setup files                                                                                                                           | Imported during preflight; an existing SQLite setup record wins and differing milestones are printed (`legacy=... canonical=...`). Invalid files and workspace identity/version conflicts stay blocked.                                                                                                                                       |
 | Skill Workshop proposals                                                                                                                               | Exported as drafts (see [Skill Workshop proposals](#skill-workshop-proposals)).                                                                                                                                                                                                                                                               |
 | Device Pair JSON                                                                                                                                       | Imported only if the namespace has capacity and all keys verify in SQLite; otherwise the source stays with a warning. Resolve capacity, then rerun.                                                                                                                                                                                           |
-| `<state-dir>/mcp-oauth/*.json`                                                                                                                         | Stop the Gateway first. Valid credentials go to `<state-dir>/state/o.sqlite`; an existing SQLite session wins; a recreated stale file cannot restore logged-out credentials. A retired `.lock` sidecar blocks import: if Doctor reports a stale owner, confirm no older Aurotrone process runs, remove the sidecar, and rerun.          |
+| `<state-dir>/mcp-oauth/*.json`                                                                                                                         | Stop the Gateway first. Valid credentials go to `<state-dir>/state/aurotrone.sqlite`; an existing SQLite session wins; a recreated stale file cannot restore logged-out credentials. A retired `.lock` sidecar blocks import: if Doctor reports a stale owner, confirm no older Aurotrone process runs, remove the sidecar, and rerun.          |
 | Memory reindex shadows `<database>.tmp-<uuid>`                                                                                                         | Removed (with SQLite companions) once the primary is archived as `.migrated`, no primary remains, and every file is a regular file at least 24 hours old. Each file is listed on stderr before removal. Live indexes, current `.memory-reindex-<uuid>` shadows, configured import sources and unresolved legacy recovery files are untouched. |
 | Retired QMD memory backend                                                                                                                             | See [Migrating from QMD](/concepts/memory-builtin#migrating-from-qmd).                                                                                                                                                                                                                                                                        |
 
@@ -118,7 +118,7 @@ original refusals before derived blocked steps.
 
 ### Workspace setup state
 
-Doctor imports `<workspace>/o-workspace-state.json` and interrupted claims
+Doctor imports `<workspace>/aurotrone-workspace-state.json` and interrupted claims
 from every resolved agent workspace, active sandbox workspace, and configured
 `agents.defaults.workspace` root. It does not move persona or memory files.
 
@@ -180,8 +180,8 @@ first. The reserved system agents `aurotrone` and `crestodian` cannot be added o
 deleted; Doctor keeps their stores. Do not assign a preserved system-agent
 database to a different agent ID.
 
-Agent-directory discovery uses `o-agent.sqlite` and the reserved
-`incognito-o-agent.sqlite` name; custom names need a configured store,
+Agent-directory discovery uses `aurotrone-agent.sqlite` and the reserved
+`incognito-aurotrone-agent.sqlite` name; custom names need a configured store,
 registry entry or recorded deletion path. A file at the incognito reserved path
 must be moved or renamed before incognito sessions start. Legacy reindex lock
 files left after an upgrade do not mean an agent was deleted.
@@ -206,8 +206,8 @@ and the archive matches the recorded hash; removing credentials after a verified
 migration does not restore them.
 
 Doctor also reports when shared auth still uses the legacy
-`agents/main/agent/o-agent.sqlite` owner. `aurotrone doctor --fix` copies its
-auth profile and runtime-state rows into `state/o.sqlite`, verifies them,
+`agents/main/agent/aurotrone-agent.sqlite` owner. `aurotrone doctor --fix` copies its
+auth profile and runtime-state rows into `state/aurotrone.sqlite`, verifies them,
 and removes the source rows. After that, deleting `main` no longer risks fleet
 credentials. If the target already has identical credentials for every legacy
 profile, Doctor keeps the target. Different credentials, source-only profiles,

@@ -4,7 +4,7 @@ import type { HumanMention } from "./chat-types.ts";
 
 export { MAX_HUMAN_MENTIONS } from "../../../../packages/gateway-protocol/src/human-mention-limits.js";
 
-export const HUMAN_MENTION_CLIPBOARD_TYPE = "application/x-o-mentions";
+export const HUMAN_MENTION_CLIPBOARD_TYPE = "application/x-aurotrone-mentions";
 
 export function withoutMemberInvitations(
   mentions: readonly HumanMention[] | undefined,

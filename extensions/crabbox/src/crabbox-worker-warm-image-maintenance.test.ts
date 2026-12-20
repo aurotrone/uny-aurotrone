@@ -1,6 +1,6 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { expect, it, vi } from "vitest";
 import { scenario } from "./crabbox-warm-provider-scenarios.test-support.js";
 import {
@@ -283,7 +283,7 @@ it.each(["dispose", "authority", "operator delete"] as const)(
     }
     expect(s.store.lookup("expired")?.operation).toEqual(retirement);
     expect(s.checkpoints("delete")).toEqual(deletionArgs("/opt/a/crabbox"));
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     const replacement = scenario(absence, s.stateDir);
     await replacement.provider.maintain!(context());

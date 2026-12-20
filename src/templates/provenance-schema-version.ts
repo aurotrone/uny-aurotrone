@@ -1,7 +1,7 @@
 import { TEMPLATE_INSTALL_RECORD_ADOPTED_SCHEMA_VERSION } from "./provenance-agent-origin.js";
 
-const LEGACY_TEMPLATE_INSTALL_RECORD_SCHEMA_VERSION = "o.templateInstallRecord.v1" as const;
-export const TEMPLATE_INSTALL_RECORD_SCHEMA_VERSION = "o.templateInstallRecord.v2" as const;
+const LEGACY_TEMPLATE_INSTALL_RECORD_SCHEMA_VERSION = "aurotrone.templateInstallRecord.v1" as const;
+export const TEMPLATE_INSTALL_RECORD_SCHEMA_VERSION = "aurotrone.templateInstallRecord.v2" as const;
 export type TemplateInstallRecordSchemaVersion =
   | typeof LEGACY_TEMPLATE_INSTALL_RECORD_SCHEMA_VERSION
   | typeof TEMPLATE_INSTALL_RECORD_SCHEMA_VERSION

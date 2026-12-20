@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fixtureReceiptClientSource } from "../../test/helpers/fixture-receipts.js";
 import { makeTempDir } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SessionMcpRuntime } from "./agent-bundle-mcp-types.js";
 
 export async function probeMcpServer(runtime: SessionMcpRuntime, serverName: string, input = {}) {
@@ -44,7 +44,7 @@ async function handle(message) {
 for await (const line of readline.createInterface({ input: process.stdin })) void handle(JSON.parse(line));
 `,
   );
-  const config = (label = "old"): OConfig => ({
+  const config = (label = "old"): AurotroneConfig => ({
     plugins: { enabled: false },
     mcp: {
       servers: {

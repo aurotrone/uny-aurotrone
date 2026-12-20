@@ -47,7 +47,7 @@ suite.define(() => {
           heldMethods: ["chat.startup", "chat.history"],
         });
         await page.goto(`${suite.server.baseUrl}chat/main/draft-timing-12345678`);
-        const pane = page.locator("o-chat-pane.chat-pane-cache__pane--visible");
+        const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--visible");
         const composer = pane.locator(".agent-chat__composer-combobox textarea");
         const transcript = pane.locator(".chat-thread");
         const historyLoading = transcript.locator(
@@ -143,7 +143,7 @@ suite.define(() => {
         sessionKey: initialSessionKey,
       });
       await page.goto(controlUiSessionUrl(mountUrl.href, initialSessionKey));
-      const visiblePane = page.locator("o-chat-pane.chat-pane-cache__pane--visible");
+      const visiblePane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--visible");
       await expect
         .poll(() => visiblePane.evaluate((pane) => (pane as ChatPaneElement).sessionKey))
         .toBe(initialSessionKey);

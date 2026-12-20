@@ -7,9 +7,9 @@ import type {
   ProviderModelRouteResolution,
 } from "../../plugin-sdk/provider-model-types.js";
 import {
-  type OTestState,
-  withOTestState,
-} from "../../test-utils/o-test-state.js";
+  type AurotroneTestState,
+  withAurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createApiKeyCredential } from "./credential-fixtures.test-support.js";
 import type { AuthProfileStore } from "./types.js";
 
@@ -78,8 +78,8 @@ vi.mock("../../plugins/provider-model-routes.js", () => ({
 const { resolveSessionAuthSelection } = await import("./session-override.js");
 afterEach(() => authStoreMocks.reset());
 
-export async function withAuthState<T>(run: (state: OTestState) => Promise<T>): Promise<T> {
-  return await withOTestState({ layout: "state-only", prefix: "o-auth-" }, run);
+export async function withAuthState<T>(run: (state: AurotroneTestState) => Promise<T>): Promise<T> {
+  return await withAurotroneTestState({ layout: "state-only", prefix: "aurotrone-auth-" }, run);
 }
 
 export function configureProviderRoutes(
@@ -102,7 +102,7 @@ export function configureProviderRoutes(
 }
 
 export async function prepareCooldownAuthState(
-  state: OTestState,
+  state: AurotroneTestState,
   options: { profileIds?: string[] } & Pick<AuthProfileStore, "usageStats"> = {},
 ): Promise<string> {
   const agentDir = state.agentDir();

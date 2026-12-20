@@ -1,8 +1,8 @@
 #if os(macOS)
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatSessionSidebarPeopleTests {
@@ -48,12 +48,12 @@ struct ChatSessionSidebarPeopleTests {
         Data("{\"presence\":\(presence)}".utf8)
     }
 
-    private func response(_ json: String) throws -> OChatSessionsListResponse {
-        try OChatGatewayPayloadCodec.decodeSessionsList(Data(json.utf8), agentID: "main")
+    private func response(_ json: String) throws -> AurotroneChatSessionsListResponse {
+        try AurotroneChatGatewayPayloadCodec.decodeSessionsList(Data(json.utf8), agentID: "main")
     }
 
     @Test func `hello and live presence group identities while Online includes self and viewers do not`() throws {
-        let people = OChatSidebarPeople()
+        let people = AurotroneChatSidebarPeople()
         try people.receive(self.hello(self.presence))
         #expect(people.selfKey == "profile:alice")
         #expect(people.online(at: Date(timeIntervalSince1970: 200), expanded: false).map(\.id) == [
@@ -80,7 +80,7 @@ struct ChatSessionSidebarPeopleTests {
     }
 
     @Test func `activity expires at the exact last human activity boundary without a new presence event`() throws {
-        let people = OChatSidebarPeople()
+        let people = AurotroneChatSidebarPeople()
         try people.receive(self.hello(self.presence))
         let alice = try #require(people.people.first { $0.id == "profile:alice" })
         let bea = try #require(people.people.first { $0.id == "profile:bea" })
@@ -104,7 +104,7 @@ struct ChatSessionSidebarPeopleTests {
     }
 
     @Test func `owner counts use the complete facet rather than the loaded session page and recover after failure`() async throws {
-        let people = OChatSidebarPeople()
+        let people = AurotroneChatSidebarPeople()
         try people.receive(self.hello(self.presence))
         let alice = try #require(people.people.first { $0.id == "profile:alice" })
         let bea = try #require(people.people.first { $0.id == "profile:bea" })
@@ -137,7 +137,7 @@ struct ChatSessionSidebarPeopleTests {
         #expect(!people.countsFailed)
         #expect(people.workload(for: alice)?._open == 0)
 
-        let request = OChatSidebarPeople.ownerCountsRequest
+        let request = AurotroneChatSidebarPeople.ownerCountsRequest
         #expect(request.method == "sessions.list")
         #expect(request.params == [
             "includeOwnerSessionCounts": AnyCodable(true), "configuredAgentsOnly": AnyCodable(true),
@@ -148,7 +148,7 @@ struct ChatSessionSidebarPeopleTests {
     }
 
     @Test func `the first authenticated person invalidates counts even when self is unqualified`() throws {
-        let people = OChatSidebarPeople()
+        let people = AurotroneChatSidebarPeople()
         try people.receive(self.hello(#"[{"connectionId":"raw","ts":1,"user":{"id":"guest"}}]"#))
         #expect(people.selfKey == nil)
         #expect(try people.receivePresence(self.live(#"""
@@ -161,7 +161,7 @@ struct ChatSessionSidebarPeopleTests {
 
     @Test(arguments: ["hello", "live", "disconnect"])
     func `retired account and disconnected count requests cannot publish`(replacement: String) async throws {
-        let people = OChatSidebarPeople()
+        let people = AurotroneChatSidebarPeople()
         try people.receive(self.hello(self.presence))
         await people.refreshCounts {
             if replacement == "disconnect" {
@@ -187,7 +187,7 @@ struct ChatSessionSidebarPeopleTests {
 
     @Test(arguments: [false, true])
     func `newer owner counts win over a late successful or failed refresh`(olderFails: Bool) async throws {
-        let people = OChatSidebarPeople()
+        let people = AurotroneChatSidebarPeople()
         try people.receive(self.hello(self.presence))
         await people.refreshCounts {
             await people.refreshCounts {
@@ -211,7 +211,7 @@ struct ChatSessionSidebarPeopleTests {
     }
 
     @Test func `presence gaps clear stale people and counts until authoritative recovery`() async throws {
-        let people = OChatSidebarPeople()
+        let people = AurotroneChatSidebarPeople()
         try people.receive(self.hello(self.presence))
         await people.refreshCounts { try self.response(#"{"sessions":[],"ownerSessionCounts":[]}"#).ownerSessionCounts }
         await people.resynchronizePresence {
@@ -230,7 +230,7 @@ struct ChatSessionSidebarPeopleTests {
 
     @Test(arguments: ["live", "hello", "disconnect"])
     func `a presence recovery cannot overwrite newer live connection state`(replacement: String) async throws {
-        let people = OChatSidebarPeople()
+        let people = AurotroneChatSidebarPeople()
         try people.receive(self.hello(self.presence))
         let latest = #"[{"connectionId":"mac","ts":300000,"user":{"id":"new","identity":{"type":"profile","id":"new"}}}]"#
         await people.resynchronizePresence {
@@ -247,7 +247,7 @@ struct ChatSessionSidebarPeopleTests {
     }
 
     @Test func `disconnected people ignore stale live events and do not start recovery or count requests`() async throws {
-        let people = OChatSidebarPeople()
+        let people = AurotroneChatSidebarPeople()
         try people.receive(self.hello(self.presence))
         people.disconnect()
         #expect(try people.receivePresence(self.live(self.presence)) == false)
@@ -266,7 +266,7 @@ struct ChatSessionSidebarPeopleTests {
     }
 
     @Test func `person cards resolve scoped main aliases without borrowing the selected agents route`() throws {
-        let people = OChatSidebarPeople()
+        let people = AurotroneChatSidebarPeople()
         try people.receive(self.hello(#"""
         [{"connectionId":"mac","ts":1,"user":{"id":"alice","identity":{"type":"profile","id":"alice"}},
           "watchedSessions":["agent:bulk:home"]}]
@@ -281,7 +281,7 @@ struct ChatSessionSidebarPeopleTests {
     }
 
     @Test func `person cards intersect authorized rows and deduplicate canonical session identities`() throws {
-        let people = OChatSidebarPeople()
+        let people = AurotroneChatSidebarPeople()
         try people.receive(self.hello(#"""
         [{"connectionId":"mac","ts":1,"user":{"id":"alice","identity":{"type":"profile","id":"alice"}},
           "watchedSessions":["main","release-plan","secret-not-loaded"]}]
@@ -307,7 +307,7 @@ struct ChatSessionSidebarPeopleTests {
     }
 
     @Test func `global main aliases keep each loaded rows agent ownership`() throws {
-        let people = OChatSidebarPeople()
+        let people = AurotroneChatSidebarPeople()
         try people.receive(self.hello(#"""
         [{"connectionId":"mac","ts":1,"user":{"id":"alice"},"watchedSessions":["global"]}]
         """#, mainKey: "home", globalScope: true))
@@ -336,7 +336,7 @@ struct ChatSessionSidebarPeopleTests {
         ("signal:group:OpaqueID:topic", "SIGNAL:GROUP:OpaqueID:TOPIC"),
     ])
     func `card identities preserve opaque tails while normalizing routing words`(keys: (String, String)) throws {
-        let people = OChatSidebarPeople()
+        let people = AurotroneChatSidebarPeople()
         try people.receive(self.hello("""
         [{"connectionId":"mac","ts":1,"user":{"id":"alice"},"watchedSessions":["agent:main:\(keys.0)"]}]
         """))
@@ -348,12 +348,12 @@ struct ChatSessionSidebarPeopleTests {
     }
 
     @Test func `activity links keep retained profile IDs exact instead of looking like short references`() {
-        #expect(OChatSidebarPeople.activityPath(for: "legacy-deadbeef") == "/activity/legacy%2Ddeadbeef")
-        #expect(OChatSidebarPeople.activityPath(for: "name/with.dot") == "/activity/name%2Fwith%2Edot")
+        #expect(AurotroneChatSidebarPeople.activityPath(for: "legacy-deadbeef") == "/activity/legacy%2Ddeadbeef")
+        #expect(AurotroneChatSidebarPeople.activityPath(for: "name/with.dot") == "/activity/name%2Fwith%2Edot")
     }
 
     @Test func `Online collation ties keep projected order regardless of running magnitude`() async throws {
-        let people = OChatSidebarPeople()
+        let people = AurotroneChatSidebarPeople()
         try people.receive(self.hello(#"""
         [{"connectionId":"mac","ts":1,"lastActivityAt":100000,
           "user":{"id":"a","identity":{"type":"profile","id":"a"},"name":"Áda"}},
@@ -373,7 +373,7 @@ struct ChatSessionSidebarPeopleTests {
     }
 
     @Test func `card timestamp ties normalize missing timestamps before sorting identities`() throws {
-        let people = OChatSidebarPeople()
+        let people = AurotroneChatSidebarPeople()
         try people.receive(self.hello(self.presence))
         let page = try self.response(#"""
         {"sessions":[
@@ -386,9 +386,9 @@ struct ChatSessionSidebarPeopleTests {
     }
 
     @Test func `person cards describe reported environments once without inventing device facts`() throws {
-        let people = OChatSidebarPeople()
+        let people = AurotroneChatSidebarPeople()
         try people.receive(self.hello(#"""
-        [{"connectionId":"mac","ts":1,"deviceFamily":" Mac ","platform":"MacIntel","clientId":"o-macos",
+        [{"connectionId":"mac","ts":1,"deviceFamily":" Mac ","platform":"MacIntel","clientId":"aurotrone-macos",
           "timeZone":" America/Los_Angeles ","user":{"id":"alice","identity":{"type":"profile","id":"alice"}}},
          {"connectionId":"duplicate","ts":1,"deviceFamily":"Mac","platform":"darwin","mode":"ui",
           "timeZone":"America/Los_Angeles","user":{"id":"alice","identity":{"type":"profile","id":"alice"}}},
@@ -396,7 +396,7 @@ struct ChatSessionSidebarPeopleTests {
           "timeZone":"Europe/Zurich","user":{"id":"alice","identity":{"type":"profile","id":"alice"}}},
          {"connectionId":"ipad","ts":1,"deviceFamily":"iPad","platform":"MacIntel","clientId":"cli","mode":"webchat",
           "timeZone":" ","user":{"id":"alice","identity":{"type":"profile","id":"alice"}}},
-         {"connectionId":"terminal","ts":1,"deviceFamily":"Linux","platform":"linux x86_64","clientId":"o-tui",
+         {"connectionId":"terminal","ts":1,"deviceFamily":"Linux","platform":"linux x86_64","clientId":"aurotrone-tui",
           "mode":"webchat","user":{"id":"alice","identity":{"type":"profile","id":"alice"}}},
          {"connectionId":"cli","ts":1,"platform":"win32","clientId":"cli","mode":"ui",
           "user":{"id":"alice","identity":{"type":"profile","id":"alice"}}},
@@ -435,7 +435,7 @@ struct ChatSessionSidebarPeopleTests {
     func `an open person card keeps recent identities stable and permanently retires ineligible links`(
         retirement: String) throws
     {
-        let people = OChatSidebarPeople()
+        let people = AurotroneChatSidebarPeople()
         try people.receive(self.hello(self.presence))
         let alice = try #require(people.people.first { $0.id == "profile:alice" })
         let initial = try self.response(#"""

@@ -7,38 +7,38 @@ import type { DatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
 import * as databaseIdentity from "../infra/sqlite-worker-identity.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  createODatabaseMaintenanceScope,
-  createOStateDatabaseAsyncLifecycle,
-} from "./o-state-db-async-lifecycle.js";
+  createAurotroneDatabaseMaintenanceScope,
+  createAurotroneStateDatabaseAsyncLifecycle,
+} from "./aurotrone-state-db-async-lifecycle.js";
 import {
-  clearOStateDatabaseOpenFailure,
-  prepareOStateDatabaseRemoval,
-  captureOStateDatabaseReadAdmission,
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseByPath,
-  closeOStateDatabaseByPathAsync,
-  AurotroneStateDatabaseCache,
-  publishOStateDatabaseWorkerAdmission,
-  registerOStateDatabaseAsyncResource,
-  registerOStatePathAsyncResource,
-} from "./o-state-db-cache.js";
-import { openOStateReadConnection } from "./o-state-db-read-connection.js";
-import { withExistingOStateSchema } from "./o-state-db-schema-policy.js";
-import { openOStateDatabase } from "./o-state-db.js";
+  clearAurotroneStateDatabaseOpenFailure,
+  prepareAurotroneStateDatabaseRemoval,
+  captureAurotroneStateDatabaseReadAdmission,
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseByPath,
+  closeAurotroneStateDatabaseByPathAsync,
+  openAuroStateDatabaseCache,
+  publishAurotroneStateDatabaseWorkerAdmission,
+  registerAurotroneStateDatabaseAsyncResource,
+  registerAurotroneStatePathAsyncResource,
+} from "./aurotrone-state-db-cache.js";
+import { openAurotroneStateReadConnection } from "./aurotrone-state-db-read-connection.js";
+import { withExistingAurotroneStateSchema } from "./aurotrone-state-db-schema-policy.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 import {
-  captureOStateReadContext,
-  prepareOStateReadSource,
-} from "./o-state-worker-context.js";
+  captureAurotroneStateReadContext,
+  prepareAurotroneStateReadSource,
+} from "./aurotrone-state-worker-context.js";
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
 
 function databasePath(name = "state") {
-  return path.join(dirs.make("o-async-drain-"), `${name}.sqlite`);
+  return path.join(dirs.make("aurotrone-async-drain-"), `${name}.sqlite`);
 }
 
 function expectOpen(open: boolean, ...handles: { readonly isOpen: boolean }[]) {
@@ -46,12 +46,12 @@ function expectOpen(open: boolean, ...handles: { readonly isOpen: boolean }[]) {
 }
 
 function holdReader(
-  reader: ReturnType<typeof openOStateReadConnection>,
+  reader: ReturnType<typeof openAurotroneStateReadConnection>,
   identity: DatabasePathIdentity,
 ) {
   const entered = createDeferredCore();
   const finish = createDeferredCore();
-  const unregister = registerOStateDatabaseAsyncResource({
+  const unregister = registerAurotroneStateDatabaseAsyncResource({
     async close(target) {
       if (target === undefined || target.key === identity.key) {
         entered.resolve();
@@ -66,20 +66,20 @@ function holdReader(
 describe("canonical shared-state resource drainage", () => {
   it("carries a known creation fact into runtime capture without polling its path", async () => {
     const pathname = databasePath();
-    const original = captureOStateReadContext(pathname);
-    const known = AurotroneStateDatabaseCache.getKnownOStateDatabaseIdentity(pathname);
+    const original = captureAurotroneStateReadContext(pathname);
+    const known = openAuroStateDatabaseCache.getKnownAurotroneStateDatabaseIdentity(pathname);
     expect(known?.key).toMatch(/^path:/);
     const lookup = vi.spyOn(databaseIdentity, "readDatabasePathIdentitySync");
-    let captured: ReturnType<typeof captureOStateReadContext>;
+    let captured: ReturnType<typeof captureAurotroneStateReadContext>;
     try {
-      captured = captureOStateReadContext(pathname, known);
+      captured = captureAurotroneStateReadContext(pathname, known);
       expect(captured.admission).toBe(original.admission);
       expect(lookup).not.toHaveBeenCalled();
     } finally {
       lookup.mockRestore();
     }
     writeFileSync(pathname, "");
-    publishOStateDatabaseWorkerAdmission(
+    publishAurotroneStateDatabaseWorkerAdmission(
       captured.admission,
       await databaseIdentity.readDatabasePathIdentity(pathname),
     );
@@ -87,13 +87,13 @@ describe("canonical shared-state resource drainage", () => {
     expect(captured.admission.coordinationKey).toBe(original.admission.coordinationKey);
     expect(captured.admission.isCurrent()).toBe(true);
     captured.admission.assertCurrent();
-    await closeOStateDatabaseByPathAsync(pathname);
+    await closeAurotroneStateDatabaseByPathAsync(pathname);
     expect(captured.admission.isCurrent()).toBe(false);
     expect(captured.admission.assertCurrent).toThrow(/admission changed/);
   });
 
   it("targets registered admissions after first creation and drains all on global close", async () => {
-    const lifecycle = createOStateDatabaseAsyncLifecycle();
+    const lifecycle = createAurotroneStateDatabaseAsyncLifecycle();
     const firstPath = databasePath("first");
     const secondPath = databasePath("second");
     const first = lifecycle.capture(firstPath);
@@ -119,7 +119,7 @@ describe("canonical shared-state resource drainage", () => {
 
   it("renews prepared reads of the same file without adopting its replacement", async () => {
     const pathname = databasePath();
-    const source = prepareOStateReadSource({ path: pathname });
+    const source = prepareAurotroneStateReadSource({ path: pathname });
     const absent = source.current();
     const precreationProof = structuredClone(absent.admission.captureIntegrity?.());
     expect(precreationProof?.identity.key).toMatch(/^path:/);
@@ -136,14 +136,14 @@ describe("canonical shared-state resource drainage", () => {
     );
     expect(created.admission.coordinationKey).toBe(coordinationKey);
     absent.admission.assertCurrent();
-    await closeOStateDatabaseByPathAsync(pathname);
+    await closeAurotroneStateDatabaseByPathAsync(pathname);
     const renewed = source.current();
     expect(created.admission.assertCurrent).toThrow(/admission changed/);
     expect(renewed.admission.identity.key).toBe(created.admission.identity.key);
-    await closeOStateDatabaseByPathAsync(pathname);
+    await closeAurotroneStateDatabaseByPathAsync(pathname);
     renameSync(pathname, `${pathname}.retired`);
     writeFileSync(pathname, "");
-    const replacement = captureOStateReadContext(pathname);
+    const replacement = captureAurotroneStateReadContext(pathname);
     expect(replacement.admission.identity.key).not.toBe(created.admission.identity.key);
     expect(source.current).toThrow(/Prepared state read source changed/);
     expect(source.workerContext).toThrow(/Prepared state read source changed/);
@@ -151,23 +151,23 @@ describe("canonical shared-state resource drainage", () => {
 
   it("keeps captured schema scope lifetime separate from shared physical admission", async () => {
     const pathname = databasePath();
-    const ordinary = captureOStateReadContext(pathname);
-    const restricted = withExistingOStateSchema({ path: pathname }, () => {
-      const context = captureOStateReadContext(pathname);
+    const ordinary = captureAurotroneStateReadContext(pathname);
+    const restricted = withExistingAurotroneStateSchema({ path: pathname }, () => {
+      const context = captureAurotroneStateReadContext(pathname);
       writeFileSync(pathname, "");
-      const created = captureOStateDatabaseReadAdmission(pathname);
+      const created = captureAurotroneStateDatabaseReadAdmission(pathname);
       expect(context.admission.identity.key).toBe(created.identity.key);
       expect(context.admission.identity.key).toMatch(/^file:/);
       context.admission.assertCurrent();
-      return { context, source: prepareOStateReadSource({ path: pathname }) };
+      return { context, source: prepareAurotroneStateReadSource({ path: pathname }) };
     });
     expect(restricted.context.admission.isCurrent()).toBe(false);
     expect(restricted.context.admission.assertCurrent).toThrow(/schema admission has ended/);
     expect(restricted.source.current).toThrow(/schema admission has ended/);
     expect(ordinary.admission.isCurrent()).toBe(true);
     ordinary.admission.assertCurrent();
-    captureOStateReadContext(pathname).admission.assertCurrent();
-    await closeOStateDatabaseByPathAsync(pathname);
+    captureAurotroneStateReadContext(pathname).admission.assertCurrent();
+    await closeAurotroneStateDatabaseByPathAsync(pathname);
     expect(restricted.source.current).toThrow(/schema admission has ended/);
   });
 
@@ -177,12 +177,12 @@ describe("canonical shared-state resource drainage", () => {
       const pathname = databasePath(kind);
       if (kind === "directory") {
         mkdirSync(pathname);
-        expect(() => captureOStateDatabaseReadAdmission(pathname)).toThrow(/regular file/);
-        expect(() => openOStateDatabase({ path: pathname })).toThrow(/regular file/);
+        expect(() => captureAurotroneStateDatabaseReadAdmission(pathname)).toThrow(/regular file/);
+        expect(() => openAurotroneStateDatabase({ path: pathname })).toThrow(/regular file/);
       }
-      const owner = openOStateDatabase({ path: databasePath("retained") });
-      const admission = captureOStateDatabaseReadAdmission(owner.path);
-      const unregister = registerOStateDatabaseAsyncResource({
+      const owner = openAurotroneStateDatabase({ path: databasePath("retained") });
+      const admission = captureAurotroneStateDatabaseReadAdmission(owner.path);
+      const unregister = registerAurotroneStateDatabaseAsyncResource({
         async close(identity) {
           if (identity === undefined) {
             throw new Error("Unexpected global resource drain");
@@ -193,8 +193,8 @@ describe("canonical shared-state resource drainage", () => {
         },
       });
       try {
-        expect(closeOStateDatabaseByPath(pathname)).toBe(false);
-        expect(await closeOStateDatabaseByPathAsync(pathname)).toBe(false);
+        expect(closeAurotroneStateDatabaseByPath(pathname)).toBe(false);
+        expect(await closeAurotroneStateDatabaseByPathAsync(pathname)).toBe(false);
         expect(owner.db.isOpen).toBe(true);
         admission.assertCurrent();
         expect(existsSync(pathname)).toBe(kind === "directory");
@@ -207,30 +207,30 @@ describe("canonical shared-state resource drainage", () => {
   it("publishes replacement identity without renewing revoked read authority", async () => {
     const pathname = databasePath();
     writeFileSync(pathname, "original");
-    const original = captureOStateDatabaseReadAdmission(pathname);
+    const original = captureAurotroneStateDatabaseReadAdmission(pathname);
     const originalKey = original.identity.key;
     const coordinationKey = original.coordinationKey;
     const close = vi.fn(async () => {});
-    const unregister = registerOStatePathAsyncResource(original, close);
+    const unregister = registerAurotroneStatePathAsyncResource(original, close);
     try {
       const unrelated = databasePath("unrelated");
       writeFileSync(unrelated, "");
-      await closeOStateDatabaseByPathAsync(unrelated);
+      await closeAurotroneStateDatabaseByPathAsync(unrelated);
       expect(close).not.toHaveBeenCalled();
-      clearOStateDatabaseOpenFailure(pathname);
+      clearAurotroneStateDatabaseOpenFailure(pathname);
       expect(original.assertCurrent).toThrow(/admission changed/);
       renameSync(pathname, `${pathname}.retired`);
       writeFileSync(pathname, "created");
       const physical = databaseIdentity.readDatabasePathIdentitySync(pathname);
       expect(physical.key).not.toBe(originalKey);
-      expect(() => publishOStateDatabaseWorkerAdmission(original)).toThrow(
+      expect(() => publishAurotroneStateDatabaseWorkerAdmission(original)).toThrow(
         /admission changed/,
       );
       expect(original.assertCurrent).toThrow(/admission changed/);
       expect(original.coordinationKey).toBe(coordinationKey);
       expect(original.identity.key).toBe(originalKey);
       expect(original.identity.key).not.toBe(physical.key);
-      await closeOStateDatabaseByPathAsync(pathname);
+      await closeAurotroneStateDatabaseByPathAsync(pathname);
       expect(close).toHaveBeenCalledExactlyOnceWith();
     } finally {
       unregister();
@@ -238,7 +238,7 @@ describe("canonical shared-state resource drainage", () => {
   });
 
   it("normalizes relative paths for identity, invalidation, exclusion, and closure", async () => {
-    const lifecycle = createOStateDatabaseAsyncLifecycle();
+    const lifecycle = createAurotroneStateDatabaseAsyncLifecycle();
     const pathname = databasePath();
     const relative = path.relative(process.cwd(), pathname);
     writeFileSync(pathname, "");
@@ -266,12 +266,12 @@ describe("canonical shared-state resource drainage", () => {
   });
 
   it("retains an unregistered multipath resource after failure and retries only requested paths", async () => {
-    const first = openOStateDatabase({ path: databasePath("first") });
-    const second = openOStateDatabase({ path: databasePath("second") });
-    const firstReader = openOStateReadConnection(first.path, first.path);
-    const secondReader = openOStateReadConnection(second.path, second.path);
-    const firstIdentity = captureOStateDatabaseReadAdmission(first.path).identity;
-    const secondIdentity = captureOStateDatabaseReadAdmission(second.path).identity;
+    const first = openAurotroneStateDatabase({ path: databasePath("first") });
+    const second = openAurotroneStateDatabase({ path: databasePath("second") });
+    const firstReader = openAurotroneStateReadConnection(first.path, first.path);
+    const secondReader = openAurotroneStateReadConnection(second.path, second.path);
+    const firstIdentity = captureAurotroneStateDatabaseReadAdmission(first.path).identity;
+    const secondIdentity = captureAurotroneStateDatabaseReadAdmission(second.path).identity;
     const failure = new Error("reader close incomplete");
     let failFirst = true;
     const close = vi.fn(async (target?: DatabasePathIdentity) => {
@@ -285,36 +285,36 @@ describe("canonical shared-state resource drainage", () => {
         secondReader.close();
       }
     });
-    const unregister = registerOStateDatabaseAsyncResource({ close });
+    const unregister = registerAurotroneStateDatabaseAsyncResource({ close });
     try {
-      await expect(closeOStateDatabaseByPathAsync(first.path)).rejects.toBe(failure);
+      await expect(closeAurotroneStateDatabaseByPathAsync(first.path)).rejects.toBe(failure);
       unregister();
       expectOpen(true, first.db, firstReader.database.db);
-      captureOStateDatabaseReadAdmission(first.path).assertCurrent();
-      captureOStateDatabaseReadAdmission(second.path).assertCurrent();
-      await closeOStateDatabaseByPathAsync(second.path);
+      captureAurotroneStateDatabaseReadAdmission(first.path).assertCurrent();
+      captureAurotroneStateDatabaseReadAdmission(second.path).assertCurrent();
+      await closeAurotroneStateDatabaseByPathAsync(second.path);
       expect(close).toHaveBeenLastCalledWith(secondIdentity);
       expectOpen(false, second.db, secondReader.database.db);
       expect(firstReader.database.db.isOpen).toBe(true);
       failFirst = false;
-      await closeOStateDatabaseByPathAsync(first.path);
+      await closeAurotroneStateDatabaseByPathAsync(first.path);
       expectOpen(false, firstReader.database.db, first.db);
-      captureOStateDatabaseReadAdmission(first.path).assertCurrent();
+      captureAurotroneStateDatabaseReadAdmission(first.path).assertCurrent();
     } finally {
       failFirst = false;
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       unregister();
     }
   });
 
   it("retains an unregistered finalizer skipped after an ordinary drain failure", async () => {
-    const owner = openOStateDatabase({ path: databasePath() });
-    const reader = openOStateReadConnection(owner.path, owner.path);
+    const owner = openAurotroneStateDatabase({ path: databasePath() });
+    const reader = openAurotroneStateReadConnection(owner.path, owner.path);
     const failure = new Error("ordinary resource did not settle");
     const finalize = vi.fn(async () => {
       reader.close();
     });
-    const unregisterFinalizer = registerOStateDatabaseAsyncResource({
+    const unregisterFinalizer = registerAurotroneStateDatabaseAsyncResource({
       phase: "after-resources",
       close: finalize,
     });
@@ -323,13 +323,13 @@ describe("canonical shared-state resource drainage", () => {
       unregisterFinalizer();
       throw failure;
     });
-    const unregister = registerOStateDatabaseAsyncResource({ close });
+    const unregister = registerAurotroneStateDatabaseAsyncResource({ close });
     try {
-      await expect(closeOStateDatabaseAsync()).rejects.toBe(failure);
+      await expect(closeAurotroneStateDatabaseAsync()).rejects.toBe(failure);
       expect(finalize).not.toHaveBeenCalled();
       expectOpen(true, owner.db, reader.database.db);
-      captureOStateDatabaseReadAdmission(owner.path).assertCurrent();
-      await closeOStateDatabaseAsync();
+      captureAurotroneStateDatabaseReadAdmission(owner.path).assertCurrent();
+      await closeAurotroneStateDatabaseAsync();
       expect(close).toHaveBeenCalledTimes(2);
       expect(finalize).toHaveBeenCalledOnce();
       expectOpen(false, reader.database.db, owner.db);
@@ -337,13 +337,13 @@ describe("canonical shared-state resource drainage", () => {
       unregister();
       unregisterFinalizer();
       reader.close();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   });
 
   it("releases reads after failed drainage and seals them again for each retry", async () => {
-    const owner = openOStateDatabase({ path: databasePath() });
-    const initial = captureOStateDatabaseReadAdmission(owner.path);
+    const owner = openAurotroneStateDatabase({ path: databasePath() });
+    const initial = captureAurotroneStateDatabaseReadAdmission(owner.path);
     const failure = new Error("resource did not settle");
     let outcome: Error | undefined = failure;
     let entered = createDeferredCore();
@@ -355,16 +355,16 @@ describe("canonical shared-state resource drainage", () => {
         throw outcome;
       }
     });
-    const unregister = registerOStateDatabaseAsyncResource({ close });
+    const unregister = registerAurotroneStateDatabaseAsyncResource({ close });
     const retry = async (
-      admitted: ReturnType<typeof captureOStateDatabaseReadAdmission>,
+      admitted: ReturnType<typeof captureAurotroneStateDatabaseReadAdmission>,
     ) => {
       entered = createDeferredCore();
       finish = createDeferredCore();
-      const closing = closeOStateDatabaseByPathAsync(owner.path);
+      const closing = closeAurotroneStateDatabaseByPathAsync(owner.path);
       await entered.promise;
       expect(admitted.assertCurrent).toThrow(/admission is closed/);
-      expect(() => captureOStateDatabaseReadAdmission(owner.path)).toThrow(/closed/);
+      expect(() => captureAurotroneStateDatabaseReadAdmission(owner.path)).toThrow(/closed/);
       finish.resolve();
       return closing;
     };
@@ -372,12 +372,12 @@ describe("canonical shared-state resource drainage", () => {
       await expect(retry(initial)).rejects.toBe(failure);
       expect(owner.db.isOpen).toBe(true);
       expect(initial.assertCurrent).toThrow(/admission changed/);
-      const afterFirst = captureOStateDatabaseReadAdmission(owner.path);
+      const afterFirst = captureAurotroneStateDatabaseReadAdmission(owner.path);
       afterFirst.assertCurrent();
 
       await expect(retry(afterFirst)).rejects.toBe(failure);
       expect(owner.db.isOpen).toBe(true);
-      const afterSecond = captureOStateDatabaseReadAdmission(owner.path);
+      const afterSecond = captureAurotroneStateDatabaseReadAdmission(owner.path);
       afterSecond.assertCurrent();
 
       outcome = undefined;
@@ -385,7 +385,7 @@ describe("canonical shared-state resource drainage", () => {
       expect(close).toHaveBeenCalledTimes(3);
       expect(owner.db.isOpen).toBe(false);
       expect(afterSecond.assertCurrent).toThrow(/admission changed/);
-      captureOStateDatabaseReadAdmission(owner.path).assertCurrent();
+      captureAurotroneStateDatabaseReadAdmission(owner.path).assertCurrent();
     } finally {
       outcome = undefined;
       finish.resolve();
@@ -396,7 +396,7 @@ describe("canonical shared-state resource drainage", () => {
   it.each(["after failed drainage", "during drainage"] as const)(
     "keeps failed path-close custody when a replacement publishes %s",
     async (timing) => {
-      const lifecycle = createOStateDatabaseAsyncLifecycle();
+      const lifecycle = createAurotroneStateDatabaseAsyncLifecycle();
       const pathname = databasePath();
       writeFileSync(pathname, "original");
       const original = lifecycle.capture(pathname).identity;
@@ -442,56 +442,56 @@ describe("canonical shared-state resource drainage", () => {
   );
 
   it("coalesces pending closes and retains the read seal after a native close failure", async () => {
-    const owner = openOStateDatabase({ path: databasePath() });
+    const owner = openAurotroneStateDatabase({ path: databasePath() });
     const nativeClose = owner.db.close.bind(owner.db);
     const failure = new Error("native close incomplete");
     const close = vi.spyOn(owner.db, "close").mockImplementationOnce(() => {
       throw failure;
     });
     try {
-      const first = closeOStateDatabaseByPathAsync(owner.path);
-      expect(closeOStateDatabaseByPathAsync(owner.path)).toBe(first);
+      const first = closeAurotroneStateDatabaseByPathAsync(owner.path);
+      expect(closeAurotroneStateDatabaseByPathAsync(owner.path)).toBe(first);
       await expect(first).rejects.toBe(failure);
       expect(owner.db.isOpen).toBe(true);
-      expect(() => captureOStateDatabaseReadAdmission(owner.path)).toThrow(/closed/);
+      expect(() => captureAurotroneStateDatabaseReadAdmission(owner.path)).toThrow(/closed/);
       close.mockImplementation(nativeClose);
-      await closeOStateDatabaseByPathAsync(owner.path);
+      await closeAurotroneStateDatabaseByPathAsync(owner.path);
       expect(owner.db.isOpen).toBe(false);
-      captureOStateDatabaseReadAdmission(owner.path).assertCurrent();
+      captureAurotroneStateDatabaseReadAdmission(owner.path).assertCurrent();
     } finally {
       close.mockRestore();
-      await closeOStateDatabaseByPathAsync(owner.path);
+      await closeAurotroneStateDatabaseByPathAsync(owner.path);
     }
   });
 
   it("keeps worker admission sealed through maintenance preparation until release", async () => {
-    const owner = openOStateDatabase({ path: databasePath() });
-    const identity = captureOStateDatabaseReadAdmission(owner.path).identity;
-    const reader = openOStateReadConnection(owner.path, owner.path);
+    const owner = openAurotroneStateDatabase({ path: databasePath() });
+    const identity = captureAurotroneStateDatabaseReadAdmission(owner.path).identity;
+    const reader = openAurotroneStateReadConnection(owner.path, owner.path);
     const { entered, finish, unregister } = holdReader(reader, identity);
     const processOwner = acquireGatewayStateOwner({ databasePath: owner.path });
     const assertOwnerCurrent = () => processOwner.assertCurrent();
-    const maintenance = createODatabaseMaintenanceScope({
+    const maintenance = createAurotroneDatabaseMaintenanceScope({
       schemaMaintenance: true,
       assertOwnerCurrent,
       assertDatabaseAccess: processOwner.assertDatabaseAccess,
     });
     const acquiring = maintenance.run(() =>
-      prepareOStateDatabaseRemoval(owner.path, assertOwnerCurrent),
+      prepareAurotroneStateDatabaseRemoval(owner.path, assertOwnerCurrent),
     );
     let removal: Awaited<typeof acquiring> | undefined;
     try {
-      expect(() => captureOStateDatabaseReadAdmission(owner.path)).toThrow(/closed/);
+      expect(() => captureAurotroneStateDatabaseReadAdmission(owner.path)).toThrow(/closed/);
       await entered.promise;
       expect(reader.database.db.isOpen).toBe(true);
       finish.resolve();
       removal = await acquiring;
       expectOpen(false, reader.database.db, owner.db);
       removal.assertCurrent();
-      expect(() => captureOStateDatabaseReadAdmission(owner.path)).toThrow(/closed/);
+      expect(() => captureAurotroneStateDatabaseReadAdmission(owner.path)).toThrow(/closed/);
       removal.release();
       removal = undefined;
-      captureOStateDatabaseReadAdmission(owner.path).assertCurrent();
+      captureAurotroneStateDatabaseReadAdmission(owner.path).assertCurrent();
     } finally {
       finish.resolve();
       unregister();

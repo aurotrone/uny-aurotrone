@@ -309,7 +309,7 @@ describe("qa run config", () => {
     vi.useFakeTimers();
     try {
       vi.setSystemTime(new Date("2026-06-23T07:30:00.000Z"));
-      const repoRoot = path.resolve("/tmp/o-repo");
+      const repoRoot = path.resolve("/tmp/aurotrone-repo");
       const first = createQaRunOutputDir(repoRoot);
       const second = createQaRunOutputDir(repoRoot);
 

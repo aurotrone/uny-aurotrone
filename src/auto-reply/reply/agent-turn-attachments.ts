@@ -1,6 +1,6 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import type { AcpTurnAttachment as AgentTurnAttachment } from "../../acp/control-plane/manager.types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { logVerbose } from "../../globals.js";
 import type { MediaAttachment } from "../../media-understanding/types.js";
 import { createLazyPromise } from "../../shared/lazy-promise.js";
@@ -31,7 +31,7 @@ export function collectDescribedImageAttachmentIndexes(ctx: MsgContext): Set<num
 
 export async function resolveAgentTurnAttachments(params: {
   ctx: MsgContext;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   includeRecentHistoryImages?: boolean;
 }): Promise<{
   attachments: AgentTurnAttachment[];

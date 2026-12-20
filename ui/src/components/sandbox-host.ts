@@ -47,7 +47,7 @@ export function resolveSandboxHostUrl(
   const resolved = new URL(value, base);
   const allowedPath = expectedSandboxPath
     ? value === expectedSandboxPath &&
-      expectedSandboxPath.startsWith("/__o__/file-preview/") &&
+      expectedSandboxPath.startsWith("/__aurotrone__/file-preview/") &&
       resolved.pathname === expectedSandboxPath &&
       resolved.search === "" &&
       resolved.hash === ""

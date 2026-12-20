@@ -8,9 +8,9 @@ import { prepareRemoteModelCatalogStartupSnapshot } from "../../model-catalog/re
 import { setRemoteModelCatalogOverlaySourcesForTest } from "../../model-catalog/remote-overlay.test-support.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { discoverAuthStorageFacts, discoverModelsAsync } from "../agent-model-discovery.js";
 import { clearRuntimeAuthProfileStoreSnapshots } from "../auth-profiles.js";
 import { prepareSharedAuthStoreOwnershipForNative } from "../auth-profiles/path-resolve.native.js";
@@ -24,10 +24,10 @@ import {
 import { createProviderRuntimeTestMock } from "./model.provider-runtime.test-support.js";
 import { createPreparedConfiguredRuntimeModelLookup } from "./model.static-id.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 let auth: ReturnType<typeof guardModelFixtureAuth>;
 beforeEach(async () => {
-  state = await createOTestState({ label: "model-resolution" });
+  state = await createAurotroneTestState({ label: "model-resolution" });
   prepareSharedAuthStoreOwnershipForNative(state.env);
   auth = guardModelFixtureAuth(state.root);
 });
@@ -92,7 +92,7 @@ vi.mock("../prepared-model-runtime.js", async () => {
   type SnapshotInput = {
     agentId?: string;
     agentDir: string;
-    config?: OConfig;
+    config?: AurotroneConfig;
     workspaceDir?: string;
   };
   const scope = (input: SnapshotInput) => {
@@ -160,7 +160,7 @@ vi.mock("./model.static-catalog.js", () => ({
     resolveManifestModelCatalogProviderAliasMetadataMock(params).transport,
 }));
 
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../../config/types.models.js";
 import type { Model } from "../../llm/types.js";
 import { getModelProviderLocalService } from "../provider-local-service.js";
@@ -170,7 +170,7 @@ import { createEmptyAgentDiscoveryStores, resolveModelAsync } from "./model.js";
 import type { ProviderRuntimeHooks } from "./model.provider-hooks.js";
 import {
   buildOpenAICodexForwardCompatExpectation,
-  makeOConfigFixture,
+  makeAurotroneConfigFixture,
   makeModel,
   mockDiscoveredModel,
   mockOpenAICodexTemplateModel,
@@ -210,7 +210,7 @@ function createRuntimeHooks() {
 async function resolveModelForTest(
   provider: string,
   modelId: string,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   options?: Parameters<typeof resolveModelAsync>[4],
 ) {
   const agentDir = state.agentDir();
@@ -225,7 +225,7 @@ async function resolveModelForTest(
 function resolveWithoutDiscovery(
   provider: string,
   modelId: string,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   options: Parameters<typeof resolveModelAsync>[4] = {},
 ) {
   return resolveModelAsync(provider, modelId, state.agentDir(), cfg, {
@@ -236,9 +236,9 @@ function resolveWithoutDiscovery(
 }
 
 function agentModelConfig(
-  models: NonNullable<NonNullable<OConfig["agents"]>["defaults"]>["models"],
+  models: NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>["models"],
 ) {
-  return makeOConfigFixture({ agents: { defaults: { models } } });
+  return makeAurotroneConfigFixture({ agents: { defaults: { models } } });
 }
 
 type ResolveModelForTestResult = Awaited<ReturnType<typeof resolveModelForTest>>;
@@ -268,8 +268,8 @@ function mockMinimalModelDiscovery(
 function makeProviderConfig(
   provider: string,
   overrides: Record<string, unknown> = {},
-): OConfig {
-  return makeOConfigFixture({
+): AurotroneConfig {
+  return makeAurotroneConfigFixture({
     models: {
       providers: {
         [provider]: { models: [], ...overrides },
@@ -339,7 +339,7 @@ function makeConfiguredDeepSeekModel(
 function makeDeepSeekConfig(
   modelOverrides: Partial<ModelDefinitionConfig> = {},
   providerOverrides: Partial<ModelProviderConfig> = {},
-): OConfig {
+): AurotroneConfig {
   return makeProviderConfig("deepseek", {
     models: [makeConfiguredDeepSeekModel(modelOverrides)],
     ...providerOverrides,
@@ -403,7 +403,7 @@ describe("resolveModel", () => {
   it("uses the resolved default agent directory and workspace for prepared discovery", async () => {
     const agentDir = state.agentDir("workspace-agent");
     fs.mkdirSync(agentDir, { recursive: true });
-    const cfg = makeOConfigFixture({
+    const cfg = makeAurotroneConfigFixture({
       agents: {
         entries: { "workspace-agent": { agentDir, workspace: state.workspaceDir } },
       },
@@ -754,7 +754,7 @@ describe("resolveModel", () => {
 
   it("caps oversized provider request timeout metadata at the timer-safe ceiling", async () => {
     mockMinimalModelDiscovery("openai", "gpt-5.5");
-    const cfg = makeOConfigFixture({
+    const cfg = makeAurotroneConfigFixture({
       models: { providers: { openai: { timeoutSeconds: Number.MAX_SAFE_INTEGER } } },
     });
     const result = await resolveModelForTest("openai", "gpt-5.5", cfg);
@@ -860,12 +860,12 @@ describe("resolveModel", () => {
           },
         },
       },
-    } as unknown as OConfig;
+    } as unknown as AurotroneConfig;
 
     const result = await resolveWithoutDiscovery("microsoft-foundry", "Kimi-K2.6-1", cfg);
 
     expect(result.error).toBe(
-      'Unknown model: microsoft-foundry/Kimi-K2.6-1. Found agents.defaults.models["microsoft-foundry/Kimi-K2.6-1"], but no matching models.providers["microsoft-foundry"].models[] entry. Add { "id": "Kimi-K2.6-1", "name": "Kimi-K2.6-1" } to models.providers["microsoft-foundry"].models[] to register this provider model. For custom or proxy providers, also set api and baseUrl so requests route to the intended endpoint. See https://docs.o.ai/concepts/model-providers.',
+      'Unknown model: microsoft-foundry/Kimi-K2.6-1. Found agents.defaults.models["microsoft-foundry/Kimi-K2.6-1"], but no matching models.providers["microsoft-foundry"].models[] entry. Add { "id": "Kimi-K2.6-1", "name": "Kimi-K2.6-1" } to models.providers["microsoft-foundry"].models[] to register this provider model. For custom or proxy providers, also set api and baseUrl so requests route to the intended endpoint. See https://docs.aurotrone.ai/concepts/model-providers.',
     );
   });
 
@@ -887,7 +887,7 @@ describe("resolveModel", () => {
     const cfg = agentModelConfig({ "openai-codex/gpt-5.4": {} });
     const result = await resolveWithoutDiscovery("openai-codex", "gpt-5.4", cfg);
     expect(result.error).toBe(
-      'Unknown model: openai-codex/gpt-5.4. "openai-codex" is a legacy provider ID. Run `aurotrone doctor --fix` to migrate legacy model and provider config to the current OpenAI format. If the provider has no authenticated profile, run `aurotrone models status` to check provider auth and re-authenticate if needed. See https://docs.o.ai/concepts/model-providers.',
+      'Unknown model: openai-codex/gpt-5.4. "openai-codex" is a legacy provider ID. Run `aurotrone doctor --fix` to migrate legacy model and provider config to the current OpenAI format. If the provider has no authenticated profile, run `aurotrone models status` to check provider auth and re-authenticate if needed. See https://docs.aurotrone.ai/concepts/model-providers.',
     );
   });
 
@@ -896,7 +896,7 @@ describe("resolveModel", () => {
     const result = await resolveWithoutDiscovery("openai", "gpt-5.3-codex", cfg);
 
     expect(result.error).toBe(
-      'Unknown model: openai/gpt-5.3-codex. Found agents.defaults.models["openai/gpt-5.3-codex"] bound to the "codex" agent runtime. Models served by an agent runtime come from that runtime and its linked account, not from models.providers["openai"].models[] — registering it there will not make it usable. Confirm "gpt-5.3-codex" is still offered by the "codex" runtime and switch agents.defaults.model.primary to a currently available model (run `aurotrone models list --refresh --provider openai` to list them). See https://docs.o.ai/concepts/model-providers.',
+      'Unknown model: openai/gpt-5.3-codex. Found agents.defaults.models["openai/gpt-5.3-codex"] bound to the "codex" agent runtime. Models served by an agent runtime come from that runtime and its linked account, not from models.providers["openai"].models[] — registering it there will not make it usable. Confirm "gpt-5.3-codex" is still offered by the "codex" runtime and switch agents.defaults.model.primary to a currently available model (run `aurotrone models list --refresh --provider openai` to list them). See https://docs.aurotrone.ai/concepts/model-providers.',
     );
   });
 

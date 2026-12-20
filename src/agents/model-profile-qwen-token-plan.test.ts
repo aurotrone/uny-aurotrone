@@ -33,28 +33,28 @@ beforeAll(async () => {
 describe.each([
   {
     modelId: "glm-5",
-    profileId: "o/qwen-token-plan-glm-5",
+    profileId: "aurotrone/qwen-token-plan-glm-5",
     defaultLevel: "high",
     wireAlias: "proxy/selected-glm",
     sibling: "glm-5.2",
   },
   {
     modelId: "glm-5.1",
-    profileId: "o/qwen-token-plan-glm-5-1",
+    profileId: "aurotrone/qwen-token-plan-glm-5-1",
     defaultLevel: "high",
     wireAlias: "proxy/selected-glm",
     sibling: "glm-5",
   },
   {
     modelId: "glm-5.2",
-    profileId: "o/qwen-token-plan-glm-5-2",
+    profileId: "aurotrone/qwen-token-plan-glm-5-2",
     defaultLevel: "high",
     wireAlias: "proxy/selected-glm",
     sibling: "glm-5",
   },
   {
     modelId: "qwen3.8-flash",
-    profileId: "o/qwen-token-plan-qwen-3-8-flash",
+    profileId: "aurotrone/qwen-token-plan-qwen-3-8-flash",
     defaultLevel: "xhigh",
     wireAlias: "proxy/selected-flash",
     sibling: "qwen3.8-max",
@@ -89,16 +89,16 @@ describe.each([
     expect(resolved.context.canonicalModelId).toBe(modelId);
     expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: defaultLevel });
     expect(resolved.ancestry.map((entry) => entry.profileId)).toStrictEqual([
-      "o/base",
+      "aurotrone/base",
       profileId,
     ]);
     expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
       profileId,
-      packIdentity: "o/built-in",
+      packIdentity: "aurotrone/built-in",
       inherited: false,
     });
     expect(toolSearch?.origins.searchDefaultLimit).toMatchObject({
-      profileId: "o/base",
+      profileId: "aurotrone/base",
       inherited: true,
     });
     expect(select(prepared)).toStrictEqual({ ...fallback, ...byProfile });
@@ -212,7 +212,7 @@ describe.each([
     const prepared = prepareCandidateModelProfile(route);
     const nativeRuntime = "claude-cli";
     const native = prepareCandidateModelProfile({ ...route, runtime: nativeRuntime });
-    expect(native.modelProfile.resolved.profileId).toBe("o/base");
+    expect(native.modelProfile.resolved.profileId).toBe("aurotrone/base");
     expect(select(native, { agentRuntime: nativeRuntime })).toStrictEqual(fallback);
     expect(select(prepared, { agentRuntime: nativeRuntime })).toStrictEqual(fallback);
     expect(select(prepared, { catalog: [{ ...row, api: "anthropic-messages" }] })).toStrictEqual(
@@ -257,10 +257,10 @@ describe("Qwen Token Plan route ownership", () => {
         modelId: "qwen3.8-max",
       });
       expect(previous.modelProfile.resolved.profileId).toBe(
-        owner === provider ? "o/qwen-token-plan-qwen-3-8-max" : "o/qwen-3-8-max",
+        owner === provider ? "aurotrone/qwen-token-plan-qwen-3-8-max" : "aurotrone/qwen-3-8-max",
       );
       const prepared = prepareCandidateModelProfile({ ...route, modelId, previous });
-      expect(prepared.modelProfile.resolved.profileId).toBe("o/base");
+      expect(prepared.modelProfile.resolved.profileId).toBe("aurotrone/base");
       const params = {
         provider: owner,
         model: modelId,
@@ -289,15 +289,15 @@ describe("Qwen Token Plan route ownership", () => {
   });
 
   it.each([
-    [provider, "glm-5.1", "o/qwen-token-plan-glm-5-1", "high", byProfile],
-    [provider, "glm-5.1-preview", "o/base", "high", {}],
-    [provider, "GLM-5.1", "o/base", "high", {}],
-    [provider, "glm-5.2-preview", "o/base", "high", {}],
-    [provider, "GLM-5.2", "o/base", "high", {}],
-    [provider, "glm-5.2/gpt-5", "o/gpt-5", "high", {}],
-    [provider, "qwen3.8-max", "o/qwen-token-plan-qwen-3-8-max", "xhigh", byProfile],
-    ["qwen", "qwen3.8-max", "o/qwen-3-8-max", "xhigh", byProfile],
-    ["qwen", "qwen3.8-flash", "o/qwen-3-8-flash", "xhigh", byProfile],
+    [provider, "glm-5.1", "aurotrone/qwen-token-plan-glm-5-1", "high", byProfile],
+    [provider, "glm-5.1-preview", "aurotrone/base", "high", {}],
+    [provider, "GLM-5.1", "aurotrone/base", "high", {}],
+    [provider, "glm-5.2-preview", "aurotrone/base", "high", {}],
+    [provider, "GLM-5.2", "aurotrone/base", "high", {}],
+    [provider, "glm-5.2/gpt-5", "aurotrone/gpt-5", "high", {}],
+    [provider, "qwen3.8-max", "aurotrone/qwen-token-plan-qwen-3-8-max", "xhigh", byProfile],
+    ["qwen", "qwen3.8-max", "aurotrone/qwen-3-8-max", "xhigh", byProfile],
+    ["qwen", "qwen3.8-flash", "aurotrone/qwen-3-8-flash", "xhigh", byProfile],
   ] as const)("preserves %s/%s ownership", (owner, model, profileId, level, origin) => {
     const candidate = prepareCandidateModelProfile({
       provider: owner,
@@ -330,7 +330,7 @@ describe("Qwen Token Plan route ownership", () => {
       wireModelId: "proxy/selected-glm",
     });
     const { resolved } = glm52.modelProfile;
-    expect(resolved.profileId).toBe("o/zai-glm-5-2");
+    expect(resolved.profileId).toBe("aurotrone/zai-glm-5-2");
     expect(resolved.common?.behavior?.chat?.defaults?.reasoning).toEqual({ level: "off" });
   });
 
@@ -344,16 +344,16 @@ describe("Qwen Token Plan route ownership", () => {
           wireModelId: modelId,
           runtime,
         });
-        expect(prepared.modelProfile.resolved.profileId).toBe("o/base");
+        expect(prepared.modelProfile.resolved.profileId).toBe("aurotrone/base");
       }
     },
   );
 
   it.each([
-    ["qwen", "glm-5", "o/base"],
-    ["zai", "glm-5", "o/base"],
-    ["zai", "glm-5.1", "o/zai-glm-binary"],
-    ["zai", "glm-4.7", "o/base"],
+    ["qwen", "glm-5", "aurotrone/base"],
+    ["zai", "glm-5", "aurotrone/base"],
+    ["zai", "glm-5.1", "aurotrone/zai-glm-binary"],
+    ["zai", "glm-4.7", "aurotrone/base"],
   ])("does not claim %s/%s", (owner, modelId, expected) => {
     const prepared = prepareCandidateModelProfile({
       provider: owner,

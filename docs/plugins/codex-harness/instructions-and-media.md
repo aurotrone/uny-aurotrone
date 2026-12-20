@@ -51,7 +51,7 @@ shared persona files, memory-provider instructions, tool-routed `MEMORY.md`
 guidance, and, for managed sessions,
 [capability-aware collaboration guidance](/plugins/codex-harness/permissions),
 so they stay in the cached prefix and native children inherit them. With an
-O-managed direct stdio app-server, including a Desktop executable for
+Aurotrone-managed direct stdio app-server, including a Desktop executable for
 Computer Use, a private inference relay appends parent-only context to each
 request: a selected `users/<profile-id>/USER.md` overlay, cron policy, plugin
 system context, and per-turn conversation context, within a 256 KiB limit. It
@@ -81,7 +81,7 @@ Delivery mode and the message target requirement arrive as compact context
 before each user turn and supersede earlier delivery guidance, so switching
 reply modes keeps the static prompt unchanged. Without the message tool on a
 message-tool-only turn, final text stays private to the workflow. When
-`o_direct.sessions_yield` is available, the parent is told to end its
+`aurotrone_direct.sessions_yield` is available, the parent is told to end its
 turn when a child's result should arrive later; native `wait_agent` is for an
 intentional same-turn wait, not polling.
 

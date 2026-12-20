@@ -34,7 +34,7 @@ function mockFailedRead(
   return fetchMock;
 }
 const failedRead = () =>
-  expect(fetchControlUiResource("/nested/__o__/assistant-media")).rejects.toThrow();
+  expect(fetchControlUiResource("/nested/__aurotrone__/assistant-media")).rejects.toThrow();
 
 function button(label: string) {
   flush();
@@ -96,7 +96,7 @@ describe("browser sign-in recovery", () => {
         if (
           path.endsWith("/basic") &&
           authorization === null &&
-          headers.get("X-O-Gateway-Authorization") === "Bearer secret"
+          headers.get("X-Aurotrone-Gateway-Authorization") === "Bearer secret"
         ) {
           return new Response("dual");
         }
@@ -124,12 +124,12 @@ describe("browser sign-in recovery", () => {
     const transports: string[] = [];
     vi.stubGlobal("fetch", async (_url: string | URL, init: RequestInit) => {
       const headers = new Headers(init.headers);
-      const dedicated = headers.get("X-O-Gateway-Authorization") === "Bearer secret";
+      const dedicated = headers.get("X-Aurotrone-Gateway-Authorization") === "Bearer secret";
       transports.push(dedicated ? "dedicated" : "ordinary");
       const accepted = olderBackend ? !dedicated : dedicated;
       return new Response(accepted ? "resource" : null, {
         status: accepted ? 200 : 401,
-        headers: accepted && dedicated ? { "X-O-Gateway-Authorization-Accepted": "v1" } : {},
+        headers: accepted && dedicated ? { "X-Aurotrone-Gateway-Authorization-Accepted": "v1" } : {},
       });
     });
     const read = () =>
@@ -156,7 +156,7 @@ describe("browser sign-in recovery", () => {
     vi.stubGlobal("fetch", async (_url: string | URL, init: RequestInit = {}) => {
       const headers = new Headers(init.headers);
       const credential =
-        headers.has("Authorization") || headers.has("X-O-Gateway-Authorization");
+        headers.has("Authorization") || headers.has("X-Aurotrone-Gateway-Authorization");
       if (init.method === "HEAD") {
         probes.push({ credential, redirect: init.redirect });
       }
@@ -196,7 +196,7 @@ describe("browser sign-in recovery", () => {
       requests.push({
         method: init.method ?? "GET",
         ordinary: headers.get("Authorization"),
-        dedicated: headers.get("X-O-Gateway-Authorization"),
+        dedicated: headers.get("X-Aurotrone-Gateway-Authorization"),
       });
       return new Response(null, { status: 204 });
     });
@@ -245,7 +245,7 @@ describe("browser sign-in recovery", () => {
       vi.stubGlobal("fetch", async (_url: string | URL, init: RequestInit = {}) => {
         const headers = new Headers(init.headers);
         const credential =
-          headers.get("X-O-Gateway-Authorization") ?? headers.get("Authorization") ?? "";
+          headers.get("X-Aurotrone-Gateway-Authorization") ?? headers.get("Authorization") ?? "";
         writes.push(`${init.method}:${credential}`);
         if (credential === "Bearer secret") {
           return new Response(null, { status: 204 });
@@ -253,8 +253,8 @@ describe("browser sign-in recovery", () => {
         return new Response(null, {
           status: 401,
           headers: {
-            ...(accepted ? { "X-O-Gateway-Authorization-Accepted": "v1" } : {}),
-            ...(rejected ? { "X-O-Gateway-Authorization-Rejected": "v1" } : {}),
+            ...(accepted ? { "X-Aurotrone-Gateway-Authorization-Accepted": "v1" } : {}),
+            ...(rejected ? { "X-Aurotrone-Gateway-Authorization-Rejected": "v1" } : {}),
           },
         });
       });
@@ -309,7 +309,7 @@ describe("browser sign-in recovery", () => {
       const reconnect = vi.fn();
       if (host === "native") {
         vi.stubGlobal("webkit", {
-          messageHandlers: { oGateways: { postMessage: reconnect } },
+          messageHandlers: { aurotroneGateways: { postMessage: reconnect } },
         });
         vi.stubGlobal("__AUROTRONE_NATIVE_GATEWAYS__", {
           currentId: "profile:example",
@@ -326,14 +326,14 @@ describe("browser sign-in recovery", () => {
       const opened = vi.spyOn(window, "open").mockReturnValue(null);
       const initialLocation = window.location.href;
       const requests = ["image-a", "image-b"].map((name) =>
-        fetchControlUiResource(`/nested/__o__/assistant-media?source=${name}`),
+        fetchControlUiResource(`/nested/__aurotrone__/assistant-media?source=${name}`),
       );
       const results = await Promise.allSettled(requests);
       expect(results.every((result) => result.status === "rejected")).toBe(true);
       await finishRenewal();
       const { dialog } = await getRenderedModalDialog(document.body);
       expect(dialog.getAttribute("aria-label")).toBe("Sign in to continue loading content");
-      expect(document.querySelectorAll("o-modal-dialog")).toHaveLength(1);
+      expect(document.querySelectorAll("aurotrone-modal-dialog")).toHaveLength(1);
       const probes = fetchMock.mock.calls.filter(([, init]) => init?.method === "HEAD");
       expect(probes).toEqual(
         Array.from({ length: 2 }, () => [
@@ -355,7 +355,7 @@ describe("browser sign-in recovery", () => {
           id: "profile:example",
         });
         expect(opened).not.toHaveBeenCalled();
-        expect(document.querySelector("o-modal-dialog")).not.toBeNull();
+        expect(document.querySelector("aurotrone-modal-dialog")).not.toBeNull();
         expect(document.body.textContent).not.toContain("Finish signing in in the new tab");
       } else {
         expect(opened).toHaveBeenCalledExactlyOnceWith(
@@ -375,7 +375,7 @@ describe("browser sign-in recovery", () => {
       authenticated = true;
       window.dispatchEvent(new Event("focus"));
       await expect.poll(() => restored.mock.calls.length).toBe(1);
-      expect(document.querySelector("o-modal-dialog")).toBeNull();
+      expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
       expect(window.location.href).toBe(initialLocation);
     },
   );
@@ -443,7 +443,7 @@ describe("browser sign-in recovery", () => {
     await getRenderedModalDialog(document.body);
     await expect(attemptReload()).resolves.toBe(false);
     button("Not now").click();
-    await waitForSolid(() => expect(document.querySelector("o-modal-dialog")).toBeNull());
+    await waitForSolid(() => expect(document.querySelector("aurotrone-modal-dialog")).toBeNull());
     await expect(attemptReload()).resolves.toBe(false);
     expect(reload).not.toHaveBeenCalled();
 
@@ -502,11 +502,11 @@ describe("browser sign-in recovery", () => {
         }
         return new Response(null, { status: 401, headers: { "content-type": "text/html" } });
       });
-      await expect(fetchControlUiResource("/nested/__o__/assistant-media")).rejects.toThrow(
+      await expect(fetchControlUiResource("/nested/__aurotrone__/assistant-media")).rejects.toThrow(
         "Failed to fetch",
       );
       await Promise.resolve();
-      expect(document.querySelector("o-modal-dialog")).toBeNull();
+      expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
     },
   );
 
@@ -520,7 +520,7 @@ describe("browser sign-in recovery", () => {
     const credentials: string[] = [];
     mockFailedRead((init) => {
       const headers = new Headers(init.headers);
-      const dedicated = headers.get("X-O-Gateway-Authorization");
+      const dedicated = headers.get("X-Aurotrone-Gateway-Authorization");
       expect(init.redirect).toBe(dedicated ? "error" : "manual");
       if (!signedIn) {
         return redirectResponse();
@@ -545,7 +545,7 @@ describe("browser sign-in recovery", () => {
       "Bearer stored-token",
       "Bearer stored-password",
     ]);
-    expect(document.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
   });
 
   it.each(["navigation", "probe"])("discards credentials replaced during %s", async (phase) => {
@@ -566,7 +566,7 @@ describe("browser sign-in recovery", () => {
         return probe.promise;
       }
       const headers = new Headers(init.headers);
-      expect(headers.get("Authorization") ?? headers.get("X-O-Gateway-Authorization")).toBe(
+      expect(headers.get("Authorization") ?? headers.get("X-Aurotrone-Gateway-Authorization")).toBe(
         "Bearer replacement-token",
       );
       return success();
@@ -577,7 +577,7 @@ describe("browser sign-in recovery", () => {
       token = "replacement-token";
       await finishRenewal();
       expect(document.querySelector("iframe")).toBeNull();
-      expect(document.querySelector("o-modal-dialog")).toBeNull();
+      expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
       expect(restored).not.toHaveBeenCalled();
       expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "HEAD")).toHaveLength(1);
       return;
@@ -592,7 +592,7 @@ describe("browser sign-in recovery", () => {
     probe.resolve(success());
     await waitForSolid(() => expect(button("Check again").disabled).toBe(false));
     expect(restored).not.toHaveBeenCalled();
-    expect(document.querySelector("o-modal-dialog")).not.toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog")).not.toBeNull();
     button("Check again").click();
     await expect.poll(() => restored.mock.calls.length).toBe(1);
   });
@@ -606,7 +606,7 @@ describe("browser sign-in recovery", () => {
     now += 30_001;
     await failedRead();
     await Promise.resolve();
-    expect(document.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
     expect(document.querySelector("iframe")).toBeNull();
   });
 
@@ -619,7 +619,7 @@ describe("browser sign-in recovery", () => {
       fetchControlUiResource("/nested/file", { signal: AbortSignal.abort() }),
     ]);
     expect(fetchMock).toHaveBeenCalledTimes(3);
-    expect(document.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
   });
 
   it.each(["timeout", "stop"])("cleans up a pending renewal on %s", async (outcome) => {
@@ -637,7 +637,7 @@ describe("browser sign-in recovery", () => {
     expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "HEAD")).toHaveLength(
       outcome === "stop" ? 1 : 2,
     );
-    expect(document.querySelectorAll("o-modal-dialog")).toHaveLength(
+    expect(document.querySelectorAll("aurotrone-modal-dialog")).toHaveLength(
       outcome === "stop" ? 0 : 1,
     );
   });
@@ -650,7 +650,7 @@ describe("browser sign-in recovery", () => {
     probe.resolve(redirectResponse());
     await Promise.resolve();
     await Promise.resolve();
-    expect(document.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
   });
 
   it("triggers proxy sign-in recovery when a dynamic import hits a redirected document probe", async () => {
@@ -682,7 +682,7 @@ describe("browser sign-in recovery", () => {
       authenticated = true;
       window.dispatchEvent(new Event("focus"));
       await expect.poll(() => restored.mock.calls.length).toBe(1);
-      expect(document.querySelector("o-modal-dialog")).toBeNull();
+      expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
       expect(window.location.href).toBe(initialLocation);
     } finally {
       uninstall();

@@ -4,8 +4,8 @@ import { expect, it, vi } from "vitest";
 import { runCrabboxProcess } from "./crabbox-process.js";
 
 const mocks = vi.hoisted(() => ({ run: vi.fn() }));
-vi.mock("o/plugin-sdk/process-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/process-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/process-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/process-runtime")>()),
   runCommandWithTimeout: mocks.run,
 }));
 

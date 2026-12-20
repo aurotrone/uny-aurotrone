@@ -2,12 +2,12 @@ import {
   jsonResult,
   readStringParam,
   readStringArrayParam,
-} from "o/plugin-sdk/channel-actions";
-import { buildChannelConfigSchema, type ChannelPlugin } from "o/plugin-sdk/channel-core";
-import { defineChannelMessageAdapter } from "o/plugin-sdk/channel-outbound";
-import { buildOpenGroupPolicyWarning } from "o/plugin-sdk/channel-policy";
-import { createStaticReplyToModeResolver } from "o/plugin-sdk/conversation-runtime";
-import { extractToolSend } from "o/plugin-sdk/tool-send";
+} from "aurotrone/plugin-sdk/channel-actions";
+import { buildChannelConfigSchema, type ChannelPlugin } from "aurotrone/plugin-sdk/channel-core";
+import { defineChannelMessageAdapter } from "aurotrone/plugin-sdk/channel-outbound";
+import { buildOpenGroupPolicyWarning } from "aurotrone/plugin-sdk/channel-policy";
+import { createStaticReplyToModeResolver } from "aurotrone/plugin-sdk/conversation-runtime";
+import { extractToolSend } from "aurotrone/plugin-sdk/tool-send";
 import {
   listXAccountIds,
   resolveXAccount,

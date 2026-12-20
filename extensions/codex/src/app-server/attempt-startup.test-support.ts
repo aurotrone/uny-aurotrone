@@ -4,8 +4,8 @@ import path from "node:path";
 import type {
   CodexBundleMcpThreadConfig,
   EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
-} from "o/plugin-sdk/agent-harness-runtime";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { expect, vi } from "vitest";
 import { startCodexAttemptThread } from "./attempt-startup.js";
 import {
@@ -127,7 +127,7 @@ export function readHarnessRequestMethods(harness: AttemptClientHarness) {
 export async function answerInitialize(harness: AttemptClientHarness): Promise<void> {
   await vi.waitFor(() => expect(harness.writes.length).toBeGreaterThanOrEqual(1), requestWait);
   const initialize = JSON.parse(harness.writes[0] ?? "{}") as { id?: number };
-  harness.send({ id: initialize.id, result: { userAgent: "o/0.149.0 (macOS; test)" } });
+  harness.send({ id: initialize.id, result: { userAgent: "aurotrone/0.149.0 (macOS; test)" } });
 }
 
 export async function waitForRequest(
@@ -161,7 +161,7 @@ export async function captureExpectedRuntimeArtifact(
   return finalizeCodexAppServerRuntimeArtifact({
     ...options,
     before,
-    runtimeIdentity: { serverVersion: "0.149.0", userAgent: "o/0.149.0 (macOS; test)" },
+    runtimeIdentity: { serverVersion: "0.149.0", userAgent: "aurotrone/0.149.0 (macOS; test)" },
   });
 }
 
@@ -190,7 +190,7 @@ export function createPairedAttemptRuntime() {
 export type AttemptPaths = Record<"agentDir" | "cwd" | "sessionFile" | "workspaceDir", string>;
 
 export function createAttemptPaths(tempRoots: Set<string>): AttemptPaths {
-  const root = path.join(os.tmpdir(), `o-codex-attempt-startup-${randomUUID()}`);
+  const root = path.join(os.tmpdir(), `aurotrone-codex-attempt-startup-${randomUUID()}`);
   tempRoots.add(root);
   return {
     agentDir: path.join(root, "agent"),

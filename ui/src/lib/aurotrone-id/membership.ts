@@ -2,7 +2,7 @@ import type {
   IrohEndpointKey,
   JoinRequest,
   NodeDescription,
-} from "../../../../packages/o-id-protocol/src/index.ts";
+} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import type { AccessRequest } from "../../pages/access/access-host.ts";
 import type { ExistingProfile, MemberRecoveryUse, Role } from "../../pages/access/types.ts";
 import { signedMembership } from "./signed-membership.ts";
@@ -101,7 +101,7 @@ export async function readMembership(
   link: { auroId?: string },
   accountId?: string,
 ) {
-  const inventory = await request<Membership>("oId.membership", { action: "list" });
+  const inventory = await request<Membership>("aurotroneId.membership", { action: "list" });
   if (
     !inventory.auroId ||
     inventory.auroId !== link.auroId ||
@@ -135,7 +135,7 @@ export async function changeMembership(
     change.action === "approve" ? invites.find((i) => i.inviteId === change.inviteId) : undefined;
   const result = await signedMembership<Created | { ok: boolean }>(
     request,
-    "oId.membership",
+    "aurotroneId.membership",
     {
       ...change,
       revision,

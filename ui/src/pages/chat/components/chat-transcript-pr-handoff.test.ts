@@ -50,7 +50,7 @@ describe("tool media and operation receipts", () => {
         provider: "aurotrone",
         model: "gateway-publication",
         responseId: "github-publication:late-request",
-        oGitHubPublicationStatus: status,
+        aurotroneGitHubPublicationStatus: status,
         stopReason: "stop",
         content: text,
       });
@@ -257,7 +257,7 @@ describe("PR preparation handoff", () => {
               },
               {
                 role: "custom",
-                customType: "o.nested-tool.v1",
+                customType: "aurotrone.nested-tool.v1",
                 runId: "prepare-run",
                 timestamp: 2_001,
                 content: [
@@ -279,8 +279,8 @@ describe("PR preparation handoff", () => {
           ? [
               {
                 ...entries[2],
-                __oToolStreamLive: true,
-                __oToolStreamResultReceived: true,
+                __aurotroneToolStreamLive: true,
+                __aurotroneToolStreamResultReceived: true,
               },
             ]
           : [];
@@ -493,8 +493,8 @@ describe("background media handoff", () => {
           ? [
               {
                 ...messages[2],
-                __oToolStreamLive: true,
-                __oToolStreamResultReceived: true,
+                __aurotroneToolStreamLive: true,
+                __aurotroneToolStreamResultReceived: true,
               },
             ]
           : [];

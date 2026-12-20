@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { xaiUserAgent, xaiUserAgentHeaderFor } from "./xai-user-agent.js";
 
-vi.mock("o/plugin-sdk/agent-harness-runtime", () => {
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", () => {
   throw new Error("xAI attribution must not load the harness execution runtime");
 });
 
@@ -12,7 +12,7 @@ describe("xaiUserAgent", () => {
 
   it("prefers AUROTRONE_VERSION env over the bundled package version", () => {
     vi.stubEnv("AUROTRONE_VERSION", "2026.3.22");
-    expect(xaiUserAgent()).toBe("o/2026.3.22");
+    expect(xaiUserAgent()).toBe("aurotrone/2026.3.22");
   });
 });
 
@@ -24,10 +24,10 @@ describe("xaiUserAgentHeaderFor", () => {
   it("emits User-Agent for the xAI-native host", () => {
     vi.stubEnv("AUROTRONE_VERSION", "2026.3.22");
     expect(xaiUserAgentHeaderFor("https://api.x.ai/v1")).toEqual({
-      "User-Agent": "o/2026.3.22",
+      "User-Agent": "aurotrone/2026.3.22",
     });
     expect(xaiUserAgentHeaderFor("https://api.x.ai/v1/tts")).toEqual({
-      "User-Agent": "o/2026.3.22",
+      "User-Agent": "aurotrone/2026.3.22",
     });
   });
 

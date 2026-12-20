@@ -2,7 +2,7 @@ import fs from "node:fs";
 import {
   registerSingleProviderPlugin,
   resolveProviderPluginChoice,
-} from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it } from "vitest";
 import plugin from "./index.js";
 
@@ -12,7 +12,7 @@ type ComfyManifest = {
 
 function readManifest(): ComfyManifest {
   return JSON.parse(
-    fs.readFileSync(new URL("./o.plugin.json", import.meta.url), "utf8"),
+    fs.readFileSync(new URL("./aurotrone.plugin.json", import.meta.url), "utf8"),
   ) as ComfyManifest;
 }
 

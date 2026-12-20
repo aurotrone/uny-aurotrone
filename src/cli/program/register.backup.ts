@@ -119,21 +119,21 @@ export function registerBackupCommand(program: Command) {
             restore
               ? [
                   [
-                    "aurotrone backup restore ~/Backups/latest.tar.gz --target ./restored-o",
+                    "aurotrone backup restore ~/Backups/latest.tar.gz --target ./restored-aurotrone",
                     "Verify, then extract the whole archive into a fresh staging directory.",
                   ],
                   [
-                    "aurotrone backup restore ~/Backups/latest.tar.gz --target ./restored-o --postgres-connection-env STAGING_PG_DSN",
+                    "aurotrone backup restore ~/Backups/latest.tar.gz --target ./restored-aurotrone --postgres-connection-env STAGING_PG_DSN",
                     "Rehearse a restore: import PostgreSQL stores into the server in $STAGING_PG_DSN.",
                   ],
                   [
-                    "aurotrone backup restore ~/Backups/latest.tar.gz --target ./restored-o --json",
+                    "aurotrone backup restore ~/Backups/latest.tar.gz --target ./restored-aurotrone --json",
                     "Emit machine-readable restore details and rollback warnings.",
                   ],
                 ]
               : [
                   [
-                    "aurotrone backup verify ./2026-03-09T08-00-00.000+08-00-o-backup.tar.gz",
+                    "aurotrone backup verify ./2026-03-09T08-00-00.000+08-00-aurotrone-backup.tar.gz",
                     "Check that the archive structure and manifest are intact.",
                   ],
                   [
@@ -213,11 +213,11 @@ export function registerBackupCommand(program: Command) {
       () =>
         `\n${theme.heading("Examples:")}\n${formatHelpExamples([
           [
-            "aurotrone backup sqlite create --global --repository ~/Backups/o-sqlite",
+            "aurotrone backup sqlite create --global --repository ~/Backups/aurotrone-sqlite",
             "Snapshot the shared state database.",
           ],
           [
-            "aurotrone backup sqlite create --agent main --repository ~/Backups/o-sqlite",
+            "aurotrone backup sqlite create --agent main --repository ~/Backups/aurotrone-sqlite",
             "Snapshot the main agent database.",
           ],
         ])}`,

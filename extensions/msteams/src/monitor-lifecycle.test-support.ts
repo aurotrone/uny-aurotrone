@@ -1,6 +1,6 @@
 import type { App } from "@microsoft/teams.apps";
 import type { Request, Response } from "express";
-import type { registerPluginHttpRoute } from "o/plugin-sdk/webhook-targets";
+import type { registerPluginHttpRoute } from "aurotrone/plugin-sdk/webhook-targets";
 import { vi } from "vitest";
 import type { createMSTeamsActivityHandler as CreateMSTeamsActivityHandler } from "./monitor-handler.js";
 import { getMSTeamsIngressMockState } from "./monitor-ingress-mock.test-support.js";
@@ -27,7 +27,7 @@ type ResolveMSTeamsUserAllowlistMock = (params: {
 }) => Promise<MSTeamsUserResolution[]>;
 
 const { createDeferred, routeState } = await vi.hoisted(async () => {
-  const extensionShared = await import("o/plugin-sdk/extension-shared");
+  const extensionShared = await import("aurotrone/plugin-sdk/extension-shared");
   return {
     createDeferred: extensionShared.createDeferred,
     routeState: {
@@ -41,8 +41,8 @@ const { createDeferred, routeState } = await vi.hoisted(async () => {
     },
   };
 });
-vi.mock("o/plugin-sdk/webhook-targets", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/webhook-targets")>()),
+vi.mock("aurotrone/plugin-sdk/webhook-targets", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/webhook-targets")>()),
   registerPluginHttpRoute: (route: Parameters<typeof registerPluginHttpRoute>[0]) => {
     if (routeState.fail) {
       throw new Error("route conflict");

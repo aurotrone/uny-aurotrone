@@ -1,4 +1,4 @@
-import type { PluginRuntime } from "o/plugin-sdk/plugin-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/plugin-runtime";
 import { expect, it, vi } from "vitest";
 import { commandResult } from "../../test-support/command-result.test-support.js";
 import type { FaceTimeHelperPeer } from "../src/helper-rpc.js";

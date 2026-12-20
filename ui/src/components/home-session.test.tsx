@@ -22,7 +22,7 @@ let mockComposerDisabled = false;
 // mock-isolation: Home owns attachment controls; its child chat renderer is opaque.
 vi.mock("../pages/chat/chat-pane.tsx", () => {
   customElements.define(
-    "o-chat-pane",
+    "aurotrone-chat-pane",
     class extends HTMLElement {
       get composerElement() {
         return { disabled: mockComposerDisabled } as HTMLTextAreaElement;
@@ -64,9 +64,9 @@ it("captures external text, clears it on context changes, and retains the conver
     { baseElement: provider },
   );
   await waitForSolid(() =>
-    expect(view.container.querySelector("o-chat-pane")).not.toBeNull(),
+    expect(view.container.querySelector("aurotrone-chat-pane")).not.toBeNull(),
   );
-  const pane = view.container.querySelector("o-chat-pane");
+  const pane = view.container.querySelector("aurotrone-chat-pane");
   const range = document.createRange();
   range.selectNodeContents(source);
   const selection = window.getSelection()!;
@@ -95,7 +95,7 @@ it("captures external text, clears it on context changes, and retains the conver
     expect(view.container.querySelector("pre")?.textContent).toContain("first.ts");
     expect(view.container.querySelector("pre")?.textContent).not.toContain("Selected source text");
   });
-  expect(view.container.querySelector("o-chat-pane")).toBe(pane);
+  expect(view.container.querySelector("aurotrone-chat-pane")).toBe(pane);
 });
 
 it("registers as the Home dock selection target only while active as Home and writable", async () => {
@@ -132,13 +132,13 @@ it("registers as the Home dock selection target only while active as Home and wr
     </ApplicationProvider>
   ));
   await waitForSolid(() => expect(dock.resolveHomeSelection()).toBeTypeOf("function"));
-  const homeHost = view.container.querySelector("o-home-session")!;
+  const homeHost = view.container.querySelector("aurotrone-home-session")!;
   const outsideNode = document.createElement("p");
   expect(dock.resolveHomeSelection(outsideNode)).toBeTypeOf("function");
   expect(dock.resolveHomeSelection(homeHost)).toBeUndefined();
 
   expect(homeHost.querySelector(".assistant-panel-context")).toBeNull();
-  expect(homeHost.querySelector("o-chat-pane")?.workContext).toBeUndefined();
+  expect(homeHost.querySelector("aurotrone-chat-pane")?.workContext).toBeUndefined();
   chatInputOwnerForContext(context).claim("page");
   const annotation = {
     text: "Quoted from work chat",
@@ -163,7 +163,7 @@ it("registers as the Home dock selection target only while active as Home and wr
   setHomeDock(false);
   await waitForSolid(() => {
     expect(dock.resolveHomeSelection()).toBeUndefined();
-    expect(view.container.querySelector("o-chat-pane")?.workContext).toEqual({
+    expect(view.container.querySelector("aurotrone-chat-pane")?.workContext).toEqual({
       page: "chat",
       title: "Active task",
     });
@@ -171,7 +171,7 @@ it("registers as the Home dock selection target only while active as Home and wr
   view.getByRole("button", { name: "Remove work context" }).click();
   setSessionKey("agent:main:card");
   await waitForSolid(() => {
-    const pane = view.container.querySelector("o-chat-pane");
+    const pane = view.container.querySelector("aurotrone-chat-pane");
     expect(pane?.sessionKey).toBe("agent:main:card");
     expect(pane?.workContext).toBeUndefined();
   });
@@ -218,7 +218,7 @@ it.each([
     ));
     if (visible) {
       await waitForSolid(() =>
-        expect(view.container.querySelector("o-chat-pane")).not.toBeNull(),
+        expect(view.container.querySelector("aurotrone-chat-pane")).not.toBeNull(),
       );
     } else {
       await waitForSolid(() =>
@@ -226,7 +226,7 @@ it.each([
           "Aurotrone couldn’t open Home. Choose New session or open another session from Sessions.",
         ),
       );
-      expect(view.container.querySelector("o-chat-pane")).toBeNull();
+      expect(view.container.querySelector("aurotrone-chat-pane")).toBeNull();
       view.getByRole("button", { name: "New session" }).click();
       expect(navigate).toHaveBeenCalledWith("new-session", { search: "?agent=main" });
     }

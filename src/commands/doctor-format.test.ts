@@ -28,7 +28,7 @@ it.each([
 it.each(["user", "system"] as const)("inspects the %s systemd cgroup", async (scope) => {
   const systemd = {
     scope,
-    unit: "o-gateway.service",
+    unit: "aurotrone-gateway.service",
     killMode: "process",
     tasksCurrent: 807,
     memoryCurrent: 11_918_534_246,
@@ -37,18 +37,18 @@ it.each(["user", "system"] as const)("inspects the %s systemd cgroup", async (sc
     await buildGatewayRuntimeHints({ status: "running", systemd }, { platform: "linux", env: {} })
   ).join("\n");
   expect(hints).toContain("cgroup hygiene: KillMode=process, tasks=807, memory=11.1GiB");
-  expect(hints).toContain(`systemctl --${scope} show o-gateway.service`);
+  expect(hints).toContain(`systemctl --${scope} show aurotrone-gateway.service`);
   expect(hints).toContain(
-    `systemd-cgls ${scope === "system" ? "--unit" : "--user-unit"} o-gateway.service`,
+    `systemd-cgls ${scope === "system" ? "--unit" : "--user-unit"} aurotrone-gateway.service`,
   );
   expect(hints).toContain("aurotrone gateway restart");
 });
 
 it.each([
   [
-    { status: "stopped", systemd: { scope: "system", unit: "o.service" } },
+    { status: "stopped", systemd: { scope: "system", unit: "aurotrone.service" } },
     {},
-    ["journalctl --system -u o.service -n 200 --no-pager"],
+    ["journalctl --system -u aurotrone.service -n 200 --no-pager"],
     "journalctl --user",
   ],
   [

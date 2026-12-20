@@ -6,18 +6,18 @@ import { withSqliteIntegrityWorkerScope } from "../infra/sqlite-integrity-worker
 import { throwSqliteLifecycleErrors } from "../infra/sqlite-lifecycle-errors.js";
 import {
   AGENT_DATABASE_MAINTENANCE_LEASE,
-  assertNoOAgentDatabaseLeases,
+  assertNoAurotroneAgentDatabaseLeases,
   runWithAgentDatabaseMaintenanceAuthority,
-} from "./o-agent-db-lease.js";
-import { closeOAgentDatabasesAsync } from "./o-agent-db-lifecycle.js";
-import { clearOAgentDatabaseValidationCache } from "./o-agent-db-validation-cache.js";
-import type { OStateDatabaseOptions } from "./o-state-db-contract.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import { withOStateLease, type OStateLeaseContext } from "./o-state-lease.js";
+} from "./aurotrone-agent-db-lease.js";
+import { closeAurotroneAgentDatabasesAsync } from "./aurotrone-agent-db-lifecycle.js";
+import { clearAurotroneAgentDatabaseValidationCache } from "./aurotrone-agent-db-validation-cache.js";
+import type { AurotroneStateDatabaseOptions } from "./aurotrone-state-db-contract.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { withAurotroneStateLease, type AurotroneStateLeaseContext } from "./aurotrone-state-lease.js";
 
 type MaintenanceScope = {
   databasePath: string;
-  owner: OStateLeaseContext;
+  owner: AurotroneStateLeaseContext;
   ancestors: readonly MaintenanceScope[];
   active: boolean;
   accepting: boolean;
@@ -28,8 +28,8 @@ const activeMaintenance = new AsyncLocalStorage<MaintenanceScope>();
 
 async function runMaintenanceScope<T>(
   databasePath: string,
-  owner: OStateLeaseContext,
-  run: (lease: OStateLeaseContext) => Promise<T>,
+  owner: AurotroneStateLeaseContext,
+  run: (lease: AurotroneStateLeaseContext) => Promise<T>,
   ancestors: readonly MaintenanceScope[] = [],
 ): Promise<T> {
   const scope: MaintenanceScope = {
@@ -60,7 +60,7 @@ async function runMaintenanceScope<T>(
       throw error;
     }
   };
-  const lease: OStateLeaseContext = {
+  const lease: AurotroneStateLeaseContext = {
     signal: owner.signal,
     assertCurrent,
     assertOwned: assertCurrent,
@@ -122,14 +122,14 @@ async function runMaintenanceScope<T>(
 }
 
 export function withAgentDatabaseMaintenanceLease<T>(
-  options: Pick<OStateDatabaseOptions, "env"> & {
+  options: Pick<AurotroneStateDatabaseOptions, "env"> & {
     schemaPolicy?: "existing";
     leaseMs?: number;
     processBound?: boolean;
   },
-  run: (maintenance: OStateLeaseContext) => Promise<T>,
+  run: (maintenance: AurotroneStateLeaseContext) => Promise<T>,
 ): Promise<T> {
-  const databasePath = path.resolve(resolveOStateSqlitePath(options.env));
+  const databasePath = path.resolve(resolveAurotroneStateSqlitePath(options.env));
   const active = activeMaintenance.getStore();
   if (active) {
     if (!active.active || !active.accepting) {
@@ -146,7 +146,7 @@ export function withAgentDatabaseMaintenanceLease<T>(
     void admitted.catch(() => undefined);
     return admitted;
   }
-  return withOStateLease(
+  return withAurotroneStateLease(
     {
       ...AGENT_DATABASE_MAINTENANCE_LEASE,
       database: { scope: "shared", options, schemaPolicy: options.schemaPolicy },
@@ -160,9 +160,9 @@ export function withAgentDatabaseMaintenanceLease<T>(
     },
     (maintenance) =>
       runMaintenanceScope(databasePath, maintenance, async (lease) => {
-        await closeOAgentDatabasesAsync();
-        assertNoOAgentDatabaseLeases(lease, options);
-        clearOAgentDatabaseValidationCache();
+        await closeAurotroneAgentDatabasesAsync();
+        assertNoAurotroneAgentDatabaseLeases(lease, options);
+        clearAurotroneAgentDatabaseValidationCache();
         return run(lease);
       }),
   );

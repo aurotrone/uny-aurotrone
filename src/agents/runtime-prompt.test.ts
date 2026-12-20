@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as activeNodeContext from "../infra/active-node-context.js";
 import { captureEnv } from "../test-utils/env.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
@@ -125,7 +125,7 @@ describe("resolveAgentRuntimePrompt", () => {
   ] as const)("reports the headless shell only for $name", async (scenario) => {
     const keys = ["SHELL", "PATH"];
     const env = captureEnv(keys);
-    const bin = fs.mkdtempSync(path.join(os.tmpdir(), "o-headless-shell-"));
+    const bin = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-headless-shell-"));
     onTestFinished(() => {
       env.restore();
       fs.rmSync(bin, { recursive: true, force: true });
@@ -138,7 +138,7 @@ describe("resolveAgentRuntimePrompt", () => {
     const actual = await vi.importActual<typeof import("./shell-utils.js")>("./shell-utils.js");
     vi.mocked(resolveRuntimeShell).mockImplementationOnce(actual.resolveRuntimeShell);
     const options: {
-      config?: OConfig;
+      config?: AurotroneConfig;
       sandboxed?: boolean;
       remoteWorkspace?: boolean;
       expected?: string;

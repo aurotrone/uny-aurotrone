@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { root } from "@aurotrone/fs-safe/root";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { ObservationRoot } from "o/plugin-sdk/file-access-runtime";
-import { createOTestState } from "o/plugin-sdk/test-state";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { ObservationRoot } from "aurotrone/plugin-sdk/file-access-runtime";
+import { createAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   MEMORY_WATCH_MAX_PATHS,
@@ -13,11 +13,11 @@ import {
   type MemoryWatchSettleQueue,
 } from "./watch-settle.js";
 
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 let authority: ObservationRoot;
 let file: MemoryWatchFile;
 beforeEach(async () => {
-  state = await createOTestState({ label: "memory-settling" });
+  state = await createAurotroneTestState({ label: "memory-settling" });
   await fs.writeFile(path.join(state.workspaceDir, "note.md"), "one");
   authority = await root(state.workspaceDir, { symlinks: "reject" });
   file = { root: authority, relative: "note.md", sample: true };

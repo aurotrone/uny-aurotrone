@@ -1,6 +1,6 @@
 import Darwin
 import Foundation
-import OIPC
+import AurotroneIPC
 import OSLog
 
 /// A nonce is consumed before dispatch, so a signed mutation cannot be replayed within its TTL.

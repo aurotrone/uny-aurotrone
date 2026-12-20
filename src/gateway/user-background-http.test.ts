@@ -9,7 +9,7 @@ import { approveDevicePairing } from "../infra/device-pairing-approval.js";
 import { deviceAuthTokenForWire } from "../infra/device-pairing-token-utils.js";
 import { ensureDeviceToken } from "../infra/device-pairing-tokens.js";
 import { requestDevicePairing } from "../infra/device-pairing.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { removeUserBackground, uploadUserBackground } from "../state/user-background.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { captureGatewayAuthPolicy } from "./auth-policy.js";
@@ -27,7 +27,7 @@ vi.mock("../state/user-background-image.js", async (importOriginal) => ({
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
   clearRuntimeConfigSnapshot();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
 });
 
@@ -49,7 +49,7 @@ function headers(
     "x-forwarded-for": "198.51.100.23",
     "x-forwarded-user": user,
     "x-forwarded-proto": "https",
-    "x-o-scopes": scopes,
+    "x-aurotrone-scopes": scopes,
     Origin: origin,
   };
 }
@@ -62,7 +62,7 @@ async function personalBrowserHeaders(user: string, profileId: string, scope: st
     publicKey: deviceId,
     role: "operator",
     scopes,
-    clientId: "o-control-ui",
+    clientId: "aurotrone-control-ui",
     clientMode: "webchat",
   });
   await approveDevicePairing(request.requestId, { callerScopes: ["operator.admin"] });
@@ -107,7 +107,7 @@ it("authorizes ordinary profile readers, denies foreign/admin access, and suppor
   if (uploaded.status !== "ok" || !uploaded.asset) {
     throw new Error("Missing fixture");
   }
-  const path = "/control/__o__/users/background/" + uploaded.asset.assetId;
+  const path = "/control/__aurotrone__/users/background/" + uploaded.asset.assetId;
   const expected = {
     expectedAssetId: uploaded.asset.assetId,
     expectedPreference: uploaded.preference,
@@ -147,7 +147,7 @@ it("authorizes ordinary profile readers, denies foreign/admin access, and suppor
     });
     expect(preflight.status).toBe(204);
     expect(preflight.headers.get("access-control-allow-headers")).toBe(
-      "Authorization, X-O-Gateway-Authorization",
+      "Authorization, X-Aurotrone-Gateway-Authorization",
     );
     await expectStatus(404, { headers: foreignAdmin });
     await expectStatus(403, { headers: headers() });

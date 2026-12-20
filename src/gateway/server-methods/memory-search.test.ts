@@ -12,7 +12,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   acquireGatewayLock,
   readLockPayloadSync,
@@ -35,9 +35,9 @@ import type {
 } from "../../plugins/registry-contribution-types.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import type { GatewayRequestContext, RespondFn } from "./types.js";
 
 const getActiveMemorySearchManagerCore = vi.hoisted(() => vi.fn());
@@ -57,7 +57,7 @@ vi.mock("../../agents/agent-scope.js", async (importOriginal) => ({
 
 import { memorySearchHandlers } from "./memory-search.js";
 
-let testState: OTestState;
+let testState: AurotroneTestState;
 const { createMemoryRuntime: createCliMemoryRuntime } = await vi.importActual<{
   createMemoryRuntime: (host: object) => {
     searchForCli: NonNullable<MemoryPluginRuntime["searchForCli"]>;
@@ -65,7 +65,7 @@ const { createMemoryRuntime: createCliMemoryRuntime } = await vi.importActual<{
 }>("../../../extensions/memory-core/runtime-api.js");
 const searchForCli = createCliMemoryRuntime({}).searchForCli;
 
-function createConfig(workspaceDir: string): OConfig {
+function createConfig(workspaceDir: string): AurotroneConfig {
   return {
     memory: {
       search: {
@@ -82,7 +82,7 @@ function createConfig(workspaceDir: string): OConfig {
 
 async function invokeMemorySearch(
   params: unknown,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   method = "memory.search",
   hasCurrentClientAuthority = () => true,
   respond = vi.fn(),
@@ -122,7 +122,7 @@ async function expectSearchRetrievalBudget(
   readDiagnostics: () => Promise<unknown>,
   search: () => Promise<void>,
 ) {
-  const tasks = channel("o.worker.task");
+  const tasks = channel("aurotrone.worker.task");
   let requests = 0;
   const observe = (event: unknown) => {
     if (
@@ -149,7 +149,7 @@ async function expectSearchRetrievalBudget(
 
 describe("memory.search gateway method", () => {
   beforeEach(async () => {
-    testState = await createOTestState({
+    testState = await createAurotroneTestState({
       label: "gateway-memory-search",
       layout: "state-only",
     });
@@ -165,7 +165,7 @@ describe("memory.search gateway method", () => {
     clearRuntimeConfigSnapshot();
   });
 
-  async function withOwner(cfg: OConfig, run: (ownerId: string) => Promise<void>) {
+  async function withOwner(cfg: AurotroneConfig, run: (ownerId: string) => Promise<void>) {
     await testState.writeConfig(cfg);
     setRuntimeConfigSnapshot(cfg);
     const owner = await acquireGatewayLock({ allowInTests: true, timeoutMs: 0 });
@@ -574,7 +574,7 @@ describe("memory.search gateway method", () => {
   });
 
   it("returns unavailable when no memory manager is configured", async () => {
-    const cfg: OConfig = {};
+    const cfg: AurotroneConfig = {};
     getActiveMemorySearchManagerCore.mockResolvedValue({
       manager: null,
       error: "memory plugin unavailable",
@@ -720,7 +720,7 @@ describe("memory.search gateway method", () => {
       openKeyedStore: <T>(options: OpenKeyedStoreOptions) =>
         createPluginStateKeyedStore<T>("memory-core", { ...options, env: stateEnv }),
     });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...createConfig(testState.workspaceDir),
       plugins: { enabled: false },
       memory: {

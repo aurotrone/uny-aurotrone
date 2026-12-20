@@ -1,29 +1,29 @@
 import { expect, it, vi } from "vitest";
-import type { createOCodingTools } from "../agent-tools.js";
-import type * as AurotronePluginTools from "../o-plugin-tools.js";
+import type { createAurotroneCodingTools } from "../agent-tools.js";
+import type * as openAuroPluginTools from "../aurotrone-plugin-tools.js";
 
-export function createOOnlyToolConstructionPlan() {
+export function createAurotroneOnlyToolConstructionPlan() {
   return {
     includeBaseCodingTools: false,
     includeShellTools: false,
     includeChannelTools: false,
-    includeOTools: true,
+    includeAurotroneTools: true,
     includePluginTools: false,
   };
 }
 
 export function createPluginOnlyToolConstructionPlan() {
   return {
-    ...createOOnlyToolConstructionPlan(),
-    includeOTools: false,
+    ...createAurotroneOnlyToolConstructionPlan(),
+    includeAurotroneTools: false,
     includePluginTools: true,
   };
 }
 
 export function createBaseOnlyToolConstructionPlan() {
   return {
-    ...createOOnlyToolConstructionPlan(),
-    includeOTools: false,
+    ...createAurotroneOnlyToolConstructionPlan(),
+    includeAurotroneTools: false,
     includeBaseCodingTools: true,
   };
 }
@@ -50,7 +50,7 @@ function createExplicitMediaToolConstructionOptions() {
     agentId: "artist",
     modelProvider: "ollama",
     modelId: "qwen3.5:9b",
-    toolConstructionPlan: createOOnlyToolConstructionPlan(),
+    toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
   };
 }
 
@@ -71,12 +71,12 @@ export function registerExplicitMediaToolConstructionTest(
 }
 
 export function registerManifestProfileToolConstructionTest(
-  createTools: typeof createOCodingTools,
-  pluginTools: Pick<typeof AurotronePluginTools, "resolveOPluginToolsForOptions">,
+  createTools: typeof createAurotroneCodingTools,
+  pluginTools: Pick<typeof openAuroPluginTools, "resolveAurotronePluginToolsForOptions">,
 ) {
   it("includes plugin tools declared for the active built-in profile", () => {
     const resolvePluginToolsSpy = vi
-      .spyOn(pluginTools, "resolveOPluginToolsForOptions")
+      .spyOn(pluginTools, "resolveAurotronePluginToolsForOptions")
       .mockReturnValue([
         {
           name: "profiled_plugin_tool",

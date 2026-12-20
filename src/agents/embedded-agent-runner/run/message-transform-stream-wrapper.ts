@@ -3,7 +3,7 @@ import {
   type ProviderContext,
   type ProviderStreamOptions,
 } from "@aurotrone/ai/provider-types";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
 import type { AgentMessage } from "../../runtime/index.js";
 
 type MessageTransform = (

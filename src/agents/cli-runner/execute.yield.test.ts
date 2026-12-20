@@ -49,7 +49,7 @@ it.each([
     }
     yield { type: "system", subtype: "init", session_id: "sdk-session" };
     yield message("assistant", [
-      { type: "tool_use", id: "yield-1", name: "mcp__o__sessions_yield", input: {} },
+      { type: "tool_use", id: "yield-1", name: "mcp__aurotrone__sessions_yield", input: {} },
     ]);
     const request = mcp.markMcpLoopbackRequestStarted(execution.env.AUROTRONE_MCP_CLI_CAPTURE_KEY);
     const tool = { toolName: "sessions_yield", args: {} };
@@ -154,7 +154,7 @@ it.each([
       yield {
         ...message("assistant", [
           ...(!ownsMirror ? [{ type: "text", text: "Sending the answer." }] : []),
-          { type: "tool_use", id: "send-1", name: "mcp__o__message", input: args },
+          { type: "tool_use", id: "send-1", name: "mcp__aurotrone__message", input: args },
         ]),
         ...(missingSendUuid ? {} : { uuid: "send-uuid" }),
       };
@@ -308,7 +308,7 @@ it.each([true, false])(
       if (sentReply) {
         const args = { action: "send", message: "Here is the chart.", final: false };
         yield message("assistant", [
-          { type: "tool_use", id: "send-1", name: "mcp__o__message", input: args },
+          { type: "tool_use", id: "send-1", name: "mcp__aurotrone__message", input: args },
         ]);
         const sent = {
           content: [{ type: "text", text: "sent" }],
@@ -328,7 +328,7 @@ it.each([true, false])(
         yield message("user", [{ type: "tool_result", tool_use_id: "send-1", ...sent }]);
       }
       yield message("assistant", [
-        { type: "tool_use", id: "yield-1", name: "mcp__o__sessions_yield", input: {} },
+        { type: "tool_use", id: "yield-1", name: "mcp__aurotrone__sessions_yield", input: {} },
       ]);
       const pending = {
         content: [{ type: "text", text: '{"status":"already_pending"}' }],

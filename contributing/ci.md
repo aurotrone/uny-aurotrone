@@ -844,10 +844,10 @@ Every section heading from the previous single-page version keeps its anchor her
 ## Related
 
 - [Tests](https://github.com/aurotrone/aurotrone/blob/main/contributing/reference/test.md)
-- [Scripts](https://docs.aurotrone.eu.cc/help/scripts)
-- [Maturity scorecard](https://docs.aurotrone.eu.cc/maturity/scorecard)
-- [Install overview](https://docs.aurotrone.eu.cc/install)
-- [Release channels](https://docs.aurotrone.eu.cc/install/development-channels)
+- [Scripts](https://docs.aurotrone.ai/help/scripts)
+- [Maturity scorecard](https://docs.aurotrone.ai/maturity/scorecard)
+- [Install overview](https://docs.aurotrone.ai/install)
+- [Release channels](https://docs.aurotrone.ai/install/development-channels)
 
 Ordinary PR iOS smoke keeps app and test-bundle compilation while selecting its two simulator groups by source owner. With neither group selected, simulator preparation is skipped. `AUROTRONE_CI_IOS_SIMULATOR_FULL=true` restores full PR execution; [selection and routing](ci/scope-and-routing/selection.md) documents the owners and full hourly/release coverage.
 

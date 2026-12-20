@@ -51,7 +51,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   fetchMattermostUserTeams.mockResolvedValue([{ id: "team-1" }]);
   isSlashCommandsEnabled.mockReturnValue(true);
-  resolveCallbackUrl.mockReturnValue("https://o.test/slash");
+  resolveCallbackUrl.mockReturnValue("https://aurotrone.test/slash");
   resolveSlashCommandConfig.mockReturnValue({ enabled: true, nativeSkills: false });
   runtime = { log: vi.fn(), error: vi.fn() };
 });

@@ -46,7 +46,7 @@ const manifestRegistry: PluginManifestRegistry = {
     origin: "config",
     rootDir: `/synthetic/plugin-${index}`,
     source: `/synthetic/plugin-${index}/index.js`,
-    manifestPath: `/synthetic/plugin-${index}/o.plugin.json`,
+    manifestPath: `/synthetic/plugin-${index}/aurotrone.plugin.json`,
     mcpServers: {
       [`server-${index}`]: { command: "unused-synthetic-mcp", args: ["--probe"] },
     },

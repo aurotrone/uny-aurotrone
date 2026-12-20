@@ -1,6 +1,6 @@
 import type { AcpRuntime, AcpRuntimeHandle } from "@aurotrone/acp-core/runtime/types";
 import { AgentSelectionRequiredError } from "../../agents/agent-scope-config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { logVerbose } from "../../globals.js";
 import { isAbortError } from "../../infra/abort-signal.js";
 import { toErrorObject } from "../../infra/errors.js";
@@ -168,7 +168,7 @@ export class AcpSessionManager {
 
   /** @deprecated Use resolveSessionAsync; removed in the first January 2027 stable release, after the final compatibility day 2026-12-31. */
   resolveSession(params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     sessionKey: string;
     agentId?: string;
   }): AcpSessionResolution {
@@ -188,7 +188,7 @@ export class AcpSessionManager {
   }
 
   async resolveSessionAsync(params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     sessionKey: string;
     agentId?: string;
     assertCurrent?: () => void;
@@ -229,7 +229,7 @@ export class AcpSessionManager {
   }
 
   async reconcilePendingSessionIdentities(params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
   }): Promise<AcpStartupIdentityReconcileResult> {
     return await runManagerStartupIdentityReconcile({
       cfg: params.cfg,
@@ -274,7 +274,7 @@ export class AcpSessionManager {
 
   async getSessionStatus(params: {
     assertActive?: () => void;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     sessionKey: string;
     agentId?: string;
     signal?: AbortSignal;
@@ -301,7 +301,7 @@ export class AcpSessionManager {
 
   async setSessionRuntimeMode(params: {
     assertActive?: () => void;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     sessionKey: string;
     agentId?: string;
     runtimeMode: string;
@@ -322,7 +322,7 @@ export class AcpSessionManager {
 
   async setSessionConfigOption(params: {
     assertActive?: () => void;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     sessionKey: string;
     agentId?: string;
     key: string;
@@ -344,7 +344,7 @@ export class AcpSessionManager {
 
   async updateSessionRuntimeOptions(params: {
     assertActive?: () => void;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     sessionKey: string;
     agentId?: string;
     patch: Partial<AcpSessionRuntimeOptions>;
@@ -365,7 +365,7 @@ export class AcpSessionManager {
 
   async resetSessionRuntimeOptions(params: {
     assertActive?: () => void;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     sessionKey: string;
     agentId?: string;
   }): Promise<AcpSessionRuntimeOptions> {

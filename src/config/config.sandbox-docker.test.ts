@@ -86,7 +86,7 @@ it.each([{ binds: ["/g:/g:ro"] }, { binds: undefined }])(
       { scope: "shared", browser },
       { browser: { binds: ["/a:/a:rw"] } },
     ).browser;
-    expect(resolved).toMatchObject({ binds: browser.binds, network: "o-sandbox-browser" });
+    expect(resolved).toMatchObject({ binds: browser.binds, network: "aurotrone-sandbox-browser" });
   },
 );
 

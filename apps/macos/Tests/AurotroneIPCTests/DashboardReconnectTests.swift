@@ -1,7 +1,7 @@
 import AppKit
 import ConcurrencyExtras
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -41,7 +41,7 @@ struct DashboardReconnectTests {
         let requested = try #require(requestedPath)
         let request = try #require(URLComponents(string: requested))
         if route.hasPrefix("/control/chat/") {
-            #expect(request.path == "/control/__o__/session-entry")
+            #expect(request.path == "/control/__aurotrone__/session-entry")
             #expect(request.queryItems == [
                 .init(name: "path", value: "/control/chat/main/~key/topic%2F%2B?draft=C%2B%2B"),
             ])
@@ -291,7 +291,7 @@ struct DashboardReconnectTests {
                 token: "shared-owner-token",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "ODashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         controller.show()
         let manager = DashboardManager._testMake(browserIdentityURLProvider: { _, _ in identityURL })
@@ -392,7 +392,7 @@ struct DashboardReconnectTests {
                 token: "route-a-device-token",
                 password: nil),
             websiteDataStore: .nonPersistent(),
-            windowAutosaveName: "ODashboardWindow-Test-\(UUID().uuidString)",
+            windowAutosaveName: "AurotroneDashboardWindow-Test-\(UUID().uuidString)",
             requestBrowserProfileImportOffer: { _ in false })
         defer { controller.closeDashboard() }
         controller.show()

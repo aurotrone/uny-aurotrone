@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatMarkdownRendererTests {
     @Test @MainActor func `drawn streaming reveal keeps linked prose on the attributed path`() {
@@ -374,7 +374,7 @@ struct ChatMarkdownRendererTests {
 
     @Test @MainActor func `version numbers, domains, URLs and repository names are not files`() {
         for source in [
-            "Bump 1.1/1.2 and ship o/o.ai today.",
+            "Bump 1.1/1.2 and ship aurotrone/aurotrone.ai today.",
             "See example.com/app.ts and https://example.com/src/app.ts for details.",
             "Plain words like README, main and docs stay text.",
             "`npm run build`",
@@ -385,30 +385,30 @@ struct ChatMarkdownRendererTests {
 
     @Test @MainActor func `GitHub items render their full reference and open the URL as written`() {
         #expect(self.render("Landed https://github.com/aurotrone/aurotrone/pull/198221/files today.") == RenderedProse(
-            text: "Landed o/o#198221 today.",
+            text: "Landed aurotrone/aurotrone#198221 today.",
             chips: [RenderedChip(
                 kind: .pullRequest,
-                label: "o/o#198221",
+                label: "aurotrone/aurotrone#198221",
                 link: "https://github.com/aurotrone/aurotrone/pull/198221/files")]))
         #expect(self.render("The fix ([#198221](https://github.com/aurotrone/aurotrone/pull/198221)) is live.").text
-            == "The fix (o/o#198221) is live.")
-        #expect(self.render("Tracked in o/o#12, and `https://github.com/aurotrone/aurotrone/issues/9`.")
+            == "The fix (aurotrone/aurotrone#198221) is live.")
+        #expect(self.render("Tracked in aurotrone/aurotrone#12, and `https://github.com/aurotrone/aurotrone/issues/9`.")
             == RenderedProse(
-                text: "Tracked in o/o#12, and o/o#9.",
+                text: "Tracked in aurotrone/aurotrone#12, and aurotrone/aurotrone#9.",
                 chips: [
                     RenderedChip(
                         kind: .issue,
-                        label: "o/o#12",
+                        label: "aurotrone/aurotrone#12",
                         link: "https://github.com/aurotrone/aurotrone/issues/12"),
                     RenderedChip(
                         kind: .issue,
-                        label: "o/o#9",
+                        label: "aurotrone/aurotrone#9",
                         link: "https://github.com/aurotrone/aurotrone/issues/9"),
                 ]))
-        #expect(self.render("See o/o PR #34.").chips == [
+        #expect(self.render("See aurotrone/aurotrone PR #34.").chips == [
             RenderedChip(
                 kind: .pullRequest,
-                label: "o/o#34",
+                label: "aurotrone/aurotrone#34",
                 link: "https://github.com/aurotrone/aurotrone/pull/34"),
         ])
     }
@@ -418,7 +418,7 @@ struct ChatMarkdownRendererTests {
             "Read https://github.com/aurotrone/aurotrone/blob/main/README.md first.",
             "[the repo](https://github.com/aurotrone/aurotrone/pull/12) and #12 and issue #45",
             "Item 4 of #1234 at v1.2#3 and step#5",
-            "# Fixes o/o#12",
+            "# Fixes aurotrone/aurotrone#12",
         ] {
             #expect(self.render(source).chips.isEmpty)
         }

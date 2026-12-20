@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { resolveNodeCompilerArgs } from "../scripts/lib/vitest-node-args.mts";
 import { resolveTestNodeExecPath } from "../src/test-utils/node-process.js";
@@ -56,7 +56,7 @@ describe("cli json stdout contract", () => {
   ])("renders agent management $name through the canonical failure owner", async (testCase) => {
     await withTempHome(
       async (tempHome) => {
-        const configPath = path.join(tempHome, "missing-o.json");
+        const configPath = path.join(tempHome, "missing-aurotrone.json");
         const workspace = path.join(tempHome, "workspace");
         const preload = `data:text/javascript,${encodeURIComponent(
           'Object.defineProperty(process.stdout, "isTTY", { value: true, configurable: true }); Object.defineProperty(process.stderr, "isTTY", { value: true, configurable: true });',
@@ -94,7 +94,7 @@ describe("cli json stdout contract", () => {
         await expect(fs.access(configPath)).rejects.toMatchObject({ code: "ENOENT" });
         await expect(fs.access(workspace)).rejects.toMatchObject({ code: "ENOENT" });
       },
-      { prefix: "o-agent-management-json-failure-e2e-" },
+      { prefix: "aurotrone-agent-management-json-failure-e2e-" },
     );
   });
 
@@ -109,7 +109,7 @@ describe("cli json stdout contract", () => {
         resolveTestNodeExecPath(),
         [
           ...resolveNodeCompilerArgs(),
-          path.resolve("o.mjs"),
+          path.resolve("aurotrone.mjs"),
           "agents",
           "add",
           "desk",
@@ -140,7 +140,7 @@ describe("cli json stdout contract", () => {
   it("leaves existing config and IDENTITY.md untouched when set-identity rejects an agent", async () => {
     await withTempHome(
       async (tempHome) => {
-        const configPath = path.join(tempHome, "o.json");
+        const configPath = path.join(tempHome, "aurotrone.json");
         const workspace = path.join(tempHome, "workspace");
         const identityPath = path.join(workspace, "IDENTITY.md");
         const originalConfig = `${JSON.stringify({
@@ -171,7 +171,7 @@ describe("cli json stdout contract", () => {
         await expect(fs.readFile(configPath, "utf8")).resolves.toBe(originalConfig);
         await expect(fs.readFile(identityPath, "utf8")).resolves.toBe(originalIdentity);
       },
-      { prefix: "o-agent-identity-json-failure-e2e-" },
+      { prefix: "aurotrone-agent-identity-json-failure-e2e-" },
     );
   });
 
@@ -224,7 +224,7 @@ describe("cli json stdout contract", () => {
   ])("preserves agent binding $name as its existing domain payload", async (testCase) => {
     await withTempHome(
       async (tempHome) => {
-        const configPath = path.join(tempHome, "o.json");
+        const configPath = path.join(tempHome, "aurotrone.json");
         const existingConfig = `${JSON.stringify({
           agents: {
             ownership: "explicit",
@@ -257,7 +257,7 @@ describe("cli json stdout contract", () => {
           await expect(fs.access(configPath)).rejects.toMatchObject({ code: "ENOENT" });
         }
       },
-      { prefix: "o-agent-bindings-domain-payload-e2e-" },
+      { prefix: "aurotrone-agent-bindings-domain-payload-e2e-" },
     );
   });
 });

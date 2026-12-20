@@ -1,6 +1,6 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createPluginStateSyncKeyedStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { withOTestState } from "o/plugin-sdk/test-state";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createPluginStateSyncKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DiscordError } from "../internal/rest.js";
 import {
@@ -186,7 +186,7 @@ describe("thread binding clock-controlled lifecycle", () => {
 });
 
 it("persists unbinds even when no manager is active", async () => {
-  await withOTestState({ label: "discord-unbind-without-manager" }, async () => {
+  await withAurotroneTestState({ label: "discord-unbind-without-manager" }, async () => {
     const store = createPluginStateSyncKeyedStoreForTests("discord", {
       namespace: "thread-bindings",
       maxEntries: 10_000,

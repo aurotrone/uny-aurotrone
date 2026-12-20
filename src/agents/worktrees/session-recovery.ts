@@ -32,8 +32,8 @@ async function inspectBinding(
   options: InspectOptions,
 ): Promise<RecoveryPlan> {
   const { binding } = target;
-  const name = binding.branch.startsWith("o/")
-    ? binding.branch.slice("o/".length)
+  const name = binding.branch.startsWith("aurotrone/")
+    ? binding.branch.slice("aurotrone/".length)
     : "";
   if (!WORKTREE_NAME_PATTERN.test(name)) {
     throw new WorktreeRestoreError(
@@ -107,9 +107,9 @@ async function inspectBinding(
       [
         "for-each-ref",
         "--format=%(refname)",
-        "refs/o/snapshots/" + binding.id,
-        "refs/o/snapshots/*/" + binding.id,
-        "refs/o/removals/" + binding.id,
+        "refs/aurotrone/snapshots/" + binding.id,
+        "refs/aurotrone/snapshots/*/" + binding.id,
+        "refs/aurotrone/removals/" + binding.id,
       ],
       options,
     );

@@ -32,7 +32,7 @@ function stubPulls(response: () => Response, includeRepository = false) {
   const fetchImpl = routedFetch([
     { match: "/pulls?head=", response },
     ...(includeRepository
-      ? [{ match: "/repos/o/o", response: () => githubJson({ fork: false }) }]
+      ? [{ match: "/repos/aurotrone/aurotrone", response: () => githubJson({ fork: false }) }]
       : []),
   ]);
   vi.stubGlobal("fetch", fetchImpl);

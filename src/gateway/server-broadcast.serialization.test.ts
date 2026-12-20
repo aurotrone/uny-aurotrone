@@ -14,11 +14,11 @@ import {
   patchSessionEntryCore,
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { SystemPresence } from "../infra/system-presence.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createPresenceRecipientProjection } from "./presence-projection.js";
 import { createGatewayBroadcaster } from "./server-broadcast.js";
 import { makeClient as makePresenceClient } from "./server-broadcast.test-helpers.js";
@@ -91,7 +91,7 @@ async function seedSession(
   return scope;
 }
 
-async function createProjectedConnection(getConfig: () => OConfig) {
+async function createProjectedConnection(getConfig: () => AurotroneConfig) {
   const cfg = getConfig();
   const connection = createGatewayConnectionState({
     scheduler: createTestGatewayScheduler(),
@@ -116,7 +116,7 @@ function steeringMessage(prefix = "Model prefix") {
     display: false,
     content: `${prefix}\n\nUse the smaller patch.`,
     provenance: { kind: "internal_system", sourceTool: "plugin:reviewer" },
-    __o: {
+    __aurotrone: {
       pluginSteering: {
         pluginId: "reviewer",
         pluginName: "Reviewer",
@@ -155,7 +155,7 @@ const steeringNotice = (display = false) =>
       message: expect.objectContaining({
         ...(display ? { display: true } : {}),
         content: [{ type: "text", text: "Use the smaller patch." }],
-        __o: expect.objectContaining({
+        __aurotrone: expect.objectContaining({
           pluginSteering: expect.objectContaining({ pluginId: "reviewer", pluginName: "Reviewer" }),
         }),
       }),
@@ -164,8 +164,8 @@ const steeringNotice = (display = false) =>
 
 describe("broadcast serialization failures", () => {
   it("shares live plugin notices with native UI but not equally authorized TUI recipients in either order", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
-      const cfg: OConfig = {};
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+      const cfg: AurotroneConfig = {};
       setRuntimeConfigSnapshot(cfg);
       const scope = await seedSession("agent:main:steering", { sessionId: "steering" });
       const message = steeringMessage();
@@ -209,8 +209,8 @@ describe("broadcast serialization failures", () => {
   });
 
   it("withholds live plugin guidance when Control UI session access is revoked after transcript preparation", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
-      const cfg: OConfig = {};
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+      const cfg: AurotroneConfig = {};
       setRuntimeConfigSnapshot(cfg);
       const owner = ensureProfileForEmail("steering-owner@example.test");
       const viewer = ensureProfileForEmail("steering-viewer@example.test");
@@ -276,8 +276,8 @@ describe("broadcast serialization failures", () => {
   });
 
   it("checks real sharing authority for opted-in stdout before and after revocation", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
-      const cfg: OConfig = {};
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+      const cfg: AurotroneConfig = {};
       setRuntimeConfigSnapshot(cfg);
       const owner = ensureProfileForEmail("stdout-owner@example.test");
       const viewer = ensureProfileForEmail("stdout-viewer@example.test");
@@ -616,8 +616,8 @@ describe("broadcast serialization failures", () => {
 
 describe("presence recipient projection", () => {
   it("preserves scoped sentinels, recipient ordering, and current visibility without changing the source", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
-      let cfg: OConfig = { agents: { entries: { main: {}, work: {} } } };
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+      let cfg: AurotroneConfig = { agents: { entries: { main: {}, work: {} } } };
       setRuntimeConfigSnapshot(cfg);
       const sharedKey = "agent:main:shared";
       const incognitoKey = "agent:main:dashboard:incognito-presence";
@@ -722,8 +722,8 @@ describe("presence recipient projection", () => {
   });
 
   it("keeps solo and system authority without treating pending identity or missing read scope as solo", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
-      let policy: OConfig = {};
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
+      let policy: AurotroneConfig = {};
       setRuntimeConfigSnapshot(policy);
       const key = "agent:main:private";
       await seedSession(key, {
@@ -769,7 +769,7 @@ describe("presence recipient projection", () => {
       }
       pending.connect.scopes = ["operator.admin"];
       expect(project(pending)).toEqual(presence);
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         gateway: {
           roles: {
             default: "denied",

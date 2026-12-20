@@ -1,5 +1,5 @@
 import net from "node:net";
-import { withServer } from "o/plugin-sdk/test-env";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mapCaptureEventForQa, readQaCaptureStartupStatus } from "./lab-server-capture.js";
 

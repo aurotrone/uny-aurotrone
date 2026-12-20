@@ -24,7 +24,7 @@ describe("frv CLI", () => {
       const workflow = "name: Full Release Validation\n";
       const sourcePath = ".github/workflows/full-release-validation.yml";
       const waiverSource = JSON.stringify({
-        schema: "o.release-validation-waivers/v1",
+        schema: "aurotrone.release-validation-waivers/v1",
         waivers: [],
       });
       const fixture = {
@@ -77,7 +77,7 @@ import path from "node:path";
 const args = process.argv.slice(2);
 const fixture = JSON.parse(fs.readFileSync("fixture.json", "utf8"));
 const sent = fs.existsSync("rerun.json");
-const route = args.find(arg => arg.startsWith("repos/"))?.replace("repos/o/o/", "");
+const route = args.find(arg => arg.startsWith("repos/"))?.replace("repos/aurotrone/aurotrone/", "");
 let value;
 if (args[0] === "run" && args[1] === "download" && args[2] === "77") {
   fs.writeFileSync(path.join(args[args.indexOf("--dir") + 1], "full-release-execution-plan.json"), JSON.stringify(fixture.plan));
@@ -140,7 +140,7 @@ process.stdout.write(Array.isArray(value) ? value.map(job => JSON.stringify(job)
         "api",
         "-X",
         "POST",
-        "repos/o/o/actions/jobs/10/rerun",
+        "repos/aurotrone/aurotrone/actions/jobs/10/rerun",
       ]);
     },
   );

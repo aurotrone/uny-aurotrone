@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { resolveCliExecutionAuthProfileId } from "../cli-execution-auth.js";
-import { ensureOModelsJson } from "../models-config.js";
+import { ensureAurotroneModelsJson } from "../models-config.js";
 import * as modelPlans from "../models-config.plan.js";
 import * as catalogCredentials from "../plugin-model-catalog-credentials.js";
 import * as catalogs from "../plugin-model-catalog.js";
@@ -54,7 +54,7 @@ function catalogWrites(
 ) {
   return {
     [catalogs.encodePluginModelCatalogRelativePath("fixture")]: JSON.stringify({
-      generatedBy: "o-plugin-model-catalog-v1",
+      generatedBy: "aurotrone-plugin-model-catalog-v1",
       providers: { fixture: { api: "openai-completions", apiKey: key, headers, models } },
     }),
   };
@@ -82,7 +82,7 @@ it.each([
 ] as const)(
   "does not retain a held refresh credential published $window ($credentialChange)",
   ({ window, credentialChange }) =>
-    withState("o-held-catalog-", async ({ agentDir }) => {
+    withState("aurotrone-held-catalog-", async ({ agentDir }) => {
       const initialKey = "held-refresh-secret";
       const key = credentialChange === "unchanged" ? initialKey : "held-refresh-replacement";
       const independentKey = "never-canonical-catalog-key";
@@ -109,7 +109,7 @@ it.each([
       );
       const planned = createDeferredCore();
       const release = createDeferredCore();
-      vi.spyOn(modelPlans, "planOModelsJson").mockImplementationOnce(async () => {
+      vi.spyOn(modelPlans, "planAurotroneModelsJson").mockImplementationOnce(async () => {
         if (credentialChange !== "unchanged") {
           saveProfiles(agentDir, { survivor, selected: apiKey("fixture", key) });
         }
@@ -119,7 +119,7 @@ it.each([
         await release.promise;
         return { action: "write", contents: '{"providers":{}}\n', pluginCatalogWrites };
       });
-      const refresh = ensureOModelsJson({}, agentDir);
+      const refresh = ensureAurotroneModelsJson({}, agentDir);
       await Promise.race([planned.promise, refresh]);
       const scrub = catalogCredentials.removePersistedPluginModelCatalogCredentials;
       const publishHeldRefresh = async () => {
@@ -160,7 +160,7 @@ it.each([
 it.each(["contention", "failure"] as const)(
   "scrubs cached credentials after partial removal ends with %s",
   (exit) =>
-    withState("o-auth-partial-scrub-", async ({ agentDirFor }) => {
+    withState("aurotrone-auth-partial-scrub-", async ({ agentDirFor }) => {
       const main = agentDirFor("main");
       const child = agentDirFor("child");
       const profileId = "openai:shared";
@@ -198,7 +198,7 @@ it.each(["contention", "failure"] as const)(
 );
 
 it("restores an absent credential cell and exact state after catalog cleanup fails", () =>
-  withState("o-auth-absent-rollback-", async ({ agentDirFor }) => {
+  withState("aurotrone-auth-absent-rollback-", async ({ agentDirFor }) => {
     const agentDir = agentDirFor("state-only");
     const profileId = "fixture:selected";
     const state = {
@@ -228,7 +228,7 @@ it("restores an absent credential cell and exact state after catalog cleanup fai
   }));
 
 it("revokes a retained credential and the next CLI inference after logout commits", () =>
-  withState("o-auth-cli-logout-", async ({ agentDirFor }) => {
+  withState("aurotrone-auth-cli-logout-", async ({ agentDirFor }) => {
     const agentDir = agentDirFor("inference");
     const { profileId, credential, resolveProfile } = saveCliProfile(agentDir);
     await expect(resolveProfile()).resolves.toBe(profileId);
@@ -244,7 +244,7 @@ it("revokes a retained credential and the next CLI inference after logout commit
   }));
 
 it("preserves newer credentials and selection when failed cleanup compensates logout", () =>
-  withState("o-auth-newer-rollback-", async ({ agentDirFor }) => {
+  withState("aurotrone-auth-newer-rollback-", async ({ agentDirFor }) => {
     const agentDir = agentDirFor("inference");
     const { profileId, resolveProfile } = saveCliProfile(agentDir);
     await expect(resolveProfile()).resolves.toBe(profileId);

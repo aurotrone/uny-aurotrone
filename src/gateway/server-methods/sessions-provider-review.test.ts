@@ -5,7 +5,7 @@ import {
   readProviderReviewAcknowledgment,
   retireProviderReviewAcknowledgment,
 } from "../../sessions/provider-review.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { buildGatewaySessionRow } from "../session-utils-row.js";
 import type { handleProviderReviewContinuationChat as ReviewHandoff } from "./chat-send-handler.js";
@@ -106,13 +106,13 @@ afterEach(() => {
 });
 
 it.each([
-  "o-control-ui",
-  "o-macos",
-  "o-linux",
-  "o-ios",
-  "o-android",
+  "aurotrone-control-ui",
+  "aurotrone-macos",
+  "aurotrone-linux",
+  "aurotrone-ios",
+  "aurotrone-android",
 ] as const)("hands literal input and host capability to chat admission from %s", async (id) => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const options = request();
     options.client!.connect.client.id = id;
     await coreGatewayHandlers["sessions.providerReview.continue"]!(options);

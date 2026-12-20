@@ -47,8 +47,8 @@ import { defaultRuntime } from "../../runtime.js";
 import {
   AUROTRONE_STATE_SCHEMA_VERSION,
   AUROTRONE_AGENT_SCHEMA_VERSION,
-  type OSchemaVersions,
-} from "../../state/o-schema-versions.js";
+  type AurotroneSchemaVersions,
+} from "../../state/aurotrone-schema-versions.js";
 import { resolveGitReleaseCheckout, retireStandaloneGitWrapper } from "../../update/git-wrapper.js";
 import {
   ensureGitCheckout,
@@ -190,7 +190,7 @@ export async function inspectGitDryRunTargetSchemaVersions(params: {
   releaseTag?: string;
 }): Promise<{
   version?: string;
-  schemaVersions?: OSchemaVersions;
+  schemaVersions?: AurotroneSchemaVersions;
   nodeEngine?: string | null;
   metadataUnreadable?: string;
   failureCode?: "target-git-cache-stale";
@@ -467,7 +467,7 @@ export async function exposeGlobalPackageThroughRelease(
   const stage = `${packageRoot}.release-${process.pid}`;
   const backup = path.join(
     path.dirname(packageRoot),
-    `.o.package-backup-${process.pid}-${Date.now()}`,
+    `.aurotrone.package-backup-${process.pid}-${Date.now()}`,
   );
   let moved = false;
   try {
@@ -475,10 +475,10 @@ export async function exposeGlobalPackageThroughRelease(
       await fs.mkdir(path.join(stage, "dist"), { recursive: true });
       await fs.writeFile(
         path.join(stage, "package.json"),
-        `${JSON.stringify({ name: "aurotrone", private: true, type: "module", bin: { aurotrone: "o.mjs" } })}\n`,
+        `${JSON.stringify({ name: "aurotrone", private: true, type: "module", bin: { aurotrone: "aurotrone.mjs" } })}\n`,
       );
       await fs.writeFile(path.join(stage, "dist", "index.js"), contents);
-      await fs.writeFile(path.join(stage, "o.mjs"), contents, { mode: 0o755 });
+      await fs.writeFile(path.join(stage, "aurotrone.mjs"), contents, { mode: 0o755 });
       await fs.rename(packageRoot, backup);
       moved = true;
       await fs.rename(stage, packageRoot);
@@ -486,7 +486,7 @@ export async function exposeGlobalPackageThroughRelease(
       await fs.unlink(backup).catch(() => {});
     } else {
       await fs.writeFile(stage, contents, { mode: 0o755 });
-      await fs.rename(stage, path.join(packageRoot, "o.mjs"));
+      await fs.rename(stage, path.join(packageRoot, "aurotrone.mjs"));
     }
     return undefined;
   } catch (error) {

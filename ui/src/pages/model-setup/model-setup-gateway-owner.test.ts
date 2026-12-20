@@ -65,9 +65,9 @@ it.each(ownerChanges)(
         methods: [
           "config.get",
           "config.set",
-          "o.setup.detect",
-          "o.setup.auth.start",
-          "o.setup.verify",
+          "aurotrone.setup.detect",
+          "aurotrone.setup.auth.start",
+          "aurotrone.setup.verify",
           "wizard.next",
           "wizard.cancel",
         ],
@@ -82,13 +82,13 @@ it.each(ownerChanges)(
     gateway.start();
     const original = current();
     const sharedResponses = {
-      "o.setup.detect": () => inventory,
+      "aurotrone.setup.detect": () => inventory,
       "config.get": () => sourceConfigSnapshot({}, "synthetic-config"),
       "wizard.cancel": () => ({ status: "cancelled" }),
     };
     mockRequests(original.request, {
       ...sharedResponses,
-      "o.setup.auth.start": () => ({ done: false, status: "running" }),
+      "aurotrone.setup.auth.start": () => ({ done: false, status: "running" }),
       "wizard.next": async (params) => {
         if ((params as { answer?: unknown }).answer) {
           answerStarted.resolve();
@@ -123,7 +123,7 @@ it.each(ownerChanges)(
       const receipt = pendingReceipt();
       expect(receipt).not.toBeNull();
       const originalRevision = gateway.connectionRevision;
-      const [originalStart] = callsFor(original.request, "o.setup.auth.start");
+      const [originalStart] = callsFor(original.request, "aurotrone.setup.auth.start");
       const sessionId = (originalStart![1] as { sessionId: string }).sessionId;
 
       let replacementReceipt: string | null = null;
@@ -184,7 +184,7 @@ it.each(ownerChanges)(
         expect(callsFor(original.request, "wizard.cancel")).toHaveLength(0);
       } else {
         await waitForFast(() =>
-          expect(page.querySelector(".model-setup__dialogs o-modal-dialog")).toBeNull(),
+          expect(page.querySelector(".model-setup__dialogs aurotrone-modal-dialog")).toBeNull(),
         );
         expect(sent(/^wizard\./u)).toHaveLength(0);
         expect(pendingReceipt()).toBe(replacementReceipt);
@@ -204,15 +204,15 @@ it.each(ownerChanges)(
       if (authorityLost) {
         replacement.testOptions.onHello?.(hello());
         await waitForElement(page, ".model-setup__recovery");
-        expect(page.querySelector(".model-setup__dialogs o-modal-dialog")).toBeNull();
+        expect(page.querySelector(".model-setup__dialogs aurotrone-modal-dialog")).toBeNull();
         expect(sent(/^wizard\./u)).toHaveLength(0);
       }
       if (change !== "same target") {
         expect(pendingReceipt()).toBe(replacementReceipt);
       }
       expect(context.navigate).not.toHaveBeenCalled();
-      expect(callsFor(original.request, "o.setup.auth.start")).toHaveLength(1);
-      expect(sent("o.setup.auth.start")).toHaveLength(0);
+      expect(callsFor(original.request, "aurotrone.setup.auth.start")).toHaveLength(1);
+      expect(sent("aurotrone.setup.auth.start")).toHaveLength(0);
       expect(
         original.request.mock.calls.filter(
           ([method, params]) =>

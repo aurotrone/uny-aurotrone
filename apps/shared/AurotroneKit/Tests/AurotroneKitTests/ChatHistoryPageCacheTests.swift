@@ -1,8 +1,8 @@
 import Foundation
 import GRDB
-import OKit
+import AurotroneKit
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 final class ChatHistoryPageCacheTests: ClientDatabaseTestSuite, @unchecked Sendable {
     @Test(arguments: [0, 128])
@@ -35,7 +35,7 @@ final class ChatHistoryPageCacheTests: ClientDatabaseTestSuite, @unchecked Senda
                 bytes: row["bytes"] as Int,
                 pages: row["pages"] as Int)
         }
-        let file = directory.appendingPathComponent(OClientDatabases.historyPageCacheFilename)
+        let file = directory.appendingPathComponent(AurotroneClientDatabases.historyPageCacheFilename)
         let fileSize = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize
         let disk = try #require(fileSize)
         #expect(stats.chats == 50)
@@ -45,8 +45,8 @@ final class ChatHistoryPageCacheTests: ClientDatabaseTestSuite, @unchecked Senda
             #expect(stats.messages < 30000)
             #expect(stats.bytes > 23 * 1024 * 1024)
         }
-        #expect(stats.bytes <= OChatSQLiteTranscriptCache.maxHistoryPageBytesPerInstallation)
-        #expect(disk <= OClientDatabases.historyPageDatabaseBytes)
+        #expect(stats.bytes <= AurotroneChatSQLiteTranscriptCache.maxHistoryPageBytesPerInstallation)
+        #expect(disk <= AurotroneClientDatabases.historyPageDatabaseBytes)
         print(
             "HISTORY_PAGE_SIZE extra=\(extraBytes) chats=\(stats.chats) messages=\(stats.messages) pages=\(stats.pages) json=\(stats.bytes) sqlite=\(disk)")
 
@@ -92,15 +92,15 @@ final class ChatHistoryPageCacheTests: ClientDatabaseTestSuite, @unchecked Senda
 
     @Test func `media clear preserves older history while gateway removal clears both caches`() async throws {
         let directory = self.directory.appending(path: "Combined")
-        let databases = try OClientDatabases(
+        let databases = try AurotroneClientDatabases(
             directoryURL: directory,
             mediaCacheDirectoryURL: directory.appending(path: "Media"))
         defer { try? databases.close() }
         let media = try #require(databases.mediaCache)
         let message = cacheMessage(role: "user", text: "older", timestamp: 1)
-        let item = OChatMediaData(data: Data([1]), mimeType: "image/png", etag: nil)
+        let item = AurotroneChatMediaData(data: Data([1]), mimeType: "image/png", etag: nil)
         let keys = ["home", "away"].map { gateway in
-            OChatMediaCacheKey(
+            AurotroneChatMediaCacheKey(
                 gatewayID: gateway,
                 credentialBinding: "account",
                 sessionKey: "chat",
@@ -152,15 +152,15 @@ final class ChatHistoryPageCacheTests: ClientDatabaseTestSuite, @unchecked Senda
     @Test func `older pages persist attachment references without inline media`() async throws {
         let inline = "data:image/png;base64,b2xkZXItaGlzdG9yeS1pbWFnZQ=="
         let reference = "https://example.invalid/media-reference"
-        let image = OChatMessageContent(
+        let image = AurotroneChatMessageContent(
             type: "image",
             mimeType: "image/png",
             artifactId: "image-reference",
             url: inline,
             openUrl: " \(inline)",
             content: AnyCodable("inline-media-payload"))
-        let file = OChatMessageContent(type: "attachment", url: reference)
-        let message = OChatMessage(role: "assistant", content: [image, file], timestamp: 1)
+        let file = AurotroneChatMessageContent(type: "attachment", url: reference)
+        let message = AurotroneChatMessage(role: "assistant", content: [image, file], timestamp: 1)
         await store.storeHistoryPage([message], sessionKey: "chat", agentID: nil, cursor: "older", depth: 0)
         let stored = await store.loadHistoryPage(sessionKey: "chat", agentID: nil, cursor: "older")
         let content = try #require(stored?.first?.content)

@@ -1,6 +1,6 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-registration";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-registration";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, expect, it, vi } from "vitest";
 import { CodexAppServerRpcError } from "./app-server/rpc-error.js";
 import {

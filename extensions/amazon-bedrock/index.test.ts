@@ -1,9 +1,9 @@
 import { SYSTEM_PROMPT_CACHE_BOUNDARY } from "@aurotrone/ai/internal/shared";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { Context, Model } from "o/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { withEnvAsync } from "o/plugin-sdk/test-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { Context, Model } from "aurotrone/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { withEnvAsync } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   bedrockModel,
@@ -114,8 +114,8 @@ function registerWithConfig(
     },
   });
 }
-function runtimePluginConfig(config?: Record<string, unknown>): OConfig {
-  return { plugins: { entries: config ? { "amazon-bedrock": { config } } : {} } } as OConfig;
+function runtimePluginConfig(config?: Record<string, unknown>): AurotroneConfig {
+  return { plugins: { entries: config ? { "amazon-bedrock": { config } } : {} } } as AurotroneConfig;
 }
 function descriptor(id: string, overrides: Partial<Model> = {}): never {
   return { api: "openai-completions", provider: "amazon-bedrock", id, ...overrides } as never;
@@ -145,7 +145,7 @@ async function callStream(
     provider?: RegisteredProviderPlugin;
     modelId?: string;
     model?: Model;
-    config?: OConfig;
+    config?: AurotroneConfig;
     extraParams?: Record<string, unknown>;
     thinkingLevel?: string;
     options?: Record<string, unknown>;

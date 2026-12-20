@@ -3,15 +3,15 @@ import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execu
 import {
   FIRST_USE_ADDITIVE_AGENT_COLUMN_DEFINITIONS,
   SESSION_OWNER_COLUMN_DEFINITIONS,
-} from "../../state/o-agent-db-additive-columns.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
+} from "../../state/aurotrone-agent-db-additive-columns.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
   assignSessionOwner,
@@ -22,7 +22,7 @@ import { retainPreparedSessionEntryPredicate } from "./session-accessor.sqlite-e
 import { assignSessionOwnerInWorker } from "./session-metadata-write.async.js";
 
 afterEach(() => {
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
 });
 
 describe("SQLite session owner assignment", () => {
@@ -42,7 +42,7 @@ describe("SQLite session owner assignment", () => {
     expect(predicate.isCurrent()).toBe(false);
   });
   it("guards incognito owner assignments without querying session rows", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       setRuntimeConfigSnapshot({});
       const scope = {
         agentId: "main",
@@ -84,7 +84,7 @@ describe("SQLite session owner assignment", () => {
   });
 
   it("refuses stale session identity and lifecycle before assigning an owner", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       setRuntimeConfigSnapshot({});
       const scope = {
         agentId: "main",
@@ -123,7 +123,7 @@ describe("SQLite session owner assignment", () => {
   });
 
   it("lazily adds bare columns and preserves the assignment across reopen", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       setRuntimeConfigSnapshot({});
       const scope = {
         agentId: "main",
@@ -135,12 +135,12 @@ describe("SQLite session owner assignment", () => {
         updatedAt: 1,
         createdActor: { type: "human", source: "profile", id: "profile-creator" },
       });
-      const initial = openOAgentDatabase({ agentId: "main", env: state.env });
+      const initial = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
       for (const { columnName, tableName } of FIRST_USE_ADDITIVE_AGENT_COLUMN_DEFINITIONS) {
         initial.db.exec(`ALTER TABLE ${tableName} DROP COLUMN ${columnName};`);
       }
-      await closeOAgentDatabasesAsync();
-      closeOAgentDatabasesForTest();
+      await closeAurotroneAgentDatabasesAsync();
+      closeAurotroneAgentDatabasesForTest();
 
       expect(loadSessionEntry(scope)).toMatchObject({
         createdActor: { type: "human", source: "profile", id: "profile-creator" },
@@ -148,7 +148,7 @@ describe("SQLite session owner assignment", () => {
       expect(loadSessionEntry(scope)?.owner).toBeUndefined();
 
       expect(() =>
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           () => {
             expect(
               assignSessionOwner(scope, {
@@ -169,8 +169,8 @@ describe("SQLite session owner assignment", () => {
         assignedBy: { type: "human" as const, id: "profile-assigner" },
         assignedAt: 1234,
       };
-      const database = openOAgentDatabase({ agentId: "main", env: state.env });
-      const identity = readOAgentDatabaseIdentity(database).identity;
+      const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+      const identity = readAurotroneAgentDatabaseIdentity(database).identity;
       if (typeof identity !== "string") {
         throw new Error("Expected a physical owner-assignment database");
       }
@@ -195,10 +195,10 @@ describe("SQLite session owner assignment", () => {
       }
       expect(loadSessionEntry(scope)?.owner).toEqual(assignment);
 
-      await closeOAgentDatabasesAsync();
-      closeOAgentDatabasesForTest();
+      await closeAurotroneAgentDatabasesAsync();
+      closeAurotroneAgentDatabasesForTest();
       expect(loadSessionEntry(scope)?.owner).toEqual(assignment);
-      const reopened = openOAgentDatabase({ agentId: "main", env: state.env });
+      const reopened = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
       const columns = reopened.db.prepare("PRAGMA table_info(session_nodes)").all() as Array<{
         name: string;
         notnull: number;

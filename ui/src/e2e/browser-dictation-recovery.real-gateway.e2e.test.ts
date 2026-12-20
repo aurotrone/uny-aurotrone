@@ -4,7 +4,7 @@ import { rawDataToString } from "@aurotrone/gateway-client/websocket-data";
 import { devices, type BrowserContext, type Page } from "playwright";
 import { expect, it } from "vitest";
 import WebSocket from "ws";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import { createDeferred } from "../../../test/helpers/promise.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.js";
 import {
@@ -21,7 +21,7 @@ import {
 import { waitForCommittedComposerDraft } from "./settle.test-support.ts";
 
 const transcript = "Please save these notes for the next planning meeting.";
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 let gateway: Awaited<ReturnType<typeof connectChatGateway>>;
 let startedPath: string;
 let releasePath: string;

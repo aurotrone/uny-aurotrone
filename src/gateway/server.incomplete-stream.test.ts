@@ -8,9 +8,9 @@ import {
   readRequestText,
 } from "../../test/helpers/gateway-integration-fixtures.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../test/helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../test/helpers/aurotrone-test-instance.js";
 import { runQaGatewayTestFixture } from "../../test/helpers/qa-gateway-test-lifetime.js";
 import { modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
 import { stateDirGatewayFixtureEntrypoint } from "../cli/cli-entrypoint.test-support.js";
@@ -31,7 +31,7 @@ type ChatMessage = {
   role: string;
   stopReason?: string;
   content: unknown;
-  oRunError?: { runId: string; summary: string };
+  aurotroneRunError?: { runId: string; summary: string };
 };
 
 it(
@@ -91,12 +91,12 @@ it(
         response.end(frames.map((frame) => `data: ${JSON.stringify(frame)}\n\n`).join(""));
       })().catch((error: unknown) => response.writeHead(500).end(String(error)));
     });
-    let gateway: OTestInstance | undefined;
+    let gateway: AurotroneTestInstance | undefined;
     let client: Awaited<ReturnType<typeof connectGatewayClient>> | undefined;
     await runQaGatewayTestFixture(
       context,
       async ({ signal, verifyCleanup }) => {
-        gateway = await createOTestInstance({
+        gateway = await createAurotroneTestInstance({
           name: "stream-completion",
           entrypoint: resolveRuntimeWorkerArgv(
             resolveRuntimeWorkerUrl(stateDirGatewayFixtureEntrypoint),
@@ -196,13 +196,13 @@ it(
           if (scenario.startsWith("started") || scenario.startsWith("sealed")) {
             expect.soft(waited.status, scenario).toBe("error");
             const errors = history.messages.filter(
-              (message) => message.oRunError?.runId === started.runId,
+              (message) => message.aurotroneRunError?.runId === started.runId,
             );
             const expectsTimeout = scenario !== "started-tool";
             expect.soft(errors, scenario).toEqual([
               expect.objectContaining({
                 role: "custom",
-                oRunError: {
+                aurotroneRunError: {
                   runId: started.runId,
                   summary: expect.stringMatching(/\S/),
                   cause: {

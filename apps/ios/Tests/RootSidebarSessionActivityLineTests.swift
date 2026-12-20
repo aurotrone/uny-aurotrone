@@ -1,16 +1,16 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 import Testing
 @testable import Aurotrone
 
 struct RootSidebarSessionActivityLineTests {
-    private func session(status: String?) throws -> OChatSessionEntry {
+    private func session(status: String?) throws -> AurotroneChatSessionEntry {
         let status = status.map { ",\"status\":\"\($0)\"" } ?? ""
         let json = """
         {"key":"agent:main:work","kind":"direct","updatedAt":1,"label":"Work"\(status),
-         "worktree":{"id":"w","branch":"o/warm-crab-c10f9d","repoRoot":"/src/o"}}
+         "worktree":{"id":"w","branch":"aurotrone/warm-crab-c10f9d","repoRoot":"/src/aurotrone"}}
         """
-        return try JSONDecoder().decode(OChatSessionEntry.self, from: Data(json.utf8))
+        return try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(json.utf8))
     }
 
     @Test func `an idle row has no second line, not even its repository and branch`() throws {

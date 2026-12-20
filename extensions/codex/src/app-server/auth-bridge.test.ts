@@ -4,11 +4,11 @@ import {
   clearRuntimeAuthProfileStoreSnapshots,
   loadAuthProfileStoreForSecretsRuntime as loadStore,
   replaceRuntimeAuthProfileStoreSnapshots,
-} from "o/plugin-sdk/agent-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { upsertAuthProfile, upsertAuthProfileAsync } from "o/plugin-sdk/provider-auth";
-import { useSessionStoreTempDirs } from "o/plugin-sdk/sqlite-runtime-testing";
-import { withTempDir } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/agent-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { upsertAuthProfile, upsertAuthProfileAsync } from "aurotrone/plugin-sdk/provider-auth";
+import { useSessionStoreTempDirs } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, afterEach, describe, expect, it as baseIt, vi } from "vitest";
 import {
   applyCodexAppServerAuthProfile as applyAuth,
@@ -45,7 +45,7 @@ import type { resolveMacOSDesktopCodexAppPathCandidates } from "./desktop-app-pa
 import { createClientHarness } from "./test-support.js";
 import { resolveCodexAppServerSpawnEnv } from "./transport-stdio.js";
 
-const agentDirs = useSessionStoreTempDirs(afterAll, "o-codex-");
+const agentDirs = useSessionStoreTempDirs(afterAll, "aurotrone-codex-");
 
 function it(name: string, run: (context: { agentDir: string }) => Promise<void>) {
   baseIt(name, () => run({ agentDir: agentDirs.make() }));
@@ -151,8 +151,8 @@ const providerMocks = vi.hoisted(() => ({
   }),
 }));
 
-vi.mock("o/plugin-sdk/agent-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/agent-runtime")>();
+vi.mock("aurotrone/plugin-sdk/agent-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/agent-runtime")>();
   const { saveAuthProfileStore } = actual;
   return {
     ...actual,
@@ -485,7 +485,7 @@ describe("Codex auth bridge", () => {
   });
 
   baseIt("rejects a desktop candidate whose exact marketplace is unavailable", async () => {
-    await withTempDir("o-codex-", async (agentDir) => {
+    await withTempDir("aurotrone-codex-", async (agentDir) => {
       desktop.marketplaceSource.mockResolvedValueOnce(undefined);
 
       await expect(
@@ -509,7 +509,7 @@ describe("Codex auth bridge", () => {
     { marketplacePath: "/tmp/custom-marketplace/marketplace.json" },
     { marketplaceName: "custom-marketplace" },
   ])("keeps an exact desktop candidate with configured marketplace selection", async (selector) => {
-    await withTempDir("o-codex-computer-use-custom-source-", async (agentDir) => {
+    await withTempDir("aurotrone-codex-computer-use-custom-source-", async (agentDir) => {
       await expect(
         reconcileArtifacts({
           startOptions: createStartOptions({
@@ -533,7 +533,7 @@ describe("Codex auth bridge", () => {
     await expect(
       reconcileArtifacts({
         startOptions: createStartOptions(),
-        agentDir: "/tmp/o-codex-computer-use-failed",
+        agentDir: "/tmp/aurotrone-codex-computer-use-failed",
         pluginConfig: { computerUse: { enabled: true, autoInstall: true } },
       }),
     ).rejects.toMatchObject({ name: "AgentHarnessPreflightError", scope: "harness" });
@@ -745,7 +745,7 @@ describe("Codex auth bridge", () => {
   baseIt.each(["api-key", "profile"] as const)(
     "clears ambient auth before prepared %s startup",
     async (authKind) => {
-      await withTempDir("o-codex-", async (agentDir) => {
+      await withTempDir("aurotrone-codex-", async (agentDir) => {
         const startOptions = createStartOptions({ clearEnv: ["FOO", "OPENAI_API_KEY"] });
         const bridged = await bridgeStart({
           startOptions,
@@ -800,7 +800,7 @@ describe("Codex auth bridge", () => {
     const request = vi.fn(async () => ({ type: "apiKey" }));
     await applyAuth({
       client: { request } as never,
-      agentDir: "/tmp/o-agent",
+      agentDir: "/tmp/aurotrone-agent",
       authProfileId: null,
       authProfileStore,
       preparedAuth: handoff.preparedAuth,
@@ -817,7 +817,7 @@ describe("Codex auth bridge", () => {
         authRequirement: "subscription",
         authProfileId: "openai:work",
         authProfileStore,
-        agentDir: "/tmp/o-agent",
+        agentDir: "/tmp/aurotrone-agent",
         ...handoffDefaults,
       });
       expect(handoff).toMatchObject({
@@ -903,7 +903,7 @@ describe("Codex auth bridge", () => {
   baseIt.each(["credential refresh", "overload retry"] as const)(
     "does not send native login after its caller retires during %s",
     async (phase) => {
-      await withTempDir("o-codex-retired-auth-", async (agentDir) => {
+      await withTempDir("aurotrone-codex-retired-auth-", async (agentDir) => {
         const refreshing = createDeferred<void>();
         const release = createDeferred<void>();
         oauth.refresh.mockImplementationOnce(async () => {
@@ -1356,7 +1356,7 @@ describe("Codex auth bridge", () => {
       keyRef: { source: "env", provider: "default", id: "OPENAI_ROTATING_PREPARED_KEY" },
     });
     const params = {
-      agentDir: "/tmp/o-agent",
+      agentDir: "/tmp/aurotrone-agent",
       authProfileId: "openai:work",
       authProfileStore,
     };
@@ -1404,7 +1404,7 @@ describe("Codex auth bridge", () => {
   ])("validates %s OAuth workspace identity", async (_name, access, accountId, error) => {
     const snapshot = prepareSnapshot(
       profile(
-        "/tmp/o-agent",
+        "/tmp/aurotrone-agent",
         profileStore(oauthProfile("test", { access, accountId, email: "operator@example.test" })),
       ),
     );
@@ -1420,11 +1420,11 @@ describe("Codex auth bridge", () => {
 
   it("never borrows OS-home OAuth for an isolated home", async ({ agentDir: root }) => {
     const osHome = path.join(root, "os-home");
-    const AurotroneHome = path.join(root, "o-home");
-    const agentDir = path.join(AurotroneHome, "agents", "main", "agent");
+    const openAuroHome = path.join(root, "aurotrone-home");
+    const agentDir = path.join(openAuroHome, "agents", "main", "agent");
     const request = vi.fn(async () => ({ type: "chatgptAuthTokens" }));
     vi.stubEnv("HOME", osHome);
-    vi.stubEnv("AUROTRONE_HOME", AurotroneHome);
+    vi.stubEnv("AUROTRONE_HOME", openAuroHome);
     vi.stubEnv("CODEX_HOME", undefined);
     await writeCodexCliAuthFile(path.join(osHome, ".codex"));
     const nativeBefore = await fs.readFile(path.join(osHome, ".codex", "auth.json"));

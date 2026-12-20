@@ -97,7 +97,7 @@ describeControlUiE2e("Control UI plugin lifecycle", () => {
       expect(await page.locator(".plugins-row-message--success").count()).toBe(0);
     }
     await page.locator(".settings-sidebar").getByRole("button", { name: "Back to app" }).click();
-    const sidebar = page.locator("o-app-sidebar");
+    const sidebar = page.locator("aurotrone-app-sidebar");
     await sidebar.getByRole("button", { name: "Pages", exact: true }).click();
     const workboardRoute = sidebar.locator(
       '.sidebar-pages [data-sidebar-entry="plugin:workboard/workboard"] > .nav-item',
@@ -176,7 +176,7 @@ describeControlUiE2e("Control UI plugin lifecycle", () => {
     const connects = (await gateway.getRequests("connect")).length;
     await gateway.deferNext("plugins.install");
     await page.getByRole("button", { name: "Install", exact: true }).click();
-    expect(await page.locator("o-modal-dialog").count()).toBe(0);
+    expect(await page.locator("aurotrone-modal-dialog").count()).toBe(0);
     expect((await gateway.waitForRequest("plugins.install")).params).toEqual({
       source: "aurohub",
       packageName: "calendar-plus",
@@ -236,7 +236,7 @@ describeControlUiE2e("Control UI plugin lifecycle", () => {
     });
     await gateway.deferNext("plugins.uninstall");
     await page.getByRole("button", { name: "Uninstall Calendar Plus", exact: true }).click();
-    await page.locator("o-modal-dialog").waitFor();
+    await page.locator("aurotrone-modal-dialog").waitFor();
     if (inspection === "before") {
       const inspectionReads = (await gateway.getRequests("plugins.inspect")).length;
       await gateway.deferNext("plugins.inspect");
@@ -244,7 +244,7 @@ describeControlUiE2e("Control UI plugin lifecycle", () => {
       await gateway.waitForRequest("plugins.inspect", { after: inspectionReads });
     }
     await page
-      .locator("o-modal-dialog")
+      .locator("aurotrone-modal-dialog")
       .getByRole("button", { name: "Remove", exact: true })
       .click();
     expect((await gateway.waitForRequest("plugins.uninstall")).params).toEqual({
@@ -369,7 +369,7 @@ describeControlUiE2e("Control UI plugin lifecycle", () => {
         { heldMethods: ["plugins.inspect"] },
         viewport,
       );
-      await page.route("**/__o__/catalog-icon/**", async (route) => {
+      await page.route("**/__aurotrone__/catalog-icon/**", async (route) => {
         await route.fulfill({
           contentType: "image/svg+xml",
           body: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><path fill="#f97316" d="M4 3h16v18H4z"/></svg>',
@@ -456,7 +456,7 @@ describeControlUiE2e("Control UI plugin lifecycle", () => {
         name: `Uninstall ${installedCalendar.name}`,
         exact: true,
       });
-      const dialog = page.locator("o-modal-dialog");
+      const dialog = page.locator("aurotrone-modal-dialog");
       await trigger.focus();
       await page.keyboard.press("Enter");
       const cancel = dialog.getByRole("button", { name: "Cancel", exact: true });
@@ -528,7 +528,7 @@ describeControlUiE2e("Control UI plugin lifecycle", () => {
     await gateway.deferNext("plugins.uninstall");
     await trigger.click();
     await page
-      .locator("o-modal-dialog")
+      .locator("aurotrone-modal-dialog")
       .getByRole("button", { name: "Remove", exact: true })
       .click();
     await gateway.waitForRequest("plugins.uninstall");
@@ -609,7 +609,7 @@ describeControlUiE2e("Control UI plugin lifecycle", () => {
     await gateway.deferNext("plugins.uninstall");
     await page.getByRole("button", { name: "Uninstall Calendar Plus", exact: true }).click();
     await page
-      .locator("o-modal-dialog")
+      .locator("aurotrone-modal-dialog")
       .getByRole("button", { name: "Remove", exact: true })
       .click();
     await gateway.waitForRequest("plugins.uninstall");

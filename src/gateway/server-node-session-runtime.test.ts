@@ -6,7 +6,7 @@ import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import type { AgentEventRuntimePayload } from "../infra/agent-events.js";
 import { NODE_WORKER_SUPERVISOR_PROTOCOL_FEATURE } from "../infra/node-runner-inventory.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { GATEWAY_EVENT_NODE_RUNNER_INVENTORY_CHANGED } from "./events.js";
 import { updateNodeRunnerInventory } from "./node-registry-private.js";
 import type { GatewayBroadcastOpts } from "./server-broadcast-types.js";
@@ -230,7 +230,7 @@ async function withNodeSessionReader(
     pausePairing: () => { entered: Promise<void>; resume: () => void };
   }) => Promise<void>,
 ) {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const cfg = {};
     setRuntimeConfigSnapshot(cfg);
     const readable = "agent:main:node-readable";

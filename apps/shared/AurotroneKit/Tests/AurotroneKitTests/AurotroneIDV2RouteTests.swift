@@ -1,20 +1,20 @@
 import CryptoKit
 import Foundation
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
-struct OIDV2RouteTests {
-    typealias JSON = OIDCanonicalJSON
-    private typealias Identity = OIDNodeIdentity
-    typealias Context = OIDClientRecoveryContext
-    private typealias Failure = OIDNodeEnrollmentError
+struct AurotroneIDV2RouteTests {
+    typealias JSON = AurotroneIDCanonicalJSON
+    private typealias Identity = AurotroneIDNodeIdentity
+    typealias Context = AurotroneIDClientRecoveryContext
+    private typealias Failure = AurotroneIDNodeEnrollmentError
 
     private static func digest(_ data: Data) -> String {
         Identity.base64URL(Data(SHA256.hash(data: data)))
     }
 
     private static func message(_ domain: String, _ fields: [String: JSON]) -> Data {
-        Data("o/\(domain)/v2\0".utf8) + JSON.object(fields).encoded
+        Data("aurotrone/\(domain)/v2\0".utf8) + JSON.object(fields).encoded
     }
 
     @available(macOS 26, iOS 26, watchOS 26, tvOS 26, visionOS 26, *)
@@ -30,17 +30,17 @@ struct OIDV2RouteTests {
             let owner = try MLDSA87.PrivateKey(seedRepresentation: Data(repeating: 1, count: 32), publicKey: nil)
             let gateway = try MLDSA87.PrivateKey(seedRepresentation: Data(repeating: 2, count: 32), publicKey: nil)
             let gatewayKey = Identity.base64URL(gateway.publicKey.rawRepresentation)
-            let gatewayID = OIDV2RouteTests.digest(OIDV2RouteTests.message("key-id", [
+            let gatewayID = AurotroneIDV2RouteTests.digest(AurotroneIDV2RouteTests.message("key-id", [
                 "profile": .string("ML-DSA-87"), "publicKey": .string(gatewayKey), "purpose": .string("gateway"),
             ]))
-            let pin = OIDV2RouteTests.digest(OIDV2RouteTests.message("initial-trust", [
+            let pin = AurotroneIDV2RouteTests.digest(AurotroneIDV2RouteTests.message("initial-trust", [
                 "accountId": .string("owner"), "auroId": .string("test"), "generation": .string(generation),
                 "gatewayKeyId": .string(gatewayID),
-                "ownerKeyId": .string(OIDOwnershipChallenge.keyID(owner.publicKey, purpose: .ownership)),
+                "ownerKeyId": .string(AurotroneIDOwnershipChallenge.keyID(owner.publicKey, purpose: .ownership)),
             ]))
             let context = Context(
                 role: .owner, auroID: "test", generation: generation, rootPin: pin, accountID: "owner")
-            let grant = try grantDigest?(context) ?? OIDV2RouteTests.digest(Data())
+            let grant = try grantDigest?(context) ?? AurotroneIDV2RouteTests.digest(Data())
             let binding: [String: JSON] = [
                 "v": .integer(2), "profile": .string("ML-DSA-87"), "kind": .string("auro-binding"),
                 "accountId": .string("owner"), "auroId": .string("test"), "generation": .string(generation),
@@ -52,7 +52,7 @@ struct OIDV2RouteTests {
             self.owner = owner
             self.gateway = gateway
             self.binding = binding
-            self.bindingDigest = OIDV2RouteTests.digest(OIDV2RouteTests.message("auro-binding", binding))
+            self.bindingDigest = AurotroneIDV2RouteTests.digest(AurotroneIDV2RouteTests.message("auro-binding", binding))
             self.context = context
         }
 
@@ -63,7 +63,7 @@ struct OIDV2RouteTests {
                 "revision": .integer(0), "predecessorDigest": .null,
             ]
             fields.merge(changes) { _, new in new }
-            let message = OIDV2RouteTests.message("discovery-route", fields)
+            let message = AurotroneIDV2RouteTests.message("discovery-route", fields)
             let signature = try (signer ?? self.gateway).signature(for: message)
             fields["signature"] = .string(Identity.base64URL(signature))
             return JSON.object(fields).canonical
@@ -71,12 +71,12 @@ struct OIDV2RouteTests {
 
         func verify(
             _ text: String,
-            previous: OIDV2Route? = nil,
+            previous: AurotroneIDV2Route? = nil,
             context: Context? = nil,
             hostname: String = "auro.example.test",
-            digest: String? = nil) throws -> OIDV2Route
+            digest: String? = nil) throws -> AurotroneIDV2Route
         {
-            try OIDV2Route(
+            try AurotroneIDV2Route(
                 binding: .object(self.binding),
                 bindingDigest: digest ?? self.bindingDigest,
                 context: context ?? self.context,
@@ -180,7 +180,7 @@ struct OIDV2RouteTests {
             let digest = Self.digest(Self.message("auro-binding", binding))
             let hostname = try #require(binding["hostname"]).text()
             #expect(throws: Failure.self) {
-                try OIDV2Route.verifyBinding(
+                try AurotroneIDV2Route.verifyBinding(
                     .object(binding),
                     bindingDigest: digest,
                     context: target.context,
@@ -191,7 +191,7 @@ struct OIDV2RouteTests {
 
     private static func fixture(_ name: String) throws -> JSON {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-            .appendingPathComponent("../../../../../packages/o-id-protocol/fixtures/v2/\(name).json")
+            .appendingPathComponent("../../../../../packages/aurotrone-id-protocol/fixtures/v2/\(name).json")
         return try JSON.parse(Data(contentsOf: url.standardizedFileURL))
     }
 
@@ -225,7 +225,7 @@ struct OIDV2RouteTests {
             "bindingDigest", "grantDigest", "issuedAtMs", "membershipRevision", "publicationDigest",
         ])
         let bindingDigest = try #require(checkpoint["bindingDigest"]).text()
-        let gateway = try OIDV2Route.verifyBinding(
+        let gateway = try AurotroneIDV2Route.verifyBinding(
             .object(binding),
             bindingDigest: bindingDigest,
             context: context,
@@ -236,7 +236,7 @@ struct OIDV2RouteTests {
         try #require(JSON.object(receipt).canonical == receiptText)
         let owner = try MLDSA87.PublicKey(rawRepresentation: Identity.decodeBase64URL(
             #require(request["ownerKey"]).text(), count: 2592))
-        let ownerID = OIDOwnershipChallenge.keyID(owner, purpose: .ownership)
+        let ownerID = AurotroneIDOwnershipChallenge.keyID(owner, purpose: .ownership)
         var setup: [String: JSON] = try [
             "v": .integer(2), "profile": .string("ML-DSA-87"), "intent": .string("establish-binding"),
             "bindingDigest": .string(bindingDigest),

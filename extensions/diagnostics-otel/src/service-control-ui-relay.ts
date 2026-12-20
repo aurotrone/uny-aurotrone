@@ -2,8 +2,8 @@ import { ROOT_CONTEXT, SpanKind, TraceFlags, trace, type HrTime } from "@opentel
 import type { LogRecord, SeverityNumber } from "@opentelemetry/api-logs";
 import type { Resource } from "@opentelemetry/resources";
 import type { ReadableSpan } from "@opentelemetry/sdk-trace";
-import { redactSensitiveText } from "o/plugin-sdk/security-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { redactOtelAttributes } from "./service-attributes.js";
 
 /** Gateway method the Control UI's Faro transport calls with one Faro payload batch. */
@@ -220,7 +220,7 @@ function* readSpans(traces: unknown, sink: ControlUiTelemetrySink): Generator<Re
 }
 
 function readMetaAttributes(meta: unknown): Attributes {
-  const attributes: Attributes = { "o.source": "control-ui" };
+  const attributes: Attributes = { "aurotrone.source": "control-ui" };
   if (!isRecord(meta)) {
     return attributes;
   }

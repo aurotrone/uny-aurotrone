@@ -1,4 +1,4 @@
-import { withOStateLease } from "./o-state-lease.js";
+import { withAurotroneStateLease } from "./aurotrone-state-lease.js";
 
 const stateDir = process.argv[2];
 if (!stateDir) {
@@ -6,7 +6,7 @@ if (!stateDir) {
 }
 const heartbeat = process.argv[3] === "worker" ? "worker" : undefined;
 
-await withOStateLease(
+await withAurotroneStateLease(
   {
     scope: "core:test",
     key: "process-exit",

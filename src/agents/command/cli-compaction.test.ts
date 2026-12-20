@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { CURRENT_SESSION_VERSION } from "o/plugin-sdk/agent-sessions";
+import { CURRENT_SESSION_VERSION } from "aurotrone/plugin-sdk/agent-sessions";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { registerContextEngineInRegistry } from "../../context-engine/registry.js";
 import type { ContextEngine } from "../../context-engine/types.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
@@ -18,7 +18,7 @@ import { PluginRegistryInspectionResources } from "../../plugins/registry-inspec
 import { retireInspectionInstances } from "../../plugins/registry-inspection.test-support.js";
 import { withPluginRuntimeRegistryScope } from "../../plugins/runtime/gateway-request-scope.js";
 import { getAsyncWorkSignal } from "../../shared/async-work-scope.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db.js";
 import { withEnv } from "../../test-utils/env.js";
 import { expectNoCalls } from "../../test-utils/mock-call-assertions.js";
 import {
@@ -98,7 +98,7 @@ describe("runCliTurnCompactionLifecycle", () => {
   };
 
   beforeEach(async () => {
-    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-cli-compaction-"));
+    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-cli-compaction-"));
     setCliCompactionTestDeps({
       resolveCliBackendConfig: () => null,
       acquirePreparedModelRuntime: async (input) => createPreparedRuntimeLease(input),
@@ -109,7 +109,7 @@ describe("runCliTurnCompactionLifecycle", () => {
     vi.restoreAllMocks();
     vi.clearAllTimers();
     vi.useRealTimers();
-    await closeOAgentDatabasesAsync(tmpDir);
+    await closeAurotroneAgentDatabasesAsync(tmpDir);
     await fs.rm(tmpDir, { recursive: true, force: true });
   });
 
@@ -451,7 +451,7 @@ describe("runCliTurnCompactionLifecycle", () => {
     { label: "session key", override: () => ({ sessionKey: "agent:main:other" }) },
     {
       label: "store",
-      override: () => ({ storePath: path.join(tmpDir, "other-o-sessions.sqlite") }),
+      override: () => ({ storePath: path.join(tmpDir, "other-aurotrone-sessions.sqlite") }),
     },
   ])("rejects a CLI successor with invalid $label", async ({ label, override, reportedId }) => {
     const scenario = await prepareSuccessor(
@@ -602,7 +602,7 @@ describe("runCliTurnCompactionLifecycle", () => {
 
   it("ignores stale native harness ids when the active provider no longer matches", async () => {
     const nativeCompact = vi.fn();
-    const scenario = await prepareScenario("o-after-codex", {
+    const scenario = await prepareScenario("aurotrone-after-codex", {
       provider: "aurotrone",
       model: "sonnet-4.6",
       sessionEntry: { agentHarnessId: "codex" },
@@ -769,7 +769,7 @@ describe("runCliTurnCompactionLifecycle", () => {
     const compactGate = createDeferred();
     const disposed = createDeferred();
     const scenario = await prepareScenario("cli-timeout", {
-      cfg: { agents: { defaults: { compaction: { timeoutSeconds: 1 } } } } as OConfig,
+      cfg: { agents: { defaults: { compaction: { timeoutSeconds: 1 } } } } as AurotroneConfig,
       sessionEntry: {
         ...resumeState({ "claude-cli": "claude-session" }, "claude-session"),
         totalTokens: 1_200,
@@ -822,8 +822,8 @@ describe("runCliTurnCompactionLifecycle", () => {
     const pluginRoot = path.join(bundled, pluginId);
     await fs.mkdir(pluginRoot, { recursive: true });
     await fs.copyFile(
-      new URL(`../../../extensions/${pluginId}/o.plugin.json`, import.meta.url),
-      path.join(pluginRoot, "o.plugin.json"),
+      new URL(`../../../extensions/${pluginId}/aurotrone.plugin.json`, import.meta.url),
+      path.join(pluginRoot, "aurotrone.plugin.json"),
     );
     await fs.writeFile(
       path.join(pluginRoot, "setup-api.mjs"),

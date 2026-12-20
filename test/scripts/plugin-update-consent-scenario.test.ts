@@ -192,14 +192,14 @@ beforeEach(() => {
   record = {};
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "consent-scenario-contract-"));
   roots.push(root);
-  entry = path.join(root, "host", "o.mjs");
+  entry = path.join(root, "host", "aurotrone.mjs");
   fs.mkdirSync(path.dirname(entry), { recursive: true });
   writeJson(hostPackagePath(), { version: "2026.9.5" });
   coreTarball = path.join(root, "core.tgz");
   fs.writeFileSync(coreTarball, "core artifact placeholder; no archive reader is exercised");
   const stateDir = path.join(root, "state");
   fs.mkdirSync(stateDir);
-  configPath = path.join(stateDir, "o.json");
+  configPath = path.join(stateDir, "aurotrone.json");
   installPath = path.join(stateDir, "extensions", pluginId);
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   vi.stubEnv("AUROTRONE_CONFIG_PATH", configPath);
@@ -316,7 +316,7 @@ it("reports a core update timeout (exit 124) with retained diagnostics", async (
     /update-denied timed out after 900s .*ledger: .*runs\.json\n\npackage replacement still running/,
   );
   const scenarioRoot = roots.find((root) =>
-    path.basename(root).startsWith("o-update-consent-"),
+    path.basename(root).startsWith("aurotrone-update-consent-"),
   );
   if (!scenarioRoot) {
     throw new Error("missing scenario evidence root");

@@ -10,12 +10,12 @@ import {
 import { getLatestLiveSubagentRunByChildSessionKey } from "../agents/subagents/registry/subagent-registry-read.js";
 import type { SubagentRunRecord } from "../agents/subagents/registry/subagent-registry.types.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { TrustedSubagentResume } from "./in-process-subagent-resume.js";
 import type { GatewayContextResolver, TrustedAgentToolCaller } from "./server-methods/types.js";
 
 export function shouldResumeParentSubagent(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   caller: TrustedAgentToolCaller;
   childSessionKey: string;
 }): boolean {
@@ -43,7 +43,7 @@ export function shouldResumeParentSubagent(params: {
   );
 }
 
-function requirePausedChild(cfg: OConfig, caller: TrustedAgentToolCaller, key: string) {
+function requirePausedChild(cfg: AurotroneConfig, caller: TrustedAgentToolCaller, key: string) {
   caller.assertCurrent?.();
   const controller = resolveSubagentController({
     cfg,
@@ -82,7 +82,7 @@ function requirePausedChild(cfg: OConfig, caller: TrustedAgentToolCaller, key: s
 }
 
 export function bindParentSubagentResume(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   caller: TrustedAgentToolCaller;
   childSessionKey: string;
   childSessionId: string;
@@ -115,7 +115,7 @@ export function bindParentSubagentResume(params: {
 }
 
 export function assertParentSubagentResumeCurrent(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   resume: TrustedSubagentResume;
   sessionKey: string | undefined;
   sessionId: string;
@@ -164,7 +164,7 @@ export function assertParentSubagentResumeSuccessorCurrent(
 }
 
 export async function prepareParentSubagentResume(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   resume: TrustedSubagentResume;
   sessionKey: string | undefined;
   getSessionId: () => string;

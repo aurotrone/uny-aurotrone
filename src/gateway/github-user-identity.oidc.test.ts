@@ -2,7 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it as baseIt, vi } from "vitest";
 import { GIT_COAUTHOR_PREFERENCE_KEY } from "../../packages/gateway-protocol/src/schema/user-profile-constants.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { getUserPreferences, setUserPreferences } from "../state/user-preferences.test-support.js";
 import { onUserProfilesChanged } from "../state/user-profile-events.js";
 import { resolveUserProfileGitHubAttribution } from "../state/user-profile-github-identity.js";
@@ -13,7 +13,7 @@ import {
   syncGitHubIdentity,
 } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createAuthenticatedGitHubIdentitySync } from "./github-user-identity.js";
 import {
   accessOrigin,
@@ -105,10 +105,10 @@ const it = baseIt.extend<{ state: void }>({
   state: [
     async ({ task: _task }, use) => {
       try {
-        await withOTestState({ scenario: "minimal" }, async () => use());
+        await withAurotroneTestState({ scenario: "minimal" }, async () => use());
       } finally {
         vi.restoreAllMocks();
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
       }
     },
     { auto: true },

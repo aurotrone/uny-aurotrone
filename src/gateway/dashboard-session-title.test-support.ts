@@ -1,9 +1,9 @@
 import { text as readText } from "node:stream/consumers";
 import { modelDefinition } from "../agents/model-auth.fixtures.test-support.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
 export const provider = "title-proof";
 export const model = "title-model";
@@ -18,7 +18,7 @@ type TitleRequest = {
 export async function withTitleProvider(
   raw: string | (() => string),
   run: (fixture: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     agentDir: string;
     storePath: string;
     workspaceDir: string;
@@ -33,7 +33,7 @@ export async function withTitleProvider(
   const fixtureProvider = ollama ? "ollama" : provider;
   const fixtureModel = ollama ? "qwen3.6:35b" : model;
   const fixtureModelRef = `${fixtureProvider}/${fixtureModel}`;
-  await withOTestState({ label: "title-transport" }, async (state) => {
+  await withAurotroneTestState({ label: "title-transport" }, async (state) => {
     const storePath = state.statePath("sessions.json");
     const requests: TitleRequest[] = [];
     await withServer(
@@ -65,7 +65,7 @@ export async function withTitleProvider(
         });
       },
       async (baseUrl) => {
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           session: { store: storePath },
           plugins: ollama ? { allow: ["ollama"] } : { enabled: false },
           agents: {

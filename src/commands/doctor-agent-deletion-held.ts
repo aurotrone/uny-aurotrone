@@ -7,13 +7,13 @@ import {
 } from "../agents/agent-scope-config.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import { quoteCliArg, quotePowerShellArg } from "../cli/quote-cli-arg.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readAgentDeletionRecoveryHoldsInWorker } from "../state/agent-deletion-journal.read.js";
 import { isReservedSystemAgentId } from "../system-agent/agent-id.js";
 
 export function formatHeldAgentStoreGuidance(
   target: { agentId: string; path: string },
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): string {
   if (isReservedSystemAgentId(target.agentId)) {
@@ -31,12 +31,12 @@ export function formatHeldAgentStoreGuidance(
     env,
   );
   return sanitizeForLog(
-    `${target.path}: ${path.basename(target.path) === "o-agent.sqlite" ? "verify the workspace" : "restore the original session.store configuration for this database and verify the workspace"}, then run ${restore} to abort deletion and restore; after restoration, run ${formatCliCommand(`aurotrone agents delete ${quote(target.agentId)} --force`, env)} to confirm deletion instead.`,
+    `${target.path}: ${path.basename(target.path) === "aurotrone-agent.sqlite" ? "verify the workspace" : "restore the original session.store configuration for this database and verify the workspace"}, then run ${restore} to abort deletion and restore; after restoration, run ${formatCliCommand(`aurotrone agents delete ${quote(target.agentId)} --force`, env)} to confirm deletion instead.`,
   );
 }
 
 export async function describeHeldAgentStores(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   env: NodeJS.ProcessEnv,
 ): Promise<string[]> {

@@ -18,9 +18,9 @@ export type PluginCohortInstallObserver = {
   }): Promise<void>;
 };
 
-const PLUGIN_INSTALL_TRANSACTION = Symbol.for("o.pluginInstallTransaction");
-const PLUGIN_INSTALL_TRANSACTION_REQUEST = Symbol.for("o.pluginInstallTransactionRequest");
-const PLUGIN_INSTALL_OWNER_MIGRATIONS = Symbol.for("o.pluginInstallOwnerMigrations");
+const PLUGIN_INSTALL_TRANSACTION = Symbol.for("aurotrone.pluginInstallTransaction");
+const PLUGIN_INSTALL_TRANSACTION_REQUEST = Symbol.for("aurotrone.pluginInstallTransactionRequest");
+const PLUGIN_INSTALL_OWNER_MIGRATIONS = Symbol.for("aurotrone.pluginInstallOwnerMigrations");
 const settlements = new WeakMap<PluginInstallTransaction, Promise<void>>();
 
 type PluginInstallTransactionRequest = {

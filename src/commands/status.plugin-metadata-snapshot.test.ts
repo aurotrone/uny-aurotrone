@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { createColdPluginFixture } from "../plugins/test-helpers/cold-plugin-fixtures.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createStatusGatewayProbeBudget } from "./status.gateway-probe-budget.js";
 
 const registryLoads = vi.hoisted(() => ({ count: 0 }));
@@ -50,9 +50,9 @@ afterEach(() => {
 });
 
 it("builds plugin metadata once for a status scan", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     {
-      prefix: "o-status-plugin-metadata-",
+      prefix: "aurotrone-status-plugin-metadata-",
       layout: "split",
       env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
     },

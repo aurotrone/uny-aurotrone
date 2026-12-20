@@ -1,7 +1,7 @@
 import AppKit
 import CoreGraphics
 import Foundation
-import OKit
+import AurotroneKit
 import PeekabooAutomationKit
 import PeekabooFoundation
 
@@ -11,7 +11,7 @@ extension CGRect {
     }
 }
 
-extension OComputerActParams {
+extension AurotroneComputerActParams {
     /// True when the request names a window, element, or observation, or asks for
     /// an action that has no screen-coordinate form. Such requests must run on
     /// `ComputerWindowActionExecutor`; everything else is screen-coordinate work.
@@ -21,7 +21,7 @@ extension OComputerActParams {
     }
 }
 
-extension OComputerAction {
+extension AurotroneComputerAction {
     var peekabooClickType: ClickType {
         switch self {
         case .rightClick: .right
@@ -141,10 +141,10 @@ final class ComputerWindowActionExecutor {
     }
 
     func perform(
-        _ params: OComputerActParams,
+        _ params: AurotroneComputerActParams,
         lifecycleGeneration: UInt64,
         checkExecutionAllowed: @escaping @MainActor () throws -> Void) async throws
-        -> OComputerActResult
+        -> AurotroneComputerActResult
     {
         precondition(self.executionAuthority == nil)
         let authority = ComputerActionExecutionAuthority(check: checkExecutionAllowed)
@@ -202,7 +202,7 @@ final class ComputerWindowActionExecutor {
 
     // MARK: - Discovery and observation
 
-    private func listApps() async throws -> OComputerActResult {
+    private func listApps() async throws -> AurotroneComputerActResult {
         let output = try await self.withExecutionAuthority {
             try await self.applications.listApplications()
         }
@@ -222,14 +222,14 @@ final class ComputerWindowActionExecutor {
             }
             return row
         }
-        return OComputerActResult(ok: true, details: [
+        return AurotroneComputerActResult(ok: true, details: [
             "apps": AnyCodable(rows),
             "totalApps": AnyCodable(output.data.applications.count),
             "truncatedApps": AnyCodable(max(0, output.data.applications.count - rows.count)),
         ])
     }
 
-    private func listWindows() async throws -> OComputerActResult {
+    private func listWindows() async throws -> AurotroneComputerActResult {
         let appOutput = try await self.withExecutionAuthority {
             try await self.applications.listApplications()
         }
@@ -265,11 +265,11 @@ final class ComputerWindowActionExecutor {
         if !warnings.isEmpty {
             details["warnings"] = AnyCodable(Array(warnings.prefix(64)))
         }
-        return OComputerActResult(ok: true, details: details)
+        return AurotroneComputerActResult(ok: true, details: details)
     }
 
     private func getAccessibilityTree(
-        _ params: OComputerActParams) async throws -> OComputerActResult
+        _ params: AurotroneComputerActParams) async throws -> AurotroneComputerActResult
     {
         let limits = try Self.observationLimits(params)
         let context: WindowContext
@@ -301,19 +301,19 @@ final class ComputerWindowActionExecutor {
         if !result.metadata.warnings.isEmpty {
             details["warnings"] = AnyCodable(Array(result.metadata.warnings.prefix(64)))
         }
-        return OComputerActResult(ok: true, details: details)
+        return AurotroneComputerActResult(ok: true, details: details)
     }
 
-    private func getCursorPosition() -> OComputerActResult {
+    private func getCursorPosition() -> AurotroneComputerActResult {
         let point = self.automation.currentMouseLocation() ?? .zero
-        return OComputerActResult(ok: true, details: [
+        return AurotroneComputerActResult(ok: true, details: [
             "x": AnyCodable(Double(point.x)),
             "y": AnyCodable(Double(point.y)),
         ])
     }
 
     private func getWindowState(
-        _ params: OComputerActParams) async throws -> OComputerActResult
+        _ params: AurotroneComputerActParams) async throws -> AurotroneComputerActResult
     {
         guard params.includeScreenshot != false else {
             throw ComputerActionService.ComputerActionError.invalidRequest(
@@ -369,7 +369,7 @@ final class ComputerWindowActionExecutor {
             snapshotId: snapshotID,
             elements: bounded.map { ElementTarget(id: $0.id, bounds: $0.bounds) })
         let elements = zip(bounded, issued.elementRefs).map { element, ref in
-            OComputerObservationElement(
+            AurotroneComputerObservationElement(
                 elementRef: ref,
                 role: element.type.rawValue,
                 label: element.label,
@@ -391,9 +391,9 @@ final class ComputerWindowActionExecutor {
             throw ComputerActionService.ComputerActionError.refused(
                 "Peekaboo observation returned an invalid image size")
         }
-        return OComputerActResult(
+        return AurotroneComputerActResult(
             ok: true,
-            observation: OComputerObservation(
+            observation: AurotroneComputerObservation(
                 kind: "window",
                 base64: result.capture.imageData.base64EncodedString(),
                 format: "png",
@@ -406,7 +406,7 @@ final class ComputerWindowActionExecutor {
 
     // MARK: - Lifecycle
 
-    private func launchApp(_ params: OComputerActParams) async throws -> OComputerActResult {
+    private func launchApp(_ params: AurotroneComputerActParams) async throws -> AurotroneComputerActResult {
         let appValue = try Self.require(params.app, field: "app")
         let target = self.appRefs[appValue]
         if appValue.hasPrefix("peekaboo:v2:app:"), target == nil {
@@ -419,13 +419,13 @@ final class ComputerWindowActionExecutor {
                 waitUntilReady: true,
                 waitForWindow: true))
         }
-        return OComputerActResult(ok: true, effect: .confirmed, details: [
+        return AurotroneComputerActResult(ok: true, effect: .confirmed, details: [
             "name": AnyCodable(launched.name),
             "pid": AnyCodable(Int(launched.processIdentifier)),
         ])
     }
 
-    private func killApp(_ params: OComputerActParams) async throws -> OComputerActResult {
+    private func killApp(_ params: AurotroneComputerActParams) async throws -> AurotroneComputerActResult {
         let appRef = try Self.require(params.app, field: "app")
         guard let app = self.appRefs[appRef], let identity = app.processIdentity else {
             throw ComputerActionService.ComputerActionError.invalidRequest(
@@ -437,14 +437,14 @@ final class ComputerWindowActionExecutor {
                 force: false,
                 expectedIdentity: identity))
         }
-        return OComputerActResult(
+        return AurotroneComputerActResult(
             ok: quit,
             effect: quit ? .confirmed : .suspectedNoop,
             details: ["app": AnyCodable(appRef)])
     }
 
     private func bringToFront(
-        _ params: OComputerActParams) async throws -> OComputerActResult
+        _ params: AurotroneComputerActParams) async throws -> AurotroneComputerActResult
     {
         let target = try self.requiredWindow(params)
         return try await Self.result(from: self.focus(target), background: false)
@@ -452,7 +452,7 @@ final class ComputerWindowActionExecutor {
 
     // MARK: - Input
 
-    private func click(_ params: OComputerActParams) async throws -> OComputerActResult {
+    private func click(_ params: AurotroneComputerActParams) async throws -> AurotroneComputerActResult {
         let target = try self.requiredWindow(params)
         let resolved = try self.clickTarget(params, windowRef: Self.require(params.windowRef, field: "windowRef"))
         let mode = params.deliveryMode ?? .background
@@ -466,7 +466,7 @@ final class ComputerWindowActionExecutor {
                 at: resolved.point,
                 action: params.action,
                 modifiers: params.modifiers)
-            return OComputerActResult(ok: true, effect: .unverifiable, details: [
+            return AurotroneComputerActResult(ok: true, effect: .unverifiable, details: [
                 "deliveryMode": AnyCodable("foreground"),
                 "route": AnyCodable("global_events"),
             ])
@@ -492,7 +492,7 @@ final class ComputerWindowActionExecutor {
         }
     }
 
-    private func keyboardInput(_ params: OComputerActParams) async throws -> OComputerActResult {
+    private func keyboardInput(_ params: AurotroneComputerActParams) async throws -> AurotroneComputerActResult {
         let value = try params.action == .type
             ? Self.require(params.text, field: "text")
             : Self.require(params.keys, field: "keys")
@@ -543,7 +543,7 @@ final class ComputerWindowActionExecutor {
         }
     }
 
-    private func setValue(_ params: OComputerActParams) async throws -> OComputerActResult {
+    private func setValue(_ params: AurotroneComputerActParams) async throws -> AurotroneComputerActResult {
         guard params.deliveryMode != .foreground else {
             throw ComputerActionService.ComputerActionError.unsupportedAction(params.action)
         }
@@ -564,7 +564,7 @@ final class ComputerWindowActionExecutor {
         }
     }
 
-    private func invokeMenu(_ params: OComputerActParams) async throws -> OComputerActResult {
+    private func invokeMenu(_ params: AurotroneComputerActParams) async throws -> AurotroneComputerActResult {
         guard params.deliveryMode != .foreground else {
             throw ComputerActionService.ComputerActionError.unsupportedAction(params.action)
         }
@@ -580,13 +580,13 @@ final class ComputerWindowActionExecutor {
                 app: "PID:\(target.app.processIdentifier)",
                 itemPath: path.joined(separator: " > "))
         }
-        return OComputerActResult(ok: true, effect: .unverifiable, details: [
+        return AurotroneComputerActResult(ok: true, effect: .unverifiable, details: [
             "deliveryMode": AnyCodable("background"),
             "route": AnyCodable("accessibility_action"),
         ])
     }
 
-    private func scroll(_ params: OComputerActParams) async throws -> OComputerActResult {
+    private func scroll(_ params: AurotroneComputerActParams) async throws -> AurotroneComputerActResult {
         let windowRef = try Self.require(params.windowRef, field: "windowRef")
         let target = try self.resolveWindow(windowRef)
         guard let direction = params.scrollDirection else {
@@ -700,12 +700,12 @@ final class ComputerWindowActionExecutor {
         return left.windowID == right.windowID && left.processIdentity == right.processIdentity
     }
 
-    private func requiredWindow(_ params: OComputerActParams) throws -> WindowTarget {
+    private func requiredWindow(_ params: AurotroneComputerActParams) throws -> WindowTarget {
         try self.resolveWindow(Self.require(params.windowRef, field: "windowRef"))
     }
 
     private func requiredElement(
-        _ params: OComputerActParams,
+        _ params: AurotroneComputerActParams,
         windowRef: String) throws -> ElementTarget
     {
         let elementRef = try Self.require(params.elementRef, field: "elementRef")
@@ -714,7 +714,7 @@ final class ComputerWindowActionExecutor {
     }
 
     private func clickTarget(
-        _ params: OComputerActParams,
+        _ params: AurotroneComputerActParams,
         windowRef: String) throws -> (target: ClickTarget, point: CGPoint, snapshotId: String)
     {
         let observation = try self.resolveObservation(params.observationId, windowRef: windowRef)
@@ -735,7 +735,7 @@ final class ComputerWindowActionExecutor {
     }
 
     private func optionalPoint(
-        _ params: OComputerActParams,
+        _ params: AurotroneComputerActParams,
         windowRef: String) throws -> CGPoint?
     {
         if params.elementRef != nil {
@@ -756,9 +756,9 @@ final class ComputerWindowActionExecutor {
 
     private func focusElement(
         _ elementRef: String,
-        params: OComputerActParams,
+        params: AurotroneComputerActParams,
         target: WindowTarget,
-        foreground: Bool) async throws -> OComputerActResult
+        foreground: Bool) async throws -> AurotroneComputerActResult
     {
         let windowRef = try Self.require(params.windowRef, field: "windowRef")
         let observation = try self.resolveObservation(params.observationId, windowRef: windowRef)
@@ -766,7 +766,7 @@ final class ComputerWindowActionExecutor {
         if foreground {
             try await self.focus(target)
             try Self.postForegroundClick(at: element.bounds.centerPoint, action: .leftClick, modifiers: nil)
-            return OComputerActResult(ok: true, effect: .unverifiable)
+            return AurotroneComputerActResult(ok: true, effect: .unverifiable)
         }
         guard let identity = target.window.mutationIdentity else {
             throw ComputerActionService.ComputerActionError.staleObservation
@@ -800,28 +800,28 @@ final class ComputerWindowActionExecutor {
 extension ComputerWindowActionExecutor {
     private static func result(
         from outcome: DesktopActionOutcome?,
-        background: Bool) -> OComputerActResult
+        background: Bool) -> AurotroneComputerActResult
     {
         guard let outcome else {
-            return OComputerActResult(ok: true, effect: .unverifiable)
+            return AurotroneComputerActResult(ok: true, effect: .unverifiable)
         }
         if outcome.effect == .refused || (!background && outcome.effect == .suspectedNoop) {
             return background
                 ? self.backgroundEscalation(reason: outcome.refusalReason?.rawValue ?? "action_refused")
-                : OComputerActResult(
+                : AurotroneComputerActResult(
                     ok: false,
                     effect: .suspectedNoop,
-                    escalation: OComputerEscalation(
+                    escalation: AurotroneComputerEscalation(
                         recommended: "desktop",
                         reasonCode: "foreground_ineffective"))
         }
-        let effect: OComputerActionEffect = switch outcome.effect {
+        let effect: AurotroneComputerActionEffect = switch outcome.effect {
         case .confirmed: .confirmed
         case .suspectedNoop: .suspectedNoop
         case .partial, .unverifiable, .refused: .unverifiable
         }
         let escalation = background && outcome.effect == .suspectedNoop
-            ? OComputerEscalation(recommended: "foreground", reasonCode: "suspected_noop")
+            ? AurotroneComputerEscalation(recommended: "foreground", reasonCode: "suspected_noop")
             : nil
         var details: [String: AnyCodable] = [
             "route": AnyCodable(outcome.delivery?.mechanism.rawValue ?? "unknown"),
@@ -830,7 +830,7 @@ extension ComputerWindowActionExecutor {
         if let delivery = outcome.delivery {
             details["deliveryMode"] = AnyCodable(delivery.mode.rawValue)
         }
-        return OComputerActResult(
+        return AurotroneComputerActResult(
             ok: outcome.effect != .suspectedNoop,
             effect: effect,
             escalation: escalation,
@@ -839,14 +839,14 @@ extension ComputerWindowActionExecutor {
 
     private static func failureResult(
         _ failure: DesktopActionFailure,
-        background: Bool) -> OComputerActResult
+        background: Bool) -> AurotroneComputerActResult
     {
         let result = self.result(from: failure.outcome, background: background)
-        return OComputerActResult(
+        return AurotroneComputerActResult(
             ok: false,
             effect: result.effect ?? .unverifiable,
             escalation: background
-                ? OComputerEscalation(
+                ? AurotroneComputerEscalation(
                     recommended: "foreground",
                     reasonCode: failure.outcome.effect == .suspectedNoop
                         ? "suspected_noop"
@@ -855,11 +855,11 @@ extension ComputerWindowActionExecutor {
             details: ["message": AnyCodable(failure.message)])
     }
 
-    private static func backgroundEscalation(reason: String) -> OComputerActResult {
-        OComputerActResult(
+    private static func backgroundEscalation(reason: String) -> AurotroneComputerActResult {
+        AurotroneComputerActResult(
             ok: false,
             effect: .suspectedNoop,
-            escalation: OComputerEscalation(
+            escalation: AurotroneComputerEscalation(
                 recommended: "foreground",
                 reasonCode: reason))
     }
@@ -914,7 +914,7 @@ extension ComputerWindowActionExecutor {
     }
 
     private static func observationLimits(
-        _ params: OComputerActParams) throws -> AXTraversalBudget
+        _ params: AurotroneComputerActParams) throws -> AXTraversalBudget
     {
         let depth = params.depth ?? AXTraversalBudget.defaultMaxDepth
         let maxElements = params.maxElements ?? AXTraversalBudget.defaultMaxElementCount
@@ -940,8 +940,8 @@ extension ComputerWindowActionExecutor {
         return value
     }
 
-    private static func bounds(_ rect: CGRect) -> OComputerBounds {
-        OComputerBounds(
+    private static func bounds(_ rect: CGRect) -> AurotroneComputerBounds {
+        AurotroneComputerBounds(
             x: Double(rect.origin.x),
             y: Double(rect.origin.y),
             width: max(0, Double(rect.width)),
@@ -959,7 +959,7 @@ extension ComputerWindowActionExecutor {
 
     private static func postForegroundClick(
         at point: CGPoint,
-        action: OComputerAction,
+        action: AurotroneComputerAction,
         modifiers: String?) throws
     {
         guard CGPreflightPostEventAccess() else {

@@ -21,7 +21,7 @@ describe.each(["", "/dashboard"])("Control UI artifact names under %j", (basePat
   let server: Awaited<ReturnType<typeof startControlUiFixture>>;
 
   beforeAll(async () => {
-    const root = await fs.realpath(tempDirs.make("o-ui-artifact-paths-"));
+    const root = await fs.realpath(tempDirs.make("aurotrone-ui-artifact-paths-"));
     await fs.mkdir(path.join(root, "assets"));
     for (const [name, body] of Object.entries(files)) {
       await fs.writeFile(path.join(root, "assets", name), body);
@@ -87,7 +87,7 @@ describe.each(["", "/dashboard"])("Control UI artifact names under %j", (basePat
       expect(get.headers["content-type"]).toBe("text/html; charset=utf-8");
       expect(get.headers["content-encoding"]).toBe("gzip");
       const html = gunzipSync(get.body).toString();
-      expect(html).toContain(`data-o-control-ui-base-path="${basePath}"`);
+      expect(html).toContain(`data-aurotrone-control-ui-base-path="${basePath}"`);
       expect(html).toContain(`src="${basePath}/assets/app.js"`);
       expect(html).toContain(`<link rel="modulepreload" href="${basePath}/assets/app.js">`);
       expect(get.headers.link).toBe(

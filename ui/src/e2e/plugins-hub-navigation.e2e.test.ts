@@ -72,14 +72,14 @@ const methodResponses = {
   "skills.workshop.list": {
     agentId: "main",
     mode: "auto",
-    root: "/tmp/o-e2e/agents/main/workshop-skills",
+    root: "/tmp/aurotrone-e2e/agents/main/workshop-skills",
     skills: [],
     archived: [],
   },
   "skills.workshop.changes": { changes: [] },
   "skills.status": {
-    workspaceDir: "/tmp/o-e2e/workspace",
-    managedSkillsDir: "/tmp/o-e2e/skills",
+    workspaceDir: "/tmp/aurotrone-e2e/workspace",
+    managedSkillsDir: "/tmp/aurotrone-e2e/skills",
     skills: [],
   },
   "skills.search": {
@@ -146,17 +146,17 @@ async function expectHeaderCopy(page: Page, active: "plugins" | "skills" | "skil
     plugins: {
       title: "Plugins",
       subtitle: "Add capabilities with plugins.",
-      docs: "https://docs.o.ai/plugins/manage-plugins",
+      docs: "https://docs.aurotrone.ai/plugins/manage-plugins",
     },
     skills: {
       title: "Skills",
       subtitle: "Manage your agent skills",
-      docs: "https://docs.o.ai/tools/skills",
+      docs: "https://docs.aurotrone.ai/tools/skills",
     },
     "skill-workshop": {
       title: "Skill workshop",
       subtitle: "Drafts, recent changes, and skills your agent learned.",
-      docs: "https://docs.o.ai/tools/skill-workshop",
+      docs: "https://docs.aurotrone.ai/tools/skill-workshop",
     },
   }[active];
   const header = page.locator(".plugins-hub-header");
@@ -235,7 +235,7 @@ async function captureScreenshot(page: Page, name: string) {
 }
 
 function customizeSidebar(page: Page, mobile: boolean) {
-  const sidebar = page.locator("o-app-sidebar .sidebar-customize");
+  const sidebar = page.locator("aurotrone-app-sidebar .sidebar-customize");
   const expand = () =>
     mobile
       ? page.getByRole("button", { name: "Expand sidebar", exact: true }).click()
@@ -245,7 +245,7 @@ function customizeSidebar(page: Page, mobile: boolean) {
     row: (name: string) => sidebar.getByRole("link", { name, exact: true }),
     select: async () => {
       await expand();
-      await page.locator("o-app-sidebar [data-rail-more]").click();
+      await page.locator("aurotrone-app-sidebar [data-rail-more]").click();
       await page
         .locator(".sidebar-pages-menu")
         .getByRole("link", { name: "Customize", exact: true })
@@ -567,7 +567,7 @@ suite.define(() => {
       const search = page.getByRole("searchbox", { name: "Search plugins", exact: true });
       await search.fill("video");
       await gateway.waitForRequest("plugins.catalog.browse", {
-        match: { intent: "all", query: "video", searchSource: "o-control-ui" },
+        match: { intent: "all", query: "video", searchSource: "aurotrone-control-ui" },
       });
       await expectFilteredCards("All", ["fal", "Novita", "Studio Video", "Z.AI"]);
       await chips.getByRole("button", { name: "Media", exact: true }).click();
@@ -785,7 +785,7 @@ suite.define(() => {
       await page.goto(`${suite.server.baseUrl}chat`);
       await waitForControlUiRoute(page, { routeId: "chat" });
       const rail = page.locator(
-        'o-app-sidebar .sidebar-rail [data-sidebar-entry="route:plugins"]',
+        'aurotrone-app-sidebar .sidebar-rail [data-sidebar-entry="route:plugins"]',
       );
       const railLink = rail.getByRole("link", { name: "Customize", exact: true });
       const glyph = railLink.locator("svg");

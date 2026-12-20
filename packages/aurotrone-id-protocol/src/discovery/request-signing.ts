@@ -16,11 +16,11 @@ import {
   type IrohEndpointKey,
 } from "../keys.js";
 
-export const DISCOVERY_SIGNATURE_HEADER = "o-signature";
+export const DISCOVERY_SIGNATURE_HEADER = "aurotrone-signature";
 export const DISCOVERY_SIGNATURE_MAX_SKEW = 300;
 
-const REQUEST_DOMAIN = "o/discovery-request/v1\0";
-const PEER_KEY_PROOF_DOMAIN = "o/peer-key-proof/v1\0";
+const REQUEST_DOMAIN = "aurotrone/discovery-request/v1\0";
+const PEER_KEY_PROOF_DOMAIN = "aurotrone/peer-key-proof/v1\0";
 
 export type SignedRequestParts = { method: string; path: string; body: Uint8Array; ts: number };
 

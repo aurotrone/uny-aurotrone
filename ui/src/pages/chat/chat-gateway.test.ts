@@ -183,7 +183,7 @@ it("replaces only the stopped reply when its saved row arrives after a browser r
   const saved = {
     ...replyText(text, { id: "saved-partial", seq: 3, runId, idempotencyKey: "stopped:assistant" }),
     idempotencyKey: "stopped:assistant",
-    oAbort: { aborted: true, origin: "rpc", runId },
+    aurotroneAbort: { aborted: true, origin: "rpc", runId },
   };
   expect(restored.chatMessages).toEqual(live.chatMessages);
   const other = replyText(text, { id: "later", seq: 4, runId, idempotencyKey: "other-key" });
@@ -191,7 +191,7 @@ it("replaces only the stopped reply when its saved row arrives after a browser r
     for (const message of [saved, other]) {
       applySessionMessagePayload(
         restored,
-        { message, messageId: message["__o"]?.id, messageSeq: message["__o"]?.seq },
+        { message, messageId: message["__aurotrone"]?.id, messageSeq: message["__aurotrone"]?.seq },
         false,
         { kind: "history-delta" },
       );
@@ -211,7 +211,7 @@ it("settles a saved transformed interrupted partial once with both error emitter
       { type: "image", source: { type: "url", url: "https://example.test/proof.png" } },
     ],
     stopReason: "error",
-    __o: {
+    __aurotrone: {
       id: "saved",
       seq: 2,
       runId,
@@ -325,7 +325,7 @@ it.each([false, true])(
                   view: {
                     backend: "canvas",
                     id: "cv_routes",
-                    url: "/__o__/canvas/documents/cv_routes/index.html",
+                    url: "/__aurotrone__/canvas/documents/cv_routes/index.html",
                     title,
                   },
                   presentation: { target: "assistant_message" },
@@ -347,7 +347,7 @@ it.each([false, true])(
         { type: "text", text },
         { type: "toolCall", id: "call-1", name: "show_widget", arguments: {} },
       ],
-      __o: { id: "entry", seq: 2, runId },
+      __aurotrone: { id: "entry", seq: 2, runId },
     };
     const persist = () =>
       applySessionMessagePayload(
@@ -570,7 +570,7 @@ function textMessage(
   return {
     role,
     content: [{ type: "text" as const, text }],
-    ...(metadata ? { __o: metadata } : {}),
+    ...(metadata ? { __aurotrone: metadata } : {}),
     ...(timestamp === undefined ? {} : { timestamp }),
   };
 }
@@ -703,7 +703,7 @@ describe("handleChatGatewayEvent", () => {
         sessionKey,
         message: {
           ...replyText("complete delivery result"),
-          oDisplayContent: [{ type: "text", text: "background final" }],
+          aurotroneDisplayContent: [{ type: "text", text: "background final" }],
         },
       });
       seedChatSnapshot(states[0]!, { sessionKey });
@@ -790,7 +790,7 @@ describe("handleChatGatewayEvent", () => {
     const final = {
       text: "Delivered answer",
       timestamp: 42,
-      __o: { id: "legacy-final", seq: 2 },
+      __aurotrone: { id: "legacy-final", seq: 2 },
     };
     const user = userText("Ask", { id: "persisted-user", seq: 1 });
     const request = vi.fn().mockResolvedValue({ messages: [user] });
@@ -855,7 +855,7 @@ describe("handleChatGatewayEvent", () => {
           role: "assistant",
           content: [{ type: "text", text: "Looking into it." }],
           timestamp: 2,
-          oStreamFallback: {
+          aurotroneStreamFallback: {
             itemId: "preamble-1",
             runId: "run-1",
             replacementText: "Looking into it.",
@@ -895,7 +895,7 @@ describe("handleChatGatewayEvent", () => {
         userText("Ask", { idempotencyKey: "run-1:user" }, 1),
         {
           ...correction,
-          __o: { ...correction["__o"], kind: "pending-send", state: "sending" },
+          __aurotrone: { ...correction["__aurotrone"], kind: "pending-send", state: "sending" },
         },
       ],
     });
@@ -1274,7 +1274,7 @@ describe("authoritative terminal history identity", () => {
         "Scan this QR code with the Aurotrone iOS app:\n\n- Gateway: wss://pair.example.invalid\n- Auth: token\n- Security: single-use bootstrap token";
       const saved = replyText(text, { id: "pair-reply", seq: 2, runId: "run-1" });
       const qr = {
-        type: "o_pairing_qr",
+        type: "aurotrone_pairing_qr",
         image_url: "data:image/png;base64,c3ludGhldGljLXFy",
         alt: "Aurotrone pairing QR code",
         expiresAtMs: Date.now() + 600_000,
@@ -1369,7 +1369,7 @@ describe("loadChatHistory filtering", () => {
       { role: "assistant", text: "  NO_REPLY  " },
       replyText("Real answer"),
       { role: "assistant", text: "real reply", content: "NO_REPLY" },
-      { role: "user", content: "", __o: { media: [{ path: "/tmp/user.png" }] } },
+      { role: "user", content: "", __aurotrone: { media: [{ path: "/tmp/user.png" }] } },
       {
         role: "toolResult",
         toolCallId: "real",
@@ -1513,7 +1513,7 @@ describe("loadChatHistory retry handling", () => {
     toolName: "shell",
     content: [{ type: "text", text }],
     timestamp,
-    __o: { seq },
+    __aurotrone: { seq },
   });
 
   it.each([false, true])(

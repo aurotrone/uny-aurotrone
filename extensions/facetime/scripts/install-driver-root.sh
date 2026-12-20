@@ -8,8 +8,8 @@ factory_uuid="A11C0A17-6F8E-4D72-9AF4-0A1D10B21D6E"
 blackhole_factory_uuid="e395c745-4eea-4d94-bb92-46224221047c"
 plugin_type_uuid="443ABAB8-E7B3-491A-B985-BEB9187030DB"
 recipe="facetime-paired-v2"
-bundle_id="ai.o.BlackHoleBridge"
-installed_driver="/Library/Audio/Plug-Ins/HAL/OBridge.driver"
+bundle_id="ai.aurotrone.BlackHoleBridge"
+installed_driver="/Library/Audio/Plug-Ins/HAL/AurotroneBridge.driver"
 driver_parent="/Library/Audio/Plug-Ins/HAL"
 xcode_app="/Applications/Xcode.app"
 xcode_developer="$xcode_app/Contents/Developer"
@@ -68,8 +68,8 @@ verify_driver() {
   plist="$driver/Contents/Info.plist"
   test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" = "$bundle_id"
   test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")" = "BlackHole"
-  test "$(/usr/libexec/PlistBuddy -c 'Print :ODriverRecipe' "$plist")" = "$recipe"
-  test "$(/usr/libexec/PlistBuddy -c 'Print :OBlackHoleVersion' "$plist")" = "$version"
+  test "$(/usr/libexec/PlistBuddy -c 'Print :AurotroneDriverRecipe' "$plist")" = "$recipe"
+  test "$(/usr/libexec/PlistBuddy -c 'Print :AurotroneBlackHoleVersion' "$plist")" = "$version"
   /usr/bin/codesign --verify --strict "$driver"
   /usr/bin/codesign -dv --verbose=4 "$driver" 2>&1 | /usr/bin/grep -q '^Signature=adhoc$'
 }
@@ -81,7 +81,7 @@ build_and_install() {
     exit 1
   fi
 
-  work_dir=$(/usr/bin/mktemp -d /private/tmp/o-driver-build.XXXXXX)
+  work_dir=$(/usr/bin/mktemp -d /private/tmp/aurotrone-driver-build.XXXXXX)
   /bin/chmod 700 "$work_dir"
   archive="$work_dir/BlackHole.tar.gz"
   source_dir="$work_dir/BlackHole-$version"
@@ -121,11 +121,11 @@ build_and_install() {
     LD="$clang" \
     LDPLUSPLUS="$clangxx" \
     LIBTOOL="$libtool" \
-    'GCC_PREPROCESSOR_DEFINITIONS=$GCC_PREPROCESSOR_DEFINITIONS kNumber_Of_Channels=2 kPlugIn_BundleID=\"ai.o.BlackHoleBridge\" kDriver_Name=\"OBridge\" kHas_Driver_Name_Format=false kDevice_Name=\"O-Mic\" kDevice2_Name=\"O-Feed\" kDevice_IsHidden=false kDevice2_IsHidden=false kDevice_HasInput=true kDevice_HasOutput=false kDevice2_HasInput=false kDevice2_HasOutput=true'
+    'GCC_PREPROCESSOR_DEFINITIONS=$GCC_PREPROCESSOR_DEFINITIONS kNumber_Of_Channels=2 kPlugIn_BundleID=\"ai.aurotrone.BlackHoleBridge\" kDriver_Name=\"AurotroneBridge\" kHas_Driver_Name_Format=false kDevice_Name=\"Aurotrone-Mic\" kDevice2_Name=\"Aurotrone-Feed\" kDevice_IsHidden=false kDevice2_IsHidden=false kDevice_HasInput=true kDevice_HasOutput=false kDevice2_HasInput=false kDevice2_HasOutput=true'
 
-  /usr/libexec/PlistBuddy -c "Add :ODriverRecipe string $recipe" \
+  /usr/libexec/PlistBuddy -c "Add :AurotroneDriverRecipe string $recipe" \
     "$driver/Contents/Info.plist"
-  /usr/libexec/PlistBuddy -c "Add :OBlackHoleVersion string $version" \
+  /usr/libexec/PlistBuddy -c "Add :AurotroneBlackHoleVersion string $version" \
     "$driver/Contents/Info.plist"
   /usr/bin/codesign --force --deep --sign - "$driver"
   /usr/sbin/chown -R root:wheel "$driver"
@@ -133,7 +133,7 @@ build_and_install() {
   verify_driver "$driver"
 
   /bin/mkdir -p "$driver_parent"
-  stage="$driver_parent/.OBridge.driver.stage.$$"
+  stage="$driver_parent/.AurotroneBridge.driver.stage.$$"
   /usr/bin/ditto "$driver" "$stage"
   /usr/sbin/chown -R root:wheel "$stage"
   /bin/chmod -R go-w "$stage"

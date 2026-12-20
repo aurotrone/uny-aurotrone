@@ -1,6 +1,6 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import { appendSessionTranscriptMessageByIdentity } from "o/plugin-sdk/session-transcript-runtime";
-import * as transcriptRuntime from "o/plugin-sdk/session-transcript-runtime";
+import { appendSessionTranscriptMessageByIdentity } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import * as transcriptRuntime from "aurotrone/plugin-sdk/session-transcript-runtime";
 import { expect, it, vi } from "vitest";
 import sessionSharePlugin from "../../../../extensions/session-share/index.js";
 import type {
@@ -18,7 +18,7 @@ import { createDeferredCore } from "../../../../src/shared/deferred.js";
 import { ensureProfileForEmail } from "../../../../src/state/user-profiles.js";
 import { withNodeGateway } from "./node-gateway-fixture.js";
 
-const COMMANDS = ["o.sessions.list.v1", "o.sessions.read.v1"];
+const COMMANDS = ["aurotrone.sessions.list.v1", "aurotrone.sessions.read.v1"];
 
 it(
   "publishes source-selected sessions through a paired node and rechecks transcript disclosure",
@@ -30,7 +30,7 @@ it(
         receiver: "child",
         plugin: sessionSharePlugin,
         platform: process.platform,
-        caps: ["o-sessions"],
+        caps: ["aurotrone-sessions"],
         commands: COMMANDS,
         config: () => ({
           gateway: { nodes: { commands: { allow: COMMANDS } } },

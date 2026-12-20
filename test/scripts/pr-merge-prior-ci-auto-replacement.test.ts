@@ -128,8 +128,8 @@ const staleAdminReplacement = reuseCompletedSetup(function (ready = false) {
   configureMerge(f, {
     mode: ready ? "success" : "pending",
     gates: ready ? "pass" : "pending",
-    requiredCheckName: "o/ci-gate",
-    restContexts: ["o/ci-gate", "Security Review"],
+    requiredCheckName: "aurotrone/ci-gate",
+    restContexts: ["aurotrone/ci-gate", "Security Review"],
     restMergeRefusal: "",
     pr: { mergeStateStatus: ready ? "CLEAN" : "BLOCKED" },
   });
@@ -572,7 +572,7 @@ describePosix("prior-CI admin recovery after auto cancellation", () => {
     ["revoked admin", "active organization admin"],
     ["revoked admin after materialization", "active organization admin"],
     ["required review", "current enforced reviews must be satisfied"],
-    ["failed security", "unsuccessful o/security-sensitive-review"],
+    ["failed security", "unsuccessful aurotrone/security-sensitive-review"],
     ["new CI attempt", "newer or running CI attempt"],
     ["original CI head", "selected CI attempt must have the expected conclusion"],
     ["queue enrollment", "no existing auto/queue request"],

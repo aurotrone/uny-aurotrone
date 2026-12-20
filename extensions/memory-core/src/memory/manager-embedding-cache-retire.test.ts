@@ -1,10 +1,10 @@
 import type { SQLInputValue } from "node:sqlite";
-import { resolveEmbeddingInputFormatVersion } from "o/plugin-sdk/memory-core-host-engine-indexing";
+import { resolveEmbeddingInputFormatVersion } from "aurotrone/plugin-sdk/memory-core-host-engine-indexing";
 import {
   encodeMemoryEmbedding,
   ensureMemoryIndexSchema,
   requireNodeSqlite,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { describe, expect, it, vi } from "vitest";
 import { retirePublishedMemoryEmbeddingCacheRows } from "./manager-embedding-cache-retire.js";
 

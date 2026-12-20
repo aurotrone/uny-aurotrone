@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDoctorPluginMetadataSnapshotScope } from "../commands/doctor/shared/plugin-metadata-snapshot-scope.js";
 import { captureRuntimeConfig } from "../config/runtime-source-projection.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginCache, getPluginCache, withPluginCache } from "../plugins/plugin-cache.js";
 import { clearPluginMetadataLifecycleCaches } from "../plugins/plugin-metadata-lifecycle.js";
 import { loadPluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { withPluginRuntimeGenerationScope } from "../plugins/runtime/generation-scope.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
 type ResolveModel = typeof import("../agents/embedded-agent-runner/model.js").resolveModelAsync;
 
@@ -38,9 +38,9 @@ afterEach(() => clearPluginMetadataLifecycleCaches());
 it.each([false, true])(
   "resolves configured aliases for standalone frames (agent override: %s)",
   async (agentOverride) => {
-    await withOTestState({}, async (state) => {
+    await withAurotroneTestState({}, async (state) => {
       const models = { "google/gemini-2.5-pro": { alias: "gem" } };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: agentOverride
           ? { defaults: { model: "openai/gpt-4.1" }, entries: { worker: { model: "gem", models } } }
           : { defaults: { model: "gem", models } },
@@ -61,7 +61,7 @@ it.each([false, true])(
 );
 
 it("retains the selected alias's runtime metadata instead of normalizing it again", async () => {
-  await withOTestState({}, async (state) => {
+  await withAurotroneTestState({}, async (state) => {
     const real = await realModel();
     const provider = "doctor-selected";
     const metadataSnapshot = createPluginMetadataSnapshotFixture({
@@ -89,7 +89,7 @@ it("retains the selected alias's runtime metadata instead of normalizing it agai
           skipProviderRuntimeHooks: true,
         }),
     );
-    const cfg: OConfig = { agents: { defaults: { model: `${provider}/entry` } } };
+    const cfg: AurotroneConfig = { agents: { defaults: { model: `${provider}/entry` } } };
     const result = await withPluginRuntimeGenerationScope({ metadataSnapshot }, () =>
       prepareDoctorToolSchemaFrames(cfg, { mode: "doctor", env: state.env }),
     );
@@ -109,7 +109,7 @@ it.each([
 ])(
   "bounds provider registrations and config captures for $agents agents (reentry: $reenter)",
   async ({ agents, providers, reenter }) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
       async (state) => {
         const real = await realModel();
@@ -118,7 +118,7 @@ it.each([
           await import("../plugins/provider-hook-runtime.js");
         const event = `doctor-frame-registration:${state.root}`;
         const registrations = new Map<string, number>();
-        const onRegistration = (provider: string, config: OConfig) => {
+        const onRegistration = (provider: string, config: AurotroneConfig) => {
           registrations.set(provider, (registrations.get(provider) ?? 0) + 1);
           if (reenter) {
             resolveProviderRuntimePlugin({
@@ -144,7 +144,7 @@ it.each([
             } };`,
             ),
           );
-          await state.writeJson(`plugins/${provider}/o.plugin.json`, {
+          await state.writeJson(`plugins/${provider}/aurotrone.plugin.json`, {
             id: provider,
             providers: [provider],
             configSchema: { type: "object", additionalProperties: false },
@@ -229,7 +229,7 @@ it.each([
 );
 
 it("records deferred model preparation and continues with a healthy agent", async () => {
-  await withOTestState({}, async (state) => {
+  await withAurotroneTestState({}, async (state) => {
     resolveModelAsync.mockImplementation(async (...args: Parameters<ResolveModel>) => {
       const [, id] = args;
       const options = args[4];
@@ -253,7 +253,7 @@ it("records deferred model preparation and continues with a healthy agent", asyn
         },
       };
     });
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         defaults: { systemAgent: { agentId: "alpha" } },

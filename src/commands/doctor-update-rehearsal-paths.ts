@@ -9,7 +9,7 @@ import {
 
 export function refuseRehearsal(detail: string): never {
   throw new Error(
-    `Legacy update rehearsal was refused: ${detail}. Run npx o@latest update from a terminal for a protected update.`,
+    `Legacy update rehearsal was refused: ${detail}. Run npx aurotrone@latest update from a terminal for a protected update.`,
   );
 }
 

@@ -82,15 +82,15 @@ export function extractChatMessagePreview(toolMessage: unknown): ChatMessagePrev
 }
 
 function readChatMessagePreview(toolMessage: Record<string, unknown>) {
-  if (asRecord(toolMessage["__o"])?.catalogSource === true) {
+  if (asRecord(toolMessage["__aurotrone"])?.catalogSource === true) {
     return null;
   }
   if (!safeNormalizeMessage(toolMessage)) {
     return null;
   }
   const input =
-    toolMessage["__oToolStreamLive"] === true
-      ? asRecord(toolMessage["__oWidgetInputPreview"])
+    toolMessage["__aurotroneToolStreamLive"] === true
+      ? asRecord(toolMessage["__aurotroneWidgetInputPreview"])
       : null;
   if (typeof input?.identity === "string") {
     const preview = readCanvasContentPreview({
@@ -120,8 +120,8 @@ function readChatMessagePreview(toolMessage: Record<string, unknown>) {
         runId: card.runId,
         parentToolCallId: card.parentToolCallId,
         preview:
-          toolMessage["__oToolStreamLive"] === true &&
-          toolMessage["__oWidgetInputCompleted"] === true &&
+          toolMessage["__aurotroneToolStreamLive"] === true &&
+          toolMessage["__aurotroneWidgetInputCompleted"] === true &&
           card.preview.render === "url" &&
           card.runId &&
           card.callId
@@ -304,7 +304,7 @@ export function readPendingSendStatus(message: unknown): {
     | "submitting"
     | "sending";
 } | null {
-  const metadata = asRecord(asRecord(message)?.["__o"]);
+  const metadata = asRecord(asRecord(message)?.["__aurotrone"]);
   const state = metadata?.state;
   const id = metadata?.id ?? metadata?.idempotencyKey;
   if (

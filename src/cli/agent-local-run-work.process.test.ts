@@ -31,7 +31,7 @@ async function runLocal(params: {
   timeoutSeconds?: number;
   plain?: boolean;
 }) {
-  const root = tempDirs.make("o-local-run-work-");
+  const root = tempDirs.make("aurotrone-local-run-work-");
   const fixture = createCliProcessFixture(root, {
     TMPDIR: root,
     NO_COLOR: "1",

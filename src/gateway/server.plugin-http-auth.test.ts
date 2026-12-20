@@ -154,7 +154,7 @@ describe("gateway plugin HTTP auth boundary", () => {
         async (request) => {
           const response = await request("/secure-hook", {
             authorization: "Bearer test-token",
-            headers: trusted ? {} : { "x-o-scopes": "operator.read" },
+            headers: trusted ? {} : { "x-aurotrone-scopes": "operator.read" },
           });
           expectResponse(response, 200, "ok");
         },

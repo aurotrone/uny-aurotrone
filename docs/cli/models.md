@@ -202,7 +202,7 @@ reports that refresh is disabled.
 
 See [Hosted catalog updates](/concepts/models#hosted-catalog-updates) for the
 update lifecycle. The public change history is in
-[`o/catalog`](https://github.com/o/catalog).
+[`aurotrone/catalog`](https://github.com/aurotrone/catalog).
 
 ### Set default / image model
 

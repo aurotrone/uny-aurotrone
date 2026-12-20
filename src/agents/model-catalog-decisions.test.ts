@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import type { ProviderPluginCatalog } from "../plugins/provider-catalog.types.js";
 import { createEmptyPluginSetupRegistry } from "../plugins/setup-registry.test-support.js";
 import { connectUserModelAccount } from "../state/user-model-accounts.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import { restoreMocksAndTimers } from "../test-utils/mock-cleanup.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveUsableAgentCredentialModes } from "./agent-auth-credentials.js";
 import { noteCommittedSharedAuthStoreOwnership } from "./auth-profiles/path-resolve.js";
 import {
@@ -49,7 +49,7 @@ import * as openaiRoutes from "./openai-model-routes.js";
 import { createPreparedAccountCatalogAccess } from "./prepared-model-runtime.catalog-auth.js";
 
 const entry: ModelCatalogEntry = { provider: "openai", id: "gpt-5.4", name: "GPT" };
-const config: OConfig = {
+const config: AurotroneConfig = {
   plugins: { entries: { codex: { enabled: true } } },
   ...runtimeConfig({ "openai/gpt-5.4": "codex" }),
 };
@@ -100,7 +100,7 @@ function nativeOwner(complete: boolean, loggedIn: boolean, cfg = config) {
 
 describe("captured model decisions", () => {
   it("does not start private reads after retained authority revokes during reader preparation", async () => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const owner = ensureProfileForEmail("catalog-authority@example.test");
       const { authProfileId } = connectUserModelAccount({
         ownerProfileId: owner.id,
@@ -179,7 +179,7 @@ describe("captured model decisions", () => {
     });
     const pluginRegistry = catalogRegistry(catalog);
     const sharedSnapshot = catalogSnapshot([entry]);
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...config,
       agents: {
         defaults: {
@@ -285,7 +285,7 @@ describe("captured model decisions", () => {
       ...dualRoutes,
       defaultRuntimeId: api ? "aurotrone" : "codex",
     }));
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       plugins: config.plugins,
       ...runtimeConfig({ "openai/gpt-5.4": "auto" }),
     };
@@ -306,7 +306,7 @@ describe("captured model decisions", () => {
   });
 
   it("keeps ordinary host authentication distinct from native login", async () => {
-    const cfg: OConfig = providerConfig("openai", {
+    const cfg: AurotroneConfig = providerConfig("openai", {
       api: "openai-responses",
       baseUrl: "https://api.openai.com/v1",
       apiKey: "synthetic-host-key",
@@ -587,7 +587,7 @@ describe("catalog decisions with prepared CLI auth directories", () => {
     );
   }
 
-  function decisionOwner(cfg: OConfig, agentId: string, workspaceDir: string) {
+  function decisionOwner(cfg: AurotroneConfig, agentId: string, workspaceDir: string) {
     return decisions({
       cfg,
       agentId,
@@ -604,10 +604,10 @@ describe("catalog decisions with prepared CLI auth directories", () => {
   }
 
   it("reads replaced stored CLI choices for new rows in one decisions instance", async () => {
-    await withOTestState({ layout: "state-only" }, async (state) => {
+    await withAurotroneTestState({ layout: "state-only" }, async (state) => {
       noteCommittedSharedAuthStoreOwnership({ location: "legacy-main" });
       const agentDir = state.path("custom-worker");
-      const cfg: OConfig = { agents: { entries: { worker: { agentDir } } } };
+      const cfg: AurotroneConfig = { agents: { entries: { worker: { agentDir } } } };
       const orderStore: AuthProfileStore = {
         ...storedChoice(true),
         profiles: {
@@ -633,10 +633,10 @@ describe("catalog decisions with prepared CLI auth directories", () => {
   });
 
   it("follows shared ownership relocation after preparing a legacy inherited directory", async () => {
-    await withOTestState({ layout: "state-only" }, async (state) => {
+    await withAurotroneTestState({ layout: "state-only" }, async (state) => {
       noteCommittedSharedAuthStoreOwnership({ location: "legacy-main" });
       const legacyDir = state.path("custom-inherited");
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           defaults: { authInheritance: { agentId: "legacy" } },
           entries: { legacy: { agentDir: legacyDir }, worker: {} },
@@ -656,12 +656,12 @@ describe("catalog decisions with prepared CLI auth directories", () => {
   });
 
   it("keeps custom agent paths separate and prepares a changed path for a new decisions instance", async () => {
-    await withOTestState({ layout: "state-only" }, async (state) => {
+    await withAurotroneTestState({ layout: "state-only" }, async (state) => {
       noteCommittedSharedAuthStoreOwnership({ location: "legacy-main" });
       const firstDir = state.path("custom-first");
       const secondDir = state.path("custom-second");
       const replacementDir = state.path("custom-replacement");
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           entries: {
             first: { agentDir: firstDir },
@@ -693,7 +693,7 @@ describe("catalog decisions with prepared CLI auth directories", () => {
   });
 
   it("keeps CLI menu restricted to listed and explicitly configured models", async () => {
-    await withOTestState({ layout: "state-only" }, async (state) => {
+    await withAurotroneTestState({ layout: "state-only" }, async (state) => {
       cliBackendsTesting.setDepsForTest({
         resolvePluginSetupCliBackend: () => undefined,
         resolveRuntimeCliBackends: () => [

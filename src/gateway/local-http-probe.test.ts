@@ -27,7 +27,7 @@ const pin = (cert: string) =>
 const liveBody = '{"ok":true,"status":"live"}';
 const respondLive: http.RequestListener = (_request, response) => response.end(liveBody);
 const servers: http.Server[] = [];
-const dirs = createSuiteTempRootTracker({ prefix: "o-local-http-probe-" });
+const dirs = createSuiteTempRootTracker({ prefix: "aurotrone-local-http-probe-" });
 afterEach(async () => {
   await Promise.all(servers.splice(0).map(closeHttpServer));
   await dirs.cleanup();
@@ -267,7 +267,7 @@ test("cancels pending readiness requests when the repair budget expires", async 
 test.each(["http", "websocket"] as const)(
   "local TLS probe preserves %s cancellation when the certificate is unavailable",
   (transport) =>
-    withTestDir({ prefix: "o-probe-cancel-" }, async (directory) => {
+    withTestDir({ prefix: "aurotrone-probe-cancel-" }, async (directory) => {
       const probe = createConfiguredGatewayLocalProbe(
         configFor(path.join(directory, "missing.pem")),
       );

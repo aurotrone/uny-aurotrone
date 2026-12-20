@@ -2,10 +2,10 @@ import type {
   Channel,
   IrohEndpointKey,
   MemberRole,
-} from "../../../packages/o-id-protocol/src/index.js";
-import type { OIdAuthority } from "./authority.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
+import type { AurotroneIdAuthority } from "./authority.js";
 
-export type OIdConnectionIdentity =
+export type AurotroneIdConnectionIdentity =
   | { kind: "local"; accountEmail: string | null; accountName: string | null }
   | { kind: "none" }
   | {
@@ -24,9 +24,9 @@ export type OIdConnectionIdentity =
       invitedBy: { name: string | null; email: string | null } | null;
     };
 
-export function createOIdConnectionAccess(params: {
+export function createAurotroneIdConnectionAccess(params: {
   enabled: () => boolean;
-  getAuthority: () => Promise<OIdAuthority>;
+  getAuthority: () => Promise<AurotroneIdAuthority>;
 }) {
   const prepareOwnerClientCheck = async (
     channel: Exclude<Channel, "mailbox"> | undefined,
@@ -49,7 +49,7 @@ export function createOIdConnectionAccess(params: {
     async ownerDeviceCount(): Promise<number> {
       const owner = await params.getAuthority();
       const { isOwnerDeviceActive } =
-        await import("../../../packages/o-id-protocol/src/index.js");
+        await import("../../../packages/aurotrone-id-protocol/src/index.js");
       const trust = owner.current()?.client_trust;
       if (trust) {
         return trust.subjects.find((s) => s.registration.role === "owner")?.devices.length ?? 0;
@@ -71,7 +71,7 @@ export function createOIdConnectionAccess(params: {
     async connectionIdentity(
       channel: "local_operator" | "tunnel" | undefined,
       peerKey: string | undefined,
-    ): Promise<OIdConnectionIdentity> {
+    ): Promise<AurotroneIdConnectionIdentity> {
       if (!params.enabled()) {
         return channel === "local_operator"
           ? { kind: "local", accountEmail: null, accountName: null }

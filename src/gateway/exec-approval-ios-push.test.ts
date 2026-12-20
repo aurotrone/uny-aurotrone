@@ -5,7 +5,7 @@ import {
   getRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginApprovalRequest } from "../infra/plugin-approvals.js";
 import type { UserProfileIdentity } from "../state/user-profiles.types.js";
 import {
@@ -13,11 +13,11 @@ import {
   createPluginApprovalIosPushDelivery,
 } from "./exec-approval-ios-push.js";
 import type { ExecApprovalRecord } from "./exec-approval-manager.js";
-import { setDeviceTokenBindingOwner } from "./o-id/device-token-binding.js";
+import { setDeviceTokenBindingOwner } from "./aurotrone-id/device-token-binding.js";
 import {
-  setOIdMemberAccountLookup,
-  setOIdTunnelPrincipalLookup,
-} from "./o-id/tunnel-principal.js";
+  setAurotroneIdMemberAccountLookup,
+  setAurotroneIdTunnelPrincipalLookup,
+} from "./aurotrone-id/tunnel-principal.js";
 import type { OperatorScope } from "./operator-scopes.js";
 import type { PreparedSessionMutationFacts } from "./session-sharing-target.types.js";
 
@@ -36,7 +36,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 const registrationDefaults = {
-  topic: "ai.o.ios.test",
+  topic: "ai.aurotrone.ios.test",
   environment: "sandbox",
   updatedAtMs: 1,
 };
@@ -120,20 +120,20 @@ function mockIdMemberIosDevice() {
     forget: async () => {},
     reportMismatch: () => {},
   });
-  setOIdTunnelPrincipalLookup(() => ({
+  setAurotroneIdTunnelPrincipalLookup(() => ({
     kind: "member",
     peerKey,
     accountId: "member-account",
     role: "member",
   }));
-  setOIdMemberAccountLookup((accountId) => accountId === "member-account");
+  setAurotroneIdMemberAccountLookup((accountId) => accountId === "member-account");
   mocks.linkedProfiles.mockResolvedValue({
     "member-account": { id: "member-profile", displayName: null, email: null },
   });
   const profile: UserProfileIdentity = {
     profileId: "member-profile",
     role: "member",
-    oIdAccountIds: ["member-account"],
+    aurotroneIdAccountIds: ["member-account"],
     aliases: new Set(["member-profile", "member-profile-alias"]),
   };
   mocks.profiles.mockResolvedValue({
@@ -164,9 +164,9 @@ vi.mock("../state/user-profile-list.js", async (importOriginal) => ({
   prepareUserProfileCatalog: mocks.profiles,
 }));
 
-vi.mock("../state/user-profile-o-id.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../state/user-profile-o-id.js")>()),
-  readOIdUserProfiles: mocks.linkedProfiles,
+vi.mock("../state/user-profile-aurotrone-id.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/user-profile-aurotrone-id.js")>()),
+  readAurotroneIdUserProfiles: mocks.linkedProfiles,
 }));
 
 // mock-isolation: Supply committed profile/session facts without opening stores; retain real policy.
@@ -326,15 +326,15 @@ describe("createExecApprovalIosPushDelivery", () => {
 
   afterEach(() => {
     setDeviceTokenBindingOwner(undefined);
-    setOIdTunnelPrincipalLookup(undefined);
-    setOIdMemberAccountLookup(undefined);
+    setAurotroneIdTunnelPrincipalLookup(undefined);
+    setAurotroneIdMemberAccountLookup(undefined);
     clearRuntimeConfigSnapshot();
   });
 
   it("caps an ID device's fresh approval pushes without reducing independent local grants", async () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
-        oId: { enabled: true },
+        aurotroneId: { enabled: true },
         roles: {
           definitions: {
             member: { scopes: ["operator.admin"], sessions: { others: "write" }, agents: "*" },
@@ -372,9 +372,9 @@ describe("createExecApprovalIosPushDelivery", () => {
   });
 
   it("rechecks ID policy after APNs preparation while preserving local delivery and cleanup", async () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
-        oId: { enabled: true },
+        aurotroneId: { enabled: true },
         roles: {
           definitions: {
             member: { scopes: approvalScopes, sessions: { others: "write" }, agents: "*" },
@@ -477,7 +477,7 @@ describe("createExecApprovalIosPushDelivery", () => {
     async ({ creatorId, withSession, visible, others, member, raiserId }) => {
       setRuntimeConfigSnapshot({
         gateway: {
-          oId: { enabled: true },
+          aurotroneId: { enabled: true },
           roles: {
             definitions: {
               member: { scopes: approvalScopes, sessions: { others }, agents: "*" },

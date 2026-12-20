@@ -21,7 +21,7 @@ describe.skipIf(process.platform === "win32")("systemd publication directory cre
 
   beforeEach(async () => {
     vi.mocked(execFileUtf8).mockReset().mockImplementation(systemdManagerVersionProbe);
-    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "o-unit-mode-")));
+    root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-unit-mode-")));
   });
 
   afterEach(async () => {
@@ -37,7 +37,7 @@ describe.skipIf(process.platform === "win32")("systemd publication directory cre
         XDG_RUNTIME_DIR: path.join(root, "runtime"),
         DBUS_SESSION_BUS_ADDRESS: `unix:path=${root}/bus`,
         AUROTRONE_STATE_DIR: path.join(root, "state"),
-        AUROTRONE_SYSTEMD_UNIT: "o-mode-proof",
+        AUROTRONE_SYSTEMD_UNIT: "aurotrone-mode-proof",
       };
       const directory = path.join(env.HOME, ".config/systemd/user");
       const unit = path.join(directory, `${env.AUROTRONE_SYSTEMD_UNIT}.service`);

@@ -3,8 +3,8 @@ import path from "node:path";
 import { expect, it } from "vitest";
 import { importSqliteSessionRows } from "../config/sessions/session-accessor.sqlite-import.test-support.js";
 import { loadTranscriptEventsSync } from "../config/sessions/session-accessor.sqlite-read.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createTranscriptEventReader } from "./session-sqlite-migration-readers.js";
 import { verifyTranscriptEvents } from "./session-sqlite-transcript-verification.js";
 
@@ -16,7 +16,7 @@ const legacyMessage = {
   MediaPaths: ["/tmp/photo.png", "/tmp/document.pdf"],
   MediaType: "image/png",
   MediaTypes: ["image/png", "application/pdf"],
-  __o: { retained: "message metadata" },
+  __aurotrone: { retained: "message metadata" },
 };
 const providerMessage = (provider: string) => ({
   role: "assistant",
@@ -36,7 +36,7 @@ it.each(["legacy media", "inbound headings", "openai", "openai-codex"] as const)
   async (kind) => {
     const media = kind === "legacy media";
     const headings = kind === "inbound headings";
-    await withOTestState(
+    await withAurotroneTestState(
       { label: media ? "verify-legacy-media" : "verify-provider-retry" },
       async (state) => {
         const sessionId = media ? "legacy-media" : "provider-retry";
@@ -67,7 +67,7 @@ it.each(["legacy media", "inbound headings", "openai", "openai-codex"] as const)
           entry: { sessionId, updatedAt: 1 },
           readTranscriptEvents: createTranscriptEventReader(filename, sessionId),
         });
-        const { db } = openOAgentDatabase({ agentId: "main", env: state.env });
+        const { db } = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
         const source = { path: filename, sessionId, originalPath: filename };
         const verify = (mode: Parameters<typeof verifyTranscriptEvents>[2]) =>
           verifyTranscriptEvents(db, source, mode);
@@ -92,7 +92,7 @@ it.each(["legacy media", "inbound headings", "openai", "openai-codex"] as const)
                   MediaPath: "/tmp/other.png",
                   MediaPaths: ["/tmp/other.png", "/tmp/document.pdf"],
                 },
-                { __o: { retained: "changed metadata" } },
+                { __aurotrone: { retained: "changed metadata" } },
               ];
           for (const changed of changes) {
             await write({ ...(media ? legacyMessage : headingMessage(false)), ...changed });

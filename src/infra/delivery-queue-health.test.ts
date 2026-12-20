@@ -8,9 +8,9 @@ import {
 } from "../../test/helpers/sqlite-parent-observer.js";
 import { writeConfigMachineStateAsync } from "../state/config-machine-state-async.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { pruneDeliveryQueueTombstones } from "./delivery-queue-sqlite-bound.js";
 import {
   captureDeliveryQueueStateContext,
@@ -30,23 +30,23 @@ import {
 } from "./delivery-queue-sqlite.test-support.js";
 import { executeDeliveryQueueOperation } from "./delivery-queue-worker-store.js";
 import { runSqliteImmediateTransactionSync } from "./sqlite-transaction.js";
-import { resolvePreferredOTmpDir } from "./tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
 
 describe("delivery queue health publication", () => {
   let stateDir: string;
   let tmpDir: string;
   const QUEUE = "test-q";
   const openTestDatabase = () =>
-    openOStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
+    openAurotroneStateDatabase({ env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } });
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(resolvePreferredOTmpDir(), "o-dq-health-"));
+    tmpDir = fs.mkdtempSync(path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-dq-health-"));
     stateDir = path.join(tmpDir, "state");
     fs.mkdirSync(stateDir, { recursive: true });
   });
 
   afterEach(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
@@ -162,7 +162,7 @@ describe("delivery queue health publication", () => {
       }),
     ).toThrow("rollback health");
     expect(await countFailedDeliveryQueueEntries(stateDir)).toEqual(expected);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     fs.rmSync(stateDir, { recursive: true });
     fs.mkdirSync(stateDir);
     expect(await countFailedDeliveryQueueEntries(stateDir)).toEqual([]);

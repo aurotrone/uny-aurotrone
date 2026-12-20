@@ -22,12 +22,12 @@ import { createWorkerSessionPlacementStore } from "../gateway/worker-environment
 import { prepareCorePluginStateReplacement } from "../plugin-state/plugin-state-store.js";
 import { AsyncWorkScope } from "../shared/async-work-scope.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { collectNestedErrorCandidates } from "./error-graph-internal.js";
 import {
   refreshCostUsageCacheForAgent,
@@ -217,7 +217,7 @@ function waitForHost(gate: Promise<void>, operation: Promise<unknown>, message: 
 }
 
 it("bounds prune writer batches and recovers partial cleanup after restart without changing live totals", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const agentId = "usage-prune-refresh";
     const sessionsDir = state.sessionsDir(agentId);
     const sessionFile = path.join(sessionsDir, "live.jsonl");
@@ -290,7 +290,7 @@ it("bounds prune writer batches and recovers partial cleanup after restart witho
     expect(readSessionCostUsageRollupRows(agentId)).toHaveLength(
       staleKeys.length + 1 - committedKeys.length,
     );
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     await closeStateDatabaseForTest();
     await refresh(agentId);
     expect(committedKeys.toSorted()).toEqual(staleKeys.toSorted());
@@ -303,13 +303,13 @@ it("bounds prune writer batches and recovers partial cleanup after restart witho
 });
 
 it("refreshes and loads usage without executing cache SQL on the caller", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const agentId = "usage-worker";
     const sessionFile = state.path("usage.jsonl");
     const otherFile = state.path("other-usage.jsonl");
     await fs.writeFile(sessionFile, usageLine(undefined, false));
     await fs.writeFile(otherFile, usageLine("other-1") + usageLine("other-2"));
-    const database = openOAgentDatabase({ agentId });
+    const database = openAurotroneAgentDatabase({ agentId });
     const hostSql = observeHostDataSql();
     try {
       expect(await refresh(agentId, [sessionFile, otherFile])).toBe("refreshed");
@@ -357,7 +357,7 @@ it("refreshes and loads usage without executing cache SQL on the caller", async 
 });
 
 it("leaves an empty usage store absent until a transcript needs a rollup", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const agentId = "usage-empty-refresh";
     const { databasePath } = prepareUsageCostWorker({ config, agentId }).location;
     await expect(fs.stat(databasePath)).rejects.toMatchObject({ code: "ENOENT" });
@@ -365,7 +365,7 @@ it("leaves an empty usage store absent until a transcript needs a rollup", async
     await expect(fs.stat(databasePath)).rejects.toMatchObject({ code: "ENOENT" });
     expect(observed.refreshWorkers.size).toBe(0);
 
-    openOAgentDatabase({ agentId });
+    openAurotroneAgentDatabase({ agentId });
     expect(await refresh(agentId)).toBe("refreshed");
 
     const sessionsDir = state.sessionsDir(agentId);
@@ -379,7 +379,7 @@ it("leaves an empty usage store absent until a transcript needs a rollup", async
 });
 
 it("refreshes file-backed usage before its database exists", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const agentId = "usage-file-only";
     const { databasePath } = prepareUsageCostWorker({ config, agentId }).location;
     const sessionsDir = state.sessionsDir(agentId);
@@ -395,7 +395,7 @@ it("refreshes file-backed usage before its database exists", async () => {
 
 it("waits for another session's refresh before filling its own detail cache", async () => {
   try {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const agentId = "usage-waiting-detail";
       const firstFile = state.path("first-detail.jsonl");
       const secondFile = state.path("second-detail.jsonl");
@@ -434,7 +434,7 @@ it("waits for another session's refresh before filling its own detail cache", as
 });
 
 it("serves fresh and partial usage while refresh waits for its host writer", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot(config);
     const agentId = "usage-read-during-refresh";
     const sessionsDir = state.sessionsDir(agentId);
@@ -446,7 +446,7 @@ it("serves fresh and partial usage while refresh waits for its host writer", asy
     expect(await refresh(agentId)).toBe("refreshed");
     await fs.appendFile(growingFile, usageLine("awaiting-write"));
     const placement = await createWorkerSessionPlacementStore({
-      database: openOStateDatabase(),
+      database: openAurotroneStateDatabase(),
     }).startDispatch({
       agentId,
       sessionId: "missing-placement-session",
@@ -524,7 +524,7 @@ it.each(["queued", "direct", "long", "details", "mixed", "busy", "timeout", "doc
   "reports the survivor as incomplete when another transcript disappears (%s)",
   async (mode) => {
     const prefix = mode === "long" ? "界".repeat(73) : undefined;
-    await withOTestState({ scenario: "minimal", prefix }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal", prefix }, async (state) => {
       setRuntimeConfigSnapshot(config);
       const agentId = "main";
       const dir = state.sessionsDir(agentId);
@@ -752,7 +752,7 @@ it.each(["queued", "direct", "long", "details", "mixed", "busy", "timeout", "doc
 it.each([false, true])(
   "refreshes surviving queued transcripts and prunes a disappeared transcript (survivor: %s)",
   async (survives) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const agentId = "usage-missing-transcript";
       const sessionFile = state.path("disappearing.jsonl");
       const sessionsDir = state.sessionsDir(agentId);
@@ -816,7 +816,7 @@ it.each([false, true])(
 );
 
 it("propagates an original host pricing error through exact report replay", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const agentId = "usage-host-pricing-failure";
     const sessionFile = state.path("unpriced.jsonl");
     const timestamp = Date.UTC(2026, 8, 18);
@@ -845,7 +845,7 @@ it.each([false, true])(
   async (failWrite) => {
     const { zstdCompressSync } = await import("node:zlib");
     try {
-      await withOTestState({ scenario: "minimal" }, async (state) => {
+      await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
         const agentId = "archive-replacement";
         const file = state.path("a.jsonl.reset.2026-09-18T01-00-00Z.zst");
         const sibling = state.path("b.jsonl");
@@ -913,7 +913,7 @@ it.each([false, true])(
 );
 
 it("rechecks a projected zero for an empty compressed archive", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const agentId = "main";
     const dir = state.sessionsDir(agentId);
     const file = path.join(dir, "a.jsonl.reset.2026-09-18T01-00-00.000Z.zst");
@@ -944,7 +944,7 @@ it("rechecks a projected zero for an empty compressed archive", async () => {
 });
 
 it("retires prior archive rollup warnings on retry and readable replacement", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const { zstdCompressSync } = await import("node:zlib");
     const agentId = "archive-retry";
     const file = state.path("a.jsonl.reset.2026-09-18T01-00-00Z.zst");
@@ -994,7 +994,7 @@ it("retires prior archive rollup warnings on retry and readable replacement", as
 });
 
 it("records failed rollups and clears health after retry", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const agentId = "usage-failure-health";
     const sessionFiles = ["a", "b"].map((id) => state.path(`${id}.jsonl`));
     const refreshFailed = () => refresh(agentId, sessionFiles);
@@ -1046,7 +1046,7 @@ it("records failed rollups and clears health after retry", async () => {
 });
 
 it("retains a late host write failure after cancellation and releases the lock only after settlement", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const agentId = "usage-canceled-write";
     const sessionFile = state.path("canceled-write.jsonl");
     await fs.writeFile(sessionFile, usageLine("before-cancellation"));
@@ -1113,7 +1113,7 @@ it("retains a late host write failure after cancellation and releases the lock o
 }, 40_000);
 
 it("settles canceled refresh cleanup without waiting for its admitted successor", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const agentA = "usage-canceled-owner";
     const agentB = "usage-held-successor";
     const fileA = state.path("canceled-owner.jsonl");
@@ -1122,7 +1122,7 @@ it("settles canceled refresh cleanup without waiting for its admitted successor"
       { agentId: agentA, sessionFile: fileA },
       { agentId: agentB, sessionFile: fileB },
     ]) {
-      openOAgentDatabase({ agentId, env: state.env });
+      openAurotroneAgentDatabase({ agentId, env: state.env });
       await fs.writeFile(sessionFile, usageLine("first") + usageLine("second"));
     }
     const workA = new AsyncWorkScope();

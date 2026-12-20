@@ -41,9 +41,9 @@ import {
   readAdmittedRunOperatorAuthority,
   retainAdmittedRunBeforeToolCallRecovery,
 } from "../admitted-run-context.js";
-import { createOCodingToolsInternalAsync } from "../agent-tools.async.js";
+import { createAurotroneCodingToolsInternalAsync } from "../agent-tools.async.js";
 import { runBeforeToolCallHook } from "../agent-tools.before-tool-call.js";
-import { createOCodingToolsInternal } from "../agent-tools.js";
+import { createAurotroneCodingToolsInternal } from "../agent-tools.js";
 import { log } from "../embedded-agent-runner/logger.js";
 import { applyEmbeddedToolGrant } from "../embedded-agent-runner/run/attempt-tool-grant.js";
 import { runBestEffortCallback } from "../embedded-agent-subscribe.callback.js";
@@ -651,7 +651,7 @@ export function createAgentHarnessHostCapabilities(params: AgentHarnessHostCapab
       );
       return bindCreatedTools(
         withToolConstructionScope(() =>
-          createOCodingToolsInternal(inputs.options, inputs.skillReadResources),
+          createAurotroneCodingToolsInternal(inputs.options, inputs.skillReadResources),
         ),
         bindingOptions,
         inputs.options.exactToolGrant,
@@ -671,7 +671,7 @@ export function createAgentHarnessHostCapabilities(params: AgentHarnessHostCapab
         readDelegationConfig,
       );
       const sourceTools = await withToolConstructionScope(() =>
-        createOCodingToolsInternalAsync(
+        createAurotroneCodingToolsInternalAsync(
           inputs.options,
           inputs.skillReadResources,
           undefined,

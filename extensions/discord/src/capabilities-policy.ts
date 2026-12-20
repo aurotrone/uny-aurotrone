@@ -1,9 +1,9 @@
-import type { ChannelStatusAdapter } from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { ChannelStatusAdapter } from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   resolveDefaultGroupPolicy,
   resolveOpenProviderRuntimeGroupPolicy,
-} from "o/plugin-sdk/runtime-group-policy";
+} from "aurotrone/plugin-sdk/runtime-group-policy";
 import { resolveDiscordAccountConfig, type ResolvedDiscordAccount } from "./accounts.js";
 import { isDiscordThreadChannelType } from "./channel-type.js";
 import {
@@ -25,7 +25,7 @@ type PolicyDiagnostics = NonNullable<
 
 /** Config-only explanation; not a sender decision or a Gateway connection check. */
 export function buildDiscordMessagePolicyDiagnostics(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   account: ResolvedDiscordAccount;
   target: DiscordPermissionsSummary;
 }): PolicyDiagnostics {

@@ -3,9 +3,9 @@ import {
   claimPendingAgentQuestionAnswer,
   embeddedAgentLog,
   setActiveEmbeddedRun,
-} from "o/plugin-sdk/agent-harness-runtime";
-import type { queueAgentHarnessMessage } from "o/plugin-sdk/agent-harness-runtime";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { queueAgentHarnessMessage } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import type { AttemptTranscriptJournal } from "./attempt-transcript-journal.js";
 import type { AttemptParamsLike } from "./attempt-types.js";
 import type { attachEventBridge, SessionLike } from "./event-bridge.js";

@@ -4,7 +4,7 @@ import {
   buildSessionCreationStamp,
   inheritSessionCreationPolicy,
 } from "../config/sessions/session-entry-provenance.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayClient } from "./server-methods/types.js";
 import { createSessionListEntryFilter } from "./session-sharing.js";
 
@@ -139,7 +139,7 @@ it.each([false, true, "keys"] as const)(
     };
     const result = await listSessionFixture({
       cfg: { agents: { entries: { main: {} } } },
-      storePath: "/tmp/o-session-activity-subagents",
+      storePath: "/tmp/aurotrone-session-activity-subagents",
       store,
       opts: {
         ...(filter === "keys" ? { excludeSubagentKeys: true } : { excludeSubagents }),
@@ -209,8 +209,8 @@ it("lets configured agents win id-only owner facet collisions", async () => {
     const result = await listSessionFixture({
       cfg: {
         agents: { entries: { "shared-id": { identity: { name: "Shared agent" } } } },
-      } as OConfig,
-      storePath: "/tmp/o-session-owner-order",
+      } as AurotroneConfig,
+      storePath: "/tmp/aurotrone-session-owner-order",
       store,
       opts: { archived: "all" },
     });
@@ -240,7 +240,7 @@ it("projects only durable profiles and configured agents as effective owners", a
     ]),
   );
   const result = await listSessionFixture(
-    queryFor("/tmp/o-session-owner-candidates", store, researchConfig),
+    queryFor("/tmp/aurotrone-session-owner-candidates", store, researchConfig),
   );
 
   expect(result.owners).toEqual([
@@ -275,7 +275,7 @@ it("filters immutable creator and effective owner separately while preserving pr
       owner: { actor: { type: "human", id: "profile-ada" } },
     }),
   } satisfies Record<string, SessionEntry>;
-  const query = queryFor("/tmp/o-session-owners", store);
+  const query = queryFor("/tmp/aurotrone-session-owners", store);
   const result = await listSessionFixture(query);
   const ada = { id: "profile-ada", label: "Ada" };
   const assigned = { createdActor: ada, owner: { actor: { id: "profile-bob", label: "Bob" } } };
@@ -397,7 +397,7 @@ it("deduplicates participants in order, excludes the owner, and filters sessions
     }),
     "agent:main:unrelated": ownedSession("session-unrelated", 1, "profile-bob"),
   };
-  const query = queryFor("/tmp/o-session-participants", store, {
+  const query = queryFor("/tmp/aurotrone-session-participants", store, {
     agents: { entries: { research: researchConfig.agents.entries.research } },
   });
   const result = await listSessionFixture({
@@ -471,7 +471,7 @@ it("associates a required spawn creator without inventing profile contributions 
     createdActor: { type: "human", source: "unknown", id: "current" },
   });
   const query = {
-    ...queryFor("/tmp/o-session-profile-alias", store, {
+    ...queryFor("/tmp/aurotrone-session-profile-alias", store, {
       agents: { entries: { main: {}, research: {} } },
     }),
     opts: { archived: "all" as const, includePeople: true },
@@ -538,7 +538,7 @@ it("keeps the canonical selected person visible beyond the people facet limit", 
     owner: { actor: { type: "human", id: "former" } },
   });
   const query = {
-    ...queryFor("/tmp/o-session-selected-person", store),
+    ...queryFor("/tmp/aurotrone-session-selected-person", store),
     opts: { archived: "all" as const, includePeople: true, involvingProfileId: "former", limit: 1 },
   };
   const result = await listSessionFixture(query);
@@ -553,7 +553,7 @@ it("keeps the canonical selected person visible beyond the people facet limit", 
 it("reports the authoritative admission bound even when the visible participant list is smaller", async () => {
   const result = await listSessionFixture({
     cfg: {},
-    storePath: "/tmp/o-session-bound",
+    storePath: "/tmp/aurotrone-session-bound",
     store: {
       "agent:main:capped": {
         sessionId: "capped",

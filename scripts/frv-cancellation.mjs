@@ -80,7 +80,7 @@ function completedJob(jobs, name, attempt) {
 }
 
 export async function cancelReleaseTree(runId, client, options = {}) {
-  const repository = client.repository ?? "o/o";
+  const repository = client.repository ?? "aurotrone/aurotrone";
   const evidenceClient = client.getReleaseEvidenceClient();
   const retained = await evidenceClient.loadExecutionPlanEvidence(runId);
   const plan = validateReleaseExecutionPlanArtifact(retained.plan, {
@@ -283,7 +283,7 @@ export async function cancelReleaseTree(runId, client, options = {}) {
               run.event !== "workflow_dispatch" ||
               run.actor?.login !== "github-actions[bot]" ||
               String(run.path).split("@", 1)[0] !==
-                ".github/workflows/o-release-telegram-qa.yml" ||
+                ".github/workflows/aurotrone-release-telegram-qa.yml" ||
               run.head_sha !== owner.run.head_sha ||
               run.head_branch !== owner.run.head_branch ||
               title?.[1] !== owner.runId ||

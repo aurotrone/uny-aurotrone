@@ -1,5 +1,5 @@
-import { projectAgentToolActivity } from "o/plugin-sdk/agent-harness-runtime";
-import type { GetReplyOptions } from "o/plugin-sdk/reply-runtime";
+import { projectAgentToolActivity } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { GetReplyOptions } from "aurotrone/plugin-sdk/reply-runtime";
 import { expect, vi } from "vitest";
 import { requireRecord } from "./dispatch.preview.test-support.js";
 
@@ -220,7 +220,7 @@ export function section(text: string, plain = false) {
 export function workSession(id: number, label?: string) {
   return {
     sessionKey: `agent:agent-1:dashboard:work-${id}`,
-    url: `https://team.o.ai/o/chat/agent-1/work-${id}`,
+    url: `https://team.aurotrone.ai/aurotrone/chat/agent-1/work-${id}`,
     ...(label ? { label } : {}),
   };
 }

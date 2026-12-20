@@ -7,7 +7,7 @@ export function hasPersistedMedia(message: unknown): boolean {
   if (!message || typeof message !== "object" || Array.isArray(message)) {
     return false;
   }
-  const media = asOptionalRecord(asOptionalRecord(message)?.["__o"])?.media;
+  const media = asOptionalRecord(asOptionalRecord(message)?.["__aurotrone"])?.media;
   return (
     Array.isArray(media) &&
     media.some((entry) => {

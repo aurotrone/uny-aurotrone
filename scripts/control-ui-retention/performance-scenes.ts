@@ -48,7 +48,7 @@ function prefetchFixture(build: BuildIdentity): ControlUiMockGatewayScenario {
             role: "assistant",
             content: `Prefetch retention session ${index}`,
             timestamp: 1_800_000_000_000 + index,
-            __o: { id: `prefetch-retention-${index}`, seq: 1 },
+            __aurotrone: { id: `prefetch-retention-${index}`, seq: 1 },
           },
         ],
         sessionId: session.sessionId,
@@ -78,7 +78,7 @@ async function selectSidebarView(page: Page, view: "pages" | "sessions") {
 async function hoverPrefetch(page: Page, gateway: MockGatewayControls, sample: Sample) {
   await openInteractionChat(page);
   await page.getByText("Prefetch retention session 0", { exact: true }).waitFor();
-  const sidebar = page.locator("o-app-sidebar");
+  const sidebar = page.locator("aurotrone-app-sidebar");
   const scroller = sidebar.locator(".sidebar-shell__body");
   const route = page.url();
   await sample(0);

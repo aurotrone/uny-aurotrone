@@ -3,7 +3,7 @@ import { MemoryDB, type MemoryEntry } from "./lancedb-store.js";
 import { installTmpDirHarness } from "./test-helpers.js";
 
 describe("MemoryDB observes externally committed rows", () => {
-  const { getDbPath } = installTmpDirHarness({ prefix: "o-memory-staleness-" });
+  const { getDbPath } = installTmpDirHarness({ prefix: "aurotrone-memory-staleness-" });
 
   let reader: MemoryDB;
   let writer: MemoryDB;

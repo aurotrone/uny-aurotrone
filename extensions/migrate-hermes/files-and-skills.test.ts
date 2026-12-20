@@ -2,11 +2,11 @@ import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { MIGRATION_REASON_TARGET_EXISTS } from "o/plugin-sdk/migration";
+import { MIGRATION_REASON_TARGET_EXISTS } from "aurotrone/plugin-sdk/migration";
 import {
-  closeOAgentDatabasesAsync,
-  closeOStateDatabaseAsync,
-} from "o/plugin-sdk/sqlite-runtime-testing";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneStateDatabaseAsync,
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readText, readUtf8Text } from "./helpers.js";
 import { discoverHermesSource } from "./source.js";
@@ -17,8 +17,8 @@ import { writeFile } from "./test/provider-helpers.js";
 const fixture = useHermesFixture(async (root) => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
-  await closeOAgentDatabasesAsync(root);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync(root);
+  await closeAurotroneStateDatabaseAsync();
 });
 let h: ReturnType<typeof hermesCase>;
 beforeEach(() => {

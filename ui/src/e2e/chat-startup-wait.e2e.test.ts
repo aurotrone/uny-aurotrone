@@ -71,7 +71,7 @@ suite.define(() => {
             role: "user",
             content: message,
             timestamp: 1,
-            __o: { id: "pending:first-input" },
+            __aurotrone: { id: "pending:first-input" },
           },
         };
         const gateway = await installMockGateway(page, {

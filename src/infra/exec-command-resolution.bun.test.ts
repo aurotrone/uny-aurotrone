@@ -16,7 +16,7 @@ it
       [
         "--no-install",
         ...(addons ? [] : ["--no-addons"]),
-        "--conditions=o-custom",
+        "--conditions=aurotrone-custom",
         fileURLToPath(new URL("./exec-command-resolution.bun.test-support.ts", import.meta.url)),
         home,
         String(addons),

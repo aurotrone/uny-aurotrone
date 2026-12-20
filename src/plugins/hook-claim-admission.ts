@@ -1,4 +1,4 @@
-const CLAIM_ADMISSION = Symbol.for("o.claimingHookAdmission");
+const CLAIM_ADMISSION = Symbol.for("aurotrone.claimingHookAdmission");
 
 export type ClaimingHookAdmission = Readonly<{
   [CLAIM_ADMISSION]?: Readonly<{

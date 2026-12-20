@@ -68,9 +68,9 @@ type ReleasePlanProducerRequest =
     }
   | { operation: "verify-lock"; lockJson: string; params: ReleasePlanSource };
 
-const REPOSITORY = "o/o";
+const REPOSITORY = "aurotrone/aurotrone";
 const VALIDATION_WORKFLOW_PATH = ".github/workflows/full-release-validation.yml";
-const PUBLICATION_WORKFLOW_PATH = ".github/workflows/o-release-publish.yml";
+const PUBLICATION_WORKFLOW_PATH = ".github/workflows/aurotrone-release-publish.yml";
 const NPM_CORE_PACKAGE_POLICY_PATH = "scripts/lib/npm-core-release-packages.json";
 const YAML_PACKAGE_VERSION = "2.9.1";
 const YAML_PACKAGE_INTEGRITY =
@@ -201,7 +201,7 @@ function withCandidateSnapshot<T>(
   candidateSha: string,
   callback: (snapshotRoot: string) => T,
 ): T {
-  const snapshotRoot = mkdtempSync(join(tmpdir(), "o-release-candidate-"));
+  const snapshotRoot = mkdtempSync(join(tmpdir(), "aurotrone-release-candidate-"));
   try {
     const patterns = [
       "package.json",
@@ -320,7 +320,7 @@ function collectCorePackagePolicy(document: unknown): CorePackagePolicy[] {
         !entry ||
         typeof entry !== "object" ||
         !/^packages\/[a-z0-9-]+$/u.test(entry.path) ||
-        !/^@o\/[a-z0-9-]+$/u.test(entry.name) ||
+        !/^@aurotrone\/[a-z0-9-]+$/u.test(entry.name) ||
         (entry.dependency !== undefined && entry.dependency !== entry.name),
     ) ||
     new Set(document.map((entry) => entry.path)).size !== document.length ||

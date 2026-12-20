@@ -7,7 +7,7 @@ import { materializeProviderContext } from "../agents/embedded-agent-runner/run/
 import { createSandbox } from "../agents/sandbox/fs-bridge.test-helpers.js";
 import { createRemoteShellSandboxFsBridge } from "../agents/sandbox/remote-fs-bridge.js";
 import { createLocalRemoteShellScriptRunner } from "../agents/sandbox/remote-fs-bridge.test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   attachmentParams,
   prepareAttachmentFixture,
@@ -73,7 +73,7 @@ function sshBridge(
 it.each(["local", "sandbox", "ssh"] as const)(
   "keeps native recordings in managed storage while staging ordinary WAVs (%s)",
   (target) =>
-    withSandboxMediaTempHome("o-recording-", async (home) => {
+    withSandboxMediaTempHome("aurotrone-recording-", async (home) => {
       const workspaceDir = path.join(home, "workspace");
       const root =
         target === "local" ? workspaceDir : await fs.realpath(tempDirs.make("recording-"));
@@ -170,7 +170,7 @@ it.each([
   ["rw", "scp"],
   ["rw", "upload"],
 ] as const)("keeps workspaceAccess=%s input readable from %s", (workspaceAccess, sourceKind) =>
-  withSandboxMediaTempHome("o-ssh-media-", async (home) => {
+  withSandboxMediaTempHome("aurotrone-ssh-media-", async (home) => {
     const localWorkspace = path.join(home, "gateway-workspace");
     const remoteWorkspace = await fs.realpath(tempDirs.make("ssh-media-"));
     const readRemote = (file: string) => fs.readFile(path.join(remoteWorkspace, file), "utf8");
@@ -207,7 +207,7 @@ it.each([
       ctx.MediaRemoteHost = "test@source-host";
       sessionCtx.MediaRemoteHost = ctx.MediaRemoteHost;
     }
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: { defaults: { workspace: localWorkspace, sandbox: { backend: "ssh" } } },
     };
 
@@ -240,7 +240,7 @@ it.each([
       return;
     }
     const staged = ctx.media?.[0]?.path;
-    expect(staged).toMatch(/^media\/inbound\/o-staged-[\da-f-]+\/input-.*\.txt$/u);
+    expect(staged).toMatch(/^media\/inbound\/aurotrone-staged-[\da-f-]+\/input-.*\.txt$/u);
     expect(sessionCtx.media?.[0]?.path).toBe(staged);
     expect(await bridge.readFile({ filePath: staged! })).toEqual(payload);
     expect(await readRemote(path.join(path.dirname(staged!), ".gitignore"))).toContain(
@@ -268,7 +268,7 @@ it.each([
 );
 
 it("runs an SSH sandbox turn with a note for a file already over the staging limit", () =>
-  withSandboxMediaTempHome("o-ssh-media-", async (home) => {
+  withSandboxMediaTempHome("aurotrone-ssh-media-", async (home) => {
     const localWorkspace = path.join(home, "gateway-workspace");
     const remoteWorkspace = await fs.realpath(tempDirs.make("ssh-media-"));
     await fs.mkdir(localWorkspace, { recursive: true });

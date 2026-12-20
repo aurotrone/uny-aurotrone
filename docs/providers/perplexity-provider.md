@@ -114,7 +114,7 @@ Native-only filters return a descriptive error on the chat-completions path.
 
   <Accordion title="Integration header">
     Requests to the Perplexity API (`api.perplexity.ai`) identify Aurotrone with
-    `X-Pplx-Integration: o/<version>`. Searches routed through OpenRouter
+    `X-Pplx-Integration: aurotrone/<version>`. Searches routed through OpenRouter
     send OpenRouter's app-attribution headers instead. A custom proxy `baseUrl`
     gets neither.
   </Accordion>

@@ -1,20 +1,20 @@
 import Foundation
 import GRDB
 import XCTest
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 final class ChatRewindRefreshTests: XCTestCase {
-    private let target = OChatMessage(role: "user", content: [], timestamp: nil, transcriptMessageID: "target")
+    private let target = AurotroneChatMessage(role: "user", content: [], timestamp: nil, transcriptMessageID: "target")
 
     func testRewindRevisionStaysOutOfOfflineSessionRows() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         let baseline = #"{"key":"agent:main:thread","agentId":"main","sessionId":"id","label":"Thread"}"#
-        let original = try JSONDecoder().decode(OChatSessionEntry.self, from: Data(baseline.utf8))
+        let original = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(baseline.utf8))
         var live = original
         live.lifecycleRevision = "cut"
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         await databases.store(gatewayID: "gateway").storeSessions([live], agentID: "main")
         let stored = try await databases.cacheQueue.read { db in
             try String.fetchOne(db, sql: "SELECT payload_json FROM cached_agent_sessions")
@@ -24,7 +24,7 @@ final class ChatRewindRefreshTests: XCTestCase {
             try JSONSerialization.jsonObject(with: Data(payload.utf8)) as? NSDictionary,
             try JSONSerialization.jsonObject(with: Data(baseline.utf8)) as? NSDictionary)
         try databases.close()
-        let reopened = try OClientDatabases(directoryURL: directory)
+        let reopened = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? reopened.close() }
         let rows = await reopened.store(gatewayID: "gateway").loadSessions(agentID: "main")
         XCTAssertEqual(rows, [original])
@@ -34,7 +34,7 @@ final class ChatRewindRefreshTests: XCTestCase {
     func testRewindRefreshesOnceRegardlessOfEventOrder() async throws {
         for phase in [Phase.rewind, .history, .branches, .finished, nil] {
             let transport = Transport()
-            let model = OChatViewModel(sessionKey: "main", transport: transport)
+            let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
             defer { model.detachTransport() }
             let event = try change("local")
             var echo: Task<Void, Never>?
@@ -60,7 +60,7 @@ final class ChatRewindRefreshTests: XCTestCase {
     func testIndependentRewindDuringOrAfterHistoryStillRefreshes() async throws {
         for phase in [Phase.history, .finished] {
             let transport = Transport()
-            let model = OChatViewModel(sessionKey: "main", transport: transport)
+            let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
             defer { model.detachTransport() }
             let remote = try change("other")
             var refresh: Task<Void, Never>?
@@ -85,9 +85,9 @@ final class ChatRewindRefreshTests: XCTestCase {
 
     func testSecondConfirmedRewindWhileListingBranchesStillReachesGateway() async throws {
         let transport = Transport()
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
-        let older = OChatMessage(role: "user", content: [], timestamp: nil, transcriptMessageID: "older")
+        let older = AurotroneChatMessage(role: "user", content: [], timestamp: nil, transcriptMessageID: "older")
         transport.beforeFirstBranchResponse = { [weak model, weak transport] in
             transport?.revision = "second"
             await model?.rewindToMessage(older)
@@ -102,9 +102,9 @@ final class ChatRewindRefreshTests: XCTestCase {
 
     func testLaterRewindEchoAfterEarlierBranchListSettlesDoesNotReadAgain() async throws {
         let transport = Transport()
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
-        let older = OChatMessage(role: "user", content: [], timestamp: nil, transcriptMessageID: "older")
+        let older = AurotroneChatMessage(role: "user", content: [], timestamp: nil, transcriptMessageID: "older")
         let started = AsyncStream<Void>.makeStream()
         let release = AsyncStream<Void>.makeStream()
         var second: Task<Void, Never>?
@@ -132,9 +132,9 @@ final class ChatRewindRefreshTests: XCTestCase {
 
     func testRejectedSecondRewindDoesNotRetireTheFirstRequest() async throws {
         let transport = Transport()
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
-        let older = OChatMessage(role: "user", content: [], timestamp: nil, transcriptMessageID: "older")
+        let older = AurotroneChatMessage(role: "user", content: [], timestamp: nil, transcriptMessageID: "older")
         let echo = try self.change("local")
         transport.rejectTarget = "older"
         transport.beforeRewind = { [weak model, weak transport] in
@@ -150,7 +150,7 @@ final class ChatRewindRefreshTests: XCTestCase {
 
     func testRejectedLocalRewindDoesNotInterruptEarlierRemoteRewind() async throws {
         let transport = Transport()
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
         let target = self.target
         transport.revision = "remote"
@@ -165,9 +165,9 @@ final class ChatRewindRefreshTests: XCTestCase {
 
     func testRejectedRewindCannotDiscardAnInterruptedRemoteRead() async throws {
         let transport = Transport()
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
-        let older = OChatMessage(role: "user", content: [], timestamp: nil, transcriptMessageID: "older")
+        let older = AurotroneChatMessage(role: "user", content: [], timestamp: nil, transcriptMessageID: "older")
         let remote = try self.change("remote")
         transport.rejectTarget = "older"
         transport.observe = { [weak transport, weak model] step in
@@ -186,11 +186,11 @@ final class ChatRewindRefreshTests: XCTestCase {
 
     func testForegroundReadCannotConfirmFailedRewind() async throws {
         let transport = Transport()
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
         let remote = try self.change("other")
         transport.revision = "other"
-        let older = OChatMessage(role: "user", content: [], timestamp: nil, transcriptMessageID: "older")
+        let older = AurotroneChatMessage(role: "user", content: [], timestamp: nil, transcriptMessageID: "older")
         transport.rejectTarget = "older"
         transport.beforeRewind = { [weak model] in
             model?.handleTransportEvent(remote)
@@ -207,7 +207,7 @@ final class ChatRewindRefreshTests: XCTestCase {
     func testRewindToEmptyHistoryDoesNotRepeatBranchRead() async throws {
         let transport = Transport()
         transport.emptyPath = true
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
         let event = try self.change("local")
         transport.observe = { [weak model] step in
@@ -223,14 +223,14 @@ final class ChatRewindRefreshTests: XCTestCase {
     func testEmptyPathReplacesPreviousBranchesAfterReadRecoveryAndRemoteRewind() async throws {
         for remote in [false, true] {
             let transport = Transport()
-            let model = OChatViewModel(sessionKey: "main", transport: transport)
+            let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
             defer { model.detachTransport() }
             model.sessionBranches = [.init(
                 leafEntryId: "old", headline: "Previous", messageCount: 2, updatedAt: nil, active: true)]
             transport.emptyPath = true
             let event = try self.change("local")
             if remote {
-                let unsent = OChatMessage(
+                let unsent = AurotroneChatMessage(
                     role: "user",
                     content: [.init(type: "text", text: "Unsent")],
                     timestamp: nil)
@@ -254,7 +254,7 @@ final class ChatRewindRefreshTests: XCTestCase {
 
     func testSupersededBranchListDoesNotConsumeTheRewindEcho() async throws {
         let transport = Transport()
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
         let echo = try self.change("local")
         model.sessionBranches = [.init(
@@ -271,11 +271,11 @@ final class ChatRewindRefreshTests: XCTestCase {
     func testPagingResetDuringRewindSettlesTheOutboxWithoutAnEcho() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let databases = try OClientDatabases(directoryURL: directory)
+        let databases = try AurotroneClientDatabases(directoryURL: directory)
         defer { try? databases.close() }
         let store = databases.store(gatewayID: "gateway")
         let transport = Transport()
-        let model = OChatViewModel(sessionKey: "main", transport: transport, outbox: store)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport, outbox: store)
         defer { model.detachTransport() }
         model.hasRestoredOutboxMessages = true
         model.sessionBranches = [.init(
@@ -297,7 +297,7 @@ final class ChatRewindRefreshTests: XCTestCase {
         for failure in [Phase.rewind, .history, .branches] {
             let transport = Transport()
             transport.failure = failure
-            let model = OChatViewModel(sessionKey: "main", transport: transport)
+            let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
             defer { model.detachTransport() }
             let event = try change("local")
             var refresh: Task<Void, Never>?
@@ -316,7 +316,7 @@ final class ChatRewindRefreshTests: XCTestCase {
 
     func testRewindDoesNotFollowSelectionOrSuppressUnversionedUpdates() async throws {
         let transport = Transport()
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { model.detachTransport() }
         let event = try change("local")
         transport.observe = { [weak model] step in
@@ -336,16 +336,16 @@ final class ChatRewindRefreshTests: XCTestCase {
         XCTAssertEqual(Array(transport.requests.dropFirst(before)), [.history, .branches])
     }
 
-    private func change(_ revision: String) throws -> OChatTransportEvent {
+    private func change(_ revision: String) throws -> AurotroneChatTransportEvent {
         let row = #"{"key":"main","sessionId":"id","lifecycleRevision":"\#(revision)"}"#
         let json = #"{"sessionKey":"main","reason":"rewind","session":\#(row)}"#
-        return try .sessionsChanged(JSONDecoder().decode(OChatSessionsChangedEvent.self, from: Data(json.utf8)))
+        return try .sessionsChanged(JSONDecoder().decode(AurotroneChatSessionsChangedEvent.self, from: Data(json.utf8)))
     }
 
     private enum Phase { case rewind, history, branches, finished }
 
     @MainActor
-    private final class Transport: OChatTransport {
+    private final class Transport: AurotroneChatTransport {
         var requests: [Phase] = []
         var observe: ((Phase) -> Void)?
         var revision = "local"
@@ -370,7 +370,7 @@ final class ChatRewindRefreshTests: XCTestCase {
             }
         }
 
-        func rewindSession(sessionKey _: String, entryId: String) async throws -> OChatRewindResponse {
+        func rewindSession(sessionKey _: String, entryId: String) async throws -> AurotroneChatRewindResponse {
             self.targets.append(entryId)
             if entryId == self.rejectTarget { throw URLError(.badServerResponse) }
             await self.beforeRewind?()
@@ -378,7 +378,7 @@ final class ChatRewindRefreshTests: XCTestCase {
             return .init(editorText: "returned", editorAttachments: nil)
         }
 
-        func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+        func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
             let row = #"{"key":"\#(sessionKey)","sessionId":"id","lifecycleRevision":"\#(revision)"}"#
             let message = self.emptyPath ? "" : #"{"role":"assistant","content":[{"type":"text","text":"\#(self.revision)"}]}"#
             let json = #"""
@@ -389,17 +389,17 @@ final class ChatRewindRefreshTests: XCTestCase {
                 self.beforeNextHistory = nil
                 await beforeNextHistory()
             }
-            return try JSONDecoder().decode(OChatHistoryPayload.self, from: Data(json.utf8))
+            return try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: Data(json.utf8))
         }
 
-        func requestHistory(sessionKey: String, cursor: String) async throws -> OChatHistoryPayload {
+        func requestHistory(sessionKey: String, cursor: String) async throws -> AurotroneChatHistoryPayload {
             self.pageCursors.append(cursor)
             return .init(sessionKey: sessionKey, sessionId: "id", messages: [], thinkingLevel: nil, windowReset: true)
         }
 
         func listSessionBranches(
             sessionKey _: String,
-            agentID _: String?) async throws -> OChatSessionBranchesResponse
+            agentID _: String?) async throws -> AurotroneChatSessionBranchesResponse
         {
             let leaf = self.revision
             try self.record(.branches)
@@ -411,7 +411,7 @@ final class ChatRewindRefreshTests: XCTestCase {
                 self.beforeFirstBranchResponse = nil
                 await beforeFirstBranchResponse()
             }
-            var branches = [OChatSessionBranch(
+            var branches = [AurotroneChatSessionBranch(
                 leafEntryId: leaf, headline: "Current", messageCount: 1, updatedAt: nil,
                 active: !self.emptyPath)]
             if self.includePreviousBranch {
@@ -430,7 +430,7 @@ final class ChatRewindRefreshTests: XCTestCase {
             message _: String,
             thinking _: String,
             idempotencyKey _: String,
-            attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+            attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
         {
             throw URLError(.unsupportedURL)
         }
@@ -439,7 +439,7 @@ final class ChatRewindRefreshTests: XCTestCase {
             true
         }
 
-        nonisolated func events() -> AsyncStream<OChatTransportEvent> {
+        nonisolated func events() -> AsyncStream<AurotroneChatTransportEvent> {
             .init { $0.finish() }
         }
     }

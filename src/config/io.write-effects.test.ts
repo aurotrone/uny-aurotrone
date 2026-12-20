@@ -211,7 +211,7 @@ it("does not swallow a transient assertion failure during awaited backup prepara
   const open = fsp.open;
   vi.spyOn(fsp, "open").mockImplementation(async (...args) => {
     const handle = await open(...args);
-    if (String(args[0]).includes("o-config-backup")) {
+    if (String(args[0]).includes("aurotrone-config-backup")) {
       failNext = true;
     }
     return handle;

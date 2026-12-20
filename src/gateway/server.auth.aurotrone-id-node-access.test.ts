@@ -5,10 +5,10 @@ import { writeConfigFile } from "../config/config.js";
 import { listDevicePairing } from "../infra/device-pairing.js";
 import { markGatewayIngressTransport } from "./ingress-attribution.js";
 import {
-  setOIdTunnelPrincipalLookup,
-  setOIdTunnelPrincipalResolver,
-  type OIdTunnelPrincipal,
-} from "./o-id/tunnel-principal.js";
+  setAurotroneIdTunnelPrincipalLookup,
+  setAurotroneIdTunnelPrincipalResolver,
+  type AurotroneIdTunnelPrincipal,
+} from "./aurotrone-id/tunnel-principal.js";
 import { useAuthIdentityFixture } from "./server.auth.identity-fixture.test-support.js";
 import { NODE_CLIENT, openWs } from "./server.auth.test-helpers.js";
 import {
@@ -21,7 +21,7 @@ import {
 installGatewayTestHooks({ scope: "suite" });
 const identityPath = useAuthIdentityFixture();
 const peerKey = `iroh:${"a3".repeat(32)}`;
-const principal: OIdTunnelPrincipal = {
+const principal: AurotroneIdTunnelPrincipal = {
   kind: "node",
   peerKey,
   authority: { auroId: "node-access", rootPub: `ed25519:${"a4".repeat(32)}`, listedSeq: 2 },
@@ -40,7 +40,7 @@ beforeAll(async () => {
       if (req.headers?.[header] === peerKey) {
         delete req.headers[header];
         markGatewayIngressTransport(req, {
-          kind: "o-id-tunnel",
+          kind: "aurotrone-id-tunnel",
           peerKey,
           clientIp: "fd69:726f:6800::3",
         });
@@ -51,12 +51,12 @@ beforeAll(async () => {
   testState.gatewayAuth = undefined;
   await writeConfigFile({ gateway: { auth: { mode: "token", token: "node-access-test-secret" } } });
   server = await createGatewaySuiteHarness();
-  setOIdTunnelPrincipalResolver(async (key) => (key === peerKey ? principal : undefined));
-  setOIdTunnelPrincipalLookup((key) => (key === peerKey ? principal : undefined));
+  setAurotroneIdTunnelPrincipalResolver(async (key) => (key === peerKey ? principal : undefined));
+  setAurotroneIdTunnelPrincipalLookup((key) => (key === peerKey ? principal : undefined));
 });
 afterAll(async () => {
-  setOIdTunnelPrincipalResolver(undefined);
-  setOIdTunnelPrincipalLookup(undefined);
+  setAurotroneIdTunnelPrincipalResolver(undefined);
+  setAurotroneIdTunnelPrincipalLookup(undefined);
   await server?.close();
   vi.restoreAllMocks();
 });

@@ -113,10 +113,10 @@ suite.define(() => {
       await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey), {
         waitUntil: "domcontentloaded",
       });
-      const boot = page.locator("#o-boot-composer");
+      const boot = page.locator("#aurotrone-boot-composer");
       await boot.waitFor({ state: "visible" });
       expect(await boot.evaluate((el) => el === document.activeElement)).toBe(false);
-      const routeFrame = page.locator(".lazy-view-state--route #o-boot-composer");
+      const routeFrame = page.locator(".lazy-view-state--route #aurotrone-boot-composer");
       await routeFrame.waitFor({ state: "visible" });
       await boot.click();
       await page.locator(".loading-skeleton__composer").first().waitFor({ state: "visible" });
@@ -137,7 +137,7 @@ suite.define(() => {
       expect(send.params).toMatchObject({ sessionKey, message: "Ship the boot composer" });
       const composer = page.locator(".agent-chat__composer-combobox textarea");
       await expect.poll(() => composer.inputValue()).toBe("");
-      expect(await page.locator("#o-boot-composer").count()).toBe(0);
+      expect(await page.locator("#aurotrone-boot-composer").count()).toBe(0);
       expect(await composer.evaluate((el) => el === document.activeElement)).toBe(true);
       expect(await gateway.getRequests("chat.send")).toHaveLength(1);
     });
@@ -164,8 +164,8 @@ suite.define(() => {
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey), {
           waitUntil: "domcontentloaded",
         });
-        await page.locator("#o-boot-shell").waitFor({ state: "detached" });
-        const boot = page.locator("#o-boot-composer");
+        await page.locator("#aurotrone-boot-shell").waitFor({ state: "detached" });
+        const boot = page.locator("#aurotrone-boot-composer");
         await boot.waitFor({ state: "visible" });
         expect(await boot.evaluate((el) => el === document.activeElement)).toBe(false);
         if (options.isMobile) {
@@ -200,7 +200,7 @@ suite.define(() => {
               editor.scrollTop,
             ].map(Math.round);
           });
-        const before = await geometry(".loading-skeleton__composer:has(#o-boot-composer)");
+        const before = await geometry(".loading-skeleton__composer:has(#aurotrone-boot-composer)");
         await gateway.waitForRequest(heldMethod);
         if (pendingScrollAt) {
           expect(before[6]).toBeGreaterThan(0);
@@ -214,13 +214,13 @@ suite.define(() => {
         await page.evaluate(
           ({ heldMethod: method, scrollTop }) => {
             if (scrollTop !== null) {
-              document.getElementById("o-boot-composer")!.scrollTop = scrollTop;
+              document.getElementById("aurotrone-boot-composer")!.scrollTop = scrollTop;
             }
             const frames: string[] = [];
             Reflect.set(window, "__bootComposerFrames", frames);
             const sample = () => {
               const editors = document.querySelectorAll(
-                "#o-boot-composer, .agent-chat__composer-combobox textarea",
+                "#aurotrone-boot-composer, .agent-chat__composer-combobox textarea",
               );
               const editor = editors[0] as HTMLTextAreaElement | undefined;
               const host = editor?.closest(".loading-skeleton__composer, .agent-chat__input");
@@ -238,7 +238,7 @@ suite.define(() => {
               }
             };
             requestAnimationFrame(sample);
-            (window as MockGatewayWindow).oControlUiE2eGateway!.resolveDeferred(method);
+            (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.resolveDeferred(method);
           },
           { heldMethod, scrollTop: pendingScrollAt ? before[6]! : null },
         );
@@ -273,11 +273,11 @@ suite.define(() => {
       await page.goto(`${suite.server.baseUrl}chat/main/deadbeef`, {
         waitUntil: "domcontentloaded",
       });
-      await page.locator("#o-boot-composer").waitFor({ state: "visible" });
+      await page.locator("#aurotrone-boot-composer").waitFor({ state: "visible" });
       await gateway.waitForRequest("connect");
       await gateway.resolveDeferred("connect");
       await page.locator(".session-route-not-found").waitFor({ state: "visible" });
-      expect(await page.locator("#o-boot-composer").count()).toBe(0);
+      expect(await page.locator("#aurotrone-boot-composer").count()).toBe(0);
     });
   });
 
@@ -291,15 +291,15 @@ suite.define(() => {
       await page.goto(`${suite.server.baseUrl}chat/main/deadbeef`, {
         waitUntil: "domcontentloaded",
       });
-      await page.locator("#o-boot-composer").click();
-      const original = await page.locator("#o-boot-composer").elementHandle();
+      await page.locator("#aurotrone-boot-composer").click();
+      const original = await page.locator("#aurotrone-boot-composer").elementHandle();
       await page.keyboard.type("Send this only if the session opens");
       await page.keyboard.press("Enter");
       await gateway.waitForRequest("connect");
       await gateway.resolveDeferred("connect");
       const missing = page.locator(".session-route-not-found");
       await missing.waitFor({ state: "visible" });
-      const retained = page.locator("#o-boot-composer");
+      const retained = page.locator("#aurotrone-boot-composer");
       await retained.waitFor({ state: "visible" });
       const [frameWidth, contentWidth] = await retained.evaluate((element) => {
         const frame = element.closest(".lazy-view-state--route")!.getBoundingClientRect();

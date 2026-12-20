@@ -25,10 +25,10 @@ const entry = (agentDir: string) => ({
 });
 
 function fixture(agentId = "worker") {
-  const root = tempDirs.make("o-secret-admission-");
+  const root = tempDirs.make("aurotrone-secret-admission-");
   const env = { AUROTRONE_STATE_DIR: root };
   const agentDir = path.join(root, "agents", agentId, "agent");
-  const databasePath = path.join(agentDir, "o-agent.sqlite");
+  const databasePath = path.join(agentDir, "aurotrone-agent.sqlite");
   const prepare = (overrides: Partial<Options> = {}) =>
     prepareSecretsRuntimeSnapshot({
       config: {},

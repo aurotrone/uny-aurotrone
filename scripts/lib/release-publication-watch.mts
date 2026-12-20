@@ -3,14 +3,14 @@ import { isRecord } from "./record-shared.mjs";
 import { ReleaseRefusal, type ReleaseRunner } from "./release-stable-state.mts";
 import { parseJson, positiveInteger } from "./release-stable-workflows.mts";
 
-const PUBLISH_WORKFLOW = ".github/workflows/o-release-publish.yml";
+const PUBLISH_WORKFLOW = ".github/workflows/aurotrone-release-publish.yml";
 const PLUGIN_NPM_WORKFLOW = ".github/workflows/plugin-npm-release.yml";
 const BOOTSTRAP_WORKFLOW = ".github/workflows/plugin-aurohub-new.yml";
 const PUBLICATION_CHILD_WORKFLOWS = [
   PLUGIN_NPM_WORKFLOW,
   ".github/workflows/plugin-aurohub-release.yml",
   BOOTSTRAP_WORKFLOW,
-  ".github/workflows/o-npm-release.yml",
+  ".github/workflows/aurotrone-npm-release.yml",
 ] as const;
 const PUBLISH_TOOLING_TAG = /^release-publish\/([a-f0-9]{12})-[1-9][0-9]*$/u;
 const FAILED_JOB_CONCLUSIONS = new Set([

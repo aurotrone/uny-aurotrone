@@ -7,7 +7,7 @@ describe("buildContinueInTerminalCommand", () => {
     {
       name: "preserves a qualified key and the selected Gateway base path",
       input: {
-        gatewayUrl: "WsS://gateway.example/o",
+        gatewayUrl: "WsS://gateway.example/aurotrone",
         sessionKey: "Agent:Work:Case'Sensitive",
         rowAgentId: "ignored",
         selectedAgentId: "fallback",

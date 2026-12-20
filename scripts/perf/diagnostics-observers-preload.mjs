@@ -5,7 +5,7 @@ import { startCpuProfile } from "node:v8";
 import { isMainThread } from "node:worker_threads";
 
 if (isMainThread) {
-  const key = Symbol.for("o.benchmark.diagnostics-observers");
+  const key = Symbol.for("aurotrone.benchmark.diagnostics-observers");
   const counts = Object.create(null);
   const installed = new Set();
   let recording = false;
@@ -64,7 +64,7 @@ if (isMainThread) {
         }
         source = source.replace(
           anchor,
-          `$&\nglobalThis[Symbol.for("o.benchmark.diagnostics-observers")](${JSON.stringify(name)});`,
+          `$&\nglobalThis[Symbol.for("aurotrone.benchmark.diagnostics-observers")](${JSON.stringify(name)});`,
         );
         installed.add(name);
       }

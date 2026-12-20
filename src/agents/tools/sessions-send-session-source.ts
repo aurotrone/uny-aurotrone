@@ -3,7 +3,7 @@ import {
   captureSessionActorStorageOwner,
   readCapturedSessionActorEntry,
 } from "../../config/sessions/session-actor-storage-binding.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveGatewaySessionStoreTargetInWorker } from "../../gateway/session-utils-store-worker.js";
 import type { GatewaySessionStoreTargetWithStore } from "../../gateway/session-utils-store.types.js";
 import { isIncognitoSessionKey, resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
@@ -46,7 +46,7 @@ export async function resolveCronTranscriptKey(
     : undefined;
 }
 
-export function createSessionsSendSessionReaders(cfg: OConfig) {
+export function createSessionsSendSessionReaders(cfg: AurotroneConfig) {
   const readTarget = (key: string, agentId: string) =>
     resolveGatewaySessionStoreTargetInWorker({
       cfg,

@@ -1,5 +1,5 @@
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @Suite("ChatProgressCardMarkdown")
 struct ChatProgressCardMarkdownTests {

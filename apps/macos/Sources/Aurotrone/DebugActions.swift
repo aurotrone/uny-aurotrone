@@ -3,8 +3,8 @@ import Foundation
 import SwiftUI
 
 enum DebugActions {
-    private static let verboseDefaultsKey = "o.debug.verboseMain"
-    private static let onboardingSeenKey = "o.onboardingSeen"
+    private static let verboseDefaultsKey = "aurotrone.debug.verboseMain"
+    private static let onboardingSeenKey = "aurotrone.onboardingSeen"
 
     @MainActor
     static func openAgentEventsWindow() {
@@ -38,7 +38,7 @@ enum DebugActions {
 
     @MainActor
     static func openConfigFolder() {
-        let url = OPaths.stateDirURL
+        let url = AurotronePaths.stateDirURL
         AppActivation.shared.revealFiles([url])
     }
 
@@ -94,7 +94,7 @@ enum DebugActions {
 
     @MainActor
     static func resetGatewayTunnel() async -> Result<String, DebugActionError> {
-        let root = OConfigFile.loadDict()
+        let root = AurotroneConfigFile.loadDict()
         guard ConnectionModeResolver.resolve(root: root).mode == .remote,
               GatewayRemoteConfig.resolveTransport(root: root) == .ssh
         else {
@@ -179,7 +179,7 @@ enum DebugActions {
         task.arguments = [
             "-c",
             "while /bin/kill -0 \"$1\" 2>/dev/null; do /bin/sleep 0.1; done; shift; exec /usr/bin/open -n \"$@\"",
-            "o-restart",
+            "aurotrone-restart",
             String(ProcessInfo.processInfo.processIdentifier),
         ] + (AppProfile.current.name.map { ["--env", "AUROTRONE_PROFILE=\($0)"] } ?? []) + launchArguments
         try? task.run()
@@ -197,7 +197,7 @@ enum DebugActions {
     @MainActor
     private static func resolveSessionStorePath() -> String {
         let defaultPath = SessionLoader.defaultStorePath
-        let configURL = OPaths.configURL
+        let configURL = AurotronePaths.configURL
         guard
             let data = try? Data(contentsOf: configURL),
             let parsed = try? JSONSerialization.jsonObject(with: data) as? [String: Any],

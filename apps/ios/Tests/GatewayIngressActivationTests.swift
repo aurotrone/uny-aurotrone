@@ -1,9 +1,9 @@
 import Foundation
 import Network
 import Observation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 import SafariServices
 import Testing
 @testable import Aurotrone
@@ -13,7 +13,7 @@ extension GatewayIngressControllerTests {
     func `discovery diagnostics do not restart operator fleet reconciliation`() async throws {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryOState(instanceID: "discovery-reconcile-\(UUID().uuidString)")
+        let state = try TemporaryAurotroneState(instanceID: "discovery-reconcile-\(UUID().uuidString)")
         defer { state.restore() }
         let discovery = GatewayDiscoveryModel()
         discovery.stop()
@@ -44,7 +44,7 @@ extension GatewayIngressControllerTests {
 
         let gateway = GatewayDiscoveryModel.DiscoveredGateway(
             name: "Synthetic gateway",
-            endpoint: .service(name: "Synthetic", type: "_o-gw._tcp", domain: "local.", interface: nil),
+            endpoint: .service(name: "Synthetic", type: "_aurotrone-gw._tcp", domain: "local.", interface: nil),
             stableID: "synthetic-discovery", debugID: "synthetic", lanHost: nil, tailnetDns: nil,
             gatewayPort: nil, tlsEnabled: true, tlsFingerprintSha256: nil, cliPath: nil)
         let previous = controller.operatorFleetReconcileTask
@@ -60,7 +60,7 @@ extension GatewayIngressControllerTests {
     {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryOState(instanceID: "access-pin-retry-\(UUID().uuidString)")
+        let state = try TemporaryAurotroneState(instanceID: "access-pin-retry-\(UUID().uuidString)")
         defer { state.restore() }
         let fixture = try IngressTestHarness()
         fixture.preauthenticated = true
@@ -132,7 +132,7 @@ extension GatewayIngressControllerTests {
     func `pre-TLS reservation and trust acceptance retain Access sign-out authority`(ordinary: Bool) async throws {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryOState(instanceID: "access-reservation-\(UUID().uuidString)")
+        let state = try TemporaryAurotroneState(instanceID: "access-reservation-\(UUID().uuidString)")
         defer { state.restore() }
         let fixture = try IngressTestHarness()
         var sibling = try #require(fixture.profileRows.first)
@@ -194,7 +194,7 @@ extension GatewayIngressControllerTests {
     func `sign out revokes queued handoff before its blocked reset drain completes`() async throws {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryOState(instanceID: "access-reset-reservation-\(UUID().uuidString)")
+        let state = try TemporaryAurotroneState(instanceID: "access-reset-reservation-\(UUID().uuidString)")
         defer { state.restore() }
         let fixture = try IngressTestHarness()
         fixture.profileRows[0].accessOrigin = fixture.application.origin
@@ -244,7 +244,7 @@ extension GatewayIngressControllerTests {
     {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryOState(instanceID: "access-fleet-reservation-\(UUID().uuidString)")
+        let state = try TemporaryAurotroneState(instanceID: "access-fleet-reservation-\(UUID().uuidString)")
         defer { state.restore() }
         let previousAutoConnect = UserDefaults.standard.object(forKey: "gateway.autoconnect")
         defer { UserDefaults.standard.set(previousAutoConnect, forKey: "gateway.autoconnect") }
@@ -275,7 +275,7 @@ extension GatewayIngressControllerTests {
         let discovery = GatewayDiscoveryModel()
         let discoveredGateway = GatewayDiscoveryModel.DiscoveredGateway(
             name: "Background gateway",
-            endpoint: .service(name: "Background", type: "_o-gw._tcp", domain: "local.", interface: nil),
+            endpoint: .service(name: "Background", type: "_aurotrone-gw._tcp", domain: "local.", interface: nil),
             stableID: fixture.stableID, debugID: "background", lanHost: nil, tailnetDns: nil,
             gatewayPort: nil, tlsEnabled: true, tlsFingerprintSha256: nil, cliPath: nil)
         let model = NodeAppModel()
@@ -307,7 +307,7 @@ extension GatewayIngressControllerTests {
     func `QR setup reservation survives route choice and bootstrap reset without renewed Access authority`() async throws {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryOState(instanceID: "access-qr-reservation-\(UUID().uuidString)")
+        let state = try TemporaryAurotroneState(instanceID: "access-qr-reservation-\(UUID().uuidString)")
         defer { state.restore() }
         let fixture = try IngressTestHarness()
         fixture.profileRows[0].accessOrigin = fixture.application.origin
@@ -362,7 +362,7 @@ extension GatewayIngressControllerTests {
     {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryOState(instanceID: "access-target-\(UUID().uuidString)")
+        let state = try TemporaryAurotroneState(instanceID: "access-target-\(UUID().uuidString)")
         defer { state.restore() }
         let previousAutoConnect = UserDefaults.standard.object(forKey: "gateway.autoconnect")
         defer { UserDefaults.standard.set(previousAutoConnect, forKey: "gateway.autoconnect") }
@@ -416,7 +416,7 @@ extension GatewayIngressControllerTests {
     func `common retry reconnects its active gateway without signing in unrelated attention`() async throws {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryOState(instanceID: "access-unrelated-retry-\(UUID().uuidString)")
+        let state = try TemporaryAurotroneState(instanceID: "access-unrelated-retry-\(UUID().uuidString)")
         defer { state.restore() }
         let fixture = try IngressTestHarness()
         let activeID = "manual|active.example.test|443"
@@ -464,7 +464,7 @@ extension GatewayIngressControllerTests {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
         let instanceID = "access-shared-recovery-\(UUID().uuidString)"
-        let state = try TemporaryOState(instanceID: instanceID)
+        let state = try TemporaryAurotroneState(instanceID: instanceID)
         defer { state.restore() }
         let previousAutoConnect = UserDefaults.standard.object(forKey: "gateway.autoconnect")
         defer { UserDefaults.standard.set(previousAutoConnect, forKey: "gateway.autoconnect") }
@@ -607,7 +607,7 @@ extension GatewayIngressControllerTests {
     func `automatic discovered admission never presents a browser despite suppression ownership`() async throws {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryOState(instanceID: "access-discovery-\(UUID().uuidString)")
+        let state = try TemporaryAurotroneState(instanceID: "access-discovery-\(UUID().uuidString)")
         defer { state.restore() }
         let fixture = try IngressTestHarness()
         let previousPin = GatewayTLSStore.loadFingerprint(stableID: fixture.stableID)
@@ -625,7 +625,7 @@ extension GatewayIngressControllerTests {
         let discovery = GatewayDiscoveryModel()
         discovery.gateways = [.init(
             name: "Protected gateway",
-            endpoint: .service(name: "Protected", type: "_o-gw._tcp", domain: "local.", interface: nil),
+            endpoint: .service(name: "Protected", type: "_aurotrone-gw._tcp", domain: "local.", interface: nil),
             stableID: fixture.stableID,
             debugID: "protected",
             lanHost: nil,
@@ -657,7 +657,7 @@ extension GatewayIngressControllerTests {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
         let instanceID = "access-qr-\(UUID().uuidString)"
-        let state = try TemporaryOState(instanceID: instanceID)
+        let state = try TemporaryAurotroneState(instanceID: instanceID)
         defer { state.restore() }
         let fixture = try IngressTestHarness()
         let ingress = fixture.controller()
@@ -733,7 +733,7 @@ extension GatewayIngressControllerTests {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
         let instanceID = "access-trust-retry-\(UUID().uuidString)"
-        let state = try TemporaryOState(instanceID: instanceID)
+        let state = try TemporaryAurotroneState(instanceID: instanceID)
         defer { state.restore() }
         let fixture = try IngressTestHarness()
         let previousPin = GatewayTLSStore.loadFingerprint(stableID: fixture.stableID)
@@ -789,7 +789,7 @@ extension GatewayIngressControllerTests {
     func `capability refresh retains ingress and certificate rotation reacquires TLS`() async throws {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryOState(instanceID: "access-refresh-\(UUID().uuidString)")
+        let state = try TemporaryAurotroneState(instanceID: "access-refresh-\(UUID().uuidString)")
         defer { state.restore() }
         let previousAutoConnect = UserDefaults.standard.object(forKey: "gateway.autoconnect")
         defer { UserDefaults.standard.set(previousAutoConnect, forKey: "gateway.autoconnect") }
@@ -842,7 +842,7 @@ extension GatewayIngressControllerTests {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
         let instanceID = "access-drain-\(UUID().uuidString)"
-        let state = try TemporaryOState(instanceID: instanceID)
+        let state = try TemporaryAurotroneState(instanceID: instanceID)
         defer { state.restore() }
         let previousAutoConnect = UserDefaults.standard.object(forKey: "gateway.autoconnect")
         defer { UserDefaults.standard.set(previousAutoConnect, forKey: "gateway.autoconnect") }
@@ -943,7 +943,7 @@ extension GatewayIngressControllerTests {
     func `background sign-in and sign-out preserve an ordinary active profile`(savedAssociation: Bool) async throws {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryOState(instanceID: "access-ordinary-owner-\(UUID().uuidString)")
+        let state = try TemporaryAurotroneState(instanceID: "access-ordinary-owner-\(UUID().uuidString)")
         defer { state.restore() }
         let fixture = try IngressTestHarness()
         fixture.preauthenticatedStableIDs.insert(fixture.stableID)
@@ -1004,7 +1004,7 @@ extension GatewayIngressControllerTests {
         let cleanupSucceeds = scenario != "failed cleanup"
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryOState(instanceID: "access-forget-fleet-\(UUID().uuidString)")
+        let state = try TemporaryAurotroneState(instanceID: "access-forget-fleet-\(UUID().uuidString)")
         defer { state.restore() }
         let previousAutoConnect = UserDefaults.standard.object(forKey: "gateway.autoconnect")
         defer { UserDefaults.standard.set(previousAutoConnect, forKey: "gateway.autoconnect") }
@@ -1057,7 +1057,7 @@ extension GatewayIngressControllerTests {
         let discovery = GatewayDiscoveryModel()
         let discoveredGateway = GatewayDiscoveryModel.DiscoveredGateway(
             name: "Forgotten gateway",
-            endpoint: .service(name: "Forgotten", type: "_o-gw._tcp", domain: "local.", interface: nil),
+            endpoint: .service(name: "Forgotten", type: "_aurotrone-gw._tcp", domain: "local.", interface: nil),
             stableID: fixture.stableID,
             debugID: "forgotten",
             lanHost: nil,
@@ -1146,7 +1146,7 @@ extension GatewayIngressControllerTests {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
         let instanceID = "access-cancel-preparation-\(UUID().uuidString)"
-        let state = try TemporaryOState(instanceID: instanceID)
+        let state = try TemporaryAurotroneState(instanceID: instanceID)
         defer { state.restore() }
         let fixture = try IngressTestHarness()
         let previousPin = GatewayTLSStore.loadFingerprint(stableID: fixture.stableID)
@@ -1247,7 +1247,7 @@ extension GatewayIngressControllerTests {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
         let instanceID = "background-preflight-\(UUID().uuidString)"
-        let state = try TemporaryOState(instanceID: instanceID)
+        let state = try TemporaryAurotroneState(instanceID: instanceID)
         defer { state.restore() }
         let previousAutoConnect = UserDefaults.standard.object(forKey: "gateway.autoconnect")
         UserDefaults.standard.set(false, forKey: "gateway.autoconnect")
@@ -1326,7 +1326,7 @@ extension GatewayIngressControllerTests {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
         let instanceID = "automatic-ingress-recovery-\(UUID().uuidString)"
-        let state = try TemporaryOState(instanceID: instanceID)
+        let state = try TemporaryAurotroneState(instanceID: instanceID)
         defer { state.restore() }
         let previousAutoConnect = UserDefaults.standard.object(forKey: "gateway.autoconnect")
         defer { UserDefaults.standard.set(previousAutoConnect, forKey: "gateway.autoconnect") }
@@ -1424,7 +1424,7 @@ extension GatewayIngressControllerTests {
     {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
-        let state = try TemporaryOState(instanceID: "automatic-ingress-budget-\(UUID().uuidString)")
+        let state = try TemporaryAurotroneState(instanceID: "automatic-ingress-budget-\(UUID().uuidString)")
         defer { state.restore() }
         let previousAutoConnect = UserDefaults.standard.object(forKey: "gateway.autoconnect")
         defer { UserDefaults.standard.set(previousAutoConnect, forKey: "gateway.autoconnect") }
@@ -1490,7 +1490,7 @@ extension GatewayIngressControllerTests {
         let isolation = await GatewayRegistryTestIsolation()
         defer { isolation.restore() }
         let instanceID = "automatic-ingress-retired-\(UUID().uuidString)"
-        let state = try TemporaryOState(instanceID: instanceID)
+        let state = try TemporaryAurotroneState(instanceID: instanceID)
         defer { state.restore() }
         let previousAutoConnect = UserDefaults.standard.object(forKey: "gateway.autoconnect")
         defer { UserDefaults.standard.set(previousAutoConnect, forKey: "gateway.autoconnect") }

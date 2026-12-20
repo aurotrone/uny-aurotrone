@@ -78,7 +78,7 @@ export function createModelSetup(
   let wizardReturnFocus: HTMLElement | null = null;
   let discoveryRefusalToast: string | undefined;
   let feedback: HTMLElement | undefined;
-  let wizardDialog: import("../../components/modal-dialog.tsx").OModalDialog | undefined;
+  let wizardDialog: import("../../components/modal-dialog.tsx").AurotroneModalDialog | undefined;
   const readConnection = () => {
     projection.revision();
     return observedConnection;
@@ -123,7 +123,7 @@ export function createModelSetup(
       }
     },
     onStart: (method, intent) =>
-      method === "o.setup.prepare.start"
+      method === "aurotrone.setup.prepare.start"
         ? undefined
         : firstRun.observeActivation(firstRun.beginActivation(intent ?? { kind: "provider-auth" })),
     onBackgroundCompletion: (completion) =>
@@ -294,7 +294,7 @@ export function createModelSetup(
       (currentRoute?.firstRun === true || agentSelection(currentRoute).state.selectedId !== null) &&
       snapshot.phase === "connected" &&
       hasOperatorAdminAccess(snapshot.hello?.auth ?? null) &&
-      isGatewayMethodAdvertised(snapshot, "o.setup.detect") === true,
+      isGatewayMethodAdvertised(snapshot, "aurotrone.setup.detect") === true,
     );
   }
 
@@ -324,7 +324,7 @@ export function createModelSetup(
   function canVerify(client: GatewayBrowserClient | null): client is GatewayBrowserClient {
     return (
       canUseSetup(client) &&
-      isGatewayMethodAdvertised(context.gateway.snapshot, "o.setup.verify") === true
+      isGatewayMethodAdvertised(context.gateway.snapshot, "aurotrone.setup.verify") === true
     );
   }
 
@@ -530,7 +530,7 @@ export function createModelSetup(
     const canAdmin = hasOperatorAdminAccess(snapshot.hello?.auth ?? null);
     const gatewayTooOld =
       snapshot.phase === "connected" &&
-      isGatewayMethodAdvertised(snapshot, "o.setup.detect") !== true;
+      isGatewayMethodAdvertised(snapshot, "aurotrone.setup.detect") !== true;
     return {
       onFeedback: (element: HTMLDivElement) => {
         feedback = element;
@@ -572,7 +572,7 @@ export function createModelSetup(
       canVerify: canVerify(snapshot.client),
       canPrepare:
         canUseSetup(snapshot.client) &&
-        isGatewayMethodAdvertised(snapshot, "o.setup.prepare.start") === true,
+        isGatewayMethodAdvertised(snapshot, "aurotrone.setup.prepare.start") === true,
       gatewayTooOld,
       refreshWarning: state.setupRefreshWarning,
       cancellationNotice: state.cancellationNotice,
@@ -604,13 +604,13 @@ export function createModelSetup(
         pendingPrepareOption = null;
         state.wizardMode = "auth";
         void runWizardMutation(() =>
-          wizard.start(option.id, "o.setup.auth.start", {}, option.modelTarget),
+          wizard.start(option.id, "aurotrone.setup.auth.start", {}, option.modelTarget),
         );
       },
       onStartPrepare: (option: ModelSetupPrepareOption) => {
         pendingPrepareOption = option;
         state.wizardMode = "prepare";
-        void runWizardMutation(() => wizard.start(option.id, "o.setup.prepare.start"));
+        void runWizardMutation(() => wizard.start(option.id, "aurotrone.setup.prepare.start"));
       },
       onManualProviderChange: selectManualProvider,
       onManualApiKeyChange: (apiKey: string) => {

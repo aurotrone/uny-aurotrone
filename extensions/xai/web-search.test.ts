@@ -1,8 +1,8 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createTestWizardPrompter } from "o/plugin-sdk/plugin-test-runtime";
-import { requireApiKey } from "o/plugin-sdk/provider-auth-runtime";
-import { createNonExitingRuntime } from "o/plugin-sdk/runtime-env";
-import { jsonResponse, withEnvAsync, withFetchPreconnect } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createTestWizardPrompter } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { requireApiKey } from "aurotrone/plugin-sdk/provider-auth-runtime";
+import { createNonExitingRuntime } from "aurotrone/plugin-sdk/runtime-env";
+import { jsonResponse, withEnvAsync, withFetchPreconnect } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createCodeExecutionTool } from "./code-execution.js";
 import { xaiPluginConfig } from "./plugin-config.test-support.js";
@@ -22,17 +22,17 @@ const providerAuthMocks = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock("o/plugin-sdk/agent-runtime", () => {
+vi.mock("aurotrone/plugin-sdk/agent-runtime", () => {
   throw new Error("xAI web search must not load the broad agent runtime");
 });
 
-vi.mock("o/plugin-sdk/provider-auth", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth")>()),
   listUsableProviderAuthProfileIdsAsync: providerAuthMocks.listUsableProviderAuthProfileIdsAsync,
 }));
 
-vi.mock("o/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>()),
   resolveApiKeyForProvider: providerAuthMocks.resolveApiKeyForProvider,
 }));
 
@@ -101,7 +101,7 @@ function search(
   return requireXaiWebSearchTool(ctx).execute({ query }, signal ? { signal } : undefined);
 }
 
-const defaultAgentDir = "/tmp/o-xai-main-agent";
+const defaultAgentDir = "/tmp/aurotrone-xai-main-agent";
 const defaultAgentConfig = { agents: { entries: { main: { agentDir: defaultAgentDir } } } };
 
 function setupConfig(options: Parameters<typeof xaiPluginConfig>[0]) {
@@ -430,7 +430,7 @@ describe("xai web search config resolution", () => {
 });
 
 describe("xai x_search tool", () => {
-  const citation = "https://x.com/o/status/1";
+  const citation = "https://x.com/aurotrone/status/1";
 
   function createConfiguredXSearchTool(config: Parameters<typeof xaiPluginConfig>[0] = {}) {
     const tool = createXSearchTool({

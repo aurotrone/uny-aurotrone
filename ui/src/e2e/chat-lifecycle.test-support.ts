@@ -2,11 +2,11 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Page } from "playwright";
 import { expect } from "vitest";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import { pairControlUiPage } from "../test-helpers/control-ui-browser-pairing.ts";
 
 export function chatControls(page: Page) {
-  const pane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+  const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
   return {
     pane,
     composer: pane.getByRole("textbox", { name: "Chat composer", exact: true }),
@@ -15,7 +15,7 @@ export function chatControls(page: Page) {
   };
 }
 
-export async function pairFixture(page: Page, instance: OTestInstance) {
+export async function pairFixture(page: Page, instance: AurotroneTestInstance) {
   await pairControlUiPage(page, async (args) => {
     const result = await instance.cli(args);
     expect(result.code, result.stderr).toBe(0);

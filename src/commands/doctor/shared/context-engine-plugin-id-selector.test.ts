@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { PluginManifestRecord } from "../../../plugins/manifest-registry.js";
 import { createPluginManifestRecordFixture } from "../../../plugins/plugin-metadata.test-support.js";
 import { findContextEnginePluginIdSelector } from "./context-engine-plugin-id-selector.js";
@@ -13,7 +13,7 @@ function plugin(
 }
 const owner = plugin("vendor", ["MiXeD"]);
 function find(
-  policy: OConfig["plugins"],
+  policy: AurotroneConfig["plugins"],
   records: PluginManifestRecord[],
   selector = "vendor",
 ) {
@@ -28,7 +28,7 @@ function find(
 it.each([
   ["Vendor", {}],
   ["vendor", { allow: ["vendor"], entries: {} }],
-] satisfies Array<[string, OConfig["plugins"]]>)(
+] satisfies Array<[string, AurotroneConfig["plugins"]]>)(
   "repairs an independently approved %s selector",
   (selector, policy) => {
     expect(find(policy, [owner], selector)).toEqual({
@@ -48,7 +48,7 @@ it.each([
   ["legacy", "legacy", {}, [plugin("legacy", ["MiXeD"])]],
   ["none", "none", {}, [plugin("none", ["MiXeD"])]],
   ["disabled plugins", "vendor", { enabled: false }, [owner]],
-] satisfies Array<[string, string, OConfig["plugins"], PluginManifestRecord[]]>)(
+] satisfies Array<[string, string, AurotroneConfig["plugins"], PluginManifestRecord[]]>)(
   "leaves %s unchanged",
   (_name, selector, policy, records) => {
     expect(find(policy, records, selector)).toBeUndefined();
@@ -83,7 +83,7 @@ it.each([
     [owner, plugin("rival", ["MiXeD"])],
     "another eligible plugin declares the same engine",
   ],
-] satisfies Array<[string, OConfig["plugins"], PluginManifestRecord[], string]>)(
+] satisfies Array<[string, AurotroneConfig["plugins"], PluginManifestRecord[], string]>)(
   "requests a choice for %s",
   (_name, policy, records, message) => {
     const finding = find(policy, records);

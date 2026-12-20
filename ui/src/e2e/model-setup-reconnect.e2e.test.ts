@@ -39,7 +39,7 @@ function connectParams(value: unknown) {
 
 const onboardingWelcome = {
   sessionId: "e2e-first-run",
-  reply: "Your model is ready. Let's finish setting up O.",
+  reply: "Your model is ready. Let's finish setting up Aurotrone.",
   action: "none",
 };
 
@@ -61,16 +61,16 @@ suite.define(() => {
           rpc.auth,
           rpc.verify,
           rpc.next,
-          "o.chat",
-          "o.chat.history",
+          "aurotrone.chat",
+          "aurotrone.chat.history",
         ],
         methodResponses: {
           [rpc.detect]: initialDetection,
           [rpc.auth]: runningWizard(),
           [rpc.next]: runningStep("endpoint", "text", "API Base URL"),
           [rpc.verify]: { ok: true, modelRef },
-          "o.chat.history": { turns: [] },
-          "o.chat": onboardingWelcome,
+          "aurotrone.chat.history": { turns: [] },
+          "aurotrone.chat": onboardingWelcome,
         },
       });
       await page.goto(`${suite.server.baseUrl}settings/model-setup?firstRun=1`);
@@ -84,7 +84,7 @@ suite.define(() => {
       });
       await gateway.setMethodResponse(rpc.next, wizardNotFound);
       await gateway.closeLatest(1012, "Gateway restarted during model setup");
-      const dialog = page.locator("o-modal-dialog");
+      const dialog = page.locator("aurotrone-modal-dialog");
       await dialog.getByRole("alert").waitFor();
       await button(dialog, "Close").click();
       await page.locator(".model-setup__recovery").waitFor();
@@ -113,12 +113,12 @@ suite.define(() => {
             rpc.activate,
             rpc.next,
             rpc.verify,
-            "o.chat",
-            "o.chat.history",
+            "aurotrone.chat",
+            "aurotrone.chat.history",
           ],
           methodResponses: {
-            "o.chat.history": { turns: [] },
-            "o.chat": onboardingWelcome,
+            "aurotrone.chat.history": { turns: [] },
+            "aurotrone.chat": onboardingWelcome,
             [rpc.detect]: makeDetection({ manualProviders: [{ id: "openai", label: "OpenAI" }] }),
             [rpc.activate]: runningWizard("activation-session"),
             [rpc.next]: activationFailure("401: invalid test API key", "auth"),
@@ -141,7 +141,7 @@ suite.define(() => {
         expect(new URL(page.url()).pathname).toBe("/settings/model-providers");
         expect(await gateway.getRequests(rpc.verify)).toHaveLength(0);
 
-        await button(page.locator("o-modal-dialog"), "Close").click();
+        await button(page.locator("aurotrone-modal-dialog"), "Close").click();
         await gateway.setMethodResponse(
           rpc.next,
           activated(modelRef, { gatewayRestartRequired: true }),
@@ -158,10 +158,10 @@ suite.define(() => {
           await page.close();
           destination = await context.newPage();
           reconnectedGateway = await installSetupGateway(destination, {
-            featureMethods: [rpc.detect, rpc.verify, "o.chat", "o.chat.history"],
+            featureMethods: [rpc.detect, rpc.verify, "aurotrone.chat", "aurotrone.chat.history"],
             methodResponses: {
-              "o.chat.history": { turns: [] },
-              "o.chat": onboardingWelcome,
+              "aurotrone.chat.history": { turns: [] },
+              "aurotrone.chat": onboardingWelcome,
               [rpc.detect]: detection(modelRef),
               [rpc.verify]: pendingVerification,
             },
@@ -182,7 +182,7 @@ suite.define(() => {
         await reconnectedGateway.waitForRequest(rpc.verify);
         await destination.getByText(pendingVerification.error, { exact: false }).waitFor();
         expect(new URL(destination.url()).pathname).toBe("/settings/model-providers");
-        expect(await reconnectedGateway.getRequests("o.chat")).toHaveLength(0);
+        expect(await reconnectedGateway.getRequests("aurotrone.chat")).toHaveLength(0);
 
         await reconnectedGateway.setMethodResponse(rpc.verify, {
           ok: true,
@@ -201,7 +201,7 @@ suite.define(() => {
           expect(await reconnectedGateway.getRequests(rpc.activate)).toHaveLength(0);
         }
         await destination.getByText(onboardingWelcome.reply, { exact: true }).waitFor();
-        const welcomeRequest = await reconnectedGateway.waitForRequest("o.chat");
+        const welcomeRequest = await reconnectedGateway.waitForRequest("aurotrone.chat");
         expect(welcomeRequest.params).toMatchObject({ welcomeVariant: "onboarding" });
         await destination.locator(".custodian__header--minimal").waitFor();
         expect(new URL(destination.url()).searchParams.get("onboarding")).toBe("1");
@@ -222,12 +222,12 @@ suite.define(() => {
             rpc.auth,
             rpc.prepare,
             rpc.next,
-            "o.chat",
-            "o.chat.history",
+            "aurotrone.chat",
+            "aurotrone.chat.history",
           ],
           methodResponses: {
-            "o.chat.history": { turns: [] },
-            "o.chat": onboardingWelcome,
+            "aurotrone.chat.history": { turns: [] },
+            "aurotrone.chat": onboardingWelcome,
             [rpc.detect]: makeDetection({
               candidates:
                 entry === "clicked candidate"

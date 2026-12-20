@@ -130,7 +130,7 @@ export class ControlUiPluginRuntime implements ControlUiPluginCapability {
         )
         .map((kind) => ({
           pluginId: owner.descriptor.pluginId,
-          message: `Registered UI capability "${UI_CAPABILITY_BY_CONTRIBUTION[kind]}" is missing from uiCapabilities in o.plugin.json.`,
+          message: `Registered UI capability "${UI_CAPABILITY_BY_CONTRIBUTION[kind]}" is missing from uiCapabilities in aurotrone.plugin.json.`,
         })),
     );
     return [...this.diagnostics, ...warnings];

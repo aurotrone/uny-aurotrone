@@ -10,7 +10,7 @@ import { resolveConfiguredModelFallbacks } from "../../agents/model-selection-re
 import { buildThinkingCatalog } from "../../agents/model-thinking-default-core.js";
 import { resolveEffectiveAgentRuntime } from "../../agents/thinking-runtime.js";
 import { resolveThinkingProfile } from "../../auto-reply/thinking.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { boundedJsonUtf8Bytes } from "../../infra/json-utf8-bytes.js";
 import {
   createLlmCompleteError as completionError,
@@ -120,7 +120,7 @@ class IsolatedFallbackStop extends Error {
 
 export async function runIsolatedAgentRuntimeCompletion(params: {
   request: LlmIsolatedAgentRuntimeCompleteParams;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   provider: string;
   model: string;

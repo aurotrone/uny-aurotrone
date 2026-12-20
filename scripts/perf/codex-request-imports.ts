@@ -97,7 +97,7 @@ if (!values["native-owner"]) {
             builder.onResolve({ filter: /^aurotrone\/plugin-sdk\// }, (args) => ({
               path: fileURLToPath(
                 new URL(
-                  `../../src/plugin-sdk/${args.path.slice("o/plugin-sdk/".length)}.ts`,
+                  `../../src/plugin-sdk/${args.path.slice("aurotrone/plugin-sdk/".length)}.ts`,
                   import.meta.url,
                 ),
               ),

@@ -8,10 +8,10 @@ import {
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { retryBusyWorkerBegin } from "../../infra/sqlite-worker-admission-retry.js";
 import { requestSqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
-import type { DB } from "../../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
-import { assertOStateLeasesWorkerOwnedInTransaction } from "../../state/o-state-lease-worker.js";
-import type { OStateLeaseIdentity } from "../../state/o-state-lease.types.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
+import { assertAurotroneStateLeasesWorkerOwnedInTransaction } from "../../state/aurotrone-state-lease-worker.js";
+import type { AurotroneStateLeaseIdentity } from "../../state/aurotrone-state-lease.types.js";
 import type { WorkerOperationContext } from "../../state/worker-operation-registry.js";
 import { assertSandboxStateOwnerPathCurrent } from "../sandbox/state-owner-path.js";
 import { assertWorkspaceFilesystemEvidence } from "../workspace-state-guard.js";
@@ -82,7 +82,7 @@ export function insertRegistryWorktreeInDatabase(
     provisionedPaths?: readonly string[];
     pendingId?: string;
   },
-  leases?: readonly OStateLeaseIdentity[],
+  leases?: readonly AurotroneStateLeaseIdentity[],
 ): void {
   if (pendingId !== undefined) {
     publishPendingWorktreeInDatabase(db, pendingId, record, leases);
@@ -125,7 +125,7 @@ export function updateRegistryWorktreeInDatabase(
     removalToken?: string;
     pendingId?: string;
   },
-  leases?: readonly OStateLeaseIdentity[],
+  leases?: readonly AurotroneStateLeaseIdentity[],
 ): void {
   const { id, patch } = input;
   if (input.pendingId !== undefined) {
@@ -201,7 +201,7 @@ export type WorktreeRunEndInput<T> = Pick<
 > & {
   value: T;
   receipt: string;
-  leases?: readonly OStateLeaseIdentity[];
+  leases?: readonly AurotroneStateLeaseIdentity[];
   predicates?: readonly WorktreeRegistryPredicate[];
 };
 
@@ -442,7 +442,7 @@ export function worktreeRunEndMutation<Input>(
   mutate: (
     db: EngineConnection,
     input: Input,
-    leases?: readonly OStateLeaseIdentity[],
+    leases?: readonly AurotroneStateLeaseIdentity[],
   ) => void,
   options?: { retryBusyBegin: true },
 ) {
@@ -457,7 +457,7 @@ export function worktreeRunEndMutation<Input>(
           assertSandboxStateOwnerPathCurrent(input.stateOwnerPath);
         }
         if (input.leases) {
-          assertOStateLeasesWorkerOwnedInTransaction(db, input.leases, stage);
+          assertAurotroneStateLeasesWorkerOwnedInTransaction(db, input.leases, stage);
         } else {
           requestSqliteWorkerOperationAdmission({ stage, facts: undefined });
         }
@@ -475,7 +475,7 @@ export function worktreeRunEndMutation<Input>(
       );
     };
     const run = (operation: typeof write, busyTimeoutMs?: number) =>
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         operation,
         { ...context.stateOptions(), database },
         { operationLabel, busyTimeoutMs },
@@ -516,12 +516,12 @@ export function claimWorktreeRemovalInDatabase(
     (params.retiredRemoval
       ? record.removed_at == null ||
         ![
-          `refs/o/snapshots/${params.worktreeId}`,
-          `refs/o/snapshots/clean-v1/${params.worktreeId}`,
+          `refs/aurotrone/snapshots/${params.worktreeId}`,
+          `refs/aurotrone/snapshots/clean-v1/${params.worktreeId}`,
         ].includes(record.snapshot_ref ?? "")
       : params.retiredExact
         ? record.removed_at == null ||
-          !record.snapshot_ref?.startsWith("refs/o/snapshots/exact-")
+          !record.snapshot_ref?.startsWith("refs/aurotrone/snapshots/exact-")
         : record.removed_at != null)
   ) {
     throw new WorktreeRemovalContentionError(

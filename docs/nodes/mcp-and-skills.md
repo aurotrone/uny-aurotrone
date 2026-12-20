@@ -46,7 +46,7 @@ call admitted tools directly.
 
 For a remote server protected by OAuth, supply an externally obtained bearer
 token through the `Authorization` header, as in `internalApi`. The node host
-skips server entries that request an O-managed OAuth flow by setting
+skips server entries that request an Aurotrone-managed OAuth flow by setting
 `auth: "oauth"` or an `oauth` block.
 
 A node-hosted tool can ask the user a question during a call. Enable

@@ -10,7 +10,7 @@ import {
   ConnectErrorDetailCodes,
   readConnectErrorDetailCode,
 } from "../../../../packages/gateway-protocol/src/connect-error-details.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { GatewayClient, GatewayClientRequestError } from "../../../../src/gateway/client.js";
 import { discoverGatewayBeacons } from "../../../../src/infra/bonjour-discovery.js";
 import { createDeferredCore } from "../../../../src/shared/deferred.js";
@@ -95,7 +95,7 @@ async function probeBrowserAuth(gateway: QaGatewayChild, origin: string) {
 }
 
 function observeBonjourRemovals(port: number) {
-  const child = spawn("avahi-browse", ["-prk", "_o-gw._tcp"], {
+  const child = spawn("avahi-browse", ["-prk", "_aurotrone-gw._tcp"], {
     stdio: ["ignore", "pipe", "pipe"],
   });
   const exited = once(child, "exit");
@@ -347,7 +347,7 @@ export async function proveHotReloadServicePolicy({
         );
 
         await patch({ gateway: { auth: { rateLimit: null } } });
-        const configured = await rpc<{ config: OConfig }>("config.get");
+        const configured = await rpc<{ config: AurotroneConfig }>("config.get");
         assert.equal(configured.config.gateway?.auth?.rateLimit, undefined);
         for (let attempt = 0; attempt < 3; attempt += 1) {
           assert.equal((await http(7)).status, 401);

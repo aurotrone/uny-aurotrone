@@ -1,6 +1,6 @@
 import path from "node:path";
-import type { AuthProfileStore } from "o/plugin-sdk/agent-runtime";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import type { AuthProfileStore } from "aurotrone/plugin-sdk/agent-runtime";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { codexModel, threadStartResult } from "./bounded-turn.test-harness.js";
 import { CodexAppServerClient } from "./client.js";

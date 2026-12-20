@@ -5,7 +5,7 @@ import Testing
 #if os(macOS)
 import AppKit
 #endif
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatInlineMathTests {
     @Test func `basic span splits from prose`() {
@@ -172,7 +172,7 @@ struct ChatInlineMathTests {
     }
 
     @Test @MainActor func `parse overflow retains other results and bounded cached failures`() throws {
-        let failure = #"\oCacheRetentionFailure"#
+        let failure = #"\aurotroneCacheRetentionFailure"#
         #expect(ChatMathParseCache.mathList(latex: failure) == nil)
         let first = try #require(ChatMathParseCache.mathList(latex: "x_{910000}"))
         var previous = first

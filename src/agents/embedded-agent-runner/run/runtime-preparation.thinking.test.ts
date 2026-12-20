@@ -14,9 +14,9 @@ import { withPluginRuntimeGenerationScope } from "../../../plugins/runtime/gener
 import type { ProviderPlugin } from "../../../plugins/types.js";
 import { loadBundledPluginFacade } from "../../../test-utils/bundled-plugin-public-surface.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { createTestAdmittedRunContext } from "../../admitted-run-context.test-support.js";
 import {
   clearRuntimeAuthProfileStoreSnapshots,
@@ -53,12 +53,12 @@ vi.mock("../../model-auth.js", async (importOriginal) => ({
     }) satisfies ResolvedProviderAuth,
 }));
 // mock-isolation: Runtime preparation uses synthetic credentials without host auth reads.
-vi.mock("o/plugin-sdk/provider-auth-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => ({
   resolveApiKeyForProvider: async () => ({ mode: "token", apiKey: "fixture-token" }),
   resolveProviderAuthProfileMetadataAsync: async () => ({}),
 }));
-vi.mock("o/plugin-sdk/provider-catalog-live-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-catalog-live-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/provider-catalog-live-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-catalog-live-runtime")>()),
   fetchLiveProviderModelRows: async () => [
     {
       slug: "gpt-5.6-luna",
@@ -93,13 +93,13 @@ const SUBSCRIPTION = "https://chatgpt.com/backend-api/codex";
 const EFFORTS = ["low", "medium", "high", "xhigh", "max", "ultra"];
 
 describe("selected route thinking metadata at runtime preparation", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   let root: string;
   let preparedModelRuntime: PreparedModelRuntimeSnapshot;
   let profilePolicy: ProviderModelProfilePolicy;
 
   beforeEach(async () => {
-    state = await createOTestState({ label: "effort-route", scenario: "minimal" });
+    state = await createAurotroneTestState({ label: "effort-route", scenario: "minimal" });
     root = state.workspaceDir;
     const { buildOpenAIProvider } = await loadBundledPluginFacade<{
       buildOpenAIProvider: () => ProviderPlugin;

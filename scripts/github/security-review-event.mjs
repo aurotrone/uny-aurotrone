@@ -214,7 +214,7 @@ async function reconcileCompletedRuns(api, prefix, repository, defaultBranch) {
       status = statuses.find(
         (entry) =>
           typeof entry.context === "string" &&
-          entry.context.toLowerCase() === "o/ci-gate" &&
+          entry.context.toLowerCase() === "aurotrone/ci-gate" &&
           entry.creator?.login === "github-actions[bot]" &&
           entry.creator?.type === "Bot",
       );
@@ -406,7 +406,7 @@ async function main() {
   if (!GITHUB_TOKEN || !GITHUB_EVENT_PATH || !GITHUB_EVENT_NAME || !GITHUB_REPOSITORY) {
     throw new Error("GitHub token, event, event name, and repository are required.");
   }
-  const api = createGitHubApi(GITHUB_TOKEN, { userAgent: "o-security-review-event" });
+  const api = createGitHubApi(GITHUB_TOKEN, { userAgent: "aurotrone-security-review-event" });
   const event = JSON.parse(await readFile(GITHUB_EVENT_PATH, "utf8"));
   const { selected, truncated } = await resolvePullRequests(
     api,
@@ -423,7 +423,7 @@ async function main() {
         owner,
         repo,
         pullRequest: { number: entry.pr, head: { sha: entry.head } },
-        context: "o/ci-gate",
+        context: "aurotrone/ci-gate",
         runUrl: `https://github.com/${owner}/${repo}/actions/runs/${GITHUB_RUN_ID}`,
       },
       "pending",

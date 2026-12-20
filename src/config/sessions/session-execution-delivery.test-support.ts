@@ -1,19 +1,19 @@
 import type {
   AgentDatabaseExecutionScope,
-  OAgentDatabaseExecution,
-} from "../../state/o-agent-execution-contract.js";
+  AurotroneAgentDatabaseExecution,
+} from "../../state/aurotrone-agent-execution-contract.js";
 
-type ExecutionModule = typeof import("../../state/o-agent-execution.js");
+type ExecutionModule = typeof import("../../state/aurotrone-agent-execution.js");
 
 export function decorateSessionExecutionCaptures(
   actual: ExecutionModule,
   decorateWorker: (worker: AgentDatabaseExecutionScope) => AgentDatabaseExecutionScope,
-  release?: (owner: OAgentDatabaseExecution) => Promise<void>,
+  release?: (owner: AurotroneAgentDatabaseExecution) => Promise<void>,
 ): Pick<
   ExecutionModule,
-  "captureOAgentDatabaseExecution" | "captureOAgentDatabaseExecutionAsync"
+  "captureAurotroneAgentDatabaseExecution" | "captureAurotroneAgentDatabaseExecutionAsync"
 > {
-  const decorate = <Execution extends OAgentDatabaseExecution>(
+  const decorate = <Execution extends AurotroneAgentDatabaseExecution>(
     owner: Execution,
   ): Execution => ({
     ...owner,
@@ -25,11 +25,11 @@ export function decorateSessionExecutionCaptures(
     ...(release ? { release: () => release(owner) } : {}),
   });
   return {
-    captureOAgentDatabaseExecution: (
-      ...args: Parameters<typeof actual.captureOAgentDatabaseExecution>
-    ) => decorate(actual.captureOAgentDatabaseExecution(...args)),
-    captureOAgentDatabaseExecutionAsync: async (
-      ...args: Parameters<typeof actual.captureOAgentDatabaseExecutionAsync>
-    ) => decorate(await actual.captureOAgentDatabaseExecutionAsync(...args)),
+    captureAurotroneAgentDatabaseExecution: (
+      ...args: Parameters<typeof actual.captureAurotroneAgentDatabaseExecution>
+    ) => decorate(actual.captureAurotroneAgentDatabaseExecution(...args)),
+    captureAurotroneAgentDatabaseExecutionAsync: async (
+      ...args: Parameters<typeof actual.captureAurotroneAgentDatabaseExecutionAsync>
+    ) => decorate(await actual.captureAurotroneAgentDatabaseExecutionAsync(...args)),
   };
 }

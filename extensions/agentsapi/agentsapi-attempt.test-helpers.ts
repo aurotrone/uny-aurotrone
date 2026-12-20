@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AgentHarnessAttemptParamsV2 } from "o/plugin-sdk/agent-harness-runtime";
-import { AuthStorage, ModelRegistry } from "o/plugin-sdk/agent-sessions";
+import type { AgentHarnessAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { AuthStorage, ModelRegistry } from "aurotrone/plugin-sdk/agent-sessions";
 import {
   createWorkspaceAttachmentPreparer,
   registerAgentWorkspaceAccess,
   type AgentWorkspaceAccess,
-} from "o/plugin-sdk/agent-workspace-runtime";
+} from "aurotrone/plugin-sdk/agent-workspace-runtime";
 import { onTestFinished, vi } from "vitest";
 import { createModel } from "./agentsapi.test-support.js";
 

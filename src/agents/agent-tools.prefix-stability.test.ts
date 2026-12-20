@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterAll, afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/io.js";
 import { deriveSessionMetaPatch } from "../config/sessions/metadata.js";
 import { patchSessionEntryCore, replaceSessionEntry } from "../config/sessions/session-accessor.js";
@@ -24,7 +24,7 @@ import {
 import { createTestOperatorAuthority } from "./admitted-run-context.test-support.js";
 import { narrowToolsAllowToSenderCeiling } from "./agent-command-execution-identity.js";
 import { isAgentToolExecutionAvailable } from "./agent-tool-availability.js";
-import { createOCodingTools, createOCodingToolsInternal } from "./agent-tools.js";
+import { createAurotroneCodingTools, createAurotroneCodingToolsInternal } from "./agent-tools.js";
 import { isCodeModeControlTool } from "./code-mode-control-tools.js";
 import {
   applyCodeModeCatalog,
@@ -48,7 +48,7 @@ import {
 } from "./embedded-agent-runner/session-prompt-state.js";
 import { resolveSessionToolPolicyDigest } from "./embedded-agent-runner/session-tool-checkpoint.js";
 import { createAgentHarnessToolSurfaceRuntimeCore } from "./harness/tool-surface-bridge.js";
-import { createOTools } from "./o-tools.js";
+import { createAurotroneTools } from "./aurotrone-tools.js";
 import { participationAllowsTool, type ParticipationCeiling } from "./participation-ceiling.js";
 import { prepareParticipationTestRun } from "./participation-ceiling.test-support.js";
 import { prepareRunSessionPermissionPolicy } from "./session-permission-policy.js";
@@ -60,14 +60,14 @@ import { clearToolSearchCatalog, createToolSearchCatalogRef } from "./tool-searc
 import { withCronManagementCaller } from "./tools/cron-tool.management.test-support.js";
 import { withGatewayToolCallerIdentity } from "./tools/gateway-caller-context.js";
 
-vi.mock("./o-plugin-tools.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./o-plugin-tools.js")>()),
-  resolveOPluginToolsForOptions: () => [],
+vi.mock("./aurotrone-plugin-tools.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./aurotrone-plugin-tools.js")>()),
+  resolveAurotronePluginToolsForOptions: () => [],
 }));
 
-type ToolOptions = NonNullable<Parameters<typeof createOCodingTools>[0]>;
+type ToolOptions = NonNullable<Parameters<typeof createAurotroneCodingTools>[0]>;
 
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: { entries: { main: {} } },
   tools: { codeMode: false, toolSearch: false },
 };
@@ -76,7 +76,7 @@ const session: ToolOptions = {
   config,
   agentId: "main",
   sessionKey: "agent:main:telegram:direct:owner",
-  workspaceDir: "/tmp/o-prefix-stability",
+  workspaceDir: "/tmp/aurotrone-prefix-stability",
   messageProvider: "telegram",
   messageTo: "telegram:owner",
   trigger: "user",
@@ -93,7 +93,7 @@ function completionTurn(sourceTool: string): ToolOptions {
 }
 const userTurn = { ...session, runId: "run-user", senderId: "owner", senderIsOwner: true };
 
-function surface(tools: ReturnType<typeof createOCodingTools>) {
+function surface(tools: ReturnType<typeof createAurotroneCodingTools>) {
   return tools.map((tool) =>
     JSON.stringify({ name: tool.name, description: tool.description, parameters: tool.parameters }),
   );
@@ -102,7 +102,7 @@ function surface(tools: ReturnType<typeof createOCodingTools>) {
 async function webchatSession(clientKind: "browser" | "cli" | "acp" = "browser") {
   const sessionKey = "agent:main:dashboard:prefix-proof";
   const store = path.join(sessionDirs.make(), "sessions.json");
-  const sessionConfig: OConfig = { ...config, session: { store } };
+  const sessionConfig: AurotroneConfig = { ...config, session: { store } };
   setRuntimeConfigSnapshot(sessionConfig);
   const scope = { agentId: "main", sessionKey, storePath: store };
   await replaceSessionEntry(scope, {
@@ -158,7 +158,7 @@ it.each(["browser", "cli", "acp"] as const)(
       clearEmbeddedSessionPromptStates([sessionId]);
     });
     const render = (options: ToolOptions) => {
-      const tools = createOCodingTools(options);
+      const tools = createAurotroneCodingTools(options);
       const catalogRef = createToolSearchCatalogRef();
       const ctx = { config: options.config, catalogRef };
       onTestFinished(() => clearToolSearchCatalog(ctx));
@@ -198,7 +198,7 @@ it.each(["browser", "cli", "acp"] as const)(
     );
     expect(expected.prefix.names).toContain("message");
     expect(expected.prefix.names).toContain("sessions_create");
-    const listed = createOCodingTools(operator);
+    const listed = createAurotroneCodingTools(operator);
     const available = (name: string) =>
       isAgentToolExecutionAvailable(listed.find((tool) => tool.name === name)!);
     expect(expected.prefix.names).toEqual(expect.arrayContaining(["ask_user", "screen"]));
@@ -234,7 +234,7 @@ it.each(["browser", "cli", "acp"] as const)(
     expect(restored.change).toContain("- nodes: paired Gateway nodes");
 
     await update({ ...callerContext, GatewayClientCaps: [] });
-    const refreshed = createOCodingTools({ ...operator, clientCaps: [] });
+    const refreshed = createAurotroneCodingTools({ ...operator, clientCaps: [] });
     expect(refreshed.map((tool) => tool.name)).toEqual(expected.prefix.names);
     expect(isAgentToolExecutionAvailable(refreshed.find((tool) => tool.name === "screen")!)).toBe(
       false,
@@ -254,7 +254,7 @@ it("retains WebChat prompt reactions independently of an external delivery route
   await update(external);
   await update({ ...callerContext, OriginatingChannel: "telegram" });
   const render = (options: ToolOptions) => {
-    const message = createOCodingTools(options).find((tool) => tool.name === "message")!;
+    const message = createAurotroneCodingTools(options).find((tool) => tool.name === "message")!;
     expect(message.parameters).toHaveProperty(
       "properties.action.enum",
       expect.arrayContaining(["react"]),
@@ -286,7 +286,7 @@ it("keeps the message definition when a channel turn or outbound send follows We
     clientCaps: undefined,
   };
   const render = (options: ToolOptions) =>
-    surface(createOCodingTools(options).filter((tool) => tool.name === "message"));
+    surface(createAurotroneCodingTools(options).filter((tool) => tool.name === "message"));
   const expected = render(operator);
   expect(expected).toHaveLength(1);
   await update(external);
@@ -311,7 +311,7 @@ it.each([true, false])(
   "keeps GitHub definitions and the catalog across operator and wake turns (publication=%s)",
   async (githubPublicationAvailable) => {
     const render = (options: ToolOptions) => {
-      const tools = createOCodingTools({ ...options, githubPublicationAvailable }).filter(
+      const tools = createAurotroneCodingTools({ ...options, githubPublicationAvailable }).filter(
         (tool) => tool.name.startsWith("github_"),
       );
       expect(tools.some((tool) => tool.name === "github_publish")).toBe(true);
@@ -349,7 +349,7 @@ it.each([true, false])(
 it("refuses a wake-turn screen call without a requesting UI through the execution gate", async () => {
   const { wake } = await webchatSession();
   for (const senderIsOwner of [false, true]) {
-    const screen = createOCodingTools({ ...wake, senderIsOwner }).find(
+    const screen = createAurotroneCodingTools({ ...wake, senderIsOwner }).find(
       (tool) => tool.name === "screen",
     );
     expect(screen).toBeDefined();
@@ -369,12 +369,12 @@ it.each(["channel-owner", "unknown"] as const)(
     const runId = `run-cron-manager-${origin}`;
     const granted = await withCronManagementCaller(
       runId,
-      async () => surface(createOCodingTools({ ...turn, runId, sessionId: "granted" })),
+      async () => surface(createAurotroneCodingTools({ ...turn, runId, sessionId: "granted" })),
       origin,
     );
     expect(granted.some((tool) => tool.includes('"name":"automations"'))).toBe(true);
     const ungranted = { ...turn, runId: "run-no-grant", sessionId: "fresh" };
-    expect(surface(createOCodingTools(ungranted))).toEqual(granted);
+    expect(surface(createAurotroneCodingTools(ungranted))).toEqual(granted);
   },
 );
 
@@ -385,7 +385,7 @@ beforeEach(() => {
 afterEach(() => clearRuntimeConfigSnapshot());
 
 it("produces no raw dictionary findings for the default core tools", () => {
-  const tools = createOCodingTools({
+  const tools = createAurotroneCodingTools({
     config: {},
     modelProvider: "openai",
     modelId: "gpt-5.4",
@@ -412,8 +412,8 @@ it.each<[string, ToolOptions]>([
     },
   ],
 ])("offers the user turn's exact tool definitions on a %s turn", (_kind, options) => {
-  expect(surface(createOCodingTools(options))).toEqual(
-    surface(createOCodingTools(userTurn)),
+  expect(surface(createAurotroneCodingTools(options))).toEqual(
+    surface(createAurotroneCodingTools(userTurn)),
   );
 });
 it("offers the human turn's skill authoring definitions on an internal turn", async () => {
@@ -431,7 +431,7 @@ it("offers the human turn's skill authoring definitions on an internal turn", as
     options: ToolOptions,
     skillLibraryAuthoring?: SkillLibraryAuthoringCapability,
   ) =>
-    createOCodingTools({
+    createAurotroneCodingTools({
       ...options,
       ...(skillLibraryAuthoring ? { skillLibraryAuthoring } : {}),
     }).filter((tool) => tool.name === "skill_library");
@@ -467,8 +467,8 @@ it("lists skill_library from a channel-first turn and runs it on the granted ope
       };
     },
   };
-  const channelTurn = createOCodingTools(userTurn);
-  const operatorTurn = createOCodingTools({
+  const channelTurn = createAurotroneCodingTools(userTurn);
+  const operatorTurn = createAurotroneCodingTools({
     ...userTurn,
     messageProvider: "webchat",
     messageChannel: "webchat",
@@ -499,7 +499,7 @@ it("lists skill_library from a channel-first turn and runs it on the granted ope
 it("offers the same message definition on a source-bound completion turn", () => {
   const assemble = (sourceReplyOnly: boolean) =>
     surface(
-      createOTools({
+      createAurotroneTools({
         config,
         agentSessionKey: session.sessionKey,
         agentChannel: "telegram",
@@ -527,7 +527,7 @@ it.each(["agent:main:operator-task", "agent:main:telegram:direct:owner"])(
       ]),
     );
     const messageDefinition = (options: ToolOptions) => {
-      const tool = createOCodingTools({
+      const tool = createAurotroneCodingTools({
         ...session,
         ...options,
         sessionKey,
@@ -554,10 +554,10 @@ it.each(["agent:main:operator-task", "agent:main:telegram:direct:owner"])(
   },
 );
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-prefix-handoff-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-prefix-handoff-");
 it("offers the session's tool definitions and refuses tools outside the replayed authority", async () => {
   const store = path.join(sessionDirs.make(), "{agentId}", "sessions.json");
-  const handoffConfig: OConfig = { ...config, session: { store } };
+  const handoffConfig: AurotroneConfig = { ...config, session: { store } };
   setRuntimeConfigSnapshot(handoffConfig);
   const requesterSessionKey = session.sessionKey!;
   const childSessionKey = "agent:main:subagent:child";
@@ -601,14 +601,14 @@ it("offers the session's tool definitions and refuses tools outside the replayed
   };
   const conversationCapabilityProfile = await prepareConversationCapabilityProfile(request);
   expect(conversationCapabilityProfile.policy.requesterPolicySource).toBe("completion-handoff");
-  const completion = createOCodingTools({
+  const completion = createAurotroneCodingTools({
     ...request,
     runId: "run-handoff",
     senderIsOwner: false,
     sourceReplyDeliveryMode: "message_tool_only",
     conversationCapabilityProfile,
   });
-  const user = createOCodingTools({
+  const user = createAurotroneCodingTools({
     ...userTurn,
     config: handoffConfig,
     sessionId: "requester-session",
@@ -666,7 +666,7 @@ it("sends one tool surface and one system prompt to every source and client of a
       entries,
     });
     system.commit();
-    const built = createOCodingTools(options);
+    const built = createAurotroneCodingTools(options);
     sent.built.add(JSON.stringify(surface(built)));
     const tools = prepareSessionToolSurface({
       state: lease.state,
@@ -742,7 +742,7 @@ it("sends one tool surface and one system prompt to every source and client of a
   ).toBeGreaterThan(1);
 });
 
-it.each<[string, NonNullable<OConfig["tools"]>, boolean]>([
+it.each<[string, NonNullable<AurotroneConfig["tools"]>, boolean]>([
   ["Tool Search off", { toolSearch: false }, true],
   ["an include list", { toolSearch: { enabled: true, mode: "tools", include: [] } }, true],
   ["Code Mode", { codeMode: true, toolSearch: true }, false],
@@ -750,7 +750,7 @@ it.each<[string, NonNullable<OConfig["tools"]>, boolean]>([
   "lists one tool set with %s and refuses a tool until the turn allows it",
   async (_surface, tools, includeToolSearchControls) => {
     const { sessionConfig, operator } = await webchatSession();
-    const surfaceConfig: OConfig = {
+    const surfaceConfig: AurotroneConfig = {
       ...sessionConfig,
       tools: { ...sessionConfig.tools, ...tools },
     };
@@ -766,8 +766,8 @@ it.each<[string, NonNullable<OConfig["tools"]>, boolean]>([
       disableMessageTool: true,
       trigger: "event",
     };
-    const narrowed = createOCodingTools(narrowedTurn);
-    const full = createOCodingTools(operatorTurn);
+    const narrowed = createAurotroneCodingTools(narrowedTurn);
+    const full = createAurotroneCodingTools(operatorTurn);
     expect(surface(narrowed)).toEqual(surface(full));
     for (const name of ["message", "screen"]) {
       const before = narrowed.find((tool) => tool.name === name)!;
@@ -783,7 +783,7 @@ it.each<[string, NonNullable<OConfig["tools"]>, boolean]>([
 
 it("lists one tool set for a run allowlist and a per-sender deny, and refuses their calls", async () => {
   const { sessionConfig, operator } = await webchatSession();
-  const deniedConfig: OConfig = {
+  const deniedConfig: AurotroneConfig = {
     ...sessionConfig,
     tools: {
       ...sessionConfig.tools,
@@ -800,9 +800,9 @@ it("lists one tool set for a run allowlist and a per-sender deny, and refuses th
     runtimeToolAllowlist: ["read"],
   };
   const guest: ToolOptions = { ...owner, senderId: "guest", senderIsOwner: false };
-  const full = createOCodingTools(owner);
-  const narrowed = createOCodingTools(wake);
-  const denied = createOCodingTools(guest);
+  const full = createAurotroneCodingTools(owner);
+  const narrowed = createAurotroneCodingTools(wake);
+  const denied = createAurotroneCodingTools(guest);
   expect(surface(narrowed)).toEqual(surface(full));
   expect(surface(denied)).toEqual(surface(full));
   const guestFetch = denied.find((tool) => tool.name === "web_fetch")!;
@@ -826,7 +826,7 @@ async function senderCeilingTools(
     executionGrant.permissionCeiling === "read-only"
       ? toolGrantNames(narrowToolsAllowToSenderCeiling(undefined))
       : undefined;
-  const tools = createOCodingTools({
+  const tools = createAurotroneCodingTools({
     ...operator,
     workspaceDir: root,
     runtimeToolAllowlist: toolsAllow,
@@ -905,7 +905,7 @@ it.each(["workspace", "guarded"] as const)(
 
 it("lists one MCP tool set for a per-sender deny, and refuses the denied sender's call", async () => {
   const { sessionKey, sessionConfig, operator } = await webchatSession();
-  const deniedConfig: OConfig = {
+  const deniedConfig: AurotroneConfig = {
     ...sessionConfig,
     tools: { ...sessionConfig.tools, toolsBySender: { "id:guest": { deny: ["docs__*"] } } },
   };
@@ -928,7 +928,7 @@ it("lists one MCP tool set for a per-sender deny, and refuses the denied sender'
       warn: () => {},
       fixedListing: true,
     });
-    return [...createOCodingTools(turn), ...mcp];
+    return [...createAurotroneCodingTools(turn), ...mcp];
   };
   const full = await turnTools(owner);
   const denied = await turnTools(guest);
@@ -969,14 +969,14 @@ it("keeps the owner's write tools when a read-only participant starts the tool s
   });
   const turn = async (participationCeiling?: ParticipationCeiling) => {
     const built = participationCeiling
-      ? createOCodingToolsInternal({
+      ? createAurotroneCodingToolsInternal({
           ...operator,
           unverifiedExecutionPolicy: true,
           senderId: "guest",
           senderIsOwner: false,
           pluginExecutionAuthority: participant.pluginExecutionAuthority,
         })
-      : createOCodingTools(operator);
+      : createAurotroneCodingTools(operator);
     const toolPolicy = selectSessionToolPolicyDigest(
       {
         config: sessionConfig,
@@ -1012,7 +1012,7 @@ it("keeps the owner's write tools when a read-only participant starts the tool s
   const owner = await turn();
   expect(owner.tools.map((tool) => tool.name)).toEqual(expect.arrayContaining(["write", "edit"]));
   expect(surface(owner.tools).toSorted()).toEqual(
-    surface(createOCodingTools(operator)).toSorted(),
+    surface(createAurotroneCodingTools(operator)).toSorted(),
   );
   const guestAgain = await turn(ceiling);
   expect(surface(guestAgain.tools)).toEqual(surface(owner.tools));
@@ -1027,15 +1027,15 @@ it("keeps one owner list across a participant turn in a shared session", async (
     profileId: "guest-profile",
     sessionKey,
   });
-  const ownerBefore = createOCodingTools(operator);
-  const guestTurn = createOCodingToolsInternal({
+  const ownerBefore = createAurotroneCodingTools(operator);
+  const guestTurn = createAurotroneCodingToolsInternal({
     ...operator,
     unverifiedExecutionPolicy: true,
     senderId: "guest",
     senderIsOwner: false,
     pluginExecutionAuthority: participant.pluginExecutionAuthority,
   });
-  const ownerAfter = createOCodingTools(operator);
+  const ownerAfter = createAurotroneCodingTools(operator);
   expect(surface(ownerAfter)).toEqual(surface(ownerBefore));
   expect(surface(guestTurn)).toEqual(surface(ownerBefore));
   const gated = guestTurn.filter((tool) => !isAgentToolExecutionAvailable(tool));
@@ -1060,7 +1060,7 @@ it("lists the owner's file mutation tools to a guest but refuses those outside i
   const workspaceDir = sessionDirs.make();
   const seed = path.join(workspaceDir, "seed.txt");
   await fs.writeFile(seed, "seed");
-  const owner = createOCodingTools({ ...operator, workspaceDir });
+  const owner = createAurotroneCodingTools({ ...operator, workspaceDir });
   const participant = prepareParticipationTestRun({
     kind: "send",
     profileId: "guest-profile",
@@ -1074,7 +1074,7 @@ it("lists the owner's file mutation tools to a guest but refuses those outside i
       root: workspaceDir,
     },
   });
-  const guestTurn = createOCodingToolsInternal({
+  const guestTurn = createAurotroneCodingToolsInternal({
     ...operator,
     workspaceDir,
     unverifiedExecutionPolicy: true,
@@ -1108,7 +1108,7 @@ it.each([
   "gives a participant the owner's Code Mode surface and pin only under %s",
   async (executor, shared) => {
     const { sessionKey, sessionConfig, operator } = await webchatSession();
-    const codeModeConfig: OConfig = {
+    const codeModeConfig: AurotroneConfig = {
       ...sessionConfig,
       tools: { ...sessionConfig.tools, codeMode: { enabled: true, executor } },
     };
@@ -1126,7 +1126,7 @@ it.each([
       modelId: "claude-test",
       participationCeiling: authority.participationCeiling,
     };
-    const compact = (tools: ReturnType<typeof createOCodingTools>, guest: boolean) => {
+    const compact = (tools: ReturnType<typeof createAurotroneCodingTools>, guest: boolean) => {
       const runtime = createAgentHarnessToolSurfaceRuntimeCore(
         {
           config: codeModeConfig,
@@ -1141,9 +1141,9 @@ it.each([
       onTestFinished(runtime.cleanup);
       return runtime.compactTools(tools, { localModelLeanApplied: true }).tools;
     };
-    const ownerTools = compact(createOCodingTools(owner), false);
+    const ownerTools = compact(createAurotroneCodingTools(owner), false);
     const guestTools = compact(
-      createOCodingToolsInternal({
+      createAurotroneCodingToolsInternal({
         ...owner,
         unverifiedExecutionPolicy: true,
         senderId: "guest",
@@ -1178,7 +1178,7 @@ it.each([
 
 it("keeps the owner's Code Mode write tools when a read-only participant starts a QuickJS series", async () => {
   const { sessionKey, sessionConfig, operator } = await webchatSession();
-  const quickjsConfig: OConfig = {
+  const quickjsConfig: AurotroneConfig = {
     ...sessionConfig,
     tools: { ...sessionConfig.tools, codeMode: { enabled: true, executor: "quickjs" } },
   };
@@ -1227,14 +1227,14 @@ it("keeps the owner's Code Mode write tools when a read-only participant starts 
     );
     onTestFinished(runtime.cleanup);
     const built = guest
-      ? createOCodingToolsInternal({
+      ? createAurotroneCodingToolsInternal({
           ...owner,
           unverifiedExecutionPolicy: true,
           senderId: "guest",
           senderIsOwner: false,
           pluginExecutionAuthority: authority,
         })
-      : createOCodingTools(owner);
+      : createAurotroneCodingTools(owner);
     const visible = runtime.compactTools(built, { localModelLeanApplied: true }).tools;
     const catalog = (runtime.toolSearchCatalogRef?.current?.entries ?? []).map(
       (entry) => entry.name,

@@ -1,5 +1,5 @@
-import { stringEnum } from "o/plugin-sdk/channel-actions";
-import type { AnyAgentTool } from "o/plugin-sdk/plugin-entry";
+import { stringEnum } from "aurotrone/plugin-sdk/channel-actions";
+import type { AnyAgentTool } from "aurotrone/plugin-sdk/plugin-entry";
 import { Type } from "typebox";
 
 export const OLLAMA_NODE_INFERENCE_CAPABILITY = "local-inference";

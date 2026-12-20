@@ -1,11 +1,11 @@
-package ai.o.app.wear
+package ai.aurotrone.app.wear
 
-import ai.o.app.WEAR_AGENT_PULSE_PHONE_BUDGET_MILLIS
-import ai.o.app.chat.ChatSwarmDot
-import ai.o.app.chat.ChatSwarmDotStatus
-import ai.o.app.chat.ChatSwarmGroup
-import ai.o.app.chat.ChatSwarmPhase
-import ai.o.app.readWearAgentPulseComponent
+import ai.aurotrone.app.WEAR_AGENT_PULSE_PHONE_BUDGET_MILLIS
+import ai.aurotrone.app.chat.ChatSwarmDot
+import ai.aurotrone.app.chat.ChatSwarmDotStatus
+import ai.aurotrone.app.chat.ChatSwarmGroup
+import ai.aurotrone.app.chat.ChatSwarmPhase
+import ai.aurotrone.app.readWearAgentPulseComponent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay

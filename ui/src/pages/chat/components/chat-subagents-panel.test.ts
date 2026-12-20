@@ -52,7 +52,7 @@ function mountPanel(handler: (method: string, params?: unknown) => unknown, mobi
     () => createComponent(ChatSubagentsPanel, { sessionKey: "agent:main:parent", mobile }),
     { wrapper: provider.wrapper },
   );
-  const panel = view.container.querySelector("o-chat-subagents-panel")!;
+  const panel = view.container.querySelector("aurotrone-chat-subagents-panel")!;
   const find = (selector: string) => panel.querySelector<HTMLButtonElement>(selector);
   const waitForCount = (selector: string, count: number) =>
     waitForSolid(() => expect(panel.querySelectorAll(selector)).toHaveLength(count));
@@ -96,7 +96,7 @@ it("retains detail while hidden and applies a show request after its complete sc
     throw new Error(`Unexpected method: ${method}`);
   });
   const { panel } = mountPanel(request);
-  const pane = () => panel.querySelector("o-chat-pane");
+  const pane = () => panel.querySelector("aurotrone-chat-pane");
   const setPresented = async (presented: boolean) => {
     panel.presented = presented;
     await panel.updateComplete;
@@ -212,14 +212,14 @@ it("leaves mobile child history with the embedded transcript", async () => {
   await f.waitForCount(".chat-subagents-mobile__open", 7);
   f.panel.querySelectorAll<HTMLButtonElement>(".chat-subagents-mobile__open")[6]!.click();
   await waitForSolid(() =>
-    expect(f.panel.querySelector("o-chat-pane")?.sessionKey).toBe(rows[6]!.key),
+    expect(f.panel.querySelector("aurotrone-chat-pane")?.sessionKey).toBe(rows[6]!.key),
   );
   await f.panel.updateComplete;
   await nextFrame();
   expect(getHistory).not.toHaveBeenCalled();
   f.panel.mobile = false;
   await waitForSolid(() => expect(getHistory).toHaveBeenCalledTimes(1));
-  expect(f.panel.querySelector("o-chat-pane")?.sessionKey).toBe(rows[6]!.key);
+  expect(f.panel.querySelector("aurotrone-chat-pane")?.sessionKey).toBe(rows[6]!.key);
 });
 
 it("leaves a warm roster on mobile without re-reading a finished detail", async () => {
@@ -234,7 +234,7 @@ it("leaves a warm roster on mobile without re-reading a finished detail", async 
   await nextFrame();
   f.panel.mobile = true;
   await waitForSolid(() =>
-    expect(f.panel.querySelector("o-chat-pane")?.viewport?.mergedChrome).toBe(true),
+    expect(f.panel.querySelector("aurotrone-chat-pane")?.viewport?.mergedChrome).toBe(true),
   );
   await nextFrame();
   expect(read).toHaveBeenCalledTimes(1);
@@ -430,7 +430,7 @@ it.each([undefined, false, true])(
 
     const last = finished.at(-1)!;
     f.panel.showRequest = () => last.key;
-    const detail = () => f.panel.querySelector("o-chat-pane");
+    const detail = () => f.panel.querySelector("aurotrone-chat-pane");
     await waitForSolid(() => expect(detail()?.sessionKey).toBe(last.key));
     detail()!.subagentReader?.onBack();
     await waitForSolid(() => expect(detail()).toBeNull());
@@ -703,7 +703,7 @@ it.each([undefined, true])(
     f.find(stopSelector)!.click();
     if (mobile) {
       const confirm = () =>
-        document.querySelector<HTMLButtonElement>("o-modal-actions .danger");
+        document.querySelector<HTMLButtonElement>("aurotrone-modal-actions .danger");
       await vi.dynamicImportSettled();
       await waitForSolid(() => expect(confirm()).not.toBeNull());
       confirm()!.click();
@@ -719,8 +719,8 @@ it.each([undefined, true])(
         document.activeElement.blur();
       }
       f.find(openSelector(mobile))!.click();
-      await waitForSolid(() => expect(f.panel.querySelector("o-chat-pane")).not.toBeNull());
-      f.panel.querySelector("o-chat-pane")!.subagentReader?.onBack();
+      await waitForSolid(() => expect(f.panel.querySelector("aurotrone-chat-pane")).not.toBeNull());
+      f.panel.querySelector("aurotrone-chat-pane")!.subagentReader?.onBack();
       await waitForSolid(() => expect(document.activeElement).toBe(retry()));
     }
     retry()!.click();
@@ -755,12 +755,12 @@ it("keeps desktop row Stop feedback independent, preserves navigation, and relea
   retainedOpen.click();
   await waitForSolid(() =>
     expect(
-      f.panel.querySelector("o-chat-pane"),
+      f.panel.querySelector("aurotrone-chat-pane"),
       "opens detail while Stop is held",
     ).not.toBeNull(),
   );
-  f.panel.querySelector("o-chat-pane")!.subagentReader?.onBack();
-  await waitForSolid(() => expect(f.panel.querySelector("o-chat-pane")).toBeNull());
+  f.panel.querySelector("aurotrone-chat-pane")!.subagentReader?.onBack();
+  await waitForSolid(() => expect(f.panel.querySelector("aurotrone-chat-pane")).toBeNull());
   expect(f.panel.querySelector(".subagents-desktop__open")).toBe(retainedOpen);
   holdRefresh = true;
   aborted.resolve({ aborted: true });
@@ -779,7 +779,7 @@ it("does not redirect a mobile confirmation to a replacement run", async () => {
   const f = mountRows(() => [row], true, { abort: () => ({ aborted: true }) });
   await f.waitForCount(".chat-subagents-mobile__stop", 1);
   f.find(".chat-subagents-mobile__stop")!.click();
-  const confirm = () => document.querySelector<HTMLButtonElement>("o-modal-actions .danger");
+  const confirm = () => document.querySelector<HTMLButtonElement>("aurotrone-modal-actions .danger");
   await vi.dynamicImportSettled();
   await waitForSolid(() => expect(confirm()).not.toBeNull());
   row = { ...row, activeRunIds: ["replacement-run"], updatedAt: 2 };
@@ -842,7 +842,7 @@ it("dismisses a confirmed deletion of the inspected incarnation while finished p
   const button = ".subagents-desktop__open";
   await f.waitForCount(button, 1);
   f.find(button)!.click();
-  const detail = () => f.panel.querySelector("o-chat-pane");
+  const detail = () => f.panel.querySelector("aurotrone-chat-pane");
   await waitForSolid(() => expect(detail()?.sessionKey).toBe(selected.key));
   let phase: "confirmed" | "pending" = "confirmed";
   const notify = () => f.sessions.refresh({ force: true });
@@ -890,7 +890,7 @@ it("holds an off-page successor detail until its own generation is known", async
   await f.waitForCount(".subagents-desktop__open", 1);
   f.panel.showRequest = () => successor.key;
   await started.promise;
-  const detail = () => f.panel.querySelector("o-chat-pane");
+  const detail = () => f.panel.querySelector("aurotrone-chat-pane");
   await waitForSolid(() => expect(detail()?.sessionKey).toBe(successor.key));
   const deletion = vi
     .spyOn(f.sessions, "deletionState")

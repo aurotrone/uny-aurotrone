@@ -1,15 +1,15 @@
 import { expect, it, vi } from "vitest";
 
 // mock-isolation: Pure memory selectors must load without initializing session storage.
-vi.mock("o/plugin-sdk/memory-core-host-engine-sessions", () => {
+vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-sessions", () => {
   throw new Error("Memory retrieval selectors loaded the session-store runtime");
 });
 // mock-isolation: Read kernels must not initialize provider discovery or writable store owners.
-vi.mock("o/plugin-sdk/memory-core-host-engine-embeddings", () => {
+vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-embeddings", () => {
   throw new Error("Memory retrieval loaded the embedding-provider runtime");
 });
 // mock-isolation: Read kernels must not initialize the host database runtime.
-vi.mock("o/plugin-sdk/sqlite-runtime", () => {
+vi.mock("aurotrone/plugin-sdk/sqlite-runtime", () => {
   throw new Error("Memory retrieval loaded the host database runtime");
 });
 

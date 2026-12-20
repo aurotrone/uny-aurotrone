@@ -8,7 +8,7 @@ import {
   testing as sessionBindingTesting,
   type SessionBindingRecord,
 } from "../../infra/outbound/session-binding-service.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import { finalizeInboundContext } from "./inbound-context.js";
 import { initSessionState, resolveReplySessionPreprocessingState } from "./session.js";
 import { readSessionStore } from "./test/session.test-support.js";
@@ -19,7 +19,7 @@ vi.mock("../../infra/channel-summary.js", () => ({ buildChannelSummary: vi.fn(as
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 beforeEach(() => sessionBindingTesting.resetSessionBindingAdaptersForTests());
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   sessionBindingTesting.resetSessionBindingAdaptersForTests();
 });
 
@@ -35,7 +35,7 @@ function createSessionParams() {
       ChatType: "direct",
     }),
     cfg: {
-      session: { store: path.join(tempDirs.make("o-binding-activity-"), "sessions.json") },
+      session: { store: path.join(tempDirs.make("aurotrone-binding-activity-"), "sessions.json") },
     },
     commandAuthorized: true,
   };

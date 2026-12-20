@@ -42,7 +42,7 @@ vi.mock("../../config/plugin-auto-enable.js", () => ({
   applyPluginAutoEnable: (a: unknown) => applyPluginAutoEnable(a as { config: unknown }),
 }));
 vi.mock("../../plugins/loader.js", () => ({
-  loadOPlugins: vi.fn(),
+  loadAurotronePlugins: vi.fn(),
   loadPluginRegistryHandle: vi.fn(),
 }));
 
@@ -90,9 +90,9 @@ function createManifestChannelPlugin(id: string, channels: string[]): PluginMani
     id,
     channels,
     origin: "workspace",
-    rootDir: `/tmp/o-test/${id}`,
-    source: `/tmp/o-test/${id}/index.ts`,
-    manifestPath: `/tmp/o-test/${id}/o.plugin.json`,
+    rootDir: `/tmp/aurotrone-test/${id}`,
+    source: `/tmp/aurotrone-test/${id}/index.ts`,
+    manifestPath: `/tmp/aurotrone-test/${id}/aurotrone.plugin.json`,
   });
 }
 

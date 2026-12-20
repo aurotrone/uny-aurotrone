@@ -3,7 +3,7 @@ import path from "node:path";
 import { expect, it } from "vitest";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import type { ToolAvailabilityReport } from "../agents/tool-availability-explanation.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createStartupTestState } from "./server-startup.test-support.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "./test-helpers.e2e.js";
 
@@ -27,7 +27,7 @@ it("serves api.runtime.agent.explainToolAvailability from a plugin Gateway metho
         }),
       );
       await fs.writeFile(
-        path.join(pluginDir, "o.plugin.json"),
+        path.join(pluginDir, "aurotrone.plugin.json"),
         JSON.stringify({
           id: PLUGIN_ID,
           activation: { onStartup: true },
@@ -48,7 +48,7 @@ it("serves api.runtime.agent.explainToolAvailability from a plugin Gateway metho
         } };`,
       );
       const token = "tool-availability-gateway-token";
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           ownership: "explicit",
           defaults: {

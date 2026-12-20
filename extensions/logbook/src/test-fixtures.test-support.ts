@@ -1,8 +1,8 @@
 import { realpathSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, vi } from "vitest";
 import { resolveLogbookConfig } from "./config.js";
 import { LogbookService } from "./service.js";

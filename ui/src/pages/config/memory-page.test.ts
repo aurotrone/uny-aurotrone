@@ -516,7 +516,7 @@ it("mounts the presentation for the Settings agent and keeps it through a same-c
   const { element, settingsViews, setPhase, settingsAgentSelection } = page;
   await waitForSolid(() => expect(settingsViews.at(-1)?.snapshot.agentId).toBe("research"));
   const first = settingsViews.at(-1)!;
-  expect(element.querySelectorAll("o-agent-select")).toHaveLength(0);
+  expect(element.querySelectorAll("aurotrone-agent-select")).toHaveLength(0);
   settingsAgentSelection.set("main");
   await waitForSolid(() => expect(settingsViews.at(-1)?.snapshot.agentId).toBe("main"));
   expect(first.context.signal.aborted).toBe(true);

@@ -50,7 +50,7 @@ it("requires the exact Vercel canonical and wire IDs for embedded chat", () => {
     { runtime: "claude-cli" },
   ]) {
     const { resolved } = prepareCandidateModelProfile({ ...route, ...variant }).modelProfile;
-    expect(resolved.profileId).toBe("o/base");
+    expect(resolved.profileId).toBe("aurotrone/base");
     expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toBeUndefined();
   }
 });
@@ -76,20 +76,20 @@ it("carries the registered Opus default into the Vercel Messages request", async
   );
   const prepared = prepareCandidateModelProfile({ ...route, wireModelId: model.id });
   const { resolved, toolSearch } = prepared.modelProfile;
-  const profileId = "o/vercel-claude-opus-4-6";
+  const profileId = "aurotrone/vercel-claude-opus-4-6";
   expect(resolved.profileId).toBe(profileId);
   expect(resolved.selection.source).toBe("model");
   expect(resolved.ancestry.map((ancestor) => ancestor.profileId)).toEqual([
-    "o/base",
+    "aurotrone/base",
     profileId,
   ]);
   expect(resolved.origins["/behavior/chat/defaults/reasoning/level"]).toMatchObject({
     profileId,
     inherited: false,
-    packIdentity: "o/built-in",
+    packIdentity: "aurotrone/built-in",
   });
   expect(toolSearch?.origins.searchDefaultLimit).toMatchObject({
-    profileId: "o/base",
+    profileId: "aurotrone/base",
     inherited: true,
   });
 

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
-import { validateJsonSchemaValue } from "o/plugin-sdk/json-schema-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import { validateJsonSchemaValue } from "aurotrone/plugin-sdk/json-schema-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import setup from "../setup-api.js";
 import { migrateVoiceCallLegacyConfigInput } from "./config-migration.js";
@@ -21,7 +21,7 @@ import { createVoiceCallBaseConfig } from "./test-fixtures.js";
 describe("errand features config", () => {
   it("accepts Twilio recording only as an explicit boolean in both config schemas", () => {
     const manifest = JSON.parse(
-      readFileSync(new URL("../o.plugin.json", import.meta.url), "utf8"),
+      readFileSync(new URL("../aurotrone.plugin.json", import.meta.url), "utf8"),
     );
     for (const record of [undefined, false, true, "true", 1]) {
       const input = { twilio: record === undefined ? {} : { record } };
@@ -437,8 +437,8 @@ describe("normalizeVoiceCallConfig", () => {
         agentContext: { enabled: false, includeIdentity: true, includeWorkspaceFiles: true },
       },
     });
-    expect(first.realtime.instructions).toContain("o_agent_consult");
-    expect(first.realtime.instructions).toContain("o_end_call");
+    expect(first.realtime.instructions).toContain("aurotrone_agent_consult");
+    expect(first.realtime.instructions).toContain("aurotrone_end_call");
     first.realtime.fastContext.sources.push("memory");
     first.realtime.agentContext.files.push("CUSTOM.md");
     first.webhookSecurity.allowedHosts.push("synthetic.example");
@@ -521,7 +521,7 @@ describe("voice-call config migration", () => {
   });
 
   it("migrates through the setup hook without changing its input or sibling plugins", () => {
-    const registerConfigMigration = vi.fn<OPluginApi["registerConfigMigration"]>();
+    const registerConfigMigration = vi.fn<AurotronePluginApi["registerConfigMigration"]>();
     setup.register(createTestPluginApi({ registerConfigMigration }));
     const other = { config: { nested: { keep: true } } };
     const pluginConfig = (config: Record<string, unknown>) => ({
@@ -643,7 +643,7 @@ describe("voice-call config migration", () => {
 
 it("validates the realtime input transcription model in runtime and manifest schemas", () => {
   const { configSchema } = JSON.parse(
-    readFileSync(new URL("../o.plugin.json", import.meta.url), "utf8"),
+    readFileSync(new URL("../aurotrone.plugin.json", import.meta.url), "utf8"),
   );
   const providers = { openai: { inputTranscriptionModel: "transcribe-prod" } };
   expect(normalizeVoiceCallConfig({ realtime: { providers } }).realtime.providers).toEqual(

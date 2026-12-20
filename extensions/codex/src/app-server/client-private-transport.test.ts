@@ -1,6 +1,6 @@
-import { embeddedAgentLog } from "o/plugin-sdk/agent-harness-runtime";
-import { redactSensitiveText } from "o/plugin-sdk/logging-core";
-import { generateSecureToken } from "o/plugin-sdk/secure-random-runtime";
+import { embeddedAgentLog } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { redactSensitiveText } from "aurotrone/plugin-sdk/logging-core";
+import { generateSecureToken } from "aurotrone/plugin-sdk/secure-random-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { createClientHarness } from "./test-support.js";
 

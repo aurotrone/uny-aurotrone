@@ -6,11 +6,11 @@ import * as sqliteRuntime from "../infra/bun-sqlite-library.js";
 import { cleanupSnapshotOperations } from "../infra/sqlite-readonly-location-cleanup.js";
 import * as snapshots from "../infra/sqlite-snapshot-source.js";
 import * as logger from "../logging/logger.js";
-import { preflightODatabaseSchemas } from "./o-database-preflight.js";
+import { preflightAurotroneDatabaseSchemas } from "./aurotrone-database-preflight.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "./o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "./aurotrone-state-db.js";
 
 const busyRoots = new Set<string>();
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -18,7 +18,7 @@ afterEach(async () => {
   busyRoots.clear();
   await cleanupSnapshotOperations();
   vi.restoreAllMocks();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 it.each([
@@ -44,8 +44,8 @@ it.each([
       return remove(target, options);
     });
     const env = { AUROTRONE_STATE_DIR: tempDirs.make("preflight-snapshot-cleanup-") };
-    openOStateDatabase({ env });
-    closeOStateDatabaseForTest();
+    openAurotroneStateDatabase({ env });
+    closeAurotroneStateDatabaseForTest();
     vi.spyOn(sqliteRuntime, "getSqliteRuntimeCapabilities").mockReturnValue({
       ...sqliteRuntime.getSqliteRuntimeCapabilities(),
       explicitSqliteCloseReleasesNativeResources: capable,
@@ -71,7 +71,7 @@ it.each([
       },
     );
 
-    const outcome = preflightODatabaseSchemas({
+    const outcome = preflightAurotroneDatabaseSchemas({
       env,
       scope: "state",
       ...(caller === "signal" ? { signal: new AbortController().signal } : {}),

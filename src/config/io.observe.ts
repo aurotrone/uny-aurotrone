@@ -1,6 +1,6 @@
 import type fs from "node:fs";
 import { formatErrorMessage } from "../infra/errors.js";
-import { isStateDatabaseReadAdmissionInvalidatedError } from "../state/o-state-db-async-lifecycle.js";
+import { isStateDatabaseReadAdmissionInvalidatedError } from "../state/aurotrone-state-db-async-lifecycle.js";
 import {
   enqueueConfigAuditRecord,
   captureConfigAuditAppender,

@@ -3,7 +3,7 @@ import { stripSelfProviderModelPrefix } from "@aurotrone/model-catalog-core/prov
 import { asOptionalRecord as readRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { ProviderRouteOverridePresence } from "../plugin-sdk/provider-model-types.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "./types.models.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 type MergedModelProviderEntry = {
   providerKey: string;
@@ -131,7 +131,7 @@ function hasRequestCompatOverrides(compat: ModelDefinitionConfig["compat"]): boo
 
 export function createModelProviderRouteOverrideResolver(params: {
   provider: string;
-  authoredConfig?: OConfig;
+  authoredConfig?: AurotroneConfig;
   canonicalizeModelId?: (modelId: string) => string;
 }): (modelId?: string) => ProviderRouteOverridePresence {
   const providerConfig = resolveMergedModelProviderConfig(params.authoredConfig, params.provider);
@@ -168,7 +168,7 @@ export function createModelProviderRouteOverrideResolver(params: {
 }
 
 export function resolveMergedModelProviderEntry(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   provider: string,
 ): MergedModelProviderEntry | undefined {
   const requestedProvider = provider.trim();
@@ -202,18 +202,18 @@ export function resolveMergedModelProviderEntry(
 }
 
 export function resolveMergedModelProviderConfig(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   provider: string,
 ): ModelProviderConfig | undefined {
   return resolveMergedModelProviderEntry(config, provider)?.providerConfig;
 }
 
 export function projectModelProviderConfig(
-  config: OConfig | undefined,
+  config: AurotroneConfig | undefined,
   providerId: string,
   overrides: Pick<ModelProviderConfig, "baseUrl"> &
     Partial<Pick<ModelProviderConfig, "api" | "auth">>,
-): OConfig {
+): AurotroneConfig {
   const provider = normalizeProviderId(providerId);
   const entry = resolveMergedModelProviderEntry(config, provider);
   const providerKey = entry?.providerKey ?? provider;

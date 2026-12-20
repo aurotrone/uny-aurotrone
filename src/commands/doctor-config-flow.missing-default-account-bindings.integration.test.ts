@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { createAccountListHelpers } from "../channels/plugins/account-helpers.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resolveAgentRoute } from "../routing/resolve-route.js";
 import { repairUnownedChannelAccountBindings } from "./doctor/shared/legacy-config-binding-repair.js";
 
@@ -30,12 +30,12 @@ const narrow = [
 ];
 function scenario(
   name: string,
-  discord: NonNullable<OConfig["channels"]>["discord"],
-  bindings: NonNullable<OConfig["bindings"]> = [],
+  discord: NonNullable<AurotroneConfig["channels"]>["discord"],
+  bindings: NonNullable<AurotroneConfig["bindings"]> = [],
   sourceConfig?: unknown,
   added: typeof bindings = [],
 ) {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: { ownership: "explicit", entries: { ops: {}, research: {} } },
     channels: { discord },
     bindings,
@@ -59,7 +59,7 @@ it.each([
   scenario("unconfigured legacy main owner", {}, [binding("main", { guildId: "guild-a" })]),
 ])("repairs only proven ownership for $name", ({ name, config, sourceConfig, added }) => {
   vi.stubEnv("DISCORD_BOT_TOKEN", undefined);
-  const repair = (input: OConfig) =>
+  const repair = (input: AurotroneConfig) =>
     repairUnownedChannelAccountBindings({
       config: input,
       sourceConfigBeforeMigrations: sourceConfig,

@@ -88,7 +88,7 @@ async function measure(
     const key = selectedWrites !== undefined && deleted ? "missing-key" : `key-${index % keys}`;
     const value = { syntheticReplay: true, revision: String(index).padStart(10, "0"), payload };
     const networkContent = index % 3 === 0;
-    await manager.appendCustomEntryAsync("o.code-mode-store", {
+    await manager.appendCustomEntryAsync("aurotrone.code-mode-store", {
       set: deleted ? {} : { [key]: value },
       delete: deleted ? [key] : [],
       networkContent: deleted ? {} : { [key]: networkContent },
@@ -135,7 +135,7 @@ async function measure(
       payload,
     };
     const networkContent = appended % 3 === 0;
-    await manager.appendCustomEntryAsync("o.code-mode-store", {
+    await manager.appendCustomEntryAsync("aurotrone.code-mode-store", {
       set: { [key]: value },
       delete: [],
       networkContent: { [key]: networkContent },
@@ -279,11 +279,11 @@ async function measure(
 }
 
 if (values.durable) {
-  const { withOTestState } = await import("../../src/test-utils/o-test-state.js");
+  const { withAurotroneTestState } = await import("../../src/test-utils/aurotrone-test-state.js");
   const { upsertSessionEntryCore } = await import("../../src/config/sessions/session-accessor.js");
   const { withSelectedTranscriptReader } =
     await import("../../src/agents/sessions/session-manager-reader.test-support.js");
-  await withOTestState({ label: "code-mode-replay-measure" }, async (state) => {
+  await withAurotroneTestState({ label: "code-mode-replay-measure" }, async (state) => {
     const fixtures = values.matrix
       ? [10, 100, 500].flatMap((entries) =>
           [1024, 16384, 65536].map((valueBytes) => ({ entries, keys: 4, valueBytes })),

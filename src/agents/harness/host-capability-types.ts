@@ -32,7 +32,7 @@ type AgentHarnessPreparedEnvironment = Readonly<{
 
 type AgentHarnessToolSurfaceOptions = Omit<
   NonNullable<
-    Parameters<(typeof import("../agent-tools.js"))["createOCodingToolsAsync"]>[0]
+    Parameters<(typeof import("../agent-tools.js"))["createAurotroneCodingToolsAsync"]>[0]
   >,
   "operationalRunInstance"
 >;

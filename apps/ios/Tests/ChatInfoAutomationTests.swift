@@ -1,6 +1,6 @@
 import Foundation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 import Testing
 @testable import Aurotrone
 
@@ -114,7 +114,7 @@ struct ChatInfoAutomationTests {
     }
 
     @Test func `chat reads its bindings while both profiles read the agent`() throws {
-        let target = OChatSessionTarget(sessionKey: "agent:ink:notes", agentID: "ink")
+        let target = AurotroneChatSessionTarget(sessionKey: "agent:ink:notes", agentID: "ink")
         let chat = try #require(ChatInfoVisit.automationQuery(for: target, isProfile: false))
         #expect(chat.sessionkey == target.sessionKey && chat.sessionagentid == "ink" && chat.agentid == nil)
         #expect(chat.limit == 2 && chat.includedisabled == true && chat.compact == true)

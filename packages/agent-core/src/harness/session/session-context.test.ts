@@ -23,7 +23,7 @@ import { selectResetKeptMessageFacts } from "./tool-pairing-facts.js";
 import { collectToolPairingMessageFact, selectResetKeptEntries } from "./tool-result-pairing.js";
 
 const timestamp = "2026-07-17T00:00:00.000Z";
-const historyPrelude = Symbol.for("o.sessionHistoryPrelude");
+const historyPrelude = Symbol.for("aurotrone.sessionHistoryPrelude");
 const model = { provider: "test-provider", modelId: "test-model" };
 
 const entryBase = (id: string, parentId: string | null) => ({ id, parentId, timestamp });
@@ -173,7 +173,7 @@ it.each([
   "retires only operators from an earlier prompt series across %s",
   (boundary, expectedOperators) => {
     const operator = (id: string, kind: "prompt-update" | "runtime-context") =>
-      custom(id, "user", "o.system-update", {
+      custom(id, "user", "aurotrone.system-update", {
         kind,
         turnScoped: kind === "runtime-context",
       });
@@ -192,7 +192,7 @@ it.each([
           : {
               type: "custom",
               ...entryBase("boundary", "answer"),
-              customType: "o.system-prompt",
+              customType: "aurotrone.system-prompt",
               data: { restart: boundary === "prompt-restart" },
             },
       operator("new-update", "prompt-update"),
@@ -220,9 +220,9 @@ it.each([true, false])(
       custom(
         id,
         parentId,
-        "o.runtime-context",
+        "aurotrone.runtime-context",
         {
-          source: "o-runtime-context",
+          source: "aurotrone-runtime-context",
           runtimeContextCarrier: true,
           fragments: [
             { kind: "conversation-data", text: "Facts" },
@@ -238,7 +238,7 @@ it.each([true, false])(
       {
         type: "custom",
         ...entryBase("boundary", "answer"),
-        customType: "o.system-prompt",
+        customType: "aurotrone.system-prompt",
         data: { restart },
       },
       user("next", "boundary", "Next"),
@@ -257,11 +257,11 @@ it.each([true, false])(
 it.each([
   ["extension-context", { runtimeContextCarrier: false }, false],
   [
-    "o.runtime-context",
-    { source: "o-runtime-context", runtimeContextCarrier: true },
+    "aurotrone.runtime-context",
+    { source: "aurotrone-runtime-context", runtimeContextCarrier: true },
     true,
   ],
-  ["o.system-update", { kind: "runtime-context", turnScoped: true }, true],
+  ["aurotrone.system-update", { kind: "runtime-context", turnScoped: true }, true],
 ] as const)(
   "keeps runtime carriers with their user at compaction boundaries (carrier=%s)",
   (customType, details, runtimeContextCarrier) => {
@@ -297,13 +297,13 @@ it.each([
 
 it.each(["activity", "shell"])("keeps excluded %s in history but out of model input", (kind) => {
   const activity = customMessage("Context compacted", {
-    customType: "o.context-compaction",
+    customType: "aurotrone.context-compaction",
     excludeFromContext: true,
   });
   const runtimeContext = customMessage("Model-visible runtime context", {
-    customType: "o.runtime-context",
+    customType: "aurotrone.runtime-context",
     display: false,
-    details: { source: "o-runtime-context", runtimeContextCarrier: true },
+    details: { source: "aurotrone-runtime-context", runtimeContextCarrier: true },
   });
   const hidden =
     kind === "activity"
@@ -424,7 +424,7 @@ it("selects background reset context from detached facts without validating disc
     {
       ...entryBase("invalid", null),
       type: "custom",
-      customType: "o.background-result-placement",
+      customType: "aurotrone.background-result-placement",
       data: {},
     },
     user("kept", "invalid", "USER_PAYLOAD"),
@@ -436,13 +436,13 @@ it("selects background reset context from detached facts without validating disc
           provider: "aurotrone",
           model: "automation-result",
         }),
-        { excludeFromContext: true, oModelPlacement: "pending" },
+        { excludeFromContext: true, aurotroneModelPlacement: "pending" },
       ),
     ),
     {
       ...entryBase("placement", "pending"),
       type: "custom",
-      customType: "o.background-result-placement",
+      customType: "aurotrone.background-result-placement",
       data: { afterEntryId: "kept", resultEntryIds: ["pending"] },
     },
     reset("reset", "placement", "kept"),
@@ -482,7 +482,7 @@ it.each([
       {
         ...entryBase("marker-1", null),
         type: "custom",
-        customType: "o.background-result-placement",
+        customType: "aurotrone.background-result-placement",
         data: data as never,
       } satisfies Entry,
       user("new", "marker-1", "NEW_PAYLOAD"),

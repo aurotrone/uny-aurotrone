@@ -1,14 +1,14 @@
 ---
-summary: "WeChat channel setup through the external o-weixin plugin"
+summary: "WeChat channel setup through the external aurotrone-weixin plugin"
 read_when:
   - You want to connect Aurotrone to WeChat or Weixin
-  - You are installing or troubleshooting the o-weixin channel plugin
+  - You are installing or troubleshooting the aurotrone-weixin channel plugin
   - You need to understand how external channel plugins run beside the Gateway
 title: "WeChat"
 ---
 
 Aurotrone connects to WeChat through Tencent's external
-`@tencent-weixin/o-weixin` channel plugin.
+`@tencent-weixin/aurotrone-weixin` channel plugin.
 
 Status: external plugin, maintained by the Tencent Weixin team. Direct chats and
 media are supported. Group chats are not advertised by the plugin capability
@@ -18,10 +18,10 @@ metadata (it declares direct chats only).
 
 - **WeChat** is the user-facing name in these docs.
 - **Weixin** is the name used by Tencent's package and by the plugin id.
-- `o-weixin` is the Aurotrone channel id (`weixin` and `wechat` work as aliases).
-- `@tencent-weixin/o-weixin` is the npm package.
+- `aurotrone-weixin` is the Aurotrone channel id (`weixin` and `wechat` work as aliases).
+- `@tencent-weixin/aurotrone-weixin` is the npm package.
 
-Use `o-weixin` in CLI commands and config paths.
+Use `aurotrone-weixin` in CLI commands and config paths.
 
 ## How it works
 
@@ -29,10 +29,10 @@ The WeChat code does not live in the Aurotrone core repo. Aurotrone provides the
 generic channel plugin contract, and the external plugin provides the
 WeChat-specific runtime:
 
-1. `aurotrone plugins install` installs `@tencent-weixin/o-weixin`.
+1. `aurotrone plugins install` installs `@tencent-weixin/aurotrone-weixin`.
 2. The Gateway discovers the plugin manifest and loads the plugin entrypoint.
-3. The plugin registers channel id `o-weixin`.
-4. `aurotrone channels login --channel o-weixin` starts QR login.
+3. The plugin registers channel id `aurotrone-weixin`.
+4. `aurotrone channels login --channel aurotrone-weixin` starts QR login.
 5. The plugin stores account credentials under the Aurotrone state directory
    (`~/.aurotrone` by default).
 6. When the Gateway starts, the plugin starts its Weixin monitor for each
@@ -49,14 +49,14 @@ monitoring are owned by the external plugin.
 Quick install:
 
 ```bash
-npx -y @tencent-weixin/o-weixin-cli install
+npx -y @tencent-weixin/aurotrone-weixin-cli install
 ```
 
 Manual install:
 
 ```bash
-aurotrone plugins install "@tencent-weixin/o-weixin"
-aurotrone plugins enable o-weixin
+aurotrone plugins install "@tencent-weixin/aurotrone-weixin"
+aurotrone plugins enable aurotrone-weixin
 ```
 
 The plugin commands apply changes to a running Gateway. Check the
@@ -68,7 +68,7 @@ Gateway if it is offline.
 Run QR login on the same machine that runs the Gateway:
 
 ```bash
-aurotrone channels login --channel o-weixin
+aurotrone channels login --channel aurotrone-weixin
 ```
 
 Scan the QR code with WeChat on your phone and confirm the login. The plugin saves
@@ -121,15 +121,15 @@ If the plugin reports that your Aurotrone version is too old, either update
 Aurotrone or install the legacy plugin line:
 
 ```bash
-aurotrone plugins install @tencent-weixin/o-weixin@legacy
+aurotrone plugins install @tencent-weixin/aurotrone-weixin@legacy
 ```
 
-Plugin 2.4.6 imports the retired `o/plugin-sdk/channel-runtime` path and
+Plugin 2.4.6 imports the retired `aurotrone/plugin-sdk/channel-runtime` path and
 cannot load on Aurotrone 2026.8.1. If startup reports that this subpath is not
 exported, update to plugin 2.4.8, which uses the available SDK path:
 
 ```bash
-aurotrone plugins update @tencent-weixin/o-weixin@2.4.8
+aurotrone plugins update @tencent-weixin/aurotrone-weixin@2.4.8
 ```
 
 ## Sidecar process
@@ -157,16 +157,16 @@ If the channel shows as installed but does not connect, enable it and inspect th
 running plugin:
 
 ```bash
-aurotrone plugins enable o-weixin
-aurotrone plugins inspect o-weixin --runtime --json
+aurotrone plugins enable aurotrone-weixin
+aurotrone plugins inspect aurotrone-weixin --runtime --json
 ```
 
 If the Gateway restarts repeatedly after enabling WeChat, update both Aurotrone and
 the plugin:
 
 ```bash
-npm view @tencent-weixin/o-weixin version
-aurotrone plugins install "@tencent-weixin/o-weixin" --force
+npm view @tencent-weixin/aurotrone-weixin version
+aurotrone plugins install "@tencent-weixin/aurotrone-weixin" --force
 aurotrone gateway restart
 ```
 
@@ -178,7 +178,7 @@ publisher ships a fixed package, or temporarily disable/uninstall the plugin.
 Temporary disable:
 
 ```bash
-aurotrone plugins disable o-weixin
+aurotrone plugins disable aurotrone-weixin
 ```
 
 ## Related docs
@@ -188,4 +188,4 @@ aurotrone plugins disable o-weixin
 - Channel routing: [Channel routing](/channels/channel-routing)
 - Plugin architecture: [Plugin Architecture](/plugins/architecture)
 - Channel plugin SDK: [Channel Plugin SDK](/plugins/sdk-channel-plugins)
-- External package: [@tencent-weixin/o-weixin](https://www.npmjs.com/package/@tencent-weixin/o-weixin)
+- External package: [@tencent-weixin/aurotrone-weixin](https://www.npmjs.com/package/@tencent-weixin/aurotrone-weixin)

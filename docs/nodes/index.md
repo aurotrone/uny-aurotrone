@@ -100,11 +100,11 @@ Old links to sections of this page land here and point to the new page.
 - <a id="claude-sessions-and-transcripts" />[Claude sessions and transcripts](/nodes/session-catalogs#claude-sessions-and-transcripts)
 - <a id="opencode-and-pi-sessions" />[OpenCode and Pi sessions](/nodes/session-catalogs#opencode-and-pi-sessions)
 
-- <a id="o-sessions-and-transcripts" />[Aurotrone sessions and transcripts](/nodes/session-catalogs#o-sessions-and-transcripts)
+- <a id="aurotrone-sessions-and-transcripts" />[Aurotrone sessions and transcripts](/nodes/session-catalogs#aurotrone-sessions-and-transcripts)
 
 **[Host Aurotrone sessions on a node](/nodes/session-hosting)**
 
-- <a id="host-o-sessions" />[Host Aurotrone sessions](/nodes/session-hosting#host-o-sessions)
+- <a id="host-aurotrone-sessions" />[Host Aurotrone sessions](/nodes/session-hosting#host-aurotrone-sessions)
 - <a id="isolate-hosted-worker-sessions-in-containers" />[Isolate hosted worker sessions in containers](/nodes/session-hosting#isolate-hosted-worker-sessions-in-containers)
 
 **[Node file transfers](/nodes/file-transfers)**
@@ -115,7 +115,7 @@ Old links to sections of this page land here and point to the new page.
 **[Node command policy](/nodes/command-policy)**
 
 - <a id="command-policy" />[Command policy](/nodes/command-policy#command-policy)
-- <a id="config-(aurotrone.json)" /><a id="config-o-json" />[Config (`aurotrone.json`)](/nodes/command-policy#config-o-json)
+- <a id="config-(aurotrone.json)" /><a id="config-aurotrone-json" />[Config (`aurotrone.json`)](/nodes/command-policy#config-aurotrone-json)
 - <a id="permissions-map" />[Permissions map](/nodes/command-policy#permissions-map)
 
 **[Node device commands](/nodes/device-commands)**

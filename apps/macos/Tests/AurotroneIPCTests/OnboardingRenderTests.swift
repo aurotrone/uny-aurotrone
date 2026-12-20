@@ -95,7 +95,7 @@ struct OnboardingRenderTests {
         // Leave navigation's space empty rather than fabricate an active route or verified AI state.
         try self.capture(
             VStack(spacing: 0) {
-                GlowingOIcon(size: 130).offset(y: 10).frame(height: 145)
+                GlowingAurotroneIcon(size: 130).offset(y: 10).frame(height: 145)
                 content.frame(
                     width: OnboardingView.windowWidth,
                     height: OnboardingView.contentHeight(for: OnboardingView.windowHeight))

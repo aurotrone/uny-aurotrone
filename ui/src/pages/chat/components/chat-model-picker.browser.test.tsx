@@ -715,7 +715,7 @@ it("keeps the desktop panel fixed above its model chip across provider and searc
 });
 
 function preserveProviderOrder() {
-  const key = "o.control.modelProviderOrder.v1";
+  const key = "aurotrone.control.modelProviderOrder.v1";
   const savedOrder = localStorage.getItem(key);
   onTestFinished(() => {
     if (savedOrder === null) {

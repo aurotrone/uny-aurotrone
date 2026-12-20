@@ -1,6 +1,6 @@
 import type { IMessageActivityInput } from "@microsoft/teams.api";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { normalizeBotFrameworkServiceUrl } from "./bot-framework-service-url.js";
 import {
   validateMSTeamsProactiveServiceUrlBoundary,

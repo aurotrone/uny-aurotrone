@@ -1,13 +1,13 @@
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeAll, beforeEach, expect, vi } from "vitest";
-import type { OConfig } from "../../../config/types.js";
+import type { AurotroneConfig } from "../../../config/types.js";
 import { resolveRegistryUpdateChannel } from "../../../infra/update-channels.js";
 import type * as DoctorContractRegistry from "../../../plugins/doctor-contract-registry.js";
 import { createPluginDoctorConfigContractsFixture } from "../../../plugins/doctor-contract-registry.test-fixtures.js";
 import { resolveAuroHubInstallSpecsForUpdateChannel } from "../../../plugins/install-channel-specs.js";
 import { createPluginMetadataSnapshotFixture } from "../../../plugins/plugin-metadata.test-support.js";
-import { resolveOStateSqlitePath } from "../../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../../state/aurotrone-state-db.paths.js";
 import { mockCall } from "../../../test-utils/mock-call-assertions.js";
 import { VERSION } from "../../../version.js";
 import type { openaiPolicySurface } from "./missing-configured-plugin-install.fixtures.test-support.js";
@@ -55,7 +55,7 @@ export function mockCallArg(mock: ReturnType<typeof vi.fn>, callIndex = 0, argIn
 }
 
 export function expectedIndexWriteOptions(config: unknown, env: NodeJS.ProcessEnv) {
-  const databasePath = resolveOStateSqlitePath(env);
+  const databasePath = resolveAurotroneStateSqlitePath(env);
   return {
     config,
     env,
@@ -88,15 +88,15 @@ const catalogMocks = vi.hoisted(() => ({
   resolveOfficialExternalWebProviderContractPluginIdsForEnv: vi.fn(),
 }));
 const installPathMocks = vi.hoisted(() => ({
-  resolveDefaultPluginExtensionsDir: vi.fn(() => "/tmp/o-plugins"),
-  resolveDefaultPluginNpmDir: vi.fn(() => "/tmp/o-npm"),
-  resolvePluginNpmProjectsDir: vi.fn((npmDir = "/tmp/o-npm") =>
+  resolveDefaultPluginExtensionsDir: vi.fn(() => "/tmp/aurotrone-plugins"),
+  resolveDefaultPluginNpmDir: vi.fn(() => "/tmp/aurotrone-npm"),
+  resolvePluginNpmProjectsDir: vi.fn((npmDir = "/tmp/aurotrone-npm") =>
     path.join(npmDir, "projects"),
   ),
   resolvePluginNpmPackageDir: vi.fn(
     ({ npmDir, packageName }: { npmDir?: string; packageName: string }) =>
       path.join(
-        npmDir ?? "/tmp/o-npm",
+        npmDir ?? "/tmp/aurotrone-npm",
         "projects",
         packageName.replace(/[^a-zA-Z0-9._-]+/g, "-"),
         "node_modules",
@@ -104,7 +104,7 @@ const installPathMocks = vi.hoisted(() => ({
       ),
   ),
   resolvePluginInstallDir: vi.fn(
-    (pluginId: string, extensionsDir = "/tmp/o-plugins") => `${extensionsDir}/${pluginId}`,
+    (pluginId: string, extensionsDir = "/tmp/aurotrone-plugins") => `${extensionsDir}/${pluginId}`,
   ),
   validatePluginId: vi.fn(() => null),
 }));
@@ -151,7 +151,7 @@ export function mockCurrentBundledPlugin(
 }
 
 export async function repairConfiguredPlugins(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: Record<string, string | undefined> = {},
 ) {
   const { repairMissingConfiguredPluginInstalls } =
@@ -350,7 +350,7 @@ export function setupPluginInstallSuite() {
     vi.clearAllMocks();
     mocks.writePersistedInstalledPluginIndexInstallRecordsWithLease.mockReset();
     mockNpmRegistryTags({ beta: VERSION, latest: VERSION });
-    vi.spyOn(os, "homedir").mockReturnValue(tempDirs.make("o-doctor-home-"));
+    vi.spyOn(os, "homedir").mockReturnValue(tempDirs.make("aurotrone-doctor-home-"));
     prepareManagedPluginArtifactConsentHandler.mockResolvedValue({
       onPluginArtifactAccept: async () => {},
       onBeforePluginArtifactCommit: async () => {},
@@ -361,8 +361,8 @@ export function setupPluginInstallSuite() {
     mocks.loadInstalledPluginIndexInstallRecords.mockResolvedValue({});
     mocks.listChannelPluginCatalogEntries.mockReturnValue([]);
     mocks.listOfficialExternalPluginCatalogEntries.mockReturnValue([]);
-    mocks.resolveDefaultPluginExtensionsDir.mockReturnValue("/tmp/o-plugins");
-    mocks.resolveDefaultPluginNpmDir.mockReturnValue("/tmp/o-npm");
+    mocks.resolveDefaultPluginExtensionsDir.mockReturnValue("/tmp/aurotrone-plugins");
+    mocks.resolveDefaultPluginNpmDir.mockReturnValue("/tmp/aurotrone-npm");
     mocks.resolveProviderInstallCatalogEntries.mockReturnValue([]);
     mocks.resolveOfficialExternalProviderPluginIdsForEnv.mockReturnValue([]);
     mocks.resolveOfficialExternalWebProviderContractPluginIdsForEnv.mockReturnValue([]);
@@ -379,7 +379,7 @@ export function setupPluginInstallSuite() {
     mocks.installPluginFromAuroHub.mockResolvedValue({
       ok: true,
       pluginId: "matrix",
-      targetDir: "/tmp/o-plugins/matrix",
+      targetDir: "/tmp/aurotrone-plugins/matrix",
       version: "1.2.3",
       aurohub: {
         source: "aurohub",

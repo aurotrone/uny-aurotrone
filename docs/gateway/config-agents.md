@@ -26,7 +26,7 @@ to that sole owner before it finishes.
 is guarded so old data is never silently adopted: `legacy-session-migration-required`
 means `aurotrone doctor --fix` must finish or quarantine legacy `agent:main:*`
 claims, while `shared-auth-store-owned-by-main` means Doctor must first relocate
-the shared auth store into `state/o.sqlite`. After both repairs, the new
+the shared auth store into `state/aurotrone.sqlite`. After both repairs, the new
 `main` gets fresh agent-scoped session and auth storage like any other agent.
 
 ## What each page covers

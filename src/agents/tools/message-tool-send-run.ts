@@ -4,7 +4,7 @@ import { resolveSessionThreadInfo } from "../../channels/plugins/session-convers
 import { normalizeAnyChannelId } from "../../channels/registry-normalize.js";
 import { resolveSessionStorePathCore } from "../../config/sessions.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   resolveMessageActionOutcome,
   type MessageActionResult,
@@ -51,7 +51,7 @@ function refuse(reason: string): never {
 
 export function prepareMessageSendRun(params: {
   args: Record<string, unknown>;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel?: string;
   accountId?: string;
   agentId?: string;

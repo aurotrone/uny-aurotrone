@@ -19,7 +19,7 @@ afterEach(() => {
 
 describe("setup provider workspace trust", () => {
   it.each([false, true])("imports workspace providers only with explicit trust (%s)", (trusted) => {
-    const root = makeTrackedTempDir("o-provider-setup-trust", tempDirs);
+    const root = makeTrackedTempDir("aurotrone-provider-setup-trust", tempDirs);
     const workspaceDir = path.join(root, "workspace");
     const stateDir = path.join(root, "state");
     const markerDir = path.join(root, "markers");
@@ -28,7 +28,7 @@ describe("setup provider workspace trust", () => {
     for (const dir of [pluginRoot, stateDir, markerDir]) {
       mkdirSafeDir(dir);
     }
-    writeFixtureJson(pluginRoot, "o.plugin.json", {
+    writeFixtureJson(pluginRoot, "aurotrone.plugin.json", {
       id: pluginId,
       name: "Setup Trust Provider",
       description: "Test workspace provider plugin",

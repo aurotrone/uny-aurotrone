@@ -5,20 +5,20 @@ import {
 } from "../infra/kysely-sync.js";
 import { isPostgresSqlConnection, type EngineConnection } from "../infra/sql-connection.js";
 import { createSqliteSchemaEnsurer } from "../infra/sqlite-schema-ensure.js";
-import { ensureStatePostgresFragment } from "../state/o-state-db-engine.js";
-import type { DB as OStateDatabase } from "../state/o-state-db.generated.js";
-import { getOStateFeatureSchemaSql } from "../state/o-state-feature-schema.js";
+import { ensureStatePostgresFragment } from "../state/aurotrone-state-db-engine.js";
+import type { DB as AurotroneStateDatabase } from "../state/aurotrone-state-db.generated.js";
+import { getAurotroneStateFeatureSchemaSql } from "../state/aurotrone-state-feature-schema.js";
 export const EXECUTION_OWNER_LIFECYCLE_BINDING_TABLE =
   "execution_owner_lifecycle_bindings" as const;
 type ExecutionOwnerLifecycleKind = "cron";
 
 type ExecutionOwnerLifecycleDatabase = Pick<
-  OStateDatabase,
+  AurotroneStateDatabase,
   "execution_owner_lifecycle_bindings"
 >;
 
 const ensureNativeExecutionOwnerLifecycleBindingSchema = createSqliteSchemaEnsurer(
-  () => getOStateFeatureSchemaSql(EXECUTION_OWNER_LIFECYCLE_BINDING_TABLE),
+  () => getAurotroneStateFeatureSchemaSql(EXECUTION_OWNER_LIFECYCLE_BINDING_TABLE),
   { tables: [EXECUTION_OWNER_LIFECYCLE_BINDING_TABLE] },
 );
 

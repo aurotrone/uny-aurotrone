@@ -1,6 +1,6 @@
 /** @jsxImportSource @solidjs/web */
 import { render, type JSX } from "@solidjs/web";
-import { defineControlUiPlugin, type ControlUiView } from "o/plugin-sdk/control-ui";
+import { defineControlUiPlugin, type ControlUiView } from "aurotrone/plugin-sdk/control-ui";
 import {
   createMemo,
   createSignal,
@@ -330,7 +330,7 @@ const mountXReplies: ControlUiView = (container, initialContext) => {
                     <p class="x-replies__hint">
                       {t("xReplies.guests.hint")}{" "}
                       <a
-                        href="https://docs.o.ai/channels/x#guest-mode"
+                        href="https://docs.aurotrone.ai/channels/x#guest-mode"
                         target="_blank"
                         rel="noreferrer"
                       >
@@ -462,7 +462,7 @@ const mountXReplies: ControlUiView = (container, initialContext) => {
                               ),
                             })}{" "}
                             <a
-                              href="https://docs.o.ai/channels/x#enable-yourself"
+                              href="https://docs.aurotrone.ai/channels/x#enable-yourself"
                               target="_blank"
                               rel="noreferrer"
                             >

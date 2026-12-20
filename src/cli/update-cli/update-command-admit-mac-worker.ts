@@ -7,7 +7,7 @@ export async function findMacAppStateReader(stateDatabase: string): Promise<numb
     return undefined;
   }
   try {
-    const workers = await runExec("/usr/bin/pgrep", ["-f", "^o-node-worker( |$)"]);
+    const workers = await runExec("/usr/bin/pgrep", ["-f", "^aurotrone-node-worker( |$)"]);
     const pids = workers.stdout.trim().split(/\s+/u);
     if (!pids.every((pid) => /^\d+$/u.test(pid))) {
       return undefined;

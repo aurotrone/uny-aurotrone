@@ -4,7 +4,7 @@ import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { ensureCanonicalUserProfileForEmail } from "../../state/user-profile-writes.js";
 import { captureEnv, setTestEnvValue } from "../../test-utils/env.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createCoreGatewayMethodDescriptors } from "../methods/core-method-policy.js";
 import { createGatewayMethodRegistry } from "../methods/registry.js";
 import { createGatewayPortalService } from "../portals/portal-service.js";
@@ -29,7 +29,7 @@ describe("session Portal RPC policy admission", () => {
   it.each(["operator.write", "operator.sessions.write"])(
     "rejects a locked canonical session through the actual router under %s",
     async (scope) =>
-      withOTestState({ scenario: "minimal" }, async () => {
+      withAurotroneTestState({ scenario: "minimal" }, async () => {
         setRuntimeConfigSnapshot({});
         const writer = await ensureCanonicalUserProfileForEmail("portal-writer@example.test");
         const sessionKey = "agent:main:preview";

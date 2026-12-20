@@ -5,7 +5,7 @@ import Foundation
 /// open on a page that would pick a local Gateway. The primary connection must commit before
 /// setup completes and the auro’s dashboard opens.
 @MainActor
-enum MacOIDJoinCompletion {
+enum MacAurotroneIDJoinCompletion {
     static func finish(
         auro: String,
         markOnboardingComplete: @MainActor () -> Void = { OnboardingController.markComplete() },
@@ -29,7 +29,7 @@ enum MacOIDJoinCompletion {
     static func primaryIsJoinedAuro(
         mode: AppState.ConnectionMode,
         remoteUrl: String,
-        serves: (URL) -> Bool = { MacOIDOperatorRoute.shared.serves($0) }) -> Bool
+        serves: (URL) -> Bool = { MacAurotroneIDOperatorRoute.shared.serves($0) }) -> Bool
     {
         guard mode == .remote, let url = URL(string: remoteUrl) else { return false }
         return serves(url)

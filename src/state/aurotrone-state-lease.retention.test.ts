@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { it } from "vitest";
 import { resolveRuntimeWorkerArgv, resolveRuntimeWorkerUrl } from "../infra/runtime-worker-url.js";
-import { stateLeaseRetentionRuntimeEntrypoint } from "./o-state-lease-runtime.test-support.js";
+import { stateLeaseRetentionRuntimeEntrypoint } from "./aurotrone-state-lease-runtime.test-support.js";
 
 it.each(["completed", "completed-worker"])(
   "releases caller state after lease timers are %s",

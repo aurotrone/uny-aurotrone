@@ -6,7 +6,7 @@ import path from "node:path";
 import { PassThrough, Writable } from "node:stream";
 import { StringDecoder } from "node:string_decoder";
 import { checkServerIdentity } from "node:tls";
-import { type ClientOptions, WebSocket } from "o/plugin-sdk/websocket-runtime";
+import { type ClientOptions, WebSocket } from "aurotrone/plugin-sdk/websocket-runtime";
 import { resolveCodexAppServerUserHomeDir, type CodexAppServerStartOptions } from "./config.js";
 import type { CodexAppServerTransport } from "./transport.js";
 import { codexWebSocketDataToBuffer } from "./websocket-data.js";
@@ -107,7 +107,7 @@ export function createWebSocketTransport(
       return;
     }
 
-    const payload = Buffer.from(`o-codex-${++heartbeatSequence}`);
+    const payload = Buffer.from(`aurotrone-codex-${++heartbeatSequence}`);
     expectedPong = payload;
     pongTimeout = setTimeout(() => {
       pongTimeout = undefined;

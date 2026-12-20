@@ -74,7 +74,7 @@ function chatMessage<Identity extends Record<string, string | number>>(
   identity: Identity,
   timestamp: number,
 ) {
-  return { role, content: [{ text, type: "text" }], __o: identity, timestamp };
+  return { role, content: [{ text, type: "text" }], __aurotrone: identity, timestamp };
 }
 
 function activeRunSnapshot(
@@ -141,7 +141,7 @@ async function assertActiveTurnVisible(page: Page, streamText: string): Promise<
 }
 
 async function hasWorkingClockFrom(page: Page, startedAt: number) {
-  return page.locator(".chat-working-indicator o-elapsed-time").evaluateAll(
+  return page.locator(".chat-working-indicator aurotrone-elapsed-time").evaluateAll(
     (elements, start) =>
       elements.some((element) => {
         const text = element.textContent?.trim() ?? "";
@@ -160,7 +160,7 @@ async function hasWorkingClockFrom(page: Page, startedAt: number) {
 
 async function waitForGatewayConnected(page: Page): Promise<void> {
   await expect
-    .poll(() => page.evaluate(() => window.oControlUi?.snapshot().gatewayPhase), {
+    .poll(() => page.evaluate(() => window.aurotroneControlUi?.snapshot().gatewayPhase), {
       timeout: 15_000,
     })
     .toBe("connected");
@@ -208,7 +208,7 @@ async function recoverTurn(mode: "navigation" | "reconnect" | "reload") {
     }),
   );
   if (mode === "navigation") {
-    const sidebar = page.locator("o-app-sidebar");
+    const sidebar = page.locator("aurotrone-app-sidebar");
     await sidebar.locator(".sidebar-identity-card").click();
     await sidebar.locator('.sidebar-identity-menu [data-value="command:usage"]').click();
     await waitForControlUiRoute(page, { pathname: "/usage", routeId: "usage" });
@@ -232,7 +232,7 @@ async function recoverTurn(mode: "navigation" | "reconnect" | "reload") {
     expect(await hasWorkingClockFrom(page, startedAt)).toBe(true);
   }
   await expect(
-    page.locator(".chat-working-indicator o-elapsed-time").filter({ hasText: "10m" }),
+    page.locator(".chat-working-indicator aurotrone-elapsed-time").filter({ hasText: "10m" }),
   ).not.toHaveCount(0);
   await gateway.emitGatewayEvent(
     "agent",
@@ -303,7 +303,7 @@ suite.define(() => {
         deferredMethods: ["chat.send"],
         heldMethods: ["chat.history"],
       });
-      const pane = page.locator("o-chat-pane");
+      const pane = page.locator("aurotrone-chat-pane");
       const readPane = () =>
         pane.evaluate((element) => {
           const state = (element as HTMLElement & { state: ChatPageHost }).state;

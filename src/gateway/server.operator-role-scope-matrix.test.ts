@@ -7,7 +7,7 @@ import { expect, it, vi } from "vitest";
 import {
   formatIrohEndpointKey,
   generateEd25519Signer,
-} from "../../packages/o-id-protocol/src/index.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
 import { acquireGatewayTestClient } from "../../test/helpers/gateway-client.js";
 import { readRequestText } from "../../test/helpers/gateway-integration-fixtures.js";
 import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-sse.js";
@@ -17,21 +17,21 @@ import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import type { GatewayAuthConfig, GatewayOperatorRolesConfig } from "../config/types.gateway.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
-import { linkCanonicalOIdUserProfile } from "../state/user-profile-o-id.js";
+import { linkCanonicalAurotroneIdUserProfile } from "../state/user-profile-aurotrone-id.js";
 import {
   ensureCanonicalGatewayOwnerProfile,
   ensureCanonicalUserProfileForEmail,
   setCanonicalUserProfileRole,
 } from "../state/user-profile-writes.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import { sendChatAndWait } from "./gateway-chat-fixture.test-support.js";
 import { closeProvider, listenProvider } from "./gateway-provider-fixture.test-support.js";
 import { checkAuthenticatedHttpUserProfile } from "./http-auth-user-profile.js";
 import { markGatewayIngressTransport } from "./ingress-attribution.js";
-import { readStoredAuro, writeStoredAuro } from "./o-id/auro-store.js";
-import { linkedAuro } from "./o-id/o-id.test-support.js";
+import { readStoredAuro, writeStoredAuro } from "./aurotrone-id/auro-store.js";
+import { linkedAuro } from "./aurotrone-id/aurotrone-id.test-support.js";
 import type { OperatorScope } from "./operator-scopes.js";
 import { startGatewayServerCore } from "./server-start.js";
 import { connectGatewayClient } from "./test-helpers.e2e.js";
@@ -78,7 +78,7 @@ async function settled<T>(operation: Promise<T>) {
 }
 
 async function fixture(row: Row, column: Column, signal: AbortSignal, password = false) {
-  const state = await createOTestState(
+  const state = await createAurotroneTestState(
     kernelGatewayTestStateOptions(`role-scope-${row}-${column}`),
   );
   const clients: Client[] = [];
@@ -109,7 +109,7 @@ async function fixture(row: Row, column: Column, signal: AbortSignal, password =
       const peerKey = peers.get(req.headers.origin ?? "");
       if (peerKey) {
         markGatewayIngressTransport(req, {
-          kind: "o-id-tunnel",
+          kind: "aurotrone-id-tunnel",
           peerKey,
           clientIp: "fd7a:115c:a1e0::9",
         });
@@ -195,7 +195,7 @@ async function fixture(row: Row, column: Column, signal: AbortSignal, password =
         auth,
         tls,
         roles: rolesFor(column),
-        ...(member ? { oId: { enabled: true } } : {}),
+        ...(member ? { aurotroneId: { enabled: true } } : {}),
         trustedProxies: ["127.0.0.1", "::1"],
         controlUi: { allowedOrigins: [origin, tunnelOrigin, ownerOrigin] },
       },
@@ -205,7 +205,7 @@ async function fixture(row: Row, column: Column, signal: AbortSignal, password =
     await setCanonicalUserProfileRole(admin.id, "administrator");
     await ensureCanonicalGatewayOwnerProfile("Scope owner");
     if (member) {
-      await linkCanonicalOIdUserProfile({
+      await linkCanonicalAurotroneIdUserProfile({
         profileId: target.id,
         accountId: "acct-scope-member",
         email: targetEmail,
@@ -273,7 +273,7 @@ async function fixture(row: Row, column: Column, signal: AbortSignal, password =
             "cf-access-jwt-assertion": `header.${Buffer.from(JSON.stringify({ iss: "https://scope.cloudflareaccess.com", exp: Math.floor(Date.now() / 1000) + 600, email })).toString("base64url")}.signature`,
           }
         : {}),
-      ...(ceiling !== undefined ? { "x-o-scopes": ceiling } : {}),
+      ...(ceiling !== undefined ? { "x-aurotrone-scopes": ceiling } : {}),
     });
     const identity = loadOrCreateDeviceIdentity({
       path: state.statePath("scope-target", "client", "credentials.sqlite"),
@@ -475,7 +475,7 @@ it.for(ROWS.flatMap((row) => COLUMNS.map((column) => ({ row, column }))))(
 );
 
 it.for(COLUMNS)("owner HTTP and Web Push base contract / %s", async (column) => {
-  const state = await createOTestState({ scenario: "minimal" });
+  const state = await createAurotroneTestState({ scenario: "minimal" });
   try {
     await ensureCanonicalGatewayOwnerProfile("Scope owner");
     const cfg = { gateway: { roles: rolesFor(column) } };

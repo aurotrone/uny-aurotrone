@@ -9,4 +9,4 @@ aurotrone plugins install @aurotrone/deepinfra-provider
 aurotrone gateway restart
 ```
 
-See <https://docs.o.ai/providers/deepinfra> for setup and configuration.
+See <https://docs.aurotrone.ai/providers/deepinfra> for setup and configuration.

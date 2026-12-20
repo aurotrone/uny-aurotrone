@@ -20,13 +20,13 @@ import path from "node:path";
 import {
   clearRuntimeAuthProfileStoreSnapshots,
   loadAuthProfileStoreForSecretsRuntime,
-} from "o/plugin-sdk/agent-runtime";
-import type { MigrationProviderContext } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/agent-runtime";
+import type { MigrationProviderContext } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   updateAuthProfileStoreWithLock,
   upsertAuthProfileAsync,
   type OAuthCredential,
-} from "o/plugin-sdk/provider-auth";
+} from "aurotrone/plugin-sdk/provider-auth";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readCodexCliCredentialsAsync } from "./cli-credentials.js";
 import { buildCodexMigrationProvider } from "./provider.js";
@@ -359,7 +359,7 @@ describe("Codex migration credential inspection and persistence", () => {
   });
 
   it("imports auth into the selected agent directory under the effective Aurotrone home", async () => {
-    const effectiveHome = path.join(fixture.root, "o-home");
+    const effectiveHome = path.join(fixture.root, "aurotrone-home");
     vi.stubEnv("AUROTRONE_HOME", effectiveHome);
     await writeAuth({ auth_mode: "apikey", OPENAI_API_KEY: "fixture-selected-agent-key" });
     const config: MigrationProviderContext["config"] = {

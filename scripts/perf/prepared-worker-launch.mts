@@ -30,7 +30,7 @@ const { captureWorkspaceManifest } =
   await import("../../src/gateway/worker-environments/workspace-manifest-worker.js");
 const { serializeWorkerWorkspaceManifest } =
   await import("../../src/gateway/worker-environments/workspace-manifest.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
 const fixturePath = path.join(root, "fixture.json");
 if (!childRun) {
   assert.ok(Number.isSafeInteger(fileCount) && fileCount > 0);
@@ -73,7 +73,7 @@ if (!childRun) {
   }
   const fixture = JSON.parse(fs.readFileSync(fixturePath, "utf8"));
   assert.equal(fixture.fileCount, fileCount);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   const rows: unknown[] = [];
   for (let i = 0; i < samples; i++) {
     const child = fork(fileURLToPath(import.meta.url), [root, "--sample", String(i)], {
@@ -213,7 +213,7 @@ if (!childRun) {
     await supervisor.close();
     await workspace.quiescence.close();
     await workspace.processes.close();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     await flushLogger();
     trace.close();
     process.disconnect!();

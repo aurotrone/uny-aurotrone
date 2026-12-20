@@ -6,7 +6,7 @@ import {
 } from "../../audit/execution-decision-facts.test-support.js";
 import { inspectExecutionIdentityRun } from "../../audit/execution-identity-context.js";
 import { recordDeniedApprovalForRun } from "../../audit/execution-identity.test-support.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { isPostgresSqlConnection } from "../sql-connection.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";
 import { mixedAgentConnection, useMixedAgentPair } from "./mixed-agent.conformance.test-support.js";
@@ -18,7 +18,7 @@ describe.each(engines)("%s exact execution audit reads", (engine) => {
 
   it("pages exact, redacted receipts and preserves multibyte byte bounds", async () => {
     const context = withEngineStoreAdmission(() => {
-      const database = openOStateDatabase();
+      const database = openAurotroneStateDatabase();
       expect(isPostgresSqlConnection(database.db)).toBe(engine === "postgres");
       const seededContext = seedExecutionContext({ database });
       const valid = receipt("generic-valid");
@@ -44,7 +44,7 @@ describe.each(engines)("%s exact execution audit reads", (engine) => {
     withEngineStoreAdmission(() => {
       // Neither JSON column alone exceeds 64 KiB; their UTF-8 sum does.
       const payload = JSON.stringify(["界".repeat(12_000)]);
-      openOStateDatabase()
+      openAurotroneStateDatabase()
         .db.prepare(
           "UPDATE operator_approvals SET reviewer_device_ids_json = ?, audience_session_keys_json = ? WHERE approval_id = ?",
         )

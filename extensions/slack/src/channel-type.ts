@@ -1,10 +1,10 @@
-import { pruneMapToMaxSize } from "o/plugin-sdk/collection-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { pruneMapToMaxSize } from "aurotrone/plugin-sdk/collection-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { normalizeStringEntriesLower } from "o/plugin-sdk/string-normalization-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { normalizeStringEntriesLower } from "aurotrone/plugin-sdk/string-normalization-runtime";
 import { resolveSlackAccount, resolveSlackOperationToken } from "./accounts.js";
 import { createSlackReadClient, createSlackTokenCacheKey, createSlackWebClient } from "./client.js";
 import { assertSlackDetachedTargetAllowed } from "./detached-target-admission.js";
@@ -58,7 +58,7 @@ function resolveConfiguredSlackConversationInfo(params: {
 }
 
 export async function resolveSlackConversationInfo(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   channelId: string;
   teamId?: string;
@@ -144,7 +144,7 @@ export async function resolveSlackConversationInfo(params: {
 }
 
 export async function resolveSlackChannelType(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   channelId: string;
   teamId?: string;

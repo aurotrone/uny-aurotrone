@@ -9,7 +9,7 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { listDirectoryTreeStrictSync } from "../../infra/directory-walk.js";
 import * as nodeSqlite from "../../infra/node-sqlite.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import { resolveManagedUpdateLeaseDatabasePath } from "../../infra/update-managed-service-handoff-lease.js";
 import type { UpdateRecoveryFence } from "../../infra/update-run-recovery.js";
 import { runUtf8CommandWithTimeout } from "../../process/exec.js";
@@ -35,7 +35,7 @@ beforeEach(() => {
   directory = path.join(root, "private-tmp");
   fs.mkdirSync(directory, { mode: 0o700 });
   databasePath = path.join(directory, "managed-update-handoffs.sqlite");
-  vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(directory);
+  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(directory);
   vi.stubEnv("AUROTRONE_STATE_DIR", path.join(root, "state"));
   expect(resolveManagedUpdateLeaseDatabasePath()).toBe(databasePath);
   opened = [];

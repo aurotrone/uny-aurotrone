@@ -2,7 +2,7 @@ import "../../test-utils/prepare-compiled-subprocesses.js";
 import { Command } from "commander";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ExpectedCliError } from "../expected-cli-error.js";
-import { OCommand } from "./o-command.js";
+import { AurotroneCommand } from "./aurotrone-command.js";
 import { registerAgentTurnCommand } from "./register.agent-turn.js";
 import { registerAgentsCommands } from "./register.agent.js";
 import { registerBackupCommand } from "./register.backup.js";
@@ -255,7 +255,7 @@ const commands = vi.hoisted(() => ({
 vi.mock("../../commands/migrate.js", () => commands);
 
 async function runMigrate(args: string): Promise<void> {
-  const program = new OCommand();
+  const program = new AurotroneCommand();
   program.enablePositionalOptions();
   registerMigrateCommand(program);
   await program.parseAsync(["migrate", ...args.split(" ")], { from: "user" });

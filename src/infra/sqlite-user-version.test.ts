@@ -5,7 +5,7 @@ vi.mock("../version.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../version.js")>();
   return { ...actual, resolveRuntimeServiceCommit: () => "aaaaaaa" };
 });
-import { ODatabaseSchemaPreflightError } from "../state/o-database-preflight.messages.js";
+import { AurotroneDatabaseSchemaPreflightError } from "../state/aurotrone-database-preflight.messages.js";
 import { VERSION } from "../version.js";
 import { enableNodeSqliteKyselyStatementCache } from "./kysely-sync-cache-state.js";
 import {
@@ -60,19 +60,19 @@ it.each(["runtime", "doctor-maintenance"] as const)("handles %s writers", (kind)
     const error = createNewerSqliteSchemaVersionError("db", "/tmp/db", 12, 11, writer, kind);
 
     expect(error.name).toBe("SqliteSchemaVersionError");
-    expect(error.message).toContain("https://docs.o.ai/reference/database-schemas");
+    expect(error.message).toContain("https://docs.aurotrone.ai/reference/database-schemas");
     expect(error.message).toMatch(/uses newer schema version 12; this build supports 11/);
     expect(error.message).toContain(`Aurotrone ${VERSION} (aaaaaaa) installed at `);
     expect(error.message).toContain("supports schema 12 or newer");
     expect(error.message).toMatch(/restore your pre-update backup.*aurotrone backup create/);
-    expect(error.message).not.toMatch(/Do not downgrade|Upgrade O/);
+    expect(error.message).not.toMatch(/Do not downgrade|Upgrade Aurotrone/);
     expect(error.message.includes("newer than this Gateway")).toBe(newer);
     expect(error.message.includes("doctor --fix")).toBe(kind === "runtime" && writer === VERSION);
     expect(error.message.includes("It was written")).toBe(
       kind === "runtime" ? Boolean(writer) : newer,
     );
     if (kind === "runtime") {
-      const preflight = new ODatabaseSchemaPreflightError([
+      const preflight = new AurotroneDatabaseSchemaPreflightError([
         {
           kind: "state",
           path: "/tmp/test.sqlite",

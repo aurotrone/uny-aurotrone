@@ -1,7 +1,7 @@
 # Lightpanda deployment provenance
 
 These files configure an optional, externally managed engine. See the
-[deployment instructions](https://docs.aurotrone.eu.cc/tools/browser/lightweight).
+[deployment instructions](https://docs.aurotrone.ai/tools/browser/lightweight).
 They do not add an engine binary, container layer, or npm dependency to Aurotrone.
 
 ## License boundary

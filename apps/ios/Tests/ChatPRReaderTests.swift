@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatPRReaderTests {
     private struct Transport: ChatPRReaderTransport {

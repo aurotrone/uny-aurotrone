@@ -15,7 +15,7 @@ import {
 } from "./package-release-retention.js";
 import {
   capturePackageReleaseSlot,
-  isOOwnedPackagePrefix,
+  isAurotroneOwnedPackagePrefix,
   readPackageReleaseIdentity,
   resolvePackageReleaseTarget,
   switchPackageReleaseLink,
@@ -25,7 +25,7 @@ import { createUpdateRunRecordFixture } from "./update-run-record.test-support.j
 
 let dir: string;
 beforeEach(() => {
-  dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-release-retention-")));
+  dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-release-retention-")));
 });
 afterEach(() => {
   fs.rmSync(dir, { recursive: true, force: true });
@@ -180,7 +180,7 @@ describe.skipIf(process.platform === "win32")("release collection", () => {
               artifact: {
                 rootIdentity: "fixture",
                 module: path.join(root("repair"), "module.js"),
-                entry: path.join(root("repair"), "o.mjs"),
+                entry: path.join(root("repair"), "aurotrone.mjs"),
                 inventorySha256: manifestSha256,
                 executableIdentity: "node",
                 executableSha256: manifestSha256,
@@ -723,7 +723,7 @@ describe.skipIf(process.platform === "win32")("which installations get release d
 
     const durable = path.join(state, "npm", "lib", "node_modules", "aurotrone");
     fs.mkdirSync(durable, { recursive: true });
-    expect(isOOwnedPackagePrefix(path.join(state, "npm"), state)).toBe(true);
+    expect(isAurotroneOwnedPackagePrefix(path.join(state, "npm"), state)).toBe(true);
     expect(resolvePackageReleaseTarget(durable, { AUROTRONE_STATE_DIR: state })?.slot).toBe(durable);
 
     for (const prefix of [

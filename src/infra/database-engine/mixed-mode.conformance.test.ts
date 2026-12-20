@@ -4,9 +4,9 @@ import path from "node:path";
 import { getEnvironmentData } from "node:worker_threads";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { installGatewayDatabaseEngine } from "../../gateway/server-database-engine.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { retireSqliteDatabaseAdmissionForPath } from "../sqlite-database-admission.js";
 import { admitSqliteSchema } from "../sqlite-schema-facts.js";
 import { conformanceWorkerResult, spawnConformanceWorker } from "./conformance.test-support.js";
@@ -35,7 +35,7 @@ const workboardWorker = new URL(
   import.meta.url,
 );
 
-const configured: unknown = getEnvironmentData("o.test.state.conformance.connection");
+const configured: unknown = getEnvironmentData("aurotrone.test.state.conformance.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => {
@@ -44,7 +44,7 @@ afterEach(() => {
 });
 
 async function inspectOwners(input: Omit<MixedModeWorkerInput, "admissions">) {
-  const pathname = resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: input.stateDir });
+  const pathname = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: input.stateDir });
   fs.mkdirSync(path.dirname(pathname), { recursive: true });
   const { anchor, worker } = spawnConformanceWorker(
     {
@@ -73,7 +73,7 @@ async function runProof(stateDir: string, mode: ProofMode) {
   if (mode === "workboard-postgres") {
     fs.writeFileSync(secretFile, JSON.stringify({ dsn: connection }), { mode: 0o600 });
   }
-  const config: OConfig = { database: { engine: "sqlite" } };
+  const config: AurotroneConfig = { database: { engine: "sqlite" } };
   if (mode !== "sqlite") {
     config.database = {
       engine: "sqlite",
@@ -96,7 +96,7 @@ async function runProof(stateDir: string, mode: ProofMode) {
   const observer = (message: unknown) => {
     requestEngines.add((message as { engine: string }).engine);
   };
-  channel("o.database.request").subscribe(observer);
+  channel("aurotrone.database.request").subscribe(observer);
   const boardName = async (store: WorkboardStore) =>
     (await store.listBoards()).boards.find((board) => board.id === "mixed-proof")?.name;
   let workboard: WorkboardStore | undefined;
@@ -123,7 +123,7 @@ async function runProof(stateDir: string, mode: ProofMode) {
     };
   } finally {
     await workboard?.close();
-    channel("o.database.request").unsubscribe(observer);
+    channel("aurotrone.database.request").unsubscribe(observer);
   }
 }
 

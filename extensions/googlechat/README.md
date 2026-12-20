@@ -8,4 +8,4 @@ Install from Aurotrone:
 aurotrone plugins install @aurotrone/googlechat
 ```
 
-Configure the Google Chat app credentials and allowed spaces in O. The plugin lets agents receive Google Chat events and reply through the configured app.
+Configure the Google Chat app credentials and allowed spaces in Aurotrone. The plugin lets agents receive Google Chat events and reply through the configured app.

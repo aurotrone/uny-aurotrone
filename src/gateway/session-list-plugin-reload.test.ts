@@ -15,7 +15,7 @@ import {
   setActivePluginRegistry,
 } from "../plugins/runtime.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createPreparedGatewayModelCatalog } from "./server-model-catalog-view.js";
 import {
   createTestProjection,
@@ -24,7 +24,7 @@ import {
 import { listProjectedSessions } from "./session-utils-list.js";
 
 it("serves session lists through a provider replacement without the retired policy", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {} }, defaults: { model: "openai/reasoner" } } };
     setRuntimeConfigSnapshot(cfg);
     replaceSessionEntrySync(

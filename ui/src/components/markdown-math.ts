@@ -31,7 +31,7 @@ function renderMath(
   }
   budget.rendered += 1;
   const tabIndex = displayMode ? ' tabindex="0"' : "";
-  return `<o-markdown-math data-display="${displayMode}"${tabIndex}>${literal}</o-markdown-math>`;
+  return `<aurotrone-markdown-math data-display="${displayMode}"${tabIndex}>${literal}</aurotrone-markdown-math>`;
 }
 
 function escapeMathFallback(source: string): string {

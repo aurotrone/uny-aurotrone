@@ -9,7 +9,7 @@ import { bindGatewayContextResolver } from "../plugins/runtime/gateway-request-s
 import { captureSessionTarget } from "../sessions/session-controller.lifecycle.js";
 import { bindSessionControllerSource } from "../sessions/session-controller.mailbox.js";
 import { createReplyOperation } from "../sessions/session-controller.operation.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { registerChatAbortController } from "./chat-abort.js";
 import { createGatewayMethodRegistry } from "./methods/registry.js";
 import { retainGatewayOperatorRun } from "./operator-run-cancellation.js";
@@ -39,7 +39,7 @@ it("preserves accepted ingress input through real Gateway restart", async ({ sig
   let restoreRegistry: (() => void) | undefined;
   try {
     const { server, kernel } = await fixture.startServer();
-    const databasePath = resolveOAgentSqlitePath({
+    const databasePath = resolveAurotroneAgentSqlitePath({
       agentId: "main",
       env: fixture.state.env,
     });

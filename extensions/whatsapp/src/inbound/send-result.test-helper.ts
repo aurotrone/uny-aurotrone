@@ -1,4 +1,4 @@
-import { createMessageReceiptFromOutboundResults } from "o/plugin-sdk/channel-outbound";
+import { createMessageReceiptFromOutboundResults } from "aurotrone/plugin-sdk/channel-outbound";
 import type { WhatsAppSendKind, WhatsAppSendResult } from "./send-result.js";
 
 export function createAcceptedWhatsAppSendResult(

@@ -144,7 +144,7 @@ async function sample(entry, input, warmSamples, fixture, graphOnly = false) {
     let spawnToReadyMs;
     if (input !== undefined) {
       const ready = once(tasks.port1, "message");
-      worker.postMessage({ type: "o.worker-task-port", port: tasks.port2 }, [tasks.port2]);
+      worker.postMessage({ type: "aurotrone.worker-task-port", port: tasks.port2 }, [tasks.port2]);
       assert.equal((await wait(ready))[0].status, "ready");
       spawnToReadyMs = performance.now() - started;
       result = resultSummary(await wait(runTask(tasks.port1, input, 1)), fixture);
@@ -238,15 +238,15 @@ if (isMainThread) {
     } else if (!values.input && values.fixture === "code-mode-node") {
       const bytes = Buffer.from(
         JSON.stringify({
-          __oCatalog: Array.from({ length: 40 }, (_, index) => ({
+          __aurotroneCatalog: Array.from({ length: 40 }, (_, index) => ({
             callableName: `fixture_${index}`,
             name: `fixture_${index}`,
             description: `Synthetic tool from plugin ${index}`,
             source: "native",
           })),
-          __oNamespaces: [],
-          __oApiFiles: [],
-          __oSwarmEnabled: false,
+          __aurotroneNamespaces: [],
+          __aurotroneApiFiles: [],
+          __aurotroneSwarmEnabled: false,
         }),
       );
       const initialization = new SharedArrayBuffer(bytes.length);
@@ -272,14 +272,14 @@ if (isMainThread) {
       };
     } else if (!values.input && values.fixture === "catalog") {
       const { DatabaseSync } = await import("node:sqlite");
-      const databasePath = path.join(fixtureRoot, "agents/main/agent/o-agent.sqlite");
+      const databasePath = path.join(fixtureRoot, "agents/main/agent/aurotrone-agent.sqlite");
       mkdirSync(path.dirname(databasePath), { recursive: true });
       const pkg = JSON.parse(readFileSync("package.json", "utf8"));
-      const schemaVersion = pkg.o.schemaVersions.agent;
+      const schemaVersion = pkg.aurotrone.schemaVersions.agent;
       assert(Number.isSafeInteger(schemaVersion));
       const database = new DatabaseSync(databasePath);
       try {
-        database.exec(readFileSync("src/state/o-agent-schema.sql", "utf8"));
+        database.exec(readFileSync("src/state/aurotrone-agent-schema.sql", "utf8"));
         database.exec(`PRAGMA user_version=${schemaVersion}`);
         database
           .prepare(

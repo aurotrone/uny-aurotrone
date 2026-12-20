@@ -11,7 +11,7 @@ import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/string-coerce";
 import { listAgentEntries, listAgentIds } from "../agents/agent-scope-config.js";
 import { resolveConfiguredTalkRealtimeProviderId } from "../config/talk.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { planEffectiveModelCatalogRows } from "../model-catalog/index.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { resolveConfiguredGenericEmbeddingProviderId } from "./embedding-provider-config.js";
@@ -24,7 +24,7 @@ import type { PluginManifestRecord, PluginManifestRegistry } from "./manifest-re
 import { CORE_BUILT_IN_MODEL_APIS } from "./provider-config-owner.js";
 import type { PluginRegistry } from "./registry-types.js";
 
-export function collectConfiguredWebSearchProviderIds(config: OConfig): ReadonlySet<string> {
+export function collectConfiguredWebSearchProviderIds(config: AurotroneConfig): ReadonlySet<string> {
   const search = config.tools?.web?.search;
   if (search?.enabled === false || typeof search?.provider !== "string") {
     return new Set();
@@ -33,7 +33,7 @@ export function collectConfiguredWebSearchProviderIds(config: OConfig): Readonly
   return providerId ? new Set([providerId]) : new Set();
 }
 
-export function isWebSearchProviderAutoSelected(config: OConfig): boolean {
+export function isWebSearchProviderAutoSelected(config: AurotroneConfig): boolean {
   return (
     config.tools?.web?.search?.enabled !== false &&
     collectConfiguredWebSearchProviderIds(config).size === 0
@@ -59,7 +59,7 @@ type ManifestModelProviderLookup = {
 
 function buildManifestModelProviderLookup(
   manifestRegistry: PluginManifestRegistry,
-  config: OConfig,
+  config: AurotroneConfig,
   modelIdsByProvider: ReadonlyMap<string, ReadonlySet<string>>,
 ): ManifestModelProviderLookup {
   const providerFilters = [...modelIdsByProvider.keys()];
@@ -88,7 +88,7 @@ function buildManifestModelProviderLookup(
 }
 
 export function collectConfiguredAgentModelProviderIds(
-  config: OConfig,
+  config: AurotroneConfig,
   manifestRegistry: PluginManifestRegistry,
 ): ReadonlySet<string> {
   const modelIdsByProvider = new Map<string, Set<string>>();
@@ -152,7 +152,7 @@ export function collectConfiguredAgentModelProviderIds(
 }
 
 function configuredModelProviderNeedsRuntimePlugin(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   manifestModelProviders: ManifestModelProviderLookup;
   providerId: string;
   modelId: string;
@@ -187,7 +187,7 @@ export function manifestOwnsConfiguredModelProvider(params: {
 }
 
 export function collectConfiguredGenerationProviderIds(
-  config: OConfig,
+  config: AurotroneConfig,
 ): ConfiguredGenerationProviderIds {
   const defaults = config.agents?.defaults;
   return {
@@ -198,7 +198,7 @@ export function collectConfiguredGenerationProviderIds(
 }
 
 export function collectConfiguredVoiceProviderIds(
-  config: OConfig,
+  config: AurotroneConfig,
 ): ConfiguredVoiceProviderIds {
   const providerIds = collectModelProviderIds(config.agents?.defaults?.voiceModel);
   const realtimeProviderIds = new Set(providerIds);
@@ -240,7 +240,7 @@ type ConfiguredMemoryEmbeddingStartupProviderOwner = {
 
 function resolveMemoryEmbeddingProviderOwnerIds(
   providerId: string,
-  config: OConfig,
+  config: AurotroneConfig,
 ): string[] {
   const ownerIds = [providerId];
   const genericOwnerId = normalizeOptionalLowercaseString(
@@ -292,7 +292,7 @@ function resolveEffectiveMemoryEmbeddingProviderEntries(
 }
 
 export function collectConfiguredMemoryEmbeddingStartupProviderOwners(
-  config: OConfig,
+  config: AurotroneConfig,
 ): ConfiguredMemoryEmbeddingStartupProviderOwner[] {
   if (normalizeOptionalLowercaseString(config.plugins?.slots?.memory) === "none") {
     return [];
@@ -337,7 +337,7 @@ export function collectConfiguredMemoryEmbeddingStartupProviderOwners(
 }
 
 export function collectConfiguredMemoryEmbeddingProviderIds(
-  config: OConfig,
+  config: AurotroneConfig,
 ): ReadonlySet<string> {
   const ids = new Set<string>();
   for (const provider of collectConfiguredMemoryEmbeddingStartupProviderOwners(config)) {
@@ -349,7 +349,7 @@ export function collectConfiguredMemoryEmbeddingProviderIds(
 }
 
 export function collectUnregisteredConfiguredMemoryEmbeddingProviders(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   registeredProviderIds: ReadonlySet<string>;
 }): Array<{ configuredId: string; source: MemoryEmbeddingStartupProviderSource }> {
   const configured = collectConfiguredMemoryEmbeddingStartupProviderOwners(params.config);

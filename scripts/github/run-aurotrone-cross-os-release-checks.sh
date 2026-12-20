@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-script_path="${AUROTRONE_RELEASE_CHECKS_SCRIPT:-workflow/scripts/o-cross-os-release-checks.ts}"
+script_path="${AUROTRONE_RELEASE_CHECKS_SCRIPT:-workflow/scripts/aurotrone-cross-os-release-checks.ts}"
 
 if ! command -v node >/dev/null 2>&1; then
   if command -v cygpath >/dev/null 2>&1; then

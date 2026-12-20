@@ -1,6 +1,6 @@
 import { PassThrough } from "node:stream";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { SkillInstallOption } from "../skills/discovery/status.types.js";
 import { withMockedPlatform } from "../test-utils/vitest-spies.js";
 import { createClackPrompter } from "../wizard/clack-prompter.js";
@@ -48,7 +48,7 @@ function createBundledSkill(params: {
   return {
     name: params.name,
     description: params.description ?? params.name,
-    source: "o-bundled",
+    source: "aurotrone-bundled",
     bundled: true,
     disabled: false,
     blockedByAllowlist: false,
@@ -76,7 +76,7 @@ function createWorkspaceSkill(
 ): ReturnType<typeof createBundledSkill> {
   return {
     ...createBundledSkill(params),
-    source: "o-workspace",
+    source: "aurotrone-workspace",
     bundled: false,
   };
 }
@@ -114,7 +114,7 @@ function createPrompter(params: { multiselect?: string[] }) {
     prompter,
     notes,
     choices: () => vi.mocked(prompter.multiselect).mock.calls[0]?.[0].options ?? [],
-    run: (config: OConfig = {}, options?: Parameters<typeof setupSkills>[4]) =>
+    run: (config: AurotroneConfig = {}, options?: Parameters<typeof setupSkills>[4]) =>
       setupSkills(config, "/tmp/ws", runtime, prompter, options),
   };
 }

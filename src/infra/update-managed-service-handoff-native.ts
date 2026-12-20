@@ -129,7 +129,7 @@ export function stageManagedHandoffNativeRuntime(directory: string): string[] {
   const files = [
     ...relativeFiles.map((relative) => ({
       source: path.join(sourceRoot, relative),
-      destination: path.join(privateModules, "@o", "proc-safe", relative),
+      destination: path.join(privateModules, "@aurotrone", "proc-safe", relative),
     })),
     ...["package.json", "proc-safe-native.node"].map((relative) => ({
       source: path.join(nativeRoot, relative),
@@ -145,7 +145,7 @@ export function stageManagedHandoffNativeRuntime(directory: string): string[] {
     return destination;
   });
 
-  const privateEntry = path.join(privateModules, "@o", "proc-safe", "dist", "identity.js");
+  const privateEntry = path.join(privateModules, "@aurotrone", "proc-safe", "dist", "identity.js");
   const privateRequire = createRequire(privateEntry);
   // SAFETY: This is the copied public entry, resolved only inside the private package tree.
   const privateIdentity = privateRequire(privateEntry) as IdentityModule;

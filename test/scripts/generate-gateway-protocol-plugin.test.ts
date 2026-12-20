@@ -11,9 +11,9 @@ it.runIf(process.platform === "darwin")(
   "resolves supported Node shims and reports failed probe reasons",
   { timeout: 180_000 },
   () => {
-    const root = tempDirs.make("o-protocol-plugin-");
+    const root = tempDirs.make("aurotrone-protocol-plugin-");
     const node = fs.realpathSync(process.execPath);
-    const pkg = path.join(root, "apps/shared/OKit");
+    const pkg = path.join(root, "apps/shared/AurotroneKit");
     const write = (file: string, content: string, mode = 0o644) => {
       const target = path.join(root, file);
       fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -23,21 +23,21 @@ it.runIf(process.platform === "darwin")(
     const shell = (file: string, body: string) => write(file, `#!/bin/sh\n${body}\n`, 0o755);
     copy("node-version.mjs");
     copy("cli-root-options.mjs");
-    copy("apps/shared/OKit/Plugins/GenerateGatewayProtocol/plugin.swift");
+    copy("apps/shared/AurotroneKit/Plugins/GenerateGatewayProtocol/plugin.swift");
     write(
-      "apps/shared/OKit/Package.swift",
+      "apps/shared/AurotroneKit/Package.swift",
       `// swift-tools-version: 6.0
 import PackageDescription
 let package = Package(
-    name: "OKit",
+    name: "AurotroneKit",
     targets: [
-        .target(name: "OProtocol", plugins: ["GenerateGatewayProtocol"]),
+        .target(name: "AurotroneProtocol", plugins: ["GenerateGatewayProtocol"]),
         .plugin(name: "GenerateGatewayProtocol", capability: .buildTool()),
     ])
 `,
     );
     write(
-      "apps/shared/OKit/Sources/OProtocol/Consumer.swift",
+      "apps/shared/AurotroneKit/Sources/AurotroneProtocol/Consumer.swift",
       "public let generatorRuntime = generatedBy\n",
     );
     write(

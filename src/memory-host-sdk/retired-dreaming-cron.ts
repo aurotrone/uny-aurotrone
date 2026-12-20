@@ -4,13 +4,13 @@ import { normalizeOptionalString } from "@aurotrone/normalization-core/string-co
 const MANAGED_DREAMING_DECLARATION_KEY = "memory-core:memory-dreaming-promotion";
 const MANAGED_MEMORY_DREAMING_CRON_NAME = "Memory Dreaming Promotion";
 const MANAGED_MEMORY_DREAMING_CRON_TAG = "[managed-by=memory-core.short-term-promotion]";
-const MEMORY_DREAMING_SYSTEM_EVENT_TEXT = "__o_memory_core_short_term_promotion_dream__";
+const MEMORY_DREAMING_SYSTEM_EVENT_TEXT = "__aurotrone_memory_core_short_term_promotion_dream__";
 const LEGACY_MEMORY_LIGHT_DREAMING_CRON_NAME = "Memory Light Dreaming";
 const LEGACY_MEMORY_LIGHT_DREAMING_CRON_TAG = "[managed-by=memory-core.dreaming.light]";
-const LEGACY_MEMORY_LIGHT_DREAMING_EVENT_TEXT = "__o_memory_core_light_sleep__";
+const LEGACY_MEMORY_LIGHT_DREAMING_EVENT_TEXT = "__aurotrone_memory_core_light_sleep__";
 const LEGACY_MEMORY_REM_DREAMING_CRON_NAME = "Memory REM Dreaming";
 const LEGACY_MEMORY_REM_DREAMING_CRON_TAG = "[managed-by=memory-core.dreaming.rem]";
-const LEGACY_MEMORY_REM_DREAMING_EVENT_TEXT = "__o_memory_core_rem_sleep__";
+const LEGACY_MEMORY_REM_DREAMING_EVENT_TEXT = "__aurotrone_memory_core_rem_sleep__";
 
 type DreamingCronKind = "declared" | "legacy" | "phase" | "ambiguous";
 

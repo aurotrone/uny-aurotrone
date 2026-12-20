@@ -14,7 +14,7 @@ import { chatPaneHeaderSessionMenu, mountChatPaneHeader } from "./chat-pane-head
 afterEach(() => document.body.replaceChildren());
 
 async function menuFixture(mobile: boolean | undefined, group = "Alpha") {
-  const menu = document.createElement("o-chat-header-session-menu");
+  const menu = document.createElement("aurotrone-chat-header-session-menu");
   const onAction = vi.fn();
   const [currentPage, setCurrentPage] = createSignal<HeaderSessionMenuPage>();
   const [presented, setPresented] = createSignal(true);
@@ -333,7 +333,7 @@ it("retains session actions while pane activity changes and applies current acti
     },
     sessionMenuAction,
   });
-  const menu = container.querySelector("o-chat-header-session-menu")!;
+  const menu = container.querySelector("aurotrone-chat-header-session-menu")!;
   await menu.updateComplete;
   expect(menu.openMenu()).toBe(true);
   await import("./chat-header-session-menu-content.tsx");

@@ -16,11 +16,11 @@ import { claimPendingAgentQuestionAnswerFromCaller } from "../agents/harness/gat
 import { withQuestionGateway } from "../agents/harness/gateway-question.test-support.js";
 import { prepareOperatorModelPolicy } from "../agents/operator-model-policy.js";
 import { getRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
 import type { ReplyToolAuthorityOverlay } from "../sessions/session-controller.contracts.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import {
   activateMcpLoopbackClientGrantCapture,
   mintAttachGrant,
@@ -113,7 +113,7 @@ async function withCliQuestionLoopback(
   const fixtureRun = runQaGatewayFixture(
     async () =>
       await withQuestionGateway(async (gateway) => {
-        const config: OConfig = {
+        const config: AurotroneConfig = {
           ...expectDefined(getRuntimeConfigSnapshot(), "isolated question gateway config"),
           agents: {
             defaults: { workspace: dir, model: "test-cli/test-model" },
@@ -135,7 +135,7 @@ async function withCliQuestionLoopback(
           ...cleanups,
         );
       }),
-    () => closeOStateDatabaseForTest(),
+    () => closeAurotroneStateDatabaseForTest(),
     () => cli.cleanup(),
   );
   fixtureRuns.add(fixtureRun);
@@ -146,7 +146,7 @@ async function withCliQuestionLoopback(
 function createQuestionFixture(
   gateway: QuestionGateway,
   cli: ReturnType<typeof createCliRunnerPrepareFixture>,
-  config: OConfig,
+  config: AurotroneConfig,
   runtime: { port: number; ownerToken: string },
   signal: AbortSignal,
 ) {

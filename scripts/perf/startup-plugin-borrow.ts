@@ -7,7 +7,7 @@ import { PerformanceObserver } from "node:perf_hooks";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { PluginRegistry } from "../../src/plugins/registry-types.js";
 import { startCollectedHeapSampling, sumHeapSamples } from "../lib/heap-sampling.ts";
 
@@ -48,7 +48,7 @@ for (const id of ids) {
   const directory = path.join(fixture, id);
   await fs.mkdir(directory);
   await fs.writeFile(
-    path.join(directory, "o.plugin.json"),
+    path.join(directory, "aurotrone.plugin.json"),
     JSON.stringify({
       id,
       activation: { onStartup: true },
@@ -62,7 +62,7 @@ for (const id of ids) {
   );
   paths.push(entry);
 }
-const config: OConfig = {
+const config: AurotroneConfig = {
   plugins: {
     allow: ids,
     load: { paths },

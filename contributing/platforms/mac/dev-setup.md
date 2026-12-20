@@ -48,7 +48,7 @@ beside an installed release. To replace a release install, see
 [Replace an installed release app](#replace-an-installed-release-app).
 Packaging requires a real signing identity by default and fails if none is
 available. Ad-hoc signing is an explicit opt-in; it does not preserve TCC
-permissions. See [macOS signing](https://docs.aurotrone.eu.cc/platforms/mac/signing).
+permissions. See [macOS signing](https://docs.aurotrone.ai/platforms/mac/signing).
 
 Packaging builds the JavaScript runtime and Control UI, then stages the full
 standard package with production dependencies under
@@ -71,7 +71,7 @@ build-time Node and npm, then stages Bun and SQLite. No Node executable or
 npm/corepack/npx shims ship in the app.
 
 For an executable-plus-sidecar packaging input, the separate
-[standalone builder](https://docs.aurotrone.eu.cc/install/standalone) emits `aurotrone`, `runtime/`, and a
+[standalone builder](https://docs.aurotrone.ai/install/standalone) emits `aurotrone`, `runtime/`, and a
 manifest with compiler provenance and mode-specific signing entitlements.
 Desktop packaging owns seeding and replacement of that complete artifact.
 
@@ -138,7 +138,7 @@ rather than shipping a helper that fails on its first speech request.
 The private worker uses read-only core config bootstrap rather than Gateway-wide
 Doctor preflight. Node plugin validation, MCP lifecycle, and node-owned identity
 and exec-approval startup migrations remain enabled. See
-[Gateway ownership](https://docs.aurotrone.eu.cc/platforms/mac/bundled-gateway) for the boundary.
+[Gateway ownership](https://docs.aurotrone.ai/platforms/mac/bundled-gateway) for the boundary.
 
 Set `AUROTRONE_SKIP_MLX_TTS=1` to package a dev/proof build without the local
 MLX voice helper. This skips the `aurotrone-mlx-tts` binary and its large
@@ -246,7 +246,7 @@ Runtime copies live at `<state>/runtime/<runtimeBuildId>/`. App-hosted children
 and app-managed Bun LaunchAgents use concrete build paths; only the terminal
 shim uses `runtime/current`. Post-update setup reseeds the payload and refreshes
 app-owned Bun service pins before verifying health and collecting old builds.
-See [Gateway on macOS](https://docs.aurotrone.eu.cc/platforms/mac/bundled-gateway).
+See [Gateway on macOS](https://docs.aurotrone.ai/platforms/mac/bundled-gateway).
 
 For manual development recovery, install the matching CLI yourself. Read the
 version from the app: choose **About Aurotrone** in the menu bar, or run
@@ -344,7 +344,7 @@ node scripts/test-macos-native.mts named \
 Parallel CI invocations bound Swift Testing parallelism to the runner's logical
 CPU count, capped at 12, for both the app and AurotroneKit package suites. The app runs
 five disjoint partitions sequentially with coverage instrumentation: the default-profile
-suite, Dashboard experience, Dashboard aurotrone ID sign-in, rendered Quick Chat,
+suite, Dashboard experience, Dashboard Aurotrone ID sign-in, rendered Quick Chat,
 and named-profile fixtures. Each Dashboard partition and Quick Chat use a fresh
 default-profile process. This isolates WebKit document loading from other suites'
 main-actor work and prevents interference with menu, backgrounding, and reopening assertions.
@@ -373,7 +373,7 @@ health/audit writes and remove it when the async body finishes, including errors
 Callers still own their config fixture files and must join any async work before
 leaving the scope. These unique fixture directories are cleaned by their owners;
 remaining Foundation temporary files are discarded with the worker, not the
-launcher's root. Never change `aurotrone_PROFILE` inside a test: `AppProfile`
+launcher's root. Never change `AUROTRONE_PROFILE` inside a test: `AppProfile`
 and `AppDefaults` freeze their identity for the process. Tests needing another
 singleton identity require a fresh process. The cooperative helper does not
 isolate unrelated tests or the process from the host.
@@ -482,5 +482,5 @@ as a last resort.
 
 ## Related
 
-- [macOS app](https://docs.aurotrone.eu.cc/platforms/macos)
-- [Install overview](https://docs.aurotrone.eu.cc/install)
+- [macOS app](https://docs.aurotrone.ai/platforms/macos)
+- [Install overview](https://docs.aurotrone.ai/install)

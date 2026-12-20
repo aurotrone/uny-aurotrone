@@ -511,8 +511,8 @@ function BoardDocumentContent(
   );
 }
 
-export const OBoardDocument = defineSolidBridge<BoardDocumentProps>(
-  "o-board-document",
+export const AurotroneBoardDocument = defineSolidBridge<BoardDocumentProps>(
+  "aurotrone-board-document",
   BoardDocumentContent,
   {
     propertyChanged: (host, key) => {
@@ -539,6 +539,6 @@ export const OBoardDocument = defineSolidBridge<BoardDocumentProps>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-board-document": SolidBridgeElement<BoardDocumentProps>;
+    "aurotrone-board-document": SolidBridgeElement<BoardDocumentProps>;
   }
 }

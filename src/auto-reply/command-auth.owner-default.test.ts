@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { resolveOwnerPromptNumbers } from "../agents/owner-display.js";
 import { buildAgentSystemPrompt } from "../agents/system-prompt.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { decideTurnGrant } from "../gateway/operator-admission.js";
 import {
   isResetAuthorizedForContext,
@@ -16,7 +16,7 @@ import { nativeGroupContext } from "./test-helpers/command-context-fixtures.js";
 
 installDiscordRegistryHooks();
 
-const discordConfig = (owners?: string[]): OConfig => ({
+const discordConfig = (owners?: string[]): AurotroneConfig => ({
   channels: { discord: {} },
   ...(owners && { commands: { ownerAllowFrom: owners } }),
 });
@@ -54,7 +54,7 @@ describe("senderIsOwner only reflects explicit owner authorization", () => {
     },
   );
 
-  it.each<[string, OConfig, MsgContext, Partial<ReturnType<typeof authorize>>]>([
+  it.each<[string, AurotroneConfig, MsgContext, Partial<ReturnType<typeof authorize>>]>([
     ["direct is not owner", discordConfig(), sender("123", { ChatType: "direct" }), nonOwner],
     ["group is not owner", discordConfig(), sender("123", { ChatType: "group" }), nonOwner],
     ["native group authorization", { channels: { telegram: {} } }, { ...telegramGroup }, nonOwner],
@@ -132,7 +132,7 @@ describe("senderIsOwner only reflects explicit owner authorization", () => {
     });
 
     const promptParams = {
-      workspaceDir: "/tmp/o",
+      workspaceDir: "/tmp/aurotrone",
       ownerNumbers: resolveOwnerPromptNumbers({ ownerNumbers: auth.ownerList, ...auth }),
       runtimeInfo: { channel: "discord" },
     };
@@ -156,7 +156,7 @@ describe("senderIsOwner only reflects explicit owner authorization", () => {
 
 describe("command owner comes from admission", () => {
   const imessageOwner = "+15551234567";
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     commands: {
       ownerAllowFrom: [
         `imessage:${imessageOwner}`,

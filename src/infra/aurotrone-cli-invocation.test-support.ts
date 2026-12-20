@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { resolveCurrentOCliInvocation } from "./o-cli-invocation.js";
+import { resolveCurrentAurotroneCliInvocation } from "./aurotrone-cli-invocation.js";
 
 const requireFromHere = createRequire(import.meta.url);
 const checkoutTsconfig = fileURLToPath(new URL("../../tsconfig.json", import.meta.url));
@@ -34,7 +34,7 @@ export async function createSourceCliFixture(root: string) {
     ].join("\n"),
   );
   const invocation = withSourceCliParent({ entryPath, execArgv }, () =>
-    resolveCurrentOCliInvocation([]),
+    resolveCurrentAurotroneCliInvocation([]),
   );
   return { checkout, callerCwd, entryPath, execArgv, invocation };
 }

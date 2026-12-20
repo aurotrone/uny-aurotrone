@@ -14,8 +14,8 @@ import {
 } from "../../src/agents/auth-profiles/store-runtime.js";
 import { withAuthProfileStoreAgentDir } from "../../src/agents/auth-profiles/store.js";
 import { DEFAULT_AGENT_ID } from "../../src/routing/session-key.js";
-import { withOAgentDatabaseReadOnly } from "../../src/state/o-agent-db-readonly.js";
-import { createODatabaseMaintenanceScope } from "../../src/state/o-state-db-async-lifecycle.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../src/state/aurotrone-agent-db-readonly.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../../src/state/aurotrone-state-db-async-lifecycle.js";
 
 export async function stageLiveAuthProfiles(
   realStateDir: string,
@@ -34,7 +34,7 @@ export async function stageLiveAuthProfiles(
   for (const agentId of agentIds) {
     const sourceAgentDir = path.join(agentsDir, agentId, "agent");
     const sourceDatabasePath = resolveAuthProfileDatabasePath(sourceAgentDir);
-    const sourceSnapshot = withOAgentDatabaseReadOnly(
+    const sourceSnapshot = withAurotroneAgentDatabaseReadOnly(
       (database) => {
         database.db.exec("BEGIN");
         try {
@@ -96,7 +96,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   if (!realStateDir || !tempStateDir) {
     throw new Error("Expected source and target state directories.");
   }
-  const scope = createODatabaseMaintenanceScope();
+  const scope = createAurotroneDatabaseMaintenanceScope();
   try {
     await scope.run(() => stageLiveAuthProfiles(realStateDir, tempStateDir));
   } finally {

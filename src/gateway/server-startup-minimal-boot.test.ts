@@ -131,7 +131,7 @@ it.for(["default", "split", "profile"] as const)(
       }
       vi.stubEnv(
         "AUROTRONE_CONFIG_PATH",
-        `/tmp/o-bootstrap-missing-${process.pid}-${Date.now()}.json`,
+        `/tmp/aurotrone-bootstrap-missing-${process.pid}-${Date.now()}.json`,
       );
       expect(readLoggingConfig()).toMatchObject({ level: "debug" });
     } finally {

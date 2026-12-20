@@ -57,12 +57,12 @@ type ToolProjectionProbe = {
 };
 
 type ScopedWindow = Window & {
-  oRenderLifecycleTestHook?: typeof notifyRenderLifecycleForTest;
+  aurotroneRenderLifecycleTestHook?: typeof notifyRenderLifecycleForTest;
   ocStreamPerf?: StreamPerfProbe;
   ocIdleProbe?: { longTasks: number; longTaskMs: number };
   ocBurstDone?: boolean;
   ocToolProjectionProbe?: ToolProjectionProbe;
-  oControlUiE2eGateway?: {
+  aurotroneControlUiE2eGateway?: {
     emit: (event: string, payload?: unknown) => void;
   };
 };
@@ -85,7 +85,7 @@ async function settleInitialModelCatalog(
     (modelName) =>
       document
         .querySelector(
-          'o-chat-pane.chat-pane-cache__pane--active [data-chat-model-select="true"]',
+          'aurotrone-chat-pane.chat-pane-cache__pane--active [data-chat-model-select="true"]',
         )
         ?.textContent?.includes(modelName) === true,
     name,
@@ -95,9 +95,9 @@ async function settleInitialModelCatalog(
 async function installRenderProbe(page: ChatFlowPage) {
   await page.evaluate(async () => {
     const scope = window as ScopedWindow;
-    const chatPage = document.querySelector("o-chat-page");
+    const chatPage = document.querySelector("aurotrone-chat-page");
     if (!chatPage) {
-      throw new Error("o-chat-page is not mounted");
+      throw new Error("aurotrone-chat-page is not mounted");
     }
     const thread = chatPage.querySelector(".chat-thread");
     if (!thread) {
@@ -113,12 +113,12 @@ async function installRenderProbe(page: ChatFlowPage) {
         scope.ocStreamPerf!.mutationBatches += 1;
       }
     }).observe(thread, { childList: true, subtree: true, characterData: true });
-    scope.oRenderLifecycleTestHook = (host, phase) => {
+    scope.aurotroneRenderLifecycleTestHook = (host, phase) => {
       const nativeCommit = host instanceof HTMLElement;
       const element: unknown = nativeCommit ? host : Reflect.get(host, "element");
       if (
         !(element instanceof HTMLElement) ||
-        (element.localName !== "o-chat-page" && element.localName !== "o-chat-pane")
+        (element.localName !== "aurotrone-chat-page" && element.localName !== "aurotrone-chat-pane")
       ) {
         return;
       }
@@ -162,7 +162,7 @@ async function emitDeltaBurstInPage(
 ): Promise<void> {
   await page.evaluate(
     ({ runId: targetRunId, count: targetCount }) => {
-      const gateway = (window as ScopedWindow).oControlUiE2eGateway;
+      const gateway = (window as ScopedWindow).aurotroneControlUiE2eGateway;
       if (!gateway) {
         throw new Error("mock gateway handle missing");
       }
@@ -246,7 +246,7 @@ async function probeDeferredToolProjection(page: ChatFlowPage, runId: string): P
   await page.evaluate(
     ({ runId: targetRunId, seqSeed, activity, warmup }) => {
       const scope = window as ScopedWindow;
-      const gateway = scope.oControlUiE2eGateway;
+      const gateway = scope.aurotroneControlUiE2eGateway;
       if (!gateway) {
         throw new Error("mock gateway handle missing");
       }
@@ -324,7 +324,7 @@ async function probeDeferredToolProjection(page: ChatFlowPage, runId: string): P
 async function completeFirstToolLifecycle(page: ChatFlowPage, runId: string): Promise<void> {
   await page.evaluate(
     ({ runId: targetRunId, seq, activity }) => {
-      const gateway = (window as ScopedWindow).oControlUiE2eGateway;
+      const gateway = (window as ScopedWindow).aurotroneControlUiE2eGateway;
       if (!gateway) {
         throw new Error("mock gateway handle missing");
       }
@@ -368,7 +368,7 @@ async function emitRemainingToolLifecycleFlood(
   await page.evaluate(
     ({ runId: targetRunId, pairCount: targetPairCount, phaseIntervalMs, seqSeed, activities }) => {
       const scope = window as ScopedWindow;
-      const gateway = scope.oControlUiE2eGateway;
+      const gateway = scope.aurotroneControlUiE2eGateway;
       if (!gateway) {
         throw new Error("mock gateway handle missing");
       }
@@ -521,10 +521,10 @@ suite.define(() => {
           ),
         )
         .toBe(true);
-      const pane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+      const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
       await pane.locator(".chat-header-session-menu__trigger").click();
       await heldMenu.request;
-      const sessionMenu = pane.locator("o-chat-header-session-menu");
+      const sessionMenu = pane.locator("aurotrone-chat-header-session-menu");
       expect(await sessionMenu.getByRole("menuitem", { name: "Advanced" }).count()).toBe(0);
       heldMenu.release();
       await sessionMenu.getByRole("menuitem", { name: "Advanced" }).waitFor({ state: "visible" });

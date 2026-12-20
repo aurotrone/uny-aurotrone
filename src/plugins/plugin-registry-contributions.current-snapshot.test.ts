@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getCurrentPluginMetadataSnapshot } from "./current-plugin-metadata-snapshot.js";
 import { setCurrentPluginMetadataSnapshot } from "./current-plugin-metadata.test-support.js";
 import { resolveInstalledPluginIndexPolicyHash } from "./installed-plugin-index-policy.js";
@@ -29,10 +29,10 @@ afterEach(() => {
   clearPluginMetadataLifecycleCaches();
 });
 
-function publishSnapshot(config: OConfig = {}) {
+function publishSnapshot(config: AurotroneConfig = {}) {
   const params = {
     config,
-    env: { HOME: "/tmp/o-test-home", AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
+    env: { HOME: "/tmp/aurotrone-test-home", AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
     workspaceDir: "/workspace",
   };
   const policyHash = resolveInstalledPluginIndexPolicyHash(config);
@@ -68,11 +68,11 @@ function manifestIds(params: Parameters<typeof loadPluginManifestRegistryForPlug
 
 describe("loadPluginManifestRegistryForPluginRegistry current snapshot", () => {
   it("reuses unpublished metadata until explicit discovery or lifecycle invalidation", () => {
-    const root = tempDirs.make("o-registry-metadata-reuse-");
+    const root = tempDirs.make("aurotrone-registry-metadata-reuse-");
     const pluginRoot = path.join(root, "plugin");
     fs.mkdirSync(pluginRoot);
     const fixture = createColdPluginFixture({ rootDir: pluginRoot, pluginId: "reuse-fixture" });
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: {
         allow: [fixture.pluginId],
         load: { paths: [pluginRoot] },

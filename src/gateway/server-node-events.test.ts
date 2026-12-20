@@ -171,7 +171,7 @@ function presenceConnection(deviceId: string, generation = `${deviceId}-generati
 
 const directRegistration = {
   token: "abcd1234abcd1234abcd1234abcd1234",
-  topic: "ai.o.ios",
+  topic: "ai.aurotrone.ios",
   environment: "sandbox",
 };
 const relayRegistration = {
@@ -179,7 +179,7 @@ const relayRegistration = {
   relayHandle: "relay-handle-123",
   sendGrant: "send-grant-123",
   installationId: "install-123",
-  topic: "ai.o.ios",
+  topic: "ai.aurotrone.ios",
   environment: "sandbox",
   distribution: "official",
   tokenDebugSuffix: "abcd1234",

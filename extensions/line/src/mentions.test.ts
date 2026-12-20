@@ -31,13 +31,13 @@ const memberMention = (index: number, length: number): webhook.Mentionee => ({
 
 describe("resolveLineMentionStrippedText", () => {
   it("uses LINE's UTF-16 offsets, so an astral character before the mention does not shift it", () => {
-    const message = textMessage("🍎 @o3 /status", [selfMention(3, 10)]);
+    const message = textMessage("🍎 @aurotrone3 /status", [selfMention(3, 10)]);
 
     expect(resolveLineMentionStrippedText(message)).toBe("🍎  /status");
   });
 
   it("keeps another member's mention, which is not addressed to the bot", () => {
-    const message = textMessage("@Alice @o3 /status", [
+    const message = textMessage("@Alice @aurotrone3 /status", [
       memberMention(0, 6),
       selfMention(7, 10),
     ]);
@@ -46,7 +46,7 @@ describe("resolveLineMentionStrippedText", () => {
   });
 
   it("does not join text around an inline bot mention into a new command", () => {
-    const message = textMessage("/re@o3set", [selfMention(3, 10)]);
+    const message = textMessage("/re@aurotrone3set", [selfMention(3, 10)]);
 
     expect(resolveLineMentionStrippedText(message)).toBe("/re set");
   });
@@ -58,7 +58,7 @@ describe("resolveLineMentionStrippedText", () => {
   });
 
   it("keeps a command's multi-line tail intact", () => {
-    const message = textMessage("@o3 /think hard\nsecond line", [selfMention(0, 10)]);
+    const message = textMessage("@aurotrone3 /think hard\nsecond line", [selfMention(0, 10)]);
 
     expect(resolveLineMentionStrippedText(message)).toBe("/think hard\nsecond line");
   });

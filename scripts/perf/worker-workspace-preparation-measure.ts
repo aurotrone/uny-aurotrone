@@ -8,7 +8,7 @@ import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { WorkerProviderPreparedIntent } from "../../src/gateway/worker-environments/preparation-identity.js";
 import type { WorkerProvider } from "../../src/plugins/types.js";
 
@@ -33,21 +33,21 @@ const trackedFiles = execFileSync("git", ["ls-tree", "-r", "--format=x", values.
 mkdirSync(root, { mode: 0o700 });
 process.env.AUROTRONE_STATE_DIR = root;
 process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
-const config: OConfig = {
+const config: AurotroneConfig = {
   agents: { entries: { main: { workspace: path.join(root, "workspace") } } },
   cloudWorkers: { profiles: { bench: { provider: "bench", settings: {} } } },
 };
 const [runtimeConfig, database, stores, placementsModule, intentsModule, lifecycle] =
   await Promise.all([
     import("../../src/config/runtime-snapshot.js"),
-    import("../../src/state/o-state-db.js"),
+    import("../../src/state/aurotrone-state-db.js"),
     import("../../src/gateway/worker-environments/store.js"),
     import("../../src/gateway/worker-environments/placement-store.js"),
     import("../../src/gateway/worker-environments/provider-intent.js"),
     import("../../src/shared/global-singleton.js"),
   ]);
 runtimeConfig.setRuntimeConfigSnapshot(config);
-const db = database.openOStateDatabase();
+const db = database.openAurotroneStateDatabase();
 const store = await stores.createWorkerEnvironmentStore({ database: db });
 const placements = placementsModule.createWorkerSessionPlacementStore({ database: db });
 const artifacts = {
@@ -55,7 +55,7 @@ const artifacts = {
   enabledPluginIds: [],
   workerBundleHash: "b".repeat(64),
   workerArchiveSha256: "c".repeat(64),
-  oVersion: "2026.12.6",
+  aurotroneVersion: "2026.12.6",
   protocolFeatures: [],
 };
 const unexpectedProvision = async (): Promise<never> => {
@@ -103,7 +103,7 @@ globalThis.fetch = async (input, init) => {
   }
 };
 const phases: unknown[] = [];
-const stages = channel("o.gateway.request.stages");
+const stages = channel("aurotrone.gateway.request.stages");
 const observe = (event: unknown) => phases.push(event);
 stages.subscribe(observe);
 const request = {
@@ -172,7 +172,7 @@ try {
           sharedHost: false,
           bootstrapReceipt: {
             bundleHash: artifacts.workerBundleHash,
-            oVersion: artifacts.oVersion,
+            aurotroneVersion: artifacts.aurotroneVersion,
             protocolFeatures: [],
           },
           credential: {
@@ -256,6 +256,6 @@ try {
   globalThis.fetch = originalFetch;
   stages.unsubscribe(observe);
   await store.close();
-  await database.closeOStateDatabaseAsync();
+  await database.closeAurotroneStateDatabaseAsync();
   await lifecycle.drainGlobalSingletonLifecycleState();
 }

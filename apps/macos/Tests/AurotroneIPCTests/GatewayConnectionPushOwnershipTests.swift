@@ -1,9 +1,9 @@
 import ConcurrencyExtras
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 extension GatewayConnectionControlTests {
     @Test(arguments: ["unavailable", "adopted", "admitted", "reconnect", "shutdown", "replaced-shutdown"]) @MainActor
@@ -96,7 +96,7 @@ extension GatewayConnectionControlTests {
                         .event(EventFrame(
                             type: "event",
                             event: "heartbeat",
-                            payload: OProtocol.AnyCodable(["ts": 1, "status": acknowledgement]))),
+                            payload: AurotroneProtocol.AnyCodable(["ts": 1, "status": acknowledgement]))),
                         socketGeneration: socket)
                 }
             }()
@@ -188,7 +188,7 @@ extension GatewayConnectionControlTests {
         .event(EventFrame(
             type: "event",
             event: "agent",
-            payload: OProtocol.AnyCodable([
+            payload: AurotroneProtocol.AnyCodable([
                 "runId": "buffered-work", "seq": 1, "stream": "job", "ts": 1,
                 "data": ["sessionKey": sessionKey, "state": "started"],
             ])))

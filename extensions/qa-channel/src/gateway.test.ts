@@ -1,5 +1,5 @@
-import type { ChannelGatewayContext } from "o/plugin-sdk/channel-contract";
-import { createStartAccountContext } from "o/plugin-sdk/channel-test-helpers";
+import type { ChannelGatewayContext } from "aurotrone/plugin-sdk/channel-contract";
+import { createStartAccountContext } from "aurotrone/plugin-sdk/channel-test-helpers";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createQaBusState, startQaBusServer } from "../../qa-lab/bus-api.js";
 import { pollQaBus } from "./bus-client.js";

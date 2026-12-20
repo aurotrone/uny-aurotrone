@@ -11,20 +11,20 @@ import {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 async function createProject() {
-  const root = tempDirs.make("o-plugin-authoring-utf8-");
+  const root = tempDirs.make("aurotrone-plugin-authoring-utf8-");
   const filePath = (name: string) => path.join(root, name);
   const read = (name: string) => fs.readFileSync(filePath(name));
   const write = (name: string, value: unknown) =>
     fs.writeFileSync(filePath(name), JSON.stringify(value));
   write("package.json", {
-    name: "o-plugin-utf8-test",
+    name: "aurotrone-plugin-utf8-test",
     version: "1.0.0",
     type: "module",
     aurotrone: { extensions: ["./index.ts"] },
   });
   fs.writeFileSync(
     filePath("index.ts"),
-    `import { defineToolPlugin } from "o/plugin-sdk/tool-plugin";
+    `import { defineToolPlugin } from "aurotrone/plugin-sdk/tool-plugin";
 export default defineToolPlugin({
   id: "utf8-test", name: "UTF-8 test", description: "Synthetic test plugin.",
   tools: () => [],
@@ -34,12 +34,12 @@ export default defineToolPlugin({
   return { root, filePath, read, snapshot: () => files.map(read) };
 }
 
-const files = ["package.json", "o.plugin.json"] as const;
+const files = ["package.json", "aurotrone.plugin.json"] as const;
 
 it.skipIf(process.platform === "win32").each([
   ["device", "package.json"],
   ["FIFO", "package.json"],
-  ["FIFO", "o.plugin.json"],
+  ["FIFO", "aurotrone.plugin.json"],
 ] as const)("rejects a %s %s without rewriting metadata", async (kind, file) => {
   const { root, filePath, read } = await createProject();
   const target = filePath(file);

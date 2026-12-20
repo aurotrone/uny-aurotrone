@@ -107,7 +107,7 @@ it.each(["live", "history"] as const)(
         steer("steer", "Steer"),
         {
           ...waiting,
-          __o: { ...waiting["__o"], kind: "pending-send", state: "sending" },
+          __aurotrone: { ...waiting["__aurotrone"], kind: "pending-send", state: "sending" },
         },
       ],
     });
@@ -137,7 +137,7 @@ it.each(["live", "history"] as const)(
       seq: 3,
       data: { ...tool.data, phase: "result", result: "Done" },
     });
-    expect(host.chatToolMessages[0]?.oToolStreamAfterSendId).toBe(expected);
+    expect(host.chatToolMessages[0]?.aurotroneToolStreamAfterSendId).toBe(expected);
     resetToolStream(host);
   },
 );
@@ -205,7 +205,7 @@ it.each(["result", "item-end", "canvas"] as const)(
             view: {
               backend: "canvas",
               id: "cv_publication",
-              url: "/__o__/canvas/documents/cv_publication/index.html",
+              url: "/__aurotrone__/canvas/documents/cv_publication/index.html",
             },
             presentation: { target: "assistant_message" },
           })
@@ -336,7 +336,7 @@ describe("app-tool-stream approval lifecycle", () => {
       emitEvent(host, "run-1", 4, "item", completedEvent);
       emitEvent(host, "run-1", 2, "item", started);
       const reconciled = coalesceToolActivityMessages([
-        messageItem("history", { ...historyCall, __o: { id: "history-call" } }),
+        messageItem("history", { ...historyCall, __aurotrone: { id: "history-call" } }),
         messageItem("live", [...host.toolStreamById.values()][0]!.message),
       ]);
       const messages = reconciled.flatMap((item) =>
@@ -357,7 +357,7 @@ describe("app-tool-stream approval lifecycle", () => {
       expect(cards.map((card) => resolveToolCardOutcome(card, true))).toEqual([
         withResult ? "succeeded" : "unknown",
       ]);
-      expect(messages[0]).toMatchObject({ __oToolStreamResultReceived: withResult });
+      expect(messages[0]).toMatchObject({ __aurotroneToolStreamResultReceived: withResult });
       const quietHistory = coalesceToolActivityMessages([
         messageItem("call", historyCall),
         messageItem("result", {
@@ -424,7 +424,7 @@ describe("app-tool-stream approval lifecycle", () => {
         const entry = host.toolStreamById.get(buildToolStreamIdentity("run-1", "call"));
         expect(entry?.resultReceived).toBe(true);
         expect(entry?.receivedAt).toBe(TOOL_STREAM_TEST_NOW);
-        expect(entry?.message["__oToolStreamReceivedAt"]).toBe(TOOL_STREAM_TEST_NOW);
+        expect(entry?.message["__aurotroneToolStreamReceivedAt"]).toBe(TOOL_STREAM_TEST_NOW);
         expect(entry?.message.content).toContainEqual({
           type: "toolresult",
           name: "read",
@@ -812,7 +812,7 @@ describe("app-tool-stream result blocks", () => {
     });
     emit(4, { phase: "update", partialResult });
     vi.advanceTimersByTime(80);
-    expect(host.chatToolMessages[0]).not.toHaveProperty("__oToolStreamLiveOutput");
+    expect(host.chatToolMessages[0]).not.toHaveProperty("__aurotroneToolStreamLiveOutput");
     expect(entry?.liveOutput).toBeUndefined();
     expect(entry?.output).toBe("captured beginning");
   });
@@ -862,7 +862,7 @@ describe("app-tool-stream result blocks", () => {
       message: {
         runId: "run-foreground",
         toolCallId,
-        __oToolStreamResultReceived: false,
+        __aurotroneToolStreamResultReceived: false,
       },
     });
     expect(host.toolStreamById.get(backgroundIdentity)).toMatchObject({
@@ -876,7 +876,7 @@ describe("app-tool-stream result blocks", () => {
       message: {
         runId: "run-background",
         toolCallId,
-        __oToolStreamResultReceived: true,
+        __aurotroneToolStreamResultReceived: true,
       },
     });
     expect(host.chatToolMessages.map((message) => message.runId)).toEqual([

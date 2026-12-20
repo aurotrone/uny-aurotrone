@@ -6,7 +6,7 @@ import { admitUpdateCommandRun } from "../cli/update-cli/update-command-run.js";
 import * as containerEnvironment from "../infra/container-environment.js";
 import { getUpdateRun } from "../infra/update-run-ledger.js";
 import { CommandProcessCleanupError } from "../process/exec-result.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { makeTempWorkspace } from "../test-helpers/workspace.js";
 import { captureEnv } from "../test-utils/env.js";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
@@ -89,8 +89,8 @@ describe("resolveGatewayService", () => {
     } else {
       for (const hint of [
         "not supported by this CLI on FreeBSD",
-        "o_user to your onboarding account",
-        'o_enable="YES" in /etc/rc.conf',
+        "aurotrone_user to your onboarding account",
+        'aurotrone_enable="YES" in /etc/rc.conf',
         "`service aurotrone start` (or stop/restart/status) as root",
         "`aurotrone gateway run` as your onboarding account",
       ]) {
@@ -190,7 +190,7 @@ describe("readGatewayServiceState", () => {
     async ({ updateInstallKind, shouldRestart, condition, portUsage }) => {
       const { maybeStopManagedServiceBeforeMutableUpdate } =
         await import("../cli/update-cli/update-command-service-maintenance.js");
-      const home = await makeTempWorkspace("o-managerless-preflight-");
+      const home = await makeTempWorkspace("aurotrone-managerless-preflight-");
       const keys = (
         "HOME PATH AUROTRONE_HOME AUROTRONE_STATE_DIR AUROTRONE_CONFIG_PATH AUROTRONE_PROFILE " +
         "AUROTRONE_GATEWAY_PORT AUROTRONE_SUPERVISOR_MODE AUROTRONE_SERVICE_MARKER " +
@@ -215,11 +215,11 @@ describe("readGatewayServiceState", () => {
         const node = condition.startsWith("node ");
         const unit = path.join(
           home,
-          `.config/systemd/user/o-${node ? "node" : "gateway"}.service`,
+          `.config/systemd/user/aurotrone-${node ? "node" : "gateway"}.service`,
         );
         if (condition === "node installed") {
           await fs.mkdir(path.dirname(unit), { recursive: true });
-          await fs.writeFile(unit, "[Service]\nExecStart=/missing/o node run\n");
+          await fs.writeFile(unit, "[Service]\nExecStart=/missing/aurotrone node run\n");
         }
         const native = await import("./systemd-peer-native.js");
         for (const method of ["openSystemdBroker", "openSystemdPrivatePeer"] as const) {
@@ -324,7 +324,7 @@ describe("readGatewayServiceState", () => {
           expect(probePortUsage).not.toHaveBeenCalled();
         }
       } finally {
-        closeOStateDatabaseForTest();
+        closeAurotroneStateDatabaseForTest();
         snapshot.restore();
         await fs.rm(home, { recursive: true, force: true });
       }
@@ -371,7 +371,7 @@ describe("readGatewayServiceState", () => {
       throw new Error("service definition inspection failed");
     });
     const service = createService({ hasInstalledDefinition });
-    const env = { AUROTRONE_SYSTEMD_UNIT: "o-gateway.service" };
+    const env = { AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway.service" };
 
     const state = await readGatewayServiceState(service, { env, timeoutMs: 100 });
 
@@ -405,7 +405,7 @@ describe("readGatewayServiceState", () => {
       readDefinitionMutationCapability,
       readCommand: vi.fn(async () => ({
         programArguments: ["aurotrone", "gateway", "run"],
-        environment: { AUROTRONE_SYSTEMD_UNIT: "o-gateway.service" },
+        environment: { AUROTRONE_SYSTEMD_UNIT: "aurotrone-gateway.service" },
       })),
       readRuntime,
     });
@@ -418,7 +418,7 @@ describe("readGatewayServiceState", () => {
           throw new Error(`refused ${env.AUROTRONE_SYSTEMD_UNIT}`);
         },
       }),
-    ).rejects.toThrow("refused o-gateway.service");
+    ).rejects.toThrow("refused aurotrone-gateway.service");
 
     expect(isLoaded).not.toHaveBeenCalled();
     expect(readRuntime).not.toHaveBeenCalled();
@@ -513,9 +513,9 @@ describe("startGatewayService", () => {
   });
 
   describe("service program paths", () => {
-    const entrypoint = path.resolve("o.mjs");
+    const entrypoint = path.resolve("aurotrone.mjs");
     const missing = path.resolve("missing-gateway-entrypoint.cjs");
-    const temporary = path.join(os.tmpdir(), "o-service-layout", "index.js");
+    const temporary = path.join(os.tmpdir(), "aurotrone-service-layout", "index.js");
     const heapFlag = "--max-old-space-size=16384";
 
     it.each([

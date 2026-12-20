@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   prepareSystemAgentRunAdmission,
@@ -22,15 +22,15 @@ import * as sessionTargets from "../config/sessions/targets.js";
 import { resetAgentRunRegistryForTest } from "../infra/agent-run-registry.js";
 import { completeAgentDeletionJournalInDatabase } from "../state/agent-deletion-journal.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../state/o-agent-db.js";
-import { withExistingOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../state/aurotrone-agent-db.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseForTest,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import {
   beginAgentDeletionJournal,
   readAgentDeletionJournal,
@@ -60,17 +60,17 @@ vi.mock("../config/config.js", async (original) => {
 
 const legacyKey = "agent:main:main";
 const databasePath = (stateDir: string, agentId: string) =>
-  path.join(stateDir, "agents", agentId, "agent", "o-agent.sqlite");
+  path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite");
 
 function readEntry(storePath: string, agentId: string, key: string) {
-  return runOAgentWriteTransaction(
+  return runAurotroneAgentWriteTransaction(
     (database) => readExactSessionEntryRowForCanonicalRepair(database, key)?.entry,
     { agentId, path: storePath },
   );
 }
 
 function readLedgerStatus() {
-  return withExistingOStateDatabaseReadOnly(
+  return withExistingAurotroneStateDatabaseReadOnly(
     ({ db }) =>
       db
         .prepare(
@@ -88,7 +88,7 @@ async function seedLegacyHistory(rawHome: string) {
   await replaceConfigFile({ nextConfig: {}, afterWrite: { mode: "auto" } });
   const sourcePath = databasePath(stateDir, "main");
   const entry = { sessionId: "legacy-main-session", updatedAt: 100 };
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (database) => {
       writeSessionEntry(database, legacyKey, entry, {
         allowStoredAliases: true,
@@ -127,8 +127,8 @@ describe("onboarding authored config persistence", () => {
     migrationWindow.afterPublication = undefined;
     resetAgentRunRegistryForTest();
     envSnapshot.restore();
-    closeOAgentDatabasesForTest();
-    closeOStateDatabaseForTest();
+    closeAurotroneAgentDatabasesForTest();
+    closeAurotroneStateDatabaseForTest();
     resetConfigRuntimeState();
   });
 
@@ -250,7 +250,7 @@ describe("onboarding authored config persistence", () => {
       await withTempHome(async (rawHome) => {
         const { stateDir, sourcePath, ownerPath, entry } = await seedLegacyHistory(rawHome);
         const canonicalKey = "agent:robby:main";
-        const sourceDatabase = openOAgentDatabase({
+        const sourceDatabase = openAurotroneAgentDatabase({
           agentId: "main",
           path: sourcePath,
         });
@@ -270,7 +270,7 @@ describe("onboarding authored config persistence", () => {
             sessionsDir: path.join(stateDir, "agents", "robby", "sessions"),
             workspaceDir: path.join(stateDir, "workspace"),
           });
-          runOStateWriteTransaction((sharedStateDatabase) =>
+          runAurotroneStateWriteTransaction((sharedStateDatabase) =>
             completeAgentDeletionJournalInDatabase(sharedStateDatabase, "robby", "previous-robby"),
           );
           migrationWindow.afterPublication = () => {

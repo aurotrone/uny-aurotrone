@@ -199,8 +199,8 @@ describe("collectChannelDmPolicyMetadata", () => {
   ])(
     "resolves $name",
     ({
-      pluginId = "o-qqbot",
-      packageName = "@tencent-connect/o-qqbot",
+      pluginId = "aurotrone-qqbot",
+      packageName = "@tencent-connect/aurotrone-qqbot",
       packageChannelId = "qqbot",
       declared,
       expected,

@@ -1,11 +1,11 @@
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import { createAssistantMessageEventStream } from "o/plugin-sdk/llm";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import { createAssistantMessageEventStream } from "aurotrone/plugin-sdk/llm";
 import { afterEach, expect, it, vi } from "vitest";
 import { wrapLmstudioInferencePreload } from "./stream.js";
 import { listedModel, streamModel } from "./stream.test-support.js";
 
-vi.mock("o/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-transport-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/provider-transport-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-transport-runtime")>()),
   buildGuardedModelFetch: () => (url: string, init?: RequestInit) => fetch(url, init),
 }));
 

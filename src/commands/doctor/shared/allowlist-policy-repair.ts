@@ -6,14 +6,14 @@ import {
   resolveChannelDmAccess,
   setCanonicalDmAllowFrom,
 } from "../../../channels/plugins/dm-access.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { readChannelAllowFromStore } from "../../../pairing/pairing-store.js";
 import { normalizeAccountId } from "../../../routing/session-key.js";
 import { getDoctorChannelCapabilities } from "../channel-capabilities.js";
 import { hasAllowFromEntries, iterateDoctorChannelAccounts } from "./allowlist.js";
 
-export async function maybeRepairAllowlistPolicyAllowFrom(cfg: OConfig): Promise<{
-  config: OConfig;
+export async function maybeRepairAllowlistPolicyAllowFrom(cfg: AurotroneConfig): Promise<{
+  config: AurotroneConfig;
   changes: string[];
 }> {
   const channels = cfg.channels;

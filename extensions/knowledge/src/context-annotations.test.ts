@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { OPluginToolFactory } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginToolFactory } from "aurotrone/plugin-sdk/plugin-entry";
 import { Check } from "typebox/value";
 import { expect, it } from "vitest";
 import { contract } from "./contract.js";
@@ -172,7 +172,7 @@ it("appends evidence without annotations while rejecting empty and nested update
 it("the registered annotation tool explains nested fields and accepts the corrected call", async () => {
   const f = await setup(),
     claim = await f.claim();
-  const factories = new Map<string, OPluginToolFactory>();
+  const factories = new Map<string, AurotronePluginToolFactory>();
   plugin.register({
     ...f.api,
     id: "knowledge",

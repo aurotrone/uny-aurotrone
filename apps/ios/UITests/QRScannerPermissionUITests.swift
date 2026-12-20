@@ -8,7 +8,7 @@ final class QRScannerPermissionUITests: XCTestCase {
         defer { app.terminate() }
         app.resetAuthorizationStatus(for: .camera)
         app.launchArguments = [
-            "--o-initial-destination", "gateway",
+            "--aurotrone-initial-destination", "gateway",
             "-gateway.onboardingComplete", "YES",
             "-gateway.hasConnectedOnce", "YES",
             "-onboarding.completed", "YES",
@@ -103,7 +103,7 @@ final class QRScannerPermissionUITests: XCTestCase {
         let app = XCUIApplication()
         app.resetAuthorizationStatus(for: .camera)
         app.launchArguments = [
-            "--o-reset-onboarding",
+            "--aurotrone-reset-onboarding",
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US",
         ]

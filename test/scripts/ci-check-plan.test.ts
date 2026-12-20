@@ -79,7 +79,7 @@ const createPlan = (overrides: Partial<CiCheckPlanInput>) =>
 type WorkflowContext = Parameters<typeof evaluateWorkflowExpression>[1];
 const prContext = (overrides: Partial<WorkflowContext>): WorkflowContext => ({
   eventName: "pull_request",
-  repository: "o/o",
+  repository: "aurotrone/aurotrone",
   runAttempt: 1,
   ...overrides,
 });

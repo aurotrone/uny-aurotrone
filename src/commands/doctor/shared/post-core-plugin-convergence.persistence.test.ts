@@ -5,7 +5,7 @@ import { afterEach, expect, it as baseIt, vi } from "vitest";
 import { withUpdateCommandExecutor } from "../../../cli/update-cli/update-command-executor.js";
 import type { PluginInstallRecord } from "../../../config/types.plugins.js";
 import { cleanupGatewayRetiredPluginArtifacts } from "../../../gateway/server-retained-plugin-cleanup.js";
-import * as temporaryState from "../../../infra/tmp-o-dir.js";
+import * as temporaryState from "../../../infra/tmp-aurotrone-dir.js";
 import { createUpdateRun } from "../../../infra/update-run-ledger.js";
 import { commitPluginInstallRecordsWithConfig } from "../../../plugins/install-record-commit.js";
 import * as pluginInstaller from "../../../plugins/install.js";
@@ -24,9 +24,9 @@ import { runPluginUpdateAttempt } from "../../../plugins/update-attempt.js";
 import { runPluginUpdateWithAuroHubLease } from "../../../plugins/update-template-lifecycle.js";
 import * as pluginUpdates from "../../../plugins/update.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../../test-utils/aurotrone-test-state.js";
 import { repairMissingConfiguredPluginInstalls } from "./missing-configured-plugin-install.js";
 import { runPostCorePluginConvergence } from "./post-core-plugin-convergence.js";
 
@@ -35,13 +35,13 @@ afterEach(() => {
   syncBuiltinESMExports();
 });
 
-const it = baseIt.extend<{ state: OTestState }>({
-  state: async ({ task }, use) => withOTestState({ label: task.name }, use),
+const it = baseIt.extend<{ state: AurotroneTestState }>({
+  state: async ({ task }, use) => withAurotroneTestState({ label: task.name }, use),
 });
 type Layout = "managed" | "registered";
 
 function createPeerPlugin(
-  state: OTestState,
+  state: AurotroneTestState,
   layout: Layout,
   contents: "missing-modules" | "stale-link" | "package-copy" = "stale-link",
 ) {
@@ -83,7 +83,7 @@ it.for(["managed", "registered"] as const)(
     await state.writeConfig(peer.params.cfg);
     const control = state.path("control");
     fs.mkdirSync(control);
-    vi.spyOn(temporaryState, "resolvePreferredOTmpDir").mockReturnValue(control);
+    vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
     const configBefore = fs.readFileSync(state.configPath, "utf8");
     const run = createUpdateRun({ trigger: "cli" }, { env: state.env });
     await withUpdateCommandExecutor(run.runId, async (executor) => {
@@ -390,7 +390,7 @@ it("preserves settings without reporting plugin load failures when a configured 
     version: "2.0.0",
   });
   fs.writeFileSync(
-    path.join(installPath, "o.plugin.json"),
+    path.join(installPath, "aurotrone.plugin.json"),
     JSON.stringify({
       id: "updated",
       doctorContract: { configRepair: true },
@@ -446,7 +446,7 @@ it.for([
   ["one throws", "throws"],
   ["one cannot load", "cannot-load"],
 ] as const)("applies the settings migrations of updated plugins when %s", async ([, failure]) => {
-  await withOTestState(
+  await withAurotroneTestState(
     {
       label: "convergence-settings-migration",
       env: {
@@ -494,7 +494,7 @@ it.for([
       };
       if (failure === "cannot-load") {
         fs.writeFileSync(
-          path.join(records.broken.installPath, "o.plugin.json"),
+          path.join(records.broken.installPath, "aurotrone.plugin.json"),
           JSON.stringify({
             id: "broken",
             doctorContract: { configRepair: true },

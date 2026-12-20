@@ -35,9 +35,9 @@ import {
 } from "./plugin-npm-prepared-release.mjs";
 import { runReleaseToolingGh, verifyReleaseToolingIdentity } from "./release-tooling-identity.mjs";
 
-const REPOSITORY = "o/o";
-const PREPARE_WORKFLOW = ".github/workflows/o-release-prepare.yml";
-const PUBLISH_WORKFLOW = ".github/workflows/o-release-publish.yml";
+const REPOSITORY = "aurotrone/aurotrone";
+const PREPARE_WORKFLOW = ".github/workflows/aurotrone-release-prepare.yml";
+const PUBLISH_WORKFLOW = ".github/workflows/aurotrone-release-publish.yml";
 const READY_FILE = "release-ready.json";
 const MAX_MANIFEST_BYTES = 1024 * 1024;
 const SHA = /^[a-f0-9]{40}$/u;
@@ -50,11 +50,11 @@ const INPUTS = new Set([
   "windows_node_tag",
   "windows_node_installer_digests",
   "npm_telegram_run_id",
-  "o_npm_resume_run_id",
+  "aurotrone_npm_resume_run_id",
   "npm_dist_tag",
   "plugin_publish_scope",
   "plugins",
-  "publish_o_npm",
+  "publish_aurotrone_npm",
   "publish_docker_only",
   "release_profile",
   "release_evidence_mode",
@@ -159,7 +159,7 @@ export function validateReleaseButtonInputs(value) {
     "The release button prepares the complete publishable plugin roster; use the existing publisher for selected repairs.",
   );
   requireValue(
-    (inputs.publish_o_npm ?? "true") === "true" &&
+    (inputs.publish_aurotrone_npm ?? "true") === "true" &&
       (inputs.publish_docker_only ?? "false") === "false" &&
       (inputs.release_evidence_mode ?? "full-release-validation") === "full-release-validation",
     "The release button requires full release validation and core npm publication.",
@@ -167,7 +167,7 @@ export function validateReleaseButtonInputs(value) {
   return {
     ...inputs,
     plugin_publish_scope: "all-publishable",
-    publish_o_npm: "true",
+    publish_aurotrone_npm: "true",
     publish_docker_only: "false",
     release_evidence_mode: "full-release-validation",
   };
@@ -299,7 +299,7 @@ async function waitForRun(
         run.conclusion === "success" || (allowFailure && run.conclusion === "failure"),
         `${workflow} run ${runId}/${attempt} ended ${run.conclusion}; ${
           workflow === PUBLISH_WORKFLOW
-            ? "inspect child outcomes for owner recovery, then start a new button run with the same readiness receipt and o_npm_resume_run_id when core npm succeeded. A published core version without a successful child requires core-owner reconciliation. This button remains bound to its original parent attempt."
+            ? "inspect child outcomes for owner recovery, then start a new button run with the same readiness receipt and aurotrone_npm_resume_run_id when core npm succeeded. A published core version without a successful child requires core-owner reconciliation. This button remains bound to its original parent attempt."
             : "rerun all jobs of this linked non-publishing child to produce a complete same-attempt package set, then rerun only the outer Verify and seal prepared publication job. Do not repeat preparation dispatch."
         }`,
       );
@@ -350,7 +350,7 @@ function reportDispatch(workflow, runId) {
 export function validateReadyRelease(value, expected) {
   requireValue(
     isRecord(value) &&
-      value.schema === "o.release-ready/v1" &&
+      value.schema === "aurotrone.release-ready/v1" &&
       value.repository === REPOSITORY &&
       SHA.test(value.sourceSha) &&
       value.sourceSha === expected.sourceSha &&
@@ -602,16 +602,16 @@ function publicationInputs(ready, resumeRunId, fastTrackRequest = "") {
       isDeepStrictEqual(JSON.parse(fastTrackRequest), JSON.parse(ready.inputs.fast_track_request)),
     "Publication must retain the exception request bound to release preparation.",
   );
-  const effectiveResumeRunId = resumeRunId || ready.inputs.o_npm_resume_run_id || "";
+  const effectiveResumeRunId = resumeRunId || ready.inputs.aurotrone_npm_resume_run_id || "";
   requireValue(
     effectiveResumeRunId === "" ||
       (/^[1-9][0-9]*$/u.test(effectiveResumeRunId) &&
         Number.isSafeInteger(Number(effectiveResumeRunId))),
-    "o_npm_resume_run_id must be a positive safe integer.",
+    "aurotrone_npm_resume_run_id must be a positive safe integer.",
   );
   return {
     ...ready.inputs,
-    ...(resumeRunId ? { o_npm_resume_run_id: resumeRunId } : {}),
+    ...(resumeRunId ? { aurotrone_npm_resume_run_id: resumeRunId } : {}),
     ...(fastTrackRequest ? { fast_track_request: fastTrackRequest } : {}),
     prepared_plugins: JSON.stringify(ready.plugins),
   };
@@ -621,7 +621,7 @@ async function readPublicationRequest(path, directory, tooling, token) {
   const request = readJson(path);
   requireValue(
     isRecord(request) &&
-      request.schema === "o.release-dispatch/v1" &&
+      request.schema === "aurotrone.release-dispatch/v1" &&
       request.repository === REPOSITORY &&
       request.workflowPath === PUBLISH_WORKFLOW &&
       request.workflowEvent === "workflow_dispatch" &&
@@ -635,8 +635,8 @@ async function readPublicationRequest(path, directory, tooling, token) {
       request.releaseRunAttempt === 1 &&
       SHA.test(request.sourceSha) &&
       isDeepStrictEqual(request.tooling, tooling) &&
-      (request.oNpmResumeRunId === null ||
-        typeof request.oNpmResumeRunId === "string") &&
+      (request.aurotroneNpmResumeRunId === null ||
+        typeof request.aurotroneNpmResumeRunId === "string") &&
       isDeepStrictEqual(request.producer, {
         repository: REPOSITORY,
         runId: request.releaseRunId,
@@ -654,13 +654,13 @@ async function readPublicationRequest(path, directory, tooling, token) {
   });
   const inputs = publicationInputs(
     ready,
-    request.oNpmResumeRunId ?? "",
+    request.aurotroneNpmResumeRunId ?? "",
     request.inputs?.fast_track_request ?? "",
   );
   requireValue(
     ready.sourceSha === request.sourceSha &&
       isDeepStrictEqual(inputs, request.inputs) &&
-      request.oNpmResumeRunId === (inputs.o_npm_resume_run_id ?? null),
+      request.aurotroneNpmResumeRunId === (inputs.aurotrone_npm_resume_run_id ?? null),
     "Publication request differs from the frozen readiness inputs.",
   );
   return request;
@@ -668,14 +668,14 @@ async function readPublicationRequest(path, directory, tooling, token) {
 
 async function verifyPublicationOutcome(run, request, tooling, token, directory) {
   if (run.conclusion === "failure") {
-    const { verifyOCorePostpublish } = await import("./o-core-postpublish.mjs");
+    const { verifyAurotroneCorePostpublish } = await import("./aurotrone-core-postpublish.mjs");
     const artifact = artifactFor(
       run,
       PUBLISH_WORKFLOW,
       tooling,
-      `o-release-postpublish-evidence-${request.inputs.tag}`,
+      `aurotrone-release-postpublish-evidence-${request.inputs.tag}`,
     );
-    await verifyOCorePostpublish({
+    await verifyAurotroneCorePostpublish({
       parent: run,
       artifact,
       releaseTag: request.inputs.tag,
@@ -694,7 +694,7 @@ async function main() {
       request: { type: "string" },
       artifact: { type: "string" },
       output: { type: "string" },
-      "o-npm-resume-run-id": { type: "string" },
+      "aurotrone-npm-resume-run-id": { type: "string" },
       "source-root": { type: "string", default: "." },
     },
   });
@@ -732,7 +732,7 @@ async function main() {
       publicationSelection: {
         route: "prepared",
         npmDistTag: inputs.npm_dist_tag,
-        publishAurotroneNpm: true,
+        publishOpenauroNpm: true,
         pluginPublishScope: "all-publishable",
         plugins: [],
         ...(inputs.windows_node_tag
@@ -750,7 +750,7 @@ async function main() {
     });
     const npmArtifact = adoption.artifact;
     const request = {
-      schema: "o.release-ready/v1",
+      schema: "aurotrone.release-ready/v1",
       repository: REPOSITORY,
       sourceSha,
       tooling,
@@ -869,17 +869,17 @@ async function main() {
       process.env.GITHUB_RUN_ATTEMPT === "1",
       "Publication may already have been dispatched. Rerun failed verification jobs, not the successful dispatch job.",
     );
-    const resumeRunId = values["o-npm-resume-run-id"] ?? "";
+    const resumeRunId = values["aurotrone-npm-resume-run-id"] ?? "";
     requireValue(
       resumeRunId === "" ||
         (/^[1-9][0-9]*$/u.test(resumeRunId) && Number.isSafeInteger(Number(resumeRunId))),
-      "o_npm_resume_run_id must be a positive safe integer.",
+      "aurotrone_npm_resume_run_id must be a positive safe integer.",
     );
     const descriptor = readJson(values.artifact);
     const { ready, revalidateAuthority } = await readReady(descriptor, directory, tooling, token);
     const inputs = publicationInputs(ready, resumeRunId, process.env.FAST_TRACK_REQUEST_JSON ?? "");
     const request = {
-      schema: "o.release-dispatch/v1",
+      schema: "aurotrone.release-dispatch/v1",
       repository: REPOSITORY,
       workflowPath: PUBLISH_WORKFLOW,
       workflowEvent: "workflow_dispatch",
@@ -896,7 +896,7 @@ async function main() {
       tooling,
       preparedArtifact: descriptor,
       inputs,
-      oNpmResumeRunId: inputs.o_npm_resume_run_id ?? null,
+      aurotroneNpmResumeRunId: inputs.aurotrone_npm_resume_run_id ?? null,
     };
     requireValue(
       Number.isSafeInteger(request.button.runId) && request.button.runId > 0,
@@ -906,7 +906,7 @@ async function main() {
     writeJson(requestPath, request);
     try {
       request.releaseRunId = (
-        await dispatch("o-release-publish.yml", inputs, tooling, revalidateAuthority)
+        await dispatch("aurotrone-release-publish.yml", inputs, tooling, revalidateAuthority)
       ).workflow_run_id;
       request.state = "unverified";
       replaceJson(requestPath, request);
@@ -921,9 +921,9 @@ async function main() {
       request.releaseRunAttempt = observed.runAttempt;
       request.state = "acknowledged";
       replaceJson(requestPath, request);
-      reportDispatch("o-release-publish.yml", request.releaseRunId);
+      reportDispatch("aurotrone-release-publish.yml", request.releaseRunId);
       console.log(
-        `Retained request: ${requestPath}; button ${request.button.runId}/${request.button.runAttempt}. Verify only: node scripts/o-release-ready.mjs verify --request ${JSON.stringify(requestPath)}`,
+        `Retained request: ${requestPath}; button ${request.button.runId}/${request.button.runAttempt}. Verify only: node scripts/aurotrone-release-ready.mjs verify --request ${JSON.stringify(requestPath)}`,
       );
       output("release_run_id", String(request.releaseRunId));
       output("source_sha", ready.sourceSha);
@@ -975,7 +975,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     await main();
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
-    console.error("[o-release-ready] FAILED (exit 1)");
+    console.error("[aurotrone-release-ready] FAILED (exit 1)");
     process.exitCode = 1;
   }
 }

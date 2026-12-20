@@ -9,7 +9,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$ROOT_DIR/scripts/lib/docker-e2e-image.sh"
 source "$ROOT_DIR/scripts/lib/frozen-target-compat.sh"
 SOURCE_ROOT="${AUROTRONE_DOCKER_E2E_REPO_ROOT:-$ROOT_DIR}"
-IMAGE_NAME="$(docker_e2e_resolve_image "o-plugins-e2e" AUROTRONE_PLUGINS_E2E_IMAGE)"
+IMAGE_NAME="$(docker_e2e_resolve_image "aurotrone-plugins-e2e" AUROTRONE_PLUGINS_E2E_IMAGE)"
 AUROTRONE_DOCKER_E2E_LOG_PRINT_BYTES="$(
   docker_e2e_read_positive_int_env AUROTRONE_DOCKER_E2E_LOG_PRINT_BYTES 65536
 )"
@@ -21,7 +21,7 @@ AURO_HUB_PREFLIGHT_TIMEOUT_MS="$(
 )"
 PLUGINS_CLI_TIMEOUT="${AUROTRONE_PLUGINS_CLI_TIMEOUT:-180s}"
 
-o_resolve_frozen_plugin_harness_capabilities "$SOURCE_ROOT"
+aurotrone_resolve_frozen_plugin_harness_capabilities "$SOURCE_ROOT"
 
 docker_e2e_build_or_reuse "$IMAGE_NAME" plugins
 
@@ -34,7 +34,7 @@ DOCKER_ENV_ARGS=(
   -e "AUROTRONE_PLUGINS_CLI_TIMEOUT=$PLUGINS_CLI_TIMEOUT"
   -e "AUROTRONE_TEST_STATE_SCRIPT_B64=$AUROTRONE_TEST_STATE_SCRIPT_B64"
 )
-o_append_frozen_plugin_harness_docker_env
+aurotrone_append_frozen_plugin_harness_docker_env
 for env_name in \
   AUROTRONE_PLUGIN_LIFECYCLE_TRACE \
   AUROTRONE_PLUGINS_E2E_AUROHUB \

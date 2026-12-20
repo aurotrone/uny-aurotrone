@@ -2,7 +2,7 @@ import {
   normalizeOptionalString,
   normalizeOptionalLowercaseString,
 } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { TtsAutoMode } from "../../config/types.tts.js";
 import { createLazyImportLoader } from "../../shared/lazy-promise.js";
 import { resolveConfiguredTtsMode } from "../../tts/tts-config.js";
@@ -22,7 +22,7 @@ const dispatchAcpTtsRuntimeLoader = createLazyImportLoader(
 export async function maybeApplyAcpTts(params: {
   preparedTtsPreferences: PreparedTtsPreferences;
   payload: ReplyPayload;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   channel?: string;
   accountId?: string;

@@ -1,42 +1,42 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 private struct CatalogUnavailable: Error {}
 
 private struct CacheTestTransport: ChatTransportStub {
-    var choices: [OChatModelChoice]?
+    var choices: [AurotroneChatModelChoice]?
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
         .init(sessionKey: sessionKey, sessionId: nil, messages: [], thinkingLevel: nil)
     }
 
     func sendMessage(
         sessionKey: String, message: String, thinking: String, idempotencyKey: String,
-        attachments: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         .init(runId: idempotencyKey, status: "started")
     }
 
-    func loadModelCatalog(sessionKey _: String, agentID _: String?) async throws -> OChatModelCatalogSnapshot {
+    func loadModelCatalog(sessionKey _: String, agentID _: String?) async throws -> AurotroneChatModelCatalogSnapshot {
         guard let choices else { throw CatalogUnavailable() }
-        return OChatModelCatalogSnapshot(choices: choices, availabilityIsSessionScoped: false)
+        return AurotroneChatModelCatalogSnapshot(choices: choices, availabilityIsSessionScoped: false)
     }
 }
 
 @MainActor
 struct ChatModelCatalogCacheTests {
     private let cached = [
-        OChatModelChoice(modelID: "gpt-6.2-sol", name: "GPT-6.2 Sol", provider: "openai", contextWindow: nil),
-        OChatModelChoice(
+        AurotroneChatModelChoice(modelID: "gpt-6.2-sol", name: "GPT-6.2 Sol", provider: "openai", contextWindow: nil),
+        AurotroneChatModelChoice(
             modelID: "claude-fable-5-2",
             name: "Claude Fable 5.2",
             provider: "anthropic",
             contextWindow: nil),
     ]
 
-    private func viewModel(_ transport: CacheTestTransport) -> (OChatViewModel, String) {
-        let model = OChatViewModel(sessionKey: "main", transport: transport)
+    private func viewModel(_ transport: CacheTestTransport) -> (AurotroneChatViewModel, String) {
+        let model = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         let scope = "test-\(UUID().uuidString)"
         model.modelCatalogCacheScopeOverride = scope
         return (model, model.modelCatalogCacheKey ?? "")

@@ -1,15 +1,15 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.SharedAttachment
-import ai.o.app.SharedAttachmentKind
-import ai.o.app.chat.CHAT_COMPOSER_MAX_IMAGE_DECODED_BYTES
-import ai.o.app.chat.CHAT_IMAGE_MAX_BASE64_CHARS
-import ai.o.app.chat.runCatchingCancellable
-import ai.o.app.node.JpegSizeLimiter
-import ai.o.app.normalizeSharedAttachmentMimeType
-import ai.o.app.sharedAttachmentKindForMimeType
-import ai.o.app.takeUtf16Safe
-import ai.o.app.ui.image.imageSampleSize
+import ai.aurotrone.app.SharedAttachment
+import ai.aurotrone.app.SharedAttachmentKind
+import ai.aurotrone.app.chat.CHAT_COMPOSER_MAX_IMAGE_DECODED_BYTES
+import ai.aurotrone.app.chat.CHAT_IMAGE_MAX_BASE64_CHARS
+import ai.aurotrone.app.chat.runCatchingCancellable
+import ai.aurotrone.app.node.JpegSizeLimiter
+import ai.aurotrone.app.normalizeSharedAttachmentMimeType
+import ai.aurotrone.app.sharedAttachmentKindForMimeType
+import ai.aurotrone.app.takeUtf16Safe
+import ai.aurotrone.app.ui.image.imageSampleSize
 import android.content.ContentResolver
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory

@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 import { makeProviderModelFixture } from "../agents/test-helpers/provider-model-fixture.js";
 import { agentDiscoveryMock } from "./test-helpers.js";
 
-const agentDir = path.join(os.tmpdir(), "o-model-discovery-mock-fork");
+const agentDir = path.join(os.tmpdir(), "aurotrone-model-discovery-mock-fork");
 
 test("gateway model discovery forks keep routing through the harness", async () => {
   const { discoverModelsAsync } = await import("../agents/agent-model-discovery.js");

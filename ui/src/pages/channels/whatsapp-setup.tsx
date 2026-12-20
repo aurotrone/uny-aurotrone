@@ -148,7 +148,7 @@ function WhatsAppLink(props: { controls: ChannelsProps }) {
           <WaitingStatus label={t("channels.setup.whatsappPreparingCode")} />
         </Match>
       </Switch>
-      <o-modal-actions class="channels-wizard__footer">
+      <aurotrone-modal-actions class="channels-wizard__footer">
         <button type="button" class="btn" onClick={() => props.controls.wizardHost.close()}>
           {t("common.cancel")}
         </button>
@@ -161,7 +161,7 @@ function WhatsAppLink(props: { controls: ChannelsProps }) {
             {t("channels.setup.whatsappNewCode")}
           </button>
         </Show>
-      </o-modal-actions>
+      </aurotrone-modal-actions>
     </>
   );
 }
@@ -295,7 +295,7 @@ function WhatsAppFirstMessage(props: { controls: ChannelsProps; accountId: strin
           </span>
         </div>
       </Show>
-      <o-modal-actions class="channels-wizard__footer">
+      <aurotrone-modal-actions class="channels-wizard__footer">
         <button
           type="button"
           class={["btn", { primary: disabled() || (received() && !chat()) }]}
@@ -314,7 +314,7 @@ function WhatsAppFirstMessage(props: { controls: ChannelsProps; accountId: strin
             </button>
           )}
         </Show>
-      </o-modal-actions>
+      </aurotrone-modal-actions>
     </>
   );
 }

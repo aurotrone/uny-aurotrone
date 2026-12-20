@@ -4,9 +4,9 @@ import {
 } from "../cli/daemon-cli/restart-health-deadline.js";
 import { INTERRUPTED_UPDATE_SETTLE_TIMEOUT_MS } from "../cli/daemon-cli/restart-health.constants.js";
 import { hasCommandProcessCleanupError } from "../process/exec-result.js";
-import { runExistingOStateWriteTransaction } from "../state/o-state-db-existing-write.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { runExistingAurotroneStateWriteTransaction } from "../state/aurotrone-state-db-existing-write.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { inspectUpdateRepairDriverAdmission } from "./update-repair-driver-admission.js";
 import { sendUpdateResultTelemetry } from "./update-result-telemetry.js";
 import type { UpdateRunLedgerOptions } from "./update-run-codec.js";
@@ -39,7 +39,7 @@ export function recordPostCoreUpdateEvidence(
   },
   options: UpdateRunLedgerOptions = {},
 ): void {
-  runExistingOStateWriteTransaction(
+  runExistingAurotroneStateWriteTransaction(
     ({ db }) => {
       const run = readUpdateRunRecord(db, runId);
       if (
@@ -80,8 +80,8 @@ export async function reconcileInterruptedUpdateRuns(
   input: { env?: NodeJS.ProcessEnv; signal?: AbortSignal; candidate?: UpdateRunRecord } = {},
 ): Promise<UpdateRunRecord[]> {
   const env = { ...(input.env ?? process.env) };
-  const options = { env, path: resolveOStateSqlitePath(env) };
-  const context = captureOStateWorkerContext(options);
+  const options = { env, path: resolveAurotroneStateSqlitePath(env) };
+  const context = captureAurotroneStateWorkerContext(options);
   const expected =
     "candidate" in input
       ? input.candidate

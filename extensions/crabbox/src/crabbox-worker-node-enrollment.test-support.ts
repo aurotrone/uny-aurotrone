@@ -9,7 +9,7 @@ import {
   fixtureReceiptClientSource,
   type FixtureReceiptChannel,
   withinTest,
-} from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/test-fixtures";
 import * as tar from "tar/raw";
 import { expect } from "vitest";
 import {
@@ -28,7 +28,7 @@ export type DesktopFixture = { enabled: boolean } & Partial<
 
 export const createWorkerArchiveFixture =
   (): CrabboxWorkerNodeRuntimePreparation["workerBundle"] => ({
-    url: "https://gateway.example.test/__o__/worker-bootstrap/artifacts/worker",
+    url: "https://gateway.example.test/__aurotrone__/worker-bootstrap/artifacts/worker",
     token: "synthetic-worker-archive-token",
     sha256: "b".repeat(64),
     bytes: 100,
@@ -38,11 +38,11 @@ export const createWorkerArchiveFixture =
 export const createNodeBootstrapFixture = (
   overrides: Partial<CrabboxWorkerNodeEnrollment["nodeBootstrap"]> = {},
 ): CrabboxWorkerNodeEnrollment["nodeBootstrap"] => ({
-  url: "https://gateway.example.test/__o__/node-bootstrap/v1/artifact",
+  url: "https://gateway.example.test/__aurotrone__/node-bootstrap/v1/artifact",
   token: "synthetic-bootstrap-token",
   sha256: "a".repeat(64),
   bytes: 100,
-  oVersion: "2026.8.1",
+  aurotroneVersion: "2026.8.1",
   install: "npm",
   enabledPluginIds: ["demo"],
   ...overrides,
@@ -86,7 +86,7 @@ export async function createNodePackageFixture(
       scripts: { postinstall: "node install.cjs" },
     }),
     "install.cjs": `require("node:fs").writeFileSync("installed.json", JSON.stringify({ token: process.env.CRABBOX_WORKER_BOOTSTRAP_TOKEN, setupCode: process.env.CRABBOX_WORKER_SETUP_CODE, scriptsRan: true }));${postinstall}`,
-    "o.mjs": `import fs from "node:fs";
+    "aurotrone.mjs": `import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 ${fixtureReceiptClientSource(receipts.endpoint)}
@@ -111,7 +111,7 @@ if (args[0] === "--version") {
   }
 } else {
   if (args[0] === "connect") fs.writeFileSync(path.join(state, "saved-device"), "device-test");
-  process.title = "o-connect";
+  process.title = "aurotrone-connect";
   const enabledFile = path.join(state, "enabled");
   const enabledPlugins = fs.existsSync(enabledFile) ? fs.readFileSync(enabledFile, "utf8").trim().split("\\n") : [];
   fs.writeFileSync(path.join(state, "launch.json.tmp"), JSON.stringify({ build: ${JSON.stringify(build)}, args, cli: process.argv[1], token: process.env.CRABBOX_WORKER_BOOTSTRAP_TOKEN, setupCode: process.env.CRABBOX_WORKER_SETUP_CODE, tool: process.platform !== "win32" ? execFileSync("bootstrap-tool-fixture", {encoding:"utf8"}).trim() : undefined, environment: { DISPLAY: process.env.DISPLAY, DBUS_SESSION_BUS_ADDRESS: process.env.DBUS_SESSION_BUS_ADDRESS, XDG_RUNTIME_DIR: process.env.XDG_RUNTIME_DIR }, enabledPlugins }));
@@ -161,7 +161,7 @@ if (args[0] === "--version") {
     path.join(packageRoot, "node-runtime.json"),
     JSON.stringify({
       buildId: "fixture-runtime-build",
-      oVersion: "2026.8.1",
+      aurotroneVersion: "2026.8.1",
       install,
       platforms:
         install === "bundle"
@@ -229,7 +229,7 @@ export async function runtimeDeltaFixtureResponse(
       });
     },
   });
-  if (request.headers["x-o-artifact"] === "manifest") {
+  if (request.headers["x-aurotrone-artifact"] === "manifest") {
     return gzipSync(JSON.stringify(files.map(({ data: _data, ...entry }) => entry)));
   }
   const selection = Buffer.from(
@@ -268,10 +268,10 @@ export async function expectSetupPhases(
   const lines = completed.output
     .trim()
     .split("\n")
-    .filter((line) => !installation || !line.startsWith("o.runtime-installed:"));
+    .filter((line) => !installation || !line.startsWith("aurotrone.runtime-installed:"));
   for (const line of lines) {
     expect(line).toMatch(
-      /^(?:CRABBOX_PHASE:[a-z.-]{1,80}|CRABBOX_TIMING:[a-z.-]{1,80}:\d+|CRABBOX_WARNING:o-bootstrap-unlocked-install:[a-zA-Z0-9 _-]+)$/,
+      /^(?:CRABBOX_PHASE:[a-z.-]{1,80}|CRABBOX_TIMING:[a-z.-]{1,80}:\d+|CRABBOX_WARNING:aurotrone-bootstrap-unlocked-install:[a-zA-Z0-9 _-]+)$/,
     );
   }
   return lines
@@ -361,7 +361,7 @@ export async function expectResumePublicationFailures({
       `
 const fs = require("node:fs");
 const write = fs.writeFileSync;
-if (process.argv.includes("--o-node-host-resume-child")) {
+if (process.argv.includes("--aurotrone-node-host-resume-child")) {
   process.on("exit", () => {
     write(${JSON.stringify(childExitFile + ".tmp")}, String(process.pid));
     fs.renameSync(${JSON.stringify(childExitFile + ".tmp")}, ${JSON.stringify(childExitFile)});
@@ -428,7 +428,7 @@ export function createNodeResumeFixture({
     leaseId,
     deviceId: "device-test",
     nodeBootstrapSha256: nodeBootstrap.sha256,
-    oVersion: nodeBootstrap.oVersion,
+    aurotroneVersion: nodeBootstrap.aurotroneVersion,
     platform: "linux",
     profile: {},
     signal,

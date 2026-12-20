@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../runtime-api.js";
+import type { AurotroneConfig } from "../runtime-api.js";
 import { collectFeishuSecurityAuditFindings } from "./security-audit.js";
 
 describe("Feishu security audit findings", () => {
@@ -13,7 +13,7 @@ describe("Feishu security audit findings", () => {
             appSecret: "secret_test",
           },
         },
-      } satisfies OConfig,
+      } satisfies AurotroneConfig,
       expectedFinding: "channels.feishu.doc_owner_open_id",
     },
     {
@@ -29,7 +29,7 @@ describe("Feishu security audit findings", () => {
             },
           },
         },
-      } satisfies OConfig,
+      } satisfies AurotroneConfig,
       expectedFinding: "channels.feishu.doc_owner_open_id",
     },
     {
@@ -42,7 +42,7 @@ describe("Feishu security audit findings", () => {
             tools: { doc: false },
           },
         },
-      } satisfies OConfig,
+      } satisfies AurotroneConfig,
       expectedNoFinding: "channels.feishu.doc_owner_open_id",
     },
   ])("$name", ({ cfg, expectedFinding, expectedNoFinding }) => {

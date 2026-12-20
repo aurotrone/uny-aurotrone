@@ -2,7 +2,7 @@ import { parseStrictNonNegativeInteger } from "@aurotrone/normalization-core/num
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { err, ok, type Result } from "@aurotrone/normalization-core/result";
 import { Option } from "commander";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { RuntimeEnv } from "../../runtime.js";
 import type { ChannelSetupAdapter } from "./setup-adapter.types.js";
 
@@ -93,30 +93,30 @@ export type ChannelOwnedSetupContract = Omit<
   metadata: ChannelSetupMetadata;
   parseInput: (input: unknown) => ChannelSetupParseResult;
   resolveAccountId?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId?: string;
     input?: unknown;
   }) => string;
   prepareAccountConfigInput?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId: string;
     input: unknown;
     runtime: RuntimeEnv;
   }) => Promise<object> | object;
   applyAccountConfig: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId: string;
     input: unknown;
-  }) => OConfig;
+  }) => AurotroneConfig;
   afterAccountConfigWritten?: (params: {
-    previousCfg: OConfig;
-    cfg: OConfig;
+    previousCfg: AurotroneConfig;
+    cfg: AurotroneConfig;
     accountId: string;
     input: unknown;
     runtime: RuntimeEnv;
   }) => Promise<void> | void;
   validateInput?: (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     accountId: string;
     input: unknown;
   }) => string | null;

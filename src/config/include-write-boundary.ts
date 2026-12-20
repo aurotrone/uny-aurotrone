@@ -8,7 +8,7 @@ import {
   isInternalIncludeWriteTarget,
   type ConfigIncludeOwnership,
 } from "./includes.js";
-import type { ConfigFileSnapshot } from "./types.o.js";
+import type { ConfigFileSnapshot } from "./types.aurotrone.js";
 
 export type IncludeWriteBoundary = {
   boundaryPath: readonly string[];

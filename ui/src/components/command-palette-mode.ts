@@ -1,7 +1,7 @@
 import { getSafeLocalStorage } from "../local-storage.ts";
 import type { CommandPaletteMode, CommandPaletteOpenInput } from "./command-palette-contract.ts";
 
-const MODE_STORAGE_KEY = "o.command-palette.mode.v1";
+const MODE_STORAGE_KEY = "aurotrone.command-palette.mode.v1";
 
 const PROMPT_ENTER_CHARS = 60;
 

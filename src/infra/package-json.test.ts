@@ -6,7 +6,7 @@ import { readPackageManagerSpec, readPackageName, readPackageVersion } from "./p
 
 describe("package-json helpers", () => {
   it("reads package version and trims package name", async () => {
-    await withTestDir({ prefix: "o-package-json-" }, async (root) => {
+    await withTestDir({ prefix: "aurotrone-package-json-" }, async (root) => {
       await fs.writeFile(
         path.join(root, "package.json"),
         JSON.stringify({
@@ -38,7 +38,7 @@ describe("package-json helpers", () => {
       expectedName: "@aurotrone/demo",
     },
   ])("returns normalized nulls for $name", async ({ content, expectedVersion, expectedName }) => {
-    await withTestDir({ prefix: "o-package-json-" }, async (root) => {
+    await withTestDir({ prefix: "aurotrone-package-json-" }, async (root) => {
       if (content !== undefined) {
         await fs.writeFile(path.join(root, "package.json"), content, "utf8");
       }

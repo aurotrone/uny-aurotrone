@@ -76,7 +76,7 @@ async function observeMockSends(page: Page) {
         if (frame.method === "chat.send") {
           const params = frame.params;
           const queue = Object.keys(sessionStorage)
-            .filter((key) => key.startsWith("o.control.chatComposer.v4:"))
+            .filter((key) => key.startsWith("aurotrone.control.chatComposer.v4:"))
             .flatMap((key) => {
               const stored = JSON.parse(sessionStorage.getItem(key)!) as StoredComposerState;
               return Object.values(stored.sessions).flatMap((session) => session.queue ?? []);
@@ -141,7 +141,7 @@ suite.define(() => {
           await page.locator("[data-settings-follow-up-mode]").selectOption("steer");
           await gateway.waitForRequest("config.patch");
           await page.goto(`${suite.server.baseUrl}chat`);
-          const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+          const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
           const composer = pane.locator(".agent-chat__composer-combobox textarea");
           const stop = pane.getByRole("button", { name: "Stop", exact: true });
           const steer = pane.getByRole("button", {

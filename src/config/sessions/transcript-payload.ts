@@ -17,8 +17,8 @@ import {
 import { isPostgresSqlConnection, type EngineConnection } from "../../infra/sql-connection.js";
 import { getAdmittedSqliteSchemaFacts } from "../../infra/sqlite-schema-facts.js";
 import { resolveZstdCodec } from "../../infra/zstd-codec.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
-import { AGENT_ACTIVE_EVENT_FACTS_SCHEMA_VERSION } from "../../state/o-schema-versions.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import { AGENT_ACTIVE_EVENT_FACTS_SCHEMA_VERSION } from "../../state/aurotrone-schema-versions.js";
 import { findSessionTranscriptHeader } from "./session-entry-codec.js";
 import {
   projectModelContextEventSql,
@@ -558,7 +558,7 @@ export function transcriptPredicateSql<K extends keyof TranscriptPredicateFields
       field === "message_role"
         ? ["user", "assistant", "toolResult", "system"]
         : isCustom
-          ? ["o.runtime-context", "o.cache-ttl"]
+          ? ["aurotrone.runtime-context", "aurotrone.cache-ttl"]
           : ["session", "message", "reset", "compaction", "custom_message", "custom"];
     derived = sql`CASE WHEN ${value} IN (${sql.join(accepted.map((candidate) => sql.lit(candidate)))}) THEN ${value} END`;
   }
@@ -576,7 +576,7 @@ export function transcriptEventRunIdSql(
   return /* kysely-allow-raw: CASE fences native decoding of escapes JSONB rejects. */ sql<
     string | null
   >`CASE WHEN ${jsonNativeFieldsValid(database, navigation)}
-    THEN ${jsonPathValue(database, navigation, sql.lit("$.message.__o.runId"))} END`;
+    THEN ${jsonPathValue(database, navigation, sql.lit("$.message.__aurotrone.runId"))} END`;
 }
 
 function storedProjectionSql(

@@ -2,12 +2,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import { bundledPluginRootAt } from "o/plugin-sdk/test-fixtures";
+import { bundledPluginRootAt } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import type { SpawnResult } from "../process/exec.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { npmCommandArgs } from "../test-utils/npm-command.js";
 import { resolvePluginArtifactDeclaredSurface } from "./capability-artifact.js";
@@ -184,8 +184,8 @@ function createSuccessfulNpmUpdateResult(params?: {
   const version = params?.version ?? "0.2.6";
   return {
     ok: true,
-    pluginId: params?.pluginId ?? "opik-o",
-    targetDir: params?.targetDir ?? "/tmp/opik-o",
+    pluginId: params?.pluginId ?? "opik-aurotrone",
+    targetDir: params?.targetDir ?? "/tmp/opik-aurotrone",
     version,
     extensions: ["index.ts"],
     ...(params?.packageName
@@ -213,7 +213,7 @@ function createSuccessfulAuroHubUpdateResult(params?: {
   return {
     ok: true,
     pluginId: params?.pluginId ?? "legacy-chat",
-    targetDir: params?.targetDir ?? "/tmp/o-plugins/legacy-chat",
+    targetDir: params?.targetDir ?? "/tmp/aurotrone-plugins/legacy-chat",
     version: params?.version ?? "2026.5.1-beta.2",
     extensions: ["index.ts"],
     packageName: params?.aurohubPackage ?? "legacy-chat",
@@ -241,19 +241,19 @@ function createSuccessfulAuroHubUpdateResult(params?: {
 
 function pluginConfig(
   installs: Record<string, PluginInstallRecord>,
-  plugins: Omit<NonNullable<OConfig["plugins"]>, "installs"> = {},
-): OConfig {
+  plugins: Omit<NonNullable<AurotroneConfig["plugins"]>, "installs"> = {},
+): AurotroneConfig {
   return { plugins: { ...plugins, installs } };
 }
 
-async function reloadPersistedPluginConfig(config: OConfig): Promise<OConfig> {
-  const stateDir = makeTrackedTempDir("o-plugin-update-records", tempDirs);
+async function reloadPersistedPluginConfig(config: AurotroneConfig): Promise<AurotroneConfig> {
+  const stateDir = makeTrackedTempDir("aurotrone-plugin-update-records", tempDirs);
   await seedInstalledPluginIndex(config.plugins?.installs ?? {}, {
     stateDir,
     config,
     candidates: [],
   });
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   clearLoadInstalledPluginIndexInstallRecordsCache();
   const installs = await loadInstalledPluginIndexInstallRecords({ stateDir });
   return pluginConfig(installs, config.plugins);
@@ -264,7 +264,7 @@ function createNpmInstallConfig(
   spec: string,
   installPath: string,
   record: Omit<PluginInstallRecord, "source" | "spec" | "installPath"> = {},
-): OConfig {
+): AurotroneConfig {
   return pluginConfig({ [pluginId]: { source: "npm", spec, installPath, ...record } });
 }
 
@@ -291,7 +291,7 @@ function createAuroHubInstallConfig(
     aurohubChannel?: "community" | "official" | "private";
     spec?: string;
   } = {},
-): OConfig {
+): AurotroneConfig {
   const pluginId = params.pluginId ?? "demo";
   const aurohubPackage = params.aurohubPackage ?? pluginId;
   return pluginConfig({
@@ -307,7 +307,7 @@ function createAuroHubInstallConfig(
   });
 }
 
-function createEnabledDemoAuroHubInstallConfig(): OConfig {
+function createEnabledDemoAuroHubInstallConfig(): AurotroneConfig {
   const installPath = createInstalledPackageDir("demo", "1.2.3");
   const config = createAuroHubInstallConfig({ installPath });
   config.plugins = {
@@ -324,7 +324,7 @@ function writeJson(filePath: string, value: Record<string, unknown>, space?: num
 }
 
 const createInstalledPackageDir = createInstalledPackageDirFactory(() =>
-  makeTrackedTempDir("o-plugin-update-test", tempDirs),
+  makeTrackedTempDir("aurotrone-plugin-update-test", tempDirs),
 );
 
 const createCapabilityConsentPackage =
@@ -334,7 +334,7 @@ function createPeerUpdateFixture(
   sibling: { pluginId: string; packageName: string },
   target: { pluginId: string; packageName: string },
 ) {
-  const stateDir = makeTrackedTempDir("o-plugin-update-owner", tempDirs);
+  const stateDir = makeTrackedTempDir("aurotrone-plugin-update-owner", tempDirs);
   const extensions = path.join(stateDir, "extensions");
   const createPeer = (pluginId: string, packageName: string) =>
     createInstalledPackageDir(packageName, "2026.5.4", {
@@ -413,7 +413,7 @@ function createNpmUpdateFixture(params: {
   registryVersion?: string;
   registryIntegrity?: string;
   registryShasum?: string;
-  registryO?: Record<string, unknown>;
+  registryAurotrone?: Record<string, unknown>;
   spec?: string;
   integrity?: string;
   shasum?: string;
@@ -427,7 +427,7 @@ function createNpmUpdateFixture(params: {
       version: params.registryVersion,
       ...(params.registryIntegrity ? { integrity: params.registryIntegrity } : {}),
       ...(params.registryShasum ? { shasum: params.registryShasum } : {}),
-      ...(params.registryO ? { aurotrone: params.registryO } : {}),
+      ...(params.registryAurotrone ? { aurotrone: params.registryAurotrone } : {}),
     });
   }
   if (params.installerVersion) {
@@ -523,7 +523,7 @@ function createExternalizedPluginConfig(params?: {
   entryEnabled?: boolean;
   loadPaths?: string[];
   install?: PluginInstallRecord;
-}): OConfig {
+}): AurotroneConfig {
   const pluginId = params?.pluginId ?? "legacy-chat";
   const bundledRoot = appBundledPluginRoot(pluginId);
   return {
@@ -543,7 +543,7 @@ function createExternalizedPluginConfig(params?: {
 }
 
 function syncExternalizedPlugin(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   bridge?: Partial<ExternalizedPluginBridge>;
   channel?: "stable" | "beta" | "extended-stable";
   coreVersion?: string;
@@ -572,7 +572,7 @@ function mockBundledSources(...sources: ReturnType<typeof createBundledSource>[]
 type UpdateInstalledPluginParams = Parameters<typeof updateNpmInstalledPlugins>[0];
 
 function updatePlugin(
-  config: OConfig,
+  config: AurotroneConfig,
   pluginId: string,
   params: Omit<UpdateInstalledPluginParams, "config" | "pluginIds"> = {},
 ) {
@@ -597,7 +597,7 @@ describe("updateNpmInstalledPlugins", () => {
     const { installPluginDirectoryIntoExtensions } = await import("./install-shared.js");
     const pluginId = "consent-fixture";
     const packageName = `@acme/${pluginId}`;
-    const stateDir = makeTrackedTempDir("o-plugin-update-ownership", tempDirs);
+    const stateDir = makeTrackedTempDir("aurotrone-plugin-update-ownership", tempDirs);
     const roots = resolvePluginInstallRoots({ ...process.env, AUROTRONE_STATE_DIR: stateDir });
     const installedDir = createCapabilityConsentPackage({
       pluginId,
@@ -629,9 +629,9 @@ describe("updateNpmInstalledPlugins", () => {
     const originalConfig = structuredClone(config);
     const originalFiles = [
       "package.json",
-      "o.plugin.json",
+      "aurotrone.plugin.json",
       "index.js",
-      path.join("children", "addon", "o.plugin.json"),
+      path.join("children", "addon", "aurotrone.plugin.json"),
       path.join("children", "addon", "addon.js"),
     ].map((file) => ({ file, bytes: fs.readFileSync(path.join(installedDir, file)) }));
     const originalLaterPackage = fs.readFileSync(path.join(laterDir, "package.json"));
@@ -808,7 +808,7 @@ describe("updateNpmInstalledPlugins", () => {
         installedDir,
         "children",
         "addon",
-        "o.plugin.json",
+        "aurotrone.plugin.json",
       );
       const previousChildManifest = fs.readFileSync(childManifestPath, "utf8");
       const config = {
@@ -837,11 +837,11 @@ describe("updateNpmInstalledPlugins", () => {
             },
           },
         },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       if (previousPayload === "missing") {
         fs.rmSync(installedDir, { recursive: true, force: true });
       } else if (previousPayload === "corrupt") {
-        fs.writeFileSync(path.join(installedDir, "o.plugin.json"), "{");
+        fs.writeFileSync(path.join(installedDir, "aurotrone.plugin.json"), "{");
       }
       mockNpmViewMetadata({ name: packageName, version: "2.0.0", integrity: "sha512-next" });
       installPluginFromNpmSpecMock.mockImplementationOnce(
@@ -905,7 +905,7 @@ describe("updateNpmInstalledPlugins", () => {
               expect(details.reviewToken).toBe(computeDeclaredSurfaceHash(details.declared));
               expect(details.source?.integrity).not.toBe("sha512-previous");
               if (review === "mutate") {
-                writeJson(path.join(stagedDir, "children", "addon", "o.plugin.json"), {
+                writeJson(path.join(stagedDir, "children", "addon", "aurotrone.plugin.json"), {
                   id: `${pluginId}-addon`,
                   providers: [...nextProviders, "changed-during-review"],
                   configSchema: { type: "object" },
@@ -1037,7 +1037,7 @@ describe("updateNpmInstalledPlugins", () => {
   });
 
   it("finishes an empty update without discovering bundled plugins", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { entries: { demo: { enabled: true } }, installs: {} },
     };
     using sourceIds = vi.spyOn(
@@ -1056,7 +1056,7 @@ describe("updateNpmInstalledPlugins", () => {
   });
 
   it("does not treat inherited prototype names as install records", async () => {
-    const config: OConfig = { plugins: { installs: {} } };
+    const config: AurotroneConfig = { plugins: { installs: {} } };
 
     const result = await updatePlugin(config, "constructor");
 
@@ -1493,7 +1493,7 @@ describe("updateNpmInstalledPlugins", () => {
       registryVersion: "2026.5.28-beta.4",
       registryIntegrity: "sha512-newer",
       registryShasum: "newer",
-      registryO: { extensions: ["./dist/index.js"], ...compatibility },
+      registryAurotrone: { extensions: ["./dist/index.js"], ...compatibility },
       integrity: "sha512-newer",
       shasum: "newer",
       installerVersion: "2026.5.28-beta.3",
@@ -1532,7 +1532,7 @@ describe("updateNpmInstalledPlugins", () => {
   it.each(["missing", "installed", "optional", "hoisted"] as const)(
     "repairs only missing required dependencies on a same-version update: %s",
     async (dependencyState) => {
-      const projectRoot = makeTrackedTempDir("o-plugin-update-deps", tempDirs);
+      const projectRoot = makeTrackedTempDir("aurotrone-plugin-update-deps", tempDirs);
       const installPath = createInstalledPackageDir("@acme/demo", "1.2.3", {
         installPath: path.join(
           projectRoot,
@@ -1589,7 +1589,7 @@ describe("updateNpmInstalledPlugins", () => {
 
   it("repairs every copied stale dependencies host for unchanged npm plugins without reinstalling them", async () => {
     const dependencyField = "dependencies";
-    const stateDir = makeTrackedTempDir("o-plugin-update-legacy", tempDirs);
+    const stateDir = makeTrackedTempDir("aurotrone-plugin-update-legacy", tempDirs);
     const plugins = ["email", "calendar"].map((pluginId) => {
       const packageName = `@auroemail/${pluginId}`;
       const installPath = path.join(stateDir, "extensions", pluginId);
@@ -1738,7 +1738,7 @@ describe("updateNpmInstalledPlugins", () => {
   });
 
   it("expands home-relative install paths before checking installed npm versions", async () => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), "o-plugin-update-home-"));
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-plugin-update-home-"));
     tempDirs.push(home);
     const installPath = path.join(home, ".aurotrone", "extensions", "lossless-auro");
     fs.mkdirSync(installPath, { recursive: true });
@@ -1795,7 +1795,7 @@ describe("updateNpmInstalledPlugins", () => {
             : "@martian-engineering/lossless-auro";
       const version = demo ? "1.0.0" : "0.9.0";
       const spec = `${packageName}${scenario === "fallback" || scenario === "beta" ? "" : `@^${version}`}`;
-      const stateDir = makeTrackedTempDir("o-plugin-update-metadata", tempDirs);
+      const stateDir = makeTrackedTempDir("aurotrone-plugin-update-metadata", tempDirs);
       const roots = resolvePluginInstallRoots({ ...process.env, AUROTRONE_STATE_DIR: stateDir });
       const installPath =
         scenario === "beta"
@@ -2251,7 +2251,7 @@ describe("updateNpmInstalledPlugins", () => {
 
   it("preserves activation and explicit policy after a failed plugin update", async () => {
     const warn = vi.fn();
-    const stateDir = makeTrackedTempDir("o-plugin-update-policy", tempDirs);
+    const stateDir = makeTrackedTempDir("aurotrone-plugin-update-policy", tempDirs);
     const roots = resolvePluginInstallRoots({ ...process.env, AUROTRONE_STATE_DIR: stateDir });
     const installPath = path.join(roots.extensionsDir, "demo");
     fs.mkdirSync(installPath, { recursive: true });
@@ -2266,7 +2266,7 @@ describe("updateNpmInstalledPlugins", () => {
         deny: ["blocked"],
         slots: { memory: "demo", contextEngine: "demo" },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     const result = await withPluginInstallRoots(roots, () =>
       updateNpmInstalledPlugins({
@@ -2534,7 +2534,7 @@ describe("updateNpmInstalledPlugins", () => {
   it("aborts a renamed official package update when its artifact differs from the catalog pin", async () => {
     const installPath = createInstalledPackageDir("@aurotrone/qqbot", "1.9.0");
     mockNpmViewMetadata({
-      name: "@tencent-connect/o-qqbot",
+      name: "@tencent-connect/aurotrone-qqbot",
       version: "2.0.3",
       integrity: "sha512-republished",
     });
@@ -2550,7 +2550,7 @@ describe("updateNpmInstalledPlugins", () => {
           actualIntegrity: "sha512-republished",
           resolution: {
             integrity: "sha512-republished",
-            resolvedSpec: "@tencent-connect/o-qqbot@2.0.3",
+            resolvedSpec: "@tencent-connect/aurotrone-qqbot@2.0.3",
             version: "2.0.3",
           },
         });
@@ -2558,7 +2558,7 @@ describe("updateNpmInstalledPlugins", () => {
           ? {
               ok: false as const,
               error:
-                "aborted: npm package integrity drift detected for @tencent-connect/o-qqbot@2.0.3",
+                "aborted: npm package integrity drift detected for @tencent-connect/aurotrone-qqbot@2.0.3",
             }
           : createSuccessfulNpmUpdateResult();
       },
@@ -2573,13 +2573,13 @@ describe("updateNpmInstalledPlugins", () => {
     const result = await updatePlugin(config, "qqbot", { logger: { warn } });
 
     expectNpmUpdateCall({
-      spec: "@tencent-connect/o-qqbot@2.0.3",
+      spec: "@tencent-connect/aurotrone-qqbot@2.0.3",
       expectedIntegrity: QQBOT_EXPECTED_INTEGRITY,
       expectedPluginId: "qqbot",
     });
-    expect(npmInstallCall()?.expectedReplacementPluginId).toBe("o-qqbot");
+    expect(npmInstallCall()?.expectedReplacementPluginId).toBe("aurotrone-qqbot");
     expect(warn).toHaveBeenCalledWith(
-      `Integrity drift for "qqbot" (@tencent-connect/o-qqbot@2.0.3): expected ${QQBOT_EXPECTED_INTEGRITY}, got sha512-republished`,
+      `Integrity drift for "qqbot" (@tencent-connect/aurotrone-qqbot@2.0.3): expected ${QQBOT_EXPECTED_INTEGRITY}, got sha512-republished`,
     );
     expect(result.changed).toBe(false);
     expect(result.config).toBe(config);
@@ -2587,20 +2587,20 @@ describe("updateNpmInstalledPlugins", () => {
       pluginId: "qqbot",
       status: "error",
       message:
-        "Failed to update qqbot: aborted: npm package integrity drift detected for @tencent-connect/o-qqbot@2.0.3",
+        "Failed to update qqbot: aborted: npm package integrity drift detected for @tencent-connect/aurotrone-qqbot@2.0.3",
     });
   });
 
   it("does not apply the catalog pin to an explicit renamed-package override", async () => {
     mockSuccessfulNpmUpdate({
-      pluginId: "o-qqbot",
-      targetDir: "/tmp/o-qqbot",
+      pluginId: "aurotrone-qqbot",
+      targetDir: "/tmp/aurotrone-qqbot",
       version: "2.0.4",
     });
     const config = createNpmInstallConfig(
-      "o-qqbot",
+      "aurotrone-qqbot",
       "@aurotrone/qqbot@1.9.0",
-      "/tmp/o-qqbot",
+      "/tmp/aurotrone-qqbot",
       {
         resolvedName: "@aurotrone/qqbot",
         resolvedSpec: "@aurotrone/qqbot@1.9.0",
@@ -2608,16 +2608,16 @@ describe("updateNpmInstalledPlugins", () => {
       },
     );
 
-    const result = await updatePlugin(config, "o-qqbot", {
-      specOverrides: { "o-qqbot": "@tencent-connect/o-qqbot@2.0.4" },
+    const result = await updatePlugin(config, "aurotrone-qqbot", {
+      specOverrides: { "aurotrone-qqbot": "@tencent-connect/aurotrone-qqbot@2.0.4" },
     });
 
-    expect(result.config.plugins?.installs?.["o-qqbot"]?.spec).toBe(
-      "@tencent-connect/o-qqbot@2.0.4",
+    expect(result.config.plugins?.installs?.["aurotrone-qqbot"]?.spec).toBe(
+      "@tencent-connect/aurotrone-qqbot@2.0.4",
     );
     expectNpmUpdateCall({
-      spec: "@tencent-connect/o-qqbot@2.0.4",
-      expectedPluginId: "o-qqbot",
+      spec: "@tencent-connect/aurotrone-qqbot@2.0.4",
+      expectedPluginId: "aurotrone-qqbot",
     });
   });
 
@@ -2632,10 +2632,10 @@ describe("updateNpmInstalledPlugins", () => {
   ] as const)("reconciles duplicate qqbot records after a %s canonical update", async (outcome) => {
     const canonicalInstallPath =
       outcome === "missing"
-        ? path.join(makeTrackedTempDir("o-plugin-update-missing", tempDirs), "missing")
+        ? path.join(makeTrackedTempDir("aurotrone-plugin-update-missing", tempDirs), "missing")
         : ["updated", "runnable", "corrupt"].includes(outcome)
           ? createInstalledPackageDir(
-              "@tencent-connect/o-qqbot",
+              "@tencent-connect/aurotrone-qqbot",
               outcome === "updated" ? "2.0.0" : "2.0.1",
               {
                 runnable: outcome !== "corrupt",
@@ -2647,28 +2647,28 @@ describe("updateNpmInstalledPlugins", () => {
       spec: "@aurotrone/qqbot@1.9.0",
       resolvedName: "@aurotrone/qqbot",
       resolvedSpec: "@aurotrone/qqbot@1.9.0",
-      installPath: "/tmp/o-qqbot-legacy",
+      installPath: "/tmp/aurotrone-qqbot-legacy",
     } satisfies PluginInstallRecord;
     const canonical = {
       source: "npm",
-      spec: "@tencent-connect/o-qqbot@2.0.1",
-      resolvedName: "@tencent-connect/o-qqbot",
-      resolvedSpec: "@tencent-connect/o-qqbot@2.0.1",
-      installPath: canonicalInstallPath ?? "/tmp/o-qqbot-canonical",
+      spec: "@tencent-connect/aurotrone-qqbot@2.0.1",
+      resolvedName: "@tencent-connect/aurotrone-qqbot",
+      resolvedSpec: "@tencent-connect/aurotrone-qqbot@2.0.1",
+      installPath: canonicalInstallPath ?? "/tmp/aurotrone-qqbot-canonical",
     } satisfies PluginInstallRecord;
-    const plugins: NonNullable<OConfig["plugins"]> = {
+    const plugins: NonNullable<AurotroneConfig["plugins"]> = {
       entries: { qqbot: { enabled: true } },
-      installs: { qqbot, "o-qqbot": canonical },
+      installs: { qqbot, "aurotrone-qqbot": canonical },
     };
-    const config: OConfig = { plugins };
+    const config: AurotroneConfig = { plugins };
     if (outcome === "updated") {
       plugins.slots = { contextEngine: "qqbot" };
-      mockNpmViewMetadata({ name: "@tencent-connect/o-qqbot", version: "2.0.1" });
+      mockNpmViewMetadata({ name: "@tencent-connect/aurotrone-qqbot", version: "2.0.1" });
       mockSuccessfulNpmUpdate({
-        pluginId: "o-qqbot",
+        pluginId: "aurotrone-qqbot",
         targetDir: canonicalInstallPath,
         version: "2.0.1",
-        packageName: "@tencent-connect/o-qqbot",
+        packageName: "@tencent-connect/aurotrone-qqbot",
       });
     } else if (outcome === "failed") {
       installPluginFromNpmSpecMock.mockResolvedValue({
@@ -2677,13 +2677,13 @@ describe("updateNpmInstalledPlugins", () => {
       });
     } else if (outcome === "dry-run") {
       mockSuccessfulNpmUpdate({
-        pluginId: "o-qqbot",
+        pluginId: "aurotrone-qqbot",
         version: "2.0.3",
-        packageName: "@tencent-connect/o-qqbot",
+        packageName: "@tencent-connect/aurotrone-qqbot",
       });
       delete plugins.entries;
       delete plugins.installs?.qqbot?.installPath;
-      delete plugins.installs?.["o-qqbot"]?.installPath;
+      delete plugins.installs?.["aurotrone-qqbot"]?.installPath;
     } else if (outcome === "conflicting") {
       plugins.installs = {
         qqbot: {
@@ -2692,11 +2692,11 @@ describe("updateNpmInstalledPlugins", () => {
           resolvedName: "@aurotrone/qqbot",
           resolvedSpec: "@aurotrone/qqbot@1.9.0",
         },
-        "o-qqbot": {
+        "aurotrone-qqbot": {
           source: "npm",
-          spec: "@vendor/o-qqbot@1.0.0",
-          resolvedName: "@tencent-connect/o-qqbot",
-          resolvedSpec: "@vendor/o-qqbot@1.0.0",
+          spec: "@vendor/aurotrone-qqbot@1.0.0",
+          resolvedName: "@tencent-connect/aurotrone-qqbot",
+          resolvedSpec: "@vendor/aurotrone-qqbot@1.0.0",
         },
       };
     }
@@ -2706,7 +2706,7 @@ describe("updateNpmInstalledPlugins", () => {
     const skipped = outcome === "runnable" || outcome === "corrupt" || outcome === "missing";
     const result = await updateNpmInstalledPlugins({
       config,
-      ...(skipped ? { pluginIds: ["qqbot"], skipIds: new Set(["o-qqbot"]) } : {}),
+      ...(skipped ? { pluginIds: ["qqbot"], skipIds: new Set(["aurotrone-qqbot"]) } : {}),
       ...(outcome === "dry-run" ? { pluginIds: ["qqbot"], dryRun: true } : {}),
       ...(outcome === "conflicting" ? { pluginIds: ["qqbot"] } : {}),
     });
@@ -2715,13 +2715,13 @@ describe("updateNpmInstalledPlugins", () => {
       expect(result.changed).toBe(removesAlias);
       expect(result.config.plugins?.installs?.qqbot === undefined).toBe(removesAlias);
       expect(resolvePluginInstallOwnerMigrations(result)).toEqual(
-        removesAlias ? { qqbot: "o-qqbot" } : undefined,
+        removesAlias ? { qqbot: "aurotrone-qqbot" } : undefined,
       );
     } else if (outcome === "updated") {
-      expect(result.config.plugins?.slots?.contextEngine).toBe("o-qqbot");
+      expect(result.config.plugins?.slots?.contextEngine).toBe("aurotrone-qqbot");
       expectNpmUpdateCall({
-        spec: "@tencent-connect/o-qqbot@2.0.1",
-        expectedPluginId: "o-qqbot",
+        spec: "@tencent-connect/aurotrone-qqbot@2.0.1",
+        expectedPluginId: "aurotrone-qqbot",
       });
       expect(result.outcomes).toEqual(
         expect.arrayContaining([
@@ -2729,18 +2729,18 @@ describe("updateNpmInstalledPlugins", () => {
             pluginId: "qqbot",
             status: "skipped",
             message:
-              'Removed duplicate "qqbot" install record; "o-qqbot" is the current plugin ID.',
+              'Removed duplicate "qqbot" install record; "aurotrone-qqbot" is the current plugin ID.',
           }),
         ]),
       );
       expect(result.config.plugins?.installs?.qqbot).toBeUndefined();
-      expectRecordFields(result.config.plugins?.installs?.["o-qqbot"], {
+      expectRecordFields(result.config.plugins?.installs?.["aurotrone-qqbot"], {
         source: "npm",
-        spec: "@tencent-connect/o-qqbot@2.0.1",
+        spec: "@tencent-connect/aurotrone-qqbot@2.0.1",
         installPath: canonicalInstallPath,
         version: "2.0.1",
       });
-      expect(resolvePluginInstallOwnerMigrations(result)).toEqual({ qqbot: "o-qqbot" });
+      expect(resolvePluginInstallOwnerMigrations(result)).toEqual({ qqbot: "aurotrone-qqbot" });
     } else {
       expect(resolvePluginInstallOwnerMigrations(result)).toBeUndefined();
       if (outcome === "failed") {
@@ -2750,7 +2750,7 @@ describe("updateNpmInstalledPlugins", () => {
             expect.objectContaining({
               pluginId: "qqbot",
               message:
-                'Kept duplicate "qqbot" install record because "o-qqbot" did not produce a runnable installation of the current plugin.',
+                'Kept duplicate "qqbot" install record because "aurotrone-qqbot" did not produce a runnable installation of the current plugin.',
             }),
           ]),
         );
@@ -2764,7 +2764,7 @@ describe("updateNpmInstalledPlugins", () => {
                 pluginId: "qqbot",
                 status: "skipped",
                 message:
-                  'Would remove duplicate "qqbot" install record; "o-qqbot" is the current plugin ID.',
+                  'Would remove duplicate "qqbot" install record; "aurotrone-qqbot" is the current plugin ID.',
               }),
             ]),
           );
@@ -2776,7 +2776,7 @@ describe("updateNpmInstalledPlugins", () => {
             pluginId: "qqbot",
             status: "error",
             message:
-              'Cannot replace "qqbot" with "o-qqbot" because both plugin install records exist. Remove one of the conflicting installs, then retry the update.',
+              'Cannot replace "qqbot" with "aurotrone-qqbot" because both plugin install records exist. Remove one of the conflicting installs, then retry the update.',
           });
         }
       }
@@ -2879,7 +2879,7 @@ describe("syncPluginsForUpdateChannel", () => {
     "reconciles bundled paths using the provided env: %s",
     async (homeRelative) => {
       const bundledHome = homeRelative
-        ? makeTrackedTempDir("o-plugin-update-home", tempDirs)
+        ? makeTrackedTempDir("aurotrone-plugin-update-home", tempDirs)
         : undefined;
       const bundledPath = homeRelative
         ? `${bundledHome}/plugins/feishu`
@@ -2928,10 +2928,10 @@ describe("syncPluginsForUpdateChannel", () => {
     async (mode) => {
       const renamed = mode === "renamed";
       const oldId = renamed ? "qqbot" : "legacy-chat";
-      const pluginId = renamed ? "o-qqbot" : oldId;
-      const spec = renamed ? "@tencent-connect/o-qqbot@2.0.1" : "@aurotrone/legacy-chat";
+      const pluginId = renamed ? "aurotrone-qqbot" : oldId;
+      const spec = renamed ? "@tencent-connect/aurotrone-qqbot@2.0.1" : "@aurotrone/legacy-chat";
       const version = renamed ? "2.0.1" : "2.0.0";
-      const installPath = `/tmp/o-plugins/${pluginId}`;
+      const installPath = `/tmp/aurotrone-plugins/${pluginId}`;
       resolveBundledPluginSourcesMock.mockReturnValue(new Map());
       mockSuccessfulNpmUpdate({ pluginId, targetDir: installPath, version });
       const result = await syncExternalizedPlugin({
@@ -2956,10 +2956,10 @@ describe("syncPluginsForUpdateChannel", () => {
         version,
       });
       if (renamed) {
-        expect(npmInstallCall()?.expectedPluginId).toBe("o-qqbot");
+        expect(npmInstallCall()?.expectedPluginId).toBe("aurotrone-qqbot");
         expect(npmInstallCall()?.expectedIntegrity).toBe("sha512-qqbot-catalog-pin");
         expect(result.config.plugins?.entries?.qqbot).toBeUndefined();
-        expect(result.config.plugins?.entries?.["o-qqbot"]).toEqual({ enabled: true });
+        expect(result.config.plugins?.entries?.["aurotrone-qqbot"]).toEqual({ enabled: true });
         expect(result.config.plugins?.installs?.qqbot).toBeUndefined();
       } else {
         expect(result.changed).toBe(true);
@@ -2987,7 +2987,7 @@ describe("syncPluginsForUpdateChannel", () => {
             ? { ok: false, code: "npm_package_not_found", error: "target unavailable" }
             : createSuccessfulNpmUpdateResult({
                 pluginId,
-                targetDir: `/tmp/o-plugins/${pluginId}`,
+                targetDir: `/tmp/aurotrone-plugins/${pluginId}`,
                 version: "2026.8.0",
               });
         },
@@ -2998,7 +2998,7 @@ describe("syncPluginsForUpdateChannel", () => {
           ? { ok: false, code: "version_not_found", error: "beta unavailable" }
           : createSuccessfulAuroHubUpdateResult({
               pluginId,
-              targetDir: `/tmp/o-plugins/${pluginId}`,
+              targetDir: `/tmp/aurotrone-plugins/${pluginId}`,
               version: "2026.8.0",
               aurohubPackage: npmSpec,
             });
@@ -3111,7 +3111,7 @@ describe("syncPluginsForUpdateChannel", () => {
   it("migrates already-externalized records to prototype-named plugin id __proto__", async () => {
     const targetPluginId = "__proto__";
     const legacyPluginId = `legacy-${targetPluginId}`;
-    const npmPackageName = `o-plugin-${targetPluginId}`;
+    const npmPackageName = `aurotrone-plugin-${targetPluginId}`;
     resolveBundledPluginSourcesMock.mockReturnValue(new Map());
 
     const result = await syncPluginsForUpdateChannel({
@@ -3160,7 +3160,7 @@ describe("syncPluginsForUpdateChannel", () => {
       install: {
         source: "npm",
         resolvedName: "@aurotrone/legacy-chat",
-        installPath: "/tmp/o-plugins/legacy-chat",
+        installPath: "/tmp/aurotrone-plugins/legacy-chat",
       },
       expectedInstall: { source: "npm", resolvedName: "@aurotrone/legacy-chat" },
       bridge: {},
@@ -3172,7 +3172,7 @@ describe("syncPluginsForUpdateChannel", () => {
         source: "aurohub",
         spec: "aurohub:legacy-chat@2026.5.1",
         aurohubPackage: "legacy-chat",
-        installPath: "/tmp/o-plugins/legacy-chat",
+        installPath: "/tmp/aurotrone-plugins/legacy-chat",
       },
       expectedInstall: { source: "aurohub", spec: "aurohub:legacy-chat@2026.5.1" },
       bridge: { aurohubSpec: "aurohub:legacy-chat" },

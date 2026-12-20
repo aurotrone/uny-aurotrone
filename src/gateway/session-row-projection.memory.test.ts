@@ -9,7 +9,7 @@ import {
 import type { SessionActorStorageAuthority } from "../config/sessions/session-actor-storage-contract.js";
 import { createSessionTranscriptHeader } from "../config/sessions/transcript-header.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import { resolveIncognitoOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { withBoundIncognitoSessionRows } from "./session-row-projection-read.js";
 import type { Row } from "./session-row-projection-record.js";
 import { readSessionReactionsAsync } from "./session-transcript-readers.js";
@@ -66,7 +66,7 @@ async function fixture(
   const agentId = sessionKey.split(":")[1]!;
   const owner = memorySessionActorOwners.get({
     agentId,
-    path: resolveIncognitoOAgentSqlitePath({ agentId, env }),
+    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId, env }),
   });
   const actor = await owner.acquire(
     { database: owner.identity, sessionKey },
@@ -118,7 +118,7 @@ it("prepares memory title, bounded fallback, board presence and cross-agent line
       stopReason: "stop",
       provider: "ollama",
       model: "example",
-      __o: { runId: "run" },
+      __aurotrone: { runId: "run" },
     },
   ]);
   await fixture(parentKey, { displayName: "Parent" });

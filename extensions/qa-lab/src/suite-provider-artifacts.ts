@@ -1,5 +1,5 @@
 import path from "node:path";
-import { fetchWithSsrFGuard } from "o/plugin-sdk/ssrf-runtime";
+import { fetchWithSsrFGuard } from "aurotrone/plugin-sdk/ssrf-runtime";
 import type { QaMockProviderServer } from "./providers/index.js";
 import type { QaProviderMode } from "./providers/shared/types.js";
 import { publishQaSuiteArtifactFiles } from "./suite-artifacts.js";

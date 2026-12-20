@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import OIPC
+import AurotroneIPC
 
 enum SystemSettingsURLSupport {
     static func privacySettingsCandidates(for capability: Capability) -> [String] {

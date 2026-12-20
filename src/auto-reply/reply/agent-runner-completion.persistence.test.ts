@@ -14,11 +14,11 @@ import { classifyGatewayStorageFailure } from "../../infra/sqlite-error-diagnost
 import type { ReplyOperation } from "../../sessions/session-controller.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
 import { runOutsideStoreWriterContext } from "../../shared/store-writer-queue.js";
-import { disposeOAgentDatabaseByPath } from "../../state/o-agent-db-disposal.js";
+import { disposeAurotroneAgentDatabaseByPath } from "../../state/aurotrone-agent-db-disposal.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import {
   createAgentAccountingPersistenceFixture,
@@ -32,10 +32,10 @@ let storePath: string;
 let sequence = 0;
 const operations: ReplyOperation[] = [];
 beforeAll(() => {
-  // o-temp-dir: allow suite database root drains before removal
-  root = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), "o-completion-"));
-  storePath = path.join(root, "o-agent.sqlite");
-  openOAgentDatabase({ agentId: "main", path: storePath });
+  // aurotrone-temp-dir: allow suite database root drains before removal
+  root = fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()), "aurotrone-completion-"));
+  storePath = path.join(root, "aurotrone-agent.sqlite");
+  openAurotroneAgentDatabase({ agentId: "main", path: storePath });
 });
 afterEach(() => {
   for (const operation of operations.splice(0)) {
@@ -44,8 +44,8 @@ afterEach(() => {
 });
 afterAll(async () => {
   await drainSessionStoreWriterQueuesForTest();
-  await disposeOAgentDatabaseByPath(storePath);
-  await closeOAgentDatabasesAsync(root);
+  await disposeAurotroneAgentDatabaseByPath(storePath);
+  await closeAurotroneAgentDatabasesAsync(root);
   fs.rmSync(root, { recursive: true, force: true });
 });
 async function createFixture(withUsage = false) {

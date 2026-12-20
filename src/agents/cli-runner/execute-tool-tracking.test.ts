@@ -7,7 +7,7 @@ import {
 } from "../../gateway/mcp-http.loopback-runtime.js";
 import { buildPreparedCliRunContext } from "../cli-runner.test-helpers.js";
 import { isProgressSend } from "../embedded-agent-helpers/messaging-dedupe.js";
-import { resolveOPluginToolInputs } from "../o-tools.plugin-context.js";
+import { resolveAurotronePluginToolInputs } from "../aurotrone-tools.plugin-context.js";
 import { createCliToolTracking } from "./execute-tool-tracking.js";
 
 type Tracking = ReturnType<typeof createCliToolTracking>;
@@ -27,13 +27,13 @@ function createTracking() {
 }
 
 function finishParsed(tracking: Tracking, toolCallId: string, isError = false) {
-  tracking.handleCliToolResult({ toolCallId, name: "mcp__o__ask_user", isError });
+  tracking.handleCliToolResult({ toolCallId, name: "mcp__aurotrone__ask_user", isError });
 }
 
 function startParsed(tracking: Tracking, toolCallId: string, args: Record<string, unknown>) {
   tracking.handleCliToolUseStart({
     toolCallId,
-    name: "mcp__o__ask_user",
+    name: "mcp__aurotrone__ask_user",
     kind: "mcp_tool_use",
     args,
   });
@@ -141,7 +141,7 @@ describe("CLI conversation delivery evidence", () => {
         conversationRef: "conv_0123456789abcdef0123456789abcdef",
         message: "Synthetic message",
       };
-      const name = `mcp__o__${toolName}`;
+      const name = `mcp__aurotrone__${toolName}`;
       tracking.handleCliToolUseStart({
         toolCallId: "conversation-call",
         name,
@@ -219,8 +219,8 @@ it("carries a loopback tool's sign-in button to the CLI reply", () => {
 
 describe("CLI scheduler add evidence", () => {
   it.each([
-    ["mcp__o__automations", "automations"],
-    ["mcp__o__cron", "cron"],
+    ["mcp__aurotrone__automations", "automations"],
+    ["mcp__aurotrone__cron", "cron"],
   ] as const)("counts a successful %s add toward successfulCronAdds", (name, toolName) => {
     const tracking = createTracking();
     const args = { action: "add", job: { name: "reminder", schedule: { kind: "at", atMs: 1 } } };
@@ -256,7 +256,7 @@ describe("CLI scheduler add evidence", () => {
   ] as const)("does not count non-add %s calls (action %s)", (action, toolName) => {
     const tracking = createTracking();
     const args = { action };
-    const name = `mcp__o__${toolName}`;
+    const name = `mcp__aurotrone__${toolName}`;
     tracking.handleCliToolUseStart({
       toolCallId: "automations-call",
       name,
@@ -287,7 +287,7 @@ describe("CLI scheduler add evidence", () => {
 describe("CLI message send evidence", () => {
   it("keeps a final send that repeats an earlier progress send", () => {
     const tracking = createCliToolTracking(buildPreparedCliRunContext());
-    const name = "mcp__o__message";
+    const name = "mcp__aurotrone__message";
     for (const final of [false, true]) {
       const toolCallId = `send-final-${final}`;
       tracking.handleCliToolUseStart({
@@ -342,7 +342,7 @@ describe("CLI user message excerpt capture", () => {
         | (() => readonly unknown[])
         | undefined;
       tracking.finalizeCapture(() => {});
-      return resolveOPluginToolInputs({
+      return resolveAurotronePluginToolInputs({
         options: { getCurrentUserMessages: getCurrentUserMessages as never },
       }).context;
     };

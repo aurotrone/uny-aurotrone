@@ -40,7 +40,7 @@ it("resolves a local channel's secret on reload and during restart after its ins
   writeArtifact(path.join(record.rootDir, "package.json"), '{"type":"commonjs"}');
   writeArtifact(
     path.join(record.rootDir, "secret-contract-api.js"),
-    `const { createSimpleChannelSecretContract } = require("o/plugin-sdk/channel-secret-basic-runtime");
+    `const { createSimpleChannelSecretContract } = require("aurotrone/plugin-sdk/channel-secret-basic-runtime");
        module.exports = createSimpleChannelSecretContract(${JSON.stringify(fields)});`,
   );
   onTestFinished(async () => {

@@ -28,7 +28,7 @@ import {
 } from "../config/schema.js";
 import { findWildcardHintMatch } from "../config/schema.shared.js";
 import { isSensitiveConfigPath } from "../config/sensitive-paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   coerceSecretRef,
   hasLegacySecretRefExtraFields,
@@ -58,7 +58,7 @@ import { parseConfigPathArrayIndex } from "../shared/path-array-index.js";
 import type { SystemAgentOperation } from "./operation-types.js";
 
 type SystemAgentConfigRedactionSource = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   valid?: boolean;
 };
 
@@ -132,7 +132,7 @@ const metadataConfigRedaction = new WeakMap<
 
 function resolveMetadataConfigRedaction(
   snapshot: PluginMetadataSnapshot,
-  config?: OConfig,
+  config?: AurotroneConfig,
 ): SystemAgentConfigRedactionMetadata {
   const byConfig =
     metadataConfigRedaction.get(snapshot) ??

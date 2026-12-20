@@ -6,15 +6,15 @@ import { upsertSessionEntryCore } from "../config/sessions/session-accessor.js";
 import { readTranscriptStorageRows } from "../config/sessions/session-accessor.sqlite-read.js";
 import { replaceTranscriptEventsSync } from "../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { waitForSessionTranscriptIndexReconcile } from "../config/sessions/session-transcript-reconcile.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as fileDescriptor from "../infra/file-descriptor.js";
 import { openNodeSqliteDatabase } from "../infra/node-sqlite.js";
-import * as agentDatabase from "../state/o-agent-db.js";
+import * as agentDatabase from "../state/aurotrone-agent-db.js";
 import { observeMainThreadReads } from "../test-utils/main-thread-sql-spies.test-support.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   changedStoreFiles,
   snapshotStoreFiles,
@@ -45,9 +45,9 @@ function message(content = "hello", id = "user-1", parentId: string | null = nul
 }
 
 describe("doctor SQLite session transcript header repair", () => {
-  let state: OTestState;
-  let cfg: OConfig;
-  let transcriptDatabaseOptions: agentDatabase.OAgentDatabaseOptions;
+  let state: AurotroneTestState;
+  let cfg: AurotroneConfig;
+  let transcriptDatabaseOptions: agentDatabase.AurotroneAgentDatabaseOptions;
   let scope: {
     agentId: string;
     env: NodeJS.ProcessEnv;
@@ -55,7 +55,7 @@ describe("doctor SQLite session transcript header repair", () => {
     sessionKey: string;
     storePath: string;
   };
-  const database = () => agentDatabase.openOAgentDatabase(transcriptDatabaseOptions);
+  const database = () => agentDatabase.openAurotroneAgentDatabase(transcriptDatabaseOptions);
   const rows = () => readTranscriptStorageRows(database(), SESSION_ID);
   const health = (shouldRepair = true) =>
     noteSessionTranscriptHeaderHealth({ cfg, env: state.env, shouldRepair });
@@ -66,9 +66,9 @@ describe("doctor SQLite session transcript header repair", () => {
 
   beforeEach(async () => {
     note.mockClear();
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       layout: "state-only",
-      prefix: "o-doctor-transcript-headers-",
+      prefix: "aurotrone-doctor-transcript-headers-",
     });
     cfg = {
       agents: { entries: { [AGENT_ID]: { workspace: state.workspaceDir } } },
@@ -131,8 +131,8 @@ describe("doctor SQLite session transcript header repair", () => {
     const recoveryDirectories = () =>
       fs
         .readdirSync(path.dirname(db.path))
-        .filter((name) => name.startsWith("o-transcript-headers-recovery-"));
-    agentDatabase.runOAgentWriteTransaction((transactionDatabase) => {
+        .filter((name) => name.startsWith("aurotrone-transcript-headers-recovery-"));
+    agentDatabase.runAurotroneAgentWriteTransaction((transactionDatabase) => {
       transactionDatabase.db
         .prepare(
           "UPDATE session_windows SET transcript_updated_at = ?, transcript_observed_at = ? WHERE session_id = ?",
@@ -250,15 +250,15 @@ describe("doctor SQLite session transcript header repair", () => {
     expect(
       fs
         .readdirSync(path.dirname(database().path))
-        .filter((name) => name.startsWith("o-transcript-headers-recovery-")),
+        .filter((name) => name.startsWith("aurotrone-transcript-headers-recovery-")),
     ).toEqual([]);
   });
 
   it("rejects a row timestamp change between detection and header repair", async () => {
     await seedTranscript();
     const before = rows();
-    const transaction = agentDatabase.runOAgentWriteTransaction;
-    vi.spyOn(agentDatabase, "runOAgentWriteTransaction").mockImplementationOnce(
+    const transaction = agentDatabase.runAurotroneAgentWriteTransaction;
+    vi.spyOn(agentDatabase, "runAurotroneAgentWriteTransaction").mockImplementationOnce(
       (write, options, transactionOptions) => {
         transaction((db) => {
           db.db
@@ -298,7 +298,7 @@ describe("doctor SQLite session transcript header repair", () => {
   ])("does not repair $name", async ({ events, duplicate }) => {
     await seedTranscript(events);
     if (duplicate) {
-      agentDatabase.runOAgentWriteTransaction((writer) => {
+      agentDatabase.runAurotroneAgentWriteTransaction((writer) => {
         writer.db
           .prepare("UPDATE transcript_events SET event_json = ? WHERE session_id = ? AND seq = 1")
           .run(JSON.stringify(message("second", "user-1", "user-1")), SESSION_ID);
@@ -318,7 +318,7 @@ describe("doctor SQLite session transcript header repair", () => {
     if (kind === "shared store") {
       const storePath = state.path("shared.sqlite");
       transcriptDatabaseOptions = { agentId: "alpha", env: state.env, path: storePath };
-      agentDatabase.openOAgentDatabase(transcriptDatabaseOptions);
+      agentDatabase.openAurotroneAgentDatabase(transcriptDatabaseOptions);
       cfg = {
         agents: { entries: { beta: { workspace: state.workspaceDir } } },
         session: { store: storePath },
@@ -327,7 +327,7 @@ describe("doctor SQLite session transcript header repair", () => {
       await seedTranscript([message()], {});
     } else {
       const entry = await seedTranscript();
-      agentDatabase.runOAgentWriteTransaction((writer) => {
+      agentDatabase.runAurotroneAgentWriteTransaction((writer) => {
         writer.db
           .prepare(
             "UPDATE session_nodes SET current_session_id = ?, entry_json = ? WHERE session_key = ?",

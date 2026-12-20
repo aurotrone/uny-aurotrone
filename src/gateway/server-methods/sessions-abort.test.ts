@@ -15,11 +15,11 @@ import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../../config/sessions/session-sqlite-target.js";
 import { withSessionTurn } from "../../sessions/session-controller.admission.js";
 import {
-  closeOAgentDatabasesForTest,
-  listORegisteredAgentDatabases,
-  resolveOAgentSqlitePath,
-} from "../../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  listAurotroneRegisteredAgentDatabases,
+  resolveAurotroneAgentSqlitePath,
+} from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import * as lifecyclePersistence from "../session-lifecycle-state.js";
 import { testState } from "../test-helpers.js";
 import {
@@ -53,8 +53,8 @@ beforeEach(async () => {
 afterEach(() => {
   testState.sessionStorePath = undefined;
   testState.sessionConfig = undefined;
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
 });
 
 async function configureFixedSessionStore(): Promise<string> {
@@ -67,7 +67,7 @@ async function configureFixedSessionStore(): Promise<string> {
 }
 
 function agentSqlitePath(agentId: string) {
-  return resolveOAgentSqlitePath({
+  return resolveAurotroneAgentSqlitePath({
     agentId,
     env: { AUROTRONE_STATE_DIR: requireStateDir() },
   });
@@ -77,7 +77,7 @@ function expectNoAgentStore(agentId: string) {
   const env = { AUROTRONE_STATE_DIR: requireStateDir() };
   expect(fs.existsSync(path.join(env.AUROTRONE_STATE_DIR, "agents", agentId))).toBe(false);
   expect(fs.existsSync(agentSqlitePath(agentId))).toBe(false);
-  expect(listORegisteredAgentDatabases({ env }).map((entry) => entry.agentId)).not.toContain(
+  expect(listAurotroneRegisteredAgentDatabases({ env }).map((entry) => entry.agentId)).not.toContain(
     agentId,
   );
 }
@@ -234,7 +234,7 @@ test("sessions.abort reports where a session Stop spends its time", async () => 
     { sessionId: "session-phases", updatedAt: 42 },
   );
   const activeRun = createActiveRun(sessionKey, { agentId, sessionId: "session-phases" });
-  const stages = channel("o.gateway.request.stages");
+  const stages = channel("aurotrone.gateway.request.stages");
   const published: Array<{ operation: string; phaseDurationsMs: Record<string, number> }> = [];
   const listener = (message: unknown) => {
     published.push(message as (typeof published)[number]);

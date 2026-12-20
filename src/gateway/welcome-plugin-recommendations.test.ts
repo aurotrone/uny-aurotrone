@@ -17,7 +17,7 @@ const client: GatewayClient = {
   connect: {
     minProtocol: 1,
     maxProtocol: 1,
-    client: { id: "o-macos", mode: "ui", version: "test", platform: "macOS" },
+    client: { id: "aurotrone-macos", mode: "ui", version: "test", platform: "macOS" },
   },
   internal: { isLocalClient: true, authenticatedOperator: true },
 };
@@ -263,7 +263,7 @@ it("refuses unsupported surfaces, remote setup, network ingress and alternate re
         ...client,
         connect: {
           ...client.connect,
-          client: { ...client.connect.client, id: "o-control-ui" as const },
+          client: { ...client.connect.client, id: "aurotrone-control-ui" as const },
         },
       },
     },

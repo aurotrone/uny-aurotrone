@@ -15,10 +15,10 @@ import {
   resolveRuntimeWorkerUrl,
 } from "../../infra/runtime-worker-url.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { resolveOStateDirForDatabasePath } from "../../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateDirForDatabasePath } from "../../state/aurotrone-state-db.paths.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
 import { cronOwnerHardeningEntrypoints } from "../owner-hardening-runtime.test-support.js";
 import { CronService } from "../service.js";
@@ -127,7 +127,7 @@ function spawnRunner(params: {
   mode: "crash-activation" | "manual-postcommit-crash";
   outputPath: string;
 }): ChildProcess {
-  const stateDir = resolveOStateDirForDatabasePath(openOStateDatabase().path);
+  const stateDir = resolveAurotroneStateDirForDatabasePath(openAurotroneStateDatabase().path);
   const child = spawn(
     process.execPath,
     [
@@ -170,7 +170,7 @@ function makeParentService(storePath: string, runCommandJob = vi.fn()) {
 }
 
 function receipts(storePath: string, jobId: string) {
-  return openOStateDatabase()
+  return openAurotroneStateDatabase()
     .db.prepare(
       `SELECT receipt_id AS receiptId, status, agent_id AS agentId,
               started_at_ms AS startedAtMs
@@ -194,7 +194,7 @@ describe("cron durable run ownership", () => {
     const job = makeCommandJob("atomic-activation-crash", now + 60_000);
     await saveCronStore(storePath, { version: 1, jobs: [job] });
     const outputPath = path.join(scriptRoot, `activation-output-${now}`);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     const child = spawnRunner({
       storePath,
       jobId: job.id,
@@ -352,7 +352,7 @@ describe("cron durable run ownership", () => {
     });
     expect(receipts(storePath, job.id)[0]).toMatchObject({ status: "error" });
     const recovered = findCronRunRecoveryInDatabase({
-      database: openOStateDatabase().db,
+      database: openAurotroneStateDatabase().db,
       jobId: job.id,
       startedAt: persisted!.state.lastRunAtMs!,
       storeKey: cronStoreKey(storePath),

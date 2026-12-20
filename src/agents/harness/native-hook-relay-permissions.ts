@@ -563,7 +563,7 @@ async function requestNativeHookRelayPermissionApproval(
         { timeoutMs: timeoutMs + 10_000 },
         {
           ...approvalRequest,
-          pluginId: `o-native-hook-relay-${request.provider}`,
+          pluginId: `aurotrone-native-hook-relay-${request.provider}`,
           agentId: request.agentId,
           sessionKey: request.sessionKey,
           twoPhase: true,

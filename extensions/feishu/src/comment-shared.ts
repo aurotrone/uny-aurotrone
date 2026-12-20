@@ -1,11 +1,11 @@
-import { isTransientNetworkError, retryAsync } from "o/plugin-sdk/retry-runtime";
+import { isTransientNetworkError, retryAsync } from "aurotrone/plugin-sdk/retry-runtime";
 import {
   isRecord,
   normalizeOptionalString as normalizeString,
   normalizeStringEntries,
   normalizeTrimmedStringList,
   readStringValue as readString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { normalizeCommentFileType, type CommentFileType } from "./comment-target.js";
 import { captureFeishuSendAuthority } from "./send-context.js";
 

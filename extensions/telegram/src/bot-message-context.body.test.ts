@@ -2,16 +2,16 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import type { Bot } from "grammy";
 import type { Message, Update } from "grammy/types";
-import type { OConfig, TelegramGroupConfig } from "o/plugin-sdk/config-contracts";
-import * as conversationRuntime from "o/plugin-sdk/conversation-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { clearInternalHooks, registerInternalHook } from "o/plugin-sdk/hook-runtime";
+import type { AurotroneConfig, TelegramGroupConfig } from "aurotrone/plugin-sdk/config-contracts";
+import * as conversationRuntime from "aurotrone/plugin-sdk/conversation-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { clearInternalHooks, registerInternalHook } from "aurotrone/plugin-sdk/hook-runtime";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { upsertSessionEntry } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { upsertSessionEntry } from "aurotrone/plugin-sdk/session-store-runtime";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { makeDirectTelegramConfig } from "./bot.config.test-support.js";
 import {
@@ -47,7 +47,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function config(group: TelegramGroupConfig = { requireMention: true }): OConfig {
+function config(group: TelegramGroupConfig = { requireMention: true }): AurotroneConfig {
   const cfg = makeDirectTelegramConfig(storePath, {
     groupPolicy: "open",
     autoTopicLabel: false,
@@ -152,7 +152,7 @@ it("admits shared contacts and preserves their fields in replies", async () => {
 });
 
 it.each([
-  { name: "@o_bot", pattern: "" },
+  { name: "@aurotrone_bot", pattern: "" },
   { name: "ContactProbe", pattern: "ContactProbe" },
   { name: "ContactProbe", pattern: "15550100001" },
   { name: "@Analyst", pattern: "" },
@@ -161,7 +161,7 @@ it.each([
   const bot = await inputBot(cfg);
   await receive(bot, mediaMessage({ contact: { first_name: name, phone_number: "+15550100001" } }));
   expect(harness.replySpy).not.toHaveBeenCalled();
-  await receive(bot, textMessage("@o_bot hello"));
+  await receive(bot, textMessage("@aurotrone_bot hello"));
   expect(harness.replySpy).toHaveBeenCalled();
 });
 
@@ -276,7 +276,7 @@ it("routes an ordinary reply thread to the configured main session without a top
   expect(agentInput()?.MessageThreadId).toBeUndefined();
 });
 
-it.each(["@o_bot answer", "/stop"])(
+it.each(["@aurotrone_bot answer", "/stop"])(
   "classifies $text and suppresses room-event feedback",
   async (text) => {
     const cfg = config({ requireMention: false });
@@ -399,7 +399,7 @@ it.each([
 it("renders nested rich-only messages in order and retains sender attribution", async () => {
   const rich = {
     blocks: [
-      { type: "paragraph", text: ["@o_bot ", { type: "bold", text: "review" }] },
+      { type: "paragraph", text: ["@aurotrone_bot ", { type: "bold", text: "review" }] },
       {
         type: "details",
         summary: "Run summary",
@@ -422,8 +422,8 @@ it("renders nested rich-only messages in order and retains sender attribution", 
   await receive(await inputBot(), mediaMessage({ rich_message: rich }));
   expect(agentInput()).toMatchObject({
     BodyForAgent:
-      "@o_bot review\nRun summary\n1.\nCI clean\na^2+b^2=c^2\nChart\nO\nTotal Q1\n42",
-    Body: expect.stringContaining("Alice (42001): @o_bot review"),
+      "@aurotrone_bot review\nRun summary\n1.\nCI clean\na^2+b^2=c^2\nChart\nAurotrone\nTotal Q1\n42",
+    Body: expect.stringContaining("Alice (42001): @aurotrone_bot review"),
   });
 });
 
@@ -470,13 +470,13 @@ it("drops a leading foreign command but keeps an own command before a later fore
   await receive(bot, textMessage("/status@other_bot"));
   expect(harness.replySpy).not.toHaveBeenCalled();
   await receive(bot, {
-    ...textMessage("/inspect@o_bot /weather@other_bot"),
+    ...textMessage("/inspect@aurotrone_bot /weather@other_bot"),
     entities: [
       { type: "bot_command", offset: 0, length: 21 },
       { type: "bot_command", offset: 22, length: 18 },
     ],
   });
-  expect(agentInput()?.BodyForAgent).toBe("/inspect@o_bot /weather@other_bot");
+  expect(agentInput()?.BodyForAgent).toBe("/inspect@aurotrone_bot /weather@other_bot");
 });
 
 it("preserves all lines of a text command", async () => {

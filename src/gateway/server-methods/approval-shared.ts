@@ -6,7 +6,7 @@ import type {
 } from "../../../packages/gateway-protocol/src/index.js";
 import { assertAdmittedRunOperatorAuthority } from "../../agents/admitted-run-context.js";
 import { getGatewayToolCallerIdentity } from "../../agents/tools/gateway-caller-context.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { hasApprovalTurnSourceRoute } from "../../infra/approval-turn-source.js";
 import { isPluginApprovalRequest, type ChannelApprovalKind } from "../../infra/approval-types.js";
 import type {
@@ -203,7 +203,7 @@ export function broadcastApprovalResolvedEvent<TPayload>(params: {
 }): void {
   const eventName =
     params.approvalKind === "system-agent"
-      ? "o.approval.resolved"
+      ? "aurotrone.approval.resolved"
       : `${params.approvalKind}.approval.resolved`;
   const recipientConnIds = resolveApprovalRequestRecipientConnIds(params);
   if (recipientConnIds) {
@@ -264,8 +264,8 @@ async function handleApprovalWaitDecision<TPayload>(params: {
   authority?: ApprovalRequestAuthority;
   inputId: unknown;
   client?: GatewayClient | null;
-  cfg?: OConfig;
-  getCfg?: () => OConfig;
+  cfg?: AurotroneConfig;
+  getCfg?: () => AurotroneConfig;
   respond: RespondFn;
   resolveTerminalReason?: (
     snapshot: ExecApprovalRecord<TPayload>,

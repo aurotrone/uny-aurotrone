@@ -1,21 +1,21 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   getSessionBindingService,
   resolveRuntimeConversationBindingRouteAsync,
-} from "o/plugin-sdk/conversation-binding-runtime";
-import { testing as sessionBindingTesting } from "o/plugin-sdk/conversation-runtime";
+} from "aurotrone/plugin-sdk/conversation-binding-runtime";
+import { testing as sessionBindingTesting } from "aurotrone/plugin-sdk/conversation-runtime";
 import {
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { discordPlugin } from "../channel.js";
 import { inspectDiscordConversationRouteOwner } from "../conversation-route-owner.test-support.js";
 import { createNoopThreadBindingManager } from "./thread-bindings.js";
 
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   session: { threadBindings: { enabled: false } },
   channels: { discord: { accounts: { work: {} } } },
 };

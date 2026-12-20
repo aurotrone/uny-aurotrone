@@ -1,7 +1,7 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { uniqueStrings } from "@aurotrone/normalization-core/string-normalization";
 import { Type, type TSchema } from "typebox";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage, formatErrorStackWithMessage } from "../../infra/errors.js";
 import {
   getPreparedMessageToolCatalog,
@@ -35,12 +35,12 @@ export type ChannelMessageActionDiscoveryInput = Omit<
   ChannelMessageActionDiscoveryContext,
   "cfg"
 > & {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   channel?: string | null;
 };
 
 type ChannelMessageActionDiscoveryParams = ChannelMessageActionDiscoveryInput & {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   preparedMessageToolCatalog?: PreparedMessageToolCatalog;
 };
 
@@ -134,7 +134,7 @@ function normalizeMessageToolMediaSourceParams(
 export function resolveCurrentChannelMessageToolDiscoveryAdapter(
   channel?: string | null,
   preparedMessageToolCatalog?: PreparedMessageToolCatalog,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
 ): {
   pluginId: string;
   actions: ChannelMessageToolDiscoveryAdapter;
@@ -212,7 +212,7 @@ export async function runMessageActionDiscoveryAsync<T>(
   const descriptions = new Map<
     ChannelMessageToolDiscoveryAdapter,
     {
-      cfg: OConfig;
+      cfg: AurotroneConfig;
       contextKey: string;
       described: ChannelMessageToolDiscovery | null | undefined;
     }[]

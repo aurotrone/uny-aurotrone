@@ -30,12 +30,12 @@ import {
   resolveAllAgentSessionStoreCandidateTargetsSync,
   resolveConfiguredAgentDatabaseTargets,
 } from "../config/sessions/targets.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readAgentDatabaseAdmissionRefusal } from "../state/agent-database-admission.js";
 import { createRetainedAgentDatabaseMatcher } from "../state/agent-deletion-discovery.js";
-import { withOAgentDatabaseReadOnly } from "../state/o-agent-db-readonly.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.js";
-import { tableExists, tableHasColumn } from "../state/o-state-db-schema-helpers.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../state/aurotrone-agent-db-readonly.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.js";
+import { tableExists, tableHasColumn } from "../state/aurotrone-state-db-schema-helpers.js";
 import { getDatabaseEngineInput } from "./database-engine/context.js";
 import { executeSqliteQuerySync } from "./kysely-sync.js";
 import type { EngineConnection } from "./sql-connection.js";
@@ -364,7 +364,7 @@ export function readSessionImportValidationSnapshot(
     return readOnlySqliteValidationSnapshot(target, env);
   }
   try {
-    const result = withOAgentDatabaseReadOnly(
+    const result = withAurotroneAgentDatabaseReadOnly(
       ({ db }) => readSessionValidationRows(db),
       resolveTargetSqliteOptions(target, env),
     );
@@ -585,13 +585,13 @@ export function resolveTargetSqlitePath(
   target: SessionStoreTarget,
   env?: NodeJS.ProcessEnv,
 ): string {
-  return resolveOAgentSqlitePath(resolveTargetSqliteOptions(target, env));
+  return resolveAurotroneAgentSqlitePath(resolveTargetSqliteOptions(target, env));
 }
 
 export function projectExistingAgentDatabaseTargets(
   targets: readonly SessionStoreTarget[],
   env: NodeJS.ProcessEnv,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): ExistingAgentDatabaseTarget[] {
   const seenPaths = new Set<string>();
   const isRetained = createRetainedAgentDatabaseMatcher(env, () =>
@@ -618,7 +618,7 @@ export function projectExistingAgentDatabaseTargets(
 }
 
 export function listExistingAgentDatabaseTargets(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
 ): ExistingAgentDatabaseTarget[] {
   return projectExistingAgentDatabaseTargets(

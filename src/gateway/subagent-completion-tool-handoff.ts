@@ -17,7 +17,7 @@ type SubagentCompletionToolHandoffEntry = SubagentCompletionToolHandoffRegistrat
 };
 
 const handoffs = resolveGlobalMap<string, SubagentCompletionToolHandoffEntry>(
-  Symbol.for("o.subagentCompletionToolHandoffs"),
+  Symbol.for("aurotrone.subagentCompletionToolHandoffs"),
   "close-and-restart",
 );
 

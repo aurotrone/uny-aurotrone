@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { expect, it, vi } from "vitest";
 import { setupCronRegressionFixtures } from "../../../test/helpers/cron/service-regression-fixtures.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { cronScriptFailureMetadata } from "../script-failure.js";
 import { loadCronStore, saveCronStore } from "../store.js";
 import { cronStoreKey } from "../store/key.js";
@@ -188,7 +188,7 @@ it("rolls back the cooldown without delivery when persistence fails", async () =
     dueAt,
   );
   await persist();
-  const database = openOStateDatabase().db;
+  const database = openAurotroneStateDatabase().db;
   database.exec(`
     CREATE TRIGGER reject_failure_alert_terminal_write
     BEFORE UPDATE ON cron_jobs

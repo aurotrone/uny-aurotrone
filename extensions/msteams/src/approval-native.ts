@@ -1,25 +1,25 @@
-import { createApproverRestrictedNativeApprovalCapabilityAsync } from "o/plugin-sdk/approval-delivery-runtime";
-import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "o/plugin-sdk/approval-handler-adapter-runtime";
-import type { ChannelApprovalKind } from "o/plugin-sdk/approval-handler-runtime";
+import { createApproverRestrictedNativeApprovalCapabilityAsync } from "aurotrone/plugin-sdk/approval-delivery-runtime";
+import { createLazyChannelApprovalNativeRuntimeAdapterAsync } from "aurotrone/plugin-sdk/approval-handler-adapter-runtime";
+import type { ChannelApprovalKind } from "aurotrone/plugin-sdk/approval-handler-runtime";
 import {
   createChannelApproverDmTargetResolverAsync,
   createChannelNativeOriginTargetResolverAsync,
   createNativeApprovalChannelRouteGatesAsync,
   createNativeApprovalMessagingTargetResolvers,
   shouldSuppressLocalNativeExecApprovalPrompt,
-} from "o/plugin-sdk/approval-native-runtime";
+} from "aurotrone/plugin-sdk/approval-native-runtime";
 import type {
   ExecApprovalRequest,
   PluginApprovalRequest,
   SystemAgentApprovalRequest,
-} from "o/plugin-sdk/approval-runtime";
+} from "aurotrone/plugin-sdk/approval-runtime";
 import type {
   ChannelApprovalCapability,
   ChannelOutboundPayloadHint,
-} from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveDefaultMSTeamsAccountId, resolveMSTeamsAccount } from "./accounts.js";
 import {
   getMSTeamsApprovalApprovers,
@@ -35,7 +35,7 @@ type MSTeamsApprovalRequest =
   | SystemAgentApprovalRequest;
 
 function isMSTeamsApprovalTransportEnabled(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): boolean {
   const account = resolveMSTeamsAccount(params);
@@ -72,7 +72,7 @@ const msTeamsApprovalRouteGates = createNativeApprovalChannelRouteGatesAsync({
 });
 
 export function isMSTeamsNativeApprovalClientEnabled(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
 }): boolean {
   return (
@@ -84,7 +84,7 @@ export function isMSTeamsNativeApprovalClientEnabled(params: {
 }
 
 export async function shouldHandleMSTeamsNativeApprovalRequest(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   approvalKind?: ChannelApprovalKind;
   request: MSTeamsApprovalRequest;
@@ -97,7 +97,7 @@ export async function shouldHandleMSTeamsNativeApprovalRequest(params: {
 }
 
 export function shouldSuppressLocalMSTeamsExecApprovalPrompt(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   payload: ReplyPayload;
   hint?: ChannelOutboundPayloadHint;

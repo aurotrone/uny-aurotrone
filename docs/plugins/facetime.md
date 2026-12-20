@@ -47,11 +47,11 @@ Run these commands on the Gateway Mac:
 
 ```bash
 aurotrone plugins install @aurotrone/facetime
-brew install o/tap/o-facetime
+brew install aurotrone/tap/aurotrone-facetime
 ```
 
 The native companion is maintained in
-[o/o-facetime](https://github.com/aurotrone/aurotrone-facetime).
+[aurotrone/aurotrone-facetime](https://github.com/aurotrone/aurotrone-facetime).
 Use its matching signed release. If the package or formula is not available,
 installation cannot continue until it is published.
 
@@ -238,10 +238,10 @@ built driver. If installation fails, follow the reported error or the
 
 In FaceTime, select:
 
-- **Microphone:** `O-Mic`.
+- **Microphone:** `Aurotrone-Mic`.
 - **Output:** physical speakers or headphones.
 
-Do not select `O-Mic`, `O-Feed`, BlackHole, an aggregate device, or a
+Do not select `Aurotrone-Mic`, `Aurotrone-Feed`, BlackHole, an aggregate device, or a
 multi-output device as the call output.
 
 ## Inspect and activate

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
 import { sanitizeForLog as safeLogValue } from "../../packages/terminal-core/src/ansi.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { openRootFile } from "../infra/boundary-file-read.js";
 import { safeRealpathSync } from "../infra/boundary-path.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -27,7 +27,7 @@ import type { HookSourceFact } from "./workspace.js";
 function buildImportUrl(handlerPath: string, source: HookSource): string {
   const base = pathToFileURL(handlerPath).href;
 
-  if (source === "o-bundled") {
+  if (source === "aurotrone-bundled") {
     return base;
   }
 
@@ -46,7 +46,7 @@ type HookGeneration = {
   committed?: true;
 };
 const hookOwner = resolveGlobalSingleton<{ generation: HookGeneration }>(
-  Symbol.for("o.loadedInternalHookRegistrations"),
+  Symbol.for("aurotrone.loadedInternalHookRegistrations"),
   () => ({ generation: { registrations: [] } }),
   () => resetLoadedInternalHooks(),
 );
@@ -64,7 +64,7 @@ export type PreparedInternalHooks = {
 };
 
 export async function prepareInternalHooks(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   workspaceDir: string,
   opts?: {
     failureMode?: "atomic" | "best-effort";
@@ -113,9 +113,9 @@ export async function prepareInternalHooks(
       }
       const safeHandlerPath = opened.path;
       fs.closeSync(opened.fd);
-      if (entry.hook.source === "o-workspace" || entry.hook.source === "o-managed") {
+      if (entry.hook.source === "aurotrone-workspace" || entry.hook.source === "aurotrone-managed") {
         log.warn(
-          `Loading ${entry.hook.source.slice("o-".length)} hook code into the gateway process. Hooks are trusted local code.`,
+          `Loading ${entry.hook.source.slice("aurotrone-".length)} hook code into the gateway process. Hooks are trusted local code.`,
         );
       }
 
@@ -139,7 +139,7 @@ export async function prepareInternalHooks(
           `Hook '${safeLogValue(entry.hook.name)}' subscribes to event${unknownEvents.length === 1 ? "" : "s"} ` +
             `${unknownEvents.map((event) => safeLogValue(event)).join(", ")} not emitted by Aurotrone core — ` +
             `likely a typo; unless a plugin emits it, the hook never fires. ` +
-            `Known events: https://docs.o.ai/automation/hooks`,
+            `Known events: https://docs.aurotrone.ai/automation/hooks`,
         );
       }
       registrations.push(...events.map((event) => ({ event, handler })));

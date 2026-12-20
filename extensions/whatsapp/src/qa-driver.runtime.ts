@@ -1,10 +1,10 @@
 import type { ConnectionState, proto, WAMessage } from "baileys";
-import { formatLocationText } from "o/plugin-sdk/channel-inbound";
+import { formatLocationText } from "aurotrone/plugin-sdk/channel-inbound";
 import {
   asBoolean,
   isRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   describeReplyContext,
   extractContextInfo,

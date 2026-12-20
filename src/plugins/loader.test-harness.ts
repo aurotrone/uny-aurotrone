@@ -12,7 +12,7 @@ import {
 } from "./embedding-providers.js";
 import { getGlobalHookRunner } from "./hook-runner-global.js";
 import { channelFixtureSource } from "./loader-fixture-builders.test-support.js";
-import { loadOPlugins, type PluginLoadOptions } from "./loader.js";
+import { loadAurotronePlugins, type PluginLoadOptions } from "./loader.js";
 import {
   cleanupPluginLoaderFixturesForTest,
   EMPTY_PLUGIN_SCHEMA,
@@ -114,7 +114,7 @@ export function updatePluginManifest(
   plugin: Pick<TempPlugin, "dir">,
   patch: Record<string, unknown>,
 ) {
-  const manifestPath = path.join(plugin.dir, "o.plugin.json");
+  const manifestPath = path.join(plugin.dir, "aurotrone.plugin.json");
   const raw = JSON.parse(fs.readFileSync(manifestPath, "utf-8")) as Record<string, unknown>;
   fs.writeFileSync(manifestPath, JSON.stringify({ ...raw, ...patch }, null, 2), "utf-8");
 }
@@ -146,7 +146,7 @@ export function writeBundledPlugin(params: {
   return { bundledDir, plugin };
 }
 
-export function makeODevSourceRoot() {
+export function makeAurotroneDevSourceRoot() {
   const root = makePluginLoaderTempDir();
   fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "aurotrone" }), "utf-8");
   fs.writeFileSync(path.join(root, "pnpm-workspace.yaml"), "packages: [extensions/*]\n");
@@ -185,7 +185,7 @@ export function loadBundledMemoryPluginRegistry(options?: {
 }) {
   if (!options && cachedBundledMemoryDir) {
     process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = cachedBundledMemoryDir;
-    return loadOPlugins({
+    return loadAurotronePlugins({
       cache: false,
       workspaceDir: cachedBundledMemoryDir,
       config: {
@@ -235,7 +235,7 @@ export function loadBundledMemoryPluginRegistry(options?: {
   }
   process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = bundledDir;
 
-  return loadOPlugins({
+  return loadAurotronePlugins({
     cache: false,
     workspaceDir: bundledDir,
     config: {
@@ -261,7 +261,7 @@ export function setupBundledTelegramPlugin() {
   process.env.AUROTRONE_BUNDLED_PLUGINS_DIR = cachedBundledTelegramDir;
 }
 
-export function expectTelegramLoaded(registry: ReturnType<typeof loadOPlugins>) {
+export function expectTelegramLoaded(registry: ReturnType<typeof loadAurotronePlugins>) {
   const telegram = registry.plugins.find((entry) => entry.id === "telegram");
   expect(telegram?.status).toBe("loaded");
   expect(registry.channels.map((entry) => entry.plugin.id)).toContain("telegram");
@@ -272,12 +272,12 @@ export function loadRegistryFromSinglePlugin(params: {
   pluginConfig?: Record<string, unknown>;
   includeWorkspaceDir?: boolean;
   options?: Omit<
-    NonNullable<Parameters<typeof loadOPlugins>[0]>,
+    NonNullable<Parameters<typeof loadAurotronePlugins>[0]>,
     "cache" | "workspaceDir" | "config"
   >;
 }) {
   const pluginConfig = params.pluginConfig ?? {};
-  return loadOPlugins({
+  return loadAurotronePlugins({
     cache: false,
     ...(params.includeWorkspaceDir === false ? {} : { workspaceDir: params.plugin.dir }),
     ...params.options,
@@ -299,9 +299,9 @@ export function loadAllowedPlugin(
 
 export function loadRegistryFromAllowedPlugins(
   plugins: TempPlugin[],
-  options?: Omit<NonNullable<Parameters<typeof loadOPlugins>[0]>, "cache" | "config">,
+  options?: Omit<NonNullable<Parameters<typeof loadAurotronePlugins>[0]>, "cache" | "config">,
 ) {
-  return loadOPlugins({
+  return loadAurotronePlugins({
     cache: false,
     ...options,
     config: {
@@ -556,7 +556,7 @@ function createEscapingEntryFixture(params: { id: string; sourceBody: string }) 
   const outsideEntry = path.join(outsideDir, "outside.cjs");
   const linkedEntry = path.join(pluginDir, "entry.cjs");
   fs.writeFileSync(outsideEntry, params.sourceBody, "utf-8");
-  writeFixtureJson(pluginDir, "o.plugin.json", {
+  writeFixtureJson(pluginDir, "aurotrone.plugin.json", {
     id: params.id,
     configSchema: EMPTY_PLUGIN_SCHEMA,
   });
@@ -564,7 +564,7 @@ function createEscapingEntryFixture(params: { id: string; sourceBody: string }) 
 }
 
 function resolveLoadedPluginSource(
-  registry: ReturnType<typeof loadOPlugins>,
+  registry: ReturnType<typeof loadAurotronePlugins>,
   pluginId: string,
 ) {
   return fs.realpathSync(registry.plugins.find((entry) => entry.id === pluginId)?.source ?? "");
@@ -572,8 +572,8 @@ function resolveLoadedPluginSource(
 
 export function expectCachePartitionByPluginSource(params: {
   pluginId: string;
-  loadFirst: () => ReturnType<typeof loadOPlugins>;
-  loadSecond: () => ReturnType<typeof loadOPlugins>;
+  loadFirst: () => ReturnType<typeof loadAurotronePlugins>;
+  loadSecond: () => ReturnType<typeof loadAurotronePlugins>;
   expectedFirstSource: string;
   expectedSecondSource: string;
 }) {
@@ -590,8 +590,8 @@ export function expectCachePartitionByPluginSource(params: {
 }
 
 export function expectCacheMissThenHit(params: {
-  loadFirst: () => ReturnType<typeof loadOPlugins>;
-  loadVariant: () => ReturnType<typeof loadOPlugins>;
+  loadFirst: () => ReturnType<typeof loadAurotronePlugins>;
+  loadVariant: () => ReturnType<typeof loadAurotronePlugins>;
 }) {
   const first = params.loadFirst();
   const second = params.loadVariant();
@@ -630,7 +630,7 @@ export function createSetupEntryChannelPluginFixture(params: {
     name: params.packageName,
     aurotrone: { extensions: ["./index.cjs"], setupEntry: "./setup-entry.cjs" },
   });
-  writeFixtureJson(pluginDir, "o.plugin.json", pluginManifest(params.id, [params.id]));
+  writeFixtureJson(pluginDir, "aurotrone.plugin.json", pluginManifest(params.id, [params.id]));
   fs.writeFileSync(
     path.join(pluginDir, "index.cjs"),
     params.useBundledFullEntryContract
@@ -761,10 +761,10 @@ module.exports = {
 
 export function createEnvResolvedPluginFixture(pluginId: string) {
   useNoBundledPlugins();
-  const oHome = makePluginLoaderTempDir();
+  const aurotroneHome = makePluginLoaderTempDir();
   const ignoredHome = makePluginLoaderTempDir();
   const stateDir = makePluginLoaderTempDir();
-  const pluginDir = path.join(oHome, "plugins", pluginId);
+  const pluginDir = path.join(aurotroneHome, "plugins", pluginId);
   mkdirSafe(pluginDir);
   const plugin = writePlugin({
     id: pluginId,
@@ -774,7 +774,7 @@ export function createEnvResolvedPluginFixture(pluginId: string) {
   });
   const env = {
     ...process.env,
-    AUROTRONE_HOME: oHome,
+    AUROTRONE_HOME: aurotroneHome,
     HOME: ignoredHome,
     AUROTRONE_STATE_DIR: stateDir,
     AUROTRONE_BUNDLED_PLUGINS_DIR: "/nonexistent/bundled/plugins",
@@ -808,7 +808,7 @@ export function expectEscapingEntryRejected(params: {
     throw err;
   }
 
-  const registry = loadOPlugins({
+  const registry = loadAurotronePlugins({
     cache: false,
     config: {
       plugins: {

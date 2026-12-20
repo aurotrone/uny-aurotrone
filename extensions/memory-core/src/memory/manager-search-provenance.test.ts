@@ -1,9 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import type { MemoryEmbeddingProvider } from "o/plugin-sdk/memory-core-host-engine-embeddings";
-import { hashText } from "o/plugin-sdk/memory-core-host-engine-indexing";
-import * as memoryRuntime from "o/plugin-sdk/memory-core-host-runtime-core";
+import type { MemoryEmbeddingProvider } from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+import { hashText } from "aurotrone/plugin-sdk/memory-core-host-engine-indexing";
+import * as memoryRuntime from "aurotrone/plugin-sdk/memory-core-host-runtime-core";
 import { describe, expect, it, vi } from "vitest";
 import * as indexSource from "./manager-index-source.js";
 import {

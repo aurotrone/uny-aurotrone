@@ -5,10 +5,10 @@ import { DatabaseSync } from "node:sqlite";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { expect, it } from "vitest";
 import { trackSqliteStatementExecutions } from "../../test/helpers/sqlite-statement-execution-counter.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   assertCronJobsStoreUnchanged,
   CronJobsStoreChangedError,
@@ -45,14 +45,14 @@ function authority(app: string): NonNullable<Job["runtimeAuthority"]> {
 }
 
 function readDefinition(jobId: string): Record<string, unknown> {
-  const row = openOStateDatabase()
+  const row = openAurotroneStateDatabase()
     .db.prepare("SELECT job_json FROM cron_jobs WHERE job_id = ?")
     .get(jobId) as { job_json: string };
   return JSON.parse(row.job_json);
 }
 
 function writeDefinition(jobId: string, value: Record<string, unknown>) {
-  openOStateDatabase()
+  openAurotroneStateDatabase()
     .db.prepare("UPDATE cron_jobs SET job_json = ? WHERE job_id = ?")
     .run(JSON.stringify(value), jobId);
 }
@@ -62,7 +62,7 @@ async function savedAuthority(jobId: string, overrides: Partial<Job> = {}) {
   const store = makeAuthorityStore(jobId);
   Object.assign(store.jobs[0], overrides);
   await saveCronStore(storePath, store);
-  return { storePath, store, job: store.jobs[0], database: openOStateDatabase().db };
+  return { storePath, store, job: store.jobs[0], database: openAurotroneStateDatabase().db };
 }
 
 async function loadFingerprint(storePath: string) {
@@ -263,8 +263,8 @@ it("cascades authority deletion and permits a fresh recapture", async () => {
 it.each(["UTF-8", "UTF-16le", "UTF-16be"])(
   "fingerprints one raw definition snapshot independently of %s storage",
   async (encoding) => {
-    await withOTestState({ label: "cron-fingerprint" }, async (state) => {
-      const databasePath = resolveOStateSqlitePath(state.env);
+    await withAurotroneTestState({ label: "cron-fingerprint" }, async (state) => {
+      const databasePath = resolveAurotroneStateSqlitePath(state.env);
       await fs.mkdir(path.dirname(databasePath), { recursive: true });
       const initial = new DatabaseSync(databasePath);
       try {
@@ -279,7 +279,7 @@ it.each(["UTF-8", "UTF-16le", "UTF-16be"])(
         (id) => makeStore(id, true).jobs[0],
       );
       await saveCronStore(storePath, { version: 1, jobs });
-      const db = requireNativeSqliteDatabase(openOStateDatabase().db);
+      const db = requireNativeSqliteDatabase(openAurotroneStateDatabase().db);
       expect(db.prepare("PRAGMA encoding").get()).toEqual({ encoding });
       const storeKey = cronStoreKey(storePath);
       db.prepare(

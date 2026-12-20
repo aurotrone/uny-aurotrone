@@ -9,7 +9,7 @@ import {
   resolveChannelSetupFieldCliAttributeName,
   type ChannelSetupFieldMetadata,
 } from "../channels/plugins/setup-contract.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { resolveBundledPluginsDir } from "./bundled-dir.js";
 import { listBundledSourceOverlayDirs } from "./bundled-source-overlays.js";
@@ -38,7 +38,7 @@ import {
   DEFAULT_PLUGIN_ENTRY_CANDIDATES,
   getPackageManifestMetadata,
   normalizeManifestChannelCommandDefaults,
-  type OPackageManifest,
+  type AurotronePackageManifest,
   type PluginPackageChannel,
   type PluginPackageChannelCliOption,
 } from "./manifest.js";
@@ -55,7 +55,7 @@ import type { PluginDependencySpecMap } from "./status-dependencies.types.js";
 
 type InstalledPackageMetadata = {
   packageDescription?: string;
-  packageManifest?: OPackageManifest;
+  packageManifest?: AurotronePackageManifest;
   packageDependencies?: PluginDependencySpecMap;
   packageOptionalDependencies?: PluginDependencySpecMap;
 };
@@ -504,7 +504,7 @@ export function selectInstalledPluginManifestRecords(
 }
 
 export function prepareInstalledPluginCandidateResolver(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
 }): (plugin: InstalledPluginIndexRecord) => PluginCandidate {
@@ -552,7 +552,7 @@ export function loadPluginManifestRegistryForInstalledIndex(params: {
   registryPath?: string;
   index: InstalledPluginIndex;
   manifestRegistry?: PluginManifestRegistry;
-  config?: OConfig;
+  config?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   pluginIds?: readonly string[];

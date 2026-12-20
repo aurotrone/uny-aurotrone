@@ -74,7 +74,7 @@ function escape(target: EventTarget, init: KeyboardEventInit = {}, claimed = fal
 
 function dismissalSpy(composer: HTMLElement) {
   const dismiss = vi.fn();
-  composer.addEventListener("o-composer-dismiss-invocations", dismiss);
+  composer.addEventListener("aurotrone-composer-dismiss-invocations", dismiss);
   return dismiss;
 }
 
@@ -84,7 +84,7 @@ it("dismisses the tooltip first with the composer listener registered before or 
   const composer = composerWith('<div class="slash-menu"></div>');
   const { picker, trigger, surface, search: field } = pickerIn(composer);
   field.value = "Retained choice";
-  const tooltip = document.createElement("o-tooltip");
+  const tooltip = document.createElement("aurotrone-tooltip");
   tooltip.content = "Choice details";
   tooltip.anchor = field;
   field.removeAttribute("data-chat-model-search");
@@ -143,7 +143,7 @@ it("leaves Escape to an open native modal before dismissing retained invocations
   textarea.focus();
   const dismissInvocations = dismissalSpy(composer);
 
-  const modal = document.createElement("o-modal-dialog");
+  const modal = document.createElement("aurotrone-modal-dialog");
   modal.label = "Keyboard shortcuts";
   modal.innerHTML = "<button>Close</button>";
   document.body.append(modal);

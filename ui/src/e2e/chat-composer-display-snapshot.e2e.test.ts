@@ -133,7 +133,7 @@ suite.define(() => {
         await page.locator('aside.sidebar[data-snapshot-saved="true"]').waitFor();
         expect(
           await page
-            .locator("o-app-sidebar")
+            .locator("aurotrone-app-sidebar")
             .evaluate((element: AppSidebarElement) => element.snapshotCaptureStatus()),
         ).toBe("saved");
 

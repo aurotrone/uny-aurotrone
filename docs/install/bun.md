@@ -8,7 +8,7 @@ title: "Bun"
 ---
 
 <Warning>
-Node remains Aurotrone's primary, default, and recommended runtime. The latest stable Bun (currently 1.4.4) and pinned Aurotrone fork can run the CLI, Gateway, and managed node host as an explicit opt-in. Older stock Bun releases are rejected; upgrade before running O. [Aurotrone requires SQLite 3.51.3+, 3.50.7+ within 3.50.x, or 3.44.6+ within 3.44.x](/install/bun-compatibility); older Bun versions and builds with unsafe SQLite are rejected.
+Node remains Aurotrone's primary, default, and recommended runtime. The latest stable Bun (currently 1.4.4) and pinned Aurotrone fork can run the CLI, Gateway, and managed node host as an explicit opt-in. Older stock Bun releases are rejected; upgrade before running Aurotrone. [Aurotrone requires SQLite 3.51.3+, 3.50.7+ within 3.50.x, or 3.44.6+ within 3.44.x](/install/bun-compatibility); older Bun versions and builds with unsafe SQLite are rejected.
 </Warning>
 
 Desktop apps manage their own runtime: the native macOS app and fresh local
@@ -43,7 +43,7 @@ Aurotrone Bun fork and supports JIT and bytecode modes.
     bun run vitest run
     ```
 
-    Use Node by default for commands that launch O.
+    Use Node by default for commands that launch Aurotrone.
 
     When running from source under Bun, workers that reuse the current executable use Bun's native TypeScript support even if the executable has a custom filename. Workers that explicitly require Node keep their Node loader.
 
@@ -52,13 +52,13 @@ Aurotrone Bun fork and supports JIT and bytecode modes.
     To run onboarding under Bun and install the managed Gateway under Bun:
 
     ```sh
-    bun --no-install o.mjs onboard --install-daemon --daemon-runtime bun
+    bun --no-install aurotrone.mjs onboard --install-daemon --daemon-runtime bun
     ```
 
     For a managed node host, select Bun separately:
 
     ```sh
-    bun --no-install o.mjs node install --runtime bun
+    bun --no-install aurotrone.mjs node install --runtime bun
     ```
 
   </Step>
@@ -78,7 +78,7 @@ directly, as shown above.
 The recommended Bun-only installation on macOS and glibc Linux (arm64 or x64) is:
 
 ```sh
-curl -fsSL https://o.ai/install.sh | bash -s -- --runtime bun
+curl -fsSL https://aurotrone.ai/install.sh | bash -s -- --runtime bun
 ```
 
 Node remains the default when `--runtime` is omitted. The Bun path installs no
@@ -117,7 +117,7 @@ supported Node runtime; an alias to Bun does not satisfy that check.
 
 On macOS and Linux without Node, the trusted package lifecycle installs a launcher
 that uses that exact Bun executable. Updates preserve it. To repair an older or
-missing launcher, run `/absolute/path/to/bun <package-root>/o.mjs doctor --fix`.
+missing launcher, run `/absolute/path/to/bun <package-root>/aurotrone.mjs doctor --fix`.
 Paths with spaces, quotes, dollar signs, backticks, backslashes, and globs remain
 literal. Paths containing newlines or carriage returns require explicit Bun
 invocation instead of a generated launcher.
@@ -165,12 +165,12 @@ install to 2026.10.1 on macOS:
 
 ```sh
 node=/path/to/node-24/bin/node
-bun=/path/to/o-bun
-package=/path/to/lib/node_modules/o
+bun=/path/to/aurotrone-bun
+package=/path/to/lib/node_modules/aurotrone
 
-"$node" "$package/o.mjs" gateway install --runtime node --runtime-path "$node" --force --json
-"$node" "$package/o.mjs" update --yes
-"$bun" --no-install "$package/o.mjs" gateway install --runtime bun --runtime-path "$bun" --force --json
+"$node" "$package/aurotrone.mjs" gateway install --runtime node --runtime-path "$node" --force --json
+"$node" "$package/aurotrone.mjs" update --yes
+"$bun" --no-install "$package/aurotrone.mjs" gateway install --runtime bun --runtime-path "$bun" --force --json
 ```
 
 Wait for each Gateway restart to report ready before the next command. On macOS,
@@ -196,10 +196,10 @@ sequence used Node 24.19.0 and completed the update in 270.9 seconds:
 ```sh
 runtime=/path/to/node-24/bin/node
 bun=/path/to/bun
-package=/path/to/lib/node_modules/o
+package=/path/to/lib/node_modules/aurotrone
 export PATH="/path/to/node-24/bin:$PATH"
 
-"$runtime" "$package/o.mjs" gateway install --runtime node --runtime-path "$runtime" --force --json
+"$runtime" "$package/aurotrone.mjs" gateway install --runtime node --runtime-path "$runtime" --force --json
 ```
 
 Use your actual absolute paths and the same installation prefix, profile, and
@@ -207,7 +207,7 @@ state/configuration as your Gateway. Wait for the Node Gateway to be ready, then
 run the normal update:
 
 ```sh
-"$runtime" "$package/o.mjs" update --yes
+"$runtime" "$package/aurotrone.mjs" update --yes
 ```
 
 To target a specific version, add `--tag <version>`. For a source checkout,
@@ -217,13 +217,13 @@ then add `--tag` with the path to that tarball to the Node command above.
 Only after the update succeeds, restore Bun:
 
 ```sh
-"$bun" "$package/o.mjs" gateway install --runtime bun --runtime-path "$bun" --force --json
+"$bun" "$package/aurotrone.mjs" gateway install --runtime bun --runtime-path "$bun" --force --json
 ```
 
 Wait for the Bun Gateway to be ready, then verify its status:
 
 ```sh
-"$bun" "$package/o.mjs" gateway status --json
+"$bun" "$package/aurotrone.mjs" gateway status --json
 ```
 
 ### Rollback finalization on 2026.9.7

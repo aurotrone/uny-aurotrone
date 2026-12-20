@@ -426,7 +426,7 @@ from those existing snapshot boundaries. Legacy artifacts retain their old
 `cls`/`mediaCls` cumulative sums; derive a window score from their raw `shifts`
 rather than relabeling those values.
 
-Use `--dimensions canonical` to include the persisted `__o.media` image
+Use `--dimensions canonical` to include the persisted `__aurotrone.media` image
 width/height and inline slot mapping. The default `--dimensions missing` preserves
 the original metadata-free cohort. Compare the same cohort on base and head;
 known-dimension reservation cannot prove zero shift for absent dimensions.
@@ -447,7 +447,7 @@ intersection admission frames, then waits for all admitted media HTTP requests
 and visible loading images/favicons across two settled frame checks; unadmitted
 off-screen placeholders do not block. The runner then scrolls the
 transcript and online roster, remounts the first/last rows, and removes the native
-`o-app` host to exercise production disconnection while preserving the
+`aurotrone-app` host to exercise production disconnection while preserving the
 document for lifetime measurement. Settings parks chat and cannot prove disposal.
 A document nonce assertion rejects any reload as invalid disposal evidence.
 Per-sample JSON records browser request events by full URL (including revision, ticket,
@@ -817,7 +817,7 @@ readiness observation, not an Element Timing paint. It remains absent if not
 observed before collection stops. Cold `firstNonemptyTranscriptMs` is unchanged.
 
 Every run also records browser paint entries (`presentation.firstPaintMs` and
-`firstContentfulPaintMs`), the first visible `#o-boot-shell` frame and its
+`firstContentfulPaintMs`), the first visible `#aurotrone-boot-shell` frame and its
 geometry, and the first live shell's geometry. Layout-shift entries retain their
 source rectangles and `hadRecentInput` flag. `presentation.cls` uses the largest
 five-second session window with less than one second between non-input shifts;

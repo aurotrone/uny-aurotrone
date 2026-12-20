@@ -2,7 +2,7 @@ import Foundation
 
 /// Retains one trailing invalidation while a sidebar load is in flight.
 @MainActor
-public final class OChatSessionRefreshCoordinator {
+public final class AurotroneChatSessionRefreshCoordinator {
     private(set) var task: Task<Void, Never>?
     private var pending: (@MainActor () -> Void)?
     private var waiting = false

@@ -3,11 +3,11 @@ import {
   createAssistantMessageEventStream,
   streamSimple,
   type Model,
-} from "o/plugin-sdk/llm";
+} from "aurotrone/plugin-sdk/llm";
 import { describe, expect, it, vi } from "vitest";
 import { OPENAI_API_BASE_URL, OPENAI_CODEX_RESPONSES_BASE_URL } from "./base-url.js";
 import { buildOpenAIProvider } from "./openai-provider.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import { wrapOpenAIResponsesStream } from "./responses-stream.runtime.js";
 import { createOpenAIResponsesTestModel } from "./test-support/responses-model.test-support.js";
 

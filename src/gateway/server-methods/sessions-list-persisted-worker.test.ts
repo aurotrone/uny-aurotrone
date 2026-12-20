@@ -6,14 +6,14 @@ import type { SubagentRunRecord } from "../../agents/subagents/registry/subagent
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   lookupPluginStateInWorker,
   registerPluginStateInWorker,
 } from "../../plugin-state/plugin-state-worker-client.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { getSessionRowProjection } from "../session-row-projection-access.js";
 import { sessionReader } from "./sessions-keyed-read.test-support.js";
 import {
@@ -50,7 +50,7 @@ const childLinks = {
 };
 const controllerRow = { key: controller, ...childLinks };
 const withRunState = (consume: () => Promise<void>) =>
-  withOTestState(
+  withAurotroneTestState(
     { scenario: "minimal", env: { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" } },
     consume,
   );
@@ -75,7 +75,7 @@ it.each(["replaced", "made private"])(
         scopes: ["operator.read"],
         sessions: { others: "view" as const },
       };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         ...mainConfig(),
         gateway: { roles: { default: "reader", definitions: { reader } } },
       };

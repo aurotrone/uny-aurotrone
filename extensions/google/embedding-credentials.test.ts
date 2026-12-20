@@ -1,6 +1,6 @@
 import type { IncomingHttpHeaders } from "node:http";
-import { withEnvAsync, withServer } from "o/plugin-sdk/test-env";
-import { withOTestState } from "o/plugin-sdk/test-state";
+import { withEnvAsync, withServer } from "aurotrone/plugin-sdk/test-env";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, expect, it, vi } from "vitest";
 import { createModelProviderConfig } from "../test-support/model-provider-config.test-support.js";
 import { createGeminiEmbeddingProvider } from "./embedding-provider.js";
@@ -75,7 +75,7 @@ it("keeps an empty remote override from inheriting Google's billing header", asy
 it.each(["stored profile", "environment", "provider config"] as const)(
   "rejects plan-only embedding auth before egress, then recovers with a key from %s",
   async (source) => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         layout: "state-only",
         env: { GEMINI_API_KEY: undefined, GOOGLE_API_KEY: undefined },

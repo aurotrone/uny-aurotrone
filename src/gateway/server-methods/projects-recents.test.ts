@@ -8,18 +8,18 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { requireNodeSqlite } from "../../infra/node-sqlite.js";
 import { listProjectRegistry, registerProjectRegistry } from "../../projects/project-registry.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.js";
-import { closeOStateDatabaseByPathAsync } from "../../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import * as repositoryWorkspaces from "../../state/session-repository-workspaces.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { linkEmail, mergeProfiles } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   createSessionRowProjection,
   type SessionRowProjection,
@@ -87,10 +87,10 @@ test("folder recents skip agent-spawned helper sessions", async () => {
 });
 
 test("projects.list returns only the caller's deterministic resolved recents", async () => {
-  const state = await createOTestState({ layout: "state-only", prefix: "projects-rpc-" });
+  const state = await createAurotroneTestState({ layout: "state-only", prefix: "projects-rpc-" });
   const memoryLocation = {
     agentId: "main",
-    path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env: state.env }),
+    path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
   };
   let releaseCatalog: (() => void) | undefined;
   let projection: SessionRowProjection | undefined;
@@ -255,12 +255,12 @@ test("projects.list returns only the caller's deterministic resolved recents", a
     }
     const anonymous = await invokeProjectMethod("projects.list", {}, cfg, ["operator.read"]);
     expect(anonymous?.payload).not.toHaveProperty("recents");
-    const databasePath = openOStateDatabase().path;
+    const databasePath = openAurotroneStateDatabase().path;
     projection.dispose();
     projection = undefined;
     releaseCatalog();
     releaseCatalog = undefined;
-    await closeOStateDatabaseByPathAsync(databasePath);
+    await closeAurotroneStateDatabaseByPathAsync(databasePath);
     const external = new (requireNodeSqlite().DatabaseSync)(databasePath);
     try {
       external
@@ -280,7 +280,7 @@ test("projects.list returns only the caller's deterministic resolved recents", a
 });
 
 test("projects.list retries recents when the caller's profile is merged mid-read", async () => {
-  const state = await createOTestState({ layout: "state-only", prefix: "projects-rpc-" });
+  const state = await createAurotroneTestState({ layout: "state-only", prefix: "projects-rpc-" });
   let projection: SessionRowProjection | undefined;
   try {
     const caller = ensureProfileForEmail("caller@example.test");
@@ -330,13 +330,13 @@ test("projects.list retries recents when the caller's profile is merged mid-read
 });
 
 test("project recents preserve path ranking, folder names, locale ties, and the RPC pre-access limit", async () => {
-  const state = await createOTestState({ layout: "state-only", prefix: "projects-rpc-" });
+  const state = await createAurotroneTestState({ layout: "state-only", prefix: "projects-rpc-" });
   try {
     const repo = await initializeRepository(state.root);
     const registered = await registerProjectRegistry({ path: repo, name: "Registered" });
     const otherWorkspace = path.join(state.root, "other");
     const localeWorkspaceDir = path.join(state.root, "locale");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         entries: {
           main: { workspace: repo },
@@ -352,7 +352,7 @@ test("project recents preserve path ranking, folder names, locale ties, and the 
     const tieIds = ["é", "e\u0301"] as const;
     expect(tieIds[0].localeCompare(tieIds[1])).toBe(0);
     for (const [index, id] of tieIds.entries()) {
-      openOStateDatabase()
+      openAurotroneStateDatabase()
         .db.prepare(
           `INSERT INTO projects
             (id, display_name, repo_root, source, created_at_ms, updated_at_ms)

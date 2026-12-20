@@ -15,7 +15,7 @@ public struct ToolDisplaySummary: Sendable, Equatable {
 }
 
 public enum ToolDisplayRegistry {
-    private static let resourceBundleName = "OKit_OKit"
+    private static let resourceBundleName = "AurotroneKit_AurotroneKit"
     static let resourceBundle = locateResourceBundle()
 
     private struct ToolDisplayActionSpec: Decodable {
@@ -66,7 +66,7 @@ public enum ToolDisplayRegistry {
 
     private static func localName(_ name: String?) -> String? {
         name.map { raw in
-            for prefix in ["mcp__o__", "mcp_o_"] where raw.hasPrefix(prefix) {
+            for prefix in ["mcp__aurotrone__", "mcp_aurotrone_"] where raw.hasPrefix(prefix) {
                 return String(raw.dropFirst(prefix.count))
             }
             return raw

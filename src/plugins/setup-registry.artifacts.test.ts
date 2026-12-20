@@ -76,7 +76,7 @@ describe("installed setup artifacts", () => {
   ] as const)(
     "reloads %s artifacts (declared=%s, extension=%s, dist conflict=%s)",
     (artifactDir, declared, extension, competingDist) => {
-      const rootDir = temp.make("o-setup-lifecycle-");
+      const rootDir = temp.make("aurotrone-setup-lifecycle-");
       const artifactRoot = path.join(rootDir, artifactDir);
       const setupSource = path.join(artifactRoot, `setup-api.${extension}`);
       const dependencyPath = path.join(artifactRoot, "setup-dependency.cjs");

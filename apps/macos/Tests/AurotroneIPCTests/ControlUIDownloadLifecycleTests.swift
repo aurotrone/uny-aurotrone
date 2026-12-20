@@ -1,7 +1,7 @@
 import AppKit
 import CryptoKit
 import Foundation
-import OKit
+import AurotroneKit
 import Security
 import Testing
 import WebKit
@@ -141,7 +141,7 @@ struct ControlUIDownloadLifecycleTests {
         try await surface.waitUntilReady()
         let proof = ProcessInfo.processInfo.environment["AUROTRONE_DOWNLOAD_AUTHORITY_PROOF"] == "1"
         let directory = proof
-            ? URL(fileURLWithPath: "/tmp/o-download-proof/saved", isDirectory: true)
+            ? URL(fileURLWithPath: "/tmp/aurotrone-download-proof/saved", isDirectory: true)
             : FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let filename = replacing ? "revoked-replace.bin" : "revoked-create.bin"
@@ -275,7 +275,7 @@ struct ControlUIDownloadLifecycleTests {
                     mime = "text/plain"
                     disposition = "Content-Disposition: attachment; filename=\"attachment.bin\"\r\n"
                 } else if request.hasPrefix("GET /payload/unsupported.bin ") {
-                    mime = "application/x-o-download-fixture"
+                    mime = "application/x-aurotrone-download-fixture"
                     disposition = ""
                 } else if request.hasPrefix("GET /payload/blank.bin ") {
                     mime = "text/plain"
@@ -297,7 +297,7 @@ struct ControlUIDownloadLifecycleTests {
     <a id="attachment" href="/payload/attachment.bin">Server attachment</a>
     <a id="unsupported" href="/payload/unsupported.bin">Binary file</a>
     <script>
-    const conversation = window.webkit?.messageHandlers?.oConversation;
+    const conversation = window.webkit?.messageHandlers?.aurotroneConversation;
     if (conversation) {
       const documentId = crypto.randomUUID();
       Object.defineProperty(window, '__AUROTRONE_NATIVE_CONVERSATION_DOCUMENT__', {

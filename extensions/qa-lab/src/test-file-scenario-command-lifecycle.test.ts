@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build as esbuild } from "esbuild";
-import { awaitGateBeforeSettlement, withinTest } from "o/plugin-sdk/test-fixtures";
+import { awaitGateBeforeSettlement, withinTest } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const spawnMock = vi.hoisted(() => vi.fn());
@@ -212,8 +212,8 @@ describe.skipIf(process.platform === "win32")("qa scenario command real POSIX li
     const settlementFixture = "qa-command-settlement-timing";
     await esbuild({
       alias: {
-        "o/plugin-sdk/process-runtime": sourcePath("../../../src/shared/pid-alive.ts"),
-        "o/plugin-sdk/text-utility-runtime": sourcePath(
+        "aurotrone/plugin-sdk/process-runtime": sourcePath("../../../src/shared/pid-alive.ts"),
+        "aurotrone/plugin-sdk/text-utility-runtime": sourcePath(
           "../../../packages/normalization-core/src/utf16-slice.ts",
         ),
       },

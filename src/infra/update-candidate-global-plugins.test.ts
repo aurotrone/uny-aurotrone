@@ -3,7 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { validateConfigObjectWithPlugins } from "../config/validation.js";
 import { loadPluginManifestRegistryCore } from "../plugins/manifest-registry.js";
 import { runCommandBuffered } from "../process/exec.js";
@@ -44,7 +44,7 @@ it.each([
       }),
     );
     await fs.writeFile(
-      path.join(plugin, "o.plugin.json"),
+      path.join(plugin, "aurotrone.plugin.json"),
       JSON.stringify({
         id: "memory-example",
         kind: "memory",
@@ -53,14 +53,14 @@ it.each([
     );
     const entry = 'export default "private memory payload";';
     await fs.writeFile(path.join(plugin, "index.js"), entry);
-    const config: OConfig = { plugins: { slots: { memory: "memory-example" } } };
+    const config: AurotroneConfig = { plugins: { slots: { memory: "memory-example" } } };
     const env = {
       ...process.env,
       HOME: root,
       AUROTRONE_STATE_DIR: stateDir,
       AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1",
     };
-    const validate = (value: OConfig, selectedEnv: NodeJS.ProcessEnv) => {
+    const validate = (value: AurotroneConfig, selectedEnv: NodeJS.ProcessEnv) => {
       const manifestRegistry = loadPluginManifestRegistryCore({
         config: value,
         env: selectedEnv,
@@ -79,7 +79,7 @@ it.each([
       env,
     });
     try {
-      const copied: OConfig = JSON.parse(await fs.readFile(rehearsal.configPath, "utf8"));
+      const copied: AurotroneConfig = JSON.parse(await fs.readFile(rehearsal.configPath, "utf8"));
       const validation = validate(copied, rehearsal.env);
       expect(validation, JSON.stringify(validation)).toMatchObject({ ok: true });
       expect(copied.plugins?.load).toBeUndefined();

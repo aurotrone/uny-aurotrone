@@ -1,10 +1,10 @@
 import Foundation
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 
-extension MacGatewayChatTransport: OSidebarCatalogTransport {
+extension MacGatewayChatTransport: AurotroneSidebarCatalogTransport {
     @MainActor
-    func catalogEvents() async -> AsyncStream<OSidebarCatalogEvent> {
+    func catalogEvents() async -> AsyncStream<AurotroneSidebarCatalogEvent> {
         AsyncStream { continuation in
             let task = Task { @MainActor in
                 var observedLease: GatewayConnection.ServerLease?
@@ -35,7 +35,7 @@ extension MacGatewayChatTransport: OSidebarCatalogTransport {
                             primaryScope ??
                             lease.route.browserSession?.chatStoreID(profileID: lease.route.url.absoluteString) ??
                             lease.route.url.absoluteString
-                        continuation.yield(.connected(OSidebarCatalogConnection(
+                        continuation.yield(.connected(AurotroneSidebarCatalogConnection(
                             profileID: profileID,
                             allowsArchive: methods.contains("sessions.catalog.archive") &&
                                 !scopes.isDisjoint(with: ["operator.write", "operator.admin"]),

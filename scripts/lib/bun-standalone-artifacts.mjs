@@ -68,14 +68,14 @@ export function createStandaloneArtifactAdapter({ runtimeRoot, embeddedPaths, pa
     return filename && path.relative(root, filename).split(path.sep).join("/");
   };
   let requireEmbedded;
-  globalThis.__oStandaloneLoadPluginModule = (target) => {
+  globalThis.__aurotroneStandaloneLoadPluginModule = (target) => {
     const entry = relative(target);
     if (!bundledEntries.has(entry)) return;
-    requireEmbedded ??= globalThis.__oStandaloneCreateRequire(
-      import.meta.require("node:module").createRequire, path.join(root, "o.mjs"));
+    requireEmbedded ??= globalThis.__aurotroneStandaloneCreateRequire(
+      import.meta.require("node:module").createRequire, path.join(root, "aurotrone.mjs"));
     return { moduleExport: requireEmbedded(entries(entry)) };
   };
-  globalThis.__oStandaloneCaptureOperationArtifact = (capture, rootDir, selected, ...rest) => {
+  globalThis.__aurotroneStandaloneCaptureOperationArtifact = (capture, rootDir, selected, ...rest) => {
     const sources = typeof selected === "string" ? [selected] : selected;
     const paths = Array.isArray(sources) ? sources.map(relative) : [];
     const pluginRoot = paths[0]?.split("/").slice(0, 3).join("/");
@@ -174,7 +174,7 @@ export function createStandaloneArtifactAdapter({ runtimeRoot, embeddedPaths, pa
           edits.push([
             offset,
             offset,
-            `\nconst __oStandaloneLoadedPlugin = globalThis.__oStandaloneLoadPluginModule(${target});\nif (__oStandaloneLoadedPlugin !== undefined) { ${name}.calls += 1; ${name}.nativeHits += 1; return __oStandaloneLoadedPlugin.moduleExport; }\n`,
+            `\nconst __aurotroneStandaloneLoadedPlugin = globalThis.__aurotroneStandaloneLoadPluginModule(${target});\nif (__aurotroneStandaloneLoadedPlugin !== undefined) { ${name}.calls += 1; ${name}.nativeHits += 1; return __aurotroneStandaloneLoadedPlugin.moduleExport; }\n`,
           ]);
         }
       }
@@ -183,7 +183,7 @@ export function createStandaloneArtifactAdapter({ runtimeRoot, embeddedPaths, pa
         edits.push([
           callee.start,
           callee.end,
-          `globalThis.__oStandaloneCaptureOperationArtifact.bind(null, ${contents.slice(callee.start, callee.end)})`,
+          `globalThis.__aurotroneStandaloneCaptureOperationArtifact.bind(null, ${contents.slice(callee.start, callee.end)})`,
         ]);
       }
       let transformed = contents;

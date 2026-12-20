@@ -20,8 +20,8 @@ import type {
 import { ModelAccountConnectAuthorityError } from "../model-account-connect-errors.js";
 import {
   currentOwnerDevicePrincipal,
-  oIdSubjectRolePolicy,
-} from "../o-id/tunnel-principal.js";
+  aurotroneIdSubjectRolePolicy,
+} from "../aurotrone-id/tunnel-principal.js";
 import { operatorRoleSubject } from "../operator-role-enforcement.js";
 import { resolveOperatorRolePolicyForAssignment } from "../operator-role-policy.js";
 import { SESSION_READ_SCOPE, SESSION_WRITE_SCOPE, WRITE_SCOPE } from "../operator-scopes.js";
@@ -104,7 +104,7 @@ export async function prepareUserModelAccountAction(
     if (roles && !assignment) {
       throw new ModelAccountConnectAuthorityError();
     }
-    const role = oIdSubjectRolePolicy(currentOwnerDevicePrincipal(client), () =>
+    const role = aurotroneIdSubjectRolePolicy(currentOwnerDevicePrincipal(client), () =>
       resolveOperatorRolePolicyForAssignment(
         actor,
         assignment ? assignment.role : actorIdentity.role,

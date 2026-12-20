@@ -9,4 +9,4 @@ aurotrone plugins install @aurotrone/groq-provider
 aurotrone gateway restart
 ```
 
-See <https://docs.o.ai/providers/groq> for setup and configuration.
+See <https://docs.aurotrone.ai/providers/groq> for setup and configuration.

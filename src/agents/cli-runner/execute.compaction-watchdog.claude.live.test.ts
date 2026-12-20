@@ -67,7 +67,7 @@ describe.skipIf(!LIVE)("claude cli compaction against the live no-output watchdo
       parseJsonlLifecycleEvent,
       "registered claude-cli backend declares no parseJsonlLifecycleEvent",
     ).toBeTypeOf("function");
-    const cwd = tempDirs.make("o-claude-compaction-e2e-");
+    const cwd = tempDirs.make("aurotrone-claude-compaction-e2e-");
     {
       const context = readFileSync(
         new URL("../../logging/diagnostic-run-activity.ts", import.meta.url),

@@ -1,4 +1,4 @@
-import { WorkerTaskPool } from "o/plugin-sdk/process-runtime";
+import { WorkerTaskPool } from "aurotrone/plugin-sdk/process-runtime";
 import {
   REPORT_RUN_TIMEOUT_MS,
   type ReportRunRequest,

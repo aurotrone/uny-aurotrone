@@ -35,7 +35,7 @@ import { mainSessionTarget } from "../../../test/helpers/main-session-target.js"
 import { mintCliMcpClientGrant } from "./mcp-client-grant.js";
 import { resolveCliMcpMemoryAudience } from "./mcp-memory-audience.js";
 
-const STORE_PATH = "/tmp/o-cli-mcp-memory-audience/main.sqlite";
+const STORE_PATH = "/tmp/aurotrone-cli-mcp-memory-audience/main.sqlite";
 
 function admittedTurn() {
   const sessionKey = `agent:main:telegram:direct:${randomUUID()}`;

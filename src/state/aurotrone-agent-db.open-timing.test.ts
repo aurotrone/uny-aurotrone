@@ -3,16 +3,16 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import * as sqlite from "../infra/node-sqlite.js";
 import * as integrityWorker from "../infra/sqlite-integrity-worker.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { invalidateOAgentDatabaseIntegrityBeforeMutation } from "./o-agent-db-lease.js";
-import { useAgentDatabaseDirectories } from "./o-agent-db-lifecycle.test-support.js";
+import { invalidateAurotroneAgentDatabaseIntegrityBeforeMutation } from "./aurotrone-agent-db-lease.js";
+import { useAgentDatabaseDirectories } from "./aurotrone-agent-db-lifecycle.test-support.js";
 import {
-  closeOAgentDatabaseByPath as closeAgentDb,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase as openAgentDb,
-  withOAgentDatabaseAsync as withAgentDb,
-  resolveOAgentSqlitePath as agentDbPath,
-} from "./o-agent-db.js";
-import { createODatabaseMaintenanceScope } from "./o-state-db-async-lifecycle.js";
+  closeAurotroneAgentDatabaseByPath as closeAgentDb,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase as openAgentDb,
+  withAurotroneAgentDatabaseAsync as withAgentDb,
+  resolveAurotroneAgentSqlitePath as agentDbPath,
+} from "./aurotrone-agent-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "./aurotrone-state-db-async-lifecycle.js";
 
 const logger = vi.hoisted(() => ({ warn: vi.fn() }));
 vi.mock("../logging/subsystem.js", async (importOriginal) => {
@@ -34,7 +34,7 @@ afterEach(() => logger.warn.mockClear());
 function createTimedOpen(indexRepairMs = 0) {
   const options = {
     agentId: "timing-test",
-    env: { AUROTRONE_STATE_DIR: tempDirs.make("o-agent-open-timing-") },
+    env: { AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-agent-open-timing-") },
   };
   const pathname = agentDbPath(options);
   let elapsedMs = 0;
@@ -91,8 +91,8 @@ describe("agent database open timings", () => {
   it("includes asynchronous admission waiting once for coalesced callers", async () => {
     const { options, pathname, advance } = createTimedOpen();
     openAgentDb(options);
-    closeOAgentDatabasesForTest();
-    invalidateOAgentDatabaseIntegrityBeforeMutation(pathname);
+    closeAurotroneAgentDatabasesForTest();
+    invalidateAurotroneAgentDatabaseIntegrityBeforeMutation(pathname);
     logger.warn.mockClear();
     const nativeFinished = createDeferredCore();
     const release = createDeferredCore();
@@ -113,7 +113,7 @@ describe("agent database open timings", () => {
     const collect = (database: ReturnType<typeof openAgentDb>) => {
       databases.push(database);
     };
-    const scope = createODatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" });
+    const scope = createAurotroneDatabaseMaintenanceScope({ sqliteIntegrityCheck: "full" });
     const outcomes = scope.run(() =>
       Promise.allSettled([withAgentDb(options, collect), withAgentDb(options, collect)]),
     );

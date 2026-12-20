@@ -2,8 +2,8 @@ import path from "node:path";
 import { isMainThread } from "node:worker_threads";
 import { expect, it, vi } from "vitest";
 import { runDoctorRepairSequence } from "../commands/doctor/repair-sequencing.js";
-import type { OConfig } from "../config/types.o.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { withPluginMetadataSnapshotScope } from "./current-plugin-metadata-snapshot.js";
 import { readPluginDoctorContracts } from "./doctor-contract-registry.js";
 import { createPluginCache, withPluginCache } from "./plugin-cache.js";
@@ -19,7 +19,7 @@ vi.mock("../commands/doctor/shared/missing-configured-plugin-install.js", () => 
 
 it("prepares setup after Doctor config repair before auto-enabling a repaired plugin", async () => {
   expect(isMainThread, "Doctor setup proof requires the plugins fork lane").toBe(true);
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "doctor-repair-setup", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const id = "doctor-setup-owner";
@@ -33,7 +33,7 @@ it("prepares setup after Doctor config repair before auto-enabling a repaired pl
           type: "commonjs",
           aurotrone: { extensions: ["./index.cjs"], setupEntry: "./setup-api.cjs" },
         },
-        "o.plugin.json": {
+        "aurotrone.plugin.json": {
           id,
           setup: { requiresRuntime: true },
           doctorContract: { configRepair: true },
@@ -45,7 +45,7 @@ it("prepares setup after Doctor config repair before auto-enabling a repaired pl
           api.registerAutoEnableProbe(() => "setup fixture configured");
         } };`,
       });
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         plugins: {
           allow: [id],
           entries: { [id]: { config: {} } },

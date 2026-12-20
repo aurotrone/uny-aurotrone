@@ -7,7 +7,7 @@ export function expectSignedPayloadFields(
   expect(payload?.split("|")).toEqual([
     "v2",
     "device-1",
-    "o-control-ui",
+    "aurotrone-control-ui",
     "webchat",
     "operator",
     params.scopes.join(","),

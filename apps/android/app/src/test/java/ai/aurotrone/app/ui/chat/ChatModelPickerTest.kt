@@ -1,14 +1,14 @@
-package ai.o.app.ui.chat
+package ai.aurotrone.app.ui.chat
 
-import ai.o.app.GatewayModelSummary
-import ai.o.app.GatewayModelUnavailableReason
-import ai.o.app.parseGatewayModels
-import ai.o.app.providerQualifiedRef
-import ai.o.app.selectedChatModelSendBlockingReason
-import ai.o.app.selectedChatModelUnavailableReason
-import ai.o.app.ui.design.providerBrandTintArgb
-import ai.o.app.ui.design.providerFallbackLabel
-import ai.o.app.ui.design.providerIconSlug
+import ai.aurotrone.app.GatewayModelSummary
+import ai.aurotrone.app.GatewayModelUnavailableReason
+import ai.aurotrone.app.parseGatewayModels
+import ai.aurotrone.app.providerQualifiedRef
+import ai.aurotrone.app.selectedChatModelSendBlockingReason
+import ai.aurotrone.app.selectedChatModelUnavailableReason
+import ai.aurotrone.app.ui.design.providerBrandTintArgb
+import ai.aurotrone.app.ui.design.providerFallbackLabel
+import ai.aurotrone.app.ui.design.providerIconSlug
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import org.junit.Assert.assertEquals

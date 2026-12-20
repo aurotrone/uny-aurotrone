@@ -1,16 +1,16 @@
 import { getEnvironmentData } from "node:worker_threads";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { DatabaseEngineInput } from "o/plugin-sdk/database-engine-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { DatabaseEngineInput } from "aurotrone/plugin-sdk/database-engine-runtime";
 import { vi } from "vitest";
 import { createWorkboardSqliteKernel as createKernel } from "../sqlite-store-kernel.js";
 import { createWorkboardSqliteStores as createStores } from "../sqlite-store.js";
 
 // mock-isolation: Persistence tests receive a host-selected engine; core conformance proves boot resolution.
-vi.mock("o/plugin-sdk/database-engine-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/database-engine-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/database-engine-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/database-engine-runtime")>();
   const { getEnvironmentData: readEnvironmentData } = await import("node:worker_threads");
-  const connection = readEnvironmentData("o.test.workboard.connection");
+  const connection = readEnvironmentData("aurotrone.test.workboard.connection");
   if (connection !== undefined && typeof connection !== "string") {
     throw new TypeError("Conformance PostgreSQL connection must be a string");
   }
@@ -22,8 +22,8 @@ vi.mock("o/plugin-sdk/database-engine-runtime", async (importOriginal) => {
   };
 });
 
-export function workboardTestConfig(): OConfig {
-  const connection = getEnvironmentData("o.test.workboard.connection");
+export function workboardTestConfig(): AurotroneConfig {
+  const connection = getEnvironmentData("aurotrone.test.workboard.connection");
   if (connection === undefined) {
     return {};
   }

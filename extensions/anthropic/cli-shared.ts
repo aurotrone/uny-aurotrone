@@ -1,16 +1,16 @@
-import { resolveAgentConfig } from "o/plugin-sdk/agent-scope-runtime";
+import { resolveAgentConfig } from "aurotrone/plugin-sdk/agent-scope-runtime";
 import type {
   CliBackendConfig,
   CliBackendResolveExecutionArgsContext,
-} from "o/plugin-sdk/cli-backend";
+} from "aurotrone/plugin-sdk/cli-backend";
 import {
   applyExecPolicyLayer,
   resolveExecModePolicy,
-} from "o/plugin-sdk/exec-approvals-runtime";
+} from "aurotrone/plugin-sdk/exec-approvals-runtime";
 import {
   normalizeOptionalLowercaseString,
   normalizeSortedUniqueTrimmedStringList,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { CLAUDE_CLI_BACKEND_ID, AUROTRONE_MCP_TOOL_PREFIX } from "./cli-constants.js";
 
 const CLAUDE_LEGACY_SKIP_PERMISSIONS_ARG = "--dangerously-skip-permissions";
@@ -107,7 +107,7 @@ export function supportsClaudeDynamicSystemPromptSections(
   return true;
 }
 
-function isORequestedYolo(context: CliBackendResolveExecutionArgsContext): boolean {
+function isAurotroneRequestedYolo(context: CliBackendResolveExecutionArgsContext): boolean {
   const agentExec = context.agentId
     ? resolveAgentConfig(context.config ?? {}, context.agentId)?.tools?.exec
     : undefined;
@@ -167,7 +167,7 @@ function normalizeClaudeBackendArgs(context: CliBackendResolveExecutionArgsConte
   if (
     !hasPermissionMode &&
     context.controlOperation !== "compact" &&
-    isORequestedYolo(context)
+    isAurotroneRequestedYolo(context)
   ) {
     normalized.push(CLAUDE_PERMISSION_MODE_ARG, "bypassPermissions");
   }
@@ -395,15 +395,15 @@ function resolveClaudeCliRestrictedExecutionArgs(
     CLAUDE_TOOLS_ARG,
     [...availability.native, ...(availability.discovery ?? [])].join(","),
   );
-  if (availability.Aurotrone.length > 0) {
+  if (availability.openAuro.length > 0) {
     normalized.push(
       CLAUDE_ALLOWED_TOOLS_ARG,
-      availability.Aurotrone.map((toolName) => `${AUROTRONE_MCP_TOOL_PREFIX}${toolName}`).join(","),
+      availability.openAuro.map((toolName) => `${AUROTRONE_MCP_TOOL_PREFIX}${toolName}`).join(","),
     );
   }
   const denials = normalizeSortedUniqueTrimmedStringList([
     ...preservedDenials,
-    ...(availability.Aurotrone.length === 0 ? [CLAUDE_DENY_MCP_TOOLS_VALUE] : []),
+    ...(availability.openAuro.length === 0 ? [CLAUDE_DENY_MCP_TOOLS_VALUE] : []),
   ]);
   if (denials.length > 0) {
     normalized.push(CLAUDE_DISALLOWED_TOOLS_ARG, denials.join(","));

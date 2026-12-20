@@ -1,14 +1,14 @@
-import { expectChannelInboundContextContract as expectInboundContextContract } from "o/plugin-sdk/channel-contract-testing";
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { resolveChannelGroupToolsPolicy } from "o/plugin-sdk/channel-policy";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { MsgContext } from "o/plugin-sdk/reply-runtime";
+import { expectChannelInboundContextContract as expectInboundContextContract } from "aurotrone/plugin-sdk/channel-contract-testing";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { resolveChannelGroupToolsPolicy } from "aurotrone/plugin-sdk/channel-policy";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { MsgContext } from "aurotrone/plugin-sdk/reply-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { resolveStorePath } from "o/plugin-sdk/session-store-paths";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-paths";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveSignalReplyContextWithPersistence } from "../reply-authors.js";
 import { resetSignalReplyAuthorsForTests } from "../reply-authors.test-helpers.js";
@@ -76,8 +76,8 @@ vi.mock("../send-reactions.js", () => ({
   sendReactionSignal: sendReactionSignalMock,
 }));
 
-vi.mock("o/plugin-sdk/channel-feedback", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/channel-feedback")>();
+vi.mock("aurotrone/plugin-sdk/channel-feedback", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-feedback")>();
   return {
     ...actual,
     createStatusReactionController: (
@@ -96,9 +96,9 @@ vi.mock("o/plugin-sdk/channel-feedback", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/channel-inbound", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/channel-inbound")>(
-    "o/plugin-sdk/channel-inbound",
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/channel-inbound")>(
+    "aurotrone/plugin-sdk/channel-inbound",
   );
   type RunParams = Parameters<typeof actual.runChannelInboundEvent>[0];
   return {
@@ -107,7 +107,7 @@ vi.mock("o/plugin-sdk/channel-inbound", async () => {
     resolveInboundSessionEnvelopeContextAsync: vi
       .fn<typeof actual.resolveInboundSessionEnvelopeContextAsync>()
       .mockImplementation(async ({ cfg }) => ({
-        storePath: "/tmp/o/signal-sessions.json",
+        storePath: "/tmp/aurotrone/signal-sessions.json",
         envelopeOptions: actual.resolveEnvelopeFormatOptions(cfg),
         previousTimestamp: undefined,
       })),
@@ -216,9 +216,9 @@ vi.mock("o/plugin-sdk/channel-inbound", async () => {
   };
 });
 
-vi.mock("o/plugin-sdk/conversation-runtime", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/conversation-runtime")>(
-    "o/plugin-sdk/conversation-runtime",
+vi.mock("aurotrone/plugin-sdk/conversation-runtime", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/conversation-runtime")>(
+    "aurotrone/plugin-sdk/conversation-runtime",
   );
   return {
     ...actual,
@@ -228,9 +228,9 @@ vi.mock("o/plugin-sdk/conversation-runtime", async () => {
   };
 });
 
-vi.mock("o/plugin-sdk/system-event-runtime", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/system-event-runtime")>(
-    "o/plugin-sdk/system-event-runtime",
+vi.mock("aurotrone/plugin-sdk/system-event-runtime", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/system-event-runtime")>(
+    "aurotrone/plugin-sdk/system-event-runtime",
   );
   return {
     ...actual,
@@ -248,9 +248,9 @@ vi.mock("../approval-reactions.js", async () => {
   };
 });
 
-vi.mock("o/plugin-sdk/runtime-env", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/runtime-env")>(
-    "o/plugin-sdk/runtime-env",
+vi.mock("aurotrone/plugin-sdk/runtime-env", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/runtime-env")>(
+    "aurotrone/plugin-sdk/runtime-env",
   );
   return {
     ...actual,
@@ -273,8 +273,8 @@ function nextTimerTick(): Promise<void> {
 }
 
 type SignalHandler = ReturnType<typeof createSignalEventHandler>;
-type SignalMessagesConfig = NonNullable<OConfig["messages"]>;
-type SignalChannelConfig = NonNullable<NonNullable<OConfig["channels"]>["signal"]>;
+type SignalMessagesConfig = NonNullable<AurotroneConfig["messages"]>;
+type SignalChannelConfig = NonNullable<NonNullable<AurotroneConfig["channels"]>["signal"]>;
 type DirectMessageOverrides = NonNullable<SignalReceivePayload["envelope"]> & {
   dataMessage?: SignalDataMessage;
 };
@@ -286,7 +286,7 @@ function createStatusReactionConfig(
     messages?: TestMessagesConfig;
     signal?: Partial<SignalChannelConfig>;
   } = {},
-): OConfig {
+): AurotroneConfig {
   return {
     messages: {
       ackReaction: "👀",
@@ -302,7 +302,7 @@ function createStatusReactionConfig(
         ...options.signal,
       },
     },
-  } as OConfig;
+  } as AurotroneConfig;
 }
 
 function createDirectConfig(
@@ -310,7 +310,7 @@ function createDirectConfig(
     messages?: TestMessagesConfig;
     signal?: Partial<SignalChannelConfig>;
   } = {},
-): OConfig {
+): AurotroneConfig {
   return {
     messages: {
       inbound: { debounceMs: 0 },
@@ -329,7 +329,7 @@ function createDirectConfig(
 function createGroupAllowlistConfig(options: {
   messages?: TestMessagesConfig;
   signal: Partial<SignalChannelConfig> & Pick<SignalChannelConfig, "groupAllowFrom">;
-}): OConfig {
+}): AurotroneConfig {
   return {
     messages: {
       inbound: { debounceMs: 0 },
@@ -432,7 +432,7 @@ describe("signal createSignalEventHandler inbound context", () => {
 
   it("uses editMessage.targetSentTimestamp as the native reply target", async () => {
     const handler = createTestHandler({
-      cfg: { messages: { inbound: { debounceMs: 0 } } } as OConfig,
+      cfg: { messages: { inbound: { debounceMs: 0 } } } as AurotroneConfig,
     });
 
     await handler(
@@ -479,7 +479,7 @@ describe("signal createSignalEventHandler inbound context", () => {
       cfg: {
         messages: { inbound: { debounceMs: 10 } },
         channels: { signal: { replyToMode: "batched" } },
-      } as OConfig,
+      } as AurotroneConfig,
       deliverReplies: deliverRepliesMock,
     });
 
@@ -525,7 +525,7 @@ describe("signal createSignalEventHandler inbound context", () => {
         session: { dmScope: "per-channel-peer" },
         messages: { inbound: { debounceMs: 0 } },
         channels: { signal: { dmPolicy: "open", allowFrom: ["*"] } },
-      } as OConfig,
+      } as AurotroneConfig,
     });
 
     await receiveDirectMessage(handler, { dataMessage: { message: "hello" } });
@@ -711,7 +711,7 @@ describe("signal createSignalEventHandler inbound context", () => {
       ],
     ]);
     const handler = createTestHandler({
-      cfg: { messages: { inbound: { debounceMs: 0 } } } as OConfig,
+      cfg: { messages: { inbound: { debounceMs: 0 } } } as AurotroneConfig,
       groupHistories,
       historyLimit: 5,
     });
@@ -870,7 +870,7 @@ describe("signal createSignalEventHandler inbound context", () => {
       },
     };
     const handler = createTestHandler({
-      cfg: cfg as OConfig,
+      cfg: cfg as AurotroneConfig,
       dmPolicy: "allowlist",
       allowFrom: [],
       reactionMode: "all",

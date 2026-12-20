@@ -1,6 +1,6 @@
 import * as crypto from "node:crypto";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { normalizeOptionalString as pickString } from "o/plugin-sdk/string-coerce-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { normalizeOptionalString as pickString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { AurotroneConfig, PluginRuntime, RuntimeEnv } from "../runtime-api.js";
 import { handleFeishuMessage } from "./bot.js";
 import { claimUnprocessedFeishuMessage } from "./dedup.js";

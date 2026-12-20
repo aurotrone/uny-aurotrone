@@ -23,17 +23,17 @@ CREATE TABLE links (record_id INTEGER NOT NULL, tag TEXT NOT NULL, PRIMARY KEY (
 function createSchemaFixture() {
   const root = tempDirs.make("kysely-types-");
   fs.mkdirSync(path.join(root, "src/state"), { recursive: true });
-  const schemas = ["o-state", "o-agent"].map((name) =>
+  const schemas = ["aurotrone-state", "aurotrone-agent"].map((name) =>
     path.join(root, "src/state", `${name}-schema.sql`),
   );
   for (const file of schemas) {
     fs.writeFileSync(file, schema);
   }
-  const output = path.join(root, ".artifacts/kysely/o-state-db.generated.ts");
+  const output = path.join(root, ".artifacts/kysely/aurotrone-state-db.generated.ts");
   return {
     schemas,
     output,
-    agentOutput: path.join(root, ".artifacts/kysely/o-agent-db.generated.ts"),
+    agentOutput: path.join(root, ".artifacts/kysely/aurotrone-agent-db.generated.ts"),
     stamp: path.join(root, ".artifacts/kysely/inputs.sha256"),
     read: (file = output) => fs.readFileSync(file, "utf8"),
     generate: (verify = false, options: { allowPartialCheckout?: boolean } = {}) =>
@@ -72,7 +72,7 @@ it("packages a runnable generator closure through the published file policy", ()
     string,
     { filename: string; files: Array<{ path: string }> }
   >;
-  const inventory = inventoryByName.o;
+  const inventory = inventoryByName.aurotrone;
   if (!inventory) {
     throw new Error("npm pack did not return the aurotrone inventory");
   }
@@ -107,9 +107,9 @@ it("retires omitted sparse projections and still requires complete generation", 
   await generate(false, { allowPartialCheckout: true });
   expect(read()).toContain("export interface Records");
   expect(fs.existsSync(agentOutput)).toBe(false);
-  await expect(generate()).rejects.toThrow("o-agent-schema.sql");
+  await expect(generate()).rejects.toThrow("aurotrone-agent-schema.sql");
   await expect(generate(true, { allowPartialCheckout: true })).rejects.toThrow(
-    "o-agent-schema.sql",
+    "aurotrone-agent-schema.sql",
   );
   fs.writeFileSync(schemas[1]!, `${schema}\nALTER TABLE records ADD COLUMN restored TEXT;`);
   await generate();

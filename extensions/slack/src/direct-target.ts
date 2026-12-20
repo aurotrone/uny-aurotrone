@@ -1,4 +1,4 @@
-import type { ChannelMessagingAdapter } from "o/plugin-sdk/core";
+import type { ChannelMessagingAdapter } from "aurotrone/plugin-sdk/core";
 import { resolveSlackAccount } from "./accounts.js";
 import { getSlackInstallationTeamId } from "./installation-identity-state.js";
 import { formatSlackTarget, parseSlackTarget } from "./target-parsing.js";

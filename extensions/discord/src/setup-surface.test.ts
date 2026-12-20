@@ -1,9 +1,9 @@
-import { installChannelDmPolicyContractSuite } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { installChannelDmPolicyContractSuite } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { discordSetupWizard } from "./setup-core.js";
 
-const config = (discord: NonNullable<OConfig["channels"]>["discord"]): OConfig => ({
+const config = (discord: NonNullable<AurotroneConfig["channels"]>["discord"]): AurotroneConfig => ({
   channels: { discord },
 });
 
@@ -46,7 +46,7 @@ describe("discordSetupWizard.groupAccess", () => {
       accountId: "default",
       resolved: [
         {
-          input: "O/#triage",
+          input: "Aurotrone/#triage",
           resolved: true,
           guildId: "guild-1",
           channelId: "channel-1",

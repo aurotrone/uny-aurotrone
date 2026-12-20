@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { expectDefined } from "@aurotrone/normalization-core/expect";
-import { createPluginStateKeyedStoreV2ForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { registerTestPlugin } from "o/plugin-sdk/plugin-test-contracts";
+import { createPluginStateKeyedStoreV2ForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { registerTestPlugin } from "aurotrone/plugin-sdk/plugin-test-contracts";
 import { expect, onTestFinished, test, vi } from "vitest";
 import type {
   SessionsCatalogListResult,
@@ -16,7 +16,7 @@ import {
   loadSessionEntryReadOnly,
   loadTranscriptEvents,
 } from "../config/sessions/session-accessor.js";
-import { loadOPluginsAsync } from "../plugins/loader.js";
+import { loadAurotronePluginsAsync } from "../plugins/loader.js";
 import { projectPluginContributions } from "../plugins/registry-contributions.js";
 import { createTestPluginRegistry } from "../plugins/registry-runtime.test-helpers.js";
 import { createPluginRuntime } from "../plugins/runtime/index.js";
@@ -106,7 +106,7 @@ test("HTTP Visitor publications are privately readable by their initial publishe
       });
     },
   });
-  const registry = await loadOPluginsAsync({
+  const registry = await loadAurotronePluginsAsync({
     config: fixture.config,
     env: {
       ...process.env,
@@ -183,7 +183,7 @@ test("HTTP Visitor publications are privately readable by their initial publishe
         headers: {
           ...TRUSTED_BROWSER_HEADERS,
           "x-forwarded-user": name + "@example.test",
-          "x-o-scopes":
+          "x-aurotrone-scopes":
             name === "staff"
               ? "operator.write"
               : name === "reader"
@@ -462,7 +462,7 @@ test("preserves model admission and rolls back revoked owned Beam adoption", asy
       });
     },
   });
-  const registry = await loadOPluginsAsync({
+  const registry = await loadAurotronePluginsAsync({
     config,
     env: {
       ...process.env,
@@ -555,7 +555,7 @@ test("preserves model admission and rolls back revoked owned Beam adoption", asy
             headers: {
               ...TRUSTED_BROWSER_HEADERS,
               "x-forwarded-user": "model-publisher@example.test",
-              "x-o-scopes": "operator.sessions.write",
+              "x-aurotrone-scopes": "operator.sessions.write",
               "content-type": "application/json",
             },
             body: JSON.stringify(body),

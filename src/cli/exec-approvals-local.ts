@@ -13,7 +13,7 @@ import {
   type ExecApprovalsFile,
   type ExecApprovalsSnapshot,
 } from "../infra/exec-approvals.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { runWithLocalStateOwner } from "./local-state-owner.js";
 
 type LocalExecApprovalsSnapshot = Pick<ExecApprovalsSnapshot, "path" | "exists" | "hash" | "file">;
@@ -60,7 +60,7 @@ export function saveSnapshotLocal(
     recoveryCommand: "aurotrone approvals get --json",
     runLocal: async ({ assertCurrent }) => {
       assertCurrent();
-      const context = captureOStateWorkerContext();
+      const context = captureAurotroneStateWorkerContext();
       const snapshot = await updateExecApprovals(
         {
           baseHash,
@@ -92,7 +92,7 @@ export function commitNativeExecLocal(
       return commitNativeExecAuthorization(
         input,
         assertCurrent,
-        captureOStateWorkerContext(),
+        captureAurotroneStateWorkerContext(),
       );
     },
   });

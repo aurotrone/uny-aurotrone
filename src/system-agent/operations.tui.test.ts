@@ -1,4 +1,4 @@
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { beforeEach, expect, it, vi } from "vitest";
 import { callGatewayCli } from "../gateway/call.js";
 import { runTui } from "../tui/tui.js";

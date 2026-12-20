@@ -1,13 +1,13 @@
 import type { ApplicationContext } from "../../app/context-types.ts";
 import { formatUiError } from "../../lib/format-error.ts";
-import { openOwnerInboxAction } from "../../lib/o-id/open-browser-approval.ts";
+import { openOwnerInboxAction } from "../../lib/aurotrone-id/open-browser-approval.ts";
 import { showToast } from "../../lib/toast.ts";
 import type { SidebarAttentionItem } from "../sidebar-attention-entries.ts";
 
-const OWNER_ALERT_LINK_PARAM = "oId";
+const OWNER_ALERT_LINK_PARAM = "aurotroneId";
 
 type LinkedRow = SidebarAttentionItem & {
-  action: { kind: "AurotroneIdBrowserApproval" | "AurotroneIdRecovery" };
+  action: { kind: "openAuroIdBrowserApproval" | "openAuroIdRecovery" };
 };
 
 export function bindOwnerAlertLink(context: ApplicationContext): () => void {
@@ -20,9 +20,9 @@ export function bindOwnerAlertLink(context: ApplicationContext): () => void {
   window.history.replaceState(window.history.state, "", url);
   const kind =
     link === "approve-browser"
-      ? "AurotroneIdBrowserRequest"
+      ? "openAuroIdBrowserRequest"
       : link === "move-keys"
-        ? "AurotroneIdKeys"
+        ? "openAuroIdKeys"
         : undefined;
   if (!kind) {
     return () => {};
@@ -34,8 +34,8 @@ export function bindOwnerAlertLink(context: ApplicationContext): () => void {
       (entry): entry is LinkedRow =>
         entry.type === "attention" &&
         entry.kind === kind &&
-        (entry.action.kind === "AurotroneIdBrowserApproval" ||
-          entry.action.kind === "AurotroneIdRecovery"),
+        (entry.action.kind === "openAuroIdBrowserApproval" ||
+          entry.action.kind === "openAuroIdRecovery"),
     );
     if (!row || disposed) {
       return;
@@ -46,8 +46,8 @@ export function bindOwnerAlertLink(context: ApplicationContext): () => void {
     void openOwnerInboxAction(context, row.action, () => client === context.gateway.snapshot.client)
       .catch((error: unknown) => showToast({ message: formatUiError(error), severity: "error" }))
       .finally(() => {
-        if (row.action.kind === "AurotroneIdRecovery") {
-          context.sidebarAttention.refreshOId();
+        if (row.action.kind === "openAuroIdRecovery") {
+          context.sidebarAttention.refreshAurotroneId();
         }
       });
   };

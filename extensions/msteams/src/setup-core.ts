@@ -1,5 +1,5 @@
-import { defineChannelSetupContract } from "o/plugin-sdk/channel-setup";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { defineChannelSetupContract } from "aurotrone/plugin-sdk/channel-setup";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createStandardChannelSetupStatus,
   DEFAULT_ACCOUNT_ID,
@@ -8,8 +8,8 @@ import {
   type ChannelSetupAdapter,
   type ChannelSetupWizard,
   type WizardPrompter,
-} from "o/plugin-sdk/setup";
-import { formatDocsLink } from "o/plugin-sdk/setup-tools";
+} from "aurotrone/plugin-sdk/setup";
+import { formatDocsLink } from "aurotrone/plugin-sdk/setup-tools";
 import type { MSTeamsConfig } from "../runtime-api.js";
 import { patchMSTeamsAccountConfig } from "./accounts-mutations.js";
 import {
@@ -34,11 +34,11 @@ type MSTeamsSetupInput = {
   useEnv?: boolean;
 };
 
-function resolveSetupAccountId(cfg: OConfig, accountId?: string | null): string {
+function resolveSetupAccountId(cfg: AurotroneConfig, accountId?: string | null): string {
   return normalizeAccountId(accountId ?? resolveDefaultMSTeamsAccountId(cfg));
 }
 
-function resolveCredentialsForSetup(cfg: OConfig, accountId: string) {
+function resolveCredentialsForSetup(cfg: AurotroneConfig, accountId: string) {
   return resolveMSTeamsCredentials(resolveMSTeamsAccountConfig(cfg, accountId), {
     allowEnvFallback: accountId === DEFAULT_ACCOUNT_ID,
     pathPrefix: resolveMSTeamsAccountConfigPath(cfg, accountId),
@@ -72,7 +72,7 @@ function removeMSTeamsCredentialFields<T extends MSTeamsSetupAccountConfig>(conf
   return next;
 }
 
-function selectMSTeamsEnvironmentCredentials(cfg: OConfig): OConfig {
+function selectMSTeamsEnvironmentCredentials(cfg: AurotroneConfig): AurotroneConfig {
   const scoped = patchMSTeamsAccountConfig({
     cfg,
     accountId: DEFAULT_ACCOUNT_ID,
@@ -109,7 +109,7 @@ function selectMSTeamsEnvironmentCredentials(cfg: OConfig): OConfig {
 }
 
 function hasConfiguredCredentialsForSetup(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   accountId: string,
   input?: MSTeamsSetupInput,
 ): boolean {
@@ -324,7 +324,7 @@ export function createMSTeamsSetupWizardBase() {
         resolveEnvironmentCredentialsForSetup(),
       );
 
-      let next: OConfig = cfg;
+      let next: AurotroneConfig = cfg;
 
       if (!resolved && !hasConfigCreds) {
         await prompter.note(

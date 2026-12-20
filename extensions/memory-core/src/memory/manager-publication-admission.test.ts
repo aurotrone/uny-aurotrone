@@ -3,21 +3,21 @@ import { execFile } from "node:child_process";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { promisify } from "node:util";
-import { openOAgentDatabaseReadOnly } from "o/plugin-sdk/memory-core-host-engine-storage";
+import { openAurotroneAgentDatabaseReadOnly } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
-} from "o/plugin-sdk/process-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
 import {
   openNodeSqliteDatabase,
-  openOAgentDatabase,
-} from "o/plugin-sdk/sqlite-runtime";
+  openAurotroneAgentDatabase,
+} from "aurotrone/plugin-sdk/sqlite-runtime";
 import {
   requireNativeSqliteDatabase,
-  closeOAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesAsync,
   observeHostDataSql,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { withOTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it } from "vitest";
 import { readMemoryDatabaseRevision } from "./manager-db-kernel.js";
 import { memoryAdmissionRestartEntrypoint } from "./manager-publication-admission-entrypoint.test-support.js";
@@ -35,7 +35,7 @@ const state = {
 function expectRetainedAgentAdmission(databasePath: string) {
   const observed = observeHostDataSql();
   try {
-    const reader = openOAgentDatabaseReadOnly({ agentId: "main", path: databasePath });
+    const reader = openAurotroneAgentDatabaseReadOnly({ agentId: "main", path: databasePath });
     expect(reader.found).toBe(true);
     if (reader.found) {
       reader.database.close();
@@ -74,8 +74,8 @@ function resize(backend: ReturnType<typeof bindSqliteWorkerBackend>, dimensions:
 }
 
 it("reuses committed schema repair across worker bindings and repairs later imports", async () => {
-  await withOTestState({ scenario: "minimal" }, async (fixture) => {
-    const target = openOAgentDatabase({
+  await withAurotroneTestState({ scenario: "minimal" }, async (fixture) => {
+    const target = openAurotroneAgentDatabase({
       agentId: "main",
       path: path.join(fixture.stateDir, "agent.sqlite"),
     });
@@ -157,8 +157,8 @@ it("reuses committed schema repair across worker bindings and repairs later impo
 it.each(["commit", "fts", "fts after import"])(
   "does not reuse failed %s repair or bypass request revocation",
   async (failure) => {
-    await withOTestState({ scenario: "minimal" }, async (fixture) => {
-      const target = openOAgentDatabase({
+    await withAurotroneTestState({ scenario: "minimal" }, async (fixture) => {
+      const target = openAurotroneAgentDatabase({
         agentId: "main",
         path: path.join(fixture.stateDir, "agent.sqlite"),
       });
@@ -220,8 +220,8 @@ it.each(["commit", "fts", "fts after import"])(
 );
 
 it("preserves memory schema admission when a fresh handle reuses repair then replaces vectors", async () => {
-  await withOTestState({ scenario: "minimal" }, async (fixture) => {
-    const target = openOAgentDatabase({
+  await withAurotroneTestState({ scenario: "minimal" }, async (fixture) => {
+    const target = openAurotroneAgentDatabase({
       agentId: "main",
       path: path.join(fixture.stateDir, "agent.sqlite"),
     });
@@ -262,8 +262,8 @@ it("preserves memory schema admission when a fresh handle reuses repair then rep
 });
 
 it("retains bounded reindexed memory admission across a restart", async () => {
-  await withOTestState({ scenario: "minimal" }, async (fixture) => {
-    const target = openOAgentDatabase({
+  await withAurotroneTestState({ scenario: "minimal" }, async (fixture) => {
+    const target = openAurotroneAgentDatabase({
       agentId: "main",
       path: path.join(fixture.stateDir, "agent.sqlite"),
     });
@@ -331,7 +331,7 @@ it("retains bounded reindexed memory admission across a restart", async () => {
       sourceBackend.close();
       backend.close();
     }
-    await closeOAgentDatabasesAsync();
+    await closeAurotroneAgentDatabasesAsync();
     const restart = async (mode: "runtime" | "full", verification: unknown) => {
       const { stdout } = await promisify(execFile)(process.execPath, [
         ...resolveRuntimeWorkerArgv(resolveRuntimeWorkerUrl(memoryAdmissionRestartEntrypoint)),

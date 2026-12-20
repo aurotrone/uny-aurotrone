@@ -1,4 +1,4 @@
-import type { HealthFinding } from "o/plugin-sdk/health";
+import type { HealthFinding } from "aurotrone/plugin-sdk/health";
 import type { PolicyEvidence, PolicySandboxPostureEvidence } from "../policy-state.js";
 import { CHECK_IDS } from "./check-ids.js";
 import { SANDBOX_CONTAINER_POLICY_RULES } from "./metadata.js";

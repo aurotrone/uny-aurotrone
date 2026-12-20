@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runDaemonStop } from "../cli/daemon-cli/lifecycle.js";
-import type { ConfigFileSnapshot } from "../config/types.o.js";
+import type { ConfigFileSnapshot } from "../config/types.aurotrone.js";
 import type { GatewayService } from "../daemon/service.js";
 import { mockSystemAccountHome } from "../daemon/service.test-helpers.js";
 import type { GatewayHostLifecycle } from "../gateway/server-public.js";

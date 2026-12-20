@@ -4,8 +4,8 @@ import path from "node:path";
 import { JSDOM } from "jsdom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { openUrlPrivately } from "./browser-handoff.js";
-import { resolvePreferredOTmpDir } from "./tmp-o-dir.js";
-import * as tmpRoot from "./tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "./tmp-aurotrone-dir.js";
+import * as tmpRoot from "./tmp-aurotrone-dir.js";
 import * as windowsPrivate from "./windows-private-directory.js";
 
 const { openLocalFileMock } = vi.hoisted(() => ({
@@ -43,8 +43,8 @@ it.each([undefined, { browserCommand: ["fixture-browser"] }])(
 
     const dir = path.dirname(file);
     const dirStat = await fs.stat(dir);
-    expect(path.dirname(dir)).toBe(path.resolve(resolvePreferredOTmpDir()));
-    expect(path.basename(dir)).toMatch(/^o-browser-handoff-/);
+    expect(path.dirname(dir)).toBe(path.resolve(resolvePreferredAurotroneTmpDir()));
+    expect(path.basename(dir)).toMatch(/^aurotrone-browser-handoff-/);
     if (process.platform !== "win32") {
       expect((dirStat.mode & 0o777).toString(8)).toBe("700");
       const fileStat = await fs.stat(file);
@@ -82,8 +82,8 @@ it.runIf(process.platform !== "win32")(
         const close = () => fsSync.closeSync(fd);
         return { fd, close, [Symbol.dispose]: close };
       });
-    const root = resolvePreferredOTmpDir();
-    using tmp = vi.spyOn(tmpRoot, "resolvePreferredOTmpDir");
+    const root = resolvePreferredAurotroneTmpDir();
+    using tmp = vi.spyOn(tmpRoot, "resolvePreferredAurotroneTmpDir");
     tmp.mockReturnValue(root);
     using _ = vi.spyOn(process, "platform", "get").mockReturnValue("win32");
     await expect(openUrlPrivately(targetUrl)).resolves.toBe(true);

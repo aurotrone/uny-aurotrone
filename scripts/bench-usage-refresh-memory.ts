@@ -39,7 +39,7 @@ const maxHeapBytes =
     label: "--max-heap-mib",
   });
 assert.ok(payloadBytes < 4 * 1024 * 1024 - 1024, "Each event must fit the production 4 MiB limit");
-const root = fs.mkdtempSync(path.join(os.tmpdir(), "o-usage-memory-"));
+const root = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-usage-memory-"));
 process.env.AUROTRONE_STATE_DIR = root;
 process.env.AUROTRONE_CONFIG_PATH = path.join(root, "aurotrone.json");
 fs.writeFileSync(process.env.AUROTRONE_CONFIG_PATH, "{}\n");
@@ -96,9 +96,9 @@ function errorChain(error: unknown): string {
   return `${error.name}: ${code ?? ""} ${error.message}${error.cause ? `; ${errorChain(error.cause)}` : ""}${error instanceof AggregateError ? error.errors.map(errorChain).join("; ") : ""}`;
 }
 
-const { openOAgentDatabase, closeOAgentDatabasesAsync } =
-  await import("../src/state/o-agent-db.js");
-const { closeOStateDatabaseAsync } = await import("../src/state/o-state-db.js");
+const { openAurotroneAgentDatabase, closeAurotroneAgentDatabasesAsync } =
+  await import("../src/state/aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../src/state/aurotrone-state-db.js");
 const { retireFileLogForStateRemoval } = await import("../src/logging/logger.js");
 const { prepareTranscriptPayload } = await import("../src/config/sessions/transcript-payload.js");
 const { createSessionEntryWithTranscript } =
@@ -120,7 +120,7 @@ const { rotateDatabaseWorkers, costRefreshLane } =
   await import("../src/config/sessions/session-transcript-worker-resources.js");
 
 try {
-  const database = openOAgentDatabase({ agentId });
+  const database = openAurotroneAgentDatabase({ agentId });
   const sessionKey = `agent:${agentId}:benchmark`;
   const created = await createSessionEntryWithTranscript(
     { agentId, sessionKey, storePath: database.path },
@@ -313,8 +313,8 @@ try {
 } finally {
   process.off("worker", observeWorker);
   await closeSessionTranscriptReconcileWorkerPool();
-  await closeOAgentDatabasesAsync(root);
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync(root);
+  await closeAurotroneStateDatabaseAsync();
   await retireFileLogForStateRemoval(root, root);
   fs.rmSync(root, { recursive: true, force: true });
 }

@@ -8,7 +8,7 @@ import { resolveSessionPermissionCoreToolPolicy } from "../agents/session-permis
 import { resolveEffectiveToolFsWorkspaceOnly } from "../agents/tool-fs-policy.js";
 import { isInternalSessionEffectsKey } from "../config/sessions/internal-session-key.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isCronSessionKey } from "../sessions/session-key-utils.js";
 
 type SessionWorkspaceEntry = Pick<
@@ -33,7 +33,7 @@ type SessionFileReadContext = {
 
 export function isUnscopedSessionHostWorkspace(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     agentId: string;
     sessionKey: string;
     entry: Partial<InternalSessionEntry>;
@@ -61,7 +61,7 @@ export function isUnscopedSessionHostWorkspace(
 }
 
 function resolveSessionFileReadScope(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   entry: SessionWorkspaceEntry,
   context: SessionFileReadContext | undefined,
@@ -93,7 +93,7 @@ function resolveSessionFileReadScope(
 }
 
 export function resolveSessionWorkspaceRoots(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   entry: SessionWorkspaceEntry,
   readContext?: SessionFileReadContext,

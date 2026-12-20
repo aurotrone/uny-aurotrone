@@ -103,7 +103,7 @@ suite.define(() => {
       await expect.poll(() => drawerSearch.count()).toBe(1);
       await expect.poll(() => drawerSearch.isVisible()).toBe(true);
       await (phone ? drawerSearch.tap() : drawerSearch.click());
-      const paletteInput = page.locator("o-command-palette .cmd-palette__input");
+      const paletteInput = page.locator("aurotrone-command-palette .cmd-palette__input");
       await paletteInput.waitFor({ state: "visible" });
 
       await (phone ? page.touchscreen.tap(1, 1) : page.mouse.click(1, 1));
@@ -189,7 +189,7 @@ suite.define(() => {
       await shellHas(page, "shell--nav-drawer-open");
       await expect.poll(async () => (await drawer.boundingBox())?.x).toBe(0);
       await expect.poll(() => drawer.evaluate((element) => element.style.transform)).toBe("");
-      await expect.poll(() => drawer.locator("o-toast-host").count()).toBe(1);
+      await expect.poll(() => drawer.locator("aurotrone-toast-host").count()).toBe(1);
       const backdrop = page.locator(".shell-nav-backdrop");
       expect(
         await backdrop.evaluate((element) => {
@@ -216,7 +216,7 @@ suite.define(() => {
         await expect
           .poll(async () => {
             return backdrop.evaluate((element) => {
-              const canvas = document.querySelector("o-app")!.getBoundingClientRect();
+              const canvas = document.querySelector("aurotrone-app")!.getBoundingClientRect();
               const scrim = element.getBoundingClientRect();
               const corners: [number, number][] = [
                 [canvas.left + 1, canvas.top + 1],
@@ -241,7 +241,7 @@ suite.define(() => {
       }
       await backdrop.click({ position: { x: width - 10, y: 100 } });
       await shellHas(page, "shell--nav-drawer-open", false);
-      await expect.poll(() => shell.locator(":scope > o-toast-host").count()).toBe(1);
+      await expect.poll(() => shell.locator(":scope > aurotrone-toast-host").count()).toBe(1);
       await page.getByRole("button", { name: "Expand sidebar" }).click();
       await expect.poll(async () => (await drawer.boundingBox())?.x).toBe(20);
       expect(errors).toEqual([]);
@@ -285,7 +285,7 @@ suite.define(() => {
 
   it("leaves swipes inside the wider start area to interactive chat content", async () => {
     const text = [
-      "See https://docs.o.ai/a/long/synthetic/path/for/the/swipe/regression/test now.",
+      "See https://docs.aurotrone.ai/a/long/synthetic/path/for/the/swipe/regression/test now.",
       "",
       "| Column A | Column B | Column C | Column D | Column E | Column F |",
       "| --- | --- | --- | --- | --- | --- |",

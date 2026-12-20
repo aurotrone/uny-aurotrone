@@ -383,10 +383,10 @@ describe("chat waiting on subagents", () => {
         container.querySelector(".chat-reading-indicator, .chat-bubble-dots--working"),
       ).toBeNull();
       expect(
-        container.querySelector("o-working-phrase, details, .chat-subagent-activity"),
+        container.querySelector("aurotrone-working-phrase, details, .chat-subagent-activity"),
       ).toBeNull();
       expect(container.textContent?.trim()).toBe("Waiting for subagents");
-      expect(container.querySelector("a, o-elapsed-time")).toBeNull();
+      expect(container.querySelector("a, aurotrone-elapsed-time")).toBeNull();
       expect(onOpenSessionLink).not.toHaveBeenCalled();
     },
   );

@@ -244,9 +244,9 @@ for (const key of ['path', 'sizeBytes', 'sha256', 'fileCount', 'symlinkCount']) 
         "qualification": "Experimental; not full runtime or distribution qualification",
     }
     write_json(output / "experimental-artifact.json", descriptor)
-    archive = root / "o-aot-js-darwin-arm64-macos27-only.tar.gz"
+    archive = root / "aurotrone-aot-js-darwin-arm64-macos27-only.tar.gz"
     with tarfile.open(archive, "w:gz") as package:
-        package.add(output, arcname="o-aot-js-darwin-arm64-macos27-only")
+        package.add(output, arcname="aurotrone-aot-js-darwin-arm64-macos27-only")
     write_json(root / "evidence/output.json", {**descriptor, "archiveSha256": digest(archive),
         "archiveBytes": archive.stat().st_size, "executableSha256": manifest["executable"]["sha256"]})
 

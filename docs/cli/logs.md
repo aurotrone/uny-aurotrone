@@ -71,9 +71,9 @@ the same log-path resolver. Default files live under the selected state
 directory's `logs/` directory, so `AUROTRONE_STATE_DIR` also isolates logs.
 See [log locations and upgrade guidance](/gateway/logging#where-logs-live).
 The selected root profile matches the Gateway's rolling file: the default
-profile uses `o-YYYY-MM-DD.log`, while named profiles use
-`o-<profile>-YYYY-MM-DD.log` (for example,
-`o-dev-YYYY-MM-DD.log`).
+profile uses `aurotrone-YYYY-MM-DD.log`, while named profiles use
+`aurotrone-<profile>-YYYY-MM-DD.log` (for example,
+`aurotrone-dev-YYYY-MM-DD.log`).
 
 ## Fallback and recovery behavior
 

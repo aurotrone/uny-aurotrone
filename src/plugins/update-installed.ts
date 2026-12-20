@@ -42,8 +42,8 @@ import {
 } from "./official-external-install-records.js";
 import { withPluginLifecycleLeaseAsync } from "./plugin-lifecycle-lease.js";
 import {
-  auditDeclaredOHostDependency,
-  repairInstalledOHostLinks,
+  auditDeclaredAurotroneHostDependency,
+  repairInstalledAurotroneHostLinks,
 } from "./plugin-peer-link.js";
 import {
   buildManagedPluginDependencyStatus,
@@ -364,7 +364,7 @@ async function runInstalledPluginUpdate(
       continue;
     }
     if (!params.dryRun && record.source === "npm" && currentVersion) {
-      const repaired = await repairInstalledOHostLinks({
+      const repaired = await repairInstalledAurotroneHostLinks({
         managedNpmRoots: [],
         installRecords: { [pluginId]: record },
         extensionsDir: resolveDefaultPluginExtensionsDir(),
@@ -457,7 +457,7 @@ async function runInstalledPluginUpdate(
           currentVersion &&
           prepared.unchangedEligible &&
           !stableVersion.error(metadataResult.metadata.version) &&
-          !(await auditDeclaredOHostDependency({
+          !(await auditDeclaredAurotroneHostDependency({
             packageDir: installPath,
             packageName: pluginId,
           })) &&

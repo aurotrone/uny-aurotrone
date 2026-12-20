@@ -1,7 +1,7 @@
 import type {
   buildWatchedSessionsHarnessContext,
   prepareWatchedSessionsHarnessContext,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { expectTypeOf } from "vitest";
 
 type LegacyParams = Parameters<typeof buildWatchedSessionsHarnessContext>[0];

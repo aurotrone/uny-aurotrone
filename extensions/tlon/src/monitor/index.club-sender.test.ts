@@ -1,5 +1,5 @@
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
 import { describe, expect, it, vi } from "vitest";
 import { messageEssay, useTlonMonitorFixture } from "./monitor.test-harness.js";
 const {

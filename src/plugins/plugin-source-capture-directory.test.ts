@@ -130,7 +130,7 @@ it("keeps update source copies in TMPDIR without relocating retained native capt
   const artifact = artifactFixture();
   expectArtifactBytes(artifact);
   expect(
-    artifact.boundaryRoot.startsWith(path.join(process.env.TMPDIR!, "o-plugin-captures-")),
+    artifact.boundaryRoot.startsWith(path.join(process.env.TMPDIR!, "aurotrone-plugin-captures-")),
   ).toBe(true);
   const native = createPluginNativeCaptureRoot(stateDir);
   cleanups.push(() => native.disposeAsync());
@@ -319,7 +319,7 @@ const childCapture = `
   import { withPluginSourceCaptureDirectory } from ${moduleSpecifier("metadataCapture")};
   const source = process.argv[1];
   const worker = process.argv[2] === "worker"
-    ? createPluginSourceCaptureRoot(process.env.AUROTRONE_STATE_DIR, "o-model-catalog-")
+    ? createPluginSourceCaptureRoot(process.env.AUROTRONE_STATE_DIR, "aurotrone-model-catalog-")
     : undefined;
   const artifact = worker
     ? withPluginSourceCaptureDirectory(worker.directory, () => capturePluginGenerationArtifact(source))
@@ -339,7 +339,7 @@ const legacyChildCapture = `
   owner.exec("PRAGMA busy_timeout=0; PRAGMA journal_mode=MEMORY; BEGIN EXCLUSIVE;");
   process.on("exit", () => owner.close());
   fs.mkdirSync(path.join(instance, "captures"));
-  const boundaryRoot = fs.mkdtempSync(path.join(instance, "captures", "o-plugin-build-"));
+  const boundaryRoot = fs.mkdtempSync(path.join(instance, "captures", "aurotrone-plugin-build-"));
   const capturedFile = path.join(boundaryRoot, "index.cjs");
   fs.copyFileSync(path.join(process.argv[1], "index.cjs"), capturedFile);
   fs.writeSync(1, boundaryRoot + "\\n" + capturedFile + "\\n");
@@ -597,7 +597,7 @@ it("metadata boot reclaims old captures and preserves recent and legacy files", 
   const old = await abandonCapture();
   const recent = await abandonCapture();
   age(old.instanceRoot);
-  const legacy = path.join(temp.make("plugin-capture-legacy-"), "o-plugin-build-legacy");
+  const legacy = path.join(temp.make("plugin-capture-legacy-"), "aurotrone-plugin-build-legacy");
   fs.mkdirSync(legacy);
   fs.writeFileSync(path.join(legacy, "sentinel"), "legacy files have no custody token");
   age(legacy);
@@ -936,7 +936,7 @@ it("leaves worker directories under caller custody", async () => {
 });
 
 it("excludes worker output when state is also source", async () => {
-  const root = createPluginSourceCaptureRoot(source, "o-model-catalog-");
+  const root = createPluginSourceCaptureRoot(source, "aurotrone-model-catalog-");
   cleanups.push(() => root.release());
   const artifact = artifactFixture(root.directory, root.managedRoot);
   expectArtifactBytes(artifact);

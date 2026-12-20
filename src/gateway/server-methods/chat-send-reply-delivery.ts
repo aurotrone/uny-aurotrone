@@ -4,7 +4,7 @@ import type { PreparedReplyTranscriptStart } from "../../auto-reply/get-reply-op
 import type { SessionTranscriptWatermark } from "../../config/sessions/session-accessor.sqlite-transcript-watermark-read.js";
 import { readSessionTranscriptWatermark } from "../../config/sessions/session-accessor.sqlite-transcript-watermark.js";
 import type { SessionTranscriptAnchorFacts } from "../../config/sessions/session-transcript-anchor-read.types.js";
-import { isSameOAgentDatabasePath } from "../../state/o-agent-db.paths.js";
+import { isSameAurotroneAgentDatabasePath } from "../../state/aurotrone-agent-db.paths.js";
 
 export function resolveChatReplyTranscriptStart(
   session: Pick<PreparedReplyTranscriptStart, "agentId" | "sessionKey"> & {
@@ -25,7 +25,7 @@ export function resolveChatReplyTranscriptStart(
       prepared.sessionId !== scope.sessionId ||
       prepared.sessionKey !== scope.sessionKey ||
       (prepared.storePath !== scope.storePath &&
-        !isSameOAgentDatabasePath(prepared.storePath, scope.storePath)))
+        !isSameAurotroneAgentDatabasePath(prepared.storePath, scope.storePath)))
   ) {
     return undefined;
   }

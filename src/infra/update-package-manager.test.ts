@@ -17,7 +17,7 @@ const rootKeys = [
 ];
 
 async function checkout(version = "12.0.0") {
-  const root = roots.make("o-update-manager-test-");
+  const root = roots.make("aurotrone-update-manager-test-");
   await fs.writeFile(
     path.join(root, "package.json"),
     JSON.stringify({ packageManager: `pnpm@${version}+sha512.test` }),

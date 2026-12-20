@@ -17,7 +17,7 @@ describe("merge-head-diff-base", () => {
   });
 
   it("keeps empty base resolution as the no-op programmatic default", () => {
-    withTempDirSync({ prefix: "o-empty-diff-base-" }, (cwd) => {
+    withTempDirSync({ prefix: "aurotrone-empty-diff-base-" }, (cwd) => {
       expect(
         resolveMergeHeadDiffBase({ base: "", head: "missing-head", cwd, preferFirstParent: true }),
       ).toBe("");

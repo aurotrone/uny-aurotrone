@@ -5,8 +5,8 @@ import { DatabaseSync } from "node:sqlite";
 import { Worker } from "node:worker_threads";
 import { afterEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import * as fileGeneration from "./sqlite-file-generation.js";
 import { readUpdateDatabaseGenerations } from "./update-database-generations.js";
 import {
@@ -48,7 +48,7 @@ async function withCapture(
     signal: new AbortController().signal,
     warn: (message) => warnings.push(message),
   })!;
-  const scope = createODatabaseMaintenanceScope({
+  const scope = createAurotroneDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent: () => {},
     assertDatabaseAccess: () => {},
@@ -67,7 +67,7 @@ async function withCapture(
     try {
       await scope.close();
     } finally {
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
     }
   }
 }

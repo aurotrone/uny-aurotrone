@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { isLoopbackHost } from "o/plugin-sdk/ssrf-runtime";
+import { isLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
 import { z } from "zod";
 import { parseBuzzAuthTag } from "../relay-auth.js";
 import { parseBuzzTarget } from "../target.js";

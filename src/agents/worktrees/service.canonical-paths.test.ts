@@ -10,10 +10,10 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { createTestCheckpoint } from "../entered-gate.test-support.js";
 import * as allocation from "./allocation.js";
 import { read } from "./eviction.test-support.js";
@@ -84,7 +84,7 @@ describe("ManagedWorktreeService canonical paths", () => {
 
   beforeEach(async () => {
     const tempRoot = await fs.realpath(os.tmpdir());
-    root = await fs.mkdtemp(path.join(tempRoot, "o-worktree-canonical-paths-"));
+    root = await fs.mkdtemp(path.join(tempRoot, "aurotrone-worktree-canonical-paths-"));
     repo = await initializeRepository(root);
     stateDir = path.join(root, "state");
     await fs.mkdir(stateDir, { recursive: true });
@@ -97,8 +97,8 @@ describe("ManagedWorktreeService canonical paths", () => {
   afterEach(async () => {
     vi.restoreAllMocks();
     resetConfigRuntimeState();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     await fs.rm(root, { recursive: true, force: true });
   });
 
@@ -154,10 +154,10 @@ describe("ManagedWorktreeService canonical paths", () => {
     await fs.writeFile(path.join(created.path, "README.md"), "normal tracked change\n");
     await fs.writeFile(path.join(created.path, "untracked.txt"), "normal untracked change\n");
     const staleHead = await git(repo, "rev-parse", "HEAD");
-    const snapshotRef = `refs/o/snapshots/${created.id}`;
+    const snapshotRef = `refs/aurotrone/snapshots/${created.id}`;
     await git(repo, "branch", created.branch, staleHead);
     await git(repo, "update-ref", snapshotRef, staleHead);
-    openOStateDatabase({ env })
+    openAurotroneStateDatabase({ env })
       .db.prepare("UPDATE worktrees SET repo_root = ?, repo_fingerprint = ? WHERE id = ?")
       .run(staleIdentity.repoRoot, staleIdentity.fingerprint, created.id);
 
@@ -224,10 +224,10 @@ describe("ManagedWorktreeService canonical paths", () => {
     await fs.writeFile(path.join(created.path, "README.md"), "do not snapshot or remove\n");
     const liveBranch = await git(liveRepo, "rev-parse", created.branch);
     const staleHead = await git(repo, "rev-parse", "HEAD");
-    const snapshotRef = `refs/o/snapshots/${created.id}`;
+    const snapshotRef = `refs/aurotrone/snapshots/${created.id}`;
     await git(repo, "branch", created.branch, staleHead);
     await git(repo, "update-ref", snapshotRef, staleHead);
-    openOStateDatabase({ env })
+    openAurotroneStateDatabase({ env })
       .db.prepare("UPDATE worktrees SET repo_root = ?, repo_fingerprint = ? WHERE id = ?")
       .run(staleIdentity.repoRoot, staleIdentity.fingerprint, created.id);
     const registered = getRegistryWorktree(env, created.id);
@@ -262,7 +262,7 @@ describe("ManagedWorktreeService canonical paths", () => {
       ownerId: "card-repository-rebind",
     });
     await service.acquire(created.id);
-    openOStateDatabase({ env })
+    openAurotroneStateDatabase({ env })
       .db.prepare("UPDATE worktrees SET repo_root = ?, repo_fingerprint = ? WHERE id = ?")
       .run(staleIdentity.repoRoot, staleIdentity.fingerprint, created.id);
 
@@ -418,7 +418,7 @@ describe("ManagedWorktreeService canonical paths", () => {
 
     it("keeps generated names clear of unmanaged branches and paths with the same title", async () => {
       const anchor = await create("anchor");
-      await git(repo, "branch", "o/release-planning");
+      await git(repo, "branch", "aurotrone/release-planning");
       await fs.mkdir(path.join(path.dirname(anchor.path), "release-planning"));
 
       const created = await service.create({
@@ -592,7 +592,7 @@ describe("ManagedWorktreeService canonical paths", () => {
       const target = path.join(fingerprint, "a-broken-checkout");
       const debris = path.join(fingerprint, "z-plain-debris");
       await fs.mkdir(path.join(target, "payload"), { recursive: true });
-      await fs.writeFile(path.join(target, ".git"), "gitdir: /missing/o-worktree-control\n");
+      await fs.writeFile(path.join(target, ".git"), "gitdir: /missing/aurotrone-worktree-control\n");
       await fs.writeFile(path.join(target, "payload", "keep.txt"), "uncertain\n");
       await fs.mkdir(debris, { recursive: true });
       await fs.writeFile(path.join(debris, "remove.txt"), "debris\n");

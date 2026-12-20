@@ -1,14 +1,14 @@
-import { listAgentIds } from "o/plugin-sdk/agent-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { listAgentIds } from "aurotrone/plugin-sdk/agent-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   deleteSessionEntry,
   listSessionEntriesByKeyAsync,
   resolveStorePath,
-} from "o/plugin-sdk/session-store-runtime";
-import { normalizeOptionalLowercaseString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export async function closeDiscordThreadSessions(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   threadId: string;
 }): Promise<number> {
   const { cfg, threadId } = params;

@@ -2,10 +2,10 @@ import { setImmediate as nextTurn } from "node:timers/promises";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import type { PersistedUserTurnMessage } from "../../sessions/user-turn-input.types.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
 import { forceFullGc } from "../../test-utils/retention.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { upsertSessionEntryCore } from "./session-accessor.js";
@@ -18,7 +18,7 @@ import { resolveSqliteScope, toDatabaseOptions } from "./session-accessor.sqlite
 import { SessionPendingInputCustodyError } from "./session-pending-input-custody-error.js";
 import { useTempSessionsFixture } from "./test-helpers.js";
 
-const fixture = useTempSessionsFixture("o-pending-input-retention-");
+const fixture = useTempSessionsFixture("aurotrone-pending-input-retention-");
 const sessionKey = "agent:main:pending-input-retention";
 const sessionId = "pending-input-retention";
 const scope = () => ({ agentId: "main", sessionKey, sessionId, storePath: fixture.storePath() });
@@ -40,13 +40,13 @@ async function collectReleasedTargetForTest(): Promise<void> {
 
 beforeEach(async () => {
   setRuntimeConfigSnapshot({ session: { store: fixture.storePath() } });
-  openOAgentDatabase(databaseOptions());
+  openAurotroneAgentDatabase(databaseOptions());
   await upsertSessionEntryCore(scope(), { sessionId, updatedAt: 1 });
 });
 
 afterEach(async () => {
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
   clearRuntimeConfigSnapshot();
 });
 

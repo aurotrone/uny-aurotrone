@@ -1,4 +1,4 @@
-import * as providerHttp from "o/plugin-sdk/provider-http";
+import * as providerHttp from "aurotrone/plugin-sdk/provider-http";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   fetchAuroRouterCapabilityOffers,

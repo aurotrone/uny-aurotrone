@@ -1,13 +1,13 @@
 import { isNonSecretApiKeyMarker } from "../agents/model-auth-markers.js";
 import { resolveConfigSecretRef } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { coerceSecretRef, type SecretRef } from "../config/types.secrets.js";
 import { isLikelySensitiveModelProviderHeaderName } from "./model-provider-header-policy.js";
 import { hasConfiguredPlaintextSecretValue } from "./secret-value.js";
 import type { DiscoveredConfigSecretTarget } from "./target-registry-types.js";
 
 export function classifyConfigSecretTarget(
-  config: OConfig,
+  config: AurotroneConfig,
   target: DiscoveredConfigSecretTarget,
 ): { ref: SecretRef | null; plaintext: boolean } {
   if (!target.entry.includeInAudit) {

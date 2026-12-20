@@ -1,8 +1,8 @@
 import { writeFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
-import type { ChannelMessageSendMediaContext } from "o/plugin-sdk/channel-outbound";
-import { withServer, withTempDir } from "o/plugin-sdk/test-env";
+import type { ChannelMessageSendMediaContext } from "aurotrone/plugin-sdk/channel-outbound";
+import { withServer, withTempDir } from "aurotrone/plugin-sdk/test-env";
 import type { NextcloudTalkInboundMessage } from "./types.js";
 
 export function fileMessage(
@@ -21,7 +21,7 @@ export function fileMessage(
     isGroupChat: true,
     attachment: {
       fileId: "81",
-      name: "o-aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa-report.pdf",
+      name: "aurotrone-aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa-report.pdf",
       mimeType: "application/pdf",
       declaredSizeBytes: fixture.bytes.length,
       shareUrl: "https://cloud.invalid/s/synthetic",

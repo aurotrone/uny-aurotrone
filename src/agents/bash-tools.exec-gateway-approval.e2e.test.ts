@@ -10,7 +10,7 @@ import { buildCommandExecApprovalDefaults } from "../auto-reply/reply/commands-p
 import { buildCommandTestParams } from "../auto-reply/reply/commands.test-harness.js";
 import { clearRuntimeConfigSnapshot } from "../config/config.js";
 import { clearSessionStoreCacheForTest } from "../config/sessions/store-writer-state.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { ADMIN_SCOPE, APPROVALS_SCOPE } from "../gateway/method-scopes.js";
 import { startGatewayServer } from "../gateway/server.js";
 import { connectGatewayClient, disconnectGatewayClient } from "../gateway/test-helpers.e2e.js";
@@ -26,7 +26,7 @@ import { setActivePluginRegistry } from "../plugins/runtime.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { captureEnv, setTestEnvValue } from "../test-utils/env.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
-import { createOCodingTools } from "./agent-tools.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
 import { getFinishedSession } from "./bash-process-registry.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
 import type { ExecApprovalFollowupOutcome } from "./bash-tools.exec-result.types.js";
@@ -61,12 +61,12 @@ function requireApprovalId(details: unknown): string {
 }
 
 function scheduledExec(
-  config: OConfig,
+  config: AurotroneConfig,
   workspaceDir: string,
   approvalFollowup: ExecApprovalFollowupFactory,
 ) {
   return expectDefined(
-    createOCodingTools({
+    createAurotroneCodingTools({
       agentId: "main",
       config,
       workspaceDir,
@@ -99,14 +99,14 @@ describe("gateway-hosted exec approvals", () => {
   });
 
   async function startApprovalGateway(
-    buildConfig: (workspaceDir: string) => Partial<OConfig>,
+    buildConfig: (workspaceDir: string) => Partial<AurotroneConfig>,
     options: { extraEnvKeys?: string[]; configReload?: boolean } = {},
   ) {
     const extraEnvKeys = options.extraEnvKeys ?? [];
     const envSnapshot = captureEnv([...TEST_ENV_KEYS, ...extraEnvKeys]);
     cleanup.push(() => envSnapshot.restore());
 
-    const tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "o-exec-approval-e2e-"));
+    const tempHome = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-exec-approval-e2e-"));
     cleanup.push(() => fs.rm(tempHome, { recursive: true, force: true, maxRetries: 5 }));
 
     const stateDir = path.join(tempHome, ".aurotrone");
@@ -117,7 +117,7 @@ describe("gateway-hosted exec approvals", () => {
     const configPath = path.join(stateDir, "aurotrone.json");
     await fs.mkdir(stateDir, { recursive: true });
     const claim = await acquireGatewayE2ePortBlock();
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         ownership: "explicit",
         defaults: { workspace: workspaceDir },
@@ -360,7 +360,7 @@ describe("gateway-hosted exec approvals", () => {
       });
       const approvalId = requireApprovalId(pending.details);
 
-      const helperTools = createOCodingTools({ agentId: "helper", config, workspaceDir });
+      const helperTools = createAurotroneCodingTools({ agentId: "helper", config, workspaceDir });
       const helperProcess = expectDefined(
         helperTools.find((candidate) => candidate.name === "process"),
         "helper process tool",

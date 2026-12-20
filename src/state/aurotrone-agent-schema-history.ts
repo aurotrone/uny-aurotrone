@@ -2,13 +2,13 @@ import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
 import {
   AGENT_ACTIVE_EVENT_FACTS_SCHEMA_VERSION,
   withoutAgentActiveEventFacts,
-} from "./o-agent-active-event-facts-schema.js";
-import { withoutAgentColdArchiveChunks } from "./o-agent-cold-archive-chunks-schema.js";
-import { withoutAgentColdNavigation } from "./o-agent-cold-navigation-schema.js";
+} from "./aurotrone-agent-active-event-facts-schema.js";
+import { withoutAgentColdArchiveChunks } from "./aurotrone-agent-cold-archive-chunks-schema.js";
+import { withoutAgentColdNavigation } from "./aurotrone-agent-cold-navigation-schema.js";
 import {
   AGENT_CREATION_OPERATIONS_SCHEMA_VERSION,
   withoutAgentCreationOperations,
-} from "./o-agent-creation-operations-schema.js";
+} from "./aurotrone-agent-creation-operations-schema.js";
 import {
   AGENT_COLD_ARCHIVE_CHUNKS_SCHEMA_VERSION,
   AGENT_COLD_NAVIGATION_SCHEMA_VERSION,
@@ -22,37 +22,37 @@ import {
   CANONICAL_SESSION_VALIDATION_SCHEMA_VERSION,
   CANONICAL_SESSION_WRITER_VALIDATION_SCHEMA_VERSION,
   SESSION_PARTICIPANTS_TABLE,
-} from "./o-agent-db-contract.js";
-import { withLegacyAgentIndexes } from "./o-agent-index-retirement-migration.js";
+} from "./aurotrone-agent-db-contract.js";
+import { withLegacyAgentIndexes } from "./aurotrone-agent-index-retirement-migration.js";
 import {
   AGENT_MEMBER_ACCESS_SCHEMA_VERSION,
   withoutAgentMemberAccess,
-} from "./o-agent-member-access-schema.js";
-import { withLegacyAgentMemoryRevisionTriggers } from "./o-agent-memory-revision-migration.js";
+} from "./aurotrone-agent-member-access-schema.js";
+import { withLegacyAgentMemoryRevisionTriggers } from "./aurotrone-agent-memory-revision-migration.js";
 import {
   AGENT_PENDING_INPUT_ENDINGS_SCHEMA_VERSION,
   withoutAgentPendingInputEndings,
-} from "./o-agent-pending-input-endings-schema.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
+} from "./aurotrone-agent-pending-input-endings-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
 import {
   SESSION_ENTRY_SNAPSHOTS_SCHEMA_VERSION,
   withoutSessionEntrySnapshotsSchema,
-} from "./o-agent-session-snapshots-schema.js";
-import { withoutAgentColdCleanupMarks } from "./o-agent-session-transcript-archive-schema.js";
+} from "./aurotrone-agent-session-snapshots-schema.js";
+import { withoutAgentColdCleanupMarks } from "./aurotrone-agent-session-transcript-archive-schema.js";
 import {
   withLegacyAgentStorageSchema,
   withoutAgentOptionalReferencesIndex,
-} from "./o-agent-storage-schema.js";
+} from "./aurotrone-agent-storage-schema.js";
 import {
   AGENT_TOOL_USAGE_SCHEMA_VERSION,
   withoutAgentToolUsage,
-} from "./o-agent-tool-usage-schema.js";
-import { withoutAgentTrajectoryArchive } from "./o-agent-trajectory-archive-schema.js";
-import { withoutTrajectoryPayloadColumns } from "./o-agent-trajectory-storage-migration.js";
+} from "./aurotrone-agent-tool-usage-schema.js";
+import { withoutAgentTrajectoryArchive } from "./aurotrone-agent-trajectory-archive-schema.js";
+import { withoutTrajectoryPayloadColumns } from "./aurotrone-agent-trajectory-storage-migration.js";
 import {
   AGENT_ARCHIVE_UNDO_SCHEMA_VERSION,
   AGENT_TRAJECTORY_ARCHIVE_SCHEMA_VERSION,
-} from "./o-schema-versions.js";
+} from "./aurotrone-schema-versions.js";
 
 export const LEGACY_ENTRY_VALIDITY_TRIGGERS_SQL = `
 CREATE TRIGGER IF NOT EXISTS session_nodes_entry_valid_after_insert
@@ -358,7 +358,7 @@ const AGENT_SCHEMA_BEFORE_SESSION_DELETION_INDEXES =
     "",
   );
 
-export function getOAgentMigrationSchema(targetVersion: number): string {
+export function getAurotroneAgentMigrationSchema(targetVersion: number): string {
   const schemaSql =
     targetVersion < 39
       ? AGENT_SCHEMA_BEFORE_SESSION_DELETION_INDEXES

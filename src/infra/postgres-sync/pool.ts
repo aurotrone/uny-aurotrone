@@ -40,13 +40,13 @@ type PoolService = {
   peers: PostgresPoolEndpoint[];
 };
 
-const selfRootDiagnostic = createDiagnosticChannel("o.postgres.pool.self-root");
+const selfRootDiagnostic = createDiagnosticChannel("aurotrone.postgres.pool.self-root");
 
 function startPool(): PostgresPoolEndpoints {
   if (!isMainThread && recordPostgresPoolSelfRoot()) {
     const event = { threadId, owner: workerScriptName(process.argv[1] ?? "") };
     selfRootDiagnostic.publish(event);
-    const diagnostics = new BroadcastChannel("o.postgres.pool.self-root");
+    const diagnostics = new BroadcastChannel("aurotrone.postgres.pool.self-root");
     diagnostics.unref();
     // oxlint-disable-next-line unicorn/require-post-message-target-origin
     diagnostics.postMessage(event);

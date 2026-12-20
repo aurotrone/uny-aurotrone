@@ -1,8 +1,8 @@
 import {
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseForTest,
   createChannelIngressQueueForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { registerSignalApprovalReactionTarget } from "./approval-reactions.js";
 import { startSignalIngressMonitor } from "./signal-ingress.js";
@@ -11,7 +11,7 @@ const reactionStores = await vi.hoisted(() => import("./approval-reactions.test-
 const resolveApproval = vi.hoisted(() => vi.fn());
 
 // mock-isolation: simulate approval failures without sending requests to a real Gateway.
-vi.mock("o/plugin-sdk/approval-gateway-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/approval-gateway-runtime", () => ({
   resolveApprovalOverGateway: resolveApproval,
 }));
 
@@ -25,7 +25,7 @@ type SignalIngressPayload = Parameters<SignalIngressQueue["enqueue"]>[1];
 
 const dirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(() => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     vi.restoreAllMocks();
     cleanup();
   }),
@@ -39,7 +39,7 @@ it(
     const queue = createChannelIngressQueueForTests<SignalIngressPayload>({
       channelId: "signal",
       accountId: "default",
-      stateDir: dirs.make("o-signal-ingress-replay-"),
+      stateDir: dirs.make("aurotrone-signal-ingress-replay-"),
     });
     let adopt: (() => void | Promise<void>) | undefined;
     resolveApproval.mockRejectedValueOnce(new Error("gateway 503")).mockImplementation(async () => {

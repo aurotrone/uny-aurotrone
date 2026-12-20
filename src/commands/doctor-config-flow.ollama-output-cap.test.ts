@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import { afterEach, expect, it, vi } from "vitest";
 import { createCliTtyMock } from "../cli/test-runtime-capture.js";
 import { applyUnsetPathsForWrite } from "../config/config-path-mutation.js";
-import { writeOConfig } from "../config/test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { runInitialConfigWriteHealth } from "../flows/doctor-health-contribution-runners.config.js";
 import { prepareDoctorContext } from "./doctor-config-flow.test-support.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
@@ -65,11 +65,11 @@ const config = {
   agents: { defaults: { model: "ollama/deepseek-v4.1-flash:cloud" } },
   gateway: { mode: "local" },
   models: { providers: { ollama: provider, "ollama-cloud": direct } },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
 it("removes only the individually confirmed Ollama Cloud output cap from saved config", () =>
   withDoctorConfigPreflightHome(async (home) => {
-    const configPath = await writeOConfig(home, config);
+    const configPath = await writeAurotroneConfig(home, config);
     const prompts: string[] = [];
     confirm.mockImplementation(({ message, initialValue }) => {
       if (!message.includes("maxTokens")) {
@@ -102,7 +102,7 @@ it("removes only the individually confirmed Ollama Cloud output cap from saved c
 it.each([{ maxTokens: 2048 }, { params: { num_predict: -1 } }])(
   "does not offer materialized caps or routes with a provider override (%o)",
   async (override) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       models: {
         providers: {
           ollama: { ...provider, models: [flash] },

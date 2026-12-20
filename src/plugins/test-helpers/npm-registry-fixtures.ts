@@ -64,7 +64,7 @@ export async function packPlugins(rootDir: string, packages: PackageInputs) {
       await writeFixture(hookDir, "HOOK.md", hookManifest);
       await writeFixture(hookDir, "handler.js", "export default async () => {};\n");
     } else {
-      await writeFixture(packageDir, "o.plugin.json", {
+      await writeFixture(packageDir, "aurotrone.plugin.json", {
         id: pluginId,
         name: pluginId,
         configSchema: { type: "object" },

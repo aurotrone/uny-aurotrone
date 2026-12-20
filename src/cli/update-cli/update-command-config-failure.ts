@@ -2,7 +2,7 @@ import { sanitizeTerminalText } from "../../../packages/terminal-core/src/safe-t
 import { findRetiredConfigUpgradeRequirement } from "../../commands/doctor/shared/retired-config-formats.js";
 import { isConfigReadFailure } from "../../config/io.invalid-config.js";
 import { formatConfigIssueLines } from "../../config/issue-format.js";
-import type { ConfigFileSnapshot } from "../../config/types.o.js";
+import type { ConfigFileSnapshot } from "../../config/types.aurotrone.js";
 import { collectNestedErrorCandidates } from "../../infra/error-graph-internal.js";
 import { GatewayLockNamespaceError } from "../../infra/gateway-lock-payload.js";
 import { GatewayStateOwnerContentionError } from "../../infra/gateway-state-owner-errors.js";
@@ -116,7 +116,7 @@ export function createUpdateConfigFailure(
     sourceNextAction ??
     retired?.nextAction ??
     (includeOwnedLegacyRoster
-      ? "Doctor cannot safely rewrite this include-owned legacy roster. Back up the root config, included files, and persisted state, then temporarily consolidate the original legacy config into one aurotrone.json. Preserve roster order, legacy markers, environment and secret references, and configured path meanings. Run `aurotrone doctor --fix` or retry the update; after repair and `aurotrone config validate` succeed, split the repaired config back into includes and validate again. See https://docs.o.ai/gateway/doctor/config-migrations#agent-roster-migration."
+      ? "Doctor cannot safely rewrite this include-owned legacy roster. Back up the root config, included files, and persisted state, then temporarily consolidate the original legacy config into one aurotrone.json. Preserve roster order, legacy markers, environment and secret references, and configured path meanings. Run `aurotrone doctor --fix` or retry the update; after repair and `aurotrone config validate` succeed, split the repaired config back into includes and validate again. See https://docs.aurotrone.ai/gateway/doctor/config-migrations#agent-roster-migration."
       : includedLegacy
         ? `The update migrates ${snapshot.legacyIssues.map((issue) => issue.path).join(", ")} automatically only in a single-file config, and this config uses includes. Keep these settings as they are; do not remove them, because the installed version can then change behavior (a removed disabled heartbeat falls back to the default heartbeat). Back up the root config and included files, temporarily consolidate the included files into one aurotrone.json, correct any other errors listed above, and retry the update. After it succeeds and \`aurotrone config validate\` passes, split the config back into includes.`
         : "Run `aurotrone doctor --fix` to repair retired or unrecognized configuration fields, then correct any remaining errors before retrying.");

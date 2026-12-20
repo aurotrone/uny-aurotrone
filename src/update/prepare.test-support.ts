@@ -6,13 +6,13 @@ import { promisify } from "node:util";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { requireNodeTool } from "../../test/helpers/node-toolchain.js";
 import { toolingMtsEntrypoints } from "../../test/scripts/tooling-mts-runtime.test-support.mts";
-import * as oRoot from "../infra/o-root.js";
+import * as aurotroneRoot from "../infra/aurotrone-root.js";
 import {
   resolveRuntimeWorkerUrl,
   runtimeNeedsTypeScriptLoader,
 } from "../infra/runtime-worker-url.js";
 import { closeDefaultRetainedNativeWorkerSource } from "../infra/worker-native-lifecycle.js";
-import type { OSchemaVersions } from "../state/o-schema-versions.js";
+import type { AurotroneSchemaVersions } from "../state/aurotrone-schema-versions.js";
 import type { CheckReleaseResult } from "./check-release.js";
 import { prepareGit } from "./prepare-git.js";
 import { resolveTarget } from "./target.js";
@@ -31,7 +31,7 @@ export async function executable(name: string, source: string, runtime = process
 }
 
 beforeEach(async () => {
-  root = await fs.mkdtemp(path.join(os.tmpdir(), "o-prepare-"));
+  root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-prepare-"));
   bin = path.join(root, "bin");
   await fs.mkdir(bin);
   node = path.join(bin, "node");
@@ -53,7 +53,7 @@ beforeEach(async () => {
     vi.stubEnv(key, tmp);
   }
   vi.stubEnv("AUROTRONE_HOME", root);
-  vi.spyOn(oRoot, "resolveOPackageRootsSync").mockReturnValue([]);
+  vi.spyOn(aurotroneRoot, "resolveAurotronePackageRootsSync").mockReturnValue([]);
 });
 afterEach(async () => {
   await closeDefaultRetainedNativeWorkerSource();
@@ -66,7 +66,7 @@ export async function repository(
   failBuild: boolean | string = false,
   engine = ">=1",
   releaseAware: boolean | CheckReleaseResult = false,
-  schemaVersions?: OSchemaVersions,
+  schemaVersions?: AurotroneSchemaVersions,
   pluginCommand = "console.log(JSON.stringify({status:'ok',changed:false,warnings:[],sync:{changed:false,switchedToBundled:[],switchedToNpm:[],warnings:[],errors:[]},npm:{outcomes:[]}}));",
   version = "2026.11.21",
 ) {
@@ -96,7 +96,7 @@ export async function repository(
   }
   const check = typeof releaseAware === "object" ? releaseAware : { ok: true, surfaces: [] };
   await fs.writeFile(
-    path.join(source, "o.mjs"),
+    path.join(source, "aurotrone.mjs"),
     `import { spawnSync } from 'node:child_process';
     import fs from 'node:fs';
     if (process.argv.includes('check-release')) {

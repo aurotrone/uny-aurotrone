@@ -3,10 +3,10 @@ import {
   joinChannelCommandSources,
   trimChannelCommandSource,
   type ChannelCommandSource,
-} from "o/plugin-sdk/channel-inbound";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createRuntimeConfigReader } from "o/plugin-sdk/runtime-config-snapshot";
-import { isRecord, readStringValue as readString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createRuntimeConfigReader } from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { isRecord, readStringValue as readString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { AurotroneConfig, HistoryEntry, PluginRuntime, RuntimeEnv } from "../runtime-api.js";
 import type { handleFeishuMessage } from "./bot.js";
 import {

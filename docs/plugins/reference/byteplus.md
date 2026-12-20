@@ -1,5 +1,5 @@
 ---
-summary: "Adds BytePlus, BytePlus Plan model provider support to O."
+summary: "Adds BytePlus, BytePlus Plan model provider support to Aurotrone."
 read_when:
   - You are installing, configuring, or auditing the byteplus plugin
 title: "BytePlus plugin reference"
@@ -7,10 +7,10 @@ title: "BytePlus plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the o-plugin-reference:manual-start and
-o-plugin-reference:manual-end comment markers. -->
+between the aurotrone-plugin-reference:manual-start and
+aurotrone-plugin-reference:manual-end comment markers. -->
 
-Adds BytePlus, BytePlus Plan model provider support to O.
+Adds BytePlus, BytePlus Plan model provider support to Aurotrone.
 
 ## Distribution
 

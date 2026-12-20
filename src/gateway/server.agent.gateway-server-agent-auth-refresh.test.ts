@@ -43,7 +43,7 @@ import {
 
 installGatewayTestHooks({ scope: "suite" });
 
-const gatewaySuite = installConnectedSessionStoreGatewaySuite("o-gw-auth-refresh-", {
+const gatewaySuite = installConnectedSessionStoreGatewaySuite("aurotrone-gw-auth-refresh-", {
   client: { id: "gateway-client", version: "1.0.0", platform: "test", mode: "backend" },
 });
 
@@ -108,9 +108,9 @@ async function expectCompleted(rpc: ReturnType<typeof sendAgentRpc>) {
 
 async function mockPublication(agentDir: string, result: () => Promise<void>) {
   const models = await import("../agents/models-config.core.js");
-  const ensure = models.ensureOModelsJsonWithInput;
+  const ensure = models.ensureAurotroneModelsJsonWithInput;
   return vi
-    .spyOn(models, "ensureOModelsJsonWithInput")
+    .spyOn(models, "ensureAurotroneModelsJsonWithInput")
     .mockImplementation(async (config, dir, options) => {
       if (dir !== agentDir) {
         return await ensure(config, dir, options);
@@ -281,7 +281,7 @@ test("re-admits a worktree run whose runtime was replaced during workspace prepa
     .spyOn(handlerHelpers, "canPrepareAgentSessionWorktree")
     .mockReturnValue(true);
   const workspace = await import("./server-methods/session-create-project.js");
-  const worktreeDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-worktree-run-"));
+  const worktreeDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-worktree-run-"));
   const preparing = createDeferred();
   const prepared = createDeferred();
   using prepareSpy = vi

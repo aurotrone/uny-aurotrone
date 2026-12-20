@@ -8,12 +8,12 @@ import {
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { getAdmittedSqliteSchemaFacts } from "../../infra/sqlite-schema-facts.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import {
   admittedSchemaHasPendingInputConsumptionColumn,
   hasPendingInputConsumptionColumn,
-} from "../../state/o-agent-pending-inputs-schema.js";
+} from "../../state/aurotrone-agent-pending-inputs-schema.js";
 import type { SessionAccessScope } from "./session-accessor.sqlite-contract.js";
 import {
   getSessionKysely,
@@ -92,7 +92,7 @@ export type ReadCopiedReceiptCounts = (
 ) => ReadonlyMap<string, number>;
 
 export function moveCopiedCollectionReceipts(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   scope: ResolvedTranscriptScope,
   copies: ReadonlyMap<string, SessionMessageEntry>,
   readReceiptCounts?: ReadCopiedReceiptCounts,
@@ -154,7 +154,7 @@ export function listSessionPendingInputReceipts(
     return [];
   }
   const resolved = resolveSqliteTranscriptScope(scope);
-  const result = withOAgentDatabaseReadOnly((database) => {
+  const result = withAurotroneAgentDatabaseReadOnly((database) => {
     if (!hasReceiptSchema(database.db)) {
       return [];
     }

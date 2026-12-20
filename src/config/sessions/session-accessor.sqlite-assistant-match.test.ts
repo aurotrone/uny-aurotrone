@@ -131,7 +131,7 @@ describe("persisted assistant transcript matching", () => {
       message: {
         role: "assistant",
         idempotencyKey: "wanted",
-        __o: { runId: "wanted-run" },
+        __aurotrone: { runId: "wanted-run" },
         content: "complete answer ".repeat(256),
         provider: "aurotrone",
         model: "delivery-mirror",
@@ -148,7 +148,7 @@ describe("persisted assistant transcript matching", () => {
             ...event.message,
             role: seq % 2 ? "toolResult" : "assistant",
             idempotencyKey: "other",
-            __o: { runId: "other-run" },
+            __aurotrone: { runId: "other-run" },
           },
         }),
         true,

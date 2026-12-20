@@ -1,36 +1,36 @@
 import { SqliteReadOnlyInspectionContentionError } from "../infra/sqlite-readonly-worker-protocol.js";
 import { isSqliteSnapshotCapacityError } from "../infra/sqlite-snapshot-capacity-error.js";
 import {
-  describeRunningOBuild,
+  describeRunningAurotroneBuild,
   isNewerSqliteWriterVersion,
   SqliteSchemaVersionError,
 } from "../infra/sqlite-user-version.js";
 import { VERSION } from "../version.js";
 import type {
   DeferredStateSchemaPublication,
-  IncompatibleODatabase,
-  IndeterminateODatabase,
-  ODatabaseSchemaPreflightOperation,
-} from "./o-database-preflight.types.js";
-import { AUROTRONE_DATABASE_SCHEMA_DOCS_URL } from "./o-state-db-contract.js";
-import type { StateSchemaPublicationBlocker } from "./o-state-schema-publication.js";
+  IncompatibleAurotroneDatabase,
+  IndeterminateAurotroneDatabase,
+  AurotroneDatabaseSchemaPreflightOperation,
+} from "./aurotrone-database-preflight.types.js";
+import { AUROTRONE_DATABASE_SCHEMA_DOCS_URL } from "./aurotrone-state-db-contract.js";
+import type { StateSchemaPublicationBlocker } from "./aurotrone-state-schema-publication.js";
 
-export class ODatabaseSchemaPreflightError extends SqliteSchemaVersionError {
+export class AurotroneDatabaseSchemaPreflightError extends SqliteSchemaVersionError {
   constructor(
-    readonly incompatibleDatabases: readonly IncompatibleODatabase[],
-    options: { operation?: ODatabaseSchemaPreflightOperation } = {},
+    readonly incompatibleDatabases: readonly IncompatibleAurotroneDatabase[],
+    options: { operation?: AurotroneDatabaseSchemaPreflightOperation } = {},
   ) {
     const operation = options.operation ?? "gateway-startup";
     super(formatIncompatibleDatabaseSchemas(incompatibleDatabases, operation));
-    this.name = "ODatabaseSchemaPreflightError";
+    this.name = "AurotroneDatabaseSchemaPreflightError";
   }
 }
 
-function isReadableByThisBuild(database: IncompatibleODatabase): boolean {
+function isReadableByThisBuild(database: IncompatibleAurotroneDatabase): boolean {
   return database.readerFloor !== undefined && database.readerFloor <= database.supportedVersion;
 }
 
-function formatIncompatibleDatabase(database: IncompatibleODatabase): string {
+function formatIncompatibleDatabase(database: IncompatibleAurotroneDatabase): string {
   const agent = database.agentId ? ` for agent ${database.agentId}` : "";
   const writer = isNewerSqliteWriterVersion(database.writerAppVersion)
     ? `It was written by Aurotrone ${database.writerAppVersion}; it is newer than this Gateway (${VERSION}).`
@@ -42,8 +42,8 @@ function formatIncompatibleDatabase(database: IncompatibleODatabase): string {
 }
 
 function formatIncompatibleDatabaseSchemas(
-  incompatibleDatabases: readonly IncompatibleODatabase[],
-  operation: ODatabaseSchemaPreflightOperation,
+  incompatibleDatabases: readonly IncompatibleAurotroneDatabase[],
+  operation: AurotroneDatabaseSchemaPreflightOperation,
 ): string {
   const prefix =
     operation === "doctor"
@@ -54,7 +54,7 @@ function formatIncompatibleDatabaseSchemas(
   return (
     `${prefix} because ${incompatibleDatabases.length} Aurotrone database schema(s) are newer than this build. ` +
     `${incompatibleDatabases.map(formatIncompatibleDatabase).join(" ")} ` +
-    `Refused by ${describeRunningOBuild()}. ` +
+    `Refused by ${describeRunningAurotroneBuild()}. ` +
     (operation === "doctor" && incompatibleDatabases.every(isReadableByThisBuild)
       ? "Doctor maintenance needs a build that supports these schemas. No backup restore is needed: use the newer install, or run aurotrone update, then run Doctor again. "
       : incompatibleDatabases.some((database) =>
@@ -67,9 +67,9 @@ function formatIncompatibleDatabaseSchemas(
 }
 
 export function createIndeterminateDatabaseReadinessError(
-  indeterminate: readonly IndeterminateODatabase[],
-  operation: ODatabaseSchemaPreflightOperation,
-  causes: WeakMap<IndeterminateODatabase, unknown>,
+  indeterminate: readonly IndeterminateAurotroneDatabase[],
+  operation: AurotroneDatabaseSchemaPreflightOperation,
+  causes: WeakMap<IndeterminateAurotroneDatabase, unknown>,
 ): unknown {
   const failures = indeterminate.flatMap((row) => (causes.has(row) ? [causes.get(row)] : []));
   if (operation === "gateway-startup" && indeterminate.length === 1 && failures.length === 1) {

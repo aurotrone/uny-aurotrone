@@ -11,15 +11,15 @@ import { onAgentEvent, type AgentEventPayload } from "../infra/agent-events.js";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../infra/kysely-sync.js";
 import { createSqliteWorkerWriteAdmission } from "../infra/sqlite-worker-store.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import type { DB } from "../state/o-state-db.generated.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  type OStateDatabaseOptions,
-} from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import * as stateWorkerStore from "../state/o-state-worker-store.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  type AurotroneStateDatabaseOptions,
+} from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import * as stateWorkerStore from "../state/aurotrone-state-worker-store.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import { ExecApprovalManager, type ExecApprovalRecord } from "./exec-approval-manager.js";
 import { installTestApprovalClock } from "./exec-approval-manager.test-support.js";
@@ -46,8 +46,8 @@ const tempDirs: string[] = [];
 const subscriptions: Array<() => void> = [];
 type NewOperatorApproval = Parameters<typeof insertOperatorApproval>[0]["approval"];
 
-function createDatabaseOptions(): OStateDatabaseOptions {
-  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-approval-events-"));
+function createDatabaseOptions(): AurotroneStateDatabaseOptions {
+  const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-approval-events-"));
   tempDirs.push(stateDir);
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   return { env: { ...process.env, AUROTRONE_STATE_DIR: stateDir } };
@@ -83,7 +83,7 @@ function createRuntime(
 }
 
 async function insertPendingApproval(params: {
-  databaseOptions: OStateDatabaseOptions;
+  databaseOptions: AurotroneStateDatabaseOptions;
   id: string;
   audienceSessionKeys?: string[];
   createdAtMs?: number;
@@ -145,8 +145,8 @@ describe("operator approval session events", () => {
     }
     vi.useRealTimers();
     vi.restoreAllMocks();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     vi.unstubAllEnvs();
     for (const dir of tempDirs.splice(0)) {
       fs.rmSync(dir, { force: true, recursive: true });
@@ -279,7 +279,7 @@ describe("operator approval session events", () => {
         });
       }
       if (padded) {
-        const { db } = openOStateDatabase(databaseOptions);
+        const { db } = openAurotroneStateDatabase(databaseOptions);
         executeSqliteQuerySync(
           db,
           getNodeSqliteKysely<Pick<DB, "operator_approvals">>(db)
@@ -382,8 +382,8 @@ describe("operator approval session events", () => {
         }
       });
     });
-    const writerContext = captureOStateWorkerContext(databaseOptions);
-    const writing = stateWorkerStore.runOStateWorkerOperation(
+    const writerContext = captureAurotroneStateWorkerContext(databaseOptions);
+    const writing = stateWorkerStore.runAurotroneStateWorkerOperation(
       writerContext,
       (scope) =>
         scope.execute({ type: "operatorApprovals.prepareReplay", input: { nowMs: 5_000 } }),

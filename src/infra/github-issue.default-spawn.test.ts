@@ -10,7 +10,7 @@ describe("submitGithubIssue default GitHub CLI spawn", () => {
   });
 
   it("returns a prefilled handoff when gh is absent from PATH", async () => {
-    const emptyPath = await fs.mkdtemp(path.join(os.tmpdir(), "o-no-gh-"));
+    const emptyPath = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-no-gh-"));
     try {
       vi.stubEnv("VITEST", undefined);
       vi.stubEnv("NODE_ENV", undefined);

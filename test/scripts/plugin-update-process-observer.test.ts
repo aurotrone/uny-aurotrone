@@ -5,7 +5,7 @@ import { observePostCoreCommand } from "../../scripts/e2e/lib/plugin-update/proc
 
 const argv = "node\0entry.js\0update\0--json\0";
 const workerArgv =
-  "node\0/opt/o/dist/infra/update-migrated-finalize.worker.js\0--post-core\0";
+  "node\0/opt/aurotrone/dist/infra/update-migrated-finalize.worker.js\0--post-core\0";
 const marker = "AUROTRONE_UPDATE_POST_CORE=1\0";
 const procError = (code: string) => Object.assign(new Error(`proc read: ${code}`), { code });
 
@@ -76,7 +76,7 @@ describe("plugin update command observation", () => {
     }
     const outcome = observePostCoreCommand(child, "update");
     await vi.advanceTimersByTimeAsync(20);
-    setProc(11, { cmdline: "o-update\0", environ: procError("EACCES") });
+    setProc(11, { cmdline: "aurotrone-update\0", environ: procError("EACCES") });
     files.set("/proc/12/cmdline", procError("ESRCH"));
     await vi.advanceTimersByTimeAsync(20);
     files.set("/proc/10/task/10/children", "");

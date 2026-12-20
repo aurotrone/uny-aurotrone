@@ -1,9 +1,9 @@
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AnyAgentTool, OPluginToolContext } from "o/plugin-sdk/plugin-entry";
-import { runCommandWithTimeout } from "o/plugin-sdk/process-runtime";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
+import type { AnyAgentTool, AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
+import { runCommandWithTimeout } from "aurotrone/plugin-sdk/process-runtime";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
 import { Type, type Static } from "typebox";
 import { Value } from "typebox/value";
 
@@ -218,7 +218,7 @@ function clearToolAllowances(byProvider: Record<string, unknown> | undefined) {
   };
 }
 
-export function createAutoReviewTool(context: OPluginToolContext<2>): AnyAgentTool | null {
+export function createAutoReviewTool(context: AurotronePluginToolContext<2>): AnyAgentTool | null {
   const sandbox = context.sandbox;
   const modelExecution = context.modelExecution;
   const skillRoot = sandbox?.installedSkillRoots.autoreview;
@@ -273,9 +273,9 @@ export function createAutoReviewTool(context: OPluginToolContext<2>): AnyAgentTo
               budgetTimer.unref?.();
             });
       const work = async () => {
-        const directory = `/tmp/o-autoreview-${randomUUID()}`;
+        const directory = `/tmp/aurotrone-autoreview-${randomUUID()}`;
         const hostDirectory = await fs.mkdtemp(
-          path.join(resolvePreferredOTmpDir(), "autoreview-"),
+          path.join(resolvePreferredAurotroneTmpDir(), "autoreview-"),
         );
         let helperRun: ReturnType<typeof python> | undefined;
         const helperSettled = new AbortController();
@@ -369,7 +369,7 @@ export function createAutoReviewTool(context: OPluginToolContext<2>): AnyAgentTo
                 const cwd = path.join(hostDirectory, "workspace");
                 await fs.mkdir(cwd, { mode: 0o700 });
                 const { resolveAgentConfig } =
-                  await import("o/plugin-sdk/agent-scope-runtime");
+                  await import("aurotrone/plugin-sdk/agent-scope-runtime");
                 scope.assertCurrent();
                 const config =
                   context.getRuntimeConfig?.() ?? context.runtimeConfig ?? context.config ?? {};
@@ -471,7 +471,7 @@ export function createAutoReviewTool(context: OPluginToolContext<2>): AnyAgentTo
                     result.cleanup !== "uncertain";
                   if (!succeeded) {
                     const { redactSensitiveText } =
-                      await import("o/plugin-sdk/logging-core");
+                      await import("aurotrone/plugin-sdk/logging-core");
                     scope.assertCurrent();
                     const detail = redactSensitiveText(result.stderr, { mode: "tools" }).slice(
                       -4096,

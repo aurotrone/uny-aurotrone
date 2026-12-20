@@ -14,7 +14,7 @@
 }
 
 @media (max-width: 640px) {
-  o-search-page .settings-row__control > .model-picker {
+  aurotrone-search-page .settings-row__control > .model-picker {
     width: 100%;
   }
 }
@@ -31,7 +31,7 @@
   transform: rotate(90deg);
 }
 
-o-search-page .settings-row__control > .settings-row {
+aurotrone-search-page .settings-row__control > .settings-row {
   padding: 0;
   min-height: 0;
 

@@ -31,7 +31,7 @@ const ringStyle = (root: Element, selector: string) =>
 const finishAnimations = (element: Element) =>
   Promise.all(element.getAnimations().map((animation) => animation.finished));
 function mockNative() {
-  vi.stubGlobal("webkit", { messageHandlers: { oBrowser: { postMessage: vi.fn() } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: { postMessage: vi.fn() } } });
   onTestFinished(() => {
     vi.unstubAllGlobals();
   });
@@ -50,7 +50,7 @@ const ownerOptions = (root: Element) =>
   [
     ...root
       .querySelector("#sidebar-session-owner-title")!
-      .closest("o-select-picker")!
+      .closest("aurotrone-select-picker")!
       .querySelectorAll<HTMLElement>(".picker-select__option:not([hidden]) .picker-select__label"),
   ].map((label) => label.textContent!.trim());
 

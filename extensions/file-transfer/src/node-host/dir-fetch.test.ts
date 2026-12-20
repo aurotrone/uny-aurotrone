@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
-import * as processRuntime from "o/plugin-sdk/process-runtime";
+import * as processRuntime from "aurotrone/plugin-sdk/process-runtime";
 import { assert, expect, it, vi } from "vitest";
 import { createTarArchive } from "./dir-fetch-archive.js";
 import { handleDirFetch } from "./dir-fetch.js";

@@ -8,8 +8,8 @@ import {
   type SessionControllerInput,
 } from "../../../sessions/session-controller.mailbox.js";
 import { captureSessionTarget } from "../../../sessions/session-controller.target.js";
-import type { OStateDatabase } from "../../../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
+import type { AurotroneStateDatabase } from "../../../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
 import { subagentRuns } from "../registry/subagent-registry-memory.js";
 import type { SubagentRunRecord } from "../registry/subagent-registry.types.js";
 import { settleSubagentCompletionInHistory } from "./subagent-completion-admission.store.js";
@@ -20,7 +20,7 @@ import {
 } from "./subagent-completion-admission.test-helpers.js";
 
 function reservationState(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   wake?: SubagentRunRecord["requesterSettleWake"],
 ) {
   const entry = records().subagent;
@@ -78,7 +78,7 @@ async function withMailbox(
 it("retires the completion input only after history settlement commits", () =>
   withMailbox(async ({ reserve, settle, database }) => {
     const completion = reserve("subagent-completion:completion-run:4");
-    const context = captureOStateWorkerContext();
+    const context = captureAurotroneStateWorkerContext();
     database.db.exec(
       "CREATE TRIGGER reject_settlement BEFORE UPDATE ON subagent_runs BEGIN SELECT RAISE(ABORT, 'settlement rejected'); END",
     );

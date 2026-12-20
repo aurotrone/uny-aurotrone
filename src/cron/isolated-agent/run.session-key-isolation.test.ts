@@ -1,4 +1,4 @@
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { assert, describe, expect, it } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { runInitialModelFallbackAttempt } from "../../agents/test-helpers/model-fallback-runner.test-support.js";
@@ -80,7 +80,7 @@ describe("runCronIsolatedAgentTurn isolated session identity", () => {
     });
     expect(a.sessionFile).toBeUndefined();
     expect(b.sessionId).toBe("run-b");
-    expect(a.promptCacheKey).toMatch(/^o-cron-[a-f0-9]{32}$/u);
+    expect(a.promptCacheKey).toMatch(/^aurotrone-cron-[a-f0-9]{32}$/u);
     expect(b.promptCacheKey).toBe(a.promptCacheKey);
     expect(a.promptCacheKey).not.toContain("run-a");
     expect(a.promptCacheKey).not.toContain("daily-monitor");

@@ -12,7 +12,7 @@ import {
   createFixtureProviderModels,
   createFixtureRouteModels,
 } from "../../agents/test-helpers/model-fallback-config-fixture.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import { triggerSessionPatchHook } from "../../gateway/session-patch-hooks.js";
 import { enqueueSystemEvent } from "../../infra/system-events.js";
@@ -29,7 +29,7 @@ import { resolveReplyExecOverrides } from "./get-reply-exec-overrides.js";
 import { refreshQueuedFollowupSession } from "./queue.js";
 import { buildTestCtx } from "./test-ctx.js";
 
-async function routeDirectives(body: string, cfg: OConfig) {
+async function routeDirectives(body: string, cfg: AurotroneConfig) {
   const result = await routeReplyDirectivesForTest(
     buildTestCtx({ Body: body, CommandBody: body, CommandAuthorized: true }),
     { cfg },
@@ -321,7 +321,7 @@ describe("mixed inline directives", () => {
     { body: "please reply /list -s", selectsModel: false },
     { body: "/list -s please reply", selectsModel: true },
   ])("admits the list model alias only at message start: $body", async ({ body, selectsModel }) => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       commands: { text: true },
       agents: { defaults: { models: { "openai/gpt-5.6-luna": { alias: "list" } } } },
     };
@@ -410,7 +410,7 @@ describe("mixed inline directives", () => {
   });
 
   it("keeps routed exec policy on its message without changing session placement", async () => {
-    const cfg = { commands: { text: true }, agents: { defaults: {} } } as OConfig;
+    const cfg = { commands: { text: true }, agents: { defaults: {} } } as AurotroneConfig;
     const sessionEntry = createSessionEntry({ execHost: "node", execNode: "worker-1" });
     const initialEntry = { ...sessionEntry };
     for (const [body, security, ask] of [
@@ -470,7 +470,7 @@ describe("mixed inline directives", () => {
   });
 
   it("rejects operator-denied directives without session or provider effects", async () => {
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       plugins: { enabled: false },
       agents: {
         defaults: {

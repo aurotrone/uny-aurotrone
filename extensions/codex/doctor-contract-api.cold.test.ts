@@ -4,10 +4,10 @@ import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { stateMigrations } from "./doctor-contract-api.js";
 
-vi.mock("o/plugin-sdk/session-store-runtime", () => {
+vi.mock("aurotrone/plugin-sdk/session-store-runtime", () => {
   throw new Error("empty Doctor migrations must not load the session runtime");
 });
-vi.mock("o/plugin-sdk/sqlite-runtime", () => {
+vi.mock("aurotrone/plugin-sdk/sqlite-runtime", () => {
   throw new Error("empty Doctor migrations must not load the SQLite runtime");
 });
 
@@ -23,7 +23,7 @@ it("normalizes config without loading sidecar migration code", async () => {
         plugins: {
           entries: {
             codex: {
-              config: { codexDynamicToolsProfile: "o-compat", retained: true },
+              config: { codexDynamicToolsProfile: "aurotrone-compat", retained: true },
             },
           },
         },
@@ -38,7 +38,7 @@ it("normalizes config without loading sidecar migration code", async () => {
 });
 
 it("detects Codex legacy state without loading session storage", async () => {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-codex-doctor-cold-"));
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-doctor-cold-"));
   const stateDir = path.join(root, "state");
   const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
   const openStore = vi.fn(() => {

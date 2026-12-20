@@ -1,17 +1,17 @@
-import type { OpenKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
+import type { OpenKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const loadWebMediaMock = vi.hoisted(() => vi.fn());
 
-vi.mock("o/plugin-sdk/web-media", () => {
+vi.mock("aurotrone/plugin-sdk/web-media", () => {
   return {
     loadWebMedia: (...args: unknown[]) => loadWebMediaMock(...args),
   };
@@ -26,14 +26,14 @@ import { setZaloRuntime } from "./runtime.js";
 
 const testStateDirs = useAutoCleanupTempDirTracker((cleanup) => {
   afterAll(async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     cleanup();
   });
 });
 const testStateEnv: NodeJS.ProcessEnv = {
   ...process.env,
-  AUROTRONE_STATE_DIR: testStateDirs.make("o-zalo-media-", resolvePreferredOTmpDir()),
+  AUROTRONE_STATE_DIR: testStateDirs.make("aurotrone-zalo-media-", resolvePreferredAurotroneTmpDir()),
 };
 
 function createMockResponse() {
@@ -144,8 +144,8 @@ describe("zalo outbound hosted media", () => {
   it("uses the current runtime's state after runtime replacement", async () => {
     const hostedUrl = new URL(await prepareMedia());
     const replacementStateDir = testStateDirs.make(
-      "o-zalo-media-replacement-",
-      resolvePreferredOTmpDir(),
+      "aurotrone-zalo-media-replacement-",
+      resolvePreferredAurotroneTmpDir(),
     );
     try {
       installZaloRuntimeForTest({ ...testStateEnv, AUROTRONE_STATE_DIR: replacementStateDir });

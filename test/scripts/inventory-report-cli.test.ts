@@ -37,7 +37,7 @@ it.each([runEnvReport, runSkipReport])("wires the report CLI to JSON output and 
 });
 
 it("registers include-allowed only for the env report", () => {
-  const root = fixture("src/test-utils/o-test-state.ts");
+  const root = fixture("src/test-utils/aurotrone-test-state.ts");
   const stdout = vi.spyOn(process.stdout, "write").mockReturnValue(true);
   expect(runEnvReport(["--repo-root", root])).toBe(0);
   expect(stdout).not.toHaveBeenCalledWith(expect.stringContaining("Allowed harness findings:"));

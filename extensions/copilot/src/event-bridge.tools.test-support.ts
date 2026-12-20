@@ -1,5 +1,5 @@
 import type { SessionEvent } from "@microsoft/copilot-sdk";
-import { onAgentEvent as subscribeAgentEvents } from "o/plugin-sdk/agent-harness-runtime";
+import { onAgentEvent as subscribeAgentEvents } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { expect, it, vi } from "vitest";
 import { attachEventBridge, type SessionLike } from "./event-bridge.js";
 

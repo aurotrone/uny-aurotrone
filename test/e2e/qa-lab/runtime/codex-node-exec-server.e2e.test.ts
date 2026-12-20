@@ -5,8 +5,8 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { setTimeout as waitForProofTick } from "node:timers/promises";
 import { promisify } from "node:util";
-import type { GatewayClient } from "o/plugin-sdk/gateway-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { GatewayClient } from "aurotrone/plugin-sdk/gateway-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   createQaGatewayChild,
@@ -17,7 +17,7 @@ import {
   GATEWAY_CLIENT_MODES,
   GATEWAY_CLIENT_NAMES,
 } from "../../../../packages/gateway-protocol/src/client-info.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import type { GatewayClientOptions } from "../../../../src/gateway/client.js";
 import { readGatewayLockProcessCmdline } from "../../../../src/infra/gateway-lock-process.js";
 import { isPidDefinitelyDead } from "../../../../src/shared/pid-alive.js";
@@ -450,12 +450,12 @@ describe("Codex paired-device exec-server carrier", () => {
     "keeps approved native execution on the real node, reconciles files, and never resumes a disconnect",
     { timeout: 360_000 },
     async ({ signal }) => {
-      const root = tempDirs.make("o-codex-node-exec-server-");
+      const root = tempDirs.make("aurotrone-codex-node-exec-server-");
       const nodeRoot = path.join(root, "node");
       const nodeHome = path.join(nodeRoot, "home");
       const nodeState = path.join(nodeRoot, "state");
       const nodeTmp = path.join(nodeRoot, "tmp");
-      const nodeConfigPath = path.join(nodeRoot, "o.json");
+      const nodeConfigPath = path.join(nodeRoot, "aurotrone.json");
       await Promise.all(
         [nodeHome, nodeState, nodeTmp].map(
           async (dir) => await fs.mkdir(dir, { recursive: true, mode: 0o700 }),
@@ -523,7 +523,7 @@ describe("Codex paired-device exec-server carrier", () => {
         });
         reviewer = await connectApprovalReviewer(gateway);
 
-        const nodeConfig: OConfig = {
+        const nodeConfig: AurotroneConfig = {
           gateway: { mode: "local" },
           plugins: { allow: ["codex"], entries: { codex: { enabled: false } } },
           nodeHost: { workerRuns: { enabled: true }, skills: { enabled: false } },

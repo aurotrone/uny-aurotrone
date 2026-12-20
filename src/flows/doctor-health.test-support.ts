@@ -5,18 +5,18 @@ import type * as restart from "../cli/daemon-cli/restart-health.js";
 import { createConfigIO } from "../config/io.factory.js";
 import { hashConfigRaw } from "../config/io.read-helpers.js";
 import { ConfigWritePostCommitError } from "../config/io.write-errors.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   UpdateDoctorError,
   type UpdatePostInstallDoctorResult,
 } from "../infra/update-doctor-result.js";
-import type { OStateDatabase } from "../state/o-state-db-contract.js";
-import { OStateLeaseError } from "../state/o-state-lease-error.js";
-import { UpdateSchemaRefusalError } from "../state/o-update-schema-refusal.js";
+import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
+import { AurotroneStateLeaseError } from "../state/aurotrone-state-lease-error.js";
+import { UpdateSchemaRefusalError } from "../state/aurotrone-update-schema-refusal.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { createDoctorHealthContribution } from "./doctor-health-contribution.js";
 import type { DoctorHealthFlowContext } from "./doctor-health-contributions.js";
 
@@ -30,18 +30,18 @@ export function createDoctorRuntime() {
   return { log: vi.fn(), error: vi.fn(), exit: vi.fn() };
 }
 
-export function createDoctorConfig(state: OTestState) {
+export function createDoctorConfig(state: AurotroneTestState) {
   return {
     agents: { ownership: "explicit", entries: { main: { workspace: state.workspaceDir } } },
     gateway: { mode: "local" },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 }
 
 export function withDoctorState<T>(
-  run: (state: OTestState) => Promise<T>,
+  run: (state: AurotroneTestState) => Promise<T>,
   env?: Record<string, string | undefined>,
 ) {
-  return withOTestState({ scenario: "minimal", env }, run);
+  return withAurotroneTestState({ scenario: "minimal", env }, run);
 }
 
 const postInstallAdvisory: NonNullable<DoctorHealthFlowContext["postInstallDoctorResult"]> = {
@@ -59,7 +59,7 @@ const mocks = vi.hoisted(() => {
     outro: vi.fn(),
     confirm: vi.fn(async () => true),
     lint: vi.fn<(typeof import("../commands/doctor-lint.js"))["runDoctorLintCli"]>(),
-    config: vi.fn<() => OConfig>(),
+    config: vi.fn<() => AurotroneConfig>(),
     runContributions: vi.fn<(ctx: DoctorHealthFlowContext) => Promise<void>>(),
     runAfterRestart: vi.fn(async (ctx: DoctorHealthFlowContext) => {
       const deferred = ctx.afterRestartContributions ?? [];
@@ -87,8 +87,8 @@ const mocks = vi.hoisted(() => {
       noteStartupOptimizationHints: () => undefined,
       noteMacGatewayPlatformWarnings: async () => undefined,
     },
-    "../infra/tmp-o-dir.js": { resolvePreferredOTmpDir: handles.runtimeTmpDir },
-    "../infra/o-root.js": { resolveOPackageRoot: async () => handles.packageRoot() },
+    "../infra/tmp-aurotrone-dir.js": { resolvePreferredAurotroneTmpDir: handles.runtimeTmpDir },
+    "../infra/aurotrone-root.js": { resolveAurotronePackageRoot: async () => handles.packageRoot() },
     "../daemon/service.js": { resolveGatewayService: () => handles.service() },
     "../infra/ports-probe.js": { probePortUsage: handles.probePortUsage },
     "../daemon/schtasks-runtime.js": {
@@ -163,7 +163,7 @@ async function restartSnapshot(
 }
 beforeEach(() => {
   mocks.resident.mockReset();
-  mocks.runtimeTmpDir.mockReturnValue(runtimeDirs.make("o-doctor-runtime-"));
+  mocks.runtimeTmpDir.mockReturnValue(runtimeDirs.make("aurotrone-doctor-runtime-"));
   mocks.inspectGatewayRestart
     .mockReset()
     .mockImplementation((params) => restartSnapshot(params, "synthetic-current-boot"));
@@ -280,7 +280,7 @@ vi.mock("../infra/gateway-supervision.js", async (importOriginal) => {
 
 export { mocks };
 
-export function seedMaintenanceStartupFailure(openDatabase: () => OStateDatabase) {
+export function seedMaintenanceStartupFailure(openDatabase: () => AurotroneStateDatabase) {
   openDatabase().db.exec(
     "INSERT INTO gateway_boot_lifecycle (boot_id, pid, started_at_ms, completed_at_ms, outcome, startup_reason) VALUES ('maintenance', 1, 1, 2, 'startup_failed', 'gateway.maintenance_required')",
   );
@@ -293,7 +293,7 @@ export function seedMaintenanceStartupFailure(openDatabase: () => OStateDatabase
 export function registerDoctorConfigReceiptTests(
   runDoctorHealthFlow: typeof import("./doctor-health.js").runDoctorHealthFlow,
 ) {
-  const ipcResultPath = "/tmp/o-update-doctor-result.json";
+  const ipcResultPath = "/tmp/aurotrone-update-doctor-result.json";
   it.each([
     "unchanged",
     "ok",
@@ -333,7 +333,7 @@ export function registerDoctorConfigReceiptTests(
       const failures: Partial<Record<typeof outcome, Error>> = {
         error: new Error("health failed after commit"),
         "lease-loss": new Error("maintenance failed", {
-          cause: new OStateLeaseError("state lease heartbeat is not running", {
+          cause: new AurotroneStateLeaseError("state lease heartbeat is not running", {
             code: "AUROTRONE_STATE_LEASE_LOST",
             loss: { reason: "admission-failed" },
           }),

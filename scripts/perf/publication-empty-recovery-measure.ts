@@ -9,8 +9,8 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { getHeapStatistics } from "node:v8";
 import type { Worker } from "node:worker_threads";
-import type { DB as StateDatabase } from "../../src/state/o-state-db.generated.js";
-import type { OStateDatabase } from "../../src/state/o-state-db.js";
+import type { DB as StateDatabase } from "../../src/state/aurotrone-state-db.generated.js";
+import type { AurotroneStateDatabase } from "../../src/state/aurotrone-state-db.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -108,7 +108,7 @@ const mainAllocatedBytes = () => {
   assert(typeof allocated === "number", "Exact allocation counters require Node 26");
   return allocated;
 };
-const state = await import("../../src/state/o-state-db.js");
+const state = await import("../../src/state/aurotrone-state-db.js");
 const inspector = new Session();
 let runtime:
   | ReturnType<
@@ -124,11 +124,11 @@ try {
     await import("../../src/gateway/worker-environments/placement-row-codec.js");
   const { executeSqliteQuerySync, getNodeSqliteKysely } =
     await import("../../src/infra/kysely-sync.js");
-  const { captureOStateWorkerContext } =
-    await import("../../src/state/o-state-worker-context.js");
-  const database = withEngineStoreAdmission(() => state.openOStateDatabase());
+  const { captureAurotroneStateWorkerContext } =
+    await import("../../src/state/aurotrone-state-worker-context.js");
+  const database = withEngineStoreAdmission(() => state.openAurotroneStateDatabase());
   withEngineStoreAdmission(() =>
-    state.runOStateWriteTransaction(
+    state.runAurotroneStateWriteTransaction(
       ({ db }) => {
         for (let index = 0; index < pending; index++) {
           const sessionId = `synthetic-${index}`;
@@ -161,7 +161,7 @@ try {
   const placements = withEngineStoreAdmission(() =>
     createWorkerSessionPlacementStore({ database, now: () => 1000 }),
   );
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   let pendingReads = 0;
   const readPending = placements.listPendingWorkspaceResultsAsync.bind(placements);
   placements.listPendingWorkspaceResultsAsync = (...args) => {
@@ -293,11 +293,11 @@ try {
 } finally {
   inspector.disconnect();
   await runtime?.close();
-  await state.closeOStateDatabaseAsync();
+  await state.closeAurotroneStateDatabaseAsync();
   await rm(stateDir, { recursive: true });
 }
 
-async function seedPublicationRequests(database: OStateDatabase, count: number) {
+async function seedPublicationRequests(database: AurotroneStateDatabase, count: number) {
   if (count === 0) {
     return;
   }
@@ -308,7 +308,7 @@ async function seedPublicationRequests(database: OStateDatabase, count: number) 
   const { digestGitHubPublicationRequest } =
     await import("../../src/gateway/github-publication-receipt.js");
   withEngineStoreAdmission(() =>
-    state.runOStateWriteTransaction(
+    state.runAurotroneStateWriteTransaction(
       ({ db }) => {
         for (let index = 0; index < count; index++) {
           const sessionId = `publication-${index}`;

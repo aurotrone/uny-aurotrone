@@ -97,7 +97,7 @@ describe("handleBtwCommand", () => {
 
   it("forwards current undescribed images", async () => {
     const params = activeParams("/btw describe this");
-    const dir = tempDirs.make("o-btw-images-");
+    const dir = tempDirs.make("aurotrone-btw-images-");
     const data =
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=";
     const file = path.join(dir, "photo.png");
@@ -278,9 +278,9 @@ describe("handleBtwCommand", () => {
 
   it("passes every line of a side question asked in a group", async () => {
     runSessionSideForkMock.mockResolvedValue({ text: "answer" });
-    const body = "@o /btw why does this fail?\n\nError: ENOSPC\n    at write (app.js:3:5)";
+    const body = "@aurotrone /btw why does this fail?\n\nError: ENOSPC\n    at write (app.js:3:5)";
     const params = activeParams(body);
-    params.cfg = { ...params.cfg, messages: { groupChat: { mentionPatterns: ["@o"] } } };
+    params.cfg = { ...params.cfg, messages: { groupChat: { mentionPatterns: ["@aurotrone"] } } };
     params.isGroup = true;
     params.command = buildCommandContextForTest({
       ctx: params.ctx,

@@ -3,7 +3,7 @@ import { MessageChannel } from "node:worker_threads";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { publishAgentDeletionJournalStatus } from "../state/agent-deletion-journal-status.js";
-import * as stateDatabase from "../state/o-state-db.js";
+import * as stateDatabase from "../state/aurotrone-state-db.js";
 import type { WorkerWriteOperationContext } from "../state/worker-operation-registry.js";
 import { createExecApprovalPolicySnapshot } from "./exec-approvals-allow-always.js";
 import { commitExecAuthorizationsInWorker } from "./exec-approvals-authorization.worker.js";
@@ -19,7 +19,7 @@ import * as workerAdmission from "./sqlite-worker-operation-admission.js";
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(() => {
     vi.restoreAllMocks();
-    stateDatabase.closeOStateDatabaseForTest();
+    stateDatabase.closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
@@ -31,15 +31,15 @@ const input = currentPolicyExec("echo first");
 const usage = { ...input, matches: [entry] };
 const changed = { ok: false, message: "Exec approval changed before execution" };
 function fixture(agents: ExecApprovalsFile["agents"] = { main: { allowlist: [entry] } }) {
-  const root = tempDirs.make("o-exec-authorization-batch-");
+  const root = tempDirs.make("aurotrone-exec-authorization-batch-");
   const options = {
-    path: path.join(root, "state", "o.sqlite"),
+    path: path.join(root, "state", "aurotrone.sqlite"),
     env: { AUROTRONE_STATE_DIR: root },
   };
-  const database = stateDatabase.openOStateDatabase(options);
+  const database = stateDatabase.openAurotroneStateDatabase(options);
   const save = (file: ExecApprovalsFile) => writeExecApprovalsConfigRow({ db: database.db, file });
   save({ version: 1, agents });
-  const writes = vi.spyOn(stateDatabase, "runOStateWriteTransaction");
+  const writes = vi.spyOn(stateDatabase, "runAurotroneStateWriteTransaction");
   const context: WorkerWriteOperationContext = {
     open: () => database,
     writeAdmitted: () => {
@@ -49,7 +49,7 @@ function fixture(agents: ExecApprovalsFile["agents"] = { main: { allowlist: [ent
     write: (operation, transactionOptions) => {
       const { port1, port2 } = new MessageChannel();
       try {
-        const write = stateDatabase.runOStateWriteTransaction;
+        const write = stateDatabase.runAurotroneStateWriteTransaction;
         return workerAdmission.withSqliteWorkerOperationAdmission({ port: port1 }, () =>
           write(operation, { ...options, database }, transactionOptions),
         );
@@ -71,7 +71,7 @@ it("does not acquire writer admission for an unchanged authorization batch", () 
 });
 
 it("coalesces usage writes and rereads policy after writer admission", () => {
-  const write = stateDatabase.runOStateWriteTransaction;
+  const write = stateDatabase.runAurotroneStateWriteTransaction;
   const { commit, save, writes } = fixture();
   writes.mockImplementationOnce((operation, owner, transactionOptions) => {
     save({ version: 1, defaults: { security: "deny" } });

@@ -97,7 +97,7 @@ function fixtureFiles(root: string) {
   };
 }
 
-function packageFixture(fakeTools: boolean, prefix = "o-dist-") {
+function packageFixture(fakeTools: boolean, prefix = "aurotrone-dist-") {
   const files = fixtureFiles(checkpointDirs.make(prefix));
   const { root } = files;
   const tools = files.file("tools");
@@ -155,9 +155,9 @@ elif name == "lipo": print("arm64")
 elif name == "PlistBuddy":
     print(json.loads(pathlib.Path(args[2]).read_text())[args[1].split(":")[1]])
 elif name == "package-mac-app.sh":
-    app = root / "dist/O.app/Contents"
+    app = root / "dist/Aurotrone.app/Contents"
     app.mkdir(parents=True, exist_ok=True)
-    (app / "Info.plist").write_text(json.dumps(dict(CFBundleShortVersionString="2026.8.2", CFBundleVersion="2608000290", CFBundleIdentifier="ai.o.mac", SUFeedURL="https://example.com/appcast.xml")))
+    (app / "Info.plist").write_text(json.dumps(dict(CFBundleShortVersionString="2026.8.2", CFBundleVersion="2608000290", CFBundleIdentifier="ai.aurotrone.mac", SUFeedURL="https://example.com/appcast.xml")))
     (app / "signature").write_text("adhoc" if os.environ.get("SIGN_IDENTITY") == "-" else "developer")
 elif name == "codesign":
     target = pathlib.Path(args[-1])
@@ -212,7 +212,7 @@ elif name == "hdiutil":
         mount = root / "attached-mount"
         if mount.exists():
             if not by_device: assert target == mount.read_text()
-            shutil.rmtree(pathlib.Path(mount.read_text()) / "O.app")
+            shutil.rmtree(pathlib.Path(mount.read_text()) / "Aurotrone.app")
             mount.unlink()
         attached.unlink(missing_ok=True)
 elif name == "audit-async-sleep-frames.py":
@@ -223,7 +223,7 @@ elif name == "audit-async-sleep-frames.py":
         previous = pathlib.Path((root / "attached-mount").read_text())
         replacement = root / "replacement-mount"
         replacement.mkdir()
-        shutil.move(str(previous / "O.app"), str(replacement / "O.app"))
+        shutil.move(str(previous / "Aurotrone.app"), str(replacement / "Aurotrone.app"))
         (root / "attached-mount").write_text(str(replacement))
         (root / "attached-image").write_text(image)
 elif name == "notarize-mac-artifact.sh":
@@ -255,7 +255,7 @@ else: sys.exit("unexpected fake tool: " + name)
   const audit = f.file("apps/macos/scripts/audit-async-sleep-frames.py");
   mkdirSync(path.dirname(audit), { recursive: true });
   symlinkSync(fake, audit);
-  f.write("apps/macos/.build/arm64/release/O.dSYM/symbols", "debug symbols");
+  f.write("apps/macos/.build/arm64/release/Aurotrone.dSYM/symbols", "debug symbols");
   const checkpoint = f.file("dist/macos-notarization-recovery");
   return {
     ...f,
@@ -291,9 +291,9 @@ it("resumes a signed DMG without build or signing credentials", () => {
   f.remove("apps/macos/.build", "scripts/package-mac-app.sh", "scripts/create-dmg.sh");
   expectSuccess(f.run("--resume-notarization", { SIGN_IDENTITY: "unavailable" }));
   expect(f.events().match(/notarize-mac-artifact.sh/g)).toHaveLength(2);
-  expect(f.exists("dist/O.app/Contents/stapled")).toBe(true);
-  expect(f.read("dist/O-2026.8.2.dmg")).toBe("dmgsignedstapled");
-  f.expectFiles(true, "dist/O-2026.8.2.zip", "dist/O-2026.8.2.dSYM.zip");
+  expect(f.exists("dist/Aurotrone.app/Contents/stapled")).toBe(true);
+  expect(f.read("dist/Aurotrone-2026.8.2.dmg")).toBe("dmgsignedstapled");
+  f.expectFiles(true, "dist/Aurotrone-2026.8.2.zip", "dist/Aurotrone-2026.8.2.dSYM.zip");
   expect(f.json("dist/macos-notarization-recovery/manifest.json").completed).toBe(true);
 });
 
@@ -308,7 +308,7 @@ it.each(["-", ""])("resumes ad-hoc identity %j on a signer-equipped host", (iden
   expectSuccess(f.run("--checkpoint-only", smoke));
   expectSuccess(f.run("--resume-notarization", smoke));
   expect(f.events()).not.toContain("notarize-mac-artifact.sh");
-  f.expectFiles(false, "dist/O.app/Contents/stapled", "appcast.xml");
+  f.expectFiles(false, "dist/Aurotrone.app/Contents/stapled", "appcast.xml");
 });
 
 it("preserves an explicit signed identity when smoke flags are present", () => {
@@ -395,11 +395,11 @@ it.each(["recoverable", "persistent", "unrecognized-path"])(
       expect(readdirSync(f.file("dist")).filter((name) => name.startsWith(".notary-dmg."))).toEqual(
         [],
       );
-      expect(f.read("dist/O-2026.8.2.dmg")).toBe("dmgsignedstapled");
+      expect(f.read("dist/Aurotrone-2026.8.2.dmg")).toBe("dmgsignedstapled");
     } else {
       expectFailure(resumed, "Resource busy");
       expect(f.events()).not.toContain("notarize-mac-artifact.sh");
-      f.expectFiles(false, "dist/O-2026.8.2.dmg");
+      f.expectFiles(false, "dist/Aurotrone-2026.8.2.dmg");
     }
     expect(f.json("dist/macos-notarization-recovery/manifest.json").completed).toBe(
       busy !== "persistent",
@@ -417,7 +417,7 @@ it("preserves a pre-existing mount when the retained DMG does not attach at the 
 
   expectFailure(resumed, "retained DMG did not mount at");
   expect(f.exists("attached-image")).toBe(true);
-  expect(f.exists("existing-mount/O.app")).toBe(true);
+  expect(f.exists("existing-mount/Aurotrone.app")).toBe(true);
   expect(f.events()).not.toContain("hdiutil detach");
   expect(f.events()).not.toContain("notarize-mac-artifact.sh");
 });
@@ -426,7 +426,7 @@ it.runIf(process.platform !== "win32").each([
   { name: "backslashes", character: "\\" },
   { name: "tabs", character: "\t" },
 ])("preserves literal $name in the audit mount path", ({ character }) => {
-  const f = makeCheckpointFixture(`o-dist-${character}test-`);
+  const f = makeCheckpointFixture(`aurotrone-dist-${character}test-`);
   expectSuccess(f.run("--checkpoint-only"));
   expectSuccess(f.run("--resume-notarization"));
   expect(f.exists("attached-image")).toBe(false);
@@ -445,7 +445,7 @@ it.each(["replacement", "retained"])(
 
     expect(f.exists("attached-image")).toBe(true);
     expect(f.read("attached-image")).toBe(image);
-    expect(f.exists("replacement-mount/O.app")).toBe(true);
+    expect(f.exists("replacement-mount/Aurotrone.app")).toBe(true);
     expect(f.events()).not.toContain("hdiutil detach");
   },
 );
@@ -455,7 +455,7 @@ function distributionSeed(arch: string) {
   if (existing) {
     return existing;
   }
-  const root = distributionSeedDirs.make("o-dist-seed-");
+  const root = distributionSeedDirs.make("aurotrone-dist-seed-");
   const source = path.join(root, "main.c");
   const binary = path.join(root, "Aurotrone");
   const symbols = `${binary}.dSYM`;
@@ -483,7 +483,7 @@ function makeDistributionFixture(layout: "native" | "xcode", missingArch?: strin
   f.executable("tools/swift", "echo 'Apple Swift version 6.3'");
   f.executable("tools/xcrun", "echo 'Xcode 26.4'");
   f.executable("tools/node", "echo 2608000290");
-  const contents = "dist/O.app/Contents";
+  const contents = "dist/Aurotrone.app/Contents";
   mkdirSync(f.file(contents, "MacOS"), { recursive: true });
   const auditPath = "apps/macos/scripts/audit-async-sleep-frames.py";
   f.write(
@@ -500,7 +500,7 @@ Path(__file__).resolve().parents[3].joinpath("async-frame-audit.log").write_text
     `<plist version="1.0"><dict>
 <key>CFBundleShortVersionString</key><string>2026.8.2</string>
 <key>CFBundleVersion</key><string>2608000290</string>
-<key>CFBundleIdentifier</key><string>ai.o.mac</string>
+<key>CFBundleIdentifier</key><string>ai.aurotrone.mac</string>
 <key>CFBundleExecutable</key><string>Aurotrone</string>
 <key>SUFeedURL</key><string>https://example.com/appcast.xml</string>
 </dict></plist>`,
@@ -524,7 +524,7 @@ Path(__file__).resolve().parents[3].joinpath("async-frame-audit.log").write_text
     cpSync(seed.symbols, symbols, { recursive: true });
     expectedUUIDs.push(seed.uuid);
     if (arch === "arm64") {
-      copyFileSync(binary, f.file(contents, "MacOS/O"));
+      copyFileSync(binary, f.file(contents, "MacOS/Aurotrone"));
     }
   }
   return {
@@ -556,7 +556,7 @@ function runSparkleBootstrap(nodeAfterInstall: string, pnpmBody: string) {
     readFileSync("scripts/lib/mac-pnpm.sh", "utf8") +
     "\n" +
     packageBlock("SPARKLE_BUILD_DEPS_RETRIED=0", "correction_build_from_exact_tag()");
-  const dir = checkpointDirs.make("o-dist-sparkle-");
+  const dir = checkpointDirs.make("aurotrone-dist-sparkle-");
   const tools = path.join(dir, "tools");
   const marker = path.join(dir, "installed");
   mkdirSync(tools);
@@ -588,7 +588,7 @@ echo 2026060200
 }
 
 it("reads the exact required plist keys into their release fields", () => {
-  expect(packageBlock("VERSION=", 'ZIP="$ROOT_DIR/dist/O-$VERSION.zip"').trim()).toBe(
+  expect(packageBlock("VERSION=", 'ZIP="$ROOT_DIR/dist/Aurotrone-$VERSION.zip"').trim()).toBe(
     [
       'VERSION="$(plist_print_required "$APP/Contents/Info.plist" CFBundleShortVersionString)"',
       'BUNDLE_VERSION="$(plist_print_required "$APP/Contents/Info.plist" CFBundleVersion)"',
@@ -623,7 +623,7 @@ it.each([
 });
 
 it("fails on old Swift before reading package metadata", () => {
-  const toolsDir = checkpointDirs.make("o-dist-swift-tools-");
+  const toolsDir = checkpointDirs.make("aurotrone-dist-swift-tools-");
   writeExecutable(
     path.join(toolsDir, "swift"),
     "echo 'swift-driver version: 1.115.1 Apple Swift version 6.0.3 (swiftlang-6.0.3.1.10 clang-1600.0.30.1)'",
@@ -680,9 +680,9 @@ it.runIf(process.platform === "darwin").each(["app", "dmg"] as const)(
     if (artifact === "app") {
       const first = makeDistributionFixture("native", "x86_64");
       const second = makeDistributionFixture("xcode");
-      const product = "apps/macos/.build/arm64/release/O";
+      const product = "apps/macos/.build/arm64/release/Aurotrone";
       const symbols = `${product}.dSYM`;
-      const dwarf = `${symbols}/Contents/Resources/DWARF/O`;
+      const dwarf = `${symbols}/Contents/Resources/DWARF/Aurotrone`;
       const snapshot = (borrower: typeof second) => [
         readFileSync(borrower.file(product)),
         listDirectoryTreeStrictSync(borrower.file(symbols)).map(({ relativePath }) => [
@@ -707,7 +707,7 @@ it.runIf(process.platform === "darwin").each(["app", "dmg"] as const)(
     } else {
       f = makeDistributionFixture("native");
     }
-    const app = f.file("dist/O.app");
+    const app = f.file("dist/Aurotrone.app");
     f.tool("/usr/bin/codesign", ["--force", "--sign", "-", app]);
     f.tool("git", ["init", "--quiet"]);
     f.tool("git", [
@@ -744,7 +744,7 @@ fi
     if (artifact === "dmg") {
       const stage = f.file("dmg-source");
       mkdirSync(stage);
-      f.tool("ditto", [app, path.join(stage, "O.app")]);
+      f.tool("ditto", [app, path.join(stage, "Aurotrone.app")]);
       f.tool("hdiutil", [
         "create",
         "-fs",
@@ -780,7 +780,7 @@ fi
     if (artifact === "app") {
       rmSync(f.auditScript);
       expectFailure(f.run({ ...options, resume: true }), "audit-async-sleep-frames.py");
-      expect(f.exists("dist/O-2026.8.2.zip")).toBe(false);
+      expect(f.exists("dist/Aurotrone-2026.8.2.zip")).toBe(false);
     }
     writeFileSync(f.auditScript, auditor);
     expectSuccess(f.run({ ...options, resume: true }));
@@ -788,7 +788,7 @@ fi
       `.notary-${artifact === "app" ? "resume" : "dmg"}.`,
     );
     expect(f.read("submissions")).toBe(submissions);
-    f.expectFiles(true, "dist/O-2026.8.2.zip", "dist/O-2026.8.2.dSYM.zip");
+    f.expectFiles(true, "dist/Aurotrone-2026.8.2.zip", "dist/Aurotrone-2026.8.2.dSYM.zip");
     renameSync(f.file("saved-build-products"), f.file("apps/macos/.build"));
     f.executable("scripts/package-mac-app.sh", "touch fresh-build-started");
     expectSuccess(f.run(options));
@@ -800,7 +800,7 @@ fi
 it.runIf(process.platform === "darwin")(
   "prints required plist keys and fails when a key is missing",
   () => {
-    const plist = path.join(checkpointDirs.make("o-dist-plist-"), "Info.plist");
+    const plist = path.join(checkpointDirs.make("aurotrone-dist-plist-"), "Info.plist");
     writeFileSync(
       plist,
       '<plist version="1.0"><dict><key>CFBundleShortVersionString</key><string>1.2.3</string></dict></plist>',
@@ -824,12 +824,12 @@ describe.runIf(process.platform === "darwin")("package-mac-dist symbol archives"
       const f = makeDistributionFixture(layout);
       expectSuccess(f.run());
       expect(f.read("async-frame-audit.log")).toBe(
-        f.file("dist/O.app/Contents/MacOS/O"),
+        f.file("dist/Aurotrone.app/Contents/MacOS/Aurotrone"),
       );
-      const archive = f.file("dist", "O-2026.8.2.dSYM.zip");
+      const archive = f.file("dist", "Aurotrone-2026.8.2.dSYM.zip");
       const extracted = f.file("extracted");
       f.tool("ditto", ["-x", "-k", archive, extracted]);
-      const uuid = f.tool("xcrun", ["dwarfdump", "--uuid", path.join(extracted, "O.dSYM")]);
+      const uuid = f.tool("xcrun", ["dwarfdump", "--uuid", path.join(extracted, "Aurotrone.dSYM")]);
       expect(
         uuid
           .trim()
@@ -837,7 +837,7 @@ describe.runIf(process.platform === "darwin")("package-mac-dist symbol archives"
           .map((line) => line.split(" ").slice(0, 3).join(" "))
           .toSorted(),
       ).toEqual(f.expectedUUIDs.toSorted());
-      expect(f.exists("dist", "O.dSYM")).toBe(false);
+      expect(f.exists("dist", "Aurotrone.dSYM")).toBe(false);
     },
   );
 
@@ -846,8 +846,8 @@ describe.runIf(process.platform === "darwin")("package-mac-dist symbol archives"
     const missingArm64 = failure === "missing ARM64 slice";
     if (missingArm64) {
       f.copy(
-        "apps/macos/.build/x86_64/release/O",
-        "dist/O.app/Contents/MacOS/O",
+        "apps/macos/.build/x86_64/release/Aurotrone",
+        "dist/Aurotrone.app/Contents/MacOS/Aurotrone",
       );
       rmSync(f.auditScript);
     } else {
@@ -868,9 +868,9 @@ describe.runIf(process.platform === "darwin")("package-mac-dist symbol archives"
     );
     f.expectFiles(
       false,
-      "dist/O-2026.8.2.zip",
-      "dist/O-2026.8.2.dSYM.zip",
-      "dist/O-2026.8.2.dmg",
+      "dist/Aurotrone-2026.8.2.zip",
+      "dist/Aurotrone-2026.8.2.dSYM.zip",
+      "dist/Aurotrone-2026.8.2.dmg",
       "dist/macos-notarization-recovery",
     );
   });
@@ -878,8 +878,8 @@ describe.runIf(process.platform === "darwin")("package-mac-dist symbol archives"
   it("packages an x86_64-only build without the arm64 audit", () => {
     const f = makeDistributionFixture("native");
     f.copy(
-      "apps/macos/.build/x86_64/release/O",
-      "dist/O.app/Contents/MacOS/O",
+      "apps/macos/.build/x86_64/release/Aurotrone",
+      "dist/Aurotrone.app/Contents/MacOS/Aurotrone",
     );
     rmSync(f.auditScript);
 
@@ -890,6 +890,6 @@ describe.runIf(process.platform === "darwin")("package-mac-dist symbol archives"
   it("refuses a universal archive when one architecture has no symbols", () => {
     const f = makeDistributionFixture("xcode", "x86_64");
     expectFailure(f.run(), "dSYM not found for architecture(s): x86_64");
-    expect(f.exists("dist", "O-2026.8.2.dSYM.zip")).toBe(false);
+    expect(f.exists("dist", "Aurotrone-2026.8.2.dSYM.zip")).toBe(false);
   });
 });

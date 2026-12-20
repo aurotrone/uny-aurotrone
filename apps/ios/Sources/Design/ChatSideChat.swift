@@ -1,7 +1,7 @@
 import Foundation
-import OChatUI
-import OKit
-import OProtocol
+import AurotroneChatUI
+import AurotroneKit
+import AurotroneProtocol
 import SwiftUI
 
 enum ChatSideChat {
@@ -38,34 +38,34 @@ enum ChatSideChat {
     }
 
     static func request(
-        target: OChatSessionTarget,
+        target: AurotroneChatSessionTarget,
         running: Bool,
-        incognito: Bool) -> OChatGatewayRequest
+        incognito: Bool) -> AurotroneChatGatewayRequest
     {
-        let fork = OChatGatewayRequests.forkSession(
+        let fork = AurotroneChatGatewayRequests.forkSession(
             parentSessionKey: target.sessionKey,
-            agentID: target.agentID ?? OChatSessionKey.agentID(from: target.sessionKey),
+            agentID: target.agentID ?? AurotroneChatSessionKey.agentID(from: target.sessionKey),
             fromLastCompleted: running)
         var params = fork.params
         params["surface"] = AnyCodable("side-chat")
         if incognito { params["incognito"] = AnyCodable(true) }
-        return OChatGatewayRequest(method: fork.method, params: params, timeoutMs: fork.timeoutMs)
+        return AurotroneChatGatewayRequest(method: fork.method, params: params, timeoutMs: fork.timeoutMs)
     }
 }
 
 @MainActor
 struct ChatSideChatVisit: Identifiable {
     let id = UUID()
-    let model: OChatViewModel
+    let model: AurotroneChatViewModel
 
     init(key: String, appModel: NodeAppModel, incognito: Bool) {
-        let isPrivate = incognito || OChatSessionEntry(key: key).isIncognitoSession
+        let isPrivate = incognito || AurotroneChatSessionEntry(key: key).isIncognitoSession
         let store = isPrivate ? nil : appModel.makeChatOfflineStore()
         let owner = appModel.chatViewModelOwnerID
-        self.model = OChatViewModel(
+        self.model = AurotroneChatViewModel(
             sessionKey: key,
             transport: appModel.makeChatTransport(outboxGatewayID: store?.gatewayID, incognito: isPrivate),
-            activeAgentId: OChatSessionKey.agentID(from: key) ?? appModel.chatDeliveryAgentId,
+            activeAgentId: AurotroneChatSessionKey.agentID(from: key) ?? appModel.chatDeliveryAgentId,
             sessionRoutingContract: appModel.chatSessionRoutingContract,
             displayProfileID: { [weak appModel] in
                 guard let appModel, appModel.chatViewModelOwnerID == owner else { return nil }
@@ -80,7 +80,7 @@ struct ChatSideChatVisit: Identifiable {
 struct ChatSideChatSheet: View {
     let visit: ChatSideChatVisit
     let assistantName: String
-    let options: OChatDisplayOptions
+    let options: AurotroneChatDisplayOptions
     @Environment(\.dismiss) private var dismiss
 
     private var title: String {
@@ -91,7 +91,7 @@ struct ChatSideChatSheet: View {
 
     var body: some View {
         NavigationStack {
-            OChatView(
+            AurotroneChatView(
                 viewModel: self.visit.model,
                 displayOptions: self.options,
                 assistantName: self.assistantName,
@@ -100,18 +100,18 @@ struct ChatSideChatSheet: View {
                 showsEmptyStateNotice: false,
                 showsTurnRecap: false)
                 .environment(
-                    \.AurotroneChatComposerAccessory,
+                    \.openAuroChatComposerAccessory,
                     AnyView(
                         ChatSessionApproval(
                             sessionKey: self.visit.model.sessionKey,
                             agentID: self.visit.model.currentSessionTarget.agentID,
                             agentName: self.assistantName)
                             .id(self.visit.model.sessionKey)))
-                .AurotroneChatComposerPanels(viewModel: self.visit.model)
+                .openAuroChatComposerPanels(viewModel: self.visit.model)
                 .navigationTitle(Text(verbatim: self.title))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    OSheetCloseItem(identifier: "chat-side-chat-close") { self.dismiss() }
+                    AurotroneSheetCloseItem(identifier: "chat-side-chat-close") { self.dismiss() }
                 }
         }
         .presentationDetents([.medium, .large])

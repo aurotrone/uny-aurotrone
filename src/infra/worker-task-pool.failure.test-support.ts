@@ -129,7 +129,7 @@ try {
     });
   `,
   );
-  const stateReadWorkerPath = path.join(directory, "o-state-read.worker.mjs");
+  const stateReadWorkerPath = path.join(directory, "aurotrone-state-read.worker.mjs");
   await fs.copyFile(workerPath, stateReadWorkerPath);
   for (const [mode, failure, diagnosticOperation, diagnosticLabel] of [
     ["owned", "throw"],

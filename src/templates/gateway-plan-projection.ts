@@ -9,7 +9,7 @@ import type {
   TemplateScheduledJobs,
 } from "../../packages/gateway-protocol/src/schema/templates.js";
 import type { AgentConfig } from "../config/types.agents.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { normalizeAuroHubSha256Integrity } from "../infra/aurohub-integrity.js";
 import { mapNestedStrings } from "../shared/map-nested-strings.js";
 import { digestTemplateValue } from "./digest.js";
@@ -197,7 +197,7 @@ function sealTemplateLifecyclePlan(
   canonicalPlanIntegrity: string,
 ): TemplateLifecyclePlanResult {
   const planIntegrity = `sha256:${sha256Hex(stableStringify({ canonicalPlanIntegrity, plan }))}`;
-  return { schemaVersion: "o.templatesGatewayPlan.v1", planIntegrity, ...plan };
+  return { schemaVersion: "aurotrone.templatesGatewayPlan.v1", planIntegrity, ...plan };
 }
 
 function canonicalizeTemplateSourcePlan(value: unknown, sourceRoot: string): unknown {
@@ -256,7 +256,7 @@ export function projectTemplateAddPlan(
   plan: TemplateAddPlan,
   sourceRoot: string,
   pluginReviews: TemplatePluginReview[],
-  config: OConfig,
+  config: AurotroneConfig,
   source?: Extract<TemplateReadResult, { ok: true }>,
 ): TemplateLifecyclePlanResult {
   const effectBlockers: Array<{ code: string; path: string; message: string }> = [];

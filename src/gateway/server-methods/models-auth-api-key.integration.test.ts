@@ -6,7 +6,7 @@ import {
 } from "../../../packages/gateway-protocol/src/index.js";
 import { loadPersistedAuthProfileStore } from "../../agents/auth-profiles/persisted.js";
 import { upsertAuthProfileWithLockOrThrow } from "../../agents/auth-profiles/profiles.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   connectGatewayClient,
   disconnectGatewayClient,
@@ -15,7 +15,7 @@ import {
 import { MODELS_AUTH_INTEGRATION_ENV } from "../test-helpers.env.js";
 
 it("models.authSetApiKey validates the old wire request, saves the key, and allows its models", async () => {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "models-auth-api-key",
     env: { ...MODELS_AUTH_INTEGRATION_ENV },
   });
@@ -89,7 +89,7 @@ it("models.authSetApiKey validates the old wire request, saves the key, and allo
 });
 
 it("models.authSetApiKey reports a key-first billing move apart from the apply warning", async () => {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "models-auth-api-key-billing",
     env: { ...MODELS_AUTH_INTEGRATION_ENV },
   });
@@ -150,7 +150,7 @@ it("models.authSetApiKey reports a key-first billing move apart from the apply w
 });
 
 it("models.authSetApiKey updates an explicit profileId live and rejects mismatched profiles", async () => {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "models-auth-api-key-profile-id",
     env: { ...MODELS_AUTH_INTEGRATION_ENV },
   });

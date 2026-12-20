@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { clearRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type {
   PluginWebSearchProviderEntry,
   WebSearchProviderPlugin,
@@ -27,7 +27,7 @@ vi.mock("./web-guarded-fetch.js", () => ({ withTrustedWebToolsEndpoint: mocks.en
 
 const API_KEY = "pplx-synthetic-search-status-key";
 const BODY = `private upstream diagnostic for ${API_KEY}`;
-const config: OConfig = {
+const config: AurotroneConfig = {
   tools: { web: { search: { provider: "perplexity", cacheTtlMinutes: 0 } } },
   plugins: { entries: { perplexity: { config: { webSearch: { apiKey: API_KEY } } } } },
 };

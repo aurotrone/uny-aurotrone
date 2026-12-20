@@ -115,7 +115,7 @@ describe("runPrCiSweeper", () => {
       github: github as never,
       context: context as never,
       core: loggedCore as never,
-      appSlug: "o-barnacle",
+      appSlug: "aurotrone-barnacle",
       now: NOW,
     });
     void operation.catch(() => {});

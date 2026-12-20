@@ -15,7 +15,7 @@ import {
 import { bindGatewayContextResolver } from "../../plugins/runtime/gateway-request-scope.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createAgentRuntimeApprovalAuthorityValidator } from "../agent-runtime-approval-authority.js";
 import { createGatewayMethodRegistry } from "../methods/registry.js";
 import { prepareGatewayOperatorRunAuthority } from "../operator-run-authority.js";
@@ -60,7 +60,7 @@ async function withHostedQuestion(
   foreign = false,
   broadRole?: "write" | "view" | "none",
 ) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const cfg = rolePolicyConfig();
     const role = broadRole ?? "view";
     const scopes: OperatorScope[] = [broadRole ? "operator.questions" : "operator.sessions.write"];

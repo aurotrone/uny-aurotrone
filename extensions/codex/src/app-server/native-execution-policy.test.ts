@@ -8,9 +8,9 @@ const sessionStoreMocks = vi.hoisted(() => ({
   captureSessionEntryCurrentCheckAsync: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/session-binding-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/session-binding-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/session-binding-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/session-binding-runtime")>();
   return {
     ...actual,
     captureSessionEntryCurrentCheckAsync: sessionStoreMocks.captureSessionEntryCurrentCheckAsync,

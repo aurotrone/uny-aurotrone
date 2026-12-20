@@ -9,6 +9,6 @@ const AUROTRONE_NATIVE_PLUGIN_PACKAGES = new Set([
  * @param {string} packageName
  * @returns {"" | "code-plugin"}
  */
-export function resolveOAuroHubPackageFamily(packageName) {
+export function resolveAurotroneAuroHubPackageFamily(packageName) {
   return AUROTRONE_NATIVE_PLUGIN_PACKAGES.has(packageName) ? "code-plugin" : "";
 }

@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import { tableExists } from "./o-state-db-schema-helpers.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
 
 export const FOLDED_SINGLETON_STATE_TABLES_V12 = [
   "skill_curator_state",

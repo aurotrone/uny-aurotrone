@@ -72,7 +72,7 @@ Run `aurotrone plugins inspect <id>` to see a plugin's shape and capabilities. S
 
 ## Architecture overview
 
-1. **Manifest and discovery.** Aurotrone finds candidates in configured paths, workspace roots, global plugin roots, and bundled plugins. It reads native `o.plugin.json` manifests and supported bundle manifests first.
+1. **Manifest and discovery.** Aurotrone finds candidates in configured paths, workspace roots, global plugin roots, and bundled plugins. It reads native `aurotrone.plugin.json` manifests and supported bundle manifests first.
 2. **Enablement and validation.** Core decides whether each plugin is enabled, disabled, blocked, or selected for an exclusive slot such as memory. Config validation uses manifest and schema metadata without executing plugin code.
 3. **Runtime loading.** Native plugins load in-process and register through `register(api)` with `api.registrationMode === "full"`. Compatible bundles become registry records without importing runtime code. Capability discovery can load trusted entry code to build a non-activating registry snapshot.
 4. **Surface consumption.** Aurotrone reads the registry to expose tools, channels, provider setup, hooks, HTTP routes, CLI commands, and services.
@@ -162,7 +162,7 @@ Errors you may need to act on:
 
 Captures live under `<stateDir>/tmp/plugin-captures/<instanceId>/captures/`, next to an `owner.sqlite` token that marks the live owner. During updates with an explicit `TMPDIR`, they use that volume instead. State backups exclude this directory because its contents can be rebuilt. There is no total disk quota.
 
-Cleanup runs at startup and then hourly while the Gateway is idle. Startup can remove a retired instance immediately. The hourly pass removes instances older than one hour whose owner is gone, plus stale `o-plugin-build-*` and `o-model-catalog-*` directories that have no token or native files. Age alone never removes an instance that has a token. Files that are in use, or whose owner is unknown, are kept.
+Cleanup runs at startup and then hourly while the Gateway is idle. Startup can remove a retired instance immediately. The hourly pass removes instances older than one hour whose owner is gone, plus stale `aurotrone-plugin-build-*` and `aurotrone-model-catalog-*` directories that have no token or native files. Age alone never removes an instance that has a token. Files that are in use, or whose owner is unknown, are kept.
 
 `aurotrone doctor` also reports older untracked capture directories in the state temporary directory, `~/.aurotrone/tmp`, the system temporary directory, `/tmp` on POSIX hosts, and recorded service `TMPDIR` locations. `aurotrone doctor --fix` removes them only when it holds Gateway maintenance and can confirm that no other Aurotrone process is running, and prints the paths and sizes it removed. Windows and recognized container environments report without removing. For a container that shares the host's temporary directory, stop the Aurotrone containers and run maintenance on the host.
 
@@ -198,7 +198,7 @@ Discovery receives this scope, so a plugin can show or hide actions by account, 
 - `chatType` (`direct`, `group`, or `channel`); absent when the inbound route did not establish it, so do not infer it from a channel id
 - trusted inbound `requesterSenderId`
 
-Keep the execution runtime in your own plugin modules. There are no `plugin-sdk/*-action-runtime` subpaths, and core does not import channel-branded helpers. Bundled plugins must not re-export their own `o/plugin-sdk/<plugin-id>` facade from `runtime-api.ts`; those facades are compatibility shims. Use local exports and generic subpaths such as `o/plugin-sdk/channel-policy`, `o/plugin-sdk/runtime-store`, or `o/plugin-sdk/webhook-ingress`.
+Keep the execution runtime in your own plugin modules. There are no `plugin-sdk/*-action-runtime` subpaths, and core does not import channel-branded helpers. Bundled plugins must not re-export their own `aurotrone/plugin-sdk/<plugin-id>` facade from `runtime-api.ts`; those facades are compatibility shims. Use local exports and generic subpaths such as `aurotrone/plugin-sdk/channel-policy`, `aurotrone/plugin-sdk/runtime-store`, or `aurotrone/plugin-sdk/webhook-ingress`.
 
 For polls:
 
@@ -213,7 +213,7 @@ A **plugin** is the ownership boundary for a company or a feature. A **capabilit
 
 | Plugin kind              | Owns                                                                                        | Examples                                                                                                                                                                                                                                                                                                                                                           |
 | ------------------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Vendor multi-capability  | All of that vendor's O-facing surfaces                                               | `google`: text inference, CLI backend, embeddings, speech, realtime voice, media understanding, image/music/video generation, web search. `openai`: text inference, embeddings, speech, realtime transcription and voice, media understanding, image generation. `minimax`: text inference, media understanding, speech, image/music/video generation, web search. |
+| Vendor multi-capability  | All of that vendor's Aurotrone-facing surfaces                                               | `google`: text inference, CLI backend, embeddings, speech, realtime voice, media understanding, image/music/video generation, web search. `openai`: text inference, embeddings, speech, realtime transcription and voice, media understanding, image generation. `minimax`: text inference, media understanding, speech, image/music/video generation, web search. |
 | Vendor single-capability | One surface, until it needs more                                                            | `arcee` and `chutes`: text inference. `microsoft`: speech.                                                                                                                                                                                                                                                                                                         |
 | Feature                  | The full feature surface, consuming shared capabilities instead of importing vendor plugins | `voice-call`: call transport, tools, CLI, routes, and Twilio media-stream bridging.                                                                                                                                                                                                                                                                                |
 
@@ -232,7 +232,7 @@ For example, core owns reply-time TTS policy, fallback order, prefs, and channel
 ### Multi-capability company plugin example
 
 ```ts
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 import { exampleAiMedia } from "./exampleai-media.js";
 
 export default definePluginEntry({
@@ -276,13 +276,13 @@ Media understanding follows the same model: core defines the contract and fallba
 
 ## Contracts and enforcement
 
-`OPluginApi` defines the supported registration points and runtime helpers. The registry validates registrations as plugins load. Duplicate provider ids, duplicate speech provider ids, and malformed registrations produce plugin diagnostics. Contract tests assert which bundled plugin owns each model provider, speech provider, and web search provider.
+`AurotronePluginApi` defines the supported registration points and runtime helpers. The registry validates registrations as plugins load. Duplicate provider ids, duplicate speech provider ids, and malformed registrations produce plugin diagnostics. Contract tests assert which bundled plugin owns each model provider, speech provider, and web search provider.
 
 ### What belongs in a contract
 
 A good contract is typed, small, capability-specific, owned by core, reusable by several plugins, and usable by channels without vendor knowledge.
 
-Avoid vendor policy hidden in core, escape hatches that bypass the registry, channel code that reaches into a vendor implementation, and ad hoc runtime objects outside `OPluginApi` or `api.runtime`.
+Avoid vendor policy hidden in core, escape hatches that bypass the registry, channel code that reaches into a vendor implementation, and ad hoc runtime objects outside `AurotronePluginApi` or `api.runtime`.
 
 ## Skill previews
 

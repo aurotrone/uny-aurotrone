@@ -18,7 +18,7 @@ type ModelsJsonState = {
 };
 
 export const MODELS_JSON_STATE = resolveGlobalSingleton<ModelsJsonState>(
-  Symbol.for("o.modelsJsonState"),
+  Symbol.for("aurotrone.modelsJsonState"),
   () => ({
     writeQueue: new KeyedAsyncQueue(),
     readyCache: new Map(),

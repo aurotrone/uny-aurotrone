@@ -25,7 +25,7 @@ struct ChatPeerPlacement: Hashable {
 
 extension EnvironmentValues {
     /// Set on another person's message: its bubble leads and takes their color.
-    @Entry var AurotroneChatPeer: ChatPeerAuthor?
+    @Entry var openAuroChatPeer: ChatPeerAuthor?
 }
 
 enum ChatPeerAuthorship {
@@ -59,7 +59,7 @@ enum ChatPeerAuthorship {
             let seed = ChatPayloadDecoding.trimmedNonEmptyString(source?.senderId)
                 ?? source?.senderIdentity?.dictionaryValue?["id"]?.stringValue ?? sender.name
             placements[message.presentationID] = ChatPeerPlacement(
-                author: .person(sender, hue: OChatParticipantColors.hue(for: seed)),
+                author: .person(sender, hue: AurotroneChatParticipantColors.hue(for: seed)),
                 showsAuthor: previousKey != sender.key)
             previousKey = sender.key
         }
@@ -71,7 +71,7 @@ enum ChatPeerAuthorship {
 /// Space between list cells (iOS): 18 pt when the author changes, 3 pt between one author's
 /// messages, and the native spacing everywhere else.
 struct ChatRowSpacing {
-    private static let half = OChatView.Layout.messageSpacing / 2
+    private static let half = AurotroneChatView.Layout.messageSpacing / 2
     /// Space above the transcript's first cell.
     static let firstTop = Self.half
     private static let runFrameInset: CGFloat = 4
@@ -118,7 +118,7 @@ struct ChatRowSpacing {
     }
 
     func bottom(_ cell: ChatAssistantListCell) -> CGFloat {
-        if case .row(.pluginViews)? = cell.part { return OChatView.Layout.messageSpacing + Self.half }
+        if case .row(.pluginViews)? = cell.part { return AurotroneChatView.Layout.messageSpacing + Self.half }
         if cell.joinsBelow { return 0 }
         guard cell.position + 1 < self.cells.count,
               let before = self.author(cell), before != "agent", before != "unattributed",
@@ -140,13 +140,13 @@ struct ChatPeerRow: ViewModifier {
             VStack(alignment: .leading, spacing: 4) {
                 if placement.showsAuthor, case let .person(sender, hue) = placement.author {
                     HStack(spacing: 6) {
-                        OChatPersonInitials(
+                        AurotroneChatPersonInitials(
                             name: sender.name,
                             hue: hue,
                             size: self.avatarSize)
                         Text(verbatim: sender.name)
-                            .font(OChatTypography.footnoteSemiBold)
-                            .foregroundStyle(OChatParticipantColors.name(
+                            .font(AurotroneChatTypography.footnoteSemiBold)
+                            .foregroundStyle(AurotroneChatParticipantColors.name(
                                 hue: hue,
                                 scheme: self.colorScheme))
                             .lineLimit(1)
@@ -154,7 +154,7 @@ struct ChatPeerRow: ViewModifier {
                     }
                     .accessibilityIdentifier("chat-peer-author")
                 }
-                content.environment(\.AurotroneChatPeer, placement.author)
+                content.environment(\.openAuroChatPeer, placement.author)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
@@ -177,7 +177,7 @@ extension ChatMessageBubble {
 
 extension ChatPeerAuthorship {
     @MainActor
-    static func placements(in rows: [ChatTranscriptRow], model: OChatViewModel) -> [UUID: ChatPeerPlacement] {
+    static func placements(in rows: [ChatTranscriptRow], model: AurotroneChatViewModel) -> [UUID: ChatPeerPlacement] {
         #if os(iOS)
         return self.placements(
             in: rows,

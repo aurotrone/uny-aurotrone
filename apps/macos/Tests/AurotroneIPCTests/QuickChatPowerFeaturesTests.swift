@@ -1,12 +1,12 @@
 import Foundation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 import Testing
 @testable import Aurotrone
 
 extension QuickChatModelControlSnapshot {
     static let testThinkingOptions = ["off", "minimal", "low", "medium", "high"].map {
-        OChatThinkingLevelOption(id: $0, label: $0)
+        AurotroneChatThinkingLevelOption(id: $0, label: $0)
     }
 
     static let testFixture = QuickChatModelControlSnapshot(
@@ -20,7 +20,7 @@ extension QuickChatModelControlSnapshot {
 @MainActor
 @Suite(.testWaitLimit)
 struct QuickChatPowerFeaturesTests {
-    private static let solModelChoice = OChatModelChoice(
+    private static let solModelChoice = AurotroneChatModelChoice(
         modelID: "gpt-5.6-luna",
         name: "Sol",
         provider: "openai",
@@ -111,7 +111,7 @@ struct QuickChatPowerFeaturesTests {
 
     @Test func `models list fixture builds current state and provider menu sections`() throws {
         let models = [
-            OChatModelChoice(
+            AurotroneChatModelChoice(
                 modelID: "claude-sonnet-4-6",
                 name: "Sonnet",
                 provider: "anthropic",
@@ -120,13 +120,13 @@ struct QuickChatPowerFeaturesTests {
             Self.solModelChoice,
         ]
         let sessions = try JSONDecoder().decode(
-            OChatSessionsListResponse.self,
+            AurotroneChatSessionsListResponse.self,
             from: Data(Self.sessionsFixture.utf8))
         let agents = try JSONDecoder().decode(
             AgentsListResult.self,
             from: Data(Self.agentsFixture.utf8))
         let snapshot = QuickChatModelControlLogic.snapshot(
-            target: OChatSessionTarget(sessionKey: "agent:main:main", agentID: nil),
+            target: AurotroneChatSessionTarget(sessionKey: "agent:main:main", agentID: nil),
             models: models,
             sessions: sessions,
             agents: agents)
@@ -145,13 +145,13 @@ struct QuickChatPowerFeaturesTests {
 
     @Test func `model controls use the target model profile when no session row exists`() throws {
         let sessions = try JSONDecoder().decode(
-            OChatSessionsListResponse.self,
+            AurotroneChatSessionsListResponse.self,
             from: Data(Self.sessionsFixture.utf8))
         let agents = try JSONDecoder().decode(
             AgentsListResult.self,
             from: Data(Self.agentsFixture.utf8))
         let snapshot = QuickChatModelControlLogic.snapshot(
-            target: OChatSessionTarget(sessionKey: "agent:work:main", agentID: nil),
+            target: AurotroneChatSessionTarget(sessionKey: "agent:work:main", agentID: nil),
             models: [.init(
                 modelID: "deepseek-v4", name: "Fixture", provider: "deepseek", contextWindow: nil,
                 thinkingLevels: [.init(id: "off", label: "off"), .init(id: "high", label: "high")],
@@ -167,11 +167,11 @@ struct QuickChatPowerFeaturesTests {
 
     @Test(arguments: [false, true])
     func `restricted controls project a saved forbidden model onto the server default`(hasDefault: Bool) throws {
-        let policy = try JSONDecoder().decode(OChatModelSelectionPolicy.self, from: Data(
+        let policy = try JSONDecoder().decode(AurotroneChatModelSelectionPolicy.self, from: Data(
             """
             {"restricted":true,"defaultModel":\(hasDefault ? "\"fixture/allowed\"" : "null")}
             """.utf8))
-        let sessions = try JSONDecoder().decode(OChatSessionsListResponse.self, from: Data(
+        let sessions = try JSONDecoder().decode(AurotroneChatSessionsListResponse.self, from: Data(
             #"{"sessions":[{"key":"agent:main:main","model":"historical","modelProvider":"fixture"}]}"#.utf8))
         let snapshot = QuickChatModelControlLogic.snapshot(
             target: .init(sessionKey: "agent:main:main", agentID: nil),
@@ -205,12 +205,12 @@ struct QuickChatPowerFeaturesTests {
             selectionID: "openai/gpt-5.6-luna",
             appliedSelectionID: nil) == .patch("openai/gpt-5.6-luna"))
         #expect(QuickChatModelControlLogic.modelPatchDecision(
-            selectionID: OChatViewModel.defaultModelSelectionID,
+            selectionID: AurotroneChatViewModel.defaultModelSelectionID,
             appliedSelectionID: nil) == .patch(nil))
     }
 
     @Test func `model thinking options reject an unsupported explicit override`() {
-        let options = [OChatThinkingLevelOption(id: "off", label: "Off")]
+        let options = [AurotroneChatThinkingLevelOption(id: "off", label: "Off")]
 
         #expect(QuickChatModelControlLogic.validatedThinkingSelection("off", options: options) == "off")
         #expect(QuickChatModelControlLogic.validatedThinkingSelection("high", options: options) == nil)
@@ -290,7 +290,7 @@ struct QuickChatPowerFeaturesTests {
                 patchCount += 1
                 patchStarted.open()
                 await finishPatch.wait()
-                return OChatModelPatchResult(
+                return AurotroneChatModelPatchResult(
                     modelProvider: choice.provider,
                     model: choice.modelID,
                     thinkingLevel: nil)
@@ -364,7 +364,7 @@ struct QuickChatPowerFeaturesTests {
             patchProvider: { _, _ in
                 patchStarted.open()
                 await finishPatch.wait()
-                return OChatModelPatchResult(
+                return AurotroneChatModelPatchResult(
                     modelProvider: choice.provider,
                     model: choice.modelID,
                     thinkingLevel: nil)
@@ -403,7 +403,7 @@ struct QuickChatPowerFeaturesTests {
         let targetBControlsStarted = AsyncTestGate()
         var agentsCallCount = 0
         var patchCompleted = false
-        var controlTargets: [OChatSessionTarget] = []
+        var controlTargets: [AurotroneChatSessionTarget] = []
         let choice = Self.solModelChoice
         let model = QuickChatModel(
             sessionKeyProvider: { "agent:a:main" },
@@ -438,11 +438,11 @@ struct QuickChatPowerFeaturesTests {
                     defaultProvider: nil)
             },
             settingsPatchProvider: { target, _ in
-                #expect(target == OChatSessionTarget(sessionKey: "agent:a:main", agentID: nil))
+                #expect(target == AurotroneChatSessionTarget(sessionKey: "agent:a:main", agentID: nil))
                 patchStarted.open()
                 await finishPatch.wait()
                 patchCompleted = true
-                return OChatModelPatchResult(
+                return AurotroneChatModelPatchResult(
                     modelProvider: choice.provider,
                     model: choice.modelID,
                     thinkingLevel: nil)
@@ -472,7 +472,7 @@ struct QuickChatPowerFeaturesTests {
         #expect(!patchCompleted)
         #expect(!model.isUpdatingModel)
         #expect(model.canSend)
-        #expect(controlTargets.contains(OChatSessionTarget(
+        #expect(controlTargets.contains(AurotroneChatSessionTarget(
             sessionKey: "agent:b:main",
             agentID: nil)))
 
@@ -484,10 +484,10 @@ struct QuickChatPowerFeaturesTests {
     @Test func `accepted speed writes settle before sending with a new retry key`() async throws {
         let patchStarted = AsyncTestGate()
         let finishPatch = AsyncTestGate()
-        let choice = OChatModelChoice(
+        let choice = AurotroneChatModelChoice(
             modelID: "choice", name: "Fixture", provider: "fixture", contextWindow: nil,
             supportsFastMode: true)
-        var session = try JSONDecoder().decode(OChatSessionEntry.self, from: Data(
+        var session = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(
             #"{"key":"agent:main:main","modelProvider":"fixture","model":"choice"}"#.utf8))
         var keys: [String] = []
         let model = Self.model(
@@ -529,10 +529,10 @@ struct QuickChatPowerFeaturesTests {
     }
 
     @Test func `a rejected speed write preserves published state and the idempotent retry`() async throws {
-        let choice = OChatModelChoice(
+        let choice = AurotroneChatModelChoice(
             modelID: "choice", name: "Fixture", provider: "fixture", contextWindow: nil,
             supportsFastMode: true)
-        let session = try JSONDecoder().decode(OChatSessionEntry.self, from: Data(
+        let session = try JSONDecoder().decode(AurotroneChatSessionEntry.self, from: Data(
             #"{"key":"agent:main:main","modelProvider":"fixture","model":"choice","fastMode":false}"#.utf8))
         var keys: [String] = []
         let model = Self.model(
@@ -563,7 +563,7 @@ struct QuickChatPowerFeaturesTests {
     }
 
     @Test func `settings reload preserves explicit effort without an upgrade notice when support is unknown`() async {
-        let choice = OChatModelChoice(
+        let choice = AurotroneChatModelChoice(
             modelID: "choice", name: "Fixture", provider: "fixture", contextWindow: nil,
             supportsFastMode: true)
         var reads = 0
@@ -631,11 +631,11 @@ struct QuickChatPowerFeaturesTests {
     private static func message(
         role: String,
         text: String,
-        idempotencyKey: String? = nil) -> OChatMessage
+        idempotencyKey: String? = nil) -> AurotroneChatMessage
     {
-        OChatMessage(
+        AurotroneChatMessage(
             role: role,
-            content: [OChatMessageContent(
+            content: [AurotroneChatMessageContent(
                 type: "text",
                 text: text,
                 mimeType: nil,

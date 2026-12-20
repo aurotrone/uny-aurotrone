@@ -75,7 +75,7 @@ let repoRoot: string;
 const artifactPath = (name: string) => path.join(repoRoot, ".artifacts", name);
 const readArtifact = (name: string) => fs.readFile(artifactPath(name), "utf8");
 beforeEach(async () => {
-  repoRoot = tempDirs.make("o-tui-pty-producer-");
+  repoRoot = tempDirs.make("aurotrone-tui-pty-producer-");
   await writeFiles(repoRoot, [HARNESS_FILE, LOCAL_FILE, RESET_FILE]);
 });
 function run(built: boolean, dependencies: Parameters<typeof runTuiPtyEvidenceProducer>[1]) {
@@ -151,8 +151,8 @@ it.each([
   expectFailure(evidence, reason);
 });
 
-it.each(["o.mjs", "dist"])("rejects missing built artifact %s", async (missing) => {
-  await writeFiles(repoRoot, ["o.mjs", "dist/entry.js"]);
+it.each(["aurotrone.mjs", "dist"])("rejects missing built artifact %s", async (missing) => {
+  await writeFiles(repoRoot, ["aurotrone.mjs", "dist/entry.js"]);
   await fs.rm(path.join(repoRoot, missing), { recursive: true });
   const runCommand = vi.fn(async () => ({ exitCode: 0, signal: null }));
   const evidence = await run(true, { runCommand });
@@ -172,7 +172,7 @@ it.each([null, "entry.js", "entry.mjs"] as const)("sanitizes evidence (%s)", asy
   const built = entry !== null;
   const testFile = built ? LOCAL_FILE : HARNESS_FILE;
   if (entry) {
-    await writeFiles(repoRoot, ["o.mjs", `dist/${entry}`]);
+    await writeFiles(repoRoot, ["aurotrone.mjs", `dist/${entry}`]);
   }
   const evidence = await run(built, {
     runCommand: async (command) => {

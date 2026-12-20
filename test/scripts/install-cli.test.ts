@@ -43,7 +43,7 @@ function writeShell(path: string, body: string) {
 }
 
 function makeFixture(name: string) {
-  const root = tempDirs.make(`o-install-cli-${name}-`);
+  const root = tempDirs.make(`aurotrone-install-cli-${name}-`);
   const write = (relative: string, content: string, mode = 0o644) => {
     const file = join(root, relative);
     mkdirSync(dirname(file), { recursive: true });
@@ -174,7 +174,7 @@ describe("install-cli.sh", () => {
   );
 
   it.each([undefined, ".config/zsh"])("persists npm prefix PATH with ZDOTDIR=%s", (suffix) => {
-    const home = tempDirs.make("o-cli-zdotdir-");
+    const home = tempDirs.make("aurotrone-cli-zdotdir-");
     const zshDir = suffix ? join(home, suffix) : home;
     mkdirSync(zshDir, { recursive: true });
     const profiles = [join(home, ".bashrc"), join(zshDir, ".zshrc")];
@@ -210,7 +210,7 @@ describe("install-cli.sh", () => {
   it("keeps runtime-only installation free of service and onboarding effects", () => {
     const f = makeFixture("runtime-only");
     f.shell(
-      "prefix/bin/o",
+      "prefix/bin/aurotrone",
       `
       printf '%s\\n' "$*" >> "$ROOT/commands"
       if [[ "$1" == --version ]]; then printf 'Aurotrone 2026.9.4\\n'; fi
@@ -218,7 +218,7 @@ describe("install-cli.sh", () => {
     );
     const result = f.run(
       `
-      install_node() { :; }; install_o() { :; }
+      install_node() { :; }; install_aurotrone() { :; }
       ensure_git() { printf 'git\\n' >> "$ROOT/commands"; }
       refresh_gateway_service_if_loaded() { printf 'service-refresh\\n' >> "$ROOT/commands"; }
       main --json --npm --onboard --runtime-only --prefix "$ROOT/prefix"
@@ -260,8 +260,8 @@ esac
     const result = f.run(
       `
       install_node() { :; }; ensure_git() { :; }
-      install_o() { mkdir -p "$PREFIX/bin"; cp "$ROOT/cli" "$PREFIX/bin/o"; }
-      install_o_from_git() { mkdir -p "$PREFIX/bin"; cp "$ROOT/cli" "$PREFIX/bin/o"; }
+      install_aurotrone() { mkdir -p "$PREFIX/bin"; cp "$ROOT/cli" "$PREFIX/bin/aurotrone"; }
+      install_aurotrone_from_git() { mkdir -p "$PREFIX/bin"; cp "$ROOT/cli" "$PREFIX/bin/aurotrone"; }
       preflight_fresh_git_disk_space() { :; }
       ${
         id === "T8"
@@ -302,7 +302,7 @@ esac
 
     if (id === "T2") {
       expect(result.stdout).toBe(
-        "Aurotrone installed (2026.11.5).\nSupport: https://community.o.ai/\n",
+        "Aurotrone installed (2026.11.5).\nSupport: https://community.aurotrone.ai/\n",
       );
       return;
     }
@@ -327,7 +327,7 @@ esac
       warning,
       "  This directory was not on PATH when the installer started.",
     ]);
-    expect(lines.at(-1)).toBe("Support: https://community.o.ai/");
+    expect(lines.at(-1)).toBe("Support: https://community.aurotrone.ai/");
     const quotedBinDir = `'${binDir.replaceAll("'", "'\\''")}'`;
     const bashRepair = `    export PATH=${quotedBinDir}:"$PATH"; hash -r`;
     const futureHint = "  For future shells, check your shell startup file.";
@@ -418,8 +418,8 @@ fs.writeFileSync(path.join(process.env.ROOT, "temporary-storage.json"), JSON.str
           umask 0002
           detect_downloader() { :; }
           preflight_fresh_git_disk_space() { exit 91; }
-          install_o_from_git() { exit 92; }
-          install_o() { exit 93; }
+          install_aurotrone_from_git() { exit 92; }
+          install_aurotrone() { exit 93; }
           refresh_gateway_service_if_loaded() { exit 94; }
           download_file() {
             "$FIXTURE_NODE" "$ROOT/observe-temp.cjs" "$2" || return
@@ -497,7 +497,7 @@ fi
         `
         install_node() { printf '%s' "$TMPDIR" > "$ROOT/install-temp"; }
         ensure_git() { :; }
-        install_o() { mkdir -p "$PREFIX/bin"; cp "$ROOT/cli" "$PREFIX/bin/o"; }
+        install_aurotrone() { mkdir -p "$PREFIX/bin"; cp "$ROOT/cli" "$PREFIX/bin/aurotrone"; }
         refresh_gateway_service_if_loaded() { printf '%s' "\${TMPDIR-<unset>}" > "$ROOT/refresh-temp"; }
         has_controlling_tty() { return 0; }
         controlling_tty_path() { printf '%s\\n' /dev/null; }
@@ -544,7 +544,7 @@ fi
 source "$INSTALLER"
 install_node() { :; }
 ensure_git() { :; }
-install_o() { mkdir -p "$PREFIX/bin"; cp "$ROOT/cli" "$PREFIX/bin/o"; }
+install_aurotrone() { mkdir -p "$PREFIX/bin"; cp "$ROOT/cli" "$PREFIX/bin/aurotrone"; }
 refresh_gateway_service_if_loaded() { :; }
 main ${mode === "json" ? "--json" : ""} --onboard --prefix "$ROOT/prefix"
 `,
@@ -613,7 +613,7 @@ fi
       `
       install_node() { :; }
       ensure_git() { :; }
-      install_o() { mkdir -p "$PREFIX/bin"; cp "$ROOT/cli" "$PREFIX/bin/o"; }
+      install_aurotrone() { mkdir -p "$PREFIX/bin"; cp "$ROOT/cli" "$PREFIX/bin/aurotrone"; }
       refresh_gateway_service_if_loaded() { :; }
       has_controlling_tty() { return 1; }
       main --json --onboard --prefix "$ROOT/prefix"
@@ -645,7 +645,7 @@ fi
       context.skip("Requires a Darwin host with Bash 5.3+ installed");
       return;
     }
-    const tmp = tempDirs.make("o-install-reexec-");
+    const tmp = tempDirs.make("aurotrone-install-reexec-");
     const result = runStreamedInstallerHelp(bash, script, tmp);
     expect(result.status, result.stdout + result.stderr).toBe(0);
     expect(result.stdout).toContain("Usage: install-cli.sh [options]");
@@ -658,8 +658,8 @@ fi
     const result = f.run(`
       available_disk_kib() { printf '2097152\\n'; }
       install_node() { printf 'node\\n' >> "$ROOT/commands.log"; }
-      install_o_from_git() { printf 'git\\n' >> "$ROOT/commands.log"; }
-      main --json --git --git-dir "$ROOT/new/o"
+      install_aurotrone_from_git() { printf 'git\\n' >> "$ROOT/commands.log"; }
+      main --json --git --git-dir "$ROOT/new/aurotrone"
     `);
     expect(result.status).toBe(1);
     expect(existsSync(join(f.root, "commands.log"))).toBe(false);
@@ -693,7 +693,7 @@ fi
       expect(result.stdout).toBe(
         json
           ? '{"event":"error","message":"Unknown option: --synthetic-invalid"}\n'
-          : "ERROR: Unknown option: --synthetic-invalid\nSupport: https://community.o.ai/\n",
+          : "ERROR: Unknown option: --synthetic-invalid\nSupport: https://community.aurotrone.ai/\n",
       );
     },
   );
@@ -701,7 +701,7 @@ fi
   it.each([false, true])(
     "surfaces captured npm-version support without changing JSON output (json=%s)",
     (json) => {
-      const root = tempDirs.make("o-install-cli-version-failure-");
+      const root = tempDirs.make("aurotrone-install-cli-version-failure-");
       const npm = join(root, "npm"),
         args = join(root, "args");
       writeNpmLifecycleFixture(npm);
@@ -710,19 +710,19 @@ fi
         npm_bin() { printf '%s\\n' "$FIXTURE_NPM"; }
         npm_config_has_raw_key() { return 1; }
         JSON=${json ? 1 : 0}
-        install_o
+        install_aurotrone
       `,
         { FIXTURE_NPM: npm, NPM_FAKE_VERSION_STATUS: "1", NPM_FAKE_ARGS: args },
       );
       expect(result.status).toBe(1);
       expect(result.stdout).toBe("");
-      expect(result.stderr).toBe(json ? "" : "Support: https://community.o.ai/\n");
+      expect(result.stderr).toBe(json ? "" : "Support: https://community.aurotrone.ai/\n");
       expect(existsSync(args)).toBe(false);
     },
   );
 
   it("round-trips dynamic installer values through independent NDJSON records", () => {
-    const root = tempDirs.make("o-install-cli-json-events-");
+    const root = tempDirs.make("aurotrone-install-cli-json-events-");
     const dynamicValue = `quote"\\café项目lobster🦞${String.fromCharCode(
       ...Array.from({ length: 31 }, (_, index) => index + 1),
     )}end`;
@@ -776,8 +776,8 @@ case "$1" in
   config) printf 'null\\n' ;;
   install)
     [[ "$2 $3" == "-g --prefix" ]] || exit 64
-    mkdir -p "$4/lib/node_modules/o/dist"
-    printf 'console.log("2026.11.6");\\n' > "$4/lib/node_modules/o/dist/entry.js"
+    mkdir -p "$4/lib/node_modules/aurotrone/dist"
+    printf 'console.log("2026.11.6");\\n' > "$4/lib/node_modules/aurotrone/dist/entry.js"
     printf '\\nchanged 1 package in 1s\\n'
     ;;
   *) exit 64 ;;
@@ -804,8 +804,8 @@ esac
         install_node() { :; }
         ${
           method === "git"
-            ? `resolve_git_o_ref() { printf 'main\\n'; }
-        checkout_git_o_ref() { :; }
+            ? `resolve_git_aurotrone_ref() { printf 'main\\n'; }
+        checkout_git_aurotrone_ref() { :; }
         ensure_pnpm() { set_pnpm_cmd "$ROOT/bin/pnpm"; }
         git() { return 0; }`
             : ""
@@ -817,7 +817,7 @@ esac
       expect(result.status, result.stdout + result.stderr).toBe(0);
       if (!json) {
         expect(result.stdout).toContain(
-          "Installing Aurotrone (latest)...\n\nchanged 1 package in 1s\nO installed (2026.11.6).\n",
+          "Installing Aurotrone (latest)...\n\nchanged 1 package in 1s\nAurotrone installed (2026.11.6).\n",
         );
         expect(result.stderr).not.toContain("changed 1 package in 1s");
         return;
@@ -864,7 +864,7 @@ esac
   );
 
   it("keeps the full Git install on the canonical checkout after an alias is retargeted", () => {
-    const root = tempDirs.make("o-install-cli-retargeted-alias-");
+    const root = tempDirs.make("aurotrone-install-cli-retargeted-alias-");
     const result = runInstallCliShell(
       `
       set -euo pipefail
@@ -879,8 +879,8 @@ esac
 
       install_node() { :; }
       ensure_git() { :; }
-      resolve_git_o_ref() { printf 'main\\n'; }
-      checkout_git_o_ref() {
+      resolve_git_aurotrone_ref() { printf 'main\\n'; }
+      checkout_git_aurotrone_ref() {
         [[ "$1" == "$target" && "$2" == "main" ]] || return 1
         GIT_REF_KIND=moving
       }
@@ -906,10 +906,10 @@ esac
         [[ "$1" == "-C" && "$2" == "$target" ]]
       }
 
-      install_o_from_git "$alias_path"
-      grep -F "$target/dist/entry.js" "$PREFIX/bin/o"
+      install_aurotrone_from_git "$alias_path"
+      grep -F "$target/dist/entry.js" "$PREFIX/bin/aurotrone"
       [[ -z "$(ls -A "$replacement")" ]]
-      [[ -z "$(find "$target" -maxdepth 1 -name '.o-clone.*' -print -quit)" ]]
+      [[ -z "$(find "$target" -maxdepth 1 -name '.aurotrone-clone.*' -print -quit)" ]]
     `,
       { ROOT: root, FIXTURE_NODE: nodeExecutable },
     );
@@ -939,7 +939,7 @@ esac
     "rejects resolved npm source %s before replacing the managed CLI",
     (answer) => {
       const f = makeFixture("compatible-target");
-      const aurotrone = f.write("prefix/bin/o", "existing-managed-cli\n");
+      const aurotrone = f.write("prefix/bin/aurotrone", "existing-managed-cli\n");
       const result = f.run(
         `
         PREFIX="$ROOT/prefix"
@@ -953,7 +953,7 @@ esac
           printf 'unexpected mutation: %s\\n' "$*" >&2
           return 99
         }
-        install_o
+        install_aurotrone
       `,
         { FIXTURE_ANSWER: answer },
       );
@@ -969,7 +969,7 @@ esac
   it.each(["npm", "git"])("rejects incompatible %s before replacing the managed CLI", (method) => {
     const f = makeFixture("compatible");
     const candidate = "2026.7.1-2";
-    const aurotrone = f.write("prefix/bin/o", "existing-managed-cli\n");
+    const aurotrone = f.write("prefix/bin/aurotrone", "existing-managed-cli\n");
     mkdirSync(join(f.root, "repo/.git"), { recursive: true });
     f.write("repo/package.json", JSON.stringify({ version: candidate }));
     const result = f.run(`
@@ -987,15 +987,15 @@ esac
       }
       ${
         method === "npm"
-          ? "install_o"
+          ? "install_aurotrone"
           : `
         ensure_git() { :; }
-        resolve_git_o_ref() { printf 'main\\n'; }
-        checkout_git_o_ref() { :; }
+        resolve_git_aurotrone_ref() { printf 'main\\n'; }
+        checkout_git_aurotrone_ref() { :; }
         git() { return 0; }
         install_node() { :; }
         ensure_pnpm() { printf 'unexpected mutation' >&2; return 99; }
-        install_o_from_git "$ROOT/repo"
+        install_aurotrone_from_git "$ROOT/repo"
       `
       }
     `);
@@ -1051,7 +1051,7 @@ esac
           home,
           runtime,
           layout === "release" ? "releases/previous" : "",
-          "lib/node_modules/o",
+          "lib/node_modules/aurotrone",
         );
     let serviceEntry = join(pkg, "dist/index.js");
     let entrypoint = serviceEntry;
@@ -1059,7 +1059,7 @@ esac
       const stateDir = layout === "resident-custom" || residentGit ? "separate-state" : "prefix";
       const state = join(home, stateDir, "git-install");
       const slot = join(state, "aurotrone");
-      const target = "releases/selected/o";
+      const target = "releases/selected/aurotrone";
       pkg =
         layout === "resident-foreign-release"
           ? join(home, "prefix-other/git-install", target)
@@ -1067,14 +1067,14 @@ esac
       mkdirSync(dirname(slot), { recursive: true });
       mkdirSync(pkg, { recursive: true });
       symlinkSync(pkg, slot);
-      serviceEntry = join(state, "o-launcher.mjs");
+      serviceEntry = join(state, "aurotrone-launcher.mjs");
       entrypoint = join(slot, "dist/index.js");
       let previous =
         layout === "resident-to-resident"
-          ? join(state, "releases/previous/o")
-          : join(home, servicePrefix, "tools/node-v22.23.1/lib/node_modules/o");
+          ? join(state, "releases/previous/aurotrone")
+          : join(home, servicePrefix, "tools/node-v22.23.1/lib/node_modules/aurotrone");
       if (keptRelease) {
-        previous = join(state, "releases/previous/o");
+        previous = join(state, "releases/previous/aurotrone");
         symlinkSync(previous, join(home, "selected-git-dir"));
       } else if (residentGit) {
         previous = layout === "resident-git-other-checkout" ? join(home, "other-checkout") : repo;
@@ -1113,7 +1113,7 @@ esac
       }),
     );
     f.shell(
-      "prefix/bin/o",
+      "prefix/bin/aurotrone",
       `
         printf '%s\\n' "$*" >> "$ROOT/commands"
         if [[ "$*" == "gateway status --json" ]]; then cat "$ROOT/status.json"; fi
@@ -1158,7 +1158,7 @@ esac
     const f = makeFixture("definition");
     const secretCanary = "installer-cli-secret-canary-never-render";
     f.shell(
-      "prefix/bin/o",
+      "prefix/bin/aurotrone",
       [
         'printf "%s\\n" "$*" >> "$ROOT/commands"',
         'if [[ "$1" == "--version" ]]; then printf "Aurotrone 2026.8.25\\n"; exit 0; fi',
@@ -1172,7 +1172,7 @@ esac
 
     const result = f.run(
       [
-        "install_node() { :; }; ensure_git() { :; }; install_o() { :; }",
+        "install_node() { :; }; ensure_git() { :; }; install_aurotrone() { :; }",
         "gateway_service_refresh_scope() { echo owned; }",
         "set -x",
         `main ${args} --prefix "$ROOT/prefix"`,
@@ -1207,14 +1207,14 @@ esac
       const f = makeFixture("invalid-package");
       const refreshLog = join(f.root, "gateway-refresh.log");
       if (failedVersion) {
-        f.shell("prefix/bin/o", 'printf "Aurotrone 2026.8.1\\n"\nexit 1');
+        f.shell("prefix/bin/aurotrone", 'printf "Aurotrone 2026.8.1\\n"\nexit 1');
       }
       const result = f.run(
         [
           "npm_lifecycle_allow_arg() { :; }",
           failedVersion
-            ? "install_node() { :; }; install_o() { :; }"
-            : 'install_node() { mkdir -p "$(node_dir)/lib/node_modules/o/dist"; : > "$(node_dir)/lib/node_modules/o/dist/entry.js"; }',
+            ? "install_node() { :; }; install_aurotrone() { :; }"
+            : 'install_node() { mkdir -p "$(node_dir)/lib/node_modules/aurotrone/dist"; : > "$(node_dir)/lib/node_modules/aurotrone/dist/entry.js"; }',
           "ensure_git() { :; }",
           'npm_bin() { printf "/usr/bin/true\\n"; }',
           `refresh_gateway_service_if_loaded() { touch ${JSON.stringify(refreshLog)}; }`,
@@ -1240,8 +1240,8 @@ esac
       const home = join(f.root, "home"),
         installRoot = join(f.root, "install-root");
       const tilde = input === "literal tilde";
-      const prefix = join(tilde ? home : installRoot, "o-local");
-      const repo = join(tilde ? home : installRoot, "o-source");
+      const prefix = join(tilde ? home : installRoot, "aurotrone-local");
+      const repo = join(tilde ? home : installRoot, "aurotrone-source");
       const nodeDir = join(prefix, "tools", "node-v24.24.0");
       const legacy = join(home, "aurotrone", "Peekaboo", "user.txt");
       for (const dir of [
@@ -1255,12 +1255,12 @@ esac
       }
       writeFileSync(legacy, "keep this checkout");
       f.runtime(
-        `${tilde ? "home" : "install-root"}/o-local/tools/node-v24.24.0/bin`,
+        `${tilde ? "home" : "install-root"}/aurotrone-local/tools/node-v24.24.0/bin`,
         'if [[ "$1" == "--version" ]]; then printf "11.15.0\\n"; elif [[ "$1" == "config" ]]; then printf "null\\n"; fi',
       );
       symlinkSync("node-v24.24.0", join(prefix, "tools", "node"));
       for (const entry of [
-        join(nodeDir, "lib/node_modules/o/dist/entry.js"),
+        join(nodeDir, "lib/node_modules/aurotrone/dist/entry.js"),
         join(repo, "dist/entry.js"),
       ]) {
         mkdirSync(dirname(entry), { recursive: true });
@@ -1276,22 +1276,22 @@ esac
           method === "git"
             ? `
         preflight_fresh_git_disk_space() { :; }; ensure_pnpm() { :; }
-        resolve_git_o_ref() { printf 'main\\n'; }; checkout_git_o_ref() { :; }
+        resolve_git_aurotrone_ref() { printf 'main\\n'; }; checkout_git_aurotrone_ref() { :; }
         git_install_lockfile_flag() { printf '%s\\n' '--no-frozen-lockfile'; }
         run_pnpm() { :; }; git() { return 0; }
         `
             : ""
         }
-        main --${method} ${tilde ? '--prefix "~/o-local" --git-dir "~/o-source"' : ""}
+        main --${method} ${tilde ? '--prefix "~/aurotrone-local" --git-dir "~/aurotrone-source"' : ""}
         cd "$ROOT/other-root"
-        "${prefix}/bin/o" --version
+        "${prefix}/bin/aurotrone" --version
       `,
         {
           ROOT: f.root,
           HOME: home,
           AUROTRONE_HOME: home,
           AUROTRONE_GIT_DIR: undefined,
-          AUROTRONE_PREFIX: tilde ? undefined : "o-local",
+          AUROTRONE_PREFIX: tilde ? undefined : "aurotrone-local",
         },
       );
       expect(result.status, result.stderr || result.stdout).toBe(0);
@@ -1395,7 +1395,7 @@ esac
   });
 
   it("preserves the active runtime when apk provides unsafe SQLite", () => {
-    const root = tempDirs.make("o-install-cli-preserve-runtime-");
+    const root = tempDirs.make("aurotrone-install-cli-preserve-runtime-");
     const bin = join(root, "candidate");
     const prefix = join(root, "prefix");
     const oldRuntime = join(root, "old-runtime");
@@ -1534,14 +1534,14 @@ esac
     const original = readFileSync(activeNode, "utf8");
     symlinkSync("missing-npm", join(f.root, runtime, "bin/npm"));
     symlinkSync("node-v24.24.0", join(f.root, "prefix/tools/node"));
-    f.write(`${runtime}/lib/node_modules/o/dist/entry.js`, 'console.log("installed-cli");');
+    f.write(`${runtime}/lib/node_modules/aurotrone/dist/entry.js`, 'console.log("installed-cli");');
     const cli = f.run(`
-      publish_executable_wrapper "$ROOT/prefix/bin/o" "$ROOT/prefix/tools/node/bin/node" \
-        "$ROOT/${runtime}/lib/node_modules/o/dist/entry.js"
+      publish_executable_wrapper "$ROOT/prefix/bin/aurotrone" "$ROOT/prefix/tools/node/bin/node" \
+        "$ROOT/${runtime}/lib/node_modules/aurotrone/dist/entry.js"
     `);
     expect(cli.status, cli.stderr).toBe(0);
     const expectCli = () => {
-      const result = f.run('"$ROOT/prefix/bin/o" --version');
+      const result = f.run('"$ROOT/prefix/bin/aurotrone" --version');
       expect(result.status, result.stderr).toBe(0);
       expect(result.stdout).toBe("installed-cli\n");
     };
@@ -1600,7 +1600,7 @@ esac
     const active = join(prefix, "tools", "node");
     const packageContent = '{"name":"aurotrone","version":"2026.9.2"}\n';
     const packageFile = f.write(
-      "prefix/tools/node-v22.23.2/lib/node_modules/o/package.json",
+      "prefix/tools/node-v22.23.2/lib/node_modules/aurotrone/package.json",
       packageContent,
     );
     f.node("prefix/tools/node-v22.23.2/bin/node", "v22.23.2");
@@ -1655,11 +1655,11 @@ esac
   });
 
   it.each([
-    ["o@npm:@scope/candidate.tgz@1.0.0", "--allow-scripts=@scope/candidate.tgz"],
+    ["aurotrone@npm:@scope/candidate.tgz@1.0.0", "--allow-scripts=@scope/candidate.tgz"],
     ["vendor/repo.tgz", "--allow-scripts=vendor/repo.tgz"],
     [
-      "https://example.invalid/o.tgz",
-      "--allow-scripts=https://example.invalid/o.tgz",
+      "https://example.invalid/aurotrone.tgz",
+      "--allow-scripts=https://example.invalid/aurotrone.tgz",
     ],
   ])("uses npm-resolved lifecycle identity for %s", (spec, expected) => {
     const result = runNpmPolicy(spec);
@@ -1696,7 +1696,7 @@ esac
     ],
     [
       "npm source target",
-      "os_detect() { echo linux; }; AUROTRONE_VERSION=main; install_o",
+      "os_detect() { echo linux; }; AUROTRONE_VERSION=main; install_aurotrone",
       "npm installs do not support Aurotrone GitHub source targets",
       "",
     ],

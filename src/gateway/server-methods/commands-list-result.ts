@@ -23,7 +23,7 @@ import {
 import type { CommandArgChoice } from "../../auto-reply/commands-registry.types.js";
 import { getChannelPlugin } from "../../channels/plugins/index.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   getPluginCommandEntrySpecs,
   getPluginCommandEntrySpecsFromRegistrations,
@@ -35,7 +35,7 @@ import type { ExecutionSkillWorkspace } from "../../skills/loading/workspace-ski
 export async function buildCommandsListResult(params: {
   sessionEntry?: SessionEntry;
   sessionKey?: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   projectSkillRoot?: ExecutionSkillWorkspace;
   provider?: string;

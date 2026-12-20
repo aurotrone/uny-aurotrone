@@ -18,7 +18,7 @@ import {
 registerSessionOrganizationSharedEnglish();
 
 function isTruncatedHistoryMessage(message: unknown): boolean {
-  return asNullableRecord(asNullableRecord(message)?.["__o"])?.truncated === true;
+  return asNullableRecord(asNullableRecord(message)?.["__aurotrone"])?.truncated === true;
 }
 
 function hasMixedAssistantTextPhases(message: Record<string, unknown>): boolean {

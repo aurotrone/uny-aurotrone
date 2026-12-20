@@ -8,7 +8,7 @@ import { canWriteUpdatePackage } from "./package-write-access.js";
 
 let root: string;
 beforeEach(async () => {
-  root = await fs.mkdtemp(path.join(os.tmpdir(), "o-package-access-"));
+  root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-package-access-"));
 });
 afterEach(async () => {
   vi.restoreAllMocks();
@@ -54,7 +54,7 @@ it("recognizes a managed release through a symlinked state directory", async () 
   const slot = path.join(link, "git-install", "aurotrone");
   await fs.symlink(release, slot, "junction");
   expect(await canWriteUpdatePackage(slot, "package", linked)).toBe(true);
-  await markForwarding(managed, path.join(link, "git-install", "o-launcher.mjs"), linked);
+  await markForwarding(managed, path.join(link, "git-install", "aurotrone-launcher.mjs"), linked);
   await expect(fs.stat(path.join(managed, ".aurotrone-launcher"))).rejects.toThrow();
   expect(access).not.toHaveBeenCalled();
 });

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   createPluginRuntimeMock,
   createStartAccountContext,
-} from "o/plugin-sdk/channel-test-helpers";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   injectQaBusInboundMessage,

@@ -7,7 +7,7 @@ import {
 describe("durable environment capture", () => {
   it("removes proxy artifacts without accepting arbitrary key or value claims", () => {
     const injected = createSecretEgressProxyEnvironment(
-      "http://o:test-token@127.0.0.1:9000",
+      "http://aurotrone:test-token@127.0.0.1:9000",
       "/state/secret-egress-proxy/gateway-test/trust-bundle.pem",
     );
     expect(omitSecretEgressProxyEnvironment(injected)).toEqual({});
@@ -43,7 +43,7 @@ describe("durable environment capture", () => {
           node_extra_ca_certs: ca,
           ssl_cert_file: ca,
           requests_ca_bundle: "C:\\corporate.pem",
-          https_proxy: "http://o:test-token@127.0.0.1:9000",
+          https_proxy: "http://aurotrone:test-token@127.0.0.1:9000",
           http_proxy: "http://corporate.invalid:3128",
           node_use_env_proxy: "1",
         },
@@ -57,7 +57,7 @@ describe("durable environment capture", () => {
   });
 
   it("publishes both proxy cases and removes only managed lowercase aliases", () => {
-    const proxyUrl = "http://o:test-token@127.0.0.1:9000";
+    const proxyUrl = "http://aurotrone:test-token@127.0.0.1:9000";
     const injected = createSecretEgressProxyEnvironment(
       proxyUrl,
       "/state/secret-egress-proxy/gateway-test/trust-bundle.pem",
@@ -83,14 +83,14 @@ describe("durable environment capture", () => {
   it("removes a standalone proxy URL but preserves operator loopback proxies", () => {
     expect(
       omitSecretEgressProxyEnvironment({
-        HTTP_PROXY: "http://o:test-token@127.0.0.1:9000",
+        HTTP_PROXY: "http://aurotrone:test-token@127.0.0.1:9000",
         HTTPS_PROXY: "http://localhost:3128",
-        ALL_PROXY: "http://o:test-token@127.0.0.1:9000",
+        ALL_PROXY: "http://aurotrone:test-token@127.0.0.1:9000",
         NODE_USE_ENV_PROXY: "1",
       }),
     ).toEqual({
       HTTPS_PROXY: "http://localhost:3128",
-      ALL_PROXY: "http://o:test-token@127.0.0.1:9000",
+      ALL_PROXY: "http://aurotrone:test-token@127.0.0.1:9000",
       NODE_USE_ENV_PROXY: "1",
     });
   });

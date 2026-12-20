@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 IOS_DIR="${ROOT_DIR}/apps/ios"
 
-APP_NAME="${IOS_APP_NAME:-O}"
+APP_NAME="${IOS_APP_NAME:-Aurotrone}"
 CONFIGURATION="${IOS_CONFIGURATION:-Debug}"
 DERIVED_DATA_DIR="${IOS_DERIVED_DATA_DIR:-${IOS_DIR}/build/DerivedData}"
 IOS_DESTINATION="${IOS_DEST:-platform=iOS Simulator,name=iPhone 17}"
@@ -25,7 +25,7 @@ Options:
       internal simulator proof secret.
   --push-relay-base-url <url>
       Override the sandbox relay URL used with --push-sandbox-simulator.
-      Defaults to https://ios-push-relay-sandbox.o.ai.
+      Defaults to https://ios-push-relay-sandbox.aurotrone.ai.
   --simulator-proof-secret-env <name>
       Environment variable that contains the simulator proof secret.
       Defaults to AUROTRONE_SIMULATOR_PUSH_PROOF_SECRET.
@@ -40,7 +40,7 @@ run_simctl() {
 }
 
 push_sandbox_simulator=0
-push_relay_base_url="${AUROTRONE_PUSH_SANDBOX_RELAY_BASE_URL:-https://ios-push-relay-sandbox.o.ai}"
+push_relay_base_url="${AUROTRONE_PUSH_SANDBOX_RELAY_BASE_URL:-https://ios-push-relay-sandbox.aurotrone.ai}"
 simulator_proof_secret_env="${AUROTRONE_SIMULATOR_PUSH_PROOF_SECRET_ENV:-AUROTRONE_SIMULATOR_PUSH_PROOF_SECRET}"
 
 while [[ $# -gt 0 ]]; do
@@ -115,7 +115,7 @@ node "${ROOT_DIR}/scripts/ios-write-swift-filelist.mjs"
 cd "${IOS_DIR}"
 "${XCODEGEN_BIN}" generate
 "${XCODEBUILD_BIN}" \
-  -project O.xcodeproj \
+  -project Aurotrone.xcodeproj \
   -scheme Aurotrone \
   -destination "${IOS_DESTINATION}" \
   -configuration "${CONFIGURATION}" \

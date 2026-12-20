@@ -1,6 +1,6 @@
 import { executeSqliteQueryTakeFirstSync } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
-import { AurotroneIdInvitePlaceholderProvider } from "./user-profile-o-id.types.js";
+import { openAuroIdInvitePlaceholderProvider } from "./user-profile-aurotrone-id.types.js";
 import { userProfilesDb } from "./user-profiles-internal.js";
 import { UserProfileMergeError } from "./user-profiles-schema.js";
 
@@ -13,7 +13,7 @@ export function assertProfilesAreNotInvitePlaceholders(
     userProfilesDb(db)
       .selectFrom("user_profile_identities")
       .select("profile_id")
-      .where("provider", "=", AurotroneIdInvitePlaceholderProvider)
+      .where("provider", "=", openAuroIdInvitePlaceholderProvider)
       .where("profile_id", "in", profileIds),
   );
   if (marked) {

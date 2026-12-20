@@ -16,7 +16,7 @@ export type McpAppDisplayModeDetail = {
 
 export type McpAppPanelRetirement = (retire: () => void) => () => void;
 
-export const MCP_APP_OPEN_EVENT = "o-mcp-app-open";
+export const MCP_APP_OPEN_EVENT = "aurotrone-mcp-app-open";
 export type McpAppOpenDetail = McpAppExtensionTarget & {
   owner: ApplicationGateway["snapshot"]["client"];
   serverName: string;

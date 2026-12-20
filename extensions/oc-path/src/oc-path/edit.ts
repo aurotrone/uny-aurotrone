@@ -1,4 +1,4 @@
-import { escapeRegExp } from "o/plugin-sdk/text-utility-runtime";
+import { escapeRegExp } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { isAlias, isNode, parseDocument } from "yaml";
 import type { MdAst } from "./ast.js";
 import { OcPathEditError } from "./edit-error.js";

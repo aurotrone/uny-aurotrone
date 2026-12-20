@@ -4,16 +4,16 @@ import {
   createModelCatalogDecisions,
   prepareModelCatalogDecisions,
 } from "../../agents/model-catalog-decisions.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   clearUserProfileAuthLink,
   connectUserModelAccount,
 } from "../../state/user-model-accounts.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
-  type OTestState,
-  withOTestState,
-} from "../../test-utils/o-test-state.js";
+  type AurotroneTestState,
+  withAurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { loadDeferredCatalog } from "../server-model-catalog-auth.js";
 import { buildModelsListResult } from "./models-list-result.js";
 import {
@@ -28,7 +28,7 @@ const config = {
     defaults: { model: { primary: opus } },
     entries: { main: { models: { [opus]: { agentRuntime: { id: "claude-cli" } } } } },
   },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
 const token = (provider: string, expired = false, value = "synthetic-shared") => ({
   type: "token" as const,
@@ -45,8 +45,8 @@ const oauthCredential = (provider: string, expired = false, unrefreshable = fals
 });
 
 async function listPrepared(
-  cfg: OConfig,
-  state: OTestState,
+  cfg: AurotroneConfig,
+  state: AurotroneTestState,
   provider: string,
   modelId: string,
   expired: boolean,
@@ -247,7 +247,7 @@ it.each([
 ])(
   "uses personal $selection auth instead of native login (expired=$expired, sharedOrder=$sharedOrder, oauth=$oauth)",
   async ({ selection, expired, sharedOrder, oauth }) => {
-    return withOTestState(
+    return withAurotroneTestState(
       { layout: "state-only", prefix: "personal-cli-model-catalog-" },
       async (state) => {
         const owner = ensureProfileForEmail("alice@example.test");
@@ -261,7 +261,7 @@ it.each([
         if (selection === "draft") {
           clearUserProfileAuthLink({ profileId: owner.id, provider: "anthropic" });
         }
-        const cfg: OConfig = {
+        const cfg: AurotroneConfig = {
           ...config,
           agents: { ...config.agents, defaults: { model: `${opus}@anthropic:missing` } },
           ...(sharedOrder ? { auth: { order: { anthropic: ["anthropic:shared"] } } } : {}),
@@ -304,9 +304,9 @@ it.each([
 ] as const)(
   "uses the selected execution owner for %s",
   async (_name, provider, pinProvider, sharedProvider, expired, noRefresh, available, reason) =>
-    withOTestState({ layout: "state-only", prefix: "cli-pin-identity-" }, async (state) => {
+    withAurotroneTestState({ layout: "state-only", prefix: "cli-pin-identity-" }, async (state) => {
       const modelId = "claude-haiku-4-5";
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: {
           defaults: { model: { primary: `${provider}/${modelId}` } },
           entries: { main: {} },
@@ -352,12 +352,12 @@ it.each([
   { name: "unrelated sibling", sibling: true, available: true },
   { name: "overridden default", unpinned: true, available: true },
 ])("evaluates the effective configured primary account: $name", async (testCase) => {
-  await withOTestState(
+  await withAurotroneTestState(
     { layout: "state-only", prefix: "configured-cli-pin-" },
     async (state) => {
       const profileId = "anthropic:configured";
       const raw = `${testCase.alias ? "primary-alias" : opus}@${profileId}`;
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         auth: { order: testCase.sibling || testCase.unpinned ? undefined : { anthropic: [] } },
         agents: {
           defaults: { model: { primary: raw } },

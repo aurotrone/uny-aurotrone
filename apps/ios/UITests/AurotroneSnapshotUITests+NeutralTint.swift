@@ -1,7 +1,7 @@
 import UIKit
 import XCTest
 
-extension OSnapshotUITests {
+extension AurotroneSnapshotUITests {
     /// A toolbar button that names no color uses primary ink. The app's default tint used to be the brand red,
     /// so the Connection problem sheet's toolbar and the session Dashboard's close were red. The Connection problem
     /// sheet now closes from its glass button and keeps its fix at the bottom, so its bar holds Close only.
@@ -14,7 +14,7 @@ extension OSnapshotUITests {
         for appearance in ["light", "dark"] {
             for (fixture, title, close) in sheets {
                 self.launchApp(for: target, appearance: appearance, additionalArguments: [
-                    "--o-root-sheet-fixture", fixture,
+                    "--aurotrone-root-sheet-fixture", fixture,
                 ])
                 let app = try XCTUnwrap(self.app)
                 let bar = app.navigationBars[title]

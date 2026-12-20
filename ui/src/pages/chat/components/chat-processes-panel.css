@@ -269,7 +269,7 @@
 }
 :focus-visible {
   .chat-processes__panel button&,
-  o-chat-processes-panel&,
+  aurotrone-chat-processes-panel&,
   &.chat-processes__list,
   &.chat-processes__output {
     outline: 2px solid var(--ring);

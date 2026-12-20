@@ -4,7 +4,7 @@ import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { createTranscriptsTool } from "../agents/tools/transcripts-tool.js";
 import { createPluginMetadataSnapshot } from "../config/plugin-auto-enable.test-helpers.js";
 import { resetConfigRuntimeState } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { selectCurrentPluginMetadataCache } from "../plugins/current-plugin-metadata-state.js";
 import { setCurrentPluginMetadataSnapshot } from "../plugins/current-plugin-metadata.test-support.js";
 import {
@@ -19,9 +19,9 @@ import {
   setActivePluginRegistry,
 } from "../plugins/runtime.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
 import { startTranscripts } from "./capture.js";
 import { clearTranscriptCapturesForTest } from "./capture.test-support.js";
 import type { TranscriptSourceProvider } from "./provider-types.js";
@@ -50,8 +50,8 @@ export function useTranscriptStatusFixture() {
     await clearTranscriptCapturesForTest();
     resetConfigRuntimeState();
     vi.useRealTimers();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     restoreActivePluginRegistrySnapshot(previousRegistry);
     selectCurrentPluginMetadataCache(previousCache);
     await retirePluginCache(cache);
@@ -60,7 +60,7 @@ export function useTranscriptStatusFixture() {
   });
 
   return function fixture(
-    config: OConfig = { transcripts: { autoStart: [transcriptStatusRoom] } },
+    config: AurotroneConfig = { transcripts: { autoStart: [transcriptStatusRoom] } },
   ) {
     const stateDir = tempDirs.make("transcript-status-producer-");
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);

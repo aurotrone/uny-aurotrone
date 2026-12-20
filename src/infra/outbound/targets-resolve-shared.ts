@@ -1,9 +1,9 @@
-import { mapAllowFromEntries } from "o/plugin-sdk/channel-config-helpers";
+import { mapAllowFromEntries } from "aurotrone/plugin-sdk/channel-config-helpers";
 import { resolveChannelAllowFrom } from "../../channels/account-resolution.js";
 import type { AnyChannelPlugin as ChannelPlugin } from "../../channels/plugins/types.plugin.js";
 import type { ChannelOutboundTargetMode } from "../../channels/plugins/types.public.js";
 import { formatCliCommand } from "../../cli/command-format.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { INTERNAL_MESSAGE_CHANNEL } from "../../utils/message-channel-constants.js";
 import {
   resolveChannelNamespaceTargetError,
@@ -18,7 +18,7 @@ export type ResolveOutboundTargetParams = {
   channel: string;
   to?: string;
   allowFrom?: string[];
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   accountId?: string | null;
   mode?: ChannelOutboundTargetMode;
   channelInferred?: true;

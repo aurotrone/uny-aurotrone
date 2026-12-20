@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { createGatewayHostLifecycle } from "../cli/gateway-cli/host-lifecycle.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { getFreePort } from "../test-utils/ports.js";
 import { CLI_DEFAULT_OPERATOR_SCOPES } from "./method-scopes.js";
 import { dispatchGatewayRequestInProcess } from "./server-in-process-dispatch.js";
@@ -10,7 +10,7 @@ import { KERNEL_TEST_ENV } from "./test-helpers.env.js";
 
 it("reports the current host budget through the registered kernel status handler", async () => {
   const port = await getFreePort();
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     label: "gateway-kernel-shutdown-budget",
     layout: "home",
     env: { ...KERNEL_TEST_ENV },

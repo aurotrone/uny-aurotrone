@@ -1,4 +1,4 @@
-import type { AgentHarnessAttemptParamsV2 } from "o/plugin-sdk/agent-harness-runtime";
+import type { AgentHarnessAttemptParamsV2 } from "aurotrone/plugin-sdk/agent-harness-runtime";
 
 export function requireAgentsApiSessionTarget(params: AgentHarnessAttemptParamsV2) {
   const target = params.sessionTarget;

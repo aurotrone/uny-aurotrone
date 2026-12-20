@@ -1,5 +1,5 @@
 import type { MsgContext } from "../auto-reply/templating.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createLazyRuntimeModule } from "../shared/lazy-runtime.js";
 
 const loadInboundSessionRuntime = createLazyRuntimeModule(
@@ -7,7 +7,7 @@ const loadInboundSessionRuntime = createLazyRuntimeModule(
 );
 
 export async function recordInboundSessionMetaSafe(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   sessionKey: string;
   ctx: MsgContext;

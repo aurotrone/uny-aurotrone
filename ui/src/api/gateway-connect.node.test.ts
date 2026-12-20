@@ -134,7 +134,7 @@ describe("GatewayBrowserClient shared-auth handshake", () => {
       nativeConnectAuth: async ({ nonce, signedAt, signal }) => {
         signal?.addEventListener("abort", () => client.start(), { once: true });
         return {
-          client: { id: "o-macos", mode: "ui", platform: "darwin", version: "test" },
+          client: { id: "aurotrone-macos", mode: "ui", platform: "darwin", version: "test" },
           scopes: ["operator.read"],
           auth: { deviceToken: "native-device-token" },
           device: { id: "native-device", publicKey: "test", signature: "test", nonce, signedAt },
@@ -475,6 +475,7 @@ describe("GatewayBrowserClient shared-auth handshake", () => {
       GATEWAY_CLIENT_CAPS.TERMINAL_UPLOAD_PATH_STYLE,
       GATEWAY_CLIENT_CAPS.TOOL_EVENTS,
       GATEWAY_CLIENT_CAPS.COMPACT_TOOL_EVENTS,
+      "google-live-interactions-webrtc",
       GATEWAY_CLIENT_CAPS.CHAT_ONLY_ASSISTANT_TEXT,
       GATEWAY_CLIENT_CAPS.CHAT_QUEUE_STATUS,
       GATEWAY_CLIENT_CAPS.HELLO_HEALTH_ON_DEMAND,
@@ -529,9 +530,9 @@ describe("GatewayBrowserClient shared-auth handshake", () => {
 
   it("does not advertise compact progress from browser-copilot", async () => {
     const { connectFrame } = await startConnect(
-      createClient({ clientName: "o-browser-copilot" }),
+      createClient({ clientName: "aurotrone-browser-copilot" }),
     );
-    expect(connectFrame.params.client.id).toBe("o-browser-copilot");
+    expect(connectFrame.params.client.id).toBe("aurotrone-browser-copilot");
     expect(connectFrame.params.caps).not.toContain(GATEWAY_CLIENT_CAPS.COMPACT_TOOL_EVENTS);
   });
 
@@ -564,7 +565,7 @@ describe("GatewayBrowserClient shared-auth handshake", () => {
       url: "ws://127.0.0.1:18789",
       includeSessionMessageBodies: true,
       nativeConnectAuth: async ({ nonce, signedAt }) => ({
-        client: { id: "o-macos", mode: "ui", platform: "darwin", version: "test" },
+        client: { id: "aurotrone-macos", mode: "ui", platform: "darwin", version: "test" },
         scopes: ["operator.read"],
         auth: { deviceToken: "native-device-token" },
         device: { id: "native-device", publicKey: "test", signature: "test", nonce, signedAt },
@@ -580,7 +581,7 @@ describe("GatewayBrowserClient shared-auth handshake", () => {
       GATEWAY_CLIENT_CAPS.ROSTER_MESSAGE_BODIES_OPTIONAL,
     );
     expect(connectFrame.params).not.toHaveProperty("includeSessionMessageBodies");
-    expect(connectFrame.params.client.id).toBe("o-macos");
+    expect(connectFrame.params.client.id).toBe("aurotrone-macos");
     expect(connectFrame.params.auth).toEqual({ deviceToken: "native-device-token" });
   });
 

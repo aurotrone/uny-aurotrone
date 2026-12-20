@@ -4,8 +4,8 @@ import {
   executeSqliteQueryTakeFirstSync,
   getNodeSqliteKysely,
 } from "../infra/kysely-sync.js";
-import { ensureColumn, tableExists, tableHasColumn } from "./o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "./o-state-db.generated.js";
+import { ensureColumn, tableExists, tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "./aurotrone-state-db.generated.js";
 import {
   SESSION_WATCH_PROVENANCE_AMBIENT_GROUP,
   SESSION_WATCH_PROVENANCE_EXPLICIT,
@@ -18,7 +18,7 @@ const SESSION_WATCH_PROVENANCE_COLUMN_SQL =
   `provenance TEXT NOT NULL DEFAULT '${SESSION_WATCH_PROVENANCE_EXPLICIT}' ` +
   `CHECK (provenance IN ('${SESSION_WATCH_PROVENANCE_EXPLICIT}', '${SESSION_WATCH_PROVENANCE_AMBIENT_GROUP}'))`;
 
-type SessionWatchCursorDatabase = Pick<OStateKyselyDatabase, "session_watch_cursors">;
+type SessionWatchCursorDatabase = Pick<AurotroneStateKyselyDatabase, "session_watch_cursors">;
 
 type SessionWatchCursorProvenanceMigrationResult = {
   migratedAmbientWatches: number;

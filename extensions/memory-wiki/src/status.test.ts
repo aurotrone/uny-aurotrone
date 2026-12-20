@@ -1,6 +1,6 @@
-import type { MemoryPluginPublicArtifact } from "o/plugin-sdk/memory-host-core";
-import * as memoryHost from "o/plugin-sdk/memory-host-core";
-import * as securityRuntime from "o/plugin-sdk/security-runtime";
+import type { MemoryPluginPublicArtifact } from "aurotrone/plugin-sdk/memory-host-core";
+import * as memoryHost from "aurotrone/plugin-sdk/memory-host-core";
+import * as securityRuntime from "aurotrone/plugin-sdk/security-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveMemoryWikiConfig } from "./config.js";
 import * as obsidian from "./obsidian.js";

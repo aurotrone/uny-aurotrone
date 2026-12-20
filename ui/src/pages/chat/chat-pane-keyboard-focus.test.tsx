@@ -123,7 +123,7 @@ it("does not steal typing focus from a shadow-root confirmation", async () => {
   const { press, focus } = createFocusedPane();
   const container = bodyElement("div");
   const shadow = container.attachShadow({ mode: "open" });
-  const modal = shadow.appendChild(document.createElement("o-modal-dialog"));
+  const modal = shadow.appendChild(document.createElement("aurotrone-modal-dialog"));
   const cancel = modal.appendChild(document.createElement("button"));
 
   const { dialog } = await getRenderedModalDialog(shadow);

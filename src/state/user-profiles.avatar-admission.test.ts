@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
-import { createOTestState } from "../test-utils/o-test-state.js";
-import { tableHasColumn } from "./o-state-db-schema-helpers.js";
-import { openOStateDatabase } from "./o-state-db.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { tableHasColumn } from "./aurotrone-state-db-schema-helpers.js";
+import { openAurotroneStateDatabase } from "./aurotrone-state-db.js";
 import {
   getUserProfileDisplay,
   readResidentUserProfileIdentity,
@@ -12,14 +12,14 @@ import { avatarPng, avatarResponse } from "./user-profiles-fixture.test-support.
 import { adoptTailscaleProfileAvatar, ensureProfileForEmail } from "./user-profiles.js";
 
 it("preserves a native first-use role in avatar publication after warming a legacy worker", async () => {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     layout: "state-only",
     prefix: "avatar-legacy-role-",
   });
   let release = () => {};
   const fetchSpy = vi.spyOn(globalThis, "fetch");
   try {
-    const { db } = openOStateDatabase();
+    const { db } = openAurotroneStateDatabase();
     db.exec(`CREATE TABLE user_profiles (
       id TEXT NOT NULL PRIMARY KEY, display_name TEXT, avatar BLOB, avatar_mime TEXT,
       avatar_sha256 TEXT, merged_into TEXT, created_at INTEGER NOT NULL,

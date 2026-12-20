@@ -65,7 +65,7 @@ export function isCliAssistantAggregateMessage(
   const record = asOptionalRecord(message);
   const key =
     normalizeOptionalString(record?.idempotencyKey) ??
-    normalizeOptionalString(asOptionalRecord(record?.["__o"])?.idempotencyKey);
+    normalizeOptionalString(asOptionalRecord(record?.["__aurotrone"])?.idempotencyKey);
   return role === "assistant" && key?.startsWith(CLI_ASSISTANT_IDEMPOTENCY_PREFIX) === true;
 }
 
@@ -84,7 +84,7 @@ export function cliAssistantAggregateOwnsCanonicalAttachments(message: unknown):
   if (hasTranscriptMediaFacts(record)) {
     return true;
   }
-  const mediaUrls = asOptionalRecord(record.oDelivery)?.mediaUrls;
+  const mediaUrls = asOptionalRecord(record.aurotroneDelivery)?.mediaUrls;
   return (
     Array.isArray(mediaUrls) &&
     mediaUrls.some((url) => typeof url === "string" && url.trim().length > 0)

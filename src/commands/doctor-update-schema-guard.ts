@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { lstatSync, realpathSync, statSync, type BigIntStats } from "node:fs";
 import path from "node:path";
 import { safeParseJson } from "@aurotrone/normalization-core/json-coercion";
-import { resolveOCliInvocation } from "../../cli-invocation.mjs";
+import { resolveAurotroneCliInvocation } from "../../cli-invocation.mjs";
 import { formatCliJsonFailure } from "../cli/failure-output.js";
 import { exitCliAfterOutput } from "../cli/one-shot-exit.js";
 import { resolveStateDir } from "../config/paths.js";
@@ -26,14 +26,14 @@ import {
 } from "../infra/update-run-driver.js";
 import { UpdateRunRecordSchema } from "../infra/update-run-schema.js";
 import { defaultRuntime, type RuntimeEnv, writeRuntimeJson } from "../runtime.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { openDoctorStateSchemaReadAdmission } from "../state/o-state-db-doctor-schema.js";
-import { tableExists } from "../state/o-state-db-schema-helpers.js";
-import type { DB } from "../state/o-state-db.generated.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { readStateSchemaPublicationBlocker } from "../state/o-state-schema-publication.js";
-import { assertGatewayServiceSchemaMigrationAllowed } from "../state/o-state-service-installation.js";
-import { UpdateSchemaRefusalError } from "../state/o-update-schema-refusal.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { openDoctorStateSchemaReadAdmission } from "../state/aurotrone-state-db-doctor-schema.js";
+import { tableExists } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { readStateSchemaPublicationBlocker } from "../state/aurotrone-state-schema-publication.js";
+import { assertGatewayServiceSchemaMigrationAllowed } from "../state/aurotrone-state-service-installation.js";
+import { UpdateSchemaRefusalError } from "../state/aurotrone-update-schema-refusal.js";
 import { VERSION } from "../version.js";
 import type { BackupSqliteSnapshotFact } from "./backup-resource-inventory.js";
 import {
@@ -58,7 +58,7 @@ function sameSnapshotFile(
 }
 
 async function readDrivingUpdater(sharedContentUpgrade = false) {
-  const snapshot = await prepareSqliteReadOnlyLocation(resolveOStateSqlitePath(), {
+  const snapshot = await prepareSqliteReadOnlyLocation(resolveAurotroneStateSqlitePath(), {
     preserveSourceArtifacts: true,
   });
   try {
@@ -253,7 +253,7 @@ export async function guardUpdateDoctorSchemaUpgrade(options: {
         recovery,
       });
     const authority = options.postCoreSchemaRepair;
-    const maintenance = getODatabaseMaintenanceScope();
+    const maintenance = getAurotroneDatabaseMaintenanceScope();
     if (
       authority?.runId === updater.runId &&
       updater.postCoreStarted &&
@@ -434,7 +434,7 @@ export async function preflightUpdateDoctorCli(options: {
       resolveDoctorUpdateAdmission(process.env).readContinuation() !== undefined;
     if (!managedUpdate) {
       assertGatewayServiceSchemaMigrationAllowed(
-        resolveOStateSqlitePath(),
+        resolveAurotroneStateSqlitePath(),
         pending.foundVersion,
         pending.supportedVersion,
       );
@@ -495,7 +495,7 @@ async function rehearseDeferredUpdateDoctorSchemaForParent(
   assertParent();
   const [
     { createConfigIO },
-    { resolveOPackageRoot },
+    { resolveAurotronePackageRoot },
     { resolveUpdateInstallKind },
     { prepareUpdateCandidateRehearsal },
     { resolveGatewayInstallEntrypoint },
@@ -503,14 +503,14 @@ async function rehearseDeferredUpdateDoctorSchemaForParent(
     { resolveSqliteInspectionBudget },
   ] = await Promise.all([
     import("../config/io.js"),
-    import("../infra/o-root.js"),
+    import("../infra/aurotrone-root.js"),
     import("../infra/update-check.js"),
     import("../infra/update-candidate-rehearsal.js"),
     import("../daemon/gateway-entrypoint.js"),
     import("../process/exec.js"),
     import("../infra/sqlite-readonly-worker.js"),
   ]);
-  const root = await resolveOPackageRoot({
+  const root = await resolveAurotronePackageRoot({
     moduleUrl: import.meta.url,
     argv1: process.argv[1],
   });
@@ -597,7 +597,7 @@ async function rehearseDeferredUpdateDoctorSchemaForParent(
     runtime.log(JSON.stringify(admitted.fact));
     admitted.assertPrepared();
     writerStarted = true;
-    const invocation = resolveOCliInvocation({
+    const invocation = resolveAurotroneCliInvocation({
       entryPath: entry,
       execArgv: [],
       args: [

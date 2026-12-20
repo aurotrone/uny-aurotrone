@@ -1,6 +1,6 @@
 import { availableWorkerSlots } from "../../../packages/gateway-protocol/src/worker-capacity.js";
 import type { DevicePlacementRequirement } from "../../agents/harness/types.js";
-import { getRuntimeConfig, type OConfig } from "../../config/config.js";
+import { getRuntimeConfig, type AurotroneConfig } from "../../config/config.js";
 import {
   resolveNodeSandboxExecIssue,
   type NodeRunnerInventoryIssue,
@@ -65,7 +65,7 @@ export async function resolveDevicePlacementEligibility(params: {
   deviceId: string;
   runtimeId?: string;
   requirement: WorkerDevicePlacementRequirement | undefined;
-  config: OConfig;
+  config: AurotroneConfig;
   currentNode?: {
     nodeId: string;
     connId?: string;
@@ -152,7 +152,7 @@ export async function resolveDevicePlacementRuntimeSwitchError(params: {
   previousRuntimeId: string;
   runtimeId: string;
   requirement: WorkerDevicePlacementRequirement | undefined;
-  config: OConfig;
+  config: AurotroneConfig;
   sessionLabel: string;
 }): Promise<string | undefined> {
   const deviceId = params.environment?.nodeDeviceId;

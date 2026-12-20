@@ -6,7 +6,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveRuntimeWorkerArgv } from "../infra/runtime-worker-url.js";
 import { WorkerTaskPool } from "../infra/worker-task-pool.js";
 import { setPluginToolMeta } from "../plugins/tool-metadata.js";
@@ -19,7 +19,7 @@ import {
   createFixtureSkillEntry,
 } from "../skills/test-support/test-helpers.js";
 import { markAgentToolExecutionUnavailable } from "./agent-tool-availability.js";
-import { createOCodingTools } from "./agent-tools.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
 import { resolveCodeModeSkills } from "./code-mode-skills.js";
 import {
   applyCodeModeCatalog,
@@ -48,7 +48,7 @@ it("preserves native filesystem policy across companion reads in a reused worker
     process.execPath,
     [
       "--no-addons",
-      "--conditions=o-custom",
+      "--conditions=aurotrone-custom",
       ...resolveRuntimeWorkerArgv(
         new URL("./code-mode.skill-read.native-policy.test-support.ts", import.meta.url),
       ),
@@ -381,7 +381,7 @@ it("reads a known skill with resource context before discovery through the worke
 });
 
 it("keeps tool schemas stable across run catalogs", () => {
-  const config: OConfig = { tools: { codeMode: true } };
+  const config: AurotroneConfig = { tools: { codeMode: true } };
   const serializeRun = (runId: string, targetName: string) => {
     const catalogRef = createToolSearchCatalogRef();
     const ctx = { config, catalogRef, sessionKey: "agent:main:cache-proof", runId };
@@ -437,7 +437,7 @@ it("only recommends skill helpers for callable Aurotrone bindings", () => {
 });
 
 it("keeps core signatures visible when the catalog overflows", () => {
-  const targets = createOCodingTools({
+  const targets = createAurotroneCodingTools({
     config: { tools: { codeMode: true, exec: { mode: "full" } } },
     workspaceDir: tempDirs.make("code-mode-catalog-index-"),
     wrapBeforeToolCallHook: false,
@@ -445,7 +445,7 @@ it("keeps core signatures visible when the catalog overflows", () => {
       includeBaseCodingTools: true,
       includeShellTools: true,
       includeChannelTools: false,
-      includeOTools: false,
+      includeAurotroneTools: false,
       includePluginTools: false,
     },
   });

@@ -2,7 +2,7 @@ import { uniqueStrings } from "@aurotrone/normalization-core/string-normalizatio
 import { resolveChannelAllowFrom } from "../../channels/account-resolution.js";
 import { resolveSessionConversationRef } from "../../channels/plugins/session-conversation.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import {
   stripOutboundTargetKindPrefix,
@@ -99,7 +99,7 @@ export type CronDeliverySourceGeneration = Awaited<
 >[number];
 
 export async function prepareCronDeliverySourceGenerations(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   requests: readonly {
     agentId: string;
     sourceConversation: NonNullable<CronStoredJob["sourceConversation"]>;
@@ -121,7 +121,7 @@ export async function prepareCronDeliverySourceGenerations(
 }
 
 export async function prepareCronDeliveryTargetContexts(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   requests: readonly CronDeliveryContextRequest[],
 ) {
   if (requests.length === 0) {
@@ -155,7 +155,7 @@ function stripSelectedProviderPrefix(params: { channel: string; to?: string }): 
 }
 
 export async function resolveDeliveryTarget(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   jobPayload: Pick<
     CronDeliveryPlan,

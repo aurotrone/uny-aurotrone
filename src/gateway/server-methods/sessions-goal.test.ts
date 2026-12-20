@@ -7,9 +7,9 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { assertNoRetainedSessionSharingReads } from "../../config/sessions/session-accessor.sqlite-diagnostics.test-support.js";
 import type { SessionEntry, SessionGoal } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { gatewayRequest } from "../request-frame.test-support.js";
 import { handleGatewayRequest } from "../server-methods.js";
 import { createSessionGoalFixture } from "../session-goal.test-support.js";
@@ -53,10 +53,10 @@ vi.mock("./chat-send-handler.js", () => ({ handleSessionGoalContinuationChat: re
 const sessionKey = "agent:main:goal-controls";
 const sessionId = "goal-controls-session";
 const scope = { agentId: "main", sessionKey };
-const cfg: OConfig = { agents: { entries: { main: {} } } };
+const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
 
 function withGoalState(run: () => Promise<void>, prepareProfileCatalog = true) {
-  return withOTestState({ scenario: "minimal", prepareProfileCatalog }, async () => {
+  return withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog }, async () => {
     setRuntimeConfigSnapshot(cfg);
     await run();
   });

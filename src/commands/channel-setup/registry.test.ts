@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ChannelSetupPlugin } from "../../channels/plugins/setup-wizard-types.js";
 import type { ChannelSetupWizard } from "../../channels/plugins/setup-wizard.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { createChannelTestPluginBase } from "../../test-utils/channel-plugins.js";
 import { resolveChannelSetupWizardAdapterForPlugin } from "./registry.js";
 
@@ -14,7 +14,7 @@ function createSetupPlugin(params: {
       label: "Demo",
     }),
     setup: {
-      applyAccountConfig: ({ cfg }: { cfg: OConfig }) => cfg,
+      applyAccountConfig: ({ cfg }: { cfg: AurotroneConfig }) => cfg,
     },
     setupWizard: params.setupWizard,
   };
@@ -37,14 +37,14 @@ describe("resolveChannelSetupWizardAdapterForPlugin", () => {
 
     expect(adapter?.channel).toBe("demo");
     const status = await adapter?.getStatus({
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       accountOverrides: { demo: "default" },
     });
     expect(status?.channel).toBe("demo");
     expect(status?.configured).toBe(false);
 
     const configured = await adapter?.configure({
-      cfg: {} as OConfig,
+      cfg: {} as AurotroneConfig,
       runtime: {} as never,
       prompter: {} as never,
       options: {},
@@ -65,7 +65,7 @@ describe("resolveChannelSetupWizardAdapterForPlugin", () => {
         configured: false,
         statusLines: [],
       }),
-      configure: async ({ cfg }: { cfg: OConfig }) => ({ cfg }),
+      configure: async ({ cfg }: { cfg: AurotroneConfig }) => ({ cfg }),
     };
     const plugin = createSetupPlugin({ setupWizard });
 

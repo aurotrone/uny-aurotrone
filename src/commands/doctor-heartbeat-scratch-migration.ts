@@ -7,7 +7,7 @@ import { listAgentIds } from "../agents/agent-scope-config.js";
 import { resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
 import { formatCliCommand } from "../cli/command-format.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { readDefaultProactiveJobReceiptInDatabase } from "../cron/proactive-job-receipt.js";
 import type { DefaultProactiveJobReceipt } from "../cron/proactive-job-receipt.types.js";
 import { CRON_JOB_SCRATCH_MAX_BYTES, type CronJobScratchState } from "../cron/scratch-contract.js";
@@ -29,10 +29,10 @@ import { isPathInside } from "../infra/path-guards.js";
 import { isPidAlive } from "../shared/pid-alive.js";
 import { escapeRegExp } from "../shared/regexp.js";
 import {
-  withExistingOStateDatabaseReadOnly,
-  withExistingOStateDatabaseArtifactPreservingReadOnlyAsync,
-} from "../state/o-state-db-readonly.js";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+  withExistingAurotroneStateDatabaseReadOnly,
+  withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync,
+} from "../state/aurotrone-state-db-readonly.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import { shortenHomePath } from "../utils.js";
 import { ensureHeartbeatMonitorJobs } from "./doctor-heartbeat-cadence-migration.js";
 import {
@@ -67,7 +67,7 @@ type HeartbeatSource = {
 type RetainedHeartbeatSource = Pick<HeartbeatSource, "path" | "entryKey"> & { retained: true };
 
 async function readHeartbeatSource(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   options?: {
     recoverClaims?: boolean;
@@ -374,7 +374,7 @@ async function archiveSource(params: {
 }
 
 export async function collectHeartbeatScratchMigrationFindings(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<readonly HealthFinding[]> {
   const MIGRATION_FINDING_DEFAULTS = {
@@ -408,7 +408,7 @@ export async function collectHeartbeatScratchMigrationFindings(
         continue;
       }
       const shouldImport =
-        (await withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(
+        (await withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(
           ({ db }) => {
             const storeKey = resolveCronStoreKeyInDatabase(db, storePath, env);
             const jobs = decodeDoctorHeartbeatJobRows(loadCronRows(db, storeKey));
@@ -453,7 +453,7 @@ export async function collectHeartbeatScratchMigrationFindings(
 }
 
 export async function maybeMigrateHeartbeatFilesToScratch(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   shouldRepair: boolean;
   env?: NodeJS.ProcessEnv;
 }): Promise<HeartbeatScratchMigrationResult> {
@@ -591,7 +591,7 @@ export async function maybeMigrateHeartbeatFilesToScratch(params: {
     const groupChanges: string[] = [];
     for (const [agentId, monitor] of importAgents) {
       try {
-        const { shouldWriteScratch, destination } = runOStateWriteTransaction(
+        const { shouldWriteScratch, destination } = runAurotroneStateWriteTransaction(
           ({ db }) => {
             const storeKey = resolveCronStoreKeyInDatabase(db, storePath, env);
             const currentJob = loadedCronStoreFromRows(loadCronRows(db, storeKey)).store.jobs.find(
@@ -673,7 +673,7 @@ export async function maybeMigrateHeartbeatFilesToScratch(params: {
       await claim.release({
         archivePath: archivePathForSource(importAgents[0]![0], source.sha256, env),
         verifyDestination: () => {
-          const verified = withExistingOStateDatabaseReadOnly(
+          const verified = withExistingAurotroneStateDatabaseReadOnly(
             ({ db }) => {
               const storeKey = resolveCronStoreKeyInDatabase(db, storePath, env);
               const jobs = loadedCronStoreFromRows(loadCronRows(db, storeKey)).store.jobs;

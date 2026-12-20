@@ -1,9 +1,9 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 
-public typealias OChatAgentCatalogUpdate = @MainActor @Sendable (OChatAgentsListResponse?) -> Void
+public typealias AurotroneChatAgentCatalogUpdate = @MainActor @Sendable (AurotroneChatAgentsListResponse?) -> Void
 
-public struct OChatAgentChoice: Codable, Identifiable, Sendable, Hashable {
+public struct AurotroneChatAgentChoice: Codable, Identifiable, Sendable, Hashable {
     public let id: String
     public let name: String?
     public let emoji: String?
@@ -54,7 +54,7 @@ public struct OChatAgentChoice: Codable, Identifiable, Sendable, Hashable {
 
     static func imageAvatar(_ value: String?) -> String? {
         guard let value = ChatPayloadDecoding.trimmedNonEmptyString(value),
-              value.utf16.count <= OSidebarAgentAvatarSource.maximumCharacters,
+              value.utf16.count <= AurotroneSidebarAgentAvatarSource.maximumCharacters,
               value.lowercased().hasPrefix("data:image/") || (value.hasPrefix("/") && !value.hasPrefix("//"))
         else { return nil }
         return value
@@ -73,14 +73,14 @@ public struct OChatAgentChoice: Codable, Identifiable, Sendable, Hashable {
     }
 }
 
-public struct OChatAgentsListResponse: Codable, Sendable, Equatable {
+public struct AurotroneChatAgentsListResponse: Codable, Sendable, Equatable {
     public let defaultId: String
-    public let agents: [OChatAgentChoice]
+    public let agents: [AurotroneChatAgentChoice]
     public let sessionRoutingContract: String?
 
     public init(
         defaultId: String,
-        agents: [OChatAgentChoice],
+        agents: [AurotroneChatAgentChoice],
         sessionRoutingContract: String? = nil)
     {
         self.defaultId = defaultId
@@ -91,19 +91,19 @@ public struct OChatAgentsListResponse: Codable, Sendable, Equatable {
     /// Publishes the roster before starting optional identity requests, then each resolved identity.
     /// Requests and currentness checks must retain the same Gateway connection for the entire load.
     public static func load(
-        request: @escaping @Sendable (OChatGatewayRequest) async throws -> Data,
+        request: @escaping @Sendable (AurotroneChatGatewayRequest) async throws -> Data,
         isCurrent: @Sendable () async -> Bool,
-        onUpdate: OChatAgentCatalogUpdate) async throws
+        onUpdate: AurotroneChatAgentCatalogUpdate) async throws
     {
-        let data = try await request(OChatGatewayRequests.agentsList())
-        let catalog = try OChatGatewayPayloadCodec.decodeAgentsList(data)
+        let data = try await request(AurotroneChatGatewayRequests.agentsList())
+        let catalog = try AurotroneChatGatewayPayloadCodec.decodeAgentsList(data)
         try Task.checkCancellation()
         guard await isCurrent() else { throw CancellationError() }
         await onUpdate(catalog)
-        try await withThrowingTaskGroup(of: (Int, OChatAgentChoice).self) { group in
+        try await withThrowingTaskGroup(of: (Int, AurotroneChatAgentChoice).self) { group in
             for (index, agent) in catalog.agents.enumerated() {
                 group.addTask {
-                    let data = try? await request(OChatGatewayRequests.agentIdentity(agentID: agent.id))
+                    let data = try? await request(AurotroneChatGatewayRequests.agentIdentity(agentID: agent.id))
                     let identity = data.flatMap { try? JSONDecoder().decode(AgentIdentityResult.self, from: $0) }
                     return (index, agent.resolving(identity))
                 }

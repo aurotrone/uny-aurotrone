@@ -62,17 +62,17 @@ import { readPluginMetadataStateRow } from "../../plugins/plugin-metadata-state-
 import { refreshPluginRegistryAfterConfigMutation } from "../../plugins/registry-refresh.js";
 import { withArtifactPreservingStateReads } from "../../state/artifact-preserving-state-reads.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-  type OAgentDatabase,
-} from "../../state/o-agent-db.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+  type AurotroneAgentDatabase,
+} from "../../state/aurotrone-agent-db.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
 import {
-  openOStateDatabase,
-  closeOStateDatabaseByPathAsync,
-} from "../../state/o-state-db.js";
-import type { OStateReadCommand } from "../../state/o-state-read.types.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+  openAurotroneStateDatabase,
+  closeAurotroneStateDatabaseByPathAsync,
+} from "../../state/aurotrone-state-db.js";
+import type { AurotroneStateReadCommand } from "../../state/aurotrone-state-read.types.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import {
   getCanonicalUserPreferences,
   setCanonicalUserPreferences,
@@ -111,7 +111,7 @@ conformance("plugin state observation under writer lock", (_fixture, engine) => 
       const input = { pluginId: "sample", namespace: "workflow", key: "turn" };
       const database = admit(() => {
         seedPluginStateEntriesForTests([{ ...input, value: "ready" }]);
-        return openOStateDatabase();
+        return openAurotroneStateDatabase();
       });
       const { db } = database;
       assert(isPostgresSqlConnection(db));
@@ -167,7 +167,7 @@ conformance("post-ready storage consumers", (fixture) => {
   });
 
   it("reads cold placement projections and committed turn claims", async () => {
-    admit(() => openOStateDatabase());
+    admit(() => openAurotroneStateDatabase());
     const store = createWorkerSessionPlacementStore();
     const claimInput = {
       agentId: "main",
@@ -194,7 +194,7 @@ conformance("post-ready storage consumers", (fixture) => {
   });
 
   it("reads refreshed provider catalogs through the selected agent owner", async () => {
-    const database = admit(() => openOAgentDatabase({ agentId: "main" }));
+    const database = admit(() => openAurotroneAgentDatabase({ agentId: "main" }));
     const agentDir = path.dirname(database.path);
     for (const [contents, ids] of [
       ['{"marker":"first catalog"}', ["fixture", "missing"]],
@@ -296,7 +296,7 @@ conformance("pending input workers", () => {
 
   beforeEach(async () => {
     const sessionId = `pending-${++sequence}`;
-    const { path: storePath } = admit(() => openOAgentDatabase({ agentId: "main" }));
+    const { path: storePath } = admit(() => openAurotroneAgentDatabase({ agentId: "main" }));
     scope = { agentId: "main", sessionKey: `agent:main:${sessionId}`, sessionId, storePath };
     await upsertSessionEntryCore(scope, { sessionId, updatedAt: 1 });
   });
@@ -378,8 +378,8 @@ conformance("pending input workers", () => {
 });
 conformance("subagent registry", (fixture) => {
   it("persists child runs through the worker and cold-reads full, maintenance, and session projections", async () => {
-    const database = admit(() => openOStateDatabase());
-    const storePath = path.join(fixture.root, "agents", "main", "agent", "o-agent.sqlite");
+    const database = admit(() => openAurotroneStateDatabase());
+    const storePath = path.join(fixture.root, "agents", "main", "agent", "aurotrone-agent.sqlite");
     const runs = new Map<string, SubagentRunRecord>();
     const records = ([undefined, "parent"] as const).map((completionTarget, index) =>
       createSubagentStoreRunFixture({
@@ -400,15 +400,15 @@ conformance("subagent registry", (fixture) => {
     const runIds = records.map((entry) => entry.runId);
     const postimages = new Map(records.map((entry) => [entry.runId, entry]));
     await mutateSubagentRuns(runIds, () => ({ value: undefined, postimages }), { runs });
-    const before = await readAllSubagentRunsInWorker(captureOStateWorkerContext());
+    const before = await readAllSubagentRunsInWorker(captureAurotroneStateWorkerContext());
     expect([...before]).toMatchObject([...postimages]);
 
-    await closeOStateDatabaseByPathAsync(database.path);
-    admit(() => openOStateDatabase());
-    const context = captureOStateWorkerContext();
+    await closeAurotroneStateDatabaseByPathAsync(database.path);
+    admit(() => openAurotroneStateDatabase());
+    const context = captureAurotroneStateWorkerContext();
     const options = { path: database.path, env: process.env };
-    const read = <C extends OStateReadCommand>(command: C) =>
-      executeExistingOStateRead(options, command, { context, current: true });
+    const read = <C extends AurotroneStateReadCommand>(command: C) =>
+      executeExistingAurotroneStateRead(options, command, { context, current: true });
     expect(await readAllSubagentRunsInWorker(context)).toEqual(before);
 
     const maintenance = await read({ type: "subagents.runs", scope: { kind: "maintenance" } });
@@ -457,11 +457,11 @@ const message = (id: string, parentId: string | null, role: string, content: str
 function withTranscript(
   scope: ReturnType<typeof scopeFor>,
   events: unknown[],
-  inspect: (database: OAgentDatabase, resolved: ResolvedTranscriptScope) => void,
+  inspect: (database: AurotroneAgentDatabase, resolved: ResolvedTranscriptScope) => void,
 ) {
   admit(() => {
     const resolved = resolveSqliteTranscriptScope(scope);
-    runOAgentWriteTransaction((database) => {
+    runAurotroneAgentWriteTransaction((database) => {
       writeSessionEntry(database, scope.sessionKey, { sessionId: scope.sessionId, updatedAt: 1 });
       replaceSqliteTranscriptEventsInTransaction(database, resolved, events);
       inspect(database, resolved);
@@ -619,7 +619,7 @@ conformance("post-ready plugin registry", (fixture) => {
 
   it("publishes a durable registry with no PostgreSQL SQL on the main thread", async () => {
     const statements: unknown[] = [];
-    const observation = channel("o.database.statement");
+    const observation = channel("aurotrone.database.statement");
     const observe = (event: unknown) => {
       if (isRecord(event) && event.engine === "postgres") {
         statements.push(event);

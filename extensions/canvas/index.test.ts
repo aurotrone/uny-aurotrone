@@ -1,5 +1,5 @@
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { assert, beforeEach, describe, expect, it, vi } from "vitest";
 import canvasPlugin from "./index.js";
 
@@ -21,18 +21,18 @@ vi.mock("./src/cli.js", async (importOriginal) => ({
 vi.mock("./src/tool.js", () => ({ createCanvasTool: mocks.createCanvasTool }));
 
 // mock-isolation: importing the real harness would defeat the cold-registration guard.
-vi.mock("o/plugin-sdk/agent-harness-runtime", () => {
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", () => {
   throw new Error("agent harness runtime loaded before Canvas presentation");
 });
 
-function registerCanvas(config: OPluginApi["config"] = {}) {
+function registerCanvas(config: AurotronePluginApi["config"] = {}) {
   const registrations = {
-    registerHttpRoute: vi.fn<OPluginApi["registerHttpRoute"]>(),
-    registerService: vi.fn<OPluginApi["registerService"]>(),
-    registerWidgetPresenter: vi.fn<OPluginApi["registerWidgetPresenter"]>(),
-    registerTool: vi.fn<OPluginApi["registerTool"]>(),
-    registerNodeCliFeature: vi.fn<OPluginApi["registerNodeCliFeature"]>(),
-    registerNodeInvokePolicy: vi.fn<OPluginApi["registerNodeInvokePolicy"]>(),
+    registerHttpRoute: vi.fn<AurotronePluginApi["registerHttpRoute"]>(),
+    registerService: vi.fn<AurotronePluginApi["registerService"]>(),
+    registerWidgetPresenter: vi.fn<AurotronePluginApi["registerWidgetPresenter"]>(),
+    registerTool: vi.fn<AurotronePluginApi["registerTool"]>(),
+    registerNodeCliFeature: vi.fn<AurotronePluginApi["registerNodeCliFeature"]>(),
+    registerNodeInvokePolicy: vi.fn<AurotronePluginApi["registerNodeInvokePolicy"]>(),
   };
   canvasPlugin.register?.(createTestPluginApi({ config, ...registrations }));
   return registrations;

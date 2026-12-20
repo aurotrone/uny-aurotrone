@@ -3,7 +3,7 @@ import { retireSessionMcpRuntime } from "../../agents/agent-bundle-mcp-tools.js"
 import { resolveBundledCliBackendAuthPolicy } from "../../agents/cli-runner/cli-backend-auth-policy.js";
 import type { CliDeps } from "../../cli/outbound-send-deps.js";
 import { bindSessionMcpStoreOwner } from "../../config/sessions/session-mcp-store-admission.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createLazyImportLoader } from "../../shared/lazy-promise.js";
 import type { CronCompletionDeliveryFence } from "../delivery-attempt-fence.js";
 import type { transferredCronAuthContext } from "../owner-transfer-account.js";
@@ -24,7 +24,7 @@ export type RunCronAgentTurnParams = {
   waitForIdle?: CronIdleAdmissionWait;
   assertCurrent?: () => void;
   admissionSource?: import("../../agents/admitted-run-context.js").AdmittedRunContext["admissionSource"];
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   cronStorePath?: string;
   deps: CliDeps;
   job: CronStoredJob;
@@ -153,7 +153,7 @@ export function createCronSessionRowWriter(params: {
 
 export async function resolveCronAuthSelection(params: {
   agentId: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   provider: string;
   modelId: string;
   agentRuntime: string;

@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { BACKGROUND_RESULT_PLACEMENT_CUSTOM_TYPE } from "../../../packages/agent-core/src/harness/session/background-result-placement.js";
 import { assistantText } from "../../agents/sessions/session-manager-fixtures.test-support.js";
 import { SessionManager } from "../../agents/sessions/session-manager.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import * as sessions from "./session-accessor.js";
 import { resolveSqliteTargetFromSessionStorePath } from "./session-sqlite-target.js";
 
@@ -15,7 +15,7 @@ it.each([
 ] as const)(
   "carries only the ended session through %s resets after a placed background result (compressed, no facts: %s)",
   (reason, legacyRows) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const sessionKey = `agent:main:placed-${reason}`;
       const sessionId = `placed-${reason}`;
       const storePath = path.join(state.sessionsDir(), "sessions.json");
@@ -34,7 +34,7 @@ it.each([
         provider: "aurotrone",
         model: "automation-result",
         excludeFromContext: true,
-        oModelPlacement: "pending",
+        aurotroneModelPlacement: "pending",
         timestamp: 3,
       };
       const resultId = await manager.appendMessageAsync(pending);

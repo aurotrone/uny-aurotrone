@@ -55,7 +55,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 async function withWorkerRuntime(run: () => Promise<void>) {
-  const stateDir = tempDirs.make("o-worker-session-tool-lazy-");
+  const stateDir = tempDirs.make("aurotrone-worker-session-tool-lazy-");
   await withGatewayWorkerEnvironmentStartupState(stateDir, async () => {
     const startup = await loadGatewayWorkerEnvironmentStartupState();
     const registry = createEmptyPluginRegistry();
@@ -97,7 +97,7 @@ it.each(["success", "failure", "abort"] as const)(
       tarballPath: "/synthetic/node.tgz",
       tarballSha256: "a".repeat(64),
       tarballBytes: 1,
-      oVersion: "1.2.3",
+      aurotroneVersion: "1.2.3",
       buildId: "fixture",
       enabledPluginIds: [],
     };
@@ -107,7 +107,7 @@ it.each(["success", "failure", "abort"] as const)(
       tarballSha256: "b".repeat(64),
       tarballBytes: 1,
       bundleHash: "c".repeat(64),
-      oVersion: "1.2.3",
+      aurotroneVersion: "1.2.3",
       protocolFeatures: [],
     };
     const node = createDeferredCore<typeof nodeArtifact>();

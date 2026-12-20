@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   VideoGenerationProvider,
   VideoGenerationRequest,
@@ -14,7 +14,7 @@ const OMNI = "google/gemini-omni-1.2-flash";
 
 const mocks = await vi.hoisted(async () => ({
   runtime: (await import("./test-runtime-mock.js")).createInertRuntime(vi),
-  cfg: {} as OConfig,
+  cfg: {} as AurotroneConfig,
   providers: [] as VideoGenerationProvider[],
 }));
 
@@ -89,9 +89,9 @@ describe("capability cli video model selection", () => {
     ];
   });
 
-  async function generate(cfg: OConfig, ...args: string[]) {
+  async function generate(cfg: AurotroneConfig, ...args: string[]) {
     mocks.cfg = cfg;
-    const output = path.join(tempDirs.make("o-video-selection-"), "out.mp4");
+    const output = path.join(tempDirs.make("aurotrone-video-selection-"), "out.mp4");
     await runCapability(
       "video",
       "generate",
@@ -115,7 +115,7 @@ describe("capability cli video model selection", () => {
     ["model name", "acme-video"],
   ] as const)("keeps a configured non-Google %s primary away from Google", async (_form, video) => {
     await expect(
-      generate({ agents: { defaults: { mediaModels: { video } } } } as OConfig),
+      generate({ agents: { defaults: { mediaModels: { video } } } } as AurotroneConfig),
     ).rejects.toThrow("exit 1");
 
     expect(errors()).toContain("acme quota exhausted");
@@ -179,7 +179,7 @@ describe("capability cli video model selection", () => {
       { agents: { defaults: { mediaModels: { video: { timeoutMs: 60_000 } } } } },
     ],
   ] as const)("auto-selects credentialed providers with %s", async (_label, cfg) => {
-    await generate(cfg as OConfig);
+    await generate(cfg as AurotroneConfig);
 
     expect(submissions).toEqual([
       { provider: "acme", model: "acme-video" },

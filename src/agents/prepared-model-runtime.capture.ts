@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { Model } from "../llm/types.js";
 import type { ModelCatalogSnapshot } from "./model-catalog.types.js";
 import {
@@ -104,7 +104,7 @@ export function capturePreparedModelRuntimeCatalog(
 
 export function withPreparedModelRuntimePolicyConfig(
   snapshot: PreparedModelRuntimeSnapshot,
-  readPolicyConfig: (() => OConfig) | undefined,
+  readPolicyConfig: (() => AurotroneConfig) | undefined,
 ): PreparedModelRuntimeSnapshot {
   if (getPreparedModelRuntimePolicyConfigReader(snapshot) === readPolicyConfig) {
     return snapshot;
@@ -117,8 +117,8 @@ export function withPreparedModelRuntimePolicyConfig(
 
 export function stampPreparedModelRuntimeSnapshotConfig(
   snapshot: PreparedModelRuntimeSnapshot,
-  config: OConfig,
-  readPolicyConfig: (() => OConfig) | undefined,
+  config: AurotroneConfig,
+  readPolicyConfig: (() => AurotroneConfig) | undefined,
 ): PreparedModelRuntimeSnapshot {
   if (
     snapshot.config === config &&

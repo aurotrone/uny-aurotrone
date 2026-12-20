@@ -1,6 +1,6 @@
 import path from "node:path";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as diagnostics from "../../infra/diagnostic-events.js";
 import * as trace from "../../infra/diagnostic-trace-context.js";
 import { resetDiagnosticStateForTest } from "../../logging/diagnostic.test-support.js";
@@ -22,7 +22,7 @@ type TraceContext = trace.DiagnosticTraceContext;
 let events: diagnostics.DiagnosticEventPayload[];
 let published: diagnostics.DiagnosticEventPayload[];
 
-function makeParams(config: OConfig = {}) {
+function makeParams(config: AurotroneConfig = {}) {
   return makeIsolatedAgentParamsFixture({
     cfg: { ...config, session: { ...config.session, store: sessionStorePath } },
   });

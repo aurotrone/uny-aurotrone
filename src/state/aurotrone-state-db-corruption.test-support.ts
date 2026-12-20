@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
 import { readSqliteNumberPragma } from "../infra/sqlite-pragma.test-support.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 import { createUnsafeIndexDrift } from "./sqlite-index-drift.test-support.js";
 
 export function createDanglingSkillWorkshopReviewIndex(databasePath: string): number {
@@ -71,7 +71,7 @@ export function createCorruptionRefusalStateDatabaseFixture(prepareTemplate: () 
       }
       templatePath = preparedPath;
     }
-    const databasePath = resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir });
+    const databasePath = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir });
     fs.mkdirSync(path.dirname(databasePath), { recursive: true });
     fs.copyFileSync(templatePath, databasePath);
     return databasePath;

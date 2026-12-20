@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 struct GatewayCustomHeadersTests {
     @Test func `sanitized keeps operator proxy credential headers`() {

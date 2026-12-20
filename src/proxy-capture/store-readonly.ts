@@ -9,8 +9,8 @@ import {
 } from "../infra/kysely-sync.js";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import { warnPluginSdkDeprecation } from "../plugins/sdk-deprecation.js";
-import { withExistingOStateDatabaseReadOnly } from "../state/o-state-db-readonly.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import { withExistingAurotroneStateDatabaseReadOnly } from "../state/aurotrone-state-db-readonly.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import type {
   CaptureObservedDimension,
   CaptureQueryPreset,
@@ -19,7 +19,7 @@ import type {
 } from "./types.js";
 
 type DebugProxyCaptureDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "capture_sessions" | "capture_events" | "capture_blobs"
 >;
 type NodeSqliteDatabase = EngineConnection;
@@ -324,7 +324,7 @@ export function createDebugProxyCaptureReader(params: {
   return {
     getSessionEvents(sessionId, limit) {
       return (
-        withExistingOStateDatabaseReadOnly(
+        withExistingAurotroneStateDatabaseReadOnly(
           ({ db }) => readDebugProxyCaptureSessionEvents(db, sessionId, limit),
           { env: params.env },
         ) ?? []
@@ -332,7 +332,7 @@ export function createDebugProxyCaptureReader(params: {
     },
     readBlob(blobId) {
       return (
-        withExistingOStateDatabaseReadOnly(
+        withExistingAurotroneStateDatabaseReadOnly(
           ({ db }) => readDebugProxyCaptureBlob(db, blobId),
           { env: params.env },
         ) ?? null

@@ -20,8 +20,8 @@ import { startClaimedGateway } from "../../../../src/gateway/test-helpers.listen
 import { formatErrorMessage } from "../../../../src/infra/errors.js";
 import { loadGatewayTlsServerRuntime } from "../../../../src/infra/tls/gateway.js";
 import { flushLogger, resetLogger } from "../../../../src/logging/logger.js";
-import { closeOStateDatabaseByPathAsync } from "../../../../src/state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../../../src/state/o-state-db.paths.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../../../src/state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../../../src/state/aurotrone-state-db.paths.js";
 import { captureEnv } from "../../../../src/test-utils/env.js";
 import { acquireTestPortBlock } from "../../../../src/test-utils/port-claims.js";
 import { getFreePort } from "../../../../src/test-utils/ports.js";
@@ -87,7 +87,7 @@ async function writeDiscoveryProbePlugin(
   await fs.mkdir(pluginDir, { recursive: true });
   await Promise.all([
     fs.writeFile(
-      path.join(pluginDir, "o.plugin.json"),
+      path.join(pluginDir, "aurotrone.plugin.json"),
       `${JSON.stringify(
         {
           id: DISCOVERY_PLUGIN_ID,
@@ -299,10 +299,10 @@ export async function runGatewayTlsPinningProof(
   signal?: AbortSignal,
 ): Promise<GatewayTlsPinningProof> {
   const environment = captureEnv([...ENV_KEYS]);
-  const runtimeRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-gateway-tls-pinning-"));
+  const runtimeRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-gateway-tls-pinning-"));
   const stateDir = path.join(runtimeRoot, "state");
-  const databasePath = resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir });
-  const configPath = path.join(stateDir, "o.json");
+  const databasePath = resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir });
+  const configPath = path.join(stateDir, "aurotrone.json");
   const certPath = path.join(runtimeRoot, "tls", "gateway-cert.pem");
   const keyPath = path.join(runtimeRoot, "tls", "gateway-key.pem");
   const pluginDir = path.join(runtimeRoot, "discovery-plugin");
@@ -669,7 +669,7 @@ export async function runGatewayTlsPinningProof(
     runProof,
     async () => {
       await server?.close({ reason: "Gateway TLS pinning proof complete" });
-      await closeOStateDatabaseByPathAsync(databasePath);
+      await closeAurotroneStateDatabaseByPathAsync(databasePath);
       await flushLogger();
       resetLogger();
       await fs.rm(runtimeRoot, { force: true, recursive: true });

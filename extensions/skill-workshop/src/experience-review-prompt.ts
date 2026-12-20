@@ -1,4 +1,4 @@
-import { truncateUtf16Safe } from "o/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   SKILL_AUTHORING_STANDARDS_PROMPT,
   SKILL_DO_NOT_CAPTURE_PROMPT,

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
-import type { OConfig } from "../../../src/config/types.o.ts";
+import type { AurotroneConfig } from "../../../src/config/types.aurotrone.ts";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import type { ModelCatalogResult } from "../api/types.ts";
@@ -62,7 +62,7 @@ suite.define(() => {
     const loginLabel = "Fixture browser sign-in";
     const modelName = "Signed-in fixture model";
     const primary = async () => {
-      const config: OConfig = JSON.parse(
+      const config: AurotroneConfig = JSON.parse(
         await fs.readFile(fixture.instance.configPath, "utf8"),
       );
       const entries = config.agents?.entries as Record<string, { model?: unknown }> | undefined;
@@ -97,7 +97,7 @@ suite.define(() => {
         );
         await page.locator("[data-models-catalog-search]").fill(loginProvider);
         await page.locator(`[data-models-catalog-provider="${loginProvider}"] button`).click();
-        const modal = page.locator("o-modal-dialog");
+        const modal = page.locator("aurotrone-modal-dialog");
         const link = page.locator(".wizard-step__external-link");
         await link.waitFor();
         const popup = context.waitForEvent("page");
@@ -137,7 +137,7 @@ suite.define(() => {
         await page.waitForURL(/\/chat/u);
         const composer = page.locator("textarea").first();
         await composer.waitFor();
-        await composer.fill("Write a limerick about O.");
+        await composer.fill("Write a limerick about Aurotrone.");
         await composer.press("Enter");
         await page.getByText("Signed-in fixture reply").first().waitFor({ timeout: 30_000 });
         const body = (await page.locator("body").textContent()) ?? "";

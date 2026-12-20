@@ -130,7 +130,7 @@ it("relayouts for pin and geometry changes but not unrelated pane renders", asyn
   stubResize((notify) => resizes.push(notify));
   const { container, draw } = mount({ attachments: [comment("first")], loading: true });
   const pins = container.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>(
-    "o-chat-comment-pins",
+    "aurotrone-chat-comment-pins",
   )!;
   const layouts = vi.spyOn(pins, "getBoundingClientRect");
   await waitForSolid(() => expect(resizes.length).toBeGreaterThan(0));

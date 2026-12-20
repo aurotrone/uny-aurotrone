@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { WizardPrompter } from "../../wizard/prompts.js";
 import {
   createLegacyCompatChannelDmPolicy,
@@ -16,7 +16,7 @@ describe("legacy channel setup compatibility", () => {
           accounts: { work: { dmPolicy: "disabled", allowFrom: ["U1"] } },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(policy.getCurrent(initial, "work")).toBe("disabled");
     expect(policy.setPolicy(initial, "open", "work")).toMatchObject({
@@ -45,7 +45,7 @@ describe("legacy channel setup compatibility", () => {
     const prompter = { note, text } as unknown as WizardPrompter;
     const cfg = {
       channels: { slack: { allowFrom: ["U1"] } },
-    } as OConfig;
+    } as AurotroneConfig;
     const promptParams = {
       channel: "slack",
       prompter,
@@ -76,7 +76,7 @@ describe("legacy channel setup compatibility", () => {
         channels: {
           slack: { allowFrom: ["U1"], accounts: { work: { allowFrom: ["U3"] } } },
         },
-      } as OConfig,
+      } as AurotroneConfig,
       ...promptParams,
       defaultAccountId: "work",
       resolveAccount: () => ({ allowFrom: ["U3"] }),

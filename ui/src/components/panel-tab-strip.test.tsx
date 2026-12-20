@@ -437,7 +437,7 @@ it("reorders draggable tabs at the requested edge", async () => {
   dispatchDrag(source!, "dragstart", dataTransfer);
   const sourceId = "files";
   expect(tabStrip(container)?.dataset.draggedPanelTab).toBe(sourceId);
-  expect(dataTransfer.getData("application/x-o-panel-tab")).toBe(sourceId);
+  expect(dataTransfer.getData("application/x-aurotrone-panel-tab")).toBe(sourceId);
   dispatchDrag(target!, "dragover", dataTransfer, 110);
   flush();
   const previewed = target?.classList.contains("is-drop-before");

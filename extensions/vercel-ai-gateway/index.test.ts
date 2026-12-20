@@ -1,4 +1,4 @@
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { describe, expect, it } from "vitest";
 import {
   VERCEL_AI_GATEWAY_DEFAULT_CONTEXT_WINDOW,

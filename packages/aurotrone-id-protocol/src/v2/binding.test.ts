@@ -150,7 +150,7 @@ describe("joint v2 binding", () => {
     expect(plan.binding.predecessorDigest).toBeNull();
     expect(plan.bindingDigest).toBe(
       createHash("sha256")
-        .update("o/auro-binding/v2\0" + canonicalize(plan.binding))
+        .update("aurotrone/auro-binding/v2\0" + canonicalize(plan.binding))
         .digest("base64url"),
     );
     for (const change of [

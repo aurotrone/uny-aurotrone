@@ -2,7 +2,7 @@ import { scot, da } from "@urbit/aura";
 import {
   createMessageReceiptFromOutboundResults,
   type MessageReceiptPartKind,
-} from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-outbound";
 import type { UrbitSSEClient } from "./sse-client.js";
 import { markdownToStory, createImageBlock, isImageUrl, type Story } from "./story.js";
 

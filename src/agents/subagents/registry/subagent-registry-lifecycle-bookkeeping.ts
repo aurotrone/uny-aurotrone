@@ -1,6 +1,6 @@
 import { runWithGatewayDetachedWorkContinuation } from "../../../process/gateway-work-admission.js";
 import { defaultRuntime } from "../../../runtime.js";
-import { captureOStateWorkerContext } from "../../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../../state/aurotrone-state-worker-context.js";
 import { retireSessionMcpRuntime } from "../../agent-bundle-mcp-tools.js";
 import { removeInternalSessionEffectsSession } from "../../internal-session-effects.js";
 import { subagentTerminalTransition } from "../completion/subagent-terminal-transition.js";
@@ -27,7 +27,7 @@ export async function completeCleanupBookkeeping(
   if (authority.status === "mismatch") {
     throw new Error(authority.error);
   }
-  const stateContext = cleanupParams.stateContext ?? captureOStateWorkerContext();
+  const stateContext = cleanupParams.stateContext ?? captureAurotroneStateWorkerContext();
   const assertCurrent = (current: SubagentRunRecord) => {
     assertSubagentRegistryWriteSourceCurrent(stateContext);
     if (

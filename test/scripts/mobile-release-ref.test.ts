@@ -56,7 +56,7 @@ function recording(
 }
 
 function createFixtureRepo(tempDirs = tempRoots): { remote: string; root: string; sha: string } {
-  const root = tempDirs.make("o-mobile-release-ref-");
+  const root = tempDirs.make("aurotrone-mobile-release-ref-");
   const remote = path.join(root, "remote.git");
   const checkout = path.join(root, "checkout");
   git(root, ["init", "--bare", remote]);
@@ -172,7 +172,7 @@ describe("mobile-release-ref", () => {
             "competing release",
           ]).trim()
         : fixture.sha;
-      const ref = `refs/o/mobile-releases/ios/2026.6.10-${options.build}`;
+      const ref = `refs/aurotrone/mobile-releases/ios/2026.6.10-${options.build}`;
       vi.mocked(Atomics.wait).mockImplementation(() => {
         git(fixture.root, ["push", "origin", `${otherSha}:${ref}`]);
         return "timed-out";
@@ -225,7 +225,7 @@ describe("mobile-release-ref", () => {
   it("records immutable platform refs and resolves the recorded SHA through the CLI", () => {
     const fixture = createFixtureRepo();
     const iosOptions = recordOptions(fixture.root);
-    const recorded = { ref: "refs/o/mobile-releases/ios/2026.6.10-8", sha: fixture.sha };
+    const recorded = { ref: "refs/aurotrone/mobile-releases/ios/2026.6.10-8", sha: fixture.sha };
     expect(preflightMobileReleaseRef(iosOptions).status).toBe("available");
     expect(recordMobileReleaseRef(iosOptions)).toMatchObject({ ...recorded, status: "created" });
     expect(recordMobileReleaseRef(iosOptions).status).toBe("already-recorded");
@@ -242,7 +242,7 @@ describe("mobile-release-ref", () => {
     const androidOptions = parseArgs(["record", "--", ...args]);
     expect(androidOptions).toMatchObject({ command: "record", ...identity, versionCode });
     expect(recordMobileReleaseRef(androidOptions).ref).toBe(
-      "refs/o/mobile-releases/android/2026.6.10-2026061008",
+      "refs/aurotrone/mobile-releases/android/2026.6.10-2026061008",
     );
     commitReadme(fixture.root, "next");
     expect(() => recordMobileReleaseRef(androidOptions)).toThrow("already points at");
@@ -299,8 +299,8 @@ describe("mobile-release-ref", () => {
     writePlan();
     const cliArgs = ["--plan", planPath, "--root", fixture.root];
     const options = parseArgs(["record", ...cliArgs]);
-    const ref = "refs/o/mobile-releases/android/v2/2026.9.6/0/1/2026090454-2026090455";
-    const marker = "refs/o/mobile-releases/android/cutover-v2/2026090453";
+    const ref = "refs/aurotrone/mobile-releases/android/v2/2026.9.6/0/1/2026090454-2026090455";
+    const marker = "refs/aurotrone/mobile-releases/android/cutover-v2/2026090453";
     const initialized = { ref: marker, sha: fixture.sha, status: "already-recorded" };
     expect(options).toMatchObject({ platform: "android", sha: fixture.sha, version: "2026.9.60" });
     expect(() => parseArgs(["record", ...cliArgs, "--sha", "HEAD"])).toThrow("does not match");
@@ -344,7 +344,7 @@ describe("mobile-release-ref", () => {
     expect(() =>
       initializeAndroidStoreRelease(parseArgs(["initialize-android", ...cliArgs])),
     ).toThrow("does not match planned");
-    const conflictingMarker = "refs/o/mobile-releases/android/cutover-v2/2026090452";
+    const conflictingMarker = "refs/aurotrone/mobile-releases/android/cutover-v2/2026090452";
     git(fixture.root, ["push", "origin", `${nextSha}:${conflictingMarker}`]);
     expect(() => initializeAndroidStoreRelease(options)).toThrow(
       "Multiple Android store version cutover markers",

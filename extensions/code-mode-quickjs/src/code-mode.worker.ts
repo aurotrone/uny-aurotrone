@@ -17,9 +17,9 @@ import {
   type PendingBridgeRequest,
   type SettledBridgeRequest,
   type SourceLocation,
-} from "o/plugin-sdk/code-mode-executor-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { serveWorkerTasks, type WorkerTaskChannel } from "o/plugin-sdk/worker-task-server";
+} from "aurotrone/plugin-sdk/code-mode-executor-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { serveWorkerTasks, type WorkerTaskChannel } from "aurotrone/plugin-sdk/worker-task-server";
 import {
   EvalFlags,
   JSException,
@@ -149,7 +149,7 @@ function trackPromiseRejection(
 ): void {
   const vm = promise.vm;
   vm.global
-    .getProp("__oTrackRejection")
+    .getProp("__aurotroneTrackRejection")
     .consume((track) =>
       vm.callFunction(track, vm.undefined, promise, reason, handled ? vm.true : vm.false).dispose(),
     );
@@ -262,10 +262,10 @@ async function createVm(input: CodeModeWorkerPayload, bridge: BridgeState) {
       input.continuation.memory = new Uint8Array();
     }
     const callbacks = [
-      ["__oHostRequest", createHostRequestHandler({ vm, bridge, config: input.config })],
-      ["__oHostCancelRequest", createHostCancelRequestHandler({ vm, bridge })],
+      ["__aurotroneHostRequest", createHostRequestHandler({ vm, bridge, config: input.config })],
+      ["__aurotroneHostCancelRequest", createHostCancelRequestHandler({ vm, bridge })],
       [
-        "__oHostTakeBridgeReply",
+        "__aurotroneHostTakeBridgeReply",
         () => {
           const request = bridge.replies?.[bridge.replyIndex];
           if (!request) {
@@ -289,7 +289,7 @@ async function createVm(input: CodeModeWorkerPayload, bridge: BridgeState) {
         },
       ],
       [
-        "__oHostObserveNetworkContent",
+        "__aurotroneHostObserveNetworkContent",
         () => {
           bridge.networkContentObserved = true;
           return vm.undefined;
@@ -305,18 +305,18 @@ async function createVm(input: CodeModeWorkerPayload, bridge: BridgeState) {
     }
     if (input.kind === "exec") {
       for (const [name, value] of [
-        ["__oCatalog", input.catalog],
-        ["__oNamespaces", input.namespaces],
-        ["__oApiFiles", input.apiFiles ?? []],
-        ["__oSwarmEnabled", input.swarmEnabled === true],
-        ["__oMaxPendingToolCalls", input.config.maxPendingToolCalls],
-        ["__oMaxOutputBytes", input.config.maxOutputBytes],
+        ["__aurotroneCatalog", input.catalog],
+        ["__aurotroneNamespaces", input.namespaces],
+        ["__aurotroneApiFiles", input.apiFiles ?? []],
+        ["__aurotroneSwarmEnabled", input.swarmEnabled === true],
+        ["__aurotroneMaxPendingToolCalls", input.config.maxPendingToolCalls],
+        ["__aurotroneMaxOutputBytes", input.config.maxOutputBytes],
       ] as const) {
         vm.hostToHandle(value).consume((handle) => vm.global.setProp(name, handle));
       }
       controllerBytecode ??= vm.compile(
         CODE_MODE_CONTROLLER_SOURCE,
-        "o-code-mode:controller.js",
+        "aurotrone-code-mode:controller.js",
       );
       vm.evalBytecode(controllerBytecode).dispose();
     }
@@ -342,7 +342,7 @@ async function createVm(input: CodeModeWorkerPayload, bridge: BridgeState) {
 }
 
 function takeOutput(vm: QuickJS): unknown[] {
-  return vm.global.getProp("__oTakeOutputJson").consume((take) =>
+  return vm.global.getProp("__aurotroneTakeOutputJson").consume((take) =>
     vm.callFunction(take, vm.undefined).consume((output) => {
       const parsed: unknown = JSON.parse(output.toString());
       return Array.isArray(parsed) ? parsed : [];
@@ -419,7 +419,7 @@ async function readCompletedResult(vm: QuickJS, resultHandle: JSValueHandle): Pr
     return settled.error.consume((error) => {
       const isError = error.isError;
       const json = vm.global
-        .getProp("__oEncodeError")
+        .getProp("__aurotroneEncodeError")
         .consume((encode) =>
           vm.callFunction(encode, vm.undefined, error).consume((value) => value.toString()),
         );
@@ -506,7 +506,7 @@ async function run(
           throw bridge.admissionFailure;
         }
         const admissionError = vm.global
-          .getProp("__oAdmissionError")
+          .getProp("__aurotroneAdmissionError")
           .consume((read) =>
             vm
               .callFunction(read, vm.undefined)
@@ -516,10 +516,10 @@ async function run(
           throw new CodeModeWorkerFailure("invalid_input", admissionError, "input");
         }
         vm.global
-          .getProp("__oDrainQueuedRequests")
+          .getProp("__aurotroneDrainQueuedRequests")
           .consume((drain) => vm.callFunction(drain, vm.undefined).dispose());
         output = takeOutput(vm);
-        const resultHandle = vm.global.getProp("__oResult");
+        const resultHandle = vm.global.getProp("__aurotroneResult");
         try {
           const promisePending = resultHandle.isPromise && resultHandle.promiseState === 0;
           if (promisePending && bridge.pendingRequests.length === 0) {
@@ -588,7 +588,7 @@ async function run(
           }
           const value = await readCompletedResult(vm, resultHandle);
           using rejection = vm.global
-            .getProp("__oUnhandledRejection")
+            .getProp("__aurotroneUnhandledRejection")
             .consume((read) => vm.callFunction(read, vm.undefined));
           if (rejection.isPromise) {
             await readCompletedResult(vm, rejection);
@@ -620,7 +620,7 @@ function settleRequests(vm: QuickJS, bridge: BridgeState, requests: SettledBridg
   bridge.replyIndex = 0;
   try {
     vm.global
-      .getProp("__oSettleBridge")
+      .getProp("__aurotroneSettleBridge")
       .consume((settle) => vm.callFunction(settle, vm.undefined).dispose());
   } finally {
     bridge.replies = undefined;

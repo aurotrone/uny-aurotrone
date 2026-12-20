@@ -24,7 +24,7 @@ vi.mock("../daemon/systemd.js", async (importOriginal) => ({
 describe("canOfferGatewayServiceForOnboarding", () => {
   const argv = process.argv;
   const platform = Object.getOwnPropertyDescriptor(process, "platform")!;
-  const durable = path.join(path.sep, "usr", "lib", "node_modules", "aurotrone", "o.mjs");
+  const durable = path.join(path.sep, "usr", "lib", "node_modules", "aurotrone", "aurotrone.mjs");
 
   beforeEach(() => {
     process.argv = ["node", durable];

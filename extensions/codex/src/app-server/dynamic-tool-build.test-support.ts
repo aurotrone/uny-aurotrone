@@ -2,18 +2,18 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { AnyAgentTool } from "o/plugin-sdk/agent-harness";
-import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "o/plugin-sdk/agent-harness-runtime";
+import type { AnyAgentTool } from "aurotrone/plugin-sdk/agent-harness";
+import type { EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams } from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import {
   recordSessionMetaFromInbound,
   resolveStorePath,
   upsertSessionEntry,
-} from "o/plugin-sdk/session-store-runtime";
-import { cleanupSessionStateForTest } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/session-store-runtime";
+import { cleanupSessionStateForTest } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { vi } from "vitest";
 import { buildDynamicTools } from "./dynamic-tool-build.js";
 import { createCodexTestHostCapabilities } from "./host-capability.test-support.js";
@@ -23,21 +23,21 @@ export { createCodexRuntimePlanFixture } from "./test-support.js";
 
 const hoisted = vi.hoisted(() => ({
   normalizeAgentRuntimeTools:
-    vi.fn<typeof import("o/plugin-sdk/agent-harness-runtime").normalizeAgentRuntimeTools>(),
+    vi.fn<typeof import("aurotrone/plugin-sdk/agent-harness-runtime").normalizeAgentRuntimeTools>(),
   loadNodeExecAvailability: vi.fn(),
 }));
 
 export { hoisted };
 
-vi.mock("o/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/agent-harness-runtime")>();
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>();
   hoisted.normalizeAgentRuntimeTools = vi.fn(actual.normalizeAgentRuntimeTools);
   return { ...actual, normalizeAgentRuntimeTools: hoisted.normalizeAgentRuntimeTools };
 });
 
-vi.mock("o/plugin-sdk/node-selection-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/node-selection-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/node-selection-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/node-selection-runtime")>();
   return { ...actual, loadNodeExecAvailability: hoisted.loadNodeExecAvailability };
 });
 
@@ -91,7 +91,7 @@ export async function bindProductionCodexHostCapabilities(
   hostCapabilityClosers: Array<() => void>,
 ): Promise<void> {
   const { createAgentHarnessHostCapabilitiesForTest } =
-    await import("o/plugin-sdk/plugin-test-runtime");
+    await import("aurotrone/plugin-sdk/plugin-test-runtime");
   const { hostCapabilities: _hostCapabilities, ...attempt } = params;
   const host = await createAgentHarnessHostCapabilitiesForTest({ attempt, pluginId: "codex" });
   params.hostCapabilities = host.capabilities;
@@ -136,7 +136,7 @@ export async function setupDynamicToolBuildFixture(): Promise<string> {
   hoisted.normalizeAgentRuntimeTools.mockClear();
   setRuntimeConfigSnapshot({});
   const tempDir = await fs.realpath(
-    await fs.mkdtemp(path.join(os.tmpdir(), "o-codex-tools-")),
+    await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-tools-")),
   );
   vi.stubEnv("AUROTRONE_STATE_DIR", tempDir);
   return tempDir;

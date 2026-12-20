@@ -2,8 +2,8 @@
   --cpu-main: var(--accent-2);
   --cpu-workers: var(--info);
   --cpu-other: var(--muted);
-  --o-tooltip-max-width: min(300px, calc(100vw - 16px));
-  --o-tooltip-padding: 12px;
+  --aurotrone-tooltip-max-width: min(300px, calc(100vw - 16px));
+  --aurotrone-tooltip-padding: 12px;
 }
 
 .gateway-cpu-trigger {

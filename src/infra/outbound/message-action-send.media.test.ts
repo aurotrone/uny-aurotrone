@@ -1,20 +1,20 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { Type } from "typebox";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { jsonResult } from "../../agents/tools/common.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import {
   createChannelTestPluginBase,
   createTestRegistry,
 } from "../../test-utils/channel-plugins.js";
 import { mockFirstRecordArg } from "../../test-utils/mock-call-assertions.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
-import { resolvePreferredOTmpDir } from "../tmp-o-dir.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
+import { resolvePreferredAurotroneTmpDir } from "../tmp-aurotrone-dir.js";
 import {
   messageActionRunnerMocks as mocks,
   createWorkspaceMediaTestPlugin,
@@ -25,7 +25,7 @@ import {
 
 const workspaceConfig = {
   channels: { workspace: { botToken: "xoxb-test", appToken: "xapp-test" } },
-} as OConfig;
+} as AurotroneConfig;
 
 async function withSandbox(test: (sandboxDir: string) => Promise<void>, prefix = "msg-sandbox-") {
   const sandboxDir = await fs.mkdtemp(path.join(os.tmpdir(), prefix));
@@ -70,7 +70,7 @@ describe("runMessageAction media behavior", () => {
     setTestPlugin(workspacePlugin, "workspace");
   });
   it("materializes buffer-only send attachments into outbound media paths", async () => {
-    await withOTestState({ layout: "state-only", prefix: "msg-runner-state-" }, async () => {
+    await withAurotroneTestState({ layout: "state-only", prefix: "msg-runner-state-" }, async () => {
       const result = await runMessageAction({
         cfg: workspaceConfig,
         action: "send",
@@ -277,7 +277,7 @@ describe("runMessageAction media access", () => {
     });
 
     it("allows media paths under preferred Aurotrone tmp root", async () => {
-      const tmpRoot = resolvePreferredOTmpDir();
+      const tmpRoot = resolvePreferredAurotroneTmpDir();
       await fs.mkdir(tmpRoot, { recursive: true });
       await withSandbox(async (sandboxDir) => {
         const tmpFile = path.join(tmpRoot, "test-media-image.png");
@@ -285,9 +285,9 @@ describe("runMessageAction media access", () => {
 
         const sent = sendResult(result);
         expect(sent?.mediaUrl).toBe(path.resolve(tmpFile));
-        const hostTmpOutsideO = path.join(os.tmpdir(), "outside-o", "test-media.png");
+        const hostTmpOutsideAurotrone = path.join(os.tmpdir(), "outside-aurotrone", "test-media.png");
         await expect(
-          runDrySend({ media: hostTmpOutsideO, message: "" }, sandboxDir),
+          runDrySend({ media: hostTmpOutsideAurotrone, message: "" }, sandboxDir),
         ).rejects.toThrow(/sandbox/i);
       });
     });

@@ -1,9 +1,9 @@
 import { isDeepStrictEqual } from "node:util";
 import type {
-  OPluginApi,
+  AurotronePluginApi,
   PluginServiceSchedulerV1,
   PluginServiceSessionWorkV1,
-} from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/plugin-entry";
 import type { ResearchRequest } from "./contract.js";
 import { renderResearchDocument } from "./evidence.js";
 import { withResearchExecution, type ResearchExecution } from "./execution.js";
@@ -41,7 +41,7 @@ export class ResearchJobs {
   private readonly active = new Map<string, AbortController>();
   private readonly capacityWaiters = new Set<string>();
   constructor(
-    private readonly api: OPluginApi,
+    private readonly api: AurotronePluginApi,
     private readonly scheduler: PluginServiceSchedulerV1,
     private readonly sessionWork?: PluginServiceSessionWorkV1,
     private readonly changed: () => void = () => {},

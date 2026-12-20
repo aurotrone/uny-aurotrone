@@ -78,7 +78,7 @@ const externalCta = (href: string, labelKey: string): AppCardCta => ({
   labelKey,
 });
 const docsCta = (path: string) =>
-  externalCta(`https://docs.o.ai${path}`, "appsPage.ctaDocs");
+  externalCta(`https://docs.aurotrone.ai${path}`, "appsPage.ctaDocs");
 
 const APP_SECTIONS: readonly AppSection[] = [
   {
@@ -92,7 +92,7 @@ const APP_SECTIONS: readonly AppSection[] = [
         copyKey: "appsPage.cards.ios",
         ctas: [
           externalCta(
-            "https://apps.apple.com/app/o-ai-that-does-things/id6780396132",
+            "https://apps.apple.com/app/aurotrone-ai-that-does-things/id6780396132",
             "appsPage.ctaAppStore",
           ),
           docsCta("/platforms/ios"),
@@ -105,7 +105,7 @@ const APP_SECTIONS: readonly AppSection[] = [
         copyKey: "appsPage.cards.android",
         ctas: [
           externalCta(
-            "https://play.google.com/store/apps/details?id=ai.o.app",
+            "https://play.google.com/store/apps/details?id=ai.aurotrone.app",
             "appsPage.ctaPlayStore",
           ),
           docsCta("/platforms/android"),
@@ -185,10 +185,10 @@ const APP_SECTIONS: readonly AppSection[] = [
         copyKey: "appsPage.cards.chrome",
         ctas: [
           externalCta(
-            "https://chromewebstore.google.com/detail/o/kcdjddhmeafeomebliikmbpblkmkfoig",
+            "https://chromewebstore.google.com/detail/aurotrone/kcdjddhmeafeomebliikmbpblkmkfoig",
             "appsPage.ctaChromeWebStore",
           ),
-          externalCta("https://docs.o.ai/tools/chrome-extension", "appsPage.ctaSetupGuide"),
+          externalCta("https://docs.aurotrone.ai/tools/chrome-extension", "appsPage.ctaSetupGuide"),
         ],
       },
       {
@@ -218,7 +218,7 @@ const COMMUNITY_LINKS: ReadonlyArray<{ href: string; icon: () => JSX.Element; la
       labelKey: "appsPage.linkDiscord",
     },
     {
-      href: "https://docs.o.ai",
+      href: "https://docs.aurotrone.ai",
       icon: () => <Icon name="book" />,
       labelKey: "appsPage.linkDocs",
     },

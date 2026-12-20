@@ -66,7 +66,7 @@ type RequesterCronAuthorityState = {
 };
 
 const state = resolveGlobalSingleton<RequesterCronAuthorityState>(
-  Symbol.for("o.subagents.requesterCronAuthority"),
+  Symbol.for("aurotrone.subagents.requesterCronAuthority"),
   () => ({ byEntry: new WeakMap(), bySession: new Map() }),
   (value) => {
     for (const entries of value.bySession.values()) {

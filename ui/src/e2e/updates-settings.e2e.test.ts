@@ -106,7 +106,7 @@ suite.define(() => {
         const troubleshoot = page.getByRole("link", { name: "Troubleshoot updates", exact: true });
         expect(await troubleshoot.isVisible()).toBe(true);
         expect(await troubleshoot.getAttribute("href")).toBe(
-          "https://docs.o.ai/cli/update/repair-and-recovery",
+          "https://docs.aurotrone.ai/cli/update/repair-and-recovery",
         );
       },
     );
@@ -414,7 +414,7 @@ suite.define(() => {
         await report.waitFor();
         expect(await report.isEnabled()).toBe(true);
         await report.click();
-        const dialog = page.locator("o-modal-dialog");
+        const dialog = page.locator("aurotrone-modal-dialog");
         await dialog.getByText(body, { exact: true }).waitFor();
         await gateway.setMethodResponse("update.report", {
           status: "fallback",

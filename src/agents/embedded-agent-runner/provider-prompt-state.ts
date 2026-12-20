@@ -12,8 +12,8 @@ import {
 import { isToolChoiceCacheNeutral } from "@aurotrone/ai/internal/shared";
 import { stableStringify } from "@aurotrone/normalization-core";
 import { sha256Hex } from "@aurotrone/normalization-core/node-crypto";
-import type { StreamFn } from "o/plugin-sdk/agent-core";
-import type { Model } from "o/plugin-sdk/llm";
+import type { StreamFn } from "aurotrone/plugin-sdk/agent-core";
+import type { Model } from "aurotrone/plugin-sdk/llm";
 import { isOwnedTranscriptPayload } from "../../config/sessions/transcript-json.js";
 import { resolveRuntimeProcessEntrypointUrl } from "../../infra/runtime-process-url.js";
 import { WorkerTaskPool } from "../../infra/worker-task-pool.js";
@@ -70,7 +70,7 @@ export type ProviderPromptState = {
 
 export const checkpointSummaryRequest = new AsyncLocalStorage<true>();
 
-const PROVIDER_PROMPT_STATES_KEY = Symbol.for("o.providerPromptStates");
+const PROVIDER_PROMPT_STATES_KEY = Symbol.for("aurotrone.providerPromptStates");
 const providerPromptStates = resolveGlobalSingleton(
   PROVIDER_PROMPT_STATES_KEY,
   () => new Map<string, ProviderPromptState>(),
@@ -131,7 +131,7 @@ function readYieldBeforeWake(previous: () => SessionEntry | undefined) {
     }
     marker = previous();
   }
-  if (marker?.type !== "custom_message" || marker.customType !== "o.sessions_yield") {
+  if (marker?.type !== "custom_message" || marker.customType !== "aurotrone.sessions_yield") {
     return undefined;
   }
   const result = previous();
@@ -240,7 +240,7 @@ export type PromptPreparationResult =
   | { kind: "provider"; prompt: ReturnType<typeof prepareProviderPrompt> };
 
 const promptHashPool = resolveGlobalSingleton(
-  Symbol.for("o.providerPromptHashPool"),
+  Symbol.for("aurotrone.providerPromptHashPool"),
   () =>
     new WorkerTaskPool<PromptPreparationTask, PromptPreparationResult>({
       workerUrl: resolveRuntimeProcessEntrypointUrl("providerPromptState"),

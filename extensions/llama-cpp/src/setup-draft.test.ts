@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { WizardCancelledError } from "o/plugin-sdk/setup";
+import { WizardCancelledError } from "aurotrone/plugin-sdk/setup";
 import { expect, it, vi } from "vitest";
 import { buildLlamaServerPreset } from "./llama-server-preset.js";
 import { LLAMA_CPP_MODEL_RECIPES, resolveLlamaCppCatalogArtifact } from "./model-catalog.js";

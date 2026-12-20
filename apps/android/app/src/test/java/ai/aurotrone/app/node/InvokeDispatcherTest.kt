@@ -1,16 +1,16 @@
-package ai.o.app.node
+package ai.aurotrone.app.node
 
-import ai.o.app.gateway.InvokeResult
-import ai.o.app.gateway.testDeviceIdentityStore
-import ai.o.app.protocol.OCallLogCommand
-import ai.o.app.protocol.OCameraCommand
-import ai.o.app.protocol.ODeviceCommand
-import ai.o.app.protocol.OLocationCommand
-import ai.o.app.protocol.OMobileUiCommand
-import ai.o.app.protocol.OMotionCommand
-import ai.o.app.protocol.OPhotosCommand
-import ai.o.app.protocol.OSmsCommand
-import ai.o.app.protocol.OTalkCommand
+import ai.aurotrone.app.gateway.InvokeResult
+import ai.aurotrone.app.gateway.testDeviceIdentityStore
+import ai.aurotrone.app.protocol.AurotroneCallLogCommand
+import ai.aurotrone.app.protocol.AurotroneCameraCommand
+import ai.aurotrone.app.protocol.AurotroneDeviceCommand
+import ai.aurotrone.app.protocol.AurotroneLocationCommand
+import ai.aurotrone.app.protocol.AurotroneMobileUiCommand
+import ai.aurotrone.app.protocol.AurotroneMotionCommand
+import ai.aurotrone.app.protocol.AurotronePhotosCommand
+import ai.aurotrone.app.protocol.AurotroneSmsCommand
+import ai.aurotrone.app.protocol.AurotroneTalkCommand
 import android.content.Context
 import android.content.pm.PackageManager
 import kotlinx.coroutines.CancellationException
@@ -36,7 +36,7 @@ class InvokeDispatcherTest {
           readSmsAvailable = false,
           smsFeatureEnabled = true,
           smsTelephonyAvailable = true,
-        ).handleInvoke(OSmsCommand.Search.rawValue, "not-json")
+        ).handleInvoke(AurotroneSmsCommand.Search.rawValue, "not-json")
 
       assertEquals("SMS_PERMISSION_REQUIRED", result.error?.code)
       assertEquals("grant READ_SMS permission", result.error?.message)
@@ -50,7 +50,7 @@ class InvokeDispatcherTest {
           readSmsAvailable = false,
           smsFeatureEnabled = false,
           smsTelephonyAvailable = true,
-        ).handleInvoke(OSmsCommand.Search.rawValue, "not-json")
+        ).handleInvoke(AurotroneSmsCommand.Search.rawValue, "not-json")
 
       assertEquals("SMS_UNAVAILABLE", result.error?.code)
       assertEquals("SMS_UNAVAILABLE: SMS not available on this device", result.error?.message)
@@ -64,7 +64,7 @@ class InvokeDispatcherTest {
           sendSmsAvailable = true,
           smsFeatureEnabled = true,
           smsTelephonyAvailable = true,
-        ).handleInvoke(OSmsCommand.Send.rawValue, """{"to":"+15551234567","message":"hi"}""")
+        ).handleInvoke(AurotroneSmsCommand.Send.rawValue, """{"to":"+15551234567","message":"hi"}""")
 
       assertEquals("SMS_PERMISSION_REQUIRED", result.error?.code)
       assertEquals("grant SMS permission", result.error?.message)
@@ -78,7 +78,7 @@ class InvokeDispatcherTest {
           sendSmsAvailable = false,
           smsFeatureEnabled = true,
           smsTelephonyAvailable = true,
-        ).handleInvoke(OSmsCommand.Send.rawValue, """{"to":"+15551234567","message":"hi"}""")
+        ).handleInvoke(AurotroneSmsCommand.Send.rawValue, """{"to":"+15551234567","message":"hi"}""")
 
       assertEquals("SMS_UNAVAILABLE", result.error?.code)
       assertEquals("SMS_UNAVAILABLE: SMS not available on this device", result.error?.message)
@@ -87,7 +87,7 @@ class InvokeDispatcherTest {
   @Test
   fun handleInvoke_blocksCameraCommandsWhenCameraDisabled() =
     runTest {
-      val result = newInvokeDispatcher(cameraEnabled = { false }).handleInvoke(OCameraCommand.List.rawValue, null)
+      val result = newInvokeDispatcher(cameraEnabled = { false }).handleInvoke(AurotroneCameraCommand.List.rawValue, null)
 
       assertEquals("CAMERA_DISABLED", result.error?.code)
       assertEquals("CAMERA_DISABLED: enable Camera in Settings", result.error?.message)
@@ -96,7 +96,7 @@ class InvokeDispatcherTest {
   @Test
   fun handleInvoke_blocksLocationCommandWhenLocationDisabled() =
     runTest {
-      val result = newInvokeDispatcher(locationEnabled = false).handleInvoke(OLocationCommand.Get.rawValue, null)
+      val result = newInvokeDispatcher(locationEnabled = false).handleInvoke(AurotroneLocationCommand.Get.rawValue, null)
 
       assertEquals("LOCATION_DISABLED", result.error?.code)
       assertEquals("LOCATION_DISABLED: enable Location in Settings", result.error?.message)
@@ -107,7 +107,7 @@ class InvokeDispatcherTest {
     runTest {
       val result =
         newInvokeDispatcher(installedAppsSharingEnabled = false)
-          .handleInvoke(ODeviceCommand.Apps.rawValue, """{"limit":1}""")
+          .handleInvoke(AurotroneDeviceCommand.Apps.rawValue, """{"limit":1}""")
 
       assertEquals("INSTALLED_APPS_SHARING_DISABLED", result.error?.code)
       assertEquals(
@@ -121,7 +121,7 @@ class InvokeDispatcherTest {
     runTest {
       val result =
         newInvokeDispatcher(motionActivityAvailable = false)
-          .handleInvoke(OMotionCommand.Activity.rawValue, null)
+          .handleInvoke(AurotroneMotionCommand.Activity.rawValue, null)
 
       assertEquals("MOTION_UNAVAILABLE", result.error?.code)
       assertEquals("MOTION_UNAVAILABLE: accelerometer not available", result.error?.message)
@@ -132,7 +132,7 @@ class InvokeDispatcherTest {
     runTest {
       val result =
         newInvokeDispatcher(motionPedometerAvailable = false)
-          .handleInvoke(OMotionCommand.Pedometer.rawValue, null)
+          .handleInvoke(AurotroneMotionCommand.Pedometer.rawValue, null)
 
       assertEquals("PEDOMETER_UNAVAILABLE", result.error?.code)
       assertEquals("PEDOMETER_UNAVAILABLE: step counter not available", result.error?.message)
@@ -142,7 +142,7 @@ class InvokeDispatcherTest {
   fun handleInvoke_blocksCallLogWhenUnavailable() =
     runTest {
       val result =
-        newInvokeDispatcher(callLogAvailable = false).handleInvoke(OCallLogCommand.Search.rawValue, null)
+        newInvokeDispatcher(callLogAvailable = false).handleInvoke(AurotroneCallLogCommand.Search.rawValue, null)
 
       assertEquals("CALL_LOG_UNAVAILABLE", result.error?.code)
       assertEquals("CALL_LOG_UNAVAILABLE: call log not available on this build", result.error?.message)
@@ -151,7 +151,7 @@ class InvokeDispatcherTest {
   @Test
   fun handleInvoke_blocksPhotosWhenUnavailable() =
     runTest {
-      val result = newInvokeDispatcher(photosAvailable = false).handleInvoke(OPhotosCommand.Latest.rawValue, null)
+      val result = newInvokeDispatcher(photosAvailable = false).handleInvoke(AurotronePhotosCommand.Latest.rawValue, null)
 
       assertEquals("PHOTOS_UNAVAILABLE", result.error?.code)
       assertEquals("PHOTOS_UNAVAILABLE: photos not available on this build", result.error?.message)
@@ -162,7 +162,7 @@ class InvokeDispatcherTest {
     runTest {
       val result =
         newInvokeDispatcher(mobileUiAvailable = false)
-          .handleInvoke(OMobileUiCommand.Observe.rawValue, null)
+          .handleInvoke(AurotroneMobileUiCommand.Observe.rawValue, null)
 
       assertEquals("MOBILE_UI_UNAVAILABLE", result.error?.code)
       assertEquals(
@@ -186,10 +186,10 @@ class InvokeDispatcherTest {
       val talk = InvokeDispatcherFakeTalkHandler()
       val dispatcher = newInvokeDispatcher(talkHandler = talk)
 
-      val start = dispatcher.handleInvoke(OTalkCommand.PttStart.rawValue, null)
-      val stop = dispatcher.handleInvoke(OTalkCommand.PttStop.rawValue, null)
-      val cancel = dispatcher.handleInvoke(OTalkCommand.PttCancel.rawValue, null)
-      val once = dispatcher.handleInvoke(OTalkCommand.PttOnce.rawValue, null)
+      val start = dispatcher.handleInvoke(AurotroneTalkCommand.PttStart.rawValue, null)
+      val stop = dispatcher.handleInvoke(AurotroneTalkCommand.PttStop.rawValue, null)
+      val cancel = dispatcher.handleInvoke(AurotroneTalkCommand.PttCancel.rawValue, null)
+      val once = dispatcher.handleInvoke(AurotroneTalkCommand.PttOnce.rawValue, null)
 
       assertEquals("""{"captureId":"start"}""", start.payloadJson)
       assertEquals("""{"status":"stop"}""", stop.payloadJson)
@@ -207,10 +207,10 @@ class InvokeDispatcherTest {
       val talk = InvokeDispatcherFakeTalkHandler()
       val dispatcher = newInvokeDispatcher(isForeground = { false }, talkHandler = talk)
 
-      val start = dispatcher.handleInvoke(OTalkCommand.PttStart.rawValue, null)
-      val once = dispatcher.handleInvoke(OTalkCommand.PttOnce.rawValue, null)
-      val stop = dispatcher.handleInvoke(OTalkCommand.PttStop.rawValue, null)
-      val cancel = dispatcher.handleInvoke(OTalkCommand.PttCancel.rawValue, null)
+      val start = dispatcher.handleInvoke(AurotroneTalkCommand.PttStart.rawValue, null)
+      val once = dispatcher.handleInvoke(AurotroneTalkCommand.PttOnce.rawValue, null)
+      val stop = dispatcher.handleInvoke(AurotroneTalkCommand.PttStop.rawValue, null)
+      val cancel = dispatcher.handleInvoke(AurotroneTalkCommand.PttCancel.rawValue, null)
 
       assertEquals("""{"captureId":"start"}""", start.payloadJson)
       assertEquals("NODE_BACKGROUND_UNAVAILABLE", once.error?.code)
@@ -238,20 +238,20 @@ class InvokeDispatcherTest {
       assertEquals("INVALID_REQUEST", dispatcher.handleInvoke("not.real", null).error?.code)
       assertEquals(
         "NODE_BACKGROUND_UNAVAILABLE",
-        dispatcher.handleInvoke(OCameraCommand.List.rawValue, null).error?.code,
+        dispatcher.handleInvoke(AurotroneCameraCommand.List.rawValue, null).error?.code,
       )
       assertEquals(0, cameraReads)
 
       foreground = true
-      assertEquals("CAMERA_DISABLED", dispatcher.handleInvoke(OCameraCommand.List.rawValue, null).error?.code)
+      assertEquals("CAMERA_DISABLED", dispatcher.handleInvoke(AurotroneCameraCommand.List.rawValue, null).error?.code)
       assertEquals(1, cameraReads)
 
       cameraEnabled = true
-      assertTrue(dispatcher.buildInvokeCommands().contains(OCameraCommand.List.rawValue))
+      assertTrue(dispatcher.buildInvokeCommands().contains(AurotroneCameraCommand.List.rawValue))
       assertTrue(dispatcher.buildCapabilities().contains("camera"))
       cameraEnabled = false
-      assertFalse(dispatcher.buildInvokeCommands().contains(OCameraCommand.List.rawValue))
-      assertEquals("CAMERA_DISABLED", dispatcher.handleInvoke(OCameraCommand.List.rawValue, null).error?.code)
+      assertFalse(dispatcher.buildInvokeCommands().contains(AurotroneCameraCommand.List.rawValue))
+      assertEquals("CAMERA_DISABLED", dispatcher.handleInvoke(AurotroneCameraCommand.List.rawValue, null).error?.code)
     }
 
   @Test
@@ -260,12 +260,12 @@ class InvokeDispatcherTest {
       val talk = InvokeDispatcherFakeTalkHandler()
       val dispatcher = newInvokeDispatcher(talkHandler = talk)
       val params = "opaque handler-owned params"
-      dispatcher.handleInvoke(OTalkCommand.PttStart.rawValue, params)
+      dispatcher.handleInvoke(AurotroneTalkCommand.PttStart.rawValue, params)
       assertEquals(listOf(params), talk.params)
 
       for (failure in listOf(IllegalStateException("synthetic failure"), CancellationException("synthetic cancellation"))) {
         talk.failure = failure
-        val result = runCatching { dispatcher.handleInvoke(OTalkCommand.PttStart.rawValue, params) }
+        val result = runCatching { dispatcher.handleInvoke(AurotroneTalkCommand.PttStart.rawValue, params) }
         assertSame(failure, result.exceptionOrNull())
       }
     }

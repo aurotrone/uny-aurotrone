@@ -53,7 +53,7 @@ async function createEvictionCheckouts(root: string, count: number) {
 }
 
 it("purges a fleet checkout with a constant Git process budget despite ambient repository redirects", async () => {
-  const root = tempDirs.make("o-eviction-fleet-");
+  const root = tempDirs.make("aurotrone-eviction-fleet-");
   const { repoRoot, records } = await createEvictionCheckouts(root, 13);
   const unrelated = await createEvictionCheckouts(path.join(root, "unrelated"), 1);
   const victim = records[0]!;
@@ -109,7 +109,7 @@ it("purges a fleet checkout with a constant Git process budget despite ambient r
 });
 
 it("refuses a second registration that points at the victim through an alias after admission", async () => {
-  const root = tempDirs.make("o-eviction-backlink-alias-");
+  const root = tempDirs.make("aurotrone-eviction-backlink-alias-");
   const { records } = await createEvictionCheckouts(root, 2);
   const victim = records[0]!;
   const other = records[1]!;
@@ -128,7 +128,7 @@ it("refuses a second registration that points at the victim through an alias aft
 });
 
 it("defers an expired metadata census before admitting or deleting the checkout", async () => {
-  const root = tempDirs.make("o-eviction-census-budget-");
+  const root = tempDirs.make("aurotrone-eviction-census-budget-");
   const { repoRoot, records } = await createEvictionCheckouts(root, 1);
   const victim = records[0]!;
   const execute = gitExec.executeGitCommand;
@@ -153,7 +153,7 @@ it("defers an expired metadata census before admitting or deleting the checkout"
 });
 
 it("refuses a purge target redirected through its parent during admission", async () => {
-  const root = tempDirs.make("o-eviction-parent-redirect-");
+  const root = tempDirs.make("aurotrone-eviction-parent-redirect-");
   const protectedParent = path.join(root, "protected");
   const claimedParent = path.join(root, "claimed");
   const source = path.join(protectedParent, "checkout");
@@ -183,7 +183,7 @@ it("refuses a purge target redirected through its parent during admission", asyn
 });
 
 it("recognizes a multi-commit squash, invalidates changed heads, and purges only the claimed checkout", async () => {
-  const root = tempDirs.make("o-eviction-");
+  const root = tempDirs.make("aurotrone-eviction-");
   const repoRoot = await initializeGitFixture(root, "repo", "base", "base\n");
   const merged = { id: "merged", path: path.join(root, "merged"), repoRoot };
   const squashed = { id: "squashed", path: path.join(root, "squashed"), repoRoot };
@@ -288,7 +288,7 @@ it("recognizes a multi-commit squash, invalidates changed heads, and purges only
 });
 
 it("shares a history render when a range exceeds the commit cache", async () => {
-  const root = tempDirs.make("o-eviction-wide-history-");
+  const root = tempDirs.make("aurotrone-eviction-wide-history-");
   const repoRoot = await initializeGitFixture(root, "repo", "base", "base\n");
   const base = await git(repoRoot, ["rev-parse", "HEAD"]);
   const branches = ["first", "second"];
@@ -332,7 +332,7 @@ it.each([
   ["source behind a symlink", "worktree.eviction-admit"],
   ["source private metadata", "worktree.eviction-admit"],
 ] as const)("rechecks relocated %s after awaiting %s", async (target, phase) => {
-  const root = tempDirs.make("o-eviction-fence-race-");
+  const root = tempDirs.make("aurotrone-eviction-fence-race-");
   const repoRoot = path.join(root, "repo");
   const source = path.join(root, "external-source");
   for (const repository of [repoRoot, source]) {
@@ -397,7 +397,7 @@ it.each([
 it.each(["available", "renamed", "replaced"] as const)(
   "preserves its own shared source metadata inside the checkout when the source is %s",
   async (sourceState) => {
-    const root = tempDirs.make("o-eviction-own-metadata-");
+    const root = tempDirs.make("aurotrone-eviction-own-metadata-");
     const repoRoot = path.join(root, "source");
     const record = { id: "owned", path: path.join(root, "owned"), repoRoot };
     await init(root, repoRoot);
@@ -429,7 +429,7 @@ it.each(["available", "renamed", "replaced"] as const)(
 it.each(["recorded source", "linked checkout source"] as const)(
   "preserves borrowed objects when its %s has oversized valid alternates",
   async (sourceKind) => {
-    const root = tempDirs.make("o-eviction-incomplete-own-objects-");
+    const root = tempDirs.make("aurotrone-eviction-incomplete-own-objects-");
     const { repoRoot, records } = await createEvictionCheckouts(root, 1);
     const victim = records[0]!;
     const donor = path.join(victim.path, "donor");
@@ -469,7 +469,7 @@ it.each(["recorded source", "linked checkout source"] as const)(
 );
 
 it("keeps an idle standalone replacement purgeable when no shared source metadata resolves", async () => {
-  const root = tempDirs.make("o-eviction-unresolved-own-metadata-");
+  const root = tempDirs.make("aurotrone-eviction-unresolved-own-metadata-");
   const repoRoot = path.join(root, "missing-source");
   const record = { id: "owned", path: path.join(root, "owned"), repoRoot };
   await init(root, record.path);
@@ -482,7 +482,7 @@ it("keeps an idle standalone replacement purgeable when no shared source metadat
 it.each([true, false])(
   "preserves its own source relocated inside the checkout during admission (registered=%s)",
   async (registered) => {
-    const root = tempDirs.make("o-eviction-own-source-admit-");
+    const root = tempDirs.make("aurotrone-eviction-own-source-admit-");
     const source = path.join(root, "source");
     const metadata = path.join(root, "source-metadata");
     const record = { id: "owned", repoRoot: source, path: path.join(root, "owned") };

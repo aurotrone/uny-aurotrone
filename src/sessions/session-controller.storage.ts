@@ -9,7 +9,7 @@ import type {
   ReplyOperationSuccessorBarrierGroup,
 } from "./session-controller.contracts.js";
 import type { RpcSourceRef } from "./session-controller.rpc-sources.types.js";
-const controllerState = resolveGlobalSingleton(Symbol.for("o.sessionControllers"), () => ({
+const controllerState = resolveGlobalSingleton(Symbol.for("aurotrone.sessionControllers"), () => ({
   controllers: new Map<string, SessionControllerEntry>(),
   entriesByAlias: new Map<string, Set<SessionControllerEntry>>(),
   entriesByStore: new Map<string, Set<SessionControllerEntry>>(),
@@ -57,7 +57,7 @@ export const successorBarrierGroupsByOperation = controllerState.successorBarrie
 
 if (process.env.VITEST === "true" || process.env.NODE_ENV === "test") {
   Object.assign(globalThis, {
-    [Symbol.for("o.sessionControllerTestApi")]: {
+    [Symbol.for("aurotrone.sessionControllerTestApi")]: {
       resetSessionControllerForTest(): void {
         for (const entry of controllerState.controllers.values()) {
           entry.active?.watchdog.close();

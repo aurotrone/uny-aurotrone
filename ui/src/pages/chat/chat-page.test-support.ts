@@ -50,13 +50,13 @@ export function createChatPageNavigationContext() {
   return { chatAttachmentHandoff, context, navigate, replace, setAgent, patch };
 }
 
-export function setNavigationContext(page: HTMLElementTagNameMap["o-chat-page"]) {
+export function setNavigationContext(page: HTMLElementTagNameMap["aurotrone-chat-page"]) {
   const navigation = createChatPageNavigationContext();
   (page as unknown as { context: ApplicationContext }).context = navigation.context;
   return navigation;
 }
 
-export function setViewerPresenceContext(page: HTMLElementTagNameMap["o-chat-page"]) {
+export function setViewerPresenceContext(page: HTMLElementTagNameMap["aurotrone-chat-page"]) {
   const navigation = setNavigationContext(page);
   const request = vi.fn<GatewayBrowserClient["request"]>().mockResolvedValue({ sessionKeys: [] });
   const client = { request } as unknown as GatewayBrowserClient;
@@ -132,7 +132,7 @@ export function stubMatchMedia(matches: boolean) {
 }
 
 export async function settleChatPage(
-  page: HTMLElementTagNameMap["o-chat-page"],
+  page: HTMLElementTagNameMap["aurotrone-chat-page"],
 ): Promise<void> {
   await page.updateComplete;
   flush();
@@ -141,7 +141,7 @@ export async function settleChatPage(
 }
 
 export async function showSession(
-  page: HTMLElementTagNameMap["o-chat-page"],
+  page: HTMLElementTagNameMap["aurotrone-chat-page"],
   sessionKey: string,
 ): Promise<void> {
   page.data = { sessionKey };

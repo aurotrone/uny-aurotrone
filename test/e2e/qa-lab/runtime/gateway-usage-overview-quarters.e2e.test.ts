@@ -9,7 +9,7 @@ import {
   persistSessionTranscriptTurn,
   upsertSessionEntryCore,
 } from "../../../../src/config/sessions/session-accessor.js";
-import type { OConfig } from "../../../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { READ_SCOPE } from "../../../../src/gateway/method-scopes.js";
 import { startGatewayServer } from "../../../../src/gateway/server.js";
 import {
@@ -23,11 +23,11 @@ import {
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../../../src/infra/kysely-sync.js";
 import { refreshCostUsageCacheForAgent } from "../../../../src/infra/session-cost-usage-aggregation.js";
 import {
-  closeOAgentDatabasesAsync,
-  runOAgentWriteTransaction,
-} from "../../../../src/state/o-agent-db.js";
-import type { UsageTablesDatabase } from "../../../../src/state/o-agent-session-usage-schema.js";
-import { createOTestState } from "../../../../src/test-utils/o-test-state.js";
+  closeAurotroneAgentDatabasesAsync,
+  runAurotroneAgentWriteTransaction,
+} from "../../../../src/state/aurotrone-agent-db.js";
+import type { UsageTablesDatabase } from "../../../../src/state/aurotrone-agent-session-usage-schema.js";
+import { createAurotroneTestState } from "../../../../src/test-utils/aurotrone-test-state.js";
 import { isolatedGatewayEnv } from "./gateway-recovery.test-support.js";
 
 const TEST_TIMEOUT_MS = 120_000;
@@ -61,7 +61,7 @@ it(
     const { port } = portClaim;
     let unstartedPortClaim: typeof portClaim | undefined = portClaim;
     const token = `gateway-usage-overview-${process.pid}-${process.env.VITEST_POOL_ID ?? "0"}`;
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "gateway-usage-overview-quarters",
       env: isolatedGatewayEnv,
     });
@@ -82,7 +82,7 @@ it(
       session: {
         store: path.join(state.stateDir, "agents", "{agentId}", "sessions", "sessions.json"),
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     let server: Awaited<ReturnType<typeof startGatewayServer>> | undefined;
     let client: Awaited<ReturnType<typeof connectGatewayClient>> | undefined;
     const startGateway = async () => {
@@ -205,7 +205,7 @@ it(
       await expectExact();
       await stopGateway();
 
-      runOAgentWriteTransaction(
+      runAurotroneAgentWriteTransaction(
         ({ db }) => {
           executeSqliteQuerySync(
             db,
@@ -222,7 +222,7 @@ it(
         onRemaining: (files) => remaining.push(...files.map((file) => file.sessionFile)),
       });
       expect(remaining).toHaveLength(2);
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
 
       await startGateway();
       await expect.poll(overview, { timeout: 10_000 }).toMatchObject({
@@ -232,7 +232,7 @@ it(
       await expectExact();
       await stopGateway();
 
-      await closeOAgentDatabasesAsync();
+      await closeAurotroneAgentDatabasesAsync();
       await startGateway();
       await expectExact();
     } finally {

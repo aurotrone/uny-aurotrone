@@ -6,11 +6,11 @@ import {
   releaseSwarmRun,
 } from "../../agents/subagents/swarm/swarm-scheduler.js";
 import { enqueueSwarmRun } from "../../agents/subagents/swarm/swarm-scheduler.lifecycle.test-support.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { CronAgentExecutionStarted } from "../../cron/types.js";
 
 export function holdScheduledChildCapacity(fixture: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   onExecutionStarted?: (info: CronAgentExecutionStarted) => void;
 }) {
   fixture.cfg.tools = { ...fixture.cfg.tools, swarm: { maxConcurrent: 1 } };

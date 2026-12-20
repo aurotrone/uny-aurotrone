@@ -1,4 +1,4 @@
-export const TAILSCALE_ROUTE_OWNER_ARG = "--o-tailscale-route-owner";
+export const TAILSCALE_ROUTE_OWNER_ARG = "--aurotrone-tailscale-route-owner";
 
 export type TailscaleRouteOwnerMessage =
   | { type: "spawned"; pid: number }

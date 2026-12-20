@@ -5,7 +5,7 @@ import {
 } from "@aurotrone/normalization-core/string-coerce";
 import { isRedactedSecretValue } from "../config/redact-sentinel.js";
 import type { GatewayAuthConfig, GatewayTrustedProxyConfig } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayIngressPrincipal } from "../plugins/gateway-ingress.types.js";
 import { safeEqualSecret } from "../security/secret-equal.js";
 import { delegatedProfileAuthority } from "../state/user-profile-delegation.js";
@@ -33,10 +33,10 @@ import {
   isTrustedProxyAddress,
 } from "./net.js";
 import {
-  oIdTunnelUser,
-  resolveOIdTunnelPrincipal,
-  type OIdTunnelPrincipal,
-} from "./o-id/tunnel-principal.js";
+  aurotroneIdTunnelUser,
+  resolveAurotroneIdTunnelPrincipal,
+  type AurotroneIdTunnelPrincipal,
+} from "./aurotrone-id/tunnel-principal.js";
 import { matchesVerifiedIdentity } from "./operator-identity-scopes.js";
 import {
   isNamedOperatorRoleEnforcementEnabled,
@@ -53,7 +53,7 @@ import {
 } from "./trusted-proxy-delegation.js";
 export { resolveGatewayAuth, type ResolvedGatewayAuth } from "./auth-resolve.js";
 const LEGACY_AUROTRONE_ENV_NOTE =
-  " Legacy AUROTRONE_* and AUROBOT_* environment variables are ignored; use AUROTRONE_* names.";
+  " Legacy AUROTRONE_* and MOLTBOT_* environment variables are ignored; use AUROTRONE_* names.";
 
 export type GatewayAuthResult = {
   ok: boolean;
@@ -62,7 +62,7 @@ export type GatewayAuthResult = {
   deviceTokenPerson?: import("../infra/device-pairing.types.js").DeviceAuthToken["person"];
   delegation?: GatewayDelegation;
   tailscaleIdentity?: VerifiedTailscaleIngressIdentity;
-  oId?: OIdTunnelPrincipal;
+  aurotroneId?: AurotroneIdTunnelPrincipal;
   reason?: string;
   rateLimited?: boolean;
   retryAfterMs?: number;
@@ -188,7 +188,7 @@ export function assertGatewayAuthConfigured(
 
 export function gatewayIngressPrincipalAuthError(
   auth: ResolvedGatewayAuth,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   principal: GatewayIngressPrincipal,
 ): string | undefined {
   if (principal.kind === "delegated-person") {
@@ -211,7 +211,7 @@ export function gatewayIngressPrincipalAuthError(
 
 export function gatewayPersonPrincipalAuthError(
   auth: ResolvedGatewayAuth,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   emails?: readonly string[],
   subject?: OperatorRoleSubject,
 ): string | undefined {
@@ -221,7 +221,7 @@ export function gatewayPersonPrincipalAuthError(
     !(subject
       ? isOperatorRoleEnforcedFor(cfg, subject)
       : isNamedOperatorRoleEnforcementEnabled(cfg) ||
-        Boolean(cfg.gateway?.oId?.enabled && cfg.gateway.roles)) ||
+        Boolean(cfg.gateway?.aurotroneId?.enabled && cfg.gateway.roles)) ||
     proxy?.userHeader.trim().toLowerCase() !== "cf-access-authenticated-user-email" ||
     !proxy.requiredHeaders?.some(
       (header) => header.trim().toLowerCase() === "cf-access-jwt-assertion",
@@ -505,8 +505,8 @@ async function authorizeGatewayConnectCore(
   const allowTailscaleHeaderAuth = shouldAllowTailscaleHeaderAuth(authSurface);
   const explicitSharedSecretAuth = hasExplicitSharedSecretAuth(connectAuth);
 
-  if (ingressAttribution?.kind === "o-id-tunnel") {
-    return await authorizeOIdTunnel(ingressAttribution, authSurface === "ws-control-ui");
+  if (ingressAttribution?.kind === "aurotrone-id-tunnel") {
+    return await authorizeAurotroneIdTunnel(ingressAttribution, authSurface === "ws-control-ui");
   }
 
   if (
@@ -644,21 +644,21 @@ async function authorizeGatewayConnectCore(
   return { ok: false, reason: "unauthorized" };
 }
 
-async function authorizeOIdTunnel(
-  { peerKey, resolveChannel }: Extract<GatewayIngressAttribution, { kind: "o-id-tunnel" }>,
+async function authorizeAurotroneIdTunnel(
+  { peerKey, resolveChannel }: Extract<GatewayIngressAttribution, { kind: "aurotrone-id-tunnel" }>,
   allowNode: boolean,
 ): Promise<GatewayAuthResult> {
   const principal = resolveChannel
     ? resolveChannel()
-    : await resolveOIdTunnelPrincipal(peerKey);
+    : await resolveAurotroneIdTunnelPrincipal(peerKey);
   if (!principal || principal.peerKey !== peerKey) {
-    return { ok: false, reason: "o_id_not_admitted" };
+    return { ok: false, reason: "aurotrone_id_not_admitted" };
   }
   if (principal.kind === "node" && !allowNode) {
-    return { ok: false, reason: "o_id_node_role_required" };
+    return { ok: false, reason: "aurotrone_id_node_role_required" };
   }
-  const user = oIdTunnelUser(principal);
-  return { ok: true, method: "trusted-proxy", ...(user ? { user } : {}), oId: principal };
+  const user = aurotroneIdTunnelUser(principal);
+  return { ok: true, method: "trusted-proxy", ...(user ? { user } : {}), aurotroneId: principal };
 }
 
 export async function authorizeHttpGatewayConnect(

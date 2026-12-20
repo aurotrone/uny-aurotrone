@@ -48,7 +48,7 @@ export function TerminalPage(props: { location: RouteLocation | null }) {
     return context.theme.resolvedMode;
   };
   return (
-    <o-terminal-page>
+    <aurotrone-terminal-page>
       <For each={route()} keyed={(entry) => entry.key}>
         {(entry) => (
           <>
@@ -88,6 +88,6 @@ export function TerminalPage(props: { location: RouteLocation | null }) {
           </>
         )}
       </For>
-    </o-terminal-page>
+    </aurotrone-terminal-page>
   );
 }

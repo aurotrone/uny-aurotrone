@@ -2,7 +2,7 @@ import { Command } from "commander";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { theme } from "../../packages/terminal-core/src/theme.js";
 import { createTestConfigSnapshot } from "../commands/test-runtime-config-helpers.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { formatCliFailureLines } from "./failure-output.js";
 import type { runWithLocalStateOwner } from "./local-state-owner.js";
 import { registerPairingCli } from "./pairing-cli.js";
@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   approveChannelPairingCode: vi.fn(),
   notifyPairingApproved: vi.fn(),
   resolveCommandConfigWithSecrets: vi.fn(),
-  readRuntimeConfig: vi.fn<() => Promise<OConfig>>(),
+  readRuntimeConfig: vi.fn<() => Promise<AurotroneConfig>>(),
   readConfigFileSnapshotForWrite: vi.fn(),
   replaceConfigFile: vi.fn(),
   normalizeChannelId: vi.fn((raw: string) =>

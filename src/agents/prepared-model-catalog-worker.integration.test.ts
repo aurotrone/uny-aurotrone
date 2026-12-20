@@ -17,7 +17,7 @@ import {
   createDeferred,
   withinTest,
 } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createGatewayChatMetadataLifecycle } from "../gateway/server-chat-metadata-lifecycle.js";
 import { buildModelsListResult } from "../gateway/server-methods/models-list-result.js";
 import { requestModelsList } from "../gateway/server-methods/models-list-result.openai-routes.test-support.js";
@@ -137,7 +137,7 @@ async function createReadyWorkerFixture(spinMs = 0) {
 
 describe("prepared model catalog worker boundary", () => {
   beforeEach(() => {
-    vi.stubEnv("CODEX_HOME", makeTempDir("o-worker-empty-codex-"));
+    vi.stubEnv("CODEX_HOME", makeTempDir("aurotrone-worker-empty-codex-"));
   });
 
   it("starts the built catalog worker without initializing the default inference runtime", async ({
@@ -145,7 +145,7 @@ describe("prepared model catalog worker boundary", () => {
   }) => {
     const source = `
       import { workerData } from "node:worker_threads";
-      const initialized = () => Object.hasOwn(globalThis, Symbol.for("o.ai.defaultRuntime"));
+      const initialized = () => Object.hasOwn(globalThis, Symbol.for("aurotrone.ai.defaultRuntime"));
       await import(workerData.entry);
       const cold = initialized();
       await import(workerData.runtime);
@@ -183,8 +183,8 @@ describe("prepared model catalog worker boundary", () => {
   });
 
   it("preserves prepared catalog ownership across ambient environment changes", async () => {
-    const homeA = makeTempDir("o-catalog-owner-home-a-");
-    const homeB = makeTempDir("o-catalog-owner-home-b-");
+    const homeA = makeTempDir("aurotrone-catalog-owner-home-a-");
+    const homeB = makeTempDir("aurotrone-catalog-owner-home-b-");
     vi.stubEnv("HOME", homeA);
     vi.stubEnv("AUROTRONE_HOME", homeA);
     const fixture = await createCatalogFixture(makeTempDir, 0);
@@ -192,7 +192,7 @@ describe("prepared model catalog worker boundary", () => {
     const config = {
       ...fixture.config,
       agents: { ...fixture.config.agents, entries: { main: {} } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const agentDir = resolveAgentDir(config, "main", fixture.env);
     const workspaceDir = resolveAgentWorkspaceDir(config, "main", fixture.env);
     expect(agentDir).toBe(fixture.agentDir);
@@ -239,7 +239,7 @@ describe("prepared model catalog worker boundary", () => {
       },
     );
     stubCatalogEnv(fixture.env);
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...fixture.config,
       agents: {
         ...fixture.config.agents,
@@ -352,7 +352,7 @@ describe("prepared model catalog worker boundary", () => {
             },
           },
         },
-      }) satisfies OConfig;
+      }) satisfies AurotroneConfig;
     const initialConfig = configWithSiblingPolicy("off");
     const options = {
       gatewayLifecycle: true,
@@ -562,7 +562,7 @@ describe("prepared model catalog worker boundary", () => {
         ...fixture.config.agents,
         entries: { main: { agentDir: fixture.agentDir, workspace: fixture.workspaceDir } },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const project = async (refresh = true) => {
       const fullCatalog = refresh
         ? await loadCompletedFullCatalog(fixture.snapshot, { refresh: true })
@@ -708,7 +708,7 @@ describe("prepared model catalog worker boundary", () => {
     "auth-refresh worker request scopes native login/logout to explicit sharing (nativeOwner=%s, homeScope=%s)",
     async (nativeOwner, homeScope) => {
       vi.stubEnv("OPENAI_API_KEY", undefined);
-      const codexHome = makeTempDir("o-models-list-codex-");
+      const codexHome = makeTempDir("aurotrone-models-list-codex-");
       fs.writeFileSync(
         path.join(codexHome, "config.toml"),
         'cli_auth_credentials_store = "file"\n',
@@ -765,7 +765,7 @@ describe("prepared model catalog worker boundary", () => {
   );
 
   it("keeps native Codex logins out of prepared Aurotrone profiles", async () => {
-    const codexHome = makeTempDir("o-prepared-codex-");
+    const codexHome = makeTempDir("aurotrone-prepared-codex-");
     writeCodexAuth(codexHome, "startup");
     const fixture = await withEnvAsync({ CODEX_HOME: codexHome }, () =>
       createStaticSnapshot(0, {}, { hydrateExternalCliProviderIds: ["openai"] }),

@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   createQaBusState,
   createQaChannelTransport,
@@ -121,7 +121,7 @@ async function createFixturePlugin(root: string) {
   const realtimeCallsPath = path.join(root, "realtime-calls.jsonl");
   await fs.mkdir(pluginDir, { recursive: true });
   await fs.writeFile(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     `${JSON.stringify(
       {
         id: FIXTURE_PLUGIN_ID,
@@ -319,7 +319,7 @@ async function waitForWebchatAudio(params: {
 }
 
 async function runWebchatAutoTtsProof(options: ProducerOptions): Promise<string> {
-  const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-webchat-tts-"));
+  const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-webchat-tts-"));
   const fixture = await createFixturePlugin(fixtureRoot);
   const mock = await startQaMockOpenAiServer();
   const gatewayOwner = createQaGatewayChild();
@@ -416,7 +416,7 @@ async function runWebchatAutoTtsProof(options: ProducerOptions): Promise<string>
 }
 
 async function runCodexInboundMessageAutoTtsProof(options: ProducerOptions): Promise<string> {
-  const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-codex-inbound-tts-"));
+  const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-codex-inbound-tts-"));
   const state = createQaBusState();
   const transport = createQaChannelTransport(state);
   const gatewayOwner = createQaGatewayChild();
@@ -667,7 +667,7 @@ async function waitForTalkIdle(gateway: Pick<QaGatewayChild, "call">) {
 }
 
 async function runActiveTalkAgentRunProof(options: ProducerOptions): Promise<string> {
-  const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-active-talk-"));
+  const fixtureRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-active-talk-"));
   const logPath = path.join(fixtureRoot, "gateway.jsonl");
   const fixture = await createFixturePlugin(fixtureRoot);
   const mock = await startQaMockOpenAiServer({ finalOnlyMarkerPauseMs: 60_000 });
@@ -723,8 +723,8 @@ async function runActiveTalkAgentRunProof(options: ProducerOptions): Promise<str
     const tools = providerCalls[0]?.tools;
     if (
       !Array.isArray(tools) ||
-      !tools.includes("o_agent_consult") ||
-      !tools.includes("o_agent_control")
+      !tools.includes("aurotrone_agent_consult") ||
+      !tools.includes("aurotrone_agent_control")
     ) {
       throw new Error(
         `Talk provider did not receive consult/control tools: ${JSON.stringify(tools)}`,
@@ -733,7 +733,7 @@ async function runActiveTalkAgentRunProof(options: ProducerOptions): Promise<str
     const consultRequest = client.request("talk.client.toolCall", {
       sessionKey,
       callId: `qa-talk-${randomUUID()}`,
-      name: "o_agent_consult",
+      name: "aurotrone_agent_consult",
       args: { question: "final-only marker streaming qa check: inspect the active run" },
     });
     void consultRequest.catch(() => undefined);

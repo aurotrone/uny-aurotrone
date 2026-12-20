@@ -42,8 +42,8 @@ const BASELINE_BINDINGS = {
     "c2bc4b8a4ee3cf147115a044a9b72d6103103d789cb7a620e972f8c5a2ed2926",
   ],
   close: [
-    "o-state-db-m8z7pMTn.mjs",
-    "closeOStateDatabaseByPath",
+    "aurotrone-state-db-m8z7pMTn.mjs",
+    "closeAurotroneStateDatabaseByPath",
     "0efee81689942591023d3d68bc67cdab21a86c38bafc7bb275f03d4d62d3ce10",
   ],
   drain: [
@@ -52,7 +52,7 @@ const BASELINE_BINDINGS = {
     "aa27b41a8ee873d070aeca8a79f28439f82ac0d458b9016040ab07f89516d089",
   ],
   prepare: [
-    "o-state-db-readonly-Drry1uVZ.mjs",
+    "aurotrone-state-db-readonly-Drry1uVZ.mjs",
     "prepareSqliteReadOnlyLocationSync",
     "ef1269283c79aa4e5d2024e0e65d2c7ccfc2e510afefab2121acda57727f185d",
   ],
@@ -90,7 +90,7 @@ function context() {
     stateDir,
     config,
     tempRoots,
-    stateDb: path.join(stateDir, "state/o.sqlite"),
+    stateDb: path.join(stateDir, "state/aurotrone.sqlite"),
     fixture: path.join(artifacts, "project-worktree-fixture.json"),
     importReceipt: path.join(artifacts, "project-worktree-import.json"),
   };
@@ -114,7 +114,7 @@ async function owners(ctx, packageRoot, baseline, bindingFile) {
     assert.match(candidateCommit ?? "", /^[a-f0-9]{40}$/u);
   }
   assert.equal(identity.buildInfo.commit, baseline ? BASELINE : candidateCommit);
-  assert.equal(fs.realpathSync(path.join(packageRoot, "o.mjs")), identity.cli);
+  assert.equal(fs.realpathSync(path.join(packageRoot, "aurotrone.mjs")), identity.cli);
   let bindings = BASELINE_BINDINGS;
   let agentSchema = BASELINE_AGENT_SCHEMA;
   if (!baseline) {
@@ -127,7 +127,7 @@ async function owners(ctx, packageRoot, baseline, bindingFile) {
     assert.equal(approved.operations.open[1], "openNodeSqliteDatabase");
     assert.equal(approved.operations.prepare[1], "prepareSqliteReadOnlyLocationSync");
     assert.equal(
-      readJson(path.join(packageRoot, "package.json")).o.schemaVersions.agent,
+      readJson(path.join(packageRoot, "package.json")).aurotrone.schemaVersions.agent,
       approved.agentSchema,
     );
     bindings = approved.operations;
@@ -188,7 +188,7 @@ async function prepareSchema(ctx, packageRoot, bindings) {
       ["planConfig", "automatic-config-repair", "planAutomaticConfigRepair"],
       ["commitConfig", "automatic-config-repair", "commitAutomaticConfigRepair"],
       ["drain", "global-singleton", "drainGlobalSingletonLifecycleState"],
-      ["close", "o-state-db-cache", "closeOStateDatabaseByPathAsync"],
+      ["close", "aurotrone-state-db-cache", "closeAurotroneStateDatabaseByPathAsync"],
     ]) {
       doctorBindings[role] = await resolveWorkerCellFunctionBinding(
         owner.identity,

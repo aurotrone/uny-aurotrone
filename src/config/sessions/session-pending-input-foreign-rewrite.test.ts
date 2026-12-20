@@ -5,7 +5,7 @@ import { SessionManager } from "../../agents/sessions/session-manager.js";
 import type { GatewayRequestContext } from "../../gateway/server-methods/shared-types.js";
 import { resolveSessionMutationAuthorizationAsync } from "../../gateway/session-sharing-authorization-async.js";
 import { roleClient, rolePolicyConfig } from "../../gateway/session-sharing.test-utils.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
   listSessionPendingInputs,
@@ -23,7 +23,7 @@ function session(agentId: string, sessionId: string) {
 it.each([false, true])(
   "retains foreign input authority through transcript rewrite (revoked: %s)",
   async (revoked) => {
-    await withOTestState(profileState, async (state) => {
+    await withAurotroneTestState(profileState, async (state) => {
       const cfg = rolePolicyConfig();
       setRuntimeConfigSnapshot(cfg);
       const client = roleClient("view", "member");
@@ -63,7 +63,7 @@ it.each([false, true])(
       try {
         const target = {
           ...session("other", "target"),
-          storePath: path.join(state.agentDir("other"), "o-agent.sqlite"),
+          storePath: path.join(state.agentDir("other"), "aurotrone-agent.sqlite"),
         };
         await upsertSessionEntryCore(target, { sessionId: target.sessionId, updatedAt: 1 });
         const manager = await SessionManager.openAsync(target, state.workspaceDir);

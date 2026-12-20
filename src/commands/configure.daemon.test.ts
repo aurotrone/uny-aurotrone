@@ -196,7 +196,7 @@ it("defaults the runtime picker to recorded Bun and honors it", async () => {
   const recordedPath = "/opt/recorded/bin/bun";
   reinstall();
   service.readCommand.mockResolvedValue({
-    programArguments: [recordedPath, "/app/o.mjs", "gateway"],
+    programArguments: [recordedPath, "/app/aurotrone.mjs", "gateway"],
   });
   select.mockResolvedValueOnce("bun");
 
@@ -246,7 +246,7 @@ it("carries installed pin intent through setup", async () => {
   const pin = { runtime: "bun", path: "/opt/pinned/bun" } as const;
   const expected = { revision: "installed-pin", stored: true, pin };
   const existingCommand = {
-    programArguments: [pin.path, "/app/o.mjs", "gateway"],
+    programArguments: [pin.path, "/app/aurotrone.mjs", "gateway"],
     environment: { AUROTRONE_WRAPPER: "/opt/wrapper" },
   };
   service.readCommand.mockResolvedValue(existingCommand);

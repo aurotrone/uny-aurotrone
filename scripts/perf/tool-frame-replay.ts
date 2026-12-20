@@ -146,7 +146,7 @@ for (let index = 0; index < clientCount; index += 1) {
     connect: {
       minProtocol: 3,
       maxProtocol: 3,
-      client: { id: "o-control-ui", version: "synthetic", platform: "node", mode: "ui" },
+      client: { id: "aurotrone-control-ui", version: "synthetic", platform: "node", mode: "ui" },
       role: "operator",
       scopes: ["operator.admin"],
       caps: [GATEWAY_CLIENT_CAPS.SESSION_SCOPED_EVENTS],

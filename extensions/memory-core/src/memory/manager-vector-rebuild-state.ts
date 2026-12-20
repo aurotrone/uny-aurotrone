@@ -1,7 +1,7 @@
-import type { EngineConnection } from "o/plugin-sdk/database-engine-worker-runtime";
-import { MEMORY_INDEX_META_TABLE } from "o/plugin-sdk/memory-core-host-engine-schema";
-import type { MemoryVectorIndexState } from "o/plugin-sdk/memory-core-host-engine-storage";
-import { tableExists } from "o/plugin-sdk/sqlite-worker-runtime";
+import type { EngineConnection } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
+import { MEMORY_INDEX_META_TABLE } from "aurotrone/plugin-sdk/memory-core-host-engine-schema";
+import type { MemoryVectorIndexState } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
+import { tableExists } from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 
 export const VECTOR_REBUILD_META_KEY = "memory_vector_rebuild_v1";
 

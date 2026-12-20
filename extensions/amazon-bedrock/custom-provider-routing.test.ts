@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { beforeAll, describe, expect, it } from "vitest";
 import amazonBedrockPlugin from "./index.js";
 
@@ -13,7 +13,7 @@ beforeAll(async () => {
 describe("Bedrock custom provider routing", () => {
   it("declares matching metadata and runtime ownership for its stream API", () => {
     const manifest = JSON.parse(
-      readFileSync(new URL("./o.plugin.json", import.meta.url), "utf8"),
+      readFileSync(new URL("./aurotrone.plugin.json", import.meta.url), "utf8"),
     );
     expect(provider.hookAliases).toContain("bedrock-converse-stream");
     expect(manifest.providerAuthAliases["bedrock-converse-stream"]).toBe(provider.id);

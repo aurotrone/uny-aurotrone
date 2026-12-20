@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { jsonResult } from "../../agents/tools/common.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { setActivePluginRegistry } from "../../plugins/runtime.js";
 import { createTestRegistry } from "../../test-utils/channel-plugins.js";
 import {
@@ -24,7 +24,7 @@ import { ensureOutboundSessionEntry, resolveOutboundSessionRoute } from "./outbo
 const cli = { clientName: "cli", mode: "cli" } as const;
 
 type SendInput = Omit<Parameters<typeof runAction>[0], "action" | "cfg" | "params"> & {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   params: Record<string, unknown> & { channel: string };
 };
 function runMessageAction({ cfg, ...input }: SendInput) {
@@ -394,7 +394,7 @@ describe("runMessageAction plugin dispatch", () => {
         messageId: "gw-send-tts",
       });
       mocks.maybeApplyTtsToPayload.mockResolvedValueOnce({
-        mediaUrl: "file:///tmp/o-voice.ogg",
+        mediaUrl: "file:///tmp/aurotrone-voice.ogg",
         audioAsVoice: true,
         spokenText: "hello there",
       });
@@ -405,7 +405,7 @@ describe("runMessageAction plugin dispatch", () => {
           cfg: {
             ...createEnabledMessageActionConfig("gatewaychat"),
             tts: { auto: "tagged" },
-          } as OConfig,
+          } as AurotroneConfig,
         },
       );
 
@@ -413,8 +413,8 @@ describe("runMessageAction plugin dispatch", () => {
         gatewayMessageParams(),
         {
           message: "",
-          media: "file:///tmp/o-voice.ogg",
-          mediaUrl: "file:///tmp/o-voice.ogg",
+          media: "file:///tmp/aurotrone-voice.ogg",
+          mediaUrl: "file:///tmp/aurotrone-voice.ogg",
           asVoice: true,
           audioAsVoice: true,
         },
@@ -489,7 +489,7 @@ describe("runMessageAction plugin dispatch", () => {
       const cfg = {
         ...createEnabledMessageActionConfig("cardchat"),
         messages: { responsePrefix: "[Nexus]" },
-      } as OConfig;
+      } as AurotroneConfig;
       mocks.callGatewayLeastPrivilege.mockResolvedValueOnce({
         ok: true,
         messageId: "card-location",
@@ -575,7 +575,7 @@ describe("runMessageAction plugin dispatch", () => {
       const result = await runMessageAction({
         cfg: {
           channels: { cardchat: { enabled: true, responsePrefix: "[Nexus]" } },
-        } as OConfig,
+        } as AurotroneConfig,
         params: {
           channel: "cardchat",
           target: "channel:test-card",

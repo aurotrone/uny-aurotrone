@@ -19,7 +19,7 @@ function writeSpan(name, durationMs) {
   appendFileSync(
     process.env.AUROTRONE_DIAGNOSTICS_TIMELINE_PATH,
     `${JSON.stringify({
-      schemaVersion: "o.diagnostics.v1",
+      schemaVersion: "aurotrone.diagnostics.v1",
       timestamp: new Date().toISOString(),
       type: "span.end",
       name,

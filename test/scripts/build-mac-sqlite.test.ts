@@ -14,7 +14,7 @@ describe.runIf(process.platform === "darwin")("bundled SQLite library", () => {
     "builds verified source into only the requested native slices: %s",
     (scenario, { mac, expect }) =>
       mac.lifetime.run(async () => {
-        const root = mac.createTempDir("o-sqlite-build-");
+        const root = mac.createTempDir("aurotrone-sqlite-build-");
         const at = (file: string) => path.join(root, file);
         const write = async (file: string, data: string | Uint8Array, mode?: number) => {
           await mkdir(path.dirname(at(file)), { recursive: true });

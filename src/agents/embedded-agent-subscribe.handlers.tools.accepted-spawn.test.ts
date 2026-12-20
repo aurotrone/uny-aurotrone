@@ -10,8 +10,8 @@ describe("handleToolExecutionEnd sessions_spawn terminal success tracking", () =
     { name: "hidden", presentation: {}, expected: {} },
     {
       name: "visible",
-      presentation: { sessionUrl: " https://o.example/chat/main/work ", label: " Review " },
-      expected: { sessionUrl: "https://o.example/chat/main/work", label: "Review" },
+      presentation: { sessionUrl: " https://aurotrone.example/chat/main/work ", label: " Review " },
+      expected: { sessionUrl: "https://aurotrone.example/chat/main/work", label: "Review" },
     },
     {
       name: "invalid URL",

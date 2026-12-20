@@ -14,7 +14,7 @@ const server = createServer();
 
 beforeAll(async () => {
   await ensureCuratedViewerRuntimeForTests();
-  fixture = await createDiffStoreHarness("o-diffs-http-");
+  fixture = await createDiffStoreHarness("aurotrone-diffs-http-");
   const handler = registerDiffsHttpRouteForTest({
     stateDir: path.join(path.dirname(fixture.rootDir), "state"),
   });

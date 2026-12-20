@@ -6,7 +6,7 @@ import { posixAgentWorkspaceScript } from "./agent-workspace.ts";
 import {
   die,
   currentRunningSnapshotInfo,
-  extractLastOVersionFromLog,
+  extractLastAurotroneVersionFromLog,
   makeTempDir,
   modelProviderConfigBatchJson,
   posixCodexPlatformPackageRepairFunction,
@@ -66,9 +66,9 @@ interface MacosOptions extends SmokeCliOptions {
 
 const guestPath =
   "/opt/homebrew/bin:/opt/homebrew/opt/node/bin:/usr/local/bin:/usr/local/sbin:/opt/homebrew/sbin:/usr/bin:/bin:/usr/sbin:/sbin";
-const guestO = "aurotrone";
-const guestOEntry = '"$(npm root -g)/o/o.mjs"';
-const guestOEntryRunner = `node ${guestOEntry}`;
+const guestAurotrone = "aurotrone";
+const guestAurotroneEntry = '"$(npm root -g)/aurotrone/aurotrone.mjs"';
+const guestAurotroneEntryRunner = `node ${guestAurotroneEntry}`;
 const guestNode = "node";
 const guestNpm = "npm";
 
@@ -78,7 +78,7 @@ const defaultOptions = (): MacosOptions => ({
   discordGuildId: undefined,
   discordTokenEnv: undefined,
   hostPort: 18425,
-  installUrl: "https://o.ai/install.sh",
+  installUrl: "https://aurotrone.ai/install.sh",
   skipLatestRefCheck: false,
   snapshotHint: "macOS 26.5 latest",
   vmName: "macOS Tahoe",
@@ -97,7 +97,7 @@ Options:
   --model <provider/model>    Override the model used for the agent-turn smoke.
   --api-key-env <var>        Host env var name for provider API key.
   --openai-api-key-env <var> Alias for --api-key-env (backward compatible)
-  --install-url <url>        Installer URL for latest release. Default: https://o.ai/install.sh
+  --install-url <url>        Installer URL for latest release. Default: https://aurotrone.ai/install.sh
   --host-port <port>         Host HTTP port for current-main tgz. Default: 18425
   --host-ip <ip>             Override Parallels host IP.
   --latest-version <ver>     Override npm latest version lookup.
@@ -184,7 +184,7 @@ class MacosSmoke extends SmokeRunController<MacosOptions> {
 
   async run(): Promise<void> {
     this.options.vmName = resolveMacosVmName(this.options.vmName, this.options.vmNameExplicit);
-    this.runDir = await makeTempDir("o-parallels-macos.");
+    this.runDir = await makeTempDir("aurotrone-parallels-macos.");
     this.phases = new PhaseRunner(this.runDir);
     this.guest = new MacosGuest(
       {
@@ -198,7 +198,7 @@ class MacosSmoke extends SmokeRunController<MacosOptions> {
       this.phases,
     );
     this.discord = this.createDiscordSmoke();
-    this.tgzDir = await makeTempDir("o-parallels-macos-tgz.");
+    this.tgzDir = await makeTempDir("aurotrone-parallels-macos-tgz.");
     try {
       validateSnapshotRestoreMode(this.options.mode, "macOS smoke");
       this.snapshot = shouldSkipSnapshotRestore()
@@ -296,8 +296,8 @@ class MacosSmoke extends SmokeRunController<MacosOptions> {
       },
       guest: this.guest,
       guestNode,
-      guestO,
-      guestOEntry,
+      guestAurotrone,
+      guestAurotroneEntry,
       runDir: this.runDir,
       vmName: this.options.vmName,
     });
@@ -323,9 +323,9 @@ class MacosSmoke extends SmokeRunController<MacosOptions> {
     await this.phases.phase("fresh.install-companions", 600, () =>
       installSmokeRuntimeCompanions({
         provider: this.options.provider,
-        readCli: (args) => this.guest.exec([guestO, ...args]),
+        readCli: (args) => this.guest.exec([guestAurotrone, ...args]),
         installCli: (args) => {
-          this.guest.exec([guestO, ...args]);
+          this.guest.exec([guestAurotrone, ...args]);
         },
       }),
     );
@@ -362,7 +362,7 @@ class MacosSmoke extends SmokeRunController<MacosOptions> {
     }
     if (lane === "fresh" || this.options.targetPackageSpec) {
       await this.phases.phase(`${lane}.install-main`, 420, () =>
-        this.installMain(`o-main-${lane}.tgz`),
+        this.installMain(`aurotrone-main-${lane}.tgz`),
       );
       this.status[`${lane}Version`] = await this.extractLastVersion(`${lane}.install-main`);
       await this.phases.phase(`${lane}.verify-main-version`, 60, () => this.verifyTargetVersion());
@@ -403,11 +403,11 @@ class MacosSmoke extends SmokeRunController<MacosOptions> {
     }
   }
 
-  private guestOEntryExec(args: string[]): string {
+  private guestAurotroneEntryExec(args: string[]): string {
     const argv = args.map((arg) => shellQuote(arg)).join(" ");
     return this.guest.sh(
       `set -e
-entry="$(npm root -g)/o/o.mjs"
+entry="$(npm root -g)/aurotrone/aurotrone.mjs"
 exec node "$entry" ${argv}`,
     );
   }
@@ -530,9 +530,9 @@ exec node "$entry" ${argv}`,
   }
 
   private resetState(): void {
-    this.guest.sh(String.raw`/usr/bin/pkill -f 'o.*gateway run' >/dev/null 2>&1 || true
-/usr/bin/pkill -f 'o-gateway' >/dev/null 2>&1 || true
-/usr/bin/pkill -f 'o.mjs gateway' >/dev/null 2>&1 || true
+    this.guest.sh(String.raw`/usr/bin/pkill -f 'aurotrone.*gateway run' >/dev/null 2>&1 || true
+/usr/bin/pkill -f 'aurotrone-gateway' >/dev/null 2>&1 || true
+/usr/bin/pkill -f 'aurotrone.mjs gateway' >/dev/null 2>&1 || true
 printf 'preflight.user=%s\n' "$(whoami)"
 printf 'preflight.home=%s\n' "$HOME"
 printf 'preflight.path=%s\n' "$PATH"
@@ -542,7 +542,7 @@ ${guestNpm} uninstall -g aurotrone >/dev/null 2>&1 || true
 rm -rf "$HOME/.aurotrone"
 # Restored snapshots can contain corrupt optional-dependency tarballs that npm silently skips.
 rm -rf "$HOME/.npm/_cacache"
-rm -f /tmp/o-parallels-macos-gateway.log`);
+rm -f /tmp/aurotrone-parallels-macos-gateway.log`);
   }
 
   private installLatestRelease(): void {
@@ -550,9 +550,9 @@ rm -f /tmp/o-parallels-macos-gateway.log`);
       `export AUROTRONE_NO_ONBOARD=1
 curl -fsSL --connect-timeout 10 --max-time 120 --retry 2 --retry-delay 2 ${shellQuote(
         this.options.installUrl,
-      )} -o /tmp/o-install.sh
-bash /tmp/o-install.sh --version ${shellQuote(this.installVersion)}
-${guestO} --version`,
+      )} -o /tmp/aurotrone-install.sh
+bash /tmp/aurotrone-install.sh --version ${shellQuote(this.installVersion)}
+${guestAurotrone} --version`,
     );
   }
 
@@ -571,7 +571,7 @@ for attempt in 1 2; do
   echo "npm install attempt $attempt failed; retrying in 5s" >&2
   sleep 5
 done
-${guestO} --version`);
+${guestAurotrone} --version`);
       return;
     }
     if (!this.artifact || !this.server) {
@@ -583,7 +583,7 @@ curl -fsSL --connect-timeout 10 --max-time 120 --retry 2 --retry-delay 2 ${shell
       tgzUrl,
     )} -o /tmp/${tempName}
 ${guestNpm} install -g /tmp/${tempName}
-${guestO} --version`);
+${guestAurotrone} --version`);
   }
 
   private async verifyTargetVersion(): Promise<void> {
@@ -600,7 +600,7 @@ ${guestO} --version`);
   }
 
   private verifyVersionContains(needle: string): void {
-    const version = this.guest.exec([guestO, "--version"]);
+    const version = this.guest.exec([guestAurotrone, "--version"]);
     if (!version.includes(needle)) {
       throw new Error(`version mismatch: expected substring ${needle}`);
     }
@@ -619,12 +619,12 @@ check_path() {
     exit 1
   fi
 }
-check_path "$root/o"
-check_path "$root/o/extensions"
-if [ -d "$root/o/extensions" ]; then
+check_path "$root/aurotrone"
+check_path "$root/aurotrone/extensions"
+if [ -d "$root/aurotrone/extensions" ]; then
   while IFS= read -r -d '' extension_dir; do
     check_path "$extension_dir"
-  done < <(/usr/bin/find "$root/o/extensions" -mindepth 1 -maxdepth 1 -type d -print0)
+  done < <(/usr/bin/find "$root/aurotrone/extensions" -mindepth 1 -maxdepth 1 -type d -print0)
 fi`);
   }
 
@@ -645,7 +645,7 @@ fi`);
     const spec = packageManager.replace(/\+.*$/u, "");
     const version = spec.slice("pnpm@".length);
     this.guest.sh(String.raw`set -eu
-bootstrap_root=/tmp/o-smoke-pnpm-bootstrap
+bootstrap_root=/tmp/aurotrone-smoke-pnpm-bootstrap
 bootstrap_bin="$bootstrap_root/node_modules/.bin"
 if [ -x "$bootstrap_bin/pnpm" ] && [ "$("$bootstrap_bin/pnpm" --version)" = ${shellQuote(version)} ]; then
   echo "bootstrap-pnpm: reuse"
@@ -669,8 +669,8 @@ test "$("$bootstrap_bin/pnpm" --version)" = ${shellQuote(version)}`);
     await this.guest.shBackground(
       "macos-update-dev",
       `set -eu
-rm -rf ${shellQuote(`${home}/o`)}
-export PATH=${shellQuote(`/tmp/o-smoke-pnpm-bootstrap/node_modules/.bin:${guestPath}`)}
+rm -rf ${shellQuote(`${home}/aurotrone`)}
+export PATH=${shellQuote(`/tmp/aurotrone-smoke-pnpm-bootstrap/node_modules/.bin:${guestPath}`)}
 ${guestNode} - <<'JS'
 const fs = require("node:fs");
 const path = require("node:path");
@@ -680,18 +680,18 @@ config.update = { ...(config.update || {}), channel: "dev" };
 fs.mkdirSync(path.dirname(configPath), { recursive: true });
 fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + "\\n");
 JS
-/usr/bin/env NODE_OPTIONS=--max-old-space-size=8192 AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS=1${devTargetEnv} ${guestOEntryRunner} update --channel dev --yes --json --no-restart --timeout ${this.updateDevTimeoutSeconds}
-${guestOEntryRunner} --version
-${guestOEntryRunner} update status --json`,
+/usr/bin/env NODE_OPTIONS=--max-old-space-size=8192 AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS=1${devTargetEnv} ${guestAurotroneEntryRunner} update --channel dev --yes --json --no-restart --timeout ${this.updateDevTimeoutSeconds}
+${guestAurotroneEntryRunner} --version
+${guestAurotroneEntryRunner} update status --json`,
       {},
       this.updateDevTimeoutSeconds * 1000,
     );
   }
 
   private verifyDevChannelUpdate(): void {
-    const status = this.guestOEntryExec(["update", "status", "--json"]);
+    const status = this.guestAurotroneEntryExec(["update", "status", "--json"]);
     assertDevChannelUpdate(status, this.devTargetCommit, () =>
-      this.guest.sh(`git -C ${shellQuote(`${this.guestHome()}/o`)} rev-parse HEAD`),
+      this.guest.sh(`git -C ${shellQuote(`${this.guestHome()}/aurotrone`)} rev-parse HEAD`),
     );
   }
 
@@ -703,14 +703,14 @@ ${guestOEntryRunner} update status --json`,
     this.guest.sh(
       `set -euo pipefail
 trap '' HUP
-/usr/bin/pkill -f 'o.*gateway run' >/dev/null 2>&1 || true
-/usr/bin/pkill -f 'o-gateway' >/dev/null 2>&1 || true
-/usr/bin/pkill -f 'o.mjs gateway' >/dev/null 2>&1 || true
+/usr/bin/pkill -f 'aurotrone.*gateway run' >/dev/null 2>&1 || true
+/usr/bin/pkill -f 'aurotrone-gateway' >/dev/null 2>&1 || true
+/usr/bin/pkill -f 'aurotrone.mjs gateway' >/dev/null 2>&1 || true
 /usr/bin/env HOME=${shellQuote(home)} USER=${shellQuote(this.guestUser)} LOGNAME=${shellQuote(this.guestUser)} PATH=${shellQuote(guestPath)} ${shellQuote(
         `${this.auth.apiKeyEnv}=${this.auth.apiKeyValue}`,
       )} AUROTRONE_HOME=${shellQuote(home)} AUROTRONE_STATE_DIR=${shellQuote(`${home}/.aurotrone`)} AUROTRONE_CONFIG_PATH=${shellQuote(
         `${home}/.aurotrone/aurotrone.json`,
-      )} ${guestOEntryRunner} gateway run --bind loopback --port 18789 --force </dev/null >/tmp/o-parallels-macos-gateway.log 2>&1 &
+      )} ${guestAurotroneEntryRunner} gateway run --bind loopback --port 18789 --force </dev/null >/tmp/aurotrone-parallels-macos-gateway.log 2>&1 &
 sleep 1`,
     );
   }
@@ -720,17 +720,17 @@ sleep 1`,
   }
 
   private showGatewayStatusCompat(): void {
-    const help = this.guest.exec([guestO, "gateway", "status", "--help"], { check: false });
+    const help = this.guest.exec([guestAurotrone, "gateway", "status", "--help"], { check: false });
     const args = help.includes("--require-rpc")
       ? ["gateway", "status", "--deep", "--require-rpc"]
       : ["gateway", "status", "--deep"];
-    if (!this.guestO(args)) {
+    if (!this.guestAurotrone(args)) {
       throw new Error("gateway status failed");
     }
   }
 
-  private guestO(args: string[]): boolean {
-    const result = this.guest.run([guestO, ...args], { check: false });
+  private guestAurotrone(args: string[]): boolean {
+    const result = this.guest.run([guestAurotrone, ...args], { check: false });
     return result.status === 0;
   }
 
@@ -738,11 +738,11 @@ sleep 1`,
     this.guest.sh(String.raw`set -eu
 deadline=$((SECONDS + 120))
 while [ $SECONDS -lt $deadline ]; do
-  if curl -fsSL --connect-timeout 2 --max-time 5 http://127.0.0.1:18789/ >/tmp/o-dashboard-smoke.html 2>/dev/null; then
-    if grep -F '<title>Aurotrone Control</title>' /tmp/o-dashboard-smoke.html >/dev/null &&
-      grep -F '<o-app></o-app>' /tmp/o-dashboard-smoke.html >/dev/null; then
+  if curl -fsSL --connect-timeout 2 --max-time 5 http://127.0.0.1:18789/ >/tmp/aurotrone-dashboard-smoke.html 2>/dev/null; then
+    if grep -F '<title>Aurotrone Control</title>' /tmp/aurotrone-dashboard-smoke.html >/dev/null &&
+      grep -F '<aurotrone-app></aurotrone-app>' /tmp/aurotrone-dashboard-smoke.html >/dev/null; then
       asset_paths="$(
-        sed -nE 's/.*<(script|link)[^>]*(src|href)=["'"'"']([^"'"'"']+)["'"'"'].*/\3/p' /tmp/o-dashboard-smoke.html |
+        sed -nE 's/.*<(script|link)[^>]*(src|href)=["'"'"']([^"'"'"']+)["'"'"'].*/\3/p' /tmp/aurotrone-dashboard-smoke.html |
           grep -E '(^|/)assets/' |
           grep -Ev '^(https?:)?//' |
           sort -u
@@ -784,9 +784,9 @@ exit 1`);
 
   private verifyTurn(): void {
     this.guest.sh(
-      `set -euo pipefail\n${posixStopGatewayScript(this.guestTransport === "sudo" ? undefined : guestOEntryRunner)}`,
+      `set -euo pipefail\n${posixStopGatewayScript(this.guestTransport === "sudo" ? undefined : guestAurotroneEntryRunner)}`,
     );
-    this.guestOEntryExec(["models", "set", this.auth.modelId]);
+    this.guestAurotroneEntryExec(["models", "set", this.auth.modelId]);
     const modelProviderConfigBatch = modelProviderConfigBatchJson(
       this.auth.modelId,
       "macos",
@@ -797,23 +797,23 @@ exit 1`);
 cat >"$provider_config_batch" <<'JSON'
 ${modelProviderConfigBatch}
 JSON
-${guestOEntryRunner} config set --batch-file "$provider_config_batch" --strict-json
+${guestAurotroneEntryRunner} config set --batch-file "$provider_config_batch" --strict-json
 rm -f "$provider_config_batch"`);
     }
-    this.guestOEntryExec([
+    this.guestAurotroneEntryExec([
       "config",
       "set",
       "agents.defaults.skipBootstrap",
       "true",
       "--strict-json",
     ]);
-    this.guestOEntryExec(["config", "set", "tools.profile", "minimal"]);
+    this.guestAurotroneEntryExec(["config", "set", "tools.profile", "minimal"]);
     this.restrictAgentTurnPlugins();
     this.guest.sh(
       `${posixAgentWorkspaceScript("Parallels macOS smoke test assistant.")}
 ${posixCodexPlatformPackageRepairFunction()}
 ${posixAgentTurnScript({
-  command: `/usr/bin/env ${shellQuote(`${this.auth.apiKeyEnv}=${this.auth.apiKeyValue}`)} ${guestOEntryRunner} agent --local --agent main --session-id "$session_id" --message ${shellQuote(
+  command: `/usr/bin/env ${shellQuote(`${this.auth.apiKeyEnv}=${this.auth.apiKeyValue}`)} ${guestAurotroneEntryRunner} agent --local --agent main --session-id "$session_id" --message ${shellQuote(
     "Reply with exact ASCII text OK only.",
   )} --thinking off --timeout ${this.modelTimeoutSeconds} --json`,
   sessionIdExpression: '"parallels-macos-smoke"',
@@ -826,7 +826,7 @@ ${posixAgentTurnScript({
   private ensureDiscordGatewayReady(): void {
     this.startManualGatewayIfNeeded();
     this.verifyGateway();
-    const status = this.guestOEntryExec(["channels", "status", "--probe", "--json"]);
+    const status = this.guestAurotroneEntryExec(["channels", "status", "--probe", "--json"]);
     if (!status.includes('"discord"')) {
       throw new Error("Discord channel unavailable after gateway restart");
     }
@@ -853,7 +853,7 @@ ${posixAgentTurnScript({
   }
 
   private async extractLastVersion(phaseName: string): Promise<string> {
-    return await extractLastOVersionFromLog(path.join(this.runDir, `${phaseName}.log`));
+    return await extractLastAurotroneVersionFromLog(path.join(this.runDir, `${phaseName}.log`));
   }
 
   private upgradeSummaryLabel(): string {

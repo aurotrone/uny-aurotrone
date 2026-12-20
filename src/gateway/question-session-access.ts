@@ -9,7 +9,7 @@ import { withSessionEntriesFromStoresInWorker } from "../config/sessions/session
 import type { PreparedSessionEntryWorkerRead } from "../config/sessions/session-entry-read-runtime.types.js";
 import { resolveSessionStorePathForScope } from "../config/sessions/session-store-path.js";
 import { retainSessionHistoryWorkerDatabase } from "../config/sessions/session-transcript-worker-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { assertExistingDatabaseIdentity } from "../infra/sqlite-worker-identity.js";
 import { isIncognitoSessionKey, parseAgentSessionKey } from "../routing/session-key.js";
 import { getRpcSourceForGateway } from "../sessions/session-controller.rpc-sources.js";
@@ -73,7 +73,7 @@ export type PreparedQuestionSession = {
 };
 
 function prepareQuestionSharing(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   client: GatewayClient | null,
   isMember: (target: SessionSharingTarget, identityId: string) => boolean,
   memberAccess?: NonNullable<Parameters<typeof prepareSessionSharing>[1]>["memberAccess"],
@@ -718,7 +718,7 @@ export function questionBroadcastOptions(params: {
   observation: QuestionObservation | null;
   prepared?: PreparedQuestionSession;
   expectedRecord?: QuestionRecord;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   isPublishing: () => boolean;
 }) {
   const { observation, prepared, expectedRecord, cfg, isPublishing } = params;

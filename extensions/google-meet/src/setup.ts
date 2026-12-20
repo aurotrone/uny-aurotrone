@@ -5,9 +5,9 @@ import {
   createMeetingSetupStatus,
   MeetingPlatformAdapter,
   type MeetingSetupCheck,
-} from "o/plugin-sdk/meeting-runtime";
-import { isBlockedHostnameOrIp } from "o/plugin-sdk/ssrf-runtime";
-import { asRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/meeting-runtime";
+import { isBlockedHostnameOrIp } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { asRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { GoogleMeetConfig, GoogleMeetMode, GoogleMeetTransport } from "./config.js";
 
 function resolveUserPath(input: string): string {

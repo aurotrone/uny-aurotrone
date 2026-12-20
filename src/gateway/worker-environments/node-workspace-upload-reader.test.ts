@@ -62,7 +62,7 @@ function fixture(
         ? { "transfer-encoding": "chunked" }
         : { "content-length": String(contentLength) }),
       ...(resultVersion
-        ? { "content-type": "application/vnd.o.worker-workspace-reconcile-v2" }
+        ? { "content-type": "application/vnd.aurotrone.worker-workspace-reconcile-v2" }
         : {}),
     };
     return readNodeWorkspaceUpload({

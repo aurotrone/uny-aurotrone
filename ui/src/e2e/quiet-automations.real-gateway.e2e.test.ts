@@ -13,9 +13,9 @@ import type {
 import { AGENT_RUN_TERMINAL_RETRY_GRACE_MS } from "../../../src/agents/agent-run-terminal-outcome.ts";
 import { escapeMarkdownText } from "../../../src/shared/text/escape-markdown.ts";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import type { SessionsListResult } from "../api/types.ts";
 import { pairControlUiPage } from "../test-helpers/control-ui-browser-pairing.ts";
@@ -45,7 +45,7 @@ const live = !baselineRoot && process.env.AUROTRONE_QUIET_PROOF_LIVE === "1";
 const captureUiProof =
   Boolean(baselineRoot) || live || process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
 const uiRoot = path.resolve(baselineRoot ?? ".", "dist/control-ui");
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 let client: Awaited<ReturnType<typeof connectChatGateway>>;
 let provider: Awaited<ReturnType<typeof startQuietProvider>>;
 let artifacts: string;
@@ -92,7 +92,7 @@ const suite = createControlUiE2eSuite({
         save,
       );
     try {
-      instance = await createOTestInstance({
+      instance = await createAurotroneTestInstance({
         name: "quiet-automations",
         entrypoint: ["dist/index.js"],
         ...(baselineRoot ? { cwd: baselineRoot } : {}),
@@ -258,7 +258,7 @@ suite.define(() => {
         await pairControlUiPage(page, cli);
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, fixture.key));
         await waitForControlUiGatewayReady(page);
-        const pane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+        const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
         const composer = pane.getByRole("textbox", { name: "Chat composer", exact: true });
         await composer.fill(
           "Watch release readiness in this conversation and report only meaningful changes.",

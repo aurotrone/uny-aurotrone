@@ -213,7 +213,7 @@ provenance helpers remain callable with their existing signatures:
 
 Use ordinary workspace file operations for new reads and writes. Use
 `listHistoricalMemoryArtifactWrites` from
-`o/plugin-sdk/memory-core-host-runtime-core` when historical write evidence
+`aurotrone/plugin-sdk/memory-core-host-runtime-core` when historical write evidence
 is needed. No removal date has been set for the deprecated helpers.
 
 ## Related

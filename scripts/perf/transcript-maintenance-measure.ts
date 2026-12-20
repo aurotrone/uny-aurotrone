@@ -116,8 +116,8 @@ if (values.workload === "code-mode-store") {
   setRuntimeConfigSnapshot({
     logging: { level: "silent", consoleLevel: "silent", file: path.join(root, "run.log") },
   });
-  const agent = await import("../../src/state/o-agent-db.js");
-  const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+  const agent = await import("../../src/state/aurotrone-agent-db.js");
+  const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
   const { replaceSessionEntryInDatabase } =
     await import("../../src/config/sessions/session-accessor.sqlite-entry-mutation.js");
   const { replaceSqliteTranscriptEventsInTransaction } =
@@ -133,7 +133,7 @@ if (values.workload === "code-mode-store") {
   try {
     await runWithSqliteWorkerStateContext({ environment: env }, async () => {
       const options = { agentId: "main", env, path: path.join(root, "agent.sqlite") };
-      const database = agent.openOAgentDatabase(options);
+      const database = agent.openAurotroneAgentDatabase(options);
       const targets = Array.from({ length: sessions }, (_, i) => ({
         agentId: "main",
         storePath: database.path,
@@ -141,7 +141,7 @@ if (values.workload === "code-mode-store") {
         sessionId: `synthetic-${i}`,
         sessionKey: `agent:main:synthetic-${i}`,
       }));
-      agent.runOAgentWriteTransaction(() => {
+      agent.runAurotroneAgentWriteTransaction(() => {
         for (const [index, target] of targets.entries()) {
           replaceSessionEntryInDatabase(database, target.sessionKey, {
             sessionId: target.sessionId,
@@ -241,7 +241,7 @@ if (values.workload === "code-mode-store") {
           statements.push({ sql: value.sql, durationMs: value.durationMs });
         }
       };
-      const events = channel("o.database.statement");
+      const events = channel("aurotrone.database.statement");
       events.subscribe(observe);
       const stop = startSqliteStatementTiming();
       let timing;
@@ -342,8 +342,8 @@ if (values.workload === "code-mode-store") {
       );
     });
   } finally {
-    await agent.closeOAgentDatabasesAsync(root);
-    await closeOStateDatabaseAsync();
+    await agent.closeAurotroneAgentDatabasesAsync(root);
+    await closeAurotroneStateDatabaseAsync();
     await rm(root, { recursive: true, force: true });
   }
 }

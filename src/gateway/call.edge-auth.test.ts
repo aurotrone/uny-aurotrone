@@ -1,10 +1,10 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { GatewayClientRequestError } from "../../packages/gateway-client/src/request-error.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { GatewayClientOptions } from "./client.js";
 
 const state = vi.hoisted(() => ({
-  config: {} as OConfig,
+  config: {} as AurotroneConfig,
   clientOptions: null as GatewayClientOptions | null,
   starts: 0,
   hasIdentity: true,

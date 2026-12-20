@@ -1,4 +1,4 @@
-import type { ProviderPlugin } from "o/plugin-sdk/provider-model-shared";
+import type { ProviderPlugin } from "aurotrone/plugin-sdk/provider-model-shared";
 import { GOOGLE_GEMINI_CLI_PROVIDER_ID } from "./gemini-cli-auth-home.js";
 import { formatGoogleOauthApiKey } from "./oauth-token-shared.js";
 import { createGoogleGeminiCliProvider } from "./provider-contract-api.js";

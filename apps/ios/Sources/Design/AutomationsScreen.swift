@@ -1,14 +1,14 @@
-import OChatUI
+import AurotroneChatUI
 import SwiftUI
 import TipKit
 
 /// The same detail sheet serves both the sidebar and Chat Info.
 struct AutomationsScreen: View {
     @Environment(NodeAppModel.self) private var app
-    var header: OSidebarHeaderAction?
+    var header: AurotroneSidebarHeaderAction?
     var gatewayID: String?
     var initialJobID: String?
-    var scope: OChatSessionTarget?
+    var scope: AurotroneChatSessionTarget?
     @State private var client: AutomationGateway?
     @State private var resolved = false
     @State private var retry = 0
@@ -26,7 +26,7 @@ struct AutomationsScreen: View {
                 }
             } else if self.resolved {
                 if GatewayStatusBuilder.buildChat(appModel: self.app) == .connected {
-                    OUnavailableView(
+                    AurotroneUnavailableView(
                         systemImage: RootTabs.SidebarDestination.cron.systemImage,
                         title: String(localized: "Couldn’t load automations"),
                         primary: .init(
@@ -47,7 +47,7 @@ struct AutomationsScreen: View {
         .navigationTitle("Automations")
         .toolbar {
             if let header {
-                OSidebarToolbarItem(action: header, placement: .topBarLeading)
+                AurotroneSidebarToolbarItem(action: header, placement: .topBarLeading)
             }
         }
         .task(id: self.retry) {
@@ -64,11 +64,11 @@ struct AutomationsScreen: View {
 /// Shown once above a list that already has automations; creating one also retires it.
 struct AutomationSchedulingTip: Tip {
     var title: Text {
-        Text("Put a task on a schedule").font(OType.headline)
+        Text("Put a task on a schedule").font(AurotroneType.headline)
     }
 
     var message: Text? {
-        Text("Choose what your agent should do and when.").font(OType.body)
+        Text("Choose what your agent should do and when.").font(AurotroneType.body)
     }
 
     var image: Image? {
@@ -124,13 +124,13 @@ private struct AutomationList: View {
     @AppStorage("automations.didIntroduceScheduling") private var introduced = false
 
     var body: some View {
-        OPageList {
+        AurotronePageList {
             if !self.introduced, self.gateway.canManage, !self.jobs.isEmpty {
                 Section {
                     // The system tip view owns the layout and the close button; closing it is remembered.
                     TipView(AutomationSchedulingTip())
                         .tipViewStyle(AutomationTipStyle())
-                        .tipBackground(OBrand.pageRow)
+                        .tipBackground(AurotroneBrand.pageRow)
                         .listRowInsets(EdgeInsets())
                         .listRowBackground(Color.clear)
                         .accessibilityIdentifier("automation-scheduling-tip")
@@ -144,8 +144,8 @@ private struct AutomationList: View {
             if let errorText, !self.jobs.isEmpty {
                 // Rows already on screen stay; the failure sits above them with its retry.
                 Section {
-                    Text(verbatim: errorText).font(OType.body)
-                    Button { Task { await self.load() } } label: { Text("Try Again").font(OType.body) }
+                    Text(verbatim: errorText).font(AurotroneType.body)
+                    Button { Task { await self.load() } } label: { Text("Try Again").font(AurotroneType.body) }
                 }
             } else if self.errorText != nil {
                 // Nothing to list: the page's overlay says what failed.
@@ -162,15 +162,15 @@ private struct AutomationList: View {
                     .accessibilityIdentifier("automation-" + job.id)
             }
             if let offset = self.nextOffset {
-                Button { Task { await self.load(offset) } } label: { Text("Show more").font(OType.body) }
+                Button { Task { await self.load(offset) } } label: { Text("Show more").font(AurotroneType.body) }
                     .disabled(self.busy)
             }
         }
-        .contentMargins(.horizontal, OProMetric.pagePadding, for: .scrollContent)
+        .contentMargins(.horizontal, AurotroneProMetric.pagePadding, for: .scrollContent)
         // Like the system's lists, a page with nothing to list says why in its middle.
         .overlay {
             if let errorText, self.jobs.isEmpty {
-                OUnavailableView(
+                AurotroneUnavailableView(
                     systemImage: RootTabs.SidebarDestination.cron.systemImage,
                     title: String(localized: "Couldn’t load automations"),
                     message: errorText,
@@ -180,7 +180,7 @@ private struct AutomationList: View {
                         perform: { Task { await self.load() } }))
             } else if self.errorText == nil, self.revision != nil, self.jobs.isEmpty, !self.gateway.canManage {
                 // Only someone who can't manage automations lands here; the others get the examples.
-                OUnavailableView(
+                AurotroneUnavailableView(
                     systemImage: RootTabs.SidebarDestination.cron.systemImage,
                     title: String(localized: "No automations yet"))
             }
@@ -189,10 +189,10 @@ private struct AutomationList: View {
         .safeAreaBar(edge: .bottom) {
             if self.jobs.isEmpty, self.revision != nil, self.errorText == nil, self.gateway.canManage {
                 Button { self.showingEditor = true } label: {
-                    OFloatingActionLabel("New automation", systemImage: "plus")
+                    AurotroneFloatingActionLabel("New automation", systemImage: "plus")
                         .padding(.horizontal, 8)
                 }
-                .AurotroneFloatingAction()
+                .openAuroFloatingAction()
                 .accessibilityIdentifier("automation-new")
                 .padding(.bottom, 6)
             }

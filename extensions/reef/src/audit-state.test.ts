@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { OpenAsyncKeyedStoreOptions } from "o/plugin-sdk/plugin-state-runtime";
-import { createPluginStateKeyedStoreV2ForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { observeHostDataSql } from "o/plugin-sdk/sqlite-runtime-testing";
+import type { OpenAsyncKeyedStoreOptions } from "aurotrone/plugin-sdk/plugin-state-runtime";
+import { createPluginStateKeyedStoreV2ForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { observeHostDataSql } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   createAuditEntry,
@@ -251,7 +251,7 @@ describe("Reef SQLite audit state", () => {
   it("reads empty audit history without creating a state database", async () => {
     const store = open();
     await expect(store.entries()).resolves.toEqual([]);
-    expect(fs.existsSync(path.join(stateDir, "state", "o.sqlite"))).toBe(false);
+    expect(fs.existsSync(path.join(stateDir, "state", "aurotrone.sqlite"))).toBe(false);
   });
 
   it("observes foreign appends on a new read of the retained suffix", async () => {

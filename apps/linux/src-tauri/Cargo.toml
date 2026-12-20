@@ -1,5 +1,5 @@
 [package]
-name = "o-desktop-linux"
+name = "aurotrone-desktop-linux"
 version = "0.1.0"
 description = "Aurotrone desktop companion for Linux"
 edition = "2021"
@@ -10,7 +10,7 @@ rust-version = "1.97.1"
 strip = "symbols"
 
 [[bin]]
-name = "o-desktop"
+name = "aurotrone-desktop"
 path = "src/main.rs"
 
 [[test]]
@@ -27,7 +27,7 @@ futures-util = "0.3.34"
 getrandom = "0.4.3"
 keyring = { version = "4.2.0", default-features = false, features = ["v1"] }
 mdns-sd = { version = "0.21.6", default-features = false }
-o-gateway-client = { path = "../../../crates/o-gateway-client" }
+aurotrone-gateway-client = { path = "../../../crates/aurotrone-gateway-client" }
 rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"

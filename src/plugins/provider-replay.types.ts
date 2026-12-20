@@ -1,6 +1,6 @@
 import type { AgentMessage } from "../../packages/agent-core/src/types.js";
 import type { AnyAgentTool } from "../agents/tools/common.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ProviderRuntimeModel } from "./provider-runtime-model.types.js";
 
 export type ProviderReasoningOutputMode = "native" | "tagged";
@@ -33,7 +33,7 @@ export type ProviderReplayPolicy = {
 };
 
 export type ProviderReplayPolicyContext = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;

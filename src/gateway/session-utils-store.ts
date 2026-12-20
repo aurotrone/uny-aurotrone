@@ -47,7 +47,7 @@ import type {
   QualifiedSessionEntryAccessTarget,
   SessionEntryReadScope,
 } from "../config/sessions/session-accessor.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveExecModeFromPolicy,
   resolveExecPolicyForMode,
@@ -82,7 +82,7 @@ import type { GatewayAgentRow, SessionListModelCatalog } from "./session-utils.t
 import { projectWorkerPlacementAgentRuntime } from "./worker-environments/placement-session-runtime.js";
 
 export function resolveDeletedAgentIdFromSessionKey(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   sessionKey: string,
   acpMeta?: SessionEntry["acp"] | null,
 ): string | null {
@@ -103,7 +103,7 @@ export function resolveDeletedAgentIdFromSessionKey(
 }
 
 export function prepareDeletedAgentSessionCheck(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sessionKey: string;
   entry?: SessionEntry | null;
   acpMetadataSessionKey?: string | null;
@@ -143,7 +143,7 @@ export function loadIncognitoGatewaySessionEntryReadOnly(
   opts?: Pick<SessionEntryReadScope, "agentId" | "clone" | "projection" | "env"> & {
     targetDiscoveryCache?: GatewaySessionStoreDiscoveryCache;
   },
-  cfg: OConfig = getRuntimeConfig(),
+  cfg: AurotroneConfig = getRuntimeConfig(),
 ) {
   const key = normalizeOptionalString(sessionKey) ?? "";
   if (!isIncognitoSessionKey(key)) {
@@ -189,7 +189,7 @@ export type GatewaySessionEntryRead = ReturnType<typeof loadIncognitoGatewaySess
 export async function loadGatewaySessionEntryReadOnlyAsync(
   sessionKey: string,
   opts?: Parameters<typeof loadIncognitoGatewaySessionEntryReadOnly>[1],
-  cfg: OConfig = getRuntimeConfig(),
+  cfg: AurotroneConfig = getRuntimeConfig(),
 ) {
   const { loadGatewaySessionEntryReadOnlyInWorker } =
     await import("./session-utils-store-worker.js");
@@ -211,7 +211,7 @@ export async function withGatewaySessionEntry<T>(
     >,
     assertSourceCurrent: () => void,
   ) => T,
-  cfg: OConfig = getRuntimeConfig(),
+  cfg: AurotroneConfig = getRuntimeConfig(),
   assertConfigCurrent?: () => void,
 ): Promise<T> {
   const assertRoutingCurrent = captureSessionMutationRouting(cfg, undefined, [
@@ -243,7 +243,7 @@ export async function withGatewaySessionEntry<T>(
 }
 
 export async function withQualifiedGatewaySessionEntry<T>(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   target: QualifiedSessionEntryAccessTarget;
   logicalStorePath: string;
   includeMembership: boolean;
@@ -288,7 +288,7 @@ export function resolveCanonicalSessionEntryFromStoreKeys(
 }
 
 export function resolveCanonicalGatewaySessionStoreKey(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   key: string;
   store: Record<string, SessionEntry>;
   agentId?: string;
@@ -329,7 +329,7 @@ export function isGroupOrChannelDisplaySession(
 }
 
 function resolveGatewayAgentModel(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   resolvedModel: ReturnType<typeof resolveDefaultModelForAgent>,
 ): NonNullable<GatewayAgentRow["model"]> {
@@ -364,7 +364,7 @@ function resolvedPermissionLabel(
 }
 
 function resolveAgentDefaultPermissionLabel(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   model: NonNullable<ReturnType<typeof resolveDefaultModelForAgent>>;
   execApprovals: ExecApprovalsFile;
@@ -412,7 +412,7 @@ function resolveAgentDefaultPermissionLabel(params: {
       provider: model.provider,
       modelId: model.model,
     });
-    if (!runtime.builtIn || runtime.selectedReason === "cli_runtime_passthrough_o") {
+    if (!runtime.builtIn || runtime.selectedReason === "cli_runtime_passthrough_aurotrone") {
       return undefined;
     }
   } catch {
@@ -438,7 +438,7 @@ function resolveAgentDefaultPermissionLabel(params: {
 }
 
 export async function listAgentsForGateway(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   options?: {
     modelCatalogByAgentId?: SessionListModelCatalog;
     includeSystem?: boolean;

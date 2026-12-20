@@ -12,7 +12,7 @@ import {
   type LegacyConfigRule,
 } from "../../../config/legacy.shared.js";
 import { copyConfigResolutionFacts } from "../../../config/resolution-facts.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 
 function migrateAgentEntries(
   raw: Record<string, unknown>,
@@ -124,7 +124,7 @@ export const LEGACY_CONFIG_MIGRATIONS_RUNTIME_ENTRIES: LegacyConfigMigrationSpec
       if (legacyOwner) {
         const materialized = materializeLegacyDefaultAgentRoles(
           // SAFETY: Roster entries are records; the helper guards raw sections until later validation.
-          raw as OConfig,
+          raw as AurotroneConfig,
           legacyOwner,
           { ...context, materializeWorkspace: true },
         );

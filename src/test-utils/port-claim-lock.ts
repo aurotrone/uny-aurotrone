@@ -8,7 +8,7 @@ import { createFileLockManager } from "../infra/file-lock-manager.js";
 import { isLockOwnerDefinitelyStale } from "../infra/stale-lock-file.js";
 import { getFileLockProcessStartTime } from "../shared/pid-alive.js";
 
-const portClaims = createFileLockManager("o.test-gateway-ports");
+const portClaims = createFileLockManager("aurotrone.test-gateway-ports");
 let portClaimOwnerStartTime: number | null | undefined;
 const isDefinitelyStalePortClaim = ({ payload }: { payload: unknown }) =>
   isLockOwnerDefinitelyStale({ payload: isRecord(payload) ? payload : null });
@@ -32,7 +32,7 @@ export async function claimTestPortBlock(
     for (const offset of offsets) {
       signal?.throwIfAborted();
       claims.push(
-        await portClaims.acquire(path.join(root, `o-test-port-${port + offset}`), {
+        await portClaims.acquire(path.join(root, `aurotrone-test-port-${port + offset}`), {
           retry: { retries: 0 },
           staleMs: 30_000,
           staleRecovery: "remove-if-unchanged",

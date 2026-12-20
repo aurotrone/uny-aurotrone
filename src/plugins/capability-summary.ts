@@ -8,7 +8,7 @@ import type {
   PluginInstallTrust,
   PluginsInspectResult,
 } from "../../packages/gateway-protocol/src/schema/plugins.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type {
   PluginAcceptedDeclaredSurface,
   PluginEntryConfig,
@@ -280,7 +280,7 @@ export function buildPluginCapabilityConsentReview(params: {
     version?: string;
   };
   record: PluginInstallRecord;
-  config: OConfig;
+  config: AurotroneConfig;
   declared?: PluginAcceptedDeclaredSurface;
   previousDeclared?: PluginAcceptedDeclaredSurface;
   widened?: Partial<PluginAcceptedDeclaredSurface>;

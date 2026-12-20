@@ -27,12 +27,12 @@ export function postgresStoreNamespace(
   return `${schemaPrefix}_${store}_${storeId.replaceAll("-", "").slice(0, 16)}`;
 }
 
-export const postgresSchemaMetadataSql = `CREATE TABLE o_schema_meta (
+export const postgresSchemaMetadataSql = `CREATE TABLE aurotrone_schema_meta (
   store TEXT PRIMARY KEY, version BIGINT NOT NULL, store_id TEXT NOT NULL,
   fingerprint TEXT, ddl_hash TEXT, server_major BIGINT)`;
 const recovery =
   "Use a compatible Aurotrone binary or restore the matching PostgreSQL schema and anchor; do not edit schema metadata.";
-const canonicalNamespace = "o_schema";
+const canonicalNamespace = "aurotrone_schema";
 const quote = (name: string) => `"${name.replaceAll('"', '""')}"`;
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 const capabilities = new WeakMap<PostgresSqlConnection, PostgresCapabilities>();
@@ -81,7 +81,7 @@ export function readPostgresSchema(db: PostgresSqlConnection, namespace: string,
   const row = db.query(
     `WITH captured AS (${postgresCatalogQuery(namespace, true)})
     SELECT catalog::text, to_jsonb(meta)::text AS metadata FROM captured
-    CROSS JOIN ${quote(namespace)}.o_schema_meta meta WHERE meta.store = ?`,
+    CROSS JOIN ${quote(namespace)}.aurotrone_schema_meta meta WHERE meta.store = ?`,
     [store],
   ).rows[0];
   if (!row || typeof row.catalog !== "string" || typeof row.metadata !== "string") {
@@ -115,7 +115,7 @@ function postgresSchemaFingerprint(
   scratch?: { from: string; to: string },
 ): string {
   const text = catalog
-    .filter((fact) => fact.table !== "o_schema_meta")
+    .filter((fact) => fact.table !== "aurotrone_schema_meta")
     .map((fact) => JSON.stringify(fact))
     .toSorted()
     .join("\n");
@@ -203,7 +203,7 @@ export function recordPostgresSchema(
   const captured = snapshot ?? readPostgresSchema(db, namespace, schema.id);
   const schemaHash = postgresSchemaHash(schema, captured.catalog);
   db.prepare(
-    "UPDATE o_schema_meta SET fingerprint = ?, ddl_hash = ?, server_major = ? WHERE store = ?",
+    "UPDATE aurotrone_schema_meta SET fingerprint = ?, ddl_hash = ?, server_major = ? WHERE store = ?",
   ).run(
     postgresSchemaFingerprint(captured.catalog),
     schemaHash,
@@ -261,7 +261,7 @@ function verifyPostgresSchemaDefinition(
   schema: StoreSchema,
   snapshot: ReturnType<typeof readPostgresSchema>,
 ): void {
-  const scratch = `o_check_${randomUUID().replaceAll("-", "")}`;
+  const scratch = `aurotrone_check_${randomUUID().replaceAll("-", "")}`;
   db.exec(`CREATE SCHEMA ${quote(scratch)}`);
   try {
     db.exec(`SET LOCAL search_path TO ${quote(scratch)}`);
@@ -295,7 +295,7 @@ export function verifyAndRecordPostgresSchema(
     verifyPostgresSchemaDefinition(db, namespace, schema, snapshot);
     if (!snapshot.metadata.ddl_hash) {
       db.exec(
-        "ALTER TABLE o_schema_meta ADD COLUMN IF NOT EXISTS fingerprint TEXT, ADD COLUMN IF NOT EXISTS ddl_hash TEXT, ADD COLUMN IF NOT EXISTS server_major BIGINT",
+        "ALTER TABLE aurotrone_schema_meta ADD COLUMN IF NOT EXISTS fingerprint TEXT, ADD COLUMN IF NOT EXISTS ddl_hash TEXT, ADD COLUMN IF NOT EXISTS server_major BIGINT",
       );
     }
     recordPostgresSchema(db, namespace, schema, snapshot);

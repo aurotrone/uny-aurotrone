@@ -3,9 +3,9 @@ import fs from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
-import type { BindOptions, Connection, Endpoint } from "../../crates/o-iroh-node/index.js";
+import type { BindOptions, Connection, Endpoint } from "../../crates/aurotrone-iroh-node/index.js";
 import { parseUnixGatewayUrl } from "../../packages/gateway-client/src/unix-target.js";
-import vector from "../../packages/o-id-protocol/fixtures/v2/grant-publication.json" with { type: "json" };
+import vector from "../../packages/aurotrone-id-protocol/fixtures/v2/grant-publication.json" with { type: "json" };
 import {
   answerBrowserChannel,
   BROWSER_CHANNEL_ALPN,
@@ -23,20 +23,20 @@ import {
   verifyJoin,
   type DiscoveryRouteCheckpoint,
   type JoinProof,
-} from "../../packages/o-id-protocol/src/index.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import { ed25519PublicKeyHex } from "../gateway/o-id/tunnel-child/keyfile.js";
+import { ed25519PublicKeyHex } from "../gateway/aurotrone-id/tunnel-child/keyfile.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { normalizeGatewayConfig } from "./config-shared.js";
-import { startNodeTunnelTransport } from "./o-id-transport.js";
-import { enrollNodeV2 } from "./o-id-v2-enrollment.js";
-import { loadNodeV2Identity } from "./o-id-v2-identity.js";
-import { verifyNodeV2Route } from "./o-id-v2-route.js";
-import { parseNodeV2Link, type NodeV2Target } from "./o-id-v2-target.js";
+import { startNodeTunnelTransport } from "./aurotrone-id-transport.js";
+import { enrollNodeV2 } from "./aurotrone-id-v2-enrollment.js";
+import { loadNodeV2Identity } from "./aurotrone-id-v2-identity.js";
+import { verifyNodeV2Route } from "./aurotrone-id-v2-route.js";
+import { parseNodeV2Link, type NodeV2Target } from "./aurotrone-id-v2-target.js";
 
 const native = vi.hoisted(() => ({ bind: vi.fn<(options: BindOptions) => Promise<Endpoint>>() }));
 // mock-isolation: the native iroh addon is replaced by an in-memory endpoint; no real network binding is opened.
-vi.mock("../gateway/o-id/tunnel-child/addon.js", () => ({
+vi.mock("../gateway/aurotrone-id/tunnel-child/addon.js", () => ({
   loadIrohBinding: () => ({ bind: native.bind }),
 }));
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
@@ -65,7 +65,7 @@ const fragment = new URLSearchParams({
   inviteId: randomUUID(),
   secret,
 });
-const linkText = `o-node://${binding.hostname}/join#${fragment}`;
+const linkText = `aurotrone-node://${binding.hostname}/join#${fragment}`;
 const link = parseNodeV2Link(linkText);
 async function route(previous: DiscoveryRouteCheckpoint | null = null) {
   const state = { binding, bindingDigest, previous };
@@ -106,7 +106,7 @@ beforeAll(async () => {
           if (
             req.headers.authorization ||
             req.headers.cookie ||
-            req.headers["o-signature"] ||
+            req.headers["aurotrone-signature"] ||
             body.includes(secret) ||
             url.includes(secret)
           ) {
@@ -172,7 +172,7 @@ test("strict v2 links reject downgrades, duplicate fields and noncanonical secre
     linkText + "&v=2",
     linkText.replace("/join#", "/join?x=1#"),
     linkText.replace(secret, "A".repeat(42) + "B"),
-    linkText.replace("o-node:", "https:"),
+    linkText.replace("aurotrone-node:", "https:"),
     linkText.replace("/join#", "/#"),
   ]) {
     expect(() => parseNodeV2Link(text)).toThrow("Invalid");
@@ -189,7 +189,7 @@ test("enrolls a dedicated hybrid identity without account, kit or endpoint signi
   expect(logs).toEqual([
     `Waiting for approval from ${binding.hostname}… code ${await joinCode(submitted.request)}`,
   ]);
-  expect(normalizeGatewayConfig({ kind: "o-id", oId: target })?.oId).toEqual(
+  expect(normalizeGatewayConfig({ kind: "aurotrone-id", aurotroneId: target })?.aurotroneId).toEqual(
     target,
   );
   expect(JSON.stringify(target)).not.toContain(secret);
@@ -207,7 +207,7 @@ test("enrolls a dedicated hybrid identity without account, kit or endpoint signi
   const other = await loadNodeV2Identity({ ...link, inviteId: randomUUID() }, stateDir);
   expect(other.peerKey).not.toBe(target.peerKey);
   expect(other.nodeKeyId).not.toBe(target.nodeKeyId);
-  const root = path.join(stateDir, "node-o-id", "v2");
+  const root = path.join(stateDir, "node-aurotrone-id", "v2");
   const dirs = await fs.readdir(root);
   expect(dirs).toHaveLength(2);
   for (const dir of dirs) {

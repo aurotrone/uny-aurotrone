@@ -156,7 +156,7 @@ describe.runIf("__vitest_browser__" in globalThis)("sidebar agent menu layout", 
     await menuShown;
 
     expect(
-      sidebar.querySelector(".sidebar-agent-card__main")?.closest("o-tooltip"),
+      sidebar.querySelector(".sidebar-agent-card__main")?.closest("aurotrone-tooltip"),
     ).toBeNull();
 
     const tiles = Array.from(

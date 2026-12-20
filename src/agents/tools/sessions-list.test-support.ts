@@ -1,6 +1,6 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
-export const VALID_CONFIG: OConfig = {
+export const VALID_CONFIG: AurotroneConfig = {
   agents: { entries: { main: {} } },
   tools: { sessions: { visibility: "all" }, agentToAgent: { enabled: false } },
 };

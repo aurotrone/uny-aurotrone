@@ -1,5 +1,5 @@
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/account-id";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/account-id";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
 import {
   type ChannelSetupWizardAdapter,
   formatDocsLink,
@@ -11,14 +11,14 @@ import {
   setSetupChannelEnabled,
   splitSetupEntries,
   type WizardPrompter,
-} from "o/plugin-sdk/setup";
-import { isPrivateOrLoopbackHost } from "o/plugin-sdk/ssrf-runtime";
+} from "aurotrone/plugin-sdk/setup";
+import { isPrivateOrLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   normalizeLowercaseStringOrEmpty,
   normalizeOptionalString,
   normalizeStringifiedOptionalString,
   normalizeUniqueStringEntries,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { requiresExplicitMatrixDefaultAccount } from "./account-selection.js";
 import {
   listMatrixAccountIds,

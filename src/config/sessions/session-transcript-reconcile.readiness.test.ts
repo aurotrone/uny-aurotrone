@@ -3,10 +3,10 @@ import * as timers from "node:timers/promises";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, createDeferred } from "../../../test/helpers/promise.js";
 import {
-  closeOAgentDatabasesAsync,
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import { expectCollected } from "../../test-utils/retention.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { loadTranscriptEventsFromDatabase } from "./session-accessor.sqlite-read.js";
@@ -39,14 +39,14 @@ vi.mock("node:timers/promises", async (importOriginal) => ({
 const { observer, tempDirs } = fixtures.useReconcileTestRuntime();
 
 it("observes foreground traversal completion while foreign writes continue", async () => {
-  const stateDir = tempDirs.make("o-projection-backlog-admission-");
+  const stateDir = tempDirs.make("aurotrone-projection-backlog-admission-");
   const { options, scope } = fixtures.reconcileScope(stateDir, "zz-late");
   setRuntimeConfigSnapshot({});
   let restoreDrain: (() => void) | undefined;
   try {
     await fixtures.seedTranscript(scope, "late", "Late projection", null);
     await waitForSessionTranscriptIndexReconcile(options);
-    const { db } = openOAgentDatabase(options);
+    const { db } = openAurotroneAgentDatabase(options);
     fixtures.seedScanBacklog(db, scope.sessionKey);
     fixtures.markRebuild(db);
     const foreignCommit = db.prepare(
@@ -138,21 +138,21 @@ it.each([
 ] as const)(
   "preserves readiness lifetime and cancellation across %s",
   async (boundary) => {
-    const stateDir = tempDirs.make("o-projection-read-retirement-");
+    const stateDir = tempDirs.make("aurotrone-projection-read-retirement-");
     const { options, scope } = fixtures.reconcileScope(stateDir, "retired-read");
     setRuntimeConfigSnapshot({});
     let resume: (() => void) | undefined;
     try {
       await fixtures.seedTranscript(scope, "seed", "Read owner", null);
       await waitForSessionTranscriptIndexReconcile(options);
-      const database = openOAgentDatabase(options);
+      const database = openAurotroneAgentDatabase(options);
       fixtures.markRebuild(database.db);
       const held = holdReconcileAck(observer, "plan-start");
       resume = held.release;
       startSessionTranscriptIndexReconcile(options);
       await held.paused;
       const retire = async () => {
-        const closing = closeOAgentDatabasesAsync();
+        const closing = closeAurotroneAgentDatabasesAsync();
         observer.onTask = undefined;
         resume?.();
         await closing;
@@ -160,7 +160,7 @@ it.each([
       };
       if (boundary === "during-close") {
         observer.onTask = undefined;
-        const closing = closeOAgentDatabasesAsync();
+        const closing = closeAurotroneAgentDatabasesAsync();
         const readinessOptions = { ...options, path: database.path };
         await expect(
           readiness.readSessionTranscriptProjectionStatus(readinessOptions, scope.sessionId),
@@ -309,7 +309,7 @@ it.each([
 );
 
 it("settles pending sessions after background failure without retracting published readiness", async () => {
-  const stateDir = tempDirs.make("o-projection-publication-failure-");
+  const stateDir = tempDirs.make("aurotrone-projection-publication-failure-");
   const { options, scope } = fixtures.reconcileScope(stateDir, "ready-first");
   const broken = { ...scope, sessionId: "broken-next", sessionKey: "agent:main:broken-next" };
   setRuntimeConfigSnapshot({});
@@ -319,7 +319,7 @@ it("settles pending sessions after background failure without retracting publish
       await fixtures.seedTranscript(target, "seed", "Publication failure", null);
     }
     await waitForSessionTranscriptIndexReconcile(options);
-    const database = openOAgentDatabase(options);
+    const database = openAurotroneAgentDatabase(options);
     for (const target of [scope, broken]) {
       fixtures.markRebuild(database.db, target.sessionId);
     }
@@ -370,7 +370,7 @@ it("settles pending sessions after background failure without retracting publish
 it.each(["rewrite", "replacement", "json-update"] as const)(
   "publishes synchronous %s readiness before unrelated reconciliation finishes",
   async (producer) => {
-    const stateDir = tempDirs.make("o-projection-sync-ready-");
+    const stateDir = tempDirs.make("aurotrone-projection-sync-ready-");
     const { options, scope } = fixtures.reconcileScope(stateDir, "sync-target");
     const unrelated = {
       ...scope,
@@ -384,7 +384,7 @@ it.each(["rewrite", "replacement", "json-update"] as const)(
         await fixtures.seedTranscript(target, "seed", "Synchronous projection", null);
       }
       await waitForSessionTranscriptIndexReconcile(options);
-      const database = openOAgentDatabase(options);
+      const database = openAurotroneAgentDatabase(options);
       const events = loadTranscriptEventsFromDatabase(database, scope.sessionId);
       for (const target of [scope, unrelated]) {
         fixtures.markRebuild(database.db, target.sessionId);
@@ -410,7 +410,7 @@ it.each(["rewrite", "replacement", "json-update"] as const)(
       await timers.setTimeout(40);
       expect(settled).toBe(false);
       expect(status).toHaveBeenCalledTimes(1);
-      runOAgentWriteTransaction((current) => {
+      runAurotroneAgentWriteTransaction((current) => {
         if (producer === "replacement") {
           replaceSqliteTranscriptEventsInTransaction(
             current,

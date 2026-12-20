@@ -295,7 +295,7 @@ export async function resolvePackageRuntimePreflight(params: {
       .filter(Boolean)
       .join(" ");
     const retainedRoot = params.sourceRoot ?? params.root ?? params.installedRoot;
-    const retainedEntry = retainedRoot ? path.resolve(retainedRoot, "o.mjs") : undefined;
+    const retainedEntry = retainedRoot ? path.resolve(retainedRoot, "aurotrone.mjs") : undefined;
     const continuation = retainedEntry
       ? formatCliCommand(recoveryTarget, env).replace(
           /^aurotrone\b/,
@@ -363,7 +363,7 @@ export async function resolvePackageRuntimePreflight(params: {
       check: "node-runtime",
       code: "node-runtime-preflight",
       affectedKey: "engines.node",
-      required: `o@${targetVersion} ${requirement}`,
+      required: `aurotrone@${targetVersion} ${requirement}`,
       detected: runtimeLabel,
       installRoot: retainedRoot ? await tryRealpathOrResolve(retainedRoot) : undefined,
       binaryPath: retainedEntry,
@@ -377,11 +377,11 @@ export async function resolvePackageRuntimePreflight(params: {
       nodeRunner && nodeRunner === params.service?.serviceNodeRunner
         ? "the Gateway service runs"
         : "this updater runs";
-    const problem = `Update refused: o@${targetVersion} needs ${requirement}, but ${owner} ${runtimeLabel}. No changes were made.`;
+    const problem = `Update refused: aurotrone@${targetVersion} needs ${requirement}, but ${owner} ${runtimeLabel}. No changes were made.`;
     const refusal = recommendation
       ? [problem, ...(recoverySteps ? [formatUpdateRecoverySteps(recoverySteps)] : [upgrade])]
       : [
-          `Update refused: no supported Node release satisfies o@${targetVersion}'s ${requirement}. Select a compatible Aurotrone version. No changes were made.`,
+          `Update refused: no supported Node release satisfies aurotrone@${targetVersion}'s ${requirement}. Select a compatible Aurotrone version. No changes were made.`,
         ];
     const summary = refusal.join("\n");
     return {

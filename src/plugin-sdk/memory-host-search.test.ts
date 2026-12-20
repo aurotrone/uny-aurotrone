@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   closeActiveMemorySearchManager,
   closeActiveMemorySearchManagers,
@@ -30,7 +30,7 @@ describe("memory-host-search facade", () => {
   });
 
   it("delegates active manager lookup to the lazy runtime module", async () => {
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     const expected = { manager: null, error: "unavailable" };
     getActiveMemorySearchManagerMock.mockResolvedValue(expected);
 
@@ -39,7 +39,7 @@ describe("memory-host-search facade", () => {
   });
 
   it("delegates runtime cleanup to the lazy runtime module", async () => {
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
 
     await closeActiveMemorySearchManagers(cfg);
 
@@ -47,7 +47,7 @@ describe("memory-host-search facade", () => {
   });
 
   it("delegates scoped runtime cleanup to the lazy runtime module", async () => {
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
 
     await closeActiveMemorySearchManager({ cfg, agentId: "main" });
 

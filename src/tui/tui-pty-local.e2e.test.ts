@@ -10,19 +10,19 @@ import {
   writeOpenAiResponsesText,
 } from "../../test/helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../test/helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../test/helpers/aurotrone-test-instance.js";
 import { isProcessAlive } from "../../test/helpers/process-wait.js";
 import { createDeferred, withinTest } from "../../test/helpers/promise.js";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
 import type { ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { buildOpenAiResponsesTestModel } from "../gateway/test-openai-responses-model.js";
 import { listUsageCountedTranscriptStats } from "../infra/session-cost-usage-collection.test-support.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { withEnv, withEnvAsync } from "../test-utils/env.js";
 import { killPidIfAlive } from "../test-utils/process-tree.js";
 import { sleep } from "../utils/sleep.js";
@@ -316,7 +316,7 @@ function buildLocalModeConfig(params: { workspaceDir: string; providerBaseUrl: s
       auth: { mode: "token", token: "tui-pty-local" },
     },
     discovery: { mdns: { mode: "off" } },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 }
 
 async function cleanupLocalModeResources(params: {
@@ -349,10 +349,10 @@ async function startLocalModeTui(
     followupReplyText?: string;
     replyText?: string;
     prepareConfig?: (params: {
-      config: OConfig;
+      config: AurotroneConfig;
       tempDir: string;
       stateDir: string;
-    }) => Promise<OConfig> | OConfig;
+    }) => Promise<AurotroneConfig> | AurotroneConfig;
     prepareEnv?: (params: {
       env: NodeJS.ProcessEnv;
       tempDir: string;
@@ -362,7 +362,7 @@ async function startLocalModeTui(
   } = {},
 ) {
   const replyText = opts.replyText ?? "LOCAL_PTY_RESPONSE";
-  const tempDir = await mkdtemp(path.join(tmpdir(), "o-tui-pty-local-"));
+  const tempDir = await mkdtemp(path.join(tmpdir(), "aurotrone-tui-pty-local-"));
   const workspaceDir = path.join(tempDir, "workspace");
   const homeDir = path.join(tempDir, "home");
   const stateDir = path.join(tempDir, "state");
@@ -392,7 +392,7 @@ async function startLocalModeTui(
       invalidEdit: opts.invalidEdit,
     },
   });
-  let config: OConfig = buildLocalModeConfig({
+  let config: AurotroneConfig = buildLocalModeConfig({
     workspaceDir,
     providerBaseUrl: mockModel.baseUrl,
   });
@@ -451,7 +451,7 @@ async function startLocalModeTui(
 }
 
 type SharedGatewayFixture = {
-  gateway: OTestInstance;
+  gateway: AurotroneTestInstance;
   controlClient: GatewayChatClient;
   mockModel: MockModelServer;
   run: PtyRun;
@@ -509,13 +509,13 @@ function buildGatewayModeConfig(params: { tempDir: string; providerBaseUrl: stri
         mode: "followup",
       },
     },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 }
 
 async function startSharedGatewayFixture(): Promise<SharedGatewayFixture> {
-  const tempDir = await mkdtemp(path.join(tmpdir(), "o-tui-pty-gateway-"));
+  const tempDir = await mkdtemp(path.join(tmpdir(), "aurotrone-tui-pty-gateway-"));
   let mockModel: MockModelServer | undefined;
-  let gateway: OTestInstance | undefined;
+  let gateway: AurotroneTestInstance | undefined;
   let controlClient: GatewayChatClient | undefined;
   let run: PtyRun | undefined;
   try {
@@ -524,7 +524,7 @@ async function startSharedGatewayFixture(): Promise<SharedGatewayFixture> {
     mockModel = await startRoutedMockModelServer(
       Object.fromEntries(scenarios.map((scenario) => [scenario.modelId, scenario])),
     );
-    gateway = await createOTestInstance({
+    gateway = await createAurotroneTestInstance({
       name: "tui-pty-shared-gateway",
       gatewayToken: "tui-pty-local",
       config: buildGatewayModeConfig({ tempDir, providerBaseUrl: mockModel.baseUrl }),
@@ -687,13 +687,13 @@ async function startGatewayModeTui(
 }
 
 async function startIsolatedGatewayPty(params: {
-  gateway: OTestInstance;
+  gateway: AurotroneTestInstance;
   registerCleanup: CleanupRegistrar;
   sessionKey?: string;
   token?: string;
 }) {
   const { gateway, registerCleanup, sessionKey, token = gateway.gatewayToken } = params;
-  const tempDir = await mkdtemp(path.join(tmpdir(), "o-tui-pty-gateway-client-"));
+  const tempDir = await mkdtemp(path.join(tmpdir(), "aurotrone-tui-pty-gateway-client-"));
   const launch = async (key?: string) => {
     const args = ["tui", "--url", gateway.url, "--token", token];
     if (key) {
@@ -788,7 +788,7 @@ describe("TUI PTY real backends", () => {
           replyText,
           ...(alias === "chat"
             ? {
-                prepareConfig: ({ config }: { config: OConfig }) => {
+                prepareConfig: ({ config }: { config: AurotroneConfig }) => {
                   const mockProvider = config.models?.providers?.["tui-pty-mock"];
                   if (!mockProvider) {
                     throw new Error("local PTY fixture model provider is missing");
@@ -823,7 +823,7 @@ describe("TUI PTY real backends", () => {
                         "claude-cli": cliProvider,
                       },
                     },
-                  } satisfies OConfig;
+                  } satisfies AurotroneConfig;
                 },
               }
             : {}),
@@ -899,7 +899,7 @@ describe("TUI PTY real backends", () => {
       const fixture = await startLocalModeTui(onTestFinished, {
         cliArgs: ["tui", "--local", "--session", sessionKey],
       });
-      const databasePath = resolveOAgentSqlitePath({ agentId, env: fixture.env });
+      const databasePath = resolveAurotroneAgentSqlitePath({ agentId, env: fixture.env });
       const selectedSession = { agentId, sessionKey, storePath: databasePath };
       await fixture.run.waitForOutput("local ready", LOCAL_STARTUP_TIMEOUT_MS);
       withEnv(fixture.env, () => {
@@ -1205,7 +1205,7 @@ describe("TUI PTY real backends", () => {
       } else {
         expect(profile?.type === "api_key" && profile.key === sentinel).toBe(true);
       }
-      const config = JSON.parse(await readFile(fixture.configPath, "utf8")) as OConfig;
+      const config = JSON.parse(await readFile(fixture.configPath, "utf8")) as AurotroneConfig;
       expect(resolveAgentModelPrimaryValue(config.agents?.defaults?.model)).toBe(
         "tui-pty-mock/gpt-5.5",
       );

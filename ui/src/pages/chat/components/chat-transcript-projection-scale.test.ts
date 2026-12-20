@@ -51,7 +51,7 @@ function personMessage(id: string, name: string, timestamp: number) {
     role: "user",
     content: `Message from ${name}`,
     timestamp,
-    __o: {
+    __aurotrone: {
       id: `message-${timestamp}`,
       senderId: id,
       senderName: name,
@@ -367,7 +367,7 @@ describe("transcript projection", () => {
               role: index % 2 ? "assistant" : "user",
               content: `Message ${index}`,
               timestamp: index + 1,
-              __o: { id: `message-${index}`, runId: `finished-${index >> 1}` },
+              __aurotrone: { id: `message-${index}`, runId: `finished-${index >> 1}` },
             },
             {
               get(target, property, receiver) {
@@ -488,7 +488,7 @@ describe("transcript projection", () => {
       role: "assistant",
       runId: "active",
       timestamp,
-      __o: { id },
+      __aurotrone: { id },
       content: activity.map(({ toolCallId }) => ({
         type: "toolCall",
         id: toolCallId,
@@ -531,7 +531,7 @@ describe("transcript projection", () => {
 
   it("does not adopt conversation footprints for a matching search row", () => {
     const props = threadProps("search-footprint", "agent:main:search-footprint", [
-      msg("assistant", "needle", 1_000, { __o: { id: "matching-row" } }),
+      msg("assistant", "needle", 1_000, { __aurotrone: { id: "matching-row" } }),
     ]);
     props.chatBubbleMode = true;
     const heights = new Proxy<Record<string, number>>({}, { get: () => 700 });
@@ -567,10 +567,10 @@ describe("transcript projection", () => {
 
   it("keeps search and gallery caches warm while refreshing streamed and replaced messages", () => {
     const hidden = msg("assistant", "MEDIA:https://example.com/hidden.mp4", 1, {
-      __o: { id: "hidden" },
+      __aurotrone: { id: "hidden" },
     });
     const hit = msg("assistant", "needle MEDIA:https://example.com/visible.mp4", 2, {
-      __o: { id: "visible" },
+      __aurotrone: { id: "visible" },
     });
     const props = {
       ...threadProps("projection-search-video", "agent:main:main", [hidden, hit]),
@@ -603,7 +603,7 @@ describe("transcript projection", () => {
     const replacement = {
       ...hidden,
       content: "MEDIA:https://example.com/replacement.mp4",
-      __o: { id: "replacement" },
+      __aurotrone: { id: "replacement" },
     };
     props.messages = [replacement, hit];
     expect(project()).toEqual([replacement, hit, liveMessage()]);
@@ -620,7 +620,7 @@ describe("transcript projection", () => {
       senderSession: { sessionKey: "agent:other:main", agentId: "other", label: "Other" },
       content,
       timestamp,
-      __o: { id },
+      __aurotrone: { id },
     });
     const later = forwarded("later", "needle", 2);
     const answer = msg("assistant", "needle answer", 3);
@@ -653,7 +653,7 @@ describe("voice reconciliation", () => {
   const savedMessage = (content: string, id: string, extra: object = {}) => ({
     role: "user",
     content,
-    __o: { id, ...extra },
+    __aurotrone: { id, ...extra },
   });
   const caption = (id: string, text: string, transcriptId: string) => ({
     id,

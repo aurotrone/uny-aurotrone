@@ -1,5 +1,5 @@
 import { resolveTimerTimeoutMs } from "@aurotrone/normalization-core/number-coercion";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { NodePairingGeneration } from "../../infra/device-pairing-node-state.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import {
@@ -42,7 +42,7 @@ export async function maybeWakeNodeWithApns(
   opts?: {
     force?: boolean;
     wakeReason?: string;
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     lifecycle?: NodeWakeLifecycle;
     generation?: NodePairingGeneration;
   },
@@ -142,7 +142,7 @@ export async function maybeWakeNodeWithApns(
 export async function maybeSendNodeWakeNudge(
   nodeId: string,
   opts?: {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     lifecycle?: NodeWakeLifecycle;
     generation?: NodePairingGeneration;
   },

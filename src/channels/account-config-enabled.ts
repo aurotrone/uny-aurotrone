@@ -1,15 +1,15 @@
 import { asOptionalRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveChannelAccountEntry } from "../routing/account-lookup.js";
 import { isAccountEnabled } from "../shared/account-enabled.js";
 
-export function channelDisabledReason(cfg: OConfig, channel: string): string | undefined {
+export function channelDisabledReason(cfg: AurotroneConfig, channel: string): string | undefined {
   return isAccountEnabled(cfg.channels?.[channel])
     ? undefined
     : `Channel ${channel} is disabled. Choose an enabled channel or ask the operator to enable this one.`;
 }
 
-export function assertChannelEnabled(cfg: OConfig, channel: string): void {
+export function assertChannelEnabled(cfg: AurotroneConfig, channel: string): void {
   const reason = channelDisabledReason(cfg, channel);
   if (reason) {
     throw new Error(reason);
@@ -17,7 +17,7 @@ export function assertChannelEnabled(cfg: OConfig, channel: string): void {
 }
 
 export function isChannelAccountExplicitlyDisabled(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channel: string;
   accountId: string;
 }): boolean {

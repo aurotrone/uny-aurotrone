@@ -20,8 +20,8 @@ Install `@aurotrone/diffs` first, then install this language pack. The language 
 
 ## Docs
 
-- https://docs.o.ai/tools/diffs
-- https://docs.o.ai/plugins/reference/diffs-language-pack
+- https://docs.aurotrone.ai/tools/diffs
+- https://docs.aurotrone.ai/plugins/reference/diffs-language-pack
 
 ## Package
 

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import type { SessionToolOverrides } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { loadEnabledBundleMcpConfig } from "../plugins/bundle-mcp.js";
 import type {
@@ -84,7 +84,7 @@ export function toCliBundleMcpServerConfig(server: BundleMcpServerConfig): Bundl
 
 export function loadMergedBundleMcpConfig(params: {
   workspaceDir: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   manifestRegistry?: Pick<PluginManifestRegistry, "plugins">;
   toolOverrides?: Pick<SessionToolOverrides, "mcpServers">;
 }): MergedBundleMcpConfig {
@@ -99,7 +99,7 @@ export function loadMergedBundleMcpConfig(params: {
 export function mergeConfiguredBundleMcpServers(
   bundleMcp: EnabledBundleMcpConfigResult,
   params: {
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     toolOverrides?: Pick<SessionToolOverrides, "mcpServers">;
   },
 ): MergedBundleMcpConfig {

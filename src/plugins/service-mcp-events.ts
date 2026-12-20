@@ -16,7 +16,7 @@ import { resolveSenderToolPolicy } from "../agents/sender-tool-policy.js";
 import { collectExplicitDenylist } from "../agents/tool-policy.js";
 import { isChannelAccountExplicitlyDisabled } from "../channels/account-config-enabled.js";
 import { withSessionEntryReadOnlyInWorker } from "../config/sessions/session-entry-read-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveCronJobEffectiveAgentId } from "../cron/agent-id.js";
 import { resolveCronScheduledToolPolicy } from "../cron/scheduled-tool-policy.js";
 import {
@@ -29,10 +29,10 @@ import type { GatewayContextResolver } from "../gateway/server-methods/types.js"
 import { registerSecretValueForRedaction } from "../logging/secret-redaction-registry.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import type { PluginRuntimeCapabilityLease } from "./capability-lease.js";
-import type { OPluginServiceContext } from "./plugin-registration.types.js";
+import type { AurotronePluginServiceContext } from "./plugin-registration.types.js";
 import type { PluginServiceCronHost } from "./service-cron.js";
 
-type Capability = NonNullable<OPluginServiceContext["mcpEvents"]>;
+type Capability = NonNullable<AurotronePluginServiceContext["mcpEvents"]>;
 const MAX_SUBSCRIPTION_TTL_MS = 60 * 60_000;
 const CLEANUP_GRACE_MS = 5 * 60_000;
 const MAX_PREPARED_SOURCES = 4096;
@@ -45,7 +45,7 @@ export type McpEventPrincipal = {
 };
 
 export async function prepareMcpEventConnection(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   principal: McpEventPrincipal;
   serverName: string;
   assertCurrent: () => void;

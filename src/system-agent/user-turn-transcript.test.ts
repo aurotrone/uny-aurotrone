@@ -25,7 +25,7 @@ it("projects a detached system-agent prompt without requiring a durable admissio
     await expect(transform([message])).resolves.toMatchObject([
       {
         role: "user",
-        __o: {
+        __aurotrone: {
           modelPromptProjection: { version: 1, text: "Check the configured model. Reply OK." },
         },
       },
@@ -34,7 +34,7 @@ it("projects a detached system-agent prompt without requiring a durable admissio
     expect(manager.getEntries()).toMatchObject([
       { type: "message", message: { role: "user", content: "Check the configured model." } },
     ]);
-    expect(message["__o"]?.modelPromptProjection).toBeUndefined();
+    expect(message["__aurotrone"]?.modelPromptProjection).toBeUndefined();
   } finally {
     restore();
   }

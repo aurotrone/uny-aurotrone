@@ -1,7 +1,7 @@
-import { runTasksWithConcurrency } from "o/plugin-sdk/concurrency-runtime";
-import { clampPositiveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { sleepWithAbort } from "o/plugin-sdk/retry-runtime";
-import { asNullableRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { runTasksWithConcurrency } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { clampPositiveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/retry-runtime";
+import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveBrowserNavigationTimeoutMs } from "../act-policy.js";
 import { resolveCdpControlPolicy } from "../cdp-reachability-policy.js";
 import {

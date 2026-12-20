@@ -6,10 +6,10 @@ record_abandoned_update_repair() {
   node "$helper" service "$SYSTEMCTL_SHIM_PID_FILE" "$SYSTEMCTL_SHIM_LOG" \
     "$ARTIFACT_ROOT/$prefix-service-before.json"
   local repair_status=0 status_status=0
-  o_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone update repair --yes --json \
+  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone update repair --yes --json \
     >"$repair_json" 2>"$repair_err" || repair_status=$?
   printf '%s\n' "$repair_status" >"$ARTIFACT_ROOT/$prefix.exit"
-  o_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone update status --json \
+  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone update status --json \
     >"$ARTIFACT_ROOT/$status_prefix.json" 2>"$ARTIFACT_ROOT/$status_prefix.err" || status_status=$?
   printf '%s\n' "$status_status" >"$ARTIFACT_ROOT/$status_prefix.exit"
   node "$helper" service "$SYSTEMCTL_SHIM_PID_FILE" "$SYSTEMCTL_SHIM_LOG" \
@@ -19,7 +19,7 @@ record_abandoned_update_repair() {
 
 run_abandoned_update_survivor() {
   if { [ "$baseline_version" != "2026.9.4" ] && [ "$baseline_version" != "2026.9.3" ]; } || [ "$UPDATE_RESTART_MODE" != "auto-auth" ]; then
-    echo "abandoned-update requires baseline o@2026.9.4 or o@2026.9.3 and auto-auth service mode" >&2
+    echo "abandoned-update requires baseline aurotrone@2026.9.4 or aurotrone@2026.9.3 and auto-auth service mode" >&2
     return 1
   fi
   if [ "$CANDIDATE_KIND" != "tarball" ]; then
@@ -40,7 +40,7 @@ run_abandoned_update_survivor() {
   if candidate_requires_stable_channel "$candidate_version"; then
     preview_args+=(--channel stable)
   fi
-  o_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone "${preview_args[@]}" >"$ARTIFACT_ROOT/baseline-preview.json" 2>"$ARTIFACT_ROOT/baseline-preview.err"
+  aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone "${preview_args[@]}" >"$ARTIFACT_ROOT/baseline-preview.json" 2>"$ARTIFACT_ROOT/baseline-preview.err"
   phase update-candidate update_candidate
   phase assert-candidate-build node "$helper" installed "$(package_root)" "$ARTIFACT_ROOT"
   if [ "$update_repair_required" != "0" ]; then
@@ -75,7 +75,7 @@ run_abandoned_update_survivor() {
     "$ARTIFACT_ROOT/deadline-service-before.json"
   local repair_status=0
   NODE_OPTIONS="${NODE_OPTIONS:-} --import $deadline_hook" \
-    o_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone update repair --yes --json --channel stable --timeout 15 \
+    aurotrone_e2e_maybe_timeout "$COMMAND_TIMEOUT" aurotrone update repair --yes --json --channel stable --timeout 15 \
     >"$ARTIFACT_ROOT/deadline-repair.json" 2>"$ARTIFACT_ROOT/deadline-repair.err" || repair_status=$?
   printf '%s\n' "$repair_status" >"$ARTIFACT_ROOT/deadline-repair.exit"
   node "$helper" service "$SYSTEMCTL_SHIM_PID_FILE" "$SYSTEMCTL_SHIM_LOG" \

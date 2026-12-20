@@ -54,7 +54,7 @@ describe("Code Mode guest execution", () => {
       `
         const result = {
           invoked: false,
-          hostGlobals: [typeof process, typeof module, typeof require, typeof globalThis.__oHostRequest],
+          hostGlobals: [typeof process, typeof module, typeof require, typeof globalThis.__aurotroneHostRequest],
         };
         result.value = {
           toJSON() {
@@ -87,8 +87,8 @@ describe("Code Mode guest execution", () => {
       ["TextDecoder", /^TextDecoder_[a-f0-9]{8}$/u],
       ["class", /^class_[a-f0-9]{8}$/u],
       ["9patch", "tool_9patch"],
-      ["__oResult", /^tool___oResult_[a-f0-9]{8}$/u],
-      ["tool___oResult", "tool___oResult"],
+      ["__aurotroneResult", /^tool___aurotroneResult_[a-f0-9]{8}$/u],
+      ["tool___aurotroneResult", "tool___aurotroneResult"],
     ];
     const targets = names.map(([name]) => pluginTool(name, name));
     const { complete, ctx, catalogRef } = createGuestHarness(targets);
@@ -114,7 +114,7 @@ describe("Code Mode guest execution", () => {
     );
     const catalogPrompt = buildCodeModeCatalogPrompt(ctx, catalogRef.current?.entries ?? []);
     for (const name of value.names) {
-      expect(name.startsWith("__o")).toBe(false);
+      expect(name.startsWith("__aurotrone")).toBe(false);
       expect(catalogPrompt).toContain(`- ${name} `);
     }
     expect(details).toMatchObject({ value: { encoding: "still works" } });
@@ -212,7 +212,7 @@ describe("Code Mode guest execution", () => {
         bridgeDispatchStarted: false,
         telemetry: { callCount: 0 },
       });
-      expect(String(details.error)).toMatch(/SyntaxError.*o-code-mode:user\.js:2:\d+/);
+      expect(String(details.error)).toMatch(/SyntaxError.*aurotrone-code-mode:user\.js:2:\d+/);
       expect(command.execute).not.toHaveBeenCalled();
       expect(testing.activeRuns.size).toBe(0);
 
@@ -250,7 +250,7 @@ describe("Code Mode guest execution", () => {
       const diagnostic = String(details.error);
       expectFailure(details, "guest");
       expect(diagnostic).toContain(error);
-      expect(diagnostic).toMatch(/o-code-mode:user\.js:2:\d+/);
+      expect(diagnostic).toMatch(/aurotrone-code-mode:user\.js:2:\d+/);
       expect(diagnostic).not.toContain("<eval>");
       expect(diagnostic.startsWith("at ")).toBe(false);
     },
@@ -417,7 +417,7 @@ describe("Code Mode guest execution", () => {
       expectFailure(stray, "input", "invalid_input", {
         bridgeDispatchStarted: false,
         error: expect.stringMatching(
-          /^SyntaxError at o-code-mode[\s\S]*\nThis call also has argument keys outside the exec schema \("\/app", "yieldMs"\)\. If they hold/u,
+          /^SyntaxError at aurotrone-code-mode[\s\S]*\nThis call also has argument keys outside the exec schema \("\/app", "yieldMs"\)\. If they hold/u,
         ),
       });
       const plain = await executeWith({ code });

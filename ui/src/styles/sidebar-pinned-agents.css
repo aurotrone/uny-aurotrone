@@ -94,8 +94,8 @@
 }
 
 .sidebar-pinned-agent__tooltip {
-  --o-tooltip-max-width: min(280px, calc(100vw - 24px));
-  --o-tooltip-padding: 12px;
+  --aurotrone-tooltip-max-width: min(280px, calc(100vw - 24px));
+  --aurotrone-tooltip-padding: 12px;
 }
 
 .sidebar-pinned-agent__card {

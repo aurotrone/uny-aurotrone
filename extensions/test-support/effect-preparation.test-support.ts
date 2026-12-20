@@ -1,4 +1,4 @@
-type FetchRuntime = typeof import("o/plugin-sdk/fetch-runtime");
+type FetchRuntime = typeof import("aurotrone/plugin-sdk/fetch-runtime");
 type ImportOriginal = <T>() => Promise<T>;
 type EffectPreparation = () => Promise<void>;
 

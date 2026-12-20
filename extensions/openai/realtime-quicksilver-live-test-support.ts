@@ -1,4 +1,4 @@
-import { getRuntimeConfig } from "o/plugin-sdk/runtime-config-snapshot";
+import { getRuntimeConfig } from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { isOpenAIGptLiveModel } from "./realtime-quicksilver.js";
 
 export function resolveConfiguredLiveQuicksilverModel(): string | undefined {

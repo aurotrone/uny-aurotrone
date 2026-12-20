@@ -27,7 +27,7 @@ const repositoryAsset = (filePath: string, content: string | Buffer): SessionFil
   content: typeof content === "string" ? content : content.toString("base64"),
 });
 function workspace(files: Record<string, string> = { "index.html": "" }) {
-  const root = tempDirs.make("o-session-assets-");
+  const root = tempDirs.make("aurotrone-session-assets-");
   for (const [file, content] of Object.entries(files)) {
     writeWorkspaceFile(root, file, content);
   }
@@ -141,7 +141,7 @@ it("enforces per-asset and aggregate byte limits before base64 encoding", async 
 });
 
 it("revalidates read admission after awaited host authorization", async () => {
-  const root = tempDirs.make("o-session-assets-");
+  const root = tempDirs.make("aurotrone-session-assets-");
   const authorization = createDeferred<boolean>();
   let current = true;
   const pending = read(root, ["../private.css"], {

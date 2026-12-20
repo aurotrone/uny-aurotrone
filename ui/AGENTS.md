@@ -73,7 +73,7 @@ Find hot functions with `--cpu-profile`. Compare several untraced `scripts/bench
 
 ## Modal Completion Actions
 
-Place `<o-modal-actions>` after status, errors and content. Put dismiss/secondary first and primary/confirm last, including destructive actions. Keep submits in forms and header/field actions local. Native CSS owns alignment, wrapping and containment. Set spacing only, no mobile width overrides. Set `--o-modal-width` on the host. Fill the shell and respect `--o-modal-height-limit` to keep the footer reachable.
+Place `<aurotrone-modal-actions>` after status, errors and content. Put dismiss/secondary first and primary/confirm last, including destructive actions. Keep submits in forms and header/field actions local. Native CSS owns alignment, wrapping and containment. Set spacing only, no mobile width overrides. Set `--aurotrone-modal-width` on the host. Fill the shell and respect `--aurotrone-modal-height-limit` to keep the footer reachable.
 
 ## Gateway Coupling
 

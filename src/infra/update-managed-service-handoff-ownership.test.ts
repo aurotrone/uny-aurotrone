@@ -6,13 +6,13 @@ import { DatabaseSync } from "node:sqlite";
 import { setTimeout as delay } from "node:timers/promises";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { claimOStateOwnership } from "../state/o-state-ownership-operations.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { claimAurotroneStateOwnership } from "../state/aurotrone-state-ownership-operations.js";
 import { resolveTestNodeExecPath } from "../test-utils/node-process.js";
 import {
   executeSqliteQuerySync,
@@ -32,8 +32,8 @@ import { createManagedServiceBoundaryParent } from "./update-managed-service-han
 
 const testNodeExecPath = resolveTestNodeExecPath();
 
-const { resolvePreferredOTmpDirMock, spawnMock } = vi.hoisted(() => ({
-  resolvePreferredOTmpDirMock: vi.fn(),
+const { resolvePreferredAurotroneTmpDirMock, spawnMock } = vi.hoisted(() => ({
+  resolvePreferredAurotroneTmpDirMock: vi.fn(),
   spawnMock: vi.fn(),
 }));
 
@@ -45,14 +45,14 @@ vi.mock("node:child_process", async () => {
   });
 });
 
-vi.mock("./tmp-o-dir.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./tmp-o-dir.js")>()),
-  resolvePreferredOTmpDir: resolvePreferredOTmpDirMock,
+vi.mock("./tmp-aurotrone-dir.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./tmp-aurotrone-dir.js")>()),
+  resolvePreferredAurotroneTmpDir: resolvePreferredAurotroneTmpDirMock,
 }));
 
 const tempDirs = createManagedHandoffTempDirTracker();
 const mockedHandoffLeaseCleanups = new Set<() => void>();
-type GatewayRestartSentinelDatabase = Pick<OStateKyselyDatabase, "gateway_restart_sentinel">;
+type GatewayRestartSentinelDatabase = Pick<AurotroneStateKyselyDatabase, "gateway_restart_sentinel">;
 type SentinelFixture = {
   version: number;
   revision?: number;
@@ -101,12 +101,12 @@ function withStateDatabase<T>(
   run: (db: DatabaseSync) => T,
   readOnly = true,
 ): T {
-  using db = new DatabaseSync(resolveOStateSqlitePath(env), { readOnly });
+  using db = new DatabaseSync(resolveAurotroneStateSqlitePath(env), { readOnly });
   return run(db);
 }
 
 async function snapshotStateDatabase(env: NodeJS.ProcessEnv) {
-  const databasePath = resolveOStateSqlitePath(env);
+  const databasePath = resolveAurotroneStateSqlitePath(env);
   const { ctimeMs, ino, mode, mtimeMs } = await fs.stat(databasePath);
   return {
     bytes: await fs.readFile(databasePath),
@@ -119,8 +119,8 @@ async function snapshotStateDatabase(env: NodeJS.ProcessEnv) {
 }
 
 beforeEach(async () => {
-  const coordinatorDir = await fs.realpath(tempDirs.make("o-handoff-coordinator-"));
-  resolvePreferredOTmpDirMock.mockReturnValue(coordinatorDir);
+  const coordinatorDir = await fs.realpath(tempDirs.make("aurotrone-handoff-coordinator-"));
+  resolvePreferredAurotroneTmpDirMock.mockReturnValue(coordinatorDir);
   spawnMock.mockReset();
   spawnMock.mockImplementation((_command: string, args: string[]) =>
     createReadyManagedServiceChild(args, mockedHandoffLeaseCleanups),
@@ -131,13 +131,13 @@ afterEach(async () => {
   for (const cleanup of mockedHandoffLeaseCleanups) {
     cleanup();
   }
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   await tempDirs.cleanup();
   vi.resetModules();
 });
 
 function writeRestartSentinelRow(env: NodeJS.ProcessEnv, sentinel: SentinelFixture): void {
-  const { db } = openOStateDatabase({ env });
+  const { db } = openAurotroneStateDatabase({ env });
   const stateDb = getNodeSqliteKysely<GatewayRestartSentinelDatabase>(db);
   const { payload: record, revision = Date.now() } = sentinel;
   executeSqliteQuerySync(
@@ -160,7 +160,7 @@ function writeRestartSentinelRow(env: NodeJS.ProcessEnv, sentinel: SentinelFixtu
 }
 
 function replaceRestartSentinelRow(env: NodeJS.ProcessEnv, sentinel: SentinelFixture): void {
-  const { db } = openOStateDatabase({ env });
+  const { db } = openAurotroneStateDatabase({ env });
   const stateDb = getNodeSqliteKysely<GatewayRestartSentinelDatabase>(db);
   executeSqliteQuerySync(
     db,
@@ -170,7 +170,7 @@ function replaceRestartSentinelRow(env: NodeJS.ProcessEnv, sentinel: SentinelFix
 }
 
 function readRestartSentinelPayload(env: NodeJS.ProcessEnv, key = "current"): unknown {
-  using db = new DatabaseSync(resolveOStateSqlitePath(env), { readOnly: true });
+  using db = new DatabaseSync(resolveAurotroneStateSqlitePath(env), { readOnly: true });
   const stateDb = getNodeSqliteKysely<GatewayRestartSentinelDatabase>(db);
   const row = executeSqliteQueryTakeFirstSync(
     db,
@@ -185,7 +185,7 @@ function readRestartSentinelPayload(env: NodeJS.ProcessEnv, key = "current"): un
 }
 
 async function createLegacyRestartSentinelTable(env: NodeJS.ProcessEnv): Promise<void> {
-  const stateDatabasePath = resolveOStateSqlitePath(env);
+  const stateDatabasePath = resolveAurotroneStateSqlitePath(env);
   await fs.mkdir(path.dirname(stateDatabasePath), { recursive: true });
   withStateDatabase(
     env,
@@ -225,11 +225,11 @@ async function runOwnershipHelper(params: {
   const { spawn } =
     await vi.importActual<typeof import("node:child_process")>("node:child_process");
   const { startManagedServiceUpdateHandoff } = await import("./update-managed-service-handoff.js");
-  const tmpDir = tempDirs.make("o-handoff-ownership-test-");
+  const tmpDir = tempDirs.make("aurotrone-handoff-ownership-test-");
   let stateDir = tmpDir;
   while (
     params.deepStatePath &&
-    resolveOStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir }).length <= 260
+    resolveAurotroneStateSqlitePath({ AUROTRONE_STATE_DIR: stateDir }).length <= 260
   ) {
     stateDir = path.join(stateDir, `segment-${"x".repeat(24)}`);
   }
@@ -241,7 +241,7 @@ async function runOwnershipHelper(params: {
     restartDrainTimeoutMs: 300_000,
     parentPid: process.pid,
     execPath: "/usr/local/bin/node",
-    argv1: "/opt/o/o.mjs",
+    argv1: "/opt/aurotrone/aurotrone.mjs",
     ...(params.handoffId ? { handoffId: params.handoffId } : {}),
     env,
     meta: {
@@ -441,8 +441,8 @@ describe("managed service update handoff state ownership and sentinel persistenc
       commandExitCode: 7,
       prepareStateDatabase: async (stateEnv) => {
         const externalEnv = { ...stateEnv, AUROTRONE_SUPERVISOR_MODE: "external" };
-        claimOStateOwnership("gateway-supervisor", { env: externalEnv });
-        closeOStateDatabaseForTest();
+        claimAurotroneStateOwnership("gateway-supervisor", { env: externalEnv });
+        closeAurotroneStateDatabaseForTest();
         before = await snapshotStateDatabase(stateEnv);
       },
     });
@@ -474,8 +474,8 @@ describe("managed service update handoff state ownership and sentinel persistenc
         observeUpdateExit: true,
         prepareStateDatabase: async (stateEnv) => {
           writeRestartSentinelRow(stateEnv, pendingSentinel("handoff-ownership-race"));
-          closeOStateDatabaseForTest();
-          claimant = new DatabaseSync(resolveOStateSqlitePath(stateEnv));
+          closeAurotroneStateDatabaseForTest();
+          claimant = new DatabaseSync(resolveAurotroneStateSqlitePath(stateEnv));
           claimant.exec("BEGIN IMMEDIATE;");
           claimantTransactionOpen = true;
           claimant
@@ -586,7 +586,7 @@ describe("managed service update handoff state ownership and sentinel persistenc
         deepStatePath: true,
         handoffId: "handoff-windows-long-path",
       });
-      const statePath = resolveOStateSqlitePath(env);
+      const statePath = resolveAurotroneStateSqlitePath(env);
       expect(statePath.startsWith("\\\\?\\")).toBe(false);
       expect(statePath.length).toBeGreaterThan(260);
       expect(readRestartSentinelPayload(env)).toMatchObject({
@@ -600,9 +600,9 @@ describe("managed service update handoff state ownership and sentinel persistenc
     const { env } = await runOwnershipHelper({
       handoffId: "handoff-locked",
       prepareStateDatabase: async (stateEnv) => {
-        openOStateDatabase({ env: stateEnv });
-        closeOStateDatabaseForTest();
-        const lock = new DatabaseSync(resolveOStateSqlitePath(stateEnv));
+        openAurotroneStateDatabase({ env: stateEnv });
+        closeAurotroneStateDatabaseForTest();
+        const lock = new DatabaseSync(resolveAurotroneStateSqlitePath(stateEnv));
         lock.exec("BEGIN IMMEDIATE;");
         lockReleased = new Promise((resolve) => {
           setTimeout(() => {
@@ -615,7 +615,7 @@ describe("managed service update handoff state ownership and sentinel persistenc
     });
     await lockReleased;
 
-    expect(readRestartSentinelRowSync(openOStateDatabase({ env }).db)).toMatchObject({
+    expect(readRestartSentinelRowSync(openAurotroneStateDatabase({ env }).db)).toMatchObject({
       kind: "valid",
       sentinel: {
         version: 1,
@@ -627,7 +627,7 @@ describe("managed service update handoff state ownership and sentinel persistenc
       },
     });
     if (process.platform !== "win32") {
-      expect((await fs.stat(resolveOStateSqlitePath(env))).mode & 0o777).toBe(0o600);
+      expect((await fs.stat(resolveAurotroneStateSqlitePath(env))).mode & 0o777).toBe(0o600);
     }
     expect(readRestartSentinelPayload(env)).toMatchObject(
       failureSentinel("managed-service-handoff-failed", "handoff-locked"),
@@ -657,7 +657,7 @@ describe("managed service update handoff state ownership and sentinel persistenc
               },
             }),
           );
-          closeOStateDatabaseForTest();
+          closeAurotroneStateDatabaseForTest();
           before = withStateDatabase(stateEnv, (db) =>
             db.prepare("SELECT * FROM gateway_restart_sentinel ORDER BY sentinel_key").all(),
           );

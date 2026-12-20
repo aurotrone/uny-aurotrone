@@ -14,7 +14,7 @@ import type {
   ConversationRecord,
   PreparedConversationRegistryScope,
 } from "../../config/sessions/conversation-registry.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { OutboundHandoff } from "./deliver-contracts.js";
 import { captureConversationDeliveryTarget } from "./delivery-completion.js";
 import type { MessageActionResult } from "./message-action-contracts.js";
@@ -23,7 +23,7 @@ import { runMessageAction } from "./message-action-runner.js";
 type ConversationDeliveryContext = {
   agentId: string;
   sourceSessionKey?: string;
-  config: OConfig;
+  config: AurotroneConfig;
   senderIsOwner?: boolean;
 };
 

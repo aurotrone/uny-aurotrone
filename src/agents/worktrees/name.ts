@@ -47,6 +47,6 @@ export function slugifyWorktreeTitle(
 
 export function isFallbackWorktreeBranch(worktree: { id: string; branch: string }): boolean {
   const id = appendWorktreeIdSuffix("", worktree.id);
-  const generated = new RegExp(`^o/(.+)${id}(?:-\\d+)?$`, "u").exec(worktree.branch)?.[1];
+  const generated = new RegExp(`^aurotrone/(.+)${id}(?:-\\d+)?$`, "u").exec(worktree.branch)?.[1];
   return generated !== undefined && isCrustaceanSlug(generated.replace(/-$/u, ""));
 }

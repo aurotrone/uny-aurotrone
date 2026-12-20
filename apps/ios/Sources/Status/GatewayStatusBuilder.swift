@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 extension GatewayConnectionProblem {
     /// The host did not answer: a network failure the app retries on its own. Surfaces that follow a

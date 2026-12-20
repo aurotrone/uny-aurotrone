@@ -170,13 +170,13 @@ describe("cache-TTL checkpoint and delta persistence", () => {
         changeModel(model, step, random);
         loadModel(state, model, step % 2 === 0);
         if (step % 47 === 0) {
-          await appendTo(entries)("o.cache-ttl", cumulativeSnapshot(model));
+          await appendTo(entries)("aurotrone.cache-ttl", cumulativeSnapshot(model));
           state = restore(entries);
         } else {
           await persistToolResultProjections(state, appendTo(entries));
         }
         if (step % 11 === 0) {
-          await appendTo(entries)("o.cache-ttl", {
+          await appendTo(entries)("aurotrone.cache-ttl", {
             timestamp: step,
             provider: "anthropic",
             modelId: "claude-sonnet-4-6",

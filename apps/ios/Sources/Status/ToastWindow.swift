@@ -1,4 +1,4 @@
-import OChatUI
+import AurotroneChatUI
 import SwiftUI
 import UIKit
 
@@ -47,7 +47,7 @@ final class ToastWindowController {
         didSet { self.layout() }
     }
 
-    func install(over appWindow: UIWindow, presenter: OToastPresenter) {
+    func install(over appWindow: UIWindow, presenter: AurotroneToastPresenter) {
         guard self.window == nil || self.appWindow !== appWindow, let scene = appWindow.windowScene else {
             self.layout()
             return
@@ -80,7 +80,7 @@ final class ToastWindowController {
 }
 
 private struct ToastWindowHost: ViewModifier {
-    let presenter: OToastPresenter
+    let presenter: AurotroneToastPresenter
     @Environment(\.colorScheme) private var colorScheme
     @State private var controller = ToastWindowController()
 
@@ -141,9 +141,9 @@ extension View {
     }
 
     /// Installs the app's one toast window and lets every view below post to it.
-    func AurotroneToasts(_ presenter: OToastPresenter) -> some View {
+    func openAuroToasts(_ presenter: AurotroneToastPresenter) -> some View {
         self
-            .environment(\.AurotroneToastPresenter, presenter)
+            .environment(\.openAuroToastPresenter, presenter)
             .modifier(ToastWindowHost(presenter: presenter))
     }
 }

@@ -1,4 +1,4 @@
-import type { OConfig } from "../runtime-api.js";
+import type { AurotroneConfig } from "../runtime-api.js";
 import { fetchAllGraphPages, fetchGraphJson, resolveGraphToken } from "./graph.js";
 
 type GraphTeamsChannel = {
@@ -11,7 +11,7 @@ type GraphTeamsChannel = {
 };
 
 export async function listChannelsMSTeams(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   teamId: string;
 }) {
@@ -31,7 +31,7 @@ export async function listChannelsMSTeams(params: {
 }
 
 export async function getChannelInfoMSTeams(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   accountId?: string | null;
   teamId: string;
   channelId: string;

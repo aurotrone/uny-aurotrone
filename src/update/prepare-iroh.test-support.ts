@@ -10,7 +10,7 @@ import { bin, executable, node, repository, root } from "./prepare.test-support.
 
 const exec = promisify(execFile);
 
-export const irohCrate = path.join("crates", "o-iroh-node");
+export const irohCrate = path.join("crates", "aurotrone-iroh-node");
 export const irohBinary = irohNativeBinaryName();
 
 export async function irohRepository(

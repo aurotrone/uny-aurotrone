@@ -86,7 +86,7 @@ it.each([
     const second = createDeferred<Response>();
     const fetchMock = fetchResponses([first.promise, second.promise]);
     const initialComments = ["first", "second"].map((name) =>
-      commentAttachment(`/__o__/fixtures/${retirement}-${name}.txt`),
+      commentAttachment(`/__aurotrone__/fixtures/${retirement}-${name}.txt`),
     );
     const view = mountComments(initialComments, inline, {});
     if (!inline) {
@@ -199,7 +199,7 @@ it("preserves staggered canonical comments and clears the old set on removal", a
   try {
     await waitForSolid(() => expect(selected()).toEqual(["First passage", "Second passage"]));
     const canonical = indexes.map((index) =>
-      commentAttachment(`/__o__/fixtures/canonical-comment-${index}.txt`),
+      commentAttachment(`/__aurotrone__/fixtures/canonical-comment-${index}.txt`),
     );
     view.setComments(canonical);
     await waitForSolid(() => expect(fetchMock).toHaveBeenCalledTimes(4));
@@ -344,12 +344,12 @@ it("preserves the playback element when the same attachment snapshot is refreshe
   const recording = attachment("audio", "Recording", "https://media.example.test/recording.mp3");
   const [attachments, setAttachments] = createSignal([recording]);
   const view = mountSolid(() => <AssistantAttachments attachments={attachments()} options={{}} />);
-  const player = view.container.querySelector("o-chat-audio-player");
+  const player = view.container.querySelector("aurotrone-chat-audio-player");
   expect(player).not.toBeNull();
   setAttachments([
     { ...recording, attachment: { ...recording.attachment, label: "Updated recording" } },
   ]);
   flush();
-  expect(view.container.querySelector("o-chat-audio-player")).toBe(player);
+  expect(view.container.querySelector("aurotrone-chat-audio-player")).toBe(player);
   expect(player?.label).toBe("Updated recording");
 });

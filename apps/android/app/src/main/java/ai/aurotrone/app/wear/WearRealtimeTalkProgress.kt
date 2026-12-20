@@ -1,7 +1,7 @@
-package ai.o.app.wear
+package ai.aurotrone.app.wear
 
-import ai.o.app.voice.RealtimeAgentConsult
-import ai.o.wear.shared.WearRealtimeTalkStatus
+import ai.aurotrone.app.voice.RealtimeAgentConsult
+import ai.aurotrone.wear.shared.WearRealtimeTalkStatus
 
 internal enum class ActiveTalkState(
   val status: WearRealtimeTalkStatus,

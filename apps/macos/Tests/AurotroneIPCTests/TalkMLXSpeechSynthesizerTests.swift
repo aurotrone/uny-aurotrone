@@ -1,7 +1,7 @@
 import Darwin
 import Foundation
-import OKit
-import OMLXTTSProtocol
+import AurotroneKit
+import AurotroneMLXTTSProtocol
 import Testing
 @testable import Aurotrone
 
@@ -11,10 +11,10 @@ struct TalkMLXSpeechSynthesizerTests {
     @Test @MainActor
     func `shutdown reaps a TERM-resistant helper before returning`() async throws {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-mlx-tts-lifecycle-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-mlx-tts-lifecycle-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
-        let helper = directory.appendingPathComponent("o-mlx-tts-test-helper")
+        let helper = directory.appendingPathComponent("aurotrone-mlx-tts-test-helper")
         let pidFile = directory.appendingPathComponent("helper.pid")
         let readyFrame = directory.appendingPathComponent("ready.frame")
         let requestByte = directory.appendingPathComponent("request.byte")

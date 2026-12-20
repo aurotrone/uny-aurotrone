@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { captureEnv } from "o/plugin-sdk/test-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { captureEnv } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMiniMaxWebSearchProvider } from "./minimax-web-search-provider.js";
 
@@ -7,7 +7,7 @@ const apiKey = "minimax-test-key";
 
 function createTool(
   webSearch: { apiKey?: string; region?: string } = { apiKey },
-  config: OConfig = {},
+  config: AurotroneConfig = {},
   cacheTtlMinutes?: number,
 ) {
   const tool = createMiniMaxWebSearchProvider().createTool({
@@ -103,10 +103,10 @@ describe("minimax web search provider", () => {
 
   const globalEndpoint = "https://api.minimax.io/v1/coding_plan/search";
   const cnEndpoint = "https://api.minimaxi.com/v1/coding_plan/search";
-  const cnProvider = (id = "minimax"): OConfig => ({
+  const cnProvider = (id = "minimax"): AurotroneConfig => ({
     models: { providers: { [id]: { baseUrl: "https://api.minimaxi.com/v1", models: [] } } },
   });
-  it.each<[string, string, Record<string, string>?, OConfig?, string?]>([
+  it.each<[string, string, Record<string, string>?, AurotroneConfig?, string?]>([
     [
       "configured global over CN provider",
       globalEndpoint,

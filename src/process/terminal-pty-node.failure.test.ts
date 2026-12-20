@@ -57,7 +57,7 @@ afterEach(async () => {
 });
 
 it("runs the terminal helper from the standalone image instead of a host Node", async () => {
-  vi.stubGlobal("__oStandaloneIsEmbeddedModule", (filename: string) =>
+  vi.stubGlobal("__aurotroneStandaloneIsEmbeddedModule", (filename: string) =>
     filename.includes("terminal-pty-worker"),
   );
   vi.mocked(resolveNodeRuntimeExecutableAsync).mockResolvedValue(undefined);
@@ -125,7 +125,7 @@ it.runIf(process.platform !== "win32")("joins the cancelled PTY helper", async (
 });
 
 it("settles a real helper spawn failure without requiring an exit event", async () => {
-  executable = path.join(tempDirs.make("o-pty-missing-node-"), "missing-node");
+  executable = path.join(tempDirs.make("aurotrone-pty-missing-node-"), "missing-node");
   await expect(spawnNodeTerminalPty(params)).rejects.toMatchObject({ code: "ENOENT" });
   expect(helper?.pid).toBeUndefined();
   expect(helper?.stdout?.readableEnded || helper?.stdout?.destroyed).toBe(true);

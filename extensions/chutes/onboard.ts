@@ -1,11 +1,11 @@
-import { readManifestProviderDefaultModelRef } from "o/plugin-sdk/provider-catalog-shared";
+import { readManifestProviderDefaultModelRef } from "aurotrone/plugin-sdk/provider-catalog-shared";
 import {
   applyAgentDefaultModelPrimary,
   createModelCatalogPresetAppliers,
-  type OConfig,
-} from "o/plugin-sdk/provider-onboard";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/provider-onboard";
 import { CHUTES_BASE_URL, CHUTES_MODEL_CATALOG } from "./models.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 export const CHUTES_DEFAULT_MODEL_ID = manifest.modelCatalog.providers.chutes.defaultModel;
 export const CHUTES_DEFAULT_MODEL_REF = readManifestProviderDefaultModelRef(manifest, "chutes")!;
@@ -14,7 +14,7 @@ export const { applyProviderConfig: applyChutesProviderConfig } = createModelCat
   []
 >({
   primaryModelRef: CHUTES_DEFAULT_MODEL_REF,
-  resolveParams: (cfg: OConfig) => ({
+  resolveParams: (cfg: AurotroneConfig) => ({
     providerId: "chutes",
     api: "openai-completions",
     baseUrl: CHUTES_BASE_URL,
@@ -30,7 +30,7 @@ export const { applyProviderConfig: applyChutesProviderConfig } = createModelCat
   }),
 });
 
-export function applyChutesConfig(cfg: OConfig): OConfig {
+export function applyChutesConfig(cfg: AurotroneConfig): AurotroneConfig {
   const next = applyChutesProviderConfig(cfg);
   return {
     ...next,
@@ -51,6 +51,6 @@ export function applyChutesConfig(cfg: OConfig): OConfig {
   };
 }
 
-export function applyChutesApiKeyConfig(cfg: OConfig): OConfig {
+export function applyChutesApiKeyConfig(cfg: AurotroneConfig): AurotroneConfig {
   return applyAgentDefaultModelPrimary(applyChutesProviderConfig(cfg), CHUTES_DEFAULT_MODEL_REF);
 }

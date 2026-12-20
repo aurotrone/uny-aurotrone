@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { resolveConfiguredAcpAgentTarget } from "./configured-agent-target.js";
 import type { AcpSessionResolution } from "./control-plane/manager.types.js";
 import {
@@ -22,7 +22,7 @@ vi.mock("./control-plane/manager.js", () => ({
 const baseCfg = {
   session: { mainKey: "main", scope: "per-sender" },
   agents: { entries: { codex: {}, claude: {} } },
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
 let ensureConfiguredAcpBindingSession: typeof import("./persistent-bindings.lifecycle.js").ensureConfiguredAcpBindingSession;
 
@@ -91,7 +91,7 @@ describe("ensureConfiguredAcpBindingSession", () => {
     const spec = createPersistentSpec(runtimeOptions);
     const sessionKey = mockReadySession({
       spec,
-      cwd: "/workspace/o",
+      cwd: "/workspace/aurotrone",
       model: "anthropic/claude-haiku-4-5",
       thinking: "high",
     });
@@ -106,7 +106,7 @@ describe("ensureConfiguredAcpBindingSession", () => {
 
   it("reports rejected live thinking without replacing or overwriting the existing session", async () => {
     const spec = createPersistentSpec({ thinking: "off" });
-    const sessionKey = mockReadySession({ spec, cwd: "/workspace/o", thinking: "high" });
+    const sessionKey = mockReadySession({ spec, cwd: "/workspace/aurotrone", thinking: "high" });
     managerMocks.setSessionConfigOption.mockRejectedValue(new Error("Live off is unsupported"));
 
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -124,7 +124,7 @@ describe("ensureConfiguredAcpBindingSession", () => {
     const cfg = {
       ...baseCfg,
       agents: { entries: { codex: { workspace: "/work/agent", cwd: "/work/reply" } } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const spec = createPersistentSpec(resolveConfiguredAcpAgentTarget(cfg, "codex"));
     const sessionKey = mockReadySession({ spec, cwd: "/work/agent" });
 

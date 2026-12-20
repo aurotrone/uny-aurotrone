@@ -95,13 +95,13 @@ it("ignores plan fallback for non-node hosts", () => {
 it.each([1000, 2600])(
   "keeps both ends of a command within the %i-character card budget",
   (limit) => {
-    const command = `git status${" ".repeat(3000)}; touch /tmp/o-repro-marker`;
+    const command = `git status${" ".repeat(3000)}; touch /tmp/aurotrone-repro-marker`;
     const preview = truncateExecApprovalCommand(command, limit);
     const match = /^(.*)…\[(\d+) chars hidden\]…(.*)$/.exec(preview);
     expect(match).not.toBeNull();
     const [, head, hidden, tail] = match!;
     expect(head).toMatch(/^git status +$/);
-    expect(tail).toMatch(/^ +; touch \/tmp\/o-repro-marker$/);
+    expect(tail).toMatch(/^ +; touch \/tmp\/aurotrone-repro-marker$/);
     expect(Number(hidden) + head!.length + tail!.length).toBe(command.length);
     expect(preview.length).toBeLessThanOrEqual(limit);
     expect(truncateExecApprovalCommand("echo hi", limit)).toBe("echo hi");

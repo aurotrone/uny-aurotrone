@@ -8,26 +8,26 @@ import {
   type DatabasePathIdentity,
 } from "../infra/sqlite-worker-identity.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { resolveDatabasePath } from "./o-state-db.paths.js";
+import { resolveDatabasePath } from "./aurotrone-state-db.paths.js";
 import {
-  getODatabaseMaintenanceScope,
+  getAurotroneDatabaseMaintenanceScope,
   maintenanceResources,
   runMaintenance,
   type AgentSchemaMigration,
   type MaintenanceResource,
-  type ODatabaseMaintenanceScope,
-} from "./o-state-maintenance-context.js";
+  type AurotroneDatabaseMaintenanceScope,
+} from "./aurotrone-state-maintenance-context.js";
 
-export type { ODatabaseMaintenanceScope } from "./o-state-maintenance-context.js";
+export type { AurotroneDatabaseMaintenanceScope } from "./aurotrone-state-maintenance-context.js";
 export {
-  captureODatabaseMaintenanceResource,
-  getODatabaseMaintenanceResourceScope,
-  getODatabaseMaintenanceScope,
-  isODatabaseMaintenanceResourceOwned,
-  isODatabaseMaintenanceWorkerAccess,
-  observeODatabaseMaintenanceResource,
-  runOutsideODatabaseMaintenanceScope,
-} from "./o-state-maintenance-context.js";
+  captureAurotroneDatabaseMaintenanceResource,
+  getAurotroneDatabaseMaintenanceResourceScope,
+  getAurotroneDatabaseMaintenanceScope,
+  isAurotroneDatabaseMaintenanceResourceOwned,
+  isAurotroneDatabaseMaintenanceWorkerAccess,
+  observeAurotroneDatabaseMaintenanceResource,
+  runOutsideAurotroneDatabaseMaintenanceScope,
+} from "./aurotrone-state-maintenance-context.js";
 
 const STATE_DATABASE_READ_ADMISSION_INVALIDATED = "STATE_DATABASE_READ_ADMISSION_INVALIDATED";
 
@@ -39,24 +39,24 @@ export function isStateDatabaseReadAdmissionInvalidatedError(error: unknown): bo
   return extractErrorCode(error) === STATE_DATABASE_READ_ADMISSION_INVALIDATED;
 }
 
-export type OStateDatabaseReadAdmission = {
+export type AurotroneStateDatabaseReadAdmission = {
   readonly databasePath: string;
   readonly coordinationKey: string;
   readonly identity: DatabasePathIdentity;
   readonly createdIdentity?: DatabasePathIdentity;
-  captureIntegrity?: () => OStateIntegrityAdmission;
+  captureIntegrity?: () => AurotroneStateIntegrityAdmission;
   isCurrent: () => boolean;
   assertCurrent: () => void;
 };
-export type OStateIntegrityAdmission = {
+export type AurotroneStateIntegrityAdmission = {
   identity: DatabasePathIdentity;
   readonly lifetime: { readonly revision: SharedArrayBuffer; readonly epoch: bigint };
   readonly revision: SharedArrayBuffer;
   readonly epoch: bigint;
   readonly proof: SharedArrayBuffer;
 };
-export type OStateDatabaseAsyncResource = {
-  admission?: Pick<OStateDatabaseReadAdmission, "identity">;
+export type AurotroneStateDatabaseAsyncResource = {
+  admission?: Pick<AurotroneStateDatabaseReadAdmission, "identity">;
   phase?: "after-resources";
   close: (identity?: DatabasePathIdentity) => Promise<void>;
 };
@@ -66,19 +66,19 @@ type IdentityRecord = {
   identity: DatabasePathIdentity;
   createdIdentity?: DatabasePathIdentity;
   paths: Set<string>;
-  generation: { integrity: OStateIntegrityAdmission };
-  admissions: Map<string, OStateDatabaseReadAdmission>;
+  generation: { integrity: AurotroneStateIntegrityAdmission };
+  admissions: Map<string, AurotroneStateDatabaseReadAdmission>;
 };
 type ReadSeal = { record?: IdentityRecord };
 type CloseAttempt = {
   seal?: ReadSeal;
   superseded?: true;
-  retained: Set<OStateDatabaseAsyncResource>;
+  retained: Set<AurotroneStateDatabaseAsyncResource>;
   pending?: Promise<boolean>;
-  queue?: Set<OStateDatabaseAsyncResource>;
+  queue?: Set<AurotroneStateDatabaseAsyncResource>;
 };
 
-export function createODatabaseMaintenanceScope(
+export function createAurotroneDatabaseMaintenanceScope(
   options?:
     | {
         schemaMaintenance?: false;
@@ -92,8 +92,8 @@ export function createODatabaseMaintenanceScope(
         assertOwnerCurrent: (access?: "read") => void;
         assertDatabaseAccess?: (databasePath: string) => void;
       },
-): ODatabaseMaintenanceScope {
-  const parent = getODatabaseMaintenanceScope();
+): AurotroneDatabaseMaintenanceScope {
+  const parent = getAurotroneDatabaseMaintenanceScope();
   const assertOwnerCurrent = options?.assertOwnerCurrent;
   const assertDatabaseAccess = options?.assertDatabaseAccess;
   const pending = new Set<Promise<unknown>>();
@@ -114,7 +114,7 @@ export function createODatabaseMaintenanceScope(
       throw new Error("Database maintenance resource admission is closed");
     }
   };
-  const scope: ODatabaseMaintenanceScope = {
+  const scope: AurotroneDatabaseMaintenanceScope = {
     ownsSchemaMaintenance:
       options?.schemaMaintenance === true || parent?.ownsSchemaMaintenance === true,
     sqliteIntegrityCheck: options?.sqliteIntegrityCheck ?? parent?.sqliteIntegrityCheck,
@@ -277,8 +277,8 @@ export function createODatabaseMaintenanceScope(
   return scope;
 }
 
-export function createOStateDatabaseAsyncLifecycle() {
-  const resources = new Set<OStateDatabaseAsyncResource>();
+export function createAurotroneStateDatabaseAsyncLifecycle() {
+  const resources = new Set<AurotroneStateDatabaseAsyncResource>();
   const records = new Map<string, IdentityRecord>();
   const recordsByPath = new Map<string, IdentityRecord>();
   const seals = new Set<ReadSeal>();
@@ -469,7 +469,7 @@ export function createOStateDatabaseAsyncLifecycle() {
   const captureRecord = (
     record: IdentityRecord,
     databasePath: string,
-  ): OStateDatabaseReadAdmission => {
+  ): AurotroneStateDatabaseReadAdmission => {
     const previous = record.admissions.get(databasePath);
     if (previous) {
       return previous;
@@ -478,7 +478,7 @@ export function createOStateDatabaseAsyncLifecycle() {
     const isRetained = () =>
       records.get(record.identity.key) === record &&
       record.admissions.get(databasePath) === admission;
-    const admission: OStateDatabaseReadAdmission = Object.freeze({
+    const admission: AurotroneStateDatabaseReadAdmission = Object.freeze({
       databasePath,
       coordinationKey: record.coordinationKey,
       get identity() {
@@ -523,7 +523,7 @@ export function createOStateDatabaseAsyncLifecycle() {
     knownIdentity(this: void, pathname: string): DatabasePathIdentity | undefined {
       return known(pathname)?.identity;
     },
-    integrity(this: void, pathname: string): OStateIntegrityAdmission | undefined {
+    integrity(this: void, pathname: string): AurotroneStateIntegrityAdmission | undefined {
       const record = resolveForNative(pathname);
       return record && !isSealed(record)
         ? captureRecord(record, resolveDatabasePath({ path: pathname })).captureIntegrity?.()
@@ -535,7 +535,7 @@ export function createOStateDatabaseAsyncLifecycle() {
       createdIdentity?: DatabasePathIdentity,
     ): {
       identity: DatabasePathIdentity;
-      admission: OStateDatabaseReadAdmission;
+      admission: AurotroneStateDatabaseReadAdmission;
     } {
       const resolvedPath = resolveDatabasePath({ path: pathname });
       const identity = preparedIdentity ?? readDatabasePathIdentitySync(resolvedPath);
@@ -562,7 +562,7 @@ export function createOStateDatabaseAsyncLifecycle() {
       bindPath(record, preparedIdentity ? record.identity.canonicalPath : identity.canonicalPath);
       return { identity, admission: captureRecord(record, resolvedPath) };
     },
-    async retireChangedAdmission(admission: OStateDatabaseReadAdmission): Promise<void> {
+    async retireChangedAdmission(admission: AurotroneStateDatabaseReadAdmission): Promise<void> {
       admission.assertCurrent();
       const record = records.get(admission.identity.key);
       const observed = await readDatabasePathIdentity(admission.databasePath);
@@ -581,7 +581,7 @@ export function createOStateDatabaseAsyncLifecycle() {
         }
       }
     },
-    register(this: void, resource: OStateDatabaseAsyncResource): () => void {
+    register(this: void, resource: AurotroneStateDatabaseAsyncResource): () => void {
       resources.add(resource);
       for (const attempt of attempts.values()) {
         attempt.queue?.add(resource);
@@ -594,7 +594,7 @@ export function createOStateDatabaseAsyncLifecycle() {
       this: void,
       pathname: string,
       preparedIdentity?: DatabasePathIdentity,
-    ): OStateDatabaseReadAdmission {
+    ): AurotroneStateDatabaseReadAdmission {
       const cached = recordsByPath.get(pathname);
       const retained = cached?.admissions.get(pathname);
       if (cached && retained && cached.identity.key.startsWith("file:")) {

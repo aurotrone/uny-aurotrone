@@ -1,4 +1,4 @@
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { canonicalizeCronModelReplacementAliases } from "../cron/legacy-repair.js";
 import { maybeRepairCodexSessionRoutes } from "./codex-route-session-repair.js";
 import { createModelAliasCanonicalizer } from "./model-alias-canonicalization.js";
@@ -7,7 +7,7 @@ import { prepareModelReplacementConfig } from "./model-replacement-config.js";
 import type { DoctorModelReplacement } from "./model-replacement.js";
 
 export async function prepareExplicitModelReplacement(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   choices: readonly DoctorModelReplacement[];
 }): Promise<{ changes: string[]; warnings: string[] }> {

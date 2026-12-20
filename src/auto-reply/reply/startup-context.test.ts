@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { buildSessionStartupContextPrelude, shouldApplyStartupContext } from "./startup-context.js";
 
 let workspaceDir: string;
@@ -13,7 +13,7 @@ function writeMemoryFile(filename: string, contents: string) {
 }
 
 type StartupOptions = Pick<
-  NonNullable<NonNullable<OConfig["agents"]>["defaults"]>,
+  NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>,
   "startupContext" | "userTimezone"
 >;
 type WindowCase = Record<"scenario" | "timezone" | "today" | "yesterday" | "excluded", string> &
@@ -33,7 +33,7 @@ function buildPrelude({
 
 describe("buildSessionStartupContextPrelude", () => {
   beforeEach(async () => {
-    workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-startup-context-"));
+    workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-startup-context-"));
     await fs.mkdir(path.join(workspaceDir, "memory"));
   });
   afterEach(async () => {

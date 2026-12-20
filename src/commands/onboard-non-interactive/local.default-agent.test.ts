@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readConfigFileSnapshot, resetConfigRuntimeState } from "../../config/io.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { RuntimeEnv } from "../../runtime.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import type { OnboardOptions } from "../onboard-types.js";
 
 const mocks = vi.hoisted(() => ({
@@ -26,7 +26,7 @@ vi.mock("../../config/logging.js", async (importOriginal) => ({
 
 vi.mock("../onboard-helpers.js", () => ({
   DEFAULT_WORKSPACE: "/tmp/default-workspace",
-  applyWizardMetadata: (config: OConfig) => config,
+  applyWizardMetadata: (config: AurotroneConfig) => config,
   ensureWorkspaceAndSessions: mocks.ensureWorkspaceAndSessions,
   resolveLocalControlUiProbeLinks: vi.fn(),
   waitForGatewayReachable: vi.fn(),
@@ -55,8 +55,8 @@ import { runNonInteractiveSetup } from "../onboard-non-interactive.js";
 import { runNonInteractiveLocalSetup } from "./local.js";
 
 afterEach(() => {
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   resetConfigRuntimeState();
 });
 
@@ -72,7 +72,7 @@ const localOptions = {
 
 function runLocal(
   opts: Partial<OnboardOptions>,
-  baseConfig: OConfig = {},
+  baseConfig: AurotroneConfig = {},
   sourceConfigBeforeMigrations = baseConfig,
 ) {
   return runNonInteractiveLocalSetup({
@@ -102,10 +102,10 @@ describe("runNonInteractiveLocalSetup default-agent ownership", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.applyAuthChoice.mockImplementation(
-      async ({ nextConfig }: { nextConfig: OConfig }) => nextConfig,
+      async ({ nextConfig }: { nextConfig: AurotroneConfig }) => nextConfig,
     );
     mocks.applyGatewayConfig.mockImplementation(
-      ({ nextConfig }: { nextConfig: OConfig }) => ({
+      ({ nextConfig }: { nextConfig: AurotroneConfig }) => ({
         nextConfig,
         port: 18789,
         bind: "loopback",
@@ -115,9 +115,9 @@ describe("runNonInteractiveLocalSetup default-agent ownership", () => {
     );
     mocks.commitConfig
       .mockReset()
-      .mockImplementation(async ({ nextConfig }: { nextConfig: OConfig }) => nextConfig);
+      .mockImplementation(async ({ nextConfig }: { nextConfig: AurotroneConfig }) => nextConfig);
     mocks.ensureOnboardingAgent.mockImplementation(
-      async ({ config }: { config: OConfig }) => ({
+      async ({ config }: { config: AurotroneConfig }) => ({
         config,
         agentId: "ops",
         bootstrapPending: false,
@@ -176,7 +176,7 @@ describe("runNonInteractiveLocalSetup default-agent ownership", () => {
     "records saved $saved and requested $requested skills manager as $expected",
     ({ saved, requested, expected, skipSkills }) =>
       withTempHome(async () => {
-        const baseConfig: OConfig = {
+        const baseConfig: AurotroneConfig = {
           agents: { entries: { ops: {} } },
           skills: { install: { nodeManager: saved, preferBrew: false } },
         };
@@ -273,14 +273,14 @@ describe("runNonInteractiveLocalSetup default-agent ownership", () => {
         }
         resetConfigRuntimeState();
         let foreignRaw: string | undefined;
-        const withModel = (config: OConfig, primary: string): OConfig => ({
+        const withModel = (config: AurotroneConfig, primary: string): AurotroneConfig => ({
           ...config,
           agents: {
             ...config.agents,
             defaults: { ...config.agents?.defaults, model: { primary } },
           },
         });
-        const writeForeignConfig = async (config: OConfig) => {
+        const writeForeignConfig = async (config: AurotroneConfig) => {
           foreignRaw = JSON.stringify(withModel(config, "fixture/foreign"));
           await fs.writeFile(configPath, foreignRaw);
         };

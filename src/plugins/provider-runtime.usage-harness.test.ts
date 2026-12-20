@@ -6,7 +6,7 @@ import {
   makeTempDir,
   resetPluginAutoEnableTestState,
 } from "../config/plugin-auto-enable.test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveProviderUsageSnapshotWithPlugin } from "./provider-runtime.js";
 import { writeArtifacts } from "./public-surface.test-support.js";
 import { createEmptyPluginRegistry } from "./registry-empty.js";
@@ -22,7 +22,7 @@ function makeCodexManifestEnv(): NodeJS.ProcessEnv {
   const pluginDir = path.join(bundledPluginsDir, "codex");
   writeArtifacts(pluginDir, {
     "package.json": { name: "@aurotrone/codex-test", aurotrone: { extensions: ["./index.cjs"] } },
-    "o.plugin.json": {
+    "aurotrone.plugin.json": {
       id: "codex",
       activation: { onAgentHarnesses: ["codex"] },
       configSchema: { type: "object" },
@@ -51,7 +51,7 @@ const usageSnapshot = {
 
 function usageParams(
   provider: string,
-  config: OConfig = {},
+  config: AurotroneConfig = {},
   env: NodeJS.ProcessEnv = {},
   workspaceDir = process.cwd(),
 ) {
@@ -90,11 +90,11 @@ it("does not reuse an unrelated Gateway registry for cold harness usage", async 
 
 it.each([
   {
-    config: { plugins: { enabled: false } } satisfies OConfig,
+    config: { plugins: { enabled: false } } satisfies AurotroneConfig,
     expectedReason: "plugins disabled",
   },
   {
-    config: { plugins: { allow: ["openai", "memory-core"] } } satisfies OConfig,
+    config: { plugins: { allow: ["openai", "memory-core"] } } satisfies AurotroneConfig,
     expectedReason: "not in allowlist",
   },
 ])("reports $expectedReason in cold usage diagnostics", async ({ config, expectedReason }) => {

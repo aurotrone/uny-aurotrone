@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { withTestTimeout } from "../../test/helpers/promise.js";
 import { reloadSharedAuthStoreOwnership } from "../agents/auth-profiles/path-resolve.async.js";
 import { loadAuthProfileStoreForRuntime } from "../agents/auth-profiles/store-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveRuntimeProcessEntrypointUrl } from "../infra/runtime-process-url.js";
 import { readServiceChildMessage } from "../process/supervisor/service-child-protocol.js";
 import { withEnv } from "../test-utils/env.js";
@@ -287,11 +287,11 @@ export const writeJsonFixture = (file: string, value: unknown) =>
   writeFile(file, `${JSON.stringify(value, null, 2)}\n`, "utf8");
 
 export async function prepareLocalAuthProviderFixture(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   tempDir: string;
   providerId: string;
   storeToken: boolean;
-}): Promise<OConfig> {
+}): Promise<AurotroneConfig> {
   const { config, tempDir, providerId, storeToken } = params;
   const method = storeToken ? "device" : "api-key";
   const label = storeToken ? "T05 local auth token" : "T05 local auth API key";
@@ -305,7 +305,7 @@ export async function prepareLocalAuthProviderFixture(params: {
       type: "module",
       aurotrone: { extensions: ["./index.js"] },
     }),
-    writeJsonFixture(path.join(pluginDir, "o.plugin.json"), {
+    writeJsonFixture(path.join(pluginDir, "aurotrone.plugin.json"), {
       id: pluginId,
       name: "T05 Local Auth Fixture",
       providers: [providerId],

@@ -1,9 +1,9 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 
 export async function validateTestChannelConfig(
   channelId: string,
   channelConfig: unknown,
-): Promise<OConfig> {
+): Promise<AurotroneConfig> {
   const { validateConfigObjectRaw } = await import("../../config/validation-core.js");
   const result = validateConfigObjectRaw({ channels: { [channelId]: channelConfig } });
   if (!result.ok) {

@@ -8,26 +8,26 @@ import { runWithSqliteBusyTimeout } from "../infra/sqlite-busy-timeout.js";
 import { resolveSqliteInspectionSignal } from "../infra/sqlite-readonly-worker-context.js";
 import { prepareSqliteReadOnlyLocation } from "../infra/sqlite-snapshot-source.js";
 import { isLiveStateRead } from "./artifact-preserving-state-reads.js";
-import { createAgentDatabaseLeaseStaleReasonReader } from "./o-agent-db-lease-provenance.js";
-import { readAgentDatabaseLeases } from "./o-agent-db-lease-rows.js";
-import { OAgentDatabaseLeaseActiveError } from "./o-agent-db-lease.js";
-import { AurotroneStateDatabaseCache } from "./o-state-db-cache.js";
+import { createAgentDatabaseLeaseStaleReasonReader } from "./aurotrone-agent-db-lease-provenance.js";
+import { readAgentDatabaseLeases } from "./aurotrone-agent-db-lease-rows.js";
+import { AurotroneAgentDatabaseLeaseActiveError } from "./aurotrone-agent-db-lease.js";
+import { openAuroStateDatabaseCache } from "./aurotrone-state-db-cache.js";
 import type {
-  OStateDatabaseOptions,
-  OStateSchemaReadAdmission,
-} from "./o-state-db-contract.js";
-import { isStatePostgres } from "./o-state-db-engine.js";
-import { withOStateReadOnlyLocation } from "./o-state-db-read-connection.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
+  AurotroneStateDatabaseOptions,
+  AurotroneStateSchemaReadAdmission,
+} from "./aurotrone-state-db-contract.js";
+import { isStatePostgres } from "./aurotrone-state-db-engine.js";
+import { withAurotroneStateReadOnlyLocation } from "./aurotrone-state-db-read-connection.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
 
-export async function readActiveOAgentDatabaseLeasesReadOnly(
-  options: OStateDatabaseOptions = {},
-  admitSchema?: OStateSchemaReadAdmission,
+export async function readActiveAurotroneAgentDatabaseLeasesReadOnly(
+  options: AurotroneStateDatabaseOptions = {},
+  admitSchema?: AurotroneStateSchemaReadAdmission,
   signal = resolveSqliteInspectionSignal(),
 ): Promise<ReturnType<typeof readAgentDatabaseLeases>> {
   signal?.throwIfAborted();
-  const pathname = path.resolve(options.path ?? resolveOStateSqlitePath(options.env));
+  const pathname = path.resolve(options.path ?? resolveAurotroneStateSqlitePath(options.env));
   try {
     await fs.promises.stat(pathname);
   } catch (error) {
@@ -36,8 +36,8 @@ export async function readActiveOAgentDatabaseLeasesReadOnly(
     }
     throw error;
   }
-  const cached = AurotroneStateDatabaseCache.isOStateDatabaseOpen(pathname)
-    ? AurotroneStateDatabaseCache.getOStateDatabaseIfOpenAtPath(pathname)
+  const cached = openAuroStateDatabaseCache.isAurotroneStateDatabaseOpen(pathname)
+    ? openAuroStateDatabaseCache.getAurotroneStateDatabaseIfOpenAtPath(pathname)
     : undefined;
   if (!cached) {
     const prepared =
@@ -52,8 +52,8 @@ export async function readActiveOAgentDatabaseLeasesReadOnly(
     try {
       signal?.throwIfAborted();
       return withEngineStoreAdmission(() =>
-        withOStateReadOnlyLocation(
-          ({ db }) => readActiveOAgentDatabaseLeasesInDatabase(db),
+        withAurotroneStateReadOnlyLocation(
+          ({ db }) => readActiveAurotroneAgentDatabaseLeasesInDatabase(db),
           pathname,
           prepared?.location ?? pathname,
           admitSchema,
@@ -71,14 +71,14 @@ export async function readActiveOAgentDatabaseLeasesReadOnly(
       ? undefined
       : admitSchema?.(cached.db);
     try {
-      return readActiveOAgentDatabaseLeasesInDatabase(cached.db);
+      return readActiveAurotroneAgentDatabaseLeasesInDatabase(cached.db);
     } finally {
       closeAdmission?.();
     }
   });
 }
 
-function readActiveOAgentDatabaseLeasesInDatabase(database: EngineConnection) {
+function readActiveAurotroneAgentDatabaseLeasesInDatabase(database: EngineConnection) {
   const read = () => {
     if (!tableExists(database, "agent_database_leases")) {
       return [];
@@ -89,15 +89,15 @@ function readActiveOAgentDatabaseLeasesInDatabase(database: EngineConnection) {
   return isPostgresSqlConnection(database) ? read() : runWithSqliteBusyTimeout(database, 250, read);
 }
 
-export async function assertNoOAgentDatabaseLeasesReadOnly(
-  options: OStateDatabaseOptions = {},
-  admitSchema?: OStateSchemaReadAdmission,
+export async function assertNoAurotroneAgentDatabaseLeasesReadOnly(
+  options: AurotroneStateDatabaseOptions = {},
+  admitSchema?: AurotroneStateSchemaReadAdmission,
   signal?: AbortSignal,
 ): Promise<void> {
-  const owners = await readActiveOAgentDatabaseLeasesReadOnly(options, admitSchema, signal);
+  const owners = await readActiveAurotroneAgentDatabaseLeasesReadOnly(options, admitSchema, signal);
   const [owner] = owners;
   if (owner) {
-    throw new OAgentDatabaseLeaseActiveError(
+    throw new AurotroneAgentDatabaseLeaseActiveError(
       `Agent ${owner.agent_id} database is still open in process ${owner.owner_pid}; stop the Gateway and other Aurotrone processes, or reboot, then rerun aurotrone doctor --fix.`,
       [...new Set(owners.map((row) => row.owner_pid))],
     );

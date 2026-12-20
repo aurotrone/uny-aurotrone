@@ -237,9 +237,9 @@ describe("Scheduled Task shutdown and SQLite handle release", () => {
           await fs.writeFile(path.join(tree, "release-launcher-forward.mjs"), "");
           await fs.writeFile(
             path.join(tree, ".aurotrone-launcher"),
-            path.join(install, "o-launcher.mjs"),
+            path.join(install, "aurotrone-launcher.mjs"),
           );
-          await fs.writeFile(path.join(install, "o-launcher.mjs"), "");
+          await fs.writeFile(path.join(install, "aurotrone-launcher.mjs"), "");
           await fs.writeFile(path.join(install, "aurotrone", "dist", "index.js"), "");
         }
         const native = (entry: string) =>
@@ -255,7 +255,7 @@ describe("Scheduled Task shutdown and SQLite handle release", () => {
           script,
           (await fs.readFile(script, "utf8")).replace(
             INSTALLED_GATEWAY_COMMAND_LINE,
-            native(path.join(prefix, "o-launcher.mjs")),
+            native(path.join(prefix, "aurotrone-launcher.mjs")),
           ),
         );
       }

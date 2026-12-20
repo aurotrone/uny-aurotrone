@@ -36,9 +36,9 @@ it.each(["gateway-only", "proxy", "block"] as const)(
       expect(prepared.route.upstream).toBe("https://api.openai.com/v1");
       expect(new URL(prepared.route.baseUrl).hostname).toBe("127.0.0.1");
       expect(prepared.config).toMatchObject({
-        model_provider: "o_token_sharing",
+        model_provider: "aurotrone_token_sharing",
         model_providers: {
-          o_token_sharing: {
+          aurotrone_token_sharing: {
             base_url: prepared.route.baseUrl,
             requires_openai_auth: true,
             supports_websockets: false,

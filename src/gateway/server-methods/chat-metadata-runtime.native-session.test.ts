@@ -5,11 +5,11 @@ import type { AgentHarness, AgentHarnessLegacyImplementation } from "../../agent
 import { modelDefinition } from "../../agents/model-auth.fixtures.test-support.js";
 import * as sessionAccessor from "../../config/sessions/session-accessor.js";
 import type { InternalSessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createPluginMetadataSnapshotFixture } from "../../plugins/plugin-metadata.test-support.js";
 import { createEmptyPluginRegistry } from "../../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   createChatMetadataHarness,
   createChatMetadataOwner,
@@ -22,7 +22,7 @@ import {
 
 const sol = { provider: "openai", id: "gpt-5.6-sol", name: "Sol" };
 const luna = { provider: "openai", id: "gpt-5.6-luna", name: "Luna" };
-const nativeConfig = (): OConfig => ({
+const nativeConfig = (): AurotroneConfig => ({
   agents: { defaults: { model: { primary: "openai/gpt-5.6-sol" } }, entries: { main: {} } },
 });
 function nativeRegistry(
@@ -158,7 +158,7 @@ describe("gateway chat metadata native session ownership", () => {
   test.each([false, true])(
     "keeps runtime-only startup projections scoped to their provider (default model: %s)",
     async (defaultModel) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         plugins: { entries: { copilot: { enabled: true } } },
         agents: {
           defaults: {
@@ -299,11 +299,11 @@ describe("gateway chat metadata native session ownership", () => {
     { change: "same-id lineage mutation", expectedNative: true },
     { change: "physical session replacement", expectedNative: false },
   ])("resolves $change after metadata preparation", (scenario) =>
-    withOTestState({ label: "metadata-native-lineage" }, async (state) => {
+    withAurotroneTestState({ label: "metadata-native-lineage" }, async (state) => {
       const config = {
         ...nativeConfig(),
         session: { store: state.path("alternate", "sessions.json") },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const harness = createChatMetadataHarness(config);
       const hostModels = [{ ...sol, available: false, unavailableReason: "missing-auth" }];
       const projection = { modelCatalog: hostModels, models: hostModels };

@@ -7,9 +7,9 @@ import {
 } from "../../infra/sqlite-schema-facts.js";
 import type { SessionRowFacts } from "../../sessions/session-row-changes.js";
 import { freezeJsonSnapshot } from "../../shared/immutable-data.js";
-import { findOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { readOAgentDatabase } from "../../state/o-agent-db-readonly-open.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import { findAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { readAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-readonly-open.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { SessionMetadataUnavailableError } from "../../state/session-metadata-unavailable-error.js";
 import type { ExactSessionEntry } from "./session-accessor.sqlite-contract.js";
 import {
@@ -120,7 +120,7 @@ function readCachedExactSessionEntries(
 }
 
 export function readExactSessionEntryCandidatesInDatabase(
-  database: Pick<OAgentDatabase, "agentId" | "db" | "path">,
+  database: Pick<AurotroneAgentDatabase, "agentId" | "db" | "path">,
   requests: readonly (readonly string[])[],
   projection: SessionEntryReadScope["projection"] | "delivery",
   options: { validation?: "canonical" } = {},
@@ -154,7 +154,7 @@ export function readExactSessionEntryCandidatesInDatabase(
     }
     let result: Result<ExactSessionEntry | undefined, unknown>;
     try {
-      const read = readOAgentDatabase(database, () => readPrepared(sessionKey));
+      const read = readAurotroneAgentDatabase(database, () => readPrepared(sessionKey));
       if (!read.found) {
         throw new SessionMetadataUnavailableError(read.reason);
       }
@@ -187,7 +187,7 @@ export function readExactSessionEntryCandidatesInDatabase(
   });
 }
 
-export function prepareSessionEntryCacheWrite(database: OAgentDatabase) {
+export function prepareSessionEntryCacheWrite(database: AurotroneAgentDatabase) {
   const before =
     !readSessionActorTransactionState(database) &&
     sessionEntryCaches.has(database.db) &&
@@ -204,7 +204,7 @@ export function prepareSessionEntryCacheWrite(database: OAgentDatabase) {
 }
 
 export function trackSessionEntryCacheWrite(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   write: () => void,
 ): SqliteSessionEntryCacheWriteGeneration | undefined {
   const complete = prepareSessionEntryCacheWrite(database);
@@ -213,7 +213,7 @@ export function trackSessionEntryCacheWrite(
 }
 
 export function preserveSessionEntryCacheAcrossWrite(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   write: () => void,
 ): void {
   const writeGeneration = trackSessionEntryCacheWrite(database, write);
@@ -368,7 +368,7 @@ export function publishSessionEntryCacheInvalidation(
     ...(entry ? { entry } : {}),
     fullEntry,
   });
-  const identity = findOAgentDatabaseIdentity(database);
+  const identity = findAurotroneAgentDatabaseIdentity(database);
   const sharingChange =
     update.sharingUnchanged || facts?.kind === "unchanged" || facts?.kind === "participants"
       ? "unchanged"
@@ -401,7 +401,7 @@ export function publishSessionEntryCacheInvalidation(
 }
 
 export function publishSessionEntryCacheParticipantUpdate(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionKey: string,
   params: {
     writeGeneration: SqliteSessionEntryCacheWriteGeneration | undefined;

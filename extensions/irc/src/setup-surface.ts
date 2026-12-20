@@ -1,6 +1,6 @@
-import { parseTcpPort } from "o/plugin-sdk/number-runtime";
-import { DEFAULT_ACCOUNT_ID } from "o/plugin-sdk/routing";
-import type { ChannelSetupDmPolicy, ChannelSetupWizard } from "o/plugin-sdk/setup";
+import { parseTcpPort } from "aurotrone/plugin-sdk/number-runtime";
+import { DEFAULT_ACCOUNT_ID } from "aurotrone/plugin-sdk/routing";
+import type { ChannelSetupDmPolicy, ChannelSetupWizard } from "aurotrone/plugin-sdk/setup";
 import {
   createAllowFromSection,
   createPromptParsedAllowFromForAccount,
@@ -9,13 +9,13 @@ import {
   formatDocsLink,
   setSetupChannelEnabled,
   splitSetupEntries,
-} from "o/plugin-sdk/setup";
+} from "aurotrone/plugin-sdk/setup";
 import {
   normalizeOptionalString,
   normalizeStringEntries,
   normalizeStringifiedOptionalString,
   uniqueStrings,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveDefaultIrcAccountId, resolveIrcAccount } from "./accounts.js";
 import {
   isChannelTarget,

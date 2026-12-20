@@ -1,4 +1,4 @@
-project: O.xcodeproj
+project: Aurotrone.xcodeproj
 schemes:
   - Aurotrone
 retain_codable_properties: true

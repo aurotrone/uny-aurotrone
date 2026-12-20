@@ -6,27 +6,27 @@ import {
   MEMORY_PATH_FTS_TRIGGER_DEFINITIONS,
 } from "../../packages/memory-host-sdk/src/host/memory-schema.js";
 import type { SqliteSchemaCompatibility } from "../infra/sqlite-schema-contract.js";
-import { CONTEXT_ENGINE_TURN_OUTBOX_TABLE } from "./o-agent-context-engine-turn-outbox-schema.js";
+import { CONTEXT_ENGINE_TURN_OUTBOX_TABLE } from "./aurotrone-agent-context-engine-turn-outbox-schema.js";
 import {
   FIRST_USE_ADDITIVE_AGENT_COLUMN_DEFINITIONS,
   STARTUP_ADDITIVE_AGENT_COLUMN_DEFINITIONS,
-} from "./o-agent-db-additive-columns.js";
-import { SESSION_PARTICIPANTS_TABLE } from "./o-agent-db-contract.js";
-import { SESSION_GOAL_OPERATIONS_TABLE } from "./o-agent-goal-operations-schema.js";
+} from "./aurotrone-agent-db-additive-columns.js";
+import { SESSION_PARTICIPANTS_TABLE } from "./aurotrone-agent-db-contract.js";
+import { SESSION_GOAL_OPERATIONS_TABLE } from "./aurotrone-agent-goal-operations-schema.js";
 import {
   SESSION_PENDING_INPUTS_TABLE,
   SESSION_INPUT_COMPLETIONS_TABLE,
-} from "./o-agent-pending-inputs-schema.js";
-import { SESSION_PROGRESS_CARDS_TABLE } from "./o-agent-progress-card-schema.js";
+} from "./aurotrone-agent-pending-inputs-schema.js";
+import { SESSION_PROGRESS_CARDS_TABLE } from "./aurotrone-agent-progress-card-schema.js";
 import {
   SESSION_TRANSCRIPT_ARCHIVES_TABLE,
   SESSION_TRANSCRIPT_COLD_CLEANUP_MARKS_TABLE,
-} from "./o-agent-session-transcript-archive-schema.js";
+} from "./aurotrone-agent-session-transcript-archive-schema.js";
 import {
   STANDING_INTENTS_FTS_SHADOW_TABLES,
   STANDING_INTENTS_FTS_TABLE,
   STANDING_INTENTS_TABLE,
-} from "./o-agent-standing-intents-schema.js";
+} from "./aurotrone-agent-standing-intents-schema.js";
 
 export const AGENT_SCHEMA_COMPATIBILITY = {
   allowCompatibleAdditiveColumns: true,

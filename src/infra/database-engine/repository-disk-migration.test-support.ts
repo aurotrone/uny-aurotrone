@@ -3,7 +3,7 @@ import { expect } from "vitest";
 import {
   ensureStatePostgresFragment,
   stateEngineSchema,
-} from "../../state/o-state-db-engine.js";
+} from "../../state/aurotrone-state-db-engine.js";
 import { openNodeSqliteDatabase } from "../node-sqlite.js";
 import { isPostgresSqlConnection } from "../sql-connection.js";
 import { withEngineStoreAdmission } from "./admission-scope.js";

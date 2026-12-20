@@ -25,7 +25,7 @@ export function TerminalPanelHostedActions(props: {
   return (
     <span ref={props.ref} style={{ display: "contents" }}>
       <Show when={props.view().mobile}>
-        <o-tooltip prop:content={t("terminal.dockBottom")}>
+        <aurotrone-tooltip prop:content={t("terminal.dockBottom")}>
           <button
             ref={nativeListener("click", () => props.view().onDock("bottom"))}
             class="oc-icon-button oc-icon-button--28 rail-header__action"
@@ -35,7 +35,7 @@ export function TerminalPanelHostedActions(props: {
           >
             <Icon name="panelBottomOpen" />
           </button>
-        </o-tooltip>
+        </aurotrone-tooltip>
       </Show>
     </span>
   );

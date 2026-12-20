@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { completeComposerPrediction } from "./composer-prediction-completion.js";
 
 const { completion, route } = vi.hoisted(() => ({ completion: vi.fn(), route: vi.fn() }));
@@ -19,7 +19,7 @@ const modelWithFallbacks = (primary: string, ...fallbacks: string[]) => ({ prima
 const runtime = (selectedHarnessId: string) => ({ selection: { selectedHarnessId } });
 function input(
   choice: "utility" | "default" | "conversation",
-  models: NonNullable<OConfig["agents"]>["defaults"] = defaults,
+  models: NonNullable<AurotroneConfig["agents"]>["defaults"] = defaults,
 ) {
   return {
     cfg: { agents: { defaults: models } },

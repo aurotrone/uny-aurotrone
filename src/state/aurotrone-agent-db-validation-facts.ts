@@ -9,15 +9,15 @@ import {
 } from "../infra/sqlite-database-admission.js";
 import type { SqliteSchemaFacts } from "../infra/sqlite-schema-facts.js";
 import {
-  findOAgentDatabaseIdentity,
-  readOAgentDatabaseIdentity,
-} from "./o-agent-db-identity.js";
+  findAurotroneAgentDatabaseIdentity,
+  readAurotroneAgentDatabaseIdentity,
+} from "./aurotrone-agent-db-identity.js";
 
 export type AgentValidationSchemaFacts =
   | { facts: SqliteSchemaFacts; postgres?: never }
   | { facts?: never; postgres: PostgresPhysicalFacts };
 
-export type OAgentDatabaseValidation = {
+export type AurotroneAgentDatabaseValidation = {
   agentId: string;
   identity: string;
   birthtime: string;
@@ -29,7 +29,7 @@ export type OAgentDatabaseValidation = {
   schema?: AgentValidationSchemaFacts & { valid: SharedArrayBuffer };
 };
 
-export const agentDatabaseValidationKey: SqliteDatabaseAdmissionKey<OAgentDatabaseValidation> =
+export const agentDatabaseValidationKey: SqliteDatabaseAdmissionKey<AurotroneAgentDatabaseValidation> =
   {
     name: "agent.completed-validation",
     lifetime: "process",
@@ -38,7 +38,7 @@ export const agentDatabaseValidationKey: SqliteDatabaseAdmissionKey<OAgentDataba
         return undefined;
       }
       // SAFETY: Only the admitted agent schema owner publishes this private fact key.
-      const validation = value as OAgentDatabaseValidation;
+      const validation = value as AurotroneAgentDatabaseValidation;
       validation.revokedBy ??= new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT);
       return validation;
     },
@@ -46,9 +46,9 @@ export const agentDatabaseValidationKey: SqliteDatabaseAdmissionKey<OAgentDataba
 
 export function matchesAgentDatabaseValidation(
   database: { db: EngineConnection; agentId: string },
-  validation: OAgentDatabaseValidation,
+  validation: AurotroneAgentDatabaseValidation,
 ): boolean {
-  const identity = findOAgentDatabaseIdentity(database);
+  const identity = findAurotroneAgentDatabaseIdentity(database);
   return (
     validation.agentId === database.agentId &&
     validation.identity === identity?.identity &&
@@ -87,7 +87,7 @@ export type AgentValidationRevoker = Exclude<
 >;
 
 export function revokeAgentDatabaseValidation(
-  validation: Pick<OAgentDatabaseValidation, "valid" | "revokedBy">,
+  validation: Pick<AurotroneAgentDatabaseValidation, "valid" | "revokedBy">,
   revoker: AgentValidationRevoker,
 ): void {
   if (Atomics.load(new Int32Array(validation.valid), 0) === 1) {
@@ -103,7 +103,7 @@ export function revokeAgentDatabaseValidation(
 export function describeAgentDatabaseValidationMismatch(
   database: { db: EngineConnection; agentId: string },
   validation: Pick<
-    OAgentDatabaseValidation,
+    AurotroneAgentDatabaseValidation,
     "agentId" | "identity" | "birthtime" | "valid" | "revokedBy"
   >,
 ): string {
@@ -114,15 +114,15 @@ export function describeAgentDatabaseValidationMismatch(
   if (validation.agentId !== database.agentId) {
     return `the receipt belongs to agent ${validation.agentId}, not ${database.agentId}`;
   }
-  const identity = findOAgentDatabaseIdentity(database);
+  const identity = findAurotroneAgentDatabaseIdentity(database);
   return `the open file is ${identity?.identity ?? "unidentified"}/${identity?.birthtime ?? "?"}, the receipt names ${validation.identity}/${validation.birthtime}`;
 }
 
-export function createOAgentDatabaseValidationReceipt(
+export function createAurotroneAgentDatabaseValidationReceipt(
   database: { db: EngineConnection; agentId: string },
   canonicalReady: boolean,
-): OAgentDatabaseValidation {
-  const { identity, birthtime } = readOAgentDatabaseIdentity(database);
+): AurotroneAgentDatabaseValidation {
+  const { identity, birthtime } = readAurotroneAgentDatabaseIdentity(database);
   if (typeof identity !== "string" || birthtime === undefined) {
     throw new Error("Only persistent agent databases retain integrity validation");
   }

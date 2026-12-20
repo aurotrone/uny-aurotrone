@@ -5,7 +5,7 @@ import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 type PluginForcedRetirementObserver = (pluginId: string, callTrace: DiagnosticTraceContext) => void;
 
 const observers = resolveGlobalSingleton(
-  Symbol.for("o.pluginForcedRetirementObservers"),
+  Symbol.for("aurotrone.pluginForcedRetirementObservers"),
   () => new AsyncLocalStorage<PluginForcedRetirementObserver>(),
 );
 

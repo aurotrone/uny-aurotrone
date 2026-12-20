@@ -1,8 +1,8 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @MainActor
 private final class ApprovalPrompterGatewayFixture {
@@ -37,13 +37,13 @@ private final class ApprovalPrompterGatewayFixture {
             "expiresAtMs": nowMs + 60000,
         ])
         await self.sendEvent(
-            name: systemAgent ? "o.approval.requested" : "exec.approval.requested",
+            name: systemAgent ? "aurotrone.approval.requested" : "exec.approval.requested",
             payload: payload)
     }
 
     func sendResolved(id: String, systemAgent: Bool = false) async {
         await self.sendEvent(
-            name: systemAgent ? "o.approval.resolved" : "exec.approval.resolved",
+            name: systemAgent ? "aurotrone.approval.resolved" : "exec.approval.resolved",
             payload: AnyCodable(["id": id]))
     }
 

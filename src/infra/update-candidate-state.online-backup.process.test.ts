@@ -88,8 +88,8 @@ it.for(["snapshot", "discover"] as const)(
       const stateDir = path.join(root, "source");
       const targetStateDir = path.join(root, "candidate");
       const candidateRoot = path.join(root, "package");
-      const shared = path.join(stateDir, "state", "o.sqlite");
-      const agent = path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+      const shared = path.join(stateDir, "state", "aurotrone.sqlite");
+      const agent = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
       const supplemental = path.join(stateDir, "plugins", "workboard", "workboard.sqlite");
       const sources = [shared, agent, supplemental];
       for (const file of sources) {

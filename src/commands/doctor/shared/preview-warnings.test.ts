@@ -3,8 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/config.js";
-import type { OConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { AurotroneConfig } from "../../../config/config.js";
+import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
 import { createPluginMetadataSnapshotFixture } from "../../../plugins/plugin-metadata.test-support.js";
 import { collectDoctorPreviewNotes } from "./preview-warnings.js";
 
@@ -25,7 +25,7 @@ async function collectProfileConfiguredToolSectionWarningsThroughDoctor(
 }
 
 async function collectVisibleReplyToolPolicyWarningsThroughDoctor(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): Promise<string[]> {
   const warnings = await collectDoctorPreviewWarnings({
     cfg,
@@ -35,7 +35,7 @@ async function collectVisibleReplyToolPolicyWarningsThroughDoctor(
 }
 
 async function collectChannelBoundMessageToolPolicyWarningsThroughDoctor(
-  cfg: OConfigWithLegacyRoster,
+  cfg: AurotroneConfigWithLegacyRoster,
 ): Promise<string[]> {
   const warnings = await collectDoctorPreviewWarnings({
     cfg,
@@ -54,14 +54,14 @@ vi.mock("../../../state/user-profiles-owner-migration.js", () => ({
 
 const commandSecretState = vi.hoisted(() => ({
   targetIds: new Set<string>(),
-  resolvedConfig: undefined as OConfig | undefined,
+  resolvedConfig: undefined as AurotroneConfig | undefined,
   diagnostics: [] as string[],
 }));
 
 const tempRoots = new Set<string>();
 
 vi.mock("../../../cli/command-secret-gateway.js", () => ({
-  resolveCommandSecretRefsViaGateway: vi.fn(async (params: { config: OConfig }) => ({
+  resolveCommandSecretRefsViaGateway: vi.fn(async (params: { config: AurotroneConfig }) => ({
     resolvedConfig: commandSecretState.resolvedConfig ?? params.config,
     diagnostics: commandSecretState.diagnostics,
     targetStatesByPath: {},
@@ -131,7 +131,7 @@ vi.mock("../../../plugins/manifest-contract-eligibility.js", async (importOrigin
 
 vi.mock("../../../plugins/installed-plugin-index-records.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../plugins/installed-plugin-index-records.js")>()),
-  loadInstalledPluginIndexInstallRecordsSync: () => ({ "o-weixin": { source: "npm" } }),
+  loadInstalledPluginIndexInstallRecordsSync: () => ({ "aurotrone-weixin": { source: "npm" } }),
 }));
 
 // mock-isolation: Keep preview checks out of host auth stores.
@@ -236,7 +236,7 @@ describe("doctor preview warnings", () => {
   );
 
   it("reports merged gateway owner profiles without applying the repair", async () => {
-    const env = { AUROTRONE_STATE_DIR: "/tmp/o-doctor-preview" };
+    const env = { AUROTRONE_STATE_DIR: "/tmp/aurotrone-doctor-preview" };
     const warning = 'Gateway owner profile is merged. Run "aurotrone doctor --fix" to repair it.';
     repairMergedGatewayOwnerProfile.mockReturnValue({
       repaired: false,
@@ -256,7 +256,7 @@ describe("doctor preview warnings", () => {
   });
 
   it("routes personal Codex asset notices to info instead of warnings", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "o-preview-codex-assets-"));
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-preview-codex-assets-"));
     tempRoots.add(root);
     const codexHome = path.join(root, ".codex");
     await fs.mkdir(path.join(root, ".agents", "skills", "agent-helper"), { recursive: true });
@@ -276,7 +276,7 @@ describe("doctor preview warnings", () => {
             },
           },
         },
-      } satisfies OConfigWithLegacyRoster,
+      } satisfies AurotroneConfigWithLegacyRoster,
       doctorFixCommand: "aurotrone doctor --fix",
       env: { CODEX_HOME: codexHome, HOME: root },
     });
@@ -325,7 +325,7 @@ describe("doctor preview warnings", () => {
           botToken: { source: "env", provider: "default", id: "TELEGRAM_BOT_TOKEN" },
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const resolvedConfig = {
       channels: {
         telegram: {
@@ -333,7 +333,7 @@ describe("doctor preview warnings", () => {
           allowFrom: ["@alice"],
         },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     commandSecretState.targetIds = new Set(["channels.telegram.botToken"]);
     commandSecretState.resolvedConfig = resolvedConfig;
     commandSecretState.diagnostics = [
@@ -450,7 +450,7 @@ describe("doctor preview warnings", () => {
     const warnings = await collectDoctorPreviewWarnings({
       cfg: {
         channels: {
-          "o-weixin": {
+          "aurotrone-weixin": {
             enabled: true,
           },
         },
@@ -660,7 +660,7 @@ describe("doctor preview warnings", () => {
         profile: "coding",
         byProvider: { openai: policy },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
 
     expectWarningsContaining(
       await collectVisibleReplyToolPolicyWarningsThroughDoctor(cfg),

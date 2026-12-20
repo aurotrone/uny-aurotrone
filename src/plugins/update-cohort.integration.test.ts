@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { withServer } from "../plugin-sdk/test-helpers/http-test-server.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -59,7 +59,7 @@ describe("plugin release cohort real synchronization", () => {
   ] as const)(
     "preserves package ownership boundaries for $source on $channel (explicit link: $explicit)",
     async ({ channel, explicit, source }) => {
-      const root = fs.realpathSync(tempDirs.make("o-cohort-linked-"));
+      const root = fs.realpathSync(tempDirs.make("aurotrone-cohort-linked-"));
       const bundledRoot = path.join(root, "bundled");
       const bundledPath = path.join(bundledRoot, "llm-task");
       const linkedPath = path.join(root, "linked-task");
@@ -75,7 +75,7 @@ describe("plugin release cohort real synchronization", () => {
             ? path.join(root, "missing-shadowed-package")
             : bundledPath,
       };
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         plugins: {
           installs: source === "none" ? {} : { "llm-task": record },
           load: { paths: explicit ? [linkedPath] : [] },
@@ -154,7 +154,7 @@ describe("plugin release cohort real synchronization", () => {
     },
   );
   it("retains local package children and their shadowed npm owner without registry work", async () => {
-    const root = fs.realpathSync(tempDirs.make("o-cohort-local-children-"));
+    const root = fs.realpathSync(tempDirs.make("aurotrone-cohort-local-children-"));
     const managedPath = path.join(root, "managed-pack");
     const localPath = path.join(root, "local-pack");
     for (const directory of [managedPath, localPath]) {
@@ -196,7 +196,7 @@ describe("plugin release cohort real synchronization", () => {
     "keeps current payloads after a dev switch when a failing npm sibling is %s",
     async (sibling) => {
       const hasSibling = sibling !== "none";
-      const root = fs.realpathSync(tempDirs.make("o-cohort-dev"));
+      const root = fs.realpathSync(tempDirs.make("aurotrone-cohort-dev"));
       const bundledPath = path.join(root, "bundled", "cohort");
       const oldPath = path.join(root, "removed-npm-package");
       const siblingPath = path.join(root, "sibling-package");

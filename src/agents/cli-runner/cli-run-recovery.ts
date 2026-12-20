@@ -173,7 +173,7 @@ export async function runCliRecovery<TAttempt>(params: {
         : resumeRefused ||
           shouldRetryFreshCliSessionAfterFailover({
             error: recoveryError,
-            hasHistoryPrompt: Boolean(context.AurotroneHistoryPrompt || restoreFork),
+            hasHistoryPrompt: Boolean(context.openAuroHistoryPrompt || restoreFork),
             recoveryPolicy: context.preparedBackend.backend.freshSessionRecovery,
           });
       if (!eligible) {

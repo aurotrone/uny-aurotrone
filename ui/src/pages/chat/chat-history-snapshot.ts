@@ -106,7 +106,7 @@ export function attachHistoryActivity<Result extends ChatHistoryResponse>(result
   const byId = new Map(result.activity.map((entry) => [entry.messageId, entry.items]));
   const withActivity = (message: unknown) => {
     const record = asOptionalRecord(message);
-    const id = record?.messageId ?? asOptionalRecord(record?.["__o"])?.id;
+    const id = record?.messageId ?? asOptionalRecord(record?.["__aurotrone"])?.id;
     const activity = typeof id === "string" ? byId.get(id) : undefined;
     return record && activity ? { ...record, activity } : message;
   };

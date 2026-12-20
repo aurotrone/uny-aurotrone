@@ -1,13 +1,13 @@
 import type { OwnedRuntimeAuthProfileStoreSnapshotEntry } from "../agents/auth-profiles/runtime-snapshots.js";
 import { cloneConfigWithResolutionFacts } from "../config/resolution-facts.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { DegradedSecretOwner, SecretOwnerRefState } from "./runtime-degraded-state.js";
 import type { SecretResolverWarning } from "./runtime-shared.js";
 import type { RuntimeWebToolsMetadata } from "./runtime-web-tools.types.js";
 
 export type PreparedSecretsRuntimeSnapshot = {
-  sourceConfig: OConfig;
-  config: OConfig;
+  sourceConfig: AurotroneConfig;
+  config: AurotroneConfig;
   authStores: OwnedRuntimeAuthProfileStoreSnapshotEntry[];
   authStoreCredentialsRevision: number;
   authStoreSnapshotsRevision: number;

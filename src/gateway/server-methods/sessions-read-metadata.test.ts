@@ -8,14 +8,14 @@ import {
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import type { GatewayOperatorRoleDefinition } from "../../config/types.gateway.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { invalidateOperatorRolePolicy } from "../operator-role-policy.js";
 import * as transcriptPreview from "../session-transcript-preview.js";
 import {
@@ -54,7 +54,7 @@ async function seedMetadataReads(prepareProjection: boolean) {
       scopes: ["operator.read"],
     },
   } satisfies Record<string, GatewayOperatorRoleDefinition>;
-  let cfg: OConfig = {
+  let cfg: AurotroneConfig = {
     agents: { defaults: { sessionStore: { agentId: "main" } }, entries: { main: {}, work: {} } },
     session: { store: storePath },
     gateway: {
@@ -84,8 +84,8 @@ async function seedMetadataReads(prepareProjection: boolean) {
     });
     await seedLinearSessionTranscript({ ...scope, sessionId, contents: [content] });
   }
-  await closeOAgentDatabasesAsync(stateDir);
-  closeOAgentDatabasesForTest(stateDir);
+  await closeAurotroneAgentDatabasesAsync(stateDir);
+  closeAurotroneAgentDatabasesForTest(stateDir);
   const context = { ...requestContext(cfg), getRuntimeConfig: () => cfg };
   if (prepareProjection) {
     await initializeSessionReadContext(context);
@@ -121,7 +121,7 @@ test.each([
 ] as const)(
   "$method ($scope) retains visible results without decoding saved prompts",
   async ({ method, sessionKeys }) => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       const { opts, storePath } = await seedMetadataReads(method === "sessions.preview");
       const parse = JSON.parse;
       let decodedPromptBytes = 0;
@@ -251,7 +251,7 @@ test.each([
     restrict: "config",
   },
 ] as const)("sessions.preview rechecks $change before publishing the batch", async (scenario) => {
-  await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+  await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
     const { opts, storePath, viewerId, restrictRuntimeConfig } = await seedMetadataReads(true);
     const firstRead = createDeferred();
     const read = transcriptPreview.readSessionPreviewItemsFromTranscriptAsync;

@@ -1,5 +1,5 @@
-import { asOptionalRecord, readStringField } from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { asOptionalRecord, readStringField } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { Browser } from "playwright-core";
 import {
   MAX_NETWORK_REQUESTS,

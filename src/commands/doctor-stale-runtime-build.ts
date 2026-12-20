@@ -2,7 +2,7 @@ import type { HealthFinding } from "../flows/health-checks.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 import { gitCommitPrefixesMatch, resolveCommitHash } from "../infra/git-commit.js";
 import { readInstallOwner } from "../infra/install-owner.js";
-import { resolveOPackageRootSync } from "../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../infra/aurotrone-root.js";
 import { readBuiltRuntimeCommit, readBuiltRuntimeIsolation } from "../infra/update-git-runtime.js";
 
 const STALE_RUNTIME_BUILD_CHECK_ID = "core/doctor/stale-runtime-build";
@@ -14,7 +14,7 @@ export async function collectStaleRuntimeBuildFindings(
   if (isTruthyEnvValue(env.AUROTRONE_UPDATE_IN_PROGRESS)) {
     return [];
   }
-  const root = params.root ?? resolveOPackageRootSync({ moduleUrl: import.meta.url });
+  const root = params.root ?? resolveAurotronePackageRootSync({ moduleUrl: import.meta.url });
   if (!root || (await readInstallOwner(root))) {
     return [];
   }
@@ -31,7 +31,7 @@ export async function collectStaleRuntimeBuildFindings(
           path: root,
           details: isolation,
           fixHint:
-            "See https://docs.o.ai/cli/update for build-account provisioning. The sealed release remains usable.",
+            "See https://docs.aurotrone.ai/cli/update for build-account provisioning. The sealed release remains usable.",
         },
       ]
     : [];
@@ -49,7 +49,7 @@ export async function collectStaleRuntimeBuildFindings(
       checkId: STALE_RUNTIME_BUILD_CHECK_ID,
       severity: "warning",
       category: "fix-now",
-      docsUrl: "https://docs.o.ai/install/updating",
+      docsUrl: "https://docs.aurotrone.ai/install/updating",
       message: `Running build came from commit ${builtCommit.slice(0, 7)}, but the checkout is at ${checkoutCommit.slice(0, 7)}; the loaded runtime is older than its source.`,
       path: root,
       fixHint:

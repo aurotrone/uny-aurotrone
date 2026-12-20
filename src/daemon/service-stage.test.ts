@@ -29,7 +29,7 @@ function readReceipt(after: unknown, before: unknown = null) {
 it.skipIf(process.platform === "win32").each([0o000, 0o077])(
   "publishes explicit modes before rename under umask %i",
   async (umask) => {
-    const home = dirs.make("o-service-modes-");
+    const home = dirs.make("aurotrone-service-modes-");
     const script = `
       import fs from "node:fs/promises";
       import path from "node:path";

@@ -1,6 +1,6 @@
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
-import { registerSandboxBackend } from "o/plugin-sdk/sandbox";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
+import { registerSandboxBackend } from "aurotrone/plugin-sdk/sandbox";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   createOpenShellSandboxBackendFactory,
   createOpenShellSandboxBackendManager,

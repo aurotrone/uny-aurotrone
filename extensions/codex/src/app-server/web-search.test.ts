@@ -1,9 +1,9 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { resolveCodexWebSearchPlan } from "./web-search.js";
 
 type Params = Parameters<typeof resolveCodexWebSearchPlan>[0];
-type SearchConfig = NonNullable<NonNullable<OConfig["tools"]>["web"]>["search"];
+type SearchConfig = NonNullable<NonNullable<AurotroneConfig["tools"]>["web"]>["search"];
 const config = (search: SearchConfig) => ({ tools: { web: { search } } });
 const threadConfig = (web_search: "cached" | "live" | "disabled") => ({
   "features.standalone_web_search": false,

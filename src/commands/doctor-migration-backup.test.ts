@@ -13,9 +13,9 @@ import {
 import { installSqliteFtsTokenizerMismatch } from "../infra/sqlite-index-corruption.test-support.js";
 import { inspectScopedMigrationSnapshot } from "../infra/sqlite-migration-scoped-snapshot.js";
 import * as sqliteSnapshot from "../infra/sqlite-snapshot.js";
-import { AGENT_FTS_SCHEMAS } from "../state/o-agent-fts-schema.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import * as stateFastPath from "../state/o-state-db-fast-path.js";
+import { AGENT_FTS_SCHEMAS } from "../state/aurotrone-agent-fts-schema.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import * as stateFastPath from "../state/aurotrone-state-db-fast-path.js";
 import * as schemaScope from "../state/schema-migration-backup-scope.js";
 import * as backupArtifacts from "./doctor-migration-backup-artifacts.js";
 import { restoreDoctorMigrationBackup } from "./doctor-migration-backup-restore.js";
@@ -36,9 +36,9 @@ const protectedArchive = (pathname: string) =>
   });
 
 function createFixture(seed: (databasePath: string, value: string) => void, scoped = false) {
-  const stateDir = tempDirs.make("o-doctor-backup-");
-  const shared = path.join(stateDir, "state", "o.sqlite");
-  const agent = path.join(stateDir, "agents", "main", "o-agent.sqlite");
+  const stateDir = tempDirs.make("aurotrone-doctor-backup-");
+  const shared = path.join(stateDir, "state", "aurotrone.sqlite");
+  const agent = path.join(stateDir, "agents", "main", "aurotrone-agent.sqlite");
   seed(shared, "shared before migration");
   seed(agent, "agent before migration");
   const env: NodeJS.ProcessEnv = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
@@ -65,7 +65,7 @@ function listBackups(databasePath: string) {
 }
 
 async function capture(params: Parameters<typeof backupDoctorMigrationDatabases>[0]) {
-  const maintenance = createODatabaseMaintenanceScope({
+  const maintenance = createAurotroneDatabaseMaintenanceScope({
     schemaMaintenance: true,
     assertOwnerCurrent() {},
   });
@@ -81,7 +81,7 @@ it.each([false, true])("preserves canonical FTS-only damage (mixed damage: %s)",
     fs.mkdirSync(path.dirname(pathname), { recursive: true });
     using database = new DatabaseSync(pathname);
     database.exec("CREATE TABLE preserved (value TEXT) STRICT;");
-    if (path.basename(pathname) === "o-agent.sqlite") {
+    if (path.basename(pathname) === "aurotrone-agent.sqlite") {
       const ddl = AGENT_FTS_SCHEMAS[0]?.match(
         /CREATE VIRTUAL TABLE[^;]+session_transcript_fts USING fts5[^;]+;/u,
       )?.[0];
@@ -293,7 +293,7 @@ describe("Doctor table-scoped migration backup selection", () => {
 
   beforeEach(() => {
     vi.spyOn(schemaScope, "resolveSchemaMigrationBackupTables").mockReturnValue(declaredTables);
-    vi.spyOn(stateFastPath, "needsOStateDatabaseSchemaRepair").mockResolvedValue(false);
+    vi.spyOn(stateFastPath, "needsAurotroneStateDatabaseSchemaRepair").mockResolvedValue(false);
     fixture = createFixture(seedDatabase, true);
   });
 

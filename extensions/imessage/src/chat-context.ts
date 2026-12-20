@@ -1,5 +1,5 @@
-import { normalizeE164 } from "o/plugin-sdk/account-resolution";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeE164 } from "aurotrone/plugin-sdk/account-resolution";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { IMessageService, IMessageTarget } from "./targets.js";
 
 export type IMessageChatContext = {

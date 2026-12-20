@@ -4,13 +4,13 @@ import { promisify } from "node:util";
 import { resolveIntegerOption } from "@aurotrone/normalization-core/number-coercion";
 import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
 import { formatDateStamp, resolveUserTimezone } from "../../agents/date-time.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { openRootFile, readFileDescriptorBounded } from "../../infra/boundary-file-read.js";
 
 const STARTUP_MEMORY_MAX_SLUGGED_FILES_PER_DAY = 4;
 
 export function shouldApplyStartupContext(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   action: "new" | "reset";
 }): boolean {
   const startupContext = params.cfg?.agents?.defaults?.startupContext;
@@ -168,7 +168,7 @@ async function listStartupMemoryPaths(params: {
 
 export async function buildSessionStartupContextPrelude(params: {
   workspaceDir: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
 }): Promise<string | null> {
   const timezone = resolveUserTimezone(params.cfg?.agents?.defaults?.userTimezone);
   const startupContext = params.cfg?.agents?.defaults?.startupContext;

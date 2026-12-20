@@ -1,6 +1,6 @@
-import { buildChannelInboundEventContext } from "o/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import { buildChannelInboundEventContext } from "aurotrone/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   registerDiscordComponentEntries,
@@ -61,7 +61,7 @@ describe("Discord modal presentation failures", () => {
       if (!createButton) {
         throw new Error("expected Discord component button factory");
       }
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         channels: { discord: { replyToMode: "first" } },
       };
       const button = createButton({

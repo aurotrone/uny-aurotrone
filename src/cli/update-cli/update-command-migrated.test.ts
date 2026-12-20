@@ -27,7 +27,7 @@ import {
   resolveRuntimeWorkerUrl,
 } from "../../infra/runtime-worker-url.js";
 import { migrateDaemonRuntimePins } from "../../infra/state-migrations.daemon-runtime-pins.js";
-import * as temporaryState from "../../infra/tmp-o-dir.js";
+import * as temporaryState from "../../infra/tmp-aurotrone-dir.js";
 import {
   adoptUpdateRun,
   createUpdateRun,
@@ -40,9 +40,9 @@ import {
 import * as childCommandBuffers from "../../process/exec-runner.js";
 import * as childCommands from "../../process/exec.js";
 import { defaultRuntime } from "../../runtime.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/o-agent-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../../state/aurotrone-agent-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import { createUpdateProgress } from "./progress.js";
 import { prepareCandidateAuthorityRuntime } from "./update-command-candidate-authority.test-support.js";
@@ -68,8 +68,8 @@ import {
 import { createUpdateRunProgress } from "./update-command-run.js";
 import { withUpdateCommandTerminalResult } from "./update-command-terminal.js";
 
-vi.mock("../../state/o-schema-versions.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../state/o-schema-versions.js")>();
+vi.mock("../../state/aurotrone-schema-versions.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../state/aurotrone-schema-versions.js")>();
   return { ...actual, AUROTRONE_STATE_SCHEMA_VERSION: actual.AUROTRONE_STATE_SCHEMA_VERSION - 1 };
 });
 
@@ -202,7 +202,7 @@ it.for([
         } else {
           const input = JSON.parse(fs.readFileSync(0,"utf8"));
           fs.writeFileSync(${JSON.stringify(legacyEffect)}, "unfenced effect");
-          const db = new DatabaseSync(${JSON.stringify(path.join(stateDir, "state", "o.sqlite"))});
+          const db = new DatabaseSync(${JSON.stringify(path.join(stateDir, "state", "aurotrone.sqlite"))});
           db.prepare("UPDATE update_runs SET status = 'failed', phase = 'finished', finished_at_ms = 1 WHERE run_id = ?").run(input.params.opts.run.runId);
           db.close();
           fs.writeFileSync(input.resultPath, JSON.stringify({result:{...input.params.result,runId:input.params.opts.run.runId},exitCode:1,terminalRunId:input.params.opts.run.runId}));
@@ -231,7 +231,7 @@ it.for([
     progress.deferLedgerWrites();
     const migrationStep = { name: "core migrations", command: "doctor --fix", index: 0, total: 1 };
     await progress.onStepStart?.(migrationStep);
-    const database = openOStateDatabase({ env });
+    const database = openAurotroneStateDatabase({ env });
     const originalRuntimePin = original
       ? readDaemonRuntimePin({ kind: "gateway", env }, { programArguments: [] })
       : undefined;
@@ -288,13 +288,13 @@ it.for([
 
     const control = path.join(stateDir, "executor-control");
     await fs.mkdir(control);
-    vi.spyOn(temporaryState, "resolvePreferredOTmpDir").mockReturnValue(control);
+    vi.spyOn(temporaryState, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
     const inspectTerminal = () => readMigratedUpdateRunRow(database.path, created.runId);
     if (settlement === "scratch") {
       const remove = fs.rm;
       vi.spyOn(fs, "rm").mockImplementation(async (...args) => {
         await remove(...args);
-        if (path.basename(String(args[0])).startsWith("o-update-migrated-")) {
+        if (path.basename(String(args[0])).startsWith("aurotrone-update-migrated-")) {
           throw new Error("fixture migrated scratch cleanup refused");
         }
       });

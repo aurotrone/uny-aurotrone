@@ -1,10 +1,10 @@
-import type { OConfig, OPluginApi } from "../api.js";
+import type { AurotroneConfig, AurotronePluginApi } from "../api.js";
 import type { MemoryWikiConfigResolver } from "./config.js";
 import { getMemoryWikiPage, searchMemoryWiki } from "./query.js";
 
 export function createWikiCorpusSupplement(params: {
   resolveConfig: MemoryWikiConfigResolver;
-  getAppConfig: () => OConfig | undefined;
+  getAppConfig: () => AurotroneConfig | undefined;
 }) {
   return {
     search: async (input) => {
@@ -40,5 +40,5 @@ export function createWikiCorpusSupplement(params: {
       });
       return result?.corpus === "wiki" ? result : null;
     },
-  } satisfies Parameters<OPluginApi["registerMemoryCorpusSupplement"]>[0];
+  } satisfies Parameters<AurotronePluginApi["registerMemoryCorpusSupplement"]>[0];
 }

@@ -2,9 +2,9 @@
 
 ## Reef
 
-This plugin incorporates the upstream [Reef channel](https://github.com/o/reef/tree/cf3c209a5073a052f44cbe88c6f2f8ad77f159d9/extensions/reef)
-and [wire protocol](https://github.com/o/reef/tree/cf3c209a5073a052f44cbe88c6f2f8ad77f159d9/packages/protocol/src).
-Their [license](https://github.com/o/reef/blob/cf3c209a5073a052f44cbe88c6f2f8ad77f159d9/LICENSE) follows.
+This plugin incorporates the upstream [Reef channel](https://github.com/aurotrone/reef/tree/cf3c209a5073a052f44cbe88c6f2f8ad77f159d9/extensions/reef)
+and [wire protocol](https://github.com/aurotrone/reef/tree/cf3c209a5073a052f44cbe88c6f2f8ad77f159d9/packages/protocol/src).
+Their [license](https://github.com/aurotrone/reef/blob/cf3c209a5073a052f44cbe88c6f2f8ad77f159d9/LICENSE) follows.
 
 MIT License
 

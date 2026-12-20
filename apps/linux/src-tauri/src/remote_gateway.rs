@@ -376,7 +376,7 @@ pub(crate) fn config_path() -> Result<PathBuf, String> {
     let state_dir = env::var_os("AUROTRONE_STATE_DIR")
         .filter(|path| !path.is_empty())
         .map(|path| Ok(PathBuf::from(path)))
-        .unwrap_or_else(|| crate::cli::o_home().map_err(|error| error.to_string()))?;
+        .unwrap_or_else(|| crate::cli::aurotrone_home().map_err(|error| error.to_string()))?;
     Ok(state_dir.join("aurotrone.json"))
 }
 
@@ -1139,7 +1139,7 @@ mod tests {
     fn request() -> RemoteGatewayRequest {
         RemoteGatewayRequest {
             transport: "direct".to_string(),
-            url: Some("http://192.168.1.25:18789/o".to_string()),
+            url: Some("http://192.168.1.25:18789/aurotrone".to_string()),
             ssh_target: None,
             token: Some("test-token".to_string()),
             password: None,
@@ -1150,7 +1150,7 @@ mod tests {
 
     fn isolated_path() -> std::path::PathBuf {
         std::env::temp_dir()
-            .join(format!("o-remote-config-{}", uuid::Uuid::new_v4()))
+            .join(format!("aurotrone-remote-config-{}", uuid::Uuid::new_v4()))
             .join("aurotrone.json")
     }
 
@@ -1214,16 +1214,16 @@ mod tests {
     #[test]
     fn normalizes_dashboard_and_websocket_urls_without_exposing_auth() {
         assert_eq!(
-            normalize_gateway_url("https://gateway.example.com:443/o")
+            normalize_gateway_url("https://gateway.example.com:443/aurotrone")
                 .expect("TLS URL")
                 .as_str(),
-            "wss://gateway.example.com/o"
+            "wss://gateway.example.com/aurotrone"
         );
         assert_eq!(
-            normalize_gateway_url("http://192.168.1.25:18789/o")
+            normalize_gateway_url("http://192.168.1.25:18789/aurotrone")
                 .expect("private HTTP URL")
                 .as_str(),
-            "ws://192.168.1.25:18789/o"
+            "ws://192.168.1.25:18789/aurotrone"
         );
         assert!(normalize_gateway_url("http://gateway.example.com:18789").is_err());
         let userinfo = ["user", "fixture"].join(":");
@@ -1354,10 +1354,10 @@ mod tests {
 
     #[test]
     fn dashboard_url_preserves_gateway_path_without_credentials() {
-        let url = normalize_gateway_url("wss://gateway.example.com/o").expect("URL");
+        let url = normalize_gateway_url("wss://gateway.example.com/aurotrone").expect("URL");
         let dashboard = dashboard_url(&url).expect("dashboard");
         assert_eq!(dashboard.scheme(), "https");
-        assert_eq!(dashboard.path(), "/o");
+        assert_eq!(dashboard.path(), "/aurotrone");
         assert_eq!(dashboard.query(), None);
         assert_eq!(dashboard.fragment(), None);
     }
@@ -1433,50 +1433,50 @@ mod tests {
         for (name, old, submitted, same_credentials, retain_map) in [
             (
                 "direct HTTP normalization",
-                json!({"url": "ws://127.0.0.1:18789/o"}),
-                json!({"transport": "direct", "url": "http://127.0.0.1:18789/o"}),
+                json!({"url": "ws://127.0.0.1:18789/aurotrone"}),
+                json!({"transport": "direct", "url": "http://127.0.0.1:18789/aurotrone"}),
                 true,
                 true,
             ),
             (
                 "direct host and default port normalization",
-                json!({"url": "https://GATEWAY.example.com:443/o"}),
-                json!({"transport": "direct", "url": "wss://gateway.example.com/o"}),
+                json!({"url": "https://GATEWAY.example.com:443/aurotrone"}),
+                json!({"transport": "direct", "url": "wss://gateway.example.com/aurotrone"}),
                 true,
                 false,
             ),
             (
                 "direct path change",
-                json!({"url": "wss://gateway.example.com/o"}),
+                json!({"url": "wss://gateway.example.com/aurotrone"}),
                 json!({"transport": "direct", "url": "wss://gateway.example.com/other"}),
                 false,
                 false,
             ),
             (
                 "direct host change",
-                json!({"url": "wss://gateway.example.com/o"}),
-                json!({"transport": "direct", "url": "wss://other.example.com/o"}),
+                json!({"url": "wss://gateway.example.com/aurotrone"}),
+                json!({"transport": "direct", "url": "wss://other.example.com/aurotrone"}),
                 false,
                 false,
             ),
             (
                 "direct port change",
-                json!({"url": "ws://127.0.0.1:18789/o"}),
-                json!({"transport": "direct", "url": "ws://127.0.0.1:18790/o"}),
+                json!({"url": "ws://127.0.0.1:18789/aurotrone"}),
+                json!({"transport": "direct", "url": "ws://127.0.0.1:18790/aurotrone"}),
                 false,
                 false,
             ),
             (
                 "direct scheme change",
-                json!({"url": "ws://127.0.0.1:18789/o"}),
-                json!({"transport": "direct", "url": "wss://127.0.0.1:18789/o"}),
+                json!({"url": "ws://127.0.0.1:18789/aurotrone"}),
+                json!({"transport": "direct", "url": "wss://127.0.0.1:18789/aurotrone"}),
                 false,
                 false,
             ),
             (
                 "malformed saved URL",
                 json!({"url": "not a URL"}),
-                json!({"transport": "direct", "url": "ws://127.0.0.1:18789/o"}),
+                json!({"transport": "direct", "url": "ws://127.0.0.1:18789/aurotrone"}),
                 false,
                 false,
             ),
@@ -1777,7 +1777,7 @@ mod tests {
                         "mode": "remote",
                         "remote": {
                             "transport": "direct",
-                            "url": "ws://127.0.0.1:18789/o",
+                            "url": "ws://127.0.0.1:18789/aurotrone",
                         },
                     },
                 });
@@ -1792,7 +1792,7 @@ mod tests {
                     assert_eq!(serde_json::to_value(restored).unwrap()[field], expected);
                     let mut noncanonical = config.clone();
                     noncanonical["gateway"]["remote"]["url"] =
-                        json!("http://127.0.0.1:18789/o");
+                        json!("http://127.0.0.1:18789/aurotrone");
                     fs::write(&path, noncanonical.to_string()).unwrap();
                     let effective = reconnect_submitted_at(&path);
                     assert_eq!(serde_json::to_value(effective).unwrap()[field], expected);
@@ -1812,7 +1812,7 @@ mod tests {
                 let mut input = request();
                 input.transport = "ssh".to_string();
                 input.ssh_target = Some("fixture".to_string());
-                input.url = Some("ws://127.0.0.1:49153/o".to_string());
+                input.url = Some("ws://127.0.0.1:49153/aurotrone".to_string());
                 input.token = None;
                 let effective = resolve_submitted_credentials_at(&path, &input).unwrap();
                 assert_eq!(
@@ -1844,7 +1844,7 @@ mod tests {
 
                 // Explicit submission replaces the ref even when the value matches its last resolution.
                 let mut input = request();
-                input.url = Some("ws://127.0.0.1:18789/o".to_string());
+                input.url = Some("ws://127.0.0.1:18789/aurotrone".to_string());
                 input.token = (field == "token").then(|| "fixture-rotated-secret".to_string());
                 input.password =
                     (field == "password").then(|| "fixture-rotated-secret".to_string());

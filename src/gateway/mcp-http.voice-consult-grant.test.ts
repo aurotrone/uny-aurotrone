@@ -3,21 +3,21 @@ import type { PreparedAgentRunAdmission } from "../agents/admitted-run-context.j
 import { buildCliMcpGrantContext } from "../agents/cli-runner/mcp-grant-context.js";
 import type { RunCliAgentParams } from "../agents/cli-runner/types.js";
 import * as configSnapshot from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
-import * as testState from "../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
+import * as testState from "../test-utils/aurotrone-test-state.js";
 import { revokeMcpLoopbackClientGrant } from "./mcp-grant-store.js";
 import * as mcp from "./mcp-http-request.test-support.js";
 import { closeMcpLoopbackServer, ensureMcpLoopbackServer } from "./mcp-http.js";
 
-let state: testState.OTestState;
-let config: OConfig;
+let state: testState.AurotroneTestState;
+let config: AurotroneConfig;
 const admissions: PreparedAgentRunAdmission[] = [];
 const grants: string[] = [];
 const caller = "+15550001234";
 
 beforeAll(async () => {
-  state = await testState.createOTestState({
-    prefix: "o-mcp-voice-consult-",
+  state = await testState.createAurotroneTestState({
+    prefix: "aurotrone-mcp-voice-consult-",
     layout: "state-only",
     env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
   });

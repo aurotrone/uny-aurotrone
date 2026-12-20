@@ -17,7 +17,7 @@ import {
 } from "../config/sessions/session-sharing-store.native.js";
 import { createTestCronOperatorSource } from "../cron/execution-context.test-support.js";
 import { withPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { authorizeAgentTurnSession } from "./agent-turn/agent-turn-source-admission.js";
 import { captureCronJobTurnTarget } from "./cron-job-turn-target.js";
 import { readParticipantPublicationAuthority } from "./github-publication-participation.js";
@@ -118,7 +118,7 @@ function withFixture(
   run: (f: Awaited<ReturnType<typeof fixture>>, stateDir: string) => Promise<void>,
   tools?: string[],
 ) {
-  return withOTestState(
+  return withAurotroneTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async ({ stateDir }) => run(await fixture(stateDir, tools), stateDir),
   );

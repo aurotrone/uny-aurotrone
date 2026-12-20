@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import OKit
+import AurotroneKit
 
 extension DashboardManager {
     static func websocketURLString(for dashboardURL: URL) -> String {
@@ -79,7 +79,7 @@ extension DashboardManager {
         return CLIInstallPrompter.managedRepairGatesOpen(
             launchAgentUsesManagedCLI: CLIInstallPrompter.launchAgentUsesManagedCLI(
                 programArguments: GatewayLaunchAgentManager.launchdConfigSnapshot()?.programArguments ?? []),
-            gatewayUpdateChannel: OConfigFile.gatewayUpdateChannel(),
+            gatewayUpdateChannel: AurotroneConfigFile.gatewayUpdateChannel(),
             installPolicy: CLIInstallPolicy.storedPolicy(),
             launchAgentWriteDisabled: GatewayLaunchAgentManager.isLaunchAgentWriteDisabled())
     }
@@ -100,7 +100,7 @@ extension DashboardManager {
         over window: NSWindow? = nil,
         retry: (@MainActor () -> Void)? = nil)
     {
-        guard let issue = MacOIDConnectionIssue.current(error) else {
+        guard let issue = MacAurotroneIDConnectionIssue.current(error) else {
             self.presentGatewayError(title: title, message: error.localizedDescription, over: window)
             return
         }
@@ -119,10 +119,10 @@ extension DashboardManager {
             guard response == .alertFirstButtonReturn else { return }
             Task { @MainActor [weak self] in
                 do {
-                    try await MacOIDDeviceStore.shared.signInAgain()
+                    try await MacAurotroneIDDeviceStore.shared.signInAgain()
                     retry?()
                 } catch {
-                    guard let message = MacOIDConnectionIssue.signInFailure(error) else { return }
+                    guard let message = MacAurotroneIDConnectionIssue.signInFailure(error) else { return }
                     self?.presentGatewayError(
                         title: String(localized: "Couldn’t Sign In"),
                         message: message,

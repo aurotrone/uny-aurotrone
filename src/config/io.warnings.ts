@@ -6,7 +6,7 @@ import {
   setBoundedConfigIoWarningEntry,
   warnedFutureTouchedVersions,
 } from "./io.state.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 import { shouldWarnOnTouchedVersion } from "./version.js";
 
 export function logConfigWarningsOnce(params: {
@@ -33,7 +33,7 @@ export function logConfigWarningsOnce(params: {
 }
 
 export function warnIfConfigFromFuture(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   logger: Pick<typeof console, "warn">,
 ): void {
   const touched = cfg.meta?.lastTouchedVersion;

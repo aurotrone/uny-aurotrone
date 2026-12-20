@@ -53,7 +53,7 @@ function assessEligibility(candidateTarball) {
   const archive = path.join(registryRoot, codex.tarball);
   assert.equal(createHash("sha256").update(fs.readFileSync(archive)).digest("hex"), codex.sha256);
   const manifest = JSON.parse(
-    execFileSync("tar", ["-xOf", archive, "package/o.plugin.json"], { encoding: "utf8" }),
+    execFileSync("tar", ["-xOf", archive, "package/aurotrone.plugin.json"], { encoding: "utf8" }),
   );
   assert(
     manifest.doctorContract?.stateMigrations?.some(
@@ -145,7 +145,7 @@ function runParent(phase, wait = true) {
 }
 
 function snapshot() {
-  const databasePath = path.join(required("AUROTRONE_STATE_DIR"), "state", "o.sqlite");
+  const databasePath = path.join(required("AUROTRONE_STATE_DIR"), "state", "aurotrone.sqlite");
   return readDatabase(databasePath, (db) => {
     const tasks = db
       .prepare(
@@ -176,7 +176,7 @@ function captureInventory(stage) {
   const fingerprint = (value) => createHash("sha256").update(value).digest("hex");
   try {
     const baseline = readJson(artifact("native-assignment-baseline.json"));
-    readDatabase(path.join(required("AUROTRONE_STATE_DIR"), "state", "o.sqlite"), (db) => {
+    readDatabase(path.join(required("AUROTRONE_STATE_DIR"), "state", "aurotrone.sqlite"), (db) => {
       const row = db
         .prepare(
           "SELECT value_json FROM plugin_state_entries WHERE plugin_id = 'codex' AND namespace = 'app-server-thread-bindings' AND entry_key = ?",
@@ -232,7 +232,7 @@ function captureInventory(stage) {
         "agents",
         "native-proof",
         "agent",
-        "o-agent.sqlite",
+        "aurotrone-agent.sqlite",
       ),
       (sessions) => {
         const row = sessions
@@ -465,9 +465,9 @@ function history(label, retained) {
       content: message.content,
       timestamp: message.timestamp,
       idempotencyKey: message.idempotencyKey,
-      id: message["__o"]?.id,
-      mirrorIdentity: message["__o"]?.mirrorIdentity,
-      runId: message["__o"]?.runId,
+      id: message["__aurotrone"]?.id,
+      mirrorIdentity: message["__aurotrone"]?.mirrorIdentity,
+      runId: message["__aurotrone"]?.runId,
     });
     assert.deepEqual(
       result.messages.slice(0, retained.messages.length).map(stableMessage),

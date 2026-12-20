@@ -1,8 +1,8 @@
 import {
   createChannelIngressError,
   type ChannelIngressQueue,
-} from "o/plugin-sdk/channel-outbound";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export const NOSTR_INGRESS_PAYLOAD_VERSION = 1;
 

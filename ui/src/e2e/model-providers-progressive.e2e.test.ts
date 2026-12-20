@@ -34,7 +34,7 @@ const option = (picker: Locator, value: string) =>
   picker.locator(`[role="option"][data-value="${value}"]`);
 function defaultPicker(page: Page) {
   const defaults = page.locator(".model-providers__defaults");
-  const picker = defaults.locator("o-select-picker").first();
+  const picker = defaults.locator("aurotrone-select-picker").first();
   return { defaults, picker, trigger: picker.locator(".picker-select__trigger") };
 }
 suite.define(() => {
@@ -87,7 +87,7 @@ suite.define(() => {
         });
         await page.goto(`${suite.server.baseUrl}settings/model-providers`);
         await waitForControlUiRoute(page, { routeId: "model-providers" });
-        const settings = page.locator("o-model-providers-page");
+        const settings = page.locator("aurotrone-model-providers-page");
         const { defaults, picker, trigger } = defaultPicker(page);
         await defaults.locator("[data-models-more-settings]").click();
         await trigger.click();
@@ -465,7 +465,7 @@ suite.define(() => {
               .poll(async () => (await gateway.getRequests("models.authStatus")).length)
               .toBeGreaterThan(previousAuthLoads);
           }
-          await page.locator("o-model-providers-page").waitFor();
+          await page.locator("aurotrone-model-providers-page").waitFor();
           if (moduleState === "cached") {
             await page.locator('[data-provider-id="openai"]').waitFor();
           }

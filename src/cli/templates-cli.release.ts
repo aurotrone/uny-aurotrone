@@ -5,8 +5,8 @@ import { formatErrorMessage } from "../infra/errors.js";
 import { createSqliteWorkerWriteAdmission } from "../infra/sqlite-worker-store.js";
 import { normalizeAgentIdStrict } from "../routing/session-key.js";
 import { defaultRuntime as runtime } from "../runtime.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import { collectTemplateToolPolicyCandidates } from "../templates/tool-policy-candidates.js";
 import { matchTemplateConsent } from "../templates/tool-policy-runtime.js";
 import { runWithLocalStateOwner } from "./local-state-owner.js";
@@ -40,8 +40,8 @@ export async function runTemplatesReleaseCommand(
         fail(`Agent ${JSON.stringify(agentId)} is not configured. Run \`aurotrone agents list\`.`);
         return;
       }
-      const context = captureOStateWorkerContext({ env });
-      const rows = await runOStateWorkerOperation(
+      const context = captureAurotroneStateWorkerContext({ env });
+      const rows = await runAurotroneStateWorkerOperation(
         context,
         (scope) =>
           scope.execute({
@@ -94,7 +94,7 @@ export async function runTemplatesReleaseCommand(
         return;
       }
 
-      const released = await runOStateWorkerOperation(
+      const released = await runAurotroneStateWorkerOperation(
         context,
         (scope) =>
           scope.execute({

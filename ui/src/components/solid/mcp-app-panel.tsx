@@ -336,7 +336,7 @@ export function McpAppPanel(props: McpAppPanelProps) {
     }
   });
   return (
-    <o-mcp-app-panel ref={(element) => (host = element)}>
+    <aurotrone-mcp-app-panel ref={(element) => (host = element)}>
       <Show when={props.launch}>
         {(launch) => (
           <section class="mcp-app-panel">
@@ -395,6 +395,6 @@ export function McpAppPanel(props: McpAppPanelProps) {
           </section>
         )}
       </Show>
-    </o-mcp-app-panel>
+    </aurotrone-mcp-app-panel>
   );
 }

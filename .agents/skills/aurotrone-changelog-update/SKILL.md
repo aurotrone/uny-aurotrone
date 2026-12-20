@@ -35,7 +35,7 @@ their owner with `pnpm changelog:check`.
 
 Current writes use the split layout. To save a complete initial section, use
 `node scripts/release-changelog.mjs write --version <version> --file <section.md>`;
-it updates the release entry, matching `CHANGELOG.md<version>.md` when
+it updates the release entry, matching `CHANGELOG/records/<version>.md` when
 present, and index together. Initial generation retains the section format in
 [generation and verification](references/generation.md). Published docs mirrors follow the separate
 [post-release route](#post-release-docs-mirrors); initial generation must never overwrite them.
@@ -97,7 +97,7 @@ After explicit approval of docs publication, read [post-release docs mirrors](re
 ## Extended-Stable Variant
 
 Extended-stable has one release commit and one canonical GitHub Release body.
-After version prep and approved backports, regenerate `CHANGELOG.md`
+After version prep and approved backports, regenerate `CHANGELOG/YYYY.M.P.md`
 with the regular manifest and original-main-PR provenance rules. Commit it directly
 to the canonical release branch, then validate the final branch tip before tagging.
 Do not open a staging/backport PR for release preparation. The release closeout

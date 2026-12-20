@@ -6,7 +6,7 @@ import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/s
 import { isMissingPathError } from "./errors.js";
 import { readGitHead, readGitMetadataPrefix } from "./git-root.js";
 import { LruCache } from "./lru-cache.js";
-import { resolveOPackageRootSync } from "./o-root.js";
+import { resolveAurotronePackageRootSync } from "./aurotrone-root.js";
 
 const formatCommit = (value?: string | null) => {
   const match = value?.match(/[0-9a-fA-F]{7,40}/);
@@ -147,7 +147,7 @@ export const resolveCommitHash = (
   if (cached !== undefined) {
     return cached;
   }
-  const packageRoot = resolveOPackageRootSync({
+  const packageRoot = resolveAurotronePackageRootSync({
     cwd: options.cwd,
     moduleUrl: options.moduleUrl,
   });

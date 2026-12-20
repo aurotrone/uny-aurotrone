@@ -22,7 +22,7 @@ const entry = (id: string, seq: number, content: string, role = "assistant") => 
   role,
   content,
   timestamp: time + seq * 60000,
-  __o: { id, seq },
+  __aurotrone: { id, seq },
 });
 const earlier = [
   entry("budget-question", 16, "What travel budget should we use for the field trip?", "user"),
@@ -48,7 +48,7 @@ const tail = {
   olderCursor: "earlier-field-notes",
   totalMessages: later.length + earlier.length,
 };
-const hit = ({ __o: identity, role, timestamp, content }: (typeof earlier)[number]) => ({
+const hit = ({ __aurotrone: identity, role, timestamp, content }: (typeof earlier)[number]) => ({
   sessionKey: key,
   sessionId,
   messageId: identity.id,
@@ -91,7 +91,7 @@ async function results(page: Page, source: string) {
     return page.locator(".sessions-transcript-search__result");
   }
   await page.keyboard.press("ControlOrMeta+k");
-  const palette = page.locator("o-command-palette");
+  const palette = page.locator("aurotrone-command-palette");
   await palette.locator(".cmd-palette__input").fill("travel budget");
   return palette.getByRole("option");
 }
@@ -107,10 +107,10 @@ suite.define(() => {
         ...later,
         {
           ...entry("budget-reply", 51, "I will reserve the vans within that budget.", "user"),
-          __o: {
+          __aurotrone: {
             id: "budget-reply",
             seq: 51,
-            replyToId: original["__o"].id,
+            replyToId: original["__aurotrone"].id,
             replyToMessage: { ok: true, message: original },
           },
         },
@@ -225,10 +225,10 @@ suite.define(() => {
       const selected = earlier[1]!;
       const reply = {
         ...entry("budget-reply", 51, "I will reserve the vans within that budget.", "user"),
-        __o: {
+        __aurotrone: {
           id: "budget-reply",
           seq: 51,
-          replyToId: selected["__o"].id,
+          replyToId: selected["__aurotrone"].id,
           replyToMessage: { ok: true, message: selected },
         },
       };
@@ -239,9 +239,9 @@ suite.define(() => {
             index === 2 && source === "replacement"
               ? {
                   ...message,
-                  __o: {
-                    ...message["__o"],
-                    replyToId: later[1]!["__o"].id,
+                  __aurotrone: {
+                    ...message["__aurotrone"],
+                    replyToId: later[1]!["__aurotrone"].id,
                     replyToMessage: { ok: true, message: later[1]! },
                   },
                 }
@@ -317,7 +317,7 @@ suite.define(() => {
       await pane.locator(".chat-history-boundary").waitFor({ state: "hidden" });
       expect(await gw.getRequests("chat.history", match)).toHaveLength(failedAttempts + 1);
       const revealed = pane.locator(
-        `[data-entry-id="${expected["__o"].id}"].chat-bubble--reply-target`,
+        `[data-entry-id="${expected["__aurotrone"].id}"].chat-bubble--reply-target`,
       );
       await revealed.getByText(expected.content, { exact: true }).waitFor({ timeout: 5_000 });
       await expect
@@ -390,7 +390,7 @@ suite.define(() => {
         ? {
             ...original,
             content: "Travel …",
-            __o: { ...original["__o"], truncated: true, reason: "display-cap" },
+            __aurotrone: { ...original["__aurotrone"], truncated: true, reason: "display-cap" },
           }
         : original;
     const current = {

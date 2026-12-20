@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
-import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "./o-agent-schema-v25.test-support.js";
-import { checkedFrozenText, frozenSqlSection } from "./o-historical-imports.test-support.js";
+import { AUROTRONE_AGENT_SCHEMA_V25_SQL } from "./aurotrone-agent-schema-v25.test-support.js";
+import { checkedFrozenText, frozenSqlSection } from "./aurotrone-historical-imports.test-support.js";
 
 const v21 = readFileSync(
-  new URL("../../test/fixtures/sqlite/o-agent-schema-v21.sql", import.meta.url),
+  new URL("../../test/fixtures/sqlite/aurotrone-agent-schema-v21.sql", import.meta.url),
   "utf8",
 );
 const windows = "CREATE TABLE IF NOT EXISTS session_windows (";

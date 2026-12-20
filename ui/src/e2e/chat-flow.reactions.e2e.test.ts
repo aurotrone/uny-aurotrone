@@ -39,7 +39,7 @@ suite.define(() => {
           historyMessages: [
             chatMessage("user", prompt, {
               timestamp: 1_782_000_000_000,
-              __o: { id: messageId, seq: 1, runId, senderName: "Avery" },
+              __aurotrone: { id: messageId, seq: 1, runId, senderName: "Avery" },
             }),
             {
               role: "assistant",
@@ -91,7 +91,7 @@ suite.define(() => {
         await installMockGateway(page, {
           sessionKey: "agent:main:main",
           historyMessages: ["First note.", "Second note."].map((text, index) =>
-            chatMessage("user", text, { __o: { id: "touch-" + index, seq: index + 1 } }),
+            chatMessage("user", text, { __aurotrone: { id: "touch-" + index, seq: index + 1 } }),
           ),
         });
         await page.goto(suite.server.baseUrl + "chat");
@@ -127,7 +127,7 @@ suite.define(() => {
           },
         ],
         heldMethods: ["chat.startup", "session.reactions.list"],
-        historyMessages: [chatMessage("user", prompt, { __o: { id: messageId, seq: 1 } })],
+        historyMessages: [chatMessage("user", prompt, { __aurotrone: { id: messageId, seq: 1 } })],
         sessionReactions: { [sessionKey]: { [messageId]: saved } },
       });
       await page.goto(`${suite.server.baseUrl}chat`);
@@ -171,7 +171,7 @@ suite.define(() => {
           ...["First own note.", "Second own note.", "Last own note."].map((text, index) =>
             chatMessage("user", text, {
               timestamp: 1700000000000 + index * 60_000,
-              __o: {
+              __aurotrone: {
                 id: `own-note-${index}`,
                 seq: index + 1,
                 senderName: "Avery",
@@ -183,7 +183,7 @@ suite.define(() => {
           ...["First checklist note.", prompt, "Last checklist note."].map((text, index) =>
             chatMessage("user", text, {
               timestamp: 1700000300000 + index * 60_000,
-              __o: {
+              __aurotrone: {
                 id: index === 1 ? messageId : `riley-note-${index}`,
                 seq: index + 4,
                 senderName: "Riley",
@@ -263,7 +263,7 @@ suite.define(() => {
       await page.setViewportSize(desktopViewport);
       await message.locator(".chat-bubble").filter({ hasText: prompt }).hover();
       const footerPicker = ownedActions.locator(".chat-reaction-action");
-      const tabPicker = reactions.locator("o-message-reaction-picker");
+      const tabPicker = reactions.locator("aurotrone-message-reaction-picker");
       const pick = async (picker: Locator, name: string) => {
         await picker.locator(".trigger").click();
         await exactButton(picker.locator(".chat-reaction-picker"), name).click();

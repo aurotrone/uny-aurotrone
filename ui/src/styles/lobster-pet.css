@@ -1,4 +1,4 @@
-o-lobster-pet {
+aurotrone-lobster-pet {
   position: absolute;
   inset: 0;
   display: block;
@@ -8,7 +8,7 @@ o-lobster-pet {
   pointer-events: none;
 }
 
-o-lobster-pet .lobster-pet {
+aurotrone-lobster-pet .lobster-pet {
   top: var(--lob-y, 0px);
   bottom: auto;
   transform: translate(-50%, -100%);
@@ -83,7 +83,7 @@ o-lobster-pet .lobster-pet {
   }
 }
 
-o-lobster-pet .lobster-pet--away {
+aurotrone-lobster-pet .lobster-pet--away {
   opacity: 0;
   visibility: hidden;
   transform: translate(-50%, -45%);
@@ -108,7 +108,7 @@ o-lobster-pet .lobster-pet--away {
   --lob-glint: var(--lob-glint-seed, #00e5cc);
 }
 
-o-lobster-pet .lobster-bottle {
+aurotrone-lobster-pet .lobster-bottle {
   top: -20px;
   bottom: auto;
 }
@@ -137,7 +137,7 @@ o-lobster-pet .lobster-bottle {
   transition: left 2.6s ease-in-out;
 }
 
-o-lobster-pet[data-dex-complete]::after {
+aurotrone-lobster-pet[data-dex-complete]::after {
   content: "";
   position: absolute;
   left: 8%;
@@ -1342,11 +1342,11 @@ o-lobster-pet[data-dex-complete]::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  o-lobster-pet .lobster-pet__motion,
-  o-lobster-pet .lobster-pet,
-  o-lobster-pet .lobster-pet *,
-  o-lobster-pet .lobster-bottle,
-  o-lobster-pet .lobster-bottle * {
+  aurotrone-lobster-pet .lobster-pet__motion,
+  aurotrone-lobster-pet .lobster-pet,
+  aurotrone-lobster-pet .lobster-pet *,
+  aurotrone-lobster-pet .lobster-bottle,
+  aurotrone-lobster-pet .lobster-bottle * {
     animation: none !important;
     transition: none !important;
   }

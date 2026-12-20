@@ -1,4 +1,4 @@
-use crate::cli::OCli;
+use crate::cli::AurotroneCli;
 use crate::gateway_ws::{GatewayOwnership, GatewayWsConfig};
 use serde::{Deserialize, Serialize};
 use std::thread;
@@ -40,7 +40,7 @@ impl GatewaySnapshot {
         Self::unavailable(
             "remoteOpening",
             "Opening remote Gateway",
-            "Gateway authentication and readiness are shown in O.",
+            "Gateway authentication and readiness are shown in Aurotrone.",
         )
     }
 
@@ -149,7 +149,7 @@ struct DashboardResponse {
     reason: Option<String>,
 }
 
-pub fn status(cli: &OCli) -> Result<GatewaySnapshot, String> {
+pub fn status(cli: &AurotroneCli) -> Result<GatewaySnapshot, String> {
     if crate::test_profile::enabled() {
         return crate::test_profile::status(cli);
     }
@@ -232,7 +232,7 @@ pub fn status(cli: &OCli) -> Result<GatewaySnapshot, String> {
 }
 
 #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
-pub fn ensure_ready(cli: &OCli) -> Result<ReadyGateway, String> {
+pub fn ensure_ready(cli: &AurotroneCli) -> Result<ReadyGateway, String> {
     let mut snapshot = status(cli)?;
     if snapshot.reachable {
         return dashboard(cli, snapshot);
@@ -250,7 +250,7 @@ pub fn ensure_ready(cli: &OCli) -> Result<ReadyGateway, String> {
     dashboard(cli, snapshot)
 }
 
-fn wait_until_reachable(cli: &OCli) -> Result<GatewaySnapshot, String> {
+fn wait_until_reachable(cli: &AurotroneCli) -> Result<GatewaySnapshot, String> {
     let mut snapshot = status(cli)?;
     for attempt in 0..START_ATTEMPTS {
         if snapshot.reachable {
@@ -266,7 +266,7 @@ fn wait_until_reachable(cli: &OCli) -> Result<GatewaySnapshot, String> {
         .unwrap_or_else(|| "Gateway did not become reachable.".to_string()))
 }
 
-pub fn act(cli: &OCli, action: GatewayAction) -> Result<GatewaySnapshot, String> {
+pub fn act(cli: &AurotroneCli, action: GatewayAction) -> Result<GatewaySnapshot, String> {
     if crate::test_profile::enabled() {
         return crate::test_profile::action(cli, action);
     }
@@ -277,7 +277,7 @@ pub fn act(cli: &OCli, action: GatewayAction) -> Result<GatewaySnapshot, String>
     wait_until_reachable(cli)
 }
 
-pub fn dashboard(cli: &OCli, snapshot: GatewaySnapshot) -> Result<ReadyGateway, String> {
+pub fn dashboard(cli: &AurotroneCli, snapshot: GatewaySnapshot) -> Result<ReadyGateway, String> {
     // CLIs released before `dashboard --json` reject the flag without JSON output;
     // surface an upgrade path instead of a raw parse error.
     let response = match cli.json::<DashboardResponse, _, _>(["dashboard", "--json", "--no-open"]) {
@@ -377,7 +377,7 @@ mod dashboard_tests {
     }
 }
 
-fn run_service_command(cli: &OCli, action: &str) -> Result<(), String> {
+fn run_service_command(cli: &AurotroneCli, action: &str) -> Result<(), String> {
     // A native Stop click supplies operator consent. Restart's --force would
     // instead bypass draining and must remain unset.
     let response = cli

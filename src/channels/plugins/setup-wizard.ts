@@ -1,5 +1,5 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { DEFAULT_ACCOUNT_ID, normalizeAccountId } from "../../routing/session-key.js";
 import { resolveChannelAllowFrom } from "../account-resolution.js";
 import { writeChannelSection } from "./config-helpers.js";
@@ -34,11 +34,11 @@ export type {
 } from "./setup-wizard-types.js";
 
 function createWizardAccountScope(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   channelKey: string;
   accountId: string;
   setupSurface?: ChannelSetupAdapter;
-}): { cfg: OConfig; restore: (cfg: OConfig) => OConfig } {
+}): { cfg: AurotroneConfig; restore: (cfg: AurotroneConfig) => AurotroneConfig } {
   const accountId = normalizeAccountId(params.accountId);
   const initialChannel = readChannelConfigSection(params.cfg, params.channelKey) ?? {};
   if (accountId === DEFAULT_ACCOUNT_ID && initialChannel.accounts === undefined) {
@@ -165,7 +165,7 @@ export function buildChannelSetupWizardAdapterFromSetupWizard(params: {
               | ChannelSetupAdapter
               | undefined,
           })
-        : { cfg, restore: (currentCfg: OConfig) => currentCfg };
+        : { cfg, restore: (currentCfg: AurotroneConfig) => currentCfg };
       let next = accountScope.cfg;
       const accountContext = (currentCfg = next) => ({ cfg: currentCfg, accountId });
       const collectCredentialValues = (): ChannelSetupWizardCredentialValues => {

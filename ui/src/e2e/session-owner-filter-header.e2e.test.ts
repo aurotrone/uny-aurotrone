@@ -67,7 +67,7 @@ suite.define(() => {
           },
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, planning.key));
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         const pinned = sidebar.locator('[data-session-section="pinned"]');
         const pins = pinned.locator(".sidebar-recent-session__name");
         const rail = sidebar.locator(".sidebar-rail__pins");
@@ -197,7 +197,7 @@ suite.define(() => {
           },
         });
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, rows[0]!.key));
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         const row = (index: number) =>
           sidebar.locator(`[data-session-key="${rows[index]!.key}"]`).first();
         const switchAgent = async (id: string) => {

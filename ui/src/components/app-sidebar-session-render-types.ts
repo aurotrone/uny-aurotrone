@@ -218,20 +218,20 @@ type BridgeAttributes<Props> = SolidJSX.HTMLAttributes<SolidBridgeElement<Props>
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-sidebar-session-filter-popover": HTMLAttributes<HTMLElement>;
-      "o-sidebar-collapse-toggle": HTMLAttributes<HTMLElement>;
-      "o-agent-avatar": BridgeAttributes<AgentAvatarProps>;
-      "o-catalog-session-menu": HTMLAttributes<
-        HTMLElementTagNameMap["o-catalog-session-menu"]
+      "aurotrone-sidebar-session-filter-popover": HTMLAttributes<HTMLElement>;
+      "aurotrone-sidebar-collapse-toggle": HTMLAttributes<HTMLElement>;
+      "aurotrone-agent-avatar": BridgeAttributes<AgentAvatarProps>;
+      "aurotrone-catalog-session-menu": HTMLAttributes<
+        HTMLElementTagNameMap["aurotrone-catalog-session-menu"]
       > &
-        Properties<HTMLElementTagNameMap["o-catalog-session-menu"]> & {
-          "prop:onAction"?: HTMLElementTagNameMap["o-catalog-session-menu"]["onAction"];
-          "prop:onClose"?: HTMLElementTagNameMap["o-catalog-session-menu"]["onClose"];
+        Properties<HTMLElementTagNameMap["aurotrone-catalog-session-menu"]> & {
+          "prop:onAction"?: HTMLElementTagNameMap["aurotrone-catalog-session-menu"]["onAction"];
+          "prop:onClose"?: HTMLElementTagNameMap["aurotrone-catalog-session-menu"]["onClose"];
         };
-      "o-channel-avatar": BridgeAttributes<ChannelAvatarProps>;
-      "o-menu-surface": HTMLAttributes<HTMLElementTagNameMap["o-menu-surface"]> &
-        Properties<HTMLElementTagNameMap["o-menu-surface"]>;
-      "o-plugin-contributions": HTMLAttributes<ContributionsElement> &
+      "aurotrone-channel-avatar": BridgeAttributes<ChannelAvatarProps>;
+      "aurotrone-menu-surface": HTMLAttributes<HTMLElementTagNameMap["aurotrone-menu-surface"]> &
+        Properties<HTMLElementTagNameMap["aurotrone-menu-surface"]>;
+      "aurotrone-plugin-contributions": HTMLAttributes<ContributionsElement> &
         Properties<ContributionsElement> & {
           "prop:agentId"?: ContributionsElement["agentId"];
           "prop:navigationMenus"?: ContributionsElement["navigationMenus"];

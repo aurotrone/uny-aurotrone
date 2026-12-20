@@ -8,25 +8,25 @@ import { SQLITE_IDLE_HANDLE_TTL_MS } from "../../infra/sqlite-handle-lifecycle.j
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { sqliteWorkerOwnerProbe as workerProbe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { assertNoOAgentDatabaseLeases } from "../../state/o-agent-db-lease.js";
-import { closeCachedOAgentDatabase } from "../../state/o-agent-db-lifecycle.js";
+import { assertNoAurotroneAgentDatabaseLeases } from "../../state/aurotrone-agent-db-lease.js";
+import { closeCachedAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-lifecycle.js";
 import {
-  closeOAgentDatabaseByPath,
-  closeOAgentDatabaseByPathAsync as closeDatabase,
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-  isOAgentDatabaseOpen,
-  openOAgentDatabase as openDatabase,
-  resolveOAgentSqlitePath as databasePathFor,
-  type OAgentDatabaseOptions,
-} from "../../state/o-agent-db.js";
-import { closeOStateDatabaseByPathAsync } from "../../state/o-state-db-cache.js";
+  closeAurotroneAgentDatabaseByPath,
+  closeAurotroneAgentDatabaseByPathAsync as closeDatabase,
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+  isAurotroneAgentDatabaseOpen,
+  openAurotroneAgentDatabase as openDatabase,
+  resolveAurotroneAgentSqlitePath as databasePathFor,
+  type AurotroneAgentDatabaseOptions,
+} from "../../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../../state/aurotrone-state-db-cache.js";
 import {
-  closeOStateDatabaseForTest,
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import { getSessionTranscriptReconcileWorkerPoolSnapshot as poolSnapshot } from "./session-transcript-reconcile-pool.js";
@@ -68,10 +68,10 @@ beforeEach(() => setRuntimeConfigSnapshot({}));
 afterEach(() => clearRuntimeConfigSnapshot());
 
 async function closeDatabases() {
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 }
 
 async function withFakeClockState(label: string, run: () => Promise<void>) {
@@ -91,7 +91,7 @@ async function withFakeClockState(label: string, run: () => Promise<void>) {
   });
 }
 
-function scopeFor(sessionId: string, options: OAgentDatabaseOptions = { agentId: "main" }) {
+function scopeFor(sessionId: string, options: AurotroneAgentDatabaseOptions = { agentId: "main" }) {
   return {
     ...options,
     agentId: options.agentId ?? "main",
@@ -119,7 +119,7 @@ type TerminalType = Extract<
 
 function countAgentDatabaseLeases(pathname: string, env?: NodeJS.ProcessEnv): number {
   // SAFETY: SQLite COUNT(*) always returns one row with the numeric alias requested here.
-  const row = openOStateDatabase({ env })
+  const row = openAurotroneStateDatabase({ env })
     .db.prepare(
       `SELECT COUNT(*) AS count
        FROM agent_database_leases
@@ -130,7 +130,7 @@ function countAgentDatabaseLeases(pathname: string, env?: NodeJS.ProcessEnv): nu
 }
 
 function createCleanupFenceProbe() {
-  const stateDatabase = openOStateDatabase();
+  const stateDatabase = openAurotroneStateDatabase();
   let lockHeld = false;
   let plannerLeaseId: string | undefined;
   const planStarted = createDeferred();
@@ -186,7 +186,7 @@ async function waitForCurrentProjection(databasePath: string, sessionId: string)
 
 describe("session transcript reconcile worker lifecycle", () => {
   it("queues dirty agents behind one reusable fleet worker and releases each database lease", async () => {
-    const stateDir = tempDirs.make("o-reconcile-fleet-");
+    const stateDir = tempDirs.make("aurotrone-reconcile-fleet-");
     const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
     setRuntimeConfigSnapshot({});
     const agents = Array.from({ length: 8 }, (_, index) => ({ agentId: `fleet-${index}`, env }));
@@ -291,7 +291,7 @@ describe("session transcript reconcile worker lifecycle", () => {
   }, 30_000);
 
   it("drains later fixture owners without waiting for an unrelated state directory", async () => {
-    const root = tempDirs.make("o-reconcile-scope-");
+    const root = tempDirs.make("aurotrone-reconcile-scope-");
     const stateDir = path.join(root, "state");
     const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
     setRuntimeConfigSnapshot({});
@@ -303,7 +303,7 @@ describe("session transcript reconcile worker lifecycle", () => {
     };
     const runOperation = reconcilePool.runSessionTranscriptReconcileOperation;
     const operationSpy = vi.spyOn(reconcilePool, "runSessionTranscriptReconcileOperation");
-    const startDeferred = (options: OAgentDatabaseOptions) => {
+    const startDeferred = (options: AurotroneAgentDatabaseOptions) => {
       const release = createDeferred();
       operationSpy.mockImplementationOnce((run, owner) =>
         runOperation(async (operation) => {
@@ -333,7 +333,7 @@ describe("session transcript reconcile worker lifecycle", () => {
       await timers.setImmediate();
       expect(settled).toBe(true);
       expect(isReconciling(unrelated)).toBe(true);
-      expect(isOAgentDatabaseOpen(databasePathFor(unrelated))).toBe(false);
+      expect(isAurotroneAgentDatabaseOpen(databasePathFor(unrelated))).toBe(false);
     } finally {
       operationSpy.mockRestore();
       releaseFirst.resolve();
@@ -347,13 +347,13 @@ describe("session transcript reconcile worker lifecycle", () => {
         await closeDatabase(databasePathFor(options));
       }
       for (const options of [first, unrelated]) {
-        await closeOStateDatabaseByPathAsync(resolveOStateSqlitePath(options.env));
+        await closeAurotroneStateDatabaseByPathAsync(resolveAurotroneStateSqlitePath(options.env));
       }
     }
   });
 
   it("resolves one session before unrelated projection repair completes", async () => {
-    const stateDir = tempDirs.make("o-active-transcript-");
+    const stateDir = tempDirs.make("aurotrone-active-transcript-");
     const scope = {
       agentId: "main",
       env: { ...process.env, AUROTRONE_STATE_DIR: stateDir },
@@ -433,7 +433,7 @@ describe("session transcript reconcile worker lifecycle", () => {
   }, 30_000);
 
   it("awaits pending-pass backoff while coalescing writes and keeping ready sessions available", async () => {
-    const stateDir = tempDirs.make("o-reconcile-backoff-");
+    const stateDir = tempDirs.make("aurotrone-reconcile-backoff-");
     const env = { ...process.env, AUROTRONE_STATE_DIR: stateDir };
     setRuntimeConfigSnapshot({});
     const databaseOptions = { agentId: "main", env };
@@ -515,7 +515,7 @@ describe("session transcript reconcile worker lifecycle", () => {
   it.each([false, true])(
     "keeps canonical publication distinct from parent cache eviction (explicit close: %s)",
     (explicitClose) =>
-      withFakeClockState("o-reconcile-retained-", async () => {
+      withFakeClockState("aurotrone-reconcile-retained-", async () => {
         const databaseOptions = { agentId: "main" };
         const scope = scopeFor("retained-primary", databaseOptions);
         const canonical = observeCanonicalWriterLeases();
@@ -542,13 +542,13 @@ describe("session transcript reconcile worker lifecycle", () => {
             expect(countAgentDatabaseLeases(database.path)).toBe(3);
             expect(database.db.isOpen).toBe(true);
             if (explicitClose) {
-              expect(closeOAgentDatabaseByPath(database.path)).toBe(true);
+              expect(closeAurotroneAgentDatabaseByPath(database.path)).toBe(true);
               expect(database.db.isOpen).toBe(false);
-              expect(() => assertNoOAgentDatabaseLeases("main")).toThrow(
+              expect(() => assertNoAurotroneAgentDatabaseLeases("main")).toThrow(
                 "still open in another process",
               );
             } else {
-              closeCachedOAgentDatabase(database);
+              closeCachedAurotroneAgentDatabase(database);
               expect(database.db.isOpen).toBe(false);
               expectLeases(database.path, canonicalLeaseId, plannerLeaseId);
             }
@@ -583,7 +583,7 @@ describe("session transcript reconcile worker lifecycle", () => {
   it.each(["clean", "worker-create", "preflight-transaction", "preflight-commit"] as const)(
     "releases its handle for idle retirement after %s preflight/worker startup",
     (mode) =>
-      withFakeClockState("o-reconcile-startup-release-", async () => {
+      withFakeClockState("aurotrone-reconcile-startup-release-", async () => {
         const options = { agentId: "main" };
         const scope = scopeFor("startup-release", options);
         await seed(scope, "startup-message", "Startup release");
@@ -645,7 +645,7 @@ describe("session transcript reconcile worker lifecycle", () => {
   ])(
     "keeps the operation pending until lease release after $expectedTerminal",
     ({ expectedTerminal, failAfterFirstPlan }) =>
-      withFakeClockState("o-transcript-worker-cleanup-", async () => {
+      withFakeClockState("aurotrone-transcript-worker-cleanup-", async () => {
         const primarySessionId = "cleanup-primary";
         const primaryScope = scopeFor(primarySessionId);
         const canonical = observeCanonicalWriterLeases();

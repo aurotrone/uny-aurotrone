@@ -8,13 +8,13 @@ import { isRecord } from "./lib/record-shared.mjs";
 const GATEWAY_EVENTS_FILE = "src/gateway/events.ts";
 const ALLOWLIST_FILE = "scripts/protocol-event-coverage.allowlist.json";
 
-const IOS_SCAN_ROOTS = ["apps/ios/Sources", "apps/shared/OKit/Sources"];
+const IOS_SCAN_ROOTS = ["apps/ios/Sources", "apps/shared/AurotroneKit/Sources"];
 const IOS_SENTINEL_FILE =
-  "apps/shared/OKit/Sources/OChatUI/ChatGatewayPayloadCodec.swift";
-const ANDROID_SCAN_ROOT = "apps/android/app/src/main/java/ai/o/app";
+  "apps/shared/AurotroneKit/Sources/AurotroneChatUI/ChatGatewayPayloadCodec.swift";
+const ANDROID_SCAN_ROOT = "apps/android/app/src/main/java/ai/aurotrone/app";
 const ANDROID_SENTINEL_FILES = [
-  "apps/android/app/src/main/java/ai/o/app/gateway/GatewaySession.kt",
-  "apps/android/app/src/main/java/ai/o/app/chat/ChatController.kt",
+  "apps/android/app/src/main/java/ai/aurotrone/app/gateway/GatewaySession.kt",
+  "apps/android/app/src/main/java/ai/aurotrone/app/chat/ChatController.kt",
 ];
 
 const MIN_EXPECTED_GATEWAY_EVENTS = 10;

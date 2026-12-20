@@ -1,14 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createIMessageOutboundRpcFixture } from "./test-support/outbound-rpc.test-support.js";
 import { loadFreshIMessageReplyCacheForTest } from "./test-support/runtime.js";
 
 describe("iMessage registered send authority", () => {
-  let state: OTestState;
+  let state: AurotroneTestState;
   let fixture: ReturnType<typeof createIMessageOutboundRpcFixture>;
   let imessagePlugin: (typeof import("./channel.js"))["imessagePlugin"];
   let caller: AbortController;
@@ -49,7 +49,7 @@ describe("iMessage registered send authority", () => {
   }
 
   beforeEach(async () => {
-    state = await createOTestState({ layout: "state-only", prefix: "imessage-handoff-" });
+    state = await createAurotroneTestState({ layout: "state-only", prefix: "imessage-handoff-" });
     await loadFreshIMessageReplyCacheForTest();
     const { sendMessageIMessage } = await import("./send.js");
     ({ imessagePlugin } = await import("./channel.js"));

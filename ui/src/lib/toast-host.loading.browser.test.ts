@@ -14,7 +14,7 @@ vi.mock("./toast-view.tsx", () => ({
 afterEach(() => document.body.replaceChildren());
 
 it("keeps the offline failure message and recovery controls visible", async () => {
-  const host = document.createElement("o-toast-host");
+  const host = document.createElement("aurotrone-toast-host");
   document.body.append(host);
   const dismissed = vi.fn();
   showToast({ severity: "info", message: "Saved", onDismiss: dismissed, durationMs: 60_000 });

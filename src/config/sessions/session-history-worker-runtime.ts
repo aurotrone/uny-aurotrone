@@ -8,8 +8,8 @@ import {
 import { WorkerTaskError } from "../../infra/worker-task-pool.js";
 import { normalizeAgentId } from "../../routing/session-key.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { getRuntimeConfig } from "../config.js";
 import { getCliSessionBinding } from "./cli-session-binding.js";
 import type { SessionTranscriptReadScope } from "./session-accessor.js";
@@ -256,7 +256,7 @@ export async function readSessionHistoryPageInWorker(
     storePath: path.resolve(bound.storePath),
     env,
   };
-  const stateContext = captureOStateWorkerContext({ env });
+  const stateContext = captureAurotroneStateWorkerContext({ env });
   const cfg = getRuntimeConfig();
   const receipt = resolveSessionTranscriptReadFence({
     agentId: normalizeAgentId(bound.agentId),
@@ -286,7 +286,7 @@ export async function readSessionHistoryPageInWorker(
     const databaseOptions = toDatabaseOptions(resolved);
     const currentSource = {
       agentId: databaseOptions.agentId,
-      path: resolveOAgentSqlitePath(databaseOptions),
+      path: resolveAurotroneAgentSqlitePath(databaseOptions),
     };
     if (capturedRequest.kind === "active-accounting" && !admission && normalizedSessionKey) {
       const accounting = readSessionTranscriptAccountingFromReplica(

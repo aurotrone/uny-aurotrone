@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { killSubagentRunAdmin } from "./registry/subagent-control-kill.js";
 import { ensureSubagentControllerOwnsRun } from "./registry/subagent-control-scope.js";
 import {
@@ -54,7 +54,7 @@ export function captureDormantSubagentStop(params: {
       agentId: entry.requesterAgentId,
       storePath: entry.requesterStorePath,
     },
-    assertCurrent(cfg: OConfig, controllerAgentId: string | undefined) {
+    assertCurrent(cfg: AurotroneConfig, controllerAgentId: string | undefined) {
       const current = getCurrentSubagentRunOwner(subagentRuns, entry);
       if (!current || (current.execution.status === "queued" && !isSubagentRunQueued(current))) {
         throw new Error("Dormant subagent obligation changed; retry Stop.");
@@ -69,7 +69,7 @@ export function captureDormantSubagentStop(params: {
       }
     },
     async stop(
-      cfg: OConfig,
+      cfg: AurotroneConfig,
       control: {
         assertCurrent: () => void;
         prepareRead?: () => Promise<void> | undefined;

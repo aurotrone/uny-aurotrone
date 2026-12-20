@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { getRuntimeConfig, type OConfig } from "../../config/config.js";
+import { getRuntimeConfig, type AurotroneConfig } from "../../config/config.js";
 import { isMissingPathError } from "../../infra/errors.js";
 import { withContentGitSlot } from "../../infra/git-content-budget.js";
 import { enqueueGitRefMutation, requireGitCommandOutput } from "../../infra/git-exec.js";
@@ -17,12 +17,12 @@ import {
   writeConfigMachineStateAsync,
 } from "../../state/config-machine-state-async.js";
 import {
-  OStateLeaseError,
-  type OStateAsyncLeaseContext,
-  withOStateLeaseAsync,
-} from "../../state/o-state-lease.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../../state/o-state-worker-context.types.js";
+  AurotroneStateLeaseError,
+  type AurotroneStateAsyncLeaseContext,
+  withAurotroneStateLeaseAsync,
+} from "../../state/aurotrone-state-lease.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.types.js";
 import { isSandboxWritableWorktreeSource } from "./checkout-policy.js";
 import { WorktreeGcProgress } from "./gc-progress.js";
 import { cleanTemporaryPacks } from "./git-pack-cleanup.js";
@@ -194,7 +194,7 @@ async function repairWorktreeObjects(
 async function maintainWorktreePacks(
   repoRoot: string,
   env: NodeJS.ProcessEnv,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   params: Pick<MaintenanceParams, "signal" | "commitGuard">,
   report: (before: number, after?: number) => Promise<void>,
   onlyIfBacklogged: boolean,
@@ -269,7 +269,7 @@ class GitPackIndexBusyError extends Error {}
 async function consolidatePacks(
   repoRoot: string,
   env: NodeJS.ProcessEnv,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   commonDir: string,
   directory: string,
   names: string[],
@@ -279,7 +279,7 @@ async function consolidatePacks(
 ) {
   let bytesWritten = 0;
   let bytesFreed = 0;
-  const remove = async (pathname: string, lease: OStateAsyncLeaseContext) => {
+  const remove = async (pathname: string, lease: AurotroneStateAsyncLeaseContext) => {
     await lease.assertOwned();
     await options.startRun(() => {
       lease.assertCurrent();
@@ -597,7 +597,7 @@ const GIT_MAINTENANCE_DEFERRAL = {
 
 export function createWorktreeGitMaintenance(
   env?: NodeJS.ProcessEnv,
-  getConfig: () => OConfig = getRuntimeConfig,
+  getConfig: () => AurotroneConfig = getRuntimeConfig,
 ) {
   const failed = new Map<string, "objects" | "packs" | "maintenance">();
   const schedules = new Map<string, PackSchedule>();
@@ -689,9 +689,9 @@ export function createWorktreeGitMaintenance(
         continue;
       }
       const state: { stage: "objects" | "packs" | "maintenance" } = { stage: "packs" };
-      const context = captureOStateWorkerContext({ env });
+      const context = captureAurotroneStateWorkerContext({ env });
       try {
-        await withOStateLeaseAsync(
+        await withAurotroneStateLeaseAsync(
           {
             scope: "projects.git-maintenance",
             key: repoRoot,
@@ -838,7 +838,7 @@ export function createWorktreeGitMaintenance(
         );
       } catch (error) {
         assertCurrent();
-        if (error instanceof OStateLeaseError || error instanceof GitPackIndexBusyError) {
+        if (error instanceof AurotroneStateLeaseError || error instanceof GitPackIndexBusyError) {
           scheduled.at = 0;
           log.warn(`worktree Git maintenance deferred for ${repoRoot}: ${error.message}`);
           progress.record(

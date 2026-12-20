@@ -536,7 +536,7 @@ ${invocation} || exit 1
       assert.doesNotMatch(supervised.stdout, /UNEXPECTED_GUARD/);
       assert.doesNotMatch(supervised.stderr, /Retaining the operation lock/);
       assert.equal(
-        git("for-each-ref", "--format=%(refname)", "refs/o/pr-operation-locks").toString(),
+        git("for-each-ref", "--format=%(refname)", "refs/aurotrone/pr-operation-locks").toString(),
         "",
       );
     }

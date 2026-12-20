@@ -1,6 +1,6 @@
 import path from "node:path";
 import { expect, it } from "vitest";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import { pathForRoute } from "../app-route-paths.ts";
 
 const live = process.env.AUROTRONE_DEEPSEEK_UI_LIVE === "1" && Boolean(process.env.DEEPSEEK_API_KEY);
@@ -8,17 +8,17 @@ if (!live) {
   it.skip("DeepSeek real-Gateway browser proof requires AUROTRONE_DEEPSEEK_UI_LIVE=1 and DEEPSEEK_API_KEY", () => {});
 } else {
   const [
-    { createOTestInstance },
+    { createAurotroneTestInstance },
     { runQaGatewayFixture },
     { waitForControlUiGatewayReady },
     { createControlUiE2eSuite },
   ] = await Promise.all([
-    import("../../../test/helpers/o-test-instance.ts"),
+    import("../../../test/helpers/aurotrone-test-instance.ts"),
     import("../../../test/helpers/qa-gateway-cleanup.ts"),
     import("../test-helpers/control-ui-e2e-readiness.ts"),
     import("./control-ui-e2e-suite.test-support.ts"),
   ]);
-  let owner: OTestInstance;
+  let owner: AurotroneTestInstance;
   const profile = "deepseek-ui-proof";
   const suite = createControlUiE2eSuite({
     name: "DeepSeek search settings with a real Gateway",
@@ -28,7 +28,7 @@ if (!live) {
       if (!candidate) {
         throw new Error("Pack the candidate and set AUROTRONE_DEEPSEEK_UI_PACKAGE to its tarball.");
       }
-      owner = await createOTestInstance({
+      owner = await createAurotroneTestInstance({
         name: profile,
         entrypoint: ["dist/index.js", "--profile", profile],
         env: { AUROTRONE_PROFILE: profile, AUROTRONE_TEST_MINIMAL_GATEWAY: "0" },
@@ -77,7 +77,7 @@ if (!live) {
           url.hash = new URL(browserUrl).hash;
           expect((await page.goto(url.toString()))?.status()).toBe(200);
           await waitForControlUiGatewayReady(page);
-          const surface = page.locator("o-search-page");
+          const surface = page.locator("aurotrone-search-page");
           await surface.getByText("Search provider", { exact: true }).waitFor();
           const picker = surface.getByRole("combobox", { name: "Search provider", exact: true });
           await picker.selectOption("deepseek");
@@ -92,12 +92,12 @@ if (!live) {
           await expect.poll(readback).toMatchObject({ provider: "deepseek", enabled: true });
           await surface
             .getByRole("textbox", { name: "Search query", exact: true })
-            .fill("Aurotrone configuration site:docs.o.ai");
+            .fill("Aurotrone configuration site:docs.aurotrone.ai");
           const test = surface.getByRole("button", { name: /^Test (search|DeepSeek)$/ });
           await expect.poll(() => test.isEnabled()).toBe(true);
           await test.click();
           await surface.getByText("Search succeeded", { exact: true }).waitFor({ timeout: 40_000 });
-          await surface.locator('a[href^="https://docs.o.ai/"]').first().waitFor();
+          await surface.locator('a[href^="https://docs.aurotrone.ai/"]').first().waitFor();
           await page.reload();
           await waitForControlUiGatewayReady(page);
           await expect.poll(() => picker.inputValue()).toBe("deepseek");

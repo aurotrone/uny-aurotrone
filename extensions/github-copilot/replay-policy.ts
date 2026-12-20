@@ -1,9 +1,9 @@
 import type {
   ProviderReplayPolicy,
   ProviderReplayPolicyContext,
-} from "o/plugin-sdk/plugin-entry";
-import { buildStrictAnthropicReplayPolicy } from "o/plugin-sdk/provider-model-shared";
-import { asOptionalObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { buildStrictAnthropicReplayPolicy } from "aurotrone/plugin-sdk/provider-model-shared";
+import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const OMITTED_COPILOT_REASONING_TEXT = "[assistant reasoning omitted]";
 

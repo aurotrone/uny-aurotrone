@@ -36,7 +36,7 @@ export type PersistedUserTurnMessage = Extract<AgentMessage, { role: "user" }> &
   excludeFromContext?: true;
   idempotencyKey?: string;
   provenance?: InputProvenance;
-  __o?: Record<string, unknown> & {
+  __aurotrone?: Record<string, unknown> & {
     humanMentions?: readonly HumanMention[];
     humanAddressed?: true;
     widgetPrompt?: true;

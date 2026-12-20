@@ -8,8 +8,8 @@ import {
 } from "../../infra/kysely-sync.js";
 import type { EngineConnection } from "../../infra/sql-connection.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "../../state/o-state-db.generated.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
 import type { WorkerOperationHandlers } from "../../state/worker-operation-registry.js";
 import type {
   ManagedWorktreeOwnerKind,
@@ -18,7 +18,7 @@ import type {
   ProvisionedFileState,
 } from "./types.js";
 
-type WorktreeRow = Selectable<OStateKyselyDatabase["worktrees"]>;
+type WorktreeRow = Selectable<AurotroneStateKyselyDatabase["worktrees"]>;
 export const WORKTREE_RECORD_COLUMNS = [
   "id",
   "repo_fingerprint",
@@ -149,7 +149,7 @@ export function getRegistryWorktreeInDatabase(
   db: EngineConnection,
   id: string,
 ): ManagedWorktreeRecord | undefined {
-  const query = getNodeSqliteKysely<Pick<OStateKyselyDatabase, "worktrees">>(db)
+  const query = getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "worktrees">>(db)
     .selectFrom("worktrees")
     .select(WORKTREE_RECORD_COLUMNS)
     .where("id", "=", id);
@@ -164,7 +164,7 @@ export function getRegistryWorktreesInDatabase(
   if (ids.length <= 1) {
     return ids.map((id) => getRegistryWorktreeInDatabase(db, id));
   }
-  const query = getNodeSqliteKysely<Pick<OStateKyselyDatabase, "worktrees">>(db)
+  const query = getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "worktrees">>(db)
     .selectFrom("worktrees")
     .select(WORKTREE_RECORD_COLUMNS)
     .where("id", "in", sqliteStringSet(ids));
@@ -181,7 +181,7 @@ export function findLiveRegistryWorktreeByOwnerInDatabase(
   ownerKind: ManagedWorktreeOwnerKind,
   ownerId: string,
 ): ManagedWorktreeRecord | undefined {
-  const query = getNodeSqliteKysely<Pick<OStateKyselyDatabase, "worktrees">>(db)
+  const query = getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "worktrees">>(db)
     .selectFrom("worktrees")
     .select(WORKTREE_RECORD_COLUMNS)
     .where("owner_kind", "=", ownerKind)
@@ -199,7 +199,7 @@ function findLiveRegistryWorktreeByPathInDatabase(
 ): ManagedWorktreeRecord | undefined {
   const row = executeSqliteQuerySync(
     db,
-    getNodeSqliteKysely<Pick<OStateKyselyDatabase, "worktrees">>(db)
+    getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "worktrees">>(db)
       .selectFrom("worktrees")
       .select(WORKTREE_RECORD_COLUMNS)
       .where("path", "=", worktreePath)
@@ -214,7 +214,7 @@ export function listRegistryWorktreesInDatabase(
   db: EngineConnection,
   options: WorktreeRegistryListOptions = {},
 ): ManagedWorktreeRecord[] {
-  let query = getNodeSqliteKysely<Pick<OStateKyselyDatabase, "worktrees">>(db)
+  let query = getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "worktrees">>(db)
     .selectFrom("worktrees")
     .select(WORKTREE_RECORD_COLUMNS);
   if (options.liveOnly) {
@@ -243,7 +243,7 @@ export function listRegistryWorktreesInDatabase(
 }
 
 function listLiveRegistryWorktreeIdsInDatabase(db: EngineConnection): string[] {
-  const query = getNodeSqliteKysely<Pick<OStateKyselyDatabase, "worktrees">>(db)
+  const query = getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "worktrees">>(db)
     .selectFrom("worktrees")
     .select("id")
     .where("removed_at", "is", null);
@@ -254,7 +254,7 @@ function listExistingLiveWorktreePathsInDatabase(db: EngineConnection): string[]
   if (!tableExists(db, "worktrees")) {
     return [];
   }
-  const query = getNodeSqliteKysely<Pick<OStateKyselyDatabase, "worktrees">>(db)
+  const query = getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "worktrees">>(db)
     .selectFrom("worktrees")
     .select("path")
     .where("removed_at", "is", null)
@@ -293,7 +293,7 @@ function parseProvisionedData(
 }
 
 function readProvisionedData(db: EngineConnection, id: string) {
-  const query = getNodeSqliteKysely<Pick<OStateKyselyDatabase, "worktrees">>(db)
+  const query = getNodeSqliteKysely<Pick<AurotroneStateKyselyDatabase, "worktrees">>(db)
     .selectFrom("worktrees")
     .select("provisioned_paths_json")
     .where("id", "=", id);
@@ -325,7 +325,7 @@ function getRegistryWorktreeProvisionedChunkInDatabase(
   params: { worktreeId: string; path: string; chunkIndex: number },
 ): Uint8Array | undefined {
   const query = getNodeSqliteKysely<
-    Pick<OStateKyselyDatabase, "worktree_provisioned_file_chunks">
+    Pick<AurotroneStateKyselyDatabase, "worktree_provisioned_file_chunks">
   >(db)
     .selectFrom("worktree_provisioned_file_chunks")
     .select("data")

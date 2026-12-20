@@ -84,7 +84,7 @@ it("coalesces adjacent completion aliases while preserving separated command vis
     .getSubCliEntriesCore()
     .filter(({ name }) => selectedNames.has(name));
   vi.spyOn(subCliDescriptors, "getSubCliEntriesCore").mockReturnValue(descriptors);
-  const root = tempDirs.make("o-completion-groups-");
+  const root = tempDirs.make("aurotrone-completion-groups-");
   for (const name of ["HOME", "USERPROFILE", "AUROTRONE_HOME"]) {
     vi.stubEnv(name, root);
   }

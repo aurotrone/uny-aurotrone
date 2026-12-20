@@ -15,8 +15,8 @@ import {
   recordUpdateRunStep,
 } from "../../infra/update-run-ledger.js";
 import * as workerCpu from "../../infra/worker-cpu.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { loadCronStore, saveCronStore } from "../store.js";
 import { cronStoreKey } from "../store/key.js";
 import { stop } from "./ops-lifecycle.js";
@@ -121,7 +121,7 @@ function stallCronHostCallbacks() {
 it("finishes startup and writes update history while cron host callbacks are stalled", async ({
   signal,
 }) => {
-  await withOTestState({ label: "cron-startup-independent-writers" }, async (fixture) => {
+  await withAurotroneTestState({ label: "cron-startup-independent-writers" }, async (fixture) => {
     const fault = stallCronHostCallbacks();
     const now = 1_800_000_000_000;
     const storePath = fixture.statePath("cron", "jobs.json");
@@ -161,7 +161,7 @@ it("finishes startup and writes update history while cron host callbacks are sta
       expect(deferredState?.admissionDeferred?.retryAtMs).toBeGreaterThan(now);
       expect(deferredState?.startupCatchupAtMs).toBeUndefined();
       expect(jobs.find(({ id }) => id === immediate.id)?.state.lastRunStatus).toBe("ok");
-      const db = openOStateDatabase().db;
+      const db = openAurotroneStateDatabase().db;
       expect(getUpdateRun(update.runId, options)?.steps).toContainEqual(
         expect.objectContaining({ step: "cron-independent-history", status: "completed" }),
       );

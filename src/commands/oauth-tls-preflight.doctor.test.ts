@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 
 const note = vi.hoisted(() => vi.fn());
 
@@ -9,7 +9,7 @@ vi.mock("../../packages/terminal-core/src/note.js", () => ({
 
 import { noteOpenAIOAuthTlsPrerequisites } from "../plugins/provider-openai-chatgpt-oauth-tls.js";
 
-function buildOpenAIOAuthConfig(): OConfig {
+function buildOpenAIOAuthConfig(): AurotroneConfig {
   return {
     auth: {
       profiles: {

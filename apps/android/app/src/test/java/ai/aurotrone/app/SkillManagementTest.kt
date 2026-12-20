@@ -1,7 +1,7 @@
-package ai.o.app
+package ai.aurotrone.app
 
-import ai.o.app.gateway.ErrorShape
-import ai.o.app.gateway.GatewayErrorDetails
+import ai.aurotrone.app.gateway.ErrorShape
+import ai.aurotrone.app.gateway.GatewayErrorDetails
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
@@ -281,7 +281,7 @@ class SkillManagementTest {
         skillKey = "custom-frontmatter-key",
         name = "Custom display name",
         description = null,
-        source = "o-managed",
+        source = "aurotrone-managed",
         emoji = null,
         disabled = false,
         eligible = true,

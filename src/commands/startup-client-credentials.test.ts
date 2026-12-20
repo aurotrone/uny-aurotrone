@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { runQaGatewayFixture } from "../../test/helpers/qa-gateway-cleanup.js";
 import { inspectServiceRuntimeIntent } from "../cli/daemon-cli/status.runtime-intent.js";
 import { formatCliFailureLines } from "../cli/failure-output.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withDaemonRuntimePinStore } from "../daemon/runtime-pin-store.js";
 import { createMockGatewayService } from "../daemon/service.test-helpers.js";
 import { resolveClientCredentialStorePath } from "../infra/client-credential-paths.js";
@@ -38,12 +38,12 @@ import { readStartupMigrationWarning } from "../infra/state-migrations.messages.
 import { DoctorMaintenanceRefusalError } from "../infra/update-doctor-result.js";
 import { CommandProcessCleanupError } from "../process/exec-result.js";
 import { withCommandProcessScope } from "../process/exec-spawn.js";
-import { stateV24Schema } from "../state/o-historical-imports.test-support.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/o-state-db-contract.js";
+import { stateV24Schema } from "../state/aurotrone-historical-imports.test-support.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../state/aurotrone-state-db-contract.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
 import { reserveTestPortListener } from "../test-utils/port-claims.js";
 import { useStateDatabaseTempDirs } from "../test-utils/state-database-temp-dirs.js";
@@ -87,14 +87,15 @@ describe("automatic client credential preparation", () => {
   }
   it("preserves released macOS shared credentials without using the selected Gateway", async () => {
     const { env, root } = target();
-    const shared = path.join(root, "state", "o.sqlite");
+    const shared = path.join(root, "state", "aurotrone.sqlite");
     fs.mkdirSync(path.dirname(shared));
-    const corpusDb = new URL(
-      "../../test/fixtures/state-corpus-populated/2026.8.35/state/state/o.sqlite",
-      import.meta.url,
+    fs.copyFileSync(
+      new URL(
+        "../../test/fixtures/state-corpus-populated/2026.8.35/state/state/aurotrone.sqlite",
+        import.meta.url,
+      ),
+      shared,
     );
-    if (!fs.existsSync(corpusDb)) return;
-    fs.copyFileSync(corpusDb, shared);
     let expected;
     {
       using db = new DatabaseSync(shared);
@@ -133,7 +134,7 @@ describe("automatic client credential preparation", () => {
 
   it("does not migrate a foreign versioned database as a macOS identity root", async () => {
     const { root, env } = target();
-    const shared = path.join(root, "state", "o.sqlite");
+    const shared = path.join(root, "state", "aurotrone.sqlite");
     fs.mkdirSync(path.dirname(shared));
     {
       using db = new DatabaseSync(shared);
@@ -162,7 +163,7 @@ describe("automatic client credential preparation", () => {
     });
     tokenClock.mockRestore();
     const token = await tokenWrite;
-    const shared = path.join(fixture.root, "state", "o.sqlite");
+    const shared = path.join(fixture.root, "state", "aurotrone.sqlite");
     if (postgresConnection) {
       const config = {
         database: {
@@ -177,13 +178,13 @@ describe("automatic client credential preparation", () => {
             effectiveEngines: resolveDatabaseFamilyEngines(config),
             postgres: config.database.postgres,
           },
-          () => withEngineStoreAdmission(() => openOStateDatabase({ env: fixture.env })),
+          () => withEngineStoreAdmission(() => openAurotroneStateDatabase({ env: fixture.env })),
         ),
       ).toThrow(/ECONNREFUSED/);
     } else {
-      openOStateDatabase({ env: fixture.env });
+      openAurotroneStateDatabase({ env: fixture.env });
     }
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     return {
       ...fixture,
       identity,
@@ -348,7 +349,7 @@ describe("automatic client credential preparation", () => {
     "settles runtime intent before native startup after credential cutover (pin=%s)",
     async (pinned) => {
       const fixture = target();
-      const shared = path.join(fixture.root, "state", "o.sqlite");
+      const shared = path.join(fixture.root, "state", "aurotrone.sqlite");
       const identity = generateStoredDeviceIdentity(123);
       const pin = {
         state_key: "daemon-runtime-pin:" + "a".repeat(64),
@@ -393,7 +394,7 @@ describe("automatic client credential preparation", () => {
         });
       expect((await status()).runtimeIntent.status).toBe("migrationPending");
       await fixture.prepare({ config: {}, prepareRuntimePins: true });
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       {
         using database = new DatabaseSync(shared, { readOnly: true });
         expect(database.prepare("PRAGMA user_version").get()?.user_version).toBe(
@@ -464,7 +465,7 @@ describe("automatic client credential preparation", () => {
         db.prepare("SELECT value_json FROM daemon_runtime_pins WHERE state_key = ?").get(key),
       ),
     ).toEqual({ value_json: "target" });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     {
       using database = new DatabaseSync(fixture.shared, { readOnly: true });
       expect(
@@ -515,7 +516,7 @@ describe("automatic client credential preparation", () => {
       sql.calibrate();
       await fixture.prepare();
       sql.expectIdle();
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
       sql.clear();
       await fixture.prepare();
       sql.expectIdle();
@@ -613,7 +614,7 @@ describe("automatic client credential preparation", () => {
           const fixture = await bootstrap(
             `postgresql://synthetic@127.0.0.1:${reservation.claim.port}/synthetic`,
           );
-          const config: OConfig | undefined = recoveryPreview
+          const config: AurotroneConfig | undefined = recoveryPreview
             ? JSON.parse(fs.readFileSync(fixture.env.AUROTRONE_CONFIG_PATH, "utf8"))
             : undefined;
           if (recoveryPreview) {
@@ -640,7 +641,7 @@ describe("automatic client credential preparation", () => {
           expect(fs.readFileSync(fixture.local)).toEqual(before);
           expect(fs.readFileSync(fixture.env.AUROTRONE_CONFIG_PATH)).toEqual(originalConfig);
         },
-        closeOStateDatabaseAsync,
+        closeAurotroneStateDatabaseAsync,
         () => (reservation.listener.listening ? reservation.releaseListener() : undefined),
         reservation.claim.release,
       );

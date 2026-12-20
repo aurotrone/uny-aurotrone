@@ -12,11 +12,11 @@ import {
   type SqliteWorkerOperationContext,
   type SqliteWorkerOperationSettlement,
 } from "../../infra/sqlite-worker-operation-settlement.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { runOAgentWriteTransaction } from "../../state/o-agent-db.js";
-import type { AgentWorkerOperationContext } from "../../state/o-agent-operation-context.js";
-import { runOAgentWorkerWrite } from "../../state/o-agent-write-admission.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { runAurotroneAgentWriteTransaction } from "../../state/aurotrone-agent-db.js";
+import type { AgentWorkerOperationContext } from "../../state/aurotrone-agent-operation-context.js";
+import { runAurotroneAgentWorkerWrite } from "../../state/aurotrone-agent-write-admission.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { writeSessionEntry } from "./session-accessor.sqlite-entry-store.js";
 import type { SessionActorOperations } from "./session-actor-contract.js";
 import { createSessionActorReplica } from "./session-actor-replica.js";
@@ -47,7 +47,7 @@ type Fault = {
 function createFixture() {
   const fixture = createSessionCompoundWorkerFixture();
   const { database } = fixture;
-  const identity = readOAgentDatabaseIdentity(database);
+  const identity = readAurotroneAgentDatabaseIdentity(database);
   const target = sessionActorFileTarget(database, fixture.scope.sessionKey);
   const options = { agentId: "main", path: database.path };
   const commands: string[] = [];
@@ -83,7 +83,7 @@ function createFixture() {
         open: () => database,
         admit: (stage, publication, transferList) => admit(stage, publication, transferList),
         writeTransaction: (_label, _owner, write) => {
-          const result = runOAgentWriteTransaction((db) => {
+          const result = runAurotroneAgentWriteTransaction((db) => {
             const value = write(db);
             if (fault.transactionError) {
               throw fault.transactionError;
@@ -102,7 +102,7 @@ function createFixture() {
   const transport: SessionActorTransport = {
     agentId: options.agentId,
     run(operation, authorize) {
-      return runOAgentWorkerWrite(options, async () => {
+      return runAurotroneAgentWorkerWrite(options, async () => {
         async function execute<Key extends keyof SessionActorOperations>(command: {
           type: Key;
           input: SessionActorOperations[Key]["input"];
@@ -237,7 +237,7 @@ function createFixture() {
         kernel = createKernel();
       },
       nativePatch(this: void, updatedAt: number) {
-        runOAgentWriteTransaction(
+        runAurotroneAgentWriteTransaction(
           (db) =>
             writeSessionEntry(db, fixture.scope.sessionKey, {
               ...fixture.read()!,
@@ -257,7 +257,7 @@ function createFixture() {
 export async function withActor(
   run: (fixture: ReturnType<typeof createFixture>["value"]) => Promise<void>,
 ) {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const fixture = createFixture();
     try {
       await run(fixture.value);

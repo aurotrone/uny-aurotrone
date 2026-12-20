@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginRuntime, RuntimeLogger } from "../plugins/runtime/types.js";
 import type { MeetingAudioBackend } from "./audio-backend.js";
 import type {
@@ -30,7 +30,7 @@ import type {
 
 export type MeetingRuntimeParams<Config extends MeetingPluginConfig> = {
   config: Config;
-  fullConfig: OConfig;
+  fullConfig: AurotroneConfig;
   runtime: PluginRuntime;
   logger: RuntimeLogger;
 };

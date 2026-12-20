@@ -2,8 +2,8 @@ import { randomBytes, randomUUID } from "node:crypto";
 import {
   type RealtimeVoiceAgentConsultTranscriptEntry,
   truncateUtf16Safe,
-} from "o/plugin-sdk/realtime-voice-provider";
-import { readResponseTextPrefix } from "o/plugin-sdk/response-limit-runtime";
+} from "aurotrone/plugin-sdk/realtime-voice-provider";
+import { readResponseTextPrefix } from "aurotrone/plugin-sdk/response-limit-runtime";
 import type { OpenAIRealtimeHost } from "./realtime-host.js";
 import { createOpenAILiveCall, OPENAI_LIVE_SESSIONS_URL } from "./realtime-live-api.js";
 import { resolveOpenAIRealtimeRequestHeaders } from "./realtime-provider-shared.js";
@@ -253,7 +253,7 @@ function buildOpenAIQuicksilverMultipartBody(params: { sdp: string; session: unk
   const sessionJson = JSON.stringify(params.session);
   let boundary: string;
   do {
-    boundary = `o-quicksilver-${randomBytes(18).toString("hex")}`;
+    boundary = `aurotrone-quicksilver-${randomBytes(18).toString("hex")}`;
   } while (params.sdp.includes(boundary) || sessionJson.includes(boundary));
   return {
     body: [

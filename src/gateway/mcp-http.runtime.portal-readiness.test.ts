@@ -7,9 +7,9 @@ import "../agents/test-helpers/fast-coding-tools.js";
 import { prepareSessionPortalToolTarget } from "../agents/tools/session-portal-target.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../config/sessions/session-accessor.sqlite-entry.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { withPluginRuntimeGatewayContextResolver as withGatewayResolver } from "../plugins/runtime/gateway-request-scope.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   resolveMcpLoopbackPolicyTools as resolvePolicy,
   resolveMcpLoopbackScopedTools as resolveExact,
@@ -29,8 +29,8 @@ it.for([
   async ({ mode, boundary }, { signal }) => {
     const readiness = boundary === "readiness";
     const publication = boundary === "final publication" || readiness;
-    await withOTestState({ scenario: "minimal" }, async (state) => {
-      const cfg: OConfig = { tools: { profile: "coding", deny: ["computer"] } };
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      const cfg: AurotroneConfig = { tools: { profile: "coding", deny: ["computer"] } };
       await state.writeConfig(cfg);
       setRuntimeConfigSnapshot(cfg);
       const identity = {

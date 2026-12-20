@@ -37,9 +37,9 @@ const TOOL_DISPLAY_PATH = path.join(
   ROOT,
   "apps",
   "shared",
-  "OKit",
+  "AurotroneKit",
   "Sources",
-  "OKit",
+  "AurotroneKit",
   "Resources",
   "tool-display.json",
 );
@@ -501,33 +501,33 @@ const ALLOWED_UI_LITERALS = new Map<string, ReadonlySet<string>>([
       "WhatsApp",
     ]),
   ],
-  ["apps/android/app/src/main/java/ai/o/app/chat/ChatController.kt", new Set(["Off"])],
+  ["apps/android/app/src/main/java/ai/aurotrone/app/chat/ChatController.kt", new Set(["Off"])],
   [
-    "apps/android/app/src/main/java/ai/o/app/ui/GatewayDiagnostics.kt",
+    "apps/android/app/src/main/java/ai/aurotrone/app/ui/GatewayDiagnostics.kt",
     new Set(["$versionName-dev"]),
   ],
   [
-    "apps/android/app/src/main/java/ai/o/app/ui/chat/ChatScreen.kt",
+    "apps/android/app/src/main/java/ai/aurotrone/app/ui/chat/ChatScreen.kt",
     new Set(["$completedCount/${steps.size}", "✓"]),
   ],
   [
-    "apps/android/app/src/main/java/ai/o/app/ui/SettingsScreens.kt",
+    "apps/android/app/src/main/java/ai/aurotrone/app/ui/SettingsScreens.kt",
     new Set(["${endpoint.host}:${endpoint.port}"]),
   ],
   [
-    "apps/android/app/src/main/java/ai/o/app/ui/SidebarShell.kt",
+    "apps/android/app/src/main/java/ai/aurotrone/app/ui/SidebarShell.kt",
     new Set(["sidebar-content-translation"]),
   ],
   [
-    "apps/android/app/src/main/java/ai/o/app/ui/chat/ChatCommandControls.kt",
+    "apps/android/app/src/main/java/ai/aurotrone/app/ui/chat/ChatCommandControls.kt",
     new Set(["/$name", "help"]),
   ],
   [
-    "apps/android/app/src/main/java/ai/o/app/ui/chat/ChatMessageActions.kt",
+    "apps/android/app/src/main/java/ai/aurotrone/app/ui/chat/ChatMessageActions.kt",
     new Set([">", "> $line"]),
   ],
   [
-    "apps/android/wear/src/main/java/ai/o/wear/WearScreens.kt",
+    "apps/android/wear/src/main/java/ai/aurotrone/wear/WearScreens.kt",
     new Set(["voice-swipe-hint", "voice-swipe-hint-offset"]),
   ],
 ]);
@@ -550,13 +550,13 @@ function shouldScanUiLiterals(repoPath: string): boolean {
   if (repoPath.endsWith("/ui/design/AuroComponents.kt")) {
     return false;
   }
-  if (repoPath.endsWith("/ui/design/OMascot.kt")) {
+  if (repoPath.endsWith("/ui/design/AurotroneMascot.kt")) {
     return false;
   }
   return (
     repoPath.includes("/ui/") ||
     repoPath.endsWith("/accessibility/AccessibilityDevActivity.kt") ||
-    repoPath.includes("/wear/src/main/java/ai/o/wear/") ||
+    repoPath.includes("/wear/src/main/java/ai/aurotrone/wear/") ||
     repoPath.endsWith("/MainActivity.kt") ||
     repoPath.endsWith("/NodeRuntime.kt") ||
     repoPath.endsWith("/PermissionRequester.kt") ||
@@ -1111,7 +1111,7 @@ function renderGeneratedString(key: string, entry: { source: string; value: stri
 function renderAssistantXml(items: readonly string[]): string {
   return [
     "<resources>",
-    '    <string-array name="ask_o_query_patterns">',
+    '    <string-array name="ask_aurotrone_query_patterns">',
     ...items.map((item) => `        <item>"${renderAndroidResourceValue(item, item)}"</item>`),
     "    </string-array>",
     "</resources>",
@@ -1123,9 +1123,9 @@ function renderKotlin(sourceToKey: ReadonlyMap<string, string>): string {
   const entries = [...sourceToKey].toSorted(([left], [right]) => compareText(left, right));
   return [
     GENERATED_KOTLIN_HEADER,
-    "package ai.o.app.i18n",
+    "package ai.aurotrone.app.i18n",
     "",
-    "import ai.o.app.R",
+    "import ai.aurotrone.app.R",
     "",
     "internal val nativeStringResourceIds: Map<String, Int> =",
     "  mapOf(",
@@ -1271,7 +1271,7 @@ export async function buildAndroidAppI18nCatalog(): Promise<GeneratedCatalog> {
     path.join(RESOURCE_ROOT, "values", "assistant.xml"),
     "utf8",
   );
-  const assistantItems = parseArrays(assistantSource).get("ask_o_query_patterns") ?? [];
+  const assistantItems = parseArrays(assistantSource).get("ask_aurotrone_query_patterns") ?? [];
   for (const [locale, localeTranslations] of artifacts) {
     const translatedBySource = translationsBySource(inventory, localeTranslations);
     const translatedItems = assistantItems.map(

@@ -87,7 +87,7 @@ describe("run-node live Gateway dist fence", () => {
         gitStatus: ` M ${ROOT_SRC}\0`,
       });
       expect(await runStatusCommand({ tmp, args, spawn, spawnSync, runRuntimePostBuild })).toBe(0);
-      expect(spawnCalls).toEqual([[process.execPath, "o.mjs", ...args]]);
+      expect(spawnCalls).toEqual([[process.execPath, "aurotrone.mjs", ...args]]);
       expect(fence).not.toHaveBeenCalled();
       expect(runRuntimePostBuild).not.toHaveBeenCalled();
     },

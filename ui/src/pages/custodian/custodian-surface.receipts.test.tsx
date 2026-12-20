@@ -30,7 +30,7 @@ function mountSurface(reply: string, onboarding = false, question?: SystemAgentC
   const fixture = session(reply, question);
   const { context, store } = fixture;
   const provider = createApplicationContextProvider(context);
-  const surface = document.createElement("o-custodian-surface");
+  const surface = document.createElement("aurotrone-custodian-surface");
   Object.assign(surface, { store, onboarding, newAgentIntent: false });
   provider.append(surface);
   document.body.append(provider);
@@ -78,7 +78,7 @@ it("renders complete operation questions outside message Markdown and sends ordi
   surface.querySelector<HTMLButtonElement>('[data-option-value="No"]')?.click();
   await waitForSolid(() =>
     expect(request).toHaveBeenLastCalledWith(
-      "o.chat",
+      "aurotrone.chat",
       expect.objectContaining({ message: "no" }),
       expect.any(Object),
     ),
@@ -114,7 +114,7 @@ it("declines an operation when its localized approval card is skipped", async ()
     skip?.click();
     await waitForSolid(() =>
       expect(request).toHaveBeenLastCalledWith(
-        "o.chat",
+        "aurotrone.chat",
         expect.objectContaining({ message: "no" }),
         expect.any(Object),
       ),
@@ -188,7 +188,7 @@ it("rebinds native context, preserves reparenting, and retires detached input re
   await store.send("Use the replacement Gateway");
   expect(firstRequest).toHaveBeenCalledTimes(1);
   expect(secondRequest).toHaveBeenLastCalledWith(
-    "o.chat",
+    "aurotrone.chat",
     expect.objectContaining({ message: "Use the replacement Gateway" }),
     expect.any(Object),
   );

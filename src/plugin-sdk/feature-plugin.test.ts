@@ -5,10 +5,10 @@ import { createCapturedPluginRegistration } from "../plugins/captured-registrati
 import { isPluginJsonValue } from "../plugins/host-hooks.js";
 import type {
   PluginCommandContext,
-  OPluginCommandDefinition,
+  AurotronePluginCommandDefinition,
 } from "../plugins/plugin-command.types.js";
 import { startPluginServices } from "../plugins/services.test-support.js";
-import type { OPluginToolFactory } from "../plugins/tool-types.js";
+import type { AurotronePluginToolFactory } from "../plugins/tool-types.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
   createFeatureClient,
@@ -51,8 +51,8 @@ const definition = { contract, name: "Feature fixture", description: "Fixture op
 
 describe("typed feature plugins", () => {
   let captured: ReturnType<typeof createCapturedPluginRegistration>;
-  let factory: OPluginToolFactory | undefined;
-  let command: OPluginCommandDefinition | undefined;
+  let factory: AurotronePluginToolFactory | undefined;
+  let command: AurotronePluginCommandDefinition | undefined;
   beforeEach(() => {
     captured = createCapturedPluginRegistration({ id: contract.pluginId });
     factory = undefined;
@@ -70,7 +70,7 @@ describe("typed feature plugins", () => {
     defineFeaturePlugin({ ...definition, setup }).register(captured.api);
     return expectDefined(captured.sessionActions[0], "registered feature action");
   }
-  function createTool(context: Parameters<OPluginToolFactory>[0] = {}) {
+  function createTool(context: Parameters<AurotronePluginToolFactory>[0] = {}) {
     const tool = expectDefined(factory, "registered feature tool factory")(context);
     if (!tool || Array.isArray(tool)) {
       throw new Error("Expected one feature tool");

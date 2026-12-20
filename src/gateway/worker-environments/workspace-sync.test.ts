@@ -157,7 +157,7 @@ describe("bounded inbound workspace transfer", () => {
   it.each(["active", "completed"] as const)(
     "tolerates manifest renames only during active transfers (%s)",
     async (transferState) => {
-      const destinationRoot = tempDirs.make("o-rsync-manifest-rename-");
+      const destinationRoot = tempDirs.make("aurotrone-rsync-manifest-rename-");
       const temporaryManifest = path.join(destinationRoot, ".manifest.json.partial");
       const finalManifest = path.join(destinationRoot, "manifest.json");
       await fs.writeFile(temporaryManifest, "manifest");
@@ -186,7 +186,7 @@ describe("bounded inbound workspace transfer", () => {
   it.each(["scan", "quota"])(
     "aborts and joins a transfer before reporting %s failure",
     async (failure) => {
-      const destinationRoot = tempDirs.make("o-rsync-failure-");
+      const destinationRoot = tempDirs.make("aurotrone-rsync-failure-");
       const file = path.join(destinationRoot, "manifest");
       await fs.writeFile(file, "over quota");
       const scanError = Object.assign(new Error("access denied"), { code: "EACCES" });
@@ -208,7 +208,7 @@ describe("bounded inbound workspace transfer", () => {
   it.each(["bytes", "entries"])(
     "rejects a completed transfer exceeding its %s quota",
     async (limit) => {
-      const destinationRoot = tempDirs.make("o-rsync-final-quota-");
+      const destinationRoot = tempDirs.make("aurotrone-rsync-final-quota-");
       await expect(
         transfer(
           destinationRoot,

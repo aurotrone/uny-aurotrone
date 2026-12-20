@@ -7,7 +7,7 @@ import { resolvePluginCandidateInstallOwner } from "./candidate-install-owner.js
 import type { PluginCapabilityCatalogHostContext } from "./capability-catalog-context.types.js";
 import { normalizePluginsConfig, resolveEffectivePluginActivationState } from "./config-state.js";
 import { isPluginEnabledByDefaultForPlatform } from "./default-enablement.js";
-import { discoverOPlugins, type PluginDiscoveryResult } from "./discovery.js";
+import { discoverAurotronePlugins, type PluginDiscoveryResult } from "./discovery.js";
 import { artifactKey } from "./installs.js";
 import { isCachedPluginRegistryLoad } from "./loader-cache.js";
 import {
@@ -166,10 +166,10 @@ function bindRuntimeLoadContext(
   );
 }
 
-export function loadOPluginsCore(
-  ...args: Parameters<typeof loadOPluginsSteps>
+export function loadAurotronePluginsCore(
+  ...args: Parameters<typeof loadAurotronePluginsSteps>
 ): PluginRegistry {
-  const steps = loadOPluginsSteps(...args);
+  const steps = loadAurotronePluginsSteps(...args);
   let step = steps.next();
   while (!step.done) {
     step = steps.next();
@@ -177,7 +177,7 @@ export function loadOPluginsCore(
   return step.value;
 }
 
-export function* loadOPluginsSteps(
+export function* loadAurotronePluginsSteps(
   options: PluginLoadOptions,
   nativeBindings: NativePluginLoadBindings,
   overrides?: InternalPluginLoadOverrides,
@@ -308,7 +308,7 @@ export function* loadOPluginsSteps(
           diagnostics: [],
         }
       : (options.discovery ??
-        discoverOPlugins({
+        discoverAurotronePlugins({
           workspaceDir: options.workspaceDir,
           extraPaths: context.normalized.loadPaths,
           env: context.env,

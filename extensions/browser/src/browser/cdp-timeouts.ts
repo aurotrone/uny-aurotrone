@@ -2,7 +2,7 @@ import {
   addTimerTimeoutGraceMs,
   clampTimerTimeoutMs,
   resolveTimerTimeoutMs,
-} from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/number-runtime";
 
 export const CDP_HTTP_REQUEST_TIMEOUT_MS = 1500;
 export const CDP_WS_HANDSHAKE_TIMEOUT_MS = 5000;

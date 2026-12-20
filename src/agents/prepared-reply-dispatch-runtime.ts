@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createAbortError, racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { resolvePublishedModelCatalogOwner } from "./prepared-model-catalog-owner.js";
@@ -103,7 +103,7 @@ export class PreparedReplyDispatchPublicationOwner {
     this.#publish(EMPTY_REPLY_DISPATCH_PUBLICATION);
   }
 
-  advanceConfig(config: OConfig): void {
+  advanceConfig(config: AurotroneConfig): void {
     this.#publish(
       Object.freeze(this.#publication.map((runtime) => Object.freeze({ ...runtime, config }))),
     );

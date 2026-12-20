@@ -17,21 +17,21 @@ import { replaceTranscriptEventsSync } from "../../config/sessions/session-acces
 import { memorySessionActorOwners } from "../../config/sessions/session-actor-memory-owner.js";
 import { readSessionEntriesFromStoreInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { closeOAgentDatabaseByPathAsync } from "../../state/o-agent-db-lifecycle.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
 import {
-  openOAgentDatabase,
-  runOAgentWriteTransaction,
-} from "../../state/o-agent-db.js";
+  openAurotroneAgentDatabase,
+  runAurotroneAgentWriteTransaction,
+} from "../../state/aurotrone-agent-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createCronRunContinuationSession } from "./run-session-state.js";
 import { loadCronSessionEntryLatest, prepareCronSession } from "./session.js";
 
-let state: OTestState;
+let state: AurotroneTestState;
 beforeAll(async () => {
-  state = await createOTestState({ scenario: "minimal" });
+  state = await createAurotroneTestState({ scenario: "minimal" });
 });
 afterAll(async () => {
   await state.cleanup();
@@ -143,7 +143,7 @@ it.each(["incognito", "internal-effects"] as const)(
         { sessionId: "process-held", updatedAt: 1 },
       );
     } else {
-      const database = openOAgentDatabase({ agentId: "main", env: state.env });
+      const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
       writeSessionEntry(database, sessionKey, { sessionId: "hidden-session", updatedAt: 1 });
     }
     const prepared = await prepareCronSession({ cfg: {}, agentId: "main", sessionKey, nowMs: 2 });
@@ -158,7 +158,7 @@ it.each(["incognito", "internal-effects"] as const)(
 );
 
 it.each(["revoked", "redirected"])("rejects a %s read at dispatch", async (interruption) => {
-  const database = openOAgentDatabase({ agentId: "main", env: state.env });
+  const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
   const sessionKey = `agent:main:cron:${interruption}`;
   writeSessionEntry(database, sessionKey, { sessionId: "original-source", updatedAt: 1 });
   sessionChanges.invalidate({ sessionKey, storePath: database.path, factsInvalidated: true });
@@ -169,20 +169,20 @@ it.each(["revoked", "redirected"])("rejects a %s read at dispatch", async (inter
     observed.dispatch = () => {
       observed.dispatch = undefined;
       closing = runExternalClose(() =>
-        closeOAgentDatabaseByPathAsync(database.path, "main"),
+        closeAurotroneAgentDatabaseByPathAsync(database.path, "main"),
       );
     };
   } else {
     const replacementRoot = state.path("replacement-root");
-    const replacement = openOAgentDatabase({
+    const replacement = openAurotroneAgentDatabase({
       agentId: "main",
       env: state.env,
-      path: path.join(replacementRoot, "agents", "main", "agent", "o-agent.sqlite"),
+      path: path.join(replacementRoot, "agents", "main", "agent", "aurotrone-agent.sqlite"),
     });
     writeSessionEntry(replacement, sessionKey, { sessionId: "replacement-source", updatedAt: 1 });
     const alias = state.path("alias-full");
     fs.symlinkSync(state.stateDir, alias, "junction");
-    storePath = path.join(alias, "agents", "main", "agent", "o-agent.sqlite");
+    storePath = path.join(alias, "agents", "main", "agent", "aurotrone-agent.sqlite");
     observed.dispatch = () => {
       observed.dispatch = undefined;
       fs.unlinkSync(alias);
@@ -209,7 +209,7 @@ it("reclaims eligible ready cron run rows with tightened policy, rejects invalid
     { agentId: "main", env: state.env, sessionKey: baseKey },
     { sessionId: "base-sess", updatedAt: 50, label: "Renamed", permissionMode: "read-only" },
   );
-  const database = openOAgentDatabase({ agentId: "main", env: state.env });
+  const database = openAurotroneAgentDatabase({ agentId: "main", env: state.env });
   for (const basePersisted of [false, true] as const) {
     replaceSessionEntrySync(
       { agentId: "main", env: state.env, sessionKey: runKey },
@@ -274,7 +274,7 @@ it("reclaims eligible ready cron run rows with tightened policy, rejects invalid
       resumeSessionId: resumeId,
     }),
   );
-  runOAgentWriteTransaction((db) => deleteSessionEntryRows(db, runKey), {
+  runAurotroneAgentWriteTransaction((db) => deleteSessionEntryRows(db, runKey), {
     agentId: "main",
     env: state.env,
   });

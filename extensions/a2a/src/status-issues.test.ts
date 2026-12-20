@@ -1,4 +1,4 @@
-import type { ChannelAccountSnapshot } from "o/plugin-sdk/channel-contract";
+import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
 import { describe, expect, it } from "vitest";
 import { a2aChannelPlugin } from "./channel.js";
 

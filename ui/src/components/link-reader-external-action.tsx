@@ -6,7 +6,7 @@ import { Icon } from "./solid/icon.tsx";
 export function LinkReaderExternalAction(props: { target: LinkReaderTarget }) {
   const label = () => t("linkReader.openExternal", { provider: props.target.reader.label });
   return (
-    <o-tooltip prop:content={label()}>
+    <aurotrone-tooltip prop:content={label()}>
       <a
         class={[iconButtonClass({ size: 28 }), "lr-external"]}
         href={props.target.href}
@@ -17,6 +17,6 @@ export function LinkReaderExternalAction(props: { target: LinkReaderTarget }) {
       >
         <Icon name="externalLink" />
       </a>
-    </o-tooltip>
+    </aurotrone-tooltip>
   );
 }

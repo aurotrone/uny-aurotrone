@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import type { OConfig } from "../../../config/types.o.js";
-import { createOTestState } from "../../../test-utils/o-test-state.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
+import { createAurotroneTestState } from "../../../test-utils/aurotrone-test-state.js";
 import { taskCompletionEvents } from "../../subagent-test-fixtures.test-helpers.js";
 import { deliverCompletionDirect } from "./subagent-announce-completion-delivery.js";
 import {
@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 it("prepares requester and child fallback media under their producing sandbox", async () => {
-  const state = await createOTestState({ layout: "state-only" });
+  const state = await createAurotroneTestState({ layout: "state-only" });
   try {
     const childWorkspace = state.path("child-workspace");
     await fs.mkdir(childWorkspace);
@@ -25,7 +25,7 @@ it("prepares requester and child fallback media under their producing sandbox", 
     const childFile = path.join(childWorkspace, "result.txt");
     await fs.writeFile(hostFile, "host-only bytes");
     await fs.writeFile(childFile, "child-owned bytes");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       agents: {
         defaults: {
           workspace: state.workspaceDir,
@@ -92,7 +92,7 @@ it("prepares requester and child fallback media under their producing sandbox", 
 it.each(["canceled", "retired", "cancel-during-preparation", "allowed"] as const)(
   "keeps %s fallback media within the completion lifetime",
   async (scenario) => {
-    const state = await createOTestState({ layout: "state-only" });
+    const state = await createAurotroneTestState({ layout: "state-only" });
     try {
       const source = path.join(state.workspaceDir, "completion.txt");
       await fs.writeFile(source, "completion-owned bytes");

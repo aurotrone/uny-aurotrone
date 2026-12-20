@@ -31,9 +31,9 @@ if (values["profile-dir"]) {
   fs.mkdirSync(values["profile-dir"], { recursive: true });
 }
 await activateBenchmarkBaseline(values["owner-dir"]);
-const [{ withOTestState }, agent, entries, owner, { chatRef }] = await Promise.all([
-  import("../../src/test-utils/o-test-state.ts"),
-  import("../../src/state/o-agent-db.ts"),
+const [{ withAurotroneTestState }, agent, entries, owner, { chatRef }] = await Promise.all([
+  import("../../src/test-utils/aurotrone-test-state.ts"),
+  import("../../src/state/aurotrone-agent-db.ts"),
   import("../../src/config/sessions/session-accessor.sqlite-entry-store.ts"),
   import("../../src/config/sessions/session-delivery-generation.ts"),
   import("../../src/sessions/chat-ref.ts"),
@@ -63,8 +63,8 @@ syncBuiltinESMExports();
 const inspector = new Session();
 inspector.connect();
 try {
-  await withOTestState({ scenario: "minimal" }, async ({ env }) => {
-    const database = agent.openOAgentDatabase({ agentId: "main", env });
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ env }) => {
+    const database = agent.openAurotroneAgentDatabase({ agentId: "main", env });
     const entry = (index: number) => ({
       sessionId: `synthetic-generation-${index}`,
       lifecycleRevision: `synthetic-lifecycle-${index}`,
@@ -73,7 +73,7 @@ try {
       toolOverrides: { webSearch: true },
     });
     const key = (index: number) => `agent:main:synthetic-generation-${index}`;
-    agent.runOAgentWriteTransaction(
+    agent.runAurotroneAgentWriteTransaction(
       (current) => {
         for (let index = 0; index < sessions; index++) {
           entries.writeSessionEntry(current, key(index), entry(index));

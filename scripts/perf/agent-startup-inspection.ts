@@ -39,8 +39,8 @@ assert(Number.isFinite(gib) && gib >= 2 && gib <= 40, "--gib must be 2..40");
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const stateDir = path.resolve(values["state-dir"]);
 const markerPath = path.join(stateDir, ".agent-startup-inspection.json");
-const databasePath = path.join(stateDir, "agents/main/agent/o-agent.sqlite");
-const marker = "o-agent-startup-inspection-v1";
+const databasePath = path.join(stateDir, "agents/main/agent/aurotrone-agent.sqlite");
+const marker = "aurotrone-agent-startup-inspection-v1";
 const git = (...args: string[]) =>
   execFileSync("git", args, {
     cwd: root,
@@ -174,15 +174,15 @@ applyLoggingConfig({
   consoleLevel: "silent",
   file: path.join(stateDir, "owner.log"),
 });
-const agent = await import("../../src/state/o-agent-db.js");
-const state = await import("../../src/state/o-state-db.js");
+const agent = await import("../../src/state/aurotrone-agent-db.js");
+const state = await import("../../src/state/aurotrone-state-db.js");
 const { openNodeSqliteDatabase } = await import("../../src/infra/node-sqlite.js");
 const options = { agentId: "main", path: databasePath, env: process.env };
 
 if (command === "crash") {
-  const database = agent.openOAgentDatabase(options);
+  const database = agent.openAurotroneAgentDatabase(options);
   database.db.exec("PRAGMA wal_autocheckpoint=0; PRAGMA wal_checkpoint(TRUNCATE)");
-  agent.runOAgentWriteTransaction(({ db }) => {
+  agent.runAurotroneAgentWriteTransaction(({ db }) => {
     db.prepare(
       "INSERT INTO cache_entries(scope,key,value_json,updated_at) VALUES('startup-proof','committed-wal','{}',1) ON CONFLICT(scope,key) DO UPDATE SET updated_at=updated_at+1",
     ).run();
@@ -208,12 +208,12 @@ const {
   readAgentDatabaseAdmissionRefusal,
   recordAgentDatabaseAdmissions,
 } = await import("../../src/state/agent-database-admission.js");
-const { assertODatabasesReady } =
-  await import("../../src/state/o-database-preflight.js");
-const { prepareOAgentDatabaseExecution } =
-  await import("../../src/state/o-agent-execution.js");
-const { withOStateDatabaseReadSnapshot } =
-  await import("../../src/state/o-state-db-readonly.js");
+const { assertAurotroneDatabasesReady } =
+  await import("../../src/state/aurotrone-database-preflight.js");
+const { prepareAurotroneAgentDatabaseExecution } =
+  await import("../../src/state/aurotrone-agent-execution.js");
+const { withAurotroneStateDatabaseReadSnapshot } =
+  await import("../../src/state/aurotrone-state-db-readonly.js");
 const config = JSON.parse(readFileSync(path.join(stateDir, "aurotrone.json"), "utf8"));
 setRuntimeConfigSnapshot(config);
 const sessionCount = () => {
@@ -261,9 +261,9 @@ try {
         { env: process.env, source: "startup" },
       );
     } else {
-      await withOStateDatabaseReadSnapshot(
+      await withAurotroneStateDatabaseReadSnapshot(
         () =>
-          assertODatabasesReady({ env: process.env, config, operation: "gateway-startup" }),
+          assertAurotroneDatabasesReady({ env: process.env, config, operation: "gateway-startup" }),
         { env: process.env },
       );
     }
@@ -273,7 +273,7 @@ try {
         isCurrent: () => true,
         preparationReady: Promise.resolve(),
         openAgent: ({ assertCurrent, signal }) =>
-          prepareOAgentDatabaseExecution(options, assertCurrent, signal),
+          prepareAurotroneAgentDatabaseExecution(options, assertCurrent, signal),
         migrateAgent: async () => {
           migrationAttempts++;
           if (command === "overload" && migrationAttempts <= rejectedAttempts) {
@@ -291,7 +291,7 @@ try {
       refusal = readAgentDatabaseAdmissionRefusal("main", { env: process.env });
       if (refusal) {
         assert.throws(() => assertAgentDatabaseAdmitted("main", { env: process.env }));
-        assert.throws(() => agent.runOAgentWriteTransaction(() => {}, options));
+        assert.throws(() => agent.runAurotroneAgentWriteTransaction(() => {}, options));
         writesRefused = true;
       }
     } finally {
@@ -304,7 +304,7 @@ try {
     readAgentDatabaseAdmissionRefusal("main", { env: process.env }) ??
     (error instanceof Error ? { name: error.name, message: error.message } : String(error));
   if (command === "overload") {
-    assert.throws(() => agent.runOAgentWriteTransaction(() => {}, options));
+    assert.throws(() => agent.runAurotroneAgentWriteTransaction(() => {}, options));
     writesRefused = true;
   }
 } finally {
@@ -316,8 +316,8 @@ try {
   const usedCpu = process.threadCpuUsage(cpu);
   const usedProcessCpu = process.cpuUsage(processCpu);
   const after = process.memoryUsage();
-  await agent.closeOAgentDatabasesAsync();
-  await state.closeOStateDatabaseAsync();
+  await agent.closeAurotroneAgentDatabasesAsync();
+  await state.closeAurotroneStateDatabaseAsync();
   const sessionsAfter = command === "overload" ? sessionCount() : undefined;
   assert.equal(sessionsAfter, sessionsBefore, "Startup must preserve synthetic sessions");
   settledMs ??= performance.now() - started;

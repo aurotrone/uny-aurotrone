@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback as listenLoopbackServer } from "../../../test-support/hanging-loopback-server.js";
 import { createRuntimeSpies } from "../../../test-support/runtime-spies.js";
@@ -18,16 +18,16 @@ const { mockFetchWithSsrFGuard } = vi.hoisted(() => ({
   mockFetchWithSsrFGuard: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/ssrf-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/ssrf-runtime", () => ({
   fetchWithSsrFGuard: mockFetchWithSsrFGuard,
 }));
 
 const captureHost = vi.hoisted(() => ({
-  capture: vi.fn<typeof import("o/plugin-sdk/proxy-capture").captureHttpExchangeAsync>(),
+  capture: vi.fn<typeof import("aurotrone/plugin-sdk/proxy-capture").captureHttpExchangeAsync>(),
 }));
 
-vi.mock("o/plugin-sdk/proxy-capture", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/proxy-capture")>()),
+vi.mock("aurotrone/plugin-sdk/proxy-capture", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/proxy-capture")>()),
   captureHttpExchangeAsync: captureHost.capture,
 }));
 
@@ -119,8 +119,8 @@ describe("fetchDiscordGatewayMetadataGuarded bounded reads", () => {
   );
 
   it("aborts stalled DNS preflight through the gateway metadata deadline", async () => {
-    const actual = await vi.importActual<typeof import("o/plugin-sdk/ssrf-runtime")>(
-      "o/plugin-sdk/ssrf-runtime",
+    const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/ssrf-runtime")>(
+      "aurotrone/plugin-sdk/ssrf-runtime",
     );
     const lookup = createDeferred<Array<{ address: string; family: 4 }>>();
     const lookupFn = vi.fn(async () => await lookup.promise);

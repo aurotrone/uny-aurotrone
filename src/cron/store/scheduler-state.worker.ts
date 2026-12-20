@@ -1,6 +1,6 @@
 import { getSqliteWorkerStateContext } from "../../infra/sqlite-worker-state-context.js";
-import type { OStateDatabase } from "../../state/o-state-db-contract.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import {
   CRON_AGENT_SELECTION_REQUIRED_MESSAGE,
   tryResolveCronJobEffectiveAgentId,
@@ -20,7 +20,7 @@ import type {
 } from "./runtime-worker.types.js";
 
 export function recordSkippedCronRunsInWorker(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   input: CronRuntimeWorkerOperations["cron.recordSkippedRuns"]["input"],
   options?: { recordHistory: true },
 ): CronRuntimeWorkerOperations["cron.recordSkippedRuns"]["output"] {
@@ -31,7 +31,7 @@ export function recordSkippedCronRunsInWorker(
       : [],
   );
   const jobIds = change.kind === "ownerless" ? new Set(proposals.keys()) : new Set([change.jobId]);
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const committed = mutateCronRuntimeRowsInDatabase({
         database: db,

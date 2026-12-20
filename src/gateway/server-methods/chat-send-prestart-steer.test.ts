@@ -74,8 +74,8 @@ function createRequestClients(native = false) {
     ...createOperatorWsClient({
       connId: "prestart-owner",
       clientInfo: native
-        ? { id: "o-macos", mode: "ui" }
-        : { id: "o-control-ui", mode: "webchat" },
+        ? { id: "aurotrone-macos", mode: "ui" }
+        : { id: "aurotrone-control-ui", mode: "webchat" },
       scopes: ["operator.write"],
     }),
     usesSharedGatewayAuth: true,
@@ -132,7 +132,7 @@ test.for(["accepted", "unavailable", "rejected", "withdrawn", "long-tool"] as co
   async (injection, { signal }) => {
     using warning = vi.spyOn(diagnosticLogger, "warn").mockImplementation(() => {});
     const realDispatch = await loadRealChatDispatch();
-    const workspace = await initializeRepository(tempDirs.make("o-prestart-steer-"), "repo");
+    const workspace = await initializeRepository(tempDirs.make("aurotrone-prestart-steer-"), "repo");
     testState.agentConfig = { workspace };
     const { storePath } = await createSessionStoreDir();
     const preparing = createDeferred();
@@ -595,7 +595,7 @@ test("queues a fresh follow-up while stopped preparation still owns the reply sl
   signal,
 }) => {
   const realDispatch = await loadRealChatDispatch();
-  testState.agentConfig = { workspace: tempDirs.make("o-stopped-preparation-") };
+  testState.agentConfig = { workspace: tempDirs.make("aurotrone-stopped-preparation-") };
   const { storePath } = await createSessionStoreDir();
   const preparationStarted = createDeferred();
   const initialAborted = createDeferred();

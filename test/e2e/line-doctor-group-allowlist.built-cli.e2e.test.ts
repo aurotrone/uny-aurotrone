@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import { stripVTControlCharacters } from "node:util";
 import { expect, it } from "vitest";
-import { createOTestInstance } from "../helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "../helpers/aurotrone-test-instance.js";
 
 const userId = `U${"1".repeat(32)}`;
 const groupId = `C${"2".repeat(32)}`;
@@ -48,7 +48,7 @@ it("preserves scoped group allowlists and diagnoses references without granting 
       },
     },
   };
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name: "line-doctor-group-allowlist",
     state: { scenario: "external-service" },
     config: {

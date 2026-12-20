@@ -9,10 +9,10 @@ function runDependencyFixture(
   packagedDir?: string,
   mutation?: "remove-shared" | "keep-package",
 ) {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "o-upgrade-dependencies-")));
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "aurotrone-upgrade-dependencies-")));
   const prefix = join(root, "prefix");
   if (packagedDir) {
-    mkdirSync(join(prefix, "lib/node_modules/o", packagedDir, "discord"), {
+    mkdirSync(join(prefix, "lib/node_modules/aurotrone", packagedDir, "discord"), {
       recursive: true,
     });
   }
@@ -23,7 +23,7 @@ function runDependencyFixture(
         "-c",
         `set -euo pipefail
 source "$1"
-package_root() { printf '%s/lib/node_modules/o\\n' "$npm_config_prefix"; }
+package_root() { printf '%s/lib/node_modules/aurotrone\\n' "$npm_config_prefix"; }
 SCENARIO=plugin-deps-cleanup
 seed_legacy_plugin_dependency_debris
 assert_legacy_plugin_dependency_debris_present
@@ -32,7 +32,7 @@ if [ "$2" != keep-package ]; then
   mkdir -p "$(package_root)"
 fi
 if [ "$2" = remove-shared ]; then
-  rm "$AUROTRONE_STATE_DIR/plugin-runtime-deps/discord-upgrade-survivor/node_modules/o-upgrade-survivor-dep/package.json"
+  rm "$AUROTRONE_STATE_DIR/plugin-runtime-deps/discord-upgrade-survivor/node_modules/aurotrone-upgrade-survivor-dep/package.json"
 fi
 # Later phases use the recorded seed, not the request or replaced package inventory.
 AUROTRONE_UPGRADE_SURVIVOR_PLUGIN_DEPS_CLEANUP_PLUGINS=absent-after-update

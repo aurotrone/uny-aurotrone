@@ -1,6 +1,6 @@
-import type { ReplyToMode } from "o/plugin-sdk/config-contracts";
-import { createReplyReferencePlanner } from "o/plugin-sdk/reply-reference";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import type { ReplyToMode } from "aurotrone/plugin-sdk/config-contracts";
+import { createReplyReferencePlanner } from "aurotrone/plugin-sdk/reply-reference";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { isDiscordThreadChannelType } from "../channel-type.js";
 import { ChannelType, DiscordError, getChannelMessage, type Client } from "../internal/discord.js";
 import {

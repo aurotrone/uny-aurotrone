@@ -4,25 +4,25 @@ import {
   resolveAgentConfig,
   resolveAgentWorkspaceDir,
   resolveDefaultAgentId,
-} from "o/plugin-sdk/agent-runtime";
+} from "aurotrone/plugin-sdk/agent-runtime";
 import {
   canonicalPathFromExistingAncestor,
   isPathInside,
-} from "o/plugin-sdk/file-access-runtime";
+} from "aurotrone/plugin-sdk/file-access-runtime";
 import type {
   AnyAgentTool,
-  OPluginApi,
-  OPluginToolContext,
-} from "o/plugin-sdk/plugin-entry";
-import { asOptionalRecord } from "o/plugin-sdk/string-coerce-runtime";
+  AurotronePluginApi,
+  AurotronePluginToolContext,
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { asOptionalRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export type { WorkboardWorkspaceAccess } from "@aurotrone/workboard-contract";
 
-type WorkboardConfig = NonNullable<OPluginToolContext["config"]>;
+type WorkboardConfig = NonNullable<AurotronePluginToolContext["config"]>;
 type ResolveSandboxWorkspaceAuthority =
-  OPluginApi["runtime"]["sandbox"]["resolveWorkspaceAuthority"];
+  AurotronePluginApi["runtime"]["sandbox"]["resolveWorkspaceAuthority"];
 type PrepareSandboxWorkspaceAuthority =
-  OPluginApi["runtime"]["sandbox"]["prepareWorkspaceAuthority"];
+  AurotronePluginApi["runtime"]["sandbox"]["prepareWorkspaceAuthority"];
 
 export const WORKBOARD_SESSIONS_BOARD_TOOL_NAMES = [
   "workboard_sessions_board_read",
@@ -183,7 +183,7 @@ export function resolveCommandWorkboardWorkspaceAccess(params: {
 }
 
 function resolveToolWorkboardWorkspaceAccess(
-  context: OPluginToolContext | undefined,
+  context: AurotronePluginToolContext | undefined,
   resolveSandboxWorkspaceAuthority?: ResolveSandboxWorkspaceAuthority,
 ): WorkboardWorkspaceAccess {
   if (!context?.sandboxed && context?.fsPolicy?.workspaceOnly !== true) {
@@ -386,7 +386,7 @@ export async function assertWorkboardWorkspaceSourceAccess(
 
 export function guardWorkboardToolsForWorkspaceAccess(
   tools: AnyAgentTool[],
-  context: OPluginToolContext | undefined,
+  context: AurotronePluginToolContext | undefined,
   resolveSandboxWorkspaceAuthority?: ResolveSandboxWorkspaceAuthority,
 ): AnyAgentTool[] {
   const workspaceAccess = resolveToolWorkboardWorkspaceAccess(

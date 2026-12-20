@@ -8,17 +8,17 @@ import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { drainGlobalSingletonLifecycleState } from "../shared/global-singleton.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState as withState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState as withState } from "../test-utils/aurotrone-test-state.js";
 import {
-  closeOStateDatabaseAsync as closeDatabase,
-  openOStateDatabase as openDatabase,
-} from "./o-state-db.js";
-import { withOStateLeasesWorkerAdmission as withAdmission } from "./o-state-lease-worker-owner.js";
+  closeAurotroneStateDatabaseAsync as closeDatabase,
+  openAurotroneStateDatabase as openDatabase,
+} from "./aurotrone-state-db.js";
+import { withAurotroneStateLeasesWorkerAdmission as withAdmission } from "./aurotrone-state-lease-worker-owner.js";
 import {
-  withOStateLeaseAsync as withLease,
-  type OStateAsyncLeaseContext,
-} from "./o-state-lease.js";
-import { captureOStateWorkerContext as captureContext } from "./o-state-worker-context.js";
+  withAurotroneStateLeaseAsync as withLease,
+  type AurotroneStateAsyncLeaseContext,
+} from "./aurotrone-state-lease.js";
+import { captureAurotroneStateWorkerContext as captureContext } from "./aurotrone-state-worker-context.js";
 
 const leaseOptions = { scope: "core:test", waitMs: 0, leaseMs: 30_000 };
 function expectReleased(database: ReturnType<typeof openDatabase>, key: string) {
@@ -151,7 +151,7 @@ it.each(["database", "singletons"])(
   "drains an accepted callback and releases its lease during %s close",
   async (owner) => {
     await withState({ label: "async-lease-canonical-close" }, async (state) => {
-      const entered = createDeferredCore<OStateAsyncLeaseContext>();
+      const entered = createDeferredCore<AurotroneStateAsyncLeaseContext>();
       const finish = createDeferredCore();
       const operation = withLease(
         { ...leaseOptions, key: "close" },

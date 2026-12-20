@@ -39,7 +39,7 @@ function client({ repository, token, api }) {
   if (api) {
     return api;
   }
-  if (repository !== "o/o" || !token) {
+  if (repository !== "aurotrone/aurotrone" || !token) {
     throw new Error("Invalid main CI evidence context");
   }
   const logs = new Map();
@@ -410,7 +410,7 @@ async function untouched(api, ref, files, signatures) {
     const text = Buffer.from(source.content, "base64").toString("utf8");
     const subjects = new Set([`${posix.dirname(file)}/`]);
     const aliases = new Map();
-    for (const match of text.matchAll(/(["'])(@o\/([a-z0-9-]+)(?:\/[^"'\\\s]+)?)\1/gu)) {
+    for (const match of text.matchAll(/(["'])(@aurotrone\/([a-z0-9-]+)(?:\/[^"'\\\s]+)?)\1/gu)) {
       const packageName = `@aurotrone/${match[3]}`;
       const directory = `packages/${match[3]}/`;
       if (match[2].split("/").some((part) => part === "." || part === "..")) {

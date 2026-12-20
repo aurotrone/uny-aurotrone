@@ -28,25 +28,25 @@ import {
 } from "./agent-database-admission-error.js";
 import { captureAgentDatabasePreparationJournal } from "./agent-database-admission.js";
 import { captureAgentDeletionCleanupAdmission } from "./agent-deletion-cleanup-admission.js";
-import type { OAgentDatabaseWorkerLeaseReceipt } from "./o-agent-db-lease.js";
+import type { AurotroneAgentDatabaseWorkerLeaseReceipt } from "./aurotrone-agent-db-lease.js";
 import {
-  captureOAgentDatabaseRegistration,
+  captureAurotroneAgentDatabaseRegistration,
   settleAgentRegistration,
   type AgentDatabaseRegistration,
-} from "./o-agent-db-registry-listing.js";
+} from "./aurotrone-agent-db-registry-listing.js";
 import {
-  captureOAgentDatabaseAdmissionPublication,
-  getOAgentDatabaseValidationForTransfer,
-  hasRevokedOAgentDatabaseValidation,
-  invalidateOAgentDatabaseValidation,
+  captureAurotroneAgentDatabaseAdmissionPublication,
+  getAurotroneAgentDatabaseValidationForTransfer,
+  hasRevokedAurotroneAgentDatabaseValidation,
+  invalidateAurotroneAgentDatabaseValidation,
   retireReplacedAgentValidation,
-} from "./o-agent-db-validation-cache.js";
-import type { AgentDatabaseRequestExecutionSource } from "./o-agent-execution-admission-contract.js";
-import { AgentDatabaseExecutionLifetime } from "./o-agent-execution-authority.js";
+} from "./aurotrone-agent-db-validation-cache.js";
+import type { AgentDatabaseRequestExecutionSource } from "./aurotrone-agent-execution-admission-contract.js";
+import { AgentDatabaseExecutionLifetime } from "./aurotrone-agent-execution-authority.js";
 import {
   closeAgentDatabaseNativeGeneration,
   readAgentDatabaseClosedReceipt,
-} from "./o-agent-execution-cleanup.js";
+} from "./aurotrone-agent-execution-cleanup.js";
 import type {
   AgentDatabaseFileExecutionIdentity,
   AgentDatabaseExecutionFileIdentity,
@@ -55,18 +55,18 @@ import type {
   AgentDatabaseNativeGeneration,
   AgentDatabaseNativeStore as Store,
   AgentDatabaseOperations,
-} from "./o-agent-execution-contract.js";
+} from "./aurotrone-agent-execution-contract.js";
 import {
   createSharedAgentDatabasePreparation,
   receiveAgentDatabaseSharedOwnerReceipt,
-} from "./o-agent-execution-preparation.js";
-import { AurotroneStateDatabaseCache } from "./o-state-db-cache.js";
-import type { OStateWorkerContext } from "./o-state-worker-context.types.js";
+} from "./aurotrone-agent-execution-preparation.js";
+import { openAuroStateDatabaseCache } from "./aurotrone-state-db-cache.js";
+import type { AurotroneStateWorkerContext } from "./aurotrone-state-worker-context.types.js";
 
 export function createAgentDatabaseNativeGeneration(
   agentId: string,
   pathname: string,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   processOwner: ReturnType<typeof captureGatewayStateOwner>,
   logicalLifetime: Int32Array<SharedArrayBuffer>,
   assertLogicalCurrent: () => void,
@@ -120,7 +120,7 @@ export function createAgentDatabaseNativeGeneration(
   let nativeStopped: Promise<void> | undefined;
   let readCloseReceipt: (() => Parameters<typeof readAgentDatabaseClosedReceipt>[0]) | undefined;
   let readOpenRefused: (() => boolean) | undefined;
-  let lease: OAgentDatabaseWorkerLeaseReceipt | undefined;
+  let lease: AurotroneAgentDatabaseWorkerLeaseReceipt | undefined;
   let preparationPublished = false;
   let nativeLossReason: Error | undefined;
   const sharedPreparation = createSharedAgentDatabasePreparation(() => assertCurrent());
@@ -137,7 +137,7 @@ export function createAgentDatabaseNativeGeneration(
     nativeLossReason ??= reason;
     lifetime.retire();
     if (lease) {
-      invalidateOAgentDatabaseValidation(validationSource, "execution retirement");
+      invalidateAurotroneAgentDatabaseValidation(validationSource, "execution retirement");
     }
     if (preparationPublished) {
       onTerminal(reason);
@@ -163,7 +163,7 @@ export function createAgentDatabaseNativeGeneration(
     ): SqliteWorkerAdmissionFactory =>
     (operation) => {
       let receiveValidation = registration
-        ? captureOAgentDatabaseAdmissionPublication(validationSource)
+        ? captureAurotroneAgentDatabaseAdmissionPublication(validationSource)
         : undefined;
       if (registration) {
         registration.nativeSettlement = operation.settled;
@@ -242,10 +242,10 @@ export function createAgentDatabaseNativeGeneration(
               input.leaseId,
               validationSource,
             );
-            receiveValidation = captureOAgentDatabaseAdmissionPublication(validationSource);
+            receiveValidation = captureAurotroneAgentDatabaseAdmissionPublication(validationSource);
             const preparation = {
-              integrityRevoked: hasRevokedOAgentDatabaseValidation(validationSource),
-              validation: getOAgentDatabaseValidationForTransfer(validationSource),
+              integrityRevoked: hasRevokedAurotroneAgentDatabaseValidation(validationSource),
+              validation: getAurotroneAgentDatabaseValidationForTransfer(validationSource),
             };
             facts.validationPort.postMessage(preparation, []);
             recordWorkerMessage("admission", "to_worker");
@@ -264,7 +264,7 @@ export function createAgentDatabaseNativeGeneration(
             throw new Error("Agent open notice differs from its captured native lease");
           }
           if (facts.kind === "agent-validation-start") {
-            receiveValidation = captureOAgentDatabaseAdmissionPublication(validationSource);
+            receiveValidation = captureAurotroneAgentDatabaseAdmissionPublication(validationSource);
           }
           return undefined;
         }
@@ -340,8 +340,8 @@ export function createAgentDatabaseNativeGeneration(
               isRecord(request.facts) &&
               request.facts.creating === true;
             if (creating) {
-              if (!lease && getOAgentDatabaseValidationForTransfer(validationSource)) {
-                invalidateOAgentDatabaseValidation(
+              if (!lease && getAurotroneAgentDatabaseValidationForTransfer(validationSource)) {
+                invalidateAurotroneAgentDatabaseValidation(
                   validationSource,
                   "a missing database file",
                 );
@@ -386,7 +386,7 @@ export function createAgentDatabaseNativeGeneration(
     };
   const captureRegistration = (source: AgentDatabaseRequestExecutionSource) => {
     const file = nativeIdentity ?? expectedIdentity;
-    return captureOAgentDatabaseRegistration({
+    return captureAurotroneAgentDatabaseRegistration({
       agentId,
       agentPath: pathname,
       capturedIdentity: file
@@ -510,7 +510,7 @@ export function createAgentDatabaseNativeGeneration(
           }
           if (lease) {
             try {
-              await AurotroneStateDatabaseCache.reconcileFailedWorkerAdmission(context.admission);
+              await openAuroStateDatabaseCache.reconcileFailedWorkerAdmission(context.admission);
             } catch {}
           }
           throw error;
@@ -568,7 +568,7 @@ export function createAgentDatabaseNativeGeneration(
         return undefined;
       }
       const schema = createIfMissing
-        ? getOAgentDatabaseValidationForTransfer(validationSource)?.schema
+        ? getAurotroneAgentDatabaseValidationForTransfer(validationSource)?.schema
         : undefined;
       if (
         !nativeIdentity ||

@@ -8,7 +8,7 @@ import {
   inviteSecretHash,
   isNodeDiscoveryOrigin,
   type PublicKeyText,
-} from "../../../../packages/o-id-protocol/src/index.ts";
+} from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import { buildNodeJoinCommands } from "./node-commands.ts";
 import { signAsOwner, signMembershipChange } from "./owner-signing.ts";
 import type { Link, NodeInvite, NodeRecord } from "./types.ts";
@@ -51,7 +51,7 @@ export async function createNodeInvite(
     secret_hash: await inviteSecretHash(proofKey),
   });
   const metadata = await request<{ discoveryUrl: string | null; version: string }>(
-    "oId.authority",
+    "aurotroneId.authority",
     { action: "register_node_invite", cap, proofKey: bytesToBase64url(proofKey) },
   );
   const discoveryUrl =
@@ -96,11 +96,11 @@ export async function decideNodeInvite(
         }
       : { op: "deny_invite", invite_id: current.inviteId },
   );
-  await request("oId.authority", { action: "submit", statement });
+  await request("aurotroneId.authority", { action: "submit", statement });
   return true;
 }
 
 export async function removeNode(request: Request, link: Link, node: NodeRecord) {
   const statement = await signMembershipChange(link, { op: "remove_node", peer_key: node.peerKey });
-  await request("oId.authority", { action: "submit", statement });
+  await request("aurotroneId.authority", { action: "submit", statement });
 }

@@ -5,7 +5,7 @@ import { resolveConfigEnvVars } from "../../../../src/config/env-substitution.js
 import { resolveConfigIncludes } from "../../../../src/config/includes.js";
 import { redactConfigSnapshot } from "../../../../src/config/redact-snapshot.js";
 import { buildConfigSchemaCore } from "../../../../src/config/schema.js";
-import type { ConfigFileSnapshot, OConfig } from "../../../../src/config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { appendConfigPathSegment } from "../../../../src/shared/dot-path.js";
 import type { ConfigSnapshot } from "../../api/types.ts";
 import {
@@ -33,7 +33,7 @@ function gatewaySnapshot(
         path: configPath,
         message: `Missing env var "${varName}" - feature using this value will be unavailable`,
       }),
-  }) as OConfig;
+  }) as AurotroneConfig;
   const snapshot: ConfigFileSnapshot = {
     path: "/fixture/aurotrone.json",
     ...(Object.keys(files).length > 0

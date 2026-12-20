@@ -1,11 +1,11 @@
-import type { EngineConnection } from "o/plugin-sdk/database-engine-worker-runtime";
+import type { EngineConnection } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
 import {
   ensureMemoryEntryOriginsSchema,
   isPostgresSqlConnection,
   loadSqliteVecExtensionFromPath,
   readMemoryEntryOriginsInDatabase,
   recordMemoryEntryOriginsInDatabase,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
   bindSqliteWorkerDatabase,
   executeSqliteQuerySync,
@@ -14,7 +14,7 @@ import {
   tableExists,
   withSqlitePostCommitPublications,
   type SynchronousSqliteCallback,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { deleteMemoryEntryOriginsInDatabase } from "./memory-entry-origins-delete.js";
 import type {
   MemoryEntryOriginBinding,
@@ -119,7 +119,7 @@ export function bindSqliteWorkerBackend(
                 .selectFrom("memory_index_chunks")
                 .select("text")
                 .where("source", "=", "memory")
-                .where("text", "like", "%o-memory-promotion:%"),
+                .where("text", "like", "%aurotrone-memory-promotion:%"),
             ).rows.flatMap(({ text }) => extractPromotionKeys(text)),
           );
           return deleteMemoryEntryOriginsInDatabase(db, {

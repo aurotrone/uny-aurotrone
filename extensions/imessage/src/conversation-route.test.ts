@@ -1,12 +1,12 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   testing as sessionBindingTesting,
   registerSessionBindingAdapter,
   unregisterSessionBindingAdapter,
   type SessionBindingAdapter,
   type SessionBindingRecord,
-} from "o/plugin-sdk/conversation-runtime";
-import { resetPluginRuntimeStateForTest } from "o/plugin-sdk/plugin-test-runtime";
+} from "aurotrone/plugin-sdk/conversation-runtime";
+import { resetPluginRuntimeStateForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveIMessageConversationRoute } from "./conversation-route.js";
 import { installIMessageConfiguredBindingRegistryForTest } from "./test-support/configured-binding.js";
@@ -17,7 +17,7 @@ const baseCfg = {
     entries: { main: {}, codex: {} },
   },
   bindings: [{ agentId: "main", match: { channel: "imessage", accountId: "default" } }],
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
 const configuredCfg = {
   ...baseCfg,
@@ -33,7 +33,7 @@ const configuredCfg = {
       },
     },
   ],
-} satisfies OConfig;
+} satisfies AurotroneConfig;
 
 const directMessage = {
   accountId: "default",
@@ -86,7 +86,7 @@ describe("resolveIMessageConversationRoute", () => {
     "selects the bound agent before %s ordinary routing",
     async (routing) => {
       const touch = registerBinding(createBinding());
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         ...baseCfg,
         session: { mainKey: "home", dmScope: "per-account-channel-peer", groupScope: "main" },
         bindings: routing === "ambiguous" ? [] : configuredCfg.bindings,

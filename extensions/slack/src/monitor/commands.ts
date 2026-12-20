@@ -1,9 +1,9 @@
 import {
   createChannelCommandSource,
   replaceChannelCommandSource,
-} from "o/plugin-sdk/channel-inbound";
-import type { SlackSlashCommandConfig } from "o/plugin-sdk/config-contracts";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-inbound";
+import type { SlackSlashCommandConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export function resolveSlackCommandSource(
   text: string,

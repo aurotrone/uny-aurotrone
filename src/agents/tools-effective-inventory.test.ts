@@ -9,7 +9,7 @@ import {
   markAgentToolExecutionUnavailable,
 } from "./agent-tool-availability.js";
 import { copyAgentToolMetadata } from "./agent-tool-metadata.js";
-import type { createOCodingToolsInternal } from "./agent-tools.js";
+import type { createAurotroneCodingToolsInternal } from "./agent-tools.js";
 import { makeProviderModelFixture } from "./test-helpers/provider-model-fixture.js";
 import { resolveEffectiveToolInventory } from "./tools-effective-inventory.js";
 import type { AnyAgentTool } from "./tools/common.js";
@@ -104,7 +104,7 @@ const effectiveInventoryState = vi.hoisted(() => ({
   normalizeToolsMock: vi.fn((options: { tools: AnyAgentTool[] }) => options.tools),
   staticCatalogModelMock: vi.fn((_options: unknown) => undefined as unknown),
   normalizeTransportMock: vi.fn((_options: unknown) => undefined as unknown),
-  createToolsMock: vi.fn<typeof createOCodingToolsInternal>(),
+  createToolsMock: vi.fn<typeof createAurotroneCodingToolsInternal>(),
 }));
 
 vi.mock("./agent-scope.js", async () => {
@@ -119,8 +119,8 @@ vi.mock("./agent-scope.js", async () => {
 
 // mock-isolation: Project fixture inventories without constructing the agent tool runtime.
 vi.mock("./agent-tools.async.js", () => ({
-  createOCodingToolsInternalAsync: async (
-    options?: Parameters<typeof createOCodingToolsInternal>[0],
+  createAurotroneCodingToolsInternalAsync: async (
+    options?: Parameters<typeof createAurotroneCodingToolsInternal>[0],
   ) => effectiveInventoryState.createToolsMock(options),
 }));
 
@@ -168,7 +168,7 @@ async function loadHarness(options?: {
     options?.normalizeToolsMock ?? vi.fn((normalizeOptions) => normalizeOptions.tools);
   effectiveInventoryState.staticCatalogModelMock = vi.fn((_options: unknown) => undefined);
   effectiveInventoryState.normalizeTransportMock = vi.fn((_options: unknown) => undefined);
-  effectiveInventoryState.createToolsMock = vi.fn<typeof createOCodingToolsInternal>(
+  effectiveInventoryState.createToolsMock = vi.fn<typeof createAurotroneCodingToolsInternal>(
     (_options) => effectiveInventoryState.tools,
   );
 }

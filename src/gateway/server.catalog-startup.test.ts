@@ -29,7 +29,7 @@ it.each([false, true])("captures catalog before bootstrap (absent=%s)", async (a
     bundle_json: catalog(),
     generated_at: 200,
     min_version: null,
-    source_url: "https://catalog.o.ai/models/v2/catalog.json",
+    source_url: "https://catalog.aurotrone.ai/models/v2/catalog.json",
     etag: null,
     last_modified: null,
     checked_at: 200,

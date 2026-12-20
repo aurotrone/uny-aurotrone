@@ -19,7 +19,7 @@ it("leaves Talk while an admitted native language edit is held", async () => {
   const snapshot = createNativeDeviceSettingsSnapshot();
   const post = vi.fn<(message: unknown) => Promise<unknown>>().mockResolvedValue(snapshot);
   vi.stubGlobal("webkit", {
-    messageHandlers: { oDeviceSettings: { postMessage: post } },
+    messageHandlers: { aurotroneDeviceSettings: { postMessage: post } },
   });
   vi.stubGlobal("__AUROTRONE_NATIVE_DEVICE_SETTINGS__", snapshot);
   const capability = createNativeDeviceSettingsCapability()!;
@@ -74,7 +74,7 @@ it("leaves Talk while an admitted native language edit is held", async () => {
     expect(view.querySelector<HTMLInputElement>("#config-section-broadcast input")?.value).toBe(
       "sequential",
     );
-    expect(view.querySelector("o-talk-settings")).toBeNull();
+    expect(view.querySelector("aurotrone-talk-settings")).toBeNull();
     expect(view.querySelector(language)).toBeNull();
   };
   try {

@@ -270,15 +270,15 @@ it.each(["selected sealed", "removed", "live"] as const)(
             kind: "system",
             system: {
               scope: "system",
-              unitName: "o.service",
-              unitPath: "/etc/systemd/system/o.service",
+              unitName: "aurotrone.service",
+              unitPath: "/etc/systemd/system/aurotrone.service",
             },
           },
         }),
       ).toBe(330_000);
       expect(native.identity.mock.calls.at(-1)?.[1]).toEqual([
         "show",
-        "o.service",
+        "aurotrone.service",
         "--no-page",
         "--property",
         "LoadState,TimeoutStopUSec",

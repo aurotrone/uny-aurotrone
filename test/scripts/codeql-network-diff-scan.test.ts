@@ -47,7 +47,7 @@ function scan(
     path.join(bin, "gh"),
     `#!/usr/bin/env bash
 set -euo pipefail
-[[ "$1" == api && "$2" == --paginate && "$3" == "repos/o/o/pulls/123/files?per_page=100" ]]
+[[ "$1" == api && "$2" == --paginate && "$3" == "repos/aurotrone/aurotrone/pulls/123/files?per_page=100" ]]
 call=$(( $(cat calls) + 1 ))
 echo "$call" > calls
 if [[ "$call" == "$FAIL_CALL" ]]; then
@@ -66,7 +66,7 @@ fi
   const result = runStep(step, root, {
     PATH: `${bin}${path.delimiter}${process.env.PATH}`,
     PR_NUMBER: "123",
-    REPOSITORY: "o/o",
+    REPOSITORY: "aurotrone/aurotrone",
     GITHUB_OUTPUT: output,
     FAIL_CALL: String(failCall),
     EVENT_NAME: "pull_request",
@@ -96,7 +96,7 @@ describe("network CodeQL PR routing", () => {
     ["tests/network-runtime-extra/example.qlref", false],
   ])("selects the network shard only for its own semantic fixtures: %s", (file, selected) => {
     const { result, output } = scan(
-      [{ filename: `.github/codeql/o-boundary/${file}` }],
+      [{ filename: `.github/codeql/aurotrone-boundary/${file}` }],
       0,
       undefined,
       "detect",
@@ -128,13 +128,13 @@ describe("network CodeQL PR routing", () => {
     ],
     [
       "unrelated query",
-      ".github/codeql/o-boundary/queries/example.ql",
+      ".github/codeql/aurotrone-boundary/queries/example.ql",
       "+select example",
       false,
     ],
     [
       "similar query name",
-      ".github/codeql/o-boundary/queries/raw-socket-callsite-classification.ql.bak",
+      ".github/codeql/aurotrone-boundary/queries/raw-socket-callsite-classification.ql.bak",
       "+select example",
       false,
     ],
@@ -187,9 +187,9 @@ describe("network CodeQL PR routing", () => {
 
   it.each([
     ".github/codeql/codeql-network-runtime-boundary-critical-quality.yml",
-    ".github/codeql/o-boundary/queries/raw-socket-callsite-classification.ql",
-    ".github/codeql/o-boundary/queries/managed-proxy-runtime-mutation.ql",
-    ".github/codeql/o-boundary/tests/network-runtime/raw-socket-callsite-classification.qlref",
+    ".github/codeql/aurotrone-boundary/queries/raw-socket-callsite-classification.ql",
+    ".github/codeql/aurotrone-boundary/queries/managed-proxy-runtime-mutation.ql",
+    ".github/codeql/aurotrone-boundary/tests/network-runtime/raw-socket-callsite-classification.qlref",
     codexTransport,
   ])("always escalates contract owner %s", (filename) => {
     const { result, output } = scan([{ filename }]);

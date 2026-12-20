@@ -4,7 +4,7 @@ import {
   normalizeOptionalString,
 } from "@aurotrone/normalization-core/string-coerce";
 import { normalizeSortedUniqueTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { NodePairingPendingRequest, PairedDeviceNode } from "../infra/device-pairing-node.js";
 import { projectNodePairing } from "../infra/device-pairing-node.records.js";
 import type { DevicePairingNodeSnapshot } from "../infra/device-pairing-read.types.js";
@@ -299,7 +299,7 @@ export async function readKnownNodeCatalog(
 
 export function withSshNodes(
   nodes: readonly NodeListNode[],
-  config: OConfig,
+  config: AurotroneConfig,
   ssh = config.gateway?.nodes?.ssh,
 ) {
   if (!ssh) {

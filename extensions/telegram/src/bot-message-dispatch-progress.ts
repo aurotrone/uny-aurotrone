@@ -6,10 +6,10 @@ import {
   resolveChannelProgressDraftMaxLineChars,
   resolveChannelProgressDraftMaxLines,
   type ChannelProgressDraftLine,
-} from "o/plugin-sdk/channel-outbound";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import type { dispatchReplyWithBufferedBlockDispatcher } from "o/plugin-sdk/reply-dispatch-runtime";
-import type { ReplyPayload } from "o/plugin-sdk/reply-payload";
+} from "aurotrone/plugin-sdk/channel-outbound";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import type { dispatchReplyWithBufferedBlockDispatcher } from "aurotrone/plugin-sdk/reply-dispatch-runtime";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-payload";
 import { deliverFallback } from "./bot-message-dispatch-delivery.js";
 import {
   enqueueDraftEvent,

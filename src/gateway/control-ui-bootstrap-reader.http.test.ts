@@ -3,12 +3,12 @@ import path from "node:path";
 import { afterEach, expect, it } from "vitest";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import type { GatewayControlUiConfig } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
 import { escapeHtml } from "../shared/html-escape.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { resolveGatewayAuthForConfig } from "./auth-resolve.js";
 import { CONTROL_UI_BOOTSTRAP_CONFIG_ATTRIBUTE } from "./control-ui-bootstrap-contract.js";
 import { startControlUiFixture } from "./control-ui-fixture.test-support.js";
@@ -16,7 +16,7 @@ import { startControlUiFixture } from "./control-ui-fixture.test-support.js";
 afterEach(() => resetPluginRuntimeStateForTest());
 
 it("serves viewer policy and plugin UI without granting config access", () =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const root = state.workspaceDir;
     await fs.writeFile(path.join(root, "index.html"), "<html><head></head><body></body></html>");
     await fs.mkdir(path.join(root, "dist/control-ui"), { recursive: true });
@@ -29,7 +29,7 @@ it("serves viewer policy and plugin UI without granting config access", () =>
     const registry = createEmptyPluginRegistry();
     registry.plugins.push(createPluginRecord({ ...panel, origin: "bundled", rootDir: root }));
     await fs.writeFile(
-      path.join(root, "o.plugin.json"),
+      path.join(root, "aurotrone.plugin.json"),
       JSON.stringify({
         ...panel,
         configSchema: { type: "object", additionalProperties: false },
@@ -38,7 +38,7 @@ it("serves viewer policy and plugin UI without granting config access", () =>
     setActivePluginRegistry(registry);
     const trustedProxy = { userHeader: "x-viewer-email", allowLoopback: true };
     const controlUi: GatewayControlUiConfig = { basePath: "/control", embedSandbox: "scripts" };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { entries: { main: { workspace: root } } },
       gateway: {
         auth: { mode: "trusted-proxy", trustedProxy },
@@ -47,7 +47,7 @@ it("serves viewer policy and plugin UI without granting config access", () =>
       },
       mcp: { servers: { privateServer: { command: "private-command" } } },
     };
-    const start = (cfg: OConfig) => {
+    const start = (cfg: AurotroneConfig) => {
       setRuntimeConfigSnapshot(cfg);
       return startControlUiFixture({
         basePath: "/control",
@@ -60,7 +60,7 @@ it("serves viewer policy and plugin UI without granting config access", () =>
     };
     await using server = await start(config);
     const origin = `${server.origin}/control`;
-    const pluginPath = "/control/__o__/plugins/control-ui/private-panel/";
+    const pluginPath = "/control/__aurotrone__/plugins/control-ui/private-panel/";
     const read = (route: string, scopes?: string, method = "GET") =>
       fetch(`${origin}${route}`, {
         method,
@@ -70,7 +70,7 @@ it("serves viewer policy and plugin UI without granting config access", () =>
             : {
                 "x-viewer-email": "viewer@example.test",
                 "x-forwarded-for": "203.0.113.42",
-                "x-o-scopes": scopes,
+                "x-aurotrone-scopes": scopes,
               },
       });
     const pluginUi = {

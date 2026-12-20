@@ -13,7 +13,7 @@ import { withoutMemberInvitations } from "../../lib/chat/human-mentions.ts";
 import { copyToClipboard } from "../../lib/clipboard.ts";
 import { formatUiError } from "../../lib/format-error.ts";
 import { isGatewayMethodAdvertised } from "../../lib/gateway-methods.ts";
-import { canInviteNewFromMentions } from "../../lib/o-id/mention-invite-availability.ts";
+import { canInviteNewFromMentions } from "../../lib/aurotrone-id/mention-invite-availability.ts";
 import { readSessionMethodAccess } from "../../lib/session-method-access.ts";
 import {
   areUiSessionKeysEquivalent,

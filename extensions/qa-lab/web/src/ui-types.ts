@@ -3,11 +3,11 @@ import type {
   CaptureQueryRow,
   DebugProxyCaptureStore,
   CaptureSessionSummary,
-} from "o/plugin-sdk/proxy-capture";
+} from "aurotrone/plugin-sdk/proxy-capture";
 import type {
   QaBusConversationKind,
   QaBusStateSnapshot,
-} from "o/plugin-sdk/qa-channel-protocol";
+} from "aurotrone/plugin-sdk/qa-channel-protocol";
 import type { QaLabLatestReport, QaLabScenarioRun } from "../../api.js";
 import type {
   QaLabExecutionKind,

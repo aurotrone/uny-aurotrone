@@ -1,4 +1,4 @@
-import { resolveAuthProfileOrder, type AuthProfileStore } from "o/plugin-sdk/provider-auth";
+import { resolveAuthProfileOrder, type AuthProfileStore } from "aurotrone/plugin-sdk/provider-auth";
 import { describe, expect, it, vi } from "vitest";
 import { createCodexAuthProfileSelection } from "./auth-profile-selection.js";
 

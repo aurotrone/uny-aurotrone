@@ -17,7 +17,7 @@ For a tool made with `defineToolPlugin`, declare the schema beside
 `parameters`:
 
 ```typescript
-import { defineToolPlugin } from "o/plugin-sdk/tool-plugin";
+import { defineToolPlugin } from "aurotrone/plugin-sdk/tool-plugin";
 import { Type } from "typebox";
 
 const Shipment = Type.Object(
@@ -236,7 +236,7 @@ const variants = Object.entries({
 const outputSchema = Type.Union(
   variants.map(([, schema]) => schema),
   {
-    "x-o-input-discriminator": {
+    "x-aurotrone-input-discriminator": {
       version: 1,
       inputProperty: "action",
       mapping: Object.fromEntries(variants.map(([value], index) => [value, index])),
@@ -262,7 +262,7 @@ output allowance; oversized specializations fall back to the umbrella
 declaration.
 
 The serialized schema holds ordinary `anyOf` branches plus
-`x-o-input-discriminator` with `{ version: 1, inputProperty, mapping }`,
+`x-aurotrone-input-discriminator` with `{ version: 1, inputProperty, mapping }`,
 mapping string values to branch indexes. Keep the union and mapping together.
 Hosts without support see the ordinary union; supporting hosts reject malformed
 annotations and unsupported versions before running the tool.

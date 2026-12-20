@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { expectCollected } from "o/plugin-sdk/test-env";
+import { expectCollected } from "aurotrone/plugin-sdk/test-env";
 import { expect, it, vi } from "vitest";
 import { setCodexTestToolFactory } from "./host-capability.test-support.js";
 import { nativeHookRelayUnregisterQueue } from "./native-hook-relay-state.js";
@@ -52,7 +52,7 @@ vi.mock(import("./dynamic-tools.js"), async (original) => {
       assert.ok(tool);
       const marker: unknown = Object.getOwnPropertyDescriptor(
         tool,
-        Symbol.for("o.beforeToolCallWrapped"),
+        Symbol.for("aurotrone.beforeToolCallWrapped"),
       )?.value;
       assert.ok(typeof marker === "symbol");
       markers.add(marker);
@@ -124,7 +124,7 @@ async function completeMirroredTurn(
   await run;
   expect((await readTranscriptMessagesByIdentity(params)).at(-1)).toMatchObject({
     role: "assistant",
-    __o: { mirrorIdentity: `${turnId}:assistant` },
+    __aurotrone: { mirrorIdentity: `${turnId}:assistant` },
   });
   vi.spyOn(harness.client, "addNotificationHandler").mockClear();
   harness.request.mockClear();

@@ -1,59 +1,59 @@
 import Foundation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 
-/// `--o-activity-fixture`: a chat with a Goal, a plan with steps, two working subagents and a finished
+/// `--aurotrone-activity-fixture`: a chat with a Goal, a plan with steps, two working subagents and a finished
 /// one, and three linked PRs (open, merged, and one without details), so the activity row and every sheet have real
 /// content.
-/// `--o-activity-fixture-failures` makes every read behind the sheets fail; `-slow` holds them.
+/// `--aurotrone-activity-fixture-failures` makes every read behind the sheets fail; `-slow` holds them.
 enum ActivityPillsFixture {
     static var isEnabled: Bool {
-        ProcessInfo.processInfo.arguments.contains("--o-activity-fixture")
+        ProcessInfo.processInfo.arguments.contains("--aurotrone-activity-fixture")
     }
 
     static var nativeChildChat: Bool {
-        ProcessInfo.processInfo.arguments.contains("--o-native-child-chat-fixture")
+        ProcessInfo.processInfo.arguments.contains("--aurotrone-native-child-chat-fixture")
     }
 
     static var headerFailure: Bool {
-        ProcessInfo.processInfo.arguments.contains("--o-subagent-header-failure")
+        ProcessInfo.processInfo.arguments.contains("--aurotrone-subagent-header-failure")
     }
 
     static var failsReads: Bool {
-        ProcessInfo.processInfo.arguments.contains("--o-activity-fixture-failures")
+        ProcessInfo.processInfo.arguments.contains("--aurotrone-activity-fixture-failures")
     }
 
     static var holdsReads: Bool {
-        ProcessInfo.processInfo.arguments.contains("--o-activity-fixture-slow")
+        ProcessInfo.processInfo.arguments.contains("--aurotrone-activity-fixture-slow")
     }
 
     /// The first PR's checks fail instead of running, for the pill's red mark.
     static var failingChecks: Bool {
-        ProcessInfo.processInfo.arguments.contains("--o-activity-fixture-failing-checks")
+        ProcessInfo.processInfo.arguments.contains("--aurotrone-activity-fixture-failing-checks")
     }
 
     /// Only the Goal, for the row's smallest state.
     static var goalOnly: Bool {
-        ProcessInfo.processInfo.arguments.contains("--o-activity-fixture-goal-only")
+        ProcessInfo.processInfo.arguments.contains("--aurotrone-activity-fixture-goal-only")
     }
 
     static var pullRequestsOnly: Bool {
-        ProcessInfo.processInfo.arguments.contains("--o-activity-fixture-pr-only")
+        ProcessInfo.processInfo.arguments.contains("--aurotrone-activity-fixture-pr-only")
     }
 
-    /// `--o-activity-fixture-status-marks`: only the subagents and Task progress pills, side by side, for the
-    /// pills' status marks. `--o-activity-fixture-plan <running|failed|stopped|complete|waiting>` sets the
-    /// plan's outcome and `--o-activity-fixture-working <n>` the number of working subagents.
+    /// `--aurotrone-activity-fixture-status-marks`: only the subagents and Task progress pills, side by side, for the
+    /// pills' status marks. `--aurotrone-activity-fixture-plan <running|failed|stopped|complete|waiting>` sets the
+    /// plan's outcome and `--aurotrone-activity-fixture-working <n>` the number of working subagents.
     static var statusMarks: Bool {
-        ProcessInfo.processInfo.arguments.contains("--o-activity-fixture-status-marks")
+        ProcessInfo.processInfo.arguments.contains("--aurotrone-activity-fixture-status-marks")
     }
 
     static var planState: String? {
-        self.value(after: "--o-activity-fixture-plan")
+        self.value(after: "--aurotrone-activity-fixture-plan")
     }
 
     static var workingCount: Int? {
-        self.value(after: "--o-activity-fixture-working").flatMap(Int.init)
+        self.value(after: "--aurotrone-activity-fixture-working").flatMap(Int.init)
     }
 
     /// The "running" plan needs the chat's own run to be live.
@@ -77,11 +77,11 @@ enum ActivityPillsFixture {
         let runtimeMinutes: Double?
 
         var waitsForContinuation: Bool {
-            self.id == "flights" && ProcessInfo.processInfo.arguments.contains("--o-subagent-waiting-fixture")
+            self.id == "flights" && ProcessInfo.processInfo.arguments.contains("--aurotrone-subagent-waiting-fixture")
         }
 
         var provider: String {
-            if ProcessInfo.processInfo.arguments.contains("--o-subagents-tabs-fixture") {
+            if ProcessInfo.processInfo.arguments.contains("--aurotrone-subagents-tabs-fixture") {
                 switch self.id {
                 case "hotels", "train": return "openai"
                 case "river", "tickets": return "local-test"
@@ -127,7 +127,7 @@ enum ActivityPillsFixture {
             }
             return working + [self.tripChildren[2]]
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-subagent-count-boundary") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-subagent-count-boundary") {
             let active = (0..<8).map { index in
                 Child(
                     id: "route-\(index)",
@@ -140,7 +140,7 @@ enum ActivityPillsFixture {
             }
             return self.tripChildren + active + self.finishedTrips.prefix(98)
         }
-        if ProcessInfo.processInfo.arguments.contains("--o-subagent-scroll-fixture") {
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-subagent-scroll-fixture") {
             return self.tripChildren + self.finishedTrips
         }
         if self.nativeChildChat {
@@ -173,7 +173,7 @@ enum ActivityPillsFixture {
                     runtimeMinutes: 2),
             ]
         }
-        guard ProcessInfo.processInfo.arguments.contains("--o-subagents-tabs-fixture") else {
+        guard ProcessInfo.processInfo.arguments.contains("--aurotrone-subagents-tabs-fixture") else {
             return self.tripChildren
         }
         return self.tripChildren + [
@@ -270,11 +270,11 @@ enum ActivityPillsFixture {
         self.children.first { key.hasSuffix("subagent:activity-\($0.id)") }
     }
 
-    static var initialGoal: OChatSessionGoal? {
+    static var initialGoal: AurotroneChatSessionGoal? {
         guard self.isEnabled, !self.pullRequestsOnly, !self.statusMarks else { return nil }
         let now = Date().timeIntervalSince1970 * 1000
-        if ProcessInfo.processInfo.arguments.contains("--o-goal-controls-fixture") {
-            return OChatSessionGoal(
+        if ProcessInfo.processInfo.arguments.contains("--aurotrone-goal-controls-fixture") {
+            return AurotroneChatSessionGoal(
                 id: "goal-release",
                 objective: "Draft a 500-character summary of the release plan.",
                 status: .active,
@@ -282,7 +282,7 @@ enum ActivityPillsFixture {
                 updatedAt: now,
                 tokensUsed: 660)
         }
-        return OChatSessionGoal(
+        return AurotroneChatSessionGoal(
             id: "goal-lisbon",
             objective: "Plan a week in Lisbon for two in mid-May: flights from SFO, a quiet hotel near Alfama, "
                 + "and a day-by-day outline with one day trip to Sintra.",
@@ -297,7 +297,7 @@ enum ActivityPillsFixture {
     private static let fixtureStart = Date().timeIntervalSince1970 * 1000
 
     static func decorate(
-        sessions: inout [OChatSessionEntry],
+        sessions: inout [AurotroneChatSessionEntry],
         stoppedAt: [String: Double] = [:])
     {
         guard self.isEnabled, !self.pullRequestsOnly, !self.goalOnly, !sessions.isEmpty else { return }
@@ -313,7 +313,7 @@ enum ActivityPillsFixture {
         let parent = sessions[0].key
         for (index, child) in self.children.enumerated() {
             let started = self.fixtureStart - child.minutesAgo * 60 * 1000
-            var row = OChatSessionEntry(
+            var row = AurotroneChatSessionEntry(
                 key: child.key,
                 kind: "direct",
                 displayName: child.name,
@@ -344,7 +344,7 @@ enum ActivityPillsFixture {
             }
             row.modelProvider = child.provider
             row.model = child.model
-            if ProcessInfo.processInfo.arguments.contains("--o-subagents-tabs-fixture"), child.id == "hotels" {
+            if ProcessInfo.processInfo.arguments.contains("--aurotrone-subagents-tabs-fixture"), child.id == "hotels" {
                 // This run is served by a different provider than the selected model.
                 row.activeModel = child.model
                 row.activeModelProvider = child.provider
@@ -391,7 +391,7 @@ enum ActivityPillsFixture {
     static func history(
         sessionKey: String,
         stopped: Bool = false,
-        liveText: String? = nil) async throws -> OChatHistoryPayload?
+        liveText: String? = nil) async throws -> AurotroneChatHistoryPayload?
     {
         guard self.isEnabled, let child = self.child(forKey: sessionKey) else { return nil }
         if self.holdsReads { try await Task.sleep(for: .seconds(120)) }
@@ -427,7 +427,7 @@ enum ActivityPillsFixture {
                 return payload.merging([
                     "role": role,
                     "timestamp": start + offset,
-                    "__o": ["id": id, "runId": run, "recordTimestampMs": start + offset],
+                    "__aurotrone": ["id": id, "runId": run, "recordTimestampMs": start + offset],
                 ]) { a, _ in a }
             }
             let call = "\(child.id)-search"
@@ -496,7 +496,7 @@ enum ActivityPillsFixture {
                     ]))
                 }
             }
-            if child.id == "packing", ProcessInfo.processInfo.arguments.contains("--o-subagent-code-swipe") {
+            if child.id == "packing", ProcessInfo.processInfo.arguments.contains("--aurotrone-subagent-code-swipe") {
                 let code = "let departureTimes = [" + (1...35).map { String($0) }.joined(separator: ", ") + "]"
                 messages.append(record("assistant", "train-code", 179_000, ["stopReason": "stop", "content": [[
                     "type": "text", "text": "```swift\n" + code + "\n```",
@@ -510,7 +510,7 @@ enum ActivityPillsFixture {
                     ["content": [["type": "text", "text": liveText]], "stopReason": "aborted"]))
             }
             let data = try JSONSerialization.data(withJSONObject: messages)
-            return try OChatHistoryPayload(
+            return try AurotroneChatHistoryPayload(
                 sessionKey: sessionKey,
                 sessionId: "fixture-child-\(child.id)",
                 messages: JSONDecoder().decode([AnyCodable].self, from: data),
@@ -524,7 +524,7 @@ enum ActivityPillsFixture {
         }
         let data = try JSONSerialization.data(withJSONObject: messages)
         let rows = try JSONDecoder().decode([AnyCodable].self, from: data)
-        return OChatHistoryPayload(
+        return AurotroneChatHistoryPayload(
             sessionKey: sessionKey,
             sessionId: "activity-\(child.id)",
             messages: rows,
@@ -533,19 +533,19 @@ enum ActivityPillsFixture {
 
     static func childSessions(
         parentKey: String,
-        stoppedAt: [String: Double] = [:]) async throws -> OChatChildSessionsResult?
+        stoppedAt: [String: Double] = [:]) async throws -> AurotroneChatChildSessionsResult?
     {
         guard self.isEnabled, !self.pullRequestsOnly, !self.goalOnly else { return nil }
         if self.holdsReads { try await Task.sleep(for: .seconds(120)) }
         if self.failsReads { throw URLError(.notConnectedToInternet) }
-        var rows = [OChatSessionEntry(key: parentKey)]
+        var rows = [AurotroneChatSessionEntry(key: parentKey)]
         self.decorate(sessions: &rows, stoppedAt: stoppedAt)
-        return OChatChildSessionsResult(rows: Array(rows.dropFirst()), isComplete: true)
+        return AurotroneChatChildSessionsResult(rows: Array(rows.dropFirst()), isComplete: true)
     }
 
-    static func pullRequests() -> OSessionPullRequestSnapshot {
+    static func pullRequests() -> AurotroneSessionPullRequestSnapshot {
         if self.pullRequestsOnly {
-            let alternate = ProcessInfo.processInfo.arguments.contains("--o-activity-fixture-pr-alternate")
+            let alternate = ProcessInfo.processInfo.arguments.contains("--aurotrone-activity-fixture-pr-alternate")
             let owner = "paper-trail"
             let repo = "review-notes"
             func pr(
@@ -553,9 +553,9 @@ enum ActivityPillsFixture {
                 _ state: String,
                 _ branch: String,
                 _ title: String,
-                _ checks: OSessionPullRequestSnapshot.Checks? = nil,
+                _ checks: AurotroneSessionPullRequestSnapshot.Checks? = nil,
                 lines: (Int, Int) = (86, 17))
-                -> OSessionPullRequestSnapshot.PullRequest
+                -> AurotroneSessionPullRequestSnapshot.PullRequest
             {
                 .init(
                     number: number,
@@ -571,7 +571,7 @@ enum ActivityPillsFixture {
                     checks: checks,
                     author: .init(login: "paperbird"))
             }
-            if ProcessInfo.processInfo.arguments.contains("--o-activity-fixture-bulk-prs") {
+            if ProcessInfo.processInfo.arguments.contains("--aurotrone-activity-fixture-bulk-prs") {
                 return .init(pullRequests: [
                     pr(11, "open", "docs/reader", "Document the review flow"),
                     pr(12, "draft", "fix/preview", "Keep the preview visible"),
@@ -611,10 +611,10 @@ enum ActivityPillsFixture {
                     "Keep the original review link",
                     lines: (5, 2)),
             ]
-            let single = ProcessInfo.processInfo.arguments.contains("--o-activity-fixture-single-pr")
+            let single = ProcessInfo.processInfo.arguments.contains("--aurotrone-activity-fixture-single-pr")
             return .init(pullRequests: single ? Array(linked.prefix(1)) : linked)
         }
-        return OSessionPullRequestSnapshot(
+        return AurotroneSessionPullRequestSnapshot(
             pullRequests: [
                 .init(
                     number: 4182,
@@ -688,7 +688,7 @@ extension LocalFixtureChatStore {
         return (self.stoppedChildAt[key] != nil, self.childLiveText[key])
     }
 
-    func stopChild(_ target: OChildStopTarget) throws -> Data {
+    func stopChild(_ target: AurotroneChildStopTarget) throws -> Data {
         guard let child = ActivityPillsFixture.child(forKey: target.key), child.status == "running",
               target.runID == (child.waitsForContinuation ? nil : "fixture-run-\(child.id)"),
               self.stoppedChildAt[target.key] == nil

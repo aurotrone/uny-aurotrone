@@ -3,7 +3,7 @@ import { prepareSharedAuthStoreOwnership } from "../agents/auth-profiles/path-re
 import * as authStore from "../agents/auth-profiles/store-runtime.js";
 import type { ModelCatalogEntry } from "../agents/model-catalog.types.js";
 import * as modelSelection from "../agents/model-selection.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { SessionEntry } from "../config/sessions.js";
 import { contextBudgetStatusFixture } from "../config/sessions/context-budget.test-support.js";
 import { projectCanonicalSessionEntryShape } from "../config/sessions/store-entry-shape.js";
@@ -69,7 +69,7 @@ const BYTEPLUS_PROVIDER_AUTH_METADATA_SNAPSHOT = {
       origin: "bundled",
       rootDir: "/plugins/byteplus",
       source: "test",
-      manifestPath: "/plugins/byteplus/o.plugin.json",
+      manifestPath: "/plugins/byteplus/aurotrone.plugin.json",
       providerAuthAliases: { "byteplus-plan": "byteplus" },
     } satisfies PluginManifestRecord,
   ],
@@ -104,14 +104,14 @@ async function patchOk(options: PatchFixture) {
   return expectPatchOk(await runPatch(options));
 }
 
-type ModelDefaults = NonNullable<NonNullable<OConfig["agents"]>["defaults"]>;
+type ModelDefaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
 function agentConfig(
   defaults: ModelDefaults | undefined,
-  entries?: NonNullable<OConfig["agents"]>["entries"],
-): OConfig {
+  entries?: NonNullable<AurotroneConfig["agents"]>["entries"],
+): AurotroneConfig {
   return { agents: { ...(defaults ? { defaults } : {}), ...(entries ? { entries } : {}) } };
 }
-function modelConfig(primary: string, defaults: ModelDefaults = {}): OConfig {
+function modelConfig(primary: string, defaults: ModelDefaults = {}): AurotroneConfig {
   return agentConfig({ model: { primary }, ...defaults });
 }
 
@@ -152,7 +152,7 @@ function expectModelSelection(
 
 async function applyMainModelPatch(params: {
   store?: Record<string, SessionEntry>;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   model: string | null;
   catalogRefs?: string[];
   providerAuthMetadataSnapshot?: ProviderAuthMetadataSnapshot;
@@ -189,7 +189,7 @@ function expectAuthOverride(
   ]);
 }
 
-async function applySubagentModelPatch(cfg: OConfig, store: Record<string, SessionEntry>) {
+async function applySubagentModelPatch(cfg: AurotroneConfig, store: Record<string, SessionEntry>) {
   return runPatch({
     cfg,
     store,
@@ -207,7 +207,7 @@ function makeKimiSubagentCfg(params: {
   agentPrimaryModel?: string;
   agentSubagentModel?: string;
   defaultsSubagentModel?: string;
-}): OConfig {
+}): AurotroneConfig {
   return agentConfig(
     {
       model: { primary: "anthropic/claude-sonnet-4-6" },
@@ -227,7 +227,7 @@ function makeKimiSubagentCfg(params: {
   );
 }
 
-function createAllowlistedAnthropicModelCfg(): OConfig {
+function createAllowlistedAnthropicModelCfg(): AurotroneConfig {
   return modelConfig(OPENAI_GPT_MODEL, {
     models: {
       [ANTHROPIC_SONNET_MODEL]: { alias: "sonnet" },
@@ -695,7 +695,7 @@ describe("gateway sessions patch", () => {
         providerOverride: undefined,
         modelOverride: undefined,
       },
-      cfg: modelConfig(`anthropic/${ANTHROPIC_OPUS_ID}`) satisfies OConfig,
+      cfg: modelConfig(`anthropic/${ANTHROPIC_OPUS_ID}`) satisfies AurotroneConfig,
       ...anthropicSelection,
       expected: { profile: "work", compactionCount: 4 },
     },
@@ -717,7 +717,7 @@ describe("gateway sessions patch", () => {
     provider: string;
     modelId: string;
     expected: Parameters<typeof expectAuthOverride>[1];
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     providerAuthMetadataSnapshot?: ProviderAuthMetadataSnapshot;
   }[])("preserves only compatible auth overrides: $name", async (scenario) => {
     const entry = await applyMainModelPatch({
@@ -1051,7 +1051,7 @@ describe("gateway sessions patch", () => {
             modelPolicy: { allow: agentPolicy ? ["synthetic/primary"] : [] },
           },
           { main: agentPolicy ? { modelPolicy: { allow: [] } } : {} },
-        ) satisfies OConfig);
+        ) satisfies AurotroneConfig);
     const key = explicitAllowlist ? MAIN_SESSION_KEY : "global";
     const entry = await patchOk({
       cfg,
@@ -1171,7 +1171,7 @@ describe("gateway sessions patch", () => {
         work: {
           model: { primary: "openai/gpt-5.5" },
         },
-      }) as OConfig,
+      }) as AurotroneConfig,
       storeKey: "global",
       agentId: "work",
       thinkingLevel: "xhigh",

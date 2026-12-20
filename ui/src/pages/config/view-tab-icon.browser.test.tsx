@@ -120,11 +120,11 @@ it("makes the Home Screen help available by keyboard", async () => {
     expect(id && document.getElementById(id)?.textContent).toBe(
       "You may need to delete and recreate your bookmarks for new Home Screen icons to take effect.",
     );
-    expect(info.closest("o-tooltip")?.hasAttribute("open")).toBe(true);
+    expect(info.closest("aurotrone-tooltip")?.hasAttribute("open")).toBe(true);
   });
   await userEvent.keyboard("{Escape}");
   await waitForSolid(() =>
-    expect(info.closest("o-tooltip")?.hasAttribute("open")).toBe(false),
+    expect(info.closest("aurotrone-tooltip")?.hasAttribute("open")).toBe(false),
   );
   expect(document.activeElement).toBe(info);
 });

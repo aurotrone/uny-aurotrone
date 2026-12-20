@@ -21,7 +21,7 @@ import {
   snapshotEnvProperties,
   type EnvSnapshotEntry,
 } from "./config-env-values.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 
 export { collectConfigRuntimeEnvVars, isConfigRuntimeEnvVarAllowed } from "./config-env-values.js";
 
@@ -272,7 +272,7 @@ export function cloneEnvWithPlatformSemantics(env: NodeJS.ProcessEnv): NodeJS.Pr
 }
 
 export function createConfigRuntimeEnv(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   baseEnv: NodeJS.ProcessEnv = process.env,
 ): NodeJS.ProcessEnv {
   const env = cloneEnvWithPlatformSemantics(baseEnv);
@@ -296,7 +296,7 @@ type PublishedConfigRuntimeEnvChange = {
 
 type PublishedConfigRuntimeEnvState = {
   ownedEnv: Readonly<Record<string, string>>;
-  sourceConfig: OConfig | null;
+  sourceConfig: AurotroneConfig | null;
 };
 
 let publishedConfigRuntimeEnvState: PublishedConfigRuntimeEnvState = {
@@ -309,7 +309,7 @@ export function getPublishedConfigRuntimeEnvState(): PublishedConfigRuntimeEnvSt
 }
 
 export function collectConfigRuntimeEnvOwnership(
-  sourceConfig: OConfig,
+  sourceConfig: AurotroneConfig,
   before: Readonly<Record<string, string | undefined>>,
   after: Readonly<Record<string, string | undefined>>,
   options: { replacedLowerPrecedenceKeys?: readonly string[] } = {},
@@ -341,7 +341,7 @@ export function collectConfigRuntimeEnvOwnership(
 }
 
 function filterConfigRuntimeEnvOwnership(
-  sourceConfig: OConfig,
+  sourceConfig: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   ownedEnv: Readonly<Record<string, string>>,
 ): Record<string, string> {
@@ -359,7 +359,7 @@ function filterConfigRuntimeEnvOwnership(
 }
 
 export function initializePublishedConfigRuntimeEnv(
-  sourceConfig: OConfig,
+  sourceConfig: AurotroneConfig,
   options: {
     ownedEnv?: Readonly<Record<string, string>>;
     preserveExistingOwnership?: boolean;
@@ -390,7 +390,7 @@ export function resetPublishedConfigRuntimeEnv(
 }
 
 export function createConfigRuntimeEnvBase(
-  activeConfig: OConfig,
+  activeConfig: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
   options: {
     ownedEnv?: Readonly<Record<string, string>>;
@@ -417,8 +417,8 @@ export function createConfigRuntimeEnvBase(
 }
 
 export function prepareConfigRuntimeEnv(params: {
-  previousConfig: OConfig;
-  nextConfig: OConfig;
+  previousConfig: AurotroneConfig;
+  nextConfig: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): PreparedConfigRuntimeEnv {
   const targetEnv = params.env ?? process.env;
@@ -439,12 +439,12 @@ export function prepareConfigRuntimeEnv(params: {
 export type PreparedConfigRuntimeEnvLoad = {
   env: NodeJS.ProcessEnv;
   captureDotEnvBaseline: () => void;
-  prepare: (nextConfig: OConfig) => PreparedConfigRuntimeEnv;
+  prepare: (nextConfig: AurotroneConfig) => PreparedConfigRuntimeEnv;
   prepareFailure: () => PreparedConfigRuntimeEnv;
 };
 
 export function prepareConfigRuntimeEnvLoad(params: {
-  previousConfig: OConfig;
+  previousConfig: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   preservedKeys?: ReadonlySet<string>;
 }): PreparedConfigRuntimeEnvLoad {
@@ -507,7 +507,7 @@ function prepareConfigRuntimeEnvPublication(params: {
   before: ReadonlyMap<string, EnvSnapshotEntry>;
   preparedEnv: NodeJS.ProcessEnv;
   configState?: {
-    sourceConfig: OConfig;
+    sourceConfig: AurotroneConfig;
     ownedEnv: Readonly<Record<string, string>>;
   };
 }): PreparedConfigRuntimeEnv {
@@ -598,7 +598,7 @@ function prepareConfigRuntimeEnvPublication(params: {
 }
 
 export function applyConfigEnvVars(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
   options: {
     lowerPrecedenceEnv?: Readonly<Record<string, string>>;

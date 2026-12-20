@@ -29,7 +29,7 @@ function fixture() {
   const root = createTempDir("release-backport-probe-");
   git(root, ["init", "-q", "--initial-branch=main"]);
   git(root, ["config", "user.name", "Aurotrone Test"]);
-  git(root, ["config", "user.email", "test@o.invalid"]);
+  git(root, ["config", "user.email", "test@aurotrone.invalid"]);
   write(root, "shared.txt", "base\n");
   const base = commit(root, "base");
 

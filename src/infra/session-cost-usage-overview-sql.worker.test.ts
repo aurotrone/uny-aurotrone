@@ -6,9 +6,9 @@ import * as sessionAccessorStatus from "../config/sessions/session-accessor.sqli
 import * as sessionEntryJson from "../config/sessions/session-entry-json.js";
 import { writeUsage } from "../gateway/server-methods/usage.test-support.js";
 import { rankUsageOverviewPageRows } from "../shared/usage-overview.js";
-import { openOAgentDatabase } from "../state/o-agent-db.js";
-import * as sessionUsageSchema from "../state/o-agent-session-usage-schema.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneAgentDatabase } from "../state/aurotrone-agent-db.js";
+import * as sessionUsageSchema from "../state/aurotrone-agent-session-usage-schema.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { readUsageOverviewSqlInWorker } from "./session-cost-usage-overview-sql.worker.js";
 import { QUARTER_MS } from "./session-cost-usage-quarters.js";
 import { discoverAllSessions, loadSessionCostSummary } from "./session-cost-usage.js";
@@ -25,7 +25,7 @@ async function cacheMainSessionUsage() {
 }
 
 it("decodes only the window's sessions, and only the fields the overview reads", async () => {
-  await withOTestState({ label: "usage-overview-scope" }, async (state) => {
+  await withAurotroneTestState({ label: "usage-overview-scope" }, async (state) => {
     const storePath = path.join(state.sessionsDir("main"), "sessions.json");
     const now = Date.now();
     const unread = "unread-".repeat(64);
@@ -64,7 +64,7 @@ it("decodes only the window's sessions, and only the fields the overview reads",
     const endMs = Math.ceil(now / QUARTER_MS) * QUARTER_MS - 1;
     const parse = vi.spyOn(sessionEntryJson, "admitCanonicalSessionEntry");
     const decodeFacts = vi.spyOn(sessionUsageSchema, "decodeSessionNodeUsageFacts");
-    const { db } = openOAgentDatabase({ agentId: "main" });
+    const { db } = openAurotroneAgentDatabase({ agentId: "main" });
     const original = db.prepare.bind(db);
     const visibilityPlans: string[] = [];
     const prepare = vi.spyOn(db, "prepare").mockImplementation((query: string) => {
@@ -116,7 +116,7 @@ it("decodes only the window's sessions, and only the fields the overview reads",
 });
 
 it("sums a store whose cron job and run keys share a session id in SQL", async () => {
-  await withOTestState({ label: "usage-overview-aliases" }, async (state) => {
+  await withAurotroneTestState({ label: "usage-overview-aliases" }, async (state) => {
     const storePath = path.join(state.sessionsDir("main"), "sessions.json");
     const now = Date.now();
     const target = (sessionKey: string) => ({
@@ -145,7 +145,7 @@ it("sums a store whose cron job and run keys share a session id in SQL", async (
       agentId: "main",
       listFiles: async () => [],
       sessionFileOf: (sessionId) => sessionId,
-      readCache: async (read) => read(openOAgentDatabase({ agentId: "main" }).db),
+      readCache: async (read) => read(openAurotroneAgentDatabase({ agentId: "main" }).db),
       isCacheStore: () => true,
     });
     expect(result).not.toHaveProperty("refusal");
@@ -157,14 +157,14 @@ it("sums a store whose cron job and run keys share a session id in SQL", async (
 });
 
 it("keeps the date-selection statement under SQLite's CTE expansion cursor limit", async () => {
-  await withOTestState({ label: "usage-overview-cursors" }, async (state) => {
+  await withAurotroneTestState({ label: "usage-overview-cursors" }, async (state) => {
     const storePath = path.join(state.sessionsDir("main"), "sessions.json");
     const now = Date.now();
     const scope = { agentId: "main", sessionKey: "agent:main:main", sessionId: "s-1", storePath };
     await upsertSessionEntryCore(scope, { sessionId: "s-1", updatedAt: now - 60_000 });
     await writeUsage(scope, state.workspaceDir, 100, now - 60_000);
     await cacheMainSessionUsage();
-    const { db } = openOAgentDatabase({ agentId: "main" });
+    const { db } = openAurotroneAgentDatabase({ agentId: "main" });
     const prepared: string[] = [];
     const original = db.prepare.bind(db);
     const prepare = vi.spyOn(db, "prepare").mockImplementation((text: string) => {
@@ -212,7 +212,7 @@ it("keeps the date-selection statement under SQLite's CTE expansion cursor limit
 });
 
 it("pages exactly the page size of sessions tied in table order, in session key order", async () => {
-  await withOTestState({ label: "usage-overview-ties" }, async (state) => {
+  await withAurotroneTestState({ label: "usage-overview-ties" }, async (state) => {
     const storePath = path.join(state.sessionsDir("main"), "sessions.json");
     const now = Date.now();
     const keys = Array.from({ length: 5 }, (_, index) => `agent:main:dashboard:tied-${index}`);
@@ -221,7 +221,7 @@ it("pages exactly the page size of sessions tied in table order, in session key 
       await upsertSessionEntryCore(scope, { sessionId: scope.sessionId, updatedAt: now - 60_000 });
       await writeUsage(scope, state.workspaceDir, 100, now - 60_000);
     }
-    openOAgentDatabase({ agentId: "main" }).db.exec(
+    openAurotroneAgentDatabase({ agentId: "main" }).db.exec(
       `UPDATE session_nodes SET updated_at = ${now}, entry_json = json_set(entry_json, '$.updatedAt', ${now})`,
     );
     await cacheMainSessionUsage();
@@ -240,7 +240,7 @@ it("pages exactly the page size of sessions tied in table order, in session key 
         agentId: "main",
         listFiles: async () => [],
         sessionFileOf: (sessionId) => sessionId,
-        readCache: async (read) => read(openOAgentDatabase({ agentId: "main" }).db),
+        readCache: async (read) => read(openAurotroneAgentDatabase({ agentId: "main" }).db),
         isCacheStore: () => true,
       });
       return "report" in result ? result.report.page.map((row) => row.sessionKey).toSorted() : [];
@@ -252,7 +252,7 @@ it("pages exactly the page size of sessions tied in table order, in session key 
 });
 
 it("keeps the SQLite transcript for a page row whose session also has an archived artifact", async () => {
-  await withOTestState({ label: "usage-overview-covered-artifact" }, async (state) => {
+  await withAurotroneTestState({ label: "usage-overview-covered-artifact" }, async (state) => {
     const now = Date.now();
     const scope = {
       agentId: "main",
@@ -264,7 +264,7 @@ it("keeps the SQLite transcript for a page row whose session also has an archive
     await writeUsage(scope, state.workspaceDir, 100, now - 60_000);
     await cacheMainSessionUsage();
     const endMs = Math.ceil(now / QUARTER_MS) * QUARTER_MS - 1;
-    const { db } = openOAgentDatabase({ agentId: "main" });
+    const { db } = openAurotroneAgentDatabase({ agentId: "main" });
     const result = await readUsageOverviewSqlInWorker({
       operation: {
         kind: "overview-sql",
@@ -295,7 +295,7 @@ it("keeps the SQLite transcript for a page row whose session also has an archive
 });
 
 it("reports every key competing for a range session id, not only the winner", async () => {
-  await withOTestState({ label: "usage-overview-range-keys" }, async (state) => {
+  await withAurotroneTestState({ label: "usage-overview-range-keys" }, async (state) => {
     const now = Date.now();
     const storePath = path.join(state.sessionsDir("main"), "sessions.json");
     const shown = {
@@ -319,7 +319,7 @@ it("reports every key competing for a range session id, not only the winner", as
     });
     await cacheMainSessionUsage();
     const endMs = Math.ceil(now / QUARTER_MS) * QUARTER_MS - 1;
-    const { db } = openOAgentDatabase({ agentId: "main" });
+    const { db } = openAurotroneAgentDatabase({ agentId: "main" });
     const result = await readUsageOverviewSqlInWorker({
       operation: {
         kind: "overview-sql",
@@ -343,7 +343,7 @@ it("reports every key competing for a range session id, not only the winner", as
 });
 
 it("parses entries only for the requested page of a deep single-agent read", async () => {
-  await withOTestState({ label: "usage-overview-deep-page" }, async (state) => {
+  await withAurotroneTestState({ label: "usage-overview-deep-page" }, async (state) => {
     const now = Date.now();
     const storePath = path.join(state.sessionsDir("main"), "sessions.json");
     for (let index = 0; index < 12; index += 1) {
@@ -361,7 +361,7 @@ it("parses entries only for the requested page of a deep single-agent read", asy
     }
     await cacheMainSessionUsage();
     const endMs = Math.ceil(now / QUARTER_MS) * QUARTER_MS - 1;
-    const { db } = openOAgentDatabase({ agentId: "main" });
+    const { db } = openAurotroneAgentDatabase({ agentId: "main" });
     const parse = vi.spyOn(sessionAccessorStatus, "parseSessionEntryJson");
     try {
       const result = await readUsageOverviewSqlInWorker({

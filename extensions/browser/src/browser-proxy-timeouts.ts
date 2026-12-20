@@ -1,4 +1,4 @@
-import { MAX_TIMER_TIMEOUT_MS, resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
+import { MAX_TIMER_TIMEOUT_MS, resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
 import { BROWSER_STARTUP_TIMEOUT_MS } from "./browser/constants.js";
 
 const DEFAULT_BROWSER_PROXY_TIMEOUT_MS = 20_000;

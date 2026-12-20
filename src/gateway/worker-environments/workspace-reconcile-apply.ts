@@ -298,7 +298,7 @@ export async function applyStagedWorkerWorkspace(
     await params.journal.begin?.(journal, snapshot.publicationPack?.slice());
     try {
       params.onPhase?.("apply");
-      const temporary = await prepareWorkspaceTemporaryDirectory("o-workspace-apply-input-");
+      const temporary = await prepareWorkspaceTemporaryDirectory("aurotrone-workspace-apply-input-");
       try {
         const patchPath = path.join(temporary, "patch");
         await fs.writeFile(patchPath, snapshot.patch);

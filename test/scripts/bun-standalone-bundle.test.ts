@@ -267,7 +267,7 @@ for (const directory of ["first", "second"]) {
     loader: { ".bin": "file" },
     metafile: true,
     naming: { entry: "[dir]/[name].[ext]", chunk: "chunks/[name]-[hash].[ext]" },
-    banner: 'globalThis.__oStandaloneNativePath = relative => "/relocated/runtime/" + relative;',
+    banner: 'globalThis.__aurotroneStandaloneNativePath = relative => "/relocated/runtime/" + relative;',
     plugins: [{ name: "standalone-imports", setup(build) {
       build.onLoad({ filter: /[.]m?js$/ }, ({ path: filename }) => ({
         contents: rewriteStandaloneImports({ contents: fs.readFileSync(filename, "utf8"), filename, runtimeRoot: runtime, embeddedPaths: {}, moduleAliases: {}, workerThreadsShim: "", parse: createStandaloneSourceParser() }),

@@ -10,12 +10,12 @@ import { writeOpenAiResponsesText } from "../../test/helpers/openai-responses-ss
 import { TEST_TLS_CERT_PEM, TEST_TLS_KEY_PEM } from "../../test/helpers/tls-fixture.js";
 import { registerSandboxBackend } from "../agents/sandbox/backend.js";
 import { createLocalRemoteShellScriptRunner } from "../agents/sandbox/remote-fs-bridge.test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { resolveUserPath } from "../infra/home-dir.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   closeProvider,
   listenProvider,
@@ -41,7 +41,7 @@ it(
   async () => {
     await using cleanup = new AsyncDisposableStack();
     const testState = kernelGatewayTestStateOptions("business-agent-isolation");
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       ...testState,
       prepareProfileCatalog: true,
       env: {
@@ -51,7 +51,7 @@ it(
       },
     });
     cleanup.defer(() => state.cleanup());
-    const profile = JSON5.parse<OConfig>(
+    const profile = JSON5.parse<AurotroneConfig>(
       await fs.readFile(
         new URL("../../examples/business-agent/aurotrone.json5", import.meta.url),
         "utf8",
@@ -98,7 +98,7 @@ it(
         deviceAutoApprove: { enabled: true, scopes },
       },
       identityScopes: { "it@cases.example.test": ["operator.admin" as const] },
-    } satisfies NonNullable<NonNullable<OConfig["gateway"]>["auth"]>;
+    } satisfies NonNullable<NonNullable<AurotroneConfig["gateway"]>["auth"]>;
     const task = "Prepare purchase case P-17.";
     const child = "Verify purchase case P-17.";
     const errors: unknown[] = [];
@@ -168,7 +168,7 @@ it(
     const { defaults, models } = productModelConfig(state.workspaceDir, model);
     const certPath = await state.writeText("tls/cert.pem", TEST_TLS_CERT_PEM);
     const keyPath = await state.writeText("tls/key.pem", TEST_TLS_KEY_PEM);
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...profile,
       agents: { ...profile.agents, defaults: { ...profile.agents?.defaults, ...defaults } },
       models,
@@ -187,7 +187,7 @@ it(
       "x-forwarded-for": "203.0.113.42",
     });
     const connection = {
-      clientName: "o-control-ui" as const,
+      clientName: "aurotrone-control-ui" as const,
       mode: "webchat" as const,
       origin,
       tlsFingerprint: new X509Certificate(TEST_TLS_CERT_PEM).fingerprint256,

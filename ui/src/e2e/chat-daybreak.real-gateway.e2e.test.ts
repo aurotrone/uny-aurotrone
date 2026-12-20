@@ -12,9 +12,9 @@ import { expect, it } from "vitest";
 import { reserveTestPortListener } from "../../../src/test-utils/port-claims.js";
 import { writeOpenAiResponsesText } from "../../../test/helpers/openai-responses-sse.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.js";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.js";
 import type { ModelCatalogResult, SessionsListResult } from "../api/types.ts";
 import { pairControlUiPage } from "../test-helpers/control-ui-browser-pairing.ts";
 import { createControlUiE2eArtifactDir } from "../test-helpers/control-ui-e2e-artifacts.ts";
@@ -27,7 +27,7 @@ import { rasterizeProofAnnotations } from "../test-helpers/proof-annotations.ts"
 import { connectChatGateway } from "./chat-real-gateway.test-support.ts";
 import { createControlUiE2eSuite } from "./control-ui-e2e-suite.test-support.ts";
 
-let owner: OTestInstance;
+let owner: AurotroneTestInstance;
 let client: Awaited<ReturnType<typeof connectChatGateway>>;
 const call = <T = unknown>(method: string, params: Record<string, unknown>) =>
   client.request<T>(method, params);
@@ -169,7 +169,7 @@ globalThis.__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__ = { ...undici, fetch: globalTh
     const gatePlugin = path.join(dir, "preparation-gate");
     await mkdir(gatePlugin);
     await writeFile(
-      path.join(gatePlugin, "o.plugin.json"),
+      path.join(gatePlugin, "aurotrone.plugin.json"),
       JSON.stringify({
         id: "daybreak-proof-gate",
         activation: { onStartup: true },
@@ -197,7 +197,7 @@ globalThis.__AUROTRONE_TEST_UNDICI_RUNTIME_DEPS__ = { ...undici, fetch: globalTh
       });
     } };`,
     );
-    owner = await createOTestInstance({
+    owner = await createAurotroneTestInstance({
       name: "daybreak-real-gateway",
       entrypoint: ["dist/index.js"],
       env: {

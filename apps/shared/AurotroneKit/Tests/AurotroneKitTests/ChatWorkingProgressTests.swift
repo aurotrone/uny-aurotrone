@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct ChatWorkingProgressTests {
     private let session = "agent:main:main"

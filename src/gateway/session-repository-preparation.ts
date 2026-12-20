@@ -4,8 +4,8 @@ import {
   composeSessionSourceAssertion,
   type SessionSourceAssertion,
 } from "../config/sessions/session-source-authority.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import { getSessionRepositoryWorkspaceStore } from "../state/session-repository-workspaces.js";
 import type {
   PrepareGatewaySessionLifecycle,
@@ -24,7 +24,7 @@ export function prepareSessionRepositoryWorkspace(
   const { assertCurrent } = options;
   return async (target) => {
     const store = getSessionRepositoryWorkspaceStore();
-    const source = captureOStateWorkerContext({ path: store.path });
+    const source = captureAurotroneStateWorkerContext({ path: store.path });
     const assertSourceCurrent = composeSessionSourceAssertion([assertCurrent], (assertSources) => {
       source.admission.assertCurrent();
       assertSources();
@@ -54,7 +54,7 @@ export function prepareSessionRepositoryWorkspace(
       assertCurrent: assertSourceCurrent,
     });
     const withCommit: NonNullable<PreparedGatewaySessionLifecycle["withCommit"]> = (run) =>
-      runOStateWorkerOperation(source, () => run(assertSourceCurrent), {
+      runAurotroneStateWorkerOperation(source, () => run(assertSourceCurrent), {
         assertCurrent: assertSourceCurrent,
       });
     return ok({

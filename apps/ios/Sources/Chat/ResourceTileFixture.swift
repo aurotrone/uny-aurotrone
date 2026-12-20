@@ -1,9 +1,9 @@
 import Foundation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 
 enum ResourceTileFixture {
-    static let flag = "--o-resource-tile-fixture"
+    static let flag = "--aurotrone-resource-tile-fixture"
     private static let prefix = "artifact_managed_media_tile-"
 
     static func history() throws -> [AnyCodable]? {
@@ -11,9 +11,9 @@ enum ResourceTileFixture {
         let now = Int(Date.now.timeIntervalSince1970 * 1000) - 60000
         let id = self.prefix
         return try JSONDecoder().decode([AnyCodable].self, from: Data(#"""
-        [{"role":"user","timestamp":\#(now),"__o":{"id":"tile-ask"},
+        [{"role":"user","timestamp":\#(now),"__aurotrone":{"id":"tile-ask"},
           "content":[{"type":"text","text":"Send me the launch plan and the intro narration."}]},
-         {"role":"assistant","timestamp":\#(now + 1000),"__o":{"id":"tile-reply"},
+         {"role":"assistant","timestamp":\#(now + 1000),"__aurotrone":{"id":"tile-reply"},
           "content":[{"type":"text","text":"Here’s the launch plan with the build output:"},
                      {"type":"file","mimeType":"application/pdf",
                       "fileName":"Launch plan and release checklist for the December build.pdf",
@@ -28,7 +28,7 @@ enum ResourceTileFixture {
     }
 
     #if DEBUG
-    static func media(id: String) async throws -> OChatLoadedMedia? {
+    static func media(id: String) async throws -> AurotroneChatLoadedMedia? {
         guard ProcessInfo.processInfo.arguments.contains(self.flag), id.hasPrefix(self.prefix) else { return nil }
         switch id.dropFirst(self.prefix.count) {
         case "plan":
@@ -45,8 +45,8 @@ enum ResourceTileFixture {
 
     static func speechResponse() async throws -> Data? {
         let arguments = ProcessInfo.processInfo.arguments
-        guard arguments.contains("--o-screenshot-mode"),
-              arguments.contains("--o-speech-fixture") else { return nil }
+        guard arguments.contains("--aurotrone-screenshot-mode"),
+              arguments.contains("--aurotrone-speech-fixture") else { return nil }
         try await Task.sleep(for: .seconds(5))
         return try JSONEncoder().encode(TtsSpeakResult(
             audiobase64: self.silentWAV(seconds: 6).base64EncodedString(),

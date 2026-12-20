@@ -1,9 +1,9 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { AgentTool } from "o/plugin-sdk/agent-core";
+import type { AgentTool } from "aurotrone/plugin-sdk/agent-core";
 import {
   createParameterFreeTool,
   normalizedParameterFreeSchema,
-} from "o/plugin-sdk/agent-runtime-test-contracts";
+} from "aurotrone/plugin-sdk/agent-runtime-test-contracts";
 import { Type } from "typebox";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";

@@ -1,9 +1,9 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayReloadPlan } from "./config-reload-plan.js";
 
 type AppliedCallback = (
   plan: GatewayReloadPlan,
-  nextConfig: OConfig,
+  nextConfig: AurotroneConfig,
 ) => void | Promise<void>;
 
 export function createConfigAppliedRevisionTracker(options: {
@@ -11,7 +11,7 @@ export function createConfigAppliedRevisionTracker(options: {
   onRevisionApplied?: (hash: string) => void;
 }) {
   let pending: { plan: GatewayReloadPlan; hash: string } | null = null;
-  const flush = async (currentConfig: OConfig) => {
+  const flush = async (currentConfig: AurotroneConfig) => {
     const owner = pending;
     if (!owner) {
       return;
@@ -27,7 +27,7 @@ export function createConfigAppliedRevisionTracker(options: {
       pending = { plan, hash };
     },
     flush,
-    apply: async (plan: GatewayReloadPlan, config: OConfig, hash: string) => {
+    apply: async (plan: GatewayReloadPlan, config: AurotroneConfig, hash: string) => {
       if (pending?.plan === plan) {
         await flush(config);
         return;

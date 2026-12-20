@@ -15,7 +15,7 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { diffConfigPaths } from "../gateway/config-diff.js";
 import { buildGatewayReloadPlan } from "../gateway/config-reload-plan.js";
 import {
@@ -72,11 +72,11 @@ it("rejects descriptors captured before auth reload rebinds the retained plugin 
   });
   const registry = createEmptyPluginRegistry();
   registry.plugins.push(createPluginRecord({ id }));
-  const before: OConfig = {
+  const before: AurotroneConfig = {
     agents: { defaults: { model: `${id}/configured` } },
     plugins: { allow: [id] },
   };
-  const after: OConfig = {
+  const after: AurotroneConfig = {
     ...before,
     auth: { profiles: { [`${id}:manual`]: { provider: id, mode: "api_key" } } },
   };
@@ -96,7 +96,7 @@ it("rejects descriptors captured before auth reload rebinds the retained plugin 
   const binding = getPluginRuntimeLoadContextState(registry);
   expect(generation.pluginRegistry).toBe(registry);
   expect(prepared.providers).toHaveLength(1);
-  const read = (config: OConfig) =>
+  const read = (config: AurotroneConfig) =>
     withPluginRuntimeGenerationScope(
       {
         metadataSnapshot: generation.pluginMetadataSnapshot,
@@ -145,7 +145,7 @@ it("rebinds a retained generation only while its activation, metadata and enviro
     plugins: [{ id: "custom", activation: { onConfigPaths: ["agents.defaults.fastModeDefault"] } }],
   });
   const ref = "custom/configured";
-  let config: OConfig = { agents: { defaults: { models: { [ref]: { alias: "old" } } } } };
+  let config: AurotroneConfig = { agents: { defaults: { models: { [ref]: { alias: "old" } } } } };
   fixture.mocks.configuredAgentIds = ["default"];
   const load = fixture.mocks.loadAgentRuntimePluginRegistryHandle.mockImplementation(
     (params) => params.reusableRegistry ?? createEmptyPluginRegistry(),
@@ -160,7 +160,7 @@ it("rebinds a retained generation only while its activation, metadata and enviro
   const dispatch = async () => (await loadDispatch({ agentId: "default" }))!.pluginGeneration!;
   const first = await dispatch();
   const reload = async (alias: string, active: boolean, snapshot = metadata) => {
-    const next: OConfig = {
+    const next: AurotroneConfig = {
       agents: {
         defaults: {
           models: { [ref]: { alias, streaming: true } },
@@ -282,7 +282,7 @@ describe("prepared reply fallback authority", () => {
     expect(reply.execute).toHaveBeenCalledOnce();
   });
   it("admits a nested reply after its configured context engine falls back to legacy", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { model: "initial/model" } },
       plugins: {
         allow: ["initial", "selected", "unavailable-context"],
@@ -372,7 +372,7 @@ describe("prepared reply fallback authority", () => {
   ] as const)(
     "keeps explicit subagent execution policy (source=$source, locked=$locked)",
     async ({ source, locked }) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: {
           entries: { default: {} },
           defaults: {
@@ -393,7 +393,7 @@ describe("prepared reply fallback authority", () => {
         hooks: [],
         rootDir: `/plugins/${id}`,
         source: `/plugins/${id}/index.js`,
-        manifestPath: `/plugins/${id}/o.plugin.json`,
+        manifestPath: `/plugins/${id}/aurotrone.plugin.json`,
         activation: { onStartup: false, onProviders: [id] },
       }));
       const metadata = createPluginMetadataSnapshot({

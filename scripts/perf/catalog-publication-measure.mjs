@@ -126,15 +126,15 @@ if (values.create) {
 const fixture = JSON.parse(fs.readFileSync(path.join(root, "team-shape-summary.json"), "utf8"));
 assert.equal(
   fixture.format,
-  "o-team-shape-v1",
+  "aurotrone-team-shape-v1",
   "Only a generated synthetic fixture is accepted",
 );
 const agentDir = path.join(root, "agents", "main", "agent");
-const databasePath = path.join(agentDir, "o-agent.sqlite");
-const agentDb = await import("../../src/state/o-agent-db.js");
-const stateDb = await import("../../src/state/o-state-db.js");
+const databasePath = path.join(agentDir, "aurotrone-agent.sqlite");
+const agentDb = await import("../../src/state/aurotrone-agent-db.js");
+const stateDb = await import("../../src/state/aurotrone-state-db.js");
 if (values.create && databaseGiB) {
-  const database = agentDb.openOAgentDatabase({ agentId: "main" });
+  const database = agentDb.openAurotroneAgentDatabase({ agentId: "main" });
   await database.walMaintenance.stop();
   const targetPages = Math.ceil(
     (databaseGiB * 1024 ** 3) / database.db.prepare("PRAGMA page_size").get().page_size,
@@ -142,7 +142,7 @@ if (values.create && databaseGiB) {
   const payload = JSON.stringify("synthetic-padding-".repeat(65_536));
   let row = 0;
   while (database.db.prepare("PRAGMA page_count").get().page_count < targetPages) {
-    agentDb.runOAgentWriteTransaction(
+    agentDb.runAurotroneAgentWriteTransaction(
       ({ db }) => {
         const insert = db.prepare(
           "INSERT INTO cache_entries (scope, key, value_json, updated_at) VALUES (?, ?, ?, 1)",
@@ -156,19 +156,19 @@ if (values.create && databaseGiB) {
     database.db.exec("PRAGMA wal_checkpoint(TRUNCATE)");
     await delay(0);
   }
-  await agentDb.closeOAgentDatabasesAsync();
-  await stateDb.closeOStateDatabaseAsync();
+  await agentDb.closeAurotroneAgentDatabasesAsync();
+  await stateDb.closeAurotroneStateDatabaseAsync();
 }
 const { acquireGatewayStateOwner } = await import("../../src/infra/gateway-state-owner.js");
 const { readGatewayLockProcessNamespace } = await import("../../src/infra/gateway-lock-payload.js");
-const { resolveOStateSqlitePath } =
-  await import("../../src/state/o-state-db.paths.js");
+const { resolveAurotroneStateSqlitePath } =
+  await import("../../src/state/aurotrone-state-db.paths.js");
 const { registerResolvedAgentDir } = await import("../../src/agents/agent-dir-registry.js");
 const { drainGlobalSingletonLifecycleState } = await import("../../src/shared/global-singleton.js");
 const catalogs = await import("../../src/agents/plugin-model-catalog.js");
 registerResolvedAgentDir({ agentId: "main", agentDir, env: process.env });
 const owner = acquireGatewayStateOwner({
-  databasePath: resolveOStateSqlitePath(process.env),
+  databasePath: resolveAurotroneStateSqlitePath(process.env),
   payload: {
     pid: process.pid,
     createdAt: new Date().toISOString(),
@@ -292,8 +292,8 @@ try {
   );
 } finally {
   active = undefined;
-  await agentDb.closeOAgentDatabasesAsync();
-  await stateDb.closeOStateDatabaseAsync();
+  await agentDb.closeAurotroneAgentDatabasesAsync();
+  await stateDb.closeAurotroneStateDatabaseAsync();
   owner.release();
   await drainGlobalSingletonLifecycleState();
   Object.defineProperties(fs, originals);

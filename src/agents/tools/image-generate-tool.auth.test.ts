@@ -3,7 +3,7 @@ import { createProviderConfigFixture } from "../../config/runtime-snapshot.test-
 import type { ImageGenerationProvider } from "../../image-generation/provider-types.js";
 import * as mediaGenerationRegistry from "../../media-generation/registry.js";
 import { withEnv } from "../../test-utils/env.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   createApiKeyCredential,
   createAuthProfileStoreFixture,
@@ -19,7 +19,7 @@ import { createImageGenerateTool } from "./image-generate-tool.js";
 
 describe("image generation credential availability", () => {
   it("lists newly saved credentials through the same retained tool", async () => {
-    await withOTestState({ label: "image-list-auth-publication" }, async (state) => {
+    await withAurotroneTestState({ label: "image-list-auth-publication" }, async (state) => {
       const agentDir = state.agentDir();
       const provider: ImageGenerationProvider = {
         id: "fixture-image",

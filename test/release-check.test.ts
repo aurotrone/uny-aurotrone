@@ -1,7 +1,7 @@
 import { chmodSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { bundledDistPluginFile } from "o/plugin-sdk/test-fixtures";
+import { bundledDistPluginFile } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { collectBundledExtensionManifestErrors } from "../scripts/lib/bundled-extension-manifest.ts";
 import { listBundledPluginPackArtifacts } from "../scripts/lib/bundled-plugin-build-entries.mjs";
@@ -31,7 +31,7 @@ afterEach(() => {
 });
 
 function fixture(files: Record<string, string> = {}) {
-  const root = mkdtempSync(join(tmpdir(), "o-release-check-"));
+  const root = mkdtempSync(join(tmpdir(), "aurotrone-release-check-"));
   tempRoots.push(root);
   for (const [file, content] of Object.entries(files)) {
     const target = join(root, file);
@@ -66,7 +66,7 @@ const isolatedEnv = (home: string) => ({
   AWS_CONFIG_FILE: join(home, ".aws", "config"),
 });
 
-await import("o/plugin-sdk/channel-outbound");
+await import("aurotrone/plugin-sdk/channel-outbound");
 
 it("requires lane-floor appcast builds on and after lane-floor cutover", () => {
   const xml =
@@ -113,7 +113,7 @@ describe("packed CLI smoke", () => {
     const homeDir = join("/tmp/release-check", "activation-home");
     expect(env).toMatchObject({
       HOME: homeDir,
-      AUROTRONE_STATE_DIR: join(homeDir, ".o"),
+      AUROTRONE_STATE_DIR: join(homeDir, ".aurotrone"),
     });
   });
 
@@ -121,7 +121,7 @@ describe("packed CLI smoke", () => {
     const homeDir = fixture();
     writePackedBundledPluginActivationConfig(homeDir);
     const config = JSON.parse(
-      readFileSync(join(homeDir, ".o", "o.json"), "utf8"),
+      readFileSync(join(homeDir, ".aurotrone", "aurotrone.json"), "utf8"),
     ) as Record<string, unknown>;
 
     expect(config).toMatchObject({
@@ -180,7 +180,7 @@ describe("runReleaseCheckCommand", () => {
 
 it("reports the workspace child exit separately from clean-close output and cleanup", () => {
   const packageRoot = fixture({
-    "o.mjs": 'console.error("clean-close receipt: clean"); process.exitCode = 23;',
+    "aurotrone.mjs": 'console.error("clean-close receipt: clean"); process.exitCode = 23;',
   });
   const log = vi.spyOn(console, "error").mockImplementation(() => {});
   try {
@@ -215,7 +215,7 @@ it.each([
     id: "broken",
     install: { npmSpec: "@aurotrone/broken", minHostVersion: "2026.3.14" },
     errors: [
-      "bundled extension 'broken' manifest invalid | o.install.minHostVersion must use a semver floor in the form \">=x.y.z[-prerelease][+build]\"",
+      "bundled extension 'broken' manifest invalid | aurotrone.install.minHostVersion must use a semver floor in the form \">=x.y.z[-prerelease][+build]\"",
     ],
   },
   { id: "irc", install: { minHostVersion: ">=2026.3.14" }, errors: [] },
@@ -274,7 +274,7 @@ it("preserves the unchanged released progress consumer behavior", async () => {
 });
 
 it("normalizes npm <=11 arrays and npm 12 name-keyed objects", () => {
-  const entry = { filename: "o-2026.7.2.tgz", unpackedSize: 120_354_302 };
+  const entry = { filename: "aurotrone-2026.7.2.tgz", unpackedSize: 120_354_302 };
 
   expect(resolveNpmJsonEntries([entry])).toEqual([entry]);
   expect(resolveNpmJsonEntries(entry)).toEqual([entry]);
@@ -284,17 +284,17 @@ it("normalizes npm <=11 arrays and npm 12 name-keyed objects", () => {
 
 it("rejects path-like npm pack tarball filenames", () => {
   const unsafeFilenames = [
-    "../o.tgz",
-    "nested/o.tgz",
-    "nested\\o.tgz",
-    "/tmp/o.tgz",
-    "C:\\temp\\o.tgz",
+    "../aurotrone.tgz",
+    "nested/aurotrone.tgz",
+    "nested\\aurotrone.tgz",
+    "/tmp/aurotrone.tgz",
+    "C:\\temp\\aurotrone.tgz",
     "aurotrone\u0000.tgz",
-    "o.tar.gz",
+    "aurotrone.tar.gz",
   ];
 
   for (const filename of unsafeFilenames) {
-    expect(() => resolvePackedTarballPath("/tmp/o-pack", [{ filename }])).toThrow(
+    expect(() => resolvePackedTarballPath("/tmp/aurotrone-pack", [{ filename }])).toThrow(
       "release-check: npm pack reported unsafe tarball filename",
     );
   }

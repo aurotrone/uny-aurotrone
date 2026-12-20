@@ -18,7 +18,7 @@ import {
   type RuntimeConfigWriteApplicationStatus,
 } from "../../config/runtime-write-application.js";
 import { extractDeliveryInfo } from "../../config/sessions.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   formatDoctorNonInteractiveHint,
   type RestartSentinelPayload,
@@ -53,7 +53,7 @@ export function resolveGatewayConfigPath(snapshot?: Pick<ConfigWriteSnapshot, "p
   return snapshot?.path ?? createConfigIO().configPath;
 }
 
-export function didSharedGatewayAuthChange(prev: OConfig, next: OConfig): boolean {
+export function didSharedGatewayAuthChange(prev: AurotroneConfig, next: AurotroneConfig): boolean {
   const prevResolvedAuth = resolveGatewayAuth({
     authConfig: prev.gateway?.auth,
     env: process.env,
@@ -105,9 +105,9 @@ function projectAuthoredValuesOntoRuntimeOverlay(params: {
 }
 
 export function didActiveSharedGatewayAuthChange(params: {
-  fallbackPrev: OConfig;
-  fallbackSource?: OConfig;
-  next: OConfig;
+  fallbackPrev: AurotroneConfig;
+  fallbackSource?: AurotroneConfig;
+  next: AurotroneConfig;
 }): boolean {
   const active = getActiveSecretsRuntimeSnapshotState();
   if (!active) {
@@ -119,16 +119,16 @@ export function didActiveSharedGatewayAuthChange(params: {
   const fallbackGateway = params.fallbackPrev.gateway;
   const selectOwnedGatewayValue = <Key extends "auth" | "tailscale" | "trustedProxies">(
     key: Key,
-  ): NonNullable<OConfig["gateway"]>[Key] =>
+  ): NonNullable<AurotroneConfig["gateway"]>[Key] =>
     currentSourceGateway && Object.hasOwn(currentSourceGateway, key)
       ? (projectAuthoredValuesOntoRuntimeOverlay({
           source: currentSourceGateway[key],
           activeSource: activeSourceGateway?.[key],
           active: activeGateway?.[key],
           fallback: fallbackGateway?.[key],
-        }) as NonNullable<OConfig["gateway"]>[Key])
+        }) as NonNullable<AurotroneConfig["gateway"]>[Key])
       : fallbackGateway?.[key];
-  const activeSharedAuthConfig: OConfig = {
+  const activeSharedAuthConfig: AurotroneConfig = {
     ...params.fallbackPrev,
     gateway: {
       ...fallbackGateway,
@@ -142,8 +142,8 @@ export function didActiveSharedGatewayAuthChange(params: {
 
 function resolveConfigRestartRequirement(params: {
   changedPaths: string[];
-  previousConfig: OConfig;
-  nextConfig: OConfig;
+  previousConfig: AurotroneConfig;
+  nextConfig: AurotroneConfig;
   deferRestartWhenReloadOff?: boolean;
 }): { requiresRestart: boolean; scheduleDirectRestart: boolean } {
   const reloadSettings = resolveGatewayReloadSettings(params.nextConfig);
@@ -219,8 +219,8 @@ export function respondConfigWriteApplicationOutcome(params: {
 
 export function shouldAwaitGatewayConfigApplication(params: {
   changedPaths?: string[];
-  previousConfig: OConfig;
-  nextConfig: OConfig;
+  previousConfig: AurotroneConfig;
+  nextConfig: AurotroneConfig;
 }): boolean {
   return (
     resolveGatewayReloadSettings(params.nextConfig).mode !== "off" &&
@@ -240,7 +240,7 @@ export function shouldAwaitGatewayConfigApplication(params: {
 export async function commitGatewayConfigWrite(params: {
   snapshot: ConfigWriteSnapshot;
   writeOptions: ConfigWriteOptions;
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   context?: GatewayRequestContext;
   disconnectSharedAuthClients?: boolean;
   awaitRuntimeApplication?: boolean;
@@ -339,8 +339,8 @@ export async function resolveGatewayConfigRestartWriteResult(params: {
   mode: "config.patch" | "config.apply";
   configPath: string;
   changedPaths: string[];
-  previousConfig: OConfig;
-  nextConfig: OConfig;
+  previousConfig: AurotroneConfig;
+  nextConfig: AurotroneConfig;
   client: Parameters<typeof resolveControlPlaneActor>[0];
   context?: GatewayRequestContext;
 }): Promise<{

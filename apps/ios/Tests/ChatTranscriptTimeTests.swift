@@ -1,7 +1,7 @@
 import SwiftUI
 import Testing
 import UIKit
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 @MainActor
 struct ChatTranscriptTimeTests {

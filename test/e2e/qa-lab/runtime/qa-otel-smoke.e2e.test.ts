@@ -18,7 +18,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 const collectorId = "00000000-0000-4000-8000-000000000000";
 
 function makeCollectorFixture() {
-  const collectorDir = path.join(tempDirs.make("o-qa-otel-collector-"), "collector");
+  const collectorDir = path.join(tempDirs.make("aurotrone-qa-otel-collector-"), "collector");
   const child = Object.assign(new EventEmitter(), {
     stderr: new EventEmitter(),
     stdout: new EventEmitter(),
@@ -57,7 +57,7 @@ describe("qa-otel-smoke receiver bounds", () => {
   });
 
   it("ignores inherited OTEL exporter endpoints during direct producer execution", () => {
-    const tempRoot = tempDirs.make("o-qa-otel-env-isolation-");
+    const tempRoot = tempDirs.make("aurotrone-qa-otel-env-isolation-");
     const result = spawnSync(
       process.execPath,
       [...resolveRuntimeWorkerArgv(runtimeUrl), "--output-dir", tempRoot],
@@ -149,7 +149,7 @@ describe("qa-otel-smoke receiver bounds", () => {
 
     const collector = await testing.startDockerOtelCollector(4317, {
       ...deps,
-      mkdtemp: async () => "/tmp/o-otel-collector-test",
+      mkdtemp: async () => "/tmp/aurotrone-otel-collector-test",
       platform: "linux",
       rm: removePath as never,
       waitForLocalPort: async () => {},
@@ -162,8 +162,8 @@ describe("qa-otel-smoke receiver bounds", () => {
     expect(writtenConfig).toContain("level: none");
 
     await collector.close();
-    expect(stopDockerContainer).toHaveBeenCalledWith(`o-otel-smoke-${collectorId}`);
-    expect(removePath).toHaveBeenCalledWith("/tmp/o-otel-collector-test", {
+    expect(stopDockerContainer).toHaveBeenCalledWith(`aurotrone-otel-smoke-${collectorId}`);
+    expect(removePath).toHaveBeenCalledWith("/tmp/aurotrone-otel-collector-test", {
       force: true,
       recursive: true,
     });
@@ -180,7 +180,7 @@ describe("qa-otel-smoke receiver bounds", () => {
       }),
     ).rejects.toThrow("collector never became ready");
 
-    expect(stopDockerContainer).toHaveBeenCalledWith(`o-otel-smoke-${collectorId}`);
+    expect(stopDockerContainer).toHaveBeenCalledWith(`aurotrone-otel-smoke-${collectorId}`);
     expect(existsSync(collectorDir)).toBe(false);
   });
   it("reports bounded Docker collector output when readiness exits", async () => {

@@ -16,28 +16,28 @@ import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { getPluginInstance } from "../plugins/plugin-instance-scope.js";
 import { createOwnershipRegistry } from "../plugins/registry-ownership.test-support.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../plugins/runtime.js";
 import { getPluginRuntimeGatewayRequestScope } from "../plugins/runtime/gateway-request-scope.js";
 import { createPluginRuntime } from "../plugins/runtime/index.js";
 import { bindPluginToolCallbacks } from "../plugins/tool-factory-runtime.js";
-import * as agentExecution from "../state/o-agent-execution.js";
+import * as agentExecution from "../state/aurotrone-agent-execution.js";
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
-import { ensureCanonicalUserProfileForOIdIdentity } from "../state/user-profile-o-id.js";
+import { ensureCanonicalUserProfileForAurotroneIdIdentity } from "../state/user-profile-aurotrone-id.js";
 import { setCanonicalUserProfileRole } from "../state/user-profile-writes.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { authorizeScopedGatewayHttpRequestOrReply as authorizeHttpRequest } from "./http-auth-utils.js";
 import type { authorizeScopedGatewayHttpRequestOrReply } from "./http-utils.js";
 import { markGatewayIngressTransport } from "./ingress-attribution.js";
-import { MEMBER_ROLE_PRESETS } from "./o-id/member-role-presets.test-support.js";
+import { MEMBER_ROLE_PRESETS } from "./aurotrone-id/member-role-presets.test-support.js";
 import {
-  setOIdTunnelPrincipalLookup,
-  setOIdTunnelPrincipalResolver,
-  type OIdTunnelPrincipal,
-} from "./o-id/tunnel-principal.js";
+  setAurotroneIdTunnelPrincipalLookup,
+  setAurotroneIdTunnelPrincipalResolver,
+  type AurotroneIdTunnelPrincipal,
+} from "./aurotrone-id/tunnel-principal.js";
 import type { GatewayContextResolver } from "./server-methods/types.js";
 import { createGatewayRequestContext } from "./server-request-context.js";
 import { makeContextParams } from "./server-request-context.test-support.js";
@@ -379,8 +379,8 @@ describe("POST /tools/invoke request cancellation", () => {
 
   it("retains each child's admitted authority after HTTP completion and grant revocation", async () => {
     const stateOptions = { label: "http-tool-child-authority", prepareProfileCatalog: true };
-    await withOTestState(stateOptions, async () => {
-      const cfg: OConfig = {
+    await withAurotroneTestState(stateOptions, async () => {
+      const cfg: AurotroneConfig = {
         gateway: {
           roles: {
             default: "writer",
@@ -491,8 +491,8 @@ describe("POST /tools/invoke request cancellation", () => {
   });
 
   it("keeps an HTTP member's admitted work after membership removal but refuses another start", async () => {
-    await withOTestState({ label: "http-tool-membership" }, async () => {
-      const cfg: OConfig = {
+    await withAurotroneTestState({ label: "http-tool-membership" }, async () => {
+      const cfg: AurotroneConfig = {
         gateway: {
           roles: {
             default: "reader",
@@ -504,19 +504,19 @@ describe("POST /tools/invoke request cancellation", () => {
         },
       };
       setRuntimeConfigSnapshot(cfg);
-      const principal: OIdTunnelPrincipal = {
+      const principal: AurotroneIdTunnelPrincipal = {
         kind: "member",
         peerKey: `iroh:${"31".repeat(32)}`,
         accountId: "acct_http_tool_operator",
         role: "operator",
       };
       const membership = new Map([[principal.peerKey, principal]]);
-      setOIdTunnelPrincipalResolver(async (key) => membership.get(key));
-      setOIdTunnelPrincipalLookup((key) => membership.get(key));
+      setAurotroneIdTunnelPrincipalResolver(async (key) => membership.get(key));
+      setAurotroneIdTunnelPrincipalLookup((key) => membership.get(key));
       let admission: ReturnType<typeof prepareSystemAgentRunAdmission> | undefined;
       let child: AdmittedRunContext | undefined;
       try {
-        const person = await ensureCanonicalUserProfileForOIdIdentity({
+        const person = await ensureCanonicalUserProfileForAurotroneIdIdentity({
           accountId: principal.accountId,
         });
         await setCanonicalUserProfileRole(person.id, "operator");
@@ -526,7 +526,7 @@ describe("POST /tools/invoke request cancellation", () => {
         context.resolveGatewayContext = resolveGatewayContext;
         lifecycle.authorize.mockImplementation(async ({ req, res }) => {
           markGatewayIngressTransport(req, {
-            kind: "o-id-tunnel",
+            kind: "aurotrone-id-tunnel",
             peerKey: principal.peerKey,
             clientIp: "fd69:726f:6800::1",
           });
@@ -543,7 +543,7 @@ describe("POST /tools/invoke request cancellation", () => {
         lifecycle.execute.mockImplementationOnce(async () => {
           const client = getPluginRuntimeGatewayRequestScope()?.client;
           const authority = client?.internal?.operatorRunAuthority;
-          expect(client?.internal?.oIdPrincipal).toBe(principal);
+          expect(client?.internal?.aurotroneIdPrincipal).toBe(principal);
           if (!authority) {
             throw new Error("HTTP tool did not capture its membership authority");
           }
@@ -566,7 +566,7 @@ describe("POST /tools/invoke request cancellation", () => {
         const response = await invokeAbortProbe();
         expect(response.status).toBe(200);
         await expect(response.json()).resolves.toEqual({ ok: true, result: { ok: true } });
-        expect(sharingProfiles.mock.calls[0]?.[0]?.internal?.oIdPrincipal).toBe(principal);
+        expect(sharingProfiles.mock.calls[0]?.[0]?.internal?.aurotroneIdPrincipal).toBe(principal);
         if (!child) {
           throw new Error("HTTP tool did not retain its child authority");
         }
@@ -581,8 +581,8 @@ describe("POST /tools/invoke request cancellation", () => {
       } finally {
         admission?.close();
         resolveGatewayContext = undefined;
-        setOIdTunnelPrincipalResolver(undefined);
-        setOIdTunnelPrincipalLookup(undefined);
+        setAurotroneIdTunnelPrincipalResolver(undefined);
+        setAurotroneIdTunnelPrincipalLookup(undefined);
       }
     });
   });
@@ -593,7 +593,7 @@ describe("POST /tools/invoke request cancellation", () => {
     const reading = createDeferred();
     const preparation = createDeferred();
     const handled = createDeferred();
-    using pending = vi.spyOn(agentExecution, "getPendingOAgentDatabasePreparation");
+    using pending = vi.spyOn(agentExecution, "getPendingAurotroneAgentDatabasePreparation");
     pending.mockImplementationOnce(() => {
       reading.resolve();
       return preparation.promise;

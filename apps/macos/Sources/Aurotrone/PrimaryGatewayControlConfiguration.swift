@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 
 enum PrimaryGatewayControlError: LocalizedError {
     case invalidURL
@@ -151,7 +151,7 @@ enum PrimaryGatewayControlConfiguration: Sendable {
         guard GatewayRemoteConfig.resolveTransport(root: root) == .ssh,
               var gateway = root["gateway"] as? [String: Any]
         else { return Replacement(root: root, clearsTargetDefaults: false, removesGatewayMode: false) }
-        let legacyPort = legacyPort ?? OConfigFile.gatewayPort(root: root) ?? preferredLocalPort
+        let legacyPort = legacyPort ?? AurotroneConfigFile.gatewayPort(root: root) ?? preferredLocalPort
         var remote = gateway["remote"] as? [String: Any] ?? [:]
         let host = sshHost ?? CommandResolver.parseSSHTarget(remote["sshTarget"] as? String ?? "")?.host ?? ""
         let ports = RemotePortTunnel.ports(
@@ -168,7 +168,7 @@ enum PrimaryGatewayControlConfiguration: Sendable {
         }
         if GatewayRemoteConfig.resolveRemotePort(root: root) == nil { remote["remotePort"] = ports.remote }
         gateway["remote"] = remote
-        if (OConfigFile.gatewayPort(root: root) ?? legacyPort) == ports.local {
+        if (AurotroneConfigFile.gatewayPort(root: root) ?? legacyPort) == ports.local {
             gateway["port"] = Self.port(preferred: preferredLocalPort, avoiding: ports.local)
         }
         root["gateway"] = gateway

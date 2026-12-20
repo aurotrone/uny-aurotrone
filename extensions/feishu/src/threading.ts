@@ -1,4 +1,4 @@
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { ChannelPlugin } from "../runtime-api.js";
 import { normalizeFeishuTarget } from "./targets.js";
 import { normalizeFeishuNativeMessageId, resolveFeishuReplyTransport } from "./threading-reply.js";

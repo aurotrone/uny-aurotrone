@@ -25,7 +25,7 @@ describe.skipIf(process.platform === "win32")("package-swap refusals", () => {
     ["untyped permissions", "global-install-failed"],
     ["untyped lease", "global-install-failed"],
   ] as const)("identifies %s without changing recovery evidence", async (failure, reason) => {
-    await withTestDir({ prefix: "o-refusal-report-" }, async (temporaryDir) => {
+    await withTestDir({ prefix: "aurotrone-refusal-report-" }, async (temporaryDir) => {
       const base = await fs.realpath(temporaryDir);
       const globalRoot = path.join(base, "prefix", "lib", "node_modules");
       const packageRoot = path.join(globalRoot, "aurotrone");

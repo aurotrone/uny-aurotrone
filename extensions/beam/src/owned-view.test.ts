@@ -1,6 +1,6 @@
-import type { GatewayRequestAuthorityV1 } from "o/plugin-sdk/gateway-request-authority";
-import type { GatewayRequestHandlerOptions } from "o/plugin-sdk/gateway-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+import type { GatewayRequestAuthorityV1 } from "aurotrone/plugin-sdk/gateway-request-authority";
+import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { expect, it, vi } from "vitest";
 import { memoryStore, sampleUpload } from "./beam-store.test-support.js";
 import { createBeamOwnedViewHandler } from "./owned-view.js";

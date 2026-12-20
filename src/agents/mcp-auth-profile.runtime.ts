@@ -1,11 +1,11 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveApiKeyForProfile } from "./auth-profiles/oauth.js";
 import { loadAuthProfileStoreForRuntimeAsync } from "./auth-profiles/store-runtime.js";
 
 export async function resolveMcpAuthProfileBearerToken(params: {
   serverName: string;
   profileId: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentDir?: string;
   signal?: AbortSignal;
 }): Promise<string> {

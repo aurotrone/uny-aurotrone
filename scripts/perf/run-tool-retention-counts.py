@@ -65,7 +65,7 @@ def summarize(path):
         for edge_kind, label, target in outgoing(index):
             if edge_kind != "property":
                 continue
-            if "o.beforeToolCallWrapped" in label:
+            if "aurotrone.beforeToolCallWrapped" in label:
                 tools.add(index)
                 markers.add(target)
             if label in ("validate", "toolCallId", "continuation", "runId", "requestId", "onRateLimitWait"):

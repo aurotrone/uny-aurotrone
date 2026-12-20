@@ -18,7 +18,7 @@ import {
   type UpdateRunWriteOptions,
 } from "../../infra/update-run-write.async.js";
 import { resolveCommandProcessSignal } from "../../process/exec-spawn.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { sleep } from "../../utils/sleep.js";
 import type { UpdateCommandOptions } from "./shared.js";
 import type { UpdateCommandExecutionGuards } from "./update-command-execution.types.js";
@@ -154,7 +154,7 @@ export function createUpdateCommandExecutionGuards(
     };
     assertAccepting();
     const capturedEnv = cloneEnvWithPlatformSemantics(run?.env ?? process.env);
-    const context = captureOStateWorkerContext({ env: capturedEnv });
+    const context = captureAurotroneStateWorkerContext({ env: capturedEnv });
     return {
       env: capturedEnv,
       context,

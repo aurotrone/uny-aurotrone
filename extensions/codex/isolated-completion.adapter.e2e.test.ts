@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Model } from "o/plugin-sdk/llm";
-import { createIsolatedCompletionBoundaryFixture } from "o/plugin-sdk/plugin-test-runtime";
-import { resolveNodeRuntimeExecutable } from "o/plugin-sdk/process-runtime";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import type { Model } from "aurotrone/plugin-sdk/llm";
+import { createIsolatedCompletionBoundaryFixture } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolveNodeRuntimeExecutable } from "aurotrone/plugin-sdk/process-runtime";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, assert, beforeAll, expect, it, vi } from "vitest";
 import { createCodexAppServerAgentHarness } from "./harness.js";
 import { testCodexAppServerBindingStore } from "./src/app-server/session-binding.test-helpers.js";

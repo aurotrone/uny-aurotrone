@@ -1,50 +1,50 @@
 import { describe, expect, it } from "vitest";
 import {
-  AurotroneNpmPrepublishVerifyUsage,
-  parseONpmPrepublishVerifyArgs,
+  openAuroNpmPrepublishVerifyUsage,
+  parseAurotroneNpmPrepublishVerifyArgs,
   usesPreparedLocalDependencyInstall,
-} from "../scripts/o-npm-prepublish-verify.ts";
+} from "../scripts/aurotrone-npm-prepublish-verify.ts";
 
-describe("parseONpmPrepublishVerifyArgs", () => {
+describe("parseAurotroneNpmPrepublishVerifyArgs", () => {
   it("supports help, optional versions, and package-manager separators", () => {
-    expect(parseONpmPrepublishVerifyArgs(["--help"])).toEqual({
+    expect(parseAurotroneNpmPrepublishVerifyArgs(["--help"])).toEqual({
       dependencyTarballPaths: [],
       help: true,
       tarballPath: "",
     });
-    expect(parseONpmPrepublishVerifyArgs(["o.tgz"])).toEqual({
+    expect(parseAurotroneNpmPrepublishVerifyArgs(["aurotrone.tgz"])).toEqual({
       dependencyTarballPaths: [],
       help: false,
-      tarballPath: "o.tgz",
+      tarballPath: "aurotrone.tgz",
     });
-    expect(parseONpmPrepublishVerifyArgs(["--", "o.tgz", "2026.3.23"])).toEqual({
+    expect(parseAurotroneNpmPrepublishVerifyArgs(["--", "aurotrone.tgz", "2026.3.23"])).toEqual({
       dependencyTarballPaths: [],
       expectedVersion: "2026.3.23",
       help: false,
-      tarballPath: "o.tgz",
+      tarballPath: "aurotrone.tgz",
     });
   });
 
   it("rejects missing, option-like, and extra arguments before installing", () => {
-    expect(() => parseONpmPrepublishVerifyArgs([])).toThrow(
-      AurotroneNpmPrepublishVerifyUsage(),
+    expect(() => parseAurotroneNpmPrepublishVerifyArgs([])).toThrow(
+      openAuroNpmPrepublishVerifyUsage(),
     );
-    expect(() => parseONpmPrepublishVerifyArgs(["--tag"])).toThrow(
+    expect(() => parseAurotroneNpmPrepublishVerifyArgs(["--tag"])).toThrow(
       "Unknown aurotrone npm prepublish verifier option: --tag",
     );
-    expect(() => parseONpmPrepublishVerifyArgs(["o.tgz", "--tag"])).toThrow(
+    expect(() => parseAurotroneNpmPrepublishVerifyArgs(["aurotrone.tgz", "--tag"])).toThrow(
       "Unknown aurotrone npm prepublish verifier option: --tag",
     );
     expect(
-      parseONpmPrepublishVerifyArgs(["o.tgz", "2026.3.23", "llm-core.tgz", "ai.tgz"]),
+      parseAurotroneNpmPrepublishVerifyArgs(["aurotrone.tgz", "2026.3.23", "llm-core.tgz", "ai.tgz"]),
     ).toEqual({
       dependencyTarballPaths: ["llm-core.tgz", "ai.tgz"],
       expectedVersion: "2026.3.23",
       help: false,
-      tarballPath: "o.tgz",
+      tarballPath: "aurotrone.tgz",
     });
     expect(() =>
-      parseONpmPrepublishVerifyArgs(["o.tgz", "2026.3.23", "--bad"]),
+      parseAurotroneNpmPrepublishVerifyArgs(["aurotrone.tgz", "2026.3.23", "--bad"]),
     ).toThrow("Invalid dependency tarball path: --bad");
   });
 });

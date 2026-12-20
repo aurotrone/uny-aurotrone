@@ -5,13 +5,13 @@ import { pathToFileURL } from "node:url";
 import { expect, it, vi } from "vitest";
 import { runtimeProcessEntrypoints } from "../../infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import { createManagedHandoffLeaseStore } from "../../infra/update-managed-service-handoff-lease.js";
 import { createManagedUpdateRequesterAuthority } from "../../infra/update-requester-authority.js";
 import { createUpdateRun } from "../../infra/update-run-ledger.js";
 import * as processRunner from "../../process/exec.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import {
   linkUserChannelIdentity,
   unlinkUserChannelIdentity,
@@ -38,7 +38,7 @@ it.each([
       const root = await fs.realpath(dir);
       const control = path.join(root, "leases");
       await fs.mkdir(control);
-      vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(control);
+      vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
       const env = {
         AUROTRONE_STATE_DIR: path.join(root, "state"),
         AUROTRONE_CONFIG_PATH: path.join(root, "aurotrone.json"),
@@ -68,7 +68,7 @@ it.each([
       const input=JSON.parse(raw);
       await withDelegatedUpdateCommandExecutor(input.executor,input.runId,input.root,async fence=>{
         fence.assertCurrent();
-        ${fault === "migrated" ? `const {DatabaseSync}=await import('node:sqlite');const db=new DatabaseSync(${JSON.stringify(resolveOStateSqlitePath(env))});db.exec(${JSON.stringify(`BEGIN IMMEDIATE; PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1}; UPDATE schema_meta SET schema_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1} WHERE meta_key = 'primary'; INSERT OR REPLACE INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES ('state.schema.contentVersion', '${AUROTRONE_STATE_SCHEMA_VERSION + 1}', 1); COMMIT;`)});db.close();` : ""}
+        ${fault === "migrated" ? `const {DatabaseSync}=await import('node:sqlite');const db=new DatabaseSync(${JSON.stringify(resolveAurotroneStateSqlitePath(env))});db.exec(${JSON.stringify(`BEGIN IMMEDIATE; PRAGMA user_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1}; UPDATE schema_meta SET schema_version = ${AUROTRONE_STATE_SCHEMA_VERSION + 1} WHERE meta_key = 'primary'; INSERT OR REPLACE INTO config_machine_state (state_key, value_json, updated_at_ms) VALUES ('state.schema.contentVersion', '${AUROTRONE_STATE_SCHEMA_VERSION + 1}', 1); COMMIT;`)});db.close();` : ""}
         fs.writeFileSync(${JSON.stringify(marker)},"owned");
       });
     `,
@@ -187,7 +187,7 @@ it.each([
         expect(JSON.parse(await fs.readFile(received, "utf8"))).toMatchObject({
           fullIntegrityCheck: true,
         });
-        const readerUrl = pathToFileURL(path.resolve("src/state/o-state-db.ts"));
+        const readerUrl = pathToFileURL(path.resolve("src/state/aurotrone-state-db.ts"));
         const admission = await runChild(
           [
             process.execPath,
@@ -195,7 +195,7 @@ it.each([
             pathToFileURL(path.resolve("scripts/tsx.mjs")).href,
             "--input-type=module",
             "-e",
-            `const {openOStateDatabase}=await import(${JSON.stringify(readerUrl.href)});openOStateDatabase({env:${JSON.stringify(env)}});`,
+            `const {openAurotroneStateDatabase}=await import(${JSON.stringify(readerUrl.href)});openAurotroneStateDatabase({env:${JSON.stringify(env)}});`,
           ],
           { timeoutMs: 20_000, killProcessTree: true },
         );

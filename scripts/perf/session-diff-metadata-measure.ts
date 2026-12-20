@@ -18,7 +18,7 @@ import {
   type SessionEntryProjection,
 } from "../../src/config/sessions/session-entry-snapshot-values.js";
 import type { InternalSessionEntry } from "../../src/config/sessions/types.js";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import type { GatewayRequestHandlerOptions } from "../../src/gateway/server-methods/types.js";
 import { createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
 import { sumSampledHeapBytes } from "../lib/heap-sampling.ts";
@@ -113,7 +113,7 @@ const hook = registerHooks({
     };
   },
 });
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   agents: {
     defaults: { sandbox: { mode: "off" } },
     entries: Object.fromEntries(

@@ -8,7 +8,7 @@ import { resolveNodeBootstrapRuntimeChunks } from "./node-bootstrap-runtime-chun
 const directories = useAutoCleanupTempDirTracker(afterEach);
 
 it("selects CommonJS chunks from the package inventory without consulting unlisted manifests", async () => {
-  const root = directories.make("o-runtime-chunks-");
+  const root = directories.make("aurotrone-runtime-chunks-");
   const sources: Record<string, string> = {
     "dist/entry.mjs": `const load = () => {};
 ${'load("./used");\n'.repeat(400_000)}

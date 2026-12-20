@@ -12,22 +12,22 @@ import {
   loadSessionEntry,
   replaceSessionEntry,
 } from "../src/config/sessions/session-accessor.sqlite-entry.js";
-import { closeOAgentDatabaseByPathAsync } from "../src/state/o-agent-db.js";
+import { closeAurotroneAgentDatabaseByPathAsync } from "../src/state/aurotrone-agent-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../src/test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../src/test-utils/aurotrone-test-state.js";
 import { runBuiltCli } from "./cli-json-stdout.test-support.js";
 
-const fixtures = new Set<OTestState>();
+const fixtures = new Set<AurotroneTestState>();
 afterEach(async () => {
   await Promise.all([...fixtures].map((fixture) => fixture.cleanup()));
   fixtures.clear();
 });
 
 async function createFixture() {
-  const state = await createOTestState({
-    prefix: "o-uninstall-retained-",
+  const state = await createAurotroneTestState({
+    prefix: "aurotrone-uninstall-retained-",
     layout: "split",
     scenario: "minimal",
     applyEnv: true,
@@ -165,11 +165,11 @@ it.for(["nested-state", "state-lock", "include", "traversal-link"] as const)(
     const session = {
       agentId: "main",
       sessionKey: "agent:main:retained-cli",
-      storePath: path.join(state.agentDir(), "o-agent.sqlite"),
+      storePath: path.join(state.agentDir(), "aurotrone-agent.sqlite"),
     };
     const entry = { sessionId: "retained-cli-session", updatedAt: Date.now() };
     await replaceSessionEntry(session, entry);
-    await closeOAgentDatabaseByPathAsync(session.storePath, session.agentId);
+    await closeAurotroneAgentDatabaseByPathAsync(session.storePath, session.agentId);
     const before = await fs.readFile(sourcePath);
     for (const dryRun of [true, false]) {
       const result = run(dryRun);
@@ -217,7 +217,7 @@ it.skipIf(process.platform === "win32").for(["nested", "alias", "nested-alias"] 
       ]) {
         for (const candidate of [source, `${source}.doctor-importing`]) {
           await fs.mkdir(path.dirname(candidate), { recursive: true });
-          await fs.writeFile(candidate, "o-workspace-attestation:v1\n");
+          await fs.writeFile(candidate, "aurotrone-workspace-attestation:v1\n");
           aliasMarkers.push(candidate);
         }
       }
@@ -244,7 +244,7 @@ it.skipIf(process.platform === "win32").for(["nested", "alias", "nested-alias"] 
       for (const candidate of aliasMarkers) {
         if (dryRun) {
           expect(await fs.readFile(candidate, "utf8")).toContain(
-            "o-workspace-attestation:v1",
+            "aurotrone-workspace-attestation:v1",
           );
         } else {
           await expect(fs.lstat(candidate)).rejects.toMatchObject({ code: "ENOENT" });

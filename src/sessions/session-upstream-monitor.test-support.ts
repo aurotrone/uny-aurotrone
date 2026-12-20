@@ -2,11 +2,11 @@ import { vi } from "vitest";
 import * as sessionReads from "../config/sessions/session-entry-read-runtime.js";
 import * as transcript from "../config/sessions/transcript.js";
 import type { SessionCatalogProvider } from "../plugins/session-catalog.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
 import * as sessionRuns from "./session-controller.queries.js";
 import "./session-upstream-monitor.js";
 
-type SessionUpstreamMonitorOptions = OStateDatabaseOptions & {
+type SessionUpstreamMonitorOptions = AurotroneStateDatabaseOptions & {
   providers?: readonly SessionCatalogProvider[];
   now?: () => number;
   signal?: AbortSignal;
@@ -42,7 +42,7 @@ export function mockOwnTexts(texts: string[] = []) {
 
 function getTestApi(): SessionUpstreamMonitorTestApi {
   return (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.sessionUpstreamMonitorTestApi")
+    Symbol.for("aurotrone.sessionUpstreamMonitorTestApi")
   ] as SessionUpstreamMonitorTestApi;
 }
 

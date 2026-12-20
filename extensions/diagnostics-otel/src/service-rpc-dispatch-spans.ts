@@ -6,7 +6,7 @@ import {
   type Span,
   type SpanContext,
 } from "@opentelemetry/api";
-import type { DiagnosticTraceContext } from "o/plugin-sdk/diagnostic-runtime";
+import type { DiagnosticTraceContext } from "aurotrone/plugin-sdk/diagnostic-runtime";
 
 const MAX_LIVE_RPC_DISPATCH_SPANS = 4096;
 const MAX_RETAINED_RPC_DISPATCH_CONTEXTS = 1024;

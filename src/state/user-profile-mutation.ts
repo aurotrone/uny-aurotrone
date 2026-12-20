@@ -1,9 +1,9 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import type { EngineConnection } from "../infra/sql-connection.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabaseOptions,
-} from "./o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabaseOptions,
+} from "./aurotrone-state-db.js";
 import type { UserGitHubConnectionCommit } from "./user-github-connections.types.js";
 import type { ProfileDisplayRow, UserProfileEmailBinding } from "./user-profiles.types.js";
 
@@ -34,16 +34,16 @@ export type UserProfileMutationContext = {
   publish(...profileIds: string[]): void;
   publishGitHubConnections?(receipt: UserGitHubConnectionCommit): void;
 };
-export type UserProfileMutationOptions = OStateDatabaseOptions & {
+export type UserProfileMutationOptions = AurotroneStateDatabaseOptions & {
   mutation?: UserProfileMutationContext;
 };
 
 export function runUserProfileWriteTransaction<T>(
-  operation: Parameters<typeof runOStateWriteTransaction<T>>[0],
+  operation: Parameters<typeof runAurotroneStateWriteTransaction<T>>[0],
   options: UserProfileMutationOptions,
-  transactionOptions?: Parameters<typeof runOStateWriteTransaction<T>>[2],
+  transactionOptions?: Parameters<typeof runAurotroneStateWriteTransaction<T>>[2],
 ): T {
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     (database) =>
       options.mutation
         ? options.mutation.runTransaction(database.db, () => operation(database))

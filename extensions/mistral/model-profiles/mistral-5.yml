@@ -4,9 +4,9 @@ metadata:
   namespace: aurotrone
   name: mistral-5
   sources:
-    - uri: https://github.com/aurotrone/aurotrone/blob/f67c4e79b39a86ad81a5f2d3af1b3c5d2b1a6830/extensions/mistral/o.plugin.json#L67-L158
+    - uri: https://github.com/aurotrone/aurotrone/blob/f67c4e79b39a86ad81a5f2d3af1b3c5d2b1a6830/extensions/mistral/aurotrone.plugin.json#L67-L158
       revision: f67c4e79b39a86ad81a5f2d3af1b3c5d2b1a6830
-extends: o/base
+extends: aurotrone/base
 appliesTo:
   providers: [mistral]
   runtimes: [embedded]

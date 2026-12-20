@@ -1,26 +1,26 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AcpRuntimeEvent, AcpRuntimeTurnResult } from "@aurotrone/acpx-cli/runtime";
-import type { consumeAcpTurnStream } from "o/plugin-sdk/acp-runtime";
-import { estimateTokens, IMAGE_BLOCK_TOKENS } from "o/plugin-sdk/agent-core";
+import type { AcpRuntimeEvent, AcpRuntimeTurnResult } from "acpx/runtime";
+import type { consumeAcpTurnStream } from "aurotrone/plugin-sdk/acp-runtime";
+import { estimateTokens, IMAGE_BLOCK_TOKENS } from "aurotrone/plugin-sdk/agent-core";
 import {
   type AgentHarnessAttemptParamsV2,
   type AgentMessage,
   buildAgentRuntimePlan,
   onAgentEvent as subscribeAgentEvent,
   type setActiveEmbeddedRun,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import {
   initializeGlobalHookRunner,
   resetGlobalHookRunner,
-} from "o/plugin-sdk/hook-runtime";
+} from "aurotrone/plugin-sdk/hook-runtime";
 import {
   createMockPluginRegistry,
   runInHarnessToolAuthorityForTest,
-} from "o/plugin-sdk/plugin-test-runtime";
-import { ProviderAuthFailure } from "o/plugin-sdk/provider-auth";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { ProviderAuthFailure } from "aurotrone/plugin-sdk/provider-auth";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ACPX_STALE_HANDLE, AcpRuntimeError } from "../runtime-api.js";
 import { runAcpHarnessAttempt } from "./harness-attempt.js";
@@ -35,8 +35,8 @@ const streamMock = vi.hoisted(() => ({
   consume: vi.fn(),
   createElicitationHandler: vi.fn(),
 }));
-vi.mock("o/plugin-sdk/acp-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/acp-runtime")>();
+vi.mock("aurotrone/plugin-sdk/acp-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/acp-runtime")>();
   return {
     ...actual,
     consumeAcpTurnStream: streamMock.consume,
@@ -44,15 +44,15 @@ vi.mock("o/plugin-sdk/acp-runtime", async (importOriginal) => {
   };
 });
 
-const actualStream = await vi.importActual<typeof import("o/plugin-sdk/acp-runtime")>(
-  "o/plugin-sdk/acp-runtime",
+const actualStream = await vi.importActual<typeof import("aurotrone/plugin-sdk/acp-runtime")>(
+  "aurotrone/plugin-sdk/acp-runtime",
 );
 
 const sessionMock = vi.hoisted(() => ({
   openModelContext: vi.fn(),
 }));
-vi.mock("o/plugin-sdk/agent-sessions", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/agent-sessions")>();
+vi.mock("aurotrone/plugin-sdk/agent-sessions", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/agent-sessions")>();
   return {
     ...actual,
     SessionManager: {
@@ -64,9 +64,9 @@ vi.mock("o/plugin-sdk/agent-sessions", async (importOriginal) => {
 const transcriptMock = vi.hoisted(() => ({
   appendStrict: vi.fn(),
 }));
-vi.mock("o/plugin-sdk/session-transcript-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/session-transcript-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/session-transcript-runtime")>();
   return {
     ...actual,
     appendSessionTranscriptMessageByIdentityStrict: transcriptMock.appendStrict,
@@ -74,9 +74,9 @@ vi.mock("o/plugin-sdk/session-transcript-runtime", async (importOriginal) => {
 });
 
 const handoffMock = vi.hoisted(() => ({ emit: vi.fn() }));
-vi.mock("o/plugin-sdk/agent-harness-session-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/agent-harness-session-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/agent-harness-session-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-session-runtime")>();
   return { ...actual, emitContextHandoff: handoffMock.emit };
 });
 
@@ -100,11 +100,11 @@ const loopback = (bearer = "b1") => ({
   close: toolsMock.close,
 });
 
-let testState: OTestState;
+let testState: AurotroneTestState;
 const snapshotMessages: AgentMessage[] = [{ role: "user", content: "hello", timestamp: 1 }];
 
 beforeEach(async () => {
-  testState = await createOTestState({ prefix: "acpx-agent-end-", applyEnv: true });
+  testState = await createAurotroneTestState({ prefix: "acpx-agent-end-", applyEnv: true });
   resetGlobalHookRunner();
   streamMock.consume.mockReset();
   containedMock.prepare.mockReset().mockResolvedValue({
@@ -164,7 +164,7 @@ async function captureActiveRun(
   capture: (handle: Parameters<typeof setActiveEmbeddedRun>[1]) => void,
 ) {
   vi.spyOn(
-    await import("o/plugin-sdk/agent-harness-runtime"),
+    await import("aurotrone/plugin-sdk/agent-harness-runtime"),
     "setActiveEmbeddedRun",
   ).mockImplementation((_sessionId, registered) => {
     capture(registered);
@@ -349,7 +349,7 @@ it("refreshes ACP profile and hook instructions across review mode, compaction a
       const text = peer.history.at(-1);
       assert(text);
       const guidance =
-        profile === "o/gpt-5"
+        profile === "aurotrone/gpt-5"
           ? ["Warm, collaborative, quietly supportive teammate.", "<persona_latch>"]
           : [];
       expect(
@@ -368,22 +368,22 @@ it("refreshes ACP profile and hook instructions across review mode, compaction a
     };
 
     const ensure = vi.spyOn(runtime, "ensureSession");
-    await turn(1, "o/base");
+    await turn(1, "aurotrone/base");
     const handle = await ensure.mock.results[0]!.value;
     await runtime.setMode({ handle, mode: "review" });
-    expect(await turn(2, "o/gpt-5")).toMatchObject({
+    expect(await turn(2, "aurotrone/gpt-5")).toMatchObject({
       promptModes: ["normal", "review", "review"],
     });
     await runtime.setMode({ handle, mode: "normal" });
-    expect(await turn(3, "o/base")).toMatchObject({
+    expect(await turn(3, "aurotrone/base")).toMatchObject({
       promptModes: ["normal", "review", "review", "normal"],
     });
-    await turn(4, "o/gpt-5");
+    await turn(4, "aurotrone/gpt-5");
     await runtime.shutdown();
     current = create();
-    expect((await turn(5, "o/base")).loadedMcpServers).toBeDefined();
+    expect((await turn(5, "aurotrone/base")).loadedMcpServers).toBeDefined();
     replace = true;
-    await turn(6, "o/gpt-5");
+    await turn(6, "aurotrone/gpt-5");
   });
 }, 25_000);
 
@@ -1146,7 +1146,7 @@ it("allows Aurotrone tool permission requests and keeps native ones behind appro
         onPermissionRequest: (request: unknown, context: unknown) => Promise<unknown>;
       };
     }) => {
-      for (const title of ["o_message", "bash"]) {
+      for (const title of ["aurotrone_message", "bash"]) {
         outcomes.push(
           await params.turn.onPermissionRequest(
             {
@@ -1567,7 +1567,7 @@ it("seeds a switch into an ACP agent with a bounded view its reply records", asy
   const written = transcriptMock.appendStrict.mock.calls.map(([call]) => call.message);
   expect(written.at(-1)).toMatchObject({
     role: "assistant",
-    __o: { contextHandoff: { previousModel: "mock/previous", omitted: expect.any(Number) } },
+    __aurotrone: { contextHandoff: { previousModel: "mock/previous", omitted: expect.any(Number) } },
   });
   // The running turn learns of the view when the prompt is sent, not when the reply is saved.
   expect(announcedBeforeReply).toEqual([
@@ -2431,14 +2431,14 @@ describe("runAcpHarnessAttempt contained turns", () => {
     },
   };
   // Antigravity 1.5.25 shape: the exact tool name plus a display title.
-  const oRequest = {
+  const aurotroneRequest = {
     ...nativeRequest,
     raw: {
       ...nativeRequest.raw,
       toolCall: {
         toolCallId: "tool-2",
-        name: "mcp_o_message",
-        title: "Run mcp_o_message",
+        name: "mcp_aurotrone_message",
+        title: "Run mcp_aurotrone_message",
         kind: "other",
       },
     },
@@ -2447,14 +2447,14 @@ describe("runAcpHarnessAttempt contained turns", () => {
     ...nativeRequest,
     raw: {
       ...nativeRequest.raw,
-      toolCall: { toolCallId: "tool-3", name: "run_command", title: "mcp_o_message" },
+      toolCall: { toolCallId: "tool-3", name: "run_command", title: "mcp_aurotrone_message" },
     },
   };
   const displayTitleOnlyRequest = {
     ...nativeRequest,
     raw: {
       ...nativeRequest.raw,
-      toolCall: { toolCallId: "tool-4", title: "Run mcp_o_message" },
+      toolCall: { toolCallId: "tool-4", title: "Run mcp_aurotrone_message" },
     },
   };
 
@@ -2508,7 +2508,7 @@ describe("runAcpHarnessAttempt contained turns", () => {
       }) => {
         for (const request of [
           nativeRequest,
-          oRequest,
+          aurotroneRequest,
           nativeLookalikeRequest,
           displayTitleOnlyRequest,
         ]) {
@@ -2648,7 +2648,7 @@ describe("runAcpHarnessAttempt contained turns", () => {
 
   it("passes served exec/process tool names to the prompt build helper", async () => {
     const spy = vi.spyOn(
-      await import("o/plugin-sdk/agent-harness-runtime"),
+      await import("aurotrone/plugin-sdk/agent-harness-runtime"),
       "resolveAgentHarnessBeforePromptBuildResult",
     );
     toolsMock.open.mockResolvedValueOnce({ ...loopback(), toolNames: ["exec", "process"] });
@@ -5206,5 +5206,213 @@ describe("runAcpHarnessAttempt replayed history budget", () => {
     expect(text).not.toContain("DOC-END");
     expect(text).not.toMatch(brokenText);
     expect(text.endsWith("Current turn:\nhello")).toBe(true);
+  });
+});
+
+describe("runAcpHarnessAttempt execution phases", () => {
+  it("reports context_assembled, turn_accepted, tool_execution_started, and assistant_output_started in order", async () => {
+    const phases: Array<
+      Parameters<NonNullable<AgentHarnessAttemptParamsV2["onExecutionPhase"]>>[0]
+    > = [];
+    const runtime = makeRuntime();
+    runtime.advertisesHttpMcp = vi.fn(async () => true);
+    toolsMock.open.mockResolvedValue({
+      ...loopback(),
+      toolNames: ["exec"],
+    });
+    streamMock.consume.mockImplementation(
+      async ({
+        onPromptStarted,
+        onOutputEvent,
+      }: {
+        onPromptStarted?: (params: { authoritative: boolean }) => Promise<void> | void;
+        onOutputEvent?: (event: AcpRuntimeEvent) => Promise<void>;
+      }) => {
+        await onPromptStarted?.({ authoritative: true });
+        await onOutputEvent?.({ type: "text_delta", stream: "thought", text: "Planning..." });
+        await onOutputEvent?.({
+          type: "tool_call",
+          toolCallId: "tool-1",
+          kind: "execute",
+          title: "Run mcp_aurotrone_exec",
+          status: "in_progress",
+          rawInput: { ServerName: "aurotrone", ToolName: "exec", Arguments: '{"cmd":"pwd"}' },
+          text: "Running exec",
+        });
+        await onOutputEvent?.({
+          type: "tool_call",
+          toolCallId: "tool-1",
+          kind: "execute",
+          status: "completed",
+          text: "Done",
+        });
+        await onOutputEvent?.({
+          type: "tool_call",
+          kind: "read",
+          title: "Inspect file",
+          status: "in_progress",
+          text: "Reading",
+        });
+        await onOutputEvent?.({ type: "text_delta", stream: "output", text: "All set." });
+        return { sawOutput: true, terminalStatus: "completed" };
+      },
+    );
+
+    const input = makeInput({
+      provider: "acp-antigravity",
+      modelId: "gemini-4-neon",
+      onExecutionPhase: (info: (typeof phases)[number]) => {
+        phases.push(info);
+      },
+    });
+    input.hostCapabilities = {
+      ...input.hostCapabilities,
+      openToolLoopback: toolsMock.open,
+    };
+
+    const result = await runAttempt(input, runtime, ["agy", "acp"], "antigravity");
+    expect(result.terminal.kind).toBe("ok");
+    expect(phases).toEqual([
+      {
+        provider: "acp-antigravity",
+        model: "gemini-4-neon",
+        backend: "acpx",
+        phase: "context_assembled",
+      },
+      {
+        provider: "acp-antigravity",
+        model: "gemini-4-neon",
+        backend: "acpx",
+        phase: "turn_accepted",
+      },
+      {
+        provider: "acp-antigravity",
+        model: "gemini-4-neon",
+        backend: "acpx",
+        phase: "tool_execution_started",
+        tool: "exec",
+        toolCallId: "tool-1",
+        itemId: "tool-1",
+      },
+      {
+        provider: "acp-antigravity",
+        model: "gemini-4-neon",
+        backend: "acpx",
+        phase: "tool_execution_started",
+        tool: "Inspect file",
+      },
+      {
+        provider: "acp-antigravity",
+        model: "gemini-4-neon",
+        backend: "acpx",
+        phase: "assistant_output_started",
+      },
+    ]);
+  });
+
+  it("emits turn_accepted during thinking-only silent turns without assistant_output_started", async () => {
+    const phases: string[] = [];
+    streamMock.consume.mockImplementation(
+      async ({
+        onPromptStarted,
+        onOutputEvent,
+      }: {
+        onPromptStarted?: (params: { authoritative: boolean }) => Promise<void> | void;
+        onOutputEvent?: (event: AcpRuntimeEvent) => Promise<void>;
+      }) => {
+        await onPromptStarted?.({ authoritative: true });
+        await onOutputEvent?.({ type: "text_delta", stream: "thought", text: "Checking..." });
+        await onOutputEvent?.({ type: "text_delta", stream: "output", text: "NO_REPLY" });
+        return { sawOutput: true, terminalStatus: "completed" };
+      },
+    );
+
+    const result = await runAttempt(
+      makeInput({
+        onExecutionPhase: (info: { phase: string }) => {
+          phases.push(info.phase);
+        },
+      }),
+    );
+    expect(result.terminal.kind).toBe("ok");
+    expect(phases).toEqual(["context_assembled", "turn_accepted"]);
+  });
+
+  it("does not emit turn_accepted when session preparation fails before prompt submission", async () => {
+    const phases: string[] = [];
+    const runtime = makeRuntime();
+    runtime.ensureSession.mockRejectedValueOnce(new Error("agent launch failed"));
+
+    const result = await runAttempt(
+      makeInput({
+        onExecutionPhase: (info: { phase: string }) => {
+          phases.push(info.phase);
+        },
+      }),
+      runtime,
+    );
+    expect(result.terminal.kind).toBe("failed");
+    expect(phases).toEqual([]);
+  });
+
+  it("emits turn_accepted once across an Antigravity backend retry while reporting new tools", async () => {
+    const phases: Array<{ phase: string; toolCallId?: string }> = [];
+    const runtime = makeRuntime();
+    runtime.advertisesAntigravity = vi.fn(async () => true);
+    let calls = 0;
+    streamMock.consume.mockImplementation(
+      async ({
+        onPromptStarted,
+        onOutputEvent,
+      }: {
+        onPromptStarted?: (params: { authoritative: boolean }) => Promise<void> | void;
+        onOutputEvent?: (event: AcpRuntimeEvent) => Promise<void>;
+      }) => {
+        calls += 1;
+        await onPromptStarted?.({ authoritative: true });
+        if (calls === 1) {
+          await onOutputEvent?.({
+            type: "text_delta",
+            stream: "output",
+            text: "⚠ RESOURCE_EXHAUSTED (code 429): quota",
+          });
+          return { sawOutput: true, terminalStatus: "completed" };
+        }
+        await onOutputEvent?.({
+          type: "tool_call",
+          toolCallId: "retry-tool-1",
+          kind: "read",
+          title: "Read retry",
+          status: "completed",
+          text: "Read retry",
+        });
+        await onOutputEvent?.({ type: "text_delta", stream: "output", text: "Recovered." });
+        return { sawOutput: true, terminalStatus: "completed" };
+      },
+    );
+
+    const result = await runAttempt(
+      makeInput({
+        provider: "acp-antigravity",
+        modelId: "gemini-4-neon",
+        onExecutionPhase: (info: { phase: string; toolCallId?: string }) => {
+          phases.push({
+            phase: info.phase,
+            ...(info.toolCallId ? { toolCallId: info.toolCallId } : {}),
+          });
+        },
+      }),
+      runtime,
+      ["agy", "acp"],
+      "antigravity",
+    );
+    expect(result.terminal.kind).toBe("ok");
+    expect(calls).toBe(2);
+    expect(phases).toEqual([
+      { phase: "context_assembled" },
+      { phase: "turn_accepted" },
+      { phase: "tool_execution_started", toolCallId: "retry-tool-1" },
+      { phase: "assistant_output_started" },
+    ]);
   });
 });

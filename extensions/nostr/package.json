@@ -91,7 +91,7 @@
       "pluginApi": ">=2026.12.15"
     },
     "build": {
-      "oVersion": "2026.12.15"
+      "aurotroneVersion": "2026.12.15"
     },
     "release": {
       "publishToAuroHub": true,
@@ -102,7 +102,7 @@
       "build": "cd ../.. && node --import ./scripts/tsx.mjs scripts/build-plugin-control-ui.mts extensions/nostr",
       "copy": "cd ../.. && node --import ./scripts/tsx.mjs scripts/build-plugin-control-ui.mts extensions/nostr --copy",
       "buildOutputs": [
-        "dist/o.plugin.json"
+        "dist/aurotrone.plugin.json"
       ]
     }
   }

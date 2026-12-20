@@ -27,7 +27,7 @@ import {
   useManagedWorktreeTestRepository,
 } from "../agents/worktrees/service.test-support.js";
 import { setRuntimeConfigSnapshot } from "../config/config.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { captureGatewayAuthPolicy } from "../gateway/auth-policy.js";
 import { invalidateGatewayDeviceRevocation } from "../gateway/device-revocation.js";
 import { NodeRegistry } from "../gateway/node-registry.js";
@@ -225,7 +225,7 @@ export async function createFixture(
     branch: ref,
     commit: sha,
   });
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     gateway: direct ? createAdminMemberRoleConfig().gateway : undefined,
     agents: {
       defaults: { skipBootstrap: true, workspace: workspaceDir, model: "openai/gpt-4.1" },
@@ -295,7 +295,7 @@ export async function createFixture(
   const device = pairedOperator();
   if (direct && profile) {
     persistDevices(stateDir, [device], "both");
-    client.connect.client.id = "o-control-ui";
+    client.connect.client.id = "aurotrone-control-ui";
     client.connect.client.mode = "webchat";
     client.authenticatedUserProfile = dispatchProfile(profile.id);
     client.connectionSignal = new AbortController().signal;

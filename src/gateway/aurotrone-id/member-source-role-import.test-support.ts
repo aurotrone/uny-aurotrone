@@ -1,7 +1,7 @@
 import type { OperatorRunRecoverySnapshot } from "../operator-run-recovery-source.codec.js";
-import type { LegacyOIdMemberRoleImport } from "./member-source-role-import.js";
+import type { LegacyAurotroneIdMemberRoleImport } from "./member-source-role-import.js";
 
-export const memberRoleImport: LegacyOIdMemberRoleImport = {
+export const memberRoleImport: LegacyAurotroneIdMemberRoleImport = {
   profileId: "member-profile",
   accountId: "member-account",
   role: "operator",
@@ -17,7 +17,7 @@ export const memberRoleImport: LegacyOIdMemberRoleImport = {
 export function legacyMemberSnapshot(): OperatorRunRecoverySnapshot {
   return {
     profileId: memberRoleImport.profileId,
-    oIdPrincipal: {
+    aurotroneIdPrincipal: {
       kind: "member",
       accountId: memberRoleImport.accountId,
       role: memberRoleImport.role,
@@ -41,7 +41,7 @@ export function legacyMemberSnapshot(): OperatorRunRecoverySnapshot {
       role: "operator",
       authMethod: "trusted-proxy",
       verifiedIdentity: "member-account",
-      browserOrigin: { oIdTunnel: true },
+      browserOrigin: { aurotroneIdTunnel: true },
     },
     device: { deviceId: "retained-device", key: "b".repeat(64) },
     controlUiAdmin: false,

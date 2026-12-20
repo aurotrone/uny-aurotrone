@@ -276,7 +276,7 @@ function Library(props: TranscriptsViewProps) {
                   </h2>
                   <p>{t("transcripts.emptyHint")}</p>
                   <a
-                    href="https://docs.o.ai/cli/transcripts"
+                    href="https://docs.aurotrone.ai/cli/transcripts"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -612,7 +612,7 @@ export function TranscriptsView(props: TranscriptsViewProps) {
     <section class="transcripts-workspace">
       <HubPageHeader
         active="meetings"
-        docsUrl="https://docs.o.ai/cli/transcripts"
+        docsUrl="https://docs.aurotrone.ai/cli/transcripts"
         actions={
           phone() ? (
             <FloatingHeaderActions fallback={pageMenu()}>{pageMenu()}</FloatingHeaderActions>

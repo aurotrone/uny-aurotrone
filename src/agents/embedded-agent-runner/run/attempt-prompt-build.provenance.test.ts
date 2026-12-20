@@ -389,12 +389,12 @@ describe("prompt-build hook context input provenance", () => {
   it("quotes a trailing scheduler notice for the prepared worker reply", async () => {
     const { attempt, assembly } = await assembleWithCapturedHookCtx({});
     const mirror = {
-      oDeliveryMirror: { kind: "plugin-notice", pluginId: "cron", type: "system-notice" },
+      aurotroneDeliveryMirror: { kind: "plugin-notice", pluginId: "cron", type: "system-notice" },
     };
     const notice: AgentMessage = {
       ...makeAgentAssistantMessage({
         content: [{ type: "text", text: "PAUSED_FLEET_JOB was paused." }],
-        api: "o-transcript",
+        api: "aurotrone-transcript",
         provider: "aurotrone",
         model: "delivery-mirror",
         timestamp: 1_000,

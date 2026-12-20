@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as terminalNote from "../../packages/terminal-core/src/note.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import type * as BundledIds from "../channels/plugins/bundled-ids.js";
-import type { OConfig } from "../config/config.js";
-import type { OConfigWithLegacyRoster } from "../config/legacy.roster.js";
+import type { AurotroneConfig } from "../config/config.js";
+import type { AurotroneConfigWithLegacyRoster } from "../config/legacy.roster.js";
 import {
   deleteSessionEntryLifecycle,
   loadSessionEntry,
@@ -17,7 +17,7 @@ import { recordDeferredPluginMigrations } from "../infra/deferred-plugin-migrati
 import { readDeferredPluginSessionImport } from "../infra/deferred-plugin-session-sources.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
 import { captureEnv, deleteTestEnvValue, setTestEnvValue } from "../test-utils/env.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { cleanupSessionStateForTest } from "../test-utils/session-state-cleanup.js";
 import { seedDeferredPluginSessionSource } from "./doctor-session-sqlite.deferred-plugin.test-support.js";
 import { runDoctorSessionSqlite } from "./doctor-session-sqlite.js";
@@ -89,7 +89,7 @@ describe("doctor state integrity", () => {
       "AUROTRONE_OAUTH_DIR",
       "AUROTRONE_AGENT_DIR",
     ]);
-    tempHome = fs.mkdtempSync(path.join(os.tmpdir(), "o-doctor-state-integrity-"));
+    tempHome = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-doctor-state-integrity-"));
     stateDir = path.join(tempHome, ".aurotrone");
     setTestEnvValue("HOME", tempHome);
     setTestEnvValue("AUROTRONE_HOME", tempHome);
@@ -232,7 +232,7 @@ describe("doctor state integrity", () => {
       if (mode === "explicit") {
         setTestEnvValue("AUROTRONE_OAUTH_DIR", path.join(tempHome, ".oauth"));
       }
-      const cfg: OConfig =
+      const cfg: AurotroneConfig =
         mode === "pairing" ? { channels: { telegram: { dmPolicy: "pairing" } } } : {};
       const findings = detectStateIntegrityHealthIssues(cfg).map(
         stateIntegrityIssueToHealthFinding,
@@ -265,7 +265,7 @@ describe("doctor state integrity", () => {
         setTestEnvValue("AUROTRONE_AGENT_DIR", path.join(stateDir, "agents", "legacy", "agent"));
       }
       const researchReachable = fs.existsSync(path.join(stateDir, "agents", "research", "agent"));
-      const cfg: OConfigWithLegacyRoster = {
+      const cfg: AurotroneConfigWithLegacyRoster = {
         agents: relocated
           ? { entries: { ops: { default: true }, research: {} } }
           : { list: [{ id: "main", default: true }, { id: "ops" }, { id: "research" }] },
@@ -302,7 +302,7 @@ describe("doctor state integrity", () => {
           const message = code === "EACCES" ? "permission denied" : "no such file or directory";
           throw Object.assign(new Error(`${code}: ${message}, scandir '${agentsRoot}'`), { code });
         }
-        // oxlint-disable-next-line o-boundaries/no-recursive-readdir -- Transparent access-denial spy; preserve the Doctor caller options.
+        // oxlint-disable-next-line aurotrone-boundaries/no-recursive-readdir -- Transparent access-denial spy; preserve the Doctor caller options.
         return readdir(target, options);
       });
       const text = await runStateIntegrityText({});
@@ -340,7 +340,7 @@ describe("doctor state integrity", () => {
           attemptedProbes.push(`readdir ${String(target)}`);
           throw new Error("another profile's state is outside integrity diagnostics");
         }
-        // oxlint-disable-next-line o-boundaries/no-recursive-readdir -- Transparent access-denial spy; preserve the Doctor caller options.
+        // oxlint-disable-next-line aurotrone-boundaries/no-recursive-readdir -- Transparent access-denial spy; preserve the Doctor caller options.
         return readdir(target, options);
       });
       vi.spyOn(fs, "existsSync").mockImplementation((target) => {
@@ -371,7 +371,7 @@ describe("doctor retained session integrity", () => {
   afterEach(() => vi.restoreAllMocks());
 
   it("leaves retired recovery state inert without restoring deleted retained rows", async () => {
-    await withOTestState({ label: "retained-session-integrity" }, async (state) => {
+    await withAurotroneTestState({ label: "retained-session-integrity" }, async (state) => {
       const { cfg, storePath, scope } = await seedDeferredPluginSessionSource(state, "default");
       const store = JSON.parse(fs.readFileSync(storePath, "utf8"));
       for (const sessionKey of ["agent:main:kept", "agent:main:deleted"]) {
@@ -439,7 +439,7 @@ describe("state storage", () => {
       { segments: ["Mobile Documents", "com~apple~CloudDocs"], storage: "iCloud Drive" },
       { segments: ["CloudStorage", "Box-Box"], storage: "CloudStorage provider" },
     ])("detects account-home $storage rather than relocated HOME", ({ segments, storage }) => {
-      const home = fs.realpathSync(tempDirs.make("o-cloud-storage-"));
+      const home = fs.realpathSync(tempDirs.make("aurotrone-cloud-storage-"));
       const relocatedHome = path.join(home, "relocated");
       vi.spyOn(process, "platform", "get").mockReturnValue("darwin");
       vi.spyOn(os, "homedir").mockReturnValue(relocatedHome);
@@ -454,13 +454,13 @@ describe("state storage", () => {
     it.each([false, true])(
       "resolves a missing macOS state leaf through its ancestor (local symlink=%s)",
       (local) => {
-        const sandbox = fs.realpathSync(tempDirs.make("o-cloud-storage-"));
+        const sandbox = fs.realpathSync(tempDirs.make("aurotrone-cloud-storage-"));
         const home = path.join(sandbox, "home");
         const cloudRoot = path.join(home, "Library", "CloudStorage");
         const syncedDir = path.join(cloudRoot, "OneDrive-Personal");
         fs.mkdirSync(cloudRoot, { recursive: true });
         if (local) {
-          const target = path.join(sandbox, "local-o");
+          const target = path.join(sandbox, "local-aurotrone");
           fs.mkdirSync(target);
           fs.symlinkSync(target, syncedDir, process.platform === "win32" ? "junction" : "dir");
         } else {
@@ -507,10 +507,10 @@ describe("state storage", () => {
     });
 
     it("follows a junction out of OneDrive when the state leaf is absent", () => {
-      const root = path.resolve("/Users/tester/OneDrive/O");
+      const root = path.resolve("/Users/tester/OneDrive/Aurotrone");
       vi.spyOn(process, "platform", "get").mockReturnValue("win32");
       vi.spyOn(boundaryPath, "safeRealpathSync").mockImplementation((target) =>
-        target === root ? path.resolve("/local-o") : null,
+        target === root ? path.resolve("/local-aurotrone") : null,
       );
       expect(
         detectWindowsCloudSyncedStateDir(path.join(root, ".aurotrone"), {
@@ -537,9 +537,9 @@ describe("state storage", () => {
           "25 24 0:22 / /proc rw,nosuid,nodev,noexec,relatime - proc proc rw",
         ].join("\n"),
       );
-      vi.spyOn(boundaryPath, "safeRealpathSync").mockReturnValue("/mnt/slow/o/.aurotrone");
-      expect(detectLinuxSdBackedStateDir("/tmp/o-state")).toEqual({
-        path: "/mnt/slow/o/.aurotrone",
+      vi.spyOn(boundaryPath, "safeRealpathSync").mockReturnValue("/mnt/slow/aurotrone/.aurotrone");
+      expect(detectLinuxSdBackedStateDir("/tmp/aurotrone-state")).toEqual({
+        path: "/mnt/slow/aurotrone/.aurotrone",
         mountPoint: "/mnt/slow",
         fsType: "ext4",
         source: "/dev/mmcblk1p1",

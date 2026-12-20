@@ -17,9 +17,9 @@ afterEach(() => {
 
 async function modalFixture(shadow = false, variant = "") {
   const { page } = await import("vitest/browser");
-  const modal = document.createElement("o-modal-dialog");
+  const modal = document.createElement("aurotrone-modal-dialog");
   modal.className = variant;
-  modal.style.setProperty("--o-modal-show-duration", "0ms");
+  modal.style.setProperty("--aurotrone-modal-show-duration", "0ms");
   modal.innerHTML = '<section><a href="https://example.com/report">Report</a></section>';
   const trigger = modal.querySelector("a")!;
   if (shadow) {
@@ -131,8 +131,8 @@ describe.runIf("__vitest_browser__" in globalThis)("native modal transient surfa
     trigger.title = "Read the report";
     trigger.blur();
     trigger.focus();
-    await expect.poll(() => modal.querySelector("o-tooltip")).not.toBeNull();
-    const tooltip = modal.querySelector("o-tooltip")!;
+    await expect.poll(() => modal.querySelector("aurotrone-tooltip")).not.toBeNull();
+    const tooltip = modal.querySelector("aurotrone-tooltip")!;
     await tooltip.updateComplete;
     const surface = tooltip.shadowRoot!.querySelector<HTMLElement>(".tooltip-surface")!;
     await expect.poll(() => surface.matches(":popover-open")).toBe(true);

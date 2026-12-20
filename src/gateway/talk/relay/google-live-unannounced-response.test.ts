@@ -1,6 +1,6 @@
 import { once } from "node:events";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { type WebSocket, WebSocketServer } from "ws";
 import { REALTIME_VOICE_AGENT_CONSULT_TOOL_NAME } from "../../../talk/agent-consult-tool.js";
@@ -46,9 +46,9 @@ async function listenForGoogleLive() {
 
 async function loadGoogleRealtimeVoiceProvider() {
   const { default: plugin } = await loadBundledPluginFacade<{
-    default: { register: (api: OPluginApi) => void };
+    default: { register: (api: AurotronePluginApi) => void };
   }>({ pluginId: "google", artifactBasename: "index.js" });
-  const registerRealtimeVoiceProvider = vi.fn<OPluginApi["registerRealtimeVoiceProvider"]>();
+  const registerRealtimeVoiceProvider = vi.fn<AurotronePluginApi["registerRealtimeVoiceProvider"]>();
   plugin.register(createTestPluginApi({ registerRealtimeVoiceProvider }));
   const provider = registerRealtimeVoiceProvider.mock.calls[0]?.[0];
   if (!provider || typeof provider === "function") {

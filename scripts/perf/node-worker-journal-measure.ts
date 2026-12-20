@@ -69,9 +69,9 @@ if (values.prepare) {
     await import("../../src/node-host/node-worker-journal-worker.ts");
   const { NodeWorkerLaunchStore } = await import("../../src/node-host/node-worker-launch-store.ts");
   const { NodeWorkerTurnStore } = await import("../../src/node-host/node-worker-turn-store.ts");
-  const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.ts");
-  const { resolveOStateSqlitePath } =
-    await import("../../src/state/o-state-db.paths.ts");
+  const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.ts");
+  const { resolveAurotroneStateSqlitePath } =
+    await import("../../src/state/aurotrone-state-db.paths.ts");
   const journal = new NodeWorkerJournalWorker({ env: process.env });
   const launches = new NodeWorkerLaunchStore(journal);
   const turns = new NodeWorkerTurnStore(journal);
@@ -86,10 +86,10 @@ if (values.prepare) {
     }
   } finally {
     await journal.drain();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
   if (!launchFlow) {
-    const predecessor = new DatabaseSync(resolveOStateSqlitePath());
+    const predecessor = new DatabaseSync(resolveAurotroneStateSqlitePath());
     try {
       const update = predecessor.prepare(
         "UPDATE node_worker_launches SET state = ?, error_text = ?, result_json = ?, completed_at_ms = ?, updated_at_ms = ? WHERE launch_id = ?",

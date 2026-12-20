@@ -11,27 +11,27 @@ import { createDeferredCore } from "../shared/deferred.js";
 import { resolveGlobalMap } from "../shared/global-singleton.js";
 import { freezeTrustedJsonSnapshot } from "../shared/immutable-data.js";
 import type { AgentDeletionWorkerAuthority } from "../state/agent-deletion-worker.types.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { registerOStateDatabaseLifecycleListener } from "../state/o-state-db-cache.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db-contract.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { registerAurotroneStateDatabaseLifecycleListener } from "../state/aurotrone-state-db-cache.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db-contract.js";
 import {
-  executeExistingOStateRead,
-  getActiveOStateDatabaseReadSnapshot,
+  executeExistingAurotroneStateRead,
+  getActiveAurotroneStateDatabaseReadSnapshot,
   isArtifactPreservingStateRead,
-  withExistingOStateDatabaseCurrentReadOnly,
-  withExistingOStateDatabaseReadOnly,
-} from "../state/o-state-db-readonly.js";
+  withExistingAurotroneStateDatabaseCurrentReadOnly,
+  withExistingAurotroneStateDatabaseReadOnly,
+} from "../state/aurotrone-state-db-readonly.js";
 import {
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import {
   resolveDatabasePath,
-  resolveOStateDirForDatabasePath,
-} from "../state/o-state-db.paths.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+  resolveAurotroneStateDirForDatabasePath,
+} from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import type { ExecAuthorizationWorkerOperations } from "./exec-approvals-authorization.worker-contract.js";
 import {
   createFailClosedExecApprovalsFallback,
@@ -77,7 +77,7 @@ class ExecApprovalsStoreUnavailableError extends Error {
 const preparedSnapshots = resolveGlobalMap<
   string,
   { identity: string; path: string; snapshot: Promise<ExecApprovalsSnapshot> }
->(Symbol.for("o.execApprovalsPreparedSnapshots"), "close-and-restart");
+>(Symbol.for("aurotrone.execApprovalsPreparedSnapshots"), "close-and-restart");
 
 execApprovalsPublication.subscribeFacts((change) => {
   const identity = change.kind === "committed" ? change.receipt.source.identity : change.identity;
@@ -87,7 +87,7 @@ execApprovalsPublication.subscribeFacts((change) => {
     }
   }
 });
-registerOStateDatabaseLifecycleListener((event) => {
+registerAurotroneStateDatabaseLifecycleListener((event) => {
   if (event.kind !== "opened") {
     for (const [key, entry] of preparedSnapshots) {
       if (entry.path === (event.identity?.canonicalPath ?? event.path)) {
@@ -98,11 +98,11 @@ registerOStateDatabaseLifecycleListener((event) => {
 });
 
 async function readPreparedExecApprovals(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<ExecApprovalsSnapshot> {
   const options = { path: context.admission.databasePath, env: context.environment };
   const read = async () => {
-    const reply = await executeExistingOStateRead(
+    const reply = await executeExistingAurotroneStateRead(
       options,
       { type: "exec-approvals.read" },
       { context, current: true },
@@ -112,8 +112,8 @@ async function readPreparedExecApprovals(
   };
   if (
     isArtifactPreservingStateRead() ||
-    getODatabaseMaintenanceScope() ||
-    getActiveOStateDatabaseReadSnapshot(options)
+    getAurotroneDatabaseMaintenanceScope() ||
+    getActiveAurotroneStateDatabaseReadSnapshot(options)
   ) {
     return read();
   }
@@ -148,7 +148,7 @@ async function readPreparedExecApprovals(
 
 export function readExecApprovalsSnapshot(): ExecApprovalsSnapshot {
   try {
-    return snapshotFromExecApprovalsDatabase(openOStateDatabase().db);
+    return snapshotFromExecApprovalsDatabase(openAurotroneStateDatabase().db);
   } catch (error) {
     if (error instanceof ExecApprovalsMigrationRequiredError) {
       throw error;
@@ -158,7 +158,7 @@ export function readExecApprovalsSnapshot(): ExecApprovalsSnapshot {
 }
 
 export async function readExecApprovalsSnapshotAsync(
-  context = captureOStateWorkerContext(),
+  context = captureAurotroneStateWorkerContext(),
 ): Promise<ExecApprovalsSnapshot> {
   try {
     return await readPreparedExecApprovals(context);
@@ -186,7 +186,7 @@ export function loadExecApprovalsReadOnly(): ExecApprovalsFile {
   try {
     const displayPath = resolveExecApprovalsDisplayPath();
     return (
-      withExistingOStateDatabaseReadOnly(({ db }) =>
+      withExistingAurotroneStateDatabaseReadOnly(({ db }) =>
         snapshotFromExecApprovalsDatabase(db),
       ) ?? snapshotFromExecApprovalsRow({ path: displayPath })
     ).file;
@@ -200,36 +200,36 @@ export function loadExecApprovalsReadOnly(): ExecApprovalsFile {
 }
 
 export async function prepareExecApprovalsCurrentRead(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<() => ExecApprovalsFile> {
   const { file } = await readExecApprovalsSnapshotAsync(context);
   return () => file;
 }
 
 export async function loadExecApprovalsReadOnlyAsync(
-  options: Pick<OStateDatabaseOptions, "path" | "env"> = {},
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
 ): Promise<ExecApprovalsFile> {
   return (await readExecApprovalsPolicyReadOnlyAsync(options)).file;
 }
 
 export async function readExecApprovalsPolicyReadOnlyAsync(
-  options: Pick<OStateDatabaseOptions, "path" | "env"> = {},
+  options: Pick<AurotroneStateDatabaseOptions, "path" | "env"> = {},
 ): Promise<{ file: ExecApprovalsFile; revision?: string }> {
   const stateDbPath = resolveDatabasePath(options);
   const owner = {
     path: stateDbPath,
-    env: { AUROTRONE_STATE_DIR: resolveOStateDirForDatabasePath(stateDbPath) },
+    env: { AUROTRONE_STATE_DIR: resolveAurotroneStateDirForDatabasePath(stateDbPath) },
   };
   try {
     const snapshot =
       isArtifactPreservingStateRead() ||
-      getODatabaseMaintenanceScope() ||
-      getActiveOStateDatabaseReadSnapshot(owner)
+      getAurotroneDatabaseMaintenanceScope() ||
+      getActiveAurotroneStateDatabaseReadSnapshot(owner)
         ? snapshotFromReadReply(
-            await executeExistingOStateRead(owner, { type: "exec-approvals.read" }),
+            await executeExistingAurotroneStateRead(owner, { type: "exec-approvals.read" }),
             owner.env,
           )
-        : await readPreparedExecApprovals(captureOStateWorkerContext(owner));
+        : await readPreparedExecApprovals(captureAurotroneStateWorkerContext(owner));
     return { file: snapshot.file, revision: JSON.stringify([stateDbPath, snapshot.hash]) };
   } catch (error) {
     if (error instanceof ExecApprovalsMigrationRequiredError) {
@@ -241,7 +241,7 @@ export async function readExecApprovalsPolicyReadOnlyAsync(
 }
 
 export function readExecApprovalsForMaintenance(): ExecApprovalsFile | undefined {
-  return withExistingOStateDatabaseCurrentReadOnly(
+  return withExistingAurotroneStateDatabaseCurrentReadOnly(
     ({ db }) => snapshotFromExecApprovalsDatabase(db).file,
     { allowNativeRead: true },
   );
@@ -250,7 +250,7 @@ export function readExecApprovalsForMaintenance(): ExecApprovalsFile | undefined
 export function updateExecApprovalsForMaintenance(
   update: (file: ExecApprovalsFile) => ExecApprovalsFile | null,
 ): ExecApprovalsSnapshot {
-  return runOStateWriteTransaction(
+  return runAurotroneStateWriteTransaction(
     ({ db }) => {
       const current = snapshotFromExecApprovalsDatabase(db);
       const next = update(structuredClone(current.file));
@@ -285,7 +285,7 @@ type PolicyMutationOperations = Omit<
 >;
 
 async function mutateExecPolicy<Key extends keyof PolicyMutationOperations>(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
   command: { type: Key; input: PolicyMutationOperations[Key]["input"] },
   assertCurrent?: () => void,
   assertPreparationCurrent = assertCurrent,
@@ -294,7 +294,7 @@ async function mutateExecPolicy<Key extends keyof PolicyMutationOperations>(
   pendingAuthorizationBatches.length = 0;
   let publicationSettled: Promise<void> | undefined;
   try {
-    return await runOStateWorkerOperation(context, (scope) => scope.execute(captured), {
+    return await runAurotroneStateWorkerOperation(context, (scope) => scope.execute(captured), {
       assertCurrent: assertPreparationCurrent,
       createAdmission: withExecApprovalsPublication((operation, onCommitAdmitted) => {
         let transaction = false;
@@ -353,7 +353,7 @@ export async function updateExecApprovals(
     assertCurrent?: () => void;
     assertPreparationCurrent?: () => void;
   },
-  context = captureOStateWorkerContext(),
+  context = captureAurotroneStateWorkerContext(),
 ): Promise<ExecApprovalsSnapshot | null> {
   const { update, assertCurrent, assertPreparationCurrent } = params;
   const snapshot = await mutateExecPolicy(
@@ -377,7 +377,7 @@ export async function updateExecApprovals(
 
 type PendingAuthorization = {
   input: ExecAuthorizationCommitInput;
-  context: OStateWorkerContext;
+  context: AurotroneStateWorkerContext;
   signal: AbortSignal | undefined;
   resolve: (assertLaunchLive: () => void) => void;
   reject: (error: unknown) => void;
@@ -388,9 +388,9 @@ const pendingAuthorizationBatches: [PendingAuthorization, ...PendingAuthorizatio
 export function commitExecAuthorizations(
   input: ExecAuthorizationCommitInput,
   assertCurrent?: () => void,
-  context = captureOStateWorkerContext(),
+  context = captureAurotroneStateWorkerContext(),
 ): Promise<() => void> {
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   return maintenance
     ? maintenance.run(() => enqueueExecAuthorization(input, assertCurrent, context))
     : enqueueExecAuthorization(input, assertCurrent, context);
@@ -399,7 +399,7 @@ export function commitExecAuthorizations(
 function enqueueExecAuthorization(
   input: ExecAuthorizationCommitInput,
   assertCurrent?: () => void,
-  context = captureOStateWorkerContext(),
+  context = captureAurotroneStateWorkerContext(),
 ): Promise<() => void> {
   const completion = createDeferredCore<() => void>();
   const request: PendingAuthorization = {
@@ -442,7 +442,7 @@ function enqueueExecAuthorization(
         pendingAuthorizationBatches.splice(index, 1);
       }
     });
-    void runOStateWorkerOperation(
+    void runAurotroneStateWorkerOperation(
       context,
       async (scope) => {
         const results = await scope.execute({
@@ -606,7 +606,7 @@ export async function withAgentExecApprovalsRemoved<T>(
 export function restoreExecApprovalsSnapshotLocked(
   snapshot: ExecApprovalsSnapshot,
   baseHash: string,
-  context = captureOStateWorkerContext(),
+  context = captureAurotroneStateWorkerContext(),
   assertCurrent?: () => void,
 ): Promise<boolean> {
   return mutateExecPolicy(
@@ -623,7 +623,7 @@ export async function ensureExecApprovalsSnapshot(
   assertCurrent?: () => void,
   assertPreparationCurrent = assertCurrent,
 ): Promise<ExecApprovalsSnapshot> {
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   assertPreparationCurrent?.();
   let snapshot = await readExecApprovalsSnapshotAsync(context);
   assertPreparationCurrent?.();

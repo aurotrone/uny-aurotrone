@@ -5,8 +5,8 @@ import {
   type DecisionBatchV2,
   type DecisionEntry,
   type ProviderDecisionOutcomeV2,
-} from "o/plugin-sdk/decisions";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/decisions";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const QUESTION_KEY = /^[A-Za-z0-9_-]{1,64}$/;
 

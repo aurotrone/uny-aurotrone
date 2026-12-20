@@ -16,7 +16,7 @@ import { approveNodePairing, requestNodePairing } from "../infra/device-pairing-
 import { requestDevicePairing } from "../infra/device-pairing.js";
 import { waitForSessionRunEnd } from "../sessions/session-controller.native-runtime.js";
 import { deleteTestEnvValue } from "../test-utils/env.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import { isGatewayProtocolResponseError } from "./client.js";
 import { createChatFixture, sendChatAndWait } from "./gateway-chat-fixture.test-support.js";
@@ -33,7 +33,7 @@ it(
   "resumes a person's new chat turn in the visible task where they sent it",
   { timeout: 90_000 },
   async ({ signal }) =>
-    withOTestState(kernelGatewayTestStateOptions("visible-chat-restart"), async () => {
+    withAurotroneTestState(kernelGatewayTestStateOptions("visible-chat-restart"), async () => {
       const target = {
         agentId: "main",
         sessionKey: "agent:main:dashboard:kept-task",
@@ -163,7 +163,7 @@ it(
   "keeps WebChat history and the same paired node across channel selection restarts",
   { timeout: 120_000 },
   async () =>
-    withOTestState(kernelGatewayTestStateOptions("channel-restart"), async (state) => {
+    withAurotroneTestState(kernelGatewayTestStateOptions("channel-restart"), async (state) => {
       const sessionKey = "agent:main:dashboard:channel-restart";
       const channelId = CHANNEL_BINDING_IDS[0];
       const pluginRoot = state.path("plugins");

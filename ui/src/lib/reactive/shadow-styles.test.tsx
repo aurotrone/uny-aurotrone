@@ -26,7 +26,7 @@ function createTabsFixture(root?: ShadowRoot, props: () => Partial<TabsProps> = 
 }
 
 function styles(root: ParentNode) {
-  const sheets = root.querySelectorAll("style[data-o-overlay-style]");
+  const sheets = root.querySelectorAll("style[data-aurotrone-overlay-style]");
   return Array.from(sheets, (style) => style.textContent);
 }
 

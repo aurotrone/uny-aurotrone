@@ -1,11 +1,11 @@
 import { expect, it, vi, type Mock } from "vitest";
 import { setActiveNodeContexts } from "../../infra/active-node-context.js";
-import { createOCodingToolsAsync } from "../../plugin-sdk/agent-harness.js";
+import { createAurotroneCodingToolsAsync } from "../../plugin-sdk/agent-harness.js";
 import { isHostScopedAgentToolActive } from "../agent-tools.ring-zero-context.js";
 import type { EmbeddedRunAttemptParams } from "../embedded-agent-runner/run/types.js";
 import { AGENT_INTERNAL_EVENT_TYPE_TASK_COMPLETION } from "../internal-event-contract.js";
 import { RUNTIME_EVENT_USER_PROMPT } from "../internal-runtime-context.js";
-import { createOOnlyToolConstructionPlan } from "../test-helpers/tool-construction-plan.js";
+import { createAurotroneOnlyToolConstructionPlan } from "../test-helpers/tool-construction-plan.js";
 import { runAgentHarnessAttempt } from "./selection.js";
 import { createAttemptResult } from "./selection.test-support.js";
 import type { AgentHarness } from "./types.js";
@@ -98,10 +98,10 @@ export function registerSelectionContextCases({
     agentRunAttempt.mockImplementationOnce(async () => {
       await Promise.resolve();
       toolNames = (
-        await createOCodingToolsAsync({
+        await createAurotroneCodingToolsAsync({
           config: { tools: { allow: ["read"], deny: ["aurotrone"], toolSearch: true } },
           runtimeToolAllowlist: ["aurotrone"],
-          toolConstructionPlan: createOOnlyToolConstructionPlan(),
+          toolConstructionPlan: createAurotroneOnlyToolConstructionPlan(),
         })
       ).map((tool) => tool.name);
       return createAttemptResult("aurotrone");

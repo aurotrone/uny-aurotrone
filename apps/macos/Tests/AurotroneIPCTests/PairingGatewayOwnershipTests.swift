@@ -4,7 +4,7 @@ import Foundation
 import Observation
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 private final class PairingListReplyGate: @unchecked Sendable {
     let isWaiting = LockIsolated(false)
@@ -333,7 +333,7 @@ struct PairingGatewayOwnershipTests {
         defer { try? FileManager.default.removeItem(atPath: configPath) }
         try await TestIsolation.withIsolatedState(env: ["AUROTRONE_CONFIG_PATH": configPath]) {
             if let configuration {
-                try #require(OConfigFile.saveDict(configuration))
+                try #require(AurotroneConfigFile.saveDict(configuration))
             }
             _ = NSApplication.shared
             let fixture = PairingGatewayFixture()

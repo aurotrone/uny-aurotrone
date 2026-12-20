@@ -1,6 +1,6 @@
 import path from "node:path";
 import type * as Lark from "@larksuiteoapi/node-sdk";
-import { detectMime, mediaKindFromMime } from "o/plugin-sdk/media-mime";
+import { detectMime, mediaKindFromMime } from "aurotrone/plugin-sdk/media-mime";
 import {
   buildOutboundMediaLoadOptions,
   MEDIA_FFMPEG_MAX_AUDIO_DURATION_SECS,
@@ -8,12 +8,12 @@ import {
   runFfprobe,
   transcodeAudioBufferToOpus,
   type OutboundMediaAccess,
-} from "o/plugin-sdk/media-runtime";
-import type { SavedMedia } from "o/plugin-sdk/media-store";
-import type { ReplyPayloadTtsSupplement } from "o/plugin-sdk/reply-payload";
-import { writeExternalFileWithinRoot } from "o/plugin-sdk/security-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredOTmpDir, withTempWorkspace } from "o/plugin-sdk/temp-path";
+} from "aurotrone/plugin-sdk/media-runtime";
+import type { SavedMedia } from "aurotrone/plugin-sdk/media-store";
+import type { ReplyPayloadTtsSupplement } from "aurotrone/plugin-sdk/reply-payload";
+import { writeExternalFileWithinRoot } from "aurotrone/plugin-sdk/security-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredAurotroneTmpDir, withTempWorkspace } from "aurotrone/plugin-sdk/temp-path";
 import type { AurotroneConfig } from "../runtime-api.js";
 import { resolveFeishuRuntimeAccount } from "./accounts.js";
 import { raceWithTimeoutAndAbort } from "./async.js";
@@ -434,7 +434,7 @@ export function shouldSuppressFeishuTextForVoiceMedia(params: {
 async function probeMediaDurationMs(params: FeishuMedia): Promise<number | undefined> {
   try {
     return await withTempWorkspace(
-      { rootDir: resolvePreferredOTmpDir(), prefix: "feishu-media-probe-" },
+      { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "feishu-media-probe-" },
       async (workspace) => {
         const ext = normalizeLowercaseStringOrEmpty(path.extname(params.fileName));
         const inferredExt =
@@ -468,7 +468,7 @@ async function prepareVideoCover(
 ): Promise<string | undefined> {
   try {
     const cover = await withTempWorkspace(
-      { rootDir: resolvePreferredOTmpDir(), prefix: "feishu-video-cover-" },
+      { rootDir: resolvePreferredAurotroneTmpDir(), prefix: "feishu-video-cover-" },
       async (workspace) => {
         const input = await workspace.write("video", buffer);
         await writeExternalFileWithinRoot({

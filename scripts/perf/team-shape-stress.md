@@ -376,7 +376,7 @@ root package files, including executable bits. Additional workspace package dire
 re-expanding workspace globs. Shared aliases for the UI, examples, and tooling are
 covered too. Package manifests must be regular files inside the checkout; links outside
 all selected inputs or the checkout remain refused. This covers SDK/dependency links and the
-source-side `node_modules/o` reference to the root package without following cycles.
+source-side `node_modules/aurotrone` reference to the root package without following cycles.
 Links must resolve within those fingerprinted inputs; Windows workspace junctions may use
 absolute targets. Escapes, missing targets, and special files are refused. The transient `.cache`, `.unrun`, `.vite`, and `.vite-temp`
 directories under `node_modules` are excluded, and runtime links into them are refused.

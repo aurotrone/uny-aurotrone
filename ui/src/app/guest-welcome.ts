@@ -18,7 +18,7 @@ type GuestWelcomeEnsureResult =
 
 const POLL_MIN_MS = 500;
 const POLL_MAX_MS = 5_000;
-const VISITED_KEY_PREFIX = "o.guestWelcome.visited.v1:";
+const VISITED_KEY_PREFIX = "aurotrone.guestWelcome.visited.v1:";
 
 function parseEnsureResult(value: unknown): GuestWelcomeEnsureResult | null {
   const result = asOptionalRecord(value);

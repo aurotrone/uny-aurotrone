@@ -14,7 +14,7 @@ import { ConnectionView } from "./view.tsx";
 
 registerRouteSubtitlesEnglish();
 
-const CONNECTION_DOCS_URL = "https://docs.o.ai/gateway/remote";
+const CONNECTION_DOCS_URL = "https://docs.aurotrone.ai/gateway/remote";
 
 export function ConnectionPage() {
   const context = useApplication();
@@ -51,7 +51,7 @@ export function ConnectionPage() {
     return receipt.completion ?? receipt.failed;
   });
   return (
-    <o-connection-page>
+    <aurotrone-connection-page>
       <SettingsPageHeader
         title={titleForRoute("connection", t)}
         subtitle={
@@ -63,6 +63,6 @@ export function ConnectionPage() {
       <SettingsWorkspace>
         <ConnectionView {...viewProps()} systemInfoReady={systemInfoReady} />
       </SettingsWorkspace>
-    </o-connection-page>
+    </aurotrone-connection-page>
   );
 }

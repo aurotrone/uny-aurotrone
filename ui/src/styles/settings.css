@@ -1,6 +1,6 @@
 @import "./channels.css";
 
-o-appearance-background {
+aurotrone-appearance-background {
   display: block;
   min-width: 0;
 }
@@ -293,12 +293,12 @@ o-appearance-background {
   }
 }
 
-o-appearance-background > .settings-background-preview {
+aurotrone-appearance-background > .settings-background-preview {
   display: none;
   pointer-events: none;
 }
 
-.content[data-background-preview] o-appearance-background > .settings-background-preview {
+.content[data-background-preview] aurotrone-appearance-background > .settings-background-preview {
   position: fixed;
   display: block;
   z-index: -1;
@@ -309,8 +309,8 @@ o-appearance-background > .settings-background-preview {
   height: var(--settings-background-preview-height);
 }
 
-o-appearance-background .settings-background-preview,
-o-appearance-background .settings-background-preview .session-background__image {
+aurotrone-appearance-background .settings-background-preview,
+aurotrone-appearance-background .settings-background-preview .session-background__image {
   animation: none;
   transition: none;
 }
@@ -942,7 +942,7 @@ o-appearance-background .settings-background-preview .session-background__image 
 }
 
 @media not all and (max-width: 640px) {
-  o-labs-page .settings-row.settings-row--nested .settings-row__control > .settings-select {
+  aurotrone-labs-page .settings-row.settings-row--nested .settings-row__control > .settings-select {
     inline-size: 18em;
   }
 }
@@ -1117,7 +1117,7 @@ o-appearance-background .settings-background-preview .session-background__image 
   flex-basis: 100%;
 }
 
-.settings-secret:not(:has(> o-tooltip, > .settings-secret__toggle)) > :is(input, textarea) {
+.settings-secret:not(:has(> aurotrone-tooltip, > .settings-secret__toggle)) > :is(input, textarea) {
   padding-right: var(--field-padding-inline);
 }
 
@@ -1343,7 +1343,7 @@ textarea.settings-input {
 }
 
 @media (pointer: coarse), (max-width: 640px) {
-  :is(.shell--settings, o-skills-page, o-cron-page) {
+  :is(.shell--settings, aurotrone-skills-page, aurotrone-cron-page) {
     --settings-control-height: var(--settings-touch-control-height);
 
     :is(button, .btn, summary, .settings-toggle):where(
@@ -1427,7 +1427,7 @@ textarea.settings-input {
   }
 
   .settings-section__header:has(.settings-section__copy):has(
-      > .settings-section__actions > o-tooltip:only-child > .refresh-button,
+      > .settings-section__actions > aurotrone-tooltip:only-child > .refresh-button,
       > .settings-section__actions > .refresh-button:only-child
     ) {
     align-items: flex-start;
@@ -1449,7 +1449,7 @@ textarea.settings-input {
     min-width: 0;
   }
 
-  :is(.shell--settings, .shell--embed-settings, o-skills-page, o-cron-page) {
+  :is(.shell--settings, .shell--embed-settings, aurotrone-skills-page, aurotrone-cron-page) {
     .settings-section__actions {
       max-width: 100%;
       flex-wrap: wrap;
@@ -1613,7 +1613,7 @@ textarea.settings-input {
   }
 }
 
-o-approvals-page .data-table-pagination {
+aurotrone-approvals-page .data-table-pagination {
   border-top: 0;
   padding-inline: calc(var(--space-1) + var(--space-2));
   justify-content: flex-end;
@@ -1880,7 +1880,7 @@ o-approvals-page .data-table-pagination {
   padding-top: 0;
 }
 
-.settings-sidebar__agent o-agent-select {
+.settings-sidebar__agent aurotrone-agent-select {
   display: block;
   min-width: 0;
 }
@@ -2048,7 +2048,7 @@ o-approvals-page .data-table-pagination {
 }
 
 .settings-sidebar__item:not(:hover, .settings-sidebar__item--active)
-  .settings-sidebar__item-icon:has(o-theme-brand-icon) {
+  .settings-sidebar__item-icon:has(aurotrone-theme-brand-icon) {
   opacity: 0.72;
 }
 
@@ -2118,15 +2118,15 @@ o-approvals-page .data-table-pagination {
   color: var(--muted);
 }
 
-.settings-sidebar__footer > o-sidebar-build-chip {
+.settings-sidebar__footer > aurotrone-sidebar-build-chip {
   display: contents;
 }
 
-o-settings-save-indicator {
+aurotrone-settings-save-indicator {
   min-width: 0;
 }
 
-o-settings-save-indicator:empty {
+aurotrone-settings-save-indicator:empty {
   display: none;
 }
 

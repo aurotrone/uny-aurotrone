@@ -1,4 +1,4 @@
-import { setReplyPayloadMetadata } from "o/plugin-sdk/reply-payload-testing";
+import { setReplyPayloadMetadata } from "aurotrone/plugin-sdk/reply-payload-testing";
 import { expect, it, vi } from "vitest";
 import { createDraftStreamStub, toolStart } from "./dispatch.compact-progress.test-support.js";
 import {
@@ -88,7 +88,7 @@ function summaryRowTitles(messages: NativeStreamCall[][]): string[] {
   return messages
     .flat()
     .flatMap((call) => chunksOf(call.params))
-    .filter((chunk) => chunk.id === "o_summary")
+    .filter((chunk) => chunk.id === "aurotrone_summary")
     .map((chunk) => String(chunk.title));
 }
 
@@ -191,7 +191,7 @@ it.each([
   expect(planTitlesOf(messages[0] ?? []).at(-1)).toBe(title);
   expect(summaryRowTitles(messages).at(-1)).toBe(title);
   const summary = messages.flat().flatMap((call) => chunksOf(call.params));
-  expect(summary.findLast((chunk) => chunk.id === "o_summary")?.status).toBe(
+  expect(summary.findLast((chunk) => chunk.id === "aurotrone_summary")?.status).toBe(
     pending ? "pending" : "complete",
   );
   expect(deliverRepliesMock).not.toHaveBeenCalled();

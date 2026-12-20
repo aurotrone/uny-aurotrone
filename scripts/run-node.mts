@@ -338,7 +338,7 @@ const listRequiredBundledPluginMetadataOutputs = (
       requiredPaths.push(path.join(builtPluginDir, "package.json"));
     }
     if (hasManifest) {
-      requiredPaths.push(path.join(builtPluginDir, "o.plugin.json"));
+      requiredPaths.push(path.join(builtPluginDir, "aurotrone.plugin.json"));
     }
     return requiredPaths;
   });
@@ -409,7 +409,7 @@ const readPackageJsonPluginSdkAliasFileNames = (deps: RunNodeRequirementDeps) =>
   return fileNames.size > 0 ? fileNames : null;
 };
 
-const listRequiredOExtensionAliasOutputs = (deps: RunNodeRequirementDeps) => {
+const listRequiredAurotroneExtensionAliasOutputs = (deps: RunNodeRequirementDeps) => {
   const distRoot = deps.distRoot;
   const distExtensionsRoot = path.join(distRoot, "extensions");
   if (!deps.fs.existsSync(distExtensionsRoot)) {
@@ -468,7 +468,7 @@ const hasMissingRequiredRuntimePostBuildOutput = (deps: RunNodeRequirementDeps) 
   const builtPluginEntries = listBuiltBundledPluginEntries(deps);
   const requiredOutputGroups = [
     listRequiredCoreRuntimePostBuildOutputs(deps),
-    listRequiredOExtensionAliasOutputs(deps),
+    listRequiredAurotroneExtensionAliasOutputs(deps),
     listRequiredStaticExtensionAssetOutputs(deps),
     listRequiredBundledPluginMetadataOutputs(builtPluginEntries, deps),
   ];
@@ -713,7 +713,7 @@ const refuseImmutableDeploymentMutation = (
 ) => {
   const message =
     `[aurotrone] Cannot regenerate ${artifactKind} artifacts in an immutable deployment (${reason}). ` +
-    "Replace this deployment with a complete release, then use its installed `aurotrone` command or run `node o.mjs ...` from that release.\n";
+    "Replace this deployment with a complete release, then use its installed `aurotrone` command or run `node aurotrone.mjs ...` from that release.\n";
   deps.stderr.write(message);
   deps.outputTee?.write(message);
   return 1;
@@ -979,7 +979,7 @@ const resolveRunNodeCpuProfileArgs = (deps: RunNodeDeps) => {
   deps.env[RUN_NODE_CPU_PROF_DIR_ENV] = absoluteProfileDir;
 
   const commandName = sanitizeCpuProfileNamePart(deps.args[0]);
-  const commandProfileDir = path.join(absoluteProfileDir, `o-${commandName}`);
+  const commandProfileDir = path.join(absoluteProfileDir, `aurotrone-${commandName}`);
   deps.fs.mkdirSync(commandProfileDir, { recursive: true });
   pruneRunNodeCpuProfiles(deps, commandProfileDir);
   const relativeProfileDir = path.relative(deps.cwd, commandProfileDir) || commandProfileDir;
@@ -1112,11 +1112,11 @@ const getInterruptedSpawnOutcome = (
 const runNodeChild = async (deps: RunNodeDeps, args: string[], execPath = deps.execPath) => {
   deps.cancellation.signal.throwIfAborted();
   const useProcessGroup = shouldUseRunNodeChildProcessGroup(deps);
-  const shutdownGraceMs = isForegroundGatewayRunArgv([deps.execPath, "o.mjs", ...deps.args])
+  const shutdownGraceMs = isForegroundGatewayRunArgv([deps.execPath, "aurotrone.mjs", ...deps.args])
     ? GATEWAY_SERVICE_STOP_TIMEOUT_MS
     : RUN_NODE_DEFAULT_SHUTDOWN_GRACE_MS;
   const acceptShutdownGrace =
-    getCommandArgsWithRootOptions([deps.execPath, "o.mjs", ...deps.args], {
+    getCommandArgsWithRootOptions([deps.execPath, "aurotrone.mjs", ...deps.args], {
       commandPath: ["qa", "mantis", "run"],
       mode: "command-path",
     }) !== null;
@@ -1141,11 +1141,11 @@ const runNodeChild = async (deps: RunNodeDeps, args: string[], execPath = deps.e
   return res.exitCode ?? 1;
 };
 
-const runO = (deps: RunNodeDeps) => {
+const runAurotrone = (deps: RunNodeDeps) => {
   const bun = resolveTestRuntime(deps.env) === "bun" ? requirePinnedBun(deps.env) : undefined;
   return runNodeChild(
     bun ? { ...deps, env: { ...deps.env, ...pinnedBunEnv(bun, deps.env) } } : deps,
-    [...resolveRunNodeDiagnosticArgs(deps), "o.mjs", ...deps.args],
+    [...resolveRunNodeDiagnosticArgs(deps), "aurotrone.mjs", ...deps.args],
     bun ?? deps.execPath,
   );
 };
@@ -1355,7 +1355,7 @@ export const acquireRunNodeBuildLock = async (
         throw Object.assign(
           new Error(
             `Cannot prepare source-runner artifacts (${code}). The CLI command has not run. ` +
-              "Source development needs a writable checkout. For an installed release, use its installed `aurotrone` command or run `node o.mjs ...` from that built release.",
+              "Source development needs a writable checkout. For an installed release, use its installed `aurotrone` command or run `node aurotrone.mjs ...` from that built release.",
             { cause: error },
           ),
           { code },
@@ -1392,7 +1392,7 @@ const withRunNodeRuntimePublication = async <T,>(deps: RunNodeDeps, publish: () 
   const { withGatewayRuntimeArtifactPublication } =
     await import("../src/cli/update-cli/update-command-service-publication.ts");
   deps.cancellation.signal.throwIfAborted();
-  const selected = parseCliProfileArgs([deps.execPath, "o.mjs", ...deps.args]);
+  const selected = parseCliProfileArgs([deps.execPath, "aurotrone.mjs", ...deps.args]);
   if (!selected.ok) {
     throw new Error(selected.error);
   }
@@ -1688,7 +1688,7 @@ export async function runNodeMain(params: RunNodeMainParams = {}): Promise<RunNo
     releaseCleanup = await acquireManagedCleanup(deps.cancellation.signal);
     let exitCode: RunNodeExit = 1;
     if (shouldFastPathExistingDist(deps)) {
-      exitCode = await runO(deps);
+      exitCode = await runAurotrone(deps);
       return await finishRun(exitCode);
     }
     const buildRequirement = resolveBuildRequirement(deps);
@@ -1742,7 +1742,7 @@ export async function runNodeMain(params: RunNodeMainParams = {}): Promise<RunNo
           return await finishRun(1);
         }
       }
-      exitCode = await runO(deps);
+      exitCode = await runAurotrone(deps);
       return await finishRun(exitCode);
     }
 
@@ -1800,7 +1800,7 @@ export async function runNodeMain(params: RunNodeMainParams = {}): Promise<RunNo
     if (buildExitCode !== 0) {
       return await finishRun(buildExitCode);
     }
-    exitCode = await runO(deps);
+    exitCode = await runAurotrone(deps);
     return await finishRun(exitCode);
   } catch (error) {
     cleanupJoined = !hasUnjoinedWork(error);

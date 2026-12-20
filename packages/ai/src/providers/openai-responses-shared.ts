@@ -231,7 +231,7 @@ export async function runResponsesStreamLifecycle<TApi extends Api>(params: {
   options?: Pick<StreamOptions, "signal" | "timeoutMs" | "onPayload" | "onResponse" | "sessionId"> &
     Pick<
       BaseOpenAIStreamOptions,
-      "authProfileId" | "oCodeModeToolSurface" | "oCodeModeAllowedHostedToolTypes"
+      "authProfileId" | "aurotroneCodeModeToolSurface" | "aurotroneCodeModeAllowedHostedToolTypes"
     > &
     FirstStreamEventInternalOptions;
   resolveRequestModel?: (model: Model<TApi>) => Model<TApi>;
@@ -263,9 +263,9 @@ export async function runResponsesStreamLifecycle<TApi extends Api>(params: {
       if (nextRequest !== undefined) {
         request = nextRequest as OpenAIResponsesRequestParams;
       }
-      if (options?.oCodeModeToolSurface === true) {
+      if (options?.aurotroneCodeModeToolSurface === true) {
         const visibleToolNames = resolveCodeModeResponsesVisibleToolNames(params.context ?? {});
-        const allowedHostedToolTypes = options.oCodeModeAllowedHostedToolTypes;
+        const allowedHostedToolTypes = options.aurotroneCodeModeAllowedHostedToolTypes;
         enforceCodeModeResponsesToolSurface(
           request,
           visibleToolNames,

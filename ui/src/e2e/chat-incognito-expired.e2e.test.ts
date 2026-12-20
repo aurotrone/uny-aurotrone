@@ -44,11 +44,11 @@ async function recoverIncognito(page: Page) {
   await waitForControlUiRoute(page, { routeId: "chat", pathname: expiredPath });
   const startup = await gateway.waitForRequest("chat.startup");
   expect(startup.params).toMatchObject({ sessionKey: expiredKey });
-  const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+  const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
   const composer = pane.locator(".agent-chat__composer-combobox textarea");
   const expired = pane.getByText("Incognito session expired", { exact: true });
   const proof = (name: string) => path.join(suite.artifactDir, name + ".png");
-  const loader = pane.locator(".chat-thread o-panel-loading-skeleton");
+  const loader = pane.locator(".chat-thread aurotrone-panel-loading-skeleton");
   await pane.locator(".chat-thread-inner").waitFor({ state: "attached" });
   expect(await loader.count()).toBe(0);
   await gateway.resolveDeferred("chat.startup");

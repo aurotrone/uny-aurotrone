@@ -1,12 +1,12 @@
 import { resolveChannelTtsVoiceDelivery } from "../channels/plugins/tts-capabilities.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { TtsAutoMode } from "../config/types.tts.js";
 import { resolveConfiguredTtsMode } from "./tts-config.js";
 import type { PreparedTtsPreferences } from "./tts-preferences.js";
 import { resolveTtsSettingsSnapshotAsync } from "./tts-settings.js";
 
 export async function shouldDeferFinalTtsText(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   preparedTtsPreferences?: PreparedTtsPreferences;
   ttsAuto?: TtsAutoMode;
   agentId?: string;

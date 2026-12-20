@@ -1,5 +1,5 @@
-import type { ReplyPayload } from "o/plugin-sdk/reply-runtime";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import type { ReplyPayload } from "aurotrone/plugin-sdk/reply-runtime";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { expect } from "vitest";
 
 export type DeliveryParams = Omit<

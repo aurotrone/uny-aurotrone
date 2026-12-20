@@ -5,6 +5,6 @@ export { BrowserPanelHost } from "./browser-panel-registration.tsx";
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-browser-panel": BrowserPanelElement;
+    "aurotrone-browser-panel": BrowserPanelElement;
   }
 }

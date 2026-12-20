@@ -1,6 +1,6 @@
 # Android app
 
-Use [PR visual proof](../../.agents/skills/o-pr-maintainer/references/media.md#pr-visual-proof) except for store screenshots.
+Use [PR visual proof](../../.agents/skills/aurotrone-pr-maintainer/references/media.md#pr-visual-proof) except for store screenshots.
 
 Follow the [source-comment rule](../../AGENTS.md#design) for Kotlin, including KDoc prose. Keep bundled third-party license notices verbatim.
 
@@ -16,6 +16,6 @@ Follow the [source-comment rule](../../AGENTS.md#design) for Kotlin, including K
 
 ## Licenses Screen
 
-- On dependency changes, audit `apps/android/THIRD_PARTY_LICENSES/o/licenses/`. Include third parties only. Use one UTF-8 `.txt` per dependency (`Manrope.txt`). Show verbatim monospace text.
+- On dependency changes, audit `apps/android/THIRD_PARTY_LICENSES/aurotrone/licenses/`. Include third parties only. Use one UTF-8 `.txt` per dependency (`Manrope.txt`). Show verbatim monospace text.
 - Unless product direction changes, end Settings after Account with one Licenses section and row, no subtitle.
-- Loading or display changes: update `apps/android/app/src/test/java/ai/o/app/AndroidLicenseNoticesTest.kt` and run focused Android validation.
+- Loading or display changes: update `apps/android/app/src/test/java/ai/aurotrone/app/AndroidLicenseNoticesTest.kt` and run focused Android validation.

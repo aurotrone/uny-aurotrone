@@ -74,14 +74,14 @@ async function downloadRegistryTarball(url: URL, version: string): Promise<Buffe
         break;
       }
       console.warn(
-        `Retrying o@${version} registry tarball download after attempt ${attempt}: ${error instanceof Error ? error.message : String(error)}`,
+        `Retrying aurotrone@${version} registry tarball download after attempt ${attempt}: ${error instanceof Error ? error.message : String(error)}`,
       );
     } finally {
       clearTimeout(idleTimer);
     }
   }
   throw new Error(
-    `Failed to download o@${version} tarball after ${REGISTRY_DOWNLOAD_ATTEMPTS} attempts: ${lastError instanceof Error ? lastError.message : String(lastError)}`,
+    `Failed to download aurotrone@${version} tarball after ${REGISTRY_DOWNLOAD_ATTEMPTS} attempts: ${lastError instanceof Error ? lastError.message : String(lastError)}`,
     { cause: lastError },
   );
 }
@@ -111,21 +111,21 @@ async function recordRegistryRelease(version: string) {
   if (parseReleaseVersion(version)?.version !== version) {
     throw new Error(`Invalid --registry-release ${version}; expected an exact release version`);
   }
-  const integrity = resolveNpmJsonString(npmView(`o@${version}`, "dist.integrity"));
+  const integrity = resolveNpmJsonString(npmView(`aurotrone@${version}`, "dist.integrity"));
   if (!INTEGRITY.test(integrity)) {
-    throw new Error(`npm returned invalid SHA-512 integrity for o@${version}`);
+    throw new Error(`npm returned invalid SHA-512 integrity for aurotrone@${version}`);
   }
-  const tarball = resolveNpmJsonString(npmView(`o@${version}`, "dist.tarball"));
+  const tarball = resolveNpmJsonString(npmView(`aurotrone@${version}`, "dist.tarball"));
   const url = new URL(tarball);
   if (url.protocol !== "https:" && url.protocol !== "http:") {
-    throw new Error(`npm returned unsupported tarball URL for o@${version}`);
+    throw new Error(`npm returned unsupported tarball URL for aurotrone@${version}`);
   }
   const archive = await downloadRegistryTarball(url, version);
   const actualIntegrity = `sha512-${createHash("sha512").update(archive).digest("base64")}`;
   if (actualIntegrity !== integrity) {
-    throw new Error(`Registry tarball integrity mismatch for o@${version}`);
+    throw new Error(`Registry tarball integrity mismatch for aurotrone@${version}`);
   }
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), `o-update-compat-${version}-`));
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), `aurotrone-update-compat-${version}-`));
   try {
     const archivePath = path.join(temp, "package.tgz");
     const packageDir = path.join(temp, "package");
@@ -135,7 +135,7 @@ async function recordRegistryRelease(version: string) {
     const release = recordUpdateCompatibilityRelease({ packageDir, integrity });
     if (release.version !== version) {
       throw new Error(
-        `Registry tarball identity mismatch for o@${version}: received ${release.version}`,
+        `Registry tarball identity mismatch for aurotrone@${version}: received ${release.version}`,
       );
     }
     return release;
@@ -171,7 +171,7 @@ function checkRegistryCoverage(inventory: UpdateCompatibilityInventory, output: 
       return false;
     }
     const [schemas] = resolveNpmJsonEntries(
-      npmView(`o@${version}`, "o.schemaVersions"),
+      npmView(`aurotrone@${version}`, "aurotrone.schemaVersions"),
     );
     const supported = supportsUpdateSchemas(schemas, target);
     if (!supported) {

@@ -17,40 +17,40 @@ import {
   assertAgentDeletionExecutionCleanupAccess,
   getAgentDeletionDatabaseCleanup,
 } from "./agent-deletion-cleanup.js";
-import type { OAgentDatabaseOptions } from "./o-agent-db-contract.js";
-import { registerOAgentDatabaseAsyncResource } from "./o-agent-db-resources.js";
+import type { AurotroneAgentDatabaseOptions } from "./aurotrone-agent-db-contract.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "./aurotrone-agent-db-resources.js";
 import {
-  isSameOAgentDatabasePath,
-  resolveOAgentSqlitePath,
-} from "./o-agent-db.paths.js";
-import type { AgentDatabaseRequestExecutionSource } from "./o-agent-execution-admission-contract.js";
+  isSameAurotroneAgentDatabasePath,
+  resolveAurotroneAgentSqlitePath,
+} from "./aurotrone-agent-db.paths.js";
+import type { AgentDatabaseRequestExecutionSource } from "./aurotrone-agent-execution-admission-contract.js";
 import type {
   AgentDatabaseExecutionFileIdentity,
   AgentDatabaseExecutionState,
-  OAgentDatabaseExecution,
-} from "./o-agent-execution-contract.js";
-import { createAgentDatabaseExecution } from "./o-agent-execution-owner.js";
+  AurotroneAgentDatabaseExecution,
+} from "./aurotrone-agent-execution-contract.js";
+import { createAgentDatabaseExecution } from "./aurotrone-agent-execution-owner.js";
 import {
   assertAgentDatabaseExecutionCreationIdentity,
   assertAgentDatabaseExecutionSharedState,
   toAgentExecutionConstraints,
   type AgentDatabaseExecutionCaptureConstraints,
-  supportsOAgentDatabaseExecution,
-} from "./o-agent-execution-scope.js";
-import { runOAgentWorkerWrite } from "./o-agent-write-admission.js";
-import { AurotroneStateDatabaseCache } from "./o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "./o-state-db.paths.js";
-import { captureOStateReadContext } from "./o-state-worker-context.js";
+  supportsAurotroneAgentDatabaseExecution,
+} from "./aurotrone-agent-execution-scope.js";
+import { runAurotroneAgentWorkerWrite } from "./aurotrone-agent-write-admission.js";
+import { openAuroStateDatabaseCache } from "./aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "./aurotrone-state-db.paths.js";
+import { captureAurotroneStateReadContext } from "./aurotrone-state-worker-context.js";
 
-export { supportsOAgentDatabaseExecution } from "./o-agent-execution-scope.js";
+export { supportsAurotroneAgentDatabaseExecution } from "./aurotrone-agent-execution-scope.js";
 
 const executionState = resolveGlobalSingleton<AgentDatabaseExecutionState>(
-  Symbol.for("o.agentDatabaseExecutionOwners"),
+  Symbol.for("aurotrone.agentDatabaseExecutionOwners"),
   () => ({ owners: new Map(), idle: new Set() }),
 );
 const executions = executionState.owners;
 
-export function getPendingOAgentDatabasePreparation(
+export function getPendingAurotroneAgentDatabasePreparation(
   physicalPath: string,
   admission: "read" | "write" = "write",
 ): Promise<void> | undefined {
@@ -60,19 +60,19 @@ export function getPendingOAgentDatabasePreparation(
     : pending;
 }
 
-export function readPendingOAgentDatabaseIdentity(pathname: string) {
+export function readPendingAurotroneAgentDatabaseIdentity(pathname: string) {
   const owner = executions.get(pathname);
   const identity = owner?.getOpeningIdentity();
   return owner && identity ? { agentId: owner.agentId, identity } : undefined;
 }
 
 export async function captureAgentDeletionDatabaseExecution(
-  options: OAgentDatabaseOptions,
-): Promise<OAgentDatabaseExecution> {
+  options: AurotroneAgentDatabaseOptions,
+): Promise<AurotroneAgentDatabaseExecution> {
   const cleanup = getAgentDeletionDatabaseCleanup(options);
   if (cleanup?.worker && cleanup.ownsDatabase) {
     cleanup.assertCurrentHost();
-    const pathname = resolveOAgentSqlitePath(options);
+    const pathname = resolveAurotroneAgentSqlitePath(options);
     const previous =
       executions.get(pathname) ??
       executions.get((await readDatabasePathIdentity(pathname)).canonicalPath);
@@ -83,11 +83,11 @@ export async function captureAgentDeletionDatabaseExecution(
       cleanup.assertCurrentHost();
     }
   }
-  return captureOAgentDatabaseExecutionAsync(options);
+  return captureAurotroneAgentDatabaseExecutionAsync(options);
 }
 
-export async function prepareOAgentDatabaseIdentity(
-  options: OAgentDatabaseOptions,
+export async function prepareAurotroneAgentDatabaseIdentity(
+  options: AurotroneAgentDatabaseOptions,
   assertCurrent: () => void,
   signal?: AbortSignal,
   onRegistryChange?: AgentDatabaseRequestExecutionSource["onRegistryChange"],
@@ -97,13 +97,13 @@ export async function prepareOAgentDatabaseIdentity(
     assertCurrent();
   };
   assertPrepared();
-  let execution: OAgentDatabaseExecution | undefined;
+  let execution: AurotroneAgentDatabaseExecution | undefined;
   try {
-    return await runOAgentWorkerWrite(
+    return await runAurotroneAgentWorkerWrite(
       options,
       async () => {
         assertPrepared();
-        execution = await captureOAgentDatabaseExecutionAsync(options, {}, "inherit");
+        execution = await captureAurotroneAgentDatabaseExecutionAsync(options, {}, "inherit");
         assertPrepared();
         const source = createSessionWorkerExecutionSource(
           assertPrepared,
@@ -124,27 +124,27 @@ export async function prepareOAgentDatabaseIdentity(
   }
 }
 
-export async function prepareOAgentDatabaseExecution(
-  options: OAgentDatabaseOptions,
+export async function prepareAurotroneAgentDatabaseExecution(
+  options: AurotroneAgentDatabaseOptions,
   assertCurrent: () => void,
   signal?: AbortSignal,
 ): Promise<void> {
-  await prepareOAgentDatabaseIdentity(options, assertCurrent, signal);
+  await prepareAurotroneAgentDatabaseIdentity(options, assertCurrent, signal);
 }
 
-export function captureOAgentDatabaseExecution(
-  options: OAgentDatabaseOptions,
+export function captureAurotroneAgentDatabaseExecution(
+  options: AurotroneAgentDatabaseOptions,
   constraints: AgentDatabaseExecutionCaptureConstraints = {},
   inheritCreationIdentity = false,
-): OAgentDatabaseExecution {
+): AurotroneAgentDatabaseExecution {
   return captureAgentDatabaseExecution(options, constraints, inheritCreationIdentity);
 }
 
-export async function captureOAgentDatabaseExecutionAsync(
-  options: OAgentDatabaseOptions,
+export async function captureAurotroneAgentDatabaseExecutionAsync(
+  options: AurotroneAgentDatabaseOptions,
   constraints: AgentDatabaseExecutionCaptureConstraints = {},
   creation?: "inherit" | "observed-absence",
-): Promise<OAgentDatabaseExecution & { readonly capturedIdentity: DatabasePathIdentity }> {
+): Promise<AurotroneAgentDatabaseExecution & { readonly capturedIdentity: DatabasePathIdentity }> {
   const capture = (identity: DatabasePathIdentity) => {
     const observed = Object.freeze({ ...identity });
     return Object.assign(
@@ -164,7 +164,7 @@ export async function captureOAgentDatabaseExecutionAsync(
       { capturedIdentity: observed },
     );
   };
-  const pathname = resolveOAgentSqlitePath(options);
+  const pathname = resolveAurotroneAgentSqlitePath(options);
   const previous = executions.get(pathname);
   const published = previous?.fileIdentity;
   if (constraints.expectedCreationIdentity?.canonicalPath === pathname) {
@@ -178,10 +178,10 @@ export async function captureOAgentDatabaseExecutionAsync(
     });
   }
   assertAgentSessionWriteAdmission(options);
-  const statePath = resolveOStateSqlitePath(options.env);
-  const state = captureOStateReadContext(
+  const statePath = resolveAurotroneStateSqlitePath(options.env);
+  const state = captureAurotroneStateReadContext(
     statePath,
-    AurotroneStateDatabaseCache.getKnownOStateDatabaseIdentity(statePath),
+    openAuroStateDatabaseCache.getKnownAurotroneStateDatabaseIdentity(statePath),
   );
   const assertAgentCurrent = captureAgentDatabaseAdmission(options.agentId, { env: options.env });
   const creationClaim = creationClaims.captureAgentCreationClaim(options);
@@ -189,7 +189,7 @@ export async function captureOAgentDatabaseExecutionAsync(
   const cleanupOwner = cleanup?.ownsDatabase ? cleanup : undefined;
   let releaseRetained: (() => Promise<void>) | undefined;
   let retired = false;
-  const unregister = registerOAgentDatabaseAsyncResource(
+  const unregister = registerAurotroneAgentDatabaseAsyncResource(
     {
       agentId: options.agentId,
       path: pathname,
@@ -225,17 +225,17 @@ export async function captureOAgentDatabaseExecutionAsync(
 }
 
 function captureAgentDatabaseExecution(
-  options: OAgentDatabaseOptions,
+  options: AurotroneAgentDatabaseOptions,
   constraints: AgentDatabaseExecutionCaptureConstraints,
   inheritCreationIdentity: boolean,
   observed?: DatabasePathIdentity,
-): OAgentDatabaseExecution {
+): AurotroneAgentDatabaseExecution {
   assertAgentSessionWriteAdmission(options);
-  assertAgentDeletionCleanupAliases(options, isSameOAgentDatabasePath);
+  assertAgentDeletionCleanupAliases(options, isSameAurotroneAgentDatabasePath);
   const agentId = normalizeAgentId(options.agentId);
-  const pathname = resolveOAgentSqlitePath(options);
+  const pathname = resolveAurotroneAgentSqlitePath(options);
   creationClaims.assertAgentCreationClaimAliases(options);
-  if (!supportsOAgentDatabaseExecution(options)) {
+  if (!supportsAurotroneAgentDatabaseExecution(options)) {
     throw new Error("This agent database scope still requires its existing native owner");
   }
   let existing = executions.get(pathname);

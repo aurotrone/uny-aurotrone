@@ -27,7 +27,7 @@ export function buildPluginSdkDeprecationNotices(pluginId: string): DeprecatedSd
         ? `Uses older Aurotrone APIs. Migration date: ${formattedDate}. Check for a plugin update.`
         : "Uses older Aurotrone APIs. Check for a plugin update.",
       ...(removalDate ? { removalDate } : {}),
-      migrationGuideUrl: "https://docs.o.ai/plugins/sdk-migration/how-to-migrate",
+      migrationGuideUrl: "https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate",
       apis: apis.toSorted((left, right) => left.displayName.localeCompare(right.displayName)),
     },
   ];

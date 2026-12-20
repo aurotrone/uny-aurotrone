@@ -1,5 +1,5 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { ConfigValidationIssue } from "../../../config/types.o.js";
+import type { ConfigValidationIssue } from "../../../config/types.aurotrone.js";
 
 type JsonRecord = Record<string, unknown>;
 

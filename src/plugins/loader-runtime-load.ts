@@ -28,8 +28,8 @@ import { withPluginMetadataSnapshotScope } from "./current-plugin-metadata-snaps
 import { isCachedPluginRegistryLoad, isPluginRegistryLoadInFlight } from "./loader-cache.js";
 import { resolvePluginLoadCacheContext } from "./loader-load-context.js";
 import {
-  loadOPluginsCore,
-  loadOPluginsSteps,
+  loadAurotronePluginsCore,
+  loadAurotronePluginsSteps,
   type InternalPluginLoadOverrides,
   type NativePluginLoadBindings,
 } from "./loader-runtime-core.js";
@@ -66,11 +66,11 @@ export function resolveRuntimePluginRegistry(
   }
   return isPluginRegistryLoadInFlight(options)
     ? undefined
-    : loadOPlugins({ ...options, activate: false });
+    : loadAurotronePlugins({ ...options, activate: false });
 }
 const providerRegistry = Object.freeze(
   createProviderRegistryResolver({
-    loadOPlugins,
+    loadAurotronePlugins,
     acquirePluginRegistryForInspection,
     resolveRuntimePluginRegistry,
     isPluginRegistryLoadInFlight,
@@ -186,8 +186,8 @@ export const nativePluginBindings = Object.freeze({
 export function resolvePluginCapabilityCatalogContext() {
   return loaderBindings.capabilityCatalogContext;
 }
-export function loadOPlugins(options: PluginLoadOptions = {}): PluginRegistry {
-  return loadOPluginsCore(options, loaderBindings);
+export function loadAurotronePlugins(options: PluginLoadOptions = {}): PluginRegistry {
+  return loadAurotronePluginsCore(options, loaderBindings);
 }
 
 type PendingCachedLoad = { promise: Promise<PluginRegistry>; strict: boolean };
@@ -205,11 +205,11 @@ export function isAsyncPluginRegistryLoadBlocked(options: PluginLoadOptions): bo
   );
 }
 
-export async function loadOPluginsAsync(
+export async function loadAurotronePluginsAsync(
   options: PluginLoadOptions = {},
   retainCachedRegistry?: (registry: PluginRegistry) => void,
 ): Promise<PluginRegistry> {
-  const steps = loadOPluginsSteps(options, loaderBindings);
+  const steps = loadAurotronePluginsSteps(options, loaderBindings);
   if (!canShareAsyncPluginLoad(options)) {
     return runPluginLoadStepsAsync(steps);
   }
@@ -254,7 +254,7 @@ export async function loadOPluginsAsync(
 }
 
 async function runPluginLoadStepsAsync(
-  steps: ReturnType<typeof loadOPluginsSteps>,
+  steps: ReturnType<typeof loadAurotronePluginsSteps>,
   first = steps.next(),
 ): Promise<PluginRegistry> {
   let step = first;
@@ -276,7 +276,7 @@ export async function loadAndActivateRootPluginRegistry(
   const cleanup: Promise<void>[] = [];
   try {
     return await runPluginLoadStepsAsync(
-      loadOPluginsSteps(
+      loadAurotronePluginsSteps(
         { ...options, activate: true },
         loaderBindings,
         undefined,
@@ -295,7 +295,7 @@ export async function acquirePluginRegistryForInspection(
   return acquireRegistryResources(
     (resources) =>
       runPluginLoadStepsAsync(
-        loadOPluginsSteps(
+        loadAurotronePluginsSteps(
           { ...options, activate: false, cache: false },
           loaderBindings,
           undefined,
@@ -377,7 +377,7 @@ type ScopedRuntimeOverrides = Omit<InternalPluginLoadOverrides, "runtime"> & {
     Partial<Pick<PluginRuntime, "modelAuth" | "modelConfig">>;
 };
 
-export function loadOPluginsWithInternalOverrides(
+export function loadAurotronePluginsWithInternalOverrides(
   options: PluginLoadOptions & { cache: false },
   overrides: ScopedRuntimeOverrides,
 ): PluginRegistry {
@@ -406,7 +406,7 @@ function loadRegistryWithInternalOverridesSteps(
   options: PluginLoadOptions & { cache: false },
   overrides: ScopedRuntimeOverrides,
   resources?: PluginRegistryInspectionResources,
-): ReturnType<typeof loadOPluginsSteps> {
+): ReturnType<typeof loadAurotronePluginsSteps> {
   const runtimeModelAuth = overrides.runtime.modelAuth ??
     options.runtimeOptions?.modelAuth ?? { ...loaderBindings.modelAuth };
   const runtimeModelConfig = overrides.runtime.modelConfig ??
@@ -424,7 +424,7 @@ function loadRegistryWithInternalOverridesSteps(
   delete runtimeDescriptors.modelAuth;
   delete runtimeDescriptors.modelConfig;
   Object.defineProperties(runtime, runtimeDescriptors);
-  return loadOPluginsSteps(options, loaderBindings, { ...overrides, runtime }, resources);
+  return loadAurotronePluginsSteps(options, loaderBindings, { ...overrides, runtime }, resources);
 }
 
 export function resolveNativePluginModelAuth(): PluginRuntime["modelAuth"] {

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { runExec } from "o/plugin-sdk/process-runtime";
+import { runExec } from "aurotrone/plugin-sdk/process-runtime";
 import { toRepoRelativePath } from "./cli-paths.js";
 import { seedQaAgentWorkspace } from "./qa-agent-workspace.js";
 import {
@@ -11,7 +11,7 @@ import {
 import { buildQaGatewayConfig } from "./qa-gateway-config.js";
 
 const QA_LAB_INTERNAL_PORT = 43123;
-const QA_LAB_UI_OVERLAY_DIR = "/opt/o-qa-lab-ui";
+const QA_LAB_UI_OVERLAY_DIR = "/opt/aurotrone-qa-lab-ui";
 const QA_DOCKER_PLUGIN_SELECTION = "acpx qa-channel qa-lab";
 
 function renderHealthcheck(port: number, retries: number, startPeriod: number) {
@@ -60,7 +60,7 @@ export async function writeQaDockerHarnessFiles(params: {
     gatewayPort: 18789,
     gatewayToken,
     providerBaseUrl,
-    workspaceDir: "/tmp/o/workspace",
+    workspaceDir: "/tmp/aurotrone/workspace",
     controlUiRoot: "/app/dist/control-ui",
     enabledPluginIds: ["acpx"],
     transportPluginIds: QA_CHANNEL_REQUIRED_PLUGIN_IDS,
@@ -100,12 +100,12 @@ ${imageBlock}    pull_policy: never
     ports:
       - "127.0.0.1:${qaLabPort}:${QA_LAB_INTERNAL_PORT}"
     volumes:
-      - ./state:/opt/o-scaffold:ro
+      - ./state:/opt/aurotrone-scaffold:ro
       - ${JSON.stringify(`${taxonomyMount}:/app/taxonomy.yaml:ro`)}
 ${bindUiDist ? `      - ${JSON.stringify(`${qaLabUiMount}:${QA_LAB_UI_OVERLAY_DIR}:ro`)}\n` : ""}${renderHealthcheck(QA_LAB_INTERNAL_PORT, 6, 5)}    environment:
       AUROTRONE_ENABLE_PRIVATE_QA_CLI: "1"
-      AUROTRONE_CONFIG_PATH: /opt/o-scaffold/aurotrone.json
-      AUROTRONE_STATE_DIR: /tmp/o/state
+      AUROTRONE_CONFIG_PATH: /opt/aurotrone-scaffold/aurotrone.json
+      AUROTRONE_STATE_DIR: /tmp/aurotrone/state
       AUROTRONE_SKIP_GMAIL_WATCHER: "1"
       AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1"
       AUROTRONE_SKIP_CANVAS_HOST: "1"
@@ -113,27 +113,27 @@ ${bindUiDist ? `      - ${JSON.stringify(`${qaLabUiMount}:${QA_LAB_UI_OVERLAY_DI
     command:
       - sh
       - -lc
-      - AUROTRONE_QA_CONTROL_UI_PROXY_TOKEN="$(node -e 'const fs=require("node:fs");const cfg=JSON.parse(fs.readFileSync("/opt/o-scaffold/aurotrone.json","utf8"));process.stdout.write(cfg.gateway?.auth?.token ?? "")')" exec node dist/index.js qa ui --host 0.0.0.0 --port ${QA_LAB_INTERNAL_PORT} --advertise-host 127.0.0.1 --advertise-port ${qaLabPort} --control-ui-url http://127.0.0.1:${gatewayPort}/ --control-ui-proxy-target http://o-qa-gateway:18789/${bindUiDist ? ` --ui-dist-dir ${QA_LAB_UI_OVERLAY_DIR}` : ""} --auto-kickoff-target direct --send-kickoff-on-start --embedded-gateway disabled
+      - AUROTRONE_QA_CONTROL_UI_PROXY_TOKEN="$(node -e 'const fs=require("node:fs");const cfg=JSON.parse(fs.readFileSync("/opt/aurotrone-scaffold/aurotrone.json","utf8"));process.stdout.write(cfg.gateway?.auth?.token ?? "")')" exec node dist/index.js qa ui --host 0.0.0.0 --port ${QA_LAB_INTERNAL_PORT} --advertise-host 127.0.0.1 --advertise-port ${qaLabPort} --control-ui-url http://127.0.0.1:${gatewayPort}/ --control-ui-proxy-target http://aurotrone-qa-gateway:18789/${bindUiDist ? ` --ui-dist-dir ${QA_LAB_UI_OVERLAY_DIR}` : ""} --auto-kickoff-target direct --send-kickoff-on-start --embedded-gateway disabled
     depends_on:
       qa-mock-openai:
         condition: service_healthy
-  o-qa-gateway:
+  aurotrone-qa-gateway:
 ${imageBlock}    pull_policy: never
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
       - "127.0.0.1:${gatewayPort}:18789"
     environment:
-      AUROTRONE_CONFIG_PATH: /tmp/o/aurotrone.json
-      AUROTRONE_STATE_DIR: /tmp/o/state
+      AUROTRONE_CONFIG_PATH: /tmp/aurotrone/aurotrone.json
+      AUROTRONE_STATE_DIR: /tmp/aurotrone/state
       AUROTRONE_NO_RESPAWN: "1"
       AUROTRONE_SKIP_GMAIL_WATCHER: "1"
       AUROTRONE_SKIP_BROWSER_CONTROL_SERVER: "1"
       AUROTRONE_SKIP_CANVAS_HOST: "1"
       AUROTRONE_PROFILE: ""
     volumes:
-      - ./state:/opt/o-scaffold:ro
-      - ${JSON.stringify(`${repoMount}:/opt/o-repo:ro`)}
+      - ./state:/opt/aurotrone-scaffold:ro
+      - ${JSON.stringify(`${repoMount}:/opt/aurotrone-repo:ro`)}
 ${renderHealthcheck(18789, 12, 15)}    depends_on:
       qa-lab:
         condition: service_healthy
@@ -142,7 +142,7 @@ ${renderHealthcheck(18789, 12, 15)}    depends_on:
     command:
       - sh
       - -lc
-      - mkdir -p /tmp/o/workspace /tmp/o/state && cp /opt/o-scaffold/aurotrone.json /tmp/o/aurotrone.json && cp -R /opt/o-scaffold/seed-workspace/. /tmp/o/workspace/ && rm -rf /tmp/o/workspace/repo && ln -s /opt/o-repo /tmp/o/workspace/repo && exec node dist/index.js gateway run --port 18789 --bind lan --allow-unconfigured
+      - mkdir -p /tmp/aurotrone/workspace /tmp/aurotrone/state && cp /opt/aurotrone-scaffold/aurotrone.json /tmp/aurotrone/aurotrone.json && cp -R /opt/aurotrone-scaffold/seed-workspace/. /tmp/aurotrone/workspace/ && rm -rf /tmp/aurotrone/workspace/repo && ln -s /opt/aurotrone-repo /tmp/aurotrone/workspace/repo && exec node dist/index.js gateway run --port 18789 --bind lan --allow-unconfigured
 `;
 
   const files = [

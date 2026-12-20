@@ -3,8 +3,8 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { racePromiseWithAbortSignal } from "o/plugin-sdk/time-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { racePromiseWithAbortSignal } from "aurotrone/plugin-sdk/time-runtime";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 
 const installMocks = vi.hoisted(() => ({
@@ -21,7 +21,7 @@ vi.mock("./llama-server-assets.js", async (importOriginal) => ({
   resolveManagedLlamaServerPaths: installMocks.resolveManagedLlamaServerPaths,
 }));
 
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import {
   DEFAULT_LLAMA_CPP_MODEL_CACHE_FILE,
   DEFAULT_LLAMA_CPP_MODEL_SIZE_BYTES,
@@ -521,7 +521,7 @@ it("reconciles a mutation after the child reads the preset but before it listens
 
 it("reports a missing local GGUF with the setup repair path", async () => {
   await expect(
-    loadCachedModel(path.join(os.tmpdir(), "missing-o-model.gguf"), os.tmpdir()),
+    loadCachedModel(path.join(os.tmpdir(), "missing-aurotrone-model.gguf"), os.tmpdir()),
   ).rejects.toThrow("Run interactive llama.cpp setup or correct params.modelPath");
 });
 

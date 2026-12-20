@@ -396,8 +396,8 @@ the same connection during setup, review the newer settings before retrying.
 
 Credential and profile paths:
 
-- Agent-local auth profiles (API keys, tokens, and OAuth): `~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite` (`auth_profile_store`).
-- Shared auth profiles: `~/.aurotrone/state/o.sqlite`; agent-local profiles override this read-through base. Older installs keep the shared store in the main agent's database until `aurotrone doctor --fix` relocates it.
+- Agent-local auth profiles (API keys, tokens, and OAuth): `~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite` (`auth_profile_store`).
+- Shared auth profiles: `~/.aurotrone/state/aurotrone.sqlite`; agent-local profiles override this read-through base. Older installs keep the shared store in the main agent's database until `aurotrone doctor --fix` relocates it.
 - Legacy import only: `auth-profiles.json`, per-agent `auth.json`, and `~/.aurotrone/credentials/oauth.json`. Run `aurotrone doctor --fix` to import them into SQLite; new logins do not write these files.
 
 Paths respect `$AUROTRONE_STATE_DIR`. See [Auth credential semantics](/auth-credential-semantics#agent-copy-portability) for shared-store and agent-local behavior.
@@ -488,7 +488,7 @@ Typical fields in `~/.aurotrone/aurotrone.json`:
 
 WhatsApp credentials go under `~/.aurotrone/credentials/whatsapp/<accountId>/`.
 Active sessions and transcripts are stored in
-`~/.aurotrone/agents/<agentId>/agent/o-agent.sqlite`. The
+`~/.aurotrone/agents/<agentId>/agent/aurotrone-agent.sqlite`. The
 `~/.aurotrone/agents/<agentId>/sessions/` directory is used for legacy migration
 inputs and archive/support artifacts.
 

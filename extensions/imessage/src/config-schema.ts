@@ -9,9 +9,9 @@ import {
   isSafeScpRemoteHost,
   isValidInboundPathRootPattern,
   refineChannelDmPolicy,
-} from "o/plugin-sdk/channel-config-schema";
-import { createChannelConfigUiHints } from "o/plugin-sdk/channel-config-ui-hints";
-import type { ChannelConfigUiHint } from "o/plugin-sdk/core";
+} from "aurotrone/plugin-sdk/channel-config-schema";
+import { createChannelConfigUiHints } from "aurotrone/plugin-sdk/channel-config-ui-hints";
+import type { ChannelConfigUiHint } from "aurotrone/plugin-sdk/core";
 import { z } from "zod";
 
 const iMessageChannelConfigUiHints = {

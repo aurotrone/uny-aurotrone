@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import * as plugins from "../plugins/runtime.js";
 import { createPluginRecord } from "../plugins/status.test-helpers.js";
-import type { OPluginNodeHostCommand } from "../plugins/types.node-host.js";
+import type { AurotronePluginNodeHostCommand } from "../plugins/types.node-host.js";
 import { mockProcessPlatform } from "../test-utils/vitest-spies.js";
 import type { NodeHostClient } from "./client.js";
 import { startNodeHostConnection } from "./connection.js";
@@ -11,7 +11,7 @@ import { resetNodeHostPluginRegistry } from "./plugin-node-host.test-support.js"
 import { prepareNodeHostRuntime } from "./runtime.js";
 import { scanNodeHostedSkills } from "./skills.js";
 
-vi.mock("../infra/path-env.js", () => ({ ensureOCliOnPath: vi.fn() }));
+vi.mock("../infra/path-env.js", () => ({ ensureAurotroneCliOnPath: vi.fn() }));
 vi.mock("./mcp.js", () => ({ startNodeHostMcpManager: vi.fn() }));
 vi.mock("./skills.js", () => ({ scanNodeHostedSkills: vi.fn() }));
 // mock-isolation: command admission uses only this test's in-memory plugin registry.
@@ -27,7 +27,7 @@ const hidden = {
   }),
 };
 const read = vi.fn(async () => JSON.stringify({ items: [] }));
-const makeCommand = (name: string, cap: string, extra: Partial<OPluginNodeHostCommand>) => ({
+const makeCommand = (name: string, cap: string, extra: Partial<AurotronePluginNodeHostCommand>) => ({
   pluginId: "fixture",
   source: "test",
   command: { command: name, cap, handle: read, ...extra },

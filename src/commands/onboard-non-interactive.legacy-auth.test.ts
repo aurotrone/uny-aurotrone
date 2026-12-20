@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { loadPersistedSharedAuthProfileStore } from "../agents/auth-profiles/persisted.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { runNonInteractiveSetup } from "./onboard-non-interactive.js";
 
 it("migrates wrapper credentials before onboarding and archives a recreated legacy file", async () => {
-  await withOTestState({ prefix: "onboard-legacy-auth-" }, async (state) => {
+  await withAurotroneTestState({ prefix: "onboard-legacy-auth-" }, async (state) => {
     const authPath = path.join(state.agentDir(), "auth-profiles.json");
     const legacy = JSON.stringify({
       version: 1,

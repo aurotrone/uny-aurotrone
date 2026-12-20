@@ -1,11 +1,11 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { expect, it } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { captureAgentTurnPrincipal } from "../agent-turn/principal.js";
 import {
   invalidateOperatorRolePolicy,
@@ -14,35 +14,35 @@ import {
 import { prepareGatewayOperatorRunAuthority } from "../operator-run-authority.js";
 import { recoveryFixture } from "../operator-run-recovery.test-support.js";
 import {
-  setOIdTunnelPrincipalLookup,
-  type OIdTunnelPrincipal,
+  setAurotroneIdTunnelPrincipalLookup,
+  type AurotroneIdTunnelPrincipal,
 } from "./tunnel-principal.js";
 
 type Change =
   | "demote-live"
   | "demote-while-down"
-  | "o-id-remove"
+  | "aurotrone-id-remove"
   | "definition-edited"
   | "definition-deleted";
 
 it.for<Change>([
   "demote-live",
   "demote-while-down",
-  "o-id-remove",
+  "aurotrone-id-remove",
   "definition-edited",
   "definition-deleted",
 ])("recovered member work after %s", async (change) => {
-  await withOTestState({ scenario: "minimal" }, async ({ stateDir }) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async ({ stateDir }) => {
     const profile = ensureProfileForEmail(`member-${change}@example.test`);
     await prepareUserProfileCatalog();
-    const principal: OIdTunnelPrincipal = {
+    const principal: AurotroneIdTunnelPrincipal = {
       kind: "member",
       peerKey: `iroh:${"ab".repeat(32)}`,
       accountId: "member",
       role: "member-label",
       authority: { auroId: "auro", rootPub: "root", listedSeq: 1 },
     };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       gateway: {
         roles: {
           default: "reader",
@@ -60,14 +60,14 @@ it.for<Change>([
     };
     setRuntimeConfigSnapshot(config);
     let listed = true;
-    setOIdTunnelPrincipalLookup(() => (listed ? principal : undefined));
+    setAurotroneIdTunnelPrincipalLookup(() => (listed ? principal : undefined));
     setUserProfileRole(profile.id, "worker");
     invalidateOperatorRolePolicy(profile.id, { roleOnly: true });
     try {
       const fixture = await recoveryFixture(stateDir, profile.id, {
         config,
         scopes: ["operator.write"],
-        oIdPrincipal: principal,
+        aurotroneIdPrincipal: principal,
       });
       const retained = expectDefined(
         await prepareGatewayOperatorRunAuthority({
@@ -84,9 +84,9 @@ it.for<Change>([
           invalidateOperatorRolePolicy(profile.id, { roleOnly: true });
         } else if (change === "demote-while-down") {
           setUserProfileRole(profile.id, null);
-        } else if (change === "o-id-remove") {
+        } else if (change === "aurotrone-id-remove") {
           listed = false;
-          setOIdTunnelPrincipalLookup(() => undefined);
+          setAurotroneIdTunnelPrincipalLookup(() => undefined);
           expect(previouslyRestored.authority.signal?.aborted).not.toBe(true);
         } else {
           const next = structuredClone(config);
@@ -118,7 +118,7 @@ it.for<Change>([
         previouslyRestored.release();
       }
     } finally {
-      setOIdTunnelPrincipalLookup(undefined);
+      setAurotroneIdTunnelPrincipalLookup(undefined);
     }
   });
 });

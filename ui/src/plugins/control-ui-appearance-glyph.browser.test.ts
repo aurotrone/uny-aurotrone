@@ -29,7 +29,7 @@ describe.runIf("__vitest_browser__" in globalThis)("mounted appearance glyph", (
     await vi.dynamicImportSettled();
     expect(onError).not.toHaveBeenCalled();
     const renderedColor = (index = 0) => {
-      const glyph = container.querySelectorAll("o-appearance-glyph")[index];
+      const glyph = container.querySelectorAll("aurotrone-appearance-glyph")[index];
       const svg = glyph?.querySelector("svg");
       return svg ? getComputedStyle(svg).color : null;
     };
@@ -48,7 +48,7 @@ describe.runIf("__vitest_browser__" in globalThis)("mounted appearance glyph", (
 
     const svgIcon = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="12"><rect width="24" height="12" fill="#206040"/></svg>')}`;
     handle.update({ ...props, icon: svgIcon });
-    const glyph = () => container.querySelector("o-appearance-glyph");
+    const glyph = () => container.querySelector("aurotrone-appearance-glyph");
     const image = () => glyph()?.querySelector("img");
     await expect.poll(() => image()?.naturalWidth).toBe(24);
     expect(image()?.naturalHeight).toBe(12);

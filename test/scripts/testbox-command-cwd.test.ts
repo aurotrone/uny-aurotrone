@@ -21,7 +21,7 @@ const unrelated = "# unrelated image setup\nexport TESTBOX_FIXTURE_IMAGE=untouch
 const quote = (value: string) => "'" + value.replaceAll("'", "'\\''") + "'";
 
 function fixture(profileText = unrelated + legacy + "\n", repair = true) {
-  const root = tempDirs.make("o-testbox-cwd-");
+  const root = tempDirs.make("aurotrone-testbox-cwd-");
   const write = (name: string, text: string, executable = false) => {
     const file = join(root, name);
     writeFileSync(file, text, executable ? { mode: 0o755 } : undefined);

@@ -27,25 +27,25 @@ import {
 } from "../infra/device-pairing.js";
 import { CONTROL_UI_OWNER_BOOTSTRAP_PROFILE } from "../shared/device-bootstrap-profile.js";
 import {
-  ensureCanonicalUserProfileForOIdIdentity,
-  linkCanonicalOIdUserProfile,
-  unlinkCanonicalOIdUserProfile,
-} from "../state/user-profile-o-id.js";
+  ensureCanonicalUserProfileForAurotroneIdIdentity,
+  linkCanonicalAurotroneIdUserProfile,
+  unlinkCanonicalAurotroneIdUserProfile,
+} from "../state/user-profile-aurotrone-id.js";
 import * as profileWrites from "../state/user-profile-writes.js";
 import { GATEWAY_CLIENT_MODES, GATEWAY_CLIENT_NAMES } from "../utils/message-channel.js";
 import { markGatewayIngressTransport } from "./ingress-attribution.js";
 import {
   checkDeviceTokenPeer,
   setDeviceTokenBindingOwner,
-} from "./o-id/device-token-binding.js";
-import { MEMBER_ROLE_PRESETS as PRESETS } from "./o-id/member-role-presets.test-support.js";
-import { setOIdOwnerAccountResolver } from "./o-id/owner-account.js";
+} from "./aurotrone-id/device-token-binding.js";
+import { MEMBER_ROLE_PRESETS as PRESETS } from "./aurotrone-id/member-role-presets.test-support.js";
+import { setAurotroneIdOwnerAccountResolver } from "./aurotrone-id/owner-account.js";
 import {
-  setOIdTunnelPrincipalResolver,
-  setOIdMemberAccountLookup,
-  setOIdTunnelPrincipalLookup,
-  type OIdTunnelPrincipal,
-} from "./o-id/tunnel-principal.js";
+  setAurotroneIdTunnelPrincipalResolver,
+  setAurotroneIdMemberAccountLookup,
+  setAurotroneIdTunnelPrincipalLookup,
+  type AurotroneIdTunnelPrincipal,
+} from "./aurotrone-id/tunnel-principal.js";
 import { invalidateOperatorRolePolicy } from "./operator-role-policy.js";
 import { useAuthIdentityFixture } from "./server.auth.identity-fixture.test-support.js";
 import {
@@ -73,7 +73,7 @@ vi.mock("./node-pairing-ssh-verify.runtime.js", async (importOriginal) => ({
 
 const makeIdentityPath = useAuthIdentityFixture();
 const TOKEN = "tunnel-suite-secret";
-const TEST_PEER_HEADER = "x-test-o-id-peer";
+const TEST_PEER_HEADER = "x-test-aurotrone-id-peer";
 const OWNER_KEY = `iroh:${"0a".repeat(32)}`;
 const OPERATOR_KEY = `iroh:${"0b".repeat(32)}`;
 const VIEWER_KEY = `iroh:${"0c".repeat(32)}`;
@@ -88,7 +88,7 @@ const CONTROL_UI_SCOPES = [
   "operator.questions",
 ];
 
-const PRINCIPALS: Record<string, OIdTunnelPrincipal> = {
+const PRINCIPALS: Record<string, AurotroneIdTunnelPrincipal> = {
   [OWNER_KEY]: { kind: "owner", peerKey: OWNER_KEY },
   [OPERATOR_KEY]: { kind: "member", peerKey: OPERATOR_KEY, accountId: "acct_op", role: "operator" },
   [VIEWER_KEY]: { kind: "member", peerKey: VIEWER_KEY, accountId: "acct_view", role: "viewer" },
@@ -110,7 +110,7 @@ function markTunnelRequests(this: http.Server, event: string | symbol, ...args: 
     if (typeof peerKey === "string") {
       delete req.headers[TEST_PEER_HEADER];
       markGatewayIngressTransport(req, {
-        kind: "o-id-tunnel",
+        kind: "aurotrone-id-tunnel",
         peerKey,
         clientIp: "fd7a:115c:a1e0::1",
       });
@@ -127,13 +127,13 @@ beforeAll(async () => {
       auth: { mode: "token", token: TOKEN },
       controlUi: { allowedOrigins: [BROWSER_ORIGIN] },
       roles: { definitions: PRESETS },
-      oId: { enabled: true },
+      aurotroneId: { enabled: true },
     },
   });
   started = await createGatewaySuiteHarness();
-  setOIdTunnelPrincipalResolver(async (peerKey) => PRINCIPALS[peerKey]);
-  setOIdTunnelPrincipalLookup((peerKey) => PRINCIPALS[peerKey]);
-  setOIdMemberAccountLookup((id) =>
+  setAurotroneIdTunnelPrincipalResolver(async (peerKey) => PRINCIPALS[peerKey]);
+  setAurotroneIdTunnelPrincipalLookup((peerKey) => PRINCIPALS[peerKey]);
+  setAurotroneIdMemberAccountLookup((id) =>
     Object.values(PRINCIPALS).some(
       (principal) => principal.kind === "member" && principal.accountId === id,
     ),
@@ -159,9 +159,9 @@ beforeAll(async () => {
 
 afterAll(async () => {
   setDeviceTokenBindingOwner(undefined);
-  setOIdTunnelPrincipalResolver(undefined);
-  setOIdTunnelPrincipalLookup(undefined);
-  setOIdMemberAccountLookup(undefined);
+  setAurotroneIdTunnelPrincipalResolver(undefined);
+  setAurotroneIdTunnelPrincipalLookup(undefined);
+  setAurotroneIdMemberAccountLookup(undefined);
   await started?.close();
   vi.restoreAllMocks();
 });
@@ -170,7 +170,7 @@ beforeEach(async () => {
   failNextBindingWrite = false;
   for (const principal of Object.values(PRINCIPALS)) {
     if (principal.kind === "member") {
-      const profile = await ensureCanonicalUserProfileForOIdIdentity({
+      const profile = await ensureCanonicalUserProfileForAurotroneIdIdentity({
         accountId: principal.accountId,
       });
       await profileWrites.setCanonicalUserProfileRole(profile.id, principal.role);
@@ -204,7 +204,7 @@ async function connectTunnel(
     client: options.client ?? CONTROL_UI_CLIENT,
     scopes: options.scopes ?? CONTROL_UI_SCOPES,
     deviceIdentityPath:
-      options.identityPath ?? makeIdentityPath(`o-tunnel-${randomUUID()}.sqlite`),
+      options.identityPath ?? makeIdentityPath(`aurotrone-tunnel-${randomUUID()}.sqlite`),
     ...(options.token ? { token: options.token } : { skipDefaultAuth: true }),
     ...(options.deviceToken ? { deviceToken: options.deviceToken } : {}),
     ...(options.bootstrapToken ? { bootstrapToken: options.bootstrapToken } : {}),
@@ -230,7 +230,7 @@ function grantedScopes(res: Awaited<ReturnType<typeof connectReq>>): string[] {
 
 describe("Aurotrone ID tunnel devices on a token-mode Gateway", () => {
   test("retires only the legacy token socket when a member cutover becomes tokenless", async () => {
-    const identityPath = makeIdentityPath(`o-tokenless-cutover-${randomUUID()}.sqlite`);
+    const identityPath = makeIdentityPath(`aurotrone-tokenless-cutover-${randomUUID()}.sqlite`);
     const identity = loadOrCreateDeviceIdentity({ path: identityPath });
     const shared = await connectTunnel(undefined, {
       token: TOKEN,
@@ -296,7 +296,7 @@ describe("Aurotrone ID tunnel devices on a token-mode Gateway", () => {
       login: "owner-person@example.test",
       name: "Owner Person",
     });
-    setOIdOwnerAccountResolver(() => "acct_owner");
+    setAurotroneIdOwnerAccountResolver(() => "acct_owner");
     const self = async () => {
       const { ws, res } = await connectTunnel(OWNER_KEY);
       try {
@@ -313,21 +313,21 @@ describe("Aurotrone ID tunnel devices on a token-mode Gateway", () => {
     try {
       const shared = await self();
       expect(shared).not.toBe(person.id);
-      await linkCanonicalOIdUserProfile({
+      await linkCanonicalAurotroneIdUserProfile({
         profileId: person.id,
         accountId: "acct_owner",
         email: "owner-person@id.test",
       });
       expect(await self()).toBe(person.id);
-      await unlinkCanonicalOIdUserProfile({ profileId: person.id });
+      await unlinkCanonicalAurotroneIdUserProfile({ profileId: person.id });
       expect(await self()).toBe(shared);
     } finally {
-      setOIdOwnerAccountResolver(undefined);
+      setAurotroneIdOwnerAccountResolver(undefined);
     }
   });
 
   test("an operator member chats but is refused admin, config and pairing", async () => {
-    const profile = await ensureCanonicalUserProfileForOIdIdentity({
+    const profile = await ensureCanonicalUserProfileForAurotroneIdIdentity({
       accountId: "acct_op",
       name: "Operator Member",
       email: "member@example.test",
@@ -356,9 +356,9 @@ describe("Aurotrone ID tunnel devices on a token-mode Gateway", () => {
 
   test("a profile downgrade during preparation applies the current role ceiling", async () => {
     const gate = createEnteredGate();
-    const ensure = profileWrites.ensureCanonicalUserProfileForOIdIdentity;
+    const ensure = profileWrites.ensureCanonicalUserProfileForAurotroneIdIdentity;
     const spy = vi
-      .spyOn(profileWrites, "ensureCanonicalUserProfileForOIdIdentity")
+      .spyOn(profileWrites, "ensureCanonicalUserProfileForAurotroneIdIdentity")
       .mockImplementationOnce(async (...args) => {
         const profile = await ensure(...args);
         await gate.hold();
@@ -368,7 +368,7 @@ describe("Aurotrone ID tunnel devices on a token-mode Gateway", () => {
     const pending = connectTunnel(OPERATOR_KEY);
     try {
       await gate.entered;
-      const profile = await ensureCanonicalUserProfileForOIdIdentity({
+      const profile = await ensureCanonicalUserProfileForAurotroneIdIdentity({
         accountId: "acct_op",
       });
       await profileWrites.setCanonicalUserProfileRole(profile.id, "viewer", {
@@ -481,7 +481,7 @@ describe("Aurotrone ID tunnel devices on a token-mode Gateway", () => {
     { client: CONTROL_UI_CLIENT, change: "removed", bindingFailure: false },
     { client: CONTROL_UI_CLIENT, change: "reassigned", bindingFailure: false },
     {
-      client: { id: "o-ios", version: "1.0", platform: "ios", mode: "ui" },
+      client: { id: "aurotrone-ios", version: "1.0", platform: "ios", mode: "ui" },
       change: "removed",
       bindingFailure: true,
     },
@@ -493,12 +493,12 @@ describe("Aurotrone ID tunnel devices on a token-mode Gateway", () => {
         auth: { mode: "token" as const, token: TOKEN },
         controlUi: { allowedOrigins: [BROWSER_ORIGIN] },
         roles: { definitions: PRESETS },
-        oId: { enabled: true },
+        aurotroneId: { enabled: true },
       };
       await writeConfigFile({
         gateway: {
           ...gateway,
-          oId: { enabled: true },
+          aurotroneId: { enabled: true },
           roles: {
             default: "member",
             definitions: {
@@ -557,7 +557,7 @@ describe("Aurotrone ID tunnel devices on a token-mode Gateway", () => {
         );
         if (client.id === CONTROL_UI_CLIENT.id) {
           expect(list.payload?.paired.find((entry) => entry.deviceId === deviceId)?.managedBy).toBe(
-            "o-id",
+            "aurotrone-id",
           );
         } else {
           expect(
@@ -604,11 +604,11 @@ describe("Aurotrone ID tunnel devices on a token-mode Gateway", () => {
   ] as const)(
     "a $from browser changed to $to reconnects at the new role (token revoked: $revoked, extra: $extra)",
     async ({ from, to, revoked, ...seed }) => {
-      const profile = await ensureCanonicalUserProfileForOIdIdentity({
+      const profile = await ensureCanonicalUserProfileForAurotroneIdIdentity({
         accountId: "acct_view",
       });
       await profileWrites.setCanonicalUserProfileRole(profile.id, from);
-      const identityPath = makeIdentityPath(`o-tunnel-role-${randomUUID()}.sqlite`);
+      const identityPath = makeIdentityPath(`aurotrone-tunnel-role-${randomUUID()}.sqlite`);
       const identity = loadOrCreateDeviceIdentity({ path: identityPath });
       const deviceId = identity.deviceId;
       const savedScopes = from === "viewer" ? ["operator.sessions.read"] : PRESETS.operator.scopes;
@@ -705,7 +705,7 @@ describe("Aurotrone ID tunnel devices on a token-mode Gateway", () => {
   });
 
   async function pairThenSignOut(peerKey: string, scopes = CONTROL_UI_SCOPES) {
-    const identityPath = makeIdentityPath(`o-tunnel-signout-${randomUUID()}.sqlite`);
+    const identityPath = makeIdentityPath(`aurotrone-tunnel-signout-${randomUUID()}.sqlite`);
     const first = await connectTunnel(peerKey, { identityPath, scopes });
     first.ws.close();
     expect(first.res.ok).toBe(true);
@@ -793,7 +793,7 @@ describe("Aurotrone ID tunnel devices on a token-mode Gateway", () => {
   });
 
   test("a member whose role grants nothing is refused before its browser is paired", async () => {
-    const identityPath = makeIdentityPath(`o-tunnel-norole-${randomUUID()}.sqlite`);
+    const identityPath = makeIdentityPath(`aurotrone-tunnel-norole-${randomUUID()}.sqlite`);
     const { ws, res } = await connectTunnel(GUEST_KEY, { identityPath });
     try {
       expect(res.ok).toBe(false);
@@ -827,9 +827,9 @@ describe("Aurotrone ID tunnel devices on a token-mode Gateway", () => {
       auth: { mode: "token" as const, token: TOKEN },
       controlUi: { allowedOrigins: [BROWSER_ORIGIN] },
       roles: { definitions: PRESETS },
-      oId: { enabled: true },
+      aurotroneId: { enabled: true },
     };
-    const browserIdentity = makeIdentityPath(`o-tunnel-managed-${randomUUID()}.sqlite`);
+    const browserIdentity = makeIdentityPath(`aurotrone-tunnel-managed-${randomUUID()}.sqlite`);
     const tunnel = await connectTunnel(OWNER_KEY, { identityPath: browserIdentity });
     tunnel.ws.close();
     const other = await connectTunnel(undefined, { token: TOKEN });
@@ -837,13 +837,13 @@ describe("Aurotrone ID tunnel devices on a token-mode Gateway", () => {
     const before = new Set((await listDevicePairing()).paired.map((d) => d.deviceId));
     const admin = await connectTunnel(undefined, { token: TOKEN });
     try {
-      await writeConfigFile({ gateway: { ...gateway, oId: { enabled: true } } });
+      await writeConfigFile({ gateway: { ...gateway, aurotroneId: { enabled: true } } });
       const list = await rpcReq<{ paired: Array<{ deviceId: string; managedBy?: string }> }>(
         admin.ws,
         "device.pair.list",
         {},
       );
-      const managed = list.payload?.paired.filter((d) => d.managedBy === "o-id") ?? [];
+      const managed = list.payload?.paired.filter((d) => d.managedBy === "aurotrone-id") ?? [];
       expect(managed).toHaveLength(1);
       expect(list.payload?.paired).toHaveLength(3);
       const deviceId = managed[0]!.deviceId;
@@ -865,7 +865,7 @@ describe("Aurotrone ID tunnel devices on a token-mode Gateway", () => {
         (d) => !d.managedBy && before.has(d.deviceId),
       )!.deviceId;
       expect((await rpcReq(admin.ws, "device.pair.remove", { deviceId: otherId })).ok).toBe(true);
-      await writeConfigFile({ gateway: { ...gateway, oId: { enabled: false } } });
+      await writeConfigFile({ gateway: { ...gateway, aurotroneId: { enabled: false } } });
       expect((await rpcReq(admin.ws, "device.pair.remove", { deviceId })).ok).toBe(true);
       const reused = await connectTunnel(undefined, {
         token: TOKEN,
@@ -873,7 +873,7 @@ describe("Aurotrone ID tunnel devices on a token-mode Gateway", () => {
       });
       reused.ws.close();
       expect(reused.res.ok).toBe(true);
-      await writeConfigFile({ gateway: { ...gateway, oId: { enabled: true } } });
+      await writeConfigFile({ gateway: { ...gateway, aurotroneId: { enabled: true } } });
       const relisted = await rpcReq<{ paired: Array<{ managedBy?: string }> }>(
         admin.ws,
         "device.pair.list",
@@ -894,7 +894,7 @@ describe("Aurotrone ID tunnel devices on a token-mode Gateway", () => {
       auth: { mode: "token" as const, token: TOKEN },
       controlUi: { allowedOrigins: [BROWSER_ORIGIN] },
       roles: { definitions: PRESETS },
-      oId: { enabled: true },
+      aurotroneId: { enabled: true },
     };
     await writeConfigFile({ gateway: { ...gateway, nodes: { pairing } } });
     sshProbe.mockClear();
@@ -910,7 +910,7 @@ describe("Aurotrone ID tunnel devices on a token-mode Gateway", () => {
           platform: "ios",
           mode: GATEWAY_CLIENT_MODES.NODE,
         },
-        deviceIdentityPath: makeIdentityPath(`o-tunnel-node-${randomUUID()}.sqlite`),
+        deviceIdentityPath: makeIdentityPath(`aurotrone-tunnel-node-${randomUUID()}.sqlite`),
       });
       expect(res.ok).toBe(false);
       expect(res.error?.details).toMatchObject({ reason: "not-paired" });

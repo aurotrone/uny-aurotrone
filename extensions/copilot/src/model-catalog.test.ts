@@ -12,8 +12,8 @@ const { resolveAuth, missingAuth } = vi.hoisted(() => ({
   }),
 }));
 // mock-isolation: Native discovery receives a fixture-owned account credential.
-vi.mock("o/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>()),
   resolveApiKeyForProvider: resolveAuth,
 }));
 

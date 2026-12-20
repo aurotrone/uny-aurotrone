@@ -11,7 +11,7 @@ import {
   resolveThinkingSelection,
 } from "../../../agents/model-thinking-default.js";
 import type { ChatAbortDiagnosticReason } from "../../../agents/run-termination.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { normalizeAgentId } from "../../../routing/session-key.js";
 import {
   getSessionControllerMailbox,
@@ -113,7 +113,7 @@ export function clearFollowupQueue(
 
 export function clearRemovedQueuedAuthProfiles(params: {
   removedByAgent: ReadonlyMap<string, ReadonlySet<string>>;
-  rewriteConfig: (cfg: OConfig) => OConfig;
+  rewriteConfig: (cfg: AurotroneConfig) => AurotroneConfig;
 }): void {
   const clearRun = (run: FollowupRun["run"]) => {
     const removed = params.removedByAgent.get(normalizeAgentId(run.agentId));

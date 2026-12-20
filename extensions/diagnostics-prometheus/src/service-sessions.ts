@@ -1,5 +1,5 @@
-import { normalizeDiagnosticValue } from "o/plugin-sdk/diagnostic-runtime";
-import { asNonNegativeFiniteNumber as numericValue } from "o/plugin-sdk/number-runtime";
+import { normalizeDiagnosticValue } from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { asNonNegativeFiniteNumber as numericValue } from "aurotrone/plugin-sdk/number-runtime";
 import type { DiagnosticEventPayload } from "../api.js";
 import { seconds } from "./prometheus-format.js";
 import type { PrometheusMetricStore } from "./prometheus-metric-store.js";
@@ -33,12 +33,12 @@ export function recordSessionDiagnosticEvent(
         status: evt.type === "session.recovery.completed" ? evt.status : "requested",
       };
       store.counter(
-        "o_session_recovery_total",
+        "aurotrone_session_recovery_total",
         "Session recovery observations by status and action.",
         labels,
       );
       store.histogram(
-        "o_session_recovery_age_seconds",
+        "aurotrone_session_recovery_age_seconds",
         "Age of sessions selected for recovery in seconds.",
         labels,
         seconds(evt.ageMs),
@@ -47,7 +47,7 @@ export function recordSessionDiagnosticEvent(
     }
     case "session.state":
       store.counter(
-        "o_session_state_total",
+        "aurotrone_session_state_total",
         "Cumulative session state observations since exporter start; not current sessions.",
         {
           reason: normalizeDiagnosticValue(evt.reason, "none"),
@@ -56,7 +56,7 @@ export function recordSessionDiagnosticEvent(
       );
       if (evt.queueDepth !== undefined) {
         store.gauge(
-          "o_session_queue_depth",
+          "aurotrone_session_queue_depth",
           "Latest observed session queue depth.",
           {
             state: evt.state,
@@ -71,12 +71,12 @@ export function recordSessionDiagnosticEvent(
         state: evt.state,
       };
       store.counter(
-        "o_session_stuck_total",
+        "aurotrone_session_stuck_total",
         "Stale session bookkeeping observations with no active work.",
         labels,
       );
       store.histogram(
-        "o_session_stuck_age_seconds",
+        "aurotrone_session_stuck_age_seconds",
         "Age of stale session bookkeeping observations in seconds.",
         labels,
         seconds(evt.ageMs),
@@ -84,7 +84,7 @@ export function recordSessionDiagnosticEvent(
       return;
     }
     case "session.turn.created":
-      store.counter("o_session_turn_created_total", "Agent session turns created.", {
+      store.counter("aurotrone_session_turn_created_total", "Agent session turns created.", {
         agent: normalizeDiagnosticValue(evt.agentId),
         channel: normalizeDiagnosticValue(evt.channel),
         trigger: evt.trigger,

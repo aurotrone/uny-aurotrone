@@ -2,7 +2,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { expect, it, vi } from "vitest";
 import { AUTOMATIONS_TOOL_NAME } from "../../agents/tools/automations-tool-name.js";
 import { setRuntimeConfigSnapshot } from "../../config/config.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   bindGatewayContextResolver,
   clearGatewayContextResolver,
@@ -31,7 +31,7 @@ installRequesterCronAuthorityTestHooks();
 it("retains an admitted owner's automation management through CLI construction, not later callers", async ({
   signal,
 }) => {
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     ...cfg,
     agents: { ...cfg.agents, defaults: { workspace: stateDir } },
     commands: { ownerAllowFrom: ["discord:owner-1"] },

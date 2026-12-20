@@ -64,7 +64,7 @@ const { configureFsSafeNative } = await import(pathToFileURL(configPath).href);
 const { sha256File } = await import(pathToFileURL(durabilityPath).href);
 configureFsSafeNative({ mode: mode === "require" ? "require" : "off" });
 
-const temporaryRoot = await fsPromises.mkdtemp(path.join(os.tmpdir(), "o-fs-safe-proof-"));
+const temporaryRoot = await fsPromises.mkdtemp(path.join(os.tmpdir(), "aurotrone-fs-safe-proof-"));
 try {
   const fixture = path.join(temporaryRoot, "fixture.txt");
   await fsPromises.writeFile(fixture, "fs-safe native package proof");

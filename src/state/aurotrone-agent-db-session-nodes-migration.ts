@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
-import { migratedSessionColumn as migratedColumn } from "./o-agent-db-schema-helpers.js";
-import { readSqliteTableColumns } from "./o-agent-db-session-migrations.js";
+import { migratedSessionColumn as migratedColumn } from "./aurotrone-agent-db-schema-helpers.js";
+import { readSqliteTableColumns } from "./aurotrone-agent-db-session-migrations.js";
 
 const SESSION_NODE_SCHEMA_VERSION = 14;
 

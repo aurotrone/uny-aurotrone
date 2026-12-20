@@ -22,11 +22,11 @@ import {
 import { resolveRuntimeServiceBuildId } from "../version.js";
 import type { PluginRuntimeCapabilityLease } from "./capability-lease.js";
 import { onPluginMetrics } from "./plugin-metrics.js";
-import type { OPluginServiceContext } from "./plugin-registration.types.js";
+import type { AurotronePluginServiceContext } from "./plugin-registration.types.js";
 import type { PluginServiceRegistration } from "./registry-types.js";
 
 type TrustedExporterInternalDiagnostics = NonNullable<
-  OPluginServiceContext["internalDiagnostics"]
+  AurotronePluginServiceContext["internalDiagnostics"]
 > & {
   reportExporterHealth: (update: DiagnosticExporterHealthUpdate) => void;
 };

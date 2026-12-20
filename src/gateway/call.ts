@@ -20,7 +20,7 @@ import {
 } from "../config/gateway-dispatch-config.js";
 import { resolveConfigPath, resolveGatewayPort, resolveStateDir } from "../config/paths.js";
 import { getRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createAbortError } from "../infra/abort-signal.js";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import type { DeviceAuthEntry } from "../shared/device-auth.js";
@@ -269,7 +269,7 @@ export function isGatewayExplicitAuthRequiredError(
   return value instanceof Error && value.name === "GatewayExplicitAuthRequiredError";
 }
 
-async function loadGatewayConfig(): Promise<OConfig> {
+async function loadGatewayConfig(): Promise<AurotroneConfig> {
   return getRuntimeConfigSnapshot() ?? (await readGatewayDispatchConfigWithShellEnvFallback());
 }
 
@@ -294,7 +294,7 @@ function resolveGatewayClientDisplayName(opts: CallGatewayBaseOptions): string |
   return method ? `gateway:${method}` : "gateway:request";
 }
 
-async function loadGatewayConfigForExplicitConnection(): Promise<OConfig> {
+async function loadGatewayConfigForExplicitConnection(): Promise<AurotroneConfig> {
   try {
     return await loadGatewayConfig();
   } catch {
@@ -321,7 +321,7 @@ export type { ExplicitGatewayAuth } from "./credentials.js";
 export { ensureExplicitGatewayAuth, resolveExplicitGatewayAuth };
 
 type ResolvedGatewayCallContext = {
-  config: OConfig;
+  config: AurotroneConfig;
   configSkipped: boolean;
   configPath: string;
   isRemoteMode: boolean;
@@ -370,7 +370,7 @@ async function resolveGatewayCallContext(
 
 async function resolveImplicitLocalGatewayConfig(
   opts: GatewayTargetClassificationOptions,
-): Promise<OConfig | undefined> {
+): Promise<AurotroneConfig | undefined> {
   const urlOverride = resolveGatewayUrlOverride({
     gatewayUrl: opts.url,
     env: process.env,

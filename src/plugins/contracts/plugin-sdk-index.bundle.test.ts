@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 const tsdownModuleUrl = pathToFileURL(require.resolve("tsdown")).href;
 const bundledRepresentativeEntrypoints = ["browser-config"] as const;
 const bundleTempRootTracker = createSyncSuiteTempRootTracker(
-  "o-plugin-sdk-build",
+  "aurotrone-plugin-sdk-build",
   path.join(process.cwd(), "node_modules", ".cache"),
 );
 const bundledCoverageEntrySources = {

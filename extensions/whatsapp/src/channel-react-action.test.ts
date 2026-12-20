@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { handleWhatsAppMessageAction } from "./channel-react-action.js";
 
@@ -90,7 +90,7 @@ function whatsAppToolContext(currentChannelId: string, currentMessageId: string 
 describe("whatsapp react action messageId resolution", () => {
   const baseCfg = {
     channels: { whatsapp: { actions: { reactions: true }, allowFrom: ["*"] } },
-  } as OConfig;
+  } as AurotroneConfig;
 
   type ActionOptions = Omit<
     Parameters<typeof handleWhatsAppMessageAction>[0],

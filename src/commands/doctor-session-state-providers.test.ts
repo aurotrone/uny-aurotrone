@@ -1,7 +1,7 @@
 import fsSync from "node:fs";
 import path from "node:path";
 import { afterAll, beforeEach, expect, it, vi } from "vitest";
-import { createOAgentHarness } from "../agents/harness/builtin-o.js";
+import { createAurotroneAgentHarness } from "../agents/harness/builtin-aurotrone.js";
 import type * as RuntimePluginLoadPlan from "../agents/harness/runtime-plugin-load-plan.js";
 import type { SessionEntry } from "../config/sessions.js";
 import {
@@ -9,7 +9,7 @@ import {
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { DoctorSessionRouteStateOwner } from "../plugins/doctor-session-route-state-owner-types.js";
 import type * as PluginLoader from "../plugins/loader.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
@@ -20,7 +20,7 @@ import {
 } from "./doctor-session-state-providers.js";
 import { createTestModelDefinition } from "./test-runtime-config-helpers.js";
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-session-route-sqlite-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-route-sqlite-");
 
 const owners = [
   ["codex", "Codex", ["codex", "codex-cli", "openai-codex"], ["codex", "codex-cli"], ["codex-cli"]],
@@ -48,7 +48,7 @@ vi.mock("../agents/harness/runtime-plugin-load-plan.js", async () => ({
   ...(await vi.importActual<typeof RuntimePluginLoadPlan>(
     "../agents/harness/runtime-plugin-load-plan.js",
   )),
-  resolveAgentRuntimePluginLoadPlan: ({ config }: { config: OConfig }) => ({
+  resolveAgentRuntimePluginLoadPlan: ({ config }: { config: AurotroneConfig }) => ({
     config,
     pluginIds: ["codex", "anthropic", "google"],
   }),
@@ -63,7 +63,7 @@ vi.mock("../plugins/loader.js", async () => ({
         pluginId: "codex",
         source: "test",
         harness: {
-          ...createOAgentHarness(),
+          ...createAurotroneAgentHarness(),
           id: "codex",
           supports: () => ({ supported: runtimeState.supported }),
         },
@@ -82,7 +82,7 @@ vi.mock("../plugins/loader.js", async () => ({
 
 async function runDoctor(params: {
   agentId?: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   store: Record<string, SessionEntry>;
   sqliteAgentId?: string;
 }) {
@@ -140,7 +140,7 @@ function entry(patch: Record<string, unknown>): SessionEntry {
   return { sessionId: "session-1", updatedAt: 1, ...patch } as SessionEntry;
 }
 
-function modelConfig(primary: string, fallbacks?: string[]): OConfig {
+function modelConfig(primary: string, fallbacks?: string[]): AurotroneConfig {
   return { agents: { defaults: { model: { primary, ...(fallbacks ? { fallbacks } : {}) } } } };
 }
 
@@ -237,7 +237,7 @@ it("uses the inspected agent route for a store-local global session", async () =
       },
     },
     session: { scope: "global" },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 
   const result = await runDoctor({ agentId: "ops", cfg, store });
 

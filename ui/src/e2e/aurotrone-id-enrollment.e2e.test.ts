@@ -33,17 +33,17 @@ suite.define(() => {
           await installMockGateway(
             page,
             {
-              oIdEnabled: true,
+              aurotroneIdEnabled: true,
               featureMethods: [
                 ...defaultControlUiFeatureMethods,
-                "oId.status",
-                "oId.authority",
-                "oId.reset",
-                "oId.enrollment.pending",
-                "oId.enrollment.approve",
+                "aurotroneId.status",
+                "aurotroneId.authority",
+                "aurotroneId.reset",
+                "aurotroneId.enrollment.pending",
+                "aurotroneId.enrollment.approve",
               ],
               methodResponses: {
-                "oId.status": {
+                "aurotroneId.status": {
                   channel,
                   status: { state: "on" },
                   link: { linked: false },
@@ -53,13 +53,13 @@ suite.define(() => {
                   accountSignIn: local ? "popup" : null,
                   remoteAccessSetup: local ? "local" : null,
                 },
-                "oId.reset": { state: "idle" },
+                "aurotroneId.reset": { state: "idle" },
               },
             },
             {
               requestHandlers: {
-                "oId.enrollment.pending": async () => ({ pending: ready ? device : null }),
-                "oId.enrollment.approve": async (params) => {
+                "aurotroneId.enrollment.pending": async () => ({ pending: ready ? device : null }),
+                "aurotroneId.enrollment.approve": async (params) => {
                   approvals.push(params);
                   return { ok: true };
                 },
@@ -67,14 +67,14 @@ suite.define(() => {
             },
           );
           await page.goto(new URL("new", suite.server.baseUrl).href);
-          await page.waitForFunction(() => window.oControlUi?.snapshot().ready);
+          await page.waitForFunction(() => window.aurotroneControlUi?.snapshot().ready);
           if (width === 400) {
             await navigationDrawerToggle(page).click();
           }
-          await page.locator("o-app-sidebar:visible .sidebar-identity-card").click();
-          const entry = page.locator('[data-value="o-id:enroll"]');
+          await page.locator("aurotrone-app-sidebar:visible .sidebar-identity-card").click();
+          const entry = page.locator('[data-value="aurotrone-id:enroll"]');
           await entry.waitFor();
-          expect(await page.locator('[data-value="o-id:reset"]').isVisible()).toBe(local);
+          expect(await page.locator('[data-value="aurotrone-id:reset"]').isVisible()).toBe(local);
           await entry.click();
           const dialog = page.getByRole("dialog", { name: "Approve another device" });
           await dialog.getByText("No device is waiting", { exact: false }).waitFor();

@@ -152,7 +152,7 @@ export async function prepareStagedPackageInstall(
       prefix =
         releaseStage && "prefix" in releaseStage
           ? releaseStage.prefix
-          : await fs.mkdtemp(path.join(targetLayout.globalRoot, ".o.update-stage-"));
+          : await fs.mkdtemp(path.join(targetLayout.globalRoot, ".aurotrone.update-stage-"));
       layout = resolveNpmGlobalPrefixLayoutFromPrefix(prefix);
     }
     const packageRoot = path.join(layout.globalRoot, packageName);

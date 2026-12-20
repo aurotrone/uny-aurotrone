@@ -3,7 +3,7 @@ import { resolveGlobalMap } from "../shared/global-singleton.js";
 type NamedPluginRuntimeStoreSlot = { runtime: unknown };
 type NamedPluginRuntimeStoreRegistry = Map<string, NamedPluginRuntimeStoreSlot>;
 
-const pluginRuntimeStoreRegistryKey = Symbol.for("o.plugin-sdk.runtime-store-registry");
+const pluginRuntimeStoreRegistryKey = Symbol.for("aurotrone.plugin-sdk.runtime-store-registry");
 
 function getNamedPluginRuntimeStoreRegistry(): NamedPluginRuntimeStoreRegistry {
   return resolveGlobalMap<string, NamedPluginRuntimeStoreSlot>(pluginRuntimeStoreRegistryKey);

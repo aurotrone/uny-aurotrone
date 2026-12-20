@@ -1,16 +1,16 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.asJsonStringOrNull
-import ai.o.app.gateway.GatewayProxyCredentials
-import ai.o.app.gateway.isLocalCleartextGatewayHost
-import ai.o.app.gateway.normalizeGatewayContextPath
-import ai.o.app.gateway.normalizeGatewayTlsFingerprintInput
-import ai.o.app.i18n.NativeText
-import ai.o.app.i18n.nativeString
-import ai.o.app.i18n.nativeText
-import ai.o.app.i18n.resolveNativeText
-import ai.o.app.node.parseJsonParamsObject
-import ai.o.app.nonBlankString
+import ai.aurotrone.app.asJsonStringOrNull
+import ai.aurotrone.app.gateway.GatewayProxyCredentials
+import ai.aurotrone.app.gateway.isLocalCleartextGatewayHost
+import ai.aurotrone.app.gateway.normalizeGatewayContextPath
+import ai.aurotrone.app.gateway.normalizeGatewayTlsFingerprintInput
+import ai.aurotrone.app.i18n.NativeText
+import ai.aurotrone.app.i18n.nativeString
+import ai.aurotrone.app.i18n.nativeText
+import ai.aurotrone.app.i18n.resolveNativeText
+import ai.aurotrone.app.node.parseJsonParamsObject
+import ai.aurotrone.app.nonBlankString
 import java.net.URI
 import java.util.Base64
 import java.util.Locale
@@ -475,7 +475,7 @@ internal fun composeGatewayManualUrl(
     }
   if (port !in 1..65535) return null
   val scheme = if (tls) "https" else "http"
-  return "$scheme://${ai.o.app.gateway.formatGatewayAuthority(bareHost, port)}"
+  return "$scheme://${ai.aurotrone.app.gateway.formatGatewayAuthority(bareHost, port)}"
 }
 
 /** Keeps manual transport controls aligned with the runtime's remote-host TLS policy. */

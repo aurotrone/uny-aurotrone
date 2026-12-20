@@ -3,7 +3,7 @@ import {
   onAgentEvent,
   type AgentHarnessAttemptParamsV2,
   type AgentHarnessAttemptResult,
-} from "o/plugin-sdk/agent-harness-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
 import { expect, it, vi, type Mock } from "vitest";
 import type { createMuseAgentHarness, MuseHarnessOptions } from "./harness.js";
 

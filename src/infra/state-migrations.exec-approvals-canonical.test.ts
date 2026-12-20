@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it, vi } from "vitest";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { runClientCredentialOperation } from "./client-credential-store.js";
 import { ExecApprovalsMigrationRequiredError } from "./exec-approvals-migration-gate.js";
 import {
@@ -20,7 +20,7 @@ import {
 it.each([false, true])(
   "Doctor backs up legacy SQLite exec policy and publishes stable rows (identical JSON: %s)",
   async (identicalJson) => {
-    await withOTestState({ scenario: "empty" }, async ({ env, stateDir }) => {
+    await withAurotroneTestState({ scenario: "empty" }, async ({ env, stateDir }) => {
       const original = {
         version: 1,
         socket: { path: "/tmp/synthetic-approvals.sock", token: "synthetic-socket-proof" },
@@ -50,7 +50,7 @@ it.each([false, true])(
       if (identicalJson) {
         fs.writeFileSync(sourcePath, raw, { mode: 0o600 });
       }
-      const database = openOStateDatabase({ env });
+      const database = openAurotroneStateDatabase({ env });
       writeExecApprovalsConfigRow({ db: database.db, file: { version: 1 }, raw, now: 73 });
       database.db
         .prepare(
@@ -82,7 +82,7 @@ it.each([false, true])(
       const backups = () =>
         fs
           .readdirSync(path.dirname(database.path))
-          .filter((file) => file.startsWith("o.sqlite.pre-exec-approvals-migration-"));
+          .filter((file) => file.startsWith("aurotrone.sqlite.pre-exec-approvals-migration-"));
       const retained = backups();
       expect(retained).toHaveLength(1);
       const backupPath = path.join(path.dirname(database.path), retained[0]!);
@@ -125,8 +125,8 @@ it.each([false, true])(
 );
 
 it("Doctor refuses a backup of policy changed after planning even if the source is restored before commit", async () => {
-  await withOTestState({ scenario: "empty" }, async ({ env, stateDir }) => {
-    const database = openOStateDatabase({ env });
+  await withAurotroneTestState({ scenario: "empty" }, async ({ env, stateDir }) => {
+    const database = openAurotroneStateDatabase({ env });
     const raw = JSON.stringify({ version: 1, agents: { main: { allowlist: ["/usr/bin/git"] } } });
     writeExecApprovalsConfigRow({ db: database.db, file: { version: 1 }, raw, now: 73 });
     const before = database.db.prepare("SELECT * FROM exec_approvals_config").get();

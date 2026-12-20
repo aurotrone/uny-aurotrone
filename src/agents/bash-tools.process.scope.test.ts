@@ -8,9 +8,9 @@ import * as sessionReads from "../config/sessions/session-entry-read-runtime.js"
 import { captureQueuedOperatorRecoverySource } from "../gateway/operator-run-recovery-source.js";
 import { readSessionDelegatedParticipation } from "../gateway/session-principal-run-authority.js";
 import { createProcessSupervisor } from "../process/supervisor/supervisor.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
-import { createOCodingToolsInternalAsync } from "./agent-tools.async.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
+import { createAurotroneCodingToolsInternalAsync } from "./agent-tools.async.js";
 import type { AnyAgentTool } from "./agent-tools.types.js";
 import { waitForExecScope } from "./bash-process-registry.js";
 import { resetProcessRegistryForTests } from "./bash-process-registry.test-support.js";
@@ -30,13 +30,13 @@ import { createHostSandboxFsBridge } from "./test-helpers/host-sandbox-fs-bridge
 // mock-isolation: Each test owns the supervisor; subprocesses and cleanup are real.
 vi.mock("../process/supervisor/index.js", () => ({ getProcessSupervisor: () => supervisor }));
 let supervisor: ReturnType<typeof createProcessSupervisor>;
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 beforeAll(async () => {
-  state = await createOTestState({ label: "process-tree-access" });
+  state = await createAurotroneTestState({ label: "process-tree-access" });
   const config = completionConfig(state.workspaceDir);
   setRuntimeConfigSnapshot(config);
   await state.writeConfig(config);
-  openOStateDatabase();
+  openAurotroneStateDatabase();
 });
 afterAll(async () => {
   await state.cleanup();
@@ -326,7 +326,7 @@ test.skipIf(process.platform === "win32")(
     expect(recorded).toMatchObject(ceiling);
     const recordedRoot = expectDefined(recorded.source, "original source").root;
     for (const permission of ["read-only", "workspace"] as const) {
-      const tools = await createOCodingToolsInternalAsync({
+      const tools = await createAurotroneCodingToolsInternalAsync({
         config: completionConfig(state.workspaceDir),
         agentId: "main",
         sessionKey: child,
@@ -339,7 +339,7 @@ test.skipIf(process.platform === "win32")(
           includeBaseCodingTools: true,
           includeShellTools: true,
           includeChannelTools: false,
-          includeOTools: false,
+          includeAurotroneTools: false,
           includePluginTools: false,
         },
       });

@@ -4,7 +4,7 @@ import { getSafeLocalStorage } from "../../local-storage.ts";
 import { updateSidebarSessionLayout } from "./sidebar-layout-persistence.ts";
 import { openSlot, type SidebarLayout } from "./sidebar-layout.ts";
 
-const MIGRATION_MARKER_KEY = "o.chat.sidePanel.legacyDockVisibility.v1";
+const MIGRATION_MARKER_KEY = "aurotrone.chat.sidePanel.legacyDockVisibility.v1";
 
 function legacyDockWasOpen(storage: Storage, storageKey: string): boolean {
   try {
@@ -50,8 +50,8 @@ export function migrateLegacyDockVisibility(params: {
   }
   let layout: SidebarLayout = { columns: [] };
   for (const [storageKey, slot, available] of [
-    ["o.browser.panel.v1", "browser", params.browserAvailable],
-    ["o.desktopPanel", "desktop", params.desktopAvailable],
+    ["aurotrone.browser.panel.v1", "browser", params.browserAvailable],
+    ["aurotrone.desktopPanel", "desktop", params.desktopAvailable],
   ] as const) {
     if (available && legacyDockWasOpen(storage, storageKey)) {
       layout = openSlot(layout, slot);

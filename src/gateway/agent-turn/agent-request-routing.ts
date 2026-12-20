@@ -6,7 +6,7 @@ import {
   resolveSessionKeyForRequestCore,
 } from "../../agents/command/session.js";
 import { resolveExplicitAgentSessionKey } from "../../config/sessions.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { emitDiagnosticEvent } from "../../infra/diagnostic-events.js";
 import { resolveAgentExplicitRecipientSession } from "../../infra/outbound/agent-delivery.js";
 import { classifySessionKeyShape } from "../../routing/session-key.js";
@@ -35,7 +35,7 @@ type ExplicitRecipientSession = Awaited<ReturnType<typeof resolveAgentExplicitRe
 export async function prepareAgentRequestRouting(params: {
   admissionSignal?: AbortSignal;
   request: AgentRunRequest;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   knownAgents: string[];
   requestedAgentId?: string;
   expectedSession?: ExpectedExistingSessionConstraint;

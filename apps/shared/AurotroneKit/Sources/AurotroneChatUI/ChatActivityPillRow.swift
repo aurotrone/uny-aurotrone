@@ -21,7 +21,7 @@ enum ChatActivitySheet: Identifiable, Hashable {
 /// The row of activity pills directly above the phone composer (ui/src/pages/chat/components/chat-activity-pills.tsx).
 /// It exists only while there is activity; it never wraps, and scrolls sideways when the pills outgrow it.
 struct ChatActivityPillRow<ProgressMenu: View>: View {
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     @Binding var failedGoal: ChatGoalPillTarget?
     let pills: [ChatActivityPill]
     let sheetIsOpen: Bool
@@ -30,7 +30,7 @@ struct ChatActivityPillRow<ProgressMenu: View>: View {
     let progressMenu: () -> ProgressMenu
     @Environment(\.openURL) private var openURL
     let onOpen: (ChatActivityPill.Kind) -> Void
-    @Environment(\.AurotroneChatComposerPanels) private var panels
+    @Environment(\.openAuroChatComposerPanels) private var panels
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var fadesLeading = false
     @State private var fadesTrailing = false
@@ -142,9 +142,9 @@ private struct ChatActivityPillButton: View {
                         self.label
                         if let count = self.pill.count {
                             Text(verbatim: count)
-                                .font(OChatTypography.body(size: 13, weight: .regular, relativeTo: .footnote))
+                                .font(AurotroneChatTypography.body(size: 13, weight: .regular, relativeTo: .footnote))
                                 .monospacedDigit()
-                                .foregroundStyle(OChatTheme.muted)
+                                .foregroundStyle(AurotroneChatTheme.muted)
                                 .fixedSize()
                         }
                     }
@@ -192,7 +192,7 @@ private struct ChatActivityPillButton: View {
 
     private func glyph(_ symbol: String) -> some View {
         Image(systemName: symbol)
-            .font(OChatTypography.body(size: 15, weight: .medium, relativeTo: .subheadline))
+            .font(AurotroneChatTypography.body(size: 15, weight: .medium, relativeTo: .subheadline))
             .foregroundStyle(Self.color(self.pill.labelTone == .attention ? .attention : .muted))
             .accessibilityHidden(true)
     }
@@ -200,7 +200,7 @@ private struct ChatActivityPillButton: View {
     @ViewBuilder
     private var label: some View {
         let text = Text(verbatim: self.pill.label)
-            .font(OChatTypography.body(size: 15, weight: .medium, relativeTo: .subheadline))
+            .font(AurotroneChatTypography.body(size: 15, weight: .medium, relativeTo: .subheadline))
             .lineLimit(1)
             .fixedSize()
         if self.pill.shimmers {
@@ -218,8 +218,8 @@ private struct ChatActivityPillButton: View {
 
     static func color(_ tone: ChatActivityPill.Tone) -> Color {
         switch tone {
-        case .neutral: OChatTheme.assistantText
-        case .muted: OChatTheme.muted
+        case .neutral: AurotroneChatTheme.assistantText
+        case .muted: AurotroneChatTheme.muted
         case .attention: Color(uiColor: .systemOrange)
         case .problem: Color(uiColor: .systemRed)
         }
@@ -259,8 +259,8 @@ struct ChatActivityStatusMark: View {
         Group {
             switch self.badge.mark {
             case .spinner:
-                ORingSpinner(lineWidth: self.size >= 14 ? 1.75 : 1.5)
-                    .foregroundStyle(OChatTheme.assistantText)
+                AurotroneRingSpinner(lineWidth: self.size >= 14 ? 1.75 : 1.5)
+                    .foregroundStyle(AurotroneChatTheme.assistantText)
                     .padding(self.size >= 14 ? 1.5 : 0.5)
             case let .symbol(name):
                 Image(systemName: name)
@@ -283,7 +283,7 @@ struct ChatActivityStatusMark: View {
     /// Neutral and muted marks stay in the pill's secondary ink; color is kept for the outcome itself.
     static func ink(_ tone: ChatActivityPill.Tone) -> Color {
         switch tone {
-        case .neutral, .muted: OChatTheme.muted
+        case .neutral, .muted: AurotroneChatTheme.muted
         case .attention: ChatPRInk.amber
         case .problem: ChatPRInk.red
         }
@@ -351,7 +351,7 @@ private struct ChatActivityCutoutGlyph<Glyph: View>: View {
 
 /// The horizontal stack retains clipped pills; the effort bar also hides the whole strip.
 private struct ChatActivityVisibleMotion<Content: View>: View {
-    @Environment(\.AurotroneChatComposerPanels) private var panels
+    @Environment(\.openAuroChatComposerPanels) private var panels
     @State private var inViewport = false
     @ViewBuilder let content: (Bool) -> Content
 
@@ -363,13 +363,13 @@ private struct ChatActivityVisibleMotion<Content: View>: View {
 
 /// The person a pill is about, as the same colored initials the chat shows beside their messages.
 private struct ChatActivityPillPersonMark: View {
-    let person: OSessionPerson
+    let person: AurotroneSessionPerson
     @ScaledMetric(relativeTo: .subheadline) private var size: CGFloat = 20
 
     var body: some View {
-        OChatPersonInitials(
+        AurotroneChatPersonInitials(
             name: self.person.displayName,
-            hue: OChatParticipantColors.hue(for: self.person.id),
+            hue: AurotroneChatParticipantColors.hue(for: self.person.id),
             size: self.size)
     }
 }
@@ -386,18 +386,18 @@ private struct ChatActivityPillNotice: View {
                 ChatActivityPillPersonMark(person: person)
             } else if let symbol = self.pill.symbol {
                 Image(systemName: symbol)
-                    .font(OChatTypography.body(size: 15, weight: .medium, relativeTo: .subheadline))
-                    .foregroundStyle(OChatTheme.muted)
+                    .font(AurotroneChatTypography.body(size: 15, weight: .medium, relativeTo: .subheadline))
+                    .foregroundStyle(AurotroneChatTheme.muted)
             }
             Text(verbatim: self.pill.label)
-                .font(OChatTypography.body(size: 15, weight: .medium, relativeTo: .subheadline))
+                .font(AurotroneChatTypography.body(size: 15, weight: .medium, relativeTo: .subheadline))
                 .foregroundStyle(ChatActivityPillButton.color(self.pill.labelTone))
                 .lineLimit(1)
                 .fixedSize()
             if let detail = self.pill.count {
                 Text(verbatim: detail)
-                    .font(OChatTypography.body(size: 13, weight: .regular, relativeTo: .footnote))
-                    .foregroundStyle(OChatTheme.muted)
+                    .font(AurotroneChatTypography.body(size: 13, weight: .regular, relativeTo: .footnote))
+                    .foregroundStyle(AurotroneChatTheme.muted)
                     .lineLimit(1)
                     .fixedSize()
             }
@@ -419,7 +419,7 @@ private struct ChatActivityPillSurface: ViewModifier {
         } else {
             content
                 .background(.regularMaterial, in: Capsule())
-                .overlay(Capsule().strokeBorder(OChatTheme.composerBorder, lineWidth: 1))
+                .overlay(Capsule().strokeBorder(AurotroneChatTheme.composerBorder, lineWidth: 1))
         }
     }
 }

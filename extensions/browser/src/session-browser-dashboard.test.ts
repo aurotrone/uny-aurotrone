@@ -1,4 +1,4 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { SessionBrowserAuthority } from "./browser-dashboard.types.js";
 import { getBrowserStateRuntime, setBrowserStateRuntime } from "./browser-runtime-state.js";

@@ -2,8 +2,8 @@ import {
   ErrorCodes,
   errorShape,
   type GatewayRequestHandlers,
-} from "o/plugin-sdk/gateway-runtime";
-import { asNullableRecord } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/gateway-runtime";
+import { asNullableRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
 import { createBrowserControlContext } from "../browser-control-state.js";
 import { applyBrowserTabToolBinding } from "../browser-tool-binding.js";

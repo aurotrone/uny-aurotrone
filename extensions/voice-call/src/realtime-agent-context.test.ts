@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { resolveRealtimeVoiceAgentContextInstructions } from "o/plugin-sdk/realtime-bootstrap-context";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { resolveRealtimeVoiceAgentContextInstructions } from "aurotrone/plugin-sdk/realtime-bootstrap-context";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { VoiceCallConfig } from "./config.js";
 import { buildRealtimeVoiceInstructions } from "./realtime-agent-context.js";
@@ -9,9 +9,9 @@ import { createVoiceCallBaseConfig } from "./test-fixtures.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
-vi.mock("o/plugin-sdk/realtime-bootstrap-context", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/realtime-bootstrap-context", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/realtime-bootstrap-context")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/realtime-bootstrap-context")>();
   return {
     ...actual,
     resolveRealtimeVoiceAgentContextInstructions: vi.fn(
@@ -47,12 +47,12 @@ describe("buildRealtimeVoiceInstructions", () => {
   it("propagates the host composer's rejection", async () => {
     const rejection = new Error("modern context rejected");
     vi.mocked(resolveRealtimeVoiceAgentContextInstructions).mockRejectedValueOnce(rejection);
-    const workspace = tempDirs.make("o-voice-context-");
+    const workspace = tempDirs.make("aurotrone-voice-context-");
     await expect(buildInstructions(workspace)).rejects.toBe(rejection);
   });
 
   it("preserves identity, selected files and workspace containment", async () => {
-    const parentDir = tempDirs.make("o-voice-context-");
+    const parentDir = tempDirs.make("aurotrone-voice-context-");
     const workspace = path.join(parentDir, "workspace");
     await mkdir(workspace);
     await writeFile(path.join(parentDir, "OUTSIDE.md"), "OUTSIDE_CONTEXT");
@@ -68,7 +68,7 @@ describe("buildRealtimeVoiceInstructions", () => {
       "substantive",
     );
     expect(instructions).toContain("Consult behavior:");
-    expect(instructions).toContain("o_agent_consult");
+    expect(instructions).toContain("aurotrone_agent_consult");
     expect(instructions).toContain("- Name: Auro Voice");
     expect(instructions).toContain("- Theme: bright");
     expect(instructions).toContain("### SOUL.md\nStay quick, direct, and warm.");
@@ -83,7 +83,7 @@ describe("buildRealtimeVoiceInstructions", () => {
     { enabled: true, includeIdentity: true, includeWorkspaceFiles: false },
     { enabled: true, includeIdentity: false, includeWorkspaceFiles: true },
   ])("honors context controls: %j", async (settings) => {
-    const workspace = tempDirs.make("o-voice-controls-");
+    const workspace = tempDirs.make("aurotrone-voice-controls-");
     await writeFile(path.join(workspace, "SOUL.md"), "Workspace persona.");
     const instructions = await buildInstructions(workspace, settings);
     expect(instructions.includes("Configured identity:")).toBe(

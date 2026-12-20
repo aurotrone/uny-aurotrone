@@ -84,7 +84,7 @@ skills, skill dependency installers, and plugin install/update sources.
       targets: ["skill", "plugin"],
       exec: {
         source: "exec",
-        command: "/usr/local/bin/o-install-policy",
+        command: "/usr/local/bin/aurotrone-install-policy",
         args: ["--json"],
         timeoutMs: 10000,
         noOutputTimeoutMs: 10000,
@@ -116,7 +116,7 @@ files with trusted ownership, restricted permissions, and verifiable parent
 directories. Symlinks and insecure paths are rejected.
 
 The policy receives one JSON object on stdin with `protocolVersion: 1`,
-`oVersion`, `targetType`, `targetName`, `sourcePath`, `sourcePathKind`,
+`aurotroneVersion`, `targetType`, `targetName`, `sourcePath`, `sourcePathKind`,
 optional structured `source`, structured `origin`, and `request`. It must
 write one JSON object on stdout with an `allow`, `warn`, or `block` decision.
 `warn` and `block` require a non-empty `reason`; every decision may include a
@@ -167,10 +167,10 @@ Example stdin:
 ```json
 {
   "protocolVersion": 1,
-  "oVersion": "2026.6.1",
+  "aurotroneVersion": "2026.6.1",
   "targetType": "skill",
   "targetName": "weather",
-  "sourcePath": "/var/folders/.../o-skill-aurohub/root",
+  "sourcePath": "/var/folders/.../aurotrone-skill-aurohub/root",
   "sourcePathKind": "directory",
   "source": {
     "kind": "aurohub",
@@ -180,7 +180,7 @@ Example stdin:
   },
   "origin": {
     "type": "aurohub",
-    "registry": "https://aurohub.o.ai",
+    "registry": "https://aurohub.aurotrone.ai",
     "slug": "weather",
     "version": "1.0.0"
   },
@@ -230,7 +230,7 @@ and workspace skills are unaffected.
 ## Per-skill entries (`skills.entries`)
 
 Keys under `entries` match the skill `name` by default. If a skill defines
-`metadata.o.skillKey`, use that key instead. Quote hyphenated names
+`metadata.aurotrone.skillKey`, use that key instead. Quote hyphenated names
 (JSON5 allows quoted keys).
 
 ```json5
@@ -250,7 +250,7 @@ Keys under `entries` match the skill `name` by default. If a skill defines
 | Key                            | Type                                 | Description                                                                                                                                                                           |
 | ------------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `skills.entries.<key>.enabled` | `boolean`                            | `false` disables the skill even when bundled or installed. `coding-agent` is opt-in: set `true` and install and authenticate `claude`, `codex`, `opencode`, or another supported CLI. |
-| `skills.entries.<key>.apiKey`  | `string \| { source, provider, id }` | For skills that declare `metadata.o.primaryEnv`. Plaintext or a SecretRef such as `{ source: "env", provider: "default", id: "VAR_NAME" }`.                                    |
+| `skills.entries.<key>.apiKey`  | `string \| { source, provider, id }` | For skills that declare `metadata.aurotrone.primaryEnv`. Plaintext or a SecretRef such as `{ source: "env", provider: "default", id: "VAR_NAME" }`.                                    |
 | `skills.entries.<key>.env`     | `Record<string, string>`             | Environment variables for the agent run. Injected only when not already set in the process.                                                                                           |
 | `skills.entries.<key>.config`  | `object`                             | Custom per-skill configuration fields.                                                                                                                                                |
 

@@ -4,7 +4,7 @@ import {
   resolveOptionalIntegerOption,
 } from "@aurotrone/normalization-core/number-coercion";
 import { normalizeLowercaseStringOrEmpty } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { CliBackendConfig } from "../../plugins/cli-backend.types.js";
 import {
   CLI_FRESH_WATCHDOG_DEFAULTS,
@@ -54,7 +54,7 @@ export function resolveCliNoOutputTimeoutMs(params: {
 }
 
 export function resolveCliRunTimeoutOverrideMs(params: {
-  config?: OConfig;
+  config?: AurotroneConfig;
   lane?: string;
   timeoutMs: number;
   runTimeoutOverrideMs?: number;

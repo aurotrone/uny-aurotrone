@@ -25,7 +25,7 @@ describe.runIf(process.env.AUROTRONE_BROWSER_RESPONSE_E2E === "1")("CDP network 
       }
     });
     const port = await listenOnLoopback(server);
-    const { context, cdpUrl } = await launchChromium(tempDirs.make("o-network-log-"));
+    const { context, cdpUrl } = await launchChromium(tempDirs.make("aurotrone-network-log-"));
     try {
       const page = context.pages()[0]!;
       const targetId = await readTargetId(page);

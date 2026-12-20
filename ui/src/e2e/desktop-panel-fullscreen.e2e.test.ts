@@ -67,11 +67,11 @@ async function showDesktopPicker(page: Page) {
     window.dispatchEvent(new CustomEvent("aurotrone:command-palette-open"));
   });
   await page
-    .locator("o-command-palette")
+    .locator("aurotrone-command-palette")
     .getByRole("textbox", { name: "Search…" })
     .waitFor();
   await page.getByRole("option", { name: "Desktop", exact: true }).click();
-  const panel = page.locator("o-desktop-panel");
+  const panel = page.locator("aurotrone-desktop-panel");
   await panel.locator("section[aria-label='Desktop']").waitFor();
   return panel;
 }

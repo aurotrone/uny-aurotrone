@@ -17,16 +17,16 @@ beforeEach(() => mockProcessPlatform("win32"));
 afterEach(() => vi.restoreAllMocks());
 
 const STATE_ROOT = String.raw`C:\Users\me\.aurotrone`;
-const CANARY_ROOT = String.raw`C:\Users\me\.aurotrone\.update-canary\o-update-canary-abc123`;
-const AGENT_RELATIVE = String.raw`agents\main\agent\o-agent.sqlite`;
+const CANARY_ROOT = String.raw`C:\Users\me\.aurotrone\.update-canary\aurotrone-update-canary-abc123`;
+const AGENT_RELATIVE = String.raw`agents\main\agent\aurotrone-agent.sqlite`;
 
 function namespaced(value: string): string {
   return `\\\\?\\${value}`;
 }
 
 const plain = path.join(STATE_ROOT, AGENT_RELATIVE);
-const external = namespaced(String.raw`D:\External\o-agent.sqlite`);
-const noncanonical = `${STATE_ROOT}\\agents\\main\\.\\agent\\o-agent.sqlite`;
+const external = namespaced(String.raw`D:\External\aurotrone-agent.sqlite`);
+const noncanonical = `${STATE_ROOT}\\agents\\main\\.\\agent\\aurotrone-agent.sqlite`;
 
 it.each([
   [STATE_ROOT, plain, plain, true],

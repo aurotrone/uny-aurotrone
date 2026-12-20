@@ -1,6 +1,6 @@
 import { WebAPIRateLimitedError, type WebClient } from "@slack/web-api";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { getOrCreateWeakOwnerMap } from "../lru-map-cache.js";
 
 const SUBTEAM_MENTION_RE = /<!subteam\^([A-Z0-9]+)(?:\|[^>]*)?>/gi;

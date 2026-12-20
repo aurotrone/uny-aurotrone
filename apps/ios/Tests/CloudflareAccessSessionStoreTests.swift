@@ -1,5 +1,5 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
 @testable import Aurotrone
 
@@ -468,8 +468,8 @@ struct CloudflareAccessSessionStoreTests {
             application: firstApplication, subject: seed.subject, token: token, expiresAt: seed.expiresAt)
         let secondSession = CloudflareAccessSession(
             application: secondApplication, subject: seed.subject, token: token, expiresAt: seed.expiresAt)
-        let service = "\(Bundle.main.bundleIdentifier ?? "ai.o.ios").cloudflare-access"
-        let controlService = "o.tests.cloudflare-access.\(identifier)"
+        let service = "\(Bundle.main.bundleIdentifier ?? "ai.aurotrone.ios").cloudflare-access"
+        let controlService = "aurotrone.tests.cloudflare-access.\(identifier)"
         let firstAccount = firstOrigin.url.absoluteString
         let secondAccount = secondOrigin.url.absoluteString
         let ownedRows = [(service, firstAccount), (service, secondAccount), (controlService, firstAccount)]

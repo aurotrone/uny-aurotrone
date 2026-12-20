@@ -109,7 +109,7 @@ it("forks only placed background results and keeps their payload through a manua
       model: "automation-result",
     }),
     excludeFromContext: true,
-    oModelPlacement: "pending",
+    aurotroneModelPlacement: "pending",
   });
   history.events.push(pending);
   expectForkContext(history.events, ["completed"]);

@@ -1,6 +1,6 @@
 import path from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../api.js";
+import type { AurotroneConfig } from "../api.js";
 import { resolveMemoryWikiAgentConfig, resolveMemoryWikiConfig } from "./config.js";
 import { createWikiCorpusSupplement } from "./corpus-supplement.js";
 
@@ -16,12 +16,12 @@ vi.mock("./query.js", async (importOriginal) => ({
 }));
 
 describe("memory-wiki corpus supplement", () => {
-  const appConfig: OConfig = { agents: { entries: { support: {}, marketing: {} } } };
+  const appConfig: AurotroneConfig = { agents: { entries: { support: {}, marketing: {} } } };
   const config = resolveMemoryWikiConfig({
     vault: { scope: "agent", path: "/tmp/memory-wiki-agents" },
   });
 
-  const resolveConfig = vi.fn((agentId?: string, currentAppConfig?: OConfig) =>
+  const resolveConfig = vi.fn((agentId?: string, currentAppConfig?: AurotroneConfig) =>
     resolveMemoryWikiAgentConfig({ config, appConfig: currentAppConfig, agentId }),
   );
   const supplement = createWikiCorpusSupplement({ resolveConfig, getAppConfig: () => appConfig });

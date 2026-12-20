@@ -3,7 +3,7 @@ import { createDeferred } from "../../test/helpers/promise.js";
 import { createHookRunner } from "../plugins/hooks.js";
 import {
   cleanupPluginLoaderFixturesForTest,
-  loadOPlugins,
+  loadAurotronePlugins,
   resetPluginLoaderTestStateForTest,
   useNoBundledPlugins,
   writePlugin,
@@ -20,8 +20,8 @@ import {
 
 const { createSessionStoreDir } = setupGatewaySessionsHandlerTestHarness();
 const resultKeys = {
-  granted: Symbol.for("o.test.sessions-reset-transcript-result.granted"),
-  ungranted: Symbol.for("o.test.sessions-reset-transcript-result.ungranted"),
+  granted: Symbol.for("aurotrone.test.sessions-reset-transcript-result.granted"),
+  ungranted: Symbol.for("aurotrone.test.sessions-reset-transcript-result.ungranted"),
 };
 
 afterEach(() => {
@@ -44,7 +44,7 @@ function writeReaderPlugin(name: keyof typeof resultKeys) {
   return writePlugin({
     id: pluginId,
     body: `
-const resultKey = Symbol.for("o.test.sessions-reset-transcript-result.${name}");
+const resultKey = Symbol.for("aurotrone.test.sessions-reset-transcript-result.${name}");
 module.exports = {
   id: ${JSON.stringify(pluginId)},
   name: ${JSON.stringify(pluginId)},
@@ -85,7 +85,7 @@ test("sessions.reset delivers the ended SQLite window only to a loaded granted p
   useNoBundledPlugins();
   const grantedPlugin = writeReaderPlugin("granted");
   const ungrantedPlugin = writeReaderPlugin("ungranted");
-  const registry = loadOPlugins({
+  const registry = loadAurotronePlugins({
     cache: false,
     config: {
       plugins: {

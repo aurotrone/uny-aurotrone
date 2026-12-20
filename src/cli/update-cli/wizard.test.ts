@@ -24,7 +24,7 @@ vi.mock("../../infra/update-check.js", async (importOriginal) => ({
 vi.mock("./shared.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./shared.js")>()),
   parseUpdateTimeoutMs: () => undefined,
-  resolveUpdateRoot: async () => "/fixture/o",
+  resolveUpdateRoot: async () => "/fixture/aurotrone",
   resolveGitInstallDir: () => "/fixture/git",
   isEmptyDir: async () => true,
   isGitCheckout: async () => false,

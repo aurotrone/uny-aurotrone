@@ -152,12 +152,12 @@ export function compareChatSendSubmittedInput(
   if (activeComparison !== undefined) {
     return activeComparison;
   }
-  const storedIdentity = submitted["__o"]?.chatRequestIdentity;
+  const storedIdentity = submitted["__aurotrone"]?.chatRequestIdentity;
   if (typeof storedIdentity === "string") {
     return storedIdentity !== request.requestIdentity;
   }
-  const storedMentions = submitted["__o"]?.humanMentions;
-  const storedContext = submitted["__o"]?.workContext;
+  const storedMentions = submitted["__aurotrone"]?.humanMentions;
+  const storedContext = submitted["__aurotrone"]?.workContext;
   const storedText =
     extractTextFromChatContent(submitted.content, {
       joinWith: "\n",
@@ -172,7 +172,7 @@ export function compareChatSendSubmittedInput(
     !request.workContext &&
     !storedContext &&
     !request.appContext &&
-    !submitted["__o"]?.appContext
+    !submitted["__aurotrone"]?.appContext
   ) {
     return false;
   }
@@ -180,6 +180,6 @@ export function compareChatSendSubmittedInput(
     storedText !== request.rawMessage ||
     !isDeepStrictEqual(storedMentions ?? [], request.mentions ?? []) ||
     !isDeepStrictEqual(storedContext, request.workContext) ||
-    !isDeepStrictEqual(submitted["__o"]?.appContext, request.appContext)
+    !isDeepStrictEqual(submitted["__aurotrone"]?.appContext, request.appContext)
   );
 }

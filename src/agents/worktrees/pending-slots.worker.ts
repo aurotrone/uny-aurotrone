@@ -8,9 +8,9 @@ import {
   readStateLeaseProcessOwnerStatus,
   type StateLeaseProcessOwner,
 } from "../../infra/state-lease-process-owner.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
-import type { DB } from "../../state/o-state-db.generated.js";
-import type { OStateLeaseIdentity } from "../../state/o-state-lease.types.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
+import type { DB } from "../../state/aurotrone-state-db.generated.js";
+import type { AurotroneStateLeaseIdentity } from "../../state/aurotrone-state-lease.types.js";
 import type { WorkerOperationHandlers } from "../../state/worker-operation-registry.js";
 import { WORKTREE_CREATE_LEASE_SCOPE, WORKTREE_MUTATION_LEASE_SCOPE } from "./capacity-contract.js";
 import {
@@ -101,7 +101,7 @@ function readPendingWorktreesInDatabase(db: EngineConnection): PendingWorktreeSl
 
 function assertPendingWorktreeMutationLease(
   id: string,
-  leases: readonly OStateLeaseIdentity[] = [],
+  leases: readonly AurotroneStateLeaseIdentity[] = [],
 ): void {
   if (!leases.some((lease) => lease.scope === WORKTREE_MUTATION_LEASE_SCOPE && lease.key === id)) {
     throw new Error("Pending worktree mutation requires its retained checkout lease");
@@ -111,7 +111,7 @@ function assertPendingWorktreeMutationLease(
 export function reservePendingWorktreeInDatabase(
   db: EngineConnection,
   value: { record: ManagedWorktreeRecord; owner: StateLeaseProcessOwner },
-  leases: readonly OStateLeaseIdentity[] = [],
+  leases: readonly AurotroneStateLeaseIdentity[] = [],
 ): void {
   const { record } = value;
   assertPendingWorktreeMutationLease(record.id, leases);
@@ -185,7 +185,7 @@ function retainCheckoutForRecovery(
 export function recoverPendingWorktreesInDatabase(
   db: EngineConnection,
   _input: undefined,
-  leases: readonly OStateLeaseIdentity[] = [],
+  leases: readonly AurotroneStateLeaseIdentity[] = [],
 ): void {
   if (
     !leases.some((lease) => lease.scope === WORKTREE_CREATE_LEASE_SCOPE && lease.key === "capacity")
@@ -203,7 +203,7 @@ export function recoverPendingWorktreesInDatabase(
 export function releasePendingWorktreeInDatabase(
   db: EngineConnection,
   { id, retainCheckout }: { id: string; retainCheckout?: boolean },
-  leases: readonly OStateLeaseIdentity[] = [],
+  leases: readonly AurotroneStateLeaseIdentity[] = [],
 ): void {
   assertPendingWorktreeMutationLease(id, leases);
   if (retainCheckout) {
@@ -227,7 +227,7 @@ export function publishPendingWorktreeInDatabase(
   db: EngineConnection,
   id: string,
   record: ManagedWorktreeRecord,
-  leases: readonly OStateLeaseIdentity[] = [],
+  leases: readonly AurotroneStateLeaseIdentity[] = [],
 ): void {
   const slot = readSlots(db).find((candidate) => candidate.record.id === id);
   if (

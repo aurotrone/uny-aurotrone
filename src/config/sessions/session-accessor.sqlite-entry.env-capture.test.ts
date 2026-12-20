@@ -1,7 +1,7 @@
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferredCore } from "../../shared/deferred.js";
-import type { OAgentDatabaseOptions } from "../../state/o-agent-db-contract.js";
+import type { AurotroneAgentDatabaseOptions } from "../../state/aurotrone-agent-db-contract.js";
 import { withMockedPlatform } from "../../test-utils/vitest-spies.js";
 import { cloneEnvWithPlatformSemantics } from "../config-env-vars.js";
 import { patchSessionEntryCore } from "./session-accessor.sqlite-entry.js";
@@ -40,22 +40,22 @@ vi.mock("node:sqlite", () => ({
   },
 }));
 // mock-isolation: A native write must fail instead of opening the fixture's synthetic store.
-vi.mock("../../state/o-agent-db-transaction.js", () => ({
-  runOAgentWriteWithYieldingAdmission: () => {
+vi.mock("../../state/aurotrone-agent-db-transaction.js", () => ({
+  runAurotroneAgentWriteWithYieldingAdmission: () => {
     throw new Error("native entry writes are outside this worker environment-capture test");
   },
 }));
 // mock-isolation: Synthetic platform paths must never acquire real database owners.
-vi.mock("../../state/o-agent-db.js", () => ({
-  getOAgentDatabaseIfOpen: () => undefined,
-  isIncognitoOAgentSqlitePath: () => false,
-  resolveOAgentSqlitePath: (options: OAgentDatabaseOptions) =>
+vi.mock("../../state/aurotrone-agent-db.js", () => ({
+  getAurotroneAgentDatabaseIfOpen: () => undefined,
+  isIncognitoAurotroneAgentSqlitePath: () => false,
+  resolveAurotroneAgentSqlitePath: (options: AurotroneAgentDatabaseOptions) =>
     options.path ?? `${options.env?.AUROTRONE_STATE_DIR}/${options.agentId}.sqlite`,
 }));
 // mock-isolation: The capture producer reaches the worker boundary without acquiring real leases.
-vi.mock("../../state/o-agent-execution.js", () => ({
-  captureOAgentDatabaseExecution: () => ({ release: async () => {} }),
-  supportsOAgentDatabaseExecution: () => true,
+vi.mock("../../state/aurotrone-agent-execution.js", () => ({
+  captureAurotroneAgentDatabaseExecution: () => ({ release: async () => {} }),
+  supportsAurotroneAgentDatabaseExecution: () => true,
 }));
 vi.mock("../future-version-guard.js", () => ({
   ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS_ENV: "AUROTRONE_ALLOW_OLDER_BINARY_DESTRUCTIVE_ACTIONS",
@@ -90,7 +90,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-const mixedCase = { key: "O_State_Dir", readonlyKey: "O_Config_Readonly" };
+const mixedCase = { key: "Aurotrone_State_Dir", readonlyKey: "Aurotrone_Config_Readonly" };
 
 it.each([
   { platform: "win32", ...mixedCase, input: "plain" },

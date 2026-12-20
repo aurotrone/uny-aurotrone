@@ -188,7 +188,7 @@ body.update-dialog-open .sidebar-update-card__status {
 }
 
 .agent-chat__composer-shell:not(.chat-pane-cache__pane:not(.chat-pane-cache__pane--active) *) {
-  anchor-name: --o-refresh-composer;
+  anchor-name: --aurotrone-refresh-composer;
 }
 
 .refresh-notice {
@@ -206,9 +206,9 @@ body.update-dialog-open .sidebar-update-card__status {
 @supports (anchor-name: --a) {
   .refresh-notice {
     top: auto;
-    bottom: calc(anchor(--o-refresh-composer top, 14px) + 10px);
+    bottom: calc(anchor(--aurotrone-refresh-composer top, 14px) + 10px);
     left: anchor(
-      --o-refresh-composer center,
+      --aurotrone-refresh-composer center,
       calc(
         var(--shell-nav-width, 0px) +
           (100vw - var(--shell-nav-width, 0px) - var(--shell-dock-reserve-right, 0px)) / 2
@@ -239,7 +239,7 @@ body.update-dialog-open .sidebar-update-card__status {
   min-height: 44px;
   padding: 8px 8px 8px 14px;
   border: 1px solid color-mix(in srgb, var(--text-strong) 16%, transparent);
-  border-radius: min(28px, calc(28px * var(--o-corner-radius-scale)));
+  border-radius: min(28px, calc(28px * var(--aurotrone-corner-radius-scale)));
   background:
     linear-gradient(var(--chat-composer-surface), var(--chat-composer-surface)),
     var(--bg-content, var(--bg));
@@ -304,7 +304,7 @@ body.update-dialog-open .sidebar-update-card__status {
   min-height: 28px;
   margin-inline-start: 8px;
   padding: 0 12px;
-  border-radius: calc(14px * var(--o-corner-radius-scale));
+  border-radius: calc(14px * var(--aurotrone-corner-radius-scale));
   background: var(--accent);
   color: var(--accent-foreground);
   font-size: calc(13px * var(--control-ui-text-scale));

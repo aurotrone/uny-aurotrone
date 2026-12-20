@@ -32,7 +32,7 @@ import { getRuntimeConfig } from "../config/io.js";
 import { withSessionActorStorage } from "../config/sessions/session-actor-storage-acquisition.js";
 import { captureSessionEntryMetadataRead } from "../config/sessions/session-entry-source-authority.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import { logWarn } from "../logger.js";
 import { isTestDefaultMemorySlotDisabled } from "../plugins/config-state.js";
@@ -124,7 +124,7 @@ type ToolsInvokeOutcome =
       };
     };
 
-function resolveSessionTarget(params: { cfg: OConfig; input: ToolsInvokeInput }) {
+function resolveSessionTarget(params: { cfg: AurotroneConfig; input: ToolsInvokeInput }) {
   const rawSessionKey = normalizeOptionalString(params.input.sessionKey) ?? "main";
   const resolved = resolveRequestedSessionAgentId(
     params.cfg,
@@ -145,7 +145,7 @@ function resolveSessionTarget(params: { cfg: OConfig; input: ToolsInvokeInput })
   };
 }
 
-function resolveMemoryToolDisableReasons(cfg: OConfig): string[] {
+function resolveMemoryToolDisableReasons(cfg: AurotroneConfig): string[] {
   if (!process.env.VITEST) {
     return [];
   }
@@ -207,7 +207,7 @@ function resolveToolSource(tool: AnyAgentTool): "core" | "plugin" | "mcp" | "cha
 }
 
 type InvokeGatewayToolParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   input: ToolsInvokeInput;
   messageChannel?: string;
   accountId?: string;
@@ -215,7 +215,7 @@ type InvokeGatewayToolParams = {
   agentThreadId?: string;
   authenticatedUserProfile?: GatewayClient["authenticatedUserProfile"];
   operatorRoleActor?: NonNullable<GatewayClient["internal"]>["operatorRoleActor"];
-  oIdPrincipal?: NonNullable<GatewayClient["internal"]>["oIdPrincipal"];
+  aurotroneIdPrincipal?: NonNullable<GatewayClient["internal"]>["aurotroneIdPrincipal"];
   operatorScopes?: readonly string[];
   approvalReviewerDeviceId?: string;
   senderIsOwner?: boolean;
@@ -320,7 +320,7 @@ async function invokeGatewayToolWithSignal(
   const client = createSyntheticPluginRuntimeClient({
     ...(authenticatedUserProfile ? { authenticatedUserProfile } : {}),
     operatorRoleActor: params.operatorRoleActor,
-    oIdPrincipal: params.oIdPrincipal ?? sourceClient?.internal?.oIdPrincipal,
+    aurotroneIdPrincipal: params.aurotroneIdPrincipal ?? sourceClient?.internal?.aurotroneIdPrincipal,
     scopes: [...(params.operatorScopes ?? [])],
   });
   const sessionEntry = params.preparedSession
@@ -344,7 +344,7 @@ async function invokeGatewayToolWithSignal(
     key: string,
     agentId: string,
     authorizeMissing: (
-      cfg: OConfig,
+      cfg: AurotroneConfig,
       prepared?: Parameters<typeof authorizeSessionAgentRun>[1],
     ) => ReturnType<typeof authorizeGatewaySessionCreation> | null,
   ) => {

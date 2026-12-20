@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { setActiveDegradedSecretOwners } from "../../secrets/runtime-degraded-state.js";
 import { captureFullEnv } from "../../test-utils/env.js";
 import type { CreateSandboxBackendParams, SandboxBackendHandle } from "./backend.types.js";
@@ -44,7 +44,7 @@ const {
 } = await import("./ssh-backend.js");
 const tempDirs = createTempDirTracker();
 
-function createConfig(): OConfig {
+function createConfig(): AurotroneConfig {
   const { mode, backend, scope, workspaceAccess, ssh } = createBackendSandboxConfig({
     target: "peter@example.com:2222",
   });
@@ -54,13 +54,13 @@ function createConfig(): OConfig {
 function createSession() {
   return {
     command: "ssh",
-    configPath: path.join(os.tmpdir(), "o-test-ssh-config"),
-    host: "o-sandbox",
+    configPath: path.join(os.tmpdir(), "aurotrone-test-ssh-config"),
+    host: "aurotrone-sandbox",
   };
 }
 
 function runtimeEntry(scope = "worker") {
-  const runtimeId = `o-ssh-${scope}-abcd1234`;
+  const runtimeId = `aurotrone-ssh-${scope}-abcd1234`;
   return {
     containerName: runtimeId,
     backendId: "ssh",
@@ -159,7 +159,7 @@ function createBackendSandboxConfig(params?: { binds?: string[]; target?: string
             backend: "ssh",
             scope: "session",
             workspaceAccess: "rw",
-            ssh: { workspaceRoot: "/remote/o", target: params?.target },
+            ssh: { workspaceRoot: "/remote/aurotrone", target: params?.target },
             docker: { binds: params?.binds },
           },
         },
@@ -170,9 +170,9 @@ function createBackendSandboxConfig(params?: { binds?: string[]; target?: string
 }
 
 async function skillsFixture() {
-  const skillsWorkspaceDir = tempDirs.make("o-ssh-skills-");
+  const skillsWorkspaceDir = tempDirs.make("aurotrone-ssh-skills-");
   await fs.mkdir(path.join(skillsWorkspaceDir, "skills", "demo"), { recursive: true });
-  const runtimePaths = resolveSshRuntimePaths("/remote/o", "agent:worker");
+  const runtimePaths = resolveSshRuntimePaths("/remote/aurotrone", "agent:worker");
   const skillsWorkdir = path.posix.join(runtimePaths.remoteSkillsWorkspaceDir, "skills", "demo");
   return { skillsWorkspaceDir, runtimePaths, skillsWorkdir };
 }
@@ -228,7 +228,7 @@ function createBackend(overrides: Partial<CreateSandboxBackendParams> = {}) {
 function createPreprovisionedBackend(overrides: Partial<CreateSandboxBackendParams> = {}) {
   return createPreprovisionedSshSandboxBackend(createBackendParams(undefined, overrides), {
     runtimeId: "remote-exec:environment-1:7:11",
-    remoteWorkspaceDir: "/srv/o/workspaces/session-1",
+    remoteWorkspaceDir: "/srv/aurotrone/workspaces/session-1",
   });
 }
 
@@ -254,13 +254,13 @@ describe("ssh sandbox backend", () => {
   });
 
   it("preserves shared runtime identity and hashes workspace-qualified scopes", () => {
-    expect(resolveSshRuntimePaths("/remote/o", "shared").runtimeId).toBe(
-      "o-ssh-shared-8198076c",
+    expect(resolveSshRuntimePaths("/remote/aurotrone", "shared").runtimeId).toBe(
+      "aurotrone-ssh-shared-8198076c",
     );
     expect(
-      resolveSshRuntimePaths("/remote/o", `agent:main:workspace:${"a".repeat(32)}`)
+      resolveSshRuntimePaths("/remote/aurotrone", `agent:main:workspace:${"a".repeat(32)}`)
         .runtimeId,
-    ).toMatch(/^o-ssh-workspace-[a-f0-9]{32}$/);
+    ).toMatch(/^aurotrone-ssh-workspace-[a-f0-9]{32}$/);
   });
 
   it("uses the derived registry agent for both validation and SSH settings", async () => {
@@ -289,10 +289,10 @@ describe("ssh sandbox backend", () => {
     });
     expect(settingsAt()).toMatchObject({
       target: "peter@example.com:2222",
-      workspaceRoot: "/remote/o",
+      workspaceRoot: "/remote/aurotrone",
       identityData: "MATERIALIZED WORKER IDENTITY",
     });
-    expect(commandAt().remoteCommand).toContain("/remote/o/o-ssh-agent-worker");
+    expect(commandAt().remoteCommand).toContain("/remote/aurotrone/aurotrone-ssh-agent-worker");
   });
 
   it("rejects a cold agent owner before opening an SSH management session", async () => {
@@ -386,7 +386,7 @@ describe("ssh sandbox backend", () => {
 
     expect(sshMocks.spawnCommand).toHaveBeenCalledTimes(2);
     const cleanup = requirePreparedSshInvocation(1);
-    expect(cleanup.argv.at(-1)).toContain("o-sandbox-exec-cleanup");
+    expect(cleanup.argv.at(-1)).toContain("aurotrone-sandbox-exec-cleanup");
     expect(cleanup.argv.join(" ")).not.toContain(sentinel);
     expect(sshMocks.disposeSshSandboxSession).toHaveBeenCalledOnce();
   });
@@ -474,7 +474,7 @@ describe("ssh sandbox backend", () => {
     expect(execSpec.argv.slice(0, 4)).toEqual(["ssh", "-F", createSession().configPath, "-T"]);
     expect(execSpec.argv).toContain(createSession().host);
     expect(requirePreparedSshInvocation().stdin).toContain(
-      "/remote/o/o-ssh-agent-worker",
+      "/remote/aurotrone/aurotrone-ssh-agent-worker",
     );
     expect(sshMocks.uploadDirectoryToSshTarget).toHaveBeenCalledTimes(3);
     expectUpload(0, "/tmp/workspace", "/workspace");
@@ -531,14 +531,14 @@ describe("ssh sandbox backend", () => {
 
       expect(sshMocks.spawnCommand).toHaveBeenCalledTimes(2);
       expect(requirePreparedSshInvocation(1).argv.at(-1)).toContain(
-        "o-sandbox-exec-cleanup",
+        "aurotrone-sandbox-exec-cleanup",
       );
       expect(sshMocks.disposeSshSandboxSession).toHaveBeenCalledTimes(2);
     },
   );
 
   it("adopts a preprovisioned workdir without clearing or uploading placement files", async () => {
-    const remoteWorkspaceDir = "/srv/o/workspaces/session-1";
+    const remoteWorkspaceDir = "/srv/aurotrone/workspaces/session-1";
     const backend = await createPreprovisionedBackend({
       agentWorkspaceDir: "/tmp/agent",
       skillsWorkspaceDir: "/tmp/skills",
@@ -555,13 +555,13 @@ describe("ssh sandbox backend", () => {
     expect(sshMocks.runSshSandboxCommand).not.toHaveBeenCalled();
     await backend.runShellCommand({ script: "pwd" });
     expect(sshMocks.uploadDirectoryToSshTarget).not.toHaveBeenCalled();
-    expect(String(commandAt().remoteCommand)).not.toContain("o-sandbox-clear");
+    expect(String(commandAt().remoteCommand)).not.toContain("aurotrone-sandbox-clear");
 
     await finalize(backend, execSpec);
   });
 
   it("validates remote workdirs before exec accepts backend-owned cwd", async () => {
-    const root = "/remote/o/o-ssh-agent-worker-abcd1234";
+    const root = "/remote/aurotrone/aurotrone-ssh-agent-worker-abcd1234";
     const workspaceSrc = `${root}/workspace/src`;
     const agentSrc = `${root}/agent/src`;
     sshMocks.runSshSandboxCommand
@@ -576,7 +576,7 @@ describe("ssh sandbox backend", () => {
     await expect(backend.validateWorkdir?.(agentSrc)).resolves.toBe(agentSrc);
 
     const validationCommand = String(commandAt(1).remoteCommand);
-    expect(validationCommand).toContain("o-validate-workdir");
+    expect(validationCommand).toContain("aurotrone-validate-workdir");
     expect(validationCommand).toContain("remote directory must stay under root");
     const agentValidationCommand = String(commandAt(3).remoteCommand);
     expect(agentValidationCommand).toContain(`${root}/agent`);
@@ -650,7 +650,7 @@ describe("ssh sandbox backend", () => {
   });
 
   it("clears stale remote materialized skills when the local copy is missing", async () => {
-    const tmpDir = tempDirs.make("o-ssh-skills-");
+    const tmpDir = tempDirs.make("aurotrone-ssh-skills-");
     const skillsWorkspaceDir = path.join(tmpDir, "missing");
     const backend = await createBackend({ skillsWorkspaceDir });
 
@@ -658,7 +658,7 @@ describe("ssh sandbox backend", () => {
 
     expect(sshMocks.uploadDirectoryToSshTarget).not.toHaveBeenCalled();
     const commandParams = commandAt(1);
-    expect(commandParams.remoteCommand).toContain("o-sandbox-clear");
+    expect(commandParams.remoteCommand).toContain("aurotrone-sandbox-clear");
     expect(commandParams.remoteCommand).toContain("/workspace/.aurotrone/sandbox-skills");
     await finalize(backend, execSpec);
   });

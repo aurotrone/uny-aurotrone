@@ -5,7 +5,7 @@ import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.j
 import { getAgentEventLifecycleGeneration } from "../../infra/agent-events.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureUserProfilesSchema } from "../../state/user-profiles-schema.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { agentWaitHandler } from "../server-methods/agent.js";
 import { createGatewayRequestContext } from "../server-request-context.js";
 import { makeContextParams } from "../server-request-context.test-support.js";
@@ -13,7 +13,7 @@ import { roleClient, rolePolicyConfig } from "../session-sharing.test-utils.js";
 import { setGatewayDedupeEntry } from "./agent-job.js";
 
 it("returns a completed run's payloads only to a caller that can read the session's history", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = rolePolicyConfig();
     setRuntimeConfigSnapshot(cfg);
     ensureUserProfilesSchema({});

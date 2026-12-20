@@ -14,14 +14,14 @@ import { loadGatewayStartupConfigSnapshot } from "../gateway/server-startup-conf
 import { resolveBundledDirFromPackageRoot } from "../plugins/bundled-dir.js";
 import { readPluginDoctorContracts } from "../plugins/doctor-contract-registry.js";
 import { resolveProviderChannelLoginChoice } from "../plugins/provider-login-options.js";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import {
   listConfigCorpusFixtureNames,
   readConfigCorpusFixture,
 } from "./config-corpus.test-support.js";
 import { createConfigIO } from "./io.js";
-import type { OConfig } from "./types.js";
+import type { AurotroneConfig } from "./types.js";
 import { validateConfigObjectWithPlugins } from "./validation.js";
 
 const bundledPluginsDir = resolveBundledDirFromPackageRoot(
@@ -34,7 +34,7 @@ if (!bundledPluginsDir) {
 const fixtureNames = listConfigCorpusFixtureNames();
 const expectations: Record<
   string,
-  { providers: string[]; model?: string; sourceConfig?: OConfig }
+  { providers: string[]; model?: string; sourceConfig?: AurotroneConfig }
 > = {
   "agent-override.json": { providers: ["openai", "fixture-provider"] },
   "api-key-no-models.json": { providers: ["openai"] },
@@ -99,8 +99,8 @@ const expectations: Record<
 
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterEach(async () => {
-    await closeOAgentDatabasesAsync();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync();
+    await closeAurotroneStateDatabaseAsync();
     vi.unstubAllEnvs();
     cleanup();
   }),
@@ -129,7 +129,7 @@ function stubEnv(env: NodeJS.ProcessEnv, values: Record<string, string>) {
 
 describe("operator config startup corpus", () => {
   it("retains authored heartbeat input and requires Doctor before startup", async () => {
-    const { home, configPath, env, createIO } = fixture("o-heartbeat-retirement-");
+    const { home, configPath, env, createIO } = fixture("aurotrone-heartbeat-retirement-");
     const legacy = {
       agents: {
         entries: { main: { workspace: path.join(home, "workspace") } },
@@ -164,7 +164,7 @@ describe("operator config startup corpus", () => {
   });
 
   it("preserves ambient channel ownership when retiring Copilot discovery", async () => {
-    const { home, configPath, env, createIO } = fixture("o-copilot-owner-");
+    const { home, configPath, env, createIO } = fixture("aurotrone-copilot-owner-");
     writeJson(configPath, {
       agents: { list: [{ id: "worker", default: true }, { id: "other" }] },
       plugins: {
@@ -201,7 +201,7 @@ describe("operator config startup corpus", () => {
   it.each([false, null])(
     "retains included Copilot discovery.enabled=%j until Doctor migrates it",
     async (enabled) => {
-      const { home, configPath, env, createIO } = fixture("o-copilot-migration-");
+      const { home, configPath, env, createIO } = fixture("aurotrone-copilot-migration-");
       const legacy = {
         plugins: {
           entries: { "github-copilot": { enabled: true, config: { discovery: { enabled } } } },
@@ -244,7 +244,7 @@ describe("operator config startup corpus", () => {
     "%s loads, prepares model rows, and offers provider login",
     async (name) => {
       const { home, stateDir, configPath, env, createIO } = fixture(
-        "o-config-corpus-",
+        "aurotrone-config-corpus-",
         true,
       );
       stubEnv(env, {
@@ -258,7 +258,7 @@ describe("operator config startup corpus", () => {
       });
       const pluginDir = path.join(home, "external-plugin");
       fs.mkdirSync(pluginDir);
-      writeJson(path.join(pluginDir, "o.plugin.json"), {
+      writeJson(path.join(pluginDir, "aurotrone.plugin.json"), {
         id: "fixture-extension",
         configSchema: {
           type: "object",

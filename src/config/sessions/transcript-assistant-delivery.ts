@@ -15,11 +15,11 @@ export { projectAssistantTranscriptText } from "./transcript-assistant-delivery-
 type AssistantDirectiveMessage = {
   content?: unknown;
   display?: boolean;
-  oDelivery?: unknown;
+  aurotroneDelivery?: unknown;
   role?: unknown;
 };
 
-type AssistantDeliveryFacts = NonNullable<AssistantHistoryMessage["oDelivery"]>;
+type AssistantDeliveryFacts = NonNullable<AssistantHistoryMessage["aurotroneDelivery"]>;
 
 export type PrepareAssistantTranscriptMessage = <T extends AssistantHistoryMessage>(
   message: T,
@@ -33,8 +33,8 @@ export function recordAssistantManagedMediaUrls<T extends AssistantDirectiveMess
   const mediaUrls = Array.from(new Set(urls?.map((url) => url.trim()).filter(Boolean) ?? []));
   if (message.role === "assistant" && mediaUrls.length > 0) {
     Object.assign(message, {
-      oDelivery: {
-        ...(isRecord(message.oDelivery) ? message.oDelivery : {}),
+      aurotroneDelivery: {
+        ...(isRecord(message.aurotroneDelivery) ? message.aurotroneDelivery : {}),
         mediaUrls,
       },
     });
@@ -104,14 +104,14 @@ export function applyAssistantDeliveryDirectives<T extends AssistantDirectiveMes
     Object.assign(message, { display: true });
   }
   if (facts) {
-    const currentFacts = isRecord(message.oDelivery) ? message.oDelivery : undefined;
+    const currentFacts = isRecord(message.aurotroneDelivery) ? message.aurotroneDelivery : undefined;
     const mergedFacts = { ...currentFacts, ...facts };
     if (facts.replyToId) {
       delete mergedFacts.replyToCurrent;
     } else if (facts.replyToCurrent) {
       delete mergedFacts.replyToId;
     }
-    Object.assign(message, { oDelivery: mergedFacts });
+    Object.assign(message, { aurotroneDelivery: mergedFacts });
   }
   return recordAssistantManagedMediaUrls(message, options?.managedMediaUrls);
 }

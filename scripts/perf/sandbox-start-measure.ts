@@ -107,20 +107,20 @@ case "$1" in
     fi
     read -r config_hash < "$SANDBOX_MEASURE_CONTAINER"
     case "$3" in
-      *'"State":{{json .State}}'*) printf '{"Id":"%s","State":{"Running":true,"Paused":false},"Labels":{"o.configHash":"%s"},"ReadonlyRootfs":true,"Mounts":[],"Tmpfs":{}}\\n' "$SANDBOX_MEASURE_ID" "$config_hash" ;;
+      *'"State":{{json .State}}'*) printf '{"Id":"%s","State":{"Running":true,"Paused":false},"Labels":{"aurotrone.configHash":"%s"},"ReadonlyRootfs":true,"Mounts":[],"Tmpfs":{}}\\n' "$SANDBOX_MEASURE_ID" "$config_hash" ;;
       '{{.Id}} {{.State.Running}} {{.State.Paused}}') printf '%s true false\\n' "$SANDBOX_MEASURE_ID" ;;
       '{{.State.Paused}}') if [ -f "$SANDBOX_MEASURE_CONTAINER.paused" ]; then printf 'true\\n'; else printf 'false\\n'; fi ;;
       '{{.State.Running}}') printf 'true\n' ;;
       '{{.Id}} {{.HostConfig.ReadonlyRootfs}}') printf '%s true\n' "$SANDBOX_MEASURE_ID" ;;
       *'.State.Running}'*'.HostConfig.ReadonlyRootfs}'*) printf '%s\ntrue\ntrue\n%s\n' "$SANDBOX_MEASURE_ID" "$config_hash" ;;
-      *'o.configHash'*) printf '%s\n' "$config_hash" ;;
+      *'aurotrone.configHash'*) printf '%s\n' "$config_hash" ;;
       '{{.Id}}') printf '%s\n' "$SANDBOX_MEASURE_ID" ;;
       *) printf 'Unsupported fixture inspection\n' >&2; exit 2 ;;
     esac ;;
   create)
     for argument do
       case "$argument" in
-        o.configHash=*) printf '%s\n' "\${argument#o.configHash=}" > "$SANDBOX_MEASURE_CONTAINER" ;;
+        aurotrone.configHash=*) printf '%s\n' "\${argument#aurotrone.configHash=}" > "$SANDBOX_MEASURE_CONTAINER" ;;
       esac
     done
     printf '%s\n' "$SANDBOX_MEASURE_ID" ;;

@@ -79,7 +79,7 @@ struct ExecAllowlistTests {
 
     @Test func `approval cwd snapshot rejects directory replacement`() throws {
         let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("o-approval-cwd-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-approval-cwd-\(UUID().uuidString)", isDirectory: true)
         let approved = root.appendingPathComponent("approved", isDirectory: true)
         let moved = root.appendingPathComponent("moved", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: root) }
@@ -193,12 +193,12 @@ struct ExecAllowlistTests {
     }
 
     @Test func `match normalizes macOS private var alias`() {
-        let entry = ExecAllowlistEntry(pattern: "/var/tmp/o-tool")
+        let entry = ExecAllowlistEntry(pattern: "/var/tmp/aurotrone-tool")
         let resolution = ExecCommandResolution(
-            rawExecutable: "/var/tmp/o-tool",
-            resolvedPath: "/var/tmp/o-tool",
-            resolvedRealPath: "/private/var/tmp/o-tool",
-            executableName: "o-tool",
+            rawExecutable: "/var/tmp/aurotrone-tool",
+            resolvedPath: "/var/tmp/aurotrone-tool",
+            resolvedRealPath: "/private/var/tmp/aurotrone-tool",
+            executableName: "aurotrone-tool",
             cwd: nil)
         #expect(ExecAllowlistMatcher.match(entries: [entry], resolution: resolution) != nil)
     }
@@ -444,7 +444,7 @@ struct ExecAllowlistTests {
 
     @Test func `direct PATH command binds to resolved executable`() throws {
         let root = FileManager().temporaryDirectory
-            .appendingPathComponent("o-bind-path-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-bind-path-\(UUID().uuidString)", isDirectory: true)
             .resolvingSymlinksInPath()
         defer { try? FileManager().removeItem(at: root) }
         try FileManager().createDirectory(at: root, withIntermediateDirectories: true)
@@ -467,7 +467,7 @@ struct ExecAllowlistTests {
 
     @Test func `symlink allowlist match and execution stay bound to canonical target`() throws {
         let root = FileManager().temporaryDirectory
-            .appendingPathComponent("o-bind-symlink-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("aurotrone-bind-symlink-\(UUID().uuidString)", isDirectory: true)
             .resolvingSymlinksInPath()
         defer { try? FileManager().removeItem(at: root) }
         try FileManager().createDirectory(at: root, withIntermediateDirectories: true)
@@ -770,10 +770,10 @@ struct ExecAllowlistTests {
     }
 
     @Test func `resolve for allowlist splits shell chains`() {
-        let command = ["/bin/sh", "-c", "echo allowlisted && /usr/bin/touch /tmp/o-allowlist-test"]
+        let command = ["/bin/sh", "-c", "echo allowlisted && /usr/bin/touch /tmp/aurotrone-allowlist-test"]
         let resolutions = ExecCommandResolution.resolveForAllowlist(
             command: command,
-            rawCommand: "echo allowlisted && /usr/bin/touch /tmp/o-allowlist-test",
+            rawCommand: "echo allowlisted && /usr/bin/touch /tmp/aurotrone-allowlist-test",
             cwd: nil,
             env: ["PATH": "/usr/bin:/bin"])
         #expect(resolutions.count == 2)
@@ -890,8 +890,8 @@ struct ExecAllowlistTests {
     }
 
     @Test func `resolve for allowlist uses wrapper argv payload even with canonical raw command`() {
-        let command = ["/bin/sh", "-c", "echo allowlisted && /usr/bin/touch /tmp/o-allowlist-test"]
-        let canonicalRaw = "/bin/sh -c \"echo allowlisted && /usr/bin/touch /tmp/o-allowlist-test\""
+        let command = ["/bin/sh", "-c", "echo allowlisted && /usr/bin/touch /tmp/aurotrone-allowlist-test"]
+        let canonicalRaw = "/bin/sh -c \"echo allowlisted && /usr/bin/touch /tmp/aurotrone-allowlist-test\""
         let resolutions = ExecCommandResolution.resolveForAllowlist(
             command: command,
             rawCommand: canonicalRaw,
@@ -955,30 +955,30 @@ struct ExecAllowlistTests {
     }
 
     @Test func `resolve for allowlist fails closed on command substitution`() {
-        let command = ["/bin/sh", "-c", "echo $(/usr/bin/touch /tmp/o-allowlist-test-subst)"]
+        let command = ["/bin/sh", "-c", "echo $(/usr/bin/touch /tmp/aurotrone-allowlist-test-subst)"]
         let resolutions = ExecCommandResolution.resolveForAllowlist(
             command: command,
-            rawCommand: "echo $(/usr/bin/touch /tmp/o-allowlist-test-subst)",
+            rawCommand: "echo $(/usr/bin/touch /tmp/aurotrone-allowlist-test-subst)",
             cwd: nil,
             env: ["PATH": "/usr/bin:/bin"])
         #expect(resolutions.isEmpty)
     }
 
     @Test func `resolve for allowlist fails closed on quoted command substitution`() {
-        let command = ["/bin/sh", "-c", "echo \"ok $(/usr/bin/touch /tmp/o-allowlist-test-quoted-subst)\""]
+        let command = ["/bin/sh", "-c", "echo \"ok $(/usr/bin/touch /tmp/aurotrone-allowlist-test-quoted-subst)\""]
         let resolutions = ExecCommandResolution.resolveForAllowlist(
             command: command,
-            rawCommand: "echo \"ok $(/usr/bin/touch /tmp/o-allowlist-test-quoted-subst)\"",
+            rawCommand: "echo \"ok $(/usr/bin/touch /tmp/aurotrone-allowlist-test-quoted-subst)\"",
             cwd: nil,
             env: ["PATH": "/usr/bin:/bin"])
         #expect(resolutions.isEmpty)
     }
 
     @Test func `resolve for allowlist fails closed on line-continued command substitution`() {
-        let command = ["/bin/sh", "-c", "echo $\\\n(/usr/bin/touch /tmp/o-allowlist-test-line-cont-subst)"]
+        let command = ["/bin/sh", "-c", "echo $\\\n(/usr/bin/touch /tmp/aurotrone-allowlist-test-line-cont-subst)"]
         let resolutions = ExecCommandResolution.resolveForAllowlist(
             command: command,
-            rawCommand: "echo $\\\n(/usr/bin/touch /tmp/o-allowlist-test-line-cont-subst)",
+            rawCommand: "echo $\\\n(/usr/bin/touch /tmp/aurotrone-allowlist-test-line-cont-subst)",
             cwd: nil,
             env: ["PATH": "/usr/bin:/bin"])
         #expect(resolutions.isEmpty)
@@ -988,11 +988,11 @@ struct ExecAllowlistTests {
         let command = [
             "/bin/sh",
             "-c",
-            "echo ok && $\\\n(/usr/bin/touch /tmp/o-allowlist-test-chained-line-cont-subst)",
+            "echo ok && $\\\n(/usr/bin/touch /tmp/aurotrone-allowlist-test-chained-line-cont-subst)",
         ]
         let resolutions = ExecCommandResolution.resolveForAllowlist(
             command: command,
-            rawCommand: "echo ok && $\\\n(/usr/bin/touch /tmp/o-allowlist-test-chained-line-cont-subst)",
+            rawCommand: "echo ok && $\\\n(/usr/bin/touch /tmp/aurotrone-allowlist-test-chained-line-cont-subst)",
             cwd: nil,
             env: ["PATH": "/usr/bin:/bin"])
         #expect(resolutions.isEmpty)
@@ -1063,7 +1063,7 @@ struct ExecAllowlistTests {
             "/usr/bin/env",
             "/bin/sh",
             "-c",
-            "echo allowlisted && /usr/bin/touch /tmp/o-allowlist-test",
+            "echo allowlisted && /usr/bin/touch /tmp/aurotrone-allowlist-test",
         ]
         let resolutions = ExecCommandResolution.resolveForAllowlist(
             command: command,
@@ -1076,10 +1076,10 @@ struct ExecAllowlistTests {
     }
 
     @Test func `resolve for allowlist unwraps env dispatch wrappers inside shell segments`() {
-        let command = ["/bin/sh", "-c", "env /usr/bin/touch /tmp/o-allowlist-test"]
+        let command = ["/bin/sh", "-c", "env /usr/bin/touch /tmp/aurotrone-allowlist-test"]
         let resolutions = ExecCommandResolution.resolveForAllowlist(
             command: command,
-            rawCommand: "env /usr/bin/touch /tmp/o-allowlist-test",
+            rawCommand: "env /usr/bin/touch /tmp/aurotrone-allowlist-test",
             cwd: nil,
             env: ["PATH": "/usr/bin:/bin"])
         #expect(resolutions.count == 1)
@@ -1088,10 +1088,10 @@ struct ExecAllowlistTests {
     }
 
     @Test func `resolve for allowlist preserves env assignments inside shell segments`() {
-        let command = ["/bin/sh", "-c", "env FOO=bar /usr/bin/touch /tmp/o-allowlist-test"]
+        let command = ["/bin/sh", "-c", "env FOO=bar /usr/bin/touch /tmp/aurotrone-allowlist-test"]
         let resolutions = ExecCommandResolution.resolveForAllowlist(
             command: command,
-            rawCommand: "env FOO=bar /usr/bin/touch /tmp/o-allowlist-test",
+            rawCommand: "env FOO=bar /usr/bin/touch /tmp/aurotrone-allowlist-test",
             cwd: nil,
             env: ["PATH": "/usr/bin:/bin"])
         #expect(resolutions.count == 1)

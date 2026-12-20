@@ -1,5 +1,5 @@
 import path from "node:path";
-import { readFileHandleBounded, root } from "o/plugin-sdk/file-access-runtime";
+import { readFileHandleBounded, root } from "aurotrone/plugin-sdk/file-access-runtime";
 
 export async function readPrivateNativeHostFile(filePath: string, executable: boolean) {
   const resolved = path.resolve(filePath);

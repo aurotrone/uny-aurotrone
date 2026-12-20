@@ -9,7 +9,7 @@ import { withWorktreePreparationTiming } from "../../agents/worktrees/preparatio
 import * as diagnostics from "../../infra/diagnostic-events.js";
 import { withDiagnosticsTimelineObserver } from "../../infra/diagnostics-timeline.js";
 import { runCommandWithTimeout } from "../../process/exec.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { startChatSendDiagnostics } from "../server-methods/chat-send-diagnostics.js";
 import { prepareSandboxCheckpointFixture } from "./local-workspace-incremental.test-support.js";
 import { withLocalWorkspaceProjection } from "./local-workspace-projection.js";
@@ -475,7 +475,7 @@ export async function proveWarmWorkspaceConflictRecovery(owner: LocalWorkspaceOw
   expect((await readLocalWorkspaceProjection(owner.worktree.id))?.pending_ref).toBeTruthy();
   await expectText(projection, "source.txt", "guest conflict\n");
   await expectText(canonical, "source.txt", "human conflict\n");
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   await expect(prepareSandboxCheckpointFixture(owner)).rejects.toThrow("conflict");
   await expectText(projection, "source.txt", "guest conflict\n");
   await expectText(canonical, "source.txt", "human conflict\n");
@@ -506,7 +506,7 @@ export async function proveColdPreparationCapacityIsolation(
     import("../../agents/sandbox/local-workspace.js"),
     import("../../agents/sandbox/config.js"),
     import("./local-workspace-template.js"),
-    import("../../state/o-state-lease.js"),
+    import("../../state/aurotrone-state-lease.js"),
     import("../../agents/worktrees/capacity-contract.js"),
     import("../../agents/worktrees/run-end-lifecycle.js"),
     import("../../agents/worktrees/registry.js"),
@@ -557,7 +557,7 @@ export async function proveColdPreparationCapacityIsolation(
   try {
     await gate.waitForEntry(preparing, "Cold preparation never started", signal);
     const contend = (scope: string, key: string) =>
-      leases.withOStateLeaseAsync(
+      leases.withAurotroneStateLeaseAsync(
         { scope, key, leaseMs: 60_000, waitMs: 0 },
         captureWorktreeRunEndContext(process.env),
         async () => {},

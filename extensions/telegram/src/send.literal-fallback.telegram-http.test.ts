@@ -1,4 +1,4 @@
-import * as bindings from "o/plugin-sdk/session-binding-runtime";
+import * as bindings from "aurotrone/plugin-sdk/session-binding-runtime";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { prepareTelegramConversationFork } from "./conversation-fork.js";
 import { sendMessageTelegram } from "./send.js";

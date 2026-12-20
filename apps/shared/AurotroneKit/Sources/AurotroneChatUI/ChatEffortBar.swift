@@ -4,18 +4,18 @@ import SwiftUI
 /// The phone effort bar: the level on a draggable track with one stop per level the model offers, and
 /// the speed when the model has speed options. Only levels show; the name on the right follows the drag.
 struct ChatEffortBar: View {
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     /// In the model sheet's Effort page the bar sits in a list row, which draws its own card.
     var isSheetPage = false
     @State private var preview = ChatEffortPreview()
 
     var body: some View {
         let options = self.viewModel.showsThinkingPicker ? self.viewModel.thinkingLevelOptions : []
-        let current = OChatViewModel.normalizedThinkingLevel(self.viewModel.thinkingLevel)
-        let selectedIndex = options.firstIndex { OChatViewModel.normalizedThinkingLevel($0.id) == current }
+        let current = AurotroneChatViewModel.normalizedThinkingLevel(self.viewModel.thinkingLevel)
+        let selectedIndex = options.firstIndex { AurotroneChatViewModel.normalizedThinkingLevel($0.id) == current }
         let shownIndex = self.preview.index(in: options) ?? selectedIndex
         let level = shownIndex.map { options[$0].displayLabel }
-            ?? OChatThinkingLevelOption.displayLabel(for: self.viewModel.thinkingLevel)
+            ?? AurotroneChatThinkingLevelOption.displayLabel(for: self.viewModel.thinkingLevel)
         let lockReason = self.viewModel.composerPhoneEffortLockReason
         let showsInlineSpeed = !self.isSheetPage && self.viewModel.selectedModelSupportsFastMode
         // Saves happen in the background; only a missing permission locks the controls.
@@ -24,13 +24,13 @@ struct ChatEffortBar: View {
             if !options.isEmpty {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text("Effort")
-                        .font(self.isSheetPage ? OChatTypography.settingsBody :
-                            OChatTypography.body(size: 15, weight: .regular, relativeTo: .subheadline))
-                        .foregroundStyle(self.isSheetPage ? Color.primary : OChatTheme.muted)
+                        .font(self.isSheetPage ? AurotroneChatTypography.settingsBody :
+                            AurotroneChatTypography.body(size: 15, weight: .regular, relativeTo: .subheadline))
+                        .foregroundStyle(self.isSheetPage ? Color.primary : AurotroneChatTheme.muted)
                     Spacer(minLength: 8)
                     Text(verbatim: level)
-                        .font(self.isSheetPage ? OChatTypography.settingsBody :
-                            OChatTypography.body(size: 15, weight: .semibold, relativeTo: .subheadline))
+                        .font(self.isSheetPage ? AurotroneChatTypography.settingsBody :
+                            AurotroneChatTypography.body(size: 15, weight: .semibold, relativeTo: .subheadline))
                         .foregroundStyle(self.isSheetPage ? Color(uiColor: .secondaryLabel) : Color.primary)
                         .accessibilityIdentifier("chat-effort-bar-level")
                 }
@@ -58,8 +58,8 @@ struct ChatEffortBar: View {
             if showsInlineSpeed {
                 HStack(spacing: 12) {
                     Text("Speed")
-                        .font(OChatTypography.body(size: 15, weight: .regular, relativeTo: .subheadline))
-                        .foregroundStyle(OChatTheme.muted)
+                        .font(AurotroneChatTypography.body(size: 15, weight: .regular, relativeTo: .subheadline))
+                        .foregroundStyle(AurotroneChatTheme.muted)
                         .accessibilityHidden(true)
                     Spacer(minLength: 8)
                     ChatEffortSpeedPicker(viewModel: self.viewModel)
@@ -71,8 +71,8 @@ struct ChatEffortBar: View {
             }
             if let lockReason {
                 Text(verbatim: lockReason)
-                    .font(OChatTypography.body(size: 13, weight: .regular, relativeTo: .footnote))
-                    .foregroundStyle(OChatTheme.muted)
+                    .font(AurotroneChatTypography.body(size: 13, weight: .regular, relativeTo: .footnote))
+                    .foregroundStyle(AurotroneChatTheme.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("chat-effort-bar-locked")
             }
@@ -104,16 +104,16 @@ struct ChatEffortPreview {
 
     var levelID: String?
 
-    func index(in levels: [OChatThinkingLevelOption]) -> Int? {
+    func index(in levels: [AurotroneChatThinkingLevelOption]) -> Int? {
         guard levels.count > 1, let levelID else { return nil }
         return levels.firstIndex { $0.id == levelID }
     }
 
-    mutating func reconcile(with levels: [OChatThinkingLevelOption]) {
+    mutating func reconcile(with levels: [AurotroneChatThinkingLevelOption]) {
         if self.index(in: levels) == nil { self.levelID = nil }
     }
 
-    mutating func finish(_ selection: Selection, in levels: [OChatThinkingLevelOption]) -> Int? {
+    mutating func finish(_ selection: Selection, in levels: [AurotroneChatThinkingLevelOption]) -> Int? {
         defer { self.levelID = nil }
         switch selection {
         case .release: return self.index(in: levels)
@@ -124,7 +124,7 @@ struct ChatEffortPreview {
 
 /// The composer presents these choices inline; the model sheet presents them in a Settings-style row.
 struct ChatEffortSpeedPicker: View {
-    let viewModel: OChatViewModel
+    let viewModel: AurotroneChatViewModel
     var showsMenuIcons = false
 
     var body: some View {
@@ -141,7 +141,7 @@ struct ChatEffortSpeedPicker: View {
                 }
             }
         } label: {
-            Text("Speed").font(OChatTypography.settingsBody).foregroundStyle(.primary)
+            Text("Speed").font(AurotroneChatTypography.settingsBody).foregroundStyle(.primary)
         } currentValueLabel: {
             let selection = self.viewModel.composerSpeedSelection
             let title = Text(verbatim: ChatEffortBar.speedLabel(selection))
@@ -199,14 +199,14 @@ private struct ChatEffortTrack: View {
                 }
                 ForEach(0..<self.count, id: \.self) { stop in
                     Circle()
-                        .fill(OChatTheme.placeholder.opacity(0.8))
+                        .fill(AurotroneChatTheme.placeholder.opacity(0.8))
                         .frame(width: 4, height: 4)
                         .position(
                             x: 3 + thumbWidth / 2 + travel * CGFloat(stop) / CGFloat(max(1, self.count - 1)),
                             y: geometry.size.height / 2)
                 }
                 Capsule()
-                    .fill(OChatTheme.assistantText)
+                    .fill(AurotroneChatTheme.assistantText)
                     .opacity(self.index == nil ? 0.35 : 1)
                     .frame(width: thumbWidth, height: geometry.size.height - 6)
                     .shadow(color: .black.opacity(0.2), radius: 2, y: 1)
@@ -273,12 +273,12 @@ enum ChatEffortBarMetrics {
     static let touch: CGFloat = 44
 }
 
-extension OChatViewModel {
+extension AurotroneChatViewModel {
     /// The effort chip's VoiceOver value: the level, and the speed when it is not Standard.
     var composerPhoneEffortLabel: String {
         guard self.showsThinkingPicker else { return ChatEffortBar.speedLabel(self.composerSpeedSelection) }
         let level = self.thinkingLevelOptions.first { $0.id == self.thinkingLevel }?.displayLabel
-            ?? OChatThinkingLevelOption.displayLabel(for: self.thinkingLevel)
+            ?? AurotroneChatThinkingLevelOption.displayLabel(for: self.thinkingLevel)
         switch self.composerSpeedSelection {
         case "on": return String(format: String(localized: "%@, Fast"), level)
         case "ultrafast": return String(format: String(localized: "%@, Ultrafast"), level)
@@ -287,7 +287,7 @@ extension OChatViewModel {
     }
 }
 
-extension OChatThinkingLevelOption {
+extension AurotroneChatThinkingLevelOption {
     /// The level's name as the Control UI writes it (ui/src/lib/chat/thinking.ts); catalogs send raw ids.
     @MainActor
     var displayLabel: String {
@@ -296,7 +296,7 @@ extension OChatThinkingLevelOption {
 
     @MainActor
     static func displayLabel(for id: String, fallback: String? = nil) -> String {
-        switch OChatViewModel.normalizedThinkingLevel(id) {
+        switch AurotroneChatViewModel.normalizedThinkingLevel(id) {
         case "off": String(localized: "Off")
         case "adaptive": String(localized: "Adaptive")
         case "minimal": String(localized: "Minimal")

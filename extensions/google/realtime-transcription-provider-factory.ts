@@ -1,16 +1,16 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginCapabilityCatalogHostContext } from "o/plugin-sdk/plugin-entry";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginCapabilityCatalogHostContext } from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   RealtimeTranscriptionProviderConfig,
   RealtimeTranscriptionProviderPlugin,
   RealtimeTranscriptionWebSocketTransport,
-} from "o/plugin-sdk/realtime-transcription-session";
-import { mulawToPcm } from "o/plugin-sdk/realtime-voice-provider";
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
+} from "aurotrone/plugin-sdk/realtime-transcription-session";
+import { mulawToPcm } from "aurotrone/plugin-sdk/realtime-voice-provider";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveGoogleEnvApiKey } from "./gemini-auth.js";
 
 const GOOGLE_REALTIME_TRANSCRIPTION_DEFAULT_MODEL = "gemini-transcribe-live-1";
@@ -33,7 +33,7 @@ type GoogleLiveTranscriptionEvent = {
 
 function normalizeProviderConfig(
   config: RealtimeTranscriptionProviderConfig,
-  cfg?: OConfig,
+  cfg?: AurotroneConfig,
   requestedModel?: string,
 ) {
   const raw = asOptionalRecord(config);

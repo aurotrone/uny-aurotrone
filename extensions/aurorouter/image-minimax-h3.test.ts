@@ -1,12 +1,12 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
 import type { ServerResponse } from "node:http";
 import { buffer } from "node:stream/consumers";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import type { ImageGenerationRequest } from "o/plugin-sdk/image-generation";
-import { generateImage } from "o/plugin-sdk/image-generation-runtime";
-import type { OConfig } from "o/plugin-sdk/plugin-entry";
-import { createCapturedPluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import { useIsolatedStateGuard, withServer } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import type { ImageGenerationRequest } from "aurotrone/plugin-sdk/image-generation";
+import { generateImage } from "aurotrone/plugin-sdk/image-generation-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/plugin-entry";
+import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { useIsolatedStateGuard, withServer } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import plugin from "./index.js";
 
@@ -79,7 +79,7 @@ function minimaxCatalog(
 type Catalog = ReturnType<typeof minimaxCatalog>;
 type Call = { url: string; method?: string; auth?: string; body: unknown };
 type Fixture = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   catalog: Catalog;
   calls: Call[];
   generate: (o?: Partial<Parameters<typeof generateImage>[0]>) => ReturnType<typeof generateImage>;
@@ -123,7 +123,7 @@ async function fixture(
         models: [],
         request: { allowPrivateNetwork: true },
       };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         models: { providers: { aurorouter: cr, minimax: unused, "minimax-portal": unused } },
       };
       const auth = () => ({
@@ -273,7 +273,7 @@ describe("AuroRouter MiniMax H3 image consumer", () => {
     });
   });
 
-  it.each<readonly [string, Partial<ImageGenerationRequest> | ((c: OConfig) => void)]>([
+  it.each<readonly [string, Partial<ImageGenerationRequest> | ((c: AurotroneConfig) => void)]>([
     ["missingKey", (c) => delete c.models!.providers!.aurorouter!.apiKey],
     [
       "authMode",

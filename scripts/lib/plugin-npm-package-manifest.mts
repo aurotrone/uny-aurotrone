@@ -1000,7 +1000,7 @@ export function mergeGeneratedChannelConfigs(
 export function resolveAugmentedPluginNpmManifest(params: PluginPackageParams) {
   const repoRoot = path.resolve(params.repoRoot ?? ".");
   const packageDir = path.resolve(repoRoot, params.packageDir);
-  const manifestPath = path.join(packageDir, "o.plugin.json");
+  const manifestPath = path.join(packageDir, "aurotrone.plugin.json");
   if (!fs.existsSync(manifestPath)) {
     if (params.aurohubMetadataDir) {
       throw new Error("AuroHub metadata requires a candidate plugin manifest");
@@ -1025,7 +1025,7 @@ export function resolveAugmentedPluginNpmManifest(params: PluginPackageParams) {
   }
   if (params.aurohubMetadataDir) {
     const metadataDir = path.resolve(params.aurohubMetadataDir);
-    const metadata = readJsonFile(path.join(metadataDir, "o.plugin.json"));
+    const metadata = readJsonFile(path.join(metadataDir, "aurotrone.plugin.json"));
     const sourcePackage = readJsonFile(path.join(packageDir, "package.json"));
     const toolingPackage = readJsonFile(path.join(metadataDir, "package.json"));
     if (
@@ -1139,7 +1139,7 @@ export function withAugmentedPluginNpmManifestForPackage<T>(
     return withPluginNpmManifestOverlay(resolvedParams, packageJson, callback);
   }
 
-  const stagingRoot = fs.mkdtempSync(path.join(tmpdir(), "o-plugin-npm-pack-"));
+  const stagingRoot = fs.mkdtempSync(path.join(tmpdir(), "aurotrone-plugin-npm-pack-"));
   const stagedPackageDir = path.join(stagingRoot, path.basename(packageDir));
   try {
     fs.cpSync(packageDir, stagedPackageDir, {

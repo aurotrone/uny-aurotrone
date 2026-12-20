@@ -1,20 +1,20 @@
 import Foundation
-import OChatUI
-import OProtocol
+import AurotroneChatUI
+import AurotroneProtocol
 
 extension NodeAppModel {
-    func transcriptSessionLink(_ url: URL) -> OChatSessionLink? {
+    func transcriptSessionLink(_ url: URL) -> AurotroneChatSessionLink? {
         let page = AuthenticatedControlUI.pageURL(config: self.activeGatewayConnectConfig, path: "", queryItems: [])
         let context = self.chatPresentation.viewModel?.sourceLinkContext ?? page.map {
-            OChatSourceContext(gatewayURL: $0, basePath: $0.path(percentEncoded: true))
+            AurotroneChatSourceContext(gatewayURL: $0, basePath: $0.path(percentEncoded: true))
         }
-        let mainKey = OChatSessionRoutingContract.parse(self.chatSessionRoutingContract)?.mainKey ?? "main"
-        return OChatSessionLink.parse(url, context: context, mainKey: mainKey)
+        let mainKey = AurotroneChatSessionRoutingContract.parse(self.chatSessionRoutingContract)?.mainKey ?? "main"
+        return AurotroneChatSessionLink.parse(url, context: context, mainKey: mainKey)
     }
 
     /// Read the selected row, not the sidebar's first page. A missing or invisible row must not create a chat.
-    func readLinkedSession(_ link: OChatSessionLink, model: OChatViewModel) async throws
-        -> OChatSessionEntry?
+    func readLinkedSession(_ link: AurotroneChatSessionLink, model: AurotroneChatViewModel) async throws
+        -> AurotroneChatSessionEntry?
     {
         let key: String
         var lookup: [String: AnyCodable]?
@@ -52,7 +52,7 @@ extension NodeAppModel {
             guard result.candidates == nil else { return nil }
             resolvedKey = result.key ?? key
         }
-        struct Descriptor: Decodable { let session: OChatSessionEntry? }
+        struct Descriptor: Decodable { let session: AurotroneChatSessionEntry? }
         let data = try await self.operatorSession.request(.init(
             method: "sessions.describe",
             params: ["key": AnyCodable(resolvedKey), "agentId": AnyCodable(link.agentID)],

@@ -113,7 +113,7 @@ async function run(kind, index) {
   const args = [
     "--import",
     new URL("./lib/session-source-observer-preload.mjs", import.meta.url).href,
-    path.join(installed, "o.mjs"),
+    path.join(installed, "aurotrone.mjs"),
     "gateway",
     "run",
     "--port",

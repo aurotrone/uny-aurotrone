@@ -75,11 +75,11 @@ it.each([true, false])(
 );
 
 it.skipIf(process.platform === "win32")("orders IPC during backpressure", async ({ signal }) => {
-  const preload = path.join(tempDirs.make("o-broker-event-order-"), "backpressure.mjs");
+  const preload = path.join(tempDirs.make("aurotrone-broker-event-order-"), "backpressure.mjs");
   await writeFile(
     preload,
     brokerSpawnPreload(
-      `if (args[1]?.[1]?.includes('o-event-order')) {
+      `if (args[1]?.[1]?.includes('aurotrone-event-order')) {
             child.on('message', message => {
               if (message === 'B') { sawB = true; publishSpawned?.(); }
               if (message === 'C') { sawC = true; finishA?.(); }
@@ -108,7 +108,7 @@ it.skipIf(process.platform === "win32")("orders IPC during backpressure", async 
     process.execPath,
     [
       "-e",
-      `// o-event-order
+      `// aurotrone-event-order
           process.on('message', () => process.send('C', () => process.disconnect()));
           process.send('A'); process.send('B');
         `,

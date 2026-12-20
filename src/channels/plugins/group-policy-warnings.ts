@@ -4,15 +4,15 @@ import {
   resolveOpenProviderRuntimeGroupPolicy,
 } from "../../config/runtime-group-policy.js";
 import type { GroupPolicy } from "../../config/types.base.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { SecurityAuditFinding } from "../../security/audit.types.js";
 
 type GroupPolicyWarningCollector = (groupPolicy: GroupPolicy) => string[];
 type AccountGroupPolicyWarningCollector<ResolvedAccount> = (params: {
   account: ResolvedAccount;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
 }) => string[];
-type ConfigGroupPolicyWarningCollector<Params extends { cfg: OConfig }> = (
+type ConfigGroupPolicyWarningCollector<Params extends { cfg: AurotroneConfig }> = (
   params: Params,
 ) => string[];
 type WarningCollector<Params> = (params: Params) => string[];
@@ -30,16 +30,16 @@ export function projectWarningCollector<Params, Projected>(
   return (params) => collector(project(params));
 }
 
-export function projectConfigWarningCollector<Params extends { cfg: OConfig }>(
-  collector: WarningCollector<{ cfg: OConfig }>,
+export function projectConfigWarningCollector<Params extends { cfg: AurotroneConfig }>(
+  collector: WarningCollector<{ cfg: AurotroneConfig }>,
 ): WarningCollector<Params> {
   return projectWarningCollector((params) => ({ cfg: params.cfg }), collector);
 }
 
 export function projectConfigAccountIdWarningCollector<
-  Params extends { cfg: OConfig; accountId?: string | null },
+  Params extends { cfg: AurotroneConfig; accountId?: string | null },
 >(
-  collector: WarningCollector<{ cfg: OConfig; accountId?: string | null }>,
+  collector: WarningCollector<{ cfg: AurotroneConfig; accountId?: string | null }>,
 ): WarningCollector<Params> {
   return projectWarningCollector(
     (params) => ({ cfg: params.cfg, accountId: params.accountId }),
@@ -57,9 +57,9 @@ export function projectAccountWarningCollector<
 export function projectAccountConfigWarningCollector<
   ResolvedAccount,
   ProjectedCfg,
-  Params extends { account: ResolvedAccount; cfg: OConfig },
+  Params extends { account: ResolvedAccount; cfg: AurotroneConfig },
 >(
-  projectCfg: (cfg: OConfig) => ProjectedCfg,
+  projectCfg: (cfg: AurotroneConfig) => ProjectedCfg,
   collector: WarningCollector<{ account: ResolvedAccount; cfg: ProjectedCfg }>,
 ): WarningCollector<Params> {
   return projectWarningCollector(
@@ -188,7 +188,7 @@ export function collectOpenGroupPolicyRestrictSendersWarnings(
 
 export function collectAllowlistProviderRestrictSendersWarnings(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     providerConfigPresent: boolean;
     configuredGroupPolicy?: GroupPolicy | null;
   } & Omit<Parameters<typeof collectOpenGroupPolicyRestrictSendersWarnings>[0], "groupPolicy">,
@@ -205,7 +205,7 @@ export function collectAllowlistProviderRestrictSendersWarnings(
 
 export function createAllowlistProviderRestrictSendersWarningCollector<ResolvedAccount>(
   params: {
-    providerConfigPresent: (cfg: OConfig) => boolean;
+    providerConfigPresent: (cfg: AurotroneConfig) => boolean;
     resolveGroupPolicy: (account: ResolvedAccount) => GroupPolicy | null | undefined;
   } & Omit<
     Parameters<typeof collectAllowlistProviderRestrictSendersWarnings>[0],
@@ -214,7 +214,7 @@ export function createAllowlistProviderRestrictSendersWarningCollector<ResolvedA
 ): AccountGroupPolicyWarningCollector<ResolvedAccount> {
   return createAllowlistProviderGroupPolicyWarningCollector({
     providerConfigPresent: params.providerConfigPresent,
-    resolveGroupPolicy: ({ account }: { account: ResolvedAccount; cfg: OConfig }) =>
+    resolveGroupPolicy: ({ account }: { account: ResolvedAccount; cfg: AurotroneConfig }) =>
       params.resolveGroupPolicy(account),
     collect: ({ groupPolicy }) =>
       collectOpenGroupPolicyRestrictSendersWarnings({
@@ -241,7 +241,7 @@ function createProviderGroupPolicyWarningCollectors(
   resolvePolicy: typeof resolveOpenProviderRuntimeGroupPolicy,
 ) {
   const collectWarnings = (params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     providerConfigPresent: boolean;
     configuredGroupPolicy?: GroupPolicy | null;
     collect: GroupPolicyWarningCollector;
@@ -255,8 +255,8 @@ function createProviderGroupPolicyWarningCollectors(
     );
 
   const createCollector =
-    <Params extends { cfg: OConfig }>(params: {
-      providerConfigPresent: (cfg: OConfig) => boolean;
+    <Params extends { cfg: AurotroneConfig }>(params: {
+      providerConfigPresent: (cfg: AurotroneConfig) => boolean;
       resolveGroupPolicy: (params: Params) => GroupPolicy | null | undefined;
       collect: (params: Params & { groupPolicy: GroupPolicy }) => string[];
     }): ConfigGroupPolicyWarningCollector<Params> =>
@@ -282,13 +282,13 @@ export const {
 } = createProviderGroupPolicyWarningCollectors(resolveOpenProviderRuntimeGroupPolicy);
 
 export function createAllowlistProviderOpenWarningCollector<ResolvedAccount>(params: {
-  providerConfigPresent: (cfg: OConfig) => boolean;
+  providerConfigPresent: (cfg: AurotroneConfig) => boolean;
   resolveGroupPolicy: (account: ResolvedAccount) => GroupPolicy | null | undefined;
   buildOpenWarning: Parameters<typeof buildOpenGroupPolicyWarning>[0];
 }): AccountGroupPolicyWarningCollector<ResolvedAccount> {
   return createAllowlistProviderGroupPolicyWarningCollector({
     providerConfigPresent: params.providerConfigPresent,
-    resolveGroupPolicy: ({ account }: { account: ResolvedAccount; cfg: OConfig }) =>
+    resolveGroupPolicy: ({ account }: { account: ResolvedAccount; cfg: AurotroneConfig }) =>
       params.resolveGroupPolicy(account),
     collect: ({ groupPolicy }) =>
       groupPolicy === "open" ? [buildOpenGroupPolicyWarning(params.buildOpenWarning)] : [],
@@ -311,7 +311,7 @@ export function collectOpenGroupPolicyRouteAllowlistWarnings(params: {
 }
 
 export function createAllowlistProviderRouteAllowlistWarningCollector<ResolvedAccount>(params: {
-  providerConfigPresent: (cfg: OConfig) => boolean;
+  providerConfigPresent: (cfg: AurotroneConfig) => boolean;
   resolveGroupPolicy: (account: ResolvedAccount) => GroupPolicy | null | undefined;
   resolveRouteAllowlistConfigured: (account: ResolvedAccount) => boolean;
   restrictSenders: Parameters<typeof buildOpenGroupPolicyRestrictSendersWarning>[0];
@@ -319,7 +319,7 @@ export function createAllowlistProviderRouteAllowlistWarningCollector<ResolvedAc
 }): AccountGroupPolicyWarningCollector<ResolvedAccount> {
   return createAllowlistProviderGroupPolicyWarningCollector({
     providerConfigPresent: params.providerConfigPresent,
-    resolveGroupPolicy: ({ account }: { account: ResolvedAccount; cfg: OConfig }) =>
+    resolveGroupPolicy: ({ account }: { account: ResolvedAccount; cfg: AurotroneConfig }) =>
       params.resolveGroupPolicy(account),
     collect: ({ account, groupPolicy }) =>
       collectOpenGroupPolicyRouteAllowlistWarnings({
@@ -347,7 +347,7 @@ export function collectOpenGroupPolicyConfiguredRouteWarnings(params: {
 }
 
 export function createOpenProviderConfiguredRouteWarningCollector<ResolvedAccount>(params: {
-  providerConfigPresent: (cfg: OConfig) => boolean;
+  providerConfigPresent: (cfg: AurotroneConfig) => boolean;
   resolveGroupPolicy: (account: ResolvedAccount) => GroupPolicy | null | undefined;
   resolveRouteAllowlistConfigured: (account: ResolvedAccount) => boolean;
   configureRouteAllowlist: Parameters<typeof buildOpenGroupPolicyConfigureRouteAllowlistWarning>[0];
@@ -355,7 +355,7 @@ export function createOpenProviderConfiguredRouteWarningCollector<ResolvedAccoun
 }): AccountGroupPolicyWarningCollector<ResolvedAccount> {
   return createOpenProviderGroupPolicyWarningCollector({
     providerConfigPresent: params.providerConfigPresent,
-    resolveGroupPolicy: ({ account }: { account: ResolvedAccount; cfg: OConfig }) =>
+    resolveGroupPolicy: ({ account }: { account: ResolvedAccount; cfg: AurotroneConfig }) =>
       params.resolveGroupPolicy(account),
     collect: ({ account, groupPolicy }) =>
       collectOpenGroupPolicyConfiguredRouteWarnings({

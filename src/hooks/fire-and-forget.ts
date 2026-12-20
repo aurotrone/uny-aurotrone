@@ -32,7 +32,7 @@ type FireAndForgetBoundedHookOptions = {
 
 const getFireAndForgetHookState = () =>
   resolveGlobalSingleton<FireAndForgetHookState>(
-    Symbol.for("o.fireAndForgetHookState"),
+    Symbol.for("aurotrone.fireAndForgetHookState"),
     () => ({
       active: 0,
       queue: [],

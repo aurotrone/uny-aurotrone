@@ -2,8 +2,8 @@ import {
   type AgentMessage,
   type assembleHarnessContextEngine,
   estimateRenderedLlmBoundaryTokenPressure,
-} from "o/plugin-sdk/agent-harness-runtime";
-import type { ImageContent } from "o/plugin-sdk/llm";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { ImageContent } from "aurotrone/plugin-sdk/llm";
 import { projectCodexModelHistory } from "./codex-model-history.js";
 import {
   CodexContextAttachmentError,

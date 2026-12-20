@@ -10,9 +10,9 @@ import {
 } from "../shared/update-outcome.js";
 import {
   withArtifactPreservingStateReads,
-  withOStateDatabaseReadSnapshot,
-} from "../state/o-state-db-readonly.js";
-import type { DB } from "../state/o-state-db.generated.js";
+  withAurotroneStateDatabaseReadSnapshot,
+} from "../state/aurotrone-state-db-readonly.js";
+import type { DB } from "../state/aurotrone-state-db.generated.js";
 
 export async function noteStaleUpdateRuns(
   options: {
@@ -48,21 +48,21 @@ export async function noteStaleUpdateRuns(
 
 async function recordUpdateHistoryWarning(detail: string): Promise<void> {
   const [
-    { runExistingOStateWriteTransaction },
+    { runExistingAurotroneStateWriteTransaction },
     { executeSqliteQuerySync, executeSqliteQueryTakeFirstSync, getNodeSqliteKysely },
     { decodeRun },
     { encodeRun },
     { updateRunLedgerSchema },
     { upsertStep },
   ] = await Promise.all([
-    import("../state/o-state-db-existing-write.js"),
+    import("../state/aurotrone-state-db-existing-write.js"),
     import("../infra/kysely-sync.js"),
     import("../infra/update-run-read.kernel.js"),
     import("../infra/update-run-codec.js"),
     import("../infra/update-run-write.js"),
     import("../infra/update-run-step-upsert.js"),
   ]);
-  runExistingOStateWriteTransaction(
+  runExistingAurotroneStateWriteTransaction(
     ({ db }) => {
       const latest = executeSqliteQueryTakeFirstSync(
         db,
@@ -121,7 +121,7 @@ async function inspectStaleUpdateRuns(
     note(sanitizeTerminalText(trial.outcome.reason), "Last Gateway update rollback");
   }
   const discovered = await withArtifactPreservingStateReads(() =>
-    withOStateDatabaseReadSnapshot(async () => {
+    withAurotroneStateDatabaseReadSnapshot(async () => {
       let candidate: UpdateRunRecord | undefined;
       if (options.migrateState !== false) {
         try {

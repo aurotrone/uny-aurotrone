@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { Command } from "commander";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
 import { Value } from "typebox/value";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { VoiceCallRuntime } from "./runtime-entry.js";
@@ -16,16 +16,16 @@ vi.mock("./runtime-entry.js", () => ({
   createVoiceCallRuntime: vi.fn(async () => runtimeStub),
 }));
 
-vi.mock("o/plugin-sdk/gateway-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/gateway-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/gateway-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/gateway-runtime")>()),
   callGatewayFromCli: callGatewayFromCliMock,
 }));
 
 const resolveSandboxedSessionCreationMock = vi.hoisted(() =>
   vi.fn<(...args: unknown[]) => Promise<unknown>>(async () => undefined),
 );
-vi.mock("o/plugin-sdk/realtime-voice", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/realtime-voice")>()),
+vi.mock("aurotrone/plugin-sdk/realtime-voice", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/realtime-voice")>()),
   resolveSandboxedSessionCreation: resolveSandboxedSessionCreationMock,
 }));
 
@@ -210,7 +210,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   delete (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.voice-call.runtimeCoordinator")
+    Symbol.for("aurotrone.voice-call.runtimeCoordinator")
   ];
 });
 

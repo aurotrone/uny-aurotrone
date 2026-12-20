@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ChannelHealthMonitor } from "./channel-health-monitor.js";
 import type {
   GatewayDeferredChannelReload,
@@ -20,7 +20,7 @@ export type GatewayConfigReloaderHandle = {
   stop: () => Promise<void>;
   hotReloadStatus?: () => GatewayHotReloadStatus | undefined;
   getDeferredChannelReloads?: () => readonly GatewayDeferredChannelReload[];
-  getCommittedRuntimeConfig?: () => import("../config/types.o.js").OConfig;
+  getCommittedRuntimeConfig?: () => import("../config/types.aurotrone.js").AurotroneConfig;
   applyPluginLifecycleChange: import("../plugins/lifecycle.js").PluginLifecycleRuntimeApply;
   isConfigReloadSettled: () => boolean;
 };
@@ -38,7 +38,7 @@ export type GatewayServerMutableState = {
   skillsChangeUnsub: (options?: { exitAfterClose?: boolean }) => Promise<void>;
   channelHealthMonitor: ChannelHealthMonitor | null;
   configReloader: GatewayConfigReloaderHandle;
-  reconcileAuditPolicy: ((config: OConfig) => void) | null;
+  reconcileAuditPolicy: ((config: AurotroneConfig) => void) | null;
   agentUnsub: (() => Promise<void> | void) | null;
   transcriptUnsub: (() => void) | null;
   lifecycleUnsub: (() => void) | null;

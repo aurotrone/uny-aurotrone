@@ -7,7 +7,7 @@ import {
   setActivePluginRegistry,
 } from "../../../src/plugins/runtime.ts";
 import type { SessionCatalogProvider } from "../../../src/plugins/session-catalog.ts";
-import { createOTestState } from "../../../src/test-utils/o-test-state.ts";
+import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import { expectDefined } from "./chat-flow.test-support.ts";
@@ -34,7 +34,7 @@ const catalogSessionKey = `agent:${routeAgentId}:catalog:codex:gateway%3Alocal:$
 suite.define(() => {
   it("keeps the selected agent on native catalog progress-card requests", async () => {
     const port = await getFreePort();
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "control-ui-catalog-progress",
       layout: "home",
       env: deviceGatewayEnv,
@@ -113,7 +113,7 @@ suite.define(() => {
           const url = new URL(`chat/${routeAgentId}`, suite.server.baseUrl);
           url.searchParams.set("gatewayUrl", `ws://127.0.0.1:${port}`);
           await page.goto(url.toString());
-          const confirmation = page.locator("o-gateway-url-confirmation");
+          const confirmation = page.locator("aurotrone-gateway-url-confirmation");
           await confirmation.waitFor();
           await confirmation
             .getByRole("button", { name: `Switch to 127.0.0.1:${port}`, exact: true })

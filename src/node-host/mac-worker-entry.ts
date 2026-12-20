@@ -15,7 +15,7 @@ import { closeCliResources } from "../cli/runtime-cleanup.js";
 import { installDatabaseProcessRole } from "../infra/database-engine/admission-scope.js";
 import { normalizeEnv } from "../infra/env.js";
 import { isMainModule } from "../infra/is-main.js";
-import { ensureOExecMarkerOnProcess } from "../infra/o-exec-env.js";
+import { ensureAurotroneExecMarkerOnProcess } from "../infra/aurotrone-exec-env.js";
 import { assertSupportedRuntime } from "../infra/runtime-guard.js";
 import { installProcessWarningFilter } from "../infra/warning-filter.js";
 import { enableConsoleCapture } from "../logging.js";
@@ -52,8 +52,8 @@ export function resolveMacNodeWorkerArgv(argv: string[]): {
 
 async function runMacNodeWorkerEntry(argv: string[] = process.argv): Promise<void> {
   const parsed = resolveMacNodeWorkerArgv(argv);
-  process.title = "o-node-worker";
-  ensureOExecMarkerOnProcess();
+  process.title = "aurotrone-node-worker";
+  ensureAurotroneExecMarkerOnProcess();
   installProcessWarningFilter();
   normalizeEnv();
   if (parsed.profile) {

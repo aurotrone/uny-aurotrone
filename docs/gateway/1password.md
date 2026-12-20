@@ -13,7 +13,7 @@ Aurotrone pairs with **1Password** in four independent ways:
 - **Config secrets:** any [SecretRef](/gateway/secrets) field in `aurotrone.json` can resolve through the `op` CLI at runtime, so API keys never live in the config file.
 - **Agent workflows:** the bundled `1password` skill teaches agents to sign in and read or inject secrets with `op` for their own tasks.
 - **Desktop environments:** the official 1Password MCP server gives interactive desktop agents approved access to 1Password Environments.
-- **Browser sign-in:** the `claude-cli` backend can use Claude Code's Chrome integration with [1Password for Claude](https://support.1password.com/1password-claude/), letting the agent sign in to websites without the password ever reaching the model or O.
+- **Browser sign-in:** the `claude-cli` backend can use Claude Code's Chrome integration with [1Password for Claude](https://support.1password.com/1password-claude/), letting the agent sign in to websites without the password ever reaching the model or Aurotrone.
 
 ## Requirements
 
@@ -47,11 +47,11 @@ When `AUROTRONE_STATE_DIR` is set, use that directory instead of
 aurotrone onepassword secretref setup \
   --openai-id op://Automation/OpenAI/credential \
   --anthropic-id op://Automation/Anthropic/credential \
-  --plan-out ./o-1password-secrets-plan.json
+  --plan-out ./aurotrone-1password-secrets-plan.json
 
 aurotrone onepassword secretref status
-aurotrone secrets apply --from ./o-1password-secrets-plan.json --dry-run --allow-exec
-aurotrone secrets apply --from ./o-1password-secrets-plan.json --allow-exec
+aurotrone secrets apply --from ./aurotrone-1password-secrets-plan.json --dry-run --allow-exec
+aurotrone secrets apply --from ./aurotrone-1password-secrets-plan.json --allow-exec
 aurotrone secrets audit --check --allow-exec
 aurotrone secrets reload
 ```
@@ -98,7 +98,7 @@ references on startup or reload.
 
 ## Browser sign-in with 1Password for Claude
 
-[1Password for Claude](https://support.1password.com/1password-claude/) lets Claude request a login while the 1Password browser extension fills the credential directly into the page over an encrypted channel. The secret never enters the model context, the transcript, or O. When Aurotrone runs the [`claude-cli` backend](/gateway/cli-backends#claude-cli-specifics) with Claude Code's Chrome integration enabled, agent tasks can use that flow for websites that need a real signed-in session.
+[1Password for Claude](https://support.1password.com/1password-claude/) lets Claude request a login while the 1Password browser extension fills the credential directly into the page over an encrypted channel. The secret never enters the model context, the transcript, or Aurotrone. When Aurotrone runs the [`claude-cli` backend](/gateway/cli-backends#claude-cli-specifics) with Claude Code's Chrome integration enabled, agent tasks can use that flow for websites that need a real signed-in session.
 
 What this requires, beyond the backend itself:
 
@@ -172,7 +172,7 @@ mappings, for example:
 aurotrone onepassword secretref setup \
   --target 'models.providers.anthropic.apiKey=op://Automation/Anthropic/credential' \
   --target 'models.providers.openai.apiKey=op://Automation/OpenAI/credential' \
-  --plan-out ./o-1password-secrets-plan.json
+  --plan-out ./aurotrone-1password-secrets-plan.json
 ```
 
 Inspect the plan's provider alias and every target before using the status,

@@ -35,14 +35,14 @@ const PLUGIN_SOURCE = `module.exports = { id: "${PLUGIN_ID}", register(api) {
   }, { scope: "operator.write" });
 } };`;
 
-const pluginDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-notice-cache-plugin-"));
+const pluginDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-notice-cache-plugin-"));
 fs.writeFileSync(path.join(pluginDir, "index.cjs"), PLUGIN_SOURCE);
 fs.writeFileSync(
   path.join(pluginDir, "package.json"),
   JSON.stringify({ name: PLUGIN_ID, version: "1.0.0", aurotrone: { extensions: ["./index.cjs"] } }),
 );
 fs.writeFileSync(
-  path.join(pluginDir, "o.plugin.json"),
+  path.join(pluginDir, "aurotrone.plugin.json"),
   JSON.stringify({
     id: PLUGIN_ID,
     activation: { onStartup: true },
@@ -104,9 +104,9 @@ it("keeps the foreground prompt prefix when a plugin posts a transcript-only not
   const posted = await fixture.client.request("noticeproof.post", { sessionKey });
   expect(posted).toEqual({ status: "posted", delivered: false });
   const history = await fixture.client.request<{
-    messages: Array<{ oDeliveryMirror?: unknown }>;
+    messages: Array<{ aurotroneDeliveryMirror?: unknown }>;
   }>("chat.history", { sessionKey, limit: 20 });
-  expect(history.messages.map((message) => message.oDeliveryMirror)).toContainEqual({
+  expect(history.messages.map((message) => message.aurotroneDeliveryMirror)).toContainEqual({
     kind: "plugin-notice",
     pluginId: PLUGIN_ID,
     type: "done",

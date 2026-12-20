@@ -1,10 +1,10 @@
-import { hasConfiguredAccountValue } from "o/plugin-sdk/account-helpers";
+import { hasConfiguredAccountValue } from "aurotrone/plugin-sdk/account-helpers";
 import {
   collectConditionalChannelFieldAssignments,
   createChannelSecretContract,
   hasOwnProperty,
   normalizeSecretStringValue,
-} from "o/plugin-sdk/channel-secret-basic-runtime";
+} from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
 
 export const channelSecrets = createChannelSecretContract({
   channelKey: "zalo",

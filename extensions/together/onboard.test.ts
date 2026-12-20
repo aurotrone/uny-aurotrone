@@ -1,12 +1,12 @@
-import type { Model } from "o/plugin-sdk/llm";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { resolveAgentModelPrimaryValue } from "o/plugin-sdk/provider-onboard";
+import type { Model } from "aurotrone/plugin-sdk/llm";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { resolveAgentModelPrimaryValue } from "aurotrone/plugin-sdk/provider-onboard";
 import { describe, expect, it } from "vitest";
 import { captureProviderRequestPayload } from "../test-support/provider-request-payload.test-support.js";
 import plugin from "./index.js";
 import { TOGETHER_MODEL_CATALOG } from "./models.js";
 import { applyTogetherConfig, TOGETHER_DEFAULT_MODEL_REF } from "./onboard.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 describe("Together onboarding", () => {
   it("applies the manifest catalog, default, and alias", () => {

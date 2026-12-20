@@ -1,7 +1,7 @@
-import type { ChannelMessageActionContext } from "o/plugin-sdk/channel-contract";
-import type { ChannelProgressDraftCompositorSnapshot } from "o/plugin-sdk/channel-outbound";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { withOTestState } from "o/plugin-sdk/test-state";
+import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
+import type { ChannelProgressDraftCompositorSnapshot } from "aurotrone/plugin-sdk/channel-outbound";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { expect, it } from "vitest";
 import { telegramPlugin } from "./channel.js";
 import { resetTelegramClientOptionsCacheForTests } from "./send.js";
@@ -10,13 +10,13 @@ import { useTelegramHttpFixture } from "./send.telegram-http.test-support.js";
 const fixture = useTelegramHttpFixture();
 const { requests } = fixture;
 const withEditState = (run: () => Promise<void>) =>
-  withOTestState({ prefix: "telegram-progress-edit-" }, async () => {
+  withAurotroneTestState({ prefix: "telegram-progress-edit-" }, async () => {
     resetTelegramClientOptionsCacheForTests();
     await run();
   });
 const edit = (
   params: Record<string, unknown>,
-  telegram: NonNullable<OConfig["channels"]>["telegram"],
+  telegram: NonNullable<AurotroneConfig["channels"]>["telegram"],
   context: Partial<ChannelMessageActionContext> = {},
 ) =>
   telegramPlugin.actions?.handleAction?.({

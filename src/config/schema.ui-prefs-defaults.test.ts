@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { JsonSchema } from "../../ui/src/components/config-form.shared.js";
 import { computeBaseConfigSchemaResponse } from "./schema-base.js";
-import { OSchema } from "./zod-schema.js";
+import { AurotroneSchema } from "./zod-schema.js";
 
 const scalarDefaults = {
   theme: "auro",
@@ -19,7 +19,7 @@ describe("UI preference display defaults", () => {
     for (const [key, value] of Object.entries(scalarDefaults)) {
       expect(prefs.properties![key]!.default, key).toBe(value);
     }
-    expect(OSchema.parse({ ui: { prefs: {} } }).ui?.prefs).toEqual({});
+    expect(AurotroneSchema.parse({ ui: { prefs: {} } }).ui?.prefs).toEqual({});
     expect(prefs.properties!.chatFollowUpMode!.default).toBeUndefined();
     expect(prefs.properties!.locale!.default).toBeUndefined();
     expect(response.uiHints["ui.prefs.chatFollowUpMode"]).toMatchObject({

@@ -1,10 +1,10 @@
-import { bufferToBlobPart } from "o/plugin-sdk/blob-runtime";
+import { bufferToBlobPart } from "aurotrone/plugin-sdk/blob-runtime";
 import {
   createOpenAiCompatibleImageGenerationProvider,
   imageSourceUploadFileName,
   type ImageGenerationProvider,
-} from "o/plugin-sdk/image-generation";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/image-generation";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import {
   DEEPINFRA_BASE_URL,
   DEEPINFRA_IMAGE_FALLBACK_MODELS,

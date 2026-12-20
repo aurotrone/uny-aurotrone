@@ -10,7 +10,7 @@ All hex is lowercase. One value has one spelling; anything else is rejected.
 | Name                  | Algorithm                                                                           | Text form                | Held by                                                 |
 | --------------------- | ----------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------- |
 | Kit secret S          | 128 random bits                                                                     | `OCK1-XXXXX-...` (below) | the recovery kit only                                   |
-| Owner root R          | Ed25519, seed = HKDF-SHA-256(S, salt `o/owner-root/v1`, info `ed25519-seed`) | `ed25519:<64 hex>`       | nobody at rest; memory during a ceremony                |
+| Owner root R          | Ed25519, seed = HKDF-SHA-256(S, salt `aurotrone/owner-root/v1`, info `ed25519-seed`) | `ed25519:<64 hex>`       | nobody at rest; memory during a ceremony                |
 | Owner device D        | Ed25519 (non-extractable WebCrypto key)                                             | `ed25519:<64 hex>`       | one per device and origin                               |
 | Device peer key W     | iroh endpoint key (Ed25519)                                                         | `iroh:<64 hex>`          | the device (IndexedDB, extractable: iroh signs in WASM) |
 | Server key K_srv      | iroh endpoint key                                                                   | `iroh:<64 hex>`          | the tunnel child (key file, 0600)                       |
@@ -58,13 +58,13 @@ additive change. v1-draft accepts only `ed25519`.
   "alg": "ed25519", "sig": "<base64url>" }
 ```
 
-- `sig` = Ed25519(signer, UTF-8(`"o/" + type + "/v1\0"`) || UTF-8(JCS(body))).
+- `sig` = Ed25519(signer, UTF-8(`"aurotrone/" + type + "/v1\0"`) || UTF-8(JCS(body))).
   JCS is RFC 8785. The type prefix gives domain separation: a signature on one statement
   type never verifies as another (tested).
 - `signer` is the **full public key**, not only its fingerprint (spec says "key
   fingerprint"): a verifier that pinned only fp(R) must still be able to check R's signature.
 - There is no certificate chain. A statement signed by an owner device is checked against
-  the assistant's **current owner devices** (its allowlist), which only the Gateway holds.
+  the auro's **current owner devices** (its allowlist), which only the Gateway holds.
 - `sig` is unpadded base64url. Unknown envelope or body fields are rejected (an envelope
   that still carries a `chain` member is malformed); after release, a new signed field needs a new envelope
   version (the unshipped draft is revised in place).
@@ -76,7 +76,7 @@ additive change. v1-draft accepts only `ed25519`.
 
 | Type               | Body                                                                                                           | Valid signer                             | Owner capability needed                                        |
 | ------------------ | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | -------------------------------------------------------------- |
-| OwnerDeviceCert    | device_pub, peer_keys[W] (<= 10), label, scope `owner`, caps, issued_at, expires_at\|null, root_epoch          | R, or a current owner device of the assistant | `approve_device`; caps within the signer's (`caps_escalation`) |
+| OwnerDeviceCert    | device_pub, peer_keys[W] (<= 10), label, scope `owner`, caps, issued_at, expires_at\|null, root_epoch          | R, or a current owner device of the auro | `approve_device`; caps within the signer's (`caps_escalation`) |
 | ServerBinding      | auro_id, hostname, k_srv, k_gw, binding_seq, root_epoch, issued_at                                             | R only                                   | n/a                                                            |
 | InviteCap          | auro_id, invite_id, role, audience {kind, value}, label, created_at, expires_at, single_use, secret_hash       | current owner device (or R)              | `invite`                                                       |
 | MembershipChange   | auro_id, seq, target (by op), issued_at                                                                        | current owner device (or R)              | `manage_members`; `approve_device` for `add_owner_device`      |
@@ -123,7 +123,7 @@ captured change from being replayed later; a concurrent writer gets a conflict a
 ## Verification
 
 `verifyOwnerStatement(statement, anchor, { now, owners, members })`, where anchor = {R public key}
-and `owners(devicePub)` returns the capabilities of a device the assistant currently lists as an
+and `owners(devicePub)` returns the capabilities of a device the auro currently lists as an
 active owner device (undefined otherwise):
 
 1. The envelope signature verifies under `signer`.
@@ -149,12 +149,12 @@ Only the Gateway can run steps 4 and 5. Clients and Discovery verify R's signatu
 **Root supremacy**: authority `root` overrides `owner_device` (for example, two devices
 removing each other: the kit decides).
 
-Other verifiers: `verifyMembershipSnapshot` (signed by the binding's K_gw, same assistant),
+Other verifiers: `verifyMembershipSnapshot` (signed by the binding's K_gw, same auro),
 `verifyInviteRedemptionSignature` (self-signed by device_pub), `verifyRootResetSignature`
-(signed by the binding's K_gw, same assistant), `verifyRootReset` (below), `verifyAuroUnlink`
-(signed by the current binding's K_gw, same assistant, exactly the current binding_seq: lower is
+(signed by the binding's K_gw, same auro), `verifyRootReset` (below), `verifyAuroUnlink`
+(signed by the current binding's K_gw, same auro, exactly the current binding_seq: lower is
 `rollback`, higher `not_yet_valid`) and `verifyAuroUnlinkForPin` (signed by the pinned K_gw,
-pinned assistant, binding_seq not below the pin's; enrollment.md, "Unlinking a assistant").
+pinned auro, binding_seq not below the pin's; enrollment.md, "Unlinking a auro").
 
 Failure codes (stable; callers match codes, never detail text): `malformed`,
 `bad_signature`, `wrong_signer`, `not_an_owner`, `missing_capability`, `caps_escalation`,
@@ -164,11 +164,11 @@ for the caps below.
 
 ## The allowlist model
 
-Each assistant's Gateway keeps an **allowlist**: the owner devices, members and nodes it has added, and
+Each auro's Gateway keeps an **allowlist**: the owner devices, members and nodes it has added, and
 nothing else. There are no certificate chains and no list of revoked keys.
 
 - **Approval.** A new owner device needs a certificate signed by R (the recovery kit) or by a
-  device currently on the assistant's owner list with `approve_device`, carried in a
+  device currently on the auro's owner list with `approve_device`, carried in a
   MembershipChange signed by the same key (else `wrong_signer`). The change's current
   authority is the grant's authority, so an old R-signed certificate carried by an owner
   device's change grants nothing. The Gateway stores `approved_by` with the device (`root`, or
@@ -185,11 +185,11 @@ nothing else. There are no certificate chains and no list of revoked keys.
   member browser, or the owner device holding it (with its approvals). `revoke_device` removes
   one member device and its transitive member-device approvals; `remove` removes a member. The Gateway disconnects the removed keys and
   invalidates their device tokens. Nothing is remembered: a later Revocation of a key the
-  assistant no longer lists changes nothing.
+  auro no longer lists changes nothing.
 - **A revocation covers what its signer saw.** A Revocation names its `auro_id` and the
-  membership `seq` its signer last saw (the snapshot's seq; it may not be ahead of the assistant's,
+  membership `seq` its signer last saw (the snapshot's seq; it may not be ahead of the auro's,
   `seq_conflict`). Every listed key records the seq at which it was listed (`listed_seq`, and
-  per peer key on owner devices); listing a key that is still listed anywhere at the assistant keeps
+  per peer key on owner devices); listing a key that is still listed anywhere at the auro keeps
   its earliest seq, so re-adding or copying it never puts it out of reach. A
   Revocation removes a target only if it was listed at or before the Revocation's seq; the
   devices the target approved go with it whenever they were listed. A key listed again after
@@ -198,7 +198,7 @@ nothing else. There are no certificate chains and no list of revoked keys.
   revocations. To remove the new listing, sign a new Revocation at the current seq.
 - **Invites expire.** An InviteCap may expire at most a week after the Gateway registers it
   (`MAX_INVITE_LIFETIME_SECONDS`, `limit_reached`), one that already expired is refused
-  (`expired`), and a assistant keeps at most 100 invites (`MAX_INVITES`, `limit_reached`). An
+  (`expired`), and a auro keeps at most 100 invites (`MAX_INVITES`, `limit_reached`). An
   invite record is deleted once its cap expired (plus the 300 seconds of clock skew) unless a
   redemption is still pending on it: registration and redemption already refuse an expired
   cap, so nothing is left to replay. Removing an owner device also deletes the open invites
@@ -216,7 +216,7 @@ nothing else. There are no certificate chains and no list of revoked keys.
   member browsers unused for 30 days are dropped (Gateway config
   `ownerDeviceInactivityDays` / `memberDeviceInactivityDays`). Inactivity never cascades: the
   devices a dropped device approved stay.
-- **Caps.** A assistant lists at most 20 owner devices (`MAX_OWNER_DEVICES`), 256 members
+- **Caps.** A auro lists at most 20 owner devices (`MAX_OWNER_DEVICES`), 256 members
   (`MAX_MEMBERS`) and 10 browsers per member (`MAX_MEMBER_PEER_KEYS`); an owner device
   certificate carries at most 10 peer keys (`MAX_OWNER_DEVICE_PEER_KEYS`). Adding past a cap is
   refused with `limit_reached` ("remove one to add another"). The snapshot therefore always fits
@@ -224,11 +224,11 @@ nothing else. There are no certificate chains and no list of revoked keys.
   with 256-character account ids, is about 275 KiB of JSON (about 600 KiB if every id
   character needs a JSON escape); Discovery sizes its snapshot publication limit for it.
 - **Snapshots** carry current state only: each owner device's key and granted caps, owner peer
-  keys and members. Readers outside the assistant (Discovery) take an owner device's caps from the
+  keys and members. Readers outside the auro (Discovery) take an owner device's caps from the
   snapshot; a certificate a browser presents is only the Gateway's approval record.
 
-Device keys are per assistant origin, so the same browser holds a different D and W at each assistant;
-removing "a device" applies to the assistant it is removed from.
+Device keys are per auro origin, so the same browser holds a different D and W at each auro;
+removing "a device" applies to the auro it is removed from.
 
 The Control UI says this before it signs: "Signed-in devices" (account menu) shows who approved each
 device and names the devices that will lose access with the one being revoked. A removed device
@@ -262,11 +262,11 @@ steps 2-4 under the pinned root (`reset.previous_root_pub`) and names that same 
 `verifyRootReset(previous, reset.statement, evidence)` passes:
 
 1. The RootReset is signed by the previous binding's K_gw (`wrong_signer`, `bad_signature`) for
-   the same assistant (`wrong_auro`).
+   the same auro (`wrong_auro`).
 2. Its binding_seq is higher than the previous binding's (`rollback`).
 3. It names the served root (`root_mismatch`), which differs from the previous one
    (`reset_mismatch`).
-4. The served binding is signed by that root (`wrong_signer`, `bad_signature`), for the same assistant
+4. The served binding is signed by that root (`wrong_signer`, `bad_signature`), for the same auro
    and hostname (`wrong_auro`, `host_mismatch`), with the same K_srv, a new K_gw and the reset's
    binding_seq (`reset_mismatch`).
 
@@ -320,13 +320,13 @@ be attributed to a key. Markers with `k_gw` are kept as stored. This local marke
 membership or protocol authorization.
 
 A snapshot from the future is never stored. The Gateway re-signs at least every
-`SNAPSHOT_REPUBLISH_SECONDS` (1 h), so an honest assistant's snapshot is always well inside the 3 h
+`SNAPSHOT_REPUBLISH_SECONDS` (1 h), so an honest auro's snapshot is always well inside the 3 h
 window. A K_srv rotation must publish the new binding and a snapshot with its binding_seq together.
 
 **Accepted v1 limitation:** an attacker holding both the old K_srv and the old K_gw can sign
 fresh snapshots for the old binding until the client has pinned the newer binding.
 A K_gw-signed answer to a client nonce would not close this: it shows that a holder of that K_gw
-is live, not that the K_gw is still the assistant's current key, and this attacker holds the old
+is live, not that the K_gw is still the auro's current key, and this attacker holds the old
 K_gw. Closing it needs evidence of the current binding that does not depend on the replaced
 keys, which v1 does not have. If the attacker can also choose what the client reads from
 Discovery, the old K_gw can sign a RootReset to a root of the attacker's choosing, so a browser
@@ -339,22 +339,22 @@ current, but can no longer retire bindings for good: an inflated binding_seq in 
 
 `fixtures/v1-draft/statements.json` is produced by `buildStatementVectors()`
 (`src/testing/vectors.ts`) from fixed seeds (SHA-256 of
-`o-id-protocol/v1-draft/test-seed/<name>`) and the kit secret `000102...0f`. Ed25519
+`aurotrone-id-protocol/v1-draft/test-seed/<name>`) and the kit secret `000102...0f`. Ed25519
 is deterministic, so the file is byte-stable; a test fails if the builder and the file
 disagree. It contains: the kit (text, root seed, R, fp, display fp), named keys, JCS cases,
-the vector assistant's current owner devices (`owners`, the allowlist device signatures are checked
+the vector auro's current owner devices (`owners`, the allowlist device signatures are checked
 against), valid statements with their signing input in hex, invalid statements with the expected
 error code (and anchor when not the default), and pin checks (fresh pin, rollback,
 substitution, host mismatch, a new root, an owner reset vouched for by the pinned K_gw, one
 whose RootReset K_gw did not sign, and a genuine reset seen by a pin without `k_gw`), and
 unlink pin checks (`unlink_pins`: the pinned K_gw, a later binding, a forged signer, a pin
-without `k_gw`, another assistant, an older binding, a bad signature, a signature under another
+without `k_gw`, another auro, an older binding, a bad signature, a signature under another
 type's domain).
 
 Regenerate after an intentional change:
 
 ```sh
-node --import ./scripts/tsx.mjs -e 'const { buildStatementVectors } = await import("./packages/o-id-protocol/src/testing/vectors.ts"); (await import("node:fs")).writeFileSync("packages/o-id-protocol/fixtures/v1-draft/statements.json", JSON.stringify(await buildStatementVectors(), null, 2) + "\n");'
+node --import ./scripts/tsx.mjs -e 'const { buildStatementVectors } = await import("./packages/aurotrone-id-protocol/src/testing/vectors.ts"); (await import("node:fs")).writeFileSync("packages/aurotrone-id-protocol/fixtures/v1-draft/statements.json", JSON.stringify(await buildStatementVectors(), null, 2) + "\n");'
 ```
 
 ## Changes from spec v0.2 (to confirm)
@@ -362,12 +362,12 @@ node --import ./scripts/tsx.mjs -e 'const { buildStatementVectors } = await impo
 - `signer` carries the public key, not a fingerprint (see Envelope).
 - Capabilities are named (`approve_device`, `bind`, `invite`, `manage_members`), and a
   certificate cannot exceed its approver's caps.
-- No certificate chains or revocation lists: each assistant keeps an allowlist (see The allowlist
+- No certificate chains or revocation lists: each auro keeps an allowlist (see The allowlist
   model); bindings are signed by R only.
 - Revocation carries `auro_id` and `seq` and covers only keys listed at or before that seq, so
   a replayed revocation cannot remove a key that was approved again.
-- An InviteCap lasts at most a week, and a assistant keeps at most 100 invites.
-- Owner devices are added at a assistant with `MembershipChange { op: "add_owner_device", cert }`,
+- An InviteCap lasts at most a week, and a auro keeps at most 100 invites.
+- Owner devices are added at a auro with `MembershipChange { op: "add_owner_device", cert }`,
   where the change and the certificate have the same signer; a pending redemption is declined with `{ op: "deny_invite", invite_id }`.
 - MembershipChange.seq is a compare-and-set on the Gateway's seq.
 - New statement type `InviteRedemption` (spec section 6.3 step 2), self-signed by D_I.
@@ -380,8 +380,8 @@ node --import ./scripts/tsx.mjs -e 'const { buildStatementVectors } = await impo
   (process-model.md).
 - New statement type `RootReset`, signed by K_gw: owner reset on the machine replaces the
   spec's root rotation (enrollment.md, "Owner reset").
-- New statement type `AuroUnlink`, signed by K_gw: unlinking a assistant on its machine
-  (enrollment.md, "Unlinking a assistant").
+- New statement type `AuroUnlink`, signed by K_gw: unlinking a auro on its machine
+  (enrollment.md, "Unlinking a auro").
 
 ## Node-only statements and membership
 
@@ -408,7 +408,7 @@ never insert a field into an already signed envelope.
 Node W is an Ed25519 iroh endpoint key, held only by the node. It grants neither member
 nor owner authority. `verifyNodeRedemptionSignature` checks that the signature is by exactly
 that W. Nodes are not in `ownerLookup`; signing a membership change with W never authorizes it.
-A assistant admits at most `MAX_NODES` (256), so node snapshots fit the existing 256-entry list
+A auro admits at most `MAX_NODES` (256), so node snapshots fit the existing 256-entry list
 bound (about 19 KiB additional JSON at capacity). Every node records its listing seq;
 replaying an old revocation cannot remove a node approved anew at a later seq.
 

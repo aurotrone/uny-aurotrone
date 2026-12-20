@@ -21,9 +21,9 @@ const markup = `<div class="shell shell--settings">
     <header class="settings-sidebar__header">
       <button type="button" class="oc-icon-button oc-icon-button--32 settings-sidebar__back" aria-label="Back to app">${svg}</button>
       <h1 class="settings-sidebar__title">Settings</h1>
-      <div class="settings-sidebar__agent settings-sidebar__agent--header"><o-agent-select class="agent-select">
+      <div class="settings-sidebar__agent settings-sidebar__agent--header"><aurotrone-agent-select class="agent-select">
         <button type="button" class="agent-select__trigger"><span class="agent-select__avatar"></span><span class="agent-select__label">Auro</span><span class="agent-select__chevron">${svg}</span></button>
-      </o-agent-select></div>
+      </aurotrone-agent-select></div>
     </header>
     <div class="settings-sidebar__search" role="search">
       <span class="settings-sidebar__search-icon">${svg}</span>
@@ -44,7 +44,7 @@ const markup = `<div class="shell shell--settings">
     </section>
     <div class="agent-identity-editor__fields"><label class="field"><span>Emoji</span>
       <div class="agent-identity-editor__emoji-control"><input type="text" value="🦞" />
-        <o-agent-emoji-picker><button type="button" class="agent-emoji-picker__trigger" aria-label="Pick emoji">${svg}</button></o-agent-emoji-picker>
+        <aurotrone-agent-emoji-picker><button type="button" class="agent-emoji-picker__trigger" aria-label="Pick emoji">${svg}</button></aurotrone-agent-emoji-picker>
       </div>
     </label></div>
   </main>

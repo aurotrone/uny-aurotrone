@@ -47,7 +47,7 @@ export class RealtimeAudioPacer {
   private carrierAudioEndsAt = 0;
   private retiredAudioMs = 0;
   private confirmedPlayedMs = 0;
-  private readonly playbackMarkPrefix = `o-playout-${randomUUID()}`;
+  private readonly playbackMarkPrefix = `aurotrone-playout-${randomUUID()}`;
   private playbackMarkSequence = 0;
   private lastPlaybackMarkMs = 0;
   private markBoundaries: RealtimeMarkBoundary[] = [];

@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS board_tabs (`,
 
 export function withLegacyAgentPostgresIndexes(schema: string): string {
   return `${schema}
-    ALTER FUNCTION o_transcript_navigation_check(text)
+    ALTER FUNCTION aurotrone_transcript_navigation_check(text)
       CALLED ON NULL INPUT RESET search_path;
     CREATE INDEX "idx_agent_session_nodes_last_interaction_at"
       ON "session_nodes" (("last_interaction_at") DESC NULLS LAST,

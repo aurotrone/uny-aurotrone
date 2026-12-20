@@ -6,7 +6,7 @@ import { finished } from "node:stream/promises";
 import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { getRuntimeConfig } from "../config/io.js";
 import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { verifyDeviceBootstrapToken } from "../infra/device-bootstrap.js";
 import { approveDevicePairing } from "../infra/device-pairing-approval.js";
 import { deviceAuthTokenForWire } from "../infra/device-pairing-token-utils.js";
@@ -28,7 +28,7 @@ import {
 } from "../state/user-profile-writes.js";
 import { closeStateDatabaseForTest } from "../test-utils/database-cleanup.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   assertAssistantMediaPolicyCurrent,
   createAssistantMediaTicket,
@@ -55,14 +55,14 @@ import {
 import { markGatewayIngressTransport } from "./ingress-attribution.js";
 import { authorizeOperatorScopesForMethod } from "./method-scopes.js";
 import { handleOpenAiModelsHttpRequest } from "./models-http.js";
-import { readStoredAuro, writeStoredAuro } from "./o-id/auro-store.js";
+import { readStoredAuro, writeStoredAuro } from "./aurotrone-id/auro-store.js";
 import {
   setDeviceTokenBindingOwner,
   setDeviceTokenBindingsLoading,
-} from "./o-id/device-token-binding.js";
-import { linkedAuro } from "./o-id/o-id.test-support.js";
-import { createOIdService } from "./o-id/service.js";
-import { setOIdTunnelPrincipalResolver } from "./o-id/tunnel-principal.js";
+} from "./aurotrone-id/device-token-binding.js";
+import { linkedAuro } from "./aurotrone-id/aurotrone-id.test-support.js";
+import { createAurotroneIdService } from "./aurotrone-id/service.js";
+import { setAurotroneIdTunnelPrincipalResolver } from "./aurotrone-id/tunnel-principal.js";
 import { normalizeOperatorScopeList } from "./operator-scopes.js";
 import { verifyGatewayDeviceToken } from "./person-device-token.js";
 import { createRemoteControlUiIngressTestContext } from "./remote-control-ui.test-support.js";
@@ -124,14 +124,14 @@ async function approveBrowser(scopes: string[], deviceId = "browser", publicKey 
     publicKey,
     role: "operator",
     scopes,
-    clientId: "o-control-ui",
+    clientId: "aurotrone-control-ui",
     clientMode: "webchat",
   });
   await approveDevicePairing(request.request.requestId, { callerScopes: ["operator.admin"] });
 }
 
 async function issuePersonalBrowser(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   user: string,
   profileId: string,
   scopes: string[],
@@ -172,7 +172,7 @@ async function issuePersonalBrowser(
 type BrowserTokenState = Parameters<typeof createGatewayConnectDeviceTokenPreparation>[1] &
   Parameters<typeof completeGatewayConnectDeviceTokens>[0];
 async function completeBrowserToken(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   profileId: string,
   user: string,
   scopes: string[],
@@ -265,7 +265,7 @@ async function authenticateBrowser(
 
 function readBrowser(
   req: Parameters<typeof authorizeControlUiReadRequestOrReply>[0]["req"],
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   auth = AUTH_TOKEN,
   requiredOperatorMethod?: string,
   options: Partial<
@@ -287,7 +287,7 @@ function readBrowser(
 }
 
 function personalCookie(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   generation: string | undefined,
   profileId: string,
   pairedDeviceAccess: Parameters<typeof setControlUiPluginAuthCookie>[2]["pairedDeviceAccess"],
@@ -331,7 +331,7 @@ async function pairBrowser(scopes: string[], auth = AUTH_TOKEN, controlUi = true
   const requested = await requestDevicePairing({
     ...identity,
     publicKey: "fixture-key",
-    ...(controlUi ? { clientId: "o-control-ui", clientMode: "webchat" } : {}),
+    ...(controlUi ? { clientId: "aurotrone-control-ui", clientMode: "webchat" } : {}),
   });
   await approveDevicePairing(requested.request.requestId, { callerScopes: scopes });
   const token = await deviceTokens.ensureDeviceToken({
@@ -355,7 +355,7 @@ function expectUnauthorized(response: ReturnType<typeof createResponse>) {
 it.each(["operator.admin", "operator.read"])(
   "createGatewayHttpServer plugin PUT/POST enforces paired %s scopes and refuses revoked tokens",
   async (scope) => {
-    await withOTestState({ label: "plugin-device-auth" }, async () => {
+    await withAurotroneTestState({ label: "plugin-device-auth" }, async () => {
       const token = await pairBrowser([scope]);
       const registry = pluginRegistry(
         "/profile",
@@ -388,7 +388,7 @@ it.each(["operator.admin", "operator.read"])(
           for (const method of ["PUT", "POST"]) {
             const response = await sendRequest(
               server,
-              profileRequest(token, method, { "x-o-scopes": "operator.admin" }),
+              profileRequest(token, method, { "x-aurotrone-scopes": "operator.admin" }),
             );
             expect(response.res.statusCode).toBe(isAdmin ? 200 : 403);
             expect(JSON.parse(response.getBody())).toEqual({ scopes: expectedScopes });
@@ -405,7 +405,7 @@ it.each(["operator.admin", "operator.read"])(
 );
 
 it("keeps a paired device token self-scoped for device.pair.list on plugin routes", async () => {
-  await withOTestState({ label: "plugin-device-self-scope" }, async () => {
+  await withAurotroneTestState({ label: "plugin-device-self-scope" }, async () => {
     const token = await pairBrowser(["operator.pairing", "operator.read"]);
     const admin = await requestDevicePairing({
       deviceId: "admin-phone",
@@ -466,7 +466,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   setDeviceTokenBindingOwner(undefined);
   setDeviceTokenBindingsLoading(Promise.resolve());
-  setOIdTunnelPrincipalResolver(undefined);
+  setAurotroneIdTunnelPrincipalResolver(undefined);
 });
 
 async function controlUiReadStatus(
@@ -484,7 +484,7 @@ async function controlUiReadStatus(
   const req = createRequest({ path, authorization: `Bearer ${token}` });
   if (peerKey) {
     markGatewayIngressTransport(req, {
-      kind: "o-id-tunnel",
+      kind: "aurotrone-id-tunnel",
       peerKey,
       clientIp: "fd69:726f:6800::1",
     });
@@ -507,13 +507,13 @@ async function controlUiReadStatus(
 }
 
 it("refuses saved tunnel-bound HTTP tokens after restart and for removed peers", async () => {
-  await withOTestState({ label: "o-id-http-restart-off" }, async () => {
+  await withAurotroneTestState({ label: "aurotrone-id-http-restart-off" }, async () => {
     const token = await pairBrowser(["operator.admin"]);
     const auro = await linkedAuro({ read: readStoredAuro, write: writeStoredAuro });
     await auro.authority.bindToken("browser", "operator", auro.w1);
-    const service = createOIdService({
+    const service = createAurotroneIdService({
       getConfig: () => ({ enabled: false }),
-      getStateDir: () => "/nonexistent/o-id-test",
+      getStateDir: () => "/nonexistent/aurotrone-id-test",
       getGatewayServer: () => undefined,
       log: { info: () => {}, warn: () => {} },
     });
@@ -522,14 +522,14 @@ it("refuses saved tunnel-bound HTTP tokens after restart and for removed peers",
     await loaded;
     expect(await early).toBe(401);
     expect(await controlUiReadStatus(token)).toBe(401);
-    setOIdTunnelPrincipalResolver(async () => undefined);
+    setAurotroneIdTunnelPrincipalResolver(async () => undefined);
     expect(await controlUiReadStatus(token, { peerKey: auro.w1 })).toBe(401);
     await service.stop();
   });
 });
 
 it("authenticates remote HTTP reads only from the grant and refuses reusable credentials", async () => {
-  await withOTestState({ label: "remote-http-device-ceiling" }, async () => {
+  await withAurotroneTestState({ label: "remote-http-device-ceiling" }, async () => {
     const token = await pairBrowser(["operator.admin"], AUTH_TOKEN, false);
     for (const credential of [token, AUTH_TOKEN.token!, undefined]) {
       const req = createRequest({
@@ -570,11 +570,11 @@ it("authenticates remote HTTP reads only from the grant and refuses reusable cre
 });
 
 it("retains the original read-only ceiling when config.set is requested", async () => {
-  await withOTestState({ label: "paired-config-ceiling" }, async () => {
+  await withAurotroneTestState({ label: "paired-config-ceiling" }, async () => {
     const token = await pairBrowser(["operator.read"]);
     expect(
       await controlUiReadStatus(token, {
-        path: "/__o__/assistant-media",
+        path: "/__aurotrone__/assistant-media",
         requiredOperatorMethod: "config.set",
       }),
     ).toBe(403);
@@ -584,8 +584,8 @@ it("retains the original read-only ceiling when config.set is requested", async 
 it.each(["personal replacement", "tunnel binding"] as const)(
   "retires saved media and plugin bytes after %s",
   async (change) => {
-    await withOTestState({ label: "legacy-saved-access" }, async (state) => {
-      const cfg: OConfig = {
+    await withAurotroneTestState({ label: "legacy-saved-access" }, async (state) => {
+      const cfg: AurotroneConfig = {
         gateway: { auth: { ...AUTH_TOKEN, allowTailscale: true } },
         agents: { defaults: { workspace: state.workspaceDir } },
       };
@@ -597,7 +597,7 @@ it.each(["personal replacement", "tunnel binding"] as const)(
       const media = async (query: Record<string, string>, token?: string) => {
         const req = createRequest({
           path:
-            "/__o__/assistant-media?" + new URLSearchParams({ source, ...query }).toString(),
+            "/__aurotrone__/assistant-media?" + new URLSearchParams({ source, ...query }).toString(),
           ...(token ? { authorization: "Bearer " + token } : {}),
         });
         const { res } = makeMockHttpResponse();
@@ -656,7 +656,7 @@ it.each(["personal replacement", "tunnel binding"] as const)(
           if (change === "tunnel binding") {
             const auro = await linkedAuro({ read: readStoredAuro, write: writeStoredAuro });
             await auro.authority.bindToken("browser", "operator", auro.w1);
-            const service = createOIdService({
+            const service = createAurotroneIdService({
               getConfig: () => ({ enabled: false }),
               getStateDir: () => state.stateDir,
               getGatewayServer: () => undefined,
@@ -693,14 +693,14 @@ it.each(["personal replacement", "tunnel binding"] as const)(
 );
 
 it("keeps a person's browser grant and saved reads personal and capped", async () => {
-  await withOTestState({ label: "person-device-token" }, async () => {
+  await withAurotroneTestState({ label: "person-device-token" }, async () => {
     const user = "person@example.test";
     const browserOrigin = {
       origin: "https://gateway.example.test",
       requestHost: "gateway.example.test",
       isLocalClient: false,
     };
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         auth: {
           mode: "token",
@@ -791,7 +791,7 @@ it("keeps a person's browser grant and saved reads personal and capped", async (
     ).toMatchObject({ ok: false });
     expect(await verifyGatewayDeviceToken({ ...identity, token })).toMatchObject({ ok: false });
     const req = createRequest({
-      path: "/__o__/assistant-media?meta=1",
+      path: "/__aurotrone__/assistant-media?meta=1",
       authorization: `Bearer ${token}`,
     });
     const decision = await authenticateBrowser(req, token, ["operator.read"], { publicKey: "key" });
@@ -875,7 +875,7 @@ it("keeps a person's browser grant and saved reads personal and capped", async (
       }),
     ).toMatchObject({ ok: true });
     const narrowReq = createRequest({
-      path: "/__o__/assistant-media?meta=1",
+      path: "/__aurotrone__/assistant-media?meta=1",
       authorization: `Bearer ${deviceAuthTokenForWire(identityGrant)}`,
     });
     const narrowAuth = await readBrowser(narrowReq, cfg);
@@ -917,7 +917,7 @@ it("keeps a person's browser grant and saved reads personal and capped", async (
           ok: true,
           method: "trusted-proxy",
           user,
-          oId: {
+          aurotroneId: {
             kind: "member",
             peerKey: "iroh:fixture",
             accountId: "member",
@@ -971,7 +971,7 @@ it("keeps a person's browser grant and saved reads personal and capped", async (
 it.each(["tailscale", "trusted-proxy"] as const)(
   "keeps ambient %s Control UI reads below a personal browser grant",
   async (method) => {
-    await withOTestState({ label: "ambient-browser-ceiling" }, async (state) => {
+    await withAurotroneTestState({ label: "ambient-browser-ceiling" }, async (state) => {
       const user = "browser@example.test";
       const allowedOrigin = "https://gateway.example.test";
       const trustedProxies = ["127.0.0.1"];
@@ -987,7 +987,7 @@ it.each(["tailscale", "trusted-proxy"] as const)(
                 allowUsers: [user, "private-allowlist@example.test", "other@example.test"],
               },
             };
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         gateway: { auth, trustedProxies, controlUi: { allowedOrigins: [allowedOrigin] } },
         agents: { defaults: { workspace: state.workspaceDir } },
       };
@@ -1026,7 +1026,7 @@ it.each(["tailscale", "trusted-proxy"] as const)(
         origin?: string,
       ) => {
         const req = createRequest({
-          path: "/__o__/assistant-media?meta=1&source=" + encodeURIComponent(outside),
+          path: "/__aurotrone__/assistant-media?meta=1&source=" + encodeURIComponent(outside),
           ...(token ? { authorization: "Bearer " + token } : {}),
           headers: {
             "x-forwarded-for": "100.64.0.1",
@@ -1039,7 +1039,7 @@ it.each(["tailscale", "trusted-proxy"] as const)(
               : method === "tailscale"
                 ? { "tailscale-user-login": ambientIdentity }
                 : { "x-forwarded-user": ambientIdentity }),
-            ...(declared === undefined ? {} : { "x-o-scopes": declared }),
+            ...(declared === undefined ? {} : { "x-aurotrone-scopes": declared }),
           },
         });
         if (method === "tailscale") {
@@ -1215,7 +1215,7 @@ it.each(["tailscale", "trusted-proxy"] as const)(
       const savedMediaStatus = async () => {
         const req = createRequest({
           path:
-            "/__o__/assistant-media?source=" +
+            "/__aurotrone__/assistant-media?source=" +
             encodeURIComponent(inside) +
             "&mediaTicket=" +
             encodeURIComponent(mediaTicket),
@@ -1341,10 +1341,10 @@ it.each(["tailscale", "trusted-proxy"] as const)(
 it.each(["token", "password"] as const)(
   "accepts a configured person-prefixed %s on a device-disabled HTTP route",
   async (mode) => {
-    await withOTestState({ label: "prefixed-owner-secret" }, async () => {
+    await withAurotroneTestState({ label: "prefixed-owner-secret" }, async () => {
       const secret = "person.synthetic-configured-owner-secret";
       const auth = { mode, [mode]: secret, allowTailscale: false };
-      const cfg: OConfig = { gateway: { auth } };
+      const cfg: AurotroneConfig = { gateway: { auth } };
       setRuntimeConfigSnapshot(cfg);
       const req = createRequest({
         path: "/v1/models",
@@ -1378,9 +1378,9 @@ it.each(["token", "password"] as const)(
 );
 
 it("uses the running Gateway auth override for personal plugin cookies", async () => {
-  await withOTestState({ label: "plugin-cookie-auth-override" }, async () => {
+  await withAurotroneTestState({ label: "plugin-cookie-auth-override" }, async () => {
     const user = "override@example.test";
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         auth: {
           mode: "password",
@@ -1493,9 +1493,9 @@ it("uses the running Gateway auth override for personal plugin cookies", async (
 });
 
 it("replaces a personal browser grant only after owner-approved scope upgrade", async () => {
-  await withOTestState({ label: "personal-browser-upgrade" }, async () => {
+  await withAurotroneTestState({ label: "personal-browser-upgrade" }, async () => {
     const user = "upgrade@example.test";
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       gateway: {
         auth: { ...AUTH_TOKEN, allowTailscale: true },
         roles: {
@@ -1592,9 +1592,9 @@ it("replaces a personal browser grant only after owner-approved scope upgrade", 
 });
 
 it("rejects a personal credential after its canonical profile becomes an alias", async () => {
-  await withOTestState({ label: "personal-token-alias" }, async () => {
+  await withAurotroneTestState({ label: "personal-token-alias" }, async () => {
     const user = "original@example.test";
-    const cfg: OConfig = { gateway: { auth: { ...AUTH_TOKEN, allowTailscale: true } } };
+    const cfg: AurotroneConfig = { gateway: { auth: { ...AUTH_TOKEN, allowTailscale: true } } };
     setRuntimeConfigSnapshot(cfg);
     const source = await ensureCanonicalUserProfileForEmail(user);
     const target = await ensureCanonicalUserProfileForEmail("target@example.test");

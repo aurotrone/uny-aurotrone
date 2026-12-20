@@ -8,7 +8,7 @@ import type { HealthFinding } from "../../../flows/health-checks.js";
 import { hasErrnoCode } from "../../../infra/errno.js";
 import { capturePathRemovalGuard, removePathWithinRoot } from "../../../infra/fs-safe-remove.js";
 import { readInstallOwner } from "../../../infra/install-owner.js";
-import { resolveOPackageRootSync } from "../../../infra/o-root.js";
+import { resolveAurotronePackageRootSync } from "../../../infra/aurotrone-root.js";
 import { shortenHomePath } from "../../../utils.js";
 
 const PLUGIN_RUNTIME_DEPS_MARKER = "plugin-runtime-deps";
@@ -22,7 +22,7 @@ interface StalePluginRuntimeSymlink {
 }
 
 async function collectStalePluginRuntimeSymlinks(
-  packageRoot: string | null = resolveOPackageRootSync({
+  packageRoot: string | null = resolveAurotronePackageRootSync({
     argv1: process.argv[1],
     moduleUrl: import.meta.url,
     cwd: process.cwd(),

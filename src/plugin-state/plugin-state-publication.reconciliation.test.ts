@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { closeOStateDatabaseAsync } from "../state/o-state-db-cache.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db-cache.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   assertPluginStatePublicationPreserves,
   assertPluginStatePublicationSettled,
@@ -21,7 +21,7 @@ import { confirmPluginStateCommittedInWorker } from "./plugin-state-worker-clien
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   resetPluginStateStoreForTests();
 });
 
@@ -137,14 +137,14 @@ describe("plugin state unknown settlement reconciliation", () => {
   });
 
   it("restores authority from a committed worker read after an undelivered receipt", async () => {
-    await withOTestState({ label: "plugin-state-reconcile" }, async ({ env }) => {
+    await withAurotroneTestState({ label: "plugin-state-reconcile" }, async ({ env }) => {
       const native = createPluginStateSyncKeyedStore("receipt-test", {
         namespace: "receipts",
         maxEntries: 10,
         env,
       });
       native.register("lease", true);
-      const context = captureOStateWorkerContext({ env });
+      const context = captureAurotroneStateWorkerContext({ env });
       const identity = context.admission.identity.key;
       const receiptScope = { pluginId: "receipt-test", namespace: "receipts" };
       const stopFault = pluginStatePublication.subscribeFacts((change) => {
@@ -175,7 +175,7 @@ describe("plugin state unknown settlement reconciliation", () => {
 });
 
 it("invalidates an overlapping plugin-state read without throwing on the boolean path", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const store = createPluginStateKeyedStoreV2<string>(
       "read-capture-test",
       { namespace: "bindings", maxEntries: 10 },
@@ -206,7 +206,7 @@ it("invalidates an overlapping plugin-state read without throwing on the boolean
           "Plugin state changed while preparing session ownership",
         );
 
-        const context = captureOStateWorkerContext();
+        const context = captureAurotroneStateWorkerContext();
         const identity = context.admission.identity.key;
         settleUnknown(identity);
         expect(stable.isCurrent()).toBe(false);

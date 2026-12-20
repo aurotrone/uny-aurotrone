@@ -22,7 +22,7 @@ const carrier = (text: string, minute: number): AgentMessage => ({
   customType: AUROTRONE_RUNTIME_CONTEXT_CUSTOM_TYPE,
   content: text,
   display: false,
-  details: { source: "o-runtime-context", runtimeContextCarrier: true },
+  details: { source: "aurotrone-runtime-context", runtimeContextCarrier: true },
   timestamp: TS + minute * 60000,
 });
 const update = (section: string, minute: number): AgentMessage => ({

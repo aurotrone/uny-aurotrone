@@ -4,11 +4,11 @@ import { constants as fsConstants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { isRecord } from "o/plugin-sdk/channel-secret-basic-runtime";
-import { isStringArray } from "o/plugin-sdk/collection-input-runtime";
-import { isPathInside } from "o/plugin-sdk/file-access-runtime";
-import { sha256Hex } from "o/plugin-sdk/node-crypto-runtime";
-import { replaceFileAtomic } from "o/plugin-sdk/security-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/channel-secret-basic-runtime";
+import { isStringArray } from "aurotrone/plugin-sdk/collection-input-runtime";
+import { isPathInside } from "aurotrone/plugin-sdk/file-access-runtime";
+import { sha256Hex } from "aurotrone/plugin-sdk/node-crypto-runtime";
+import { replaceFileAtomic } from "aurotrone/plugin-sdk/security-runtime";
 import { QA_CHILD_STDOUT_MAX_BYTES } from "./child-output.js";
 import { runQaScenarioCommandLifecycle } from "./test-file-scenario-command-lifecycle.js";
 

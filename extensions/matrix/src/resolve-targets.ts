@@ -2,9 +2,9 @@ import type {
   ChannelDirectoryEntry,
   ChannelResolveKind,
   ChannelResolveResult,
-} from "o/plugin-sdk/channel-contract";
-import type { RuntimeEnv } from "o/plugin-sdk/runtime";
-import { normalizeOptionalLowercaseString } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/channel-contract";
+import type { RuntimeEnv } from "aurotrone/plugin-sdk/runtime";
+import { normalizeOptionalLowercaseString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { listMatrixDirectoryGroupsLive, listMatrixDirectoryPeersLive } from "./directory-live.js";
 import { isMatrixQualifiedUserId, normalizeMatrixMessagingTarget } from "./matrix/target-ids.js";
 

@@ -1,11 +1,11 @@
 import { expect, it } from "vitest";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { buildStatusCommandOverviewRows } from "./status-overview-rows.ts";
 import { collectStatusLocalSnapshot } from "./status.agent-local.js";
 import { createStatusCommandOverviewRowsParams } from "./status.test-support.ts";
 
 it("does not project the gateway's compatibility id as an explicit fleet default", async () => {
-  await withOTestState({ label: "status-explicit-fleet" }, async () => {
+  await withAurotroneTestState({ label: "status-explicit-fleet" }, async () => {
     const prepared = await collectStatusLocalSnapshot({
       agents: { ownership: "explicit", entries: { alpha: {}, beta: {} } },
     });

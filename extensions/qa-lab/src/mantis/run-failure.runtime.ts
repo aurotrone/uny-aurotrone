@@ -1,4 +1,4 @@
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 
 const mantisFailureArtifactPath = Symbol("mantisFailureArtifactPath");
 

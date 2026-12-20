@@ -1,4 +1,4 @@
-import type { AgentMessage } from "o/plugin-sdk/agent-core";
+import type { AgentMessage } from "aurotrone/plugin-sdk/agent-core";
 import { describe, expect, it, vi } from "vitest";
 import { filterHeartbeatTranscriptArtifacts } from "../../../auto-reply/heartbeat-filter.js";
 import { HEARTBEAT_PROMPT } from "../../../auto-reply/heartbeat.js";
@@ -67,7 +67,7 @@ describe("embedded attempt context injection", () => {
       modelApi: "anthropic-messages",
       isCacheTtlEligibleProvider: () => true,
     });
-    expect(sessionManager.appendCustomEntryAsync).toHaveBeenCalledWith("o.cache-ttl", {
+    expect(sessionManager.appendCustomEntryAsync).toHaveBeenCalledWith("aurotrone.cache-ttl", {
       timestamp: 123,
       provider: "anthropic",
       modelId: "claude-sonnet-4-20250514",

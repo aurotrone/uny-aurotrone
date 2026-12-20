@@ -32,12 +32,12 @@ import { resolveOpenAIImplicitAgentRuntime } from "../agents/openai-routing.js";
 import { readUtilityModelSetting } from "../agents/utility-model-setting.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { resolveAgentModelFallbackValues } from "./model-input.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 const CODEX_PLUGIN_ID = "codex";
 const OPENAI_PROVIDER_ID = "openai";
 
-function codexPluginEntryEnabled(cfg: OConfig): boolean | undefined {
+function codexPluginEntryEnabled(cfg: AurotroneConfig): boolean | undefined {
   for (const [pluginId, entry] of Object.entries(cfg.plugins?.entries ?? {})) {
     if (normalizeLowercaseStringOrEmpty(pluginId) === CODEX_PLUGIN_ID) {
       return entry?.enabled;
@@ -47,7 +47,7 @@ function codexPluginEntryEnabled(cfg: OConfig): boolean | undefined {
 }
 
 function configuredRuntimeNeedsCodex(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   agentId?: string;
   modelId?: string;
@@ -72,7 +72,7 @@ function configuredRuntimeNeedsCodex(params: {
 }
 
 export function configuredModelRouteNeedsCodex(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   agentId?: string;
   route: ModelRoute;
@@ -95,7 +95,7 @@ export function configuredModelRouteNeedsCodex(params: {
   });
 }
 
-function resolveEffectiveSelectedModelRefs(params: { cfg: OConfig; agentId: string }): {
+function resolveEffectiveSelectedModelRefs(params: { cfg: AurotroneConfig; agentId: string }): {
   complete: boolean;
   values: ReadonlySet<string>;
 } {
@@ -128,7 +128,7 @@ function resolveEffectiveSelectedModelRefs(params: { cfg: OConfig; agentId: stri
 }
 
 function configuredRefTargetsAgent(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sourceConfigBeforeMigrations?: unknown;
   path: string;
   agentId: string;
@@ -151,7 +151,7 @@ function configuredRefTargetsAgent(params: {
 }
 
 function configuredRefIsEffectiveForAgent(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sourceConfigBeforeMigrations?: unknown;
   path: string;
   value: string;
@@ -186,7 +186,7 @@ function configuredRefIsEffectiveForAgent(params: {
 }
 
 function configuredProviderPoliciesNeedCodex(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   agentIds: string[],
 ): boolean {
@@ -233,7 +233,7 @@ function configuredProviderPoliciesNeedCodex(
 }
 
 function configuredModelRefsNeedCodex(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   sourceConfigBeforeMigrations?: unknown;
   env: NodeJS.ProcessEnv;
   agentIds: string[];
@@ -290,7 +290,7 @@ function configuredModelRefsNeedCodex(params: {
 }
 
 function defaultOpenAiRouteNeedsCodex(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   agentIds: string[],
 ): boolean {
@@ -305,7 +305,7 @@ function defaultOpenAiRouteNeedsCodex(
 }
 
 function configNeedsCodexForOpenAi(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   sourceConfigBeforeMigrations?: unknown,
 ): boolean {
@@ -326,7 +326,7 @@ function configNeedsCodexForOpenAi(
 }
 
 export function shouldSuppressMissingCodexPluginDiagnostics(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
   sourceConfigBeforeMigrations?: unknown,
 ): boolean {

@@ -1,6 +1,6 @@
-import { expectDefined } from "o/plugin-sdk/expect-runtime";
-import type { MediaUnderstandingProvider } from "o/plugin-sdk/media-understanding";
-import { createCapturedPluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
+import { expectDefined } from "aurotrone/plugin-sdk/expect-runtime";
+import type { MediaUnderstandingProvider } from "aurotrone/plugin-sdk/media-understanding";
+import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { expect, it, vi } from "vitest";
 import googlePlugin from "./index.js";
 

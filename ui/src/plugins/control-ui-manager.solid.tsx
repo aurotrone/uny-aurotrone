@@ -82,7 +82,7 @@ export function PluginManager(props: { inventory?: readonly PluginCatalogItem[] 
     ...new Set(replacements().map((entry) => entry.value.surface)),
   ]);
   return (
-    <o-plugin-manager style={{ display: "contents" }}>
+    <aurotrone-plugin-manager style={{ display: "contents" }}>
       <Show
         when={
           replacements().length ||
@@ -226,6 +226,6 @@ export function PluginManager(props: { inventory?: readonly PluginCatalogItem[] 
           </For>
         </SettingsSection>
       </Show>
-    </o-plugin-manager>
+    </aurotrone-plugin-manager>
   );
 }

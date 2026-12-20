@@ -12,8 +12,8 @@ import {
 } from "../../infra/sqlite-worker-operation-admission.js";
 import type { RetainedWorkerTransactionAdmission } from "../../infra/sqlite-worker-operation-settlement.js";
 import { sessionChanges, type SessionRowFacts } from "../../sessions/session-row-changes.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
-import { runOStateWorkerOperation } from "../../state/o-state-worker-store.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
+import { runAurotroneStateWorkerOperation } from "../../state/aurotrone-state-worker-store.js";
 import type {
   AcpSessionMutationCommit,
   AcpSessionMutationDecision,
@@ -22,7 +22,7 @@ import type {
 } from "./session-meta-write.types.js";
 
 export async function prepareAcpSessionMutation(
-  context: ReturnType<typeof captureOStateWorkerContext>,
+  context: ReturnType<typeof captureAurotroneStateWorkerContext>,
   input: Omit<AcpSessionMutationPrepareInput, "nonce">,
   mutate: (
     current: SessionAcpMeta | undefined,
@@ -33,7 +33,7 @@ export async function prepareAcpSessionMutation(
 ) {
   const nonce = randomUUID();
   let decision: AcpSessionMutationDecision | undefined;
-  const preparation = await runOStateWorkerOperation(
+  const preparation = await runAurotroneStateWorkerOperation(
     context,
     (scope) =>
       scope.execute({
@@ -98,7 +98,7 @@ export async function prepareAcpSessionMutation(
 }
 
 export async function commitAcpSessionMutation(
-  context: ReturnType<typeof captureOStateWorkerContext>,
+  context: ReturnType<typeof captureAurotroneStateWorkerContext>,
   input: AcpSessionMutationCommit,
   assertCurrent: () => void,
   authorize?: (stage: "transaction" | "commit") => void,
@@ -146,7 +146,7 @@ export async function commitAcpSessionMutation(
     }
   };
   try {
-    await runOStateWorkerOperation(
+    await runAurotroneStateWorkerOperation(
       context,
       async (scope) => {
         try {

@@ -156,7 +156,7 @@ const CronScopedDefaultsSchema = z.strictObject({
   failureAlert: CronFailureAlertRouteSchema.optional(),
 });
 
-export const OSchemaShape = {
+export const AurotroneSchemaShape = {
   $schema: z.string().optional(),
   meta: z
     .strictObject({

@@ -1,12 +1,12 @@
 import { expect } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { buildStatusReply } from "./commands-status.js";
 import { baseCommandTestConfig, buildCommandTestParams } from "./commands.test-harness.js";
 
 export async function buildStatusReplyForTest(params: {
   sessionKey?: string;
   agentId?: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   verbose?: boolean;
 }) {
   const cfg = params.cfg ?? baseCommandTestConfig;
@@ -37,7 +37,7 @@ export async function buildStatusReplyForTest(params: {
   });
 }
 
-export async function buildKiraStatusReply(cfg: OConfig) {
+export async function buildKiraStatusReply(cfg: AurotroneConfig) {
   {
     const reply = await buildStatusReply({
       cfg,

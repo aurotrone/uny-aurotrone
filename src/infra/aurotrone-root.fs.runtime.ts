@@ -1,2 +1,2 @@
-export { default as AurotroneRootFsSync } from "node:fs";
-export { default as AurotroneRootFs } from "node:fs/promises";
+export { default as openAuroRootFsSync } from "node:fs";
+export { default as openAuroRootFs } from "node:fs/promises";

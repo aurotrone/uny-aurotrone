@@ -46,7 +46,7 @@ function SummaryStat(props: {
       <div class="usage-summary-title">
         {t(`usage.overview.${props.metric}`)}
         <Show when={props.hint !== false}>
-          <o-tooltip open-on-click>
+          <aurotrone-tooltip open-on-click>
             <button
               id={`usage-summary-hint-${props.hintId}`}
               type="button"
@@ -58,7 +58,7 @@ function SummaryStat(props: {
             </button>
             {}
             <span slot="content">{props.hint ?? t(`usage.overview.${props.metric}Hint`)}</span>
-          </o-tooltip>
+          </aurotrone-tooltip>
         </Show>
       </div>
       <div

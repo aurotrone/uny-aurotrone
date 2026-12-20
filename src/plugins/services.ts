@@ -1,5 +1,5 @@
 import { STATE_DIR } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { runOutsideOperatorToolGatewayAuthority } from "../gateway/operator-tool-gateway-authority.js";
 import { createScheduledGatewayRunner } from "../gateway/scheduled-run-gateway-context.js";
 import { waitForDiagnosticEventsDrained } from "../infra/diagnostic-events.js";
@@ -47,7 +47,7 @@ import { withPluginServiceScheduler } from "./service-scheduler-binding.js";
 import { createPluginServiceSchedulerRunner } from "./service-scheduler-context.js";
 import { createPluginServiceScheduler } from "./service-scheduler.js";
 import { encodeStartupTraceSegment } from "./startup-trace-segment.js";
-import type { OPluginServiceContextV3 } from "./types.js";
+import type { AurotronePluginServiceContextV3 } from "./types.js";
 
 export type { PluginServicesHandle } from "./service-lifecycle.types.js";
 
@@ -431,7 +431,7 @@ async function startPreparedPluginServices({
 
   const startService = async (
     entry: PluginServiceRegistration,
-    config: OConfig,
+    config: AurotroneConfig,
     failures?: unknown[],
     candidate = false,
   ): Promise<boolean> => {
@@ -513,7 +513,7 @@ async function startPreparedPluginServices({
 
     const scopeTraceName = (name: string) =>
       `${traceName}.${name.split(".").map(encodeStartupTraceSegment).join(".")}`;
-    const serviceContext: OPluginServiceContextV3 = {
+    const serviceContext: AurotronePluginServiceContextV3 = {
       sessionWork,
       ...(service.catalogExports && {
         catalogExports: createPluginServiceCatalogExports({

@@ -8,7 +8,7 @@ message facts already covered; custom dependency markers remain for real batches
 
 ```sh
 python3 scripts/perf/transcript-active-facts.py \
-  --output .local/facts-probe --schema src/state/o-agent-schema.sql \
+  --output .local/facts-probe --schema src/state/aurotrone-agent-schema.sql \
   --name synthetic --rows 3200000 --mode full --schema-version 42 \
   --longest-session-rows 49000 --finalize-long-sessions \
   --file-bytes 37580963840 --cover-message-facts
@@ -56,7 +56,7 @@ for the 49,000-event path. Other paths supply storage and index cardinality.
 ```sh
 mkdir -p .local/facts-backfill
 python3 scripts/perf/transcript-active-facts.py \
-  --output .local/facts-backfill --schema src/state/o-agent-schema.sql \
+  --output .local/facts-backfill --schema src/state/aurotrone-agent-schema.sql \
   --name ten-million --rows 10000000 --mode hybrid --schema-version 41 \
   --longest-session-rows 49000 --finalize-long-sessions
 clang -O2 -Wall -Wextra -Werror -dynamiclib -I/opt/homebrew/opt/sqlite/include \

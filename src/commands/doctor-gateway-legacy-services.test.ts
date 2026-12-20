@@ -128,7 +128,7 @@ it.each([
       [service],
       [
         {
-          source: "/etc/systemd/system/o-unreadable.service",
+          source: "/etc/systemd/system/aurotrone-unreadable.service",
           message: "Service path could not be inspected.",
         },
       ],
@@ -140,7 +140,7 @@ it.each([
       "custom-gateway.service",
       scope,
     );
-    expectNoteContaining("o-unreadable.service", "Gateway service inspection incomplete");
+    expectNoteContaining("aurotrone-unreadable.service", "Gateway service inspection incomplete");
     if (reported) {
       expectNoteContaining("custom-gateway.service", "Other gateway-like services detected");
       expect(mocks.renderGatewayServiceCleanupHints).toHaveBeenCalledWith([service]);
@@ -165,7 +165,7 @@ it("keeps Windows Node diagnostics with inspection advice", async () => {
     {
       platform: "win32",
       label: "\\Aurotrone Node",
-      detail: "task: \\Aurotrone Node, run: C:\\Aurotrone\\o.exe node run",
+      detail: "task: \\Aurotrone Node, run: C:\\Aurotrone\\aurotrone.exe node run",
       scope: "system",
       legacy: false,
     },
@@ -198,12 +198,12 @@ it.each([false, true])("limits macOS cleanup hints to non-legacy extras (%s)", a
   if (!legacy) {
     expectNoteContaining("com.example.aurotrone-gateway", "Cleanup hints");
   }
-  expectNoNoteContaining("ai.o.gateway", "Cleanup hints");
+  expectNoNoteContaining("ai.aurotrone.gateway", "Cleanup hints");
 });
 
 it("reports incomplete inspection without offering unverified cleanup", async () => {
   mockProcessPlatform("darwin");
-  const source = "/Users/test/Library/LaunchAgents/ai.o.backup.plist";
+  const source = "/Users/test/Library/LaunchAgents/ai.aurotrone.backup.plist";
   inventory([], [{ source, message: "Service plist could not be inspected." }]);
   const prompts = makeDoctorPrompts();
   await scan(true, undefined, prompts);
@@ -334,7 +334,7 @@ it.each(linuxCleanupCases)(
         "/usr/bin/node",
         kind.endsWith("worker")
           ? "/srv/aurotrone-tools/dist/entry.js"
-          : `/opt/${mixed ? "o/lib/node_modules/" : ""}aurotrone/dist/entry.js`,
+          : `/opt/${mixed ? "aurotrone/lib/node_modules/" : ""}aurotrone/dist/entry.js`,
         "gateway",
         "--port",
         "18789",
@@ -585,7 +585,7 @@ it.skipIf(process.platform === "win32").each([false, true])(
       "../daemon/launchd-exec.js",
     );
     mocks.execLaunchctl.mockImplementation(actual.execLaunchctl);
-    await withTempDir("o-doctor-launchctl-", async (dir) => {
+    await withTempDir("aurotrone-doctor-launchctl-", async (dir) => {
       await fs.writeFile(
         path.join(dir, "launchctl"),
         `#!/bin/sh\nif [ "$1" = print ]; then\n  printf 'Could not find service\\n' >&2\n  ${signal ? "kill -TERM $$" : "exit 113"}\nfi\nexit 0\n`,

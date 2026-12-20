@@ -16,7 +16,7 @@ import {
   type LegacyOAuthRef,
 } from "../../../agents/auth-profiles/legacy-oauth-ref.js";
 import { resolveOAuthDir, resolveStateDir } from "../../../config/paths.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { decodeUtf8Input } from "../../../infra/utf8-input.js";
 import { shortenHomePath } from "../../../utils.js";
 import { listReferencedLegacyOAuthSidecarPaths } from "../../doctor-auth-legacy-paths.js";
@@ -318,7 +318,7 @@ export function parseLegacyOAuthFile(raw: unknown) {
 }
 
 export function finalizeLegacyOAuthSidecarImports(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   receipts: Iterable<AuthProfileMigrationSourceReceipt>;
 }): { changes: string[]; warnings: string[] } {

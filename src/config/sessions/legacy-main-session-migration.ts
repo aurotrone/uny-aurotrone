@@ -7,14 +7,14 @@ import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-
 import { groupPluginRecords as groupRecords } from "../../plugins/record-groups.js";
 import { normalizeAgentId, normalizeMainKey } from "../../routing/session-key.js";
 import {
-  createOAgentDatabasePathMatcher,
-  isSameOAgentDatabasePath,
-} from "../../state/o-agent-db.paths.js";
-import { executeExistingOStateRead } from "../../state/o-state-db-readonly.js";
-import type { DB as OStateKyselyDatabase } from "../../state/o-state-db.generated.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+  createAurotroneAgentDatabasePathMatcher,
+  isSameAurotroneAgentDatabasePath,
+} from "../../state/aurotrone-agent-db.paths.js";
+import { executeExistingAurotroneStateRead } from "../../state/aurotrone-state-db-readonly.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../../state/aurotrone-state-db.generated.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import { resolveStateDir } from "../paths.js";
-import type { OConfig } from "../types.o.js";
+import type { AurotroneConfig } from "../types.aurotrone.js";
 import {
   inspectSessionStorePath,
   resolveMissingPhysicalPath,
@@ -54,7 +54,7 @@ const SOURCE_KEY = "legacy-main-session-keys";
 const MIGRATION_KIND = "legacy-main-session-keys-v1";
 const REPORT_VERSION = 1;
 
-type LedgerDatabase = Pick<OStateKyselyDatabase, "migration_runs" | "migration_sources">;
+type LedgerDatabase = Pick<AurotroneStateKyselyDatabase, "migration_runs" | "migration_sources">;
 
 type ArmingDecision =
   | { armed: false; reason: "legacy-agent-present" | "owner-unresolved" }
@@ -70,7 +70,7 @@ type LedgerReport = {
   status: "complete";
 };
 
-function resolveArmingDecision(cfg: OConfig, legacyAgentId: string): ArmingDecision {
+function resolveArmingDecision(cfg: AurotroneConfig, legacyAgentId: string): ArmingDecision {
   const roster = new Set(listAgentIds(cfg).map(normalizeAgentId));
   if (roster.has(legacyAgentId)) {
     return { armed: false, reason: "legacy-agent-present" };
@@ -97,7 +97,7 @@ type ResolvedPhysicalStores = {
 };
 
 function resolvePhysicalStores(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   legacyAgentId: string;
   mode: LegacyMainSessionMigrationMode;
@@ -125,7 +125,7 @@ function resolvePhysicalStores(params: {
   }
   const defaultAgentId = params.ownerAgentId ?? resolveSessionStoreCompatibilityAgentId(params.cfg);
   const stores = new Map<string, PhysicalStore>();
-  const isSameDatabasePath = createOAgentDatabasePathMatcher();
+  const isSameDatabasePath = createAurotroneAgentDatabasePathMatcher();
   const physicalStoreKey = isSameDatabasePath.createIndex();
   const jsonPaths = new Set<string>();
   const unreadable: LegacyMainSessionMigrationOutcome[] = [];
@@ -198,7 +198,7 @@ function resolvePhysicalStores(params: {
 async function readLedger(
   env: NodeJS.ProcessEnv,
 ): Promise<{ report: LedgerReport; status: string } | undefined> {
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     { env },
     { type: "legacySessionMigration.readLedger", input: undefined },
     { current: true },
@@ -265,7 +265,7 @@ function writeLedger(params: {
   const identityHash = sha256Hex(JSON.stringify(params.identity));
   const runId = `${SOURCE_KEY}:${identityHash.slice(0, 24)}`;
   params.beforePersistentApply?.();
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       const kysely = getNodeSqliteKysely<LedgerDatabase>(db);
       const completion = {
@@ -517,7 +517,7 @@ async function migrateLegacyMainSessionKeysInternal(
     env,
   });
   const destination: PhysicalStore = resolved.stores.find((store) =>
-    isSameOAgentDatabasePath(store.path, destinationResolved.path),
+    isSameAurotroneAgentDatabasePath(store.path, destinationResolved.path),
   ) ?? {
     databaseAgentId: normalizeAgentId(destinationResolved.agentId ?? ownerAgentId),
     ownerStorePath: destinationLogical,
@@ -684,7 +684,7 @@ async function migrateLegacyMainSessionKeysInternal(
 
 export async function migrateLegacyMainSessionKeys(params: {
   beforePersistentApply?: () => void;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   forceScan?: boolean;
   legacyAgentId?: string;

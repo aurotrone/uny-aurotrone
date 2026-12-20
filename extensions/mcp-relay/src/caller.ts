@@ -1,9 +1,9 @@
 import {
   captureGatewayIngressPersonPrincipal,
   type GatewayIngressPrincipal,
-} from "o/plugin-sdk/gateway-ingress";
-import type { GatewayRequestHandlerOptions } from "o/plugin-sdk/gateway-runtime";
-import type { PluginRuntime } from "o/plugin-sdk/runtime-store";
+} from "aurotrone/plugin-sdk/gateway-ingress";
+import type { GatewayRequestHandlerOptions } from "aurotrone/plugin-sdk/gateway-runtime";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
 import { RelayError } from "./protocol.js";
 import type { RelayGrant, RelayGrantAuthority } from "./state.js";
 
@@ -29,7 +29,7 @@ export function relayCaller(
   if (
     config.gateway?.roles?.default ||
     config.gateway?.auth?.mode === "trusted-proxy" ||
-    client.internal?.oIdPrincipal?.kind === "member" ||
+    client.internal?.aurotroneIdPrincipal?.kind === "member" ||
     client.internal?.operatorRoleActor?.kind === "operator" ||
     (client.authenticatedUserId && client.internal?.operatorRoleActor?.kind !== "system")
   ) {

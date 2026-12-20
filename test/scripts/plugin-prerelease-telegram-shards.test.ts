@@ -92,7 +92,7 @@ describe("plugin prerelease Telegram extension shards", () => {
       const packagedTest = "extensions/packaged/index.test.ts";
       const config = "test/vitest/vitest.extensions.config.ts";
       const root = fixtures.target(
-        "o-prerelease-source-owner-",
+        "aurotrone-prerelease-source-owner-",
         {
           "scripts/lib/extension-test-plan.mjs": `
 import {globSync} from 'node:fs';
@@ -108,7 +108,7 @@ export const resolveExtensionTestConfig=()=> ${JSON.stringify(config)};
 export const splitExtensionTestJobTargets=(_config,files)=>[files];
 `,
           "scripts/lib/bundled-plugin-source-utils.mjs": `
-export const collectBundledPluginSources=()=>[{dirName:'source-only',manifestPath:'extensions/source-only/o.plugin.json'}];
+export const collectBundledPluginSources=()=>[{dirName:'source-only',manifestPath:'extensions/source-only/aurotrone.plugin.json'}];
 `,
           [config]:
             configKind === "static"
@@ -308,7 +308,7 @@ for (const file of ${JSON.stringify([packagedTest, excludedTest])}) {
     expect(new Set(partitions.flat()).size).toBe(telegramFiles.length);
     expect(allFiles.filter((file) => !telegramFiles.includes(file)).length).toBeGreaterThan(0);
 
-    const tempDir = fixtures.make("o-plugin-prerelease-telegram-specs-");
+    const tempDir = fixtures.make("aurotrone-plugin-prerelease-telegram-specs-");
     for (const [index, partition] of partitions.entries()) {
       const includeFile = join(tempDir, `telegram-shard-${index + 1}.json`);
       writeFileSync(includeFile, JSON.stringify(partition));

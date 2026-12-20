@@ -1,4 +1,4 @@
-import OKit
+import AurotroneKit
 import SwiftUI
 
 struct AutomationEditor: View {
@@ -42,19 +42,19 @@ struct AutomationEditor: View {
                 Section {
                     // A blank new automation is named by the Gateway from its prompt; an example keeps its name.
                     if self.job != nil || !self.original.name.isEmpty {
-                        TextField(text: self.$draft.name, prompt: Text("Name").font(OType.headline)) {
-                            Text("Name").font(OType.headline)
+                        TextField(text: self.$draft.name, prompt: Text("Name").font(AurotroneType.headline)) {
+                            Text("Name").font(AurotroneType.headline)
                         }
-                        .font(OType.headline).accessibilityIdentifier("automation.name")
+                        .font(AurotroneType.headline).accessibilityIdentifier("automation.name")
                     }
                     if self.job == nil || self.job?.instructionsKey != nil {
                         TextField(
                             text: self.$draft.instructions,
-                            prompt: Text("What should the agent do?").font(OType.body),
+                            prompt: Text("What should the agent do?").font(AurotroneType.body),
                             axis: .vertical)
                         {
-                            Text("Instructions").font(OType.body)
-                        }.font(OType.body).lineLimit(self.job == nil ? 3...8 : 2...8)
+                            Text("Instructions").font(AurotroneType.body)
+                        }.font(AurotroneType.body).lineLimit(self.job == nil ? 3...8 : 2...8)
                             .accessibilityIdentifier("automation.instructions")
                     }
                 }
@@ -65,19 +65,19 @@ struct AutomationEditor: View {
                                 .filter { $0 != .existing || self.original.frequency == .existing },
                             id: \.self)
                         { value in
-                            Text(verbatim: value.title).font(OType.body).tag(value)
+                            Text(verbatim: value.title).font(AurotroneType.body).tag(value)
                         }
-                    } label: { Text("Repeat").font(OType.body) }.tint(Color.secondary)
+                    } label: { Text("Repeat").font(AurotroneType.body) }.tint(Color.secondary)
                     if self.draft.frequency == .weekly {
                         Picker(selection: self.$draft.weekday) {
                             ForEach(0..<7, id: \.self) { day in
-                                Text(verbatim: Calendar.current.weekdaySymbols[day]).font(OType.body).tag(day)
+                                Text(verbatim: Calendar.current.weekdaySymbols[day]).font(AurotroneType.body).tag(day)
                             }
-                        } label: { Text("Day").font(OType.body) }.tint(Color.secondary)
+                        } label: { Text("Day").font(AurotroneType.body) }.tint(Color.secondary)
                     }
                     if self.draft.frequency != .existing, self.draft.frequency != .hourly {
                         HStack {
-                            Text(self.draft.frequency == .once ? "Run at" : "Time").font(OType.body)
+                            Text(self.draft.frequency == .once ? "Run at" : "Time").font(AurotroneType.body)
                             Spacer()
                             if self.draft.frequency == .once { self.pill(.date) }
                             self.pill(.time)
@@ -85,7 +85,7 @@ struct AutomationEditor: View {
                         if let expanded = self.expanded {
                             if expanded == .date, self.draft.frequency == .once {
                                 DatePicker(selection: self.$draft.date, in: Date.now..., displayedComponents: .date) {
-                                    Text("Date").font(OType.body)
+                                    Text("Date").font(AurotroneType.body)
                                 }
                                 .datePickerStyle(.graphical).labelsHidden()
                             } else if expanded == .time {
@@ -95,48 +95,48 @@ struct AutomationEditor: View {
                                     in: minimum...,
                                     displayedComponents: .hourAndMinute)
                                 {
-                                    Text("Time").font(OType.body)
+                                    Text("Time").font(AurotroneType.body)
                                 }
                                 .datePickerStyle(.wheel).labelsHidden().frame(maxWidth: .infinity)
                             }
                         }
                     } else if let job {
-                        Text(verbatim: job.scheduleLabel).font(OType.body).foregroundStyle(.secondary)
+                        Text(verbatim: job.scheduleLabel).font(AurotroneType.body).foregroundStyle(.secondary)
                     }
-                } header: { Text("Schedule").font(OType.footnote) }
+                } header: { Text("Schedule").font(AurotroneType.footnote) }
                     footer: {
                         if self.draft.frequency == .once, self.draft.date <= .now,
                            self.job == nil || self.draft.frequency != self.original.frequency || self.draft.date != self
                                .original.date
                         {
-                            Text("Choose a future date and time.").font(OType.footnote)
+                            Text("Choose a future date and time.").font(AurotroneType.footnote)
                         } else if self.draft.frequency != .existing,
                                   self.draft.zone.identifier != TimeZone.current.identifier
                         {
                             let zone = self.draft.zone.localizedName(for: .generic, locale: .current) ?? self.draft.zone
                                 .identifier
                             Text(verbatim: String(format: String(localized: "Time zone: %@"), zone))
-                                .font(OType.footnote)
+                                .font(AurotroneType.footnote)
                         }
                     }
                 Section {
                     Picker(selection: self.$draft.target) {
-                        Text("New chat each run").font(OType.body).tag("isolated")
-                        Text("Main chat").font(OType.body).tag("main")
+                        Text("New chat each run").font(AurotroneType.body).tag("isolated")
+                        Text("Main chat").font(AurotroneType.body).tag("main")
                         if !["isolated", "main"]
                             .contains(self.original.target)
                         {
                             Text(self.original.target == "current" ? "Original chat" : "Linked chat")
-                                .font(OType.body).tag(self.original.target)
+                                .font(AurotroneType.body).tag(self.original.target)
                         }
-                    } label: { Text("Run in").font(OType.body) }.tint(Color.secondary)
+                    } label: { Text("Run in").font(AurotroneType.body) }.tint(Color.secondary)
                         .disabled(self.job != nil && self.job?.payload["kind"]?.stringValue != "agentTurn" || self.job?
                             .payloadSource != nil)
                 } footer: {
-                    Text(Self.targetDescription(self.draft.target)).font(OType.footnote)
+                    Text(Self.targetDescription(self.draft.target)).font(AurotroneType.footnote)
                 }
                 if let errorText {
-                    Text(verbatim: errorText).font(OType.footnote).foregroundStyle(OBrand.danger)
+                    Text(verbatim: errorText).font(AurotroneType.footnote).foregroundStyle(AurotroneBrand.danger)
                 }
             }
             .disabled(self.saving).environment(\.timeZone, self.draft.zone)
@@ -159,7 +159,7 @@ struct AutomationEditor: View {
                         if self.saving {
                             ProgressView()
                         } else {
-                            Text(self.job == nil ? "Create" : "Save").font(OType.headline)
+                            Text(self.job == nil ? "Create" : "Save").font(AurotroneType.headline)
                         }
                     }.buttonStyle(.borderedProminent).accessibilityIdentifier("automation.save")
                         .disabled(self
@@ -172,8 +172,8 @@ struct AutomationEditor: View {
             .interactiveDismissDisabled(self.saving || self.original != self.draft)
             .tint(Color.primary)
             .alert("Discard changes?", isPresented: self.$discard) {
-                Button(role: .cancel) {} label: { Text("Keep editing").font(OType.body) }
-                Button(role: .destructive) { self.finish() } label: { Text("Discard").font(OType.body) }
+                Button(role: .cancel) {} label: { Text("Keep editing").font(AurotroneType.body) }
+                Button(role: .destructive) { self.finish() } label: { Text("Discard").font(AurotroneType.body) }
             }
         }
     }
@@ -194,7 +194,7 @@ struct AutomationEditor: View {
             time: component == .time ? .shortened : .omitted)
         format.timeZone = self.draft.zone
         return Button { withAnimation { self.expanded = self.expanded == component ? nil : component } } label: {
-            Text(self.draft.date, format: format).font(OType.subheadMedium)
+            Text(self.draft.date, format: format).font(AurotroneType.subheadMedium)
                 .foregroundStyle(Color.primary)
                 .padding(.horizontal, 9).padding(.vertical, 5)
                 .background(

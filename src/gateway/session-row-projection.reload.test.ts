@@ -7,7 +7,7 @@ import { createOwnedTestInstance } from "../plugins/plugin-instance.test-support
 import { PREPARED_THINKING_POLICY } from "../plugins/provider-thinking-catalog.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { respondUnavailableOnThrow } from "./server-methods/response.js";
 import { sessionProcessHandlers } from "./server-methods/session-processes.js";
 import { sessionByKeyReadHandlers } from "./server-methods/sessions-read-by-key.js";
@@ -31,7 +31,7 @@ it.for([
 ] as const)(
   "%s serves rows during catalog retirement and refreshes after publication (replacement retired=%s)",
   async ([method, retired], { signal }) => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const cfg = { agents: { entries: { main: {} } } };
       setRuntimeConfigSnapshot(cfg);
       const key = "agent:main:reload";

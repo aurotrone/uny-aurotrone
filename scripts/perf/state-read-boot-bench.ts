@@ -11,9 +11,9 @@ import type * as Roles from "../../src/infra/database-engine/admission-scope.js"
 import type * as Diagnostics from "../../src/infra/worker-cpu.js";
 import type * as Native from "../../src/infra/worker-native-lifecycle.js";
 import type * as MachineState from "../../src/state/config-machine-state-write.js";
-import type * as Reads from "../../src/state/o-state-db-readonly.js";
-import type * as State from "../../src/state/o-state-db.js";
-import type { OStateReadCommand } from "../../src/state/o-state-read.types.js";
+import type * as Reads from "../../src/state/aurotrone-state-db-readonly.js";
+import type * as State from "../../src/state/aurotrone-state-db.js";
+import type { AurotroneStateReadCommand } from "../../src/state/aurotrone-state-read.types.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
 
@@ -78,21 +78,21 @@ const installRole = await built<typeof Roles.installDatabaseProcessRole>(
   "admission-scope",
   "installDatabaseProcessRole",
 );
-const writeTransaction = await built<typeof State.runOStateWriteTransaction>(
-  "o-state-db",
-  "runOStateWriteTransaction",
+const writeTransaction = await built<typeof State.runAurotroneStateWriteTransaction>(
+  "aurotrone-state-db",
+  "runAurotroneStateWriteTransaction",
 );
 const writeMachineState = await built<typeof MachineState.writeConfigMachineStateInDatabase>(
   "config-machine-state-write",
   "writeConfigMachineStateInDatabase",
 );
-const close = await built<typeof State.closeOStateDatabaseAsync>(
-  "o-state-db-cache",
-  "closeOStateDatabaseAsync",
+const close = await built<typeof State.closeAurotroneStateDatabaseAsync>(
+  "aurotrone-state-db-cache",
+  "closeAurotroneStateDatabaseAsync",
 );
-const read = await built<typeof Reads.executeExistingOStateRead>(
-  "o-state-db-readonly",
-  "executeExistingOStateRead",
+const read = await built<typeof Reads.executeExistingAurotroneStateRead>(
+  "aurotrone-state-db-readonly",
+  "executeExistingAurotroneStateRead",
 );
 const lifecycle = await built<typeof Diagnostics.getTrackedWorkerLifecycleSnapshot>(
   "worker-cpu",
@@ -162,7 +162,7 @@ try {
     );
   });
   await close();
-  const commands: OStateReadCommand[] = [
+  const commands: AurotroneStateReadCommand[] = [
     { type: "config.health.read", input: undefined },
     {
       type: "plugins.metadata.read",
@@ -173,7 +173,7 @@ try {
   ];
   const retainedCommand = { type: "machineState.read", input: { key: "synthetic.9999" } } as const;
   const commandTimings: { command: string; elapsedMs: number }[] = [];
-  const checkedRead = async (command: OStateReadCommand, awaited = false) => {
+  const checkedRead = async (command: AurotroneStateReadCommand, awaited = false) => {
     const result = await read(
       {},
       command,

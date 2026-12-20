@@ -30,7 +30,7 @@ const property = (type: string, data: unknown) => ({ type, data });
 const success = (stdout: string): ExecResult => nativeExit(stdout);
 const failure = (stderr: string): ExecResult => ({ ...success(""), code: 1, stderr });
 const jsonProperty = (type: string, data: unknown) => success(JSON.stringify(property(type, data)));
-const unitObject = "/org/freedesktop/systemd1/unit/o_2eservice";
+const unitObject = "/org/freedesktop/systemd1/unit/aurotrone_2eservice";
 const strictRead = { requireEffective: true, requireLoadedCommand: true };
 function inspectNative(
   defaults: Record<string, unknown>,
@@ -73,9 +73,9 @@ function inspectNative(
   });
 }
 async function packageFixture() {
-  const home = await fs.realpath(dirs.make("o-service-"));
+  const home = await fs.realpath(dirs.make("aurotrone-service-"));
   const root = path.join(home, "package");
-  const entrypoint = path.join(root, "o.mjs");
+  const entrypoint = path.join(root, "aurotrone.mjs");
   await fs.mkdir(root);
   await fs.writeFile(
     path.join(root, "package.json"),
@@ -169,7 +169,7 @@ it.each([
   "default-budget",
   "node",
 ] as const)("preserves sealed system definition alongside %s", async (other) => {
-  const file = other ? "custom-gateway.service" : "o.service";
+  const file = other ? "custom-gateway.service" : "aurotrone.service";
   let elapsedMs = 0;
   let targetReads = 0;
   if (other === "handoff-budget" || other === "default-budget") {
@@ -302,7 +302,7 @@ it.each([
       systemdInstallation: { kind: "system", system: target },
       env: { AUROTRONE_SYSTEMD_UNIT: target.unitName },
     });
-    if (file === "o.service") {
+    if (file === "aurotrone.service") {
       const installationDiscovery = vi.spyOn(systemdScope, "findSystemdGatewayInstallation");
       const system: SystemdGatewayInstallation = { kind: "system", system: target };
       for (const supplied of [
@@ -366,10 +366,10 @@ it("reads the system template instance while a separate user Gateway is installe
   const { home, entrypoint, programArguments } = await packageFixture();
   const userDir = path.join(home, ".config", "systemd", "user");
   const systemDir = path.join(home, "etc", "systemd", "system");
-  const userUnit = path.join(userDir, "o-gateway.service");
-  const templateUnit = path.join(systemDir, "o@.service");
-  const discoveredTemplateUnit = "/etc/systemd/system/o@.service";
-  const instanceName = "o@gateway.service";
+  const userUnit = path.join(userDir, "aurotrone-gateway.service");
+  const templateUnit = path.join(systemDir, "aurotrone@.service");
+  const discoveredTemplateUnit = "/etc/systemd/system/aurotrone@.service";
+  const instanceName = "aurotrone@gateway.service";
   await fs.mkdir(userDir, { recursive: true });
   await fs.mkdir(systemDir, { recursive: true });
   const unitBody = `[Service]\nExecStart=${process.execPath} ${entrypoint} gateway\nEnvironment=AUROTRONE_SERVICE_MARKER=aurotrone\nEnvironment=AUROTRONE_SERVICE_KIND=gateway\n`;
@@ -404,14 +404,14 @@ it("reads the system template instance while a separate user Gateway is installe
   );
   inspectNative(properties, {
     [instanceName]: {
-      object: "/org/freedesktop/systemd1/unit/o_40gateway_2eservice",
+      object: "/org/freedesktop/systemd1/unit/aurotrone_40gateway_2eservice",
       properties,
     },
   });
   const bindings = await discoverManagedGatewayBindings({
     HOME: home,
     AUROTRONE_PROFILE: "foreign",
-    AUROTRONE_SYSTEMD_UNIT: "o@foreign.service",
+    AUROTRONE_SYSTEMD_UNIT: "aurotrone@foreign.service",
   });
   const systemBinding = bindings.find((binding) => binding.scope === "system");
   expect(systemBinding?.systemdReadTarget).toEqual({
@@ -435,7 +435,7 @@ it("reads the system template instance while a separate user Gateway is installe
     });
     expect(state.command?.programArguments).toEqual(programArguments);
   });
-  expect(exec.mock.calls.some(([, args]) => args.at(-1) === "o@.service")).toBe(false);
+  expect(exec.mock.calls.some(([, args]) => args.at(-1) === "aurotrone@.service")).toBe(false);
   expect(
     exec.mock.calls.some(([, args]) => args.includes(instanceName) || args.at(-1) === instanceName),
   ).toBe(true);

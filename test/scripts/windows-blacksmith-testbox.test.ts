@@ -29,7 +29,7 @@ type MonitorOptions = {
   netstatExit?: number;
 };
 function runMonitor(options: MonitorOptions) {
-  const dir = createTempDir("o-windows-idle-");
+  const dir = createTempDir("aurotrone-windows-idle-");
   fs.writeFileSync(path.join(dir, "connections"), options.rows ?? "");
   const markerSeed = path.join(dir, "marker-seed");
   fs.writeFileSync(markerSeed, "");
@@ -117,7 +117,7 @@ describe.skipIf(process.platform === "win32")("native Windows Testbox idle monit
 
 describe.skipIf(process.platform !== "win32")("native Windows Testbox OpenSSH admission", () => {
   it("qualifies supported installations and rejects unsafe or changing service owners", () => {
-    const dir = createTempDir("o-windows-openssh-");
+    const dir = createTempDir("aurotrone-windows-openssh-");
     const fixture = path.join(dir, "admission.ps1");
     fs.writeFileSync(
       fixture,

@@ -11,7 +11,7 @@ import {
 } from "../../config/sessions/session-accessor.js";
 import { createImageProcessor } from "../../media/image-processor.js";
 import * as frameBudget from "../../shared/chat-attachment-frame-budget.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { ANIMATED_GIF_BYTES } from "../http-image.test-support.js";
 import * as thumbnails from "../managed-image-thumbnail-cache.js";
 import { artifactsHandlers } from "./artifacts.js";
@@ -22,7 +22,7 @@ import type { GatewayClient, RespondFn } from "./types.js";
 afterEach(() => vi.restoreAllMocks());
 
 it("returns bounded RPC image previews rather than inline originals when HTTP grants are unavailable", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     setRuntimeConfigSnapshot({});
     const scope = {
       agentId: "main",

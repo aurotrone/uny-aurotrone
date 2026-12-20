@@ -21,7 +21,7 @@ import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { clearSessionTypingState } from "./server-methods/session-typing-state.js";
 import { initializeSessionReadContext } from "./server-methods/sessions-read-cache.test-support.js";
 import { sessionSuggestionHandlers } from "./server-methods/sessions-suggestions.js";
@@ -177,7 +177,7 @@ describe("createGatewayRequestContext presence", () => {
   );
 
   it("canonicalizes a connected profile after its durable identity is merged", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       await captureRuntimeConfigAsyncReader()();
       const sourceClient = makeStoredProfileClient("source");
       const targetClient = makeStoredProfileClient("target");
@@ -239,7 +239,7 @@ describe("createGatewayRequestContext presence", () => {
   });
 
   it("delivers drafts to connected viewers absent from the beacon cache and stops after disconnect", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       await captureRuntimeConfigAsyncReader()();
       clearSessionTypingState();
       onTestFinished(clearSessionTypingState);
@@ -311,7 +311,7 @@ describe("createGatewayRequestContext presence", () => {
   });
 
   it("coalesces typing activity across a person's tabs and publishes explicit changes after the coalescing window", async () => {
-    await withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
+    await withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, async () => {
       await captureRuntimeConfigAsyncReader()();
       const started = 1_800_000_000_000;
       const clock = vi.spyOn(Date, "now").mockReturnValue(started);

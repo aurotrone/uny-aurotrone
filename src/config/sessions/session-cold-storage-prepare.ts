@@ -12,8 +12,8 @@ import {
 import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import { copyOwnedBuffer } from "../../shared/owned-buffer.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
 import { resolveSessionColdArchiveDirectory } from "./paths.js";
 import { publishEncodedSessionTranscriptArchive } from "./session-accessor.sqlite-archive-artifact.js";
 import type {
@@ -51,7 +51,7 @@ async function prepareExternalization(
   expected: Omit<SessionColdArchive, "archive_blob">,
   maxEnvelopeBytes: number,
 ): Promise<SessionColdExternalization | undefined> {
-  const opened = withOAgentDatabaseReadOnly(
+  const opened = withAurotroneAgentDatabaseReadOnly(
     (database) =>
       executeSqliteQuerySync(
         database.db,
@@ -71,7 +71,7 @@ async function prepareExternalization(
   ) {
     return undefined;
   }
-  const selected = withOAgentDatabaseReadOnly(
+  const selected = withAurotroneAgentDatabaseReadOnly(
     (database) => readSessionColdChunks(database.db, archive),
     input.databaseOptions,
   );
@@ -88,7 +88,7 @@ async function prepareExternalization(
   };
   for (const file of chunks.length ? chunks : [archive]) {
     const embedded = chunks.length
-      ? withOAgentDatabaseReadOnly(
+      ? withAurotroneAgentDatabaseReadOnly(
           (database) =>
             executeSqliteQueryTakeFirstSync(
               database.db,
@@ -217,7 +217,7 @@ export async function prepareSessionColdBatchInWorker(
     ...result.externalizations.map((item) => item.archive.session_id),
   ];
   if (included.length > 0) {
-    const protection = withOAgentDatabaseReadOnly(
+    const protection = withAurotroneAgentDatabaseReadOnly(
       (database) =>
         runSqliteReadSnapshotSync(
           database.db,
@@ -236,7 +236,7 @@ export async function prepareSessionColdBatchInWorker(
 }
 
 function readLargestSessionColdEvent(plan: SessionColdPlan): number {
-  const opened = withOAgentDatabaseReadOnly((database) => {
+  const opened = withAurotroneAgentDatabaseReadOnly((database) => {
     const db = getNodeSqliteKysely<DB>(database.db);
     const sizes = executeSqliteQueryTakeFirstSync(
       database.db,
@@ -308,7 +308,7 @@ function prepareSessionColdArchiveInWorker(
     }
     encodedChunks.length = 0;
   };
-  const opened = withOAgentDatabaseReadOnly(
+  const opened = withAurotroneAgentDatabaseReadOnly(
     (database) =>
       runSqliteReadSnapshotSync(
         database.db,

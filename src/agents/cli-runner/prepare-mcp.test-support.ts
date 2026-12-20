@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import * as grants from "../../gateway/mcp-grant-store.js";
 import type { resolveMcpLoopbackScopedTools } from "../../gateway/mcp-http.runtime.js";
 import type {
@@ -44,7 +44,7 @@ import type { PreparedCliRunContext, RunCliAgentParams } from "./types.js";
 
 type McpProjectionParams = Parameters<typeof resolveMcpLoopbackScopedTools>[0];
 type McpRunOverrides = Pick<RunCliAgentParams, "config" | "execOverrides" | "toolsAllow">;
-const nodeConfig = (): OConfig => ({ tools: { exec: { host: "node" } } });
+const nodeConfig = (): AurotroneConfig => ({ tools: { exec: { host: "node" } } });
 
 const runtimeOwnerToken = "loopback-owner-token";
 const token = "loopback-token";
@@ -78,7 +78,7 @@ export function mockCliMcpPreparation(overrides: Record<string, unknown> = {}) {
     bindMcpLoopbackClientGrantAdmission: () => true,
     revokeMcpLoopbackClientGrant: revoke,
     revokeMintedMcpLoopbackClientGrant: revokeMinted,
-    resolveOReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+    resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
     prepareClaudeCliSkillsPlugin: async () => ({ args: [], cleanup: async () => {} }),
     getCliLiveSessionGeneration: () => undefined,
     loadManifestModelCatalog: () => [],
@@ -92,7 +92,7 @@ export function registerCliMcpPreparationFailureTests({
   createConfig,
 }: {
   getFixture: () => ReturnType<typeof createCliRunnerPrepareFixture>;
-  createConfig: () => OConfig;
+  createConfig: () => AurotroneConfig;
 }) {
   it("cleans generated Gemini MCP settings when auth preparation fails", async () => {
     const fixture = getFixture();
@@ -162,7 +162,7 @@ export function registerCliMcpPreparationFailureTests({
         args: ["--plugin-dir", skillsPluginDir],
         cleanup: skillsCleanup,
       })),
-      resolveOReferencePaths: vi.fn(async () => {
+      resolveAurotroneReferencePaths: vi.fn(async () => {
         throw new Error("reference path lookup failed");
       }),
     });
@@ -181,7 +181,7 @@ export function registerCliMcpPreparationFailureTests({
       );
       expect(fs.existsSync(skillsPluginDir)).toBe(false);
       expect(
-        fs.readdirSync(tempRoot).filter((entry) => entry.startsWith("o-cli-mcp-")),
+        fs.readdirSync(tempRoot).filter((entry) => entry.startsWith("aurotrone-cli-mcp-")),
       ).toEqual([]);
     } finally {
       tempEnvSnapshot.restore();
@@ -194,7 +194,7 @@ export function registerCliMcpPreparationTests({
   createConfig,
 }: {
   getFixture: () => ReturnType<typeof createCliRunnerPrepareFixture>;
-  createConfig: () => OConfig;
+  createConfig: () => AurotroneConfig;
 }) {
   const setupLiveMcp = (turnOwnerToken: string) => {
     resetCliRunnerPrepareTestDeps();
@@ -211,7 +211,7 @@ export function registerCliMcpPreparationTests({
       createMcpLoopbackServerConfig: createTestMcpLoopbackServerConfig,
       resolveMcpLoopbackPolicyTools: () => ({ agentId: "main", tools: [] }),
       resolveMcpLoopbackScopedTools: () => ({ agentId: "main", tools: [] }),
-      resolveOReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
+      resolveAurotroneReferencePaths: async () => ({ docsPath: null, sourcePath: null }),
       prepareClaudeCliSkillsPlugin: async () => ({ args: [], cleanup: async () => {} }),
       loadManifestModelCatalog: () => [],
     });
@@ -243,7 +243,7 @@ export function registerCliMcpPreparationTests({
         forkCliSessionOnResume: true,
       });
       context.reusableCliSession = { mode: "reuse", sessionId: "missing-checkpoint" };
-      context.AurotroneHistoryPrompt = "original task";
+      context.openAuroHistoryPrompt = "original task";
       const requests: { token: string; runtimeOwnerToken: string; captureKey: string }[] = [];
       const minted = vi.spyOn(grants, "mintMcpLoopbackClientGrant");
       try {
@@ -259,7 +259,7 @@ export function registerCliMcpPreparationTests({
             const request = {
               token: headers.Authorization.slice(7),
               runtimeOwnerToken: retryRuntime,
-              captureKey: headers["x-o-cli-capture-key"],
+              captureKey: headers["x-aurotrone-cli-capture-key"],
             };
             requests.push(request);
             const capture = expectDefined(backend.mcpClientGrantCapture, "capture");

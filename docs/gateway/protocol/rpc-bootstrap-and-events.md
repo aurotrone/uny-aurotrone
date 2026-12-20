@@ -156,7 +156,7 @@ Events with detailed contracts are covered below the table.
 | `skills.changed`                                             | `reason` is `watch`, `watch-unavailable`, `manual`, `remote-node`, `config-change`, or `workshop`. Passive disk changes publish about once per minute. `operator.read`; refresh with `skills.status`.                   |
 | `exec.approval.requested` / `exec.approval.resolved`         | Exec approval lifecycle.                                                                                                                                                                                                |
 | `plugin.approval.requested` / `plugin.approval.resolved`     | Plugin approval lifecycle.                                                                                                                                                                                              |
-| `o.approval.requested` / `o.approval.resolved` | Aurotrone system-agent approval lifecycle.                                                                                                                                                                               |
+| `aurotrone.approval.requested` / `aurotrone.approval.resolved` | Aurotrone system-agent approval lifecycle.                                                                                                                                                                               |
 
 ### Chat and agent text
 

@@ -14,15 +14,15 @@ import {
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
 import { seedUnindexedTranscriptForTest } from "../../config/sessions/session-accessor.sqlite-import.test-support.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { clearAgentRunContext, registerAgentRunContext } from "../../infra/agent-run-registry.js";
 import { buildPersistedUserTurnMessage } from "../../sessions/user-turn-transcript.message.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { projectChatDisplayMessage } from "../chat-display-projection.js";
 import { createDirectChatContext } from "../server-chat.agent-events.test-helpers.js";
 import { rolePolicyConfig, sharingPolicyClient } from "../session-sharing.test-utils.js";
@@ -50,10 +50,10 @@ const imageMessage = (data: string, role = "assistant") => ({
   role,
   content: [{ type: "image", data, mimeType: "image/png" }],
 });
-const withState = (run: (state: OTestState) => Promise<void>) =>
-  withOTestState({ scenario: "minimal", prepareProfileCatalog: true }, run);
+const withState = (run: (state: AurotroneTestState) => Promise<void>) =>
+  withAurotroneTestState({ scenario: "minimal", prepareProfileCatalog: true }, run);
 
-async function configuredState(state: OTestState, source: OConfig) {
+async function configuredState(state: AurotroneTestState, source: AurotroneConfig) {
   await state.writeConfig(source);
   const config = materializeRuntimeConfig(source, {
     env: state.env,
@@ -147,7 +147,7 @@ function fileMessage(title: string, data = "aGVsbG8=", runId?: string) {
   return {
     role: "assistant",
     content: [{ type: "file", data, mimeType: "text/plain", title }],
-    ...(runId ? { __o: { runId } } : {}),
+    ...(runId ? { __aurotrone: { runId } } : {}),
   };
 }
 
@@ -387,7 +387,7 @@ describe("bounded Activity image discovery", () => {
 
 it("keeps an admitted run on its stored main row when the public alias becomes global", async () => {
   await withState(async (state) => {
-    const source: OConfig = {
+    const source: AurotroneConfig = {
       agents: { ownership: "explicit", entries: { research: {} } },
     };
     const initial = await configuredState(state, source);
@@ -420,7 +420,7 @@ it("keeps an admitted run on its stored main row when the public alias becomes g
       sessionId: expectDefined(admitted.entry, "admitted stored entry").sessionId,
     });
     try {
-      const globalSource: OConfig = { ...source, session: { scope: "global" } };
+      const globalSource: AurotroneConfig = { ...source, session: { scope: "global" } };
       const current = await configuredState(state, globalSource);
       const global = sessionScope("global-window", "research", "global");
       await seedMessage(global, fileMessage("global.txt", "Z2xvYmFs"), undefined, Date.now());
@@ -450,7 +450,7 @@ it("keeps an admitted run on its stored main row when the public alias becomes g
 
 it("keeps cached run owners and physical global namespaces in artifact queries", async () => {
   await withState(async (state) => {
-    const sourceConfig: OConfig = {
+    const sourceConfig: AurotroneConfig = {
       session: { scope: "global" },
       agents: { ownership: "explicit", entries: { ops: {}, research: {} } },
     };
@@ -609,7 +609,7 @@ describe("persisted chat image artifact recovery", () => {
       };
       const appended = await appendTranscriptMessage(transcriptScope, { message });
       const displayed = (await historyMessages()).find(
-        (row) => asOptionalRecord(asOptionalRecord(row)?.["__o"])?.id === appended.messageId,
+        (row) => asOptionalRecord(asOptionalRecord(row)?.["__aurotrone"])?.id === appended.messageId,
       );
       const ids = imageIds(displayed);
       expect(ids).toHaveLength(2);
@@ -617,7 +617,7 @@ describe("persisted chat image artifact recovery", () => {
         transcriptScope,
         appended.messageId,
       );
-      const metadata = asOptionalRecord(asOptionalRecord(persisted.message)?.["__o"]);
+      const metadata = asOptionalRecord(asOptionalRecord(persisted.message)?.["__aurotrone"]);
       const live = projectSessionMessagePayload({
         message: persisted.message,
         sessionKey: transcriptScope.sessionKey,
@@ -675,7 +675,7 @@ describe("persisted chat image artifact recovery", () => {
     { phase: "read", revocation: "runtime policy" },
   ] as const)("rechecks $revocation after the $phase await", async ({ phase, revocation }) => {
     await withState(async () => {
-      let config: OConfig = {};
+      let config: AurotroneConfig = {};
       setRuntimeConfigSnapshot(config);
       const context = createDirectChatContext({ getRuntimeConfig: () => config });
       const owner = ensureProfileForEmail("image-owner@example.test");

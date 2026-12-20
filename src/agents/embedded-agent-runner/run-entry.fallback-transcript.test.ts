@@ -254,7 +254,7 @@ describe("run entry durable fallback notices", () => {
           `Standard: ${model} does not support Ultrafast or Fast.`,
         ].map((text) => ({
           content: [{ text: `Requested speed switched from Ultrafast to ${text}` }],
-          oDeliveryMirror: { kind: "model-fallback", runId: f.scope.runId, phase: "speed" },
+          aurotroneDeliveryMirror: { kind: "model-fallback", runId: f.scope.runId, phase: "speed" },
         })),
       );
       expect(readModelFallbackNotice(messages[0])).toBeUndefined();

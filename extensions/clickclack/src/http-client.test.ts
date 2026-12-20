@@ -1,6 +1,6 @@
 import { createServer, type Server } from "node:http";
 import { Readable } from "node:stream";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
 import { describe, expect, it, vi } from "vitest";
 import { WebSocketServer } from "ws";
 import { waitForEffectPreparation } from "../../test-support/effect-preparation.test-support.js";
@@ -13,7 +13,7 @@ const effectGate = await vi.hoisted(async () =>
   ).createEffectPreparationGate(),
 );
 // mock-isolation: Share the export-preserving factory, but keep the preparation gate suite-local.
-vi.mock("o/plugin-sdk/fetch-runtime", effectGate.mockRuntime);
+vi.mock("aurotrone/plugin-sdk/fetch-runtime", effectGate.mockRuntime);
 
 const dnsGate = vi.hoisted(() => ({ prepare: undefined as (() => Promise<void>) | undefined }));
 vi.mock("node:dns/promises", async (importOriginal) => {

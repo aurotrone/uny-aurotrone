@@ -1,4 +1,4 @@
-import type { OStateDatabase } from "../state/o-state-db-contract.js";
+import type { AurotroneStateDatabase } from "../state/aurotrone-state-db-contract.js";
 import type { DeliveryQueueDatabase } from "./delivery-queue-sqlite-bound.js";
 import {
   completeDeliveryQueueEntryInDatabase,
@@ -15,7 +15,7 @@ import {
 import { runSqliteImmediateTransactionSync } from "./sqlite-transaction.js";
 
 export function commitStagedDeliveryQueueEntryOnceAcrossNamespacesInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   params: {
     queueName: string;
     conflictQueueNames: readonly string[];
@@ -68,7 +68,7 @@ type InsertDeliveryQueueOwnerParams = {
 };
 
 function insertDeliveryQueueOwner(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   params: InsertDeliveryQueueOwnerParams,
 ): boolean {
   const owners = getDeliveryQueueEntryOwnersInDatabase(
@@ -86,7 +86,7 @@ function insertDeliveryQueueOwner(
 }
 
 export function upsertDeliveryQueueEntryOnceAcrossNamespacesInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   params: InsertDeliveryQueueOwnerParams,
 ): boolean {
   return runSqliteImmediateTransactionSync(
@@ -111,7 +111,7 @@ type MovePendingDeliveryQueueEntryNamespaceParams = {
 };
 
 function loadPendingDeliveryQueueRow(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   queueName: string,
   id: string,
 ) {
@@ -127,7 +127,7 @@ function loadPendingDeliveryQueueRow(
 }
 
 function matchesPendingDeliveryQueueEntry(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   queueName: string,
   expectedEntry: DeliveryQueueEntryState,
 ): boolean {
@@ -144,10 +144,10 @@ function pendingEntryMutation<
   },
 >(
   operationLabel: string,
-  mutation: (database: OStateDatabase, params: Input) => boolean,
+  mutation: (database: AurotroneStateDatabase, params: Input) => boolean,
   validate?: (params: Input) => undefined,
 ) {
-  return (database: OStateDatabase, params: Input): boolean => {
+  return (database: AurotroneStateDatabase, params: Input): boolean => {
     validate?.(params);
     return runSqliteImmediateTransactionSync(
       database.db,
@@ -192,7 +192,7 @@ export const completePendingDeliveryQueueEntryInDatabase = pendingEntryMutation(
 );
 
 export function movePendingDeliveryQueueEntryNamespaceInDatabase(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   params: MovePendingDeliveryQueueEntryNamespaceParams,
 ): "moved" | "source-changed" | "destination-exists" | "staging-missing" {
   return runSqliteImmediateTransactionSync(

@@ -354,7 +354,7 @@ function PluginContributionsContent(props: ContributionsProps, host: Contributio
                       </button>
                     }
                   >
-                    <o-tooltip prop:content={actionLabel(action())}>
+                    <aurotrone-tooltip prop:content={actionLabel(action())}>
                       <button
                         class="agent-chat__input-btn agent-chat__composer-action"
                         type="button"
@@ -369,7 +369,7 @@ function PluginContributionsContent(props: ContributionsProps, host: Contributio
                           }
                         />
                       </button>
-                    </o-tooltip>
+                    </aurotrone-tooltip>
                   </Show>
                 )}
               </For>
@@ -449,7 +449,7 @@ function ActionCompletion(props: { promise: Promise<void> }) {
   return <>{completion()}</>;
 }
 
-defineSolidBridge<ContributionsProps>("o-plugin-contributions", PluginContributionsContent, {
+defineSolidBridge<ContributionsProps>("aurotrone-plugin-contributions", PluginContributionsContent, {
   properties: {
     kind: { default: "navigation", attribute: false },
     sessionKey: { default: "", attribute: false },
@@ -467,6 +467,6 @@ defineSolidBridge<ContributionsProps>("o-plugin-contributions", PluginContributi
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-plugin-contributions": ContributionsElement;
+    "aurotrone-plugin-contributions": ContributionsElement;
   }
 }

@@ -11,7 +11,7 @@ import {
   hasInProcessGatewayToolContext,
 } from "../agents/tools/in-process-gateway.js";
 import type { CliDeps } from "../cli/deps.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { makeCronJob } from "../cron/delivery.test-helpers.js";
 import { loadCronStore, resolveCronJobsStorePath, saveCronStore } from "../cron/store.js";
 import { LegacyPluginSdkResourceHost } from "../plugins/legacy-sdk-resource-host.js";
@@ -20,9 +20,9 @@ import {
   getPluginRuntimeGatewayRequestScope,
   withPluginRuntimeGatewayContextResolver,
 } from "../plugins/runtime/gateway-request-scope.js";
-import { createODatabaseMaintenanceScope } from "../state/o-state-db-async-lifecycle.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-db-async-lifecycle.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { withLocalGatewayRequestScope } from "./local-request-context.js";
 import type { GatewayLifecycleRuntime } from "./server-instance-runtime.types.js";
 import { registerGatewayLifecycleRuntime } from "./server-lifecycle-runtime-context.js";
@@ -49,7 +49,7 @@ const asPublishedOwner = (value: PublishedModelCatalogOwnerCandidate): Published
 function modelFixture(agentId: string, prefix: string) {
   const agentDir = `/tmp/${prefix}-agent`;
   const workspaceDir = `/tmp/${prefix}-workspace`;
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: { entries: { [agentId]: { agentDir, workspace: workspaceDir } } },
   };
   const candidate: PublishedModelCatalogOwnerCandidate = {
@@ -68,7 +68,7 @@ function modelFixture(agentId: string, prefix: string) {
   return { cfg, candidate };
 }
 
-function withConfig<T>(cfg: OConfig, run: () => T) {
+function withConfig<T>(cfg: AurotroneConfig, run: () => T) {
   return withLocalGatewayRequestScope({ deps: {} as CliDeps, getRuntimeConfig: () => cfg }, run);
 }
 
@@ -276,7 +276,7 @@ describe("local gateway request context", () => {
   });
 
   it("commits agent deletion through the canonical cron store", async () => {
-    const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-local-cron-delete-"));
+    const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-local-cron-delete-"));
     vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
     const cfg = {
       cron: { store: path.join(stateDir, "cron", "jobs.json") },
@@ -285,7 +285,7 @@ describe("local gateway request context", () => {
         defaults: { systemAgent: { agentId: "main" } },
         entries: { main: {}, worker: {} },
       },
-    } as OConfig;
+    } as AurotroneConfig;
     try {
       const storePath = resolveCronJobsStorePath();
       const createJob = (id: string, agentId?: string) => makeCronJob({ id, name: id, agentId });
@@ -302,7 +302,7 @@ describe("local gateway request context", () => {
         "agentless-system-job",
       ]);
     } finally {
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       vi.unstubAllEnvs();
       fs.rmSync(stateDir, { recursive: true, force: true });
     }
@@ -331,8 +331,8 @@ it("keeps standalone embedded RPC available inside its session admission", async
 
 it("retires the session projection before its database maintenance scope closes", async () => {
   const env = { AUROTRONE_TEST_READ_SUBAGENT_RUNS_FROM_SQLITE: "1" };
-  await withOTestState({ scenario: "minimal", env }, async () => {
-    const maintenance = createODatabaseMaintenanceScope({
+  await withAurotroneTestState({ scenario: "minimal", env }, async () => {
+    const maintenance = createAurotroneDatabaseMaintenanceScope({
       assertOwnerCurrent: () => {},
       assertDatabaseAccess: () => {},
     });
@@ -356,8 +356,8 @@ it("retires the session projection before its database maintenance scope closes"
 });
 
 it("closes the database scope when the disposed projection's last refresh loses its read", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
-    const maintenance = createODatabaseMaintenanceScope({
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const maintenance = createAurotroneDatabaseMaintenanceScope({
       assertOwnerCurrent: () => {},
       assertDatabaseAccess: () => {},
     });

@@ -154,7 +154,7 @@ export function mapPluginCatalogEntries(manifest, mapEntry) {
 
 export function collectPluginSourceEntries(packageJson, manifest = {}) {
   const packageEntries = [
-    ...(Array.isArray(packageJson?.aurotrone?.extensions) ? packageJson.o.extensions : []),
+    ...(Array.isArray(packageJson?.aurotrone?.extensions) ? packageJson.aurotrone.extensions : []),
     packageJson?.aurotrone?.setupEntry,
   ].filter((entry) => typeof entry === "string" && entry.trim().length > 0);
   return [
@@ -162,7 +162,7 @@ export function collectPluginSourceEntries(packageJson, manifest = {}) {
       ...(packageEntries.length > 0 ? packageEntries : ["./index.ts"]),
       ...collectPluginCatalogSourceEntries(manifest),
       ...(Array.isArray(packageJson?.aurotrone?.build?.workerEntries)
-        ? packageJson.o.build.workerEntries.filter(
+        ? packageJson.aurotrone.build.workerEntries.filter(
             (entry) => typeof entry === "string" && entry.trim().length > 0,
           )
         : []),
@@ -234,7 +234,7 @@ function collectTrackedBundledPluginFiles(cwd) {
     const relativeFile = file.slice(separator + 1);
     const relevant =
       relativeFile === "package.json" ||
-      relativeFile === "o.plugin.json" ||
+      relativeFile === "aurotrone.plugin.json" ||
       isTopLevelPublicSurfaceFile(relativeFile);
     if ((!relevant && filesByPlugin.has(dirName)) || !fs.existsSync(path.join(cwd, file))) {
       continue;
@@ -294,9 +294,9 @@ export function collectBundledPluginBuildEntries(params = {}) {
 
   for (const candidate of candidates) {
     const { dirName, pluginDir, relativeFiles, topLevelPublicSurfaceEntries } = candidate;
-    const manifestPath = path.join(pluginDir, "o.plugin.json");
+    const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
     const hasManifest =
-      relativeFiles?.includes("o.plugin.json") ?? fs.existsSync(manifestPath);
+      relativeFiles?.includes("aurotrone.plugin.json") ?? fs.existsSync(manifestPath);
     const packageJsonPath = path.join(pluginDir, "package.json");
     const packageJson = readBundledPluginPackageJson(packageJsonPath, {
       hasPackageJson: relativeFiles?.includes("package.json"),
@@ -427,7 +427,7 @@ export function collectRetainedDoctorBuildEntries(params = {}) {
     params.getCandidates?.() ??
     collectBundledPluginCandidates(cwd, path.join(cwd, BUNDLED_PLUGIN_ROOT_DIR));
   for (const { pluginDir } of candidates) {
-    const manifestPath = path.join(pluginDir, "o.plugin.json");
+    const manifestPath = path.join(pluginDir, "aurotrone.plugin.json");
     if (!fs.existsSync(manifestPath)) {
       continue;
     }
@@ -479,7 +479,7 @@ export function listBundledPluginPackArtifacts(params = {}) {
 
   for (const { id, hasManifest, hasPackageJson, sourceEntries } of entries) {
     if (hasManifest) {
-      artifacts.add(bundledDistPluginFile(id, "o.plugin.json"));
+      artifacts.add(bundledDistPluginFile(id, "aurotrone.plugin.json"));
     }
     if (hasPackageJson) {
       artifacts.add(bundledDistPluginFile(id, "package.json"));

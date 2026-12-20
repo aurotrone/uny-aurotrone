@@ -16,24 +16,24 @@ import type {
 } from "../../infra/sqlite-worker-operation-settlement.js";
 import { recordWorkerMessage } from "../../infra/worker-message-metrics.js";
 import { createDeferredCore, type Deferred } from "../../shared/deferred.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { registerOAgentDatabaseAsyncResource } from "../../state/o-agent-db-lifecycle.js";
-import type { OAgentReadOnlyDatabase } from "../../state/o-agent-db-readonly.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-lifecycle.js";
+import type { AurotroneAgentReadOnlyDatabase } from "../../state/aurotrone-agent-db-readonly.js";
 import {
-  adoptOAgentDatabaseValidation,
-  captureOAgentDatabaseValidationTransfer,
-  getOAgentDatabaseValidation,
-  getOAgentDatabaseValidationForTransfer,
-  hasRevokedOAgentDatabaseValidation,
-  type OAgentDatabaseValidation,
-} from "../../state/o-agent-db-validation-cache.js";
-import type { AgentDatabaseGenerationClaim } from "../../state/o-agent-execution-admission-contract.js";
-import type { ODatabaseMaintenanceScope } from "../../state/o-state-db-async-lifecycle.js";
+  adoptAurotroneAgentDatabaseValidation,
+  captureAurotroneAgentDatabaseValidationTransfer,
+  getAurotroneAgentDatabaseValidation,
+  getAurotroneAgentDatabaseValidationForTransfer,
+  hasRevokedAurotroneAgentDatabaseValidation,
+  type AurotroneAgentDatabaseValidation,
+} from "../../state/aurotrone-agent-db-validation-cache.js";
+import type { AgentDatabaseGenerationClaim } from "../../state/aurotrone-agent-execution-admission-contract.js";
+import type { AurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
 import {
-  captureOStateDatabaseReadAdmission,
-  registerOStateDatabaseAsyncResource,
-} from "../../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+  captureAurotroneStateDatabaseReadAdmission,
+  registerAurotroneStateDatabaseAsyncResource,
+} from "../../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import type { SqliteSessionReclamationAdmissionDiagnostics } from "./session-accessor.sqlite-contract.js";
 import {
   createSqliteReclamationCommitGate,
@@ -63,8 +63,8 @@ export function withSqliteMutationWorkerLifetime<T>(
 ): Promise<T> {
   callerSignal?.throwIfAborted();
   const completion = createDeferredCore();
-  const state = captureOStateDatabaseReadAdmission(
-    resolveOStateSqlitePath(options.env),
+  const state = captureAurotroneStateDatabaseReadAdmission(
+    resolveAurotroneStateSqlitePath(options.env),
   );
   const commitGate = createSqliteReclamationCommitGate();
   const controller = new AbortController();
@@ -84,7 +84,7 @@ export function withSqliteMutationWorkerLifetime<T>(
     controller.signal.throwIfAborted();
     state.assertCurrent();
   };
-  const unregisterAgent = registerOAgentDatabaseAsyncResource({
+  const unregisterAgent = registerAurotroneAgentDatabaseAsyncResource({
     agentId: options.agentId,
     path: options.path,
     revoke: retire,
@@ -92,7 +92,7 @@ export function withSqliteMutationWorkerLifetime<T>(
   });
   let unregisterState: () => void;
   try {
-    unregisterState = registerOStateDatabaseAsyncResource({
+    unregisterState = registerAurotroneStateDatabaseAsyncResource({
       admission: state,
       close: async () => {
         retire();
@@ -129,7 +129,7 @@ export type SqliteWorkerWriteAdmission<Result> = (
 
 export type SqliteMutationWorkerValidationOwner =
   | {
-      database: OAgentReadOnlyDatabase;
+      database: AurotroneAgentReadOnlyDatabase;
       isCurrent: () => boolean;
     }
   | {
@@ -146,7 +146,7 @@ export type SqliteMutationWorkerMessage<Result> =
       operationId: number;
       result: Result;
       settled: true;
-      validation?: OAgentDatabaseValidation;
+      validation?: AurotroneAgentDatabaseValidation;
     };
 
 export class SqliteMutationWorkerSettledRefusal extends Error {
@@ -162,7 +162,7 @@ export function runSqliteMutationWorkerRequest<Result>(params: {
   databaseAuthority?: {
     stateAccess: Awaited<ReturnType<typeof captureStateDatabaseAccess>>;
     creationPaths: readonly string[];
-    maintenanceScope?: ODatabaseMaintenanceScope;
+    maintenanceScope?: AurotroneDatabaseMaintenanceScope;
     assertCurrent(): void;
   };
   onCommitRequest?: () => void;
@@ -171,7 +171,7 @@ export function runSqliteMutationWorkerRequest<Result>(params: {
   onResultReceived?: (result: Result) => void;
   validationOwner?: SqliteMutationWorkerValidationOwner;
   validationPath?: string;
-  readOpeningValidation?: () => OAgentDatabaseValidation | undefined;
+  readOpeningValidation?: () => AurotroneAgentDatabaseValidation | undefined;
   dispatch?: () => void;
   getFailure?: () => Error | undefined;
   onExit?: (code: number) => void;
@@ -182,7 +182,7 @@ export function runSqliteMutationWorkerRequest<Result>(params: {
     ? {
         canonicalPath:
           "database" in validationOwner
-            ? readOAgentDatabaseIdentity(validationOwner.database).canonicalPath
+            ? readAurotroneAgentDatabaseIdentity(validationOwner.database).canonicalPath
             : validationOwner.source.canonicalPath,
       }
     : params.validationPath;
@@ -191,7 +191,7 @@ export function runSqliteMutationWorkerRequest<Result>(params: {
   }
   const receiveValidation =
     validationOwner && "source" in validationOwner
-      ? captureOAgentDatabaseValidationTransfer(validationOwner.source)
+      ? captureAurotroneAgentDatabaseValidationTransfer(validationOwner.source)
       : undefined;
   const readValidation = () => {
     if (!validationOwner) {
@@ -199,20 +199,20 @@ export function runSqliteMutationWorkerRequest<Result>(params: {
     }
     if ("database" in validationOwner) {
       return validationOwner.isCurrent()
-        ? getOAgentDatabaseValidation(validationOwner.database)
+        ? getAurotroneAgentDatabaseValidation(validationOwner.database)
         : undefined;
     }
     validationOwner.claim.assertCurrent();
-    const validation = getOAgentDatabaseValidationForTransfer(validationOwner.source);
+    const validation = getAurotroneAgentDatabaseValidationForTransfer(validationOwner.source);
     return validation?.identity === validationOwner.claim.identity ? validation : undefined;
   };
-  const adoptValidation = (validation: OAgentDatabaseValidation) => {
+  const adoptValidation = (validation: AurotroneAgentDatabaseValidation) => {
     if (!validationOwner) {
       return;
     }
     if ("database" in validationOwner) {
       if (validationOwner.isCurrent()) {
-        adoptOAgentDatabaseValidation(validationOwner.database, validation);
+        adoptAurotroneAgentDatabaseValidation(validationOwner.database, validation);
       }
       return;
     }
@@ -229,7 +229,7 @@ export function runSqliteMutationWorkerRequest<Result>(params: {
     const settlement = createDeferredCore<SqliteWorkerOperationSettlement>();
     const retained = { settled: settlement.promise, nativeStopped: params.nativeStopped };
     let result: Result | undefined;
-    let validation: OAgentDatabaseValidation | undefined;
+    let validation: AurotroneAgentDatabaseValidation | undefined;
     let workerError: Error | undefined;
     let transportError: Error | undefined;
     let admission:
@@ -436,7 +436,7 @@ export function runSqliteMutationWorkerRequest<Result>(params: {
                       validation: allowed ? readValidation() : undefined,
                       integrityRevoked:
                         allowed && validationSource !== undefined
-                          ? hasRevokedOAgentDatabaseValidation(validationSource)
+                          ? hasRevokedAurotroneAgentDatabaseValidation(validationSource)
                           : false,
                       ...(metadata ? { databaseAdmissionPort: metadata.port } : {}),
                     },

@@ -31,39 +31,39 @@ import type { DatabaseFileIdentity } from "../infra/sqlite-worker-identity.js";
 import { isUpdateRunAdmissionReadCommand } from "../infra/update-run-admission.types.js";
 import { prepareStateReadAdmission } from "./artifact-preserving-state-reads.js";
 import {
-  borrowOStateDatabaseForAsyncRead,
-  retainOStateDatabaseForIndependentRead,
-  AurotroneStateDatabaseCache,
-  registerOStateDatabaseAsyncResource,
-} from "./o-state-db-cache.js";
-import { isStatePostgres } from "./o-state-db-engine.js";
-import { canReadWarmNativeSourceIndependently } from "./o-state-db-readonly-reuse.js";
-import { captureOStateReadSource } from "./o-state-read-worker.js";
+  borrowAurotroneStateDatabaseForAsyncRead,
+  retainAurotroneStateDatabaseForIndependentRead,
+  openAuroStateDatabaseCache,
+  registerAurotroneStateDatabaseAsyncResource,
+} from "./aurotrone-state-db-cache.js";
+import { isStatePostgres } from "./aurotrone-state-db-engine.js";
+import { canReadWarmNativeSourceIndependently } from "./aurotrone-state-db-readonly-reuse.js";
+import { captureAurotroneStateReadSource } from "./aurotrone-state-read-worker.js";
 import type {
-  OStateReadAuthority,
-  OStateReadCommand,
-  OStateReadOptions,
-  OStateReadOutcome,
-  OStateReadReceipt,
-  OStateReadReply,
+  AurotroneStateReadAuthority,
+  AurotroneStateReadCommand,
+  AurotroneStateReadOptions,
+  AurotroneStateReadOutcome,
+  AurotroneStateReadReceipt,
+  AurotroneStateReadReply,
   ReadResource,
   RetainedReadScope,
-} from "./o-state-read.types.js";
-import type { captureOStateReadWorkerContext } from "./o-state-worker-context.js";
+} from "./aurotrone-state-read.types.js";
+import type { captureAurotroneStateReadWorkerContext } from "./aurotrone-state-worker-context.js";
 import {
-  hydrateOStateWorkerError,
-  retainOStateWorkerErrorPayload,
-} from "./o-state-worker-error.js";
+  hydrateAurotroneStateWorkerError,
+  retainAurotroneStateWorkerErrorPayload,
+} from "./aurotrone-state-worker-error.js";
 
-export type OStateReadCompletion = Promise<OStateReadReply | undefined>;
+export type AurotroneStateReadCompletion = Promise<AurotroneStateReadReply | undefined>;
 
-export type StateReadReply<Type extends OStateReadCommand["type"]> = Extract<
-  OStateReadReply,
+export type StateReadReply<Type extends AurotroneStateReadCommand["type"]> = Extract<
+  AurotroneStateReadReply,
   { ok: true }
 > & { type: Type };
 
-export function isStateReadReply<Type extends OStateReadCommand["type"]>(
-  reply: OStateReadReply,
+export function isStateReadReply<Type extends AurotroneStateReadCommand["type"]>(
+  reply: AurotroneStateReadReply,
   type: Type,
 ): reply is StateReadReply<Type> {
   return reply.ok && reply.type === type;
@@ -106,30 +106,30 @@ type Selection = {
     release?(): void | Promise<void>;
   };
   scopes: RetainedReadScope[];
-  context: ReturnType<typeof captureOStateReadWorkerContext>;
+  context: ReturnType<typeof captureAurotroneStateReadWorkerContext>;
   preserveArtifacts: boolean;
   preferIndependentWarmRead?: true;
   snapshotPreparation?: "awaited";
-  onChunk?: OStateReadOptions["onChunk"];
-  onChunkAsync?: OStateReadOptions["onChunkAsync"];
+  onChunk?: AurotroneStateReadOptions["onChunk"];
+  onChunkAsync?: AurotroneStateReadOptions["onChunkAsync"];
   controller: AbortController;
   signal: AbortSignal;
   callerSignal?: AbortSignal;
-  receipt: OStateReadReceipt;
-  mapError: OStateReadOptions["mapError"];
+  receipt: AurotroneStateReadReceipt;
+  mapError: AurotroneStateReadOptions["mapError"];
 };
 
-export function startOStateReadOperation(
-  command: OStateReadCommand,
+export function startAurotroneStateReadOperation(
+  command: AurotroneStateReadCommand,
   selection: Selection,
-): OStateReadCompletion {
+): AurotroneStateReadCompletion {
   const { pathname, snapshot, scopes, context, controller, signal, receipt } = selection;
   type ReadTransport = ReturnType<
-    ReturnType<typeof captureOStateReadSource>["createTransport"]
+    ReturnType<typeof captureAurotroneStateReadSource>["createTransport"]
   >;
   let transport: ReadTransport | undefined;
   let unregisterSource: (() => void) | undefined;
-  let borrowed: ReturnType<typeof retainOStateDatabaseForIndependentRead>;
+  let borrowed: ReturnType<typeof retainAurotroneStateDatabaseForIndependentRead>;
   let prepared: AsyncPreparedSqliteReadOnlyLocation | undefined;
   let preparation: RetainedSqliteSnapshotPreparation | undefined;
   let retirement: Promise<void> | undefined;
@@ -140,13 +140,13 @@ export function startOStateReadOperation(
   let closing: Promise<void> | undefined;
   let stateAccess: Awaited<ReturnType<typeof prepareStateDatabaseReadAccess>>;
   let cleaned = false;
-  const authority: OStateReadAuthority = {
+  const authority: AurotroneStateReadAuthority = {
     signal,
     assertCurrent() {
       signal.throwIfAborted();
       context.maintenanceScope?.assertAdmission();
       context.admission.assertCurrent();
-      AurotroneStateDatabaseCache.assertOStateDatabaseOpenAllowed(
+      openAuroStateDatabaseCache.assertAurotroneStateDatabaseOpenAllowed(
         pathname,
         "cached-read",
         stateAccess,
@@ -222,7 +222,7 @@ export function startOStateReadOperation(
       await cleanup();
     },
   };
-  const unregister = registerOStateDatabaseAsyncResource({
+  const unregister = registerAurotroneStateDatabaseAsyncResource({
     async close(identity) {
       if (
         !identity ||
@@ -238,7 +238,7 @@ export function startOStateReadOperation(
     scope.resources.add(resource);
   }
 
-  function consume(read: OStateReadOutcome): OStateReadReply {
+  function consume(read: AurotroneStateReadOutcome): AurotroneStateReadReply {
     const admitted =
       "error" in read
         ? read.sourceAdmitted
@@ -284,8 +284,8 @@ export function startOStateReadOperation(
     return consume(await read);
   }
 
-  async function run(): OStateReadCompletion {
-    const source = captureOStateReadSource();
+  async function run(): AurotroneStateReadCompletion {
+    const source = captureAurotroneStateReadSource();
     const selectedTransport = source.createTransport(
       command,
       selection.onChunk,
@@ -313,12 +313,12 @@ export function startOStateReadOperation(
     const preserveArtifacts = selection.preserveArtifacts || privateMetadata;
     const native =
       !snapshot && preserveArtifacts
-        ? borrowOStateDatabaseForAsyncRead(pathname, "cached-read", stateAccess)
+        ? borrowAurotroneStateDatabaseForAsyncRead(pathname, "cached-read", stateAccess)
         : undefined;
     borrowed =
       native ??
       (!snapshot && !preserveArtifacts
-        ? retainOStateDatabaseForIndependentRead(pathname, "cached-read", stateAccess)
+        ? retainAurotroneStateDatabaseForIndependentRead(pathname, "cached-read", stateAccess)
         : undefined);
     const independentWarmSource =
       native &&
@@ -378,9 +378,9 @@ export function startOStateReadOperation(
           const result = inspected.value;
           if (!result.ok) {
             const error = new Error("Startup metadata inspection failed");
-            retainOStateWorkerErrorPayload(error, result.error);
+            retainAurotroneStateWorkerErrorPayload(error, result.error);
             return consume({
-              error: hydrateOStateWorkerError(error, { includeOrdinary: true }),
+              error: hydrateAurotroneStateWorkerError(error, { includeOrdinary: true }),
               sourceAdmitted: result.sourceAdmitted,
             });
           }
@@ -453,7 +453,7 @@ export function startOStateReadOperation(
 
   const producer = run();
   return (async () => {
-    let value: OStateReadReply | undefined;
+    let value: AurotroneStateReadReply | undefined;
     const errors: unknown[] = [];
     try {
       value = await producer;

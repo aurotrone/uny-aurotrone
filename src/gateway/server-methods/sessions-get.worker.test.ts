@@ -4,7 +4,7 @@ import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { replaceSessionEntrySync } from "../../config/sessions/session-accessor.js";
 import { replaceTranscriptEvents } from "../../config/sessions/session-accessor.sqlite-transcript-write.test-support.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { sessionReader } from "./sessions-keyed-read.test-support.js";
 import {
   identifiedClient,
@@ -13,7 +13,7 @@ import {
 } from "./sessions-read-cache.test-support.js";
 
 it("keeps warm, dirty, and archived keyed RPCs off host SQLite while preserving raw messages", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const cfg = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const scope = {
@@ -53,7 +53,7 @@ it("keeps warm, dirty, and archived keyed RPCs off host SQLite while preserving 
       messages: messages
         .slice(1)
         .map((message, index) =>
-          Object.assign({}, message, { __o: { id: `message-${index + 1}` } }),
+          Object.assign({}, message, { __aurotrone: { id: `message-${index + 1}` } }),
         ),
     });
     const hostSql = observeHostDataSql();

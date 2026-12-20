@@ -1,7 +1,7 @@
 import { Agent, createServer, request } from "node:http";
 import { setTimeout as sleep } from "node:timers/promises";
-import type { QaBusPollResult } from "o/plugin-sdk/qa-channel-protocol";
-import { postRawWebhook } from "o/plugin-sdk/test-env";
+import type { QaBusPollResult } from "aurotrone/plugin-sdk/qa-channel-protocol";
+import { postRawWebhook } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listenOnLoopback } from "../../test-support/hanging-loopback-server.js";
 import { closeQaHttpServer, startQaBusServer } from "./bus-server.js";

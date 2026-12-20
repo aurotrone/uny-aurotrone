@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig, TtsConfig } from "../config/types.js";
+import type { AurotroneConfig, TtsConfig } from "../config/types.js";
 import { restoreMocksAndEnvs } from "../test-utils/mock-cleanup.js";
 import { resolveStatusTtsSnapshot } from "./status-config.js";
 import {
@@ -21,7 +21,7 @@ describe("shouldAttemptTtsPayload", () => {
   let prefsPath: string;
 
   beforeEach(() => {
-    prefsPath = path.join(tempDirs.make("o-tts-config-"), "tts.json");
+    prefsPath = path.join(tempDirs.make("aurotrone-tts-config-"), "tts.json");
     vi.stubEnv("AUROTRONE_TTS_PREFS", prefsPath);
   });
 
@@ -65,7 +65,7 @@ describe("shouldAttemptTtsPayload", () => {
   it("does not infer automatic TTS from a dashboard text turn without opt-in state", async () => {
     expect(
       await attempt({
-        cfg: {} as OConfig,
+        cfg: {} as AurotroneConfig,
         agentId: "main",
         channelId: "webchat",
         accountId: "dashboard",
@@ -75,14 +75,14 @@ describe("shouldAttemptTtsPayload", () => {
 
   it("honors session auto state before prefs and config", async () => {
     writePrefs({ auto: "off" });
-    const cfg = { tts: { auto: "off" } } as OConfig;
+    const cfg = { tts: { auto: "off" } } as AurotroneConfig;
 
     expect(await attempt({ cfg, ttsAuto: "always" })).toBe(true);
     expect(await attempt({ cfg, ttsAuto: "off" })).toBe(false);
   });
 
   it("uses local prefs before config auto mode", async () => {
-    const cfg = { tts: { auto: "off" } } as OConfig;
+    const cfg = { tts: { auto: "off" } } as AurotroneConfig;
 
     writePrefs({ enabled: true });
     expect(await attempt({ cfg })).toBe(true);
@@ -95,7 +95,7 @@ describe("shouldAttemptTtsPayload", () => {
     const cfg = {
       tts: { auto: "off", mode: "final" },
       agents: { entries: { voice: { tts: { auto: "always", mode: "all" } } } },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(await attempt({ cfg, agentId: "voice" })).toBe(true);
     expect(resolveConfiguredTtsMode(cfg, "voice")).toBe("all");
@@ -125,7 +125,7 @@ describe("shouldAttemptTtsPayload", () => {
           },
         },
       },
-    } as OConfig;
+    } as AurotroneConfig;
 
     const resolved = resolveEffectiveTtsConfig(cfg, {
       agentId: "reader",
@@ -148,7 +148,7 @@ describe("shouldAttemptTtsPayload", () => {
     const cfg = {
       tts: { providers: { custom: { model: "base", nullable: "base", voices: ["base"] } } },
       agents: { entries: { reader: { tts: agentTts } } },
-    } as OConfig;
+    } as AurotroneConfig;
 
     expect(resolveEffectiveTtsConfig(cfg, "reader").providers?.custom).toEqual({
       model: "base",
@@ -163,7 +163,7 @@ describe("resolveStatusTtsSnapshot", () => {
   let home: string;
 
   beforeEach(() => {
-    home = tempDirs.make("o-tts-status-");
+    home = tempDirs.make("aurotrone-tts-status-");
     vi.stubEnv("HOME", home);
     vi.stubEnv("USERPROFILE", home);
     vi.stubEnv("AUROTRONE_HOME", undefined);
@@ -180,7 +180,7 @@ describe("resolveStatusTtsSnapshot", () => {
   function expectStatus(
     tts: TtsConfig,
     details: Partial<NonNullable<ReturnType<typeof resolveStatusTtsSnapshot>>>,
-    agents?: OConfig["agents"],
+    agents?: AurotroneConfig["agents"],
   ) {
     expect(
       resolveStatusTtsSnapshot({

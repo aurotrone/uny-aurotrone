@@ -14,7 +14,7 @@ import { hasExplicitManifestOwnerTrust } from "../plugins/manifest-owner-policy.
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.types.js";
 import { isChannelConfigured } from "./channel-configured.js";
 import type { PluginAutoEnableCandidate } from "./plugin-auto-enable.types.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 function normalizeManifestChannelId(channelId: string): string {
   return normalizeChatChannelId(channelId) ?? channelId;
@@ -22,7 +22,7 @@ function normalizeManifestChannelId(channelId: string): string {
 
 function collectPluginIdsForConfiguredChannel(
   channelId: string,
-  config: OConfig,
+  config: AurotroneConfig,
   registry: PluginManifestRegistry,
 ): string[] {
   const normalizedChannelId = normalizeManifestChannelId(channelId);
@@ -60,7 +60,7 @@ function collectPluginIdsForConfiguredChannel(
 }
 
 export function collectAutoEnableChannelIds(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv,
   discovery?: PluginDiscoveryResult,
   ambientEnvTriggers?: AmbientEnvTriggerPolicy,
@@ -98,7 +98,7 @@ export function collectAutoEnableChannelIds(
 }
 
 export type ConfiguredPluginAutoEnableParams = {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   registry: PluginManifestRegistry;
   configuredChannelIds?: readonly string[];

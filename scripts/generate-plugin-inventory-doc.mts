@@ -46,14 +46,14 @@ const PLUGIN_DOC_ALIASES = new Map([
   ["tokenjuice", "/tools/tokenjuice"],
 ]);
 const SKIPPED_REFERENCE_PAGE_IDS = new Set(["parallel"]);
-const MANUAL_SECTION_START = "<!-- o-plugin-reference:manual-start -->";
-const MANUAL_SECTION_END = "<!-- o-plugin-reference:manual-end -->";
+const MANUAL_SECTION_START = "<!-- aurotrone-plugin-reference:manual-start -->";
+const MANUAL_SECTION_END = "<!-- aurotrone-plugin-reference:manual-end -->";
 const GENERATED_NOTICE = `<!-- Generated file. Do not edit by hand.
 Run \`pnpm plugins:inventory:gen\` to rebuild it. -->`;
 const GENERATED_REFERENCE_NOTICE = `<!-- Generated file. Do not edit by hand.
 Run \`pnpm plugins:inventory:gen\` to rebuild it. Hand-written text survives only
-between the o-plugin-reference:manual-start and
-o-plugin-reference:manual-end comment markers. -->`;
+between the aurotrone-plugin-reference:manual-start and
+aurotrone-plugin-reference:manual-end comment markers. -->`;
 const RELATED_DOC_PRODUCT_IDS = new Set([
   "chutes",
   "discord",
@@ -255,7 +255,7 @@ function resolveDescription({ manifest, packageJson }: PluginSourceEntry) {
 
   const providers = Array.isArray(manifest.providers) ? manifest.providers : [];
   if (providers.length > 0) {
-    return `Adds ${displayList(providers)} model provider support to O.`;
+    return `Adds ${displayList(providers)} model provider support to Aurotrone.`;
   }
 
   const contracts = Object.keys(manifest.contracts ?? {}).toSorted((left, right) =>
@@ -531,7 +531,7 @@ and description.
 ## How this page is built
 
 Aurotrone generates this page from the top-level
-\`extensions/*/o.plugin.json\` manifests. Package metadata enriches
+\`extensions/*/aurotrone.plugin.json\` manifests. Package metadata enriches
 entries when \`package.json\` is present. Regenerate the page with:
 
 \`\`\`bash
@@ -579,7 +579,7 @@ function collectExternalPluginDocsInventoryEntries(): PluginSourceEntry[] {
         ...packageMetadata,
         aurotrone: {
           ...packageMetadata.aurotrone,
-          channel: entry.o.channel,
+          channel: entry.aurotrone.channel,
         },
       },
     });
@@ -685,7 +685,7 @@ and release automation.
 ## Definitions
 
 - **Core npm package:** built into the \`aurotrone\` npm package and available without a separate plugin install.
-- **Official external package:** O-maintained plugin omitted from the core npm package, kept in this official inventory, and installed on demand through AuroHub and/or npm.
+- **Official external package:** Aurotrone-maintained plugin omitted from the core npm package, kept in this official inventory, and installed on demand through AuroHub and/or npm.
 - **Source checkout only:** repo-local plugin omitted from published npm artifacts and not advertised as an installable package.
 
 Source checkouts are different from npm installs: after \`pnpm install\`, bundled
@@ -738,7 +738,7 @@ ${renderInventoryList(groups.source)}
 ## How this page is built
 
 Aurotrone generates this page from the top-level
-\`extensions/*/o.plugin.json\` manifests and the root npm package
+\`extensions/*/aurotrone.plugin.json\` manifests and the root npm package
 \`files\` exclusions. Optional \`package.json\` metadata enriches package and
 distribution details. Regenerate the page with:
 
@@ -877,8 +877,8 @@ function* capabilityPages(records: PluginRecord[]) {
   for (const [relativePath, ids] of CAPABILITY_DOC_BLOCKS) {
     let content = fs.readFileSync(path.join(ROOT, relativePath), "utf8");
     for (const id of ids) {
-      const start = `<!-- o-plugin-inventory:${id}-start -->`;
-      const end = `<!-- o-plugin-inventory:${id}-end -->`;
+      const start = `<!-- aurotrone-plugin-inventory:${id}-start -->`;
+      const end = `<!-- aurotrone-plugin-inventory:${id}-end -->`;
       const startIndex = content.indexOf(start);
       const endIndex = content.indexOf(end, startIndex + start.length);
       if (

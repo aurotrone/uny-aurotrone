@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
-import { createODatabaseMaintenanceScope } from "../../state/o-state-db-async-lifecycle.js";
+import { createAurotroneDatabaseMaintenanceScope } from "../../state/aurotrone-state-db-async-lifecycle.js";
 import { runAuthProfileUsage } from "./usage-lifecycle.js";
 
 it.each([false, true])(
@@ -8,7 +8,7 @@ it.each([false, true])(
   async (revoke) => {
     const release = createDeferred();
     let revoked = false;
-    const resources = createODatabaseMaintenanceScope({
+    const resources = createAurotroneDatabaseMaintenanceScope({
       assertOwnerCurrent() {
         if (revoked) {
           throw new Error("Bookkeeping authority revoked");

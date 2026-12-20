@@ -1,7 +1,7 @@
 import "../src/test-utils/prepare-compiled-subprocesses.js";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { runBuiltCli } from "./cli-json-stdout.test-support.js";
 
@@ -13,7 +13,7 @@ describe("cli json stdout contract", () => {
       context: "automation with an explicit production endpoint",
       env: {
         CI: "1",
-        AUROTRONE_TELEMETRY_ENDPOINT: "https://telemetry.o.ai/api/latest-version",
+        AUROTRONE_TELEMETRY_ENDPOINT: "https://telemetry.aurotrone.ai/api/latest-version",
       },
       reason: "automated-environment",
     },
@@ -53,7 +53,7 @@ describe("cli json stdout contract", () => {
             ["telemetry", "show", ...(format === "JSON" ? ["--json"] : [])],
             {
               ...env,
-              AUROTRONE_CONFIG_PATH: path.join(tempHome, "missing-o.json"),
+              AUROTRONE_CONFIG_PATH: path.join(tempHome, "missing-aurotrone.json"),
               AUROTRONE_STATE_DIR: path.join(tempHome, "isolated-state"),
               ...(tty ? { FORCE_COLOR: "1" } : {}),
             },
@@ -65,7 +65,7 @@ describe("cli json stdout contract", () => {
 
           expect(result.status, result.stderr).toBe(0);
           const endpoint =
-            env.AUROTRONE_TELEMETRY_ENDPOINT ?? "https://telemetry.o.ai/api/latest-version";
+            env.AUROTRONE_TELEMETRY_ENDPOINT ?? "https://telemetry.aurotrone.ai/api/latest-version";
           if (format === "JSON") {
             expect(result.stdout, result.stderr).not.toContain("\u001B");
             expect(result.stdout, result.stderr).not.toContain("\u0007");
@@ -113,7 +113,7 @@ describe("cli json stdout contract", () => {
             expect(result.stderr).toBe("");
           }
         },
-        { prefix: "o-telemetry-json-success-e2e-" },
+        { prefix: "aurotrone-telemetry-json-success-e2e-" },
       );
     });
   });
@@ -149,7 +149,7 @@ describe("cli json stdout contract", () => {
         expect(stdout).not.toContain("Doctor changes");
         expect(stdout).not.toContain("Config invalid");
       },
-      { prefix: "o-json-e2e-" },
+      { prefix: "aurotrone-json-e2e-" },
     );
   });
 
@@ -171,7 +171,7 @@ describe("cli json stdout contract", () => {
           "[aurotrone] Reason: --timeout must be a positive integer (seconds)",
         );
       },
-      { prefix: "o-update-empty-timeout-e2e-" },
+      { prefix: "aurotrone-update-empty-timeout-e2e-" },
     );
   });
 
@@ -228,7 +228,7 @@ describe("cli json stdout contract", () => {
             testCase.args,
             {
               AUROTRONE_STATE_DIR: path.join(tempHome, "isolated-state"),
-              AUROTRONE_CONFIG_PATH: path.join(tempHome, "missing-o.json"),
+              AUROTRONE_CONFIG_PATH: path.join(tempHome, "missing-aurotrone.json"),
               AUROTRONE_GATEWAY_PORT: "29871",
               ...("commander" in testCase ? { AUROTRONE_DISABLE_ROUTE_FIRST: "1" } : {}),
               ...("tty" in testCase ? { FORCE_COLOR: "1" } : {}),
@@ -253,7 +253,7 @@ describe("cli json stdout contract", () => {
             expect(result.stderr).toContain("\u001B[?25h");
           }
         },
-        { prefix: "o-channels-capabilities-failure-e2e-" },
+        { prefix: "aurotrone-channels-capabilities-failure-e2e-" },
       );
     },
   );
@@ -295,7 +295,7 @@ describe("cli json stdout contract", () => {
             }),
           );
           await fs.writeFile(
-            path.join(pluginDir, "o.plugin.json"),
+            path.join(pluginDir, "aurotrone.plugin.json"),
             JSON.stringify({
               id,
               channels: [id],
@@ -325,7 +325,7 @@ describe("cli json stdout contract", () => {
               api.lifecycle.onDispose(() => writeFileSync(${JSON.stringify(disposerMarker)}, "disposed"));
             } };`,
           );
-          const configPath = path.join(tempHome, "o.json");
+          const configPath = path.join(tempHome, "aurotrone.json");
           await fs.writeFile(
             configPath,
             JSON.stringify({
@@ -366,7 +366,7 @@ describe("cli json stdout contract", () => {
             });
           }
         },
-        { prefix: "o-capabilities-timeout-e2e-" },
+        { prefix: "aurotrone-capabilities-timeout-e2e-" },
       );
     },
   );
@@ -386,7 +386,7 @@ describe("cli json stdout contract", () => {
           },
         });
       },
-      { prefix: "o-json-failure-e2e-" },
+      { prefix: "aurotrone-json-failure-e2e-" },
     );
   });
 
@@ -424,7 +424,7 @@ describe("cli json stdout contract", () => {
         });
         expect(result.stdout).not.toContain("[aurotrone]");
       },
-      { prefix: "o-secrets-json-failure-e2e-" },
+      { prefix: "aurotrone-secrets-json-failure-e2e-" },
     );
   });
 
@@ -445,7 +445,7 @@ describe("cli json stdout contract", () => {
           },
         ]) {
           const result = runBuiltCli(tempHome, [...testCase.command, "--json", ...conflict.args], {
-            AUROTRONE_CONFIG_PATH: path.join(tempHome, "missing-o.json"),
+            AUROTRONE_CONFIG_PATH: path.join(tempHome, "missing-aurotrone.json"),
             AUROTRONE_STATE_DIR: path.join(tempHome, "isolated-state"),
           });
 
@@ -459,7 +459,7 @@ describe("cli json stdout contract", () => {
           expect(result.stderr).toContain(conflict.message);
         }
       },
-      { prefix: "o-qr-json-failure-e2e-" },
+      { prefix: "aurotrone-qr-json-failure-e2e-" },
     );
   });
 
@@ -469,7 +469,7 @@ describe("cli json stdout contract", () => {
   ])("keeps combined $name output flags as one JSON document on stdout", async ({ command }) => {
     await withTempHome(
       async (tempHome) => {
-        const configPath = path.join(tempHome, "o.json");
+        const configPath = path.join(tempHome, "aurotrone.json");
         await fs.writeFile(
           configPath,
           JSON.stringify({
@@ -502,14 +502,14 @@ describe("cli json stdout contract", () => {
           expect(result.stderr).not.toContain(payload.setupCode);
         }
       },
-      { prefix: "o-qr-setup-code-json-e2e-" },
+      { prefix: "aurotrone-qr-setup-code-json-e2e-" },
     );
   });
 
   it("renders sandbox explain validation failures as one canonical JSON document", async () => {
     await withTempHome(
       async (tempHome) => {
-        const configPath = path.join(tempHome, "o.json");
+        const configPath = path.join(tempHome, "aurotrone.json");
         await fs.writeFile(
           configPath,
           JSON.stringify({
@@ -537,7 +537,7 @@ describe("cli json stdout contract", () => {
         });
         expect(result.stderr).toBe(`${message}\n`);
       },
-      { prefix: "o-sandbox-json-failure-e2e-" },
+      { prefix: "aurotrone-sandbox-json-failure-e2e-" },
     );
   });
 
@@ -567,7 +567,7 @@ describe("cli json stdout contract", () => {
         expect(payload.error.message).not.toMatch(/^error:/i);
         expect(result.stderr).toContain("--not-a-real-option");
       },
-      { prefix: "o-json-parse-failure-e2e-" },
+      { prefix: "aurotrone-json-parse-failure-e2e-" },
     );
   });
 
@@ -615,7 +615,7 @@ describe("cli json stdout contract", () => {
           expect(result.stdout).not.toContain("Usage: aurotrone [options] [command]");
         }
       },
-      { prefix: "o-unknown-command-e2e-" },
+      { prefix: "aurotrone-unknown-command-e2e-" },
     );
   });
 
@@ -658,7 +658,7 @@ describe("cli json stdout contract", () => {
         expect(result.stderr).not.toContain("AUROTRONE_DEBUG");
         expect(result.stderr).not.toContain("aurotrone doctor");
       },
-      { prefix: "o-unknown-command-json-e2e-" },
+      { prefix: "aurotrone-unknown-command-json-e2e-" },
     );
   });
 
@@ -674,14 +674,14 @@ describe("cli json stdout contract", () => {
           error: { message: string };
         };
         expect(payload.error.message).toBe(
-          'Aurotrone sessions has no command "lst".\nDid you mean this?\n  aurotrone sessions list\nTry: aurotrone sessions --help\nDocs: https://docs.o.ai/cli',
+          'Aurotrone sessions has no command "lst".\nDid you mean this?\n  aurotrone sessions list\nTry: aurotrone sessions --help\nDocs: https://docs.aurotrone.ai/cli',
         );
         expect(payload.error.message).not.toContain("\u001B");
         expect(payload.error.message).not.toContain("\u0007");
         expect(result.stdout).not.toContain("\\u001b");
         expect(result.stderr).toContain("\u001B[");
       },
-      { prefix: "o-unknown-command-color-json-e2e-" },
+      { prefix: "aurotrone-unknown-command-color-json-e2e-" },
     );
   });
 
@@ -739,7 +739,7 @@ describe("cli json stdout contract", () => {
           findings: [],
         });
       },
-      { prefix: "o-doctor-packaged-json-e2e-" },
+      { prefix: "aurotrone-doctor-packaged-json-e2e-" },
     );
   });
 });

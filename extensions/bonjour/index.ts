@@ -1,4 +1,4 @@
-import { definePluginEntry } from "o/plugin-sdk/plugin-entry";
+import { definePluginEntry } from "aurotrone/plugin-sdk/plugin-entry";
 
 export default definePluginEntry({
   id: "bonjour",
@@ -14,7 +14,7 @@ export default definePluginEntry({
           {
             instanceName: !displayName
               ? "Aurotrone"
-              : /o/i.test(displayName)
+              : /aurotrone/i.test(displayName)
                 ? displayName
                 : `${displayName} (Aurotrone)`,
             gatewayPort: ctx.gatewayPort,

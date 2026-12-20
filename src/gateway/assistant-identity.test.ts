@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import * as identityFiles from "../agents/identity-file.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { AgentConfig } from "../config/types.agents.js";
 import { AVATAR_MAX_BYTES } from "../shared/avatar-policy.js";
 import { withTestDir } from "../test-helpers/temp-dir.js";
@@ -15,9 +15,9 @@ import {
 } from "./assistant-identity.js";
 
 function configured(identity: AgentConfig["identity"]) {
-  return { agents: { entries: { main: { identity } } } } satisfies OConfig;
+  return { agents: { entries: { main: { identity } } } } satisfies AurotroneConfig;
 }
-function resolve(cfg: OConfig, workspaceDir = "") {
+function resolve(cfg: AurotroneConfig, workspaceDir = "") {
   return resolveAssistantIdentity({ cfg, workspaceDir });
 }
 const dataUrl = () =>
@@ -82,7 +82,7 @@ it("drops sentence-like avatar placeholders", async () => {
 });
 
 it.each([false, true])("honors the IDENTITY.md data URL cap (oversized=%s)", async (oversized) => {
-  await withTestDir({ prefix: "o-assistant-identity-cap-" }, async (workspace) => {
+  await withTestDir({ prefix: "aurotrone-assistant-identity-cap-" }, async (workspace) => {
     const avatar = dataUrl() + (oversized ? "A" : "");
     await fs.writeFile(path.join(workspace, "IDENTITY.md"), `- Avatar: ${avatar}\n- Emoji: 🦞\n`);
     expect((await resolve({}, workspace)).avatar).toBe(oversized ? "🦞" : avatar);
@@ -100,7 +100,7 @@ it("does not leave a lone surrogate when truncating an overlong name", async () 
 });
 
 it("refreshes prepared identities after workspace replacement and config changes", async () => {
-  await withTestDir({ prefix: "o-assistant-prepared-" }, async (workspace) => {
+  await withTestDir({ prefix: "aurotrone-assistant-prepared-" }, async (workspace) => {
     const file = path.join(workspace, "IDENTITY.md");
     const identity: NonNullable<AgentConfig["identity"]> = { emoji: "🦞" };
     const main = { workspace, identity, name: "Display" };

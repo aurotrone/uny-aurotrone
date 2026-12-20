@@ -1,9 +1,9 @@
 import {
   defineBundledChannelEntry,
-  type OPluginApi,
-} from "o/plugin-sdk/channel-entry-contract";
-import { runWithLocalStateMutationOwner } from "o/plugin-sdk/gateway-runtime";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
+  type AurotronePluginApi,
+} from "aurotrone/plugin-sdk/channel-entry-contract";
+import { runWithLocalStateMutationOwner } from "aurotrone/plugin-sdk/gateway-runtime";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
 import { registerMatrixCliMetadata } from "./cli-metadata.js";
 import { setMatrixRuntimeLifecycle } from "./runtime-setter-api.js";
 import { registerMatrixSubagentHooks } from "./subagent-hooks-api.js";
@@ -12,7 +12,7 @@ const loadMatrixHandlersRuntimeModule = createLazyRuntimeModule(
   () => import("./plugin-entry.handlers.runtime.js"),
 );
 
-export function registerMatrixFullRuntime(api: OPluginApi): void {
+export function registerMatrixFullRuntime(api: AurotronePluginApi): void {
   setMatrixRuntimeLifecycle(api.runtime, api.lifecycle);
   const methods = {
     "matrix.verify.recoveryKey": "handleVerifyRecoveryKey",

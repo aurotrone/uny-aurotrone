@@ -60,7 +60,7 @@ import {
   shouldDeliverMissingReplyNotice,
   type ReplyExpectation,
 } from "../../agents/reply-completion.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   collectErrorGraphCandidates,
   formatErrorMessage,
@@ -104,7 +104,7 @@ export function resolveReplyFailureSummary(params: {
   message: string;
   facts: ReplyFailoverFacts;
   attempts?: readonly ReplyFallbackAttempt[];
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): { kind: "billing" | "rate_limit" | "overloaded"; text: string } | undefined {
   const attempts = params.attempts;
   let kind = params.facts.reason;
@@ -618,7 +618,7 @@ export function buildKnownAgentRunFailureReplyPayload(params: {
   err: unknown;
   sessionCtx: TemplateContext;
   resolvedVerboseLevel: VerboseLevel | undefined;
-  config?: OConfig;
+  config?: AurotroneConfig;
   audience?: ReplyFailureAudience;
 }): ReplyPayload | undefined {
   const message = formatErrorMessage(params.err);

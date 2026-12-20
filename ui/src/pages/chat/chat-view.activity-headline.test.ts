@@ -48,7 +48,7 @@ function tool(
     role: "assistant",
     runId: owner,
     timestamp,
-    __o: { id: "tool-" + id, runId: owner },
+    __aurotrone: { id: "tool-" + id, runId: owner },
     content: calls.map((callId, index) => ({
       type: "toolCall",
       id: callId,
@@ -102,7 +102,7 @@ it("limits live copy to the newest activity group in the active run, not history
         phase: "commentary",
         runId,
         timestamp: 3,
-        __o: { id: "commentary", runId },
+        __aurotrone: { id: "commentary", runId },
       },
       tool("latest", "Latest active file", "running", runId, 4),
       nativeMessage("user", "A separate request.", 5, {
@@ -144,7 +144,7 @@ it.each(["end", "session", "run", "connection"] as const)(
     const owner = scope === "run" ? "replacement-run" : runId;
     draw(
       [
-        { ...user, __o: { ...user["__o"], idempotencyKey: owner + ":user" } },
+        { ...user, __aurotrone: { ...user["__aurotrone"], idempotencyKey: owner + ":user" } },
         tool("first", "Inspect the first file", "completed", owner),
         tool("fresh", "Fresh scope file", "running", owner, 4),
       ],

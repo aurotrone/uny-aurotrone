@@ -78,7 +78,7 @@ function readResult(file: string): Awaited<ReturnType<typeof emitNativeDeclarati
 }
 
 export async function emitNativeDeclarationsInSubprocess(options: DeclarationRequest) {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "o-native-declarations-"));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-native-declarations-"));
   const request = path.join(directory, "request.json");
   let joined = true;
   try {

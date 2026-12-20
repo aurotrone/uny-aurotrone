@@ -24,7 +24,7 @@ import { selectBySessionId } from "../../config/sessions/session-entry-view.js";
 import { withSessionHistoryWorkerDatabases } from "../../config/sessions/session-transcript-worker-runtime.js";
 import { captureSessionTranscriptStorageEnvironment } from "../../config/sessions/transcript-target-binding.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resolveUsageSessionSource } from "../../infra/session-cost-usage.js";
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import { isIncognitoSessionKey, parseAgentSessionKey } from "../../routing/session-key.js";
@@ -59,7 +59,7 @@ type ResolvedSessionUsageTarget = {
 
 export async function resolveSessionUsageTarget(
   key: string,
-  config: OConfig,
+  config: AurotroneConfig,
   agentIdHint?: string,
 ): Promise<ResolvedSessionUsageTarget | undefined> {
   const signal = getAsyncWorkSignal();
@@ -121,7 +121,7 @@ export type UsageSessionSelection = UsageSessionSummaryTarget & {
 export function projectUsageCreator(
   session: UsageSessionSelection,
   profiles: Parameters<typeof resolveSessionProfileId>[1],
-  config: OConfig,
+  config: AurotroneConfig,
 ): SessionUsageCreator {
   const entry = session.storeEntry ?? session.creatorEntry;
   const key = usageCreatorKey(entry, session.agentId, (id) =>
@@ -149,7 +149,7 @@ type UsageSessionVisibility = (
 ) => boolean;
 
 export async function selectUsageSessions(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   projection: SessionRowProjection;
   agentId?: string;
   specificKey: string | null;

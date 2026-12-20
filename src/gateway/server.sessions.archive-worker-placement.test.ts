@@ -3,10 +3,10 @@ import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { loadSessionEntry } from "../config/sessions/session-accessor.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { createTestGatewayScheduler } from "../test-utils/gateway-scheduler-clock.js";
 import {
   placementReader,
@@ -105,15 +105,15 @@ afterEach(async () => {
   }
   pendingArchiveCleanups.clear();
   await disposeSessionReadContexts();
-  await closeOStateDatabaseAsync();
-  closeOStateDatabaseForTest();
+  await closeAurotroneStateDatabaseAsync();
+  closeAurotroneStateDatabaseForTest();
 });
 
 test("sessions.patch retries failed cleanup during unrelated dispatch and rejects concurrent archives", async () => {
   const fixture = await preparePlacement("active");
   const { dir, storePath } = fixture;
   const environmentStore = await createWorkerEnvironmentStore({
-    database: openOStateDatabase({ env: { AUROTRONE_STATE_DIR: dir } }),
+    database: openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: dir } }),
   });
   await environmentStore.createIntent({
     environmentId: "worker-environment",
@@ -198,7 +198,7 @@ test.each([false, true])(
   "sessions.patch waits for orphaned provisioning cleanup (failure=%s)",
   async (destroyFails) => {
     const { dir, storePath } = await createSessionStoreDir();
-    const database = openOStateDatabase({ env: { AUROTRONE_STATE_DIR: dir } });
+    const database = openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: dir } });
     const placements = createWorkerSessionPlacementStore({ database });
     const harness = await createHarness(database, placements, { workspacePath: dir, destroyFails });
     await seedProvisioningPlacement(placements, harness.ready.environmentId);

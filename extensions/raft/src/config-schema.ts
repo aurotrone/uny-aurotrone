@@ -1,7 +1,7 @@
 import {
   buildChannelConfigSchema,
   buildMultiAccountChannelSchema,
-} from "o/plugin-sdk/channel-config-schema";
+} from "aurotrone/plugin-sdk/channel-config-schema";
 import { z } from "zod";
 
 const RaftAccountSchema = z

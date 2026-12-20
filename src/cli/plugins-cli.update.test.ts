@@ -3,7 +3,7 @@ import { Command } from "commander";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createPluginDeclaredSurface } from "../../test/helpers/plugin-declared-surface.js";
 import { createTestConfigSnapshot } from "../commands/test-runtime-config-helpers.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   attachPluginInstallOwnerMigrations,
   resolvePluginInstallTransactionRequest,
@@ -47,17 +47,17 @@ function updated(pluginId: string, message = "Updated " + pluginId + ".") {
 }
 
 function withRecords(
-  config: OConfig,
+  config: AurotroneConfig,
   installs: Parameters<typeof setInstalledPluginIndexInstallRecords>[0],
-): OConfig {
+): AurotroneConfig {
   return { ...config, plugins: { ...config.plugins, installs } };
 }
 
-function createTrackedPluginConfig(pluginId: string, spec: string): OConfig {
+function createTrackedPluginConfig(pluginId: string, spec: string): AurotroneConfig {
   return withRecords({}, { [pluginId]: { source: "npm", spec, installPath: `/tmp/${pluginId}` } });
 }
 
-function primeTrackedPluginUpdate(pluginId: string, spec: string): OConfig {
+function primeTrackedPluginUpdate(pluginId: string, spec: string): AurotroneConfig {
   const config = createTrackedPluginConfig(pluginId, spec);
   configMock.mockReturnValue(config);
   setInstalledPluginIndexInstallRecords(config.plugins?.installs ?? {});
@@ -77,10 +77,10 @@ function expectSingleCallParams<T>(mockFn: { mock: { calls: [T, ...unknown[]][] 
 }
 
 function primeUpdateConfigSnapshot(params: {
-  config: OConfig;
-  loadedConfig?: OConfig;
+  config: AurotroneConfig;
+  loadedConfig?: AurotroneConfig;
   parsed?: Record<string, unknown>;
-  runtimeConfig?: OConfig;
+  runtimeConfig?: AurotroneConfig;
   valid?: boolean;
   includeFileHashesForWrite?: Record<string, string>;
   includeFileTargetsForWrite?: Record<string, string>;
@@ -109,8 +109,8 @@ function primeUpdateConfigSnapshot(params: {
   return prepared;
 }
 
-function primeBlockedPluginConfig(config: OConfig): void {
-  const target = path.join(path.parse(process.cwd()).root, "external-o", "plugins.json5");
+function primeBlockedPluginConfig(config: AurotroneConfig): void {
+  const target = path.join(path.parse(process.cwd()).root, "external-aurotrone", "plugins.json5");
   primeUpdateConfigSnapshot({
     config,
     parsed: { plugins: { $include: target } },
@@ -119,7 +119,7 @@ function primeBlockedPluginConfig(config: OConfig): void {
 }
 
 function primePluginUpdate(
-  config: OConfig,
+  config: AurotroneConfig,
   outcomes: Awaited<ReturnType<typeof updatePlugins>>["outcomes"] = [],
   changed = false,
   transactions: PluginInstallTransaction[] = [],
@@ -189,7 +189,7 @@ it.each([
     await withEnvAsync(
       { AUROTRONE_PROFILE: "work", AUROTRONE_CONTAINER_HINT: container },
       async () => {
-        const config = {} as OConfig;
+        const config = {} as AurotroneConfig;
         primeUpdateConfigSnapshot({ config });
 
         await expect(update(id)).rejects.toThrow("__exit__:1");
@@ -225,7 +225,7 @@ it.each([
 });
 
 it("updates distinct plugin and hook targets once from the mutation-start snapshot", async () => {
-  const config: OConfig = { plugins: { entries: { alpha: { enabled: true } } } };
+  const config: AurotroneConfig = { plugins: { entries: { alpha: { enabled: true } } } };
   primeUpdateConfigSnapshot({
     config,
     loadedConfig: { plugins: { entries: { alpha: { enabled: false } } } },
@@ -272,12 +272,12 @@ it("updates distinct plugin and hook targets once from the mutation-start snapsh
 });
 
 it("rejects ambiguous package paths for update all", async () => {
-  const sharedPath = "/tmp/o-ambiguous-update-pack";
+  const sharedPath = "/tmp/aurotrone-ambiguous-update-pack";
   const installRecords = {
     "pack/one": { source: "npm" as const, spec: "@acme/pack", installPath: sharedPath },
     "pack/two": { source: "npm" as const, spec: "@acme/pack", installPath: sharedPath },
   };
-  const config = {} as OConfig;
+  const config = {} as AurotroneConfig;
   primeUpdateConfigSnapshot({ config });
   setInstalledPluginIndexInstallRecords(installRecords);
 
@@ -323,7 +323,7 @@ it.each([false, true])(
 );
 
 it("updates a tracked hook pack selected by npm package name", async () => {
-  const cfg = {} as OConfig;
+  const cfg = {} as AurotroneConfig;
   const nextConfig = cfg;
 
   primeUpdateConfigSnapshot({ config: cfg });
@@ -380,12 +380,12 @@ it("rejects invalid config snapshots before updater side effects", async () => {
 });
 
 it("allows index-only legacy id migration when an included plugins section has no references", async () => {
-  const cfg = { plugins: {} } as OConfig;
+  const cfg = { plugins: {} } as AurotroneConfig;
   const pluginRecords = createTrackedPluginConfig("voice-call", "@aurotrone/voice-call@1.0.0")
     .plugins?.installs;
   const nextConfig = withRecords(cfg, {
     "@aurotrone/voice-call": { source: "npm", spec: "@aurotrone/voice-call@1.1.0" },
-  }) as OConfig;
+  }) as AurotroneConfig;
   primeBlockedPluginConfig(cfg);
   setInstalledPluginIndexInstallRecords(pluginRecords ?? {});
   primePluginUpdate(nextConfig, [updated("@aurotrone/voice-call")], true, undefined, {
@@ -402,12 +402,12 @@ it("allows index-only legacy id migration when an included plugins section has n
 });
 
 it("commits a moved managed npm load path with its replacement record", async () => {
-  const previousInstallPath = "/tmp/o/npm/projects/brave-v1/node_modules/brave";
-  const nextInstallPath = "/tmp/o/npm/projects/brave-v2/node_modules/brave";
+  const previousInstallPath = "/tmp/aurotrone/npm/projects/brave-v1/node_modules/brave";
+  const nextInstallPath = "/tmp/aurotrone/npm/projects/brave-v2/node_modules/brave";
   const customPath = "/tmp/custom-plugin";
   const cfg = {
     plugins: { load: { paths: [previousInstallPath, customPath] } },
-  } as OConfig;
+  } as AurotroneConfig;
   const previousRecords = {
     brave: {
       source: "npm" as const,
@@ -424,7 +424,7 @@ it("commits a moved managed npm load path with its replacement record", async ()
   };
   const nextConfig = {
     plugins: { load: { paths: [nextInstallPath, customPath] }, installs: nextRecords },
-  } as OConfig;
+  } as AurotroneConfig;
   primeUpdateConfigSnapshot({ config: cfg });
   setInstalledPluginIndexInstallRecords(previousRecords);
   primePluginUpdate(nextConfig, [updated("brave")], true);
@@ -451,7 +451,7 @@ it("commits a moved managed npm load path with its replacement record", async ()
 it.each(["config changed", "include changed", "invalid config"])(
   "rolls back records-only updates after %s and retains the cause",
   async (failure) => {
-    const cfg: OConfig =
+    const cfg: AurotroneConfig =
       failure === "include changed"
         ? { plugins: {} }
         : { plugins: { entries: { brave: { enabled: true, config: { oldOption: true } } } } };
@@ -555,7 +555,7 @@ it.each([
 }[])(
   "blocks $name beside include-owned plugin config before updating",
   async ({ id, record, loadPath }) => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: loadPath
         ? { load: { paths: [loadPath] } }
         : { entries: { [id]: { enabled: true } } },
@@ -619,7 +619,7 @@ it.each(["orphan path", "missing AuroHub metadata"] as const)(
 );
 
 it("exits when update is called without id and without --all", async () => {
-  configMock.mockReturnValue({ plugins: { installs: {} } } as OConfig);
+  configMock.mockReturnValue({ plugins: { installs: {} } } as AurotroneConfig);
 
   await expect(update()).rejects.toThrow("__exit__:1");
 
@@ -628,7 +628,7 @@ it("exits when update is called without id and without --all", async () => {
 });
 
 it("reports no tracked plugins or hook packs when update --all has empty install records", async () => {
-  configMock.mockReturnValue({ plugins: { installs: {} } } as OConfig);
+  configMock.mockReturnValue({ plugins: { installs: {} } } as AurotroneConfig);
 
   await update("--all");
 
@@ -692,7 +692,7 @@ it.each([true, false])(
 
 it("shares invocation-wide install-policy acknowledgement across bulk plugin and hook updates", async () => {
   setTty(false);
-  const config = primeTrackedPluginUpdate("o-codex-app-server", "o-codex-app-server");
+  const config = primeTrackedPluginUpdate("aurotrone-codex-app-server", "aurotrone-codex-app-server");
   setHookInstallRecords({
     "demo-hooks": {
       source: "npm",
@@ -714,7 +714,7 @@ it("shares invocation-wide install-policy acknowledgement across bulk plugin and
     throw new Error("expected plugin install-policy acknowledgement callback");
   }
   expect(hookAcknowledgement).toBe(pluginAcknowledgement);
-  for (const targetName of ["o-codex-app-server", "demo-hooks"]) {
+  for (const targetName of ["aurotrone-codex-app-server", "demo-hooks"]) {
     await expect(
       pluginAcknowledgement({
         targetName,
@@ -727,13 +727,13 @@ it("shares invocation-wide install-policy acknowledgement across bulk plugin and
 });
 
 it("keeps durable state when transaction cleanup fails after the write", async () => {
-  const cfg = { plugins: { entries: { alpha: { enabled: true } } } } as OConfig;
+  const cfg = { plugins: { entries: { alpha: { enabled: true } } } } as AurotroneConfig;
   const previousRecords = { alpha: { source: "npm" as const, spec: "@aurotrone/alpha@1.0.0" } };
   const nextRecords = { alpha: { source: "npm" as const, spec: "@aurotrone/alpha@1.1.0" } };
   const runtimeConfig = {
     ...cfg,
     messages: { ackReactionScope: "group-mentions" },
-  } as OConfig;
+  } as AurotroneConfig;
   const nextRuntimeConfig = withRecords(runtimeConfig, nextRecords);
   primeUpdateConfigSnapshot({
     config: cfg,

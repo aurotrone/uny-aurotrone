@@ -1,11 +1,11 @@
 import { expect, it, vi } from "vitest";
 import { observeHostDataSql } from "../../../test/helpers/sqlite-statement-execution-counter.js";
-import { requireOStateDatabaseIdentity } from "../../state/o-state-db-cache.js";
+import { requireAurotroneStateDatabaseIdentity } from "../../state/aurotrone-state-db-cache.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createWorkerSessionPlacementStore } from "./placement-store.js";
 import { advancePlacementFixtureToActive } from "./placement-test-fixtures.js";
 import {
@@ -26,8 +26,8 @@ function withoutHostSql<T>(read: () => T): T {
 }
 
 it("retains SQL-free placement facts through bookkeeping, claims, dispatch, retirement and uncertain writes", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
-    const database = openOStateDatabase();
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const database = openAurotroneStateDatabase();
     const store = createWorkerSessionPlacementStore({ database });
     const session = {
       agentId: "main",
@@ -67,7 +67,7 @@ it("retains SQL-free placement facts through bookkeeping, claims, dispatch, reti
         expect(current()).toMatchObject(expectedLocal);
       }
       expect(store.validateTurnClaim(claim)).toBe(true);
-      const identity = requireOStateDatabaseIdentity({ db: database.db });
+      const identity = requireAurotroneStateDatabaseIdentity({ db: database.db });
       const beforeResult = current()!;
       const afterResult = { ...beforeResult, updatedAtMs: beforeResult.updatedAtMs + 1 };
       const resultPublication = stagePlacementWorkspaceResultWorkerPublication(
@@ -130,7 +130,7 @@ it("retains SQL-free placement facts through bookkeeping, claims, dispatch, reti
 });
 
 it("installs the committed placement when acquisition overlaps its writer receipt", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
     const store = createWorkerSessionPlacementStore();
     const session = {
       agentId: "main",
@@ -155,8 +155,8 @@ it("installs the committed placement when acquisition overlaps its writer receip
 });
 
 it("keeps cold async worker placement results independent of retained placement facts", async () => {
-  await withOTestState({ scenario: "minimal" }, async () => {
-    const database = openOStateDatabase();
+  await withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const database = openAurotroneStateDatabase();
     const store = createWorkerSessionPlacementStore({ database });
     const session = {
       agentId: "main",
@@ -180,8 +180,8 @@ it("keeps cold async worker placement results independent of retained placement 
       runId: "caller-owned-run",
       claimId: "caller-owned-claim",
     });
-    await closeOStateDatabaseAsync();
-    openOStateDatabase();
+    await closeAurotroneStateDatabaseAsync();
+    openAurotroneStateDatabase();
     const reopened = createWorkerSessionPlacementStore();
     expect(() => reopened.get(session.sessionId)).toThrow("Await getAsync");
     const result = (await reopened.getManyAsync([session.sessionId])).get(session.sessionId)!;

@@ -1,7 +1,7 @@
 import SwiftUI
 import Testing
 import UIKit
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 /// Resolves every chat text role the way SwiftUI renders it, at every Dynamic Type setting, and checks
 /// the reading size: body is the system body at the default setting, Dynamic Type moves it both ways,
@@ -10,31 +10,31 @@ import UIKit
 /// Inter follows `relativeTo:` along UIFontMetrics' curve for custom fonts. That curve equals the San
 /// Francisco table at the default setting only (Inter body is 15 pt at xS and 37 pt at AX3, where the
 /// system body is 14 and 40), so body is pinned to the system mechanism, not to the SF table.
-extension OTypographyTests {
+extension AurotroneTypographyTests {
     @MainActor
     @Test func `chat text roles follow Dynamic Type and never render under 11 points`() throws {
         let inter = try #require(UIFont(name: "Inter-Regular", size: 17), "The app host registers Inter")
         let roles: [(name: String, font: Font)] = [
-            ("body", OChatTypography.body),
-            ("callout (thinking)", OChatTypography.callout),
-            ("footnote (actions glyphs)", OChatTypography.footnote),
-            ("footnote semibold", OChatTypography.footnoteSemiBold),
-            ("caption", OChatTypography.caption),
-            ("caption semibold", OChatTypography.captionSemiBold),
-            ("caption2 (timestamp)", OChatTypography.caption2),
-            ("headline", OChatTypography.headline),
-            ("heading 1", OChatTypography.heading(level: 1)),
-            ("heading 2", OChatTypography.heading(level: 2)),
-            ("heading 3", OChatTypography.heading(level: 3)),
-            ("heading 4", OChatTypography.heading(level: 4)),
-            ("heading 5", OChatTypography.heading(level: 5)),
-            ("heading 6", OChatTypography.heading(level: 6)),
-            ("reaction emoji", OChatTypography.reactionEmoji),
-            ("reaction count", OChatTypography.reactionCount),
-            ("code block", OChatTypography.mono(size: 13, relativeTo: .footnote)),
-            ("inline code", OChatTypography.mono(size: 12, relativeTo: .footnote)),
-            ("tool detail", OChatTypography.mono(size: 10, relativeTo: .caption2)),
-            ("audio time", OChatTypography.mono(size: 11, relativeTo: .caption)),
+            ("body", AurotroneChatTypography.body),
+            ("callout (thinking)", AurotroneChatTypography.callout),
+            ("footnote (actions glyphs)", AurotroneChatTypography.footnote),
+            ("footnote semibold", AurotroneChatTypography.footnoteSemiBold),
+            ("caption", AurotroneChatTypography.caption),
+            ("caption semibold", AurotroneChatTypography.captionSemiBold),
+            ("caption2 (timestamp)", AurotroneChatTypography.caption2),
+            ("headline", AurotroneChatTypography.headline),
+            ("heading 1", AurotroneChatTypography.heading(level: 1)),
+            ("heading 2", AurotroneChatTypography.heading(level: 2)),
+            ("heading 3", AurotroneChatTypography.heading(level: 3)),
+            ("heading 4", AurotroneChatTypography.heading(level: 4)),
+            ("heading 5", AurotroneChatTypography.heading(level: 5)),
+            ("heading 6", AurotroneChatTypography.heading(level: 6)),
+            ("reaction emoji", AurotroneChatTypography.reactionEmoji),
+            ("reaction count", AurotroneChatTypography.reactionCount),
+            ("code block", AurotroneChatTypography.mono(size: 13, relativeTo: .footnote)),
+            ("inline code", AurotroneChatTypography.mono(size: 12, relativeTo: .footnote)),
+            ("tool detail", AurotroneChatTypography.mono(size: 10, relativeTo: .caption2)),
+            ("audio time", AurotroneChatTypography.mono(size: 11, relativeTo: .caption)),
         ]
         var body: [DynamicTypeSize: CGFloat] = [:]
         for size in DynamicTypeSize.allCases {

@@ -9,9 +9,9 @@ import {
 import { clearAgentRunContext, registerAgentRunContext } from "../../infra/agent-run-registry.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { createOperatorApprovalSessionEventRuntime } from "../operator-approval-session-events.js";
 import { createSessionMessageSubscriberRegistry } from "../server-chat-state.js";
 import { handleGatewayRequest } from "../server-methods.js";
@@ -27,7 +27,7 @@ import { disposeSessionReadContexts } from "./sessions-read-cache.test-support.j
 import { sessionSubscriptionHandlers } from "./sessions-subscriptions.js";
 
 export async function prepareSubscriptionFixture(
-  state: OTestState,
+  state: AurotroneTestState,
   name: string,
   readScope = "operator.sessions.read",
 ) {
@@ -51,7 +51,7 @@ export async function proveSubscriptionDoesNotWaitForDisplayRows(
   sessionCount: number,
   signal: AbortSignal,
 ) {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const { cfg, client, subscribers, runtime } = await prepareSubscriptionFixture(
       state,
       "dirty-row",

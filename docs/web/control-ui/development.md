@@ -9,7 +9,7 @@ sidebarTitle: "Build and develop"
 
 Contributor notes for building the Control UI and running it against a Gateway you choose.
 
-Every command on this page runs from a checkout of the `o/o`
+Every command on this page runs from a checkout of the `aurotrone/aurotrone`
 repository with `pnpm install` already done. A packaged CLI install has no
 `pnpm` scripts.
 
@@ -125,7 +125,7 @@ Static asset URLs support percent-encoded filenames. Contained symlinks retain t
 Optional absolute base (fixed asset URLs):
 
 ```bash
-AUROTRONE_CONTROL_UI_BASE_PATH=/o/ pnpm ui:build
+AUROTRONE_CONTROL_UI_BASE_PATH=/aurotrone/ pnpm ui:build
 ```
 
 Local development (separate dev server):

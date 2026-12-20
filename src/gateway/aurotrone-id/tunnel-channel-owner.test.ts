@@ -1,9 +1,9 @@
 import { expect, it, vi } from "vitest";
 import { createTunnelChannelOwner } from "./tunnel-channel-owner.js";
 import {
-  isOIdTunnelPrincipalCurrent,
-  recordOIdTunnelActivity,
-  setOIdTunnelActivityRecorder,
+  isAurotroneIdTunnelPrincipalCurrent,
+  recordAurotroneIdTunnelActivity,
+  setAurotroneIdTunnelActivityRecorder,
 } from "./tunnel-principal.js";
 const clientKey = `iroh:${"ab".repeat(32)}` as const;
 const hello = () => ({
@@ -47,22 +47,22 @@ it("publishes the verified grant only for its live channel and discards it on lo
   });
   const admitted = channels.resolve(1, clientKey);
   expect(channels.resolve(1, clientKey)).toBe(admitted);
-  expect(isOIdTunnelPrincipalCurrent(admitted!)).toBe(true);
-  expect(isOIdTunnelPrincipalCurrent(structuredClone(admitted!))).toBe(false);
+  expect(isAurotroneIdTunnelPrincipalCurrent(admitted!)).toBe(true);
+  expect(isAurotroneIdTunnelPrincipalCurrent(structuredClone(admitted!))).toBe(false);
   expect(channels.resolve(2, clientKey)).toBeUndefined();
   expect(channels.resolve(1, start.serverKey)).toBeUndefined();
   const record = vi.fn();
-  setOIdTunnelActivityRecorder(record);
+  setAurotroneIdTunnelActivityRecorder(record);
   try {
-    recordOIdTunnelActivity(admitted!);
-    recordOIdTunnelActivity(structuredClone(admitted!));
+    recordAurotroneIdTunnelActivity(admitted!);
+    recordAurotroneIdTunnelActivity(structuredClone(admitted!));
     active = false;
-    recordOIdTunnelActivity(admitted!);
+    recordAurotroneIdTunnelActivity(admitted!);
     expect(record).toHaveBeenCalledExactlyOnceWith(clientKey);
   } finally {
-    setOIdTunnelActivityRecorder(undefined);
+    setAurotroneIdTunnelActivityRecorder(undefined);
   }
-  expect(isOIdTunnelPrincipalCurrent(admitted!)).toBe(false);
+  expect(isAurotroneIdTunnelPrincipalCurrent(admitted!)).toBe(false);
   expect(channels.resolve(1, clientKey)).toBeUndefined();
   active = true;
   expect(channels.resolve(1, clientKey)).toBeUndefined();
@@ -70,7 +70,7 @@ it("publishes the verified grant only for its live channel and discards it on lo
   await channels.receive(response);
   expect(channels.resolve(1, clientKey)).toEqual(admitted);
   expect(channels.resolve(1, clientKey)).not.toBe(admitted);
-  expect(isOIdTunnelPrincipalCurrent(admitted!)).toBe(false);
+  expect(isAurotroneIdTunnelPrincipalCurrent(admitted!)).toBe(false);
 });
 it.each(["cancel", "exit"])("drops a pending receipt on %s", async (mode) => {
   const send = vi.fn();

@@ -4,12 +4,12 @@ import type { EngineConnection } from "../../infra/sql-connection.js";
 import { stageSqliteTransactionState } from "../../infra/sqlite-post-commit.js";
 import type { WorkerProfile, WorkerSshEndpoint } from "../../plugins/types.js";
 import { sessionChanges } from "../../sessions/session-row-changes.js";
-import { requireOStateDatabaseIdentity } from "../../state/o-state-db-cache.js";
-import type { DB as StateDatabase } from "../../state/o-state-db.generated.js";
+import { requireAurotroneStateDatabaseIdentity } from "../../state/aurotrone-state-db-cache.js";
+import type { DB as StateDatabase } from "../../state/aurotrone-state-db.generated.js";
 import {
-  runOStateWriteTransaction,
-  type OStateDatabase,
-} from "../../state/o-state-db.js";
+  runAurotroneStateWriteTransaction,
+  type AurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { hashWorkerCredential } from "./credential.js";
 import type { WorkerEnvironmentBootstrapReceipt } from "./environment-record.js";
 import type { WorkerSessionPlacementDispatchIdentity } from "./placement-record.js";
@@ -20,7 +20,7 @@ import { queryWorkerEnvironmentStore, readWorkerEnvironmentFacts } from "./store
 import type { WorkerEnvironmentRecord, WorkerEnvironmentStore } from "./store.js";
 
 export function createPlacementTurnClaimFixtureOps(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   instanceId: string = randomUUID(),
 ) {
   const operations = createPlacementTurnClaimOps({
@@ -28,7 +28,7 @@ export function createPlacementTurnClaimFixtureOps(
     instanceId,
     now: Date.now,
     read: () => database.db,
-    write: (operation) => runOStateWriteTransaction(({ db }) => operation(db), { database }),
+    write: (operation) => runAurotroneStateWriteTransaction(({ db }) => operation(db), { database }),
   });
   return {
     ...operations,
@@ -39,7 +39,7 @@ export function createPlacementTurnClaimFixtureOps(
 
 export async function advancePlacementFixtureToActive(
   store: WorkerSessionPlacementStore,
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   identity: WorkerSessionPlacementDispatchIdentity,
   {
     environmentId = "environment-placement-claim-close",
@@ -106,7 +106,7 @@ type PlacementEnvironmentFixture = Pick<
   Partial<WorkerEnvironmentRecord>;
 
 export function publishWorkerEnvironmentFixture(db: EngineConnection, environmentId: string): void {
-  const owner = workerEnvironmentProjections.get(requireOStateDatabaseIdentity({ db }));
+  const owner = workerEnvironmentProjections.get(requireAurotroneStateDatabaseIdentity({ db }));
   if (!owner?.active) {
     return;
   }
@@ -129,7 +129,7 @@ export function publishWorkerEnvironmentFixture(db: EngineConnection, environmen
 }
 
 export function writePlacementEnvironmentFixture(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   environment: PlacementEnvironmentFixture,
   options: { replaceBootstrapReceipt?: true } = {},
 ): void {
@@ -160,7 +160,7 @@ export function writePlacementEnvironmentFixture(
       : null,
     desktop_json: environment.desktop ? JSON.stringify(environment.desktop) : null,
     bootstrap_bundle_hash: environment.bootstrapReceipt?.bundleHash ?? null,
-    bootstrap_o_version: environment.bootstrapReceipt?.oVersion ?? null,
+    bootstrap_aurotrone_version: environment.bootstrapReceipt?.aurotroneVersion ?? null,
     bootstrap_protocol_features_json: environment.bootstrapReceipt
       ? JSON.stringify(environment.bootstrapReceipt.protocolFeatures)
       : null,
@@ -175,7 +175,7 @@ export function writePlacementEnvironmentFixture(
     destroy_requested_at_ms: environment.destroyRequestedAtMs ?? null,
     last_error: environment.lastError ?? null,
   };
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     () => {
       executeSqliteQuerySync(
         database.db,
@@ -213,7 +213,7 @@ export function writePlacementEnvironmentFixture(
               ...(options.replaceBootstrapReceipt && environment.bootstrapReceipt !== undefined
                 ? {
                     bootstrap_bundle_hash: values.bootstrap_bundle_hash,
-                    bootstrap_o_version: values.bootstrap_o_version,
+                    bootstrap_aurotrone_version: values.bootstrap_aurotrone_version,
                     bootstrap_protocol_features_json: values.bootstrap_protocol_features_json,
                     bootstrap_install_kind: values.bootstrap_install_kind,
                   }
@@ -238,7 +238,7 @@ export function writePlacementEnvironmentFixture(
 }
 
 export function seedAttachedPlacementEnvironment(
-  database: OStateDatabase,
+  database: AurotroneStateDatabase,
   params: {
     environmentId: string;
     sessionId: string;
@@ -261,7 +261,7 @@ export function createEnvironmentStoreFixture({
   now,
 }: {
   getStore: () => WorkerEnvironmentStore;
-  getDatabase: () => OStateDatabase;
+  getDatabase: () => AurotroneStateDatabase;
   now: () => number;
 }) {
   const hostKey = ["ssh-ed25519", "AAAA"].join(" ");
@@ -279,7 +279,7 @@ export function createEnvironmentStoreFixture({
   };
   const bootstrapReceipt: WorkerEnvironmentBootstrapReceipt = {
     bundleHash: "a".repeat(64),
-    oVersion: "2026.7.1",
+    aurotroneVersion: "2026.7.1",
     protocolFeatures: ["workspace-sync-v1", "model-proxy-v1"],
   };
   const credential = ["worker", "credential", "fixture"].join("-");

@@ -1,6 +1,6 @@
 import { finalizeEvent, SimplePool } from "nostr-tools";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { withTimeout } from "o/plugin-sdk/time-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { withTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import type { NostrProfile } from "./config-schema.js";
 import { profileToContent } from "./nostr-profile-core.js";
 

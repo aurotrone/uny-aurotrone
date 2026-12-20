@@ -1,15 +1,15 @@
 import type { IncomingMessage } from "node:http";
 import { buffer } from "node:stream/consumers";
-import { withServer } from "o/plugin-sdk/test-env";
+import { withServer } from "aurotrone/plugin-sdk/test-env";
 import { afterAll, expect, it, vi } from "vitest";
 import { createModelProviderConfig } from "../test-support/model-provider-config.test-support.js";
 import { buildXaiImageGenerationProvider } from "./image-generation-provider.js";
 import { buildXaiVideoGenerationProvider } from "./video-generation-provider.js";
 
 vi.hoisted(() => vi.resetModules());
-vi.unmock("o/plugin-sdk/provider-http");
+vi.unmock("aurotrone/plugin-sdk/provider-http");
 // mock-isolation: Synthetic credentials only; never consult host auth storage.
-vi.mock("o/plugin-sdk/provider-auth-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", () => ({
   resolveApiKeyForProvider: async () => ({ apiKey: "test-xai-key" }),
 }));
 afterAll(() => vi.resetModules());

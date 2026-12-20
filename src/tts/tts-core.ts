@@ -9,7 +9,7 @@ import {
   resolveModelRefFromString,
 } from "../agents/model-selection.js";
 import { resolveAgentModelPrimaryValue } from "../config/model-input.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import { runWithAsyncWorkResources } from "../shared/async-work-resources.js";
 import { sanitizeAssistantVisibleText } from "../shared/text/assistant-visible-text.js";
@@ -60,7 +60,7 @@ type SummarizeResult = {
 };
 
 function resolveSummaryModelSelection(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   config: ResolvedTtsConfig,
   manifestPlugins?: PluginMetadataSnapshot,
 ) {
@@ -95,7 +95,7 @@ export async function summarizeText(
   params: {
     text: string;
     targetLength: number;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     config: ResolvedTtsConfig;
     timeoutMs: number;
     agentId?: string;

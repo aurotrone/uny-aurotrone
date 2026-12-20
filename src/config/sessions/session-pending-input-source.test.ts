@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, assert, expect, it } from "vitest";
 import { MAX_PAYLOAD_BYTES } from "../../gateway/payload-limits.js";
 import type { PersistedUserTurnMessage } from "../../sessions/user-turn-input.types.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import {
   readSessionSubmittedInput,
   stageSessionPendingInput,
@@ -17,12 +17,12 @@ import { SessionTranscriptProjectionUnavailableError } from "./session-transcrip
 import { useTempSessionsFixture } from "./test-helpers.js";
 import { prepareTranscriptPayload } from "./transcript-payload.js";
 
-const fixture = useTempSessionsFixture("o-submitted-source-");
+const fixture = useTempSessionsFixture("aurotrone-submitted-source-");
 const sessionKey = "agent:main:submitted-source";
 const sessionId = "submitted-session";
 const receipts: SessionPendingInputReceipt[] = [];
 const scope = () => ({ agentId: "main", sessionKey, sessionId, storePath: fixture.storePath() });
-const database = () => openOAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope())));
+const database = () => openAurotroneAgentDatabase(toDatabaseOptions(resolveSqliteScope(scope())));
 const message = (runId: string, content = "Synthetic source"): PersistedUserTurnMessage => ({
   role: "user",
   content,

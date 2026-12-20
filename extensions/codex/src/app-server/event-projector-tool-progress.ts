@@ -5,18 +5,18 @@ import {
   MAX_TOOL_OUTPUT_DELTA_MESSAGES_PER_ITEM,
   TOOL_TRANSCRIPT_OUTPUT_MAX_CHARS,
   truncateNativeToolTranscriptText,
-} from "o/plugin-sdk/agent-harness-attempt-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-attempt-runtime";
 import {
   inferToolMetaFromArgs,
   TOOL_PROGRESS_OUTPUT_MAX_CHARS,
   type ToolProgressDetailMode,
-} from "o/plugin-sdk/agent-harness-runtime";
-import type { getInternalToolResultContentSource } from "o/plugin-sdk/agent-harness-tool-runtime";
+} from "aurotrone/plugin-sdk/agent-harness-runtime";
+import type { getInternalToolResultContentSource } from "aurotrone/plugin-sdk/agent-harness-tool-runtime";
 import {
   asNonArrayRecord,
   readStringField as readString,
-} from "o/plugin-sdk/string-coerce-runtime";
-import { truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import type { CodexRunAttemptParams } from "./attempt-params.js";
 import type { EmbeddedRunAttemptResult } from "./attempt-terminal.js";
 import {
@@ -488,7 +488,7 @@ export class CodexToolProgressProjection {
         this.params.onToolResult?.({
           text,
           ...((this.params.messageChannel || this.params.messageProvider) && {
-            channelData: { oToolProgressId: `tool:${params.itemId}` },
+            channelData: { aurotroneToolProgressId: `tool:${params.itemId}` },
           }),
           ...(params.isError === true ? { isError: true } : {}),
         }),

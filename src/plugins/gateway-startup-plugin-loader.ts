@@ -1,5 +1,5 @@
 import type { AmbientEnvTriggerPolicy } from "../channels/config-presence.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayStartupPluginPlan } from "./gateway-startup-plugin-contracts.js";
 import { createGatewayStartupMetadataPluginIdScope } from "./gateway-startup-plugin-metadata.js";
 import { resolveGatewayStartupPluginPlanFromRegistry } from "./gateway-startup-plugin-plan.js";
@@ -10,7 +10,7 @@ import {
 import type { PluginRegistrySnapshot } from "./plugin-registry-snapshot.js";
 
 export function resolveChannelPluginIds(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   workspaceDir?: string;
   env: NodeJS.ProcessEnv;
 }): string[] {
@@ -18,8 +18,8 @@ export function resolveChannelPluginIds(params: {
 }
 
 type GatewayStartupPluginPlanParams = {
-  config: OConfig;
-  activationSourceConfig?: OConfig;
+  config: AurotroneConfig;
+  activationSourceConfig?: AurotroneConfig;
   workspaceDir?: string;
   env: NodeJS.ProcessEnv;
   index?: PluginRegistrySnapshot;

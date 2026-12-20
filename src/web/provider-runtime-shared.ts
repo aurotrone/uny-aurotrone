@@ -1,5 +1,5 @@
 import { asOptionalObjectRecord } from "@aurotrone/normalization-core/record-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { coerceSecretRef, isLegacySecretRefEnvMarker } from "../config/types.secrets.js";
 import type { PluginWebSearchProviderEntry } from "../plugins/web-provider-types.js";
 import { normalizeOptionalSecretInput } from "../utils/normalize-secret-input.js";
@@ -45,7 +45,7 @@ export function providerRequiresCredential(
 
 export function hasWebProviderEntryCredential(params: {
   provider: WebProviderWithCredential;
-  config?: OConfig;
+  config?: AurotroneConfig;
   resolveEnvValue: (configuredEnvVarId?: string) => string | undefined;
   resolveProviderAuthValue?: (providerId: string) => boolean;
 }): boolean {

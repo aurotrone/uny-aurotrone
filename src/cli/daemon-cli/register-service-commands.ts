@@ -174,7 +174,7 @@ export function addGatewayServiceCommands(parent: Command, opts?: { statusDescri
     .option("--force", "Begin restart now, even if this interrupts active work", false)
     .option(
       "--safe",
-      "Request an O-aware restart after active work drains " +
+      "Request an Aurotrone-aware restart after active work drains " +
         "(bounded wait; may force after the timeout expires)",
       false,
     )

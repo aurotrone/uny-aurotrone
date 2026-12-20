@@ -1,8 +1,8 @@
 import type {
   ProviderAuthContext,
   ProviderAuthMethodNonInteractiveContext,
-} from "o/plugin-sdk/plugin-entry";
-import type { ModelProviderConfig } from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import type { ModelProviderConfig } from "aurotrone/plugin-sdk/provider-model-shared";
 import { beforeEach, expect, it, vi } from "vitest";
 import { LLAMA_CPP_PROVIDER_ID } from "../defaults.js";
 import { LLAMA_APP_SERVER } from "./defaults.js";
@@ -38,13 +38,13 @@ vi.mock("./auth.js", async (importOriginal) => ({
   resolveLlamaServerRuntimeApiKey: runtimeApiKeyMock,
 }));
 
-vi.mock("o/plugin-sdk/provider-auth-api-key", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth-api-key")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth-api-key", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth-api-key")>()),
   upsertAuthProfileWithLockOrThrow: upsertProfileMock,
 }));
 
-vi.mock("o/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/provider-auth-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/provider-auth-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/provider-auth-runtime")>()),
   removeProviderAuthProfilesWithLock: removeProfilesMock,
 }));
 

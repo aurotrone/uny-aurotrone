@@ -4,9 +4,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as gitExec from "../../infra/git-exec.js";
 import * as commands from "../../process/exec-runner.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import { useStateDatabaseTempDirs } from "../../test-utils/state-database-temp-dirs.js";
 import { createEnteredGate } from "../entered-gate.test-support.js";
 import { withWorktreeAllocationLease } from "./allocation.js";
@@ -32,7 +32,7 @@ describe("managed orphan branch cleanup", () => {
   let service: ManagedWorktreeService;
   let repoFingerprint: string;
   beforeEach(async () => {
-    const root = temps.make("o-orphan-branches-");
+    const root = temps.make("aurotrone-orphan-branches-");
     repo = await initializeRepository(root);
     repoFingerprint = (await resolveRepository(repo)).fingerprint;
     env = { ...process.env, AUROTRONE_STATE_DIR: path.join(root, "state") };
@@ -65,15 +65,15 @@ describe("managed orphan branch cleanup", () => {
     await git(repo, "branch", recovery.branch);
     const pending = makeWorktreeRecord(repo, "pending", {
       path: path.join(env.AUROTRONE_STATE_DIR!, "pending"),
-      branch: "o/pending",
+      branch: "aurotrone/pending",
     });
     await withWorktreeAllocationLease({ env, id: pending.id }, (guard) =>
       reservePendingWorktree(env, pending, guard.workerAuthority),
     );
-    for (const branch of [pending.branch, "o/orphan", "o/locked", "fix/unmanaged"]) {
+    for (const branch of [pending.branch, "aurotrone/orphan", "aurotrone/locked", "fix/unmanaged"]) {
       await git(repo, "branch", branch);
     }
-    const unknown = "refs/o/removals/unregistered";
+    const unknown = "refs/aurotrone/removals/unregistered";
     await git(repo, "update-ref", unknown, "HEAD");
     expect((await prune()).branches.every((branch) => branch.outcome === "preserved")).toBe(true);
     await git(repo, "update-ref", "-d", unknown);
@@ -88,22 +88,22 @@ describe("managed orphan branch cleanup", () => {
       preview.branches
         .filter((branch) => branch.outcome === "would-delete")
         .map((branch) => branch.branch),
-    ).toEqual(["o/locked", "o/orphan"]);
-    expect(await git(repo, "rev-parse", "o/orphan")).toBeTruthy();
-    const lock = path.join(repo, ".git/refs/heads/o/locked.lock");
+    ).toEqual(["aurotrone/locked", "aurotrone/orphan"]);
+    expect(await git(repo, "rev-parse", "aurotrone/orphan")).toBeTruthy();
+    const lock = path.join(repo, ".git/refs/heads/aurotrone/locked.lock");
     await fs.writeFile(lock, "", { flag: "wx" });
     try {
       expect((await prune()).branches).toEqual(
         expect.arrayContaining([
-          { branch: "o/orphan", outcome: "failed", reason: expect.stringContaining("lock") },
-          { branch: "o/locked", outcome: "failed", reason: expect.stringContaining("lock") },
+          { branch: "aurotrone/orphan", outcome: "failed", reason: expect.stringContaining("lock") },
+          { branch: "aurotrone/locked", outcome: "failed", reason: expect.stringContaining("lock") },
         ]),
       );
     } finally {
       await fs.unlink(lock);
     }
     expect((await service.gc()).failedCount).toBe(0);
-    expect(await git(repo, "branch", "--list", "o/locked")).toBe("");
+    expect(await git(repo, "branch", "--list", "aurotrone/locked")).toBe("");
     expect(
       (await git(repo, "for-each-ref", "--format=%(refname:short)", "refs/heads")).split("\n"),
     ).toEqual([
@@ -120,16 +120,16 @@ describe("managed orphan branch cleanup", () => {
     if (retainAttached) {
       await materialize("attached");
     }
-    const recoveryRefs = () => git(repo, "for-each-ref", "--format=%(refname)", "refs/o/");
+    const recoveryRefs = () => git(repo, "for-each-ref", "--format=%(refname)", "refs/aurotrone/");
     const baseline = await recoveryRefs();
     const expired = await materialize("expired");
     await service.remove({ id: expired.id, reason: "archive" });
     await updateRegistryWorktree(env, expired.id, {
       removedAt: Date.now() - 31 * 24 * 60 * 60 * 1000 - 1,
     });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect(await recoveryRefs()).not.toBe(baseline);
-    await git(repo, "branch", "o/orphan");
+    await git(repo, "branch", "aurotrone/orphan");
     const writable = new ManagedWorktreeService({
       env,
       getConfig: () => ({
@@ -145,7 +145,7 @@ describe("managed orphan branch cleanup", () => {
     const inventoried = () =>
       execute.mock.calls.some(
         ([cwd, args]) =>
-          path.resolve(cwd) === path.resolve(repo) && args.includes("refs/heads/o/"),
+          path.resolve(cwd) === path.resolve(repo) && args.includes("refs/heads/aurotrone/"),
       );
     return { recoveryRefs, baseline, writable, inventoried };
   };
@@ -157,11 +157,11 @@ describe("managed orphan branch cleanup", () => {
     expect((await writable.gc({ automatic: true })).snapshotsPruned).toBe(1);
     expect(await recoveryRefs()).toBe(baseline);
     expect(inventoried()).toBe(false);
-    expect(await git(repo, "branch", "--list", "o/orphan")).toBe("o/orphan");
+    expect(await git(repo, "branch", "--list", "aurotrone/orphan")).toBe("aurotrone/orphan");
 
     await writable.gc();
     expect(inventoried()).toBe(true);
-    expect(await git(repo, "branch", "--list", "o/orphan")).toBe("");
+    expect(await git(repo, "branch", "--list", "aurotrone/orphan")).toBe("");
   });
 
   it("cleans stray branches before retiring the last expired record of a source a sandbox can write", async () => {
@@ -171,11 +171,11 @@ describe("managed orphan branch cleanup", () => {
     expect((await writable.gc({ automatic: true })).snapshotsPruned).toBe(1);
     expect(await recoveryRefs()).toBe(baseline);
     expect(inventoried()).toBe(true);
-    expect(await git(repo, "branch", "--list", "o/orphan")).toBe("");
+    expect(await git(repo, "branch", "--list", "aurotrone/orphan")).toBe("");
   });
 
   it("revalidates caller authority after awaited Git admission", async () => {
-    await git(repo, "branch", "o/late");
+    await git(repo, "branch", "aurotrone/late");
     const gate = createEnteredGate();
     const execute = gitExec.executeGitCommand;
     vi.spyOn(gitExec, "executeGitCommand").mockImplementation(async (...args) => {
@@ -202,13 +202,13 @@ describe("managed orphan branch cleanup", () => {
     expect(native.mock.calls.some(([args]) => args.includes("branch") && args.includes("-D"))).toBe(
       false,
     );
-    expect(await git(repo, "branch", "--list", "o/late")).toBe("o/late");
+    expect(await git(repo, "branch", "--list", "aurotrone/late")).toBe("aurotrone/late");
   });
 
   it("loads and restores a v2026.11.2 recovery row without branch-cleanup metadata", async () => {
     const id = "stable-recovery";
-    const branch = `o/${id}`;
-    const snapshotRef = `refs/o/snapshots/${id}`;
+    const branch = `aurotrone/${id}`;
+    const snapshotRef = `refs/aurotrone/snapshots/${id}`;
     const checkout = path.join(env.AUROTRONE_STATE_DIR!, "worktrees", repoFingerprint, id);
     await git(repo, "branch", branch);
     const snapshot = await git(
@@ -221,7 +221,7 @@ describe("managed orphan branch cleanup", () => {
       "Aurotrone worktree snapshot: stable fixture",
     );
     await git(repo, "update-ref", snapshotRef, snapshot);
-    const { db } = openOStateDatabase({ env });
+    const { db } = openAurotroneStateDatabase({ env });
     db.prepare(`INSERT INTO worktrees
       (id, repo_fingerprint, repo_root, path, branch, base_ref, owner_kind,
        owner_id, snapshot_ref, provisioned_paths_json, created_at, last_active_at,
@@ -235,7 +235,7 @@ describe("managed orphan branch cleanup", () => {
       snapshotRef,
       Date.now(),
     );
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect((await prune(true)).branches).toContainEqual({
       branch,
       outcome: "preserved",
@@ -246,7 +246,7 @@ describe("managed orphan branch cleanup", () => {
     await service.remove({ id, reason: "archive" });
     await git(repo, "branch", branch);
     await updateRegistryWorktree(env, id, { removedAt: Date.now() - 31 * 24 * 60 * 60 * 1000 });
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     expect((await service.gc()).snapshotsPruned).toBe(1);
     expect(await git(repo, "branch", "--list", branch)).toBe("");
     expect(await git(repo, "for-each-ref", "--format=%(refname)", snapshotRef)).toBe("");

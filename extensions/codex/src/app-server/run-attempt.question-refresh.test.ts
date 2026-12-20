@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { loadUserTurnTranscriptRecorderFactoryForTest } from "o/plugin-sdk/plugin-test-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { loadUserTurnTranscriptRecorderFactoryForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { beforeEach, expect, it, vi } from "vitest";
 import { projectContextEngineAssemblyForCodex } from "./context-engine-projection.js";
 import { createDynamicToolCall } from "./dynamic-tools.test-support.js";
@@ -25,10 +25,10 @@ import {
 } from "./run-attempt.steering.test-support.js";
 import { attachSqliteSessionTarget } from "./sqlite-session.test-helpers.js";
 
-vi.mock("o/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/agent-harness-runtime", async (importOriginal) => {
   const { createSteeringRuntimeMock } = await import("./run-attempt.steering.test-helpers.js");
   return createSteeringRuntimeMock(
-    await importOriginal<typeof import("o/plugin-sdk/agent-harness-runtime")>(),
+    await importOriginal<typeof import("aurotrone/plugin-sdk/agent-harness-runtime")>(),
   );
 });
 

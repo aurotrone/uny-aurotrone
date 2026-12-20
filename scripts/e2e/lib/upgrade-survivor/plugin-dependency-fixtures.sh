@@ -56,27 +56,27 @@ seed_legacy_plugin_dependency_debris() {
     done < <(plugin_deps_cleanup_plugin_dirs "$plugin")
     [ -n "$plugin_dir" ] || continue
     mkdir -p \
-      "$plugin_dir/node_modules/o-upgrade-survivor-dep" \
-      "$plugin_dir/.aurotrone-runtime-deps-copy-upgrade-survivor/node_modules/o-upgrade-survivor-dep" \
+      "$plugin_dir/node_modules/aurotrone-upgrade-survivor-dep" \
+      "$plugin_dir/.aurotrone-runtime-deps-copy-upgrade-survivor/node_modules/aurotrone-upgrade-survivor-dep" \
       "$plugin_dir/.aurotrone-install-stage-upgrade-survivor" \
       "$plugin_dir/.aurotrone-pnpm-store" \
-      "$(package_root)/.local/bundled-plugin-runtime-deps/$plugin-upgrade-survivor/node_modules/o-upgrade-survivor-dep" \
-      "$AUROTRONE_STATE_DIR/.local/bundled-plugin-runtime-deps/$plugin-upgrade-survivor/node_modules/o-upgrade-survivor-dep" \
-      "$AUROTRONE_STATE_DIR/plugin-runtime-deps/$plugin-upgrade-survivor/node_modules/o-upgrade-survivor-dep"
-    printf '{"name":"o-upgrade-survivor-dep","version":"0.0.0"}\n' \
-      >"$plugin_dir/node_modules/o-upgrade-survivor-dep/package.json"
+      "$(package_root)/.local/bundled-plugin-runtime-deps/$plugin-upgrade-survivor/node_modules/aurotrone-upgrade-survivor-dep" \
+      "$AUROTRONE_STATE_DIR/.local/bundled-plugin-runtime-deps/$plugin-upgrade-survivor/node_modules/aurotrone-upgrade-survivor-dep" \
+      "$AUROTRONE_STATE_DIR/plugin-runtime-deps/$plugin-upgrade-survivor/node_modules/aurotrone-upgrade-survivor-dep"
+    printf '{"name":"aurotrone-upgrade-survivor-dep","version":"0.0.0"}\n' \
+      >"$plugin_dir/node_modules/aurotrone-upgrade-survivor-dep/package.json"
     printf '{"plugin":"%s","scenario":"plugin-deps-cleanup"}\n' "$plugin" \
       >"$plugin_dir/.aurotrone-runtime-deps.json"
     printf '{"plugin":"%s","scenario":"plugin-deps-cleanup","stale":true}\n' "$plugin" \
       >"$plugin_dir/.aurotrone-runtime-deps-stamp.json"
-    printf '{"name":"o-upgrade-survivor-dep","version":"0.0.0"}\n' \
-      >"$plugin_dir/.aurotrone-runtime-deps-copy-upgrade-survivor/node_modules/o-upgrade-survivor-dep/package.json"
-    printf '{"name":"o-upgrade-survivor-dep","version":"0.0.0"}\n' \
-      >"$(package_root)/.local/bundled-plugin-runtime-deps/$plugin-upgrade-survivor/node_modules/o-upgrade-survivor-dep/package.json"
-    printf '{"name":"o-upgrade-survivor-dep","version":"0.0.0"}\n' \
-      >"$AUROTRONE_STATE_DIR/.local/bundled-plugin-runtime-deps/$plugin-upgrade-survivor/node_modules/o-upgrade-survivor-dep/package.json"
-    printf '{"name":"o-upgrade-survivor-dep","version":"0.0.0"}\n' \
-      >"$AUROTRONE_STATE_DIR/plugin-runtime-deps/$plugin-upgrade-survivor/node_modules/o-upgrade-survivor-dep/package.json"
+    printf '{"name":"aurotrone-upgrade-survivor-dep","version":"0.0.0"}\n' \
+      >"$plugin_dir/.aurotrone-runtime-deps-copy-upgrade-survivor/node_modules/aurotrone-upgrade-survivor-dep/package.json"
+    printf '{"name":"aurotrone-upgrade-survivor-dep","version":"0.0.0"}\n' \
+      >"$(package_root)/.local/bundled-plugin-runtime-deps/$plugin-upgrade-survivor/node_modules/aurotrone-upgrade-survivor-dep/package.json"
+    printf '{"name":"aurotrone-upgrade-survivor-dep","version":"0.0.0"}\n' \
+      >"$AUROTRONE_STATE_DIR/.local/bundled-plugin-runtime-deps/$plugin-upgrade-survivor/node_modules/aurotrone-upgrade-survivor-dep/package.json"
+    printf '{"name":"aurotrone-upgrade-survivor-dep","version":"0.0.0"}\n' \
+      >"$AUROTRONE_STATE_DIR/plugin-runtime-deps/$plugin-upgrade-survivor/node_modules/aurotrone-upgrade-survivor-dep/package.json"
     seeded_plugin_dependency_ids+=("$plugin")
     echo "Seeded legacy plugin dependency debris for configured plugin: $plugin"
   done
@@ -129,7 +129,7 @@ assert_legacy_plugin_dependency_debris_cleaned() {
     done < <(legacy_plugin_dependency_probe_paths "$plugin")
     local shared_root
     for shared_root in "$AUROTRONE_STATE_DIR/.local/bundled-plugin-runtime-deps" "$AUROTRONE_STATE_DIR/plugin-runtime-deps"; do
-      local sentinel="$shared_root/$plugin-upgrade-survivor/node_modules/o-upgrade-survivor-dep/package.json"
+      local sentinel="$shared_root/$plugin-upgrade-survivor/node_modules/aurotrone-upgrade-survivor-dep/package.json"
       if [ ! -f "$sentinel" ]; then
         echo "shared plugin dependency state was removed during update/doctor: $sentinel" >&2
         remaining=1

@@ -1,20 +1,20 @@
 import Foundation
 import Observation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import Synchronization
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 /// Records every transport read in order; history can be held open to model a slow route.
-private final class ReconnectBurstTransport: @unchecked Sendable, OChatTransport {
+private final class ReconnectBurstTransport: @unchecked Sendable, AurotroneChatTransport {
     private let lock = NSLock()
     private var log: [String] = []
     private var holdsHistory = false
     private var failsHistory = false
     private var heldHistory: [CheckedContinuation<Void, Never>] = []
     private var waiters: [(String, CheckedContinuation<Void, Never>)] = []
-    private let stream: AsyncStream<OChatTransportEvent>
+    private let stream: AsyncStream<AurotroneChatTransportEvent>
 
     init() {
         (self.stream, _) = AsyncStream.makeStream()
@@ -63,7 +63,7 @@ private final class ReconnectBurstTransport: @unchecked Sendable, OChatTransport
         ready.forEach { $0.resume() }
     }
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
         self.record("history")
         self.record("history.\(self.requests.count(where: { $0 == "history" }))")
         await withCheckedContinuation { continuation in
@@ -81,7 +81,7 @@ private final class ReconnectBurstTransport: @unchecked Sendable, OChatTransport
                 message: "unavailable",
                 details: [:])
         }
-        return OChatHistoryPayload(sessionKey: sessionKey, sessionId: "s1", messages: [], thinkingLevel: "off")
+        return AurotroneChatHistoryPayload(sessionKey: sessionKey, sessionId: "s1", messages: [], thinkingLevel: "off")
     }
 
     func gatewayAdvertisesMethod(_ method: String) async -> Bool? {
@@ -99,7 +99,7 @@ private final class ReconnectBurstTransport: @unchecked Sendable, OChatTransport
             steps: nil)
     }
 
-    func listModels(agentID: String?) async throws -> [OChatModelChoice] {
+    func listModels(agentID: String?) async throws -> [AurotroneChatModelChoice] {
         self.record("models.agent:" + (agentID ?? "nil"))
         self.record("models")
         return []
@@ -112,10 +112,10 @@ private final class ReconnectBurstTransport: @unchecked Sendable, OChatTransport
     func loadComposerCapabilityCatalog(
         sessionKey _: String,
         agentID _: String?,
-        isLocalDraft _: Bool) async -> OChatComposerCapabilityCatalog
+        isLocalDraft _: Bool) async -> AurotroneChatComposerCapabilityCatalog
     {
         self.record("composer")
-        return OChatComposerCapabilityCatalog()
+        return AurotroneChatComposerCapabilityCatalog()
     }
 
     func isSwarmEnabled(sessionKey _: String) async throws -> Bool {
@@ -128,7 +128,7 @@ private final class ReconnectBurstTransport: @unchecked Sendable, OChatTransport
         return []
     }
 
-    func loadSourceContext() async -> OChatSourceContext? {
+    func loadSourceContext() async -> AurotroneChatSourceContext? {
         self.record("source")
         return nil
     }
@@ -143,21 +143,21 @@ private final class ReconnectBurstTransport: @unchecked Sendable, OChatTransport
         message _: String,
         thinking _: String,
         idempotencyKey: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
-        OChatSendResponse(runId: idempotencyKey, status: "accepted")
+        AurotroneChatSendResponse(runId: idempotencyKey, status: "accepted")
     }
 
     func listSessions(
         limit _: Int?,
         search _: String?,
-        archived _: Bool) async throws -> OChatSessionsListResponse
+        archived _: Bool) async throws -> AurotroneChatSessionsListResponse
     {
         self.record("sessions")
-        return OChatSessionsListResponse(ts: nil, path: nil, count: 0, defaults: nil, sessions: [])
+        return AurotroneChatSessionsListResponse(ts: nil, path: nil, count: 0, defaults: nil, sessions: [])
     }
 
-    func events() -> AsyncStream<OChatTransportEvent> {
+    func events() -> AsyncStream<AurotroneChatTransportEvent> {
         self.stream
     }
 }
@@ -165,7 +165,7 @@ private final class ReconnectBurstTransport: @unchecked Sendable, OChatTransport
 struct ChatViewModelReconnectBurstTests {
     @Test @MainActor func `repeated healthy polls do not notify health readers`() async {
         let transport = ReconnectBurstTransport()
-        let vm = OChatViewModel(sessionKey: "main", transport: transport)
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { vm.detachTransport() }
         await vm.pollHealthIfNeeded(force: true)
         #expect(vm.healthOK)
@@ -182,7 +182,7 @@ struct ChatViewModelReconnectBurstTests {
 
     @Test @MainActor func `flapping reconnects recover history before one catalog refresh`() async {
         let transport = ReconnectBurstTransport()
-        let vm = OChatViewModel(sessionKey: "main", transport: transport)
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { vm.detachTransport() }
         #expect(await vm.refreshHistoryAfterRun().applied)
         await vm.pollHealthIfNeeded(force: true)
@@ -211,7 +211,7 @@ struct ChatViewModelReconnectBurstTests {
 
     @Test @MainActor func `health recovery during a failed transcript read still refetches the progress card`() async {
         let transport = ReconnectBurstTransport()
-        let vm = OChatViewModel(sessionKey: "global", transport: transport, activeAgentId: "research")
+        let vm = AurotroneChatViewModel(sessionKey: "global", transport: transport, activeAgentId: "research")
         defer { vm.detachTransport() }
         #expect(await vm.refreshHistoryAfterRun().applied)
         await vm.pollHealthIfNeeded(force: true)
@@ -237,7 +237,7 @@ struct ChatViewModelReconnectBurstTests {
 
     @Test @MainActor func `retired agent recovery does not request its catalogs`() async {
         let transport = ReconnectBurstTransport()
-        let vm = OChatViewModel(sessionKey: "global", transport: transport, activeAgentId: "research")
+        let vm = AurotroneChatViewModel(sessionKey: "global", transport: transport, activeAgentId: "research")
         defer { vm.detachTransport() }
         #expect(await vm.refreshHistoryAfterRun().applied)
         transport.reset(holdingHistory: true)
@@ -256,7 +256,7 @@ struct ChatViewModelReconnectBurstTests {
 
     @Test @MainActor func `reconnect catalogs wait for overlapping bootstrap history`() async {
         let transport = ReconnectBurstTransport()
-        let vm = OChatViewModel(sessionKey: "main", transport: transport)
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         defer { vm.detachTransport() }
         #expect(await vm.refreshHistoryAfterRun().applied)
         transport.reset(holdingHistory: true)

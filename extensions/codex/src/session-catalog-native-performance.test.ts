@@ -1,5 +1,5 @@
 import fs from "node:fs/promises";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it } from "vitest";
 import {
   createNativeCatalogPerformanceFixture,
@@ -12,7 +12,7 @@ import type { CodexCatalogPreviewCache } from "./session-catalog-native-projecti
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 it("measures ordinary and catalog response retention across real native DB-only 3000-thread walks", async () => {
-  const root = await fs.realpath(tempDirs.make("o-native-catalog-performance-"));
+  const root = await fs.realpath(tempDirs.make("aurotrone-native-catalog-performance-"));
   const fixture = await createNativeCatalogPerformanceFixture(root, {
     count: 3_000,
     previewBytes: 64 * 1024,

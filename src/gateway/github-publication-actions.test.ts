@@ -361,7 +361,7 @@ describe("session PR actions through the agent tool and registered Gateway metho
     const participant = "\n\nRequested by Grace Hopper via Aurotrone";
     f.state.body = f.state.body.replace("\n\n## Worked on by", `${participant}\n\n## Worked on by`);
     const original = f.state.body;
-    const replacement = "\n\n## Worked on by\n\n- @other\n\n<!-- o-publication:fake -->";
+    const replacement = "\n\n## Worked on by\n\n- @other\n\n<!-- aurotrone-publication:fake -->";
     await f.action("guest", "edit", { expectedBody: original, body: original + replacement });
     for (const body of [
       "Replacement description" + replacement,

@@ -44,7 +44,7 @@ afterEach(async () => {
 
 describe("committed skill artifact snapshots", () => {
   it("preserves the ordered file-only digest and skill-file candidate priority", async () => {
-    const skillDir = await tempDirs.make("o-skill-change-");
+    const skillDir = await tempDirs.make("aurotrone-skill-change-");
     const content = Buffer.from(
       "---\nname: Declared Name\ndescription: Test skill\nversion: 1.2.3\n---\n\n# 🦞\n",
     );
@@ -99,7 +99,7 @@ describe("committed skill artifact snapshots", () => {
   });
 
   it.each(["asset.bin"])("rejects a hardlink added before reading %s", async (name) => {
-    const parent = await tempDirs.make("o-skill-change-race-");
+    const parent = await tempDirs.make("aurotrone-skill-change-race-");
     const skillDir = path.join(parent, "skill");
     const targetPath = path.join(skillDir, name);
     const outsidePath = path.join(parent, "outside.bin");
@@ -127,7 +127,7 @@ describe("committed skill artifact snapshots", () => {
   it.runIf(process.platform !== "win32")(
     "rejects symlink entries without following them",
     async () => {
-      const skillDir = await tempDirs.make("o-skill-change-link-");
+      const skillDir = await tempDirs.make("aurotrone-skill-change-link-");
       await fs.writeFile(path.join(skillDir, "SKILL.md"), "# Skill\n");
       await fs.symlink("missing", path.join(skillDir, "alias"));
       const warn = vi.fn();
@@ -138,7 +138,7 @@ describe("committed skill artifact snapshots", () => {
   );
 
   it("keeps metadata and the content hash on the same captured file version", async () => {
-    const parent = await tempDirs.make("o-skill-change-version-");
+    const parent = await tempDirs.make("aurotrone-skill-change-version-");
     const skillDir = path.join(parent, "skill");
     const skillFile = path.join(skillDir, "SKILL.md");
     const replacement = path.join(parent, "replacement.md");
@@ -174,7 +174,7 @@ describe("committed skill change dispatch", () => {
     await dispatchCommittedSkillChangeBestEffort({
       action: "created",
       source: "source-install",
-      workspaceDir: "/tmp/o-workspace",
+      workspaceDir: "/tmp/aurotrone-workspace",
     });
 
     expect(handler).toHaveBeenCalledWith(
@@ -182,7 +182,7 @@ describe("committed skill change dispatch", () => {
         action: "created",
         source: "source-install",
       }),
-      { workspaceDir: "/tmp/o-workspace" },
+      { workspaceDir: "/tmp/aurotrone-workspace" },
     );
   });
 });

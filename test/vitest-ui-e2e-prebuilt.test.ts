@@ -30,14 +30,14 @@ function stampBuild() {
   const { buildId } = readBuildInfo();
   write(
     "dist/control-ui/index.html",
-    `<html data-o-control-ui-build-id="${buildId}-${"a".repeat(64)}"><script src="./assets/entry.js"></script></html>`,
+    `<html data-aurotrone-control-ui-build-id="${buildId}-${"a".repeat(64)}"><script src="./assets/entry.js"></script></html>`,
   );
   metadata.writeBuildStamp({ cwd: root });
   metadata.writeRuntimePostBuildStamp({ cwd: root });
 }
 
 beforeEach(() => {
-  root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-prebuilt-ui-")));
+  root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-prebuilt-ui-")));
   vi.stubEnv("AUROTRONE_FORCE_BUILD", undefined);
   vi.stubEnv("AUROTRONE_FORCE_RUNTIME_POSTBUILD", undefined);
   vi.stubEnv("AUROTRONE_DEV_SOURCE_ROOT", root);

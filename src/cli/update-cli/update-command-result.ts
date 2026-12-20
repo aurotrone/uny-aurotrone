@@ -46,7 +46,7 @@ import { SystemPackageOwnershipError } from "../../infra/update-system-package-o
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import { defaultRuntime } from "../../runtime.js";
 import type { UpdateRecoveryStep } from "../../shared/update-outcome.js";
-import type { OSchemaVersions } from "../../state/o-schema-versions.js";
+import type { AurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
 import { formatCliCommand } from "../command-format.js";
 import {
   formatDaemonServiceInstallCommand,
@@ -231,8 +231,8 @@ export type MutableUpdateExecutionResult = {
   packageTransaction?: PackageUpdateTransaction;
   databaseBackup?: UpdateDatabaseBackup;
   schemaVersions?: Awaited<ReturnType<typeof readUpdateStateSchemaVersions>>;
-  candidateSchemaVersions?: OSchemaVersions;
-  previousSchemaVersions?: OSchemaVersions;
+  candidateSchemaVersions?: AurotroneSchemaVersions;
+  previousSchemaVersions?: AurotroneSchemaVersions;
   previousVerified?: boolean;
   originalManagedServiceRuntime?: OriginalManagedServiceRuntime;
   activationConfig?: UpdateConfigSnapshot;

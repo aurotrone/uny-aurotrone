@@ -13,14 +13,14 @@ import {
 import { projectTemplatePluginCapabilityReviews } from "../templates/plugin-capability-review.js";
 import { buildTemplateProject, extractBuiltTemplateArtifact } from "../templates/project-build.js";
 import { readTemplateManifestFile } from "../templates/reader.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { loadInstalledPluginIndexInstallRecords } from "./installed-plugin-index-records.js";
 
 const pluginId = "template-directory-probe";
 const pluginCode = 'export default { id: "template-directory-probe", register() {} };\n';
 
 it("builds a plugin directory and installs the reviewed artifact through native plugin management", async () => {
-  await withOTestState({ label: "template-bundled-plugin" }, async (fixture) => {
+  await withAurotroneTestState({ label: "template-bundled-plugin" }, async (fixture) => {
     const project = fixture.statePath("project");
     const plugin = path.join(project, "plugins", "probe");
     await mkdir(plugin, { recursive: true });
@@ -43,7 +43,7 @@ it("builds a plugin directory and installs the reviewed artifact through native 
       type: "module",
       aurotrone: { extensions: ["./index.js"] },
     });
-    writeJsonFile(path.join(plugin, "o.plugin.json"), {
+    writeJsonFile(path.join(plugin, "aurotrone.plugin.json"), {
       id: pluginId,
       configSchema: { type: "object", additionalProperties: false, properties: {} },
     });
@@ -183,7 +183,7 @@ process.stdin.on("end", () => {
       "Preserve the installed owner's change.\n",
     );
     await rm(path.join(extracted.packageRoot, "plugins/probe/package.json"));
-    await rm(path.join(extracted.packageRoot, "plugins/probe/o.plugin.json"));
+    await rm(path.join(extracted.packageRoot, "plugins/probe/aurotrone.plugin.json"));
     const bundleManifest = path.join(extracted.packageRoot, "plugins/probe/.codex-plugin");
     await mkdir(bundleManifest);
     await writeFile(path.join(bundleManifest, "plugin.json"), "{}");

@@ -2,11 +2,11 @@
 
 The desktop app is a Tauri v2 shell for Linux and Windows, supporting local and remote Aurotrone Gateways. It discovers nearby Gateways over Bonjour, installs the CLI when local setup needs it, delegates local Gateway service management to `aurotrone gateway`, opens the selected Gateway's Control UI, and stays available in the system tray.
 
-On Windows, the native [Windows Hub](https://docs.o.ai/platforms/windows#recommended-windows-hub)
+On Windows, the native [Windows Hub](https://docs.aurotrone.ai/platforms/windows#recommended-windows-hub)
 is the recommended desktop app. Stable Windows downloads for this cross-platform
 Tauri app are paused; see [Windows](#windows) for source-build requirements.
 
-On macOS, the Tauri build is named **O-Tauri** so it can be installed alongside the native **Aurotrone** app. It retains its separate bundle identity when updated and requires macOS 26.2 or later.
+On macOS, the Tauri build is named **Aurotrone-Tauri** so it can be installed alongside the native **Aurotrone** app. It retains its separate bundle identity when updated and requires macOS 26.2 or later.
 
 Dashboard widgets and browser panels load inside the app. Browser tabs belong to their conversation and support back, forward, reload, stop, snapshots, element inspection, and saving the current page or asset. Opening the same address in a conversation reuses its tab; other conversations keep their own tabs. Popups opened by a browser tab stay in that conversation.
 
@@ -62,7 +62,7 @@ requirement.
 
 The AppImage keeps its bundled libraries for the companion and WebKit helpers. Host CLI tools and SSH ProxyCommand programs use the host libraries; non-AppImage launches preserve the user's library path.
 
-See [Desktop compatibility](https://docs.o.ai/platforms/linux#desktop-compatibility)
+See [Desktop compatibility](https://docs.aurotrone.ai/platforms/linux#desktop-compatibility)
 for package updates, desktop limitations, and native-app distinctions.
 
 New Session uses `Cmd+N` on macOS and `Ctrl+N` on Linux and Windows
@@ -84,7 +84,7 @@ Gateway is remote. Loading the dashboard does not run setup. Chrome retains its
 extension installation approval; the companion does not ask for a pairing key.
 
 The dashboard adapter is
-`window.webkit.messageHandlers.oDeviceSettings.postMessage({type: "chrome-extension-setup", action})`,
+`window.webkit.messageHandlers.aurotroneDeviceSettings.postMessage({type: "chrome-extension-setup", action})`,
 where `action` is `inspect`, `install`, or `verify`. Its Promise resolves directly
 to the CLI setup JSON, including pending and blocked results, and
 rejects on transport, invalid-action, or CLI execution errors. It shares the
@@ -149,12 +149,12 @@ describe or verify the separate native Windows Hub.
 
 The optional Omarchy 4 bar plugin provides agents, sessions, and quick prompts.
 With the matching desktop app running, it uses the app’s Primary Gateway and
-keeps a single visible Aurotrone icon. See [Omarchy support](https://docs.o.ai/platforms/omarchy)
+keeps a single visible Aurotrone icon. See [Omarchy support](https://docs.aurotrone.ai/platforms/omarchy)
 for installation, app handoff, shortcuts, and troubleshooting.
 
 ## Windows
 
-For the recommended native app, use [Windows Hub](https://docs.o.ai/platforms/windows#recommended-windows-hub).
+For the recommended native app, use [Windows Hub](https://docs.aurotrone.ai/platforms/windows#recommended-windows-hub).
 Windows Tauri publication is paused in `.github/workflows/linux-app-release.yml`: regular
 releases do not currently ship the Windows x64 NSIS installer or publish the
 `windows-stable` channel. Opt-in desktop-test bundles can still include a Windows
@@ -168,7 +168,7 @@ installation and health checks to `aurotrone gateway`. Builds include the core C
 and Codex staged from the same source commit. System Node.js and npm are not required.
 Release jobs pass `RELEASE_TAG` and its verified `RELEASE_SHA`; staging rejects a
 release identity that disagrees with the package version or source commit.
-The managed launcher is `%USERPROFILE%\.aurotrone\bin\o.cmd`; app actions
+The managed launcher is `%USERPROFILE%\.aurotrone\bin\aurotrone.cmd`; app actions
 execute Bun directly, without interpreting arguments in a command shell.
 `AUROTRONE_DESKTOP_CLI` can select an existing development CLI.
 
@@ -190,7 +190,7 @@ pnpm dlx @tauri-apps/cli@2.11.4 build --bundles nsis --config '{"bundle":{"creat
 
 The Tauri hook stages the Windows runtime. When its signed pin is unavailable,
 it stages an unavailable sentinel so the app can still build and connect remotely.
-See [Windows setup and troubleshooting](https://docs.o.ai/platforms/windows).
+See [Windows setup and troubleshooting](https://docs.aurotrone.ai/platforms/windows).
 
 ## Linux prerequisites
 
@@ -235,7 +235,7 @@ stack.
 On Linux, microphone requests from the active Gateway dashboard open a native
 consent dialog. The default is **Deny**; **Allow** permits that audio request.
 Camera and display capture are not granted by this prompt. Navigation or closing
-the dashboard cancels a pending prompt. [Talk](https://docs.o.ai/nodes/talk)
+the dashboard cancels a pending prompt. [Talk](https://docs.aurotrone.ai/nodes/talk)
 over the WebRTC transport requires a WebRTC-capable browser runtime. Gateway
 relay and provider WebSocket use Web Audio for microphone input and require a
 compatible provider. The regression below verifies microphone consent.
@@ -245,7 +245,7 @@ only; no real microphone is recorded):
 
 ```bash
 cd apps/linux/src-tauri
-cargo test --locked --bin o-desktop microphone_linux::tests::webkit_microphone_consent -- --ignored --test-threads=1
+cargo test --locked --bin aurotrone-desktop microphone_linux::tests::webkit_microphone_consent -- --ignored --test-threads=1
 ```
 
 The companion frontend is static HTML, CSS, and JavaScript. Install repository dependencies once
@@ -259,7 +259,7 @@ cargo run
 cargo build
 ```
 
-The app uses `AUROTRONE_DESKTOP_CLI` when set. Otherwise it checks `~/.aurotrone/bin/o`, then `aurotrone` on `PATH`.
+The app uses `AUROTRONE_DESKTOP_CLI` when set. Otherwise it checks `~/.aurotrone/bin/aurotrone`, then `aurotrone` on `PATH`.
 
 Desktop notifications use each platform's system notification service. macOS uses Apple's User Notifications framework; Windows uses native system toasts and Linux uses the desktop notification service through `notify-rust`. On macOS, test notifications from a signed `.app` bundle: a direct `cargo run` stays unbundled, so the app disables notifications instead of initializing Apple's framework with no bundle identity.
 
@@ -287,7 +287,7 @@ packages, install `xdotool` for pointer input. With an unbundled development bin
 ```bash
 xvfb-run -a -s '-screen 0 1280x1024x24' dbus-run-session -- \
   /usr/bin/python3 apps/linux/tests/first_run.py \
-  apps/linux/src-tauri/target/debug/o-desktop --inline-browser
+  apps/linux/src-tauri/target/debug/aurotrone-desktop --inline-browser
 ```
 
 This scenario checks real pointer input to the dashboard and native child,
@@ -338,8 +338,8 @@ ImageMagick alongside the driver's Xvfb, D-Bus, and AT-SPI dependencies, then ru
 ```bash
 xvfb-run -a -s '-screen 0 1440x1000x24' dbus-run-session -- \
   /usr/bin/python3 apps/linux/tests/first_run.py \
-  apps/linux/src-tauri/target/debug/o-desktop --window-chrome \
-  --artifacts-dir /tmp/o-window-chrome-proof
+  apps/linux/src-tauri/target/debug/aurotrone-desktop --window-chrome \
+  --artifacts-dir /tmp/aurotrone-window-chrome-proof
 ```
 
 The driver creates an isolated HOME and desktop session. It checks drag geometry,
@@ -356,8 +356,8 @@ native title bar test dependencies, then run:
 ```bash
 xvfb-run -a -s '-screen 0 1440x1080x24' dbus-run-session -- \
   /usr/bin/python3 apps/linux/tests/first_run.py \
-  apps/linux/src-tauri/target/debug/o-desktop --gateway-switch \
-  --artifacts-dir /tmp/o-gateway-switch-proof
+  apps/linux/src-tauri/target/debug/aurotrone-desktop --gateway-switch \
+  --artifacts-dir /tmp/aurotrone-gateway-switch-proof
 ```
 
 The driver owns its temporary HOME and Secret Service. It verifies that ordinary
@@ -425,7 +425,7 @@ file-backed secret references; exec and shared-store references must be
 resolved on their owning Gateway host. SSH connections use your existing
 OpenSSH configuration and host-key verification; keep the remote Gateway bound
 to loopback when possible. See the
-[remote access guide](https://docs.o.ai/gateway/remote) for Gateway
+[remote access guide](https://docs.aurotrone.ai/gateway/remote) for Gateway
 authentication and network requirements.
 
 The remote **Primary Gateway** dashboard uses the native app's approved operator
@@ -502,7 +502,7 @@ message; custom-provider secrets must be entered on their owning host. The
 desktop companion does not copy remote provider secrets to this computer.
 
 During manual setup, Model Setup also asks whether existing native Claude and Codex
-conversations should appear in O. This is discovery only, not an import
+conversations should appear in Aurotrone. This is discovery only, not an import
 or copy. The option starts unchecked; declining disables both native session
 catalogs. Existing installations keep their current catalog behavior during an
 upgrade.
@@ -648,7 +648,7 @@ credential store and uncheck it again to save the off preference.
 
 ## Quick Chat widgets
 
-Quick Chat advertises the Gateway `inline-widgets` capability and renders hosted `show_widget` results in isolated child WebViews. The parent Quick Chat WebView is the only one granted Tauri commands; widget WebViews match no capability and therefore have no IPC access. Quick Chat accepts only assistant-message widget previews under the capability-scoped `/__o__/canvas/documents/` route, blocks navigation away from the original document, uses nonpersistent WebViews, and keeps stable widget instances while switching among multiple previews. Connections that require a custom Gateway TLS leaf pin remain text-only because the platform WebView cannot bind that pin. Like the other native clients, Quick Chat does not expose the Control UI `sendPrompt` bridge.
+Quick Chat advertises the Gateway `inline-widgets` capability and renders hosted `show_widget` results in isolated child WebViews. The parent Quick Chat WebView is the only one granted Tauri commands; widget WebViews match no capability and therefore have no IPC access. Quick Chat accepts only assistant-message widget previews under the capability-scoped `/__aurotrone__/canvas/documents/` route, blocks navigation away from the original document, uses nonpersistent WebViews, and keeps stable widget instances while switching among multiple previews. Connections that require a custom Gateway TLS leaf pin remain text-only because the platform WebView cannot bind that pin. Like the other native clients, Quick Chat does not expose the Control UI `sendPrompt` bridge.
 
 Retrying an unchanged Quick Chat draft after a connection error reuses its original request key to prevent duplicate sends while the Gateway and agent remain unchanged. If the Gateway confirms the turn already completed, Quick Chat attempts to recover the matching reply from bounded session history instead of resending it. A display-clipped prompt does not block recovery when its turn identity remains intact. Quick Chat asks the Gateway whether the original run finished silently when history has neither a complete reply nor displayable output for that run. Intact tool activity and separately identified posts in the same session still allow this check, including posts with clipped display text. A complete, intact final for the original run recovers the turn even when its text is empty. If there is no such final, an unidentified assistant record can hide the missing reply and blocks the silent receipt check. Truncated records identified as part of the original reply keep the draft available. Confirmed silence clears the draft. If recovery fails, the draft stays available and retrying it on the same Gateway only retries recovery. Widget previews can refresh access after reconnecting to the same configured Gateway, but switching Gateways prevents old previews from using the new connection's access, even after switching back to the original URL.
 
@@ -662,7 +662,7 @@ never keeps a forked copy. Embedded-runtime builds install their staged CLI;
 platforms without an embedded runtime retain the script-owned installer path.
 
 Tauri build/dev hooks stage the runtime through `apps/linux/scripts/stage-runtime.mjs`
-and the shared `scripts/lib/o-bun.json` pin. Linux x64/arm64 use the same
+and the shared `scripts/lib/aurotrone-bun.json` pin. Linux x64/arm64 use the same
 admitted fork release as the native macOS app and CI. Build-time downloads
 verify the release checksums, committed hashes, executable architecture, and fork
 revision. The app copies verified resource bytes to an immutable directory under
@@ -680,7 +680,7 @@ AppImage's existing compatibility floor.
 macOS Tauri stages its own runtime, separately from the native macOS app.
 Windows stages its signed fork payload from the same
 pin; release builds install the CLI through Bun. Unsigned dry-run builds are not
-eligible. See [Bun compatibility](https://docs.o.ai/install/bun-compatibility) for runtime
+eligible. See [Bun compatibility](https://docs.aurotrone.ai/install/bun-compatibility) for runtime
 admission and the shared pin's repin gates.
 
 JIT builds on Linux, Windows, and macOS stage the same source commit's core
@@ -735,7 +735,7 @@ without `allow-jit` or `allow-unsigned-executable-memory`. Qualify native plugin
 fetched plugins, and child runtimes on each exact signed artifact. Linux artifacts
 must meet the AppImage's glibc 2.35 / GLIBCXX_3.4.30 floor; packaging cannot lower
 the ABI requirements of a compiler or native addon. See
-[Standalone builds](https://docs.o.ai/install/standalone) for capabilities
+[Standalone builds](https://docs.aurotrone.ai/install/standalone) for capabilities
 and compiler limits.
 
 Linux arm64 C2 testing has reproduced delayed desktop-node shutdown: quitting
@@ -762,7 +762,7 @@ with this Tauri feature.
 ## Icons
 
 The icon sources of truth live next to the PNGs: `icons/icon.svg` (transparent
-assistant mark, used by the tray) and `icons/icon-tile.svg` (assistant mark on the dark
+auro mark, used by the tray) and `icons/icon-tile.svg` (auro mark on the dark
 brand tile, used for the app and package icons). Regenerate the committed PNGs
 with librsvg:
 
@@ -824,7 +824,7 @@ checks remain manual dispatch checks.
 Manually dispatch `Linux App` on the branch to validate packaging before a
 release. It retains all pull-request checks, builds the `.deb` and AppImage,
 runs packaged first-run choices and the packaged AppImage runtime smoke, and
-uploads the bundles as the `o-linux-companion` workflow artifact. This
+uploads the bundles as the `aurotrone-linux-companion` workflow artifact. This
 validation does not publish a release.
 
 ## Releases
@@ -855,7 +855,7 @@ publication recovery; the workflow does not rebuild or overwrite them. An
 optional desktop-test run also refuses to replace published Linux bytes, so
 recover missing desktop assets separately when Linux has already published.
 
-The publication helper records an immutable `O-<version>-linux.json`
+The publication helper records an immutable `Aurotrone-<version>-linux.json`
 beside the bundles, then advances the fixed `linux-stable` channel and mirrors
 it to the latest Gateway release. Reusing complete public bundles still runs
 unfinished channel publication; it does not rebuild or replace those bundles.
@@ -866,8 +866,8 @@ Core finalization remains independent of Linux readiness. After finalization,
 a detached mirror-only request catches up the legacy endpoint. A dispatch is
 not a successful mirror: cancellation, queue overflow, timeout, or readback
 failure leaves a visible degraded result for reconciliation. See the
-[Linux publication contract](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-o-maintainer/references/platform-publication.md#linux).
+[Linux publication contract](https://github.com/aurotrone/aurotrone/blob/main/.agents/skills/release-aurotrone-maintainer/references/platform-publication.md#linux).
 
 The website selects desktop assets at build time. After publication, rebuild
-`o.ai` through its existing deployment owner and verify the deployed Apps
+`aurotrone.ai` through its existing deployment owner and verify the deployed Apps
 card's Linux version and both download links.

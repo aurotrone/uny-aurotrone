@@ -22,7 +22,7 @@ function git(cwd: string, ...args: string[]): string {
 }
 
 beforeAll(() => {
-  source = seedDirs.make("o-testbox-source-");
+  source = seedDirs.make("aurotrone-testbox-source-");
   git(source, "init", "-q", "--initial-branch=main");
   git(source, "config", "user.name", "Test User");
   git(source, "config", "user.email", "test@example.com");
@@ -53,7 +53,7 @@ beforeAll(() => {
 afterAll(() => seedDirs.cleanup());
 
 function runBasePreparation(repo: string, base: string, eventName: string) {
-  const bin = createTempDir("o-testbox-tools-");
+  const bin = createTempDir("aurotrone-testbox-tools-");
   fs.writeFileSync(
     path.join(bin, "sudo"),
     '#!/bin/sh\nif [ "$1" = tee ]; then cat >/dev/null; fi\n',
@@ -101,7 +101,7 @@ it.each([
   ["merge without parents", "main", 1, "pull_request"],
   ["manual", "feature", 1, "workflow_dispatch"],
 ] as const)("pins the correct base in a %s checkout", (shape, branch, depth, eventName) => {
-  const repo = createTempDir("o-testbox-shallow-");
+  const repo = createTempDir("aurotrone-testbox-shallow-");
   git(
     source,
     "clone",
@@ -141,7 +141,7 @@ it.each([
 it.each([false, true])(
   "reuses hydrated pnpm paths with coincident tool paths: %s",
   (coincident) => {
-    const root = createTempDir("o-testbox-pnpm-");
+    const root = createTempDir("aurotrone-testbox-pnpm-");
     const exposed = path.join(root, "bin");
     const bin = coincident ? exposed : path.join(root, "prepared tools");
     for (const directory of new Set([bin, exposed])) {

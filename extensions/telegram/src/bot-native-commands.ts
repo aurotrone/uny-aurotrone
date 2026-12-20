@@ -3,13 +3,13 @@ import {
   findCommandByNativeName,
   listNativeCommandSpecs,
   listNativeCommandSpecsForConfig,
-} from "o/plugin-sdk/command-auth-native";
-import type { OConfig, TelegramAccountConfig } from "o/plugin-sdk/config-contracts";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { createPluginCommandRuntime } from "o/plugin-sdk/plugin-command-runtime";
-import { resolveAgentRoute } from "o/plugin-sdk/routing";
-import { danger } from "o/plugin-sdk/runtime-env";
-import { prepareSkillCommandsForAgents } from "o/plugin-sdk/skill-commands-runtime";
+} from "aurotrone/plugin-sdk/command-auth-native";
+import type { AurotroneConfig, TelegramAccountConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { createPluginCommandRuntime } from "aurotrone/plugin-sdk/plugin-command-runtime";
+import { resolveAgentRoute } from "aurotrone/plugin-sdk/routing";
+import { danger } from "aurotrone/plugin-sdk/runtime-env";
+import { prepareSkillCommandsForAgents } from "aurotrone/plugin-sdk/skill-commands-runtime";
 import type {
   TelegramNativeCommandCallbackDispatcher,
   TelegramPluginCommandContinuation,
@@ -42,7 +42,7 @@ type RegisterTelegramNativeCommandsParams = Omit<
   TelegramCommandExecutorParams,
   "botUser" | "msg" | "rawText"
 > & {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   telegramCfg: TelegramAccountConfig;
   nativeEnabled: boolean;
   nativeSkillsEnabled: boolean;

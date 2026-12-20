@@ -6,7 +6,7 @@ import {
   createUnitVitestConfigWithOptions,
 } from "./vitest/vitest.unit.config.ts";
 
-const patterns = createPatternFileHelper("o-vitest-unit-config-");
+const patterns = createPatternFileHelper("aurotrone-vitest-unit-config-");
 afterEach(() => patterns.cleanup());
 
 describe("unit vitest config", () => {

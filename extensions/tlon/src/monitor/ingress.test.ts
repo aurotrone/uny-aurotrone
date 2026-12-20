@@ -2,9 +2,9 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseForTest,
   createChannelIngressQueueForTests,
-} from "o/plugin-sdk/channel-ingress-test-runtime";
+} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UrbitHttpError } from "../urbit/errors.js";
 import { createTlonIngressMonitor } from "./ingress.js";
@@ -59,7 +59,7 @@ let stateDir: string;
 let queue: TlonIngressQueue;
 let monitors: ReturnType<typeof createTlonIngressMonitor>[];
 beforeEach(async () => {
-  const created = await fs.mkdtemp(path.join(os.tmpdir(), "o-tlon-ingress-"));
+  const created = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-tlon-ingress-"));
   stateDir = await fs.realpath(created);
   queue = createQueue(stateDir);
   monitors = [];
@@ -82,7 +82,7 @@ afterEach(async () => {
   for (const monitor of monitors) {
     await monitor.stop();
   }
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   await fs.rm(stateDir, { recursive: true, force: true });
   vi.restoreAllMocks();
 });
@@ -116,7 +116,7 @@ describe("Tlon durable ingress", () => {
     await receive(interrupted, channelEvent("message-restart"));
     expect(await queue.listClaims()).toHaveLength(1);
     await interrupted.stop();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     await start(adopt, createQueue(stateDir)).waitForIdle();
     expect(adopt).toHaveBeenCalledTimes(1);
   });

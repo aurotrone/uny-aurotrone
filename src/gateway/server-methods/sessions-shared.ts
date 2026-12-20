@@ -8,7 +8,7 @@ import {
 } from "../../../packages/gateway-protocol/src/index.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import { resolveAgentMainSessionKey } from "../../config/sessions/main-session.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { parseAgentSessionKey } from "../../routing/session-key.js";
 import { resolveDevicePlacementRuntimeSwitchError } from "../worker-environments/device-placement-eligibility.js";
 import {
@@ -107,7 +107,7 @@ export async function prepareSessionWorkerPlacementPatchValidation(
 function resolveSessionWorkerPlacementPatchError(
   params: {
     agentId: string;
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     context: SessionWorkerPlacementContext;
     entry: SessionEntry | undefined;
     key: string;
@@ -205,7 +205,7 @@ export function isWorkerDispatchInputError(error: unknown): boolean {
   return code === "invalid_profile" || code === "profile_not_found" || code === "invalid_state";
 }
 
-export function isAgentMainSessionKey(cfg: OConfig, sessionKey: string): boolean {
+export function isAgentMainSessionKey(cfg: AurotroneConfig, sessionKey: string): boolean {
   const parsed = parseAgentSessionKey(sessionKey);
   if (!parsed) {
     return false;
@@ -214,7 +214,7 @@ export function isAgentMainSessionKey(cfg: OConfig, sessionKey: string): boolean
 }
 
 export function resolveProtectedSessionVisibilityError(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   canonicalKey: string,
   action: "archive" | "snooze",
 ): ErrorShape | undefined {

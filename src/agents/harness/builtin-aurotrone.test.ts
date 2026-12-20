@@ -10,14 +10,14 @@ const completeWithPreparedSimpleCompletionModel = vi.hoisted(() => vi.fn());
 vi.mock("../embedded-agent-runner/run/attempt.js", () => ({ runEmbeddedAttempt }));
 vi.mock("../simple-completion-execution.js", () => ({ completeWithPreparedSimpleCompletionModel }));
 
-import { createOAgentHarness, isBuiltInOAgentHarness } from "./builtin-o.js";
+import { createAurotroneAgentHarness, isBuiltInAurotroneAgentHarness } from "./builtin-aurotrone.js";
 
 const deadline = { kind: "bounded" as const, deadlineAtMs: 123_456 };
 const lifecycle = (phase: string) => ({ stream: "lifecycle", data: { phase } });
 
-let harness: ReturnType<typeof createOAgentHarness>;
+let harness: ReturnType<typeof createAurotroneAgentHarness>;
 beforeEach(() => {
-  harness = createOAgentHarness();
+  harness = createAurotroneAgentHarness();
   runEmbeddedAttempt.mockReset().mockImplementation(async (params: EmbeddedRunAttemptParams) => {
     params.onAttemptDeadlineChanged?.(deadline);
     params.onAttemptTimeoutArmed?.();
@@ -32,8 +32,8 @@ beforeEach(() => {
 });
 
 it("brands only host-created instances as the built-in runtime", () => {
-  expect(isBuiltInOAgentHarness(harness)).toBe(true);
-  expect(isBuiltInOAgentHarness({ ...harness })).toBe(false);
+  expect(isBuiltInAurotroneAgentHarness(harness)).toBe(true);
+  expect(isBuiltInAurotroneAgentHarness({ ...harness })).toBe(false);
 });
 
 it.each([true, false])(
@@ -63,7 +63,7 @@ it.each([true, false])(
   },
 );
 
-it.each([undefined, "o-transcript", "unavailable", "harness", null])(
+it.each([undefined, "aurotrone-transcript", "unavailable", "harness", null])(
   "enforces isolated finalization context=%s and lifecycle custody",
   async (source) => {
     const ambient = {

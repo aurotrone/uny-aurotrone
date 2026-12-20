@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { describe, expect, it, vi } from "vitest";
 import * as whatsappIdentity from "../../identity.js";
 import { createTestWebInboundMessage } from "../../inbound/test-message.test-helper.js";
@@ -88,7 +88,7 @@ describe("whatsapp inbound context visibility", () => {
   });
 
   it("resolves quoted LID sender to mapped phone label via authDir", () => {
-    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "o-reply-lid-test-"));
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-reply-lid-test-"));
     try {
       fs.writeFileSync(path.join(tempDir, "lid-mapping-111_reverse.json"), JSON.stringify("111"));
       const reply = resolveVisibleWhatsAppReplyContext({

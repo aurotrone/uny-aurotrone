@@ -42,7 +42,7 @@ import {
 } from "./test-helpers.js";
 
 installGatewayTestHooks({ scope: "suite" });
-const temporaryDirectories = useSessionStoreTempDirs(afterAll, "o-adopted-failure-");
+const temporaryDirectories = useSessionStoreTempDirs(afterAll, "aurotrone-adopted-failure-");
 let gateway: Awaited<ReturnType<typeof createGatewaySuiteHarness>>;
 
 beforeAll(async () => {

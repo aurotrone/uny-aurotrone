@@ -61,7 +61,7 @@ it.each([
         : prepareThinkingProfileFixture({ ...route, level: requested });
     if (requested === "high") {
       expect(preparedModelProfile.modelProfile.resolved.profileId).toBe(
-        "o/qwen-token-plan-deepseek-v4-pro",
+        "aurotrone/qwen-token-plan-deepseek-v4-pro",
       );
     }
     const selection = resolveThinkingSelectionForModel({

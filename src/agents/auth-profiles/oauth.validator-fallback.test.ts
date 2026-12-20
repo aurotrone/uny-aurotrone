@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { resetFileLockStateForTest } from "../../plugin-sdk/file-lock.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import "./oauth-external-auth-passthrough.test-support.js";
 import { createOAuthRefreshCredential as createCredential } from "./credential-fixtures.test-support.js";
 import { clearRuntimeAuthProfileStoreSnapshots } from "./runtime-snapshots.js";
@@ -52,7 +52,7 @@ beforeEach(reset);
 afterEach(reset);
 
 it.each([false, true])("validates fallback credentials (reject=%s)", (reject) =>
-  withOTestState({ layout: "state-only", agentEnv: "main" }, async (state) => {
+  withAurotroneTestState({ layout: "state-only", agentEnv: "main" }, async (state) => {
     const mainAgentDir = state.agentDir();
     const primaryId = "openai:default";
     const fallbackId = "openai:alternate";

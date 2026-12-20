@@ -1,4 +1,4 @@
-import type { AssistantMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
 import { createTestAdmittedRunContext } from "../../admitted-run-context.test-support.js";
 import { makeAgentAssistantMessage } from "../../test-helpers/agent-message-fixtures.js";
 import { makeEmbeddedRunnerAttempt } from "../../test-helpers/embedded-agent-runner-e2e-fixtures.js";
@@ -49,7 +49,7 @@ export function createTerminalPreparationInput(input: PreparationOverrides): Pre
       admittedRunContext: admittedRunContext ?? createTestAdmittedRunContext("run-focused"),
       sessionId: "session-focused",
       runId: "run-focused",
-      workspaceDir: "/tmp/o-test",
+      workspaceDir: "/tmp/aurotrone-test",
       prompt: "hi",
       trigger: "user",
       timeoutMs: 60_000,

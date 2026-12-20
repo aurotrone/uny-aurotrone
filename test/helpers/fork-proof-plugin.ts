@@ -48,7 +48,7 @@ export async function writeForkProofPlugin(root: string) {
     }),
   );
   await fs.writeFile(
-    path.join(dir, "o.plugin.json"),
+    path.join(dir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: FORK_PLUGIN_ID,
       activation: { onStartup: true },

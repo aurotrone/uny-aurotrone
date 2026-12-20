@@ -2,18 +2,18 @@ import { setImmediate as nextTurn } from "node:timers/promises";
 import { createSessionWorkerExecutionSource } from "../config/sessions/session-worker-execution-source.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { runInDetachedAsyncContext } from "../shared/detached-async-context.js";
-import type { OAgentDatabaseOptions } from "../state/o-agent-db-contract.js";
-import { registerOAgentDatabaseAsyncResource } from "../state/o-agent-db-resources.js";
+import type { AurotroneAgentDatabaseOptions } from "../state/aurotrone-agent-db-contract.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../state/aurotrone-agent-db-resources.js";
 import type {
   AgentDatabaseExecutionFileIdentity,
   AgentDatabaseExecutionScope,
-  OAgentDatabaseExecution,
-} from "../state/o-agent-execution-contract.js";
-import { captureOAgentDatabaseExecutionAsync } from "../state/o-agent-execution.js";
-import { runOAgentWorkerWrite } from "../state/o-agent-write-admission.js";
-import { registerOStateDatabaseAsyncResource } from "../state/o-state-db-cache.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { captureOStateReadContext } from "../state/o-state-worker-context.js";
+  AurotroneAgentDatabaseExecution,
+} from "../state/aurotrone-agent-execution-contract.js";
+import { captureAurotroneAgentDatabaseExecutionAsync } from "../state/aurotrone-agent-execution.js";
+import { runAurotroneAgentWorkerWrite } from "../state/aurotrone-agent-write-admission.js";
+import { registerAurotroneStateDatabaseAsyncResource } from "../state/aurotrone-state-db-cache.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateReadContext } from "../state/aurotrone-state-worker-context.js";
 import { maintainTrajectoryLogs } from "./runtime-log-store.js";
 import type { TrajectoryRuntimeRetentionPolicy } from "./runtime-retention.contract.js";
 import { invalidateTrajectoryRuntimeWindowFacts } from "./runtime-window-facts.js";
@@ -62,7 +62,7 @@ export function recordTrajectoryArchiveAcknowledgement(
 
 export function scheduleSqliteTrajectoryRuntimeRetention(params: {
   identity: AgentDatabaseExecutionFileIdentity;
-  options: OAgentDatabaseOptions;
+  options: AurotroneAgentDatabaseOptions;
   sessionId: string;
   readRetentionPolicy: () => TrajectoryRuntimeRetentionPolicy;
   assertCurrent?(this: void): void;
@@ -109,7 +109,7 @@ export function scheduleSqliteTrajectoryRuntimeRetention(params: {
     controller.abort();
     await state.pending;
   };
-  let execution: OAgentDatabaseExecution | undefined;
+  let execution: AurotroneAgentDatabaseExecution | undefined;
   const cleanup = async () => {
     await execution?.release();
     unregisterRoot?.();
@@ -117,14 +117,14 @@ export function scheduleSqliteTrajectoryRuntimeRetention(params: {
     state.pending = undefined;
   };
   try {
-    unregister = registerOAgentDatabaseAsyncResource({
+    unregister = registerAurotroneAgentDatabaseAsyncResource({
       agentId: options.agentId,
       path: identity.nativeLocation,
       revoke: () => controller.abort(),
       close,
     });
-    const root = captureOStateReadContext(resolveOStateSqlitePath(options.env));
-    unregisterRoot = registerOStateDatabaseAsyncResource({
+    const root = captureAurotroneStateReadContext(resolveAurotroneStateSqlitePath(options.env));
+    unregisterRoot = registerAurotroneStateDatabaseAsyncResource({
       admission: root.admission,
       close,
     });
@@ -142,7 +142,7 @@ export function scheduleSqliteTrajectoryRuntimeRetention(params: {
     let archiveBackfillComplete: boolean | undefined;
     let headroom: number | undefined;
     try {
-      const retained = await captureOAgentDatabaseExecutionAsync(options, {
+      const retained = await captureAurotroneAgentDatabaseExecutionAsync(options, {
         expectedIdentity: identity,
       });
       execution = retained;
@@ -164,7 +164,7 @@ export function scheduleSqliteTrajectoryRuntimeRetention(params: {
       );
       const execute = async <T>(operation: (worker: AgentDatabaseExecutionScope) => Promise<T>) => {
         assertCurrent();
-        const result = await runOAgentWorkerWrite(
+        const result = await runAurotroneAgentWorkerWrite(
           options,
           () => retained.runExisting(source, operation),
           undefined,

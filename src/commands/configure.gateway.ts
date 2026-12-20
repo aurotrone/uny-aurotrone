@@ -8,7 +8,7 @@ import { normalizeStringEntries } from "@aurotrone/normalization-core/string-nor
 import { note } from "../../packages/terminal-core/src/note.js";
 import { resolveGatewayPort } from "../config/config.js";
 import type { GatewayAuthConfig, GatewayTrustedProxyConfig } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isValidEnvSecretRefId, type SecretInput } from "../config/types.secrets.js";
 import {
   maybeAddTailnetOriginToControlUiAllowedOrigins,
@@ -32,8 +32,8 @@ import {
 type GatewayAuthChoice = "token" | "password" | "trusted-proxy";
 type GatewayTokenInputMode = "plaintext" | "ref";
 
-export async function promptGatewayConfig(cfg: OConfig): Promise<{
-  config: OConfig;
+export async function promptGatewayConfig(cfg: AurotroneConfig): Promise<{
+  config: AurotroneConfig;
   port: number;
 }> {
   const portRaw = await prompts.text({
@@ -197,7 +197,7 @@ export async function promptGatewayConfig(cfg: OConfig): Promise<{
         "Only requests from specified proxy IPs will be trusted.",
         "",
         "Common use cases: Pomerium, Caddy + OAuth, Traefik + forward auth",
-        "Docs: https://docs.o.ai/gateway/trusted-proxy-auth",
+        "Docs: https://docs.aurotrone.ai/gateway/trusted-proxy-auth",
       ].join("\n"),
       "Trusted Proxy Auth",
     );

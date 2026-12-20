@@ -5,7 +5,7 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { createTestCheckpoint } from "../../agents/entered-gate.test-support.js";
 import * as brokerReply from "../../infra/sqlite-worker-broker-reply.js";
 import * as operationAdmission from "../../infra/sqlite-worker-operation-admission.js";
-import { openOStateDatabase } from "../../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import {
   createWorkerTranscriptCommitStore,
@@ -82,7 +82,7 @@ let input: WorkerTranscriptCommitInput;
 let sequence = 0;
 const openStore = () =>
   createWorkerTranscriptCommitStore({
-    database: openOStateDatabase({ env: { AUROTRONE_STATE_DIR: root } }),
+    database: openAurotroneStateDatabase({ env: { AUROTRONE_STATE_DIR: root } }),
   });
 const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
   afterAll(async () => {
@@ -92,7 +92,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 );
 
 beforeAll(() => {
-  root = tempDirs.make("o-worker-commit-");
+  root = tempDirs.make("aurotrone-worker-commit-");
   store = openStore();
 });
 

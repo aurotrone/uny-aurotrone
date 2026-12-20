@@ -7,7 +7,7 @@ import {
   testing,
 } from "../../agents/embedded-agent-runner/runs.test-support.js";
 import { replaceSessionEntry } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { resetDiagnosticRunActivityForTest } from "../../logging/diagnostic-run-activity.js";
 import { resetDiagnosticSessionStateForTest } from "../../logging/diagnostic-session-state.js";
 import {
@@ -15,7 +15,7 @@ import {
   readTranscriptMessages,
 } from "../../sessions/user-turn-transcript.test-support.js";
 import { createDeferredCore } from "../../shared/deferred.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import type { PluginActiveRunSteerParams } from "../plugin-api.types.js";
 import { getPluginInstance } from "../plugin-instance-scope.js";
@@ -28,7 +28,7 @@ const sessionKey = "agent:main:steering-test";
 const sessionId = "steering-session";
 const steered = { steered: true, runId: "steered-run" };
 
-function createApi(allowPromptModification = true, config: OConfig = {}) {
+function createApi(allowPromptModification = true, config: AurotroneConfig = {}) {
   const runtime = createPluginRuntime();
   runtime.config.current = () => config;
   const builder = createPluginRegistry({
@@ -142,7 +142,7 @@ describe("plugin active-run steering", () => {
         expect.objectContaining({
           content: input.text,
           idempotencyKey: input.idempotencyKey,
-          __o: expect.objectContaining({ steerTargetRunId: "steered-run" }),
+          __aurotrone: expect.objectContaining({ steerTargetRunId: "steered-run" }),
         }),
       ]);
       expect(modelInput).toEqual([input.text]);
@@ -164,7 +164,7 @@ describe("plugin active-run steering", () => {
       queueMessage,
       true,
       runId,
-      incognito ? resolveIncognitoOAgentSqlitePath({ agentId: "main" }) : undefined,
+      incognito ? resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main" }) : undefined,
       key,
     );
     const input = {
@@ -202,7 +202,7 @@ describe("plugin active-run steering", () => {
         display: false,
         idempotencyKey: "review-1",
         provenance: { kind: "internal_system", sourceTool: "plugin:steering-plugin" },
-        __o: {
+        __aurotrone: {
           senderIsOwner: false,
           pluginSteering: {
             pluginId: "steering-plugin",
@@ -211,8 +211,8 @@ describe("plugin active-run steering", () => {
           },
         },
       });
-      expect(message).not.toHaveProperty(["__o", "senderId"]);
-      expect(message).not.toHaveProperty(["__o", "senderIdentity"]);
+      expect(message).not.toHaveProperty(["__aurotrone", "senderId"]);
+      expect(message).not.toHaveProperty(["__aurotrone", "senderIdentity"]);
     });
     const claimAnswer = startRun(queueMessage);
     await expect(

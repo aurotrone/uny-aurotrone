@@ -3,12 +3,12 @@ import os from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import {
-  closeOStateDatabaseForTest,
+  closeAurotroneStateDatabaseForTest,
   createChannelIngressQueueForTests,
-} from "o/plugin-sdk/channel-ingress-test-runtime";
-import * as channelOutbound from "o/plugin-sdk/channel-outbound";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
+} from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import * as channelOutbound from "aurotrone/plugin-sdk/channel-outbound";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMSTeamsIngress } from "./msteams-ingress.js";
 import { createMSTeamsReplayContext } from "./replay-context.js";
@@ -79,7 +79,7 @@ function makeIngress(dispatch: IngressDispatch, accountId = "app-id") {
 }
 
 beforeEach(async () => {
-  const created = await fs.mkdtemp(path.join(os.tmpdir(), "o-msteams-ingress-"));
+  const created = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-msteams-ingress-"));
   stateDir = await fs.realpath(created);
   queue = createChannelIngressQueueForTests<IngressPayload>({
     channelId: "msteams",
@@ -94,8 +94,8 @@ afterEach(async () => {
       await ingress.stop();
     }
   } finally {
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     await fs.rm(stateDir, { recursive: true, force: true });
     vi.restoreAllMocks();
   }

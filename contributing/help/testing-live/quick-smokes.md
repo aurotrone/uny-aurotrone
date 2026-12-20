@@ -46,4 +46,4 @@ loopback URLs are rejected because those providers cannot reach them.
 - Optional target overrides:
   - `AUROTRONE_ANDROID_NODE_ID` or `AUROTRONE_ANDROID_NODE_NAME`.
   - `AUROTRONE_ANDROID_GATEWAY_URL` / `AUROTRONE_ANDROID_GATEWAY_TOKEN` / `AUROTRONE_ANDROID_GATEWAY_PASSWORD`.
-- Full Android setup details: [Android App](https://docs.aurotrone.eu.cc/platforms/android)
+- Full Android setup details: [Android App](https://docs.aurotrone.ai/platforms/android)

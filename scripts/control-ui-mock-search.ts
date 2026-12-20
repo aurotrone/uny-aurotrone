@@ -38,7 +38,7 @@ export function buildSearchMocks(configHash: string): {
             label: "Brave Search API key",
             envVars: ["BRAVE_API_KEY"],
           },
-          docsUrl: "https://docs.o.ai/tools/brave-search",
+          docsUrl: "https://docs.aurotrone.ai/tools/brave-search",
           signupUrl: "https://brave.com/search/api/",
         },
         {
@@ -52,7 +52,7 @@ export function buildSearchMocks(configHash: string): {
           requiresCredential: false,
           credentialSource: "none",
           configPath: [],
-          docsUrl: "https://docs.o.ai/tools/parallel-search",
+          docsUrl: "https://docs.aurotrone.ai/tools/parallel-search",
         },
       ],
     },
@@ -64,12 +64,12 @@ export function buildSearchMocks(configHash: string): {
       results: [
         {
           title: "Web search",
-          url: "https://docs.o.ai/tools/web",
+          url: "https://docs.aurotrone.ai/tools/web",
           snippet: "Configure web search providers and verify them from Settings.",
         },
         {
           title: "Parallel Search",
-          url: "https://docs.o.ai/tools/parallel-search",
+          url: "https://docs.aurotrone.ai/tools/parallel-search",
           snippet: "Use Parallel's hosted search with or without an API key.",
         },
       ],

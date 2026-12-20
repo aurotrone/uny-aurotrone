@@ -66,7 +66,7 @@ const onSession = (sessionId: string) => (url: URL) =>
   decodeURIComponent(url.pathname).includes(sessionId);
 const visitedKeys = (page: Page) =>
   page.evaluate(() =>
-    Object.keys(localStorage).filter((key) => key.startsWith("o.guestWelcome.visited.v1:")),
+    Object.keys(localStorage).filter((key) => key.startsWith("aurotrone.guestWelcome.visited.v1:")),
   );
 
 async function expectQuietLanding(
@@ -157,7 +157,7 @@ suite.define(() => {
         .filter({ hasText: "Couldn’t set up your welcome session. Try again." });
       await expectBrowser(failure).toContainText("Roboauro is busy right now.");
       expect(await label.evaluate((el) => el.getBoundingClientRect().left)).toBe(pendingEdge);
-      await page.locator(`o-app-sidebar [data-session-key="${shared.key}"]`).first().click();
+      await page.locator(`aurotrone-app-sidebar [data-session-key="${shared.key}"]`).first().click();
       await expectBrowser(page.getByText("Onboarding notes.")).toBeVisible();
       await expectBrowser(failure).toBeVisible();
 

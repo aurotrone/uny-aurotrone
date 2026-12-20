@@ -1,6 +1,6 @@
 import { isRecord } from "@aurotrone/normalization-core/record-coerce";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { createSessionEntryWithTranscript } from "./session-accessor.js";
 import type { SessionActorAuthority } from "./session-actor-contract.js";
 import { memorySessionActorOwners } from "./session-actor-memory-owner.js";
@@ -24,7 +24,7 @@ const scope = {
   agentId: "main",
   sessionKey: "agent:main:dashboard:incognito-assistant",
   sessionId: "assistant-1",
-  storePath: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+  storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
 };
 const databaseId = { agentId: scope.agentId, path: scope.storePath };
 afterEach(() => memorySessionActorOwners.closeDatabase(databaseId));

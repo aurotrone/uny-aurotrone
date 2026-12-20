@@ -52,7 +52,7 @@ function projection(
   };
 }
 async function openSkills(page: Page) {
-  const pane = page.locator('o-chat-pane[aria-hidden="false"]');
+  const pane = page.locator('aurotrone-chat-pane[aria-hidden="false"]');
   const menu = pane.locator(".agent-chat__capability-menu");
   if (!(await menu.evaluate((node) => node.hasAttribute("open")))) {
     await pane.getByRole("button", { name: "Add attachment", exact: true }).click();

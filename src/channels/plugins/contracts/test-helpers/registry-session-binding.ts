@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import * as config from "../../../../config/config.js";
 import * as sessionBinding from "../../../../infra/outbound/session-binding-service.js";
 import type { SessionBindingCapabilities } from "../../../../infra/outbound/session-binding.types.js";
-import { resolvePreferredOTmpDir } from "../../../../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../../../../infra/tmp-aurotrone-dir.js";
 import type {
   OpenAsyncKeyedStoreOptions,
   PluginStateActionAuthority,
@@ -13,10 +13,10 @@ import * as pluginState from "../../../../plugin-sdk/plugin-state-test-runtime.j
 import { createPluginRuntimeMock } from "../../../../plugin-sdk/test-helpers/plugin-runtime-mock.js";
 import * as pluginRuntime from "../../../../plugins/runtime.js";
 import type { PluginRuntime } from "../../../../plugins/runtime/types.js";
-import { closeOStateDatabaseForTest } from "../../../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../../../state/aurotrone-state-db.js";
 import { loadBundledPluginFacade } from "../../../../test-utils/bundled-plugin-public-surface.js";
 import { createTestRegistry } from "../../../../test-utils/channel-plugins.js";
-import { withOTestState } from "../../../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../../../test-utils/aurotrone-test-state.js";
 import { getChannelPlugin } from "../../registry.js";
 import type { ChannelPlugin } from "../../types.public.js";
 import {
@@ -27,7 +27,7 @@ import { importBundledChannelContractArtifact } from "./runtime-artifacts.js";
 import { expectContractFields } from "./threading-directory-contract-suites.js";
 
 const matrixSessionBindingStateDir = fs.mkdtempSync(
-  path.join(resolvePreferredOTmpDir(), "o-matrix-session-binding-contract-"),
+  path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-matrix-session-binding-contract-"),
 );
 const matrixSessionBindingAuth = {
   accountId: "ops",
@@ -62,7 +62,7 @@ function keyedState(pluginId: string) {
 
 const baseSessionBindingCfg = {
   session: { mainKey: "main", scope: "per-sender" },
-} satisfies config.OConfig;
+} satisfies config.AurotroneConfig;
 const managerConfig = { accountId: "default", cfg: baseSessionBindingCfg };
 
 type BindingManager = { stop: () => void | Promise<void> };
@@ -194,7 +194,7 @@ export function describeSessionBindingRegistryBackedContract(id: string) {
         : getBindingPlugin(fixture.id),
     );
     it("registers, binds, unbinds, and cleans up session bindings", () =>
-      withOTestState(
+      withAurotroneTestState(
         { label: `${id}-session-binding-contract`, layout: "state-only" },
         async () => {
           pluginRuntime.resetPluginRuntimeStateForTest();
@@ -234,7 +234,7 @@ export function describeSessionBindingRegistryBackedContract(id: string) {
             expectResolved();
             if (fixture.id === "imessage") {
               await manager.stop();
-              closeOStateDatabaseForTest();
+              closeAurotroneStateDatabaseForTest();
               manager = await createBindingContractManager(fixture.id);
               expectResolved(fixture.metadata);
             }

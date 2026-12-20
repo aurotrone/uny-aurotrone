@@ -14,11 +14,11 @@ import {
   type TestModelFallbackRunnerParams,
 } from "../agents/test-helpers/model-fallback-runner.test-support.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   makeIsolatedAgentJobFixture,
   makeIsolatedAgentParamsFixture,
@@ -53,7 +53,7 @@ const makeAuthJob = (
     inferenceBinding: overrides.inferenceBinding ?? undefined,
   });
 
-function runWithConfig(cfg: OConfig, job = makeAuthJob(), trigger?: "cron" | "event") {
+function runWithConfig(cfg: AurotroneConfig, job = makeAuthJob(), trigger?: "cron" | "event") {
   return runCronIsolatedAgentTurn(
     makeIsolatedAgentParamsFixture({
       cfg,
@@ -102,7 +102,7 @@ const apiKey = (): AuthProfileCredential => ({
 
 describe("runCronIsolatedAgentTurn auth profile propagation (#20624, #90991)", () => {
   setupRunCronIsolatedAgentTurnSuite();
-  let state: OTestState;
+  let state: AurotroneTestState;
 
   async function saveProfiles(profiles: Record<string, AuthProfileCredential>) {
     const batch = Object.entries(profiles).map(([profileId, credential]) => ({
@@ -112,7 +112,7 @@ describe("runCronIsolatedAgentTurn auth profile propagation (#20624, #90991)", (
     await persistAuthProfileBatch({ profiles: batch });
   }
 
-  const config = (primary = "openai/gpt-4.1"): OConfig => ({
+  const config = (primary = "openai/gpt-4.1"): AurotroneConfig => ({
     agents: {
       entries: { main: { agentDir: state.agentDir(), workspace: state.workspaceDir } },
       defaults: { model: primary },
@@ -127,7 +127,7 @@ describe("runCronIsolatedAgentTurn auth profile propagation (#20624, #90991)", (
   });
 
   beforeEach(async () => {
-    state = await createOTestState({
+    state = await createAurotroneTestState({
       label: "cron-auth-propagation",
       env: { OPENAI_API_KEY: undefined, OPENAI_OAUTH_TOKEN: undefined },
     });
@@ -303,7 +303,7 @@ describe("runCronIsolatedAgentTurn auth profile propagation (#20624, #90991)", (
     expect(h.runCliAgentMock.mock.lastCall?.[0].authProfileId).not.toBe(platformId);
   });
 
-  const claudeCliConfig = async (): Promise<OConfig> => {
+  const claudeCliConfig = async (): Promise<AurotroneConfig> => {
     await saveProfiles({ [claudeProfile]: claudeToken() });
     setupClaudeCliBackend();
     const cfg = config(claudeRef);

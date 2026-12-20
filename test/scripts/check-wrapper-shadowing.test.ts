@@ -14,7 +14,7 @@ const wrapper = (module: string) =>
   `import { task as impl } from "./${module}.js"; export function task() { prepare(); return impl(); }`;
 
 async function check(files: Files) {
-  return withTempDir("o-wrapper-shadowing-", async (root) => {
+  return withTempDir("aurotrone-wrapper-shadowing-", async (root) => {
     writeFixtureFiles(
       root,
       Object.fromEntries(Object.entries(files).map(([name, text]) => [`src/${name}`, text])),

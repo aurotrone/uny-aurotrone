@@ -21,7 +21,7 @@ if (
 if (fixture && !names.includes(fixture)) {
   throw new Error(`Unknown fixture: ${fixture}`);
 }
-Reflect.set(globalThis, "__oStandaloneBuildInfo", {
+Reflect.set(globalThis, "__aurotroneStandaloneBuildInfo", {
   mode: profile,
   aurotrone: { version: "validator-benchmark" },
   bun: { version: "validator-benchmark" },

@@ -20,14 +20,14 @@ import {
   bindGatewayContextResolver,
   withPluginRuntimeGatewayRequestScope,
 } from "../plugins/runtime/gateway-request-scope.js";
-import type { OPluginApi } from "../plugins/types.js";
+import type { AurotronePluginApi } from "../plugins/types.js";
 import { resetGatewayWorkAdmission } from "../process/gateway-work-admission.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-} from "../state/o-state-db.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+} from "../state/aurotrone-state-db.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { clearTranscriptCapturesForTest } from "../transcripts/capture.test-support.js";
 import type { GatewayRequestHandlerOptions } from "./server-methods/types.js";
 import {
@@ -42,14 +42,14 @@ import {
 
 const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() };
 const cleanups: Array<() => Promise<void>> = [];
-let state: Awaited<ReturnType<typeof createOTestState>>;
+let state: Awaited<ReturnType<typeof createAurotroneTestState>>;
 const realTimers = { setInterval: globalThis.setInterval, setTimeout: globalThis.setTimeout };
 
 beforeEach(async () => {
   vi.clearAllMocks();
   resetPluginRuntimeStateForTest();
   resetGatewayWorkAdmission();
-  state = await createOTestState({ scenario: "minimal", label: "meeting-reload" });
+  state = await createAurotroneTestState({ scenario: "minimal", label: "meeting-reload" });
 });
 
 afterEach(async () => {
@@ -62,8 +62,8 @@ afterEach(async () => {
     await clearActivePluginRegistry();
   } finally {
     await clearTranscriptCapturesForTest();
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     clearRuntimeConfigSnapshot();
     resetGatewayWorkAdmission();
     clearPluginMetadataLifecycleCaches();
@@ -143,7 +143,7 @@ async function createMeetingReloadFixture() {
   cleanups.push(() => sdkResources.close());
   const debug = vi.fn((_message: string) => notify());
   const generations: Array<{
-    api: OPluginApi;
+    api: AurotronePluginApi;
     bridge: MeetingDurableTranscriptBridge;
     callBrowser?: MeetingBrowserRequestCaller;
   }> = [];

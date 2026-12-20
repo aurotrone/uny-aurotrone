@@ -13,9 +13,9 @@ import {
   encodeGitHubPublicationRequester,
   type GitHubPublicationRequesterSnapshot,
 } from "./github-publication-requester.js";
-import { ensureGitHubPublicationSessionLifecycleSchema } from "./o-state-db-schema-additive.js";
-import { tableExists } from "./o-state-db-schema-helpers.js";
-import type { DB } from "./o-state-db.generated.js";
+import { ensureGitHubPublicationSessionLifecycleSchema } from "./aurotrone-state-db-schema-additive.js";
+import { tableExists } from "./aurotrone-state-db-schema-helpers.js";
+import type { DB } from "./aurotrone-state-db.generated.js";
 
 const table = "github_publication_session_lifecycles";
 type PublicationIdentity = Parameters<typeof captureGitHubPublicationLifecycle>[1];

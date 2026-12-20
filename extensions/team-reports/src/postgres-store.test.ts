@@ -5,13 +5,13 @@ import { getEnvironmentData } from "node:worker_threads";
 import {
   openEngineStore,
   withEngineStoreAdmission,
-} from "o/plugin-sdk/database-engine-worker-runtime";
+} from "aurotrone/plugin-sdk/database-engine-worker-runtime";
 import {
   resolveDatabaseFamilyEngines,
   withDatabaseEngineSelection,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { resolveRuntimeWorkerUrl } from "o/plugin-sdk/process-runtime";
-import { openNodeSqliteDatabase } from "o/plugin-sdk/sqlite-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { resolveRuntimeWorkerUrl } from "aurotrone/plugin-sdk/process-runtime";
+import { openNodeSqliteDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
 import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { bindReportFetch } from "./report-network.test-support.js";
@@ -34,7 +34,7 @@ import { teamReportsEngineSchema } from "./store-engine-schema.js";
 import { createTeamReportsStore, type TeamReportsStore } from "./store.js";
 import { openTeamReportsDatabase, type createSqliteWorkerBackend } from "./store.worker.js";
 
-const configured = getEnvironmentData("o.test.workboard.connection");
+const configured = getEnvironmentData("aurotrone.test.workboard.connection");
 const connection = typeof configured === "string" ? configured : undefined;
 
 function operations(database: ReturnType<typeof openTeamReportsDatabase>) {
@@ -96,7 +96,7 @@ describe.skipIf(!connection)("Team Reports PostgreSQL runtime", () => {
     await observer.connect();
     database = withEngineStoreAdmission(() => openTeamReportsDatabase(databasePath, input));
     using anchor = openNodeSqliteDatabase(databasePath);
-    const row = anchor.prepare("SELECT schema FROM o_engine_anchor").get();
+    const row = anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get();
     if (typeof row?.schema !== "string") {
       throw new Error("Missing PostgreSQL anchor");
     }
@@ -131,7 +131,7 @@ describe.skipIf(!connection)("Team Reports PostgreSQL runtime", () => {
           {
             using anchor = openNodeSqliteDatabase(dbPath, { readOnly: true });
             const identity = anchor
-              .prepare("SELECT engine, schema FROM o_engine_anchor")
+              .prepare("SELECT engine, schema FROM aurotrone_engine_anchor")
               .get();
             expect(identity?.engine).toBe("postgres");
             if (typeof identity?.schema !== "string") {
@@ -211,7 +211,7 @@ describe.skipIf(!connection)("Team Reports PostgreSQL runtime", () => {
         db.prepare("INSERT INTO team_reports_schema_migrations VALUES (?, ?)").run("schema-1", 1);
         db.prepare(`INSERT INTO team_reports_runs (id, kind, started_at_ms, status, periods_json)
                     VALUES (?, ?, ?, ?, ?)`).run("retained", "scheduled", 1, "complete", "[]");
-        return String(anchor.prepare("SELECT schema FROM o_engine_anchor").get()?.schema);
+        return String(anchor.prepare("SELECT schema FROM aurotrone_engine_anchor").get()?.schema);
       } finally {
         db.close();
       }
@@ -234,7 +234,7 @@ describe.skipIf(!connection)("Team Reports PostgreSQL runtime", () => {
       expect(await rows(`SELECT id FROM "${schema}".team_reports_runs`)).toEqual([
         { id: "retained" },
       ]);
-      expect(await rows(`SELECT version::integer FROM "${schema}".o_schema_meta`)).toEqual([
+      expect(await rows(`SELECT version::integer FROM "${schema}".aurotrone_schema_meta`)).toEqual([
         { version: 2 },
       ]);
       expect(

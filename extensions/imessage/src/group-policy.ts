@@ -1,10 +1,10 @@
-import type { ChannelGroupContext } from "o/plugin-sdk/channel-contract";
+import type { ChannelGroupContext } from "aurotrone/plugin-sdk/channel-contract";
 import {
   buildChannelGroupsScopeTree,
   resolveScopeRequireMention,
   resolveScopeToolsPolicy,
   type GroupToolPolicyConfig,
-} from "o/plugin-sdk/channel-policy";
+} from "aurotrone/plugin-sdk/channel-policy";
 
 function resolveScopePath(params: ChannelGroupContext) {
   return params.groupId ? [params.groupId] : [];

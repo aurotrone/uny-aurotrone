@@ -1,4 +1,4 @@
-import { isBlockedHostnameOrIp } from "o/plugin-sdk/ssrf-runtime";
+import { isBlockedHostnameOrIp } from "aurotrone/plugin-sdk/ssrf-runtime";
 
 function normalizeUrbitHostname(hostname: string | undefined): string {
   return (hostname ?? "").trim().toLowerCase().replace(/\.$/, "");

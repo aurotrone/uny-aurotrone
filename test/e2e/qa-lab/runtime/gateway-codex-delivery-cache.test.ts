@@ -106,7 +106,7 @@ it(
             item.role === role && JSON.stringify(item.content).includes(fragment);
           const currentUser = input.findLastIndex(contains("user", message));
           const policyIndex = input.findLastIndex(
-            contains("developer", "<o_source_delivery>"),
+            contains("developer", "<aurotrone_source_delivery>"),
           );
           expect(currentUser).toBeGreaterThan(policyIndex);
           const policy = JSON.stringify(input[policyIndex]?.content);

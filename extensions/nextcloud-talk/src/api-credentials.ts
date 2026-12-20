@@ -1,8 +1,8 @@
-import { tryReadSecretFileSync } from "o/plugin-sdk/secret-file-runtime";
+import { tryReadSecretFileSync } from "aurotrone/plugin-sdk/secret-file-runtime";
 import {
   resolveSecretInputString,
   type SecretInputStringResolutionMode,
-} from "o/plugin-sdk/secret-input";
+} from "aurotrone/plugin-sdk/secret-input";
 
 export type NextcloudTalkCredentialUnavailableDiagnostic = Extract<
   ReturnType<typeof tryReadSecretFileSync>,

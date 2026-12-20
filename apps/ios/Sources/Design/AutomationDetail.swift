@@ -1,5 +1,5 @@
-import OChatUI
-import OKit
+import AurotroneChatUI
+import AurotroneKit
 import SwiftUI
 
 /// The name and one status fact in the top bar, then what the automation does, then what it did. Run now, Pause
@@ -11,7 +11,7 @@ struct AutomationDetail: View {
     @Environment(NodeAppModel.self) private var app
     @State private var job: AutomationGateway.Definition?
     @State private var runs: [AutomationGateway.Runs.Entry]?
-    @State private var models: [OChatModelChoice] = []
+    @State private var models: [AurotroneChatModelChoice] = []
     @State private var editing: AutomationGateway.Definition?
     @State private var deletion: AutomationGateway.Definition?
     @State private var advanced = false
@@ -26,7 +26,7 @@ struct AutomationDetail: View {
                 if let key = job.instructionsKey, let text = job.payload[key]?.stringValue?.trimmedNonEmpty {
                     Section {
                         AutomationInstructions(text: text)
-                    } header: { Text("Instructions").font(OType.footnote) }
+                    } header: { Text("Instructions").font(AurotroneType.footnote) }
                 }
                 Section {
                     AutomationDetailRow(
@@ -44,15 +44,15 @@ struct AutomationDetail: View {
                             value: self.app.agentDisplayName(for: agent))
                     }
                     AutomationDetailRow(icon: "cube", label: Text("Model"), value: self.modelName(job.model))
-                } header: { Text("Details").font(OType.footnote) }
+                } header: { Text("Details").font(AurotroneType.footnote) }
                 self.recentRuns(job)
             } else if self.errorText == nil {
                 ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
             }
             if let errorText {
                 Section {
-                    Text(verbatim: errorText).font(OType.body)
-                    Button { self.reload() } label: { Text("Retry").font(OType.body) }
+                    Text(verbatim: errorText).font(AurotroneType.body)
+                    Button { self.reload() } label: { Text("Retry").font(AurotroneType.body) }
                 }
             }
         }
@@ -63,9 +63,9 @@ struct AutomationDetail: View {
         .modifier(AutomationSubtitle(text: self.message ?? self.job.flatMap { Self.status($0) }))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            OSheetCloseItem { self.dismiss() }
+            AurotroneSheetCloseItem { self.dismiss() }
             if let job, self.gateway.canManage { ToolbarItem(placement: .primaryAction) {
-                Button { self.editing = job } label: { Text("Edit").font(OType.headline) }
+                Button { self.editing = job } label: { Text("Edit").font(AurotroneType.headline) }
                     .disabled(self.busy || job.configRevision == nil)
             } }
         }
@@ -90,7 +90,7 @@ struct AutomationDetail: View {
             isPresented: Binding(get: { self.deletion != nil }, set: { if !$0 { self.deletion = nil } }),
             presenting: self.deletion)
         { snapshot in
-            Button(role: .cancel) {} label: { Text("Cancel").font(OType.body) }
+            Button(role: .cancel) {} label: { Text("Cancel").font(AurotroneType.body) }
             Button(role: .destructive) { self.perform {
                 let result = try await self.gateway.read(
                     AutomationGateway.RemoveResult.self,
@@ -99,12 +99,12 @@ struct AutomationDetail: View {
                 guard result.removed else { throw AutomationFormError.removed }
                 self.changed()
                 self.dismiss()
-            } } label: { Text("Delete").font(OType.body) }
+            } } label: { Text("Delete").font(AurotroneType.body) }
         } message: { snapshot in
             Text(verbatim: String(
                 format: String(localized: "This deletes “%@” and stops future runs."),
                 snapshot.title))
-                .font(OType.body)
+                .font(AurotroneType.body)
         }
     }
 
@@ -114,7 +114,7 @@ struct AutomationDetail: View {
         Section {
             if let runs {
                 if runs.isEmpty {
-                    Text("No runs yet").font(OType.body).foregroundStyle(OBrand.textSecondary)
+                    Text("No runs yet").font(AurotroneType.body).foregroundStyle(AurotroneBrand.textSecondary)
                 }
                 ForEach(Array(runs.prefix(3).enumerated()), id: \.offset) { _, entry in
                     NavigationLink {
@@ -126,8 +126,8 @@ struct AutomationDetail: View {
             }
             NavigationLink {
                 AutomationRuns(gateway: self.gateway, jobID: job.id, modelName: { self.modelName($0) })
-            } label: { Text("Run history").font(OType.body) }
-        } header: { Text("Recent runs").font(OType.footnote) }
+            } label: { Text("Run history").font(AurotroneType.body) }
+        } header: { Text("Recent runs").font(AurotroneType.footnote) }
     }
 
     private func actionBar(_ job: AutomationGateway.Definition) -> some View {
@@ -135,18 +135,18 @@ struct AutomationDetail: View {
             HStack(spacing: 10) {
                 if self.gateway.canManage {
                     Button { self.run(job) } label: {
-                        OFloatingActionLabel("Run now", systemImage: "play.fill")
+                        AurotroneFloatingActionLabel("Run now", systemImage: "play.fill")
                             .frame(maxWidth: .infinity)
                     }
-                    .AurotroneFloatingAction()
+                    .openAuroFloatingAction()
                     .disabled(self.busy || job.state?.runningAtMs != nil)
                     Button { self.setEnabled(job, !job.enabled) } label: {
-                        OFloatingActionLabel(
+                        AurotroneFloatingActionLabel(
                             job.enabled ? "Pause" : "Resume",
                             systemImage: job.enabled ? "pause.fill" : "arrow.clockwise")
                             .frame(maxWidth: .infinity)
                     }
-                    .AurotroneFloatingAction()
+                    .openAuroFloatingAction()
                     .disabled(self.busy || job.configRevision == nil)
                 } else {
                     Spacer()
@@ -162,10 +162,10 @@ struct AutomationDetail: View {
                         .disabled(self.busy || job.configRevision == nil)
                     }
                 } label: {
-                    OFloatingActionSymbol(systemName: "ellipsis")
+                    AurotroneFloatingActionSymbol(systemName: "ellipsis")
                 }
                 .accessibilityLabel(Text("More"))
-                .AurotroneFloatingAction(.circle)
+                .openAuroFloatingAction(.circle)
             }
         }
         .padding(.horizontal, 16).padding(.bottom, 6)
@@ -223,7 +223,7 @@ struct AutomationDetail: View {
         var params = AutomationGateway.Params()
         if let agent = job.agentId { params["agentId"] = .init(agent) }
         if let data = try? await self.gateway.request("models.list", params),
-           let models = try? OChatGatewayPayloadCodec.decodeModelChoices(data)
+           let models = try? AurotroneChatGatewayPayloadCodec.decodeModelChoices(data)
         {
             self.models = models
         }
@@ -309,15 +309,15 @@ private struct AutomationInstructions: View {
     var body: some View {
         Group {
             if self.expanded {
-                Text(verbatim: self.shown).font(OType.body)
+                Text(verbatim: self.shown).font(AurotroneType.body)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 // Five lines tall, cut by the fade rather than an ellipsis.
-                Text(verbatim: self.shown).font(OType.body).lineLimit(5).hidden()
+                Text(verbatim: self.shown).font(AurotroneType.body).lineLimit(5).hidden()
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { self.shownHeight = $0 }
                     .overlay(alignment: .topLeading) {
-                        Text(verbatim: self.shown).font(OType.body).fixedSize(horizontal: false, vertical: true)
+                        Text(verbatim: self.shown).font(AurotroneType.body).fixedSize(horizontal: false, vertical: true)
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { self.fullHeight = $0 }
                     }
                     .clipped()
@@ -336,7 +336,7 @@ private struct AutomationInstructions: View {
         .padding(.vertical, 4)
         if self.truncated || self.expanded {
             Button { withAnimation(.snappy) { self.expanded.toggle() } } label: {
-                Text(self.expanded ? "Show less" : "Show more").font(OType.body)
+                Text(self.expanded ? "Show less" : "Show more").font(AurotroneType.body)
             }
         }
     }
@@ -350,11 +350,11 @@ private struct AutomationDetailRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: self.icon).font(OType.body).foregroundStyle(OBrand.textSecondary)
+            Image(systemName: self.icon).font(AurotroneType.body).foregroundStyle(AurotroneBrand.textSecondary)
                 .frame(width: 24).accessibilityHidden(true)
-            self.label.font(OType.body).fixedSize()
+            self.label.font(AurotroneType.body).fixedSize()
             Spacer(minLength: 12)
-            Text(verbatim: self.value).font(OType.body).foregroundStyle(OBrand.textSecondary)
+            Text(verbatim: self.value).font(AurotroneType.body).foregroundStyle(AurotroneBrand.textSecondary)
                 .lineLimit(1).truncationMode(.tail)
         }
         .accessibilityElement(children: .combine)
@@ -371,7 +371,7 @@ struct AutomationRunRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(self.headline).lineLimit(1)
                 if let summary = (self.entry.error ?? self.entry.summary)?.trimmedNonEmpty {
-                    Text(verbatim: summary).font(OType.subhead).foregroundStyle(OBrand.textSecondary)
+                    Text(verbatim: summary).font(AurotroneType.subhead).foregroundStyle(AurotroneBrand.textSecondary)
                         .lineLimit(2)
                 }
             }
@@ -382,10 +382,10 @@ struct AutomationRunRow: View {
 
     private var headline: AttributedString {
         var when = AttributedString(AutomationRunFormat.when(self.entry.date))
-        when.font = OType.subheadSemiBold
+        when.font = AurotroneType.subheadSemiBold
         var rest = AttributedString(self.trailing)
-        rest.font = OType.subhead
-        rest.foregroundColor = self.entry.status == "error" ? OBrand.warn : OBrand.textSecondary
+        rest.font = AurotroneType.subhead
+        rest.foregroundColor = self.entry.status == "error" ? AurotroneBrand.warn : AurotroneBrand.textSecondary
         return when + rest
     }
 
@@ -403,9 +403,9 @@ private struct AutomationRunGlyph: View {
         case "ok":
             Image(systemName: "checkmark.circle.fill").foregroundStyle(Color(uiColor: .systemGreen))
         case "error":
-            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(OBrand.warn)
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(AurotroneBrand.warn)
         default:
-            Image(systemName: "minus.circle.fill").foregroundStyle(OBrand.textTertiary)
+            Image(systemName: "minus.circle.fill").foregroundStyle(AurotroneBrand.textTertiary)
         }
     }
 }
@@ -470,9 +470,9 @@ private struct AutomationRunDetail: View {
         List {
             if let text = (self.entry.error ?? self.entry.summary)?.trimmedNonEmpty {
                 Section {
-                    Text(verbatim: text).font(OType.body).textSelection(.enabled)
+                    Text(verbatim: text).font(AurotroneType.body).textSelection(.enabled)
                 } header: {
-                    Text(self.entry.error == nil ? "Result" : "Error").font(OType.footnote)
+                    Text(self.entry.error == nil ? "Result" : "Error").font(AurotroneType.footnote)
                 }
             }
             Section {
@@ -485,7 +485,7 @@ private struct AutomationRunDetail: View {
                     LabeledContent { Text(verbatim: model).lineLimit(1) } label: { Text("Model") }
                 }
             }
-            .font(OType.body)
+            .font(AurotroneType.body)
         }
         .navigationTitle(Text("Run"))
         .navigationSubtitle(Text(verbatim: AutomationRunFormat.outcome(self.entry)))
@@ -504,16 +504,16 @@ struct AutomationRuns: View {
     @State private var errorText: String?
     var body: some View {
         List {
-            if let errorText { Text(verbatim: errorText).font(OType.body)
-                Button { Task { await self.load(0) } } label: { Text("Retry").font(OType.body) }
+            if let errorText { Text(verbatim: errorText).font(AurotroneType.body)
+                Button { Task { await self.load(0) } } label: { Text("Retry").font(AurotroneType.body) }
             } else if !self.loaded {
                 ProgressView()
             } else if self.entries.isEmpty {
                 ContentUnavailableView {
-                    Label { Text("No runs yet").font(OType.headline) } icon: {
+                    Label { Text("No runs yet").font(AurotroneType.headline) } icon: {
                         Image(systemName: RootTabs.SidebarDestination.cron.systemImage)
                     }
-                } description: { Text("Past runs appear here.").font(OType.body) }
+                } description: { Text("Past runs appear here.").font(AurotroneType.body) }
             }
             ForEach(Array(self.entries.enumerated()), id: \.offset) { _, entry in
                 NavigationLink {
@@ -521,7 +521,7 @@ struct AutomationRuns: View {
                 } label: { AutomationRunRow(entry: entry) }
             }
             if let offset = self.nextOffset {
-                Button { Task { await self.load(offset) } } label: { Text("Show more").font(OType.body) }
+                Button { Task { await self.load(offset) } } label: { Text("Show more").font(AurotroneType.body) }
                     .disabled(self.busy)
             }
         }

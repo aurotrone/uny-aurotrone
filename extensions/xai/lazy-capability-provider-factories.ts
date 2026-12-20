@@ -1,15 +1,15 @@
-import type { ImageGenerationProvider } from "o/plugin-sdk/image-generation";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import type { MediaUnderstandingProvider } from "o/plugin-sdk/media-understanding";
-import type { PluginCapabilityCatalogHostContext } from "o/plugin-sdk/plugin-entry";
+import type { ImageGenerationProvider } from "aurotrone/plugin-sdk/image-generation";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import type { MediaUnderstandingProvider } from "aurotrone/plugin-sdk/media-understanding";
+import type { PluginCapabilityCatalogHostContext } from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   RealtimeTranscriptionProviderPlugin,
   RealtimeTranscriptionSession,
   RealtimeTranscriptionSessionCreateRequest,
-} from "o/plugin-sdk/realtime-transcription";
-import type { RealtimeVoiceProviderPlugin } from "o/plugin-sdk/realtime-voice-provider";
-import type { SpeechProviderPlugin } from "o/plugin-sdk/speech";
-import type { VideoGenerationProvider } from "o/plugin-sdk/video-generation";
+} from "aurotrone/plugin-sdk/realtime-transcription";
+import type { RealtimeVoiceProviderPlugin } from "aurotrone/plugin-sdk/realtime-voice-provider";
+import type { SpeechProviderPlugin } from "aurotrone/plugin-sdk/speech";
+import type { VideoGenerationProvider } from "aurotrone/plugin-sdk/video-generation";
 import {
   createXaiImageGenerationProviderMetadata,
   createXaiMediaUnderstandingProviderMetadata,

@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { allowsPluginModelNormalization } from "../configured-provider-model.js";
 import type { ModelManifestNormalizationContext } from "../model-ref-shared.js";
 import {
@@ -26,7 +26,7 @@ export function normalizeExplicitOverrideInput(raw: string, kind: "provider" | "
 }
 
 export function normalizeAgentCommandModelRef(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   provider: string,
   model: string,
   modelManifestContext: ModelManifestNormalizationContext,
@@ -40,7 +40,7 @@ export function normalizeAgentCommandModelRef(
 }
 
 export function parseAgentCommandModelRef(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   raw: string,
   defaultProvider: string,

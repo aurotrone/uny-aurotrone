@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import { parseDateStringTimestampMs } from "@aurotrone/normalization-core/number-coercion";
-import { runOStateWriteTransaction } from "../state/o-state-db.js";
+import { runAurotroneStateWriteTransaction } from "../state/aurotrone-state-db.js";
 import {
   deriveMeetingTranscriptSessionColumns,
   deriveMeetingTranscriptSummaryColumns,
@@ -33,7 +33,7 @@ export function insertMeetingTranscriptSnapshots(params: {
   env: NodeJS.ProcessEnv;
   stateDir: string;
 }): void {
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db: database }) => {
       const db = migrationDb(database);
       recordLegacyMigrationRun(database, {

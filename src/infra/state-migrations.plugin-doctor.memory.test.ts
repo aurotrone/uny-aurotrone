@@ -10,13 +10,13 @@ import type {
 import type * as DoctorContractRegistry from "../plugins/doctor-contract-registry.js";
 import { recordAgentDeletionRecoveryHolds } from "../state/agent-deletion-journal-recovery.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
 import {
-  closeOStateDatabaseForTest,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { createTrackedTempDirs } from "../test-utils/tracked-temp-dirs.js";
 import * as nodeSqlite from "./node-sqlite.js";
 import { runPluginDoctorStateMigrationPlans } from "./state-migrations.plugin-doctor.js";
@@ -43,8 +43,8 @@ const tempDirs = createTrackedTempDirs();
 afterEach(async () => {
   vi.restoreAllMocks();
   registry.entries = [];
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   await tempDirs.cleanup();
 });
 
@@ -52,7 +52,7 @@ async function fixture() {
   const root = await tempDirs.make("doctor-postgres-memory-sidecar-");
   const stateDir = path.join(root, "state");
   const legacyPath = path.join(stateDir, "memory", "main.sqlite");
-  const agentPath = path.join(stateDir, "agents", "main", "agent", "o-agent.sqlite");
+  const agentPath = path.join(stateDir, "agents", "main", "agent", "aurotrone-agent.sqlite");
   const memoryPath = path.join(root, "workspace", "MEMORY.md");
   for (const file of [legacyPath, agentPath, memoryPath]) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -102,14 +102,14 @@ async function fixture() {
 
 it("keeps held memory sidecars advisory while completing independent repairs", async () => {
   const state = await fixture();
-  openOAgentDatabase({ agentId: "main", env: state.env });
-  runOStateWriteTransaction(
+  openAurotroneAgentDatabase({ agentId: "main", env: state.env });
+  runAurotroneStateWriteTransaction(
     (database) =>
       recordAgentDeletionRecoveryHolds(database, [{ agentId: "main", path: state.agentPath }]),
     { env: state.env },
   );
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   const expectPreserved = state.preserveFiles();
   const retiredWorkspace = path.join(state.stateDir, "agents", "main", "qmd");
   fs.mkdirSync(retiredWorkspace);
@@ -139,8 +139,8 @@ it("retains a legacy memory sidecar without opening the PostgreSQL agent anchor"
   {
     using anchor = new DatabaseSync(agentPath);
     anchor.exec(`
-      CREATE TABLE o_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL CHECK (engine = 'postgres'), schema TEXT NOT NULL);
-      INSERT INTO o_engine_anchor VALUES ('fixture-agent', 'postgres', 'fixture_agent');
+      CREATE TABLE aurotrone_engine_anchor (store_id TEXT NOT NULL, engine TEXT NOT NULL CHECK (engine = 'postgres'), schema TEXT NOT NULL);
+      INSERT INTO aurotrone_engine_anchor VALUES ('fixture-agent', 'postgres', 'fixture_agent');
     `);
   }
   const expectPreserved = state.preserveFiles();

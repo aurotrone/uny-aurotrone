@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveBoundAgentIdForSession } from "./session-agent-binding.js";
 
 describe("resolveBoundAgentIdForSession", () => {
   const multiAgentConfig = {
     agents: { entries: { main: {}, research: {} } },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
   const singleAgentConfig = {
     agents: { entries: { main: {} } },
-  } satisfies OConfig;
+  } satisfies AurotroneConfig;
 
   it.each([
     {
@@ -45,8 +45,8 @@ describe("resolveBoundAgentIdForSession", () => {
         defaults: { sessionStore: { agentId: "ops" } },
         entries: { ops: {}, research: {} },
       },
-      session: { scope: "global", store: "/tmp/o-shared-sessions.sqlite" },
-    } satisfies OConfig;
+      session: { scope: "global", store: "/tmp/aurotrone-shared-sessions.sqlite" },
+    } satisfies AurotroneConfig;
 
     expect(resolveBoundAgentIdForSession({ config, sessionKey: "global" })).toBe("ops");
   });

@@ -12,8 +12,8 @@ import { parseConcreteConfigPath, toDotPath } from "../shared/dot-path.js";
 import { parseConfigPathArrayIndex } from "../shared/path-array-index.js";
 import { applyUnsetPathsForWrite } from "./config-path-mutation.js";
 import type { ConfigIoFactoryOptions, ConfigWriteOptions } from "./io.types.js";
-import type { OConfig } from "./types.js";
-import type { ConfigFileSnapshot } from "./types.o.js";
+import type { AurotroneConfig } from "./types.js";
+import type { ConfigFileSnapshot } from "./types.aurotrone.js";
 
 const snapshotMigrationFacts = new WeakMap<object, readonly DeferredPluginMigration[]>();
 
@@ -153,7 +153,7 @@ function restorePath(source: unknown, candidate: unknown, segments: readonly str
 
 function retainedPluginPaths(
   pending: DeferredPluginMigration,
-  nextConfig: OConfig,
+  nextConfig: AurotroneConfig,
   unsetPaths?: readonly (readonly string[])[],
 ): readonly string[][] {
   return (pending.configPaths ?? []).filter((path) => {
@@ -174,7 +174,7 @@ function retainedPluginPaths(
 
 export function assertDeferredPluginMigrationConfigEditAllowed(params: {
   sourceConfig: unknown;
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   pending: readonly DeferredPluginMigration[];
   editedPaths: readonly (readonly string[])[];
   unsetPaths?: readonly (readonly string[])[];
@@ -203,10 +203,10 @@ export function assertDeferredPluginMigrationConfigEditAllowed(params: {
 
 export function preserveDeferredPluginMigrationConfig(params: {
   sourceConfig: unknown;
-  nextConfig: OConfig;
+  nextConfig: AurotroneConfig;
   pending: readonly DeferredPluginMigration[];
   writeOptions?: Pick<ConfigWriteOptions, "explicitSetPaths" | "unsetPaths" | "auditOrigin">;
-}): OConfig {
+}): AurotroneConfig {
   const { explicitSetPaths, unsetPaths, auditOrigin } = params.writeOptions ?? {};
   const nextConfig = applyUnsetPathsForWrite(params.nextConfig, unsetPaths);
   if (params.pending.length > 0) {

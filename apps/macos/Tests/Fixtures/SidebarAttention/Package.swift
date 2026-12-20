@@ -4,10 +4,10 @@ import PackageDescription
 let package = Package(
     name: "SidebarAttentionFixture",
     platforms: [.macOS(.v15)],
-    dependencies: [.package(path: "../../../../shared/OKit")],
+    dependencies: [.package(path: "../../../../shared/AurotroneKit")],
     targets: [.executableTarget(
         name: "SidebarAttentionFixture",
-        dependencies: [.product(name: "OChatUI", package: "OKit")],
+        dependencies: [.product(name: "AurotroneChatUI", package: "AurotroneKit")],
         path: ".",
         exclude: ["README.md"],
         sources: ["Fixture.swift"])])

@@ -54,10 +54,10 @@ function prepare(root) {
   delete packageJson.devDependencies;
   packageJson.scripts = {
     ...packageJson.scripts,
-    aurotrone: "node o.mjs",
+    aurotrone: "node aurotrone.mjs",
   };
   delete packageJson.scripts.postinstall;
-  const aiRuntimeSource = path.join(root, "node_modules", "@o", "ai");
+  const aiRuntimeSource = path.join(root, "node_modules", "@aurotrone", "ai");
   const aiRuntimePackageJson = path.join(aiRuntimeSource, "package.json");
   if (!fs.existsSync(aiRuntimePackageJson)) {
     writeJson(packageJsonPath, packageJson);

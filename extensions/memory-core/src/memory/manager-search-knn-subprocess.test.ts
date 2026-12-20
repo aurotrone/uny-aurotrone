@@ -7,13 +7,13 @@ import type { DatabaseSync } from "node:sqlite";
 import { setImmediate as yieldToEventLoop } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { SQLITE_IDLE_HANDLE_TTL_MS } from "o/plugin-sdk/memory-core-host-engine-knn";
-import { loadSqliteVecExtension } from "o/plugin-sdk/memory-core-host-engine-storage";
+import { SQLITE_IDLE_HANDLE_TTL_MS } from "aurotrone/plugin-sdk/memory-core-host-engine-knn";
+import { loadSqliteVecExtension } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerUrl,
-} from "o/plugin-sdk/process-runtime";
-import { openNodeSqliteDatabase } from "o/plugin-sdk/sqlite-runtime";
+} from "aurotrone/plugin-sdk/process-runtime";
+import { openNodeSqliteDatabase } from "aurotrone/plugin-sdk/sqlite-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { vectorKnnParentEntrypoint } from "./manager-search-knn-runtime.test-support.js";
 import type { VectorKnnRequest } from "./manager-search-knn.js";
@@ -92,7 +92,7 @@ function insertVectorRow(
 }
 
 async function createFileBackedVectorDatabase() {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "o-memory-knn-"));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-memory-knn-"));
   const databasePath = path.join(directory, "memory.sqlite");
   const db = openNodeSqliteDatabase(databasePath, { allowExtension: true });
   const cleanup = () => {
@@ -315,7 +315,7 @@ describe("memory vector KNN subprocess boundary", () => {
   it("queries the real source child across WAL writer visibility and source filters", async () => {
     const importGuard = process.versions.bun
       ? `Bun.plugin({
-          name: "o-memory-knn-import-guard",
+          name: "aurotrone-memory-knn-import-guard",
           setup(build) {
             build.onResolve({ filter: /^(?:kysely|typebox)(?:\\/|$)/u }, ({ path: specifier }) => {
               throw new Error("KNN child loaded unrelated runtime: " + specifier);

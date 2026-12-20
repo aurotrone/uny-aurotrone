@@ -1,15 +1,15 @@
-import type { EngineConnection } from "o/plugin-sdk/database-engine-worker-runtime";
+import type { EngineConnection } from "aurotrone/plugin-sdk/database-engine-worker-runtime";
 import {
   decodeMemoryEmbedding,
   encodeMemoryEmbedding,
   isPostgresSqlConnection,
-} from "o/plugin-sdk/memory-core-host-engine-storage";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import {
   executeSqliteQuerySync,
   type Generated,
   getNodeSqliteKysely,
   iterateSqliteQuerySync,
-} from "o/plugin-sdk/sqlite-worker-runtime";
+} from "aurotrone/plugin-sdk/sqlite-worker-runtime";
 import { isValidMemoryEmbedding } from "./manager-embedding-vectors.js";
 import type { MemoryIndexProviderIdentity } from "./manager-reindex-state.js";
 

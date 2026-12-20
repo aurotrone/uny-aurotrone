@@ -4,7 +4,7 @@ import type {
   ReadConfigFileSnapshotWithPluginMetadataResult,
 } from "../config/io.types.js";
 import type { ConfigReplaceResult } from "../config/mutate.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 
 export type ConfigCliSnapshotReader = (
@@ -15,14 +15,14 @@ export type ConfigCliSnapshotReader = (
 ) => Promise<ConfigFileSnapshot>;
 
 export type ConfigCliWriter = (
-  config: OConfig,
+  config: AurotroneConfig,
   options?: Pick<ConfigWriteOptions, "unsetPaths" | "explicitSetPaths"> & { auditOrigin?: "cli" },
 ) => Promise<void>;
 
 export async function replaceConfigCliSnapshot(
   write: ConfigCliWriter,
   params: {
-    sourceConfig: OConfig;
+    sourceConfig: AurotroneConfig;
     writeOptions?: Parameters<ConfigCliWriter>[1] & { assertConfigPathForWrite?: () => void };
   },
 ): Promise<Pick<ConfigReplaceResult, "nextConfig">> {

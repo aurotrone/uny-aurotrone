@@ -23,12 +23,12 @@ import { NODE_WORKER_SUPERVISOR_PROTOCOL_FEATURE } from "../../infra/node-runner
 import { loadApnsRegistration, registerApnsRegistration } from "../../infra/push-apns.js";
 import { sqliteWorkerOwnerProbe as probe } from "../../infra/sqlite-worker-owner-probe.test-support.js";
 import { resetRemoteNodeSkillsForTests } from "../../skills/runtime/remote-skills.test-support.js";
-import * as stateWorker from "../../state/o-state-worker-store.js";
+import * as stateWorker from "../../state/aurotrone-state-worker-store.js";
 import { closeStateDatabaseForTest } from "../../test-utils/database-cleanup.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { drainNodePendingWork, enqueueNodePendingWork } from "../node-pending-work.js";
 import { createNodeRegistryRuntime } from "../node-registry-private.js";
 import { NodeRegistry } from "../node-registry.js";
@@ -44,7 +44,7 @@ import { createWorkerSupervisorNodeClient } from "./nodes.runner-inventory.test-
 import { expectRpcError } from "./rpc-response.test-support.js";
 import type { GatewayRequestHandlerOptions } from "./types.js";
 
-const createdStates: OTestState[] = [];
+const createdStates: AurotroneTestState[] = [];
 
 async function captureNodePairingState(nodeId: string) {
   return resolveNodePairingState(await getPairedDevice(nodeId));
@@ -54,7 +54,7 @@ async function createNodeState(
   nodeId: string,
   options: { role?: "node" | "operator"; surface?: boolean } = {},
 ) {
-  const state = await createOTestState({ label: nodeId, layout: "state-only" });
+  const state = await createAurotroneTestState({ label: nodeId, layout: "state-only" });
   createdStates.push(state);
   await pairAndroidNodeDevice(state.stateDir, nodeId, options.role);
   if (options.surface) {
@@ -73,7 +73,7 @@ function registerApns(
     nodeId,
     transport: "direct",
     token: "ABCD1234ABCD1234ABCD1234ABCD1234",
-    topic: "ai.o.ios",
+    topic: "ai.aurotrone.ios",
     environment: "sandbox",
     ...overrides,
   });
@@ -229,7 +229,7 @@ function expectApproved(opts: GatewayRequestHandlerOptions, nodeId: string) {
 const androidSurface = {
   platform: "android",
   deviceFamily: "Android",
-  clientId: "o-android",
+  clientId: "aurotrone-android",
   clientMode: "node",
 };
 

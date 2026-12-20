@@ -1,4 +1,4 @@
-import type { DecisionQuestionV2, DecisionRuntimeV2 } from "o/plugin-sdk/decisions";
+import type { DecisionQuestionV2, DecisionRuntimeV2 } from "aurotrone/plugin-sdk/decisions";
 import { wrapBrowserExternalText } from "./browser-tool.snapshot.js";
 import { browserPageText } from "./browser/client-actions.js";
 

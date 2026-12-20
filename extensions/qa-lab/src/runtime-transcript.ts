@@ -1,4 +1,4 @@
-import { isRecord, normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import { isRecord, normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 export function extractQaContentText(
   rawContent: unknown,

@@ -1,8 +1,8 @@
-import { formatAllowFromLowercase } from "o/plugin-sdk/allow-from";
+import { formatAllowFromLowercase } from "aurotrone/plugin-sdk/allow-from";
 import {
   adaptScopedAccountAccessor,
   createScopedChannelConfigAdapter,
-} from "o/plugin-sdk/channel-config-helpers";
+} from "aurotrone/plugin-sdk/channel-config-helpers";
 import {
   listSlackAccountIds,
   resolveDefaultSlackAccountId,

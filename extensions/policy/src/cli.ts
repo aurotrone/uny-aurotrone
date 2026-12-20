@@ -1,8 +1,8 @@
 import { isAbsolute, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { Command } from "commander";
-import { listAgentIds, resolveDefaultAgentId } from "o/plugin-sdk/agent-scope-runtime";
-import { getAsyncWorkSignal } from "o/plugin-sdk/concurrency-runtime";
+import { listAgentIds, resolveDefaultAgentId } from "aurotrone/plugin-sdk/agent-scope-runtime";
+import { getAsyncWorkSignal } from "aurotrone/plugin-sdk/concurrency-runtime";
 import {
   exitCodeFromFindings,
   healthFindingMeetsSeverity,
@@ -11,12 +11,12 @@ import {
   resolveAgentWorkspaceDir,
   type HealthCheckContext,
   type HealthFinding,
-} from "o/plugin-sdk/health";
-import { MAX_TIMER_TIMEOUT_MS } from "o/plugin-sdk/number-runtime";
-import { normalizeAgentId } from "o/plugin-sdk/routing";
-import { defaultRuntime as cliRuntime } from "o/plugin-sdk/runtime";
-import { formatCliCommand } from "o/plugin-sdk/setup-tools";
-import { terminalText } from "o/plugin-sdk/terminal-safe-text";
+} from "aurotrone/plugin-sdk/health";
+import { MAX_TIMER_TIMEOUT_MS } from "aurotrone/plugin-sdk/number-runtime";
+import { normalizeAgentId } from "aurotrone/plugin-sdk/routing";
+import { defaultRuntime as cliRuntime } from "aurotrone/plugin-sdk/runtime";
+import { formatCliCommand } from "aurotrone/plugin-sdk/setup-tools";
+import { terminalText } from "aurotrone/plugin-sdk/terminal-safe-text";
 import { POLICY_CHECK_IDS } from "./doctor/check-ids.js";
 import { evaluatePolicy, toAttestedFinding } from "./doctor/evaluation.js";
 import { POLICY_FIX_METADATA_BY_CHECK_ID } from "./doctor/fix-metadata.js";

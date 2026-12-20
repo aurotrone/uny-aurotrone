@@ -4,37 +4,37 @@ import {
   isKnownNativeApprovalPromptChannel,
 } from "../channels/plugins/native-approval-prompt.js";
 
-export function buildOControlSection({
-  hasO,
+export function buildAurotroneControlSection({
+  hasAurotrone,
   hasGateway,
   hasExec,
   hasInteractiveChannel = true,
   restartCommandsEnabled,
   setupIssue,
 }: {
-  hasO: boolean;
+  hasAurotrone: boolean;
   hasGateway: boolean;
   hasExec: boolean;
   hasInteractiveChannel?: boolean;
   restartCommandsEnabled: boolean;
   setupIssue?: string;
 }): string[] {
-  if (!hasO && !hasGateway && !setupIssue && !hasInteractiveChannel) {
+  if (!hasAurotrone && !hasGateway && !setupIssue && !hasInteractiveChannel) {
     return [];
   }
   return [
     "## Aurotrone Control",
     setupIssue
       ? setupIssue
-      : hasO
+      : hasAurotrone
         ? "This Gateway's config writes, channels, plugins, agents, and models/providers go through `aurotrone`."
         : hasGateway
           ? "Read config with `gateway` (`config.get|config.schema.lookup`); config writes require `aurotrone`."
           : "",
     "Config recovery: when broken config or a missing setup tool blocks a requested local repair, repair it with the file and exec access you have. Prefer `aurotrone config`; otherwise save a rollback copy, repair narrowly, validate, and read back. Approvals, read-only config, containment, disabled tools, and access policies still apply.",
-    ...(!hasO || setupIssue
+    ...(!hasAurotrone || setupIssue
       ? [
-          "The `/o` rescue command runs supported commands only, so do not send users to it with free-form setup or tool-enable requests.",
+          "The `/aurotrone` rescue command runs supported commands only, so do not send users to it with free-form setup or tool-enable requests.",
         ]
       : []),
     [

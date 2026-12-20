@@ -10,12 +10,12 @@ import {
   replaceSessionEntry,
 } from "../config/sessions/session-accessor.js";
 import { sendGatewayCronWebhook } from "../gateway/server-cron-notifications.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import {
   createGatewaySchedulerClock,
   createTestGatewayScheduler,
 } from "../test-utils/gateway-scheduler-clock.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   advanceCronActiveJobGeneration,
   clearCronJobActive,
@@ -215,7 +215,7 @@ it.for([
       expect(receipt).toBeDefined();
       expect((await first.cron.readJob(job.id))?.state.runningReceiptId).toBe(receipt?.receiptId);
       if (interrupted === "legacy-unknown") {
-        openOStateDatabase()
+        openAurotroneStateDatabase()
           .db.prepare(
             "UPDATE cron_run_receipts SET delivery_attempt_state = 'unknown' WHERE receipt_id = ?",
           )
@@ -258,7 +258,7 @@ it.for([
         }),
       );
       expect(
-        openOStateDatabase()
+        openAurotroneStateDatabase()
           .db.prepare("SELECT status FROM cron_run_receipts WHERE receipt_id = ?")
           .get(receipt!.receiptId),
       ).toMatchObject({ status: "interrupted" });
@@ -511,7 +511,7 @@ it("records a rejected durable attempt as not delivered before webhook dispatch"
 });
 
 it("records a retired cron follow-up without replay", () =>
-  withOTestState({ label: "withheld-cron-followup" }, async (fixture) => {
+  withAurotroneTestState({ label: "withheld-cron-followup" }, async (fixture) => {
     setRuntimeConfigSnapshot({});
     const target = {
       agentId: "main",

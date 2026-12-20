@@ -13,7 +13,7 @@ describe("web logout", () => {
   let logoutWeb: typeof import("./auth-store.js").logoutWeb;
 
   beforeAll(async () => {
-    fixtureRoot = await fsPromises.mkdtemp(path.join(os.tmpdir(), "o-test-web-logout-"));
+    fixtureRoot = await fsPromises.mkdtemp(path.join(os.tmpdir(), "aurotrone-test-web-logout-"));
     vi.stubEnv("AUROTRONE_OAUTH_DIR", path.join(fixtureRoot, "oauth"));
     ({ logoutWeb } = await import("./auth-store.js"));
   });

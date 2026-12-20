@@ -1,16 +1,16 @@
 import fs from "node:fs";
 import type { ServerResponse } from "node:http";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   normalizePluginsConfig,
   resolveLivePluginConfigObject,
-} from "o/plugin-sdk/plugin-config-runtime";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { isLoopbackHost } from "o/plugin-sdk/ssrf-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
-import { resolvePreferredOTmpDir } from "o/plugin-sdk/temp-path";
-import { createAuthRateLimiter, resolveRequestClientIp } from "o/plugin-sdk/webhook-ingress";
+} from "aurotrone/plugin-sdk/plugin-config-runtime";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { isLoopbackHost } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { resolvePreferredAurotroneTmpDir } from "aurotrone/plugin-sdk/temp-path";
+import { createAuthRateLimiter, resolveRequestClientIp } from "aurotrone/plugin-sdk/webhook-ingress";
 import {
   resolveDiffsPluginDefaults,
   resolveDiffsPluginSecurity,
@@ -57,13 +57,13 @@ const VIEWER_CONTENT_SECURITY_POLICY = [
 ].join("; ");
 const IMMUTABLE_ASSET_CACHE_CONTROL = "public, max-age=31536000, immutable";
 
-export function registerDiffsPlugin(api: OPluginApi): void {
+export function registerDiffsPlugin(api: AurotronePluginApi): void {
   if (api.registrationMode === "cli-metadata") {
     return;
   }
 
   const store = new DiffArtifactStore({
-    rootDir: path.join(resolvePreferredOTmpDir(), "o-diffs"),
+    rootDir: path.join(resolvePreferredAurotroneTmpDir(), "aurotrone-diffs"),
     blobStore: api.runtime.state.openBlobStore<DiffArtifactBlobMetadata>({
       namespace: DIFF_ARTIFACT_NAMESPACE,
       maxEntries: DIFF_ARTIFACT_MAX_ENTRIES,
@@ -80,7 +80,7 @@ export function registerDiffsPlugin(api: OPluginApi): void {
   });
   const resolveCurrentPluginConfig = () =>
     resolveLivePluginConfigObject(
-      () => api.runtime.config.current() as OConfig,
+      () => api.runtime.config.current() as AurotroneConfig,
       "diffs",
       api.pluginConfig as Record<string, unknown>,
     ) ?? {};
@@ -92,7 +92,7 @@ export function registerDiffsPlugin(api: OPluginApi): void {
           (ctx.getRuntimeConfig?.() ??
             ctx.runtimeConfig ??
             ctx.config ??
-            api.runtime.config.current()) as OConfig, // SAFETY: The tool only reads this immutable runtime snapshot.
+            api.runtime.config.current()) as AurotroneConfig, // SAFETY: The tool only reads this immutable runtime snapshot.
         store,
         defaults: resolveDiffsPluginDefaults(pluginConfig),
         viewerBaseUrl: resolveDiffsPluginViewerBaseUrl(pluginConfig),
@@ -162,7 +162,7 @@ export function registerDiffsPlugin(api: OPluginApi): void {
         return false;
       }
 
-      const currentConfig = api.runtime.config.current() as OConfig;
+      const currentConfig = api.runtime.config.current() as AurotroneConfig;
       const pluginConfig = resolveCurrentPluginConfig();
       const allowRemoteViewer = resolveDiffsPluginSecurity(pluginConfig).allowRemoteViewer;
       const trustedProxies = currentConfig.gateway?.trustedProxies;
@@ -280,8 +280,8 @@ function setSharedHeaders(
   res.setHeader("referrer-policy", "no-referrer");
 }
 
-function resolveDiffsLanguagePackAvailability(api: OPluginApi): boolean {
-  const currentConfig = api.runtime.config.current() as OConfig;
+function resolveDiffsLanguagePackAvailability(api: AurotronePluginApi): boolean {
+  const currentConfig = api.runtime.config.current() as AurotroneConfig;
   const plugins = normalizePluginsConfig(currentConfig.plugins);
   if (!plugins.enabled) {
     return false;
@@ -305,7 +305,7 @@ function resolveDiffsLanguagePackAvailability(api: OPluginApi): boolean {
     path.join(languagePackRoot, "dist", "assets", "viewer-runtime.js"),
   ];
   return (
-    fs.existsSync(path.join(languagePackRoot, "o.plugin.json")) &&
+    fs.existsSync(path.join(languagePackRoot, "aurotrone.plugin.json")) &&
     runtimePaths.some((runtimePath) => fs.existsSync(runtimePath))
   );
 }

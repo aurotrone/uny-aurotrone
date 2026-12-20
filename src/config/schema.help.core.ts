@@ -24,7 +24,7 @@ export const CORE_FIELD_HELP: Record<string, string> = {
   "env.shellEnv.timeoutMs":
     "Maximum time in milliseconds allowed for shell environment resolution before fallback behavior applies. Use tighter timeouts for faster startup, or increase when shell initialization is heavy.",
   "env.vars":
-    "Explicit key/value environment variable overrides merged into runtime process environment for O. Use this for predictable environment configuration instead of relying only on shell profile side effects.",
+    "Explicit key/value environment variable overrides merged into runtime process environment for Aurotrone. Use this for predictable environment configuration instead of relying only on shell profile side effects.",
   secrets:
     "Secret reference providers, shared-store behavior, and optional subprocess egress protection.",
   "secrets.egressProxy":
@@ -126,27 +126,27 @@ export const CORE_FIELD_HELP: Record<string, string> = {
     "Client file and image upload policy for the Gateway and web app. Downloads and agent-generated media remain available.",
   "gateway.uploads.enabled":
     "Allows client file and image uploads (default: true). Set false to reject attachments, workspace/terminal uploads, avatar uploads, and archive imports at the Gateway, including direct API requests. Changes apply without restarting. This is not a sandbox or a restriction on channel media, agent tools, or operator shell access.",
-  "gateway.oId":
+  "gateway.aurotroneId":
     "Experimental Aurotrone ID remote access (Labs). When enabled, the Gateway supervises a tunnel child that accepts iroh connections from admitted devices and proxies them to this Gateway. Off by default; while off the Gateway starts no child process, opens no tunnel sockets, and contacts no Aurotrone ID, Discovery or relay service.",
-  "gateway.oId.enabled":
+  "gateway.aurotroneId.enabled":
     "Turns on experimental Aurotrone ID remote access (default: false). V1 changes apply without restarting the Gateway. Remote access also needs relayUrl or relayUrls; linking a auro additionally needs issuerUrl, discoveryUrl and loaderDomain.",
-  "gateway.oId.protocol":
+  "gateway.aurotroneId.protocol":
     "Remote access protocol (default: v1). Opt in to v2 only with a new installation or matching v2 state and keys. V2 configuration changes require a Gateway restart. This does not enable remote access or migrate v1 state.",
-  "gateway.oId.issuerUrl":
+  "gateway.aurotroneId.issuerUrl":
     "Aurotrone ID issuer used to sign in for identity only while linking a auro. It is never trusted for membership, device approval or which server a client dials.",
-  "gateway.oId.clientId":
-    "Public OAuth client (authorization code with PKCE) the web app uses for Sign in with Aurotrone ID in its account menu. Its redirect URI is <web app origin>/o-id/callback. On this machine sign-in uses that redirect; a web app reached through a personal sign-in such as Tailscale uses the issuer's device grant.",
-  "gateway.oId.discoveryUrl":
+  "gateway.aurotroneId.clientId":
+    "Public OAuth client (authorization code with PKCE) the web app uses for Sign in with Aurotrone ID in its account menu. Its redirect URI is <web app origin>/aurotrone-id/callback. On this machine sign-in uses that redirect; a web app reached through a personal sign-in such as Tailscale uses the issuer's device grant.",
+  "gateway.aurotroneId.discoveryUrl":
     "Discovery service that mirrors the auro descriptor and membership snapshot and relays mailbox messages. It is untrusted: every statement it returns is verified against the auro's pinned owner root.",
-  "gateway.oId.relayUrl":
+  "gateway.aurotroneId.relayUrl":
     "Single iroh relay used when relayUrls is unset (no public n0 relays, DNS or pkarr).",
-  "gateway.oId.relayUrls":
+  "gateway.aurotroneId.relayUrls":
     "Nonempty list of iroh relays; overrides relayUrl. iroh selects a home relay and Discovery follows home changes. The first entry is published until a home is known.",
-  "gateway.oId.loaderDomain":
+  "gateway.aurotroneId.loaderDomain":
     "Bare DNS domain of the Aurotrone ID loader; a linked auro is reachable at https://<name>-<account tag>.<loaderDomain> and its server binding is signed for that hostname.",
-  "gateway.oId.ownerDeviceInactivityDays":
+  "gateway.aurotroneId.ownerDeviceInactivityDays":
     "Days an owner device may go without reaching this auro before the auro removes it from its allowlist (default: 90). Devices it approved stay.",
-  "gateway.oId.memberDeviceInactivityDays":
+  "gateway.aurotroneId.memberDeviceInactivityDays":
     "Days a member's browser may go without reaching this auro before the auro removes it (default: 30). The member stays listed.",
   "gateway.sessionControl":
     "Explicit opt-ins for session control surfaces. Authentication and saved device grants do not enable publication or active steering.",
@@ -209,7 +209,7 @@ export const CORE_FIELD_HELP: Record<string, string> = {
   "gateway.auth.trustedProxy.cloudflareAccessOidc.githubAccountIdClaim":
     "Exact forwarded OIDC claim whose value is a verified positive decimal-string GitHub account ID. Configure Access to forward it, then inspect the authenticated Access identity response. Aurotrone reads oidc_fields, or custom when oidc_fields is absent. Never use an unverified user-editable claim.",
   "gateway.auth.trustedProxy.deviceAutoApprove":
-    "Optional policy for automatically approving new browser and native UI operator devices and same-key scope upgrades after trusted-proxy authentication. Grants are capped by deviceAutoApprove.scopes and the proxy's x-o-scopes header when present.",
+    "Optional policy for automatically approving new browser and native UI operator devices and same-key scope upgrades after trusted-proxy authentication. Grants are capped by deviceAutoApprove.scopes and the proxy's x-aurotrone-scopes header when present.",
   "gateway.auth.trustedProxy.deviceAutoApprove.enabled":
     "Automatically approves new browser and native UI operator devices and same-key scope upgrades after the reverse proxy authenticates an allowed user. Default: false. Enable only when the proxy identity boundary is strong enough to replace manual device pairing.",
   "gateway.auth.trustedProxy.deviceAutoApprove.scopes":
@@ -351,7 +351,7 @@ export const CORE_FIELD_HELP: Record<string, string> = {
   "talk.realtime.brain":
     "Talk reasoning strategy: agent-consult for Gateway-mediated agent help, direct-tools for local tool calls, or none.",
   "talk.realtime.consultRouting":
-    "Gateway relay fallback for final user transcripts when the realtime provider skips o_agent_consult. provider-direct preserves provider replies; force-agent-consult routes through O.",
+    "Gateway relay fallback for final user transcripts when the realtime provider skips aurotrone_agent_consult. provider-direct preserves provider replies; force-agent-consult routes through Aurotrone.",
   "talk.transcription.provider":
     'Talk speech-to-text provider. Set to "media-understanding" to use configured audio models instead of streaming. Leave unset to keep automatic selection.',
   "talk.consultThinkingLevel":

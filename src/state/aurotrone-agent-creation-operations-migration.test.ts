@@ -1,8 +1,8 @@
 import type { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import { migrateAgentColdNavigationInTransaction } from "./o-agent-cold-navigation-schema.js";
-import { assertOMigrationWitnessPreserved } from "./o-migration-witness.js";
+import { migrateAgentColdNavigationInTransaction } from "./aurotrone-agent-cold-navigation-schema.js";
+import { assertAurotroneMigrationWitnessPreserved } from "./aurotrone-migration-witness.js";
 import {
   agentWitness,
   expectVersion,
@@ -40,7 +40,7 @@ it.each(["commit", "rollback"])(
       ).toBeUndefined();
       await migrate(outcome);
       expectVersion(database, outcome === "commit" ? 40 : 39);
-      expect(assertOMigrationWitnessPreserved(before, agentWitness(database))).toEqual({
+      expect(assertAurotroneMigrationWitnessPreserved(before, agentWitness(database))).toEqual({
         warnings: [],
       });
       if (outcome === "commit") {
@@ -49,7 +49,7 @@ it.each(["commit", "rollback"])(
           (operation_digest,request_fingerprint,session_key,session_id,scopes_json,expires_at)
           VALUES ('unexpected','request','agent:main:retained','retained','[]',1)`);
         expect(() =>
-          assertOMigrationWitnessPreserved(before, agentWitness(database)),
+          assertAurotroneMigrationWitnessPreserved(before, agentWitness(database)),
         ).toThrow(/content/u);
         expect(
           row(

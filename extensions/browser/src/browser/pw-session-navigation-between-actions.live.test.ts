@@ -3,7 +3,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import os from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import type { SsrFPolicy } from "o/plugin-sdk/security-runtime";
+import type { SsrFPolicy } from "aurotrone/plugin-sdk/security-runtime";
 import { chromium, type BrowserContext, type Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { listenOnLoopback } from "../../../test-support/hanging-loopback-server.js";
@@ -53,7 +53,7 @@ describe.skipIf(!isLiveTestEnabled())(
     });
 
     beforeAll(async () => {
-      rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-between-actions-live-"));
+      rootDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-between-actions-live-"));
       sourceUrl = `http://127.0.0.1:${await listenOnLoopback(source)}`;
       deniedOrigin = `http://localhost:${await listenOnLoopback(denied)}`;
       deniedUrl = `${deniedOrigin}/document`;

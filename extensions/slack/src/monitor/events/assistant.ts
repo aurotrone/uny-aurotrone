@@ -1,6 +1,6 @@
 import type { AssistantThreadStartedEvent } from "@slack/types";
 import type { Block, KnownBlock } from "@slack/web-api";
-import { logVerbose } from "o/plugin-sdk/runtime-env";
+import { logVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import { DEFAULT_SLACK_SUGGESTED_PROMPTS } from "../../channel-meta.js";
 import { buildSlackAssistantThreadMetadata } from "../context.js";
 import type { SlackMonitorContext } from "../context.js";

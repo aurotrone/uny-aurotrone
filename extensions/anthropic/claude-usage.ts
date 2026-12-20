@@ -1,5 +1,5 @@
-import { parseDateStringTimestampMs as parseUsageResetAt } from "o/plugin-sdk/number-runtime";
-import { readProviderJsonResponse } from "o/plugin-sdk/provider-http";
+import { parseDateStringTimestampMs as parseUsageResetAt } from "aurotrone/plugin-sdk/number-runtime";
+import { readProviderJsonResponse } from "aurotrone/plugin-sdk/provider-http";
 import {
   buildUsageHttpErrorSnapshot,
   clampPercent,
@@ -9,12 +9,12 @@ import {
   readUsageJson,
   type ProviderUsageSnapshot,
   type UsageWindow,
-} from "o/plugin-sdk/provider-usage";
+} from "aurotrone/plugin-sdk/provider-usage";
 import {
   isRecord,
   normalizeOptionalString,
   parseFiniteNumber,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 function readClaudeWindow(
   value: unknown,

@@ -1,7 +1,7 @@
 import { beforeEach, vi } from "vitest";
 import { createTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { revokeSqliteDatabaseAdmissionsForPath } from "../../infra/sqlite-database-admission.js";
-import { invalidateOAgentDatabaseValidation } from "../../state/o-agent-db-validation-cache.js";
+import { invalidateAurotroneAgentDatabaseValidation } from "../../state/aurotrone-agent-db-validation-cache.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config.js";
 
 export function createAdmissionWork() {
@@ -36,7 +36,7 @@ export function useAdmissionTestState() {
   return {
     ...createAdmissionWork(),
     invalidateAdmission: (databasePath: string) => {
-      invalidateOAgentDatabaseValidation(databasePath, "a maintenance write");
+      invalidateAurotroneAgentDatabaseValidation(databasePath, "a maintenance write");
       revokeSqliteDatabaseAdmissionsForPath(databasePath);
     },
     makeRoot: (prefix: string) => {

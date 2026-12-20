@@ -6,7 +6,7 @@ import {
 } from "./registry-registration.test-support.js";
 import { createTestPluginRegistry as createTestRegistry } from "./registry-runtime.test-helpers.js";
 import { createPluginRecord } from "./status.test-fixtures.js";
-import type { OPluginChannelRegistration, PluginRegistrationMode } from "./types.js";
+import type { AurotronePluginChannelRegistration, PluginRegistrationMode } from "./types.js";
 
 function fixture(
   fields: Parameters<typeof createPluginRecord>[0],
@@ -68,7 +68,7 @@ it("rejects disabled workspace registration before reading channel data", () => 
   const readPlugin = vi.fn(() => {
     throw new Error("registration plugin getter should not run");
   });
-  const registration = Object.defineProperty({} as OPluginChannelRegistration, "plugin", {
+  const registration = Object.defineProperty({} as AurotronePluginChannelRegistration, "plugin", {
     enumerable: true,
     get: readPlugin,
   });

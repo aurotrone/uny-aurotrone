@@ -4,10 +4,10 @@ import { uniqueStrings } from "@aurotrone/normalization-core/string-normalizatio
 import { resolveAgentWorkspaceDir } from "../agents/agent-scope.js";
 import { resolveEffectiveToolFsRootExpansionAllowed } from "../agents/tool-fs-policy.js";
 import { resolveDeliveryQueueMediaDir, resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { resolvePathViaExistingAncestorSync } from "../infra/boundary-path.js";
 import { isPathInside } from "../infra/path-guards.js";
-import { resolvePreferredOTmpDir } from "../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../infra/tmp-aurotrone-dir.js";
 import { resolveConfigDir } from "../utils.js";
 import { resolveLocalMediaPath } from "./local-media-path.js";
 
@@ -20,7 +20,7 @@ function resolveCanonicalRoot(root: string): string {
 function buildMediaLocalRoots(stateDir: string, configDir: string): string[] {
   const resolvedStateDir = path.resolve(stateDir);
   const resolvedConfigDir = path.resolve(configDir);
-  cachedPreferredTmpDir ||= resolvePreferredOTmpDir();
+  cachedPreferredTmpDir ||= resolvePreferredAurotroneTmpDir();
   return Array.from(
     new Set([
       cachedPreferredTmpDir,
@@ -84,7 +84,7 @@ export function getSessionSafeDefaultMediaLocalRoots(
 }
 
 export function getAgentScopedMediaLocalRoots(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId?: string,
   sessionWorkspaceDir?: string,
 ): readonly string[] {
@@ -134,7 +134,7 @@ export function appendLocalMediaParentRoots(
 }
 
 export function getAgentScopedMediaLocalRootsForSources(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId?: string;
   mediaSources?: readonly string[];
   sessionWorkspaceDir?: string;

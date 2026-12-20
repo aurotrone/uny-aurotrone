@@ -1,7 +1,7 @@
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { normalizeUniqueTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
 import { updateSessionGroupCategoriesInWorker } from "../config/sessions/session-group-categories.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { formatErrorMessage } from "../infra/errors.js";
 import {
   ensureSessionGroupCatalog,
@@ -66,7 +66,7 @@ function normalizeSidebarSectionOrder(
 }
 
 export async function putSessionGroups(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   names: readonly string[];
   sectionOrder?: readonly string[];
   assertCurrent?: () => void;
@@ -119,7 +119,7 @@ export async function updateSessionGroupDefaults(
   defaults: { cwd: string | null; worktree: boolean },
   env: NodeJS.ProcessEnv = process.env,
   assertCurrent?: (targets?: readonly SessionMutationTarget[]) => void,
-  cfg: OConfig = {},
+  cfg: AurotroneConfig = {},
 ): Promise<SessionGroupDefaultsRecord[] | null> {
   const normalized = normalizeOptionalString(name);
   if (!normalized) {
@@ -140,7 +140,7 @@ export async function updateSessionGroupDefaults(
 }
 
 type SessionGroupMutationParams = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   name: string;
   env?: NodeJS.ProcessEnv;
   assertCurrent?: () => void;

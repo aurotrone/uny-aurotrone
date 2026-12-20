@@ -28,7 +28,7 @@ function transcriptReader(
 
 const captionRow = (text: string, id?: string, speaker = "Aurotrone QA") =>
   makeRow(speaker, text, id);
-const CAPTIONS = "__oTeamsCaptions";
+const CAPTIONS = "__aurotroneTeamsCaptions";
 const disconnect = vi.fn();
 beforeEach(() => disconnect.mockClear());
 const rerenderOwner = (

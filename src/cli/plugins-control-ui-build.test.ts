@@ -47,7 +47,7 @@ afterEach(async () => {
 });
 
 async function fixture() {
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "o-ui-build-"));
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-ui-build-"));
   directories.push(directory);
   await fs.mkdir(path.join(directory, "node_modules"));
   await fs.symlink(
@@ -75,13 +75,13 @@ describe("plugin build manifest publication", () => {
   it.skipIf(process.platform === "win32").each([{ mask: 0o002, expectedMode: 0o664 }])(
     "creates a manifest under isolated umask $mask",
     async ({ mask, expectedMode }) => {
-      const rootDir = tempDirs.make("o-build-manifest-");
+      const rootDir = tempDirs.make("aurotrone-build-manifest-");
       const stdout = execNodeEvalSync(
         `import fs from "node:fs/promises";
 import { writePluginBuildManifest } from ${JSON.stringify(new URL("./plugins-control-ui-build.ts", import.meta.url).href)};
 process.umask(${mask});
 await writePluginBuildManifest(${JSON.stringify(rootDir)}, { id: "fixture" });
-const manifest = ${JSON.stringify(path.join(rootDir, "o.plugin.json"))};
+const manifest = ${JSON.stringify(path.join(rootDir, "aurotrone.plugin.json"))};
 console.log(JSON.stringify({ mode: (await fs.stat(manifest)).mode & 0o7777, content: await fs.readFile(manifest, "utf8") }));`,
         {
           imports: [new URL("../../scripts/tsx.mjs", import.meta.url).href],
@@ -93,7 +93,7 @@ console.log(JSON.stringify({ mode: (await fs.stat(manifest)).mode & 0o7777, cont
         mode: expectedMode,
         content: '{\n  "id": "fixture"\n}\n',
       });
-      expect(await fs.readdir(rootDir)).toEqual(["o.plugin.json"]);
+      expect(await fs.readdir(rootDir)).toEqual(["aurotrone.plugin.json"]);
     },
   );
 });
@@ -107,7 +107,7 @@ describe("native plugin browser builds", () => {
       const packageJson = await readJson(project.rootDir, "package.json");
       packageJson.aurotrone = { controlUi: project.source };
       await fs.writeFile(packagePath, JSON.stringify(packageJson));
-      const manifestPath = path.join(project.rootDir, "o.plugin.json");
+      const manifestPath = path.join(project.rootDir, "aurotrone.plugin.json");
       const settingsViews =
         authoredUi === "channel-settings"
           ? [
@@ -162,8 +162,8 @@ describe("native plugin browser builds", () => {
         { timeout: 10_000 },
       );
       expect(await fs.readFile(manifestPath, "utf8")).toBe(original);
-      const generatedPath = path.join(project.rootDir, "dist/o.plugin.json");
-      const generated = await readJson(project.rootDir, "dist/o.plugin.json");
+      const generatedPath = path.join(project.rootDir, "dist/aurotrone.plugin.json");
+      const generated = await readJson(project.rootDir, "dist/aurotrone.plugin.json");
       expect(generated.controlUi.activation).toBe(settingsViews ? "settings-only" : undefined);
       expect(generated.controlUi.settingsViews).toEqual(settingsViews);
       expect(generated.controlUi.panelIcon).toBe(authoredUi ? "assets/panel.svg" : undefined);
@@ -356,7 +356,7 @@ export { flush };
     const next = await buildPluginControlUi(project);
     expect(next.entry).not.toBe(first.entry);
     expect(await fs.readFile(path.join(project.rootDir, first.entry), "utf8")).toBe(original);
-    expect((await readJson(project.rootDir, "o.plugin.json")).controlUi).toEqual(first);
+    expect((await readJson(project.rootDir, "aurotrone.plugin.json")).controlUi).toEqual(first);
   });
 
   it("rejects a split build that the asset reader cannot admit", async () => {
@@ -493,7 +493,7 @@ export { flush };
 
   it("bundles SDK source instead of stale dist under NODE_ENV=production", async () => {
     const project = await fixture();
-    const sdkRoot = await fs.mkdtemp(path.join(os.tmpdir(), "o-ui-build-sdk-"));
+    const sdkRoot = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-ui-build-sdk-"));
     directories.push(sdkRoot);
     await Promise.all(
       ["src/plugin-sdk", "dist/plugin-sdk", "extensions"].map((dir) =>
@@ -504,7 +504,7 @@ export { flush };
       "package.json": JSON.stringify({
         name: "aurotrone",
         type: "module",
-        bin: { aurotrone: "o.mjs" },
+        bin: { aurotrone: "aurotrone.mjs" },
         exports: { "./plugin-sdk/control-ui": { default: "./dist/plugin-sdk/control-ui.js" } },
       }),
       "src/plugin-sdk/control-ui.ts": 'export const origin = "source";',
@@ -513,7 +513,7 @@ export { flush };
     await write(
       project.rootDir,
       project.source,
-      'export { origin } from "o/plugin-sdk/control-ui";',
+      'export { origin } from "aurotrone/plugin-sdk/control-ui";',
     );
     const build = (nodeEnv: string | undefined) =>
       withEnvAsync({ NODE_ENV: nodeEnv, AUROTRONE_DEV_SOURCE_ROOT: sdkRoot }, () =>
@@ -540,7 +540,7 @@ export { flush };
     const project = await fixture();
     const first = await buildPluginControlUi(project);
     await writePluginBuildManifest(project.rootDir, { id: "fixture", controlUi: first });
-    const manifestPath = path.join(project.rootDir, "o.plugin.json");
+    const manifestPath = path.join(project.rootDir, "aurotrone.plugin.json");
     const manifest = await fs.readFile(manifestPath, "utf8");
     const runOriginal = await createPluginImportFixture(
       path.join(project.rootDir, "runtime"),
@@ -564,10 +564,10 @@ export { flush };
     const project = await fixture();
     const first = await buildPluginControlUi(project);
     await writePluginBuildManifest(project.rootDir, { id: "fixture", controlUi: first });
-    const manifest = await readText(project.rootDir, "o.plugin.json");
+    const manifest = await readText(project.rootDir, "aurotrone.plugin.json");
     await write(project.rootDir, project.source, 'import fs from "node:fs"; export default fs;');
     await expect(buildPluginControlUi(project)).rejects.toThrow();
-    expect(await readText(project.rootDir, "o.plugin.json")).toBe(manifest);
+    expect(await readText(project.rootDir, "aurotrone.plugin.json")).toBe(manifest);
     const retained = await browserModule(project.rootDir, first.entry);
     expect(retained.message).toBe("first");
     expect(await retained.loadDependencies("value")).toEqual([

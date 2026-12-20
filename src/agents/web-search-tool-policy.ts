@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { InputProvenance } from "../sessions/input-provenance.js";
 import { resolveEffectiveToolPolicy, resolveGroupToolPolicy } from "./agent-tools.policy.js";
 import { resolveRequesterToolPolicies } from "./requester-tool-policy.js";
@@ -15,7 +15,7 @@ import { mergeAlsoAllowPolicy, resolveToolProfilePolicy } from "./tool-policy.js
 
 export type WebSearchToolPolicyParams = {
   webSearchEnabled?: boolean;
-  config?: OConfig;
+  config?: AurotroneConfig;
   modelProvider?: string;
   modelId?: string;
   agentId?: string;

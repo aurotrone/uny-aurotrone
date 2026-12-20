@@ -1,5 +1,5 @@
 import { Script } from "node:vm";
-import { extractToolPayload as extractQaToolPayload } from "o/plugin-sdk/tool-payload";
+import { extractToolPayload as extractQaToolPayload } from "aurotrone/plugin-sdk/tool-payload";
 import { describe, expect, it } from "vitest";
 import { nestedToolHistoryFixture } from "../test/nested-tool-activity-fixture.js";
 import { createQaBusState } from "./bus-state.js";
@@ -229,7 +229,7 @@ function runCompletionPolicyFlow(
                         input: execToolCall.arguments,
                         text: completionProofMarker,
                       }),
-                      customType: params.parentExecCustomType ?? "o.nested-tool.v1",
+                      customType: params.parentExecCustomType ?? "aurotrone.nested-tool.v1",
                     },
                   ]
                 : [{ role: "assistant", content: [execToolCall] }];
@@ -245,17 +245,17 @@ function runCompletionPolicyFlow(
                           ? { model: "delivery-mirror", provider: "aurotrone" }
                           : {}),
                         ...(parentReply.mirror === "delivery-marker"
-                          ? { oDeliveryMirror: { kind: "channel-final" } }
+                          ? { aurotroneDeliveryMirror: { kind: "channel-final" } }
                           : {}),
                         ...(parentReply.mirror === "gateway-injected"
                           ? { model: "gateway-injected", provider: "aurotrone" }
                           : {}),
                         ...(parentReply.mirror === "message-tool"
-                          ? { oMessageToolMirror: { toolName: "message" } }
+                          ? { aurotroneMessageToolMirror: { toolName: "message" } }
                           : {}),
                         ...(parentReply.providerIdentity
                           ? {
-                              __o: { mirrorIdentity: "completion:assistant" },
+                              __aurotrone: { mirrorIdentity: "completion:assistant" },
                               model: "gpt-5.4",
                               provider: "openai",
                             }

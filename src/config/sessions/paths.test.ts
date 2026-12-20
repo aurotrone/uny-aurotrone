@@ -24,7 +24,7 @@ describe("resolveSessionFilePath cross-root reroot", () => {
   it.skipIf(process.platform === "win32")(
     "preserves parent normalization inside an expanded symlink target",
     async () => {
-      const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-link-parent-")));
+      const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-link-parent-")));
       tempDirs.push(root);
       const sessionsDir = path.join(root, "agents", "main", "sessions");
       const siblingDir = path.join(root, "agents", "worker", "sessions");
@@ -48,7 +48,7 @@ describe("resolveSessionFilePath cross-root reroot", () => {
   it.skipIf(process.platform === "win32")(
     "preserves lexical parent normalization before following links",
     async () => {
-      const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-path-parent-")));
+      const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-path-parent-")));
       tempDirs.push(root);
       const sessionsDir = path.join(root, "sessions");
       const outside = path.join(root, "outside");
@@ -68,7 +68,7 @@ describe("resolveSessionFilePath cross-root reroot", () => {
   it.skipIf(process.platform === "win32")(
     "resolves a sibling transcript once per call and observes changed symlinks",
     async () => {
-      const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-sibling-")));
+      const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-sibling-")));
       tempDirs.push(root);
       const sessionsDir = path.join(root, "agents", "main", "sessions");
       const siblingDir = path.join(root, "agents", "worker", "sessions");
@@ -115,7 +115,7 @@ describe("resolveSessionFilePath cross-root reroot", () => {
   );
 
   it("re-roots foreign-root absolute paths when the file exists in the current sessions dir", async () => {
-    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-reroot-")));
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-reroot-")));
     tempDirs.push(root);
     const sessionsDir = path.join(root, "agents", "main", "sessions");
     fs.mkdirSync(sessionsDir, { recursive: true });
@@ -139,7 +139,7 @@ describe("resolveSessionFilePath cross-root reroot", () => {
   });
 
   it("keeps foreign-root absolute paths when no local copy exists", async () => {
-    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-reroot-keep-")));
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-reroot-keep-")));
     tempDirs.push(root);
     const sessionsDir = path.join(root, "agents", "main", "sessions");
     fs.mkdirSync(sessionsDir, { recursive: true });
@@ -200,7 +200,7 @@ describe("resolveStorePath", () => {
       expect(store).toBe(path.join(stateDir, "agents", expectedAgent, "sessions", "sessions.json"));
       expect(resolveUnsuffixedSqliteTargetFromSessionStorePath(store)).toEqual({
         agentId: expectedAgent,
-        path: path.join(stateDir, "agents", expectedAgent, "agent", "o-agent.sqlite"),
+        path: path.join(stateDir, "agents", expectedAgent, "agent", "aurotrone-agent.sqlite"),
       });
     },
   );
@@ -226,7 +226,7 @@ describe("resolveStorePath", () => {
   });
 
   it.each(["work", " WORK ", "work/team"])("resolves the default store for %s", (agentId) => {
-    const stateDir = path.join(path.parse(process.cwd()).root, "o-test-state");
+    const stateDir = path.join(path.parse(process.cwd()).root, "aurotrone-test-state");
     const env = {
       ...process.env,
       AUROTRONE_STATE_DIR: stateDir,

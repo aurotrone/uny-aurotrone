@@ -1,9 +1,9 @@
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { isTruthyEnvValue } from "../infra/env.js";
 
 const LIVE_OK_PROMPT = "Reply with the word ok.";
 
-export async function readLiveTestConfig(): Promise<OConfig> {
+export async function readLiveTestConfig(): Promise<AurotroneConfig> {
   const { readBestEffortConfig } = await import("../config/io.js");
   return await readBestEffortConfig({ isolateEnv: true, observe: false });
 }

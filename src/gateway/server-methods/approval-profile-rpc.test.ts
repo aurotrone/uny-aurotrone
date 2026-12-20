@@ -4,11 +4,11 @@ import { createTestOperatorAuthority } from "../../agents/admitted-run-context.t
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import { addSessionMemberInWorker } from "../../config/sessions/session-sharing-store.async.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { prepareUserProfileCatalog } from "../../state/user-profile-list.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../../state/user-profiles.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { prepareGatewayRecipientProfile } from "../expected-profile.js";
 import { createSyntheticPluginRuntimeClient } from "../server-plugin-runtime-client.js";
 import { listVisiblePendingApprovalRequests } from "./approval-record-lookup.js";
@@ -34,10 +34,10 @@ import { systemAgentApprovalHandlers } from "./system-agent-approvals.js";
 import type { GatewayClient } from "./types.js";
 
 it("restricts invited members to their own approvals across generic lookup, resolution, history and pending families", async () => {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
-      const cfg: OConfig = {
+      const cfg: AurotroneConfig = {
         agents: { entries: { main: {} } },
         gateway: {
           roles: {
@@ -290,7 +290,7 @@ it("restricts invited members to their own approvals across generic lookup, reso
 });
 
 it("preserves legacy unprofiled, admin and internal-runtime approval readers", async () => {
-  await withOTestState({ scenario: "minimal" }, async (state) => {
+  await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     setRuntimeConfigSnapshot({});
     const managers = createManagers({ env: state.env });
     const handlers = {

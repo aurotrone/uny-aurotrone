@@ -2,10 +2,10 @@ import type { StatementSync } from "node:sqlite";
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanupTempDirs, makeTempDir } from "../../test/helpers/temp-dir.js";
 import {
-  closeOAgentDatabasesForTest,
-  openOAgentDatabase,
-} from "../state/o-agent-db.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+  closeAurotroneAgentDatabasesForTest,
+  openAurotroneAgentDatabase,
+} from "../state/aurotrone-agent-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../test-utils/native-sqlite.js";
 import { requireNodeSqlite } from "./node-sqlite.js";
 import { migrateHistoricalTranscriptDirectives } from "./state-migrations.transcript-directives.js";
@@ -20,14 +20,14 @@ import {
 const tempDirs: string[] = [];
 afterEach(() => {
   vi.restoreAllMocks();
-  closeOAgentDatabasesForTest();
-  closeOStateDatabaseForTest();
+  closeAurotroneAgentDatabasesForTest();
+  closeAurotroneStateDatabaseForTest();
   cleanupTempDirs(tempDirs);
 });
 
 it("resumes a partially committed session without skipping repairs or duplicating provider receipts", async () => {
   const env = { AUROTRONE_STATE_DIR: makeTempDir(tempDirs, "transcript-batch-") };
-  const opened = openOAgentDatabase({ agentId: "main", env });
+  const opened = openAurotroneAgentDatabase({ agentId: "main", env });
   const database = requireNativeSqliteDatabase(opened.db);
   const databasePath = opened.path;
   const sessionId = "batched-session";
@@ -44,7 +44,7 @@ it("resumes a partially committed session without skipping repairs or duplicatin
     .prepare(`INSERT INTO trajectory_runtime_events
     (session_id,seq,run_id,event_json,created_at) VALUES(?,0,'synthetic',?,1)`)
     .run(sessionId, JSON.stringify({ modelId: "fixture-model", provider: "fixture-provider" }));
-  closeOAgentDatabasesForTest();
+  closeAurotroneAgentDatabasesForTest();
   const prototype = requireNodeSqlite().StatementSync.prototype;
   // oxlint-disable-next-line typescript/unbound-method -- Forwarded with its native statement receiver.
   const originalRun = prototype.run;

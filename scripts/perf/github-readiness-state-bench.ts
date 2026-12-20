@@ -10,8 +10,8 @@ import { parseArgs } from "node:util";
 import type * as Roles from "../../src/infra/database-engine/admission-scope.js";
 import type * as Native from "../../src/infra/worker-native-lifecycle.js";
 import type * as MachineState from "../../src/state/config-machine-state-write.js";
-import type * as Reads from "../../src/state/o-state-db-readonly.js";
-import type * as State from "../../src/state/o-state-db.js";
+import type * as Reads from "../../src/state/aurotrone-state-db-readonly.js";
+import type * as State from "../../src/state/aurotrone-state-db.js";
 import type * as Repositories from "../../src/state/session-repository-workspaces.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.ts";
 import { parseStrictIntegerOption } from "../lib/strict-integer-option.ts";
@@ -62,7 +62,7 @@ mkdirSync(scratchParent, { recursive: true });
 const scratch = mkdtempSync(path.join(scratchParent, "run-"));
 const home = path.join(scratch, "home");
 const state = path.join(scratch, "state");
-const tmp = mkdtempSync(path.join(tmpdir(), "o-readiness-bench-"));
+const tmp = mkdtempSync(path.join(tmpdir(), "aurotrone-readiness-bench-"));
 for (const directory of [home, state, tmp]) {
   mkdirSync(directory, { recursive: true });
 }
@@ -78,26 +78,26 @@ const sqlite = createRequire(import.meta.url)("node:sqlite") as typeof import("n
 const backup = sqlite.backup;
 let backupCalls = 0;
 let backupBytes = 0;
-let close: typeof State.closeOStateDatabaseAsync | undefined;
+let close: typeof State.closeAurotroneStateDatabaseAsync | undefined;
 let closeNative: typeof Native.closeDefaultRetainedNativeWorkerSource | undefined;
 const inspector = new Session();
 try {
-  close = await built("o-state-db-cache", "closeOStateDatabaseAsync");
+  close = await built("aurotrone-state-db-cache", "closeAurotroneStateDatabaseAsync");
   closeNative = await built("worker-native-lifecycle", "closeDefaultRetainedNativeWorkerSource");
   const installRole = await built<typeof Roles.installDatabaseProcessRole>(
     "admission-scope",
     "installDatabaseProcessRole",
   );
-  const write = await built<typeof State.runOStateWriteTransaction>(
-    "o-state-db",
-    "runOStateWriteTransaction",
+  const write = await built<typeof State.runAurotroneStateWriteTransaction>(
+    "aurotrone-state-db",
+    "runAurotroneStateWriteTransaction",
   );
   const machineState = await built<typeof MachineState.writeConfigMachineStateInDatabase>(
     "config-machine-state-write",
     "writeConfigMachineStateInDatabase",
   );
   const preserve = await built<typeof Reads.withArtifactPreservingStateReads>(
-    "o-state-db-readonly",
+    "aurotrone-state-db-readonly",
     "withArtifactPreservingStateReads",
   );
   const createStore = await built<typeof Repositories.getSessionRepositoryWorkspaceStore>(

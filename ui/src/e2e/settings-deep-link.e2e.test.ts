@@ -198,7 +198,7 @@ suite.define(() => {
           const os = "cloudWorkersPage.profile.operatingSystem";
           const followOperatingSystem = () =>
             page.evaluate((field) => {
-              window.oControlUi!.navigate("cloud-workers", { hash: `#${field}` });
+              window.aurotroneControlUi!.navigate("cloud-workers", { hash: `#${field}` });
             }, os);
           const focusedId = () => page.evaluate(() => document.activeElement?.id);
           await followOperatingSystem();
@@ -335,7 +335,7 @@ suite.define(() => {
         if (visitedPages.has(routeId)) {
           await page.evaluate(
             (destination) => {
-              window.oControlUi!.navigate(destination.routeId, destination.options);
+              window.aurotroneControlUi!.navigate(destination.routeId, destination.options);
             },
             { routeId, options: { search, hash } },
           );
@@ -560,7 +560,7 @@ suite.define(() => {
       expect(await provider.getAttribute("aria-expanded")).toBe("false");
 
       await page.evaluate(
-        (id) => window.oControlUi!.navigate("search", { hash: "#" + id }),
+        (id) => window.aurotroneControlUi!.navigate("search", { hash: "#" + id }),
         keyPath.join("."),
       );
       const credential = settingRow(page, keyPath.join("."));

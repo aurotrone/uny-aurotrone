@@ -1,13 +1,13 @@
 import { expect, it } from "vitest";
 import type { ModelsListResult } from "../../../packages/gateway-protocol/src/schema/agents-models-skills.js";
-import { createOTestState } from "../../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { disconnectGatewayClient, startGatewayWithClient } from "../test-helpers.e2e.js";
 import { MODELS_AUTH_INTEGRATION_ENV } from "../test-helpers.env.js";
 
 it.each([true, false])(
   "models.list and session changes separate manual policy from defaults and auth=%s",
   async (authenticated) => {
-    const state = await createOTestState({
+    const state = await createAurotroneTestState({
       label: "manual-model-policy",
       env: { ...MODELS_AUTH_INTEGRATION_ENV },
     });

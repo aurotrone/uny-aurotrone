@@ -18,13 +18,13 @@ import {
   maintenanceConfig,
 } from "../config/sessions/session-cold-storage.test-support.js";
 import {
-  resolveIncognitoOAgentSqlitePath,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.paths.js";
+  resolveIncognitoAurotroneAgentSqlitePath,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.paths.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import {
   readSessionMessageByIdAsync,
   readSessionMessageCountAsync,
@@ -33,8 +33,8 @@ import {
 
 afterEach(() => vi.restoreAllMocks());
 
-const withHistoryState = (run: (state: OTestState) => Promise<void>) =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+const withHistoryState = (run: (state: AurotroneTestState) => Promise<void>) =>
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     await captureRuntimeConfigAsyncReader()();
     await run(state);
   });
@@ -107,7 +107,7 @@ it("reads process-held incognito history by its key or explicit sentinel path", 
       agentId: "main",
       sessionId: "incognito-lookup",
       sessionKey: "agent:main:dashboard:incognito-lookup",
-      storePath: resolveIncognitoOAgentSqlitePath({ agentId: "main", env: state.env }),
+      storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
     };
     await replaceSessionEntry(scope, { sessionId: scope.sessionId, updatedAt: 1, incognito: true });
     await appendTranscriptMessage(scope, {
@@ -133,7 +133,7 @@ it("reads process-held incognito history by its key or explicit sentinel path", 
 it("reads cold lookup bytes without restoring and validates selected payloads off the caller thread", () =>
   withHistoryState(async (state) => {
     const fixture = await createSessionColdStorageFixture(
-      resolveOAgentSqlitePath({ agentId: "main", env: state.env }),
+      resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env }),
     );
     const read = () => readSessionMessagesMatchingIdAsync(fixture.scope, "history-assistant");
     const expected = await read();

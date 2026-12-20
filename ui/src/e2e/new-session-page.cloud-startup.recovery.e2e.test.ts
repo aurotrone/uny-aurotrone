@@ -63,7 +63,7 @@ function activePlacement(id: string, remoteWorkspaceDir: string) {
 function readRecovery(page: Page) {
   return page.evaluate(() => {
     const key = Object.keys(sessionStorage).find((candidate) =>
-      candidate.startsWith("o.new-session.session-placement-recovery.v1:"),
+      candidate.startsWith("aurotrone.new-session.session-placement-recovery.v1:"),
     );
     return key
       ? (JSON.parse(sessionStorage.getItem(key) ?? "null") as SessionPlacementRecovery)
@@ -127,7 +127,7 @@ suite.define(() => {
       if (captureUiProofEnabled) {
         const frame = await takeControlUiScreenshotFrame(
           page,
-          page.locator("o-chat-page"),
+          page.locator("aurotrone-chat-page"),
           [initialTurn, details, composer],
           { animations: "disabled", viewport: { width: 1280, height: 900 } },
         );

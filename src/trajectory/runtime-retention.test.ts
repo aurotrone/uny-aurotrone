@@ -3,18 +3,18 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import path from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OAgentDatabaseAsyncResource } from "../state/o-agent-db-resources.js";
+import type { AurotroneAgentDatabaseAsyncResource } from "../state/aurotrone-agent-db-resources.js";
 import type {
   AgentDatabaseExecutionFileIdentity,
-  OAgentDatabaseExecution,
-} from "../state/o-agent-execution-contract.js";
-import type { OStateDatabaseAsyncResource } from "../state/o-state-db-async-lifecycle.js";
-import type { OStateReadContext } from "../state/o-state-worker-context.js";
+  AurotroneAgentDatabaseExecution,
+} from "../state/aurotrone-agent-execution-contract.js";
+import type { AurotroneStateDatabaseAsyncResource } from "../state/aurotrone-state-db-async-lifecycle.js";
+import type { AurotroneStateReadContext } from "../state/aurotrone-state-worker-context.js";
 import { scheduleSqliteTrajectoryRuntimeRetention } from "./runtime-retention.js";
 
 const fixture = vi.hoisted(() => {
-  const agents: OAgentDatabaseAsyncResource[] = [];
-  const roots: OStateDatabaseAsyncResource[] = [];
+  const agents: AurotroneAgentDatabaseAsyncResource[] = [];
+  const roots: AurotroneStateDatabaseAsyncResource[] = [];
   const executionFailure = new Error("synthetic execution release failure");
   return {
     agents,
@@ -45,22 +45,22 @@ vi.mock("../logging/subsystem.js", async (importOriginal) => {
 });
 
 // mock-isolation: Capture lifecycle callbacks without poisoning the real failed-close registries.
-vi.mock("../state/o-agent-db-resources.js", () => ({
-  registerOAgentDatabaseAsyncResource: (resource: OAgentDatabaseAsyncResource) => {
+vi.mock("../state/aurotrone-agent-db-resources.js", () => ({
+  registerAurotroneAgentDatabaseAsyncResource: (resource: AurotroneAgentDatabaseAsyncResource) => {
     fixture.agents.push(resource);
     return fixture.unregisterAgent;
   },
 }));
 // mock-isolation: Root cleanup custody is observed independently of the process-wide registry.
-vi.mock("../state/o-state-db-cache.js", () => ({
-  registerOStateDatabaseAsyncResource: (resource: OStateDatabaseAsyncResource) => {
+vi.mock("../state/aurotrone-state-db-cache.js", () => ({
+  registerAurotroneStateDatabaseAsyncResource: (resource: AurotroneStateDatabaseAsyncResource) => {
     fixture.roots.push(resource);
     return fixture.unregisterRoot;
   },
 }));
 // mock-isolation: No root database or schema admission is needed for this cleanup-only contract.
-vi.mock("../state/o-state-worker-context.js", () => ({
-  captureOStateReadContext: (pathname: string): OStateReadContext => ({
+vi.mock("../state/aurotrone-state-worker-context.js", () => ({
+  captureAurotroneStateReadContext: (pathname: string): AurotroneStateReadContext => ({
     admission: {
       databasePath: pathname,
       coordinationKey: pathname,
@@ -75,9 +75,9 @@ vi.mock("../state/o-state-worker-context.js", () => ({
   }),
 }));
 // mock-isolation: Native execution is never admitted; only its cleanup result is injected.
-vi.mock("../state/o-agent-execution.js", () => ({
-  captureOAgentDatabaseExecutionAsync:
-    async (): Promise<OAgentDatabaseExecution> => ({
+vi.mock("../state/aurotrone-agent-execution.js", () => ({
+  captureAurotroneAgentDatabaseExecutionAsync:
+    async (): Promise<AurotroneAgentDatabaseExecution> => ({
       agentId: "main",
       path: "unused-retention-execution",
       fileIdentity: undefined,

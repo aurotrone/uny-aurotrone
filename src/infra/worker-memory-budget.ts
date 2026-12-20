@@ -18,7 +18,7 @@ import {
 const CGROUP_BUDGET_SHARE = 0.85;
 const HOST_BUDGET_SHARE = 0.4;
 
-const FLOOR_ONLY_KEY = "o.workerMemoryBudget.floorOnly";
+const FLOOR_ONLY_KEY = "aurotrone.workerMemoryBudget.floorOnly";
 const MiB = 1024 ** 2;
 const LEAN_WORKER_SEMI_SPACE_MIB = 4;
 const log = createSubsystemLogger("gateway/resources");
@@ -29,7 +29,7 @@ const state = resolveGlobalSingleton<{
   floorOnlyPublished?: true;
   youngGenerationBounded?: true;
 }>(
-  Symbol.for("o.workerMemoryBudget"),
+  Symbol.for("aurotrone.workerMemoryBudget"),
   () => ({ hosted: () => false, hasSharedHost: () => false }),
   (current) => {
     current.budget?.retire();

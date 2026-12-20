@@ -208,7 +208,7 @@ describe("AppSidebar session catalog pagination", () => {
     expect(linkedRow?.querySelector("[data-sidebar-session-archive]")).not.toBeNull();
     linkedRow?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
     await sidebar.updateComplete;
-    const linkedMenu = dom.query<TestSessionMenu>("o-session-menu");
+    const linkedMenu = dom.query<TestSessionMenu>("aurotrone-session-menu");
     await linkedMenu?.updateComplete;
     expect(linkedMenu?.querySelector('[data-shortcut="a"]')).not.toBeNull();
     expect(linkedMenu?.querySelector('[data-shortcut="d"]')).not.toBeNull();

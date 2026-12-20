@@ -25,7 +25,7 @@ let controller: AbortController;
 beforeEach(() => {
   acquire.mockReset().mockImplementation(actual.acquireFileLock);
   callback.mockReset();
-  root = fs.realpathSync(fixture.createTempDir("o-lock-cancel-"));
+  root = fs.realpathSync(fixture.createTempDir("aurotrone-lock-cancel-"));
   fs.mkdirSync(path.join(root, ".git"));
   ownerPath = path.join(resolveDistArtifactLockPath(root), "owner.json");
   controller = new AbortController();

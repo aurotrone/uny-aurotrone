@@ -1,10 +1,10 @@
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { withTimeout } from "o/plugin-sdk/time-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { withTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 
-vi.mock("o/plugin-sdk/memory-core-host-engine-embeddings", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-embeddings", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/memory-core-host-engine-embeddings")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/memory-core-host-engine-embeddings")>();
   return {
     ...actual,
     withRemoteHttpResponse: (async (params) =>

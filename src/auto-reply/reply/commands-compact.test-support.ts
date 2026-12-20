@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { vi } from "vitest";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { SessionEntry } from "../../config/sessions.js";
 import { resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
 import { createReplyOperation } from "../../sessions/session-controller.js";
@@ -46,7 +46,7 @@ export const {
 } = await import("./commands-compact.runtime.js");
 export const { handleCompactCommand } = await import("./commands-compact.js");
 
-export function buildCompactParams(body: string, cfg: OConfig): HandleCommandsParams {
+export function buildCompactParams(body: string, cfg: AurotroneConfig): HandleCommandsParams {
   return {
     cfg,
     ctx: { CommandSource: "text", commandText: body },
@@ -128,7 +128,7 @@ export const requireIncrementCompactionCountCall = requireFirstArg(
 export const requireResolveSessionAgentIdCall = requireFirstArg(resolveSessionAgentIdMock);
 
 export function requireResolveAgentDirCall(index = 0) {
-  const call = resolveAgentDirMock.mock.calls[index] as [OConfig, string] | undefined;
+  const call = resolveAgentDirMock.mock.calls[index] as [AurotroneConfig, string] | undefined;
   assert(call, `resolveAgentDir call ${index} missing`);
   return call;
 }

@@ -1,22 +1,22 @@
 import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, expect, it, vi } from "vitest";
 import { createTestOperatorAuthority } from "./admitted-run-context.test-support.js";
-import { createOCodingTools } from "./agent-tools.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
 import "./test-helpers/fast-bash-tools.js";
 import "./test-helpers/fast-coding-tools.js";
 import * as inProcessGateway from "./tools/in-process-gateway.js";
 import { withSessionToolTestCaller as withCaller } from "./tools/sessions-tool.test-helpers.js";
 
-vi.mock("./o-plugin-tools.js", () => ({
-  resolveOPluginToolsForOptions: () => [],
+vi.mock("./aurotrone-plugin-tools.js", () => ({
+  resolveAurotronePluginToolsForOptions: () => [],
 }));
 
 afterEach(() => vi.restoreAllMocks());
 const sessionKey = "agent:main:main";
 const owner = { type: "human", id: "profile-requester" };
 
-function assemble(options: Parameters<typeof createOCodingTools>[0] = {}, deny?: string[]) {
-  return createOCodingTools({
+function assemble(options: Parameters<typeof createAurotroneCodingTools>[0] = {}, deny?: string[]) {
+  return createAurotroneCodingTools({
     config: { tools: { allow: ["sessions", "sessions_create"], deny } },
     sessionKey,
     senderIsOwner: false,

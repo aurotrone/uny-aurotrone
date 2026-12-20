@@ -9,7 +9,7 @@ export function gatewayWorkerLifetimeFixtureFiles(
   const contract = provenance ? "provenance" : "database";
   const observe = provenance
     ? "templateSchemaVersionNotifications.onChanged = "
-    : "registerOStateDatabaseLifecycleListener(";
+    : "registerAurotroneStateDatabaseLifecycleListener(";
   const observationEnd = provenance ? ";" : ");";
   const callback = provenance ? "()" : "(event)";
   const observation = provenance
@@ -23,7 +23,7 @@ export function gatewayWorkerLifetimeFixtureFiles(
   const imports = `import { appendFileSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { afterAll, expect, it } from "vitest";
-import { openOStateDatabase, closeOStateDatabase, registerOStateDatabaseLifecycleListener } from ${source("state/o-state-db.ts")};
+import { openAurotroneStateDatabase, closeAurotroneStateDatabase, registerAurotroneStateDatabaseLifecycleListener } from ${source("state/aurotrone-state-db.ts")};
 ${provenance ? `import { prepareTemplateInstallSchemaVersions, readCachedTemplateInstallSchemaVersions, templateSchemaVersionNotifications } from ${source("templates/provenance-runtime-read.ts")};` : ""}
 const root = process.env.GATEWAY_LIFETIME_PROBE_ROOT!;
 const log = path.join(root, "${mode}-events.log");
@@ -38,7 +38,7 @@ resolveGlobalSingleton(cleanupKey, () => ({}), async () => {
     await Promise.resolve();
     appendFileSync(log, "A:resource-drained\\n");
   } finally {
-    Reflect.get(globalThis, Symbol.for("o.globalSingletonLifecycleResets")).delete(cleanupKey);
+    Reflect.get(globalThis, Symbol.for("aurotrone.globalSingletonLifecycleResets")).delete(cleanupKey);
     Reflect.deleteProperty(globalThis, cleanupKey);
   }
 });
@@ -46,7 +46,7 @@ const options = { env: { AUROTRONE_STATE_DIR: path.join(root, "${mode}-producer-
 ${observe}${callback} => {
   appendFileSync(log, "A:" + ${observation} + "\\n");
 }${observationEnd}
-const database = openOStateDatabase(options);
+const database = openAurotroneStateDatabase(options);
 ${prepare}
 it("keeps live ${contract} notifications through afterAll", () => {
   expect(database.db.isOpen).toBe(true);
@@ -65,7 +65,7 @@ ${observe}${callback} => {
 }${observationEnd}
 const prior = lines();
 const before = prior.length;
-const database = openOStateDatabase(options);
+const database = openAurotroneStateDatabase(options);
 ${prepare}
 it("drains the prior file and retires its ${contract} generation", () => {
   const afterAll = prior.indexOf("A:afterAll-open");
@@ -74,14 +74,14 @@ it("drains the prior file and retires its ${contract} generation", () => {
   expect(prior.slice(afterAll + 1), "awaited runner resource drain must precede B").toContain("A:resource-drained");
   try {
     expect(database.db.isOpen).toBe(true);
-    closeOStateDatabase();
+    closeAurotroneStateDatabase();
     expect(database.db.isOpen).toBe(false);
     const observed = lines().slice(before);
     expect(observed).toContain("B:${ready}");
     expect(observed).toContain("B:${closed}");
     expect(observed.filter((line) => line.startsWith("A:")), "retired ${contract} generation received a later file event").toEqual([]);
   } finally {
-    closeOStateDatabase();
+    closeAurotroneStateDatabase();
   }
 });
 `,

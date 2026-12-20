@@ -9,12 +9,12 @@ import {
   type SessionSourceAssertion,
 } from "../../../config/sessions/session-source-authority.js";
 import type { SessionEntry } from "../../../config/sessions/types.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { isSessionVisibilityAllowed } from "../../../gateway/session-sharing-policy.js";
 import { captureSpawnParentLineage } from "./spawn-parent-lineage.js";
 
 export function prepareAcpSpawnCreation(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   parentEntry?: SessionEntry;
   requesterAgentId: string;
   requesterSessionKey: string;

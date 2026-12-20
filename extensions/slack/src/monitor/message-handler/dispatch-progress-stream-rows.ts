@@ -1,5 +1,5 @@
 import type { AnyChunk, TaskUpdateChunk } from "@slack/types";
-import type { AgentPlanStep, ChannelProgressDraftLine } from "o/plugin-sdk/channel-outbound";
+import type { AgentPlanStep, ChannelProgressDraftLine } from "aurotrone/plugin-sdk/channel-outbound";
 import {
   buildSlackProgressStreamChunks,
   EMPTY_SLACK_NATIVE_STREAM_SNAPSHOT,

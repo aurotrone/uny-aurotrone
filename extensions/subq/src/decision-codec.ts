@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
-import type { DecisionBatch, DecisionBatchResult } from "o/plugin-sdk/decisions";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import manifest from "../o.plugin.json" with { type: "json" };
+import type { DecisionBatch, DecisionBatchResult } from "aurotrone/plugin-sdk/decisions";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import manifest from "../aurotrone.plugin.json" with { type: "json" };
 
 const RETIRED = new Set(manifest.modelCatalog.suppressions.map((rule) => rule.model));
 const MAX_QUESTIONS = 128;

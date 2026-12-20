@@ -164,7 +164,7 @@ describe("persisted auth profile boundary", () => {
           ...raw.profiles["openai:oauth"],
           access: ["wrong"],
           expires: "later",
-          oauthRef: { source: "o-credentials", provider: "openai", id: "not-a-secret-id" },
+          oauthRef: { source: "aurotrone-credentials", provider: "openai", id: "not-a-secret-id" },
         },
         "xai:oauth": { ...raw.profiles["xai:oauth"], deviceAuthorizationEndpoint: ["wrong"] },
         "broken:array": [],

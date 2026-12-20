@@ -1,15 +1,15 @@
 import * as http from "node:http";
 import * as https from "node:https";
-import { createChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import { collectErrorGraphCandidates, extractErrorCode } from "o/plugin-sdk/error-runtime";
-import { safeParseJsonWithSchema, safeParseWithSchema } from "o/plugin-sdk/extension-shared";
-import { captureEffectAuthority } from "o/plugin-sdk/fetch-runtime";
-import { parseStrictNonNegativeInteger } from "o/plugin-sdk/number-runtime";
-import { classifyTransientNetworkErrorCode, retryAsync } from "o/plugin-sdk/retry-runtime";
-import { sleep, sleepWithAbort } from "o/plugin-sdk/runtime-env";
-import { formatErrorMessage } from "o/plugin-sdk/ssrf-runtime";
-import { normalizeLowercaseStringOrEmpty } from "o/plugin-sdk/string-coerce-runtime";
-import { chunkTextForOutbound } from "o/plugin-sdk/text-chunking";
+import { createChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { collectErrorGraphCandidates, extractErrorCode } from "aurotrone/plugin-sdk/error-runtime";
+import { safeParseJsonWithSchema, safeParseWithSchema } from "aurotrone/plugin-sdk/extension-shared";
+import { captureEffectAuthority } from "aurotrone/plugin-sdk/fetch-runtime";
+import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { classifyTransientNetworkErrorCode, retryAsync } from "aurotrone/plugin-sdk/retry-runtime";
+import { sleep, sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/ssrf-runtime";
+import { normalizeLowercaseStringOrEmpty } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { chunkTextForOutbound } from "aurotrone/plugin-sdk/text-chunking";
 import { z } from "zod";
 import type { SynologyHostedMediaUrl } from "./outbound-media.js";
 

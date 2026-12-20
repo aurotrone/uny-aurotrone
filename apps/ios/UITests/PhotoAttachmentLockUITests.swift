@@ -68,8 +68,8 @@ final class PhotoAttachmentLockUITests: XCTestCase {
         // Opt-in live runs require an app already paired with an isolated test Gateway.
         let app = XCUIApplication()
         app.launchArguments = [
-            "--o-initial-tab", "chat", "--o-initial-destination", "chat",
-            "--o-sidebar-visibility", "hidden",
+            "--aurotrone-initial-tab", "chat", "--aurotrone-initial-destination", "chat",
+            "--aurotrone-sidebar-visibility", "hidden",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
         ]
         traced("launch paired isolated Gateway app") { app.launch() }
@@ -88,11 +88,11 @@ final class PhotoAttachmentLockUITests: XCTestCase {
     private func launchFixture() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
-            "--o-screenshot-mode",
-            "--o-initial-tab", "chat",
-            "--o-initial-destination", "chat",
-            "--o-sidebar-visibility", "hidden",
-            "--o-ui-test-readiness",
+            "--aurotrone-screenshot-mode",
+            "--aurotrone-initial-tab", "chat",
+            "--aurotrone-initial-destination", "chat",
+            "--aurotrone-sidebar-visibility", "hidden",
+            "--aurotrone-ui-test-readiness",
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US",
         ]

@@ -9,18 +9,18 @@ import {
   refreshPreparedModelRuntimeSnapshots,
 } from "../agents/prepared-model-runtime.js";
 import { closePreparedModelRuntimeSnapshots } from "../agents/prepared-model-runtime.lifecycle.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { collectErrorGraphCandidates } from "../infra/errors.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { getPluginInstance, type PluginInstanceHandle } from "./plugin-instance-scope.js";
 import { hasRetainedPluginRuntimeCloseError } from "./runtime-close-error.js";
 import { createColdPluginFixture } from "./test-helpers/cold-plugin-fixtures.js";
 
-export function generationModels(provider: string, apiKey?: string): OConfig["models"] {
+export function generationModels(provider: string, apiKey?: string): AurotroneConfig["models"] {
   return {
     providers: {
       [provider]: {
@@ -42,7 +42,7 @@ function hasCause(error: unknown, message: string): boolean {
   ]).some((candidate) => candidate instanceof Error && candidate.message === message);
 }
 
-function createFixture(state: OTestState, id: string, failure?: string) {
+function createFixture(state: AurotroneTestState, id: string, failure?: string) {
   const root = state.path(id);
   fs.mkdirSync(root);
   const fixture = createColdPluginFixture({ rootDir: root, pluginId: id, providerId: id });
@@ -68,7 +68,7 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
   });
 } };`,
   );
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       entries: { [id]: { workspace: state.workspaceDir } },
       defaults: { model: `${id}/local` },
@@ -95,7 +95,7 @@ module.exports = { id: ${JSON.stringify(id)}, register(api) {
 }
 
 type Fixture = ReturnType<typeof createFixture>;
-async function acquire(state: OTestState, fixture: Fixture) {
+async function acquire(state: AurotroneTestState, fixture: Fixture) {
   const lease = await acquireAgentRunPreparedModelRuntime(
     {
       config: fixture.config,
@@ -119,7 +119,7 @@ async function acquire(state: OTestState, fixture: Fixture) {
 }
 
 export async function verifyPreparedModelGenerationCleanup(scenario: "publication" | "arrivals") {
-  await withOTestState(
+  await withAurotroneTestState(
     { label: "retirement-observation", env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" } },
     async (state) => {
       const failure = "synthetic generation disposal failure";
@@ -152,7 +152,7 @@ export async function verifyPreparedModelGenerationCleanup(scenario: "publicatio
           assertFailure(await disposed);
           assert.ok((await instance.dispose()).errors.some((error) => hasCause(error, failure)));
           assert.throws(() => service.id, /retir|reload|disabled/);
-          const healthy: OConfig = {
+          const healthy: AurotroneConfig = {
             agents: { entries: { healthy: { workspace: state.workspaceDir } } },
             plugins: { enabled: false, slots: { memory: "none" } },
           };

@@ -27,7 +27,7 @@ afterEach(() => {
 describe("registered decision consumer admission", () => {
   function withChatProfile() {
     const cfg = {
-      agents: { defaults: { ...config.agents?.defaults, modelProfile: "o/gpt-5" } },
+      agents: { defaults: { ...config.agents?.defaults, modelProfile: "aurotrone/gpt-5" } },
     };
     setRuntimeConfigSnapshot(cfg);
     const dispatch = vi.fn(async () => answer);
@@ -47,7 +47,7 @@ describe("registered decision consumer admission", () => {
           version === 1
             ? api.runtime.decisions.evaluate(batch, request)
             : api.runtime.decisions.evaluateV2(v2, request);
-        await expect(pending).rejects.toMatchObject({ issues: ["o/gpt-5:mismatch:task"] });
+        await expect(pending).rejects.toMatchObject({ issues: ["aurotrone/gpt-5:mismatch:task"] });
         await expect(pending).rejects.toBe(resolve.mock.results.at(-1)?.value);
       }
       const preparation = { onProfileRejection: "unavailable" } as const;

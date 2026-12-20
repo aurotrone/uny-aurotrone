@@ -1,11 +1,11 @@
 import CryptoKit
 import Foundation
-import ONativeState
-import OProtocol
+import AurotroneNativeState
+import AurotroneProtocol
 import OSLog
 import Synchronization
 
-private typealias ProtoAnyCodable = OProtocol.AnyCodable
+private typealias ProtoAnyCodable = AurotroneProtocol.AnyCodable
 
 public actor GatewayChannelActor {
     nonisolated static func resolveRequestTimeoutMs(_ timeoutMs: Double?, defaultMs: Double) -> Double? {
@@ -606,10 +606,10 @@ public actor GatewayChannelActor {
         let options = self.connectOptions ?? GatewayConnectOptions(
             role: "operator",
             scopes: Self.defaultOperatorConnectScopes,
-            caps: [OGatewayClientCapability.ultrafast],
+            caps: [AurotroneGatewayClientCapability.ultrafast],
             commands: [],
             permissions: [:],
-            clientId: "o-macos",
+            clientId: "aurotrone-macos",
             clientMode: "ui",
             clientDisplayName: InstanceIdentity.displayName)
         let clientDisplayName = options.clientDisplayName ?? InstanceIdentity.displayName
@@ -1705,7 +1705,7 @@ extension GatewayChannelActor {
     private func wrap(_ error: Error, context: String) -> Error {
         if error is CancellationError ||
             error is RetryAfterRecoveryWake ||
-            error is ONativeStateError ||
+            error is AurotroneNativeStateError ||
             error is GatewayConnectAuthError ||
             error is GatewayExternalAuthorizationError ||
             error is GatewayProxyLoginError ||

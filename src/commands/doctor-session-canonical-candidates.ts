@@ -8,7 +8,7 @@ import {
 } from "../config/sessions/session-accessor.js";
 import { resolveDeliveryProvenCanonicalSessionKey } from "../config/sessions/store-entry.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveSessionStoreAgentId,
   resolveStoredSessionKeyForAgentStore,
@@ -25,7 +25,7 @@ import {
   parseAgentSessionKey,
 } from "../routing/session-key.js";
 import { matrixDmThreadEventId } from "../sessions/session-key-utils.js";
-import { createOAgentDatabasePathMatcher } from "../state/o-agent-db.paths.js";
+import { createAurotroneAgentDatabasePathMatcher } from "../state/aurotrone-agent-db.paths.js";
 
 export type CanonicalSessionCandidate = {
   agentId: string;
@@ -59,7 +59,7 @@ type CanonicalSessionRepairGroup = {
 };
 
 function collectCanonicalSessionCandidateFacts(
-  params: { cfg: OConfig; env: NodeJS.ProcessEnv },
+  params: { cfg: AurotroneConfig; env: NodeJS.ProcessEnv },
   stores: readonly ExistingAgentDatabaseTarget[],
 ): CanonicalSessionCandidateFact[] {
   const defaultAgentRemoved = !listAgentIds(params.cfg).includes(DEFAULT_AGENT_ID);
@@ -193,7 +193,7 @@ function collectCanonicalSessionCandidateFacts(
 
 export function resolveCanonicalSessionDestination(params: {
   canonicalKey: string;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   sourceAgentId?: string;
 }) {
@@ -217,11 +217,11 @@ export function resolveCanonicalSessionDestination(params: {
 export type CanonicalPlacementKey = { agentId: string; foldedKey: string; canonicalKey: string };
 
 export function collectCanonicalSessionRepairPlan(
-  params: { cfg: OConfig; env: NodeJS.ProcessEnv },
+  params: { cfg: AurotroneConfig; env: NodeJS.ProcessEnv },
   stores: readonly ExistingAgentDatabaseTarget[],
 ) {
   const candidates = collectCanonicalSessionCandidateFacts(params, stores);
-  const isSameDatabasePath = createOAgentDatabasePathMatcher();
+  const isSameDatabasePath = createAurotroneAgentDatabasePathMatcher();
   const byCanonicalKey = groupRecords(candidates, (candidate) => {
     const sentinelOwner =
       candidate.canonicalKey === "global" || candidate.canonicalKey === "unknown"

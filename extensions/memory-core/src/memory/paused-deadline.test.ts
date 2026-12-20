@@ -1,4 +1,4 @@
-import { createMemorySearchDeadlineControl } from "o/plugin-sdk/memory-core-host-engine-storage";
+import { createMemorySearchDeadlineControl } from "aurotrone/plugin-sdk/memory-core-host-engine-storage";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createPausedDeadline } from "./paused-deadline.js";
 

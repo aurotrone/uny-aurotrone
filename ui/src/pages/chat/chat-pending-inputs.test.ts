@@ -50,11 +50,11 @@ import { buildInitialChatSubmission, buildLocalUserMessage } from "./user-messag
 const pendingScope = { sessionKey, currentSessionId: sessionId };
 const userMessage = <Metadata extends Record<string, unknown>>(
   content: string,
-  __o: Metadata,
+  __aurotrone: Metadata,
 ) => ({
   role: "user",
   content,
-  __o,
+  __aurotrone,
 });
 function queuedSource(sendRunId: string, overrides: Partial<ChatQueueItem> = {}): ChatQueueItem {
   return { id: sendRunId, sendRunId, sessionKey, createdAt: 1, text: sendRunId, ...overrides };
@@ -168,8 +168,8 @@ describe("server-owned pending input display", () => {
       role: "custom",
       content: "Request failed.",
       timestamp: 110,
-      oRunError: { runId, summary: "Request failed." },
-      __o: { id: `${runId}:failure`, seq: 1, runId },
+      aurotroneRunError: { runId, summary: "Request failed." },
+      __aurotrone: { id: `${runId}:failure`, seq: 1, runId },
     });
     const options = { pendingInputs: [failed], canResend: true };
     const items = threadItems({
@@ -664,7 +664,7 @@ describe("server-owned pending input display", () => {
         installOutboxBrowserStorage();
       }
       const history = [
-        { role: "assistant", content: "Still working", __o: { id: "reply-1", seq: 1 } },
+        { role: "assistant", content: "Still working", __aurotrone: { id: "reply-1", seq: 1 } },
       ];
       const imageBase64 =
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jh0cAAAAASUVORK5CYII=";
@@ -721,7 +721,7 @@ describe("server-owned pending input display", () => {
           }
         : undefined;
       if (reference && payloadOwner) {
-        sessionStorage.setItem("o.control.outboxTab.v1", reference.tabId);
+        sessionStorage.setItem("aurotrone.control.outboxTab.v1", reference.tabId);
         const stored = await payloadRead.readOutboxPayload(payloadOwner, reference);
         if (stored.status !== "ready") {
           throw new Error(`Expected stored custody bytes: ${stored.reason}`);
@@ -777,7 +777,7 @@ describe("server-owned pending input display", () => {
     const canonical = {
       role,
       content: "Earlier result",
-      __o: { id: "another-entry", runId: input.runId },
+      __aurotrone: { id: "another-entry", runId: input.runId },
     };
     const host = makeChatHost({ ...pendingScope, chatMessages: [canonical] });
     applyChatPendingInputs(host, page);

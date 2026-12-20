@@ -1,5 +1,5 @@
 import { resolveGatewayPublicOrigin } from "../config/gateway-public-origin.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   resolveGatewayInteractiveSurfaceAuth,
   resolveGatewayProbeSurfaceAuth,
@@ -97,7 +97,7 @@ export function resolveGatewayUrlOverride(params: {
 }
 
 export async function resolveGatewayClientBootstrap(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   gatewayUrl?: string;
   explicitAuth?: ExplicitGatewayAuth;
   env?: NodeJS.ProcessEnv;
@@ -114,7 +114,7 @@ export async function resolveGatewayClientBootstrap(params: {
   allowStoredOriginAuth?: (scope: string) => boolean | Promise<boolean>;
   overrideAuthErrorHint?: string;
   buildConnectionDetails?: (options: {
-    config: OConfig;
+    config: AurotroneConfig;
     url?: string;
     configPath?: string;
     urlSource?: "cli" | "env";

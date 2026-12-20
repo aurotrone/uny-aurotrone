@@ -13,7 +13,7 @@ describe("diagnostic memory headroom", () => {
   let pressures: DiagnosticMemoryPressureEvent[];
   let stop: () => void;
   const retire = vi.fn();
-  const critical = channel("o.memory.critical");
+  const critical = channel("aurotrone.memory.critical");
 
   beforeEach(() => {
     resetDiagnosticEventsForTest();

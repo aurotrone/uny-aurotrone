@@ -2,14 +2,14 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
-import { resolveOAgentSqlitePath } from "./o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "./aurotrone-agent-db.paths.js";
 
 export const AUROTRONE_AGENT_SCHEMA_V21_SQL = fs.readFileSync(
-  new URL("../../test/fixtures/sqlite/o-agent-schema-v21.sql", import.meta.url),
+  new URL("../../test/fixtures/sqlite/aurotrone-agent-schema-v21.sql", import.meta.url),
   "utf8",
 );
 
-export function seedOAgentSchemaV21(database: DatabaseSync, agentId = "main"): void {
+export function seedAurotroneAgentSchemaV21(database: DatabaseSync, agentId = "main"): void {
   database.exec(AUROTRONE_AGENT_SCHEMA_V21_SQL);
   database.exec("PRAGMA user_version = 21");
   database
@@ -20,14 +20,14 @@ export function seedOAgentSchemaV21(database: DatabaseSync, agentId = "main"): v
 }
 
 export function materializeV21WorkerAgentDatabase(stateDir: string): string {
-  const databasePath = resolveOAgentSqlitePath({
+  const databasePath = resolveAurotroneAgentSqlitePath({
     agentId: "worker-1",
     env: { AUROTRONE_STATE_DIR: stateDir },
   });
   fs.mkdirSync(path.dirname(databasePath), { recursive: true });
   const database = new (requireNodeSqlite().DatabaseSync)(databasePath);
   try {
-    seedOAgentSchemaV21(database, "worker-1");
+    seedAurotroneAgentSchemaV21(database, "worker-1");
   } finally {
     database.close();
   }

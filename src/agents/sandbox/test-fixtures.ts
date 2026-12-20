@@ -7,8 +7,8 @@ export function createSandboxTestContext(params?: {
   const overrides = params?.overrides ?? {};
   const { docker: _unusedDockerOverrides, ...sandboxOverrides } = overrides;
   const docker = {
-    image: "o-sandbox:trixie-slim",
-    containerPrefix: "o-sbx-",
+    image: "aurotrone-sandbox:trixie-slim",
+    containerPrefix: "aurotrone-sbx-",
     network: "none",
     user: "1000:1000",
     workdir: "/workspace",
@@ -33,9 +33,9 @@ export function createSandboxTestContext(params?: {
     workspaceDir: "/tmp/workspace",
     agentWorkspaceDir: "/tmp/workspace",
     workspaceAccess: "rw",
-    runtimeId: "o-sbx-test",
-    runtimeLabel: "o-sbx-test",
-    containerName: "o-sbx-test",
+    runtimeId: "aurotrone-sbx-test",
+    runtimeLabel: "aurotrone-sbx-test",
+    containerName: "aurotrone-sbx-test",
     containerWorkdir: "/workspace",
     tools: { allow: ["*"], deny: [] },
     browserAllowHostControl: false,

@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { normalizeE164 } from "o/plugin-sdk/account-resolution";
-import type { MarkdownTableMode } from "o/plugin-sdk/config-contracts";
-import { chunkMarkdownTextWithMode, type ChunkMode } from "o/plugin-sdk/reply-chunking";
-import { logVerbose, shouldLogVerbose } from "o/plugin-sdk/runtime-env";
+import { normalizeE164 } from "aurotrone/plugin-sdk/account-resolution";
+import type { MarkdownTableMode } from "aurotrone/plugin-sdk/config-contracts";
+import { chunkMarkdownTextWithMode, type ChunkMode } from "aurotrone/plugin-sdk/reply-chunking";
+import { logVerbose, shouldLogVerbose } from "aurotrone/plugin-sdk/runtime-env";
 import {
   FormatCapabilityProfile,
   type MarkdownIR,
@@ -11,8 +11,8 @@ import {
   renderMarkdownIRChunksWithinLimit,
   renderMarkdownWithMarkers,
   sliceMarkdownIR,
-} from "o/plugin-sdk/text-chunking";
-import { CONFIG_DIR, resolveUserPath } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/text-chunking";
+import { CONFIG_DIR, resolveUserPath } from "aurotrone/plugin-sdk/text-utility-runtime";
 
 const WHATSAPP_FORMAT_CAPABILITIES = FormatCapabilityProfile.define({
   mechanism: "markdown",

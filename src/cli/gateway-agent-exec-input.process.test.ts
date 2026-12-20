@@ -37,7 +37,7 @@ it.each(
     { method, args, shell: undefined },
   ]),
 )("operator CLI $method with exec marker $shell", async ({ args, method, shell }) => {
-  const root = tempDirs.make("o-cli-input-origin-");
+  const root = tempDirs.make("aurotrone-cli-input-origin-");
   const token = "cli-input-fixture-token";
   const server = new WebSocketServer({ host: "127.0.0.1", port: 0 });
   const calls: string[] = [];

@@ -31,7 +31,7 @@ function writePackage(
 }
 
 function fixture() {
-  const repoRoot = tempDirs.make("o-plugin-runtime-check-");
+  const repoRoot = tempDirs.make("aurotrone-plugin-runtime-check-");
   return {
     repoRoot,
     check: (id: string) =>

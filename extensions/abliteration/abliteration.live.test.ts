@@ -1,5 +1,5 @@
-import { completeSimple, type Model } from "o/plugin-sdk/llm";
-import { extractNonEmptyAssistantText, isLiveTestEnabled } from "o/plugin-sdk/test-live";
+import { completeSimple, type Model } from "aurotrone/plugin-sdk/llm";
+import { extractNonEmptyAssistantText, isLiveTestEnabled } from "aurotrone/plugin-sdk/test-live";
 import { describe, expect, it } from "vitest";
 import {
   createLiveValueTool,

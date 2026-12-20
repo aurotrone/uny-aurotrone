@@ -12,11 +12,11 @@ import { isPostgresSqlConnection } from "../../infra/sql-connection.js";
 import { supportsSqliteSubqueryOrderReuse } from "../../infra/sqlite-native-runtime.js";
 import { runSqliteReadSnapshotSync } from "../../infra/sqlite-transaction.js";
 import { readSqliteFreePageCount } from "../../infra/sqlite-wal-reclamation.js";
-import type { OAgentDatabase } from "../../state/o-agent-db-contract.js";
-import { withOAgentDatabaseReadOnly } from "../../state/o-agent-db-readonly.js";
-import type { DB } from "../../state/o-agent-db.generated.js";
-import { SESSION_TRANSCRIPT_COLD_CLEANUP_MARKS_TABLE } from "../../state/o-agent-session-transcript-archive-schema.js";
-import { tableExists } from "../../state/o-state-db-schema-helpers.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db-contract.js";
+import { withAurotroneAgentDatabaseReadOnly } from "../../state/aurotrone-agent-db-readonly.js";
+import type { DB } from "../../state/aurotrone-agent-db.generated.js";
+import { SESSION_TRANSCRIPT_COLD_CLEANUP_MARKS_TABLE } from "../../state/aurotrone-agent-session-transcript-archive-schema.js";
+import { tableExists } from "../../state/aurotrone-state-db-schema-helpers.js";
 import type {
   SessionColdBatchInput,
   SessionColdCleanupCursor,
@@ -46,7 +46,7 @@ import {
 export type SessionDetachmentCursor = { archived_at: number; session_key: string };
 
 export function selectArchivedSessionDetachmentCandidates(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   cutoff: number,
   limit: number,
   cursor?: SessionDetachmentCursor,
@@ -99,7 +99,7 @@ export function sessionDetachmentHasAdmission(
   return false;
 }
 
-function hasOldWindow(database: Pick<OAgentDatabase, "db">, beforeMs: number) {
+function hasOldWindow(database: Pick<AurotroneAgentDatabase, "db">, beforeMs: number) {
   return Boolean(
     executeSqliteQueryTakeFirstSync(
       database.db,
@@ -128,7 +128,7 @@ export function isColdStoreIdle(
   input: Pick<SessionColdBatchOptions, "beforeMs" | "deferIdlePageReclamation"> &
     Pick<SessionColdBatchInput, "cleanupIdleFingerprint">,
 ) {
-  const result = withOAgentDatabaseReadOnly(
+  const result = withAurotroneAgentDatabaseReadOnly(
     (database) =>
       runSqliteReadSnapshotSync(
         database.db,
@@ -158,7 +158,7 @@ export function isColdStoreIdle(
 }
 
 function selectColdWindows(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   input: SessionColdBatchInput,
   slots: number,
   excluded: string[],
@@ -297,7 +297,7 @@ function selectColdWindows(
 }
 
 export function selectSessionColdBatch(input: SessionColdBatchInput, assertCurrent?: () => void) {
-  return withOAgentDatabaseReadOnly(
+  return withAurotroneAgentDatabaseReadOnly(
     (database) =>
       runSqliteReadSnapshotSync(
         database.db,
@@ -429,7 +429,7 @@ function projectColdCleanupCandidate(eb: ExpressionBuilder<DB, "transcript_event
   ];
 }
 
-function readSessionColdCleanupFingerprint(database: Pick<OAgentDatabase, "db">): string {
+function readSessionColdCleanupFingerprint(database: Pick<AurotroneAgentDatabase, "db">): string {
   const row = executeSqliteQuerySync(
     database.db,
     getNodeSqliteKysely<DB>(database.db)
@@ -444,7 +444,7 @@ function readSessionColdCleanupFingerprint(database: Pick<OAgentDatabase, "db">)
 }
 
 function selectSessionColdCleanupSessions(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   limit: number,
   cursor?: SessionColdCleanupCursor,
 ): SessionColdCleanupSelection {
@@ -691,7 +691,7 @@ function selectSessionColdCleanupSessions(
 }
 
 function readSessionColdMaxSeq(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionId: string,
 ): number {
   return (
@@ -706,7 +706,7 @@ function readSessionColdMaxSeq(
 }
 
 export function readSessionAdmissionProtectionKeys(
-  database: Pick<OAgentDatabase, "db">,
+  database: Pick<AurotroneAgentDatabase, "db">,
   sessionIds: readonly string[],
   assertCurrent?: () => void,
 ): Set<string> {

@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { AgentToolsConfig } from "../config/types.tools.js";
 import {
   resolveEffectiveToolFsRootExpansionAllowed,
   resolveEffectiveToolFsWorkspaceOnly,
-  resolveOToolsFsPolicy,
+  resolveAurotroneToolsFsPolicy,
 } from "./tool-fs-policy.js";
 
-function policy(tools: OConfig["tools"], agentTools?: AgentToolsConfig) {
-  const cfg: OConfig = { tools };
+function policy(tools: AurotroneConfig["tools"], agentTools?: AgentToolsConfig) {
+  const cfg: AurotroneConfig = { tools };
   if (agentTools) {
     cfg.agents = { entries: { main: { tools: agentTools } } };
   }
@@ -95,16 +95,16 @@ describe("resolveEffectiveToolFsRootExpansionAllowed", () => {
   });
 });
 
-describe("resolveOToolsFsPolicy", () => {
+describe("resolveAurotroneToolsFsPolicy", () => {
   it("lets an explicit session permission mode decide and pins its root", () => {
     expect(
-      resolveOToolsFsPolicy({
+      resolveAurotroneToolsFsPolicy({
         ...policy({ fs: { workspaceOnly: false } }),
         sessionPermissionPolicy: { mode: "workspace", root: "/work/root" },
       }),
     ).toEqual({ workspaceOnly: true, readOnly: false, root: "/work/root" });
     expect(
-      resolveOToolsFsPolicy({
+      resolveAurotroneToolsFsPolicy({
         ...policy({ fs: { workspaceOnly: true } }),
         sessionPermissionPolicy: { mode: "full", root: "/work/root" },
       }),
@@ -113,7 +113,7 @@ describe("resolveOToolsFsPolicy", () => {
 
   it("keeps the subagent attachment root readable without widening the workspace", () => {
     expect(
-      resolveOToolsFsPolicy({
+      resolveAurotroneToolsFsPolicy({
         ...policy({ fs: { workspaceOnly: true } }),
         attachmentReadRoot: "/state/attachments/child",
       }),
@@ -123,18 +123,18 @@ describe("resolveOToolsFsPolicy", () => {
       readOnlyRoots: ["/state/attachments/child"],
     });
     expect(
-      resolveOToolsFsPolicy({ cfg: {}, agentId: "main", attachmentReadRoot: "/x" }),
+      resolveAurotroneToolsFsPolicy({ cfg: {}, agentId: "main", attachmentReadRoot: "/x" }),
     ).toBeUndefined();
   });
 
   it("retains read-only session and participant restrictions", () => {
     expect(
-      resolveOToolsFsPolicy({
+      resolveAurotroneToolsFsPolicy({
         sessionPermissionPolicy: { mode: "read-only", root: "/workspace" },
       }),
     ).toMatchObject({ readOnly: true, workspaceOnly: true });
     expect(
-      resolveOToolsFsPolicy({
+      resolveAurotroneToolsFsPolicy({
         sessionPermissionPolicy: { mode: "full", sourceMode: "full", root: "/workspace" },
         participationCeiling: {
           kind: "send",

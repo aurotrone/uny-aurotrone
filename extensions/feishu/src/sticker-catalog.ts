@@ -1,4 +1,4 @@
-import { readStringParam } from "o/plugin-sdk/param-readers";
+import { readStringParam } from "aurotrone/plugin-sdk/param-readers";
 import type { AurotroneConfig } from "../runtime-api.js";
 import type { FeishuConfig, ResolvedFeishuAccount } from "./types.js";
 

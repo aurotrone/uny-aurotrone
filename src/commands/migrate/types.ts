@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { MigrationPlan } from "../../plugins/types.js";
 
 export type MigrateCommonOptions = {
@@ -12,7 +12,7 @@ export type MigrateCommonOptions = {
   verifyPluginApps?: boolean;
   json?: boolean;
   suppressPlanLog?: boolean;
-  configOverride?: OConfig;
+  configOverride?: AurotroneConfig;
   configPatchMode?: "return";
   targetAgentId?: string;
   itemKinds?: string[];

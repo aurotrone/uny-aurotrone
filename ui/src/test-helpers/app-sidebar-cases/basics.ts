@@ -100,7 +100,7 @@ it("explains why a read-only connection cannot create a session", async () => {
   await sidebar.updateComplete;
   const link = find(".sidebar-session-toolbar .sidebar-new-session")!;
   expect(link.getAttribute("aria-disabled")).toBe("true");
-  expect(link.closest("o-tooltip")?.content).toBe(
+  expect(link.closest("aurotrone-tooltip")?.content).toBe(
     "You don’t have permission to create a session.",
   );
 });

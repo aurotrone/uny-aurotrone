@@ -1,4 +1,4 @@
-import type { ControlUiHost } from "o/plugin-sdk/control-ui";
+import type { ControlUiHost } from "aurotrone/plugin-sdk/control-ui";
 import { workboardReadAccess, type GatewayBrowserClient } from "../api/gateway.ts";
 import {
   cardsWithPendingDrops,

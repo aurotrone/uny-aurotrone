@@ -19,7 +19,7 @@ import {
   setRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   createGatewayUpdateLifecycle,
   type UpdateCheckLifecycle,
@@ -41,7 +41,7 @@ vi.mock("../../version.js", async (importOriginal) => ({
 
 const prepareUpdate = vi.hoisted(() => vi.fn(async () => ({ status: "failed" })));
 const install = vi.hoisted((): { root: string; kind: "git" | "package" | "unknown" } => ({
-  root: "/tmp/o-checkout",
+  root: "/tmp/aurotrone-checkout",
   kind: "git",
 }));
 vi.mock("../../update/run.js", async (importOriginal) => ({
@@ -65,7 +65,7 @@ vi.mock("../../infra/update-install-status.js", async (importOriginal) => ({
 vi.mock("../../infra/ocm-update-client.js", () => ({ resolveOcmUpdateManager: async () => null }));
 
 type PolicyContext = {
-  getRuntimeConfig: () => OConfig;
+  getRuntimeConfig: () => AurotroneConfig;
   broadcast: ReturnType<typeof vi.fn>;
 };
 const policyHost = vi.hoisted(() => ({
@@ -83,13 +83,13 @@ vi.mock("../server-plugin-in-process-dispatch.js", () => ({
   },
 }));
 
-let policyConfig: OConfig;
+let policyConfig: AurotroneConfig;
 let lifecycle: UpdateCheckLifecycle;
 let home: TempHomeEnv;
 beforeEach(async () => {
-  home = await createTempHomeEnv("o-update-run-git-");
+  home = await createTempHomeEnv("aurotrone-update-run-git-");
   lifecycle = createGatewayUpdateLifecycle(createTestGatewayScheduler());
-  install.root = "/tmp/o-checkout";
+  install.root = "/tmp/aurotrone-checkout";
   install.kind = "git";
   scheduleGatewayRestart.mockClear();
   policyHost.context = undefined;
@@ -135,8 +135,8 @@ async function invoke(
 async function invokeInstalledUpdate(prepare: (root: string) => Promise<void>) {
   install.root = await fs.mkdtemp(path.join(home.home, "host-owned-"));
   vi.spyOn(
-    await import("../../infra/o-root.js"),
-    "resolveOPackageRoot",
+    await import("../../infra/aurotrone-root.js"),
+    "resolveAurotronePackageRoot",
   ).mockResolvedValue(install.root);
   const resolveManager = vi.spyOn(
     await import("../../infra/ocm-update-client.js"),
@@ -234,13 +234,13 @@ it("refuses an app-owned Gateway update before delegation, history, or restart e
   const installOwner = createMacosAppInstallOwner();
   const respond = await invokeInstalledUpdate(async (root) => {
     await fs.writeFile(
-      path.join(root, "o-install-owner.json"),
+      path.join(root, "aurotrone-install-owner.json"),
       JSON.stringify(installOwner),
     );
   });
   expect(respond).toHaveBeenCalledExactlyOnceWith(false, undefined, {
     code: "UNAVAILABLE",
-    message: "Managed by O.app. Update O.app to update this Gateway.",
+    message: "Managed by Aurotrone.app. Update Aurotrone.app to update this Gateway.",
     details: { reason: "host-owned-install", installOwner },
     retryable: false,
   });
@@ -421,7 +421,7 @@ it.each(["git", "package"] as const)(
     expect(payload).toMatchObject({ runId: null, ok: false, code: "installation-mismatch" });
     expect(payload.message).toContain(install.root);
     expect(payload.message).toContain("Nothing changed.");
-    expect(payload.message).toContain(`${install.root}/o.mjs update`);
+    expect(payload.message).toContain(`${install.root}/aurotrone.mjs update`);
     expect(await listUpdateRunsAsync()).toEqual([]);
     expect(prepareUpdate).not.toHaveBeenCalled();
   },
@@ -485,7 +485,7 @@ it("matches a forwarding installation whose launcher marker names a symlinked st
   const prefix = await fs.realpath(
     await fs.mkdir(resolvePrefix(), { recursive: true }).then(() => resolvePrefix()),
   );
-  await fs.writeFile(path.join(prefix, "o-launcher.mjs"), "");
+  await fs.writeFile(path.join(prefix, "aurotrone-launcher.mjs"), "");
   const alias = path.join(home.home, "state-alias");
   await fs.symlink(path.dirname(prefix), alias);
   install.kind = "package";
@@ -493,7 +493,7 @@ it("matches a forwarding installation whose launcher marker names a symlinked st
   await fs.mkdir(install.root, { recursive: true });
   await fs.writeFile(
     path.join(install.root, ".aurotrone-launcher"),
-    path.join(alias, path.basename(prefix), "o-launcher.mjs"),
+    path.join(alias, path.basename(prefix), "aurotrone-launcher.mjs"),
   );
   const { payload } = await invoke({
     checkout: { packageRoot: path.join(prefix, "aurotrone") },
@@ -508,7 +508,7 @@ it("prepares package installs through the release path on the stable channel", a
   await vi.waitFor(() =>
     expect(prepareUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
-        runningRoot: "/tmp/o-checkout",
+        runningRoot: "/tmp/aurotrone-checkout",
         channel: "stable",
       }),
     ),
@@ -541,14 +541,14 @@ it("refuses an unrecognized installation before recording or preparing an update
   expect(prepareUpdate).not.toHaveBeenCalled();
 });
 
-async function preparePolicyCase(config: OConfig) {
+async function preparePolicyCase(config: AurotroneConfig) {
   policyConfig = config;
   setRuntimeConfigSnapshot(config);
   install.root = path.join(home.home, "policy-install");
   await fs.mkdir(install.root);
   vi.spyOn(
-    await import("../../infra/o-root.js"),
-    "resolveOPackageRoot",
+    await import("../../infra/aurotrone-root.js"),
+    "resolveAurotronePackageRoot",
   ).mockResolvedValue(install.root);
   policyHost.context = { getRuntimeConfig: () => policyConfig, broadcast: vi.fn() };
   return vi
@@ -708,7 +708,7 @@ it.each(["revoked", "reassigned", "unchanged", "webchat", "channel-less"])(
 it.each(["slack", "discord"] as const)(
   "executes the prompt-advertised update with the trusted %s requester",
   async (channel) => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       plugins: { enabled: false },
       tools: { profile: "coding" },
       commands: { ownerAllowFrom: [channel + ":owner"] },

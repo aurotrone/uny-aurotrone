@@ -9,7 +9,7 @@ import {
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../config/io.js";
-import { createOCodingTools } from "./agent-tools.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
 import {
   type CapturedEnvironment,
   type CapturedNodeEnvironment,
@@ -343,7 +343,7 @@ it("lets lazy before_tool_call see invalid workdirs before failing unchanged par
     vi.fn(async () => ({ LAZY_PLUGIN_SAFE: "yes" })),
   );
 
-  const exec = createOCodingTools({
+  const exec = createAurotroneCodingTools({
     agentId: "main",
     sessionKey,
     cwd: process.cwd(),

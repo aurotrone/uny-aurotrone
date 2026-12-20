@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { discoverConfigWidePluginManifestRegistry } from "../config/io.plugin-metadata.js";
-import { writeOConfig } from "../config/test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import { writeAurotroneConfig } from "../config/test-helpers.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as migrationCheckpoint from "../infra/startup-migration-checkpoint.js";
 import { hasActiveStartupMigrationLeaseForTest } from "../infra/startup-migration-checkpoint.test-support.js";
 import {
@@ -22,9 +22,9 @@ import {
 import { resolvePluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.js";
 import type { PluginMetadataSnapshot } from "../plugins/plugin-metadata-snapshot.types.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { createConfigPreflightSnapshotReader } from "./config-preflight-snapshot.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
 import { createDoctorPluginMetadataSnapshotScope } from "./doctor/shared/plugin-metadata-snapshot-scope.js";
@@ -62,13 +62,13 @@ const expectNotPersisted = () => {
 const writeJson = (file: string, value: unknown) => fs.writeFile(file, JSON.stringify(value));
 const snapshotVersion = (snapshot: PluginMetadataSnapshot | undefined, name = "fixture") =>
   snapshot?.plugins.find((p) => p.id === `preflight-${name}`)?.version;
-const discover = (config: OConfig, workspaceDir?: string) =>
+const discover = (config: AurotroneConfig, workspaceDir?: string) =>
   discoverConfigWidePluginManifestRegistry({ config, env: process.env, workspaceDir });
 
 async function withPreflightPluginFixture(
   run: (
     writeVersion: (version: string) => Promise<void>,
-    config: OConfig,
+    config: AurotroneConfig,
     workspaces: Record<string, string>,
   ) => Promise<void>,
   workspaceNames: string[] = [],
@@ -97,7 +97,7 @@ async function withPreflightPluginFixture(
           version,
           aurotrone: { extensions: ["./index.js"] },
         });
-        await writeJson(path.join(root, "o.plugin.json"), {
+        await writeJson(path.join(root, "aurotrone.plugin.json"), {
           id,
           version,
           configSchema: { type: "object", properties: { label: { type: "string" } } },
@@ -105,7 +105,7 @@ async function withPreflightPluginFixture(
       }
     };
     await writeVersion("1.0.0");
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       meta: { migrations: { webhookListeners: true } },
       plugins: { allow: plugins.map(({ id }) => id) },
     };
@@ -124,8 +124,8 @@ async function withPreflightPluginFixture(
     } else {
       config.plugins!.load = { paths: plugins.map(({ root }) => root) };
     }
-    await writeOConfig(home, config);
-    openOStateDatabase({ env: process.env });
+    await writeAurotroneConfig(home, config);
+    openAurotroneStateDatabase({ env: process.env });
     await run(writeVersion, config, workspaces);
   });
 }
@@ -135,7 +135,7 @@ const readPluginPreflight = async () => {
   return snapshots.read(metadataReadOptions);
 };
 
-afterEach(() => closeOStateDatabaseForTest());
+afterEach(() => closeAurotroneStateDatabaseForTest());
 
 it("admits validated derived metadata while the startup writer lease is unavailable", async () => {
   await withPreflightPluginFixture(async () => {
@@ -229,7 +229,7 @@ it.each(["secondary-schema", "duplicate-owner"])(
         } else {
           const manifestPath = path.join(
             pluginRoot(workspaces.beta!, "preflight-beta"),
-            "o.plugin.json",
+            "aurotrone.plugin.json",
           );
           const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
           await writeJson(manifestPath, { ...manifest, id: "preflight-alpha" });

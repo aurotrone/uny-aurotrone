@@ -189,7 +189,7 @@ async function readCodexRolloutSummary(file: string) {
     }
     if (
       payload?.type === "message" &&
-      JSON.stringify(payload).includes("external_o_current_sender")
+      JSON.stringify(payload).includes("external_aurotrone_current_sender")
     ) {
       fromGatewaySender = true;
     }

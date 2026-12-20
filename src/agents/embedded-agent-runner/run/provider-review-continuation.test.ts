@@ -253,11 +253,11 @@ describe("explicit direct Responses continuation", () => {
       const f = await fixture(transport, [created, completed], strategy);
       const carrier = {
         role: "custom" as const,
-        customType: "o.runtime-context",
+        customType: "aurotrone.runtime-context",
         content: "Runtime context must survive continuation.\n",
         display: false,
         details: {
-          source: "o-runtime-context",
+          source: "aurotrone-runtime-context",
           runtimeContextCarrier: true,
         },
         timestamp: 3,

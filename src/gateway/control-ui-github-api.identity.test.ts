@@ -5,7 +5,7 @@ import {
   clearRuntimeConfigSnapshot,
 } from "../config/runtime-snapshot.js";
 import type { GatewayControlUiConfig as UiConfig } from "../config/types.gateway.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   setActiveDegradedSecretOwners,
   SecretSurfaceUnavailableError,
@@ -26,7 +26,7 @@ afterEach(() => {
 const coldToken = { source: "store", provider: "default", id: "PREVIEW_TOKEN" } as const;
 const enterpriseHost = "ghe.example.test";
 const ambient = { GH_TOKEN: "ambient-gh", GITHUB_TOKEN: "ambient-github" };
-function previewConfig(github: UiConfig["github"], host?: string): OConfig {
+function previewConfig(github: UiConfig["github"], host?: string): AurotroneConfig {
   return { gateway: { github: { host }, controlUi: { github } } };
 }
 
@@ -60,14 +60,14 @@ it.each([
     previewConfig({ host: enterpriseHost, token: "enterprise-token" }, enterpriseHost),
     "enterprise-token",
   ],
-] satisfies [string, OConfig, string | undefined][])("%s", (_name, config, expected) => {
+] satisfies [string, AurotroneConfig, string | undefined][])("%s", (_name, config, expected) => {
   expect(githubApiToken(ambient, config)).toBe(expected);
 });
 
 it.each([
   ["unmaterialized SecretRef", previewConfig({ token: coldToken }), true],
   ["mismatched host", previewConfig({ token: "public-service-token" }, enterpriseHost), false],
-] satisfies [string, OConfig, boolean][])(
+] satisfies [string, AurotroneConfig, boolean][])(
   "fails closed for %s",
   (_name, config, configured) => {
     expect(() => githubApiToken({ GH_TOKEN: "public-token" }, config)).toThrow(

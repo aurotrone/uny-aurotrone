@@ -10,7 +10,7 @@ import * as profileAuthority from "../state/user-channel-identity-operations.js"
 import { connectUserModelAccount, listUserProfileAuthLinks } from "../state/user-model-accounts.js";
 import { linkEmail } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { ModelAccountConnectAuthorityError } from "./model-account-connect-errors.js";
 import { createModelAccountConnectService } from "./model-account-connect.js";
 import { prepareGatewayOperatorRunAuthority } from "./operator-run-authority.js";
@@ -41,7 +41,7 @@ function withFixture(
   options: Parameters<typeof createFixture>,
   run: (fixture: Awaited<ReturnType<typeof createFixture>>) => Promise<void>,
 ) {
-  return withOTestState({ layout: "state-only" }, async () =>
+  return withAurotroneTestState({ layout: "state-only" }, async () =>
     run(await createFixture(...options)),
   );
 }

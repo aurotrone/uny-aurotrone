@@ -7,7 +7,7 @@ import {
 } from "../infra/sqlite-schema-facts.js";
 import { extractSqliteTableSchema } from "../infra/sqlite-schema-sql.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
-import { AUROTRONE_AGENT_SCHEMA_SQL } from "./o-agent-schema.js";
+import { AUROTRONE_AGENT_SCHEMA_SQL } from "./aurotrone-agent-schema.js";
 
 export const STANDING_INTENTS_TABLE = "standing_intents";
 export const STANDING_INTENTS_FTS_TABLE = "standing_intents_fts";
@@ -59,7 +59,7 @@ function hasCurrentStandingIntentsSchema(db: DatabaseSync): boolean {
   }
 }
 
-export function ensureOAgentStandingIntentsSchema(
+export function ensureAurotroneAgentStandingIntentsSchema(
   db: DatabaseSync,
   transact?: <T>(run: () => T) => T,
 ): void {

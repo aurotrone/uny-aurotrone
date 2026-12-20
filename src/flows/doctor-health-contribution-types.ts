@@ -5,7 +5,7 @@ import type { DoctorOptions, DoctorPrompter } from "../commands/doctor-prompter.
 import type { DoctorConfigReferenceSource } from "../commands/doctor/shared/config-flow-steps.js";
 import type { ProviderRename } from "../commands/doctor/shared/provider-rename.js";
 import type { ConfigWritePostCommitError } from "../config/io.write-errors.js";
-import type { ConfigFileSnapshot, OConfig } from "../config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../config/types.aurotrone.js";
 import type { buildGatewayConnectionDetails } from "../gateway/call.js";
 import type {
   LegacyStateMigrationStepReceipt,
@@ -21,8 +21,8 @@ import type { DoctorHealthCheck } from "./health-check-runner-types.js";
 import type { HealthCheckContext, HealthFinding } from "./health-checks.js";
 
 type DoctorConfigResult = {
-  cfg: OConfig;
-  heartbeatMigrationSource?: OConfig;
+  cfg: AurotroneConfig;
+  heartbeatMigrationSource?: AurotroneConfig;
   warnings?: string[];
   referenceSource?: DoctorConfigReferenceSource;
   path?: string;
@@ -45,14 +45,14 @@ type DoctorConfigResult = {
   retiredAuthProfileCleanupPlans?: readonly RetiredAuthProfileCleanupPlan[];
   blockedCodexModelIdentities?: readonly string[];
   openAICodexAuthProfileIdMap?: ReadonlyMap<string, string>;
-  retiredModelRefConfig?: Pick<OConfig, "agents" | "models">;
+  retiredModelRefConfig?: Pick<AurotroneConfig, "agents" | "models">;
   providerRenames?: readonly ProviderRename[];
   runWithPluginMetadataSnapshot?: PluginMetadataSnapshotScopeRunner;
   invalidatePluginMetadataSnapshot?: () => void;
   stateMigrationStepReceipts?: LegacyStateMigrationStepReceipt[];
   postSessionPluginMigration?: PreparedPostSessionPluginMigration;
   postSessionPluginMigrationPlanBound?: boolean;
-  preflightLegacyStateConfig?: OConfig;
+  preflightLegacyStateConfig?: AurotroneConfig;
 };
 
 export type DoctorHealthFlowContext = {
@@ -61,8 +61,8 @@ export type DoctorHealthFlowContext = {
   options: DoctorOptions;
   prompter: DoctorPrompter;
   configResult: DoctorConfigResult;
-  cfg: OConfig;
-  cfgForPersistence: OConfig;
+  cfg: AurotroneConfig;
+  cfgForPersistence: AurotroneConfig;
   configResultWriteCommitted?: boolean;
   externalConfigRepairsPending?: boolean;
   configWriteRefusal?: "validation" | "cron-owner-safety" | "include-ownership" | "config-conflict";

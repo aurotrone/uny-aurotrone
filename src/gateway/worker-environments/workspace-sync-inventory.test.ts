@@ -28,7 +28,7 @@ const startBroker = useSpawnBrokerTestFixture(afterEach);
 afterEach(restoreMocksAndEnvs);
 
 function commandFixture() {
-  const root = tempDirs.make("o-workspace-inventory-");
+  const root = tempDirs.make("aurotrone-workspace-inventory-");
   return { root, outputPath: path.join(root, "output"), controller: new AbortController() };
 }
 
@@ -83,7 +83,7 @@ function interceptOutput(target: string, intercept: (handle: FileHandle) => File
 }
 
 async function workspace(entries: Record<string, string> = {}, committed = false) {
-  const root = await fs.realpath(tempDirs.make("o-workspace-inventory-"));
+  const root = await fs.realpath(tempDirs.make("aurotrone-workspace-inventory-"));
   await git(root, "init", "--quiet");
   await files(root, entries);
   if (committed) {
@@ -94,7 +94,7 @@ async function workspace(entries: Record<string, string> = {}, committed = false
 }
 
 async function git(root: string, ...args: string[]): Promise<string> {
-  const identity = ["-c", "user.name=Aurotrone Test", "-c", "user.email=test@o.invalid"];
+  const identity = ["-c", "user.name=Aurotrone Test", "-c", "user.email=test@aurotrone.invalid"];
   const result = await runCommandWithTimeout(["git", "-C", root, ...identity, ...args], {
     timeoutMs: 10_000,
   });
@@ -232,7 +232,7 @@ describe("runWorkspaceInventoryCommandToFile", () => {
     async ({ operation, firstFailure, cancelRemaining }) => {
       const controller = new AbortController();
       const root = await workspace({ ".worktreeinclude": "selected.txt\n" });
-      const temporaryDirectory = path.join(tempDirs.make("o-transfer-"), "inventory");
+      const temporaryDirectory = path.join(tempDirs.make("aurotrone-transfer-"), "inventory");
       const started = createDeferred();
       const cancellation = new Error("inventory stopped");
       const release = { ignored: createDeferred(), selected: createDeferred() };
@@ -445,7 +445,7 @@ describe("runWorkspaceInventoryCommandToFile", () => {
     const bin = path.join(root, "bin");
     const mockGit = path.join(bin, "git");
     const countFile = path.join(bin, "git-entry-count");
-    const transfers = tempDirs.make("o-transfers-");
+    const transfers = tempDirs.make("aurotrone-transfers-");
     const firstTransfer = path.join(transfers, "accepted");
     const secondTransfer = path.join(transfers, "rejected");
     await fs.mkdir(bin);
@@ -494,7 +494,7 @@ describe("preflightWorkerWorkspace", () => {
     async (outcome) => {
       const controller = new AbortController();
       const root = await workspace({ "alpha.txt": "alpha\n", "beta.txt": "beta\n" });
-      const scratch = tempDirs.make("o-workspace-transfer-output-");
+      const scratch = tempDirs.make("aurotrone-workspace-transfer-output-");
       const temporaryDirectory = path.join(scratch, "first");
       const outputPath = path.join(temporaryDirectory, "transfer-list");
       const entered = createDeferred();
@@ -562,7 +562,7 @@ describe("preflightWorkerWorkspace", () => {
       },
       true,
     );
-    const transferDirectory = path.join(tempDirs.make("o-transfer-"), "inventory");
+    const transferDirectory = path.join(tempDirs.make("aurotrone-transfer-"), "inventory");
     await fs.rm(path.join(root, "missing.txt"));
     await files(root, {
       "ordinary.txt": "ordinary\n",
@@ -608,7 +608,7 @@ describe("preflightWorkerWorkspace", () => {
 
   it("preserves filesystem and abort failures as operational errors", async () => {
     const controller = new AbortController();
-    const missingParent = tempDirs.make("o-workspace-missing-");
+    const missingParent = tempDirs.make("aurotrone-workspace-missing-");
     const root = await workspace();
     const missing = await preflightWorkerWorkspace({
       localPath: path.join(missingParent, "absent"),

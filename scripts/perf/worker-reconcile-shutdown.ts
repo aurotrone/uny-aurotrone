@@ -52,10 +52,10 @@ const toolingRoot = fileURLToPath(new URL("../../", import.meta.url));
 async function fixture(mode: string) {
   process.env.AUROTRONE_STATE_DIR = stateDir;
   process.env.AUROTRONE_CONFIG_PATH = path.join(output, "aurotrone.json");
-  const state = await import("../../src/state/o-state-db.js");
+  const state = await import("../../src/state/aurotrone-state-db.js");
   const { createWorkerEnvironmentStore } =
     await import("../../src/gateway/worker-environments/store.js");
-  const database = state.openOStateDatabase();
+  const database = state.openAurotroneStateDatabase();
   const store = await createWorkerEnvironmentStore({ database });
   try {
     if (mode === "seed") {
@@ -91,7 +91,7 @@ async function fixture(mode: string) {
     writeFileSync(path.join(output, `${mode}.json`), JSON.stringify(record, null, 2));
   } finally {
     await store.close();
-    await state.closeOStateDatabaseAsync();
+    await state.closeAurotroneStateDatabaseAsync();
     await (await import("../../src/logging/logger.js")).flushLogger();
   }
 }
@@ -143,7 +143,7 @@ async function writePlugin() {
   const pluginDir = path.join(output, "plugins", providerId);
   await fs.mkdir(pluginDir, { recursive: true });
   writeFileSync(
-    path.join(pluginDir, "o.plugin.json"),
+    path.join(pluginDir, "aurotrone.plugin.json"),
     JSON.stringify({
       id: providerId,
       activation: { onStartup: true },

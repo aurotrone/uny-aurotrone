@@ -13,7 +13,7 @@ vi.mock("node:child_process", async (importOriginal) => ({
 const { createTempDir } = createScriptTestHarness();
 let root: string;
 beforeEach(() => {
-  root = createTempDir("o-format-docs-");
+  root = createTempDir("aurotrone-format-docs-");
 });
 
 afterEach(() => {

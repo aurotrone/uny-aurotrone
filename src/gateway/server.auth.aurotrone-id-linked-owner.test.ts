@@ -6,18 +6,18 @@ import { writeConfigFile } from "../config/config.js";
 import { loadOrCreateDeviceIdentity } from "../infra/device-identity.js";
 import { getPairedDevice } from "../infra/device-pairing.js";
 import { setCanonicalUserPreferences } from "../state/user-preferences.js";
-import { linkCanonicalOIdUserProfile } from "../state/user-profile-o-id.js";
+import { linkCanonicalAurotroneIdUserProfile } from "../state/user-profile-aurotrone-id.js";
 import { ensureCanonicalUserProfileForTailscaleIdentity } from "../state/user-profile-writes.js";
 import { CONTROL_UI_BOOTSTRAP_CONFIG_PATH } from "./control-ui-bootstrap-contract.js";
 import { markGatewayIngressTransport } from "./ingress-attribution.js";
-import { setDeviceTokenBindingOwner } from "./o-id/device-token-binding.js";
-import { setOIdOwnerAccountResolver } from "./o-id/owner-account.js";
-import { createTunnelChannelOwner } from "./o-id/tunnel-channel-owner.js";
+import { setDeviceTokenBindingOwner } from "./aurotrone-id/device-token-binding.js";
+import { setAurotroneIdOwnerAccountResolver } from "./aurotrone-id/owner-account.js";
+import { createTunnelChannelOwner } from "./aurotrone-id/tunnel-channel-owner.js";
 import {
-  setOIdTunnelPrincipalLookup,
-  setOIdTunnelPrincipalResolver,
-  type OIdTunnelPrincipal,
-} from "./o-id/tunnel-principal.js";
+  setAurotroneIdTunnelPrincipalLookup,
+  setAurotroneIdTunnelPrincipalResolver,
+  type AurotroneIdTunnelPrincipal,
+} from "./aurotrone-id/tunnel-principal.js";
 import { useAuthIdentityFixture } from "./server.auth.identity-fixture.test-support.js";
 import { BROWSER_ORIGIN, CONTROL_UI_CLIENT, openWs } from "./server.auth.test-helpers.js";
 import {
@@ -31,9 +31,9 @@ import {
 installGatewayTestHooks({ scope: "suite" });
 
 const makeIdentityPath = useAuthIdentityFixture();
-const TEST_PEER_HEADER = "x-test-o-id-peer";
+const TEST_PEER_HEADER = "x-test-aurotrone-id-peer";
 const OWNER_KEY = `iroh:${"1a".repeat(32)}`;
-const OWNER: OIdTunnelPrincipal = { kind: "owner", peerKey: OWNER_KEY };
+const OWNER: AurotroneIdTunnelPrincipal = { kind: "owner", peerKey: OWNER_KEY };
 const browserPeer = `iroh:${"ab".repeat(32)}` as const;
 let browserChannel: ReturnType<typeof createTunnelChannelOwner> | undefined;
 let started: Awaited<ReturnType<typeof createGatewaySuiteHarness>> | undefined;
@@ -45,7 +45,7 @@ function markTunnelRequests(this: http.Server, event: string | symbol, ...args: 
     if (typeof peerKey === "string") {
       delete req.headers[TEST_PEER_HEADER];
       markGatewayIngressTransport(req, {
-        kind: "o-id-tunnel",
+        kind: "aurotrone-id-tunnel",
         peerKey,
         ...(peerKey === browserPeer
           ? { resolveChannel: () => browserChannel?.resolve(1, browserPeer) }
@@ -73,11 +73,11 @@ beforeAll(async () => {
     },
   });
   started = await createGatewaySuiteHarness({ serverOptions: { controlUiEnabled: true } });
-  setOIdTunnelPrincipalResolver(async (peerKey) =>
+  setAurotroneIdTunnelPrincipalResolver(async (peerKey) =>
     peerKey === OWNER_KEY ? OWNER : undefined,
   );
-  setOIdTunnelPrincipalLookup((peerKey) => (peerKey === OWNER_KEY ? OWNER : undefined));
-  setOIdOwnerAccountResolver(() => "acct_owner");
+  setAurotroneIdTunnelPrincipalLookup((peerKey) => (peerKey === OWNER_KEY ? OWNER : undefined));
+  setAurotroneIdOwnerAccountResolver(() => "acct_owner");
   const bindings = new Map<string, string>();
   setDeviceTokenBindingOwner({
     lookup: (deviceId, role) => bindings.get(`${deviceId}:${role}`),
@@ -91,9 +91,9 @@ beforeAll(async () => {
 
 afterAll(async () => {
   setDeviceTokenBindingOwner(undefined);
-  setOIdOwnerAccountResolver(undefined);
-  setOIdTunnelPrincipalResolver(undefined);
-  setOIdTunnelPrincipalLookup(undefined);
+  setAurotroneIdOwnerAccountResolver(undefined);
+  setAurotroneIdTunnelPrincipalResolver(undefined);
+  setAurotroneIdTunnelPrincipalLookup(undefined);
   await started?.close();
   vi.restoreAllMocks();
 });
@@ -103,7 +103,7 @@ test("a linked owner device keeps owner authority under its person's restricted 
     login: "restricted-owner@example.test",
     name: "Restricted Owner",
   });
-  await linkCanonicalOIdUserProfile({
+  await linkCanonicalAurotroneIdUserProfile({
     profileId: person.id,
     accountId: "acct_owner",
     email: null,
@@ -113,7 +113,7 @@ test("a linked owner device keeps owner authority under its person's restricted 
     const res = await connectReq(ws, {
       client: CONTROL_UI_CLIENT,
       scopes: ["operator.admin", "operator.read", "operator.write"],
-      deviceIdentityPath: makeIdentityPath(`o-linked-owner-${randomUUID()}.sqlite`),
+      deviceIdentityPath: makeIdentityPath(`aurotrone-linked-owner-${randomUUID()}.sqlite`),
       skipDefaultAuth: true,
       browserOrigin: BROWSER_ORIGIN,
     });
@@ -170,14 +170,14 @@ test("a linked owner device's document names the same person as its connection",
     name: "Document Owner",
   });
   expect(
-    await linkCanonicalOIdUserProfile({
+    await linkCanonicalAurotroneIdUserProfile({
       profileId: person.id,
       accountId: "acct_document_owner",
       email: null,
     }),
   ).toMatchObject({ ok: true });
   await setCanonicalUserPreferences(person.id, { "ui.theme": "phosphor", "ui.themeMode": "dark" });
-  setOIdOwnerAccountResolver(() => "acct_document_owner");
+  setAurotroneIdOwnerAccountResolver(() => "acct_document_owner");
   try {
     const response = await fetch(
       `http://127.0.0.1:${started!.port}${CONTROL_UI_BOOTSTRAP_CONFIG_PATH}`,
@@ -189,7 +189,7 @@ test("a linked owner device's document names the same person as its connection",
       entries: { "ui.theme": "phosphor", "ui.themeMode": "dark" },
     });
   } finally {
-    setOIdOwnerAccountResolver(() => "acct_owner");
+    setAurotroneIdOwnerAccountResolver(() => "acct_owner");
   }
 });
 
@@ -223,7 +223,7 @@ test("a channel-bound owner opens the Control UI without a durable paired device
     hello: new Uint8Array(32),
   });
   await channel.receive({ type: "channel-response", id: 1, response: new Uint8Array(4691) });
-  const deviceIdentityPath = makeIdentityPath(`o-channel-${randomUUID()}.sqlite`);
+  const deviceIdentityPath = makeIdentityPath(`aurotrone-channel-${randomUUID()}.sqlite`);
   const { deviceId } = loadOrCreateDeviceIdentity({ path: deviceIdentityPath });
   browserChannel = channel;
   const connect = async () => {

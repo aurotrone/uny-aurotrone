@@ -76,7 +76,7 @@ afterEach(() => {
 });
 
 function fixture(bytes = 0) {
-  const root = temporary.make("o-staging-witness-");
+  const root = temporary.make("aurotrone-staging-witness-");
   const repository = join(root, "witness");
   const payloadRoot = join(root, "payload");
   for (const directory of [repository, payloadRoot]) {

@@ -13,10 +13,10 @@ import { captureStalledGatewayStartup } from "../infra/gateway-startup-owner.js"
 import { acquireGatewayStateOwner } from "../infra/gateway-state-owner.js";
 import * as processes from "../shared/pid-alive.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { stopStalledGatewayStartup } from "./schtasks-process.js";
 
 const directories = useAutoCleanupTempDirTracker(afterAll);
@@ -50,7 +50,7 @@ beforeAll(async () => {
   startTime = identity;
   startupAt = Date.now() - 300_001;
   custody = acquireGatewayStateOwner({
-    databasePath: resolveOStateSqlitePath(env),
+    databasePath: resolveAurotroneStateSqlitePath(env),
     payload: {
       pid: holder.pid!,
       ownerId: "stalled-owner",
@@ -115,7 +115,7 @@ it.skipIf(process.platform === "win32").each(["SIGTERM", "SIGKILL"] as const)(
     const raceHolder = await spawnFixture();
     const raceStartTime = processes.getFileLockProcessStartTime(raceHolder.pid!)!;
     const raceCustody = acquireGatewayStateOwner({
-      databasePath: resolveOStateSqlitePath(raceEnv),
+      databasePath: resolveAurotroneStateSqlitePath(raceEnv),
       payload: {
         pid: raceHolder.pid!,
         ownerId: "stalled-race-owner",
@@ -162,9 +162,9 @@ it("checks an overdue listening Gateway from another process without copying sha
 }) => {
   const root = directories.make("listening-gateway-");
   const ownerEnv = { AUROTRONE_STATE_DIR: root, HOME: root, AUROTRONE_HOME: root };
-  const databasePath = resolveOStateSqlitePath(ownerEnv);
-  openOStateDatabase({ env: ownerEnv });
-  closeOStateDatabaseForTest();
+  const databasePath = resolveAurotroneStateSqlitePath(ownerEnv);
+  openAurotroneStateDatabase({ env: ownerEnv });
+  closeAurotroneStateDatabaseForTest();
   const owner = "listening-owner";
   const coordinator = acquireGatewayStateOwner({
     databasePath,
@@ -202,12 +202,12 @@ it("checks an overdue listening Gateway from another process without copying sha
       const observed = { syncSpawns: 0, snapshotDirectories: 0 };
       const spawn = cp.spawnSync;
       cp.spawnSync = (...args) => {
-        if (args[1]?.includes("--o-sqlite-readonly-child") && args[1]?.includes("sync")) observed.syncSpawns++;
+        if (args[1]?.includes("--aurotrone-sqlite-readonly-child") && args[1]?.includes("sync")) observed.syncSpawns++;
         return spawn(...args);
       };
       const mkdtemp = fs.mkdtempSync;
       fs.mkdtempSync = (prefix, ...args) => {
-        if (String(prefix).includes("o-sqlite-readonly-v2-")) observed.snapshotDirectories++;
+        if (String(prefix).includes("aurotrone-sqlite-readonly-v2-")) observed.snapshotDirectories++;
         return mkdtemp(prefix, ...args);
       };
       syncBuiltinESMExports();
@@ -235,6 +235,6 @@ it("checks an overdue listening Gateway from another process without copying sha
   } finally {
     await lease.release();
     coordinator.release();
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
   }
 });

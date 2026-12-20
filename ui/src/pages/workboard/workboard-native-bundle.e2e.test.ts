@@ -99,7 +99,7 @@ suite.define(() => {
             page.on("pageerror", (error) => errors.push(error.message));
             await page.addInitScript(
               ({ key, theme: colorTheme }) => {
-                localStorage.setItem("o.i18n.locale", "en");
+                localStorage.setItem("aurotrone.i18n.locale", "en");
                 localStorage.setItem(key, JSON.stringify({ theme: colorTheme }));
               },
               { key: controlUiBundledSettingsStorageKey(suite.server.baseUrl), theme },
@@ -280,7 +280,7 @@ suite.define(() => {
         page.on("pageerror", (error) => errors.push(error.message));
         await page.addInitScript(
           ({ key }) => {
-            localStorage.setItem("o.i18n.locale", "en");
+            localStorage.setItem("aurotrone.i18n.locale", "en");
             localStorage.setItem(key, JSON.stringify({ theme: "light" }));
           },
           { key: controlUiBundledSettingsStorageKey(suite.server.baseUrl) },

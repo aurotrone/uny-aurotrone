@@ -1,8 +1,8 @@
-import type { DiscordConfig, OConfig } from "o/plugin-sdk/config-contracts";
+import type { DiscordConfig, AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { inspectDiscordAccount } from "./account-inspect.js";
 import {
@@ -27,12 +27,12 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-function config(discord: DiscordConfig = {}, owners?: string[]): OConfig {
+function config(discord: DiscordConfig = {}, owners?: string[]): AurotroneConfig {
   return { channels: { discord }, ...(owners ? { commands: { ownerAllowFrom: owners } } : {}) };
 }
 const secret = (id: string) => ({ source: "env" as const, provider: "default", id });
-const enabledIds = (cfg: OConfig) => listEnabledDiscordAccounts(cfg).map((a) => a.accountId);
-const inspect = (cfg: OConfig, ...ids: string[]) =>
+const enabledIds = (cfg: AurotroneConfig) => listEnabledDiscordAccounts(cfg).map((a) => a.accountId);
+const inspect = (cfg: AurotroneConfig, ...ids: string[]) =>
   ids.map((accountId) => inspectDiscordAccount({ cfg, accountId }));
 const workConfig = (
   work: NonNullable<DiscordConfig["accounts"]>[string],

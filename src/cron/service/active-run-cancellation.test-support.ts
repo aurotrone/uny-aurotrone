@@ -6,7 +6,7 @@ type ActiveCronTaskRunTestApi = {
 
 function getTestApi(): ActiveCronTaskRunTestApi {
   return (globalThis as Record<PropertyKey, unknown>)[
-    Symbol.for("o.activeCronTaskRunTestApi")
+    Symbol.for("aurotrone.activeCronTaskRunTestApi")
   ] as ActiveCronTaskRunTestApi;
 }
 

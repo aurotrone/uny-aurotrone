@@ -1,4 +1,4 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createInternalHookEvent, triggerInternalHook } from "../../hooks/internal-hooks.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import type { HookRunner } from "../../plugins/hooks.js";
@@ -20,7 +20,7 @@ import { log } from "./logger.js";
 export { estimateTokensAfterCompaction } from "./compaction-hook-metrics.js";
 
 type PostCompactionSession = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   sessionKey?: string;
   sessionId?: string;
   agentId?: string;
@@ -31,7 +31,7 @@ type PostCompactionSession = {
 };
 
 async function runPostCompactionSessionMemorySync(
-  params: PostCompactionSession & { config: OConfig },
+  params: PostCompactionSession & { config: AurotroneConfig },
   onStarted: () => void,
 ): Promise<void> {
   try {

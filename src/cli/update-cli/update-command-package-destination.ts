@@ -48,7 +48,7 @@ export async function inspectNpmGlobalDestination(
   const quote = process.platform === "win32" ? quotePowerShellArg : quoteCliArg;
   const retry = formatCliCommand("aurotrone update").replace(
     /^aurotrone\b/,
-    () => `node ${quote(path.resolve(root, "o.mjs"))}`,
+    () => `node ${quote(path.resolve(root, "aurotrone.mjs"))}`,
   );
   const unknown = (prefix: string | null, cause: "permission" | "unreadable-layout") => ({
     kind: "unknown" as const,
@@ -121,7 +121,7 @@ export async function inspectNpmGlobalDestination(
     ) {
       const rebind = formatCliCommand("aurotrone gateway install --force").replace(
         /^aurotrone\b/,
-        () => `node ${quote(path.join(packageRoot, "o.mjs"))}`,
+        () => `node ${quote(path.join(packageRoot, "aurotrone.mjs"))}`,
       );
       return {
         kind: "owned" as const,

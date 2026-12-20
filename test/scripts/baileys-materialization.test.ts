@@ -15,7 +15,7 @@ const { createTempDir } = createScriptTestHarness();
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 
 it("materializes patched Baileys with its own long edge and refreshes final dist imports", async () => {
-  const root = fs.realpathSync(createTempDir("o-baileys-materialization-"));
+  const root = fs.realpathSync(createTempDir("aurotrone-baileys-materialization-"));
   const read = (file: string) => fs.readFileSync(path.join(repoRoot, file), "utf8");
   const write = (file: string, contents: string) =>
     fs.writeFileSync(path.join(root, file), contents);
@@ -92,7 +92,7 @@ it("materializes patched Baileys with its own long edge and refreshes final dist
       release: { publishToNpm: true },
     },
   });
-  json("extensions/whatsapp/o.plugin.json", {
+  json("extensions/whatsapp/aurotrone.plugin.json", {
     id: "whatsapp",
     configSchema: { type: "object" },
   });

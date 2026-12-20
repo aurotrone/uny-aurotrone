@@ -1,10 +1,10 @@
 import "./browser-tool.test-support.js";
-import type { DecisionRuntimeV2 } from "o/plugin-sdk/decisions";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
-import { createPluginStateKeyedStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { withOTestState } from "o/plugin-sdk/test-state";
+import type { DecisionRuntimeV2 } from "aurotrone/plugin-sdk/decisions";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
+import { createPluginStateKeyedStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { describe, expect, it, vi } from "vitest";
 import { registerBrowserPlugin } from "../plugin-registration.js";
 import { createBrowserTool } from "./browser-tool.js";
@@ -26,11 +26,11 @@ registerBrowserToolAfterEachReset();
 
 describe("explicit browser judgment", () => {
   it("uses the registered Decision runtime and trusted calling agent", async () => {
-    await withOTestState({ scenario: "minimal" }, async () => {
+    await withAurotroneTestState({ scenario: "minimal" }, async () => {
       const evaluateV2 = vi
         .fn<DecisionRuntimeV2["evaluateV2"]>()
         .mockResolvedValue({ status: "unavailable", reason: "not-configured" });
-      const registerTool = vi.fn<OPluginApi["registerTool"]>();
+      const registerTool = vi.fn<AurotronePluginApi["registerTool"]>();
       const api = createTestPluginApi({
         registerTool,
         runtime: createPluginRuntimeMock({

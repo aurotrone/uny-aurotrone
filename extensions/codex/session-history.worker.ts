@@ -1,9 +1,9 @@
 import type {
   SessionTranscriptContextProjectionSource,
   SessionTranscriptContextVersion,
-} from "o/plugin-sdk/codex-session-transcript-runtime";
-import type { TranscriptTurnAdmission } from "o/plugin-sdk/session-transcript-runtime";
-import { serveWorkerTasks } from "o/plugin-sdk/worker-task-server";
+} from "aurotrone/plugin-sdk/codex-session-transcript-runtime";
+import type { TranscriptTurnAdmission } from "aurotrone/plugin-sdk/session-transcript-runtime";
+import { serveWorkerTasks } from "aurotrone/plugin-sdk/worker-task-server";
 import type { CodexHistoryReadResult } from "./src/app-server/history-rejection.js";
 import type { JsonValue } from "./src/app-server/protocol.js";
 import {

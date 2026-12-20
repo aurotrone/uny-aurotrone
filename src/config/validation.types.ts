@@ -1,10 +1,10 @@
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.types.js";
-import type { ConfigValidationIssue, OConfig } from "./types.o.js";
+import type { ConfigValidationIssue, AurotroneConfig } from "./types.aurotrone.js";
 
 export type ValidateConfigWithPluginsResult =
   | {
       ok: true;
-      config: OConfig;
+      config: AurotroneConfig;
       warnings: ConfigValidationIssue[];
       strictIssues?: ConfigValidationIssue[];
     }

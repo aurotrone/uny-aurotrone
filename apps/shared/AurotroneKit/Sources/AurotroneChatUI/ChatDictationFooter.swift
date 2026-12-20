@@ -1,5 +1,5 @@
 #if os(iOS)
-import OKit
+import AurotroneKit
 import SwiftUI
 
 /// While dictating, the open phone composer's footer turns into the dictation controls: discard on the
@@ -24,7 +24,7 @@ struct ChatDictationDiscardButton: View {
     var body: some View {
         Button(action: self.action) {
             Image(systemName: "trash")
-                .font(OChatTypography.composerGlyph)
+                .font(AurotroneChatTypography.composerGlyph)
                 .foregroundStyle(CleanChatComposerMetrics.footerInk)
                 .frame(
                     width: CleanChatComposerMetrics.controlTouchSize,
@@ -39,7 +39,7 @@ struct ChatDictationDiscardButton: View {
 
 /// Stops listening and keeps the words in the field. A raised disc, the same size as Send beside it.
 struct ChatDictationFinishButton: View {
-    let phase: OChatDictationControl.Phase
+    let phase: AurotroneChatDictationControl.Phase
     let action: @MainActor () -> Void
     @Environment(\.colorScheme) private var colorScheme
 
@@ -47,7 +47,7 @@ struct ChatDictationFinishButton: View {
         Button(action: self.action) {
             ZStack {
                 Circle()
-                    .fill(Color(uiColor: OIOSBrand.raisedSurface))
+                    .fill(Color(uiColor: AurotroneIOSBrand.raisedSurface))
                     // Dark mode lifts the disc above the field it sits on.
                     .overlay(Circle().fill(self.colorScheme == .dark ? Color.primary.opacity(0.13) : .clear))
                     .overlay(Circle().strokeBorder(self.edge, lineWidth: 0.5))
@@ -57,7 +57,7 @@ struct ChatDictationFinishButton: View {
                         .controlSize(.small)
                 } else {
                     Image(systemName: "checkmark")
-                        .font(OChatTypography.composerGlyph)
+                        .font(AurotroneChatTypography.composerGlyph)
                         .foregroundStyle(CleanChatComposerMetrics.footerStrongInk)
                 }
             }
@@ -74,13 +74,13 @@ struct ChatDictationFinishButton: View {
     }
 
     private var edge: Color {
-        self.colorScheme == .dark ? Color.primary.opacity(0.14) : Color(uiColor: OIOSBrand.border)
+        self.colorScheme == .dark ? Color.primary.opacity(0.14) : Color(uiColor: AurotroneIOSBrand.border)
     }
 }
 
 /// The recent microphone level as rounded bars that scroll from the trailing edge.
 struct ChatDictationWaveform: View {
-    let control: OChatDictationControl
+    let control: AurotroneChatDictationControl
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var history = ChatDictationLevelHistory()
 
@@ -169,7 +169,7 @@ enum ChatDictationWaveformRenderer {
         size: CGSize,
         frame: ChatDictationLevelHistory.Frame,
         currentLevel: Double,
-        phase: OChatDictationControl.Phase,
+        phase: AurotroneChatDictationControl.Phase,
         reduceMotion: Bool)
     {
         let metrics = ChatDictationFooterMetrics.self

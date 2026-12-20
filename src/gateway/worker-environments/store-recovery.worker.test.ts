@@ -2,11 +2,11 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import type { SqliteWorkerOperationAdmission } from "../../infra/sqlite-worker-operation-admission.js";
 import {
-  closeOStateDatabaseAsync,
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../../state/aurotrone-state-db.js";
 import { createWorkerEnvironmentStore } from "./store.js";
 import { workerReadyPatch } from "./store.test-support.js";
 
@@ -53,9 +53,9 @@ vi.mock("../../infra/sqlite-worker-operation-admission.js", async (importOrigina
   } satisfies typeof actual;
 });
 // mock-isolation: Inject receipt/result failures while the shared helper preserves real exports.
-vi.mock("../../state/o-state-worker-store.js", async (importOriginal) => {
+vi.mock("../../state/aurotrone-state-worker-store.js", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../../state/o-state-worker-store.js")>();
+    await importOriginal<typeof import("../../state/aurotrone-state-worker-store.js")>();
   const { interceptWorkerExecution } = await import("./store.test-support.js");
   return interceptWorkerExecution(actual, (scope) => async (command, executeOptions) => {
     const creating = command.type === "workerEnvironments.createIntent";
@@ -82,11 +82,11 @@ vi.mock("../../state/o-state-worker-store.js", async (importOriginal) => {
     return result;
   });
 });
-vi.mock("../../state/o-state-db-readonly.js", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../state/o-state-db-readonly.js")>();
+vi.mock("../../state/aurotrone-state-db-readonly.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../state/aurotrone-state-db-readonly.js")>();
   return {
     ...actual,
-    executeExistingOStateRead: (...args) => {
+    executeExistingAurotroneStateRead: (...args) => {
       const command = args[1];
       if (
         command.type === "workerEnvironments.snapshot" &&
@@ -96,7 +96,7 @@ vi.mock("../../state/o-state-db-readonly.js", async (importOriginal) => {
         delivery.failReadback = false;
         throw delivery.readFailure;
       }
-      return actual.executeExistingOStateRead(...args);
+      return actual.executeExistingAurotroneStateRead(...args);
     },
   } satisfies typeof actual;
 });
@@ -109,13 +109,13 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     delivery.intentWrites = 0;
     delivery.revocationWrites = 0;
     await Promise.all(stores.splice(0).map((store) => store.close()));
-    await closeOStateDatabaseAsync();
-    closeOStateDatabaseForTest();
+    await closeAurotroneStateDatabaseAsync();
+    closeAurotroneStateDatabaseForTest();
     cleanup();
   }),
 );
 
-let database: ReturnType<typeof openOStateDatabase>;
+let database: ReturnType<typeof openAurotroneStateDatabase>;
 let first: Awaited<ReturnType<typeof createWorkerEnvironmentStore>>;
 let survivor: typeof first;
 const stores: (typeof first)[] = [];
@@ -136,7 +136,7 @@ const showNativeConfirmation = () => {
   delivery.confirmation = "both";
 };
 beforeEach(async () => {
-  database = openOStateDatabase({
+  database = openAurotroneStateDatabase({
     env: { AUROTRONE_STATE_DIR: tempDirs.make("environment-recovery-") },
   });
   first = await openStore();
@@ -178,7 +178,7 @@ it("publishes permanent revocation once across committed, rolled-back and unknow
   survivor.onCredentialRevoked((id) => survivorNotifications.push(id));
   const revoke = () =>
     first.revokeEnvironmentCredential(environmentId, { fenceWorkspaceTransfers: true });
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) => {
       db.exec(`CREATE TABLE revocation_commit_guard (
         environment_id TEXT REFERENCES worker_environment_credentials(environment_id) DEFERRABLE INITIALLY DEFERRED
@@ -199,7 +199,7 @@ it("publishes permanent revocation once across committed, rolled-back and unknow
   expect(survivor.getCredential(environmentId)).toBeDefined();
   expect(survivorNotifications).toEqual([]);
   showNativeConfirmation();
-  runOStateWriteTransaction(({ db }) => db.exec("DROP TABLE revocation_commit_guard"), {
+  runAurotroneStateWriteTransaction(({ db }) => db.exec("DROP TABLE revocation_commit_guard"), {
     database,
   });
 

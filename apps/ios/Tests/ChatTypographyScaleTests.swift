@@ -1,8 +1,8 @@
 import Testing
 import UIKit
-@testable import OChatUI
+@testable import AurotroneChatUI
 
-extension OTypographyTests {
+extension AurotroneTypographyTests {
     @MainActor
     @Test func `composer uses the system body size at the current Dynamic Type category`() throws {
         let category = UIApplication.shared.preferredContentSizeCategory

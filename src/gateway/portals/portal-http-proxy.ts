@@ -11,11 +11,11 @@ import type { Duplex } from "node:stream";
 import { createLoopbackConnectOptions } from "../../infra/loopback-connect.js";
 import { safeEqualSecret } from "../../security/secret-equal.js";
 import { escapeHtml } from "../../shared/html-escape.js";
-import { AurotroneMascotStyles, renderOMascot } from "../../shared/o-mascot.js";
-import { AurotroneWordmarkTextSvg } from "../../shared/o-wordmark.js";
+import { openAuroMascotStyles, renderAurotroneMascot } from "../../shared/aurotrone-mascot.js";
+import { openAuroWordmarkTextSvg } from "../../shared/aurotrone-wordmark.js";
 import { rejectWebSocketUpgrade } from "../../shared/websocket-upgrade-reject.js";
 
-const PORTAL_AUTH_NAME = "o_portal";
+const PORTAL_AUTH_NAME = "aurotrone_portal";
 function portalAuthCookieName(listenPort: number): string {
   return `${PORTAL_AUTH_NAME}_${listenPort}`;
 }
@@ -130,7 +130,7 @@ function rewriteTargetCookie(cookie: string, target: PortalProxyTarget): string 
 
 function parsePortalUrl(req: IncomingMessage): URL | undefined {
   try {
-    return new URL(req.url ?? "/", "http://o.invalid");
+    return new URL(req.url ?? "/", "http://aurotrone.invalid");
   } catch {
     return undefined;
   }
@@ -195,7 +195,7 @@ main{position:relative;flex:1;min-height:calc(100svh - 64px)}
 h1{position:relative;margin:0;color:var(--text-strong);font-size:22px;font-weight:600;line-height:28px;letter-spacing:-.01em;text-wrap:balance}
 p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:21px;text-wrap:pretty}
 @media(max-width:768px),(max-width:932px) and (max-height:500px) and (orientation:landscape){.content{padding:0 4px}.body{top:36%;left:24px;right:24px;width:auto;transform:none}h1{font-size:20px;line-height:26px}}
-${AurotroneMascotStyles({
+${openAuroMascotStyles({
   busy: "[data-portal-waiting] .mascot",
   error: "body:not([data-portal-waiting]) .mascot",
   phone:
@@ -217,7 +217,7 @@ const PORTAL_RECOVERY_SCRIPT = `(() => {
       await response.body?.cancel();
       if (stopped) return;
       // An app can answer with its own error or redirect; only our waiting page retries.
-      if (response.headers.get("X-O-Portal-Status") !== "waiting") {
+      if (response.headers.get("X-Aurotrone-Portal-Status") !== "waiting") {
         stopped = true;
         location.reload();
         return;
@@ -255,9 +255,9 @@ function portalStatusHtml(targetPort?: number): string {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${waiting ? "Waiting for app" : "Private portal"}</title><style>${PORTAL_PAGE_STYLES}</style></head>
 <body${waiting ? ` data-portal-waiting="${port}"` : ""}><div class="shell"><div class="content">
-<header class="topbar">${AurotroneWordmarkTextSvg}</header><main><div class="body">
-<h1>${renderOMascot("o-mascot-shell")}${waiting ? "Waiting for the app" : "This portal is private"}</h1>
-<p id="portal-status"${waiting ? ' role="status" aria-live="polite"' : ""}>${waiting ? `This page opens as soon as port ${port} answers.` : "Open it from O."}</p>
+<header class="topbar">${openAuroWordmarkTextSvg}</header><main><div class="body">
+<h1>${renderAurotroneMascot("aurotrone-mascot-shell")}${waiting ? "Waiting for the app" : "This portal is private"}</h1>
+<p id="portal-status"${waiting ? ' role="status" aria-live="polite"' : ""}>${waiting ? `This page opens as soon as port ${port} answers.` : "Open it from Aurotrone."}</p>
 ${waiting ? "<noscript><p>Reload this page after the app starts.</p></noscript>" : ""}
 </div></main></div></div>${waiting ? `<script>${PORTAL_RECOVERY_SCRIPT}</script>` : ""}</body></html>`;
 }
@@ -283,7 +283,7 @@ function respondPortalUnauthorized(req: IncomingMessage, res: ServerResponse): v
 }
 
 function respondPortalWaiting(req: IncomingMessage, res: ServerResponse, targetPort: number): void {
-  res.setHeader("X-O-Portal-Status", "waiting");
+  res.setHeader("X-Aurotrone-Portal-Status", "waiting");
   htmlResponse(res, 502, portalStatusHtml(targetPort), req.method === "HEAD");
 }
 
@@ -319,7 +319,7 @@ function proxyHeaders(
     const normalized = name.toLowerCase();
     if (
       value === undefined ||
-      normalized === "x-o-gateway-authorization" ||
+      normalized === "x-aurotrone-gateway-authorization" ||
       HOP_BY_HOP_HEADERS.has(normalized) ||
       connectionTokens.has(normalized)
     ) {
@@ -333,7 +333,7 @@ function proxyHeaders(
         normalized === "x-remote-user" ||
         normalized === "x-occ-identity" ||
         normalized === "x-occ-browser-key" ||
-        normalized === "x-o-scopes" ||
+        normalized === "x-aurotrone-scopes" ||
         configuredIdentityHeaders.has(normalized) ||
         normalized.startsWith("x-forwarded-") ||
         normalized.startsWith("tailscale-") ||
@@ -522,7 +522,7 @@ function respondUpgradeWaiting(socket: Duplex, targetPort: number): void {
       "Referrer-Policy": PORTAL_REFERRER_POLICY,
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": PORTAL_PAGE_CSP,
-      "X-O-Portal-Status": "waiting",
+      "X-Aurotrone-Portal-Status": "waiting",
     },
   });
 }

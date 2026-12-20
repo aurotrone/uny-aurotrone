@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { AUROTRONE_CRABLINE_DEFAULT_CHANNEL } from "@aurotrone/crabline";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { parseBooleanValue, uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { parseBooleanValue, uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveQaParityPackScenarioIds } from "./agentic-parity.js";
 import { createQaArtifactRunId } from "./artifact-run-id.js";
 import { runQaCharacterEval, type QaCharacterModelOptions } from "./character-eval.js";
@@ -893,7 +893,7 @@ export async function runQaSuiteCommand(opts: QaSuiteCommandOptions) {
     await setQaSuiteCommandExitCode(result.summaryPath, scenarioIds, opts);
     return result;
   }
-  const sutOCommand =
+  const sutAurotroneCommand =
     opts.repoRoot === undefined ? undefined : await resolveExternalQaCandidateCommand(repoRoot);
   if (opts.preflight === true) {
     const outputDir = path.join(
@@ -913,7 +913,7 @@ export async function runQaSuiteCommand(opts: QaSuiteCommandOptions) {
         alternateModel,
         scenarioIds: ["approval-turn-tool-followthrough"],
         concurrency: 1,
-        ...(sutOCommand ? { sutOCommand } : {}),
+        ...(sutAurotroneCommand ? { sutAurotroneCommand } : {}),
       }),
     );
     process.stdout.write(`QA parity preflight watch: ${result.watchUrl}\n`);
@@ -984,7 +984,7 @@ export async function runQaSuiteCommand(opts: QaSuiteCommandOptions) {
         : {}),
     ...(runtimePair ? { runtimePair } : {}),
     ...(opts.tokenEfficiency ? { runtimeSelection: "configured" } : {}),
-    ...(sutOCommand ? { sutOCommand } : {}),
+    ...(sutAurotroneCommand ? { sutAurotroneCommand } : {}),
   });
   const result = runtimeResult.result;
   if (runtimeResult.executionKind === "flow") {

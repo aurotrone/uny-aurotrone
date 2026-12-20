@@ -1,4 +1,4 @@
-import type { StableChannelIngressIdentityParams } from "o/plugin-sdk/channel-ingress-runtime";
+import type { StableChannelIngressIdentityParams } from "aurotrone/plugin-sdk/channel-ingress-runtime";
 
 export function normalizeLineAllowEntry(value: string | number): string {
   return String(value)

@@ -1,7 +1,7 @@
 import SwiftUI
 
 #if os(iOS)
-struct OSubagentAvatar: View {
+struct AurotroneSubagentAvatar: View {
     let key: String
     var size: CGFloat = 32
     @Environment(\.colorScheme) private var scheme

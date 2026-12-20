@@ -27,7 +27,7 @@ function selectedSearchKeys(
   const keys = new Set<string>();
   const answerKeys: string[] = [];
   for (const { message, key } of items) {
-    const segment = asOptionalRecord(asOptionalRecord(message)?.oStreamFallback);
+    const segment = asOptionalRecord(asOptionalRecord(message)?.aurotroneStreamFallback);
     if (!segment) {
       answerKeys.push(key);
       continue;
@@ -135,12 +135,12 @@ export async function revealOriginalMessage(
         }
       }
       const row = parts?.length === 1 ? asOptionalRecord(parts[0]) : undefined;
-      const meta = asOptionalRecord(row?.["__o"]);
+      const meta = asOptionalRecord(row?.["__aurotrone"]);
       if (
         meta?.truncated === true &&
         meta.reason === "display-cap" &&
         !meta.truncatedField &&
-        !row?.oStreamFallback
+        !row?.aurotroneStreamFallback
       ) {
         const load = createSidebarFullMessageLoader(state, pane.context.gateway);
         const full = await load?.({ ...anchor, sessionKey: state.sessionKey, agentId }).catch(

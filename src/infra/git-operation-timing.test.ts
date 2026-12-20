@@ -9,7 +9,7 @@ import { startGitOperationTiming } from "./git-operation-timing.js";
 it.each(["mutation", "caller", "unattributed"] as const)(
   "keeps the failed Git step distinct from total preparation and cleanup (%s abort)",
   (source) => {
-    const key = Symbol.for("o.worktreeRemovalDiagnostics");
+    const key = Symbol.for("aurotrone.worktreeRemovalDiagnostics");
     const previous = Object.getOwnPropertyDescriptor(globalThis, key);
     const enabled = areDiagnosticsEnabledForProcess();
     let clock = 120_000;

@@ -19,16 +19,16 @@ import {
 } from "../infra/update-doctor-result.js";
 import { buildUpdateRehearsalPathEnv } from "../infra/update-rehearsal-paths.js";
 import { buildUpdateDoctorEnv } from "../infra/update-runner-doctor.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
-import type { DB } from "../state/o-agent-db.generated.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
+import type { DB } from "../state/aurotrone-agent-db.generated.js";
 import {
   readPersistedQuarantineRow,
-  seedODatabaseQuarantine,
-} from "../state/o-quarantine-store.test-support.js";
+  seedAurotroneDatabaseQuarantine,
+} from "../state/aurotrone-quarantine-store.test-support.js";
 import {
-  closeOStateDatabaseForTest,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
 import { acquireTestPortBlock } from "../test-utils/port-claims.js";
 import {
   createBuiltRuntime,
@@ -46,7 +46,7 @@ const CHILD_TIMEOUT_MS = 60_000;
 function seedHistoricalDatabase(pathname: string, agentId?: string): void {
   fs.mkdirSync(path.dirname(pathname), { recursive: true });
   using database = new DatabaseSync(pathname);
-  const fixture = `../../test/fixtures/sqlite/o-${agentId ? "agent" : "state"}-schema-v1.sql`;
+  const fixture = `../../test/fixtures/sqlite/aurotrone-${agentId ? "agent" : "state"}-schema-v1.sql`;
   const schema = fs.readFileSync(new URL(fixture, import.meta.url), "utf8");
   database.exec(`BEGIN;\n${schema}\nPRAGMA user_version = 1;`);
   database
@@ -76,15 +76,15 @@ it.for(["current", "historical-v1", "lost-journal"] as const)(
     const root = fs.realpathSync(fixtures.createTempDir("doctor-agent-database-order-"));
     const stateDir = path.join(root, "state");
     const configPath = path.join(stateDir, "aurotrone.json");
-    const sharedDatabasePath = path.join(stateDir, "state", "o.sqlite");
+    const sharedDatabasePath = path.join(stateDir, "state", "aurotrone.sqlite");
     const sessionDir = path.join(
       sharedState === "lost-journal" ? stateDir : root,
       "custom-sessions",
     );
-    const customDatabasePath = path.join(sessionDir, "o-agent.sqlite");
+    const customDatabasePath = path.join(sessionDir, "aurotrone-agent.sqlite");
     const agentIds = ["main", "worker"];
     const agentDatabasePaths = agentIds.map((agentId) =>
-      path.join(stateDir, "agents", agentId, "agent", "o-agent.sqlite"),
+      path.join(stateDir, "agents", agentId, "agent", "aurotrone-agent.sqlite"),
     );
     const databasePaths = [...agentDatabasePaths, customDatabasePath];
     const env: NodeJS.ProcessEnv = {
@@ -154,8 +154,8 @@ it.for(["current", "historical-v1", "lost-journal"] as const)(
     if (sharedState === "historical-v1") {
       seedHistoricalDatabase(sharedDatabasePath);
     } else {
-      openOStateDatabase({ env });
-      closeOStateDatabaseForTest();
+      openAurotroneStateDatabase({ env });
+      closeAurotroneStateDatabaseForTest();
       if (sharedState === "lost-journal") {
         using database = new DatabaseSync(sharedDatabasePath);
         database.exec("DROP TABLE agent_deletion_journal;");
@@ -309,7 +309,7 @@ it.for(["current", "historical-v1", "lost-journal"] as const)(
       );
 
       if (sharedState === "current") {
-        seedODatabaseQuarantine({
+        seedAurotroneDatabaseQuarantine({
           env,
           kind: "agent",
           path: customDatabasePath,

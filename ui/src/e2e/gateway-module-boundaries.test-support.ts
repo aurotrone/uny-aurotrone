@@ -32,7 +32,7 @@ export function defineGatewayModuleBoundaryTests(
               page.waitForEvent("framenavigated", {
                 predicate: (frame) =>
                   frame === page.mainFrame() &&
-                  new URL(frame.url()).searchParams.has("o_mount_recovery"),
+                  new URL(frame.url()).searchParams.has("aurotrone_mount_recovery"),
               }),
               page.goto(`${suite.server.baseUrl}new`),
             ]);

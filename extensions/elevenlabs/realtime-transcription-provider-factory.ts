@@ -1,20 +1,20 @@
-import type { PluginCapabilityCatalogHostContext } from "o/plugin-sdk/plugin-entry";
+import type { PluginCapabilityCatalogHostContext } from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   RealtimeTranscriptionProviderConfig,
   RealtimeTranscriptionProviderPlugin,
-} from "o/plugin-sdk/realtime-transcription-session";
+} from "aurotrone/plugin-sdk/realtime-transcription-session";
 import {
   calculateMulawRms,
   readPcm16AudioStats,
-} from "o/plugin-sdk/realtime-voice-playback";
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
+} from "aurotrone/plugin-sdk/realtime-voice-playback";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
 import {
   asFiniteNumberInRange,
   asOptionalRecord as readRecord,
   asSafeIntegerInRange,
   normalizeOptionalString,
   parseFiniteNumber as readFiniteNumber,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveElevenLabsApiKeyWithProfileFallback } from "./config-api.js";
 import { ELEVENLABS_REALTIME_TRANSCRIPTION_DEFAULTS } from "./model-profiles/realtime-transcription.generated.js";
 import { normalizeElevenLabsRealtimeBaseUrl } from "./shared.js";

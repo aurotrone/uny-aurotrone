@@ -12,7 +12,7 @@ export function createPluginManifestRecordFixture(
     channels: [],
     cliBackends: [],
     hooks: [],
-    manifestPath: path.join(rootDir, "o.plugin.json"),
+    manifestPath: path.join(rootDir, "aurotrone.plugin.json"),
     origin: "bundled",
     providers: [],
     rootDir,

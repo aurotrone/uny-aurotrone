@@ -1,8 +1,8 @@
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { buildAgentSessionKey, type RoutePeer } from "../../routing/resolve-route.js";
 
 export function buildOutboundBaseSessionKey(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   channel: string;
   accountId?: string | null;

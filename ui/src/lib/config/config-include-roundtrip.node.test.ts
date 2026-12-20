@@ -7,7 +7,7 @@ import {
 } from "../../../../src/config/redact-snapshot.js";
 import { buildConfigSchemaCore } from "../../../../src/config/schema.js";
 import { projectRuntimeChangesOntoSource } from "../../../../src/config/source-value-projection.js";
-import type { ConfigFileSnapshot, OConfig } from "../../../../src/config/types.o.js";
+import type { ConfigFileSnapshot, AurotroneConfig } from "../../../../src/config/types.aurotrone.js";
 import { validateConfigObjectRaw } from "../../../../src/config/validation-core.js";
 import {
   applyConfigSnapshot,
@@ -43,7 +43,7 @@ function snapshot(included: boolean): ConfigFileSnapshot {
     readFile: (file) =>
       JSON.stringify(file.endsWith("models.json5") ? authored.models : authored.channels),
     parseJson: JSON.parse,
-  }) as OConfig;
+  }) as AurotroneConfig;
   return {
     path: "/fixture/aurotrone.json",
     exists: true,

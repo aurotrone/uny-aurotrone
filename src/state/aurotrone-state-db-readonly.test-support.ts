@@ -3,10 +3,10 @@ import {
   type RetainedOperation,
 } from "@aurotrone/worker-runtime/lifecycle";
 import type {
-  OStateReadAuthority,
-  OStateReadLocation,
-  OStateReadOutcome,
-} from "./o-state-read.types.js";
+  AurotroneStateReadAuthority,
+  AurotroneStateReadLocation,
+  AurotroneStateReadOutcome,
+} from "./aurotrone-state-read.types.js";
 
 export function observeAsyncFixture<T>(run: () => Promise<T>): RetainedOperation<T> {
   const completion = createRetainedOperation<T>(() => undefined);
@@ -33,24 +33,24 @@ export function retainFixturePreparation<T>(preparation: RetainedOperation<T>) {
 
 export function createReadWorkerFixture(
   read: (
-    source: OStateReadLocation,
-    authority: OStateReadAuthority,
-  ) => Promise<OStateReadOutcome>,
+    source: AurotroneStateReadLocation,
+    authority: AurotroneStateReadAuthority,
+  ) => Promise<AurotroneStateReadOutcome>,
   close: () => Promise<void>,
 ) {
   return {
-    captureOStateReadSource: () => ({
+    captureAurotroneStateReadSource: () => ({
       createTransport: () => ({
         startRead: async (
-          source: OStateReadLocation,
-          authority: OStateReadAuthority,
+          source: AurotroneStateReadLocation,
+          authority: AurotroneStateReadAuthority,
         ) => {
           authority.assertCurrent();
           return await read(source, authority);
         },
         startValidateFresh: async (
-          _context: OStateReadLocation["context"],
-          authority: OStateReadAuthority,
+          _context: AurotroneStateReadLocation["context"],
+          authority: AurotroneStateReadAuthority,
         ) => authority.assertCurrent(),
         startClose: close,
       }),

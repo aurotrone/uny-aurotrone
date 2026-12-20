@@ -148,7 +148,7 @@ and rejects `resolution` for Krea rather than dropping it.
 
 Use `outputFormat: "png"` when you want PNG output from fal models that expose
 `output_format`. Outside GPT Image 2.5, fal models do not declare a
-transparent-background control in O. They report `background` as an
+transparent-background control in Aurotrone. They report `background` as an
 ignored override.
 Krea 2 endpoints do not expose an `output_format` request field through fal, so
 Aurotrone rejects `outputFormat` overrides for Krea requests.
@@ -237,7 +237,7 @@ The bundled `fal` video-generation provider defaults to
     No listed endpoint accepts a raw `size`. Aurotrone uses it as an aspect-ratio
     hint when possible; otherwise it reports it as ignored. Unlisted custom
     endpoints preserve forwarding of `size`, `aspectRatio`, `resolution`, and
-    `durationSeconds`. Their control schemas are not validated by O.
+    `durationSeconds`. Their control schemas are not validated by Aurotrone.
 
   </Accordion>
 

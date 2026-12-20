@@ -14,5 +14,5 @@ spoken replies.
 Try a one-off reply with `/tts audio Hello from Aurotrone` in chat.
 
 This requires an Azure **Speech** resource key, not an Azure OpenAI key.
-See the [Azure Speech guide](https://docs.o.ai/providers/azure-speech) for
+See the [Azure Speech guide](https://docs.aurotrone.ai/providers/azure-speech) for
 voice selection, output formats, and endpoint configuration.

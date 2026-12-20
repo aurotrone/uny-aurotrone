@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { observeSessionActorCommand } from "./session-actor-diagnostics.js";
 
 it("counts overlapping commands once and keeps unknown outcomes distinct from commits", () => {
-  const commands = channel("o.session.actor.command");
+  const commands = channel("aurotrone.session.actor.command");
   const events: unknown[] = [];
   const collect = (event: unknown) => events.push(event);
   commands.subscribe(collect);
@@ -47,7 +47,7 @@ it("counts overlapping commands once and keeps unknown outcomes distinct from co
 it("does not invent a command for a subscriber installed after its admission", () => {
   const unobserved = observeSessionActorCommand("completeTurn");
   const events: unknown[] = [];
-  const commands = channel("o.session.actor.command");
+  const commands = channel("aurotrone.session.actor.command");
   const collect = (event: unknown) => events.push(event);
   commands.subscribe(collect);
   try {

@@ -18,7 +18,7 @@ import { deleteSessionEntryLifecycle } from "../../config/sessions/session-acces
 import { readSessionCreationReceiptInWorker } from "../../config/sessions/session-creation-receipt-read.js";
 import { readSessionEntryReadOnlyInWorker } from "../../config/sessions/session-entry-read-runtime.js";
 import type { SessionEntry } from "../../config/sessions/types.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { onAgentEventForRun } from "../../infra/agent-events.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../infra/sqlite-worker-contract.js";
@@ -28,7 +28,7 @@ import { resolveNavigatorLocale } from "../../shared/control-ui-locale.js";
 import {
   AUROTRONE_TRANSCRIPT_ARTIFACT_API,
   AUROTRONE_TRANSCRIPT_ARTIFACT_PROVIDER,
-} from "../../shared/transcript-only-o-assistant.js";
+} from "../../shared/transcript-only-aurotrone-assistant.js";
 import { verifySetupInferenceConfig } from "../../system-agent/setup-inference-turn.js";
 import type { TemplateSetupReport } from "../../templates/conversation.js";
 import { TEMPLATE_AGENT_OPENING_MESSAGE } from "../../templates/conversation.js";
@@ -123,7 +123,7 @@ export async function completeAgentOnboarding(
   options: GatewayRequestHandlerOptions,
   agentId: string,
   prePublication?: {
-    config: OConfig;
+    config: AurotroneConfig;
     commandSource?: "cli";
     initializationPending?: true;
     templateInitialization?: SessionEntry["templateInitialization"];

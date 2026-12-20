@@ -261,7 +261,7 @@ function formatReadCall(args: ReadRenderArgs | undefined, theme: Theme): string 
   return `${theme.fg("toolTitle", theme.bold("read"))} ${pathDisplay}${formatReadLineRange(args, theme)}`;
 }
 
-function getODocsClassification(
+function getAurotroneDocsClassification(
   absolutePath: string,
 ): CompactReadClassification | undefined {
   const packageRoot = dirname(getReadmePath());
@@ -297,7 +297,7 @@ function getCompactReadClassification(
     return { kind: "skill", label: basename(dirname(absolutePath)) || fileName };
   }
 
-  const docsClassification = getODocsClassification(absolutePath);
+  const docsClassification = getAurotroneDocsClassification(absolutePath);
   if (docsClassification) {
     return docsClassification;
   }

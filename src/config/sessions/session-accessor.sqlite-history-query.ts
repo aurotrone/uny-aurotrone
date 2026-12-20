@@ -63,7 +63,7 @@ import { resolveSessionTranscriptReadFence } from "./session-transcript-read-fen
 import { readTranscriptPayload } from "./transcript-payload.js";
 
 const recentHistory = {
-  pressure: channel("o.memory.critical"),
+  pressure: channel("aurotrone.memory.critical"),
   windows: new Map<
     string,
     {

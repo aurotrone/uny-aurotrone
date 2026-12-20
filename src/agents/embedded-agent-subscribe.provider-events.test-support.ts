@@ -1,8 +1,8 @@
-import type { AssistantMessage } from "o/plugin-sdk/llm";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
 import { textAssistant } from "./test-helpers/sparse-transcript.test-support.js";
 
 export type TestAssistant = Pick<AssistantMessage, "role" | "content"> &
-  Partial<Pick<AssistantMessage, "api" | "stopReason" | "oDelivery">> & {
+  Partial<Pick<AssistantMessage, "api" | "stopReason" | "aurotroneDelivery">> & {
     phase?: "commentary" | "final_answer";
   };
 export function emitProviderUpdate(

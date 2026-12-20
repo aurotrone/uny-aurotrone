@@ -44,7 +44,7 @@ async function makeWorkspace(files: Record<string, string>) {
 const cacheRoots = [
   ...["_cacache", "_logs"].map((name) => `.npm/${name}`),
   ...["pip", "uv", "bun-transpiler", "vitest"].map((name) => `.cache/${name}`),
-  ...["o/bun", "ms-playwright", "convex/binaries"].map((name) => `.cache/${name}`),
+  ...["aurotrone/bun", "ms-playwright", "convex/binaries"].map((name) => `.cache/${name}`),
   ".pnpm-store",
   ".bun/install/cache",
   ...["registry", "git"].map((name) => `.cargo/${name}`),
@@ -74,7 +74,7 @@ const userFiles = {
   ".artifacts/build-cache-inputs/authored.json": "original input\n",
   ".artifacts/vitest-shard-timings.json-notes": "user notes\n",
   ".aurotrone/project.json": "project data\n",
-  ".cache/o/notes.md": "user notes\n",
+  ".cache/aurotrone/notes.md": "user notes\n",
   ".cache/user-data.json": "user data\n",
   ".npm/npmrc": "user configuration\n",
   ".cargo/config.toml": "user configuration\n",
@@ -241,7 +241,7 @@ it("compares workspace inventories without allocating path-segment arrays", () =
 });
 
 it("matches derived names and suffixes only at exact segment boundaries", () => {
-  const attachment = "o-inbound-12345678-1234-4234-8234-123456789abc";
+  const attachment = "aurotrone-inbound-12345678-1234-4234-8234-123456789abc";
   for (const segment of [
     ".git",
     "__pycache__",
@@ -377,7 +377,7 @@ it("retains ignored result artifacts without enrolling other ignored project fil
     "source.txt": "edit\n",
     "dist/tracked.txt": "tracked edit\n",
     "dist/worker/sqlite-store.worker.mjs": "generated\n",
-    ".cache/o-bun/runtime": "cached runtime\n",
+    ".cache/aurotrone-bun/runtime": "cached runtime\n",
     "new.txt": "new source\n",
     ".artifacts/proof/screenshot.png": "saved screenshot\n",
     "notes/report.txt": "saved report\n",

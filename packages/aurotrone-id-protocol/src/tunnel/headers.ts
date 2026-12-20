@@ -22,7 +22,7 @@ export const CLIENT_IDENTITY_HEADERS = [
   "x-forwarded-email",
   "x-forwarded-groups",
   "x-forwarded-preferred-username",
-  "x-o-scopes",
+  "x-aurotrone-scopes",
   "remote-user",
   "x-remote-user",
   "x-real-ip",
@@ -30,7 +30,7 @@ export const CLIENT_IDENTITY_HEADERS = [
 
 export const STRIPPED_HEADER_PREFIXES = [
   "x-forwarded-",
-  "x-o-id-",
+  "x-aurotrone-id-",
   "x-tcid-",
   "cf-access-",
   "tailscale-",
@@ -44,8 +44,8 @@ export const WS_HANDSHAKE_HEADERS = [
 ] as const;
 
 export const INGRESS_HEADERS = {
-  peerKey: "x-o-id-peer-key",
-  proxyToken: "x-o-id-proxy-token",
+  peerKey: "x-aurotrone-id-peer-key",
+  proxyToken: "x-aurotrone-id-proxy-token",
   forwardedFor: "x-forwarded-for",
   forwardedProto: "x-forwarded-proto",
   forwardedHost: "x-forwarded-host",

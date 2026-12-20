@@ -10,7 +10,7 @@ import {
   withSqliteDatabaseWriteScope,
 } from "../../infra/sqlite-database-admission.js";
 import { resolveAgentIdFromSessionKey } from "../../routing/session-key.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { deferTrajectoryLogRemoval } from "../../trajectory/runtime-log.js";
 import { isInternalSessionEffectsKey } from "./internal-session-key.js";
 import { conversationPublication } from "./session-accessor.sqlite-conversation-publication.js";
@@ -54,7 +54,7 @@ export {
 } from "./session-accessor.sqlite-entry-snapshot.js";
 
 export function deleteSessionEntryRows(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionKey: string,
   options: {
     deleteOwnedWindows?: boolean;
@@ -189,7 +189,7 @@ export function deleteSessionEntryRows(
 }
 
 export function deleteLifecycleTargetRows(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   target: { canonicalKey: string; storeKeys: string[] },
   snapshot: SqliteLifecycleTargetSnapshot,
   preparedReferenceOwners?: (sessionKey: string) => Map<string, string> | undefined,
@@ -209,7 +209,7 @@ export function deleteLifecycleTargetRows(
 }
 
 export function deleteLegacySessionEntryRows(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   legacyKeys: string[],
   sessionKey: string,
   options: {
@@ -256,7 +256,7 @@ export function deleteLegacySessionEntryRows(
 }
 
 export function rehomeSessionWindows(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   canonicalKey: string,
   previousKeys: Iterable<string>,
   postimages?: SessionEntryWritePostimages,

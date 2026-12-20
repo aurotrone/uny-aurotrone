@@ -13,7 +13,7 @@ const suite = createChatFlowE2eSuite();
 const sessionKey = "agent:main:session-a";
 const parentLabel = "Release readiness and production rollout coordination";
 const workspaceRow = (key: string, label: string, updatedAt: number, fields = {}) =>
-  sessionRow(key, label, updatedAt, { spawnedCwd: "/repo/o", ...fields });
+  sessionRow(key, label, updatedAt, { spawnedCwd: "/repo/aurotrone", ...fields });
 const compactPage = (viewport: { width: number; height: number }) =>
   chatFixture(suite, { sessions: chatSessionListResponse().sessions }, { viewport });
 suite.define(() => {
@@ -22,7 +22,7 @@ suite.define(() => {
       viewport: { height: 520, width },
     });
     const favicon = await readFile(path.resolve(process.cwd(), "ui/public/favicon.svg"));
-    await page.route("**/__o__/workspace-icon/**", async (route) => {
+    await page.route("**/__aurotrone__/workspace-icon/**", async (route) => {
       await route.fulfill({ body: favicon, contentType: "image/svg+xml", status: 200 });
     });
     await installMockGateway(page, {
@@ -34,7 +34,7 @@ suite.define(() => {
           2,
           {
             parentSessionKey: "agent:main:parent",
-            worktree: { id: "header-axis", branch: "feature/header", repoRoot: "/repo/o" },
+            worktree: { id: "header-axis", branch: "feature/header", repoRoot: "/repo/aurotrone" },
           },
         ),
       ],
@@ -42,7 +42,7 @@ suite.define(() => {
     });
 
     await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
-    const pane = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+    const pane = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
     const desktop = width === 1000;
     const header = pane.locator(desktop ? ".chat-pane__header" : ".agent-chat__header--mobile");
     const titleSelector = desktop ? ".chat-pane__session-title-text" : ".mobile-header__title-text";
@@ -68,7 +68,7 @@ suite.define(() => {
     await header.locator(".chat-details-toggle").waitFor();
     const geometry = await header.evaluate((root) => {
       const main = root
-        .closest("o-chat-pane")
+        .closest("aurotrone-chat-pane")
         ?.querySelector('[data-region="main"]:not([hidden])');
       if (!main) {
         throw new Error("Task header requires visible main content");

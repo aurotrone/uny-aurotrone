@@ -1,9 +1,9 @@
 import { isMainThread } from "node:worker_threads";
 import { readDatabasePathIdentitySync } from "../../infra/sqlite-worker-identity.js";
 import { waitForAgentDatabasePreparation } from "../../state/agent-database-preparation-context.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { getOAgentDatabaseIfOpen } from "../../state/o-agent-db.js";
-import { supportsOAgentDatabaseExecution } from "../../state/o-agent-execution.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { getAurotroneAgentDatabaseIfOpen } from "../../state/aurotrone-agent-db.js";
+import { supportsAurotroneAgentDatabaseExecution } from "../../state/aurotrone-agent-execution.js";
 import { publishSessionStateArchives } from "./session-accessor.sqlite-archive-store.js";
 import { materializeSessionStateDeletePlans } from "./session-accessor.sqlite-archive.js";
 import type {
@@ -147,9 +147,9 @@ export async function cleanupSessionLifecycleArtifactsCore(
   if (preparation) {
     await preparation;
   }
-  const useWorker = isMainThread && supportsOAgentDatabaseExecution(requestedOptions);
-  const opened = useWorker ? getOAgentDatabaseIfOpen(requestedOptions) : undefined;
-  const openedIdentity = opened ? readOAgentDatabaseIdentity(opened) : undefined;
+  const useWorker = isMainThread && supportsAurotroneAgentDatabaseExecution(requestedOptions);
+  const opened = useWorker ? getAurotroneAgentDatabaseIfOpen(requestedOptions) : undefined;
+  const openedIdentity = opened ? readAurotroneAgentDatabaseIdentity(opened) : undefined;
   const source = useWorker
     ? openedIdentity
       ? {

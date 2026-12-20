@@ -6,13 +6,13 @@ import { describe, expect, it, vi } from "vitest";
 import { doctorDatabasePort } from "../../commands/doctor-database-port.js";
 import { readBackupEngine } from "../../snapshot/database-backup.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../../state/aurotrone-state-db.js";
 import {
-  withOTestState,
-  type OTestState,
-} from "../../test-utils/o-test-state.js";
+  withAurotroneTestState,
+  type AurotroneTestState,
+} from "../../test-utils/aurotrone-test-state.js";
 import { discoverBackupDatabasePaths } from "../backup-sqlite-snapshot.js";
 import { resolveClientCredentialStorePath } from "../client-credential-paths.js";
 import * as credentials from "../client-credential-readiness.js";
@@ -31,8 +31,8 @@ const config = {
 const key = { device_id: "synthetic-device", role: "operator" };
 type Store = { env: NodeJS.ProcessEnv; shared: string; local: string; token: string };
 
-async function fixture(run: (state: OTestState, stores: Store[]) => Promise<void>) {
-  await withOTestState(
+async function fixture(run: (state: AurotroneTestState, stores: Store[]) => Promise<void>) {
+  await withAurotroneTestState(
     { scenario: "minimal", prefix: "port-local-credentials-" },
     async (state) => {
       await state.writeConfig(config);
@@ -44,7 +44,7 @@ async function fixture(run: (state: OTestState, stores: Store[]) => Promise<void
       try {
         for (const [index, root] of roots.entries()) {
           const env = { ...state.env, AUROTRONE_STATE_DIR: root };
-          const { path: shared } = openOStateDatabase({ env });
+          const { path: shared } = openAurotroneStateDatabase({ env });
           stores.push({
             env,
             shared,
@@ -52,7 +52,7 @@ async function fixture(run: (state: OTestState, stores: Store[]) => Promise<void
             token: `synthetic-local-token-${index}`,
           });
         }
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
         for (const store of stores) {
           runClientCredentialOperation(store.env, {
             kind: "token.replace",
@@ -68,7 +68,7 @@ async function fixture(run: (state: OTestState, stores: Store[]) => Promise<void
         await run(state, stores);
       } finally {
         vi.restoreAllMocks();
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
     },
   );
@@ -89,7 +89,7 @@ function expectReady(store: Store) {
   expect(readBackupEngine(store.local)).toEqual({ engine: "sqlite" });
 }
 
-function captureBytes(state: OTestState, stores: Store[], extraFiles: string[] = []) {
+function captureBytes(state: AurotroneTestState, stores: Store[], extraFiles: string[] = []) {
   return [
     state.configPath,
     ...stores.flatMap((store) => [store.shared, store.local]),
@@ -97,7 +97,7 @@ function captureBytes(state: OTestState, stores: Store[], extraFiles: string[] =
   ].map((file) => ({ file, bytes: fs.readFileSync(file) }));
 }
 
-async function expectRefusal(state: OTestState, stores: Store[], target: string) {
+async function expectRefusal(state: AurotroneTestState, stores: Store[], target: string) {
   const before = captureBytes(state, stores, [target]);
   await expect(doctorDatabasePort({ family: "state", to: "sqlite", dryRun: true })).rejects.toThrow(
     target,

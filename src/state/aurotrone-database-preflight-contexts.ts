@@ -5,13 +5,13 @@ import { cloneEnvWithPlatformSemantics } from "../config/config-env-vars.js";
 import { resolveStateDir } from "../config/state-dir.js";
 import { withDatabaseEngineSelection } from "../infra/database-engine/context.js";
 import type { DatabaseEngineSelection } from "../infra/database-engine/types.js";
-import { preflightODatabaseSchemas } from "./o-database-preflight.js";
+import { preflightAurotroneDatabaseSchemas } from "./aurotrone-database-preflight.js";
 import type {
-  IncompatibleODatabase,
-  IndeterminateODatabase,
-  ODatabaseSchemaPreflight,
-} from "./o-database-preflight.types.js";
-import type { OSchemaVersions } from "./o-schema-versions.js";
+  IncompatibleAurotroneDatabase,
+  IndeterminateAurotroneDatabase,
+  AurotroneDatabaseSchemaPreflight,
+} from "./aurotrone-database-preflight.types.js";
+import type { AurotroneSchemaVersions } from "./aurotrone-schema-versions.js";
 
 function canonicalDatabaseIdentity(database: { kind: "agent" | "state"; path: string }): string {
   let canonical: string;
@@ -24,16 +24,16 @@ function canonicalDatabaseIdentity(database: { kind: "agent" | "state"; path: st
   return `${database.kind}\0${comparable}`;
 }
 
-export async function preflightODatabaseSchemaContexts(options: {
+export async function preflightAurotroneDatabaseSchemaContexts(options: {
   contexts: readonly {
     env: NodeJS.ProcessEnv;
     configuredAgentDatabaseCandidatePaths: readonly string[];
     databaseEngineSelection?: DatabaseEngineSelection;
   }[];
-  supportedVersions: OSchemaVersions;
+  supportedVersions: AurotroneSchemaVersions;
   preserveSourceArtifacts: boolean;
   onAgentDatabaseChecked?: (candidates: number) => Promise<void>;
-}): Promise<ODatabaseSchemaPreflight> {
+}): Promise<AurotroneDatabaseSchemaPreflight> {
   const groups: {
     env: NodeJS.ProcessEnv;
     configuredAgentDatabaseCandidatePaths: string[];
@@ -59,11 +59,11 @@ export async function preflightODatabaseSchemaContexts(options: {
       });
     }
   }
-  const incompatible = new Map<string, IncompatibleODatabase>();
-  const indeterminate = new Map<string, IndeterminateODatabase>();
+  const incompatible = new Map<string, IncompatibleAurotroneDatabase>();
+  const indeterminate = new Map<string, IndeterminateAurotroneDatabase>();
   for (const group of groups) {
     const inspect = () =>
-      preflightODatabaseSchemas({
+      preflightAurotroneDatabaseSchemas({
         env: group.env,
         onAgentDatabaseChecked: options.onAgentDatabaseChecked,
         supportedVersions: options.supportedVersions,

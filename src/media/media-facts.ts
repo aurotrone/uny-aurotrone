@@ -40,7 +40,7 @@ export type MediaFactInput = {
   [Key in keyof MediaFact]?: MediaFact[Key] | null;
 };
 
-const RUNTIME_PROMPT_MEDIA_FACTS = Symbol.for("o.runtimePromptMediaFacts");
+const RUNTIME_PROMPT_MEDIA_FACTS = Symbol.for("aurotrone.runtimePromptMediaFacts");
 
 export function attachRuntimePromptMediaFacts<T extends object>(
   message: T,
@@ -91,7 +91,7 @@ export function readPersistedMediaFacts(message: object): MediaFact[] | undefine
 }
 
 function readPersistedMediaFactInputs(message: object): Array<MediaFactInput | null> | undefined {
-  const metadata = asNonArrayRecord(asNonArrayRecord(message)["__o"]);
+  const metadata = asNonArrayRecord(asNonArrayRecord(message)["__aurotrone"]);
   return Array.isArray(metadata.media)
     ? (metadata.media as Array<MediaFactInput | null>)
     : undefined;
@@ -254,14 +254,14 @@ export function canonicalizePersistedUserMessageMedia<T extends object>(
   for (const key of PERSISTED_LEGACY_MEDIA_KEYS) {
     delete next[key];
   }
-  const aurotrone = { ...asNonArrayRecord(record["__o"]) };
+  const aurotrone = { ...asNonArrayRecord(record["__aurotrone"]) };
   if (media.length > 0 || canonical !== undefined || topLevelMedia !== undefined) {
-    o.media = media;
+    aurotrone.media = media;
   }
   if (Object.keys(aurotrone).length > 0) {
-    next["__o"] = aurotrone;
+    next["__aurotrone"] = aurotrone;
   } else {
-    delete next["__o"];
+    delete next["__aurotrone"];
   }
   return {
     changed: JSON.stringify(next) !== JSON.stringify(record),

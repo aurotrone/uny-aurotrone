@@ -1,6 +1,6 @@
 import type { EventEmitter } from "node:events";
-import { createDeferred } from "o/plugin-sdk/concurrency-runtime";
-import { raceWithTimeout } from "o/plugin-sdk/time-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/concurrency-runtime";
+import { raceWithTimeout } from "aurotrone/plugin-sdk/time-runtime";
 import { createMatrixStartupAbortError } from "../startup-abort.js";
 import {
   isMatrixReadySyncState,

@@ -30,7 +30,7 @@ type Draft = { page: Page; gateway: MockGatewayControls };
 const writeScopes = ["operator.read", "operator.write"];
 const adminScopes = ["operator.admin", ...writeScopes];
 const chatMethods = ["chat.metadata", "chat.startup"];
-const workspace = "/home/peter/o";
+const workspace = "/home/peter/aurotrone";
 const directory = (
   path: string,
   entries: { name: string; path: string }[] = [],
@@ -221,7 +221,7 @@ suite.define(() => {
       await summary.getByRole("meter").waitFor();
       expect(await summary.getByRole("meter").getAttribute("aria-valuenow")).toBe("50000");
       await summary.getByRole("button", { name: "View context", exact: true }).click();
-      const panel = page.locator("o-chat-context-panel");
+      const panel = page.locator("aurotrone-chat-context-panel");
       await panel
         .getByText(/This connection doesn’t have read access to the context breakdown\./)
         .waitFor();
@@ -515,8 +515,8 @@ suite.define(() => {
   );
 
   it("keeps a canonical browser selection submittable for a symlinked workspace alias", async () => {
-    const workspaceAlias = "/var/folders/o/workspace-alias";
-    const canonicalWorkspace = "/private/var/folders/o/workspace";
+    const workspaceAlias = "/var/folders/aurotrone/workspace-alias";
+    const canonicalWorkspace = "/private/var/folders/aurotrone/workspace";
     const canonicalFolder = `${canonicalWorkspace}/packages`;
     await withFolder(
       {

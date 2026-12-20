@@ -33,7 +33,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
 afterEach(() => vi.restoreAllMocks());
 
 function createScope(sessionId: string, sessionKey = `agent:main:${sessionId}`) {
-  const dir = tempDirs.make("o-session-manager-");
+  const dir = tempDirs.make("aurotrone-session-manager-");
   const scope = { ...sessionScope(path.join(dir, "sessions.json"), sessionId), sessionKey };
   return { dir, scope };
 }

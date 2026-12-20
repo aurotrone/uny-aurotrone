@@ -53,7 +53,7 @@ suite.define(() => {
         });
         await page.goto(`${suite.server.baseUrl}chat`);
         await waitForControlUiRoute(page, { routeId: "chat" });
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         await sidebar.locator(".sidebar-agent-card__main").click();
         await page.getByRole("menuitem", { name: "Show all", exact: true }).click();
         const harbor = sidebar.locator('[data-agent-group="main"]');
@@ -74,7 +74,7 @@ suite.define(() => {
         await toggle.click();
         await researchRow.click();
         await expect
-          .poll(() => page.evaluate(() => window.oControlUi?.snapshot().sessionKey))
+          .poll(() => page.evaluate(() => window.aurotroneControlUi?.snapshot().sessionKey))
           .toBe("agent:research:notes");
       },
     );
@@ -110,7 +110,7 @@ suite.define(() => {
         });
         await page.goto(`${suite.server.baseUrl}chat`);
         await waitForControlUiRoute(page, { routeId: "chat" });
-        const sidebar = page.locator("o-app-sidebar");
+        const sidebar = page.locator("aurotrone-app-sidebar");
         const switcher = sidebar.locator(
           ".sidebar-agent-card__main, .sidebar-workspace-header__main",
         );

@@ -10,8 +10,8 @@ import type { EngineConnection } from "../infra/sql-connection.js";
 import { publishSqliteDatabaseAdmission } from "../infra/sqlite-database-admission.js";
 import { normalizeSqliteNumber } from "../infra/sqlite-number.js";
 import { deferSqlitePostCommitPublication } from "../infra/sqlite-post-commit.js";
-import { ensureColumn } from "../state/o-state-db-schema-helpers.js";
-import type { DB as OStateKyselyDatabase } from "../state/o-state-db.generated.js";
+import { ensureColumn } from "../state/aurotrone-state-db-schema-helpers.js";
+import type { DB as AurotroneStateKyselyDatabase } from "../state/aurotrone-state-db.generated.js";
 import {
   SESSION_WATCH_PROVENANCE_AMBIENT_GROUP,
   SESSION_WATCH_PROVENANCE_EXPLICIT,
@@ -46,10 +46,10 @@ export type SessionStateNotice = {
 };
 
 type SessionStateDatabase = Pick<
-  OStateKyselyDatabase,
+  AurotroneStateKyselyDatabase,
   "session_state_events" | "session_state_heads" | "session_watch_cursors"
 >;
-type SessionStateEventsTable = OStateKyselyDatabase["session_state_events"];
+type SessionStateEventsTable = AurotroneStateKyselyDatabase["session_state_events"];
 export type SessionStateEventRow = Selectable<SessionStateEventsTable>;
 
 export function rowToSessionStateEvent(row: SessionStateEventRow): SessionStateEventRecord {
@@ -71,7 +71,7 @@ export function rowToSessionStateEvent(row: SessionStateEventRow): SessionStateE
   };
 }
 
-type SessionWatchCursorRow = Selectable<OStateKyselyDatabase["session_watch_cursors"]>;
+type SessionWatchCursorRow = Selectable<AurotroneStateKyselyDatabase["session_watch_cursors"]>;
 
 const SESSION_STATE_RETENTION_MS = 30 * 24 * 60 * 60_000;
 const SESSION_STATE_MAX_ROWS = 50_000;
@@ -223,7 +223,7 @@ export function upsertSeedCursor(params: {
   publishSqliteDatabaseAdmission(params.db, emptyWatchedSessionUpstreamLinksAdmission, undefined);
 }
 
-type MaterialCursorWrite = Insertable<OStateKyselyDatabase["session_watch_cursors"]>;
+type MaterialCursorWrite = Insertable<AurotroneStateKyselyDatabase["session_watch_cursors"]>;
 
 function planMaterialCursor(params: {
   current: SessionWatchCursorRow | undefined;
@@ -302,7 +302,7 @@ export function recordSessionStateEventsInDatabase(
 ): { rows: SessionStateEventRow[]; notices: SessionStateNotice[] } {
   const rows: SessionStateEventRow[] = [];
   const notices: SessionStateNotice[] = [];
-  const heads = new Map<string, Insertable<OStateKyselyDatabase["session_state_heads"]>>();
+  const heads = new Map<string, Insertable<AurotroneStateKyselyDatabase["session_state_heads"]>>();
   for (const { event: input, now } of events) {
     const occurredAt = clampSessionStateOccurredAt(input.occurredAt, now);
     const insert = executeSqliteQueryTakeFirstSync(

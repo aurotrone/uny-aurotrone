@@ -9,33 +9,33 @@
     <title>Aurotrone Control</title>
     <meta name="color-scheme" content="dark light" />
     <meta
-      id="o-theme-color-light"
+      id="aurotrone-theme-color-light"
       name="theme-color"
       media="(prefers-color-scheme: light)"
       content="#f4f4f4"
     />
     <meta
-      id="o-theme-color-dark"
+      id="aurotrone-theme-color-dark"
       name="theme-color"
       media="(prefers-color-scheme: dark)"
       content="#111318"
     />
-    <link id="o-favicon-svg" rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link id="aurotrone-favicon-svg" rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link
-      id="o-favicon-png"
+      id="aurotrone-favicon-png"
       rel="icon"
       type="image/png"
       sizes="32x32"
       href="/favicon-32.png"
     />
     <link
-      id="o-apple-touch-icon"
+      id="aurotrone-apple-touch-icon"
       rel="apple-touch-icon"
       sizes="180x180"
       href="/apple-touch-icon.png"
     />
     <link
-      id="o-manifest"
+      id="aurotrone-manifest"
       rel="manifest"
       href="/manifest.webmanifest"
       crossorigin="use-credentials"
@@ -49,7 +49,7 @@
       (function () {
         function activateBootStyles(event) {
           var link = event.target;
-          if (link.id !== "o-boot-styles") return;
+          if (link.id !== "aurotrone-boot-styles") return;
           link.media = "all";
           document.removeEventListener("load", activateBootStyles, true);
           document.removeEventListener("error", activateBootStyles, true);
@@ -57,7 +57,7 @@
         document.addEventListener("load", activateBootStyles, true);
         document.addEventListener("error", activateBootStyles, true);
         var bootBase =
-          document.documentElement.getAttribute("data-o-control-ui-base-path") || "";
+          document.documentElement.getAttribute("data-aurotrone-control-ui-base-path") || "";
         var bootPath = location.pathname.slice(bootBase.length) || "/";
         var bootRoute = /^\/new\/?$/.test(bootPath)
           ? "new"
@@ -71,14 +71,14 @@
                     !new URLSearchParams(location.search).has("catalog")
                   ? "chat"
                   : "other";
-        document.documentElement.setAttribute("data-o-boot-route", bootRoute);
-        document.documentElement.toggleAttribute("data-o-boot-chat", bootRoute === "chat");
+        document.documentElement.setAttribute("data-aurotrone-boot-route", bootRoute);
+        document.documentElement.toggleAttribute("data-aurotrone-boot-chat", bootRoute === "chat");
         var nativeHost = window.__AUROTRONE_NATIVE_EMBED__;
         var nativeIOS =
           nativeHost &&
           nativeHost.platform === "ios" &&
           (nativeHost.formFactor === "phone" || nativeHost.formFactor === "pad");
-        if (nativeIOS) document.documentElement.classList.add("o-native-ios");
+        if (nativeIOS) document.documentElement.classList.add("aurotrone-native-ios");
         var THEMES = {
           auro: 1,
           knot: 1,
@@ -106,7 +106,7 @@
           var keys = Object.keys(localStorage);
           var raw;
           for (var i = 0; i < keys.length; i++) {
-            if (keys[i].indexOf("o.control.settings.v1") === 0) {
+            if (keys[i].indexOf("aurotrone.control.settings.v1") === 0) {
               raw = localStorage.getItem(keys[i]);
               if (raw) break;
             }
@@ -116,27 +116,27 @@
             (location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + bootBase;
           if (
             bootRoute === "chat" &&
-            localStorage.getItem("o.control.bootRecord.v1:" + bootScope)
+            localStorage.getItem("aurotrone.control.bootRecord.v1:" + bootScope)
           ) {
-            document.documentElement.setAttribute("data-o-warm-frame", "holding");
+            document.documentElement.setAttribute("data-aurotrone-warm-frame", "holding");
             var warmDeadline = performance.now() + 450;
             function expireWarmFrame() {
-              if (document.documentElement.getAttribute("data-o-warm-frame") !== "holding")
+              if (document.documentElement.getAttribute("data-aurotrone-warm-frame") !== "holding")
                 return;
               if (performance.now() >= warmDeadline)
-                document.documentElement.setAttribute("data-o-warm-frame", "fallback");
+                document.documentElement.setAttribute("data-aurotrone-warm-frame", "fallback");
               else requestAnimationFrame(expireWarmFrame);
             }
             requestAnimationFrame(expireWarmFrame);
           }
           if (s && typeof s.navWidth === "number" && s.navWidth >= 240 && s.navWidth <= 400) {
             document.documentElement.style.setProperty(
-              "--o-boot-nav-width",
+              "--aurotrone-boot-nav-width",
               s.navWidth + "px",
             );
           }
           if (s && s.chatSendShortcut === "modifier-enter") {
-            document.documentElement.setAttribute("data-o-boot-send-shortcut", "modifier");
+            document.documentElement.setAttribute("data-aurotrone-boot-send-shortcut", "modifier");
           }
         } catch (e) {
           if (!nativeIOS) return;
@@ -156,14 +156,14 @@
           var resolved = theme === "auro" ? mode : family + (mode === "light" ? "-light" : "");
           if (theme !== "auro" || nativeIOS) {
             var buildId = document.documentElement.getAttribute(
-              "data-o-control-ui-build-id",
+              "data-aurotrone-control-ui-build-id",
             );
             var version = buildId ? "?v=" + encodeURIComponent(buildId.slice(-64)) : "";
             var paletteName = nativeIOS ? "native-ios" : theme;
             var palette = document.createElement("link");
             palette.rel = "stylesheet";
             palette.setAttribute("blocking", "render");
-            palette.id = "o-theme-palette-" + paletteName;
+            palette.id = "aurotrone-theme-palette-" + paletteName;
             palette.onerror = function () {
               palette.remove();
             };
@@ -279,15 +279,15 @@
         color-scheme: inherit;
       }
 
-      html[data-o-warm-frame="holding"],
-      html[data-o-warm-frame="holding"] body {
+      html[data-aurotrone-warm-frame="holding"],
+      html[data-aurotrone-warm-frame="holding"] body {
         background: transparent !important;
       }
-      html[data-o-warm-frame="holding"] body {
+      html[data-aurotrone-warm-frame="holding"] body {
         opacity: 0;
       }
 
-      o-app {
+      aurotrone-app {
         display: block;
         box-sizing: border-box;
         height: var(--shell-canvas-height, 100dvh);
@@ -333,7 +333,7 @@
 
       .connect-splash__layout {
         display: grid;
-        grid-template-columns: calc(var(--o-boot-nav-width, 258px) + 52px) minmax(0, 1fr);
+        grid-template-columns: calc(var(--aurotrone-boot-nav-width, 258px) + 52px) minmax(0, 1fr);
         width: 100%;
         height: 100%;
         min-height: 0;
@@ -486,17 +486,17 @@
         border-radius: 20px;
       }
 
-      html:not([data-o-boot-chat]) #o-boot-composer {
+      html:not([data-aurotrone-boot-chat]) #aurotrone-boot-composer {
         display: none;
       }
 
-      html[data-o-boot-chat] #o-boot-shell .loading-skeleton__message {
+      html[data-aurotrone-boot-chat] #aurotrone-boot-shell .loading-skeleton__message {
         display: none;
       }
 
-      html[data-o-boot-chat]
+      html[data-aurotrone-boot-chat]
         :is(.connect-splash--skeleton, .content--workbench .lazy-view-state--route)
-        .loading-skeleton__composer:has(> #o-boot-composer) {
+        .loading-skeleton__composer:has(> #aurotrone-boot-composer) {
         height: auto;
         background: var(
           --chat-composer-surface,
@@ -504,16 +504,16 @@
         );
       }
 
-      html[data-o-boot-chat][data-theme-mode="light"]
+      html[data-aurotrone-boot-chat][data-theme-mode="light"]
         :is(.connect-splash--skeleton, .content--workbench .lazy-view-state--route)
-        .loading-skeleton__composer:has(> #o-boot-composer) {
+        .loading-skeleton__composer:has(> #aurotrone-boot-composer) {
         background: var(
           --chat-composer-surface,
           color-mix(in srgb, var(--bg-content, var(--boot-content-bg)) 50%, white)
         );
       }
 
-      #o-boot-composer {
+      #aurotrone-boot-composer {
         display: block;
         box-sizing: border-box;
         width: 100%;
@@ -535,8 +535,8 @@
         outline: none;
       }
 
-      #o-boot-composer::placeholder,
-      #o-boot-composer[data-submit-queued] {
+      #aurotrone-boot-composer::placeholder,
+      #aurotrone-boot-composer[data-submit-queued] {
         color: color-mix(in srgb, var(--boot-ink) 55%, transparent);
         opacity: 1;
       }
@@ -545,14 +545,14 @@
         bottom: 132px;
       }
 
-      .connect-splash__main:has(> .loading-skeleton #o-boot-composer:not(:placeholder-shown))
+      .connect-splash__main:has(> .loading-skeleton #aurotrone-boot-composer:not(:placeholder-shown))
         > .connect-splash__status {
         visibility: hidden;
       }
 
       @media (max-width: 900px) {
         :is(.connect-splash--skeleton, .content--workbench .lazy-view-state--route)
-          .loading-skeleton:has(#o-boot-composer:focus, .loading-skeleton__content) {
+          .loading-skeleton:has(#aurotrone-boot-composer:focus, .loading-skeleton__content) {
           padding-bottom: 10px;
         }
       }
@@ -561,7 +561,7 @@
         (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
         html:not(.aurotrone-native-macos, .aurotrone-native-nav, .aurotrone-native-web-chrome)
           :is(.connect-splash--skeleton, .content--workbench .lazy-view-state--route)
-          .loading-skeleton:has(#o-boot-composer:focus, .loading-skeleton__content) {
+          .loading-skeleton:has(#aurotrone-boot-composer:focus, .loading-skeleton__content) {
           padding-bottom: 10px;
         }
       }
@@ -569,46 +569,46 @@
       @media (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
         html:not(.aurotrone-native-macos, .aurotrone-native-nav, .aurotrone-native-web-chrome)
           :is(.connect-splash--skeleton, .content--workbench .lazy-view-state--route)
-          .loading-skeleton:has(#o-boot-composer) {
+          .loading-skeleton:has(#aurotrone-boot-composer) {
           container-name: chat-composer;
           container-type: inline-size;
           padding-inline: 16px;
         }
 
-        html[data-o-boot-chat]:not(
+        html[data-aurotrone-boot-chat]:not(
             .aurotrone-native-macos,
             .aurotrone-native-nav,
             .aurotrone-native-web-chrome
           )
           :is(.connect-splash--skeleton, .content--workbench .lazy-view-state--route)
-          .loading-skeleton:has(#o-boot-composer:focus)
+          .loading-skeleton:has(#aurotrone-boot-composer:focus)
           > .loading-skeleton__messages:not(.loading-skeleton__content) {
           min-height: 0;
           overflow: hidden;
         }
 
         @container chat-composer (max-width: 560px) {
-          html[data-o-boot-chat]:not(
+          html[data-aurotrone-boot-chat]:not(
               .aurotrone-native-macos,
               .aurotrone-native-nav,
               .aurotrone-native-web-chrome
             )
             :is(.connect-splash--skeleton, .content--workbench .lazy-view-state--route)
-            .loading-skeleton:has(#o-boot-composer:focus, .loading-skeleton__content)
-            .loading-skeleton__composer:has(> #o-boot-composer) {
+            .loading-skeleton:has(#aurotrone-boot-composer:focus, .loading-skeleton__content)
+            .loading-skeleton__composer:has(> #aurotrone-boot-composer) {
             min-height: 112px;
             padding: 6px 0 48px;
           }
 
-          html[data-o-boot-chat]:not(
+          html[data-aurotrone-boot-chat]:not(
               .aurotrone-native-macos,
               .aurotrone-native-nav,
               .aurotrone-native-web-chrome
             )
             :is(.connect-splash--skeleton, .content--workbench .lazy-view-state--route)
-            .loading-skeleton:has(#o-boot-composer:focus, .loading-skeleton__content)
+            .loading-skeleton:has(#aurotrone-boot-composer:focus, .loading-skeleton__content)
             .loading-skeleton__composer
-            > #o-boot-composer {
+            > #aurotrone-boot-composer {
             min-height: 32px;
             max-height: calc(3lh + 12px);
             padding: 6px 14px;
@@ -617,27 +617,27 @@
         }
 
         @container chat-composer (width > 560px) {
-          html[data-o-boot-chat]:not(
+          html[data-aurotrone-boot-chat]:not(
               .aurotrone-native-macos,
               .aurotrone-native-nav,
               .aurotrone-native-web-chrome
             )
             :is(.connect-splash--skeleton, .content--workbench .lazy-view-state--route)
-            .loading-skeleton:has(#o-boot-composer:focus, .loading-skeleton__content)
-            .loading-skeleton__composer:has(> #o-boot-composer) {
+            .loading-skeleton:has(#aurotrone-boot-composer:focus, .loading-skeleton__content)
+            .loading-skeleton__composer:has(> #aurotrone-boot-composer) {
             min-height: 112px;
             padding: 6px 0 48px;
           }
 
-          html[data-o-boot-chat]:not(
+          html[data-aurotrone-boot-chat]:not(
               .aurotrone-native-macos,
               .aurotrone-native-nav,
               .aurotrone-native-web-chrome
             )
             :is(.connect-splash--skeleton, .content--workbench .lazy-view-state--route)
-            .loading-skeleton:has(#o-boot-composer:focus, .loading-skeleton__content)
+            .loading-skeleton:has(#aurotrone-boot-composer:focus, .loading-skeleton__content)
             .loading-skeleton__composer
-            > #o-boot-composer {
+            > #aurotrone-boot-composer {
             min-height: 32px;
             max-height: calc(3lh + 12px);
             padding: 10px 12px;
@@ -647,21 +647,21 @@
       }
 
       @media (max-width: 768px) {
-        #o-boot-composer {
+        #aurotrone-boot-composer {
           min-height: 50px;
           max-height: 50px;
           padding: 13px 16px 0 42px;
           line-height: 24px;
         }
 
-        html[data-o-boot-chat]
+        html[data-aurotrone-boot-chat]
           :is(.connect-splash--skeleton, .content--workbench .lazy-view-state--route)
-          .loading-skeleton__composer:has(> #o-boot-composer:focus) {
+          .loading-skeleton__composer:has(> #aurotrone-boot-composer:focus) {
           border-radius: 20px;
         }
 
-        #o-boot-composer:focus,
-        .loading-skeleton:has(.loading-skeleton__content) #o-boot-composer {
+        #aurotrone-boot-composer:focus,
+        .loading-skeleton:has(.loading-skeleton__content) #aurotrone-boot-composer {
           min-height: 90px;
           max-height: 192px;
           padding: 12px 14px 54px;
@@ -670,21 +670,21 @@
       }
 
       @media (pointer: coarse) {
-        #o-boot-composer {
+        #aurotrone-boot-composer {
           font-size: 16px;
           line-height: 24px;
         }
       }
 
       @media (pointer: coarse) and (max-width: 768px) {
-        #o-boot-composer:focus {
+        #aurotrone-boot-composer:focus {
           max-height: 210px;
           line-height: 24px;
         }
       }
 
       @media (min-width: 769px) {
-        html[data-o-boot-chat] #o-boot-shell .loading-skeleton__composer,
+        html[data-aurotrone-boot-chat] #aurotrone-boot-shell .loading-skeleton__composer,
         .connect-splash[data-chat] .loading-skeleton__composer,
         .content--workbench .lazy-view-state--route .loading-skeleton__composer {
           height: max(
@@ -699,7 +699,7 @@
       }
 
       :is(
-          html[data-o-boot-route="new"] #o-boot-shell,
+          html[data-aurotrone-boot-route="new"] #aurotrone-boot-shell,
           .connect-splash[data-route="new"]
         )
         .loading-skeleton {
@@ -708,7 +708,7 @@
       }
 
       :is(
-          html[data-o-boot-route="new"] #o-boot-shell,
+          html[data-aurotrone-boot-route="new"] #aurotrone-boot-shell,
           .connect-splash[data-route="new"]
         )
         .loading-skeleton__header {
@@ -721,7 +721,7 @@
       }
 
       :is(
-          html[data-o-boot-route="new"] #o-boot-shell,
+          html[data-aurotrone-boot-route="new"] #aurotrone-boot-shell,
           .connect-splash[data-route="new"]
         )
         .loading-skeleton__header
@@ -731,7 +731,7 @@
       }
 
       :is(
-          html[data-o-boot-route="new"] #o-boot-shell,
+          html[data-aurotrone-boot-route="new"] #aurotrone-boot-shell,
           .connect-splash[data-route="new"]
         )
         .loading-skeleton__title {
@@ -740,7 +740,7 @@
       }
 
       :is(
-          html[data-o-boot-route="new"] #o-boot-shell,
+          html[data-aurotrone-boot-route="new"] #aurotrone-boot-shell,
           .connect-splash[data-route="new"]
         )
         .loading-skeleton__messages {
@@ -750,7 +750,7 @@
       }
 
       :is(
-          html[data-o-boot-route="new"] #o-boot-shell,
+          html[data-aurotrone-boot-route="new"] #aurotrone-boot-shell,
           .connect-splash[data-route="new"]
         )
         .loading-skeleton__message--user {
@@ -761,7 +761,7 @@
       }
 
       :is(
-          html[data-o-boot-route="new"] #o-boot-shell,
+          html[data-aurotrone-boot-route="new"] #aurotrone-boot-shell,
           .connect-splash[data-route="new"]
         )
         .loading-skeleton__message--user
@@ -771,7 +771,7 @@
       }
 
       :is(
-          html[data-o-boot-route="new"] #o-boot-shell,
+          html[data-aurotrone-boot-route="new"] #aurotrone-boot-shell,
           .connect-splash[data-route="new"]
         )
         .loading-skeleton__message--user
@@ -781,7 +781,7 @@
       }
 
       :is(
-          html[data-o-boot-route="new"] #o-boot-shell,
+          html[data-aurotrone-boot-route="new"] #aurotrone-boot-shell,
           .connect-splash[data-route="new"]
         )
         .loading-skeleton__message:not(.loading-skeleton__message--user) {
@@ -789,7 +789,7 @@
       }
 
       :is(
-          html[data-o-boot-route="new"] #o-boot-shell,
+          html[data-aurotrone-boot-route="new"] #aurotrone-boot-shell,
           .connect-splash[data-route="new"]
         )
         .loading-skeleton__composer {
@@ -798,7 +798,7 @@
       }
 
       :is(
-          html[data-o-boot-route="settings"] #o-boot-shell,
+          html[data-aurotrone-boot-route="settings"] #aurotrone-boot-shell,
           .connect-splash[data-route="settings"]
         )
         .connect-splash__layout {
@@ -806,11 +806,11 @@
       }
 
       :is(
-          html[data-o-boot-route="settings"] #o-boot-shell,
+          html[data-aurotrone-boot-route="settings"] #aurotrone-boot-shell,
           .connect-splash[data-route="settings"],
-          html[data-o-boot-route="sessions"] #o-boot-shell,
+          html[data-aurotrone-boot-route="sessions"] #aurotrone-boot-shell,
           .connect-splash[data-route="sessions"],
-          html[data-o-boot-route="cron"] #o-boot-shell,
+          html[data-aurotrone-boot-route="cron"] #aurotrone-boot-shell,
           .connect-splash[data-route="cron"]
         )
         .loading-skeleton {
@@ -818,11 +818,11 @@
       }
 
       :is(
-          html[data-o-boot-route="settings"] #o-boot-shell,
+          html[data-aurotrone-boot-route="settings"] #aurotrone-boot-shell,
           .connect-splash[data-route="settings"],
-          html[data-o-boot-route="sessions"] #o-boot-shell,
+          html[data-aurotrone-boot-route="sessions"] #aurotrone-boot-shell,
           .connect-splash[data-route="sessions"],
-          html[data-o-boot-route="cron"] #o-boot-shell,
+          html[data-aurotrone-boot-route="cron"] #aurotrone-boot-shell,
           .connect-splash[data-route="cron"]
         )
         .loading-skeleton__header {
@@ -835,31 +835,31 @@
       }
 
       :is(
-          html[data-o-boot-route="settings"] #o-boot-shell,
+          html[data-aurotrone-boot-route="settings"] #aurotrone-boot-shell,
           .connect-splash[data-route="settings"],
-          html[data-o-boot-route="sessions"] #o-boot-shell,
+          html[data-aurotrone-boot-route="sessions"] #aurotrone-boot-shell,
           .connect-splash[data-route="sessions"],
-          html[data-o-boot-route="cron"] #o-boot-shell,
+          html[data-aurotrone-boot-route="cron"] #aurotrone-boot-shell,
           .connect-splash[data-route="cron"]
         )
         .loading-skeleton__header
         .loading-skeleton__avatar,
       :is(
-          html[data-o-boot-route="settings"] #o-boot-shell,
+          html[data-aurotrone-boot-route="settings"] #aurotrone-boot-shell,
           .connect-splash[data-route="settings"],
-          html[data-o-boot-route="sessions"] #o-boot-shell,
+          html[data-aurotrone-boot-route="sessions"] #aurotrone-boot-shell,
           .connect-splash[data-route="sessions"],
-          html[data-o-boot-route="cron"] #o-boot-shell,
+          html[data-aurotrone-boot-route="cron"] #aurotrone-boot-shell,
           .connect-splash[data-route="cron"]
         )
         .loading-skeleton__message
         .loading-skeleton__avatar,
       :is(
-          html[data-o-boot-route="settings"] #o-boot-shell,
+          html[data-aurotrone-boot-route="settings"] #aurotrone-boot-shell,
           .connect-splash[data-route="settings"],
-          html[data-o-boot-route="sessions"] #o-boot-shell,
+          html[data-aurotrone-boot-route="sessions"] #aurotrone-boot-shell,
           .connect-splash[data-route="sessions"],
-          html[data-o-boot-route="cron"] #o-boot-shell,
+          html[data-aurotrone-boot-route="cron"] #aurotrone-boot-shell,
           .connect-splash[data-route="cron"]
         )
         .loading-skeleton__composer {
@@ -867,11 +867,11 @@
       }
 
       :is(
-          html[data-o-boot-route="settings"] #o-boot-shell,
+          html[data-aurotrone-boot-route="settings"] #aurotrone-boot-shell,
           .connect-splash[data-route="settings"],
-          html[data-o-boot-route="sessions"] #o-boot-shell,
+          html[data-aurotrone-boot-route="sessions"] #aurotrone-boot-shell,
           .connect-splash[data-route="sessions"],
-          html[data-o-boot-route="cron"] #o-boot-shell,
+          html[data-aurotrone-boot-route="cron"] #aurotrone-boot-shell,
           .connect-splash[data-route="cron"]
         )
         .loading-skeleton__title {
@@ -880,11 +880,11 @@
       }
 
       :is(
-          html[data-o-boot-route="settings"] #o-boot-shell,
+          html[data-aurotrone-boot-route="settings"] #aurotrone-boot-shell,
           .connect-splash[data-route="settings"],
-          html[data-o-boot-route="sessions"] #o-boot-shell,
+          html[data-aurotrone-boot-route="sessions"] #aurotrone-boot-shell,
           .connect-splash[data-route="sessions"],
-          html[data-o-boot-route="cron"] #o-boot-shell,
+          html[data-aurotrone-boot-route="cron"] #aurotrone-boot-shell,
           .connect-splash[data-route="cron"]
         )
         .loading-skeleton__messages {
@@ -895,11 +895,11 @@
       }
 
       :is(
-          html[data-o-boot-route="settings"] #o-boot-shell,
+          html[data-aurotrone-boot-route="settings"] #aurotrone-boot-shell,
           .connect-splash[data-route="settings"],
-          html[data-o-boot-route="sessions"] #o-boot-shell,
+          html[data-aurotrone-boot-route="sessions"] #aurotrone-boot-shell,
           .connect-splash[data-route="sessions"],
-          html[data-o-boot-route="cron"] #o-boot-shell,
+          html[data-aurotrone-boot-route="cron"] #aurotrone-boot-shell,
           .connect-splash[data-route="cron"]
         )
         .loading-skeleton__message {
@@ -908,11 +908,11 @@
       }
 
       :is(
-          html[data-o-boot-route="settings"] #o-boot-shell,
+          html[data-aurotrone-boot-route="settings"] #aurotrone-boot-shell,
           .connect-splash[data-route="settings"],
-          html[data-o-boot-route="sessions"] #o-boot-shell,
+          html[data-aurotrone-boot-route="sessions"] #aurotrone-boot-shell,
           .connect-splash[data-route="sessions"],
-          html[data-o-boot-route="cron"] #o-boot-shell,
+          html[data-aurotrone-boot-route="cron"] #aurotrone-boot-shell,
           .connect-splash[data-route="cron"]
         )
         .loading-skeleton__message--user {
@@ -920,7 +920,7 @@
       }
 
       :is(
-          html[data-o-boot-route="settings"] #o-boot-shell,
+          html[data-aurotrone-boot-route="settings"] #aurotrone-boot-shell,
           .connect-splash[data-route="settings"]
         )
         .loading-skeleton {
@@ -928,7 +928,7 @@
       }
 
       :is(
-          html[data-o-boot-route="settings"] #o-boot-shell,
+          html[data-aurotrone-boot-route="settings"] #aurotrone-boot-shell,
           .connect-splash[data-route="settings"]
         )
         .loading-skeleton__header {
@@ -942,7 +942,7 @@
         }
 
         :is(
-            html[data-o-boot-route="settings"] #o-boot-shell,
+            html[data-aurotrone-boot-route="settings"] #aurotrone-boot-shell,
             .connect-splash[data-route="settings"]
           )
           .connect-splash__layout {
@@ -1006,7 +1006,7 @@
       @media (max-width: 768px),
         (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
         :is(
-            html[data-o-boot-route="new"] #o-boot-shell,
+            html[data-aurotrone-boot-route="new"] #aurotrone-boot-shell,
             .connect-splash[data-route="new"]
           )
           .loading-skeleton {
@@ -1015,7 +1015,7 @@
         }
 
         :is(
-            html[data-o-boot-route="new"] #o-boot-shell,
+            html[data-aurotrone-boot-route="new"] #aurotrone-boot-shell,
             .connect-splash[data-route="new"]
           )
           .loading-skeleton__header
@@ -1025,7 +1025,7 @@
         }
 
         :is(
-            html[data-o-boot-route="new"] #o-boot-shell,
+            html[data-aurotrone-boot-route="new"] #aurotrone-boot-shell,
             .connect-splash[data-route="new"]
           )
           .loading-skeleton__title {
@@ -1033,7 +1033,7 @@
         }
 
         :is(
-            html[data-o-boot-route="new"] #o-boot-shell,
+            html[data-aurotrone-boot-route="new"] #aurotrone-boot-shell,
             .connect-splash[data-route="new"]
           )
           .loading-skeleton__message--user {
@@ -1044,7 +1044,7 @@
       @media (max-width: 768px) and (max-height: 500px),
         (max-width: 932px) and (max-height: 500px) and (orientation: landscape) {
         :is(
-            html[data-o-boot-route="new"] #o-boot-shell,
+            html[data-aurotrone-boot-route="new"] #aurotrone-boot-shell,
             .connect-splash[data-route="new"]
           )
           .loading-skeleton {
@@ -1052,7 +1052,7 @@
         }
 
         :is(
-            html[data-o-boot-route="new"] #o-boot-shell,
+            html[data-aurotrone-boot-route="new"] #aurotrone-boot-shell,
             .connect-splash[data-route="new"]
           )
           .loading-skeleton__header {
@@ -1061,7 +1061,7 @@
         }
 
         :is(
-            html[data-o-boot-route="new"] #o-boot-shell,
+            html[data-aurotrone-boot-route="new"] #aurotrone-boot-shell,
             .connect-splash[data-route="new"]
           )
           .loading-skeleton__header
@@ -1071,7 +1071,7 @@
         }
 
         :is(
-            html[data-o-boot-route="new"] #o-boot-shell,
+            html[data-aurotrone-boot-route="new"] #aurotrone-boot-shell,
             .connect-splash[data-route="new"]
           )
           .loading-skeleton__message--user
@@ -1107,7 +1107,7 @@
         -webkit-font-smoothing: antialiased;
       }
 
-      body.aurotrone-mount-fallback-active o-app {
+      body.aurotrone-mount-fallback-active aurotrone-app {
         display: none;
       }
 
@@ -1115,7 +1115,7 @@
         box-sizing: border-box;
         height: 100vh;
         height: 100dvh;
-        grid-template-columns: calc(var(--o-boot-nav-width, 258px) + 52px) minmax(0, 1fr);
+        grid-template-columns: calc(var(--aurotrone-boot-nav-width, 258px) + 52px) minmax(0, 1fr);
         background: var(--mount-fallback-bg);
       }
 
@@ -1471,7 +1471,7 @@
     <svg width="0" height="0" aria-hidden="true" focusable="false" style="position: absolute">
       <defs>
         <!-- control-ui-status-sidebar-brand -->
-        <g id="o-wordmark-letters">
+        <g id="aurotrone-wordmark-letters">
           <path
             d="M385 -10Q219 -10 122.0 84.0Q25 178 25.0 335.0Q25 492 122.0 586.0Q219 680 385 680Q554 680 651.5 586.5Q749 493 749.0 335.0Q749 177 651.5 83.5Q554 -10 385 -10ZM229.0 179.0Q274 134 385.0 134.0Q496 134 542.5 179.0Q589 224 589.0 335.0Q589 446 542.5 491.0Q496 536 385.0 536.0Q274 536 229.0 491.0Q184 446 184.0 335.0Q184 224 229.0 179.0Z"
             transform="translate(0.0000 0.0000) scale(0.108000 -0.108000)"
@@ -1507,9 +1507,9 @@
         </g>
       </defs>
     </svg>
-    <o-app>
+    <aurotrone-app>
       <main
-        id="o-boot-shell"
+        id="aurotrone-boot-shell"
         class="connect-splash connect-splash--skeleton"
         role="status"
         aria-label="Loading"
@@ -1538,7 +1538,7 @@
               </div>
               <div class="skeleton loading-skeleton__composer">
                 <textarea
-                  id="o-boot-composer"
+                  id="aurotrone-boot-composer"
                   rows="1"
                   dir="auto"
                   enterkeyhint="enter"
@@ -1549,17 +1549,17 @@
           </div>
         </div>
       </main>
-    </o-app>
+    </aurotrone-app>
     <script data-cfasync="false">
       (function () {
         var root = document.documentElement;
-        var input = document.getElementById("o-boot-composer");
-        if (!input || !root.hasAttribute("data-o-boot-chat")) return;
+        var input = document.getElementById("aurotrone-boot-composer");
+        if (!input || !root.hasAttribute("data-aurotrone-boot-chat")) return;
         var nav = navigator;
         var touch =
           /iPad|iPhone|iPod|Android/.test(nav.userAgent) ||
           (nav.platform === "MacIntel" && nav.maxTouchPoints > 1);
-        var modifier = root.hasAttribute("data-o-boot-send-shortcut");
+        var modifier = root.hasAttribute("data-aurotrone-boot-send-shortcut");
         var composedAt = -1;
         input.addEventListener("compositionend", function (event) {
           composedAt = event.timeStamp;
@@ -1595,14 +1595,14 @@
       })();
     </script>
     <section
-      id="o-mount-fallback"
+      id="aurotrone-mount-fallback"
       class="mount-fallback"
-      data-o-mount-timeout-ms="12000"
+      data-aurotrone-mount-timeout-ms="12000"
       role="alert"
-      aria-labelledby="o-mount-fallback-title"
+      aria-labelledby="aurotrone-mount-fallback-title"
       hidden
     >
-      <aside id="o-status-sidebar" class="status-sidebar" aria-hidden="true">
+      <aside id="aurotrone-status-sidebar" class="status-sidebar" aria-hidden="true">
         <!-- control-ui-status-sidebar -->
       </aside>
       <div class="mount-fallback__main">
@@ -1617,7 +1617,7 @@
             fill="none"
           >
             <g fill="currentColor" transform="translate(200.5 116.564)">
-              <use href="#o-wordmark-letters" />
+              <use href="#aurotrone-wordmark-letters" />
             </g>
           </svg>
         </header>
@@ -1667,23 +1667,23 @@
                   </g>
                 </g></svg
             ></span>
-            <h1 id="o-mount-fallback-title">Aurotrone didn’t start</h1>
-            <p id="o-mount-fallback-summary">
+            <h1 id="aurotrone-mount-fallback-title">Aurotrone didn’t start</h1>
+            <p id="aurotrone-mount-fallback-summary">
               The page loaded, but the app didn’t start. Trying again automatically.
             </p>
             <div class="mount-fallback__actions">
               <button
                 type="button"
-                id="o-mount-retry"
+                id="aurotrone-mount-retry"
                 class="mount-fallback__button mount-fallback__button--primary"
               >
                 Reload
               </button>
             </div>
             <a
-              id="o-mount-help"
+              id="aurotrone-mount-help"
               class="mount-fallback__help"
-              href="https://docs.o.ai/web/control-ui/connect-and-pair#blank-control-ui-page"
+              href="https://docs.aurotrone.ai/web/control-ui/connect-and-pair#blank-control-ui-page"
               target="_blank"
               rel="noopener noreferrer"
               ><svg
@@ -1706,22 +1706,22 @@
     </section>
     <script data-cfasync="false">
       (function () {
-        var app = document.querySelector("o-app");
-        var fallback = document.getElementById("o-mount-fallback");
+        var app = document.querySelector("aurotrone-app");
+        var fallback = document.getElementById("aurotrone-mount-fallback");
         if (!app || !fallback) return;
 
         var panel = fallback.querySelector(".mount-fallback__panel");
-        var title = document.getElementById("o-mount-fallback-title");
-        var summary = document.getElementById("o-mount-fallback-summary");
+        var title = document.getElementById("aurotrone-mount-fallback-title");
+        var summary = document.getElementById("aurotrone-mount-fallback-summary");
         var failureSummary = summary.textContent;
-        var retry = document.getElementById("o-mount-retry");
+        var retry = document.getElementById("aurotrone-mount-retry");
         var recoveryActions = fallback.querySelector(".mount-fallback__actions");
         function setManualRecovery(manual) {
           if (recoveryActions) recoveryActions.style.display = manual ? "" : "none";
           fallback.setAttribute("data-recovery", manual ? "stopped" : "running");
         }
         setManualRecovery(false);
-        var rawDelay = Number(fallback.getAttribute("data-o-mount-timeout-ms"));
+        var rawDelay = Number(fallback.getAttribute("data-aurotrone-mount-timeout-ms"));
         var delay = Number.isFinite(rawDelay) && rawDelay > 0 ? rawDelay : 12000;
         var maxRecoveryNavigations = 3;
         var timer;
@@ -1736,7 +1736,7 @@
           if (event.button !== 0 || event.defaultPrevented) return;
           if (!(event.target instanceof Element) || event.target.closest(".mount-fallback__panel"))
             return;
-          var drag = window.webkit?.messageHandlers?.oWindowDrag;
+          var drag = window.webkit?.messageHandlers?.aurotroneWindowDrag;
           if (!drag) return;
           try {
             drag.postMessage({ type: "window-drag" });
@@ -1746,22 +1746,22 @@
 
         try {
           var initialUrl = new URL(window.location.href);
-          var recoveryMarker = initialUrl.searchParams.get("o_mount_recovery");
+          var recoveryMarker = initialUrl.searchParams.get("aurotrone_mount_recovery");
           if (recoveryMarker !== null) {
             var count = Number(recoveryMarker);
             recoveryNavigation =
               Number.isInteger(count) && count >= 1 && count <= maxRecoveryNavigations ? count : 1;
           }
-          if (recoveryNavigation || initialUrl.searchParams.has("o_http_auth")) {
-            initialUrl.searchParams.delete("o_mount_recovery");
-            initialUrl.searchParams.delete("o_http_auth");
+          if (recoveryNavigation || initialUrl.searchParams.has("aurotrone_http_auth")) {
+            initialUrl.searchParams.delete("aurotrone_mount_recovery");
+            initialUrl.searchParams.delete("aurotrone_http_auth");
             window.history.replaceState(null, "", initialUrl.href);
           }
         } catch (e) {}
 
         function hideFallback() {
           fallback.hidden = true;
-          document.body.classList.remove("o-mount-fallback-active");
+          document.body.classList.remove("aurotrone-mount-fallback-active");
         }
 
         function setSummary(text) {
@@ -1803,7 +1803,7 @@
             return;
           }
           recoveryAttempt += 1;
-          documentUrl.searchParams.set("o_mount_recovery", String(recoveryNavigation + 1));
+          documentUrl.searchParams.set("aurotrone_mount_recovery", String(recoveryNavigation + 1));
           var controller = new AbortController();
           recoveryController = controller;
           var requestTimer = window.setTimeout(function () {
@@ -1838,7 +1838,7 @@
           setSummary(documentLoaded ? failureSummary : "The app is still downloading.");
           if (documentLoaded) retryCurrentDocument();
           fallback.hidden = false;
-          document.body.classList.add("o-mount-fallback-active");
+          document.body.classList.add("aurotrone-mount-fallback-active");
           if (documentLoaded && panel && typeof panel.focus === "function") {
             try {
               panel.focus({ preventScroll: true });
@@ -1858,7 +1858,7 @@
         document.addEventListener(
           "DOMContentLoaded",
           function () {
-            var styles = document.getElementById("o-boot-styles");
+            var styles = document.getElementById("aurotrone-boot-styles");
             function finishDocumentLoad() {
               if (styles) {
                 styles.removeEventListener("load", finishDocumentLoad);
@@ -1884,25 +1884,25 @@
           hideFallback();
         }
 
-        window.addEventListener("o-control-ui-rendered", retireMountRecovery, {
+        window.addEventListener("aurotrone-control-ui-rendered", retireMountRecovery, {
           once: true,
         });
-        window.addEventListener("o-control-ui-unsupported-browser", retireMountRecovery, {
+        window.addEventListener("aurotrone-control-ui-unsupported-browser", retireMountRecovery, {
           once: true,
         });
 
         window.addEventListener(
-          "o-control-ui-unsupported-browser-failed",
+          "aurotrone-control-ui-unsupported-browser-failed",
           function () {
             title.textContent = "Browser guidance didn’t load";
             setSummary("Check your connection, then reload the page.");
-            document.getElementById("o-mount-help").hidden = true;
+            document.getElementById("aurotrone-mount-help").hidden = true;
             fallback.hidden = false;
             document.body.replaceChildren(
-              document.getElementById("o-wordmark-letters").ownerSVGElement,
+              document.getElementById("aurotrone-wordmark-letters").ownerSVGElement,
               fallback,
             );
-            document.body.classList.add("o-mount-fallback-active");
+            document.body.classList.add("aurotrone-mount-fallback-active");
             setManualRecovery(true);
             retry.focus();
           },

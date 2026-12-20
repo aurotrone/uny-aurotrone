@@ -1,6 +1,6 @@
 import AppKit
 import Foundation
-import OKit
+import AurotroneKit
 import SwiftUI
 import Testing
 @testable import Aurotrone
@@ -192,16 +192,16 @@ struct OnboardingDashboardHandoffTests {
                 await methods.record(method)
                 if respondToOnboardingHealth(task: task, id: id, method: method) { return }
                 switch method {
-                case "o.setup.detect":
+                case "aurotrone.setup.detect":
                     task.emitReceiveSuccess(.data(Data("""
                     {"type":"res","id":"\(id)","ok":true,"payload":{
                       "candidates":[{"kind":"claude-cli","label":"Claude","detail":"installed",
                         "modelRef":"\(verifiedInferenceModelRef)","recommended":false,
                         "credentials":true\(targetField)}],
                       "manualProviders":[],"prepareOptions":[],
-                      "workspace":"/tmp/o-workspace","configuredModel":null,"setupComplete":false}}
+                      "workspace":"/tmp/aurotrone-workspace","configuredModel":null,"setupComplete":false}}
                     """.utf8)))
-                case "o.setup.activate":
+                case "aurotrone.setup.activate":
                     task.emitReceiveSuccess(.data(verifiedInferenceResponse(id: id, utility: utility)))
                 default:
                     break
@@ -212,7 +212,7 @@ struct OnboardingDashboardHandoffTests {
                 }
                 return .data(GatewayWebSocketTestSupport.connectOkData(
                     id: task.snapshotConnectRequestID() ?? "connect",
-                    capabilities: ["o-setup-model-ref"]))
+                    capabilities: ["aurotrone-setup-model-ref"]))
             })
         })
         let url = try #require(URL(string: "ws://localhost:18789"))
@@ -245,7 +245,7 @@ struct OnboardingDashboardHandoffTests {
         // Completion retires the activation receipt; reopening chat never re-activates.
         #expect(OnboardingSystemAgentResumeStore.pendingState(for: "local", defaults: defaults) == .none)
         #expect(await methods.snapshot().filter { $0 != "health" } == [
-            "o.setup.detect", "o.setup.activate",
+            "aurotrone.setup.detect", "aurotrone.setup.activate",
         ])
         await gateway.shutdown()
     }
@@ -275,17 +275,17 @@ struct OnboardingDashboardHandoffTests {
                 case "agents.list":
                     task.emitReceiveSuccess(.data(configuredAgentsResponse(
                         id: id, modelRef: selectedModel, utility: utility)))
-                case "o.setup.detect":
+                case "aurotrone.setup.detect":
                     task.emitReceiveSuccess(.data(Data("""
                     {"type":"res","id":"\(id)","ok":true,"payload":{
                       "candidates":[{"kind":"existing-model","label":"Current model",
                         "detail":"Configured route","modelRef":"\(selectedModel)",
                         "recommended":false,"credentials":true\(targetField)}],
                       "manualProviders":[],"prepareOptions":[],
-                      "workspace":"/tmp/o-workspace",
+                      "workspace":"/tmp/aurotrone-workspace",
                       \(configuredField)}}
                     """.utf8)))
-                case "o.setup.activate":
+                case "aurotrone.setup.activate":
                     if receiptDuringActivation {
                         let callbackDefaults = try #require(UserDefaults(suiteName: suiteName))
                         // A late ownerless marker cannot be completed by this click's owned activation.
@@ -308,7 +308,7 @@ struct OnboardingDashboardHandoffTests {
                 }
                 return .data(GatewayWebSocketTestSupport.connectOkData(
                     id: task.snapshotConnectRequestID() ?? "connect",
-                    capabilities: ["o-setup-model-ref"]))
+                    capabilities: ["aurotrone-setup-model-ref"]))
             })
         })
         let url = try #require(URL(string: "ws://localhost:18789"))
@@ -347,7 +347,7 @@ struct OnboardingDashboardHandoffTests {
         #expect(handoffs.isEmpty)
         #expect(OnboardingSystemAgentResumeStore.pendingState(for: "local", defaults: defaults) == .none)
         #expect(await methods.snapshot().filter { $0 != "health" } == [
-            "agents.list", "agents.list", "o.setup.detect",
+            "agents.list", "agents.list", "aurotrone.setup.detect",
         ])
 
         view.aiSetup.userSelect(kind: "existing-model")
@@ -376,7 +376,7 @@ struct OnboardingDashboardHandoffTests {
             #expect(OnboardingSystemAgentResumeStore.pendingState(for: "local", defaults: defaults) == .none)
         }
         #expect(await methods.snapshot().filter { $0 != "health" } == [
-            "agents.list", "agents.list", "o.setup.detect", "o.setup.activate",
+            "agents.list", "agents.list", "aurotrone.setup.detect", "aurotrone.setup.activate",
         ])
         await gateway.shutdown()
     }
@@ -397,7 +397,7 @@ struct OnboardingDashboardHandoffTests {
                 }
                 if respondToOnboardingHealth(task: task, id: id, method: method) { return }
                 switch method {
-                case "o.setup.verify":
+                case "aurotrone.setup.verify":
                     task.emitReceiveSuccess(.data(verifiedInferenceResponse(id: id)))
                 default:
                     break
@@ -437,7 +437,7 @@ struct OnboardingDashboardHandoffTests {
         #expect(handoffs == [.dashboard])
         #expect(await methods.snapshot() == [
             "health",
-            "o.setup.verify",
+            "aurotrone.setup.verify",
         ])
     }
 
@@ -455,9 +455,9 @@ struct OnboardingDashboardHandoffTests {
                 await methods.record(method)
                 if respondToOnboardingHealth(task: task, id: id, method: method) { return }
                 switch method {
-                case "o.setup.verify":
+                case "aurotrone.setup.verify":
                     let priorVerifications = await methods.snapshot().filter {
-                        $0 == "o.setup.verify"
+                        $0 == "aurotrone.setup.verify"
                     }.count
                     let response = priorVerifications == 1
                         ? transientVerificationErrorResponse(id: id)
@@ -514,9 +514,9 @@ struct OnboardingDashboardHandoffTests {
         #expect(scheduledDeadlines.count == 1)
         #expect(await methods.snapshot() == [
             "health",
-            "o.setup.verify",
+            "aurotrone.setup.verify",
             "health",
-            "o.setup.verify",
+            "aurotrone.setup.verify",
         ])
     }
 
@@ -534,7 +534,7 @@ struct OnboardingDashboardHandoffTests {
                 else { return }
                 await methods.record(method)
                 if respondToOnboardingHealth(task: task, id: id, method: method) { return }
-                guard method == "o.setup.verify" else { return }
+                guard method == "aurotrone.setup.verify" else { return }
                 await gate.wait()
                 task.emitReceiveSuccess(.data(verifiedInferenceResponse(id: id)))
             })
@@ -557,7 +557,7 @@ struct OnboardingDashboardHandoffTests {
 
         let staleResume = view.resumePendingSystemAgent(modelRef: "openai/gpt-5.5")
         for _ in 0..<200 {
-            if await methods.snapshot() == ["health", "o.setup.verify"] {
+            if await methods.snapshot() == ["health", "aurotrone.setup.verify"] {
                 break
             }
             try? await Task.sleep(nanoseconds: 5_000_000)
@@ -574,7 +574,7 @@ struct OnboardingDashboardHandoffTests {
         #expect(view.aiSetup.connected)
         #expect(!view.finishState.didFinish)
         #expect(dashboardOpenCount == 0)
-        #expect(await methods.snapshot() == ["health", "o.setup.verify"])
+        #expect(await methods.snapshot() == ["health", "aurotrone.setup.verify"])
     }
 
     @Test(arguments: ["primary", "utility-only", "utility-with-primary", "utility-unknown-with-primary"])
@@ -600,7 +600,7 @@ struct OnboardingDashboardHandoffTests {
                         modelRef: verifiedInferenceModelRef,
                         utility: utility,
                         primaryModel: configuration.hasSuffix("with-primary") ? "fixture/primary" : nil)))
-                case "o.setup.verify":
+                case "aurotrone.setup.verify":
                     let requestData: Data? = switch message {
                     case let .data(data): data
                     case let .string(text): text.data(using: .utf8)
@@ -688,7 +688,7 @@ struct OnboardingDashboardHandoffTests {
         #expect(await methods.snapshot() == [
             "agents.list",
             "health",
-            "o.setup.verify",
+            "aurotrone.setup.verify",
         ])
         view.configuredGatewayProbe.cancelPendingActivationRecheck()
         aiSetup.resetForGatewayChange(clearPendingHandoff: false)

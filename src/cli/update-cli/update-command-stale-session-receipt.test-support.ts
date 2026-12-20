@@ -5,7 +5,7 @@ import { noteSessionTranscriptHealth } from "../../commands/doctor-session-trans
 import { loadTranscriptEventsSync } from "../../config/sessions/session-accessor.sqlite-read.js";
 import { migrateLegacyAcpSessionMetadata } from "../../infra/state-migrations.acp-session-metadata.js";
 import { EMPTY_LEGACY_SESSION_SURFACES } from "../../plugins/legacy-session-surfaces.types.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import {
   createManagedServiceIdentityFixture,
   finishSuccessfulPackageSwitch,
@@ -21,7 +21,7 @@ export function registerStaleSessionReceiptUpdateTest(mocks: {
   readServiceState: Mock;
 }) {
   it("restarts the stopped Gateway after Doctor supersedes a foreign session receipt", async () => {
-    await withOTestState({ label: "update-stale-session-receipt" }, async (state) => {
+    await withAurotroneTestState({ label: "update-stale-session-receipt" }, async (state) => {
       const { cfg, scope } = await seedStaleDeferredPluginSessionImport(state);
       const identity = createManagedServiceIdentityFixture(state.home);
       const env = {

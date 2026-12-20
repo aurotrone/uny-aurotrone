@@ -4,7 +4,7 @@ import { setImmediate as checkpoint } from "node:timers/promises";
 import { expectDefined } from "@aurotrone/normalization-core";
 import { expect, it, vi } from "vitest";
 import { awaitGateBeforeSettlement, withinTest } from "../../test/helpers/promise.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { modelsHandlers } from "../gateway/server-methods/models.js";
 import type { GatewayRequestContext, RespondFn } from "../gateway/server-methods/types.js";
 import { registerGatewayModelCatalogPrivateAccess } from "../gateway/server-model-catalog-auth.js";
@@ -170,7 +170,7 @@ function expectScopedModelResponse(
   );
 }
 it("keeps models.list responsive and aborts superseded held discovery", async ({ signal }) => {
-  const fixture = createScopedCatalogWorkspace("o-model-catalog-scope-worker-");
+  const fixture = createScopedCatalogWorkspace("aurotrone-model-catalog-scope-worker-");
   const { root, agentDir, workspaceDir } = fixture;
   const marker = path.join(root, "worker-marker.txt");
   const unrelatedMarker = path.join(root, "unrelated-worker-plugin.txt");
@@ -207,7 +207,7 @@ it("keeps models.list responsive and aborts superseded held discovery", async ({
           [UNRELATED_PLUGIN_ID]: { enabled: true },
         },
       },
-    }) satisfies OConfig;
+    }) satisfies AurotroneConfig;
   const config = makeConfig();
   const env = {
     ...fixture.env,

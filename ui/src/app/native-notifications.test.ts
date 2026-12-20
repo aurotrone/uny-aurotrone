@@ -17,7 +17,7 @@ let listener: ReturnType<typeof vi.fn<NotificationListener>>;
 
 beforeEach(() => {
   postMessage = vi.fn<(message: NativeNotificationsMessage) => void>();
-  vi.stubGlobal("webkit", { messageHandlers: { oNotifications: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneNotifications: { postMessage } } });
   capability = createNativeNotificationsCapability();
   listener = vi.fn<NotificationListener>();
   capability?.subscribe(listener);

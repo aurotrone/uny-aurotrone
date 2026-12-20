@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { createRuntimeEnv } from "o/plugin-sdk/plugin-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createRuntimeEnv } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../api.js";
+import type { AurotroneConfig } from "../api.js";
 import { resolveLineAccount } from "./accounts.js";
 import { lineGatewayAdapter } from "./gateway.js";
 import { setLineRuntime } from "./runtime.js";
 
 let tempDir: string;
-async function logout(cfg: OConfig, accountId = "default") {
+async function logout(cfg: AurotroneConfig, accountId = "default") {
   const original = structuredClone(cfg);
   const runtime = createPluginRuntimeMock();
   setLineRuntime(runtime);
@@ -28,7 +28,7 @@ describe("LINE account logout", () => {
   beforeEach(async () => {
     vi.stubEnv("LINE_CHANNEL_ACCESS_TOKEN", "");
     vi.stubEnv("LINE_CHANNEL_SECRET", "");
-    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-line-logout-"));
+    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-line-logout-"));
   });
   afterEach(async () => {
     vi.unstubAllEnvs();

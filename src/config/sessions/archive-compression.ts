@@ -6,7 +6,7 @@ import { finished } from "node:stream/promises";
 import zlib from "node:zlib";
 import { readFileWindowFully } from "@aurotrone/fs-safe/advanced";
 import { openLocalFileSafely } from "../../infra/fs-safe.js";
-import { resolvePreferredOTmpDir } from "../../infra/tmp-o-dir.js";
+import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
 import { resolveZstdCodec } from "../../infra/zstd-codec.js";
 import { SESSION_ARCHIVE_ZSTD_SUFFIX } from "./transcript-file-names.js";
 export { SESSION_ARCHIVE_ZSTD_SUFFIX } from "./transcript-file-names.js";
@@ -76,7 +76,7 @@ export function sessionArchiveCachePrefix(filePath: string): string | undefined 
 export function resolveSessionArchiveReadPathPrefix(filePath: string, cacheDir?: string): string {
   const pathKey = createHash("sha256").update(filePath).digest("hex").slice(0, 32);
   return path.join(
-    cacheDir ?? path.join(resolvePreferredOTmpDir(), "session-archive-read-cache"),
+    cacheDir ?? path.join(resolvePreferredAurotroneTmpDir(), "session-archive-read-cache"),
     `${pathKey}-`,
   );
 }

@@ -32,7 +32,7 @@ beforeEach(async () => {
   root = await fs.realpath(dirs.make("package-filesystem-"));
   source = path.join(root, "source");
   destination = path.join(root, "destination");
-  backup = path.join(root, ".o.backup");
+  backup = path.join(root, ".aurotrone.backup");
   marker = path.join(backup, "marker.txt");
   prototype = Object.getPrototypeOf(await fsSafeRoot(root)) as Root;
 });
@@ -355,7 +355,7 @@ it.each([
   { name: "ENOENT", refusal: errno("owner missing", "ENOENT") },
   { name: "false", refusal: false },
 ])("does not retire a backup after a one-shot $name ownership refusal", async ({ refusal }) => {
-  await writeFiles({ ".o.backup/a.txt": "first", ".o.backup/b.txt": "retained" });
+  await writeFiles({ ".aurotrone.backup/a.txt": "first", ".aurotrone.backup/b.txt": "retained" });
   let armed = false;
   let refusals = 0;
   __setFsSafeTestHooksForTest({
@@ -489,7 +489,7 @@ it.each(["backup", "parent"] as const)(
         injections += 1;
         expect(await fs.readdir(backup)).toEqual([]);
         await fs.rename(replacement === "backup" ? backup : root, retained);
-        await writeFiles({ ".o.backup/sentinel.txt": "successor" });
+        await writeFiles({ ".aurotrone.backup/sentinel.txt": "successor" });
         throw errno("final backup removal failed", "EIO");
       }
       await rmdir(...args);
@@ -590,9 +590,9 @@ it.each([
   const stage = path.join(root, "stage", "aurotrone");
   const activation = change === "live parent";
   await writeFiles({
-    "live/o/marker.txt": "candidate",
+    "live/aurotrone/marker.txt": "candidate",
     "backup/marker.txt": "original",
-    "stage/o/marker.txt": "staged",
+    "stage/aurotrone/marker.txt": "staged",
   });
   const wait = restoreRenameRetryHarness();
   const rename = fs.rename.bind(fs);

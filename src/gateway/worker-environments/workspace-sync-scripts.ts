@@ -46,8 +46,8 @@ if [ "$actual" != "$base" ]; then
   printf '%s\n' 'worker git base does not match the synced pack' >&2
   exit 2
 fi
-git update-ref refs/heads/o-worker "$base"
-git symbolic-ref HEAD refs/heads/o-worker
+git update-ref refs/heads/aurotrone-worker "$base"
+git symbolic-ref HEAD refs/heads/aurotrone-worker
 git read-tree "$base"
 git ls-files --stage -z | node -e '
 const childProcess = require("node:child_process");
@@ -73,7 +73,7 @@ if [ -n "$author_email" ]; then git config user.email "$author_email"; fi
 
 export const WORKSPACE_MANIFEST_PROGRAM = String.raw`const crypto = require("node:crypto");
 const fs = manifestFilesystem;
-const captureDiagnostics = require("node:diagnostics_channel").channel("o.workspace.capture.step");
+const captureDiagnostics = require("node:diagnostics_channel").channel("aurotrone.workspace.capture.step");
 const path = require("node:path");
 ${WORKSPACE_PATH_EXCLUSIONS_JS}
 ${WORKSPACE_HASH_MEMO_JS}

@@ -1,8 +1,8 @@
 import type { MarkdownTableMode } from "./types.base.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 export type ResolveMarkdownTableModeParams = {
-  cfg?: Partial<OConfig>;
+  cfg?: Partial<AurotroneConfig>;
   channel?: string | null;
   accountId?: string | null;
   supportsBlockTables?: boolean;

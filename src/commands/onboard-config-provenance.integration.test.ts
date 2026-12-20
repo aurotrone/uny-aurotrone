@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readConfigFileSnapshot, resetConfigRuntimeState } from "../config/io.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type * as DoctorContractRegistry from "../plugins/doctor-contract-registry.js";
 import { createPluginDoctorConfigContractsFixture } from "../plugins/doctor-contract-registry.test-fixtures.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 
 const controls = vi.hoisted(() => ({
   mode: "remote",
@@ -112,13 +112,13 @@ vi.mock("./configure.shared.js", async (importOriginal) => ({
   }),
 }));
 vi.mock("./onboard-remote.js", () => ({
-  promptRemoteGatewayConfig: async (config: OConfig) => ({
+  promptRemoteGatewayConfig: async (config: AurotroneConfig) => ({
     ...config,
     gateway: { ...config.gateway, mode: "remote", remote: { url: "wss://gateway.example.test" } },
   }),
 }));
 vi.mock("./configure.gateway.js", () => ({
-  promptGatewayConfig: async (config: OConfig) => ({
+  promptGatewayConfig: async (config: AurotroneConfig) => ({
     config: { ...config, gateway: { ...config.gateway, port: 19001 } },
     port: 19001,
   }),
@@ -133,7 +133,7 @@ const runtime = controls.runtime;
 afterEach(() => {
   controls.drift = () => {};
   controls.preEnsureDrift = () => {};
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   resetConfigRuntimeState();
   vi.unstubAllEnvs();
 });
@@ -192,7 +192,7 @@ describe("setup config provenance", () => {
         controls.mode = flow.endsWith("remote") ? "remote" : "local";
         await runConfigureWizard({ sections: ["gateway"] });
       }
-      const persisted = JSON.parse(await fs.readFile(configPath, "utf8")) as OConfig;
+      const persisted = JSON.parse(await fs.readFile(configPath, "utf8")) as AurotroneConfig;
       expect(persisted.gateway?.auth?.token).toBe("${SETUP_PROVENANCE_TOKEN}");
       expect(persisted.gateway?.mode).toBe(flow.endsWith("remote") ? "remote" : "local");
       if (flow.endsWith("local")) {

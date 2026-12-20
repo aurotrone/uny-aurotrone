@@ -37,7 +37,7 @@ export function createContext() {
   });
   const client = {
     request: (...args: Parameters<GatewayBrowserClient["request"]>) =>
-      (args[0] === "o.setup.options" ? setupOptions : request)(...args),
+      (args[0] === "aurotrone.setup.options" ? setupOptions : request)(...args),
   } as unknown as GatewayBrowserClient;
   const snapshot = {
     client,
@@ -49,10 +49,10 @@ export function createContext() {
       features: {
         methods: [
           "config.set",
-          "o.setup.detect",
-          "o.setup.verify",
-          "o.setup.activate.start",
-          "o.setup.prepare.start",
+          "aurotrone.setup.detect",
+          "aurotrone.setup.verify",
+          "aurotrone.setup.activate.start",
+          "aurotrone.setup.prepare.start",
         ],
       },
     },
@@ -77,8 +77,8 @@ export function createContext() {
     gateway,
     agentSelection: selection(),
     settingsAgentSelection: selection(),
-    basePath: "/o",
-    resourceBasePath: "/o",
+    basePath: "/aurotrone",
+    resourceBasePath: "/aurotrone",
     navigate: vi.fn(),
     runtimeConfig,
   } as unknown as ApplicationContext;

@@ -145,7 +145,7 @@ candidate_version=2026.10.3
 formerly_bundled_doctor_pid=""
 json_event() { printf '%s:%s\\n' "$1" "$2" >>"$FIXTURE_EVENTS"; }
 stop_gateway() { printf 'dependencies:stopped\\n' >>"$FIXTURE_EVENTS"; }
-o_e2e_stop_process() { :; }
+aurotrone_e2e_stop_process() { :; }
 ${functions}
 ${cleanup}
 on_exit() {

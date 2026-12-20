@@ -1,5 +1,5 @@
-import type { HealthFinding } from "o/plugin-sdk/health";
-import { hasNonEmptyString as nonEmptyString } from "o/plugin-sdk/string-coerce-runtime";
+import type { HealthFinding } from "aurotrone/plugin-sdk/health";
+import { hasNonEmptyString as nonEmptyString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { validPolicyRoutingMatchKinds } from "../policy-routing.js";
 import { createOrderedPolicyShape, firstPolicyShapeFinding } from "./ordered-shape.js";
 import { policyShapeFinding } from "./shape-helpers.js";

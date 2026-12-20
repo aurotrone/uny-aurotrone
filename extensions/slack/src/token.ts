@@ -1,5 +1,5 @@
 import type { AuthTestResponse } from "@slack/web-api";
-import { normalizeResolvedSecretInputString } from "o/plugin-sdk/secret-input";
+import { normalizeResolvedSecretInputString } from "aurotrone/plugin-sdk/secret-input";
 
 export function formatSlackBotTokenIdentityWarning(params: {
   auth: Pick<AuthTestResponse, "bot_id" | "user_id">;

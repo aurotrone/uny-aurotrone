@@ -1,4 +1,4 @@
-import { withOStateLease } from "../state/o-state-lease.js";
+import { withAurotroneStateLease } from "../state/aurotrone-state-lease.js";
 
 const LEGACY_AUDIT_COORDINATION_SCOPE = "migration.legacy-audit";
 const LEGACY_AUDIT_COORDINATION_KEY = "filesystem-sqlite-boundary";
@@ -7,7 +7,7 @@ export function withLegacyAuditMigrationLease<T>(
   stateDir: string,
   run: () => Promise<T>,
 ): Promise<T> {
-  return withOStateLease(
+  return withAurotroneStateLease(
     {
       scope: LEGACY_AUDIT_COORDINATION_SCOPE,
       key: LEGACY_AUDIT_COORDINATION_KEY,

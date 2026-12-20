@@ -6,7 +6,7 @@ import { prepareSteeringDelivery } from "../../auto-reply/reply/steering-deliver
 import { createCompletionGrantLineageAdmission } from "../../gateway/tool-resolution-completion.js";
 import { chatRef } from "../../sessions/chat-ref.js";
 import { runSessionMutation } from "../../sessions/session-controller.lifecycle.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { upsertSessionEntryCore } from "./session-accessor.js";
 import { applySessionEntryOperation } from "./session-accessor.sqlite-entry.js";
 import type { SessionActor, SessionActorAuthority } from "./session-actor-contract.js";
@@ -241,7 +241,7 @@ describe("memory actor effect adapters", () => {
     const env = { AUROTRONE_STATE_DIR: `/synthetic/${name}-effect` };
     const target = {
       agentId: scope.agentId,
-      path: resolveIncognitoOAgentSqlitePath({ agentId: scope.agentId, env }),
+      path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: scope.agentId, env }),
     };
     registryTargets.push(target);
     const source = { ...scope, env, storePath: target.path };

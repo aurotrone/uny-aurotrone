@@ -4,7 +4,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { afterAll, afterEach, expect, it, vi } from "vitest";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../packages/gateway-protocol/src/schema/users.js";
 import { clearRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   GatewayOperatorAccessDeniedError,
   resolveGatewayOperatorAccessAuthority as resolveAccess,
@@ -13,7 +13,7 @@ import { resetPluginStateStoreForTests } from "../plugin-state/plugin-state-stor
 import { prepareUserProfileCatalog } from "../state/user-profile-list.js";
 import { setUserProfileRole } from "../state/user-profile-writes.worker.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { pluginFixtureConfig, writeFixtureJson } from "./loader-fixture-builders.test-support.js";
 import { createLazyPluginRuntime } from "./loader-module-runtime.js";
 import {
@@ -71,7 +71,7 @@ it.each([
       },
     });`,
   });
-  writeFixtureJson(plugin.dir, "o.plugin.json", {
+  writeFixtureJson(plugin.dir, "aurotrone.plugin.json", {
     id: plugin.id,
     configSchema: { type: "object", additionalProperties: false, properties: {} },
     contracts: { tools: ["runtime_owner_probe"] },
@@ -192,7 +192,7 @@ it.each([
 it.each(["missing manifest", "registration failure", "disabled", "loaded"] as const)(
   "enforces a role's access-policy binding after %s",
   async (state) => {
-    await withOTestState({ label: "loader-access-policy" }, async (testState) => {
+    await withAurotroneTestState({ label: "loader-access-policy" }, async (testState) => {
       useNoBundledPlugins();
       const id = "required-access-policy";
       const owner = writePlugin({
@@ -211,7 +211,7 @@ it.each(["missing manifest", "registration failure", "disabled", "loaded"] as co
         id,
         packageJson: { name: id, version: "1.0.0", aurotrone: { extensions: ["./index.cjs"] } },
       });
-      const manifestPath = path.join(owner.dir, "o.plugin.json");
+      const manifestPath = path.join(owner.dir, "aurotrone.plugin.json");
       if (state === "missing manifest") {
         rmSync(manifestPath);
       }
@@ -250,7 +250,7 @@ it.each(["missing manifest", "registration failure", "disabled", "loaded"] as co
           entries: { [id]: { enabled: state !== "disabled" } },
           slots: { memory: "none" },
         },
-      } satisfies OConfig;
+      } satisfies AurotroneConfig;
       const visitor = ensureProfileForEmail("loader-visitor@example.test");
       const withRole = (role: string) => {
         const profile = ensureProfileForEmail(`loader-${role}@example.test`);

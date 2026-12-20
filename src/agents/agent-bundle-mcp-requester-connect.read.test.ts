@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { expect, it, vi } from "vitest";
 import { requireNodeSqlite } from "../infra/node-sqlite.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
-import { closeOStateDatabaseAsync } from "../state/o-state-db.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
+import { closeAurotroneStateDatabaseAsync } from "../state/aurotrone-state-db.js";
 import { observeMainThreadSql } from "../test-utils/main-thread-sql-spies.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createRequesterMcpConnect } from "./agent-bundle-mcp-requester-connect.js";
 import { requesterMcpOAuthIdentity } from "./mcp-oauth-identity.js";
 import type { McpOAuthStore } from "./mcp-oauth-store.js";
@@ -30,7 +30,7 @@ const authorized = (extra: Partial<McpOAuthStore> = {}): McpOAuthStore => ({
 });
 
 it("prepares a sorted mixed-status catalog with one read and no parent SQL", async () => {
-  await withOTestState({ prefix: "o-mcp-requester-read-batch-" }, async () => {
+  await withAurotroneTestState({ prefix: "aurotrone-mcp-requester-read-batch-" }, async () => {
     requireNodeSqlite();
     const mcpServers = Object.fromEntries(names.map((name) => [name, server(name)]));
     const stores: Record<string, McpOAuthStore> = {
@@ -53,10 +53,10 @@ it("prepares a sorted mixed-status catalog with one read and no parent SQL", asy
       const identity = requesterMcpOAuthIdentity(name, url(name), requesterScope);
       seedMcpOAuthStoreForTest(identity.storeKey, store);
     }
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
 
     const sql = observeMainThreadSql();
-    const reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+    const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
     try {
       const connected = await createRequesterMcpConnect({
         serverNames: new Set(["foxtrot", "delta", "golf", "alpha", "echo", "charlie", "bravo"]),
@@ -66,7 +66,7 @@ it("prepares a sorted mixed-status catalog with one read and no parent SQL", asy
         cfg: { gateway: { publicOrigin } },
         configFingerprint: "fixture-config",
       });
-      await closeOStateDatabaseAsync();
+      await closeAurotroneStateDatabaseAsync();
 
       assert(connected, "Expected requester connect catalog");
       expect(Object.keys(connected.catalog.servers)).toEqual(names);
@@ -94,7 +94,7 @@ it("prepares a sorted mixed-status catalog with one read and no parent SQL", asy
 });
 
 it("uses a different listing key before and after a requester signs in", async () => {
-  await withOTestState({ prefix: "o-mcp-requester-key-" }, async () => {
+  await withAurotroneTestState({ prefix: "aurotrone-mcp-requester-key-" }, async () => {
     const input = {
       serverNames: new Set(["alpha"]),
       mcpServers: { alpha: server("alpha") },
@@ -113,6 +113,6 @@ it("uses a different listing key before and after a requester signs in", async (
     expect(noAccount.authorizedServerNames).toEqual([]);
     expect(signedIn.authorizedServerNames).toEqual(["alpha"]);
     expect(noAccount.requesterListingKey).not.toEqual(signedIn.requesterListingKey);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   });
 });

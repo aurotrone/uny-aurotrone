@@ -4,7 +4,7 @@ import {
   resetDiagnosticEventsForTest,
   waitForDiagnosticEventsDrained,
 } from "../infra/diagnostic-events.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import {
   prepareSessionRowPublication,
   shareSidebarSessionRows,
@@ -54,7 +54,7 @@ async function publicationFixture() {
 it.each([true, false])(
   "reports baseline retirement only for sidebar rows (sidebar=%s)",
   (sidebar) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       using fixture = await publicationFixture();
       const { projection, present, invalidate, expectCauses } = fixture;
       const opts = { rowMode: sidebar ? "sidebar" : "compact" } as const;

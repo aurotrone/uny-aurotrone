@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { getRuntimeConfigCapture } from "../config/runtime-config-capture-state.js";
-import type { OConfig } from "../config/types.js";
+import type { AurotroneConfig } from "../config/types.js";
 import { pruneMapToMaxSize } from "../infra/map-size.js";
 import { freezeTrustedJsonSnapshot } from "../shared/immutable-data.js";
 import { resolveCompatibilityHostVersion } from "../version.js";
@@ -14,7 +14,7 @@ import {
   type PluginActivationConfigSource,
 } from "./config-state.js";
 import { isPluginEnabledByDefaultForPlatform } from "./default-enablement.js";
-import { discoverOPlugins, type PluginDiscoveryResult } from "./discovery.js";
+import { discoverAurotronePlugins, type PluginDiscoveryResult } from "./discovery.js";
 import { hasConfigPathActivationMetadataMigration } from "./installed-plugin-index-config-path-scope.js";
 import { getInstalledPluginIndexFacts } from "./installed-plugin-index-facts.js";
 import { hashJson } from "./installed-plugin-index-hash.js";
@@ -86,7 +86,7 @@ function buildInstalledPluginIndex(
   const baseDiscovery = params.candidates
     ? { candidates: params.candidates, diagnostics: params.diagnostics ?? [] }
     : (params.discovery ??
-      discoverOPlugins({
+      discoverAurotronePlugins({
         workspaceDir: params.workspaceDir,
         extraPaths: normalizePluginsConfig(params.config?.plugins).loadPaths,
         env,
@@ -202,7 +202,7 @@ function buildInstalledPluginIndex(
 
 export function projectInstalledPluginIndexPolicy(params: {
   plugins: readonly InstalledPluginIndexInventoryRecord[];
-  config?: OConfig;
+  config?: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   artifactPreservingReadOnly?: boolean;
 }): InstalledPluginIndexRecord[] {
@@ -265,7 +265,7 @@ export function refreshInstalledPluginIndex(
 export function isInstalledPluginEnabled(
   index: InstalledPluginIndex,
   pluginId: string,
-  config?: OConfig,
+  config?: AurotroneConfig,
   env?: NodeJS.ProcessEnv,
 ): boolean {
   const record = index.plugins.find((plugin) => plugin.pluginId === pluginId);
@@ -285,7 +285,7 @@ function isInstalledBundledProvider(record: InstalledPluginIndexInventoryRecord)
 
 export function createInstalledPluginEnabledPredicate(
   plugins: readonly InstalledPluginIndexRecord[],
-  config?: OConfig,
+  config?: AurotroneConfig,
   env?: NodeJS.ProcessEnv,
 ): (pluginId: string) => boolean {
   let source: PluginActivationConfigSource | undefined;

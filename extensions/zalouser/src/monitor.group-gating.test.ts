@@ -1,8 +1,8 @@
-import type { ChannelAccountSnapshot } from "o/plugin-sdk/channel-contract";
-import { createChannelMessageReplyPipeline } from "o/plugin-sdk/channel-outbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import type { PluginRuntime } from "o/plugin-sdk/core";
+import type { ChannelAccountSnapshot } from "aurotrone/plugin-sdk/channel-contract";
+import { createChannelMessageReplyPipeline } from "aurotrone/plugin-sdk/channel-outbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // oxfmt-ignore
@@ -54,7 +54,7 @@ function createAccount(
   };
 }
 
-function createConfig(): OConfig {
+function createConfig(): AurotroneConfig {
   return {
     channels: {
       zalouser: {
@@ -266,7 +266,7 @@ async function processMessageThroughMonitor(params: {
   message?: ZaloInboundMessage;
   messages?: ZaloInboundMessage[];
   account?: ResolvedZalouserAccount;
-  config?: OConfig;
+  config?: AurotroneConfig;
   runtime?: ReturnType<typeof createZalouserRuntimeEnv>;
   historyState?: { historyLimit?: number };
   statusSink?: (patch: Omit<ChannelAccountSnapshot, "accountId">) => void;
@@ -398,7 +398,7 @@ describe("zalouser monitor group mention gating", () => {
 
   it("blocks mentioned group messages by default when groupPolicy is omitted", async () => {
     const { dispatchReply } = installRuntime();
-    const cfg: OConfig = { channels: { zalouser: { enabled: true } } };
+    const cfg: AurotroneConfig = { channels: { zalouser: { enabled: true } } };
     const account = resolveZalouserAccountSync({ cfg, accountId: "default" });
 
     await processMessageThroughMonitor({

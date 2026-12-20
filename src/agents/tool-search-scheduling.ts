@@ -25,7 +25,7 @@ const schedules = new WeakMap<ToolSearchCatalogRef, CatalogSchedule>();
 const executionScope = new AsyncContext<ExecutionScope>(Symbol("toolSearchExecution"));
 
 const inFlightExec = new AsyncContext<{ work: AsyncWorkScope; pending?: Deferred }>(
-  Symbol.for("o.inFlightExecWork"),
+  Symbol.for("aurotrone.inFlightExecWork"),
 );
 
 export function runWithInFlightExecWork<T>(work: AsyncWorkScope, run: () => T): T {

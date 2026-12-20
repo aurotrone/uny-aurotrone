@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
-import { createArmableStallWatchdog } from "o/plugin-sdk/channel-outbound";
-import { readResponseTextLimited } from "o/plugin-sdk/provider-http";
-import { sleepWithAbort } from "o/plugin-sdk/runtime-env";
-import type { SsrFPolicy } from "o/plugin-sdk/ssrf-runtime";
+import { createArmableStallWatchdog } from "aurotrone/plugin-sdk/channel-outbound";
+import { readResponseTextLimited } from "aurotrone/plugin-sdk/provider-http";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/runtime-env";
+import type { SsrFPolicy } from "aurotrone/plugin-sdk/ssrf-runtime";
 import {
   ensureUrbitChannelOpen,
   pokeUrbitChannel,

@@ -2,7 +2,7 @@ import { asNonNegativeFiniteNumber as normalizeAttachmentNumber } from "@aurotro
 import type { Static } from "typebox";
 import type { SchemaContract } from "../../../packages/gateway-protocol/src/schema-contract.js";
 import type { ChatAttachmentSchema } from "../../../packages/gateway-protocol/src/schema/logs-chat.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { MediaFact } from "../../media/media-facts.js";
 
 export type ChatAttachment = SchemaContract<Omit<Static<typeof ChatAttachmentSchema>, "origin">> & {
@@ -15,7 +15,7 @@ export const INCOMPLETE_RECORDING_MESSAGE =
   "Remove the incomplete recording and record it again before sending.";
 
 export function recordingAdmissionError(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   hasRecording: boolean,
 ): string | undefined {
   return hasRecording && cfg.gateway?.controlUi?.experimental?.audioRecordings !== true

@@ -73,7 +73,7 @@ for (const name of ["info/grafts", "info/attributes"]) {
   if (name === "info/grafts" && bytes.length) throw new Error("Publication snapshot has Git grafts");
   if (name === "info/attributes") noFilters(bytes);
 }
-const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "o-publication-index-"));
+const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-publication-index-"));
 try {
   const index = path.resolve(cwd, text(["rev-parse", "--git-path", "index"]));
   env.GIT_INDEX_FILE = path.join(temporary, "index");

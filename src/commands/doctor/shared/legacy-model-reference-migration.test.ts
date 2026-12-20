@@ -1,24 +1,24 @@
 import { describe, expect, it, vi } from "vitest";
 import { resolveModelRuntimePolicy } from "../../../agents/model-runtime-policy.js";
-import type { OConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfigWithLegacyRoster } from "../../../config/legacy.roster.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import { createPluginDoctorConfigContractsFixture } from "../../../plugins/doctor-contract-registry.test-fixtures.js";
 import { applyLegacyDoctorMigrations } from "./legacy-config-compat.js";
 import { normalizeCompatibilityConfigValues } from "./legacy-config-core-migrate.js";
 import { normalizeLegacyRuntimeModelRefs as normalizeRefs } from "./legacy-config-core-normalizers.js";
 import { migrateLegacyConfig } from "./legacy-config-migrate.js";
 
-type AgentDefaults = NonNullable<NonNullable<OConfig["agents"]>["defaults"]>;
+type AgentDefaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
 
-const defaults = (value: AgentDefaults): OConfig => ({ agents: { defaults: value } });
+const defaults = (value: AgentDefaults): AurotroneConfig => ({ agents: { defaults: value } });
 
-function runtime(config: OConfig, provider: string, modelId: string, agentId?: string) {
+function runtime(config: AurotroneConfig, provider: string, modelId: string, agentId?: string) {
   return resolveModelRuntimePolicy({ config, provider, modelId, agentId }).policy;
 }
 
 const audioModel = "gemini-3.1-pro-preview";
 
-function audio(preferredModel: string, provider = "google"): OConfig {
+function audio(preferredModel: string, provider = "google"): AurotroneConfig {
   return {
     tools: {
       media: {
@@ -41,7 +41,7 @@ const mediaModels = (provider: string) => ({
   music: `${provider}/music-model`,
 });
 
-function expectIdempotent(config: OConfigWithLegacyRoster) {
+function expectIdempotent(config: AurotroneConfigWithLegacyRoster) {
   const changes: string[] = [];
   expect(normalizeRefs(config, changes, [])).toEqual(config);
   expect(changes).toEqual([]);
@@ -56,7 +56,7 @@ describe("canonical model-reference migration", () => {
         heartbeat: { model: "claude-cli/heartbeat-only", every: "2h" },
         subagents: { model: selection("google-gemini-cli/subagent", "claude-cli/fallback") },
       };
-      const config: OConfigWithLegacyRoster = {
+      const config: AurotroneConfigWithLegacyRoster = {
         agents:
           scope === "defaults"
             ? { defaults: agent, entries: { main: {} } }
@@ -159,13 +159,13 @@ describe("canonical model-reference migration", () => {
   const [api5, cli5] = ["anthropic/claude-opus-5", "claude-cli/claude-opus-5"];
   const [api, cli] = ["anthropic/claude-opus-4-7", "claude-cli/claude-opus-4-7"];
   const entries = (value: Record<string, unknown>) =>
-    ({ agents: { entries: value } }) as OConfig;
+    ({ agents: { entries: value } }) as AurotroneConfig;
   const pinnedElsewhere = {
     model: selection(cli5, api5),
     models: { [api5]: opusApi, [cli5]: { alias: "opus-sub" } },
     modelPolicy: { allow: ["anthropic/*", "claude-cli/*"] },
   };
-  it.each<[string, OConfigWithLegacyRoster]>([
+  it.each<[string, AurotroneConfigWithLegacyRoster]>([
     ["a defaults pin to another runtime (#191149)", defaults(pinnedElsewhere)],
     ["an agent pin to another runtime", entries({ main: pinnedElsewhere })],
     [
@@ -253,7 +253,7 @@ describe("canonical model-reference migration", () => {
     ]);
   });
 
-  it.each<[string, OConfigWithLegacyRoster, string?, string?]>([
+  it.each<[string, AurotroneConfigWithLegacyRoster, string?, string?]>([
     [
       "another model",
       defaults({ model: api, heartbeat: { model: "claude-cli/claude-sonnet-5" } }),
@@ -358,7 +358,7 @@ describe("canonical model-reference migration", () => {
   });
 
   it("pins CLI runtimes when migrating channel, hook mapping, and Gmail hook model overrides", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { defaults: { model: "openai/gpt-5.5" } },
       channels: {
         modelByChannel: {
@@ -397,7 +397,7 @@ describe("canonical model-reference migration", () => {
   });
 
   it("creates agents.defaults.models when migrating channel/hook CLI refs with no agents section", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       hooks: {
         mappings: [{ match: { path: "triage" }, model: "claude-cli/claude-sonnet-4-6@work" }],
       },
@@ -414,7 +414,7 @@ describe("canonical model-reference migration", () => {
     expectIdempotent(result);
   });
 
-  it.each<[string, OConfigWithLegacyRoster]>([
+  it.each<[string, AurotroneConfigWithLegacyRoster]>([
     [
       "a hook CLI override beside a default API primary on the same model",
       {
@@ -464,7 +464,7 @@ describe("canonical model-reference migration", () => {
   });
 
   it("preserves existing authored models metadata and unrelated API routes through full Doctor upgrade", async () => {
-    const raw: OConfig = {
+    const raw: AurotroneConfig = {
       agents: {
         defaults: {
           model: { primary: "openai/gpt-5.5" },

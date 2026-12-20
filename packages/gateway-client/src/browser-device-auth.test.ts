@@ -5,7 +5,7 @@ import {
 } from "./browser-device-auth.js";
 
 const client = {
-  id: "o-browser-copilot" as const,
+  id: "aurotrone-browser-copilot" as const,
   version: "test",
   platform: "Chrome",
   deviceFamily: "Extension",
@@ -52,7 +52,7 @@ it("preserves stored scopes for the same token and uses hello scopes after rotat
   });
   expect(plan.scopes).toEqual(["operator.admin", "operator.write"]);
   expect(sign).toHaveBeenCalledWith(
-    "v3|device|o-browser-copilot|ui|operator|operator.admin,operator.write|456|test-token-placeholder|nonce|chrome|extension",
+    "v3|device|aurotrone-browser-copilot|ui|operator|operator.admin,operator.write|456|test-token-placeholder|nonce|chrome|extension",
   );
 
   for (const [token, scopes] of [
@@ -95,7 +95,7 @@ it("uses only the preferred bootstrap credential and never persists it", async (
   expect(plan.device?.signedAt).toBe(123);
   expect(plan.selectedAuth.signatureToken).toBe("test-bootstrap-token");
   expect(sign).toHaveBeenCalledWith(
-    "v3|device|o-browser-copilot|ui|operator|operator.read,operator.write|123|test-bootstrap-token|nonce|chrome|extension",
+    "v3|device|aurotrone-browser-copilot|ui|operator|operator.read,operator.write|123|test-bootstrap-token|nonce|chrome|extension",
   );
   await lifecycle.acceptHello({ auth: { role: "operator", scopes: [] } }, plan);
   expect(store).not.toHaveBeenCalled();

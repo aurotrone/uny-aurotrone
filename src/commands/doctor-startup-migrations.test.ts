@@ -5,8 +5,8 @@ import { setRuntimeConfigSnapshot } from "../config/runtime-snapshot.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import { makeCronJob } from "../cron/delivery.test-helpers.js";
 import { loadCronJobsStore, saveCronJobsStore } from "../cron/store.js";
-import * as stateEngine from "../state/o-state-db-engine-input.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import * as stateEngine from "../state/aurotrone-state-db-engine-input.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import * as retirement from "./doctor-retired-memory.js";
 import { planDoctorStartupMigrations } from "./doctor-startup-migrations.js";
 
@@ -15,7 +15,7 @@ afterEach(() => vi.restoreAllMocks());
 it.each(["legacy-source", "archived-session"] as const)(
   "converges every registered startup owner on unchanged %s input",
   async (fixture) => {
-    await withOTestState(
+    await withAurotroneTestState(
       { label: "startup-owner-contract", env: { OPENAI_API_KEY: "synthetic-offline-key" } },
       async (state) => {
         const cfg = {
@@ -66,7 +66,7 @@ it.each(["legacy-source", "archived-session"] as const)(
 it.each(["healthy", "planning", "backup", "apply"] as const)(
   "retires only the managed sweep with %s workspace retirement",
   async (failure) => {
-    await withOTestState({ label: "retired-sweep" }, async (state) => {
+    await withAurotroneTestState({ label: "retired-sweep" }, async (state) => {
       const store = state.statePath("cron", "jobs.json");
       const name = "Memory Dreaming Promotion";
       const authored = makeCronJob({ id: "authored", name, enabled: false });
@@ -79,7 +79,7 @@ it.each(["healthy", "planning", "backup", "apply"] as const)(
             declarationKey: "memory-core:memory-dreaming-promotion",
             payload: {
               kind: "agentTurn",
-              message: "__o_memory_core_short_term_promotion_dream__",
+              message: "__aurotrone_memory_core_short_term_promotion_dream__",
             },
           }),
           authored,
@@ -97,7 +97,7 @@ it.each(["healthy", "planning", "backup", "apply"] as const)(
         planner.mockResolvedValueOnce({
           id: "retired-memory-state",
           pending: "work",
-          databasePaths: [state.statePath("agents", "main", "agent", "o-agent.sqlite")],
+          databasePaths: [state.statePath("agents", "main", "agent", "aurotrone-agent.sqlite")],
           prepareBackup: async () => {
             throw error;
           },
@@ -141,7 +141,7 @@ it.each(["healthy", "planning", "backup", "apply"] as const)(
 );
 
 it("refuses retirement when the selected PostgreSQL store lacks its recovery anchor", async () => {
-  await withOTestState({ label: "retirement-anchor" }, async (state) => {
+  await withAurotroneTestState({ label: "retirement-anchor" }, async (state) => {
     const workspace = state.workspaceDir;
     const source = path.join(workspace, "memory/.dreams/events.jsonl");
     fs.mkdirSync(path.dirname(source), { recursive: true });
@@ -160,7 +160,7 @@ it("refuses retirement when the selected PostgreSQL store lacks its recovery anc
       state.env,
     );
     expect(plan?.pending).toBe("work");
-    const db = state.statePath("state", "o.sqlite");
+    const db = state.statePath("state", "aurotrone.sqlite");
     expect(fs.existsSync(db)).toBe(false);
     vi.spyOn(stateEngine, "stateEngineInput").mockReturnValue({
       connection: "postgresql://localhost/test",

@@ -9,7 +9,7 @@ import {
   recordDeferredPluginMigrations,
 } from "../infra/deferred-plugin-migrations.js";
 import * as sql from "../infra/kysely-sync.js";
-import { loadOPlugins, loadOPluginsAsync } from "../plugins/loader.js";
+import { loadAurotronePlugins, loadAurotronePluginsAsync } from "../plugins/loader.js";
 import {
   createPluginCache,
   retirePluginCache,
@@ -22,7 +22,7 @@ import { disposePluginRegistryInstances } from "../plugins/runtime.js";
 import { getPluginRuntimeLoadContextState } from "../plugins/runtime/load-context-state.js";
 import { seedInstalledPluginIndex } from "../plugins/test-helpers/installed-plugin-index.js";
 import { writeConfigMachineState } from "../state/config-machine-state-write.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { runDoctorConfigPreflight } from "./doctor-config-preflight.js";
 import { withDoctorConfigPreflightHome } from "./doctor-config-preflight.test-support.js";
@@ -73,7 +73,7 @@ it("defers startup runtime and divergent engine ownership until Doctor migrates 
         version: "2.1.0",
         aurotrone: { extensions: ["./index.cjs"] },
       });
-      await writeFixtureJson(path.join(root, "o.plugin.json"), {
+      await writeFixtureJson(path.join(root, "aurotrone.plugin.json"), {
         id: pluginId,
         kind: "context-engine",
         contextEngineIds: [engineId],
@@ -149,7 +149,7 @@ module.exports = { stateMigrations: [{
             metadataSnapshot: startup.pluginMetadataSnapshot,
           });
           expect(lookup.startup.pluginIds).toContain(pluginId);
-          const registry = await loadOPluginsAsync({
+          const registry = await loadAurotronePluginsAsync({
             config: startup.baseConfig,
             metadataSnapshot: lookup,
             onlyPluginIds: lookup.startup.pluginIds,
@@ -228,7 +228,7 @@ module.exports = { id: ${JSON.stringify(pluginId)}, register(api) {
         await migrate();
         expect(await readDeferredPluginMigrationsAsync()).toEqual([]);
         const retried = await withPluginCache(held.cache, () =>
-          loadOPluginsAsync({
+          loadAurotronePluginsAsync({
             config,
             metadataSnapshot: held.lookup,
             onlyPluginIds: [pluginId],
@@ -249,10 +249,10 @@ module.exports = { id: ${JSON.stringify(pluginId)}, register(api) {
           label: "operator label",
         });
         writeConfigMachineState("fixture.unrelated", true);
-        const reads = vi.spyOn(stateReads, "executeExistingOStateRead");
+        const reads = vi.spyOn(stateReads, "executeExistingAurotroneStateRead");
         const mainQueries = vi.spyOn(sql, "executeSqliteQuerySync");
         try {
-          for (const loader of [loadOPluginsAsync, loadOPlugins]) {
+          for (const loader of [loadAurotronePluginsAsync, loadAurotronePlugins]) {
             const cache = createPluginCache();
             caches.push(cache);
             const registry = await withPluginCache(cache, () =>

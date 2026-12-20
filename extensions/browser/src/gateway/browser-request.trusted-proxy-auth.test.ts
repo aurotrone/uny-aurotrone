@@ -12,11 +12,11 @@ vi.mock("../browser/chrome.js", () => ({
   formatChromeCdpDiagnostic: vi.fn(() => "not reachable"),
   isChromeCdpReady: vi.fn(async () => false),
   isChromeReachable: vi.fn(async () => false),
-  launchOChrome: vi.fn(async () => {
+  launchAurotroneChrome: vi.fn(async () => {
     throw new Error("launch should not be needed for status");
   }),
-  resolveOUserDataDir: vi.fn(() => "/tmp/o-browser"),
-  stopOChrome: vi.fn(async () => {}),
+  resolveAurotroneUserDataDir: vi.fn(() => "/tmp/aurotrone-browser"),
+  stopAurotroneChrome: vi.fn(async () => {}),
 }));
 
 const { browserHandlers } = await import("./browser-request.js");
@@ -25,7 +25,7 @@ const { startBrowserControlServerFromConfig, stopBrowserControlServer } =
   await import("../server.js");
 const { getBridgeAuthForPort } = await import("../browser/bridge-auth-registry.js");
 const { captureRuntimeConfigAsyncReader, clearRuntimeConfigSnapshot } =
-  await import("o/plugin-sdk/runtime-config-snapshot");
+  await import("aurotrone/plugin-sdk/runtime-config-snapshot");
 
 let root = "";
 let configPath = "";
@@ -34,7 +34,7 @@ function configFiles() {
 }
 
 beforeEach(async () => {
-  root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-browser-tp-")));
+  root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-browser-tp-")));
   configPath = path.join(root, "config", "aurotrone.json");
   fs.mkdirSync(path.dirname(configPath), { recursive: true });
   const gatewayPort = (await getFreePort()) - 2;
@@ -91,7 +91,7 @@ it("authenticates the HTTP listener with a process-local password instead of gat
   const url = `http://127.0.0.1:${port}/?profile=aurotrone`;
   expect((await fetch(url)).status).toBe(401);
   const authorized = await fetch(url, {
-    headers: { "x-o-password": expectDefined(auth.password, "password") },
+    headers: { "x-aurotrone-password": expectDefined(auth.password, "password") },
   });
   expect(authorized.status).toBe(200);
   expect(await authorized.json()).toMatchObject({ enabled: true, profile: "aurotrone" });

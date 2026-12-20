@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 
 const { values } = parseArgs({
   options: {
@@ -36,11 +36,11 @@ const stateDir = process.env.AUROTRONE_STATE_DIR;
 if (!configPath || !stateDir) {
   throw new Error("An explicit synthetic config and state directory are required");
 }
-const config: OConfig = JSON.parse(readFileSync(configPath, "utf8"));
+const config: AurotroneConfig = JSON.parse(readFileSync(configPath, "utf8"));
 const entries = config.agents?.entries ?? {};
 const [agentDb, stateDb, { writeSessionEntry }, { ensureLocal }] = await Promise.all([
-  import("../../src/state/o-agent-db.js"),
-  import("../../src/state/o-state-db.js"),
+  import("../../src/state/aurotrone-agent-db.js"),
+  import("../../src/state/aurotrone-state-db.js"),
   import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
   import("../../src/gateway/worker-environments/placement-row-codec.js"),
 ]);
@@ -87,7 +87,7 @@ try {
       "-qm",
       "Synthetic orphan cleanup fixture",
     );
-    const cleanupRef = "refs/o/worker-result-cleanup/orphan-recovery";
+    const cleanupRef = "refs/aurotrone/worker-result-cleanup/orphan-recovery";
     git("update-ref", cleanupRef, "HEAD");
     mkdirSync(stateDir, { recursive: true });
     writeFileSync(
@@ -108,7 +108,7 @@ try {
   }
   for (let offset = 0; offset < sessions; offset += 100) {
     for (const [agentIndex, agentId] of agents.entries()) {
-      agentDb.runOAgentWriteTransaction(
+      agentDb.runAurotroneAgentWriteTransaction(
         (database) => {
           for (let index = offset; index < Math.min(offset + 100, sessions); index++) {
             if (index % agents.length !== agentIndex) {
@@ -142,7 +142,7 @@ try {
       );
     }
   }
-  stateDb.runOStateWriteTransaction(({ db }) => {
+  stateDb.runAurotroneStateWriteTransaction(({ db }) => {
     for (let index = 0; index < placements; index++) {
       const agentId = agents[index % agents.length]!;
       const sessionId = `polling-${index}`;
@@ -151,6 +151,6 @@ try {
   });
   console.log(JSON.stringify({ sessions, placements, bound, agents: agents.length }));
 } finally {
-  await agentDb.closeOAgentDatabasesAsync();
-  await stateDb.closeOStateDatabaseAsync();
+  await agentDb.closeAurotroneAgentDatabasesAsync();
+  await stateDb.closeAurotroneStateDatabaseAsync();
 }

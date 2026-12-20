@@ -69,7 +69,7 @@ it("requires the synthetic session and replaces browser-supplied authority on HT
     "x-forwarded-host": "other.example.invalid",
     "x-real-ip": "127.0.0.1",
     forwarded: "for=127.0.0.1",
-    "x-o-scopes": "operator.admin",
+    "x-aurotrone-scopes": "operator.admin",
     authorization: "Bearer synthetic-forgery",
   };
   const denied = await fetch(`${admission.origin}/`, { headers: forged });
@@ -102,7 +102,7 @@ it("requires the synthetic session and replaces browser-supplied authority on HT
     };
     expect(body).toMatchObject({ path: "/chat/main/fixture?draft=ready", headers: trusted });
     const serialized = JSON.stringify(body);
-    for (const forbidden of ["intruder", "synthetic-forgery", "x-o-scopes", "x-real-ip"]) {
+    for (const forbidden of ["intruder", "synthetic-forgery", "x-aurotrone-scopes", "x-real-ip"]) {
       expect(serialized).not.toContain(forbidden);
     }
     const client = new WebSocket(`${admission.origin.replace("http:", "ws:")}/ws`, {

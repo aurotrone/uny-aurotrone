@@ -2,7 +2,7 @@ import { listAgentEntries } from "../agents/agent-scope-config.js";
 import { resolveConfiguredToolPolicies } from "../agents/agent-tools.policy.js";
 import { resolveSandboxConfigForAgent } from "../agents/sandbox/config.js";
 import { isToolAllowedByPolicies } from "../agents/tool-policy-match.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import type { AgentToolsConfig, ExecToolConfig } from "../config/types.tools.js";
 
 const MUTATING_FS_TOOLS = ["write", "edit", "apply_patch"] as const;
@@ -18,7 +18,7 @@ type ExecFilesystemPolicyDriftHit = {
 };
 
 export function collectExecFilesystemPolicyDriftHits(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): ExecFilesystemPolicyDriftHit[] {
   const hits: ExecFilesystemPolicyDriftHit[] = [];
   const globalExec = cfg.tools?.exec;

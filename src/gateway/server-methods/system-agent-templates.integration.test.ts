@@ -15,7 +15,7 @@ import {
   clearRuntimeConfigSnapshot,
 } from "../../config/runtime-snapshot.js";
 import { getRuntimeConfigWriteApplication } from "../../config/runtime-write-application.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   claimAgentRunDelegatedAuthority,
   releaseAgentRunDelegatedAuthority,
@@ -23,7 +23,7 @@ import {
   validateAgentRunDelegatedAuthority,
 } from "../../infra/agent-run-registry.js";
 import type { SystemAgentApprovalRequestPayload } from "../../infra/system-agent-approvals.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { listSystemAgentAuditEntriesForTests } from "../../system-agent/audit.test-support.js";
 import { SystemAgentChatEngine } from "../../system-agent/chat-engine.js";
 import { loadSystemAgentOverview } from "../../system-agent/overview.js";
@@ -33,7 +33,7 @@ import {
 } from "../../system-agent/system-agent.test-helpers.js";
 import type { withResolvedAuroHubSource } from "../../templates/aurohub-source.js";
 import { readTemplateManifestFile } from "../../templates/reader.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { createTestApprovalManager } from "../exec-approval-manager.test-support.js";
 import { cancelAgentRuntimeBoundApprovals } from "./approval-run-cancellation.js";
 import { prepareDelegatedSystemAgentApproval } from "./system-agent-approval.js";
@@ -58,7 +58,7 @@ vi.mock("./agents-onboarding.js", async (original) => ({
 vi.mock("./session-change-event.js", () => ({ emitSessionsChanged: vi.fn() }));
 
 afterEach(async () => {
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
   clearRuntimeConfigSnapshot();
   resetAgentRunRegistryForTest();
   vi.restoreAllMocks();
@@ -94,8 +94,8 @@ it.for([
       "trust-approved",
       "trust-explicit-full",
     ].includes(scenario);
-    await withOTestState({ label: "setup-template" }, async (state) => {
-      let config: OConfig = {
+    await withAurotroneTestState({ label: "setup-template" }, async (state) => {
+      let config: AurotroneConfig = {
         gateway: { controlUi: { experimental: { templates: scenario !== "labs" } } },
         agents: {
           defaults: {
@@ -226,7 +226,7 @@ it.for([
           };
           const sessions = new Map([["template-helper", session]]);
           const options = {
-            req: { type: "req", id: "helper-install", method: "o.chat" },
+            req: { type: "req", id: "helper-install", method: "aurotrone.chat" },
             params: {},
             respond: vi.fn(),
             isWebchatConnect: () => false,

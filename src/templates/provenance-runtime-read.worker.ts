@@ -1,8 +1,8 @@
-import { assertOStateDatabaseOwner } from "../state/o-state-db-maintenance.js";
+import { assertAurotroneStateDatabaseOwner } from "../state/aurotrone-state-db-maintenance.js";
 import {
-  withExistingOStateDatabaseArtifactPreservingReadOnly,
-  withExistingOStateDatabaseReadOnly,
-} from "../state/o-state-db-readonly.js";
+  withExistingAurotroneStateDatabaseArtifactPreservingReadOnly,
+  withExistingAurotroneStateDatabaseReadOnly,
+} from "../state/aurotrone-state-db-readonly.js";
 import type { WorkerOperationContext } from "../state/worker-operation-registry.js";
 import { readTemplateInstallSchemaVersionRows } from "./provenance-runtime-read.kernel.js";
 
@@ -12,10 +12,10 @@ export const templateInstallSchemaOperations = {
     context: WorkerOperationContext,
   ) => {
     const read = input.artifactPreservingReadOnly
-      ? withExistingOStateDatabaseArtifactPreservingReadOnly
-      : withExistingOStateDatabaseReadOnly;
+      ? withExistingAurotroneStateDatabaseArtifactPreservingReadOnly
+      : withExistingAurotroneStateDatabaseReadOnly;
     return read(({ db, path: pathname }) => {
-      assertOStateDatabaseOwner(db, { pathname });
+      assertAurotroneStateDatabaseOwner(db, { pathname });
       return readTemplateInstallSchemaVersionRows(db);
     }, context.stateOptions());
   },

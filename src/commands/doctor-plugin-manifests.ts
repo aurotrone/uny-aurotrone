@@ -5,7 +5,7 @@ import { normalizeOptionalString } from "@aurotrone/normalization-core/string-co
 import { normalizeTrimmedStringList } from "@aurotrone/normalization-core/string-normalization";
 import { z } from "zod";
 import { note } from "../../packages/terminal-core/src/note.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { HealthFinding } from "../flows/health-checks.js";
 import { loadPluginManifestRegistryCore } from "../plugins/manifest-registry.js";
 import type { RuntimeEnv } from "../runtime.js";
@@ -83,7 +83,7 @@ function buildLegacyManifestContractMigration(params: {
 }
 
 export function collectLegacyPluginManifestContractMigrations(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   runtime?: Pick<RuntimeEnv, "error">;
 }): LegacyManifestContractMigration[] {
@@ -122,7 +122,7 @@ export function legacyPluginManifestContractMigrationToHealthFinding(
     checkId: LEGACY_PLUGIN_MANIFESTS_CHECK_ID,
     severity: "warning",
     category: "fix-now",
-    docsUrl: "https://docs.o.ai/cli/doctor/checks",
+    docsUrl: "https://docs.aurotrone.ai/cli/doctor/checks",
     message: `Plugin manifest ${migration.pluginId} uses legacy top-level capability keys.`,
     path: migration.manifestPath,
     target: migration.pluginId,

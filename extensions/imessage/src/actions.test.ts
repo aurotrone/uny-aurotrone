@@ -1,5 +1,5 @@
-import type { ChannelMessageActionContext } from "o/plugin-sdk/channel-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { ChannelMessageActionContext } from "aurotrone/plugin-sdk/channel-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { imessageActionsRuntime } from "./actions.runtime.js";
 
@@ -32,9 +32,9 @@ const loggerMock = vi.hoisted(() => ({
   trace: vi.fn(),
   fatal: vi.fn(),
 }));
-vi.mock("o/plugin-sdk/runtime-env", async () => ({
-  ...(await vi.importActual<typeof import("o/plugin-sdk/runtime-env")>(
-    "o/plugin-sdk/runtime-env",
+vi.mock("aurotrone/plugin-sdk/runtime-env", async () => ({
+  ...(await vi.importActual<typeof import("aurotrone/plugin-sdk/runtime-env")>(
+    "aurotrone/plugin-sdk/runtime-env",
   )),
   createSubsystemLogger: () => loggerMock,
 }));
@@ -88,7 +88,7 @@ function expectAuthorization(messageId = "message-guid", conversationReadOrigin 
   );
 }
 
-function cfg(actions?: Record<string, boolean | undefined>): OConfig {
+function cfg(actions?: Record<string, boolean | undefined>): AurotroneConfig {
   return { channels: { imessage: { ...connection, actions } } };
 }
 function bridge(selectors: Record<string, boolean> = {}) {

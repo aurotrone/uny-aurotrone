@@ -16,13 +16,13 @@ it("preserves the selected profile when capturing default storage routing", () =
 it.each([
   ["linux", "AUROTRONE_STATE_DIR"],
   ["win32", "AUROTRONE_STATE_DIR"],
-  ["win32", "o_state_dir"],
+  ["win32", "aurotrone_state_dir"],
 ] as const)("captures storage facts without reading unrelated values (%s, %s)", (platform, key) => {
   const stateDir = path.resolve("synthetic-state");
   const source: NodeJS.ProcessEnv = {
-    o_state_dir: path.resolve("decoy-state"),
+    aurotrone_state_dir: path.resolve("decoy-state"),
     [key]: stateDir,
-    O_Supervisor_Mode: "external",
+    Aurotrone_Supervisor_Mode: "external",
   };
   Object.defineProperty(source, "UNRELATED_VALUE", {
     enumerable: true,

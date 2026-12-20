@@ -1,8 +1,8 @@
 import type {
   ControlUiChannelSettingsContext as Context,
   ControlUiChannelSettingsSnapshot as Snapshot,
-} from "o/plugin-sdk/control-ui";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/control-ui";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { flush } from "solid-js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { settingsViews } from "./index.tsx";

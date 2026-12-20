@@ -1,7 +1,7 @@
 import Foundation
-import ONativeState
+import AurotroneNativeState
 import Testing
-@testable import OKit
+@testable import AurotroneKit
 
 struct ClientCredentialCutoverTests {
     @Test func `inspection leaves missing credentials absent and refuses an unmigrated source`() throws {
@@ -13,11 +13,11 @@ struct ClientCredentialCutoverTests {
         #expect(!FileManager.default.fileExists(atPath: root.path))
         try self.createLegacy(root: root, material: DeviceIdentityStore.generateMaterial())
         let before = try snapshot(root)
-        #expect(throws: ONativeStateError.self) {
+        #expect(throws: AurotroneNativeStateError.self) {
             try DeviceCredentialAccess.executeOffline(root: root, operation: operation)
         }
         #expect(!FileManager.default.fileExists(
-            atPath: OClientCredentialStore.databaseURL(rootURL: root).path))
+            atPath: AurotroneClientCredentialStore.databaseURL(rootURL: root).path))
         #expect(try self.snapshot(root) == before)
     }
 
@@ -25,7 +25,7 @@ struct ClientCredentialCutoverTests {
     func `missing shared main with a retained sidecar refuses inspection and identity creation`(suffix: String) throws {
         let root = self.root()
         defer { try? FileManager.default.removeItem(at: root) }
-        let shared = root.appendingPathComponent("state/o.sqlite")
+        let shared = root.appendingPathComponent("state/aurotrone.sqlite")
         try FileManager.default.createDirectory(
             at: shared.deletingLastPathComponent(), withIntermediateDirectories: true)
         let sidecar = URL(fileURLWithPath: shared.path + suffix)
@@ -39,12 +39,12 @@ struct ClientCredentialCutoverTests {
             operation.identity_key = "primary"
             operation.key = .init(deviceID: material.identity.deviceId, role: "operator")
             operation.device_id = material.identity.deviceId
-            #expect(throws: ONativeStateError.self) {
+            #expect(throws: AurotroneNativeStateError.self) {
                 _ = try DeviceCredentialAccess.executeOffline(root: root, operation: operation)
             }
         }
         #expect(!FileManager.default.fileExists(
-            atPath: OClientCredentialStore.databaseURL(rootURL: root).path))
+            atPath: AurotroneClientCredentialStore.databaseURL(rootURL: root).path))
         var create = ClientCredentialOperation(kind: .identityCreate)
         create.identity = .init(
             key: "primary",
@@ -53,14 +53,14 @@ struct ClientCredentialCutoverTests {
             privateKeyPEM: material.privateKeyPEM,
             createdAtMs: material.identity.createdAtMs,
             updatedAtMs: material.identity.createdAtMs)
-        #expect(throws: ONativeStateError.self) {
+        #expect(throws: AurotroneNativeStateError.self) {
             _ = try DeviceCredentialAccess.executeOffline(root: root, operation: create)
         }
-        let owner = try OClientCredentialStore(rootURL: root, migration: true)
+        let owner = try AurotroneClientCredentialStore(rootURL: root, migration: true)
         defer { owner.close() }
         #expect(try owner.readIdentity(key: "primary") == nil)
         _ = try owner.importLegacy(key: "identity:primary", sha256: nil)
-        #expect(throws: ONativeStateError.self) { try owner.assertReady(rootURL: root) }
+        #expect(throws: AurotroneNativeStateError.self) { try owner.assertReady(rootURL: root) }
         #expect(try self.snapshot(root) == before)
     }
 
@@ -76,7 +76,7 @@ struct ClientCredentialCutoverTests {
             privateKeyPEM: material.privateKeyPEM,
             createdAtMs: material.identity.createdAtMs,
             updatedAtMs: material.identity.createdAtMs)
-        #expect(throws: ONativeStateError.self) {
+        #expect(throws: AurotroneNativeStateError.self) {
             try DeviceCredentialAccess.executeForApp(root: root, operation: operation)
         }
         #expect(!FileManager.default.fileExists(atPath: root.path))
@@ -91,7 +91,7 @@ struct ClientCredentialCutoverTests {
          "created_at_ms":1,"updated_at_ms":1}}
         """.utf8))
         #expect(throws: Error.self) { try DeviceCredentialAccess.execute(root: root, operation: operation) }
-        let owner = try OClientCredentialStore(rootURL: root)
+        let owner = try AurotroneClientCredentialStore(rootURL: root)
         defer { owner.close() }
         #expect(try owner.readIdentity(key: "primary") == nil)
     }
@@ -102,7 +102,7 @@ struct ClientCredentialCutoverTests {
         let app = try AppClientCredentialCustody(roots: [root], independentRoots: [])
         defer { app.close() }
         try app.withOwner(root: root) { _ in }
-        let offline = try OClientCredentialStore(rootURL: root)
+        let offline = try AurotroneClientCredentialStore(rootURL: root)
         offline.close()
         #expect(app.owns(root: root))
         app.close()
@@ -121,7 +121,7 @@ struct ClientCredentialCutoverTests {
             "createdAtMs": material.identity.createdAtMs,
         ])
         for root in roots {
-            let owner = try OClientCredentialStore(rootURL: root)
+            let owner = try AurotroneClientCredentialStore(rootURL: root)
             owner.close()
             _ = try self.writeLegacyAuth(root: root, material: material)
             try identity.write(to: root.appendingPathComponent("identity/device.json"))
@@ -156,7 +156,7 @@ struct ClientCredentialCutoverTests {
         case "both-invalid": (-1, 9_007_199_254_740_992, 23)
         default: (11, 17, 11)
         }
-        let corrupt = OClientCredentialStore.Identity(
+        let corrupt = AurotroneClientCredentialStore.Identity(
             key: "primary",
             deviceID: corruption == "device-id" ? "corrupt-persisted-device-id" : material.identity.deviceId,
             publicKeyPEM: material.publicKeyPEM,
@@ -164,7 +164,7 @@ struct ClientCredentialCutoverTests {
             createdAtMs: timestamps.created,
             updatedAtMs: timestamps.updated)
         let candidateMaterial = DeviceIdentityStore.generateMaterial()
-        let candidate = OClientCredentialStore.Identity(
+        let candidate = AurotroneClientCredentialStore.Identity(
             key: "primary",
             deviceID: candidateMaterial.identity.deviceId,
             publicKeyPEM: candidateMaterial.publicKeyPEM,
@@ -178,7 +178,7 @@ struct ClientCredentialCutoverTests {
             return operation
         }
         do {
-            let owner = try OClientCredentialStore(rootURL: root)
+            let owner = try AurotroneClientCredentialStore(rootURL: root)
             defer { owner.close() }
             try owner.replaceIdentityForRepair(corrupt)
         }
@@ -186,11 +186,11 @@ struct ClientCredentialCutoverTests {
             #expect(throws: Error.self) {
                 try DeviceCredentialAccess.executeOffline(root: root, operation: operation)
             }
-            let owner = try OClientCredentialStore(rootURL: root)
+            let owner = try AurotroneClientCredentialStore(rootURL: root)
             #expect(try owner.readIdentity(key: "primary") == corrupt)
             owner.close()
         }
-        let winner = OClientCredentialStore.Identity(
+        let winner = AurotroneClientCredentialStore.Identity(
             key: "primary",
             deviceID: material.identity.deviceId,
             publicKeyPEM: material.publicKeyPEM,
@@ -205,7 +205,7 @@ struct ClientCredentialCutoverTests {
         #expect(repaired.rotated == false)
         for operation in operations {
             #expect(try DeviceCredentialAccess.executeOffline(root: root, operation: operation).identity == winner)
-            let owner = try OClientCredentialStore(rootURL: root)
+            let owner = try AurotroneClientCredentialStore(rootURL: root)
             #expect(try owner.readIdentity(key: "primary") == winner)
             owner.close()
         }
@@ -224,7 +224,7 @@ struct ClientCredentialCutoverTests {
             #expect(first == second)
             #expect(FileManager.default
                 .fileExists(atPath: root.appendingPathComponent("client/credentials.sqlite").path))
-            #expect(!FileManager.default.fileExists(atPath: root.appendingPathComponent("state/o.sqlite").path))
+            #expect(!FileManager.default.fileExists(atPath: root.appendingPathComponent("state/aurotrone.sqlite").path))
             #expect(DeviceAuthStore.storeTokenPersisted(
                 deviceId: first.deviceId,
                 role: "operator",
@@ -297,8 +297,8 @@ struct ClientCredentialCutoverTests {
         let material = DeviceIdentityStore.generateMaterial()
         try self.createLegacy(root: root, material: material)
         do {
-            let source = try ONativeStateSQLite(databaseURL: root
-                .appendingPathComponent("state/o.sqlite"))
+            let source = try AurotroneNativeStateSQLite(databaseURL: root
+                .appendingPathComponent("state/aurotrone.sqlite"))
             try source.execute("DELETE FROM device_auth_tokens")
         }
         let legacy = try self.writeLegacyAuth(root: root, material: material)
@@ -335,11 +335,11 @@ struct ClientCredentialCutoverTests {
                 return receipt.source?.sha256
             }
             do {
-                let source = try ONativeStateSQLite(databaseURL: root
-                    .appendingPathComponent("state/o.sqlite"))
+                let source = try AurotroneNativeStateSQLite(databaseURL: root
+                    .appendingPathComponent("state/aurotrone.sqlite"))
                 try self.createAuthTable(source)
             }
-            #expect(throws: ONativeStateError.self) {
+            #expect(throws: AurotroneNativeStateError.self) {
                 try DeviceCredentialAccess.withPreparedOwner(root: root, independent: true, inspection: true) { _ in }
             }
             #expect(try DeviceIdentityStore.loadOrCreatePersistedOrThrow() == material.identity)
@@ -361,8 +361,8 @@ struct ClientCredentialCutoverTests {
                 material: DeviceIdentityStore.generateMaterial(),
                 includeAuthTable: authTablePresent)
             do {
-                let source = try ONativeStateSQLite(databaseURL: root
-                    .appendingPathComponent("state/o.sqlite"))
+                let source = try AurotroneNativeStateSQLite(databaseURL: root
+                    .appendingPathComponent("state/aurotrone.sqlite"))
                 try source.execute("DELETE FROM device_identities")
                 if authTablePresent { try source.execute("DELETE FROM device_auth_tokens") }
             }
@@ -385,7 +385,7 @@ struct ClientCredentialCutoverTests {
         let paired = try DeviceIdentitySQLiteStore.loadOrCreate(destinationStateDirURL: root, profile: .node)
 
         let binding = try ClientCredentialReceipt.SharedFile
-            .inspect(root.appendingPathComponent("state/o.sqlite"))
+            .inspect(root.appendingPathComponent("state/aurotrone.sqlite"))
         let previousDev = binding.dev == "1" ? "2" : "1"
         try DeviceCredentialAccess.withPreparedOwner(root: root, independent: true) { owner in
             var receipt = try #require(owner.readReceipt()?.receipt)
@@ -408,15 +408,15 @@ struct ClientCredentialCutoverTests {
         try self.createLegacy(root: root, material: material)
         let scopesJSON = " [\"scope a\", \"é\", \"scope a\"] "
         do {
-            let source = try ONativeStateSQLite(
-                databaseURL: root.appendingPathComponent("state/o.sqlite"))
+            let source = try AurotroneNativeStateSQLite(
+                databaseURL: root.appendingPathComponent("state/aurotrone.sqlite"))
             try source.execute("UPDATE device_identities SET created_at_ms=0, updated_at_ms=9007199254740991")
             let token = try source
                 .prepare("UPDATE device_auth_tokens SET scopes_json=?, updated_at_ms=9007199254740991")
             try token.bindText(scopesJSON, at: 1)
             _ = try token.step()
         }
-        let owner = try OClientCredentialStore(rootURL: root, migration: true)
+        let owner = try AurotroneClientCredentialStore(rootURL: root, migration: true)
         defer { owner.close() }
         let before = try snapshot(root)
         try NativeClientCredentialMigration.prepare(root: root, owner: owner, allowIndependentSource: true)
@@ -463,15 +463,15 @@ struct ClientCredentialCutoverTests {
         defer { try? FileManager.default.removeItem(at: root) }
         let material = DeviceIdentityStore.generateMaterial()
         try self.createLegacy(root: root, material: material)
-        let owner = try OClientCredentialStore(rootURL: root, migration: true)
+        let owner = try AurotroneClientCredentialStore(rootURL: root, migration: true)
         defer { owner.close() }
         try NativeClientCredentialMigration.prepare(root: root, owner: owner, allowIndependentSource: true)
         let identity = try owner.readIdentity(key: "primary")
         let token = try owner.readToken(deviceID: material.identity.deviceId, role: "node")
         let receipt = try owner.readReceipt()?.receipt.source
         do {
-            let source = try ONativeStateSQLite(
-                databaseURL: root.appendingPathComponent("state/o.sqlite"))
+            let source = try AurotroneNativeStateSQLite(
+                databaseURL: root.appendingPathComponent("state/aurotrone.sqlite"))
             try source.execute(mutation)
         }
         let before = try self.snapshot(root)
@@ -489,22 +489,22 @@ struct ClientCredentialCutoverTests {
         defer { try? FileManager.default.removeItem(at: root) }
         let material = DeviceIdentityStore.generateMaterial()
         try self.createLegacy(root: root, material: material)
-        let owner = try OClientCredentialStore(rootURL: root, migration: true)
+        let owner = try AurotroneClientCredentialStore(rootURL: root, migration: true)
         defer { owner.close() }
         try NativeClientCredentialMigration.prepare(root: root, owner: owner, allowIndependentSource: true)
         _ = try owner.importLegacy(key: "auth:shareExtension", sha256: nil)
         var socket = ClientCredentialOperation(kind: .socketEnsure)
         socket.fallback = .init(path: "/synthetic.sock", token: "local-socket-token", updatedAtMs: 23)
         _ = try owner.execute(socket)
-        let sourceURL = root.appendingPathComponent("state/o.sqlite")
+        let sourceURL = root.appendingPathComponent("state/aurotrone.sqlite")
         let binding = try ClientCredentialReceipt.SharedFile.inspect(sourceURL)
         do {
-            let source = try ONativeStateSQLite(databaseURL: sourceURL, createIfMissing: false)
+            let source = try AurotroneNativeStateSQLite(databaseURL: sourceURL, createIfMissing: false)
             try source.execute("UPDATE device_auth_tokens SET token='restored-token', scopes_json='[\"a/b\",\"é\"]'")
         }
         #expect(try ClientCredentialReceipt.SharedFile.inspect(sourceURL) == binding)
         let before = try snapshot(root)
-        #expect(throws: ONativeStateError.self) {
+        #expect(throws: AurotroneNativeStateError.self) {
             try NativeClientCredentialMigration.prepare(
                 root: root, owner: owner, allowIndependentSource: true, inspection: true)
         }
@@ -523,7 +523,7 @@ struct ClientCredentialCutoverTests {
         #expect(try owner.readReceipt()?.receipt.legacyImports["auth:shareExtension"] != nil)
         #expect(try owner.readSocketCredentials()?.token == "local-socket-token")
         try FileManager.default.moveItem(at: sourceURL, to: root.appendingPathComponent("saved-source.sqlite"))
-        #expect(throws: ONativeStateError.self) {
+        #expect(throws: AurotroneNativeStateError.self) {
             try NativeClientCredentialMigration.prepare(root: root, owner: owner, allowIndependentSource: true)
         }
         #expect(try owner.readIdentity(key: "primary")?.deviceID == material.identity.deviceId)
@@ -533,12 +533,12 @@ struct ClientCredentialCutoverTests {
         let root = self.root()
         defer { try? FileManager.default.removeItem(at: root) }
         try self.createLegacy(root: root, material: DeviceIdentityStore.generateMaterial())
-        let source = try ONativeStateSQLite(databaseURL: root.appendingPathComponent("state/o.sqlite"))
+        let source = try AurotroneNativeStateSQLite(databaseURL: root.appendingPathComponent("state/aurotrone.sqlite"))
         try source.execute("PRAGMA journal_mode=WAL; UPDATE device_auth_tokens SET token='wal-token'")
-        let owner = try OClientCredentialStore(rootURL: root, migration: true)
+        let owner = try AurotroneClientCredentialStore(rootURL: root, migration: true)
         defer { owner.close() }
         let before = try snapshot(root)
-        #expect(throws: ONativeStateError.self) {
+        #expect(throws: AurotroneNativeStateError.self) {
             try NativeClientCredentialMigration.prepare(root: root, owner: owner, allowIndependentSource: true)
         }
         #expect(try self.snapshot(root) == before)
@@ -548,9 +548,9 @@ struct ClientCredentialCutoverTests {
     @Test func `versioned separate source is handed back without importing native credentials`() throws {
         let root = self.root()
         defer { try? FileManager.default.removeItem(at: root) }
-        let database = root.appendingPathComponent("state/o.sqlite")
+        let database = root.appendingPathComponent("state/aurotrone.sqlite")
         do {
-            let source = try ONativeStateSQLite(databaseURL: database)
+            let source = try AurotroneNativeStateSQLite(databaseURL: database)
             try source.execute("PRAGMA journal_mode=WAL; PRAGMA user_version=15")
         }
         let before = try self.snapshot(root)
@@ -558,7 +558,7 @@ struct ClientCredentialCutoverTests {
             _ = try AppClientCredentialCustody(roots: [root], independentRoots: [root])
             Issue.record("Native custody admitted an unprepared versioned source")
         } catch let source as VersionedCredentialSource {
-            #expect(try source.databaseURL.path == OClientCredentialStore.canonicalPath(database))
+            #expect(try source.databaseURL.path == AurotroneClientCredentialStore.canonicalPath(database))
         }
         #expect(try self.snapshot(root) == before)
     }
@@ -566,15 +566,15 @@ struct ClientCredentialCutoverTests {
     @Test func `canonical receipt admits a version zero PG anchor without opening it as native`() throws {
         let root = self.root()
         defer { try? FileManager.default.removeItem(at: root) }
-        let sourceURL = root.appendingPathComponent("state/o.sqlite")
+        let sourceURL = root.appendingPathComponent("state/aurotrone.sqlite")
         do {
-            let source = try ONativeStateSQLite(databaseURL: sourceURL)
+            let source = try AurotroneNativeStateSQLite(databaseURL: sourceURL)
             try source
                 .execute(
-                    "CREATE TABLE o_engine_anchor (engine TEXT); " +
-                        "INSERT INTO o_engine_anchor VALUES ('postgres')")
+                    "CREATE TABLE aurotrone_engine_anchor (engine TEXT); " +
+                        "INSERT INTO aurotrone_engine_anchor VALUES ('postgres')")
         }
-        let owner = try OClientCredentialStore(rootURL: root, migration: true)
+        let owner = try AurotroneClientCredentialStore(rootURL: root, migration: true)
         try owner.writeReceipt(ClientCredentialReceipt(sharedFile: .inspect(sourceURL)))
         owner.close()
         let before = try snapshot(root)
@@ -586,11 +586,11 @@ struct ClientCredentialCutoverTests {
         let root = self.root()
         defer { try? FileManager.default.removeItem(at: root) }
         do {
-            let source = try ONativeStateSQLite(databaseURL: root
-                .appendingPathComponent("state/o.sqlite"))
+            let source = try AurotroneNativeStateSQLite(databaseURL: root
+                .appendingPathComponent("state/aurotrone.sqlite"))
             try source.execute("CREATE TABLE unrelated (value TEXT)")
         }
-        let owner = try OClientCredentialStore(rootURL: root, migration: true)
+        let owner = try AurotroneClientCredentialStore(rootURL: root, migration: true)
         defer { owner.close() }
         let before = try snapshot(root)
         #expect(throws: Error.self) {
@@ -624,7 +624,7 @@ struct ClientCredentialCutoverTests {
         material: DeviceIdentityMaterial,
         includeAuthTable: Bool = true) throws
     {
-        let source = try ONativeStateSQLite(databaseURL: root.appendingPathComponent("state/o.sqlite"))
+        let source = try AurotroneNativeStateSQLite(databaseURL: root.appendingPathComponent("state/aurotrone.sqlite"))
         try source.execute("""
         CREATE TABLE device_identities (
           identity_key TEXT NOT NULL PRIMARY KEY, device_id TEXT NOT NULL, public_key_pem TEXT NOT NULL,
@@ -646,7 +646,7 @@ struct ClientCredentialCutoverTests {
         _ = try token.step()
     }
 
-    private func createAuthTable(_ source: ONativeStateSQLite) throws {
+    private func createAuthTable(_ source: AurotroneNativeStateSQLite) throws {
         try source.execute("""
         CREATE TABLE device_auth_tokens (
           device_id TEXT NOT NULL, role TEXT NOT NULL, token TEXT NOT NULL, scopes_json TEXT NOT NULL,

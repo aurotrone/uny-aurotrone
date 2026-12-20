@@ -1,10 +1,10 @@
 import { expect, it, vi, type Mock } from "vitest";
-import type { OConfig } from "./runtime-api.js";
+import type { AurotroneConfig } from "./runtime-api.js";
 
 export function registerMattermostPreviewPolicyTests(harness: {
-  testConfig: OConfig;
-  createRuntimeCore: (config: OConfig) => unknown;
-  receivePost: (post: { id: string; message: string }, config?: OConfig) => Promise<unknown>;
+  testConfig: AurotroneConfig;
+  createRuntimeCore: (config: AurotroneConfig) => unknown;
+  receivePost: (post: { id: string; message: string }, config?: AurotroneConfig) => Promise<unknown>;
   mockState: {
     runtimeCore: unknown;
     abortController: AbortController | undefined;
@@ -17,7 +17,7 @@ export function registerMattermostPreviewPolicyTests(harness: {
 }) {
   const { testConfig, createRuntimeCore, receivePost, mockState } = harness;
   it("keeps core block streaming enabled when preview streaming is off", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       channels: {
         mattermost: {
           ...testConfig.channels?.mattermost,

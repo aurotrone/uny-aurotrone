@@ -3,12 +3,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { refreshStartupPluginQuarantine } from "../commands/doctor-config-preflight-plugin-verification.js";
-import { maybeRepairPluginOHostLinks } from "../commands/doctor-plugin-host-links.js";
-import { repairInstalledOHostLinks } from "./plugin-peer-link.js";
+import { maybeRepairPluginAurotroneHostLinks } from "../commands/doctor-plugin-host-links.js";
+import { repairInstalledAurotroneHostLinks } from "./plugin-peer-link.js";
 import { usePluginTempDir } from "./test-helpers/fs-fixtures.js";
 import { seedInstalledPluginIndex } from "./test-helpers/installed-plugin-index.js";
 
-const makeTempDir = usePluginTempDir(afterEach, "o-plugin-peer-link-git", () => {
+const makeTempDir = usePluginTempDir(afterEach, "aurotrone-plugin-peer-link-git", () => {
   vi.unstubAllGlobals();
 });
 
@@ -66,7 +66,7 @@ function gitPeerFixture(layout: (typeof layouts)[number] = "owned") {
     fs.symlinkSync(previous, link, "junction");
   }
 
-  vi.stubGlobal("__oStandaloneRootUrl", new URL(`file://${hostB}/`).href);
+  vi.stubGlobal("__aurotroneStandaloneRootUrl", new URL(`file://${hostB}/`).href);
   const options = {
     extensionsDir: path.join(stateDir, "extensions"),
     managedNpmRoots: [],
@@ -89,7 +89,7 @@ function gitPeerFixture(layout: (typeof layouts)[number] = "owned") {
       AUROTRONE_CONFIG_PATH: path.join(stateDir, "aurotrone.json"),
     },
     logger: {},
-  } satisfies Parameters<typeof repairInstalledOHostLinks>[0];
+  } satisfies Parameters<typeof repairInstalledAurotroneHostLinks>[0];
   return { options, link, hostB, previous };
 }
 
@@ -100,7 +100,7 @@ describe("registered Git plugin host links", () => {
       layout === "owned" ||
       layout === "shared prefix named profile" ||
       layout === "legacy release slot";
-    const result = await repairInstalledOHostLinks({
+    const result = await repairInstalledAurotroneHostLinks({
       ...options,
       beforePersistentEffect:
         layout === "replaced during preparation"
@@ -126,25 +126,25 @@ describe("registered Git plugin host links", () => {
     }
   });
 
-  const oldApp = "runtime/host-a/lib/node_modules/o";
-  const newApp = "runtime/host-b/lib/node_modules/o";
+  const oldApp = "runtime/host-a/lib/node_modules/aurotrone";
+  const newApp = "runtime/host-b/lib/node_modules/aurotrone";
   it.each([
     { name: "app build from an old app build", host: newApp, from: oldApp, repaired: true },
     {
       name: "app build from an old release",
       host: newApp,
-      from: "git-install/releases/host-a/o",
+      from: "git-install/releases/host-a/aurotrone",
       repaired: true,
     },
     {
       name: "release from an old app build",
-      host: "git-install/releases/host-b/o",
+      host: "git-install/releases/host-b/aurotrone",
       from: oldApp,
       repaired: true,
     },
-    { name: "app build, user's folder", host: newApp, from: "../src/o", repaired: false },
+    { name: "app build, user's folder", host: newApp, from: "../src/aurotrone", repaired: false },
     { name: "app build, other state", host: newApp, from: `../.other/${oldApp}`, repaired: false },
-  ])("rebinds O.app runtime links ($name)", async ({ host, from, repaired }) => {
+  ])("rebinds Aurotrone.app runtime links ($name)", async ({ host, from, repaired }) => {
     const { options, link } = gitPeerFixture();
     const hostRoot = path.join(options.stateDir, host);
     const previous = path.join(options.stateDir, from);
@@ -152,9 +152,9 @@ describe("registered Git plugin host links", () => {
     writePackage(previous, { name: "aurotrone" });
     fs.unlinkSync(link);
     fs.symlinkSync(previous, link, "junction");
-    vi.stubGlobal("__oStandaloneRootUrl", new URL(`file://${hostRoot}/`).href);
+    vi.stubGlobal("__aurotroneStandaloneRootUrl", new URL(`file://${hostRoot}/`).href);
 
-    const result = await repairInstalledOHostLinks({
+    const result = await repairInstalledAurotroneHostLinks({
       ...options,
       gatewayStart: host === newApp,
     });
@@ -163,16 +163,16 @@ describe("registered Git plugin host links", () => {
     expect(fs.realpathSync(link)).toBe(repaired ? hostRoot : previous);
   });
 
-  it("moves a link to an O.app build at Gateway start but not from Doctor", async () => {
+  it("moves a link to an Aurotrone.app build at Gateway start but not from Doctor", async () => {
     const { options, link, previous } = gitPeerFixture();
     const hostRoot = path.join(options.stateDir, newApp);
     writePackage(hostRoot, { name: "aurotrone" });
-    vi.stubGlobal("__oStandaloneRootUrl", new URL(`file://${hostRoot}/`).href);
+    vi.stubGlobal("__aurotroneStandaloneRootUrl", new URL(`file://${hostRoot}/`).href);
     const { env, installRecords } = options;
     const cfg = { plugins: { allow: ["peer-plugin"] } };
     await seedInstalledPluginIndex(installRecords, { config: cfg, env });
 
-    await maybeRepairPluginOHostLinks({ env, prompter: { shouldRepair: true } });
+    await maybeRepairPluginAurotroneHostLinks({ env, prompter: { shouldRepair: true } });
     expect(fs.realpathSync(link)).toBe(previous);
 
     await refreshStartupPluginQuarantine({ cfg, env });
@@ -188,7 +188,7 @@ describe("registered Git plugin host links", () => {
 
       let effects = 0;
       await expect(
-        repairInstalledOHostLinks({
+        repairInstalledAurotroneHostLinks({
           ...options,
           logger,
           beforePersistentEffect: async () => {
@@ -203,7 +203,7 @@ describe("registered Git plugin host links", () => {
       expect(logger.info).not.toHaveBeenCalled();
       expect(logger.warn).not.toHaveBeenCalled();
 
-      const result = await repairInstalledOHostLinks({
+      const result = await repairInstalledAurotroneHostLinks({
         ...options,
         logger,
         beforePersistentEffect: intervening

@@ -1,5 +1,5 @@
-import { createCapturedPluginRegistration } from "o/plugin-sdk/plugin-test-runtime";
-import * as providerAuth from "o/plugin-sdk/provider-auth-runtime";
+import { createCapturedPluginRegistration } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import * as providerAuth from "aurotrone/plugin-sdk/provider-auth-runtime";
 import { vi } from "vitest";
 import plugin from "./index.js";
 

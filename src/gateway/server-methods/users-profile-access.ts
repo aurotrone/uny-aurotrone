@@ -1,11 +1,11 @@
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
 import { GATEWAY_OWNER_PROFILE_ID } from "../../../packages/gateway-protocol/src/schema/users.js";
 import { resolveGatewayPersonalToolParticipant } from "../../agents/tools/gateway-caller-context.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { prepareUserProfileRoleAuthority } from "../../state/user-channel-identity-operations.js";
 import { ensureProfileIdForEmail } from "../../state/user-profile-email.js";
-import { currentOwnerDevicePrincipal } from "../o-id/tunnel-principal.js";
+import { currentOwnerDevicePrincipal } from "../aurotrone-id/tunnel-principal.js";
 import { operatorRoleSubject } from "../operator-role-enforcement.js";
 import {
   resolveGatewayOperatorRoleActor,
@@ -168,7 +168,7 @@ export async function prepareUserProfileAdministration(options: GatewayRequestHa
 }
 
 export function resolveUserRoleAssignmentError(
-  getConfig: () => OConfig,
+  getConfig: () => AurotroneConfig,
   role: string | null,
 ) {
   if (role === null) {

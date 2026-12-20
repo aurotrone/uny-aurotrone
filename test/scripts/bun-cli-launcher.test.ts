@@ -51,14 +51,14 @@ const packageParams = (target: ReturnType<typeof fixture>, options: LifecycleOpt
 });
 
 function fixture(character = "", field: "bunPath" | "entryPath" = "entryPath", globalLink = false) {
-  const root = tempDirs.make("o-bun-launcher-");
+  const root = tempDirs.make("aurotrone-bun-launcher-");
   const quoted = (name: string, value: string) => join(root, `${name} 'quoted' ${value}(space)`);
   const packageRoot = quoted("package", field === "entryPath" ? character : "");
   const binDir = join(root, "global-bin");
   const bunPath = quoted("runtime", field === "bunPath" ? character : "");
   fs.mkdirSync(packageRoot);
   fs.mkdirSync(binDir);
-  const entryPath = join(packageRoot, "o.mjs");
+  const entryPath = join(packageRoot, "aurotrone.mjs");
   fs.writeFileSync(entryPath, "#!/usr/bin/env node\n// Installed entry stays unchanged.\n");
   const path = join(binDir, "aurotrone");
   if (globalLink) {
@@ -120,10 +120,10 @@ else { process.stdout.write(JSON.stringify(process.argv.slice(2))); process.exit
     const args = ["two words", "$literal", ""];
     const result = execute(target, args);
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout.split("\0")).toEqual([join(liveRoot, "o.mjs"), ...args, ""]);
+    expect(result.stdout.split("\0")).toEqual([join(liveRoot, "aurotrone.mjs"), ...args, ""]);
     expect(parseInstalled(target)).toEqual({
       bunPath: target.bunPath,
-      entryPath: join(liveRoot, "o.mjs"),
+      entryPath: join(liveRoot, "aurotrone.mjs"),
     });
   });
 
@@ -139,7 +139,7 @@ else { process.stdout.write(JSON.stringify(process.argv.slice(2))); process.exit
       content = content.replaceAll(`${target.packageRoot}/`, `${liveRoot}/`);
       fs.renameSync(target.packageRoot, liveRoot);
     } else {
-      const record = `#o-entry=${target.entryPath}`;
+      const record = `#aurotrone-entry=${target.entryPath}`;
       content = content.replace(record, `${record}\n${record}`);
     }
     fs.writeFileSync(target.path, content, { mode: 0o755 });
@@ -203,7 +203,7 @@ else { process.stdout.write(JSON.stringify(process.argv.slice(2))); process.exit
       fs.writeFileSync(otherEntry, "other owner");
       const content =
         kind === "foreign package"
-          ? render({ ...target, entryPath: join(target.root, "another-package/o.mjs") })
+          ? render({ ...target, entryPath: join(target.root, "another-package/aurotrone.mjs") })
           : `${render(target)}echo extra\n`;
       if (kind === "symlink") {
         fs.symlinkSync(otherEntry, target.path);
@@ -233,7 +233,7 @@ else { process.stdout.write(JSON.stringify(process.argv.slice(2))); process.exit
 
 it.each(["relative/bun", "/runtime\0next"])("rejects unstable launcher paths: %j", (invalid) => {
   for (const target of [
-    { bunPath: invalid, entryPath: "/pkg/o.mjs" },
+    { bunPath: invalid, entryPath: "/pkg/aurotrone.mjs" },
     { bunPath: "/runtime/bun", entryPath: invalid },
   ]) {
     expect(() => render(target)).toThrow("absolute, single-line");

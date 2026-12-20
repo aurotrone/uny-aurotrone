@@ -59,21 +59,21 @@ it("mounts one pane for the native chat route and retains it through revalidatio
   try {
     await router.navigate("chat", context);
     const outlet =
-      view.container.querySelector<ControlUiReadinessOutlet>("o-router-outlet")!;
+      view.container.querySelector<ControlUiReadinessOutlet>("aurotrone-router-outlet")!;
     await settleRouterOutlet(outlet);
-    const page = outlet.querySelector("o-chat-page")!;
+    const page = outlet.querySelector("aurotrone-chat-page")!;
     expect(page).not.toBeNull();
     await settleChatPage(page);
-    const pane = page.querySelector<HTMLElement & { sessionKey: string }>("o-chat-pane")!;
-    expect(page.querySelectorAll("o-chat-pane")).toHaveLength(1);
+    const pane = page.querySelector<HTMLElement & { sessionKey: string }>("aurotrone-chat-pane")!;
+    expect(page.querySelectorAll("aurotrone-chat-pane")).toHaveLength(1);
     expect(pane.sessionKey).toBe(sessionKey);
 
     await router.navigate("chat", context, { revalidate: true });
     await settleRouterOutlet(outlet);
     await settleChatPage(page);
-    expect(outlet.querySelector("o-chat-page")).toBe(page);
-    expect(page.querySelectorAll("o-chat-pane")).toHaveLength(1);
-    expect(page.querySelector("o-chat-pane")).toBe(pane);
+    expect(outlet.querySelector("aurotrone-chat-page")).toBe(page);
+    expect(page.querySelectorAll("aurotrone-chat-pane")).toHaveLength(1);
+    expect(page.querySelector("aurotrone-chat-pane")).toBe(pane);
     expect(pane.sessionKey).toBe(sessionKey);
   } finally {
     view.unmount();

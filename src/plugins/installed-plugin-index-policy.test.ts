@@ -15,7 +15,7 @@ describe("resolveInstalledPluginIndexPolicyHash", () => {
 
   const makeStateRoot = async (mode?: "compat" | "allowlist"): Promise<string> => {
     const stateDir = await fs.realpath(
-      await fs.mkdtemp(path.join(os.tmpdir(), "o-index-policy-")),
+      await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-index-policy-")),
     );
     if (mode) {
       const envSnapshot = captureEnv(["AUROTRONE_STATE_DIR"]);

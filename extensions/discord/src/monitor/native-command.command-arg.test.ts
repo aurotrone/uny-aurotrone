@@ -1,5 +1,5 @@
-import type { ChatCommandDefinition } from "o/plugin-sdk/command-auth-native";
-import * as commandRegistryModule from "o/plugin-sdk/command-auth-native";
+import type { ChatCommandDefinition } from "aurotrone/plugin-sdk/command-auth-native";
+import * as commandRegistryModule from "aurotrone/plugin-sdk/command-auth-native";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { installDiscordIngressTestRuntime } from "../test-support/ingress-runtime.js";
 import { createDiscordCommandArgFallbackButton } from "./native-command-arg-ui.js";

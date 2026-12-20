@@ -20,7 +20,7 @@ import {
 } from "../../config/sessions/session-accessor.sqlite-read.js";
 import { readActiveTranscriptEntryAnchorAsync } from "../../config/sessions/session-transcript-anchor-read.js";
 import { readRecentUserAssistantTurnsForSession } from "../../config/sessions/transcript.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import {
   mintMessageActionTurnCapability,
   revokeMessageActionTurnCapability,
@@ -30,7 +30,7 @@ import { createReplyOperation } from "../../sessions/session-controller.js";
 import { persistUserTurnTranscript } from "../../sessions/user-turn-transcript.persistence.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
 import { createChannelTestPluginBase } from "../../test-utils/channel-plugins.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { buildDeliveryResult } from "../command/delivery-result.js";
 import { readEmbeddedMessageDeliveryFact } from "../embedded-agent-message-delivery.js";
 import { isDeliveredMessagingToolResult } from "../embedded-agent-message-tool-source-reply.js";
@@ -120,13 +120,13 @@ async function withLocalSource(
   }) => Promise<void>,
   options: { prepared?: boolean; finalByDefault?: boolean; preparedText?: string } = {},
 ) {
-  await withOTestState(
+  await withAurotroneTestState(
     { layout: "state-only", prefix: "local-source-reply-" },
     async (state) => {
       const storePath = path.join(state.sessionsDir(), "sessions.json");
       const scope = { agentId: "main", sessionKey, sessionId, storePath };
       const sessionEntry = { sessionId, updatedAt: 1, chatType: "channel" as const };
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: { entries: { main: {} }, defaults: { workspace: state.workspaceDir } },
         session: { store: storePath },
         channels: { discord: { enabled: true } },
@@ -293,7 +293,7 @@ it.each(["automatic", "message_tool_only"] as const)(
       expect(await assistantMessages(scope)).toMatchObject([
         {
           content,
-          oDeliveryMirror: {
+          aurotroneDeliveryMirror: {
             kind: "message-tool-source-reply",
             final: true,
             sourceTurnId,
@@ -305,7 +305,7 @@ it.each(["automatic", "message_tool_only"] as const)(
       expect(commitTurn).toHaveBeenCalledOnce();
       expect(commitTurn.mock.calls[0]?.[0].messages).toMatchObject([
         { role: "user", content: request.body },
-        { role: "assistant", content, oDeliveryMirror: { final: true } },
+        { role: "assistant", content, aurotroneDeliveryMirror: { final: true } },
       ]);
       expect(
         await readRecentUserAssistantTurnsForSession({
@@ -347,7 +347,7 @@ it.each([
         expect(await assistantMessages(scope)).toMatchObject([
           {
             content,
-            oDeliveryMirror: { final: complete, sourceTurnId, toolCallId: "send-60" },
+            aurotroneDeliveryMirror: { final: complete, sourceTurnId, toolCallId: "send-60" },
           },
         ]);
         if (complete) {
@@ -460,7 +460,7 @@ it("uses only progress still visible on this input and route for the automatic f
       ) {
         handleAction.mockResolvedValueOnce(
           Object.assign(jsonResult({ ok: true }), {
-            [Symbol.for("o.messageAction.appliedMutation")]: {
+            [Symbol.for("aurotrone.messageAction.appliedMutation")]: {
               channelId: physicalChannel,
               messageId,
               text,
@@ -572,7 +572,7 @@ it.each([
   await withLocalSource("automatic", async ({ tool, scope, handleAction }) => {
     handleAction.mockResolvedValue(jsonResult(receipt));
     await tool.execute("not-final", { action: "send", message: "60", final: true, ...args });
-    const progress = { oDeliveryMirror: { final: false } };
+    const progress = { aurotroneDeliveryMirror: { final: false } };
     expect(await assistantMessages(scope)).toMatchObject(stored ? [progress] : []);
     await expectPendingHistory(scope, true);
   });

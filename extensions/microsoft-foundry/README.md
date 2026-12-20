@@ -1,6 +1,6 @@
 # Microsoft Foundry
 
-Use model deployments in Microsoft Foundry from O. The plugin supports
+Use model deployments in Microsoft Foundry from Aurotrone. The plugin supports
 chat deployments and MAI image generation, with Microsoft Entra ID or API-key
 authentication.
 
@@ -14,5 +14,5 @@ Choose a deployment from your resource. Model references use
 `microsoft-foundry/<deployment-name>`; public model names alone do not identify
 your deployments. Image generation needs a supported MAI deployment.
 
-See the [Microsoft Foundry reference](https://docs.o.ai/plugins/reference/microsoft-foundry)
+See the [Microsoft Foundry reference](https://docs.aurotrone.ai/plugins/reference/microsoft-foundry)
 for resource requirements and image limits.

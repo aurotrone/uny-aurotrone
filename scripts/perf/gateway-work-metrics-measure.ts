@@ -9,7 +9,7 @@ import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { transformSync } from "esbuild";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { listDirectoryTreeStrictSync } from "../../src/infra/directory-walk.js";
 import type { GatewayWorkMetricsSnapshot } from "../../src/infra/gateway-work-metrics.js";
 import { createGatewayBenchEnv } from "../lib/gateway-bench-runtime.ts";
@@ -42,7 +42,7 @@ const sessions = parseStrictIntegerOption({
 const intervalMs = 50;
 const active = 40;
 const agentIds = ["main", "second", "third", "fourth"];
-const cfg: OConfig = {
+const cfg: AurotroneConfig = {
   agents: { ownership: "explicit", entries: Object.fromEntries(agentIds.map((id) => [id, {}])) },
   plugins: { enabled: false },
 };
@@ -93,8 +93,8 @@ const [
   { startGatewayWorkMetrics },
   { setRuntimeConfigSnapshot },
   { writeSessionEntry },
-  { closeOAgentDatabasesAsync, runOAgentWriteTransaction },
-  { closeOStateDatabaseAsync },
+  { closeAurotroneAgentDatabasesAsync, runAurotroneAgentWriteTransaction },
+  { closeAurotroneStateDatabaseAsync },
   { createSessionRowProjection },
   { bindSessionRowProjection },
   { setDiagnosticsEnabledForProcess },
@@ -108,8 +108,8 @@ const [
   import(ownerUrl.href) as Promise<typeof import("../../src/gateway/server-work-metrics.js")>,
   import("../../src/config/runtime-snapshot.js"),
   import("../../src/config/sessions/session-accessor.sqlite-entry-store.js"),
-  import("../../src/state/o-agent-db.js"),
-  import("../../src/state/o-state-db.js"),
+  import("../../src/state/aurotrone-agent-db.js"),
+  import("../../src/state/aurotrone-state-db.js"),
   import("../../src/gateway/session-row-projection.js"),
   import("../../src/gateway/session-row-projection-access.js"),
   import("../../src/infra/diagnostic-events.js"),
@@ -131,7 +131,7 @@ const identity = (index: number) => {
   };
 };
 for (const [agentIndex, agentId] of agentIds.entries()) {
-  runOAgentWriteTransaction(
+  runAurotroneAgentWriteTransaction(
     (database) => {
       for (let index = agentIndex; index < sessions; index += agentIds.length) {
         const { sessionKey, sessionId } = identity(index);
@@ -300,6 +300,6 @@ try {
   for (const [index, claim] of claims.entries()) {
     releaseAgentRunContext(`run-${index}`, claim);
   }
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 }

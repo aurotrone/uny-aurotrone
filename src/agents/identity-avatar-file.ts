@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { openRootFileSync, readFileDescriptorBoundedSync } from "../infra/boundary-file-read.js";
 import { resolveRealpathOrAbsolute } from "../infra/boundary-path.js";
 import { resolveUserPath } from "../infra/home-dir.js";
@@ -259,7 +259,7 @@ export function readLocalAgentAvatarSnapshot(
 }
 
 export async function prepareLocalAgentAvatarFile(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   agentId: string;
   source: string;
   readBody: boolean;
@@ -278,7 +278,7 @@ export async function prepareLocalAgentAvatarFile(params: {
 }
 
 export async function resolveAgentAvatarUrlFromSource(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   agentId: string,
   source: string | null | undefined,
 ): Promise<string | undefined> {

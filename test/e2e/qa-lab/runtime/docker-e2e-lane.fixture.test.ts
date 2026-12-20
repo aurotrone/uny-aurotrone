@@ -27,7 +27,7 @@ describe("QA Docker E2E lane fixture", () => {
     );
 
     const updateMigration = resolveQaDockerE2eLane("update-migration", {
-      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "o@custom",
+      AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: "aurotrone@custom",
       AUROTRONE_UPGRADE_SURVIVOR_SCENARIO: "custom-scenario",
     });
 
@@ -46,13 +46,13 @@ describe("QA Docker E2E lane fixture", () => {
   it.each(["update-migration", "update-restart-auth"])(
     "%s defaults to stable while preserving replay overrides",
     (lane) => {
-      for (const baseline of [undefined, "o@2026.4.23"]) {
+      for (const baseline of [undefined, "aurotrone@2026.4.23"]) {
         const resolved = resolveQaDockerE2eLane(lane, {
           AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC: baseline,
           AUROTRONE_CURRENT_PACKAGE_TGZ: "/tmp/candidate.tgz",
         });
         expect(resolved.env.AUROTRONE_UPGRADE_SURVIVOR_BASELINE_SPEC).toBe(
-          baseline ?? "o@latest",
+          baseline ?? "aurotrone@latest",
         );
         expect(resolved.env.AUROTRONE_CURRENT_PACKAGE_TGZ).toBe("/tmp/candidate.tgz");
       }

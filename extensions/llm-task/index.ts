@@ -1,6 +1,6 @@
-import { optionalPositiveIntegerSchema } from "o/plugin-sdk/channel-actions";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { defineToolPlugin } from "o/plugin-sdk/tool-plugin";
+import { optionalPositiveIntegerSchema } from "aurotrone/plugin-sdk/channel-actions";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { defineToolPlugin } from "aurotrone/plugin-sdk/tool-plugin";
 import { Type } from "typebox";
 import { llmTaskToolDefinition } from "./src/llm-task-tool-definition.js";
 

@@ -141,7 +141,7 @@ type DialogProps = {
 };
 type DialogMethods = { toggle(): void };
 export const KeyboardShortcutsDialog = defineSolidBridge<DialogProps, DialogMethods>(
-  "o-keyboard-shortcuts-dialog",
+  "aurotrone-keyboard-shortcuts-dialog",
   (props, host) => {
     const close = (event: Event) => {
       event.preventDefault();
@@ -149,7 +149,7 @@ export const KeyboardShortcutsDialog = defineSolidBridge<DialogProps, DialogMeth
     };
     const handleKeydown = async (event: KeyboardEvent) => {
       const modal = event.currentTarget;
-      const layers = document.AurotroneModalLayers;
+      const layers = document.openAuroModalLayers;
       if (
         event.defaultPrevented ||
         event.repeat ||
@@ -190,7 +190,7 @@ export const KeyboardShortcutsDialog = defineSolidBridge<DialogProps, DialogMeth
     };
     return (
       <Show when={props.isOpen}>
-        <o-modal-dialog
+        <aurotrone-modal-dialog
           label={t("shortcutsOverlay.title")}
           onModal-cancel={close}
           onKeyDown={(event) => void handleKeydown(event)}
@@ -226,7 +226,7 @@ export const KeyboardShortcutsDialog = defineSolidBridge<DialogProps, DialogMeth
               </For>
             </div>
           </div>
-        </o-modal-dialog>
+        </aurotrone-modal-dialog>
       </Show>
     );
   },

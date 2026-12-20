@@ -1,9 +1,9 @@
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MediaUnderstandingDecision } from "../../packages/media-understanding-common/src/types.js";
 import { normalizeTestText } from "../../test/helpers/normalize-text.js";
 import { testing as cliBackendsTesting } from "../agents/cli-backends.test-support.js";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
@@ -110,7 +110,7 @@ it("shows sanitized TTS provider details in the voice status line", async () => 
             },
           },
         },
-      } as unknown as OConfig,
+      } as unknown as AurotroneConfig,
       agent: {},
     });
 
@@ -178,7 +178,7 @@ it.each([undefined, "MiniMax-M2.7"])(
             },
           },
         },
-      } as unknown as OConfig,
+      } as unknown as AurotroneConfig,
       sessionEntry: {
         delivery: normalizeSessionDeliveryState({ context: { channel: "discord" } }),
         groupId: "123",
@@ -438,7 +438,7 @@ function withStatusHome(run: () => Promise<void>) {
       setRuntimeConfigSnapshot({});
       await run();
     },
-    { prefix: "o-status-" },
+    { prefix: "aurotrone-status-" },
   ).finally(clearRuntimeConfigSnapshot);
 }
 

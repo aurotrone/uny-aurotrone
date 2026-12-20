@@ -7,14 +7,14 @@ export async function updatePickers(container: HTMLElement) {
     onTestFinished(() => container.remove());
   }
   await Promise.all(
-    [...container.querySelectorAll<SelectPicker>("o-select-picker")].map(
+    [...container.querySelectorAll<SelectPicker>("aurotrone-select-picker")].map(
       (picker) => picker.updateComplete,
     ),
   );
 }
 
 export async function openPicker(element: HTMLElement) {
-  const picker = element.closest<SelectPicker>("o-select-picker");
+  const picker = element.closest<SelectPicker>("aurotrone-select-picker");
   if (!picker) {
     throw new Error("Picker owner is missing");
   }

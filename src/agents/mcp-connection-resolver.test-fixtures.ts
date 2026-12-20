@@ -1,4 +1,4 @@
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { createTestPluginRegistry } from "../plugins/registry-runtime.test-helpers.js";
 import { createPluginRecord } from "../plugins/status.test-fixtures.js";
 
@@ -13,7 +13,7 @@ export function createMcpProofPluginRegistry() {
         source: `/plugins/${pluginId}/index.ts`,
       });
       pluginRegistry.registry.plugins.push(record);
-      return pluginRegistry.createApi(record, { config: {} as OConfig });
+      return pluginRegistry.createApi(record, { config: {} as AurotroneConfig });
     },
   };
 }

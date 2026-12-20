@@ -1,6 +1,6 @@
 import type { CliBackendTurnInterrupt } from "../../plugins/cli-backend.types.js";
 import type { CliOutput, CliToolResultDelta } from "../cli-output-contracts.js";
-import { stripOMcpToolPrefix } from "../tool-display-call.js";
+import { stripAurotroneMcpToolPrefix } from "../tool-display-call.js";
 import { isResumingAlreadyPendingSessionsYieldResult } from "../tools/sessions-yield-tool.js";
 
 export type CliTerminalSourceReply = {
@@ -89,7 +89,7 @@ export function createCliYieldTurnEnd(
         (deliveredForInput || options.isOptionalSettleWake?.() === true);
     },
     onToolResult(toolName: string, isError: boolean | undefined) {
-      if (isError || stripOMcpToolPrefix(toolName) !== "sessions_yield") {
+      if (isError || stripAurotroneMcpToolPrefix(toolName) !== "sessions_yield") {
         return;
       }
       if (yielded) {

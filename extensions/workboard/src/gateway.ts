@@ -4,21 +4,21 @@ import type {
   WorkboardSessionsBoardRead,
   WorkboardSessionsBoardView,
 } from "@aurotrone/workboard-contract";
-import { readStringParam } from "o/plugin-sdk/core";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import { readStringParam } from "aurotrone/plugin-sdk/core";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   captureLocalStateMutationGuard,
   ErrorCodes,
   errorShape,
-} from "o/plugin-sdk/gateway-runtime";
-import { parseStrictPositiveInteger } from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/gateway-runtime";
+import { parseStrictPositiveInteger } from "aurotrone/plugin-sdk/number-runtime";
 import {
   isRecord,
   asRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { z } from "zod";
-import type { OPluginApi } from "../api.js";
+import type { AurotronePluginApi } from "../api.js";
 import { redactClaimToken, redactDispatchResult } from "./card-redaction.js";
 import { dispatchAndStartWorkboardCards } from "./dispatcher.js";
 import {
@@ -47,7 +47,7 @@ import {
 } from "./workspace-access.js";
 
 type GatewayMethodContext = Parameters<
-  Parameters<OPluginApi["registerGatewayMethod"]>[1]
+  Parameters<AurotronePluginApi["registerGatewayMethod"]>[1]
 >[0];
 
 type GatewayRespond = GatewayMethodContext["respond"];
@@ -270,7 +270,7 @@ async function redactCardResult(card: Promise<WorkboardCard>) {
 }
 
 export function registerWorkboardGatewayMethods(params: {
-  api: OPluginApi;
+  api: AurotronePluginApi;
   store?: WorkboardStore;
   sessionsBoard?: Pick<WorkboardSessionsBoardService, "read" | "update" | "move">;
 }) {
@@ -295,7 +295,7 @@ export function registerWorkboardGatewayMethods(params: {
     scope: typeof READ_SCOPE | typeof WRITE_SCOPE,
     handler: (request: GatewayMethodContext) => unknown,
   ) => {
-    const requestHandler: Parameters<OPluginApi["registerGatewayMethod"]>[1] = async (
+    const requestHandler: Parameters<AurotronePluginApi["registerGatewayMethod"]>[1] = async (
       initialRequest,
     ) => {
       let request = initialRequest;

@@ -1,13 +1,13 @@
-import "o/plugin-sdk/compiled-subprocess-testing";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import * as providerAuthRuntime from "o/plugin-sdk/provider-auth-runtime";
-import * as providerWebSearch from "o/plugin-sdk/provider-web-search";
-import { withEnvAsync, withFetchPreconnect } from "o/plugin-sdk/test-env";
+import "aurotrone/plugin-sdk/compiled-subprocess-testing";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import * as providerAuthRuntime from "aurotrone/plugin-sdk/provider-auth-runtime";
+import * as providerWebSearch from "aurotrone/plugin-sdk/provider-web-search";
+import { withEnvAsync, withFetchPreconnect } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createGeminiWebSearchProvider } from "./src/gemini-web-search-provider.js";
 
 type TestModelProviderConfig = NonNullable<
-  NonNullable<OConfig["models"]>["providers"]
+  NonNullable<AurotroneConfig["models"]>["providers"]
 >[string];
 
 function geminiAnswer(text: string, groundingMetadata: object = {}) {
@@ -36,9 +36,9 @@ function postedCalls(mockFetch: ReturnType<typeof installGeminiFetch>) {
 }
 
 function withGoogleModel(
-  config: OConfig,
+  config: AurotroneConfig,
   overrides: Partial<TestModelProviderConfig>,
-): OConfig {
+): AurotroneConfig {
   return {
     ...config,
     models: {
@@ -139,7 +139,7 @@ describe("google web search provider", () => {
       }
 
       await expect(tool.execute({ query: "Aurotrone docs" })).resolves.toEqual({
-        docs: "https://docs.o.ai/tools/web",
+        docs: "https://docs.aurotrone.ai/tools/web",
         error: "missing_gemini_api_key",
         message:
           "web_search (gemini) needs a Google AI Ultra plan sign-in or Gemini API key. Sign in with Google, set GEMINI_API_KEY, or configure plugins.entries.google.config.webSearch.apiKey or models.providers.google.apiKey. Without search credentials, use web_fetch for a known URL or the browser tool if available.",
@@ -149,7 +149,7 @@ describe("google web search provider", () => {
 
   it("stores configured credentials at the canonical plugin config path", () => {
     const provider = createGeminiWebSearchProvider();
-    const config = {} as OConfig;
+    const config = {} as AurotroneConfig;
 
     provider.setConfiguredCredentialValue?.(config, "AIza-plugin-test");
 
@@ -197,7 +197,7 @@ describe("google web search provider", () => {
         "x-goog-api-key": "AIza-plugin-test",
         "x-routing-target": "staging",
         "x-title": baseUrl ? "Aurotrone" : "operator-title",
-        "http-referer": baseUrl ? "https://o.ai" : "https://operator.example/",
+        "http-referer": baseUrl ? "https://aurotrone.ai" : "https://operator.example/",
       });
     },
   );
@@ -693,7 +693,7 @@ describe("google web search provider", () => {
         date_after: "2026-04-01",
       }),
     ).resolves.toEqual({
-      docs: "https://docs.o.ai/tools/web",
+      docs: "https://docs.aurotrone.ai/tools/web",
       error: "conflicting_time_filters",
       message:
         "freshness and date_after/date_before cannot be used together. Use either freshness (day/week/month/year) or a date range (date_after/date_before), not both.",

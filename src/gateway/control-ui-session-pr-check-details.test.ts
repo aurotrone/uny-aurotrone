@@ -16,7 +16,7 @@ const target = {
   number: 103469,
   headSha,
 };
-const base = "https://api.github.com/repos/o/o";
+const base = "https://api.github.com/repos/aurotrone/aurotrone";
 const chip: ControlUiSessionPullRequest = {
   ...target,
   branch: "feature",
@@ -41,7 +41,7 @@ function check(id: number, overrides: Record<string, unknown> = {}, host = "gith
     head_sha: headSha,
     app: { slug: "github-actions" },
     check_suite: { id: 17 },
-    details_url: `https://${host}/o/o/actions/runs/23/job/${id + 1000}`,
+    details_url: `https://${host}/aurotrone/aurotrone/actions/runs/23/job/${id + 1000}`,
     ...overrides,
   };
 }
@@ -66,7 +66,7 @@ function job(checkId: number, overrides: Record<string, unknown> = {}, api = bas
 }
 
 function harness(host = "github.com") {
-  const api = host === "github.com" ? base : `https://${host}/api/v3/repos/o/o`;
+  const api = host === "github.com" ? base : `https://${host}/api/v3/repos/aurotrone/aurotrone`;
   const pullUrl = chip.url.replace("github.com", host);
   if (host !== "github.com") {
     setRuntimeConfigSnapshot({
@@ -199,7 +199,7 @@ it.each(["github.com", "ghe.example.test"])(
       id: 101,
       state: "failed",
       source: "actions",
-      detailsUrl: `https://${host}/o/o/actions/runs/23/job/1101`,
+      detailsUrl: `https://${host}/aurotrone/aurotrone/actions/runs/23/job/1101`,
     });
     expect(result.checks[0]?.steps?.map((row) => row.number)).toEqual([1, 2, 3]);
     expect(

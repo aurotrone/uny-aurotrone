@@ -8,8 +8,8 @@ type PlaybackObserver = {
 };
 
 function observeMeetPlayback(): void {
-  const scope: Window & { __oMeetPlayback?: PlaybackObserver } = window;
-  if (location.hostname !== "meet.google.com" || scope["__oMeetPlayback"]) {
+  const scope: Window & { __aurotroneMeetPlayback?: PlaybackObserver } = window;
+  if (location.hostname !== "meet.google.com" || scope["__aurotroneMeetPlayback"]) {
     return;
   }
   const sourceTypes: {
@@ -80,7 +80,7 @@ function observeMeetPlayback(): void {
       return result;
     },
   };
-  scope["__oMeetPlayback"] = {
+  scope["__aurotroneMeetPlayback"] = {
     early: document.readyState === "loading",
     sources() {
       prune();

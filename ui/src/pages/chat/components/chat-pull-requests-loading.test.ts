@@ -69,23 +69,23 @@ describe("pull request renderer loading", () => {
       disclosure.dispatchEvent(new Event("toggle"));
     };
     expect(imports).toBe(0);
-    expect(view.container.querySelector("o-chat-ci-details")).toBeNull();
+    expect(view.container.querySelector("aurotrone-chat-ci-details")).toBeNull();
     toggle(true);
     await waitForSolid(() => expect(imports).toBe(1));
     toggle(false);
     ready.resolve();
     await waitForSolid(() =>
-      expect(view.container.querySelector("o-chat-ci-details")).not.toBeNull(),
+      expect(view.container.querySelector("aurotrone-chat-ci-details")).not.toBeNull(),
     );
     expect(harness.request).not.toHaveBeenCalled();
-    const owner = view.container.querySelector("o-chat-ci-details");
+    const owner = view.container.querySelector("aurotrone-chat-ci-details");
     toggle(true);
     await waitForSolid(() => expect(view.container.querySelector(".chat-ci__jobs")).not.toBeNull());
     await waitForSolid(() => expect(harness.request).toHaveBeenCalledOnce());
     toggle(false);
     toggle(true);
     flush();
-    expect(view.container.querySelector("o-chat-ci-details")).toBe(owner);
+    expect(view.container.querySelector("aurotrone-chat-ci-details")).toBe(owner);
     expect(imports).toBe(1);
   });
 
@@ -118,19 +118,19 @@ describe("pull request renderer loading", () => {
     const current = pullRequest({ number: 42, title: "Current work" });
     view.update({ ...initial, pullRequests: [current], onDismiss });
     ready.resolve();
-    await view.waitForNumber("o/o#42");
+    await view.waitForNumber("aurotrone/aurotrone#42");
     const row = view.container.querySelector(".chat-pr");
     const disclosure = row?.querySelector<HTMLDetailsElement>(".chat-pr__checks");
     disclosure!.open = true;
     disclosure!.dispatchEvent(new Event("toggle"));
     await waitForSolid(() =>
-      expect(row?.querySelector("o-chat-ci-automation")).not.toBeNull(),
+      expect(row?.querySelector("aurotrone-chat-ci-automation")).not.toBeNull(),
     );
-    const automation = row?.querySelector("o-chat-ci-automation");
+    const automation = row?.querySelector("aurotrone-chat-ci-automation");
     view.update({ ...initial, pullRequests: [{ ...current, title: "Refreshed work" }], onDismiss });
     flush();
     expect(view.container.querySelector(".chat-pr")).toBe(row);
-    expect(row?.querySelector("o-chat-ci-automation")).toBe(automation);
+    expect(row?.querySelector("aurotrone-chat-ci-automation")).toBe(automation);
     view.container.querySelector<HTMLButtonElement>(".chat-pr__dismiss")!.click();
     expect(onDismiss).toHaveBeenCalledOnce();
     expect(initial.onDismiss).not.toHaveBeenCalled();
@@ -150,7 +150,7 @@ describe("pull request renderer loading", () => {
     );
     vi.doUnmock("./chat-pull-requests-content.tsx");
     view.getByRole("button", { name: "Retry" }).click();
-    await view.waitForNumber("o/o#103469");
+    await view.waitForNumber("aurotrone/aurotrone#103469");
   });
 
   it.each(["current", "hidden", "session changed", "dismissed", "unmounted"] as const)(

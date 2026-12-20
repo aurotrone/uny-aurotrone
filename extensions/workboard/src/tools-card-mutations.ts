@@ -1,7 +1,7 @@
 import type { WorkboardCard } from "@aurotrone/workboard-contract";
-import { jsonResult, readStringParam } from "o/plugin-sdk/core";
-import { safeEqualSecret } from "o/plugin-sdk/security-runtime";
-import { asRecord, readStringValue } from "o/plugin-sdk/string-coerce-runtime";
+import { jsonResult, readStringParam } from "aurotrone/plugin-sdk/core";
+import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
+import { asRecord, readStringValue } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { Type, type TProperties } from "typebox";
 import { redactClaimToken } from "./card-redaction.js";
 import type { WorkboardMutationScope } from "./store-inputs.js";

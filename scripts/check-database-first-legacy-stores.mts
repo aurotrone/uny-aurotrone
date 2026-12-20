@@ -91,7 +91,7 @@ type BranchFsSafePropertyAssignment = {
 type BranchWrapperAssignment = { index: number; name: string; value: WrapperValue };
 
 const databaseFirstLegacyStoreSourceRoots = ["src", "extensions", "packages"];
-const databaseFirstNativeSourceRoots = ["apps/macos/Sources/O"];
+const databaseFirstNativeSourceRoots = ["apps/macos/Sources/Aurotrone"];
 const legacyStoreAnalysisInputs = new Set([
   "scripts/check-database-first-legacy-stores.mts",
   "scripts/lib/direct-run.mjs",
@@ -112,7 +112,7 @@ const legacyStoreAnalysisInputs = new Set([
   "tsconfig.json",
 ]);
 const nativeLegacyPortGuardianMigrationPath =
-  "apps/macos/Sources/O/PortGuardianRecordStore.swift";
+  "apps/macos/Sources/Aurotrone/PortGuardianRecordStore.swift";
 const nativeLegacyPortGuardianFilenamePattern = /\bport-guard\.(?:json|lock)\b/u;
 const unknownComputedPropertyName = "\0";
 
@@ -181,7 +181,7 @@ const fsSafeJsonStoreWriteMethods = new Set(["update", "updateOr", "write"]);
 const helperWriteModulePattern =
   /(?:^|\/)(?:file-lock|fs-safe|json-files|json-store|private-file-store|replace-file)(?:\.[cm]?[jt]s)?$/u;
 const fsSafePackageModulePattern =
-  /^@o\/fs-safe(?:\/(?:advanced|atomic|json|root|store))?$/u;
+  /^@aurotrone\/fs-safe(?:\/(?:advanced|atomic|json|root|store))?$/u;
 
 const bridgeMarkerPattern = /\btranscriptLocator\b|sqlite-transcript:\/\//u;
 
@@ -217,7 +217,7 @@ const legacyStorePattern = new RegExp(
     /\bacp\/event-ledger\.json\b/u,
     /\bcache\/[^"'`]*\.json\b/u,
     /\bagents\/[^"'`]+\/agent\/(?:auth|models)\.json\b/u,
-    /\b(?:credentials\/oauth|github-copilot\.token|openrouter-models|auth-profiles|auth-state|exec-approvals|(?:o-)?workspace-state)\.json\b/u,
+    /\b(?:credentials\/oauth|github-copilot\.token|openrouter-models|auth-profiles|auth-state|exec-approvals|(?:aurotrone-)?workspace-state)\.json\b/u,
     /(?:^|[/\\])[^/\\"'`]+\.attested\b/u,
     /\btui\/last-session\.json\b/u,
     /\bcommitments\/commitments\.json\b/u,
@@ -236,8 +236,8 @@ const legacyStorePattern = new RegExp(
     /(?:^|[/\\])events\.jsonl$/u,
     /\bplugin-state\/state\.sqlite\b/u,
     /\btasks\/(?:runs\.sqlite|flows\/registry\.sqlite)\b/u,
-    /\bo-state\.sqlite\b/u,
-    /\bo-native-hook-relays\b/u,
+    /\baurotrone-state\.sqlite\b/u,
+    /\baurotrone-native-hook-relays\b/u,
     /(?:^|\/)(?:meta|file-meta)\.json$/u,
     /(?:^|\/)viewer\.html$/u,
     /(?:^|\/)qmd\/embed\.lock(?:\.lock)?$/u,
@@ -612,8 +612,8 @@ function collectLegacyStoreSyntaxFacts(sourceFile: ts.SourceFile, relativePath: 
 
 function isHelperWriteModuleSource(source: string) {
   return (
-    source === "o/plugin-sdk/file-access-runtime" ||
-    source === "o/plugin-sdk/security-runtime" ||
+    source === "aurotrone/plugin-sdk/file-access-runtime" ||
+    source === "aurotrone/plugin-sdk/security-runtime" ||
     fsSafePackageModulePattern.test(source) ||
     helperWriteModulePattern.test(source)
   );

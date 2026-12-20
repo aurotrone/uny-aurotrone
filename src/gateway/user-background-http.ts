@@ -32,7 +32,7 @@ export async function handleUserBackgroundHttpRequest(
     res.setHeader("Access-Control-Allow-Methods", "GET, HEAD");
     res.setHeader(
       "Access-Control-Allow-Headers",
-      "Authorization, X-O-Gateway-Authorization",
+      "Authorization, X-Aurotrone-Gateway-Authorization",
     );
     res.setHeader("Access-Control-Max-Age", "600");
     res.writeHead(204);

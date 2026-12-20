@@ -2,8 +2,8 @@ import crypto from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { normalizeOptionalString } from "@aurotrone/normalization-core/string-coerce";
 import { AgentDeletionCommitUncertainError } from "../../agents/agent-lifecycle-registry.js";
-import { sameScheduleLineage } from "../../gateway/o-id/schedule-lineage.js";
-import { scheduleLineageSchema } from "../../gateway/o-id/tunnel-principal-schema.js";
+import { sameScheduleLineage } from "../../gateway/aurotrone-id/schedule-lineage.js";
+import { scheduleLineageSchema } from "../../gateway/aurotrone-id/tunnel-principal-schema.js";
 import { trackAsyncWork } from "../../shared/async-work-scope.js";
 import {
   type CronActiveJobMarker,
@@ -42,7 +42,7 @@ import {
   registerPendingCronSessionCleanup,
 } from "./locked.js";
 import { normalizeOptionalAgentId } from "./normalize.js";
-import type { OIdScheduleLineage } from "./o-id-impact.js";
+import type { AurotroneIdScheduleLineage } from "./aurotrone-id-impact.js";
 import { resolveCurrentDefaultAgentId } from "./ops-shared.js";
 import { refreshCronScheduler } from "./scheduler-actor.js";
 import { captureCronSchedulerSnapshot } from "./scheduler-config.js";
@@ -67,9 +67,9 @@ import {
 
 const RETRY_ADD_AFTER_SESSION_CLEANUP = new Error("retry add after session cleanup");
 
-export async function suspendOIdJobs(
+export async function suspendAurotroneIdJobs(
   state: CronServiceState,
-  input: OIdScheduleLineage,
+  input: AurotroneIdScheduleLineage,
   assertCurrent: () => void,
 ) {
   const lineage = scheduleLineageSchema.parse(input);
@@ -96,14 +96,14 @@ export async function suspendOIdJobs(
       source,
       method: "cron.update",
       assertCurrent: check,
-      jobMutation: { kind: "suspend-o-id", lineage },
+      jobMutation: { kind: "suspend-aurotrone-id", lineage },
       jobMutationSnapshot: {
         nowMs: state.deps.nowMs(),
         scheduler: await captureCronSchedulerSnapshot(state),
       },
       afterCommit() {
         for (const job of state.store!.jobs) {
-          const suspended = job.AurotroneIdSuspension;
+          const suspended = job.openAuroIdSuspension;
           if (!suspended || !sameScheduleLineage(suspended, lineage)) {
             continue;
           }
@@ -385,7 +385,7 @@ async function updateLoadedJob(params: {
       offerOwnerProfileId: opts?.offerOwnerProfileId,
       expectedOfferedOwner: opts?.expectedOfferedOwner,
       requireOwnerReauthorization: opts?.requireOwnerReauthorization,
-      reauthorizeOId: opts?.reauthorizeOId,
+      reauthorizeAurotroneId: opts?.reauthorizeAurotroneId,
       operatorSourceCaptured: opts?.operatorSourceCaptured,
       adoptPersonalOwner: opts?.adoptPersonalOwner,
       captured: false,

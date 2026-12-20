@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import { withEnvAsync } from "../test-utils/env.js";
 import { withTempDir } from "../test-utils/temp-dir.js";
 import type { processGatewayAllowlist } from "./bash-tools.exec-host-gateway.js";
@@ -34,7 +34,7 @@ const createGuardTool = () =>
 const runExec = (command: string, workdir = process.cwd()) =>
   createGuardTool().execute("call-exec-guard", { command, workdir });
 const withScripts = <T>(files: Record<string, string>, run: (workdir: string) => Promise<T>) =>
-  withTempDir("o-exec-guard-", async (workdir) => {
+  withTempDir("aurotrone-exec-guard-", async (workdir) => {
     for (const [name, source] of Object.entries(files)) {
       const file = path.join(workdir, name);
       await fs.mkdir(path.dirname(file), { recursive: true });
@@ -114,16 +114,16 @@ describeNonWin("exec launch preparation", () => {
 
 describeNonWin("exec sqlite3 against live Aurotrone state", () => {
   afterEach(() => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
   });
 
   it.each([
     ["path", (databasePath: string) => JSON.stringify(databasePath)],
-    ["file: URI", () => '"file:$AUROTRONE_STATE_DIR/state/o.sqlite?mode=ro"'],
+    ["file: URI", () => '"file:$AUROTRONE_STATE_DIR/state/aurotrone.sqlite?mode=ro"'],
   ])("starts sqlite3 on a live state %s", async (_kind, target) => {
-    await withTempDir("o-exec-live-sqlite-", async (root) => {
+    await withTempDir("aurotrone-exec-live-sqlite-", async (root) => {
       const stateDir = path.join(root, "state");
-      const databasePath = path.join(stateDir, "state/o.sqlite");
+      const databasePath = path.join(stateDir, "state/aurotrone.sqlite");
       await fs.mkdir(path.dirname(databasePath), { recursive: true });
       const sqlitePath = path.join(root, "sqlite3");
       const markerPath = path.join(root, "sqlite-spawned");
@@ -151,7 +151,7 @@ describeNonWin("exec sqlite3 against live Aurotrone state", () => {
 
 describeNonWin("exec shell control-byte preflight", () => {
   it("rejects a control command recovered before a later syntax error", async () => {
-    await withTempDir("o-exec-recovered-command-", async (root) => {
+    await withTempDir("aurotrone-exec-recovered-command-", async (root) => {
       const marker = path.join(root, "started");
       const command = `printf started > ${JSON.stringify(marker)}; aurotrone channels login\n"`;
 
@@ -161,7 +161,7 @@ describeNonWin("exec shell control-byte preflight", () => {
   });
 
   it("rejects raw and decoded bytes before spawn and runs inert quoted, heredoc, and nested text", async () => {
-    await withTempDir("o-exec-control-byte-", async (root) => {
+    await withTempDir("aurotrone-exec-control-byte-", async (root) => {
       const stateDir = path.join(root, "state");
       const marker = path.join(root, "started");
       await withEnvAsync(

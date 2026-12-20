@@ -60,7 +60,7 @@ function part(card: ParentNode, name: string) {
 function expectPublisher(card: ParentNode, name: string) {
   const title = part(card, "name")!;
   const publisher = title.querySelector(".plugin-card-author");
-  expect(publisher?.textContent).toBe("@o");
+  expect(publisher?.textContent).toBe("@aurotrone");
   expect(title.textContent?.trim().startsWith(name)).toBe(true);
   expect(publisher?.nextElementSibling).toBe(title.querySelector(".plugin-official-badge"));
   expect(publisher?.tagName).toBe("SPAN");
@@ -102,7 +102,7 @@ function mount(
       }),
     { wrapper: provider.wrapper },
   );
-  const card = mounted.container.querySelector<HTMLElement>("o-chat-aurohub-card")!;
+  const card = mounted.container.querySelector<HTMLElement>("aurotrone-chat-aurohub-card")!;
   return { card, context, request, harness, client, unmount: mounted.unmount, setRecommendation };
 }
 
@@ -432,7 +432,7 @@ describe("AuroHub chat recommendations", () => {
             warnings: ["Link a phone to finish setup."],
           };
         }
-        return detail(installed, { author: "@o" });
+        return detail(installed, { author: "@aurotrone" });
       },
       recommendation,
       "research",
@@ -544,7 +544,7 @@ describe("AuroHub chat recommendations", () => {
     await waitForSolid(() => expect(part(card, "reopen")).not.toBeNull());
     expect(open).toHaveBeenCalledExactlyOnceWith(url, "_blank", "noopener,noreferrer");
     const link = part(card, "reopen");
-    expect(document.querySelector("o-modal-dialog")).toBeNull();
+    expect(document.querySelector("aurotrone-modal-dialog")).toBeNull();
     expect(link?.hasAttribute("data-link-reader-external")).toBe(true);
     expect(link?.getAttribute("href")).toBe(url);
     expect(link?.getAttribute("target")).toBe("_blank");
@@ -556,7 +556,7 @@ describe("AuroHub chat recommendations", () => {
       step: { id: "callback", type: "text", executor: "client", externalUrl: url },
     });
     await waitForSolid(() =>
-      expect(document.querySelector("o-modal-dialog input")).not.toBeNull(),
+      expect(document.querySelector("aurotrone-modal-dialog input")).not.toBeNull(),
     );
   });
 
@@ -1061,7 +1061,7 @@ describe("AuroHub chat recommendations", () => {
   it.each([
     ["https://aurohub.ai", undefined, true],
     ["https://other.example", undefined, false],
-    ["https://aurohub.ai", "skills-sh:o/skills/calendar", false],
+    ["https://aurohub.ai", "skills-sh:aurotrone/skills/calendar", false],
   ] as const)(
     "matches native skill identity (%s, %s) and keeps its agent in the detail link",
     async (registry, requestedReference, installed) => {

@@ -1,10 +1,10 @@
 import { readRemoteModelCatalogReceipt } from "../state/config-machine-state-row.js";
 import {
-  executeExistingOStateRead,
+  executeExistingAurotroneStateRead,
   isArtifactPreservingStateRead,
   withArtifactPreservingStateReads,
-} from "../state/o-state-db-readonly.js";
-import type { OStateWorkerContext } from "../state/o-state-worker-context.types.js";
+} from "../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.types.js";
 import type {
   RemoteModelCatalogSnapshot,
   RemoteModelCatalogStoreRow,
@@ -19,13 +19,13 @@ export type RemoteModelCatalogWriteResult =
 const snapshots = new WeakMap<
   object,
   Map<
-    OStateWorkerContext["databaseEngineSelection"],
+    AurotroneStateWorkerContext["databaseEngineSelection"],
     { row: RemoteModelCatalogStoreRow | undefined }
   >
 >();
 
 export async function readRemoteModelCatalogAsync(
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<RemoteModelCatalogStoreRow | undefined> {
   const artifactPreservingReadOnly = isArtifactPreservingStateRead();
   const receipt =
@@ -41,7 +41,7 @@ export async function readRemoteModelCatalogAsync(
     return cached.row && { ...cached.row };
   }
   const read = () =>
-    executeExistingOStateRead(
+    executeExistingAurotroneStateRead(
       { path: context.admission.databasePath, env: context.environment },
       { type: "modelCatalog.remote.read", input: undefined },
       { context, current: true },
@@ -69,13 +69,13 @@ export type RemoteModelCatalogCheck = {
 
 export async function writeRemoteModelCatalogAsync(
   row: RemoteModelCatalogSnapshot,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<RemoteModelCatalogWriteResult> {
   const input = { ...row };
-  const { runOStateWorkerOperation } =
-    await import("../state/o-state-worker-store.js");
+  const { runAurotroneStateWorkerOperation } =
+    await import("../state/aurotrone-state-worker-store.js");
   const { createSqliteWorkerWriteAdmission } = await import("../infra/sqlite-worker-store.js");
-  return runOStateWorkerOperation(
+  return runAurotroneStateWorkerOperation(
     context,
     (scope) => scope.execute({ type: "modelCatalog.remote.write", input }),
     {
@@ -90,7 +90,7 @@ export async function writeRemoteModelCatalogAsync(
 export async function markRemoteModelCatalogCheckedAsync(
   checkedAt: number,
   metadata: RemoteModelCatalogCheck,
-  context: OStateWorkerContext,
+  context: AurotroneStateWorkerContext,
 ): Promise<boolean> {
   const input = {
     checkedAt,
@@ -104,10 +104,10 @@ export async function markRemoteModelCatalogCheckedAsync(
       },
     },
   };
-  const { runOStateWorkerOperation } =
-    await import("../state/o-state-worker-store.js");
+  const { runAurotroneStateWorkerOperation } =
+    await import("../state/aurotrone-state-worker-store.js");
   const { createSqliteWorkerWriteAdmission } = await import("../infra/sqlite-worker-store.js");
-  return runOStateWorkerOperation(
+  return runAurotroneStateWorkerOperation(
     context,
     (scope) => scope.execute({ type: "modelCatalog.remote.markChecked", input }),
     {

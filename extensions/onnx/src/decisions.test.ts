@@ -1,5 +1,5 @@
-import { decisionBatchV1ToV2 } from "o/plugin-sdk/decisions";
-import type { DecisionBatch, DecisionProviderContextV2 } from "o/plugin-sdk/decisions";
+import { decisionBatchV1ToV2 } from "aurotrone/plugin-sdk/decisions";
+import type { DecisionBatch, DecisionProviderContextV2 } from "aurotrone/plugin-sdk/decisions";
 import { assert, beforeEach, expect, it, vi } from "vitest";
 import { createOnnxProvider, createPreparedOnnxProvider } from "./decisions.js";
 import { OnnxWorkerError } from "./protocol.js";

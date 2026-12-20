@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
 import type { Page } from "playwright";
 import { expect } from "vitest";
-import type { OConfig } from "../../../src/config/types.js";
+import type { AurotroneConfig } from "../../../src/config/types.js";
 import type { GatewayServer } from "../../../src/gateway/server-public.ts";
 import { approveDevicePairing } from "../../../src/infra/device-pairing-approval.js";
 import { requestDevicePairing } from "../../../src/infra/device-pairing.js";
-import { createOTestState } from "../../../src/test-utils/o-test-state.ts";
+import { createAurotroneTestState } from "../../../src/test-utils/aurotrone-test-state.ts";
 import { getFreePort } from "../../../src/test-utils/ports.ts";
 import { deviceGatewayEnv } from "./device-gateway-env.test-support.ts";
 
@@ -32,11 +32,11 @@ export async function approvePairing(params: Parameters<typeof requestDevicePair
 export async function createDeviceGateway(
   label: string,
   baseUrl: string,
-  auth: NonNullable<NonNullable<OConfig["gateway"]>["auth"]>,
-  config: OConfig = {},
+  auth: NonNullable<NonNullable<AurotroneConfig["gateway"]>["auth"]>,
+  config: AurotroneConfig = {},
 ) {
   const port = await getFreePort();
-  const state = await createOTestState({ label, layout: "home", env: deviceGatewayEnv });
+  const state = await createAurotroneTestState({ label, layout: "home", env: deviceGatewayEnv });
   let server: GatewayServer | undefined;
   const close = () => server?.close({ reason: `${label} restart or cleanup` });
   return {

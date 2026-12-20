@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
-import { closeOStateDatabaseForTest } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseForTest } from "../../state/aurotrone-state-db.js";
 import {
   createChannelIngressMonitor,
   type CreateChannelIngressMonitorOptions,
@@ -16,7 +16,7 @@ type MonitorOptions = CreateChannelIngressMonitorOptions<RawEvent, string, Store
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   vi.restoreAllMocks();
 });
 
@@ -24,7 +24,7 @@ function createQueue() {
   return createChannelIngressQueue<StoredEvent>({
     channelId: "test",
     accountId: "a",
-    stateDir: tempDirs.make("o-ingress-admission-"),
+    stateDir: tempDirs.make("aurotrone-ingress-admission-"),
   });
 }
 
@@ -73,7 +73,7 @@ describe("channel ingress monitor admission", () => {
     async (policy, batch) => {
       const queue = createChannelIngressQueue<StoredEvent>({
         channelId: "test",
-        stateDir: tempDirs.make("o-ingress-policy-compat-"),
+        stateDir: tempDirs.make("aurotrone-ingress-policy-compat-"),
       });
       const legacy: ChannelIngressQueue<StoredEvent> = {
         ...queue,

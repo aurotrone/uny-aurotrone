@@ -8,7 +8,7 @@ import type {
   SessionsProcessesListResult,
   SessionsProcessesStopResult,
 } from "../../../packages/gateway-protocol/src/schema/session-processes.js";
-import type { OTestInstance } from "../../../test/helpers/o-test-instance.ts";
+import type { AurotroneTestInstance } from "../../../test/helpers/aurotrone-test-instance.ts";
 import { runQaGatewayFixture } from "../../../test/helpers/qa-gateway-cleanup.ts";
 import type { SessionsListResult } from "../api/types.ts";
 import type { ChatHistoryResult } from "../pages/chat/chat-history-snapshot.ts";
@@ -31,7 +31,7 @@ import {
 } from "./control-ui-e2e-suite.test-support.ts";
 import { waitForCommittedComposerDraft } from "./settle.test-support.ts";
 
-let instance: OTestInstance;
+let instance: AurotroneTestInstance;
 let provider: Awaited<ReturnType<typeof startBackgroundWorkProvider>>;
 let artifactDir: string;
 const captureUiProof = process.env.AUROTRONE_CAPTURE_UI_PROOF === "1";
@@ -180,7 +180,7 @@ suite.define(() => {
         await pairControlUiPage(page, runCli);
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, fixture.key));
         await waitForControlUiGatewayReady(page);
-        const parent = page.locator("o-chat-pane.chat-pane-cache__pane--active");
+        const parent = page.locator("aurotrone-chat-pane.chat-pane-cache__pane--active");
         const composer = parent.getByRole("textbox", { name: "Chat composer", exact: true });
         await composer.waitFor();
         const parentUrl = page.url();
@@ -230,7 +230,7 @@ suite.define(() => {
 
         proof.stage = "independent subagent list and transcript";
         await openChatSidePanelType(page, "Subagents");
-        const subagents = parent.locator("o-chat-subagents-panel");
+        const subagents = parent.locator("aurotrone-chat-subagents-panel");
         const childOpen = subagents
           .locator(".subagents-desktop__open")
           .filter({ has: page.getByText(fixture.childLabel, { exact: true }) });
@@ -294,7 +294,7 @@ suite.define(() => {
 
         proof.stage = "independent process list and retained output";
         await openChatSidePanelType(page, "Processes");
-        const processes = parent.locator("o-chat-processes-panel");
+        const processes = parent.locator("aurotrone-chat-processes-panel");
         proof.stage = "wait for process list with retained output";
         const processList = payloadOf(
           await wire.waitFor(

@@ -23,7 +23,7 @@ async function captureAttempt(sessionStore: string) {
   resetEmbeddedAttemptHarness();
   const config = { session: { store: sessionStore } };
   setRuntimeConfigSnapshot(config);
-  hoisted.createOCodingToolsMock.mockReturnValue([createStubTool("sessions_spawn")]);
+  hoisted.createAurotroneCodingToolsMock.mockReturnValue([createStubTool("sessions_spawn")]);
   let captured: { systemPrompt: string | undefined; messages: unknown[] } | undefined;
   const result = await runAttempt({
     attemptOverrides: {

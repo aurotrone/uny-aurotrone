@@ -1,4 +1,4 @@
-import type { ChannelPlugin } from "o/plugin-sdk/core";
+import type { ChannelPlugin } from "aurotrone/plugin-sdk/core";
 import { lineChannelPluginCommon } from "./channel-shared.js";
 import { lineSetupContract } from "./setup-core.js";
 import { lineSetupWizard } from "./setup-surface.js";

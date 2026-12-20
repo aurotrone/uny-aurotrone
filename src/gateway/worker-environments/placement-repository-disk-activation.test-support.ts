@@ -234,7 +234,7 @@ export async function repositoryActivationFixture(
       mode: "resume",
       deviceId: node.nodeId,
       displayName: "Synthetic activation node",
-      oVersion: build.oVersion,
+      aurotroneVersion: build.aurotroneVersion,
       nodeBootstrap: support.NODE_BOOTSTRAP,
       waitForDeviceId: async () => node.nodeId,
     }),

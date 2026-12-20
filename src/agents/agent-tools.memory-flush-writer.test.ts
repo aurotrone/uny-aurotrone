@@ -34,15 +34,15 @@ vi.mock("../logger.js", async (importOriginal) => {
 
 import "./test-helpers/fast-bash-tools.js";
 import "./test-helpers/fast-coding-tools.js";
-import "./test-helpers/fast-o-tools.js";
+import "./test-helpers/fast-aurotrone-tools.js";
 import { gateAgentToolExecution } from "./agent-tool-availability.js";
-import { createOCodingTools } from "./agent-tools.js";
+import { createAurotroneCodingTools } from "./agent-tools.js";
 import { MemoryFlushToolsUnavailableError } from "./agent-tools.memory-flush.js";
-import type { OCodingToolsOptions } from "./agent-tools.options.js";
+import type { AurotroneCodingToolsOptions } from "./agent-tools.options.js";
 import { runWithAgentRingZeroTools } from "./agent-tools.ring-zero-context.js";
 import type { AnyAgentTool } from "./agent-tools.types.js";
-import { createOTools } from "./o-tools.js";
-import { resolveOPluginToolInputs } from "./o-tools.plugin-context.js";
+import { createAurotroneTools } from "./aurotrone-tools.js";
+import { resolveAurotronePluginToolInputs } from "./aurotrone-tools.plugin-context.js";
 import { stubTool } from "./test-helpers/fast-tool-stubs.js";
 
 const MEMORY_PATH = "memory/2026-08-22.md";
@@ -61,10 +61,10 @@ function persistenceTool(pluginId = "memory-provider", name = "save_memory"): An
 
 function assembleProviderFlush(
   tools: AnyAgentTool[] = [persistenceTool()],
-  options: OCodingToolsOptions = {},
-  overrides: Partial<NonNullable<OCodingToolsOptions["memoryFlushTools"]>> = {},
+  options: AurotroneCodingToolsOptions = {},
+  overrides: Partial<NonNullable<AurotroneCodingToolsOptions["memoryFlushTools"]>> = {},
 ) {
-  vi.mocked(createOTools).mockReturnValueOnce(tools);
+  vi.mocked(createAurotroneTools).mockReturnValueOnce(tools);
   const memoryFlushTools = {
     flushId: "same-compaction-cycle",
     ownerPluginId: "memory-provider",
@@ -73,8 +73,8 @@ function assembleProviderFlush(
     recordPersistenceToolSuccess: vi.fn(),
     ...overrides,
   };
-  const assembled = createOCodingTools({
-    workspaceDir: tempDirs.make("o-provider-flush-"),
+  const assembled = createAurotroneCodingTools({
+    workspaceDir: tempDirs.make("aurotrone-provider-flush-"),
     trigger: "memory",
     senderIsOwner: false,
     wrapBeforeToolCallHook: false,
@@ -88,9 +88,9 @@ function assembleProviderFlush(
   };
 }
 
-function assembleFileFlush(options: OCodingToolsOptions = {}) {
-  return createOCodingTools({
-    workspaceDir: tempDirs.make("o-file-flush-"),
+function assembleFileFlush(options: AurotroneCodingToolsOptions = {}) {
+  return createAurotroneCodingTools({
+    workspaceDir: tempDirs.make("aurotrone-file-flush-"),
     trigger: "memory",
     memoryFlushWritePath: MEMORY_PATH,
     senderIsOwner: true,
@@ -102,7 +102,7 @@ const names = (tools: AnyAgentTool[]) => tools.map((tool) => tool.name).toSorted
 describe("memory flush writer availability", () => {
   afterEach(() => {
     warnings.length = 0;
-    vi.mocked(createOTools).mockClear();
+    vi.mocked(createAurotroneTools).mockClear();
   });
 
   it("projects only read and the declared owner's writer", async () => {
@@ -157,7 +157,7 @@ describe("memory flush writer availability", () => {
     const sessionId = "3a17bcec-6331-4b0e-aac7-b7e1b9da2ad9";
     const sourceKey = "agent:main:direct:owner";
     const flushKey = "agent:main:memory-flush:detached";
-    const storePath = "/tmp/o-memory-flush/main.sqlite";
+    const storePath = "/tmp/aurotrone-memory-flush/main.sqlite";
     const sourceEntry = { sessionId, updatedAt: 1, chatType: "direct" as const };
     fakeSessionOwner.reset();
     fakeSessionOwner.rows.set(sourceKey, sourceEntry);
@@ -177,8 +177,8 @@ describe("memory flush writer availability", () => {
       sessionKey: flushKey,
       memoryAudience: delegatedAudience,
     });
-    const options = vi.mocked(createOTools).mock.lastCall?.[0];
-    const { context } = resolveOPluginToolInputs({ options });
+    const options = vi.mocked(createAurotroneTools).mock.lastCall?.[0];
+    const { context } = resolveAurotronePluginToolInputs({ options });
 
     expect(context).toMatchObject({ sessionKey: flushKey, senderIsOwner: false });
     expect(context.memoryAudience).toEqual({ kind: "owner-private", agentId: "main" });

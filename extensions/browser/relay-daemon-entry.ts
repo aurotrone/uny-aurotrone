@@ -29,7 +29,7 @@ async function main(): Promise<void> {
   if (import.meta.url.includes("/releases/")) {
     try {
       const { holdPackageReleaseLeaseForModule } =
-        await import("o/plugin-sdk/process-runtime");
+        await import("aurotrone/plugin-sdk/process-runtime");
       holdPackageReleaseLeaseForModule(import.meta.url);
     } catch {}
   }

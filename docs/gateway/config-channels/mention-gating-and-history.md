@@ -52,7 +52,7 @@ Fix: either pick a stronger tool-calling model, remove the explicit `"message_to
   agents: {
     entries: {
       main: {
-        groupChat: { mentionPatterns: ["@o", "aurotrone"] },
+        groupChat: { mentionPatterns: ["@aurotrone", "aurotrone"] },
       },
     },
   },
@@ -130,7 +130,7 @@ Include your own number in `allowFrom` to enable self-chat mode (ignores native 
   agents: {
     entries: {
       main: {
-        groupChat: { mentionPatterns: ["reisponde", "@o"] },
+        groupChat: { mentionPatterns: ["reisponde", "@aurotrone"] },
       },
     },
   },

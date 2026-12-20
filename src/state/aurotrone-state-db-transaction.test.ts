@@ -1,6 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { expect, it, vi } from "vitest";
-import { runManagedStateTransaction } from "./o-state-db-transaction.js";
+import { runManagedStateTransaction } from "./aurotrone-state-db-transaction.js";
 
 it("commits an ordinary shared-state transaction", () => {
   using database = new DatabaseSync(":memory:");

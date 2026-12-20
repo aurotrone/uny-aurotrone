@@ -15,7 +15,7 @@ import {
   PreparedModelRuntimeOwnerNotPublishedError,
   PreparedModelRuntimePublicationSupersededError,
 } from "../agents/prepared-model-runtime.errors.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as pluginMetadata from "../plugins/plugin-metadata-snapshot.js";
 import { createPluginMetadataSnapshotFixture } from "../plugins/plugin-metadata.test-support.js";
 import { CommandLane } from "../process/lanes.js";
@@ -94,9 +94,9 @@ function overview(defaultModel?: string) {
   });
 }
 
-const defaultConfig = (): OConfig => ({ agents: { defaults: { model: "openai/gpt-5.5" } } });
+const defaultConfig = (): AurotroneConfig => ({ agents: { defaults: { model: "openai/gpt-5.5" } } });
 
-function snapshot(config: OConfig) {
+function snapshot(config: AurotroneConfig) {
   return {
     path: "/tmp/aurotrone.json",
     exists: true,
@@ -117,7 +117,7 @@ describe("Aurotrone configured-model planner", () => {
     "uses the manifest-owned $provider timeout at dispatch",
     async ({ provider, model, external, timeoutMs }) => {
       const workspaceDir = path.resolve("timeout-workspace");
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: {
           defaults: {
             models: { [`${provider}/${model}`]: { agentRuntime: { id: "aurotrone" } } },
@@ -162,7 +162,7 @@ describe("Aurotrone configured-model planner", () => {
   it.each(["embedded", "cli"] as const)(
     "rejects a failed %s completion before interpreting retained command text",
     async (runner) => {
-      const config: OConfig = {
+      const config: AurotroneConfig = {
         agents: {
           defaults: {
             model:
@@ -189,7 +189,7 @@ describe("Aurotrone configured-model planner", () => {
             ...(runner === "cli"
               ? { runCliAgent: run as never }
               : { runEmbeddedAgent: run as never }),
-            createTempDir: async () => "/tmp/o-planner",
+            createTempDir: async () => "/tmp/aurotrone-planner",
             removeTempDir,
           },
         }),
@@ -264,7 +264,7 @@ describe("Aurotrone configured-model planner", () => {
       auth: {
         profiles: { "openai:p2": { provider: "openai", mode: "api_key" } },
       },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const configuredRoute = await resolveSystemAgentConfiguredRouteFromConfig(config);
     if (!configuredRoute) {
       throw new Error("missing test route");
@@ -302,7 +302,7 @@ describe("Aurotrone configured-model planner", () => {
       deps: {
         readConfigFileSnapshot: vi.fn(async () => snapshot(config)) as never,
         runEmbeddedAgent: runEmbeddedAgent as never,
-        createTempDir: async () => "/tmp/o-planner",
+        createTempDir: async () => "/tmp/aurotrone-planner",
         removeTempDir: async () => {},
       },
     });
@@ -362,9 +362,9 @@ describe("Aurotrone configured-model planner", () => {
     const config = defaultConfig();
     const changedConfig = {
       agents: { defaults: { model: "anthropic/claude-opus-4-8" } },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     const { binding } = await createSystemAgentVerifiedInferenceTestFixture(config);
-    let currentConfig: OConfig = config;
+    let currentConfig: AurotroneConfig = config;
     const runEmbeddedAgent = vi.fn(async () => ({
       payloads: [{ text: '{"reply":"Ready."}' }],
     }));
@@ -377,7 +377,7 @@ describe("Aurotrone configured-model planner", () => {
         deps: {
           readConfigFileSnapshot: vi.fn(async () => snapshot(currentConfig)) as never,
           runEmbeddedAgent: runEmbeddedAgent as never,
-          createTempDir: async () => "/tmp/o-planner",
+          createTempDir: async () => "/tmp/aurotrone-planner",
           removeTempDir: async () => {
             currentConfig = changedConfig;
           },
@@ -390,7 +390,7 @@ describe("Aurotrone configured-model planner", () => {
   });
 
   it("plans through the configured default agent CLI route with native tools disabled", async () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         defaults: {},
         entries: {
@@ -419,7 +419,7 @@ describe("Aurotrone configured-model planner", () => {
         readConfigFileSnapshot: vi.fn(async () => snapshot(config)) as never,
         runCliAgent: runCliAgent as never,
         runEmbeddedAgent: vi.fn() as never,
-        createTempDir: async () => "/tmp/o-planner",
+        createTempDir: async () => "/tmp/aurotrone-planner",
         removeTempDir,
       },
     });
@@ -438,24 +438,24 @@ describe("Aurotrone configured-model planner", () => {
         authProfileId: "claude-cli:ops",
         executionMode: "side-question",
         disableTools: true,
-        workspaceDir: "/tmp/o-planner",
-        cwd: "/tmp/o-planner",
+        workspaceDir: "/tmp/aurotrone-planner",
+        cwd: "/tmp/aurotrone-planner",
         cleanupCliLiveSessionOnRunEnd: true,
       }),
     );
     expect(runCliAgent.mock.calls[0]?.[0]?.toolsAllow).toBeUndefined();
     expect(runCliAgent.mock.calls[0]?.[0]?.lane).toBeUndefined();
-    expect(removeTempDir).toHaveBeenCalledWith("/tmp/o-planner");
+    expect(removeTempDir).toHaveBeenCalledWith("/tmp/aurotrone-planner");
   });
 
   it("plans through the configured runtime without tools or owner persona context", async () => {
-    const workspaceDir = tempDirs.make("o-planner-persona-");
+    const workspaceDir = tempDirs.make("aurotrone-planner-persona-");
     await Promise.all(
       ["SOUL.md", "IDENTITY.md"].map((name) =>
         fs.writeFile(path.join(workspaceDir, name), `Owner persona: ${name}`),
       ),
     );
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: {
         entries: {
           ops: {
@@ -507,7 +507,7 @@ describe("Aurotrone configured-model planner", () => {
         readConfigFileSnapshot: vi.fn(async () => snapshot(config)) as never,
         runCliAgent: vi.fn() as never,
         runEmbeddedAgent: runEmbeddedAgent as never,
-        createTempDir: async () => "/tmp/o-planner",
+        createTempDir: async () => "/tmp/aurotrone-planner",
         removeTempDir: async () => {},
       },
     });

@@ -111,7 +111,7 @@ it.skipIf(process.platform === "win32").each(checkouts)(
     }
     const containerCheckout = containerSource
       .slice(containerStart, containerEnd)
-      .replaceAll("/tmp/o-source.git", path.join(checkout, ".git"));
+      .replaceAll("/tmp/aurotrone-source.git", path.join(checkout, ".git"));
     const prepare = source.slice(start, end);
     const host = {
       ...env,

@@ -32,7 +32,7 @@ export function controlsForHovercard(card: HTMLElement): HovercardControls {
             return false;
           }
           const content = element.closest('[slot="content"]');
-          return !content?.parentElement?.matches("o-tooltip:not([open])");
+          return !content?.parentElement?.matches("aurotrone-tooltip:not([open])");
         })
         .toSorted((left, right) =>
           left.compareDocumentPosition(right) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,

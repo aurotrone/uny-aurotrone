@@ -27,7 +27,7 @@ import {
   upsertSessionEntryCore,
 } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { captureGatewayAuthPolicy } from "../gateway/auth-policy.js";
 import {
   prepareGatewayOperatorRunAuthority,
@@ -39,9 +39,9 @@ import {
   gatewayConnect,
   operatorRecoverySnapshotFixture,
 } from "../gateway/server/client-fixtures.test-support.js";
-import { resolveOAgentSqlitePath } from "../state/o-agent-db.paths.js";
+import { resolveAurotroneAgentSqlitePath } from "../state/aurotrone-agent-db.paths.js";
 import { ensureGatewayOwnerProfile } from "../state/user-profiles.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { withSessionTurn } from "./session-controller.admission.js";
 import {
   captureReplyExecutionSelection,
@@ -253,9 +253,9 @@ it.each<[string, Outcome, JoinCase?]>([
 ])(
   "joins the selected execution with current admission checks: %s",
   async (name, outcome, c = {}) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const key = `agent:main:join-${name.replaceAll(" ", "-")}`;
-      const cfg: OConfig = { agents: { entries: { main: {} } } };
+      const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
       if (c.sharedOwner) {
         cfg.messages = {
           queue: { allowCollaborativeSteering: c.sharedOwner.collaborative === true },
@@ -268,7 +268,7 @@ it.each<[string, Outcome, JoinCase?]>([
         updatedAt: 1,
         permissionMode: "full",
       };
-      const storePath = resolveOAgentSqlitePath({ agentId: "main", env: state.env });
+      const storePath = resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env });
       const address = { agentId: "main", sessionKey: key, storePath };
       await upsertSessionEntryCore({ agentId: "main", sessionKey: key }, entry);
       const run = createQueueTestRun({ prompt: "original work", originatingChannel: "webchat" });

@@ -3,9 +3,9 @@ import { preparePhysicalSessionStorePath } from "../config/sessions/session-stor
 import { prepareSystemEventStorePath } from "../infra/system-event-ownership.js";
 import { createSubsystemLogger } from "../logging/subsystem.js";
 import { groupPluginRecords as groupRecords } from "../plugins/record-groups.js";
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { runSessionWatchOperation } from "./session-state-events.operation.js";
 import { pruneSessionStateEvents } from "./session-state-events.prune.js";
 import type { SessionStateSweepAddress } from "./session-state-events.types.js";
@@ -14,12 +14,12 @@ import { enqueueSessionStateNotice } from "./session-state-notices.js";
 const log = createSubsystemLogger("sessions/state-events");
 
 export async function sweepSessionStateWatchNotices(
-  options: OStateDatabaseOptions & { now?: number } = {},
+  options: AurotroneStateDatabaseOptions & { now?: number } = {},
 ): Promise<void> {
   try {
-    const context = captureOStateWorkerContext(options);
+    const context = captureAurotroneStateWorkerContext(options);
     const now = options.now ?? Date.now();
-    const result = await executeExistingOStateRead(
+    const result = await executeExistingAurotroneStateRead(
       { path: context.admission.databasePath, env: context.initializationEnvironment },
       { type: "sessionState.pendingNotices", input: undefined },
       { context },

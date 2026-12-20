@@ -38,7 +38,7 @@ function expectScanWarning(root: string, warningPath: string, message?: string) 
 }
 
 it("keeps cached content isolated from caller mutations, paths and read limits", async () => {
-  const root = tempDirs.make("o-skill-content-cache-");
+  const root = tempDirs.make("aurotrone-skill-content-cache-");
   const raw = "---\ndescription: Cached instructions\n---\nInstructions without a heading.";
   for (const name of ["first-copy", "second-copy"]) {
     await writeRawSkill(path.join(root, name), raw);
@@ -46,7 +46,7 @@ it("keeps cached content isolated from caller mutations, paths and read limits",
   const firstParams = {
     skillDir: path.join(root, "first-copy"),
     rootRealPath: await fs.realpath(root),
-    source: "o-bundled",
+    source: "aurotrone-bundled",
   };
   const first = loadSingleSkillDirectory(firstParams)!;
   const hash = first.skill.contentHash;
@@ -59,7 +59,7 @@ it("keeps cached content isolated from caller mutations, paths and read limits",
   const second = loadSingleSkillDirectory({
     ...firstParams,
     skillDir,
-    source: "o-workspace",
+    source: "aurotrone-workspace",
   });
   expect(second?.frontmatter.description).toBe("Cached instructions");
   expect(second?.skill).toMatchObject({
@@ -69,11 +69,11 @@ it("keeps cached content isolated from caller mutations, paths and read limits",
     contentHash: hash,
     filePath: path.join(skillDir, "SKILL.md"),
     baseDir: skillDir,
-    source: "o-workspace",
+    source: "aurotrone-workspace",
     sourceInfo: {
       path: path.join(skillDir, "SKILL.md"),
       baseDir: skillDir,
-      source: "o-workspace",
+      source: "aurotrone-workspace",
       scope: "project",
     },
   });
@@ -81,7 +81,7 @@ it("keeps cached content isolated from caller mutations, paths and read limits",
 it.each(["user", "project"] as const)(
   "preserves %s session provenance and its untrimmed fallback name beside local loading",
   async (source) => {
-    const root = tempDirs.make("o-skill-materialization-");
+    const root = tempDirs.make("aurotrone-skill-materialization-");
     const agentDir = path.join(root, "agent");
     const cwd = path.join(root, "project");
     const skillRoot =
@@ -137,7 +137,7 @@ it.each(["user", "project"] as const)(
 );
 
 async function scanFixture(raw: string, directory = true) {
-  const root = tempDirs.make("o-skill-scan-");
+  const root = tempDirs.make("aurotrone-skill-scan-");
   const file = await writeRawSkill(
     directory ? path.join(root, "skill") : root,
     raw,
@@ -167,7 +167,7 @@ it("does not load dash-prefixed Markdown as frontmatter", async () => {
 });
 
 it("reports malformed frontmatter by file and keeps loading sibling skills", async () => {
-  const tempDir = tempDirs.make("o-skill-scan-");
+  const tempDir = tempDirs.make("aurotrone-skill-scan-");
   const brokenFile = await writeRawSkill(
     path.join(tempDir, "broken"),
     "---\nname: [broken\ndescription: Broken skill\n---\n",
@@ -184,7 +184,7 @@ it.each([
   "!a",
   ...(process.platform === "win32" ? [] : ["a*", "a?", "a\\1"]),
 ])("honors nested ignore rules in literal directory %s", async (name) => {
-  const root = tempDirs.make("o-skill-literal-ignore-");
+  const root = tempDirs.make("aurotrone-skill-literal-ignore-");
   const nested = path.join(root, name);
   await writeRawSkill(nested, "---\nname: direct\ndescription: Ignored direct skill\n---\n");
   await fs.writeFile(path.join(nested, ".gitignore"), "SKILL.md\n!keep/SKILL.md\n");
@@ -200,7 +200,7 @@ it.each([
 it.each(["nonregular", "cyclic-symlink"] as const)(
   "reports %s ignore rules without loading that subtree or losing siblings",
   async (kind) => {
-    const root = tempDirs.make("o-skill-ignore-read-");
+    const root = tempDirs.make("aurotrone-skill-ignore-read-");
     const brokenDir = path.join(root, "broken");
     await writeNamedSkill(brokenDir, "private-skill", "Must not load without ignore rules");
     const ignorePath = path.join(brokenDir, ".gitignore");

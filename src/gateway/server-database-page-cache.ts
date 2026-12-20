@@ -9,8 +9,8 @@ import {
   withSqliteReadOnlyWorkerScope,
 } from "../infra/sqlite-readonly-worker.js";
 import { readDatabasePathIdentity } from "../infra/sqlite-worker-identity.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
-import { captureOStateReadContext } from "../state/o-state-worker-context.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
+import { captureAurotroneStateReadContext } from "../state/aurotrone-state-worker-context.js";
 import type { PreparedStartupSessionDatabase } from "./server-startup-session-migration.js";
 import type { GatewayStartupTrace } from "./server-startup-trace.js";
 
@@ -26,10 +26,10 @@ export async function warmGatewayDatabasePageCache(params: {
   if (process.platform !== "linux" || isMemoryPressureHigh()) {
     return;
   }
-  const statePath = resolveOStateSqlitePath();
+  const statePath = resolveAurotroneStateSqlitePath();
   const state = getDatabaseEngineInput("state")
     ? undefined
-    : captureOStateReadContext(statePath);
+    : captureAurotroneStateReadContext(statePath);
   const targets = [
     ...(state
       ? [

@@ -24,7 +24,7 @@ export function collectStandaloneDoctorCaptures(params: RetentionOptions) {
   const root = resolveUpdateCaptureRoot(params.stateDir);
   const options = params.env
     ? { env: params.env }
-    : { path: path.join(params.stateDir, "state", "o.sqlite") };
+    : { path: path.join(params.stateDir, "state", "aurotrone.sqlite") };
   try {
     if (hasSymbolicLinkInDirectoryPath(root)) {
       return { captures, warnings };

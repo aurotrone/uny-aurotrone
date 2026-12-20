@@ -1,9 +1,9 @@
 import Foundation
-import OProtocol
+import AurotroneProtocol
 import Testing
 import UserNotifications
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 private final class MockNotificationCenter: NotificationCentering, @unchecked Sendable {
     var authorization: NotificationAuthorizationStatus = .authorized
@@ -68,7 +68,7 @@ private final class MockNotificationCenter: NotificationCentering, @unchecked Se
 
     @Test func `parse prompt ignores unexpected action identifiers`() {
         let prompt = ApprovalNotificationBridge.parsePrompt(
-            actionIdentifier: "o.exec-approval.allow-once",
+            actionIdentifier: "aurotrone.exec-approval.allow-once",
             userInfo: [
                 "aurotrone": [
                     "kind": ApprovalNotificationBridge.exec.requestedKind,

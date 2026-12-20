@@ -10,11 +10,11 @@ import type { TranscriptActiveFactsBackfillOperations } from "../../src/config/s
 import { runtimeProcessEntrypoints } from "../../src/infra/runtime-process-entrypoints.js";
 import { resolveRuntimeWorkerUrl } from "../../src/infra/runtime-worker-url.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../src/state/o-agent-db-lifecycle.js";
-import { openOAgentSqliteWorkerStoreV2 } from "../../src/state/o-agent-worker-store.js";
-import { withOTestState } from "../../src/test-utils/o-test-state.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../src/state/aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentSqliteWorkerStoreV2 } from "../../src/state/aurotrone-agent-worker-store.js";
+import { withAurotroneTestState } from "../../src/test-utils/aurotrone-test-state.js";
 import { startCollectedHeapSampling, sumSampledHeapBytes } from "../lib/heap-sampling.js";
 
 const { values } = parseArgs({
@@ -102,14 +102,14 @@ async function gate(label: string) {
 }
 const millis = (usage: NodeJS.CpuUsage) => (usage.user + usage.system) / 1000;
 
-await withOTestState(
+await withAurotroneTestState(
   { label: "transcript-facts-client", scenario: "minimal", applyEnv: true },
   async (state) => {
     const controller = new AbortController();
     const assertCurrent = () => controller.signal.throwIfAborted();
     const database = { agentId: "main", path: fixture, env: state.env };
     const open = () =>
-      openOAgentSqliteWorkerStoreV2<TranscriptActiveFactsBackfillOperations>(
+      openAurotroneAgentSqliteWorkerStoreV2<TranscriptActiveFactsBackfillOperations>(
         database,
         { version: 2, assertCurrent },
         {
@@ -228,8 +228,8 @@ await withOTestState(
       });
     } finally {
       controller.abort();
-      await closeOAgentDatabasesAsync(path.dirname(fixture));
-      closeOAgentDatabasesForTest(path.dirname(fixture));
+      await closeAurotroneAgentDatabasesAsync(path.dirname(fixture));
+      closeAurotroneAgentDatabasesForTest(path.dirname(fixture));
     }
   },
 );

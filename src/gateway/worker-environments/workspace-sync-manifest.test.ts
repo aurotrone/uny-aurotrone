@@ -121,7 +121,7 @@ function spawnTransaction(argv: string[], env: NodeJS.ProcessEnv) {
 
 describe("remote workspace manifest script", () => {
   it("preserves authenticated executable modes when Windows cannot represent them", async () => {
-    const { home, workspace, env } = await fixture("o-windows-manifest-modes-");
+    const { home, workspace, env } = await fixture("aurotrone-windows-manifest-modes-");
     const file = path.join(workspace, "script.sh");
     const original = Buffer.from("#!/bin/sh\necho before\n");
     await fs.writeFile(file, original, { mode: 0o644 });
@@ -158,7 +158,7 @@ describe("remote workspace manifest script", () => {
   });
 
   it("atomically applies and rolls back accepted workspace paths", async () => {
-    const { workspace, env } = await fixture("o-accepted-paths-test-");
+    const { workspace, env } = await fixture("aurotrone-accepted-paths-test-");
     await fs.writeFile(path.join(workspace, "node"), "old file\n");
 
     const { runTransaction, begin, stage, ok } = transactionRunner(workspace, env);
@@ -273,7 +273,7 @@ describe("remote workspace manifest script", () => {
     "reports strict settlement for %s transactions",
     async (outcome) => {
       const { root, workspace, runTransaction, begin, stage, ok } = await transactionWorkspace(
-        "o-accepted-settlement-outcomes-",
+        "aurotrone-accepted-settlement-outcomes-",
       );
       const nonce = "a".repeat(32);
       if (outcome === "begun") {
@@ -300,7 +300,7 @@ describe("remote workspace manifest script", () => {
 
   it("serializes a live apply against rollback and recovery", async ({ signal }) => {
     for (const contender of ["rollback", "recover"] as const) {
-      const { root, workspace } = await transactionWorkspace(`o-accepted-${contender}-`);
+      const { root, workspace } = await transactionWorkspace(`aurotrone-accepted-${contender}-`);
       const preload = path.join(root, "gate.cjs");
       await fs.writeFile(
         preload,
@@ -386,7 +386,7 @@ process.kill = function(pid, signal) {
   });
 
   it("restores a dead reclaimer before settling its dead apply owner", async () => {
-    const { root, workspace } = await transactionWorkspace("o-accepted-dead-owner-");
+    const { root, workspace } = await transactionWorkspace("aurotrone-accepted-dead-owner-");
     const nonce = "8".repeat(32);
     const { runTransaction: run } = transactionRunner(workspace);
     const runTransaction = (action: string, input?: string) => run(action, nonce, input);
@@ -430,7 +430,7 @@ process.kill = function(pid, signal) {
   });
 
   it("rejects a nested Git checkout before publishing a workspace manifest", async () => {
-    const { workspace, runManifest, manifestRoot, capture } = await fixture("o-nested-git-");
+    const { workspace, runManifest, manifestRoot, capture } = await fixture("aurotrone-nested-git-");
     await writeFiles(workspace, { "notes.txt": "base" });
     const baseCommit = await initializeScriptGitWorkspace(workspace, "notes.txt");
     await writeFiles(workspace, { "tools/repo/file.txt": "nested" });
@@ -450,7 +450,7 @@ process.kill = function(pid, signal) {
 
   it("keeps the gateway's canonical manifest available across a second turn", async () => {
     const { manifestRoot, workspace, runManifest, capture } = await fixture(
-      "o-manifest-lifecycle-test-",
+      "aurotrone-manifest-lifecycle-test-",
     );
     await fs.writeFile(path.join(workspace, ".gitignore"), "");
     const baseCommit = await initializeScriptGitWorkspace(workspace, ".gitignore");
@@ -513,7 +513,7 @@ process.kill = function(pid, signal) {
   });
 
   it("keeps base tombstones in the final ignored-path verification", async () => {
-    const { workspace, capture } = await fixture("o-manifest-tombstone-test-");
+    const { workspace, capture } = await fixture("aurotrone-manifest-tombstone-test-");
     await fs.writeFile(path.join(workspace, ".gitignore"), "");
     const baseCommit = await initializeScriptGitWorkspace(workspace, ".gitignore");
 
@@ -533,7 +533,7 @@ process.kill = function(pid, signal) {
   });
 
   it("drops stale descendants when a tracked directory becomes a file", async () => {
-    const { workspace, capture } = await fixture("o-manifest-test-");
+    const { workspace, capture } = await fixture("aurotrone-manifest-test-");
     await fs.mkdir(path.join(workspace, "src"), { recursive: true });
     await fs.writeFile(path.join(workspace, "src", "old.txt"), "old");
     const baseCommit = await initializeScriptGitWorkspace(workspace, ".");

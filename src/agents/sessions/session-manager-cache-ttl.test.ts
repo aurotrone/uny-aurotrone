@@ -21,7 +21,7 @@ import { sessionScope } from "./session-manager-fixtures.test-support.js";
 import { sessionManagerReadToolResultProjectionEntries } from "./session-manager-view-types.js";
 import { SessionManager } from "./session-manager.js";
 
-const tempDirs = useSessionStoreTempDirs(afterAll, "o-session-cache-ttl-");
+const tempDirs = useSessionStoreTempDirs(afterAll, "aurotrone-session-cache-ttl-");
 
 async function createSessionScope(sessionId: string) {
   const dir = tempDirs.make();
@@ -190,7 +190,7 @@ it("keeps the projection prefix behind the admitted-turn read fence", async () =
     });
   }
   const laterCheckpointId = await fixture.source.appendCustomEntryAsync(
-    "o.cache-ttl",
+    "aurotrone.cache-ttl",
     serializeCacheTtlToolResultProjections(fixture.state),
   );
   const bounded = await runWithSessionTranscriptReadFence(
@@ -507,7 +507,7 @@ it("recovers projection dependencies without retaining intervening cache touches
       .filter(
         (entry) =>
           entry.type === "custom" &&
-          entry.customType === "o.cache-ttl" &&
+          entry.customType === "aurotrone.cache-ttl" &&
           isRecord(entry.data) &&
           Object.hasOwn(entry.data, "timestamp"),
       ),
@@ -524,7 +524,7 @@ it.each([{ cacheTtlDelta: null }, { prunedToolResults: null }, null, "damaged ma
       id: "damaged-projection",
       parentId: checkpoint.id,
       timestamp: checkpoint.timestamp,
-      customType: "o.cache-ttl",
+      customType: "aurotrone.cache-ttl",
       data,
     };
     const entries = [
@@ -565,7 +565,7 @@ it.each([
       ? { type: "reset", reason: "new" }
       : {
           type: "custom",
-          customType: "o.cache-ttl",
+          customType: "aurotrone.cache-ttl",
           data: {
             prunedToolResults: [],
             ambiguousToolResultBaseKeys: [],
@@ -742,7 +742,7 @@ it.each([
       id: "boundary",
       parentId: "before",
       type: lastType,
-      customType: "o.cache-ttl",
+      customType: "aurotrone.cache-ttl",
       reason: "new",
       data: snapshot("tool:after:1"),
       details: marker + "x".repeat(4_096),
@@ -756,7 +756,7 @@ it.each([
           type: "custom",
           id: "before",
           parentId: null,
-          customType: "o.cache-ttl",
+          customType: "aurotrone.cache-ttl",
           data: snapshot("tool:before:1"),
         }),
         `{"type":"${firstType}","customType":"other","message":"opaque",${JSON.stringify(boundary).slice(1)}`,

@@ -60,7 +60,7 @@ it.each([
       runScripts: "dangerously",
       beforeParse(window) {
         window.localStorage.setItem(
-          "o.control.settings.v1",
+          "aurotrone.control.settings.v1",
           JSON.stringify({ theme, themeMode: mode }),
         );
       },
@@ -71,7 +71,7 @@ it.each([
       expect(root.dataset.themeMode).toBe(mode);
       expect(root.dataset.themeResolved).toBe(mode);
       const palettes = [
-        ...root.querySelectorAll<HTMLLinkElement>('link[id^="o-theme-palette-"]'),
+        ...root.querySelectorAll<HTMLLinkElement>('link[id^="aurotrone-theme-palette-"]'),
       ];
       expect(palettes.map((link) => new URL(link.href).pathname)).toEqual(
         theme === "auro" ? [] : [`/themes/${theme}.css`],

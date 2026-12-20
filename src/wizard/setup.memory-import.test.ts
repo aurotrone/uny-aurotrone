@@ -14,7 +14,7 @@ vi.mock("../commands/migrate/memory-import.js", async (importOriginal) => ({
   ) => await run(mocks.offers),
 }));
 const config = {
-  agents: { defaults: { workspace: "/tmp/o-memory-step" }, entries: { main: {} } },
+  agents: { defaults: { workspace: "/tmp/aurotrone-memory-step" }, entries: { main: {} } },
 };
 const runtime = (): RuntimeEnv => ({ log: vi.fn(), error: vi.fn(), exit: vi.fn() as never });
 function offer(id: string, label: string, count = 1): MemoryMigrationOffer {
@@ -22,7 +22,7 @@ function offer(id: string, label: string, count = 1): MemoryMigrationOffer {
     providerId: id,
     label,
     source: `/source/${id}`,
-    target: "/tmp/o-memory-step",
+    target: "/tmp/aurotrone-memory-step",
     plannedIds: Array.from({ length: count }, (_, i) => `${id}:${i}`),
     conflicts: 0,
     apply: vi.fn(async () => ({

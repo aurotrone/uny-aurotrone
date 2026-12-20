@@ -1,5 +1,5 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import { chunkMarkdownText } from "o/plugin-sdk/reply-runtime";
+import { chunkMarkdownText } from "aurotrone/plugin-sdk/reply-runtime";
 import { expect, it, vi } from "vitest";
 import type { ReplyPayload } from "../api.js";
 import { createDeps } from "./auto-reply-delivery.test-helpers.js";
@@ -9,8 +9,8 @@ import { lineMessageAdapter, lineOutboundAdapter } from "./outbound.js";
 import { recordLineQuoteToken } from "./quote-tokens.js";
 import { setLineRuntime } from "./runtime.js";
 
-vi.mock("o/plugin-sdk/runtime-env", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-env")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-env", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-env")>()),
   logVerbose: vi.fn(),
   danger: (t: string) => t,
 }));

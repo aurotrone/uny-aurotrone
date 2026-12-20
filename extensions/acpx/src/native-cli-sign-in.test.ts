@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import { runNativeCliSignIn } from "./native-cli-sign-in.js";
 
@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 function fakeCli() {
-  const dir = tempDirs.make("o-acpx-cli-sign-in-");
+  const dir = tempDirs.make("aurotrone-acpx-cli-sign-in-");
   const pidFile = path.join(dir, "pid");
   const cli = path.join(dir, "agy");
   fs.writeFileSync(

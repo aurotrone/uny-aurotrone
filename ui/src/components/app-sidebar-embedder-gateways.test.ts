@@ -28,7 +28,7 @@ describe("AppSidebar embedder Gateway menu", () => {
       };
       await open();
       expect(bridge.postMessage).toHaveBeenCalledWith(
-        { type: "o.embedder.hello", version: 1 },
+        { type: "aurotrone.embedder.hello", version: 1 },
         "*",
       );
       bridge.publish();
@@ -59,9 +59,9 @@ describe("AppSidebar embedder Gateway menu", () => {
       await open();
       await choose("command:gateway-settings");
       expect(bridge.postMessage.mock.calls.slice(1)).toEqual([
-        [{ type: "o.embedder.select", id: "personal" }, "*"],
-        [{ type: "o.embedder.set-primary", id: "team" }, "*"],
-        [{ type: "o.embedder.open-settings" }, "*"],
+        [{ type: "aurotrone.embedder.select", id: "personal" }, "*"],
+        [{ type: "aurotrone.embedder.set-primary", id: "team" }, "*"],
+        [{ type: "aurotrone.embedder.open-settings" }, "*"],
       ]);
 
       await open();

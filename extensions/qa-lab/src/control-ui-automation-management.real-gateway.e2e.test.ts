@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { GATEWAY_RESTART_RESUME_TEXT } from "o/plugin-sdk/qa-runtime";
-import { isRecord } from "o/plugin-sdk/string-coerce-runtime";
-import { runQaGatewayFixture, stopQaGatewayFixture } from "o/plugin-sdk/test-env";
+import { GATEWAY_RESTART_RESUME_TEXT } from "aurotrone/plugin-sdk/qa-runtime";
+import { isRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
+import { runQaGatewayFixture, stopQaGatewayFixture } from "aurotrone/plugin-sdk/test-env";
 import type { Page } from "playwright";
 import { expect, it } from "vitest";
 import { createControlUiE2eSuite } from "../../../ui/src/e2e/control-ui-e2e-suite.test-support.ts";
@@ -99,7 +99,7 @@ function startGateway(
     repoRoot,
     command: {
       executablePath: process.execPath,
-      argsPrefix: [path.join(repoRoot, "o.mjs")],
+      argsPrefix: [path.join(repoRoot, "aurotrone.mjs")],
       cwd: repoRoot,
       usePackagedPlugins: false,
     },
@@ -233,8 +233,8 @@ suite.define(() => {
           (message) => message.role === "user" && userMessageText(message) === prompt,
         );
         expect(originalMessage).toBeDefined();
-        const originalMetadata = isRecord(originalMessage?.["__o"])
-          ? originalMessage["__o"]
+        const originalMetadata = isRecord(originalMessage?.["__aurotrone"])
+          ? originalMessage["__aurotrone"]
           : undefined;
         expect(originalMetadata?.id).toEqual(expect.any(String));
         const before = (await readRawQaSessionStore({ gateway }))[sessionKey];
@@ -287,7 +287,7 @@ suite.define(() => {
           (message) => userMessageText(message) === prompt,
         );
         expect(originalMessages).toHaveLength(1);
-        expect(originalMessages[0]?.["__o"]).toMatchObject({
+        expect(originalMessages[0]?.["__aurotrone"]).toMatchObject({
           id: originalMetadata?.id,
         });
         expect(originalMessages[0]?.provenance).toMatchObject({ kind: "external_user" });

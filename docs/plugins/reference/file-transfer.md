@@ -7,8 +7,8 @@ title: "File Transfer plugin reference"
 
 <!-- Generated file. Do not edit by hand.
 Run `pnpm plugins:inventory:gen` to rebuild it. Hand-written text survives only
-between the o-plugin-reference:manual-start and
-o-plugin-reference:manual-end comment markers. -->
+between the aurotrone-plugin-reference:manual-start and
+aurotrone-plugin-reference:manual-end comment markers. -->
 
 Fetch, list, and write files on paired nodes via dedicated node commands. Bypasses bash stdout truncation by using base64 over node.invoke for binaries up to 16 MB.
 
@@ -22,7 +22,7 @@ Fetch, list, and write files on paired nodes via dedicated node commands. Bypass
 - CLI commands: `aurotrone file-transfer`
 - Contracts: `tools`
 
-<!-- o-plugin-reference:manual-start -->
+<!-- aurotrone-plugin-reference:manual-start -->
 
 ## Directory archives
 
@@ -63,4 +63,4 @@ the migrated format. To downgrade, restore that reported `.bak` file before
 starting the older version; doing so also restores the older permission
 semantics.
 
-<!-- o-plugin-reference:manual-end -->
+<!-- aurotrone-plugin-reference:manual-end -->

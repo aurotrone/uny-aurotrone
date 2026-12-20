@@ -1,7 +1,7 @@
 import { onTestFinished } from "vitest";
 import { memorySessionActorOwners } from "../../../config/sessions/session-actor-memory-owner.js";
 import { acquireSessionActorStorage } from "../../../config/sessions/session-actor-storage-acquisition.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../../state/aurotrone-agent-db.paths.js";
 import { prepareSystemAgentRunAdmission } from "../../admitted-run-context.js";
 
 export async function openSyntheticSqliteSession(sessionId: string, label: string) {
@@ -11,7 +11,7 @@ export async function openSyntheticSqliteSession(sessionId: string, label: strin
     env,
     sessionId,
     sessionKey: `agent:main:dashboard:incognito-${sessionId}`,
-    storePath: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+    storePath: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
   };
   const admission = prepareSystemAgentRunAdmission({}, `run-${sessionId}`, "main", label);
   onTestFinished(() => admission.close());

@@ -70,8 +70,8 @@ Object.assign(process.env, {
 const { replaceSessionEntry, patchSessionEntryCore } =
   await import("../../src/config/sessions/session-accessor.js");
 const { createTrajectoryRuntimeRecorder } = await import("../../src/trajectory/runtime.js");
-const { closeOAgentDatabasesAsync } = await import("../../src/state/o-agent-db.js");
-const { closeOStateDatabaseAsync } = await import("../../src/state/o-state-db.js");
+const { closeAurotroneAgentDatabasesAsync } = await import("../../src/state/aurotrone-agent-db.js");
+const { closeAurotroneStateDatabaseAsync } = await import("../../src/state/aurotrone-state-db.js");
 const { loadSqliteTrajectoryRuntimeEventRowsSync } =
   await import("../../src/trajectory/runtime-store.sqlite.js");
 
@@ -175,7 +175,7 @@ async function measureGuardedRoll(cold: boolean) {
     agentId: "main",
     sessionId: "long",
     sessionKey: "agent:main:long",
-    storePath: path.join(root, "agents/main/agent/o-agent.sqlite"),
+    storePath: path.join(root, "agents/main/agent/aurotrone-agent.sqlite"),
   };
   const file = trajectoryLogPath(target.storePath, target.sessionId);
   setRuntimeConfigSnapshot({ session: { maintenance: { trajectoryArchiveGuard: true } } });
@@ -417,8 +417,8 @@ async function measureIndependentTurns() {
   const memoryBefore = process.memoryUsage();
   observer.observe({ entryTypes: ["gc"] });
   const holds: Record<string, { calls: number; holdMs: number; waitMs: number }> = {};
-  const diagnostic = channel("o.agent-database.reservation");
-  const sessionWrites = channel("o.session.write");
+  const diagnostic = channel("aurotrone.agent-database.reservation");
+  const sessionWrites = channel("aurotrone.session.write");
   const observe = (message: unknown) => {
     const { operation, workerOperations, writerExecutionMs, queueWaitMs } = message as {
       operation: string;
@@ -506,7 +506,7 @@ async function measureIndependentTurns() {
       samplingInterval: 8192,
     };
   }
-  await closeOAgentDatabasesAsync();
+  await closeAurotroneAgentDatabasesAsync();
   const persisted = work.flatMap(({ target }) => loadSqliteTrajectoryRuntimeEventRowsSync(target));
   assert.equal(persisted.length, turns * 10, "Every phase must reach the persisted trajectory");
   const normalized =
@@ -589,6 +589,6 @@ try {
     await inspector.post("HeapProfiler.stopSampling");
     inspector.disconnect();
   }
-  await closeOAgentDatabasesAsync();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneAgentDatabasesAsync();
+  await closeAurotroneStateDatabaseAsync();
 }

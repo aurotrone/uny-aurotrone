@@ -10,7 +10,7 @@ import {
   patchSessionEntryCore,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { boardStore } from "../board-store.js";
 import {
   dispatchAuthorizationRequest,
@@ -23,7 +23,7 @@ import { createHistoryReadContext } from "./chat-history.test-helpers.js";
 afterEach(() => vi.restoreAllMocks());
 
 async function withCanvasBoard(run: (fixture: Awaited<ReturnType<typeof setup>>) => Promise<void>) {
-  await withOTestState(
+  await withAurotroneTestState(
     { scenario: "minimal", prepareProfileCatalog: true },
     async (state) => {
       const cfg = rolePolicyConfig();

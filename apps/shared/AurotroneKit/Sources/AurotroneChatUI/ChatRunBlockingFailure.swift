@@ -22,7 +22,7 @@ enum ChatRunBlockingFailure: Equatable {
     private static let businessLimitCode = "subscription_sharing_workplace_individual_usage_limit_exceeded"
     private static let consumerLimitCode = "subscription_sharing_usage_limit_exceeded"
 
-    init?(_ chat: OChatEventPayload) {
+    init?(_ chat: AurotroneChatEventPayload) {
         guard chat.state == "error" else { return nil }
         if chat.errorKind == "state_contention" {
             self = .conversationBusy
@@ -43,17 +43,17 @@ enum ChatRunBlockingFailure: Equatable {
     /// One fixed sentence per cause, never the error's own text. It leaves when its action resolves it,
     /// with the next message, or when another chat opens; the draft is not touched.
     @MainActor
-    func status(refresh: @escaping @MainActor @Sendable () async -> Void) -> OChatStatus {
+    func status(refresh: @escaping @MainActor @Sendable () async -> Void) -> AurotroneChatStatus {
         func status(
             _ text: String,
-            tone: OChatStatus.Tone,
+            tone: AurotroneChatStatus.Tone,
             systemImage: String? = nil,
             providerMark: String? = nil,
-            action: OChatStatus.Action) -> OChatStatus
+            action: AurotroneChatStatus.Action) -> AurotroneChatStatus
         {
-            OChatStatus(
+            AurotroneChatStatus(
                 id: Self.stripID,
-                priority: OChatStatusPriority.runBlocked,
+                priority: AurotroneChatStatusPriority.runBlocked,
                 text: text,
                 tone: tone,
                 systemImage: systemImage,
@@ -67,19 +67,19 @@ enum ChatRunBlockingFailure: Equatable {
                 String(localized: "The conversation changed"),
                 tone: .error,
                 systemImage: "exclamationmark.circle",
-                action: OChatStatus.Action(title: String(localized: "Refresh"), perform: refresh))
+                action: AurotroneChatStatus.Action(title: String(localized: "Refresh"), perform: refresh))
         case .conversationBusy:
             return status(
                 String(localized: "The conversation is busy"),
                 tone: .info,
                 systemImage: "clock",
-                action: OChatStatus.Action(title: String(localized: "Check status"), perform: refresh))
+                action: AurotroneChatStatus.Action(title: String(localized: "Check status"), perform: refresh))
         case .chatGPTUsageLimit(business: false):
             return status(
                 String(localized: "ChatGPT limit reached"),
                 tone: .error,
                 providerMark: "openai",
-                action: OChatStatus.Action(title: String(localized: "Manage usage")) {
+                action: AurotroneChatStatus.Action(title: String(localized: "Manage usage")) {
                     #if os(iOS)
                     if let url = Self.usageURL { _ = await UIApplication.shared.open(url) }
                     #endif
@@ -89,7 +89,7 @@ enum ChatRunBlockingFailure: Equatable {
                 String(localized: "ChatGPT limit reached"),
                 tone: .error,
                 providerMark: "openai",
-                action: OChatStatus.Action(title: String(localized: "Ask admin")) {
+                action: AurotroneChatStatus.Action(title: String(localized: "Ask admin")) {
                     #if os(iOS)
                     ChatRunBlockingFailure.shareAdminRequest()
                     #endif
@@ -103,7 +103,7 @@ enum ChatRunBlockingFailure: Equatable {
     @MainActor
     private static func shareAdminRequest() {
         let request = String(localized: """
-        I’ve reached the limit for using my ChatGPT plan in O. \
+        I’ve reached the limit for using my ChatGPT plan in Aurotrone. \
         Could you increase our workspace’s usage limits so I can continue?
 
         Go to admin.openai.com → Workspace → Usage limits. Thank you!

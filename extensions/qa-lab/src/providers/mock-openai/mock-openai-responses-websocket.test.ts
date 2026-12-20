@@ -1,6 +1,6 @@
 import { on, once } from "node:events";
-import { CHECKPOINT_INSTRUCTION_MARKER } from "o/plugin-sdk/qa-runtime";
-import { rawDataToString } from "o/plugin-sdk/webhook-ingress";
+import { CHECKPOINT_INSTRUCTION_MARKER } from "aurotrone/plugin-sdk/qa-runtime";
+import { rawDataToString } from "aurotrone/plugin-sdk/webhook-ingress";
 import { expect, it, describe } from "vitest";
 import { WebSocket } from "ws";
 import { userInputs } from "./server.fixtures.test-support.js";
@@ -131,7 +131,7 @@ it("holds one continuation across a disconnect without holding its replacement",
 const customTool = { type: "custom", name: "apply_patch" };
 const namespacedTool = {
   type: "namespace",
-  name: "o_direct",
+  name: "aurotrone_direct",
   tools: [
     { ...customTool, format: { type: "grammar", syntax: "lark", definition: "start: /.+/" } },
   ],
@@ -158,7 +158,7 @@ it.each([false, true])(
       expect(item).toMatchObject({
         type: "custom_tool_call",
         name: "apply_patch",
-        ...(namespaced ? { namespace: "o_direct" } : {}),
+        ...(namespaced ? { namespace: "aurotrone_direct" } : {}),
       });
     }
     expect(call.call_id).toEqual(expect.any(String));

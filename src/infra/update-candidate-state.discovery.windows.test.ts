@@ -16,7 +16,7 @@ it("keeps namespaced update versions stable when supplemental discovery returns 
   mockProcessPlatform("win32");
   const plainRoot = String.raw`C:\Users\me\.aurotrone`;
   const stateDir = path.toNamespacedPath(plainRoot);
-  const relative = String.raw`agents\main\agent\o-agent.sqlite`;
+  const relative = String.raw`agents\main\agent\aurotrone-agent.sqlite`;
   const agent = path.join(stateDir, relative);
   const plainAgent = path.join(plainRoot, relative);
   const retainedPlugin = path.join(plainRoot, "matrix", "accounts", "retained", "state.sqlite");

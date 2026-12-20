@@ -14,7 +14,7 @@ import {
 } from "../shared/subagent-completion.js";
 import { TRAJECTORY_RUNTIME_DATA_STRING_MAX_CHARS } from "../trajectory/paths.js";
 
-export const NESTED_TOOL_ACTIVITY_CUSTOM_TYPE = "o.nested-tool.v1";
+export const NESTED_TOOL_ACTIVITY_CUSTOM_TYPE = "aurotrone.nested-tool.v1";
 
 const omittedResultText = "[Nested tool output omitted: exceeds display limit]";
 

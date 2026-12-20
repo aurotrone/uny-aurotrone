@@ -1,11 +1,11 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { createSubsystemLogger } from "o/plugin-sdk/logging-core";
-import { sleepWithAbort } from "o/plugin-sdk/retry-runtime";
-import { createSecretFileAtomic, tryReadSecretFileSync } from "o/plugin-sdk/secret-file";
-import { extractErrorCode } from "o/plugin-sdk/security-runtime";
-import { resolveOAuthDir } from "o/plugin-sdk/state-paths";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/logging-core";
+import { sleepWithAbort } from "aurotrone/plugin-sdk/retry-runtime";
+import { createSecretFileAtomic, tryReadSecretFileSync } from "aurotrone/plugin-sdk/secret-file";
+import { extractErrorCode } from "aurotrone/plugin-sdk/security-runtime";
+import { resolveOAuthDir } from "aurotrone/plugin-sdk/state-paths";
 
 const log = createSubsystemLogger("browser").child("extension-relay");
 
@@ -153,7 +153,7 @@ export function readExtensionRelayToken(env: NodeJS.ProcessEnv = process.env): s
 }
 
 async function relaySecretError(secretPath: string, problem: string): Promise<Error> {
-  const { formatCliCommand } = await import("o/plugin-sdk/setup-tools");
+  const { formatCliCommand } = await import("aurotrone/plugin-sdk/setup-tools");
   return new Error(
     `Browser extension relay secret ${secretPath} ${problem}. Move it aside, then run ` +
       `\`${formatCliCommand("aurotrone browser extension pair")}\` to create a new secret and re-pair the Chrome extension.`,

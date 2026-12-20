@@ -19,7 +19,7 @@ import { mockSystemAccountHome } from "../../daemon/service.test-helpers.js";
 import * as systemdExec from "../../daemon/systemd-exec.js";
 import * as systemdScope from "../../daemon/systemd-scope.js";
 import { resolveRuntimeWorkerUrl } from "../../infra/runtime-worker-url.js";
-import * as tempRoot from "../../infra/tmp-o-dir.js";
+import * as tempRoot from "../../infra/tmp-aurotrone-dir.js";
 import { createManagedHandoffLeaseStore } from "../../infra/update-managed-service-handoff-lease.js";
 import { runUtf8CommandWithTimeout } from "../../process/exec.js";
 import { restoreMocksAndEnvs } from "../../test-utils/mock-cleanup.js";
@@ -70,7 +70,7 @@ beforeEach(() => {
     vi.stubEnv(key, undefined);
   }
   vi.stubEnv("AUROTRONE_STATE_DIR", env.AUROTRONE_STATE_DIR!);
-  vi.spyOn(tempRoot, "resolvePreferredOTmpDir").mockReturnValue(control);
+  vi.spyOn(tempRoot, "resolvePreferredAurotroneTmpDir").mockReturnValue(control);
   vi.spyOn(systemdScope, "findInstalledSystemdGatewayScope").mockResolvedValue({
     scope: "user",
     unitName: "fixture-A.service",

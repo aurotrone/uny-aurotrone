@@ -2,7 +2,7 @@ import { normalizeOptionalLowercaseString } from "@aurotrone/normalization-core/
 import { sanitizeForLog } from "../../../../packages/terminal-core/src/ansi.js";
 import { listExplicitlyDisabledChannelIdsForConfig } from "../../../channels/config-presence.js";
 import type { AmbientEnvTriggerPolicy } from "../../../channels/config-presence.js";
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 import type { HealthFinding } from "../../../flows/health-checks.js";
 import {
   hasExplicitChannelConfig,
@@ -44,9 +44,9 @@ type ScanConfiguredChannelPluginBlockerOptions = {
 };
 
 export function scanConfiguredChannelPluginBlockers(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   env: NodeJS.ProcessEnv = process.env,
-  activationSourceConfig: OConfig = cfg,
+  activationSourceConfig: AurotroneConfig = cfg,
   options: ScanConfiguredChannelPluginBlockerOptions = {},
 ): ChannelPluginBlockerHit[] {
   const explicitChannelIds = listExplicitConfiguredChannelIdsForConfig(cfg)
@@ -136,7 +136,7 @@ export function scanConfiguredChannelPluginBlockers(
       )
       .map((plugin): ChannelOwnerState => {
         const resolveBase = (
-          config: OConfig,
+          config: AurotroneConfig,
           normalizedConfig: ReturnType<typeof normalizePluginsConfig>,
         ) => {
           const bundledChannelConfigured =

@@ -1,4 +1,4 @@
-import type { DecisionRuntimeV2 } from "o/plugin-sdk/decisions";
+import type { DecisionRuntimeV2 } from "aurotrone/plugin-sdk/decisions";
 import { afterEach, expect, it, vi } from "vitest";
 import { memoryFixture, useTestTempDirs } from "../extensions/knowledge/test-api.js";
 import { resetDecisionTestRuntime } from "../src/agents/decision-inference.test-support.js";

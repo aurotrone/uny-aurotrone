@@ -25,7 +25,7 @@ export function resolvePinnedMainDmOwnerFromAllowlist(params: {
   return normalizedOwners.size === 1 && owner ? owner : null;
 }
 
-/** @deprecated Use `resolveChannelMessageIngress` from `o/plugin-sdk/channel-ingress-runtime`. */
+/** @deprecated Use `resolveChannelMessageIngress` from `aurotrone/plugin-sdk/channel-ingress-runtime`. */
 export { resolveEffectiveAllowFromLists };
 
 export type DmGroupAccessDecision = "allow" | "block" | "pairing";
@@ -59,7 +59,7 @@ const dmGroupAccess = (
  * Resolve sender access for `dmPolicy=open`, where `*` means fully open and a configured
  * allowlist still restricts the accepted sender set.
  *
- * @deprecated Use `resolveChannelMessageIngress` from `o/plugin-sdk/channel-ingress-runtime`.
+ * @deprecated Use `resolveChannelMessageIngress` from `aurotrone/plugin-sdk/channel-ingress-runtime`.
  */
 export function resolveOpenDmAllowlistAccess(params: {
   effectiveAllowFrom: Array<string | number>;
@@ -92,7 +92,7 @@ type DmGroupAccessInputParams = {
   isSenderAllowed: (allowFrom: string[]) => boolean;
 };
 
-/** @deprecated Use `resolveChannelMessageIngress` or `readChannelIngressStoreAllowFromForDmPolicy` from `o/plugin-sdk/channel-ingress-runtime`. */
+/** @deprecated Use `resolveChannelMessageIngress` or `readChannelIngressStoreAllowFromForDmPolicy` from `aurotrone/plugin-sdk/channel-ingress-runtime`. */
 export { readChannelIngressStoreAllowFromForDmPolicy as readStoreAllowFromForDmPolicy } from "../channels/message-access/store-allow-from.js";
 
 function resolveLegacyDmGroupAccessDecision(params: {
@@ -173,7 +173,7 @@ function resolveLegacyDmGroupAccessDecision(params: {
 /**
  * Resolve legacy DM/group sender admission and return the effective allowlists used.
  *
- * @deprecated Use `resolveChannelMessageIngress` from `o/plugin-sdk/channel-ingress-runtime`.
+ * @deprecated Use `resolveChannelMessageIngress` from `aurotrone/plugin-sdk/channel-ingress-runtime`.
  */
 export function resolveDmGroupAccessWithLists(params: DmGroupAccessInputParams): {
   decision: DmGroupAccessDecision;

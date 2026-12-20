@@ -4,9 +4,9 @@ import { createInterface } from "node:readline";
 import { stripVTControlCharacters } from "node:util";
 import { expect, it, onTestFinished } from "vitest";
 import { createConfigIO } from "../config/io.factory.js";
-import { closeOStateDatabaseByPathAsync } from "../state/o-state-db-cache.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { closeAurotroneStateDatabaseByPathAsync } from "../state/aurotrone-state-db-cache.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { runCliProcessChild } from "./cli-process-child.test-helpers.js";
 import { startGateway } from "./gateway-backed-exit.test-helpers.js";
 
@@ -24,17 +24,17 @@ const INITIALIZE_FRAME = {
 };
 
 async function createAcpProcessEnv(): Promise<NodeJS.ProcessEnv> {
-  const state = await createOTestState({
+  const state = await createAurotroneTestState({
     applyEnv: false,
     label: "acp-process",
     scenario: "minimal",
   });
   onTestFinished(() => state.cleanup());
-  const { path: databasePath } = openOStateDatabase({ env: state.env });
+  const { path: databasePath } = openAurotroneStateDatabase({ env: state.env });
   try {
     await createConfigIO({ env: state.env, configPath: state.configPath }).loadConfigAsync();
   } finally {
-    await closeOStateDatabaseByPathAsync(databasePath);
+    await closeAurotroneStateDatabaseByPathAsync(databasePath);
   }
   return {
     ...state.env,
@@ -76,7 +76,7 @@ async function waitForJsonLine(child: ChildProcessWithoutNullStreams, id: number
 
 it("exits when the client disconnects after sending an initialize frame", async () => {
   const result = await runCliProcessChild({
-    nodeArgs: [path.resolve("o.mjs"), "acp", "--require-existing"],
+    nodeArgs: [path.resolve("aurotrone.mjs"), "acp", "--require-existing"],
     env: await createAcpProcessEnv(),
     input: `${JSON.stringify(INITIALIZE_FRAME)}\n`,
   });
@@ -93,7 +93,7 @@ it("processes an initialize frame buffered before Gateway hello", async () => {
   try {
     let response: Record<string, unknown> | undefined;
     const result = await runCliProcessChild({
-      nodeArgs: [path.resolve("o.mjs"), "acp", "--require-existing", "--url", gateway.url],
+      nodeArgs: [path.resolve("aurotrone.mjs"), "acp", "--require-existing", "--url", gateway.url],
       env,
       interact: async (runningChild) => {
         const responsePromise = waitForJsonLine(runningChild, INITIALIZE_FRAME.id);

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { OConfig } from "../config/config.js";
+import type { AurotroneConfig } from "../config/config.js";
 import { collectSecurityAuditFindings } from "./audit.test-support.js";
 
-type ExecConfig = NonNullable<NonNullable<OConfig["tools"]>["exec"]>;
-function execConfig(global: ExecConfig, agent?: ExecConfig): OConfig {
+type ExecConfig = NonNullable<NonNullable<AurotroneConfig["tools"]>["exec"]>;
+function execConfig(global: ExecConfig, agent?: ExecConfig): AurotroneConfig {
   return {
     tools: { exec: global },
     agents: { entries: agent ? { ops: { tools: { exec: agent } } } : { main: {} } },
@@ -63,7 +63,7 @@ describe("security audit exec safe-bin findings", () => {
     const riskyGlobalTrustedDirs =
       process.platform === "win32"
         ? [String.raw`C:\Users\ci-user\bin`, String.raw`C:\Users\ci-user\.local\bin`]
-        : ["/usr/local/bin", "/tmp/o-safe-bins"];
+        : ["/usr/local/bin", "/tmp/aurotrone-safe-bins"];
     const finding = await findWarning(
       "safe_bin_trusted_dirs_risky",
       { safeBinTrustedDirs: riskyGlobalTrustedDirs },

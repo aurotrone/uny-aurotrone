@@ -13,9 +13,9 @@ import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
 const gitFixture = vi.hoisted(() => ({ root: "" }));
 
-vi.mock("../infra/o-root.js", async (original) => ({
-  ...(await original<typeof import("../infra/o-root.js")>()),
-  resolveOPackageRoot: async () => gitFixture.root,
+vi.mock("../infra/aurotrone-root.js", async (original) => ({
+  ...(await original<typeof import("../infra/aurotrone-root.js")>()),
+  resolveAurotronePackageRoot: async () => gitFixture.root,
 }));
 vi.mock("../infra/detect-package-manager.js", () => ({ detectPackageManager: async () => "pnpm" }));
 vi.mock("../infra/update-run-ledger.js", () => ({ getLatestUpdateFetchFailure: () => undefined }));
@@ -57,7 +57,7 @@ const successfulGit = createCommandResult({ pid: 1 });
 
 beforeEach(() => {
   vi.useFakeTimers();
-  const stateDir = tempDirs.make("o-status-git-probe-");
+  const stateDir = tempDirs.make("aurotrone-status-git-probe-");
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   gitFixture.root = path.join(stateDir, "repo");
   fs.mkdirSync(path.join(gitFixture.root, ".git"), { recursive: true });

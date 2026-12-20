@@ -1,4 +1,4 @@
-import type { OConfig } from "../../../config/types.o.js";
+import type { AurotroneConfig } from "../../../config/types.aurotrone.js";
 
 export type MutableRecord = Record<string, unknown>;
 
@@ -20,7 +20,7 @@ export type DisabledCodexPluginRouteIssue = Omit<CodexRuntimeRouteHit, "agentId"
 };
 
 export type ConfigRouteRepairResult = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   changes: CodexRouteHit[];
   runtimePolicyChanges: string[];
 };

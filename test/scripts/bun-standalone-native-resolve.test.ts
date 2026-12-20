@@ -74,7 +74,7 @@ const adapter = createStandaloneNativeAdapter({ runtimeRoot: root, parse: create
 const finalized = adapter.finalize({ metafile: { inputs: { [path.join(library, "entry.cjs")]: {} } } });
 const context = vm.createContext({ root, path, fileURLToPath });
 vm.runInContext(adapter.bootstrap.replace(/^import[^\\n]+\\n/, "").replace(finalized.bootstrapReplacement.search, finalized.bootstrapReplacement.replacement), context);
-console.log(context.__oStandaloneNativeResolve(path.join(root, "caller.cjs"), "fixture/alias"));
+console.log(context.__aurotroneStandaloneNativeResolve(path.join(root, "caller.cjs"), "fixture/alias"));
 `,
   );
   return { root, result: spawnSync("node", [runner], { encoding: "utf8" }) };

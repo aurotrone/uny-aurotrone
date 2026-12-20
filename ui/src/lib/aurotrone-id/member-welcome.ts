@@ -1,15 +1,15 @@
 import type { UsersPrefsGetResult } from "../../../../packages/gateway-protocol/src/schema/users.ts";
-import { AurotroneIdEmailDisplayName } from "../../../../src/shared/o-id-email-display-name.js";
+import { openAuroIdEmailDisplayName } from "../../../../src/shared/aurotrone-id-email-display-name.js";
 import type { GatewayBrowserClient } from "../../api/gateway.ts";
 import type { ApplicationGateway } from "../../app/gateway.ts";
 import { hasEmbedderTransport } from "../../app/remote-ingress.ts";
 import type { AuthenticatedUser } from "../../app/user-profile.ts";
 import { getSafeLocalStorage } from "../../local-storage.ts";
-import type { OIdStatusResult } from "./types.ts";
+import type { AurotroneIdStatusResult } from "./types.ts";
 
-const MEMBER_WELCOME_ANSWERED_PREFERENCE_KEY = "ui.oId.memberWelcomeAnswered";
-const ANSWERED_KEY_PREFIX = "o.oId.memberWelcome.v1:";
-const SETTLED_KEY = "o.oId.memberWelcome.settled.v1";
+const MEMBER_WELCOME_ANSWERED_PREFERENCE_KEY = "ui.aurotroneId.memberWelcomeAnswered";
+const ANSWERED_KEY_PREFIX = "aurotrone.aurotroneId.memberWelcome.v1:";
+const SETTLED_KEY = "aurotrone.aurotroneId.memberWelcome.settled.v1";
 
 type MemberWelcome = {
   accountId: string;
@@ -24,7 +24,7 @@ export type MemberWelcomeState =
   | { kind: "pending" }
   | { kind: "due"; client: GatewayBrowserClient; self: AuthenticatedUser; welcome: MemberWelcome };
 
-function memberWelcomeFor(status: OIdStatusResult): MemberWelcome | null {
+function memberWelcomeFor(status: AurotroneIdStatusResult): MemberWelcome | null {
   const member = status.connection;
   if (member?.kind !== "member") {
     return null;
@@ -32,7 +32,7 @@ function memberWelcomeFor(status: OIdStatusResult): MemberWelcome | null {
   const currentName = member.displayName?.trim() || null;
   if (
     currentName &&
-    currentName !== AurotroneIdEmailDisplayName(member.email) &&
+    currentName !== openAuroIdEmailDisplayName(member.email) &&
     currentName.toLowerCase() !== member.email?.trim().toLowerCase()
   ) {
     return null;
@@ -115,7 +115,7 @@ function createMemberWelcomeOwner(gateway: ApplicationGateway) {
     }
     client = next;
     void next
-      .request<OIdStatusResult>("oId.status", {})
+      .request<AurotroneIdStatusResult>("aurotroneId.status", {})
       .then(async (status) => {
         const welcome = memberWelcomeFor(status);
         const pending =

@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { createOAuthRefreshCredential } from "./credential-fixtures.test-support.js";
 import { resolveExternalCliAuthOverlayScopeFromSelection } from "./external-cli-auth-selection.js";
 import type { AuthProfileStore } from "./types.js";
 
 vi.mock("../model-runtime-aliases.js", () => ({
   resolveCliRuntimeExecutionProvider: vi.fn(
-    (params: { cfg?: OConfig; provider?: string; modelId?: string }) => {
+    (params: { cfg?: AurotroneConfig; provider?: string; modelId?: string }) => {
       const modelKey =
         params.provider && params.modelId ? `${params.provider}/${params.modelId}` : undefined;
       return modelKey
@@ -19,13 +19,13 @@ vi.mock("../model-runtime-aliases.js", () => ({
 const cliId = "anthropic:claude-cli";
 const apiId = "anthropic:api";
 const externalScope = { providerIds: ["claude-cli"], ignoreAutoPreferredProfile: true };
-const authProfiles: NonNullable<OConfig["auth"]>["profiles"] = {
+const authProfiles: NonNullable<AurotroneConfig["auth"]>["profiles"] = {
   [apiId]: { provider: "anthropic", mode: "api_key" },
   [cliId]: { provider: "claude-cli", mode: "oauth" },
 };
 
 function resolveScope(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   store?: AuthProfileStore;
   userPinnedAuthProfileId?: string;
 }) {
@@ -58,7 +58,7 @@ describe("resolveExternalCliAuthOverlayScopeFromSelection", () => {
   ] as const)("resolves ordered %s auth with pin %s", (ordered, pin, expected) => {
     const cfg = {
       auth: { order: { anthropic: [ordered] }, profiles: authProfiles },
-    } satisfies OConfig;
+    } satisfies AurotroneConfig;
     expect(resolveScope({ cfg, userPinnedAuthProfileId: pin })).toEqual(expected);
   });
 });

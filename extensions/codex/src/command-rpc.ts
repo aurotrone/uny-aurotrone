@@ -1,17 +1,17 @@
-import { prepareAgentRuntimeAuth } from "o/plugin-sdk/agent-harness-runtime";
-import { resolveAgentWorkspaceDir } from "o/plugin-sdk/agent-runtime";
+import { prepareAgentRuntimeAuth } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { resolveAgentWorkspaceDir } from "aurotrone/plugin-sdk/agent-runtime";
 import {
   resolveAgentDir,
   resolveSessionAgentIdsStrict,
-} from "o/plugin-sdk/agent-scope-runtime";
-import { resolveSessionModelRef } from "o/plugin-sdk/model-session-runtime";
-import { resolveApiKeyForProvider } from "o/plugin-sdk/provider-auth-runtime";
+} from "aurotrone/plugin-sdk/agent-scope-runtime";
+import { resolveSessionModelRef } from "aurotrone/plugin-sdk/model-session-runtime";
+import { resolveApiKeyForProvider } from "aurotrone/plugin-sdk/provider-auth-runtime";
 import {
   captureSessionEntryCurrentCheckAsync,
   composeSessionEntryCommitGuards,
   type PreparedSessionSourceAssertion,
-} from "o/plugin-sdk/session-binding-runtime";
-import { resolveStorePath } from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/session-binding-runtime";
+import { resolveStorePath } from "aurotrone/plugin-sdk/session-store-runtime";
 import { closeCodexStartupClientBestEffort } from "./app-server/attempt-client-cleanup.js";
 import { prepareCodexAppServerAuthBinding } from "./app-server/auth-binding.js";
 import { resolveCodexAppServerPreparedAuthHandoff } from "./app-server/auth-bridge.js";

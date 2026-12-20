@@ -26,7 +26,7 @@ const notice = {
   severity: "info",
   message: "SDK compatibility notice from the Gateway.",
   removalDate: "2026-10-01",
-  migrationGuideUrl: "https://docs.o.ai/plugins/sdk-migration/how-to-migrate",
+  migrationGuideUrl: "https://docs.aurotrone.ai/plugins/sdk-migration/how-to-migrate",
   apis: [
     {
       id: "cron-store-path:resolveCronStorePath",

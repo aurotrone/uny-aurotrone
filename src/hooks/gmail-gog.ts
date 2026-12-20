@@ -23,7 +23,7 @@ export type GogUpgrade = {
 };
 export type GogUpgradeInspection = GogUpgrade | { eligible: false; reason: string };
 
-const GOG_FORMULAE = new Set(["gogcli", "o/tap/gogcli", "aarav/tap/gogcli"]);
+const GOG_FORMULAE = new Set(["gogcli", "aurotrone/tap/gogcli", "aurotrone/tap/gogcli"]);
 
 function completeOutput(result: SpawnResult): boolean {
   if (result.cleanup === "uncertain") {

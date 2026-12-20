@@ -3,9 +3,9 @@ import {
   WORKBOARD_VERIFICATION_OUTCOMES,
   type WorkboardCard,
 } from "@aurotrone/workboard-contract";
-import { jsonResult, readStringParam } from "o/plugin-sdk/core";
-import { resolveIntegerOption } from "o/plugin-sdk/number-runtime";
-import type { AnyAgentTool, OPluginToolContext } from "o/plugin-sdk/plugin-entry";
+import { jsonResult, readStringParam } from "aurotrone/plugin-sdk/core";
+import { resolveIntegerOption } from "aurotrone/plugin-sdk/number-runtime";
+import type { AnyAgentTool, AurotronePluginToolContext } from "aurotrone/plugin-sdk/plugin-entry";
 import { Type } from "typebox";
 import { redactClaimToken } from "./card-redaction.js";
 import { normalizeCappedStringList } from "./store-string-lists.js";
@@ -19,7 +19,7 @@ import {
 } from "./tools-card-mutations.js";
 import { createWorkboardOrchestrationTools } from "./tools-orchestration.js";
 
-function contextOwner(ctx: OPluginToolContext | undefined): string {
+function contextOwner(ctx: AurotronePluginToolContext | undefined): string {
   return ctx?.agentId || ctx?.sessionKey || ctx?.sessionId || "agent";
 }
 
@@ -223,7 +223,7 @@ const toolSchemas = {
 };
 
 export function createWorkboardTools(params: {
-  context?: OPluginToolContext;
+  context?: AurotronePluginToolContext;
   store: WorkboardStore;
   gateway?: Parameters<typeof createWorkboardOrchestrationTools>[0]["gateway"];
 }): AnyAgentTool[] {

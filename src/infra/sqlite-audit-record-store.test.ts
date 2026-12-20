@@ -2,10 +2,10 @@ import { DeleteQueryNode } from "kysely";
 import { afterEach, expect, it, vi } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { getNodeSqliteKysely } from "./kysely-sync.js";
 import {
   createSqliteAuditRecordReader,
@@ -24,7 +24,7 @@ function createSqliteAuditRecordStore<T>(
     ...createNativeSqliteAuditRecordStore<T>(options),
     register(key: string, value: T, createdAt = Date.now()): void {
       const record = prepareSqliteAuditRecord(options.scope, { key, value, createdAt });
-      runOStateWriteTransaction(
+      runAurotroneStateWriteTransaction(
         ({ db }) => createSqliteAuditRecordKernel<T>(db, options).register(record),
         options,
       );
@@ -36,7 +36,7 @@ const tempDirs = createTempDirTracker();
 afterEach(async () => {
   vi.restoreAllMocks();
   try {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   } finally {
     tempDirs.cleanup();
   }
@@ -45,7 +45,7 @@ afterEach(async () => {
 function fixture<T = { value: number }>(
   scope: string,
   maxEntries = 2,
-  env = { ...process.env, AUROTRONE_STATE_DIR: tempDirs.make("o-audit-") },
+  env = { ...process.env, AUROTRONE_STATE_DIR: tempDirs.make("aurotrone-audit-") },
 ) {
   const options = { scope, maxEntries, env };
   return {
@@ -73,7 +73,7 @@ function rejectPruning(
   message: string,
   temporary = false,
 ) {
-  const { db } = openOStateDatabase(options);
+  const { db } = openAurotroneStateDatabase(options);
   db.exec(`CREATE ${temporary ? "TEMP" : ""} TRIGGER reject_pruning BEFORE DELETE ON diagnostic_events
   WHEN OLD.scope = '${options.scope}' AND OLD.event_key = 'one'
   BEGIN SELECT RAISE(ABORT, '${message}'); END;`);
@@ -116,7 +116,7 @@ it("scans older config edits and rejects all facts when a later page is corrupt"
   await expectFacts(1, false);
 
   native.upsert("write-8", { event: "config.external" }, 8);
-  const { db } = openOStateDatabase(options);
+  const { db } = openAurotroneStateDatabase(options);
   db.prepare("UPDATE diagnostic_events SET payload_json = ? WHERE scope = ? AND event_key = ?").run(
     "{",
     options.scope,
@@ -201,7 +201,7 @@ it("prunes a legacy batch with one delete while preserving runtime rows and othe
   const { store: sibling } = fixture("other-scope", 3, options.env);
   store.register("runtime", { value: 100 }, 0);
   sibling.register("legacy-0", { value: 200 }, 1);
-  const { db } = openOStateDatabase(options);
+  const { db } = openAurotroneStateDatabase(options);
   const compile = vi.spyOn(getNodeSqliteKysely(db).getExecutor(), "compileQuery");
 
   store.registerLegacyMany(
@@ -254,7 +254,7 @@ it("rolls back failed pruning and lets a caller-owned transaction continue", asy
   expect(append).toThrow("audit pruning refused");
   expect(store.latest({ limit: 3 })).toEqual(before);
 
-  runOStateWriteTransaction(() => {
+  runAurotroneStateWriteTransaction(() => {
     expect(append).toThrow("audit pruning refused");
     store.upsert("two", { value: 20 }, 20);
   }, options);

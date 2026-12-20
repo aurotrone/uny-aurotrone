@@ -1,4 +1,4 @@
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { expect, it, vi } from "vitest";
 import { buildAskPrompt } from "./prompts.js";
 import { LogbookStore } from "./store.js";

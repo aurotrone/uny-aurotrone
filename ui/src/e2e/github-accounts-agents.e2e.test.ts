@@ -44,7 +44,7 @@ const configWith = (ownAccounts: readonly string[], sharedAuthor = "Shared") => 
 
 async function installGitHubAccounts(page: Page) {
   await page.addInitScript(() => {
-    const mock = (window as MockGatewayWindow).oControlUiE2eGateway!;
+    const mock = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
     const facts = (login: string, source: string, credentialKind: string) => ({
       source,
       credentialKind,
@@ -102,7 +102,7 @@ suite.define(() => {
         });
         await installGitHubAccounts(page);
         await page.addInitScript(() => {
-          (window as MockGatewayWindow).oControlUiE2eGateway!.deferNext(
+          (window as MockGatewayWindow).aurotroneControlUiE2eGateway!.deferNext(
             "tools.github.status",
             { agentId: "pr-irrigator", selectedScope: "agent" },
           );

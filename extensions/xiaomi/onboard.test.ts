@@ -1,4 +1,4 @@
-import { expectProviderOnboardMergedLegacyConfig } from "o/plugin-sdk/provider-test-contracts";
+import { expectProviderOnboardMergedLegacyConfig } from "aurotrone/plugin-sdk/provider-test-contracts";
 import { describe, expect, it } from "vitest";
 import {
   applyXiaomiConfig,

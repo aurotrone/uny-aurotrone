@@ -1,5 +1,5 @@
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import { captureOStateReadWorkerContext } from "../state/o-state-worker-context.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import { captureAurotroneStateReadWorkerContext } from "../state/aurotrone-state-worker-context.js";
 import { resolveAllowFromAccountId, safeChannelKey } from "./pairing-store-keys.js";
 import type { PairingChannel } from "./pairing-store.types.js";
 
@@ -10,8 +10,8 @@ export async function readChannelAllowFromStore(
 ): Promise<string[]> {
   const resolvedAccountId = resolveAllowFromAccountId(accountId);
   const channelKey = safeChannelKey(channel);
-  const context = captureOStateReadWorkerContext({ env });
-  const result = await executeExistingOStateRead(
+  const context = captureAurotroneStateReadWorkerContext({ env });
+  const result = await executeExistingAurotroneStateRead(
     { path: context.admission.databasePath, env: context.environment },
     { type: "pairing.allowFrom", input: { channel: channelKey, accountId: resolvedAccountId } },
     { context, current: true },

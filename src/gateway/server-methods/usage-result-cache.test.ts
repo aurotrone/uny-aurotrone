@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createDeferred, nextEventLoopTurn } from "../../../test/helpers/promise.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { publishSessionCostUsageUpdated } from "../../infra/session-cost-usage-events.js";
 import { getAsyncWorkSignal } from "../../shared/async-work-scope.js";
 import {
@@ -22,7 +22,7 @@ function snapshot(label: string): SessionsUsageSnapshot {
 }
 
 function createReads() {
-  const config: OConfig = {};
+  const config: AurotroneConfig = {};
   const reads: Array<{ label: string; signal?: AbortSignal; release: () => void }> = [];
   const call = (params: {
     label: string;

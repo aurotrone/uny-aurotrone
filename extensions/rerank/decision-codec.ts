@@ -1,4 +1,4 @@
-import type { DecisionAnswerV2, DecisionBatchV2 } from "o/plugin-sdk/decisions";
+import type { DecisionAnswerV2, DecisionBatchV2 } from "aurotrone/plugin-sdk/decisions";
 
 type RerankRequest = { readonly query: string; readonly documents: readonly string[] };
 

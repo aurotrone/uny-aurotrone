@@ -71,7 +71,7 @@ Every section heading from the previous single-page version keeps its anchor her
 - <a id="coalescing-split-send-dms-command-+-url-in-one-composition" />[Coalescing split-send DMs (command + URL in one composition)](/channels/imessage/messaging#coalescing-split-send-dms-command-+-url-in-one-composition)
 - <a id="local-mac-fast-path" />[Local Mac (fast path)](/channels/imessage/setup#local-mac-fast-path)
 - <a id="install-and-verify-imsg" />[Install and verify imsg](/channels/imessage/setup#install-and-verify-imsg)
-- <a id="configure-o" />[Configure Aurotrone](/channels/imessage/setup#configure-o)
+- <a id="configure-aurotrone" />[Configure Aurotrone](/channels/imessage/setup#configure-aurotrone)
 - <a id="start-gateway" />[Start gateway](/channels/imessage/setup#start-gateway)
 - <a id="approve-first-dm-pairing-default-dmpolicy" />[Approve first DM pairing (default dmPolicy)](/channels/imessage/setup#approve-first-dm-pairing-default-dmpolicy)
 - <a id="remote-mac-over-ssh" />[Remote Mac over SSH](/channels/imessage/setup#remote-mac-over-ssh)

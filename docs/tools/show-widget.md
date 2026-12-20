@@ -243,13 +243,13 @@ Hover over or tab to a widget's **Granted** badge to see its approved access.
 
 | Host API                                 | Behavior                                                                                                                            |
 | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `o.host.controlUiBaseUrl`         | Control UI origin plus base path. `null` outside the dashboard and before it initializes, so read it in a click handler.            |
-| `o.prompt.send(text)`             | Posts a visible message, with the `sendPrompt` rules. The `prompt` tool grant skips the per-click confirmation.                     |
-| `o.state.emit(payload)`           | Adds a session notice. At most 8 KiB; identical emissions within five seconds are combined.                                         |
-| `o.data.read(bindingId, params?)` | Reads `sessions.list`, `usage.status`, `usage.cost`, `cron.list`, `cron.status`, `agents.list`, `health`, or `github.actions.runs`. |
-| `o.data.query(queryName)`         | Runs an approved named GitHub Actions query. Session readers can use it.                                                            |
-| `o.action.run(actionId, params?)` | Runs an operator-granted plugin dashboard action.                                                                                   |
-| `o.cron.trigger(jobId)`           | Runs an existing job now. Needs the exact `cron.trigger:<jobId>` capability.                                                        |
+| `aurotrone.host.controlUiBaseUrl`         | Control UI origin plus base path. `null` outside the dashboard and before it initializes, so read it in a click handler.            |
+| `aurotrone.prompt.send(text)`             | Posts a visible message, with the `sendPrompt` rules. The `prompt` tool grant skips the per-click confirmation.                     |
+| `aurotrone.state.emit(payload)`           | Adds a session notice. At most 8 KiB; identical emissions within five seconds are combined.                                         |
+| `aurotrone.data.read(bindingId, params?)` | Reads `sessions.list`, `usage.status`, `usage.cost`, `cron.list`, `cron.status`, `agents.list`, `health`, or `github.actions.runs`. |
+| `aurotrone.data.query(queryName)`         | Runs an approved named GitHub Actions query. Session readers can use it.                                                            |
+| `aurotrone.action.run(actionId, params?)` | Runs an operator-granted plugin dashboard action.                                                                                   |
+| `aurotrone.cron.trigger(jobId)`           | Runs an existing job now. Needs the exact `cron.trigger:<jobId>` capability.                                                        |
 
 The tool schema lists active plugin read bindings and action verbs.
 
@@ -284,7 +284,7 @@ With a connected agent GitHub identity, declare a named query when the widget ne
       }
     ]
   },
-  "widget_code": "<pre id='runs'>Loading…</pre><script>o.data.query('main-ci').then(data=>{document.getElementById('runs').textContent=data.workflow_runs.map(run=>run.display_title+': '+(run.conclusion||run.status)).join('\\n')}).catch(error=>{document.getElementById('runs').textContent=String(error)});</script>"
+  "widget_code": "<pre id='runs'>Loading…</pre><script>aurotrone.data.query('main-ci').then(data=>{document.getElementById('runs').textContent=data.workflow_runs.map(run=>run.display_title+': '+(run.conclusion||run.status)).join('\\n')}).catch(error=>{document.getElementById('runs').textContent=String(error)});</script>"
 }
 ```
 
@@ -297,7 +297,7 @@ Approval shares the selected Actions fields with the widget and its session audi
 - The identity is the agent override, then the configured System identity, then native GitHub authentication. Check it in **Agent settings → Tools → GitHub account** (administrators: **Settings → Profile → GitHub accounts**). If it is unavailable, the request is blocked; reconnect it.
 - Direct fetches to `api.github.com` do not use the agent's login and share an anonymous quota.
 
-The flexible `o.data.read('github.actions.runs', params)` API needs general Gateway read access and an exact `github.actions.runs:owner/repo` tool grant. Session readers cannot use it, and the grant does not approve named queries. Parameters:
+The flexible `aurotrone.data.read('github.actions.runs', params)` API needs general Gateway read access and an exact `github.actions.runs:owner/repo` tool grant. Session readers cannot use it, and the grant does not approve named queries. Parameters:
 
 | Parameter             | Contract                                                                                                                                                                               |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -1,24 +1,24 @@
 import "./service-http-mock.test-support.js";
 import "./session-authority.test-support.js";
 import assert from "node:assert/strict";
-import type { PluginRuntime } from "o/plugin-sdk/core";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/core";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type {
   OpenAsyncKeyedStoreOptions,
   OpenKeyedStoreOptions,
   PluginStateActionAuthority,
   PluginStateCompareIntent,
-} from "o/plugin-sdk/plugin-state-runtime";
+} from "aurotrone/plugin-sdk/plugin-state-runtime";
 import {
   createPluginStateKeyedStoreForTests,
   createPluginStateSyncKeyedStoreForTests,
   importPluginStateEntriesForDoctorForTests,
-  openOStateDatabase,
+  openAurotroneStateDatabase,
   resetPluginStateStoreForTests,
-} from "o/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
-import { closeOStateDatabaseAsync } from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
+import { closeAurotroneStateDatabaseAsync } from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getClickClackDiscussionBindingStore,
@@ -39,7 +39,7 @@ import { ClickClackDiscussionService } from "./service.js";
 const sessionKey = "agent:main:persistence";
 describe("ClickClack discussion state persistence", () => {
   it("persists legacy title capability through create, sibling backfill and PATCH", async () => {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     const f = generationFixture();
     const service = f.service;
@@ -127,7 +127,7 @@ const tempDirs = useAutoCleanupTempDirTracker((cleanup) =>
     paused.forEach(({ release }) => release());
     await Promise.allSettled(paused.flatMap(({ tasks }) => tasks));
     await Promise.all(services.splice(0).map((service) => service.cleanup()));
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     cleanup();
   }),
@@ -382,7 +382,7 @@ it("denies synchronous session targets while a binding write is pending or has u
   expect(target()?.expectedSessionId).toBe(binding.sessionId);
 
   const native = f.runtime.state.openSyncKeyedStore<ClickClackDiscussionBinding>(bindingOptions);
-  const database = openOStateDatabase({ env: f.env });
+  const database = openAurotroneStateDatabase({ env: f.env });
   const exec = database.db.exec.bind(database.db);
   let injected = false;
   const failCommitReply = vi.spyOn(database.db, "exec").mockImplementation((sql) => {
@@ -579,7 +579,7 @@ describe("ClickClack pending generation persistence", () => {
       pending: { externalRef: originalRef },
     });
     await f.service.cleanup();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     resetPluginStateStoreForTests();
     const recovered = generationFixture({ env: f.env });
     await expect(

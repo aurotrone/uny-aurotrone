@@ -17,7 +17,7 @@ vi.mock("node:child_process", async (importOriginal) => ({
   spawn: spawnMock,
 }));
 // mock-isolation: The wire fixture must not mutate the host PATH.
-vi.mock("../infra/path-env.js", () => ({ ensureOCliOnPath: vi.fn() }));
+vi.mock("../infra/path-env.js", () => ({ ensureAurotroneCliOnPath: vi.fn() }));
 
 import { runAcpClientInteractive } from "./client.js";
 
@@ -124,7 +124,7 @@ describe("interactive ACP permissions", () => {
         ),
       );
     const work = runAcpClientInteractive({
-      cwd: "/tmp/o-acp-cwd",
+      cwd: "/tmp/aurotrone-acp-cwd",
       serverCommand: "fixture-acp",
     });
     cleanups.push(async () => {

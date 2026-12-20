@@ -25,7 +25,7 @@ test.each(["id", "parentId", "type", "role"] as const)(
       ...(field === "id" ? {} : { id: "message-id" }),
       message: {
         role: field === "role" ? "assistant" : "user",
-        __o: { truncated: true, reason: "oversized" },
+        __aurotrone: { truncated: true, reason: "oversized" },
       },
     });
   },
@@ -71,6 +71,6 @@ test.each([
     id,
     parentId,
     timestamp,
-    message: { role: "user", idempotencyKey, __o: { truncated: true, reason: "oversized" } },
+    message: { role: "user", idempotencyKey, __aurotrone: { truncated: true, reason: "oversized" } },
   });
 });

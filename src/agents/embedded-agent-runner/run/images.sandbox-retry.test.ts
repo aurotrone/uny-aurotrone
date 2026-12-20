@@ -29,7 +29,7 @@ const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 afterEach(() => vi.restoreAllMocks());
 
 it("records a lost sandbox image once across a real session tool loop and later turn", async () => {
-  const workspaceDir = tempDirs.make("o-image-retry-");
+  const workspaceDir = tempDirs.make("aurotrone-image-retry-");
   const inbound = path.join(workspaceDir, "media/inbound");
   await fs.mkdir(inbound, { recursive: true });
   const bytes = createSolidPngBuffer(1, 1, { r: 255, g: 0, b: 0 });

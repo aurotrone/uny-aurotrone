@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { loadavg } from "node:os";
 import { parseArgs } from "node:util";
-import type { OConfig } from "../src/config/config.js";
+import type { AurotroneConfig } from "../src/config/config.js";
 import { callGateway } from "../src/gateway/call.js";
 
 const { values } = parseArgs({
@@ -22,7 +22,7 @@ const samples = Number(values.samples);
 assert(Number.isSafeInteger(samples) && samples >= 5);
 const configs = await Promise.all(
   [values["baseline-config"], values["candidate-config"]].map(
-    async (file) => JSON.parse(await fs.readFile(file!, "utf8")) as OConfig,
+    async (file) => JSON.parse(await fs.readFile(file!, "utf8")) as AurotroneConfig,
   ),
 );
 const runs: Array<{ arm: string; sample: number; ms: number; loadavg: number[] }> = [];

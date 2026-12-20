@@ -17,7 +17,7 @@ import { runInlineFixture } from "./get-reply-inline-actions.shard-test-support.
 import {
   createHandleInlineActionsInput,
   createInlineToolDispatchFixture,
-  createOToolsMock,
+  createAurotroneToolsMock,
   createTypingController,
   mockCallArgs,
   runTestInlineActions as runBaseInlineActions,
@@ -59,7 +59,7 @@ const runTool = (
   overrides?: Parameters<typeof runInlineFixture>[1],
 ) => runInlineFixture(fixture, overrides, { senderId: "sender-1", abortKey: "sender-1" });
 
-const sessionDirs = useSessionStoreTempDirs(afterAll, "o-inline-acp-policy-");
+const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-inline-acp-policy-");
 
 const {
   buildStatusReplyMock,
@@ -197,9 +197,9 @@ describe("handleInlineActions", () => {
     handleCommandsMock.mockReset().mockResolvedValue({ shouldContinue: true, reply: undefined });
     prepareSkillCommandsForWorkspaceMock.mockReset().mockReturnValue([]);
     getChannelPluginMock.mockReset();
-    createOToolsMock.mockReset();
+    createAurotroneToolsMock.mockReset();
     buildStatusReplyMock.mockReset().mockResolvedValue({ text: "status" });
-    createOToolsMock.mockReturnValue([]);
+    createAurotroneToolsMock.mockReturnValue([]);
     getChannelPluginMock.mockImplementation((channelId?: string) =>
       channelId === "whatsapp"
         ? { commands: { skipWhenConfigEmpty: true } }
@@ -353,7 +353,7 @@ describe("handleInlineActions", () => {
       expect(typing.cleanup).toHaveBeenCalledOnce();
       expect(handleCommandsMock).not.toHaveBeenCalled();
       expect(prepareSkillCommandsForWorkspaceMock).not.toHaveBeenCalled();
-      expect(createOToolsMock).not.toHaveBeenCalled();
+      expect(createAurotroneToolsMock).not.toHaveBeenCalled();
       expect(toolExecute).not.toHaveBeenCalled();
     },
   );
@@ -462,7 +462,7 @@ describe("handleInlineActions", () => {
   });
 
   it("returns a visible error for an allowlist-hidden addressed skill", async () => {
-    const channelBody = "/office_hours@o review this";
+    const channelBody = "/office_hours@aurotrone review this";
     const normalizedBody = "/office_hours review this";
     const typing = createTypingController();
     const ctx = buildTestCtx({
@@ -515,7 +515,7 @@ describe("handleInlineActions", () => {
           : { agentId: "named-worker" },
       );
       expectReply(result, sandboxed ? "listed" : "✅ Done.");
-      expect(createOToolsMock.mock.calls[0]?.[0]).toMatchObject(
+      expect(createAurotroneToolsMock.mock.calls[0]?.[0]).toMatchObject(
         sandboxed ? { sandboxed: true } : { requesterAgentIdOverride: "named-worker" },
       );
       expect(fixture.toolExecute).toHaveBeenCalledTimes(1);
@@ -536,7 +536,7 @@ describe("handleInlineActions", () => {
     const result = await runTool(fixture);
 
     expectReply(result, "✅ Done.");
-    const toolsArgs = createOToolsMock.mock.calls[0]?.[0];
+    const toolsArgs = createAurotroneToolsMock.mock.calls[0]?.[0];
     expect(toolsArgs).toMatchObject({
       senderIsOwner: true,
       nativeChannelId: "oc_native_chat",
@@ -581,7 +581,7 @@ describe("handleInlineActions", () => {
     });
 
     expectReply(result, "❌ Tool call blocked: denied by policy");
-    const toolsArgs = createOToolsMock.mock.calls[0]?.[0];
+    const toolsArgs = createAurotroneToolsMock.mock.calls[0]?.[0];
     expect(toolsArgs).toMatchObject({ sessionId: "target-session", currentChannelId: "whatsapp" });
     expectInlineProfileCall(fixture.toolExecute, abortController.signal);
     expect(fixture.typing.cleanup).toHaveBeenCalledTimes(1);
@@ -601,7 +601,7 @@ describe("handleInlineActions", () => {
     }));
     const sessionsExecute = vi.fn(async () => ({ content: "listed" }));
     if (extraTool) {
-      createOToolsMock.mockReturnValue([
+      createAurotroneToolsMock.mockReturnValue([
         { name: "message", execute: fixture.toolExecute },
         { name: "sessions_list", execute: sessionsExecute },
       ]);
@@ -781,7 +781,7 @@ describe("sender command dispatch ownership", () => {
       .mockReset()
       .mockReturnValue(officeHoursSkillCommands(true));
     getChannelPluginMock.mockReset();
-    createOToolsMock.mockReset();
+    createAurotroneToolsMock.mockReset();
     buildStatusReplyMock.mockReset();
   });
 
@@ -840,7 +840,7 @@ describe("sender command dispatch ownership", () => {
       shape: "standalone",
       forwarded: true,
       commandName: "/help",
-      commandText: "/help@O:",
+      commandText: "/help@Aurotrone:",
       normalized: "/help",
       botUsername: "Aurotrone",
     },

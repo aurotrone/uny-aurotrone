@@ -12,7 +12,7 @@ import {
 } from "../channels/config-presence.js";
 import { hasChannelPackageState } from "../channels/plugins/package-state-probes.js";
 import { resolveConfigWidePluginManifestRegistry } from "../config/io.plugin-metadata.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveManifestActivationPluginIds } from "./activation-planner.js";
 import {
   createPluginActivationSource,
@@ -72,7 +72,7 @@ function normalizeChannelIds(channelIds: Iterable<string>): string[] {
 }
 
 export function hasExplicitChannelConfig(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   channelId: string;
 }): boolean {
   const channels = params.config.channels;
@@ -90,7 +90,7 @@ export function hasExplicitChannelConfig(params: {
   return enabled === true || hasMeaningfulChannelConfig(entry, params.channelId);
 }
 
-export function listExplicitConfiguredChannelIdsForConfig(config: OConfig): string[] {
+export function listExplicitConfiguredChannelIdsForConfig(config: AurotroneConfig): string[] {
   const channels = config.channels;
   if (!channels || typeof channels !== "object" || Array.isArray(channels)) {
     return [];
@@ -141,7 +141,7 @@ function normalizeActivationBlockedReason(reason?: string): ConfiguredChannelBlo
 function resolveChannelPluginOwnerPolicy(params: {
   plugin: PluginManifestRecord;
   normalizedConfig: ReturnType<typeof normalizePluginsConfig>;
-  rootConfig: OConfig;
+  rootConfig: AurotroneConfig;
   channelId?: string;
 }): {
   explicitBundledChannelConfig: boolean;
@@ -193,7 +193,7 @@ function addPolicySignal(
 }
 
 function loadInstalledChannelManifestRecords(params: {
-  config: OConfig;
+  config: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   manifestRecords?: readonly PluginManifestRecord[];
@@ -217,8 +217,8 @@ function loadInstalledChannelManifestRecords(params: {
 }
 
 type ConfiguredChannelPresencePolicyParams = {
-  config: OConfig;
-  activationSourceConfig?: OConfig;
+  config: AurotroneConfig;
+  activationSourceConfig?: AurotroneConfig;
   workspaceDir?: string;
   env?: NodeJS.ProcessEnv;
   includePersistedAuthState?: boolean;
@@ -550,8 +550,8 @@ export async function hasConfiguredChannelsForReadOnlyScopeAsync(
 }
 
 export function listConfiguredAnnounceChannelIdsForConfig(params: {
-  config: OConfig;
-  activationSourceConfig?: OConfig;
+  config: AurotroneConfig;
+  activationSourceConfig?: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 }): string[] {
   const disabledChannelIds = new Set(listExplicitlyDisabledChannelIdsForConfig(params.config));
@@ -588,8 +588,8 @@ export function listConfiguredAnnounceChannelIdsForConfig(params: {
 }
 
 export function resolveDiscoverableScopedChannelPluginIds(params: {
-  config: OConfig;
-  activationSourceConfig?: OConfig;
+  config: AurotroneConfig;
+  activationSourceConfig?: AurotroneConfig;
   channelIds: readonly string[];
   workspaceDir?: string;
   env: NodeJS.ProcessEnv;
@@ -641,8 +641,8 @@ export function resolveDiscoverableScopedChannelPluginIds(params: {
 }
 
 export function resolveConfiguredChannelPluginIds(params: {
-  config: OConfig;
-  activationSourceConfig?: OConfig;
+  config: AurotroneConfig;
+  activationSourceConfig?: AurotroneConfig;
   workspaceDir?: string;
   env: NodeJS.ProcessEnv;
   manifestRecords?: readonly PluginManifestRecord[];

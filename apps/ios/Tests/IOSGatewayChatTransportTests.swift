@@ -1,9 +1,9 @@
 import Foundation
-import OKit
-import OProtocol
+import AurotroneKit
+import AurotroneProtocol
 import Testing
 @testable import Aurotrone
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 struct IOSGatewayChatTransportTests {
     private actor ComposerResponseGate {
@@ -89,7 +89,7 @@ struct IOSGatewayChatTransportTests {
                 onConnected: {},
                 onDisconnected: { _ in },
                 onInvoke: { BridgeInvokeResponse(id: $0.id, ok: true) })
-            let model = OChatViewModel(
+            let model = AurotroneChatViewModel(
                 sessionKey: "agent:main:main",
                 transport: IOSGatewayChatTransport(gateway: gateway, globalAgentId: "main"))
             defer { model.detachTransport() }
@@ -170,7 +170,7 @@ struct IOSGatewayChatTransportTests {
                     // A released server's closed schema rejects the extra owner field.
                     #expect(supportsOwner == true || params["agentId"] == nil)
                     let owner = params["agentId"] as? String ??
-                        OChatSessionKey.agentID(from: params["sessionKey"] as? String) ?? "main"
+                        AurotroneChatSessionKey.agentID(from: params["sessionKey"] as? String) ?? "main"
                     payload = #"{"card":{"sessionKey":"agent:\#(owner):global","revision":1,"updatedAt":10,"markdown":"\#(owner)","steps":[]}}"#
                 }
                 socket
@@ -217,7 +217,7 @@ struct IOSGatewayChatTransportTests {
                     _ = try await transport.fetchProgressCard(sessionKey: "global", agentID: "research")
                     Issue.record("Unadvertised owner-scoped progress must not dispatch")
                 } catch let error as NSError {
-                    #expect(error.localizedDescription == OChatTransportUpgradeMessage.progressCardAgentScope)
+                    #expect(error.localizedDescription == AurotroneChatTransportUpgradeMessage.progressCardAgentScope)
                 }
             }
             let params = try await recorder.snapshot().map {
@@ -248,9 +248,9 @@ struct IOSGatewayChatTransportTests {
         let parent = "agent:main:main"
         let id = "fdda0e66-2b8a-41a1-999f-c3ef22888baf"
         let key = "agent:main:subagent:\(id)"
-        var named = OChatSessionEntry(key: key, sessionId: "first", label: key, parentSessionKey: parent)
+        var named = AurotroneChatSessionEntry(key: key, sessionId: "first", label: key, parentSessionKey: parent)
         named.derivedTitle = "Check hotel reviews"
-        var unnamed = OChatSessionEntry(key: "subagent:\(id)", displayName: id, parentSessionKey: parent)
+        var unnamed = AurotroneChatSessionEntry(key: "subagent:\(id)", displayName: id, parentSessionKey: parent)
         unnamed.label = unnamed.key
         var activity = ChatActivityChildren()
         activity.receive(.init(rows: [named, unnamed], isComplete: true))
@@ -486,7 +486,7 @@ struct IOSGatewayChatTransportTests {
              "modelSelectionPolicy":{"restricted":true,"defaultModel":"fixture/allowed"}}
             """#
         }, { transport, recorder in
-            let model = OChatViewModel(sessionKey: "agent:reviewer:sample", transport: transport)
+            let model = AurotroneChatViewModel(sessionKey: "agent:reviewer:sample", transport: transport)
             defer { model.detachTransport() }
             model.load()
             await entered.wait()
@@ -510,7 +510,7 @@ struct IOSGatewayChatTransportTests {
     @Test @MainActor func `draft loads skills without reading session tools`() async throws {
         try await self.withSessionTransport { transport, recorder in
             let saved = "agent:reviewer:saved"
-            let model = OChatViewModel(sessionKey: saved, transport: transport)
+            let model = AurotroneChatViewModel(sessionKey: saved, transport: transport)
             defer { model.detachTransport() }
             await model.loadComposerCapabilities()
             try #require(model.startNewChatDraft(agentID: "reviewer"))
@@ -532,7 +532,7 @@ struct IOSGatewayChatTransportTests {
                 await release.wait()
                 return #"{"models":[]}"#
             }, { transport, recorder in
-                let model = OChatViewModel(sessionKey: "agent:reviewer:sample", transport: transport)
+                let model = AurotroneChatViewModel(sessionKey: "agent:reviewer:sample", transport: transport)
                 defer { model.detachTransport() }
                 let first = model.presentationModelCatalogRead(session: model.currentSessionSnapshot())
                 await entered.wait()
@@ -556,9 +556,9 @@ struct IOSGatewayChatTransportTests {
 
     @Test @MainActor func pullRequestRevisitsReuseReadsUntilSummaryOrOwnerChanges() async throws {
         try await self.withSessionTransport { transport, recorder in
-            let model = OChatViewModel(sessionKey: "agent:reviewer:sample", transport: transport)
+            let model = AurotroneChatViewModel(sessionKey: "agent:reviewer:sample", transport: transport)
             func pull(_ number: Int, state: String = "open") -> ChatActivityPullRequest {
-                let summary = OSessionPullRequestSnapshot.PullRequest(
+                let summary = AurotroneSessionPullRequestSnapshot.PullRequest(
                     number: number, owner: "paper-trail", repo: "review-notes", branch: "sample", title: "Preview",
                     url: "https://github.com/paper-trail/review-notes/pull/\(number)", state: state)
                 return ChatActivityPullRequest.list(.init(pullRequests: [summary]))[0]
@@ -704,12 +704,12 @@ struct IOSGatewayChatTransportTests {
 
             let listed = try await lease.list(sessionKey: "global", agentID: "research")
             #expect(listed.sessionID == "transcript-1")
-            #expect(listed.reactions["saved-1"] == [OChatReactionSummary(
+            #expect(listed.reactions["saved-1"] == [AurotroneChatReactionSummary(
                 emoji: "👍", count: 1,
-                identities: [OChatReactionIdentity(id: "profile-viewer", label: "Alex")])])
+                identities: [AurotroneChatReactionIdentity(id: "profile-viewer", label: "Alex")])])
             let result = try await lease.set(
                 sessionKey: "global", agentID: "research", messageID: "saved-1", emoji: "👍", remove: true)
-            #expect(result == OChatReactionsSetResult(messageID: "saved-1", reactions: []))
+            #expect(result == AurotroneChatReactionsSetResult(messageID: "saved-1", reactions: []))
 
             let requests = await recorder.all()
             #expect(requests.filter { $0.method == "users.self" }.count == 1)
@@ -741,29 +741,29 @@ struct IOSGatewayChatTransportTests {
             {"id":"profile-viewer","label":"Alex"},{"id":"profile-other"}]}]
         }}
         """#.utf8))
-        guard case let .sessionReaction(event) = OChatGatewayPayloadCodec.event(from: frame) else {
+        guard case let .sessionReaction(event) = AurotroneChatGatewayPayloadCodec.event(from: frame) else {
             Issue.record("Expected a native session reaction event")
             return
         }
-        #expect(event == OChatReactionEvent(
+        #expect(event == AurotroneChatReactionEvent(
             sessionKey: "global", agentID: "research", sessionID: "transcript-1", messageID: "saved-1",
-            reactions: [OChatReactionSummary(emoji: "👍", count: 2, identities: [
-                OChatReactionIdentity(id: "profile-viewer", label: "Alex"),
-                OChatReactionIdentity(id: "profile-other"),
+            reactions: [AurotroneChatReactionSummary(emoji: "👍", count: 2, identities: [
+                AurotroneChatReactionIdentity(id: "profile-viewer", label: "Alex"),
+                AurotroneChatReactionIdentity(id: "profile-other"),
             ])]))
     }
 
     @Test func `new session roster preserves selectable choices on its captured connection`() async throws {
         try await self.withSessionTransport { transport, recorder in
             let lease = try #require(await transport.acquireNewSessionRouteLease())
-            var roster: OChatAgentsListResponse?
+            var roster: AurotroneChatAgentsListResponse?
             try await lease.loadAgents { roster = $0 }
-            #expect(roster == OChatAgentsListResponse(
+            #expect(roster == AurotroneChatAgentsListResponse(
                 defaultId: "system",
                 agents: [
-                    OChatAgentChoice(id: "zeta", name: " Zeta ", emoji: "A", workspaceGit: true),
-                    OChatAgentChoice(id: "legacy", name: "Assistant", emoji: "A"),
-                    OChatAgentChoice(id: "alpha", name: "Assistant", emoji: "A", workspaceGit: false),
+                    AurotroneChatAgentChoice(id: "zeta", name: " Zeta ", emoji: "A", workspaceGit: true),
+                    AurotroneChatAgentChoice(id: "legacy", name: "Assistant", emoji: "A"),
+                    AurotroneChatAgentChoice(id: "alpha", name: "Assistant", emoji: "A", workspaceGit: false),
                 ],
                 sessionRoutingContract: "per-sender|main|system"))
             await transport.gateway.disconnect()
@@ -861,7 +861,7 @@ struct IOSGatewayChatTransportTests {
         let skill = SkillStatus(
             name: "Weather",
             description: "Forecasts",
-            source: "o-managed",
+            source: "aurotrone-managed",
             filePath: "/tmp/weather/SKILL.md",
             baseDir: "/tmp/weather",
             skillKey: "weather",
@@ -929,7 +929,7 @@ struct IOSGatewayChatTransportTests {
                 agentid: "main", profile: "default", groups: [], notices: notice.map { [$0] })
             let status = IOSGatewayChatTransport.composerConnectorStatus(
                 server: "docs", catalog: loaded ? catalog : nil, hasTools: listed, auth: auth)
-            return OChatComposerConnector(name: "docs", baseEnabled: true, tools: [], status: status)
+            return AurotroneChatComposerConnector(name: "docs", baseEnabled: true, tools: [], status: status)
                 .listLabel(allowed: allowed)
         }
         #expect(label("mcp-not-yet-connected") == "Not connected yet")
@@ -969,23 +969,23 @@ struct IOSGatewayChatTransportTests {
     }
 
     @Test func `live routing guard permits an identity still loading`() {
-        #expect(OChatSessionRoutingContract.expectedValue(
+        #expect(AurotroneChatSessionRoutingContract.expectedValue(
             nil,
             serverSupportsGuard: true) == nil)
-        #expect(OChatSessionRoutingContract.expectedValue(
+        #expect(AurotroneChatSessionRoutingContract.expectedValue(
             " per-sender|main|reviewer ",
             serverSupportsGuard: true) == "per-sender|main|reviewer")
-        #expect(OChatSessionRoutingContract.expectedValue(
+        #expect(AurotroneChatSessionRoutingContract.expectedValue(
             "per-sender|main|reviewer",
             serverSupportsGuard: false) == nil)
     }
 
     @Test func `routing contract round trips a delimited legacy main key`() throws {
-        let contract = try #require(OChatSessionRoutingContract.make(
+        let contract = try #require(AurotroneChatSessionRoutingContract.make(
             scope: "per-sender",
             mainKey: "team|primary",
             defaultAgentID: "main"))
-        let components = try #require(OChatSessionRoutingContract.parse(contract))
+        let components = try #require(AurotroneChatSessionRoutingContract.parse(contract))
         #expect(components.scope == "per-sender")
         #expect(components.mainKey == "team|primary")
         #expect(components.defaultAgentID == "main")
@@ -1090,7 +1090,7 @@ struct IOSGatewayChatTransportTests {
                 key: "global",
                 expectedSessionID: " session-a ",
                 snoozedUntil: .until(Date(timeIntervalSince1970: 2_000_000_000.125)))
-            let erasedTransport: any OChatTransport = transport
+            let erasedTransport: any AurotroneChatTransport = transport
             try await erasedTransport.patchSession(
                 key: "global",
                 expectedSessionID: "session-a",
@@ -1158,11 +1158,11 @@ struct IOSGatewayChatTransportTests {
             _ = try await transport.patchSessionSettings(
                 sessionKey: "global",
                 agentID: nil,
-                patch: OChatSessionSettingsPatch(verboseLevel: .some("full")))
+                patch: AurotroneChatSessionSettingsPatch(verboseLevel: .some("full")))
             _ = try await transport.patchSessionSettings(
                 sessionKey: "global",
                 agentID: nil,
-                patch: OChatSessionSettingsPatch(verboseLevel: .some(nil)))
+                patch: AurotroneChatSessionSettingsPatch(verboseLevel: .some(nil)))
 
             let requests = await recorder.all()
             #expect(requests.count == 2)
@@ -1181,11 +1181,11 @@ struct IOSGatewayChatTransportTests {
             _ = try await transport.patchSessionSettings(
                 sessionKey: "global",
                 agentID: nil,
-                patch: OChatSessionSettingsPatch(fastMode: .some(.on)))
+                patch: AurotroneChatSessionSettingsPatch(fastMode: .some(.on)))
             _ = try await transport.patchSessionSettings(
                 sessionKey: "global",
                 agentID: nil,
-                patch: OChatSessionSettingsPatch(fastMode: .some(nil)))
+                patch: AurotroneChatSessionSettingsPatch(fastMode: .some(nil)))
 
             let requests = await recorder.all()
             #expect(requests.count == 2)
@@ -1338,7 +1338,7 @@ struct IOSGatewayChatTransportTests {
                 idempotencyKey: "guarded-idempotency",
                 attachments: [])
             Issue.record("Expected guarded sendMessage to fail before dispatch")
-        } catch is OChatTransportSendError {
+        } catch is AurotroneChatTransportSendError {
             // Expected: a missing route never reached chat.send.
         } catch {
             Issue.record("Expected a typed pre-dispatch failure, got \(error)")
@@ -1383,7 +1383,7 @@ struct IOSGatewayChatTransportTests {
             payload: payload,
             seq: 1,
             stateversion: nil)
-        let mapped = OChatGatewayPayloadCodec.event(from: frame)
+        let mapped = AurotroneChatGatewayPayloadCodec.event(from: frame)
 
         switch mapped {
         case let .sessionMessage(message):
@@ -1403,7 +1403,7 @@ struct IOSGatewayChatTransportTests {
         let original = Self.canonicalAssistantMessage(timestamp: 1234.5)
         let replay = Self.canonicalAssistantMessage(timestamp: 5678.5)
 
-        let messages = OChatViewModel.dedupeMessages([original, replay])
+        let messages = AurotroneChatViewModel.dedupeMessages([original, replay])
 
         #expect(messages.count == 1)
         #expect(messages.first?.transcriptMessageID == "canonical-assistant-1")
@@ -1415,7 +1415,7 @@ struct IOSGatewayChatTransportTests {
             timestamp: 1234.5,
             transcriptMessageID: "canonical-assistant-2")
 
-        let messages = OChatViewModel.dedupeMessages([first, second])
+        let messages = AurotroneChatViewModel.dedupeMessages([first, second])
 
         #expect(messages.count == 2)
         #expect(messages.map(\.transcriptMessageID) == ["canonical-assistant-1", "canonical-assistant-2"])
@@ -1425,7 +1425,7 @@ struct IOSGatewayChatTransportTests {
         let original = Self.canonicalAssistantMessage(timestamp: 1234.5)
         let replay = Self.canonicalAssistantMessage(timestamp: 5678.5)
 
-        let messages = OChatViewModel.reconcileMessageIDs(
+        let messages = AurotroneChatViewModel.reconcileMessageIDs(
             previous: [original],
             incoming: [replay])
 
@@ -1436,13 +1436,13 @@ struct IOSGatewayChatTransportTests {
     }
 
     @Test @MainActor func `canonical adoption keeps the durable transcript identity`() {
-        let existing = OChatMessage(
+        let existing = AurotroneChatMessage(
             role: "assistant",
             content: [Self.assistantText],
             timestamp: 1234.5)
         let incoming = Self.canonicalAssistantMessage(timestamp: 5678.5)
 
-        let adopted = OChatViewModel.adoptingCanonicalMessage(incoming, over: existing)
+        let adopted = AurotroneChatViewModel.adoptingCanonicalMessage(incoming, over: existing)
 
         #expect(adopted.id == existing.id)
         #expect(adopted.timestamp == incoming.timestamp)
@@ -1450,19 +1450,19 @@ struct IOSGatewayChatTransportTests {
     }
 
     @Test @MainActor func `user idempotency still reconciles an optimistic canonical echo`() {
-        let original = OChatMessage(
+        let original = AurotroneChatMessage(
             role: "user",
             content: [Self.assistantText],
             timestamp: 1234.5,
             idempotencyKey: "run-1:user")
-        let echo = OChatMessage(
+        let echo = AurotroneChatMessage(
             role: "user",
             content: [Self.assistantText],
             timestamp: 5678.5,
             transcriptMessageID: "canonical-user-1",
             idempotencyKey: "run-1:user")
 
-        let messages = OChatViewModel.reconcileMessageIDs(
+        let messages = AurotroneChatViewModel.reconcileMessageIDs(
             previous: [original],
             incoming: [echo])
 
@@ -1471,8 +1471,8 @@ struct IOSGatewayChatTransportTests {
         #expect(messages.first?.transcriptMessageID == "canonical-user-1")
     }
 
-    private static var assistantText: OChatMessageContent {
-        OChatMessageContent(
+    private static var assistantText: AurotroneChatMessageContent {
+        AurotroneChatMessageContent(
             type: "text",
             text: "agent reply",
             mimeType: nil,
@@ -1482,9 +1482,9 @@ struct IOSGatewayChatTransportTests {
 
     private static func canonicalAssistantMessage(
         timestamp: Double,
-        transcriptMessageID: String = "canonical-assistant-1") -> OChatMessage
+        transcriptMessageID: String = "canonical-assistant-1") -> AurotroneChatMessage
     {
-        OChatMessage(
+        AurotroneChatMessage(
             role: "assistant",
             content: [self.assistantText],
             timestamp: timestamp,
@@ -1504,7 +1504,7 @@ struct IOSGatewayChatTransportTests {
             seq: 1,
             stateversion: nil)
 
-        let mapped = OChatGatewayPayloadCodec.event(from: frame)
+        let mapped = AurotroneChatGatewayPayloadCodec.event(from: frame)
         guard case let .sessionsChanged(change) = mapped else {
             Issue.record("expected .sessionsChanged, got \(String(describing: mapped))")
             return
@@ -1522,7 +1522,7 @@ struct IOSGatewayChatTransportTests {
             "state": AnyCodable("final"),
         ])
         let frame = EventFrame(type: "event", event: "chat", payload: payload, seq: 1, stateversion: nil)
-        let mapped = OChatGatewayPayloadCodec.event(from: frame)
+        let mapped = AurotroneChatGatewayPayloadCodec.event(from: frame)
 
         switch mapped {
         case let .chat(chat):
@@ -1541,7 +1541,7 @@ struct IOSGatewayChatTransportTests {
             payload: AnyCodable(["a": AnyCodable(1)]),
             seq: 1,
             stateversion: nil)
-        let mapped = OChatGatewayPayloadCodec.event(from: frame)
+        let mapped = AurotroneChatGatewayPayloadCodec.event(from: frame)
         #expect(mapped == nil)
     }
 }
@@ -1557,7 +1557,7 @@ struct LocalFixtureChatTransportTests {
     {
         let transport = LocalFixtureChatTransport(fixture: fixture)
         let route = try #require(await transport.acquireNewSessionRouteLease())
-        var response: OChatAgentsListResponse?
+        var response: AurotroneChatAgentsListResponse?
         try await route.loadAgents { response = $0 }
         let catalog = try #require(response)
 
@@ -1609,9 +1609,9 @@ struct LocalFixtureChatTransportTests {
             idempotencyKey: "fixture-run",
             attachments: [])
         let history = try await transport.requestHistory(sessionKey: "main")
-        let decoded = try #require(history.messages).compactMap { payload -> OChatMessage? in
+        let decoded = try #require(history.messages).compactMap { payload -> AurotroneChatMessage? in
             guard let data = try? JSONEncoder().encode(payload) else { return nil }
-            return try? JSONDecoder().decode(OChatMessage.self, from: data)
+            return try? JSONDecoder().decode(AurotroneChatMessage.self, from: data)
         }
 
         #expect(decoded.last(where: { $0.role == "user" })?.idempotencyKey == "fixture-run:user")
@@ -1624,7 +1624,7 @@ struct LocalFixtureChatTransportTests {
             sessionKey: "main", agentID: "main", isLocalDraft: false)
         #expect(catalog.permissionMutationAvailable)
         #expect(catalog.toolOverrideMutationAvailable)
-        let overrides = OChatSessionToolOverrides(
+        let overrides = AurotroneChatSessionToolOverrides(
             webSearch: false,
             skills: ["autoreview": false],
             mcpServers: ["GitHub": false])
@@ -1632,7 +1632,7 @@ struct LocalFixtureChatTransportTests {
         _ = try await transport.patchSessionSettings(
             sessionKey: "main",
             agentID: "main",
-            patch: OChatSessionSettingsPatch(
+            patch: AurotroneChatSessionSettingsPatch(
                 expectedSessionID: "apple-review-demo-main",
                 permissionMode: .some(.workspace),
                 toolOverrides: .some(overrides)))

@@ -1,20 +1,20 @@
 import { get, type IncomingMessage } from "node:http";
 import { expect, it, onTestFinished, vi } from "vitest";
 import * as admission from "../agents/admitted-run-context.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { startSecretEgressProxyServer } from "../secrets/egress-proxy/proxy-server.js";
 import * as proxyRegistry from "../secrets/egress-proxy/registry.js";
-import { createOTestState } from "../test-utils/o-test-state.js";
+import { createAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { createCronScriptRuntimeFixture as createCronScriptRuntime } from "./trigger-script.test-helpers.js";
 
 it("revokes proxy grants after cold and warm trigger commands in a fresh agent", async () => {
-  const state = await createOTestState({
-    prefix: "o-cron-secret-egress-",
+  const state = await createAurotroneTestState({
+    prefix: "aurotrone-cron-secret-egress-",
     layout: "state-only",
     env: { AUROTRONE_DISABLE_BUNDLED_PLUGINS: "1" },
   });
   onTestFinished(() => state.cleanup());
-  const config: OConfig = {
+  const config: AurotroneConfig = {
     agents: {
       defaults: { workspace: state.workspaceDir, skipBootstrap: true },
       entries: { probe: { workspace: state.workspaceDir } },

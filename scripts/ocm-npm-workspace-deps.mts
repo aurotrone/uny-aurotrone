@@ -129,7 +129,7 @@ function runChecked(command: string, args: string[], options: SpawnSyncOptions =
 
 function supportsPreparedRuntimePack(env: NodeJS.ProcessEnv) {
   const script = `
-    const mod = await import("./scripts/o-prepack.ts");
+    const mod = await import("./scripts/aurotrone-prepack.ts");
     process.exit(typeof mod.preparePrepackArtifacts === "function" ? 0 : 1);
   `;
   const result = runNpm(
@@ -153,7 +153,7 @@ function prepareRuntimePack(profile: string, env: NodeJS.ProcessEnv) {
     stdio: "inherit",
   });
   const script = `
-    const mod = await import("./scripts/o-prepack.ts");
+    const mod = await import("./scripts/aurotrone-prepack.ts");
     await mod.preparePrepackArtifacts();
   `;
   runChecked(process.execPath, ["--import", "tsx", "--input-type=module", "--eval", script], {
@@ -165,8 +165,8 @@ function prepareRuntimePack(profile: string, env: NodeJS.ProcessEnv) {
 export function restoreRuntimePack(env: NodeJS.ProcessEnv, cwd: string = process.cwd()) {
   const script = `
     const { existsSync } = await import("node:fs");
-    if (existsSync("./scripts/o-postpack.mjs")) {
-      const mod = await import("./scripts/o-postpack.mjs");
+    if (existsSync("./scripts/aurotrone-postpack.mjs")) {
+      const mod = await import("./scripts/aurotrone-postpack.mjs");
       await mod.restorePrepackArtifacts();
     } else {
       // Historical source refs predate the composite lifecycle and only mutate CHANGELOG.md.
@@ -337,14 +337,14 @@ async function main(): Promise<number> {
     return result.status ?? 1;
   }
 
-  const packDir = mkdtempSync(join(tmpdir(), "o-ocm-workspace-deps-"));
+  const packDir = mkdtempSync(join(tmpdir(), "aurotrone-ocm-workspace-deps-"));
   try {
     const workspacePackages = packWorkspaceDependencies(npm, workspaceDirs, packDir);
     const rootArchive = patchPackageArchiveWorkspaceDependencies(
       plan.rootArchive,
       workspacePackages,
       packDir,
-      "o-root",
+      "aurotrone-root",
     );
     mkdirSync(plan.prefixDir, { recursive: true });
     writeFileSync(

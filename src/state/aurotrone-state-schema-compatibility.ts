@@ -9,13 +9,13 @@ import {
   AURO_FIRST_USE_ADDITIVE_STATE_COLUMN_DEFINITIONS,
   AURO_LAZY_ADDITIVE_STATE_COLUMN_DEFINITIONS,
   AURO_STARTUP_ADDITIVE_STATE_COLUMN_DEFINITIONS,
-} from "./o-state-db-additive-columns.js";
+} from "./aurotrone-state-db-additive-columns.js";
 import {
   DOCTOR_OWNED_STATE_TABLES,
   LAZY_ADDITIVE_STATE_INDEXES,
   LAZY_ADDITIVE_STATE_TABLES,
-} from "./o-state-db-contract.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "./o-state-schema.js";
+} from "./aurotrone-state-db-contract.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "./aurotrone-state-schema.js";
 
 export const STATE_V6_ADDITIVE_TABLES = [
   ...LAZY_ADDITIVE_STATE_TABLES,
@@ -70,16 +70,16 @@ const AURO_READONLY_OPTIONAL_STATE_INDEXES = [
   "idx_worker_session_placements_environment",
   "idx_subagent_runs_maintenance_protected",
 ] as const;
-let AurotroneStateCanonicalNamedIndexSet: ReadonlySet<string> | undefined;
+let openAuroStateCanonicalNamedIndexSet: ReadonlySet<string> | undefined;
 
-function getOStateCanonicalNamedIndexSet(): ReadonlySet<string> {
-  AurotroneStateCanonicalNamedIndexSet ??= new Set(
+function getAurotroneStateCanonicalNamedIndexSet(): ReadonlySet<string> {
+  openAuroStateCanonicalNamedIndexSet ??= new Set(
     getCanonicalSqliteNamedIndexNames(AUROTRONE_STATE_SCHEMA_SQL),
   );
-  return AurotroneStateCanonicalNamedIndexSet;
+  return openAuroStateCanonicalNamedIndexSet;
 }
 
-export { getOStateRuntimeSchema } from "./o-state-schema-runtime.js";
+export { getAurotroneStateRuntimeSchema } from "./aurotrone-state-schema-runtime.js";
 
 export const RETAINED_STATE_TABLES = ["fleet_cells"] as const;
 
@@ -142,7 +142,7 @@ export const AUROTRONE_STATE_MAINTENANCE_SCHEMA_COMPATIBILITY: SqliteSchemaCompa
   allowedMissingColumns: AURO_LAZY_ADDITIVE_STATE_COLUMNS,
 };
 
-export function isOStateStartupRepairableSchemaIssue(issue: SqliteSchemaIssue): boolean {
+export function isAurotroneStateStartupRepairableSchemaIssue(issue: SqliteSchemaIssue): boolean {
   if (issue.code === "missing-table") {
     return AURO_STARTUP_ADDITIVE_STATE_TABLE_SET.has(issue.objectName);
   }
@@ -151,11 +151,11 @@ export function isOStateStartupRepairableSchemaIssue(issue: SqliteSchemaIssue): 
   }
   return (
     issue.code === "missing-or-drifted-index" &&
-    getOStateCanonicalNamedIndexSet().has(issue.objectName)
+    getAurotroneStateCanonicalNamedIndexSet().has(issue.objectName)
   );
 }
 
-export function isOStateFirstUseSchemaIssue(issue: SqliteSchemaIssue): boolean {
+export function isAurotroneStateFirstUseSchemaIssue(issue: SqliteSchemaIssue): boolean {
   return (
     issue.code === "missing-column" &&
     AURO_FIRST_USE_ADDITIVE_STATE_COLUMN_SET.has(issue.objectName)

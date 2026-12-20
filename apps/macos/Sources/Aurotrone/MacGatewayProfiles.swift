@@ -1,7 +1,7 @@
 import ConcurrencyExtras
 import CryptoKit
 import Foundation
-import OKit
+import AurotroneKit
 import OSLog
 import Security
 
@@ -45,8 +45,8 @@ actor MacGatewayProfileStore {
     static let shared = MacGatewayProfileStore()
     private static let logger = Logger(subsystem: "ai.aurotrone", category: "gateway.browser-sign-in")
 
-    static let willChangePrincipalNotification = Notification.Name("o.gateway-profiles.will-change-principal")
-    static let didChangeNotification = Notification.Name("o.gateway-profiles.did-change")
+    static let willChangePrincipalNotification = Notification.Name("aurotrone.gateway-profiles.will-change-principal")
+    static let didChangeNotification = Notification.Name("aurotrone.gateway-profiles.did-change")
     static let changedProfileIDKey = "profileID"
     static let removedProfileKey = "removed"
     static let changeIDKey = "changeID"
@@ -98,9 +98,9 @@ actor MacGatewayProfileStore {
     // poisoning path. Release-config ad-hoc builds stay out of scope; running
     // those against saved Keychain items is already unsupported.
     #if DEBUG
-    private static let baseService = "ai.o.gateway-profiles.debug"
+    private static let baseService = "ai.aurotrone.gateway-profiles.debug"
     #else
-    private static let baseService = "ai.o.gateway-profiles"
+    private static let baseService = "ai.aurotrone.gateway-profiles"
     #endif
     static var service: String {
         AppProfile.current.keychainService(base: self.baseService)
@@ -584,7 +584,7 @@ actor MacGatewayProfileStore {
             return registry
         }
         let migrated = Self.migratingLegacyPrimaryConnection(
-            root: OConfigFile.loadDict(),
+            root: AurotroneConfigFile.loadDict(),
             registry: registry)
         try self.saveRegistry(migrated)
         return migrated
@@ -739,7 +739,7 @@ actor MacGatewayConnectionFleet {
         }
         let chatStoreID = MacChatTranscriptCache.gatewayID(
             mode: .local,
-            localStateDir: OPaths.stateDirURL,
+            localStateDir: AurotronePaths.stateDirURL,
             remoteTransport: .ssh,
             directURL: nil,
             sshTarget: "",
@@ -756,7 +756,7 @@ actor MacGatewayConnectionFleet {
                     return state.gatewayRoutingGeneration
                 }
                 guard let generation else { throw URLError(.notConnectedToInternet) }
-                let root = OConfigFile.loadDict()
+                let root = AurotroneConfigFile.loadDict()
                 guard ConnectionModeResolver.resolve(root: root).mode == .remote else { throw CancellationError() }
                 let endpoint = try GatewayEndpointStore.localEndpoint(hostingBesideRemotePrimary: true, root: root)
                 let isCurrent = await MainActor.run {

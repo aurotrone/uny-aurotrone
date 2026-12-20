@@ -1,4 +1,4 @@
-import { dispatchGatewayMethod } from "o/plugin-sdk/gateway-method-runtime";
+import { dispatchGatewayMethod } from "aurotrone/plugin-sdk/gateway-method-runtime";
 import { z } from "zod";
 import { WORK_SESSIONS_PAGE_SIZE } from "./limits.js";
 import type { Person } from "./types.js";

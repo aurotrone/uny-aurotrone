@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { Value } from "typebox/value";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { createOReadTool, resolveAdaptiveReadMaxBytes } from "./agent-tools.read.js";
+import { createAurotroneReadTool, resolveAdaptiveReadMaxBytes } from "./agent-tools.read.js";
 import type { AnyAgentTool } from "./agent-tools.types.js";
 import { createApplyPatchTool } from "./apply-patch.js";
 import { applyCodeModeCatalog } from "./code-mode.js";
@@ -57,11 +57,11 @@ const write = (file: string, content: string | Buffer) =>
   fs.writeFile(path.join(tmpDir, file), content);
 const read = (
   options?: Parameters<typeof createReadTool>[1],
-  wrapping?: Parameters<typeof createOReadTool>[1],
-) => createOReadTool(createReadTool(tmpDir, options), wrapping);
+  wrapping?: Parameters<typeof createAurotroneReadTool>[1],
+) => createAurotroneReadTool(createReadTool(tmpDir, options), wrapping);
 
 beforeEach(async () => {
-  tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-filesystem-contract-"));
+  tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-filesystem-contract-"));
 });
 
 afterEach(async () => {
@@ -133,7 +133,7 @@ it.each([
     const original = "\n".repeat(leadingBlankLines) + JSON.stringify(records, null, indent) + "\n";
     await write("records.json", original);
     const base = createReadTool(tmpDir, { maxBytes: 16 * 1024 });
-    const tool = wrapped ? createOReadTool(base) : base;
+    const tool = wrapped ? createAurotroneReadTool(base) : base;
     const first = await tool.execute("first-page", { path: "records.json" });
     expectContract(tool, first.details);
     expect(JSON.stringify(first.content)).toContain("to continue.");

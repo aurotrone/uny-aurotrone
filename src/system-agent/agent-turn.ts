@@ -67,7 +67,7 @@ export function createSystemAgentSession(
     throw new SystemAgentInferenceUnavailableError("agent-turn", [], "setup");
   }
   return {
-    sessionId: `o-${randomUUID()}`,
+    sessionId: `aurotrone-${randomUUID()}`,
     verifiedInference,
     proposalRef: {},
   };
@@ -139,7 +139,7 @@ function resolveSystemAgentCliBackend(
 
 function resolveSystemAgentCliToolAvailability(
   backend: ResolvedCliBackend | null,
-): { native: []; Aurotrone: string[] } | undefined {
+): { native: []; openAuro: string[] } | undefined {
   if (backend?.nativeToolMode === "none") {
     return undefined;
   }
@@ -148,7 +148,7 @@ function resolveSystemAgentCliToolAvailability(
     ((backend.toolAvailabilityEnforcement === "execution-args" && backend.resolveExecutionArgs) ||
       (backend.toolAvailabilityEnforcement === "prepare-execution" && backend.prepareExecution))
   ) {
-    return { native: [], Aurotrone: [SYSTEM_AGENT_TOOL_NAME] };
+    return { native: [], openAuro: [SYSTEM_AGENT_TOOL_NAME] };
   }
   const backendId = backend?.id ?? "unknown";
   throw new Error(`CLI backend ${backendId} cannot enforce Aurotrone's exact tool availability`);
@@ -173,7 +173,7 @@ async function mirrorSystemAgentToolStateFromEvents(params: {
       return;
     }
     const name = typeof evt.data.name === "string" ? evt.data.name : "";
-    if (name !== "aurotrone" && !name.endsWith("__o")) {
+    if (name !== "aurotrone" && !name.endsWith("__aurotrone")) {
       return;
     }
     const args =
@@ -217,7 +217,7 @@ export async function runSystemAgentTurn(
     });
   }
 
-  const runId = `o-turn-${randomUUID()}`;
+  const runId = `aurotrone-turn-${randomUUID()}`;
   const sessionManager = params.session.sessionManager ?? SessionManager.inMemory(workspaceDir);
   params.session.sessionManager = sessionManager;
   const preparedRunAdmission = prepareSystemAgentRunAdmission(

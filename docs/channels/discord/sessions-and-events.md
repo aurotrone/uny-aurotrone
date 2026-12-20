@@ -98,7 +98,7 @@ How Discord threads map to sessions, which events wake an agent, and how Aurotro
             agent: "codex",
             backend: "acpx",
             mode: "persistent",
-            cwd: "/workspace/o",
+            cwd: "/workspace/aurotrone",
           },
         },
       },
@@ -227,7 +227,7 @@ How Discord threads map to sessions, which events wake an agent, and how Aurotro
     discord: {
       activity: "Live coding",
       activityType: 1,
-      activityUrl: "https://twitch.tv/o",
+      activityUrl: "https://twitch.tv/aurotrone",
     },
   },
 }

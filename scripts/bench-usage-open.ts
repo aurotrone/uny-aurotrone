@@ -358,12 +358,12 @@ function presetButton(page: Page, name: "7d" | "30d") {
 }
 
 async function selectAgent(page: Page) {
-  const control = page.locator(".sessions-hub-header .agent-scope-control o-agent-select");
+  const control = page.locator(".sessions-hub-header .agent-scope-control aurotrone-agent-select");
   await control.getByRole("button", { name: "Agent" }).click();
   await page.getByText("Research", { exact: true }).filter({ visible: true }).last().click();
   await page.waitForFunction((agent) => {
     const picker = document.querySelector(
-      ".sessions-hub-header .agent-scope-control o-agent-select",
+      ".sessions-hub-header .agent-scope-control aurotrone-agent-select",
     ) as HTMLElement & { value?: string };
     return picker?.value === agent;
   }, USAGE_AGENT);

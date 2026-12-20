@@ -2,10 +2,10 @@ import path from "node:path";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import "./test-helpers/fast-bash-tools.js";
 import "./test-helpers/fast-coding-tools.js";
-import "./test-helpers/fast-o-tools.js";
+import "./test-helpers/fast-aurotrone-tools.js";
 import { replaceSessionEntry } from "../config/sessions/session-accessor.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ToolsConfig } from "../config/types.tools.js";
 import { createEmptyPluginRegistry } from "../plugins/registry-empty.js";
 import { setActivePluginRegistry } from "../plugins/runtime.js";
@@ -20,7 +20,7 @@ vi.mock("./auth-profiles/source-check.js", () => ({
   hasAnyAuthProfileStoreSourceAsync: async () => false,
 }));
 
-function messagingAgentConfig(tools: OConfig["tools"] = {}): OConfig {
+function messagingAgentConfig(tools: AurotroneConfig["tools"] = {}): AurotroneConfig {
   return {
     tools: { profile: "full", ...tools },
     agents: {
@@ -47,7 +47,7 @@ function excludedByMessagingProfile(id: string, toolsPath = "agents.entries.assi
 }
 
 describe("tool access diagnostics", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-visible-message-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-visible-message-");
   beforeEach(() => {
     setActivePluginRegistry(createEmptyPluginRegistry());
   });
@@ -98,7 +98,7 @@ describe("tool access diagnostics", () => {
   });
 
   it("explains local exclusion and repair for a normalized explicit agent key", () => {
-    const agents: NonNullable<OConfig["agents"]> = {
+    const agents: NonNullable<AurotroneConfig["agents"]> = {
       ownership: "explicit",
       entries: { other: {}, " Assistant ": { tools: { profile: "messaging" } } },
     };
@@ -153,7 +153,7 @@ describe("tool access diagnostics", () => {
   });
 
   it("observes actual inventory filtering and explicit profile repair", async () => {
-    const inventory = (cfg: OConfig) =>
+    const inventory = (cfg: AurotroneConfig) =>
       resolveEffectiveToolInventory({
         cfg,
         agentId: "assistant",
@@ -245,7 +245,7 @@ describe("tool access diagnostics", () => {
     name: string;
     kind: "dashboard" | "subagent";
     createdVia?: SessionEntry["createdVia"];
-    tools?: OConfig["tools"];
+    tools?: AurotroneConfig["tools"];
     inheritedToolDeny?: string[];
     available: boolean;
     coordinationToolsExcluded?: boolean;
@@ -290,7 +290,7 @@ describe("tool access diagnostics", () => {
     const dir = sessionDirs.make();
     const sessionKey = `agent:assistant:${scenario.kind}:child`;
     const storePath = path.join(dir, "agents/assistant/sessions/sessions.json");
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       ...messagingAgentConfig(scenario.tools),
       session: { store: storePath },
     };

@@ -20,10 +20,10 @@ export {
   type SessionTranscriptCorpusEntry,
   type SessionTranscriptCorpusOptions,
 } from "./host/session-files.js";
-export { isCronRunSessionKey } from "./host/o-runtime-paths.js";
+export { isCronRunSessionKey } from "./host/aurotrone-runtime-paths.js";
 export {
   isDreamingNarrativeSessionStoreKey,
   parseUsageCountedSessionIdFromFileName,
-} from "./host/o-runtime-session.js";
+} from "./host/aurotrone-runtime-session.js";
 
 export { readSessionResetRecallCutoff } from "./host/session-reset-recall-read.js";

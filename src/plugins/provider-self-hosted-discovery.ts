@@ -27,7 +27,7 @@ import {
   resolveMergedModelProviderEntry,
 } from "../config/model-provider-config.js";
 import type { ModelDefinitionConfig, ModelProviderConfig } from "../config/types.models.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { cancelUnreadResponseBody } from "../infra/http-body.js";
 import {
   fetchWithSsrFGuard,
@@ -368,7 +368,7 @@ async function discoverOpenAICompatibleModelRows(
 type OpenAICompatibleLocalModelsParams = {
   baseUrl: string;
   configuredProvider?: {
-    config: OConfig;
+    config: AurotroneConfig;
     id: string;
     catalogDeclaration?: ModelProviderConfig;
   };
@@ -411,7 +411,7 @@ async function resolveDiscoveryRequestPolicy(
       headers: source.headers,
       request: source.request,
     });
-    const projection: OConfig = { models: { providers: { [configured.id]: provider } } };
+    const projection: AurotroneConfig = { models: { providers: { [configured.id]: provider } } };
     const [
       { collectCoreConfigAssignments },
       { createResolverContext },

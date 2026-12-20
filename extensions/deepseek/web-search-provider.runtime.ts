@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { readProviderJsonObjectResponse } from "o/plugin-sdk/provider-http";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { readProviderJsonObjectResponse } from "aurotrone/plugin-sdk/provider-http";
 import {
   buildSearchCacheKey,
   DEFAULT_SEARCH_COUNT,
@@ -18,17 +18,17 @@ import {
   resolveSearchTimeoutSeconds,
   type SearchConfigRecord,
   writeCachedSearchPayload,
-} from "o/plugin-sdk/provider-web-search";
+} from "aurotrone/plugin-sdk/provider-web-search";
 import {
   asNonArrayRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { resolveDeepSeekModelKeyFallback } from "./model-credential.js";
 
 const SEARCH_URL = "https://api.deepseek.com/v1/tools/search";
 
 export async function executeDeepSeekSearch(
-  ctx: { config?: OConfig; searchConfig?: SearchConfigRecord },
+  ctx: { config?: AurotroneConfig; searchConfig?: SearchConfigRecord },
   args: Record<string, unknown>,
   signal?: AbortSignal,
 ): Promise<Record<string, unknown>> {
@@ -78,7 +78,7 @@ export async function executeDeepSeekSearch(
       error: "missing_deepseek_api_key",
       message:
         'web_search (deepseek) needs a DeepSeek API key. Configure plugins.entries.deepseek.config.webSearch.apiKey or set DEEPSEEK_API_KEY; for chat, DEEPSEEK_API_KEY outranks models.providers.deepseek.apiKey unless models.providers.deepseek.auth is "api-key". models.providers.deepseek.apiKey is reused only while that provider and its models use https://api.deepseek.com. Use web_fetch for a specific URL if you do not want to configure search.',
-      docs: "https://docs.o.ai/providers/deepseek#web-search",
+      docs: "https://docs.aurotrone.ai/providers/deepseek#web-search",
     };
   }
   const count = resolveSearchCount(

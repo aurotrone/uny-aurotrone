@@ -22,7 +22,7 @@ import {
 } from "../sessions/session-controller.lifecycle.js";
 import { createReplyOperation } from "../sessions/session-controller.operation.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { ensureProfileForEmail } from "../state/user-profiles.js";
 import {
   setupPersistentSessionCreateTestHarness,
@@ -320,7 +320,7 @@ test("sessions.create reset-in-place clears a prior node binding for Gateway exe
     {
       ...mainReset,
       execNode: "macbook",
-      cwd: "/Users/peter/Projects/o",
+      cwd: "/Users/peter/Projects/aurotrone",
     },
     adminClient(),
   );
@@ -328,7 +328,7 @@ test("sessions.create reset-in-place clears a prior node binding for Gateway exe
   expect(nodeSession.payload?.entry).toMatchObject({
     execHost: "node",
     execNode: "macbook",
-    execCwd: "/Users/peter/Projects/o",
+    execCwd: "/Users/peter/Projects/aurotrone",
   });
   expect(nodeSession.payload?.entry.spawnedCwd).toBeUndefined();
   const gatewaySession = await createSession(mainReset, writeClient());
@@ -409,7 +409,7 @@ test("sessions.create rejects a Fast Mode change completed by draining work befo
   const key = "agent:main:main";
   const initialEntry = sessionStoreEntry("sess-fast-drain", { fastMode: false });
   await writeSessionStore({ entries: { main: initialEntry } });
-  const placements = createWorkerSessionPlacementStore({ database: openOStateDatabase() });
+  const placements = createWorkerSessionPlacementStore({ database: openAurotroneStateDatabase() });
   const claim = await placements.claimTurn({
     agentId: "main",
     sessionKey: key,

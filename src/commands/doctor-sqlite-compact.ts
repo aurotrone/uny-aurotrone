@@ -4,7 +4,7 @@ import { openNodeSqliteDatabase, resolveExistingSqliteFileUri } from "../infra/n
 import { assertSqliteIntegrity } from "../infra/sqlite-integrity.js";
 import { readFiniteSqliteNumber } from "../infra/sqlite-number.js";
 import { SqliteWalCheckpointBusyError, truncateSqliteWal } from "../infra/sqlite-wal-checkpoint.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/o-state-db.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db.js";
 
 type DoctorSqliteCompactSnapshot = ReturnType<typeof readCompactSnapshot>;
 

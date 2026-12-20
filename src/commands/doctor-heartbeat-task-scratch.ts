@@ -3,14 +3,14 @@ import { readScratchStateFromDatabase } from "../cron/scratch-read.kernel.js";
 import { resolveCronStoreKeyInDatabase } from "../cron/store/paths.js";
 import { getCronStoreKysely } from "../cron/store/schema.js";
 import { executeSqliteQuerySync } from "../infra/kysely-sync.js";
-import { withExistingOStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/o-state-db-readonly.js";
+import { withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync } from "../state/aurotrone-state-db-readonly.js";
 
 export function readLegacyHeartbeatScratch(
   storePath: string,
   agentId: string,
   options: { env: NodeJS.ProcessEnv },
 ) {
-  return withExistingOStateDatabaseArtifactPreservingReadOnlyAsync(({ db }) => {
+  return withExistingAurotroneStateDatabaseArtifactPreservingReadOnlyAsync(({ db }) => {
     const storeKey = resolveCronStoreKeyInDatabase(db, storePath, options.env);
     const receipt = readDefaultProactiveJobReceiptInDatabase(db, storeKey, agentId);
     if (receipt?.phase === "complete") {

@@ -6,7 +6,7 @@ import {
   findSqlClosingParenthesis,
   quoteSqliteIdentifier,
 } from "../infra/sqlite-schema-sql.js";
-import { readTableColumns } from "./o-state-db-schema-helpers.js";
+import { readTableColumns } from "./aurotrone-state-db-schema-helpers.js";
 
 export function migrateSqliteTableWithoutRowid(db: DatabaseSync, table: string): boolean {
   const schema = getAdmittedSqliteSchemaFacts(db) ?? captureSqliteSchemaFacts(db);

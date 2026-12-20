@@ -3,7 +3,7 @@ title: "v2026.8.1: Updates and Maintenance"
 description: "Supported update paths inspect the installation before replacing it, and maintenance tools give clearer recovery paths."
 ---
 
-Users could sometimes experience instability after updating O. [Supported update paths](/install/updating) now inspect the installation before replacing it and stop unsafe candidates while leaving the previous CLI runnable. In the Control UI, updates identify the target, ask for confirmation, and keep progress and the final outcome visible.
+Users could sometimes experience instability after updating Aurotrone. [Supported update paths](/install/updating) now inspect the installation before replacing it and stop unsafe candidates while leaving the previous CLI runnable. In the Control UI, updates identify the target, ask for confirmation, and keep progress and the final outcome visible.
 
 Maintenance tools now provide clearer recovery paths. Configuration errors point to the setting that needs attention, Doctor focuses on problems and the next action, new backups are checked against the guarded restore path, destructive cleanup stops when ownership is unclear, and supported restarts give tracked work time to finish before handoff.
 
@@ -17,7 +17,7 @@ Gateway updates started in the [Control UI](/install/updating) now identify the 
 
 On Linux, code updates can preserve an administrator-owned service definition instead of trying to rewrite it, while an unsafe or uninspectable service handoff still fails visibly. If a plugin replacement asks for new capabilities, Aurotrone keeps the known-good plugin available while the replacement waits for review; `aurotrone update --accept-capabilities` or `aurotrone update repair --accept-capabilities` approves only the staged artifact for that invocation, and `--yes` does not.
 
-One upgrade path still needs a manual repair. If you are on Aurotrone 2026.7.1 with pnpm 11, run `pnpm add -g o@latest` once. Aurotrone does not upgrade Node for you.
+One upgrade path still needs a manual repair. If you are on Aurotrone 2026.7.1 with pnpm 11, run `pnpm add -g aurotrone@latest` once. Aurotrone does not upgrade Node for you.
 
 <details class="release-source-toggle">
 <summary>Sources and complete change list</summary>

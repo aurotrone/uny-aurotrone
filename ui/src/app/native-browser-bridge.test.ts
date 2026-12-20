@@ -24,7 +24,7 @@ function subscribe(listener: Parameters<typeof subscribeNativeBrowserState>[0]) 
   return stop;
 }
 function install(postMessage = vi.fn().mockResolvedValue({ ok: true })) {
-  vi.stubGlobal("webkit", { messageHandlers: { oBrowser: { postMessage } } });
+  vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: { postMessage } } });
   return postMessage;
 }
 function push(detail: unknown) {
@@ -88,7 +88,7 @@ it.each([
         return Promise.resolve(reply);
       },
     };
-    vi.stubGlobal("webkit", { messageHandlers: { oBrowser: bridge } });
+    vi.stubGlobal("webkit", { messageHandlers: { aurotroneBrowser: bridge } });
     expect(await postNativeBrowserMessage({ ...message })).toEqual(reply);
     expect(posted.mock.calls).toEqual([[message]]);
   },

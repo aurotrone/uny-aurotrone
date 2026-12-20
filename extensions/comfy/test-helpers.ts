@@ -1,9 +1,9 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import {
   createCapturedPluginRegistration,
   requireRegisteredProvider,
-} from "o/plugin-sdk/plugin-test-runtime";
-import * as providerAuth from "o/plugin-sdk/provider-auth-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-runtime";
+import * as providerAuth from "aurotrone/plugin-sdk/provider-auth-runtime";
 import { expect, vi } from "vitest";
 import plugin from "./index.js";
 
@@ -21,12 +21,12 @@ export function registerComfyProviders() {
   };
 }
 
-export function buildComfyConfig(config: Record<string, unknown>): OConfig {
-  return { plugins: { entries: { comfy: { config } } } } as unknown as OConfig;
+export function buildComfyConfig(config: Record<string, unknown>): AurotroneConfig {
+  return { plugins: { entries: { comfy: { config } } } } as unknown as AurotroneConfig;
 }
 
-export function buildLegacyComfyConfig(config: Record<string, unknown>): OConfig {
-  return { models: { providers: { comfy: config } } } as unknown as OConfig;
+export function buildLegacyComfyConfig(config: Record<string, unknown>): AurotroneConfig {
+  return { models: { providers: { comfy: config } } } as unknown as AurotroneConfig;
 }
 
 export function parseComfyJsonBody(

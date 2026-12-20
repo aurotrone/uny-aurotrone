@@ -1,11 +1,11 @@
-import type { OPluginApi as Api } from "o/plugin-sdk/plugin-entry";
+import type { AurotronePluginApi as Api } from "aurotrone/plugin-sdk/plugin-entry";
 import {
   createTestGatewayScheduler,
   createTestPluginApi,
   createTestPluginServiceScheduler,
-} from "o/plugin-sdk/plugin-test-api";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import type { WorkshopChange } from "o/plugin-sdk/skill-workshop-host-runtime";
+} from "aurotrone/plugin-sdk/plugin-test-api";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import type { WorkshopChange } from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
 import { expect, it, vi } from "vitest";
 import { registerSkillWorkshopReview } from "./review-service.js";
 import { setWorkshopRuntime } from "./runtime.js";

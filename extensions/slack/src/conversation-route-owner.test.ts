@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { slackConversationRouteOwners } from "./conversation-route-owner.js";
 import { registerSlackInstallationState } from "./installation-identity-state.js";
@@ -7,7 +7,7 @@ const defaultSlack = { accounts: { default: {} } };
 const unbound = { status: "available" as const, binding: null };
 async function inspect(
   peerId = "C456",
-  slack: NonNullable<OConfig["channels"]>["slack"] = defaultSlack,
+  slack: NonNullable<AurotroneConfig["channels"]>["slack"] = defaultSlack,
   accountId = "default",
 ) {
   const input = {

@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
-import type { WorkerProvider } from "o/plugin-sdk/plugin-entry";
-import * as processRuntime from "o/plugin-sdk/process-runtime";
+import type { WorkerProvider } from "aurotrone/plugin-sdk/plugin-entry";
+import * as processRuntime from "aurotrone/plugin-sdk/process-runtime";
 import { expect, it, vi } from "vitest";
 import crabboxPlugin from "../../extensions/crabbox/index.js";
 import { runPluginHostLifecycleCleanup } from "../../src/plugins/host-hook-cleanup.js";

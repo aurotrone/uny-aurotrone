@@ -5,11 +5,11 @@ use str0m::change::SdpOffer;
 
 const OPUS_SILENCE: &[u8] = &[0xf8, 0xff, 0xfe];
 
-struct Client(*mut ORTC);
+struct Client(*mut AurotroneRTC);
 
 impl Drop for Client {
     fn drop(&mut self) {
-        unsafe { o_rtc_free(self.0) }
+        unsafe { aurotrone_rtc_free(self.0) }
     }
 }
 
@@ -56,7 +56,7 @@ struct Fixture {
 
 impl Fixture {
     fn new(addresses: &[SocketAddr], scenario: Scenario) -> Self {
-        let client = Client(o_rtc_create());
+        let client = Client(aurotrone_rtc_create());
         assert!(!client.0.is_null());
         let peer = Rtc::builder()
             .clear_codecs()
@@ -71,10 +71,10 @@ impl Fixture {
             answer_result: 0,
         };
         fixture.poll_client();
-        assert_eq!(unsafe { o_rtc_offer(fixture.client.0) }, 0);
+        assert_eq!(unsafe { aurotrone_rtc_offer(fixture.client.0) }, 0);
         fixture.poll_client();
         let mut length = 0;
-        let bytes = unsafe { o_rtc_description(fixture.client.0, &mut length) };
+        let bytes = unsafe { aurotrone_rtc_description(fixture.client.0, &mut length) };
         assert!(!bytes.is_null());
         let text = String::from_utf8(unsafe { std::slice::from_raw_parts(bytes, length).to_vec() })
             .unwrap();
@@ -119,15 +119,15 @@ impl Fixture {
                 + "\r\n";
         }
         fixture.answer_result =
-            unsafe { o_rtc_answer(fixture.client.0, text.as_ptr(), text.len()) };
+            unsafe { aurotrone_rtc_answer(fixture.client.0, text.as_ptr(), text.len()) };
         fixture.poll_client();
         fixture
     }
 
     fn poll_client(&mut self) {
         loop {
-            let mut output = ORTCOutput::default();
-            assert_eq!(unsafe { o_rtc_poll(self.client.0, &mut output) }, 0);
+            let mut output = AurotroneRTCOutput::default();
+            assert_eq!(unsafe { aurotrone_rtc_poll(self.client.0, &mut output) }, 0);
             // Copy the borrowed payload before the next C call, matching the Swift owner.
             let bytes = if output.length == 0 {
                 Vec::new()
@@ -186,7 +186,7 @@ impl Fixture {
 
     fn resolve(&mut self, index: usize, address: SocketAddr) -> i32 {
         let result =
-            unsafe { o_rtc_resolve_remote_address(self.client.0, index, address.into()) };
+            unsafe { aurotrone_rtc_resolve_remote_address(self.client.0, index, address.into()) };
         self.poll_client();
         result
     }
@@ -194,8 +194,8 @@ impl Fixture {
     fn inventory(&self) -> Vec<SocketAddr> {
         let mut result = Vec::new();
         for index in 0..=100 {
-            let mut address = ORTCAddress::default();
-            let code = unsafe { o_rtc_remote_address(self.client.0, index, &mut address) };
+            let mut address = AurotroneRTCAddress::default();
+            let code = unsafe { aurotrone_rtc_remote_address(self.client.0, index, &mut address) };
             if code == 1 {
                 return result;
             }
@@ -282,7 +282,7 @@ fn prove_media(scenario: Scenario) {
         assert_eq!(fixture.resolve(0, resolved), 0);
     }
     assert_eq!(
-        unsafe { o_rtc_add_candidate(fixture.client.0, client.into()) },
+        unsafe { aurotrone_rtc_add_candidate(fixture.client.0, client.into()) },
         0
     );
     fixture.poll_client();
@@ -340,7 +340,7 @@ fn prove_media(scenario: Scenario) {
                 }
                 assert_eq!(
                     unsafe {
-                        o_rtc_receive(
+                        aurotrone_rtc_receive(
                             fixture.client.0,
                             source.into(),
                             client.into(),
@@ -360,7 +360,7 @@ fn prove_media(scenario: Scenario) {
         {
             assert_eq!(
                 unsafe {
-                    o_rtc_send_opus(
+                    aurotrone_rtc_send_opus(
                         fixture.client.0,
                         OPUS_SILENCE.as_ptr(),
                         OPUS_SILENCE.len(),
@@ -378,7 +378,7 @@ fn prove_media(scenario: Scenario) {
         {
             break;
         }
-        assert_eq!(unsafe { o_rtc_timeout(fixture.client.0) }, 0);
+        assert_eq!(unsafe { aurotrone_rtc_timeout(fixture.client.0) }, 0);
         fixture.poll_client();
         fixture
             .peer
@@ -510,11 +510,11 @@ fn combined_endpoint_budget_counts_unique_addresses() {
 fn ice_credentials_do_not_repeat_with_noncryptographic_rng_state() {
     let credentials = || {
         fastrand::seed(7);
-        let client = Client(o_rtc_create());
+        let client = Client(aurotrone_rtc_create());
         assert!(!client.0.is_null());
-        assert_eq!(unsafe { o_rtc_offer(client.0) }, 0);
+        assert_eq!(unsafe { aurotrone_rtc_offer(client.0) }, 0);
         let mut length = 0;
-        let bytes = unsafe { o_rtc_description(client.0, &mut length) };
+        let bytes = unsafe { aurotrone_rtc_description(client.0, &mut length) };
         let text =
             std::str::from_utf8(unsafe { std::slice::from_raw_parts(bytes, length) }).unwrap();
         let offer = SdpOffer::from_sdp_string(text).unwrap();
@@ -538,7 +538,7 @@ fn panic_retires_engine_without_losing_description() {
     assert_eq!(fixture.answer_result, 0);
     let description = || {
         let mut length = 0;
-        let bytes = unsafe { o_rtc_description(fixture.client.0, &mut length) };
+        let bytes = unsafe { aurotrone_rtc_description(fixture.client.0, &mut length) };
         assert!(!bytes.is_null());
         unsafe { std::slice::from_raw_parts(bytes, length).to_vec() }
     };
@@ -552,10 +552,10 @@ fn panic_retires_engine_without_losing_description() {
         },
         -1
     );
-    assert_eq!(unsafe { o_rtc_timeout(fixture.client.0) }, -1);
-    let mut address = ORTCAddress::default();
+    assert_eq!(unsafe { aurotrone_rtc_timeout(fixture.client.0) }, -1);
+    let mut address = AurotroneRTCAddress::default();
     assert_eq!(
-        unsafe { o_rtc_remote_address(fixture.client.0, 0, &mut address) },
+        unsafe { aurotrone_rtc_remote_address(fixture.client.0, 0, &mut address) },
         -1
     );
     assert_eq!(description(), expected);

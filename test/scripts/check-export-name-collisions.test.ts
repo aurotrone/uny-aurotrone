@@ -65,7 +65,7 @@ it.each([
     "openExistingSqliteWorkerBackend",
     "bindSqliteWorkerBackend",
     "src/unrelated/extra.worker.ts",
-    ["src/state/o-state.worker.ts", "src/state/o-agent-execution.worker.ts"],
+    ["src/state/aurotrone-state.worker.ts", "src/state/aurotrone-agent-execution.worker.ts"],
   ],
 ] as const)("limits %s exemptions to the exact approved modules", (name, other, extra, paths) => {
   const modules = (symbol: string, files: readonly string[]) =>
@@ -116,7 +116,7 @@ it.each([
   runtime("return (await load()).f(...args);"),
   runtime("const r = await load(); return r.f(...args);"),
   'import { createLazyRuntimeMethodBinder as bind } from "./shared/lazy-runtime.js"; const b = bind(load); export const f = b(r => r.f);',
-  'import { createLazyRuntimeMethod } from "o/plugin-sdk/lazy-runtime"; export const f = createLazyRuntimeMethod(load, r => r.f);',
+  'import { createLazyRuntimeMethod } from "aurotrone/plugin-sdk/lazy-runtime"; export const f = createLazyRuntimeMethod(load, r => r.f);',
 ])("exempts exact same-name forwarder: %s", (content) => {
   expect([...exportsOf(content).definitions]).toEqual([]);
 });
@@ -187,7 +187,7 @@ it.each<{
     expected: { ...collision("f", "src/a.ts", "src/b.ts"), sdk: true },
   },
 ])("discovers repository collisions (%j)", async ({ files, expected }) => {
-  await withTempDir("o-export-collisions-sdk-", async (root) => {
+  await withTempDir("aurotrone-export-collisions-sdk-", async (root) => {
     const fixture = fixtureFiles(root);
     for (const [file, source] of Object.entries(files)) {
       fixture.write(file, source);

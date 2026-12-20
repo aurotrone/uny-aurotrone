@@ -12,7 +12,7 @@ import { registerEnglishCatalog, t } from "../../lib/reactive/i18n.ts";
 
 registerEnglishCatalog(registerMcpManagementEnglish);
 
-const MCP_DOCS_URL = "https://docs.o.ai/tools/mcp";
+const MCP_DOCS_URL = "https://docs.aurotrone.ai/tools/mcp";
 
 const OPERATOR_COMMANDS = [
   "aurotrone mcp status --verbose",

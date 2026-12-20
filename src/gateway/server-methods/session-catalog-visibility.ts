@@ -4,7 +4,7 @@ import {
   type SessionCatalogSession,
 } from "../../../packages/gateway-protocol/src/index.js";
 import type { SessionEntry } from "../../config/sessions.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type {
   SessionCatalogListProviderParams,
   SessionCatalogProvider,
@@ -49,7 +49,7 @@ type SessionCatalogVisibility = { cacheKey: string } & (
 
 export function resolveSessionCatalogVisibility(
   client: GatewayClient | null,
-  config: OConfig,
+  config: AurotroneConfig,
 ): SessionCatalogVisibility {
   const scopes = client?.connect.scopes ?? [];
   const admin = authorizeOperatorScopesForRequiredScope(ADMIN_SCOPE, scopes).allowed;

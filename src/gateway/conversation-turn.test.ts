@@ -25,7 +25,7 @@ import * as messageActionRunner from "../infra/outbound/message-action-runner.js
 import * as outboundSession from "../infra/outbound/outbound-session.js";
 import { claimPendingConversationTurnReply } from "../sessions/conversation-turns.js";
 import * as conversationTurns from "../sessions/conversation-turns.js";
-import * as agentDatabase from "../state/o-agent-db.js";
+import * as agentDatabase from "../state/aurotrone-agent-db.js";
 import { normalizeSessionDeliveryState } from "../utils/delivery-context.shared.js";
 import {
   conversation,
@@ -179,9 +179,9 @@ describe("runGatewayConversationTurn", () => {
     });
     await markConversationDeliverySent(scope, "turn-source-replay", "sent-id");
     fs.writeFileSync(sourceStore, "source storage is unavailable");
-    const inspect = agentDatabase.inspectOAgentDatabaseOwner;
+    const inspect = agentDatabase.inspectAurotroneAgentDatabaseOwner;
     const inspectSource = vi
-      .spyOn(agentDatabase, "inspectOAgentDatabaseOwner")
+      .spyOn(agentDatabase, "inspectAurotroneAgentDatabaseOwner")
       .mockImplementation((pathname) => {
         if (pathname === sourceStore) {
           throw new Error("completed retry must not inspect source storage");
@@ -200,7 +200,7 @@ describe("runGatewayConversationTurn", () => {
       expectNotCalled(deps.bindOutboundSessionEntry, deps.runMessageAction);
     } finally {
       inspectSource.mockRestore();
-      await agentDatabase.closeOAgentDatabaseByPathAsync(scope.storePath);
+      await agentDatabase.closeAurotroneAgentDatabaseByPathAsync(scope.storePath);
     }
   });
 

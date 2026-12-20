@@ -1,15 +1,15 @@
 import { isDeepStrictEqual } from "node:util";
 import type { Command } from "commander";
-import { normalizeAccountId } from "o/plugin-sdk/account-id";
-import { runWithLocalStateOwner } from "o/plugin-sdk/cli-state-owner";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { parseStrictInteger } from "o/plugin-sdk/number-runtime";
-import { readByteStreamWithLimit } from "o/plugin-sdk/response-limit-runtime";
+import { normalizeAccountId } from "aurotrone/plugin-sdk/account-id";
+import { runWithLocalStateOwner } from "aurotrone/plugin-sdk/cli-state-owner";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { parseStrictInteger } from "aurotrone/plugin-sdk/number-runtime";
+import { readByteStreamWithLimit } from "aurotrone/plugin-sdk/response-limit-runtime";
 import {
   getRuntimeConfigSnapshot,
   getRuntimeConfigSourceSnapshot,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import { formatZonedTimestamp } from "o/plugin-sdk/time-runtime";
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import { formatZonedTimestamp } from "aurotrone/plugin-sdk/time-runtime";
 import {
   hasExplicitMatrixAccountConfig,
   resolveMatrixAccountConfig,
@@ -515,7 +515,7 @@ function buildVerificationGuidance(
   }
   if (status.serverDeviceKnown === false) {
     nextSteps.add(
-      `This Matrix device is no longer listed on the homeserver. Create a new Aurotrone Matrix device with ${formatMatrixCliCommand("account add --homeserver <url> --user-id <@user:server> --password <password> --device-name O-Gateway", accountId)}. If you use token auth, create a fresh Matrix access token in your Matrix client or admin UI, then run ${formatMatrixCliCommand("account add --homeserver <url> --access-token <token>", accountId)}.`,
+      `This Matrix device is no longer listed on the homeserver. Create a new Aurotrone Matrix device with ${formatMatrixCliCommand("account add --homeserver <url> --user-id <@user:server> --password <password> --device-name Aurotrone-Gateway", accountId)}. If you use token auth, create a fresh Matrix access token in your Matrix client or admin UI, then run ${formatMatrixCliCommand("account add --homeserver <url> --access-token <token>", accountId)}.`,
     );
   }
   for (const step of buildBackupGuidance(backup, accountId, {

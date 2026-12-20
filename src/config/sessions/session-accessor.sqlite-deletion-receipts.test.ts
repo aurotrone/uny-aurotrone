@@ -7,8 +7,8 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import * as sqliteQueries from "../../infra/kysely-sync.js";
 import * as admission from "../../infra/sqlite-database-admission.js";
 import { deleteSessionEntry } from "../../plugin-sdk/session-store-runtime.js";
-import * as agentDb from "../../state/o-agent-db.js";
-import * as stateDb from "../../state/o-state-db.js";
+import * as agentDb from "../../state/aurotrone-agent-db.js";
+import * as stateDb from "../../state/aurotrone-state-db.js";
 import { requireNativeSqliteDatabase } from "../../test-utils/native-sqlite.js";
 import { resetConfigRuntimeState, setRuntimeConfigSnapshot } from "../config.js";
 import { loadSessionEntry, loadTranscriptEvents, replaceSessionEntry } from "./session-accessor.js";
@@ -46,17 +46,17 @@ beforeEach(() => {
   resetConfigRuntimeState();
   const config = { session: { maintenance: { mode: "warn" as const } } };
   setRuntimeConfigSnapshot(config, config);
-  const tempDir = tempDirs.make("o-session-deletion-receipts-");
+  const tempDir = tempDirs.make("aurotrone-session-deletion-receipts-");
   vi.stubEnv("AUROTRONE_STATE_DIR", tempDir);
   storePath = path.join(tempDir, "agents", "main", "sessions", "sessions.json");
 });
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  await agentDb.closeOAgentDatabasesAsync();
-  await stateDb.closeOStateDatabaseAsync();
-  agentDb.closeOAgentDatabasesForTest();
-  stateDb.closeOStateDatabaseForTest();
+  await agentDb.closeAurotroneAgentDatabasesAsync();
+  await stateDb.closeAurotroneStateDatabaseAsync();
+  agentDb.closeAurotroneAgentDatabasesForTest();
+  stateDb.closeAurotroneStateDatabaseForTest();
   vi.unstubAllEnvs();
   resetConfigRuntimeState();
 });
@@ -94,7 +94,7 @@ it.each([false, true])(
     const unrelatedSessionId = "unrelated-session";
     await seed(baseKey, unrelatedSessionId, "unrelated-1");
     const options = toDatabaseOptions(scope());
-    const database = agentDb.openOAgentDatabase(options);
+    const database = agentDb.openAurotroneAgentDatabase(options);
     const token = (
       keys: Parameters<typeof admission.readSqliteDatabaseScopedWriteTokenForPath>[1],
     ) => admission.readSqliteDatabaseScopedWriteTokenForPath(database.path, keys);
@@ -170,7 +170,7 @@ it.each([false, true])(
 
 it("retires a replaced legacy key while retaining the transferred window scope", async () => {
   await seed();
-  const database = agentDb.openOAgentDatabase(toDatabaseOptions(scope()));
+  const database = agentDb.openAurotroneAgentDatabase(toDatabaseOptions(scope()));
   admission.readSqliteDatabaseScopedWriteTokenForPath(database.path, [
     sessionKey,
     baseKey,
@@ -273,9 +273,9 @@ it.runIf(process.platform !== "win32").each([false, true])(
     const receipt = await seedReceipt();
     const before = receipt();
     if (aborted) {
-      agentDb.openOAgentDatabase({ agentId: "main", path: replacementPath });
+      agentDb.openAurotroneAgentDatabase({ agentId: "main", path: replacementPath });
     }
-    await agentDb.closeOAgentDatabasesAsync();
+    await agentDb.closeAurotroneAgentDatabasesAsync();
     if (!aborted) {
       await fs.copyFile(originalPath, replacementPath);
     }
@@ -437,7 +437,7 @@ it.each([
       agentId: "main",
       path: resolveSqliteTargetFromSessionStorePath(storePath, { agentId: "main" }).path,
     };
-    const database = agentDb.openOAgentDatabase(deletionScope);
+    const database = agentDb.openAurotroneAgentDatabase(deletionScope);
     database.db
       .prepare(
         "INSERT INTO session_windows(session_id, session_key, created_at, updated_at) VALUES (?, ?, 1, 1)",

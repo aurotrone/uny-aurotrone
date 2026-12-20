@@ -22,7 +22,7 @@ type Report = {
 let reports: Report[] = [];
 
 beforeAll(async () => {
-  const stateDir = temporary.make("o-doctor-plugin-custody-");
+  const stateDir = temporary.make("aurotrone-doctor-plugin-custody-");
   const result = await runNodeScript(
     ["--import", "tsx", child, stateDir, "all"],
     {

@@ -34,14 +34,14 @@ const pluginRecordSnapshot = () => {
   return { source, spec, resolvedName, resolvedVersion, resolvedSpec, integrity, shasum };
 };
 
-function oPath(...parts) {
+function aurotronePath(...parts) {
   return path.join(home, ".aurotrone", ...parts);
 }
 
 function seedInstallState() {
-  const pluginRoot = oPath("extensions", "lossless-auro");
+  const pluginRoot = aurotronePath("extensions", "lossless-auro");
   const pluginSource = path.join(pluginRoot, "index.js");
-  const pluginManifest = path.join(pluginRoot, "o.plugin.json");
+  const pluginManifest = path.join(pluginRoot, "aurotrone.plugin.json");
   writeJson(path.join(pluginRoot, "package.json"), {
     name: "@example/lossless-auro",
     version: "0.9.0",

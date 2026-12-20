@@ -4,7 +4,7 @@ import { ProviderAuthPersistenceError } from "@aurotrone/normalization-core/erro
 import { persistAuthProfileBatch } from "../agents/auth-profiles.js";
 import { OAUTH_REFRESH_LOCK_OPTIONS } from "../agents/auth-profiles/constants.js";
 import { resolveStateDir } from "../config/paths.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isValidEnvSecretRefId, type SecretRef } from "../config/types.secrets.js";
 import { toErrorObject } from "../infra/errors.js";
 import { acquireFileLock, type FileLockHandle } from "../infra/file-lock.js";
@@ -36,7 +36,7 @@ type PersistProviderAuthProfileBatchParams = Omit<
   "profiles" | "resetFailureState"
 > & {
   profiles: readonly ProviderAuthProfile[];
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
 };
 
@@ -143,7 +143,7 @@ async function rollbackStoreWrites(
 
 async function materializeProviderAuthProfiles(params: {
   profiles: readonly ProviderAuthProfile[];
-  config: OConfig;
+  config: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   beforeWrite?: () => void;
 }): Promise<{
@@ -288,7 +288,7 @@ async function releaseProviderAuthLocks(locks: readonly FileLockHandle[]): Promi
 
 async function stageProviderAuthProfilesForPersistence(params: {
   profiles: readonly ProviderAuthProfile[];
-  config: OConfig;
+  config: AurotroneConfig;
   env?: NodeJS.ProcessEnv;
   stateDir?: string;
   beforeWrite?: () => void;

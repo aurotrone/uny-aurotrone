@@ -5,10 +5,10 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const cfg = vi.hoisted(() => ({ browser: { enabled: true } }));
 
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async () => {
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async () => {
   const actual = await vi.importActual<
-    typeof import("o/plugin-sdk/runtime-config-snapshot")
-  >("o/plugin-sdk/runtime-config-snapshot");
+    typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")
+  >("aurotrone/plugin-sdk/runtime-config-snapshot");
   return { ...actual, captureRuntimeConfigAsyncReader: () => async () => cfg };
 });
 // mock-isolation: runtime refresh reads the operator's on-disk config instead of this fixture.
@@ -24,7 +24,7 @@ let stateDir = "";
 let secretPath = "";
 
 beforeEach(() => {
-  stateDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "o-relay-service-")));
+  stateDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-relay-service-")));
   vi.stubEnv("AUROTRONE_STATE_DIR", stateDir);
   fs.mkdirSync(path.join(stateDir, "credentials"), { mode: 0o700 });
   secretPath = path.join(stateDir, "credentials", "browser-extension-relay.secret");

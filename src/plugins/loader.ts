@@ -1,4 +1,4 @@
-import { loadOPlugins } from "./loader-runtime-load.js";
+import { loadAurotronePlugins } from "./loader-runtime-load.js";
 import type { PluginLoadOptions } from "./loader-types.js";
 export { resolveCompatibleRuntimePluginRegistry } from "./active-runtime-registry.js";
 export {
@@ -11,20 +11,20 @@ export {
   isAsyncPluginRegistryLoadBlocked,
   acquirePluginRegistryForInspection,
   loadAndActivateRootPluginRegistry,
-  loadOPluginsAsync,
+  loadAurotronePluginsAsync,
 } from "./loader-runtime-load.js";
 
 export function loadPluginRegistryHandle(options: PluginLoadOptions = {}) {
-  return loadOPlugins({ ...options, activate: false });
+  return loadAurotronePlugins({ ...options, activate: false });
 }
 
-export async function loadOPluginCliRegistry(options: PluginLoadOptions = {}) {
-  return loadOPlugins({
+export async function loadAurotronePluginCliRegistry(options: PluginLoadOptions = {}) {
+  return loadAurotronePlugins({
     ...options,
     mode: "cli-metadata",
     activate: false,
   });
 }
 
-export { loadOPlugins };
+export { loadAurotronePlugins };
 export type { PluginLoadOptions };

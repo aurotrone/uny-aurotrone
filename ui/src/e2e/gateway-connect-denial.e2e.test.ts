@@ -104,7 +104,7 @@ suite.define(() => {
           await expect
             .poll(async () => {
               const handshake = await page.evaluate((previousAttempts) => {
-                const mockGateway = (window as MockGatewayWindow).oControlUiE2eGateway!;
+                const mockGateway = (window as MockGatewayWindow).aurotroneControlUiE2eGateway!;
                 const sockets = mockGateway.socketStates();
                 const requests = mockGateway.requests.filter(
                   (request) => request.method === "connect",

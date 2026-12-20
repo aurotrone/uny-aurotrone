@@ -11,7 +11,7 @@ import {
   resolveSessionCreatorActor,
   sessionCreatorProfileId,
 } from "../../config/sessions/session-entry-provenance.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type {
   SessionCatalogEntrySnapshot,
   SessionCatalogProvider,
@@ -23,7 +23,7 @@ import {
 } from "../../routing/session-key.js";
 import { freezeJsonSnapshot } from "../../shared/immutable-data.js";
 import { getPreparedAgentDeletionDiscovery } from "../../state/agent-deletion-journal-status.js";
-import { resolveOStateSqlitePath } from "../../state/o-state-db.paths.js";
+import { resolveAurotroneStateSqlitePath } from "../../state/aurotrone-state-db.paths.js";
 import { projectSessionActor } from "../session-identity-projection.js";
 import type { SessionEntryPair } from "../session-list-order.js";
 import { tryResolveSessionCompatibilityOwnerAgentId } from "../session-request-agent.js";
@@ -68,7 +68,7 @@ type PlanningEntries = {
 const planningEntriesByProjection = new WeakMap<
   SessionRowProjection,
   {
-    configs: WeakMap<OConfig, Map<string, PlanningEntries>>;
+    configs: WeakMap<AurotroneConfig, Map<string, PlanningEntries>>;
     agents: Map<string, CapturedAgentEntries>;
   }
 >();
@@ -98,7 +98,7 @@ const projectedHosts = new WeakMap<
     {
       revision: object | undefined;
       identityRevision: object | undefined;
-      cfg: OConfig;
+      cfg: AurotroneConfig;
       fallbackAgentId: string;
       adoptionRevision: object | undefined;
       audience: SessionCatalogProvider["audience"];
@@ -110,7 +110,7 @@ const projectedHosts = new WeakMap<
 const adoptionRevisions = new WeakMap<SessionCatalogInstances, object>();
 
 function resolveCatalogEntryAgent(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   fallbackAgentId: string,
   sessionKey: string,
 ) {
@@ -124,7 +124,7 @@ function resolveCatalogEntryAgent(
 }
 
 export function selectSessionCatalogEntryKeys(
-  cfg: OConfig,
+  cfg: AurotroneConfig,
   fallbackAgentId: string,
   sessionKeys: readonly string[],
 ) {
@@ -145,7 +145,7 @@ export function selectSessionCatalogEntryKeys(
 }
 
 export function createSessionCatalogRequestEntrySnapshot(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   fallbackAgentId: string;
   projection: SessionRowProjection;
   selection?: ReturnType<typeof selectSessionCatalogEntryKeys>;
@@ -159,7 +159,7 @@ export function createSessionCatalogRequestEntrySnapshot(params: {
   const cachedPlanning = planningOwner?.configs.get(params.cfg)?.get(params.fallbackAgentId);
   const deletions = cachedPlanning
     ? undefined
-    : getPreparedAgentDeletionDiscovery(resolveOStateSqlitePath());
+    : getPreparedAgentDeletionDiscovery(resolveAurotroneStateSqlitePath());
   const planningRevision = cachedPlanning?.revision ?? {};
   const entriesByAgentId =
     cachedPlanning?.entriesByAgentId ?? new Map<string, CapturedAgentEntries>();

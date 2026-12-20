@@ -1,8 +1,8 @@
-import type { StatementSigner } from "../../../../packages/o-id-protocol/src/index.ts";
+import type { StatementSigner } from "../../../../packages/aurotrone-id-protocol/src/index.ts";
 import { requestResult, transactionComplete } from "../chat/control-ui-database.runtime.ts";
 import { listen } from "../reactive/listener.ts";
 
-const DB_NAME = "o-id";
+const DB_NAME = "aurotrone-id";
 const STORE = "owner-devices";
 const keyListeners = new Set<() => void>();
 

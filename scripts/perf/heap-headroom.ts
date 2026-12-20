@@ -52,7 +52,7 @@ const hashes = Object.fromEntries(
 
 const hooks = registerHooks({
   resolve(specifier, context, nextResolve) {
-    if (specifier === "o/plugin-sdk/number-runtime") {
+    if (specifier === "aurotrone/plugin-sdk/number-runtime") {
       return { url: pathToFileURL(resolve(root, files[4])).href, shortCircuit: true };
     }
     if (specifier.startsWith(".") && specifier.endsWith(".js") && context.parentURL) {
@@ -134,9 +134,9 @@ for (let round = 0; round < rounds; round++) {
 }
 const exportCpuUsage = process.cpuUsage(exportCpu);
 const rendered = store.render().toString();
-assert(!rendered.includes("o_prometheus_series_dropped_total"), "Series overflow");
+assert(!rendered.includes("aurotrone_prometheus_series_dropped_total"), "Series overflow");
 const series = rendered.split("\n").filter((line: string) => line && !line.startsWith("#"));
-assert(series.some((line: string) => line.startsWith("o_worker_heap_used_bytes")));
+assert(series.some((line: string) => line.startsWith("aurotrone_worker_heap_used_bytes")));
 
 let majorCollections = 0;
 const stop = observer.observeGcSamples((samples: Array<{ kind: string }>) => {

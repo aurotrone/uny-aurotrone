@@ -25,8 +25,8 @@ import {
   releaseAgentRunContext,
   sweepStaleRunContexts,
 } from "../../infra/agent-run-registry.js";
-import { closeOAgentDatabasesForTest } from "../../state/o-agent-db.js";
-import { SQLITE_SESSION_WRITER_QUEUES } from "../../state/o-agent-write-admission-state.js";
+import { closeAurotroneAgentDatabasesForTest } from "../../state/aurotrone-agent-db.js";
+import { SQLITE_SESSION_WRITER_QUEUES } from "../../state/aurotrone-agent-write-admission-state.js";
 import { useSessionStoreTempDirs } from "../../test-utils/session-state-cleanup.js";
 import { loadSqliteTrajectoryRuntimeEventRowsSync } from "../../trajectory/runtime-store.sqlite.js";
 import type { WorkerConnectionIdentity as Identity } from "./connection-identity.js";
@@ -89,7 +89,7 @@ it("projects tool phases without cloning discarded payloads", () => {
 });
 
 describe("worker live events", () => {
-  const sessionDirs = useSessionStoreTempDirs(afterAll, "o-worker-live-");
+  const sessionDirs = useSessionStoreTempDirs(afterAll, "aurotrone-worker-live-");
   let root: string;
   let store: string;
   const sources = new Map<string, Awaited<ReturnType<typeof captureWorkerTranscriptSource>>>();
@@ -181,7 +181,7 @@ describe("worker live events", () => {
     await Promise.all([...sources.values()].map((source) => source.release()));
     clearRuntimeConfigSnapshot();
     await drainStoreWriterQueuesForTest(SQLITE_SESSION_WRITER_QUEUES, "live receiver test cleanup");
-    closeOAgentDatabasesForTest();
+    closeAurotroneAgentDatabasesForTest();
   });
 
   it("binds a worker attempt to its admitted Gateway session", async () => {

@@ -41,7 +41,7 @@ it.each(
 )(
   "preserves native JSON parse detail only for debug=$debug ($entry entry)",
   async ({ debug, entry }) => {
-    const homeDir = tempDirs.make("o-plugin-parse-debug-home-");
+    const homeDir = tempDirs.make("aurotrone-plugin-parse-debug-home-");
     const rootDir = path.join(homeDir, "plugins", "malformed");
     fs.mkdirSync(rootDir, { recursive: true });
     const packagePath = path.join(rootDir, "package.json");
@@ -86,14 +86,14 @@ it.each(
 )(
   "preserves String for a thrown $label with debug=$debug",
   async ({ expression, expected, debug }) => {
-    const rootDir = tempDirs.make("o-plugin-non-error-");
+    const rootDir = tempDirs.make("aurotrone-plugin-non-error-");
     const files = {
       "package.json": JSON.stringify({
         name: "validation-non-error",
         type: "commonjs",
         aurotrone: { extensions: ["./entry.cjs"] },
       }),
-      "o.plugin.json": JSON.stringify({ id: "validation-non-error", configSchema: {} }),
+      "aurotrone.plugin.json": JSON.stringify({ id: "validation-non-error", configSchema: {} }),
       "entry.cjs": `throw ${expression};\n`,
     };
     for (const [name, contents] of Object.entries(files)) {

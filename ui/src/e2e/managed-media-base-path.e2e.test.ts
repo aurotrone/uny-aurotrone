@@ -28,7 +28,7 @@ suite.define(() => {
           "/api/chat/media/outgoing/agent%3Amain%3Amain/00000000-0000-4000-8000-000000000001/full";
         const previewPath = `/rosita${sourcePath.replace(/\/full$/u, "/thumbnail")}`;
         const imageBytes = await readFile(
-          path.join(process.cwd(), "docs/assets/o-banner-dark.png"),
+          path.join(process.cwd(), "docs/assets/aurotrone-banner-dark.png"),
         );
         const requests: Array<{ contentType: string; path: string }> = [];
 

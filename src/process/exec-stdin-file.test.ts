@@ -12,7 +12,7 @@ process.stdout.write(require('node:crypto').createHash('sha256').update(input).d
 const spawnMarker = "require('node:fs').writeFileSync(process.argv[1], 'spawned')";
 
 function inputFixture() {
-  const file = path.join(temporary.make("o-command-stdin-"), "input");
+  const file = path.join(temporary.make("aurotrone-command-stdin-"), "input");
   const bytes = Buffer.alloc(16_384).fill(Buffer.from([0, 255, 10, 128]));
   fs.writeFileSync(file, bytes);
   const descriptor = fs.openSync(file, "r");
@@ -65,7 +65,7 @@ it.each<[CommandOptions, string]>([
   [{ stdinFileDescriptor: -1 }, "nonnegative integer"],
   [{ stdinFileDescriptor: 0.5 }, "nonnegative integer"],
 ])("rejects ambiguous or invalid file input before spawning: %j", async (options, message) => {
-  const marker = path.join(temporary.make("o-command-stdin-rejected-"), "spawned");
+  const marker = path.join(temporary.make("aurotrone-command-stdin-rejected-"), "spawned");
   await expect(
     runCommandWithTimeout([process.execPath, "-e", spawnMarker, marker], {
       ...options,

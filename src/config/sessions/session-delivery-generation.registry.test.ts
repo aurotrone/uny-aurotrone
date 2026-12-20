@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
-import { registerOAgentDatabase } from "../../state/o-agent-db-registry.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
-import { resolveOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
-import { withOTestState } from "../../test-utils/o-test-state.js";
+import { registerAurotroneAgentDatabase } from "../../state/aurotrone-agent-db-registry.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
+import { resolveAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
+import { withAurotroneTestState } from "../../test-utils/aurotrone-test-state.js";
 import { replaceSessionEntrySync } from "./session-accessor.sqlite-entry.js";
 import { prepareLeaseFacts } from "./session-delivery-generation.js";
 
@@ -18,13 +18,13 @@ it.each([
 ])(
   "retains only unchanged $location sharing sources after a $change registry publication",
   async ({ change, location }) => {
-    await withOTestState({ scenario: "minimal" }, async (state) => {
+    await withAurotroneTestState({ scenario: "minimal" }, async (state) => {
       const canonical = location === "canonical";
       const storePath = canonical
-        ? resolveOAgentSqlitePath({ agentId: "main", env: state.env })
+        ? resolveAurotroneAgentSqlitePath({ agentId: "main", env: state.env })
         : state.statePath("shared.sqlite");
       const registration = { agentId: "main", path: storePath, env: state.env };
-      openOAgentDatabase(registration);
+      openAurotroneAgentDatabase(registration);
       const agentId = canonical ? "main" : "ops";
       const target = { agentId, sessionKey: `agent:${agentId}:registry-sharing` };
       replaceSessionEntrySync(
@@ -39,9 +39,9 @@ it.each([
       });
       try {
         if (change === "unrelated") {
-          openOAgentDatabase({ agentId: "neighbor", env: state.env });
+          openAurotroneAgentDatabase({ agentId: "neighbor", env: state.env });
         } else {
-          registerOAgentDatabase(registration);
+          registerAurotroneAgentDatabase(registration);
         }
         prepared.assertCurrent();
         expect(prepared.prepareRead()).toBeUndefined();

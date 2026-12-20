@@ -1,5 +1,5 @@
 import { MatrixEvent } from "matrix-js-sdk/lib/matrix.js";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { describe, expect, it } from "vitest";
 import { MatrixClient } from "../sdk.js";
 import { MatrixMessageWireDispatchGuards } from "../sdk/message-wire-dispatch.js";

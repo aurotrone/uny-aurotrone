@@ -137,14 +137,14 @@ describe("GatewayChatClient", () => {
     expect(frameAtStart).toContain(sessionKey);
     expect(request.mock.calls.map(([method, params]) => [method, params])).toEqual([
       ["chat.history", { sessionKey, limit: 200 }],
-      ["o.setup.welcome.start", { sessionKey }],
+      ["aurotrone.setup.welcome.start", { sessionKey }],
     ]);
     generated.resolve({ started: true });
     await nextEventLoopTurn();
     expect(chatLog.render(120).join("\n")).toContain("Welcome aboard!");
     expect(request.mock.calls.map(([method]) => method)).toEqual([
       "chat.history",
-      "o.setup.welcome.start",
+      "aurotrone.setup.welcome.start",
       "chat.history",
     ]);
   });
@@ -176,7 +176,7 @@ describe("GatewayChatClient", () => {
     await nextEventLoopTurn();
     expect(request.mock.calls.map(([method]) => method)).toEqual([
       "chat.history",
-      "o.setup.welcome.start",
+      "aurotrone.setup.welcome.start",
     ]);
   });
 
@@ -315,7 +315,7 @@ describe("GatewayChatClient", () => {
           details: { code: "PAIRING_REQUIRED", requestId: "pair-1" },
         });
         expect(options).toMatchObject({
-          clientName: "o-tui",
+          clientName: "aurotrone-tui",
           mode: "ui",
           caps: expect.arrayContaining([GATEWAY_CLIENT_CAPS.CHAT_ONLY_ASSISTANT_TEXT]),
           scopes: ["operator.admin", "operator.read", "operator.write", "operator.approvals"],
@@ -478,13 +478,13 @@ describe("GatewayChatClient", () => {
     const capped = {
       role: "assistant",
       content: [{ type: "text", text: `${preview}\n...(truncated)...` }],
-      __o: { id: "msg-long", truncated: true, reason: "display-cap" },
+      __aurotrone: { id: "msg-long", truncated: true, reason: "display-cap" },
     };
     const short = { role: "assistant", content: [{ type: "text", text: "short" }] };
     const full = {
       role: "assistant",
       content: [{ type: "text", text: `${preview} more text\n\nTHE END` }],
-      __o: { id: "msg-long" },
+      __aurotrone: { id: "msg-long" },
     };
     const { client, request } = mockClient();
     request.mockResolvedValueOnce({ sessionId: "session-1", messages: [capped, short] });
@@ -508,7 +508,7 @@ describe("GatewayChatClient", () => {
     const capped = (id: string) => ({
       role: "assistant",
       content: [{ type: "text", text: `${preview}\n...(truncated)...` }],
-      __o: { id, truncated: true, reason: "display-cap" },
+      __aurotrone: { id, truncated: true, reason: "display-cap" },
     });
     const marked = (id: string, note: string) => ({
       ...capped(id),

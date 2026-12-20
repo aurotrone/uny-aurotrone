@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
 /// Minimal transport for delete-session flows; unrelated protocol methods keep
 /// their throwing defaults.
@@ -18,12 +18,12 @@ private final class DeleteSessionTestTransport: @unchecked Sendable, ChatTranspo
         self.lock.withLock { self.historyRequestsStorage }
     }
 
-    func requestHistory(sessionKey: String) async throws -> OChatHistoryPayload {
+    func requestHistory(sessionKey: String) async throws -> AurotroneChatHistoryPayload {
         self.lock.withLock { self.historyRequestsStorage.append(sessionKey) }
         let json = """
         {"sessionKey":"\(sessionKey)","sessionId":null,"messages":[],"thinkingLevel":"off"}
         """
-        return try JSONDecoder().decode(OChatHistoryPayload.self, from: Data(json.utf8))
+        return try JSONDecoder().decode(AurotroneChatHistoryPayload.self, from: Data(json.utf8))
     }
 
     func sendMessage(
@@ -31,12 +31,12 @@ private final class DeleteSessionTestTransport: @unchecked Sendable, ChatTranspo
         message _: String,
         thinking _: String,
         idempotencyKey _: String,
-        attachments _: [OChatAttachmentPayload]) async throws -> OChatSendResponse
+        attachments _: [AurotroneChatAttachmentPayload]) async throws -> AurotroneChatSendResponse
     {
         let json = """
         {"runId":"\(UUID().uuidString)","status":"ok"}
         """
-        return try JSONDecoder().decode(OChatSendResponse.self, from: Data(json.utf8))
+        return try JSONDecoder().decode(AurotroneChatSendResponse.self, from: Data(json.utf8))
     }
 
     func deleteSession(key: String) async throws {
@@ -44,11 +44,11 @@ private final class DeleteSessionTestTransport: @unchecked Sendable, ChatTranspo
     }
 
     func listSessions(
-        limit _: Int?, search _: String?, archived _: Bool) async throws -> OChatSessionsListResponse
+        limit _: Int?, search _: String?, archived _: Bool) async throws -> AurotroneChatSessionsListResponse
     {
         if !self.deletedKeys.isEmpty { self.deletionRefresh.continuation.yield(()) }
         throw NSError(
-            domain: "OChatTransport",
+            domain: "AurotroneChatTransport",
             code: 0,
             userInfo: [NSLocalizedDescriptionKey: "sessions.list not supported by this transport"])
     }
@@ -63,7 +63,7 @@ private final class DeleteSessionTestTransport: @unchecked Sendable, ChatTranspo
 struct ChatViewModelSessionDeletionTests {
     @Test func `deleting the active main session re-bootstraps in place`() async throws {
         let transport = DeleteSessionTestTransport()
-        let vm = OChatViewModel(sessionKey: "main", transport: transport)
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         vm.load()
         await vm.bootstrapTask?.value
         #expect(transport.historyRequests.contains("main"))
@@ -82,7 +82,7 @@ struct ChatViewModelSessionDeletionTests {
 
     @Test func `deleting the active non-main session switches to main`() async throws {
         let transport = DeleteSessionTestTransport()
-        let vm = OChatViewModel(sessionKey: "scratch", transport: transport)
+        let vm = AurotroneChatViewModel(sessionKey: "scratch", transport: transport)
         vm.load()
         await vm.bootstrapTask?.value
         #expect(transport.historyRequests.contains("scratch"))
@@ -97,7 +97,7 @@ struct ChatViewModelSessionDeletionTests {
 
     @Test func `deleting an ordinary qualified global row preserves the bare global conversation`() async throws {
         let transport = DeleteSessionTestTransport()
-        let vm = OChatViewModel(
+        let vm = AurotroneChatViewModel(
             sessionKey: "global",
             transport: transport,
             activeAgentId: "ops")
@@ -114,7 +114,7 @@ struct ChatViewModelSessionDeletionTests {
 
     @Test func `deleting an inactive session keeps the active one`() async throws {
         let transport = DeleteSessionTestTransport()
-        let vm = OChatViewModel(sessionKey: "main", transport: transport)
+        let vm = AurotroneChatViewModel(sessionKey: "main", transport: transport)
         vm.load()
         await vm.bootstrapTask?.value
         #expect(transport.historyRequests.contains("main"))

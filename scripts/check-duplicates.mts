@@ -8,7 +8,7 @@ const jscpdBin = resolveRepoToolBinPath("jscpd", { cwd: repoRoot });
 
 const targets = [
   ".github/actions",
-  ".github/codeql/o-boundary/tests",
+  ".github/codeql/aurotrone-boundary/tests",
   "src",
   "extensions",
   "examples",
@@ -23,7 +23,7 @@ const targets = [
   "test",
   "skills",
   "config",
-  "crates/o-iroh-node",
+  "crates/aurotrone-iroh-node",
   "cli-invocation.mjs",
   "cli-parent-lifetime.mjs",
   "cli-root-options.mjs",
@@ -41,7 +41,7 @@ const targets = [
   "runtime-process-bootstrap.generated.mjs",
   "runtime-process-scripts.generated.mjs",
   "node-version.mjs",
-  "o.mjs",
+  "aurotrone.mjs",
   "release-launcher-forward.mjs",
   "standalone-runtime-profile.mjs",
   "tsdown.ai.config.ts",
@@ -64,8 +64,8 @@ const generatedIgnores = [
   "**/.build/**",
   "**/.artifacts/**",
   "vendor/**",
-  "crates/o-iroh-node/index.js",
-  "crates/o-iroh-node/index.d.ts",
+  "crates/aurotrone-iroh-node/index.js",
+  "crates/aurotrone-iroh-node/index.d.ts",
 ];
 
 const testIgnores = ["test", "e2e.test", "live.test"].flatMap((suffix) =>

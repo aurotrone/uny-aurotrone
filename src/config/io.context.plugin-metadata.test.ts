@@ -14,7 +14,7 @@ import {
   createPluginManifestRecordFixture,
   createPluginMetadataSnapshotFixture,
 } from "../plugins/plugin-metadata.test-support.js";
-import type { OConfig } from "./types.o.js";
+import type { AurotroneConfig } from "./types.aurotrone.js";
 
 const mocks = vi.hoisted(() => ({
   resolvePluginMetadataSnapshotInput: vi.fn(),
@@ -113,7 +113,7 @@ beforeEach(() => {
 it.each(["sync", "async"] as const)(
   "reuses Gateway metadata through %s config validation",
   async (mode) => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       agents: { entries: { ops: { workspace: "/srv/ops" } } },
       logging: { level: "info" },
       plugins: { allow: ["prepared"] },

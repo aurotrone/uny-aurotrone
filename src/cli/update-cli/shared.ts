@@ -4,17 +4,17 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   isStandaloneRuntimeExecutable,
-  resolveOCliInvocation,
+  resolveAurotroneCliInvocation,
 } from "../../../cli-invocation.mjs";
 import { theme } from "../../../packages/terminal-core/src/theme.js";
-import { resolveBrewOPath } from "../../infra/brew.js";
+import { resolveBrewAurotronePath } from "../../infra/brew.js";
 import { hasErrnoCode } from "../../infra/errors.js";
 import { UPDATE_GIT_RETRY_DELAYS_MS, withGitNetworkRetry } from "../../infra/git-network-retry.js";
 import { resolveRequiredHomeDir } from "../../infra/home-dir.js";
 import {
-  resolveOInstallationRootSync,
-  resolveOPackageRoot,
-} from "../../infra/o-root.js";
+  resolveAurotroneInstallationRootSync,
+  resolveAurotronePackageRoot,
+} from "../../infra/aurotrone-root.js";
 import { readPackageName, readPackageVersion } from "../../infra/package-json.js";
 import { normalizePackageTagInput } from "../../infra/package-tag.js";
 import { resolveExternalPackageRuntimeEntrypointUrl } from "../../infra/runtime-process-url.js";
@@ -195,9 +195,9 @@ export async function resolveUpdateRoot(context?: { root: string }): Promise<str
     return path.resolve(context.root);
   }
   const root =
-    (await resolveOPackageRoot({ moduleUrl: import.meta.url, cwd: process.cwd() })) ??
+    (await resolveAurotronePackageRoot({ moduleUrl: import.meta.url, cwd: process.cwd() })) ??
     process.cwd();
-  return resolveOInstallationRootSync(root, process.argv[1]);
+  return resolveAurotroneInstallationRootSync(root, process.argv[1]);
 }
 
 export async function runUpdateStep(
@@ -473,11 +473,11 @@ export async function assertGlobalUpdateOwner(
   await (
     params.pkgOwnership ?? createSystemPackageOwnershipInspection(params.timeoutMs)
   ).assertUnowned(params.root);
-  if (params.installKind !== "git" && (await resolveBrewOPath(params.root))) {
+  if (params.installKind !== "git" && (await resolveBrewAurotronePath(params.root))) {
     const reason = resolveUnmanagedUpdateInstallReason();
     throw new UpdatePreMutationError(
       reason,
-      "This Aurotrone installation is managed by Homebrew. To update Aurotrone, run:\n\n  brew upgrade o-cli\n\nThen restart the gateway:\n\n  aurotrone gateway restart",
+      "This Aurotrone installation is managed by Homebrew. To update Aurotrone, run:\n\n  brew upgrade aurotrone-cli\n\nThen restart the gateway:\n\n  aurotrone gateway restart",
       { failureFacts: [] },
     );
   }
@@ -560,7 +560,7 @@ export async function tryWriteCompletionCache(
 
   let failure: string;
   try {
-    const invocation = resolveOCliInvocation({
+    const invocation = resolveAurotroneCliInvocation({
       execPath: nodeRunner,
       entryPath: standalone ? undefined : binPath,
       execArgv: [],

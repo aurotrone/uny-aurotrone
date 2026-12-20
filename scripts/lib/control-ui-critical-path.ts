@@ -148,7 +148,7 @@ export function installCriticalPathProbe(bootRoute: "chat" | "new" | "sessions" 
       case "cold-sessions":
       case "sessions":
         ready = Boolean(
-          visible("o-sessions-page .session-row__main") && enabled(".sessions-select"),
+          visible("aurotrone-sessions-page .session-row__main") && enabled(".sessions-select"),
         );
         break;
       case "cold-settings":
@@ -299,13 +299,13 @@ export async function navigateCriticalPath(
   } else {
     if (await page.locator(".settings-sidebar").isVisible()) {
       await page.keyboard.press("Escape");
-      await page.locator("o-app-sidebar").waitFor({ state: "visible" });
+      await page.locator("aurotrone-app-sidebar").waitFor({ state: "visible" });
     }
     const pathname = { sessions: "/sessions", cron: "/automations" }[route];
-    target = page.locator(`o-app-sidebar a[href="${pathname}"]`).first();
+    target = page.locator(`aurotrone-app-sidebar a[href="${pathname}"]`).first();
     if (!(await target.isVisible())) {
       await page.locator('[data-navigation-view="pages"]').click();
-      target = page.locator(`o-app-sidebar a[href="${pathname}"]`).first();
+      target = page.locator(`aurotrone-app-sidebar a[href="${pathname}"]`).first();
     }
     await target.waitFor({ state: "visible" });
   }

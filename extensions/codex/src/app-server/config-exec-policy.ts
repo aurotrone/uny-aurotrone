@@ -1,10 +1,10 @@
-import { AgentHarnessPreflightError } from "o/plugin-sdk/agent-harness-registration";
+import { AgentHarnessPreflightError } from "aurotrone/plugin-sdk/agent-harness-registration";
 import type {
   CodexAppServerApprovalPolicy,
   CodexAppServerDefaultPolicy,
   CodexAppServerPolicyMode,
-  OExecMode,
-  OExecPolicyForCodexAppServer,
+  AurotroneExecMode,
+  AurotroneExecPolicyForCodexAppServer,
 } from "./config-contracts.js";
 import type { CodexApprovalsReviewer, CodexSandboxMode } from "./protocol.js";
 
@@ -21,13 +21,13 @@ export function selectForcedPromptingSandbox(params: {
 export function selectForcedDangerFullAccessSandbox(params: {
   configuredSandbox?: CodexSandboxMode;
   defaultPolicy: CodexAppServerDefaultPolicy | undefined;
-  AurotroneSandboxActive: boolean;
+  openAuroSandboxActive: boolean;
 }): CodexSandboxMode {
   if (params.configuredSandbox === "read-only") {
     return "read-only";
   }
   if (params.defaultPolicy?.dangerFullAccessAllowed === false) {
-    if (params.AurotroneSandboxActive) {
+    if (params.openAuroSandboxActive) {
       return params.defaultPolicy.sandbox ?? "workspace-write";
     }
     throw new Error(
@@ -71,18 +71,18 @@ export function resolveApprovalsReviewer(value: unknown): CodexApprovalsReviewer
     : undefined;
 }
 
-export function resolveEffectiveOExecModeForCodexAppServer(params: {
-  execMode?: OExecMode;
-  execPolicy?: OExecPolicyForCodexAppServer;
-}): OExecMode | undefined {
+export function resolveEffectiveAurotroneExecModeForCodexAppServer(params: {
+  execMode?: AurotroneExecMode;
+  execPolicy?: AurotroneExecPolicyForCodexAppServer;
+}): AurotroneExecMode | undefined {
   if (params.execPolicy?.touched === true) {
     return params.execPolicy.mode;
   }
   return params.execMode;
 }
 
-export function resolveCodexPolicyModeForOExecMode(
-  mode: OExecMode | undefined,
+export function resolveCodexPolicyModeForAurotroneExecMode(
+  mode: AurotroneExecMode | undefined,
 ): CodexAppServerPolicyMode | undefined {
   if (!mode || mode === "full") {
     return undefined;
@@ -90,8 +90,8 @@ export function resolveCodexPolicyModeForOExecMode(
   return "guardian";
 }
 
-export function assertCodexAppServerAllowedForOExecMode(
-  mode: OExecMode | undefined,
+export function assertCodexAppServerAllowedForAurotroneExecMode(
+  mode: AurotroneExecMode | undefined,
 ): void {
   if (mode === "deny" || mode === "allowlist") {
     throw new AgentHarnessPreflightError(

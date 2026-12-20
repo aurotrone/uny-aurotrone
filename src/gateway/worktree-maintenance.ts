@@ -23,7 +23,7 @@ import {
 } from "../config/sessions/session-store-target-routing.js";
 import { listConfiguredSessionStoreAgentIds } from "../config/sessions/targets-configured-agents.js";
 import { resolveStateDir } from "../config/state-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { toErrorObject } from "../infra/errors.js";
 import type { GatewayScheduler } from "../infra/gateway-scheduler.js";
 import {
@@ -59,12 +59,12 @@ type MaintenanceOwner = {
   notifyArchive: () => boolean;
   stop: () => Promise<void>;
 };
-const owners = new WeakMap<() => OConfig, MaintenanceOwner>();
+const owners = new WeakMap<() => AurotroneConfig, MaintenanceOwner>();
 const REMOVAL_INTERVAL_MS = 4_000;
 const PRESSURE_BACKOFF_MS = 5 * 60_000;
 const PRESSURE_WAIT_REPORT_MS = 60 * 60_000;
 
-function captureCleanupInputs(config: OConfig) {
+function captureCleanupInputs(config: AurotroneConfig) {
   const defaults = config.agents?.defaults;
   return {
     worktreeRoot: config.worktreeRoot,
@@ -90,7 +90,7 @@ function captureCleanupInputs(config: OConfig) {
 
 export function startWorktreeMaintenance(params: {
   scheduler: GatewayScheduler;
-  getRuntimeConfig: () => OConfig;
+  getRuntimeConfig: () => AurotroneConfig;
   onComplete: (result: ManagedWorktreeGcResult) => void;
   onPressureWait?: (message: string) => void;
   onError: (message: string) => void;
@@ -659,7 +659,7 @@ export function startWorktreeMaintenance(params: {
 }
 
 export function requestGatewayWorktreeMaintenance(
-  getRuntimeConfig: () => OConfig,
+  getRuntimeConfig: () => AurotroneConfig,
   options: MaintenanceRequest = {},
 ): ManagedWorktreeGcReceipt {
   const owner = owners.get(getRuntimeConfig);
@@ -669,6 +669,6 @@ export function requestGatewayWorktreeMaintenance(
   return owner.request({ jobId: options.jobId, retryDeferred: options.retryDeferred });
 }
 
-export function notifyGatewayWorktreeArchive(getRuntimeConfig: () => OConfig): void {
+export function notifyGatewayWorktreeArchive(getRuntimeConfig: () => AurotroneConfig): void {
   owners.get(getRuntimeConfig)?.notifyArchive();
 }

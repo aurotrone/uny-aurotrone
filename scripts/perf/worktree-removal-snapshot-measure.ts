@@ -130,8 +130,8 @@ type Timing = {
 };
 const timings: Timing[] = [];
 let measuring = false;
-const key = Symbol.for("o.perf.worktree-removal-snapshot");
-const gcClockKey = Symbol.for("o.perf.worktree-overlimit-gc-now");
+const key = Symbol.for("aurotrone.perf.worktree-removal-snapshot");
+const gcClockKey = Symbol.for("aurotrone.perf.worktree-overlimit-gc-now");
 let gcNow = Date.now();
 Object.defineProperty(globalThis, gcClockKey, { configurable: true, value: () => gcNow });
 Object.defineProperty(globalThis, key, {
@@ -216,7 +216,7 @@ const hooks = registerHooks({
           .slice(clock)
           .replace(
             "const now = Date.now();",
-            'const now = globalThis[Symbol.for("o.perf.worktree-overlimit-gc-now")]();',
+            'const now = globalThis[Symbol.for("aurotrone.perf.worktree-overlimit-gc-now")]();',
           );
       return { format: "module-typescript", shortCircuit: true, source };
     }
@@ -250,7 +250,7 @@ const hooks = registerHooks({
             ? "staging"
             : "snapshot";
       source += `\nexport async function ${name}(...args: Parameters<typeof ${name}Measured>) {
-        const finish = globalThis[Symbol.for("o.perf.worktree-removal-snapshot")](${JSON.stringify(kind)}, args);
+        const finish = globalThis[Symbol.for("aurotrone.perf.worktree-removal-snapshot")](${JSON.stringify(kind)}, args);
         try { return await ${name}Measured(...args); } finally { finish(); }
       }\n`;
     }
@@ -296,7 +296,7 @@ if (!values["reuse-fixture"]) {
     execFileSync("git", ["-C", repo, "update-ref", "--stdin"], {
       input: Array.from(
         { length: retainedRefs },
-        (_, index) => `update refs/o/snapshots/synthetic-${index} HEAD\n`,
+        (_, index) => `update refs/aurotrone/snapshots/synthetic-${index} HEAD\n`,
       ).join(""),
       env: process.env,
     });
@@ -382,7 +382,7 @@ async function measureOverlimitGc() {
     legacyBuild
       ? index < 39_000
         ? `dist/worker-${index}.js`
-        : `.cache/o-bun/compiled-${index}.js`
+        : `.cache/aurotrone-bun/compiled-${index}.js`
       : path.join(values["archive-overlimit"] ? ".artifacts" : "", `oversized-${index}.bin`);
   if (values["reuse-fixture"]) {
     fixture = JSON.parse(fs.readFileSync(fixturePath, "utf8")) as Fixture;
@@ -416,7 +416,7 @@ async function measureOverlimitGc() {
     }
     if (legacyBuild) {
       fs.mkdirSync(path.join(projection, "dist"));
-      fs.mkdirSync(path.join(projection, ".cache/o-bun"), { recursive: true });
+      fs.mkdirSync(path.join(projection, ".cache/aurotrone-bun"), { recursive: true });
       fs.writeFileSync(
         path.join(projection, ".artifacts/owner-report.md"),
         "preserved authored work\n",
@@ -434,7 +434,7 @@ async function measureOverlimitGc() {
     if (legacyBuild) {
       const ignore =
         fs.readFileSync(path.join(record.path, ".gitignore"), "utf8") +
-        "dist/\n.cache/o-bun/\n.artifacts/\n";
+        "dist/\n.cache/aurotrone-bun/\n.artifacts/\n";
       for (const directory of [record.path, projection]) {
         fs.writeFileSync(path.join(directory, ".gitignore"), ignore);
       }

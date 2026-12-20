@@ -57,7 +57,7 @@ async function installBoardGateway(
     "Dashboard",
     '<label>Widget note <input id="widget-note"></label><script>globalThis.documentIdentity=crypto.randomUUID();</script>',
   );
-  await page.route("**/__o__/board/**", (route) =>
+  await page.route("**/__aurotrone__/board/**", (route) =>
     route.fulfill({ status: 200, contentType: "text/html", body }),
   );
   return installMockGateway(page, {
@@ -81,7 +81,7 @@ function boardResponse(sizeH: number) {
         sizeH,
         heightMode: "fixed",
         instanceId: "continuity-instance",
-        frameUrl: `${new URL(suite.server.baseUrl).origin}/__o__/board/${encodeURIComponent(sessionKey)}/continuity/index.html?bt=ticket`,
+        frameUrl: `${new URL(suite.server.baseUrl).origin}/__aurotrone__/board/${encodeURIComponent(sessionKey)}/continuity/index.html?bt=ticket`,
         viewTicket: "ticket",
         viewTicketTtlMs: 1_200_000,
         viewGeneration: "0123456789abcdef0123456789abcdef",
@@ -471,7 +471,7 @@ suite.define(() => {
       await page.locator(".agent-chat__composer-combobox textarea").waitFor();
       await openChatSidePanelType(page, "Dashboard");
       await selectChatLayoutAction(page, "Open split view");
-      const panes = page.locator("o-chat-pane.chat-split-view__pane");
+      const panes = page.locator("aurotrone-chat-pane.chat-split-view__pane");
       await expect.poll(() => panes.count()).toBe(2);
       for (const pane of await panes.all()) {
         await pane
@@ -492,7 +492,7 @@ suite.define(() => {
             return {
               tabId: tab.id,
               targetId: target?.id,
-              withinPane: target?.closest("o-chat-pane") === pane,
+              withinPane: target?.closest("aurotrone-chat-pane") === pane,
               role: target?.getAttribute("role"),
               label: target?.getAttribute("aria-label"),
               hasComposer: Boolean(
@@ -610,7 +610,7 @@ suite.define(() => {
         await expectContinuity();
         await chat.evaluate((element) => {
           const initialWidth = element.getBoundingClientRect().width;
-          element.parentElement!.addEventListener("o-sidebar-geometry-commit", (event) => {
+          element.parentElement!.addEventListener("aurotrone-sidebar-geometry-commit", (event) => {
             if (element.getBoundingClientRect().width !== initialWidth) {
               element.setAttribute(
                 "data-swap-width-invalidated",
@@ -669,7 +669,7 @@ suite.define(() => {
         await expectPaneHeaderGeometry(page, "left");
         await expectSideConversationFits(page);
         await openChatSidePanelType(page, "Terminal");
-        const terminal = page.locator('[data-panel-slot="terminal"] o-terminal-panel');
+        const terminal = page.locator('[data-panel-slot="terminal"] aurotrone-terminal-panel');
         await terminal.locator(".tp-host canvas").waitFor();
         await expect.poll(() => gateway.getRequests("terminal.open")).toHaveLength(1);
         await layoutAndWait(page, "Expand Terminal", terminal, dashboard);
@@ -739,7 +739,7 @@ suite.define(() => {
         );
         await page.goto(controlUiSessionUrl(suite.server.baseUrl, sessionKey));
         const terminalPanel = page.locator('[data-panel-slot="terminal"]');
-        const terminal = terminalPanel.locator("o-terminal-panel");
+        const terminal = terminalPanel.locator("aurotrone-terminal-panel");
         const canvas = terminal.locator(".tp-host canvas");
         await canvas.waitFor();
         expect(await terminalPanel.getAttribute("data-region")).toBe("main");

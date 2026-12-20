@@ -47,9 +47,9 @@ describe("board session shell", () => {
       let mounted = mount();
       flush();
       await waitForSolid(() =>
-        expect(container.querySelector("o-board-view")?.active).toBe(true),
+        expect(container.querySelector("aurotrone-board-view")?.active).toBe(true),
       );
-      const board = container.querySelector("o-board-view");
+      const board = container.querySelector("aurotrone-board-view");
       expect(board?.active).toBe(true);
       const session = board?.session;
 
@@ -57,12 +57,12 @@ describe("board session shell", () => {
       const hiddenSurface = container.querySelector<HTMLElement>(".board-session-surface");
       expect(hiddenSurface?.hidden).toBe(true);
       expect(hiddenSurface?.hasAttribute("inert")).toBe(true);
-      expect(container.querySelector("o-board-view")).toBe(board);
+      expect(container.querySelector("aurotrone-board-view")).toBe(board);
       expect(board?.active).toBe(false);
       expect(board?.session).toBe(session);
 
       present(true);
-      expect(container.querySelector("o-board-view")).toBe(board);
+      expect(container.querySelector("aurotrone-board-view")).toBe(board);
       expect(container.querySelector<HTMLElement>(".board-session-surface")?.hidden).toBe(false);
       expect(board?.active).toBe(true);
       expect(board?.session).toBe(session);
@@ -74,9 +74,9 @@ describe("board session shell", () => {
         mounted = mount();
         flush();
         await waitForSolid(() =>
-          expect(container.querySelector("o-board-view")?.active).toBe(false),
+          expect(container.querySelector("aurotrone-board-view")?.active).toBe(false),
         );
-        const replacement = container.querySelector("o-board-view");
+        const replacement = container.querySelector("aurotrone-board-view");
         expect(replacement).not.toBe(board);
         expect(replacement?.active).toBe(false);
         present(true);

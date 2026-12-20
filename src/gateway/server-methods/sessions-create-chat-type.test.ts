@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "vitest";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { loadSessionEntry } from "../../config/sessions/session-accessor.js";
 import { resolveMemoryAudienceFromEntry } from "../../plugins/memory-audience.js";
-import { closeOStateDatabaseAsync } from "../../state/o-state-db.js";
+import { closeAurotroneStateDatabaseAsync } from "../../state/aurotrone-state-db.js";
 import { createSyntheticPluginRuntimeClient } from "../server-plugin-runtime-client.js";
 import { createGatewaySession } from "../session-create-service.js";
 import { disposeSessionReadContexts } from "../session-read-contexts.test-support.js";
@@ -20,7 +20,7 @@ const { createSessionStoreDir } = setupGatewaySessionsHandlerTestHarness();
 afterEach(async () => {
   testState.sessionConfig = undefined;
   await disposeSessionReadContexts();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 async function useSessionConfig(sessionConfig: Record<string, unknown> | undefined) {

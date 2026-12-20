@@ -1,4 +1,4 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray

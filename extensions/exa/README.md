@@ -9,4 +9,4 @@ aurotrone plugins install @aurotrone/exa-plugin
 aurotrone gateway restart
 ```
 
-See <https://docs.o.ai/tools/exa-search> for setup and configuration.
+See <https://docs.aurotrone.ai/tools/exa-search> for setup and configuration.

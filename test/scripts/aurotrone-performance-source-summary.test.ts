@@ -2,11 +2,11 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { buildMarkdown, parseArgs } from "../../scripts/o-performance-source-summary.mts";
+import { buildMarkdown, parseArgs } from "../../scripts/aurotrone-performance-source-summary.mts";
 import { useAutoCleanupTempDirTracker } from "../helpers/temp-dir.js";
 
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
-const mkTmpRoot = () => tempDirs.make("o-source-summary-");
+const mkTmpRoot = () => tempDirs.make("aurotrone-source-summary-");
 
 const mockHello = {
   counts: { failed: 0, passed: 1, total: 1 },
@@ -36,7 +36,7 @@ function writeJson(filePath: string, value: unknown) {
 function runCli(...args: string[]) {
   return spawnSync(
     process.execPath,
-    ["--import", "tsx", "scripts/o-performance-source-summary.mts", ...args],
+    ["--import", "tsx", "scripts/aurotrone-performance-source-summary.mts", ...args],
     { cwd: path.resolve("."), encoding: "utf8" },
   );
 }

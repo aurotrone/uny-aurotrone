@@ -40,7 +40,7 @@ import {
 } from "../config/sessions/session-run-lifecycle-projection.js";
 import { resolveSessionWorkStartBlock } from "../config/sessions/session-work-start.js";
 import type { InternalSessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { racePromiseWithAbortSignal } from "../infra/abort-signal.js";
 import { getAgentEventLifecycleGeneration } from "../infra/agent-events.js";
 import { getAgentRunContext } from "../infra/agent-run-registry.js";
@@ -138,7 +138,7 @@ function hasHumanRestartRequester(sessionKey: string, entry: InternalSessionEntr
 }
 
 export async function persistRunningSessionsForRestart(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   signal?: AbortSignal;
   collectNotice?: (notice: RestartResumeNotice) => void;
 }): Promise<void> {

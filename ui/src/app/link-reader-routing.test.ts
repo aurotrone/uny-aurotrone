@@ -46,7 +46,7 @@ function setup(shouldOpenExternally?: () => boolean) {
   onTestFinished(startLinkReaderRouting(() => snapshot, { shouldOpenExternally }).dispose);
   const accept = vi.fn((event: Event) => event.preventDefault());
   onTestFinished(listen(window, LINK_READER_PANEL_TOGGLE_EVENT, accept));
-  const shell = document.createElement("o-app-shell");
+  const shell = document.createElement("aurotrone-app-shell");
   const anchor = document.createElement("a");
   anchor.href = itemUrl;
   shell.append(anchor);
@@ -90,8 +90,8 @@ it.each([false, true])(
     if (native) {
       vi.stubGlobal("webkit", {
         messageHandlers: {
-          oLink: { postMessage },
-          oBrowser: { postMessage: vi.fn() },
+          aurotroneLink: { postMessage },
+          aurotroneBrowser: { postMessage: vi.fn() },
         },
       });
     }

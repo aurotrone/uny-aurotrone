@@ -5,7 +5,7 @@ import { SILENT_REPLY_TOKEN } from "../../../auto-reply/tokens.js";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-  type OConfig,
+  type AurotroneConfig,
 } from "../../../config/config.js";
 import { patchSessionEntryCore } from "../../../config/sessions/session-accessor.js";
 import { SESSION_TOTAL_TOKENS_VERSION, type SessionEntry } from "../../../config/sessions/types.js";
@@ -24,7 +24,7 @@ import * as sessionNativeRuntime from "../../../sessions/session-controller.nati
 import * as sessionQueries from "../../../sessions/session-controller.queries.js";
 import { captureSessionTarget } from "../../../sessions/session-controller.target.js";
 import { matchesTranscriptEvent } from "../../../sessions/transcript-visible-record.js";
-import { closeOAgentDatabasesAsync } from "../../../state/o-agent-db.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../../state/aurotrone-agent-db.js";
 import {
   createChannelTestPluginBase,
   createTestRegistry,
@@ -132,8 +132,8 @@ function assistantEvent(runId: string, text: string, final?: boolean) {
       role: "assistant",
       stopReason: "stop",
       content: [{ type: "text", text }],
-      __o: { runId },
-      oDeliveryMirror:
+      __aurotrone: { runId },
+      aurotroneDeliveryMirror:
         final === undefined ? undefined : { kind: "message-tool-source-reply", final },
     },
   };
@@ -142,7 +142,7 @@ function assistantEvent(runId: string, text: string, final?: boolean) {
 const tempDirs = createTempDirTracker();
 const sessionRoot = tempDirs.make("announce-format-");
 const sessionConfig = { store: path.join(sessionRoot, "sessions.json") };
-let configOverride: OConfig = { session: sessionConfig };
+let configOverride: AurotroneConfig = { session: sessionConfig };
 const defaultOutcomeAnnounce = {
   childRunId: "run-default",
   childSessionKey: childKey,
@@ -272,7 +272,7 @@ const announceFormatChannelPlugins = [
   },
 ];
 
-function setConfigOverride(next: OConfig): void {
+function setConfigOverride(next: AurotroneConfig): void {
   configOverride = next;
   setRuntimeConfigSnapshot(configOverride);
 }
@@ -384,7 +384,7 @@ describe("subagent announce formatting", () => {
     deliveryTesting.setDepsForTest();
     clearRuntimeConfigSnapshot();
     subagentRuns.clear();
-    await closeOAgentDatabasesAsync(sessionRoot);
+    await closeAurotroneAgentDatabasesAsync(sessionRoot);
     tempDirs.cleanup();
   });
 
@@ -541,7 +541,7 @@ describe("subagent announce formatting", () => {
       });
       expectText(getAgentCallContext(), ["Stats:", expected], [excluded]);
     } finally {
-      await closeOAgentDatabasesAsync(root);
+      await closeAurotroneAgentDatabasesAsync(root);
     }
   }
 

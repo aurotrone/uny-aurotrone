@@ -1,30 +1,30 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.AndroidScreenshotFixture
-import ai.o.app.AndroidScreenshotScene
-import ai.o.app.AppearanceThemeFamily
-import ai.o.app.AppearanceThemeMode
-import ai.o.app.MainViewModel
-import ai.o.app.NodeApp
-import ai.o.app.NodeRuntime
-import ai.o.app.NodeRuntimeMode
-import ai.o.app.PermissionRequester
-import ai.o.app.SecurePrefs
-import ai.o.app.SessionCatalogState
-import ai.o.app.bindNodeRuntimeTestFixture
-import ai.o.app.chat.ChatCacheScope
-import ai.o.app.chat.ChatController
-import ai.o.app.closeNodeRuntimeTestFixture
-import ai.o.app.drainWithMainLooper
-import ai.o.app.gateway.GatewayEndpoint
-import ai.o.app.gateway.GatewayRegistryEntry
-import ai.o.app.gateway.GatewayRegistryEntryKind
-import ai.o.app.gateway.GatewaySession
-import ai.o.app.parseSessionCatalogs
-import ai.o.app.ui.chat.ChatScreen
-import ai.o.app.ui.chat.PendingAttachment
-import ai.o.app.ui.design.AuroDesignTheme
-import ai.o.app.ui.design.auroColorsForTheme
+import ai.aurotrone.app.AndroidScreenshotFixture
+import ai.aurotrone.app.AndroidScreenshotScene
+import ai.aurotrone.app.AppearanceThemeFamily
+import ai.aurotrone.app.AppearanceThemeMode
+import ai.aurotrone.app.MainViewModel
+import ai.aurotrone.app.NodeApp
+import ai.aurotrone.app.NodeRuntime
+import ai.aurotrone.app.NodeRuntimeMode
+import ai.aurotrone.app.PermissionRequester
+import ai.aurotrone.app.SecurePrefs
+import ai.aurotrone.app.SessionCatalogState
+import ai.aurotrone.app.bindNodeRuntimeTestFixture
+import ai.aurotrone.app.chat.ChatCacheScope
+import ai.aurotrone.app.chat.ChatController
+import ai.aurotrone.app.closeNodeRuntimeTestFixture
+import ai.aurotrone.app.drainWithMainLooper
+import ai.aurotrone.app.gateway.GatewayEndpoint
+import ai.aurotrone.app.gateway.GatewayRegistryEntry
+import ai.aurotrone.app.gateway.GatewayRegistryEntryKind
+import ai.aurotrone.app.gateway.GatewaySession
+import ai.aurotrone.app.parseSessionCatalogs
+import ai.aurotrone.app.ui.chat.ChatScreen
+import ai.aurotrone.app.ui.chat.PendingAttachment
+import ai.aurotrone.app.ui.design.AuroDesignTheme
+import ai.aurotrone.app.ui.design.auroColorsForTheme
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -1113,7 +1113,7 @@ class SidebarGatewayPickerTest {
         val sessionKey by model.chatSessionKey.collectAsState()
         val density = LocalDensity.current
         CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale), LocalAbsoluteTonalElevation provides tonalElevation.value) {
-          OTheme(themeMode = themeMode.value) {
+          AurotroneTheme(themeMode = themeMode.value) {
             AuroDesignTheme(dark = LocalResolvedAppearanceIsDark.current, family = themeFamily.value, accentArgb = accentArgb.value) {
               if (showShell) {
                 Box(Modifier.fillMaxSize().testTag("gateway-proof")) { ShellScreen(viewModel = model) }
@@ -1121,7 +1121,7 @@ class SidebarGatewayPickerTest {
               }
               Row(Modifier.fillMaxSize().testTag("gateway-proof")) {
                 Box(Modifier.width(300.dp)) {
-                  OSidebar(
+                  AurotroneSidebar(
                     viewModel = model,
                     agents = agents,
                     selectedAgentId = null,

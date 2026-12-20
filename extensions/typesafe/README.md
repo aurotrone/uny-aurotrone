@@ -36,8 +36,8 @@ proxy, and TLS. This route never inherits the legacy hosted plugin credential.
 Evaluations send user content to the configured server; use HTTPS and select
 a server you trust. Set the server's routing model ID as `decisionModel`.
 
-See the [TypeSafe AI setup guide](https://docs.o.ai/plugins/typesafe) and
-[decision-model documentation](https://docs.o.ai/concepts/decision-models)
+See the [TypeSafe AI setup guide](https://docs.aurotrone.ai/plugins/typesafe) and
+[decision-model documentation](https://docs.aurotrone.ai/concepts/decision-models)
 for configuration, rubrics, and API semantics.
 
 ## Live adapter test

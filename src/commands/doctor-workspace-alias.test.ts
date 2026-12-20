@@ -8,14 +8,14 @@ import {
   readWorkspaceStateSnapshot,
   replaceWorkspaceAttestation,
 } from "../agents/workspace-state-store.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import * as snapshots from "../infra/sqlite-snapshot-source.js";
-import { withArtifactPreservingStateReads } from "../state/o-state-db-readonly.js";
-import { closeOStateDatabaseForTest } from "../state/o-state-db.js";
+import { withArtifactPreservingStateReads } from "../state/aurotrone-state-db-readonly.js";
+import { closeAurotroneStateDatabaseForTest } from "../state/aurotrone-state-db.js";
 import {
-  createOTestState,
-  type OTestState,
-} from "../test-utils/o-test-state.js";
+  createAurotroneTestState,
+  type AurotroneTestState,
+} from "../test-utils/aurotrone-test-state.js";
 import { createDoctorPrompter, type DoctorPrompter } from "./doctor-prompter.js";
 import {
   collectRepointedWorkspaceAliasFindings,
@@ -23,15 +23,15 @@ import {
 } from "./doctor-workspace-alias.js";
 import { createTestRuntime } from "./test-runtime-config-helpers.js";
 
-let testState: OTestState | undefined;
+let testState: AurotroneTestState | undefined;
 
 beforeEach(async () => {
-  testState = await createOTestState({ layout: "state-only", prefix: "doctor-alias-" });
+  testState = await createAurotroneTestState({ layout: "state-only", prefix: "doctor-alias-" });
 });
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   await testState?.cleanup();
   testState = undefined;
 });
@@ -47,7 +47,7 @@ function buildPrompter(confirm = async () => false, shouldRepair = true): Doctor
   };
 }
 
-function buildAliasCfg(aliasPath: string, other?: string): OConfig {
+function buildAliasCfg(aliasPath: string, other?: string): AurotroneConfig {
   const entries = {
     main: { workspace: aliasPath },
     ...(other ? { legacy: { workspace: other } } : {}),
@@ -55,7 +55,7 @@ function buildAliasCfg(aliasPath: string, other?: string): OConfig {
   return { agents: { entries } };
 }
 
-function runWorkspaceRepair(cfg: OConfig, prompter: DoctorPrompter) {
+function runWorkspaceRepair(cfg: AurotroneConfig, prompter: DoctorPrompter) {
   return createWorkspaceAliasMigrationRepair(prompter)!(cfg);
 }
 
@@ -119,10 +119,10 @@ it("shares one private snapshot across alias findings and rereads committed repa
     aliases.push(await repointAlias({ name }));
   }
   const entries = aliases.map(({ alias }, i) => ["agent-" + i, { workspace: alias }]);
-  const cfg: OConfig = { agents: { entries: Object.fromEntries(entries) } };
+  const cfg: AurotroneConfig = { agents: { entries: Object.fromEntries(entries) } };
   const prepare = vi.spyOn(snapshots, "startSqliteReadOnlyLocationAsync");
   const inspect = async () => {
-    closeOStateDatabaseForTest();
+    closeAurotroneStateDatabaseForTest();
     prepare.mockClear();
     const findings = await withArtifactPreservingStateReads(() =>
       collectRepointedWorkspaceAliasFindings(cfg),

@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
-import { callGatewayTool } from "o/plugin-sdk/agent-harness-runtime";
-import { createSubsystemLogger } from "o/plugin-sdk/runtime-env";
-import { safeParseJson, truncateUtf16Safe } from "o/plugin-sdk/text-utility-runtime";
+import { callGatewayTool } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { createSubsystemLogger } from "aurotrone/plugin-sdk/runtime-env";
+import { safeParseJson, truncateUtf16Safe } from "aurotrone/plugin-sdk/text-utility-runtime";
 import {
   BROWSER_PROXY_COMMAND,
   BROWSER_PROXY_UPLOAD_COMMAND,

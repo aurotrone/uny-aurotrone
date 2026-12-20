@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 import { describe, expect, it } from "vitest";
 import { migrateTencentTokenHubModelDefaults as migrateDefaults } from "./config-compat.js";
 
@@ -11,13 +11,13 @@ const DEFAULT_MODELS = {
   [HY3_PREVIEW]: { alias: "Hy3 preview (TokenHub)" },
 };
 const REPAIRED_ALLOWLIST_CHANGE = `Updated Tencent TokenHub agent model defaults to include ${HY4_PREVIEW}, ${HY3}, ${HY3_PREVIEW}.`;
-type Defaults = NonNullable<NonNullable<OConfig["agents"]>["defaults"]>;
-const configWith = (defaults: Defaults): OConfig => ({ agents: { defaults } });
+type Defaults = NonNullable<NonNullable<AurotroneConfig["agents"]>["defaults"]>;
+const configWith = (defaults: Defaults): AurotroneConfig => ({ agents: { defaults } });
 
 describe("Tencent config compatibility", () => {
   it.each(["string", "object"])("migrates a %s hy3-preview primary to hy3", (shape) => {
     const objectModel = { primary: HY3_PREVIEW, fallbacks: ["openai/gpt-5.5"] };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       ...configWith({
         model: shape === "string" ? HY3_PREVIEW : objectModel,
         maxConcurrent: 2,
@@ -63,7 +63,7 @@ describe("Tencent config compatibility", () => {
     (primary) => {
       const config = {
         agents: { defaults: { model: primary, models: { [HY3]: {} } } },
-      } as OConfig;
+      } as AurotroneConfig;
       const result = migrateDefaults(config);
 
       expect(result.config.agents?.defaults?.model).toBe(primary);
@@ -73,7 +73,7 @@ describe("Tencent config compatibility", () => {
 
   it("does not create a model allowlist when TokenHub models are not already configured", () => {
     const provider = { baseUrl: "https://tokenhub.tencentmaas.com/v1", models: [] };
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       models: { providers: { "tencent-tokenhub": provider } },
     };
     expect(migrateDefaults(config)).toEqual({ config, changes: [] });

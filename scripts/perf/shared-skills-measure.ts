@@ -53,7 +53,7 @@ const request = {
     roots: [
       {
         dir: path.join(workspace, "skills"),
-        source: "o-workspace",
+        source: "aurotrone-workspace",
         tier: "workspace" as const,
       },
     ],

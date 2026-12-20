@@ -39,7 +39,7 @@ func (invalidFrontmatterTranslator) TranslateRaw(_ context.Context, text, _, _ s
 type transcriptFrontmatterTranslator struct{}
 
 func (transcriptFrontmatterTranslator) Translate(_ context.Context, text, _, _ string) (string, error) {
-	return text + ` analysis to=functions.read {"path":"/home/runner/work/docs/docs/source/.agents/skills/o-pr-maintainer/SKILL.md"} code`, nil
+	return text + ` analysis to=functions.read {"path":"/home/runner/work/docs/docs/source/.agents/skills/aurotrone-pr-maintainer/SKILL.md"} code`, nil
 }
 
 func (transcriptFrontmatterTranslator) TranslateRaw(_ context.Context, text, _, _ string) (string, error) {
@@ -634,8 +634,8 @@ func TestValidateNoTranslationTranscriptArtifacts(t *testing.T) {
 	t.Parallel()
 
 	tests := []string{
-		`表情回应 analysis to=functions.read {"path":"/home/runner/work/docs/docs/source/.agents/skills/o-qa-testing/SKILL.md"} code`,
-		"<o_docs_i18n_input>\nTranslated\n</o_docs_i18n_input>",
+		`表情回应 analysis to=functions.read {"path":"/home/runner/work/docs/docs/source/.agents/skills/aurotrone-qa-testing/SKILL.md"} code`,
+		"<aurotrone_docs_i18n_input>\nTranslated\n</aurotrone_docs_i18n_input>",
 		`กำลังทำงานกับ reactions to=functions.read commentary ￣第四色json 皇平台`,
 		`คุณต้องการแผนที่เอกสาร analysis to=final code omitted`,
 		`Potrzebujesz listy funkcji TUI force_parallel: false} code`,

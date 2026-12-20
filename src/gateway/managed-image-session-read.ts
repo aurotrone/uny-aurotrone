@@ -7,7 +7,7 @@ import { captureSessionStoreReadCandidate } from "../config/sessions/session-sto
 import { prepareSessionStoreTargetInventory } from "../config/sessions/session-store-target-inventory.js";
 import { prepareSessionStoreTargetInventoryRead } from "../config/sessions/session-store-target-runtime.js";
 import { withSessionHistoryWorkerDatabases } from "../config/sessions/session-transcript-worker-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { assertExistingDatabaseIdentity } from "../infra/sqlite-worker-identity.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
 import { normalizeSessionKeyPreservingOpaquePeerIds } from "../sessions/session-key-utils.js";
@@ -17,7 +17,7 @@ import { resolveGatewaySessionStoreTargetInWorker } from "./session-utils-store-
 
 export async function withManagedImageSessionRead<T>(
   params: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     sessionKey: string;
     agentId: string;
     stateDir: string;

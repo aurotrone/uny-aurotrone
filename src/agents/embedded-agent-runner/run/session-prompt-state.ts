@@ -160,9 +160,9 @@ export async function createEmbeddedRunSessionPromptState(input: {
       clearCompactionContinuation();
     }
     const messageMetadata = message as {
-      __o?: { beforeAgentRunBlocked?: unknown };
+      __aurotrone?: { beforeAgentRunBlocked?: unknown };
     };
-    const blockedBeforeAgentRun = messageMetadata["__o"]?.beforeAgentRunBlocked;
+    const blockedBeforeAgentRun = messageMetadata["__aurotrone"]?.beforeAgentRunBlocked;
     const markCurrentUserMessagePersisted = () => {
       activePrompt.persisted = true;
       params.onUserMessagePersisted?.(message);

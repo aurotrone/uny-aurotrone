@@ -41,7 +41,7 @@ import {
   trackAsyncWork,
 } from "../../../shared/async-work-scope.js";
 import { createDeferredCore } from "../../../shared/deferred.js";
-import { getOStateWorkerOwner } from "../../../state/o-state-worker-owner.js";
+import { getAurotroneStateWorkerOwner } from "../../../state/aurotrone-state-worker-owner.js";
 import { createTestAdmittedRunContext } from "../../admitted-run-context.test-support.js";
 import {
   createCronCreatorAuthorityCapability,
@@ -337,7 +337,7 @@ function makeRunModeCleanupEntry(
         agentId: "main",
         sessionId: transcriptSessionId,
         sessionKey: `agent:main:internal:${sessionKeySuffix}`,
-        storePath: "/tmp/o-agent.sqlite",
+        storePath: "/tmp/aurotrone-agent.sqlite",
       },
       ...execution,
     },
@@ -871,7 +871,7 @@ describe("subagent registry lifecycle hardening", () => {
   ])(
     "preserves cleanup $phase when another run settles (related=$related)",
     async ({ phase, related }) => {
-      await getOStateWorkerOwner().close();
+      await getAurotroneStateWorkerOwner().close();
       vi.useFakeTimers();
       const entry = createRunEntry({
         endedAt: Date.now() - 1_000,
@@ -1436,7 +1436,7 @@ describe("subagent registry lifecycle hardening", () => {
               agentId: "main",
               sessionId: "session-id",
               sessionKey: "agent:main:subagent:child",
-              storePath: "/tmp/o-agent.sqlite",
+              storePath: "/tmp/aurotrone-agent.sqlite",
             },
           },
         }),
@@ -2758,7 +2758,7 @@ describe("subagent registry lifecycle hardening", () => {
       name: "explicit transcript target",
       childSessionKey: "agent:main:subagent:child",
       sessionId: "child-session",
-      storePath: "/tmp/o/agents/main/sessions/sessions.json",
+      storePath: "/tmp/aurotrone/agents/main/sessions/sessions.json",
     },
     {
       name: "incognito child store",

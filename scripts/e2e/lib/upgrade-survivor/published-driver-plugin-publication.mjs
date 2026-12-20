@@ -35,11 +35,11 @@ const corruptPlugin = "@aurotrone/voice-call";
 const candidate = fs.realpathSync(candidateArg);
 const artifacts = path.resolve(artifactsArg);
 fs.mkdirSync(artifacts, { recursive: true });
-const runtime = fs.mkdtempSync(path.join(os.tmpdir(), "o-plugin-publication-"));
+const runtime = fs.mkdtempSync(path.join(os.tmpdir(), "aurotrone-plugin-publication-"));
 const prefix = path.join(runtime, "npm");
 const state = path.join(accountHome, ".aurotrone");
 assert(!fs.existsSync(state), "Requires a fresh account home");
-const packageRoot = path.join(prefix, "lib/node_modules/o");
+const packageRoot = path.join(prefix, "lib/node_modules/aurotrone");
 const bin = path.join(prefix, "bin");
 const configPath = path.join(state, "aurotrone.json");
 const managedConfigDir = path.join(accountHome, "managed-config");
@@ -299,7 +299,7 @@ let failure;
 try {
   log(`fault=${fault} driver=${driverVersion}`);
   assert.equal(
-    await run("install-driver", "npm", ["install", "-g", `o@${driverVersion}`]),
+    await run("install-driver", "npm", ["install", "-g", `aurotrone@${driverVersion}`]),
     0,
   );
   const port = await freePort();
@@ -354,7 +354,7 @@ try {
   registries.pop();
   assert.equal(await run("install-service", "aurotrone", ["gateway", "install", "--force"]), 0);
 
-  const core = path.join(fixtures, "o-core.tgz");
+  const core = path.join(fixtures, "aurotrone-core.tgz");
   const target = packFirstHopUpdateFixture(candidate, core, 0).targetVersion;
   const futures = plugins.flatMap((spec, index) => {
     const output = path.join(fixtures, `${spec.split("/")[1]}-future.tgz`);
@@ -408,7 +408,7 @@ try {
     assert.notEqual(firstExit, 0, "The refused channel write fails the update");
     assert.equal(first?.run?.status, "failed");
     const verification = first?.steps?.find((step) => step.name === "post-update verification");
-    assert.match(verification?.stderrTail ?? "", /o\.json is a symlink/);
+    assert.match(verification?.stderrTail ?? "", /aurotrone\.json is a symlink/);
     assertProvisionedConfig(managed, configBefore);
     assert.equal(afterFirst.servingVersion, target);
     assert.equal(afterFirst.readyz, 200);
@@ -474,7 +474,7 @@ try {
   await run("stop-service", path.join(bin, "systemctl"), [
     "--user",
     "stop",
-    "o-gateway.service",
+    "aurotrone-gateway.service",
   ]).catch(() => undefined);
 }
 if (failure) {

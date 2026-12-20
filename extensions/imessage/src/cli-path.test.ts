@@ -1,6 +1,6 @@
 import { symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { withTempDir } from "o/plugin-sdk/test-env";
+import { withTempDir } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it } from "vitest";
 import { expandIMessageUserPath, resolveLocalIMessageChatDbPath } from "./cli-path.js";
 
@@ -26,7 +26,7 @@ describe("resolveLocalIMessageChatDbPath", () => {
   it.each(["binary", "wrapper"])(
     "attests a symlinked local %s and rejects remote hosts",
     async (kind) => {
-      await withTempDir("o-imsg-attestation-", async (root) => {
+      await withTempDir("aurotrone-imsg-attestation-", async (root) => {
         const binary = path.join(root, "imsg");
         const wrapper = path.join(root, "wrapper");
         const alias = path.join(root, "alias");

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 
 const mocks = vi.hoisted(() => ({
   mutateConfigFileWithRetry: vi.fn(),
@@ -18,7 +18,7 @@ describe("GitHub identity config mutation", () => {
       const sandboxPolicy = allowInSandbox === undefined ? {} : { allowInSandbox };
       const previousIdentity = { profileId: `ghp_${"1".repeat(32)}`, ...sandboxPolicy };
       const nextIdentity = { profileId: `ghp_${"2".repeat(32)}`, kind: "oauth" as const };
-      const draft: OConfig = {
+      const draft: AurotroneConfig = {
         agents: { entries: { main: { tools: { github: previousIdentity } } } },
       };
       mocks.mutateConfigFileWithRetry.mockImplementation(async ({ mutate }) => {

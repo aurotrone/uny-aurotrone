@@ -25,9 +25,9 @@ async function startTalk(page: Page, voiceSessionId: string) {
         Boolean(
           (
             window as Window & {
-              oVideoTalkE2e?: { peer: { remoteDescription: unknown } };
+              aurotroneVideoTalkE2e?: { peer: { remoteDescription: unknown } };
             }
-          ).oVideoTalkE2e?.peer.remoteDescription,
+          ).aurotroneVideoTalkE2e?.peer.remoteDescription,
         ),
       ),
     )
@@ -35,9 +35,9 @@ async function startTalk(page: Page, voiceSessionId: string) {
   await page.evaluate(() => {
     (
       window as Window & {
-        oVideoTalkE2e?: { peer: { channel: EventTarget } };
+        aurotroneVideoTalkE2e?: { peer: { channel: EventTarget } };
       }
-    ).oVideoTalkE2e?.peer.channel.dispatchEvent(new Event("open"));
+    ).aurotroneVideoTalkE2e?.peer.channel.dispatchEvent(new Event("open"));
   });
   return gateway;
 }

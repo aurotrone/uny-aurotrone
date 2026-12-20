@@ -12,7 +12,7 @@ import {
 const tempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function writeInput(contents: string | Buffer) {
-  const file = path.join(tempDirs.make("o-config-input-"), "mutation.json5");
+  const file = path.join(tempDirs.make("aurotrone-config-input-"), "mutation.json5");
   fs.writeFileSync(file, contents);
   return file;
 }
@@ -77,14 +77,14 @@ describe("config set input parsing", () => {
   });
 
   it("rejects a directory passed as --batch-file", () => {
-    const batchPath = tempDirs.make("o-config-set-directory-");
+    const batchPath = tempDirs.make("aurotrone-config-set-directory-");
     expect(() => parseBatchSource({ batchFile: batchPath })).toThrow(
       `--batch-file must be a regular file: ${batchPath}. Choose a JSON5 input file and try again.`,
     );
   });
 
   it.skipIf(process.platform === "win32")("rejects a FIFO without waiting for a writer", () => {
-    const fifoPath = path.join(tempDirs.make("o-config-input-fifo-"), "input.pipe");
+    const fifoPath = path.join(tempDirs.make("aurotrone-config-input-fifo-"), "input.pipe");
     execFileSync("mkfifo", [fifoPath]);
     const originalOpenSync = fs.openSync;
     using _ = vi.spyOn(fs, "openSync").mockImplementation((file, flags, mode) => {

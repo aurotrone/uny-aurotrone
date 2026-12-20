@@ -1,6 +1,6 @@
-import { buildManifestModelProviderConfig } from "o/plugin-sdk/provider-catalog-shared";
-import type { ModelDefinitionConfig } from "o/plugin-sdk/provider-model-shared";
-import manifest from "./o.plugin.json" with { type: "json" };
+import { buildManifestModelProviderConfig } from "aurotrone/plugin-sdk/provider-catalog-shared";
+import type { ModelDefinitionConfig } from "aurotrone/plugin-sdk/provider-model-shared";
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 
 export const ZAI_CODING_GLOBAL_BASE_URL = "https://api.z.ai/api/coding/paas/v4";
 export const ZAI_CODING_CN_BASE_URL = "https://open.bigmodel.cn/api/coding/paas/v4";

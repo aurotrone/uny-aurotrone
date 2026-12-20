@@ -31,7 +31,7 @@ const expectRows = (state: SessionProjectionState, ...messages: unknown[]) =>
   expect(state.messages).toEqual(messages);
 const segment = <T extends object>(message: T, runId?: string) => ({
   ...message,
-  oStreamFallback: { itemId: "item-1", runId, source: "segment" },
+  aurotroneStreamFallback: { itemId: "item-1", runId, source: "segment" },
 });
 it("reads the same canonical contract from both supported package barrels", () => {
   const message = savedUser("hello", "persisted", 7);
@@ -46,28 +46,28 @@ it.each([
     label: "normalized role and item",
     message: {
       role: " ASSISTANT ",
-      oStreamFallback: { itemId: " item ", runId: " fallback:user " },
+      aurotroneStreamFallback: { itemId: " item ", runId: " fallback:user " },
     },
     expected: { itemId: "item", runId: "fallback" },
   },
   {
     label: "missing item",
-    message: { role: "assistant", oStreamFallback: { runId: "fallback" } },
+    message: { role: "assistant", aurotroneStreamFallback: { runId: "fallback" } },
     expected: undefined,
   },
   {
     label: "blank item",
-    message: { role: "assistant", oStreamFallback: { itemId: " " } },
+    message: { role: "assistant", aurotroneStreamFallback: { itemId: " " } },
     expected: undefined,
   },
   {
     label: "non-assistant",
-    message: { role: "toolResult", oStreamFallback: { itemId: "item", runId: "fallback" } },
+    message: { role: "toolResult", aurotroneStreamFallback: { itemId: "item", runId: "fallback" } },
     expected: undefined,
   },
   {
     label: "missing role",
-    message: { oStreamFallback: { itemId: "item" } },
+    message: { aurotroneStreamFallback: { itemId: "item" } },
     expected: undefined,
   },
   {
@@ -75,8 +75,8 @@ it.each([
     message: {
       role: "assistant",
       runId: "root",
-      __o: { runId: "metadata:user" },
-      oStreamFallback: { itemId: "item", runId: "fallback" },
+      __aurotrone: { runId: "metadata:user" },
+      aurotroneStreamFallback: { itemId: "item", runId: "fallback" },
     },
     expected: { itemId: "item", runId: "metadata" },
   },
@@ -85,21 +85,21 @@ it.each([
     message: {
       role: "assistant",
       runId: "root",
-      oStreamFallback: { itemId: "item", runId: "fallback" },
+      aurotroneStreamFallback: { itemId: "item", runId: "fallback" },
     },
     expected: { itemId: "item", runId: "fallback" },
   },
   {
     label: "root fallback",
-    message: { role: "assistant", runId: " root ", oStreamFallback: { itemId: "item" } },
+    message: { role: "assistant", runId: " root ", aurotroneStreamFallback: { itemId: "item" } },
     expected: { itemId: "item", runId: "root" },
   },
   {
     label: "mirror key is not ownership",
     message: {
       role: "assistant",
-      __o: { mirrorOrigin: "codex-app-server", idempotencyKey: "mirror-key" },
-      oStreamFallback: { itemId: "item" },
+      __aurotrone: { mirrorOrigin: "codex-app-server", idempotencyKey: "mirror-key" },
+      aurotroneStreamFallback: { itemId: "item" },
     },
     expected: { itemId: "item" },
   },
@@ -108,14 +108,14 @@ it.each([
     message: {
       role: "assistant",
       api: " CLI ",
-      __o: { mirrorOrigin: "codex-app-server", idempotencyKey: "cli-assistant:cli-run" },
-      oStreamFallback: { itemId: "item" },
+      __aurotrone: { mirrorOrigin: "codex-app-server", idempotencyKey: "cli-assistant:cli-run" },
+      aurotroneStreamFallback: { itemId: "item" },
     },
     expected: { itemId: "item", runId: "cli-run" },
   },
   {
     label: "raw user-suffix fallback",
-    message: { role: "assistant", oStreamFallback: { itemId: "item", runId: ":user" } },
+    message: { role: "assistant", aurotroneStreamFallback: { itemId: "item", runId: ":user" } },
     expected: { itemId: "item", runId: ":user" },
   },
   {
@@ -123,7 +123,7 @@ it.each([
     message: {
       role: "assistant",
       runId: "root",
-      oStreamFallback: { itemId: "item", runId: ":user" },
+      aurotroneStreamFallback: { itemId: "item", runId: ":user" },
     },
     expected: { itemId: "item", runId: "root" },
   },
@@ -135,8 +135,8 @@ it("keeps non-assistant ownership independent of assistant fallback fields", () 
     identity({
       role: "toolResult",
       idempotencyKey: "tool-run",
-      __o: { mirrorOrigin: "mirror" },
-      oStreamFallback: { runId: "fallback" },
+      __aurotrone: { mirrorOrigin: "mirror" },
+      aurotroneStreamFallback: { runId: "fallback" },
     }),
   ).toMatchObject({ role: "toolresult", runId: "tool-run" });
 });
@@ -156,7 +156,7 @@ it("keeps assistant dedupe identity separate from producer-owned run identity", 
   );
 });
 it("preserves the durable sequence of role-less history and status markers", () => {
-  expect(readSessionMessageSequence({ __o: { seq: 7 } })).toBe(7);
+  expect(readSessionMessageSequence({ __aurotrone: { seq: 7 } })).toBe(7);
 });
 it("keeps every early same-run reply behind its delayed durable prompt", () => {
   const first = reply("first current reply");
@@ -274,7 +274,7 @@ it("keeps imported ID collisions separate without valid placement", () => {
   state = project(state, imported);
   const otherSession = {
     ...imported,
-    __o: { ...imported["__o"], cliSessionId: "other" },
+    __aurotrone: { ...imported["__aurotrone"], cliSessionId: "other" },
   };
   const partial = user("partial", { importedFrom: "claude-cli", seq: 3 });
   state = project(project(project(state, otherSession), partial), imported);
@@ -514,7 +514,7 @@ it("does not merge distinct saved occurrences, commentary, tools, or imported id
   };
   const commentary = {
     ...last,
-    oStreamFallback: { source: "segment", itemId: "commentary", runId },
+    aurotroneStreamFallback: { source: "segment", itemId: "commentary", runId },
   };
   const collision = receipt("different-durable-id", 5, { idempotencyKey: "last" });
   const imported = receipt("external", 6, {
@@ -533,7 +533,7 @@ it("does not merge distinct saved occurrences, commentary, tools, or imported id
 it("keeps a receipt-less fallback provisional through cache and unrelated persistence", () => {
   const fallback = {
     ...partial(),
-    oStreamFallback: { source: "current", runId, afterSequence: 3 },
+    aurotroneStreamFallback: { source: "current", runId, afterSequence: 3 },
   };
   let state = projection(structuredClone([fallback]));
   const priorRun = receipt("prior", 5, { runId: "run-prior", runTerminal: true });
@@ -621,7 +621,7 @@ it("adopts a durable answer when its live terminal also carries a status notice"
   });
   const streamed = {
     ...selected,
-    oStreamFallback: {
+    aurotroneStreamFallback: {
       itemId: "fallback-answer-item",
       replacementText: "Selected answer",
       runId,
@@ -631,7 +631,7 @@ it("adopts a durable answer when its live terminal also carries a status notice"
   const final = {
     role: "assistant",
     content: [
-      { type: "text", text: "Model Fallback: backup/model", oStatusNotice: true },
+      { type: "text", text: "Model Fallback: backup/model", aurotroneStatusNotice: true },
       ...selected.content,
     ],
   };

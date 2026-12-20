@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { forceFullGc } from "o/plugin-sdk/test-env";
+import { forceFullGc } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import renderShape from "../benchmarks/render-shape.json" with { type: "json" };
 import { familyBudgetPopulation, populateFamilyBudget } from "./family-budget.test-support.js";
@@ -9,9 +9,9 @@ import * as prometheusFormat from "./prometheus-format.js";
 import { createPrometheusMetricStore } from "./prometheus-metric-store.js";
 import { recordMemorySample } from "./service-memory.js";
 
-const runs = "o_run_completed_total";
-const duration = "o_run_duration_seconds";
-const depth = "o_worker_queue_depth";
+const runs = "aurotrone_run_completed_total";
+const duration = "aurotrone_run_duration_seconds";
+const depth = "aurotrone_worker_queue_depth";
 const header = (name: string, help: string, type: string) =>
   `# HELP ${name} ${help}\n# TYPE ${name} ${type}\n`;
 const samples = (text: string, prefix: string) =>
@@ -44,7 +44,7 @@ it("reuses prepared memory series and withdraws missing worker gauges", () => {
   expect(format.mock.calls.length).toBe(0);
   expect(key.mock.calls.length).toBe(0);
   const rendered = store.render().toString();
-  expectLines(rendered, 'o_worker_heap_used_bytes{script="sqlite\\"雪.worker.js"} 123');
+  expectLines(rendered, 'aurotrone_worker_heap_used_bytes{script="sqlite\\"雪.worker.js"} 123');
   expect(rendered).not.toContain('script="gone"');
 });
 
@@ -54,7 +54,7 @@ it.each([121, 257])("retains the full family mix with %s bounded reader operatio
   populateFamilyBudget(store, population);
   populateFamilyBudget(store, population);
   const body = store.render().toString();
-  expect(body).not.toContain("o_prometheus_series_dropped_total");
+  expect(body).not.toContain("aurotrone_prometheus_series_dropped_total");
   for (const row of population) {
     const name = row.type === "histogram" ? `${row.name}_count` : row.name;
     const lines = samples(body, `${name}{`);
@@ -231,7 +231,7 @@ it("preserves label identity across property order, label shapes, and separator 
 it("exports a new plugin counter label set at 0 and leaves existing series untouched", () => {
   const store = createPrometheusMetricStore();
   const jobs = {
-    name: "o_plugin_demo_jobs_total",
+    name: "aurotrone_plugin_demo_jobs_total",
     type: "counter",
     help: "Jobs.",
     labels: ["outcome"],
@@ -243,7 +243,7 @@ it("exports a new plugin counter label set at 0 and leaves existing series untou
   }
   store.counter(runs, "Runs.", {}, 0);
   const first = store.render().toString();
-  expect(samples(first, "o_")).toEqual([
+  expect(samples(first, "aurotrone_")).toEqual([
     `${jobs.name}{outcome="error"} 0`,
     `${jobs.name}{outcome="ok"} 2`,
   ]);
@@ -265,9 +265,9 @@ it("enforces family and total ceilings, releasing cleared gauges and retired plu
   }
   const rendered = store.render().toString();
   expect(rendered).toContain(
-    "# HELP o_prometheus_family_series_dropped_total New-series observations dropped by bounded metric family.\n" +
-      "# TYPE o_prometheus_family_series_dropped_total counter\n" +
-      'o_prometheus_family_series_dropped_total{family="o_chat_history_requests_total"} 1\n',
+    "# HELP aurotrone_prometheus_family_series_dropped_total New-series observations dropped by bounded metric family.\n" +
+      "# TYPE aurotrone_prometheus_family_series_dropped_total counter\n" +
+      'aurotrone_prometheus_family_series_dropped_total{family="aurotrone_chat_history_requests_total"} 1\n',
   );
   const admitted = rendered.split("\n").filter((line) => line.includes('{index="'));
   const count = (name: string) => admitted.filter((line) => line.startsWith(`${name}{`)).length;
@@ -276,7 +276,7 @@ it("enforces family and total ceilings, releasing cleared gauges and retired plu
     const size = count(name);
     expect(size).toBeLessThanOrEqual(PROMETHEUS_FAMILY_LIMITS[name]);
   }
-  const first = "o_chat_history_requests_total";
+  const first = "aurotrone_chat_history_requests_total";
   expect(count(first)).toBe(128);
   store.gauge(first, "Existing entries still update.", { index: "0" }, 3);
   store.histogram(duration, "Blocked by total cap.", { index: "late" }, 1);
@@ -284,7 +284,7 @@ it("enforces family and total ceilings, releasing cleared gauges and retired plu
   expect(store.render().toString()).not.toContain(`${duration}_count{index="late"}`);
   store.clearGauges(first);
   const plugin = {
-    name: "o_plugin_synthetic_total",
+    name: "aurotrone_plugin_synthetic_total",
     type: "counter",
     help: "Synthetic",
     labels: ["index"],
@@ -319,14 +319,14 @@ it("renders exact UTF-8 exposition bytes, including help, all sample kinds, and 
   const suffix = '{empty="",label="雪😀\\"\\\\\\n"}';
   const expected = [
     header(runs, "Runs 雪\\\\\\n.", "counter").trimEnd(),
-    `o_run_completed_total${suffix} 2`,
+    `aurotrone_run_completed_total${suffix} 2`,
     header(depth, "Depth.", "gauge").trimEnd(),
-    "o_worker_queue_depth -1.25",
+    "aurotrone_worker_queue_depth -1.25",
     header(duration, "Duration.", "histogram").trimEnd(),
-    'o_run_duration_seconds_bucket{empty="",label="雪😀\\"\\\\\\n",le="1"} 1',
-    'o_run_duration_seconds_bucket{empty="",label="雪😀\\"\\\\\\n",le="+Inf"} 1',
-    `o_run_duration_seconds_sum${suffix} 0.5`,
-    `o_run_duration_seconds_count${suffix} 1`,
+    'aurotrone_run_duration_seconds_bucket{empty="",label="雪😀\\"\\\\\\n",le="1"} 1',
+    'aurotrone_run_duration_seconds_bucket{empty="",label="雪😀\\"\\\\\\n",le="+Inf"} 1',
+    `aurotrone_run_duration_seconds_sum${suffix} 0.5`,
+    `aurotrone_run_duration_seconds_count${suffix} 1`,
     "",
   ].join("\n");
   const first = store.render();

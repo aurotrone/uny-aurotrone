@@ -1,6 +1,6 @@
 import { expectDefined } from "@aurotrone/normalization-core";
-import type { PluginRuntimeLifecycleRegistration } from "o/plugin-sdk/plugin-entry";
-import { createTestPluginApi } from "o/plugin-sdk/plugin-test-api";
+import type { PluginRuntimeLifecycleRegistration } from "aurotrone/plugin-sdk/plugin-entry";
+import { createTestPluginApi } from "aurotrone/plugin-sdk/plugin-test-api";
 import { beforeEach, expect, it, vi } from "vitest";
 import plugin from "./index.js";
 

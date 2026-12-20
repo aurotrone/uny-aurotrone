@@ -20,7 +20,7 @@ printf '%s\\n' "\${DOCKER_E2E_RUN_RESOURCE_ARGS[@]}"
 
 describe("docker e2e update-check suppression", () => {
   it("suppresses automatic update checks inside every container", () => {
-    const args = injectedRunArgs(["-d", "--name", "o-e2e", "aurotrone:test"]);
+    const args = injectedRunArgs(["-d", "--name", "aurotrone-e2e", "aurotrone:test"]);
 
     expect(args).toContain("-e");
     expect(args).toContain("AUROTRONE_NO_AUTO_UPDATE=1");

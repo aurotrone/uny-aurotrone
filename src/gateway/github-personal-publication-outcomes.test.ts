@@ -10,7 +10,7 @@ import {
 } from "./github-publication.test-support.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { patchSessionEntryCore } from "../config/sessions/session-accessor.js";
-import { openOStateDatabase } from "../state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../state/aurotrone-state-db.js";
 import { readPersonalGitHubPublicationInDatabase as readReceipt } from "./github-personal-publication-store.worker.js";
 import {
   callPersonalPublicationRpc,
@@ -34,7 +34,7 @@ describe("personal publication definitive outcomes", () => {
   const request = () => personalPublicationRequest(fixture, "personal-publish");
   const read = (requestId?: string) =>
     readReceipt(
-      openOStateDatabase().db,
+      openAurotroneStateDatabase().db,
       fixture.owner,
       requestId
         ? { requestId }
@@ -45,7 +45,7 @@ describe("personal publication definitive outcomes", () => {
     const transport = mocks.runCommand.getMockImplementation()!;
     mocks.runCommand.mockImplementation(async (argv: string[], options?: { input?: string }) => {
       const response = await transport(argv, options);
-      if (argv.includes("POST") && argv.includes("repos/o/o/pulls")) {
+      if (argv.includes("POST") && argv.includes("repos/aurotrone/aurotrone/pulls")) {
         fixture.runtime.live = false;
       }
       return response;

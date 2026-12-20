@@ -2,14 +2,14 @@ import { ROOT_CONTEXT, SpanStatusCode } from "@opentelemetry/api";
 import {
   isInternalDiagnosticEventMetadata,
   normalizeDiagnosticValue,
-} from "o/plugin-sdk/diagnostic-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
 import type {
   DiagnosticEventMetadata,
   DiagnosticEventPayload,
   DiagnosticEventPrivateData,
-} from "o/plugin-sdk/diagnostic-runtime";
-import { asPositiveFiniteNumber } from "o/plugin-sdk/number-runtime";
-import { redactSensitiveText } from "o/plugin-sdk/security-runtime";
+} from "aurotrone/plugin-sdk/diagnostic-runtime";
+import { asPositiveFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
+import { redactSensitiveText } from "aurotrone/plugin-sdk/security-runtime";
 import { assignOptionalNumberAttrs, isOtelIdentityDetailKey } from "./service-attributes.js";
 import type { DiagnosticHandlers } from "./service-events.js";
 import {
@@ -35,11 +35,11 @@ export function createToolAndSystemRecorders(
       }
     >,
   ): Record<string, string | number | boolean> => ({
-    "o.toolName": evt.toolName,
-    "o.tool.source": normalizeDiagnosticValue(evt.toolSource, "core"),
+    "aurotrone.toolName": evt.toolName,
+    "aurotrone.tool.source": normalizeDiagnosticValue(evt.toolSource, "core"),
     "gen_ai.tool.name": evt.toolName,
-    ...(evt.toolOwner ? { "o.tool.owner": normalizeDiagnosticValue(evt.toolOwner) } : {}),
-    ...(evt.paramsSummary ? { "o.tool.params.kind": evt.paramsSummary.kind } : {}),
+    ...(evt.toolOwner ? { "aurotrone.tool.owner": normalizeDiagnosticValue(evt.toolOwner) } : {}),
+    ...(evt.paramsSummary ? { "aurotrone.tool.params.kind": evt.paramsSummary.kind } : {}),
   });
   const toolTimestampMs = (evt: { sourceTimestampMs?: number; ts: number }) =>
     evt.sourceTimestampMs ?? evt.ts;
@@ -54,7 +54,7 @@ export function createToolAndSystemRecorders(
   ) {
     const attrs = toolExecutionBaseAttrs(evt);
     if (evt.type === "tool.execution.error") {
-      attrs["o.errorCategory"] = normalizeDiagnosticValue(evt.errorCategory, "other");
+      attrs["aurotrone.errorCategory"] = normalizeDiagnosticValue(evt.errorCategory, "other");
     }
     runtime.toolExecutionDurationHistogram.record(evt.durationMs, attrs);
     if (!runtime.tracesEnabled) {
@@ -67,12 +67,12 @@ export function createToolAndSystemRecorders(
     runtime.addRunAttrs(spanAttrs, evt);
     assignOtelToolIdentityAttributes(spanAttrs, evt);
     if (evt.type === "tool.execution.error" && evt.errorCode) {
-      spanAttrs["o.errorCode"] = normalizeDiagnosticValue(evt.errorCode, "other");
+      spanAttrs["aurotrone.errorCode"] = normalizeDiagnosticValue(evt.errorCode, "other");
     }
     assignOtelToolContentAttributes(spanAttrs, toolContent, runtime.captureContent);
     const span =
       runtime.takeTrackedTrustedSpan(evt, metadata) ??
-      runtime.spanWithDuration("o.tool.execution", spanAttrs, evt.durationMs, {
+      runtime.spanWithDuration("aurotrone.tool.execution", spanAttrs, evt.durationMs, {
         parentContext: runtime.activeTrustedParentContext(evt, metadata),
         endTimeMs: toolTimestampMs(evt),
       });
@@ -94,9 +94,9 @@ export function createToolAndSystemRecorders(
       runtime.gcDurationHistogram.record(
         evt.durationMs,
         {
-          "o.gc.kind": evt.kind ?? "unknown",
-          "o.gc.thread": evt.thread ?? "main",
-          ...(evt.workerSlot === undefined ? {} : { "o.gc.worker_slot": evt.workerSlot }),
+          "aurotrone.gc.kind": evt.kind ?? "unknown",
+          "aurotrone.gc.thread": evt.thread ?? "main",
+          ...(evt.workerSlot === undefined ? {} : { "aurotrone.gc.worker_slot": evt.workerSlot }),
         },
         ROOT_CONTEXT,
       );
@@ -113,12 +113,12 @@ export function createToolAndSystemRecorders(
         return;
       }
       const attrs = {
-        "o.skill.name": normalizeDiagnosticValue(evt.skillName, "skill"),
-        "o.skill.source": normalizeDiagnosticValue(evt.skillSource),
-        "o.skill.activation": normalizeDiagnosticValue(evt.activation),
-        ...(evt.agentId ? { "o.agent": normalizeDiagnosticValue(evt.agentId) } : {}),
+        "aurotrone.skill.name": normalizeDiagnosticValue(evt.skillName, "skill"),
+        "aurotrone.skill.source": normalizeDiagnosticValue(evt.skillSource),
+        "aurotrone.skill.activation": normalizeDiagnosticValue(evt.activation),
+        ...(evt.agentId ? { "aurotrone.agent": normalizeDiagnosticValue(evt.agentId) } : {}),
         ...(evt.toolName
-          ? { "o.toolName": normalizeDiagnosticValue(evt.toolName, "tool") }
+          ? { "aurotrone.toolName": normalizeDiagnosticValue(evt.toolName, "tool") }
           : {}),
       };
       runtime.skillUsedCounter.add(1, attrs);
@@ -127,10 +127,10 @@ export function createToolAndSystemRecorders(
       }
       const spanAttrs: Record<string, string | number | boolean> = {
         ...attrs,
-        ...(evt.skillFingerprint ? { "o.skill.fingerprint": evt.skillFingerprint } : {}),
+        ...(evt.skillFingerprint ? { "aurotrone.skill.fingerprint": evt.skillFingerprint } : {}),
       };
       runtime.addRunAttrs(spanAttrs, evt);
-      const span = runtime.spanWithDuration("o.skill.used", spanAttrs, 0, {
+      const span = runtime.spanWithDuration("aurotrone.skill.used", spanAttrs, 0, {
         parentContext: runtime.activeTrustedParentContext(evt, metadata),
         endTimeMs: evt.ts,
       });
@@ -153,7 +153,7 @@ export function createToolAndSystemRecorders(
       runtime.trackInternalOrTrustedSpan(
         evt,
         metadata,
-        runtime.spanWithDuration("o.tool.execution", spanAttrs, undefined, {
+        runtime.spanWithDuration("aurotrone.tool.execution", spanAttrs, undefined, {
           parentContext: runtime.activeTrustedParentContext(evt, metadata),
           startTimeMs: toolTimestampMs(evt),
         }),
@@ -162,7 +162,7 @@ export function createToolAndSystemRecorders(
     "tool.execution.blocked"(evt, metadata) {
       runtime.toolExecutionBlockedCounter.add(1, {
         ...toolExecutionBaseAttrs(evt),
-        "o.deniedReason": normalizeDiagnosticValue(evt.deniedReason, "other"),
+        "aurotrone.deniedReason": normalizeDiagnosticValue(evt.deniedReason, "other"),
       });
       if (!runtime.tracesEnabled) {
         return;
@@ -170,14 +170,14 @@ export function createToolAndSystemRecorders(
       const spanAttrs: Record<string, string | number | boolean> = {
         ...toolExecutionBaseAttrs(evt),
         ...runtime.paramsSummaryAttrs(evt.paramsSummary),
-        "o.outcome": "blocked",
-        "o.deniedReason": normalizeDiagnosticValue(evt.deniedReason, "other"),
+        "aurotrone.outcome": "blocked",
+        "aurotrone.deniedReason": normalizeDiagnosticValue(evt.deniedReason, "other"),
       };
       runtime.addRunAttrs(spanAttrs, evt);
       assignOtelToolIdentityAttributes(spanAttrs, evt);
       const span =
         runtime.takeTrackedTrustedSpan(evt, metadata) ??
-        runtime.spanWithDuration("o.tool.execution", spanAttrs, 0, {
+        runtime.spanWithDuration("aurotrone.tool.execution", spanAttrs, 0, {
           parentContext: runtime.activeTrustedParentContext(evt, metadata),
           endTimeMs: toolTimestampMs(evt),
         });
@@ -186,11 +186,11 @@ export function createToolAndSystemRecorders(
     },
     "payload.large"(evt) {
       const attrs = {
-        "o.payload.action": evt.action,
-        "o.payload.surface": normalizeDiagnosticValue(evt.surface, "unknown"),
-        "o.channel": normalizeDiagnosticValue(evt.channel, "none"),
-        "o.plugin": normalizeDiagnosticValue(evt.pluginId, "none"),
-        "o.reason": normalizeDiagnosticValue(evt.reason, "none"),
+        "aurotrone.payload.action": evt.action,
+        "aurotrone.payload.surface": normalizeDiagnosticValue(evt.surface, "unknown"),
+        "aurotrone.channel": normalizeDiagnosticValue(evt.channel, "none"),
+        "aurotrone.plugin": normalizeDiagnosticValue(evt.pluginId, "none"),
+        "aurotrone.reason": normalizeDiagnosticValue(evt.reason, "none"),
       };
       runtime.payloadLargeCounter.add(1, attrs);
       const bytes = asPositiveFiniteNumber(evt.bytes);
@@ -200,12 +200,12 @@ export function createToolAndSystemRecorders(
     },
     "exec.process.completed"(evt, metadata) {
       const attrs: Record<string, string | number> = {
-        "o.exec.target": evt.target,
-        "o.exec.mode": evt.mode,
-        "o.outcome": evt.outcome,
+        "aurotrone.exec.target": evt.target,
+        "aurotrone.exec.mode": evt.mode,
+        "aurotrone.outcome": evt.outcome,
       };
       if (evt.failureKind) {
-        attrs["o.failureKind"] = evt.failureKind;
+        attrs["aurotrone.failureKind"] = evt.failureKind;
       }
       runtime.execProcessDurationHistogram.record(evt.durationMs, attrs);
       if (!runtime.tracesEnabled) {
@@ -214,19 +214,19 @@ export function createToolAndSystemRecorders(
 
       const spanAttrs: Record<string, string | number | boolean> = {
         ...attrs,
-        "o.exec.command_length": evt.commandLength,
+        "aurotrone.exec.command_length": evt.commandLength,
       };
       if (typeof evt.exitCode === "number") {
-        spanAttrs["o.exec.exit_code"] = evt.exitCode;
+        spanAttrs["aurotrone.exec.exit_code"] = evt.exitCode;
       }
       if (evt.exitSignal) {
-        spanAttrs["o.exec.exit_signal"] = normalizeDiagnosticValue(evt.exitSignal, "other");
+        spanAttrs["aurotrone.exec.exit_signal"] = normalizeDiagnosticValue(evt.exitSignal, "other");
       }
       if (evt.timedOut !== undefined) {
-        spanAttrs["o.exec.timed_out"] = evt.timedOut;
+        spanAttrs["aurotrone.exec.timed_out"] = evt.timedOut;
       }
 
-      const span = runtime.spanWithDuration("o.exec", spanAttrs, evt.durationMs, {
+      const span = runtime.spanWithDuration("aurotrone.exec", spanAttrs, evt.durationMs, {
         parentContext: runtime.exportedInternalOrTrustedContext(evt, metadata),
         endTimeMs: evt.ts,
       });
@@ -239,15 +239,15 @@ export function createToolAndSystemRecorders(
       span.end(evt.ts);
     },
     "diagnostic.heartbeat"(evt) {
-      runtime.queueDepthHistogram.record(evt.queued, { "o.channel": "heartbeat" });
+      runtime.queueDepthHistogram.record(evt.queued, { "aurotrone.channel": "heartbeat" });
     },
     "diagnostic.liveness.warning"(evt) {
       const reason = evt.reasons.join(":");
       const attrs = {
-        "o.liveness.reason": normalizeDiagnosticValue(reason, "unknown"),
+        "aurotrone.liveness.reason": normalizeDiagnosticValue(reason, "unknown"),
       };
       runtime.livenessWarningCounter.add(1, attrs);
-      runtime.queueDepthHistogram.record(evt.queued, { "o.channel": "liveness" });
+      runtime.queueDepthHistogram.record(evt.queued, { "aurotrone.channel": "liveness" });
       for (const [histogram, value] of [
         [runtime.livenessEventLoopDelayP99Histogram, evt.eventLoopDelayP99Ms],
         [runtime.livenessEventLoopDelayMaxHistogram, evt.eventLoopDelayMaxMs],
@@ -263,12 +263,12 @@ export function createToolAndSystemRecorders(
       }
       const spanAttrs: Record<string, string | number> = {
         ...attrs,
-        "o.liveness.active": evt.active,
-        "o.liveness.waiting": evt.waiting,
-        "o.liveness.queued": evt.queued,
-        "o.liveness.interval_ms": evt.intervalMs,
+        "aurotrone.liveness.active": evt.active,
+        "aurotrone.liveness.waiting": evt.waiting,
+        "aurotrone.liveness.queued": evt.queued,
+        "aurotrone.liveness.interval_ms": evt.intervalMs,
       };
-      assignOptionalNumberAttrs(spanAttrs, "o.liveness.", {
+      assignOptionalNumberAttrs(spanAttrs, "aurotrone.liveness.", {
         event_loop_delay_p99_ms: evt.eventLoopDelayP99Ms,
         event_loop_delay_max_ms: evt.eventLoopDelayMaxMs,
         event_loop_utilization: evt.eventLoopUtilization,
@@ -277,7 +277,7 @@ export function createToolAndSystemRecorders(
         cpu_total_ms: evt.cpuTotalMs,
         cpu_core_ratio: evt.cpuCoreRatio,
       });
-      const span = runtime.spanWithDuration("o.liveness.warning", spanAttrs, 0, {
+      const span = runtime.spanWithDuration("aurotrone.liveness.warning", spanAttrs, 0, {
         endTimeMs: evt.ts,
       });
       span.setStatus({
@@ -294,9 +294,9 @@ export function createToolAndSystemRecorders(
         return;
       }
       const spanAttrs: Record<string, string | number> = {
-        "o.phase": normalizeDiagnosticValue(evt.name, "unknown"),
+        "aurotrone.phase": normalizeDiagnosticValue(evt.name, "unknown"),
       };
-      assignOptionalNumberAttrs(spanAttrs, "o.phase.", {
+      assignOptionalNumberAttrs(spanAttrs, "aurotrone.phase.", {
         cpu_user_ms: evt.cpuUserMs,
         cpu_system_ms: evt.cpuSystemMs,
         cpu_total_ms: evt.cpuTotalMs,
@@ -307,7 +307,7 @@ export function createToolAndSystemRecorders(
         if (!runtime.captureContent && isOtelIdentityDetailKey(key)) {
           continue;
         }
-        spanAttrs[`o.phase.detail.${key}`] =
+        spanAttrs[`aurotrone.phase.detail.${key}`] =
           typeof value === "boolean" ? String(value) : value;
       }
       const endTimeMs = evt.endedAt ?? evt.ts;
@@ -316,7 +316,7 @@ export function createToolAndSystemRecorders(
         : undefined;
       if (traceContext && root === true) {
         const span = runtime.spanWithDuration(
-          "o.diagnostic.phase",
+          "aurotrone.diagnostic.phase",
           spanAttrs,
           evt.durationMs,
           { endTimeMs, parentContext: ROOT_CONTEXT },
@@ -337,7 +337,7 @@ export function createToolAndSystemRecorders(
       const stage = evt.details?.stage;
       const postAck = stage === "startup" || stage === "steer" || stage === "queued";
       const span = runtime.spanWithDuration(
-        "o.diagnostic.phase",
+        "aurotrone.diagnostic.phase",
         spanAttrs,
         evt.durationMs,
         {
@@ -365,12 +365,12 @@ export function createToolAndSystemRecorders(
         return;
       }
       runtime.telemetryExporterCounter.add(1, {
-        "o.exporter": normalizeDiagnosticValue(evt.exporter, "unknown"),
-        "o.signal": evt.signal,
-        "o.status": evt.status,
-        ...(evt.reason ? { "o.reason": evt.reason } : {}),
+        "aurotrone.exporter": normalizeDiagnosticValue(evt.exporter, "unknown"),
+        "aurotrone.signal": evt.signal,
+        "aurotrone.status": evt.status,
+        ...(evt.reason ? { "aurotrone.reason": evt.reason } : {}),
         ...(evt.errorCategory
-          ? { "o.errorCategory": normalizeDiagnosticValue(evt.errorCategory, "other") }
+          ? { "aurotrone.errorCategory": normalizeDiagnosticValue(evt.errorCategory, "other") }
           : {}),
       });
     },

@@ -1,6 +1,6 @@
 import type { ReplyPayload } from "../auto-reply/reply-payload.js";
 import type { SessionTranscriptRuntimeTarget } from "../config/sessions/session-accessor.types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { OperatorScope } from "../gateway/operator-scopes.js";
 import type {
   PluginConversationBinding,
@@ -62,7 +62,7 @@ export type PluginCommandContext = {
   sessionFile?: string;
   args?: string;
   commandBody: string;
-  config: OConfig;
+  config: AurotroneConfig;
   from?: string;
   to?: string;
   accountId?: string;
@@ -105,8 +105,8 @@ type PluginCommandHandler = (
 ) => PluginCommandResult | Promise<PluginCommandResult>;
 
 export const AGENT_PROMPT_SURFACE_KINDS = [
-  "o_main",
-  /** @deprecated Use o_main. */
+  "aurotrone_main",
+  /** @deprecated Use aurotrone_main. */
   "pi_main",
   "codex_app_server",
   "cli_backend",
@@ -125,7 +125,7 @@ export type AgentPromptGuidance = string | AgentPromptGuidanceEntry;
 
 export type PluginCommandRuntimeCapability = "subagents" | "models" | "scheduledTurns";
 
-export type OPluginCommandDefinition = {
+export type AurotronePluginCommandDefinition = {
   name: string;
   nativeNames?: Partial<Record<string, string>> & { default?: string };
   nativeProgressMessages?: Partial<Record<string, string>> & {

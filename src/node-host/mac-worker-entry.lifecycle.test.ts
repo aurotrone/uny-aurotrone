@@ -4,7 +4,7 @@ import { awaitGateBeforeSettlement } from "../../test/helpers/promise.js";
 import { createEnteredGate } from "../agents/entered-gate.test-support.js";
 import { getDatabaseEngineSelection } from "../infra/database-engine/context.js";
 import { resetDatabaseEngineSelectionForTest } from "../infra/database-engine/context.test-support.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 
 const fixture = vi.hoisted(() => ({
   bootstrap: vi.fn<() => Promise<void>>(),
@@ -16,9 +16,9 @@ vi.mock("../cli/command-execution-startup.js", () => ({
 vi.mock("./worker.js", () => ({ runNodeHostWorker: fixture.worker }));
 vi.mock("../cli/dotenv.js", () => ({ loadCliDotEnv: () => {} }));
 vi.mock("../infra/runtime-guard.js", () => ({ assertSupportedRuntime: async () => {} }));
-vi.mock("../infra/o-exec-env.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../infra/o-exec-env.js")>()),
-  ensureOExecMarkerOnProcess: () => {},
+vi.mock("../infra/aurotrone-exec-env.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../infra/aurotrone-exec-env.js")>()),
+  ensureAurotroneExecMarkerOnProcess: () => {},
 }));
 vi.mock("../infra/warning-filter.js", () => ({ installProcessWarningFilter: () => {} }));
 vi.mock("../logging.js", () => ({ enableConsoleCapture: () => {} }));
@@ -102,7 +102,7 @@ it.each([
 it.each([true, false])(
   "resolves the PostgreSQL policy store before serving (DSN present: %s)",
   async (available) => {
-    await withOTestState(
+    await withAurotroneTestState(
       {
         label: "mac-worker-policy-store",
         env: {

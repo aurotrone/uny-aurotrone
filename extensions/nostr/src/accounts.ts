@@ -1,4 +1,4 @@
-import type { PluginRuntime } from "o/plugin-sdk/channel-plugin-common";
+import type { PluginRuntime } from "aurotrone/plugin-sdk/channel-plugin-common";
 import type { z } from "zod";
 import type { NostrConfigSchema, NostrProfile } from "./config-schema.js";
 import { DEFAULT_RELAYS } from "./default-relays.js";

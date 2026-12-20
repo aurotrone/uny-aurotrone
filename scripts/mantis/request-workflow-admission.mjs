@@ -2,7 +2,7 @@ import { pathToFileURL } from "node:url";
 
 export async function assertRequestWorkflowRef({ repository, ref, sha, token, fetchImpl = fetch }) {
   if (
-    repository !== "o/o" ||
+    repository !== "aurotrone/aurotrone" ||
     !ref?.startsWith("refs/heads/") ||
     !/^[a-f0-9]{40}$/.test(sha ?? "") ||
     !token

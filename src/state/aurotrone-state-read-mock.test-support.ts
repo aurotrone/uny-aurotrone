@@ -1,6 +1,6 @@
-import type { captureOStateReadSource } from "./o-state-read-worker.js";
+import type { captureAurotroneStateReadSource } from "./aurotrone-state-read-worker.js";
 
-type ReadSource = ReturnType<typeof captureOStateReadSource>;
+type ReadSource = ReturnType<typeof captureAurotroneStateReadSource>;
 type ReadTransport = ReturnType<ReadSource["createTransport"]>;
 
 export function createMockStateReadSource(transport: {

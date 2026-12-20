@@ -13,8 +13,8 @@ import { WorkerTaskPool } from "../../infra/worker-task-pool.js";
 import { createSubsystemLogger } from "../../logging/subsystem.js";
 import { createDeferredCore } from "../../shared/deferred.js";
 import { resolveGlobalSingleton } from "../../shared/global-singleton.js";
-import { registerOAgentDatabaseAsyncResource } from "../../state/o-agent-db-resources.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { registerAurotroneAgentDatabaseAsyncResource } from "../../state/aurotrone-agent-db-resources.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import {
   SQLITE_ARCHIVE_TASK_TIMEOUT_MS,
   SQLITE_WORKER_RETIREMENT_GRACE_MS,
@@ -41,7 +41,7 @@ type ReconcileRuntime = {
 const MAX_WORKERS = resolveWorkerPoolSize("writer");
 const log = createSubsystemLogger("sessions/transcript-index");
 const runtime = resolveGlobalSingleton<ReconcileRuntime>(
-  Symbol.for("o.sessionTranscriptReconcilePool"),
+  Symbol.for("aurotrone.sessionTranscriptReconcilePool"),
   () => ({
     operations: new Map(),
     tasks: new Map(),
@@ -86,7 +86,7 @@ export function runSessionTranscriptReconcileOperation<T>(
   try {
     unregister =
       owner &&
-      registerOAgentDatabaseAsyncResource({
+      registerAurotroneAgentDatabaseAsyncResource({
         ...owner,
         retireBeforeIdleWriter: true,
         revoke: () => controller.abort(new Error("Session transcript reconciliation was revoked")),
@@ -236,7 +236,7 @@ async function startReconcileWorkerTask(
 ) {
   const owner = {
     actorId: `transcript:${input.mode}:${input.leaseId}`,
-    context: captureOStateWorkerContext({
+    context: captureAurotroneStateWorkerContext({
       initializationAgentPaths: [input.path],
       env: {
         AUROTRONE_STATE_DIR: input.stateDir,
@@ -247,9 +247,9 @@ async function startReconcileWorkerTask(
   const sourceIdentity =
     input.mode === "disk" ? readDatabasePathIdentitySync(input.path).key : undefined;
   if (input.mode === "disk" && owner.context.admission.identity.key.startsWith("path:")) {
-    const { runOStateWorkerOperation } =
-      await import("../../state/o-state-worker-store.js");
-    await runOStateWorkerOperation(owner.context, async () => undefined, {
+    const { runAurotroneStateWorkerOperation } =
+      await import("../../state/aurotrone-state-worker-store.js");
+    await runAurotroneStateWorkerOperation(owner.context, async () => undefined, {
       signal,
     });
   }

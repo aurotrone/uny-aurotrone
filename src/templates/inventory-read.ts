@@ -1,13 +1,13 @@
-import { executeExistingOStateRead } from "../state/o-state-db-readonly.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
-import type { OStateReadOptions } from "../state/o-state-read.types.js";
+import { executeExistingAurotroneStateRead } from "../state/aurotrone-state-db-readonly.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
+import type { AurotroneStateReadOptions } from "../state/aurotrone-state-read.types.js";
 import type { TemplateInventory } from "./inventory-read.kernel.js";
 
 export async function readTemplateInventory(
-  options: OStateDatabaseOptions = {},
-  readOptions?: OStateReadOptions,
+  options: AurotroneStateDatabaseOptions = {},
+  readOptions?: AurotroneStateReadOptions,
 ): Promise<TemplateInventory> {
-  const reply = await executeExistingOStateRead(
+  const reply = await executeExistingAurotroneStateRead(
     options,
     { type: "templates.inventory" },
     readOptions,

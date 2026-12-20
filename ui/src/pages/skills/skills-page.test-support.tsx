@@ -157,7 +157,7 @@ export function mountSkills(
   nextReport = null;
   return {
     get page() {
-      return mounted.container.querySelector<HTMLElement>("o-skills-page")!;
+      return mounted.container.querySelector<HTMLElement>("aurotrone-skills-page")!;
     },
     container: mounted.container,
     connection,

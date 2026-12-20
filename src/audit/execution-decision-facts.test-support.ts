@@ -2,7 +2,7 @@ import type {
   DecisionReceiptV1,
   ExecutionIdentityContextV1,
 } from "../../packages/gateway-protocol/src/index.js";
-import type { OStateDatabaseOptions } from "../state/o-state-db.js";
+import type { AurotroneStateDatabaseOptions } from "../state/aurotrone-state-db.js";
 import { createExecutionIdentityAdmissionToken } from "./execution-identity-admission.js";
 import { prepareExecutionIdentityContextAtAdmission } from "./execution-identity.test-support.js";
 
@@ -35,7 +35,7 @@ export function receipt(id: string, occurredAt = 100): DecisionReceiptV1 {
 }
 
 export function seedExecutionContext(
-  database: OStateDatabaseOptions,
+  database: AurotroneStateDatabaseOptions,
   overrides: {
     runId?: string;
     contextId?: string;

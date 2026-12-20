@@ -1,10 +1,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { AuthProfileStore } from "o/plugin-sdk/agent-runtime";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createLazyRuntimeModule } from "o/plugin-sdk/lazy-runtime";
-import { resolveTimerTimeoutMs } from "o/plugin-sdk/number-runtime";
-import { resolvePreferredOTmpDir, withTempWorkspace } from "o/plugin-sdk/temp-path";
+import type { AuthProfileStore } from "aurotrone/plugin-sdk/agent-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createLazyRuntimeModule } from "aurotrone/plugin-sdk/lazy-runtime";
+import { resolveTimerTimeoutMs } from "aurotrone/plugin-sdk/number-runtime";
+import { resolvePreferredAurotroneTmpDir, withTempWorkspace } from "aurotrone/plugin-sdk/temp-path";
 import { parse as parseToml } from "smol-toml";
 import {
   CODEX_APP_SERVER_INTERRUPT_TIMEOUT_MS,
@@ -109,7 +109,7 @@ class CodexBoundedTurnTimeoutError extends Error {
 }
 
 type CodexBoundedTurnParams = {
-  config?: OConfig;
+  config?: AurotroneConfig;
   model: CodexBoundedTurnModelSelection;
   modelProvider?: string;
   profile?: string;
@@ -161,7 +161,7 @@ export async function runBoundedCodexAppServerTurn(
   const timing = originalTiming ?? { deadline: performance.now() + timeoutMs, timeoutMs };
   return await withTempWorkspace(
     {
-      rootDir: resolvePreferredOTmpDir(),
+      rootDir: resolvePreferredAurotroneTmpDir(),
       prefix: "codex-bounded-turn-",
     },
     async (workspace) => {

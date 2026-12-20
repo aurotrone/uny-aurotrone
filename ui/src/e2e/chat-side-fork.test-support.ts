@@ -5,7 +5,7 @@ import { openChatSidePanelType } from "./chat-side-panel.test-support.ts";
 
 export const sideForkKey = "agent:main:side-fork";
 export const sideForkResponse = { "sessions.create": { key: sideForkKey } };
-export const visibleChats = (page: Page) => page.locator('o-chat-pane[aria-hidden="false"]');
+export const visibleChats = (page: Page) => page.locator('aurotrone-chat-pane[aria-hidden="false"]');
 export const chatInputs = (page: Page) =>
   page.getByRole("textbox", { name: "Chat composer", exact: true });
 

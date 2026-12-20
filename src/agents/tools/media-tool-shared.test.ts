@@ -5,7 +5,7 @@ import { expectDefined } from "@aurotrone/normalization-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseGenerationModelRef } from "../../../packages/media-generation-core/src/model-ref.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import type { ImageGenerationProviderCapabilities } from "../../image-generation/types.js";
 import * as liveModels from "../../media-generation/live-models.js";
 import { resolveCapabilityModelCandidatesAsync } from "../../media-generation/runtime-shared.js";
@@ -43,7 +43,7 @@ function normalizeHostPath(value: string): string {
   return path.normalize(path.resolve(value));
 }
 
-const workspaceDir = path.join("/tmp", "o-media-workspace");
+const workspaceDir = path.join("/tmp", "aurotrone-media-workspace");
 function resolveReference(
   input: string,
   options: Partial<Parameters<typeof resolveMediaToolReferenceAccess>[0]>,
@@ -82,7 +82,7 @@ describe("resolveMediaToolLocalRoots", () => {
   it.each([true, false])(
     "adds host-owned attachment roots (workspaceOnly=%s)",
     async (workspaceOnly) => {
-      const attachmentRoot = path.join("/tmp", "o-subagent-attachments");
+      const attachmentRoot = path.join("/tmp", "aurotrone-subagent-attachments");
       const { localRoots } = await resolveReference(path.join(attachmentRoot, "receipt.png"), {
         fsPolicy: { workspaceOnly, readOnlyRoots: [attachmentRoot] },
       });
@@ -109,7 +109,7 @@ describe("resolveMediaToolLocalRoots", () => {
   ])(
     "admits host files read may open ($name)",
     async ({ fsPolicy, allowed, mediaHostReadAllowed }) => {
-      const hostDir = tempDirs.make("o-host-image-");
+      const hostDir = tempDirs.make("aurotrone-host-image-");
       const imagePath = path.join(hostDir, "screenshot.png");
       await fs.writeFile(imagePath, "png");
       const { resolvedPath, localRoots } = await resolveReference(imagePath, {
@@ -125,8 +125,8 @@ describe("resolveMediaToolLocalRoots", () => {
 
   it("admits only the declared attachment mount in workspace-only sandboxes", async () => {
     const root = workspaceDir;
-    const hostPath = path.join("/tmp", "o-subagent-attachments");
-    const mount = { hostPath, containerPath: "/o/attachments" };
+    const hostPath = path.join("/tmp", "aurotrone-subagent-attachments");
+    const mount = { hostPath, containerPath: "/aurotrone/attachments" };
     const sandbox = resolveMediaToolSandboxConfig(
       {
         root,
@@ -152,12 +152,12 @@ describe("resolveMediaToolLocalRoots", () => {
     );
 
     await expect(
-      resolveReference("/o/attachments/receipt.png", { sandbox, workspaceDir: undefined }),
+      resolveReference("/aurotrone/attachments/receipt.png", { sandbox, workspaceDir: undefined }),
     ).resolves.toMatchObject({ resolvedPath: path.join(hostPath, "receipt.png") });
   });
 
   it("does not widen default local roots from media sources", async () => {
-    const stateDir = path.join("/tmp", "o-media-tool-roots-state");
+    const stateDir = path.join("/tmp", "aurotrone-media-tool-roots-state");
     const picturesDir =
       process.platform === "win32" ? "C:\\Users\\peter\\Pictures" : "/Users/peter/Pictures";
 
@@ -202,8 +202,8 @@ describe("resolveMediaToolReferenceAccess", () => {
   it.each(["image_generate", "video_generate", "music_generate"] as const)(
     "loads staged handles and parameterized inline images for %s references",
     async (toolName) => {
-      const root = tempDirs.make("o-media-tool-staged-");
-      const stagedPath = "media/inbound/o-staged-proof/input-file_upload.png";
+      const root = tempDirs.make("aurotrone-media-tool-staged-");
+      const stagedPath = "media/inbound/aurotrone-staged-proof/input-file_upload.png";
       const fullPath = path.join(root, stagedPath);
       await fs.mkdir(path.dirname(fullPath), { recursive: true });
       const imageBytes = Buffer.from(
@@ -257,7 +257,7 @@ it("orders async provider defaults by canonical aliases without synchronous cred
 });
 
 it("gives the tool preflight and the generation runtime the same first provider", async () => {
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     agents: {
       defaults: {
         model: { primary: "fast" },
@@ -284,7 +284,7 @@ it("gives the tool preflight and the generation runtime the same first provider"
 });
 
 describe("hasGenerationToolAvailability", () => {
-  const configuredCredentials: OConfig = {
+  const configuredCredentials: AurotroneConfig = {
     models: {
       providers: {
         "local-image": { baseUrl: "https://example.com/v1", apiKey: "sk-configured", models: [] }, // pragma: allowlist secret
@@ -293,7 +293,7 @@ describe("hasGenerationToolAvailability", () => {
   };
   it.each<{
     name: string;
-    cfg?: OConfig;
+    cfg?: AurotroneConfig;
     isConfigured?: () => boolean;
     expected: boolean;
   }>([

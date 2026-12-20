@@ -155,7 +155,7 @@ Start from the built-in shape, then edit the parts you want to change:
 
 ```jsonc
 {
-  "schema": "o.usageBar.v1",
+  "schema": "aurotrone.usageBar.v1",
   "scales": {
     "braille": "⠐⡀⡄⡆⡇⣇⣧⣷⣿",
     "block": "░▏▎▍▌▋▊▉█",
@@ -220,7 +220,7 @@ Start from the built-in shape, then edit the parts you want to change:
 
 ```jsonc
 {
-  "schema": "o.usageBar.v1",
+  "schema": "aurotrone.usageBar.v1",
   "scales": { "<name>": "low-to-high glyphs" }, // string (1 glyph/char) or array
   "aliases": { "<table>": { "<value>": "<label>" } },
   "output": {

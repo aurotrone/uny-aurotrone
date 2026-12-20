@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import type { ServerResponse } from "node:http";
 import { buffer as consumeBuffer } from "node:stream/consumers";
-import type { OConfig } from "o/plugin-sdk/provider-auth";
-import { withServer, withTempHome } from "o/plugin-sdk/test-env";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/provider-auth";
+import { withServer, withTempHome } from "aurotrone/plugin-sdk/test-env";
 
 type Capture = { url: string; authorization?: string; form: FormData };
 export async function withAuroRouterAudioFixture(
   run: (p: {
-    cfg: OConfig;
+    cfg: AurotroneConfig;
     filePath: string;
     requests: Capture[];
     audio: Buffer;
@@ -49,7 +49,7 @@ export async function withAuroRouterAudioFixture(
           );
         },
         async (baseUrl) => {
-          const cfg: OConfig = {
+          const cfg: AurotroneConfig = {
             plugins: { allow: ["aurorouter"], entries: { aurorouter: { enabled: true } } },
             models: {
               providers: {

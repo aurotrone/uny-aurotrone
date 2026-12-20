@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   canonicalizePath,
   listWorkshopChanges,
@@ -9,7 +9,7 @@ import {
   resolveAgentSandboxMode,
   resolveEffectiveAgentRuntime,
   type WorkshopChange,
-} from "o/plugin-sdk/skill-workshop-host-runtime";
+} from "aurotrone/plugin-sdk/skill-workshop-host-runtime";
 import { resolveSkillWorkshopConfig } from "./config.js";
 import { archiveUnusedWorkshopSkill, listWorkshopSkills, WorkshopWriteError } from "./library.js";
 import { getWorkshopRuntime, readWorkshopRuntimeConfig, workshopLog } from "./runtime.js";
@@ -24,7 +24,7 @@ function mentionsSkill(text: string, name: string): boolean {
 }
 
 export async function archiveUnusedWorkshopSkills(
-  config: OConfig,
+  config: AurotroneConfig,
   agentId: string,
   nowMs = Date.now(),
 ): Promise<WorkshopChange[]> {

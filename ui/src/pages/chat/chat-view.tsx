@@ -633,7 +633,7 @@ function ChatContent(input: {
                   <ChatTopbarNotices {...input.props} />
                 </Show>
                 <Show when={application}>
-                  <o-plugin-contributions
+                  <aurotrone-plugin-contributions
                     prop:kind="header"
                     prop:sessionKey={input.props.sessionKey}
                     prop:agentId={input.props.currentAgentId}

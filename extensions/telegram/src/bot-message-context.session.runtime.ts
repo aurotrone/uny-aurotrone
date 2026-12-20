@@ -1,12 +1,12 @@
-import { recordInboundSession } from "o/plugin-sdk/conversation-runtime";
-import { resolveInboundLastRouteSessionKey } from "o/plugin-sdk/routing";
-import { resolvePinnedMainDmOwnerFromAllowlist } from "o/plugin-sdk/security-runtime";
+import { recordInboundSession } from "aurotrone/plugin-sdk/conversation-runtime";
+import { resolveInboundLastRouteSessionKey } from "aurotrone/plugin-sdk/routing";
+import { resolvePinnedMainDmOwnerFromAllowlist } from "aurotrone/plugin-sdk/security-runtime";
 import {
   readAmbientTranscriptWatermarkAsync,
   readSessionUpdatedAtAsync,
   resolveAmbientTranscriptWatermarkKey,
   resolveStorePath,
-} from "o/plugin-sdk/session-store-runtime";
+} from "aurotrone/plugin-sdk/session-store-runtime";
 
 export const telegramSessionStoreRuntime = {
   readAmbientTranscriptWatermarkAsync,

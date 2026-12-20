@@ -1,4 +1,4 @@
-package ai.o.app.gateway
+package ai.aurotrone.app.gateway
 
 /**
  * Operator-defined HTTP headers attached to gateway connections so gateways fronted by

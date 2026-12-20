@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { FeatureInvocationContext } from "o/plugin-sdk/feature-plugin";
+import type { FeatureInvocationContext } from "aurotrone/plugin-sdk/feature-plugin";
 import { Check } from "typebox/value";
 import { expect, it } from "vitest";
 import { featurePrincipal } from "./access.js";

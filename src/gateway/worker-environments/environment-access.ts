@@ -1,7 +1,7 @@
 import type { WorkerEnvironmentStartStatus } from "../../../packages/gateway-protocol/src/schema/environments.js";
 import type { GitHubCredentialReader } from "../../agents/github-credential-reader.js";
 import { normalizeCloudRepo } from "../../config/cloud-worker-project-profiles.js";
-import type { OConfig } from "../../config/types.js";
+import type { AurotroneConfig } from "../../config/types.js";
 import { racePromiseWithAbortSignal } from "../../infra/abort-signal.js";
 import { materializeErrorStack } from "../../infra/error-graph-internal.js";
 import { withTimeout } from "../../infra/fs-safe.js";
@@ -118,7 +118,7 @@ export function createWorkerEnvironmentTransportLifecycle(options: {
 type WorkerEnvironmentAccessOptions = {
   readStartStatus: (record: WorkerEnvironmentRecord) => WorkerEnvironmentStartStatus | undefined;
   store: WorkerEnvironmentStore;
-  getConfig: () => OConfig;
+  getConfig: () => AurotroneConfig;
   projectNamespace?: string;
   prepareCurrentBundle: () => Promise<ExpectedWorkerBuild>;
   bindPreparedWorkspace?: WorkerProviderLifecycleInputOptions["bindPreparedWorkspace"];
@@ -444,7 +444,7 @@ export function createWorkerEnvironmentAccess(options: WorkerEnvironmentAccessOp
             sessionId,
             expectedBuild: {
               bundleHash: currentBundle.bundleHash,
-              oVersion: currentBundle.oVersion,
+              aurotroneVersion: currentBundle.aurotroneVersion,
               protocolFeatures: [...currentBundle.protocolFeatures],
             },
             authorize: request.authorize,

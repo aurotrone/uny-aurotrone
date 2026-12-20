@@ -90,15 +90,15 @@ export type ChatDetailPanel = SolidBridgeElement<ChatDetailPanelProps>;
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-chat-detail-panel": ChatDetailPanel;
+    "aurotrone-chat-detail-panel": ChatDetailPanel;
   }
 }
 
 declare module "@solidjs/web" {
   namespace JSX {
     interface IntrinsicElements {
-      "o-chat-detail-panel": HTMLAttributes<
-        HTMLElementTagNameMap["o-chat-detail-panel"]
+      "aurotrone-chat-detail-panel": HTMLAttributes<
+        HTMLElementTagNameMap["aurotrone-chat-detail-panel"]
       > & {
         [Key in keyof ChatDetailPanelProps as `prop:${Key}`]?: ChatDetailPanelProps[Key];
       };

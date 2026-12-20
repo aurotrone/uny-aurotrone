@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { existsSync } from "node:fs";
-import { closeOAgentDatabasesAsync } from "../state/o-agent-db-lifecycle.js";
-import type { OAgentDatabaseExecution } from "../state/o-agent-execution-contract.js";
-import { captureOAgentDatabaseExecution } from "../state/o-agent-execution.js";
+import { closeAurotroneAgentDatabasesAsync } from "../state/aurotrone-agent-db-lifecycle.js";
+import type { AurotroneAgentDatabaseExecution } from "../state/aurotrone-agent-execution-contract.js";
+import { captureAurotroneAgentDatabaseExecution } from "../state/aurotrone-agent-execution.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { captureOStateWorkerContext } from "../state/o-state-worker-context.js";
-import { getOStateWorkerOwner } from "../state/o-state-worker-owner.js";
-import { runOStateWorkerOperation } from "../state/o-state-worker-store.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { captureAurotroneStateWorkerContext } from "../state/aurotrone-state-worker-context.js";
+import { getAurotroneStateWorkerOwner } from "../state/aurotrone-state-worker-owner.js";
+import { runAurotroneStateWorkerOperation } from "../state/aurotrone-state-worker-store.js";
 import { collectForRetentionCheck } from "../test-utils/retention.js";
 import { removeTempDirectoryAsync } from "./sqlite-readonly-location-cleanup.js";
 import { allocateWorkerOwnedSqliteSnapshotDirectory } from "./sqlite-snapshot-staging-allocation.js";
@@ -67,10 +67,10 @@ const readCommand = {
 async function completeStateOpening() {
   const caller = new RetainedCaller();
   const authority = new RetainedCaller();
-  const context = captureOStateWorkerContext();
+  const context = captureAurotroneStateWorkerContext();
   const references = referencesTo(caller, caller.prompt, authority, authority.prompt);
   await callerContext.run(caller, async () => {
-    const result = await runOStateWorkerOperation(
+    const result = await runAurotroneStateWorkerOperation(
       context,
       (scope) => scope.execute(readCommand),
       {
@@ -88,7 +88,7 @@ async function completeStateOpening() {
 async function checkStateOpening() {
   try {
     const { references, context } = await completeStateOpening();
-    const owner = getOStateWorkerOwner();
+    const owner = getAurotroneStateWorkerOwner();
     const store = await owner.open(context);
     assert.ok(store);
     const actor = getSqliteWorkerActorIdentity(store);
@@ -97,21 +97,21 @@ async function checkStateOpening() {
     assert.equal(await owner.open(context), store);
     assert.equal(getSqliteWorkerActorIdentity(store), actor);
     assert.deepEqual(
-      await runOStateWorkerOperation(context, (scope) => scope.execute(readCommand)),
+      await runAurotroneStateWorkerOperation(context, (scope) => scope.execute(readCommand)),
       [],
     );
   } finally {
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
   }
 }
 
 async function completeAgentCaller(
-  execution: OAgentDatabaseExecution,
-  context: ReturnType<typeof captureOStateWorkerContext>,
+  execution: AurotroneAgentDatabaseExecution,
+  context: ReturnType<typeof captureAurotroneStateWorkerContext>,
   prepare = false,
 ) {
   const caller = new RetainedCaller();
-  const source: Parameters<OAgentDatabaseExecution["prepare"]>[0] = {
+  const source: Parameters<AurotroneAgentDatabaseExecution["prepare"]>[0] = {
     assertCurrent() {
       context.admission.assertCurrent();
       assert.equal(caller.prompt.byteLength, 1024 * 1024);
@@ -142,11 +142,11 @@ async function completeAgentCaller(
 }
 
 async function checkAgentOpening() {
-  let execution: OAgentDatabaseExecution | undefined;
+  let execution: AurotroneAgentDatabaseExecution | undefined;
   try {
-    openOStateDatabase();
-    const context = captureOStateWorkerContext();
-    execution = captureOAgentDatabaseExecution({ agentId: "main" });
+    openAurotroneStateDatabase();
+    const context = captureAurotroneStateWorkerContext();
+    execution = captureAurotroneAgentDatabaseExecution({ agentId: "main" });
     const references = await completeAgentCaller(execution, context, true);
     const generation = execution.capturePreparedGenerationClaim();
     assert.ok(generation);
@@ -164,9 +164,9 @@ async function checkAgentOpening() {
       await execution?.release();
     } finally {
       try {
-        await closeOAgentDatabasesAsync();
+        await closeAurotroneAgentDatabasesAsync();
       } finally {
-        await closeOStateDatabaseAsync();
+        await closeAurotroneStateDatabaseAsync();
       }
     }
   }
@@ -175,18 +175,18 @@ async function checkAgentOpening() {
 async function checkHistoryClose() {
   const sessions = await import("../config/sessions/session-accessor.js");
   const history = await import("../config/sessions/session-accessor.sqlite-history-events.js");
-  const { openOAgentDatabase } = await import("../state/o-agent-db.js");
-  const { OAgentDatabaseReadOnlyScope } =
-    await import("../state/o-agent-db-readonly-scope.js");
-  const { withOAgentDatabaseReadOnly } =
-    await import("../state/o-agent-db-readonly.js");
+  const { openAurotroneAgentDatabase } = await import("../state/aurotrone-agent-db.js");
+  const { AurotroneAgentDatabaseReadOnlyScope } =
+    await import("../state/aurotrone-agent-db-readonly-scope.js");
+  const { withAurotroneAgentDatabaseReadOnly } =
+    await import("../state/aurotrone-agent-db-readonly.js");
   const scope = {
     agentId: "main",
     sessionId: "history-retention",
     sessionKey: "agent:main:history-retention",
     env: process.env,
   };
-  const reader = new OAgentDatabaseReadOnlyScope();
+  const reader = new AurotroneAgentDatabaseReadOnlyScope();
   try {
     sessions.replaceSessionEntrySync(scope, { sessionId: scope.sessionId, updatedAt: 1 });
     await sessions.persistSessionTranscriptTurn(scope, {
@@ -195,10 +195,10 @@ async function checkHistoryClose() {
       ],
       touchSessionEntry: false,
     });
-    const target = { agentId: scope.agentId, path: openOAgentDatabase(scope).path };
-    await closeOAgentDatabasesAsync(root);
+    const target = { agentId: scope.agentId, path: openAurotroneAgentDatabase(scope).path };
+    await closeAurotroneAgentDatabasesAsync(root);
     const reference = reader.run(target, () => {
-      const result = withOAgentDatabaseReadOnly(({ db }) => {
+      const result = withAurotroneAgentDatabaseReadOnly(({ db }) => {
         const page = history.readSessionTranscriptHistoryEventPage(scope, {
           offset: 0,
           maxMessages: 1,
@@ -217,8 +217,8 @@ async function checkHistoryClose() {
     assert.equal(reader.hasRetainedConnection, false);
   } finally {
     reader.close();
-    await closeOAgentDatabasesAsync(root);
-    await closeOStateDatabaseAsync();
+    await closeAurotroneAgentDatabasesAsync(root);
+    await closeAurotroneStateDatabaseAsync();
   }
 }
 

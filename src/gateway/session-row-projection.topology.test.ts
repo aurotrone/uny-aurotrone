@@ -16,22 +16,22 @@ import {
 import { resolveSqliteTargetFromSessionStorePath } from "../config/sessions/session-sqlite-target.js";
 import { sessionStoreLane } from "../config/sessions/session-transcript-worker-resources.js";
 import * as history from "../config/sessions/session-transcript-worker-runtime.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { emitSessionIdentityMutation } from "../sessions/session-lifecycle-events.js";
 import { sessionChanges } from "../sessions/session-row-changes.js";
 import { createDeferredCore } from "../shared/deferred.js";
-import { readOAgentDatabaseIdentity } from "../state/o-agent-db-identity.js";
-import { registerOAgentDatabase } from "../state/o-agent-db-registry.js";
+import { readAurotroneAgentDatabaseIdentity } from "../state/aurotrone-agent-db-identity.js";
+import { registerAurotroneAgentDatabase } from "../state/aurotrone-agent-db-registry.js";
 import {
-  openOAgentDatabase,
-  resolveOAgentSqlitePath,
-} from "../state/o-agent-db.js";
-import * as stateReads from "../state/o-state-db-readonly.js";
+  openAurotroneAgentDatabase,
+  resolveAurotroneAgentSqlitePath,
+} from "../state/aurotrone-agent-db.js";
+import * as stateReads from "../state/aurotrone-state-db-readonly.js";
 import {
-  closeOStateDatabaseByPathAsync,
-  openOStateDatabase,
-} from "../state/o-state-db.js";
-import { withOTestState } from "../test-utils/o-test-state.js";
+  closeAurotroneStateDatabaseByPathAsync,
+  openAurotroneStateDatabase,
+} from "../state/aurotrone-state-db.js";
+import { withAurotroneTestState } from "../test-utils/aurotrone-test-state.js";
 import { chatHistoryHandlers } from "./server-methods/chat-history-handler.js";
 import {
   requestContext,
@@ -107,8 +107,8 @@ function holdStoreRead(afterRead = false) {
 }
 
 it("projects cold rows without scheduling reads for missing parent stores", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const query = { agentId: "main", key: "agent:main:child" };
     seedRow(query, {
@@ -128,8 +128,8 @@ it("projects cold rows without scheduling reads for missing parent stores", () =
 it.for(["publication", "source", "dispose"] as const)(
   "fences cold store admission across a delayed worker reply: %s",
   (change, { signal }) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
-      const cfg: OConfig = { agents: { entries: { main: {}, late: {} } } };
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      const cfg: AurotroneConfig = { agents: { entries: { main: {}, late: {} } } };
       setRuntimeConfigSnapshot(cfg);
       const projection = await createSessionRowProjection({ cfg, modelCatalog: [] });
       const { entered, release } = holdStoreRead(true);
@@ -157,7 +157,7 @@ it.for(["publication", "source", "dispose"] as const)(
           { sessionId: "created-during-admission", updatedAt: 2 },
         );
       } else if (change === "source") {
-        const pathname = resolveOAgentSqlitePath({ ...scope, env: state.env });
+        const pathname = resolveAurotroneAgentSqlitePath({ ...scope, env: state.env });
         const replacement = `${pathname}.replacement`;
         await copyFile(pathname, replacement);
         await rename(replacement, pathname);
@@ -184,10 +184,10 @@ it.for(["publication", "source", "dispose"] as const)(
 );
 
 it("reconciles a resident reset while a topology store snapshot awaits its worker", ({ signal }) =>
-  withOTestState({ scenario: "minimal" }, async () => {
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
-    const database = openOAgentDatabase({ agentId: "main" });
+    const database = openAurotroneAgentDatabase({ agentId: "main" });
     const scope = {
       agentId: "main",
       sessionKey: "agent:main:topology-reset",
@@ -204,7 +204,7 @@ it("reconciles a resident reset while a topology store snapshot awaits its worke
     await projection.ensureMaterialized();
     const publishedEntry = { ...entry, updatedAt: 2, label: "Published metadata" };
     replaceSessionEntrySync(scope, publishedEntry);
-    const identity = readOAgentDatabaseIdentity(database).identity;
+    const identity = readAurotroneAgentDatabaseIdentity(database).identity;
     const { entered, release } = holdStoreRead();
     sessionChanges.emit({ all: true, scope: "stores" });
     const pending = projection.prepareMembership();
@@ -246,9 +246,9 @@ it("reconciles a resident reset while a topology store snapshot awaits its worke
 function holdTopologyRead() {
   const entered = createDeferredCore();
   const release = createDeferredCore();
-  const originalRead = stateReads.executeExistingOStateRead;
+  const originalRead = stateReads.executeExistingAurotroneStateRead;
   let held = false;
-  vi.spyOn(stateReads, "executeExistingOStateRead").mockImplementation(async (...args) => {
+  vi.spyOn(stateReads, "executeExistingAurotroneStateRead").mockImplementation(async (...args) => {
     const reply = await originalRead(...args);
     if (args[1].type === "agentDatabaseDeletion.snapshot" && !held) {
       held = true;
@@ -261,8 +261,8 @@ function holdTopologyRead() {
 }
 
 it("publishes topology and membership reads while row publications continue", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     for (let index = 0; index < 30; index++) {
       seedRow(`agent:main:seed-${index}`, { sessionId: `seed-${index}`, updatedAt: 1 });
@@ -356,8 +356,8 @@ it("publishes topology and membership reads while row publications continue", ()
   }));
 
 it("serves sessions.list while every worker read is slower than one row's writes", () =>
-  withOTestState({ scenario: "minimal" }, async () => {
-    const cfg: OConfig = { agents: { entries: { main: {} } } };
+  withAurotroneTestState({ scenario: "minimal" }, async () => {
+    const cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     for (let index = 0; index < 5; index++) {
       seedRow(`agent:main:seed-${index}`, { sessionId: `seed-${index}`, updatedAt: 1 });
@@ -444,8 +444,8 @@ it("serves sessions.list while every worker read is slower than one row's writes
   }));
 
 it("refuses sessions.list retryably when a new store's first read never completes", () =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
-    let cfg: OConfig = { agents: { entries: { main: {} } } };
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    let cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const projection = await createSessionRowProjection({
       cfg,
@@ -507,8 +507,8 @@ it("refuses sessions.list retryably when a new store's first read never complete
   }));
 
 it("publishes an initially unseen retired-agent event from its default store", () =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: OConfig = {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: AurotroneConfig = {
       agents: { entries: { main: {} } },
       session: { store: path.join(state.root, "configured", "{agentId}", "sessions.json") },
     };
@@ -549,8 +549,8 @@ it("publishes an initially unseen retired-agent event from its default store", (
 it("admits a committed update without host SQL while a marker awaits prepared membership", ({
   signal,
 }) =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
-    const cfg: OConfig = { agents: { entries: { main: {}, late: {} } } };
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+    const cfg: AurotroneConfig = { agents: { entries: { main: {}, late: {} } } };
     setRuntimeConfigSnapshot(cfg);
     const known = { agentId: "main", sessionKey: "agent:main:known" };
     const knownEntry = { sessionId: "known", lifecycleRevision: "known-original", updatedAt: 1 };
@@ -647,8 +647,8 @@ it.for([
 ] as const)(
   "refreshes current facts without retargeting unknown $kind payloads across $change",
   ({ kind, change }, { signal }) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
-      let cfg: OConfig = { agents: { entries: { main: {} } } };
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      let cfg: AurotroneConfig = { agents: { entries: { main: {} } } };
       setRuntimeConfigSnapshot(cfg);
       const projection = await createSessionRowProjection({
         cfg,
@@ -680,7 +680,7 @@ it.for([
           process.platform === "win32" ? "junction" : "dir",
         );
         alias = path.join(aliasDirectory, path.basename(target.path));
-        openOAgentDatabase({ agentId: query.agentId, path: alias });
+        openAurotroneAgentDatabase({ agentId: query.agentId, path: alias });
       }
       sessionChanges.emit({ all: true, scope: "config" });
       expect(projection.capture(query)).toBeUndefined();
@@ -777,8 +777,8 @@ it.for([
 it.for(["dispose", "source", "owner close"] as const)(
   "does not publish a topology snapshot after its %s changes while reading",
   (change, { signal }) =>
-    withOTestState({ scenario: "minimal" }, async (state) => {
-      const cfg: OConfig = {
+    withAurotroneTestState({ scenario: "minimal" }, async (state) => {
+      const cfg: AurotroneConfig = {
         agents: { entries: { main: { identity: { name: "Original" } } } },
       };
       const query = { agentId: "main", key: "agent:main:topology" };
@@ -790,7 +790,7 @@ it.for(["dispose", "source", "owner close"] as const)(
         modelCatalog: [],
       });
       const verifiedDatabase =
-        change === "owner close" ? openOStateDatabase({ env: state.env }) : undefined;
+        change === "owner close" ? openAurotroneStateDatabase({ env: state.env }) : undefined;
       const { entered, release } = holdTopologyRead();
       const captured = projection.capture(query);
       sessionChanges.emit({ all: true, scope: "stores" });
@@ -807,15 +807,15 @@ it.for(["dispose", "source", "owner close"] as const)(
       if (change === "dispose") {
         projection.dispose();
       } else if (change === "owner close") {
-        await closeOStateDatabaseByPathAsync(verifiedDatabase!.path);
+        await closeAurotroneStateDatabaseByPathAsync(verifiedDatabase!.path);
         expect(verifiedDatabase!.db.isOpen).toBe(false);
       } else {
-        const database = openOStateDatabase({ env: state.env });
-        await closeOStateDatabaseByPathAsync(database.path);
+        const database = openAurotroneStateDatabase({ env: state.env });
+        await closeAurotroneStateDatabaseByPathAsync(database.path);
         const replacement = `${database.path}.replacement`;
         await copyFile(database.path, replacement);
         await rename(replacement, database.path);
-        openOStateDatabase({ env: state.env });
+        openAurotroneStateDatabase({ env: state.env });
       }
       release.resolve();
       if (change === "source" || change === "owner close") {
@@ -850,7 +850,7 @@ it.for(["dispose", "source", "owner close"] as const)(
 it.for(["chat.startup", "sessions.resolve"] as const)(
   "revalidates request authority after %s topology readiness",
   (method, { signal }) =>
-    withOTestState({ scenario: "minimal" }, async () => {
+    withAurotroneTestState({ scenario: "minimal" }, async () => {
       const cfg = { agents: { entries: { main: {} } } };
       const projection = await createSessionRowProjection({ cfg, modelCatalog: [] });
       const context = bindSessionRowProjection(requestContext(cfg), () => projection);
@@ -899,19 +899,19 @@ it.for(["chat.startup", "sessions.resolve"] as const)(
 );
 
 it("keeps sentinel children in their physical store after a primary update", () =>
-  withOTestState({ scenario: "minimal" }, async (state) => {
+  withAurotroneTestState({ scenario: "minimal" }, async (state) => {
     const cfg = {
       agents: { entries: { main: {} } },
       session: { scope: "global" as const },
     };
-    const primary = resolveOAgentSqlitePath({ agentId: "main" });
+    const primary = resolveAurotroneAgentSqlitePath({ agentId: "main" });
     const secondary = state.statePath("secondary.sqlite");
     for (const storePath of [primary, secondary]) {
       replaceSessionEntrySync(
         { agentId: "main", storePath, sessionKey: "global" },
         { sessionId: storePath === primary ? "primary" : "secondary", updatedAt: Date.now() },
       );
-      registerOAgentDatabase({ agentId: "main", path: storePath });
+      registerAurotroneAgentDatabase({ agentId: "main", path: storePath });
     }
     using projection = await createTestProjection({ cfg });
     const query = { agentId: "main", key: "global" };
@@ -950,7 +950,7 @@ it("reads an agentDir row through another spelling of its database file (#201423
         process.platform === "win32" ? "junction" : "dir",
       );
     }
-    const cfg: OConfig = { agents: { entries: { main: {}, worker: { agentDir } } } };
+    const cfg: AurotroneConfig = { agents: { entries: { main: {}, worker: { agentDir } } } };
     setRuntimeConfigSnapshot(cfg);
     const query = {
       agentId: "worker",
@@ -961,9 +961,9 @@ it("reads an agentDir row through another spelling of its database file (#201423
       { agentId: query.agentId, sessionKey: query.key, storePath: query.storePath },
       { sessionId: "child-id", updatedAt: 1 },
     );
-    registerOAgentDatabase({
+    registerAurotroneAgentDatabase({
       agentId: "worker",
-      path: path.join(agentDir, "o-agent.sqlite"),
+      path: path.join(agentDir, "aurotrone-agent.sqlite"),
     });
     const projection = await create({ cfg, modelCatalog: [] });
     await projection.ensureMaterialized();

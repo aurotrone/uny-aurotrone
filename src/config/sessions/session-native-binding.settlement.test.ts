@@ -11,8 +11,8 @@ import { classifyGatewayStorageFailure } from "../../infra/sqlite-error-diagnost
 import { SqliteWorkerError } from "../../infra/sqlite-worker-contract.js";
 import * as admission from "../../infra/sqlite-worker-operation-admission.js";
 import { assertPluginStatePublicationSettled } from "../../plugin-state/plugin-state-publication.js";
-import * as execution from "../../state/o-agent-execution.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import * as execution from "../../state/aurotrone-agent-execution.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import * as entryPatch from "./session-entry-patch.js";
 import * as native from "./session-native-binding.execution.test-support.js";
 import { withNativeBindingFixture } from "./session-native-binding.test-support.js";
@@ -229,7 +229,7 @@ it.each([
       }
       const original = fixture.readEntry();
       assert(original);
-      const identity = captureOStateWorkerContext({ env: fixture.scope.env }).admission
+      const identity = captureAurotroneStateWorkerContext({ env: fixture.scope.env }).admission
         .identity.key;
       const terminateWorker = native.captureCommandWorker("session.nativeBindings.delete");
       let stopped: Promise<number> | undefined;

@@ -1,5 +1,5 @@
 import { MessageType } from "discord-api-types/v10";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { expect, it, onTestFinished, vi } from "vitest";
 import { installDiscordIngressTestRuntime } from "../test-support/ingress-runtime.js";
 import { createDiscordMessageDispatcher } from "./message-dispatcher.js";
@@ -113,7 +113,7 @@ it.each([
   await settled.promise;
   expect(processed.mock.calls.map(([ctx]) => [ctx.message.id, ctx.messageText])).toEqual(
     botAside
-      ? [["request", "@O Reply with ACK."]]
+      ? [["request", "@Aurotrone Reply with ACK."]]
       : address === "other only"
         ? [["request", "Reply with ACK."]]
         : [["aside", `Reply with ACK.\n${followupText.replace("<@123>", "@Riley")}`]],

@@ -9,9 +9,9 @@ import {
 import { EventStatus } from "matrix-js-sdk/lib/models/event-status.js";
 import { Room } from "matrix-js-sdk/lib/models/room.js";
 import { SyncState } from "matrix-js-sdk/lib/sync.js";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installMatrixTestRuntime } from "../../test-runtime.js";
 import { MatrixClient } from "../sdk.js";
@@ -27,8 +27,8 @@ const fixture = vi.hoisted(() => ({
   stopped: vi.fn(),
   beforeResolve: undefined as (() => Promise<void>) | undefined,
 }));
-vi.mock("o/plugin-sdk/ssrf-dispatcher", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/ssrf-dispatcher")>();
+vi.mock("aurotrone/plugin-sdk/ssrf-dispatcher", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/ssrf-dispatcher")>();
   return {
     ...actual,
     resolvePinnedHostnameWithPolicy: async (

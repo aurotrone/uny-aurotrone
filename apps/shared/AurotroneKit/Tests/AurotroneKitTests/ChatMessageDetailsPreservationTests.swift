@@ -1,19 +1,19 @@
 import Foundation
-import OKit
+import AurotroneKit
 import Testing
-@testable import OChatUI
+@testable import AurotroneChatUI
 
-/// Tool-result diff metadata rides on `OChatMessage.details`; every
+/// Tool-result diff metadata rides on `AurotroneChatMessage.details`; every
 /// field-enumerating message rebuild must carry it or inline diffs silently
 /// disappear after cache-warm reconciliation.
 @Suite("ChatMessageDetailsPreservation")
 struct ChatMessageDetailsPreservationTests {
-    private func toolResultMessage(id: UUID = UUID()) -> OChatMessage {
-        OChatMessage(
+    private func toolResultMessage(id: UUID = UUID()) -> AurotroneChatMessage {
+        AurotroneChatMessage(
             id: id,
             role: "toolResult",
             content: [
-                OChatMessageContent(type: "text", text: "Successfully replaced 1 block(s)."),
+                AurotroneChatMessageContent(type: "text", text: "Successfully replaced 1 block(s)."),
             ],
             timestamp: 1,
             transcriptMessageID: "tool-result",
@@ -22,27 +22,27 @@ struct ChatMessageDetailsPreservationTests {
             details: AnyCodable(["diff": AnyCodable("+1 added\n-1 removed")]))
     }
 
-    private func systemNoticeMessage(id: UUID = UUID()) -> OChatMessage {
-        OChatMessage(
+    private func systemNoticeMessage(id: UUID = UUID()) -> AurotroneChatMessage {
+        AurotroneChatMessage(
             id: id,
             role: "user",
             content: [
-                OChatMessageContent(
+                AurotroneChatMessageContent(
                     type: "text",
                     text: "[System] gateway restarted",
-                    preview: OChatCanvasPreview(
+                    preview: AurotroneChatCanvasPreview(
                         kind: "canvas",
                         surface: "assistant_message",
                         render: "url",
                         title: "Restart details",
                         preferredHeight: 320,
-                        url: "/__o__/canvas/restart",
+                        url: "/__aurotrone__/canvas/restart",
                         viewId: "restart-preview",
                         sandbox: "scripts"),
                     runId: "restart-run"),
             ],
             timestamp: 2,
-            provenance: OChatInputProvenance(
+            provenance: AurotroneChatInputProvenance(
                 kind: "internal_system",
                 sourceTool: "restart-sentinel"))
     }
@@ -51,9 +51,9 @@ struct ChatMessageDetailsPreservationTests {
         let payloadData = try JSONEncoder().encode([self.toolResultMessage(), self.systemNoticeMessage()])
         let anyMessages = try JSONDecoder().decode([AnyCodable].self, from: payloadData)
         let activity = try JSONDecoder().decode(
-            [OChatHistoryActivity].self,
+            [AurotroneChatHistoryActivity].self,
             from: Data(#"[{"messageId":"tool-result","items":[]}]"#.utf8))
-        let decoded = await OChatViewModel.decodeMessages(anyMessages, activity: activity)
+        let decoded = await AurotroneChatViewModel.decodeMessages(anyMessages, activity: activity)
 
         #expect(decoded.first?.activity == [])
         #expect(decoded.last?.activity == nil)
@@ -67,13 +67,13 @@ struct ChatMessageDetailsPreservationTests {
         let incoming = self.toolResultMessage()
         let existing = self.toolResultMessage()
 
-        let adopted = OChatViewModel.adoptingCanonicalMessage(incoming, over: existing)
+        let adopted = AurotroneChatViewModel.adoptingCanonicalMessage(incoming, over: existing)
 
         #expect(adopted.id == existing.id)
         #expect(adopted.details != nil)
 
         let incomingNotice = self.systemNoticeMessage()
-        let adoptedNotice = OChatViewModel.adoptingCanonicalMessage(
+        let adoptedNotice = AurotroneChatViewModel.adoptingCanonicalMessage(
             incomingNotice,
             over: self.systemNoticeMessage())
         #expect(adoptedNotice.provenance == incomingNotice.provenance)

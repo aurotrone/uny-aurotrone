@@ -11,7 +11,7 @@ import {
   createPluginMetadataSnapshot,
   makeRegistry,
 } from "../config/plugin-auto-enable.test-helpers.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { GatewayContextResolver } from "../gateway/server-methods/types.js";
 import type { PluginManifestRegistry } from "../plugins/manifest-registry.js";
 import { getPluginInstance, type PluginInstanceHandle } from "../plugins/plugin-instance-scope.js";
@@ -47,10 +47,10 @@ import {
 
 const pluginId = "prepared-channel";
 const manifests = makeRegistry([{ id: pluginId, channels: [pluginId], origin: "bundled" }]);
-const config: OConfig = {
+const config: AurotroneConfig = {
   plugins: { allow: [pluginId], slots: { memory: "none" } },
 };
-const nextConfig: OConfig = { ...config, channels: { matrix: { streaming: "quiet" } } };
+const nextConfig: AurotroneConfig = { ...config, channels: { matrix: { streaming: "quiet" } } };
 const sendParams = { cfg: nextConfig, to: "fixture-room", text: "fixture message" };
 let previous: ReturnType<typeof captureActivePluginRegistrySnapshot>;
 const instances: PluginInstanceHandle[] = [];
@@ -82,7 +82,7 @@ function createChannelOwner(
     manifestRegistry = manifests,
     env = process.env,
   }: {
-    config?: OConfig;
+    config?: AurotroneConfig;
     workspaceDir?: string;
     manifestRegistry?: PluginManifestRegistry;
     env?: NodeJS.ProcessEnv;

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import { clearRuntimeConfigSnapshot, setRuntimeConfigSnapshot } from "../runtime-snapshot.js";
 import {
   persistHistory,
@@ -21,7 +21,7 @@ it("keeps the shared byte expression text and returns the same sizes from both f
     transcriptMessage("seed", null, { role: "user", content: "seed" }),
     transcriptMessage("reply", "seed", { role: "assistant", content: "x".repeat(8_000) }),
   ]);
-  const database = openOAgentDatabase({ agentId: scope.agentId, env: scope.env });
+  const database = openAurotroneAgentDatabase({ agentId: scope.agentId, env: scope.env });
   const compiled = getSessionKysely(database.db)
     .selectFrom("transcript_events")
     .select([

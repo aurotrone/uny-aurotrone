@@ -1,7 +1,7 @@
 import { note } from "../../packages/terminal-core/src/note.js";
 import { resolveAgentMainSessionKey } from "../config/sessions/main-session.js";
 import type { SessionEntry } from "../config/sessions/types.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { ExistingAgentDatabaseTarget } from "../infra/session-sqlite-migration-readers.js";
 import { isIncognitoSessionKey, parseAgentSessionKey } from "../routing/session-key.js";
 import { repairCanonicalSessionEntries } from "./doctor-session-delivery-state.js";
@@ -9,7 +9,7 @@ import { repairCanonicalSessionEntries } from "./doctor-session-delivery-state.j
 function isUnstampedDashboardRoot(
   entry: SessionEntry,
   sessionKey: string,
-  cfg: OConfig,
+  cfg: AurotroneConfig,
 ): boolean {
   if (entry.chatType !== undefined || entry.createdVia !== "operator") {
     return false;
@@ -29,7 +29,7 @@ function isUnstampedDashboardRoot(
 
 export async function repairLegacyDashboardChatTypes(params: {
   apply: boolean;
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   env: NodeJS.ProcessEnv;
   targets?: readonly ExistingAgentDatabaseTarget[];
   integrityCheck?: "quick" | "full";

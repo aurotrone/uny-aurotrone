@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createProviderConfigFixture as configWithRef } from "../config/runtime-snapshot.test-fixtures.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import {
   collectSecretStoreRefKeysInSnapshot,
   hasSameSecretReloadContract,
@@ -8,7 +8,7 @@ import {
 
 describe("secrets runtime source contract", () => {
   it("finds canonical store refs without interpreting providerless or other-source values", () => {
-    const config: OConfig = {
+    const config: AurotroneConfig = {
       secrets: { defaults: { store: "default" } },
       models: {
         providers: {

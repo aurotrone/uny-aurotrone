@@ -122,7 +122,7 @@ function DetailsAutomations(props: Props & { inventory?: SessionAutomationInvent
 }
 
 export const ChatDetailsSession = defineSolidBridge<Props>(
-  "o-chat-details-session",
+  "aurotrone-chat-details-session",
   (props, host) => {
     const context = useOptionalApplication();
     const gateway = context ? projectGateway(context.gateway) : undefined;
@@ -651,7 +651,7 @@ export const ChatDetailsSession = defineSolidBridge<Props>(
 
 declare global {
   interface HTMLElementTagNameMap {
-    "o-chat-details-session": ChatDetailsSession;
+    "aurotrone-chat-details-session": ChatDetailsSession;
   }
 }
 

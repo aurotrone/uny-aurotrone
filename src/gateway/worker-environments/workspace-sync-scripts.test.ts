@@ -35,7 +35,7 @@ const PADDED_PROCESS_START = "Thu Oct  1 00:11:43 2026";
 async function fixture(
   probeClock?: "exhaust" | "budget" | "identity" | "recovery" | "prefix" | "retry",
 ) {
-  const root = tempDirs.make("o-quiescence-test-");
+  const root = tempDirs.make("aurotrone-quiescence-test-");
   const home = path.join(root, "home");
   let workspace = path.join(root, "workspace");
   const bin = path.join(root, "bin");

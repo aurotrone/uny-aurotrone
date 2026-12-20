@@ -1,6 +1,6 @@
 import type { CopilotClient, CopilotClientOptions } from "@microsoft/copilot-sdk";
-import { toErrorObject as toLintErrorObject } from "o/plugin-sdk/error-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+import { toErrorObject as toLintErrorObject } from "aurotrone/plugin-sdk/error-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ClientCreateOptions } from "./client-options.js";
 import type { PoolKey } from "./runtime.js";

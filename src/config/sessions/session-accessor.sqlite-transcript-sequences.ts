@@ -1,6 +1,6 @@
 import { executeSqliteQuerySync } from "../../infra/kysely-sync.js";
 import { getSqliteReadScopeRevision } from "../../infra/sqlite-schema-facts.js";
-import type { OAgentDatabase } from "../../state/o-agent-db.js";
+import type { AurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import type {
   SessionTranscriptWriteScope,
   TranscriptMessageAppendResult,
@@ -33,7 +33,7 @@ export function installCommittedTranscriptMessageSequences(
 }
 
 export function rememberCommittedTranscriptMessageSequencesInTransaction(
-  database: OAgentDatabase,
+  database: AurotroneAgentDatabase,
   sessionId: string,
   messages: readonly TranscriptMessageAppendResult<unknown>[],
   postimage?: TranscriptAppendPostimage,

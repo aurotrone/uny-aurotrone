@@ -1,6 +1,6 @@
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { resolveGatewaySshRemotePort } from "../gateway/connection-details.js";
 import type { RuntimeEnv } from "../runtime.js";
 import { withEnvAsync } from "../test-utils/env.js";
@@ -61,7 +61,7 @@ type FailureOutput = {
 };
 
 describe("onboard (non-interactive): gateway and remote auth", () => {
-  const { withStateDir } = useGatewayOnboardTestHarness("o-onboard-");
+  const { withStateDir } = useGatewayOnboardTestHarness("aurotrone-onboard-");
   const unreachable = (detail = "connect ECONNREFUSED 127.0.0.1:18789") => {
     gatewayReachableState.mock = vi.fn(async () => ({ ok: false, detail }));
   };
@@ -247,7 +247,7 @@ describe("onboard (non-interactive): gateway and remote auth", () => {
             },
           },
         },
-      } as OConfig);
+      } as AurotroneConfig);
 
       await setupLocal(stateDir, {
         gatewayBind: "loopback",
@@ -273,14 +273,14 @@ describe("onboard (non-interactive): gateway and remote auth", () => {
   } as const;
   const trusted = { url, tlsFingerprint: "sha256:test-fingerprint" };
   const edgeAuth = { "X-Edge-Auth": "existing-edge-secret" };
-  type Remote = NonNullable<NonNullable<OConfig["gateway"]>["remote"]>;
-  const remoteConfig = (remote: Remote): OConfig => ({
+  type Remote = NonNullable<NonNullable<AurotroneConfig["gateway"]>["remote"]>;
+  const remoteConfig = (remote: Remote): AurotroneConfig => ({
     gateway: { mode: "remote", remote },
   });
 
   async function checkRemote(
     options: Partial<OnboardOptions>,
-    base: OConfig,
+    base: AurotroneConfig,
     expected: Remote,
     sshPort?: number,
   ) {
@@ -450,8 +450,8 @@ describe("onboard (non-interactive): gateway and remote auth", () => {
 
   it("allows extended health checks for a managed Windows daemon", async () => {
     await withStateDir("state-local-daemon-health-", async (stateDir) => {
-      const { openOStateDatabase } = await import("../state/o-state-db.js");
-      openOStateDatabase({ env: process.env });
+      const { openAurotroneStateDatabase } = await import("../state/aurotrone-state-db.js");
+      openAurotroneStateDatabase({ env: process.env });
       const { initializeFreshDaemonRuntimePinMigration } =
         await import("../infra/state-migrations.daemon-runtime-pins.js");
       initializeFreshDaemonRuntimePinMigration(process.env);
@@ -465,7 +465,7 @@ describe("onboard (non-interactive): gateway and remote auth", () => {
       );
 
       expect(welcome).not.toHaveBeenCalledWith(
-        expect.objectContaining({ method: "o.setup.welcome" }),
+        expect.objectContaining({ method: "aurotrone.setup.welcome" }),
       );
       expect(healthCommandMock).toHaveBeenCalledWith(
         expect.objectContaining({ timeoutMs: 90_000 }),

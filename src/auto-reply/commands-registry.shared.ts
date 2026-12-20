@@ -482,7 +482,7 @@ export function buildBuiltinChatCommands(
       activeRunSafe: true,
       modelIndependent: "no-args",
     }),
-    defineBuiltinCommand("restart", "Restart O.", "tools", "power", {
+    defineBuiltinCommand("restart", "Restart Aurotrone.", "tools", "power", {
       modelIndependent: "no-args",
     }),
     defineBuiltinCommand("update", "Update Aurotrone and restart.", "tools", "power", {

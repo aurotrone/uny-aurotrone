@@ -7,7 +7,7 @@ import { randomUUID } from "node:crypto";
 // Source retirement survives CLI restarts and ambiguous network outcomes. Only
 // the sanitized, bounded pending payload is retained; credentials never are.
 export async function openHandoffs(options, create = true) {
-  const file = options.state || path.join(os.homedir(), ".local", "state", "o-beam", "handoffs.sqlite");
+  const file = options.state || path.join(os.homedir(), ".local", "state", "aurotrone-beam", "handoffs.sqlite");
   if (!create && !fs.existsSync(file)) return undefined;
   const { DatabaseSync } = await import("node:sqlite");
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
@@ -84,8 +84,8 @@ export async function releaseSource(state, endpoint, payload, upload) {
 function gatewayClient(options, endpoint) {
   if (!options["profile-dir"]) throw new Error("--profile-dir must name your existing authenticated Aurotrone remote profile");
   const dir = path.resolve(options["profile-dir"]);
-  if (!fs.existsSync(path.join(dir, "o.json"))) throw new Error("Remote profile is missing; configure your own normal Gateway access first");
-  const env = { ...process.env, AUROTRONE_STATE_DIR: dir, AUROTRONE_CONFIG_PATH: path.join(dir, "o.json") };
+  if (!fs.existsSync(path.join(dir, "aurotrone.json"))) throw new Error("Remote profile is missing; configure your own normal Gateway access first");
+  const env = { ...process.env, AUROTRONE_STATE_DIR: dir, AUROTRONE_CONFIG_PATH: path.join(dir, "aurotrone.json") };
   for (const key of ["AUROTRONE_GATEWAY_URL", "AUROTRONE_GATEWAY_PORT", "AUROTRONE_GATEWAY_TOKEN", "AUROTRONE_GATEWAY_PASSWORD"]) delete env[key];
   const cli = options.cli || "aurotrone";
   const invoke = (args) => {

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { resolveConfigPath, resolveStateDir } from "../../config/paths.js";
-import type { ConfigFileSnapshot } from "../../config/types.o.js";
+import type { ConfigFileSnapshot } from "../../config/types.aurotrone.js";
 import { formatDiskSpaceBytes } from "../../infra/disk-space.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { findUpdateCaptureSpaceError } from "../../infra/update-capture-space.js";
@@ -13,8 +13,8 @@ import { redactSupportString } from "../../logging/diagnostic-support-redaction.
 import { hasCommandProcessCleanupError } from "../../process/exec-result.js";
 import { resolveDebugProxySettings } from "../../proxy-capture/env.js";
 import { defaultRuntime } from "../../runtime.js";
-import type { OSchemaVersions } from "../../state/o-schema-versions.js";
-import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/o-state-db-contract.js";
+import type { AurotroneSchemaVersions } from "../../state/aurotrone-schema-versions.js";
+import { AUROTRONE_STATE_SCHEMA_VERSION } from "../../state/aurotrone-state-db-contract.js";
 import { createUpdateProgress } from "./progress.js";
 import {
   UpdatePreMutationError,
@@ -64,7 +64,7 @@ import { prepareUpdateCommandFailureTriage } from "./update-command-triage.js";
 
 async function resolveFreshUpdateMetadata(target: {
   targetVersion: string | null;
-  packageTargetSchemaVersions?: OSchemaVersions;
+  packageTargetSchemaVersions?: AurotroneSchemaVersions;
   refuseUpdate: RefuseUpdate;
 }) {
   if (target.targetVersion && target.packageTargetSchemaVersions) {

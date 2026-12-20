@@ -4,17 +4,17 @@ import {
   deliverInboundReplyWithMessageSendContext,
   deriveDurableFinalDeliveryRequirements,
   sendDurableMessageBatch,
-} from "o/plugin-sdk/channel-outbound";
+} from "aurotrone/plugin-sdk/channel-outbound";
 import {
   createOutboundTestPlugin,
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   resetGlobalHookRunner,
   setActivePluginRegistry,
-} from "o/plugin-sdk/channel-test-helpers";
-import { drainPendingDeliveries } from "o/plugin-sdk/delivery-queue-runtime";
-import { withStateDirEnv } from "o/plugin-sdk/test-env";
-import { resolveConfigDir } from "o/plugin-sdk/text-utility-runtime";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import { drainPendingDeliveries } from "aurotrone/plugin-sdk/delivery-queue-runtime";
+import { withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
+import { resolveConfigDir } from "aurotrone/plugin-sdk/text-utility-runtime";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const sendMediaFeishuMock = vi.hoisted(() => vi.fn<typeof import("./media.js").sendMediaFeishu>());
@@ -50,7 +50,7 @@ type DeliveryQueueRow = {
 };
 
 function readDeliveryQueueRow(stateDir: string, id: string): DeliveryQueueRow | undefined {
-  const database = new DatabaseSync(path.join(stateDir, "state", "o.sqlite"), {
+  const database = new DatabaseSync(path.join(stateDir, "state", "aurotrone.sqlite"), {
     readOnly: true,
   });
   try {
@@ -157,7 +157,7 @@ describe("Feishu outbound shared delivery", () => {
       setActivePluginRegistry(
         createTestRegistry([{ pluginId: "feishu", plugin: feishuPlugin, source: "test" }]),
       );
-      await withStateDirEnv("o-feishu-final-", async () => {
+      await withStateDirEnv("aurotrone-feishu-final-", async () => {
         const payload = {
           text: "Final answer",
           ...(route === "thread" ? { mediaUrl: "https://example.com/image.png" } : {}),
@@ -232,7 +232,7 @@ describe("Feishu outbound shared delivery", () => {
     }
 
     try {
-      await withStateDirEnv("o-feishu-recovery-", async ({ stateDir }) => {
+      await withStateDirEnv("aurotrone-feishu-recovery-", async ({ stateDir }) => {
         const initial = await sendBatch({
           accountId: "default",
           durability: "required",

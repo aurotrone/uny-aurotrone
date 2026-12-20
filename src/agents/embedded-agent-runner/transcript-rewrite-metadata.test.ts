@@ -94,7 +94,7 @@ it("remaps both placement references while retaining the original marker bytes",
       model: "automation-result",
     }),
     excludeFromContext: true,
-    oModelPlacement: "pending",
+    aurotroneModelPlacement: "pending",
   };
   const result = await manager.appendMessageAsync(pending);
   const preceding = await manager.appendMessageAsync(

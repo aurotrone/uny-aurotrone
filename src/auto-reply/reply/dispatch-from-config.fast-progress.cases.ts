@@ -19,7 +19,7 @@ export function registerFastAutoProgressCases() {
     const replyResolver = vi.fn(async (_ctx: MsgContext, opts?: GetReplyOptions) => {
       await opts?.onToolResult?.({
         text: "💨Fast: auto-off(75s>=60s)",
-        channelData: { oProgressKind: "fast-mode-auto" },
+        channelData: { aurotroneProgressKind: "fast-mode-auto" },
       });
       return {} satisfies ReplyPayload;
     });
@@ -52,7 +52,7 @@ export function registerFastAutoProgressCases() {
     const onToolResult = vi.fn();
     const payload = {
       text: "💨Fast: auto-on",
-      channelData: { oProgressKind: "fast-mode-auto" },
+      channelData: { aurotroneProgressKind: "fast-mode-auto" },
     } satisfies ReplyPayload;
     const replyResolver = vi.fn(async (_ctx: MsgContext, opts?: GetReplyOptions) => {
       await opts?.onToolResult?.(payload);
@@ -87,7 +87,7 @@ export function registerFastAutoProgressCases() {
     const onToolResult = vi.fn(() => false);
     const payload = {
       text: "💨Fast: auto-on",
-      channelData: { oProgressKind: "fast-mode-auto" },
+      channelData: { aurotroneProgressKind: "fast-mode-auto" },
     } satisfies ReplyPayload;
     const replyResolver = vi.fn(async (_ctx: MsgContext, opts?: GetReplyOptions) => {
       await opts?.onToolResult?.(payload);
@@ -127,7 +127,7 @@ export function registerFastAutoProgressCases() {
       const onToolResult = vi.fn(() => false);
       const payload = {
         text: "💨Fast: auto-on",
-        channelData: { oProgressKind: "fast-mode-auto" },
+        channelData: { aurotroneProgressKind: "fast-mode-auto" },
       } satisfies ReplyPayload;
       const replyResolver = vi.fn(async (_ctx: MsgContext, opts?: GetReplyOptions) => {
         await opts?.onToolResult?.(payload);
@@ -164,7 +164,7 @@ export function registerFastAutoProgressCases() {
     const dispatcher = createDispatcher();
     const payload = {
       text: "💨Fast: auto-on",
-      channelData: { oProgressKind: "fast-mode-auto" },
+      channelData: { aurotroneProgressKind: "fast-mode-auto" },
     } satisfies ReplyPayload;
     const replyResolver = vi.fn(async (_ctx: MsgContext, opts?: GetReplyOptions) => {
       await opts?.onToolResult?.(payload);
@@ -193,7 +193,7 @@ export function registerFastAutoProgressCases() {
     const onToolResult = vi.fn(() => true);
     const payload = {
       text: "💨Fast: auto-on",
-      channelData: { oProgressKind: "fast-mode-auto" },
+      channelData: { aurotroneProgressKind: "fast-mode-auto" },
     } satisfies ReplyPayload;
     const replyResolver = vi.fn(async (_ctx: MsgContext, opts?: GetReplyOptions) => {
       await opts?.onToolResult?.(payload);
@@ -235,7 +235,7 @@ export function registerFastAutoProgressCases() {
       const onToolResult = vi.fn(() => callbackResult);
       const payload = {
         text: "💨Fast: auto-on",
-        channelData: { oProgressKind: "fast-mode-auto" },
+        channelData: { aurotroneProgressKind: "fast-mode-auto" },
       } satisfies ReplyPayload;
       const replyResolver = vi.fn(async (_ctx: MsgContext, opts?: GetReplyOptions) => {
         await opts?.onToolResult?.(payload);

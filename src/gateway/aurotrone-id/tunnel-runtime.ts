@@ -6,14 +6,14 @@ import { fileURLToPath } from "node:url";
 import {
   isIrohEndpointKey,
   type IrohEndpointKey,
-} from "../../../packages/o-id-protocol/src/index.js";
+} from "../../../packages/aurotrone-id-protocol/src/index.js";
 import { resolveRuntimeProcessEntrypointUrl } from "../../infra/runtime-process-url.js";
 import {
   resolveRuntimeWorkerArgv,
   resolveRuntimeWorkerEnv,
 } from "../../infra/runtime-worker-url.js";
-import { resolvePreferredOTmpDir } from "../../infra/tmp-o-dir.js";
-import { startOIdIngressListener, type TunnelApiHandler } from "./ingress-listener.js";
+import { resolvePreferredAurotroneTmpDir } from "../../infra/tmp-aurotrone-dir.js";
+import { startAurotroneIdIngressListener, type TunnelApiHandler } from "./ingress-listener.js";
 import type { BrowserChannelOwner } from "./tunnel-channel-owner.js";
 import { stagedKeyPath } from "./tunnel-child/keyfile.js";
 import {
@@ -35,13 +35,13 @@ export type TunnelRuntimeSettings = {
 type RuntimeLogger = { info: (message: string) => void; warn: (message: string) => void };
 
 function resolveTunnelPaths(stateDir: string): { keyPath: string; socketPath: string } {
-  const dir = path.join(stateDir, "o-id");
+  const dir = path.join(stateDir, "aurotrone-id");
   const socketPath = path.join(dir, "ingress.sock");
   if (process.platform === "win32") {
     const id = createHash("sha256").update(stateDir).digest("hex").slice(0, 16);
     return {
       keyPath: path.join(dir, "endpoint.key"),
-      socketPath: `\\\\.\\pipe\\o-id-${id}`,
+      socketPath: `\\\\.\\pipe\\aurotrone-id-${id}`,
     };
   }
   if (socketPath.length <= MAX_SOCKET_PATH) {
@@ -50,7 +50,7 @@ function resolveTunnelPaths(stateDir: string): { keyPath: string; socketPath: st
   const id = createHash("sha256").update(stateDir).digest("hex").slice(0, 16);
   return {
     keyPath: path.join(dir, "endpoint.key"),
-    socketPath: path.join(resolvePreferredOTmpDir(), `o-id-${id}`, "ingress.sock"),
+    socketPath: path.join(resolvePreferredAurotroneTmpDir(), `aurotrone-id-${id}`, "ingress.sock"),
   };
 }
 
@@ -61,7 +61,7 @@ export function tunnelKeyPath(stateDir: string): string {
 const STAGE_TIMEOUT_MS = 30_000;
 
 async function askStageChild(message: TunnelStageMessage): Promise<string | null> {
-  const entry = resolveRuntimeProcessEntrypointUrl("oIdTunnel");
+  const entry = resolveRuntimeProcessEntrypointUrl("aurotroneIdTunnel");
   const child = fork(fileURLToPath(entry), [TUNNEL_STAGE_ARG], {
     env: resolveRuntimeWorkerEnv(entry, process.env),
     execArgv: resolveRuntimeWorkerArgv(entry).slice(0, -1),
@@ -123,7 +123,7 @@ export async function startTunnelRuntime(params: {
   answerBrowserChannel?: BrowserChannelOwner;
 }) {
   const { keyPath, socketPath } = resolveTunnelPaths(params.settings.stateDir);
-  const listener = await startOIdIngressListener({
+  const listener = await startAurotroneIdIngressListener({
     socketPath,
     gatewayServer: params.gatewayServer,
     log: params.log,
@@ -131,7 +131,7 @@ export async function startTunnelRuntime(params: {
       ? { channel: (id: number, peer: string) => supervisor.resolveChannel(id, peer) }
       : { handleApi: params.handleApi }),
   });
-  const entry = resolveRuntimeProcessEntrypointUrl("oIdTunnel");
+  const entry = resolveRuntimeProcessEntrypointUrl("aurotroneIdTunnel");
   const supervisor = createTunnelSupervisor({
     launch: { entry, execArgv: resolveRuntimeWorkerArgv(entry).slice(0, -1) },
     answerBrowserChannel: params.answerBrowserChannel,
@@ -151,7 +151,7 @@ export async function startTunnelRuntime(params: {
     onStatus: params.onStatus,
     onReady: (ready) => {
       params.log.info(
-        `o-id: tunnel ready (${ready.keyCreated ? "new" : "existing"} endpoint key)`,
+        `aurotrone-id: tunnel ready (${ready.keyCreated ? "new" : "existing"} endpoint key)`,
       );
     },
   });

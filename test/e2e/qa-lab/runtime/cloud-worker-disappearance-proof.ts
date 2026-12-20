@@ -16,7 +16,7 @@ import {
 import { WORKER_LAUNCH_V2_PROTOCOL_FEATURE } from "../../../../packages/gateway-protocol/src/schema/worker-admission.js";
 import { createWorkerSessionPlacementStore } from "../../../../src/gateway/worker-environments/placement-store.js";
 import { snapshotWorkerAllocationProfile } from "../../../../src/gateway/worker-environments/service-validation.js";
-import { openOStateDatabase } from "../../../../src/state/o-state-db.js";
+import { openAurotroneStateDatabase } from "../../../../src/state/aurotrone-state-db.js";
 import { closeStateDatabaseForTest } from "../../../../src/test-utils/database-cleanup.js";
 import { stopQaGatewayFixture } from "../../../helpers/qa-gateway-cleanup.js";
 import { createQaScriptEvidenceWriter } from "./script-evidence.js";
@@ -159,7 +159,7 @@ async function seedUnknownWorkerState(
   lost: SessionIdentity,
   isolated: SessionIdentity,
 ) {
-  const databasePath = path.join(stateDir, "state", "o.sqlite");
+  const databasePath = path.join(stateDir, "state", "aurotrone.sqlite");
   const raw = new DatabaseSync(databasePath);
   try {
     raw
@@ -167,7 +167,7 @@ async function seedUnknownWorkerState(
         `INSERT INTO worker_environments (
           environment_id, provider_id, profile_id, profile_snapshot_json,
           provision_operation_id, lease_id, shared_host, ssh_host, ssh_port, ssh_user,
-          ssh_host_key, ssh_key_ref_json, bootstrap_bundle_hash, bootstrap_o_version,
+          ssh_host_key, ssh_key_ref_json, bootstrap_bundle_hash, bootstrap_aurotrone_version,
           bootstrap_protocol_features_json, owner_epoch, teardown_terminal_state,
           attached_session_ids_json, state, created_at_ms, updated_at_ms, state_changed_at_ms,
           idle_since_at_ms, destroy_requested_at_ms, last_error
@@ -187,7 +187,7 @@ async function seedUnknownWorkerState(
     raw.close();
   }
 
-  const database = openOStateDatabase({ path: databasePath });
+  const database = openAurotroneStateDatabase({ path: databasePath });
   try {
     const store = createWorkerSessionPlacementStore({ database, now: () => 1_000 });
     database.db

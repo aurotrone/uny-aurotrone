@@ -17,7 +17,7 @@ const quoted = (value: string) => `'${value.replaceAll("'", "'\\''")}'`;
 function publishedShim(
   home: string,
   recorded: string,
-  entry = `${GROUP}/node_modules/o/o.mjs`,
+  entry = `${GROUP}/node_modules/aurotrone/aurotrone.mjs`,
   nodePath = `${home}/${STAGE}/${GROUP}/node_modules/.pnpm/node_modules`,
 ) {
   const target = quoted(`../${STAGE}/${entry}`);
@@ -45,7 +45,7 @@ async function pnpmHome(base: string, globalName = "global", homeName = "pnpm-ho
   const packageRoot = path.join(home, globalName, GROUP, "node_modules", "aurotrone");
   await fs.mkdir(packageRoot, { recursive: true });
   await fs.writeFile(
-    path.join(packageRoot, "o.mjs"),
+    path.join(packageRoot, "aurotrone.mjs"),
     'console.log("live 2026.11.5", process.env.NODE_PATH ?? "");\n',
   );
   await fs.mkdir(path.join(home, "bin"));
@@ -55,7 +55,7 @@ async function pnpmHome(base: string, globalName = "global", homeName = "pnpm-ho
     { mode: 0o755 },
   );
   const launcher = path.join(home, "bin", "aurotrone");
-  const recorded = path.join(packageRoot, "o.mjs");
+  const recorded = path.join(packageRoot, "aurotrone.mjs");
   await fs.writeFile(launcher, publishedShim(home, recorded));
   await fs.chmod(launcher, 0o755);
   return { home, packageRoot, launcher };
@@ -101,7 +101,7 @@ describe.skipIf(process.platform === "win32")("staged launcher repair", () => {
         const live = path.join(home, globalName, GROUP, "node_modules");
         const [entry, nodePath, end] = stdout.split("\n");
         expect([path.resolve(entry ?? ""), nodePath, end]).toEqual([
-          path.join(live, "aurotrone", "o.mjs"),
+          path.join(live, "aurotrone", "aurotrone.mjs"),
           path.join(live, ".pnpm", "node_modules"),
           "",
         ]);
@@ -123,17 +123,17 @@ describe.skipIf(process.platform === "win32")("staged launcher repair", () => {
       const { home, launcher } = await pnpmHome(base);
       const hashEntry = path.join(home, "global", "v11", "9440847f");
       const group = path.join(home, "global", "v11", "708-1a1f51a997e");
-      const realRoot = path.join(group, ".pnpm", "o@2026.11.6", "node_modules", "aurotrone");
+      const realRoot = path.join(group, ".pnpm", "aurotrone@2026.11.6", "node_modules", "aurotrone");
       await fs.mkdir(realRoot, { recursive: true });
-      await fs.writeFile(path.join(realRoot, "o.mjs"), "");
+      await fs.writeFile(path.join(realRoot, "aurotrone.mjs"), "");
       await fs.mkdir(path.join(group, "node_modules"));
       await fs.symlink(realRoot, path.join(group, "node_modules", "aurotrone"));
       await fs.symlink(group, hashEntry);
-      const recorded = path.join(hashEntry, "node_modules", "aurotrone", "o.mjs");
-      const nodePath = path.join(group, ".pnpm", "o@2026.11.6", "node_modules");
+      const recorded = path.join(hashEntry, "node_modules", "aurotrone", "aurotrone.mjs");
+      const nodePath = path.join(group, ".pnpm", "aurotrone@2026.11.6", "node_modules");
       await fs.writeFile(
         launcher,
-        publishedShim(home, recorded, "v11/9440847f/node_modules/o/o.mjs", nodePath),
+        publishedShim(home, recorded, "v11/9440847f/node_modules/aurotrone/aurotrone.mjs", nodePath),
         { mode: 0o755 },
       );
       await expect(runFile(launcher)).rejects.toThrow();
@@ -195,14 +195,14 @@ describe.skipIf(process.platform === "win32")("staged launcher repair", () => {
       await fs.mkdir(path.dirname(realBin), { recursive: true });
       await fs.rename(path.join(home, "bin"), realBin);
       await fs.symlink(realBin, path.join(home, "bin"));
-      const target = `../${STAGE}/${GROUP}/node_modules/o/o.mjs`;
+      const target = `../${STAGE}/${GROUP}/node_modules/aurotrone/aurotrone.mjs`;
       await fs.writeFile(
         path.join(realBin, "aurotrone"),
         [
           "#!/bin/sh",
           'basedir=$(dirname "$(echo "$0" | sed -e \'s,\\\\,/,g\')")',
           `exec "$basedir/node"  "$basedir/${target}" "$@"`,
-          `# cmd-shim-target=${path.join(packageRoot, "o.mjs")}`,
+          `# cmd-shim-target=${path.join(packageRoot, "aurotrone.mjs")}`,
           "",
         ].join("\n"),
         { mode: 0o755 },
@@ -215,9 +215,9 @@ describe.skipIf(process.platform === "win32")("staged launcher repair", () => {
 
       expect(failed).toEqual([]);
       expect(repaired).toEqual([expect.objectContaining({ file: launcher })]);
-      const live = `../global/${GROUP}/node_modules/o/o.mjs`;
+      const live = `../global/${GROUP}/node_modules/aurotrone/aurotrone.mjs`;
       expect(await fs.readFile(launcher, "utf8")).toContain(`"\${basedir}"/${live} `);
-      expect(path.resolve(home, "bin", live)).toBe(path.join(packageRoot, "o.mjs"));
+      expect(path.resolve(home, "bin", live)).toBe(path.join(packageRoot, "aurotrone.mjs"));
     }));
 
   it.each([
@@ -234,14 +234,14 @@ describe.skipIf(process.platform === "win32")("staged launcher repair", () => {
       } else if (scenario === "another installation") {
         root = path.join(base, "other", "aurotrone");
         await fs.mkdir(root, { recursive: true });
-        await fs.writeFile(path.join(root, "o.mjs"), "");
+        await fs.writeFile(path.join(root, "aurotrone.mjs"), "");
       } else {
         const moved =
           scenario === "recorded target elsewhere"
-            ? path.join(home, "global", "v11", "other-group", "o.mjs")
-            : path.join(base, "elsewhere", GROUP, "node_modules", "aurotrone", "o.mjs");
+            ? path.join(home, "global", "v11", "other-group", "aurotrone.mjs")
+            : path.join(base, "elsewhere", GROUP, "node_modules", "aurotrone", "aurotrone.mjs");
         await fs.mkdir(path.dirname(moved), { recursive: true });
-        await fs.rename(path.join(packageRoot, "o.mjs"), moved);
+        await fs.rename(path.join(packageRoot, "aurotrone.mjs"), moved);
         root = path.dirname(moved);
         const content = await fs.readFile(launcher, "utf8");
         await fs.writeFile(

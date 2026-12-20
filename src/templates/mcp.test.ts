@@ -1,6 +1,6 @@
 import "../test-utils/prepare-compiled-subprocesses.js";
 import path from "node:path";
-import { withTempHome } from "o/plugin-sdk/test-env";
+import { withTempHome } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, expect, it, vi } from "vitest";
 import * as mcpLease from "../agents/mcp-lifecycle-lease.js";
 import { listConfiguredMcpServers, mcpConfigInternal } from "../config/mcp-config.js";
@@ -61,7 +61,7 @@ it.aroundEach((run) =>
       }
     },
     {
-      prefix: "o-template-mcp-write-",
+      prefix: "aurotrone-template-mcp-write-",
       skipSessionCleanup: true,
       env: {
         AUROTRONE_CONFIG_PATH: undefined,

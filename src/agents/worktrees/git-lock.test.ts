@@ -38,7 +38,7 @@ describe("Git worktree locks", () => {
   const initialize = useManagedWorktreeTestRepository();
 
   async function setupWorktree(): Promise<ManagedWorktreeRecord> {
-    const root = await fs.realpath(tempDirs.make("o-git-lock-"));
+    const root = await fs.realpath(tempDirs.make("aurotrone-git-lock-"));
     const repo = await initialize(root);
     const worktreePath = path.join(root, "wt-lock");
     await git(repo, "worktree", "add", "-b", "wt-lock", worktreePath, "HEAD");

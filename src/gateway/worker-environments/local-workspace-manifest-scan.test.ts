@@ -11,7 +11,7 @@ import { trackSqliteStatementExecutions } from "../../../test/helpers/sqlite-sta
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
 import { requireGit } from "../../agents/worktrees/git.js";
 import { extractSqliteTableSchema } from "../../infra/sqlite-schema-sql.js";
-import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/o-state-schema.js";
+import { AUROTRONE_STATE_SCHEMA_SQL } from "../../state/aurotrone-state-schema.js";
 import {
   decodeLocalWorkspaceTree,
   localWorkspaceDigestBytes,
@@ -161,7 +161,7 @@ it("queries Git ignores only when a guest scan reaches a build output", async ()
   await requireGit(canonicalRoot, ["init", "--quiet"]);
   await fs.writeFile(
     path.join(row.projection_path, ".gitignore"),
-    "/dist/\n/.cache/o-bun/\n",
+    "/dist/\n/.cache/aurotrone-bun/\n",
   );
   await fs.writeFile(path.join(row.projection_path, "edit.txt"), "include\n");
   mutateLocalWorkspaceProjection(db, row.worktree_id, { kind: "create", row });
@@ -179,9 +179,9 @@ it("queries Git ignores only when a guest scan reaches a build output", async ()
   expect(ignoreDiscovery).not.toHaveBeenCalled();
 
   await fs.mkdir(path.join(row.projection_path, "dist"));
-  await fs.mkdir(path.join(row.projection_path, ".cache/o-bun"), { recursive: true });
+  await fs.mkdir(path.join(row.projection_path, ".cache/aurotrone-bun"), { recursive: true });
   await fs.writeFile(path.join(row.projection_path, "dist/new.txt"), "generated\n");
-  await fs.writeFile(path.join(row.projection_path, ".cache/o-bun/new.txt"), "generated\n");
+  await fs.writeFile(path.join(row.projection_path, ".cache/aurotrone-bun/new.txt"), "generated\n");
   await fs.writeFile(path.join(row.projection_path, "dist/retained.txt"), "tracked\n");
   await fs.mkdir(path.join(canonicalRoot, "dist"));
   await fs.writeFile(path.join(canonicalRoot, "dist/retained.txt"), "tracked\n");
@@ -405,7 +405,7 @@ async function repairFixture(
       source_paths_digest: null,
       canonical_fingerprints: null,
       projection_fingerprints: null,
-      pending_ref: "refs/o/results/preserved",
+      pending_ref: "refs/aurotrone/results/preserved",
       checkpoint_json: null as string | null,
     },
     records: [] as string[],

@@ -35,7 +35,7 @@ function requestAsset(url: string) {
 it.each(["complete", "cancel", "rollback"] as const)(
   "Control UI preview drains a held file open and resumes queued requests after %s",
   async (outcome) => {
-    const root = tempDirs.make("o-preview-publication-");
+    const root = tempDirs.make("aurotrone-preview-publication-");
     const outDir = path.join(root, "served");
     const nextDir = path.join(root, "next");
     const previousDir = path.join(root, "previous");

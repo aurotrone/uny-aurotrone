@@ -121,7 +121,7 @@ function main() {
           : {}),
       }
     : {};
-  const repository = process.env.GITHUB_REPOSITORY ?? "o/o";
+  const repository = process.env.GITHUB_REPOSITORY ?? "aurotrone/aurotrone";
   const mainSha = gitSha(mainDir);
   const tagSha = gitSha(tagDir);
   const linuxUpdaterObservation = requiresLinuxUpdaterObservation({ release, existingManifest })

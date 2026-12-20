@@ -11,15 +11,15 @@ import {
 import { canReloadControlUiDocument } from "./document-reload-guard.ts";
 
 function bootDocument(chat = true) {
-  document.documentElement.toggleAttribute("data-o-boot-chat", chat);
+  document.documentElement.toggleAttribute("data-aurotrone-boot-chat", chat);
   document.body.innerHTML =
-    '<main id="frame"><textarea id="o-boot-composer"></textarea></main><div id="next"></div>';
-  return document.getElementById("o-boot-composer") as HTMLTextAreaElement;
+    '<main id="frame"><textarea id="aurotrone-boot-composer"></textarea></main><div id="next"></div>';
+  return document.getElementById("aurotrone-boot-composer") as HTMLTextAreaElement;
 }
 
 afterEach(() => {
   retireBootComposer();
-  document.documentElement.removeAttribute("data-o-boot-chat");
+  document.documentElement.removeAttribute("data-aurotrone-boot-chat");
   document.body.replaceChildren();
 });
 

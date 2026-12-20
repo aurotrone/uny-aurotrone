@@ -16,7 +16,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { PROTOCOL_VERSION } from "../../packages/gateway-protocol/src/version.ts";
 import { isRecord } from "../../packages/normalization-core/src/record-coerce.ts";
-import type { OConfig } from "../../src/config/types.o.js";
+import type { AurotroneConfig } from "../../src/config/types.aurotrone.js";
 import { applyMockOpenAiModelConfig } from "../e2e/lib/fixtures/mock-openai-config.mjs";
 import { stopChild } from "../lib/gateway-bench-child.ts";
 import { getFreePort } from "../lib/gateway-bench-probes.ts";
@@ -50,7 +50,7 @@ const { values } = parseArgs({
     timings: { type: "boolean", default: false },
     allocations: { type: "boolean", default: false },
     profile: { type: "boolean", default: false },
-    entry: { type: "string", default: "o.mjs" },
+    entry: { type: "string", default: "aurotrone.mjs" },
     "steady-ms": { type: "string", default: "0" },
     "settle-ms": { type: "string", default: "0" },
     windows: { type: "string", default: "1" },
@@ -116,7 +116,7 @@ const tracePreload = new URL(
   probePort ? "./sync-fs-turn-preload.mjs" : "../bench-transcript-turn-preload.mjs",
   import.meta.url,
 ).href;
-const config: OConfig = {
+const config: AurotroneConfig = {
   ...structuredClone(BASE_GATEWAY_BENCH_CONFIG),
   tools: {
     codeMode: false,
@@ -190,7 +190,7 @@ const configPath = writeGatewayBenchConfig(root, config, {
 });
 const trace = path.join(root, "statements.jsonl");
 writeFileSync(trace, "");
-const cacheRoot = mkdtempSync(path.join(tmpdir(), "o-turn-gateway-cache-"));
+const cacheRoot = mkdtempSync(path.join(tmpdir(), "aurotrone-turn-gateway-cache-"));
 const env = createGatewayBenchEnv(root, configPath, {
   startupTrace: !warmFollowup,
   caseEnv: {

@@ -1,18 +1,18 @@
 import type { AnyMessageContent, WAMessage } from "baileys";
-import { isChannelPartialDeliveryError } from "o/plugin-sdk/channel-inbound";
-import { sendDurableMessageBatch as sendBatch } from "o/plugin-sdk/channel-outbound";
+import { isChannelPartialDeliveryError } from "aurotrone/plugin-sdk/channel-inbound";
+import { sendDurableMessageBatch as sendBatch } from "aurotrone/plugin-sdk/channel-outbound";
 import {
   createEmptyPluginRegistry,
   createOutboundTestPlugin,
   createTestRegistry,
   resetPluginRuntimeStateForTest,
   setActivePluginRegistry,
-} from "o/plugin-sdk/channel-test-helpers";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { drainPendingDeliveries } from "o/plugin-sdk/delivery-queue-runtime";
-import { PlatformMessageNotDispatchedError } from "o/plugin-sdk/error-runtime";
-import { setReplyPayloadMetadata } from "o/plugin-sdk/reply-payload-testing";
-import { withStateDirEnv } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/channel-test-helpers";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { drainPendingDeliveries } from "aurotrone/plugin-sdk/delivery-queue-runtime";
+import { PlatformMessageNotDispatchedError } from "aurotrone/plugin-sdk/error-runtime";
+import { setReplyPayloadMetadata } from "aurotrone/plugin-sdk/reply-payload-testing";
+import { withStateDirEnv } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { whatsappChannelOutbound as outbound, whatsappMessageAdapter } from "./channel-outbound.js";
 import { createWebSendApi } from "./inbound/send-api.js";
@@ -24,16 +24,16 @@ const mocks = vi.hoisted(() => ({
   loadOutboundMediaFromUrl: vi.fn(),
 }));
 
-vi.mock("o/plugin-sdk/channel-activity-runtime", async () => {
+vi.mock("aurotrone/plugin-sdk/channel-activity-runtime", async () => {
   const actual = await vi.importActual<
-    typeof import("o/plugin-sdk/channel-activity-runtime")
-  >("o/plugin-sdk/channel-activity-runtime");
+    typeof import("aurotrone/plugin-sdk/channel-activity-runtime")
+  >("aurotrone/plugin-sdk/channel-activity-runtime");
   return { ...actual, recordChannelActivity: vi.fn() };
 });
 
-vi.mock("o/plugin-sdk/outbound-media", async () => {
-  const actual = await vi.importActual<typeof import("o/plugin-sdk/outbound-media")>(
-    "o/plugin-sdk/outbound-media",
+vi.mock("aurotrone/plugin-sdk/outbound-media", async () => {
+  const actual = await vi.importActual<typeof import("aurotrone/plugin-sdk/outbound-media")>(
+    "aurotrone/plugin-sdk/outbound-media",
   );
   return { ...actual, loadOutboundMediaFromUrl: mocks.loadOutboundMediaFromUrl };
 });
@@ -43,7 +43,7 @@ vi.mock("./connection-controller-runtime-context.js", () => ({
   getWhatsAppConnectionController: (accountId: string) => mocks.controllers.get(accountId) ?? null,
 }));
 
-const cfg = { channels: { whatsapp: {} } } as OConfig;
+const cfg = { channels: { whatsapp: {} } } as AurotroneConfig;
 const accountId = "default";
 const chunkConfig = { channels: { whatsapp: { textChunkLimit: 160 } } };
 const oggOpus = `OggS${"\0".repeat(22)}\x01\x13OpusHead`.padEnd(64, "\0");
@@ -117,7 +117,7 @@ afterEach(() => {
 it.each(["batch", "payload"] as const)(
   "preserves styles and first-chunk quoting via %s",
   async (route) => {
-    await withStateDirEnv("o-whatsapp-styled-reply-", async () => {
+    await withStateDirEnv("aurotrone-whatsapp-styled-reply-", async () => {
       const prefix = route === "batch" ? "part" : "payload";
       const length = route === "batch" ? 340 : 4_200;
       const sendMessage = installChunkSender(prefix);
@@ -285,7 +285,7 @@ it("preserves accepted receipts and callback order after caption failure", async
 it.each(["abort", "transport"] as const)(
   "retains accepted chunks after a later %s failure",
   async (failure) => {
-    await withStateDirEnv("o-whatsapp-partial-reply-", async () => {
+    await withStateDirEnv("aurotrone-whatsapp-partial-reply-", async () => {
       const controller = new AbortController();
       const sendMessage = vi.fn<ActiveWebListener["sendMessage"]>(async () => {
         if (sendMessage.mock.calls.length > 1) {
@@ -320,7 +320,7 @@ it.each(["abort", "transport"] as const)(
 );
 
 it("keeps pre-connect recovery replayable, then sends exactly once after connect", async () => {
-  await withStateDirEnv("o-whatsapp-delivery-recovery-", async ({ stateDir }) => {
+  await withStateDirEnv("aurotrone-whatsapp-delivery-recovery-", async ({ stateDir }) => {
     const initialResult = await sendBatch({
       cfg,
       channel: "whatsapp",

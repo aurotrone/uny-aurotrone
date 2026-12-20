@@ -1,8 +1,8 @@
 import type { Bot } from "grammy";
-import { projectAgentToolActivity } from "o/plugin-sdk/agent-harness-runtime";
-import { resetPluginStateStoreForTests } from "o/plugin-sdk/plugin-state-test-runtime";
-import { resolveSendableOutboundReplyParts } from "o/plugin-sdk/reply-payload";
-import { createOTestState, type OTestState } from "o/plugin-sdk/test-state";
+import { projectAgentToolActivity } from "aurotrone/plugin-sdk/agent-harness-runtime";
+import { resetPluginStateStoreForTests } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { resolveSendableOutboundReplyParts } from "aurotrone/plugin-sdk/reply-payload";
+import { createAurotroneTestState, type AurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { afterEach, beforeAll, beforeEach, describe, expect, vi } from "vitest";
 import { telegramDirectDeliveryDepsForTest } from "./bot-delivery-deps.test-support.js";
 import { withTelegramTestSettledReceipt } from "./bot-message-dispatch-receipt.test-support.js";
@@ -86,7 +86,7 @@ const getSessionEntryHoisted = vi.hoisted(() => vi.fn());
 const loadSessionStoreHoisted = vi.hoisted(() => vi.fn());
 const readLatestAssistantTextByIdentityHoisted = vi.hoisted(() =>
   vi.fn<
-    typeof import("o/plugin-sdk/session-transcript-runtime").readLatestAssistantTextByIdentity
+    typeof import("aurotrone/plugin-sdk/session-transcript-runtime").readLatestAssistantTextByIdentity
   >(async () => undefined),
 );
 const resolveStorePathHoisted = vi.hoisted(() => vi.fn(() => "/tmp/sessions.json"));
@@ -141,8 +141,8 @@ vi.mock("./draft-stream.js", () => ({
   ) => telegramDepsForTest.createTelegramDraftStream(...args),
 }));
 
-vi.mock("o/plugin-sdk/channel-outbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/channel-outbound")>();
+vi.mock("aurotrone/plugin-sdk/channel-outbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-outbound")>();
   return {
     ...actual,
     deliverInboundReplyWithMessageSendContext: deliverInboundReplyWithMessageSendContextHoisted,
@@ -157,16 +157,16 @@ vi.mock("o/plugin-sdk/channel-outbound", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/plugin-runtime", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/plugin-runtime")>();
+vi.mock("aurotrone/plugin-sdk/plugin-runtime", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/plugin-runtime")>();
   return {
     ...actual,
     getGlobalHookRunner: getGlobalHookRunnerHoisted,
   };
 });
 
-vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/channel-inbound")>();
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>();
   type RunParams = Parameters<typeof actual.runChannelInboundEvent>[0];
   type TestTurn = {
     storePath: string;
@@ -195,7 +195,7 @@ vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => {
         throw new Error("expected assembled Telegram channel turn plan");
       }
       const delivery =
-        resolved.delivery as unknown as import("o/plugin-sdk/channel-inbound").ChannelInboundTurnPlan<"provider_message_sending">["delivery"];
+        resolved.delivery as unknown as import("aurotrone/plugin-sdk/channel-inbound").ChannelInboundTurnPlan<"provider_message_sending">["delivery"];
       const testTurn = (params.raw as { turn: TestTurn }).turn;
       const result = await actual.runPreparedInboundReply({
         channel: resolved.channel,
@@ -247,9 +247,9 @@ vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => {
   };
 });
 
-vi.mock("o/plugin-sdk/session-transcript-runtime", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/session-transcript-runtime", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/session-transcript-runtime")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/session-transcript-runtime")>();
   return {
     ...actual,
     appendAssistantMirrorMessageByIdentity: appendAssistantMirrorMessageByIdentityHoisted,
@@ -282,19 +282,19 @@ vi.mock("./send.js", async (importOriginal) => ({
   reactMessageTelegram: reactMessageTelegramHoisted,
 }));
 
-vi.mock("o/plugin-sdk/reply-dispatch-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/reply-dispatch-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/reply-dispatch-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/reply-dispatch-runtime")>()),
   generateConversationLabel: generateTopicLabelHoisted,
   resolveChunkMode: resolveChunkModeHoisted,
 }));
 
-vi.mock("o/plugin-sdk/media-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/media-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/media-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/media-runtime")>()),
   getAgentScopedMediaLocalRoots: getAgentScopedMediaLocalRootsHoisted,
 }));
 
-vi.mock("o/plugin-sdk/agent-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/agent-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/agent-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/agent-runtime")>()),
   resolveAgentDir: resolveAgentDirHoisted,
   resolveHumanDelayConfig: resolveHumanDelayConfigHoisted,
 }));
@@ -358,28 +358,28 @@ const defaultTelegramModuleMocks = telegramDepsForTest;
 
 export type TelegramMessageContext = Parameters<typeof dispatchTelegramMessage>[0]["context"];
 
-vi.mock("o/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/runtime-config-snapshot")>()),
+vi.mock("aurotrone/plugin-sdk/runtime-config-snapshot", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/runtime-config-snapshot")>()),
   readRuntimeConfig: (...args: Parameters<TelegramBotFixtureMocks["getRuntimeConfig"]>) =>
     telegramDepsForTest.getRuntimeConfig(...args),
 }));
 
-vi.mock("o/plugin-sdk/system-event-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/system-event-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/system-event-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/system-event-runtime")>()),
   enqueueRoutedSystemEvent: (
     ...args: Parameters<TelegramBotFixtureMocks["enqueueRoutedSystemEvent"]>
   ) => telegramDepsForTest.enqueueRoutedSystemEvent(...args),
 }));
 
-vi.mock("o/plugin-sdk/models-provider-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/models-provider-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/models-provider-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/models-provider-runtime")>()),
   buildPreparedModelsProviderData: (
     ...args: Parameters<TelegramBotFixtureMocks["buildModelsProviderData"]>
   ) => telegramDepsForTest.buildModelsProviderData(...args),
 }));
 
-vi.mock("o/plugin-sdk/skill-commands-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/skill-commands-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/skill-commands-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/skill-commands-runtime")>()),
   prepareSkillCommandsForAgents: (
     ...args: Parameters<TelegramBotFixtureMocks["prepareSkillCommandsForAgents"]>
   ) => telegramDepsForTest.prepareSkillCommandsForAgents(...args),
@@ -391,8 +391,8 @@ vi.mock("./sent-message-cache.js", async (importOriginal) => ({
     telegramDepsForTest.wasSentByBot(...args),
 }));
 
-vi.mock("o/plugin-sdk/session-store-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/session-store-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/session-store-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/session-store-runtime")>()),
   resolveStorePath: (...args: Parameters<TelegramBotFixtureMocks["resolveStorePath"]>) =>
     telegramDepsForTest.resolveStorePath(...args),
   getSessionEntryAsync: (...args: Parameters<TelegramBotFixtureMocks["getSessionEntryAsync"]>) =>
@@ -408,8 +408,8 @@ vi.mock("o/plugin-sdk/session-store-runtime", async (importOriginal) => ({
   ) => telegramDepsForTest.resolveAmbientTranscriptWatermarkKey(...args),
 }));
 
-vi.mock("o/plugin-sdk/conversation-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/conversation-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/conversation-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/conversation-runtime")>()),
   readChannelAllowFromStore: (
     ...args: Parameters<TelegramBotFixtureMocks["readChannelAllowFromStore"]>
   ) => telegramDepsForTest.readChannelAllowFromStore(...args),
@@ -420,21 +420,21 @@ vi.mock("o/plugin-sdk/conversation-runtime", async (importOriginal) => ({
     telegramDepsForTest.recordInboundSession(...args),
 }));
 
-vi.mock("o/plugin-sdk/channel-activity-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/channel-activity-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/channel-activity-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/channel-activity-runtime")>()),
   recordChannelActivity: (...args: Parameters<TelegramBotFixtureMocks["recordChannelActivity"]>) =>
     telegramDepsForTest.recordChannelActivity(...args),
 }));
 
-vi.mock("o/plugin-sdk/routing", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/routing")>()),
+vi.mock("aurotrone/plugin-sdk/routing", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/routing")>()),
   resolveInboundLastRouteSessionKey: (
     ...args: Parameters<TelegramBotFixtureMocks["resolveInboundLastRouteSessionKey"]>
   ) => telegramDepsForTest.resolveInboundLastRouteSessionKey(...args),
 }));
 
-vi.mock("o/plugin-sdk/security-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("o/plugin-sdk/security-runtime")>()),
+vi.mock("aurotrone/plugin-sdk/security-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("aurotrone/plugin-sdk/security-runtime")>()),
   resolvePinnedMainDmOwnerFromAllowlist: (
     ...args: Parameters<TelegramBotFixtureMocks["resolvePinnedMainDmOwnerFromAllowlist"]>
   ) => telegramDepsForTest.resolvePinnedMainDmOwnerFromAllowlist(...args),
@@ -447,11 +447,11 @@ vi.mock("./outbound-message-context.js", async (importOriginal) => ({
   ) => telegramDepsForTest.recordOutboundMessageForPromptContext(...args),
 }));
 
-let testState: OTestState;
+let testState: AurotroneTestState;
 
 async function resetTelegramDispatchTestState() {
   telegramDepsForTest = defaultTelegramModuleMocks;
-  testState = await createOTestState({ label: "telegram-dispatch", layout: "state-only" });
+  testState = await createAurotroneTestState({ label: "telegram-dispatch", layout: "state-only" });
   resetPluginStateStoreForTests({ closeDatabase: false });
   setTelegramPluginStateRuntimeForTests();
   createTelegramDraftStream.mockReset();

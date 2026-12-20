@@ -10,7 +10,7 @@ import {
   loadSessionEntry,
   upsertSessionEntryCore,
 } from "../../config/sessions/session-accessor.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { registerPluginCommand } from "../../plugin-sdk/plugin-runtime.js";
 import {
   initializeGlobalHookRunner,
@@ -21,7 +21,7 @@ import {
   bindLegacyPluginSdkResourceHost,
   LegacyPluginSdkResourceHost,
 } from "../../plugins/legacy-sdk-resource-host.js";
-import { loadOPlugins } from "../../plugins/loader.js";
+import { loadAurotronePlugins } from "../../plugins/loader.js";
 import {
   createPluginCommandRuntime,
   matchPluginCommandInvocation,
@@ -68,7 +68,7 @@ const declaredCommand: CommandMetadata = {
 };
 
 type Fixture = {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   registry: PluginRegistry;
   params: (body?: string) => HandleCommandsParams;
   handler: ReturnType<typeof vi.fn<Handler>>;
@@ -85,7 +85,7 @@ async function withCommandPlugin(
     const sdkResources = new LegacyPluginSdkResourceHost();
     bindLegacyPluginSdkResourceHost(resolveGatewayContext, sdkResources);
     gateway.resolveGatewayContext = resolveGatewayContext;
-    const bridge = Symbol.for(`o.command-native-test.${randomUUID()}`);
+    const bridge = Symbol.for(`aurotrone.command-native-test.${randomUUID()}`);
     const handler = vi.fn<Handler>((ctx) => ({
       text: JSON.stringify({
         subagents: ctx.runtimeContext?.subagents !== undefined,
@@ -124,7 +124,7 @@ async function withCommandPlugin(
       );
     let registry: PluginRegistry | undefined;
     try {
-      registry = loadOPlugins({
+      registry = loadAurotronePlugins({
         config: cfg,
         workspaceDir: state.workspaceDir,
         cache: false,

@@ -1,16 +1,16 @@
 import type {
   ProviderCatalogContext,
   ProviderPrepareDynamicModelContext,
-} from "o/plugin-sdk/plugin-entry";
-import { registerSingleProviderPlugin } from "o/plugin-sdk/plugin-test-runtime";
-import { NON_ENV_SECRETREF_MARKER } from "o/plugin-sdk/provider-auth-runtime";
-import { clearLiveCatalogCacheForTests } from "o/plugin-sdk/provider-catalog-live-runtime";
-import { expectPassthroughReplayPolicy } from "o/plugin-sdk/provider-test-contracts";
-import * as ssrfRuntime from "o/plugin-sdk/ssrf-runtime";
-import { createRequireRecord } from "o/plugin-sdk/test-fixtures";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { registerSingleProviderPlugin } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { NON_ENV_SECRETREF_MARKER } from "aurotrone/plugin-sdk/provider-auth-runtime";
+import { clearLiveCatalogCacheForTests } from "aurotrone/plugin-sdk/provider-catalog-live-runtime";
+import { expectPassthroughReplayPolicy } from "aurotrone/plugin-sdk/provider-test-contracts";
+import * as ssrfRuntime from "aurotrone/plugin-sdk/ssrf-runtime";
+import { createRequireRecord } from "aurotrone/plugin-sdk/test-fixtures";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import plugin from "./index.js";
-import manifest from "./o.plugin.json" with { type: "json" };
+import manifest from "./aurotrone.plugin.json" with { type: "json" };
 import {
   buildOpencodeZenLiveProviderConfig,
   prepareOpencodeZenModel,

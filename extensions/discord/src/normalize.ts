@@ -1,4 +1,4 @@
-import type { ChannelThreadingToolContext } from "o/plugin-sdk/channel-contract";
+import type { ChannelThreadingToolContext } from "aurotrone/plugin-sdk/channel-contract";
 import { parseDiscordTarget } from "./target-parsing.js";
 
 export function normalizeDiscordMessagingTarget(raw: string): string | undefined {

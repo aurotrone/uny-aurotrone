@@ -4,13 +4,13 @@ import {
   ensureAuthProfileStore,
   loadAuthProfileStoreForRuntime,
   replaceRuntimeAuthProfileStoreSnapshots,
-} from "o/plugin-sdk/agent-runtime";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
+} from "aurotrone/plugin-sdk/agent-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
 import type {
   MemoryEmbeddingProvider,
   registerRuntimeAuthProfileStoreMutationListener,
-} from "o/plugin-sdk/memory-core-host-engine-embeddings";
-import type { OPluginApi } from "o/plugin-sdk/plugin-entry";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/plugin-entry";
 import { expect, it, vi } from "vitest";
 import type { MemoryConfig } from "./config.js";
 
@@ -21,9 +21,9 @@ const providerMocks = vi.hoisted(() => ({
   >(),
 }));
 
-vi.mock("o/plugin-sdk/memory-core-host-engine-embeddings", async (importOriginal) => {
+vi.mock("aurotrone/plugin-sdk/memory-core-host-engine-embeddings", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("o/plugin-sdk/memory-core-host-engine-embeddings")>();
+    await importOriginal<typeof import("aurotrone/plugin-sdk/memory-core-host-engine-embeddings")>();
   return {
     ...actual,
     getMemoryEmbeddingProvider: providerMocks.getMemoryEmbeddingProvider,
@@ -44,14 +44,14 @@ import { createEmbeddings, type Embeddings } from "./embeddings.js";
 
 function createApi(
   config: unknown = {},
-  resolveAgentDir = (_config: unknown, _agentId: string) => "/tmp/o-agent",
+  resolveAgentDir = (_config: unknown, _agentId: string) => "/tmp/aurotrone-agent",
   current = () => config,
-): OPluginApi {
+): AurotronePluginApi {
   return {
     config,
     logger: { warn: vi.fn() },
     runtime: { config: { current }, agent: { resolveAgentDir } },
-  } as unknown as OPluginApi;
+  } as unknown as AurotronePluginApi;
 }
 
 const embeddingConfig = {
@@ -223,7 +223,7 @@ function credentialProviderHarness(
 }
 
 it("rotates actual private auth snapshots without replacing the runtime config", async () => {
-  const agentDir = "/tmp/o-lancedb-private-auth-rotation";
+  const agentDir = "/tmp/aurotrone-lancedb-private-auth-rotation";
   const profileId = "openai:private";
   const publishCredential = (credential?: string) =>
     publishPrivateCredential(agentDir, profileId, credential);
@@ -256,8 +256,8 @@ it("rotates actual private auth snapshots without replacing the runtime config",
 
 it("invalidates every inheriting agent when the actual main auth snapshot rotates", async () => {
   const agentDirs = {
-    private: "/tmp/o-lancedb-inherited-private",
-    secondary: "/tmp/o-lancedb-inherited-secondary",
+    private: "/tmp/aurotrone-lancedb-inherited-private",
+    secondary: "/tmp/aurotrone-lancedb-inherited-secondary",
   };
   const profileId = "openai:inherited";
   const publishMainCredential = (credential: string) => {
@@ -346,7 +346,7 @@ it.each(["config", "auth"] as const)("drains admitted work when %s rotates", asy
   const release = createDeferred<void>();
   const closeOld = vi.fn(async () => {});
   const closeNew = vi.fn(async () => {});
-  const agentDir = "/tmp/o-lancedb-inflight-auth-rotation";
+  const agentDir = "/tmp/aurotrone-lancedb-inflight-auth-rotation";
   const profileId = "openai:inflight";
   const auth = kind === "auth";
   const oldKey = auth ? "fixture-inflight-old" : "fixture-old-key";

@@ -65,7 +65,7 @@ We already have a few CI-safe tests that behave like "agent reliability evals":
 - Agent admission, run-ID responses, and abort requests through the real Gateway with a mock OpenAI provider (`src/gateway/gateway.test.ts`).
 - End-to-end wizard flows that validate session wiring and config effects (`src/gateway/gateway.test.ts`).
 
-What's still missing for skills (see [Skills](https://docs.aurotrone.eu.cc/tools/skills)):
+What's still missing for skills (see [Skills](https://docs.aurotrone.ai/tools/skills)):
 
 - **Decisioning:** when skills are listed in the prompt, does the agent pick the right skill (or avoid irrelevant ones)?
 - **Compliance:** does the agent read `SKILL.md` before use and follow required steps/args?

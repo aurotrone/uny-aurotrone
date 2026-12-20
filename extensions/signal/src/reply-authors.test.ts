@@ -1,12 +1,12 @@
 import { stripVTControlCharacters } from "node:util";
-import { createPluginStateKeyedStoreV2ForTests as openStore } from "o/plugin-sdk/plugin-state-test-runtime";
-import { createPluginRuntimeMock } from "o/plugin-sdk/plugin-test-runtime";
-import { setLoggerOverride } from "o/plugin-sdk/runtime-env";
+import { createPluginStateKeyedStoreV2ForTests as openStore } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/plugin-test-runtime";
+import { setLoggerOverride } from "aurotrone/plugin-sdk/runtime-env";
 import {
-  closeOStateDatabaseAsync,
+  closeAurotroneStateDatabaseAsync,
   observeHostDataSql,
-} from "o/plugin-sdk/sqlite-runtime-testing";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+} from "aurotrone/plugin-sdk/sqlite-runtime-testing";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { SignalReplyContextRecord as ReplyContext } from "./reply-authors-state.js";
 import {
@@ -33,7 +33,7 @@ const dirs = useAutoCleanupTempDirTracker((cleanup) =>
     setLoggerOverride(null);
     vi.restoreAllMocks();
     resetSignalReplyAuthorsForTests();
-    await closeOStateDatabaseAsync();
+    await closeAurotroneStateDatabaseAsync();
     cleanup();
   }),
 );
@@ -136,9 +136,9 @@ it("keeps legacy context readable and preserves confirmed send provenance across
   await register(groupReply);
   await expectReloaded({ author: input.author, body: input.body }, groupReply);
 
-  await register({ ...groupReply, sentByO: true });
+  await register({ ...groupReply, sentByAurotrone: true });
   await register({ ...groupReply, body: "edited", sourceTimestamp: 400 });
-  await expectReloaded({ author: input.author, body: "edited", sentByO: true }, groupReply);
+  await expectReloaded({ author: input.author, body: "edited", sentByAurotrone: true }, groupReply);
 
   await register({ ...groupReply, author: "+15555550999" });
   await expectReloaded({ ambiguous: true }, groupReply);

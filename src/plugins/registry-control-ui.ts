@@ -95,8 +95,8 @@ const reservedTabSlugs = new Set([
   "v1",
   "ui",
   "mcp-app-sandbox",
-  "__o__",
-  "__o",
+  "__aurotrone__",
+  "__aurotrone",
   "sessions",
   "agent",
   "agents",
@@ -241,7 +241,7 @@ export function createControlUiRegistrar(state: PluginRegistryState) {
     if (capability && record.uiCapabilities && !record.uiCapabilities.includes(capability)) {
       state.reportRegistrationWarning(
         record,
-        `Registered UI capability "${capability}" is missing from uiCapabilities in o.plugin.json.`,
+        `Registered UI capability "${capability}" is missing from uiCapabilities in aurotrone.plugin.json.`,
       );
     }
     registry.controlUiDescriptors.push(

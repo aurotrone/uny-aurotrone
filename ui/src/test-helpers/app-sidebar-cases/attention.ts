@@ -71,7 +71,7 @@ function agentAttentionRow(
 
 async function errorDescription(container: ParentNode): Promise<string> {
   const attention = container.querySelector('[data-session-attention="error"]')!;
-  await attention.closest("o-tooltip")!.updateComplete;
+  await attention.closest("aurotrone-tooltip")!.updateComplete;
   return (attention.getAttribute("aria-describedby") ?? "")
     .split(/\s+/u)
     .map((id) => attention.ownerDocument.getElementById(id)?.textContent ?? "")
@@ -150,13 +150,13 @@ describe("AppSidebar session attention", () => {
     const { dom } = await mountAttention([
       failedRow(sessionKey, {
         lastRunError:
-          "Cannot find module '/Users/example/.local/share/o/dist/status-text-old.mjs' imported from /Users/example/.local/share/o/dist/o-tools-old.mjs",
+          "Cannot find module '/Users/example/.local/share/aurotrone/dist/status-text-old.mjs' imported from /Users/example/.local/share/aurotrone/dist/aurotrone-tools-old.mjs",
       }),
     ]);
     const row = dom.query(`[data-session-key="${sessionKey}"]`)!;
 
     expect(await errorDescription(row)).toContain(
-      "Cannot find module '/Users/example/.local/share/o/dist/status-text-old.mjs' imported from /Users/example/.local/share/o/dist/o-tools-old.mjs",
+      "Cannot find module '/Users/example/.local/share/aurotrone/dist/status-text-old.mjs' imported from /Users/example/.local/share/aurotrone/dist/aurotrone-tools-old.mjs",
     );
   });
 
@@ -225,7 +225,7 @@ describe("AppSidebar session attention", () => {
     });
     expect(
       questionAttention
-        ?.closest("o-tooltip")
+        ?.closest("aurotrone-tooltip")
         ?.querySelector(".sidebar-session-attention-tooltip__preview")?.textContent,
     ).toBe("Continue?");
     expect(
@@ -351,7 +351,7 @@ describe("AppSidebar session attention", () => {
     expect(homeAttention).not.toBeNull();
     expect(
       homeAttention
-        ?.closest("o-tooltip")
+        ?.closest("aurotrone-tooltip")
         ?.querySelector(".sidebar-session-attention-tooltip__preview")?.textContent,
     ).toBe("git status");
 
@@ -397,7 +397,7 @@ describe("AppSidebar session attention", () => {
     const agentHeader = () => dom.query('[data-agent-group="main"] .sidebar-agent-roster__header');
     await waitForFast(() => {
       expect(
-        dom.query(`o-sidebar-agent-roster [data-session-key="${parentKey}"]`),
+        dom.query(`aurotrone-sidebar-agent-roster [data-session-key="${parentKey}"]`),
       ).not.toBeNull();
       expect(agentHeader()).not.toBeNull();
       expect(agentHeader()?.querySelector('[data-session-attention="error"]')).toBeNull();

@@ -1,7 +1,7 @@
 import { once } from "node:events";
 import { setImmediate } from "node:timers/promises";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { createAgentHarnessCompletionScopeForTest } from "o/plugin-sdk/plugin-test-runtime";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { createAgentHarnessCompletionScopeForTest } from "aurotrone/plugin-sdk/plugin-test-runtime";
 import { expect, it, vi } from "vitest";
 import {
   codexCatalogResidentHomeKey,
@@ -173,7 +173,7 @@ export function registerSharedClientLifetimeTests(
     "preserves binding cleanup ownership (caller retains client: %s)",
     async (callerRetains) => {
       const harness = createClientHarness();
-      const client = await acquireInitializedClient(harness, "o/0.151.0 (Linux; test)");
+      const client = await acquireInitializedClient(harness, "aurotrone/0.151.0 (Linux; test)");
       const unsubscribe = createDeferred<void>();
       const entered = createDeferred<void>();
       await retainCodexAppServerBindingSubscription(client, "previous-thread", {
@@ -214,7 +214,7 @@ export function registerSharedClientLifetimeTests(
     const harness = createClientHarness();
     vi.spyOn(CodexAppServerClient, "start").mockResolvedValueOnce(harness.client);
     const acquiring = getLeasedSharedCodexAppServerClient({ timeoutMs: 1_000 });
-    await sendInitializeResult(harness, "o/0.149.0 (Linux; test)");
+    await sendInitializeResult(harness, "aurotrone/0.149.0 (Linux; test)");
     const client = await acquiring;
     const deliverCompletion = vi.fn(async () => ({ delivered: true, path: "direct" as const }));
     const retainClient = vi.fn(() => retainSharedCodexAppServerClientIfCurrent(client));
@@ -303,7 +303,7 @@ export function registerSharedClientLifetimeTests(
     "acquires the recorded %s owner through physical lifetime",
     async (state) => {
       const harness = createClientHarness({ autoEmitExit: false });
-      const client = await acquireInitializedClient(harness, "o/0.151.0 (Linux; test)");
+      const client = await acquireInitializedClient(harness, "aurotrone/0.151.0 (Linux; test)");
       if (state !== "current") {
         expect(retireSharedCodexAppServerClientIfCurrent(client)).toEqual({
           activeLeases: 1,
@@ -346,7 +346,7 @@ export function registerSharedClientLifetimeTests(
     const harness = createClientHarness({ autoEmitExit: false });
     signal.addEventListener("abort", harness.emitExit, { once: true });
     try {
-      const client = await acquireInitializedClient(harness, "o/0.151.0 (Linux; test)");
+      const client = await acquireInitializedClient(harness, "aurotrone/0.151.0 (Linux; test)");
       const session = {
         kind: "session" as const,
         agentId: "main",
@@ -432,7 +432,7 @@ export function registerSharedClientLifetimeTests(
   it("lets cancellation end a writer handoff to a retired owner that other leases keep alive", async () => {
     const harness = createClientHarness({ autoEmitExit: false });
     const successor = createClientHarness();
-    const retired = await acquireInitializedClient(harness, "o/0.151.0 (Linux; test)");
+    const retired = await acquireInitializedClient(harness, "aurotrone/0.151.0 (Linux; test)");
     retireSharedCodexAppServerClientIfCurrent(retired);
     const abort = new AbortController();
     let outcome: unknown = "pending";
@@ -480,7 +480,7 @@ export function registerSharedClientLifetimeTests(
     const stop = subscribeCodexCatalogEvents(homeKey, receive);
     try {
       const acquiring = getLeasedSharedCodexAppServerClient({ startOptions, timeoutMs: 1_000 });
-      await sendInitializeResult(harness, "o/0.151.0 (Linux; test)");
+      await sendInitializeResult(harness, "aurotrone/0.151.0 (Linux; test)");
       const client = await acquiring;
       const event = { method: "thread/archived", params: { threadId: "thread-1" } };
       harness.send(event);
@@ -535,7 +535,7 @@ export function registerSharedClientLifetimeTests(
           ...(scenario.transport === "unix" ? { url: "unix:///tmp/synthetic-codex.sock" } : {}),
         },
       });
-      await sendInitializeResult(harness, "o/0.151.0 (Linux; test)");
+      await sendInitializeResult(harness, "aurotrone/0.151.0 (Linux; test)");
       const client = await acquire;
       const assertConfigurationCurrent = captureCodexAppServerClientLifetime(
         client,
@@ -570,7 +570,7 @@ export function registerSharedClientLifetimeTests(
       CodexAdoptedThreadActiveError,
     );
     const acquire = getLeasedSharedCodexAppServerClient({ timeoutMs: 1_000 });
-    await sendInitializeResult(harness, "o/0.151.0 (Linux; test)");
+    await sendInitializeResult(harness, "aurotrone/0.151.0 (Linux; test)");
     const client = await acquire;
     const assertCurrent = captureCodexAppServerClientLifetime(client, "native-process");
     const retained = await retainSharedCodexAppServerClientByInstanceId(client.getInstanceId());
@@ -603,7 +603,7 @@ export function registerSharedClientLifetimeTests(
           ...(transport === "unix" ? { url: "unix:///tmp/synthetic-codex.sock" } : {}),
         },
       });
-      await sendInitializeResult(harness, "o/0.151.0 (Linux; test)");
+      await sendInitializeResult(harness, "aurotrone/0.151.0 (Linux; test)");
       const client = await acquire;
       try {
         const assertCurrent = captureCodexAppServerClientLifetime(client, "connection");
@@ -637,7 +637,7 @@ export function registerSharedClientLifetimeTests(
         } satisfies CodexAppServerStartOptions,
       };
       const acquire = getLeasedSharedCodexAppServerClient(options);
-      await sendInitializeResult(harness, "o/0.149.0 (Linux; test)");
+      await sendInitializeResult(harness, "aurotrone/0.149.0 (Linux; test)");
       const client = await acquire;
       const assertCurrent = captureCodexAppServerClientLifetime(client, "native-process");
       if (operation === "acquire") {
@@ -655,7 +655,7 @@ export function registerSharedClientLifetimeTests(
 
   it("preserves client lifetime while an unleased acquire is pending", async () => {
     const harness = createClientHarness();
-    const client = await acquireInitializedClient(harness, "o/0.149.0 (Linux; test)");
+    const client = await acquireInitializedClient(harness, "aurotrone/0.149.0 (Linux; test)");
     const assertCurrent = captureCodexAppServerClientLifetime(client, "native-process");
     let observedPendingAcquire = false;
     await getSharedCodexAppServerClient({
@@ -677,7 +677,7 @@ export function registerSharedClientLifetimeTests(
     "revokes %s ownership when its physical client is retired",
     async (requiredOwnership) => {
       const harness = createClientHarness();
-      const client = await acquireInitializedClient(harness, "o/0.149.0 (Linux; test)");
+      const client = await acquireInitializedClient(harness, "aurotrone/0.149.0 (Linux; test)");
       const assertExclusive = captureCodexAppServerClientLifetime(client, requiredOwnership);
       retireSharedCodexAppServerClientIfCurrent(client);
 

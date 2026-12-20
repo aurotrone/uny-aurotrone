@@ -1,5 +1,5 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { normalizeOptionalString } from "o/plugin-sdk/string-coerce-runtime";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { normalizeOptionalString } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const QUESTION_ID_PARAM = "line.question";
 const OPTION_INDEX_PARAM = "line.option";
@@ -46,14 +46,14 @@ export function isLineQuestionPostbackData(data: string): boolean {
 }
 
 export async function resolveLineQuestionPostback(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   callback: LineQuestionPostback;
   senderId?: string;
   accountId: string;
   authorize: () => boolean | Promise<boolean>;
 }): Promise<{ status: "answered" | "already-terminal" | "denied" | "failed" }> {
   try {
-    const { questionGatewayRuntime } = await import("o/plugin-sdk/question-gateway-runtime");
+    const { questionGatewayRuntime } = await import("aurotrone/plugin-sdk/question-gateway-runtime");
     const result = await questionGatewayRuntime.resolveOption({
       cfg: params.cfg,
       questionId: params.callback.questionId,

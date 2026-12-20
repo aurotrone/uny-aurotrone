@@ -163,7 +163,7 @@ describe("native OpenAI Responses WebSocket transport", () => {
     expect(
       supportsNativeOpenAIResponsesEndpoint({
         provider: "openai",
-        api: "o-openai-responses-transport",
+        api: "aurotrone-openai-responses-transport",
         baseUrl: "https://api.openai.com/v1",
       }),
     ).toBe(false);

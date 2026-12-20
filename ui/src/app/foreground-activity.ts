@@ -3,7 +3,7 @@ export function reportPendingForegroundActivity(registration: ServiceWorkerRegis
   for (const worker of [registration.installing, registration.waiting, registration.active]) {
     try {
       worker?.postMessage(
-        { type: "o-foreground-activity", active: pendingForegroundRequests > 0 },
+        { type: "aurotrone-foreground-activity", active: pendingForegroundRequests > 0 },
         [],
       );
     } catch {}

@@ -10,8 +10,8 @@ import {
   type AuroPin,
   type FreshnessState,
   sameGeneration,
-} from "../../packages/o-id-protocol/src/index.js";
-import { parseNodeV2Target, type NodeV2Target } from "./o-id-v2-target.js";
+} from "../../packages/aurotrone-id-protocol/src/index.js";
+import { parseNodeV2Target, type NodeV2Target } from "./aurotrone-id-v2-target.js";
 
 export type NodeV1Target = {
   v?: never;
@@ -23,20 +23,20 @@ export type NodeV1Target = {
   freshness?: FreshnessState;
 };
 
-export type NodeHostOIdTarget = NodeV1Target | NodeV2Target;
+export type NodeHostAurotroneIdTarget = NodeV1Target | NodeV2Target;
 export type SavedNodeV1Target = Omit<NodeV1Target, "discoveryUrl"> & {
   discoveryUrl?: string;
 };
 
-export type SavedNodeHostOIdTarget = SavedNodeV1Target | NodeV2Target;
+export type SavedNodeHostAurotroneIdTarget = SavedNodeV1Target | NodeV2Target;
 
-export function parseNodeHostOIdTarget(value: unknown): NodeHostOIdTarget {
-  return dialableNodeHostOIdTarget(parseSavedNodeHostOIdTarget(value));
+export function parseNodeHostAurotroneIdTarget(value: unknown): NodeHostAurotroneIdTarget {
+  return dialableNodeHostAurotroneIdTarget(parseSavedNodeHostAurotroneIdTarget(value));
 }
 
-export function dialableNodeHostOIdTarget(
-  target: SavedNodeHostOIdTarget,
-): NodeHostOIdTarget {
+export function dialableNodeHostAurotroneIdTarget(
+  target: SavedNodeHostAurotroneIdTarget,
+): NodeHostAurotroneIdTarget {
   const { discoveryUrl } = target;
   if (discoveryUrl === undefined) {
     throw new Error(
@@ -46,7 +46,7 @@ export function dialableNodeHostOIdTarget(
   return { ...target, discoveryUrl };
 }
 
-export function parseSavedNodeHostOIdTarget(value: unknown): SavedNodeHostOIdTarget {
+export function parseSavedNodeHostAurotroneIdTarget(value: unknown): SavedNodeHostAurotroneIdTarget {
   if (isRecord(value) && value.v !== undefined) {
     return parseNodeV2Target(value);
   }
@@ -155,9 +155,9 @@ function isNonNegativeInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
-export function sameNodeHostOIdIdentity(
-  a: SavedNodeHostOIdTarget,
-  b: SavedNodeHostOIdTarget,
+export function sameNodeHostAurotroneIdIdentity(
+  a: SavedNodeHostAurotroneIdTarget,
+  b: SavedNodeHostAurotroneIdTarget,
 ): boolean {
   if (a.v === 2 || b.v === 2) {
     return (
@@ -180,9 +180,9 @@ export function sameNodeHostOIdIdentity(
   );
 }
 
-export function sameNodeHostOIdScope(
-  a: SavedNodeHostOIdTarget,
-  b: SavedNodeHostOIdTarget,
+export function sameNodeHostAurotroneIdScope(
+  a: SavedNodeHostAurotroneIdTarget,
+  b: SavedNodeHostAurotroneIdTarget,
 ): boolean {
-  return sameNodeHostOIdIdentity(a, b) && a.discoveryUrl === b.discoveryUrl;
+  return sameNodeHostAurotroneIdIdentity(a, b) && a.discoveryUrl === b.discoveryUrl;
 }

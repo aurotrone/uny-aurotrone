@@ -102,7 +102,7 @@ afterEach(async () => {
 async function seedActiveTurn(params: { sourceTurnId?: string }) {
   const sessionKey = SESSION_KEY;
   const sessionId = "session-steer";
-  sessionStoreDir ??= await fs.mkdtemp(path.join(os.tmpdir(), "o-iso-gw-"));
+  sessionStoreDir ??= await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-iso-gw-"));
   testState.sessionStorePath = path.join(sessionStoreDir, "sessions.json");
   await writeSessionStore({
     entries: {
@@ -310,7 +310,7 @@ it(
   async ({ signal }) => {
     const sessionKey = "agent:main:read-ack-admission";
     const sessionId = "read-ack-session";
-    sessionStoreDir ??= await fs.mkdtemp(path.join(os.tmpdir(), "o-iso-gw-"));
+    sessionStoreDir ??= await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-iso-gw-"));
     testState.sessionStorePath = path.join(sessionStoreDir, "sessions.json");
     await writeSessionStore({ entries: { [sessionKey]: { sessionId, updatedAt: Date.now() } } });
     dispatchInboundMessageMock.mockReset();

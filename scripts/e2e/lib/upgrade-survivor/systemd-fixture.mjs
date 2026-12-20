@@ -2,12 +2,12 @@ import fs from "node:fs";
 import { constants as osConstants } from "node:os";
 import path from "node:path";
 
-const unitName = "o-gateway.service";
+const unitName = "aurotrone-gateway.service";
 const unitPath = path.join(process.env.HOME, ".config/systemd/user", unitName);
 const loadedPath = `${unitPath}.loaded-unit`;
 const manager = "org.freedesktop.systemd1";
 const root = "/org/freedesktop/systemd1";
-const object = `${root}/unit/o_2dgateway_2eservice`;
+const object = `${root}/unit/aurotrone_2dgateway_2eservice`;
 
 function fail(message = "Unsupported survivor manager request or generated unit grammar.") {
   throw new Error(message);
@@ -486,8 +486,8 @@ function recordCaller(file, parentPid, action) {
     try {
       const argv = fs.readFileSync(`/proc/${pid}/cmdline`, "utf8").split("\0");
       const title = argv[0];
-      if (title === "o-doctor" || title === "o-update") {
-        roles.push(title.slice("o-".length));
+      if (title === "aurotrone-doctor" || title === "aurotrone-update") {
+        roles.push(title.slice("aurotrone-".length));
       } else if (
         path.basename(argv[1] ?? "") === "update-migrated-finalize.worker.js" &&
         argv[2] === "--post-core"
@@ -527,7 +527,7 @@ function run() {
       "--pipe",
       "--wait",
       "--service-type=exec",
-      "--slice=app-o-update.slice",
+      "--slice=app-aurotrone-update.slice",
       "--property=KillMode=control-group",
       "--property=OOMPolicy=stop",
     ];

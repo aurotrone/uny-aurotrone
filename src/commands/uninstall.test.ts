@@ -80,7 +80,7 @@ describe("uninstallCommand", () => {
       await expectFailure({ all: true });
       expectDataPreserved();
       expect(cleanupCommandLogMessages(runtime)).not.toContain(
-        "CLI removal instructions: https://docs.o.ai/install/uninstall",
+        "CLI removal instructions: https://docs.aurotrone.ai/install/uninstall",
       );
       if (failure === "nix") {
         expect(gatewayService.stop).not.toHaveBeenCalled();
@@ -145,7 +145,7 @@ describe("uninstallCommand", () => {
 
     expect(removeStateAndLinkedPaths).toHaveBeenCalledOnce();
     expect(removePath).toHaveBeenCalledWith(
-      "/Applications/O.app",
+      "/Applications/Aurotrone.app",
       runtime,
       expect.any(Object),
     );

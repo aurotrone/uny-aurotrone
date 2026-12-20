@@ -111,7 +111,7 @@ async function eventCount(page: Page, eventType: MediaEvent["type"]) {
 async function settle(page: Page, enumerationId: number, rejectEnumeration = false) {
   return page.evaluate(
     ({ id, reject }) => {
-      const owner = document.querySelector("o-config-page");
+      const owner = document.querySelector("aurotrone-config-page");
       const surface = {
         route: location.pathname,
         ownerConnected: owner?.isConnected ?? false,
@@ -154,7 +154,7 @@ suite.define(() => {
           await page.keyboard.press("Control+Shift+,");
           const { sidebar } = await waitForControlUiSettingsTakeover(page, "profile");
           await sidebar.locator('a[href="/settings/appearance"]').click();
-          const configOwner = await page.locator("o-config-page").elementHandle();
+          const configOwner = await page.locator("aurotrone-config-page").elementHandle();
           expect(configOwner).not.toBeNull();
           expect(await configOwner!.evaluate((element) => element.isConnected)).toBe(true);
           await expect.poll(() => eventCount(page, "enumerate")).toBe(2);
@@ -177,7 +177,7 @@ suite.define(() => {
             await sidebar.locator('a[href="/settings/advanced"]').click();
             await expect.poll(() => new URL(page.url()).pathname).toBe("/settings/advanced");
             const pageTitle = page.locator(
-              "o-config-page .content-header--settings .page-title",
+              "aurotrone-config-page .content-header--settings .page-title",
             );
             await pageTitle.waitFor({ state: "visible" });
             await expect.poll(() => pageTitle.textContent()).toBe("Advanced");

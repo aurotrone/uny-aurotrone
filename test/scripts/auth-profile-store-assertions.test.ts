@@ -27,10 +27,10 @@ function database(file: string, sql: string) {
   }
 }
 const shared = (version: number, sql = "") =>
-  database("state/o.sqlite", `PRAGMA user_version = ${version}; ${sql}`);
+  database("state/aurotrone.sqlite", `PRAGMA user_version = ${version}; ${sql}`);
 const agent = (view = false) =>
   database(
-    "agents/main/agent/o-agent.sqlite",
+    "agents/main/agent/aurotrone-agent.sqlite",
     view
       ? "CREATE VIEW auth_profile_store AS SELECT 1;"
       : `CREATE TABLE auth_profile_store (store_key TEXT PRIMARY KEY, store_json TEXT);

@@ -1,6 +1,6 @@
 @preconcurrency import ActivityKit
 import Foundation
-import OKit
+import AurotroneKit
 import os
 import UIKit
 import UserNotifications
@@ -21,7 +21,7 @@ final class LiveActivityManager {
     static let shared = LiveActivityManager()
     var onPreferenceChange: (() -> Void)?
 
-    private let logger = Logger(subsystem: "ai.ofoundation.app", category: "LiveActivity")
+    private let logger = Logger(subsystem: "ai.aurotronefoundation.app", category: "LiveActivity")
     /// An ending stays on the Lock Screen this long after it leaves the island.
     private let lockScreenLinger: TimeInterval = 15 * 60
     private let voiceSamplePublishDelay = Duration.milliseconds(500)
@@ -36,16 +36,16 @@ final class LiveActivityManager {
     private var voice: LiveActivityVoiceInput?
     private var identity = LiveActivityIdentity(agentName: "Aurotrone", badge: "OC", avatarFile: nil)
     private var avatarSource: ObjectIdentifier?
-    private var avatarStore = OActivityAvatarStore()
+    private var avatarStore = AurotroneActivityAvatarStore()
     /// The agent's avatar as the activity shows it; the Settings preview reuses it.
     private(set) var avatar: UIImage?
     private var tracker = LiveActivityTurnTracker()
     private var hasReceivedInput = false
 
-    private var currentActivity: Activity<OActivityAttributes>?
-    private var currentState: OActivityAttributes.ContentState?
+    private var currentActivity: Activity<AurotroneActivityAttributes>?
+    private var currentState: AurotroneActivityAttributes.ContentState?
     private var currentSessionKey: String?
-    private var pendingUpdate: (content: ActivityContent<OActivityAttributes.ContentState>, alert: Bool)?
+    private var pendingUpdate: (content: ActivityContent<AurotroneActivityAttributes.ContentState>, alert: Bool)?
     private var updateTask: Task<Void, Never>?
     private var terminalTask: Task<Void, Never>?
     private(set) var voiceSampleBuffer = LiveActivityVoiceSampleBuffer()
@@ -268,7 +268,7 @@ final class LiveActivityManager {
 
     // MARK: - ActivityKit
 
-    private func startActivity(state: OActivityAttributes.ContentState, attributes: OActivityAttributes) {
+    private func startActivity(state: AurotroneActivityAttributes.ContentState, attributes: AurotroneActivityAttributes) {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {
             self.logger.info("Live Activities disabled in iOS settings; skipping start")
             return
@@ -283,7 +283,7 @@ final class LiveActivityManager {
             self.currentSessionKey = attributes.sessionKey
             self.logger.info("started live activity id=\(activity.id, privacy: .public)")
             // An ending left on the Lock Screen gives way to the new work, so cards never stack.
-            for other in Activity<OActivityAttributes>.activities where other.id != activity.id {
+            for other in Activity<AurotroneActivityAttributes>.activities where other.id != activity.id {
                 Task { await other.end(nil, dismissalPolicy: .immediate) }
             }
         } catch {
@@ -294,8 +294,8 @@ final class LiveActivityManager {
     /// One update in flight and one replaceable next value, so a throttled ActivityKit never builds
     /// a queue of obsolete states.
     private func enqueueUpdate(
-        activity: Activity<OActivityAttributes>,
-        state: OActivityAttributes.ContentState)
+        activity: Activity<AurotroneActivityAttributes>,
+        state: AurotroneActivityAttributes.ContentState)
     {
         guard state != self.currentState else { return }
         let alert = Self.shouldAlert(from: self.currentState?.phase, to: state.phase)
@@ -344,7 +344,7 @@ final class LiveActivityManager {
     }
 
     nonisolated static func renewedState(
-        _ state: OActivityAttributes.ContentState?, now: Date) -> OActivityAttributes.ContentState?
+        _ state: AurotroneActivityAttributes.ContentState?, now: Date) -> AurotroneActivityAttributes.ContentState?
     {
         guard var state else { return nil }
         switch state.phase {
@@ -356,7 +356,7 @@ final class LiveActivityManager {
         }
     }
 
-    private func staleDate(for state: OActivityAttributes.ContentState) -> Date? {
+    private func staleDate(for state: AurotroneActivityAttributes.ContentState) -> Date? {
         switch state.phase {
         case .finished, .failed, .offline: nil
         default: Date().addingTimeInterval(Self.staleAfter)
@@ -365,8 +365,8 @@ final class LiveActivityManager {
 
     /// The island opens on its own when the agent needs you, and when the turn ends.
     nonisolated static func shouldAlert(
-        from previous: OActivityAttributes.ContentState.Phase?,
-        to next: OActivityAttributes.ContentState.Phase) -> Bool
+        from previous: AurotroneActivityAttributes.ContentState.Phase?,
+        to next: AurotroneActivityAttributes.ContentState.Phase) -> Bool
     {
         guard previous != next else { return false }
         switch next {
@@ -376,7 +376,7 @@ final class LiveActivityManager {
     }
 
     static func alert(
-        for state: OActivityAttributes.ContentState,
+        for state: AurotroneActivityAttributes.ContentState,
         soundSetting: UNNotificationSetting) -> AlertConfiguration?
     {
         guard soundSetting == .enabled else { return nil }
@@ -394,7 +394,7 @@ final class LiveActivityManager {
 
     private func endCurrentActivity(
         reason: String,
-        final: OActivityAttributes.ContentState?,
+        final: AurotroneActivityAttributes.ContentState?,
         dismissal: ActivityUIDismissalPolicy)
     {
         self.renewalTask?.cancel()
@@ -419,7 +419,7 @@ final class LiveActivityManager {
         self.voiceSampleBuffer.reset()
         self.voice = nil
         self.endCurrentActivity(reason: reason, final: nil, dismissal: .immediate)
-        for activity in Activity<OActivityAttributes>.activities {
+        for activity in Activity<AurotroneActivityAttributes>.activities {
             Task { await activity.end(nil, dismissalPolicy: .immediate) }
         }
         self.terminalTask?.cancel()
@@ -429,9 +429,9 @@ final class LiveActivityManager {
     /// An activity from an earlier launch is kept until this launch publishes its first state, so
     /// a button tap that wakes the app does not make the activity blink. Duplicates end.
     private func hydrateCurrentAndPruneDuplicates() {
-        let active = Activity<OActivityAttributes>.activities.filter { $0.activityState == .active }
+        let active = Activity<AurotroneActivityAttributes>.activities.filter { $0.activityState == .active }
         guard self.isEnabled else {
-            for activity in Activity<OActivityAttributes>.activities {
+            for activity in Activity<AurotroneActivityAttributes>.activities {
                 Task { await activity.end(nil, dismissalPolicy: .immediate) }
             }
             return
@@ -440,7 +440,7 @@ final class LiveActivityManager {
         self.currentActivity = keeper
         self.currentState = keeper.content.state
         self.currentSessionKey = keeper.attributes.sessionKey
-        for activity in Activity<OActivityAttributes>.activities where activity.id != keeper.id {
+        for activity in Activity<AurotroneActivityAttributes>.activities where activity.id != keeper.id {
             Task { await activity.end(nil, dismissalPolicy: .immediate) }
         }
     }

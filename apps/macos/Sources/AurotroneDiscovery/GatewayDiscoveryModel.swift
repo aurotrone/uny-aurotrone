@@ -1,7 +1,7 @@
 import Foundation
 import Network
 import Observation
-import OKit
+import AurotroneKit
 
 @MainActor
 @Observable
@@ -112,7 +112,7 @@ public final class GatewayDiscoveryModel {
         self.refreshLocalIdentity()
 
         self.browserSession.start(
-            queueLabelPrefix: "ai.o.macos.gateway-discovery",
+            queueLabelPrefix: "ai.aurotrone.macos.gateway-discovery",
             onState: { [weak self] _, _, status in
                 self?.statusText = status
             },
@@ -128,7 +128,7 @@ public final class GatewayDiscoveryModel {
     }
 
     public func refreshWideAreaFallbackNow(timeoutSeconds: TimeInterval = 5.0) {
-        guard let domain = OBonjour.wideAreaGatewayServiceDomain else { return }
+        guard let domain = AurotroneBonjour.wideAreaGatewayServiceDomain else { return }
         self.refreshLocalIdentity()
         self.wideAreaFallbackTask?.cancel()
         let generation = self.generation
@@ -298,7 +298,7 @@ public final class GatewayDiscoveryModel {
         }
         .sorted { $0.displayName.localizedCaseInsensitiveCompare($1.displayName) == .orderedAscending }
 
-        if let wideAreaDomain = OBonjour.wideAreaGatewayServiceDomain,
+        if let wideAreaDomain = AurotroneBonjour.wideAreaGatewayServiceDomain,
            domain == wideAreaDomain,
            self.hasUsableWideAreaResults
         {
@@ -307,8 +307,8 @@ public final class GatewayDiscoveryModel {
     }
 
     private func scheduleWideAreaFallback() {
-        guard let domain = OBonjour.wideAreaGatewayServiceDomain else { return }
-        if OProcessInfo.isRunningTests { return }
+        guard let domain = AurotroneBonjour.wideAreaGatewayServiceDomain else { return }
+        if AurotroneProcessInfo.isRunningTests { return }
         guard self.wideAreaFallbackTask == nil else { return }
         self.wideAreaFallbackTask = self.scheduleFallback(
             discover: { await WideAreaGatewayDiscovery.discover(timeoutSeconds: 2.0) },
@@ -318,7 +318,7 @@ public final class GatewayDiscoveryModel {
     }
 
     private func scheduleTailscaleServeFallback() {
-        if OProcessInfo.isRunningTests { return }
+        if AurotroneProcessInfo.isRunningTests { return }
         guard self.tailscaleServeFallbackTask == nil else { return }
         self.tailscaleServeFallbackTask = self.scheduleFallback(
             discover: { await TailscaleServeGatewayDiscovery.discover(timeoutSeconds: 2.4) },
@@ -372,7 +372,7 @@ public final class GatewayDiscoveryModel {
     }
 
     private var hasUsableWideAreaResults: Bool {
-        guard let domain = OBonjour.wideAreaGatewayServiceDomain else { return false }
+        guard let domain = AurotroneBonjour.wideAreaGatewayServiceDomain else { return false }
         guard let gateways = self.gatewaysByDomain[domain], !gateways.isEmpty else { return false }
         if !self.filterLocalGateways { return true }
         return gateways.contains(where: { !$0.isLocal })

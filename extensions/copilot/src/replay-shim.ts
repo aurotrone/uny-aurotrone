@@ -1,4 +1,4 @@
-import { asOptionalObjectRecord } from "o/plugin-sdk/string-coerce-runtime";
+import { asOptionalObjectRecord } from "aurotrone/plugin-sdk/string-coerce-runtime";
 
 const MISSING_SESSION_CODES = new Set([
   "SESSION_NOT_FOUND",

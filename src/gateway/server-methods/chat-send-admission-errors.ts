@@ -5,7 +5,7 @@ import { isAgentRunRestartAbortReason } from "../../agents/run-termination.js";
 import { SessionGoalOperationError } from "../../config/sessions/goals-operations.js";
 import { SESSION_ROUTING_CHANGED_ERROR_REASON } from "../../config/sessions/main-session.js";
 import { isSessionTranscriptProjectionUnavailableError } from "../../config/sessions/session-transcript-projection-error.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { classifyGatewayStorageFailure } from "../../infra/sqlite-error-diagnostics.js";
 import { hasSqliteWorkerOutcomeUnknown } from "../../infra/sqlite-worker-contract.js";
 import { isGatewayRestartDrainError } from "../../process/gateway-work-admission.js";
@@ -30,7 +30,7 @@ export function chatSendIncarnationChangedError() {
 }
 
 export function createChatSessionRoutingAssertion(
-  sessionRoutingChanged: (config: OConfig) => boolean,
+  sessionRoutingChanged: (config: AurotroneConfig) => boolean,
   context: Pick<GatewayRequestContext, "getRuntimeConfig">,
 ) {
   return () => {

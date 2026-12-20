@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, it } from "vitest";
-import { createOTestInstance } from "./helpers/o-test-instance.js";
+import { createAurotroneTestInstance } from "./helpers/aurotrone-test-instance.js";
 import { waitForFile } from "./helpers/process-wait.js";
 import { runQaGatewayFixture } from "./helpers/qa-gateway-cleanup.js";
 
@@ -28,7 +28,7 @@ it.skipIf(Boolean(process.versions.bun) || !/^(?:13|14)\.6\./u.test(process.vers
   "serves with global external-memory accounting enabled by default",
   { timeout: 120_000 },
   async ({ signal }) => {
-    const instance = await createOTestInstance({
+    const instance = await createAurotroneTestInstance({
       name: "gateway-external-memory",
       signal,
       gatewayCommandPrefix: [

@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { safeEqualSecret } from "o/plugin-sdk/security-runtime";
+import { safeEqualSecret } from "aurotrone/plugin-sdk/security-runtime";
 
 export function validateLineSignature(
   body: string,

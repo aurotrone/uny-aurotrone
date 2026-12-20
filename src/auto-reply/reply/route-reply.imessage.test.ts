@@ -1,7 +1,7 @@
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMessageReceiptFromOutboundResults } from "../../channels/message/receipt.js";
 import type { ChannelPlugin } from "../../channels/plugins/types.public.js";
-import type { OConfig } from "../../config/config.js";
+import type { AurotroneConfig } from "../../config/config.js";
 import { createReplyToDeliveryPolicy } from "../../infra/outbound/reply-policy.js";
 import { resetPluginRuntimeStateForTest, setActivePluginRegistry } from "../../plugins/runtime.js";
 import { loadBundledPluginFacade } from "../../test-utils/bundled-plugin-public-surface.js";
@@ -17,7 +17,7 @@ import {
 } from "./reply-threading.js";
 import { routeReply } from "./route-reply.js";
 
-const emptyCfg: OConfig = {};
+const emptyCfg: AurotroneConfig = {};
 const resetRegistry = () => setActivePluginRegistry(createTestRegistry());
 beforeEach(resetRegistry);
 afterEach(resetPluginRuntimeStateForTest);
@@ -27,7 +27,7 @@ function register(plugin: ChannelPlugin) {
 
 describe("resolveReplyToMode", () => {
   it("falls back to configured channel defaults when channel threading plugins are unavailable", () => {
-    const configuredCfg: OConfig = { channels: { discord: { replyToMode: "first" } } };
+    const configuredCfg: AurotroneConfig = { channels: { discord: { replyToMode: "first" } } };
     const chatTypeCfg = {
       channels: {
         slack: {
@@ -35,8 +35,8 @@ describe("resolveReplyToMode", () => {
           replyToModeByChatType: { direct: "all", group: "first" },
         },
       },
-    } as OConfig;
-    const topLevelFallbackCfg: OConfig = { channels: { slack: { replyToMode: "first" } } };
+    } as AurotroneConfig;
+    const topLevelFallbackCfg: AurotroneConfig = { channels: { slack: { replyToMode: "first" } } };
     for (const [cfg, channel, chatType, expected] of [
       [emptyCfg, "telegram", undefined, "all"],
       [emptyCfg, undefined, undefined, "all"],
@@ -77,7 +77,7 @@ describe("resolveReplyToMode", () => {
 
   it("applies canonical account policy before channel-wide threading defaults", () => {
     register(createChannelTestPluginBase({ id: "irc" }));
-    const cfg: OConfig = {
+    const cfg: AurotroneConfig = {
       channels: {
         irc: {
           replyToMode: "off",

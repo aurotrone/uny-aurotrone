@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestConfigSnapshot } from "../commands/test-runtime-config-helpers.js";
 import type { LegacyMainSessionMigrationResult } from "../config/sessions/legacy-main-session-migration.contract.js";
 import { FsSafeError, type ReadResult } from "../infra/fs-safe.js";
-import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/o-agent-db-contract.js";
+import { AUROTRONE_AGENT_SCHEMA_VERSION } from "../state/aurotrone-agent-db-contract.js";
 
 const identityStat = statSync(new URL(import.meta.url));
 
@@ -81,8 +81,8 @@ vi.mock("../cron/default-proactive-job.js", async (importOriginal) => ({
 }));
 
 // mock-isolation: Workspace/config unit cases do not own a real SQLite worker or creation store.
-vi.mock("../state/o-agent-execution.js", () => ({
-  prepareOAgentDatabaseExecution: async () => {},
+vi.mock("../state/aurotrone-agent-execution.js", () => ({
+  prepareAurotroneAgentDatabaseExecution: async () => {},
 }));
 
 vi.mock("../infra/database-engine/context.js", async (importOriginal) => ({
@@ -94,7 +94,7 @@ vi.mock("../config/sessions/targets.js", async (importOriginal) => ({
   resolveConfiguredAgentDatabaseTargets: mocks.configuredTargets,
 }));
 // mock-isolation: Store facts are external I/O; this suite proves creation's effect boundary.
-vi.mock("../state/o-agent-schema-inspection-worker.js", () => ({
+vi.mock("../state/aurotrone-agent-schema-inspection-worker.js", () => ({
   createAgentSchemaInspectionWorker: () => ({
     inspect: mocks.inspectRetainedStore,
     [Symbol.asyncDispose]: async () => {},
@@ -269,7 +269,7 @@ describe("createAgent", () => {
       expect(message).toContain(cause.message);
       expect(message).toContain("database.postgres.connection");
       expect(message).toContain(
-        "If the server is correct and this store's namespace is gone, see https://docs.o.ai/gateway/postgresql#recover-a-retained-agent-store.",
+        "If the server is correct and this store's namespace is gone, see https://docs.aurotrone.ai/gateway/postgresql#recover-a-retained-agent-store.",
       );
       expect(message).not.toMatch(/backup restore|move this anchor|sidecars/);
       expect(mocks.ensureAgentWorkspace).not.toHaveBeenCalled();

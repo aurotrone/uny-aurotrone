@@ -1,15 +1,15 @@
 import path from "node:path";
-import { createChannelInboundDebouncer } from "o/plugin-sdk/channel-inbound";
-import { createPluginRuntimeMock } from "o/plugin-sdk/channel-test-helpers";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { closeOStateDatabaseForTest } from "o/plugin-sdk/plugin-state-test-runtime";
-import { createTestPluginServiceScheduler } from "o/plugin-sdk/plugin-test-api";
+import { createChannelInboundDebouncer } from "aurotrone/plugin-sdk/channel-inbound";
+import { createPluginRuntimeMock } from "aurotrone/plugin-sdk/channel-test-helpers";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { closeAurotroneStateDatabaseForTest } from "aurotrone/plugin-sdk/plugin-state-test-runtime";
+import { createTestPluginServiceScheduler } from "aurotrone/plugin-sdk/plugin-test-api";
 import {
   clearRuntimeConfigSnapshot,
   setRuntimeConfigSnapshot,
-  type OConfig,
-} from "o/plugin-sdk/runtime-config-snapshot";
-import type { waitForTransportReady } from "o/plugin-sdk/transport-ready-runtime";
+  type AurotroneConfig,
+} from "aurotrone/plugin-sdk/runtime-config-snapshot";
+import type { waitForTransportReady } from "aurotrone/plugin-sdk/transport-ready-runtime";
 import { expect, it, vi } from "vitest";
 import { IMessageRpcClient, createIMessageRpcClient } from "./client.js";
 import { resolveIMessageInboundDecision } from "./monitor/inbound-processing.js";
@@ -18,7 +18,7 @@ import { monitorIMessageProvider } from "./monitor/monitor-provider.js";
 import { getIMessageRuntime } from "./runtime.js";
 import { installIMessageStateRuntimeForTest } from "./test-support/runtime.js";
 
-vi.mock("o/plugin-sdk/transport-ready-runtime", () => ({
+vi.mock("aurotrone/plugin-sdk/transport-ready-runtime", () => ({
   waitForTransportReady: vi.fn<typeof waitForTransportReady>(async () => {}),
 }));
 vi.mock("./client.js", async (importOriginal) => ({
@@ -33,14 +33,14 @@ vi.mock("./monitor/inbound-processing.js", async (importOriginal) => ({
   })),
 }));
 vi.mock("./monitor/ingress.js", { spy: true });
-vi.mock("o/plugin-sdk/channel-inbound", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("o/plugin-sdk/channel-inbound")>();
+vi.mock("aurotrone/plugin-sdk/channel-inbound", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("aurotrone/plugin-sdk/channel-inbound")>();
   return { ...actual, createChannelInboundDebouncer: vi.fn(actual.createChannelInboundDebouncer) };
 });
 
 it("changes iMessage batching delay without replacing the attached RPC client", async () => {
   installIMessageStateRuntimeForTest();
-  const cfg: OConfig = {
+  const cfg: AurotroneConfig = {
     channels: {
       imessage: {
         dbPath: path.join(getIMessageRuntime().state.resolveStateDir(), "absent-chat.db"),
@@ -137,7 +137,7 @@ it("changes iMessage batching delay without replacing the attached RPC client", 
     } finally {
       vi.useRealTimers();
       clearRuntimeConfigSnapshot();
-      closeOStateDatabaseForTest();
+      closeAurotroneStateDatabaseForTest();
       vi.restoreAllMocks();
     }
   }

@@ -1,6 +1,6 @@
 import { App, type AppOptions, type Receiver, type ReceiverEvent } from "@slack/bolt";
-import { createChannelIngressQueueForTests } from "o/plugin-sdk/channel-ingress-test-runtime";
-import { withOTestState } from "o/plugin-sdk/test-state";
+import { createChannelIngressQueueForTests } from "aurotrone/plugin-sdk/channel-ingress-test-runtime";
+import { withAurotroneTestState } from "aurotrone/plugin-sdk/test-state";
 import { vi } from "vitest";
 import { createSlackDurableIngress } from "./ingress.js";
 
@@ -10,7 +10,7 @@ export type SlackIngressQueue = NonNullable<
 type SlackIngressPayload = Parameters<SlackIngressQueue["enqueue"]>[1];
 
 export async function withQueue(run: (queue: SlackIngressQueue) => Promise<void>) {
-  await withOTestState({ label: "slack-ingress" }, async (state) => {
+  await withAurotroneTestState({ label: "slack-ingress" }, async (state) => {
     await run(
       createChannelIngressQueueForTests<SlackIngressPayload>({
         channelId: "slack",

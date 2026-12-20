@@ -58,7 +58,7 @@ describe("on-demand prepared worker admission", () => {
           enabledPluginIds: ["runtime-plugin"],
           workerBundleHash: support.BUNDLE_HASH,
           workerArchiveSha256: support.BUNDLE_ARTIFACT.tarballSha256,
-          oVersion: support.BUNDLE_ARTIFACT.oVersion,
+          aurotroneVersion: support.BUNDLE_ARTIFACT.aurotroneVersion,
           protocolFeatures: [],
         },
         assertCurrent: () => {},

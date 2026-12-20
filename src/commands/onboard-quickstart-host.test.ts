@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { createDeferred } from "../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../test/helpers/temp-dir.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import { isDisposableEntrypoint } from "../daemon/durable-service-entrypoint.js";
 import { VERSION } from "../version.js";
 import { t } from "../wizard/i18n/index.js";
@@ -43,7 +43,7 @@ vi.mock("./onboard-browser-handoff.js", async (importOriginal) => ({
 const testTempDirs = useAutoCleanupTempDirTracker(afterEach);
 
 function createHostHarness(
-  config: OConfig = { gateway: { auth: { mode: "none" } } },
+  config: AurotroneConfig = { gateway: { auth: { mode: "none" } } },
   reopen = { tuiCommand: "aurotrone", dashboardCommand: "aurotrone dashboard" },
 ) {
   const gateway = createDeferred();
@@ -74,7 +74,7 @@ async function captureSummary(params: {
   ready?: boolean;
 }) {
   const entrypoint = await setEntrypoint(
-    testTempDirs.make("o-onboard-entrypoint-"),
+    testTempDirs.make("aurotrone-onboard-entrypoint-"),
     params.kind,
   );
   if (params.kind === "npx") {
@@ -271,7 +271,7 @@ it.each(["stopped", "failed"] as const)("settles %s during pending handoff", asy
 });
 
 it("npx foreground summary formats both background and reopen commands", async () => {
-  const cli = `npx o@${VERSION}`;
+  const cli = `npx aurotrone@${VERSION}`;
   const log = await captureSummary({
     kind: "npx",
     tuiCommand: cli,
@@ -303,9 +303,9 @@ it.each([
   [
     "npx",
     "work",
-    `npx o@${VERSION} --profile work`,
-    `npx o@${VERSION} --profile work dashboard`,
-    `Run npx o@${VERSION} --profile work to open the TUI, or npx o@${VERSION} --profile work dashboard to reopen the web dashboard.`,
+    `npx aurotrone@${VERSION} --profile work`,
+    `npx aurotrone@${VERSION} --profile work dashboard`,
+    `Run npx aurotrone@${VERSION} --profile work to open the TUI, or npx aurotrone@${VERSION} --profile work dashboard to reopen the web dashboard.`,
   ],
 ] as const)(
   "%s entrypoint with profile %s formats reopen exactly",
@@ -321,7 +321,7 @@ it.each([
   ["zh-TW", "執行 aurotrone dashboard"],
 ] as const)("npx reopen is interpolated in %s", async (locale, bareDashboard) => {
   vi.stubEnv("AUROTRONE_LOCALE", locale);
-  const cli = `npx o@${VERSION}`;
+  const cli = `npx aurotrone@${VERSION}`;
   const log = await captureSummary({
     kind: "npx",
     tuiCommand: cli,
@@ -339,7 +339,7 @@ it.each([
   ["durable", "en"],
 ] as const)("%s pending hint is formatted in %s", async (kind, locale) => {
   vi.stubEnv("AUROTRONE_LOCALE", locale);
-  const cli = kind === "npx" ? `npx o@${VERSION}` : "aurotrone";
+  const cli = kind === "npx" ? `npx aurotrone@${VERSION}` : "aurotrone";
   const log = await captureSummary({
     kind,
     tuiCommand: cli,
@@ -348,7 +348,7 @@ it.each([
   });
   const output = log.mock.calls.map(([message]) => message).join("\n");
   if (kind === "npx") {
-    expect(output).toContain(`npx o@${VERSION} gateway status`);
+    expect(output).toContain(`npx aurotrone@${VERSION} gateway status`);
     expect(output).not.toContain("aurotrone gateway status");
   } else {
     expect(log).toHaveBeenCalledWith(

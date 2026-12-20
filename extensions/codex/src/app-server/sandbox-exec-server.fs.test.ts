@@ -1,4 +1,4 @@
-import type { SandboxFsBridge } from "o/plugin-sdk/sandbox";
+import type { SandboxFsBridge } from "aurotrone/plugin-sdk/sandbox";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { sandboxExecServerRegistry } from "./sandbox-exec-server-registry.js";
 import { ensureCodexSandboxExecServerEnvironment } from "./sandbox-exec-server.js";

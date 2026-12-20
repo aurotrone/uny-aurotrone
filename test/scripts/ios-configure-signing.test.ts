@@ -41,7 +41,7 @@ function readGeneratedSigning(): string {
 
 describe("scripts/ios-configure-signing.sh", { concurrent: false }, () => {
   beforeAll(() => {
-    const fixtureRoot = makeTempDir(tempDirs, "o-ios-configure-signing-");
+    const fixtureRoot = makeTempDir(tempDirs, "aurotrone-ios-configure-signing-");
     const scriptsDir = path.join(fixtureRoot, "scripts");
     const iosDir = path.join(fixtureRoot, "apps", "ios");
     mkdirSync(scriptsDir, { recursive: true });
@@ -61,12 +61,12 @@ describe("scripts/ios-configure-signing.sh", { concurrent: false }, () => {
     const stdout = runConfigureSigning("FWJYW4S8P8");
     const generated = readGeneratedSigning();
 
-    expect(stdout).toContain("team=FWJYW4S8P8 app=ai.ofoundation.app");
+    expect(stdout).toContain("team=FWJYW4S8P8 app=ai.aurotronefoundation.app");
     expect(generated).toContain("AUROTRONE_DEVELOPMENT_TEAM = FWJYW4S8P8");
-    expect(generated).toContain("AUROTRONE_CODE_SIGN_ENTITLEMENTS = Sources/O.entitlements");
-    expect(generated).toContain("AUROTRONE_APP_BUNDLE_ID = ai.ofoundation.app");
-    expect(generated).toContain("AUROTRONE_SHARE_BUNDLE_ID = ai.ofoundation.app.share");
-    expect(generated).toContain("AUROTRONE_APP_GROUP_ID = group.ai.ofoundation.app.shared");
+    expect(generated).toContain("AUROTRONE_CODE_SIGN_ENTITLEMENTS = Sources/Aurotrone.entitlements");
+    expect(generated).toContain("AUROTRONE_APP_BUNDLE_ID = ai.aurotronefoundation.app");
+    expect(generated).toContain("AUROTRONE_SHARE_BUNDLE_ID = ai.aurotronefoundation.app.share");
+    expect(generated).toContain("AUROTRONE_APP_GROUP_ID = group.ai.aurotronefoundation.app.shared");
     expect(generated).toContain("AUROTRONE_ACTIVITY_WIDGET_PROFILE = ");
   });
 
@@ -75,14 +75,14 @@ describe("scripts/ios-configure-signing.sh", { concurrent: false }, () => {
     const generated = readGeneratedSigning();
 
     expect(stdout).toContain(
-      "canonical_team=FWJYW4S8P8 local_team=Y3YUZP442G app=ai.ofoundation.app.test.localuser-y3yuzp442g",
+      "canonical_team=FWJYW4S8P8 local_team=Y3YUZP442G app=ai.aurotronefoundation.app.test.localuser-y3yuzp442g",
     );
     expect(generated).toContain("AUROTRONE_DEVELOPMENT_TEAM = Y3YUZP442G");
     expect(generated).toContain(
-      "AUROTRONE_APP_BUNDLE_ID = ai.ofoundation.app.test.localuser-y3yuzp442g",
+      "AUROTRONE_APP_BUNDLE_ID = ai.aurotronefoundation.app.test.localuser-y3yuzp442g",
     );
     expect(generated).toContain(
-      "AUROTRONE_APP_GROUP_ID = group.ai.ofoundation.app.test.localuser-y3yuzp442g.shared",
+      "AUROTRONE_APP_GROUP_ID = group.ai.aurotronefoundation.app.test.localuser-y3yuzp442g.shared",
     );
   });
 });

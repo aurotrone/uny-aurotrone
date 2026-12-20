@@ -16,7 +16,7 @@ assert(path.resolve(configPath).startsWith(`${path.resolve(state)}/`));
 const readJson = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const policy = { roles: null, identityScopes: null };
 const owners = ["discord:upgrade-survivor-owner"];
-const db = new DatabaseSync(path.join(state, "state", "o.sqlite"), {
+const db = new DatabaseSync(path.join(state, "state", "aurotrone.sqlite"), {
   readOnly: stage !== "seed",
 });
 try {

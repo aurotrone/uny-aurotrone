@@ -1,5 +1,5 @@
 import path from "node:path";
-import { coerceErrorMessage } from "o/plugin-sdk/error-runtime";
+import { coerceErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
 import {
   applyMigrationManualItem,
   markMigrationItemConflict,
@@ -9,7 +9,7 @@ import {
   resolveMigrationConfigRuntime,
   summarizeMigrationItems,
   writeMigrationConfigPath,
-} from "o/plugin-sdk/migration";
+} from "aurotrone/plugin-sdk/migration";
 import {
   archiveMigrationItem,
   copyMemoryMigrationFileItem,
@@ -17,16 +17,16 @@ import {
   resolvePlannedMigrationTargets,
   withCachedMigrationConfigRuntime,
   writeMigrationReport,
-} from "o/plugin-sdk/migration-runtime";
-import { parseStrictNonNegativeInteger } from "o/plugin-sdk/number-runtime";
+} from "aurotrone/plugin-sdk/migration-runtime";
+import { parseStrictNonNegativeInteger } from "aurotrone/plugin-sdk/number-runtime";
 import type {
   MigrationApplyResult,
   MigrationItem,
   MigrationPlan,
   MigrationProviderContext,
-} from "o/plugin-sdk/plugin-entry";
-import { sleep } from "o/plugin-sdk/runtime-env";
-import { uniqueStrings } from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/plugin-entry";
+import { sleep } from "aurotrone/plugin-sdk/runtime-env";
+import { uniqueStrings } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { defaultCodexAppInventoryCache } from "../app-server/app-inventory-cache.js";
 import { resolveCodexAppServerAuthAccountCacheKey } from "../app-server/auth-bridge.js";
 import { resolveCodexAppServerFallbackApiKeyCacheKey } from "../app-server/auth-cache-key.js";

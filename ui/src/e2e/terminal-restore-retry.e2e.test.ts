@@ -17,7 +17,7 @@ suite.define(() => {
       { viewport: { width: 1280, height: 900 }, serviceWorkers: "block" },
       async ({ page }) => {
         const sessionId = "saved-terminal";
-        const storageKey = "o.terminal.sessions.v1:page:null";
+        const storageKey = "aurotrone.terminal.sessions.v1:page:null";
         await page.addInitScript(
           (saved) => {
             sessionStorage.setItem(saved.storageKey, JSON.stringify([saved.sessionId]));
@@ -36,7 +36,7 @@ suite.define(() => {
           },
         });
         await page.goto(`${suite.server.baseUrl}terminal`);
-        const panel = page.locator("o-terminal-page o-terminal-panel");
+        const panel = page.locator("aurotrone-terminal-page aurotrone-terminal-panel");
         const error = panel.locator('.tp-error[role="alert"]');
         await error.getByText(/Synthetic terminal discovery failure/).waitFor();
         const capture = async (name: string) => {
@@ -64,7 +64,7 @@ suite.define(() => {
         await expect
           .poll(() =>
             panel.evaluate((element) => {
-              const terminal = element as HTMLElementTagNameMap["o-terminal-panel"];
+              const terminal = element as HTMLElementTagNameMap["aurotrone-terminal-panel"];
               return terminal.hostedTabs.find((tab) => tab.id === terminal.activeHostedTabId)
                 ?.className;
             }),

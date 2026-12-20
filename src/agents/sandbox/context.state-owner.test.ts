@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred } from "../../../test/helpers/promise.js";
 import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { captureGatewayStateOwner } from "../../infra/gateway-state-owner.js";
 import { withEnvAsync } from "../../test-utils/env.js";
 import { createTestCheckpoint } from "../entered-gate.test-support.js";
@@ -92,14 +92,14 @@ it("uses worker-observed custody without lock polling and refuses a successor ow
         expect(stat.mock.calls.filter(([pathname]) => pathname === owner.path)).toHaveLength(0);
         expect(
           realpath.mock.calls.filter(
-            ([pathname]) => pathname === path.join(root, "state", "o.sqlite"),
+            ([pathname]) => pathname === path.join(root, "state", "aurotrone.sqlite"),
           ),
         ).toHaveLength(1);
       } finally {
         stat.mockRestore();
         realpath.mockRestore();
       }
-      const captured = captureGatewayStateOwner(path.join(root, "state", "o.sqlite"))!;
+      const captured = captureGatewayStateOwner(path.join(root, "state", "aurotrone.sqlite"))!;
       fs.unlinkSync(owner.path);
       await expect(captured.prepareAccess()).rejects.toThrow();
       expect(assertCurrent).toThrow();
@@ -135,7 +135,7 @@ it("rejects released hosted custody before ordinary sandbox backend provisioning
       runShellCommand: vi.fn(),
     }));
     const restore = registerSandboxBackend("owner-lifetime", backend);
-    const config: OConfig = custody.createConfig(
+    const config: AurotroneConfig = custody.createConfig(
       { backend: "owner-lifetime" },
       { agents: { defaults: { skipBootstrap: true } } },
     );

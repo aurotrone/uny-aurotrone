@@ -102,7 +102,7 @@ enum ChatTranscriptRow: Hashable, Identifiable {
     #if os(iOS)
     case pluginViews(PluginViews)
     #endif
-    case message(OChatMessage)
+    case message(AurotroneChatMessage)
     case systemNotice(SystemNotice)
     case historyDivider(HistoryDivider)
     case completedWork(CompletedWork)
@@ -151,7 +151,7 @@ enum ChatTranscriptRow: Hashable, Identifiable {
         }
     }
 
-    init?(_ message: OChatMessage) {
+    init?(_ message: AurotroneChatMessage) {
         let role = message.role.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if let notice = message.modelFallback {
             self = .historyDivider(HistoryDivider(
@@ -182,7 +182,7 @@ enum ChatTranscriptRow: Hashable, Identifiable {
             return
         }
 
-        if role == "custom", message.customType == "o.project-move",
+        if role == "custom", message.customType == "aurotrone.project-move",
            let project = message.details?.dictionaryValue?["projectName"]?.value as? String
         {
             self = .historyDivider(HistoryDivider(
@@ -233,7 +233,7 @@ enum ChatTranscriptRow: Hashable, Identifiable {
         self = .message(message)
     }
 
-    static func build(from messages: [OChatMessage]) -> [Self] {
+    static func build(from messages: [AurotroneChatMessage]) -> [Self] {
         #if os(iOS)
         var rows: [Self] = []
         rows.reserveCapacity(messages.count)
@@ -251,7 +251,7 @@ enum ChatTranscriptRow: Hashable, Identifiable {
         #endif
     }
 
-    private static func savedTokens(for marker: OChatHistoryMarker) -> Double? {
+    private static func savedTokens(for marker: AurotroneChatHistoryMarker) -> Double? {
         guard let before = marker.tokensBefore,
               before.isFinite,
               let after = marker.tokensAfter,
@@ -270,9 +270,9 @@ enum ChatTranscriptRow: Hashable, Identifiable {
 }
 
 extension ChatTranscriptRow {
-    static func mergeToolResults(in messages: [OChatMessage]) -> [OChatMessage] {
+    static func mergeToolResults(in messages: [AurotroneChatMessage]) -> [AurotroneChatMessage] {
         guard messages.contains(where: { $0.toolCallId != nil && $0.isToolResult }) else { return messages }
-        var result: [OChatMessage] = []
+        var result: [AurotroneChatMessage] = []
         result.reserveCapacity(messages.count)
         var callIndexes: [String: Int] = [:]
 
@@ -302,7 +302,7 @@ extension ChatTranscriptRow {
             // Preserve empty results too: receiving a result owns the outcome,
             // independently of whether it contains display text.
             result[index].content.append(
-                OChatMessageContent(
+                AurotroneChatMessageContent(
                     type: "tool_result",
                     text: toolText,
                     id: toolCallId,
@@ -325,7 +325,7 @@ extension ChatTranscriptRow {
     /// row whose call names it as `parentToolCallId`. Both are one invocation with one outcome, so the
     /// nested row presents it and the envelope leaves the transcript (web chat-message.tools.test.tsx:532-534).
     /// Other containers (a code-mode `exec`) keep their row: their own outcome can differ from a child's.
-    static func retiringDispatchEnvelopes(in messages: [OChatMessage]) -> [OChatMessage] {
+    static func retiringDispatchEnvelopes(in messages: [AurotroneChatMessage]) -> [AurotroneChatMessage] {
         let parents = Set(messages.lazy.filter(\.isNestedToolActivity).flatMap(\.content)
             .compactMap(\.parentToolCallId))
         guard !parents.isEmpty else { return messages }
@@ -353,7 +353,7 @@ extension ChatTranscriptRow {
     }
 }
 
-extension OChatMessage {
+extension AurotroneChatMessage {
     /// A row woken by its own exec, a restart, or a subagent: it resumes this session's work.
     var resumesProjectedTurn: Bool {
         ["exec", "restart", "subagent"].contains(self.sourceMetadata?.continuation?.source ?? "")

@@ -5,7 +5,7 @@ import {
   type UpdateCommandChildGrant,
 } from "../cli/update-cli/update-command-executor.js";
 import { monotonicDeadlineAfter, remainingMonotonicMs } from "../shared/monotonic-time.js";
-import { withSynchronousArtifactPreservingStateSnapshot } from "../state/o-state-db-readonly.js";
+import { withSynchronousArtifactPreservingStateSnapshot } from "../state/aurotrone-state-db-readonly.js";
 import type { UpdateRepairTurnMessage, UpdateRepairTurnResult } from "./update-repair-protocol.js";
 import { repairSummary, runLocalUpdateRepairTurn } from "./update-repair-turn.js";
 import {

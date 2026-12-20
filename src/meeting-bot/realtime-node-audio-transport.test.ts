@@ -24,7 +24,7 @@ function createTransport(
   });
   Reflect.set(
     transport,
-    Symbol.for("o.internal.meeting-node-output-generation.v1"),
+    Symbol.for("aurotrone.internal.meeting-node-output-generation.v1"),
     options.outputGenerationSupported === true,
   );
   return transport;

@@ -20,7 +20,7 @@ import {
 } from "../agents/harness/runtime-plugin-load-plan.js";
 import { loadAgentRuntimePluginRegistryHandle } from "../agents/runtime-plugins.js";
 import { SessionManager } from "../agents/sessions/index.js";
-import type { OConfig } from "../config/types.o.js";
+import type { AurotroneConfig } from "../config/types.aurotrone.js";
 import type { PluginInstallRecord } from "../config/types.plugins.js";
 import { clearAgentRunContext } from "../infra/agent-run-registry.js";
 import { formatErrorMessage } from "../infra/errors.js";
@@ -95,7 +95,7 @@ export async function runSetupInferenceTurn(params: {
       ? SETUP_INFERENCE_REMOTE_TEST_TIMEOUT_MS
       : SETUP_INFERENCE_TEST_TIMEOUT_MS);
   const started = Date.now();
-  const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "o-setup-inference-"));
+  const workspaceDir = await fs.mkdtemp(path.join(os.tmpdir(), "aurotrone-setup-inference-"));
   const failed = (status: SetupInferenceFailureStatus, error: string): SetupTurnFailure => {
     setupInferenceLog.warn("Inference setup check failed.", {
       event: "setup_inference_probe_failed",
@@ -255,14 +255,14 @@ export async function runSetupInferenceTurn(params: {
 }
 
 export type SetupInferencePluginGeneration = {
-  config: OConfig;
+  config: AurotroneConfig;
   metadataSnapshot: PluginMetadataSnapshot;
   pluginRegistry: PluginRegistry;
 };
 
 export async function loadSetupInferencePluginGeneration(params: {
   cache: PluginCache;
-  config: OConfig;
+  config: AurotroneConfig;
   workspaceDir: string;
   selection: AgentHarnessPluginSelection;
   pendingPluginInstalls?: Record<string, PluginInstallRecord>;
@@ -433,7 +433,7 @@ export async function verifySetupInference(
   if (!snapshot.valid) {
     return { ok: false, status: "format", error: invalidSetupConfigError(snapshot) };
   }
-  const cfg: OConfig = snapshot.runtimeConfig ?? snapshot.config;
+  const cfg: AurotroneConfig = snapshot.runtimeConfig ?? snapshot.config;
   const routeOptions = { modelTarget: params.modelTarget };
   const baselineRoute = await projectInferenceRoute(cfg, params.agentId, routeOptions);
   let verifiedBinding: SystemAgentVerifiedInferenceBinding | undefined;
@@ -485,7 +485,7 @@ export async function verifySetupInference(
       ok: false,
       status: "unknown",
       error:
-        "The successful inference run did not report an exact execution binding. Retry setup before starting O.",
+        "The successful inference run did not report an exact execution binding. Retry setup before starting Aurotrone.",
     };
   }
   return { ...verification, binding: verifiedBinding };
@@ -538,7 +538,7 @@ export async function resolvePersistentApplyInference(params: {
 
 export async function verifySetupInferenceConfig(
   params: SetupInferenceRequestParams & {
-    config: OConfig;
+    config: AurotroneConfig;
     configSnapshot?: SystemAgentConfigSnapshot;
     readCurrentConfigSnapshot?: () => Promise<SystemAgentConfigSnapshot>;
     agentDir?: string;

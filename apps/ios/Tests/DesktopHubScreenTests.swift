@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 @testable import Aurotrone
-@testable import OKit
+@testable import AurotroneKit
 
 @MainActor
 struct DesktopHubScreenTests {
@@ -30,13 +30,13 @@ struct DesktopHubScreenTests {
 
     @Test func `standalone desktop URL uses document mode without credentials`() throws {
         let config = try Self.makeConfig(
-            url: #require(URL(string: "wss://gateway.example.com:8443/o/")),
+            url: #require(URL(string: "wss://gateway.example.com:8443/aurotrone/")),
             token: "secret-token",
             password: "secret-password")
 
         let url = ControlUIHubPage.desktop(source: nil, session: nil).url(config: config)
 
-        #expect(url?.absoluteString == "https://gateway.example.com:8443/o/focus/desktop")
+        #expect(url?.absoluteString == "https://gateway.example.com:8443/aurotrone/focus/desktop")
         #expect(url?.absoluteString.contains("secret-token") == false)
         #expect(url?.absoluteString.contains("secret-password") == false)
     }

@@ -7,7 +7,7 @@ import {
   resolveGatewayDiscoveryEndpoint,
 } from "./bonjour-discovery.js";
 
-const WIDE_AREA_DOMAIN = "o.internal.";
+const WIDE_AREA_DOMAIN = "aurotrone.internal.";
 
 function mockCommands(
   platform: NodeJS.Platform,
@@ -52,14 +52,14 @@ describe("bonjour-discovery", () => {
   it("discovers beacons on darwin across local + wide-area domains", async () => {
     const studioInstance = "Peter’s Mac Studio Gateway";
     const run = mockCommands("darwin", {
-      "dns-sd -B _o-gw._tcp local.":
-        "Add 2 3 local. _o-gw._tcp. Peter\\226\\128\\153s Mac Studio Gateway\nAdd 2 3 local. _o-gw._tcp. Laptop Gateway\n",
-      [`dns-sd -B _o-gw._tcp ${WIDE_AREA_DOMAIN}`]: `Add 2 3 ${WIDE_AREA_DOMAIN} _o-gw._tcp. Tailnet Gateway\n`,
-      [`dns-sd -L ${studioInstance} _o-gw._tcp local.`]: `${studioInstance}._o-gw._tcp. can be reached at studio.local:18789\ntxtvers=1 displayName=Peter\\226\\128\\153s\\032Mac\\032Studio lanHost=studio.local gatewayPort=18789 sshPort=22\n`,
-      "dns-sd -L Laptop Gateway _o-gw._tcp local.":
-        "Laptop Gateway._o-gw._tcp. can be reached at laptop.local:18789\ntxtvers=1 displayName=Laptop lanHost=laptop.local gatewayPort=18789 sshPort=22\n",
-      [`dns-sd -L Tailnet Gateway _o-gw._tcp ${WIDE_AREA_DOMAIN}`]:
-        "Tailnet Gateway._o-gw._tcp. can be reached at tailnet.local:18789\ntxtvers=1 displayName=Tailnet lanHost=tailnet.local gatewayPort=18789 sshPort=22 tailnetDns=studio.tailnet.ts.net\n",
+      "dns-sd -B _aurotrone-gw._tcp local.":
+        "Add 2 3 local. _aurotrone-gw._tcp. Peter\\226\\128\\153s Mac Studio Gateway\nAdd 2 3 local. _aurotrone-gw._tcp. Laptop Gateway\n",
+      [`dns-sd -B _aurotrone-gw._tcp ${WIDE_AREA_DOMAIN}`]: `Add 2 3 ${WIDE_AREA_DOMAIN} _aurotrone-gw._tcp. Tailnet Gateway\n`,
+      [`dns-sd -L ${studioInstance} _aurotrone-gw._tcp local.`]: `${studioInstance}._aurotrone-gw._tcp. can be reached at studio.local:18789\ntxtvers=1 displayName=Peter\\226\\128\\153s\\032Mac\\032Studio lanHost=studio.local gatewayPort=18789 sshPort=22\n`,
+      "dns-sd -L Laptop Gateway _aurotrone-gw._tcp local.":
+        "Laptop Gateway._aurotrone-gw._tcp. can be reached at laptop.local:18789\ntxtvers=1 displayName=Laptop lanHost=laptop.local gatewayPort=18789 sshPort=22\n",
+      [`dns-sd -L Tailnet Gateway _aurotrone-gw._tcp ${WIDE_AREA_DOMAIN}`]:
+        "Tailnet Gateway._aurotrone-gw._tcp. can be reached at tailnet.local:18789\ntxtvers=1 displayName=Tailnet lanHost=tailnet.local gatewayPort=18789 sshPort=22 tailnetDns=studio.tailnet.ts.net\n",
     });
 
     const beacons = await discoverGatewayBeacons({
@@ -98,7 +98,7 @@ describe("bonjour-discovery", () => {
         }
         now = 100;
         return ["First", "Second", "Third"]
-          .map((name) => `Add 2 3 local. _o-gw._tcp. ${name}`)
+          .map((name) => `Add 2 3 local. _aurotrone-gw._tcp. ${name}`)
           .join("\n");
       }
       if (argv[1] === "-L") {
@@ -128,17 +128,17 @@ describe("bonjour-discovery", () => {
         const txt =
           "txtvers=1 displayName=Broken gatewayPort=70000 sshPort=22x gatewayTls=yes gatewayTlsSha256=synthetic role=gateway transport=gateway";
         if (argv[0] === "avahi-browse") {
-          return `= eth0 IPv4 Broken Gateway _o-gw._tcp local.\n hostname = [broken.local]\n port = [70000]\n txt = [${txt
+          return `= eth0 IPv4 Broken Gateway _aurotrone-gw._tcp local.\n hostname = [broken.local]\n port = [70000]\n txt = [${txt
             .split(" ")
             .map((token) => `"${token}"`)
             .join(" ")}]`;
         }
         if (argv[0] === "dns-sd" && argv[1] === "-B" && domain === "local.") {
-          return "Add 2 3 local. _o-gw._tcp. Broken Gateway\n";
+          return "Add 2 3 local. _aurotrone-gw._tcp. Broken Gateway\n";
         }
 
         if (argv[0] === "dns-sd" && argv[1] === "-L") {
-          return `Broken Gateway._o-gw._tcp. can be reached at broken.local:18789abc\n${txt}\n`;
+          return `Broken Gateway._aurotrone-gw._tcp. can be reached at broken.local:18789abc\n${txt}\n`;
         }
 
         throw new Error(`unexpected argv: ${argv.join(" ")}`);
@@ -161,13 +161,13 @@ describe("bonjour-discovery", () => {
 
   it("falls back to tailnet DNS probing for wide-area when split DNS is not configured", async () => {
     const zone = WIDE_AREA_DOMAIN.replace(/\.$/, "");
-    const serviceBase = `_o-gw._tcp.${zone}`;
+    const serviceBase = `_aurotrone-gw._tcp.${zone}`;
     const studioService = `studio-gateway.${serviceBase}`;
 
     const dig = "dig +short +time=1 +tries=1 @100.123.224.76";
     mockCommands("darwin", {
-      "dns-sd -B _o-gw._tcp local.": "",
-      [`dns-sd -B _o-gw._tcp ${WIDE_AREA_DOMAIN}`]: "",
+      "dns-sd -B _aurotrone-gw._tcp local.": "",
+      [`dns-sd -B _aurotrone-gw._tcp ${WIDE_AREA_DOMAIN}`]: "",
       "tailscale status --json": JSON.stringify({
         Self: { TailscaleIPs: ["100.69.232.64"] },
         Peer: { "peer-1": { TailscaleIPs: ["100.123.224.76"] } },
@@ -175,7 +175,7 @@ describe("bonjour-discovery", () => {
       [`${dig} ${serviceBase} PTR`]: `${studioService}.\n`,
       [`${dig} ${studioService} SRV`]: `0 0 18789 studio.${zone}.\n`,
       [`${dig} ${studioService} TXT`]:
-        '"displayName=Studio" "gatewayPort=18789" "transport=gateway" "sshPort=22" "tailnetDns=peters-mac-studio-1.sheep-coho.ts.net" "cliPath=/opt/homebrew/bin/o" ',
+        '"displayName=Studio" "gatewayPort=18789" "transport=gateway" "sshPort=22" "tailnetDns=peters-mac-studio-1.sheep-coho.ts.net" "cliPath=/opt/homebrew/bin/aurotrone" ',
     });
 
     const beacons = await discoverGatewayBeacons({
@@ -193,7 +193,7 @@ describe("bonjour-discovery", () => {
       gatewayPort: 18789,
       sshPort: 22,
       tailnetDns: "peters-mac-studio-1.sheep-coho.ts.net",
-      cliPath: "/opt/homebrew/bin/o",
+      cliPath: "/opt/homebrew/bin/aurotrone",
     });
   });
 });

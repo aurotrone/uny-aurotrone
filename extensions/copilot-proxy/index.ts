@@ -1,4 +1,4 @@
-import { normalizeUniqueStringEntries } from "o/plugin-sdk/string-coerce-runtime";
+import { normalizeUniqueStringEntries } from "aurotrone/plugin-sdk/string-coerce-runtime";
 import { definePluginEntry } from "./runtime-api.js";
 
 const DEFAULT_BASE_URL = "http://localhost:3000/v1";
@@ -64,7 +64,7 @@ export default definePluginEntry({
             const defaultModelId = modelIds[0] ?? DEFAULT_MODEL_IDS[0];
             const defaultModelRef = `copilot-proxy/${defaultModelId}`;
             const { resolveDefaultModelMaxTokens } =
-              await import("o/plugin-sdk/provider-model-shared");
+              await import("aurotrone/plugin-sdk/provider-model-shared");
 
             return {
               profiles: [

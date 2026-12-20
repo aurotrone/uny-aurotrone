@@ -5,14 +5,14 @@ import {
   resolveSqliteScope,
   toDatabaseOptions,
 } from "../../config/sessions/session-accessor.sqlite-scope.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { prepareSessionParticipantInput } from "../../sessions/session-participant-input.js";
-import { runOAgentWriteAdmission } from "../../state/o-agent-write-admission.js";
+import { runAurotroneAgentWriteAdmission } from "../../state/aurotrone-agent-write-admission.js";
 import { initSessionState } from "./test/session.test-support.js";
 
 export async function expectSessionParticipantInputs(root: string) {
   const storePath = path.join(root, "sessions.json");
-  const cfg = { session: { store: storePath } } as OConfig;
+  const cfg = { session: { store: storePath } } as AurotroneConfig;
   const input = (name: string, extra: Record<string, unknown> = {}) => ({
     RawBody: `${name} prompt`,
     ChatType: "direct" as const,
@@ -40,7 +40,7 @@ export async function expectSessionParticipantInputs(root: string) {
     await initSessionState({ ctx, cfg });
   }
 
-  await runOAgentWriteAdmission(
+  await runAurotroneAgentWriteAdmission(
     toDatabaseOptions(resolveSqliteScope({ agentId: "main", storePath, sessionKey: "" })),
     () => undefined,
   );

@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { isHumanAddressedChatMessage } from "./chat-human-mentions.js";
 
-const cfg = { agents: { entries: { main: { identity: { name: "Robo" } } } } } as OConfig;
+const cfg = { agents: { entries: { main: { identity: { name: "Robo" } } } } } as AurotroneConfig;
 
 it.each([
   "Please make previews. cc @Bob",

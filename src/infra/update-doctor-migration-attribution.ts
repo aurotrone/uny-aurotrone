@@ -3,8 +3,8 @@ import type { DatabaseSync } from "node:sqlite";
 import { isPromiseLike } from "@aurotrone/normalization-core/promise-like";
 import { getAsyncWorkSignal } from "../shared/async-work-scope.js";
 import { withArtifactPreservingStateReads } from "../state/artifact-preserving-state-reads.js";
-import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/o-state-db-contract.js";
-import { getODatabaseMaintenanceScope } from "../state/o-state-maintenance-context.js";
+import { AUROTRONE_SQLITE_BUSY_TIMEOUT_MS } from "../state/aurotrone-state-db-contract.js";
+import { getAurotroneDatabaseMaintenanceScope } from "../state/aurotrone-state-maintenance-context.js";
 import { formatErrorMessage } from "./errors.js";
 import { assertStateDatabaseAccessAllowed } from "./gateway-state-owner.js";
 import type { PostgresSyncConnection } from "./postgres-sync/connection.js";
@@ -69,7 +69,7 @@ function migrationAuthority(
   pathname: string,
   assertMigrationCurrent?: () => void,
 ) {
-  const maintenance = getODatabaseMaintenanceScope();
+  const maintenance = getAurotroneDatabaseMaintenanceScope();
   if (!maintenance?.ownsSchemaMaintenance) {
     capture.refuse("Migration did not retain schema maintenance custody.");
     throw new Error("Database migration requires schema maintenance custody.");
@@ -482,7 +482,7 @@ function beginUpdatePostgresMigration(
   if (!capture || !pathname || typeof expected !== "string") {
     return undefined;
   }
-  if (!getODatabaseMaintenanceScope()?.ownsSchemaMaintenance) {
+  if (!getAurotroneDatabaseMaintenanceScope()?.ownsSchemaMaintenance) {
     capture.refuse("PostgreSQL migration did not retain schema maintenance custody.");
     return undefined;
   }

@@ -1,11 +1,11 @@
 import { EventEmitter } from "node:events";
 import fs from "node:fs/promises";
 import { PassThrough } from "node:stream";
-import type { OPluginApi } from "o/plugin-sdk/channel-entry-contract";
-import type { OConfig } from "o/plugin-sdk/config-contracts";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import type { PluginServiceSchedulerV1 } from "o/plugin-sdk/plugin-entry";
-import { createPluginRuntimeStore, type PluginRuntime } from "o/plugin-sdk/runtime-store";
+import type { AurotronePluginApi } from "aurotrone/plugin-sdk/channel-entry-contract";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import type { PluginServiceSchedulerV1 } from "aurotrone/plugin-sdk/plugin-entry";
+import { createPluginRuntimeStore, type PluginRuntime } from "aurotrone/plugin-sdk/runtime-store";
 import { discordPlugin } from "../../channel-plugin-api.js";
 import { registerDiscordTranscriptSourceProvider } from "../../transcripts-source-api.js";
 import type { Client } from "../internal/discord.js";
@@ -32,7 +32,7 @@ export const lateText = "Synthetic late STT must not enter the stopped capture."
 const source = { providerId: "discord-voice", ...captureTarget };
 
 export function createDiscordGatewayCaptureFixture(params: {
-  cfg: OConfig;
+  cfg: AurotroneConfig;
   scheduler: PluginServiceSchedulerV1;
   test: { expect: typeof import("vitest").expect; vi: typeof import("vitest").vi };
 }) {
@@ -170,7 +170,7 @@ export function createDiscordGatewayCaptureFixture(params: {
       spy.mockRestore(),
     );
   }
-  const createManager = (cfg: OConfig) => {
+  const createManager = (cfg: AurotroneConfig) => {
     const createdManager = new DiscordVoiceManager({
       scheduler: params.scheduler,
       client,
@@ -262,7 +262,7 @@ export function createDiscordGatewayCaptureFixture(params: {
   }
 
   return {
-    register(api: OPluginApi) {
+    register(api: AurotronePluginApi) {
       runtimeStore.setRuntime(api.runtime);
       api.registerChannel({ plugin: discordPlugin });
       registerDiscordTranscriptSourceProvider(api);
@@ -273,7 +273,7 @@ export function createDiscordGatewayCaptureFixture(params: {
         sttSpies.set(media, testVi.spyOn(media, "transcribeAudioFile").mockImplementation(stt));
       }
     },
-    async rotateManager(cfg: OConfig) {
+    async rotateManager(cfg: AurotroneConfig) {
       await closeCurrentManager();
       transport = createTransport();
       transports.push(transport);

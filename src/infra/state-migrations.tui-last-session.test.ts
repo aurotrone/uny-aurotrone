@@ -3,9 +3,9 @@ import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createTempDirTracker } from "../../test/helpers/temp-dir.js";
 import {
-  closeOStateDatabaseForTest,
-  runOStateWriteTransaction,
-} from "../state/o-state-db.js";
+  closeAurotroneStateDatabaseForTest,
+  runAurotroneStateWriteTransaction,
+} from "../state/aurotrone-state-db.js";
 import { readConfigMachineStateWithMetadata } from "../test-utils/config-machine-state.js";
 import { readTuiLastSessionKey } from "../tui/tui-last-session.js";
 import {
@@ -26,7 +26,7 @@ function writeLegacyStore(stateDir: string, value: unknown): string {
 const pointer = (sessionKey = "agent:main:tui-123", updatedAt = 100) => ({ sessionKey, updatedAt });
 
 function fixture(value: unknown = { terminal: pointer() }) {
-  const stateDir = tempDirs.make("o-tui-migration-");
+  const stateDir = tempDirs.make("aurotrone-tui-migration-");
   const sourcePath = writeLegacyStore(stateDir, value);
   return {
     stateDir,
@@ -58,7 +58,7 @@ function fixture(value: unknown = { terminal: pointer() }) {
 }
 
 function seedPointer(stateDir: string, updatedAt: number): void {
-  runOStateWriteTransaction(
+  runAurotroneStateWriteTransaction(
     ({ db }) =>
       db
         .prepare(
@@ -70,7 +70,7 @@ function seedPointer(stateDir: string, updatedAt: number): void {
 }
 
 afterEach(() => {
-  closeOStateDatabaseForTest();
+  closeAurotroneStateDatabaseForTest();
   tempDirs.cleanup();
 });
 

@@ -3,7 +3,7 @@ import {
   FormatCapabilityProfile,
   markdownToIR,
   renderMarkdownWithAttributedRanges,
-} from "o/plugin-sdk/text-chunking";
+} from "aurotrone/plugin-sdk/text-chunking";
 
 type IMessageFormatRange = {
   start: number;

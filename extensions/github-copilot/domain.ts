@@ -1,4 +1,4 @@
-import type { OConfig } from "o/plugin-sdk/config-contracts";
+import type { AurotroneConfig } from "aurotrone/plugin-sdk/config-contracts";
 
 export const PUBLIC_GITHUB_COPILOT_DOMAIN = "github.com";
 const GHE_DATA_RESIDENCY_HOST = /^[a-z0-9-]+\.ghe\.com$/;
@@ -35,7 +35,7 @@ export function normalizeGithubCopilotOAuthScope(raw: string | undefined): strin
     : undefined;
 }
 
-function readConfiguredGithubCopilotDomain(config?: OConfig): string | undefined {
+function readConfiguredGithubCopilotDomain(config?: AurotroneConfig): string | undefined {
   const value = config?.models?.providers?.["github-copilot"]?.params?.githubDomain;
   return typeof value === "string" && value.trim().length > 0 ? value.trim() : undefined;
 }
@@ -43,7 +43,7 @@ function readConfiguredGithubCopilotDomain(config?: OConfig): string | undefined
 export function resolveGithubCopilotDomain(params?: {
   env?: NodeJS.ProcessEnv;
   explicit?: string;
-  config?: OConfig;
+  config?: AurotroneConfig;
 }): string {
   const env = params?.env ?? process.env;
   const fromEnv = env.COPILOT_GITHUB_DOMAIN?.trim();

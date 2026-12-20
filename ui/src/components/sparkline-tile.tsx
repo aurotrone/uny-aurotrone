@@ -173,7 +173,7 @@ function SparklineContent(props: SparklineProps) {
   );
 }
 
-defineSolidBridge<SparklineProps>("o-sparkline", SparklineContent, {
+defineSolidBridge<SparklineProps>("aurotrone-sparkline", SparklineContent, {
   properties: {
     label: { default: "" },
     sub: { default: "" },

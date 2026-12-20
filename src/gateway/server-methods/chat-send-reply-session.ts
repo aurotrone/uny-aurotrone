@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import type { PreparedReplyTranscriptStart } from "../../auto-reply/get-reply-options.types.js";
 import type { ReplySessionBinding } from "../../auto-reply/reply/get-reply.types.js";
 import { resolveSessionStorePathCore } from "../../config/sessions/paths.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { captureSessionMutationRouting } from "../session-sharing-preparation.js";
 import { withQualifiedGatewaySessionStoreTarget } from "../session-utils-store-retained.js";
 import {
@@ -26,7 +26,7 @@ export type ChatReplySession = Pick<
 
 export function createChatReplySessionReader(
   session: ChatReplySession,
-  getRuntimeConfig: () => OConfig,
+  getRuntimeConfig: () => AurotroneConfig,
   assertWorkCurrent?: () => void,
 ) {
   const initialStorePath =

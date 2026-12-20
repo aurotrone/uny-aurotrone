@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
-import { formatErrorMessage } from "o/plugin-sdk/error-runtime";
-import { asPositiveFiniteNumber } from "o/plugin-sdk/number-runtime";
+import { formatErrorMessage } from "aurotrone/plugin-sdk/error-runtime";
+import { asPositiveFiniteNumber } from "aurotrone/plugin-sdk/number-runtime";
 import { toQaError } from "./errors.js";
 import { createQaGatewayChild } from "./gateway-child.js";
 import { startQaLabServer } from "./lab-server.js";

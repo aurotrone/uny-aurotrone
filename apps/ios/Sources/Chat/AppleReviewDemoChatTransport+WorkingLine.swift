@@ -1,9 +1,9 @@
 import Foundation
-import OChatUI
+import AurotroneChatUI
 
 extension LocalFixtureChatStore {
     static var playsWorkingLineFixture: Bool {
-        ProcessInfo.processInfo.arguments.contains("--o-working-line-fixture")
+        ProcessInfo.processInfo.arguments.contains("--aurotrone-working-line-fixture")
     }
 
     /// A plain turn with the startup timing of a real one: workspace for one frame, this turn for 0.2 s,
@@ -18,14 +18,14 @@ extension LocalFixtureChatStore {
             let wire = try? JSONSerialization.data(withJSONObject: [
                 "runId": runId, "sessionKey": sessionKey, "state": "status", "phase": name, "seq": seq,
             ])
-            if let wire, let event = try? JSONDecoder().decode(OChatEventPayload.self, from: wire) {
+            if let wire, let event = try? JSONDecoder().decode(AurotroneChatEventPayload.self, from: wire) {
                 self.publish(.chat(event))
             }
             // History carries the run's phases too, as the Gateway's in-flight snapshot does.
             let agent = try? JSONSerialization.data(withJSONObject: [
                 "runId": runId, "seq": seq, "stream": "run_status", "data": ["phase": name],
             ])
-            if let agent, let event = try? JSONDecoder().decode(OAgentEventPayload.self, from: agent) {
+            if let agent, let event = try? JSONDecoder().decode(AurotroneAgentEventPayload.self, from: agent) {
                 self.fixtureToolEvents.append(event)
             }
         }

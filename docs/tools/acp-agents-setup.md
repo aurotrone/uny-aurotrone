@@ -2,7 +2,7 @@
 summary: "Setting up ACP agents: acpx harness config, plugin setup, permissions"
 read_when:
   - Installing or configuring the acpx harness for Claude Code / Codex / Gemini CLI
-  - Enabling the plugin-tools or O-tools MCP bridge
+  - Enabling the plugin-tools or Aurotrone-tools MCP bridge
   - Configuring ACP permission modes
 title: "ACP agents — setup"
 ---
@@ -28,7 +28,7 @@ Prefer the native route unless you explicitly need ACP/acpx behavior.
 ## Set up a coding app
 
 You can use a coding app’s models in Aurotrone chat without adding a separate
-provider account in O.
+provider account in Aurotrone.
 
 1. On **the computer that runs Aurotrone**, install the command-line version of an
    app listed in **Settings → Models → Installed agents**. Use the app’s guide:
@@ -87,7 +87,7 @@ Model control is adapter-capability dependent. Codex ACP model refs are
 normalized by Aurotrone before startup. Other harnesses need an advertised model
 config option with `session/set_config_option`, or legacy ACP `models` with
 `session/set_model`. Without supported ACP model control or an adapter-specific
-startup model flag, O/acpx cannot force a model selection.
+startup model flag, Aurotrone/acpx cannot force a model selection.
 
 ## GitHub Copilot CLI in native chat
 
@@ -639,7 +639,7 @@ aurotrone config set plugins.entries.acpx.config.pluginToolsMcpBridge true
 
 What this does:
 
-- Gives each ACPX turn an MCP server named `o-plugin-tools`.
+- Gives each ACPX turn an MCP server named `aurotrone-plugin-tools`.
 - Exposes plugin tools already registered by installed and enabled Aurotrone
   plugins, limited to the tools that agent's tool policy allows (profile,
   `alsoAllow`, and denies all apply).
@@ -676,12 +676,12 @@ MCP. Enable the separate core-tools bridge when an ACP agent needs selected
 built-in tools such as `cron`:
 
 ```bash
-aurotrone config set plugins.entries.acpx.config.AurotroneToolsMcpBridge true
+aurotrone config set plugins.entries.acpx.config.openAuroToolsMcpBridge true
 ```
 
 What this does:
 
-- Gives each ACPX turn an MCP server named `o-tools`, reached the same
+- Gives each ACPX turn an MCP server named `aurotrone-tools`, reached the same
   way as the plugin-tools server above.
 - Exposes selected built-in Aurotrone tools when the agent's tool policy allows
   them. The server exposes the scheduler tool as `automations`; `cron` stays an

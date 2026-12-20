@@ -47,7 +47,7 @@ export const measuredRequestPressure = {
   },
 };
 
-const providerToolResultKey = Symbol.for("o.providerToolResultObserver");
+const providerToolResultKey = Symbol.for("aurotrone.providerToolResultObserver");
 export type ProviderToolResultObserver = (result: {
   toolName: string;
   resultContentSource: "network";
@@ -173,8 +173,8 @@ export type BaseOpenAIStreamOptions = ProviderStreamOptions & {
   authProfileId?: string;
   firstEventTimeoutMs?: number;
   onFirstEventTimeout?: (reason: Error) => void;
-  oCodeModeToolSurface?: boolean;
-  oCodeModeAllowedHostedToolTypes?: Set<string>;
+  aurotroneCodeModeToolSurface?: boolean;
+  aurotroneCodeModeAllowedHostedToolTypes?: Set<string>;
   frequencyPenalty?: number;
   presencePenalty?: number;
   seed?: number;

@@ -1,4 +1,4 @@
-import type { RegistrationLeaseRequest } from "../../../packages/o-id-protocol/src/index.js";
+import type { RegistrationLeaseRequest } from "../../../packages/aurotrone-id-protocol/src/index.js";
 import type { RecoveryAuthority } from "./client-recovery.js";
 import type { ExclusiveRegistration } from "./exclusive-registration.js";
 

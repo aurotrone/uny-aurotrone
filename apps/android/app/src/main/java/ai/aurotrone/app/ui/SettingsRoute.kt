@@ -1,8 +1,8 @@
-package ai.o.app.ui
+package ai.aurotrone.app.ui
 
-import ai.o.app.i18n.NativeText
-import ai.o.app.i18n.nativeText
-import ai.o.app.ui.design.AuroIcons
+import ai.aurotrone.app.i18n.NativeText
+import ai.aurotrone.app.i18n.nativeText
+import ai.aurotrone.app.ui.design.AuroIcons
 import androidx.compose.ui.graphics.vector.ImageVector
 
 internal enum class SettingsCategory(
@@ -30,7 +30,7 @@ internal enum class SettingsRoute(
   CronJobs(nativeText("Automations"), AuroIcons.Automations, SettingsCategory.Workspace),
   Usage(nativeText("Usage"), AuroIcons.Usage, SettingsCategory.Workspace),
   Skills(nativeText("Skills"), AuroIcons.Skills, SettingsCategory.Workspace),
-  SystemAgent(nativeText("Aurotrone"), AuroIcons.O, null),
+  SystemAgent(nativeText("Aurotrone"), AuroIcons.Aurotrone, null),
   NodesDevices(nativeText("Nodes & Devices"), AuroIcons.Devices, SettingsCategory.Connection),
   Channels(nativeText("Channels"), AuroIcons.Channels, SettingsCategory.Connection),
   Terminal(nativeText("Terminal"), AuroIcons.Terminal, SettingsCategory.Workspace),

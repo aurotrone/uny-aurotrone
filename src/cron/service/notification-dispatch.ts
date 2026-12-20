@@ -2,7 +2,7 @@ import { truncateUtf16Safe } from "@aurotrone/normalization-core/utf16-slice";
 import { DEFAULT_AGENT_TIMEOUT_MS } from "../../agents/timeout.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { retryAsync } from "../../infra/retry.js";
-import { captureOStateWorkerContext } from "../../state/o-state-worker-context.js";
+import { captureAurotroneStateWorkerContext } from "../../state/aurotrone-state-worker-context.js";
 import { noteCronJobsStoreCommit } from "../store.js";
 import { loadCronJobsStoreWithConfigJobsReadOnlyByKey } from "../store/read-only.js";
 import type { CronRuntimeMutationInputs } from "../store/runtime-worker.types.js";
@@ -144,7 +144,7 @@ async function recordFailureAlertOutcome(
       if (!canSettle()) {
         return "stale";
       }
-      const context = captureOStateWorkerContext();
+      const context = captureAurotroneStateWorkerContext();
       const storeKey = state.deps.storeKey;
       let result: FailureAlertRecordResult = "stale";
       await runCronRuntimeMutation({

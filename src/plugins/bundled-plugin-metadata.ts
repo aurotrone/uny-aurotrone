@@ -16,7 +16,7 @@ import {
 import {
   getPackageManifestMetadata,
   loadPluginManifest,
-  type OPackageManifest,
+  type AurotronePackageManifest,
   type PackageManifest,
   type PluginManifest,
 } from "./manifest.js";
@@ -42,7 +42,7 @@ type BundledPluginMetadata = {
   packageName?: string;
   packageVersion?: string;
   packageDescription?: string;
-  packageManifest?: OPackageManifest;
+  packageManifest?: AurotronePackageManifest;
   manifest: PluginManifest;
 };
 

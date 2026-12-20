@@ -6,9 +6,9 @@ import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js"
 import { createEnteredGate } from "../../agents/entered-gate.test-support.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
 import {
-  closeOAgentDatabasesAsync,
-  closeOAgentDatabasesForTest,
-} from "../../state/o-agent-db.js";
+  closeAurotroneAgentDatabasesAsync,
+  closeAurotroneAgentDatabasesForTest,
+} from "../../state/aurotrone-agent-db.js";
 import {
   deleteSessionEntryLifecycle,
   loadSessionEntry,
@@ -56,15 +56,15 @@ const historicalSessionId = "history";
 let storePath: string;
 
 beforeEach(() => {
-  const tempDir = tempDirs.make("o-session-reclamation-admission-race-");
+  const tempDir = tempDirs.make("aurotrone-session-reclamation-admission-race-");
   storePath = path.join(tempDir, "agents", "main", "sessions", "sessions.json");
 });
 
 afterEach(async () => {
   archiveMaterializationHook.beforeMaterialize = undefined;
   archiveMaterializationHook.beforeReclaim = undefined;
-  await closeOAgentDatabasesAsync();
-  closeOAgentDatabasesForTest();
+  await closeAurotroneAgentDatabasesAsync();
+  closeAurotroneAgentDatabasesForTest();
 });
 
 const scope = (pathname = storePath) => ({ sessionKey, storePath: pathname });
@@ -92,8 +92,8 @@ it.runIf(process.platform !== "win32")(
     const replacementPath = path.join(directory, "replacement.sqlite");
     const alias = path.join(directory, "alias.sqlite");
     await replaceSessionEntry(scope(originalPath), { sessionId, updatedAt: 1 });
-    await closeOAgentDatabasesAsync();
-    closeOAgentDatabasesForTest();
+    await closeAurotroneAgentDatabasesAsync();
+    closeAurotroneAgentDatabasesForTest();
     fs.copyFileSync(originalPath, replacementPath);
     fs.symlinkSync(originalPath, alias);
     expect(loadSessionEntry(scope(alias))).toMatchObject({ sessionId });

@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { MediaUnderstandingProvider } from "o/plugin-sdk/media-understanding";
-import type { ProviderAuthContext, ProviderAuthResult } from "o/plugin-sdk/plugin-entry";
+import type { MediaUnderstandingProvider } from "aurotrone/plugin-sdk/media-understanding";
+import type { ProviderAuthContext, ProviderAuthResult } from "aurotrone/plugin-sdk/plugin-entry";
 import type {
   ModelDefinitionConfig,
   ModelProviderConfig,
-} from "o/plugin-sdk/provider-model-shared";
+} from "aurotrone/plugin-sdk/provider-model-shared";
 import {
   DEFAULT_LLAMA_CPP_EMBEDDING_MODEL,
   LLAMA_CPP_PROVIDER_ID,

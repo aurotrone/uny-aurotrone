@@ -20,8 +20,8 @@ const builderSha = "b".repeat(40);
 const toolingSha = builderSha;
 const toolingRef = `release-publish/${toolingSha.slice(0, 12)}-42`;
 const mutationActions = new Set(["upload", "DELETE", "PATCH", "create", "edit"]);
-const appimageName = "O-2026.9.3-amd64.AppImage";
-const linuxName = (releaseTag: string) => `O-${releaseTag.slice(1)}-linux.json`;
+const appimageName = "Aurotrone-2026.9.3-amd64.AppImage";
+const linuxName = (releaseTag: string) => `Aurotrone-${releaseTag.slice(1)}-linux.json`;
 const isBundle = (entry: { name?: string }) => !entry.name?.endsWith(".json");
 
 function writeChecksums(directory: string) {
@@ -147,7 +147,7 @@ function legacyManifest(
             signature,
             url: downloadUrl(
               releaseTag,
-              `O-${releaseTag.slice(1)}-${bundleSuffix[platform]}`,
+              `Aurotrone-${releaseTag.slice(1)}-${bundleSuffix[platform]}`,
             ),
           },
         ]),
@@ -227,7 +227,7 @@ const releaseResponse = (owner) => {
 };
 const workflowRun = (id, prefix, fields) => ({
   id, run_attempt: state.authority[prefix + "Attempt"],
-  repository: { full_name: "o/o" }, head_sha: state.authority[prefix + "Sha"],
+  repository: { full_name: "aurotrone/aurotrone" }, head_sha: state.authority[prefix + "Sha"],
   status: state.authority[prefix + "Status"], conclusion: state.authority[prefix + "Conclusion"],
   ...fields,
 });
@@ -266,7 +266,7 @@ const changeAuthority = (change) => {
 };
 try {
   if (tool === "gh" && args[0] === "api") {
-    const prefix = "repos/o/o/";
+    const prefix = "repos/aurotrone/aurotrone/";
     const endpoint = args.find((argument) => argument.startsWith(prefix));
     assert(endpoint, "Unexpected fixture repository");
     const route = endpoint.slice(prefix.length);
@@ -305,7 +305,7 @@ try {
     } else if (route === "actions/runs/42") {
       answer(workflowRun(42, "parent", {
         event: "workflow_dispatch", head_branch: state.authority.toolingRef,
-        path: ".github/workflows/o-release-publish.yml@" + state.authority.toolingFullRef,
+        path: ".github/workflows/aurotrone-release-publish.yml@" + state.authority.toolingFullRef,
       }));
     } else if (route.startsWith("git/ref/heads/")) {
       if (!state.authority.toolingPresent) fail("HTTP 404: tooling branch not found");
@@ -357,7 +357,7 @@ try {
       answer(owner.assets.slice(start, start + 100).map(publicAsset));
     }
   } else if (tool === "gh" && args[0] === "release") {
-    assert.equal(flag("--repo"), "o/o");
+    assert.equal(flag("--repo"), "aurotrone/aurotrone");
     const action = args[1];
     const tag = args[2];
     if (action === "view") {
@@ -408,8 +408,8 @@ try {
     const url = args.at(-1);
     const parsed = new URL(url);
     assert.equal(parsed.origin, "https://github.com");
-    const legacy = parsed.pathname === "/o/o/releases/latest/download/latest.json";
-    const match = /^\/o\/o\/releases\/download\/([^/]+)\/([^/]+)$/.exec(parsed.pathname);
+    const legacy = parsed.pathname === "/aurotrone/aurotrone/releases/latest/download/latest.json";
+    const match = /^\/aurotrone\/aurotrone\/releases\/download\/([^/]+)\/([^/]+)$/.exec(parsed.pathname);
     assert(legacy || match, "Unexpected public download");
     const tag = legacy ? state.latest : decodeURIComponent(match[1]);
     const name = legacy ? "latest.json" : decodeURIComponent(match[2]);
@@ -546,7 +546,7 @@ function fixture(
       "amd64.deb",
       ...(windows && !desktop ? ["windows-x86_64.exe"] : []),
       ...(desktop ? ["darwin-aarch64.dmg", "darwin-aarch64.app.tar.gz", "windows-x86_64.exe"] : []),
-    ].map((suffix) => `O-${version}-${suffix}`);
+    ].map((suffix) => `Aurotrone-${version}-${suffix}`);
     for (const name of names) {
       const bytes = Buffer.from(`fixture bytes: ${name}\n`);
       writeFileSync(join(directory, name), bytes);
@@ -592,7 +592,7 @@ function fixture(
     const workflowName = {
       publish: "linux-app-release",
       mirror: "linux-app-mirror",
-      "finalize-core": "o-release-publish",
+      "finalize-core": "aurotrone-release-publish",
     }[mode];
     Object.assign(current.authority, {
       toolingSha: publishing ? requestSha : toolingSha,
@@ -763,7 +763,7 @@ it("reuses complete public Linux assets without local build inputs", () => {
   expect(
     f
       .mutations({ action: "upload" })
-      .filter((entry) => [appimageName, "O-2026.9.3-amd64.deb"].includes(entry.name ?? "")),
+      .filter((entry) => [appimageName, "Aurotrone-2026.9.3-amd64.deb"].includes(entry.name ?? "")),
   ).toEqual([]);
   expect(f.calls("minisign")).not.toEqual([]);
   f.addRelease(nextTag, true);
@@ -872,7 +872,7 @@ it("publishes Windows with regular Linux bundles and reuses its immutable bytes"
   const metadata = JSON.parse(f.bytes("windows-stable", "latest-windows.json").toString());
   expect(Object.keys(metadata.platforms)).toEqual(["windows-x86_64"]);
   expect(metadata.platforms["windows-x86_64"].url).toBe(
-    `https://github.com/aurotrone/aurotrone/releases/download/${tag}/O-${tag.slice(1)}-windows-x86_64.exe`,
+    `https://github.com/aurotrone/aurotrone/releases/download/${tag}/Aurotrone-${tag.slice(1)}-windows-x86_64.exe`,
   );
   expect(f.state().releases.some((release) => release.tag_name === "desktop-test")).toBe(false);
   const writes = f.mutations().length;
@@ -884,7 +884,7 @@ it.each(["withdrawn", "replaced", "linux-missing"] as const)(
   "advances past a previous publication whose Windows companion was %s",
   (change) => {
     const f = published({ windows: true });
-    const exe = "O-2026.9.3-windows-x86_64.exe";
+    const exe = "Aurotrone-2026.9.3-windows-x86_64.exe";
     f.update((state) => {
       const release = releaseFrom(state, tag);
       if (change === "withdrawn") {
@@ -893,7 +893,7 @@ it.each(["withdrawn", "replaced", "linux-missing"] as const)(
         replaceAsset(state, tag, exe, Buffer.from("other bytes\n"));
       } else {
         release.assets = release.assets.filter(
-          (entry) => entry.name !== "O-2026.9.3-amd64.deb",
+          (entry) => entry.name !== "Aurotrone-2026.9.3-amd64.deb",
         );
       }
       state.calls = [];
@@ -931,7 +931,7 @@ it("completes an interrupted Windows publication only from matching signed local
     "Public Windows updater manifest is missing",
   );
 
-  const exe = join(f.inputs(nextTag), "O-2026.9.4-windows-x86_64.exe");
+  const exe = join(f.inputs(nextTag), "Aurotrone-2026.9.4-windows-x86_64.exe");
   const signed = readFileSync(exe);
   writeFileSync(exe, "rebuilt bytes\n");
   failed(() => f.run("publish", nextTag), "Bundle checksum inventory mismatch");

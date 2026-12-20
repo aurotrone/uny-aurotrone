@@ -8,9 +8,9 @@ import { expect, it } from "vitest";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
 import { ConnectErrorDetailCodes } from "../../../packages/gateway-protocol/src/connect-error-details.js";
 import {
-  createOTestInstance,
-  type OTestInstance,
-} from "../../../test/helpers/o-test-instance.ts";
+  createAurotroneTestInstance,
+  type AurotroneTestInstance,
+} from "../../../test/helpers/aurotrone-test-instance.ts";
 import { evaluateControlUiContext } from "../test-helpers/control-ui-e2e-context.ts";
 import {
   controlUiE2eWaitTimeoutMs,
@@ -55,7 +55,7 @@ let allowedUi: ControlUiE2eServer;
 let rejectedUi: ControlUiE2eServer;
 let gateway: Awaited<ReturnType<typeof startRealGateway>>;
 let proxy: Awaited<ReturnType<typeof startRealTransportProxy>>;
-let gatewayInstance: OTestInstance | undefined;
+let gatewayInstance: AurotroneTestInstance | undefined;
 const closeProducers: Array<() => Promise<void>> = [];
 
 function stringValue(value: unknown): string | null {
@@ -335,7 +335,7 @@ async function startControlUiOriginProxy(upstreamBaseUrl: string): Promise<Contr
 }
 
 async function startRealGateway(allowedOrigin: string, signal: AbortSignal) {
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name: "control-ui-auth-transports",
     reserveIdlePort: false,
     signal,
@@ -408,7 +408,7 @@ async function createBrowserPage(baseUrl: string, gatewayUrl: string) {
     waitUntil: "domcontentloaded",
   });
   expect(response?.status()).toBe(200);
-  const confirmation = page.locator("o-gateway-url-confirmation");
+  const confirmation = page.locator("aurotrone-gateway-url-confirmation");
   await confirmation.getByRole("dialog").waitFor({ timeout: controlUiSettleTimeoutMs });
   expect(await confirmation.textContent()).toContain(gatewayUrl);
   expect(proxy.evidence).toHaveLength(evidenceStartIndex);
@@ -424,7 +424,7 @@ async function createBrowserPage(baseUrl: string, gatewayUrl: string) {
 type BrowserFlow = Awaited<ReturnType<typeof createBrowserPage>>;
 
 async function waitForShell(page: Page): Promise<void> {
-  await page.locator("o-app-shell").waitFor({ timeout: controlUiSettleTimeoutMs });
+  await page.locator("aurotrone-app-shell").waitFor({ timeout: controlUiSettleTimeoutMs });
 }
 
 async function finishBrowser({ context, errors }: BrowserFlow): Promise<void> {
@@ -490,7 +490,7 @@ async function waitForVisibleFailure(page: Page, expectedText: string): Promise<
   expect(raw.toLowerCase()).toContain(expectedText.toLowerCase());
   await failure.getByText("Show details", { exact: true }).click();
   expect(await failure.locator(".login-gate__failure-raw").isVisible()).toBe(true);
-  expect(await page.locator("o-app-shell").count()).toBe(0);
+  expect(await page.locator("aurotrone-app-shell").count()).toBe(0);
   return failure;
 }
 
@@ -643,7 +643,7 @@ suite.define(() => {
         expect(trustedEvidence).toMatchObject({
           browserConnect: {
             authFields: [],
-            clientId: "o-control-ui",
+            clientId: "aurotrone-control-ui",
             clientMode: "webchat",
             hasDevice: true,
           },

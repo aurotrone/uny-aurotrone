@@ -10,7 +10,7 @@ import {
 } from "../../../packages/media-generation-core/src/capability-model-ref.js";
 import { parseGenerationModelRef } from "../../../packages/media-generation-core/src/model-ref.js";
 import type { AgentModelConfig } from "../../config/types.agents-shared.js";
-import type { OConfig } from "../../config/types.o.js";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import type { SsrFPolicy } from "../../infra/net/ssrf.js";
 import { resolveCapabilityModelCandidatesAsync } from "../../media-generation/runtime-shared.js";
 import { resolveChannelInboundAttachmentRootsForChannel } from "../../media/channel-inbound-roots.js";
@@ -102,8 +102,8 @@ type CapabilityProvider = {
   aliases?: string[];
   defaultModel?: string;
   models?: readonly string[];
-  isConfigured?: (ctx: { cfg?: OConfig; agentDir?: string }) => boolean;
-  isConfiguredAsync?: (ctx: { cfg?: OConfig; agentDir?: string }) => Promise<boolean>;
+  isConfigured?: (ctx: { cfg?: AurotroneConfig; agentDir?: string }) => boolean;
+  isConfiguredAsync?: (ctx: { cfg?: AurotroneConfig; agentDir?: string }) => Promise<boolean>;
 };
 
 type CapabilityProviderSource =
@@ -115,7 +115,7 @@ function isCapabilityProviderConfigured<T extends CapabilityProvider>(params: {
   providers: readonly T[];
   provider?: T;
   providerId?: string;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   workspaceDir?: string;
   agentDir?: string;
   authStore?: AuthProfileStore;
@@ -204,7 +204,7 @@ export function resolveSelectedCapabilityProvider<T extends CapabilityProvider>(
 }
 
 export async function resolveCapabilityModelConfigForTool(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   workspaceDir?: string;
   agentDir?: string;
   authStore?: AuthProfileStore;
@@ -240,7 +240,7 @@ export async function resolveCapabilityModelConfigForTool(params: {
 
 /** @deprecated Only synchronous tool-constructor compatibility uses this path. */
 export function hasGenerationToolAvailability(params: {
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   agentDir?: string;
   workspaceDir?: string;
   authStore?: AuthProfileStore;
@@ -588,7 +588,7 @@ export async function loadMediaToolReferences<T>(params: {
 
 export function resolveMediaToolInboundRoots(options?: {
   workspaceOnly?: boolean;
-  cfg?: OConfig;
+  cfg?: AurotroneConfig;
   channelId?: string | null;
   accountId?: string | null;
 }): string[] {

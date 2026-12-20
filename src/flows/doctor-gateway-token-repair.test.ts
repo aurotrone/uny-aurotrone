@@ -14,10 +14,10 @@ import {
   writeSecretStoreEntry as writeToken,
 } from "../secrets/store/secret-store.js";
 import {
-  closeOStateDatabaseAsync,
-  openOStateDatabase as openStateDb,
-} from "../state/o-state-db.js";
-import { resolveOStateSqlitePath } from "../state/o-state-db.paths.js";
+  closeAurotroneStateDatabaseAsync,
+  openAurotroneStateDatabase as openStateDb,
+} from "../state/aurotrone-state-db.js";
+import { resolveAurotroneStateSqlitePath } from "../state/aurotrone-state-db.paths.js";
 import { detectGatewayAuthHealth } from "./doctor-gateway-auth.js";
 import {
   createDoctorPrompterFixture,
@@ -60,7 +60,7 @@ async function createFixture(
     env,
     options: { nonInteractive: true, ...options },
   });
-  const stateDir = path.dirname(resolveOStateSqlitePath(env));
+  const stateDir = path.dirname(resolveAurotroneStateSqlitePath(env));
   return {
     ctx,
     entry,
@@ -81,7 +81,7 @@ function expectNote(fragment: string) {
 beforeEach(() => vi.mocked(note).mockClear());
 afterEach(async () => {
   vi.restoreAllMocks();
-  await closeOStateDatabaseAsync();
+  await closeAurotroneStateDatabaseAsync();
 });
 
 it.each([

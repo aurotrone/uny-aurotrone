@@ -4,7 +4,7 @@ import { openContextEngineTurnOutboxWorkerStore } from "../../agents/harness/con
 import { drainContextEngineTurnOutbox } from "../../agents/harness/context-engine-turn-outbox.js";
 import type { ContextEngine } from "../../context-engine/types.js";
 import { recordMessageToolRunOutcome } from "../../infra/message-tool-run-outcome-store.js";
-import { resolveIncognitoOAgentSqlitePath } from "../../state/o-agent-db.paths.js";
+import { resolveIncognitoAurotroneAgentSqlitePath } from "../../state/aurotrone-agent-db.paths.js";
 import { createSqliteTrajectoryRuntimeSink } from "../../trajectory/runtime-store-writer.js";
 import {
   loadSqliteTrajectoryRuntimeEvents,
@@ -41,7 +41,7 @@ vi.mock("node:worker_threads", memoryIO.worker("Memory side data allocated a wor
 const env = { AUROTRONE_STATE_DIR: "/synthetic/side-data" };
 const location = {
   agentId: "main",
-  path: resolveIncognitoOAgentSqlitePath({ agentId: "main", env }),
+  path: resolveIncognitoAurotroneAgentSqlitePath({ agentId: "main", env }),
 };
 const filter = { engineId: "test" };
 const publishLimits = { maxEvents: 10, maxBytes: 10_000 };
@@ -147,7 +147,7 @@ function contextEngine(commitTurn: ContextEngine["commitTurn"]): ContextEngine {
 
 function trajectory(sessionId: string, text: string, seq: number): TrajectoryEvent {
   return {
-    traceSchema: "o-trajectory",
+    traceSchema: "aurotrone-trajectory",
     schemaVersion: 1,
     traceId: "trace",
     source: "runtime",
@@ -212,7 +212,7 @@ describe("memory session side-data consumers", () => {
       sessionKey: "agent:main:dashboard:incognito-unbound-side-data",
       sessionId: "unbound-side-data",
     };
-    const scope = { ...target, storePath: resolveIncognitoOAgentSqlitePath(target) };
+    const scope = { ...target, storePath: resolveIncognitoAurotroneAgentSqlitePath(target) };
     await upsertSessionEntryCore(scope, {
       sessionId: target.sessionId,
       updatedAt: 1,

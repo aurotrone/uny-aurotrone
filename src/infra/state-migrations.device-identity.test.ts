@@ -50,7 +50,7 @@ describe("legacy device identity Doctor migration", () => {
   let stateDir: string;
   let env: NodeJS.ProcessEnv;
   beforeEach(() => {
-    stateDir = tempDirs.make("o-device-identity-migration-");
+    stateDir = tempDirs.make("aurotrone-device-identity-migration-");
     env = { ...process.env, HOME: stateDir, AUROTRONE_STATE_DIR: stateDir };
   });
 
@@ -434,7 +434,7 @@ describe("legacy device identity Doctor migration", () => {
     const original = await fsp.readFile(sourcePath);
     expect((await migrate()).warnings).toEqual([]);
     await fsp.writeFile(sourcePath, original);
-    const sharedPath = path.join(stateDir, "state", "o.sqlite");
+    const sharedPath = path.join(stateDir, "state", "aurotrone.sqlite");
     await fsp.mkdir(path.dirname(sharedPath), { recursive: true });
     {
       using restored = openNodeSqliteDatabase(sharedPath);
@@ -602,7 +602,7 @@ describe("legacy device identity Doctor migration", () => {
       ],
     ];
     for (const [name, arrange] of cases) {
-      stateDir = tempDirs.make("o-device-identity-parity-");
+      stateDir = tempDirs.make("aurotrone-device-identity-parity-");
       env = { ...process.env, HOME: stateDir, AUROTRONE_STATE_DIR: stateDir };
       await arrange();
       const settled = !detect().hasLegacy;

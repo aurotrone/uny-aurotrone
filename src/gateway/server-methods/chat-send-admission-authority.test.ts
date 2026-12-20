@@ -14,9 +14,9 @@ import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.
 import { targetFrom } from "../../sessions/session-controller.target.js";
 import { rpcSourceTesting } from "../../sessions/session-lifecycle-admission.test-support.js";
 import { runInDetachedAsyncContext } from "../../shared/detached-async-context.js";
-import { readOAgentDatabaseIdentity } from "../../state/o-agent-db-identity.js";
-import { closeOAgentDatabasesAsync } from "../../state/o-agent-db-lifecycle.js";
-import { openOAgentDatabase } from "../../state/o-agent-db.js";
+import { readAurotroneAgentDatabaseIdentity } from "../../state/aurotrone-agent-db-identity.js";
+import { closeAurotroneAgentDatabasesAsync } from "../../state/aurotrone-agent-db-lifecycle.js";
+import { openAurotroneAgentDatabase } from "../../state/aurotrone-agent-db.js";
 import * as profileReader from "../../state/user-profile-list.js";
 import { setUserProfileRole } from "../../state/user-profile-writes.worker.js";
 import { captureGatewayDeviceRevocation } from "../device-revocation.js";
@@ -103,7 +103,7 @@ it("clears a pending reservation when its retained reader is revoked after publi
         const reservation = fixture.context.dedupe.get(pendingKey);
         if (reservation && !closing) {
           reservedIdentity = reservation.requestIdentity;
-          closing = runInDetachedAsyncContext(closeOAgentDatabasesAsync);
+          closing = runInDetachedAsyncContext(closeAurotroneAgentDatabasesAsync);
         }
         return value;
       });
@@ -147,7 +147,7 @@ it("retains callback custody during database closure", async () => {
   const onAdmissionOwned = vi.fn(async () => {
     root.release();
     caller.release();
-    closing = runInDetachedAsyncContext(closeOAgentDatabasesAsync);
+    closing = runInDetachedAsyncContext(closeAurotroneAgentDatabasesAsync);
     await callbackGate.hold();
     return true;
   });
@@ -212,8 +212,8 @@ it("joins a session write still publishing when durable recovery reconciliation 
   const { prepared: session, authorization, respond } = prepared;
   const storePath = session.readSource?.path;
   assert(storePath, "Expected durable session store");
-  const { identity } = readOAgentDatabaseIdentity(
-    openOAgentDatabase({ agentId: "main", path: storePath }),
+  const { identity } = readAurotroneAgentDatabaseIdentity(
+    openAurotroneAgentDatabase({ agentId: "main", path: storePath }),
   );
   assert(typeof identity === "string", "Expected durable session store identity");
   const cancelledTurn = await beginSessionEffect({

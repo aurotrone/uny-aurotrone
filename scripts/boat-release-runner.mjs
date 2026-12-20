@@ -149,7 +149,7 @@ function receiptSignature(receipt) {
     throw new Error("Authenticating Boat receipts requires the hosted Boat key and source SHA.");
   }
   return createHmac("sha256", env.BOAT_API_KEY)
-    .update(JSON.stringify(["o-boat-receipt-v1", env.GITHUB_SHA, receipt]))
+    .update(JSON.stringify(["aurotrone-boat-receipt-v1", env.GITHUB_SHA, receipt]))
     .digest("hex");
 }
 

@@ -20,7 +20,7 @@ import { fixture as admissionFixture } from "./release-qualification-admission.t
 
 const P = "c".repeat(40);
 const Q = "a".repeat(40);
-const repository = "o/o";
+const repository = "aurotrone/aurotrone";
 const roles = [
   "normalCi",
   "pluginPrereleaseIndependent",
@@ -99,7 +99,7 @@ function fixture(candidateSha = Q) {
     const run = runs.get(id)!;
     run.display_title = "Full Release Artifacts full-release-validation-10-1-artifacts-" + stage;
     artifact(id, "full-release-artifact-receipt-" + id + "-1", "artifact-receipt.json", {
-      schema: "o.full-release-artifact-receipt/v1",
+      schema: "aurotrone.full-release-artifact-receipt/v1",
       stage,
       sourceSha: candidateSha,
       toolingSha: Q,
@@ -171,7 +171,7 @@ function fixture(candidateSha = Q) {
     ),
     getWorkflowSource: vi.fn((sha: string, sourcePath?: string) =>
       sourcePath === "scripts/lib/release-validation-waivers.json"
-        ? JSON.stringify({ schema: "o.release-validation-waivers/v1", waivers: [] })
+        ? JSON.stringify({ schema: "aurotrone.release-validation-waivers/v1", waivers: [] })
         : sha === P
           ? 'env:\n  FULL_RELEASE_RECEIPT_RECOVERY_CONTRACT: "1"\n  FULL_RELEASE_RECEIPT_RECOVERY_REQUEST_CONTRACT: "1"\nrun-name: Receipt Recovery ' +
             "$" +
@@ -236,7 +236,7 @@ function policyFixture() {
     ...f.client,
     getWorkflowSource: (sha: string, path?: string) =>
       sha === policySha && path === ledger
-        ? JSON.stringify({ schema: "o.release-validation-waivers/v1", waivers: [grant] })
+        ? JSON.stringify({ schema: "aurotrone.release-validation-waivers/v1", waivers: [grant] })
         : source(sha, path),
     getCommit: async () => ({
       sha: policySha,
@@ -324,7 +324,7 @@ describe("retained receipt recovery operator", () => {
       const frozen = f.client.getWorkflowSource(Q);
       f.client.getWorkflowSource.mockImplementation((_sha, path) =>
         path === "scripts/lib/release-validation-waivers.json"
-          ? JSON.stringify({ schema: "o.release-validation-waivers/v1", waivers: [] })
+          ? JSON.stringify({ schema: "aurotrone.release-validation-waivers/v1", waivers: [] })
           : preflightFirst
             ? readFileSync(".github/workflows/full-release-validation.yml", "utf8")
             : frozen +
@@ -416,7 +416,7 @@ describe("retained receipt recovery operator", () => {
         }),
         getWorkflowSource: (sha: string) =>
           JSON.stringify({
-            schema: "o.release-validation-waivers/v1",
+            schema: "aurotrone.release-validation-waivers/v1",
             waivers: sha === Q ? [] : [grant],
           }),
       };
@@ -441,7 +441,7 @@ describe("retained receipt recovery operator", () => {
     f.client.getWorkflowSource.mockImplementation((sha, path) =>
       path === "scripts/lib/release-validation-waivers.json"
         ? JSON.stringify({
-            schema: "o.release-validation-waivers/v1",
+            schema: "aurotrone.release-validation-waivers/v1",
             waivers: [
               { targetVersion: "2026.11.1", childRole: "normalCi", reason: "Synthetic omission" },
             ],

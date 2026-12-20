@@ -22,13 +22,13 @@ import { withEnvAsync } from "../../src/test-utils/env.js";
 import { resolveTestNodeExecPath } from "../../src/test-utils/node-process.js";
 import { killPidIfAlive } from "../../src/test-utils/process-tree.js";
 import {
-  createOTestInstance,
+  createAurotroneTestInstance,
   formatGatewayReadinessDiagnostic,
   GatewayStartupRefusedError,
   type GatewayReadinessDiagnostic,
-  type OTestInstance,
+  type AurotroneTestInstance,
   testing,
-} from "./o-test-instance.js";
+} from "./aurotrone-test-instance.js";
 import { isProcessAlive, waitForDead } from "./process-wait.js";
 import { awaitGateBeforeSettlement, createDeferred, withinTest } from "./promise.js";
 import { runQaGatewayFixture } from "./qa-gateway-cleanup.js";
@@ -37,10 +37,10 @@ const WRITER_CLEANUP_HANG_GUARD_MS = 5_000;
 const MIGRATION_CONVERGENCE_REFUSAL =
   "Aurotrone plugin migration inputs changed during startup convergence;";
 const RESTART_MARKER =
-  "[o-test-instance] restarting gateway after migration convergence refusal";
+  "[aurotrone-test-instance] restarting gateway after migration convergence refusal";
 const LEGACY_STORE_PATH = "/fixture/sessions/sessions.json";
-const LEGACY_MIGRATION_REFUSAL = `Legacy session store requires migration: ${LEGACY_STORE_PATH}. Run "aurotrone doctor --fix" against the same state/config before starting O.`;
-const PROFILED_LEGACY_MIGRATION_REFUSAL = `Legacy session store requires migration: ${LEGACY_STORE_PATH}. Run "aurotrone --profile qa-fixture doctor --fix" against the same state/config before starting O.`;
+const LEGACY_MIGRATION_REFUSAL = `Legacy session store requires migration: ${LEGACY_STORE_PATH}. Run "aurotrone doctor --fix" against the same state/config before starting Aurotrone.`;
+const PROFILED_LEGACY_MIGRATION_REFUSAL = `Legacy session store requires migration: ${LEGACY_STORE_PATH}. Run "aurotrone --profile qa-fixture doctor --fix" against the same state/config before starting Aurotrone.`;
 const LEGACY_STARTUP_FAILURE = [
   "Aurotrone startup migrations did not complete cleanly; refusing to report the gateway ready.",
   `- Legacy sessions store unreadable; left in place at ${LEGACY_STORE_PATH}`,
@@ -60,7 +60,7 @@ function waitForControl(url) {
 }
 `;
 const fakeInstances: {
-  instance: Awaited<ReturnType<typeof createOTestInstance>>;
+  instance: Awaited<ReturnType<typeof createAurotroneTestInstance>>;
   writerPidPath?: string;
 }[] = [];
 const fakeRoots: string[] = [];
@@ -227,7 +227,7 @@ async function createFakeGateway(
     verifyCleanup?: (cleanup: () => Promise<void>) => Promise<void>;
   } = {},
 ) {
-  const cwd = await fs.mkdtemp(path.join(tmpdir(), "o-test-instance-gateway-"));
+  const cwd = await fs.mkdtemp(path.join(tmpdir(), "aurotrone-test-instance-gateway-"));
   fakeRoots.push(cwd);
   const distDir = path.join(cwd, "dist");
   const tracePath = path.join(cwd, "attempts.jsonl");
@@ -415,7 +415,7 @@ writeFileSync("dist/.runtime-postbuildstamp", "");
 `,
     );
   }
-  const instance = await createOTestInstance({
+  const instance = await createAurotroneTestInstance({
     name: `fake-gateway-${path.basename(cwd)}`,
     cwd,
     env: {
@@ -495,7 +495,7 @@ function freezePolicyClock(signal: AbortSignal) {
 }
 
 async function startGatewayForPortLifecycle(
-  instance: OTestInstance,
+  instance: AurotroneTestInstance,
   signal: AbortSignal,
 ): Promise<void> {
   const { restoreClock } = freezePolicyClock(signal);
@@ -549,7 +549,7 @@ function readReadinessReceipt(error: unknown) {
   if (!(error instanceof Error)) {
     throw new Error("expected a readiness failure", { cause: error });
   }
-  const prefix = "[o-test-instance] readiness ";
+  const prefix = "[aurotrone-test-instance] readiness ";
   const lines = error.message.split("\n").filter((line) => line.startsWith(prefix));
   expect(lines).toHaveLength(1);
   const line = lines[0]!;
@@ -727,7 +727,7 @@ describe("aurotrone test instance", () => {
       throw new Error("caller has no port");
     }
     try {
-      const instance = await createOTestInstance({
+      const instance = await createAurotroneTestInstance({
         name: "caller-owned-port",
         port: address.port,
       });
@@ -1021,11 +1021,11 @@ describe("aurotrone test instance", () => {
         ino: bigint;
       }[] = [];
       try {
-        const claims = createFileLockManager("o.test-gateway-ports")
+        const claims = createFileLockManager("aurotrone.test-gateway-ports")
           .heldEntries()
           .filter((claim) =>
             [instance.port, instance.port + 1].some(
-              (port) => path.basename(claim.normalizedTargetPath) === `o-test-port-${port}`,
+              (port) => path.basename(claim.normalizedTargetPath) === `aurotrone-test-port-${port}`,
             ),
           );
         expect(claims).toHaveLength(2);
@@ -1142,7 +1142,7 @@ describe("aurotrone test instance", () => {
     const first = trackOperation(instance.startGateway());
     const firstOutcome = first.catch((error: unknown) => error);
     await Promise.race([control.reached, first]);
-    const borrower = await createOTestInstance({
+    const borrower = await createAurotroneTestInstance({
       name: "shared-entrypoint-borrower",
       cwd: path.dirname(tracePath),
       env: {
@@ -2027,7 +2027,7 @@ describe("aurotrone test instance", () => {
   it("reports terminal agent admission refusal before the startup deadline", async () => {
     const refusal = {
       agentId: "main",
-      paths: ["/synthetic/agents/main/agent/o-agent.sqlite"],
+      paths: ["/synthetic/agents/main/agent/aurotrone-agent.sqlite"],
       code: "agent-database-inspection-failed",
       reason: "Legacy session store requires migration: /synthetic/agents/main/sessions",
       repairHint: "Run aurotrone doctor --fix, then restart.",
@@ -2396,7 +2396,7 @@ describe("aurotrone test instance", () => {
 
   it("creates isolated config and spawn env without mutating process env", async () => {
     const previousHome = process.env.HOME;
-    const inst = await createOTestInstance({
+    const inst = await createAurotroneTestInstance({
       name: "instance-unit",
       gatewayToken: "gateway-token",
       hookToken: "hook-token",
@@ -2413,8 +2413,8 @@ describe("aurotrone test instance", () => {
     try {
       expect(process.env.HOME).toBe(previousHome);
       expect(inst.homeDir).toBe(path.join(inst.state.root, "home"));
-      expect(inst.stateDir).toBe(path.join(inst.homeDir, ".o"));
-      expect(inst.configPath).toBe(path.join(inst.stateDir, "o.json"));
+      expect(inst.stateDir).toBe(path.join(inst.homeDir, ".aurotrone"));
+      expect(inst.configPath).toBe(path.join(inst.stateDir, "aurotrone.json"));
       expect(inst.env.HOME).toBe(inst.homeDir);
       expect(inst.env.AUROTRONE_STATE_DIR).toBe(inst.stateDir);
       expect(inst.env.AUROTRONE_CONFIG_PATH).toBe(inst.configPath);

@@ -11,21 +11,21 @@ import {
   resolveBedrockEmbeddingSpec,
   resolveGeminiOutputDimensionality,
   sanitizeGeminiEmbedding,
-} from "o/plugin-sdk/embedding-native-runtime";
+} from "aurotrone/plugin-sdk/embedding-native-runtime";
 import type {
   EmbeddingInput,
   EmbeddingProviderCallOptions,
   EmbeddingProviderCreateOptions,
   EmbeddingUsage,
-} from "o/plugin-sdk/embedding-providers";
+} from "aurotrone/plugin-sdk/embedding-providers";
 import {
   estimateUtf8Bytes,
   sanitizeAndNormalizeEmbedding,
-} from "o/plugin-sdk/memory-core-host-engine-embeddings";
+} from "aurotrone/plugin-sdk/memory-core-host-engine-embeddings";
 import {
   asOptionalRecord,
   normalizeOptionalString,
-} from "o/plugin-sdk/string-coerce-runtime";
+} from "aurotrone/plugin-sdk/string-coerce-runtime";
 import type { AuroRouterCapabilityOffer } from "./capability-offers.js";
 
 const BEDROCK_TEXT_UPSTREAMS = new Set([

@@ -2,8 +2,8 @@ import { realpathSync } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import type { AssistantMessage } from "o/plugin-sdk/llm";
-import type { OConfig } from "../../config/types.o.js";
+import type { AssistantMessage } from "aurotrone/plugin-sdk/llm";
+import type { AurotroneConfig } from "../../config/types.aurotrone.js";
 import { buildAttemptReplayMetadata } from "../embedded-agent-runner/run/attempt-terminal-evidence.js";
 import type { EmbeddedRunAttemptResult } from "../embedded-agent-runner/run/types.js";
 import { configForProviders } from "../model-auth.fixtures.test-support.js";
@@ -16,7 +16,7 @@ export type EmbeddedAgentRunnerTestWorkspace = Awaited<
 >;
 
 export async function createEmbeddedAgentRunnerTestWorkspace(prefix: string) {
-  // o-temp-dir: allow suite-owned workspace drains agent databases before removal
+  // aurotrone-temp-dir: allow suite-owned workspace drains agent databases before removal
   const tempRoot = await fs.mkdtemp(path.join(realpathSync.native(os.tmpdir()), prefix));
   const agentDir = path.join(tempRoot, "agent");
   const workspaceDir = path.join(tempRoot, "workspace");
@@ -31,9 +31,9 @@ export async function cleanupEmbeddedAgentRunnerTestWorkspace(
   if (!workspace) {
     return;
   }
-  const { closeOAgentDatabasesAsync } =
-    await import("../../state/o-agent-db-lifecycle.js");
-  await closeOAgentDatabasesAsync(workspace.tempRoot);
+  const { closeAurotroneAgentDatabasesAsync } =
+    await import("../../state/aurotrone-agent-db-lifecycle.js");
+  await closeAurotroneAgentDatabasesAsync(workspace.tempRoot);
   await fs.rm(workspace.tempRoot, { recursive: true, force: true });
 }
 
@@ -41,7 +41,7 @@ function mockModel(id: string, name: string) {
   return { ...catalogModel(id, name), contextWindow: 16_000, maxTokens: 2048 };
 }
 
-export function createEmbeddedAgentRunnerOpenAiConfig(modelIds: string[]): OConfig {
+export function createEmbeddedAgentRunnerOpenAiConfig(modelIds: string[]): AurotroneConfig {
   return {
     agents: { entries: { main: {}, test: {}, "embedded-agent": {} } },
     ...configForProviders({

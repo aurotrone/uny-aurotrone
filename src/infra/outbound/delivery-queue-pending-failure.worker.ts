@@ -1,5 +1,5 @@
-import type { OStateDatabase } from "../../state/o-state-db-contract.js";
-import { runOStateWriteTransaction } from "../../state/o-state-db.js";
+import type { AurotroneStateDatabase } from "../../state/aurotrone-state-db-contract.js";
+import { runAurotroneStateWriteTransaction } from "../../state/aurotrone-state-db.js";
 import type { prepareDeliveryQueueTerminalEntry } from "../delivery-queue-sqlite.kernel.js";
 import { failPendingDeliveryInDatabase } from "./delivery-queue-ack.kernel.js";
 import { collectEntrySpoolPaths } from "./delivery-queue-media-paths.js";
@@ -17,14 +17,14 @@ export function executePendingDeliveryFailure(
     stateDir: string;
     prepared?: ReturnType<typeof prepareDeliveryQueueTerminalEntry>;
   },
-  writeOptions: { database: OStateDatabase; env: NodeJS.ProcessEnv },
+  writeOptions: { database: AurotroneStateDatabase; env: NodeJS.ProcessEnv },
 ): { result: FailPendingDeliveryResult; spoolPaths: string[] } {
   // SAFETY: The host captured the typed queue entry at its JSON persistence boundary.
   const entry = JSON.parse(input.entryJson) as QueuedDelivery;
   const params = { ...input, entry };
   const result =
     input.expectedPlatformSendAttemptId !== undefined
-      ? runOStateWriteTransaction(
+      ? runAurotroneStateWriteTransaction(
           (writer) => failPendingDeliveryInDatabase(writer, params, input.prepared),
           writeOptions,
           { operationLabel: `mutate owned ${OUTBOUND_DELIVERY_QUEUE_NAME} delivery platform send` },

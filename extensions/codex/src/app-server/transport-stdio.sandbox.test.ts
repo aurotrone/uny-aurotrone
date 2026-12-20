@@ -2,8 +2,8 @@ import fs from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
 import { createInterface } from "node:readline";
-import { createDeferred } from "o/plugin-sdk/extension-shared";
-import { useAutoCleanupTempDirTracker } from "o/plugin-sdk/test-env";
+import { createDeferred } from "aurotrone/plugin-sdk/extension-shared";
+import { useAutoCleanupTempDirTracker } from "aurotrone/plugin-sdk/test-env";
 import { describe, expect, it, vi } from "vitest";
 import { resolveCodexAppServerRuntimeOptions } from "./config.js";
 import { createCodexTestHostCapabilities } from "./host-capability.test-support.js";
@@ -226,7 +226,7 @@ describe.skipIf(process.platform !== "darwin")("native Codex turn sandbox", () =
         }
       });
       const initialized = await request("initialize", {
-        clientInfo: { name: "o_sandbox_test", version: "1.0.0" },
+        clientInfo: { name: "aurotrone_sandbox_test", version: "1.0.0" },
         capabilities: { experimentalApi: true },
       });
       expect(initialized).toMatchObject({
